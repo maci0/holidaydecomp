@@ -1,7 +1,7 @@
 {
   "target": "main",
-  "source_sha256": "195e46872f452f62e7a9b0ed0980363d413c8cdaa3870218acf95a19a919648a",
-  "source_files": 29,
+  "source_sha256": "2f7a2bd710ef87c50ed559a17880af746f23c43fea5acb887a2e72034be79bfa",
+  "source_files": 30,
   "procedures": {
     "candidate": 1240,
     "empty_stub": 31,
@@ -47,7 +47,12 @@
     },
     {
       "file": "src/main/GFX.PAS",
-      "candidate": 91,
+      "candidate": 85,
+      "empty_stub": 0
+    },
+    {
+      "file": "src/main/CREDIT.PAS",
+      "candidate": 6,
       "empty_stub": 0
     },
     {
@@ -156,109 +161,109 @@
     "window": 16,
     "artifact": "dist/HOLIDAY.EXE",
     "stage": "stock W8LOSS output",
-    "raw_input_sha256": "3b558cb51150a5c24176cb39aa27a278a60d569c1caa7a91fb6ebe3734a4f714",
-    "covered_bytes": 609507,
+    "raw_input_sha256": "287765a513f4976a9c975cba8c15ba8ac0a001d44c3c9eaf8123500c0b88fe2b",
+    "covered_bytes": 616536,
     "reference_bytes": 672992,
-    "same_offset_bytes": 89955,
+    "same_offset_bytes": 105903,
     "rebuilt_bytes": 673120,
     "raw_exact": false,
     "reference_sha256": "dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07",
-    "rebuilt_sha256": "448f9999c4bf8895d5c0e8f7a128111ee0e73b86f97e8dcc3e4f4b2357b1b6cb",
+    "rebuilt_sha256": "cd9f184cb71496ef75fbe0613ba6e641b761f75473f3ab530d4ca661125e78c0",
     "segments": [
       {
         "index": 0,
         "bytes": 16333,
-        "covered_bytes": 16003
+        "covered_bytes": 16030
       },
       {
         "index": 1,
         "bytes": 22644,
-        "covered_bytes": 21741
+        "covered_bytes": 21949
       },
       {
         "index": 2,
         "bytes": 16195,
-        "covered_bytes": 12776
+        "covered_bytes": 12858
       },
       {
         "index": 3,
         "bytes": 16053,
-        "covered_bytes": 13317
+        "covered_bytes": 13361
       },
       {
         "index": 4,
         "bytes": 16212,
-        "covered_bytes": 12093
+        "covered_bytes": 12277
       },
       {
         "index": 5,
         "bytes": 15943,
-        "covered_bytes": 11165
+        "covered_bytes": 11273
       },
       {
         "index": 6,
         "bytes": 16269,
-        "covered_bytes": 11155
+        "covered_bytes": 15708
       },
       {
         "index": 7,
         "bytes": 16296,
-        "covered_bytes": 11961
+        "covered_bytes": 12010
       },
       {
         "index": 8,
         "bytes": 16070,
-        "covered_bytes": 11571
+        "covered_bytes": 11629
       },
       {
         "index": 9,
         "bytes": 16016,
-        "covered_bytes": 15628
+        "covered_bytes": 15704
       },
       {
         "index": 10,
         "bytes": 16036,
-        "covered_bytes": 15138
+        "covered_bytes": 15306
       },
       {
         "index": 11,
         "bytes": 17387,
-        "covered_bytes": 15400
+        "covered_bytes": 15413
       },
       {
         "index": 12,
         "bytes": 13272,
-        "covered_bytes": 11622
+        "covered_bytes": 11661
       },
       {
         "index": 13,
         "bytes": 13061,
-        "covered_bytes": 11914
+        "covered_bytes": 11940
       },
       {
         "index": 14,
         "bytes": 15560,
-        "covered_bytes": 12397
+        "covered_bytes": 12457
       },
       {
         "index": 15,
         "bytes": 13684,
-        "covered_bytes": 13099
+        "covered_bytes": 13403
       },
       {
         "index": 16,
         "bytes": 15517,
-        "covered_bytes": 12643
+        "covered_bytes": 12663
       },
       {
         "index": 17,
         "bytes": 35517,
-        "covered_bytes": 34109
+        "covered_bytes": 34225
       },
       {
         "index": 18,
         "bytes": 24990,
-        "covered_bytes": 22742
+        "covered_bytes": 22765
       },
       {
         "index": 19,
@@ -268,22 +273,22 @@
       {
         "index": 20,
         "bytes": 12626,
-        "covered_bytes": 12416
+        "covered_bytes": 12537
       },
       {
         "index": 21,
         "bytes": 15314,
-        "covered_bytes": 13833
+        "covered_bytes": 14156
       },
       {
         "index": 22,
         "bytes": 22740,
-        "covered_bytes": 21285
+        "covered_bytes": 21443
       },
       {
         "index": 23,
         "bytes": 21383,
-        "covered_bytes": 17316
+        "covered_bytes": 17357
       },
       {
         "index": 24,
@@ -338,7 +343,7 @@
       {
         "index": 34,
         "bytes": 11641,
-        "covered_bytes": 8061
+        "covered_bytes": 8065
       },
       {
         "index": -1,

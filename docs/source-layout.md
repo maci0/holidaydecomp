@@ -14,6 +14,13 @@ Program segment zero is split into STATEIO, BACKGROU and DUMMY in this reconstru
 
 MONITOR.PAS uses the native `Monitor` unit identifier from TFernseher type information. Its eight callbacks precede the remaining file routines, restoring all 57 discovered procedure entries in segment nine. This does not establish original filesystem names or ownership of every free routine.
 
+GFX.PAS contains the calendar, drawing and game-resource helpers. CREDIT.PAS
+uses the observed `Credit` identifier and owns the credit form and its callbacks.
+The form metadata follows the helpers in their shared segment. The dependency
+order preserves Dummy and WinProcs in segment zero without additional runtime
+calls. The [Credit recovery finding](findings.md#2026-12-02-credit-unit-layout-and-native-memory-release)
+records the boundaries, managed file moves and remaining comparison limits.
+
 Implementation dependencies place each native successor first, reproducing game code segments 0 through 24 while preserving interface dependencies and existing runtime roots. The native-recovery test checks fresh compiler map scopes and the shared BSS addresses. This ordering constraint does not establish original unit ownership.
 
 ## Generator and snapshots

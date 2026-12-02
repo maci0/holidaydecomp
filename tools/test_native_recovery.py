@@ -34,9 +34,9 @@ def _credit_image():
             if source.suffix.upper() in {'.PAS', '.RES'}:
                 shutil.copyfile(source, work / source.name)
         probe = work / 'LAYOUT.DPR'
-        probe.write_text('program LAYOUT;\nuses Forms,GFX;\n'
-                         'var Credit:TCreditform;\nbegin\n'
-                         ' Application.CreateForm(TCreditform,Credit);\nend.\n')
+        probe.write_text('program LAYOUT;\nuses Forms,CREDIT;\n'
+                         'var CreditWindow:TCreditform;\nbegin\n'
+                         ' Application.CreateForm(TCreditform,CreditWindow);\nend.\n')
         return decompile.Image(compile_ne(probe, workdir=work / 'build', extra_args=['-$S-']).exe_path)
 
 def _game_pool_base(data):
@@ -398,7 +398,8 @@ def _linked_symbols():
             ('START', ('TStartYellowToggle.Activate', 'TStartOrangeToggle.Activate', 'TStartRedToggle.Activate', 'TStartPurpleToggle.Activate', 'TStartPinkToggle.Activate', 'TStartCyanToggle.Activate', 'TStartBlueToggle.Activate', 'TStartGreenToggle.Activate', 'SelectStartColor', 'TStartTerrainSetting1Slider.Activate', 'TStartTerrainSetting2Slider.Activate', 'TStartOpponentCountSlider.Activate', 'TStartTerrainIterationsSlider.Activate', 'TStartEconomyLevelSlider.Activate', 'TStartGameButton.Activate', 'TStartAuxiliaryButton.Activate', 'TStartScenarioModeButton.Activate', 'TStartLoadButton.Activate', 'TStartExitButton.Activate', 'TStartMode0Toggle.Activate', 'TStartMode1Toggle.Activate', 'TStartMode2Toggle.Activate', 'TStartScenario1Toggle.Activate', 'TStartScenario2Toggle.Activate', 'TStartScenario3Toggle.Activate', 'TStartScenario4Toggle.Activate', 'TStartScenario5Toggle.Activate', 'TStartScenario6Toggle.Activate')),
             ('DATWIN', ('Proc4_347D', 'TMainCompassToggle.Activate',
                         'TMainCloseButton.Activate', 'TMainMinimizeButton.Activate')),
-            ('GFX', ('InitializeGameSubsystems', 'TCalendarState.Initialize', 'TCreditCloseButton.Activate')),
+            ('GFX', ('InitializeGameSubsystems', 'TCalendarState.Initialize')),
+            ('CREDIT', ('TCreditCloseButton.Activate',)),
             ('KOMPASS', ('TKompassform.InitializeCompass', 'TLadenForm.InitializeMapLoader',
                          'TLoaderMapList.HandlePointerEvent', 'TInfoBoxState.SetFlag',
                          'TCompassSouthToggle.Activate', 'TCompassEastToggle.Activate',
@@ -843,6 +844,62 @@ class NativeRecoveryTest(unittest.TestCase):
                               ('UnresolvedBuffer', 0x7376), ('ContextHints', 0x737A)):
             with self.subTest(storage=name):
                 self.assertEqual(symbols[name], (data_segment, address))
+
+    def test_credit_unit_restores_native_metadata_and_entry_offsets(self) -> None:
+        import decompile
+        from rebrew.metadata.functions import load_metadata
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        self.assertEqual(symbols['GFX.$CODE'], (6, 2))
+        self.assertEqual(symbols['CREDIT.$CODE'], (6, 0x3B02))
+        expected = _resolved_internal_span(native, 0x3B02, 269, source_owner=6)
+        self.assertEqual(sum(isinstance(value, tuple) for value in expected), 84)
+        self.assertEqual(expected, _resolved_internal_span(rebuilt, 0x3B02, 269, source_owner=6))
+        self.assertEqual(rebuilt.segments[6].at(0x3C06, 9), b'\x06Credit\x00\x00')
+        reference, actual = [decompile.discover(image.segments[6]) for image in (native, rebuilt)]
+        self.assertEqual(len(reference), 91)
+        self.assertEqual([f.offset for f in reference], [f.offset for f in actual])
+        self.assertEqual([(a.offset, a.size, b.size) for a, b in zip(reference, actual)
+                          if a.size != b.size], [(0x3F80, 13, 14)])
+        # The final RETF high byte is supplied by the declared allocation, not the file.
+        self.assertEqual(native.segments[6].data[-2:], b'\xca\x0c')
+        self.assertEqual(native.native.segment_records[6].min_allocation, 0x3F8E)
+        self.assertEqual(rebuilt.segments[6].at(0x3F80, 13), native.segments[6].at(0x3F80, 13))
+        rows = [(va, row) for (module, va), row in load_metadata(ROOT).items()
+                if module == 'MAIN' and row.get('file') == 'src/main/CREDIT.PAS']
+        self.assertEqual({va for va, _ in rows},
+                         {0x63C0F, 0x63C42, 0x63E6F, 0x63EC4, 0x63F22, 0x63F80})
+        self.assertEqual(dict(rows)[0x63F80]['size'], 13)
+
+    def test_game_data_release_binds_all_thirteen_calls_to_stock_freemem(self) -> None:
+        import decompile
+        import gen_tree
+        from rebrew.formats.ne_analysis import NeImage
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        system, system_start = symbols['SYSTEM.$CODE']
+        self.assertEqual(system_start, 2)
+        self.assertEqual(NeImage(ROOT / 'dist/HOLIDAY.EXE').seg_bytes(system), native.segments[33].data)
+        reference = native.segments[6].at(0x2E94, 213)
+        actual = rebuilt.segments[6].at(0x2E94, 213)
+        instructions = list(decompile.engine().disasm(reference, 0))
+        self.assertEqual((len(instructions), sum(i.size for i in instructions)), (56, 213))
+        fields = _data_operand_bytes(instructions)
+        _assert_data_operands(instructions, actual)
+        calls = decompile.internal_call_address_targets(rebuilt)
+        checked = 0
+        for ins in instructions:
+            if ins.mnemonic == 'lcall':
+                self.assertEqual(calls[6, 0x2E94 + ins.address], (system, 0x019C))
+                fields.update(range(ins.address + 1, ins.address + 5))
+                checked += 1
+        self.assertEqual(checked, 13)
+        self.assertEqual(bytes(v for at, v in enumerate(actual) if at not in fields),
+                         bytes(v for at, v in enumerate(reference) if at not in fields))
+        declaration, body, _ = next(row for row in gen_tree._RECOVERED_FREE_BODIES[6]
+                                   if row[0] == 'procedure ReleaseGameDataTables;')
+        self.assertEqual(body.count('FreeMem('), 13)
+        self.assertNotIn('Far19C', (ROOT / 'src/main/GFX.PAS').read_text())
 
     def test_accounting_tick_uses_native_nested_countdown_link(self) -> None:
         import decompile
@@ -5801,7 +5858,7 @@ class NativeRecoveryTest(unittest.TestCase):
                         if f.offset == 0x1418)
         tail = decompile.procedure_body(native.segments[6], function)[-1]
         self.assertEqual((tail.mnemonic, tail.op_str), ('retf', ''))
-        interface = (ROOT / 'src/main/GFX.PAS').read_text().split('implementation', 1)[0]
+        interface = (ROOT / 'src/main/GFX.PAS').read_text().split('\nimplementation\n', 1)[0]
         self.assertIn('procedure CacheBitmapCanvasHandles;', interface)
 
     def test_calendar_constructor_matches_native_protocol(self) -> None:
@@ -5857,7 +5914,7 @@ class NativeRecoveryTest(unittest.TestCase):
         from rebrew.metadata.functions import load_metadata
         native = _image()
         metadata = load_metadata(ROOT)
-        source = (ROOT / 'src/main/GFX.PAS').read_text().split('implementation', 1)[1]
+        source = (ROOT / 'src/main/GFX.PAS').read_text().split('\nimplementation\n', 1)[1]
         functions = {f.offset: f for f in decompile.discover(native.segments[6], [])}
         for offset, return_kind, result_slot in ((0x108B, 'ret', '8'), (0xFDD, 'retf', '0xa')):
             with self.subTest(offset=hex(offset)):
@@ -6371,8 +6428,8 @@ class NativeRecoveryTest(unittest.TestCase):
                  (8, 0x0180, 18, 8, 'HIGHSCOR.TFileList.Activate', []),
                  (8, 0x02C8, 18, 8, 'HIGHSCOR.TFileNameInput.Activate', []),
                  (8, 0x12BE, 615, 241, 'HIGHSCOR.TDateimenue.FormShow', ['datwin1c.BMP', '', '', '']),
-                 (6, 0x3C0F, 18, 8, 'GFX.TCreditCloseButton.Activate', []),
-                 (6, 0x3C42, 557, 214, 'GFX.ShowCredits', ['credits.bmp', 'stkn.bmp', 'stknpr.bmp', '']),
+                 (6, 0x3C0F, 18, 8, 'CREDIT.TCreditCloseButton.Activate', []),
+                 (6, 0x3C42, 557, 214, 'CREDIT.ShowCredits', ['credits.bmp', 'stkn.bmp', 'stknpr.bmp', '']),
                  (12, 0x0789, 1776, 525, 'OPTION.TOptionenform.ShowOptionsWindow', []),
                  (12, 0x0E80, 67, 25, 'OPTION.TOptionenform.CloseOptionsWindow', []),
                  (12, 0x0ED0, 1315, 494, 'OPTION.TOptionenform.LoadOptionsText', ['Optionen.txt']),
@@ -6490,7 +6547,7 @@ class NativeRecoveryTest(unittest.TestCase):
         totals = collections.Counter()
         for segment, offset, size, count, name, expected_literals in cases:
             with self.subTest(name=name):
-                bitmap_constructor = name in {'START.TStartScenarioModeButton.Activate', 'MENU.InitializeMenu', 'HIGHSCOR.TDateimenue.FormShow', 'GFX.ShowCredits', 'OPTION.TOptionenform.InitializeOptionsWindow',
+                bitmap_constructor = name in {'START.TStartScenarioModeButton.Activate', 'MENU.InitializeMenu', 'HIGHSCOR.TDateimenue.FormShow', 'CREDIT.ShowCredits', 'OPTION.TOptionenform.InitializeOptionsWindow',
                                               'KOMPASS.TKompassform.InitializeCompass',
                                               'KOMPASS.TLadenForm.InitializeMapLoader', 'DATWIN.InitializeMainWindowControls', 'START.InitializeStartWindow', 'SCHLUSS.InitializeEndingWindow'}
                 owner, entry = symbols[name] if '.' in name else (form_owner, methods[name])
@@ -6943,7 +7000,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('Credits[16] := TCreditform.Create(Application);', body)
         self.assertIn('absolute MAP.G71F2;', body)
         self.assertEqual(0x71f2 + 16 * 4, 0x7232)
-        self.assertIn('GFX.ShowCredits(Byte(MAP.G71F2[16]^));', body)
+        self.assertIn('CREDIT.ShowCredits(Byte(MAP.G71F2[16]^));', body)
         rebuilt = decompile.Image(REBUILT)
         symbols, _ = _linked_symbols()
         owner, entry = symbols['OPTION.TOptionsCreditsButton.Activate']

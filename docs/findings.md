@@ -23880,3 +23880,67 @@ form metadata and method order without adding runtime roots. Receipts are
 .scratch/w8loss/credit-unit-evidence.json,
 .scratch/w8loss/gfx-order-probe-2/receipt.json and
 .scratch/w8loss/gfx-order-probe-2.log. The earlier failed probe remains intact.
+
+## 2026-12-02: Credit unit layout and native memory release
+
+GFX now emits its existing helpers in native procedure order. CREDIT.PAS uses
+the RTTI identifier Credit and owns TCreditCloseButton.Activate, ShowCredits,
+CloseCredits and the three published TCreditform callbacks. Its class block
+starts at 6:3B02, after GFX's helpers. The entire 269-byte block agrees after
+resolving its 42 internal pointer fields, including the native unit name at
+3C06. All 91 discovered procedure entry offsets now agree. Ninety stored spans
+have the same size; FormClose has 13 physical native bytes versus 14 compiler
+bytes because the native final RETF high byte lies in the declared allocation.
+The check retains the 13-byte extent and does not append reference bytes.
+
+The first successful split placed Credit in segment zero and displaced Dummy.
+The reviewed dependency order completes the small packed units in the order
+needed by DCC's first-fit linker. DataVal's existing VMT type dependency uses
+CREDIT.TCreditCloseButton, Dummy depends on Credit and Credit completes the
+remaining native successor chain through OBJEKT. Unrelated users of GFX do not
+gain a Credit dependency. Dummy and WinProcs retain their original segment-zero
+placements, and Credit follows GFX in segment six. No new initialization call
+or retention root is introduced.
+
+The formerly empty Far19C wrapper was not the native release provider. All 13
+calls in the complete 213-byte ReleaseGameDataTables body resolve to System
+019C. Replacing them with stock FreeMem preserves every pointer value and size
+and removes the unbound seven-byte wrapper. The focused regression checks all
+56 instructions, data operands, fixed bytes and 13 resolved targets. The full
+packaged System segment also equals the reference payload. The native managed
+extent remains 486 bytes, including the following literal pool; no inventory
+boundary is silently reduced to the executable body.
+
+The six file moves use the locked record_function_rows identity writer with
+the rehome provenance tag. Native VAs, sizes, names, symbols, verdicts and prior
+histories are preserved. The C-only organization/rebind operations reject
+Pascal sources or qualified Pascal names, so they were not applied. Receipts:
+.scratch/credit-layout/file-rehome-plan.json and
+.scratch/credit-layout/file-rehome-receipt.json. No per-function byte verdict
+is assigned.
+
+The canonical raw build equals isolated split-order-10, SHA-256
+287765a513f4976a9c975cba8c15ba8ac0a001d44c3c9eaf8123500c0b88fe2b.
+Stock W8LOSS produces 673120 bytes with SHA-256
+cd9f184cb71496ef75fbe0613ba6e641b761f75473f3ab530d4ca661125e78c0.
+Matching-window coverage is 616536/672992 (91.61%), up by 7029 bytes.
+Same-offset agreement is 105903 bytes. Within code segment six, 16112 of 16269
+stored bytes agree at the same segment offset, up from 319. These measurements
+include embedded data and fixup representation and are not source completion.
+Whole-file equality remains false.
+
+The prefix/entry regression passes in 20.946 seconds and the release-provider
+regression in 20.023 seconds. Lint reports zero errors and 153 warnings.
+The optimizer audit preserves all 35 allocations, 632095 modeled bytes, 19026
+expanded fixup fields, 334 OS fixups, 13 import modules, 54 entry-table bytes,
+92 resources and 13365 internal calls. Its receipt is
+.scratch/credit-layout/preservation-receipt.json. Live credit UI and memory
+release behavior remain unchecked.
+
+The first full run reached all 452 tests and identified four fixture failures:
+the standalone probe reused Credit as a variable after importing the Credit
+unit, and two interface checks split inside the generated header comment.
+Renaming the probe variable and matching the actual implementation delimiter
+preserves the existing assertions. All four follow-up checks pass in 9.652
+seconds (.scratch/credit-layout/fixture-focused.log). Final combined validation
+is recorded with the following placement-check repair.

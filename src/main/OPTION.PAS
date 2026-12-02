@@ -247,7 +247,7 @@ type
 
 implementation
 
-uses SCHLUSS, BAUFEN, DATWIN, GFX, HIGHSCOR, ANIM, SOUND, DataVal, MAP, WinProcs, WinTypes;
+uses SCHLUSS, BAUFEN, DATWIN, GFX, CREDIT, HIGHSCOR, ANIM, SOUND, DataVal, MAP, WinProcs, WinTypes;
 
 procedure TDispatch.Slot1;
 begin
@@ -328,7 +328,7 @@ var
   Credits: array[0..17] of TCreditform absolute MAP.G71F2;
 begin
   Credits[16] := TCreditform.Create(Application);
-  GFX.ShowCredits(Byte(MAP.G71F2[16]^));
+  CREDIT.ShowCredits(Byte(MAP.G71F2[16]^));
 end;
 
 { ADDRESS: MAIN 0x000c01dc }

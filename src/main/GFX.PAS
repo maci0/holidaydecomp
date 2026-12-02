@@ -1,20 +1,16 @@
 unit GFX;
 { Reconstructed scaffold, holiday.exe code segment 6 (16269 bytes).
-  This is form unit for TCreditform; the original kept its forms inside the segment's own  unit
-  (docs/tree.md).
-  Evidence: form TCreditform, 1 components.
+  This is unit; the original kept its forms inside the segment's own  unit (docs/tree.md).
+  Evidence: calendar, graphics and game resource helpers.
   `uses` comes from this segment's relocation records, the class members
-  from RTTI and form streams. Known close-handler bodies are recovered;
-  other method bodies remain stubs. }
+  from RTTI and form streams. Recovered free bodies are listed in the
+  implementation; the other bodies are not recovered. }
 {$F+}
 interface
 
 uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN;
 
 type
-  TCreditCloseButton = object(DATEN.TButtonCallbacks)
-    procedure Activate;virtual;
-  end;
   PByte6 = ^Byte;
   PPByte6 = ^PByte6;
   TFlag6 = packed record
@@ -172,17 +168,17 @@ type
   TGlyphByteTable = array[0..0] of Byte;
   PGlyphByteTable = ^TGlyphByteTable;
   TClassSlotIndices = array[0..11] of ShortInt;
-function AppendByteBufferEntry(var Buffer: PChar; Value: Char): Byte;
-function AppendCoordinateQueueEntry(Queue: PCoordinateQueue; Y, X: Word; Value: Byte): Byte;
-function ClampNonNegative(Value: LongInt): LongInt;
-function MaxInt32(Left, Right: LongInt): LongInt;
-function MinInt32(Left, Right: LongInt): LongInt;
-function AbsDifference32(Left, Right: LongInt): LongInt;
-function PointWithinBounds(X, Y, MinX, MinY, MaxX, MaxY: Integer): Boolean;
-function GetRegionIdAtCell(Row, Col: SmallInt): Word;
-function IsValidMapPoint(X, Y: Integer): Boolean;
-function IsValidPackedMapPoint(Position: LongInt): Boolean;
+procedure AdvanceCalendarDay(var Calendar: TCalendarFieldsView);
+function FormatCalendarDate(var Calendar:TCalendarTextView):string;
+function GetEarlierCalendarMonthName(MonthsBefore: LongInt; var Calendar: TCalendarTextView): String;
+function FormatEarlierCalendarYear(YearsBefore: LongInt; var Calendar: TCalendarFieldsView): String;
+function GetCalendarMonthName(var Calendar: TCalendarTextView): String;
+function FormatCalendarYear(var Calendar: TCalendarFieldsView): String;
+function GetCalendarDay(Calendar: PCalendarFieldsView): Byte;
+function GetCalendarMonth(Calendar: PCalendarFieldsView): Byte;
+function GetCalendarYear(Calendar: PCalendarFieldsView): Word;
 procedure ClearByteBufferView(Buffer: PPByte6);
+procedure WriteCalendarDate(var Stream: File; var Calendar: TCalendarFieldsView);
 procedure Far0468;
 procedure Far15CDB(A0, A1, A2: string);
 procedure Far625;
@@ -193,29 +189,19 @@ procedure Far8EF;
 procedure Far15E7E(A0: string; A1: Pointer; A2: Word);
 procedure Far70B(A0: string);
 procedure Far0093;
-procedure AdvanceCalendarDay(var Calendar: TCalendarFieldsView);
-function FormatCalendarDate(var Calendar:TCalendarTextView):string;
+procedure ReadCalendarDate(var Stream: File; var Calendar: TCalendarFieldsView);
+function GetMappedCategoryName(Category: Byte): String;
 procedure SetCloseActionToFree(A0: Pointer; A1: PByte6; A2: Pointer);
 procedure Far164C(A0: string);
 procedure Far764(A0: Pointer; A1: LongInt);
 procedure Far15E7(A0, A1: Pointer; A2: Word);
-function GetEarlierCalendarMonthName(MonthsBefore: LongInt; var Calendar: TCalendarTextView): String;
+function ValidateTilePlacement(A0, A1: Integer; A2, A3: Byte; var A4: LongInt): Word;
 procedure Far15E7B(var A0, A1; A2: Word);
 procedure Far16E9(A0: string; A1: Char);
 procedure Far1716A(A0, A1: string; A2, A3: Word);
 procedure Far1716B(A0: string; A1, A2: Word);
-function FormatGroupedNumberString(S: String): String;
-function FormatEarlierCalendarYear(YearsBefore: LongInt; var Calendar: TCalendarFieldsView): String;
-function GetCalendarMonthName(var Calendar: TCalendarTextView): String;
-function FormatCalendarYear(var Calendar: TCalendarFieldsView): String;
-function GetCalendarDay(Calendar: PCalendarFieldsView): Byte;
-function GetCalendarMonth(Calendar: PCalendarFieldsView): Byte;
-function GetCalendarYear(Calendar: PCalendarFieldsView): Word;
-procedure WriteCalendarDate(var Stream: File; var Calendar: TCalendarFieldsView);
-procedure ReadCalendarDate(var Stream: File; var Calendar: TCalendarFieldsView);
-function GetMappedCategoryName(Category: Byte): String;
-function ValidateTilePlacement(A0, A1: Integer; A2, A3: Byte; var A4: LongInt): Word;
 procedure InitializeByteBuffer(var Buffer: PByte6);
+function AppendByteBufferEntry(var Buffer: PChar; Value: Char): Byte;
 function GetByteBufferEntry(var Buffer: PByte6; Index: Byte): Byte;
 function RemoveByteBufferEntry(var Buffer: PByte6; Index: Byte): Byte;
 function GetByteBufferCount(Buffer: PPByte6): Byte;
@@ -224,6 +210,7 @@ procedure ReleaseByteBuffer(var Buffer: PByte6);
 procedure WriteByteBuffer(var Stream: File; var Buffer: PByte6);
 procedure ReadByteBuffer(var Stream: File; var Buffer: PByte6);
 procedure InitializeCoordinateQueue(var Queue: TCoordinateQueue);
+function AppendCoordinateQueueEntry(Queue: PCoordinateQueue; Y, X: Word; Value: Byte): Byte;
 function GetCoordinateQueueEntry(var Queue: TCoordinateQueue; Index: Byte; var Point: TMapPoint): Byte;
 function RemoveCoordinateQueueEntry(var Queue: TCoordinateQueue; Index: Byte): Byte;
 function GetCoordinateQueueCount(Queue: PCoordinateQueuePointers): Byte;
@@ -231,10 +218,16 @@ procedure ClearCoordinateQueue(Queue: PCoordinateQueuePointers);
 procedure ReleaseCoordinateQueue(var Queue: TCoordinateQueue);
 procedure WriteCoordinateQueue(var F: File; var Queue: TCoordinateQueue);
 procedure ReadCoordinateQueue(var F: File; var Queue: TCoordinateQueue);
+function ClampNonNegative(Value: LongInt): LongInt;
+function MaxInt32(Left, Right: LongInt): LongInt;
+function MinInt32(Left, Right: LongInt): LongInt;
 function SquareInt32(Value: LongInt): LongInt;
+function AbsDifference32(Left, Right: LongInt): LongInt;
+function FormatGroupedNumberString(S: String): String;
 function FormatScaledInteger(Value: LongInt): string;
 function FormatScaledHundredths(Value: LongInt): String;
 procedure CacheBitmapCanvasHandles;
+function PointWithinBounds(X, Y, MinX, MinY, MaxX, MaxY: Integer): Boolean;
 procedure NormalizeMapPoint(Position: LongInt; var Point: TMapPoint);
 function GetRegionTileRangeFlag(RegionId: Word; Row, Column: Integer): Byte;
 function FindEligibleRegionTileDistance(FirstRow, FirstColumn, LastRow, LastColumn: Integer): Word;
@@ -243,6 +236,9 @@ procedure ScaleCoarseMapDiamondAndRedraw(A0, A1: Integer; A2, A3: LongInt; A4: B
 procedure ApplyTileCoarseMapEffect(A0, A1: Integer; A2, A3: Byte);
 procedure ScaleCoarseMapAtPoint(A0, A1: Integer; A2: LongInt);
 procedure ApplyTileCoarseMapEffectAndRedraw(A0, A1: Integer; A2, A3: Byte);
+function GetRegionIdAtCell(Row, Col: SmallInt): Word;
+function IsValidMapPoint(X, Y: Integer): Boolean;
+function IsValidPackedMapPoint(Position: LongInt): Boolean;
 function GetMaxCellHeight(Row, Column: SmallInt): Byte;
 function GetMinCellHeight(Row, Column: SmallInt): Byte;
 procedure RestoreInfoImageStrip(Left, Width: Word);
@@ -258,152 +254,20 @@ procedure InitializeFontResources;
 procedure ReleaseFontResources;
 procedure WriteGameCalendar(var Stream: File);
 procedure ReadGameCalendar(var Stream: File);
-procedure Far19C(A0: Pointer; A1: Word);
 procedure InitializeGameResources;
 procedure ReleaseGameResources;
 procedure GenerateMapWithBusyCursor;
 procedure LoadGameResources;
 procedure ReleaseGameSession;
-procedure ShowCredits(var Window);
-procedure CloseCredits(P: Pointer);
-procedure SetTwo6(A: Pointer; var P: TFlag6);
-procedure SetTwo6B(A: Pointer; var P: TFlag6);
 var
   MonateText6: string;
 
-
-type
-  TCreditform = class(TForm)
-    Bild: TImage;
-  private
-    { shortcut: opaque private storage; name fields as accesses are recovered. }
-    UnrecoveredState: array[0..567] of Byte;
-  published
-    procedure BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-    procedure BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-    procedure FormClose(Sender: TObject; var Action: TCloseAction);
-  end;
 
 implementation
 
 uses KOMPASS, STATEIO, BACKGROU, DUMMY, ABRECHNE, BAUFEN, DATWIN, AUKTION, HIGHSCOR, MONITOR,
   DARSTELL, GELD, SEG15, ANIM, SOUND, BAUEN, MAP, UEBERMAP, SEG24, DataVal, OPTION, WinProcs,
   WinTypes;
-
-{ ADDRESS: MAIN 0x00060af2 }
-function AppendByteBufferEntry(var Buffer: PChar; Value: Char): Byte;
-begin
-  if Ord(Buffer[0]) < $FE then
-  begin
-    Inc(Buffer[0]);
-    Buffer[Ord(Buffer[0])] := Value;
-    AppendByteBufferEntry := Ord(Buffer[0]);
-  end
-  else
-    AppendByteBufferEntry := $FF;
-end;
-
-{ ADDRESS: MAIN 0x00060caf }
-function AppendCoordinateQueueEntry(Queue: PCoordinateQueue; Y, X: Word; Value: Byte): Byte;
-var
-  Index: Byte;
-begin
-  if IsValidPackedMapPoint(MAP.PLong22(@X)^) then
-  begin
-    Index := AppendByteBufferEntry(Queue^.Values, Chr(Value));
-    if (Index <> $FF) and (AppendByteBufferEntry(Queue^.XCoordinates, Chr(X)) = Index)
-      and (AppendByteBufferEntry(Queue^.YCoordinates, Chr(Y)) = Index) then
-      AppendCoordinateQueueEntry := Index
-    else
-      AppendCoordinateQueueEntry := $FF;
-  end
-  else
-    AppendCoordinateQueueEntry := $FF;
-end;
-
-{ ADDRESS: MAIN 0x00060ee7 }
-function ClampNonNegative(Value: LongInt): LongInt;
-begin
-  if Value > 0 then
-    ClampNonNegative := Value
-  else
-    ClampNonNegative := 0;
-end;
-
-{ ADDRESS: MAIN 0x00060f19 }
-function MaxInt32(Left, Right: LongInt): LongInt;
-begin
-  if Left > Right then
-    MaxInt32 := Left
-  else
-    MaxInt32 := Right;
-end;
-
-{ ADDRESS: MAIN 0x00060f53 }
-function MinInt32(Left, Right: LongInt): LongInt;
-begin
-  if Left < Right then
-    MinInt32 := Left
-  else
-    MinInt32 := Right;
-end;
-
-{ ADDRESS: MAIN 0x00060fb2 }
-function AbsDifference32(Left, Right: LongInt): LongInt;
-begin
-  AbsDifference32 := Abs(Left - Right);
-end;
-
-{ ADDRESS: MAIN 0x00061517 }
-function PointWithinBounds(X, Y, MinX, MinY, MaxX, MaxY: Integer): Boolean;
-begin
-  if (X >= MinX) and (X <= MaxX) and (Y >= MinY) and (Y <= MaxY) then
-    PointWithinBounds := True
-  else
-    PointWithinBounds := False;
-end;
-
-{ ADDRESS: MAIN 0x00061e62 }
-function GetRegionIdAtCell(Row, Col: SmallInt): Word;
-begin
-  if (Row < 0) or (Row > $fa) or (Col < 0) or (Col > $fa) then
-    GetRegionIdAtCell := 0
-  else if HalfMap^[Row div 2, Col] > 0 then
-    GetRegionIdAtCell := HalfMap^[Row div 2, Col]
-  else
-  begin
-    case MapTileC^[Row, Col] of
-      0: GetRegionIdAtCell := HalfMap^[(Row - 1) div 2, Col];
-      1: GetRegionIdAtCell := HalfMap^[Row div 2, Col + 1];
-      2: GetRegionIdAtCell := HalfMap^[(Row + 1) div 2, Col];
-      3: GetRegionIdAtCell := HalfMap^[Row div 2, Col - 1];
-    else
-      GetRegionIdAtCell := 0;
-    end;
-  end;
-end;
-
-{ ADDRESS: MAIN 0x00061f93 }
-function IsValidMapPoint(X, Y: Integer): Boolean;
-begin
-  if (X < 0) or (X > $FA) or (Y < 0) or (Y > $FA) then
-    IsValidMapPoint := False
-  else
-    IsValidMapPoint := True;
-end;
-
-{ ADDRESS: MAIN 0x00061fc2 }
-function IsValidPackedMapPoint(Position: LongInt): Boolean;
-type TPackedMapPointView = packed record X, Y: Word; end;
-var Point: TPackedMapPointView absolute Position;
-begin
-  IsValidPackedMapPoint := IsValidMapPoint(Integer(Point.X), Integer(Point.Y));
-end;
-
-procedure ClearByteBufferView(Buffer: PPByte6);
-begin
-  Buffer^^ := 0;
-end;
 
 {$I-}
 { ADDRESS: MAIN 0x0006000d }
@@ -428,6 +292,102 @@ begin
   Year := $7CC;
 end;
 {$I+}
+
+{ ADDRESS: MAIN 0x000600eb }
+procedure AdvanceCalendarDay(var Calendar: TCalendarFieldsView);
+begin
+  Inc(Calendar.Day);
+  if DataVal.CalendarMonthLengths[Calendar.Year mod 4, Calendar.Month] < Calendar.Day then begin
+    Calendar.Day := 1;
+    Inc(Calendar.Month);
+    if Calendar.Month > $C then begin
+      Inc(Calendar.Year);
+      Calendar.Month := 1;
+    end;
+  end;
+end;
+
+{ ADDRESS: MAIN 0x00060148 }
+function FormatCalendarDate(var Calendar:TCalendarTextView):string;
+const
+  C138='st';C13B='nd';C13E='rd';C141='th';C144='.';C146=' ';
+var Suffix:string[3];
+begin
+  case MAP.Pad64BE[0] of
+    1,2:
+      case Calendar.Day of
+        1,21,31:Suffix:=C138;
+        2,22:Suffix:=C13B;
+        3,23:Suffix:=C13E;
+      else Suffix:=C141;
+      end;
+    0:Suffix:=C144;
+    3:Suffix:='';
+  end;
+  FormatCalendarDate:=IntToStr(Calendar.Day)+Suffix+C146+
+    PMonthNameTable(Calendar.MonthNames)^[Calendar.Month]+C146+IntToStr(Calendar.Year);
+end;
+
+
+{ ADDRESS: MAIN 0x00060263 }
+function GetEarlierCalendarMonthName(MonthsBefore: LongInt; var Calendar: TCalendarTextView): String;
+begin
+  if (Calendar.Year - $7CC) * 12 + Calendar.Month > MonthsBefore then
+    GetEarlierCalendarMonthName := PMonthNameTable(Calendar.MonthNames)^[((Calendar.Month + $1D4BF - MonthsBefore) mod 12) + 1]
+  else
+    GetEarlierCalendarMonthName := PMonthNameTable(Calendar.MonthNames)^[1];
+end;
+
+{ ADDRESS: MAIN 0x000602ef }
+function FormatEarlierCalendarYear;
+begin
+  FormatEarlierCalendarYear := IntToStr(MaxInt32($7CC, Calendar.Year - YearsBefore));
+end;
+
+{ ADDRESS: MAIN 0x0006032c }
+function GetCalendarMonthName;
+begin
+  GetCalendarMonthName := PMonthNameTable(Calendar.MonthNames)^[Calendar.Month];
+end;
+
+{ ADDRESS: MAIN 0x00060357 }
+function FormatCalendarYear;
+begin
+  FormatCalendarYear := IntToStr(Calendar.Year);
+end;
+
+{ ADDRESS: MAIN 0x00060382 }
+function GetCalendarDay(Calendar: PCalendarFieldsView): Byte;
+begin
+  GetCalendarDay := Calendar^.Day;
+end;
+
+{ ADDRESS: MAIN 0x00060397 }
+function GetCalendarMonth(Calendar: PCalendarFieldsView): Byte;
+begin
+  GetCalendarMonth := Calendar^.Month;
+end;
+
+{ ADDRESS: MAIN 0x000603ac }
+function GetCalendarYear(Calendar: PCalendarFieldsView): Word;
+begin
+  GetCalendarYear := Calendar^.Year;
+end;
+
+procedure ClearByteBufferView(Buffer: PPByte6);
+begin
+  Buffer^^ := 0;
+end;
+
+{ ADDRESS: MAIN 0x000603c1 }
+procedure WriteCalendarDate;
+begin
+  {$I-}
+  BlockWrite(Stream, Calendar.Day, 1);
+  BlockWrite(Stream, Calendar.Month, 1);
+  BlockWrite(Stream, Calendar.Year, 2);
+  {$I+}
+end;
 
 procedure Far0468;
 begin
@@ -470,180 +430,6 @@ procedure Far0093;
 begin
 end;
 
-{ ADDRESS: MAIN 0x000600eb }
-procedure AdvanceCalendarDay(var Calendar: TCalendarFieldsView);
-begin
-  Inc(Calendar.Day);
-  if DataVal.CalendarMonthLengths[Calendar.Year mod 4, Calendar.Month] < Calendar.Day then begin
-    Calendar.Day := 1;
-    Inc(Calendar.Month);
-    if Calendar.Month > $C then begin
-      Inc(Calendar.Year);
-      Calendar.Month := 1;
-    end;
-  end;
-end;
-
-{ ADDRESS: MAIN 0x00060148 }
-function FormatCalendarDate(var Calendar:TCalendarTextView):string;
-const
-  C138='st';C13B='nd';C13E='rd';C141='th';C144='.';C146=' ';
-var Suffix:string[3];
-begin
-  case MAP.Pad64BE[0] of
-    1,2:
-      case Calendar.Day of
-        1,21,31:Suffix:=C138;
-        2,22:Suffix:=C13B;
-        3,23:Suffix:=C13E;
-      else Suffix:=C141;
-      end;
-    0:Suffix:=C144;
-    3:Suffix:='';
-  end;
-  FormatCalendarDate:=IntToStr(Calendar.Day)+Suffix+C146+
-    PMonthNameTable(Calendar.MonthNames)^[Calendar.Month]+C146+IntToStr(Calendar.Year);
-end;
-
-
-procedure SetCloseActionToFree(A0: Pointer; A1: PByte6; A2: Pointer);
-begin
-  A1^ := 2;
-end;
-
-procedure Far164C(A0: string);
-begin
-end;
-
-procedure Far764(A0: Pointer; A1: LongInt);
-begin
-end;
-
-procedure Far15E7(A0, A1: Pointer; A2: Word);
-begin
-end;
-
-{ ADDRESS: MAIN 0x00060263 }
-function GetEarlierCalendarMonthName(MonthsBefore: LongInt; var Calendar: TCalendarTextView): String;
-begin
-  if (Calendar.Year - $7CC) * 12 + Calendar.Month > MonthsBefore then
-    GetEarlierCalendarMonthName := PMonthNameTable(Calendar.MonthNames)^[((Calendar.Month + $1D4BF - MonthsBefore) mod 12) + 1]
-  else
-    GetEarlierCalendarMonthName := PMonthNameTable(Calendar.MonthNames)^[1];
-end;
-
-procedure Far15E7B(var A0, A1; A2: Word);
-begin
-end;
-
-procedure Far16E9(A0: string; A1: Char);
-begin
-end;
-
-procedure Far1716A(A0, A1: string; A2, A3: Word);
-begin
-end;
-
-procedure Far1716B(A0: string; A1, A2: Word);
-begin
-end;
-
-{$F-}
-{ ADDRESS: MAIN 0x0006108b }
-function FormatHundredthsString(S: String): String;
-var
-  I, Sign: Integer;
-  DecimalSep, GroupSep: Char;
-begin
-  case MAP.Pad64BE[0] of
-    0: begin DecimalSep := ','; GroupSep := '.'; end;
-    3: begin DecimalSep := '.'; GroupSep := '_'; end;
-  else
-    DecimalSep := '.'; GroupSep := ',';
-  end;
-  if S[1] = '-' then Sign := 1 else Sign := 0;
-  while Length(S) - Sign < 3 do
-    Insert('0', S, Sign + 1);
-  I := Length(S) - 1;
-  Insert(DecimalSep, S, I);
-  I := I - 5;
-  while Sign + 2 <= I do
-  begin
-    Insert(GroupSep, S, I);
-    I := I - 3;
-  end;
-  FormatHundredthsString := S;
-end;
-{$F+}
-
-{ ADDRESS: MAIN 0x00060fdd }
-function FormatGroupedNumberString(S: String): String;
-var
-  I, Sign: Integer;
-  GroupSep: Char;
-begin
-  case MAP.Pad64BE[0] of
-    0: GroupSep := '.';
-    3: GroupSep := '_';
-  else
-    GroupSep := ',';
-  end;
-  I := Length(S) - 2;
-  if S[1] = '-' then Sign := 1 else Sign := 0;
-  while Sign + 2 <= I do
-  begin
-    Insert(GroupSep, S, I);
-    I := I - 3;
-  end;
-  FormatGroupedNumberString := S;
-end;
-
-{ ADDRESS: MAIN 0x000602ef }
-function FormatEarlierCalendarYear;
-begin
-  FormatEarlierCalendarYear := IntToStr(MaxInt32($7CC, Calendar.Year - YearsBefore));
-end;
-
-{ ADDRESS: MAIN 0x0006032c }
-function GetCalendarMonthName;
-begin
-  GetCalendarMonthName := PMonthNameTable(Calendar.MonthNames)^[Calendar.Month];
-end;
-
-{ ADDRESS: MAIN 0x00060357 }
-function FormatCalendarYear;
-begin
-  FormatCalendarYear := IntToStr(Calendar.Year);
-end;
-
-{ ADDRESS: MAIN 0x00060382 }
-function GetCalendarDay(Calendar: PCalendarFieldsView): Byte;
-begin
-  GetCalendarDay := Calendar^.Day;
-end;
-
-{ ADDRESS: MAIN 0x00060397 }
-function GetCalendarMonth(Calendar: PCalendarFieldsView): Byte;
-begin
-  GetCalendarMonth := Calendar^.Month;
-end;
-
-{ ADDRESS: MAIN 0x000603ac }
-function GetCalendarYear(Calendar: PCalendarFieldsView): Word;
-begin
-  GetCalendarYear := Calendar^.Year;
-end;
-
-{ ADDRESS: MAIN 0x000603c1 }
-procedure WriteCalendarDate;
-begin
-  {$I-}
-  BlockWrite(Stream, Calendar.Day, 1);
-  BlockWrite(Stream, Calendar.Month, 1);
-  BlockWrite(Stream, Calendar.Year, 2);
-  {$I+}
-end;
-
 { ADDRESS: MAIN 0x00060413 }
 procedure ReadCalendarDate;
 begin
@@ -665,6 +451,23 @@ begin
       GetMappedCategoryName := PNameSlots6(PPtr6(@MAP.Pad65E8[16])^)^[DataVal.ClassSlotIndices[Category]]
     else
       GetMappedCategoryName := PNameSlots6(PPtr6(@MAP.Pad65E8[16])^)^[7];
+end;
+
+procedure SetCloseActionToFree(A0: Pointer; A1: PByte6; A2: Pointer);
+begin
+  A1^ := 2;
+end;
+
+procedure Far164C(A0: string);
+begin
+end;
+
+procedure Far764(A0: Pointer; A1: LongInt);
+begin
+end;
+
+procedure Far15E7(A0, A1: Pointer; A2: Word);
+begin
 end;
 
 { ADDRESS: MAIN 0x000604e3 }
@@ -801,11 +604,40 @@ Done:
 end;
 
 
+procedure Far15E7B(var A0, A1; A2: Word);
+begin
+end;
+
+procedure Far16E9(A0: string; A1: Char);
+begin
+end;
+
+procedure Far1716A(A0, A1: string; A2, A3: Word);
+begin
+end;
+
+procedure Far1716B(A0: string; A1, A2: Word);
+begin
+end;
+
 { ADDRESS: MAIN 0x00060ad2 }
 procedure InitializeByteBuffer;
 begin
   GetMem(Buffer, $100);
   Buffer^ := 0;
+end;
+
+{ ADDRESS: MAIN 0x00060af2 }
+function AppendByteBufferEntry(var Buffer: PChar; Value: Char): Byte;
+begin
+  if Ord(Buffer[0]) < $FE then
+  begin
+    Inc(Buffer[0]);
+    Buffer[Ord(Buffer[0])] := Value;
+    AppendByteBufferEntry := Ord(Buffer[0]);
+  end
+  else
+    AppendByteBufferEntry := $FF;
 end;
 
 { ADDRESS: MAIN 0x00060b3d }
@@ -874,6 +706,24 @@ begin
   InitializeByteBuffer(PPByte6(@Queue.YCoordinates)^);
 end;
 
+{ ADDRESS: MAIN 0x00060caf }
+function AppendCoordinateQueueEntry(Queue: PCoordinateQueue; Y, X: Word; Value: Byte): Byte;
+var
+  Index: Byte;
+begin
+  if IsValidPackedMapPoint(MAP.PLong22(@X)^) then
+  begin
+    Index := AppendByteBufferEntry(Queue^.Values, Chr(Value));
+    if (Index <> $FF) and (AppendByteBufferEntry(Queue^.XCoordinates, Chr(X)) = Index)
+      and (AppendByteBufferEntry(Queue^.YCoordinates, Chr(Y)) = Index) then
+      AppendCoordinateQueueEntry := Index
+    else
+      AppendCoordinateQueueEntry := $FF;
+  end
+  else
+    AppendCoordinateQueueEntry := $FF;
+end;
+
 { ADDRESS: MAIN 0x00060d20 }
 function GetCoordinateQueueEntry;
 begin
@@ -939,11 +789,94 @@ begin
   ReadByteBuffer(F, PPByte6(@Queue.YCoordinates)^);
 end;
 
+{ ADDRESS: MAIN 0x00060ee7 }
+function ClampNonNegative(Value: LongInt): LongInt;
+begin
+  if Value > 0 then
+    ClampNonNegative := Value
+  else
+    ClampNonNegative := 0;
+end;
+
+{ ADDRESS: MAIN 0x00060f19 }
+function MaxInt32(Left, Right: LongInt): LongInt;
+begin
+  if Left > Right then
+    MaxInt32 := Left
+  else
+    MaxInt32 := Right;
+end;
+
+{ ADDRESS: MAIN 0x00060f53 }
+function MinInt32(Left, Right: LongInt): LongInt;
+begin
+  if Left < Right then
+    MinInt32 := Left
+  else
+    MinInt32 := Right;
+end;
+
 { ADDRESS: MAIN 0x00060f8d }
 function SquareInt32;
 begin
   SquareInt32 := Value * Value;
 end;
+
+{ ADDRESS: MAIN 0x00060fb2 }
+function AbsDifference32(Left, Right: LongInt): LongInt;
+begin
+  AbsDifference32 := Abs(Left - Right);
+end;
+
+{ ADDRESS: MAIN 0x00060fdd }
+function FormatGroupedNumberString(S: String): String;
+var
+  I, Sign: Integer;
+  GroupSep: Char;
+begin
+  case MAP.Pad64BE[0] of
+    0: GroupSep := '.';
+    3: GroupSep := '_';
+  else
+    GroupSep := ',';
+  end;
+  I := Length(S) - 2;
+  if S[1] = '-' then Sign := 1 else Sign := 0;
+  while Sign + 2 <= I do
+  begin
+    Insert(GroupSep, S, I);
+    I := I - 3;
+  end;
+  FormatGroupedNumberString := S;
+end;
+
+{$F-}
+{ ADDRESS: MAIN 0x0006108b }
+function FormatHundredthsString(S: String): String;
+var
+  I, Sign: Integer;
+  DecimalSep, GroupSep: Char;
+begin
+  case MAP.Pad64BE[0] of
+    0: begin DecimalSep := ','; GroupSep := '.'; end;
+    3: begin DecimalSep := '.'; GroupSep := '_'; end;
+  else
+    DecimalSep := '.'; GroupSep := ',';
+  end;
+  if S[1] = '-' then Sign := 1 else Sign := 0;
+  while Length(S) - Sign < 3 do
+    Insert('0', S, Sign + 1);
+  I := Length(S) - 1;
+  Insert(DecimalSep, S, I);
+  I := I - 5;
+  while Sign + 2 <= I do
+  begin
+    Insert(GroupSep, S, I);
+    I := I - 3;
+  end;
+  FormatHundredthsString := S;
+end;
+{$F+}
 
 { ADDRESS: MAIN 0x000611a0 }
 function FormatScaledInteger(Value: LongInt): string;
@@ -987,6 +920,15 @@ begin
   PWord6(@MAP.Pad5FD0[$2])^ := Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$1A])^).Canvas.Handle;
   PWord6(@MAP.Pad5FD0[$6])^ := Graphics.TBitmap(PPtr6(@MAP.Pad6032[$4])^).Canvas.Handle;
   PWord6(@MAP.Pad5FD0[$E])^ := Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$6])^).Canvas.Handle;
+end;
+
+{ ADDRESS: MAIN 0x00061517 }
+function PointWithinBounds(X, Y, MinX, MinY, MaxX, MaxY: Integer): Boolean;
+begin
+  if (X >= MinX) and (X <= MaxX) and (Y >= MinY) and (Y <= MaxY) then
+    PointWithinBounds := True
+  else
+    PointWithinBounds := False;
 end;
 
 { ADDRESS: MAIN 0x0006154c }
@@ -1158,6 +1100,43 @@ begin
     MaxInt32(1, MinInt32(MAP.G64BF shr 1,
       Abs(PTileRec6(MAP.G7372)^[A2].W12 - $64) div 6)),
     A3);
+end;
+
+{ ADDRESS: MAIN 0x00061e62 }
+function GetRegionIdAtCell(Row, Col: SmallInt): Word;
+begin
+  if (Row < 0) or (Row > $fa) or (Col < 0) or (Col > $fa) then
+    GetRegionIdAtCell := 0
+  else if HalfMap^[Row div 2, Col] > 0 then
+    GetRegionIdAtCell := HalfMap^[Row div 2, Col]
+  else
+  begin
+    case MapTileC^[Row, Col] of
+      0: GetRegionIdAtCell := HalfMap^[(Row - 1) div 2, Col];
+      1: GetRegionIdAtCell := HalfMap^[Row div 2, Col + 1];
+      2: GetRegionIdAtCell := HalfMap^[(Row + 1) div 2, Col];
+      3: GetRegionIdAtCell := HalfMap^[Row div 2, Col - 1];
+    else
+      GetRegionIdAtCell := 0;
+    end;
+  end;
+end;
+
+{ ADDRESS: MAIN 0x00061f93 }
+function IsValidMapPoint(X, Y: Integer): Boolean;
+begin
+  if (X < 0) or (X > $FA) or (Y < 0) or (Y > $FA) then
+    IsValidMapPoint := False
+  else
+    IsValidMapPoint := True;
+end;
+
+{ ADDRESS: MAIN 0x00061fc2 }
+function IsValidPackedMapPoint(Position: LongInt): Boolean;
+type TPackedMapPointView = packed record X, Y: Word; end;
+var Point: TPackedMapPointView absolute Position;
+begin
+  IsValidPackedMapPoint := IsValidMapPoint(Integer(Point.X), Integer(Point.Y));
 end;
 
 { ADDRESS: MAIN 0x00061fdb }
@@ -1602,25 +1581,21 @@ end;
 { ADDRESS: MAIN 0x00062e94 }
 procedure ReleaseGameDataTables;
 begin
-  Far19C(PPtr6(@MAP.Pad54F6)^, $3F18);
-  Far19C(PPtr6(@MAP.Sel10Board)^, $7F0);
-  Far19C(PPtr6(@MAP.Pad54DC[6])^, $69C);
-  Far19C(PPtr6(@MAP.Tbl54E6)^, $17C);
-  Far19C(PPtr6(@MAP.Pad54DC[2])^, $63C);
-  Far19C(PPtr6(@MAP.Pad54EA)^, $21C);
-  Far19C(PPtr6(@MAP.Pad54EA[4])^, $1E0);
-  Far19C(MAP.G7366, $7F00);
-  Far19C(MAP.G736A, $7F00);
-  Far19C(MAP.G7362, $800);
-  Far19C(MAP.G736E, $7F0);
-  Far19C(MAP.G7372, $9EC);
-  Far19C(MAP.G734A, $1F00);
+  FreeMem(PPtr6(@MAP.Pad54F6)^, $3F18);
+  FreeMem(PPtr6(@MAP.Sel10Board)^, $7F0);
+  FreeMem(PPtr6(@MAP.Pad54DC[6])^, $69C);
+  FreeMem(PPtr6(@MAP.Tbl54E6)^, $17C);
+  FreeMem(PPtr6(@MAP.Pad54DC[2])^, $63C);
+  FreeMem(PPtr6(@MAP.Pad54EA)^, $21C);
+  FreeMem(PPtr6(@MAP.Pad54EA[4])^, $1E0);
+  FreeMem(MAP.G7366, $7F00);
+  FreeMem(MAP.G736A, $7F00);
+  FreeMem(MAP.G7362, $800);
+  FreeMem(MAP.G736E, $7F0);
+  FreeMem(MAP.G7372, $9EC);
+  FreeMem(MAP.G734A, $1F00);
 end;
 {$F+}
-
-procedure Far19C(A0: Pointer; A1: Word);
-begin
-end;
 
 {$F-}
 { ADDRESS: MAIN 0x0006307a }
@@ -1843,97 +1818,6 @@ begin
   TObject(PPtr6(@MAP.Pad6032[$C])^).Free;
   TObject(PPtr6(@MAP.Pad6032[$4])^).Free;
   ReleaseGameResources;
-end;
-
-{ ADDRESS: MAIN 0x00063c0f }
-procedure TCreditCloseButton.Activate;
-begin
-  CloseCredits(@PByte6(MAP.G71F2[16])^);
-end;
-
-{ ADDRESS: MAIN 0x00063c42 }
-procedure ShowCredits(var Window);
-type
-  TCreditWindowStateView = packed record
-    Pad0: array[0..$17B] of Byte;
-    Image: TImage;
-    BackgroundBitmap, ButtonBitmap, PressedButtonBitmap: Graphics.TBitmap;
-    CloseButton, CornerCloseButton: TCreditCloseButton;
-  end;
-  PCreditCaptionView = ^TCreditCaptionView;
-  TCreditCaptionView = packed record Pad0: array[0..$CFF] of Byte; Caption: String; end;
-  PAssetPathString = ^String;
-const
-  CreditWindowSizeCheck = 1 div Ord(SizeOf(TCreditWindowStateView) = $3B8);
-
-var Credit:TCreditWindowStateView absolute Window;
-begin
-  Credit.BackgroundBitmap := Graphics.TBitmap.Create;
-  Credit.ButtonBitmap := Graphics.TBitmap.Create;
-  Credit.PressedButtonBitmap := Graphics.TBitmap.Create;
-  Credit.BackgroundBitmap.LoadFromFile(PAssetPathString(@MAP.G4F98)^ + 'credits.bmp');
-  Credit.ButtonBitmap.LoadFromFile(PAssetPathString(@MAP.G4F98)^ + 'stkn.bmp');
-  Credit.PressedButtonBitmap.LoadFromFile(PAssetPathString(@MAP.G4F98)^ + 'stknpr.bmp');
-  DataVal.PNativeCreditCloseButton(@Credit.CloseButton)^.Initialize(
-    @Credit.ButtonBitmap, @Credit.PressedButtonBitmap,
-    PCreditCaptionView(PPtr6(@MAP.Pad734E)^)^.Caption, 9, $F8, $1C4, $90, $16);
-  DataVal.PNativeCreditCloseButton(@Credit.CornerCloseButton)^.Initialize(
-    @MAP.ShutdownObjects[0], @MAP.ShutdownObjects[1], '', 9, 0, 0, $10, $10);
-  Credit.Image.Height := 480;
-  Credit.Image.Width := 640;
-  Credit.Image.Top := 0;
-  Credit.Image.Left := 0;
-  Credit.Image.Canvas.Draw(0, 0, Credit.BackgroundBitmap);
-  TForm(@Window).Height := 480;
-  TForm(@Window).Width := 640;
-  TForm(@Window).Top := (Integer(MAP.W54FE) - 480) div 2;
-  TForm(@Window).Left := (Integer(MAP.W54FC) - 640) div 2;
-  Credit.CornerCloseButton.Enable(Pointer(Credit.Image));
-  TControl(PPtr6(@MAP.Pad6ED4[8])^).Enabled := False;
-  TForm(@Window).Show;
-end;
-
-{ ADDRESS: MAIN 0x00063e6f }
-procedure CloseCredits;
-begin
-  TCreditform(P).Hide;
-  TControl(PPtr6(@MAP.Pad6ED4[8])^).Enabled := True;
-  TObject(PPtr6(@TCreditform(P).UnrecoveredState[0])^).Free;
-  TObject(PPtr6(@TCreditform(P).UnrecoveredState[4])^).Free;
-  TObject(PPtr6(@TCreditform(P).UnrecoveredState[8])^).Free;
-  TCreditform(P).Close;
-end;
-
-procedure SetTwo6(A: Pointer; var P: TFlag6);
-begin
-  P.Byte0 := 2;
-end;
-
-procedure SetTwo6B(A: Pointer; var P: TFlag6);
-begin
-  P.Byte0 := 2;
-end;
-
-{ ADDRESS: MAIN 0x00063ec4 }
-procedure TCreditform.BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-begin
-  if OPTION.PDispatch(@POut6A(Self)^.Sub2)^.Slot6(X, Y, POut6A(Self)^.F17C) or
-     OPTION.PDispatch(@POut6A(Self)^.Sub1)^.Slot6(X, Y, POut6A(Self)^.F17C) then
-    Bild.Refresh;
-end;
-
-{ ADDRESS: MAIN 0x00063f22 }
-procedure TCreditform.BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-begin
-  if OPTION.PDispatch(@POut6B(Self)^.Sub2)^.Slot7(X, Y, POut6B(Self)^.F17C) or
-     OPTION.PDispatch(@POut6B(Self)^.Sub1)^.Slot7(X, Y, POut6B(Self)^.F17C) then
-    Bild.Refresh;
-end;
-
-{ ADDRESS: MAIN 0x00063f80 }
-procedure TCreditform.FormClose(Sender: TObject; var Action: TCloseAction);
-begin
-  Action := caFree;
 end;
 { Synthetic CallersInit6 reachability fragment omitted:
   not executed at unit init. Recovered procedure bodies are kept;

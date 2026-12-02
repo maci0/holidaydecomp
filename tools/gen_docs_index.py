@@ -32,6 +32,8 @@ def render() -> str:
         else:
             first_unit[segment] = name
             role = unit_names.JOBS[segment][1]
+        if name == "CREDIT":
+            role = "credits window; native Credit unit identifier from RTTI"
         owners = ", ".join(f"`{cls}`" for cls in classes) or "logic-only"
         lines.append(f"| {segment} | [{name}.PAS](../src/main/{name}.PAS) | {owners} | {role} |")
     lines += ["", "## Build support", "",

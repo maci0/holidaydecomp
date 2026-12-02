@@ -84,7 +84,7 @@ COMPILER_CONTROL_TYPES = {
     0x17F6: ('HIGHSCOR.TFileNameInput', 'TNativeFileNameInput'),
     0x3E4E: ('SEG24.TBitmapPercentIndicator', 'TNativeProgressPercentIndicator'),
     0x1744: ('GFX.TCalendarState', 'TNativeCalendarState'),
-    0x3D5C: ('GFX.TCreditCloseButton', 'TNativeCreditCloseButton'),
+    0x3D5C: ('CREDIT.TCreditCloseButton', 'TNativeCreditCloseButton'),
     0x1492: ('DATEN.TLabelCallbacks', 'TNativeTextLabel'),
     0x18FA: ('KOMPASS.TCompassSouthToggle', 'TNativeCompassSouthToggle'),
     0x191A: ('KOMPASS.TCompassEastToggle', 'TNativeCompassEastToggle'),
@@ -214,7 +214,7 @@ UNIT_VIEWS = {
 CONTROL_VMTS = {
     0x1744: ('CalendarStateVMT', 10, ()),
     0x3D5C: ('CreditCloseButtonVMT', 278, (
-        'GFX.TCreditCloseButton.Activate', 'SEG24.TBitmapControl.Enable',
+        'CREDIT.TCreditCloseButton.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp',
@@ -1034,7 +1034,7 @@ def unit_source(image) -> tuple[str, int]:
         "  method pointers. Chunks 0 and 13 carry named pieces (PredPair/TblA/TblB)\n"
         "  plus zero-byte `absolute` aliases; typed-constant order is source order\n"
         "  with word alignment (round 660 probes). }\n\n"
-        "interface\n\nuses DATWIN, DATEN, SEG24, SCHLUSS, HIGHSCOR, KOMPASS, START, OPTION, MENU, GELD, GFX;\n\n"
+        "interface\n\nuses DUMMY, DATWIN, DATEN, SEG24, SCHLUSS, HIGHSCOR, KOMPASS, START, OPTION, MENU, GELD, GFX, CREDIT;\n\n"
         "procedure LoadData;\n\n"
         "type\n"
         "  TByteSet = set of 0..255;\n  TOptionWords = packed record W0, W2: Word; end;\n"

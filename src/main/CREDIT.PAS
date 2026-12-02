@@ -1,0 +1,131 @@
+unit Credit;
+{ Reconstructed scaffold, holiday.exe code segment 6 (16269 bytes).
+  This is form unit for TCreditform; the original kept its forms inside the segment's own  unit
+  (docs/tree.md).
+  Evidence: form TCreditform, 1 components.
+  `uses` comes from this segment's relocation records, the class members
+  from RTTI and form streams. Known close-handler bodies are recovered;
+  other method bodies remain stubs. }
+{$F+}
+interface
+
+uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, GFX, DATEN;
+
+type
+  TCreditCloseButton = object(DATEN.TButtonCallbacks)
+    procedure Activate;virtual;
+  end;
+
+procedure ShowCredits(var Window);
+procedure CloseCredits(P: Pointer);
+procedure SetTwo6(A: Pointer; var P: TFlag6);
+procedure SetTwo6B(A: Pointer; var P: TFlag6);
+
+
+type
+  TCreditform = class(TForm)
+    Bild: TImage;
+  private
+    { shortcut: opaque private storage; name fields as accesses are recovered. }
+    UnrecoveredState: array[0..567] of Byte;
+  published
+    procedure BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+    procedure BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+    procedure FormClose(Sender: TObject; var Action: TCloseAction);
+  end;
+
+implementation
+
+uses OBJEKT, OPTION, MAP, DataVal, WinProcs, WinTypes;
+
+{ ADDRESS: MAIN 0x00063c0f }
+procedure TCreditCloseButton.Activate;
+begin
+  CloseCredits(@PByte6(MAP.G71F2[16])^);
+end;
+
+{ ADDRESS: MAIN 0x00063c42 }
+procedure ShowCredits(var Window);
+type
+  TCreditWindowStateView = packed record
+    Pad0: array[0..$17B] of Byte;
+    Image: TImage;
+    BackgroundBitmap, ButtonBitmap, PressedButtonBitmap: Graphics.TBitmap;
+    CloseButton, CornerCloseButton: TCreditCloseButton;
+  end;
+  PCreditCaptionView = ^TCreditCaptionView;
+  TCreditCaptionView = packed record Pad0: array[0..$CFF] of Byte; Caption: String; end;
+  PAssetPathString = ^String;
+const
+  CreditWindowSizeCheck = 1 div Ord(SizeOf(TCreditWindowStateView) = $3B8);
+
+var Credit:TCreditWindowStateView absolute Window;
+begin
+  Credit.BackgroundBitmap := Graphics.TBitmap.Create;
+  Credit.ButtonBitmap := Graphics.TBitmap.Create;
+  Credit.PressedButtonBitmap := Graphics.TBitmap.Create;
+  Credit.BackgroundBitmap.LoadFromFile(PAssetPathString(@MAP.G4F98)^ + 'credits.bmp');
+  Credit.ButtonBitmap.LoadFromFile(PAssetPathString(@MAP.G4F98)^ + 'stkn.bmp');
+  Credit.PressedButtonBitmap.LoadFromFile(PAssetPathString(@MAP.G4F98)^ + 'stknpr.bmp');
+  DataVal.PNativeCreditCloseButton(@Credit.CloseButton)^.Initialize(
+    @Credit.ButtonBitmap, @Credit.PressedButtonBitmap,
+    PCreditCaptionView(PPtr6(@MAP.Pad734E)^)^.Caption, 9, $F8, $1C4, $90, $16);
+  DataVal.PNativeCreditCloseButton(@Credit.CornerCloseButton)^.Initialize(
+    @MAP.ShutdownObjects[0], @MAP.ShutdownObjects[1], '', 9, 0, 0, $10, $10);
+  Credit.Image.Height := 480;
+  Credit.Image.Width := 640;
+  Credit.Image.Top := 0;
+  Credit.Image.Left := 0;
+  Credit.Image.Canvas.Draw(0, 0, Credit.BackgroundBitmap);
+  TForm(@Window).Height := 480;
+  TForm(@Window).Width := 640;
+  TForm(@Window).Top := (Integer(MAP.W54FE) - 480) div 2;
+  TForm(@Window).Left := (Integer(MAP.W54FC) - 640) div 2;
+  Credit.CornerCloseButton.Enable(Pointer(Credit.Image));
+  TControl(PPtr6(@MAP.Pad6ED4[8])^).Enabled := False;
+  TForm(@Window).Show;
+end;
+
+{ ADDRESS: MAIN 0x00063e6f }
+procedure CloseCredits;
+begin
+  TCreditform(P).Hide;
+  TControl(PPtr6(@MAP.Pad6ED4[8])^).Enabled := True;
+  TObject(PPtr6(@TCreditform(P).UnrecoveredState[0])^).Free;
+  TObject(PPtr6(@TCreditform(P).UnrecoveredState[4])^).Free;
+  TObject(PPtr6(@TCreditform(P).UnrecoveredState[8])^).Free;
+  TCreditform(P).Close;
+end;
+
+procedure SetTwo6(A: Pointer; var P: TFlag6);
+begin
+  P.Byte0 := 2;
+end;
+
+procedure SetTwo6B(A: Pointer; var P: TFlag6);
+begin
+  P.Byte0 := 2;
+end;
+
+{ ADDRESS: MAIN 0x00063ec4 }
+procedure TCreditform.BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+begin
+  if OPTION.PDispatch(@POut6A(Self)^.Sub2)^.Slot6(X, Y, POut6A(Self)^.F17C) or
+     OPTION.PDispatch(@POut6A(Self)^.Sub1)^.Slot6(X, Y, POut6A(Self)^.F17C) then
+    Bild.Refresh;
+end;
+
+{ ADDRESS: MAIN 0x00063f22 }
+procedure TCreditform.BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+begin
+  if OPTION.PDispatch(@POut6B(Self)^.Sub2)^.Slot7(X, Y, POut6B(Self)^.F17C) or
+     OPTION.PDispatch(@POut6B(Self)^.Sub1)^.Slot7(X, Y, POut6B(Self)^.F17C) then
+    Bild.Refresh;
+end;
+
+{ ADDRESS: MAIN 0x00063f80 }
+procedure TCreditform.FormClose(Sender: TObject; var Action: TCloseAction);
+begin
+  Action := caFree;
+end;
+end.

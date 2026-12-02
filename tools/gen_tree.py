@@ -151,7 +151,7 @@ FORM_ORDER = (
 )
 
 
-NATIVE_FORM_UNIT_NAMES = {'THintergrund': 'Backgrou', 'TDummyForm': 'Dummy', 'TFernseher': 'Monitor'}
+NATIVE_FORM_UNIT_NAMES = {'THintergrund': 'Backgrou', 'TDummyForm': 'Dummy', 'TFernseher': 'Monitor', 'TCreditform': 'Credit'}
 
 
 def unit_name_for(cls: str) -> str:
@@ -4523,72 +4523,56 @@ end;""",
             'push bp / mov bp, sp / leave / retf 4 and nothing between, the empty far frame; probe .scratch/probe-3e41.pas tag seg5-3e41final, shape F1 1.00, 4 of 4 instructions, 7-byte prefix',
         ),
     ],
-    6: [        (
-            'function AppendByteBufferEntry(var Buffer: PChar; Value: Char): Byte;',
-            'function AppendByteBufferEntry(var Buffer: PChar; Value: Char): Byte;\nbegin\n  if Ord(Buffer[0]) < $FE then\n  begin\n    Inc(Buffer[0]);\n    Buffer[Ord(Buffer[0])] := Value;\n    AppendByteBufferEntry := Ord(Buffer[0]);\n  end\n  else\n    AppendByteBufferEntry := $FF;\nend;',
-            'hand-written: append one char to a count-prefixed far string through a var parameter -- rejects at 254, increments the count byte in place, stores the char at the new count, returns the new length or $FF; round 563',
+    6: [
+        (
+            'constructor TCalendarState.Initialize;',
+            "{$I-}\nconstructor TCalendarState.Initialize;\ntype PString6 = ^String;\nvar I: Byte; F: Text; S: String;\nbegin\n  GetMem(MonthNames, $C0);\n  Assign(F, PString6(@MAP.AuktionTxt)^ + 'Monate.txt');\n  Reset(F);\n  for I := 1 to 12 do\n    if not Eof(F) then\n    begin\n      ReadLn(F, S);\n      MonthNames^[I] := S;\n    end\n    else\n      Halt(0);\n  Close(F);\n  Day := 1;\n  Month := 1;\n  Year := $7CC;\nend;\n{$I+}",
+            'hand-written: native object constructor, unchecked Text I/O and twelve String[15] slots; complete strict comparison and VMT evidence in docs/findings.md',
         ),
         (
-            'function AppendCoordinateQueueEntry(Queue: PCoordinateQueue; Y, X: Word; Value: Byte): Byte;',
-            'function AppendCoordinateQueueEntry(Queue: PCoordinateQueue; Y, X: Word; Value: Byte): Byte;\nvar\n  Index: Byte;\nbegin\n  if IsValidPackedMapPoint(MAP.PLong22(@X)^) then\n  begin\n    Index := AppendByteBufferEntry(Queue^.Values, Chr(Value));\n    if (Index <> $FF) and (AppendByteBufferEntry(Queue^.XCoordinates, Chr(X)) = Index)\n      and (AppendByteBufferEntry(Queue^.YCoordinates, Chr(Y)) = Index) then\n      AppendCoordinateQueueEntry := Index\n    else\n      AppendCoordinateQueueEntry := $FF;\n  end\n  else\n    AppendCoordinateQueueEntry := $FF;\nend;',
-            "hand-written: three-buffer append consistency check -- gate on the first two chars, append the third char to each PChar field of a three-field record, require equal non-$FF lengths; four far calls (the wall's measurement); round 589",
+            'procedure AdvanceCalendarDay(var Calendar: TCalendarFieldsView);',
+            'procedure AdvanceCalendarDay(var Calendar: TCalendarFieldsView);\nbegin\n  Inc(Calendar.Day);\n  if DataVal.CalendarMonthLengths[Calendar.Year mod 4, Calendar.Month] < Calendar.Day then begin\n    Calendar.Day := 1;\n    Inc(Calendar.Month);\n    if Calendar.Month > $C then begin\n      Inc(Calendar.Year);\n      Calendar.Month := 1;\n    end;\n  end;\nend;',
+            'hand-written: the cursor advance (77 bytes, push bp frame with no enter, retf 4) -- byte_match agrees on instructions 0..11 exactly and on every instruction after the index computation; the parameter is a var record, not a Pointer, because a value pointer costs a `les di,[bp+6]` reload before each field access while the original keeps di alive from the Inc through the W6 read; the index is `Data1600[(P.W6 mod 4) * 12 + P.B5]` with B5 loaded first (the right operand of the +) into bx, the remainder of the unsigned `div 4` in ax after `xchg dx,ax`, then the imul and the add; the one residual difference is that DCC emits `imul ax,ax,0xc / add ax,bx / mov di,ax` where the original emits `imul di,ax,0xc / add di,bx`, a 2-byte shift, so the region matches except around the two conditional jumps; the outer test is `jae` over the reset (al >= B4 skips) and the inner one `jbe` over the page rollover; only original caller is 4:0x1e9b; hand-written this round',
         ),
         (
-            'function ClampNonNegative(Value: LongInt): LongInt;',
-            'function ClampNonNegative(Value: LongInt): LongInt;\nbegin\n  if Value > 0 then\n    ClampNonNegative := Value\n  else\n    ClampNonNegative := 0;\nend;',
-            "hand-written: LongInt clamp to non-negative -- the '> 0' test lowers to the signed-high/unsigned-low triple; result in the enter-4 slot; round 577",
+            'function FormatCalendarDate(var Calendar:TCalendarTextView):string;',
+            "function FormatCalendarDate(var Calendar:TCalendarTextView):string;\nconst\n  C138='st';C13B='nd';C13E='rd';C141='th';C144='.';C146=' ';\nvar Suffix:string[3];\nbegin\n  case MAP.Pad64BE[0] of\n    1,2:\n      case Calendar.Day of\n        1,21,31:Suffix:=C138;\n        2,22:Suffix:=C13B;\n        3,23:Suffix:=C13E;\n      else Suffix:=C141;\n      end;\n    0:Suffix:=C144;\n    3:Suffix:='';\n  end;\n  FormatCalendarDate:=IntToStr(Calendar.Day)+Suffix+C146+\n    PMonthNameTable(Calendar.MonthNames)^[Calendar.Month]+C146+IntToStr(Calendar.Year);\nend;\n",
+            'native 6:0148: string-returning date formatter with var TCalendarTextView, ordinal suffix and one-based string15 month view; complete283-byte code, literals and language operand checked; stock assign/concat targets match complete36/44-byte leaf bodies and IntToStr resolves from the fresh map',
         ),
         (
-            'function MaxInt32(Left, Right: LongInt): LongInt;',
-            'function MaxInt32(Left, Right: LongInt): LongInt;\nbegin\n  if Left > Right then\n    MaxInt32 := Left\n  else\n    MaxInt32 := Right;\nend;',
-            "hand-written: LongInt maximum -- the min body's twin with the branches flipped (jg/jl/jbe triple); result in the enter-4 slot; round 574",
+            'function GetEarlierCalendarMonthName(MonthsBefore: LongInt; var Calendar: TCalendarTextView): String;',
+            'function GetEarlierCalendarMonthName(MonthsBefore: LongInt; var Calendar: TCalendarTextView): String;\nbegin\n  if (Calendar.Year - $7CC) * 12 + Calendar.Month > MonthsBefore then\n    GetEarlierCalendarMonthName := PMonthNameTable(Calendar.MonthNames)^[((Calendar.Month + $1D4BF - MonthsBefore) mod 12) + 1]\n  else\n    GetEarlierCalendarMonthName := PMonthNameTable(Calendar.MonthNames)^[1];\nend;',
+            'hand-written: native String-result ABI, bounded calendar String15 grid and compiler assignment; exact return8 and checked current caller evidence in docs/findings.md',
         ),
         (
-            'function MinInt32(Left, Right: LongInt): LongInt;',
-            'function MinInt32(Left, Right: LongInt): LongInt;\nbegin\n  if Left < Right then\n    MinInt32 := Left\n  else\n    MinInt32 := Right;\nend;',
-            "hand-written: LongInt minimum -- DCC's signed-high-word plus unsigned-low-word compare lowers the single '<' to jl/jg/jae; result in the enter-4 slot; round 569",
+            'function FormatEarlierCalendarYear(YearsBefore: LongInt; var Calendar: TCalendarFieldsView): String;',
+            'function FormatEarlierCalendarYear;\nbegin\n  FormatEarlierCalendarYear := IntToStr(MaxInt32($7CC, Calendar.Year - YearsBefore));\nend;',
+            'hand-written: native Word field widened before LongInt subtraction, existing 0F19 maximum bound at $7CC, String result through IntToStr; exact frame and instruction comparison in docs/findings.md',
         ),
         (
-            'function AbsDifference32(Left, Right: LongInt): LongInt;',
-            'function AbsDifference32(Left, Right: LongInt): LongInt;\nbegin\n  AbsDifference32 := Abs(Left - Right);\nend;',
-            'hand-written: LongInt absolute difference -- Abs lowers to sub/sbb, sign test, not/neg/sbb-minus-one; result in the enter-4 slot; round 586',
+            'function GetCalendarMonthName(var Calendar: TCalendarTextView): String;',
+            'function GetCalendarMonthName;\nbegin\n  GetCalendarMonthName := PMonthNameTable(Calendar.MonthNames)^[Calendar.Month];\nend;',
+            'hand-written: String result and var record formal from native hidden-result pointer and cleanup; complete masked probe measurement in docs/findings.md',
         ),
         (
-            'function PointWithinBounds(X, Y, MinX, MinY, MaxX, MaxY: Integer): Boolean;',
-            'function PointWithinBounds(X, Y, MinX, MinY, MaxX, MaxY: Integer): Boolean;\nbegin\n  if (X >= MinX) and (X <= MaxX) and (Y >= MinY) and (Y <= MaxY) then\n    PointWithinBounds := True\n  else\n    PointWithinBounds := False;\nend;',
-            'hand-written: two-axis range check -- four signed clauses in order (lower/upper for each axis), all-pass sets 1, any-fail sets 0; Boolean result slot in enter-2; round 576',
+            'function FormatCalendarYear(var Calendar: TCalendarFieldsView): String;',
+            'function FormatCalendarYear;\nbegin\n  FormatCalendarYear := IntToStr(Calendar.Year);\nend;',
+            'hand-written: String result and var record formal from native hidden-result pointer and cleanup; complete masked probe measurement in docs/findings.md',
         ),
         (
-            'function GetRegionIdAtCell(Row, Col: SmallInt): Word;',
-            """function GetRegionIdAtCell(Row, Col: SmallInt): Word;
-begin
-  if (Row < 0) or (Row > $fa) or (Col < 0) or (Col > $fa) then
-    GetRegionIdAtCell := 0
-  else if HalfMap^[Row div 2, Col] > 0 then
-    GetRegionIdAtCell := HalfMap^[Row div 2, Col]
-  else
-  begin
-    case MapTileC^[Row, Col] of
-      0: GetRegionIdAtCell := HalfMap^[(Row - 1) div 2, Col];
-      1: GetRegionIdAtCell := HalfMap^[Row div 2, Col + 1];
-      2: GetRegionIdAtCell := HalfMap^[(Row + 1) div 2, Col];
-      3: GetRegionIdAtCell := HalfMap^[Row div 2, Col - 1];
-    else
-      GetRegionIdAtCell := 0;
-    end;
-  end;
-end;""",
-            'hand-written: the neighbour lookup transplanted from the byte-exact probe build/probes/neigh6.pas (round 642-era: two 251-wide 2-D grids carry the row/col scaling, case on the byte grid keeps the selector in al; far retf 4, round 626)',
+            'function GetCalendarDay(Calendar: PCalendarFieldsView): Byte;',
+            'function GetCalendarDay(Calendar: PCalendarFieldsView): Byte;\nbegin\n  GetCalendarDay := Calendar^.Day;\nend;',
+            'hand-written: the +4 field getter (21 bytes, far retf 4, enter 2) -- one les on the far parameter then `mov al, es:[di+4]` spilling to bp-1 and reloading for the Byte result; the three getters 0382/0397/03AC read the cursor record at +4, +5 and +6 and are the leaves segment 1 calls at 0x5307, 0x42b and 0x297; hand-written this round',
         ),
         (
-            'function IsValidMapPoint(X, Y: Integer): Boolean;',
-            'function IsValidMapPoint(X, Y: Integer): Boolean;\nbegin\n  if (X < 0) or (X > $FA) or (Y < 0) or (Y > $FA) then\n    IsValidMapPoint := False\n  else\n    IsValidMapPoint := True;\nend;',
-            "hand-written: inclusive 0..250 window check on two axes -- round 576's if-statement replica shape; round 584",
+            'function GetCalendarMonth(Calendar: PCalendarFieldsView): Byte;',
+            'function GetCalendarMonth(Calendar: PCalendarFieldsView): Byte;\nbegin\n  GetCalendarMonth := Calendar^.Month;\nend;',
+            'hand-written: the +5 field getter (21 bytes, far retf 4, enter 2) -- byte-identical to 0382 but for the displacement; same far parameter, same bp-1 spill; hand-written this round',
         ),
         (
-            'function IsValidPackedMapPoint(Position: LongInt): Boolean;',
-            'function IsValidPackedMapPoint(Position: LongInt): Boolean;\ntype TPackedMapPointView = packed record X, Y: Word; end;\nvar Point: TPackedMapPointView absolute Position;\nbegin\n  IsValidPackedMapPoint := IsValidMapPoint(Integer(Point.X), Integer(Point.Y));\nend;',
-            'candidate: complete 25-byte bounds forwarding wrapper keeps native result slot and retf4; zero-storage packed input preserves the reversed signed arguments to the checked bounds provider',
+            'function GetCalendarYear(Calendar: PCalendarFieldsView): Word;',
+            'function GetCalendarYear(Calendar: PCalendarFieldsView): Word;\nbegin\n  GetCalendarYear := Calendar^.Year;\nend;',
+            'hand-written: the +6 field getter (21 bytes, far retf 4, enter 2) -- the Word result moves through bp-2..bp-1 as `mov ax, es:[di+6]`, `mov [bp-2], ax`, `mov ax, [bp-2]`, the two-byte form of the spill the Byte pair keeps at bp-1; hand-written this round',
         ),
         (
             'procedure ClearByteBufferView(Buffer: PPByte6);',
@@ -4596,9 +4580,9 @@ end;""",
             'hand-written: recovered from build-8w7mf6fx/GFX.PAS, 3 lines',
         ),
         (
-            'constructor TCalendarState.Initialize;',
-            "{$I-}\nconstructor TCalendarState.Initialize;\ntype PString6 = ^String;\nvar I: Byte; F: Text; S: String;\nbegin\n  GetMem(MonthNames, $C0);\n  Assign(F, PString6(@MAP.AuktionTxt)^ + 'Monate.txt');\n  Reset(F);\n  for I := 1 to 12 do\n    if not Eof(F) then\n    begin\n      ReadLn(F, S);\n      MonthNames^[I] := S;\n    end\n    else\n      Halt(0);\n  Close(F);\n  Day := 1;\n  Month := 1;\n  Year := $7CC;\nend;\n{$I+}",
-            'hand-written: native object constructor, unchecked Text I/O and twelve String[15] slots; complete strict comparison and VMT evidence in docs/findings.md',
+            'procedure WriteCalendarDate(var Stream: File; var Calendar: TCalendarFieldsView);',
+            'procedure WriteCalendarDate;\nbegin\n  {$I-}\n  BlockWrite(Stream, Calendar.Day, 1);\n  BlockWrite(Stream, Calendar.Month, 1);\n  BlockWrite(Stream, Calendar.Year, 2);\n  {$I+}\nend;',
+            'hand-written: recovered from the complete native body with typed pointer/record formals; measurement and callee evidence in docs/findings.md',
         ),
         (
             'procedure Far0468;',
@@ -4672,14 +4656,14 @@ end;""",
             'shape only: the xor ax, ax; lcall site at offset 0x93, 55 image-wide and unresolved by fixups per decode-support, reached from the asm block in the FarB47-true arm.',
         ),
         (
-            'procedure AdvanceCalendarDay(var Calendar: TCalendarFieldsView);',
-            'procedure AdvanceCalendarDay(var Calendar: TCalendarFieldsView);\nbegin\n  Inc(Calendar.Day);\n  if DataVal.CalendarMonthLengths[Calendar.Year mod 4, Calendar.Month] < Calendar.Day then begin\n    Calendar.Day := 1;\n    Inc(Calendar.Month);\n    if Calendar.Month > $C then begin\n      Inc(Calendar.Year);\n      Calendar.Month := 1;\n    end;\n  end;\nend;',
-            'hand-written: the cursor advance (77 bytes, push bp frame with no enter, retf 4) -- byte_match agrees on instructions 0..11 exactly and on every instruction after the index computation; the parameter is a var record, not a Pointer, because a value pointer costs a `les di,[bp+6]` reload before each field access while the original keeps di alive from the Inc through the W6 read; the index is `Data1600[(P.W6 mod 4) * 12 + P.B5]` with B5 loaded first (the right operand of the +) into bx, the remainder of the unsigned `div 4` in ax after `xchg dx,ax`, then the imul and the add; the one residual difference is that DCC emits `imul ax,ax,0xc / add ax,bx / mov di,ax` where the original emits `imul di,ax,0xc / add di,bx`, a 2-byte shift, so the region matches except around the two conditional jumps; the outer test is `jae` over the reset (al >= B4 skips) and the inner one `jbe` over the page rollover; only original caller is 4:0x1e9b; hand-written this round',
+            'procedure ReadCalendarDate(var Stream: File; var Calendar: TCalendarFieldsView);',
+            'procedure ReadCalendarDate;\nbegin\n  {$I-}\n  BlockRead(Stream, Calendar.Day, 1);\n  BlockRead(Stream, Calendar.Month, 1);\n  BlockRead(Stream, Calendar.Year, 2);\n  {$I+}\nend;',
+            'hand-written: recovered from the complete native body with typed pointer/record formals; measurement and callee evidence in docs/findings.md',
         ),
         (
-            'function FormatCalendarDate(var Calendar:TCalendarTextView):string;',
-            "function FormatCalendarDate(var Calendar:TCalendarTextView):string;\nconst\n  C138='st';C13B='nd';C13E='rd';C141='th';C144='.';C146=' ';\nvar Suffix:string[3];\nbegin\n  case MAP.Pad64BE[0] of\n    1,2:\n      case Calendar.Day of\n        1,21,31:Suffix:=C138;\n        2,22:Suffix:=C13B;\n        3,23:Suffix:=C13E;\n      else Suffix:=C141;\n      end;\n    0:Suffix:=C144;\n    3:Suffix:='';\n  end;\n  FormatCalendarDate:=IntToStr(Calendar.Day)+Suffix+C146+\n    PMonthNameTable(Calendar.MonthNames)^[Calendar.Month]+C146+IntToStr(Calendar.Year);\nend;\n",
-            'native 6:0148: string-returning date formatter with var TCalendarTextView, ordinal suffix and one-based string15 month view; complete283-byte code, literals and language operand checked; stock assign/concat targets match complete36/44-byte leaf bodies and IntToStr resolves from the fresh map',
+            'function GetMappedCategoryName(Category: Byte): String;',
+            'function GetMappedCategoryName(Category: Byte): String;\ntype\n  TNameSlots6 = array[0..7] of String[25];\n  PNameSlots6 = ^TNameSlots6;\nbegin\n  if (Category >= 2) and (Category <> 7) and (Category <= 11) then\n    if Category <= 10 then\n      GetMappedCategoryName := PNameSlots6(PPtr6(@MAP.Pad65E8[16])^)^[DataVal.ClassSlotIndices[Category]]\n    else\n      GetMappedCategoryName := PNameSlots6(PPtr6(@MAP.Pad65E8[16])^)^[7];\nend;',
+            'hand-written: native Byte argument and hidden String result; signed shared name map and 26-byte slots, complete measurement in docs/findings.md',
         ),
         (
             'procedure SetCloseActionToFree(A0: Pointer; A1: PByte6; A2: Pointer);',
@@ -4689,19 +4673,11 @@ begin
 end;""",
             "hand-written: the flag setter (13 bytes, 5 instructions, push bp frame with no enter, retf 0xc = three four-byte far parameters in LTR order, A0 highest at bp+0xe, A1 read at bp+0xa, A2 at bp+6); probe .scratch/seg6-03f80-probe.pas tag seg6f80a is byte-exact: one exact occurrence of all 13 target bytes, 5 of 5 instructions agreeing, byte prefix 13 of 13, F1 0.91 only because the candidate body runs past the 13-byte target. Body: A1^ := 2 through the PByte6 value parameter lowers to les di,[bp+0xa] / mov byte es:[di],2. No calls, no absolutes, no locals, so nothing here is layout-gated and the 13 bytes in the rebuilt image are the original ones (checked by direct byte comparison after build). region_score cannot score it: a 13-byte body fits under one window of 16, so this row's measure is the byte_match exact hit, not a window count. The caller pushes three far pointers and only the middle is read; what the outer two are is a decode-support question if it ever matters. The init-section call keeps the row alive. Byte-exact.",
         ),
-        
-
-        
-
         (
             'procedure Far164C(A0: string);',
             'procedure Far164C(A0: string);\nbegin\nend;',
             'shape only: far stub for the one-argument append at offset 0x164c, chains 0x20f/0x22b/0x235/0x250, called four times from FormatCalendarDate (local string, both space-const sites, no: the const sites push mov di/push cs/push di and the local pushes lea/push-ss/push-di). Pops two words. Body empty, bytes not claimed.',
         ),
-        
-
-        
-
         (
             'procedure Far764(A0: Pointer; A1: LongInt);',
             'procedure Far764(A0: Pointer; A1: LongInt);\nbegin\nend;',
@@ -4713,142 +4689,6 @@ end;""",
 begin
 end;""",
             'hand-written: far stub for the original lcall target 33:0x15e7, the shortstring assignment helper (KNOWN_FRAMELESS, five stack words), reached from both string sites of GetEarlierCalendarMonthName; callee identity per decode-support, .scratch/decode-6-0263.md section 6. FarXXXX names the TARGET OFFSET, not the segment word: the segment word 0x02e9 at both sites is a chain link, chain head 6:0x0014 with an atype-2 record of target 34, 1-based, so segment 33 SYSTEM. Both sites push exactly push es / push di / push es / push di / push 0xff, five stack words, which fixes the arity at Pointer, Pointer, Word. The stub body exists only so GetEarlierCalendarMonthName compiles; its own bytes are not claimed.',
-        ),
-        (
-            'function GetEarlierCalendarMonthName(MonthsBefore: LongInt; var Calendar: TCalendarTextView): String;',
-            'function GetEarlierCalendarMonthName(MonthsBefore: LongInt; var Calendar: TCalendarTextView): String;\nbegin\n  if (Calendar.Year - $7CC) * 12 + Calendar.Month > MonthsBefore then\n    GetEarlierCalendarMonthName := PMonthNameTable(Calendar.MonthNames)^[((Calendar.Month + $1D4BF - MonthsBefore) mod 12) + 1]\n  else\n    GetEarlierCalendarMonthName := PMonthNameTable(Calendar.MonthNames)^[1];\nend;',
-            'hand-written: native String-result ABI, bounded calendar String15 grid and compiler assignment; exact return8 and checked current caller evidence in docs/findings.md',
-        ),
-
-
-
-
-
-
-        (
-            'procedure Far15E7B(var A0, A1; A2: Word);',
-            """procedure Far15E7B(var A0, A1; A2: Word);
-begin
-end;""",
-            'shape only: far stub for the five-word tail helper at chain 0x11c1, offset 0x15e7, called from FormatHundredthsString. Second formal is an untyped var because the site pushes it with les di,[bp+8] / push es / push di, the var-forward form: a var parameter forwarded to a var formal pushes the stored address through les, while a Pointer by value pushes the raw word pair from memory. First formal is also var, pushed as lea di,[bp-0x100] / push ss / push di. Pops five words (4 + 4 + 2). Distinct from Far15E7 by chain word: both sites carry the offset 0x15e7 but through different chains, so they are separate targets until decode-support resolves both heads. Body empty, bytes not claimed.',
-        ),
-        (
-            'procedure Far16E9(A0: string; A1: Char);',
-            """procedure Far16E9(A0: string; A1: Char);
-begin
-end;""",
-            'shape only: far stub for the separator-append helper, chains 0x113d and 0x1176 both at offset 0x16e9, called twice from FormatHundredthsString with a local string and a separator character. The site is mov al,[bp-0x105] followed by push ax with no zero extension, which is why the second formal is Char and not Word: a Word formal makes this DCC insert xor ah,ah and lose an instruction (measured in probe seg6088d against seg6088e). Pops three words (string far pointer plus the ax-pushed char). Body empty, bytes not claimed.',
-        ),
-        (
-            'procedure Far1716A(A0, A1: string; A2, A3: Word);',
-            """procedure Far1716A(A0, A1: string; A2, A3: Word);
-begin
-end;""",
-            'shape only: far stub for chain 0x112b, offset 0x1716, the six-word insert call of FormatHundredthsString: the procedure-local CS constant C0 (mov di / push cs / push di), the value string, $FF and W104 + 1. Pops six words (2 + 2 + 1 + 1). Its chain differs from the two four-word sites at the same offset, so it is a separate target; bodies empty, bytes not claimed.',
-        ),
-        (
-            'procedure Far1716B(A0: string; A1, A2: Word);',
-            """procedure Far1716B(A0: string; A1, A2: Word);
-begin
-end;""",
-            'shape only: far stub for the four-word tail calls of FormatHundredthsString at chains 0x1164 and 0x1196, both offset 0x1716: value string, $FF and W102. Pops four words (2 + 1 + 1). One declaration covers both sites because their push counts agree; whether the two chains resolve to one target or two is decode-support work. Body empty, bytes not claimed.',
-        ),
-        (
-            'function FormatHundredthsString(S: String): String;',
-            """function FormatHundredthsString(S: String): String;
-var
-  I, Sign: Integer;
-  DecimalSep, GroupSep: Char;
-begin
-  case MAP.Pad64BE[0] of
-    0: begin DecimalSep := ','; GroupSep := '.'; end;
-    3: begin DecimalSep := '.'; GroupSep := '_'; end;
-  else
-    DecimalSep := '.'; GroupSep := ',';
-  end;
-  if S[1] = '-' then Sign := 1 else Sign := 0;
-  while Length(S) - Sign < 3 do
-    Insert('0', S, Sign + 1);
-  I := Length(S) - 1;
-  Insert(DecimalSep, S, I);
-  I := I - 5;
-  while Sign + 2 <= I do
-  begin
-    Insert(GroupSep, S, I);
-    I := I - 3;
-  end;
-  FormatHundredthsString := S;
-end;""",
-            'hand-written: near String formatter using built-in Insert, preserving the hidden string result and $206-byte native frame; call and data operands remain excluded from strict probe equality, recorded in docs/findings.md, near',
-        ),
-        (
-            'function FormatGroupedNumberString(S: String): String;',
-            """function FormatGroupedNumberString(S: String): String;
-var
-  I, Sign: Integer;
-  GroupSep: Char;
-begin
-  case MAP.Pad64BE[0] of
-    0: GroupSep := '.';
-    3: GroupSep := '_';
-  else
-    GroupSep := ',';
-  end;
-  I := Length(S) - 2;
-  if S[1] = '-' then Sign := 1 else Sign := 0;
-  while Sign + 2 <= I do
-  begin
-    Insert(GroupSep, S, I);
-    I := I - 3;
-  end;
-  FormatGroupedNumberString := S;
-end;""",
-            'hand-written: far String-result protocol, one value String parameter, native retf 4 and $206 frame; built-in Insert preserves the runtime temporary ABI; strict comparison recorded in docs/findings.md',
-        ),
-        (
-            'function FormatEarlierCalendarYear(YearsBefore: LongInt; var Calendar: TCalendarFieldsView): String;',
-            'function FormatEarlierCalendarYear;\nbegin\n  FormatEarlierCalendarYear := IntToStr(MaxInt32($7CC, Calendar.Year - YearsBefore));\nend;',
-            'hand-written: native Word field widened before LongInt subtraction, existing 0F19 maximum bound at $7CC, String result through IntToStr; exact frame and instruction comparison in docs/findings.md',
-        ),
-        (
-            'function GetCalendarMonthName(var Calendar: TCalendarTextView): String;',
-            'function GetCalendarMonthName;\nbegin\n  GetCalendarMonthName := PMonthNameTable(Calendar.MonthNames)^[Calendar.Month];\nend;',
-            'hand-written: String result and var record formal from native hidden-result pointer and cleanup; complete masked probe measurement in docs/findings.md',
-        ),
-        (
-            'function FormatCalendarYear(var Calendar: TCalendarFieldsView): String;',
-            'function FormatCalendarYear;\nbegin\n  FormatCalendarYear := IntToStr(Calendar.Year);\nend;',
-            'hand-written: String result and var record formal from native hidden-result pointer and cleanup; complete masked probe measurement in docs/findings.md',
-        ),
-        (
-            'function GetCalendarDay(Calendar: PCalendarFieldsView): Byte;',
-            'function GetCalendarDay(Calendar: PCalendarFieldsView): Byte;\nbegin\n  GetCalendarDay := Calendar^.Day;\nend;',
-            'hand-written: the +4 field getter (21 bytes, far retf 4, enter 2) -- one les on the far parameter then `mov al, es:[di+4]` spilling to bp-1 and reloading for the Byte result; the three getters 0382/0397/03AC read the cursor record at +4, +5 and +6 and are the leaves segment 1 calls at 0x5307, 0x42b and 0x297; hand-written this round',
-        ),
-        (
-            'function GetCalendarMonth(Calendar: PCalendarFieldsView): Byte;',
-            'function GetCalendarMonth(Calendar: PCalendarFieldsView): Byte;\nbegin\n  GetCalendarMonth := Calendar^.Month;\nend;',
-            'hand-written: the +5 field getter (21 bytes, far retf 4, enter 2) -- byte-identical to 0382 but for the displacement; same far parameter, same bp-1 spill; hand-written this round',
-        ),
-        (
-            'function GetCalendarYear(Calendar: PCalendarFieldsView): Word;',
-            'function GetCalendarYear(Calendar: PCalendarFieldsView): Word;\nbegin\n  GetCalendarYear := Calendar^.Year;\nend;',
-            'hand-written: the +6 field getter (21 bytes, far retf 4, enter 2) -- the Word result moves through bp-2..bp-1 as `mov ax, es:[di+6]`, `mov [bp-2], ax`, `mov ax, [bp-2]`, the two-byte form of the spill the Byte pair keeps at bp-1; hand-written this round',
-        ),
-        (
-            'procedure WriteCalendarDate(var Stream: File; var Calendar: TCalendarFieldsView);',
-            'procedure WriteCalendarDate;\nbegin\n  {$I-}\n  BlockWrite(Stream, Calendar.Day, 1);\n  BlockWrite(Stream, Calendar.Month, 1);\n  BlockWrite(Stream, Calendar.Year, 2);\n  {$I+}\nend;',
-            'hand-written: recovered from the complete native body with typed pointer/record formals; measurement and callee evidence in docs/findings.md',
-        ),
-        (
-            'procedure ReadCalendarDate(var Stream: File; var Calendar: TCalendarFieldsView);',
-            'procedure ReadCalendarDate;\nbegin\n  {$I-}\n  BlockRead(Stream, Calendar.Day, 1);\n  BlockRead(Stream, Calendar.Month, 1);\n  BlockRead(Stream, Calendar.Year, 2);\n  {$I+}\nend;',
-            'hand-written: recovered from the complete native body with typed pointer/record formals; measurement and callee evidence in docs/findings.md',
-        ),
-        (
-            'function GetMappedCategoryName(Category: Byte): String;',
-            'function GetMappedCategoryName(Category: Byte): String;\ntype\n  TNameSlots6 = array[0..7] of String[25];\n  PNameSlots6 = ^TNameSlots6;\nbegin\n  if (Category >= 2) and (Category <> 7) and (Category <= 11) then\n    if Category <= 10 then\n      GetMappedCategoryName := PNameSlots6(PPtr6(@MAP.Pad65E8[16])^)^[DataVal.ClassSlotIndices[Category]]\n    else\n      GetMappedCategoryName := PNameSlots6(PPtr6(@MAP.Pad65E8[16])^)^[7];\nend;',
-            'hand-written: native Byte argument and hidden String result; signed shared name map and 26-byte slots, complete measurement in docs/findings.md',
         ),
         (
             'function ValidateTilePlacement(A0, A1: Integer; A2, A3: Byte; var A4: LongInt): Word;',
@@ -4987,9 +4827,42 @@ end;
             'hand-written: the tile-map placement validator (485 instructions, 1519 bytes, enter 0xa, function result Word out of ax := Flag, far retf 0xc). Probe .scratch/seg6-04e3-probe.pas: byte_match tag seg604e3x reports F1 0.81 over its own 328-pair cap with 328 of 328 agreeing in that prefix, and .scratch/seg23dat-dump_probe.py (dump9, tag seg604e3y) reports equal length 485 against 485 with every instruction aligned; the 157 remaining diffs are all of the operand class, branch targets, absolute data addresses, the lcall operand pairs and the two cs: table displacements, the same layout-gated class as the five earlier rows in this segment. Decl retyped from six Word guesses to (A0, A1: Integer; A2, A3: Byte; var A4: LongInt): Word on four lines of evidence. The guards read cmp word [bp+0x10],0 with jl and cmp word [bp+0xe],0 with jl, so the first two are signed: Integer gave the match and Word gave jb and jle (tags seg604e3d against seg604e3e). A2 and A3 are read with mov al, byte [bp+0xc] and mov al, byte [bp+0xa] plus xor ah,ah, and the Q-probe .scratch/seg6-04e3-q.pas (tag seg6e94q) shows far-frame byte params pad to words, retf 0xc present and retf 0xb absent anywhere, which keeps the frame at twelve bytes. A4 as a value Pointer forced a second les before the store, the round-528 family in docs/codegen-patterns.md, while var A4: LongInt keeps the same four-byte slot and one les for read and store, so the original formal is the var kind. The same Q-probe shows the 0x64f6 add/adc memory pair coming out of PLong22(@Pad64F6)^, so the cast wins and L64F6 stays out of the gap wave; data-globals held that request for this result. The body walks Row and Col as SmallInt through two nested loops, Row from A1 to W8+A1-1 and Col from A0 to W6+A0-1, with the labels LoopRow, LoopCol, NextRow, ContinueCol, Join and Done in the docs/goto-loop-codegen.md style: the loop exits, the four flag checks and the MapTileA guard chains are plain if-then-goto statements, because the nested if-then-begin-end-else-goto spelling emitted a fourteen-jump trampoline where the original has inc and back edges (dump4 and dump5, flattened in dump6). Two spelling facts from the same loop: the third MapTileA chain test is > $3A, not >=, because the original jbe flags $10 only above 0x3A (seg604e3f fixed the >= from seg604e3e), and the MapTileMid block is the negated and-form (Cell <> $FF) and (Cell <> $C), which lowers to the original two je forms where the or-then-goto came out as jne plus jmp (dump3 and dump5). Dispatch reads come from the MAP.G7372 table of 20-byte records: WE at +0xe drives a case with its jump table at cs:[bx+0x4c1], W10 at +0x10 drives the second with the table at cs:[bx+0x4d1], both tables sitting immediately before this procedure in the reference image (0x4c1..0x4d0 and 0x4d1..0x4e2, read from original segment 6 through tools/decompile.py). W10 value 3 is omitted so its slot falls past the case as the reference does, and arm 5 of that case sets Flag $15 in its Row=A1 half (dump8 fixed a $14 transcription of the byte at 0x512). The 736E table is 16-byte stride, shl ax,4, with a LongInt at +0 behind PRecE16, whose layout copies key21 TRec736E so this unit needs no new uses edge; TTileRec6 gained WE and W10 beside W12 at +0x12 and stays 20 bytes. Six call sites: Proc15_0191 twice direct through the interface row (SEG15 in uses), GetMaxCellHeight three times and GetMinCellHeight once, all landed. The two stores at 0x64ba and 0x64bc name W64BA and W64BC unchanged. No keeper existed, so the init section carries the call with the MAP LongInt L64F2 as the var argument.',
         ),
         (
+            'procedure Far15E7B(var A0, A1; A2: Word);',
+            """procedure Far15E7B(var A0, A1; A2: Word);
+begin
+end;""",
+            'shape only: far stub for the five-word tail helper at chain 0x11c1, offset 0x15e7, called from FormatHundredthsString. Second formal is an untyped var because the site pushes it with les di,[bp+8] / push es / push di, the var-forward form: a var parameter forwarded to a var formal pushes the stored address through les, while a Pointer by value pushes the raw word pair from memory. First formal is also var, pushed as lea di,[bp-0x100] / push ss / push di. Pops five words (4 + 4 + 2). Distinct from Far15E7 by chain word: both sites carry the offset 0x15e7 but through different chains, so they are separate targets until decode-support resolves both heads. Body empty, bytes not claimed.',
+        ),
+        (
+            'procedure Far16E9(A0: string; A1: Char);',
+            """procedure Far16E9(A0: string; A1: Char);
+begin
+end;""",
+            'shape only: far stub for the separator-append helper, chains 0x113d and 0x1176 both at offset 0x16e9, called twice from FormatHundredthsString with a local string and a separator character. The site is mov al,[bp-0x105] followed by push ax with no zero extension, which is why the second formal is Char and not Word: a Word formal makes this DCC insert xor ah,ah and lose an instruction (measured in probe seg6088d against seg6088e). Pops three words (string far pointer plus the ax-pushed char). Body empty, bytes not claimed.',
+        ),
+        (
+            'procedure Far1716A(A0, A1: string; A2, A3: Word);',
+            """procedure Far1716A(A0, A1: string; A2, A3: Word);
+begin
+end;""",
+            'shape only: far stub for chain 0x112b, offset 0x1716, the six-word insert call of FormatHundredthsString: the procedure-local CS constant C0 (mov di / push cs / push di), the value string, $FF and W104 + 1. Pops six words (2 + 2 + 1 + 1). Its chain differs from the two four-word sites at the same offset, so it is a separate target; bodies empty, bytes not claimed.',
+        ),
+        (
+            'procedure Far1716B(A0: string; A1, A2: Word);',
+            """procedure Far1716B(A0: string; A1, A2: Word);
+begin
+end;""",
+            'shape only: far stub for the four-word tail calls of FormatHundredthsString at chains 0x1164 and 0x1196, both offset 0x1716: value string, $FF and W102. Pops four words (2 + 1 + 1). One declaration covers both sites because their push counts agree; whether the two chains resolve to one target or two is decode-support work. Body empty, bytes not claimed.',
+        ),
+        (
             'procedure InitializeByteBuffer(var Buffer: PByte6);',
             'procedure InitializeByteBuffer;\nbegin\n  GetMem(Buffer, $100);\n  Buffer^ := 0;\nend;',
             'hand-written: fixed buffer wrapper recovered from complete native code and inspected runtime callees; strict byte comparison excluding call operands recorded in docs/findings.md',
+        ),
+        (
+            'function AppendByteBufferEntry(var Buffer: PChar; Value: Char): Byte;',
+            'function AppendByteBufferEntry(var Buffer: PChar; Value: Char): Byte;\nbegin\n  if Ord(Buffer[0]) < $FE then\n  begin\n    Inc(Buffer[0]);\n    Buffer[Ord(Buffer[0])] := Value;\n    AppendByteBufferEntry := Ord(Buffer[0]);\n  end\n  else\n    AppendByteBufferEntry := $FF;\nend;',
+            'hand-written: append one char to a count-prefixed far string through a var parameter -- rejects at 254, increments the count byte in place, stores the char at the new count, returns the new length or $FF; round 563',
         ),
         (
             'function GetByteBufferEntry(var Buffer: PByte6; Index: Byte): Byte;',
@@ -5032,6 +4905,11 @@ end;
             'hand-written: recovered from the complete native body with typed pointer/record formals; measurement and callee evidence in docs/findings.md',
         ),
         (
+            'function AppendCoordinateQueueEntry(Queue: PCoordinateQueue; Y, X: Word; Value: Byte): Byte;',
+            'function AppendCoordinateQueueEntry(Queue: PCoordinateQueue; Y, X: Word; Value: Byte): Byte;\nvar\n  Index: Byte;\nbegin\n  if IsValidPackedMapPoint(MAP.PLong22(@X)^) then\n  begin\n    Index := AppendByteBufferEntry(Queue^.Values, Chr(Value));\n    if (Index <> $FF) and (AppendByteBufferEntry(Queue^.XCoordinates, Chr(X)) = Index)\n      and (AppendByteBufferEntry(Queue^.YCoordinates, Chr(Y)) = Index) then\n      AppendCoordinateQueueEntry := Index\n    else\n      AppendCoordinateQueueEntry := $FF;\n  end\n  else\n    AppendCoordinateQueueEntry := $FF;\nend;',
+            "hand-written: three-buffer append consistency check -- gate on the first two chars, append the third char to each PChar field of a three-field record, require equal non-$FF lengths; four far calls (the wall's measurement); round 589",
+        ),
+        (
             'function GetCoordinateQueueEntry(var Queue: TCoordinateQueue; Index: Byte; var Point: TMapPoint): Byte;',
             'function GetCoordinateQueueEntry;\nbegin\n  Point.X := GetByteBufferEntry(PPByte6(@Queue.XCoordinates)^, Index);\n  Point.Y := GetByteBufferEntry(PPByte6(@Queue.YCoordinates)^, Index);\n  GetCoordinateQueueEntry := GetByteBufferEntry(PPByte6(@Queue.Values)^, Index);\nend;',
             'hand-written: typed Byte result and native buffer field/call order; complete strict probe comparison in docs/findings.md',
@@ -5067,11 +4945,82 @@ end;
             'hand-written: recovered from the complete native body with typed pointer/record formals; measurement and callee evidence in docs/findings.md',
         ),
         (
+            'function ClampNonNegative(Value: LongInt): LongInt;',
+            'function ClampNonNegative(Value: LongInt): LongInt;\nbegin\n  if Value > 0 then\n    ClampNonNegative := Value\n  else\n    ClampNonNegative := 0;\nend;',
+            "hand-written: LongInt clamp to non-negative -- the '> 0' test lowers to the signed-high/unsigned-low triple; result in the enter-4 slot; round 577",
+        ),
+        (
+            'function MaxInt32(Left, Right: LongInt): LongInt;',
+            'function MaxInt32(Left, Right: LongInt): LongInt;\nbegin\n  if Left > Right then\n    MaxInt32 := Left\n  else\n    MaxInt32 := Right;\nend;',
+            "hand-written: LongInt maximum -- the min body's twin with the branches flipped (jg/jl/jbe triple); result in the enter-4 slot; round 574",
+        ),
+        (
+            'function MinInt32(Left, Right: LongInt): LongInt;',
+            'function MinInt32(Left, Right: LongInt): LongInt;\nbegin\n  if Left < Right then\n    MinInt32 := Left\n  else\n    MinInt32 := Right;\nend;',
+            "hand-written: LongInt minimum -- DCC's signed-high-word plus unsigned-low-word compare lowers the single '<' to jl/jg/jae; result in the enter-4 slot; round 569",
+        ),
+        (
             'function SquareInt32(Value: LongInt): LongInt;',
             'function SquareInt32;\nbegin\n  SquareInt32 := Value * Value;\nend;',
             'hand-written: recovered LongInt square using the inspected runtime multiply; native measurement in docs/findings.md',
         ),
-
+        (
+            'function AbsDifference32(Left, Right: LongInt): LongInt;',
+            'function AbsDifference32(Left, Right: LongInt): LongInt;\nbegin\n  AbsDifference32 := Abs(Left - Right);\nend;',
+            'hand-written: LongInt absolute difference -- Abs lowers to sub/sbb, sign test, not/neg/sbb-minus-one; result in the enter-4 slot; round 586',
+        ),
+        (
+            'function FormatGroupedNumberString(S: String): String;',
+            """function FormatGroupedNumberString(S: String): String;
+var
+  I, Sign: Integer;
+  GroupSep: Char;
+begin
+  case MAP.Pad64BE[0] of
+    0: GroupSep := '.';
+    3: GroupSep := '_';
+  else
+    GroupSep := ',';
+  end;
+  I := Length(S) - 2;
+  if S[1] = '-' then Sign := 1 else Sign := 0;
+  while Sign + 2 <= I do
+  begin
+    Insert(GroupSep, S, I);
+    I := I - 3;
+  end;
+  FormatGroupedNumberString := S;
+end;""",
+            'hand-written: far String-result protocol, one value String parameter, native retf 4 and $206 frame; built-in Insert preserves the runtime temporary ABI; strict comparison recorded in docs/findings.md',
+        ),
+        (
+            'function FormatHundredthsString(S: String): String;',
+            """function FormatHundredthsString(S: String): String;
+var
+  I, Sign: Integer;
+  DecimalSep, GroupSep: Char;
+begin
+  case MAP.Pad64BE[0] of
+    0: begin DecimalSep := ','; GroupSep := '.'; end;
+    3: begin DecimalSep := '.'; GroupSep := '_'; end;
+  else
+    DecimalSep := '.'; GroupSep := ',';
+  end;
+  if S[1] = '-' then Sign := 1 else Sign := 0;
+  while Length(S) - Sign < 3 do
+    Insert('0', S, Sign + 1);
+  I := Length(S) - 1;
+  Insert(DecimalSep, S, I);
+  I := I - 5;
+  while Sign + 2 <= I do
+  begin
+    Insert(GroupSep, S, I);
+    I := I - 3;
+  end;
+  FormatHundredthsString := S;
+end;""",
+            'hand-written: near String formatter using built-in Insert, preserving the hidden string result and $206-byte native frame; call and data operands remain excluded from strict probe equality, recorded in docs/findings.md, near',
+        ),
         (
             'function FormatScaledInteger(Value: LongInt): string;',
             """function FormatScaledInteger(Value: LongInt): string;
@@ -5121,6 +5070,11 @@ begin
   PWord6(@MAP.Pad5FD0[$E])^ := Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$6])^).Canvas.Handle;
 end;""",
             'hand-written: native bitmap canvas handle cache, with far return verified from bytes; measurements in docs/findings.md',
+        ),
+        (
+            'function PointWithinBounds(X, Y, MinX, MinY, MaxX, MaxY: Integer): Boolean;',
+            'function PointWithinBounds(X, Y, MinX, MinY, MaxX, MaxY: Integer): Boolean;\nbegin\n  if (X >= MinX) and (X <= MaxX) and (Y >= MinY) and (Y <= MaxY) then\n    PointWithinBounds := True\n  else\n    PointWithinBounds := False;\nend;',
+            'hand-written: two-axis range check -- four signed clauses in order (lower/upper for each axis), all-pass sets 1, any-fail sets 0; Boolean result slot in enter-2; round 576',
         ),
         (
             'procedure NormalizeMapPoint(Position: LongInt; var Point: TMapPoint);',
@@ -5227,6 +5181,38 @@ end;""",
             "hand-written: the tile-pair selector (156 bytes, 68 instructions, push bp, no locals, retf 8 = four words, straight line with no branch); probe .scratch/seg6-pair2-probe.pas tag seg6dc6j is shape F1 1.00, 68 of 68 instructions, the same byte count, zero diffs. Four findings fixed the source form. First the parameters: A0 and A1 must be Integer, the profile's Word promotes the sum Tiles[A2].W6 div 2 + A0 to long and costs a cdq, a pop pair and an adc against the original's inline add ax, [bp+0xc] (F1 0.75 at the Word decl, tag seg6dc6b, 0.87 at Integer, tag seg6dc6d), and A2 with A3 must be Byte because the body reads [bp+8] and [bp+6] with mov al and passes A3 into a Byte formal; Char hits Error 26 as an array subscript, Byte compiles and byte params keep their word slots in a far frame so the retf stays 8 (tag seg6dc6e). Second the tile table: 0x54f2 is MAP.Sel10Board, the pointer codegen-patterns documents as the Tiles table, and its 16-byte records need W6 and W8 as Integers at +6 and +8 behind an explicit six-byte pad, because Delphi 1 packs records without word alignment, Pad[0..4] put the fields at +5 and +7 with imul 0x12 stride and Pad[0..5] restores +6, +8 and shl ax, 4 (tags seg6dc6h and seg6dc6j). Third the 20-byte tile records: 0x7372 is MAP.G7372, one of the six far pointers data-globals declared this round after the 02E94 correction, docs/accounting.md line 160 already names the 127 records there, W12 sits at +0x12 behind an 18-byte pad, Integer because the tail divides it signed. Fourth the stack: ScaleCoarseMapDiamondAndRedraw takes five arguments, 14 bytes, matching the retf 0xe on its own row whose decl is retyped with this landing, built from X and Y as words, the W12 widened by cdq, then MaxInt32(1, MinInt32(G64BF shr 1, Abs(W12 - $64) div 6)) in the original's push order, the literal one as the hi/lo pair 0 then 1, the two longs, the result fed forward twice. Callability: init-section call below keeps it linked. Classified partial, not recovered.",
         ),
         (
+            'function GetRegionIdAtCell(Row, Col: SmallInt): Word;',
+            """function GetRegionIdAtCell(Row, Col: SmallInt): Word;
+begin
+  if (Row < 0) or (Row > $fa) or (Col < 0) or (Col > $fa) then
+    GetRegionIdAtCell := 0
+  else if HalfMap^[Row div 2, Col] > 0 then
+    GetRegionIdAtCell := HalfMap^[Row div 2, Col]
+  else
+  begin
+    case MapTileC^[Row, Col] of
+      0: GetRegionIdAtCell := HalfMap^[(Row - 1) div 2, Col];
+      1: GetRegionIdAtCell := HalfMap^[Row div 2, Col + 1];
+      2: GetRegionIdAtCell := HalfMap^[(Row + 1) div 2, Col];
+      3: GetRegionIdAtCell := HalfMap^[Row div 2, Col - 1];
+    else
+      GetRegionIdAtCell := 0;
+    end;
+  end;
+end;""",
+            'hand-written: the neighbour lookup transplanted from the byte-exact probe build/probes/neigh6.pas (round 642-era: two 251-wide 2-D grids carry the row/col scaling, case on the byte grid keeps the selector in al; far retf 4, round 626)',
+        ),
+        (
+            'function IsValidMapPoint(X, Y: Integer): Boolean;',
+            'function IsValidMapPoint(X, Y: Integer): Boolean;\nbegin\n  if (X < 0) or (X > $FA) or (Y < 0) or (Y > $FA) then\n    IsValidMapPoint := False\n  else\n    IsValidMapPoint := True;\nend;',
+            "hand-written: inclusive 0..250 window check on two axes -- round 576's if-statement replica shape; round 584",
+        ),
+        (
+            'function IsValidPackedMapPoint(Position: LongInt): Boolean;',
+            'function IsValidPackedMapPoint(Position: LongInt): Boolean;\ntype TPackedMapPointView = packed record X, Y: Word; end;\nvar Point: TPackedMapPointView absolute Position;\nbegin\n  IsValidPackedMapPoint := IsValidMapPoint(Integer(Point.X), Integer(Point.Y));\nend;',
+            'candidate: complete 25-byte bounds forwarding wrapper keeps native result slot and retf4; zero-storage packed input preserves the reversed signed arguments to the checked bounds provider',
+        ),
+        (
             'function GetMaxCellHeight(Row, Column: SmallInt): Byte;',
             'function GetMaxCellHeight(Row, Column: SmallInt): Byte;\nbegin\n  if (Row <= 0) or (Row >= $FA) or (Column <= 0) or (Column >= $FA) then\n    GetMaxCellHeight := 0\n  else\n    GetMaxCellHeight := MaxInt32(Map0^[Row, Column],\n      MaxInt32(Map0^[Row - 1, Column],\n        MaxInt32(Map0^[Row, Column - 1], Map0^[Row - 1, Column - 1])));\nend;',
             "hand-written: the four-corner grid read (178 bytes, 70 instructions, enter 2, retf 4, result Byte through the bp-1 slot), twin of the other row differing only in branch targets and the call target; probe .scratch/seg6-pair-probe.pas tag seg6pfdb is shape F1 1.00 with 70 of 70 instructions agreeing and the same 178 bytes. Three findings settled the source form. First, the parameters must be SmallInt, not Word: the original guards with signed jle/jge/jl while Word parameters lower to unsigned ja/jb (measured at tag seg6p208b, and the profile's Word was a guess the bytes reject); the slots stay two bytes and retf 4 with them. Second, the guard must be written negated with the zero assignment first: `if (A0 <= 0) or (A0 >= $FA) or (A1 <= 0) or (A1 >= $FA) then GetMaxCellHeight := 0 else GetMaxCellHeight := <expr>` is what DCC lowers to the original's else-block-after-tests layout with four short jumps, while the positive AND form (tag seg6p208b) comes out then-first with four jg-skip-plus-jmp pairs, 74 instructions and 189 bytes, the layout difference feeding the guard distance. Third, the grid needs no request at all: 0x5500 is MAP.Map0, Map0: PGrid22 with TGrid22 = array[0..0, 0..250] of Byte, and Map0^[A0, A1] lowers straight to les di,[0x5500] / imul 0xfb / add di,ax / add di,dx, the four corners in source order (A0,A1), (A0-1,A1), (A0,A1-1), (A0-1,A1-1), each byte zero-extended into a LongInt. Stack balance: four longs pushed, then MaxInt32 (MAX) (the existing recovered LongInt maximum of round 569) pops eight bytes per call with the nested result fed forward by push dx/push ax, four plus two pushes against three calls to the byte. Zero new stubs, zero data requests. Callability: init-section call below keeps it linked. Classified partial, not recovered.",
@@ -5287,16 +5273,6 @@ end;""",
             'hand-written: native String display protocol and branch operands; measurements in docs/findings.md',
         ),
         ('procedure DrawBitmapText(Image: Pointer; FontIndex: Word; Left, Top, Width: Integer; RefreshAfterDraw: Byte;\n  TextAlignment: Word; Text: string);', "procedure DrawBitmapText(Image: Pointer; FontIndex: Word; Left, Top, Width: Integer;\n              RefreshAfterDraw: Byte; TextAlignment: Word; Text: string);\n            label Finish, InitializeNextLine, CheckRemainingText, ScanLineText, CheckFirstLine, CheckCurrentSpace,\n  CheckOverflow,\n                  WrapAtLastSpace, FinishLine, AlignWrappedLine, ResetLineWidth,\n  AlignSingleCharacter,\n                  BeginRendering, RefreshImage, StoreLineCount;\n            type TTextLine = packed record EndIndex, OffsetX: Integer; end;\n            var\n              TargetCanvasHandle, CharacterIndex, BreakOrLineIndex, WidthOrCursorX, LineIndex, SavedWidthOrLineCount:\n  Integer;\n              Lines: array[0..9] of TTextLine;\n              NoWordBreak, FitsFirstLine: Byte;\n            begin\n              if Length(Text) <= 0 then\n                goto Finish;\n              TargetCanvasHandle := TImage(@PByte6(Image)^).Canvas.Handle;\n              MAP.FontCanvasHandle := Graphics.TBitmap(MAP.FontBitmap).Canvas.Handle;\n              CharacterIndex := 0;\n              goto InitializeNextLine;\n              repeat\n                Inc(CharacterIndex);\n              InitializeNextLine:\n                Lines[CharacterIndex].EndIndex := 0;\n                Lines[CharacterIndex].OffsetX := 0;\n              until CharacterIndex = 9;\n              CharacterIndex := 1;\n              BreakOrLineIndex := 1;\n              LineIndex := 0;\n              WidthOrCursorX := 0;\n              SavedWidthOrLineCount := 0;\n              Lines[0].EndIndex := 0;\n              Lines[1].EndIndex := 1;\n              Lines[0].OffsetX := 0;\n              Lines[1].OffsetX := 0;\n              NoWordBreak := 1;\n              if Length(Text) <= 1 then\n                goto AlignSingleCharacter;\n            CheckRemainingText:\n              if Length(Text) <= CharacterIndex then\n                goto StoreLineCount;\n            ScanLineText:\n              while (PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])] + WidthOrCursorX <= Width)\n  and (Length(Text) > CharacterIndex) do\n              begin\n                if Text[CharacterIndex] = ' ' then\n                begin\n                  BreakOrLineIndex := CharacterIndex;\n                  SavedWidthOrLineCount := WidthOrCursorX;\n                  NoWordBreak := 0;\n                end;\n                WidthOrCursorX := WidthOrCursorX + PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])];\n                Inc(CharacterIndex);\n              end;\n            CheckFirstLine:\n              if (Length(Text) <= CharacterIndex) and (LineIndex = 0) then\n                FitsFirstLine := 1\n              else\n                FitsFirstLine := 0;\n              if Length(Text) <= BreakOrLineIndex then\n                goto FinishLine;\n            CheckCurrentSpace:\n              if Text[CharacterIndex] = ' ' then\n                goto FinishLine;\n              if Length(Text) <= CharacterIndex then\n                goto FinishLine;\n            CheckOverflow:\n              if PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])] + WidthOrCursorX <= Width then\n                goto FinishLine;\n            WrapAtLastSpace:\n              CharacterIndex := BreakOrLineIndex;\n              WidthOrCursorX := SavedWidthOrLineCount;\n              if NoWordBreak = 1 then\n                CharacterIndex := Length(Text);\n              Inc(LineIndex);\n              Lines[LineIndex].EndIndex := CharacterIndex;\n              case TextAlignment of\n                1:\n                  Lines[LineIndex].OffsetX := (Width - WidthOrCursorX) div 2;\n                2:\n                  Lines[LineIndex].OffsetX := Width - WidthOrCursorX;\n              else\n                Lines[LineIndex].OffsetX := 0;\n              end;\n              goto ResetLineWidth;\n            FinishLine:\n              if NoWordBreak <> 0 then\n                CharacterIndex := Length(Text);\n              Inc(LineIndex);\n              Lines[LineIndex].EndIndex := CharacterIndex;\n              if NoWordBreak <> 0 then\n              begin\n                case TextAlignment of\n                  1:\n                    Lines[LineIndex].OffsetX := (Width - WidthOrCursorX -\n    PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])]) div 2;\n                  2:\n                    Lines[LineIndex].OffsetX := Width - WidthOrCursorX -\n    PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])];\n                else\n                  Lines[LineIndex].OffsetX := 0;\n                end;\n              end\n              else\n              begin\n                if FitsFirstLine <> 0 then\n                begin\n                  case TextAlignment of\n                    1:\n                      Lines[LineIndex].OffsetX := (Width - WidthOrCursorX -\n    PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])]) div 2;\n                    2:\n                      Lines[LineIndex].OffsetX := Width - WidthOrCursorX -\n    PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])];\n                  else\n                    Lines[LineIndex].OffsetX := 0;\n                  end;\n                  goto ResetLineWidth;\n                end;\n              AlignWrappedLine:\n                case TextAlignment of\n                  1:\n                    Lines[LineIndex].OffsetX := (Width - WidthOrCursorX) div 2;\n                  2:\n                    Lines[LineIndex].OffsetX := Width - WidthOrCursorX -\n    PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])];\n                else\n                  Lines[LineIndex].OffsetX := 0;\n                end;\n              end;\n            ResetLineWidth:\n              WidthOrCursorX := 0;\n              goto CheckRemainingText;\n            StoreLineCount:\n              SavedWidthOrLineCount := LineIndex;\n              goto BeginRendering;\n            AlignSingleCharacter:\n              LineIndex := 1;\n              case TextAlignment of\n                1:\n                  Lines[LineIndex].OffsetX := (Width - PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[1])]) div 2;\n                2:\n                  Lines[LineIndex].OffsetX := Width - PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[1])];\n              else\n                Lines[LineIndex].OffsetX := 0;\n              end;\n            BeginRendering:\n              LineIndex := 1;\n              WidthOrCursorX := Left + Lines[LineIndex].OffsetX;\n              for BreakOrLineIndex := 0 to SavedWidthOrLineCount do\n              begin\n                for CharacterIndex := Lines[LineIndex - 1].EndIndex + 1 to Lines[LineIndex].EndIndex do\n                begin\n                  WinProcs.BitBlt(TargetCanvasHandle, WidthOrCursorX, Top, $C, $E, MAP.FontCanvasHandle,\n                    PGlyphByteTable(MAP.FontGlyphColumns)^[Ord(Text[CharacterIndex])] * 12, 0, SRCAND);\n                  WinProcs.BitBlt(TargetCanvasHandle, WidthOrCursorX, Top, $C, $E, MAP.FontCanvasHandle,\n                    PGlyphByteTable(MAP.FontGlyphColumns)^[Ord(Text[CharacterIndex])] * 12, FontIndex * 14, SRCINVERT);\n                  WidthOrCursorX := WidthOrCursorX + PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])];\n                end;\n                Inc(LineIndex);\n                Top := Top + $E;\n                WidthOrCursorX := Left + Lines[LineIndex].OffsetX;\n              end;\n            RefreshImage:\n              if RefreshAfterDraw <> 0 then\n                TImage(@PByte6(Image)^).Refresh;\n            Finish:\n            end;", 'candidate: complete native 1413-byte text renderer and 463 instructions; structured alignment alternatives preserve the native near jump, frame13A, value-String copy, signed widths and RETF14; five resolved stock calls, two GDI34 imports, seventeen font-data operands and 1351 fixed bytes checked; no stored Pascal verdict'),
-
-
-
-
-
-
-
-
-
-
         (
             'procedure LoadFontMetrics;',
             """{$I-}
@@ -5473,30 +5449,8 @@ end;""",
         ),
         (
             'procedure ReleaseGameDataTables;',
-            """procedure ReleaseGameDataTables;
-begin
-  Far19C(PPtr6(@MAP.Pad54F6)^, $3F18);
-  Far19C(PPtr6(@MAP.Sel10Board)^, $7F0);
-  Far19C(PPtr6(@MAP.Pad54DC[6])^, $69C);
-  Far19C(PPtr6(@MAP.Tbl54E6)^, $17C);
-  Far19C(PPtr6(@MAP.Pad54DC[2])^, $63C);
-  Far19C(PPtr6(@MAP.Pad54EA)^, $21C);
-  Far19C(PPtr6(@MAP.Pad54EA[4])^, $1E0);
-  Far19C(MAP.G7366, $7F00);
-  Far19C(MAP.G736A, $7F00);
-  Far19C(MAP.G7362, $800);
-  Far19C(MAP.G736E, $7F0);
-  Far19C(MAP.G7372, $9EC);
-  Far19C(MAP.G734A, $1F00);
-end;""",
-            "hand-written: the thirteen-slot far initialiser (body 213 bytes to its ret, 56 instructions, push bp frame, near ret with zero parameters, no locals); probe .scratch/seg6-02e94-probe.pas tag seg6e94a is shape F1 1.00 with 56 of 56 instructions agreeing and zero diffs. Every site is the same shape: push word [hi]; push word [lo]; push imm16; lcall 0x19c, which under the seg45 rule is a Pointer VALUE from memory (raw word pair, high word first) plus a Word, so the stub is Far19C(A0: Pointer; A1: Word) and the source reads each slot as PPtr6(@MAP.<decl>)^, a cast dereference in value position that lowers to the direct word pair (the same cast spelling failed only in the var-formal context of 6:0x38a3, F1 0.88 with two extra instructions, so the formal kind is what the spelling depends on). Slot names come from key22 unchanged: Pad54F6, Sel10Board, Tbl54E6, Pad54EA by start address, Pad54DC at +6 and +2, Pad723E at 268, 292, 296, 300, 304 and 308 (0x734a through 0x7372), zero retype requests, zero data-block touches. Callability: the row already has its keeper, ReleaseGameResources calls it and landed this stretch. Far19C's target offset 0x19c has no discover entry in any segment either, same called-but-unlocatable class as Far1E21, chains 0x2eb5 to 0x3293; the reopen question belongs with decode-support if the target ever needs a name. The inventory size 486 spans to the next prologue entry, 273 bytes past the ret, so region windows beyond 213 read neighbouring content rather than this body, worth knowing before reading its number. The init-section call keeps it linked. Near, classified partial, not recovered. Post-land correction, evidence kept straight: the six Pad723E indices in the sentence above are wrong arithmetic and the body now reads named slots. Pad723E's name lies the way Pad0E8C's did: data-globals' tightened-anchor verdict puts it at 0x5798, right after Pad5536's 610 bytes and ending exactly on W5FC0, so index 268 resolved to 0x58a4, the built image pushed `ff 36 a4 58` where the original pushes `ff 36 4a 73` (file offset 0x186ad holds the wrong one and no `ff 36 4a 73` exists in our image), and the seven 0x54xx sites were the only correct half. data-globals then declared the six far pointers at their true addresses, G734A at 0x734a and G7362, G7366, G736A, G736E, G7372 across 0x7362..0x7375, TileAnchorB holding the 268 pad bytes 0x723e..0x7349, Pad734E holding 0x734e..0x7361, the MAP tail ending 0x7376 and alloc moving 30,802 to 31,114 on the next green build, and the six sites became Far19C(MAP.GXXXX, imm), direct Pointer values that lower to the same word pair the original pushes. No raw-stage score change: those windows sit under placeholder far-call operands, the ceiling this row already documents. Classified partial, not recovered.",
-        ),
-        (
-            'procedure Far19C(A0: Pointer; A1: Word);',
-            """procedure Far19C(A0: Pointer; A1: Word);
-begin
-end;""",
-            'shape only: far stub for the thirteen-site initialise call of ReleaseGameDataTables, offset 0x19c, chains 0x2eb5 through 0x3293. One Pointer VALUE (word pair, high word first) plus one Word immediate, six bytes, retf 6. Target unit unresolved: no discover entry at 0x19c in any segment, same called-but-unlocatable class as Far1E21 pending decode-support. Body empty, bytes not claimed.',
+            'procedure ReleaseGameDataTables;\nbegin\n  FreeMem(PPtr6(@MAP.Pad54F6)^, $3F18);\n  FreeMem(PPtr6(@MAP.Sel10Board)^, $7F0);\n  FreeMem(PPtr6(@MAP.Pad54DC[6])^, $69C);\n  FreeMem(PPtr6(@MAP.Tbl54E6)^, $17C);\n  FreeMem(PPtr6(@MAP.Pad54DC[2])^, $63C);\n  FreeMem(PPtr6(@MAP.Pad54EA)^, $21C);\n  FreeMem(PPtr6(@MAP.Pad54EA[4])^, $1E0);\n  FreeMem(MAP.G7366, $7F00);\n  FreeMem(MAP.G736A, $7F00);\n  FreeMem(MAP.G7362, $800);\n  FreeMem(MAP.G736E, $7F0);\n  FreeMem(MAP.G7372, $9EC);\n  FreeMem(MAP.G734A, $1F00);\nend;',
+            'Native table release with thirteen stock System.FreeMem calls and preserved pointer values and sizes, near',
         ),
         (
             'procedure LoadGameBitmaps;',
@@ -5657,10 +5611,6 @@ begin
 end;""",
             'hand-written: native credit close path and field offsets; measured in docs/findings.md',
         ),
-
-
-
-
         (
             'procedure SetTwo6(A: Pointer; var P: TFlag6);',
             """procedure SetTwo6(A: Pointer; var P: TFlag6);
@@ -9287,7 +9237,7 @@ var
   Credits: array[0..17] of TCreditform absolute MAP.G71F2;
 begin
   Credits[16] := TCreditform.Create(Application);
-  GFX.ShowCredits(Byte(MAP.G71F2[16]^));
+  CREDIT.ShowCredits(Byte(MAP.G71F2[16]^));
 end;""",
             'shape only: 19 instructions, 2 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
@@ -18107,6 +18057,8 @@ def unit_source(
     """
     handlers = handlers or {}
     iface = list(library_uses)
+    if name == "CREDIT":
+        iface.append("GFX")
     if index == 5 and "WinTypes" not in iface:
         iface.insert(0, "WinTypes")
     if index == 9:
@@ -18162,8 +18114,15 @@ def unit_source(
                           + preview_helper + '\n{$F+}')
         free = [(decl, body.replace('{ PREVIEW DRAW HELPER }', preview_helper), note)
                 for decl, body, note in free]
-    callers = wrap_callers(index, _MEASURED_CALLERS.get(index, ""))
+    if index == 6:
+        credit_start = next(i for i, row in enumerate(free)
+                            if row[0] == 'procedure TCreditCloseButton.Activate;')
+        free = free[credit_start:] if name == "CREDIT" else free[:credit_start]
+    callers = wrap_callers(index, _MEASURED_CALLERS.get(index, "")) if name != "CREDIT" else ""
     measured = _MEASURED_TYPES.get(index, "")
+    if index == 6:
+        credit_type, helper_types = measured.split('  PByte6 = ^Byte;', 1)
+        measured = credit_type if name == "CREDIT" else 'type\n  PByte6 = ^Byte;' + helper_types
     # an object method (`TDispatch.Call`) belongs to its type block: naming it in the
     # interface is invalid Pascal and DCC reports Error 85 at the end of the line, so only
     # its implementation body is emitted.
@@ -18221,12 +18180,14 @@ def unit_source(
                        "function WaveMix6(A, B, C, D: Word): Word; far;\n"
                        "  external 'WAVEMIX' index 6;\n"
                        + free_bodies)
-    measured_vars = _MEASURED_VARS.get(index, "")
+    measured_vars = _MEASURED_VARS.get(index, "") if name != "CREDIT" else ""
     if index == 5:
         sibling_uses = list(sibling_uses)
         for dependency in ("WinProcs", "DATAVAL"):
             if dependency not in sibling_uses:
                 sibling_uses.append(dependency)
+    if name == "CREDIT":
+        sibling_uses = ["OBJEKT", "OPTION", "MAP", "DataVal", "WinProcs", "WinTypes"]
     impl_uses = f"\n{wrap_uses(sibling_uses)}\n" if sibling_uses else "\n"
     # the header is wrapped: Delphi 1 stops at 126 characters a line, and a unit
     # holding five form classes names them all (round 463 hit Error 11 here)
@@ -18303,6 +18264,10 @@ def generated_units() -> list[tuple[int, str, tuple[str, ...], str]]:
             # Their distinct unit identifiers survive in native class RTTI.
             for unit, cls in forms.get(index, ()):
                 units.append((index, unit, (cls,), f"form {cls}"))
+            continue
+        if index == 6:
+            units.append((index, "GFX", (), "calendar, graphics and game resource helpers"))
+            units.append((index, "CREDIT", ("TCreditform",), "native Credit form unit"))
             continue
         # the unit's name comes from the dossier's table (`unit_name`), not from
         # this file's older form-derived labels: the original's names are what the
@@ -18513,7 +18478,10 @@ def main() -> int:
         if index == 3:
             sibling.extend(["MAP", "DataVal"])
         for target in targets:
-            sibling.extend(by_segment.get(target, ()))
+            owners = by_segment.get(target, ())
+            if target == 6 and name != "OPTION":
+                owners = ["GFX"]
+            sibling.extend(owners)
         if index in (13, 15) and "DataVal" not in sibling:
             sibling.append("DataVal")
         # Round 786: DATWIN (index 4) reads DataVal's file-image cells -
@@ -18674,7 +18642,9 @@ def main() -> int:
         interface, body = files[filename].split('\nimplementation', 1)
         clause = re.search(r'\buses\s+(.*?);', body, re.S)
         assert clause is not None, filename
-        successor = unit_name(index + 1)
+        # Complete these packed units in native link order without new calls.
+        successor = ("CREDIT" if name == "DUMMY" else
+                     "OBJEKT" if name == "CREDIT" else unit_name(index + 1))
         imports = [part.strip() for part in clause[1].replace('\n', ' ').split(',')]
         imports = [successor, *(part for part in imports if part.upper() != successor.upper())]
         body = body[:clause.start()] + wrap_uses(imports) + body[clause.end():]

@@ -14,7 +14,8 @@ Segment membership and form RTTI are evidence; filenames and subsystem labels re
 | 3 | [BAUFEN.PAS](../src/main/BAUFEN.PAS) | `TBaumenue` | the building window |
 | 4 | [DATWIN.PAS](../src/main/DATWIN.PAS) | `TEndeform`, `THauptschirm` | the data window |
 | 5 | [AUKTION.PAS](../src/main/AUKTION.PAS) | `TAuktionsform`, `TSabowin` | the auction of buildings and land |
-| 6 | [GFX.PAS](../src/main/GFX.PAS) | `TCreditform` | the display's shared helpers, bitmaps and the map allocators |
+| 6 | [GFX.PAS](../src/main/GFX.PAS) | logic-only | the display's shared helpers, bitmaps and the map allocators |
+| 6 | [CREDIT.PAS](../src/main/CREDIT.PAS) | `TCreditform` | credits window; native Credit unit identifier from RTTI |
 | 7 | [KOMPASS.PAS](../src/main/KOMPASS.PAS) | `TKompassform`, `TLadenForm`, `TInfobox2` | the compass window |
 | 8 | [HIGHSCOR.PAS](../src/main/HIGHSCOR.PAS) | `TDateimenue`, `THelpform`, `TPauseform`, `TWasNunForm`, `Thighscoreform` | the high-score table |
 | 9 | [MONITOR.PAS](../src/main/MONITOR.PAS) | `TFernseher` | the TV window and its data files |

@@ -28,7 +28,7 @@ See [form reconstruction](../../../docs/forms.md) for the build and evidence bou
 | [TGeldmenuform](TGeldmenuform.DFM) | [GELD.PAS](../GELD.PAS) | 3 | 9 |
 | [Tumenuform](Tumenuform.DFM) | [MENU.PAS](../MENU.PAS) | 1 | 4 |
 | [TWasNunForm](TWasNunForm.DFM) | [HIGHSCOR.PAS](../HIGHSCOR.PAS) | 1 | 0 |
-| [TCreditform](TCreditform.DFM) | [GFX.PAS](../GFX.PAS) | 1 | 3 |
+| [TCreditform](TCreditform.DFM) | [CREDIT.PAS](../CREDIT.PAS) | 1 | 3 |
 | [TPauseform](TPauseform.DFM) | [HIGHSCOR.PAS](../HIGHSCOR.PAS) | 1 | 3 |
 | [TUebersichtsmap2](TUebersichtsmap2.DFM) | [UEBERMAP.PAS](../UEBERMAP.PAS) | 7 | 17 |
 | [THelpform](THelpform.DFM) | [HIGHSCOR.PAS](../HIGHSCOR.PAS) | 1 | 0 |
@@ -246,9 +246,9 @@ See [form reconstruction](../../../docs/forms.md) for the build and evidence bou
 
 | Component | Event | Handler | Native address |
 | --- | --- | --- | --- |
-| `Creditform` | `OnClose` | [FormClose](../GFX.PAS) | `6:0x3F80` / `MAIN.0x00063f80` |
-| `Bild` | `OnMouseDown` | [BildMouseDown](../GFX.PAS) | `6:0x3EC4` / `MAIN.0x00063ec4` |
-| `Bild` | `OnMouseUp` | [BildMouseUp](../GFX.PAS) | `6:0x3F22` / `MAIN.0x00063f22` |
+| `Creditform` | `OnClose` | [FormClose](../CREDIT.PAS) | `6:0x3F80` / `MAIN.0x00063f80` |
+| `Bild` | `OnMouseDown` | [BildMouseDown](../CREDIT.PAS) | `6:0x3EC4` / `MAIN.0x00063ec4` |
+| `Bild` | `OnMouseUp` | [BildMouseUp](../CREDIT.PAS) | `6:0x3F22` / `MAIN.0x00063f22` |
 
 ## TPauseform
 
