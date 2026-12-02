@@ -13,7 +13,7 @@ See [form reconstruction](../../../docs/forms.md) for the build and evidence bou
 | [TBaumenue](TBaumenue.DFM) | [BAUMENU.PAS](../BAUMENU.PAS) | 1 | 6 |
 | [THauptschirm](THauptschirm.DFM) | [SCHIRM.PAS](../SCHIRM.PAS) | 11 | 23 |
 | [TAuktionsform](TAuktionsform.DFM) | [AUKTION.PAS](../AUKTION.PAS) | 6 | 9 |
-| [TSabowin](TSabowin.DFM) | [AUKTION.PAS](../AUKTION.PAS) | 1 | 6 |
+| [TSabowin](TSabowin.DFM) | [SABOTAGE.PAS](../SABOTAGE.PAS) | 1 | 6 |
 | [TInfobox2](TInfobox2.DFM) | [INFOBOXU.PAS](../INFOBOXU.PAS) | 1 | 3 |
 | [TDateimenue](TDateimenue.DFM) | [DATMENU.PAS](../DATMENU.PAS) | 1 | 6 |
 | [TEndeform](TEndeform.DFM) | [ENDE.PAS](../ENDE.PAS) | 1 | 6 |
@@ -103,12 +103,12 @@ See [form reconstruction](../../../docs/forms.md) for the build and evidence bou
 
 | Component | Event | Handler | Native address |
 | --- | --- | --- | --- |
-| `Sabowin` | `OnHide` | [FormHide](../AUKTION.PAS) | `5:0x35EE` / `MAIN.0x000535ee` |
-| `Sabowin` | `OnKeyDown` | [FormKeyDown](../AUKTION.PAS) | `5:0x394C` / `MAIN.0x0005394c` |
-| `Sabowin` | `OnShow` | [FormShow](../AUKTION.PAS) | `5:0x34A2` / `MAIN.0x000534a2` |
-| `Saboimage` | `OnMouseDown` | [SaboimageMouseDown](../AUKTION.PAS) | `5:0x2D67` / `MAIN.0x00052d67` |
-| `Saboimage` | `OnMouseMove` | [SaboimageMouseMove](../AUKTION.PAS) | `5:0x2ECC` / `MAIN.0x00052ecc` |
-| `Saboimage` | `OnMouseUp` | [SaboimageMouseUp](../AUKTION.PAS) | `5:0x2F4E` / `MAIN.0x00052f4e` |
+| `Sabowin` | `OnHide` | [FormHide](../SABOTAGE.PAS) | `5:0x35EE` / `MAIN.0x000535ee` |
+| `Sabowin` | `OnKeyDown` | [FormKeyDown](../SABOTAGE.PAS) | `5:0x394C` / `MAIN.0x0005394c` |
+| `Sabowin` | `OnShow` | [FormShow](../SABOTAGE.PAS) | `5:0x34A2` / `MAIN.0x000534a2` |
+| `Saboimage` | `OnMouseDown` | [SaboimageMouseDown](../SABOTAGE.PAS) | `5:0x2D67` / `MAIN.0x00052d67` |
+| `Saboimage` | `OnMouseMove` | [SaboimageMouseMove](../SABOTAGE.PAS) | `5:0x2ECC` / `MAIN.0x00052ecc` |
+| `Saboimage` | `OnMouseUp` | [SaboimageMouseUp](../SABOTAGE.PAS) | `5:0x2F4E` / `MAIN.0x00052f4e` |
 
 ## TInfobox2
 

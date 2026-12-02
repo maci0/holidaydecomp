@@ -3782,327 +3782,327 @@ size = 77
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc5_2AD7"
-file = "src/main/AUKTION.PAS"
+file = "src/main/SABOTAGE.PAS"
 symbol = "Proc5_2AD7"
-updated_by = "intake"
-updated_at = "2026-11-12T13:40:58+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T14:07:05+00:00"
 
 ["MAIN.0x00052b24"]
 size = 123
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TSabowin.Schreibaufpressedbutton"
-file = "src/main/AUKTION.PAS"
+file = "src/main/SABOTAGE.PAS"
 symbol = "TSabowin.Schreibaufpressedbutton"
-updated_by = "intake"
-updated_at = "2026-11-12T13:52:22+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T14:07:05+00:00"
 
 ["MAIN.0x00052b9f"]
 size = 121
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TSabowin.Schreibaufunpressedbutton"
-file = "src/main/AUKTION.PAS"
+file = "src/main/SABOTAGE.PAS"
 symbol = "TSabowin.Schreibaufunpressedbutton"
-updated_by = "intake"
-updated_at = "2026-11-12T13:52:08+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T14:07:05+00:00"
 
 ["MAIN.0x00052c18"]
 size = 74
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TSabowin.Malbuttonunpressed"
-file = "src/main/AUKTION.PAS"
+file = "src/main/SABOTAGE.PAS"
 symbol = "TSabowin.Malbuttonunpressed"
-updated_by = "intake"
-updated_at = "2026-11-12T13:52:36+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T14:07:05+00:00"
 
 ["MAIN.0x00052c62"]
 size = 261
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TSabowin.Malbuttonpressed"
-file = "src/main/AUKTION.PAS"
+file = "src/main/SABOTAGE.PAS"
 symbol = "TSabowin.Malbuttonpressed"
-updated_by = "intake"
-updated_at = "2026-11-12T13:52:49+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T14:07:05+00:00"
 
 ["MAIN.0x00052d67"]
 size = 357
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TSabowin.SaboimageMouseDown"
-file = "src/main/AUKTION.PAS"
+file = "src/main/SABOTAGE.PAS"
 symbol = "TSabowin.SaboimageMouseDown"
-updated_by = "intake"
-updated_at = "2026-11-12T13:53:32+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T14:07:05+00:00"
 
 ["MAIN.0x00052ecc"]
 size = 130
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TSabowin.SaboimageMouseMove"
-file = "src/main/AUKTION.PAS"
+file = "src/main/SABOTAGE.PAS"
 symbol = "TSabowin.SaboimageMouseMove"
-updated_by = "intake"
-updated_at = "2026-11-12T13:51:05+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T14:07:05+00:00"
 
 ["MAIN.0x00052f4e"]
 size = 297
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TSabowin.SaboimageMouseUp"
-file = "src/main/AUKTION.PAS"
+file = "src/main/SABOTAGE.PAS"
 symbol = "TSabowin.SaboimageMouseUp"
-updated_by = "intake"
-updated_at = "2026-11-12T13:53:45+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T14:07:05+00:00"
 
 ["MAIN.0x00053079"]
 size = 855
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TSabowin.Textefestlegen"
-file = "src/main/AUKTION.PAS"
+file = "src/main/SABOTAGE.PAS"
 symbol = "TSabowin.Textefestlegen"
-updated_by = "intake"
-updated_at = "2026-11-12T13:53:03+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T14:07:05+00:00"
 
 ["MAIN.0x000533d0"]
 size = 188
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TSabowin.ErneuerFenster"
-file = "src/main/AUKTION.PAS"
+file = "src/main/SABOTAGE.PAS"
 symbol = "TSabowin.ErneuerFenster"
-updated_by = "intake"
-updated_at = "2026-11-12T13:51:54+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T14:07:05+00:00"
 
 ["MAIN.0x000534a2"]
 size = 332
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TSabowin.FormShow"
-file = "src/main/AUKTION.PAS"
+file = "src/main/SABOTAGE.PAS"
 symbol = "TSabowin.FormShow"
-updated_by = "intake"
-updated_at = "2026-11-12T13:53:19+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T14:07:05+00:00"
 
 ["MAIN.0x000535ee"]
 size = 36
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TSabowin.FormHide"
-file = "src/main/AUKTION.PAS"
+file = "src/main/SABOTAGE.PAS"
 symbol = "TSabowin.FormHide"
-updated_by = "intake"
-updated_at = "2026-11-12T12:13:07+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T14:07:05+00:00"
 
 ["MAIN.0x0005361f"]
 size = 729
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc5_361F"
-file = "src/main/AUKTION.PAS"
+file = "src/main/SABOTAGE.PAS"
 symbol = "Proc5_361F"
-updated_by = "intake"
-updated_at = "2026-11-12T13:50:16+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T14:07:05+00:00"
 
 ["MAIN.0x000538f8"]
 size = 84
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc5_38F8"
-file = "src/main/AUKTION.PAS"
+file = "src/main/SABOTAGE.PAS"
 symbol = "Proc5_38F8"
-updated_by = "intake"
-updated_at = "2026-11-12T12:17:43+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T14:07:05+00:00"
 
 ["MAIN.0x0005394c"]
 size = 284
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TSabowin.FormKeyDown"
-file = "src/main/AUKTION.PAS"
+file = "src/main/SABOTAGE.PAS"
 symbol = "TSabowin.FormKeyDown"
-updated_by = "intake"
-updated_at = "2026-11-12T13:53:59+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T14:07:05+00:00"
 
 ["MAIN.0x00053a68"]
 size = 276
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc5_3A68"
-file = "src/main/AUKTION.PAS"
+file = "src/main/SABOTAGE.PAS"
 symbol = "Proc5_3A68"
-updated_by = "intake"
-updated_at = "2026-11-12T14:03:38+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T14:07:05+00:00"
 
 ["MAIN.0x00053b7c"]
 size = 276
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc5_3B7C"
-file = "src/main/AUKTION.PAS"
+file = "src/main/SABOTAGE.PAS"
 symbol = "Proc5_3B7C"
-updated_by = "intake"
-updated_at = "2026-11-12T14:03:52+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T14:07:05+00:00"
 
 ["MAIN.0x00053c90"]
 size = 33
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc5_3C90"
-file = "src/main/AUKTION.PAS"
+file = "src/main/SABOTAGE.PAS"
 symbol = "Proc5_3C90"
-updated_by = "intake"
-updated_at = "2026-11-12T13:49:13+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T14:07:05+00:00"
 
 ["MAIN.0x00053cb1"]
 size = 116
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TryConstructionAtCursor"
-file = "src/main/AUKTION.PAS"
+file = "src/main/SABOTAGE.PAS"
 symbol = "TryConstructionAtCursor"
-updated_by = "rename"
-updated_at = "2026-12-01T06:33:26+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T14:07:05+00:00"
 
 ["MAIN.0x00053d25"]
 size = 10
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc5_3D25"
-file = "src/main/AUKTION.PAS"
+file = "src/main/SABOTAGE.PAS"
 symbol = "Proc5_3D25"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T14:07:05+00:00"
 
 ["MAIN.0x00053d2f"]
 size = 10
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc5_3D2F"
-file = "src/main/AUKTION.PAS"
+file = "src/main/SABOTAGE.PAS"
 symbol = "Proc5_3D2F"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T14:07:05+00:00"
 
 ["MAIN.0x00053d39"]
 size = 10
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc5_3D39"
-file = "src/main/AUKTION.PAS"
+file = "src/main/SABOTAGE.PAS"
 symbol = "Proc5_3D39"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T14:07:05+00:00"
 
 ["MAIN.0x00053d43"]
 size = 10
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc5_3D43"
-file = "src/main/AUKTION.PAS"
+file = "src/main/SABOTAGE.PAS"
 symbol = "Proc5_3D43"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T14:07:05+00:00"
 
 ["MAIN.0x00053d4d"]
 size = 10
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc5_3D4D"
-file = "src/main/AUKTION.PAS"
+file = "src/main/SABOTAGE.PAS"
 symbol = "Proc5_3D4D"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T14:07:05+00:00"
 
 ["MAIN.0x00053d57"]
 size = 10
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc5_3D57"
-file = "src/main/AUKTION.PAS"
+file = "src/main/SABOTAGE.PAS"
 symbol = "Proc5_3D57"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T14:07:05+00:00"
 
 ["MAIN.0x00053d61"]
 size = 10
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc5_3D61"
-file = "src/main/AUKTION.PAS"
+file = "src/main/SABOTAGE.PAS"
 symbol = "Proc5_3D61"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T14:07:05+00:00"
 
 ["MAIN.0x00053d6b"]
 size = 10
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc5_3D6B"
-file = "src/main/AUKTION.PAS"
+file = "src/main/SABOTAGE.PAS"
 symbol = "Proc5_3D6B"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T14:07:05+00:00"
 
 ["MAIN.0x00053d75"]
 size = 10
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc5_3D75"
-file = "src/main/AUKTION.PAS"
+file = "src/main/SABOTAGE.PAS"
 symbol = "Proc5_3D75"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T14:07:05+00:00"
 
 ["MAIN.0x00053d7f"]
 size = 10
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc5_3D7F"
-file = "src/main/AUKTION.PAS"
+file = "src/main/SABOTAGE.PAS"
 symbol = "Proc5_3D7F"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T14:07:05+00:00"
 
 ["MAIN.0x00053d89"]
 size = 10
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc5_3D89"
-file = "src/main/AUKTION.PAS"
+file = "src/main/SABOTAGE.PAS"
 symbol = "Proc5_3D89"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T14:07:05+00:00"
 
 ["MAIN.0x00053d93"]
 size = 61
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc5_3D93"
-file = "src/main/AUKTION.PAS"
+file = "src/main/SABOTAGE.PAS"
 symbol = "Proc5_3D93"
-updated_by = "intake"
-updated_at = "2026-11-12T14:03:11+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T14:07:05+00:00"
 
 ["MAIN.0x00053dd0"]
 size = 106
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc5_3DD0"
-file = "src/main/AUKTION.PAS"
+file = "src/main/SABOTAGE.PAS"
 symbol = "Proc5_3DD0"
-updated_by = "intake"
-updated_at = "2026-11-12T14:04:05+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T14:07:05+00:00"
 
 ["MAIN.0x00053e3a"]
 size = 7
 note = "Source body: empty stub; not a byte-match verdict."
 updated_by = "rehome"
-updated_at = "2026-12-02T04:58:08+00:00"
-file = "src/main/AUKTION.PAS"
+updated_at = "2026-12-02T14:07:05+00:00"
+file = "src/main/SABOTAGE.PAS"
 kind = "FUNCTION"
 name = "WriteStateHook"
 symbol = "WriteStateHook"
@@ -4129,8 +4129,8 @@ symbol = "WriteStateHook"
 size = 6
 note = "Source body: empty stub; not a byte-match verdict."
 updated_by = "rehome"
-updated_at = "2026-12-02T04:58:08+00:00"
-file = "src/main/AUKTION.PAS"
+updated_at = "2026-12-02T14:07:05+00:00"
+file = "src/main/SABOTAGE.PAS"
 kind = "FUNCTION"
 name = "ReadStateHook"
 symbol = "ReadStateHook"

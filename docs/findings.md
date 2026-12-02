@@ -25021,3 +25021,67 @@ The first focused invocation lacked the tools import path; the next exposed a
 case-sensitive compiler-map lookup for Schirm. The repaired lookup retains the
 private helper's actual source-line calibration. Logs and input fingerprints
 remain under .scratch/main-unit-split/.
+
+## Native auction, sabotage and news call bindings (2026-12-02)
+
+Native segment five retains Auktion for TAuktionsform and Sabotage for TSabowin.
+Their code scopes begin at 0002 and 2900, with VMTs at 0022 and 2920.
+AUKTION.PAS and SABOTAGE.PAS now emit their class metadata, published callbacks
+and free procedures in native address order. Shared non-owning views and the
+existing BSS declarations remain once in AUKTION; this is a reconstruction
+choice, not proof of their original declaration owner. Callers, compiler
+calibration, form links and 34 function file bindings follow SABOTAGE. The locked
+metadata API preserves all other fields apart from update provenance. No Pascal
+EXACT or RELOC verdict is promoted.
+
+Three bodies had ten extra bytes each: Proc5_08E7, Proc5_3A68 and Proc5_3B7C
+stored and reloaded a negated LongInt before calling AdjustActorBalance.
+The native bodies push the negated value directly. Proc5_08E7 keeps its local
+DateValue for the later timestamp read. The other two lose the unused Delta
+local, restoring their ten-byte frames. These changes remove thirty linked
+bytes without artificial roots, padding, inline assembly or binary patching.
+The stored segment now has the native 15943 bytes and all 56 procedure entries;
+its 13671 non-call bytes agree literally. Its 568 direct far calls are checked
+separately against their actual providers.
+
+Expanding the audit exposed eight news string copies bound to System.Move
+at 33:2019 instead of the native short-string assignment at 33:15E7. Queue
+shifting and the four text-file readers now assign their declared short strings.
+The three opaque Sabotext slots use the reader's existing PString9 view. This
+preserves length-aware copying instead of copying 255 raw bytes irrespective
+of the source string length. Four media comparisons now evaluate Length before
+Position, retaining their equality or inequality branches and native getter
+order. All sixteen affected call sites retain their original stack packets and
+non-call bytes. The isolated news probe and canonical builds retain native
+segment-nine length and procedure entries.
+
+The final canonical raw compiler SHA-256 is
+02707cee19730b9e3fd2ea2d2bffc182cd0ebf4af2462e2e499772f32fed5145;
+stock W8LOSS output is
+f15e30260605186adb5d68505ee54241e9bc0d5193c61861ecbcea9aed1021aa.
+The auction-only candidate and the successive news probe retain separate
+receipts under .scratch/auction-unit-split/. Window overlap is now
+665775/672992 (98.93%), with 93665 same-position bytes. The packaged file has
+672912 bytes, eighty fewer than the reference, and is not identical.
+
+The expanded regression compares complete stored game segments 0 through 22
+and 24, including their discovered procedure entries. It checks 367048 literal
+non-call bytes and resolves 9732 direct far calls against fresh compiler map
+providers and actual published method tables. This includes the last native
+sabotage VMT word in segment zero and the stock TypInfo tail in segment nine.
+The existing literal payload and relocation checks for controls remain intact.
+A printer-provider lookup now keeps caller and provider segment variables
+separate; the old variable reuse failed when segment zero called stock Printers.
+Missing private map names use the compiled method tables, including methods
+whose nested procedures precede their true entries. Complete-file equality,
+the overview-map layout, the Graphics provider, DLL identity and live Windows
+behavior remain unproven.
+
+The focused complete-segment regression passes in 21.792 seconds. Final
+make check runs 465 tests in 272.108 seconds, with 464 passing and one existing
+skip. Ruff, metadata, status, forms and documentation checks pass. Lint reports
+zero errors and 109 warnings. All 160 recorded verification inputs stay unchanged
+through the gate. Failed exploratory audits, isolated candidates, canonical
+build logs, final strict-check output and fingerprints remain under
+.scratch/auction-unit-split/. The first documentation refresh ran before this
+finding's anchor existed; the completed documentation checks pass afterward.

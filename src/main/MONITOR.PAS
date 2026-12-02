@@ -130,8 +130,8 @@ type
 
 implementation
 
-uses DARSTELL, STATEIO, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUMENU, SCHIRM, ENDE, AUKTION, GFX,
-  INFOBOXU, KOMPASS, LADEN, DATMENU, HIGHSCOR, WASNUN, PAUSE, HELP, SCHLUSS, GELDMENU, SEG15,
+uses DARSTELL, STATEIO, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUMENU, SCHIRM, ENDE, AUKTION, SABOTAGE,
+  GFX, INFOBOXU, KOMPASS, LADEN, DATMENU, HIGHSCOR, WASNUN, PAUSE, HELP, SCHLUSS, GELDMENU, SEG15,
   UBERMENU, ANIM, SOUND, BAUEN, MAP, UEBERMAP, DataVal, SEG24, OBJEKT, WinProcs;
 
 function FieldAddr9(P: PFar9): Pointer;
@@ -507,7 +507,7 @@ begin
           Queue^[J].V1 := Queue^[J + 1].V1;
           Queue^[J].Code := Queue^[J + 1].Code;
           Queue^[J].Kind := Queue^[J + 1].Kind;
-          Move(Queue^[J + 1].Text, Queue^[J].Text, $FF);
+          Queue^[J].Text := Queue^[J + 1].Text;
           Queue^[J].CoordA := Queue^[J + 1].CoordA;
           Queue^[J].CoordB := Queue^[J + 1].CoordB;
         end;
@@ -978,7 +978,7 @@ begin
     Words.Handle := Sprite.Canvas.Handle;
     if MAP.B662D = 1 then
       if MAP.Pad667A[0] <> 0 then
-        if TV.MediaPlayer2.Position <> TV.MediaPlayer2.Length then
+        if TV.MediaPlayer2.Length <> TV.MediaPlayer2.Position then
         begin
           WinProcs.BitBlt(Handles.Back, $F2, $75, $28, $10, Words.Handle, Random(5) * $28, 0, $00CC0020);
           WinProcs.BitBlt(Handles.Back, $F3, $5B, $28, $14, Words.Handle, 0, $10, $00CC0020);
@@ -1006,14 +1006,14 @@ begin
     end;
     if MAP.B662D = 1 then
     begin
-      if TV.MediaPlayer2.Position = TV.MediaPlayer2.Length then
+      if TV.MediaPlayer2.Length = TV.MediaPlayer2.Position then
       begin
         if Names^[Queue^[MAP.W6638].Kind].Video <> 'kein' then
         begin
           if Words.Value = 0 then
             Proc9_01BD(Names^[Queue^[MAP.W6638].Kind].Video);
           if (Words.Value <> 2) and (Words.Value <> 3) and (MAP.B662C = 1) then
-            if (TV.MediaPlayer1.Position = TV.MediaPlayer1.Length) and (MAP.B662C = 1) then
+            if (TV.MediaPlayer1.Length = TV.MediaPlayer1.Position) and (MAP.B662C = 1) then
             begin
               Proc9_034F;
               Proc9_077A;
@@ -1030,7 +1030,7 @@ begin
         if Words.Value = 0 then
           Proc9_01BD(Names^[Queue^[MAP.W6638].Kind].Video);
         if (Words.Value <> 2) and (Words.Value <> 3) and (MAP.B662C = 1) then
-          if (TV.MediaPlayer1.Position = TV.MediaPlayer1.Length) and (MAP.B662C = 1) then
+          if (TV.MediaPlayer1.Length = TV.MediaPlayer1.Position) and (MAP.B662C = 1) then
           begin
             Proc9_034F;
             Proc9_077A;
@@ -1407,7 +1407,7 @@ begin
   ANIM.Proc17_8A07(F);
   AUKTION.Proc5_2506(F);
   BAUMENU.Proc3_34A0(F, BAUMENU.TBuildHit3(MAP.P6516^));
-  AUKTION.ReadStateHook(F);
+  SABOTAGE.ReadStateHook(F);
   DATEN.Proc2_2FEA(F);
   BAUEN.ReadBuildState(F);
   DARSTELL.Proc10_313A(F);
@@ -1448,7 +1448,7 @@ begin
   ANIM.Proc17_8950(F);
   AUKTION.Proc5_25F4(F);
   BAUMENU.Proc3_3350(F, BAUMENU.TBuildHit3(MAP.P6516^));
-  AUKTION.WriteStateHook(F);
+  SABOTAGE.WriteStateHook(F);
   DATEN.Proc2_2FCE(F);
   BAUEN.WriteBuildState(F);
   DARSTELL.Proc10_2EAA(F);
@@ -1805,7 +1805,7 @@ begin
       Done := True
     else if I <= 126 then
     begin
-      Move(S, First^[I], $FF);
+      First^[I] := S;
       Inc(I);
     end;
   until Done;
@@ -1817,7 +1817,7 @@ begin
       Done := True
     else
     begin
-      Move(S, Second^[I], $FF);
+      Second^[I] := S;
       Inc(I);
     end;
   until Done;
@@ -1844,7 +1844,7 @@ begin
   for I := 0 to 7 do
   begin
     ReadLn(F, S);
-    Move(S, Lines^[I], $FF);
+    Lines^[I] := S;
   end;
   Close(F);
 end;
@@ -1868,13 +1868,13 @@ begin
   Reset(F);
   ReadLn(F, S);
   ReadLn(F, S);
-  Move(S, Slots.First^, $FF);
+  PString9(Slots.First)^ := S;
   ReadLn(F, S);
   ReadLn(F, S);
-  Move(S, Slots.Second^, $FF);
+  PString9(Slots.Second)^ := S;
   ReadLn(F, S);
   ReadLn(F, S);
-  Move(S, Slots.Third^, $FF);
+  PString9(Slots.Third)^ := S;
   Close(F);
 end;
 {$I+}
@@ -1899,7 +1899,7 @@ begin
     begin
       ReadLn(F, S);
       Delete(S, 1, 3);
-      Move(S, Lines^[I], $FF);
+      Lines^[I] := S;
     end
     else
       Halt(0);

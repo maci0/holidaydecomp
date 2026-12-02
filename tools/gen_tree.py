@@ -133,7 +133,8 @@ NATIVE_FORM_UNIT_NAMES = {'THintergrund': 'Backgrou', 'TDummyForm': 'Dummy', 'TF
                           'TPauseform': 'Pause', 'THelpform': 'Help', 'TStartform': 'Start', 'Tumenuform': 'ubermenu', 'TBaumenue': 'Baumenu',
                           'TSchlussform': 'Schluss', 'TOptionenform': 'Optionen', 'TGeldmenuform': 'Geldmenu',
                           'TInfobox2': 'Infoboxu', 'TKompassform': 'Kompass', 'TLadenForm': 'Laden',
-                          'THauptschirm': 'Schirm', 'TEndeform': 'Ende'}
+                          'THauptschirm': 'Schirm', 'TEndeform': 'Ende',
+                          'TAuktionsform': 'Auktion', 'TSabowin': 'Sabotage'}
 
 
 def unit_name_for(cls: str) -> str:
@@ -4003,7 +4004,7 @@ end;""",
         ),
         (
             'procedure Proc5_08E7;',
-            'procedure Proc5_08E7;\nvar A: TAuctionState5 absolute MAP.Pad653E;\nDateValue: LongInt;\nLong5530:LongInt absolute MAP.W5530;\nRecord6536: PRecord6536 absolute MAP.Pad6536;\nbegin\nDateValue := -A.Amounts[0];\nSEG15.AdjustActorBalance(DateValue,Byte(A.Bidder));\nif A.Bidder = 1 then begin\n GELDMENU.AddFinanceAccountValue($67,-A.Amounts[0],@GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);\n GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);\nend;\nDateValue := Long5530;\ncase A.Selector of\n7: begin\n MONITOR.Proc9_0A54(37,A.Bidder,0,A.Amounts[0],0,\n  DateValue,False);\nSOUND.Proc20_0691(113, Byte(A.Bidder));\nend;\n85: begin\n MONITOR.Proc9_0A54(86,A.Bidder,0,A.Amounts[0],0,\n  DateValue,False);\nSOUND.Proc20_0691(121, Byte(A.Bidder));\nend;\n10: begin\n MONITOR.Proc9_0A54(11,A.Bidder,0,A.Amounts[0],0,\n  DateValue,False);\nSOUND.Proc20_0691(30, Byte(A.Bidder));\nend;\n1: begin\n MONITOR.Proc9_0A54(2,A.Bidder,0,A.Amounts[0],0,\n  DateValue,False);\nSOUND.Proc20_0691(29, Byte(A.Bidder));\nend;\n6: begin\n MONITOR.Proc9_0A54(39,A.Bidder,0,A.Amounts[0],0,\n  DateValue,False);\nend;\n8: begin\n MONITOR.Proc9_0A54(40,A.Bidder,0,A.Amounts[0],0,\n  DateValue,False);\nSOUND.Proc20_0691(111, Byte(A.Bidder));\nend;\n13: begin\n MONITOR.Proc9_0A54(14,A.Bidder,0,A.Amounts[0],0,\n  DateValue,False);\nSOUND.Proc20_0691(60, Byte(A.Bidder));\nend;\n16: begin\n MONITOR.Proc9_0A54(17,A.Bidder,0,A.Amounts[0],0,\n  DateValue,False);\nSOUND.Proc20_0691(35, Byte(A.Bidder));\nend;\n21: begin\n MONITOR.Proc9_0A54(41,Record6536^.W200,A.Bidder,A.Amounts[0],0,\n  Record6536^.L204,True);\n SOUND.Proc20_03CA(Record6536^.L204,Byte(A.Bidder));\n SEG15.AdjustActorBalance(A.Amounts[0],Byte(Record6536^.W200));\nend;\n22: begin\n MONITOR.Proc9_0A54(42,Record6536^.W234,A.Bidder,A.Amounts[0],0,\n  DateValue,False);\n SOUND.Proc20_0346(Byte(Record6536^.W234),Byte(A.Bidder));\nend;\n60: begin\n MONITOR.Proc9_0A54(61,A.Bidder,0,A.Amounts[0],0,\n  DateValue,False);\nSOUND.Proc20_0691(110, Byte(A.Bidder));\nend;\n51: begin\n MONITOR.Proc9_0A54(52,A.Bidder,0,A.Amounts[0],0,\n  DateValue,False);\nSOUND.Proc20_0691(108, Byte(A.Bidder));\nend;\n19: begin\n MONITOR.Proc9_0A54(20,A.Bidder,0,A.Amounts[0],0,\n  DateValue,False);\nSOUND.Proc20_0691(37, Byte(A.Bidder));\nend;\n57: begin\n MONITOR.Proc9_0A54(58,A.Bidder,0,A.Amounts[0],0,\n  DateValue,False);\nSOUND.Proc20_0691(126, Byte(A.Bidder));\nend;\n54: begin\n MONITOR.Proc9_0A54(55,A.Bidder,0,A.Amounts[0],0,\n  DateValue,False);\nSOUND.Proc20_0691(125, Byte(A.Bidder));\nend;\nend;\nend;',
+            'procedure Proc5_08E7;\nvar A: TAuctionState5 absolute MAP.Pad653E;\nDateValue: LongInt;\nLong5530:LongInt absolute MAP.W5530;\nRecord6536: PRecord6536 absolute MAP.Pad6536;\nbegin\nSEG15.AdjustActorBalance(-A.Amounts[0],Byte(A.Bidder));\nif A.Bidder = 1 then begin\n GELDMENU.AddFinanceAccountValue($67,-A.Amounts[0],@GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);\n GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);\nend;\nDateValue := Long5530;\ncase A.Selector of\n7: begin\n MONITOR.Proc9_0A54(37,A.Bidder,0,A.Amounts[0],0,\n  DateValue,False);\nSOUND.Proc20_0691(113, Byte(A.Bidder));\nend;\n85: begin\n MONITOR.Proc9_0A54(86,A.Bidder,0,A.Amounts[0],0,\n  DateValue,False);\nSOUND.Proc20_0691(121, Byte(A.Bidder));\nend;\n10: begin\n MONITOR.Proc9_0A54(11,A.Bidder,0,A.Amounts[0],0,\n  DateValue,False);\nSOUND.Proc20_0691(30, Byte(A.Bidder));\nend;\n1: begin\n MONITOR.Proc9_0A54(2,A.Bidder,0,A.Amounts[0],0,\n  DateValue,False);\nSOUND.Proc20_0691(29, Byte(A.Bidder));\nend;\n6: begin\n MONITOR.Proc9_0A54(39,A.Bidder,0,A.Amounts[0],0,\n  DateValue,False);\nend;\n8: begin\n MONITOR.Proc9_0A54(40,A.Bidder,0,A.Amounts[0],0,\n  DateValue,False);\nSOUND.Proc20_0691(111, Byte(A.Bidder));\nend;\n13: begin\n MONITOR.Proc9_0A54(14,A.Bidder,0,A.Amounts[0],0,\n  DateValue,False);\nSOUND.Proc20_0691(60, Byte(A.Bidder));\nend;\n16: begin\n MONITOR.Proc9_0A54(17,A.Bidder,0,A.Amounts[0],0,\n  DateValue,False);\nSOUND.Proc20_0691(35, Byte(A.Bidder));\nend;\n21: begin\n MONITOR.Proc9_0A54(41,Record6536^.W200,A.Bidder,A.Amounts[0],0,\n  Record6536^.L204,True);\n SOUND.Proc20_03CA(Record6536^.L204,Byte(A.Bidder));\n SEG15.AdjustActorBalance(A.Amounts[0],Byte(Record6536^.W200));\nend;\n22: begin\n MONITOR.Proc9_0A54(42,Record6536^.W234,A.Bidder,A.Amounts[0],0,\n  DateValue,False);\n SOUND.Proc20_0346(Byte(Record6536^.W234),Byte(A.Bidder));\nend;\n60: begin\n MONITOR.Proc9_0A54(61,A.Bidder,0,A.Amounts[0],0,\n  DateValue,False);\nSOUND.Proc20_0691(110, Byte(A.Bidder));\nend;\n51: begin\n MONITOR.Proc9_0A54(52,A.Bidder,0,A.Amounts[0],0,\n  DateValue,False);\nSOUND.Proc20_0691(108, Byte(A.Bidder));\nend;\n19: begin\n MONITOR.Proc9_0A54(20,A.Bidder,0,A.Amounts[0],0,\n  DateValue,False);\nSOUND.Proc20_0691(37, Byte(A.Bidder));\nend;\n57: begin\n MONITOR.Proc9_0A54(58,A.Bidder,0,A.Amounts[0],0,\n  DateValue,False);\nSOUND.Proc20_0691(126, Byte(A.Bidder));\nend;\n54: begin\n MONITOR.Proc9_0A54(55,A.Bidder,0,A.Amounts[0],0,\n  DateValue,False);\nSOUND.Proc20_0691(125, Byte(A.Bidder));\nend;\nend;\nend;',
             'hand-written: native 5:08E7; complete Detailed MAP-bound comparison in .scratch/auction-measure/results.json, near',
         ),
         (
@@ -4205,12 +4206,12 @@ end;""",
         ),
         (
             'procedure Proc5_3A68(Actor:Byte);',
-            'procedure Proc5_3A68(Actor:Byte);\nvar Cost:LongInt;\nFlag:Word;\nDelta:LongInt;\nP:TPoint;\nbegin\nBAUMENU.Proc3_3DAD(P);\ncase Byte(DATAVAL.Pred7c) of\n 0: Flag := MAP.Proc22_1907(P.X,P.Y,Actor,Cost);\n 1: Flag := MAP.Proc22_1907(P.X - 1,P.Y,Actor,Cost);\n 2: Flag := MAP.Proc22_1907(P.X - 1,P.Y - 1,Actor,Cost);\n 3: Flag := MAP.Proc22_1907(P.X,P.Y - 1,Actor,Cost);\nend;\nMAP.Slots^[0].Kind := 0;\nif Flag = 0 then begin\n Delta := -Cost;\nSEG15.AdjustActorBalance(Delta,Actor);\n GELDMENU.AddFinanceAccountValue($6A,-Cost,@GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);\n GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);\n ANIM.Proc17_0153(LongInt(P),Cost);\n SOUND.Proc20_30B6(31);\nend else if Flag = 1 then GFX.ShowTileStatusMessage(MAP.W64BC,MAP.W64BA)\nelse GFX.ShowStatusMessage(Flag);\nend;',
+            'procedure Proc5_3A68(Actor:Byte);\nvar Cost:LongInt;\nFlag:Word;\nP:TPoint;\nbegin\nBAUMENU.Proc3_3DAD(P);\ncase Byte(DATAVAL.Pred7c) of\n 0: Flag := MAP.Proc22_1907(P.X,P.Y,Actor,Cost);\n 1: Flag := MAP.Proc22_1907(P.X - 1,P.Y,Actor,Cost);\n 2: Flag := MAP.Proc22_1907(P.X - 1,P.Y - 1,Actor,Cost);\n 3: Flag := MAP.Proc22_1907(P.X,P.Y - 1,Actor,Cost);\nend;\nMAP.Slots^[0].Kind := 0;\nif Flag = 0 then begin\n SEG15.AdjustActorBalance(-Cost,Actor);\n GELDMENU.AddFinanceAccountValue($6A,-Cost,@GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);\n GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);\n ANIM.Proc17_0153(LongInt(P),Cost);\n SOUND.Proc20_30B6(31);\nend else if Flag = 1 then GFX.ShowTileStatusMessage(MAP.W64BC,MAP.W64BA)\nelse GFX.ShowStatusMessage(Flag);\nend;',
             'hand-written: native 5:3A68; complete Detailed MAP-bound comparison in .scratch/auction-measure/results.json, near',
         ),
         (
             'procedure Proc5_3B7C(Actor:Byte);',
-            'procedure Proc5_3B7C(Actor:Byte);\nvar Cost:LongInt;\nFlag:Word;\nDelta:LongInt;\nP:TPoint;\nbegin\nBAUMENU.Proc3_3DAD(P);\ncase Byte(DATAVAL.Pred7c) of\n 0: Flag := MAP.Proc22_069F(P.X,P.Y,Actor,Cost);\n 1: Flag := MAP.Proc22_069F(P.X - 1,P.Y,Actor,Cost);\n 2: Flag := MAP.Proc22_069F(P.X - 1,P.Y - 1,Actor,Cost);\n 3: Flag := MAP.Proc22_069F(P.X,P.Y - 1,Actor,Cost);\nend;\nMAP.Slots^[0].Kind := 0;\nif Flag = 0 then begin\n Delta := -Cost;\nSEG15.AdjustActorBalance(Delta,Actor);\n GELDMENU.AddFinanceAccountValue($6A,-Cost,@GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);\n GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);\n ANIM.Proc17_0153(LongInt(P),Cost);\n SOUND.Proc20_30B6(31);\nend else if Flag = 1 then GFX.ShowTileStatusMessage(MAP.W64BC,MAP.W64BA)\nelse GFX.ShowStatusMessage(Flag);\nend;',
+            'procedure Proc5_3B7C(Actor:Byte);\nvar Cost:LongInt;\nFlag:Word;\nP:TPoint;\nbegin\nBAUMENU.Proc3_3DAD(P);\ncase Byte(DATAVAL.Pred7c) of\n 0: Flag := MAP.Proc22_069F(P.X,P.Y,Actor,Cost);\n 1: Flag := MAP.Proc22_069F(P.X - 1,P.Y,Actor,Cost);\n 2: Flag := MAP.Proc22_069F(P.X - 1,P.Y - 1,Actor,Cost);\n 3: Flag := MAP.Proc22_069F(P.X,P.Y - 1,Actor,Cost);\nend;\nMAP.Slots^[0].Kind := 0;\nif Flag = 0 then begin\n SEG15.AdjustActorBalance(-Cost,Actor);\n GELDMENU.AddFinanceAccountValue($6A,-Cost,@GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);\n GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);\n ANIM.Proc17_0153(LongInt(P),Cost);\n SOUND.Proc20_30B6(31);\nend else if Flag = 1 then GFX.ShowTileStatusMessage(MAP.W64BC,MAP.W64BA)\nelse GFX.ShowStatusMessage(Flag);\nend;',
             'hand-written: native 5:3B7C; complete Detailed MAP-bound comparison in .scratch/auction-measure/results.json, near',
         ),
         (
@@ -5121,7 +5122,7 @@ end;""",
         ),
         (
             'procedure InitializeGameSubsystems;',
-            'procedure InitializeGameSubsystems;\ntype\n  TPair6 = packed record Lo, Hi: Word; end;\n  PPair6 = ^TPair6;\nbegin\n  Screen.Cursor := -13;\n  MAP.W6056 := 22;\n  DATEN.Proc2_2FA9;\n  MAP.GameCalendar := New(DataVal.PNativeCalendarState, Initialize);\n  WASNUN.Proc8_376E(55, @PByte6(MAP.G71F2[15])^);\n  ABRECHNE.Proc1_57DC;\n  WASNUN.Proc8_376E(57, @PByte6(MAP.G71F2[15])^);\n  ANIM.Proc17_868C;\n  WASNUN.Proc8_376E(60, @PByte6(MAP.G71F2[15])^);\n  BAUEN.InitializeBuildState;\n  WASNUN.Proc8_376E(62, @PByte6(MAP.G71F2[15])^);\n  AUKTION.Proc5_361F;\n  WASNUN.Proc8_376E(65, @PByte6(MAP.G71F2[15])^);\n  DATMENU.Proc8_154D;\n  WASNUN.Proc8_376E(67, @PByte6(MAP.G71F2[15])^);\n  SEG15.Proc15_3271;\n  WASNUN.Proc8_376E(70, @PByte6(MAP.G71F2[15])^);\n  MONITOR.Proc9_1FFD;\n  WASNUN.Proc8_376E(72, @PByte6(MAP.G71F2[15])^);\n  AUKTION.Proc5_2449;\n  WASNUN.Proc8_376E(75, @PByte6(MAP.G71F2[15])^);\n  BAUMENU.Proc3_2FA2(BAUMENU.TBuildHit3(MAP.P6516^));\n  WASNUN.Proc8_376E(77, @PByte6(MAP.G71F2[15])^);\n  UEBERMAP.Proc23_4538(UEBERMAP.POver23(@PByte6(MAP.G723A)^)^);\n  WASNUN.Proc8_376E(80, @PByte6(MAP.G71F2[15])^);\n  INFOBOXU.InitializeInfoBox(PByte6(MAP.P65FC)^);\n  WASNUN.Proc8_376E(82, @PByte6(MAP.G71F2[15])^);\n  GELDMENU.InitializeFinanceWindow(PByte6(PPtr6(@MAP.G6F04)^)^);\n  WASNUN.Proc8_376E(85, @PByte6(MAP.G71F2[15])^);\n  DATEN.Proc2_3AB4;\n  WASNUN.Proc8_376E(90, @PByte6(MAP.G71F2[15])^);\n  DARSTELL.Proc10_2D4C;\n  WASNUN.Proc8_376E(92, @PByte6(MAP.G71F2[15])^);\n  SOUND.Proc20_0F6C;\n  WASNUN.Proc8_376E(94, @PByte6(MAP.G71F2[15])^);\n  BAUMENU.Proc3_37DE;\n  WASNUN.Proc8_376E(96, @PByte6(MAP.G71F2[15])^);\n  HELP.Proc8_3D02(@DATMENU.TBitmapForm8(PPtr6(@MAP.TileAnchorB[$FC])^^));\n  WASNUN.Proc8_376E(98, @PByte6(MAP.G71F2[15])^);\n  HIGHSCOR.Proc8_3183(@Byte(PPtr6(@MAP.G6EE0)^^));\n  WASNUN.Proc8_376E(99, @PByte6(MAP.G71F2[15])^);\n  KOMPASS.TKompassform(MAP.G6620).InitializeCompass;\n  Screen.Cursor := crDefault;\nend;',
+            'procedure InitializeGameSubsystems;\ntype\n  TPair6 = packed record Lo, Hi: Word; end;\n  PPair6 = ^TPair6;\nbegin\n  Screen.Cursor := -13;\n  MAP.W6056 := 22;\n  DATEN.Proc2_2FA9;\n  MAP.GameCalendar := New(DataVal.PNativeCalendarState, Initialize);\n  WASNUN.Proc8_376E(55, @PByte6(MAP.G71F2[15])^);\n  ABRECHNE.Proc1_57DC;\n  WASNUN.Proc8_376E(57, @PByte6(MAP.G71F2[15])^);\n  ANIM.Proc17_868C;\n  WASNUN.Proc8_376E(60, @PByte6(MAP.G71F2[15])^);\n  BAUEN.InitializeBuildState;\n  WASNUN.Proc8_376E(62, @PByte6(MAP.G71F2[15])^);\n  SABOTAGE.Proc5_361F;\n  WASNUN.Proc8_376E(65, @PByte6(MAP.G71F2[15])^);\n  DATMENU.Proc8_154D;\n  WASNUN.Proc8_376E(67, @PByte6(MAP.G71F2[15])^);\n  SEG15.Proc15_3271;\n  WASNUN.Proc8_376E(70, @PByte6(MAP.G71F2[15])^);\n  MONITOR.Proc9_1FFD;\n  WASNUN.Proc8_376E(72, @PByte6(MAP.G71F2[15])^);\n  AUKTION.Proc5_2449;\n  WASNUN.Proc8_376E(75, @PByte6(MAP.G71F2[15])^);\n  BAUMENU.Proc3_2FA2(BAUMENU.TBuildHit3(MAP.P6516^));\n  WASNUN.Proc8_376E(77, @PByte6(MAP.G71F2[15])^);\n  UEBERMAP.Proc23_4538(UEBERMAP.POver23(@PByte6(MAP.G723A)^)^);\n  WASNUN.Proc8_376E(80, @PByte6(MAP.G71F2[15])^);\n  INFOBOXU.InitializeInfoBox(PByte6(MAP.P65FC)^);\n  WASNUN.Proc8_376E(82, @PByte6(MAP.G71F2[15])^);\n  GELDMENU.InitializeFinanceWindow(PByte6(PPtr6(@MAP.G6F04)^)^);\n  WASNUN.Proc8_376E(85, @PByte6(MAP.G71F2[15])^);\n  DATEN.Proc2_3AB4;\n  WASNUN.Proc8_376E(90, @PByte6(MAP.G71F2[15])^);\n  DARSTELL.Proc10_2D4C;\n  WASNUN.Proc8_376E(92, @PByte6(MAP.G71F2[15])^);\n  SOUND.Proc20_0F6C;\n  WASNUN.Proc8_376E(94, @PByte6(MAP.G71F2[15])^);\n  BAUMENU.Proc3_37DE;\n  WASNUN.Proc8_376E(96, @PByte6(MAP.G71F2[15])^);\n  HELP.Proc8_3D02(@DATMENU.TBitmapForm8(PPtr6(@MAP.TileAnchorB[$FC])^^));\n  WASNUN.Proc8_376E(98, @PByte6(MAP.G71F2[15])^);\n  HIGHSCOR.Proc8_3183(@Byte(PPtr6(@MAP.G6EE0)^^));\n  WASNUN.Proc8_376E(99, @PByte6(MAP.G71F2[15])^);\n  KOMPASS.TKompassform(MAP.G6620).InitializeCompass;\n  Screen.Cursor := crDefault;\nend;',
             'hand-written: native loading stage order, calendar construction and cursor transitions; legacy external Word-pair prototypes measured separately in docs/findings.md, near',
         ),
         (
@@ -5174,7 +5175,7 @@ end;""",
         ),
         (
             'procedure ReleaseGameSession;',
-            'procedure ReleaseGameSession;\nbegin\n  DataVal.G0056 := 0;\n  SCHIRM.Proc4_24A0;\n  TForm(PPtr6(@MAP.Pad6600[0])^).Hide;\n  AUKTION.Proc5_38F8;\n  BAUMENU.Proc3_3203(BAUMENU.TBuildHit3(MAP.P6516^));\n  SEG15.Proc15_33C6;\n  ANIM.Proc17_88BB;\n  BAUEN.ReleaseBuildState;\n  MONITOR.Proc9_249D;\n  AUKTION.Proc5_24F1;\n  UEBERMAP.Proc23_4B29(UEBERMAP.TOver23(MAP.G723A^));\n  INFOBOXU.Proc7_2302(TForm(@PByte6(MAP.P65FC)^));\n  BAUMENU.Proc3_3814;\n  GELDMENU.ReleaseFinanceWindowResources(GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);\n  ABRECHNE.Proc1_582F;\n  DATEN.Proc2_3E75;\n  SOUND.Proc20_0FEC;\n  DARSTELL.Proc10_2DF8;\n  HELP.Proc8_3DB1(@DATMENU.TBlk8(PPtr6(@MAP.TileAnchorB[$FC])^^));\n  HIGHSCOR.Proc8_315C(@PByte6(MAP.G6EE0)^);\n  KOMPASS.ReleaseCompassWindowResources(MAP.G6620^);\n  FreeMem(MAP.GameCalendar, SizeOf(TCalendarState));\n  TObject(PPtr6(@MAP.Pad5FE4[$2])^).Free;\n  TObject(PPtr6(@MAP.Pad5FE4[$6])^).Free;\n  TObject(PPtr6(@MAP.Pad5FE4[$A])^).Free;\n  TObject(PPtr6(@MAP.Pad5FE4[$E])^).Free;\n  TObject(PPtr6(@MAP.Pad5FE4[$12])^).Free;\n  TObject(PPtr6(@MAP.Pad5FE4[$16])^).Free;\n  TObject(PPtr6(@MAP.Pad5FE4[$1A])^).Free;\n  TObject(PPtr6(@MAP.Pad5FE4[$3E])^).Free;\n  TObject(PPtr6(@MAP.Pad5FE4[$42])^).Free;\n  TObject(MAP.G602A).Free;\n  TObject(MAP.G602E).Free;\n  TObject(PPtr6(@MAP.Pad5FE4[$1E])^).Free;\n  TObject(PPtr6(@MAP.Pad5FE4[$2A])^).Free;\n  TObject(PPtr6(@MAP.Pad5FE4[$26])^).Free;\n  TObject(PPtr6(@MAP.Pad5FE4[$22])^).Free;\n  TObject(PPtr6(@MAP.Pad5FE4[$36])^).Free;\n  TObject(PPtr6(@MAP.Pad5FE4[$3A])^).Free;\n  TObject(PPtr6(@MAP.Pad5FE4[$32])^).Free;\n  TObject(PPtr6(@MAP.Pad6032[$C])^).Free;\n  TObject(PPtr6(@MAP.Pad6032[$4])^).Free;\n  ReleaseGameResources;\nend;',
+            'procedure ReleaseGameSession;\nbegin\n  DataVal.G0056 := 0;\n  SCHIRM.Proc4_24A0;\n  TForm(PPtr6(@MAP.Pad6600[0])^).Hide;\n  SABOTAGE.Proc5_38F8;\n  BAUMENU.Proc3_3203(BAUMENU.TBuildHit3(MAP.P6516^));\n  SEG15.Proc15_33C6;\n  ANIM.Proc17_88BB;\n  BAUEN.ReleaseBuildState;\n  MONITOR.Proc9_249D;\n  AUKTION.Proc5_24F1;\n  UEBERMAP.Proc23_4B29(UEBERMAP.TOver23(MAP.G723A^));\n  INFOBOXU.Proc7_2302(TForm(@PByte6(MAP.P65FC)^));\n  BAUMENU.Proc3_3814;\n  GELDMENU.ReleaseFinanceWindowResources(GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);\n  ABRECHNE.Proc1_582F;\n  DATEN.Proc2_3E75;\n  SOUND.Proc20_0FEC;\n  DARSTELL.Proc10_2DF8;\n  HELP.Proc8_3DB1(@DATMENU.TBlk8(PPtr6(@MAP.TileAnchorB[$FC])^^));\n  HIGHSCOR.Proc8_315C(@PByte6(MAP.G6EE0)^);\n  KOMPASS.ReleaseCompassWindowResources(MAP.G6620^);\n  FreeMem(MAP.GameCalendar, SizeOf(TCalendarState));\n  TObject(PPtr6(@MAP.Pad5FE4[$2])^).Free;\n  TObject(PPtr6(@MAP.Pad5FE4[$6])^).Free;\n  TObject(PPtr6(@MAP.Pad5FE4[$A])^).Free;\n  TObject(PPtr6(@MAP.Pad5FE4[$E])^).Free;\n  TObject(PPtr6(@MAP.Pad5FE4[$12])^).Free;\n  TObject(PPtr6(@MAP.Pad5FE4[$16])^).Free;\n  TObject(PPtr6(@MAP.Pad5FE4[$1A])^).Free;\n  TObject(PPtr6(@MAP.Pad5FE4[$3E])^).Free;\n  TObject(PPtr6(@MAP.Pad5FE4[$42])^).Free;\n  TObject(MAP.G602A).Free;\n  TObject(MAP.G602E).Free;\n  TObject(PPtr6(@MAP.Pad5FE4[$1E])^).Free;\n  TObject(PPtr6(@MAP.Pad5FE4[$2A])^).Free;\n  TObject(PPtr6(@MAP.Pad5FE4[$26])^).Free;\n  TObject(PPtr6(@MAP.Pad5FE4[$22])^).Free;\n  TObject(PPtr6(@MAP.Pad5FE4[$36])^).Free;\n  TObject(PPtr6(@MAP.Pad5FE4[$3A])^).Free;\n  TObject(PPtr6(@MAP.Pad5FE4[$32])^).Free;\n  TObject(PPtr6(@MAP.Pad6032[$C])^).Free;\n  TObject(PPtr6(@MAP.Pad6032[$4])^).Free;\n  ReleaseGameResources;\nend;',
             'candidate: complete 398-byte shutdown preserves 42 direct providers, twenty TObject.Free calls and all native receiver loads; address operands independently checked',
         ),
         (
@@ -6692,7 +6693,7 @@ end;""",
         ),
         (
             'procedure Proc9_0A54(A0, A1, A2: Word; A3, A4, A5: LongInt; Flag: Boolean);',
-            "procedure Proc9_0A54(A0, A1, A2: Word; A3, A4, A5: LongInt; Flag: Boolean);\ntype\n  TQueueEntry9 = packed record\n    Stamp: LongInt; N0, N1: Word; V0, V1: LongInt;\n    Code: Integer; Kind: Word; Text: string; CoordA, CoordB: LongInt;\n  end;\n  TQueue9 = array[0..25] of TQueueEntry9;\n  PQueue9 = ^TQueue9;\n  TMediaName9 = packed record Image, Video, Sound: string[12]; end;\n  TMediaNames9 = array[0..89] of TMediaName9;\n  PMediaNames9 = ^TMediaNames9;\n  TPrefixes9 = packed record\n    Pad: array[0..$273] of Byte; Paths: array[0..2] of string[144]; Tail: Byte;\n  end;\n  TCoord9 = packed record X, Y: Word; end;\n  TCategories9 = packed record\n    Kind: array[0..89] of Word;\n  end;\nvar\n  Unused, J, I: Integer;\n  Queue: PQueue9 absolute MAP.G663A;\n  Names: PMediaNames9 absolute MAP.G6630;\n  TV: TFernseher absolute MAP.G6628;\n  Main: THauptschirm absolute MAP.P6532;\n  Stamp: LongInt absolute MAP.G653A;\n  Coord: LongInt absolute MAP.W5530;\n  Prefixes: TPrefixes9 absolute MAP.TileAnchorA;\n  Ticks: LongInt absolute MAP.W6676;\n  Categories: TCategories9 absolute DataVal.G199E;\nbegin\n  MAP.B667C := 0;\n  for I := 0 to 25 do\n    if (Queue^[I].Stamp = -1) or (I = 25) then\n    begin\n      MAP.W6638 := I;\n      MAP.W6664 := I;\n      if I = 25 then\n        for J := 0 to 24 do\n        begin\n          Queue^[J].Stamp := Queue^[J + 1].Stamp;\n          Queue^[J].N0 := Queue^[J + 1].N0;\n          Queue^[J].N1 := Queue^[J + 1].N1;\n          Queue^[J].V0 := Queue^[J + 1].V0;\n          Queue^[J].V1 := Queue^[J + 1].V1;\n          Queue^[J].Code := Queue^[J + 1].Code;\n          Queue^[J].Kind := Queue^[J + 1].Kind;\n          Move(Queue^[J + 1].Text, Queue^[J].Text, $FF);\n          Queue^[J].CoordA := Queue^[J + 1].CoordA;\n          Queue^[J].CoordB := Queue^[J + 1].CoordB;\n        end;\n      I := 25;\n    end;\n  MAP.B662E := Ord(Flag);\n  Queue^[MAP.W6638].Stamp := Stamp;\n  Queue^[MAP.W6638].N0 := A1;\n  Queue^[MAP.W6638].N1 := A2;\n  Queue^[MAP.W6638].V0 := A3;\n  Queue^[MAP.W6638].V1 := A4;\n  Queue^[MAP.W6638].Code := Integer(A0 * 3) + LongInt(Random(3));\n  Queue^[MAP.W6638].Kind := A0;\n  Queue^[MAP.W6638].Text := GFX.FormatCalendarDate(GFX.PCalendarTextView(MAP.GameCalendar)^);\n  Queue^[MAP.W6638].CoordB := Coord;\n  Queue^[MAP.W6638].CoordA := A5;\n  case Categories.Kind[A0] of\n    0:\n      if DataVal.Pair005C[0] <> 0 then\n      begin\n        if Flag then\n        begin\n          SCHIRM.Proc4_0787(TCoord9(Queue^[MAP.W6638].CoordA).X,\n            TCoord9(Queue^[MAP.W6638].CoordA).Y, @SCHIRM.TState4(MAP.P6532^));\n          Main.Hauptbild.Refresh;\n        end;\n        Proc9_12E9(MAP.W6638);\n        MAP.B667D := 1;\n        if (DataVal.Pair0066[0] <> 0) and (Names^[Queue^[MAP.W6638].Kind].Sound <> 'kein') then\n        begin\n          TV.MediaPlayer2.FileName := Prefixes.Paths[Queue^[MAP.W6638].Code mod 3] + Names^[Queue^[MAP.W6638].Kind].Sound;\n          TV.MediaPlayer2.Open;\n          MAP.B662D := 1;\n        end\n        else\n          MAP.B662D := 0;\n        SOUND.Proc20_30B6($24);\n        Ticks := WinProcs.GetTickCount;\n      end;\n    1:\n      if DataVal.Pair005C[1] <> 0 then\n      begin\n        if Flag then\n        begin\n          SCHIRM.Proc4_0787(TCoord9(Queue^[MAP.W6638].CoordA).X,\n            TCoord9(Queue^[MAP.W6638].CoordA).Y, @SCHIRM.TState4(MAP.P6532^));\n          Main.Hauptbild.Refresh;\n        end;\n        Proc9_12E9(MAP.W6638);\n        MAP.B667D := 1;\n        if (DataVal.Pair0066[0] <> 0) and (Names^[Queue^[MAP.W6638].Kind].Sound <> 'kein') then\n        begin\n          TV.MediaPlayer2.FileName := Prefixes.Paths[Queue^[MAP.W6638].Code mod 3] + Names^[Queue^[MAP.W6638].Kind].Sound;\n          TV.MediaPlayer2.Open;\n          MAP.B662D := 1;\n        end\n        else\n          MAP.B662D := 0;\n        SOUND.Proc20_30B6($24);\n        Ticks := WinProcs.GetTickCount;\n      end;\n    2:\n      if DataVal.Pair005E[0] <> 0 then\n      begin\n        if Flag then\n        begin\n          SCHIRM.Proc4_0787(TCoord9(Queue^[MAP.W6638].CoordA).X,\n            TCoord9(Queue^[MAP.W6638].CoordA).Y, @SCHIRM.TState4(MAP.P6532^));\n          Main.Hauptbild.Refresh;\n        end;\n        Proc9_12E9(MAP.W6638);\n        MAP.B667D := 1;\n        if (DataVal.Pair0066[0] <> 0) and (Names^[Queue^[MAP.W6638].Kind].Sound <> 'kein') then\n        begin\n          TV.MediaPlayer2.FileName := Prefixes.Paths[Queue^[MAP.W6638].Code mod 3] + Names^[Queue^[MAP.W6638].Kind].Sound;\n          TV.MediaPlayer2.Open;\n          MAP.B662D := 1;\n        end\n        else\n          MAP.B662D := 0;\n        SOUND.Proc20_30B6($24);\n        Ticks := WinProcs.GetTickCount;\n      end;\n    3:\n      if DataVal.Pair005E[1] <> 0 then\n      begin\n        if Flag then\n        begin\n          SCHIRM.Proc4_0787(TCoord9(Queue^[MAP.W6638].CoordA).X,\n            TCoord9(Queue^[MAP.W6638].CoordA).Y, @SCHIRM.TState4(MAP.P6532^));\n          Main.Hauptbild.Refresh;\n        end;\n        Proc9_12E9(MAP.W6638);\n        MAP.B667D := 1;\n        if (DataVal.Pair0066[0] <> 0) and (Names^[Queue^[MAP.W6638].Kind].Sound <> 'kein') then\n        begin\n          TV.MediaPlayer2.FileName := Prefixes.Paths[Queue^[MAP.W6638].Code mod 3] + Names^[Queue^[MAP.W6638].Kind].Sound;\n          TV.MediaPlayer2.Open;\n          MAP.B662D := 1;\n        end\n        else\n          MAP.B662D := 0;\n        SOUND.Proc20_30B6($24);\n        Ticks := WinProcs.GetTickCount;\n      end;\n    4:\n      begin\n        Proc9_12E9(MAP.W6638);\n        MAP.B667D := 1;\n        if (DataVal.Pair0066[0] <> 0) and (Names^[Queue^[MAP.W6638].Kind].Sound <> 'kein') then\n        begin\n          TV.MediaPlayer2.FileName := Prefixes.Paths[Queue^[MAP.W6638].Code mod 3] + Names^[Queue^[MAP.W6638].Kind].Sound;\n          TV.MediaPlayer2.Open;\n          MAP.B662D := 1;\n        end\n        else\n          MAP.B662D := 0;\n        SOUND.Proc20_30B6($24);\n        Ticks := WinProcs.GetTickCount;\n      end;\n  end;\nend;\n",
+            "procedure Proc9_0A54(A0, A1, A2: Word; A3, A4, A5: LongInt; Flag: Boolean);\ntype\n  TQueueEntry9 = packed record\n    Stamp: LongInt; N0, N1: Word; V0, V1: LongInt;\n    Code: Integer; Kind: Word; Text: string; CoordA, CoordB: LongInt;\n  end;\n  TQueue9 = array[0..25] of TQueueEntry9;\n  PQueue9 = ^TQueue9;\n  TMediaName9 = packed record Image, Video, Sound: string[12]; end;\n  TMediaNames9 = array[0..89] of TMediaName9;\n  PMediaNames9 = ^TMediaNames9;\n  TPrefixes9 = packed record\n    Pad: array[0..$273] of Byte; Paths: array[0..2] of string[144]; Tail: Byte;\n  end;\n  TCoord9 = packed record X, Y: Word; end;\n  TCategories9 = packed record\n    Kind: array[0..89] of Word;\n  end;\nvar\n  Unused, J, I: Integer;\n  Queue: PQueue9 absolute MAP.G663A;\n  Names: PMediaNames9 absolute MAP.G6630;\n  TV: TFernseher absolute MAP.G6628;\n  Main: THauptschirm absolute MAP.P6532;\n  Stamp: LongInt absolute MAP.G653A;\n  Coord: LongInt absolute MAP.W5530;\n  Prefixes: TPrefixes9 absolute MAP.TileAnchorA;\n  Ticks: LongInt absolute MAP.W6676;\n  Categories: TCategories9 absolute DataVal.G199E;\nbegin\n  MAP.B667C := 0;\n  for I := 0 to 25 do\n    if (Queue^[I].Stamp = -1) or (I = 25) then\n    begin\n      MAP.W6638 := I;\n      MAP.W6664 := I;\n      if I = 25 then\n        for J := 0 to 24 do\n        begin\n          Queue^[J].Stamp := Queue^[J + 1].Stamp;\n          Queue^[J].N0 := Queue^[J + 1].N0;\n          Queue^[J].N1 := Queue^[J + 1].N1;\n          Queue^[J].V0 := Queue^[J + 1].V0;\n          Queue^[J].V1 := Queue^[J + 1].V1;\n          Queue^[J].Code := Queue^[J + 1].Code;\n          Queue^[J].Kind := Queue^[J + 1].Kind;\n          Queue^[J].Text := Queue^[J + 1].Text;\n          Queue^[J].CoordA := Queue^[J + 1].CoordA;\n          Queue^[J].CoordB := Queue^[J + 1].CoordB;\n        end;\n      I := 25;\n    end;\n  MAP.B662E := Ord(Flag);\n  Queue^[MAP.W6638].Stamp := Stamp;\n  Queue^[MAP.W6638].N0 := A1;\n  Queue^[MAP.W6638].N1 := A2;\n  Queue^[MAP.W6638].V0 := A3;\n  Queue^[MAP.W6638].V1 := A4;\n  Queue^[MAP.W6638].Code := Integer(A0 * 3) + LongInt(Random(3));\n  Queue^[MAP.W6638].Kind := A0;\n  Queue^[MAP.W6638].Text := GFX.FormatCalendarDate(GFX.PCalendarTextView(MAP.GameCalendar)^);\n  Queue^[MAP.W6638].CoordB := Coord;\n  Queue^[MAP.W6638].CoordA := A5;\n  case Categories.Kind[A0] of\n    0:\n      if DataVal.Pair005C[0] <> 0 then\n      begin\n        if Flag then\n        begin\n          SCHIRM.Proc4_0787(TCoord9(Queue^[MAP.W6638].CoordA).X,\n            TCoord9(Queue^[MAP.W6638].CoordA).Y, @SCHIRM.TState4(MAP.P6532^));\n          Main.Hauptbild.Refresh;\n        end;\n        Proc9_12E9(MAP.W6638);\n        MAP.B667D := 1;\n        if (DataVal.Pair0066[0] <> 0) and (Names^[Queue^[MAP.W6638].Kind].Sound <> 'kein') then\n        begin\n          TV.MediaPlayer2.FileName := Prefixes.Paths[Queue^[MAP.W6638].Code mod 3] + Names^[Queue^[MAP.W6638].Kind].Sound;\n          TV.MediaPlayer2.Open;\n          MAP.B662D := 1;\n        end\n        else\n          MAP.B662D := 0;\n        SOUND.Proc20_30B6($24);\n        Ticks := WinProcs.GetTickCount;\n      end;\n    1:\n      if DataVal.Pair005C[1] <> 0 then\n      begin\n        if Flag then\n        begin\n          SCHIRM.Proc4_0787(TCoord9(Queue^[MAP.W6638].CoordA).X,\n            TCoord9(Queue^[MAP.W6638].CoordA).Y, @SCHIRM.TState4(MAP.P6532^));\n          Main.Hauptbild.Refresh;\n        end;\n        Proc9_12E9(MAP.W6638);\n        MAP.B667D := 1;\n        if (DataVal.Pair0066[0] <> 0) and (Names^[Queue^[MAP.W6638].Kind].Sound <> 'kein') then\n        begin\n          TV.MediaPlayer2.FileName := Prefixes.Paths[Queue^[MAP.W6638].Code mod 3] + Names^[Queue^[MAP.W6638].Kind].Sound;\n          TV.MediaPlayer2.Open;\n          MAP.B662D := 1;\n        end\n        else\n          MAP.B662D := 0;\n        SOUND.Proc20_30B6($24);\n        Ticks := WinProcs.GetTickCount;\n      end;\n    2:\n      if DataVal.Pair005E[0] <> 0 then\n      begin\n        if Flag then\n        begin\n          SCHIRM.Proc4_0787(TCoord9(Queue^[MAP.W6638].CoordA).X,\n            TCoord9(Queue^[MAP.W6638].CoordA).Y, @SCHIRM.TState4(MAP.P6532^));\n          Main.Hauptbild.Refresh;\n        end;\n        Proc9_12E9(MAP.W6638);\n        MAP.B667D := 1;\n        if (DataVal.Pair0066[0] <> 0) and (Names^[Queue^[MAP.W6638].Kind].Sound <> 'kein') then\n        begin\n          TV.MediaPlayer2.FileName := Prefixes.Paths[Queue^[MAP.W6638].Code mod 3] + Names^[Queue^[MAP.W6638].Kind].Sound;\n          TV.MediaPlayer2.Open;\n          MAP.B662D := 1;\n        end\n        else\n          MAP.B662D := 0;\n        SOUND.Proc20_30B6($24);\n        Ticks := WinProcs.GetTickCount;\n      end;\n    3:\n      if DataVal.Pair005E[1] <> 0 then\n      begin\n        if Flag then\n        begin\n          SCHIRM.Proc4_0787(TCoord9(Queue^[MAP.W6638].CoordA).X,\n            TCoord9(Queue^[MAP.W6638].CoordA).Y, @SCHIRM.TState4(MAP.P6532^));\n          Main.Hauptbild.Refresh;\n        end;\n        Proc9_12E9(MAP.W6638);\n        MAP.B667D := 1;\n        if (DataVal.Pair0066[0] <> 0) and (Names^[Queue^[MAP.W6638].Kind].Sound <> 'kein') then\n        begin\n          TV.MediaPlayer2.FileName := Prefixes.Paths[Queue^[MAP.W6638].Code mod 3] + Names^[Queue^[MAP.W6638].Kind].Sound;\n          TV.MediaPlayer2.Open;\n          MAP.B662D := 1;\n        end\n        else\n          MAP.B662D := 0;\n        SOUND.Proc20_30B6($24);\n        Ticks := WinProcs.GetTickCount;\n      end;\n    4:\n      begin\n        Proc9_12E9(MAP.W6638);\n        MAP.B667D := 1;\n        if (DataVal.Pair0066[0] <> 0) and (Names^[Queue^[MAP.W6638].Kind].Sound <> 'kein') then\n        begin\n          TV.MediaPlayer2.FileName := Prefixes.Paths[Queue^[MAP.W6638].Code mod 3] + Names^[Queue^[MAP.W6638].Kind].Sound;\n          TV.MediaPlayer2.Open;\n          MAP.B662D := 1;\n        end\n        else\n          MAP.B662D := 0;\n        SOUND.Proc20_30B6($24);\n        Ticks := WinProcs.GetTickCount;\n      end;\n  end;\nend;\n",
             'native 9:0A54: direct date result with native queue compaction and media branches; complete2197-byte body, frame0106, data addresses, case table, kein literal, path address and game providers checked',
         ),
         (
@@ -6933,111 +6934,7 @@ end;""",
         ),
         (
             'procedure Proc9_1B3E;',
-            """procedure Proc9_1B3E;
-type
-  TQueueEntry9 = packed record
-    Pad0: array[0..$11] of Byte; Kind: Word; Text: string;
-    AX, AY, BX, BY: Word;
-  end;
-  TQueue9 = array[0..25] of TQueueEntry9;
-  PQueue9 = ^TQueue9;
-  TMediaName9 = packed record Image, Video, Sound: string[12]; end;
-  TMediaNames9 = array[0..89] of TMediaName9;
-  PMediaNames9 = ^TMediaNames9;
-  THandles9 = packed record Source, Dest, Back: Word; end;
-  TWords6670 = packed record Handle: Word; Value: LongInt; end;
-  TFarWords9 = packed record Offset, Selector: Word; end;
-var
-  TV: TFernseher absolute MAP.G6628;
-  Queue: PQueue9 absolute MAP.G663A;
-  Names: PMediaNames9 absolute MAP.G6630;
-  Ticks: LongInt absolute MAP.W6676;
-  Handles: THandles9 absolute MAP.Pad665C;
-  Words: TWords6670 absolute MAP.Pad6670;
-  Sprite: Graphics.TBitmap absolute MAP.G666C;
-  Mixer: TFarWords9 absolute MAP.L6338;
-begin
-  if MAP.B667D = 1 then
-  begin
-    if (WinProcs.GetTickCount - Ticks >= 3000) and (MAP.Pad667A[0] = 0) then
-      if Names^[Queue^[MAP.W6638].Kind].Sound <> 'kein' then
-      begin
-        if MAP.B662D = 1 then
-        begin
-          SOUND.Proc20_2518;
-          SOUND.Proc20_24BC(Mixer.Selector, Mixer.Offset);
-          TV.MediaPlayer2.Play;
-        end;
-        MAP.Pad667A[0] := 1;
-        MAP.Pad667A[1] := 0;
-      end;
-    Handles.Back := TV.tvimage.Canvas.Handle;
-    Words.Handle := Sprite.Canvas.Handle;
-    if MAP.B662D = 1 then
-      if MAP.Pad667A[0] <> 0 then
-        if TV.MediaPlayer2.Position <> TV.MediaPlayer2.Length then
-        begin
-          WinProcs.BitBlt(Handles.Back, $F2, $75, $28, $10, Words.Handle, Random(5) * $28, 0, $00CC0020);
-          WinProcs.BitBlt(Handles.Back, $F3, $5B, $28, $14, Words.Handle, 0, $10, $00CC0020);
-          if Random($14) = 1 then
-            WinProcs.BitBlt(Handles.Back, $F3, $5B, $28, $14, Words.Handle, (Random(3) + 1) * $28, $10, $00CC0020);
-          TV.tvimage.Refresh;
-        end
-        else
-        begin
-          WinProcs.BitBlt(Handles.Back, $F2, $75, $28, $10, Words.Handle, 0, 0, $00CC0020);
-          WinProcs.BitBlt(Handles.Back, $F3, $5B, $28, $14, Words.Handle, 0, $10, $00CC0020);
-          TV.tvimage.Refresh;
-        end
-      else
-      begin
-        WinProcs.BitBlt(Handles.Back, $F2, $75, $28, $10, Words.Handle, 0, 0, $00CC0020);
-        WinProcs.BitBlt(Handles.Back, $F3, $5B, $28, $14, Words.Handle, 0, $10, $00CC0020);
-        TV.tvimage.Refresh;
-      end
-    else
-    begin
-      WinProcs.BitBlt(Handles.Back, $F2, $75, $28, $10, Words.Handle, 0, 0, $00CC0020);
-      WinProcs.BitBlt(Handles.Back, $F3, $5B, $28, $14, Words.Handle, 0, $10, $00CC0020);
-      TV.tvimage.Refresh;
-    end;
-    if MAP.B662D = 1 then
-    begin
-      if TV.MediaPlayer2.Position = TV.MediaPlayer2.Length then
-      begin
-        if Names^[Queue^[MAP.W6638].Kind].Video <> 'kein' then
-        begin
-          if Words.Value = 0 then
-            Proc9_01BD(Names^[Queue^[MAP.W6638].Kind].Video);
-          if (Words.Value <> 2) and (Words.Value <> 3) and (MAP.B662C = 1) then
-            if (TV.MediaPlayer1.Position = TV.MediaPlayer1.Length) and (MAP.B662C = 1) then
-            begin
-              Proc9_034F;
-              Proc9_077A;
-            end;
-        end
-        else
-          Proc9_077A;
-      end;
-    end
-    else if WinProcs.GetTickCount - Ticks >= 6000 then
-    begin
-      if Names^[Queue^[MAP.W6638].Kind].Video <> 'kein' then
-      begin
-        if Words.Value = 0 then
-          Proc9_01BD(Names^[Queue^[MAP.W6638].Kind].Video);
-        if (Words.Value <> 2) and (Words.Value <> 3) and (MAP.B662C = 1) then
-          if (TV.MediaPlayer1.Position = TV.MediaPlayer1.Length) and (MAP.B662C = 1) then
-          begin
-            Proc9_034F;
-            Proc9_077A;
-          end;
-      end
-      else
-        Proc9_077A;
-    end;
-  end;
-end;""",
+            "procedure Proc9_1B3E;\ntype\n  TQueueEntry9 = packed record\n    Pad0: array[0..$11] of Byte; Kind: Word; Text: string;\n    AX, AY, BX, BY: Word;\n  end;\n  TQueue9 = array[0..25] of TQueueEntry9;\n  PQueue9 = ^TQueue9;\n  TMediaName9 = packed record Image, Video, Sound: string[12]; end;\n  TMediaNames9 = array[0..89] of TMediaName9;\n  PMediaNames9 = ^TMediaNames9;\n  THandles9 = packed record Source, Dest, Back: Word; end;\n  TWords6670 = packed record Handle: Word; Value: LongInt; end;\n  TFarWords9 = packed record Offset, Selector: Word; end;\nvar\n  TV: TFernseher absolute MAP.G6628;\n  Queue: PQueue9 absolute MAP.G663A;\n  Names: PMediaNames9 absolute MAP.G6630;\n  Ticks: LongInt absolute MAP.W6676;\n  Handles: THandles9 absolute MAP.Pad665C;\n  Words: TWords6670 absolute MAP.Pad6670;\n  Sprite: Graphics.TBitmap absolute MAP.G666C;\n  Mixer: TFarWords9 absolute MAP.L6338;\nbegin\n  if MAP.B667D = 1 then\n  begin\n    if (WinProcs.GetTickCount - Ticks >= 3000) and (MAP.Pad667A[0] = 0) then\n      if Names^[Queue^[MAP.W6638].Kind].Sound <> 'kein' then\n      begin\n        if MAP.B662D = 1 then\n        begin\n          SOUND.Proc20_2518;\n          SOUND.Proc20_24BC(Mixer.Selector, Mixer.Offset);\n          TV.MediaPlayer2.Play;\n        end;\n        MAP.Pad667A[0] := 1;\n        MAP.Pad667A[1] := 0;\n      end;\n    Handles.Back := TV.tvimage.Canvas.Handle;\n    Words.Handle := Sprite.Canvas.Handle;\n    if MAP.B662D = 1 then\n      if MAP.Pad667A[0] <> 0 then\n        if TV.MediaPlayer2.Length <> TV.MediaPlayer2.Position then\n        begin\n          WinProcs.BitBlt(Handles.Back, $F2, $75, $28, $10, Words.Handle, Random(5) * $28, 0, $00CC0020);\n          WinProcs.BitBlt(Handles.Back, $F3, $5B, $28, $14, Words.Handle, 0, $10, $00CC0020);\n          if Random($14) = 1 then\n            WinProcs.BitBlt(Handles.Back, $F3, $5B, $28, $14, Words.Handle, (Random(3) + 1) * $28, $10, $00CC0020);\n          TV.tvimage.Refresh;\n        end\n        else\n        begin\n          WinProcs.BitBlt(Handles.Back, $F2, $75, $28, $10, Words.Handle, 0, 0, $00CC0020);\n          WinProcs.BitBlt(Handles.Back, $F3, $5B, $28, $14, Words.Handle, 0, $10, $00CC0020);\n          TV.tvimage.Refresh;\n        end\n      else\n      begin\n        WinProcs.BitBlt(Handles.Back, $F2, $75, $28, $10, Words.Handle, 0, 0, $00CC0020);\n        WinProcs.BitBlt(Handles.Back, $F3, $5B, $28, $14, Words.Handle, 0, $10, $00CC0020);\n        TV.tvimage.Refresh;\n      end\n    else\n    begin\n      WinProcs.BitBlt(Handles.Back, $F2, $75, $28, $10, Words.Handle, 0, 0, $00CC0020);\n      WinProcs.BitBlt(Handles.Back, $F3, $5B, $28, $14, Words.Handle, 0, $10, $00CC0020);\n      TV.tvimage.Refresh;\n    end;\n    if MAP.B662D = 1 then\n    begin\n      if TV.MediaPlayer2.Length = TV.MediaPlayer2.Position then\n      begin\n        if Names^[Queue^[MAP.W6638].Kind].Video <> 'kein' then\n        begin\n          if Words.Value = 0 then\n            Proc9_01BD(Names^[Queue^[MAP.W6638].Kind].Video);\n          if (Words.Value <> 2) and (Words.Value <> 3) and (MAP.B662C = 1) then\n            if (TV.MediaPlayer1.Length = TV.MediaPlayer1.Position) and (MAP.B662C = 1) then\n            begin\n              Proc9_034F;\n              Proc9_077A;\n            end;\n        end\n        else\n          Proc9_077A;\n      end;\n    end\n    else if WinProcs.GetTickCount - Ticks >= 6000 then\n    begin\n      if Names^[Queue^[MAP.W6638].Kind].Video <> 'kein' then\n      begin\n        if Words.Value = 0 then\n          Proc9_01BD(Names^[Queue^[MAP.W6638].Kind].Video);\n        if (Words.Value <> 2) and (Words.Value <> 3) and (MAP.B662C = 1) then\n          if (TV.MediaPlayer1.Length = TV.MediaPlayer1.Position) and (MAP.B662C = 1) then\n          begin\n            Proc9_034F;\n            Proc9_077A;\n          end;\n      end\n      else\n        Proc9_077A;\n    end;\n  end;\nend;",
             'shape only: 381 instructions, 44 call(s), absolute address means it is not expressible',
         ),
         (
@@ -7153,12 +7050,12 @@ end;""",
         ),
         (
             'procedure Proc9_2A19(FileName: string);',
-            'procedure Proc9_2A19(FileName: string);\n{$I-}\ntype\n  PStateFile9 = ^TState4;\nvar\n  F: file;\n  Header: array[0..255] of Byte;\nbegin\n  Assign(F, FileName);\n  Reset(F, 1);\n  BlockRead(F, Header, 6);\n  STATEIO.Proc0_0C6A(F);\n  SCHLUSS.ReadRegionState(F);\n  DATEN.Proc2_0D4C(F);\n  ABRECHNE.Proc1_539F(F);\n  ANIM.Proc17_8A07(F);\n  AUKTION.Proc5_2506(F);\n  BAUMENU.Proc3_34A0(F, BAUMENU.TBuildHit3(MAP.P6516^));\n  AUKTION.ReadStateHook(F);\n  DATEN.Proc2_2FEA(F);\n  BAUEN.ReadBuildState(F);\n  DARSTELL.Proc10_313A(F);\n  DATMENU.ReadStateHook(F);\n  DATEN.Proc2_3E8A(F);\n  GELDMENU.ReadFinanceWindowState(F, GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);\n  GFX.ReadGameCalendar(F);\n  BAUMENU.Proc3_3E46(F);\n  BAUMENU.ReadStateHook(F);\n  MONITOR.Proc9_25EA(F);\n  BACKGROU.ReadStateHook(F);\n  SCHIRM.ReadMainWindowState(F, PStateFile9(MAP.P6532)^);\n  SOUND.ReadStateHook(F);\n  SEG15.Proc15_34AD(@F);\n  UBERMENU.Proc16_3C6D(F);\n  ENDE.ReadStateHook(F);\n  UEBERMAP.ReadOverviewWindowState(F, UEBERMAP.TOver23(MAP.G723A^));\n  SOUND.Proc20_23C9(F);\n  Close(F);\nend;\n{$I+}',
+            'procedure Proc9_2A19(FileName: string);\n{$I-}\ntype\n  PStateFile9 = ^TState4;\nvar\n  F: file;\n  Header: array[0..255] of Byte;\nbegin\n  Assign(F, FileName);\n  Reset(F, 1);\n  BlockRead(F, Header, 6);\n  STATEIO.Proc0_0C6A(F);\n  SCHLUSS.ReadRegionState(F);\n  DATEN.Proc2_0D4C(F);\n  ABRECHNE.Proc1_539F(F);\n  ANIM.Proc17_8A07(F);\n  AUKTION.Proc5_2506(F);\n  BAUMENU.Proc3_34A0(F, BAUMENU.TBuildHit3(MAP.P6516^));\n  SABOTAGE.ReadStateHook(F);\n  DATEN.Proc2_2FEA(F);\n  BAUEN.ReadBuildState(F);\n  DARSTELL.Proc10_313A(F);\n  DATMENU.ReadStateHook(F);\n  DATEN.Proc2_3E8A(F);\n  GELDMENU.ReadFinanceWindowState(F, GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);\n  GFX.ReadGameCalendar(F);\n  BAUMENU.Proc3_3E46(F);\n  BAUMENU.ReadStateHook(F);\n  MONITOR.Proc9_25EA(F);\n  BACKGROU.ReadStateHook(F);\n  SCHIRM.ReadMainWindowState(F, PStateFile9(MAP.P6532)^);\n  SOUND.ReadStateHook(F);\n  SEG15.Proc15_34AD(@F);\n  UBERMENU.Proc16_3C6D(F);\n  ENDE.ReadStateHook(F);\n  UEBERMAP.ReadOverviewWindowState(F, UEBERMAP.TOver23(MAP.G723A^));\n  SOUND.Proc20_23C9(F);\n  Close(F);\nend;\n{$I+}',
             'shape only: 158 instructions, 30 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
         (
             'procedure Proc9_2BAE(FileName: string);',
-            'procedure Proc9_2BAE(FileName: string);\n{$I-}\ntype\n  PStateFile9 = ^TState4;\nvar\n  F: file;\nbegin\n  Assign(F, FileName);\n  Rewrite(F, 1);\n  BlockWrite(F, DataVal.Data0000_004E[0], 6);\n  STATEIO.Proc0_032E(F);\n  SCHLUSS.WriteRegionState(F);\n  DATEN.Proc2_0B02(F);\n  ABRECHNE.Proc1_54C0(F);\n  ANIM.Proc17_8950(F);\n  AUKTION.Proc5_25F4(F);\n  BAUMENU.Proc3_3350(F, BAUMENU.TBuildHit3(MAP.P6516^));\n  AUKTION.WriteStateHook(F);\n  DATEN.Proc2_2FCE(F);\n  BAUEN.WriteBuildState(F);\n  DARSTELL.Proc10_2EAA(F);\n  DATMENU.WriteStateHook(F);\n  Close(F);\n  Reset(F, 1);\n  Seek(F, FileSize(F));\n  DATEN.Proc2_3EE7(F);\n  GELDMENU.WriteFinanceWindowState(F, GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);\n  GFX.WriteGameCalendar(F);\n  BAUMENU.Proc3_3DD6(F);\n  BAUMENU.WriteStateHook(F);\n  MONITOR.Proc9_2524(F);\n  BACKGROU.WriteStateHook(F);\n  SCHIRM.WriteMainWindowState(F, PStateFile9(MAP.P6532)^);\n  SOUND.WriteStateHook(F);\n  SEG15.Proc15_33E5(@F);\n  UBERMENU.Proc16_3C3C(F);\n  ENDE.WriteStateHook(F);\n  UEBERMAP.WriteOverviewWindowState(F, POver23(MAP.G723A)^);\n  SOUND.Proc20_232F(F);\n  Close(F);\nend;\n{$I+}',
+            'procedure Proc9_2BAE(FileName: string);\n{$I-}\ntype\n  PStateFile9 = ^TState4;\nvar\n  F: file;\nbegin\n  Assign(F, FileName);\n  Rewrite(F, 1);\n  BlockWrite(F, DataVal.Data0000_004E[0], 6);\n  STATEIO.Proc0_032E(F);\n  SCHLUSS.WriteRegionState(F);\n  DATEN.Proc2_0B02(F);\n  ABRECHNE.Proc1_54C0(F);\n  ANIM.Proc17_8950(F);\n  AUKTION.Proc5_25F4(F);\n  BAUMENU.Proc3_3350(F, BAUMENU.TBuildHit3(MAP.P6516^));\n  SABOTAGE.WriteStateHook(F);\n  DATEN.Proc2_2FCE(F);\n  BAUEN.WriteBuildState(F);\n  DARSTELL.Proc10_2EAA(F);\n  DATMENU.WriteStateHook(F);\n  Close(F);\n  Reset(F, 1);\n  Seek(F, FileSize(F));\n  DATEN.Proc2_3EE7(F);\n  GELDMENU.WriteFinanceWindowState(F, GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);\n  GFX.WriteGameCalendar(F);\n  BAUMENU.Proc3_3DD6(F);\n  BAUMENU.WriteStateHook(F);\n  MONITOR.Proc9_2524(F);\n  BACKGROU.WriteStateHook(F);\n  SCHIRM.WriteMainWindowState(F, PStateFile9(MAP.P6532)^);\n  SOUND.WriteStateHook(F);\n  SEG15.Proc15_33E5(@F);\n  UBERMENU.Proc16_3C3C(F);\n  ENDE.WriteStateHook(F);\n  UEBERMAP.WriteOverviewWindowState(F, POver23(MAP.G723A)^);\n  SOUND.Proc20_232F(F);\n  Close(F);\nend;\n{$I+}',
             'shape only: 177 instructions, 34 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
         (
@@ -7489,137 +7386,22 @@ end;
         ),
         (
             'procedure Proc9_358F;',
-            """procedure Proc9_358F;
-{$I-}
-type
-  PString9 = ^string;
-  TLines9 = array[0..126] of string;
-  PLines9 = ^TLines9;
-var
-  I: Integer;
-  F: Text;
-  S: string;
-  Done: Boolean;
-  First: PLines9 absolute MAP.G7366;
-  Second: PLines9 absolute MAP.G736A;
-begin
-  Assign(F, PString9(@MAP.AuktionTxt)^ + 'HausName.txt');
-  Reset(F);
-  I := 0;
-  Done := False;
-  repeat
-    ReadLn(F, S);
-    if (S[1] = '*') and (S[2] = '*') and (S[3] = '*') then
-      Done := True
-    else if I <= 126 then
-    begin
-      Move(S, First^[I], $FF);
-      Inc(I);
-    end;
-  until Done;
-  I := 0;
-  Done := False;
-  repeat
-    ReadLn(F, S);
-    if ((S[1] = '*') and (S[2] = '*') and (S[3] = '*')) or (I > 126) then
-      Done := True
-    else
-    begin
-      Move(S, Second^[I], $FF);
-      Inc(I);
-    end;
-  until Done;
-  Close(F);
-end;
-{$I+}""",
+            "procedure Proc9_358F;\n{$I-}\ntype\n  PString9 = ^string;\n  TLines9 = array[0..126] of string;\n  PLines9 = ^TLines9;\nvar\n  I: Integer;\n  F: Text;\n  S: string;\n  Done: Boolean;\n  First: PLines9 absolute MAP.G7366;\n  Second: PLines9 absolute MAP.G736A;\nbegin\n  Assign(F, PString9(@MAP.AuktionTxt)^ + 'HausName.txt');\n  Reset(F);\n  I := 0;\n  Done := False;\n  repeat\n    ReadLn(F, S);\n    if (S[1] = '*') and (S[2] = '*') and (S[3] = '*') then\n      Done := True\n    else if I <= 126 then\n    begin\n      First^[I] := S;\n      Inc(I);\n    end;\n  until Done;\n  I := 0;\n  Done := False;\n  repeat\n    ReadLn(F, S);\n    if ((S[1] = '*') and (S[2] = '*') and (S[3] = '*')) or (I > 126) then\n      Done := True\n    else\n    begin\n      Second^[I] := S;\n      Inc(I);\n    end;\n  until Done;\n  Close(F);\nend;\n{$I+}",
             'shape only: 98 instructions, 11 call(s), absolute address means it is not expressible',
         ),
         (
             'procedure Proc9_36B2;',
-            """procedure Proc9_36B2;
-{$I-}
-type
-  PString9 = ^string;
-  TLines9 = array[0..7] of string;
-  PLines9 = ^TLines9;
-var
-  I: Integer;
-  F: Text;
-  S: string;
-  Lines: PLines9 absolute MAP.G7362;
-begin
-  Assign(F, PString9(@MAP.AuktionTxt)^ + 'Auswahl.txt');
-  Reset(F);
-  ReadLn(F, S);
-  for I := 0 to 7 do
-  begin
-    ReadLn(F, S);
-    Move(S, Lines^[I], $FF);
-  end;
-  Close(F);
-end;
-{$I+}""",
+            "procedure Proc9_36B2;\n{$I-}\ntype\n  PString9 = ^string;\n  TLines9 = array[0..7] of string;\n  PLines9 = ^TLines9;\nvar\n  I: Integer;\n  F: Text;\n  S: string;\n  Lines: PLines9 absolute MAP.G7362;\nbegin\n  Assign(F, PString9(@MAP.AuktionTxt)^ + 'Auswahl.txt');\n  Reset(F);\n  ReadLn(F, S);\n  for I := 0 to 7 do\n  begin\n    ReadLn(F, S);\n    Lines^[I] := S;\n  end;\n  Close(F);\nend;\n{$I+}",
             'shape only: 61 instructions, 10 call(s), absolute address means it is not expressible',
         ),
         (
             'procedure Proc9_375E;',
-            """procedure Proc9_375E;
-{$I-}
-type
-  PString9 = ^string;
-  TTextSlots9 = packed record
-    Pad: array[0..7] of Byte;
-    First, Second, Third: Pointer;
-  end;
-var
-  F: Text;
-  S: string;
-  Slots: TTextSlots9 absolute MAP.Pad734E;
-begin
-  Assign(F, PString9(@MAP.AuktionTxt)^ + 'Sabotext.txt');
-  Reset(F);
-  ReadLn(F, S);
-  ReadLn(F, S);
-  Move(S, Slots.First^, $FF);
-  ReadLn(F, S);
-  ReadLn(F, S);
-  Move(S, Slots.Second^, $FF);
-  ReadLn(F, S);
-  ReadLn(F, S);
-  Move(S, Slots.Third^, $FF);
-  Close(F);
-end;
-{$I+}""",
+            "procedure Proc9_375E;\n{$I-}\ntype\n  PString9 = ^string;\n  TTextSlots9 = packed record\n    Pad: array[0..7] of Byte;\n    First, Second, Third: Pointer;\n  end;\nvar\n  F: Text;\n  S: string;\n  Slots: TTextSlots9 absolute MAP.Pad734E;\nbegin\n  Assign(F, PString9(@MAP.AuktionTxt)^ + 'Sabotext.txt');\n  Reset(F);\n  ReadLn(F, S);\n  ReadLn(F, S);\n  PString9(Slots.First)^ := S;\n  ReadLn(F, S);\n  ReadLn(F, S);\n  PString9(Slots.Second)^ := S;\n  ReadLn(F, S);\n  ReadLn(F, S);\n  PString9(Slots.Third)^ := S;\n  Close(F);\nend;\n{$I+}",
             'shape only: 104 instructions, 20 call(s), absolute address means it is not expressible',
         ),
         (
             'procedure Proc9_387C;',
-            """procedure Proc9_387C;
-{$I-}
-type
-  PString9 = ^string;
-  TLines9 = array[1..31] of string;
-  PLines9 = ^TLines9;
-var
-  I: Integer;
-  F: Text;
-  S: string;
-  Lines: PLines9 absolute MAP.G734A;
-begin
-  Assign(F, PString9(@MAP.AuktionTxt)^ + 'Fehler.txt');
-  Reset(F);
-  for I := 1 to 31 do
-    if not Eof(F) then
-    begin
-      ReadLn(F, S);
-      Delete(S, 1, 3);
-      Move(S, Lines^[I], $FF);
-    end
-    else
-      Halt(0);
-  Close(F);
-end;
-{$I+}""",
+            "procedure Proc9_387C;\n{$I-}\ntype\n  PString9 = ^string;\n  TLines9 = array[1..31] of string;\n  PLines9 = ^TLines9;\nvar\n  I: Integer;\n  F: Text;\n  S: string;\n  Lines: PLines9 absolute MAP.G734A;\nbegin\n  Assign(F, PString9(@MAP.AuktionTxt)^ + 'Fehler.txt');\n  Reset(F);\n  for I := 1 to 31 do\n    if not Eof(F) then\n    begin\n      ReadLn(F, S);\n      Delete(S, 1, 3);\n      Lines^[I] := S;\n    end\n    else\n      Halt(0);\n  Close(F);\nend;\n{$I+}",
             'shape only: 67 instructions, 11 call(s), absolute address means it is not expressible',
         ),
 
@@ -16877,7 +16659,7 @@ _RECOVERED_METHOD_BODIES: dict[tuple[str, str], str] = {
     ("TDummyForm", "FormKeyDown"): '  if TControl(PPointer0(@MAP.Pad1751[4])^).Visible then\n    SCHLUSS.TSchlussform(PPointer0(@MAP.Pad1751[4])^).FormKeyDown(Sender, Key, Shift)\n  else\n    BACKGROU.THintergrund(MAP.P6456).FormKeyDown(Sender, Key, Shift);',
     ("THauptschirm", "AnimationsTimerTimer"): "  DATEN.Proc2_2A0C;\n  if StatusTicks > 0 then\n  begin\n    Dec(StatusTicks);\n    if StatusTicks = 0 then GFX.DrawStatusText(' ');\n  end;\n  if DataVal.Pair0060[0] <> 0 then\n  begin\n    Found := False;\n    with PTimerMoney(MAP.G6F04)^ do\n    begin\n    if (TWinControl(@Prefix[0]).Focused or HintRoot.Window.Focused)\n        and TControl(@Prefix[0]).Enabled and (PTimerMoney(MAP.G6F04)^.Busy = 0) then\n    begin\n      WinProcs.GetCursorPos(Cursor);\n      for I := 9 to 14 do\n        if GELDMENU.HitTestFinanceItem(Cursor.X - (Image.Left + TControl(@Prefix[0]).Left),\n            Cursor.Y - (TControl(@Prefix[0]).Top + Image.Top),\n            I, GELDMENU.PRec0DEA(@Prefix[0])^) <> 0 then\n        begin\n          HELP.Proc8_3DC7(Rects^[I].Left + Image.Left\n              + TControl(@Prefix[0]).Left,\n            Rects^[I].Bottom + TControl(@Prefix[0]).Top\n              + Image.Top,\n            Hints.Money[I], DATMENU.PBitmapForm8(HintRoot.Window)^);\n          TWinControl(@Prefix[0]).SetFocus;\n          Found := True;\n          Break;\n        end;\n    end;\n    end;\n    with PTimerOverview(MAP.G723A)^ do\n    begin\n    if (TWinControl(@Prefix[0]).Focused or HintRoot.Window.Focused)\n        and TControl(@Prefix[0]).Enabled and (PTimerOverview(MAP.G723A)^.Busy = 0) then\n    begin\n      WinProcs.GetCursorPos(Cursor);\n      for K := 16 to 20 do\n        if UEBERMAP.Proc23_02E9(Cursor.X - (Image.Left + TControl(@Prefix[0]).Left),\n            Cursor.Y - (TControl(@Prefix[0]).Top + Image.Top),\n            K, UEBERMAP.POver23(@Prefix[0])^) <> 0 then\n        begin\n          HELP.Proc8_3DC7(Integer(Rects^[Mode, K].W0)\n              + Image.Left + TControl(@Prefix[0]).Left,\n            Integer(Rects^[Mode, K].W3)\n              + TControl(@Prefix[0]).Top + Image.Top,\n            Hints.Overview[K], DATMENU.PBitmapForm8(HintRoot.Window)^);\n          TWinControl(@Prefix[0]).SetFocus;\n          Found := True;\n          Break;\n        end;\n    end;\n    end;\n    if (Focused or HintRoot.Window.Focused) and Enabled and (UnrecoveredState[$22] = 0) then\n    begin\n      WinProcs.GetCursorPos(Cursor);\n      if (Top + 34 <= Cursor.Y) and (Top + 59 >= Cursor.Y)\n          and (Cursor.X >= Left) and (Left + Width >= Cursor.X) then\n      begin\n        J := BAUMENU.Proc3_394E;\n        if J <> 23 then\n        begin\n          HELP.Proc8_3DC7(MenuData.Bounds[J].Left + Left, Top + 59,\n            Hints.Main[J], DATMENU.PBitmapForm8(HintRoot.Window)^);\n          SetFocus;\n          Found := True;\n        end;\n      end;\n    end;\n    if not Found then\n      HELP.CollapseControlHeight(TControl(@PTimerState(HintRoot.Window)^));\n  end;\n  if DataVal.Pair0066[1] = 0 then\n  begin\n    Inc(PTimerState(Self)^.W1D6);\n    Inc(PTimerState(Self)^.W1D8);\n    case PTimerState(Self)^.W1D8 of\n      1: DATEN.AdvanceTimedEvents;\n      2: SOUND.Proc20_117E;\n      3, 5: DATEN.Proc2_129E;\n      4: ABRECHNE.Proc1_1B4B;\n    end;\n    if LongInt(PTimerState(Self)^.W1D8) >= Period * 6 then\n    begin\n      PTimerState(Self)^.W1D8 := 0;\n      GFX.AdvanceCalendarDay(GFX.PCalendarFieldsView(MAP.GameCalendar)^);\n      GFX.DrawRightInfoText(GFX.FormatCalendarDate(GFX.PCalendarTextView(MAP.GameCalendar)^));\n      BAUMENU.Proc3_367E;\n    end;\n    if LongInt(PTimerState(Self)^.W1D6) >= Period * 1 then\n    begin\n      PTimerState(Self)^.W1D6 := 0;\n      ABRECHNE.DispatchAccountingTick;\n    end;\n  end;\n  Inc(FrameTick);\n  FrameTick := FrameTick mod 30;\n  SEG15.Proc15_0002(FrameTick);\n  case Word(THauptschirm(MAP.P6532).AnimationsTimer.Tag) of\n    0: ;\n    1: Proc4_0CF7(-1, PTimerState(Self)^);\n    2: Proc4_0CF7(-16, PTimerState(Self)^);\n    3: Proc4_0CF7(16, PTimerState(Self)^);\n    4: Proc4_0CF7(1, PTimerState(Self)^);\n    5: Proc4_147F(-1, PTimerState(Self)^);\n    6: Proc4_147F(-18, PTimerState(Self)^);\n    7: Proc4_147F(18, PTimerState(Self)^);\n    8: Proc4_147F(1, PTimerState(Self)^);\n  end;\n  if DataVal.Pair0086[1] = 1 then\n  begin\n    TControl(MAP.P6532).Left := LongInt(TControl(MAP.P6532).Left) + LongInt(Word(Random(7))) - 3;\n    TControl(MAP.P6532).Top := LongInt(TControl(MAP.P6532).Top) + LongInt(Word(Random(7))) - 3;\n    if PTimerState(Self)^.W1D6 = 1 then SOUND.Proc20_0D1C;\n  end;\n  if Byte(TControl(MAP.G6628).Visible) = 1 then MONITOR.Proc9_1B3E;\n  if DataVal.Data0000_004E[6] <> 0 then\n  begin\n    EREIGN.AdvanceEventActors;\n    if DataVal.G0056 = 1 then\n    begin\n      EREIGN.Proc18_2373;\n      ANIM.Proc17_385D;\n      if ((Integer(MAP.W6056) <= 21) and (Integer(MAP.W6056) >= 8))\n          or (MAP.W6056 = 6) or (MAP.W6056 = 7) then EREIGN.Proc18_124F;\n      ANIM.Proc17_38C4;\n      if ((Integer(MAP.W6056) <= 21) and (Integer(MAP.W6056) >= 8))\n          or (MAP.W6056 = 6) or (MAP.W6056 = 7) then EREIGN.RenderConstructionPreview;\n      THauptschirm(MAP.P6532).Hauptbild.Repaint;\n      if ((Integer(MAP.W6056) <= 21) and (Integer(MAP.W6056) >= 8))\n          or (MAP.W6056 = 6) or (MAP.W6056 = 7) then EREIGN.RestoreObjectBackgroundRects;\n      EREIGN.RestoreSortedObjectBackgroundRects;\n    end;\n  end\n  else THauptschirm(MAP.P6532).Hauptbild.Repaint;",
     ("THauptschirm", "FormKeyDown"): '  if (Shift = []) or (Shift = [ssShift]) then\n    case Key of\n      $1B, $51: if PRec6612(MAP.P6612)^.B180 = 0 then\n        TForm(MAP.P6612).Show;\n      $31, $44: Proc4_2DAA(0);\n      $32, $13, $50: Proc4_2DAA(1);\n      $33, $4F: Proc4_2DAA(2);\n      $34, $4E: Proc4_2DAA(3);\n      $35, $47: Proc4_2DAA(4);\n      $36, $55, $BA: Proc4_2DAA(5);\n      $37, $48: Proc4_2DAA(6);\n      $38, $53: Proc4_2DAA(7);\n      $39, $41: Proc4_2DAA(8);\n      $30, $59: Proc4_2DAA(21);\n      $DB, $49: Proc4_2DAA(22);\n      $70: Proc4_2DAA(9);\n      $71: Proc4_2DAA(10);\n      $72: Proc4_2DAA(11);\n      $73: Proc4_2DAA(12);\n      $74: Proc4_2DAA(13);\n      $75: Proc4_2DAA(14);\n      $76: Proc4_2DAA(15);\n      $77: Proc4_2DAA(16);\n      $78: Proc4_2DAA(17);\n      $79: Proc4_2DAA(18);\n      $7A: Proc4_2DAA(19);\n      $7B: Proc4_2DAA(20);\n      $23, $61: Proc4_2D4C(-2, 2);\n      $28, $62: Proc4_2D4C(0, 2);\n      $22, $63: Proc4_2D4C(2, 2);\n      $25, $64: Proc4_2D4C(-2, 0);\n      $27, $66: Proc4_2D4C(2, 0);\n      $24, $67: Proc4_2D4C(-2, -2);\n      $26, $68: Proc4_2D4C(0, -2);\n      $21, $69: Proc4_2D4C(2, -2);\n      $2D, $60: Proc4_2D31(PDirectionKeys2E09(@DataVal.Pair007E[0])^[DataVal.Pred7c]);\n      $2E, $6E: Proc4_2D31(PDirectionKeys2E09(@DataVal.Pair007E[4])^[DataVal.Pred7c]);\n    end\n  else if Shift = [ssCtrl] then\n    case Key of\n      $23, $61: Proc4_2D4C(-6, 6);\n      $28, $62: Proc4_2D4C(0, 6);\n      $22, $63: Proc4_2D4C(6, 6);\n      $25, $64: Proc4_2D4C(-6, 0);\n      $27, $66: Proc4_2D4C(6, 0);\n      $24, $67: Proc4_2D4C(-6, -6);\n      $26, $68: Proc4_2D4C(0, -6);\n      $21, $69: Proc4_2D4C(6, -6);\n    end\n  else if Shift = [ssAlt] then\n  begin\n    if Key = $73 then\n    begin\n      Key := $FF;\n      if PRec6612(MAP.P6612)^.B180 = 0 then\n        TForm(MAP.P6612).Show;\n    end;\n  end\n  else if Shift = [ssShift, ssAlt, ssCtrl] then\n    case Key of\n      $47: begin\n        SEG15.AdjustActorBalance(1000000000, 1);\n        DataVal.Pair006E[1] := 1;\n      end;\n      $4E: AnimationsTimer.Interval := Word(GFX.MaxInt32(10, LongInt(Word(AnimationsTimer.Interval - 10))));\n      $4D: AnimationsTimer.Interval := Word(GFX.MinInt32(200, LongInt(Word(AnimationsTimer.Interval + 10))));\n    end;',
-    ('THauptschirm', 'HauptbildMouseDown'): '  if Shift = [] then UnrecoveredState[$24F] := 0\n  else UnrecoveredState[$24F] := 1;\n  PMouseHistory4(@MAP.Pad7044[0])^.X := X;\n  PMouseHistory4(@MAP.Pad7044[0])^.Y := Y;\n  if Shift = [ssLeft] then\n  begin\n    AUKTION.Proc5_3DD0;\n    case MAP.W6056 of\n      $10: Proc16_3195;\n      $16: begin\n        MAP.Pad645A[$5E] := 0;\n        Proc4_04BC(@PState1984(Self)^);\n      end;\n    end;\n  end\n  else if Shift = [ssLeft, ssDouble] then\n  begin\n    case MAP.W6056 of\n      $16: begin\n        MAP.Pad645A[$5E] := 1;\n        Proc4_04BC(@PState1984(Self)^);\n      end;\n    end;\n  end\n  else if Shift = [ssRight] then\n  begin\n    PInteger1984(@UnrecoveredState[$1A])^ := TControl(MAP.P6532).Left + Hauptbild.Left + Hauptbild.Width div 2;\n    PInteger1984(@UnrecoveredState[$1C])^ := TControl(MAP.P6532).Top + Hauptbild.Top + Hauptbild.Height div 2;\n    WinProcs.GetCursorPos(Cursor);\n    UEBERMAP.Proc23_1485(UEBERMAP.POver23(MAP.G723A)^);\n    Proc4_07DC((-PInteger1984(@UnrecoveredState[$1A])^ + Cursor.X) div 32,\n      (-PInteger1984(@UnrecoveredState[$1C])^ + Cursor.Y) div 18, PState1984(Self)^);\n    UEBERMAP.Proc23_1349(UEBERMAP.POver23(MAP.G723A)^);\n    TControl(PObj18C(MAP.G723A)^.F18C).Refresh;\n    Proc4_05A7(PState1984(Self)^);\n  end\n  else Hauptbild.Cursor := 0;',
+    ('THauptschirm', 'HauptbildMouseDown'): '  if Shift = [] then UnrecoveredState[$24F] := 0\n  else UnrecoveredState[$24F] := 1;\n  PMouseHistory4(@MAP.Pad7044[0])^.X := X;\n  PMouseHistory4(@MAP.Pad7044[0])^.Y := Y;\n  if Shift = [ssLeft] then\n  begin\n    SABOTAGE.Proc5_3DD0;\n    case MAP.W6056 of\n      $10: Proc16_3195;\n      $16: begin\n        MAP.Pad645A[$5E] := 0;\n        Proc4_04BC(@PState1984(Self)^);\n      end;\n    end;\n  end\n  else if Shift = [ssLeft, ssDouble] then\n  begin\n    case MAP.W6056 of\n      $16: begin\n        MAP.Pad645A[$5E] := 1;\n        Proc4_04BC(@PState1984(Self)^);\n      end;\n    end;\n  end\n  else if Shift = [ssRight] then\n  begin\n    PInteger1984(@UnrecoveredState[$1A])^ := TControl(MAP.P6532).Left + Hauptbild.Left + Hauptbild.Width div 2;\n    PInteger1984(@UnrecoveredState[$1C])^ := TControl(MAP.P6532).Top + Hauptbild.Top + Hauptbild.Height div 2;\n    WinProcs.GetCursorPos(Cursor);\n    UEBERMAP.Proc23_1485(UEBERMAP.POver23(MAP.G723A)^);\n    Proc4_07DC((-PInteger1984(@UnrecoveredState[$1A])^ + Cursor.X) div 32,\n      (-PInteger1984(@UnrecoveredState[$1C])^ + Cursor.Y) div 18, PState1984(Self)^);\n    UEBERMAP.Proc23_1349(UEBERMAP.POver23(MAP.G723A)^);\n    TControl(PObj18C(MAP.G723A)^.F18C).Refresh;\n    Proc4_05A7(PState1984(Self)^);\n  end\n  else Hauptbild.Cursor := 0;',
     ('THauptschirm', 'WOScrollBildMouseDown'): '  if Shift = [ssLeft] then\n  begin\n    if X <= 16 then\n    begin\n      Src := Graphics.TBitmap(MAP.G602A).Canvas.Handle;\n      Dest := WOScrollbild.Canvas.Handle;\n      WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, $00CC0020);\n      UnrecoveredState[$16] := 1;\n      WOScrollbild.Refresh;\n      Proc4_147F(-1, PState151A(Self)^);\n      THauptschirm(MAP.P6532).AnimationsTimer.Tag := 5;\n    end\n    else if WOScrollbild.Width - 16 <= X then\n    begin\n      Src := Graphics.TBitmap(MAP.G602E).Canvas.Handle;\n      Dest := WOScrollbild.Canvas.Handle;\n      WinProcs.BitBlt(Dest, WOScrollbild.Width - 16, 0, 16, 16, Src, 0, 0, $00CC0020);\n      UnrecoveredState[$17] := 1;\n      WOScrollbild.Refresh;\n      Proc4_147F(1, PState151A(Self)^);\n      THauptschirm(MAP.P6532).AnimationsTimer.Tag := 8;\n    end\n    else if LongInt(X) < Proc4_12C0(PState151A(Self)^) then\n    begin\n      Proc4_147F(-18, PState151A(Self)^);\n      THauptschirm(MAP.P6532).AnimationsTimer.Tag := 6;\n    end\n    else if LongInt(X) > Proc4_12C0(PState151A(Self)^) + 15 then\n    begin\n      Proc4_147F(18, PState151A(Self)^);\n      THauptschirm(MAP.P6532).AnimationsTimer.Tag := 7;\n    end\n    else\n    begin\n      PInteger151A(@UnrecoveredState[0])^ := LongInt(X) - Proc4_12C0(PState151A(Self)^);\n      UnrecoveredState[$14] := 1;\n      PLongInt151A(@UnrecoveredState[$10])^ := X - PInteger151A(@UnrecoveredState[0])^;\n    end;\n  end;',
     ('THauptschirm', 'WOScrollbildMouseMove'): '  if (ssLeft in Shift) and (UnrecoveredState[$14] <> 0) and\n     (X > 16) and (WOScrollbild.Width - 16 > X) then\n  begin\n    T := X - PInteger172A(@UnrecoveredState[0])^;\n    if T < 0 then\n      T := 0\n    else if T > WOScrollbild.Width - 14 then\n      T := WOScrollbild.Width - 14;\n    Proc4_147F(Integer(((LongInt(T) - PLongInt172A(@UnrecoveredState[$10])^) *\n      LongInt(PInteger172A(@UnrecoveredState[$A])^ - PInteger172A(@UnrecoveredState[$C])^) +\n      LongInt((WOScrollbild.Width - 47) div 2)) div LongInt(WOScrollbild.Width - 48)), PState172A(Self)^);\n    PLongInt172A(@UnrecoveredState[$10])^ := T;\n  end;',
     ('THauptschirm', 'NSScrollbildMouseMove'): '  if (ssLeft in Shift) and (UnrecoveredState[$15] <> 0) and\n     (Y > 16) and (NSScrollbild.Height - 16 > Y) then\n  begin\n    T := Y - PInteger0FA2(@UnrecoveredState[2])^;\n    if T < 0 then\n      T := 0\n    else if T > NSScrollbild.Height - 14 then\n      T := NSScrollbild.Height - 14;\n    Proc4_0CF7(Integer(((T - PLongInt0FA2(@UnrecoveredState[$10])^) *\n      LongInt(PInteger0FA2(@UnrecoveredState[4])^ - PInteger0FA2(@UnrecoveredState[6])^) +\n      LongInt((NSScrollbild.Height - 47) div 2)) div LongInt(NSScrollbild.Height - 48)), PState0FA2(Self)^);\n    PLongInt0FA2(@UnrecoveredState[$10])^ := T;\n  end;',
@@ -17412,6 +17194,17 @@ def segment4_unit_for(symbol: str, addresses: dict[str, int]) -> str:
     return next(name for name, _cls, _identifier, end in SEGMENT4_FORM_UNITS if address < end)
 
 
+SEGMENT5_FORM_UNITS = (
+    ('AUKTION', 'TAuktionsform', 'Auktion', 0x2900),
+    ('SABOTAGE', 'TSabowin', 'Sabotage', 0x10000),
+)
+
+
+def segment5_unit_for(symbol: str, addresses: dict[str, int]) -> str:
+    address = native_definition_order(symbol, addresses)
+    return next(name for name, _cls, _identifier, end in SEGMENT5_FORM_UNITS if address < end)
+
+
 SEGMENT7_FORM_UNITS = (
     ('INFOBOXU', 'TInfobox2', 'Infoboxu', 0x28BF),
     ('KOMPASS', 'TKompassform', 'Kompass', 0x3578),
@@ -17527,6 +17320,9 @@ def unit_source(
     if index == 4 and name == "ENDE":
         iface.append("SCHIRM")
         sibling_uses = [unit for unit in sibling_uses if unit.upper() != "SCHIRM"]
+    if index == 5 and name == "SABOTAGE":
+        iface.append("AUKTION")
+        sibling_uses = [unit for unit in sibling_uses if unit.upper() != "AUKTION"]
     if index == 7 and name != "INFOBOXU":
         iface.append("INFOBOXU")
         sibling_uses = [unit for unit in sibling_uses if unit.upper() != "INFOBOXU"]
@@ -17575,6 +17371,9 @@ def unit_source(
     if index == 4:
         native_addresses = native_function_offsets(4)
         free = [row for row in free if segment4_unit_for(pascal_definition_name(row[0]), native_addresses) == name]
+    if index == 5:
+        native_addresses = native_function_offsets(5)
+        free = [row for row in free if segment5_unit_for(pascal_definition_name(row[0]), native_addresses) == name]
     if index == 7:
         native_addresses = native_function_offsets(7)
         free = [row for row in free if segment7_unit_for(pascal_definition_name(row[0]), native_addresses) == name]
@@ -17582,7 +17381,7 @@ def unit_source(
         native_addresses = native_function_offsets(8)
         free = [row for row in free if segment8_unit_for(pascal_definition_name(row[0]), native_addresses) == name]
     measured = _MEASURED_TYPES.get(index, "")
-    if index == 4 and name == "ENDE":
+    if (index == 4 and name == "ENDE") or (index == 5 and name == "SABOTAGE"):
         measured = ""
     if index == 7:
         measured = segment7_types(name, measured)
@@ -17621,7 +17420,7 @@ def unit_source(
     free_bodies = "".join(
         ("\n{$F-}\n" + body + "\n{$F+}\n") if _near(note) else f"\n{body}\n"
         for _decl, body, note in free)
-    if index in (3, 4, 7, 8, 11, 12, 13, 14, 16):
+    if index in (3, 4, 5, 7, 8, 11, 12, 13, 14, 16):
         native_addresses = native_function_offsets(index)
         ordered_bodies = [(native_definition_order(pascal_definition_name(decl), native_addresses),
                            ("\n{$F-}\n" + source + "\n{$F+}\n") if _near(note) else "\n" + source + "\n")
@@ -17670,7 +17469,7 @@ def unit_source(
                        "function WaveMix6(A, B, C, D: Word): Word; far;\n"
                        "  external 'WAVEMIX' index 6;\n"
                        + free_bodies)
-    measured_vars = _MEASURED_VARS.get(index, "") if name != "CREDIT" else ""
+    measured_vars = _MEASURED_VARS.get(index, "") if name not in ("CREDIT", "SABOTAGE") else ""
     if index == 5:
         sibling_uses = list(sibling_uses)
         for dependency in ("WinProcs", "DATAVAL"):
@@ -17762,6 +17561,10 @@ def generated_units() -> list[tuple[int, str, tuple[str, ...], str]]:
         if index == 4:
             units.extend((4, name, (cls,), "native " + identifier + " form unit")
                          for name, cls, identifier, _end in SEGMENT4_FORM_UNITS)
+            continue
+        if index == 5:
+            units.extend((5, name, (cls,), "native " + identifier + " form unit")
+                         for name, cls, identifier, _end in SEGMENT5_FORM_UNITS)
             continue
         if index == 6:
             units.append((index, "GFX", (), "calendar, graphics and game resource helpers"))
@@ -18149,7 +17952,7 @@ def main() -> int:
         clause = re.search(r'\buses\s+(.*?);', body, re.S)
         assert clause is not None, filename
         # Complete these packed units in native link order without new calls.
-        successor = {'BACKGROU': 'DUMMY', 'DUMMY': 'ABRECHNE', 'GFX': 'CREDIT', 'CREDIT': 'INFOBOXU', 'SCHIRM': 'ENDE', 'ENDE': 'AUKTION',
+        successor = {'BACKGROU': 'DUMMY', 'DUMMY': 'ABRECHNE', 'GFX': 'CREDIT', 'CREDIT': 'INFOBOXU', 'SCHIRM': 'ENDE', 'ENDE': 'AUKTION', 'AUKTION': 'SABOTAGE', 'SABOTAGE': 'GFX',
                      'INFOBOXU': 'KOMPASS', 'KOMPASS': 'LADEN', 'LADEN': 'DATMENU', 'DATMENU': 'HIGHSCOR', 'HIGHSCOR': 'WASNUN',
                      'WASNUN': 'PAUSE', 'PAUSE': 'HELP', 'HELP': 'MONITOR'}.get(name, unit_name(index + 1))
         imports = [part.strip() for part in clause[1].replace('\n', ' ').split(',')]

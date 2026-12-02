@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Restore native Auktion and Sabotage unit layout, direct balance arguments, news short-string copies and media getter order.
+
 - Restore the native Schirm and Ende unit boundaries, main-window callback stack arguments, orientation byte forwarding and stock overview-form Show call.
 
 - Restore the Infoboxu, Kompass and Laden unit boundaries, move their bindings and callers, and replace the compass collapse callback's empty refresh proxy with the stock control method.

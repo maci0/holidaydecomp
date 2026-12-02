@@ -63,6 +63,10 @@ def rows() -> list[dict]:
             addresses = gen_tree.native_function_offsets(4)
             free = [row for row in free if gen_tree.segment4_unit_for(
                 gen_tree.pascal_definition_name(row[0]), addresses) == unit]
+        if segment == 5:
+            addresses = gen_tree.native_function_offsets(5)
+            free = [row for row in free if gen_tree.segment5_unit_for(
+                gen_tree.pascal_definition_name(row[0]), addresses) == unit]
         if segment == 7:
             addresses = gen_tree.native_function_offsets(7)
             free = [row for row in free if gen_tree.segment7_unit_for(

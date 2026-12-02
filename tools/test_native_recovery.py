@@ -393,7 +393,7 @@ def _linked_symbols():
                       'TMenuLocateButton.Activate', 'TMenuDecreaseButton.Activate',
                       'TMenuIncreaseButton.Activate', 'TMenuCloseButton.Activate')),
             ('BAUMENU', ('TBaumenue.M2C71',)),
-            ('AUKTION', ('TryConstructionAtCursor',)),
+            ('SABOTAGE', ('TryConstructionAtCursor',)),
             ('OPTIONEN', ('TOptionenform.ShowOptionsWindow', 'TOptionenform.CloseOptionsWindow', 'TOptionenform.LoadOptionsText', 'TOptionenform.InitializeOptionsWindow', 'TOptionenform.ReleaseOptionsBitmaps', 'UpdateMusicTrackEnabled', 'SelectMusicTrack', 'TOptionsSoundEffectsEnabledToggle.Activate', 'TOptionsNewsAudioEnabledToggle.Activate', 'TOptionsNewsCategory0EnabledToggle.Activate', 'TOptionsNewsCategory1EnabledToggle.Activate', 'TOptionsNewsCategory2EnabledToggle.Activate', 'TOptionsNewsCategory3EnabledToggle.Activate', 'TOptionsAutoFinanceDisplayToggle.Activate', 'TOptionsAuctionStartPromptToggle.Activate', 'TOptionsContextHintsEnabledToggle.Activate', 'TOptionsAnimationsEnabledToggle.Activate', 'TOptionsDifficultyLinkedToggle.Activate', 'TOptionsOwnershipOverlayToggle.Activate', 'TOptionsDamageOverlayToggle.Activate', 'TOptionsNoOverlayToggle.Activate', 'TOptionsMusicEnabledToggle.Activate', 'TOptionsTrack1EnabledToggle.Activate', 'TOptionsTrack2EnabledToggle.Activate', 'TOptionsTrack3EnabledToggle.Activate', 'TOptionsTrack4EnabledToggle.Activate', 'TOptionsTrack5EnabledToggle.Activate', 'TOptionsTrack6EnabledToggle.Activate', 'TOptionsTrack7EnabledToggle.Activate', 'TOptionsTrack1SelectionToggle.Activate', 'TOptionsTrack2SelectionToggle.Activate', 'TOptionsTrack3SelectionToggle.Activate', 'TOptionsTrack4SelectionToggle.Activate', 'TOptionsTrack5SelectionToggle.Activate', 'TOptionsTrack6SelectionToggle.Activate', 'TOptionsTrack7SelectionToggle.Activate', 'TOptionsMidiVolumeSlider.Activate', 'TOptionsWaveVolumeSlider.Activate', 'TOptionsAlternateWaveVolumeSlider.Activate', 'TOptionsGameSpeedSlider.Activate', 'TOptionsCloseButton.Activate', 'TOptionsDoneButton.Activate', 'TOptionsScoresButton.Activate', 'TOptionsCreditsButton.Activate')),
             ('BACKGROU', ('Proc0_21A0',)),
             ('START', ('TStartYellowToggle.Activate', 'TStartOrangeToggle.Activate', 'TStartRedToggle.Activate', 'TStartPurpleToggle.Activate', 'TStartPinkToggle.Activate', 'TStartCyanToggle.Activate', 'TStartBlueToggle.Activate', 'TStartGreenToggle.Activate', 'SelectStartColor', 'TStartTerrainSetting1Slider.Activate', 'TStartTerrainSetting2Slider.Activate', 'TStartOpponentCountSlider.Activate', 'TStartTerrainIterationsSlider.Activate', 'TStartEconomyLevelSlider.Activate', 'TStartGameButton.Activate', 'TStartAuxiliaryButton.Activate', 'TStartScenarioModeButton.Activate', 'TStartLoadButton.Activate', 'TStartExitButton.Activate', 'TStartMode0Toggle.Activate', 'TStartMode1Toggle.Activate', 'TStartMode2Toggle.Activate', 'TStartScenario1Toggle.Activate', 'TStartScenario2Toggle.Activate', 'TStartScenario3Toggle.Activate', 'TStartScenario4Toggle.Activate', 'TStartScenario5Toggle.Activate', 'TStartScenario6Toggle.Activate')),
@@ -509,17 +509,17 @@ def _linked_symbols():
               for row, segment, offset in re.findall(r'(\d+) ([0-9A-F]{4}):([0-9A-F]{4})', section)]
     _, segment, offset = min(point for point in points if point[0] >= line)
     symbols['SCHIRM.Proc4_1C79'] = {(segment, offset)}
-    # The published key handler follows its three nested procedure bodies.
-    # Its method table identifies the actual entry without a source-line guess.
+    # Published entries can follow nested bodies and lack unique public map names.
     import decompile
-    key_owner = next(iter(symbols['SCHIRM.$CODE']))[0]
-    key_entry = dict(decompile.published_methods(decompile.Image(REBUILT).segments[key_owner],
-                                                'THauptschirm'))['FormKeyDown']
-    symbols['SCHIRM.THauptschirm.FormKeyDown'] = {(key_owner, key_entry)}
-    monitor_owner = next(iter(symbols['MONITOR.$CODE']))[0]
-    monitor_entry = dict(decompile.published_methods(
-        decompile.Image(REBUILT).segments[monitor_owner], 'TFernseher'))['FormKeyDown']
-    symbols['MONITOR.TFernseher.FormKeyDown'] = {(monitor_owner, monitor_entry)}
+    import gen_tree
+    raw = decompile.Image(REBUILT)
+    for cls in gen_tree.FORM_ORDER:
+        unit = gen_tree.unit_name_for(cls)
+        if unit + '.$CODE' not in symbols:
+            continue
+        owner = next(iter(symbols[unit + '.$CODE']))[0]
+        for name, entry in decompile.published_methods(raw.segments[owner], cls):
+            symbols[unit + '.' + cls + '.' + name] = {(owner, entry)}
     # Object methods are private map entries; identify the reviewed VMT providers
     # and constructors from their own definition lines in the compiled source.
     source = (ROOT / 'src/main/SEG24.PAS').read_text()
@@ -527,7 +527,8 @@ def _linked_symbols():
     section = mapping.split('Line numbers for SEG24(')[1].split('Line numbers for')[0]
     points = [(int(line), int(segment, 16) - 1, int(offset, 16))
               for line, segment, offset in re.findall(r'(\d+) ([0-9A-F]{4}):([0-9A-F]{4})', section)]
-    methods = [('constructor', 'TBitmapControl.Initialize'), ('constructor', 'TBitmapPercentIndicator.Initialize'),
+    methods = [('destructor', 'TBitmapControl.Destroy'),
+               ('constructor', 'TBitmapControl.Initialize'), ('constructor', 'TBitmapPercentIndicator.Initialize'),
                ('constructor', 'TBitmapButton.Initialize'), ('constructor', 'TBitmapToggle.Initialize'),
                ('constructor', 'TBitmapSlider.Initialize'), ('constructor', 'TTextLabel.Initialize'),
                ('constructor', 'TTextInput.Initialize'),
@@ -1023,7 +1024,7 @@ class NativeRecoveryTest(unittest.TestCase):
         sdk_units = {25: 'MPLAYER', 26: 'BUTTONS', 27: 'EXTCTRLS', 28: 'GRAPHICS',
                      29: 'CONTROLS', 30: 'FORMS', 31: 'CLASSES', 32: 'SYSUTILS', 33: 'SYSTEM'}
         checked_calls = 0
-        for segment in (1, 2, 3, 4, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22):
+        for segment in (*range(23), 24):
             with self.subTest(segment=segment):
                 reference, actual = native.segments[segment].data, packaged.segments[segment].data
                 self.assertEqual(len(actual), len(reference))
@@ -1037,8 +1038,8 @@ class NativeRecoveryTest(unittest.TestCase):
                     if target[0] >= 25:
                         expected = (symbols[sdk_units[target[0]] + '.$CODE'][0], target[1])
                     elif target[0] == 10 and 0x33CA <= target[1] < 0x3EA4:
-                        owner, start = symbols['PRINTERS.$CODE']
-                        expected = (owner, start + target[1] - 0x33CA)
+                        provider_owner, start = symbols['PRINTERS.$CODE']
+                        expected = (provider_owner, start + target[1] - 0x33CA)
                     else:
                         row = metadata['MAIN', target[0] * 65536 + target[1]]
                         expected = symbols[Path(row['file']).stem.upper() + '.' + row['symbol']]
@@ -1047,7 +1048,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     checked_calls += 1
                 self.assertEqual(bytes(v for at, v in enumerate(actual) if at not in fields),
                                  bytes(v for at, v in enumerate(reference) if at not in fields))
-        self.assertEqual(checked_calls, 7771)
+        self.assertEqual(checked_calls, 9732)
         for unit, identifier, start in (('INFOBOXU', 'Infoboxu', 2),
                                          ('KOMPASS', 'Kompass', 0x28BF),
                                          ('LADEN', 'Laden', 0x3578)):
@@ -1056,6 +1057,12 @@ class NativeRecoveryTest(unittest.TestCase):
         for unit, identifier, start in (('SCHIRM', 'Schirm', 2), ('ENDE', 'Ende', 0x3334)):
             self.assertTrue((ROOT / f'src/main/{unit}.PAS').read_text().startswith('unit ' + identifier + ';'))
             self.assertEqual(symbols[unit + '.$CODE'], (4, start))
+        for unit, identifier, start in (('AUKTION', 'Auktion', 2), ('SABOTAGE', 'Sabotage', 0x2900)):
+            self.assertTrue((ROOT / f'src/main/{unit}.PAS').read_text().startswith('unit ' + identifier + ';'))
+            self.assertEqual(symbols[unit + '.$CODE'], (5, start))
+        self.assertEqual(len(decompile.discover(native.segments[5])), 56)
+        self.assertEqual(len(raw.segments[5].data), 15944)
+        self.assertEqual(raw.segments[5].data[-1], 0)
         self.assertEqual(len(decompile.discover(native.segments[4])), 88)
         self.assertEqual(len(raw.segments[4].data), 16213)
         self.assertEqual(raw.segments[4].data[-1], 0)
@@ -4323,7 +4330,7 @@ class NativeRecoveryTest(unittest.TestCase):
                  (21, 0x1DED, 343, 'BAUEN.SelectQueuedBuildCandidate'),
                  (6, 0x0CAF, 113, 'AppendCoordinateQueueEntry'),
                  (15, 0x1D21, 200, 'PlaceConstruction'),
-                 (5, 0x3CB1, 116, 'AUKTION.TryConstructionAtCursor'),
+                 (5, 0x3CB1, 116, 'SABOTAGE.TryConstructionAtCursor'),
                  (6, 0x0D20, 81, 'GetCoordinateQueueEntry'),
                  (6, 0x0D71, 90, 'RemoveCoordinateQueueEntry'),
                  (6, 0x0DCB, 74, 'GetCoordinateQueueCount'),
@@ -6527,7 +6534,7 @@ class NativeRecoveryTest(unittest.TestCase):
         body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('procedure Proc9_0A54('))
         self.assertIn('(Queue^[I].Stamp = -1) or (I = 25)', body)
         self.assertIn('for J := 0 to 24 do', body)
-        self.assertIn('Move(Queue^[J + 1].Text, Queue^[J].Text, $FF);', body)
+        self.assertIn('Queue^[J].Text := Queue^[J + 1].Text;', body)
         for field in ('Stamp', 'N0', 'N1', 'V0', 'V1', 'Code', 'Kind', 'CoordA', 'CoordB'):
             self.assertIn(f'Queue^[J].{field} := Queue^[J + 1].{field};', body)
         self.assertIn('Integer(A0 * 3) + LongInt(Random(3))', body)
@@ -6571,7 +6578,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(body.count('WinProcs.BitBlt('), 9)
         self.assertEqual(body.count('Proc9_01BD(Names^[Queue^[MAP.W6638].Kind].Video);'), 2)
         self.assertEqual(body.count('(Words.Value <> 2) and (Words.Value <> 3) and (MAP.B662C = 1)'), 2)
-        self.assertEqual(body.count('(TV.MediaPlayer1.Position = TV.MediaPlayer1.Length) and (MAP.B662C = 1)'), 2)
+        self.assertEqual(body.count('(TV.MediaPlayer1.Length = TV.MediaPlayer1.Position) and (MAP.B662C = 1)'), 2)
 
     def test_house_video_start_restores_timer_and_enabled_state(self) -> None:
         import gen_tree

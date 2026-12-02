@@ -1,8 +1,8 @@
-unit AUKTION;
+unit Auktion;
 { Reconstructed scaffold, holiday.exe code segment 5 (15943 bytes).
-  This is unit holding TAuktionsform, TSabowin; the original kept its forms inside the segment's
-  own  unit (docs/tree.md).
-  Evidence: form TAuktionsform (6 components), form TSabowin (1 components).
+  This is form unit for TAuktionsform; the original kept its forms inside the segment's own  unit
+  (docs/tree.md).
+  Evidence: form TAuktionsform, 6 components.
   `uses` comes from this segment's relocation records, the class members
   from RTTI and form streams. Known close-handler bodies are recovered;
   other method bodies remain stubs. }
@@ -143,23 +143,6 @@ procedure Proc5_24F1;
 procedure Proc5_2506(var F: file);
 procedure Proc5_25F4(var F: file);
 procedure Proc5_26E4(A0, A1, A2, A3, A4, A5, A6: Word);
-procedure Proc5_2B24(A0, A1, A2, A3, A4: Word);
-procedure Proc5_2B9F(A0, A1, A2, A3, A4: Word);
-procedure Proc5_2C18(A0, A1, A2: Word);
-procedure Proc5_2C62(A0, A1, A2: Word);
-procedure Proc5_2D67(A0, A1, A2, A3, A4, A5, A6, A7: Word);
-procedure Proc5_2ECC(A0, A1, A2, A3, A4, A5, A6: Word);
-procedure Proc5_2F4E(A0, A1, A2, A3, A4, A5, A6, A7: Word);
-procedure Proc5_3079(A0, A1: Word);
-procedure Proc5_33D0(A0, A1, A2: Word);
-procedure Proc5_34A2(A0, A1, A2, A3: Word);
-procedure Proc5_35EE(A0, A1, A2, A3: Word);
-procedure Proc5_361F;
-procedure Proc5_38F8;
-procedure Proc5_394C(A0, A1, A2, A3, A4, A5, A6: Word);
-procedure Proc5_3DD0;
-procedure WriteStateHook(var StateFile: file);
-procedure ReadStateHook(var StateFile: file);
 var
   Pad3D9E: array[0..17] of Byte;
   W3DB0: Word;
@@ -184,27 +167,11 @@ type
     procedure knopfimageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
     procedure FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
   end;
-  TSabowin = class(TForm)
-    Saboimage: TImage;
-  published
-    procedure FormShow(Sender: TObject);
-    procedure FormHide(Sender: TObject);
-    procedure SaboimageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-    procedure SaboimageMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
-    procedure SaboimageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-    procedure Schreibaufpressedbutton(I: ShortInt; S: string);
-    procedure Schreibaufunpressedbutton(I: ShortInt; S: string);
-    procedure Malbuttonunpressed(I: ShortInt);
-    procedure ErneuerFenster(I: ShortInt);
-    procedure Malbuttonpressed(I: ShortInt);
-    procedure Textefestlegen;
-    procedure FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
-  end;
 
 implementation
 
-uses GFX, DATEN, BAUMENU, SCHIRM, ENDE, INFOBOXU, KOMPASS, LADEN, MONITOR, GELDMENU, SEG15, ANIM,
-  SOUND, BAUEN, MAP, DATAVAL, WinProcs;
+uses SABOTAGE, DATEN, BAUMENU, SCHIRM, ENDE, GFX, INFOBOXU, KOMPASS, LADEN, MONITOR, GELDMENU,
+  SEG15, ANIM, SOUND, BAUEN, MAP, DATAVAL, WinProcs;
 
 {$F-}
 { ADDRESS: MAIN 0x000501d4 }
@@ -336,8 +303,7 @@ DateValue: LongInt;
 Long5530:LongInt absolute MAP.W5530;
 Record6536: PRecord6536 absolute MAP.Pad6536;
 begin
-DateValue := -A.Amounts[0];
-SEG15.AdjustActorBalance(DateValue,Byte(A.Bidder));
+SEG15.AdjustActorBalance(-A.Amounts[0],Byte(A.Bidder));
 if A.Bidder = 1 then begin
  GELDMENU.AddFinanceAccountValue($67,-A.Amounts[0],@GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
  GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
@@ -613,32 +579,240 @@ procedure Proc5_190D;
 begin
 end;
 
+{ ADDRESS: MAIN 0x0005190d }
+procedure TAuktionsform.Timer1Timer(Sender: TObject);
+var S5:TState5 absolute MAP.Pad653E;
+begin
+ TAuktionsform(S5.Form).Timer1.Enabled:=False;
+ if Timer1.Tag=0 then Proc5_0476;
+ Proc5_08E7;
+end;
+
 procedure Proc5_1940;
 begin
+end;
+
+{ ADDRESS: MAIN 0x00051940 }
+procedure TAuktionsform.Timer2Timer(Sender: TObject);
+var S5:TState5 absolute MAP.Pad653E;
+begin
+ if MAP.B662D=0 then begin
+  TAuktionsform(S5.Form).Timer2.Enabled:=False;
+  Proc5_0DDE(LongInt(S5.Selector),S5.Amounts[0]);
+ end;
 end;
 
 procedure Proc5_1973;
 begin
 end;
 
+{ ADDRESS: MAIN 0x00051973 }
+procedure TAuktionsform.Timer3Timer(Sender: TObject);
+var Tables:TTableViews5 absolute DATAVAL.Data1600;
+Names:TPlayerNames5 absolute DATAVAL.Buf0902;
+A:TAuctionState5 absolute MAP.Pad653E;
+  N, Unused: LongInt;
+begin
+  if A.Active then begin
+    Inc(A.Ticks);
+    if A.Phase <> $FF then
+      if A.Ticks > A.Limit + 10 then begin
+        if Random(20) = 1 then begin
+          Inc(A.Phase);
+          A.TickStamp := GetTickCount;
+          case A.Phase of
+            1: SOUND.Proc20_30B6($1A);
+            2: SOUND.Proc20_30B6($1B);
+            3: SOUND.Proc20_30B6($1C);
+          end;
+          A.B65B8 := True;
+          Proc5_05A3(A.Bidder);
+          A.Limit := 0;
+          A.Ticks := 0;
+          if A.Phase = 3 then begin
+            A.H658C := A.B657C.Canvas.Handle;
+            A.H658A := TAuktionsform(A.Form).knopfimage.Canvas.Handle;
+            BitBlt(A.H658A,
+              Tables.R1654[2].Left,
+              Tables.R1654[2].Top,
+              $154, $41, A.H658C, 0, 0, SRCCOPY);
+            GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, $2E, 10, $80, 1, 1,
+              Names[A.Bidder]
+              + ' ' + A.Texts^[9]);
+            TAuktionsform(A.Form).Timer1.Enabled := True;
+          end;
+        end;
+        if Random(15) = 1 then
+          if not A.B65B8 then A.B65B9 := True;
+      end;
+    if not TAuktionsform(A.Form).Timer1.Enabled then begin
+      N := Random(7) + 2;
+      if LongInt(A.Bidder) <> N then
+        if A.B6599 = 0 then
+          if Random(30) = 1 then
+            if A.Amounts[Integer(N)] > A.Amounts[0] then
+              Proc5_15EF(Integer(N));
+    end;
+    if TAuktionsform(A.Form).AuktionsImage.Visible = True then Proc5_0221;
+  end;
+end;
+
 procedure Proc5_1B77;
 begin
+end;
+
+{ ADDRESS: MAIN 0x00051b77 }
+procedure TAuktionsform.leisteMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+var A: TAuctionState5 absolute MAP.Pad653E;
+DragOrigin:TPoint absolute MAP.P6046;
+begin
+if Proc5_01D4(X,Y,6) then begin
+ A.B6599 := 6;
+ A.H658E := Graphics.TBitmap(MAP.ShutdownObjects[1]).Canvas.Handle;
+ A.H658A := TAuktionsform(A.Form).leiste.Canvas.Handle;
+ WinProcs.BitBlt(A.H658A, 0, 0, 16, 16, A.H658E, 0, 0, $00CC0020);
+ TAuktionsform(A.Form).leiste.Refresh;
+ Proc5_0C82;
+end;
+if Proc5_01D4(X,Y,5) then begin
+ A.B6599 := 5;
+ GetCursorPos(DragOrigin);
+ DragOrigin.X := DragOrigin.X - TAuktionsform(A.Form).Left;
+ DragOrigin.Y := DragOrigin.Y - TAuktionsform(A.Form).Top;
+ TAuktionsform(A.Form).ClientHeight := 16;
+ A.B659A := Byte(ssDouble in Shift);
+end;
 end;
 
 procedure Proc5_1C4D;
 begin
 end;
 
+{ ADDRESS: MAIN 0x00051c4d }
+procedure TAuktionsform.leisteMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
+var A: TAuctionState5 absolute MAP.Pad653E;
+CursorPoint: TPoint absolute MAP.P6042;
+DragOrigin: TPoint absolute MAP.P6046;
+begin
+if (A.B6599 = 5) and (ssLeft in Shift) then begin
+ GetCursorPos(CursorPoint);
+ TAuktionsform(A.Form).Left := Integer(GFX.MinInt32(
+   LongInt(Integer(MAP.W54FC) - TAuktionsform(A.Form).Width),
+   GFX.MaxInt32(0, LongInt(CursorPoint.X - DragOrigin.X))));
+ TAuktionsform(A.Form).Top := Integer(GFX.MinInt32(
+   LongInt(Integer(MAP.W54FE) - TAuktionsform(A.Form).Height),
+   GFX.MaxInt32(0, LongInt(CursorPoint.Y - DragOrigin.Y))));
+end;
+end;
+
 procedure Proc5_1CE0;
 begin
+end;
+
+{ ADDRESS: MAIN 0x00051ce0 }
+procedure TAuktionsform.leisteMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+var Tables:TTableViews5 absolute DATAVAL.Data1600;
+A: TAuctionState5 absolute MAP.Pad653E;
+begin
+if (A.B6599 = 5) and (A.B659A = 0) then TAuktionsform(A.Form).ClientHeight := 316;
+if Proc5_01D4(X,Y,6) and (A.B6599 = 6) and (Timer1.Tag = 0) then Proc5_0476;
+A.B6578 := Graphics.TBitmap.Create;
+A.B6578.LoadFromFile(PString5(@MAP.G4F98)^ + 'auktleis.BMP');
+A.H658A := A.B6578.Canvas.Handle;
+A.H6586 := TAuktionsform(A.Form).leiste.Canvas.Handle;
+WinProcs.BitBlt(A.H6586, 0, 0, 340, 16, A.H658A, 0, 0, $00CC0020);
+A.B6578.Free;
+GFX.DrawBitmapText(TAuktionsform(A.Form).leiste, 10, 0, 0, Tables.R1654[5].Right - Tables.R1654[5].Left, 0, 1,
+  A.Texts^[10]);
+TAuktionsform(A.Form).leiste.Refresh;
+A.B6599 := 0;
 end;
 
 procedure Proc5_1E23;
 begin
 end;
 
+{ ADDRESS: MAIN 0x00051e23 }
+procedure TAuktionsform.knopfimageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+var Tables:TTableViews5 absolute DATAVAL.Data1600;
+A: TAuctionState5 absolute MAP.Pad653E;
+R: TR7352 absolute MAP.Pad734E;
+begin
+if TAuktionsform(A.Form).Timer1.Enabled then Exit;
+if (DATAVAL.Pair0060[3] <> 0) and not A.Active then begin
+ if Proc5_01D4(X,Y,3) then begin
+ A.B6599 := 3;
+A.B6580 := Graphics.TBitmap.Create;
+A.B6580.LoadFromFile(PString5(@MAP.G4F98)^ + 'auktknop.BMP');
+A.H658E := A.B6580.Canvas.Handle;
+A.H658A := TAuktionsform(A.Form).knopfimage.Canvas.Handle;
+WinProcs.BitBlt(A.H658A, Tables.R1654[3].Left, Tables.R1654[3].Top, 102, 26, A.H658E, 0, 0, $00CC0020);
+A.B6580.Free;
+GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 201, 6, 100, 0, 1, A.Texts^[0]);
+GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 201, 18, 100, 0, 1, A.Texts^[11]);
+TAuktionsform(A.Form).knopfimage.Refresh;
+end;
+end else if Proc5_01D4(X,Y,3) then begin
+if A.Amounts[0] div 20 + A.Amounts[0] <= A.Amounts[1] then begin
+ A.B6599 := 3;
+A.B6580 := Graphics.TBitmap.Create;
+A.B6580.LoadFromFile(PString5(@MAP.G4F98)^ + 'auktknop.BMP');
+A.H658E := A.B6580.Canvas.Handle;
+A.H658A := TAuktionsform(A.Form).knopfimage.Canvas.Handle;
+WinProcs.BitBlt(A.H658A, Tables.R1654[3].Left, Tables.R1654[3].Top, 102, 26, A.H658E, 0, 0, $00CC0020);
+A.B6580.Free;
+GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 201, 6, 100, 0, 1,
+  GFX.FormatScaledInteger(A.Amounts[0] div 20) + ' ' +
+  R.Currency^);
+GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 201, 18, 100, 0, 1, A.Texts^[2]);
+TAuktionsform(A.Form).knopfimage.Refresh;
+end else GFX.ShowStatusMessage(14);
+end;
+if Proc5_01D4(X,Y,4) then begin
+ A.B6599 := 4;
+A.B6580 := Graphics.TBitmap.Create;
+A.B6580.LoadFromFile(PString5(@MAP.G4F98)^ + 'auktknop.BMP');
+A.H658E := A.B6580.Canvas.Handle;
+A.H658A := TAuktionsform(A.Form).knopfimage.Canvas.Handle;
+WinProcs.BitBlt(A.H658A, Tables.R1654[4].Left, Tables.R1654[4].Top, 102, 26, A.H658E, 0, 0, $00CC0020);
+A.B6580.Free;
+GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 201, 35, 100, 0, 1, A.Texts^[0]);
+GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 201, 46, 100, 0, 1, A.Texts^[1]);
+TAuktionsform(A.Form).knopfimage.Refresh;
+Proc5_0C82;
+end;
+end;
+
 procedure Proc5_2208;
 begin
+end;
+
+{ ADDRESS: MAIN 0x00052208 }
+procedure TAuktionsform.knopfimageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+var Tables:TTableViews5 absolute DATAVAL.Data1600;
+A: TAuctionState5 absolute MAP.Pad653E;
+R: TR7352 absolute MAP.Pad734E;
+begin
+if (DATAVAL.Pair0060[3] <> 0) and not A.Active then begin
+ if Proc5_01D4(X,Y,3) and (A.B6599 = 3) then begin
+ A.Active := True;
+A.H658C := A.B657C.Canvas.Handle;
+A.H658A := TAuktionsform(A.Form).knopfimage.Canvas.Handle;
+WinProcs.BitBlt(A.H658A, Tables.R1654[2].Left, Tables.R1654[2].Top, 340, 65, A.H658C, 0, 0, $00CC0020);
+GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 46, 8, 128, 0, 1, A.Texts^[8]);
+GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 46, 22, 128, 0, 1, GFX.FormatScaledInteger(A.Amounts[0]) + ' ' +
+  R.Currency^);
+GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 200, 6, 100, 0, 1,
+  GFX.FormatScaledInteger(A.Amounts[0] div 20) + ' ' +
+  R.Currency^);
+GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 200, 17, 100, 0, 1, A.Texts^[2]);
+GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 200, 35, 100, 0, 1, A.Texts^[0]);
+GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 200, 46, 100, 0, 1, A.Texts^[1]);
+TAuktionsform(A.Form).knopfimage.Refresh;
+ end;
+end else if Proc5_01D4(X,Y,3) and (A.B6599 = 3) then Proc5_15EF(1);
+if Proc5_01D4(X,Y,4) and (A.B6599 = 4) and (Timer1.Tag = 0) then Proc5_0476;
+A.B6599 := 0;
 end;
 
 {$I-}
@@ -713,545 +887,6 @@ procedure Proc5_26E4;
 begin
 end;
 
-{$F-}
-{ ADDRESS: MAIN 0x00052ad7 }
-function Proc5_2AD7(X,Y:Integer;I:ShortInt):Boolean;
-begin
- Proc5_2AD7:=GFX.PointWithinBounds(X,Y,
- PBoundsArray5(@DATAVAL.Data1600[$B8])^[I].Left,
- PBoundsArray5(@DATAVAL.Data1600[$B8])^[I].Top,
- PBoundsArray5(@DATAVAL.Data1600[$B8])^[I].Right,
- PBoundsArray5(@DATAVAL.Data1600[$B8])^[I].Bottom);
-end;
-{$F+}
-
-procedure Proc5_2B24;
-begin
-end;
-
-procedure Proc5_2B9F;
-begin
-end;
-
-procedure Proc5_2C18;
-begin
-end;
-
-procedure Proc5_2C62;
-begin
-end;
-
-procedure Proc5_2D67;
-begin
-end;
-
-procedure Proc5_2ECC;
-begin
-end;
-
-procedure Proc5_2F4E;
-begin
-end;
-
-procedure Proc5_3079;
-begin
-end;
-
-procedure Proc5_33D0;
-begin
-end;
-
-procedure Proc5_34A2;
-begin
-end;
-
-procedure Proc5_35EE;
-begin
-end;
-
-{$I-}
-{ ADDRESS: MAIN 0x0005361f }
-procedure Proc5_361F;
-var C: TSaboState5 absolute MAP.Pad65C0;
-A:TAuctionState5 absolute MAP.Pad653E;
-R: TR7352 absolute MAP.Pad734E;
-Items:PSaboItems5 absolute MAP.G65BC;
-J:Integer;
-F:Text;
-I:ShortInt;
-Temp:string;
-K:Integer;
-Flags:array[0..0] of Byte absolute MAP.B54FA;
-begin
-GetMem(R.P7356,$100);
-GetMem(R.P735A,$100);
-GetMem(R.P735E,$100);
-GetMem(Items,$13C2);
-GetMem(C.Labels,$2A);
-Assign(F,PString5(@MAP.AuktionTxt)^ + 'sabotage.txt');
-Reset(F);
-ReadLn(F,Temp); C.Labels^[0] := Temp;
-ReadLn(F,Temp); C.Labels^[1] := Temp;
-for I := 0 to 8 do begin
- if not EOF(F) then begin
-  ReadLn(F,Temp); Items^[I].Name := Temp;
-  ReadLn(F,Temp); Items^[I].ImageName := Temp;
-  ReadLn(F,Temp); Items^[I].Description := Temp;
-  ReadLn(F,Temp); Items^[I].Description2 := Temp;
-  ReadLn(F,Temp); Items^[I].Cost := StrToInt(Temp);
-  ReadLn(F,Temp);
-  for K := 0 to 5 do begin
-   Items^[I].Values[K] := Integer(StrToInt(Copy(Temp,1,5)));
-   Delete(Temp,1,5);
-  end;
- end else Halt(0);
-end;
-Close(F);
-MONITOR.Proc9_375E;
-for J := 0 to 0 do Flags[J] := 0;
-A.B65BA := 0;
-end;
-{$I+}
-
-{ ADDRESS: MAIN 0x000538f8 }
-procedure Proc5_38F8;
-var C5:TStateC5 absolute MAP.Pad65C0;
- R735:TState735 absolute MAP.Pad734E;
-begin
- FreeMem(R735.P7356,$100);
- FreeMem(R735.P735A,$100);
- FreeMem(R735.P735E,$100);
- FreeMem(MAP.G65BC,$13C2);
- FreeMem(C5.P65D2,$2A);
-end;
-
-procedure Proc5_394C;
-begin
-end;
-
-{$F-}
-{ ADDRESS: MAIN 0x00053a68 }
-procedure Proc5_3A68(Actor:Byte);
-var Cost:LongInt;
-Flag:Word;
-Delta:LongInt;
-P:TPoint;
-begin
-BAUMENU.Proc3_3DAD(P);
-case Byte(DATAVAL.Pred7c) of
- 0: Flag := MAP.Proc22_1907(P.X,P.Y,Actor,Cost);
- 1: Flag := MAP.Proc22_1907(P.X - 1,P.Y,Actor,Cost);
- 2: Flag := MAP.Proc22_1907(P.X - 1,P.Y - 1,Actor,Cost);
- 3: Flag := MAP.Proc22_1907(P.X,P.Y - 1,Actor,Cost);
-end;
-MAP.Slots^[0].Kind := 0;
-if Flag = 0 then begin
- Delta := -Cost;
-SEG15.AdjustActorBalance(Delta,Actor);
- GELDMENU.AddFinanceAccountValue($6A,-Cost,@GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
- GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
- ANIM.Proc17_0153(LongInt(P),Cost);
- SOUND.Proc20_30B6(31);
-end else if Flag = 1 then GFX.ShowTileStatusMessage(MAP.W64BC,MAP.W64BA)
-else GFX.ShowStatusMessage(Flag);
-end;
-{$F+}
-
-{$F-}
-{ ADDRESS: MAIN 0x00053b7c }
-procedure Proc5_3B7C(Actor:Byte);
-var Cost:LongInt;
-Flag:Word;
-Delta:LongInt;
-P:TPoint;
-begin
-BAUMENU.Proc3_3DAD(P);
-case Byte(DATAVAL.Pred7c) of
- 0: Flag := MAP.Proc22_069F(P.X,P.Y,Actor,Cost);
- 1: Flag := MAP.Proc22_069F(P.X - 1,P.Y,Actor,Cost);
- 2: Flag := MAP.Proc22_069F(P.X - 1,P.Y - 1,Actor,Cost);
- 3: Flag := MAP.Proc22_069F(P.X,P.Y - 1,Actor,Cost);
-end;
-MAP.Slots^[0].Kind := 0;
-if Flag = 0 then begin
- Delta := -Cost;
-SEG15.AdjustActorBalance(Delta,Actor);
- GELDMENU.AddFinanceAccountValue($6A,-Cost,@GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
- GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
- ANIM.Proc17_0153(LongInt(P),Cost);
- SOUND.Proc20_30B6(31);
-end else if Flag = 1 then GFX.ShowTileStatusMessage(MAP.W64BC,MAP.W64BA)
-else GFX.ShowStatusMessage(Flag);
-end;
-{$F+}
-
-{$F-}
-{ ADDRESS: MAIN 0x00053c90 }
-procedure Proc5_3C90(Actor:Byte);
-var P:TPointValue5;
-begin
-BAUMENU.Proc3_3D8D(P);
-SEG15.Proc15_280B(P.Value,Actor);
-end;
-{$F+}
-
-{$F-}
-{ ADDRESS: MAIN 0x00053cb1 }
-procedure TryConstructionAtCursor(Actor:Byte);
-var P:TPoint;
-Flag:Word;
-Cost:LongInt;
-Mode6058:Byte absolute MAP.Pad6058;
-begin
-BAUMENU.Proc3_3D8D(P);
-Flag := GFX.ValidateTilePlacement(P.X,P.Y,Mode6058,Actor,Cost);
-if Flag = 0 then begin
- SOUND.Proc20_30B6(31);
- SEG15.PlaceConstruction(LongInt(P),Mode6058,Actor,11,Cost);
-end else if Flag = 1 then GFX.ShowTileStatusMessage(MAP.W64BC,MAP.W64BA)
-else GFX.ShowStatusMessage(Flag);
-end;
-{$F+}
-
-{$F-}
-{ ADDRESS: MAIN 0x00053d25 }
-procedure Proc5_3D25;
-begin
-  TryConstructionAtCursor(1);
-end;
-{$F+}
-
-{$F-}
-{ ADDRESS: MAIN 0x00053d2f }
-procedure Proc5_3D2F;
-begin
-  TryConstructionAtCursor(1);
-end;
-{$F+}
-
-{$F-}
-{ ADDRESS: MAIN 0x00053d39 }
-procedure Proc5_3D39;
-begin
-  TryConstructionAtCursor(1);
-end;
-{$F+}
-
-{$F-}
-{ ADDRESS: MAIN 0x00053d43 }
-procedure Proc5_3D43;
-begin
-  TryConstructionAtCursor(1);
-end;
-{$F+}
-
-{$F-}
-{ ADDRESS: MAIN 0x00053d4d }
-procedure Proc5_3D4D;
-begin
-  TryConstructionAtCursor(1);
-end;
-{$F+}
-
-{$F-}
-{ ADDRESS: MAIN 0x00053d57 }
-procedure Proc5_3D57;
-begin
-  TryConstructionAtCursor(1);
-end;
-{$F+}
-
-{$F-}
-{ ADDRESS: MAIN 0x00053d61 }
-procedure Proc5_3D61;
-begin
-  TryConstructionAtCursor(1);
-end;
-{$F+}
-
-{$F-}
-{ ADDRESS: MAIN 0x00053d6b }
-procedure Proc5_3D6B;
-begin
-  TryConstructionAtCursor(1);
-end;
-{$F+}
-
-{$F-}
-{ ADDRESS: MAIN 0x00053d75 }
-procedure Proc5_3D75;
-begin
-  TryConstructionAtCursor(1);
-end;
-{$F+}
-
-{$F-}
-{ ADDRESS: MAIN 0x00053d7f }
-procedure Proc5_3D7F;
-begin
-  TryConstructionAtCursor(1);
-end;
-{$F+}
-
-{$F-}
-{ ADDRESS: MAIN 0x00053d89 }
-procedure Proc5_3D89;
-begin
-  TryConstructionAtCursor(1);
-end;
-{$F+}
-
-{$F-}
-{ ADDRESS: MAIN 0x00053d93 }
-procedure Proc5_3D93;
-var A: TAuctionState5 absolute MAP.Pad653E;
-begin
-BAUMENU.Proc3_39B3;
-SOUND.Proc20_1F65(1,A.B65BA,MAP.W605C,MAP.W605A);
-end;
-{$F+}
-
-{ ADDRESS: MAIN 0x00053dd0 }
-procedure Proc5_3DD0;
-begin
-case MAP.W6056 of
- 6: Proc5_3B7C(1);
- 7: Proc5_3A68(1);
- 8: Proc5_3C90(1);
- 9: Proc5_3D25;
- 10: Proc5_3D2F;
- 11: Proc5_3D39;
- 12: Proc5_3D43;
- 13: Proc5_3D4D;
- 14: Proc5_3D57;
- 15: Proc5_3D61;
- 16: begin end;
- 17: Proc5_3D6B;
- 18: Proc5_3D75;
- 19: Proc5_3D7F;
- 20: Proc5_3D89;
- 21: Proc5_3D93;
-end;
-end;
-
-{ ADDRESS: MAIN 0x00053e3a }
-procedure WriteStateHook;
-begin
-end;
-
-{ ADDRESS: MAIN 0x00053e41 }
-procedure ReadStateHook(var StateFile: file);
-begin
-end;
-
-{ ADDRESS: MAIN 0x0005190d }
-procedure TAuktionsform.Timer1Timer(Sender: TObject);
-var S5:TState5 absolute MAP.Pad653E;
-begin
- TAuktionsform(S5.Form).Timer1.Enabled:=False;
- if Timer1.Tag=0 then Proc5_0476;
- Proc5_08E7;
-end;
-
-{ ADDRESS: MAIN 0x00051940 }
-procedure TAuktionsform.Timer2Timer(Sender: TObject);
-var S5:TState5 absolute MAP.Pad653E;
-begin
- if MAP.B662D=0 then begin
-  TAuktionsform(S5.Form).Timer2.Enabled:=False;
-  Proc5_0DDE(LongInt(S5.Selector),S5.Amounts[0]);
- end;
-end;
-
-{ ADDRESS: MAIN 0x00051973 }
-procedure TAuktionsform.Timer3Timer(Sender: TObject);
-var Tables:TTableViews5 absolute DATAVAL.Data1600;
-Names:TPlayerNames5 absolute DATAVAL.Buf0902;
-A:TAuctionState5 absolute MAP.Pad653E;
-  N, Unused: LongInt;
-begin
-  if A.Active then begin
-    Inc(A.Ticks);
-    if A.Phase <> $FF then
-      if A.Ticks > A.Limit + 10 then begin
-        if Random(20) = 1 then begin
-          Inc(A.Phase);
-          A.TickStamp := GetTickCount;
-          case A.Phase of
-            1: SOUND.Proc20_30B6($1A);
-            2: SOUND.Proc20_30B6($1B);
-            3: SOUND.Proc20_30B6($1C);
-          end;
-          A.B65B8 := True;
-          Proc5_05A3(A.Bidder);
-          A.Limit := 0;
-          A.Ticks := 0;
-          if A.Phase = 3 then begin
-            A.H658C := A.B657C.Canvas.Handle;
-            A.H658A := TAuktionsform(A.Form).knopfimage.Canvas.Handle;
-            BitBlt(A.H658A,
-              Tables.R1654[2].Left,
-              Tables.R1654[2].Top,
-              $154, $41, A.H658C, 0, 0, SRCCOPY);
-            GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, $2E, 10, $80, 1, 1,
-              Names[A.Bidder]
-              + ' ' + A.Texts^[9]);
-            TAuktionsform(A.Form).Timer1.Enabled := True;
-          end;
-        end;
-        if Random(15) = 1 then
-          if not A.B65B8 then A.B65B9 := True;
-      end;
-    if not TAuktionsform(A.Form).Timer1.Enabled then begin
-      N := Random(7) + 2;
-      if LongInt(A.Bidder) <> N then
-        if A.B6599 = 0 then
-          if Random(30) = 1 then
-            if A.Amounts[Integer(N)] > A.Amounts[0] then
-              Proc5_15EF(Integer(N));
-    end;
-    if TAuktionsform(A.Form).AuktionsImage.Visible = True then Proc5_0221;
-  end;
-end;
-
-{ ADDRESS: MAIN 0x00051b77 }
-procedure TAuktionsform.leisteMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-var A: TAuctionState5 absolute MAP.Pad653E;
-DragOrigin:TPoint absolute MAP.P6046;
-begin
-if Proc5_01D4(X,Y,6) then begin
- A.B6599 := 6;
- A.H658E := Graphics.TBitmap(MAP.ShutdownObjects[1]).Canvas.Handle;
- A.H658A := TAuktionsform(A.Form).leiste.Canvas.Handle;
- WinProcs.BitBlt(A.H658A, 0, 0, 16, 16, A.H658E, 0, 0, $00CC0020);
- TAuktionsform(A.Form).leiste.Refresh;
- Proc5_0C82;
-end;
-if Proc5_01D4(X,Y,5) then begin
- A.B6599 := 5;
- GetCursorPos(DragOrigin);
- DragOrigin.X := DragOrigin.X - TAuktionsform(A.Form).Left;
- DragOrigin.Y := DragOrigin.Y - TAuktionsform(A.Form).Top;
- TAuktionsform(A.Form).ClientHeight := 16;
- A.B659A := Byte(ssDouble in Shift);
-end;
-end;
-
-{ ADDRESS: MAIN 0x00051c4d }
-procedure TAuktionsform.leisteMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
-var A: TAuctionState5 absolute MAP.Pad653E;
-CursorPoint: TPoint absolute MAP.P6042;
-DragOrigin: TPoint absolute MAP.P6046;
-begin
-if (A.B6599 = 5) and (ssLeft in Shift) then begin
- GetCursorPos(CursorPoint);
- TAuktionsform(A.Form).Left := Integer(GFX.MinInt32(
-   LongInt(Integer(MAP.W54FC) - TAuktionsform(A.Form).Width),
-   GFX.MaxInt32(0, LongInt(CursorPoint.X - DragOrigin.X))));
- TAuktionsform(A.Form).Top := Integer(GFX.MinInt32(
-   LongInt(Integer(MAP.W54FE) - TAuktionsform(A.Form).Height),
-   GFX.MaxInt32(0, LongInt(CursorPoint.Y - DragOrigin.Y))));
-end;
-end;
-
-{ ADDRESS: MAIN 0x00051ce0 }
-procedure TAuktionsform.leisteMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-var Tables:TTableViews5 absolute DATAVAL.Data1600;
-A: TAuctionState5 absolute MAP.Pad653E;
-begin
-if (A.B6599 = 5) and (A.B659A = 0) then TAuktionsform(A.Form).ClientHeight := 316;
-if Proc5_01D4(X,Y,6) and (A.B6599 = 6) and (Timer1.Tag = 0) then Proc5_0476;
-A.B6578 := Graphics.TBitmap.Create;
-A.B6578.LoadFromFile(PString5(@MAP.G4F98)^ + 'auktleis.BMP');
-A.H658A := A.B6578.Canvas.Handle;
-A.H6586 := TAuktionsform(A.Form).leiste.Canvas.Handle;
-WinProcs.BitBlt(A.H6586, 0, 0, 340, 16, A.H658A, 0, 0, $00CC0020);
-A.B6578.Free;
-GFX.DrawBitmapText(TAuktionsform(A.Form).leiste, 10, 0, 0, Tables.R1654[5].Right - Tables.R1654[5].Left, 0, 1,
-  A.Texts^[10]);
-TAuktionsform(A.Form).leiste.Refresh;
-A.B6599 := 0;
-end;
-
-{ ADDRESS: MAIN 0x00051e23 }
-procedure TAuktionsform.knopfimageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-var Tables:TTableViews5 absolute DATAVAL.Data1600;
-A: TAuctionState5 absolute MAP.Pad653E;
-R: TR7352 absolute MAP.Pad734E;
-begin
-if TAuktionsform(A.Form).Timer1.Enabled then Exit;
-if (DATAVAL.Pair0060[3] <> 0) and not A.Active then begin
- if Proc5_01D4(X,Y,3) then begin
- A.B6599 := 3;
-A.B6580 := Graphics.TBitmap.Create;
-A.B6580.LoadFromFile(PString5(@MAP.G4F98)^ + 'auktknop.BMP');
-A.H658E := A.B6580.Canvas.Handle;
-A.H658A := TAuktionsform(A.Form).knopfimage.Canvas.Handle;
-WinProcs.BitBlt(A.H658A, Tables.R1654[3].Left, Tables.R1654[3].Top, 102, 26, A.H658E, 0, 0, $00CC0020);
-A.B6580.Free;
-GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 201, 6, 100, 0, 1, A.Texts^[0]);
-GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 201, 18, 100, 0, 1, A.Texts^[11]);
-TAuktionsform(A.Form).knopfimage.Refresh;
-end;
-end else if Proc5_01D4(X,Y,3) then begin
-if A.Amounts[0] div 20 + A.Amounts[0] <= A.Amounts[1] then begin
- A.B6599 := 3;
-A.B6580 := Graphics.TBitmap.Create;
-A.B6580.LoadFromFile(PString5(@MAP.G4F98)^ + 'auktknop.BMP');
-A.H658E := A.B6580.Canvas.Handle;
-A.H658A := TAuktionsform(A.Form).knopfimage.Canvas.Handle;
-WinProcs.BitBlt(A.H658A, Tables.R1654[3].Left, Tables.R1654[3].Top, 102, 26, A.H658E, 0, 0, $00CC0020);
-A.B6580.Free;
-GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 201, 6, 100, 0, 1,
-  GFX.FormatScaledInteger(A.Amounts[0] div 20) + ' ' +
-  R.Currency^);
-GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 201, 18, 100, 0, 1, A.Texts^[2]);
-TAuktionsform(A.Form).knopfimage.Refresh;
-end else GFX.ShowStatusMessage(14);
-end;
-if Proc5_01D4(X,Y,4) then begin
- A.B6599 := 4;
-A.B6580 := Graphics.TBitmap.Create;
-A.B6580.LoadFromFile(PString5(@MAP.G4F98)^ + 'auktknop.BMP');
-A.H658E := A.B6580.Canvas.Handle;
-A.H658A := TAuktionsform(A.Form).knopfimage.Canvas.Handle;
-WinProcs.BitBlt(A.H658A, Tables.R1654[4].Left, Tables.R1654[4].Top, 102, 26, A.H658E, 0, 0, $00CC0020);
-A.B6580.Free;
-GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 201, 35, 100, 0, 1, A.Texts^[0]);
-GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 201, 46, 100, 0, 1, A.Texts^[1]);
-TAuktionsform(A.Form).knopfimage.Refresh;
-Proc5_0C82;
-end;
-end;
-
-{ ADDRESS: MAIN 0x00052208 }
-procedure TAuktionsform.knopfimageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-var Tables:TTableViews5 absolute DATAVAL.Data1600;
-A: TAuctionState5 absolute MAP.Pad653E;
-R: TR7352 absolute MAP.Pad734E;
-begin
-if (DATAVAL.Pair0060[3] <> 0) and not A.Active then begin
- if Proc5_01D4(X,Y,3) and (A.B6599 = 3) then begin
- A.Active := True;
-A.H658C := A.B657C.Canvas.Handle;
-A.H658A := TAuktionsform(A.Form).knopfimage.Canvas.Handle;
-WinProcs.BitBlt(A.H658A, Tables.R1654[2].Left, Tables.R1654[2].Top, 340, 65, A.H658C, 0, 0, $00CC0020);
-GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 46, 8, 128, 0, 1, A.Texts^[8]);
-GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 46, 22, 128, 0, 1, GFX.FormatScaledInteger(A.Amounts[0]) + ' ' +
-  R.Currency^);
-GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 200, 6, 100, 0, 1,
-  GFX.FormatScaledInteger(A.Amounts[0] div 20) + ' ' +
-  R.Currency^);
-GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 200, 17, 100, 0, 1, A.Texts^[2]);
-GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 200, 35, 100, 0, 1, A.Texts^[0]);
-GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 200, 46, 100, 0, 1, A.Texts^[1]);
-TAuktionsform(A.Form).knopfimage.Refresh;
- end;
-end else if Proc5_01D4(X,Y,3) and (A.B6599 = 3) then Proc5_15EF(1);
-if Proc5_01D4(X,Y,4) and (A.B6599 = 4) and (Timer1.Tag = 0) then Proc5_0476;
-A.B6599 := 0;
-end;
-
 { ADDRESS: MAIN 0x000526e4 }
 procedure TAuktionsform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 var Tables:TTableViews5 absolute DATAVAL.Data1600;
@@ -1280,265 +915,6 @@ TAuktionsform(A.Form).knopfimage.Refresh;
  end;
 end else if (Shift = [ssAlt]) and (Key = $73) then begin
  Proc5_0476; Proc5_0C82;
-end;
-end;
-
-{ ADDRESS: MAIN 0x000534a2 }
-procedure TSabowin.FormShow;
-var Tables:TTableViews5 absolute DATAVAL.Data1600;
-C: TSaboState5 absolute MAP.Pad65C0;
-Src,Dest:Word;
-begin
-TSabowin(C.Form).Saboimage.ClientWidth := Tables.R16B8[0].Right;
-TSabowin(C.Form).Saboimage.ClientHeight := Tables.R16B8[0].Bottom;
-TSabowin(C.Form).ClientWidth := Tables.R16B8[0].Right;
-TSabowin(C.Form).ClientHeight := Tables.R16B8[0].Bottom;
-C.B65C4 := Graphics.TBitmap.Create;
-C.B65C4.LoadFromFile(PString5(@MAP.G4F98)^ + 'samenu.bmp');
-C.B65CC := Graphics.TBitmap.Create;
-C.B65CC.LoadFromFile(PString5(@MAP.G4F98)^ + 'sabupr.BMP');
-Src := C.B65C4.Canvas.Handle;
-Dest := Saboimage.Canvas.Handle;
-WinProcs.BitBlt(Dest, Tables.R16B8[0].Left, Tables.R16B8[0].Top, Tables.R16B8[0].Right - Tables.R16B8[0].Left,
-  Tables.R16B8[0].Bottom -
-  Tables.R16B8[0].Top, Src, 0, 0, $00CC0020);
-Textefestlegen;
-Saboimage.Refresh;
-SOUND.Proc20_30B6(13);
-end;
-
-{ ADDRESS: MAIN 0x000535ee }
-procedure TSabowin.FormHide;
-var C5: TStateC5 absolute MAP.Pad65C0;
-begin
-  SOUND.Proc20_30B6($E);
-  C5.B65C4.Free;
-  C5.B65CC.Free;
-end;
-
-{ ADDRESS: MAIN 0x00052d67 }
-procedure TSabowin.SaboimageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-var Tables:TTableViews5 absolute DATAVAL.Data1600;
-C: TSaboState5 absolute MAP.Pad65C0;
-A:TAuctionState5 absolute MAP.Pad653E;
-DragOrigin:TPoint absolute MAP.P6046;
-begin
-C.Pressed := 0;
-if Button <> mbLeft then Exit;
-if Proc5_2AD7(X,Y,2) then begin
- C.Pressed := 2; Malbuttonpressed(2); Saboimage.Refresh; SOUND.Proc20_30B6(8);
-end else if Proc5_2AD7(X,Y,4) then begin
- C.Pressed := 4; Malbuttonpressed(4); Saboimage.Refresh; SOUND.Proc20_30B6(8);
-end else if Proc5_2AD7(X,Y,6) then begin
- C.Pressed := 6; Malbuttonpressed(6); Saboimage.Refresh; SOUND.Proc20_30B6(8);
-end else if Proc5_2AD7(X,Y,1) then begin
- C.Pressed := 1;
- GetCursorPos(DragOrigin);
- DragOrigin.X := DragOrigin.X - TSabowin(C.Form).Left;
- DragOrigin.Y := DragOrigin.Y - TSabowin(C.Form).Top;
- TSabowin(C.Form).ClientHeight := 16;
-end else if Proc5_2AD7(X,Y,12) then begin
- C.Pressed := 12;
- if (Y - Tables.R16B8[12].Top) div 14 <= 8 then begin
-  A.B65BA := Tables.Order173A[(Y - Tables.R16B8[12].Top) div 14];
-  Textefestlegen;
-  Saboimage.Refresh;
- end;
- SOUND.Proc20_30B6(9);
-end;
-end;
-
-{ ADDRESS: MAIN 0x00052ecc }
-procedure TSabowin.SaboimageMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
-var C: TSaboState5 absolute MAP.Pad65C0;
-CursorPoint: TPoint absolute MAP.P6042;
-DragOrigin: TPoint absolute MAP.P6046;
-begin
-if (C.Pressed = 1) and (ssLeft in Shift) then begin
- GetCursorPos(CursorPoint);
- Self.Left := Integer(GFX.MinInt32(
-   LongInt(Integer(MAP.W54FC) - Self.Width),
-   GFX.MaxInt32(0, LongInt(CursorPoint.X - DragOrigin.X))));
- Self.Top := Integer(GFX.MinInt32(
-   LongInt(Integer(MAP.W54FE) - Self.Height),
-   GFX.MaxInt32(0, LongInt(CursorPoint.Y - DragOrigin.Y))));
-end;
-end;
-
-{ ADDRESS: MAIN 0x00052f4e }
-procedure TSabowin.SaboimageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-var Tables:TTableViews5 absolute DATAVAL.Data1600;
-C: TSaboState5 absolute MAP.Pad65C0;
-begin
-if Button <> mbLeft then Exit;
-if C.Pressed = 2 then begin
- Malbuttonunpressed(2); Saboimage.Refresh; SOUND.Proc20_30B6(10);
- if Proc5_2AD7(X,Y,2) then begin TSabowin(C.Form).Hide;
-DATEN.Proc2_2ADE(21);
-DATEN.Proc2_2AC7(22);
-MAP.W6056 := 22; end;
-end else if C.Pressed = 4 then begin
- Malbuttonunpressed(4); Saboimage.Refresh; SOUND.Proc20_30B6(10);
- if Proc5_2AD7(X,Y,4) then begin TSabowin(C.Form).Hide;
-DATEN.Proc2_2ADE(21);
-DATEN.Proc2_2AC7(22);
-MAP.W6056 := 22; end;
-end else if C.Pressed = 6 then begin
- Malbuttonunpressed(6); Saboimage.Refresh; SOUND.Proc20_30B6(10);
- MAP.W6056 := 21;
- MAP.B54FA := 1;
- if Proc5_2AD7(X,Y,6) then TSabowin(C.Form).Hide;
-end else if C.Pressed = 1 then TSabowin(C.Form).ClientHeight := Tables.R16B8[0].Bottom;
-end;
-
-{ ADDRESS: MAIN 0x00052b24 }
-procedure TSabowin.Schreibaufpressedbutton(I: ShortInt; S: string);
-var Tables:TTableViews5 absolute DATAVAL.Data1600;
-begin
-GFX.DrawBitmapText(Saboimage, 9, Tables.R16B8[I].Left + 3, Tables.R16B8[I].Top + 2, Tables.R16B8[I].Right -
-  Tables.R16B8[I].Left, 1, 1, S);
-end;
-
-{ ADDRESS: MAIN 0x00052b9f }
-procedure TSabowin.Schreibaufunpressedbutton(I: ShortInt; S: string);
-var Tables:TTableViews5 absolute DATAVAL.Data1600;
-begin
-GFX.DrawBitmapText(Saboimage, 9, Tables.R16B8[I].Left + 2, Tables.R16B8[I].Top + 1, Tables.R16B8[I].Right -
-  Tables.R16B8[I].Left, 1, 1, S);
-end;
-
-{ ADDRESS: MAIN 0x00052c18 }
-procedure TSabowin.Malbuttonunpressed(I: ShortInt);
-var R: TR7352 absolute MAP.Pad734E;
-begin
-ErneuerFenster(I);
-case I of
- 4: Schreibaufunpressedbutton(I, R.P735A^);
- 6: Schreibaufunpressedbutton(I, R.P735E^);
-end;
-end;
-
-{ ADDRESS: MAIN 0x000533d0 }
-procedure TSabowin.ErneuerFenster(I: ShortInt);
-var Tables:TTableViews5 absolute DATAVAL.Data1600;
-C: TSaboState5 absolute MAP.Pad65C0;
-Src,Dest: Word;
-begin
-Src := C.B65C4.Canvas.Handle;
-Dest := Saboimage.Canvas.Handle;
-WinProcs.BitBlt(Dest, Tables.R16B8[I].Left, Tables.R16B8[I].Top, Tables.R16B8[I].Right - Tables.R16B8[I].Left,
-  Tables.R16B8[I].Bottom -
-  Tables.R16B8[I].Top, Src, Tables.R16B8[I].Left, Tables.R16B8[I].Top, $00CC0020);
-end;
-
-{ ADDRESS: MAIN 0x00052c62 }
-procedure TSabowin.Malbuttonpressed(I: ShortInt);
-var Tables:TTableViews5 absolute DATAVAL.Data1600;
-C: TSaboState5 absolute MAP.Pad65C0;
-R: TR7352 absolute MAP.Pad734E;
-Src,Dest: Word;
-begin
-Dest := Saboimage.Canvas.Handle;
-case I of
- 2: Src := Graphics.TBitmap(MAP.ShutdownObjects[1]).Canvas.Handle;
- 4,6: Src := C.B65CC.Canvas.Handle;
-end;
-WinProcs.BitBlt(Dest, Tables.R16B8[I].Left, Tables.R16B8[I].Top, Tables.R16B8[I].Right - Tables.R16B8[I].Left,
-  Tables.R16B8[I].Bottom -
-  Tables.R16B8[I].Top, Src, 0, 0, $00CC0020);
-case I of
- 4: Schreibaufpressedbutton(I,R.P735A^);
- 6: Schreibaufpressedbutton(I,R.P735E^);
-end;
-end;
-
-{ ADDRESS: MAIN 0x00053079 }
-procedure TSabowin.Textefestlegen;
-var Tables:TTableViews5 absolute DATAVAL.Data1600;
-C: TSaboState5 absolute MAP.Pad65C0;
-A:TAuctionState5 absolute MAP.Pad653E;
-R: TR7352 absolute MAP.Pad734E;
-Items:PSaboItems5 absolute MAP.G65BC;
-I:ShortInt;
-Row:Integer;
-Src,Dest:Word;
-begin
-Schreibaufunpressedbutton(4,R.P735A^);
-Schreibaufunpressedbutton(6,R.P735E^);
-GFX.DrawBitmapText(Saboimage, 1, Tables.R16B8[1].Left, Tables.R16B8[1].Top, Tables.R16B8[1].Right -
-  Tables.R16B8[1].Left, 0, 1, R.P7356^);
-Row := 0;
-for I := 0 to 8 do begin
- if I = A.B65BA then
- GFX.DrawBitmapText(Saboimage, 11, Tables.R16B8[12].Left, Row * 14 + Tables.R16B8[12].Top, Tables.R16B8[12].Right -
-  Tables.R16B8[12].Left, 0,
-  0, Items^[I].Name)
- else
- GFX.DrawBitmapText(Saboimage, 9, Tables.R16B8[12].Left, Row * 14 + Tables.R16B8[12].Top, Tables.R16B8[12].Right -
-  Tables.R16B8[12].Left, 0,
-  0, Items^[I].Name);
- Inc(Row);
-end;
-ErneuerFenster(13);
-GFX.DrawBitmapText(Saboimage, 9, Tables.R16B8[13].Left, Tables.R16B8[13].Top, Tables.R16B8[13].Right -
-  Tables.R16B8[13].Left, 0, 1,
-  Items^[A.B65BA].Name);
-ErneuerFenster(14);
-GFX.DrawBitmapText(Saboimage, 9, Tables.R16B8[14].Left, Tables.R16B8[14].Top, Tables.R16B8[14].Right -
-  Tables.R16B8[14].Left, 0, 1,
-  Items^[A.B65BA].Description);
-GFX.DrawBitmapText(Saboimage, 9, Tables.R16B8[14].Left, Tables.R16B8[14].Bottom - 56, Tables.R16B8[14].Right -
-  Tables.R16B8[14].Left, 0, 1,
-  C.Labels^[0]);
-GFX.DrawBitmapText(Saboimage, 9, Tables.R16B8[14].Left, Tables.R16B8[14].Bottom - 42, Tables.R16B8[14].Right -
-  Tables.R16B8[14].Left, 0, 1,
-  Items^[A.B65BA].Description2);
-GFX.DrawBitmapText(Saboimage, 9, Tables.R16B8[14].Left, Tables.R16B8[14].Bottom - 28, Tables.R16B8[14].Right -
-  Tables.R16B8[14].Left, 0, 1,
-  C.Labels^[1]);
-GFX.DrawBitmapText(Saboimage, 9, Tables.R16B8[14].Left, Tables.R16B8[14].Bottom - 14, Tables.R16B8[14].Right -
-  Tables.R16B8[14].Left, 0, 1,
-  GFX.FormatScaledInteger(Items^[A.B65BA].Cost) + ' ' + R.Currency^);
-C.B65C8 := Graphics.TBitmap.Create;
-C.B65C8.LoadFromFile(PString5(@MAP.G4F98)^ + Items^[A.B65BA].ImageName);
-Src := C.B65C8.Canvas.Handle;
-Dest := Saboimage.Canvas.Handle;
-WinProcs.BitBlt(Dest, Tables.R16B8[3].Left, Tables.R16B8[3].Top, Tables.R16B8[3].Right - Tables.R16B8[3].Left,
-  Tables.R16B8[3].Bottom -
-  Tables.R16B8[3].Top, Src, 0, 0, $00CC0020);
-C.B65C8.Free;
-TSabowin(C.Form).Saboimage.Refresh;
-end;
-
-{ ADDRESS: MAIN 0x0005394c }
-procedure TSabowin.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
-var Tables:TTableViews5 absolute DATAVAL.Data1600;
-C: TSaboState5 absolute MAP.Pad65C0;
-A:TAuctionState5 absolute MAP.Pad653E;
-begin
-if (Shift = []) or (Shift = [ssShift]) then begin
- case Key of
-  $1B,$20: begin TSabowin(C.Form).Hide;
-DATEN.Proc2_2ADE(21);
-DATEN.Proc2_2AC7(22);
-MAP.W6056 := 22; end;
-  $26: if Tables.Order1730[A.B65BA] > 0 then begin
-   Dec(A.B65BA); Textefestlegen; Saboimage.Refresh;
-  end;
-  $28: if Tables.Order1730[A.B65BA] < 8 then begin
-   Inc(A.B65BA); Textefestlegen; Saboimage.Refresh;
-  end;
-  $0D: begin
-   Malbuttonunpressed(6); Saboimage.Refresh; SOUND.Proc20_30B6(10);
-   MAP.W6056 := 21; MAP.B54FA := 1; TSabowin(C.Form).Hide;
-  end;
- end;
-end else if (Shift = [ssAlt]) and (Key = $73) then begin
- Key := $FF;
- TSabowin(C.Form).Hide;
-DATEN.Proc2_2ADE(21);
-DATEN.Proc2_2AC7(22);
-MAP.W6056 := 22;
 end;
 end;
 { Synthetic CallersInit5 reachability fragment omitted:

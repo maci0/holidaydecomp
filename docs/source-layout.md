@@ -43,6 +43,13 @@ address order. Shared non-owning views remain declared once in SCHIRM; this is
 a reconstruction choice. The [main-window finding](findings.md#native-main-and-exit-window-layout-2026-12-02)
 records the callback ABI repairs, stock form call and complete segment checks.
 
+Segment five now uses AUKTION and SABOTAGE, preserving the observed `Auktion`
+and `Sabotage` identifiers. Class metadata and procedures follow native order;
+shared views remain in AUKTION as a reconstruction choice. The
+[auction and news finding](findings.md#native-auction-sabotage-and-news-call-bindings-2026-12-02)
+records balance forwarding, news string copies, media getter order and the
+expanded call-target audit.
+
 SEG24 owns the reconstructed bitmap-control objects. Its working filename
 remains explicit about the unresolved original unit name. Native definition
 order and stock start-form SDK providers restore its complete stored control

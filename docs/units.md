@@ -14,7 +14,8 @@ Segment membership and form RTTI are evidence; filenames and subsystem labels re
 | 3 | [BAUMENU.PAS](../src/main/BAUMENU.PAS) | `TBaumenue` | the building window |
 | 4 | [SCHIRM.PAS](../src/main/SCHIRM.PAS) | `THauptschirm` | main window and exit dialog |
 | 4 | [ENDE.PAS](../src/main/ENDE.PAS) | `TEndeform` | shares segment 4's role with SCHIRM.PAS |
-| 5 | [AUKTION.PAS](../src/main/AUKTION.PAS) | `TAuktionsform`, `TSabowin` | the auction of buildings and land |
+| 5 | [AUKTION.PAS](../src/main/AUKTION.PAS) | `TAuktionsform` | the auction of buildings and land |
+| 5 | [SABOTAGE.PAS](../src/main/SABOTAGE.PAS) | `TSabowin` | shares segment 5's role with AUKTION.PAS |
 | 6 | [GFX.PAS](../src/main/GFX.PAS) | logic-only | the display's shared helpers, bitmaps and the map allocators |
 | 6 | [CREDIT.PAS](../src/main/CREDIT.PAS) | `TCreditform` | credits window; native Credit unit identifier from RTTI |
 | 7 | [INFOBOXU.PAS](../src/main/INFOBOXU.PAS) | `TInfobox2` | information, compass and map-loader windows |
