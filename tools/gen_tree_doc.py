@@ -261,7 +261,7 @@ def render() -> str:
         "Round 371 measured where the program's cross-unit near-twin procedures live, and",
         "the answer is a cluster: **28 of the 150 same-size near-twin pairs cross a unit",
         "boundary, and six screen units account for all of them** — `DATWIN`, `AUKTION`,",
-        "`HIGHSCOR`, `KOMPASS`, `UEBERMAP` and `HAUS`, in five pairs each for the first",
+        "`HIGHSCOR`, `KOMPASS`, `UEBERMAP` and `MONITOR`, in five pairs each for the first",
         "four and three, two and one for the others. The copied routines are row and",
         "column helpers: one 186-byte helper sits in `DATWIN` twice and in `UEBERMAP`",
         "once, so a tree that factors it into one shared unit leaves five of its six",

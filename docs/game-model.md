@@ -12,7 +12,7 @@ This page orients subsystem research. It does not claim complete recovered game 
 | Map and placement | MAP, UEBERMAP, BAUEN | Global ownership, placement rules and full scroll/selection behavior |
 | Object and animation steps | ANIM, OBJEKT, EREIGN | Full state transitions and the semantic meaning of record variants |
 | Finance and auctions | ABRECHNE, AUKTION | Complete accounting and auction control flow |
-| Save/load and audio | DATEN, HAUS, SOUND | File contracts, numeric state and runtime multimedia behavior |
+| Save/load and audio | DATEN, MONITOR, SOUND | File contracts, numeric state and runtime multimedia behavior |
 
 ## Historical object model
 

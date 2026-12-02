@@ -115,7 +115,7 @@ procedure StubFFFF74;
 
 implementation
 
-uses BAUFEN, BACKGROU, DUMMY, ABRECHNE, DATWIN, AUKTION, GFX, KOMPASS, HIGHSCOR, HAUS, DARSTELL,
+uses BAUFEN, BACKGROU, DUMMY, ABRECHNE, DATWIN, AUKTION, GFX, KOMPASS, HIGHSCOR, MONITOR, DARSTELL,
   START, OPTION, SCHLUSS, GELD, SEG15, MENU, ANIM, SOUND, MAP, UEBERMAP, DataVal;
 
 { ADDRESS: MAIN 0x00021d62 }
@@ -393,7 +393,7 @@ begin
      end;
     end
     else if I=9 then
-     if F.Visible then HAUS.Proc9_077A;
+     if F.Visible then MONITOR.Proc9_077A;
    {$I-} BlockRead(A0,B,1); {$I+}
    if(I<>11)and(I<>10)then F.Enabled:=Boolean(B);
   end;
@@ -1196,12 +1196,12 @@ type
  PControlTable2=^TControlTable2;
 var I:ShortInt;
 begin
- HAUS.Proc9_2BAE(PPath2(@MAP.TileAnchorA[$2C])^+'Last.map');
+ MONITOR.Proc9_2BAE(PPath2(@MAP.TileAnchorA[$2C])^+'Last.map');
  for I:=0 to 16 do
   if(I<>11)and(I<>10)then PControlTable2(@MAP.Pad645A[$12])^[I].Hide;
  GFX.ReleaseGameSession;
  TControl(MAP.P6456).Refresh;
- HAUS.Proc9_2A05;
+ MONITOR.Proc9_2A05;
  GFX.InitializeGameResources;
  BACKGROU.THintergrund(MAP.P6456).MusikMediaPlayer.FileName:=PPath2(@MAP.Pad4E8C[$7A])^+'holiday.mid';
  BACKGROU.THintergrund(MAP.P6456).MusikMediaPlayer.Open;
@@ -1509,7 +1509,7 @@ begin
     0:TForm(PPointer2(@MAP.Pad6600)^).Hide;
     1:HIGHSCOR.Proc8_3BAC(@MAP.G71F2[17]^);
     2:OPTION.TOptionenform(PPointer2(@MAP.Pad6ED4[8])^).CloseOptionsWindow;
-    3:HAUS.Proc9_077A;
+    3:MONITOR.Proc9_077A;
     4:GELD.Proc14_2BB4(@GELD.PFinanceWindowStateView(MAP.G6F04)^);
     5:UEBERMAP.Proc23_3F7F(UEBERMAP.POver23(MAP.G723A)^);
     6:Proc2_2B60;
@@ -1550,7 +1550,7 @@ end;
 OPTION.TOptionenform(PPointer2(@MAP.Pad6ED4[8])^).ShowOptionsWindow;
 end;
     3:begin MAP.B662E:=0;
-HAUS.Proc9_12E9(MAP.W6638);
+MONITOR.Proc9_12E9(MAP.W6638);
 end;
     4:GELD.Proc14_2B11(0,GELD.PRec300(MAP.G6F04)^);
     5:UEBERMAP.ActivateOverviewWindow(UEBERMAP.POver23(MAP.G723A)^);
@@ -1680,14 +1680,14 @@ begin
      PLongValue(@Position)^ := PLongValue(@MAP.W5530)^;
      case Events^[Index].Kind of
       0:begin
-       HAUS.Proc9_0A54(Events^[Index].StartMessage.Lo ,
+       MONITOR.Proc9_0A54(Events^[Index].StartMessage.Lo ,
    Events^[Index].W2C , 0 , LongInt(Events^[Index].Data) ,
    0 , LongInt(Position) , False);
        AUKTION.Proc5_08AC(LongInt(Events^[Index].StartMessage),
    LongInt(Events^[Index].Data));
       end;
       1:begin
-       HAUS.Proc9_0A54(Events^[Index].StartMessage.Lo ,
+       MONITOR.Proc9_0A54(Events^[Index].StartMessage.Lo ,
    Events^[Index].W2C , 0 , LongInt(Events^[Index].Data) ,
    0 , LongInt(Position) , False);
        Events^[Index].State := 1;
@@ -1712,31 +1712,31 @@ begin
           SOUND.Proc20_074D(Position);
          end;
         end;
-        HAUS.Proc9_0A54(Events^[Index].StartMessage.Lo ,
+        MONITOR.Proc9_0A54(Events^[Index].StartMessage.Lo ,
    Events^[Index].W2C , 0 , LongInt(Events^[Index].Data) ,
    0 , LongInt(Position) , False);
        end;
       3:begin
        Position := Events^[Index].Position;
-       HAUS.Proc9_0A54(Events^[Index].StartMessage.Lo ,
+       MONITOR.Proc9_0A54(Events^[Index].StartMessage.Lo ,
    Events^[Index].W2C , 0 , LongInt(Events^[Index].Data) ,
    0 , LongInt(Position) , False);
        Events^[Index].State := 1;
       end;
       4:begin
-       HAUS.Proc9_0A54(Events^[Index].StartMessage.Lo ,
+       MONITOR.Proc9_0A54(Events^[Index].StartMessage.Lo ,
    Events^[Index].W2C , 0 , LongInt(Events^[Index].Data) ,
    0 , LongInt(Position) , False);
       end;
       5:begin
        Position := Events^[Index].Position;
-       HAUS.Proc9_0A54(Events^[Index].StartMessage.Lo ,
+       MONITOR.Proc9_0A54(Events^[Index].StartMessage.Lo ,
    Events^[Index].W2C , 0 , LongInt(Events^[Index].Data) ,
    0 , LongInt(Position) , True);
        Events^[Index].State := 1;
       end;
       6:begin
-       HAUS.Proc9_0A54(Events^[Index].StartMessage.Lo , 0 , 0 , 0 ,
+       MONITOR.Proc9_0A54(Events^[Index].StartMessage.Lo , 0 , 0 , 0 ,
    0 , LongInt(Position) , False);
        SOUND.Proc20_0691(Events^[Index].Sound , 0);
       end;
@@ -1749,14 +1749,14 @@ begin
    if Events^[Index].State = Events^[Index].Limit then
     case Events^[Index].Kind of
      1:begin
-      HAUS.Proc9_0A54(Events^[Index].EndMessage.Lo , 0 , 0 , 0 ,
+      MONITOR.Proc9_0A54(Events^[Index].EndMessage.Lo , 0 , 0 , 0 ,
    0 , PLongValue(@MAP.W5530)^ , False);
       AUKTION.Proc5_08AC(LongInt(Events^[Index].EndMessage),
    LongInt(Events^[Index].Data));
      end;
      2:if(DataVal.D0086[0] <> 0) or(DataVal.D0086[1] <> 0) or(DataVal.D0086[2] <> 0)then
       begin
-       HAUS.Proc9_0A54(Events^[Index].EndMessage.Lo , 0 , 0 , 0 ,
+       MONITOR.Proc9_0A54(Events^[Index].EndMessage.Lo , 0 , 0 , 0 ,
    0 , PLongValue(@MAP.W5530)^ , False);
        case Events^[Index].StartMessage.Lo of
         $2B:begin

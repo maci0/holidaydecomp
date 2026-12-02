@@ -719,14 +719,14 @@ def _internal_selector_sites(image, source_owner=0):
     return sites
 
 
-def _resolved_internal_span(image, start, size):
+def _resolved_internal_span(image, start, size, source_owner=0):
     """Compare metadata bytes and internal pointer values, retaining selector identities."""
     import decompile
-    data, end = image.segments[0].data, start + size
+    data, end = image.segments[source_owner].data, start + size
     assert 0 <= start < end <= len(data)
     output, written = list(data[start:end]), {}
     for owner, kind, flags, site, target, addend in decompile.relocation_records(image):
-        if owner != 0:
+        if owner != source_owner:
             continue
         assert kind in (2, 3, 5) and flags in (0, 1, 7)
         seen = set()
@@ -803,6 +803,34 @@ def _rebuilt_data():
 
 @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'local original and rebuilt images required')
 class NativeRecoveryTest(unittest.TestCase):
+
+    def test_monitor_class_prefix_and_procedure_entries_keep_native_layout(self) -> None:
+        import decompile
+        from rebrew.metadata.functions import load_metadata
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        owner = symbols['MONITOR.$CODE'][0]
+        self.assertEqual(owner, 9)
+        reference = _resolved_internal_span(native, 0, 0x1BD, source_owner=9)
+        actual = _resolved_internal_span(rebuilt, 0, 0x1BD, source_owner=owner)
+        self.assertEqual(actual, reference)
+        self.assertEqual(sum(isinstance(v, tuple) for v in actual), 49 * 2)
+        self.assertEqual(rebuilt.segments[owner].data[:0x1BD].count(b'\x07Monitor'), 1)
+        self.assertEqual(dict(decompile.published_methods(rebuilt.segments[owner], 'TFernseher')),
+                         dict(decompile.published_methods(native.segments[9], 'TFernseher')))
+        expected = decompile.discover(native.segments[9])
+        functions = decompile.discover(rebuilt.segments[owner])
+        self.assertEqual(len(expected), 57)
+        self.assertEqual([f.offset for f in functions], [f.offset for f in expected])
+        self.assertEqual([(a.offset, a.size, b.size) for a, b in zip(expected, functions)
+                          if a.size != b.size], [(0x3E2A, 102, 103)])
+        self.assertEqual(native.segments[9].data[-2:], b'\xca\x0c')
+        self.assertEqual(rebuilt.segments[owner].data[-3:], b'\xca\x0c\x00')
+        rows = [row for (module, va), row in load_metadata(ROOT).items()
+                if module == 'MAIN' and va >> 16 == 9 and row.get('file')]
+        self.assertEqual(len(rows), 47)
+        self.assertEqual({row['file'] for row in rows}, {'src/main/MONITOR.PAS'})
+        self.assertFalse((ROOT / 'src/main/HAUS.PAS').exists())
 
     def test_game_units_keep_native_segments_and_shared_bss_addresses(self) -> None:
         import gen_tree
@@ -5954,7 +5982,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(0x1984 + 26, 0x199E)
         self.assertEqual(_rebuilt_data().count(table), 1)
         symbols, _ = _linked_symbols()
-        owner, entry = symbols['HAUS.Proc9_0A54']
+        owner, entry = symbols['MONITOR.Proc9_0A54']
         rebuilt = decompile.Image(REBUILT)
         function = next(f for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
         actual = decompile.procedure_body(rebuilt.segments[owner], function)
@@ -6756,8 +6784,8 @@ class NativeRecoveryTest(unittest.TestCase):
         symbols, _ = _linked_symbols()
         calls = [decompile.internal_call_address_targets(image) for image in (native, rebuilt)]
         for name, native_entry, native_site, caller in (
-                ('ReadRegionState', 0x32B5, 0x2A7A, 'HAUS.Proc9_2A19'),
-                ('WriteRegionState', 0x32DF, 0x2C0E, 'HAUS.Proc9_2BAE')):
+                ('ReadRegionState', 0x32B5, 0x2A7A, 'MONITOR.Proc9_2A19'),
+                ('WriteRegionState', 0x32DF, 0x2C0E, 'MONITOR.Proc9_2BAE')):
             with self.subTest(name=name):
                 target = symbols['SCHLUSS.' + name]
                 self.assertEqual([site for site, value in calls[0].items() if value == (13, native_entry)],
@@ -6781,10 +6809,10 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('STATEIO.Proc0_032E(F);', body)
         self.assertIn('SCHLUSS.WriteRegionState(F);', body)
         self.assertIn('Close(F);\n  Reset(F, 1);\n  Seek(F, FileSize(F));', body)
-        self.assertIn('HAUS.Proc9_2524(F);', body)
+        self.assertIn('MONITOR.Proc9_2524(F);', body)
         self.assertIn('DATWIN.WriteMainWindowState(F, PStateFile9(MAP.P6532)^);', body)
         self.assertEqual(body.count('Close(F);'), 2)
-        self.assertLess(body.index('Seek(F, FileSize(F));'), body.index('HAUS.Proc9_2524(F);'))
+        self.assertLess(body.index('Seek(F, FileSize(F));'), body.index('MONITOR.Proc9_2524(F);'))
         self.assertNotIn('BlockRead', body)
 
     def test_house_load_sequence_keeps_header_and_file_receiver_order(self) -> None:
@@ -6794,10 +6822,10 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('Assign(F, FileName);\n  Reset(F, 1);\n  BlockRead(F, Header, 6);', body)
         self.assertIn('STATEIO.Proc0_0C6A(F);', body)
         self.assertIn('SCHLUSS.ReadRegionState(F);', body)
-        self.assertIn('HAUS.Proc9_25EA(F);', body)
+        self.assertIn('MONITOR.Proc9_25EA(F);', body)
         self.assertIn('DATWIN.ReadMainWindowState(F, PStateFile9(MAP.P6532)^);', body)
         self.assertEqual(body.count('Close(F);'), 1)
-        self.assertLess(body.index('HAUS.Proc9_25EA(F);'), body.index('DATWIN.ReadMainWindowState'))
+        self.assertLess(body.index('MONITOR.Proc9_25EA(F);'), body.index('DATWIN.ReadMainWindowState'))
         self.assertNotIn('Rewrite', body)
 
 
@@ -6991,7 +7019,7 @@ class NativeRecoveryTest(unittest.TestCase):
         import gen_tree
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, _ = _linked_symbols()
-        owner = symbols['HAUS.$CODE'][0]
+        owner = symbols['MONITOR.$CODE'][0]
         methods = dict(decompile.published_methods(rebuilt.segments[owner], 'TFernseher'))
         info_owner = symbols['KOMPASS.$CODE'][0]
         info_methods = dict(decompile.published_methods(rebuilt.segments[info_owner], 'TInfobox2'))
@@ -7003,8 +7031,8 @@ class NativeRecoveryTest(unittest.TestCase):
         native_imports, imports = [_far_ordinal_import_sites(image) for image in (native, rebuilt)]
         providers = {(9, 0x26F6): (owner, keyboard),
                      (7, 0x1EE0): symbols['HideInfoBox'],
-                     (9, 0x1939): symbols['HAUS.Proc9_1939'],
-                     (9, 0x1A4B): symbols['HAUS.Proc9_1A4B'],
+                     (9, 0x1939): symbols['MONITOR.Proc9_1939'],
+                     (9, 0x1A4B): symbols['MONITOR.Proc9_1A4B'],
                      (6, 0x0F19): symbols['MaxInt32'], (6, 0x0F53): symbols['MinInt32']}
         for offset in (0x177B, 0x179D, 0x17E1):
             provider = (symbols['CONTROLS.$CODE'][0], offset)
@@ -7021,7 +7049,7 @@ class NativeRecoveryTest(unittest.TestCase):
                 ('TFernseher', 'tvleiimageMouseMove', 9, 0x2955, 141, 57),
                 ('TInfobox2', 'FormKeyDown', 7, 0x284B, 116, 44)):
             with self.subTest(method=method):
-                owner = symbols['HAUS.$CODE'][0] if cls == 'TFernseher' else info_owner
+                owner = symbols['MONITOR.$CODE'][0] if cls == 'TFernseher' else info_owner
                 entry = (methods if cls == 'TFernseher' else info_methods)[method]
                 self.assertEqual(next(f.size for f in decompile.discover(rebuilt.segments[owner])
                                       if f.offset == entry), size)

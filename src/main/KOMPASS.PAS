@@ -338,7 +338,7 @@ type
 
 implementation
 
-uses HIGHSCOR, DATWIN, GFX, HAUS, SCHLUSS, SEG15, MENU, SOUND, MAP, DataVal, WinProcs, WinTypes;
+uses HIGHSCOR, DATWIN, GFX, MONITOR, SCHLUSS, SEG15, MENU, SOUND, MAP, DataVal, WinProcs, WinTypes;
 
 procedure Far22C6(var A0);
 begin
@@ -1850,9 +1850,9 @@ type
 var
   RawShift: Byte absolute Shift;
 begin
-  if HAUS.TFernseher(MAP.G6628).Visible then
+  if MONITOR.TFernseher(MAP.G6628).Visible then
   begin
-    HAUS.TFernseher(MAP.G6628).FormKeyDown(Sender, Key, Shift);
+    MONITOR.TFernseher(MAP.G6628).FormKeyDown(Sender, Key, Shift);
   end
   else if (RawShift = 0) or (RawShift = 1) then
   begin

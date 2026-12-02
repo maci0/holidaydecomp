@@ -6,7 +6,7 @@ program HOLIDAY;
   DATAVAL supplies the initialized game-data backing; no retention loaders run.
   Delphi 1 requires the uses list to fit its source line limit. }
 uses Forms, WinProcs, STATEIO, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUFEN, DATWIN, AUKTION, GFX,
-  KOMPASS, HIGHSCOR, HAUS, DARSTELL, START, OPTION, SCHLUSS, GELD, SEG15, MENU, ANIM, EREIGN,
+  KOMPASS, HIGHSCOR, MONITOR, DARSTELL, START, OPTION, SCHLUSS, GELD, SEG15, MENU, ANIM, EREIGN,
   OBJEKT, SOUND, BAUEN, MAP, UEBERMAP, SEG24, DATAVAL;
 {$R *.RES}
 

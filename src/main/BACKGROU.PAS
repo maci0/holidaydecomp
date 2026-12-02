@@ -65,7 +65,7 @@ const ShutdownObjectCount = 9;
 
 implementation
 
-uses ABRECHNE, STATEIO, DATEN, BAUFEN, DATWIN, AUKTION, GFX, KOMPASS, HIGHSCOR, HAUS, DARSTELL,
+uses ABRECHNE, STATEIO, DATEN, BAUFEN, DATWIN, AUKTION, GFX, KOMPASS, HIGHSCOR, MONITOR, DARSTELL,
   START, SCHLUSS, GELD, SEG15, MENU, SOUND, BAUEN, MAP, UEBERMAP, DataVal;
 
 
@@ -267,7 +267,7 @@ begin
    Timer1.Enabled:=False;
    Enabled:=False;
    GFX.GenerateMapWithBusyCursor;
-   HAUS.Proc9_2D72(PPath2(@MAP.TileAnchorA[$1E2])^);
+   MONITOR.Proc9_2D72(PPath2(@MAP.TileAnchorA[$1E2])^);
    START.ShowStartWindow(START.PStartModeControlsView(PPointer2(@MAP.Pad66CA)^)^);
   end;
   1000:begin
@@ -367,7 +367,7 @@ begin
     HIGHSCOR.Proc8_376E(100,@HIGHSCOR.TRec8(MAP.G71F2[15]^));
     DATEN.Proc2_26EA;
     HIGHSCOR.Proc8_376E(100,@HIGHSCOR.TRec8(MAP.G71F2[15]^));
-    HAUS.Proc9_2A19(PPath2(@MAP.TileAnchorA[$2C])^+DataVal.SelectedMapFileName);
+    MONITOR.Proc9_2A19(PPath2(@MAP.TileAnchorA[$2C])^+DataVal.SelectedMapFileName);
     DATEN.Proc2_2820;
    end;
    if UnrecoveredState[1]<>0 then
@@ -376,12 +376,12 @@ begin
     HIGHSCOR.Proc8_376E(100,@HIGHSCOR.TRec8(MAP.G71F2[15]^));
     DATEN.Proc2_26EA;
     case ShortInt(DataVal.D0054[$1A])of
-     1:HAUS.Proc9_2A19(PPath2(@MAP.TileAnchorA[$BE])^+'Geld.his');
-     2:HAUS.Proc9_2A19(PPath2(@MAP.TileAnchorA[$BE])^+'Urlauber.his');
-     3:HAUS.Proc9_2A19(PPath2(@MAP.TileAnchorA[$BE])^+'Koenig.his');
-     4:HAUS.Proc9_2A19(PPath2(@MAP.TileAnchorA[$BE])^+'Luxus.his');
-     5:HAUS.Proc9_2A19(PPath2(@MAP.TileAnchorA[$BE])^+'Surfer.his');
-     6:HAUS.Proc9_2A19(PPath2(@MAP.TileAnchorA[$BE])^+'Oeko.his');
+     1:MONITOR.Proc9_2A19(PPath2(@MAP.TileAnchorA[$BE])^+'Geld.his');
+     2:MONITOR.Proc9_2A19(PPath2(@MAP.TileAnchorA[$BE])^+'Urlauber.his');
+     3:MONITOR.Proc9_2A19(PPath2(@MAP.TileAnchorA[$BE])^+'Koenig.his');
+     4:MONITOR.Proc9_2A19(PPath2(@MAP.TileAnchorA[$BE])^+'Luxus.his');
+     5:MONITOR.Proc9_2A19(PPath2(@MAP.TileAnchorA[$BE])^+'Surfer.his');
+     6:MONITOR.Proc9_2A19(PPath2(@MAP.TileAnchorA[$BE])^+'Oeko.his');
     end;
     DataVal.D0902[1]:=PString2(@MAP.Pad634E[8])^;
     PCopy8(@DataVal.D0074)^:=PCopy8(@MAP.Pad634E)^;

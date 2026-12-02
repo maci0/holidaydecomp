@@ -6,8 +6,9 @@ naming tables for the same segments: the tree called segment 17 `ANIM` and the
 dossier called it `OBJEKT`. Two tables for one fact is one table too many, so
 the names live here and both generators import them.
 
-The names are curated guesses argued from each segment's evidence, not
-recovered identifiers; `docs/units.md` carries the evidence per unit, and
+Most names are curated guesses argued from each segment's evidence.
+Monitor is a reviewed identifier from the native TV class type information.
+`docs/units.md` carries the evidence per unit, and
 `docs/tree.md` records that the file literals of segment 17 (`animdat1-4.dat`)
 sit in the unit this table calls `OBJEKT`.
 
@@ -38,7 +39,7 @@ JOBS: dict[int, tuple[str, str]] = {
     6: ("GFX.PAS", "the display's shared helpers, bitmaps and the map allocators"),
     7: ("KOMPASS.PAS", "the compass window"),
     8: ("HIGHSCOR.PAS", "the high-score table"),
-    9: ("HAUS.PAS", "the house and object data files"),
+    9: ("MONITOR.PAS", "the TV window and its data files"),
     10: ("DARSTELL.PAS", "the map's rendering pass"),
     11: ("START.PAS", "the start screen and the credits"),
     12: ("OPTION.PAS", "the options screen"),

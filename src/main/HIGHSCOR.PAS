@@ -305,7 +305,7 @@ type
 
 implementation
 
-uses HAUS, DATWIN, GFX, SOUND, MAP, DataVal, WinProcs, Dialogs, BACKGROU;
+uses MONITOR, DATWIN, GFX, SOUND, MAP, DataVal, WinProcs, Dialogs, BACKGROU;
 
 procedure Far22C6(var A0);
 begin
@@ -501,7 +501,7 @@ begin
  if P.Pad0[$18F]<>0 then begin
   if Proc8_0D0F(P.Text) then begin
    Screen.Cursor:=-11;
-   HAUS.Proc9_2BAE(PString8(@MAP.TileAnchorA[$2C])^+P.Text+'.map');
+   MONITOR.Proc9_2BAE(PString8(@MAP.TileAnchorA[$2C])^+P.Text+'.map');
    MAP.Pad6600[16]:=0;
    PScrollVmt8(@PDate8(@P)^.Scroll)^.SetImage(POuter8(@P)^.F17C,@MAP.Pad6600[4]);
    Proc8_1175(@PDate8(@P)^);
@@ -523,7 +523,7 @@ begin
     (Integer(P.Scroll.Pad1B)>=1) then begin
   Screen.Cursor:=-11;
   DATEN.Proc2_26EA;
-  HAUS.Proc9_2A19(PString8(@MAP.TileAnchorA[$2C])^+
+  MONITOR.Proc9_2A19(PString8(@MAP.TileAnchorA[$2C])^+
     P.Scroll.Rows^[Integer(P.Scroll.Pad1B)]+'.map');
   Screen.Cursor:=0;
   DATEN.Proc2_26FA;

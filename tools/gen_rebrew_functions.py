@@ -109,7 +109,7 @@ def rows() -> list[dict]:
                 bindings[va] = (stored["file"], name, state)
     bindings[0x43] = ("src/main/HOLIDAY.DPR", "HOLIDAY", "candidate")
     if "procedure StopTV;" in gen_tree._RECOVERED_METHOD_LOCALS.get(("TFernseher", "FormKeyDown"), ""):
-        bindings[0x926B7] = ("src/main/HAUS.PAS", "StopTV", "candidate")
+        bindings[0x926B7] = ("src/main/MONITOR.PAS", "StopTV", "candidate")
     for va, parent, child in ((0x160002, "Proc22_0130", "Proc22_0002"),
                               (0x161162, "Proc22_1290", "Proc22_1162"),
                               (0x1612C7, "Proc22_1907", "Proc22_12C7"),

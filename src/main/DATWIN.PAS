@@ -302,8 +302,8 @@ type
 
 implementation
 
-uses AUKTION, ABRECHNE, BAUFEN, GFX, KOMPASS, HIGHSCOR, HAUS, DARSTELL, SCHLUSS, GELD, SEG15, MENU,
-  ANIM, EREIGN, SOUND, MAP, UEBERMAP, DataVal, WinProcs, WinTypes;
+uses AUKTION, ABRECHNE, BAUFEN, GFX, KOMPASS, HIGHSCOR, MONITOR, DARSTELL, SCHLUSS, GELD, SEG15,
+  MENU, ANIM, EREIGN, SOUND, MAP, UEBERMAP, DataVal, WinProcs, WinTypes;
 
 { ADDRESS: MAIN 0x00040456 }
 procedure TMainCompassToggle.Activate;
@@ -1515,7 +1515,7 @@ begin
         Hide;
         PRec6612(Self)^.B180 := 1;
         Application.ProcessMessages;
-        HAUS.Proc9_2BAE(PRoot395F(@MAP.TileAnchorA[$2C])^ + 'Last.map');
+        MONITOR.Proc9_2BAE(PRoot395F(@MAP.TileAnchorA[$2C])^ + 'Last.map');
         SCHLUSS.Proc13_0F52(@Byte(PPointer395F(@MAP.Pad1751[4])^^));
         PRec6612(Self)^.B180 := 0;
       end;
@@ -1545,7 +1545,7 @@ begin
       Hide;
       PRec6612(Self)^.B180 := 1;
       Application.ProcessMessages;
-      HAUS.Proc9_2BAE(PRoot3D30(@MAP.TileAnchorA[$2C])^ + 'Last.map');
+      MONITOR.Proc9_2BAE(PRoot3D30(@MAP.TileAnchorA[$2C])^ + 'Last.map');
       SCHLUSS.Proc13_0F52(@Byte(PPointer3D30(@MAP.Pad1751[4])^^));
       PRec6612(Self)^.B180 := 0;
     end;
@@ -2104,7 +2104,7 @@ begin
     TControl(MAP.P6532).Top := LongInt(TControl(MAP.P6532).Top) + LongInt(Word(Random(7))) - 3;
     if PTimerState(Self)^.W1D6 = 1 then SOUND.Proc20_0D1C;
   end;
-  if Byte(TControl(MAP.G6628).Visible) = 1 then HAUS.Proc9_1B3E;
+  if Byte(TControl(MAP.G6628).Visible) = 1 then MONITOR.Proc9_1B3E;
   if DataVal.Data0000_004E[6] <> 0 then
   begin
     EREIGN.AdvanceEventActors;

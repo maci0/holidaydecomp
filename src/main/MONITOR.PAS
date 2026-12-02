@@ -1,4 +1,4 @@
-unit HAUS;
+unit Monitor;
 { Reconstructed scaffold, holiday.exe code segment 9 (16016 bytes).
   This is form unit for TFernseher; the original kept its forms inside the segment's own  unit
   (docs/tree.md).
@@ -1210,6 +1210,176 @@ begin
 end;
 {$I+}
 
+
+{ ADDRESS: MAIN 0x000926b0 }
+procedure TFernseher.FormShow;
+begin
+end;
+
+{ ADDRESS: MAIN 0x000926f6 }
+procedure TFernseher.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
+type
+  TQueueEntry9 = packed record
+    Pad: array[0..$113] of Byte;
+    AX, AY, BX, BY: Word;
+  end;
+  TQueue9 = array[0..25] of TQueueEntry9;
+  PQueue9 = ^TQueue9;
+  TWords6670 = packed record Pad: Word; Value: LongInt; end;
+  PMainKey9 = ^TMainKey9;
+  TMainKey9 = packed record Pad: array[0..$183] of Byte; Image: TControl; end;
+var
+  Queue: PQueue9 absolute MAP.G663A;
+  Words: TWords6670 absolute MAP.Pad6670;
+{$F-}
+{ ADDRESS: MAIN 0x000926b7 }
+procedure StopTV;
+var
+  TV: TFernseher absolute MAP.G6628;
+begin
+  if MAP.B662C = 1 then
+  begin
+    Proc9_034F;
+    if MAP.B662D = 1 then
+    begin
+      TV.MediaPlayer2.Close;
+      Proc20_254F;
+      SetWaveOutputVolume(MAP.P6334);
+      MAP.B662D := 0;
+    end;
+  end;
+end;
+{$F+}
+begin
+  if (Shift = []) or (Shift = [ssShift]) then
+  begin
+    case Key of
+      $1B, $20:
+        begin
+          StopTV;
+          Proc9_077A;
+        end;
+      $25:
+        begin
+          StopTV;
+          if Integer(MAP.W6638) > 0 then
+            Dec(MAP.W6638)
+          else
+            MAP.W6638 := 0;
+          Words.Value := 3;
+          Proc9_087F(MAP.W6638);
+          SOUND.Proc20_30B6(9);
+        end;
+      $27:
+        begin
+          StopTV;
+          if Integer(MAP.W6638) < Integer(MAP.W6664) then
+            Inc(MAP.W6638)
+          else
+            MAP.W6638 := MAP.W6664;
+          Words.Value := 3;
+          Proc9_087F(MAP.W6638);
+          SOUND.Proc20_30B6(9);
+        end;
+      $D:
+        begin
+          StopTV;
+          if MAP.B662E = 1 then
+          begin
+            MAP.B662E := 0;
+            Proc9_087F(MAP.W6638);
+            DATWIN.Proc4_0787(Queue^[MAP.W6638].BX, Queue^[MAP.W6638].BY,
+              @DATWIN.TState4(MAP.P6532^));
+            PMainKey9(MAP.P6532)^.Image.Refresh;
+            SOUND.Proc20_30B6(9);
+          end
+          else
+          begin
+            MAP.B662E := 1;
+            Proc9_087F(MAP.W6638);
+            DATWIN.Proc4_0787(Queue^[MAP.W6638].AX, Queue^[MAP.W6638].AY,
+              @DATWIN.TState4(MAP.P6532^));
+            PMainKey9(MAP.P6532)^.Image.Refresh;
+            SOUND.Proc20_30B6(9);
+          end;
+        end;
+    end;
+  end
+  else if Shift = [ssAlt] then
+    if Key = $73 then
+    begin
+      Key := $FF;
+      Proc9_077A;
+    end;
+end;
+
+{ ADDRESS: MAIN 0x0009286b }
+procedure TFernseher.tvimageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+begin
+  Proc9_15E6(X, Y);
+end;
+
+{ ADDRESS: MAIN 0x0009287d }
+procedure TFernseher.tvimageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+begin
+  Proc9_1794(X, Y);
+end;
+
+{ ADDRESS: MAIN 0x0009288f }
+procedure TFernseher.tvleiimageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+begin
+  PTVDragStateView(Self)^.Dragging := 0;
+  if (X >= $10) and (X <= PTVDragStateView(Self)^.WindowWidth) and (Y >= 0) and (Y < $10) then
+  begin
+    PTVDragStateView(Self)^.Dragging := 1;
+    WinProcs.GetCursorPos(PTVDragStateView(Self)^.Anchor);
+    PTVDragStateView(Self)^.Anchor.X := PTVDragStateView(Self)^.Anchor.X - PTVDragStateView(Self)^.WindowLeft;
+    PTVDragStateView(Self)^.Anchor.Y := PTVDragStateView(Self)^.Anchor.Y - PTVDragStateView(Self)^.WindowTop;
+    if PTVDragStateView(Self)^.Collapsed = 0 then
+    begin
+      PTVDragStateView(Self)^.ExpandedHeight := PTVDragStateView(Self)^.WindowHeight;
+      Height := 16;
+    end;
+    PTVDragStateView(Self)^.Collapsed := Byte(ssDouble in Shift);
+  end
+  else
+    Proc9_1939(X, Y);
+end;
+
+{ ADDRESS: MAIN 0x00092922 }
+procedure TFernseher.tvleiimageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+begin
+  if PTVDragStateView(Self)^.Dragging <> 0 then
+  begin
+    if PTVDragStateView(Self)^.Collapsed = 0 then
+      Height := PTVDragStateView(Self)^.ExpandedHeight;
+  end
+  else
+    Proc9_1A4B(X, Y);
+end;
+
+{ ADDRESS: MAIN 0x00092955 }
+procedure TFernseher.tvleiimageMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
+begin
+  if PTVDragStateView(Self)^.Dragging <> 0 then
+    if ssLeft in Shift then
+    begin
+      WinProcs.GetCursorPos(PTVDragStateView(Self)^.Cursor);
+      Left := Integer(MinInt32(LongInt(Integer(MAP.W54FC) - Width),
+        MaxInt32(0, LongInt(PTVDragStateView(Self)^.Cursor.X - PTVDragStateView(Self)^.Anchor.X))));
+      Top := Integer(MinInt32(LongInt(Integer(MAP.W54FE) - Height),
+        MaxInt32(0, LongInt(PTVDragStateView(Self)^.Cursor.Y - PTVDragStateView(Self)^.Anchor.Y))));
+    end;
+end;
+
+{ ADDRESS: MAIN 0x000929e2 }
+procedure TFernseher.FormHide;
+begin
+  if MAP.B662C <> 0 then Proc9_034F;
+  Proc20_254F;
+  SetWaveOutputVolume(MAP.P6334);
+end;
+
 { ADDRESS: MAIN 0x00092a05 }
 procedure Proc9_2A05;
 begin
@@ -1247,7 +1417,7 @@ begin
   GFX.ReadGameCalendar(F);
   BAUFEN.Proc3_3E46(F);
   BAUFEN.Proc3_38FD(Seg(F), Ofs(F));
-  HAUS.Proc9_25EA(F);
+  MONITOR.Proc9_25EA(F);
   BACKGROU.Proc0_3B06(Seg(F), Ofs(F));
   DATWIN.ReadMainWindowState(F, PStateFile9(MAP.P6532)^);
   SOUND.Proc20_314C(Seg(F), Ofs(F));
@@ -1291,7 +1461,7 @@ begin
   GFX.WriteGameCalendar(F);
   BAUFEN.Proc3_3DD6(F);
   BAUFEN.Proc3_38F6(Seg(F), Ofs(F));
-  HAUS.Proc9_2524(F);
+  MONITOR.Proc9_2524(F);
   BACKGROU.Proc0_3AFF(Seg(F), Ofs(F));
   DATWIN.WriteMainWindowState(F, PStateFile9(MAP.P6532)^);
   SOUND.Proc20_3145(Seg(F), Ofs(F));
@@ -1758,175 +1928,6 @@ begin
     end;
     Root := Next;
   until Root = nil;
-end;
-
-{ ADDRESS: MAIN 0x000926b0 }
-procedure TFernseher.FormShow;
-begin
-end;
-
-{ ADDRESS: MAIN 0x000926f6 }
-procedure TFernseher.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
-type
-  TQueueEntry9 = packed record
-    Pad: array[0..$113] of Byte;
-    AX, AY, BX, BY: Word;
-  end;
-  TQueue9 = array[0..25] of TQueueEntry9;
-  PQueue9 = ^TQueue9;
-  TWords6670 = packed record Pad: Word; Value: LongInt; end;
-  PMainKey9 = ^TMainKey9;
-  TMainKey9 = packed record Pad: array[0..$183] of Byte; Image: TControl; end;
-var
-  Queue: PQueue9 absolute MAP.G663A;
-  Words: TWords6670 absolute MAP.Pad6670;
-{$F-}
-{ ADDRESS: MAIN 0x000926b7 }
-procedure StopTV;
-var
-  TV: TFernseher absolute MAP.G6628;
-begin
-  if MAP.B662C = 1 then
-  begin
-    Proc9_034F;
-    if MAP.B662D = 1 then
-    begin
-      TV.MediaPlayer2.Close;
-      Proc20_254F;
-      SetWaveOutputVolume(MAP.P6334);
-      MAP.B662D := 0;
-    end;
-  end;
-end;
-{$F+}
-begin
-  if (Shift = []) or (Shift = [ssShift]) then
-  begin
-    case Key of
-      $1B, $20:
-        begin
-          StopTV;
-          Proc9_077A;
-        end;
-      $25:
-        begin
-          StopTV;
-          if Integer(MAP.W6638) > 0 then
-            Dec(MAP.W6638)
-          else
-            MAP.W6638 := 0;
-          Words.Value := 3;
-          Proc9_087F(MAP.W6638);
-          SOUND.Proc20_30B6(9);
-        end;
-      $27:
-        begin
-          StopTV;
-          if Integer(MAP.W6638) < Integer(MAP.W6664) then
-            Inc(MAP.W6638)
-          else
-            MAP.W6638 := MAP.W6664;
-          Words.Value := 3;
-          Proc9_087F(MAP.W6638);
-          SOUND.Proc20_30B6(9);
-        end;
-      $D:
-        begin
-          StopTV;
-          if MAP.B662E = 1 then
-          begin
-            MAP.B662E := 0;
-            Proc9_087F(MAP.W6638);
-            DATWIN.Proc4_0787(Queue^[MAP.W6638].BX, Queue^[MAP.W6638].BY,
-              @DATWIN.TState4(MAP.P6532^));
-            PMainKey9(MAP.P6532)^.Image.Refresh;
-            SOUND.Proc20_30B6(9);
-          end
-          else
-          begin
-            MAP.B662E := 1;
-            Proc9_087F(MAP.W6638);
-            DATWIN.Proc4_0787(Queue^[MAP.W6638].AX, Queue^[MAP.W6638].AY,
-              @DATWIN.TState4(MAP.P6532^));
-            PMainKey9(MAP.P6532)^.Image.Refresh;
-            SOUND.Proc20_30B6(9);
-          end;
-        end;
-    end;
-  end
-  else if Shift = [ssAlt] then
-    if Key = $73 then
-    begin
-      Key := $FF;
-      Proc9_077A;
-    end;
-end;
-
-{ ADDRESS: MAIN 0x0009286b }
-procedure TFernseher.tvimageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-begin
-  Proc9_15E6(X, Y);
-end;
-
-{ ADDRESS: MAIN 0x0009287d }
-procedure TFernseher.tvimageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-begin
-  Proc9_1794(X, Y);
-end;
-
-{ ADDRESS: MAIN 0x0009288f }
-procedure TFernseher.tvleiimageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-begin
-  PTVDragStateView(Self)^.Dragging := 0;
-  if (X >= $10) and (X <= PTVDragStateView(Self)^.WindowWidth) and (Y >= 0) and (Y < $10) then
-  begin
-    PTVDragStateView(Self)^.Dragging := 1;
-    WinProcs.GetCursorPos(PTVDragStateView(Self)^.Anchor);
-    PTVDragStateView(Self)^.Anchor.X := PTVDragStateView(Self)^.Anchor.X - PTVDragStateView(Self)^.WindowLeft;
-    PTVDragStateView(Self)^.Anchor.Y := PTVDragStateView(Self)^.Anchor.Y - PTVDragStateView(Self)^.WindowTop;
-    if PTVDragStateView(Self)^.Collapsed = 0 then
-    begin
-      PTVDragStateView(Self)^.ExpandedHeight := PTVDragStateView(Self)^.WindowHeight;
-      Height := 16;
-    end;
-    PTVDragStateView(Self)^.Collapsed := Byte(ssDouble in Shift);
-  end
-  else
-    Proc9_1939(X, Y);
-end;
-
-{ ADDRESS: MAIN 0x00092922 }
-procedure TFernseher.tvleiimageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-begin
-  if PTVDragStateView(Self)^.Dragging <> 0 then
-  begin
-    if PTVDragStateView(Self)^.Collapsed = 0 then
-      Height := PTVDragStateView(Self)^.ExpandedHeight;
-  end
-  else
-    Proc9_1A4B(X, Y);
-end;
-
-{ ADDRESS: MAIN 0x00092955 }
-procedure TFernseher.tvleiimageMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
-begin
-  if PTVDragStateView(Self)^.Dragging <> 0 then
-    if ssLeft in Shift then
-    begin
-      WinProcs.GetCursorPos(PTVDragStateView(Self)^.Cursor);
-      Left := Integer(MinInt32(LongInt(Integer(MAP.W54FC) - Width),
-        MaxInt32(0, LongInt(PTVDragStateView(Self)^.Cursor.X - PTVDragStateView(Self)^.Anchor.X))));
-      Top := Integer(MinInt32(LongInt(Integer(MAP.W54FE) - Height),
-        MaxInt32(0, LongInt(PTVDragStateView(Self)^.Cursor.Y - PTVDragStateView(Self)^.Anchor.Y))));
-    end;
-end;
-
-{ ADDRESS: MAIN 0x000929e2 }
-procedure TFernseher.FormHide;
-begin
-  if MAP.B662C <> 0 then Proc9_034F;
-  Proc20_254F;
-  SetWaveOutputVolume(MAP.P6334);
 end;
 { Synthetic CallersInit9 reachability fragment omitted:
   not executed at unit init. Recovered procedure bodies are kept;

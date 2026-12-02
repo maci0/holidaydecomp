@@ -159,7 +159,7 @@ type
 
 implementation
 
-uses GELD, ABRECHNE, BAUFEN, DATWIN, GFX, HIGHSCOR, HAUS, SOUND, MAP, SEG24, DataVal;
+uses GELD, ABRECHNE, BAUFEN, DATWIN, GFX, HIGHSCOR, MONITOR, SOUND, MAP, SEG24, DataVal;
 
 { ADDRESS: MAIN 0x000d0180 }
 procedure TEndingResumeButton.Activate;
@@ -407,7 +407,7 @@ end;
 procedure Proc13_0F52;
 begin
   DATWIN.Proc4_24A0;
-  HAUS.Proc9_077A;
+  MONITOR.Proc9_077A;
   DATEN.Proc2_2970(14);
   Application.ProcessMessages;
   InitializeEndingWindow(PMovieState13(P)^);
@@ -427,7 +427,7 @@ begin
  R.FlagF8A:=DataVal.Pair005A[1];
  BAUFEN.StopMusicPlayback;
  PObj8(PSlot13(@MAP.TileAnchorB[$FC])^)^.Probe;
- HAUS.Proc9_077A;
+ MONITOR.Proc9_077A;
  DATEN.Proc2_2970(14);
  InitializeEndingWindow(R);
  TSchlussform(@R).Show;

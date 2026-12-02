@@ -23622,3 +23622,54 @@ Receipts: .scratch/monitor-order/receipt.json and
 Final validation: make check ran 444 tests in 407.253 seconds, with 443
 passing and one skipped. Ruff, metadata, status, forms and documentation
 checks pass. Receipt: .scratch/tv-drag-full-check.log.
+
+## 2026-12-02: Monitor unit identity and native callback placement
+
+The TV form unit is now MONITOR.PAS with the case-preserved Pascal identifier
+Monitor, replacing the working HAUS filename. The identifier is evidenced
+by TFernseher's native type information. It restores three missing bytes in
+the class prefix. Source callers, uses clauses, HOLIDAY.DPR, tooling, tests,
+form-documentation links and the current unit map use MONITOR. Historical
+findings and binding-history paths retain their original names.
+
+The generator places all eight TFernseher callback implementations between
+Proc9_25EA and Proc9_2A05. Their published names, bodies and parameter widths
+remain unchanged. StopTV remains nested in FormKeyDown. The existing managed
+writer moves all 47 active function bindings to MONITOR.PAS while retaining
+native identities, native extents and historical evidence. No stored byte
+verdict is promoted, and no new runtime root is added.
+
+A fresh compiler map independently identifies the MONITOR code scope. Its
+complete 445-byte class prefix equals the native prefix after resolving all
+49 internal far pointers symbolically, including both offset values and
+selector identities. The Monitor short string occurs once at its native
+location. All eight published-method offsets and all 57 discovered procedure
+entries now equal the reference. The entry regression retains the physical
+terminal difference: native TypInfo's final span is 102 bytes and the rebuilt
+span is 103, ending in CA 0C 00 instead of the stored CA 0C. No native tail
+byte or enlarged extent is invented.
+
+The canonical output equals the isolated ordering candidate. SHA-256:
+07343c68a532abf64d56429bef20a5971b3be8851ba44abf5a0558d9c6975186.
+The executable remains 830208 bytes. Window-16 coverage rises by 226 bytes
+to 529899/672992 (78.74%); same-offset agreement is 18842 bytes. Whole-file
+equality remains false. The twelve split save/load argument packets recorded
+in the preceding finding still need correction. Live TV behavior is unchecked.
+Receipts: .scratch/monitor-order/receipt.json,
+.scratch/monitor-build-final.log and .scratch/monitor-focused.log.
+
+An isolated follow-up groups each of the twelve empty serialization hooks'
+two Word parameters into one var StateFile: file parameter and passes F
+directly from the save/load routines. Their native empty bodies and four-byte
+cleanup remain unchanged. All twelve five-byte argument packets then agree,
+and no Monitor byte differs outside actual NE fixup fields over the reference's
+16016 stored bytes. The candidate still has one additional terminal zero.
+This probe is not canonical, not complete provider verification and not a raw
+byte verdict. Its SHA-256 is
+3b558cb51150a5c24176cb39aa27a278a60d569c1caa7a91fb6ebe3734a4f714.
+Receipt: .scratch/state-hook-params/receipt.json.
+
+Final validation: make check ran 445 tests in 454.113 seconds, with 444
+passing and one skipped. Ruff, metadata, status, forms and documentation
+checks pass. The renamed file is tracked before the repository ownership
+check. Receipt: .scratch/monitor-full-check-resumed.log.

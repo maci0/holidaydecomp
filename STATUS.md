@@ -22,8 +22,8 @@ Historical probe results have not been promoted into per-function verified verdi
 
 ## Current build measurement
 
-**529,673/672,992 bytes (78.70%)** overlap in exact 16-byte windows.
-Same-offset bytes: 18,859/672,992. Rebuild size: 830,208 bytes. Complete-file equality: **no**.
+**529,899/672,992 bytes (78.74%)** overlap in exact 16-byte windows.
+Same-offset bytes: 18,842/672,992. Rebuild size: 830,208 bytes. Complete-file equality: **no**.
 
 Matches can occur at different offsets. Source/input hashes and segment overlap are in [status.json](status.json).
 
@@ -43,7 +43,7 @@ Binary overlap includes library code, data and resources; it is **not a percenta
 | [GFX.PAS](src/main/GFX.PAS) | 91 | 0 |
 | [KOMPASS.PAS](src/main/KOMPASS.PAS) | 53 | 0 |
 | [HIGHSCOR.PAS](src/main/HIGHSCOR.PAS) | 70 | 2 |
-| [HAUS.PAS](src/main/HAUS.PAS) | 46 | 1 |
+| [MONITOR.PAS](src/main/MONITOR.PAS) | 46 | 1 |
 | [DARSTELL.PAS](src/main/DARSTELL.PAS) | 21 | 0 |
 | [START.PAS](src/main/START.PAS) | 36 | 2 |
 | [OPTION.PAS](src/main/OPTION.PAS) | 49 | 2 |

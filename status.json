@@ -1,6 +1,6 @@
 {
   "target": "main",
-  "source_sha256": "3a178459b21613b3ff3664c1ab3d95992c5c9c09110dda3b0e9280911681ca35",
+  "source_sha256": "c61aaf31dda912f4d1c197909eb4243fd5d90300ec3be51482efa4a8dd80d441",
   "source_files": 29,
   "procedures": {
     "candidate": 1240,
@@ -61,7 +61,7 @@
       "empty_stub": 2
     },
     {
-      "file": "src/main/HAUS.PAS",
+      "file": "src/main/MONITOR.PAS",
       "candidate": 46,
       "empty_stub": 1
     },
@@ -154,13 +154,13 @@
   "measurement": {
     "metric": "whole-file matching-window union",
     "window": 16,
-    "covered_bytes": 529673,
+    "covered_bytes": 529899,
     "reference_bytes": 672992,
-    "same_offset_bytes": 18859,
+    "same_offset_bytes": 18842,
     "rebuilt_bytes": 830208,
     "raw_exact": false,
     "reference_sha256": "dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07",
-    "rebuilt_sha256": "2e76d0c1e85539c9968ffede3ffa7c665c6dc2b510df536f2fbf490fb2fe4222",
+    "rebuilt_sha256": "07343c68a532abf64d56429bef20a5971b3be8851ba44abf5a0558d9c6975186",
     "segments": [
       {
         "index": 0,
@@ -210,7 +210,7 @@
       {
         "index": 9,
         "bytes": 16016,
-        "covered_bytes": 10727
+        "covered_bytes": 10875
       },
       {
         "index": 10,

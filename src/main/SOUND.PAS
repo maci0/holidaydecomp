@@ -106,8 +106,8 @@ var
 
 implementation
 
-uses BAUEN, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUFEN, DATWIN, GFX, HAUS, DARSTELL, SCHLUSS, GELD,
-  SEG15, ANIM, UEBERMAP, MAP, WinProcs;
+uses BAUEN, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUFEN, DATWIN, GFX, MONITOR, DARSTELL, SCHLUSS,
+  GELD, SEG15, ANIM, UEBERMAP, MAP, WinProcs;
 
 { Native WAVEMIX imports; function names are descriptive. }
 function WaveMixActivate(Session, Active: Word): Word; far;
@@ -741,13 +741,13 @@ begin
             end;
           3:
             case Delay of
-              119: HAUS.Proc9_0A54(4, Actor, 0, 0, 0, XY, False);
+              119: MONITOR.Proc9_0A54(4, Actor, 0, 0, 0, XY, False);
               118: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 60, 10, 0);
               0: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 60, 10, 1);
             end;
           1:
             case Delay of
-              9: HAUS.Proc9_0A54(23, Actor, Owner, 0, 0, XY, False);
+              9: MONITOR.Proc9_0A54(23, Actor, Owner, 0, 0, XY, False);
             end;
           2:
             case Delay of
@@ -762,7 +762,7 @@ begin
           5:
             case Delay of
               2: Delay := 1;
-              1: HAUS.Proc9_0A54(66, Actor, 0, 0, 0, XY, False);
+              1: MONITOR.Proc9_0A54(66, Actor, 0, 0, 0, XY, False);
             end;
           6:
             case Delay of
@@ -795,7 +795,7 @@ begin
                 54: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 160, 1, 0);
                 53: PActorRates20(G6F24)^.Rates[G5514^[X, Y]] :=
                   GFX.MinInt32(100, PActorRates20(G6F24)^.Rates[G5514^[X, Y]] + 50);
-                52: HAUS.Proc9_0A54(88, G5514^[X, Y], 0, 0, 0, XY, True);
+                52: MONITOR.Proc9_0A54(88, G5514^[X, Y], 0, 0, 0, XY, True);
                 2: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 160, 1, 1);
                 1: Proc20_0026(Y, X, 111);
               end;
@@ -813,7 +813,7 @@ begin
                 49: Proc20_10C6(Y, X);
                 43: PActorRates20(G6F24)^.Rates[G5514^[X, Y]] :=
                   GFX.MinInt32(100, PActorRates20(G6F24)^.Rates[G5514^[X, Y]] + 50);
-                42: HAUS.Proc9_0A54(87, G5514^[X, Y], 0, 0, 0, XY, True);
+                42: MONITOR.Proc9_0A54(87, G5514^[X, Y], 0, 0, 0, XY, True);
                 36: Proc20_10C6(Y, X);
                 30: Proc20_10C6(Y, X);
                 20: Proc20_10C6(Y, X);
@@ -829,7 +829,7 @@ begin
                 24: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 160, 1, 0);
                 23: PActorRates20(G6F24)^.Rates[G5514^[X, Y]] :=
                   GFX.MinInt32(100, PActorRates20(G6F24)^.Rates[G5514^[X, Y]] + 30);
-                20: HAUS.Proc9_0A54(89, G5514^[X, Y], 0, 0, 0, XY, True);
+                20: MONITOR.Proc9_0A54(89, G5514^[X, Y], 0, 0, 0, XY, True);
                 2: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 160, 1, 1);
                 1: Proc20_0026(Y, X, MapTileMid^[X, Y] - 2);
               end;
@@ -846,14 +846,14 @@ var
   XY: LongInt absolute X;
 begin
   case Kind of
-    0: HAUS.Proc9_0A54($21, Actor, G5514^[X, Y], 0, 0, XY, False);
+    0: MONITOR.Proc9_0A54($21, Actor, G5514^[X, Y], 0, 0, XY, False);
     3: SpawnActorAtPosition(MAP.PLong22(@X)^, 3);
     1: Proc20_1000(Y, X);
-    2: HAUS.Proc9_0A54($2F, Actor, G5514^[X, Y], 0, 0, XY, False);
-    4: HAUS.Proc9_0A54($30, Actor, G5514^[X, Y], 0, 0, XY, False);
+    2: MONITOR.Proc9_0A54($2F, Actor, G5514^[X, Y], 0, 0, XY, False);
+    4: MONITOR.Proc9_0A54($30, Actor, G5514^[X, Y], 0, 0, XY, False);
     5: begin end;
-    6: HAUS.Proc9_0A54($18, Actor, G5514^[X, Y], 0, 0, XY, False);
-    7: HAUS.Proc9_0A54($19, Actor, G5514^[X, Y], 0, 0, XY, False);
+    6: MONITOR.Proc9_0A54($18, Actor, G5514^[X, Y], 0, 0, XY, False);
+    7: MONITOR.Proc9_0A54($19, Actor, G5514^[X, Y], 0, 0, XY, False);
     8: Proc20_1000(Y, X);
   end;
 end;
@@ -875,15 +875,15 @@ begin
   PActorValues20(G6F24)^.Rates[Actor] :=
     GFX.MaxInt32(0, PActorValues20(G6F24)^.Rates[Actor] - 50);
   case Kind of
-    0: HAUS.Proc9_0A54($1B, Actor, G5514^[X, Y], 0, 0, XY, False);
-    3: HAUS.Proc9_0A54($20, Actor, G5514^[X, Y], 0, 0, XY, False);
-    1: HAUS.Proc9_0A54($1D, Actor, G5514^[X, Y], 0, 0, XY, False);
-    2: HAUS.Proc9_0A54($3E, Actor, G5514^[X, Y], 0, 0, XY, False);
-    4: HAUS.Proc9_0A54($3F, Actor, G5514^[X, Y], 0, 0, XY, False);
-    5: HAUS.Proc9_0A54($40, Actor, G5514^[X, Y], 0, 0, XY, False);
-    6: HAUS.Proc9_0A54($1E, Actor, G5514^[X, Y], 0, 0, XY, False);
-    7: HAUS.Proc9_0A54($1F, Actor, G5514^[X, Y], 0, 0, XY, False);
-    8: HAUS.Proc9_0A54($41, Actor, G5514^[X, Y], 0, 0, XY, False);
+    0: MONITOR.Proc9_0A54($1B, Actor, G5514^[X, Y], 0, 0, XY, False);
+    3: MONITOR.Proc9_0A54($20, Actor, G5514^[X, Y], 0, 0, XY, False);
+    1: MONITOR.Proc9_0A54($1D, Actor, G5514^[X, Y], 0, 0, XY, False);
+    2: MONITOR.Proc9_0A54($3E, Actor, G5514^[X, Y], 0, 0, XY, False);
+    4: MONITOR.Proc9_0A54($3F, Actor, G5514^[X, Y], 0, 0, XY, False);
+    5: MONITOR.Proc9_0A54($40, Actor, G5514^[X, Y], 0, 0, XY, False);
+    6: MONITOR.Proc9_0A54($1E, Actor, G5514^[X, Y], 0, 0, XY, False);
+    7: MONITOR.Proc9_0A54($1F, Actor, G5514^[X, Y], 0, 0, XY, False);
+    8: MONITOR.Proc9_0A54($41, Actor, G5514^[X, Y], 0, 0, XY, False);
   end;
 end;
 {$F+}
@@ -917,7 +917,7 @@ begin
   if Random(100) < 30 then
   begin
     if Random(100) < 50 then
-      HAUS.Proc9_0A54(28, Actor, G5514^[X, Y], 0, 0, XY, False)
+      MONITOR.Proc9_0A54(28, Actor, G5514^[X, Y], 0, 0, XY, False)
     else
       Proc20_1B31(Actor, Kind, Y, X);
   end
@@ -940,7 +940,7 @@ begin
       Inc(I);
     end;
     if not Done then
-      HAUS.Proc9_0A54(28, Actor, G5514^[X, Y], 0, 0, XY, False)
+      MONITOR.Proc9_0A54(28, Actor, G5514^[X, Y], 0, 0, XY, False)
     else
       Proc20_19D2(Actor, Kind, Y, X);
   end;

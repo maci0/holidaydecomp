@@ -12,6 +12,8 @@ The tracked tree contains reconstructed program units, form classes and support 
 
 Program segment zero is split into STATEIO, BACKGROU and DUMMY in this reconstruction. STATEIO owns the six early routines at 0243..1FCD; its filename is a reconstruction choice. The Backgrou and Dummy identifiers survive in native class RTTI. BACKGROU contains the background form and its preceding routines. DUMMY contains the dummy form, its show/hide helpers and the later grid queries. Grouping the free routines there reproduces native placement; it does not prove their original source ownership. Other units generally follow program segments. REACH, POOLS and TABLES remain isolated support and are unlinked from the program. DATAVAL supplies the initialized game-data backing; its loader is used only for compiler calibration. Generated data units are local build inputs, not reconstructed game logic.
 
+MONITOR.PAS uses the native `Monitor` unit identifier from TFernseher type information. Its eight callbacks precede the remaining file routines, restoring all 57 discovered procedure entries in segment nine. This does not establish original filesystem names or ownership of every free routine.
+
 Implementation dependencies place each native successor first, reproducing game code segments 0 through 24 while preserving interface dependencies and existing runtime roots. The native-recovery test checks fresh compiler map scopes and the shared BSS addresses. This ordering constraint does not establish original unit ownership.
 
 ## Generator and snapshots

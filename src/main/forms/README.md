@@ -19,7 +19,7 @@ See [form reconstruction](../../../docs/forms.md) for the build and evidence bou
 | [TEndeform](TEndeform.DFM) | [DATWIN.PAS](../DATWIN.PAS) | 1 | 6 |
 | [TKompassform](TKompassform.DFM) | [KOMPASS.PAS](../KOMPASS.PAS) | 1 | 4 |
 | [TDummyForm](TDummyForm.DFM) | [DUMMY.PAS](../DUMMY.PAS) | 1 | 1 |
-| [TFernseher](TFernseher.DFM) | [HAUS.PAS](../HAUS.PAS) | 5 | 8 |
+| [TFernseher](TFernseher.DFM) | [MONITOR.PAS](../MONITOR.PAS) | 5 | 8 |
 | [TStartform](TStartform.DFM) | [START.PAS](../START.PAS) | 1 | 4 |
 | [TLadenForm](TLadenForm.DFM) | [KOMPASS.PAS](../KOMPASS.PAS) | 1 | 3 |
 | [TOptionenform](TOptionenform.DFM) | [OPTION.PAS](../OPTION.PAS) | 1 | 7 |
@@ -159,14 +159,14 @@ See [form reconstruction](../../../docs/forms.md) for the build and evidence bou
 
 | Component | Event | Handler | Native address |
 | --- | --- | --- | --- |
-| `Fernseher` | `OnHide` | [FormHide](../HAUS.PAS) | `9:0x29E2` / `MAIN.0x000929e2` |
-| `Fernseher` | `OnKeyDown` | [FormKeyDown](../HAUS.PAS) | `9:0x26F6` / `MAIN.0x000926f6` |
-| `Fernseher` | `OnShow` | [FormShow](../HAUS.PAS) | `9:0x26B0` / `MAIN.0x000926b0` |
-| `tvimage` | `OnMouseDown` | [tvimageMouseDown](../HAUS.PAS) | `9:0x286B` / `MAIN.0x0009286b` |
-| `tvimage` | `OnMouseUp` | [tvimageMouseUp](../HAUS.PAS) | `9:0x287D` / `MAIN.0x0009287d` |
-| `tvleiimage` | `OnMouseDown` | [tvleiimageMouseDown](../HAUS.PAS) | `9:0x288F` / `MAIN.0x0009288f` |
-| `tvleiimage` | `OnMouseMove` | [tvleiimageMouseMove](../HAUS.PAS) | `9:0x2955` / `MAIN.0x00092955` |
-| `tvleiimage` | `OnMouseUp` | [tvleiimageMouseUp](../HAUS.PAS) | `9:0x2922` / `MAIN.0x00092922` |
+| `Fernseher` | `OnHide` | [FormHide](../MONITOR.PAS) | `9:0x29E2` / `MAIN.0x000929e2` |
+| `Fernseher` | `OnKeyDown` | [FormKeyDown](../MONITOR.PAS) | `9:0x26F6` / `MAIN.0x000926f6` |
+| `Fernseher` | `OnShow` | [FormShow](../MONITOR.PAS) | `9:0x26B0` / `MAIN.0x000926b0` |
+| `tvimage` | `OnMouseDown` | [tvimageMouseDown](../MONITOR.PAS) | `9:0x286B` / `MAIN.0x0009286b` |
+| `tvimage` | `OnMouseUp` | [tvimageMouseUp](../MONITOR.PAS) | `9:0x287D` / `MAIN.0x0009287d` |
+| `tvleiimage` | `OnMouseDown` | [tvleiimageMouseDown](../MONITOR.PAS) | `9:0x288F` / `MAIN.0x0009288f` |
+| `tvleiimage` | `OnMouseMove` | [tvleiimageMouseMove](../MONITOR.PAS) | `9:0x2955` / `MAIN.0x00092955` |
+| `tvleiimage` | `OnMouseUp` | [tvleiimageMouseUp](../MONITOR.PAS) | `9:0x2922` / `MAIN.0x00092922` |
 
 ## TStartform
 
