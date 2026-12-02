@@ -72,12 +72,12 @@ COMPILER_CONTROL_TYPES = {
     0x150A: ('DATWIN.TMainCompassToggle', 'TNativeMainCompassToggle'),
     0x152A: ('DATWIN.TMainCloseButton', 'TNativeMainCloseButton'),
     0x154E: ('DATWIN.TMainMinimizeButton', 'TNativeMainMinimizeButton'),
-    0x32A0: ('MENU.TMenuScrollBar', 'TNativeMenuScrollBar'),
-    0x32C8: ('MENU.TMenuPurchaseButton', 'TNativeMenuPurchaseButton'),
-    0x32EC: ('MENU.TMenuLocateButton', 'TNativeMenuLocateButton'),
-    0x3310: ('MENU.TMenuDecreaseButton', 'TNativeMenuDecreaseButton'),
-    0x3334: ('MENU.TMenuIncreaseButton', 'TNativeMenuIncreaseButton'),
-    0x3358: ('MENU.TMenuCloseButton', 'TNativeMenuCloseButton'),
+    0x32A0: ('UBERMENU.TMenuScrollBar', 'TNativeMenuScrollBar'),
+    0x32C8: ('UBERMENU.TMenuPurchaseButton', 'TNativeMenuPurchaseButton'),
+    0x32EC: ('UBERMENU.TMenuLocateButton', 'TNativeMenuLocateButton'),
+    0x3310: ('UBERMENU.TMenuDecreaseButton', 'TNativeMenuDecreaseButton'),
+    0x3334: ('UBERMENU.TMenuIncreaseButton', 'TNativeMenuIncreaseButton'),
+    0x3358: ('UBERMENU.TMenuCloseButton', 'TNativeMenuCloseButton'),
     0x178A: ('DATMENU.TFileList', 'TNativeFileList'),
     0x17AE: ('DATMENU.TFileListUpButton', 'TNativeFileListUpButton'),
     0x17D2: ('DATMENU.TFileListDownButton', 'TNativeFileListDownButton'),
@@ -220,37 +220,37 @@ CONTROL_VMTS = {
         'DATEN.TButtonCallbacks.HandleMouseUp',
     )),
     0x32A0: ('MenuScrollVMT', 62, (
-        'MENU.TMenuScrollBar.Activate', 'SEG24.TBitmapControl.Enable',
+        'UBERMENU.TMenuScrollBar.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'SEG24.TBitmapSlider.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TSliderCallbacks.OnArrowPress',
         'DATEN.TSliderCallbacks.OnRelease', 'DATEN.TSliderCallbacks.OnPageStep',
     )),
     0x32C8: ('MenuPurchaseButtonVMT', 278, (
-        'MENU.TMenuPurchaseButton.Activate', 'SEG24.TBitmapControl.Enable',
+        'UBERMENU.TMenuPurchaseButton.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp',
     )),
     0x32EC: ('MenuLocateButtonVMT', 278, (
-        'MENU.TMenuLocateButton.Activate', 'SEG24.TBitmapControl.Enable',
+        'UBERMENU.TMenuLocateButton.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp',
     )),
     0x3310: ('MenuDecreaseButtonVMT', 278, (
-        'MENU.TMenuDecreaseButton.Activate', 'SEG24.TBitmapControl.Enable',
+        'UBERMENU.TMenuDecreaseButton.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp',
     )),
     0x3334: ('MenuIncreaseButtonVMT', 278, (
-        'MENU.TMenuIncreaseButton.Activate', 'SEG24.TBitmapControl.Enable',
+        'UBERMENU.TMenuIncreaseButton.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp',
     )),
     0x3358: ('MenuCloseButtonVMT', 278, (
-        'MENU.TMenuCloseButton.Activate', 'SEG24.TBitmapControl.Enable',
+        'UBERMENU.TMenuCloseButton.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp',
@@ -1034,7 +1034,7 @@ def unit_source(image) -> tuple[str, int]:
         "  method pointers. Chunks 0 and 13 carry named pieces (PredPair/TblA/TblB)\n"
         "  plus zero-byte `absolute` aliases; typed-constant order is source order\n"
         "  with word alignment (round 660 probes). }\n\n"
-        "interface\n\nuses DUMMY, DATWIN, DATEN, SEG24, SCHLUSS, DATMENU, HIGHSCOR, WASNUN, PAUSE, HELP,\n  KOMPASS, START, OPTION, MENU, GELD, GFX, CREDIT;\n\n"
+        "interface\n\nuses DUMMY, DATWIN, DATEN, SEG24, SCHLUSS, DATMENU, HIGHSCOR, WASNUN, PAUSE, HELP,\n  KOMPASS, START, OPTION, UBERMENU, GELD, GFX, CREDIT;\n\n"
         "procedure LoadData;\n\n"
         "type\n"
         "  TByteSet = set of 0..255;\n  TOptionWords = packed record W0, W2: Word; end;\n"

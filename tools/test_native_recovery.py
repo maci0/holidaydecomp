@@ -389,9 +389,10 @@ def _linked_symbols():
                          'Proc1_1BF7', 'Proc1_4F64', 'Proc1_0512')),
             ('SEG15', ('Proc15_1B5E', 'Proc15_2178', 'Proc15_267E')),
             ('DARSTELL', ('RotateTileFrameIndex', 'RenderMapColumns')),
-            ('MENU', ('DrawMenuModeHeader', 'TMenuScrollBar.Activate', 'TMenuPurchaseButton.Activate',
+            ('UBERMENU', ('DrawMenuModeHeader', 'TMenuScrollBar.Activate', 'TMenuPurchaseButton.Activate',
                       'TMenuLocateButton.Activate', 'TMenuDecreaseButton.Activate',
                       'TMenuIncreaseButton.Activate', 'TMenuCloseButton.Activate')),
+            ('BAUFEN', ('TBaumenue.M2C71',)),
             ('AUKTION', ('TryConstructionAtCursor',)),
             ('OPTION', ('TOptionenform.ShowOptionsWindow', 'TOptionenform.CloseOptionsWindow', 'TOptionenform.LoadOptionsText', 'TOptionenform.InitializeOptionsWindow', 'TOptionenform.ReleaseOptionsBitmaps', 'UpdateMusicTrackEnabled', 'SelectMusicTrack', 'TOptionsSoundEffectsEnabledToggle.Activate', 'TOptionsNewsAudioEnabledToggle.Activate', 'TOptionsNewsCategory0EnabledToggle.Activate', 'TOptionsNewsCategory1EnabledToggle.Activate', 'TOptionsNewsCategory2EnabledToggle.Activate', 'TOptionsNewsCategory3EnabledToggle.Activate', 'TOptionsAutoFinanceDisplayToggle.Activate', 'TOptionsAuctionStartPromptToggle.Activate', 'TOptionsContextHintsEnabledToggle.Activate', 'TOptionsAnimationsEnabledToggle.Activate', 'TOptionsDifficultyLinkedToggle.Activate', 'TOptionsOwnershipOverlayToggle.Activate', 'TOptionsDamageOverlayToggle.Activate', 'TOptionsNoOverlayToggle.Activate', 'TOptionsMusicEnabledToggle.Activate', 'TOptionsTrack1EnabledToggle.Activate', 'TOptionsTrack2EnabledToggle.Activate', 'TOptionsTrack3EnabledToggle.Activate', 'TOptionsTrack4EnabledToggle.Activate', 'TOptionsTrack5EnabledToggle.Activate', 'TOptionsTrack6EnabledToggle.Activate', 'TOptionsTrack7EnabledToggle.Activate', 'TOptionsTrack1SelectionToggle.Activate', 'TOptionsTrack2SelectionToggle.Activate', 'TOptionsTrack3SelectionToggle.Activate', 'TOptionsTrack4SelectionToggle.Activate', 'TOptionsTrack5SelectionToggle.Activate', 'TOptionsTrack6SelectionToggle.Activate', 'TOptionsTrack7SelectionToggle.Activate', 'TOptionsMidiVolumeSlider.Activate', 'TOptionsWaveVolumeSlider.Activate', 'TOptionsAlternateWaveVolumeSlider.Activate', 'TOptionsGameSpeedSlider.Activate', 'TOptionsCloseButton.Activate', 'TOptionsDoneButton.Activate', 'TOptionsScoresButton.Activate', 'TOptionsCreditsButton.Activate')),
             ('BACKGROU', ('Proc0_21A0',)),
@@ -410,7 +411,7 @@ def _linked_symbols():
             ('SEG24', ('TBitmapList.Destroy',)),
             ('GELD', ('TFinanceMenuButton.Activate', 'TFinanceValueToggle.Activate',
                       'TFinanceBackgroundBitmapView.SelectBitmap')),
-            ('DATEN', ('AreMapTileLayersClear', 'IsRegionTileClear', 'IsClearType2Tile',
+            ('DATEN', ('WriteWindowStates', 'RestoreWindowStates', 'SetMappedModeFlag', 'AreMapTileLayersClear', 'IsRegionTileClear', 'IsClearType2Tile',
                        'FindClearRegionTileDistance', 'FindClearType2TileDistance', 'TButtonCallbacks.Draw', 'TButtonCallbacks.HandleMouseDown',
                        'TButtonCallbacks.HandleMouseUp', 'TSliderCallbacks.OnArrowPress',
                        'TSliderCallbacks.OnRelease', 'TSliderCallbacks.OnPageStep',
@@ -873,7 +874,7 @@ class NativeRecoveryTest(unittest.TestCase):
             self.assertEqual(packets[1], packets[0], method)
         self.assertTrue((ROOT / 'src/main/START.PAS').read_text().startswith('unit Start;'))
 
-    def test_native_form_units_restore_complete_segment_layout_and_call_bindings(self) -> None:
+    def test_native_units_restore_complete_segment_layout_and_call_bindings(self) -> None:
         import decompile
         import gen_tree
         from rebrew.metadata.functions import load_metadata
@@ -884,7 +885,7 @@ class NativeRecoveryTest(unittest.TestCase):
         sdk_units = {25: 'MPLAYER', 26: 'BUTTONS', 27: 'EXTCTRLS', 28: 'GRAPHICS',
                      29: 'CONTROLS', 30: 'FORMS', 31: 'CLASSES', 32: 'SYSUTILS', 33: 'SYSTEM'}
         checked_calls = 0
-        for segment in (6, 8):
+        for segment in (2, 6, 8):
             with self.subTest(segment=segment):
                 reference, actual = native.segments[segment].data, packaged.segments[segment].data
                 self.assertEqual(len(actual), len(reference))
@@ -905,7 +906,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     checked_calls += 1
                 self.assertEqual(bytes(v for at, v in enumerate(actual) if at not in fields),
                                  bytes(v for at, v in enumerate(reference) if at not in fields))
-        self.assertGreater(checked_calls, 400)
+        self.assertEqual(checked_calls, 1608)
         self.assertEqual(len(raw.segments[8].data), len(native.segments[8].data) + 1)
         self.assertEqual(raw.segments[8].data[-1], 0)
         for unit, cls, identifier, _end in gen_tree.SEGMENT8_FORM_UNITS:
@@ -913,6 +914,40 @@ class NativeRecoveryTest(unittest.TestCase):
             self.assertTrue(source.startswith('unit ' + identifier + ';'))
             self.assertIn(cls + ' = class(TForm)', source)
         self.assertEqual(len(decompile.discover(native.segments[8])), 72)
+
+    def test_window_state_pair_keeps_native_stream_order_and_near_calls(self) -> None:
+        import decompile
+        from rebrew.metadata.functions import load_metadata
+        native, raw = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        metadata = load_metadata(ROOT)
+        for name, start, size in (('WriteWindowStates', 0x0799, 318),
+                                   ('RestoreWindowStates', 0x08D7, 555)):
+            with self.subTest(routine=name):
+                self.assertEqual(symbols['DATEN.' + name], (2, start))
+                row = metadata['MAIN', 0x20000 + start]
+                self.assertEqual((row['symbol'], row['size']), (name, size))
+                self.assertEqual(next(f.size for f in decompile.discover(raw.segments[2])
+                                      if f.offset == start), size)
+                self.assertEqual(raw.segments[2].at(start + size - 3, 3), bytes.fromhex('c20400'))
+        self.assertEqual(raw.segments[2].at(0x08D7, 4), bytes.fromhex('c80c0000'))
+        expected_callers = None
+        for image in (native, raw):
+            callers = {0x0799: [], 0x08D7: []}
+            for function in decompile.discover(image.segments[2]):
+                for ins in decompile.procedure_body(image.segments[2], function):
+                    if ins.mnemonic == 'call' and ins.operands[0].imm in callers:
+                        callers[ins.operands[0].imm].append(ins.address)
+            self.assertEqual([len(sites) for sites in callers.values()], [1, 1])
+            if expected_callers is None:
+                expected_callers = callers
+            else:
+                self.assertEqual(callers, expected_callers)
+        self.assertEqual(len(decompile.discover(raw.segments[2])), 73)
+        self.assertEqual(len(native.segments[2].data), 16195)
+        self.assertEqual(len(raw.segments[2].data), 16196)
+        self.assertEqual(raw.segments[2].data[-1], 0)
+        self.assertTrue((ROOT / 'src/main/UBERMENU.PAS').read_text().startswith('unit ubermenu;'))
 
     def test_monitor_class_prefix_and_procedure_entries_keep_native_layout(self) -> None:
         import decompile
@@ -1892,7 +1927,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     providers.append(symbols[Path(row['file']).stem.upper() + '.' + row['symbol']])
                 self.assertEqual(_table_targets(rebuilt, base, count), providers)
         # The menu initializer must use the shared tables and the same native constructors.
-        owner, entry = symbols['MENU.InitializeMenu']
+        owner, entry = symbols['UBERMENU.InitializeMenu']
         size = next(f.size for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
         self.assertEqual(size, 1733)
         instructions = list(decompile.engine().disasm(rebuilt.segments[owner].at(entry, size), 0))
@@ -2057,7 +2092,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(decompile.internal_call_address_targets(native)[14, 0x01E8 + call.address],
                          (16, 0x0EA8))
         self.assertEqual(decompile.internal_call_address_targets(rebuilt)[owner, entry + call.address],
-                         symbols['MENU.ShowMenu'])
+                         symbols['UBERMENU.ShowMenu'])
         fields.update(range(call.address + 1, call.address + 5))
         self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
                          bytes(v for i, v in enumerate(reference) if i not in fields))
@@ -6513,8 +6548,8 @@ class NativeRecoveryTest(unittest.TestCase):
         file_owner = symbols['DATMENU.TFileList.Activate'][0]
         symbols.update({'DATMENU.TDateimenue.' + name: (file_owner, entry)
                         for name, entry in decompile.published_methods(rebuilt.segments[file_owner], 'TDateimenue')})
-        menu_owner = symbols['MENU.InitializeMenu'][0]
-        symbols.update({'MENU.Tumenuform.' + name: (menu_owner, entry)
+        menu_owner = symbols['UBERMENU.InitializeMenu'][0]
+        symbols.update({'UBERMENU.Tumenuform.' + name: (menu_owner, entry)
                         for name, entry in decompile.published_methods(rebuilt.segments[menu_owner], 'Tumenuform')})
         overview_owner = symbols['UEBERMAP.Proc23_1684'][0]
         symbols.update({'UEBERMAP.TUebersichtsmap2.' + name: (overview_owner, entry)
@@ -6557,7 +6592,7 @@ class NativeRecoveryTest(unittest.TestCase):
                  (13, 0x27A5, 646, 214, 'SCHLUSS.MergeRegions', []),
                  (15, 0x09F6, 778, 308, 'SEG15.UpdateCellRegionMembership', []),
                  (10, 0x0997, 1233, 424, 'DARSTELL.RotateTileKindAndFrame', []),
-                 (16, 0x31ED, 41, 14, 'MENU.PlaceSelectedConstructionLine', []),
+                 (16, 0x31ED, 41, 14, 'UBERMENU.PlaceSelectedConstructionLine', []),
                  (15, 0x2396, 744, 299, 'SEG15.TryPlaceConstructionLine', []),
                  (22, 0x53FE, 597, 227, 'MAP.TryLevelTerrainEdge', []),
                  (21, 0x1F44, 284, 98, 'BAUEN.TryPrepareQueuedBuildPosition', []),
@@ -6644,17 +6679,17 @@ class NativeRecoveryTest(unittest.TestCase):
                  (14, 0x0CBD, 50, 21, 'GELD.GetFinanceItemBackgroundDC', []),
                  (14, 0x1D1F, 460, 149, 'GELD.RefreshFinanceValueCaptions', ['_']),
                  (14, 0x1EEB, 84, 34, 'GELD.RedrawFinanceWindow', []),
-                 (16, 0x1C3B, 537, 173, 'MENU.Tumenuform.BildMouseDown', []),
-                 (16, 0x1E54, 196, 75, 'MENU.Tumenuform.BildMouseMove', []),
-                 (16, 0x1F18, 275, 92, 'MENU.Tumenuform.BildMouseUp', []),
-                 (16, 0x202B, 647, 217, 'MENU.Tumenuform.FormKeyDown', []),
-                 (16, 0x014C, 51, 17, 'MENU.TMenuPurchaseButton.Activate', []),
-                 (16, 0x017F, 51, 17, 'MENU.TMenuLocateButton.Activate', []),
-                 (16, 0x01B2, 131, 40, 'MENU.TMenuDecreaseButton.Activate', []),
-                 (16, 0x0235, 135, 42, 'MENU.TMenuIncreaseButton.Activate', []),
-                 (16, 0x02BC, 29, 12, 'MENU.TMenuCloseButton.Activate', []),
-                 (16, 0x0BE9, 16, 6, 'MENU.TMenuScrollBar.Activate', []),
-                 (16, 0x145F, 1733, 665, 'MENU.InitializeMenu',
+                 (16, 0x1C3B, 537, 173, 'UBERMENU.Tumenuform.BildMouseDown', []),
+                 (16, 0x1E54, 196, 75, 'UBERMENU.Tumenuform.BildMouseMove', []),
+                 (16, 0x1F18, 275, 92, 'UBERMENU.Tumenuform.BildMouseUp', []),
+                 (16, 0x202B, 647, 217, 'UBERMENU.Tumenuform.FormKeyDown', []),
+                 (16, 0x014C, 51, 17, 'UBERMENU.TMenuPurchaseButton.Activate', []),
+                 (16, 0x017F, 51, 17, 'UBERMENU.TMenuLocateButton.Activate', []),
+                 (16, 0x01B2, 131, 40, 'UBERMENU.TMenuDecreaseButton.Activate', []),
+                 (16, 0x0235, 135, 42, 'UBERMENU.TMenuIncreaseButton.Activate', []),
+                 (16, 0x02BC, 29, 12, 'UBERMENU.TMenuCloseButton.Activate', []),
+                 (16, 0x0BE9, 16, 6, 'UBERMENU.TMenuScrollBar.Activate', []),
+                 (16, 0x145F, 1733, 665, 'UBERMENU.InitializeMenu',
                   ['menu.bmp', 'menuscu.bmp', 'menuscup.bmp', 'menuscd.bmp', 'menuscdp.bmp',
                    'ibblnk.bmp', 'ibblnkpr.bmp', 'ibbrts.bmp', 'ibbrtspr.bmp', 'menuscli.bmp',
                    'menuscrl.bmp', 'menubu.bmp', 'menubupr.bmp', 'menuexit.bmp', 'menuexpr.bmp',
@@ -6782,7 +6817,7 @@ class NativeRecoveryTest(unittest.TestCase):
         totals = collections.Counter()
         for segment, offset, size, count, name, expected_literals in cases:
             with self.subTest(name=name):
-                bitmap_constructor = name in {'START.TStartScenarioModeButton.Activate', 'MENU.InitializeMenu', 'DATMENU.TDateimenue.FormShow', 'CREDIT.ShowCredits', 'OPTION.TOptionenform.InitializeOptionsWindow',
+                bitmap_constructor = name in {'START.TStartScenarioModeButton.Activate', 'UBERMENU.InitializeMenu', 'DATMENU.TDateimenue.FormShow', 'CREDIT.ShowCredits', 'OPTION.TOptionenform.InitializeOptionsWindow',
                                               'KOMPASS.TKompassform.InitializeCompass',
                                               'KOMPASS.TLadenForm.InitializeMapLoader', 'DATWIN.InitializeMainWindowControls', 'START.InitializeStartWindow', 'SCHLUSS.InitializeEndingWindow'}
                 owner, entry = symbols[name] if '.' in name else (form_owner, methods[name])

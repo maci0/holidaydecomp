@@ -181,7 +181,7 @@ type
 
 implementation
 
-uses SEG15, ABRECHNE, DATWIN, GFX, KOMPASS, MENU, SOUND, OPTION, WinProcs, MAP, DataVal;
+uses SEG15, ABRECHNE, DATWIN, GFX, KOMPASS, UBERMENU, SOUND, OPTION, WinProcs, MAP, DataVal;
 
 var
   FinanceModeTables: TFinanceModeTables absolute DataVal.Data3200;
@@ -189,7 +189,7 @@ var
 { ADDRESS: MAIN 0x000e01e8 }
 procedure TFinanceMenuButton.Activate;
 begin
-  MENU.ShowMenu(MENU.TMenuWindowState(GFX.PPtr6(@MAP.MenuWindowOffset)^^));
+  UBERMENU.ShowMenu(UBERMENU.TMenuWindowState(GFX.PPtr6(@MAP.MenuWindowOffset)^^));
 end;
 
 { ADDRESS: MAIN 0x000e01fc }

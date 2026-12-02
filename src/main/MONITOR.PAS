@@ -131,7 +131,7 @@ type
 implementation
 
 uses DARSTELL, STATEIO, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUFEN, DATWIN, AUKTION, GFX, KOMPASS,
-  DATMENU, HIGHSCOR, WASNUN, PAUSE, HELP, SCHLUSS, GELD, SEG15, MENU, ANIM, SOUND, BAUEN, MAP,
+  DATMENU, HIGHSCOR, WASNUN, PAUSE, HELP, SCHLUSS, GELD, SEG15, UBERMENU, ANIM, SOUND, BAUEN, MAP,
   UEBERMAP, DataVal, SEG24, OBJEKT, WinProcs;
 
 function FieldAddr9(P: PFar9): Pointer;
@@ -1422,7 +1422,7 @@ begin
   DATWIN.ReadMainWindowState(F, PStateFile9(MAP.P6532)^);
   SOUND.ReadStateHook(F);
   SEG15.Proc15_34AD(@F);
-  MENU.Proc16_3C6D(F);
+  UBERMENU.Proc16_3C6D(F);
   DATWIN.ReadStateHook(F);
   UEBERMAP.ReadOverviewWindowState(F, UEBERMAP.TOver23(MAP.G723A^));
   SOUND.Proc20_23C9(F);
@@ -1466,7 +1466,7 @@ begin
   DATWIN.WriteMainWindowState(F, PStateFile9(MAP.P6532)^);
   SOUND.WriteStateHook(F);
   SEG15.Proc15_33E5(@F);
-  MENU.Proc16_3C3C(F);
+  UBERMENU.Proc16_3C3C(F);
   DATWIN.WriteStateHook(F);
   UEBERMAP.WriteOverviewWindowState(F, POver23(MAP.G723A)^);
   SOUND.Proc20_232F(F);

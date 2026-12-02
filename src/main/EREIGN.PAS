@@ -41,7 +41,7 @@ procedure AdvanceEventActors;
 
 implementation
 
-uses OBJEKT, BACKGROU, DUMMY, BAUFEN, GFX, DARSTELL, SEG15, MENU, ANIM, SOUND, MAP;
+uses OBJEKT, BACKGROU, DUMMY, BAUFEN, GFX, DARSTELL, SEG15, UBERMENU, ANIM, SOUND, MAP;
 
 { ADDRESS: MAIN 0x00120014 }
 procedure UpdateConstructionPreview;
@@ -99,7 +99,7 @@ begin
         if StartX < Endpoint.X then
         begin
           I := StartX;
-          while (MENU.Proc16_2831(I, StartY) = True) and (I <= Endpoint.X) do
+          while (UBERMENU.Proc16_2831(I, StartY) = True) and (I <= Endpoint.X) do
           begin
             if (DUMMY.Proc0_3DC9(I, StartY) = $FF) or (DUMMY.Proc0_3DC9(I, StartY) = $C) then
             begin
@@ -124,7 +124,7 @@ begin
         else
         begin
           I := StartX;
-          while (MENU.Proc16_2831(I, StartY) = True) and (I >= Endpoint.X) do
+          while (UBERMENU.Proc16_2831(I, StartY) = True) and (I >= Endpoint.X) do
           begin
             if (DUMMY.Proc0_3DC9(I, StartY) = $FF) or (DUMMY.Proc0_3DC9(I, StartY) = $C) then
             begin
@@ -152,7 +152,7 @@ begin
         if StartY < Endpoint.Y then
         begin
           J := StartY;
-          while (MENU.Proc16_2831(StartX, J) = True) and (J <= Endpoint.Y) do
+          while (UBERMENU.Proc16_2831(StartX, J) = True) and (J <= Endpoint.Y) do
           begin
             if (DUMMY.Proc0_3DC9(StartX, J) = $FF) or (DUMMY.Proc0_3DC9(StartX, J) = $C) then
             begin
@@ -177,7 +177,7 @@ begin
         else
         begin
           J := StartY;
-          while (MENU.Proc16_2831(StartX, J) = True) and (J >= Endpoint.Y) do
+          while (UBERMENU.Proc16_2831(StartX, J) = True) and (J >= Endpoint.Y) do
           begin
             if (DUMMY.Proc0_3DC9(StartX, J) = $FF) or (DUMMY.Proc0_3DC9(StartX, J) = $C) then
             begin
@@ -208,7 +208,7 @@ begin
         if StartX < Endpoint.X then
         begin
           I := StartX;
-          while (MENU.Proc16_2A82(I, StartY) = True) and (I <= Endpoint.X) do
+          while (UBERMENU.Proc16_2A82(I, StartY) = True) and (I <= Endpoint.X) do
           begin
             N := Preview.Count + 1;
             PActors0014(MAP.Slots)^[N].W0 := I;
@@ -230,7 +230,7 @@ begin
         else
         begin
           I := StartX;
-          while (MENU.Proc16_2A82(I, StartY) = True) and (I >= Endpoint.X) do
+          while (UBERMENU.Proc16_2A82(I, StartY) = True) and (I >= Endpoint.X) do
           begin
             N := Preview.Count + 1;
             PActors0014(MAP.Slots)^[N].W0 := I;
@@ -255,7 +255,7 @@ begin
         if StartY < Endpoint.Y then
         begin
           J := StartY;
-          while (MENU.Proc16_2A82(StartX, J) = True) and (J <= Endpoint.Y) do
+          while (UBERMENU.Proc16_2A82(StartX, J) = True) and (J <= Endpoint.Y) do
           begin
             N := Preview.Count + 1;
             PActors0014(MAP.Slots)^[N].W0 := StartX;
@@ -277,7 +277,7 @@ begin
         else
         begin
           J := StartY;
-          while (MENU.Proc16_2A82(StartX, J) = True) and (J >= Endpoint.Y) do
+          while (UBERMENU.Proc16_2A82(StartX, J) = True) and (J >= Endpoint.Y) do
           begin
             N := Preview.Count + 1;
             PActors0014(MAP.Slots)^[N].W0 := StartX;
@@ -329,7 +329,7 @@ begin
       PreviewKind := 0;
       if GFX.IsValidPackedMapPoint(MAP.PLong22(@Origin.X)^) then
       begin
-        if (MENU.Proc16_2A82(Origin.X, Origin.Y) or MENU.Proc16_29D8(Origin.X, Origin.Y)) and
+        if (UBERMENU.Proc16_2A82(Origin.X, Origin.Y) or UBERMENU.Proc16_29D8(Origin.X, Origin.Y)) and
            not (SEG15.Proc15_0191(1) < Money.Amount) then
         begin
           if (MAP.MapTileA^[Origin.X, Origin.Y] >= $37) and

@@ -24231,3 +24231,89 @@ from the optimizer's chained records. Logs and receipts are
 .scratch/native-form-units/control-link-semantics.json. The remaining start
 layout, other modules, whole-file headers and live behavior remain outside
 this bounded equality claim.
+
+
+## Native data-unit order and window-state recovery (2026-12-02)
+
+Sorting the existing DATEN definitions by managed native address first isolates
+the data unit's code-size difference. Both images have 73 discovered
+procedures. RestoreWindowStates at 2:08D7 was 567 bytes against 555 native;
+the only other size difference is the raw link's final allocation-tail zero.
+The twelve extra bytes came from copying the window reference through AX/DX,
+two redundant receiver reloads in the geometry clamp, and the pointer-value
+setup for the menu hide call. A single TForm with-scope over the native
+seventeen-entry window table and the evidenced menu-pointer address packet
+recover the complete 555-byte procedure and its twelve-byte frame. Preserve
+the four unused frame bytes and the six field transfers, skip guards, clamp
+arithmetic, visibility side effects and raw enabled byte.
+
+The temporary MENU unit name collided with TForm.Menu in that with-scope.
+Native class RTTI already identifies the unit as ubermenu. Rename the tracked
+source to UBERMENU.PAS, retain that observed identifier spelling, update callers,
+control VMT providers, tests and generated links, and move 33 function file
+bindings through the locked metadata writer. Native addresses, extents,
+existing symbols and histories survive those file-only moves. The old source
+is retained in Git history and a local baseline copy; no media is removed.
+
+Name the paired private routines WriteWindowStates (2:0799, 318 bytes) and
+RestoreWindowStates (2:08D7, 555 bytes). Their file parameters, geometry/flag
+locals and local views now describe their evidenced roles. The guarded metadata
+rebinds preserve both native identities and extents. The near ABI remains
+unchanged, including RET 4. Pure naming changes produce the same raw and
+packaged hashes as the isolated unnamed candidate. The complete pair, native
+frame, tail and both near-call sites have a focused regression.
+
+One remaining non-call byte was the low-bound branch in 2:2B60. The case form
+sent values below nine through another comparison. Constant-set membership
+in [9..15,17..20] reproduces the native early fallback and the full 100-byte
+body. Boolean factoring, reversed ranges, signed selectors, explicit default
+ranges, labels and alternate byte views were rejected and retained as probes.
+The dated February DCC checksum
+44cb0693dc9d699324e11a3ea01915cd964fc97145433836043392899d125687
+produces the identical pre-membership raw executable hash
+9625626bc4cf451a2a570c4d48397a920a27cea1fcea8081bcc309afe13c1115
+with the same current SDK inputs. That experiment uses the existing container
+and a pristine dated compiler; it changes no project pins or stock libraries.
+
+The expanded call audit also corrects three earlier accepted bindings. The
+mapped mode helper must call 2:2AC7, which writes one, rather than 2:2ADE,
+which writes zero. It is now SetMappedModeFlag (2:2B4C, 20 bytes). The full
+button-strip refresh must call DARSTELL 10:0074 with index 23, followed by the
+per-mode redraw; it is now RedrawModeButtons (2:2B3B, 17 bytes). Finally the
+music-disabled restart branch calls stock TMediaPlayer.Stop at 25:1EE2,
+whose command is MCI_STOP (808 hex), followed by Close. Rewind at 25:29AB uses
+MCI_SEEK (807 hex) and was the wrong provider. These findings supersede the
+callee claims in the older logical-mode and restart notes. Native identities
+and extents remain unchanged; all caller edits remain ordinary Pascal.
+
+The focused tests verify 1608 internal calls across segments two, six and
+eight, resolving game providers through their managed native identities and
+fresh compiler symbols, and stock targets through their compiler unit scopes.
+All 42102 stored bytes outside those call operands agree at native offsets.
+Segment two has its native stored length of 16195 bytes and all 73 procedure
+entries at native offsets. Its remaining 120 differing bytes are solely call
+operands into other layouts. Segment six has 46 such differing bytes and
+segment eight has 16. The control payload remains separately literal-native.
+No Pascal per-function byte verdict is recorded.
+
+Final raw SHA-256 is
+efc78f0bb736eaf048179eb26509ff107f249f3f7ce47cee2cbdee83103be99c;
+stock W8LOSS SHA-256 is
+9fde2d321582b5029e34d2a2e3d6a3325f50d3f9f14e98969bc16db9ef759019.
+Matching 16-byte-window coverage is 632056/672992 (93.92%). The packaged file
+is 673008 bytes, sixteen larger than the reference. Same-position agreement
+is 99379 bytes; moving code changes this metric independently of recovered
+native segment layout. Whole-file equality and live behavior remain unmet.
+Probes, source baselines, metadata previews, maps and receipts remain under
+.scratch/data-unit-order/, including final-scope.json and focused-corrected.log.
+
+Final combined validation: make check runs 459 tests in 282.061 seconds with
+458 passing and one existing skip. Ruff, metadata, status, forms and docs checks
+pass. Source and raw/packaged hashes remain unchanged throughout the gate.
+The bounded stock Stop audit separately verifies all 208 bytes outside the
+three checked call fields, both direct targets, MMSYSTEM ordinal 701 and the
+808-hex command. Logs and receipts are .scratch/data-unit-order/full-check.log,
+.scratch/data-unit-order/check-inputs.json, .scratch/data-unit-order/lint.json
+and .scratch/data-unit-order/stop-provider.json. The remaining callee layouts,
+whole-file headers, other executables/DLLs and live Windows behavior remain
+outside this bounded claim.

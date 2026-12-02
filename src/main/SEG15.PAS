@@ -41,7 +41,7 @@ procedure Proc15_34AD(P: Pointer);
 
 implementation
 
-uses MENU, DATEN, BAUFEN, GFX, DARSTELL, SCHLUSS, GELD, ANIM, EREIGN, SOUND, MAP, UEBERMAP,
+uses UBERMENU, DATEN, BAUFEN, GFX, DARSTELL, SCHLUSS, GELD, ANIM, EREIGN, SOUND, MAP, UEBERMAP,
   DataVal;
 
 { ADDRESS: MAIN 0x000f0002 }
@@ -1016,7 +1016,7 @@ begin
   DARSTELL.Proc10_21F9(X,Y,PShapes(MAP.Sel10Board)^[Kind].W6,PShapes(MAP.Sel10Board)^[Kind].W8);
   UEBERMAP.RefreshOverviewModes1To4Area(
     X,Y,PShapes(MAP.Sel10Board)^[Kind].W6,PShapes(MAP.Sel10Board)^[Kind].W8,@PByte(MAP.G723A)^);
-  MENU.RefreshMenu;
+  UBERMENU.RefreshMenu;
  end;
 end;
 {$F+}
@@ -1108,7 +1108,7 @@ begin
      R2)+1)>Proc15_0191(1)) then
   begin GFX.ShowStatusMessage($E);MAP.G634C:=0;end
   else
-   if MENU.TryPlaceOwnedTileLine(Actor,Byte(R1),Byte(C1),Byte(R2),Byte(C2),R,C,Count) then
+   if UBERMENU.TryPlaceOwnedTileLine(Actor,Byte(R1),Byte(C1),Byte(R2),Byte(C2),R,C,Count) then
    begin
     TryPlaceConstructionLine:=True;
     Proc15_2178(R1,C1,R,C);
@@ -1347,7 +1347,7 @@ begin
        end;
       end
       else MAP.Proc22_3199(Byte(Pos.X),Byte(Pos.Y));
-      MENU.Proc16_302A(Pos.X,Pos.Y);
+      UBERMENU.Proc16_302A(Pos.X,Pos.Y);
       DARSTELL.Proc10_264D(Pos.X-1,Pos.Y-1,Pos.X+1,Pos.Y+1);
       UEBERMAP.RefreshOverviewRemovalArea(Pos.X-1,Pos.Y-1,Pos.X+1,Pos.Y+1,@PByte(MAP.G723A)^);
       ANIM.Proc17_6C5A(Pos.Y,Pos.X);
@@ -1387,7 +1387,7 @@ begin
        Inc(C0);
       end;
      end;
-     Proc15_276F(Pos.Y,Pos.X);MENU.Proc16_302A(First.X,First.Y);MENU.Proc16_302A(R0,C0);
+     Proc15_276F(Pos.Y,Pos.X);UBERMENU.Proc16_302A(First.X,First.Y);UBERMENU.Proc16_302A(R0,C0);
      DARSTELL.Proc10_264D(SmallInt(GFX.MinInt32(First.X,R0)-1),SmallInt(GFX.MinInt32(First.Y,C0)-1),
       SmallInt(GFX.MaxInt32(First.X,R0)+1),SmallInt(GFX.MaxInt32(First.Y,C0)+1));
      UEBERMAP.RefreshOverviewRemovalArea(SmallInt(GFX.MinInt32(First.X,R0)-1),SmallInt(GFX.MinInt32(First.Y,C0)-1),

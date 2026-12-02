@@ -35,6 +35,13 @@ order and stock start-form SDK providers restore its complete stored control
 payload and relocation records; the [control recovery finding](findings.md#native-control-layout-and-start-sdk-calls-2026-12-02)
 owns that evidence and its limits. START uses the observed `Start` identifier.
 
+UBERMENU.PAS restores the observed `ubermenu` identifier for Tumenuform. Its
+previous working name MENU collided with the VCL Menu property inside the
+native window-state reader's with-scope. DATEN now emits its procedures in
+native order and names the paired stream operations WriteWindowStates and
+RestoreWindowStates. The [window-state recovery finding](findings.md#native-data-unit-order-and-window-state-recovery-2026-12-02)
+records the native frame, menu file move, call corrections and comparison scope.
+
 Implementation dependencies place each native successor first, reproducing game code segments 0 through 24 while preserving interface dependencies and existing runtime roots. The native-recovery test checks fresh compiler map scopes and the shared BSS addresses. This ordering constraint does not establish original unit ownership.
 
 ## Generator and snapshots

@@ -56,9 +56,12 @@ type
   end;
   PRegionStatistics = ^TRegionStatistics;
   PWord2 = ^Word;
-function Proc2_1D62(N: LongInt): LongInt;
-function Proc2_1E05(N: LongInt): LongInt;
 procedure Kick2_2;
+procedure Refresh2_2;
+procedure Stub2B5A;
+procedure Stub2CB6;
+procedure Stub2E9F;
+procedure StubFFFF74;
 procedure Proc2_0414;
 procedure Proc2_064A;
 procedure Proc2_0765;
@@ -74,6 +77,8 @@ procedure PurchaseItem(Item: Pointer; Actor: Byte);
 procedure Proc2_19F1(A0: Pointer; A1: Byte);
 function Proc2_1AE2(N: LongInt;Kind: Byte): LongInt;
 function Proc2_1C86(A0: LongInt): LongInt;
+function Proc2_1D62(N: LongInt): LongInt;
+function Proc2_1E05(N: LongInt): LongInt;
 function FindClearRegionTileDistance(MaxRadius, Top, Left, Bottom, Right: SmallInt; FoundRow, FoundColumn: PWord2): Word;
 function FindClearType2TileDistance(MaxRadius, Top, Left, Bottom, Right: SmallInt; FoundRow, FoundColumn: PWord2): Word;
 function AddRegionStatistics(Left, Right: TRegionStatistics): TRegionStatistics;
@@ -91,7 +96,7 @@ procedure Proc2_2A5A;
 procedure Proc2_2AC7(A0: ShortInt);
 procedure Proc2_2ADE(A0: ShortInt);
 procedure Proc2_2AF5;
-procedure Proc2_2B3B;
+procedure RedrawModeButtons;
 procedure Proc2_2B60;
 procedure Proc2_2BC4(A0: Byte);
 procedure Proc2_2C20;
@@ -106,53 +111,40 @@ procedure Proc2_3AB4;
 procedure Proc2_3E75;
 procedure Proc2_3E8A(var A0: file);
 procedure Proc2_3EE7(var A0: file);
-procedure Refresh2_2;
-procedure Stub2B5A;
-procedure Stub2CB6;
-procedure Stub2E9F;
-procedure StubFFFF74;
 
 
 implementation
 
 uses BAUFEN, BACKGROU, DUMMY, ABRECHNE, DATWIN, AUKTION, GFX, KOMPASS, DATMENU, HIGHSCOR, WASNUN,
-  PAUSE, HELP, MONITOR, DARSTELL, START, OPTION, SCHLUSS, GELD, SEG15, MENU, ANIM, SOUND, MAP,
+  PAUSE, HELP, MONITOR, DARSTELL, START, OPTION, SCHLUSS, GELD, SEG15, UBERMENU, ANIM, SOUND, MAP,
   UEBERMAP, DataVal;
-
-{ ADDRESS: MAIN 0x00021d62 }
-function Proc2_1D62(N: LongInt): LongInt;
-begin
-  if N < 80 then
-    Proc2_1D62 := N + 4
-  else if N < 200 then
-    Proc2_1D62 := N + 8
-  else if N < 400 then
-    Proc2_1D62 := N + 20
-  else if N <= 1560 then
-    Proc2_1D62 := N + 40
-  else
-    Proc2_1D62 := 1600;
-end;
-
-{ ADDRESS: MAIN 0x00021e05 }
-function Proc2_1E05(N: LongInt): LongInt;
-begin
-  if N > 400 then
-    Proc2_1E05 := N - 40
-  else if N > 200 then
-    Proc2_1E05 := N - 20
-  else if N > 80 then
-    Proc2_1E05 := N - 8
-  else if N >= 4 then
-    Proc2_1E05 := N - 4
-  else
-    Proc2_1E05 := 0;
-end;
 
 procedure Kick2_2;
 begin
   StubFFFF74;
   Stub2B5A;
+end;
+
+procedure Refresh2_2;
+begin
+  Stub2E9F;
+  Stub2CB6;
+end;
+
+procedure Stub2B5A;
+begin
+end;
+
+procedure Stub2CB6;
+begin
+end;
+
+procedure Stub2E9F;
+begin
+end;
+
+procedure StubFFFF74;
+begin
 end;
 
 {$F-}
@@ -323,34 +315,34 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00020799 }
-procedure Proc2_0799(var A0:file);
-type TFields=packed record
+procedure WriteWindowStates(var StateFile:file);
+type TWindowStateView=packed record
  Pad:array[0..$1D]of Byte;
  Left,Top,Width,Height:Integer;
  Pad26:array[0..2]of Byte;
  Visible,Enabled:Byte;
- end;PFields=^TFields;
- TControlTable2=array[0..16]of PFields;PControlTable2=^TControlTable2;
-var I:ShortInt;W:Integer;B:Byte;
+ end;PWindowStateView=^TWindowStateView;
+ TWindowStateTable=array[0..16]of PWindowStateView;PWindowStateTable=^TWindowStateTable;
+var WindowIndex:ShortInt;GeometryValue:Integer;SavedFlag:Byte;
 begin
- for I:=0 to 16 do
-  if I<>2 then
+ for WindowIndex:=0 to 16 do
+  if WindowIndex<>2 then
   begin
-   with PControlTable2(@MAP.Pad645A[$12])^[I]^ do
+   with PWindowStateTable(@MAP.Pad645A[$12])^[WindowIndex]^ do
    begin
-   W:=0;B:=0;
-   if(I<>11)and(I<>10)then W:=Top;
-   {$I-} BlockWrite(A0,W,2); {$I+}
-   if(I<>11)and(I<>10)then W:=Left;
-   {$I-} BlockWrite(A0,W,2); {$I+}
-   if(I<>11)and(I<>10)then W:=Width;
-   {$I-} BlockWrite(A0,W,2); {$I+}
-   if(I<>11)and(I<>10)then W:=Height;
-   {$I-} BlockWrite(A0,W,2); {$I+}
-   if(I<>11)and(I<>10)then B:=Visible;
-   {$I-} BlockWrite(A0,B,1); {$I+}
-   if(I<>11)and(I<>10)then B:=Enabled;
-   {$I-} BlockWrite(A0,B,1); {$I+}
+   GeometryValue:=0;SavedFlag:=0;
+   if(WindowIndex<>11)and(WindowIndex<>10)then GeometryValue:=Top;
+   {$I-} BlockWrite(StateFile,GeometryValue,2); {$I+}
+   if(WindowIndex<>11)and(WindowIndex<>10)then GeometryValue:=Left;
+   {$I-} BlockWrite(StateFile,GeometryValue,2); {$I+}
+   if(WindowIndex<>11)and(WindowIndex<>10)then GeometryValue:=Width;
+   {$I-} BlockWrite(StateFile,GeometryValue,2); {$I+}
+   if(WindowIndex<>11)and(WindowIndex<>10)then GeometryValue:=Height;
+   {$I-} BlockWrite(StateFile,GeometryValue,2); {$I+}
+   if(WindowIndex<>11)and(WindowIndex<>10)then SavedFlag:=Visible;
+   {$I-} BlockWrite(StateFile,SavedFlag,1); {$I+}
+   if(WindowIndex<>11)and(WindowIndex<>10)then SavedFlag:=Enabled;
+   {$I-} BlockWrite(StateFile,SavedFlag,1); {$I+}
    end;
   end;
 end;
@@ -358,45 +350,47 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000208d7 }
-procedure Proc2_08D7(var A0:file);
+procedure RestoreWindowStates(var StateFile:file);
 type
- TForms2=array[0..16]of TForm;PForms2=^TForms2;
- PPointer2=^Pointer;
-var I:ShortInt;B:Byte;W:Integer;Unused:Pointer;F:TForm;
+ TStateWindows=array[0..16]of TForm;PStateWindows=^TStateWindows;
+ PWindowPointer=^Pointer;
+var WindowIndex:ShortInt;SavedFlag:Byte;GeometryValue:Integer;UnusedSlot:Pointer;
 begin
- for I:=0 to 16 do
-  if I<>2 then
+ for WindowIndex:=0 to 16 do
+  if WindowIndex<>2 then
   begin
-   F:=PForms2(@MAP.Pad645A[$12])^[I];
-   {$I-} BlockRead(A0,W,2); {$I+}
-   if not(I in DataVal.D148E) then F.Top:=W;
-   {$I-} BlockRead(A0,W,2); {$I+}
-   if not(I in DataVal.D148E) then F.Left:=W;
-   {$I-} BlockRead(A0,W,2); {$I+}
-   if not(I in DataVal.D148E) then F.Width:=W;
-   {$I-} BlockRead(A0,W,2); {$I+}
-   if not(I in DataVal.D148E) then F.Height:=W;
-   if(I<>11)and(I<>10)then
+   with PStateWindows(@MAP.Pad645A[$12])^[WindowIndex] do
    begin
-    F.Top:=GFX.MinInt32(LongInt(F.Top),LongInt(Integer(MAP.W54FE))-
-      GFX.MaxInt32(LongInt(F.Height),16));
-    F.Left:=GFX.MinInt32(LongInt(F.Left),LongInt(Integer(MAP.W54FC)-F.Width));
+   {$I-} BlockRead(StateFile,GeometryValue,2); {$I+}
+   if not(WindowIndex in DataVal.D148E) then Top:=GeometryValue;
+   {$I-} BlockRead(StateFile,GeometryValue,2); {$I+}
+   if not(WindowIndex in DataVal.D148E) then Left:=GeometryValue;
+   {$I-} BlockRead(StateFile,GeometryValue,2); {$I+}
+   if not(WindowIndex in DataVal.D148E) then Width:=GeometryValue;
+   {$I-} BlockRead(StateFile,GeometryValue,2); {$I+}
+   if not(WindowIndex in DataVal.D148E) then Height:=GeometryValue;
+   if(WindowIndex<>11)and(WindowIndex<>10)then
+   begin
+    Top:=GFX.MinInt32(LongInt(Top),LongInt(Integer(MAP.W54FE))-
+      GFX.MaxInt32(LongInt(Height),16));
+    Left:=GFX.MinInt32(LongInt(Left),LongInt(Integer(MAP.W54FC)-Width));
    end;
-   {$I-} BlockRead(A0,B,1); {$I+}
-   if(I<>11)and(I<>10)then
-    if(B<>0)and(I<>2)and(I<>9)and(I<>15)then F.Show
-    else if I=15 then
+   {$I-} BlockRead(StateFile,SavedFlag,1); {$I+}
+   if(WindowIndex<>11)and(WindowIndex<>10)then
+    if(SavedFlag<>0)and(WindowIndex<>2)and(WindowIndex<>9)and(WindowIndex<>15)then Show
+    else if WindowIndex=15 then
     begin
-     if F.Visible then
+     if Visible then
      begin
-      MENU.HideMenu(PPointer2(@MAP.MenuWindowOffset)^);
-      MENU.ReleaseMenuResources(@Byte(PPointer2(@MAP.MenuWindowOffset)^^));
+      UBERMENU.HideMenu(@Byte(PWindowPointer(@MAP.MenuWindowOffset)^^));
+      UBERMENU.ReleaseMenuResources(@Byte(PWindowPointer(@MAP.MenuWindowOffset)^^));
      end;
     end
-    else if I=9 then
-     if F.Visible then MONITOR.Proc9_077A;
-   {$I-} BlockRead(A0,B,1); {$I+}
-   if(I<>11)and(I<>10)then F.Enabled:=Boolean(B);
+    else if WindowIndex=9 then
+     if Visible then MONITOR.Proc9_077A;
+   {$I-} BlockRead(StateFile,SavedFlag,1); {$I+}
+   if(WindowIndex<>11)and(WindowIndex<>10)then Enabled:=Boolean(SavedFlag);
+   end;
   end;
 end;
 {$F+}
@@ -434,7 +428,7 @@ begin
  BlockWrite(A0,PPointer2(@MAP.Pad64F6[$1C])^^,364);
  BlockWrite(A0,MAP.Pad645A,17);
  {$I+}
- Proc2_0799(A0);
+ WriteWindowStates(A0);
 end;
 
 { ADDRESS: MAIN 0x00020d4c }
@@ -470,7 +464,7 @@ begin
  BlockRead(A0,PPointer2(@MAP.Pad64F6[$1C])^^,364);
  BlockRead(A0,MAP.Pad645A,17);
  {$I+}
- Proc2_08D7(A0);
+ RestoreWindowStates(A0);
 end;
 
 { ADDRESS: MAIN 0x00020f96 }
@@ -922,6 +916,36 @@ begin
     Proc2_1C86 := MaxInt32(0, A0 - 40);
 end;
 
+{ ADDRESS: MAIN 0x00021d62 }
+function Proc2_1D62(N: LongInt): LongInt;
+begin
+  if N < 80 then
+    Proc2_1D62 := N + 4
+  else if N < 200 then
+    Proc2_1D62 := N + 8
+  else if N < 400 then
+    Proc2_1D62 := N + 20
+  else if N <= 1560 then
+    Proc2_1D62 := N + 40
+  else
+    Proc2_1D62 := 1600;
+end;
+
+{ ADDRESS: MAIN 0x00021e05 }
+function Proc2_1E05(N: LongInt): LongInt;
+begin
+  if N > 400 then
+    Proc2_1E05 := N - 40
+  else if N > 200 then
+    Proc2_1E05 := N - 20
+  else if N > 80 then
+    Proc2_1E05 := N - 8
+  else if N >= 4 then
+    Proc2_1E05 := N - 4
+  else
+    Proc2_1E05 := 0;
+end;
+
 {$F-}
 { ADDRESS: MAIN 0x00021ea5 }
 function AreMapTileLayersClear(Row, Column: Word): Boolean;
@@ -1292,7 +1316,7 @@ begin
  SOUND.SetWaveOutputVolume(MAP.P6334);
  if DataVal.D005A[1]=0 then
  begin
-  BACKGROU.THintergrund(MAP.P6456).MusikMediaPlayer.Rewind;
+  BACKGROU.THintergrund(MAP.P6456).MusikMediaPlayer.Stop;
   BACKGROU.THintergrund(MAP.P6456).MusikMediaPlayer.Close;
  end;
  UEBERMAP.Proc23_3FAB(UEBERMAP.POver23(MAP.G723A)^);
@@ -1419,17 +1443,17 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00022b3b }
-procedure Proc2_2B3B;
+procedure RedrawModeButtons;
 begin
-  Proc2_2ADE($17);
+  DARSTELL.Proc10_0074($17);
   Proc2_2AF5;
 end;
 
 {$F-}
 { ADDRESS: MAIN 0x00022b4c }
-procedure Proc2_2B4C(A0: Word);
+procedure SetMappedModeFlag(ModeIndex: Word);
 begin
-  Proc2_2ADE(DataVal.D14E6[A0]);
+  Proc2_2AC7(DataVal.D14E6[ModeIndex]);
 end;
 {$F+}
 
@@ -1439,8 +1463,8 @@ type
  TState=packed record Pad:array[0..$1FD]of Byte;B1FE:Byte;end;
  PState=^TState;
 begin
- case Byte(MAP.W6056) of
-  9..15,17..20:
+ if Byte(MAP.W6056) in [9..15,17..20] then
+ begin
    if PState(MAP.P6516)^.B1FE<>0 then
    begin
     MAP.W6056:=22;
@@ -1450,14 +1474,14 @@ begin
    else
    begin
     BAUFEN.Proc3_2B01(BAUFEN.TBuildHit3(MAP.P6516^));
-    Proc2_2B4C(MAP.W6056);
+    SetMappedModeFlag(MAP.W6056);
    end;
+ end
  else
   begin
    MAP.W6056:=22;
    Proc2_2AC7(22);
   end;
- end;
  MAP.G634C:=0;
 end;
 
@@ -1916,28 +1940,6 @@ begin
   BlockWrite(A0, MAP.Pad653E[0], 2);
   BlockWrite(A0, MAP.Pad653E[2], 4);
   {$I+}
-end;
-
-procedure Refresh2_2;
-begin
-  Stub2E9F;
-  Stub2CB6;
-end;
-
-procedure Stub2B5A;
-begin
-end;
-
-procedure Stub2CB6;
-begin
-end;
-
-procedure Stub2E9F;
-begin
-end;
-
-procedure StubFFFF74;
-begin
 end;
 { Synthetic CallersInit2 reachability fragment omitted:
   not executed at unit init. Recovered procedure bodies are kept;

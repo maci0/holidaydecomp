@@ -303,7 +303,7 @@ type
 implementation
 
 uses AUKTION, ABRECHNE, BAUFEN, GFX, KOMPASS, DATMENU, HIGHSCOR, WASNUN, PAUSE, HELP, MONITOR,
-  DARSTELL, SCHLUSS, GELD, SEG15, MENU, ANIM, EREIGN, SOUND, MAP, UEBERMAP, DataVal, WinProcs,
+  DARSTELL, SCHLUSS, GELD, SEG15, UBERMENU, ANIM, EREIGN, SOUND, MAP, UEBERMAP, DataVal, WinProcs,
   WinTypes;
 
 { ADDRESS: MAIN 0x00040456 }
@@ -961,7 +961,7 @@ begin
   Proc4_0697(Window);
   Proc4_0B0F(0, $1DC, Window.W40A, Window);
   Proc4_1297(0, $1E1, Window.W408, Window);
-  DATEN.Proc2_2B3B;
+  DATEN.RedrawModeButtons;
   PMainWindowBitmaps(@Window)^.Obj1A8 := Graphics.TBitmap.Create;
   PMainWindowBitmaps(@Window)^.Obj1AC := Graphics.TBitmap.Create;
   Graphics.TBitmap(PMainWindowBitmaps(@Window)^.Obj1A8).LoadFromFile(PAssetRoot(@MAP.G4F98[0])^ + 'kompkn.bmp');

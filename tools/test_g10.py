@@ -38,7 +38,7 @@ class LaneBodiesTest(unittest.TestCase):
                  10: (0x2, 0x74, 0x144, 0x75E, 0xE68, 0x21F9, 0x245B, 0x264D, 0x2697, 0x26AE, 0x26C8, 0x2700, 0x271B, 0x2D4C, 0x2DF8, 0x2EAA, 0x313A),
                  16: (0x123, 0x14C, 0x17F, 0x1B2, 0x235, 0x2BC, 0x2D9, 0xBE9, 0xBFB, 0xE8B, 0xE92, 0xEA8, 0x1141, 0x145F, 0x1B24, 0x2831, 0x3195, 0x31ED, 0x3216, 0x3C3C, 0x3C6D)}
         for segment, offsets in cases.items():
-            unit = {1: 'ABRECHNE', 10: 'DARSTELL', 16: 'MENU'}[segment]
+            unit = {1: 'ABRECHNE', 10: 'DARSTELL', 16: 'UBERMENU'}[segment]
             interface = (ROOT / f'src/main/{unit}.PAS').read_text().split('\nimplementation', 1)[0]
             functions = {f.offset: f for f in decompile.discover(native.segments[segment])}
             for offset in offsets:
@@ -552,7 +552,7 @@ class LaneBodiesTest(unittest.TestCase):
         native_records = read_segment_fixups(native.data,native.native.segment_records[1],native.segments[1].data)
         body = next(b for d,b,_ in gen_tree._RECOVERED_FREE_BODIES[1] if d=='procedure Proc1_1BF7(A0: Word);')
         fixture = body.replace('ClassCategories[', 'ClassCategoryView.Categories[')
-        for prefix in ('DataVal.','DATEN.','SEG15.','GELD.','UEBERMAP.','DARSTELL.','MENU.','BAUEN.'):
+        for prefix in ('DataVal.','DATEN.','SEG15.','GELD.','UEBERMAP.','DARSTELL.','UBERMENU.','BAUEN.'):
             fixture = fixture.replace(prefix,'')
         source = ROOT/'.scratch/g10-accounting-phases-test.pas'
         source.write_text('unit BMATCHU;\n{$F+}\ninterface\ntype\n  TRow1 = packed record\n    Pair: LongInt;\n    Cells: array[0..9] of LongInt;\n  end;\n  TBoard1 = packed record\n    Head: LongInt;\n    Mid: array[0..9] of LongInt;\n    Rows: array[0..2] of TRow1;\n    Tail: array[3..9] of LongInt;\n  end;\n  PBoard1 = ^TBoard1;\nprocedure Run;\nimplementation\ntype TGrid22=array[0..0,0..250]of Byte;PGrid22=^TGrid22;\nTFinanceWindowStateView=packed record Value:LongInt;end;PFinanceWindowStateView=^TFinanceWindowStateView;\nvar\nGap0000:array[0..75]of Byte;\nPair004C:array[0..1]of Byte;\nGap004E:array[0..7]of Byte;\nPair0056:array[0..1]of Byte;\nPair0058:array[0..3]of Byte;\nGap005C:array[0..17]of Byte;\nPair006E:array[0..1]of Byte;\nPair0070:array[0..11]of Byte;\nGap007C:array[0..4685]of Byte;\nPadData1200_00CA:array[0..127]of Byte;\nClassCategoryView:packed record Prefix:array[0..$75]of Byte;\n Categories:array[-1..11]of Byte;end absolute PadData1200_00CA;\nGap134A:array[0..181]of Byte;\nData1400:array[0..511]of Byte;\nGap1600:array[0..13441]of Byte;\nMapShift22:array[0..717]of Byte;\nGap4D50:array[0..1953]of Byte;\nSel10Board:Pointer;\nGap54F6:array[0..29]of Byte;\nG5514:PGrid22;\nG5518:PGrid22;\nGap551C:array[0..19]of Byte;\nW5530:Word;\nW5532:Word;\nGap5534:array[0..4033]of Byte;\nPad64F6:array[0..31]of Byte;\nGap6516:array[0..31]of Byte;\nPad6536:array[0..3]of Byte;\nGap653A:array[0..2505]of Byte;\nG6F04:PFinanceWindowStateView;\nGap6F08:array[0..3]of Byte;\nW6F0C:array[0..3]of Byte;\nW6F10:array[0..3]of Byte;\nW6F14:array[0..3]of Byte;\nGap6F18:array[0..5]of Byte;\nPad1786:array[0..5]of Byte;\nG6F24:Pointer;\nGap6F28:array[0..785]of Byte;\nG723A:Pointer;\nGap723E:array[0..303]of Byte;\nG736E:Pointer;\nG7372:Pointer;\nAnchor,Marker:Word;G004C:ShortInt absolute Pair004C;\nfunction Proc1_05D9(A0: Byte): LongInt;\nbegin Marker:=$05D9;Proc1_05D9:=0;end;\nfunction Proc1_062C: LongInt;\nbegin Marker:=$062C;Proc1_062C:=0;end;\nfunction Proc15_05A0(A0: Byte): LongInt;\nbegin Marker:=$05A0;Proc15_05A0:=0;end;\nprocedure AdjustActorBalance(A0: LongInt; A1: Byte);\nbegin Marker:=$01E7;end;\nprocedure AddFinanceAccountValue(I: ShortInt; N: LongInt; G: PFinanceWindowStateView);\nbegin Marker:=$1419;end;\nprocedure RefreshFinanceTotalsIfVisible(var P: TFinanceWindowStateView);\nbegin Marker:=$2617;end;\nfunction GetCoarseMapValue(Row, Col: Integer): Byte;\nbegin Marker:=$180D;GetCoarseMapValue:=0;end;\nfunction MinInt32(A, B: LongInt): LongInt;\nbegin Marker:=$0F53;MinInt32:=0;end;\nprocedure RefreshMenu;\nbegin Marker:=$0123;end;\nprocedure RefreshOverviewMode4Area(A0, A1, A2, A3: Word; A4: Pointer);\nbegin Marker:=$1534;end;\nprocedure Proc10_264D(A0, A1, A2, A3: Integer);\nbegin Marker:=$264D;end;\nprocedure Proc15_0172(A0: LongInt; A1: Byte);\nbegin Marker:=$0172;end;\nfunction Proc15_014C(A0: Byte): LongInt;\nbegin Marker:=$014C;Proc15_014C:=0;end;\nprocedure Proc15_0780(A0: Pointer);\nbegin Marker:=$0780;end;\nfunction GetTileStatisticsCategory(A0: Byte): Byte;\nbegin Marker:=$2493;GetTileStatisticsCategory:=0;end;\nfunction MaxInt32(A, B: LongInt): LongInt;\nbegin Marker:=$0F19;MaxInt32:=0;end;\nfunction Proc1_0B0B(A0: Byte): LongInt;\nbegin Marker:=$0B0B;Proc1_0B0B:=0;end;\nprocedure Proc2_3006(A0: Word; A1, A2, A3, A4: LongInt; A5, A6: Word);\nbegin Marker:=$3006;end;\nfunction Proc1_0C6E(A0: Byte): LongInt;\nbegin Marker:=$0C6E;Proc1_0C6E:=0;end;\nfunction Proc2_1D62(N: LongInt): LongInt;\nbegin Marker:=$1D62;Proc2_1D62:=0;end;\nfunction Proc2_1E05(N: LongInt): LongInt;\nbegin Marker:=$1E05;Proc2_1E05:=0;end;\nfunction Proc2_1AE2(A0: LongInt; A1: Byte): LongInt;\nbegin Marker:=$1AE2;Proc2_1AE2:=0;end;\nfunction Proc2_1C86(A0: LongInt): LongInt;\nbegin Marker:=$1C86;Proc2_1C86:=0;end;\nprocedure Proc14_210A(A0: Pointer);\nbegin Marker:=$210A;end;\nprocedure Proc21_302E;\nbegin Marker:=$302E;end;\n{$F-}\nfunction Proc1_097F(A0: LongInt): Byte;\nbegin Marker:=$097F;Proc1_097F:=0;end;\nprocedure Proc1_0F37(A0:Pointer);\nbegin Marker:=$0F37;end;\nfunction Proc1_0D10(A0: LongInt; A1: ShortInt): LongInt;\nbegin Marker:=$0D10;Proc1_0D10:=0;end;\nfunction Proc1_0DE9(A0, A1: LongInt; A2: ShortInt): LongInt;\nbegin Marker:=$0DE9;Proc1_0DE9:=0;end;\nfunction Proc1_0863(N: LongInt; B: Byte): Byte;\nbegin Marker:=$0863;Proc1_0863:=0;end;\nfunction Proc1_0776(N: LongInt; A0, A1: Byte): Byte;\nbegin Marker:=$0776;Proc1_0776:=0;end;\nfunction Proc1_0907(A0: LongInt; A1: ShortInt): Byte;\nbegin Marker:=$0907;Proc1_0907:=0;end;\nprocedure Proc1_09C8(P: PBoard1);\nbegin Marker:=$09C8;end;\nfunction Proc1_06B6(A0, A1: LongInt): Byte;\nbegin Marker:=$06B6;Proc1_06B6:=0;end;\nfunction Proc1_0EA1(A0, A1: LongInt; A2: ShortInt): LongInt;\nbegin Marker:=$0EA1;Proc1_0EA1:=0;end;\nfunction Proc1_0002(A0: Byte): Boolean;\nbegin Marker:=$0002;Proc1_0002:=False;end;\nprocedure Proc1_15DD(A0: Word);\nbegin Marker:=$15DD;end;\nprocedure Proc1_16BE(A0: Word);\nbegin Marker:=$16BE;end;\n'+fixture+'\n{$F+}\nprocedure Run;begin Proc1_1BF7(2);Anchor:=Ofs(G5514);end;\nend.\n')
@@ -1205,7 +1205,7 @@ class LaneBodiesTest(unittest.TestCase):
         from test_native_recovery import _linked_symbols
         built = decompile.Image(ROOT/'bin/main/HOLIDAY.EXE')
         symbols, _ = _linked_symbols()
-        owner = symbols['MENU.InitializeMenu'][0]
+        owner = symbols['UBERMENU.InitializeMenu'][0]
         methods = dict(decompile.published_methods(built.segments[owner], 'Tumenuform'))
         entry = methods['FormKeyDown']
         actual = built.segments[owner].at(entry, 647)
@@ -1219,13 +1219,13 @@ class LaneBodiesTest(unittest.TestCase):
             self.assertEqual(actual[ins.address-4:ins.address], bytes.fromhex('268b7d09'))
             self.assertEqual(bytes(ins.bytes), bytes((0xFF,0x5D,ins.disp)))
         calls = decompile.internal_call_address_targets(built)
-        for position, target in ((39,'MENU.HideMenu'),(274,'GFX.MinInt32'),(398,'GFX.MinInt32'),(638,'MENU.HideMenu')):
+        for position, target in ((39,'UBERMENU.HideMenu'),(274,'GFX.MinInt32'),(398,'GFX.MinInt32'),(638,'UBERMENU.HideMenu')):
             self.assertEqual(calls[owner,entry+position],symbols[target])
         near = [i for i in instructions if i.mnemonic == 'call']
         self.assertEqual(len(near),6)
         for ins in near:
             target = (entry + ins.operands[0].imm) & 0xFFFF
-            self.assertEqual((owner,target),symbols['MENU.DrawMenuModeHeader'])
+            self.assertEqual((owner,target),symbols['UBERMENU.DrawMenuModeHeader'])
 
 
     def test_menu_hide_binds_actual_form_provider(self):
@@ -1257,7 +1257,7 @@ class LaneBodiesTest(unittest.TestCase):
         from test_native_recovery import _linked_symbols
         built = decompile.Image(ROOT/'bin/main/HOLIDAY.EXE')
         symbols, _ = _linked_symbols()
-        owner = symbols['MENU.InitializeMenu'][0]
+        owner = symbols['UBERMENU.InitializeMenu'][0]
         methods = dict(decompile.published_methods(built.segments[owner], 'Tumenuform'))
         calls = decompile.internal_call_address_targets(built)
         cases = (('BildMouseDown',537,173,16,[(241,28),(280,28),(316,28),(352,28),(388,28)],

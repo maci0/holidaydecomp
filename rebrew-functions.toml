@@ -958,23 +958,59 @@ updated_at = "2026-11-12T12:32:02+00:00"
 ["MAIN.0x00020799"]
 size = 318
 note = "Source body: candidate; not a byte-match verdict."
+updated_by = "rehome"
+updated_at = "2026-12-02T08:57:55+00:00"
+file = "src/main/DATEN.PAS"
+kind = "FUNCTION"
+name = "WriteWindowStates"
+symbol = "WriteWindowStates"
+
+[["MAIN.0x00020799".binding_history]]
+action = "rebind"
+reason = "The native routine serializes or restores six window geometry and flag fields in the seventeen-entry state table. Preserve the native identity and extent while naming the evidenced state-file role."
+changed_at = "2026-12-02T08:57:55.121607+00:00"
+counterpart_va = 0
+
+["MAIN.0x00020799".binding_history.previous]
+size = 318
 kind = "FUNCTION"
 name = "Proc2_0799"
 file = "src/main/DATEN.PAS"
 symbol = "Proc2_0799"
-updated_by = "intake"
-updated_at = "2026-11-12T14:49:31+00:00"
 
+["MAIN.0x00020799".binding_history.replacement]
+file = "src/main/DATEN.PAS"
+kind = "FUNCTION"
+name = "WriteWindowStates"
+symbol = "WriteWindowStates"
 ["MAIN.0x000208d7"]
 size = 555
 note = "Source body: candidate; not a byte-match verdict."
+updated_by = "rehome"
+updated_at = "2026-12-02T08:57:55+00:00"
+file = "src/main/DATEN.PAS"
+kind = "FUNCTION"
+name = "RestoreWindowStates"
+symbol = "RestoreWindowStates"
+
+[["MAIN.0x000208d7".binding_history]]
+action = "rebind"
+reason = "The native routine serializes or restores six window geometry and flag fields in the seventeen-entry state table. Preserve the native identity and extent while naming the evidenced state-file role."
+changed_at = "2026-12-02T08:57:55.123034+00:00"
+counterpart_va = 0
+
+["MAIN.0x000208d7".binding_history.previous]
+size = 555
 kind = "FUNCTION"
 name = "Proc2_08D7"
 file = "src/main/DATEN.PAS"
 symbol = "Proc2_08D7"
-updated_by = "intake"
-updated_at = "2026-11-12T17:48:55+00:00"
 
+["MAIN.0x000208d7".binding_history.replacement]
+file = "src/main/DATEN.PAS"
+kind = "FUNCTION"
+name = "RestoreWindowStates"
+symbol = "RestoreWindowStates"
 ["MAIN.0x00020b02"]
 size = 586
 note = "Source body: candidate; not a byte-match verdict."
@@ -1766,23 +1802,59 @@ updated_at = "2026-11-05T05:26:11+00:00"
 ["MAIN.0x00022b3b"]
 size = 17
 note = "Source body: candidate; not a byte-match verdict."
+updated_by = "rehome"
+updated_at = "2026-12-02T09:32:59+00:00"
+file = "src/main/DATEN.PAS"
+kind = "FUNCTION"
+name = "RedrawModeButtons"
+symbol = "RedrawModeButtons"
+
+[["MAIN.0x00022b3b".binding_history]]
+action = "rebind"
+reason = "The native routine redraws the full mode-button background strip, then refreshes its per-mode graphics."
+changed_at = "2026-12-02T09:32:59.966773+00:00"
+counterpart_va = 0
+
+["MAIN.0x00022b3b".binding_history.previous]
+size = 17
 kind = "FUNCTION"
 name = "Proc2_2B3B"
 file = "src/main/DATEN.PAS"
 symbol = "Proc2_2B3B"
-updated_by = "intake"
-updated_at = "2026-11-05T08:37:24+00:00"
 
+["MAIN.0x00022b3b".binding_history.replacement]
+file = "src/main/DATEN.PAS"
+kind = "FUNCTION"
+name = "RedrawModeButtons"
+symbol = "RedrawModeButtons"
 ["MAIN.0x00022b4c"]
 size = 20
 note = "Source body: candidate; not a byte-match verdict."
+updated_by = "rehome"
+updated_at = "2026-12-02T09:32:59+00:00"
+file = "src/main/DATEN.PAS"
+kind = "FUNCTION"
+name = "SetMappedModeFlag"
+symbol = "SetMappedModeFlag"
+
+[["MAIN.0x00022b4c".binding_history]]
+action = "rebind"
+reason = "The native routine maps the supplied mode index through D14E6 and calls the one-valued mode flag setter."
+changed_at = "2026-12-02T09:32:59.968143+00:00"
+counterpart_va = 0
+
+["MAIN.0x00022b4c".binding_history.previous]
+size = 20
 kind = "FUNCTION"
 name = "Proc2_2B4C"
 file = "src/main/DATEN.PAS"
 symbol = "Proc2_2B4C"
-updated_by = "intake"
-updated_at = "2026-11-12T17:12:34+00:00"
 
+["MAIN.0x00022b4c".binding_history.replacement]
+file = "src/main/DATEN.PAS"
+kind = "FUNCTION"
+name = "SetMappedModeFlag"
+symbol = "SetMappedModeFlag"
 ["MAIN.0x00022b60"]
 size = 100
 note = "Source body: candidate; not a byte-match verdict."
@@ -9876,20 +9948,20 @@ size = 41
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "RefreshMenu"
-file = "src/main/MENU.PAS"
+file = "src/main/UBERMENU.PAS"
 symbol = "RefreshMenu"
-updated_by = "rename"
-updated_at = "2026-12-01T04:57:57+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T08:59:03+00:00"
 
 ["MAIN.0x0010014c"]
 size = 51
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TMenuPurchaseButton.Activate"
-file = "src/main/MENU.PAS"
+file = "src/main/UBERMENU.PAS"
 symbol = "TMenuPurchaseButton.Activate"
-updated_by = "rename"
-updated_at = "2026-12-01T04:57:57+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T08:59:03+00:00"
 blocker = "candidate52/native51: unused four-byte with slot replaces native three-byte frame prologue by ENTER4; typed pointer API for reviewed DATEN1931 removes the legacy three-Word call spelling"
 blocker_delta = 1
 
@@ -9898,10 +9970,10 @@ size = 51
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TMenuLocateButton.Activate"
-file = "src/main/MENU.PAS"
+file = "src/main/UBERMENU.PAS"
 symbol = "TMenuLocateButton.Activate"
-updated_by = "rename"
-updated_at = "2026-12-01T04:57:57+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T08:59:03+00:00"
 blocker = "candidate55/native51: DATWIN0787 legacy four-Word API reloads P6532 for Seg/Ofs; duplicate LES adds4 code bytes, outgoing pointer words and native frame4 unchanged; gate branch displacement grows4"
 blocker_delta = 4
 
@@ -9910,300 +9982,300 @@ size = 131
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TMenuDecreaseButton.Activate"
-file = "src/main/MENU.PAS"
+file = "src/main/UBERMENU.PAS"
 symbol = "TMenuDecreaseButton.Activate"
-updated_by = "rename"
-updated_at = "2026-12-01T04:57:57+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T08:59:03+00:00"
 
 ["MAIN.0x00100235"]
 size = 135
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TMenuIncreaseButton.Activate"
-file = "src/main/MENU.PAS"
+file = "src/main/UBERMENU.PAS"
 symbol = "TMenuIncreaseButton.Activate"
-updated_by = "rename"
-updated_at = "2026-12-01T04:57:57+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T08:59:03+00:00"
 
 ["MAIN.0x001002bc"]
 size = 29
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TMenuCloseButton.Activate"
-file = "src/main/MENU.PAS"
+file = "src/main/UBERMENU.PAS"
 symbol = "TMenuCloseButton.Activate"
-updated_by = "rename"
-updated_at = "2026-12-01T04:57:57+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T08:59:03+00:00"
 
 ["MAIN.0x001002d9"]
 size = 2320
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "DrawMenuRows"
-file = "src/main/MENU.PAS"
+file = "src/main/UBERMENU.PAS"
 symbol = "DrawMenuRows"
-updated_by = "rename"
-updated_at = "2026-12-01T04:57:57+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T08:59:03+00:00"
 
 ["MAIN.0x00100be9"]
 size = 16
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TMenuScrollBar.Activate"
-file = "src/main/MENU.PAS"
+file = "src/main/UBERMENU.PAS"
 symbol = "TMenuScrollBar.Activate"
-updated_by = "rename"
-updated_at = "2026-12-01T04:57:57+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T08:59:03+00:00"
 
 ["MAIN.0x00100bfb"]
 size = 656
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "DrawMenuModeHeader"
-file = "src/main/MENU.PAS"
+file = "src/main/UBERMENU.PAS"
 symbol = "DrawMenuModeHeader"
-updated_by = "rename"
-updated_at = "2026-12-01T04:57:57+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T08:59:03+00:00"
 
 ["MAIN.0x00100e8b"]
 size = 7
 note = "Source body: empty stub; not a byte-match verdict."
 kind = "FUNCTION"
 name = "MenuControlNoOp"
-file = "src/main/MENU.PAS"
+file = "src/main/UBERMENU.PAS"
 symbol = "MenuControlNoOp"
-updated_by = "rename"
-updated_at = "2026-12-01T04:57:57+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T08:59:03+00:00"
 
 ["MAIN.0x00100e92"]
 size = 17
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "HideMenu"
-file = "src/main/MENU.PAS"
+file = "src/main/UBERMENU.PAS"
 symbol = "HideMenu"
-updated_by = "rename"
-updated_at = "2026-12-01T04:57:57+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T08:59:03+00:00"
 
 ["MAIN.0x00100ea8"]
 size = 655
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "ShowMenu"
-file = "src/main/MENU.PAS"
+file = "src/main/UBERMENU.PAS"
 symbol = "ShowMenu"
-updated_by = "rename"
-updated_at = "2026-12-01T04:57:57+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T08:59:03+00:00"
 
 ["MAIN.0x00101141"]
 size = 602
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "LoadMenuText"
-file = "src/main/MENU.PAS"
+file = "src/main/UBERMENU.PAS"
 symbol = "LoadMenuText"
-updated_by = "rename"
-updated_at = "2026-12-01T04:57:57+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T08:59:03+00:00"
 
 ["MAIN.0x0010145f"]
 size = 1733
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "InitializeMenu"
-file = "src/main/MENU.PAS"
+file = "src/main/UBERMENU.PAS"
 symbol = "InitializeMenu"
-updated_by = "rename"
-updated_at = "2026-12-01T04:57:57+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T08:59:03+00:00"
 
 ["MAIN.0x00101b24"]
 size = 279
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "ReleaseMenuResources"
-file = "src/main/MENU.PAS"
+file = "src/main/UBERMENU.PAS"
 symbol = "ReleaseMenuResources"
-updated_by = "rename"
-updated_at = "2026-12-01T04:57:57+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T08:59:03+00:00"
 
 ["MAIN.0x00101c3b"]
 size = 537
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Tumenuform.BildMouseDown"
-file = "src/main/MENU.PAS"
+file = "src/main/UBERMENU.PAS"
 symbol = "Tumenuform.BildMouseDown"
-updated_by = "intake"
-updated_at = "2026-11-12T19:23:34+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T08:59:03+00:00"
 
 ["MAIN.0x00101e54"]
 size = 196
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Tumenuform.BildMouseMove"
-file = "src/main/MENU.PAS"
+file = "src/main/UBERMENU.PAS"
 symbol = "Tumenuform.BildMouseMove"
-updated_by = "intake"
-updated_at = "2026-11-12T18:42:11+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T08:59:03+00:00"
 
 ["MAIN.0x00101f18"]
 size = 275
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Tumenuform.BildMouseUp"
-file = "src/main/MENU.PAS"
+file = "src/main/UBERMENU.PAS"
 symbol = "Tumenuform.BildMouseUp"
-updated_by = "intake"
-updated_at = "2026-11-12T18:54:03+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T08:59:03+00:00"
 
 ["MAIN.0x0010202b"]
 size = 647
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Tumenuform.FormKeyDown"
-file = "src/main/MENU.PAS"
+file = "src/main/UBERMENU.PAS"
 symbol = "Tumenuform.FormKeyDown"
-updated_by = "intake"
-updated_at = "2026-11-12T19:35:34+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T08:59:03+00:00"
 
 ["MAIN.0x001022be"]
 size = 76
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc16_22BE"
-file = "src/main/MENU.PAS"
+file = "src/main/UBERMENU.PAS"
 symbol = "Proc16_22BE"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T08:59:03+00:00"
 
 ["MAIN.0x0010232a"]
 size = 752
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc16_232A"
-file = "src/main/MENU.PAS"
+file = "src/main/UBERMENU.PAS"
 symbol = "Proc16_232A"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T08:59:03+00:00"
 
 ["MAIN.0x0010261a"]
 size = 535
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc16_261A"
-file = "src/main/MENU.PAS"
+file = "src/main/UBERMENU.PAS"
 symbol = "Proc16_261A"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T08:59:03+00:00"
 
 ["MAIN.0x00102831"]
 size = 423
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc16_2831"
-file = "src/main/MENU.PAS"
+file = "src/main/UBERMENU.PAS"
 symbol = "Proc16_2831"
-updated_by = "intake"
-updated_at = "2026-11-12T19:38:48+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T08:59:03+00:00"
 
 ["MAIN.0x001029d8"]
 size = 170
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc16_29D8"
-file = "src/main/MENU.PAS"
+file = "src/main/UBERMENU.PAS"
 symbol = "Proc16_29D8"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T08:59:03+00:00"
 
 ["MAIN.0x00102a82"]
 size = 138
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc16_2A82"
-file = "src/main/MENU.PAS"
+file = "src/main/UBERMENU.PAS"
 symbol = "Proc16_2A82"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T08:59:03+00:00"
 
 ["MAIN.0x00102b0c"]
 size = 862
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc16_2B0C"
-file = "src/main/MENU.PAS"
+file = "src/main/UBERMENU.PAS"
 symbol = "Proc16_2B0C"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T08:59:03+00:00"
 
 ["MAIN.0x00102e6a"]
 size = 448
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc16_2E6A"
-file = "src/main/MENU.PAS"
+file = "src/main/UBERMENU.PAS"
 symbol = "Proc16_2E6A"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T08:59:03+00:00"
 
 ["MAIN.0x0010302a"]
 size = 363
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc16_302A"
-file = "src/main/MENU.PAS"
+file = "src/main/UBERMENU.PAS"
 symbol = "Proc16_302A"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T08:59:03+00:00"
 
 ["MAIN.0x00103195"]
 size = 88
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc16_3195"
-file = "src/main/MENU.PAS"
+file = "src/main/UBERMENU.PAS"
 symbol = "Proc16_3195"
-updated_by = "intake"
-updated_at = "2026-11-12T16:35:36+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T08:59:03+00:00"
 
 ["MAIN.0x001031ed"]
 size = 41
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "PlaceSelectedConstructionLine"
-file = "src/main/MENU.PAS"
+file = "src/main/UBERMENU.PAS"
 symbol = "PlaceSelectedConstructionLine"
-updated_by = "blocker"
-updated_at = "2026-11-12T15:47:31+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T08:59:03+00:00"
 
 ["MAIN.0x00103216"]
 size = 2598
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TryPlaceOwnedTileLine"
-file = "src/main/MENU.PAS"
+file = "src/main/UBERMENU.PAS"
 symbol = "TryPlaceOwnedTileLine"
-updated_by = "intake"
-updated_at = "2026-11-12T22:52:34+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T08:59:03+00:00"
 
 ["MAIN.0x00103c3c"]
 size = 49
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc16_3C3C"
-file = "src/main/MENU.PAS"
+file = "src/main/UBERMENU.PAS"
 symbol = "Proc16_3C3C"
-updated_by = "intake"
-updated_at = "2026-11-12T14:40:59+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T08:59:03+00:00"
 
 ["MAIN.0x00103c6d"]
 size = 48
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc16_3C6D"
-file = "src/main/MENU.PAS"
+file = "src/main/UBERMENU.PAS"
 symbol = "Proc16_3C6D"
-updated_by = "intake"
-updated_at = "2026-11-12T14:42:10+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T08:59:03+00:00"
 
 ["MAIN.0x00110002"]
 size = 10

@@ -1,6 +1,6 @@
 {
   "target": "main",
-  "source_sha256": "f16eee452c815fc7fde8dafacb082128c31b927e8f327e2093b496e61365d65c",
+  "source_sha256": "0b3ef22cf645f282fc55c7627c4ce1aee1207d6c74713e6e20a7f6d0193a7c97",
   "source_files": 34,
   "procedures": {
     "candidate": 1240,
@@ -121,7 +121,7 @@
       "empty_stub": 0
     },
     {
-      "file": "src/main/MENU.PAS",
+      "file": "src/main/UBERMENU.PAS",
       "candidate": 32,
       "empty_stub": 1
     },
@@ -181,64 +181,64 @@
     "window": 16,
     "artifact": "dist/HOLIDAY.EXE",
     "stage": "stock W8LOSS output",
-    "raw_input_sha256": "03601a7a8c7d0b0bee43b7448474a53d2e69225bd90940386940648ea3e8aefe",
-    "covered_bytes": 624499,
+    "raw_input_sha256": "efc78f0bb736eaf048179eb26509ff107f249f3f7ce47cee2cbdee83103be99c",
+    "covered_bytes": 632056,
     "reference_bytes": 672992,
-    "same_offset_bytes": 157291,
-    "rebuilt_bytes": 673024,
+    "same_offset_bytes": 99379,
+    "rebuilt_bytes": 673008,
     "raw_exact": false,
     "reference_sha256": "dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07",
-    "rebuilt_sha256": "b8134a941f39ed2f5aaf4d7fa746b83aeeb9a6eab1ca2d5b80a395a921299b68",
+    "rebuilt_sha256": "9fde2d321582b5029e34d2a2e3d6a3325f50d3f9f14e98969bc16db9ef759019",
     "segments": [
       {
         "index": 0,
         "bytes": 16333,
-        "covered_bytes": 16115
+        "covered_bytes": 16147
       },
       {
         "index": 1,
         "bytes": 22644,
-        "covered_bytes": 21951
+        "covered_bytes": 21986
       },
       {
         "index": 2,
         "bytes": 16195,
-        "covered_bytes": 12943
+        "covered_bytes": 15913
       },
       {
         "index": 3,
         "bytes": 16053,
-        "covered_bytes": 13362
+        "covered_bytes": 13408
       },
       {
         "index": 4,
         "bytes": 16212,
-        "covered_bytes": 12276
+        "covered_bytes": 12280
       },
       {
         "index": 5,
         "bytes": 15943,
-        "covered_bytes": 11273
+        "covered_bytes": 11291
       },
       {
         "index": 6,
         "bytes": 16269,
-        "covered_bytes": 16114
+        "covered_bytes": 16139
       },
       {
         "index": 7,
         "bytes": 16296,
-        "covered_bytes": 12064
+        "covered_bytes": 12100
       },
       {
         "index": 8,
         "bytes": 16070,
-        "covered_bytes": 16039
+        "covered_bytes": 16054
       },
       {
         "index": 9,
         "bytes": 16016,
-        "covered_bytes": 15717
+        "covered_bytes": 15786
       },
       {
         "index": 10,
@@ -248,7 +248,7 @@
       {
         "index": 11,
         "bytes": 17387,
-        "covered_bytes": 15721
+        "covered_bytes": 15720
       },
       {
         "index": 12,
@@ -258,22 +258,22 @@
       {
         "index": 13,
         "bytes": 13061,
-        "covered_bytes": 11989
+        "covered_bytes": 12024
       },
       {
         "index": 14,
         "bytes": 15560,
-        "covered_bytes": 12469
+        "covered_bytes": 12499
       },
       {
         "index": 15,
         "bytes": 13684,
-        "covered_bytes": 13403
+        "covered_bytes": 13452
       },
       {
         "index": 16,
         "bytes": 15517,
-        "covered_bytes": 12675
+        "covered_bytes": 14373
       },
       {
         "index": 17,
@@ -293,12 +293,12 @@
       {
         "index": 20,
         "bytes": 12626,
-        "covered_bytes": 12537
+        "covered_bytes": 12538
       },
       {
         "index": 21,
         "bytes": 15314,
-        "covered_bytes": 14156
+        "covered_bytes": 14199
       },
       {
         "index": 22,
@@ -308,7 +308,7 @@
       {
         "index": 23,
         "bytes": 21383,
-        "covered_bytes": 17357
+        "covered_bytes": 17373
       },
       {
         "index": 24,
@@ -363,7 +363,7 @@
       {
         "index": 34,
         "bytes": 11641,
-        "covered_bytes": 9200
+        "covered_bytes": 11413
       },
       {
         "index": -1,

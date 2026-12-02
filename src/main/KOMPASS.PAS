@@ -338,7 +338,8 @@ type
 
 implementation
 
-uses DATMENU, DATWIN, GFX, MONITOR, SCHLUSS, SEG15, MENU, SOUND, MAP, DataVal, WinProcs, WinTypes;
+uses DATMENU, DATWIN, GFX, MONITOR, SCHLUSS, SEG15, UBERMENU, SOUND, MAP, DataVal, WinProcs,
+  WinTypes;
 
 procedure Far22C6(var A0);
 begin
@@ -1190,7 +1191,7 @@ begin
     8:
       begin
         HideInfoBox(@State);
-        MENU.ShowMenu(MENU.PMenuWindowState(GFX.PPtr6(@MAP.MenuWindowOffset)^)^);
+        UBERMENU.ShowMenu(UBERMENU.PMenuWindowState(GFX.PPtr6(@MAP.MenuWindowOffset)^)^);
       end;
   end;
 end;

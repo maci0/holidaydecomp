@@ -46,7 +46,7 @@ JOBS: dict[int, tuple[str, str]] = {
     13: ("SCHLUSS.PAS", "the end-of-game form and the linked lists"),
     14: ("GELD.PAS", "the money screen"),
     15: ("SEG15.PAS", "the shared rules unit (name unrecoverable)"),
-    16: ("MENU.PAS", "the main menu"),
+    16: ("UBERMENU.PAS", "the upper menu"),
     17: ("ANIM.PAS", "the animation tables: animdat1-4.dat and neintrag.dat"),
     18: ("EREIGN.PAS", "events and construction"),
     19: ("OBJEKT.PAS", "the object step: the object table and its dispatch"),

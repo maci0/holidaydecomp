@@ -39,7 +39,7 @@ procedure Proc1_582F;
 implementation
 
 uses DATEN, GFX, KOMPASS, DATMENU, HIGHSCOR, WASNUN, PAUSE, HELP, DARSTELL, SCHLUSS, GELD, SEG15,
-  MENU, ANIM, BAUEN, MAP, UEBERMAP, DataVal;
+  UBERMENU, ANIM, BAUEN, MAP, UEBERMAP, DataVal;
 
 {$F-}
 { ADDRESS: MAIN 0x00010002 }
@@ -1337,7 +1337,7 @@ begin
       end;
     end;
     29:begin
-      MENU.RefreshMenu;
+      UBERMENU.RefreshMenu;
     end;
     30:begin
       G.CurrentA:=RootA;
@@ -1684,7 +1684,7 @@ begin
       end;
     end;
     71:begin
-      MENU.RefreshMenu;
+      UBERMENU.RefreshMenu;
     end;
     72:begin
       G.CurrentB:=RootB;
