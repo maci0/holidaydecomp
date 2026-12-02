@@ -29,6 +29,12 @@ remain declared once in DATMENU; that is a reconstruction choice, not proof of
 their original declaration owner. The [five-unit recovery finding](findings.md#five-native-form-units-in-segment-eight-2026-12-02)
 records file moves, import precedence and comparison limits.
 
+SEG24 owns the reconstructed bitmap-control objects. Its working filename
+remains explicit about the unresolved original unit name. Native definition
+order and stock start-form SDK providers restore its complete stored control
+payload and relocation records; the [control recovery finding](findings.md#native-control-layout-and-start-sdk-calls-2026-12-02)
+owns that evidence and its limits. START uses the observed `Start` identifier.
+
 Implementation dependencies place each native successor first, reproducing game code segments 0 through 24 while preserving interface dependencies and existing runtime roots. The native-recovery test checks fresh compiler map scopes and the shared BSS addresses. This ordering constraint does not establish original unit ownership.
 
 ## Generator and snapshots

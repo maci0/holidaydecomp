@@ -24161,3 +24161,73 @@ both runs. Lint has zero errors and 153 warnings. Receipts are
 .scratch/native-form-units/full-check-staged.log and
 .scratch/native-form-units/lint.json. Other callee layouts and live behavior
 remain unchecked by this bounded proof.
+
+
+## Native control layout and start SDK calls (2026-12-02)
+
+The control segment had one extra linked procedure: T74CA.M6F58, a private
+Byte-returning proxy whose body returned zero. Its only linked caller was the
+start form's Alt-F4 branch. Native Forms 30:6F58 instead pushes zero and calls
+USER ordinal 6, PostQuitMessage, then returns four argument bytes. Compiling
+the stock Application.Terminate method resolves to that same routine. Replace
+the proxy call, remove the unbound class and body, and emit the control unit's
+procedures in native address order through the existing managed identities.
+The declaration-order helpers now handle Pascal constructors and destructors
+as well as procedures and functions.
+
+The resulting stock W8LOSS output reproduces all 7430 stored bytes of native
+segment 24 literally, including all 49 discovered procedure entries. Raw DCC
+output stores the final zero byte as byte 7431; the reference obtains it from
+the declared allocation tail. The native stored extent is unchanged. This is
+complete segment-payload equality, not whole-executable equality or a stored
+Pascal per-function verdict. Data ownership, surrounding sections, runtime
+state and other modules require their own evidence.
+
+Four start-form callbacks also called an unrelated empty Far22C6 proxy. The
+native target is Controls 29:22C6, whose 19-byte body dispatches virtual slot
+48. The stock TControl.Refresh method resolves to that target and reproduces
+all 19 bytes. Redirect those four calls and remove their unbound proxy. The
+linked call graph confirms that only these four start callbacks used this
+particular helper; other units' independent Far22C6 definitions are retained.
+Preserve the original two-memory-push image argument to HandleTextInputKeyDown.
+An attempted address rewrite changes the native instruction sequence and was
+rejected. The apparent one-byte callback extent difference is the reference's
+zero-filled return tail, not an additional generated instruction. Both failed
+focused probes are retained.
+
+START.PAS now uses the observed Start unit identifier in its native spelling.
+Its published callback names and signatures remain unchanged. The focused
+check verifies the complete FormKeyDown body: 106 stored reference bytes plus
+the loader-supplied zero, all four direct call providers, the Application
+receiver packet, the 14-byte stock termination body and USER ordinal 6. It
+also verifies each of the four refresh receiver packets and the stock control
+body. The control payload and entry inventory have a separate full-segment
+regression. No inline assembly, opcode emission, postlink copying or stock
+library modification is involved.
+
+The canonical build equals the isolated start-sdk-provider-2 probe even after
+removing both unbound proxy definitions. Raw SHA-256 is
+03601a7a8c7d0b0bee43b7448474a53d2e69225bd90940386940648ea3e8aefe;
+stock W8LOSS output SHA-256 is
+b8134a941f39ed2f5aaf4d7fa746b83aeeb9a6eab1ca2d5b80a395a921299b68.
+The packaged image is 673024 bytes against 672992 native. Matching 16-byte
+window coverage is 624499/672992 (92.79%); same-offset agreement is 157291
+bytes. Whole-file equality remains unmet. Main receipts and probe sources are
+under .scratch/native-form-units/, including control-provider/,
+start-sdk-provider-2/ and start-sdk-focused.log. Live Windows behavior remains
+unchecked, and this does not claim the rest of the start form is byte-identical.
+
+Combined validation: make check completes 458 tests in 396.151 seconds with
+457 passing and one existing skip. Ruff, metadata, status, forms and docs checks
+pass. Source and raw/packaged hashes remain unchanged through the gate. Lint
+reports zero errors and 152 warnings. A read-only audit additionally verifies
+all 143 internal calls, all 14 GDI ordinal-34 import sites and all five packaged
+relocation records for the control segment against the reference. The expanded
+raw-link fixups resolve to the same targets even though their encoding differs
+from the optimizer's chained records. Logs and receipts are
+.scratch/native-form-units/control-full-check.log,
+.scratch/native-form-units/control-check-inputs.json,
+.scratch/native-form-units/control-lint.json and
+.scratch/native-form-units/control-link-semantics.json. The remaining start
+layout, other modules, whole-file headers and live behavior remain outside
+this bounded equality claim.

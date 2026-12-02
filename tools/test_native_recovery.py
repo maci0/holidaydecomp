@@ -806,6 +806,73 @@ def _rebuilt_data():
 @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'local original and rebuilt images required')
 class NativeRecoveryTest(unittest.TestCase):
 
+    def test_control_segment_is_literal_native(self) -> None:
+        import decompile
+        native, raw, packaged = _image(), decompile.Image(REBUILT), decompile.Image(ROOT / 'dist/HOLIDAY.EXE')
+        _linked_symbols()
+        self.assertEqual(packaged.segments[24].data, native.segments[24].data)
+        self.assertEqual(len(native.segments[24].data), 7430)
+        self.assertEqual(len(raw.segments[24].data), 7431)
+        self.assertEqual(raw.segments[24].data[-1], 0)
+        for image in (raw, packaged):
+            self.assertEqual([f.offset for f in decompile.discover(image.segments[24])],
+                             [f.offset for f in decompile.discover(native.segments[24])])
+        self.assertEqual(len(decompile.discover(native.segments[24])), 49)
+
+    def test_start_key_handler_keeps_native_body_and_stock_sdk_providers(self) -> None:
+        import decompile
+        from rebrew.metadata.functions import load_metadata
+        native, raw, packaged = _image(), decompile.Image(REBUILT), decompile.Image(ROOT / 'dist/HOLIDAY.EXE')
+        symbols, _ = _linked_symbols()
+        metadata = load_metadata(ROOT)
+        owner, _ = symbols['START.$CODE']
+        methods = [dict(decompile.published_methods(image.segments[segment], 'TStartform'))
+                   for image, segment in ((native, 11), (raw, owner))]
+        extents = [{f.offset: f.size for f in decompile.discover(image.segments[segment])}
+                   for image, segment in ((native, 11), (raw, owner))]
+        entry = methods[1]['FormKeyDown']
+        self.assertEqual((methods[0]['FormKeyDown'], extents[0][0x4381], extents[1][entry]), (0x4381, 106, 107))
+        self.assertEqual(native.native.segment_records[11].min_allocation, 0x4381 + 107)
+        reference = native.segments[11].at(0x4381, 106) + b'\0'
+        actual = raw.segments[owner].at(entry, 107)
+        calls = [decompile.internal_call_address_targets(image) for image in (native, raw, packaged)]
+        sdk_units = {29: 'CONTROLS', 30: 'FORMS'}
+        fields = set()
+        for site in (0x17, 0x22, 0x4F, 0x62):
+            target = calls[0][11, 0x4381 + site]
+            if target[0] in sdk_units:
+                expected = (symbols[sdk_units[target[0]] + '.$CODE'][0], target[1])
+            else:
+                row = metadata['MAIN', target[0] * 65536 + target[1]]
+                expected = symbols[Path(row['file']).stem.upper() + '.' + row['symbol']]
+            for targets in calls[1:]:
+                self.assertEqual(targets[owner, entry + site], expected)
+            fields.update(range(site + 1, site + 5))
+        self.assertEqual(bytes(v for at, v in enumerate(actual) if at not in fields),
+                         bytes(v for at, v in enumerate(reference) if at not in fields))
+        self.assertEqual(actual[0x1C:0x22], bytes.fromhex('c43eca740657'))
+        target = (symbols['FORMS.$CODE'][0], 0x6F58)
+        reference = native.segments[30].at(0x6F58, 14)
+        actual = raw.segments[target[0]].at(target[1], 14)
+        fields = set(range(6, 10))
+        self.assertEqual(bytes(v for at, v in enumerate(actual) if at not in fields),
+                         bytes(v for at, v in enumerate(reference) if at not in fields))
+        self.assertEqual(_far_ordinal_import_sites(native)[30, 0x6F5E], ('USER', 6))
+        self.assertEqual(_far_ordinal_import_sites(raw)[target[0], target[1] + 6], ('USER', 6))
+        control = symbols['CONTROLS.$CODE'][0]
+        self.assertEqual(raw.segments[control].at(0x22C6, 19), native.segments[29].at(0x22C6, 19))
+        for method in ('BildMouseDown', 'BildMouseMove', 'BildMouseUp', 'FormKeyDown'):
+            packets = []
+            for index, (image, segment) in enumerate(((native, 11), (raw, owner))):
+                start = methods[index][method]
+                sites = [site for (source, site), dest in calls[index].items()
+                         if source == segment and start <= site < start + extents[index][start]
+                         and dest == ((29 if index == 0 else control), 0x22C6)]
+                self.assertEqual(len(sites), 1, method)
+                packets.append(image.segments[segment].at(sites[0] - 10, 10))
+            self.assertEqual(packets[1], packets[0], method)
+        self.assertTrue((ROOT / 'src/main/START.PAS').read_text().startswith('unit Start;'))
+
     def test_native_form_units_restore_complete_segment_layout_and_call_bindings(self) -> None:
         import decompile
         import gen_tree

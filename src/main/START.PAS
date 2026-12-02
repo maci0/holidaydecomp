@@ -1,4 +1,4 @@
-unit START;
+unit Start;
 { Reconstructed scaffold, holiday.exe code segment 11 (17387 bytes).
   This is form unit for TStartform; the original kept its forms inside the segment's own  unit
   (docs/tree.md).
@@ -534,7 +534,6 @@ function FarFE3(A0, A1: Word; A2: Pointer; var A3): Boolean;
 function Far666(A0, A1: Word; A2: Pointer; var A3): Boolean;
 procedure Far125E(A0: Word; var A1: TThing412F);
 procedure Far123D(A0: Word; var A1: TThing412F);
-procedure Far22C6(var X: TThing412F);
 procedure Proc11_412F(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc11_41FB(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc11_4381(A0, A1, A2, A3, A4, A5, A6: Word);
@@ -1468,10 +1467,6 @@ begin
   Slot7 := False;
 end;
 
-procedure Far22C6(var X: TThing412F);
-begin
-end;
-
 procedure Proc11_412F;
 begin
 end;
@@ -1598,7 +1593,7 @@ begin
       Far666(X, Y, PThing412F(Bild), Item3230) or
       SEG24.HandleTextInputPointer(X, Y, PThing412F(Bild), Item3460, Item3464)
   then
-    Far22C6(PThing412F(Bild)^);
+    TControl(@PThing412F(Bild)^).Refresh;
 end;
 
 { ADDRESS: MAIN 0x000b412f }
@@ -1608,7 +1603,7 @@ begin
     if Far13B0(X, Y, PThing412F(Bild), Item226) or Far13B0(X, Y, PThing412F(Bild), Item1E8) or
        Far13B0(X, Y, PThing412F(Bild), Item264) or Far13B0(X, Y, PThing412F(Bild), Item2A2) or
        Far13B0(X, Y, PThing412F(Bild), Item3577) then
-      Far22C6(PThing412F(Bild)^);
+      TControl(@PThing412F(Bild)^).Refresh;
 end;
 
 { ADDRESS: MAIN 0x000b41fb }
@@ -1626,7 +1621,7 @@ begin
       Host50C.Slot7(X, Y, PThing412F(Bild)) or
       Host622.Slot7(X, Y, PThing412F(Bild))
   then
-    Far22C6(PThing412F(Bild)^);
+    TControl(@PThing412F(Bild)^).Refresh;
 end;
 
 { ADDRESS: MAIN 0x000b4381 }
@@ -1636,10 +1631,10 @@ begin
   if (Shift = [ssAlt]) and (Key = $73) then begin
     Key := $00FF;
     GFX.ReleaseGameResources;
-    T74CA(Application).M6F58;
+    Application.Terminate;
   end
   else if SEG24.HandleTextInputKeyDown(Key, Byte(Shift), PThing412F(Bild), Item3460, Item3464) then
-    Far22C6(PThing412F(Bild)^);
+    TControl(@PThing412F(Bild)^).Refresh;
 end;
 end;
 
