@@ -2113,8 +2113,8 @@ begin
           or (MAP.W6056 = 6) or (MAP.W6056 = 7) then EREIGN.RenderConstructionPreview;
       THauptschirm(MAP.P6532).Hauptbild.Repaint;
       if ((Integer(MAP.W6056) <= 21) and (Integer(MAP.W6056) >= 8))
-          or (MAP.W6056 = 6) or (MAP.W6056 = 7) then EREIGN.Proc18_1836;
-      EREIGN.Proc18_1919;
+          or (MAP.W6056 = 6) or (MAP.W6056 = 7) then EREIGN.RestoreObjectBackgroundRects;
+      EREIGN.RestoreSortedObjectBackgroundRects;
     end;
   end
   else THauptschirm(MAP.P6532).Hauptbild.Repaint;

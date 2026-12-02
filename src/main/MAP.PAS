@@ -41,14 +41,16 @@ type
   end;
   TSlotArr22W = array[0..0] of TSlot22W;
   PSlotArr22W = ^TSlotArr22W;
-  TSlot22B = packed record
-    W0, W1: Word;
-    Pad: array[0..19] of Byte;
-    B18: Byte;
-    Rest: array[0..14] of Byte;
+  TObjectSlotView = packed record
+    Coordinate0, Coordinate1: Word;
+    Prefix04: array[0..7] of Byte;
+    ScreenLeft, ScreenTop, ScreenWidth, ScreenHeight: Word;
+    Prefix14: array[0..2] of Byte;
+    Kind, LayerValue: Byte;
+    Tail: array[0..14] of Byte;
   end;
-  TSlotArr22B = array[0..0] of TSlot22B;
-  PSlotArr22B = ^TSlotArr22B;
+  TObjectSlotViews = array[0..0] of TObjectSlotView;
+  PObjectSlotViews = ^TObjectSlotViews;
   TCoarseMapValues = array[0..0, 0..125] of Byte;
   PCoarseMapValues = ^TCoarseMapValues;
   TSlot22WA = packed record
@@ -539,7 +541,7 @@ var
   W6FCA: Word;
   W6FCC: Word;
   Pad6FCE: array[0..7] of Byte;
-  Slots: PSlotArr22B;
+  Slots: PObjectSlotViews;
   Table: PTable22;
   Pad717E: array[0..3] of Byte;
   G6FE2: Pointer;

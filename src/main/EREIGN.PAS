@@ -29,10 +29,8 @@ var
 procedure UpdateConstructionPreview;
 procedure Proc18_124F;
 procedure RenderConstructionPreview;
-procedure Proc18_1836;
-procedure Far190B(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);
-procedure Far1A08(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);
-procedure Proc18_1919;
+procedure RestoreObjectBackgroundRects;
+procedure RestoreSortedObjectBackgroundRects;
 procedure Proc18_1A25(Coord: LongInt);
 procedure Proc18_2373;
 procedure AdvanceActorEventState(ActorIndex: Word);
@@ -41,7 +39,8 @@ procedure AdvanceEventActors;
 
 implementation
 
-uses OBJEKT, BACKGROU, DUMMY, BAUMENU, GFX, DARSTELL, SEG15, UBERMENU, ANIM, SOUND, MAP;
+uses OBJEKT, BACKGROU, DUMMY, BAUMENU, GFX, DARSTELL, SEG15, UBERMENU, ANIM, SOUND, MAP, WinProcs,
+  WinTypes;
 
 { ADDRESS: MAIN 0x00120014 }
 procedure UpdateConstructionPreview;
@@ -659,83 +658,53 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00121836 }
-procedure Proc18_1836;
-type
-  TObj1836 = packed record
-    W0, W1: Word;
-    PA: array[0..7] of Byte;
-    W0C, W0E, W10, W12: Word;
-    PB: array[0..2] of Byte;
-    B17: Byte;
-    B18: Byte;
-    PC: array[0..8] of Byte;
-    W22, W24: Word;
-    PD: array[0..1] of Byte;
-  end;
-  TObjArr1836 = array[0..0] of TObj1836;
-  PObjArr1836 = ^TObjArr1836;
-  PWord18 = ^Word;
-label Exit1836;
+procedure RestoreObjectBackgroundRects;
+label Done;
 var
-  I: Integer;
+  SlotIndex: Integer;
+  RestoreCount: Word absolute MAP.Pad6FCE;
+  TargetDC: Word absolute MAP.W5FE2;
+  SourceDC: Word absolute MAP.Pad5FE4;
 begin
-  if PObjArr1836(Slots)^[0].B17 <> 0 then
-    Far190B(PWord18(@W5FE2)^, PObjArr1836(Slots)^[0].W0C,
-            PObjArr1836(Slots)^[0].W0E, PObjArr1836(Slots)^[0].W10,
-            PObjArr1836(Slots)^[0].W12, PWord18(@Pad5FE4[0])^,
-            PObjArr1836(Slots)^[0].W0C, PObjArr1836(Slots)^[0].W0E,
-            $CC, $20);
-  if PWord18(@Pad66CA[1540])^ = 0 then
-    goto Exit1836;
-  for I := 1 to PWord18(@Pad66CA[1540])^ + 1 - 1 do
-    Far1A08(PWord18(@W5FE2)^, PObjArr1836(Slots)^[I].W0C,
-            PObjArr1836(Slots)^[I].W0E, PObjArr1836(Slots)^[I].W10,
-            PObjArr1836(Slots)^[I].W12, PWord18(@Pad5FE4[0])^,
-            PObjArr1836(Slots)^[I].W0C, PObjArr1836(Slots)^[I].W0E,
-            $CC, $20);
-Exit1836:
-end;
-
-procedure Far190B;
-begin
-end;
-
-procedure Far1A08;
-begin
+  if Slots^[0].Kind <> 0 then
+    WinProcs.BitBlt(TargetDC, Slots^[0].ScreenLeft, Slots^[0].ScreenTop,
+      Slots^[0].ScreenWidth, Slots^[0].ScreenHeight, SourceDC,
+      Slots^[0].ScreenLeft, Slots^[0].ScreenTop, WinTypes.SRCCOPY);
+  if RestoreCount = 0 then
+    goto Done;
+  for SlotIndex := 1 to RestoreCount + 1 - 1 do
+    WinProcs.BitBlt(TargetDC, Slots^[SlotIndex].ScreenLeft, Slots^[SlotIndex].ScreenTop,
+      Slots^[SlotIndex].ScreenWidth, Slots^[SlotIndex].ScreenHeight, SourceDC,
+      Slots^[SlotIndex].ScreenLeft, Slots^[SlotIndex].ScreenTop, WinTypes.SRCCOPY);
+Done:
 end;
 
 { ADDRESS: MAIN 0x00121919 }
-procedure Proc18_1919;
+procedure RestoreSortedObjectBackgroundRects;
 type
-  TCell19 = packed record
-    W0: Word;
-    Pad19: Word;
-    Key: SmallInt;
+  TSortedObjectIndexView = packed record
+    SlotIndex: Word;
+    Unrecovered: Word;
+    SortKey: SmallInt;
   end;
-  TCellArr19 = array[0..0] of TCell19;
-  PCellArr19 = ^TCellArr19;
-  TObj19 = packed record
-    Pad0: array[0..11] of Byte;
-    W0C, W0E, W10, W12: Word;
-    Pad1: array[0..19] of Byte;
-  end;
-  TObjArr19 = array[0..0] of TObj19;
-  PObjArr19 = ^TObjArr19;
-  PWord19 = ^Word;
+  TSortedObjectIndexViews = array[0..0] of TSortedObjectIndexView;
+  PSortedObjectIndexViews = ^TSortedObjectIndexViews;
 var
-  I: Integer;
+  SortedIndex: Integer;
+  TargetDC: Word absolute MAP.W5FE2;
+  SourceDC: Word absolute MAP.Pad5FE4;
 begin
   if SortCount17 > 0 then
-    for I := 1 to SortCount17 do
-      Far190B(PWord19(@W5FE2)^,
-              PObjArr19(Slots)^[PCellArr19(SortSlots17)^[I].W0].W0C,
-              PObjArr19(Slots)^[PCellArr19(SortSlots17)^[I].W0].W0E,
-              PObjArr19(Slots)^[PCellArr19(SortSlots17)^[I].W0].W10,
-              PObjArr19(Slots)^[PCellArr19(SortSlots17)^[I].W0].W12,
-              PWord19(@Pad5FE4[0])^,
-              PObjArr19(Slots)^[PCellArr19(SortSlots17)^[I].W0].W0C,
-              PObjArr19(Slots)^[PCellArr19(SortSlots17)^[I].W0].W0E,
-              $CC, $20);
+    for SortedIndex := 1 to SortCount17 do
+      WinProcs.BitBlt(TargetDC,
+        Slots^[PSortedObjectIndexViews(SortSlots17)^[SortedIndex].SlotIndex].ScreenLeft,
+        Slots^[PSortedObjectIndexViews(SortSlots17)^[SortedIndex].SlotIndex].ScreenTop,
+        Slots^[PSortedObjectIndexViews(SortSlots17)^[SortedIndex].SlotIndex].ScreenWidth,
+        Slots^[PSortedObjectIndexViews(SortSlots17)^[SortedIndex].SlotIndex].ScreenHeight,
+        SourceDC,
+        Slots^[PSortedObjectIndexViews(SortSlots17)^[SortedIndex].SlotIndex].ScreenLeft,
+        Slots^[PSortedObjectIndexViews(SortSlots17)^[SortedIndex].SlotIndex].ScreenTop,
+        WinTypes.SRCCOPY);
 end;
 
 { ADDRESS: MAIN 0x00121a25 }

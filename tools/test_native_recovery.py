@@ -827,27 +827,48 @@ class NativeRecoveryTest(unittest.TestCase):
                              [f.offset for f in decompile.discover(native.segments[24])])
         self.assertEqual(len(decompile.discover(native.segments[24])), 49)
 
-    def test_rendering_segment_is_literal_native_with_stock_printers_tail(self) -> None:
+    def test_completed_segments_preserve_literal_payloads_and_relocations(self) -> None:
         import decompile
         native, raw, packaged = _image(), decompile.Image(REBUILT), decompile.Image(ROOT / 'dist/HOLIDAY.EXE')
         symbols, _ = _linked_symbols()
         self.assertEqual(symbols['DARSTELL.$CODE'], (10, 2))
         self.assertEqual(symbols['PRINTERS.$CODE'], (10, 0x33CA))
-        self.assertEqual(packaged.segments[10].data, native.segments[10].data)
-        self.assertEqual(len(native.segments[10].data), 16036)
-        self.assertEqual(len(raw.segments[10].data), 16036)
-        relocations = [[record for record in decompile.relocation_records(image) if record[0] == 10]
-                       for image in (native, packaged)]
-        self.assertEqual(len(relocations[0]), 22)
-        self.assertEqual(relocations[0], relocations[1])
-        tables = []
-        for image in (native, packaged):
-            segment = image.native.segment_records[10]
-            self.assertEqual((segment.length, segment.min_allocation, segment.flags), (16036, 16036, 0x1D10))
-            start = segment.file_offset + segment.length
-            tables.append(image.data[start:start + 2 + 8 * 22])
-        self.assertEqual(int.from_bytes(tables[0][:2], 'little'), 22)
-        self.assertEqual(tables[0], tables[1])
+        for owner, stored, linked, count in ((10, 16036, 16036, 22), (17, 35517, 35518, 13),
+                                            (18, 24990, 24990, 12), (19, 14811, 14812, 5),
+                                            (24, 7430, 7431, 5)):
+            with self.subTest(segment=owner):
+                self.assertEqual(packaged.segments[owner].data, native.segments[owner].data)
+                self.assertEqual(len(native.segments[owner].data), stored)
+                self.assertEqual(len(raw.segments[owner].data), linked)
+                relocations = [[record for record in decompile.relocation_records(image) if record[0] == owner]
+                               for image in (native, packaged)]
+                self.assertEqual(len(relocations[0]), count)
+                self.assertEqual(relocations[0], relocations[1])
+                tables, properties = [], []
+                for image in (native, packaged):
+                    segment = image.native.segment_records[owner]
+                    properties.append((segment.length, segment.min_allocation, segment.flags))
+                    start = segment.file_offset + segment.length
+                    tables.append(image.data[start:start + 2 + 8 * count])
+                self.assertEqual(properties[0], properties[1])
+                self.assertEqual(int.from_bytes(tables[0][:2], 'little'), count)
+                self.assertEqual(tables[0], tables[1])
+
+    def test_object_slot_reset_and_background_restores_keep_native_bindings(self) -> None:
+        import decompile
+        from rebrew.metadata.functions import load_metadata
+        native, packaged = _image(), decompile.Image(ROOT / 'dist/HOLIDAY.EXE')
+        symbols, _ = _linked_symbols()
+        metadata = load_metadata(ROOT)
+        for owner, offset, size, unit, name in (
+                (17, 0x6C5A, 49, 'ANIM', 'ClearInitialObjectKinds'),
+                (18, 0x1836, 227, 'EREIGN', 'RestoreObjectBackgroundRects'),
+                (18, 0x1919, 256, 'EREIGN', 'RestoreSortedObjectBackgroundRects')):
+            self.assertEqual(symbols[unit + '.' + name], (owner, offset))
+            self.assertEqual(metadata['MAIN', owner * 65536 + offset]['size'], size)
+            self.assertEqual(packaged.segments[owner].at(offset, size), native.segments[owner].at(offset, size))
+        self.assertNotIn('procedure Far190B', (ROOT / 'src/main/EREIGN.PAS').read_text())
+        self.assertNotIn('procedure Far1A08', (ROOT / 'src/main/EREIGN.PAS').read_text())
 
     def test_start_key_handler_keeps_native_body_and_stock_sdk_providers(self) -> None:
         import decompile
@@ -914,7 +935,7 @@ class NativeRecoveryTest(unittest.TestCase):
         sdk_units = {25: 'MPLAYER', 26: 'BUTTONS', 27: 'EXTCTRLS', 28: 'GRAPHICS',
                      29: 'CONTROLS', 30: 'FORMS', 31: 'CLASSES', 32: 'SYSUTILS', 33: 'SYSTEM'}
         checked_calls = 0
-        for segment in (2, 3, 6, 8, 10, 16):
+        for segment in (1, 2, 3, 6, 8, 10, 15, 16, 17, 18, 19, 20):
             with self.subTest(segment=segment):
                 reference, actual = native.segments[segment].data, packaged.segments[segment].data
                 self.assertEqual(len(actual), len(reference))
@@ -938,7 +959,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     checked_calls += 1
                 self.assertEqual(bytes(v for at, v in enumerate(actual) if at not in fields),
                                  bytes(v for at, v in enumerate(reference) if at not in fields))
-        self.assertEqual(checked_calls, 2746)
+        self.assertEqual(checked_calls, 4593)
         for segment, selector_count, import_count in ((3, 437, 23), (10, 331, 53), (16, 507, 13)):
             selectors = _internal_selector_sites(native, segment)
             self.assertEqual(len(selectors), selector_count)

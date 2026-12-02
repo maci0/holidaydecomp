@@ -2,6 +2,31 @@
 
 The [data registry](../rebrew-data.toml) records selected globals, literals and views. [Current work](TODO.md) owns the remaining migration and verification. Names in Pascal and old notebooks are working identities, not automatically reviewed storage contracts.
 
+## Object slot view and background rectangles
+
+MAP declares TObjectSlotView and its array/pointer aliases over the existing
+Slots backing. This is a non-owning forty-byte view. Coordinate0 and Coordinate1
+retain the native two-word order without assigning unproven axis names.
+ScreenLeft, ScreenTop, ScreenWidth and ScreenHeight occupy offsets 0C, 0E, 10
+and 12 hex. Kind is the byte at 17 hex; LayerValue is the separate byte at 18.
+The remaining regions stay opaque. The view adds no allocation and does not
+establish the complete heap-bank extent or original declaration owner.
+
+ClearInitialObjectKinds clears Kind in slots zero through 35 and resets the
+existing words at DS:6FCE and 6FF2. It preserves LayerValue, which the animation
+code later writes to map layers. The previous byte view hid Kind in padding
+and the reset incorrectly selected B18. Sound and auction readers/writers now
+use Kind explicitly; their compiled operand offsets remain unchanged.
+
+The background restore routines reuse this view for the native screen
+rectangles. Their local DC aliases refer to existing MAP.W5FE2 and the first
+word of MAP.Pad5FE4. RestoreCount aliases the existing word at MAP.Pad6FCE;
+the rejected Pad66CA[1540] expression addressed 6CCE instead of native 6FCE.
+Sorted restoration retains the existing six-byte index record and signed loop.
+These are typed views and uses, not additional storage owners. The
+[recovery finding](findings.md#native-logic-order-object-slot-kinds-and-background-restoration-2026-12-02)
+records the native byte, relocation and call-target checks.
+
 ## Storage versus views
 
 A backing allocation owns bytes. A pointer cast, absolute alias, overlapping record view or high word of a LongInt does not allocate another object. Record the backing extent, offsets, width, signedness and lifetime before assigning a semantic type.

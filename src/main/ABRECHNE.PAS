@@ -432,6 +432,27 @@ end;
 {$F+}
 
 {$F-}
+{ ADDRESS: MAIN 0x000109c8 }
+procedure Proc1_09C8(P: PBoard1);
+var
+  I: Byte;
+  J: ShortInt;
+begin
+  with P^ do
+  begin
+    for J := 0 to 2 do
+    begin
+      Rows[J].Pair := 0;
+      for I := 0 to 9 do
+        Rows[J].Cells[I] := 0;
+    end;
+    for J := 3 to 9 do
+      Tail[J] := 0;
+  end;
+end;
+{$F+}
+
+{$F-}
 { ADDRESS: MAIN 0x00010a56 }
 function Proc1_0A56(A0: Pointer): LongInt;
 type
@@ -1037,27 +1058,6 @@ begin
     Cursor := Cursor^.Next;
   end;
 end;
-
-{$F-}
-{ ADDRESS: MAIN 0x000109c8 }
-procedure Proc1_09C8(P: PBoard1);
-var
-  I: Byte;
-  J: ShortInt;
-begin
-  with P^ do
-  begin
-    for J := 0 to 2 do
-    begin
-      Rows[J].Pair := 0;
-      for I := 0 to 9 do
-        Rows[J].Cells[I] := 0;
-    end;
-    for J := 3 to 9 do
-      Tail[J] := 0;
-  end;
-end;
-{$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x00011bf7 }

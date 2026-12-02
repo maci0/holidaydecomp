@@ -24534,3 +24534,78 @@ name separately from the native address instead of rebuilding a retired
 placeholder name; its original byte, data-operand and callee assertions remain.
 The initial stale-name fixture failures are retained in full-check-first.log;
 the passing gate is full-check.log and its input receipt is check-inputs.json.
+
+## Native logic order, object-slot kinds and background restoration (2026-12-02)
+
+Eight isolated logic-unit experiments retain a control build for each unit.
+Every control reproduces the previous raw executable before ordering changes.
+Accounting and animation need native free-definition order; shared rules,
+objects and sound already preserve all non-call bytes in their current order.
+Events, construction and map have independent size differences. Keep the
+construction and map candidates isolated rather than accepting an unexplained
+layout change. The probes, maps and failed experiments remain under
+.scratch/logic-unit-order/.
+
+The ordered animation payload differs at just one non-call byte. Native
+17:6C5A clears ES:[DI+17 hex], but the source clears B18 at offset 18 hex.
+Expose Kind separately in the existing forty-byte slot view and retain
+LayerValue at 18. Name the shared view TObjectSlotView, its two native-order
+coordinate words Coordinate0 and Coordinate1, and its evidenced cached screen
+rectangle fields ScreenLeft, ScreenTop, ScreenWidth and ScreenHeight. Padding
+shrinks by one byte to expose Kind; the total stride and later offsets remain
+unchanged. Sound and auction accesses that already used the kind byte now
+select Kind by name, preserving their compiled bytes. The layer restoration
+code retains the payload byte. No storage or runtime root is added.
+
+Name the reset ClearInitialObjectKinds, retaining both unused Word parameters,
+its two-byte counter frame, the first thirty-six slots, both reset words and
+FAR RET 4. The complete 49-byte routine matches native. This supersedes the
+earlier shape-only claim that B18 represented the kind byte. The independently
+recovered 17:6C8B reset already selected byte 17 and remains unchanged.
+
+Events contains two extra seven-byte proxies, Far190B and Far1A08. Their names
+are relocation-chain words, not native function destinations. The three native
+sites at 18:1882, 190A and 1A07 resolve to GDI ordinal 34, BitBlt. Replace the
+proxies with WinProcs.BitBlt and WinTypes.SRCCOPY, preserving all outgoing
+argument words. Name the two routines RestoreObjectBackgroundRects (18:1836,
+227 bytes) and RestoreSortedObjectBackgroundRects (18:1919, 256 bytes). Reuse
+TObjectSlotView instead of separate local rectangle overlays, preserving its
+forty-byte stride and the existing six-byte sorted-index view. Local absolute
+DC views add no storage.
+
+Two remaining byte differences in the first restore routine are a genuine
+data-address error. Pad66CA[1540] addresses DS:6CCE, while both native reads
+use DS:6FCE. RestoreCount now aliases the existing MAP.Pad6FCE word. Preserve
+the zero guard, signed loop variable and original upper-bound expression.
+The complete events payload then matches literally. Remove the two unused
+proxy definitions without adding replacement wrappers or callback roots.
+Guarded metadata rebinds preserve all three native identities and extents.
+
+The canonical build reproduces the final isolated combination exactly. ANIM,
+EREIGN and OBJEKT now match all 35517, 24990 and 14811 stored bytes, plus all
+13, 12 and 5 relocation records respectively. Their complete relocation-table
+encodings and segment properties also agree. The existing rendering and
+control literal checks remain intact. The combined twelve-segment regression
+checks 4593 internal calls and all 202040 bytes outside those operands at
+native offsets. Shared rules, sound and accounting still have call operands
+into other layouts; code presence is not a byte verdict. No Pascal
+per-function EXACT or RELOC status is promoted.
+
+Raw SHA-256 is
+9be68d20abb024e757b3b2f1a4151097f9a89a833e0b95b66d68579795e068d9;
+stock W8LOSS SHA-256 is
+76d79c6c802f7fd1eb528b2c50710f215bda289688c4fc7f13d8876ab597387d.
+The packaged file is 672960 bytes, thirty-two smaller than the reference.
+Window overlap is 641584/672992 (95.33%), with 224666 same-position bytes.
+The three focused tests pass. Candidate receipts and final fixed-byte counts
+are under .scratch/logic-unit-order/, including final-scope.json. Whole-file
+identity, remaining units, DLL identity and live Windows behavior are not
+established by these checks.
+
+Final make check validation runs 463 tests in 269.463 seconds, with 462
+passing and one existing skip. Ruff, metadata, status, forms and documentation
+checks pass. Lint reports zero errors and 145 remaining warnings. All 156
+recorded verification inputs, including both executable hashes, remain
+unchanged throughout the gate. The passing log, lint report and input receipt
+are full-check.log, lint.json and check-inputs.json under
+.scratch/logic-unit-order/.

@@ -86,6 +86,7 @@ type
     Rows: array[0..15] of TAnimationCount17;
   end;
 
+function Far4DD6(A0, A1: Word): Boolean;
 procedure Proc17_0002;
 function Proc17_000C(Position: LongInt): Byte;
 procedure Proc17_0153(Position, Value: LongInt);
@@ -98,20 +99,23 @@ procedure Proc17_3496(Index: Word);
 procedure Proc17_385D;
 procedure Proc17_38C4;
 procedure Proc17_3A19(A0: Word; A1, A2: Integer; A3: Byte; A4: Word; A5, A6: Byte);
+function Proc17_4AE2(Col, Row, Kind, Unused: Word): Boolean;
 function Proc17_4B93(Col, Row: Word): Boolean;
 function Proc17_4BFA(A0, A1: Word): Byte;
-function Far4DD6(A0, A1: Word): Boolean;
 function Proc17_4C27(A0, A1: Word): Byte;
 procedure Proc17_4C55(A0: Word);
 function MatchesActorStepTerrain(Direction: Byte; ActorIndex: Word): Boolean;
 function Proc17_4F4F(A0, A1: Word; A2, A3, A4, A5, A6, A7: Byte): Boolean;
 function Proc17_5386(A0, A1: Word): Boolean;
+procedure Proc17_571E(Idx: Word);
+procedure Proc17_5841(Idx: Word);
+procedure Proc17_5E73(Idx: Word);
 procedure Proc17_5F3E(A0, A1: Word);
 procedure UpdateActorMotionForTerrain(ActorIndex, MotionState, Direction: Word);
 procedure Proc17_68F1(A0: Word);
 procedure Proc17_6975(A0, A1: Integer);
 procedure Proc17_6BAC(A0, A1: SmallInt; A2: Byte);
-procedure Proc17_6C5A(A0, A1: Word);
+procedure ClearInitialObjectKinds(UnusedFirst, UnusedSecond: Word);
 procedure Proc17_6C8B;
 procedure Proc17_6CBA(A0: Word);
 procedure Proc17_6EE7(A0: Word);
@@ -123,10 +127,6 @@ procedure Proc17_868C;
 procedure Proc17_88BB;
 procedure Proc17_8950(var A0: file);
 procedure Proc17_8A07(var A0: file);
-procedure Proc17_571E(Idx: Word);
-procedure Proc17_5E73(Idx: Word);
-procedure Proc17_5841(Idx: Word);
-function Proc17_4AE2(Col, Row, Kind, Unused: Word): Boolean;
 var
   SortAnchor17: array[0..15] of Byte;
 
@@ -134,6 +134,11 @@ var
 implementation
 
 uses EREIGN, BACKGROU, DUMMY, GFX, DARSTELL, OBJEKT, SOUND, MAP, DataVal, WinProcs;
+
+function Far4DD6(A0, A1: Word): Boolean;
+begin
+  Far4DD6 := False;
+end;
 
 { ADDRESS: MAIN 0x00110002 }
 procedure Proc17_0002;
@@ -2192,6 +2197,26 @@ begin
     100, 0, 0, GFX.FormatScaledInteger(PRenderSlots(Slots)^[A0].Value) + ' ' + Suffix.Text^);
 end;
 
+{ ADDRESS: MAIN 0x00114ae2 }
+function Proc17_4AE2(Col, Row, Kind, Unused: Word): Boolean;
+var
+  J: Integer;
+begin
+  Proc17_4AE2 := False;
+  case Kind of
+    $11, $12, $13, $14, $15, $16:
+      begin
+        if (MapTile1^[Row, Col] <> $ff) or (MapTile2^[Row, Col] <> $ff) then
+          Proc17_4AE2 := True;
+      end
+  else
+    for J := $2f to HighMark17 do
+      if (PSlotArrF17(Slots)^[J].B17 = Kind) and (PSlotArr22W(Slots)^[J].W0 = Row) and
+         (PSlotArr22W(Slots)^[J].W1 = Col) then
+        Proc17_4AE2 := True;
+  end;
+end;
+
 { ADDRESS: MAIN 0x00114b93 }
 function Proc17_4B93(Col, Row: Word): Boolean;
 var
@@ -2199,8 +2224,8 @@ var
 begin
   Proc17_4B93 := False;
   for I := $2F to HighMark17 do
-    if (PSlotArrF17(Slots)^[I].B17 <> 0) and (Slots^[I].W0 = Row) and
-       (Slots^[I].W1 = Col) then
+    if (PSlotArrF17(Slots)^[I].B17 <> 0) and (Slots^[I].Coordinate0 = Row) and
+       (Slots^[I].Coordinate1 = Col) then
       Proc17_4B93 := True;
 end;
 
@@ -2211,11 +2236,6 @@ type
   PKind4BFA = ^TKind4BFA;
 begin
   Proc17_4BFA := PKind4BFA(G667E)^[Pred7c, DUMMY.Proc0_3E8D(A0, A1)];
-end;
-
-function Far4DD6(A0, A1: Word): Boolean;
-begin
-  Far4DD6 := False;
 end;
 
 { ADDRESS: MAIN 0x00114c27 }
@@ -2375,6 +2395,80 @@ begin
           end;
         end;
     end;
+end;
+
+{ ADDRESS: MAIN 0x0011571e }
+procedure Proc17_571E(Idx: Word);
+begin
+  if MapTile1^[Slots^[Idx].Coordinate0, Slots^[Idx].Coordinate1] = PSlotArr22W(Slots)^[Idx].W18 then
+    MapTile1^[Slots^[Idx].Coordinate0, Slots^[Idx].Coordinate1] := $ff;
+  if MapTile2^[Slots^[Idx].Coordinate0, Slots^[Idx].Coordinate1] = PSlotArr22W(Slots)^[Idx].W18 then
+    MapTile2^[Slots^[Idx].Coordinate0, Slots^[Idx].Coordinate1] := $ff;
+  MapTile1^[Slots^[Idx].Coordinate0, Slots^[Idx].Coordinate1] := $ff;
+  MapTile2^[Slots^[Idx].Coordinate0, Slots^[Idx].Coordinate1] := $ff;
+end;
+
+{ ADDRESS: MAIN 0x00115841 }
+procedure Proc17_5841(Idx: Word);
+begin
+  case Table^[PSlotArrWA22(Slots)^[Idx].W18, PSlotArrWA22(Slots)^[Idx].W1A].B3 of
+    $a:
+      begin
+        if MapTile1^[PSlotArrWA22(Slots)^[Idx].W0 + 1, PSlotArrWA22(Slots)^[Idx].W1] = PSlotArrWA22(Slots)^[Idx].W18 then
+          MapTile1^[PSlotArrWA22(Slots)^[Idx].W0 + 1, PSlotArrWA22(Slots)^[Idx].W1] := $ff;
+        if MapTile2^[PSlotArrWA22(Slots)^[Idx].W0 + 1, PSlotArrWA22(Slots)^[Idx].W1] = PSlotArrWA22(Slots)^[Idx].W18 then
+          MapTile2^[PSlotArrWA22(Slots)^[Idx].W0 + 1, PSlotArrWA22(Slots)^[Idx].W1] := $ff;
+        MapTile1^[PSlotArrWA22(Slots)^[Idx].W0 + 1, PSlotArrWA22(Slots)^[Idx].W1] := $ff;
+        MapTile2^[PSlotArrWA22(Slots)^[Idx].W0 + 1, PSlotArrWA22(Slots)^[Idx].W1] := $ff;
+      end;
+    $b:
+      begin
+        if MapTile1^[PSlotArrWA22(Slots)^[Idx].W0 - 1, PSlotArrWA22(Slots)^[Idx].W1] = PSlotArrWA22(Slots)^[Idx].W18 then
+          MapTile1^[PSlotArrWA22(Slots)^[Idx].W0 - 1, PSlotArrWA22(Slots)^[Idx].W1] := $ff;
+        if MapTile2^[PSlotArrWA22(Slots)^[Idx].W0 - 1, PSlotArrWA22(Slots)^[Idx].W1] = PSlotArrWA22(Slots)^[Idx].W18 then
+          MapTile2^[PSlotArrWA22(Slots)^[Idx].W0 - 1, PSlotArrWA22(Slots)^[Idx].W1] := $ff;
+        MapTile1^[PSlotArrWA22(Slots)^[Idx].W0 - 1, PSlotArrWA22(Slots)^[Idx].W1] := $ff;
+        MapTile2^[PSlotArrWA22(Slots)^[Idx].W0 - 1, PSlotArrWA22(Slots)^[Idx].W1] := $ff;
+      end;
+    $c:
+      begin
+        if MapTile1^[PSlotArrWA22(Slots)^[Idx].W0, PSlotArrWA22(Slots)^[Idx].W1 - 1] = PSlotArrWA22(Slots)^[Idx].W18 then
+          MapTile1^[PSlotArrWA22(Slots)^[Idx].W0, PSlotArrWA22(Slots)^[Idx].W1 - 1] := $ff;
+        if MapTile2^[PSlotArrWA22(Slots)^[Idx].W0, PSlotArrWA22(Slots)^[Idx].W1 - 1] = PSlotArrWA22(Slots)^[Idx].W18 then
+          MapTile2^[PSlotArrWA22(Slots)^[Idx].W0, PSlotArrWA22(Slots)^[Idx].W1 - 1] := $ff;
+        MapTile1^[PSlotArrWA22(Slots)^[Idx].W0, PSlotArrWA22(Slots)^[Idx].W1 - 1] := $ff;
+        MapTile2^[PSlotArrWA22(Slots)^[Idx].W0, PSlotArrWA22(Slots)^[Idx].W1 - 1] := $ff;
+      end;
+    $d:
+      begin
+        if MapTile1^[PSlotArrWA22(Slots)^[Idx].W0, PSlotArrWA22(Slots)^[Idx].W1 + 1] = PSlotArrWA22(Slots)^[Idx].W18 then
+          MapTile1^[PSlotArrWA22(Slots)^[Idx].W0, PSlotArrWA22(Slots)^[Idx].W1 + 1] := $ff;
+        if MapTile2^[PSlotArrWA22(Slots)^[Idx].W0, PSlotArrWA22(Slots)^[Idx].W1 + 1] = PSlotArrWA22(Slots)^[Idx].W18 then
+          MapTile2^[PSlotArrWA22(Slots)^[Idx].W0, PSlotArrWA22(Slots)^[Idx].W1 + 1] := $ff;
+        MapTile1^[PSlotArrWA22(Slots)^[Idx].W0, PSlotArrWA22(Slots)^[Idx].W1 + 1] := $ff;
+        MapTile2^[PSlotArrWA22(Slots)^[Idx].W0, PSlotArrWA22(Slots)^[Idx].W1 + 1] := $ff;
+      end;
+  else
+    begin
+      if MapTile1^[PSlotArrWA22(Slots)^[Idx].W0, PSlotArrWA22(Slots)^[Idx].W1] = PSlotArrWA22(Slots)^[Idx].W18 then
+        MapTile1^[PSlotArrWA22(Slots)^[Idx].W0, PSlotArrWA22(Slots)^[Idx].W1] := $ff;
+      if MapTile2^[PSlotArrWA22(Slots)^[Idx].W0, PSlotArrWA22(Slots)^[Idx].W1] = PSlotArrWA22(Slots)^[Idx].W18 then
+        MapTile2^[PSlotArrWA22(Slots)^[Idx].W0, PSlotArrWA22(Slots)^[Idx].W1] := $ff;
+      MapTile1^[PSlotArrWA22(Slots)^[Idx].W0, PSlotArrWA22(Slots)^[Idx].W1] := $ff;
+      MapTile2^[PSlotArrWA22(Slots)^[Idx].W0, PSlotArrWA22(Slots)^[Idx].W1] := $ff;
+    end;
+  end;
+end;
+
+{ ADDRESS: MAIN 0x00115e73 }
+procedure Proc17_5E73(Idx: Word);
+begin
+  if MapTile1^[Slots^[Idx].Coordinate0, Slots^[Idx].Coordinate1] = $ff then
+  begin
+    MapTile1^[Slots^[Idx].Coordinate0, Slots^[Idx].Coordinate1] := Slots^[Idx].LayerValue;
+  end
+  else if MapTile2^[Slots^[Idx].Coordinate0, Slots^[Idx].Coordinate1] = $ff then
+    MapTile2^[Slots^[Idx].Coordinate0, Slots^[Idx].Coordinate1] := Slots^[Idx].LayerValue;
 end;
 
 { ADDRESS: MAIN 0x00115f3e }
@@ -2583,16 +2677,16 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00116c5a }
-procedure Proc17_6C5A(A0, A1: Word);
+procedure ClearInitialObjectKinds(UnusedFirst, UnusedSecond: Word);
 type
-  PWord6C = ^Word;
+  PResetWord = ^Word;
 var
-  I: Word;
+  SlotIndex: Word;
 begin
-  for I := 0 to $23 do
-    PSlotArr22B(Slots)^[I].B18 := 0;
-  PWord6C(@Pad6FCE[0])^ := 0;
-  PWord6C(@Pad6FF2[0])^ := 0;
+  for SlotIndex := 0 to $23 do
+    PObjectSlotViews(Slots)^[SlotIndex].Kind := 0;
+  PResetWord(@Pad6FCE[0])^ := 0;
+  PResetWord(@Pad6FF2[0])^ := 0;
 end;
 
 { ADDRESS: MAIN 0x00116c8b }
@@ -2927,8 +3021,8 @@ begin
         RenderConstructionPreview;
       TImage(PRec6532(P6532)^.P184).Refresh;
       if (SmallInt(W6056) <= $15) and (SmallInt(W6056) >= 8) or (W6056 = 6) or (W6056 = 7) then
-        Proc18_1836;
-      Proc18_1919;
+        RestoreObjectBackgroundRects;
+      RestoreSortedObjectBackgroundRects;
     end;
   end
   else
@@ -3135,100 +3229,6 @@ begin
   BlockRead(A0, G6FF0, 2);
 end;
 {$I+}
-
-{ ADDRESS: MAIN 0x0011571e }
-procedure Proc17_571E(Idx: Word);
-begin
-  if MapTile1^[Slots^[Idx].W0, Slots^[Idx].W1] = PSlotArr22W(Slots)^[Idx].W18 then
-    MapTile1^[Slots^[Idx].W0, Slots^[Idx].W1] := $ff;
-  if MapTile2^[Slots^[Idx].W0, Slots^[Idx].W1] = PSlotArr22W(Slots)^[Idx].W18 then
-    MapTile2^[Slots^[Idx].W0, Slots^[Idx].W1] := $ff;
-  MapTile1^[Slots^[Idx].W0, Slots^[Idx].W1] := $ff;
-  MapTile2^[Slots^[Idx].W0, Slots^[Idx].W1] := $ff;
-end;
-
-{ ADDRESS: MAIN 0x00115e73 }
-procedure Proc17_5E73(Idx: Word);
-begin
-  if MapTile1^[Slots^[Idx].W0, Slots^[Idx].W1] = $ff then
-  begin
-    MapTile1^[Slots^[Idx].W0, Slots^[Idx].W1] := Slots^[Idx].B18;
-  end
-  else if MapTile2^[Slots^[Idx].W0, Slots^[Idx].W1] = $ff then
-    MapTile2^[Slots^[Idx].W0, Slots^[Idx].W1] := Slots^[Idx].B18;
-end;
-
-{ ADDRESS: MAIN 0x00115841 }
-procedure Proc17_5841(Idx: Word);
-begin
-  case Table^[PSlotArrWA22(Slots)^[Idx].W18, PSlotArrWA22(Slots)^[Idx].W1A].B3 of
-    $a:
-      begin
-        if MapTile1^[PSlotArrWA22(Slots)^[Idx].W0 + 1, PSlotArrWA22(Slots)^[Idx].W1] = PSlotArrWA22(Slots)^[Idx].W18 then
-          MapTile1^[PSlotArrWA22(Slots)^[Idx].W0 + 1, PSlotArrWA22(Slots)^[Idx].W1] := $ff;
-        if MapTile2^[PSlotArrWA22(Slots)^[Idx].W0 + 1, PSlotArrWA22(Slots)^[Idx].W1] = PSlotArrWA22(Slots)^[Idx].W18 then
-          MapTile2^[PSlotArrWA22(Slots)^[Idx].W0 + 1, PSlotArrWA22(Slots)^[Idx].W1] := $ff;
-        MapTile1^[PSlotArrWA22(Slots)^[Idx].W0 + 1, PSlotArrWA22(Slots)^[Idx].W1] := $ff;
-        MapTile2^[PSlotArrWA22(Slots)^[Idx].W0 + 1, PSlotArrWA22(Slots)^[Idx].W1] := $ff;
-      end;
-    $b:
-      begin
-        if MapTile1^[PSlotArrWA22(Slots)^[Idx].W0 - 1, PSlotArrWA22(Slots)^[Idx].W1] = PSlotArrWA22(Slots)^[Idx].W18 then
-          MapTile1^[PSlotArrWA22(Slots)^[Idx].W0 - 1, PSlotArrWA22(Slots)^[Idx].W1] := $ff;
-        if MapTile2^[PSlotArrWA22(Slots)^[Idx].W0 - 1, PSlotArrWA22(Slots)^[Idx].W1] = PSlotArrWA22(Slots)^[Idx].W18 then
-          MapTile2^[PSlotArrWA22(Slots)^[Idx].W0 - 1, PSlotArrWA22(Slots)^[Idx].W1] := $ff;
-        MapTile1^[PSlotArrWA22(Slots)^[Idx].W0 - 1, PSlotArrWA22(Slots)^[Idx].W1] := $ff;
-        MapTile2^[PSlotArrWA22(Slots)^[Idx].W0 - 1, PSlotArrWA22(Slots)^[Idx].W1] := $ff;
-      end;
-    $c:
-      begin
-        if MapTile1^[PSlotArrWA22(Slots)^[Idx].W0, PSlotArrWA22(Slots)^[Idx].W1 - 1] = PSlotArrWA22(Slots)^[Idx].W18 then
-          MapTile1^[PSlotArrWA22(Slots)^[Idx].W0, PSlotArrWA22(Slots)^[Idx].W1 - 1] := $ff;
-        if MapTile2^[PSlotArrWA22(Slots)^[Idx].W0, PSlotArrWA22(Slots)^[Idx].W1 - 1] = PSlotArrWA22(Slots)^[Idx].W18 then
-          MapTile2^[PSlotArrWA22(Slots)^[Idx].W0, PSlotArrWA22(Slots)^[Idx].W1 - 1] := $ff;
-        MapTile1^[PSlotArrWA22(Slots)^[Idx].W0, PSlotArrWA22(Slots)^[Idx].W1 - 1] := $ff;
-        MapTile2^[PSlotArrWA22(Slots)^[Idx].W0, PSlotArrWA22(Slots)^[Idx].W1 - 1] := $ff;
-      end;
-    $d:
-      begin
-        if MapTile1^[PSlotArrWA22(Slots)^[Idx].W0, PSlotArrWA22(Slots)^[Idx].W1 + 1] = PSlotArrWA22(Slots)^[Idx].W18 then
-          MapTile1^[PSlotArrWA22(Slots)^[Idx].W0, PSlotArrWA22(Slots)^[Idx].W1 + 1] := $ff;
-        if MapTile2^[PSlotArrWA22(Slots)^[Idx].W0, PSlotArrWA22(Slots)^[Idx].W1 + 1] = PSlotArrWA22(Slots)^[Idx].W18 then
-          MapTile2^[PSlotArrWA22(Slots)^[Idx].W0, PSlotArrWA22(Slots)^[Idx].W1 + 1] := $ff;
-        MapTile1^[PSlotArrWA22(Slots)^[Idx].W0, PSlotArrWA22(Slots)^[Idx].W1 + 1] := $ff;
-        MapTile2^[PSlotArrWA22(Slots)^[Idx].W0, PSlotArrWA22(Slots)^[Idx].W1 + 1] := $ff;
-      end;
-  else
-    begin
-      if MapTile1^[PSlotArrWA22(Slots)^[Idx].W0, PSlotArrWA22(Slots)^[Idx].W1] = PSlotArrWA22(Slots)^[Idx].W18 then
-        MapTile1^[PSlotArrWA22(Slots)^[Idx].W0, PSlotArrWA22(Slots)^[Idx].W1] := $ff;
-      if MapTile2^[PSlotArrWA22(Slots)^[Idx].W0, PSlotArrWA22(Slots)^[Idx].W1] = PSlotArrWA22(Slots)^[Idx].W18 then
-        MapTile2^[PSlotArrWA22(Slots)^[Idx].W0, PSlotArrWA22(Slots)^[Idx].W1] := $ff;
-      MapTile1^[PSlotArrWA22(Slots)^[Idx].W0, PSlotArrWA22(Slots)^[Idx].W1] := $ff;
-      MapTile2^[PSlotArrWA22(Slots)^[Idx].W0, PSlotArrWA22(Slots)^[Idx].W1] := $ff;
-    end;
-  end;
-end;
-
-{ ADDRESS: MAIN 0x00114ae2 }
-function Proc17_4AE2(Col, Row, Kind, Unused: Word): Boolean;
-var
-  J: Integer;
-begin
-  Proc17_4AE2 := False;
-  case Kind of
-    $11, $12, $13, $14, $15, $16:
-      begin
-        if (MapTile1^[Row, Col] <> $ff) or (MapTile2^[Row, Col] <> $ff) then
-          Proc17_4AE2 := True;
-      end
-  else
-    for J := $2f to HighMark17 do
-      if (PSlotArrF17(Slots)^[J].B17 = Kind) and (PSlotArr22W(Slots)^[J].W0 = Row) and
-         (PSlotArr22W(Slots)^[J].W1 = Col) then
-        Proc17_4AE2 := True;
-  end;
-end;
 { Synthetic CallersInit17 reachability fragment omitted:
   not executed at unit init. Recovered procedure bodies are kept;
   native startup is HOLIDAY.DPR module guard/CreateForm/Run.

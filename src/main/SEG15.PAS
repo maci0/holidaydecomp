@@ -1233,7 +1233,7 @@ procedure Proc15_276F(C,R:Word);
 begin
  ANIM.Proc17_6975(C,R);Accum:=Accum+Rate;
  MAP.MapTileMid^[R,C]:=$FF;MAP.G5510^[R,C]:=0;MAP.MapTileA^[R,C]:=2;MAP.G5514^[R,C]:=0;MAP.G5518^[R,C]:=0;
- ANIM.Proc17_6C5A(C,R);
+ ANIM.ClearInitialObjectKinds(C,R);
 end;
 {$F+}
 begin
@@ -1282,7 +1282,7 @@ begin
        GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Height+At.Y-1,
        @PByte(MAP.G723A)^);
        
-       ANIM.Proc17_6C5A(At.Y,At.X);
+       ANIM.ClearInitialObjectKinds(At.Y,At.X);
       end;
      end;
     end
@@ -1295,7 +1295,8 @@ begin
        for C0:=Y to GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Height+Y-1 do
        begin
         ANIM.Proc17_6975(C0,R0);MAP.MapTileMid^[R0,C0]:=$FF;MAP.G5510^[R0,C0]:=0;
-        MAP.RefreshTerrainTile(Byte(R0),Byte(C0));MAP.G5514^[R0,C0]:=0;MAP.G5518^[R0,C0]:=0;ANIM.Proc17_6C5A(C0,R0);
+        MAP.RefreshTerrainTile(Byte(R0),Byte(C0));MAP.G5514^[R0,C0]:=0;MAP.G5518^[R0,C0]:=0;
+      ANIM.ClearInitialObjectKinds(C0,R0);
        end;
       Cost:=(-GFX.PRecE16(MAP.G736E)^[Kind].A*LongInt(Remaining)) div LongInt(PMetas(MAP.G7372)^[Kind].Count);
       AdjustActorBalance(-Cost,Actor);
@@ -1350,7 +1351,7 @@ begin
       UBERMENU.RefreshAdjacentConstructionTiles(Pos.X,Pos.Y);
       DARSTELL.Proc10_264D(Pos.X-1,Pos.Y-1,Pos.X+1,Pos.Y+1);
       UEBERMAP.RefreshOverviewRemovalArea(Pos.X-1,Pos.Y-1,Pos.X+1,Pos.Y+1,@PByte(MAP.G723A)^);
-      ANIM.Proc17_6C5A(Pos.Y,Pos.X);
+      ANIM.ClearInitialObjectKinds(Pos.Y,Pos.X);
      end;
    end
    else if (MAP.MapTileA^[Pos.X,Pos.Y]>=$5F) and (MAP.MapTileA^[Pos.X,Pos.Y]<=$64) then

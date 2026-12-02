@@ -436,11 +436,11 @@ begin
     GELD.RefreshFinanceTotalsIfVisible(GELD.PFinanceWindowStateView(MAP.G6F04)^);
   end;
   for I := 47 to Integer(HighMark17) do
-    if (Slots^[I].Pad[19] = $2B) or (Slots^[I].Pad[19] = $2C) or
-      (Slots^[I].Pad[19] = $2D) then
+    if (Slots^[I].Kind = $2B) or (Slots^[I].Kind = $2C) or
+      (Slots^[I].Kind = $2D) then
     begin
       ANIM.Proc17_2DF2(I);
-      MapTile1^[Slots^[I].W0, Slots^[I].W1] := $FF;
+      MapTile1^[Slots^[I].Coordinate0, Slots^[I].Coordinate1] := $FF;
     end;
 end;
 
@@ -462,7 +462,7 @@ begin
         SEG15.Proc15_280B(Coord, 0);
         if (MapTile1^[I, J] <> $FF) or (MapTile2^[I, J] <> $FF) then
           for K := 47 to Integer(HighMark17) do
-            if (Slots^[K].W0 = Word(I)) and (Slots^[K].W1 = Word(J)) then
+            if (Slots^[K].Coordinate0 = Word(I)) and (Slots^[K].Coordinate1 = Word(J)) then
             begin
               ANIM.Proc17_2DF2(K);
               MapTile1^[I, J] := $FF;
@@ -494,7 +494,7 @@ begin
         if (GFX.GetMinCellHeight(I, J) <= 1) and
           ((MapTile1^[I, J] <> $FF) or (MapTile2^[I, J] <> $FF)) then
           for K := 47 to Integer(HighMark17) do
-            if (Slots^[K].W0 = Word(I)) and (Slots^[K].W1 = Word(J)) then
+            if (Slots^[K].Coordinate0 = Word(I)) and (Slots^[K].Coordinate1 = Word(J)) then
             begin
               ANIM.Proc17_2DF2(K);
               MapTile1^[I, J] := $FF;
@@ -655,7 +655,7 @@ begin
   Kind := MapTileMid^[X, Y];
   Proc17_6975(Y, X);
   Proc15_280B(Coord, 0);
-  Proc17_6C5A(Y, X);
+  ClearInitialObjectKinds(Y, X);
   if not (Kind in Set1358) then
     for J := X to PShapes20(Sel10Board)^[Kind].Width + X - 1 do
       for I := Y to PShapes20(Sel10Board)^[Kind].Height + Y - 1 do

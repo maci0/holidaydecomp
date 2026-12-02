@@ -844,7 +844,7 @@ case Byte(DATAVAL.Pred7c) of
  2: Flag := MAP.Proc22_1907(P.X - 1,P.Y - 1,Actor,Cost);
  3: Flag := MAP.Proc22_1907(P.X,P.Y - 1,Actor,Cost);
 end;
-MAP.Slots^[0].Pad[19] := 0;
+MAP.Slots^[0].Kind := 0;
 if Flag = 0 then begin
  Delta := -Cost;
 SEG15.AdjustActorBalance(Delta,Actor);
@@ -872,7 +872,7 @@ case Byte(DATAVAL.Pred7c) of
  2: Flag := MAP.Proc22_069F(P.X - 1,P.Y - 1,Actor,Cost);
  3: Flag := MAP.Proc22_069F(P.X,P.Y - 1,Actor,Cost);
 end;
-MAP.Slots^[0].Pad[19] := 0;
+MAP.Slots^[0].Kind := 0;
 if Flag = 0 then begin
  Delta := -Cost;
 SEG15.AdjustActorBalance(Delta,Actor);

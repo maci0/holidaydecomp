@@ -1540,7 +1540,7 @@ begin
             begin
               Proc17_6975(V.W.Y, V.W.X);
               Proc15_280B(V.Ptr, A0);
-              Proc17_6C5A(V.W.Y, V.W.X);
+              ClearInitialObjectKinds(V.W.Y, V.W.X);
             end;
             PByte21(G70CA)^[A0] := 2;
           end

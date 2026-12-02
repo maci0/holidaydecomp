@@ -10691,13 +10691,31 @@ updated_at = "2026-11-05T05:26:11+00:00"
 ["MAIN.0x00116c5a"]
 size = 49
 note = "Source body: candidate; not a byte-match verdict."
+updated_by = "rehome"
+updated_at = "2026-12-02T11:37:33+00:00"
+file = "src/main/ANIM.PAS"
+kind = "FUNCTION"
+name = "ClearInitialObjectKinds"
+symbol = "ClearInitialObjectKinds"
+
+[["MAIN.0x00116c5a".binding_history]]
+action = "rebind"
+reason = "native clears byte17 kind for 36 forty-byte slots and resets the two words; byte18 layer payload must survive"
+changed_at = "2026-12-02T11:37:33.382071+00:00"
+counterpart_va = 0
+
+["MAIN.0x00116c5a".binding_history.previous]
+size = 49
 kind = "FUNCTION"
 name = "Proc17_6C5A"
 file = "src/main/ANIM.PAS"
 symbol = "Proc17_6C5A"
-updated_by = "intake"
-updated_at = "2026-11-10T03:09:59+00:00"
 
+["MAIN.0x00116c5a".binding_history.replacement]
+file = "src/main/ANIM.PAS"
+kind = "FUNCTION"
+name = "ClearInitialObjectKinds"
+symbol = "ClearInitialObjectKinds"
 ["MAIN.0x00116c8b"]
 size = 47
 note = "Source body: candidate; not a byte-match verdict."
@@ -10871,23 +10889,59 @@ updated_at = "2026-12-02T02:18:30+00:00"
 ["MAIN.0x00121836"]
 size = 227
 note = "Source body: candidate; not a byte-match verdict."
+updated_by = "rehome"
+updated_at = "2026-12-02T11:37:33+00:00"
+file = "src/main/EREIGN.PAS"
+kind = "FUNCTION"
+name = "RestoreObjectBackgroundRects"
+symbol = "RestoreObjectBackgroundRects"
+
+[["MAIN.0x00121836".binding_history]]
+action = "rebind"
+reason = "native copies object screen rectangles through GDI BitBlt and reads the count at 6FCE"
+changed_at = "2026-12-02T11:37:33.383753+00:00"
+counterpart_va = 0
+
+["MAIN.0x00121836".binding_history.previous]
+size = 227
 kind = "FUNCTION"
 name = "Proc18_1836"
 file = "src/main/EREIGN.PAS"
 symbol = "Proc18_1836"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
 
+["MAIN.0x00121836".binding_history.replacement]
+file = "src/main/EREIGN.PAS"
+kind = "FUNCTION"
+name = "RestoreObjectBackgroundRects"
+symbol = "RestoreObjectBackgroundRects"
 ["MAIN.0x00121919"]
 size = 256
 note = "Source body: candidate; not a byte-match verdict."
+updated_by = "rehome"
+updated_at = "2026-12-02T11:37:33+00:00"
+file = "src/main/EREIGN.PAS"
+kind = "FUNCTION"
+name = "RestoreSortedObjectBackgroundRects"
+symbol = "RestoreSortedObjectBackgroundRects"
+
+[["MAIN.0x00121919".binding_history]]
+action = "rebind"
+reason = "native copies sorted object screen rectangles through GDI BitBlt using six-byte index rows"
+changed_at = "2026-12-02T11:37:33.385405+00:00"
+counterpart_va = 0
+
+["MAIN.0x00121919".binding_history.previous]
+size = 256
 kind = "FUNCTION"
 name = "Proc18_1919"
 file = "src/main/EREIGN.PAS"
 symbol = "Proc18_1919"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
 
+["MAIN.0x00121919".binding_history.replacement]
+file = "src/main/EREIGN.PAS"
+kind = "FUNCTION"
+name = "RestoreSortedObjectBackgroundRects"
+symbol = "RestoreSortedObjectBackgroundRects"
 ["MAIN.0x00121a25"]
 size = 2358
 note = "Source body: candidate; not a byte-match verdict."
