@@ -1507,7 +1507,7 @@ begin
    Proc2_2ADE(ShortInt(MAP.B5FBE));
    case ShortInt(MAP.B5FBE)of
     0:TForm(PPointer2(@MAP.Pad6600)^).Hide;
-    1:HIGHSCOR.Proc8_3BAC(@MAP.G71F2[17]^);
+    1:HIGHSCOR.ClosePauseWindow(@MAP.G71F2[17]^);
     2:OPTION.TOptionenform(PPointer2(@MAP.Pad6ED4[8])^).CloseOptionsWindow;
     3:MONITOR.Proc9_077A;
     4:GELD.Proc14_2BB4(@GELD.PFinanceWindowStateView(MAP.G6F04)^);

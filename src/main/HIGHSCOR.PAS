@@ -239,7 +239,7 @@ procedure Far1B39(A0: Pointer);
 procedure Proc8_38A1(var P: TRec8);
 procedure Proc8_390F(P: PRec8);
 procedure ShowPauseWindow(PauseWindow: Pointer);
-procedure Proc8_3BAC(A0: Pointer);
+procedure ClosePauseWindow(PauseWindow: Pointer);
 procedure Proc8_3BF4(A0, A1: Word; P: Pointer);
 procedure Proc8_3C05(A0, A1, A2, A3, A4: Word; P: Pointer);
 procedure Proc8_3C16(A0, A1: Word; P: PByte8; A4, A5: Word);
@@ -1179,25 +1179,25 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00083bac }
-procedure Proc8_3BAC(A0: Pointer);
+procedure ClosePauseWindow(PauseWindow: Pointer);
 begin
-  TForm(A0).Hide;
+  TForm(PauseWindow).Hide;
   DATEN.Proc2_2ADE(1);
   DATEN.Proc2_29CC;
-  TObject(PBlk8(A0)^.F180).Free;
+  TObject(PBlk8(PauseWindow)^.F180).Free;
   TWinControl(MAP.P6532).SetFocus;
   DATWIN.Proc4_24B7;
-  TForm(A0).Close;
+  TForm(PauseWindow).Close;
 end;
 
 procedure Proc8_3BF4(A0, A1: Word; P: Pointer);
 begin
-  Proc8_3BAC(P);
+  ClosePauseWindow(P);
 end;
 
 procedure Proc8_3C05(A0, A1, A2, A3, A4: Word; P: Pointer);
 begin
-  Proc8_3BAC(P);
+  ClosePauseWindow(P);
 end;
 
 procedure Proc8_3C16(A0, A1: Word; P: PByte8; A4, A5: Word);
@@ -1556,13 +1556,13 @@ end;
 { ADDRESS: MAIN 0x00083bf4 }
 procedure TPauseform.PausebildClick(Sender: TObject);
 begin
-  Proc8_3BAC(Self);
+  ClosePauseWindow(@PByte8(Self)^);
 end;
 
 { ADDRESS: MAIN 0x00083c05 }
 procedure TPauseform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
-  Proc8_3BAC(Self);
+  ClosePauseWindow(@PByte8(Self)^);
 end;
 
 { ADDRESS: MAIN 0x00083c16 }

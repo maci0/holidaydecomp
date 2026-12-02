@@ -5134,6 +5134,54 @@ class NativeRecoveryTest(unittest.TestCase):
             self.assertNotIn('TObj8', source)
             self.assertNotIn('.Probe', source)
 
+    def test_pause_callbacks_and_cleanup_keep_native_bodies_and_far_pointer_packets(self) -> None:
+        import decompile
+        from rebrew.metadata.functions import load_metadata
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        metadata = load_metadata(ROOT)
+        native_calls, calls = [decompile.internal_call_address_targets(image)
+                               for image in (native, rebuilt)]
+        methods = dict(decompile.published_methods(rebuilt.segments[8], 'TPauseform'))
+        checked_calls = 0
+        for name, start, length in (('ClosePauseWindow', 0x3BAC, 72),
+                                    ('PausebildClick', 0x3BF4, 17),
+                                    ('FormKeyDown', 0x3C05, 17)):
+            with self.subTest(routine=name):
+                owner, entry = symbols['HIGHSCOR.' + name] if name == 'ClosePauseWindow' else (8, methods[name])
+                self.assertEqual(next(f.size for f in decompile.discover(rebuilt.segments[owner])
+                                      if f.offset == entry), length)
+                reference = native.segments[8].at(start, length)
+                actual = rebuilt.segments[owner].at(entry, length)
+                instructions = list(decompile.engine().disasm(reference, 0))
+                self.assertEqual(sum(ins.size for ins in instructions), length)
+                fields = _data_operand_bytes(instructions)
+                _assert_data_operands(instructions, actual)
+                for ins in instructions:
+                    target = native_calls.get((8, start + ins.address))
+                    if target is None:
+                        continue
+                    target_segment, target_entry = target
+                    if target_segment in (30, 33):
+                        scope = 'FORMS' if target_segment == 30 else 'SYSTEM'
+                        expected = (symbols[scope + '.$CODE'][0], target_entry)
+                        self.assertEqual(_resolved_internal_span(rebuilt, target_entry, 16, expected[0]),
+                                         _resolved_internal_span(native, target_entry, 16, target_segment))
+                    else:
+                        row = metadata['MAIN', target_segment * 65536 + target_entry]
+                        expected = symbols[Path(row['file']).stem.upper() + '.' + row['symbol']]
+                    self.assertEqual(calls[owner, entry + ins.address], expected)
+                    fields.update(range(ins.address + 1, ins.address + 5))
+                    checked_calls += 1
+                self.assertEqual(bytes(v for at, v in enumerate(actual) if at not in fields),
+                                 bytes(v for at, v in enumerate(reference) if at not in fields))
+                if name != 'ClosePauseWindow':
+                    self.assertEqual(actual[3:8], bytes.fromhex('c47e060657'))
+                    self.assertEqual(calls[owner, entry + 8], symbols['HIGHSCOR.ClosePauseWindow'])
+        self.assertEqual(checked_calls, 8)
+        row = metadata['MAIN', 0x83BAC]
+        self.assertEqual((row['symbol'], row['size']), ('ClosePauseWindow', 72))
+
     def test_tooltip_hide_uses_native_zero_tail_and_stock_setter(self) -> None:
         import decompile
         native, rebuilt = _image(), decompile.Image(REBUILT)

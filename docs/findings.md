@@ -24043,3 +24043,55 @@ Combined validation: make check runs 454 tests in 339.214 seconds with
 pass. Source and artifact hashes remain unchanged through the gate. Lint has
 zero errors and 153 warnings. Live pause and ending behavior remains unchecked.
 The gate log is .scratch/pause-help-collapse/full-check.log.
+
+
+## Pause close callbacks and cleanup name (2026-12-02)
+
+Native TPauseform.PausebildClick at 8:3BF4 and FormKeyDown at 8:3C05 are
+17-byte wrappers. Both load Self with LES DI,[BP+6], push ES and DI and call
+8:3BAC. Passing Self as a Pointer value emitted two separate memory pushes,
+producing an 18-byte wrapper. Passing the address of its byte view restores
+the evidenced five-byte receiver packet without assembly or opcode emission.
+Published callback names and signatures remain unchanged.
+
+The shared 72-byte routine is now ClosePauseWindow, with PauseWindow as its
+formal. It hides the form, restores game state, releases the bitmap, restores
+main-window focus, restores the main controls and closes the pause form.
+DATEN and the existing forwarding declarations use the new name. A reviewed
+metadata rebind retains its native address, extent and previous identity.
+
+The focused regression covers both complete wrappers and the complete
+72-byte cleanup body, including all eight direct calls, the virtual-call slot,
+and the checked data operand. Stock callees are bound to their fresh compiler
+unit scopes and native offsets; their bounded prologues are compared with
+internal relocation values resolved. The game callees use managed native
+identities and fresh compiler symbols. Masked far-call storage is not literal
+file equality. No Pascal per-function byte verdict is recorded.
+
+The canonical build equals the isolated receiver-packet probe, including the
+new routine and parameter names. Raw SHA-256 is
+cd5e50879d37a6a9f4592d084ce7dd4dece320dd02b209641a71b7cf66fa967d;
+stock W8LOSS output SHA-256 is
+81fd969148845b58007de7d42edb0ba3ef424f790fd4b3ee889d80af92c87583.
+Segment eight stores 16081 bytes against the native 16070. The packaged file
+remains 673056 bytes because file placement does not shrink by each code byte.
+Matching-window coverage remains 616522/672992 (91.61%), and same-offset
+agreement is 108089 bytes. Whole-file equality remains unmet. The probe and
+receipts are under .scratch/pause-help-collapse/callback-candidate/; the first
+focused log deliberately preserves the failed raw stock-fixup comparison.
+Live pause behavior remains unchecked.
+
+Combined validation: make check runs 455 tests in 323.933 seconds with
+454 passing and one existing skip. Ruff, metadata, status, forms and docs checks
+pass. Source and artifact hashes remain unchanged through the gate. The final
+log is .scratch/pause-help-collapse/callback-full-check.log.
+
+Both segment-eight images have 72 discovered procedure extents. Native extents
+sum to 14474 bytes, raw extents to 14475. Their size multisets differ only in
+one 25 versus 26-byte extent, the separately checked final height-collapse
+helper and its allocation tail. Bytes outside discovered extents total 1596
+native and 1606 raw. The documented native unit-name lengths are ten bytes
+shorter in total than five copies of HIGHSCOR. This arithmetic supports testing
+the five-unit split next; it neither attributes every byte outside the extents
+nor establishes equality between corresponding procedures. The receipt is
+.scratch/pause-help-collapse/callback-segment8-extent-accounting.json.

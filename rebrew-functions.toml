@@ -6280,13 +6280,31 @@ symbol = "ShowPauseWindow"
 ["MAIN.0x00083bac"]
 size = 72
 note = "Source body: candidate; not a byte-match verdict."
+updated_by = "rehome"
+updated_at = "2026-12-02T07:32:28+00:00"
+file = "src/main/HIGHSCOR.PAS"
+kind = "FUNCTION"
+name = "ClosePauseWindow"
+symbol = "ClosePauseWindow"
+
+[["MAIN.0x00083bac".binding_history]]
+action = "rebind"
+reason = "The native routine hides and closes the pause window, releases its bitmap and restores game focus and state. Preserve its identity and extent while naming its evidenced role."
+changed_at = "2026-12-02T07:32:28.788773+00:00"
+counterpart_va = 0
+
+["MAIN.0x00083bac".binding_history.previous]
+size = 72
 kind = "FUNCTION"
 name = "Proc8_3BAC"
 file = "src/main/HIGHSCOR.PAS"
 symbol = "Proc8_3BAC"
-updated_by = "intake"
-updated_at = "2026-11-12T15:09:55+00:00"
 
+["MAIN.0x00083bac".binding_history.replacement]
+file = "src/main/HIGHSCOR.PAS"
+kind = "FUNCTION"
+name = "ClosePauseWindow"
+symbol = "ClosePauseWindow"
 ["MAIN.0x00083bf4"]
 size = 17
 note = "Source body: candidate; not a byte-match verdict."
