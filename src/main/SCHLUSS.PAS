@@ -643,8 +643,8 @@ begin
     F10 := 0;
     FC := 0;
     F2 := Flags.Values[GFX.FindEligibleRegionTileDistance(F3, F5,
-      GFX.PTileTbl6(MAP.Sel10Board)^[F0].W6 + F3 - 1,
-      GFX.PTileTbl6(MAP.Sel10Board)^[F0].W8 + F5 - 1)];
+      GFX.PFootprintViews(MAP.Sel10Board)^[F0].Width + F3 - 1,
+      GFX.PFootprintViews(MAP.Sel10Board)^[F0].Height + F5 - 1)];
     Next := Head;
   end;
   Head := Node;
@@ -684,8 +684,8 @@ begin
     F3 := A0;
     F5 := A1;
     F2 := Flags.Values[GFX.FindEligibleRegionTileDistance(F3, F5,
-      GFX.PTileTbl6(MAP.Sel10Board)^[F0].W6 + F3 - 1,
-      GFX.PTileTbl6(MAP.Sel10Board)^[F0].W8 + F5 - 1)];
+      GFX.PFootprintViews(MAP.Sel10Board)^[F0].Width + F3 - 1,
+      GFX.PFootprintViews(MAP.Sel10Board)^[F0].Height + F5 - 1)];
     F7 := $7F;
     Next := Head;
     F1 := GFX.PTileRec6(MAP.G7372)^[F0].Pad0[8];

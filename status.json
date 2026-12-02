@@ -1,6 +1,6 @@
 {
   "target": "main",
-  "source_sha256": "2f7a2bd710ef87c50ed559a17880af746f23c43fea5acb887a2e72034be79bfa",
+  "source_sha256": "4f3c833bc095a18754f183b8287d448fe938912198d2ca5d9fecbbf053f5b4db",
   "source_files": 30,
   "procedures": {
     "candidate": 1240,
@@ -161,14 +161,14 @@
     "window": 16,
     "artifact": "dist/HOLIDAY.EXE",
     "stage": "stock W8LOSS output",
-    "raw_input_sha256": "287765a513f4976a9c975cba8c15ba8ac0a001d44c3c9eaf8123500c0b88fe2b",
-    "covered_bytes": 616536,
+    "raw_input_sha256": "1d0cb2b25d9b1dbfdf25a109c05a575e7e09daad6cc2da66a7fed40fb6548a7e",
+    "covered_bytes": 616538,
     "reference_bytes": 672992,
-    "same_offset_bytes": 105903,
+    "same_offset_bytes": 105905,
     "rebuilt_bytes": 673120,
     "raw_exact": false,
     "reference_sha256": "dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07",
-    "rebuilt_sha256": "cd9f184cb71496ef75fbe0613ba6e641b761f75473f3ab530d4ca661125e78c0",
+    "rebuilt_sha256": "6dd9c967c7f6a8017c80b75b6cdee82658ff3830580a0a44e1e14ee921e5ee4e",
     "segments": [
       {
         "index": 0,
@@ -203,7 +203,7 @@
       {
         "index": 6,
         "bytes": 16269,
-        "covered_bytes": 15708
+        "covered_bytes": 15710
       },
       {
         "index": 7,

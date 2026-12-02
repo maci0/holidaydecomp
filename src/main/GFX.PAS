@@ -118,17 +118,14 @@ type
   end;
   POut6B = ^TOut6B;
   PPtr6 = ^Pointer;
-  { The 16-byte tile shape record behind the 0x54f2 table Sel10Board
-    points at: W6 and W8 are Integers at +6 and +8, and Delphi 1 packs
-    without word alignment, so the six-byte pad in front lands the fields
-    (Pad[0..4] measured at +5/+7 with imul 0x12 stride, tag seg6dc6h). }
-  TTileTbl6 = packed record
-    Pad0: array[0..5] of Byte;
-    W6, W8: Integer;
-    Rest: array[0..5] of Byte;
+  { Native 16-byte footprint view; signed dimensions at +6 and +8. }
+  TFootprintView = packed record
+    UnknownPrefix: array[0..5] of Byte;
+    Width, Height: Integer;
+    UnknownTail: array[0..5] of Byte;
   end;
-  TTileTblArr6 = array[0..0] of TTileTbl6;
-  PTileTbl6 = ^TTileTblArr6;
+  TFootprintViews = array[0..0] of TFootprintView;
+  PFootprintViews = ^TFootprintViews;
   { The 20-byte tile record behind MAP.G7372, TRec736E's shape:
     127 records, WE at +0xe and W10 at +0x10 for the two
     ValidateTilePlacement dispatches, W12 at +0x12 for the 1DC6/1D10 pair. }
@@ -195,7 +192,8 @@ procedure SetCloseActionToFree(A0: Pointer; A1: PByte6; A2: Pointer);
 procedure Far164C(A0: string);
 procedure Far764(A0: Pointer; A1: LongInt);
 procedure Far15E7(A0, A1: Pointer; A2: Word);
-function ValidateTilePlacement(A0, A1: Integer; A2, A3: Byte; var A4: LongInt): Word;
+function ValidateTilePlacement(OriginColumn, OriginRow: Integer; BuildingKind, Actor: Byte; var Cost:
+  LongInt): Word;
 procedure Far15E7B(var A0, A1; A2: Word);
 procedure Far16E9(A0: string; A1: Char);
 procedure Far1716A(A0, A1: string; A2, A3: Word);
@@ -471,138 +469,144 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000604e3 }
-function ValidateTilePlacement(A0, A1: Integer; A2, A3: Byte; var A4: LongInt): Word;
-label LoopRow, LoopCol, NextRow, ContinueCol, Join, FDBCheck, Done;
+function ValidateTilePlacement(OriginColumn, OriginRow: Integer; BuildingKind, Actor: Byte; var Cost:
+  LongInt): Word;
+label ScanRows, ScanColumns, NextRow, NextColumn, AfterBaseChecks, Done;
 var
-  Row, Col: SmallInt;
-  Check1: Byte;
-  Flag: Word;
+  ScanRow, ScanColumn: SmallInt;
+  BaseHeight: Byte;
+  ResultCode: Word;
 begin
-  Flag := 0;
-  if (A0 < 0) or (A1 < 0) or (PTileTbl6(MAP.Sel10Board)^[A2].W6 + A0 - 1 > $FA)
-     or (PTileTbl6(MAP.Sel10Board)^[A2].W8 + A1 - 1 > $FA) then
+  ResultCode := 0;
+  if (OriginColumn < 0) or (OriginRow < 0) or (PFootprintViews(MAP.Sel10Board)^[BuildingKind].Width +
+    OriginColumn - 1 > $FA)
+     or (PFootprintViews(MAP.Sel10Board)^[BuildingKind].Height + OriginRow - 1 > $FA) then
   begin
-    Flag := $16;
+    ResultCode := $16;
     goto Done;
   end;
-  A4 := PRecE16(MAP.G736E)^[A2].A;
-  if Proc15_0191(A3) < A4 then
-    if A3 = 1 then
+  Cost := PRecE16(MAP.G736E)^[BuildingKind].A;
+  if Proc15_0191(Actor) < Cost then
+    if Actor = 1 then
     begin
-      Flag := $e;
+      ResultCode := $e;
       goto Done;
     end;
-  Check1 := GetMaxCellHeight(A0, A1);
-  Row := A1;
-LoopRow:
-  if PTileTbl6(MAP.Sel10Board)^[A2].W8 + A1 - 1 < Row then goto Done;
-  if Flag <> 0 then goto Done;
-  Col := A0;
-LoopCol:
-  if PTileTbl6(MAP.Sel10Board)^[A2].W6 + A0 - 1 < Col then goto NextRow;
-  if Flag <> 0 then goto NextRow;
-  if GetMaxCellHeight(Col, Row) > GetMinCellHeight(Col, Row) then
+  BaseHeight := GetMaxCellHeight(OriginColumn, OriginRow);
+  ScanRow := OriginRow;
+ScanRows:
+  if PFootprintViews(MAP.Sel10Board)^[BuildingKind].Height + OriginRow - 1 < ScanRow then goto Done;
+  if ResultCode <> 0 then goto Done;
+  ScanColumn := OriginColumn;
+ScanColumns:
+  if PFootprintViews(MAP.Sel10Board)^[BuildingKind].Width + OriginColumn - 1 < ScanColumn then goto
+    NextRow;
+  if ResultCode <> 0 then goto NextRow;
+  if GetMaxCellHeight(ScanColumn, ScanRow) > GetMinCellHeight(ScanColumn, ScanRow) then
   begin
-    if (PTileRec6(MAP.G7372)^[A2].WE = 2) and (A2 <> $C) then
+    if (PTileRec6(MAP.G7372)^[BuildingKind].WE = 2) and (BuildingKind <> $C) then
     begin
-      A4 := A4 + PLong22(@MAP.Pad64F6)^;
-      if Proc15_0191(A3) < A4 then
-        if A3 = 1 then
-          Flag := $e;
+      Cost := Cost + PLong22(@MAP.Pad64F6)^;
+      if Proc15_0191(Actor) < Cost then
+        if Actor = 1 then
+          ResultCode := $e;
     end;
   end;
-  if Flag <> 0 then goto Join;
-  if (MAP.MapTileA^[Col, Row] >= $A) and (MAP.MapTileA^[Col, Row] < $37) then
+  if ResultCode <> 0 then goto AfterBaseChecks;
+  if (MAP.MapTileA^[ScanColumn, ScanRow] >= $A) and (MAP.MapTileA^[ScanColumn, ScanRow] < $37) then
             begin
-              Flag := $2;
-              goto Join;
+              ResultCode := $2;
+              goto AfterBaseChecks;
             end;
-            if (MAP.MapTileA^[Col, Row] >= $37) and (MAP.MapTileA^[Col, Row] <= $3A) then
+            if (MAP.MapTileA^[ScanColumn, ScanRow] >= $37) and (MAP.MapTileA^[ScanColumn, ScanRow] <= $3A)
+              then
             begin
-              Flag := $F;
-              goto Join;
+              ResultCode := $F;
+              goto AfterBaseChecks;
             end;
-            if MAP.MapTileA^[Col, Row] > $3A then
+            if MAP.MapTileA^[ScanColumn, ScanRow] > $3A then
             begin
-              Flag := $10;
-              goto Join;
+              ResultCode := $10;
+              goto AfterBaseChecks;
             end;
-            if (MAP.MapTileMid^[Col, Row] <> $FF) and (MAP.MapTileMid^[Col, Row] <> $C) then
+            if (MAP.MapTileMid^[ScanColumn, ScanRow] <> $FF) and (MAP.MapTileMid^[ScanColumn, ScanRow] <> $C)
+              then
             begin
-              Flag := $1;
-              MAP.W64BA := Col;
-              MAP.W64BC := Row;
-              goto Join;
-  if GetMaxCellHeight(Col, Row) <> Check1 then
+              ResultCode := $1;
+              MAP.W64BA := ScanColumn;
+              MAP.W64BC := ScanRow;
+              goto AfterBaseChecks;
+            end;
+  if GetMaxCellHeight(ScanColumn, ScanRow) <> BaseHeight then
   begin
-    Flag := $C;
-    goto Join;
+    ResultCode := $C;
+    goto AfterBaseChecks;
   end;
+  case PTileRec6(MAP.G7372)^[BuildingKind].WE of
+              0: if MAP.MapTileA^[ScanColumn, ScanRow] <> 0 then ResultCode := $11;
+              1: if MAP.MapTileA^[ScanColumn, ScanRow] <> 1 then ResultCode := $12;
+              2: if MAP.MapTileA^[ScanColumn, ScanRow] = 2 then ResultCode := $0B;
+              3: if MAP.MapTileA^[ScanColumn, ScanRow] <> 2 then ResultCode := $13;
+              4: if ScanColumn = OriginColumn then
+                 begin
+                   if MAP.MapTileA^[ScanColumn, ScanRow] <> 0 then ResultCode := $11;
+                 end
+                 else if MAP.MapTileA^[ScanColumn, ScanRow] <> 2 then ResultCode := $13;
+              5: if ScanRow = OriginRow then
+                 begin
+                   if MAP.MapTileA^[ScanColumn, ScanRow] <> 2 then ResultCode := $13;
+                 end
+                 else if MAP.MapTileA^[ScanColumn, ScanRow] <> 0 then ResultCode := $11;
+              6: if ScanColumn = OriginColumn then
+                 begin
+                   if MAP.MapTileA^[ScanColumn, ScanRow] <> 2 then ResultCode := $13;
+                 end
+                 else if MAP.MapTileA^[ScanColumn, ScanRow] <> 0 then ResultCode := $11;
+              7: if ScanRow = OriginRow then
+                 begin
+                   if MAP.MapTileA^[ScanColumn, ScanRow] <> 0 then ResultCode := $11;
+                 end
+                 else if MAP.MapTileA^[ScanColumn, ScanRow] <> 2 then ResultCode := $13;
             end;
-  case PTileRec6(MAP.G7372)^[A2].WE of
-              0: if MAP.MapTileA^[Col, Row] <> 0 then Flag := $11;
-              1: if MAP.MapTileA^[Col, Row] <> 1 then Flag := $12;
-              2: if MAP.MapTileA^[Col, Row] = 2 then Flag := $0B;
-              3: if MAP.MapTileA^[Col, Row] <> 2 then Flag := $13;
-              4: if Col = A0 then
-                 begin
-                   if MAP.MapTileA^[Col, Row] <> 0 then Flag := $11;
-                 end
-                 else if MAP.MapTileA^[Col, Row] <> 2 then Flag := $13;
-              5: if Row = A1 then
-                 begin
-                   if MAP.MapTileA^[Col, Row] <> 2 then Flag := $13;
-                 end
-                 else if MAP.MapTileA^[Col, Row] <> 0 then Flag := $11;
-              6: if Col = A0 then
-                 begin
-                   if MAP.MapTileA^[Col, Row] <> 2 then Flag := $13;
-                 end
-                 else if MAP.MapTileA^[Col, Row] <> 0 then Flag := $11;
-              7: if Row = A1 then
-                 begin
-                   if MAP.MapTileA^[Col, Row] <> 0 then Flag := $11;
-                 end
-                 else if MAP.MapTileA^[Col, Row] <> 2 then Flag := $13;
-            end;
-  Join:
-  if Flag <> 0 then goto ContinueCol;
-  case PTileRec6(MAP.G7372)^[A2].W10 of
-                0: if MAP.MapTileC^[Col, Row] <> $10 then Flag := $14;
-                1: if (MAP.MapTileC^[Col, Row] >= 8) and (MAP.MapTileC^[Col, Row] <= $B) then Flag := $A;
-                2: if (MAP.MapTileC^[Col, Row] < 0) or (MAP.MapTileC^[Col, Row] > 3) then Flag := $15;
-                4: if Col = A0 then
+  AfterBaseChecks:
+  if ResultCode <> 0 then goto NextColumn;
+  case PTileRec6(MAP.G7372)^[BuildingKind].W10 of
+                0: if MAP.MapTileC^[ScanColumn, ScanRow] <> $10 then ResultCode := $14;
+                1: if (MAP.MapTileC^[ScanColumn, ScanRow] >= 8) and (MAP.MapTileC^[ScanColumn, ScanRow] <= $B)
+                  then ResultCode := $A;
+                2: if (MAP.MapTileC^[ScanColumn, ScanRow] < 0) or (MAP.MapTileC^[ScanColumn, ScanRow] > 3)
+                  then ResultCode := $15;
+                4: if ScanColumn = OriginColumn then
                    begin
-                     if MAP.MapTileC^[Col, Row] <> $10 then Flag := $14;
+                     if MAP.MapTileC^[ScanColumn, ScanRow] <> $10 then ResultCode := $14;
                    end
-                   else if MAP.MapTileC^[Col, Row] <> 0 then Flag := $15;
-                5: if Row = A1 then
+                   else if MAP.MapTileC^[ScanColumn, ScanRow] <> 0 then ResultCode := $15;
+                5: if ScanRow = OriginRow then
                    begin
-                     if MAP.MapTileC^[Col, Row] <> 1 then Flag := $15;
+                     if MAP.MapTileC^[ScanColumn, ScanRow] <> 1 then ResultCode := $15;
                    end
-                   else if MAP.MapTileC^[Col, Row] <> $10 then Flag := $14;
-                6: if Col = A0 then
+                   else if MAP.MapTileC^[ScanColumn, ScanRow] <> $10 then ResultCode := $14;
+                6: if ScanColumn = OriginColumn then
                    begin
-                     if MAP.MapTileC^[Col, Row] <> 2 then Flag := $15;
+                     if MAP.MapTileC^[ScanColumn, ScanRow] <> 2 then ResultCode := $15;
                    end
-                   else if MAP.MapTileC^[Col, Row] <> $10 then Flag := $14;
-                7: if Row = A1 then
+                   else if MAP.MapTileC^[ScanColumn, ScanRow] <> $10 then ResultCode := $14;
+                7: if ScanRow = OriginRow then
                    begin
-                     if MAP.MapTileC^[Col, Row] <> $10 then Flag := $14;
+                     if MAP.MapTileC^[ScanColumn, ScanRow] <> $10 then ResultCode := $14;
                    end
-                   else if MAP.MapTileC^[Col, Row] <> 3 then Flag := $15;
-                8: if MAP.MapTileMid^[Col, Row] = $C then Flag := $1B;
+                   else if MAP.MapTileC^[ScanColumn, ScanRow] <> 3 then ResultCode := $15;
+                8: if MAP.MapTileMid^[ScanColumn, ScanRow] = $C then ResultCode := $1B;
               end;
-ContinueCol:
-  Inc(Col);
-  goto LoopCol;
+NextColumn:
+  Inc(ScanColumn);
+  goto ScanColumns;
 NextRow:
-  Inc(Row);
-  goto LoopRow;
+  Inc(ScanRow);
+  goto ScanRows;
 Done:
-  ValidateTilePlacement := Flag;
+  ValidateTilePlacement := ResultCode;
 end;
-
 
 procedure Far15E7B(var A0, A1; A2: Word);
 begin
@@ -1076,8 +1080,8 @@ end;
 procedure ApplyTileCoarseMapEffect(A0, A1: Integer; A2, A3: Byte);
 begin
   ScaleCoarseMapDiamond(
-    PTileTbl6(MAP.Sel10Board)^[A2].W6 div 2 + A0,
-    PTileTbl6(MAP.Sel10Board)^[A2].W8 div 2 + A1,
+    PFootprintViews(MAP.Sel10Board)^[A2].Width div 2 + A0,
+    PFootprintViews(MAP.Sel10Board)^[A2].Height div 2 + A1,
     PTileRec6(MAP.G7372)^[A2].W12,
     MaxInt32(1, MinInt32(MAP.G64BF shr 1,
       Abs(PTileRec6(MAP.G7372)^[A2].W12 - $64) div 6)),
@@ -1094,8 +1098,8 @@ end;
 procedure ApplyTileCoarseMapEffectAndRedraw(A0, A1: Integer; A2, A3: Byte);
 begin
   ScaleCoarseMapDiamondAndRedraw(
-    PTileTbl6(MAP.Sel10Board)^[A2].W6 div 2 + A0,
-    PTileTbl6(MAP.Sel10Board)^[A2].W8 div 2 + A1,
+    PFootprintViews(MAP.Sel10Board)^[A2].Width div 2 + A0,
+    PFootprintViews(MAP.Sel10Board)^[A2].Height div 2 + A1,
     PTileRec6(MAP.G7372)^[A2].W12,
     MaxInt32(1, MinInt32(MAP.G64BF shr 1,
       Abs(PTileRec6(MAP.G7372)^[A2].W12 - $64) div 6)),

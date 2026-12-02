@@ -844,8 +844,8 @@ begin
     begin
       with Current^ do
         if (X <= XCoord) and (Y <= YCoord) and
-           (GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W6 + X > XCoord) and
-           (GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W8 + Y > YCoord) then
+           (GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Width + X > XCoord) and
+           (GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Height + Y > YCoord) then
         begin
           Found := True;
           FindPlacementContainingPoint := Current;
@@ -928,8 +928,8 @@ var
   R, C: Byte;
 begin
   Parent := SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(Y, X));
-  for R := Byte(Y) to Byte(GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W6 + Y - 1) do
-    for C := Byte(X) to Byte(GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W8 + X - 1) do
+  for R := Byte(Y) to Byte(GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Width + Y - 1) do
+    for C := Byte(X) to Byte(GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Height + X - 1) do
     begin
       if MAP.MapTileMid^[R, C] = $0C then
       begin
@@ -942,11 +942,11 @@ begin
       MAP.G5514^[R, C] := Actor;
     end;
   DARSTELL.Proc10_21F9(Y, X,
-    GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W6,
-    GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W8);
+    GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Width,
+    GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Height);
   UEBERMAP.RefreshOverviewChangedArea(Y, X,
-    GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W6 + Y - 1,
-    GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W8 + X - 1,
+    GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Width + Y - 1,
+    GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Height + X - 1,
     @SCHLUSS.PSlot13(MAP.G723A)^);
   Proc15_15D9(Byte(Y), Byte(X), Kind, Code);
 end;
@@ -1268,16 +1268,18 @@ begin
        if Actor=1 then ANIM.Proc17_0153(LongInt(At),Cost);
        Proc15_267E(At.Y,At.X);Proc15_273A(At.Y,At.X);ANIM.Proc17_6975(At.Y,At.X);
        Proc15_1684(Byte(At.X),Byte(At.Y),Kind);
-       for I:=Byte(At.X) to Byte(GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W6+At.X-1) do
-        for J:=Byte(At.Y) to Byte(GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W8+At.Y-1) do
+       for I:=Byte(At.X) to Byte(GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Width+At.X-1) do
+        for J:=Byte(At.Y) to Byte(GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Height+At.Y-1) do
         begin
          MAP.MapTileMid^[I,J]:=$FF;MAP.G5510^[I,J]:=0;MAP.Proc22_3199(I,J);MAP.G5514^[I,J]:=0;MAP.G5518^[I,J]:=0;
         end;
-       DARSTELL.Proc10_21F9(At.X,At.Y,GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W6,GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W8);
+       DARSTELL.Proc10_21F9(At.X,At.Y,
+         GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Width,
+         GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Height);
        UEBERMAP.RefreshOverviewPlacementArea(At.X,
        At.Y,
-       GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W6+At.X-1,
-       GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W8+At.Y-1,
+       GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Width+At.X-1,
+       GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Height+At.Y-1,
        @PByte(MAP.G723A)^);
        
        ANIM.Proc17_6C5A(At.Y,At.X);
@@ -1289,8 +1291,8 @@ begin
      Node:=PNode(FindPlacementContainingPoint(Pos.Y,Pos.X));
      with Node^ do
      begin
-      for R0:=X to GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W6+X-1 do
-       for C0:=Y to GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W8+Y-1 do
+      for R0:=X to GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Width+X-1 do
+       for C0:=Y to GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Height+Y-1 do
        begin
         ANIM.Proc17_6975(C0,R0);MAP.MapTileMid^[R0,C0]:=$FF;MAP.G5510^[R0,C0]:=0;
         MAP.Proc22_3199(Byte(R0),Byte(C0));MAP.G5514^[R0,C0]:=0;MAP.G5518^[R0,C0]:=0;ANIM.Proc17_6C5A(C0,R0);
@@ -1303,11 +1305,13 @@ begin
        GELD.RefreshFinanceTotalsIfVisible(GELD.PFinanceWindowStateView(MAP.G6F04)^);
        ANIM.Proc17_0153(XY,Cost);
       end;
-      DARSTELL.Proc10_264D(X,Y,GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W6+X-1,GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W8+Y-1);
+      DARSTELL.Proc10_264D(X,Y,
+        GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Width+X-1,
+        GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Height+Y-1);
       UEBERMAP.RefreshOverviewPlacementArea(X,
        Y,
-       GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W6+X-1,
-       GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W8+Y-1,
+       GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Width+X-1,
+       GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Height+Y-1,
        @PByte(MAP.G723A)^);
        
      end;

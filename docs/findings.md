@@ -23944,3 +23944,58 @@ Renaming the probe variable and matching the actual implementation delimiter
 preserves the existing assertions. All four follow-up checks pass in 9.652
 seconds (.scratch/credit-layout/fixture-focused.log). Final combined validation
 is recorded with the following placement-check repair.
+
+## 2026-12-02: placement height continuation and footprint names
+
+ValidateTilePlacement had its height check inside the occupied-cell branch,
+after that branch's unconditional jump. For middle-layer values FF or 0C,
+the compiler therefore jumped from 06FB/0711 to 073F and skipped the check.
+The native branches both target 0727, where GetMaxCellHeight is called and
+compared with the starting height before the terrain-rule dispatch. Moving
+the closing end before the height check restores that continuation.
+
+The origin column/row, building kind, actor, cost, scan coordinates, base height
+and result code now have descriptive names. TFootprintView exposes the signed
+Width and Height at offsets 6 and 8 and keeps the unknown byte regions and
+16-byte stride. All 30 dimension references across GFX, ANIM, SCHLUSS and
+SEG15 use the same view. Two compact caller expressions needed line breaks to
+remain within Delphi 1's source limit. No field width, signedness, allocation,
+argument order or runtime root changes.
+
+The named build equals the isolated repair before the renames, proving that
+the naming and caller updates change no executable bytes. Against the preceding
+Credit recovery, only two bytes change in the raw image, at file offsets
+137468 and 137490. The raw SHA-256 is
+1d0cb2b25d9b1dbfdf25a109c05a575e7e09daad6cc2da66a7fed40fb6548a7e;
+stock W8LOSS produces SHA-256
+6dd9c967c7f6a8017c80b75b6cdee82658ff3830580a0a44e1e14ee921e5ee4e.
+
+The complete 1519-byte procedure and both preceding case tables, 34 bytes and
+17 targets, equal the native stored bytes at the same segment offsets. The
+regression also resolves all six internal calls through the fresh compiler map
+and managed native identities. It checks both repaired branch destinations.
+The focused check passes in 20.222 seconds. The CLI confirms the contiguous
+1553-byte region at one-based segment 7 offset 04C1, including every matching
+window and a verbatim occurrence at file offset 290481. This is a checked
+artifact range, not a stored Pascal per-function verdict or whole-file equality.
+
+The image remains 673120 bytes. Matching-window coverage is 616538/672992
+(91.61%), and same-offset agreement is 105905 bytes. Segment six has 155
+remaining byte differences, all in literal far-call offset operands; there are
+no other differing stored bytes in that segment. Those callee placements still
+need recovery in their owning units. The diagnostic does not establish all
+callee identities or complete game behavior. Receipts are
+.scratch/placement-height/check-inputs.json,
+.scratch/placement-height/range-comparison.json,
+.scratch/placement-height/segment6-call-residue.json and
+.scratch/placement-height/focused.log. Live placement behavior remains unchecked.
+
+Final combined validation: make check runs 453 tests in 356.328 seconds with
+452 passing and one existing skip. Ruff, metadata, status, form and documentation
+checks pass. Source and raw/packaged hashes remain unchanged throughout the
+run. Lint reports zero errors and 153 warnings. The refreshed optimizer audit
+retains the same allocation, fixup, import, entry, resource and call counts as
+the Credit recovery. Receipts are .scratch/placement-height/full-check.log,
+.scratch/placement-height/lint.json and
+.scratch/placement-height/preservation-receipt.json. make docs-check and
+git diff --check pass separately.

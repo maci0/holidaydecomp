@@ -901,6 +901,39 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(body.count('FreeMem('), 13)
         self.assertNotIn('Far19C', (ROOT / 'src/main/GFX.PAS').read_text())
 
+    def test_placement_validator_preserves_native_body_tables_and_height_check(self) -> None:
+        import decompile
+        from rebrew.metadata.functions import load_metadata
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        packaged = decompile.Image(ROOT / 'dist/HOLIDAY.EXE')
+        symbols, _ = _linked_symbols()
+        self.assertEqual(symbols['GFX.ValidateTilePlacement'], (6, 0x4E3))
+        # Both case tables and the complete body agree in the packaged file.
+        self.assertEqual(packaged.segments[6].at(0x4C1, 1553), native.segments[6].at(0x4C1, 1553))
+        targets = struct.unpack('<17H', native.segments[6].at(0x4C1, 34))
+        self.assertTrue(all(0x4E3 <= target < 0xAD2 for target in targets))
+        instructions = list(decompile.engine().disasm(native.segments[6].at(0x4E3, 1519), 0x4E3))
+        self.assertEqual(sum(ins.size for ins in instructions), 1519)
+        metadata = load_metadata(ROOT)
+        reference_calls, actual_calls = [decompile.internal_call_address_targets(image)
+                                          for image in (native, rebuilt)]
+        checked = 0
+        for ins in instructions:
+            if ins.mnemonic == 'lcall':
+                owner, entry = reference_calls[6, ins.address]
+                row = metadata['MAIN', owner * 65536 + entry]
+                unit = Path(row['file']).stem.upper()
+                self.assertEqual(actual_calls[6, ins.address], symbols[unit + '.' + row['symbol']])
+                checked += 1
+        self.assertEqual(checked, 6)
+        for image in (native, rebuilt):
+            code = image.segments[6].at(0x4E3, 1519)
+            branches = {ins.address: ins for ins in decompile.engine().disasm(code, 0x4E3)}
+            for site in (0x6FB, 0x711):
+                self.assertEqual((branches[site].mnemonic, branches[site].op_str), ('je', '0x727'))
+            self.assertEqual(branches[0x72D].mnemonic, 'lcall')
+            self.assertEqual(branches[0x732].mnemonic, 'cmp')
+
     def test_accounting_tick_uses_native_nested_countdown_link(self) -> None:
         import decompile
         import gen_rebrew_functions

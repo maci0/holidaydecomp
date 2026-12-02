@@ -2524,8 +2524,8 @@ begin
   begin
     GFX.NormalizeMapPoint(MAP.PLong22(@A1)^, Spot);
     PWord6975(@Pad6FF2[0])^ := Proc0_3DC9(Spot.X, Spot.Y);
-    for J := 0 to GFX.PTileTbl6(Sel10Board)^[PWord6975(@Pad6FF2[0])^].W6 - 1 do
-      for K := 0 to GFX.PTileTbl6(Sel10Board)^[PWord6975(@Pad6FF2[0])^].W8 - 1 do
+    for J := 0 to GFX.PFootprintViews(Sel10Board)^[PWord6975(@Pad6FF2[0])^].Width - 1 do
+      for K := 0 to GFX.PFootprintViews(Sel10Board)^[PWord6975(@Pad6FF2[0])^].Height - 1 do
       begin
         X := Integer(Spot.X) + J;
         Y := Integer(Spot.Y) + K;
