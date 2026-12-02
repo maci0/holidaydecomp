@@ -42,5 +42,9 @@
       32,
       33
     ]
+  },
+  "relocation_records": {
+    "reference": 1162,
+    "optimized": 1160
   }
 }

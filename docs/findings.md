@@ -23703,7 +23703,7 @@ than the reference and has SHA-256
 It uses the reference's sixteen-byte alignment, stores iterated DGROUP in
 11641 bytes and trims terminal zeros while retaining the declared segment
 allocations. Four code-segment payloads are byte-identical to the reference.
-It has 1159 relocation records versus the reference's 1162. These observations
+It has 1160 relocation records versus the reference's 1162. These observations
 support the vendor build-stage hypothesis without proving historical authorship.
 
 Independent checks compare all 632099 modeled bytes across 35 declared segment
