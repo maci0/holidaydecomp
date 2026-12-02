@@ -19,6 +19,16 @@ bin_dir = "bin/main"
 source_ext = ".PAS,.pas,.DPR,.dpr"
 module = "MAIN"
 
+[targets.english]
+binary = "original/holiday_en.exe"
+format = "ne"
+arch = "x86_16"
+reversed_dir = "src"
+bin_dir = "bin/english"
+source_ext = ".PAS,.pas,.DPR,.dpr"
+origins = ["ENGLISH"]
+module = "ENGLISH"
+inventory_file = "src/english/function_structure.json"
 [compiler]
 # `delphi-1.0` is the rebrew toolchain name for Delphi 1.0 / 16-bit NE.
 # The old value here (`delphi16`) is not a rebrew toolchain, so every

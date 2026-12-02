@@ -734,27 +734,32 @@ procedure TDispatch.Slot6(Second, First: Word; P: Pointer);
 begin
 end;
 
+{ ADDRESS: ENGLISH 0x00190002 }
 { ADDRESS: MAIN 0x00180002 }
 constructor TBitmapControl.Initialize(InitialLeft:Integer; InitialTop:Integer; InitialWidth:Integer;
   InitialHeight:Integer; InitiallyEnabled:Byte);
 begin Top:=InitialTop;Left:=InitialLeft;Width:=InitialWidth;Height:=InitialHeight;Enabled:=InitiallyEnabled end;
 
+{ ADDRESS: ENGLISH 0x0019003e }
 { ADDRESS: MAIN 0x0018003e }
 destructor TBitmapControl.Destroy;
 begin end;
 
+{ ADDRESS: ENGLISH 0x0019004d }
 { ADDRESS: MAIN 0x0018004d }
 procedure MarkControlEnabled(var R: TControlBoundsView);
 begin
   R.Enabled := 1;
 end;
 
+{ ADDRESS: ENGLISH 0x0019005c }
 { ADDRESS: MAIN 0x0018005c }
 procedure MarkControlDisabled(var R: TControlBoundsView);
 begin
   R.Enabled := 0;
 end;
 
+{ ADDRESS: ENGLISH 0x0019006b }
 { ADDRESS: MAIN 0x0018006b }
 function ControlContainsPoint(PointerX, PointerY: SmallInt; var R: TControlBoundsView): Boolean;
 begin
@@ -762,24 +767,29 @@ begin
                   (R.Left + R.Width >= PointerX) and (R.Top + R.Height >= PointerY);
 end;
 
+{ ADDRESS: ENGLISH 0x001900b3 }
 { ADDRESS: MAIN 0x001800b3 }
 procedure TBitmapControlBase.Activate;
 begin end;
 
+{ ADDRESS: ENGLISH 0x001900ba }
 { ADDRESS: MAIN 0x001800ba }
 procedure TBitmapControl.Enable(C:Pointer);
 var R:TControlBoundsView absolute Self;
 begin if Enabled=0 then Draw(C);MarkControlEnabled(R) end;
 
+{ ADDRESS: ENGLISH 0x001900e4 }
 { ADDRESS: MAIN 0x001800e4 }
 procedure TBitmapControl.Disable(C:Pointer;var Back:TBitmap);
 var R:TControlBoundsView absolute Self;
 begin if Enabled<>0 then RestoreBackground(C,Back);MarkControlDisabled(R) end;
 
+{ ADDRESS: ENGLISH 0x00190116 }
 { ADDRESS: MAIN 0x00180116 }
 procedure TBitmapControl.Draw(C:Pointer);
 begin end;
 
+{ ADDRESS: ENGLISH 0x0019011d }
 { ADDRESS: MAIN 0x0018011d }
 procedure TBitmapControl.RestoreBackground(C:Pointer;var Back:TBitmap);
 var Dest,Src:Word;
@@ -788,6 +798,7 @@ begin
  WinProcs.BitBlt(Dest,Left,Top,Width,Height,Src,Left,Top,$00CC0020);
 end;
 
+{ ADDRESS: ENGLISH 0x00190181 }
 { ADDRESS: MAIN 0x00180181 }
 constructor TBitmapPercentIndicator.Initialize(BaseBitmapRef:POwnedBitmapReference;
   OverlayBitmapRef:POwnedBitmapReference; InitialLeft:Integer; InitialTop:Integer; InitialWidth:Integer;
@@ -797,6 +808,7 @@ begin
  BaseBitmap:=BaseBitmapRef;OverlayBitmap:=OverlayBitmapRef;Percent:=0;
 end;
 
+{ ADDRESS: ENGLISH 0x001901dc }
 { ADDRESS: MAIN 0x001801dc }
 procedure TBitmapPercentIndicator.Draw(C:Pointer);
 var Dest,Src:Word;
@@ -807,6 +819,7 @@ begin
  WinProcs.BitBlt(Dest,Left,Top,LongInt(Width)*Percent div 100,Height,Src,0,0,$00CC0020);
 end;
 
+{ ADDRESS: ENGLISH 0x001902a2 }
 { ADDRESS: MAIN 0x001802a2 }
 constructor TTextLabel.Initialize(Caption:string; InitialTextAlignment:Word; InitialFontIndex:Word; InitialLeft:Integer;
   InitialTop:Integer; InitialWidth:Integer; InitialHeight:Integer);
@@ -815,6 +828,7 @@ begin
  Text:=Caption;TextAlignment:=InitialTextAlignment;FontIndex:=InitialFontIndex;
 end;
 
+{ ADDRESS: ENGLISH 0x00190316 }
 { ADDRESS: MAIN 0x00180316 }
 constructor TBitmapList.Initialize(BackgroundBitmapRef:POwnedBitmapReference; InitialNormalFontIndex:Integer;
   InitialSelectedFontIndex:Integer; InitialRowHeight:Integer; InitialLeft:Integer; InitialTop:Integer;
@@ -829,6 +843,7 @@ begin
  SelectedIndex:=0;ItemCount:=0;VisibleCapacity:=Height div RowHeight;FirstVisibleIndex:=1;
 end;
 
+{ ADDRESS: ENGLISH 0x0019039d }
 { ADDRESS: MAIN 0x0018039d }
 destructor TBitmapList.Destroy;
 begin
@@ -836,24 +851,28 @@ begin
  FreeMem(Items,$6400);
 end;
 
+{ ADDRESS: ENGLISH 0x001903cc }
 { ADDRESS: MAIN 0x001803cc }
 function TBitmapList.CanScrollBackward;
 begin
   CanScrollBackward := FirstVisibleIndex > 1;
 end;
 
+{ ADDRESS: ENGLISH 0x001903e7 }
 { ADDRESS: MAIN 0x001803e7 }
 function TBitmapList.CanScrollForward;
 begin
   CanScrollForward := (ItemCount - VisibleCapacity) >= FirstVisibleIndex;
 end;
 
+{ ADDRESS: ENGLISH 0x00190409 }
 { ADDRESS: MAIN 0x00180409 }
 function HasValidListSelection(var R: TListSelectionView): Boolean;
 begin
   HasValidListSelection := (R.SelectedIndex > 0) and (R.SelectedIndex <= R.ItemCount);
 end;
 
+{ ADDRESS: ENGLISH 0x00190431 }
 { ADDRESS: MAIN 0x00180431 }
 function TBitmapList.HandlePointerEvent(PointerX,PointerY:Word;ShiftState:Byte;C:Pointer):Boolean;
 var R: TBitmapList absolute Self;
@@ -881,6 +900,7 @@ begin
     end;
 end;
 
+{ ADDRESS: ENGLISH 0x001904ed }
 { ADDRESS: MAIN 0x001804ed }
 procedure TBitmapList.Draw(C:Pointer);
 var Dest,Src:Word;
@@ -889,10 +909,12 @@ begin
  WinProcs.BitBlt(Dest,Left,Top,Width,Height,Src,0,0,$00CC0020);
 end;
 
+{ ADDRESS: ENGLISH 0x00190552 }
 { ADDRESS: MAIN 0x00180552 }
 procedure TBitmapList.OnSelectionChange;
 begin end;
 
+{ ADDRESS: ENGLISH 0x00190559 }
 { ADDRESS: MAIN 0x00180559 }
 constructor TBitmapToggle.Initialize(NormalBitmapRef:POwnedBitmapReference; SelectedBitmapRef:POwnedBitmapReference;
   Caption:string; InitialTextAlignment:Word; InitialFontIndex:Word; InitialLeft:Integer; InitialTop:Integer;
@@ -902,6 +924,7 @@ begin
  NormalBitmap:=NormalBitmapRef;SelectedBitmap:=SelectedBitmapRef;Selected:=0;
 end;
 
+{ ADDRESS: ENGLISH 0x001905d6 }
 { ADDRESS: MAIN 0x001805d6 }
 procedure TBitmapToggle.Draw(C:Pointer);
 type
@@ -926,6 +949,7 @@ begin
     Src, 0, 0, $00CC0020);
 end;
 
+{ ADDRESS: ENGLISH 0x00190666 }
 { ADDRESS: MAIN 0x00180666 }
 function SelectBitmapToggleAtPoint(A0, A1: Word; A2: Pointer; var A3): Boolean;
 var R: TBitmapToggleCallView absolute A3;
@@ -942,6 +966,7 @@ begin
   else SelectBitmapToggleAtPoint := False;
 end;
 
+{ ADDRESS: ENGLISH 0x001906c7 }
 { ADDRESS: MAIN 0x001806c7 }
 procedure SelectBitmapToggle(C: Pointer; var A1);
 var R: TBitmapToggleCallView absolute A1;
@@ -952,6 +977,7 @@ begin
   R.Draw(C);
 end;
 
+{ ADDRESS: ENGLISH 0x001906fe }
 { ADDRESS: MAIN 0x001806fe }
 procedure TBitmapToggle.ClearSelection(C:Pointer);
 begin
@@ -962,10 +988,12 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00190725 }
 { ADDRESS: MAIN 0x00180725 }
 procedure TBitmapToggle.OnStateChange;
 begin end;
 
+{ ADDRESS: ENGLISH 0x0019072c }
 { ADDRESS: MAIN 0x0018072c }
 constructor TExtendedBitmapToggle.Initialize(NormalBitmapRef:POwnedBitmapReference;
   SelectedBitmapRef:POwnedBitmapReference; Caption:string; InitialTextAlignment:Word; InitialFontIndex:Word;
@@ -976,6 +1004,7 @@ begin
  SelectedFontIndex:=InitialSelectedFontIndex;
 end;
 
+{ ADDRESS: ENGLISH 0x00190797 }
 { ADDRESS: MAIN 0x00180797 }
 function ToggleSelectionAtPoint(A0, A1: Word; A2: Pointer; var A3): Byte;
 var R: TBitmapToggleCallView absolute A3;
@@ -992,6 +1021,7 @@ begin
   else ToggleSelectionAtPoint := 0;
 end;
 
+{ ADDRESS: ENGLISH 0x001907fa }
 { ADDRESS: MAIN 0x001807fa }
 procedure ToggleBitmapSelection(C: Pointer; var A1);
 var R: TBitmapToggleCallView absolute A1;
@@ -1002,6 +1032,7 @@ begin
   R.Draw(C);
 end;
 
+{ ADDRESS: ENGLISH 0x0019083b }
 { ADDRESS: MAIN 0x0018083b }
 constructor TBitmapButton.Initialize(NormalBitmapRef:POwnedBitmapReference; PressedBitmapRef:POwnedBitmapReference;
   Caption:string; InitialFontIndex:Word; InitialLeft:Integer; InitialTop:Integer; InitialWidth:Integer;
@@ -1011,6 +1042,7 @@ begin
  NormalBitmap:=NormalBitmapRef;PressedBitmap:=PressedBitmapRef;Pressed:=0;Text:=Caption;FontIndex:=InitialFontIndex;
 end;
 
+{ ADDRESS: ENGLISH 0x001908cb }
 { ADDRESS: MAIN 0x001808cb }
 procedure TBitmapButton.Draw(C:Pointer);
 type
@@ -1034,6 +1066,7 @@ begin
     Src, 0, 0, $00CC0020);
 end;
 
+{ ADDRESS: ENGLISH 0x00190958 }
 { ADDRESS: MAIN 0x00180958 }
 function TBitmapButton.HandleMouseDown(PointerX,PointerY:Word;C:Pointer):Boolean;
 var R: TBitmapButton absolute Self;
@@ -1048,6 +1081,7 @@ begin
   else HandleMouseDown := False;
 end;
 
+{ ADDRESS: ENGLISH 0x00190998 }
 { ADDRESS: MAIN 0x00180998 }
 function TBitmapButton.HandleMouseUp(PointerX,PointerY:Word;C:Pointer):Boolean;
 var R: TBitmapButton absolute Self;
@@ -1063,6 +1097,7 @@ begin
   else HandleMouseUp := False;
 end;
 
+{ ADDRESS: ENGLISH 0x001909eb }
 { ADDRESS: MAIN 0x001809eb }
 constructor TBitmapSlider.Initialize(DecreaseBitmapRef:POwnedBitmapReference; IncreaseBitmapRef:POwnedBitmapReference;
   DecreasePressedBitmapRef:POwnedBitmapReference; IncreasePressedBitmapRef:POwnedBitmapReference;
@@ -1078,6 +1113,7 @@ begin
  InteractionState:=5;PointerX:=0;PointerY:=0;
 end;
 
+{ ADDRESS: ENGLISH 0x00190aec }
 { ADDRESS: MAIN 0x00180aec }
 procedure TBitmapSlider.Draw(C:Pointer);
 var Dest, Src: Word;
@@ -1113,6 +1149,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00190e21 }
 { ADDRESS: MAIN 0x00180e21 }
 procedure BeginSliderInteraction(A0: Byte; var A1);
 var R: TBitmapSliderCallView absolute A1;
@@ -1137,6 +1174,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00190f10 }
 { ADDRESS: MAIN 0x00180f10 }
 procedure FinishSliderInteraction(A0: Byte; var A1);
 var R: TBitmapSliderCallView absolute A1;
@@ -1159,6 +1197,7 @@ begin
   R.InteractionState := 5;
 end;
 
+{ ADDRESS: ENGLISH 0x00190fe3 }
 { ADDRESS: MAIN 0x00180fe3 }
 function HandleSliderMouseDown(PointerX, PointerY: Integer; C: Pointer; var A1): Boolean;
 var R: TBitmapSliderCallView absolute A1;
@@ -1200,6 +1239,7 @@ begin
   HandleSliderMouseDown := Boolean(R.Changed);
 end;
 
+{ ADDRESS: ENGLISH 0x001913b0 }
 { ADDRESS: MAIN 0x001813b0 }
 function HandleSliderMouseMove(PointerX, PointerY: Integer; C: Pointer; var A1): Boolean;
 var R: TBitmapSliderCallView absolute A1;
@@ -1237,6 +1277,7 @@ begin
   HandleSliderMouseMove := Boolean(R.Changed);
 end;
 
+{ ADDRESS: ENGLISH 0x001915f7 }
 { ADDRESS: MAIN 0x001815f7 }
 function HandleSliderMouseUp(PointerX, PointerY: Integer; C: Pointer; var A1): Boolean;
 var R: TBitmapSliderCallView absolute A1;
@@ -1282,18 +1323,22 @@ begin
   HandleSliderMouseUp := Boolean(R.Changed);
 end;
 
+{ ADDRESS: ENGLISH 0x0019191b }
 { ADDRESS: MAIN 0x0018191b }
 procedure TBitmapSlider.OnArrowPress;
 begin end;
 
+{ ADDRESS: ENGLISH 0x00191922 }
 { ADDRESS: MAIN 0x00181922 }
 procedure TBitmapSlider.OnRelease;
 begin end;
 
+{ ADDRESS: ENGLISH 0x00191929 }
 { ADDRESS: MAIN 0x00181929 }
 procedure TBitmapSlider.OnPageStep;
 begin end;
 
+{ ADDRESS: ENGLISH 0x00191930 }
 { ADDRESS: MAIN 0x00181930 }
 constructor TTextInput.Initialize(MaximumLength:Byte; InitialText:string; InitialInactiveFontIndex:Word;
   InitialActiveFontIndex:Word; InitialLeft:Integer; InitialTop:Integer; InitialWidth:Integer; InitialHeight:Integer);
@@ -1307,10 +1352,12 @@ begin
  MaxLength:=MaximumLength;Cursor:=Length(Text);
 end;
 
+{ ADDRESS: ENGLISH 0x001919c0 }
 { ADDRESS: MAIN 0x001819c0 }
 procedure TTextInput.Draw(C:Pointer);
 begin inherited Draw(C) end;
 
+{ ADDRESS: ENGLISH 0x001919d7 }
 { ADDRESS: MAIN 0x001819d7 }
 function HandleTextInputKeyDown(A0: Word; A1: Byte; C: Pointer; var A4; var A5): Boolean;
 type TShift24 = set of 0..15;
@@ -1351,6 +1398,7 @@ begin
   else HandleTextInputKeyDown := False;
 end;
 
+{ ADDRESS: ENGLISH 0x00191c1b }
 { ADDRESS: MAIN 0x00181c1b }
 function HandleTextInputPointer(A0, A1: Word; A2: Pointer; var A3; var A4): Boolean;
 var R: TTextInputStateView absolute A4;
@@ -1374,6 +1422,7 @@ begin
   else HandleTextInputPointer := False;
 end;
 
+{ ADDRESS: ENGLISH 0x00191cc1 }
 { ADDRESS: MAIN 0x00181cc1 }
 procedure InsertTextInputCharacter(A0: ShortInt; var A1);
 type

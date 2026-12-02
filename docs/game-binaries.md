@@ -47,6 +47,14 @@ asset-name anchors. These are references, not proof that the named assets are
 available. Reusing the recovered German source does not establish an English
 rebuild or make this a resource-only translation.
 
+The configured english target uses the ENGLISH metadata namespace and the
+pinned Delphi compiler. Its CLI-generated native inventory lives in
+src/english/function_structure.json. The shared source root includes src/main;
+49 control procedures bind to the existing SEG24.PAS definitions after checking
+their native spans and relocation mapping. These are source candidates with
+no English build or match verdict. The inventory also contains SDK candidates;
+their enumeration is not SDK implementation recovery or reversing progress.
+
 ## Stock library providers
 
 Microsoft WaveMix is a supplied multimedia library, outside the reversing

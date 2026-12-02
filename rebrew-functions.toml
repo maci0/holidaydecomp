@@ -14791,3 +14791,493 @@ purpose = "Local generated table calibration unit; not linked by the game."
 
 [source.files."src/main/DATAVAL.PAS".MAIN]
 purpose = "zero-storage views and isolated compiler calibration, unlinked from the game"
+
+["ENGLISH.0x00190002"]
+size = 60
+note = "Shared SEG24 source candidate. Native control segment spans agree with MAIN after segment renumbering; no English build or byte-match verdict."
+name = "TBitmapControl.Initialize"
+symbol = "TBitmapControl.Initialize"
+file = "src/main/SEG24.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-02T19:44:56+00:00"
+
+["ENGLISH.0x0019003e"]
+size = 15
+note = "Shared SEG24 source candidate. Native control segment spans agree with MAIN after segment renumbering; no English build or byte-match verdict."
+name = "TBitmapControl.Destroy"
+symbol = "TBitmapControl.Destroy"
+file = "src/main/SEG24.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-02T19:44:56+00:00"
+
+["ENGLISH.0x0019004d"]
+size = 15
+note = "Shared SEG24 source candidate. Native control segment spans agree with MAIN after segment renumbering; no English build or byte-match verdict."
+name = "MarkControlEnabled"
+symbol = "MarkControlEnabled"
+file = "src/main/SEG24.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-02T19:44:56+00:00"
+
+["ENGLISH.0x0019005c"]
+size = 15
+note = "Shared SEG24 source candidate. Native control segment spans agree with MAIN after segment renumbering; no English build or byte-match verdict."
+name = "MarkControlDisabled"
+symbol = "MarkControlDisabled"
+file = "src/main/SEG24.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-02T19:44:56+00:00"
+
+["ENGLISH.0x0019006b"]
+size = 72
+note = "Shared SEG24 source candidate. Native control segment spans agree with MAIN after segment renumbering; no English build or byte-match verdict."
+name = "ControlContainsPoint"
+symbol = "ControlContainsPoint"
+file = "src/main/SEG24.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-02T19:44:56+00:00"
+
+["ENGLISH.0x001900b3"]
+size = 7
+note = "Shared SEG24 source candidate. Native control segment spans agree with MAIN after segment renumbering; no English build or byte-match verdict."
+name = "TBitmapControlBase.Activate"
+symbol = "TBitmapControlBase.Activate"
+file = "src/main/SEG24.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-02T19:44:56+00:00"
+
+["ENGLISH.0x001900ba"]
+size = 42
+note = "Shared SEG24 source candidate. Native control segment spans agree with MAIN after segment renumbering; no English build or byte-match verdict."
+name = "TBitmapControl.Enable"
+symbol = "TBitmapControl.Enable"
+file = "src/main/SEG24.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-02T19:44:56+00:00"
+
+["ENGLISH.0x001900e4"]
+size = 50
+note = "Shared SEG24 source candidate. Native control segment spans agree with MAIN after segment renumbering; no English build or byte-match verdict."
+name = "TBitmapControl.Disable"
+symbol = "TBitmapControl.Disable"
+file = "src/main/SEG24.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-02T19:44:56+00:00"
+
+["ENGLISH.0x00190116"]
+size = 7
+note = "Shared SEG24 source candidate. Native control segment spans agree with MAIN after segment renumbering; no English build or byte-match verdict."
+name = "TBitmapControl.Draw"
+symbol = "TBitmapControl.Draw"
+file = "src/main/SEG24.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-02T19:44:56+00:00"
+
+["ENGLISH.0x0019011d"]
+size = 100
+note = "Shared SEG24 source candidate. Native control segment spans agree with MAIN after segment renumbering; no English build or byte-match verdict."
+name = "TBitmapControl.RestoreBackground"
+symbol = "TBitmapControl.RestoreBackground"
+file = "src/main/SEG24.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-02T19:44:56+00:00"
+
+["ENGLISH.0x00190181"]
+size = 91
+note = "Shared SEG24 source candidate. Native control segment spans agree with MAIN after segment renumbering; no English build or byte-match verdict."
+name = "TBitmapPercentIndicator.Initialize"
+symbol = "TBitmapPercentIndicator.Initialize"
+file = "src/main/SEG24.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-02T19:44:56+00:00"
+
+["ENGLISH.0x001901dc"]
+size = 198
+note = "Shared SEG24 source candidate. Native control segment spans agree with MAIN after segment renumbering; no English build or byte-match verdict."
+name = "TBitmapPercentIndicator.Draw"
+symbol = "TBitmapPercentIndicator.Draw"
+file = "src/main/SEG24.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-02T19:44:56+00:00"
+
+["ENGLISH.0x001902a2"]
+size = 116
+note = "Shared SEG24 source candidate. Native control segment spans agree with MAIN after segment renumbering; no English build or byte-match verdict."
+name = "TTextLabel.Initialize"
+symbol = "TTextLabel.Initialize"
+file = "src/main/SEG24.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-02T19:44:56+00:00"
+
+["ENGLISH.0x00190316"]
+size = 135
+note = "Shared SEG24 source candidate. Native control segment spans agree with MAIN after segment renumbering; no English build or byte-match verdict."
+name = "TBitmapList.Initialize"
+symbol = "TBitmapList.Initialize"
+file = "src/main/SEG24.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-02T19:44:56+00:00"
+
+["ENGLISH.0x0019039d"]
+size = 47
+note = "Shared SEG24 source candidate. Native control segment spans agree with MAIN after segment renumbering; no English build or byte-match verdict."
+name = "TBitmapList.Destroy"
+symbol = "TBitmapList.Destroy"
+file = "src/main/SEG24.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-02T19:44:56+00:00"
+
+["ENGLISH.0x001903cc"]
+size = 27
+note = "Shared SEG24 source candidate. Native control segment spans agree with MAIN after segment renumbering; no English build or byte-match verdict."
+name = "TBitmapList.CanScrollBackward"
+symbol = "TBitmapList.CanScrollBackward"
+file = "src/main/SEG24.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-02T19:44:56+00:00"
+
+["ENGLISH.0x001903e7"]
+size = 34
+note = "Shared SEG24 source candidate. Native control segment spans agree with MAIN after segment renumbering; no English build or byte-match verdict."
+name = "TBitmapList.CanScrollForward"
+symbol = "TBitmapList.CanScrollForward"
+file = "src/main/SEG24.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-02T19:44:56+00:00"
+
+["ENGLISH.0x00190409"]
+size = 40
+note = "Shared SEG24 source candidate. Native control segment spans agree with MAIN after segment renumbering; no English build or byte-match verdict."
+name = "HasValidListSelection"
+symbol = "HasValidListSelection"
+file = "src/main/SEG24.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-02T19:44:56+00:00"
+
+["ENGLISH.0x00190431"]
+size = 188
+note = "Shared SEG24 source candidate. Native control segment spans agree with MAIN after segment renumbering; no English build or byte-match verdict."
+name = "TBitmapList.HandlePointerEvent"
+symbol = "TBitmapList.HandlePointerEvent"
+file = "src/main/SEG24.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-02T19:44:56+00:00"
+
+["ENGLISH.0x001904ed"]
+size = 101
+note = "Shared SEG24 source candidate. Native control segment spans agree with MAIN after segment renumbering; no English build or byte-match verdict."
+name = "TBitmapList.Draw"
+symbol = "TBitmapList.Draw"
+file = "src/main/SEG24.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-02T19:44:56+00:00"
+
+["ENGLISH.0x00190552"]
+size = 7
+note = "Shared SEG24 source candidate. Native control segment spans agree with MAIN after segment renumbering; no English build or byte-match verdict."
+name = "TBitmapList.OnSelectionChange"
+symbol = "TBitmapList.OnSelectionChange"
+file = "src/main/SEG24.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-02T19:44:56+00:00"
+
+["ENGLISH.0x00190559"]
+size = 125
+note = "Shared SEG24 source candidate. Native control segment spans agree with MAIN after segment renumbering; no English build or byte-match verdict."
+name = "TBitmapToggle.Initialize"
+symbol = "TBitmapToggle.Initialize"
+file = "src/main/SEG24.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-02T19:44:56+00:00"
+
+["ENGLISH.0x001905d6"]
+size = 144
+note = "Shared SEG24 source candidate. Native control segment spans agree with MAIN after segment renumbering; no English build or byte-match verdict."
+name = "TBitmapToggle.Draw"
+symbol = "TBitmapToggle.Draw"
+file = "src/main/SEG24.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-02T19:44:56+00:00"
+
+["ENGLISH.0x00190666"]
+size = 97
+note = "Shared SEG24 source candidate. Native control segment spans agree with MAIN after segment renumbering; no English build or byte-match verdict."
+name = "SelectBitmapToggleAtPoint"
+symbol = "SelectBitmapToggleAtPoint"
+file = "src/main/SEG24.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-02T19:44:56+00:00"
+
+["ENGLISH.0x001906c7"]
+size = 55
+note = "Shared SEG24 source candidate. Native control segment spans agree with MAIN after segment renumbering; no English build or byte-match verdict."
+name = "SelectBitmapToggle"
+symbol = "SelectBitmapToggle"
+file = "src/main/SEG24.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-02T19:44:56+00:00"
+
+["ENGLISH.0x001906fe"]
+size = 39
+note = "Shared SEG24 source candidate. Native control segment spans agree with MAIN after segment renumbering; no English build or byte-match verdict."
+name = "TBitmapToggle.ClearSelection"
+symbol = "TBitmapToggle.ClearSelection"
+file = "src/main/SEG24.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-02T19:44:56+00:00"
+
+["ENGLISH.0x00190725"]
+size = 7
+note = "Shared SEG24 source candidate. Native control segment spans agree with MAIN after segment renumbering; no English build or byte-match verdict."
+name = "TBitmapToggle.OnStateChange"
+symbol = "TBitmapToggle.OnStateChange"
+file = "src/main/SEG24.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-02T19:44:56+00:00"
+
+["ENGLISH.0x0019072c"]
+size = 107
+note = "Shared SEG24 source candidate. Native control segment spans agree with MAIN after segment renumbering; no English build or byte-match verdict."
+name = "TExtendedBitmapToggle.Initialize"
+symbol = "TExtendedBitmapToggle.Initialize"
+file = "src/main/SEG24.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-02T19:44:56+00:00"
+
+["ENGLISH.0x00190797"]
+size = 99
+note = "Shared SEG24 source candidate. Native control segment spans agree with MAIN after segment renumbering; no English build or byte-match verdict."
+name = "ToggleSelectionAtPoint"
+symbol = "ToggleSelectionAtPoint"
+file = "src/main/SEG24.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-02T19:44:56+00:00"
+
+["ENGLISH.0x001907fa"]
+size = 65
+note = "Shared SEG24 source candidate. Native control segment spans agree with MAIN after segment renumbering; no English build or byte-match verdict."
+name = "ToggleBitmapSelection"
+symbol = "ToggleBitmapSelection"
+file = "src/main/SEG24.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-02T19:44:56+00:00"
+
+["ENGLISH.0x0019083b"]
+size = 144
+note = "Shared SEG24 source candidate. Native control segment spans agree with MAIN after segment renumbering; no English build or byte-match verdict."
+name = "TBitmapButton.Initialize"
+symbol = "TBitmapButton.Initialize"
+file = "src/main/SEG24.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-02T19:44:56+00:00"
+
+["ENGLISH.0x001908cb"]
+size = 141
+note = "Shared SEG24 source candidate. Native control segment spans agree with MAIN after segment renumbering; no English build or byte-match verdict."
+name = "TBitmapButton.Draw"
+symbol = "TBitmapButton.Draw"
+file = "src/main/SEG24.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-02T19:44:56+00:00"
+
+["ENGLISH.0x00190958"]
+size = 64
+note = "Shared SEG24 source candidate. Native control segment spans agree with MAIN after segment renumbering; no English build or byte-match verdict."
+name = "TBitmapButton.HandleMouseDown"
+symbol = "TBitmapButton.HandleMouseDown"
+file = "src/main/SEG24.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-02T19:44:56+00:00"
+
+["ENGLISH.0x00190998"]
+size = 83
+note = "Shared SEG24 source candidate. Native control segment spans agree with MAIN after segment renumbering; no English build or byte-match verdict."
+name = "TBitmapButton.HandleMouseUp"
+symbol = "TBitmapButton.HandleMouseUp"
+file = "src/main/SEG24.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-02T19:44:56+00:00"
+
+["ENGLISH.0x001909eb"]
+size = 257
+note = "Shared SEG24 source candidate. Native control segment spans agree with MAIN after segment renumbering; no English build or byte-match verdict."
+name = "TBitmapSlider.Initialize"
+symbol = "TBitmapSlider.Initialize"
+file = "src/main/SEG24.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-02T19:44:56+00:00"
+
+["ENGLISH.0x00190aec"]
+size = 821
+note = "Shared SEG24 source candidate. Native control segment spans agree with MAIN after segment renumbering; no English build or byte-match verdict."
+name = "TBitmapSlider.Draw"
+symbol = "TBitmapSlider.Draw"
+file = "src/main/SEG24.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-02T19:44:56+00:00"
+
+["ENGLISH.0x00190e21"]
+size = 239
+note = "Shared SEG24 source candidate. Native control segment spans agree with MAIN after segment renumbering; no English build or byte-match verdict."
+name = "BeginSliderInteraction"
+symbol = "BeginSliderInteraction"
+file = "src/main/SEG24.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-02T19:44:56+00:00"
+
+["ENGLISH.0x00190f10"]
+size = 211
+note = "Shared SEG24 source candidate. Native control segment spans agree with MAIN after segment renumbering; no English build or byte-match verdict."
+name = "FinishSliderInteraction"
+symbol = "FinishSliderInteraction"
+file = "src/main/SEG24.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-02T19:44:56+00:00"
+
+["ENGLISH.0x00190fe3"]
+size = 973
+note = "Shared SEG24 source candidate. Native control segment spans agree with MAIN after segment renumbering; no English build or byte-match verdict."
+name = "HandleSliderMouseDown"
+symbol = "HandleSliderMouseDown"
+file = "src/main/SEG24.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-02T19:44:56+00:00"
+
+["ENGLISH.0x001913b0"]
+size = 583
+note = "Shared SEG24 source candidate. Native control segment spans agree with MAIN after segment renumbering; no English build or byte-match verdict."
+name = "HandleSliderMouseMove"
+symbol = "HandleSliderMouseMove"
+file = "src/main/SEG24.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-02T19:44:56+00:00"
+
+["ENGLISH.0x001915f7"]
+size = 804
+note = "Shared SEG24 source candidate. Native control segment spans agree with MAIN after segment renumbering; no English build or byte-match verdict."
+name = "HandleSliderMouseUp"
+symbol = "HandleSliderMouseUp"
+file = "src/main/SEG24.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-02T19:44:56+00:00"
+
+["ENGLISH.0x0019191b"]
+size = 7
+note = "Shared SEG24 source candidate. Native control segment spans agree with MAIN after segment renumbering; no English build or byte-match verdict."
+name = "TBitmapSlider.OnArrowPress"
+symbol = "TBitmapSlider.OnArrowPress"
+file = "src/main/SEG24.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-02T19:44:56+00:00"
+
+["ENGLISH.0x00191922"]
+size = 7
+note = "Shared SEG24 source candidate. Native control segment spans agree with MAIN after segment renumbering; no English build or byte-match verdict."
+name = "TBitmapSlider.OnRelease"
+symbol = "TBitmapSlider.OnRelease"
+file = "src/main/SEG24.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-02T19:44:56+00:00"
+
+["ENGLISH.0x00191929"]
+size = 7
+note = "Shared SEG24 source candidate. Native control segment spans agree with MAIN after segment renumbering; no English build or byte-match verdict."
+name = "TBitmapSlider.OnPageStep"
+symbol = "TBitmapSlider.OnPageStep"
+file = "src/main/SEG24.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-02T19:44:56+00:00"
+
+["ENGLISH.0x00191930"]
+size = 144
+note = "Shared SEG24 source candidate. Native control segment spans agree with MAIN after segment renumbering; no English build or byte-match verdict."
+name = "TTextInput.Initialize"
+symbol = "TTextInput.Initialize"
+file = "src/main/SEG24.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-02T19:44:56+00:00"
+
+["ENGLISH.0x001919c0"]
+size = 23
+note = "Shared SEG24 source candidate. Native control segment spans agree with MAIN after segment renumbering; no English build or byte-match verdict."
+name = "TTextInput.Draw"
+symbol = "TTextInput.Draw"
+file = "src/main/SEG24.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-02T19:44:56+00:00"
+
+["ENGLISH.0x001919d7"]
+size = 580
+note = "Shared SEG24 source candidate. Native control segment spans agree with MAIN after segment renumbering; no English build or byte-match verdict."
+name = "HandleTextInputKeyDown"
+symbol = "HandleTextInputKeyDown"
+file = "src/main/SEG24.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-02T19:44:56+00:00"
+
+["ENGLISH.0x00191c1b"]
+size = 166
+note = "Shared SEG24 source candidate. Native control segment spans agree with MAIN after segment renumbering; no English build or byte-match verdict."
+name = "HandleTextInputPointer"
+symbol = "HandleTextInputPointer"
+file = "src/main/SEG24.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-02T19:44:56+00:00"
+
+["ENGLISH.0x00191cc1"]
+size = 69
+note = "Shared SEG24 source candidate. Native control segment spans agree with MAIN after segment renumbering; no English build or byte-match verdict."
+name = "InsertTextInputCharacter"
+symbol = "InsertTextInputCharacter"
+file = "src/main/SEG24.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-02T19:44:56+00:00"

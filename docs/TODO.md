@@ -12,7 +12,7 @@ Current numerical results belong in [status.json](../status.json), and per-funct
 
 ## Priorities
 
-1. Reproduce exact executable files through Pascal compilation and the stock packaging stage. Keep raw compiler checks separate from packaged file equality. The local English reference requires a distinct variant; no project DLL target is configured.
+1. Reproduce exact executable files through Pascal compilation and the stock packaging stage. Keep raw compiler checks separate from packaged file equality. The English target has an inventory and shared control-source candidates; its program grouping, forms, data and build remain incomplete. No project DLL target is configured.
 2. Preserve the checked native startup and keep retention support unlinked ([runtime scope](build.md#runtime-scope)); validate live initialization and UI before treating the build as playable.
 3. Recover empty and unbound routines in the [unit map](units.md); review existing non-empty candidates before claiming them complete.
 4. Resolve callee identities, stack contracts and near/far pointer distinctions for the [blocked codegen families](codegen-walls.md).

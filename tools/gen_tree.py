@@ -15760,10 +15760,14 @@ def annotate_addresses(text: str, file: str, metadata: dict) -> str:
 
         def _annotate(match, comment=comment):
             prev = match.string[:match.start()].splitlines()
-            if prev and prev[-1].strip() == comment.strip():
-                return match[0]
-            if prev and re.fullmatch(r"\{ ADDRESS: [^\n]* \}", prev[-1].strip()):
-                raise ValueError(f"Conflicting ADDRESS binding for {row['symbol']} in {file}; refresh metadata")
+            for previous in reversed(prev):
+                binding = re.fullmatch(r"\{ ADDRESS: (\S+) 0x([0-9a-fA-F]+) \}", previous.strip())
+                if not binding:
+                    break
+                if binding[1] == module:
+                    if int(binding[2], 16) == va:
+                        return match[0]
+                    raise ValueError(f"Conflicting ADDRESS binding for {row['symbol']} in {file}; refresh metadata")
             return comment + match[0]
 
         implementation, count = re.subn(pattern, _annotate, implementation, count=1)
