@@ -23,8 +23,8 @@ procedure Proc4_3AAD(A0: Pointer);
 procedure Proc4_3B5F(A0, A1, A2, A3: Word);
 procedure Proc4_3D05(A0, A1, A2, A3: Word);
 procedure Proc4_3D30(A0, A1, A2, A3, A4, A5, A6: Word);
-procedure Proc4_3EA6;
-procedure Proc4_3F02;
+procedure InitializeCommonTextResources;
+procedure ReleaseCommonTextResources;
 procedure WriteStateHook(var StateFile: file);
 procedure ReadStateHook(var StateFile: file);
 
@@ -142,8 +142,8 @@ end;
 procedure Proc4_367C(A0: ShortInt; A1: Pointer);
 type
   PPointer367C = ^Pointer;
-  TTexts367C = array[0..23] of string;
-  PTexts367C = ^TTexts367C;
+  TTexts367C = DATEN.TCommonMenuCaptions;
+  PTexts367C = DATEN.PCommonMenuCaptions;
 begin
   Proc4_34CA(A0, @A1^);
   case A0 of
@@ -167,8 +167,8 @@ type
   end;
   TBoundsRows36CE = array[0..7] of TBounds36CE;
   PBoundsRows36CE = ^TBoundsRows36CE;
-  TTexts36CE = array[0..23] of string;
-  PTexts36CE = ^TTexts36CE;
+  TTexts36CE = DATEN.TCommonMenuCaptions;
+  PTexts36CE = DATEN.PCommonMenuCaptions;
   PPointer36CE = ^Pointer;
 var Src, Dest: Word;
 begin
@@ -326,8 +326,8 @@ type
   end;
   TBoundsRows3AAD = array[0..7] of TBounds3AAD;
   PBoundsRows3AAD = ^TBoundsRows3AAD;
-  TTexts3AAD = array[0..23] of string;
-  PTexts3AAD = ^TTexts3AAD;
+  TTexts3AAD = DATEN.TCommonMenuCaptions;
+  PTexts3AAD = DATEN.PCommonMenuCaptions;
   PPointer3AAD = ^Pointer;
 begin
   Proc4_3603(6, PTexts3AAD(PPointer3AAD(@MAP.Pad734E[0])^)^[3], @A0^);
@@ -426,16 +426,17 @@ begin
 end;
 
 {$F-}
+{ ADDRESS: ENGLISH 0x00023e42 }
 { ADDRESS: MAIN 0x00043dc4 }
-procedure Proc4_3DC4;
+procedure LoadCommonTextResources;
 {$I-}
 type
   PLong3DC4 = ^LongInt;
   PPointer3DC4 = ^Pointer;
   TRoot3DC4 = string;
   PRoot3DC4 = ^TRoot3DC4;
-  TTextTable3DC4 = array[0..23] of string;
-  PTextTable3DC4 = ^TTextTable3DC4;
+  TTextTable3DC4 = DATEN.TCommonMenuCaptions;
+  PTextTable3DC4 = DATEN.PCommonMenuCaptions;
   TShortRows3DC4 = array[0..34] of string[30];
   PShortRows3DC4 = ^TShortRows3DC4;
 var
@@ -444,11 +445,15 @@ var
   Reserved: Byte; { Preserve the native gap before the second counter. }
   J: ShortInt;
 begin
+{$IFDEF ENGLISH}
+  Assign(F, PRoot3DC4(@MAP.TileAnchorA[$1E2])^ + 'Sonstige.txt');
+{$ELSE}
   Assign(F, PRoot3DC4(@MAP.AuktionTxt[0])^ + 'Sonstige.txt');
+{$ENDIF}
   Reset(F);
   ReadLn(F);
   ReadLn(F, PLong3DC4(@MAP.TileAnchorB[$100])^);
-  for I := 0 to 23 do
+  for I := 0 to DATEN.CommonMenuCaptionCount - 1 do
   begin
     ReadLn(F);
     ReadLn(F, PTextTable3DC4(PPointer3DC4(@MAP.Pad734E[0])^)^[I]);
@@ -461,30 +466,32 @@ end;
 {$I+}
 {$F+}
 
+{ ADDRESS: ENGLISH 0x00023f24 }
 { ADDRESS: MAIN 0x00043ea6 }
-procedure Proc4_3EA6;
+procedure InitializeCommonTextResources;
 type
   PPointer3EA6 = ^Pointer;
   TText3EA6 = string;
   PText3EA6 = ^TText3EA6;
-  TTextTable3EA6 = array[0..23] of TText3EA6;
-  PTextTable3EA6 = ^TTextTable3EA6;
+  TTextTable3EA6 = DATEN.TCommonMenuCaptions;
+  PTextTable3EA6 = DATEN.PCommonMenuCaptions;
 begin
-  GetMem(PPointer3EA6(@MAP.Pad734E[0])^, $1800);
+  GetMem(PPointer3EA6(@MAP.Pad734E[0])^, SizeOf(DATEN.TCommonMenuCaptions));
   GetMem(PPointer3EA6(@MAP.Pad734E[4])^, $100);
   GetMem(UnresolvedBuffer, $4C8);
   GetMem(ContextHints, $43D);
-  Proc4_3DC4;
+  LoadCommonTextResources;
   PText3EA6(PPointer3EA6(@MAP.Pad734E[4])^)^ :=
     PTextTable3EA6(PPointer3EA6(@MAP.Pad734E[0])^)^[5];
 end;
 
+{ ADDRESS: ENGLISH 0x00023f80 }
 { ADDRESS: MAIN 0x00043f02 }
-procedure Proc4_3F02;
+procedure ReleaseCommonTextResources;
 type PPointer3F02 = ^Pointer;
 begin
   FreeMem(UnresolvedBuffer, $4C8);
-  FreeMem(PPointer3F02(@MAP.Pad734E[0])^, $1800);
+  FreeMem(PPointer3F02(@MAP.Pad734E[0])^, SizeOf(DATEN.TCommonMenuCaptions));
   FreeMem(PPointer3F02(@MAP.Pad734E[4])^, $100);
   FreeMem(ContextHints, $43D);
 end;

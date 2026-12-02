@@ -93,8 +93,8 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
 
     def test_four_buffer_release_uses_single_pointer_owners_and_native_sizes(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
-                    if decl == "procedure Proc4_3F02;")
-        calls = ["FreeMem(UnresolvedBuffer, $4C8);", "FreeMem(PPointer3F02(@MAP.Pad734E[0])^, $1800);",
+                    if decl == "procedure ReleaseCommonTextResources;")
+        calls = ["FreeMem(UnresolvedBuffer, $4C8);", "FreeMem(PPointer3F02(@MAP.Pad734E[0])^, SizeOf(DATEN.TCommonMenuCaptions));",
                  "FreeMem(PPointer3F02(@MAP.Pad734E[4])^, $100);", "FreeMem(ContextHints, $43D);"]
         self.assertEqual([line.strip() for line in body.splitlines() if "FreeMem(" in line], calls)
         owners = "\n".join(gen_tree._MEASURED_VARS.values())
@@ -103,26 +103,44 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
 
     def test_buffer_initialization_selects_sixth_pascal_string(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
-                    if decl == "procedure Proc4_3EA6;")
+                    if decl == "procedure InitializeCommonTextResources;")
         self.assertIn("GetMem(UnresolvedBuffer, $4C8);", body)
         self.assertIn("GetMem(ContextHints, $43D);", body)
-        self.assertIn("TTextTable3EA6 = array[0..23] of TText3EA6;", body)
+        self.assertIn("TTextTable3EA6 = DATEN.TCommonMenuCaptions;", body)
+        self.assertIn("PTextTable3EA6 = DATEN.PCommonMenuCaptions;", body)
+        self.assertIn("GetMem(PPointer3EA6(@MAP.Pad734E[0])^, SizeOf(DATEN.TCommonMenuCaptions));", body)
         self.assertIn("PTextTable3EA6(PPointer3EA6(@MAP.Pad734E[0])^)^[5];", body)
-        self.assertLess(body.index("Proc4_3DC4;"), body.index("PText3EA6(PPointer3EA6(@MAP.Pad734E[4])^)^ :="))
+        self.assertLess(body.index("LoadCommonTextResources;"), body.index("PText3EA6(PPointer3EA6(@MAP.Pad734E[4])^)^ :="))
         self.assertNotIn("Move(", body)
 
     def test_text_loader_preserves_blank_lines_capacities_and_stack_gap(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
-                    if decl == "procedure Proc4_3DC4;")
+                    if decl == "procedure LoadCommonTextResources;")
         self.assertIn("PShortRows3DC4 = ^TShortRows3DC4;", body)
+        self.assertIn("{$IFDEF ENGLISH}\n"
+                      "  Assign(F, PRoot3DC4(@MAP.TileAnchorA[$1E2])^ + 'Sonstige.txt');\n"
+                      "{$ELSE}\n"
+                      "  Assign(F, PRoot3DC4(@MAP.AuktionTxt[0])^ + 'Sonstige.txt');\n"
+                      "{$ENDIF}", body)
         self.assertIn("TShortRows3DC4 = array[0..34] of string[30];", body)
         self.assertIn("ReadLn(F, PLong3DC4(@MAP.TileAnchorB[$100])^);", body)
-        self.assertIn("for I := 0 to 23 do", body)
+        self.assertIn("for I := 0 to DATEN.CommonMenuCaptionCount - 1 do", body)
         self.assertIn("for J := 0 to 34 do", body)
         self.assertEqual(body.count("ReadLn(F);"), 3)
         self.assertIn("Reserved: Byte;", body)
         self.assertIn("{$I-}", body)
         self.assertTrue(body.endswith("{$I+}"))
+
+    def test_common_menu_caption_views_share_target_counts_without_storage(self) -> None:
+        types = gen_tree._MEASURED_TYPES[2]
+        self.assertIn("{$IFDEF ENGLISH}\n  CommonMenuCaptionCount = 25;\n  FileMenuBoundsCount = 23;\n"
+                           "{$ELSE}\n  CommonMenuCaptionCount = 24;\n  FileMenuBoundsCount = 21;\n{$ENDIF}", types)
+        self.assertIn("TCommonMenuCaptions = array[0..CommonMenuCaptionCount - 1] of string;", types)
+        self.assertIn("PCommonMenuCaptions = ^TCommonMenuCaptions;", types)
+        self.assertIn("TMenuText8 = DATEN.TCommonMenuCaptions;", gen_tree._MEASURED_TYPES[8])
+        self.assertIn("PMenuText8 = DATEN.PCommonMenuCaptions;", gen_tree._MEASURED_TYPES[8])
+        self.assertIn("TMenuBoundsRows8 = array[0..DATEN.FileMenuBoundsCount - 1] of TMenuBounds8;",
+                      gen_tree._MEASURED_TYPES[8])
 
     def test_cursor_compass_wrapper_initializes_four_slots_before_dispatch(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]

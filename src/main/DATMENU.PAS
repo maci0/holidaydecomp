@@ -100,12 +100,12 @@ type
   TMenuBounds8 = packed record
     F00, F02, F04, F06: Integer;
   end;
-  { shortcut: twenty observed rows; bind the full native extent when its owner is resolved. }
-  TMenuBoundsRows8 = array[0..19] of TMenuBounds8;
+  { Target-specific bounds view; existing data owns the rectangles. }
+  TMenuBoundsRows8 = array[0..DATEN.FileMenuBoundsCount - 1] of TMenuBounds8;
   PMenuBounds8 = ^TMenuBoundsRows8;
-  { shortcut: eleven observed text rows; bind the complete allocation at its loader. }
-  TMenuText8 = array[0..10] of string;
-  PMenuText8 = ^TMenuText8;
+  { Common caption bank is allocated and loaded by ENDE. }
+  TMenuText8 = DATEN.TCommonMenuCaptions;
+  PMenuText8 = DATEN.PCommonMenuCaptions;
   PScroll8=^TScroll8;
   TDateText8=packed record Pad0:array[0..$190]of Byte;Text:string;end;
   PDateText8=^TDateText8;

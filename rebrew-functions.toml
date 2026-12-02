@@ -3475,31 +3475,31 @@ updated_at = "2026-12-02T13:52:49+00:00"
 size = 226
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc4_3DC4"
+name = "LoadCommonTextResources"
 file = "src/main/ENDE.PAS"
-symbol = "Proc4_3DC4"
-updated_by = "rehome"
-updated_at = "2026-12-02T13:52:49+00:00"
+symbol = "LoadCommonTextResources"
+updated_by = "rename"
+updated_at = "2026-12-02T21:40:59+00:00"
 
 ["MAIN.0x00043ea6"]
 size = 92
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc4_3EA6"
+name = "InitializeCommonTextResources"
 file = "src/main/ENDE.PAS"
-symbol = "Proc4_3EA6"
-updated_by = "rehome"
-updated_at = "2026-12-02T13:52:49+00:00"
+symbol = "InitializeCommonTextResources"
+updated_by = "rename"
+updated_at = "2026-12-02T21:40:59+00:00"
 
 ["MAIN.0x00043f02"]
 size = 69
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc4_3F02"
+name = "ReleaseCommonTextResources"
 file = "src/main/ENDE.PAS"
-symbol = "Proc4_3F02"
-updated_by = "rehome"
-updated_at = "2026-12-02T13:52:49+00:00"
+symbol = "ReleaseCommonTextResources"
+updated_by = "rename"
+updated_at = "2026-12-02T21:40:59+00:00"
 
 ["MAIN.0x00043f47"]
 size = 7
@@ -15421,3 +15421,33 @@ symbol = "DeleteSelectedMapFile"
 file = "src/main/DATMENU.PAS"
 updated_by = "intake"
 updated_at = "2026-12-02T20:41:11+00:00"
+
+["ENGLISH.0x00023e42"]
+size = 226
+note = "Shared source candidate corresponding to MAIN.0x00043dc4. English uses 25 captions, 6400-byte allocation and paired free, and Upgrade directory view. Full native extent reviewed; production English layout and byte verdict remain unverified."
+kind = "FUNCTION"
+name = "LoadCommonTextResources"
+symbol = "LoadCommonTextResources"
+file = "src/main/ENDE.PAS"
+updated_by = "intake"
+updated_at = "2026-12-02T21:41:47+00:00"
+
+["ENGLISH.0x00023f24"]
+size = 92
+note = "Shared source candidate corresponding to MAIN.0x00043ea6. English uses 25 captions, 6400-byte allocation and paired free, and Upgrade directory view. Full native extent reviewed; production English layout and byte verdict remain unverified."
+kind = "FUNCTION"
+name = "InitializeCommonTextResources"
+symbol = "InitializeCommonTextResources"
+file = "src/main/ENDE.PAS"
+updated_by = "intake"
+updated_at = "2026-12-02T21:41:47+00:00"
+
+["ENGLISH.0x00023f80"]
+size = 69
+note = "Shared source candidate corresponding to MAIN.0x00043f02. English uses 25 captions, 6400-byte allocation and paired free, and Upgrade directory view. Full native extent reviewed; production English layout and byte verdict remain unverified."
+kind = "FUNCTION"
+name = "ReleaseCommonTextResources"
+symbol = "ReleaseCommonTextResources"
+file = "src/main/ENDE.PAS"
+updated_by = "intake"
+updated_at = "2026-12-02T21:41:47+00:00"

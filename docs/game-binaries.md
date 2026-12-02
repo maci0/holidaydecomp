@@ -78,6 +78,26 @@ DATMENU under the ENGLISH conditional, using the existing MAP-backed views.
 The English target defines that symbol; the default German build does not.
 Five shared cache helpers now have role names and English source bindings.
 
+The shared text-resource lifecycle also has English source bindings: loader
+0x00023E42, initializer 0x00023F24 and release 0x00023F80. The caption bank
+contains 25 strings in English and 24 in German. Allocation and release use
+6400 and 6144 bytes respectively; the separate caption, unresolved buffer and
+35 tooltip strings retain their existing sizes and order. The initial LongInt
+read from the file remains semantically unresolved.
+The compiler fixture checks the complete 226-, 92- and 69-byte bodies, with
+independent canonical slot capture and explicit linker operands. SDK calls have
+unit and repeated-target provenance here, not a new provider-body equality
+claim. These bindings remain unverified source candidates.
+
+English reads Sonstige.txt from Upgrade rather than Texte. The native setup
+code assigns the literal Upgrade\ immediately after Maps, without prepending
+the installation root. Its reconstruction uses an existing string[144] view
+inside TileAnchorA; no new allocation or original storage-owner claim is added.
+
+The file-menu bounds view now covers all 21 German rows and 23 English rows.
+The English rectangle producer and callback changes remain pending. Widening
+a source view does not supply the English bounds data or wire the delete control.
+
 The directory writer proves a string[144] view, while the language and file-menu
 slots have independently checked counterparts in the existing declarations.
 Their address shifts differ by object. This establishes source-view roles,

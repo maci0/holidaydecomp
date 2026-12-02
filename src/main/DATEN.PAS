@@ -10,7 +10,17 @@ interface
 
 uses MPlayer, Controls, Forms, SysUtils, SEG24;
 
+const
+{$IFDEF ENGLISH}
+  CommonMenuCaptionCount = 25;
+  FileMenuBoundsCount = 23;
+{$ELSE}
+  CommonMenuCaptionCount = 24;
+  FileMenuBoundsCount = 21;
+{$ENDIF}
 type
+  TCommonMenuCaptions = array[0..CommonMenuCaptionCount - 1] of string;
+  PCommonMenuCaptions = ^TCommonMenuCaptions;
   { Callback providers for shared native control tables. }
   TLabelCallbacks = object(SEG24.TTextLabel)
     procedure Draw(C:Pointer);virtual;

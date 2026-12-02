@@ -286,6 +286,9 @@ begin
  PInstallationPath(@MAP.G4DE2)^:=PInstallationPath(@MAP.Pad4D50)^+'Data\';
  PInstallationPath(@MAP.AuktionTxt)^:=PInstallationPath(@MAP.Pad4D50)^+'Texte\';
  PInstallationPath(@MAP.TileAnchorA[$2C])^:='Maps\';
+{$IFDEF ENGLISH}
+ PInstallationPath(@MAP.TileAnchorA[$1E2])^:='Upgrade\';
+{$ENDIF}
  PInstallationPath(@MAP.TileAnchorA[$BE])^:=PInstallationPath(@MAP.Pad4D50)^+'Szenario\';
  PInstallationPath(@MAP.TileAnchorA[$150])^:='Sound\';
  PInstallationPath(@MAP.Pad4E8C[$7A])^:='Musik\';

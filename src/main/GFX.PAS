@@ -1753,7 +1753,7 @@ begin
   InitializeIsometricCoordinateGrid;
   InitializeFontResources;
   SOUND.InitializeWaveMixer;
-  ENDE.Proc4_3EA6;
+  ENDE.InitializeCommonTextResources;
 end;
 
 { ADDRESS: MAIN 0x000638da }
@@ -1766,7 +1766,7 @@ begin
   STATEIO.Proc0_1E9B;
   ReleaseFontResources;
   SOUND.ShutdownWaveMixer;
-  ENDE.Proc4_3F02;
+  ENDE.ReleaseCommonTextResources;
   DUMMY.Proc0_3CEC(DummyFormPtr^);
 end;
 

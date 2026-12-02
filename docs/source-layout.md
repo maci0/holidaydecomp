@@ -222,3 +222,10 @@ body uses those canonical helpers and existing MAP-backed views. Its directory
 view retains the writer's 144-character limit. No extra storage or retention call
 is introduced into the German program; English placement and callers still
 require variant reconstruction.
+
+Common menu captions use DATEN.TCommonMenuCaptions throughout the ENDE loader,
+allocation, release and readers, plus the DATMENU view. The compile-time count
+is 24 for German and 25 for English. LoadCommonTextResources also reads the
+unchanged tooltip bank and unresolved file header; InitializeCommonTextResources
+and ReleaseCommonTextResources keep all four buffers paired. Variant directory
+and bounds evidence belongs to the [game binary inventory](game-binaries.md).

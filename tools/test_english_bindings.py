@@ -30,14 +30,27 @@ def _english_datmenu_fixture():
                     shutil.copyfile(source, work / source.name)
         program = work / "ENGLISH.DPR"
         program.write_text(
-            "program English; {$F+}\nuses Forms, DATMENU, MAP;\n"
+            "program English; {$F+}\nuses Forms, DATMENU, MAP, DATEN, ENDE;\n"
             "var Menu: TDate8; Captured: array[0..3] of Word;\n"
+            " CommonSlots: array[0..8] of Word;\n"
             "procedure CaptureBindings;\nbegin\n"
             " Captured[0] := Ofs(MAP.Pad64BE);\n"
             " Captured[1] := Ofs(MAP.TileAnchorA[$2C]);\n"
             " Captured[2] := Ofs(MAP.Pad6600);\n"
             " Captured[3] := Ofs(Forms.Screen);\nend;\n"
-            "begin CaptureBindings; DeleteSelectedMapFile(Menu); end.\n")
+            "procedure CaptureCommonTextBindings;\nbegin\n"
+            " CommonSlots[0] := Ofs(MAP.TileAnchorA[$1E2]);\n"
+            " CommonSlots[1] := Ofs(MAP.TileAnchorB[$100]);\n"
+            " CommonSlots[2] := Ofs(MAP.Pad734E[0]);\n"
+            " CommonSlots[3] := Ofs(MAP.Pad734E[4]);\n"
+            " CommonSlots[4] := Ofs(MAP.UnresolvedBuffer);\n"
+            " CommonSlots[5] := Ofs(MAP.ContextHints);\n"
+            " CommonSlots[6] := Ofs(MAP.AuktionTxt[0]);\n"
+            " CommonSlots[7] := DATEN.CommonMenuCaptionCount;\n"
+            " CommonSlots[8] := SizeOf(DATEN.TCommonMenuCaptions);\nend;\n"
+            "begin CaptureBindings; CaptureCommonTextBindings;\n"
+            " DeleteSelectedMapFile(Menu); InitializeCommonTextResources;\n"
+            " ReleaseCommonTextResources; end.\n")
         config = load_config(root=ROOT, target="english")
         assert config.compiler_profile == "delphi-1.0"
         result = compile_ne(program, workdir=work / "compiler", timeout=config.compile_timeout,
@@ -220,6 +233,120 @@ class EnglishBindingTest(unittest.TestCase):
         self.assertEqual(len(excluded), 76)
         self.assertEqual(bytes(b for i, b in enumerate(native) if i not in excluded),
                          bytes(b for i, b in enumerate(actual) if i not in excluded))
+
+    @unittest.skipUnless(shutil.which("docker"), "Docker required for isolated native compilation")
+    def test_common_text_lifecycle_compiles_with_independent_english_slots(self):
+        import decompile
+        from capstone.x86 import X86_OP_IMM, X86_OP_MEM
+
+        image, symbols, scopes = _english_datmenu_fixture()
+
+        def unique(name):
+            if name == "LoadCommonTextResources":
+                # Delphi's detailed map omits this private near procedure.
+                # Its only initializer near edge binds the complete loader.
+                segment, entry = unique("InitializeCommonTextResources")
+                body = image.segments[segment - 1].data[entry:entry + 92]
+                calls = [i for i in decompile.engine().disasm(body, entry) if i.mnemonic == "call"]
+                self.assertEqual(len(calls), 1)
+                self.assertEqual(calls[0].address, entry + 63)
+                self.assertEqual(calls[0].operands[0].imm, entry - 226)
+                return segment, calls[0].operands[0].imm
+            self.assertEqual(len(symbols.get(name, ())), 1, name)
+            return next(iter(symbols[name]))
+
+        segment, entry = unique("CaptureCommonTextBindings")
+        capture = next(f for f in decompile.discover(image.segments[segment - 1]) if f.offset == entry)
+        captured = [i.operands[-1].imm for i in decompile.procedure_body(image.segments[segment - 1], capture)
+                    if i.mnemonic == "mov" and len(i.operands) == 2 and i.operands[-1].type == X86_OP_IMM]
+        self.assertEqual(len(captured), 9)
+        upgrade, header, captions, current, unresolved, hints, main_directory, count, bank_size = captured
+        self.assertEqual((count, bank_size), (25, 6400))
+        self.assertNotEqual(upgrade, main_directory)
+        slots = {0x7B72: header, 0x7B74: header + 2, 0x7B7A: captions, 0x7B7C: captions + 2,
+                 0x7B7E: current, 0x7B80: current + 2, 0x7BA2: unresolved, 0x7BA4: unresolved + 2,
+                 0x7BA6: hints, 0x7BA8: hints + 2}
+        native_image = NeImage(REFERENCES[1])
+        # Independent startup writer identifies the Upgrade directory, rather
+        # than attributing it from the loader operand being compared.
+        startup = list(decompile.engine().disasm(native_image.seg_bytes(0)[0x1AB2:0x1ABF], 0x1AB2))
+        self.assertEqual([(i.mnemonic, i.operands[-1].imm) for i in startup if i.mnemonic == "mov"],
+                         [("mov", 0x1693), ("mov", 0x5404)])
+        self.assertEqual(native_image.seg_bytes(0)[0x1693:0x169C], b"\x08Upgrade\\")
+        self.assertEqual(startup[-1].operands[0].imm, 144)
+        native_calls, actual_calls = internal_far_calls(native_image), internal_far_calls(image.native)
+        cases = (("LoadCommonTextResources", 0x3E42, 226, 81,
+                  {21: 0x15CD, 31: 0x164C, 36: 0x625, 47: 0x6AC, 58: 0x8EF, 69: 0xAA2,
+                   81: 0x8EF, 103: 0x8EF, 133: 0xA31, 138: 0x8EF, 156: 0x8EF,
+                   196: 0xA31, 201: 0x8EF, 219: 0x70B}),
+                 ("InitializeCommonTextResources", 0x3F24, 92, 30,
+                  {6: 0x182, 21: 0x182, 36: 0x182, 51: 0x182, 85: 0x15E7}),
+                 ("ReleaseCommonTextResources", 0x3F80, 69, 20,
+                  {14: 0x19C, 30: 0x19C, 46: 0x19C, 62: 0x19C}))
+        metadata = load_metadata(ROOT)
+        inventory = {row["va"]: row for row in json.loads(
+            (ROOT / "src/english/function_structure.json").read_text())}
+        for name, start, size, instruction_count, expected_calls in cases:
+            with self.subTest(procedure=name):
+                row = metadata["ENGLISH", 0x20000 + start]
+                self.assertEqual((row["file"], row["symbol"], row["size"]), ("src/main/ENDE.PAS", name, size))
+                self.assertEqual(inventory[0x20000 + start]["size"], size)
+                segment, entry = unique(name)
+                self.assertEqual([unit for seg, first, length, unit in scopes
+                                  if seg == segment and first <= entry < first + length], ["ENDE"])
+                native = native_image.seg_bytes(2)[start:start + size]
+                actual = image.segments[segment - 1].data[entry:entry + size]
+                instructions = list(decompile.engine().disasm(native, 0))
+                rebuilt = list(decompile.engine().disasm(actual, 0))
+                self.assertEqual(len(rebuilt), instruction_count)
+                self.assertEqual(sum(i.size for i in rebuilt), size)
+                self.assertEqual(actual[-2:], native[-2:])
+                excluded = set()
+                # These canonical slots were captured by a separate procedure,
+                # rather than inferred from the operands under comparison.
+                for before, after in zip(instructions, rebuilt):
+                    self.assertEqual((before.address, before.size), (after.address, after.size))
+                    for operand in before.operands:
+                        if operand.type == X86_OP_MEM and not operand.mem.base and not operand.mem.index:
+                            self.assertIn(operand.mem.disp, slots)
+                            at = before.address + before.disp_offset
+                            self.assertEqual(before.disp_size, 2)
+                            self.assertEqual(int.from_bytes(actual[at:at + 2], "little"), slots[operand.mem.disp])
+                            excluded.update(range(at, at + 2))
+                edges = {site - entry: target for (seg, site), target in actual_calls.items()
+                         if seg == segment and entry <= site < entry + size}
+                self.assertEqual(edges.keys(), expected_calls.keys())
+                # Unit ownership and repeated target identity do not establish
+                # complete SDK provider-body equality or a production verdict.
+                providers = {}
+                for site, offset in expected_calls.items():
+                    self.assertEqual(native_calls[3, start + site], (35, offset))
+                    self.assertEqual([unit for seg, first, length, unit in scopes
+                                      if seg == edges[site][0] and first <= edges[site][1] < first + length], ["SYSTEM"])
+                    if offset in providers:
+                        self.assertEqual(edges[site], providers[offset])
+                    providers[offset] = edges[site]
+                    excluded.update(range(site + 1, site + 5))
+                if name == "LoadCommonTextResources":
+                    self.assertEqual(int.from_bytes(native[17:19], "little"), 0x5404)
+                    self.assertEqual(int.from_bytes(actual[17:19], "little"), upgrade)
+                    excluded.update((17, 18))
+                    literal = int.from_bytes(actual[27:29], "little")
+                    self.assertEqual(image.segments[segment - 1].data[literal:literal + 13], b"\x0cSonstige.txt")
+                    self.assertEqual(native_image.seg_bytes(2)[0x3E35:0x3E42], b"\x0cSonstige.txt")
+                    excluded.update((27, 28))
+                    self.assertEqual(native[147], 24)
+                    self.assertEqual(NeImage(REFERENCES[0]).seg_bytes(4)[0x3DC4 + 147], 23)
+                else:
+                    pushes = [i.operands[0].imm for i in rebuilt if i.mnemonic == "push"
+                              and i.operands[0].type == X86_OP_IMM]
+                    self.assertEqual(pushes, [6400, 256, 1224, 1085, 255] if size == 92
+                                     else [1224, 6400, 256, 1085])
+                    if size == 92:
+                        call = next(i for i in decompile.engine().disasm(actual, entry) if i.mnemonic == "call")
+                        self.assertEqual((segment, call.operands[0].imm), unique("LoadCommonTextResources"))
+                self.assertEqual(bytes(b for i, b in enumerate(native) if i not in excluded),
+                                 bytes(b for i, b in enumerate(actual) if i not in excluded))
 
     def test_shared_numeric_bindings_cover_complete_bodies_and_resolved_calls(self):
         german, english = [NeImage.from_bytes(path, path.read_bytes()) for path in REFERENCES]
