@@ -967,7 +967,7 @@ class NativeRecoveryTest(unittest.TestCase):
         sdk_units = {25: 'MPLAYER', 26: 'BUTTONS', 27: 'EXTCTRLS', 28: 'GRAPHICS',
                      29: 'CONTROLS', 30: 'FORMS', 31: 'CLASSES', 32: 'SYSUTILS', 33: 'SYSTEM'}
         checked_calls = 0
-        for segment in (1, 2, 3, 6, 8, 10, 15, 16, 17, 18, 19, 20, 21, 22):
+        for segment in (1, 2, 3, 6, 8, 10, 13, 15, 16, 17, 18, 19, 20, 21, 22):
             with self.subTest(segment=segment):
                 reference, actual = native.segments[segment].data, packaged.segments[segment].data
                 self.assertEqual(len(actual), len(reference))
@@ -991,7 +991,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     checked_calls += 1
                 self.assertEqual(bytes(v for at, v in enumerate(actual) if at not in fields),
                                  bytes(v for at, v in enumerate(reference) if at not in fields))
-        self.assertEqual(checked_calls, 5094)
+        self.assertEqual(checked_calls, 5496)
         for segment, selector_count, import_count in ((3, 437, 23), (10, 331, 53), (16, 507, 13)):
             selectors = _internal_selector_sites(native, segment)
             self.assertEqual(len(selectors), selector_count)
@@ -1021,6 +1021,10 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(len(decompile.discover(native.segments[3])), 60)
         self.assertEqual(len(raw.segments[3].data), len(native.segments[3].data) + 1)
         self.assertEqual(raw.segments[3].data[-1], 0)
+        self.assertTrue((ROOT / 'src/main/SCHLUSS.PAS').read_text().startswith('unit Schluss;'))
+        self.assertEqual(len(decompile.discover(native.segments[13])), 60)
+        self.assertEqual(len(raw.segments[13].data), 13062)
+        self.assertEqual(raw.segments[13].data[-1], 0)
 
     def test_main_scrollbars_call_stock_refresh_with_native_receiver(self) -> None:
         import decompile

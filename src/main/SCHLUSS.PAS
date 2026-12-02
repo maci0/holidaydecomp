@@ -1,4 +1,4 @@
-unit SCHLUSS;
+unit Schluss;
 { Reconstructed scaffold, holiday.exe code segment 13 (13061 bytes).
   This is form unit for TSchlussform; the original kept its forms inside the segment's own  unit
   (docs/tree.md).
@@ -519,6 +519,28 @@ begin
   Proc13_0E1A(PRec0E1A(State.Form)^);
 end;
 
+{ ADDRESS: MAIN 0x000d1613 }
+procedure TSchlussform.BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+begin
+  if DispatchItems[1].Dispatch.Slot6(X, Y, Bild) or
+     DispatchItems[2].Dispatch.Slot6(X, Y, Bild) or
+     DispatchItems[3].Dispatch.Slot6(X, Y, Bild) or
+     DispatchItems[4].Dispatch.Slot6(X, Y, Bild) or
+     DispatchItems[5].Dispatch.Slot6(X, Y, Bild) then
+    Bild.Refresh;
+end;
+
+{ ADDRESS: MAIN 0x000d16e0 }
+procedure TSchlussform.BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+begin
+  if DispatchItems[1].Dispatch.Slot7(X, Y, Bild) or
+     DispatchItems[2].Dispatch.Slot7(X, Y, Bild) or
+     DispatchItems[3].Dispatch.Slot7(X, Y, Bild) or
+     DispatchItems[4].Dispatch.Slot7(X, Y, Bild) or
+     DispatchItems[5].Dispatch.Slot7(X, Y, Bild) then
+    Bild.Refresh;
+end;
+
 { ADDRESS: MAIN 0x000d17ad }
 procedure Proc13_17AD;
 type
@@ -554,14 +576,46 @@ begin
  end;
 end;
 
+{ ADDRESS: MAIN 0x000d187f }
+procedure TSchlussform.Timer1Timer(Sender: TObject);
+type
+  TPath144 = string[144];
+  PPath144 = ^TPath144;
+begin
+ if (UnrecoveredState[$87A]<>0) and (Filmplayer.Length=Filmplayer.Position) then
+  Proc13_17AD(PMovieState13(Self)^);
+ if (UnrecoveredState[$87B]<>0) and (MusikPlayer.Length=MusikPlayer.Position) then
+ begin
+  if MusikPlayer.FileName<>PPath144(@MAP.Pad4E8C[$7A])^ + 'endeloop.mid' then
+  begin
+   MusikPlayer.Eject;
+   MusikPlayer.FileName:=PPath144(@MAP.Pad4E8C[$7A])^ + 'endeloop.mid';
+   MusikPlayer.Open;
+  end;
+  MusikPlayer.Play;
+ end;
+end;
+
 procedure Proc13_198A(A0, A1, A2, A3, A4: Word; P: Pointer);
 begin
   Proc13_17AD(PMovieState13(P)^);
 end;
 
+{ ADDRESS: MAIN 0x000d198a }
+procedure TSchlussform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
+begin
+  Proc13_17AD(PMovieState13(Self)^);
+end;
+
 procedure Proc13_199B(A0, A1: Word; P: Pointer);
 begin
   Proc13_17AD(PMovieState13(P)^);
+end;
+
+{ ADDRESS: MAIN 0x000d199b }
+procedure TSchlussform.Panel1Click(Sender: TObject);
+begin
+  Proc13_17AD(PMovieState13(Self)^);
 end;
 
 { ADDRESS: MAIN 0x000d19ac }
@@ -1549,60 +1603,6 @@ begin
   WriteFirstRegionChildren(F);
   WriteSecondRegionChildren(F);
   WritePlacementNodes(F);
-end;
-
-{ ADDRESS: MAIN 0x000d1613 }
-procedure TSchlussform.BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-begin
-  if DispatchItems[1].Dispatch.Slot6(X, Y, Bild) or
-     DispatchItems[2].Dispatch.Slot6(X, Y, Bild) or
-     DispatchItems[3].Dispatch.Slot6(X, Y, Bild) or
-     DispatchItems[4].Dispatch.Slot6(X, Y, Bild) or
-     DispatchItems[5].Dispatch.Slot6(X, Y, Bild) then
-    Bild.Refresh;
-end;
-
-{ ADDRESS: MAIN 0x000d16e0 }
-procedure TSchlussform.BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-begin
-  if DispatchItems[1].Dispatch.Slot7(X, Y, Bild) or
-     DispatchItems[2].Dispatch.Slot7(X, Y, Bild) or
-     DispatchItems[3].Dispatch.Slot7(X, Y, Bild) or
-     DispatchItems[4].Dispatch.Slot7(X, Y, Bild) or
-     DispatchItems[5].Dispatch.Slot7(X, Y, Bild) then
-    Bild.Refresh;
-end;
-
-{ ADDRESS: MAIN 0x000d187f }
-procedure TSchlussform.Timer1Timer(Sender: TObject);
-type
-  TPath144 = string[144];
-  PPath144 = ^TPath144;
-begin
- if (UnrecoveredState[$87A]<>0) and (Filmplayer.Length=Filmplayer.Position) then
-  Proc13_17AD(PMovieState13(Self)^);
- if (UnrecoveredState[$87B]<>0) and (MusikPlayer.Length=MusikPlayer.Position) then
- begin
-  if MusikPlayer.FileName<>PPath144(@MAP.Pad4E8C[$7A])^ + 'endeloop.mid' then
-  begin
-   MusikPlayer.Eject;
-   MusikPlayer.FileName:=PPath144(@MAP.Pad4E8C[$7A])^ + 'endeloop.mid';
-   MusikPlayer.Open;
-  end;
-  MusikPlayer.Play;
- end;
-end;
-
-{ ADDRESS: MAIN 0x000d198a }
-procedure TSchlussform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
-begin
-  Proc13_17AD(PMovieState13(Self)^);
-end;
-
-{ ADDRESS: MAIN 0x000d199b }
-procedure TSchlussform.Panel1Click(Sender: TObject);
-begin
-  Proc13_17AD(PMovieState13(Self)^);
 end;
 { Synthetic CallersInit13 reachability fragment omitted:
   not executed at unit init. Recovered procedure bodies are kept;

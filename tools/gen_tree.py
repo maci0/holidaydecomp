@@ -130,7 +130,8 @@ FORM_ORDER = (
 
 NATIVE_FORM_UNIT_NAMES = {'THintergrund': 'Backgrou', 'TDummyForm': 'Dummy', 'TFernseher': 'Monitor', 'TCreditform': 'Credit',
                           'TDateimenue': 'Datmenu', 'Thighscoreform': 'highscor', 'TWasNunForm': 'Wasnun',
-                          'TPauseform': 'Pause', 'THelpform': 'Help', 'TStartform': 'Start', 'Tumenuform': 'ubermenu', 'TBaumenue': 'Baumenu'}
+                          'TPauseform': 'Pause', 'THelpform': 'Help', 'TStartform': 'Start', 'Tumenuform': 'ubermenu', 'TBaumenue': 'Baumenu',
+                          'TSchlussform': 'Schluss'}
 
 
 def unit_name_for(cls: str) -> str:
@@ -17630,7 +17631,7 @@ def unit_source(
     free_bodies = "".join(
         ("\n{$F-}\n" + body + "\n{$F+}\n") if _near(note) else f"\n{body}\n"
         for _decl, body, note in free)
-    if index in (3, 8, 16):
+    if index in (3, 8, 13, 16):
         native_addresses = native_function_offsets(index)
         ordered_bodies = [(native_definition_order(pascal_definition_name(decl), native_addresses),
                            ("\n{$F-}\n" + source + "\n{$F+}\n") if _near(note) else "\n" + source + "\n")

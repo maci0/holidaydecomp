@@ -72,6 +72,11 @@ retains the nested reader's static link and uses stock text I/O. The
 [map recovery finding](findings.md#native-map-order-and-map-data-loading-2026-12-02)
 records complete segment and call-target checks.
 
+SCHLUSS.PAS now uses the observed `Schluss` identifier and interleaves its
+published handlers with free procedures in native order. The
+[ending recovery finding](findings.md#native-ending-window-order-and-unit-identity-2026-12-02)
+records all sixty entry offsets and the remaining far-call differences.
+
 Implementation dependencies place each native successor first, reproducing game code segments 0 through 24 while preserving interface dependencies and existing runtime roots. The native-recovery test checks fresh compiler map scopes and the shared BSS addresses. This ordering constraint does not establish original unit ownership.
 
 ## Generator and snapshots

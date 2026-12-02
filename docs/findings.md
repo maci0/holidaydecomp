@@ -24728,3 +24728,48 @@ Lint reports zero errors and 113 warnings. All 156 recorded verification
 inputs remain unchanged through the gate. The passing log, lint report and
 input receipt are full-check.log, lint.json and check-inputs.json under
 .scratch/map-unit-order/.
+
+## Native ending-window order and unit identity (2026-12-02)
+
+Native TSchlussform RTTI retains the unit spelling Schluss. The existing
+SCHLUSS.PAS filename stays unchanged while its identifier now preserves that
+spelling. The control with free procedures sorted alone reproduces the prior
+raw image, so free-procedure ordering was not the missing change. Interleaving
+the published form handlers with those free procedures restores the native
+placement. The existing generator path already used for building, file and
+upper-menu forms handles this case without a new ordering mechanism.
+
+The canonical build reproduces the isolated candidate's raw SHA-256
+95898d367e7e7c735c1254f38debf6085a72a5bd6ddee125e5cbc314cddad9de
+and stock W8LOSS SHA-256
+b57694e6be72fc34928068490e6ff206f9fcc084130db0ae788f1ad5bb772102.
+All sixty procedure entry offsets match in the complete 13061-byte stored
+segment. All 11453 bytes outside internal direct far-call operands agree at
+their native offsets, including private control callbacks, branch tables,
+near calls and class RTTI. The raw compiler segment is 13062 bytes; its final
+zero is loader padding omitted by stock packaging.
+
+All 402 direct far calls resolve through the fresh compiler map to the
+native identities. Four calls retain eight differing stored operand bytes:
+three calls into the main-window unit and one into the finance unit, whose
+callee layouts are still different. This does not establish literal equality
+for the complete ending segment. The expanded regression checks fifteen
+complete segments, 249543 non-call bytes and 5496 resolved direct far calls.
+The focused test passes in 20.850 seconds. No function binding, native extent
+or stored Pascal match verdict changes.
+
+Window overlap is 646264/672992 (96.03%), with 296993 same-position bytes.
+The packaged file remains 672992 bytes and differs from the reference.
+Candidate inputs, compiler maps, optimizer logs and comparison receipts are
+preserved under .scratch/ending-unit-order/, including the rejected setup
+probes. Whole-file identity, other remaining units, DLL identity and Windows
+execution remain unproven.
+
+Final make check runs 464 tests in 269.059 seconds, with 463 passing and one
+existing skip. Ruff, metadata, status, forms and documentation checks pass.
+Lint reports zero errors and 114 warnings. The added warning is the generic
+C-oriented zero-initializer heuristic on reordered Pascal source. The patch
+changes procedure order and unit spelling without adding storage declarations. All 156
+recorded verification inputs remain unchanged through the gate. Receipts are
+full-check.log, lint.json and check-inputs.json under
+.scratch/ending-unit-order/.

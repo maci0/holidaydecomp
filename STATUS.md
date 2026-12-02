@@ -24,8 +24,8 @@ Historical probe results have not been promoted into per-function verified verdi
 
 Measured artifact: `dist/HOLIDAY.EXE` (stock W8LOSS output). Raw DCC output remains in `bin/main/HOLIDAY.EXE` for source checks.
 
-**645,169/672,992 bytes (95.87%)** overlap in exact 16-byte windows.
-Same-offset bytes: 296,866/672,992. Rebuild size: 672,992 bytes. Complete-file equality: **no**.
+**646,264/672,992 bytes (96.03%)** overlap in exact 16-byte windows.
+Same-offset bytes: 296,993/672,992. Rebuild size: 672,992 bytes. Complete-file equality: **no**.
 
 Matches can occur at different offsets. Source/input hashes and segment overlap are in [status.json](status.json).
 
