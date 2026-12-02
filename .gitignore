@@ -24,6 +24,7 @@ src/main/library/*
 src/main/DATAVAL.PAS
 src/main/POOLS.PAS
 src/main/TABLES.PAS
+src/english/function_structure.json.lock
 rebrew-*.toml.lock
 .metadata.lock
 *.exe
