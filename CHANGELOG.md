@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Restore native timed-event redraw argument setup, remove four excess code bytes, name the scheduler and rendering chain, and describe its existing event table and tick counter through typed views.
+
 - Restore direct region-statistics merging through the canonical record type, remove its function-pointer adapter and four excess code bytes, and name the merge, statistics helpers and cell-membership update.
 
 - Restore the native tile-kind reference and typed rotation tables, remove six excess code bytes, name both rotation routines, and verify all five incoming call packets.

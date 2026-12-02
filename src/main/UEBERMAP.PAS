@@ -1817,7 +1817,7 @@ begin
     Proc23_1349(POver23(Self)^);
     TImage(POver23(Self)^.F18C).Refresh;
     Proc4_05A7(DATWIN.TState4(MAP.P6532^));
-    Proc4_04B0(@MAP.P6532^);
+    RedrawMainMap(@MAP.P6532^);
   end
   else if Shift = [ssRight] then
   begin
@@ -1853,13 +1853,13 @@ begin
   Proc23_1349(POver23(Self)^);
   TImage(POver23(Self)^.F18C).Refresh;
   Proc4_05A7(DATWIN.TState4(MAP.P6532^));
-  Proc4_04B0(@MAP.P6532^);
+  RedrawMainMap(@MAP.P6532^);
 end;
 
 { ADDRESS: MAIN 0x00173aab }
 procedure TUebersichtsmap2.MapBildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  if Button = mbLeft then Proc4_04B0(@MAP.P6532^);
+  if Button = mbLeft then RedrawMainMap(@MAP.P6532^);
 end;
 
 { ADDRESS: MAIN 0x0017222b }

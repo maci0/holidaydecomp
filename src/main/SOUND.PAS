@@ -291,7 +291,7 @@ begin
     for J := 0 to $FA do
       if MAP.G5514^[I, J] = A0 then
         MAP.G5514^[I, J] := A1;
-  DATWIN.Proc4_04B0(@PChar(MAP.P6532)^);
+  DATWIN.RedrawMainMap(@PChar(MAP.P6532)^);
   UEBERMAP.Proc23_1624(1, 1, $F9, $F9, @PChar(MAP.G723A)^);
 end;
 

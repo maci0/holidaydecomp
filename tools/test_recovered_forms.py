@@ -72,7 +72,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         body = gen_tree._RECOVERED_METHOD_BODIES[("THauptschirm", "FormShow")]
         self.assertIn("^.F0C := nil;", body)
         self.assertIn("Application.ProcessMessages;", body)
-        self.assertLess(body.index("^.F0C := Saved;"), body.index("DARSTELL.Proc10_2700;"))
+        self.assertLess(body.index("^.F0C := Saved;"), body.index("DARSTELL.RenderFullMapView;"))
         self.assertNotIn("B5FBE", body)
 
     def test_heading_mouse_down_records_double_click_and_relative_cursor(self) -> None:

@@ -667,10 +667,10 @@ class LaneBodiesTest(unittest.TestCase):
         native_records = read_segment_fixups(native.data,native.native.segment_records[10],native.segments[10].data)
         split = native_records[0x1E9E]
         self.assertEqual((split.source,split.flags&3,split.target2),(3,1,34))
-        body = next(b for d,b,_ in gen_tree._RECOVERED_FREE_BODIES[10] if d=='procedure Proc10_0E68(First,Last,Shift:Integer);')
+        body = next(b for d,b,_ in gen_tree._RECOVERED_FREE_BODIES[10] if d=='procedure RenderMapColumns(First,Last,Shift:Integer);')
         source = ROOT/'.scratch/g10-layered-renderer-test.pas'
         source.write_text('unit BMATCHU;\n{$F+}\ninterface\nuses ExtCtrls,Graphics,WinProcs;\ntype\n  PPChar10 = ^PChar;\n  TTileKindView = packed record\n    Kind: Byte;\n  end;\n  PTileKindView = ^TTileKindView;\n  TRow16 = packed record\n    F0, F1, F2, F3, F4, F5: Byte;\n    F6, F7, F8, F9: Byte;\n    FA, FB: Byte;\n    W0C: Integer;\n    Rest: array[0..1] of Byte;\n  end;\n  TArr16 = array[0..255] of TRow16;\n  PSel16 = ^TArr16;\nprocedure Run;\nimplementation\ntype TGrid22=array[0..0,0..250]of Byte;PGrid22=^TGrid22;\nvar\nGap0000:array[0..85]of Byte;\nPair0056:array[0..1]of Byte;\nPair0058:array[0..3]of Byte;\nGap005C:array[0..19]of Byte;\nPair0070:array[0..11]of Byte;\nPredPair:array[0..1]of Byte;\nGap007E:array[0..7]of Byte;\nPair0086:array[0..1]of Byte;\nGap0088:array[0..27]of Byte;\nPair00A4:array[0..93]of Byte;\nGap0102:array[0..4349]of Byte;\nPadData1200_0000:array[0..137]of Byte;\nGap128A:array[0..31]of Byte;\nPair12AA:array[0..31]of Byte;\nGap12CA:array[0..1845]of Byte;\nData1A00_0000:array[0..141]of Byte;\nGap1A8E:array[0..14925]of Byte;\nPad54DC:array[0..9]of Byte;\nTbl54E6:Pointer;\nPad54EA:array[0..7]of Byte;\nSel10Board:Pointer;\nPad54F6:array[0..3]of Byte;\nGap54FA:array[0..5]of Byte;\nMap0:PGrid22;\nMapTileA:PGrid22;\nMapTileMid:PGrid22;\nMapTileC:PGrid22;\nG5510:PGrid22;\nG5514:PGrid22;\nG5518:PGrid22;\nGap551C:array[0..19]of Byte;\nW5530:Word;\nW5532:Word;\nW5534:Word;\nGap5536:array[0..2697]of Byte;\nW5FC0:Word;\nW5FC2:Word;\nGap5FC4:array[0..9]of Byte;\nW5FCE:Word;\nGap5FD0:array[0..17]of Byte;\nW5FE2:Word;\nGap5FE4:array[0..145]of Byte;\nW6076:Word;\nGap6078:array[0..11]of Byte;\nW6084:Word;\nW6086:Word;\nW6088:Word;\nW608A:Word;\nGap608C:array[0..1189]of Byte;\nP6532:Pointer;\nGap6536:array[0..327]of Byte;\nG667E:array[0..75]of Byte;\nAnchor,Marker:Word;\nG0056:ShortInt absolute Pair0056;\nG0058:ShortInt absolute Pair0058;\nG0086:ShortInt absolute Pair0086;\nPred7c:ShortInt absolute PredPair;\nI5530:Integer absolute W5530;I5532:Integer absolute W5532;\nprocedure CacheBitmapCanvasHandles;begin Marker:=$1418;end;\nfunction Proc10_075E(A,B:Integer):Byte;begin Marker:=$75E;Proc10_075E:=0;end;\nfunction GetMinCellHeight(A,B:Integer):Byte;begin Marker:=$208D;GetMinCellHeight:=0;end;\nfunction GetMaxCellHeight(A,B:Integer):Byte;begin Marker:=$1FDB;GetMaxCellHeight:=0;end;\nfunction MinInt32(A,B:LongInt):LongInt;begin Marker:=$F53;MinInt32:=0;end;\nfunction RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$997;RotateTileKindAndFrame:=0;end;\n{$F-}\n'+body.replace('DataVal.','')+
-                          '\n{$F+}\nprocedure Run;begin Proc10_0E68(0,19,0);Anchor:=Ofs(G667E);end;\nend.\n')
+                          '\n{$F+}\nprocedure Run;begin RenderMapColumns(0,19,0);Anchor:=Ofs(G667E);end;\nend.\n')
         probes = byte_match.compile_probe(source,'g10-layered-renderer-test','Run;','-$S-')
         self.assertTrue(probes)
         fields = (86, 88, 89, 115, 124, 134, 172, 4610, 4620, 4624, 4626, 4628, 4630, 4632, 4798, 6794, 21726, 21730, 21734, 21738, 21742, 21746, 21750, 21760, 21764, 21768, 21772, 21776, 21780, 21784, 21808, 21810, 21812, 24512, 24514, 24526, 24546, 24694, 24708, 24710, 24712, 24714, 25906, 26238, 26242, 26246, 26250, 26254, 26258, 26262, 26266, 26270, 26274, 26276, 26278, 26280, 26282, 26284, 26286, 26288, 26290, 26292, 26294, 26296, 26298, 26300, 26301, 26302, 26303, 26304, 26305, 26306, 26310)
@@ -902,7 +902,7 @@ class LaneBodiesTest(unittest.TestCase):
         native_imports = parse_imports(native.native.path)
         body = next(b for d,b,_ in gen_tree._RECOVERED_FREE_BODIES[10] if d=='procedure Proc10_0144(X,Y:Integer);')
         source = ROOT/'.scratch/g10-scroll-view-test.pas'
-        source.write_text('unit BMATCHU;\ninterface\nuses ExtCtrls,Graphics,WinProcs;\nprocedure Run;\nimplementation\nvar Prefix:array[0..$7B]of Byte;PredPair:array[0..1]of Byte;\n Gap007E:array[0..$122B]of Byte;Pair12AA:array[0..31]of Byte;\n PadData1200_00CA:array[0..127]of Byte;\n Gap134A:array[0..$4C97]of Byte;W5FE2:Word;\n Gap5FE4:array[0..$54D]of Byte;P6532:Pointer;Anchor,Marker:Word;Pred7c:ShortInt absolute PredPair;\n{$F+}\nprocedure Proc10_2700;begin Marker:=$2700;end;\nprocedure Proc10_26C8(A,B:Integer);begin Marker:=$26C8;end;\nprocedure Proc10_2697(A:Integer);begin Marker:=$2697;end;\nprocedure Proc10_26AE(A:Integer);begin Marker:=$26AE;end;\n'+body.replace('DataVal.','')+
+        source.write_text('unit BMATCHU;\ninterface\nuses ExtCtrls,Graphics,WinProcs;\nprocedure Run;\nimplementation\nvar Prefix:array[0..$7B]of Byte;PredPair:array[0..1]of Byte;\n Gap007E:array[0..$122B]of Byte;Pair12AA:array[0..31]of Byte;\n PadData1200_00CA:array[0..127]of Byte;\n Gap134A:array[0..$4C97]of Byte;W5FE2:Word;\n Gap5FE4:array[0..$54D]of Byte;P6532:Pointer;Anchor,Marker:Word;Pred7c:ShortInt absolute PredPair;\n{$F+}\nprocedure RenderFullMapView;begin Marker:=$2700;end;\nprocedure Proc10_26C8(A,B:Integer);begin Marker:=$26C8;end;\nprocedure Proc10_2697(A:Integer);begin Marker:=$2697;end;\nprocedure Proc10_26AE(A:Integer);begin Marker:=$26AE;end;\n'+body.replace('DataVal.','')+
                           '\nprocedure Run;begin Proc10_0144(1,0);Anchor:=Ofs(W5FE2);end;\nend.\n')
         probes = byte_match.compile_probe(source,'g10-scroll-view-test','Run;','-$S-')
         self.assertTrue(probes)
@@ -956,13 +956,15 @@ class LaneBodiesTest(unittest.TestCase):
         self.assert_redraw_helper(0x2700,14)
 
     def assert_redraw_helper(self, offset, size):
+        from rebrew.metadata.functions import load_metadata
         native = decompile.Image(ROOT/'original/holiday.exe')
-        body = next(b for d,b,_ in gen_tree._RECOVERED_FREE_BODIES[10] if d.startswith(f'procedure Proc10_{offset:04X}'))
+        name = load_metadata(ROOT)['MAIN', 0xA0000 + offset]['symbol']
+        body = next(b for d,b,_ in gen_tree._RECOVERED_FREE_BODIES[10] if d.startswith('procedure ' + name))
         source = ROOT/f'.scratch/g10-redraw-helper-{offset:04x}.pas'
         argument = '' if offset==0x2700 else '(1)'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\nimplementation\nvar Marker:Word;\n'
-                          '{$F-}\nprocedure Proc10_0E68(A,B,C:Word);begin Marker:=$E68;end;\n{$F+}\n'+body+
-                          f'\nprocedure Run;begin Proc10_{offset:04X}{argument};end;\nend.\n')
+                          '{$F-}\nprocedure RenderMapColumns(A,B,C:Word);begin Marker:=$E68;end;\n{$F+}\n'+body+
+                          f'\nprocedure Run;begin {name}{argument};end;\nend.\n')
         probes = byte_match.compile_probe(source,f'g10-redraw-helper-{offset:04x}','Run;','-$S-')
         self.assertTrue(probes)
         raw = native.segments[10].data[offset:offset+size]
@@ -1359,7 +1361,7 @@ class LaneBodiesTest(unittest.TestCase):
                           'var PredPair:array[0..1]of Byte;Gap007E:array[0..$5481]of Byte;\n'
                           'Map0:PGrid22;Gap5504:array[0..43]of Byte;W5530,W5532,W5534,Anchor:Word;\n' +
                           '\n'.join(row[1] for row in math) + '\n' + height[1] +
-                          '\n{$F-}\nprocedure Proc10_0E68(A0,A1,A2:Word);begin end;\n' + gate[1] +
+                          '\n{$F-}\nprocedure RenderMapColumns(A0,A1,A2:Word);begin end;\n' + gate[1] +
                           '\n{$F+}\n' + body.replace('DataVal.','') +
                           '\nprocedure Run;var B:Boolean;begin B:=Proc10_245B(0,0);Anchor:=Ofs(W5530);end;\nend.\n')
         probes = byte_match.compile_probe(source,'g10-tile-visibility-test','Run;','-$S-')
@@ -1431,7 +1433,7 @@ class LaneBodiesTest(unittest.TestCase):
                           'var PredPair:array[0..1]of Byte;Gap007E:array[0..$5481]of Byte;\n'
                           'Map0:PGrid22;Gap5504:array[0..43]of Byte;W5530,W5532,W5534,Anchor:Word;\n' +
                           '\n'.join(row[1] for row in math) + '\n' + height[1] +
-                          '\n{$F-}\nprocedure Proc10_0E68(A0,A1,A2:Word);begin end;\n' + gate[1] +
+                          '\n{$F-}\nprocedure RenderMapColumns(A0,A1,A2:Word);begin end;\n' + gate[1] +
                           '\n{$F+}\n' + span[1] + '\n' + body.replace('DataVal.','') +
                           '\nprocedure Run;begin Proc10_21F9(0,0,1,1);Anchor:=Ofs(W5530);end;\nend.\n')
         probes = byte_match.compile_probe(source,'g10-rectangle-redraw-test','Run;','-$S-')
@@ -1503,12 +1505,12 @@ class LaneBodiesTest(unittest.TestCase):
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration + '\n' +
                           '\n'.join(row[0] for row in helpers) + '\nimplementation\n' +
                           '\n'.join(row[1] for row in helpers) +
-                          '\n{$F-}\nprocedure Proc10_0E68(A0,A1,A2:Word);begin end;\n{$F+}\n' +
+                          '\n{$F-}\nprocedure RenderMapColumns(A0,A1,A2:Word);begin end;\n{$F+}\n' +
                           body + '\nprocedure Run;begin Proc10_26C8(0,19);end;\nend.\n')
         probes = byte_match.compile_probe(source,'g10-redraw-span-test','Run;','-$S-')
         self.assertTrue(probes)
         interface = (ROOT/'src/main/DARSTELL.PAS').read_text().split('\nimplementation',1)[0]
-        self.assertNotIn('procedure Proc10_0E68',interface)
+        self.assertNotIn('procedure RenderMapColumns',interface)
         self.assertEqual(native.segments[10].data[0x21B4:0x21B7],bytes.fromhex('c20600'))
         checked = 0
         for probe in probes:

@@ -23119,3 +23119,56 @@ in 50.337 seconds. Validation: make check ran 439 tests in 323.669 seconds,
 with 438 passing and one skipped. Ruff, metadata, status, forms and
 documentation checks pass. Receipt: .scratch/region-merge-full-check.log.
 Complete-file equality and live region merging remain unverified.
+
+
+## 2026-12-02: timed-event scheduler redraw arguments
+
+DATEN 2:3084 is now AdvanceTimedEvents. The four-byte gap came from two
+main-window redraw calls in the start/end handling of message $2B. Native code
+loads the pointer with LES and pushes ES:DI; the source pushed two memory
+words. Taking the address of the pointed-to window restores that native
+argument sequence while retaining the same far-pointer payload and callee.
+The complete body falls from 1656 bytes to 1652, preserving all 557 native
+instructions and the six-byte frame.
+
+TTimedEventRecord, TTimedEventTable and TEventWordPair describe the existing
+52-byte records and 41-entry table. Events and CurrentTick are absolute views
+of Pad6536 and G653A. They add no storage. Index remains signed ShortInt, the
+local Position retains its native packed four bytes, and unknown fields keep
+their offset-based names. StartMessage and EndMessage distinguish activation
+and expiry operands. The strict Boolean comparison to one, token clearing,
+time-window checks, state transitions and all seven event kinds remain native.
+
+The complete scheduler check binds all 27 far calls and 86 data operands,
+including the logical enable flag at DS0065 and independent DS0086/87/88 flags.
+All seven dispatch-table entries retain their native relative destinations;
+1370 remaining bytes stay fixed. A shifted event-table pointer is rejected.
+The main tick dispatch still selects the scheduler through its existing phase
+table, whose renamed target is checked independently.
+
+The redraw chain is named RedrawMainMap, RenderFullMapView and RenderMapColumns.
+The 12-byte/five-instruction window wrapper retains its unused pointer parameter
+and RETF 4. The complete 14-byte/eight-instruction full-view entry passes
+First=0, Last=19 and Shift=0 to the independently mapped private renderer.
+Its near-call displacement is resolved, leaving all twelve other bytes fixed.
+The existing complete 4943-byte renderer regression passes with the new names;
+its body and argument contracts remain intact. Overview, options and sound
+callers retain their existing payloads. The focused complete-body and renderer
+checks pass together in 29.789 seconds. No Pascal verdict is promoted.
+
+Initialized data remains 19074 bytes. Lint reports zero errors and 159 warnings.
+The generator-note refresh leaves the executable hash unchanged. The rebuilt
+file remains 830208 bytes with SHA-256
+f4777b53499dac4343077274863d6738202fefef86cadd0a36fd90b9a1f00f7a.
+Matching-window coverage rises by 85 bytes to 528711/672992; same-offset
+agreement is 19130 bytes. Complete-file equality is false and live timed-event
+playback is unchecked. Receipts: .scratch/event-scheduler-focused.log,
+.scratch/event-scheduler-build.log and .scratch/event-scheduler-lint.json.
+
+The redraw-helper fixture resolves renamed entries through managed metadata
+while retaining its native-byte and near-provider assertions; its focused
+check passes in 2.497 seconds. Validation: make check ran 439 tests in
+296.122 seconds, with 438 passing and one skipped. Ruff, metadata, status,
+forms and documentation checks pass. Receipts: .scratch/event-scheduler-
+redraw-fixture.log and .scratch/event-scheduler-full-check.log. Complete-file
+equality and live timed-event playback remain unverified.

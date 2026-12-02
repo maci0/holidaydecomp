@@ -388,7 +388,7 @@ def _linked_symbols():
                          'DispatchAccountingTick', 'AdvancePlacementCountdowns',
                          'Proc1_1BF7', 'Proc1_4F64', 'Proc1_0512')),
             ('SEG15', ('Proc15_1B5E', 'Proc15_2178', 'Proc15_267E')),
-            ('DARSTELL', ('RotateTileFrameIndex', 'Proc10_0E68')),
+            ('DARSTELL', ('RotateTileFrameIndex', 'RenderMapColumns')),
             ('MENU', ('DrawMenuModeHeader', 'TMenuScrollBar.Activate', 'TMenuPurchaseButton.Activate',
                       'TMenuLocateButton.Activate', 'TMenuDecreaseButton.Activate',
                       'TMenuIncreaseButton.Activate', 'TMenuCloseButton.Activate')),
@@ -1443,8 +1443,8 @@ class NativeRecoveryTest(unittest.TestCase):
         bindings = {0x66C0: ('G667E', 0x42), 0x66C1: ('G667E', 0x43),
                     0x702A: ('Pad7004', 0x26)}
         packets = ((3, 0x0E4D, 0x0E79, 12, 'BAUFEN.Proc3_0E4D'),
-                   (10, 0x0E68, 0x1233, 14, 'DARSTELL.Proc10_0E68'),
-                   (10, 0x0E68, 0x1FB0, 14, 'DARSTELL.Proc10_0E68'),
+                   (10, 0x0E68, 0x1233, 14, 'DARSTELL.RenderMapColumns'),
+                   (10, 0x0E68, 0x1FB0, 14, 'DARSTELL.RenderMapColumns'),
                    (17, 0x3A19, 0x4117, 22, 'ANIM.Proc17_3A19'),
                    (17, 0x3A19, 0x4583, 22, 'ANIM.Proc17_3A19'))
         far_count = data_count = fixed_count = 0
@@ -1492,7 +1492,7 @@ class NativeRecoveryTest(unittest.TestCase):
         calls = [ins for ins in instructions if ins.mnemonic == 'lcall']
         self.assertEqual(len(calls), 2)
         targets = decompile.internal_call_address_targets(rebuilt)
-        for ins, symbol in zip(calls, ('Proc4_04B0', 'Proc23_1624')):
+        for ins, symbol in zip(calls, ('RedrawMainMap', 'Proc23_1624')):
             self.assertEqual(targets[owner, start + ins.address], symbols[symbol])
             operands.update(range(ins.address + 1, ins.address + 5))
         self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in operands),
@@ -2126,7 +2126,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     self.assertEqual(rebuilt.segments[owner].at(entry - 16, 16), native.segments[6].at(0x138, 16))
                 if segment == 4:
                     phases = struct.unpack('<5H', rebuilt.segments[owner].at(entry - 28, 10))
-                    expected = ('Proc2_3084', 'Proc20_117E', 'Proc2_129E', 'Proc1_1B4B', 'Proc2_129E')
+                    expected = ('AdvanceTimedEvents', 'Proc20_117E', 'Proc2_129E', 'Proc1_1B4B', 'Proc2_129E')
                     self.assertEqual([targets[owner, word] for word in phases], [symbols[value] for value in expected])
                 self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
                                  bytes(v for i, v in enumerate(reference) if i not in fields))
@@ -4308,7 +4308,7 @@ class NativeRecoveryTest(unittest.TestCase):
         providers = {
             (17, 0x6C8B): 'Proc17_6C8B', (23, 0x1485): 'Proc23_1485',
             (4, 0x074D): 'Proc4_074D', (4, 0x05A7): 'Proc4_05A7',
-            (4, 0x04B0): 'Proc4_04B0', (17, 0x7FB1): 'Proc17_7FB1',
+            (4, 0x04B0): 'RedrawMainMap', (17, 0x7FB1): 'Proc17_7FB1',
             (23, 0x1349): 'Proc23_1349', (3, 0x29F7): 'Proc3_29F7',
         }
         native_calls = decompile.internal_call_address_targets(native)
@@ -6114,6 +6114,9 @@ class NativeRecoveryTest(unittest.TestCase):
         bindings.update({0x6056: ('W6056', 0), 0x65D6: ('GameCalendar', 0),
                          0x65D8: ('GameCalendar', 2), 0x722E: ('G71F2', 60)})
         bindings[0x13F8] = ('PadData1200_018A', 0x6E)
+        bindings.update({0x65: ('D0054', 0x11), 0x86: ('D0086', 0),
+                         0x87: ('D0086', 1), 0x88: ('D0086', 2),
+                         0x6540: ('Pad653E', 2), 0x6542: ('Pad653E', 4)})
         bindings.update({0x7C: ('Pred7c', 0), 0x1A8E: ('TblA', 0), 0x1A9E: ('TblB', 0)})
         bindings.update({0x6344: ('G6344', 0), 0x6346: ('G6346', 0),
                          0x6348: ('P6348', 0), 0x634A: ('P6348', 2), 0x634C: ('G634C', 0),
@@ -6136,7 +6139,10 @@ class NativeRecoveryTest(unittest.TestCase):
         menu_owner = symbols['MENU.InitializeMenu'][0]
         symbols.update({'MENU.Tumenuform.' + name: (menu_owner, entry)
                         for name, entry in decompile.published_methods(rebuilt.segments[menu_owner], 'Tumenuform')})
-        cases = ((2, 0x2225, 433, 148, 'DATEN.AddRegionStatistics', []),
+        cases = ((2, 0x3084, 1652, 557, 'DATEN.AdvanceTimedEvents', []),
+                 (4, 0x04B0, 12, 5, 'DATWIN.RedrawMainMap', []),
+                 (10, 0x2700, 14, 8, 'DARSTELL.RenderFullMapView', []),
+                 (2, 0x2225, 433, 148, 'DATEN.AddRegionStatistics', []),
                  (2, 0x23D6, 189, 66, 'DATEN.ClearRegionStatistics', []),
                  (13, 0x27A5, 646, 214, 'SCHLUSS.MergeRegions', []),
                  (15, 0x09F6, 778, 308, 'SEG15.UpdateCellRegionMembership', []),
@@ -6444,6 +6450,7 @@ class NativeRecoveryTest(unittest.TestCase):
                                 'GELD.DrawFinanceText': (10, -20),
                                 'EREIGN.UpdateConstructionPreview': (9, -18),
                                 'SCHLUSS.LoadEndingText': (8, -18),
+                                'DATEN.AdvanceTimedEvents': (7, -14),
                             }[name]
                         source = next(row for row in switch_tables[0]
                                       if row['segment'] == segment and row['site'] == offset + ins.address)
@@ -6467,7 +6474,8 @@ class NativeRecoveryTest(unittest.TestCase):
                     if ins.disp_size == 2 and (ins.disp >= 0x3E6A or
                             (name == 'ANIM.MatchesActorStepTerrain' and ins.disp in (0x3C2E, 0x3C30)) or
                             (name == 'SEG15.TryPlaceConstructionLine' and ins.disp == 0x13F8) or
-                            (name == 'DARSTELL.RotateTileKindAndFrame' and ins.disp in (0x7C, 0x1A8E, 0x1A9E))):
+                            (name == 'DARSTELL.RotateTileKindAndFrame' and ins.disp in (0x7C, 0x1A8E, 0x1A9E)) or
+                            (name == 'DATEN.AdvanceTimedEvents' and ins.disp in (0x65, 0x86, 0x87, 0x88))):
                         address, position = ins.disp, ins.address + ins.disp_offset
                     elif (ins.mnemonic == 'mov' and ins.reg_name(ins.operands[0].reg) == 'di'
                           and ins.operands[1].type == X86_OP_IMM):
@@ -6499,10 +6507,11 @@ class NativeRecoveryTest(unittest.TestCase):
                 totals['literal'] += len(literals)
                 self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
                                  bytes(v for i, v in enumerate(reference) if i not in fields))
-                if (name.startswith(('HIGHSCOR.THighScoreCategory', 'OBJEKT.UpdateActorNegative', 'SEG15.AdjustActorBalance', 'DATEN.AreMapTileLayersClear', 'ANIM.MatchesActorStepTerrain', 'SCHLUSS.TEnding', 'MAP.TryLevelTerrainEdge', 'SEG15.TryPlaceConstructionLine', 'DARSTELL.RotateTileKindAndFrame', 'SCHLUSS.MergeRegions', 'SEG15.UpdateCellRegionMembership'))
+                if (name.startswith(('HIGHSCOR.THighScoreCategory', 'OBJEKT.UpdateActorNegative', 'SEG15.AdjustActorBalance', 'DATEN.AreMapTileLayersClear', 'ANIM.MatchesActorStepTerrain', 'SCHLUSS.TEnding', 'MAP.TryLevelTerrainEdge', 'SEG15.TryPlaceConstructionLine', 'DARSTELL.RotateTileKindAndFrame', 'SCHLUSS.MergeRegions', 'SEG15.UpdateCellRegionMembership', 'DATEN.AdvanceTimedEvents'))
                         or (name.startswith('START.TStart') and any(ins.disp == 0x66CA for ins in instructions))
                         or name == 'OPTION.TOptionenform.InitializeOptionsWindow'):
-                    address = (0x5528 if name in ('SCHLUSS.MergeRegions', 'SEG15.UpdateCellRegionMembership') else
+                    address = (0x6536 if name == 'DATEN.AdvanceTimedEvents' else
+                               0x5528 if name in ('SCHLUSS.MergeRegions', 'SEG15.UpdateCellRegionMembership') else
                                0x54F2 if name == 'DARSTELL.RotateTileKindAndFrame' else
                                0x5508 if name == 'SEG15.TryPlaceConstructionLine' else
                                0x5500 if name == 'MAP.TryLevelTerrainEdge' else
@@ -6521,7 +6530,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     with self.assertRaises(AssertionError):
                         _assert_data_operands(instructions, wrong)
                 totals['fixed'] += size - len(fields)
-        self.assertEqual(dict(totals), {'far': 1676, 'near': 64, 'data': 1261, 'literal': 217, 'class': 84, 'calendar': 1, 'fixed': 52930, 'import': 8, 'case_table': 126, 'mapped_tail': 2})
+        self.assertEqual(dict(totals), {'far': 1704, 'near': 65, 'data': 1347, 'literal': 217, 'class': 84, 'calendar': 1, 'fixed': 54320, 'import': 8, 'case_table': 133, 'mapped_tail': 2})
         for obsolete in ('DrawBitmapButtonBase', 'HandleButtonMouseDownBase', 'HandleButtonMouseUpBase',
                          'NotifySliderArrowPressBase', 'NotifySliderReleaseBase', 'NotifySliderPageStepBase', 'DrawControlBase',
                          'DrawBitmapToggleBase', 'NotifyToggleStateBase', 'DrawTextInputBase', 'DrawBitmapListBase', 'NotifyListSelectionBase',

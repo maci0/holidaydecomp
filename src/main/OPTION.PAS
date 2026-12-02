@@ -597,7 +597,7 @@ begin
     ANIM.Proc17_7FB1
   else
   begin
-    DATWIN.Proc4_04B0(@PMain12(MAP.P6532)^);
+    DATWIN.RedrawMainMap(@PMain12(MAP.P6532)^);
     PMain12(MAP.P6532)^.Image.Refresh;
   end;
 end;
@@ -647,7 +647,7 @@ begin
     SEG24.PBitmapToggle(@Buttons[1])^.ClearSelection(Pointer(Canvas));
     SEG24.PBitmapToggle(@Buttons[2])^.ClearSelection(Pointer(Canvas));
   end;
-  DATWIN.Proc4_04B0(@PMain12(MAP.P6532)^);
+  DATWIN.RedrawMainMap(@PMain12(MAP.P6532)^);
   PMain12(MAP.P6532)^.Image.Refresh;
 end;
 
@@ -680,7 +680,7 @@ begin
     SEG24.PBitmapToggle(@Buttons[0])^.ClearSelection(Pointer(Canvas));
     SEG24.PBitmapToggle(@Buttons[2])^.ClearSelection(Pointer(Canvas));
   end;
-  DATWIN.Proc4_04B0(@PMain12(MAP.P6532)^);
+  DATWIN.RedrawMainMap(@PMain12(MAP.P6532)^);
   PMain12(MAP.P6532)^.Image.Refresh;
 end;
 
@@ -713,7 +713,7 @@ begin
     SEG24.PBitmapToggle(@Buttons[0])^.ClearSelection(Pointer(Canvas));
     SEG24.PBitmapToggle(@Buttons[1])^.ClearSelection(Pointer(Canvas));
   end;
-  DATWIN.Proc4_04B0(@PMain12(MAP.P6532)^);
+  DATWIN.RedrawMainMap(@PMain12(MAP.P6532)^);
   PMain12(MAP.P6532)^.Image.Refresh;
 end;
 

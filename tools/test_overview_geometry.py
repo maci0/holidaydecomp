@@ -76,8 +76,8 @@ class OverviewGeometryTest(unittest.TestCase):
                 state_types.append("P" + name[1:] + "=^" + name + ";")
         (work / "DATWIN.PAS").write_text("unit DATWIN;interface\ntype\n" + "\n".join(state_types)
                                          + "\nprocedure Proc4_05A7(var A0:TState4);"
-                                         "procedure Proc4_04B0(A0:Pointer);\nimplementation\n"
-                                         "procedure Proc4_05A7;begin end;procedure Proc4_04B0;begin end;end.\n")
+                                         "procedure RedrawMainMap(A0:Pointer);\nimplementation\n"
+                                         "procedure Proc4_05A7;begin end;procedure RedrawMainMap;begin end;end.\n")
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU,DataVal,MAP,Controls;begin\n"
                            "Inspect(DataVal.Data3C00,DataVal.Pred7c,MAP.P6532,DataVal.Data3C00[$180],MAP.G723A);\n"

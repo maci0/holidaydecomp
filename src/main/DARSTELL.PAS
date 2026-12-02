@@ -43,7 +43,7 @@ procedure Proc10_264D(A0, A1, A2, A3: Integer);
 procedure Proc10_2697(A0: Integer);
 procedure Proc10_26AE(A0: Integer);
 procedure Proc10_26C8(A0, A1: Integer);
-procedure Proc10_2700;
+procedure RenderFullMapView;
 procedure Proc10_271B;
 procedure Proc10_2D4C;
 procedure Proc10_2DF8;
@@ -367,7 +367,7 @@ begin
   if Dirty.Value<>0 then
   begin
     Dirty.Value:=0;
-    Proc10_2700;
+    RenderFullMapView;
   end
   else
     case Pred7c of
@@ -400,7 +400,7 @@ begin
             Proc10_26AE(-Y);
           end;
         end
-        else Proc10_2700;
+        else RenderFullMapView;
       end;
       1:begin
         if (X=0) and (Y<>0) and (Abs(Y)<23) then
@@ -431,7 +431,7 @@ begin
             Proc10_26AE(X);
           end;
         end
-        else Proc10_2700;
+        else RenderFullMapView;
       end;
       2:begin
         if (Y=0) and (X<>0) and (Abs(X)<18) then
@@ -462,7 +462,7 @@ begin
             Proc10_26AE(Y);
           end;
         end
-        else Proc10_2700;
+        else RenderFullMapView;
       end;
       3:begin
         if (X=0) and (Y<>0) and (Abs(Y)<23) then
@@ -482,14 +482,14 @@ begin
         else if (Y=0) and (X<>0) and (Abs(X)<18) then
         begin
           W5FE2:=PView10(P6532)^.Image.Canvas.Handle;
-          if X>0 then Proc10_2700
+          if X>0 then RenderFullMapView
           else
           begin
             WinProcs.BitBlt(W5FE2,0,X*(-16),Dimensions.Width,X*16+Dimensions.Height,W5FE2,0,0,$00CC0020);
             Proc10_26AE(-X);
           end;
         end
-        else Proc10_2700;
+        else RenderFullMapView;
       end;
     end;
 end;
@@ -514,7 +514,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000a0e68 }
-procedure Proc10_0E68(First,Last,Shift:Integer);
+procedure RenderMapColumns(First,Last,Shift:Integer);
 type
   TState10=packed record
     Tables:array[0..8]of Pointer;
@@ -1012,27 +1012,27 @@ end;
 procedure Proc10_2697(A0: Integer);
 begin
   if A0 > 0 then
-    Proc10_0E68(0, $13, A0);
+    RenderMapColumns(0, $13, A0);
 end;
 
 { ADDRESS: MAIN 0x000a26ae }
 procedure Proc10_26AE(A0: Integer);
 begin
   if A0 > 0 then
-    Proc10_0E68(0, $13, -A0);
+    RenderMapColumns(0, $13, -A0);
 end;
 
 { ADDRESS: MAIN 0x000a26c8 }
 procedure Proc10_26C8(A0, A1: Integer);
 begin
   if (A1 >= 0) and (A0 <= 19) then
-    Proc10_0E68(Word(MaxInt32(A0, 0)), Word(MinInt32(A1, 19)), 0);
+    RenderMapColumns(Word(MaxInt32(A0, 0)), Word(MinInt32(A1, 19)), 0);
 end;
 
 { ADDRESS: MAIN 0x000a2700 }
-procedure Proc10_2700;
+procedure RenderFullMapView;
 begin
-  Proc10_0E68(0, $13, 0);
+  RenderMapColumns(0, $13, 0);
 end;
 
 { ADDRESS: MAIN 0x000a271b }

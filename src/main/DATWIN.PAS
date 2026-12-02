@@ -153,7 +153,7 @@ type
   end;
   PCloseView324C = ^TCloseView324C;
 
-procedure Proc4_04B0(A0: Pointer);
+procedure RedrawMainMap(Window: Pointer);
 procedure Proc4_04BC(A0: Pointer);
 procedure Proc4_050B(A0: Pointer);
 procedure Proc4_051D(A0, A1: Pointer);
@@ -333,9 +333,9 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000404b0 }
-procedure Proc4_04B0;
+procedure RedrawMainMap(Window: Pointer);
 begin
-  Proc10_2700;
+  RenderFullMapView;
 end;
 
 { ADDRESS: MAIN 0x000404bc }
@@ -474,7 +474,7 @@ begin
   MAP.I5532 := A1;
   Proc4_074D(PState0787(A2)^);
   Proc4_05A7(PState0787(A2)^);
-  DARSTELL.Proc10_2700;
+  DARSTELL.RenderFullMapView;
   UEBERMAP.Proc23_1349(UEBERMAP.POver23(MAP.G723A)^);
   TControl(PObj18C(MAP.G723A)^.F18C).Refresh;
 end;
@@ -2071,7 +2071,7 @@ begin
     Inc(PTimerState(Self)^.W1D6);
     Inc(PTimerState(Self)^.W1D8);
     case PTimerState(Self)^.W1D8 of
-      1: DATEN.Proc2_3084;
+      1: DATEN.AdvanceTimedEvents;
       2: SOUND.Proc20_117E;
       3, 5: DATEN.Proc2_129E;
       4: ABRECHNE.Proc1_1B4B;
@@ -2150,7 +2150,7 @@ begin
   PInner2DAA(POuter2DAA(MAP.P6456)^.F184)^.F0C := nil;
   Application.ProcessMessages;
   PInner2DAA(POuter2DAA(MAP.P6456)^.F184)^.F0C := Saved;
-  DARSTELL.Proc10_2700;
+  DARSTELL.RenderFullMapView;
 end;
 
 { ADDRESS: MAIN 0x000428bf }
