@@ -1,0 +1,395 @@
+{
+  "inputs": [
+    {
+      "path": "original/holiday.exe",
+      "bytes": 672992,
+      "sha256": "dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07"
+    },
+    {
+      "path": "dist/HOLIDAY.EXE",
+      "bytes": 672912,
+      "sha256": "f7faf9d539c5b1651041b8a2fd4fd482f31125c3496155c38258bc178d569693"
+    }
+  ],
+  "source_segment_indices": [
+    25,
+    26,
+    29,
+    30
+  ],
+  "graphics_target_segment_index": 28,
+  "differing_bytes": 27,
+  "changed_direct_far_call_offsets": 20,
+  "target_offset_reference_minus_rebuilt": 93,
+  "all_raw_fixup_records_equal": true,
+  "all_chain_locations_and_link_words_equal": true,
+  "all_bytes_outside_twenty_call_offset_words_equal": true,
+  "independent_unclassified_byte_differences": [],
+  "segments": [
+    {
+      "source_segment_index": 25,
+      "payload_bytes": 12533,
+      "differing_byte_count": 1,
+      "raw_fixup_records_equal": true,
+      "fixup_record_count": 14,
+      "relocation_chain_site_count": 316,
+      "chain_locations_and_link_words_equal": true,
+      "changed_call_offset_word_count": 1,
+      "bytes_outside_changed_call_offset_words_equal": true,
+      "all_differences_classified": true,
+      "changed_call_offsets": [
+        {
+          "source_call_offset": 2036,
+          "source_operand_offset": 2037,
+          "source_selector_chain_word": 2039,
+          "fixup_head": 1872,
+          "target_segment_index": 28,
+          "target_segment_one_based": 29,
+          "reference_target_offset": 24062,
+          "rebuilt_target_offset": 23969,
+          "reference_minus_rebuilt_offset": 93,
+          "differing_byte_offsets": [
+            2037
+          ],
+          "classification": "fixup-proven direct far CALL offset operand"
+        }
+      ]
+    },
+    {
+      "source_segment_index": 26,
+      "payload_bytes": 16262,
+      "differing_byte_count": 16,
+      "raw_fixup_records_equal": true,
+      "fixup_record_count": 23,
+      "relocation_chain_site_count": 742,
+      "chain_locations_and_link_words_equal": true,
+      "changed_call_offset_word_count": 11,
+      "bytes_outside_changed_call_offset_words_equal": true,
+      "all_differences_classified": true,
+      "changed_call_offsets": [
+        {
+          "source_call_offset": 648,
+          "source_operand_offset": 649,
+          "source_selector_chain_word": 651,
+          "fixup_head": 308,
+          "target_segment_index": 28,
+          "target_segment_one_based": 29,
+          "reference_target_offset": 24840,
+          "rebuilt_target_offset": 24747,
+          "reference_minus_rebuilt_offset": 93,
+          "differing_byte_offsets": [
+            649,
+            650
+          ],
+          "classification": "fixup-proven direct far CALL offset operand"
+        },
+        {
+          "source_call_offset": 703,
+          "source_operand_offset": 704,
+          "source_selector_chain_word": 706,
+          "fixup_head": 308,
+          "target_segment_index": 28,
+          "target_segment_one_based": 29,
+          "reference_target_offset": 26033,
+          "rebuilt_target_offset": 25940,
+          "reference_minus_rebuilt_offset": 93,
+          "differing_byte_offsets": [
+            704
+          ],
+          "classification": "fixup-proven direct far CALL offset operand"
+        },
+        {
+          "source_call_offset": 4277,
+          "source_operand_offset": 4278,
+          "source_selector_chain_word": 4280,
+          "fixup_head": 308,
+          "target_segment_index": 28,
+          "target_segment_one_based": 29,
+          "reference_target_offset": 24062,
+          "rebuilt_target_offset": 23969,
+          "reference_minus_rebuilt_offset": 93,
+          "differing_byte_offsets": [
+            4278
+          ],
+          "classification": "fixup-proven direct far CALL offset operand"
+        },
+        {
+          "source_call_offset": 5163,
+          "source_operand_offset": 5164,
+          "source_selector_chain_word": 5166,
+          "fixup_head": 308,
+          "target_segment_index": 28,
+          "target_segment_one_based": 29,
+          "reference_target_offset": 26175,
+          "rebuilt_target_offset": 26082,
+          "reference_minus_rebuilt_offset": 93,
+          "differing_byte_offsets": [
+            5164,
+            5165
+          ],
+          "classification": "fixup-proven direct far CALL offset operand"
+        },
+        {
+          "source_call_offset": 5243,
+          "source_operand_offset": 5244,
+          "source_selector_chain_word": 5246,
+          "fixup_head": 308,
+          "target_segment_index": 28,
+          "target_segment_one_based": 29,
+          "reference_target_offset": 26363,
+          "rebuilt_target_offset": 26270,
+          "reference_minus_rebuilt_offset": 93,
+          "differing_byte_offsets": [
+            5244
+          ],
+          "classification": "fixup-proven direct far CALL offset operand"
+        },
+        {
+          "source_call_offset": 5303,
+          "source_operand_offset": 5304,
+          "source_selector_chain_word": 5306,
+          "fixup_head": 308,
+          "target_segment_index": 28,
+          "target_segment_one_based": 29,
+          "reference_target_offset": 26700,
+          "rebuilt_target_offset": 26607,
+          "reference_minus_rebuilt_offset": 93,
+          "differing_byte_offsets": [
+            5304,
+            5305
+          ],
+          "classification": "fixup-proven direct far CALL offset operand"
+        },
+        {
+          "source_call_offset": 5393,
+          "source_operand_offset": 5394,
+          "source_selector_chain_word": 5396,
+          "fixup_head": 308,
+          "target_segment_index": 28,
+          "target_segment_one_based": 29,
+          "reference_target_offset": 26781,
+          "rebuilt_target_offset": 26688,
+          "reference_minus_rebuilt_offset": 93,
+          "differing_byte_offsets": [
+            5394
+          ],
+          "classification": "fixup-proven direct far CALL offset operand"
+        },
+        {
+          "source_call_offset": 5449,
+          "source_operand_offset": 5450,
+          "source_selector_chain_word": 5452,
+          "fixup_head": 308,
+          "target_segment_index": 28,
+          "target_segment_one_based": 29,
+          "reference_target_offset": 27059,
+          "rebuilt_target_offset": 26966,
+          "reference_minus_rebuilt_offset": 93,
+          "differing_byte_offsets": [
+            5450
+          ],
+          "classification": "fixup-proven direct far CALL offset operand"
+        },
+        {
+          "source_call_offset": 7449,
+          "source_operand_offset": 7450,
+          "source_selector_chain_word": 7452,
+          "fixup_head": 308,
+          "target_segment_index": 28,
+          "target_segment_one_based": 29,
+          "reference_target_offset": 24352,
+          "rebuilt_target_offset": 24259,
+          "reference_minus_rebuilt_offset": 93,
+          "differing_byte_offsets": [
+            7450,
+            7451
+          ],
+          "classification": "fixup-proven direct far CALL offset operand"
+        },
+        {
+          "source_call_offset": 7491,
+          "source_operand_offset": 7492,
+          "source_selector_chain_word": 7494,
+          "fixup_head": 308,
+          "target_segment_index": 28,
+          "target_segment_one_based": 29,
+          "reference_target_offset": 24352,
+          "rebuilt_target_offset": 24259,
+          "reference_minus_rebuilt_offset": 93,
+          "differing_byte_offsets": [
+            7492,
+            7493
+          ],
+          "classification": "fixup-proven direct far CALL offset operand"
+        },
+        {
+          "source_call_offset": 7968,
+          "source_operand_offset": 7969,
+          "source_selector_chain_word": 7971,
+          "fixup_head": 308,
+          "target_segment_index": 28,
+          "target_segment_one_based": 29,
+          "reference_target_offset": 27391,
+          "rebuilt_target_offset": 27298,
+          "reference_minus_rebuilt_offset": 93,
+          "differing_byte_offsets": [
+            7969
+          ],
+          "classification": "fixup-proven direct far CALL offset operand"
+        }
+      ]
+    },
+    {
+      "source_segment_index": 29,
+      "payload_bytes": 28416,
+      "differing_byte_count": 1,
+      "raw_fixup_records_equal": true,
+      "fixup_record_count": 77,
+      "relocation_chain_site_count": 1046,
+      "chain_locations_and_link_words_equal": true,
+      "changed_call_offset_word_count": 1,
+      "bytes_outside_changed_call_offset_words_equal": true,
+      "all_differences_classified": true,
+      "changed_call_offsets": [
+        {
+          "source_call_offset": 28390,
+          "source_operand_offset": 28391,
+          "source_selector_chain_word": 28393,
+          "fixup_head": 164,
+          "target_segment_index": 28,
+          "target_segment_one_based": 29,
+          "reference_target_offset": 27794,
+          "rebuilt_target_offset": 27701,
+          "reference_minus_rebuilt_offset": 93,
+          "differing_byte_offsets": [
+            28391
+          ],
+          "classification": "fixup-proven direct far CALL offset operand"
+        }
+      ]
+    },
+    {
+      "source_segment_index": 30,
+      "payload_bytes": 31436,
+      "differing_byte_count": 9,
+      "raw_fixup_records_equal": true,
+      "fixup_record_count": 100,
+      "relocation_chain_site_count": 1231,
+      "chain_locations_and_link_words_equal": true,
+      "changed_call_offset_word_count": 7,
+      "bytes_outside_changed_call_offset_words_equal": true,
+      "all_differences_classified": true,
+      "changed_call_offsets": [
+        {
+          "source_call_offset": 9838,
+          "source_operand_offset": 9839,
+          "source_selector_chain_word": 9841,
+          "fixup_head": 1913,
+          "target_segment_index": 28,
+          "target_segment_one_based": 29,
+          "reference_target_offset": 24840,
+          "rebuilt_target_offset": 24747,
+          "reference_minus_rebuilt_offset": 93,
+          "differing_byte_offsets": [
+            9839,
+            9840
+          ],
+          "classification": "fixup-proven direct far CALL offset operand"
+        },
+        {
+          "source_call_offset": 13363,
+          "source_operand_offset": 13364,
+          "source_selector_chain_word": 13366,
+          "fixup_head": 1913,
+          "target_segment_index": 28,
+          "target_segment_one_based": 29,
+          "reference_target_offset": 25230,
+          "rebuilt_target_offset": 25137,
+          "reference_minus_rebuilt_offset": 93,
+          "differing_byte_offsets": [
+            13364
+          ],
+          "classification": "fixup-proven direct far CALL offset operand"
+        },
+        {
+          "source_call_offset": 18017,
+          "source_operand_offset": 18018,
+          "source_selector_chain_word": 18020,
+          "fixup_head": 1913,
+          "target_segment_index": 28,
+          "target_segment_one_based": 29,
+          "reference_target_offset": 25230,
+          "rebuilt_target_offset": 25137,
+          "reference_minus_rebuilt_offset": 93,
+          "differing_byte_offsets": [
+            18018
+          ],
+          "classification": "fixup-proven direct far CALL offset operand"
+        },
+        {
+          "source_call_offset": 18041,
+          "source_operand_offset": 18042,
+          "source_selector_chain_word": 18044,
+          "fixup_head": 1913,
+          "target_segment_index": 28,
+          "target_segment_one_based": 29,
+          "reference_target_offset": 25230,
+          "rebuilt_target_offset": 25137,
+          "reference_minus_rebuilt_offset": 93,
+          "differing_byte_offsets": [
+            18042
+          ],
+          "classification": "fixup-proven direct far CALL offset operand"
+        },
+        {
+          "source_call_offset": 21558,
+          "source_operand_offset": 21559,
+          "source_selector_chain_word": 21561,
+          "fixup_head": 1913,
+          "target_segment_index": 28,
+          "target_segment_one_based": 29,
+          "reference_target_offset": 25230,
+          "rebuilt_target_offset": 25137,
+          "reference_minus_rebuilt_offset": 93,
+          "differing_byte_offsets": [
+            21559
+          ],
+          "classification": "fixup-proven direct far CALL offset operand"
+        },
+        {
+          "source_call_offset": 24613,
+          "source_operand_offset": 24614,
+          "source_selector_chain_word": 24616,
+          "fixup_head": 1913,
+          "target_segment_index": 28,
+          "target_segment_one_based": 29,
+          "reference_target_offset": 24840,
+          "rebuilt_target_offset": 24747,
+          "reference_minus_rebuilt_offset": 93,
+          "differing_byte_offsets": [
+            24614,
+            24615
+          ],
+          "classification": "fixup-proven direct far CALL offset operand"
+        },
+        {
+          "source_call_offset": 24680,
+          "source_operand_offset": 24681,
+          "source_selector_chain_word": 24683,
+          "fixup_head": 1913,
+          "target_segment_index": 28,
+          "target_segment_one_based": 29,
+          "reference_target_offset": 26033,
+          "rebuilt_target_offset": 25940,
+          "reference_minus_rebuilt_offset": 93,
+          "differing_byte_offsets": [
+            24681
+          ],
+          "classification": "fixup-proven direct far CALL offset operand"
+        }
+      ]
+    }
+  ],
+  "scope": "Structural NE relocation and direct-call-address comparison only. Graphics segment28 body was not disassembled or reversed. No binary was modified. The result accounts for the four other SDK payload differences as shifted Graphics call targets; it does not establish Graphics body equality or whole-file equality.",
+  "checked_on": "2026-12-03"
+}

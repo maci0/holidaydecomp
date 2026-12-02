@@ -51,6 +51,19 @@ SciTech-branded components require stock-provider identification before any
 reconstruction decision. The origins of the launcher and uninstaller remain
 under review; they are not automatically classified as game-specific code.
 
+The [original developer's published SciTech sources](https://github.com/kendallb/scitech-snap-graphics/tree/197dc366fe6cc455f737bce975e20fafb3454802)
+include obsolete Win16 WinDirect build and export records and UVBELib package
+manifests. Their WinDirect target is WDIR16V2, a different identity from
+WDIR61. No exact provider for the installed PM/Pro, WinDirect or configuration
+binaries has been established. The filename suffix 61 alone does not establish
+a Display Doctor release version.
+
+HOLIUVBE contains the Holiday executable name and relative vbe directory,
+alongside SciTech UVBELib identification dated September 4, 1996, Build 52.
+This establishes personalization, without proving a bespoke implementation.
+UNINST's resources identify SUNFLOWERS GmbH's 1995 installation utility rather
+than a stock Delphi SDK component. Its exact provider remains unresolved.
+
 The linked Delphi runtime follows the same rule: find the matching original
 SDK provider rather than reverse its stock implementation. Runtime and file
 layout differences still prevent whole-EXE equality; see

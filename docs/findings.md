@@ -25347,3 +25347,25 @@ immediately after the implementation marker. It contains LoadFromStream
 declarations but no bodies, ReadDIB definition, object-link directive or external
 implementation provider. The provider receipt includes both package and text
 hashes. This interface file cannot supply the missing implementation source.
+
+## Remaining SDK call targets (2026-12-03)
+
+The [call-target receipt](evidence/sdk-call-targets.json) accounts for every
+payload difference outside Graphics in SDK segments 25, 26, 29 and 30, using
+zero-based indices. Their 27 differing bytes lie within 20 direct far-call
+offset words targeting Graphics segment 28. Each native target offset exceeds
+the rebuilt offset by exactly 93 bytes, the Graphics length difference.
+
+| Source segment | Differing bytes | Changed Graphics call offsets |
+| --- | ---: | ---: |
+| 25 | 1 | 1 |
+| 26 | 16 | 11 |
+| 29 | 1 | 1 |
+| 30 | 9 | 7 |
+
+All other bytes in these four payloads agree literally. Their raw relocation
+records, chain locations and chain-link words also agree. The pinned NE
+loader's relocation and internal-far-call APIs establish the target identities;
+no SDK implementation was disassembled or changed. These four payloads have
+no independent unclassified difference. Graphics payload and fixup equality,
+and therefore complete-file equality, remain unproved.
