@@ -77,6 +77,10 @@ and [preservation receipt](evidence/w8loss-preservation.json) record the inputs,
 comparison and limits of the initial isolated experiment. The build integration
 has its own [finding](findings.md#2026-12-02-reproducible-stock-optimizer-stage).
 
+The [German SDK and bitmap-stream finding](findings.md#german-sdk-and-bitmap-stream-residual-2026-12-02)
+records the remaining Graphics source change and the rejected import-order probe.
+Those experiments preserve the compiler pins and do not replace stock libraries.
+
 ## Runtime scope
 
 The tree is a research build, not a validated playable game. It contains empty callbacks. `CallersInit` fragments are omitted at unit initialization, and the program does not link REACH, POOLS or TABLES. `LoadData` is used only by a compiler calibration probe. Keep retention probes in private compile-only artifacts. The complete native main block now has instruction and operand checks; see the [startup finding](findings.md#native-program-startup-without-retention-loaders-2026-12-01). [Remaining work](TODO.md) owns live UI and gameplay validation.

@@ -25143,3 +25143,65 @@ existing skip. Ruff, metadata, status, forms and documentation checks pass.
 Lint reports zero errors and 101 warnings. All 160 recorded verification inputs
 stay unchanged through the gate. Full-check, literal-check, lint and input
 fingerprint receipts remain under .scratch/overview-unit-order/.
+
+## German SDK and bitmap stream residual (2026-12-02)
+
+The [German floppy distribution](https://archive.org/details/borland-delphi-1.0-de)
+was retained under .scratch/sdk-german/. Its 22293565-byte RAR matches the
+published SHA-1 84ecf1bc60992815c84a5f99124c8b51ca93861d and has SHA-256
+9f675bbd5d166a3cb361a5ea49ff3282929f7d853bdbf73bd1da754f7b8a512b.
+Its files carry September 14, 1995 timestamps; the archive item's earlier date
+is not evidence of the compiler's release date. The archive and extracted
+packages remain local and ignored. No compiler pin or main build input changes.
+
+UNITS.PAK is a standalone Quantum archive, unsupported by the installed 7-Zip
+and bsdtar. The checksum-verified Linux release of
+[UnQuantum 0.2.0](https://github.com/dcarrero/unquantum/releases/tag/v0.2.0)
+extracts its 79 files. The downloaded tool archive has SHA-256
+71f243649b6d3ec90153f61bc85f0094a9b1d7f654f7861198b6a8348e21f00f.
+The German GRAPHICS.DCU is 74064 bytes and has SHA-256
+3a639dbefeac45b7e5e5806721aa7e5c00bd3bde8b282a94cb710a90987c61ce,
+identical to the February CD, August CD and pinned toolchain copy. A package
+inventory finds GRAPHICS.DCU in UNITS.PAK and GRAPHICS.INT in DOC.PAK, but no
+GRAPHICS.PAS. The two earlier source-search candidates are identical 2007
+CodeGear source files, not the required Win16 implementation. These findings
+rule out this German distribution as a different Graphics provider; they do
+not establish which original provider Holiday used.
+
+The native extra bytes in the bitmap-stream body describe a concrete Pascal
+change. At 28:5C54, the stream position is saved to a new LongInt local at
+BP-50, the fourteen-byte TBitmapFileHeader is read and the stream rewound by
+fourteen bytes. Its bfSize replaces the incoming image-size argument. At
+28:5D99, the stream seeks to the saved position plus bfSize. The local frame
+grows from 4C to 50 bytes. The extra regions are 65 and 28 bytes respectively.
+
+A standalone Pascal probe uses the evidenced file/core/info header locals,
+memory-stream pointer, dimensions, monochrome flag and saved-position local.
+It compiles with the pinned compiler and the existing switches. Its first
+65 bytes match the native insertion outside the eight operand bytes of two
+direct library calls. Its final 28-byte seek packet agrees literally, and its
+frame is the native 50 bytes. The first direct callee, TStream.GetPosition,
+agrees over all 38 bytes. The ReadBuffer callee has SDK relocation and class
+reference differences in this smaller link; complete equality of that callee
+is not claimed. The probe does not replace the linked Graphics unit or earn
+any stored function verdict. Reproducing these two insertions is not a full
+501-byte body or complete Graphics-unit match. The first probe filename was
+rejected for exceeding DOS 8.3; the corrected STRMFIX unit, build logs, paths
+and comparison receipt remain under .scratch/sdk-german/stream-probe/.
+
+A separate DataVal import-order probe produces exactly the canonical raw and
+packaged hashes, leaving all twenty-five game payloads equal and all 47 data
+chain differences unchanged. Traversal of the 338-node control-selector chain
+shows native groups following original units, while the reconstruction follows
+shared-pool VMT placement. Both contain the same resolved slot targets. Changing
+import order is therefore not a fix for this residual. The candidate, compiler
+map and selector-chain receipt remain under .scratch/vmt-chain-order/.
+
+Final make check runs 465 tests in 268.966 seconds, with 464 passing and one
+existing skip. Ruff, metadata, status, forms and documentation checks pass.
+All 160 verification inputs from the overview recovery remain unchanged,
+including both canonical executable hashes. No new build measurement or
+per-function verdict is claimed. A Developer 2 CD candidate is being retained
+as Delphi2Developer.iso under .scratch/sdk-german/; its complete checksum and
+Win16 source inventory remain pending. Its archive metadata is retained beside
+it so the download can be verified before its contents are used.
