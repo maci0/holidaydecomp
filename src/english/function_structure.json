@@ -3295,18 +3295,45 @@
   },
   {
     "va": 525529,
-    "size": 51,
-    "name": "sub_804d9"
+    "size": 234,
+    "name": "sub_804d9",
+    "extent_history": [
+      {
+        "old_size": 51,
+        "new_size": 234,
+        "reason": "Complete English file-menu caption and event bodies reviewed through their far return and next procedure; six definitions form the native delete-control flow",
+        "binary_hash": "cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9",
+        "changed_at": "2026-12-02T22:01:04.878357+00:00"
+      }
+    ]
   },
   {
     "va": 525763,
-    "size": 67,
-    "name": "sub_805c3"
+    "size": 443,
+    "name": "sub_805c3",
+    "extent_history": [
+      {
+        "old_size": 67,
+        "new_size": 443,
+        "reason": "Complete English file-menu caption and event bodies reviewed through their far return and next procedure; six definitions form the native delete-control flow",
+        "binary_hash": "cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9",
+        "changed_at": "2026-12-02T22:01:04.878357+00:00"
+      }
+    ]
   },
   {
     "va": 526206,
-    "size": 12,
-    "name": "sub_8077e"
+    "size": 711,
+    "name": "sub_8077e",
+    "extent_history": [
+      {
+        "old_size": 12,
+        "new_size": 711,
+        "reason": "Complete English file-menu caption and event bodies reviewed through their far return and next procedure; six definitions form the native delete-control flow",
+        "binary_hash": "cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9",
+        "changed_at": "2026-12-02T22:01:04.878357+00:00"
+      }
+    ]
   },
   {
     "va": 526917,
@@ -3315,8 +3342,17 @@
   },
   {
     "va": 527047,
-    "size": 12,
-    "name": "sub_80ac7"
+    "size": 716,
+    "name": "sub_80ac7",
+    "extent_history": [
+      {
+        "old_size": 12,
+        "new_size": 716,
+        "reason": "Complete English file-menu caption and event bodies reviewed through their far return and next procedure; six definitions form the native delete-control flow",
+        "binary_hash": "cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9",
+        "changed_at": "2026-12-02T22:01:04.878357+00:00"
+      }
+    ]
   },
   {
     "va": 527763,
@@ -3450,8 +3486,17 @@
   },
   {
     "va": 530514,
-    "size": 68,
-    "name": "sub_81852"
+    "size": 492,
+    "name": "sub_81852",
+    "extent_history": [
+      {
+        "old_size": 68,
+        "new_size": 492,
+        "reason": "Complete English file-menu caption and event bodies reviewed through their far return and next procedure; six definitions form the native delete-control flow",
+        "binary_hash": "cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9",
+        "changed_at": "2026-12-02T22:01:04.878357+00:00"
+      }
+    ]
   },
   {
     "va": 531209,

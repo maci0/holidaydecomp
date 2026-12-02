@@ -143,6 +143,53 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("TMenuBoundsRows8 = array[0..DATEN.FileMenuBoundsCount - 1] of TMenuBounds8;",
                       gen_tree._MEASURED_TYPES[8])
 
+    def test_english_file_menu_consumers_use_coherent_native_regions(self) -> None:
+        import re
+        def variants(text):
+            match = re.search(r"\{\$IFDEF ENGLISH\}\n(.*?)\n\{\$ELSE\}\n(.*?)\n\{\$ENDIF\}", text, re.S)
+            self.assertIsNotNone(match)
+            return match[1], match[2]
+        def number(value):
+            return int(value[1:], 16) if value.startswith("$") else int(value)
+        down, main_down = variants(gen_tree._RECOVERED_METHOD_BODIES[("TDateimenue", "DateimenuebildMouseDown")])
+        def hits(text):
+            return [number(v) for v in re.findall(r"Proc8_02DA\(X, Y, (\$[0-9A-F]+|\d+)\)", text)]
+        self.assertEqual(hits(down), [1, 20, 22, 18, 9, 11, 14, 16, 2])
+        self.assertEqual(hits(main_down), [1, 18, 20, 16, 9, 11, 14, 2])
+        up, main_up = variants(gen_tree._RECOVERED_METHOD_BODIES[("TDateimenue", "DateimenuebildMouseUp")])
+        def regions(text):
+            return [number(v) for v in re.findall(r"MAP.Pad6600\[9\] = (\$[0-9A-F]+|\d+)", text)]
+        self.assertEqual(regions(up), [1, 20, 22, 18, 9, 11, 14, 16, 2])
+        self.assertEqual(regions(main_up), [1, 18, 20, 16, 9, 11, 14, 2])
+        def redraws(text):
+            return [number(v) for v in re.findall(r"RestoreFileMenuButton\((\$[0-9A-F]+|\d+),", text)]
+        self.assertEqual(redraws(up), [1, 19, 21, 17, 8, 10, 13, 15])
+        self.assertEqual(redraws(main_up), [1, 17, 19, 15, 8, 10, 13])
+        self.assertIn("if Proc8_02DA(X, Y, $E) then DeleteSelectedMapFile(PDate8(Pointer(Self))^);", up)
+        delete = up[up.index("else if MAP.Pad6600[9] = $E"):up.index("else if MAP.Pad6600[9] = $10")]
+        self.assertNotIn("MAP.Pad6600[8]", delete)
+        self.assertNotIn("DeleteSelectedMapFile", main_up)
+        self.assertIn("if Proc8_02DA(X, Y, $10) then DATEN.ReturnToStartMenu;", up)
+        key, main_key = variants(gen_tree._RECOVERED_METHOD_BODIES[("TDateimenue", "FormKeyDown")])
+        self.assertIn("$44: DeleteSelectedMapFile(PDate8(Pointer(Self))^);", key)
+        self.assertLess(key.index("$51:"), key.index("$44:"))
+        self.assertLess(key.index("$44:"), key.index("$4E:"))
+        self.assertNotIn("DeleteSelectedMapFile", main_key)
+        expected = [(8, 7), (10, 8), (13, 24), (15, 9), (17, 10), (21, 3), (19, 4)]
+        for symbol, call in (("RestoreFileMenuButton", "DrawFileMenuButtonCaption"), ("DrawPressedFileMenuButton", "DrawPressedFileMenuButtonCaption")):
+            body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[8]
+                        if decl.startswith("procedure " + symbol + "("))
+            english, main = variants(body)
+            cases = re.findall(r"(?m)^\s*(\d+):\s*" + call + r"\(I,.*?\^\[(\d+)\]", english)
+            self.assertEqual([(int(a), int(b)) for a, b in cases], expected)
+            self.assertNotIn("^[24]", main)
+        body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[8]
+                    if decl.startswith("procedure DrawFileMenuCaptions("))
+        english, main = variants(body)
+        calls = re.findall(r"DrawFileMenuButtonCaption\((\d+),.*?\^\[(\d+)\]", english)
+        self.assertEqual([(int(a), int(b)) for a, b in calls], expected)
+        self.assertNotIn("^[24]", main)
+
     def test_cursor_compass_wrapper_initializes_four_slots_before_dispatch(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
                     if decl == "procedure Proc4_04BC(A0: Pointer);")

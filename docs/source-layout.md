@@ -220,8 +220,17 @@ The file-menu cache helpers distinguish clearing, prepending, indexed lookup,
 directory scanning and list population. The English-only DeleteSelectedMapFile
 body uses those canonical helpers and existing MAP-backed views. Its directory
 view retains the writer's 144-character limit. No extra storage or retention call
-is introduced into the German program; English placement and callers still
-require variant reconstruction.
+is introduced into the German program. English event consumers now use the
+reconstructed delete action and matching bounds/caption states; production
+English placement still requires variant reconstruction.
+
+The drawing helpers distinguish RestoreFileMenuRegionBackground,
+RestoreFileMenuButton, DrawPressedFileMenuButton, DrawFileMenuButtonCaption,
+DrawPressedFileMenuButtonCaption and DrawFileMenuCaptions. Background restoration
+copies cached pixels at matching source/destination coordinates. Pressed drawing
+uses the existing pressed images and shifted captions. The initial caption pass
+also draws the title; it does not initialize strings or allocate resources.
+Published event names and native calling conventions remain unchanged.
 
 Common menu captions use DATEN.TCommonMenuCaptions throughout the ENDE loader,
 allocation, release and readers, plus the DATMENU view. The compile-time count

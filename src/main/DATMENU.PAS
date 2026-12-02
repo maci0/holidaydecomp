@@ -166,18 +166,18 @@ procedure Far22C6(var A0);
 procedure Far56CE(A0: Pointer);
 procedure Far20C4(A0: Pointer);
 procedure Far19C(A0: Pointer; A1: Word);
-procedure Proc8_0327(I: ShortInt; P: POuter8);
-procedure Proc8_03E5(I: ShortInt; S: string; P: POuter8);
-procedure Proc8_0460(I: ShortInt; S: string; P: POuter8);
-procedure Proc8_04D9(I: ShortInt; P: POuter8);
-procedure Proc8_05A4(I: ShortInt; P: POuter8);
+procedure RestoreFileMenuRegionBackground(I: ShortInt; P: POuter8);
+procedure DrawPressedFileMenuButtonCaption(I: ShortInt; S: string; P: POuter8);
+procedure DrawFileMenuButtonCaption(I: ShortInt; S: string; P: POuter8);
+procedure RestoreFileMenuButton(I: ShortInt; P: POuter8);
+procedure DrawPressedFileMenuButton(I: ShortInt; P: POuter8);
 procedure Proc8_073C(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc8_0A4C(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc8_0CD3(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc8_0E03(var P: TDateText8);
 procedure Proc8_0F27(var P: TDate8);
 procedure PopulateFileMenuMapList(P: PDate8);
-procedure Proc8_11F2(P: POuter8);
+procedure DrawFileMenuCaptions(P: POuter8);
 procedure Proc8_12BE(A0, A1, A2, A3: Word);
 procedure Proc8_1525(A0, A1, A2, A3: Word);
 procedure Proc8_154D;
@@ -311,7 +311,7 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x00080327 }
-procedure Proc8_0327(I: ShortInt; P: POuter8);
+procedure RestoreFileMenuRegionBackground(I: ShortInt; P: POuter8);
 var SourceDC,DestDC:Word;
 begin
  SourceDC:=TBitmap(PPointer8(@MAP.Pad6600[4])^).Canvas.Handle;
@@ -323,7 +323,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000803e5 }
-procedure Proc8_03E5(I: ShortInt; S: string; P: POuter8);
+procedure DrawPressedFileMenuButtonCaption(I: ShortInt; S: string; P: POuter8);
 begin
  DrawBitmapText(P^.F17C,9,
   PMenuBounds8(@Data1812[$0])^[I].F00+3,
@@ -333,7 +333,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00080460 }
-procedure Proc8_0460(I: ShortInt; S: string; P: POuter8);
+procedure DrawFileMenuButtonCaption(I: ShortInt; S: string; P: POuter8);
 begin
  DrawBitmapText(P^.F17C,9,
   PMenuBounds8(@Data1812[$0])^[I].F00+2,
@@ -342,24 +342,60 @@ begin
   1,1,S);
 end;
 
+{ ADDRESS: ENGLISH 0x000804d9 }
 { ADDRESS: MAIN 0x000804d9 }
-procedure Proc8_04D9(I: ShortInt; P: POuter8);
+procedure RestoreFileMenuButton(I: ShortInt; P: POuter8);
 begin
- Proc8_0327(I,@P^);
+{$IFDEF ENGLISH}
+ RestoreFileMenuRegionBackground(I,@P^);
  case I of
-  8: Proc8_0460(I,PMenuText8(PPointer8(@MAP.Pad734E)^)^[7],@P^);
-  10: Proc8_0460(I,PMenuText8(PPointer8(@MAP.Pad734E)^)^[8],@P^);
-  13: Proc8_0460(I,PMenuText8(PPointer8(@MAP.Pad734E)^)^[9],@P^);
-  15: Proc8_0460(I,PMenuText8(PPointer8(@MAP.Pad734E)^)^[10],@P^);
-  19: Proc8_0460(I,PMenuText8(PPointer8(@MAP.Pad734E)^)^[3],@P^);
-  17: Proc8_0460(I,PMenuText8(PPointer8(@MAP.Pad734E)^)^[4],@P^);
+  8: DrawFileMenuButtonCaption(I,PMenuText8(PPointer8(@MAP.Pad734E)^)^[7],@P^);
+  10: DrawFileMenuButtonCaption(I,PMenuText8(PPointer8(@MAP.Pad734E)^)^[8],@P^);
+  13: DrawFileMenuButtonCaption(I,PMenuText8(PPointer8(@MAP.Pad734E)^)^[24],@P^);
+  15: DrawFileMenuButtonCaption(I,PMenuText8(PPointer8(@MAP.Pad734E)^)^[9],@P^);
+  17: DrawFileMenuButtonCaption(I,PMenuText8(PPointer8(@MAP.Pad734E)^)^[10],@P^);
+  21: DrawFileMenuButtonCaption(I,PMenuText8(PPointer8(@MAP.Pad734E)^)^[3],@P^);
+  19: DrawFileMenuButtonCaption(I,PMenuText8(PPointer8(@MAP.Pad734E)^)^[4],@P^);
  end;
+{$ELSE}
+ RestoreFileMenuRegionBackground(I,@P^);
+ case I of
+  8: DrawFileMenuButtonCaption(I,PMenuText8(PPointer8(@MAP.Pad734E)^)^[7],@P^);
+  10: DrawFileMenuButtonCaption(I,PMenuText8(PPointer8(@MAP.Pad734E)^)^[8],@P^);
+  13: DrawFileMenuButtonCaption(I,PMenuText8(PPointer8(@MAP.Pad734E)^)^[9],@P^);
+  15: DrawFileMenuButtonCaption(I,PMenuText8(PPointer8(@MAP.Pad734E)^)^[10],@P^);
+  19: DrawFileMenuButtonCaption(I,PMenuText8(PPointer8(@MAP.Pad734E)^)^[3],@P^);
+  17: DrawFileMenuButtonCaption(I,PMenuText8(PPointer8(@MAP.Pad734E)^)^[4],@P^);
+ end;
+{$ENDIF}
 end;
 
+{ ADDRESS: ENGLISH 0x000805c3 }
 { ADDRESS: MAIN 0x000805a4 }
-procedure Proc8_05A4(I:ShortInt; P:POuter8);
+procedure DrawPressedFileMenuButton(I:ShortInt; P:POuter8);
 var SourceDC,DestDC:Word;
 begin
+{$IFDEF ENGLISH}
+ DestDC:=TImage(P^.F17C).Canvas.Handle;
+ case I of
+  1:SourceDC:=TBitmap(MAP.ShutdownObjects[1]).Canvas.Handle;
+  8,10,15,17,21,19,13:SourceDC:=TBitmap(MAP.ShutdownObjects[3]).Canvas.Handle;
+ end;
+ WinProcs.BitBlt(DestDC,PMenuBounds8(@Data1812[$0])^[I].F00,
+  PMenuBounds8(@Data1812[$0])^[I].F02,
+  PMenuBounds8(@Data1812[$0])^[I].F04-PMenuBounds8(@Data1812[$0])^[I].F00+1,
+  PMenuBounds8(@Data1812[$0])^[I].F06-PMenuBounds8(@Data1812[$0])^[I].F02+1,
+  SourceDC,0,0,$00CC0020);
+ case I of
+  8:DrawPressedFileMenuButtonCaption(I,PMenuText8(PPointer8(@MAP.Pad734E)^)^[7],@P^);
+  10:DrawPressedFileMenuButtonCaption(I,PMenuText8(PPointer8(@MAP.Pad734E)^)^[8],@P^);
+  13:DrawPressedFileMenuButtonCaption(I,PMenuText8(PPointer8(@MAP.Pad734E)^)^[24],@P^);
+  15:DrawPressedFileMenuButtonCaption(I,PMenuText8(PPointer8(@MAP.Pad734E)^)^[9],@P^);
+  17:DrawPressedFileMenuButtonCaption(I,PMenuText8(PPointer8(@MAP.Pad734E)^)^[10],@P^);
+  21:DrawPressedFileMenuButtonCaption(I,PMenuText8(PPointer8(@MAP.Pad734E)^)^[3],@P^);
+  19:DrawPressedFileMenuButtonCaption(I,PMenuText8(PPointer8(@MAP.Pad734E)^)^[4],@P^);
+ end;
+{$ELSE}
  DestDC:=TImage(P^.F17C).Canvas.Handle;
  case I of
   1:SourceDC:=TBitmap(MAP.ShutdownObjects[1]).Canvas.Handle;
@@ -371,71 +407,81 @@ begin
   PMenuBounds8(@Data1812[$0])^[I].F06-PMenuBounds8(@Data1812[$0])^[I].F02+1,
   SourceDC,0,0,$00CC0020);
  case I of
-  8:Proc8_03E5(I,PMenuText8(PPointer8(@MAP.Pad734E)^)^[7],@P^);
-  10:Proc8_03E5(I,PMenuText8(PPointer8(@MAP.Pad734E)^)^[8],@P^);
-  13:Proc8_03E5(I,PMenuText8(PPointer8(@MAP.Pad734E)^)^[9],@P^);
-  15:Proc8_03E5(I,PMenuText8(PPointer8(@MAP.Pad734E)^)^[10],@P^);
-  19:Proc8_03E5(I,PMenuText8(PPointer8(@MAP.Pad734E)^)^[3],@P^);
-  17:Proc8_03E5(I,PMenuText8(PPointer8(@MAP.Pad734E)^)^[4],@P^);
+  8:DrawPressedFileMenuButtonCaption(I,PMenuText8(PPointer8(@MAP.Pad734E)^)^[7],@P^);
+  10:DrawPressedFileMenuButtonCaption(I,PMenuText8(PPointer8(@MAP.Pad734E)^)^[8],@P^);
+  13:DrawPressedFileMenuButtonCaption(I,PMenuText8(PPointer8(@MAP.Pad734E)^)^[9],@P^);
+  15:DrawPressedFileMenuButtonCaption(I,PMenuText8(PPointer8(@MAP.Pad734E)^)^[10],@P^);
+  19:DrawPressedFileMenuButtonCaption(I,PMenuText8(PPointer8(@MAP.Pad734E)^)^[3],@P^);
+  17:DrawPressedFileMenuButtonCaption(I,PMenuText8(PPointer8(@MAP.Pad734E)^)^[4],@P^);
  end;
+{$ENDIF}
 end;
 
 procedure Proc8_073C;
 begin
 end;
 
+{ ADDRESS: ENGLISH 0x0008077e }
 { ADDRESS: MAIN 0x0008073c }
 procedure TDateimenue.DateimenuebildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 type
  TBytes=array[0..$4DF]of Byte;PBytes=^TBytes;TWords8=array[0..1]of Word;PWords8=^TWords8;
  PList8=^TBitmapList;PButton8=^TBitmapButton;begin
+{$IFDEF ENGLISH}
   if Button = mbLeft then
     if Proc8_02DA(X, Y, $1) then
     begin
       MAP.Pad6600[9] := $1;
-      Proc8_05A4($1, @PByte8(Pointer(Self))^);
-      TImage(POuter8(Self)^.F17C).Refresh;
-      SOUND.PlaySoundEffect(8);
-    end
-    else if Proc8_02DA(X, Y, $12) then
-    begin
-      MAP.Pad6600[9] := $12;
-      Proc8_05A4($11, @PByte8(Pointer(Self))^);
+      DrawPressedFileMenuButton($1, @PByte8(Pointer(Self))^);
       TImage(POuter8(Self)^.F17C).Refresh;
       SOUND.PlaySoundEffect(8);
     end
     else if Proc8_02DA(X, Y, $14) then
     begin
       MAP.Pad6600[9] := $14;
-      Proc8_05A4($13, @PByte8(Pointer(Self))^);
+      DrawPressedFileMenuButton($13, @PByte8(Pointer(Self))^);
       TImage(POuter8(Self)^.F17C).Refresh;
       SOUND.PlaySoundEffect(8);
     end
-    else if Proc8_02DA(X, Y, $10) then
+    else if Proc8_02DA(X, Y, $16) then
     begin
-      MAP.Pad6600[9] := $10;
-      Proc8_05A4($F, @PByte8(Pointer(Self))^);
+      MAP.Pad6600[9] := $16;
+      DrawPressedFileMenuButton($15, @PByte8(Pointer(Self))^);
+      TImage(POuter8(Self)^.F17C).Refresh;
+      SOUND.PlaySoundEffect(8);
+    end
+    else if Proc8_02DA(X, Y, $12) then
+    begin
+      MAP.Pad6600[9] := $12;
+      DrawPressedFileMenuButton($11, @PByte8(Pointer(Self))^);
       TImage(POuter8(Self)^.F17C).Refresh;
       SOUND.PlaySoundEffect(8);
     end
     else if Proc8_02DA(X, Y, $9) then
     begin
       MAP.Pad6600[9] := $9;
-      Proc8_05A4($8, @PByte8(Pointer(Self))^);
+      DrawPressedFileMenuButton($8, @PByte8(Pointer(Self))^);
       TImage(POuter8(Self)^.F17C).Refresh;
       SOUND.PlaySoundEffect(8);
     end
     else if Proc8_02DA(X, Y, $B) then
     begin
       MAP.Pad6600[9] := $B;
-      Proc8_05A4($A, @PByte8(Pointer(Self))^);
+      DrawPressedFileMenuButton($A, @PByte8(Pointer(Self))^);
       TImage(POuter8(Self)^.F17C).Refresh;
       SOUND.PlaySoundEffect(8);
     end
     else if Proc8_02DA(X, Y, $E) then
     begin
       MAP.Pad6600[9] := $E;
-      Proc8_05A4($D, @PByte8(Pointer(Self))^);
+      DrawPressedFileMenuButton($D, @PByte8(Pointer(Self))^);
+      TImage(POuter8(Self)^.F17C).Refresh;
+      SOUND.PlaySoundEffect(8);
+    end
+    else if Proc8_02DA(X, Y, $10) then
+    begin
+      MAP.Pad6600[9] := $10;
+      DrawPressedFileMenuButton($F, @PByte8(Pointer(Self))^);
       TImage(POuter8(Self)^.F17C).Refresh;
       SOUND.PlaySoundEffect(8);
     end
@@ -452,6 +498,71 @@ type
     or PButton8(@PBytes(Self)^[$3CA])^.HandleMouseDown(X, Y, POuter8(Self)^.F17C)
     or PButton8(@PBytes(Self)^[$2B4])^.HandleMouseDown(X, Y, POuter8(Self)^.F17C) then
     TImage(POuter8(Self)^.F17C).Refresh;
+{$ELSE}
+  if Button = mbLeft then
+    if Proc8_02DA(X, Y, $1) then
+    begin
+      MAP.Pad6600[9] := $1;
+      DrawPressedFileMenuButton($1, @PByte8(Pointer(Self))^);
+      TImage(POuter8(Self)^.F17C).Refresh;
+      SOUND.PlaySoundEffect(8);
+    end
+    else if Proc8_02DA(X, Y, $12) then
+    begin
+      MAP.Pad6600[9] := $12;
+      DrawPressedFileMenuButton($11, @PByte8(Pointer(Self))^);
+      TImage(POuter8(Self)^.F17C).Refresh;
+      SOUND.PlaySoundEffect(8);
+    end
+    else if Proc8_02DA(X, Y, $14) then
+    begin
+      MAP.Pad6600[9] := $14;
+      DrawPressedFileMenuButton($13, @PByte8(Pointer(Self))^);
+      TImage(POuter8(Self)^.F17C).Refresh;
+      SOUND.PlaySoundEffect(8);
+    end
+    else if Proc8_02DA(X, Y, $10) then
+    begin
+      MAP.Pad6600[9] := $10;
+      DrawPressedFileMenuButton($F, @PByte8(Pointer(Self))^);
+      TImage(POuter8(Self)^.F17C).Refresh;
+      SOUND.PlaySoundEffect(8);
+    end
+    else if Proc8_02DA(X, Y, $9) then
+    begin
+      MAP.Pad6600[9] := $9;
+      DrawPressedFileMenuButton($8, @PByte8(Pointer(Self))^);
+      TImage(POuter8(Self)^.F17C).Refresh;
+      SOUND.PlaySoundEffect(8);
+    end
+    else if Proc8_02DA(X, Y, $B) then
+    begin
+      MAP.Pad6600[9] := $B;
+      DrawPressedFileMenuButton($A, @PByte8(Pointer(Self))^);
+      TImage(POuter8(Self)^.F17C).Refresh;
+      SOUND.PlaySoundEffect(8);
+    end
+    else if Proc8_02DA(X, Y, $E) then
+    begin
+      MAP.Pad6600[9] := $E;
+      DrawPressedFileMenuButton($D, @PByte8(Pointer(Self))^);
+      TImage(POuter8(Self)^.F17C).Refresh;
+      SOUND.PlaySoundEffect(8);
+    end
+    else if Proc8_02DA(X, Y, 2) then
+    begin
+      MAP.Pad6600[9] := 2;
+      WinProcs.GetCursorPos(TPoint(MAP.P6046));
+      TPoint(MAP.P6046).X := TPoint(MAP.P6046).X - TForm(PPointer8(@MAP.Pad6600)^).Left;
+      TPoint(MAP.P6046).Y := TPoint(MAP.P6046).Y - TForm(PPointer8(@MAP.Pad6600)^).Top;
+      TForm(PPointer8(@MAP.Pad6600)^).ClientHeight := $10;
+    end;
+  if PList8(@PDate8(Self)^.Scroll)^.HandlePointerEvent(X, Y, Byte(Shift), POuter8(Self)^.F17C)
+    or SEG24.HandleTextInputPointer(X, Y, POuter8(Self)^.F17C, MAP.Pad6600[4], PBytes(Self)^[$180])
+    or PButton8(@PBytes(Self)^[$3CA])^.HandleMouseDown(X, Y, POuter8(Self)^.F17C)
+    or PButton8(@PBytes(Self)^[$2B4])^.HandleMouseDown(X, Y, POuter8(Self)^.F17C) then
+    TImage(POuter8(Self)^.F17C).Refresh;
+{$ENDIF}
 end;
 
 { ADDRESS: MAIN 0x000809ca }
@@ -475,16 +586,103 @@ procedure Proc8_0A4C;
 begin
 end;
 
+{ ADDRESS: ENGLISH 0x00080ac7 }
 { ADDRESS: MAIN 0x00080a4c }
 procedure TDateimenue.DateimenuebildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 type
  TBytes=array[0..$4DF]of Byte;PBytes=^TBytes;TWords8=array[0..1]of Word;PWords8=^TWords8;
  PList8=^TBitmapList;PButton8=^TBitmapButton;begin
+{$IFDEF ENGLISH}
   if Button = mbLeft then
   begin
     if MAP.Pad6600[9] = $1 then
     begin
-      Proc8_04D9($1, @PByte8(Pointer(Self))^);
+      RestoreFileMenuButton($1, @PByte8(Pointer(Self))^);
+      TImage(POuter8(Self)^.F17C).Refresh;
+      SOUND.PlaySoundEffect($A);
+      if Proc8_02DA(X, Y, $1) then
+      begin
+        TForm(PPointer8(@MAP.Pad6600)^).Hide;
+        SCHIRM.Proc4_24B7;
+      end;
+    end
+    else if MAP.Pad6600[9] = $14 then
+    begin
+      RestoreFileMenuButton($13, @PByte8(Pointer(Self))^);
+      TImage(POuter8(Self)^.F17C).Refresh;
+      SOUND.PlaySoundEffect($A);
+      if Proc8_02DA(X, Y, $14) then
+      begin
+        TForm(PPointer8(@MAP.Pad6600)^).Hide;
+        SCHIRM.Proc4_24B7;
+      end;
+    end
+    else if MAP.Pad6600[9] = $16 then
+    begin
+      RestoreFileMenuButton($15, @PByte8(Pointer(Self))^);
+      TImage(POuter8(Self)^.F17C).Refresh;
+      SOUND.PlaySoundEffect($A);
+      if Proc8_02DA(X, Y, $16) then
+      begin
+        TForm(PPointer8(@MAP.Pad6600)^).Hide;
+        SCHIRM.Proc4_24B7;
+      end;
+    end
+    else if MAP.Pad6600[9] = $12 then
+    begin
+      RestoreFileMenuButton($11, @PByte8(Pointer(Self))^);
+      TImage(POuter8(Self)^.F17C).Refresh;
+      SOUND.PlaySoundEffect($A);
+      if Proc8_02DA(X, Y, $12) then
+      begin
+        TForm(PPointer8(@MAP.Pad6600)^).Hide;
+        TForm(MAP.EndFormPtr).Show;
+      end;
+    end
+    else if MAP.Pad6600[9] = $9 then
+    begin
+      RestoreFileMenuButton($8, @PByte8(Pointer(Self))^);
+      TImage(POuter8(Self)^.F17C).Refresh;
+      SOUND.PlaySoundEffect($A);
+      if Proc8_02DA(X, Y, $9) then Proc8_0F27(PDate8(Pointer(Self))^);
+      MAP.Pad6600[8] := 0;
+    end
+    else if MAP.Pad6600[9] = $B then
+    begin
+      RestoreFileMenuButton($A, @PByte8(Pointer(Self))^);
+      TImage(POuter8(Self)^.F17C).Refresh;
+      SOUND.PlaySoundEffect($A);
+      if Proc8_02DA(X, Y, $B) then Proc8_0E03(PDateText8(Pointer(Self))^);
+      MAP.Pad6600[8] := 1;
+    end
+    else if MAP.Pad6600[9] = $E then
+    begin
+      RestoreFileMenuButton($D, @PByte8(Pointer(Self))^);
+      TImage(POuter8(Self)^.F17C).Refresh;
+      SOUND.PlaySoundEffect($A);
+      if Proc8_02DA(X, Y, $E) then DeleteSelectedMapFile(PDate8(Pointer(Self))^);
+    end
+    else if MAP.Pad6600[9] = $10 then
+    begin
+      RestoreFileMenuButton($F, @PByte8(Pointer(Self))^);
+      TImage(POuter8(Self)^.F17C).Refresh;
+      SOUND.PlaySoundEffect($A);
+      if Proc8_02DA(X, Y, $10) then DATEN.ReturnToStartMenu;
+    end
+    else if MAP.Pad6600[9] = 2 then
+      TForm(PPointer8(@MAP.Pad6600)^).ClientHeight :=
+        PMenuBounds8(@Data1812[$0])^[0].F06 + 1;
+    MAP.Pad6600[9] := 0;
+  end;
+  if PButton8(@PBytes(Self)^[$3CA])^.HandleMouseUp(X, Y, POuter8(Self)^.F17C)
+    or PButton8(@PBytes(Self)^[$2B4])^.HandleMouseUp(X, Y, POuter8(Self)^.F17C) then
+    TImage(POuter8(Self)^.F17C).Refresh;
+{$ELSE}
+  if Button = mbLeft then
+  begin
+    if MAP.Pad6600[9] = $1 then
+    begin
+      RestoreFileMenuButton($1, @PByte8(Pointer(Self))^);
       TImage(POuter8(Self)^.F17C).Refresh;
       SOUND.PlaySoundEffect($A);
       if Proc8_02DA(X, Y, $1) then
@@ -495,7 +693,7 @@ type
     end
     else if MAP.Pad6600[9] = $12 then
     begin
-      Proc8_04D9($11, @PByte8(Pointer(Self))^);
+      RestoreFileMenuButton($11, @PByte8(Pointer(Self))^);
       TImage(POuter8(Self)^.F17C).Refresh;
       SOUND.PlaySoundEffect($A);
       if Proc8_02DA(X, Y, $12) then
@@ -506,7 +704,7 @@ type
     end
     else if MAP.Pad6600[9] = $14 then
     begin
-      Proc8_04D9($13, @PByte8(Pointer(Self))^);
+      RestoreFileMenuButton($13, @PByte8(Pointer(Self))^);
       TImage(POuter8(Self)^.F17C).Refresh;
       SOUND.PlaySoundEffect($A);
       if Proc8_02DA(X, Y, $14) then
@@ -517,7 +715,7 @@ type
     end
     else if MAP.Pad6600[9] = $10 then
     begin
-      Proc8_04D9($F, @PByte8(Pointer(Self))^);
+      RestoreFileMenuButton($F, @PByte8(Pointer(Self))^);
       TImage(POuter8(Self)^.F17C).Refresh;
       SOUND.PlaySoundEffect($A);
       if Proc8_02DA(X, Y, $10) then
@@ -528,7 +726,7 @@ type
     end
     else if MAP.Pad6600[9] = $9 then
     begin
-      Proc8_04D9($8, @PByte8(Pointer(Self))^);
+      RestoreFileMenuButton($8, @PByte8(Pointer(Self))^);
       TImage(POuter8(Self)^.F17C).Refresh;
       SOUND.PlaySoundEffect($A);
       if Proc8_02DA(X, Y, $9) then Proc8_0F27(PDate8(Pointer(Self))^);
@@ -536,7 +734,7 @@ type
     end
     else if MAP.Pad6600[9] = $B then
     begin
-      Proc8_04D9($A, @PByte8(Pointer(Self))^);
+      RestoreFileMenuButton($A, @PByte8(Pointer(Self))^);
       TImage(POuter8(Self)^.F17C).Refresh;
       SOUND.PlaySoundEffect($A);
       if Proc8_02DA(X, Y, $B) then Proc8_0E03(PDateText8(Pointer(Self))^);
@@ -544,7 +742,7 @@ type
     end
     else if MAP.Pad6600[9] = $E then
     begin
-      Proc8_04D9($D, @PByte8(Pointer(Self))^);
+      RestoreFileMenuButton($D, @PByte8(Pointer(Self))^);
       TImage(POuter8(Self)^.F17C).Refresh;
       SOUND.PlaySoundEffect($A);
       if Proc8_02DA(X, Y, $E) then DATEN.ReturnToStartMenu;
@@ -557,6 +755,7 @@ type
   if PButton8(@PBytes(Self)^[$3CA])^.HandleMouseUp(X, Y, POuter8(Self)^.F17C)
     or PButton8(@PBytes(Self)^[$2B4])^.HandleMouseUp(X, Y, POuter8(Self)^.F17C) then
     TImage(POuter8(Self)^.F17C).Refresh;
+{$ENDIF}
 end;
 
 procedure Proc8_0CD3;
@@ -726,19 +925,34 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x000814bc }
 { ADDRESS: MAIN 0x000811f2 }
-procedure Proc8_11F2(P: POuter8);
+procedure DrawFileMenuCaptions(P: POuter8);
 begin
- Proc8_0460(8,PMenuText8(PPointer8(@MAP.Pad734E)^)^[7],@P^);
- Proc8_0460(10,PMenuText8(PPointer8(@MAP.Pad734E)^)^[8],@P^);
- Proc8_0460(13,PMenuText8(PPointer8(@MAP.Pad734E)^)^[9],@P^);
- Proc8_0460(15,PMenuText8(PPointer8(@MAP.Pad734E)^)^[10],@P^);
- Proc8_0460(19,PMenuText8(PPointer8(@MAP.Pad734E)^)^[3],@P^);
- Proc8_0460(17,PMenuText8(PPointer8(@MAP.Pad734E)^)^[4],@P^);
+{$IFDEF ENGLISH}
+ DrawFileMenuButtonCaption(8,PMenuText8(PPointer8(@MAP.Pad734E)^)^[7],@P^);
+ DrawFileMenuButtonCaption(10,PMenuText8(PPointer8(@MAP.Pad734E)^)^[8],@P^);
+ DrawFileMenuButtonCaption(13,PMenuText8(PPointer8(@MAP.Pad734E)^)^[24],@P^);
+ DrawFileMenuButtonCaption(15,PMenuText8(PPointer8(@MAP.Pad734E)^)^[9],@P^);
+ DrawFileMenuButtonCaption(17,PMenuText8(PPointer8(@MAP.Pad734E)^)^[10],@P^);
+ DrawFileMenuButtonCaption(21,PMenuText8(PPointer8(@MAP.Pad734E)^)^[3],@P^);
+ DrawFileMenuButtonCaption(19,PMenuText8(PPointer8(@MAP.Pad734E)^)^[4],@P^);
  DrawBitmapText(P^.F17C,1,PMenuBounds8(@Data1812[$0])^[2].F00,
   PMenuBounds8(@Data1812[$0])^[2].F02+1,
   PMenuBounds8(@Data1812[$0])^[2].F04-PMenuBounds8(@Data1812[$0])^[2].F00,
   1,1,PMenuText8(PPointer8(@MAP.Pad734E)^)^[6]);
+{$ELSE}
+ DrawFileMenuButtonCaption(8,PMenuText8(PPointer8(@MAP.Pad734E)^)^[7],@P^);
+ DrawFileMenuButtonCaption(10,PMenuText8(PPointer8(@MAP.Pad734E)^)^[8],@P^);
+ DrawFileMenuButtonCaption(13,PMenuText8(PPointer8(@MAP.Pad734E)^)^[9],@P^);
+ DrawFileMenuButtonCaption(15,PMenuText8(PPointer8(@MAP.Pad734E)^)^[10],@P^);
+ DrawFileMenuButtonCaption(19,PMenuText8(PPointer8(@MAP.Pad734E)^)^[3],@P^);
+ DrawFileMenuButtonCaption(17,PMenuText8(PPointer8(@MAP.Pad734E)^)^[4],@P^);
+ DrawBitmapText(P^.F17C,1,PMenuBounds8(@Data1812[$0])^[2].F00,
+  PMenuBounds8(@Data1812[$0])^[2].F02+1,
+  PMenuBounds8(@Data1812[$0])^[2].F04-PMenuBounds8(@Data1812[$0])^[2].F00,
+  1,1,PMenuText8(PPointer8(@MAP.Pad734E)^)^[6]);
+{$ENDIF}
 end;
 
 procedure Proc8_12BE;
@@ -766,7 +980,7 @@ begin
   DestDC:=TImage(POuter8(Self)^.F17C).Canvas.Handle;
   WinProcs.BitBlt(DestDC,0,0,TForm(PPointer8(@MAP.Pad6600)^).ClientWidth,
    TForm(PPointer8(@MAP.Pad6600)^).ClientHeight,SourceDC,0,0,$00CC0020);
-  Proc8_11F2(@POuter8(Self)^);
+  DrawFileMenuCaptions(@POuter8(Self)^);
   PNativeFileList(@PDate8(Self)^.Scroll)^.Initialize(
    @MAP.ShutdownObjects[4],9,10,15,97,46,96,108);
   PNativeFileListDownButton(@PBytes(Self)^[$3CA])^.Initialize(
@@ -819,10 +1033,61 @@ procedure Proc8_1572;
 begin
 end;
 
+{ ADDRESS: ENGLISH 0x00081852 }
 { ADDRESS: MAIN 0x00081572 }
 procedure TDateimenue.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 type
  TBytes=array[0..$4DF]of Byte;PBytes=^TBytes;PInt8=^Integer;begin
+{$IFDEF ENGLISH}
+  if SEG24.HandleTextInputKeyDown(Key, Byte(Shift), POuter8(Self)^.F17C, MAP.Pad6600[4], PBytes(Self)^[$180]) then
+    TImage(POuter8(Self)^.F17C).Refresh
+  else if (Shift = []) or (Shift = [ssShift]) then
+    case Key of
+      $1B, $20:
+        begin
+          Hide;
+          SCHIRM.Proc4_24B7;
+        end;
+      $0D:
+        begin
+          PBytes(Self)^[$18F] := 1;
+          PScrollVmt8(@PBytes(Self)^[$180])^.SetImage(POuter8(Self)^.F17C, @MAP.Pad6600[4]);
+          PScrollVmt8(@PBytes(Self)^[$180])^.Draw(POuter8(Self)^.F17C);
+        end;
+      $4C: Proc8_0F27(PDate8(Pointer(Self))^);
+      $53: Proc8_0E03(PDateText8(Pointer(Self))^);
+      $51:
+        begin
+          Hide;
+          TForm(MAP.EndFormPtr).Show;
+        end;
+      $44: DeleteSelectedMapFile(PDate8(Pointer(Self))^);
+      $4E: DATEN.ReturnToStartMenu;
+      $26:
+        with PDate8(PPointer8(@MAP.Pad6600)^)^.Scroll do
+          if Integer(Pad1B) > 1 then
+          begin
+            Dec(Pad1B);
+            if Integer(Pad1B) < Position then Dec(Position);
+            PScrollVmt8(@Pad0[0])^.Draw(POuter8(PPointer8(@MAP.Pad6600)^)^.F17C);
+          end;
+      $28:
+        with PDate8(PPointer8(@MAP.Pad6600)^)^.Scroll do
+          if Integer(Pad1B) < Count then
+          begin
+            Inc(Pad1B);
+            if Position + PInt8(@Pad0[$15])^ <= Integer(Pad1B) then Inc(Position);
+            PScrollVmt8(@Pad0[0])^.Draw(POuter8(PPointer8(@MAP.Pad6600)^)^.F17C);
+          end;
+    end
+  else if (Shift = [ssAlt]) and (Key = $73) then
+  begin
+    Key := $FF;
+    Hide;
+    SCHIRM.Proc4_24B7;
+  end;
+  TImage(POuter8(Self)^.F17C).Refresh;
+{$ELSE}
   if SEG24.HandleTextInputKeyDown(Key, Byte(Shift), POuter8(Self)^.F17C, MAP.Pad6600[4], PBytes(Self)^[$180]) then
     TImage(POuter8(Self)^.F17C).Refresh
   else if (Shift = []) or (Shift = [ssShift]) then
@@ -870,6 +1135,7 @@ type
     SCHIRM.Proc4_24B7;
   end;
   TImage(POuter8(Self)^.F17C).Refresh;
+{$ENDIF}
 end;
 {$IFDEF ENGLISH}
 {$F+}

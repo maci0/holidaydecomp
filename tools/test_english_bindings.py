@@ -31,10 +31,12 @@ def _english_datmenu_fixture():
                     shutil.copyfile(source, work / source.name)
         program = work / "ENGLISH.DPR"
         program.write_text(
-            "program English; {$F+}\nuses Forms, DATMENU, MAP, DATEN, ENDE, DataVal;\n"
+            "program English; {$F+}\nuses Forms, Controls, ExtCtrls, Graphics, DATMENU, MAP, DATEN, ENDE, DataVal;\n"
             "var Menu: TDate8; Captured: array[0..3] of Word;\n"
             " CommonSlots: array[0..8] of Word;\n"
             " BoundsSlots: array[0..8] of Word;\n"
+            " ConsumerSlots: array[0..7] of Word; MenuForm: TDateimenue; Key: Word;\n"
+            " ConsumerImage: TImage; ConsumerBitmap: TBitmap; ConsumerForm: TForm; ConsumerDC: Word;\n"
             "procedure CaptureBindings;\nbegin\n"
             " Captured[0] := Ofs(MAP.Pad64BE);\n"
             " Captured[1] := Ofs(MAP.TileAnchorA[$2C]);\n"
@@ -60,7 +62,27 @@ def _english_datmenu_fixture():
             " BoundsSlots[6] := Ofs(DATMENU.Data1812[DATEN.EndMenuBoundsOffset]);\n"
             " BoundsSlots[7] := DATEN.FileMenuBoundsCount;\n"
             " BoundsSlots[8] := SizeOf(DATMENU.TMenuBoundsRows8);\nend;\n"
-            "begin CaptureBindings; CaptureCommonTextBindings; CaptureBoundsBindings;\n"
+            "procedure CaptureConsumerBindings;\nbegin\n"
+            " ConsumerSlots[0] := Ofs(MAP.Pad734E);\n"
+            " ConsumerSlots[1] := Ofs(MAP.ShutdownObjects[1]);\n"
+            " ConsumerSlots[2] := Ofs(MAP.ShutdownObjects[3]);\n"
+            " ConsumerSlots[3] := Ofs(MAP.P6046);\n"
+            " ConsumerSlots[4] := Ofs(MAP.Pad6600);\n"
+            " ConsumerSlots[5] := Ofs(MAP.EndFormPtr);\n"
+            " ConsumerSlots[6] := Ofs(DATMENU.Data1812);\n"
+            " ConsumerSlots[7] := Ofs(MAP.P6046) + 2;\nend;\n"
+            "procedure CaptureConsumerSdkCalls;\nbegin\n"
+            " ConsumerDC := ConsumerImage.Canvas.Handle;\n"
+            " ConsumerDC := ConsumerBitmap.Canvas.Handle;\n"
+            " ConsumerImage.Refresh; ConsumerForm.Hide; ConsumerForm.Show;\n"
+            " ConsumerForm.ClientHeight := 16;\nend;\n"
+            "procedure RetainFileMenuConsumers;\nbegin\n"
+            " RestoreFileMenuButton(1, @Menu); DrawPressedFileMenuButton(1, @Menu); DrawFileMenuCaptions(@Menu);\n"
+            " MenuForm.DateimenuebildMouseDown(nil, mbLeft, [], 0, 0);\n"
+            " MenuForm.DateimenuebildMouseUp(nil, mbLeft, [], 0, 0);\n"
+            " MenuForm.FormKeyDown(nil, Key, []);\nend;\n"
+            "begin CaptureBindings; CaptureCommonTextBindings; CaptureBoundsBindings; CaptureConsumerBindings;\n"
+            " RetainFileMenuConsumers; CaptureConsumerSdkCalls;\n"
             " DeleteSelectedMapFile(Menu); InitializeCommonTextResources;\n"
             " ReleaseCommonTextResources; end.\n")
         config = load_config(root=ROOT, target="english")
@@ -398,6 +420,136 @@ class EnglishBindingTest(unittest.TestCase):
         self.assertEqual((base + size - end_menu, tail_size), (22, 42))
         self.assertEqual(actual[end_menu:end_menu + 64], english[0x18CA:0x190A])
         self.assertEqual(actual[end_menu:end_menu + 64], main[0x18BA:0x18FA])
+
+    @unittest.skipUnless(shutil.which("docker"), "Docker required for isolated native compilation")
+    def test_english_file_menu_consumers_compile_with_bound_operands(self):
+        import decompile
+        from capstone.x86 import X86_OP_IMM, X86_OP_MEM
+        from test_native_recovery import _far_ordinal_import_sites
+
+        image, symbols, scopes = _english_datmenu_fixture()
+        reference = decompile.Image(REFERENCES[1])
+        native_calls, actual_calls = internal_far_calls(reference.native), internal_far_calls(image.native)
+
+        def unique(name):
+            self.assertEqual(len(symbols.get(name, ())), 1, name)
+            return next(iter(symbols[name]))
+
+        def procedure_calls(name):
+            segment, entry = unique(name)
+            procedure = next(f for f in decompile.discover(image.segments[segment - 1]) if f.offset == entry)
+            return [target for (seg, site), target in sorted(actual_calls.items())
+                    if seg == segment and entry <= site < entry + procedure.size]
+
+        segment, entry = unique("CaptureConsumerBindings")
+        procedure = next(f for f in decompile.discover(image.segments[segment - 1]) if f.offset == entry)
+        captured = [i.operands[-1].imm for i in decompile.procedure_body(image.segments[segment - 1], procedure)
+                    if i.mnemonic == "mov" and len(i.operands) == 2 and i.operands[-1].type == X86_OP_IMM]
+        self.assertEqual(len(captured), 8)
+        captions, bitmap1, bitmap3, point, menu, end_form, bounds, point_y = captured
+        self.assertEqual(point_y, point + 2)
+        slots = {0x7B7A: captions, 0x56E0: bitmap1, 0x56E8: bitmap3,
+                 0x626A: point, 0x626C: point_y, 0x6824: menu, 0x682C: menu + 8,
+                 0x682D: menu + 9, 0x6836: end_form, 0x1812: bounds,
+                 0x1814: bounds + 2, 0x1816: bounds + 4, 0x1818: bounds + 6, 0x1822: bounds + 16, 0x1824: bounds + 18, 0x1826: bounds + 20}
+        # Identify private SDK targets with separate actual source operations.
+        # This establishes operation/target identity, not SDK body equality.
+        probes = procedure_calls("CaptureConsumerSdkCalls")
+        self.assertEqual(len(probes), 8)
+        self.assertEqual(probes[1], probes[3])
+        sdk_targets = dict(zip(((29, 0xE60), (30, 0x1F2E), (30, 0x56AC),
+                                (31, 0x22C6), (32, 0x56CE), (32, 0x56E1), (32, 0x2E58)),
+                               (probes[0], probes[1], probes[2], *probes[4:]), strict=True))
+        game_names = {(9, 0x327): "RestoreFileMenuRegionBackground", (9, 0x3E5): "DrawPressedFileMenuButtonCaption", (9, 0x460): "DrawFileMenuButtonCaption",
+                      (9, 0x4D9): "RestoreFileMenuButton", (9, 0x5C3): "DrawPressedFileMenuButton", (9, 0x3D8B): "PlaySoundEffect",
+                      (7, 0x353B): "DrawBitmapText", (26, 0x1C1B): "HandleTextInputPointer",
+                      (26, 0x19D7): "HandleTextInputKeyDown", (5, 0x24B7): "Proc4_24B7",
+                      (3, 0x3582): "ReturnToStartMenu", (9, 0xEEF): "Proc8_0E03",
+                      (9, 0x104E): "Proc8_0F27", (9, 0x110C): "DeleteSelectedMapFile"}
+        game_targets = {target: unique(name) for target, name in game_names.items()}
+        background_segment, background_entry = unique("RestoreFileMenuRegionBackground")
+        hit_target = (background_segment, background_entry - 77)
+        # The private near helper has no detailed-map symbol. Its complete
+        # 77-byte body precedes the named background routine, and its only
+        # direct callee is independently named PointWithinBounds.
+        native_hit = reference.segments[8].data[0x2DA:0x327]
+        actual_hit = image.segments[hit_target[0] - 1].data[hit_target[1]:background_entry]
+        hit_excluded = set()
+        for instruction in decompile.engine().disasm(native_hit, 0):
+            for operand in instruction.operands:
+                if operand.type == X86_OP_MEM and operand.mem.disp in slots:
+                    at = instruction.address + instruction.disp_offset
+                    self.assertEqual(int.from_bytes(actual_hit[at:at + 2], "little"), slots[operand.mem.disp])
+                    hit_excluded.update(range(at, at + 2))
+            if instruction.mnemonic == "lcall":
+                site = instruction.address
+                self.assertEqual(native_calls[9, 0x2DA + site], (7, 0x267F))
+                self.assertEqual(actual_calls[hit_target[0], hit_target[1] + site], unique("PointWithinBounds"))
+                hit_excluded.update(range(site + 1, site + 5))
+        self.assertEqual(bytes(b for i, b in enumerate(native_hit) if i not in hit_excluded),
+                         bytes(b for i, b in enumerate(actual_hit) if i not in hit_excluded))
+        retained = procedure_calls("RetainFileMenuConsumers")
+        self.assertEqual(len(retained), 6)
+        self.assertEqual(retained[:3], [unique(name) for name in ("RestoreFileMenuButton", "DrawPressedFileMenuButton", "DrawFileMenuCaptions")])
+        imports = [_far_ordinal_import_sites(item) for item in (reference, image)]
+        cases = ((0x4D9, 234, 101, 6, "RestoreFileMenuButton"), (0x5C3, 443, 186, 6, "DrawPressedFileMenuButton"),
+                 (0x14BC, 212, 85, 4, "DrawFileMenuCaptions"),
+                 (0x77E, 711, 249, 16, "TDateimenue.DateimenuebildMouseDown"),
+                 (0xAC7, 716, 252, 16, "TDateimenue.DateimenuebildMouseUp"),
+                 (0x1852, 492, 165, 14, "TDateimenue.FormKeyDown"))
+        metadata = load_metadata(ROOT)
+        inventory = {row["va"]: row for row in json.loads((ROOT / "src/english/function_structure.json").read_text())}
+        for (start, size, count, cleanup, name), (segment, entry) in zip(cases, retained, strict=True):
+            with self.subTest(procedure=name):
+                row = metadata["ENGLISH", 0x80000 + start]
+                self.assertEqual((row["file"], row["symbol"], row["size"]), ("src/main/DATMENU.PAS", name, size))
+                self.assertEqual(inventory[0x80000 + start]["size"], size)
+                native = reference.segments[8].data[start:start + size]
+                actual = image.segments[segment - 1].data[entry:entry + size]
+                before = list(decompile.engine().disasm(native, 0))
+                after = list(decompile.engine().disasm(actual, 0))
+                self.assertEqual(len(after), count)
+                self.assertEqual(sum(i.size for i in after), size)
+                self.assertEqual(actual[-4:], bytes((0xC9, 0xCA, cleanup, 0)))
+                self.assertEqual(actual[:4], native[:4])
+                excluded = set()
+                for original, rebuilt in zip(before, after, strict=True):
+                    self.assertEqual((original.address, original.size), (rebuilt.address, rebuilt.size))
+                    for operand in original.operands:
+                        if operand.type == X86_OP_MEM and (operand.mem.disp in slots or
+                                                          not operand.mem.base and not operand.mem.index):
+                            self.assertIn(operand.mem.disp, slots)
+                            at = original.address + original.disp_offset
+                            self.assertEqual(original.disp_size, 2)
+                            self.assertEqual(int.from_bytes(actual[at:at + 2], "little"), slots[operand.mem.disp])
+                            excluded.update(range(at, at + 2))
+                    if original.mnemonic == "mov" and original.op_str in {"di, 0x626a", "di, 0x6828"}:
+                        at = original.address + original.imm_offset
+                        expected = point if original.op_str == "di, 0x626a" else menu + 4
+                        self.assertEqual(int.from_bytes(actual[at:at + 2], "little"), expected)
+                        excluded.update(range(at, at + 2))
+                    if original.mnemonic == "call":
+                        self.assertEqual((start + original.operands[0].imm) & 0xFFFF, 0x2DA)
+                        self.assertEqual((segment, (entry + rebuilt.operands[0].imm) & 0xFFFF), hit_target)
+                        excluded.update(range(original.address + 1, original.address + 3))
+                    if original.mnemonic == "lcall" and len(original.operands) == 2:
+                        site = original.address
+                        native_target = native_calls.get((9, start + site))
+                        if native_target is not None:
+                            self.assertIn(native_target, game_targets | sdk_targets)
+                            expected = (game_targets | sdk_targets)[native_target]
+                            self.assertEqual(actual_calls[segment, entry + site], expected)
+                        else:
+                            expected = ("GDI", 34) if start == 0x5C3 else ("USER", 17)
+                            self.assertEqual(imports[0][8, start + site + 1], expected)
+                            self.assertEqual(imports[1][segment - 1, entry + site + 1], expected)
+                        excluded.update(range(site + 1, site + 5))
+                # Indirect dispatch operands and every receiver/field operation
+                # remain literal bytes. No virtual target or SDK verdict is inferred.
+                self.assertEqual([(i.address, i.bytes) for i in before if i.mnemonic == "lcall" and len(i.operands) == 1],
+                                 [(i.address, i.bytes) for i in after if i.mnemonic == "lcall" and len(i.operands) == 1])
+                self.assertEqual(bytes(b for i, b in enumerate(native) if i not in excluded),
+                                 bytes(b for i, b in enumerate(actual) if i not in excluded))
 
     def test_shared_numeric_bindings_cover_complete_bodies_and_resolved_calls(self):
         german, english = [NeImage.from_bytes(path, path.read_bytes()) for path in REFERENCES]

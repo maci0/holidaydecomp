@@ -52,7 +52,7 @@ pinned Delphi compiler. Its CLI-generated native inventory lives in
 src/english/function_structure.json. The shared source root includes src/main;
 49 control procedures bind to the existing SEG24.PAS definitions after checking
 their native spans and relocation mapping. These are source candidates with
-no English build or match verdict. The inventory also contains SDK candidates;
+no production English build or match verdict. The inventory also contains SDK candidates;
 their enumeration is not SDK implementation recovery or reversing progress.
 
 Eight additional GFX arithmetic and coordinate helpers have complete reviewed
@@ -97,14 +97,27 @@ inside TileAnchorA; no new allocation or original storage-owner claim is added.
 The conditional file-menu bounds producer supplies all 21 German rows and 23
 English rows while preserving its existing owner and the adjacent end-menu
 table. The [storage contract](data-ownership.md#variant-menu-bounds) records the
-complete extents and compiler checks. The English callbacks remain unwired.
+complete extents and compiler checks.
+
+The English mouse-down, mouse-up and key-down variants now connect the delete
+control and D shortcut to DeleteSelectedMapFile. The same change updates normal,
+pressed and initial caption rendering: delete uses caption 24, return-to-start
+moves to region 16, and the remaining pressed/released regions follow the
+English table. Dragging, initialization, hiding and published RTTI names retain
+their existing source. All six complete compiled bodies, 2808 bytes in total,
+are checked with independent data captures and explicit direct-call and import
+bindings. Virtual-call operands and receiver fields remain unmasked; downstream
+VMT provider bodies are unverified. The private 77-byte region hit test is
+checked in full too. These are isolated source checks, not production placement
+or raw byte verdicts.
 
 The directory writer proves a string[144] view, while the language and file-menu
 slots have independently checked counterparts in the existing declarations.
 Their address shifts differ by object. This establishes source-view roles,
 not a completed English data layout or recovered original allocation owners.
-English callback variants, program grouping and production placement remain
-incomplete; the compiler fixture calls the deletion routine directly.
+English program grouping and production placement remain incomplete; the
+compiler fixture retains the event and drawing paths without adding production
+retention calls.
 
 ## Stock library providers
 
