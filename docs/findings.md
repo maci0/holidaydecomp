@@ -25257,3 +25257,46 @@ status, forms and documentation checks also pass. The raw and packaged
 executable hashes remain unchanged. The check verifies the stock-packaged
 image's 831 selector bindings and confines all 47 differing logical data
 bytes to chain links; it does not claim literal equality or a new match score.
+
+## Bitmap control activation base and VMT serialization (2026-12-03)
+
+The inherited activation slot explains eleven of the previously remaining
+47 logical data-byte differences. A Pascal-only probe puts the existing
+geometry fields, enabled byte and Activate method in TBitmapControlBase,
+with TBitmapControl inheriting them and declaring the other four virtual
+slots. The VMT pointer stays at instance offset 9, activation stays at slot 0,
+and every descendant layout and slot provider remains unchanged. The existing
+seven-byte implementation at 24:00B3 moves to the base without adding code,
+storage, constructor calls or runtime retention roots. Its name and symbol
+are updated through the managed function writer; the generator, provider
+inventory and fresh-map checks use the same identity.
+
+The isolated State and Base name variants both leave 36 differing logical
+data bytes. The promoted build reproduces that result. All 25 game-bearing
+payloads total 427359 literal bytes, and all 569 raw relocation records still
+match the reference. All 831 data selector bindings and the remaining import
+fixup agree. Every one of the 34 code payloads and raw code relocation tables
+is also unchanged from the prior canonical build, including the stock SDK.
+The improvement is in data serialization.
+
+Raw image SHA-256 is
+741f5d9e02e5806545256a7bc19d836c9b26841514d0f19296d4299ef3a95cee;
+stock-packaged image SHA-256 is
+98d21d2b2aa6beb8101f3d483bf0c82ddca7e909b5d53d0b1253e480d1537a29.
+The packaged size remains 672912 bytes. Window-16 overlap rises from
+669918 to 669998 of 672992 reference bytes, displayed as 99.56 percent.
+Same-offset agreement remains 93957 bytes. Complete-file equality is false.
+These are content-window measurements, not function recovery percentages.
+
+This is a supported reconstruction hierarchy, not a recovered original
+base-type name. Delphi 1 rejects abstract methods on these legacy objects;
+the accepted base uses the existing implementation. No SDK code was reversed
+or patched. The regression limit is tightened from 47 to 36 chain bytes.
+Probe inputs, failed abstract variant, source patch, maps, byte comparisons
+and provider checks remain under .scratch/vmt-chain-order/.
+
+Final make check runs 465 tests in 368.297 seconds, with 464 passing and one
+existing skip. Ruff, metadata freshness, status, forms and documentation
+checks pass. The fresh-map tests retain all 109 VMT headers, all 699 method
+providers and the complete native game payload and relocation assertions.
+The full-check log and comparison receipts remain local beside the probes.

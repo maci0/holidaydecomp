@@ -543,7 +543,7 @@ def _linked_symbols():
                ('procedure', 'TBitmapToggle.ClearSelection'),
                ('procedure', 'TTextInput.Draw'), ('procedure', 'TBitmapList.Draw'),
                ('procedure', 'TBitmapList.OnSelectionChange')]
-    methods += [('procedure', name) for name in ('TBitmapControl.Activate', 'TBitmapControl.Enable',
+    methods += [('procedure', name) for name in ('TBitmapControlBase.Activate', 'TBitmapControl.Enable',
                                                'TBitmapControl.Disable', 'TBitmapPercentIndicator.Draw', 'TBitmapControl.RestoreBackground')]
     for kind, name in methods:
         declaration = source.index(f'{kind} {name}', implementation)
@@ -1736,7 +1736,7 @@ class NativeRecoveryTest(unittest.TestCase):
             0x326E: ('GELDMENU.TFinanceValueToggle.Activate', *standard,
                      'DATEN.TAlternateToggleCallbacks.Draw', restore,
                      'DATEN.TAlternateToggleCallbacks.OnStateChange'),
-            0x1492: ('SEG24.TBitmapControl.Activate', *standard, 'DATEN.TLabelCallbacks.Draw', restore),
+            0x1492: ('SEG24.TBitmapControlBase.Activate', *standard, 'DATEN.TLabelCallbacks.Draw', restore),
         }
         for address, names in providers.items():
             self.assertEqual(rebuilt.segments[data_owner].at(tables[address], 8),
@@ -2232,7 +2232,7 @@ class NativeRecoveryTest(unittest.TestCase):
         differences = {offset for offset, (expected, actual) in
                        enumerate(zip(native.data_segment().data, data.data)) if expected != actual}
         self.assertLessEqual(differences, chain_bytes)
-        self.assertLessEqual(len(differences), 47)
+        self.assertLessEqual(len(differences), 36)
 
     def test_finance_mode_tables_share_native_pool_storage(self) -> None:
         import decompile
@@ -3896,7 +3896,7 @@ class NativeRecoveryTest(unittest.TestCase):
 
         self.assertEqual(_table_targets(native, 0x3E4E, 5),
                          [(24, offset) for offset in (0x00B3, 0x00BA, 0x00E4, 0x01DC, 0x011D)])
-        names = ('TBitmapControl.Activate', 'TBitmapControl.Enable', 'TBitmapControl.Disable',
+        names = ('TBitmapControlBase.Activate', 'TBitmapControl.Enable', 'TBitmapControl.Disable',
                  'TBitmapPercentIndicator.Draw', 'TBitmapControl.RestoreBackground')
         self.assertEqual(_table_targets(rebuilt, vmt, 5), [symbols[f'SEG24.{name}'] for name in names])
         native_calls = decompile.internal_call_address_targets(native)

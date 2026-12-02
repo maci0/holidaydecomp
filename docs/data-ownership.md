@@ -352,7 +352,7 @@ menu table. No storage or retention-only runtime call is added.
 ## Remaining selector-chain serialization
 
 Both reference and current stock-packaged build contain 19074 initialized
-logical data bytes. Exactly 47 bytes differ, all inside the two-byte links of internal selector
+logical data bytes. Exactly 36 bytes differ, all inside the two-byte links of internal selector
 relocation chains. All 15 selector chains address the same sites and resolve
 those sites to the same target segments. Only the ordering of the chains for
 one-based target segments 3 and 25 differs; those chains contain 254 and 338
@@ -370,10 +370,34 @@ is promoted: all but one game code payload then differ.
 
 The initialized-data integration check now requires every packaged data byte
 difference to be inside an internal selector-chain link, with all 831
-site-to-segment bindings identical and no more than the current 47 differing
+site-to-segment bindings identical and no more than the current 36 differing
 bytes. The raw linker output still uses far-pointer fixups before stock
 W8LOSS conversion; it is not checked as if it already contained selector chains.
 Local input hashes,
 chain-site comparisons and rejected build receipts remain under
 `.scratch/vmt-chain-order/`. Source ownership and initialization dependencies
 remain under investigation; postlink chain rewriting is not a source reproduction.
+
+
+## Activation base and native VMT fixup order
+
+TBitmapControlBase owns the four geometry words, enabled byte and existing
+Activate method. TBitmapControl inherits these and declares Enable, Disable,
+Draw and RestoreBackground. The VMT pointer remains at instance offset 9,
+Activate remains slot 0, and all descendant field and method-slot offsets stay
+unchanged. The seven-byte method at 24:00B3 is now bound to
+TBitmapControlBase.Activate through the managed function store.
+
+This inheritance split changes the compiler's VMT fixup ordering without
+adding code, initialized data, a constructor call or a retention root.
+Logical data differences fall from 47 to 36 bytes, all still selector-chain
+links. All 831 selector bindings and the remaining import fixup agree with
+the reference. All 25 game-bearing payloads and their 569 raw relocation
+records remain literally equal. Native table headers and 699 slot providers
+remain covered by the integration checks.
+
+This is a reconstruction hierarchy supported by layout and emitted bytes,
+not a recovered original base-type name. An abstract legacy-object method
+was rejected by Delphi 1, so the base owns the existing empty implementation;
+no replacement method or wrapper was introduced. The remaining chain-order
+differences are not fixed by this change. Whole-file equality remains false.

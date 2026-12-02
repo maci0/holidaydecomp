@@ -277,7 +277,7 @@ CONTROL_VMTS = {
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
     )),
     0x14AE: ('StartTextInputVMT', 275, (
-        'SEG24.TBitmapControl.Activate', 'SEG24.TBitmapControl.Enable',
+        'SEG24.TBitmapControlBase.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TTextInputCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground',
     )),
@@ -593,7 +593,7 @@ CONTROL_VMTS = {
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.OnStateChange',
     )),
     0x3E4E: ('ProgressPercentIndicatorVMT', 23, (
-        'SEG24.TBitmapControl.Activate', 'SEG24.TBitmapControl.Enable',
+        'SEG24.TBitmapControlBase.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'SEG24.TBitmapPercentIndicator.Draw',
         'SEG24.TBitmapControl.RestoreBackground',
     )),
@@ -607,7 +607,7 @@ CONTROL_VMTS = {
         'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange')),
     0x1492: ('LabelVMT2', 271, (
-        'SEG24.TBitmapControl.Activate', 'SEG24.TBitmapControl.Enable',
+        'SEG24.TBitmapControlBase.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TLabelCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground')),
     0x150A: ('CompassVMT4', 280, (

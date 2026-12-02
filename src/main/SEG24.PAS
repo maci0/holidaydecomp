@@ -19,7 +19,7 @@ type
     `mov di, [es:di + 9]`, and a pointer to an array type compiles far (round 252). }
   { A Turbo Pascal `object` with virtual methods: the instance carries a NEAR VMT offset
     at its start, the VMT lives in the data segment, and a virtual call compiles to
-    `mov di, [es:di + 9]` then `lcall [di + slot]` â exactly the target's pair (round 259). }
+    `mov di, [es:di + 9]` then `lcall [di + slot]`, exactly the target's pair (round 259). }
   TDispatch = object
     procedure Call(Second, First: Word; P: Pointer); virtual;
     procedure Slot2(Second, First: Word; P: Pointer); virtual;
@@ -149,10 +149,12 @@ type
   PBitmapReference = ^TBitmap;
   { Owning types: direct construction follows reviewed VMT providers per family. }
   POwnedBitmapReference = ^TBitmap;
-  TBitmapControl = object
+  TBitmapControlBase = object
    Top,Left,Width,Height:Integer;
    Enabled:Byte;
     procedure Activate; virtual;
+  end;
+  TBitmapControl = object(TBitmapControlBase)
     procedure Enable(C:Pointer); virtual;
     procedure Disable(C:Pointer;var Back:TBitmap); virtual;
     procedure Draw(C:Pointer); virtual;
@@ -759,7 +761,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x001800b3 }
-procedure TBitmapControl.Activate;
+procedure TBitmapControlBase.Activate;
 begin end;
 
 { ADDRESS: MAIN 0x001800ba }
