@@ -117,7 +117,10 @@ Their address shifts differ by object. This establishes source-view roles,
 not a completed English data layout or recovered original allocation owners.
 English program grouping and production placement remain incomplete; the
 compiler fixture retains the event and drawing paths without adding production
-retention calls.
+retention calls. The separate [English form model](forms.md) and resource directive
+now reproduce all 23 linked form streams and the application icon in an isolated
+actual-program compilation. Other English code/data and complete NE resource
+layout remain outside that result.
 
 ## Stock library providers
 

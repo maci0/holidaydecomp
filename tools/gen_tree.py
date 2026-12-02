@@ -172,7 +172,11 @@ program HOLIDAY;
   DATAVAL supplies the initialized game-data backing; no retention loaders run.
   Delphi 1 requires the uses list to fit its source line limit. }}
 {uses}
+{{$IFDEF ENGLISH}}
+{{$R HOLIDAYE.RES}}
+{{$ELSE}}
 {{$R *.RES}}
+{{$ENDIF}}
 
 {formvars}
 begin

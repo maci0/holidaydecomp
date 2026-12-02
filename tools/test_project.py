@@ -67,8 +67,10 @@ class TestProject(unittest.TestCase):
             shutil.copy(ROOT / "Makefile", root / "Makefile")
             (root / "tools").mkdir()
             names = ("src/main/START.PAS", "src/main/HOLIDAY.DPR", "src/main/forms/TStartform.DFM",
-                     "src/main/forms/layouts.json", "rebrew-functions.toml", "STATUS.md")
-            for name in (*names, "src/main/DATAVAL.PAS", "build/cache.bin", ".scratch/probe.pas"):
+                     "src/main/forms/layouts.json", "src/english/forms/TStartform.DFM",
+                     "src/english/forms/layouts.json", "rebrew-functions.toml", "STATUS.md")
+            for name in (*names, "src/main/DATAVAL.PAS", "src/main/HOLIDAY.RES", "src/main/HOLIDAYE.RES",
+                         "build/cache.bin", ".scratch/probe.pas"):
                 path = root / name
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text("fixture\n")
@@ -77,6 +79,8 @@ class TestProject(unittest.TestCase):
             for name in names:
                 self.assertEqual((root / name).read_text(), "fixture\n")
             self.assertFalse((root / "src/main/DATAVAL.PAS").exists())
+            self.assertFalse((root / "src/main/HOLIDAY.RES").exists())
+            self.assertFalse((root / "src/main/HOLIDAYE.RES").exists())
             self.assertFalse((root / "build").exists())
             self.assertFalse((root / ".scratch").exists())
 
@@ -141,10 +145,12 @@ class TestProject(unittest.TestCase):
         tracked = set(subprocess.check_output(["git", "ls-files"], cwd=ROOT, text=True).splitlines())
         for path in gen_status.source_paths():
             self.assertIn(path.relative_to(ROOT).as_posix(), tracked)
-        self.assertIn("src/main/forms/layouts.json", tracked)
-        for path in (ROOT / "src/main/forms").glob("*.DFM"):
-            self.assertIn(path.relative_to(ROOT).as_posix(), tracked)
-        forbidden = {"src/main/DATAVAL.PAS", "src/main/POOLS.PAS", "src/main/TABLES.PAS", "src/main/HOLIDAY.RES", "original/holiday.exe"}
+        for target in ("main", "english"):
+            self.assertIn(f"src/{target}/forms/layouts.json", tracked)
+            for path in (ROOT / f"src/{target}/forms").glob("*.DFM"):
+                self.assertIn(path.relative_to(ROOT).as_posix(), tracked)
+        forbidden = {"src/main/DATAVAL.PAS", "src/main/POOLS.PAS", "src/main/TABLES.PAS",
+                     "src/main/HOLIDAY.RES", "src/main/HOLIDAYE.RES", "original/holiday.exe", "original/holiday_en.exe"}
         self.assertFalse(tracked & forbidden)
         result = subprocess.run(["git", "check-ignore", *sorted(forbidden)], cwd=ROOT, capture_output=True, text=True, check=True)
         self.assertEqual(set(result.stdout.splitlines()), forbidden)

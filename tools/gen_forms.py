@@ -6,9 +6,11 @@ import argparse
 import copy
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 
+from rebrew.config import load_config
 from rebrew.formats import dfm
 from rebrew.formats.win16_res import encode_resource
 from rebrew.metadata.functions import load_metadata
@@ -18,6 +20,10 @@ import gen_tree
 ROOT = Path(__file__).resolve().parent.parent
 DIRECTORY = ROOT / "src/main/forms"
 MODEL = DIRECTORY / "layouts.json"
+
+
+def form_directory(target: str = "main") -> Path:
+    return DIRECTORY if target == "main" else ROOT / "src" / target / "forms"
 
 
 def unit_for_form(cls: str) -> str:
@@ -70,24 +76,36 @@ def forms_from_model(data: dict) -> list[dfm.Component]:
     return forms
 
 
-def load_forms(path: Path = MODEL) -> list[dfm.Component]:
+def load_forms(path: Path | None = None, *, target: str = "main") -> list[dfm.Component]:
+    if path is None:
+        path = MODEL if target == "main" else form_directory(target) / "layouts.json"
     return forms_from_model(json.loads(path.read_text()))
 
 
-def render_index(forms: list[dfm.Component]) -> str:
+def render_index(forms: list[dfm.Component], *, target: str = "main", directory: Path | None = None) -> str:
+    config = load_config(root=ROOT, target=target)
+    directory = directory or form_directory(target)
+    module = config.module
+
+    def link(path: Path) -> str:
+        return Path(os.path.relpath(path, directory)).as_posix()
+
     metadata = load_metadata(ROOT)
     bindings = {row.get("name", "").casefold(): (va, row.get("file"))
-                for (module, va), row in metadata.items() if module == "MAIN"}
+                for (owner, va), row in metadata.items() if owner == module}
+    resource_name = "HOLIDAY.RES" if target == "main" else "HOLIDAYE.RES"
+    build_command = ("make generate" if target == "main" else
+                     "uv run --frozen python tools/gen_forms.py --target english --resource src/main/HOLIDAYE.RES")
     lines = ["# Form sources", "",
              "`layouts.json` is the editable form model; the `.DFM` files are generated text snapshots.",
-             "Run `make forms` after editing the model. `make generate` compiles these layouts into local `HOLIDAY.RES`.",
+             f"Run `make forms` after editing the model. `{build_command}` compiles these layouts into local `{resource_name}`.",
              "No artwork or raw binary properties are stored here; local resource builds restore reference assets.",
              "Layouts describe component geometry, properties and event wiring; they do not implement the callbacks.", "",
-             "See [form reconstruction](../../../docs/forms.md) for the build and evidence boundaries.", "",
+             f"See [form reconstruction]({link(ROOT / 'docs/forms.md')}) for the build and evidence boundaries.", "",
              "| Form | Pascal unit | Components | Events |", "| --- | --- | ---: | ---: |"]
     for root in forms:
         unit = unit_for_form(root.cls)
-        lines.append(f"| [{root.cls}]({root.cls}.DFM) | [{unit}.PAS](../{unit}.PAS) | "
+        lines.append(f"| [{root.cls}]({root.cls}.DFM) | [{unit}.PAS]({link(ROOT / 'src/main' / (unit + '.PAS'))}) | "
                      f"{len(list(root.walk())) - 1} | {sum(len(node.events()) for node in root.walk())} |")
     for root in forms:
         lines += ["", f"## {root.cls}", "", "| Component | Event | Handler | Native address |",
@@ -95,15 +113,16 @@ def render_index(forms: list[dfm.Component]) -> str:
         for node in root.walk():
             for event, method in node.events():
                 va, file = bindings.get(f"{root.cls}.{method}".casefold(), (None, None))
-                address = f"`{va >> 16}:0x{va & 0xffff:04X}` / `MAIN.0x{va:08x}`" if va is not None else "not bound"
-                handler = f"[{method}](../{Path(file).name})" if file else f"`{method}`"
+                address = f"`{va >> 16}:0x{va & 0xffff:04X}` / `{module}.0x{va:08x}`" if va is not None else "not bound"
+                handler = f"[{method}]({link(ROOT / file)})" if file else f"`{method}`"
                 lines.append(f"| `{node.name}` | `{event}` | {handler} | {address} |")
     return "\n".join(lines) + "\n"
 
 
-def snapshots(forms: list[dfm.Component]) -> dict[Path, str]:
-    return {**{DIRECTORY / f"{form.cls}.DFM": dfm.render(form) for form in forms},
-            DIRECTORY / "README.md": render_index(forms)}
+def snapshots(forms: list[dfm.Component], *, target: str = "main", directory: Path | None = None) -> dict[Path, str]:
+    directory = directory or form_directory(target)
+    return {**{directory / f"{form.cls}.DFM": dfm.render(form) for form in forms},
+            directory / "README.md": render_index(forms, target=target, directory=directory)}
 
 
 def recover_icon(data: bytes, first_form: int) -> tuple[bytes, bytes] | None:
@@ -173,26 +192,32 @@ def resource(forms: list[dfm.Component], reference: bytes | None = None) -> byte
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--target", choices=("main", "english"), default="main")
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--resource", type=Path, help="write local compiled form resources")
     parser.add_argument("--import-reference", action="store_true", help="explicitly import layouts, omitting binary properties")
     parser.add_argument("--force", action="store_true", help="replace an existing model during import")
     args = parser.parse_args()
+    if args.check and args.resource:
+        parser.error("--check excludes --resource")
+    config = load_config(root=ROOT, target=args.target)
+    directory = form_directory(args.target)
+    model = MODEL if args.target == "main" else directory / "layouts.json"
     if args.import_reference:
         if args.check or args.resource:
             parser.error("--import-reference excludes --check and --resource")
-        if MODEL.exists() and not args.force:
+        if model.exists() and not args.force:
             parser.error("form model already exists; --force is required to replace source edits")
-        data = (ROOT / "original/holiday.exe").read_bytes()
+        data = config.target_binary.read_bytes()
         omitted = []
         rows = [import_node(root, omitted, root.cls) for _, root, _ in dfm.parse_forms(data)]
         value = {"format": 1, "reference_sha256": hashlib.sha256(data).hexdigest(),
                  "omitted_binary_properties": omitted, "forms": rows}
         forms_from_model(value)
-        DIRECTORY.mkdir(parents=True, exist_ok=True)
-        MODEL.write_text(json.dumps(value, indent=2) + "\n")
-    forms = load_forms()
-    files = snapshots(forms)
+        directory.mkdir(parents=True, exist_ok=True)
+        model.write_text(json.dumps(value, indent=2) + "\n")
+    forms = load_forms(model)
+    files = snapshots(forms, target=args.target)
     if args.check:
         stale = [p.name for p, text in files.items() if not p.exists() or p.read_text() != text]
         if stale:
@@ -204,10 +229,8 @@ def main() -> int:
             path.write_text(text)
         print(f"Rendered {len(forms)} tracked form layouts")
     if args.resource:
-        if args.check:
-            parser.error("--check excludes --resource")
         args.resource.parent.mkdir(parents=True, exist_ok=True)
-        args.resource.write_bytes(resource(forms, (ROOT / "original/holiday.exe").read_bytes()))
+        args.resource.write_bytes(resource(forms, config.target_binary.read_bytes()))
         print(f"Packed {len(forms)} form resources into {args.resource}")
     return 0
 

@@ -1,6 +1,7 @@
 """Check the native evidence behind shared English control source bindings."""
 from pathlib import Path
 import functools
+import hashlib
 import json
 import re
 import shutil
@@ -550,6 +551,53 @@ class EnglishBindingTest(unittest.TestCase):
                                  [(i.address, i.bytes) for i in after if i.mnemonic == "lcall" and len(i.operands) == 1])
                 self.assertEqual(bytes(b for i, b in enumerate(native) if i not in excluded),
                                  bytes(b for i, b in enumerate(actual) if i not in excluded))
+
+    @unittest.skipUnless(shutil.which("docker"), "Docker required for isolated native compilation")
+    def test_actual_english_program_links_complete_native_form_streams(self):
+        from rebrew.compiler.delphi16 import compile_ne
+        from rebrew.config import load_config
+        from rebrew.formats import dfm
+        from proj_lock import locked
+        import gen_forms
+
+        reference = REFERENCES[1].read_bytes()
+        expected = dfm.parse_forms(reference)
+        self.assertEqual(len(expected), 23)
+        with tempfile.TemporaryDirectory(dir=ROOT / ".scratch") as temporary:
+            work = Path(temporary)
+            with locked(ROOT, quiet=True):
+                sources = [source for source in (ROOT / "src/main").iterdir()
+                           if source.suffix.upper() in {".PAS", ".INC", ".DPR", ".RES"}]
+                protected = [ROOT / "src/main/forms/layouts.json", *sources]
+                before = {source: hashlib.sha256(source.read_bytes()).hexdigest() for source in protected}
+                for source in sources:
+                    shutil.copyfile(source, work / source.name)
+                forms = gen_forms.forms_from_model(json.loads((ROOT / "src/english/forms/layouts.json").read_text()))
+                config = load_config(root=ROOT, target="english")
+            self.assertEqual(config.compiler_profile, "delphi-1.0")
+            self.assertIn("-DENGLISH", config.cflags.split())
+            # The shared production DPR selects this temporary English resource.
+            # The canonical MAIN model and every source-owned RES remain untouched.
+            (work / "HOLIDAYE.RES").write_bytes(gen_forms.resource(forms, reference))
+            result = compile_ne(work / "HOLIDAY.DPR", workdir=work / "compiler", timeout=config.compile_timeout,
+                                extra_args=[*config.cflags.split(), "-GS", "-GD"], map_file=True)
+            compiled = result.exe_path.read_bytes()
+            with locked(ROOT, quiet=True):
+                self.assertEqual({source: hashlib.sha256(source.read_bytes()).hexdigest() for source in protected}, before)
+        actual = dfm.parse_forms(compiled)
+        self.assertEqual(len(actual), 23)
+        self.assertEqual([(form.cls, form.name) for _, form, _ in actual],
+                         [(form.cls, form.name) for _, form, _ in expected])
+        for (native_start, native_form, native_end), (start, form, end) in zip(expected, actual, strict=True):
+            with self.subTest(form=form.cls):
+                self.assertEqual(compiled[start:end], reference[native_start:native_end])
+                self.assertEqual(compiled[start:end], b"TPF0" + dfm.encode(form))
+                self.assertEqual(dfm.encode(form), dfm.encode(native_form))
+        expected_icon = gen_forms.recover_icon(reference, expected[0][0])
+        self.assertIsNotNone(expected_icon)
+        self.assertEqual(gen_forms.recover_icon(compiled, actual[0][0]), expected_icon)
+        # These checks cover whole linked form streams and the application icon,
+        # not the complete NE resource table, SDK resources or whole executable.
 
     def test_shared_numeric_bindings_cover_complete_bodies_and_resolved_calls(self):
         german, english = [NeImage.from_bytes(path, path.read_bytes()) for path in REFERENCES]

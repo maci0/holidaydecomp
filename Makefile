@@ -9,6 +9,7 @@ check:
 	$(UV) run --frozen python tools/gen_rebrew_functions.py --check
 	$(UV) run --frozen python tools/gen_status.py --check
 	$(UV) run --frozen python tools/gen_forms.py --check
+	$(UV) run --frozen python tools/gen_forms.py --target english --check
 	$(UV) run --frozen python tools/gen_docs_index.py --check
 
 generate:
@@ -22,6 +23,7 @@ generate:
 
 forms:
 	$(UV) run --frozen python tools/gen_forms.py
+	$(UV) run --frozen python tools/gen_forms.py --target english
 
 docs:
 	$(UV) run --frozen python tools/gen_docs_index.py
@@ -50,5 +52,5 @@ compare:
 clean:
 	rm -rf build bin output dist .scratch .rebrew .ruff_cache .pytest_cache
 	find tools -type d -name __pycache__ -prune -exec rm -rf {} +
-	rm -rf src/main/HOLIDAY.RES src/main/.gen_tree_files
+	rm -rf src/main/HOLIDAY.RES src/main/HOLIDAYE.RES src/main/.gen_tree_files
 	rm -f src/main/DATAVAL.PAS src/main/POOLS.PAS src/main/TABLES.PAS

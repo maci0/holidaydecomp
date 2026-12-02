@@ -44,4 +44,5 @@ rebrew-*.toml.lock
 *.map
 *.MAP
 !src/main/forms/*.DFM
+!src/english/forms/*.DFM
 /.obsidian/
