@@ -133,7 +133,7 @@ var
 
 implementation
 
-uses BACKGROU, DUMMY, GFX, DARSTELL, EREIGN, OBJEKT, SOUND, MAP, DataVal, WinProcs;
+uses EREIGN, BACKGROU, DUMMY, GFX, DARSTELL, OBJEKT, SOUND, MAP, DataVal, WinProcs;
 
 { ADDRESS: MAIN 0x00110002 }
 procedure Proc17_0002;

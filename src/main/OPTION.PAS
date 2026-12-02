@@ -247,7 +247,7 @@ type
 
 implementation
 
-uses BAUFEN, DATWIN, GFX, HIGHSCOR, ANIM, SOUND, DataVal, MAP, WinProcs, WinTypes;
+uses SCHLUSS, BAUFEN, DATWIN, GFX, HIGHSCOR, ANIM, SOUND, DataVal, MAP, WinProcs, WinTypes;
 
 procedure TDispatch.Slot1;
 begin

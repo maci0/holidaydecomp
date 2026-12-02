@@ -123,7 +123,7 @@ type
 
 implementation
 
-uses MAP, DataVal, DATEN, DATWIN, GFX, DARSTELL, SOUND, WinProcs, WinTypes, BACKGROU, MMSystem;
+uses DATWIN, MAP, DataVal, DATEN, GFX, DARSTELL, SOUND, WinProcs, WinTypes, BACKGROU, MMSystem;
 
 { ADDRESS: MAIN 0x0003015f }
 function Proc3_015F(A0, A1: Integer; A2: ShortInt; var Obj: TBuildHit3): Boolean;

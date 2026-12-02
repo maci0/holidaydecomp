@@ -23506,3 +23506,54 @@ Live text rendering remains unchecked.
 Validation: make check ran 442 tests in 283.410 seconds, with 441 passing
 and one skipped. Ruff, metadata, status, forms and documentation checks pass.
 Receipt: .scratch/bitmap-text-full-check.log.
+
+## 2026-12-02: native game segment order and shared BSS tail
+
+The generator now places each game unit's native successor first in its
+implementation uses clause. All 25 game code segments reproduce their native
+indices, from the startup group in segment zero through SEG24. Interface
+imports and executable roots remain unchanged. The canonical build equals
+the isolated candidate, with SHA-256
+0c19dee925b8c4a3b16147620cd42201c210908b736ed69f3aba64e373aa700e.
+
+DATWIN's two pointer declarations previously moved ahead of MAP's BSS when
+code order changed, shifting the entire block by eight bytes. Their sole
+storage owner is now MAP, after G7372. UnresolvedBuffer names DS:7376 without
+inventing its content role. ContextHints at DS:737A holds the 35 String[30]
+rows loaded from Sonstige.txt and used by context tips and finance captions.
+The 1224-byte and 1085-byte allocations and release sequence are unchanged.
+GELD uses the canonical ContextHints pointer instead of a tail overlay beyond
+G7372. Managed data bindings retain their identities and four-byte extents.
+
+The isolated comparison preserves all 43 CODE scope lengths, all initialized
+DGROUP bytes and all 18867 checked relocation edges, with no unresolved
+nonselector targets. Selector-only records were excluded from that edge
+comparison. Outside NE fixup fields, only thirteen PRINTERS near-pointer
+words differ; each preserves its unit-relative target as its scope base
+moves by thirteen bytes. The new regression uses a fresh canonical compiler
+map to check game segment indices, MapShift22 at 4A82 and pointer slots at
+7372, 7376 and 737A. Existing complete-body and provider tests remain active.
+Receipts: .scratch/current-unit-order/storage-receipt.json,
+.scratch/current-unit-order/storage-fixup-preservation.json and
+.scratch/native-order-build.log.
+
+The rebuild remains 830208 bytes. Matching-window coverage increases by 362
+bytes to 529530/672992 (78.68%). Same-offset agreement is 18822 bytes.
+Whole-file equality remains false. Lint reports zero errors and 159 warnings.
+No stored Pascal verdict is promoted. Live execution remains unchecked.
+
+A fresh stock DCC invocation without source arguments prints its own command
+help. It advertises build/make, path, map, debug, directive and link-buffer
+options, but no disk-alignment or executable-optimization option. The current
+container wrapper invokes DCC only. The reference uses 16-byte disk alignment
+and 1162 relocation records; this raw rebuild uses 256-byte alignment and
+19360 records. A missing vendor build stage remains an investigation lead,
+not proof of a particular tool or permission to rewrite the executable.
+Receipts: .scratch/dcc-native-help.log and
+.scratch/native-order-comparison.json. No compiler switches or pins changed.
+
+Final validation: make check ran 443 tests in 275.644 seconds, with 442
+passing and one skipped. Ruff, metadata, status, forms and documentation
+checks pass. The first run passed native recovery but detected a stale status
+fingerprint after a generator-note edit; the receipt was refreshed before
+this complete successful rerun. Receipt: .scratch/native-order-check-final.log.

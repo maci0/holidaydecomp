@@ -804,6 +804,18 @@ def _rebuilt_data():
 @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'local original and rebuilt images required')
 class NativeRecoveryTest(unittest.TestCase):
 
+    def test_game_units_keep_native_segments_and_shared_bss_addresses(self) -> None:
+        import gen_tree
+        symbols, data_segment = _linked_symbols()
+        for index, unit, _, _ in gen_tree.generated_units():
+            with self.subTest(unit=unit):
+                self.assertEqual(symbols[unit.upper() + '.$CODE'][0], index)
+        self.assertEqual(symbols['STATEIO.$CODE'][0], 0)
+        for name, address in (('MapShift22', 0x4A82), ('G7372', 0x7372),
+                              ('UnresolvedBuffer', 0x7376), ('ContextHints', 0x737A)):
+            with self.subTest(storage=name):
+                self.assertEqual(symbols[name], (data_segment, address))
+
     def test_accounting_tick_uses_native_nested_countdown_link(self) -> None:
         import decompile
         import gen_rebrew_functions
@@ -6146,7 +6158,7 @@ class NativeRecoveryTest(unittest.TestCase):
                          0x6604: ('Pad6600', 4), 0x6606: ('Pad6600', 6), 0x661E: ('Pad6616', 8),
                          0x6EEE: ('Pad1751', 4), 0x6600: ('Pad6600', 0),
                          0x6EE2: ('G6EE0', 2), 0x6EE8: ('G6EE8', 0),
-                         0x737A: ('P737A', 0)})
+                         0x737A: ('ContextHints', 0)})
         bindings.update({0x54B8 + 4 * i: ('ShutdownObjects', 4 * i) for i in range(9)})
         bindings[0x6EDA] = ('Pad6ED4', 6)
         bindings[0x6612] = ('P6612', 0)

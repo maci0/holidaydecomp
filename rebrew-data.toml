@@ -3,26 +3,26 @@ format = 2
 ["MAIN.0x00227376"]
 storage_kind = "object"
 type = "Pointer"
-name = "P7376"
+name = "UnresolvedBuffer"
 size = 4
 section = ".bss"
-file = "src/main/DATWIN.PAS"
+file = "src/main/MAP.PAS"
 kind = "GLOBAL"
-note = "Single DATWIN storage owner; native DS pointer written by 4:3EA6 and released by 4:3F02. Heap extent 1224 bytes; code references establish pointer identity. Raw-link DS placement and live lifecycle remain unverified."
+note = "Single MAP storage owner at native DS:7376; DATWIN allocates 1224 heap bytes in 4:3EA6 and releases them in 4:3F02. Content role remains unresolved. No data verdict or live validation."
 updated_by = "data"
-updated_at = "2026-11-12T15:01:15+00:00"
+updated_at = "2026-12-02T03:42:16+00:00"
 
 ["MAIN.0x0022737a"]
 storage_kind = "object"
 type = "Pointer"
-name = "P737A"
+name = "ContextHints"
 size = 4
 section = ".bss"
-file = "src/main/DATWIN.PAS"
+file = "src/main/MAP.PAS"
 kind = "GLOBAL"
-note = "Single DATWIN storage owner; native DS pointer written by 4:3EA6 and released by 4:3F02. Heap extent 1085 bytes; code references establish pointer identity. Raw-link DS placement and live lifecycle remain unverified."
+note = "Single MAP storage owner at native DS:737A; DATWIN allocates 1085 heap bytes for 35 String[30] rows read from Sonstige.txt and used by context tips and finance captions. No data verdict or live validation."
 updated_by = "data"
-updated_at = "2026-11-12T15:01:15+00:00"
+updated_at = "2026-12-02T03:42:16+00:00"
 ["MAIN.0x0022323e"]
 storage_kind = "alias"
 type = "TModeByItem14"

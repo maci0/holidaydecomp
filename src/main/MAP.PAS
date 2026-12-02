@@ -593,10 +593,15 @@ var
   G736A: Pointer;
   G736E: Pointer;
   G7372: Pointer;
+  { ADDRESS: MAIN 0x00227376 }
+  UnresolvedBuffer: Pointer;
+  { ADDRESS: MAIN 0x0022737A }
+  ContextHints: Pointer;
+
 
 implementation
 
-uses GFX, HIGHSCOR, DARSTELL, SEG15, ANIM, UEBERMAP, DataVal, OBJEKT;
+uses UEBERMAP, GFX, HIGHSCOR, DARSTELL, SEG15, ANIM, DataVal, OBJEKT;
 
 function Div4_22(A: Byte): SmallInt;
 var

@@ -70,7 +70,7 @@ procedure StubE68(A, B, C: Word);
 
 implementation
 
-uses GFX, MAP, DataVal, WinProcs;
+uses START, GFX, MAP, DataVal, WinProcs;
 
 function Hit10(A, B, C, D, E, F: Word): Boolean;
 begin

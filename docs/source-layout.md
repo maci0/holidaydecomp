@@ -12,6 +12,8 @@ The tracked tree contains reconstructed program units, form classes and support 
 
 Program segment zero is split into STATEIO, BACKGROU and DUMMY in this reconstruction. STATEIO owns the six early routines at 0243..1FCD; its filename is a reconstruction choice. The Backgrou and Dummy identifiers survive in native class RTTI. BACKGROU contains the background form and its preceding routines. DUMMY contains the dummy form, its show/hide helpers and the later grid queries. Grouping the free routines there reproduces native placement; it does not prove their original source ownership. Other units generally follow program segments. REACH, POOLS and TABLES remain isolated support and are unlinked from the program. DATAVAL supplies the initialized game-data backing; its loader is used only for compiler calibration. Generated data units are local build inputs, not reconstructed game logic.
 
+Implementation dependencies place each native successor first, reproducing game code segments 0 through 24 while preserving interface dependencies and existing runtime roots. The native-recovery test checks fresh compiler map scopes and the shared BSS addresses. This ordering constraint does not establish original unit ownership.
+
 ## Generator and snapshots
 
 Change [gen_tree.py](../tools/gen_tree.py) through anchored edits with [patch_gen_tree.py](../tools/patch_gen_tree.py), regenerate (requires `original/holiday.exe`), then commit both the generator and the changed `.PAS`/`.DPR` files. Near declarations, uses order, packed fields and initialization calls can affect code generation. Preserve their measured contracts when reorganizing code.

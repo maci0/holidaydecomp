@@ -331,7 +331,7 @@ type
 
 implementation
 
-uses DATEN, DATWIN, GFX, SOUND, MAP, DataVal, WinProcs;
+uses SEG24, DATEN, DATWIN, GFX, SOUND, MAP, DataVal, WinProcs;
 
 function Const38(P: Pointer): Word;
 var

@@ -66,7 +66,7 @@ procedure ReleaseBuildState;
 
 implementation
 
-uses DATEN, GFX, SCHLUSS, SEG15, ANIM, MAP, DataVal;
+uses MAP, DATEN, GFX, SCHLUSS, SEG15, ANIM, DataVal;
 
 { ADDRESS: MAIN 0x00150002 }
 procedure Proc21_0002;

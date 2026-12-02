@@ -26,7 +26,7 @@ var
 
 implementation
 
-uses BACKGROU, DUMMY, ANIM, SOUND, MAP;
+uses SOUND, BACKGROU, DUMMY, ANIM, MAP;
 
 function InMap19(Y, X: Word): Boolean;
 begin

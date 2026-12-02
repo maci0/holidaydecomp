@@ -305,7 +305,7 @@ type
 
 implementation
 
-uses DATWIN, GFX, HAUS, SOUND, MAP, DataVal, WinProcs, Dialogs, BACKGROU;
+uses HAUS, DATWIN, GFX, SOUND, MAP, DataVal, WinProcs, Dialogs, BACKGROU;
 
 procedure Far22C6(var A0);
 begin
@@ -1244,7 +1244,7 @@ begin
  if (TForm(@P).Height=0) or (P.Flag<>Kind) then begin
  P.Flag:=Kind;
  P.Image.Canvas.Draw(0,0,P.Bitmap);
- GFX.DrawBitmapText(POuter8(@P)^.F17C,9,0,1,150,1,1,PTipRows8(DATWIN.P737A)^[Kind]);
+ GFX.DrawBitmapText(POuter8(@P)^.F17C,9,0,1,150,1,1,PTipRows8(MAP.ContextHints)^[Kind]);
  TForm(@P).Top:=Integer(GFX.MinInt32(LongInt(Y),LongInt(Integer(MAP.W54FE)-16)));
  TForm(@P).Left:=Integer(GFX.MinInt32(LongInt(X),LongInt(Integer(MAP.W54FC)-TForm(@P).Width)));
  TForm(@P).Enabled:=False;

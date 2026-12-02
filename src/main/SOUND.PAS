@@ -106,8 +106,8 @@ var
 
 implementation
 
-uses BACKGROU, DUMMY, ABRECHNE, DATEN, BAUFEN, DATWIN, GFX, HAUS, DARSTELL, SCHLUSS, GELD, SEG15,
-  ANIM, BAUEN, UEBERMAP, MAP, WinProcs;
+uses BAUEN, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUFEN, DATWIN, GFX, HAUS, DARSTELL, SCHLUSS, GELD,
+  SEG15, ANIM, UEBERMAP, MAP, WinProcs;
 
 { Native WAVEMIX imports; function names are descriptive. }
 function WaveMixActivate(Session, Active: Word): Word; far;

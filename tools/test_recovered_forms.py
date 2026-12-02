@@ -94,18 +94,18 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
     def test_four_buffer_release_uses_single_pointer_owners_and_native_sizes(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
                     if decl == "procedure Proc4_3F02;")
-        calls = ["FreeMem(P7376, $4C8);", "FreeMem(PPointer3F02(@MAP.Pad734E[0])^, $1800);",
-                 "FreeMem(PPointer3F02(@MAP.Pad734E[4])^, $100);", "FreeMem(P737A, $43D);"]
+        calls = ["FreeMem(UnresolvedBuffer, $4C8);", "FreeMem(PPointer3F02(@MAP.Pad734E[0])^, $1800);",
+                 "FreeMem(PPointer3F02(@MAP.Pad734E[4])^, $100);", "FreeMem(ContextHints, $43D);"]
         self.assertEqual([line.strip() for line in body.splitlines() if "FreeMem(" in line], calls)
         owners = "\n".join(gen_tree._MEASURED_VARS.values())
-        self.assertEqual(owners.count("P7376: Pointer;"), 1)
-        self.assertEqual(owners.count("P737A: Pointer;"), 1)
+        self.assertEqual(owners.count("UnresolvedBuffer: Pointer;"), 1)
+        self.assertEqual(owners.count("ContextHints: Pointer;"), 1)
 
     def test_buffer_initialization_selects_sixth_pascal_string(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
                     if decl == "procedure Proc4_3EA6;")
-        self.assertIn("GetMem(P7376, $4C8);", body)
-        self.assertIn("GetMem(P737A, $43D);", body)
+        self.assertIn("GetMem(UnresolvedBuffer, $4C8);", body)
+        self.assertIn("GetMem(ContextHints, $43D);", body)
         self.assertIn("TTextTable3EA6 = array[0..23] of TText3EA6;", body)
         self.assertIn("PTextTable3EA6(PPointer3EA6(@MAP.Pad734E[0])^)^[5];", body)
         self.assertLess(body.index("Proc4_3DC4;"), body.index("PText3EA6(PPointer3EA6(@MAP.Pad734E[4])^)^ :="))

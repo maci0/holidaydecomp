@@ -232,11 +232,6 @@ procedure Proc4_3EA6;
 procedure Proc4_3F02;
 procedure Proc4_3F47(A0, A1: Word);
 procedure Proc4_3F4E(A0, A1: Word);
-var
-  { ADDRESS: MAIN 0x00227376 }
-  P7376: Pointer;
-  { ADDRESS: MAIN 0x0022737A }
-  P737A: Pointer;
 
 
 type
@@ -307,7 +302,7 @@ type
 
 implementation
 
-uses ABRECHNE, BAUFEN, AUKTION, GFX, KOMPASS, HIGHSCOR, HAUS, DARSTELL, SCHLUSS, GELD, SEG15, MENU,
+uses AUKTION, ABRECHNE, BAUFEN, GFX, KOMPASS, HIGHSCOR, HAUS, DARSTELL, SCHLUSS, GELD, SEG15, MENU,
   ANIM, EREIGN, SOUND, MAP, UEBERMAP, DataVal, WinProcs, WinTypes;
 
 { ADDRESS: MAIN 0x00040456 }
@@ -1333,7 +1328,7 @@ begin
   end;
   ReadLn(F);
   for J := 0 to 34 do
-    ReadLn(F, PShortRows3DC4(P737A)^[J]);
+    ReadLn(F, PShortRows3DC4(ContextHints)^[J]);
   Close(F);
 end;
 {$I+}
@@ -1350,8 +1345,8 @@ type
 begin
   GetMem(PPointer3EA6(@MAP.Pad734E[0])^, $1800);
   GetMem(PPointer3EA6(@MAP.Pad734E[4])^, $100);
-  GetMem(P7376, $4C8);
-  GetMem(P737A, $43D);
+  GetMem(UnresolvedBuffer, $4C8);
+  GetMem(ContextHints, $43D);
   Proc4_3DC4;
   PText3EA6(PPointer3EA6(@MAP.Pad734E[4])^)^ :=
     PTextTable3EA6(PPointer3EA6(@MAP.Pad734E[0])^)^[5];
@@ -1361,10 +1356,10 @@ end;
 procedure Proc4_3F02;
 type PPointer3F02 = ^Pointer;
 begin
-  FreeMem(P7376, $4C8);
+  FreeMem(UnresolvedBuffer, $4C8);
   FreeMem(PPointer3F02(@MAP.Pad734E[0])^, $1800);
   FreeMem(PPointer3F02(@MAP.Pad734E[4])^, $100);
-  FreeMem(P737A, $43D);
+  FreeMem(ContextHints, $43D);
 end;
 
 { ADDRESS: MAIN 0x00043f47 }

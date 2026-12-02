@@ -159,7 +159,7 @@ type
 
 implementation
 
-uses ABRECHNE, BAUFEN, DATWIN, GFX, HIGHSCOR, HAUS, GELD, SOUND, MAP, SEG24, DataVal;
+uses GELD, ABRECHNE, BAUFEN, DATWIN, GFX, HIGHSCOR, HAUS, SOUND, MAP, SEG24, DataVal;
 
 { ADDRESS: MAIN 0x000d0180 }
 procedure TEndingResumeButton.Activate;

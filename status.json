@@ -1,6 +1,6 @@
 {
   "target": "main",
-  "source_sha256": "0283907331345cdf3414d94757a36fd116319f0bc8e11f8bb185d2b9dfd35768",
+  "source_sha256": "f251cb2c63aadf922b9df60f5c46ae9206b358955f9fc6e9631af0361b33a549",
   "source_files": 29,
   "procedures": {
     "candidate": 1240,
@@ -154,13 +154,13 @@
   "measurement": {
     "metric": "whole-file matching-window union",
     "window": 16,
-    "covered_bytes": 529168,
+    "covered_bytes": 529530,
     "reference_bytes": 672992,
-    "same_offset_bytes": 19099,
+    "same_offset_bytes": 18822,
     "rebuilt_bytes": 830208,
     "raw_exact": false,
     "reference_sha256": "dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07",
-    "rebuilt_sha256": "15f4209c42c2c888ef7ecd963d507d5479130521348b0f26c8ce747809bfdcd6",
+    "rebuilt_sha256": "0c19dee925b8c4a3b16147620cd42201c210908b736ed69f3aba64e373aa700e",
     "segments": [
       {
         "index": 0,
@@ -170,7 +170,7 @@
       {
         "index": 1,
         "bytes": 22644,
-        "covered_bytes": 20158
+        "covered_bytes": 20159
       },
       {
         "index": 2,
@@ -215,7 +215,7 @@
       {
         "index": 10,
         "bytes": 16036,
-        "covered_bytes": 13130
+        "covered_bytes": 13213
       },
       {
         "index": 11,
@@ -240,7 +240,7 @@
       {
         "index": 15,
         "bytes": 13684,
-        "covered_bytes": 11791
+        "covered_bytes": 11792
       },
       {
         "index": 16,
@@ -250,17 +250,17 @@
       {
         "index": 17,
         "bytes": 35517,
-        "covered_bytes": 32792
+        "covered_bytes": 32793
       },
       {
         "index": 18,
         "bytes": 24990,
-        "covered_bytes": 20668
+        "covered_bytes": 20669
       },
       {
         "index": 19,
         "bytes": 14811,
-        "covered_bytes": 14088
+        "covered_bytes": 14089
       },
       {
         "index": 20,
@@ -270,7 +270,7 @@
       {
         "index": 21,
         "bytes": 15314,
-        "covered_bytes": 12881
+        "covered_bytes": 12882
       },
       {
         "index": 22,
