@@ -4,6 +4,7 @@ import functools
 import json
 import re
 import shutil
+import struct
 import tempfile
 import unittest
 
@@ -30,9 +31,10 @@ def _english_datmenu_fixture():
                     shutil.copyfile(source, work / source.name)
         program = work / "ENGLISH.DPR"
         program.write_text(
-            "program English; {$F+}\nuses Forms, DATMENU, MAP, DATEN, ENDE;\n"
+            "program English; {$F+}\nuses Forms, DATMENU, MAP, DATEN, ENDE, DataVal;\n"
             "var Menu: TDate8; Captured: array[0..3] of Word;\n"
             " CommonSlots: array[0..8] of Word;\n"
+            " BoundsSlots: array[0..8] of Word;\n"
             "procedure CaptureBindings;\nbegin\n"
             " Captured[0] := Ofs(MAP.Pad64BE);\n"
             " Captured[1] := Ofs(MAP.TileAnchorA[$2C]);\n"
@@ -48,7 +50,17 @@ def _english_datmenu_fixture():
             " CommonSlots[6] := Ofs(MAP.AuktionTxt[0]);\n"
             " CommonSlots[7] := DATEN.CommonMenuCaptionCount;\n"
             " CommonSlots[8] := SizeOf(DATEN.TCommonMenuCaptions);\nend;\n"
-            "begin CaptureBindings; CaptureCommonTextBindings;\n"
+            "procedure CaptureBoundsBindings;\nbegin\n"
+            " BoundsSlots[0] := Ofs(DATMENU.Data1812);\n"
+            " BoundsSlots[1] := Ofs(DATMENU.Tbl199E_L0000);\n"
+            " BoundsSlots[2] := SizeOf(DATMENU.Data1812);\n"
+            " BoundsSlots[3] := SizeOf(DATMENU.Tbl199E_L0000);\n"
+            " BoundsSlots[4] := Ofs(DataVal.Data1812);\n"
+            " BoundsSlots[5] := Ofs(DataVal.Tbl199E);\n"
+            " BoundsSlots[6] := Ofs(DATMENU.Data1812[DATEN.EndMenuBoundsOffset]);\n"
+            " BoundsSlots[7] := DATEN.FileMenuBoundsCount;\n"
+            " BoundsSlots[8] := SizeOf(DATMENU.TMenuBoundsRows8);\nend;\n"
+            "begin CaptureBindings; CaptureCommonTextBindings; CaptureBoundsBindings;\n"
             " DeleteSelectedMapFile(Menu); InitializeCommonTextResources;\n"
             " ReleaseCommonTextResources; end.\n")
         config = load_config(root=ROOT, target="english")
@@ -347,6 +359,45 @@ class EnglishBindingTest(unittest.TestCase):
                         self.assertEqual((segment, call.operands[0].imm), unique("LoadCommonTextResources"))
                 self.assertEqual(bytes(b for i, b in enumerate(native) if i not in excluded),
                                  bytes(b for i, b in enumerate(actual) if i not in excluded))
+
+    @unittest.skipUnless(shutil.which("docker"), "Docker required for isolated native compilation")
+    def test_english_bounds_compile_as_one_owner_with_compatible_views(self):
+        import decompile
+        from capstone.x86 import X86_OP_IMM
+
+        image, symbols, _ = _english_datmenu_fixture()
+        self.assertEqual(len(symbols.get("CaptureBoundsBindings", ())), 1)
+        segment, entry = next(iter(symbols["CaptureBoundsBindings"]))
+        capture = next(f for f in decompile.discover(image.segments[segment - 1]) if f.offset == entry)
+        captured = [i.operands[-1].imm for i in decompile.procedure_body(image.segments[segment - 1], capture)
+                    if i.mnemonic == "mov" and len(i.operands) == 2 and i.operands[-1].type == X86_OP_IMM]
+        self.assertEqual(len(captured), 9)
+        base, following, size, tail_size, facade, table_view, end_menu, count, row_bytes = captured
+        self.assertEqual((size, tail_size, count, row_bytes), (206, 42, 23, 184))
+        # The compatibility facade allocates nothing, and the next owner starts
+        # immediately after the enlarged producer, with no gap or overlap.
+        self.assertEqual((facade, table_view, following, end_menu),
+                         (base, following, base + size, base + row_bytes))
+        def data_bytes(compiled):
+            segments = [segment.data for segment, record in zip(compiled.segments, compiled.native.segment_records)
+                        if record.flags & 1]
+            self.assertEqual(len(segments), 1)
+            return segments[0]
+
+        actual = data_bytes(image)
+        main, english = [data_bytes(decompile.Image(path)) for path in REFERENCES]
+        self.assertEqual(actual[base:base + size], english[0x1812:0x18E0])
+        self.assertEqual(actual[following:following + tail_size], english[0x18E0:0x190A])
+        rectangle = struct.pack("<4h", 8, 158, 85, 176)
+        self.assertEqual(actual[base:base + size],
+                         main[0x1812:0x189A] + rectangle * 2 + main[0x189A:0x18D0])
+        self.assertEqual(actual[base + 17 * 8:base + 19 * 8], rectangle * 2)
+        self.assertEqual(actual[base:base + row_bytes], english[0x1812:0x18CA])
+        # This 64-byte view deliberately spans the producer's final 22 bytes
+        # and the following 42-byte owner. It is not another allocation.
+        self.assertEqual((base + size - end_menu, tail_size), (22, 42))
+        self.assertEqual(actual[end_menu:end_menu + 64], english[0x18CA:0x190A])
+        self.assertEqual(actual[end_menu:end_menu + 64], main[0x18BA:0x18FA])
 
     def test_shared_numeric_bindings_cover_complete_bodies_and_resolved_calls(self):
         german, english = [NeImage.from_bytes(path, path.read_bytes()) for path in REFERENCES]

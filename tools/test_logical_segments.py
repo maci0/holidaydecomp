@@ -14,6 +14,15 @@ from rebrew.formats.ne_loader import NeParseError
 
 
 ORIGINAL = Path(__file__).resolve().parent.parent / "original/holiday.exe"
+ENGLISH = ORIGINAL.with_name("holiday_en.exe")
+
+
+def _constant_bytes(source, english=False):
+    # Only the generated line-level insertion is conditional; inline array
+    # bounds contain no hexadecimal data and need no Pascal parser.
+    if not english:
+        source = re.sub(r"(?ms)^\s*\{\$IFDEF ENGLISH\}\n.*?^\s*\{\$ENDIF\}\n", "", source)
+    return bytes(int(value, 16) for value in re.findall(r"\$([0-9A-F]{2})", source))
 
 
 class LogicalSegmentsTest(unittest.TestCase):
@@ -38,7 +47,7 @@ class LogicalSegmentsTest(unittest.TestCase):
         self.assertEqual(size, untyped_size)
         def pool(text):
             constants = text.split("const\n", 1)[1].split("\nvar\n", 1)[0]
-            return bytes(int(value, 16) for value in re.findall(r"\$([0-9A-F]{2})", constants))
+            return _constant_bytes(constants)
         # Only the game's range is copied; DCC and the stock units emit the rest.
         game = logical[gen_data.GAME_DATA_START:gen_data.GAME_DATA_END]
         self.assertEqual(pool(source), game)
@@ -79,6 +88,42 @@ class LogicalSegmentsTest(unittest.TestCase):
         self.assertEqual(mapping['D0040'], 'DATEN')
         self.assertEqual(mapping['ClassSlotIndices'], 'GFX')
         self.assertEqual(mapping['TByteSet'], 'SEG24')
+
+    @unittest.skipUnless(ORIGINAL.is_file() and ENGLISH.is_file(), "both local references required")
+    def test_conditional_file_menu_bounds_keep_one_owner_and_complete_adjacent_table(self):
+        main = decompile.Image(ORIGINAL)
+        english = decompile.Image(ENGLISH)
+        blocks, mapping, _, _, _, compatibility, total = gen_data.distributed_data(main)
+        declarations = "\n".join(blocks['DATMENU'])
+
+        def declaration(name):
+            matches = re.findall(r"\b" + name + r": array\[.*?\] of Byte = \((.*?)\);",
+                                 declarations, re.S)
+            self.assertEqual(len(matches), 1, name)
+            return matches[0]
+
+        initial = declaration('Data1812')
+        following = _constant_bytes(declaration('Tbl199E_L0000'))
+        expected = decompile.logical_segment_bytes(main.native, 34)
+        variant = decompile.logical_segment_bytes(english.native, 35)
+        ordinary, extended = _constant_bytes(initial), _constant_bytes(initial, english=True)
+        self.assertEqual(ordinary, expected[0x1812:0x18D0])
+        self.assertEqual(extended, variant[0x1812:0x18E0])
+        self.assertEqual((len(ordinary), len(extended), len(following)), (190, 206, 42))
+        # All eight ENDE rows cross the original allocation seam. Neither
+        # table becomes a duplicate owner when the file-menu rows grow.
+        self.assertEqual(ordinary[168:] + following, expected[0x18BA:0x18FA])
+        self.assertEqual(extended[184:] + following, variant[0x18CA:0x190A])
+        self.assertEqual(len(extended[184:] + following), 64)
+        self.assertEqual(mapping['Data1812'], 'DATMENU')
+        self.assertEqual(mapping['Tbl199E_L0000'], 'DATMENU')
+        bound = '{$IFDEF ENGLISH}205{$ELSE}189{$ENDIF}'
+        self.assertIn('Data1812: array[0..' + bound + '] of Byte absolute DATMENU.Data1812;', compatibility)
+        self.assertIn('b := Data1812[' + bound + '];', compatibility)
+        self.assertEqual(total, gen_data.GAME_DATA_END - gen_data.GAME_DATA_START)
+        owners = gen_data._data_layout(main)[2]
+        self.assertIn((0x1812, 190, 'Data1812'), owners)
+        self.assertIn((0x18D0, 42, 'Tbl199E_L0000'), owners)
 
     def test_invalid_iteration_records_are_rejected(self):
         for stored in (b"\x01", struct.pack("<HH", 1, 2) + b"x",

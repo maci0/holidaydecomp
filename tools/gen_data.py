@@ -810,8 +810,24 @@ def _rows(blob) -> str:
     return rows.rstrip()
 
 
+def _data_last_index(name: str, size: int) -> str:
+    if name == 'Data1812':
+        assert size == 190, (name, size)
+        return '{$IFDEF ENGLISH}205{$ELSE}189{$ENDIF}'
+    return str(size - 1)
+
+
 def _decl(name, blob) -> str:
-    return f"{name}: array[0..{len(blob) - 1}] of Byte = (\n{_rows(blob)});"
+    bound = _data_last_index(name, len(blob))
+    if name == 'Data1812':
+        # English adds the Quit button's two bounds rows before the bottom
+        # close buttons. The existing tail includes the first 22 ENDE bytes.
+        extra_bounds = struct.pack('<hhhh', 8, 158, 85, 176) * 2
+        rows = (_rows(blob[:0x88]) + ',\n{$IFDEF ENGLISH}\n'
+                + _rows(extra_bounds) + ',\n{$ENDIF}\n' + _rows(blob[0x88:]))
+    else:
+        rows = _rows(blob)
+    return f"{name}: array[0..{bound}] of Byte = (\n{rows});"
 
 
 #: Carve named cells out of chunks 0 and 13 so game units can address them at
@@ -951,7 +967,7 @@ def _data_layout(image):
                 decls.append(_decl(part, blob[first:last]))
                 touch = part
             owners.append((address + first, last - first, part))
-            refs.append(f"  b := {touch}[0];\n  b := {touch}[{last - first - 1}];")
+            refs.append(f"  b := {touch}[0];\n  b := {touch}[{_data_last_index(touch, last - first)}];")
         if len(cuts) > 2:
             first_owner = next(owner for start, _, owner in owners if start == address)
             aliases.append(f"  {name}: array[0..{len(blob) - 1}] of Byte absolute {first_owner};")
@@ -1103,7 +1119,7 @@ def distributed_data(image):
         blocks[unit].append(declaration)
         mapping[name] = unit
         typename = ('packed record end' if address in COMPILER_CONTROL_TYPES
-                    else f'array[0..{size - 1}] of Byte')
+                    else f'array[0..{_data_last_index(name, size)}] of Byte')
         compatibility_owners.append(f'  {name}: {typename} absolute {unit}.{name};')
     support = flat[flat.index('type\n'):flat.index('\nconst\n')]
     support_names = re.findall(r'^  (\w+)\s*=', support, re.M)

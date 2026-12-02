@@ -18,6 +18,7 @@ const
   CommonMenuCaptionCount = 24;
   FileMenuBoundsCount = 21;
 {$ENDIF}
+  EndMenuBoundsOffset = FileMenuBoundsCount * 8;
 type
   TCommonMenuCaptions = array[0..CommonMenuCaptionCount - 1] of string;
   PCommonMenuCaptions = ^TCommonMenuCaptions;

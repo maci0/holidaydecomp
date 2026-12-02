@@ -94,9 +94,10 @@ code assigns the literal Upgrade\ immediately after Maps, without prepending
 the installation root. Its reconstruction uses an existing string[144] view
 inside TileAnchorA; no new allocation or original storage-owner claim is added.
 
-The file-menu bounds view now covers all 21 German rows and 23 English rows.
-The English rectangle producer and callback changes remain pending. Widening
-a source view does not supply the English bounds data or wire the delete control.
+The conditional file-menu bounds producer supplies all 21 German rows and 23
+English rows while preserving its existing owner and the adjacent end-menu
+table. The [storage contract](data-ownership.md#variant-menu-bounds) records the
+complete extents and compiler checks. The English callbacks remain unwired.
 
 The directory writer proves a string[144] view, while the language and file-menu
 slots have independently checked counterparts in the existing declarations.

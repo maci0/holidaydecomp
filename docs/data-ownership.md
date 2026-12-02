@@ -54,6 +54,28 @@ DataVal's `Set1358`, `Set1378`, `Set1418` and `Set1438` each view 32 bytes at th
 
 The `G1202`, `G1226`, `G12BE` and `G199E` views follow the same logical-offset rule. Their complete extents are 36, 152, 2 and 180 bytes; historical piece names such as `Arr1134` remain storage fragments rather than addresses for these views.
 
+## Variant menu bounds
+
+DATMENU owns Data1812: 190 bytes for German and 206 for English. English
+inserts two rectangles with signed Integer coordinates (8,158,85,176) at byte
+136. The generator derives those 16 bytes from the coordinates and preserves
+the existing tail. MAIN source slicing and owner order stay unchanged;
+DataVal provides a matching absolute view with no allocation.
+
+The file-menu table occupies the first 168 or 184 bytes, with 21 or 23 rows.
+DATEN.EndMenuBoundsOffset derives the adjacent end-menu base from that row
+count. Its eight rows span the final 22 bytes of Data1812 and all 42 bytes of
+the following Tbl199E_L0000 owner. ENDE readers use the variant base and its
+width/height offsets. The complete 64-byte end-menu table is unchanged between
+references. The wider Tbl199E view continues across its existing backing
+pieces; it does not become another allocation.
+
+Generator checks compare the complete producer and adjacent table with both
+references. The compiler fixture independently captures owner sizes, adjacency
+and compatibility aliases before comparing the English tables. This local
+layout result does not establish English VMT targets, later data placement,
+callback recovery or complete executable equality.
+
 ## Concrete boundaries
 
 - `MAP.MainScreenFormPtr` is a global far-pointer slot; the record reached through it is another object. Do not confuse the address of the slot with the stored pointer.

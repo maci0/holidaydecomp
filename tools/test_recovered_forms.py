@@ -135,6 +135,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         types = gen_tree._MEASURED_TYPES[2]
         self.assertIn("{$IFDEF ENGLISH}\n  CommonMenuCaptionCount = 25;\n  FileMenuBoundsCount = 23;\n"
                            "{$ELSE}\n  CommonMenuCaptionCount = 24;\n  FileMenuBoundsCount = 21;\n{$ENDIF}", types)
+        self.assertIn("EndMenuBoundsOffset = FileMenuBoundsCount * 8;", types)
         self.assertIn("TCommonMenuCaptions = array[0..CommonMenuCaptionCount - 1] of string;", types)
         self.assertIn("PCommonMenuCaptions = ^TCommonMenuCaptions;", types)
         self.assertIn("TMenuText8 = DATEN.TCommonMenuCaptions;", gen_tree._MEASURED_TYPES[8])
@@ -163,7 +164,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
                     if decl == "function Proc4_347D(A0, A1: Integer; A2: ShortInt): Boolean;")
         self.assertIn("TBoundsRows347D = array[0..7] of TBounds347D;", body)
-        self.assertEqual(body.count("PBoundsRows347D(@Data1812[$A8])^[A2]."), 4)
+        self.assertEqual(body.count("PBoundsRows347D(@Data1812[DATEN.EndMenuBoundsOffset])^[A2]."), 4)
         self.assertIn("Proc4_347D := GFX.PointWithinBounds(A0, A1,", body)
 
     def test_button_restore_draws_only_the_two_native_text_rows(self) -> None:
