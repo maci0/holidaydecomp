@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Restore native pointer forwarding for info-box and scrollbar actions and the high-score close sequence; name all three actions and remove seven excess code bytes.
+
 - Use the released Rebrew 6.100.0 pin.
 
 - Restore typed file-reference forwarding for region persistence, remove eight excess code bytes, and name the region, child and placement serialization routines and record views.

@@ -223,7 +223,7 @@ procedure Proc8_1564(A0, A1: Word);
 procedure Proc8_156B(A0, A1: Word);
 procedure Proc8_1572(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc8_1853(P: Pointer);
-procedure Proc8_1B5C(P: PBlk8);
+procedure HideHighScoreWindow(var Window: TBlk8);
 procedure Proc8_1BDF(S0, S1, S2: string; Score: LongInt; P: Pointer);
 procedure RedrawHighScoreRows(Window: Pointer);
 procedure Proc8_24A8(P: Pointer);
@@ -689,28 +689,28 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00081b5c }
-procedure Proc8_1B5C(P: PBlk8);
+procedure HideHighScoreWindow(var Window: TBlk8);
 begin
   TControl(PPointer8(@MAP.Pad1751[4])^).Enabled := True;
-  if P^.BC8C <> 0 then begin
-    P^.BC8C := 0;
+  if Window.BC8C <> 0 then begin
+    Window.BC8C := 0;
     TControl(PPointer8(@MAP.Pad6ED4[8])^).Enabled := True;
   end;
   TControl(G6EE0).Enabled := False;
-  TForm(Pointer(P)).Hide;
+  TForm(@Window).Hide;
 end;
 
 { ADDRESS: MAIN 0x00081ba5 }
 procedure THighScoreBackButton.Activate;
 begin
-  Proc8_1B5C(PBlk8(@PByte8(G6EE0)^));
+  HideHighScoreWindow(PBlk8(G6EE0)^);
   Proc8_310A(PBlk8(@PByte8(G6EE0)^));
 end;
 
 { ADDRESS: MAIN 0x00081bc2 }
 procedure THighScoreCloseButton.Activate;
 begin
-  Proc8_1B5C(PBlk8(@PByte8(G6EE0)^));
+  HideHighScoreWindow(PBlk8(G6EE0)^);
   Proc8_310A(PBlk8(@PByte8(G6EE0)^));
 end;
 

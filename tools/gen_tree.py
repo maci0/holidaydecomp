@@ -528,7 +528,7 @@ _MEASURED_TYPES: dict[int, str] = {
 }
 
 _MEASURED_CALLERS: dict[int, str] = {
-    4: 'var\n  SaveFile4: file;\n  SaveB4: Byte;\n  SaveState4: TState4;\n  SaveObj4: TObj4;\n  R0B38, R12C0: LongInt;\nbegin\n  WriteMainWindowState(SaveFile4, SaveState4);\n  ReadMainWindowState(SaveFile4, SaveState4);\n  Proc4_0B0F(0, 0, 0, SaveState4);\n  Proc4_1297(0, 0, 0, SaveState4);\n  Proc4_28BF(SaveObj4, SaveB4, SaveB4);\n  RedrawMainMap(nil);\n  Proc4_051D(nil, nil);\n  Proc4_052E(nil, nil);\n  Proc4_0566(nil, nil);\n  Proc4_067C(nil);\n  Proc4_1946(0, 0, 0, 0);\n  Proc4_0549(0, 0, 0, 0);\n  Proc4_0558(0, 0, 0, 0);\n  Proc4_3F47(0, 0);\n  Proc4_3F4E(0, 0);\n  R0B38 := Proc4_0B38(SaveState4);\n  R12C0 := Proc4_12C0(SaveState4);\n  Proc4_0FA2(0, 0, [], 0, 0, SaveState4);\n  Proc4_172A(0, 0, [], 0, 0, SaveState4);\n  Proc4_3214(0, 0, 0, 0, 0, 0, SaveState4);\n  TMainCompassToggle.Activate(nil);\n  Proc4_24A0;\n  Proc4_24B7;\n',
+    4: 'var\n  SaveFile4: file;\n  SaveB4: Byte;\n  SaveState4: TState4;\n  SaveObj4: TObj4;\n  R0B38, R12C0: LongInt;\nbegin\n  WriteMainWindowState(SaveFile4, SaveState4);\n  ReadMainWindowState(SaveFile4, SaveState4);\n  Proc4_0B0F(0, 0, 0, SaveState4);\n  Proc4_1297(0, 0, 0, SaveState4);\n  Proc4_28BF(SaveObj4, SaveB4, SaveB4);\n  RedrawMainMap(nil);\n  Proc4_051D(nil, nil);\n  Proc4_052E(nil, nil);\n  Proc4_0566(nil, nil);\n  RestoreMapScrollbarBackgrounds(nil);\n  Proc4_1946(0, 0, 0, 0);\n  Proc4_0549(0, 0, 0, 0);\n  Proc4_0558(0, 0, 0, 0);\n  Proc4_3F47(0, 0);\n  Proc4_3F4E(0, 0);\n  R0B38 := Proc4_0B38(SaveState4);\n  R12C0 := Proc4_12C0(SaveState4);\n  Proc4_0FA2(0, 0, [], 0, 0, SaveState4);\n  Proc4_172A(0, 0, [], 0, 0, SaveState4);\n  Proc4_3214(0, 0, 0, 0, 0, 0, SaveState4);\n  TMainCompassToggle.Activate(nil);\n  Proc4_24A0;\n  Proc4_24B7;\n',
     5: "begin\n  Proc5_3D25;\n  Proc5_3D2F;\n  Proc5_3D39;\n  Proc5_3D43;\n  Proc5_3D4D;\n  Proc5_3D57;\n  Proc5_3D61;\n  Proc5_3D6B;\n  Proc5_3D75;\n  Proc5_3D7F;\n  Proc5_3D89;\n  Proc5_3E3A(0, 0);\n  Proc5_3E41(0, 0);\n",
     2: '\nvar\n  ProbeBoard: TRegionStatistics;\n  ProbeFee: LongInt;\n  ProbePrice: LongInt;\n  ProbeWalk: Word;\nbegin\n  ClearRegionStatistics(@ProbeBoard);\n\n  ProbeFee := Proc2_1E05(500);\n\n  ProbePrice := Proc2_1D62(100);\n\n  ProbePrice := Proc2_1C86(1);\n\n  ProbeWalk := FindClearType2TileDistance(1, 2, 3, 4, 5, PWord2(@ProbeBoard.Head), PWord2(@ProbeBoard.Mid[0]));\n\n  if IsRegionTileClear(1, 2, 3) then;\n\n  ProbeWalk := FindClearRegionTileDistance(1, 2, 3, 4, 5, PWord2(@ProbeBoard.Head), PWord2(@ProbeBoard.Mid[0]));\n\n  if ProbeWalk = $FFFF then DrawItems(nil, ProbeBoard);\n',
     6: "var\n  CoordinateQueueState: TCoordinateQueue;\n  CallerFlag6: TFlag6;\n  AppendBuf: PChar;\n  Coord6: TMapPoint;\n  Cur6: TCalendarFieldsView;\n  Obj6: TCalendarTextView;\n  Ptr108: Pointer;\n  Text108: String;\nbegin\n\n  AppendBuf := nil;\n  if AppendByteBufferEntry(AppendBuf, 'A') = $FF then AppendBuf := nil;\n  if MinInt32(0, 1) = 0 then AppendBuf := nil;\n  if MaxInt32(0, 1) = 0 then AppendBuf := nil;\n  if PointWithinBounds(0, 0, 0, 0, 0, 0) then AppendBuf := AppendBuf;\n  if ClampNonNegative(1) = 0 then AppendBuf := nil;\n  if IsValidMapPoint(0, 0) then AppendBuf := AppendBuf;\n  if AbsDifference32(0, 1) = 0 then AppendBuf := nil;\n  if AppendCoordinateQueueEntry(@CoordinateQueueState, 1, 2, 3) = $FF then AppendBuf := AppendBuf;\n  if GetRegionIdAtCell(0, 0) > 0 then AppendBuf := nil;\n  if GetCalendarDay(nil) = 0 then AppendBuf := nil;\n  if GetCalendarMonth(nil) = 0 then AppendBuf := nil;\n  if GetCalendarYear(nil) = 0 then AppendBuf := nil;\n  if GetByteBufferCount(nil) = 0 then AppendBuf := nil;\n  ClearByteBuffer(nil);\n  if GetRegionTileRangeFlag(0, 0, 0) <> 0 then AppendBuf := AppendBuf;\n  if GetCoarseMapValue(0, 0) = 0 then AppendBuf := nil;\n  if GetByteBufferEntry(PPByte6(@AppendBuf)^, 1) = 0 then AppendBuf := nil;\n  if GetCoordinateQueueCount(nil) = 0 then AppendBuf := nil;\n  ClearCoordinateQueue(nil);\n  NormalizeMapPoint(0, 0, Coord6);\n  AdvanceCalendarDay(Cur6);\n  if FindEligibleRegionTileDistance(0, 0, 0, 0) = 0 then AppendBuf := nil;\n  GetEarlierCalendarMonthName(nil, 0, Obj6);\n\n\n  Text108 := FormatHundredthsString('x');\n  Text108 := FormatGroupedNumberString('y');\n  FormatCalendarDate(Ptr108, Obj6);\n  SetCloseActionToFree(nil, nil, nil);\n  InitializeGameResources;\n  ReleaseGameResources;\n  if GetMaxCellHeight(1, 1) = 0 then AppendBuf := nil;\n  if GetMinCellHeight(1, 1) = 0 then AppendBuf := nil;\n  ApplyTileCoarseMapEffectAndRedraw(0, 0, 0, 0);\n  ApplyTileCoarseMapEffect(0, 0, 0, 0);\n  if ValidateTilePlacement(1, 1, 1, 0, L64F2) = 0 then AppendBuf := nil;\n",
@@ -2764,7 +2764,7 @@ end;""",
             'procedure Proc2_26EA;',
             """procedure Proc2_26EA;
 begin
-  DATWIN.Proc4_067C(@MAP.P6532^);
+  DATWIN.RestoreMapScrollbarBackgrounds(@MAP.P6532^);
 end;""",
             'shape only: 8 instructions, 1 call(s), absolute address means it is not expressible',
         ),
@@ -3502,30 +3502,23 @@ begin
 end;""",
             'shape only: 27 instructions, 3 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
-        (
-            'procedure Proc4_050B(A0: Pointer);',
-            """procedure Proc4_050B;
-begin
-  KOMPASS.HideInfoBox(MAP.P65FC);
-end;""",
-            'hand-written: far-pointer forwarder (8 instructions, retf 4, A0@bp+6 unread): les di,[0x65fc]; push es; push di; lcall 7:0x1EE0 (fixup-resolved), so the stored MAP.P65FC far pointer is the sole argument; KOMPASS.HideInfoBox retyped to (A0: Pointer) on its own body evidence (les di,[bp+6], retf 4, no callers) so the argument pushes as the far-pointer pair',
-        ),
+        ('procedure HideMainInfoBox(Sender: Pointer);', 'procedure HideMainInfoBox;\nbegin\n  KOMPASS.HideInfoBox(@GFX.PByte6(MAP.P65FC)^);\nend;', 'candidate: complete 18-byte native forwarder; stored info-box pointer passed through LES and ES:DI, ignored sender retained, far return pops four bytes; direct provider and data binding checked'),
         (
             'procedure Proc4_051D(A0, A1: Pointer);',
             """procedure Proc4_051D;
 begin
-  Proc4_050B(A1);
+  HideMainInfoBox(A1);
 end;""",
-            'hand-written: forwarder (8 instructions, FAR retf 8 = two Pointer params A0@bp+0xa A1@bp+6, round 712 decode): loads the second parameter as a far pointer and pushes it alone, lcall off 0x50b. That offset has entry points in segments 4 and 12 and the site carries no fixup, so same-unit Proc4_050B is named; the offset word is identical either way and only the segment word, which this rebuild writes as FFFF, would differ',
+            'hand-written: forwarder (8 instructions, FAR retf 8 = two Pointer params A0@bp+0xa A1@bp+6, round 712 decode): loads the second parameter as a far pointer and pushes it alone, lcall off 0x50b. That offset has entry points in segments 4 and 12 and the site carries no fixup, so same-unit HideMainInfoBox is named; the offset word is identical either way and only the segment word, which this rebuild writes as FFFF, would differ',
         ),
         (
             'procedure Proc4_052E(A0, A1: Pointer);',
             """procedure Proc4_052E;
 begin
-  Proc4_050B(A1);
+  HideMainInfoBox(A1);
   Proc4_0550(A1);
 end;""",
-            'hand-written: forwarder (12 instructions, FAR retf 8 = two Pointer params A0@bp+0xa A1@bp+6, round 712 decode): pushes the second parameter twice, to off 0x50b (segments 4 and 12, no fixup - same-unit Proc4_050B named) and to off 0x550, whose only entry point is Proc4_0550; leave; retf 8',
+            'hand-written: forwarder (12 instructions, FAR retf 8 = two Pointer params A0@bp+0xa A1@bp+6, round 712 decode): pushes the second parameter twice, to off 0x50b (segments 4 and 12, no fixup - same-unit HideMainInfoBox named) and to off 0x550, whose only entry point is Proc4_0550; leave; retf 8',
         ),
         (
             'procedure Proc4_0549(A0, A1, A2, A3: Word);',
@@ -3580,15 +3573,7 @@ end;""",
             'shape only: 8 instructions, 1 call(s), absolute address means it is not expressible, pops 4 word(s)',
         ),
         ('procedure Proc4_05A7(var A0: TState4);', 'procedure Proc4_05A7(var A0: TState4);\nbegin\n  if DataVal.PadData1200_00CA[$74] <> 0 then\n    Proc4_06F1(A0)\n  else\n    Proc4_0697(A0);\n  Proc4_0C8B(@A0);\n  Proc4_1413(@A0);\n  case DataVal.Pred7c of\n      0: begin\n        A0.W1C0 := A0.W40A;\n        A0.W1C6 := A0.W408;\n      end;\n      1: begin\n        A0.W1C0 := A0.W1BC - A0.W408;\n        A0.W1C6 := A0.W40A;\n      end;\n      2: begin\n        A0.W1C0 := A0.W1BC - A0.W40A;\n        A0.W1C6 := A0.W1C2 - A0.W408;\n      end;\n      3: begin\n        A0.W1C0 := A0.W408;\n        A0.W1C6 := A0.W1C2 - A0.W40A;\n      end;\n    end;\n  Proc4_0BF4(A0);\n  Proc4_137C(A0);\nend;', 'candidate: complete 213-byte coordinate refresh restores native frame0 and retf4 with a var state formal and direct field accesses; six direct providers and both data operands checked'),
-        (
-            'procedure Proc4_067C(A0: Pointer);',
-            """procedure Proc4_067C;
-begin
-  Proc4_0C8B(A0);
-  Proc4_1413(A0);
-end;""",
-            'hand-written: forwarder (12 instructions, FAR retf 4 = one Pointer param A0@bp+6, round 712 decode): pushes its own parameter twice, to off 0xc8b and off 0x1413; both offsets have their only entry points in segment 4, neither site carries a fixup, and the two callees are the 43-instruction/seven-call twin pair',
-        ),
+        ('procedure RestoreMapScrollbarBackgrounds(Window: Pointer);', 'procedure RestoreMapScrollbarBackgrounds;\nbegin\n  Proc4_0C8B(@GFX.PByte6(Window)^);\n  Proc4_1413(@GFX.PByte6(Window)^);\nend;', 'candidate: complete 27-byte native forwarder; both scrollbar backgrounds receive the same window through LES and ES:DI; far return pops four bytes; both direct providers checked'),
         (
             'procedure Proc4_0697(var A0: TState4);',
             """procedure Proc4_0697(var A0: TState4);
@@ -6586,28 +6571,15 @@ begin
 end;""",
             'shape only: 280 instructions, 10 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
-        (
-            'procedure Proc8_1B5C(P: PBlk8);',
-            """procedure Proc8_1B5C(P: PBlk8);
-begin
-  TControl(PPointer8(@MAP.Pad1751[4])^).Enabled := True;
-  if P^.BC8C <> 0 then begin
-    P^.BC8C := 0;
-    TControl(PPointer8(@MAP.Pad6ED4[8])^).Enabled := True;
-  end;
-  TControl(G6EE0).Enabled := False;
-  TForm(Pointer(P)).Hide;
-end;""",
-            'shape only: 27 instructions, 4 call(s), absolute address means it is not expressible, pops 2 word(s)',
-        ),
+        ('procedure HideHighScoreWindow(var Window: TBlk8);', 'procedure HideHighScoreWindow(var Window: TBlk8);\nbegin\n  TControl(PPointer8(@MAP.Pad1751[4])^).Enabled := True;\n  if Window.BC8C <> 0 then begin\n    Window.BC8C := 0;\n    TControl(PPointer8(@MAP.Pad6ED4[8])^).Enabled := True;\n  end;\n  TControl(G6EE0).Enabled := False;\n  TForm(@Window).Hide;\nend;', 'candidate: complete 73-byte native close sequence; typed var window preserves the zero-local frame and reused ES:DI for the flag clear, three enabled-state setters and the final hide retain native order; four providers and three data bindings checked'),
         (
             'procedure THighScoreBackButton.Activate;',
-            'procedure THighScoreBackButton.Activate;\nbegin\n  Proc8_1B5C(PBlk8(@PByte8(G6EE0)^));\n  Proc8_310A(PBlk8(@PByte8(G6EE0)^));\nend;',
+            'procedure THighScoreBackButton.Activate;\nbegin\n  HideHighScoreWindow(PBlk8(G6EE0)^);\n  Proc8_310A(PBlk8(@PByte8(G6EE0)^));\nend;',
             'shape only: 12 instructions, 2 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
         (
             'procedure THighScoreCloseButton.Activate;',
-            'procedure THighScoreCloseButton.Activate;\nbegin\n  Proc8_1B5C(PBlk8(@PByte8(G6EE0)^));\n  Proc8_310A(PBlk8(@PByte8(G6EE0)^));\nend;',
+            'procedure THighScoreCloseButton.Activate;\nbegin\n  HideHighScoreWindow(PBlk8(G6EE0)^);\n  Proc8_310A(PBlk8(@PByte8(G6EE0)^));\nend;',
             'shape only: 12 instructions, 2 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
         (
@@ -17931,7 +17903,7 @@ _RECOVERED_METHOD_BODIES: dict[tuple[str, str], str] = {
     ('THauptschirm', 'NSScrollBildMouseDown'): '  if Shift = [ssLeft] then\n  begin\n    if Y <= 16 then\n    begin\n      Src := Graphics.TBitmap(PPointer0D92(@MAP.Pad5FE4[$3E])^).Canvas.Handle;\n      Dest := NSScrollbild.Canvas.Handle;\n      WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, $00CC0020);\n      UnrecoveredState[$18] := 1;\n      NSScrollbild.Refresh;\n      Proc4_0CF7(-1, PState0D92(Self)^);\n      THauptschirm(MAP.P6532).AnimationsTimer.Tag := 1;\n    end\n    else if NSScrollbild.Height - 16 <= Y then\n    begin\n      Src := Graphics.TBitmap(PPointer0D92(@MAP.Pad5FE4[$42])^).Canvas.Handle;\n      Dest := NSScrollbild.Canvas.Handle;\n      WinProcs.BitBlt(Dest, 0, NSScrollbild.Height - 16, 16, 16, Src, 0, 0, $00CC0020);\n      UnrecoveredState[$19] := 1;\n      NSScrollbild.Refresh;\n      Proc4_0CF7(1, PState0D92(Self)^);\n      THauptschirm(MAP.P6532).AnimationsTimer.Tag := 4;\n    end\n    else if LongInt(Y) < Proc4_0B38(PState0D92(Self)^) then\n    begin\n      Proc4_0CF7(-16, PState0D92(Self)^);\n      THauptschirm(MAP.P6532).AnimationsTimer.Tag := 2;\n    end\n    else if LongInt(Y) > Proc4_0B38(PState0D92(Self)^) + 15 then\n    begin\n      Proc4_0CF7(16, PState0D92(Self)^);\n      THauptschirm(MAP.P6532).AnimationsTimer.Tag := 3;\n    end\n    else\n    begin\n      PInteger0D92(@UnrecoveredState[2])^ := LongInt(Y) - Proc4_0B38(PState0D92(Self)^);\n      UnrecoveredState[$15] := 1;\n      PLongInt0D92(@UnrecoveredState[$10])^ := Y - PInteger0D92(@UnrecoveredState[2])^;\n    end;\n  end;',
     ('THauptschirm', 'WOScrollBildMouseUp'): '  if UnrecoveredState[$17] <> 0 then\n  begin\n    Src := Graphics.TBitmap(PPointer181F(@MAP.Pad5FE4[$3A])^).Canvas.Handle;\n    Dest := WOScrollbild.Canvas.Handle;\n    WinProcs.BitBlt(Dest, WOScrollbild.Width - 16, 0, 16, 16,\n      Src, WOScrollbild.Width - 16, 0, $00CC0020);\n    UnrecoveredState[$17] := 0;\n    WOScrollbild.Refresh;\n  end;\n  if UnrecoveredState[$16] <> 0 then\n  begin\n    Src := Graphics.TBitmap(PPointer181F(@MAP.Pad5FE4[$3A])^).Canvas.Handle;\n    Dest := WOScrollbild.Canvas.Handle;\n    WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, $00CC0020);\n    UnrecoveredState[$16] := 0;\n    WOScrollbild.Refresh;\n  end;\n  UnrecoveredState[$14] := 0;\n  THauptschirm(MAP.P6532).AnimationsTimer.Tag := 0;',
     ('THauptschirm', 'NSScrollBildMouseUp'): '  if UnrecoveredState[$19] <> 0 then\n  begin\n    Src := Graphics.TBitmap(PPointer10B6(@MAP.Pad5FE4[$36])^).Canvas.Handle;\n    Dest := NSScrollbild.Canvas.Handle;\n    WinProcs.BitBlt(Dest, 0, NSScrollbild.Height - 16, 16, 16,\n      Src, 0, NSScrollbild.Height - 16, $00CC0020);\n    UnrecoveredState[$19] := 0;\n    NSScrollbild.Refresh;\n  end;\n  if UnrecoveredState[$18] <> 0 then\n  begin\n    Src := Graphics.TBitmap(PPointer10B6(@MAP.Pad5FE4[$36])^).Canvas.Handle;\n    Dest := NSScrollbild.Canvas.Handle;\n    WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, $00CC0020);\n    UnrecoveredState[$18] := 0;\n    NSScrollbild.Refresh;\n  end;\n  UnrecoveredState[$15] := 0;\n  THauptschirm(MAP.P6532).AnimationsTimer.Tag := 0;',
-    ("THauptschirm", "HauptbildMouseUp"): '  if Shift = [] then\n    PState1B31(Self)^.B407 := 0\n  else\n    PState1B31(Self)^.B407 := 1;\n  Hauptbild.Cursor := 0;\n  case MAP.W6056 of\n    $10: if Button = mbLeft then PlaceSelectedConstructionLine;\n    $16: if MAP.Pad645A[$5E] = 0 then Proc4_050B(@PState1B31(Self)^);\n  end;',
+    ("THauptschirm", "HauptbildMouseUp"): '  if Shift = [] then\n    PState1B31(Self)^.B407 := 0\n  else\n    PState1B31(Self)^.B407 := 1;\n  Hauptbild.Cursor := 0;\n  case MAP.W6056 of\n    $10: if Button = mbLeft then PlaceSelectedConstructionLine;\n    $16: if MAP.Pad645A[$5E] = 0 then HideMainInfoBox(@PState1B31(Self)^);\n  end;',
     ("TEndeform", "FormShow"): "  Proc4_24A0;\n  DATEN.Proc2_2970(3);\n  Enabled := True;\n  Top := (Integer(MAP.W54FE) - PSize3B5F(@Data1812[$AE])^) div 2;\n  Left := (Integer(MAP.W54FC) - PSize3B5F(@Data1812[$AC])^) div 2;\n  Width := PSize3B5F(@Data1812[$AC])^ + 1;\n  Height := PSize3B5F(@Data1812[$AE])^ + 1;\n  EndeImage.Top := 0;\n  EndeImage.Left := 0;\n  EndeImage.Width := PSize3B5F(@Data1812[$AC])^ + 1;\n  EndeImage.Height := PSize3B5F(@Data1812[$AE])^ + 1;\n  PBitmap3B5F(@MAP.Pad6616[0])^ := Graphics.TBitmap.Create;\n  PBitmap3B5F(@MAP.Pad6616[0])^.LoadFromFile(PRoot3B5F(@MAP.G4F98[0])^ + 'Exitform.BMP');\n  PBitmap3B5F(@MAP.Pad6616[4])^ := Graphics.TBitmap.Create;\n  PBitmap3B5F(@MAP.Pad6616[4])^.LoadFromFile(PRoot3B5F(@MAP.G4F98[0])^ + 'BilButPr.BMP');\n  Src := PBitmap3B5F(@MAP.Pad6616[0])^.Canvas.Handle;\n  Dest := EndeImage.Canvas.Handle;\n  WinProcs.BitBlt(Dest, 0, 0, Width, Height, Src, 0, 0, $00CC0020);\n  Proc4_3AAD(@PReceiver3B5F(Self)^);\n  EndeImage.Refresh;",
     ("TEndeform", "EndeImageMouseUp"): "  if Button = mbLeft then\n  begin\n    if MAP.Pad6616[8] = 1 then\n    begin\n      Proc4_367C(1, @PReceiver395F(Self)^);\n      EndeImage.Refresh;\n      SOUND.Proc20_30B6(10);\n      if Proc4_347D(X, Y, 1) then\n      begin\n        Hide;\n        Proc4_24B7;\n      end;\n    end\n    else if MAP.Pad6616[8] = 5 then\n    begin\n      Proc4_367C(4, @PReceiver395F(Self)^);\n      EndeImage.Refresh;\n      SOUND.Proc20_30B6(10);\n      if Proc4_347D(X, Y, 5) then\n      begin\n        Hide;\n        Proc4_24B7;\n      end;\n    end\n    else if MAP.Pad6616[8] = 7 then\n    begin\n      Proc4_367C(6, @PReceiver395F(Self)^);\n      EndeImage.Refresh;\n      SOUND.Proc20_30B6(10);\n      if Proc4_347D(X, Y, 7) then\n      begin\n        Hide;\n        PRec6612(Self)^.B180 := 1;\n        Application.ProcessMessages;\n        HAUS.Proc9_2BAE(PRoot395F(@MAP.TileAnchorA[$2C])^ + 'Last.map');\n        SCHLUSS.Proc13_0F52(@Byte(PPointer395F(@MAP.Pad1751[4])^^));\n        PRec6612(Self)^.B180 := 0;\n      end;\n    end\n    else if MAP.Pad6616[8] = 2 then\n      Height := PHeight395F(@Data1812[$AE])^ + 1;\n    MAP.Pad6616[8] := 0;\n  end;",
     ("TEndeform", "FormKeyDown"): "  case Key of\n  $20, $1B:\n    if PRec6612(Self)^.B180 = 0 then\n    begin\n      Hide;\n      Proc4_24B7;\n    end;\n  $0D:\n    begin\n      Hide;\n      PRec6612(Self)^.B180 := 1;\n      Application.ProcessMessages;\n      HAUS.Proc9_2BAE(PRoot3D30(@MAP.TileAnchorA[$2C])^ + 'Last.map');\n      SCHLUSS.Proc13_0F52(@Byte(PPointer3D30(@MAP.Pad1751[4])^^));\n      PRec6612(Self)^.B180 := 0;\n    end;\n  end;",
@@ -18074,8 +18046,8 @@ end;""",
     ("THauptschirm", "KleinbildMouseDown"): "  if PView32C0(Self)^.Disp32C0.Hit32C0(X, Y, PView32C0(Self)^.StoredFarPtr32C0) then\n    TControl(PView32C0(Self)^.StoredFarPtr32C0).Refresh;",
     ("TOptionenform", "FormHide"): "",
     ("THauptschirm", "InfoboxGlobalbuttonClick"): "  GlobalInfo;",
-    ("THauptschirm", "InfoboxOKButtonClick"): "  Proc4_050B(Self);",
-    ("THauptschirm", "InfoboxInselbuttonClick"): "  Proc4_050B(Self);\n  Proc4_0550(Self);",
+    ("THauptschirm", "InfoboxOKButtonClick"): "  HideMainInfoBox(Self);",
+    ("THauptschirm", "InfoboxInselbuttonClick"): "  HideMainInfoBox(Self);\n  Proc4_0550(Self);",
     ("THauptschirm", "CloseButtonDblClick"): "  if PRec6612(MAP.P6612)^.B180 = 0 then\n    UEBERMAP.Far56E1(MAP.P6612);",
     ("THauptschirm", "MinimizeButtonClick"): "  Application.Minimize;",
     ("THintergrund", "FormCreate"): "  Application.OnActivate := AppOnActivate;",

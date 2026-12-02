@@ -1216,7 +1216,7 @@ end;
 { ADDRESS: MAIN 0x000226ea }
 procedure Proc2_26EA;
 begin
-  DATWIN.Proc4_067C(@MAP.P6532^);
+  DATWIN.RestoreMapScrollbarBackgrounds(@MAP.P6532^);
 end;
 
 { ADDRESS: MAIN 0x000226fa }

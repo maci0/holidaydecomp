@@ -2551,11 +2551,11 @@ updated_at = "2026-11-12T15:13:06+00:00"
 size = 18
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc4_050B"
+name = "HideMainInfoBox"
 file = "src/main/DATWIN.PAS"
-symbol = "Proc4_050B"
+symbol = "HideMainInfoBox"
 updated_by = "intake"
-updated_at = "2026-11-05T08:37:24+00:00"
+updated_at = "2026-12-02T02:07:02+00:00"
 
 ["MAIN.0x0004051d"]
 size = 17
@@ -2661,11 +2661,11 @@ updated_at = "2026-11-12T17:39:35+00:00"
 size = 27
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc4_067C"
+name = "RestoreMapScrollbarBackgrounds"
 file = "src/main/DATWIN.PAS"
-symbol = "Proc4_067C"
+symbol = "RestoreMapScrollbarBackgrounds"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-12-02T02:07:02+00:00"
 
 ["MAIN.0x00040697"]
 size = 90
@@ -5763,11 +5763,11 @@ updated_at = "2026-11-12T14:32:54+00:00"
 size = 73
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc8_1B5C"
+name = "HideHighScoreWindow"
 file = "src/main/HIGHSCOR.PAS"
-symbol = "Proc8_1B5C"
+symbol = "HideHighScoreWindow"
 updated_by = "intake"
-updated_at = "2026-11-12T15:12:14+00:00"
+updated_at = "2026-12-02T02:07:02+00:00"
 
 ["MAIN.0x00081ba5"]
 size = 29

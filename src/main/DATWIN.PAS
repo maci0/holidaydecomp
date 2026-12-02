@@ -155,7 +155,7 @@ type
 
 procedure RedrawMainMap(Window: Pointer);
 procedure Proc4_04BC(A0: Pointer);
-procedure Proc4_050B(A0: Pointer);
+procedure HideMainInfoBox(Sender: Pointer);
 procedure Proc4_051D(A0, A1: Pointer);
 procedure Proc4_052E(A0, A1: Pointer);
 procedure Proc4_0549(A0, A1, A2, A3: Word);
@@ -166,7 +166,7 @@ procedure Proc4_0566(A0, A1: Pointer);
 procedure Proc4_0577(A0, A1, A2, A3: Word);
 procedure Proc4_0595(A0, A1, A2, A3: Word);
 procedure Proc4_05A7(var A0: TState4);
-procedure Proc4_067C(A0: Pointer);
+procedure RestoreMapScrollbarBackgrounds(Window: Pointer);
 procedure Proc4_0697(var A0: TState4);
 procedure Proc4_06F1(var A0: TState4);
 procedure Proc4_074D(var A0: TState4);
@@ -354,19 +354,19 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0004050b }
-procedure Proc4_050B;
+procedure HideMainInfoBox;
 begin
-  KOMPASS.HideInfoBox(MAP.P65FC);
+  KOMPASS.HideInfoBox(@GFX.PByte6(MAP.P65FC)^);
 end;
 
 procedure Proc4_051D;
 begin
-  Proc4_050B(A1);
+  HideMainInfoBox(A1);
 end;
 
 procedure Proc4_052E;
 begin
-  Proc4_050B(A1);
+  HideMainInfoBox(A1);
   Proc4_0550(A1);
 end;
 
@@ -435,10 +435,10 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0004067c }
-procedure Proc4_067C;
+procedure RestoreMapScrollbarBackgrounds;
 begin
-  Proc4_0C8B(A0);
-  Proc4_1413(A0);
+  Proc4_0C8B(@GFX.PByte6(Window)^);
+  Proc4_1413(@GFX.PByte6(Window)^);
 end;
 
 { ADDRESS: MAIN 0x00040697 }
@@ -1560,13 +1560,13 @@ end;
 { ADDRESS: MAIN 0x0004051d }
 procedure THauptschirm.InfoboxOKButtonClick;
 begin
-  Proc4_050B(Self);
+  HideMainInfoBox(Self);
 end;
 
 { ADDRESS: MAIN 0x0004052e }
 procedure THauptschirm.InfoboxInselbuttonClick;
 begin
-  Proc4_050B(Self);
+  HideMainInfoBox(Self);
   Proc4_0550(Self);
 end;
 
@@ -1897,7 +1897,7 @@ begin
   Hauptbild.Cursor := 0;
   case MAP.W6056 of
     $10: if Button = mbLeft then PlaceSelectedConstructionLine;
-    $16: if MAP.Pad645A[$5E] = 0 then Proc4_050B(@PState1B31(Self)^);
+    $16: if MAP.Pad645A[$5E] = 0 then HideMainInfoBox(@PState1B31(Self)^);
   end;
 end;
 

@@ -4585,7 +4585,7 @@ class NativeRecoveryTest(unittest.TestCase):
             self.assertFalse(any(ins.disp == slot + 1 for ins in actual))
             total += count
         self.assertEqual(total, 34)
-        owner, entry = symbols['Proc8_1B5C']
+        owner, entry = symbols['HIGHSCOR.HideHighScoreWindow']
         function = next(f for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
         actual = list(decompile.engine().disasm(rebuilt.segments[owner].at(entry, function.size), 0))
         self.assertEqual(sum(ins.disp == slot + 4 for ins in actual), 1)
@@ -6144,7 +6144,10 @@ class NativeRecoveryTest(unittest.TestCase):
         menu_owner = symbols['MENU.InitializeMenu'][0]
         symbols.update({'MENU.Tumenuform.' + name: (menu_owner, entry)
                         for name, entry in decompile.published_methods(rebuilt.segments[menu_owner], 'Tumenuform')})
-        cases = ((13, 0X2D49, 188, 61, 'SCHLUSS.RebuildRegionChildLists', []),
+        cases = ((4, 0x050B, 18, 8, 'DATWIN.HideMainInfoBox', []),
+                 (4, 0x067C, 27, 12, 'DATWIN.RestoreMapScrollbarBackgrounds', []),
+                 (8, 0x1B5C, 73, 27, 'HIGHSCOR.HideHighScoreWindow', []),
+                 (13, 0X2D49, 188, 61, 'SCHLUSS.RebuildRegionChildLists', []),
                  (13, 0X2E05, 183, 71, 'SCHLUSS.ReadFirstRegionChildren', []),
                  (13, 0X2EBC, 183, 71, 'SCHLUSS.ReadSecondRegionChildren', []),
                  (13, 0X2F73, 110, 45, 'SCHLUSS.WriteFirstRegionChildren', []),
@@ -6569,7 +6572,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     with self.assertRaises(AssertionError):
                         _assert_data_operands(instructions, wrong)
                 totals['fixed'] += size - len(fields)
-        self.assertEqual(dict(totals), {'far': 1763, 'near': 74, 'data': 1415, 'literal': 219, 'class': 84, 'calendar': 1, 'fixed': 56266, 'import': 8, 'case_table': 133, 'mapped_tail': 3})
+        self.assertEqual(dict(totals), {'far': 1770, 'near': 74, 'data': 1419, 'literal': 219, 'class': 84, 'calendar': 1, 'fixed': 56348, 'import': 8, 'case_table': 133, 'mapped_tail': 3})
         for obsolete in ('DrawBitmapButtonBase', 'HandleButtonMouseDownBase', 'HandleButtonMouseUpBase',
                          'NotifySliderArrowPressBase', 'NotifySliderReleaseBase', 'NotifySliderPageStepBase', 'DrawControlBase',
                          'DrawBitmapToggleBase', 'NotifyToggleStateBase', 'DrawTextInputBase', 'DrawBitmapListBase', 'NotifyListSelectionBase',

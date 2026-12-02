@@ -23297,3 +23297,40 @@ Validation: make check ran 440 tests in 279.438 seconds, with 439 passing
 and one skipped. Ruff, metadata, status, forms and documentation checks pass.
 Receipt: .scratch/region-io-full-check-current.log. Complete-file equality
 and live save/load behavior remain unchecked.
+
+## 2026-12-02: window action pointer forwarding
+
+DATWIN 4:050B is HideMainInfoBox. Its unused sender remains a four-byte
+parameter, while the stored info-box pointer is forwarded through LES and
+PUSH ES/PUSH DI. DATWIN 4:067C is RestoreMapScrollbarBackgrounds. Both
+background restorers receive the existing window through the same pointer
+packet. These expressions remove two code bytes from each forwarder.
+
+HIGHSCOR 8:1B5C is HideHighScoreWindow. A typed var window keeps the native
+zero-local frame and allows the flag clear to reuse the pointer from its
+preceding comparison. It removes three code bytes without changing the
+enabled-state updates, conditional flag reset or final Hide call. Both
+published high-score button callbacks pass the existing window by reference.
+The offset-named flag retains its unknown semantic role.
+
+Complete-body comparison checks all three routines: 118 bytes across 47
+instructions, seven independently resolved far calls, four data operands
+and 82 fixed bytes. The existing complete callback checks also pass. The
+focused regression passes in 27.231 seconds. A with expression was rejected
+because it introduced a temporary stack slot despite eliminating the reload.
+Receipts: .scratch/remaining-body-disasm.log and .scratch/forwarder-focused.log.
+
+The note and parameter-name cleanup preserves the executable hash. The file
+remains 830208 bytes, with SHA-256
+8048ecbf692de16d74699b47498868ce8395f1361265fb7c4aeff63c86466e0e.
+Matching-window coverage rises by 23 bytes to 528833/672992. Same-offset
+agreement falls by five bytes to 19168 as code positions change. These are
+separate measurements; whole-file equality remains false. Initialized data
+remains 19074 bytes. Lint reports zero errors and 160 warnings. Receipts:
+.scratch/forwarder-final-build.log and .scratch/forwarder-lint.json.
+No runtime root or inline assembly is added, and no Pascal verdict is promoted.
+
+Validation: make check ran 440 tests in 295.123 seconds, with 439 passing
+and one skipped. Ruff, metadata, status, forms and documentation checks pass.
+Receipt: .scratch/forwarder-full-check.log. Complete-file equality and live
+window interaction remain unchecked.
