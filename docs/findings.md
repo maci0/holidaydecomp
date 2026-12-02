@@ -24609,3 +24609,62 @@ recorded verification inputs, including both executable hashes, remain
 unchanged throughout the gate. The passing log, lint report and input receipt
 are full-check.log, lint.json and check-inputs.json under
 .scratch/logic-unit-order/.
+
+## Construction state machines and set backing (2026-12-02)
+
+The construction segment had 15315 stored bytes against the native 15314.
+An isolated build locates the differences in the two actor state machines,
+not in procedure order. All changes use Object Pascal and stock calls.
+
+AdvanceActorBuildingState, formerly 21:2463, retains the native 1533-byte
+extent. Its building-choice message is WLBGebaeudewaehlen. The byte state
+selector is interpreted as ShortInt for the native CBW case dispatch. The
+construction result uses a case on 20 and 12, preserving the native shared
+AX comparison. The rule table already has sixteen-byte elements, so its
+index is the selected rule without a second multiplication by sixteen.
+The old expression scaled the index by 256 bytes instead of sixteen.
+
+AdvanceActorTaskState, formerly 21:2D5A, retains the native 716-byte extent.
+Its four diagnostics are WLTNaechstenSchrittueberlegen,
+WLTGebaeudeabreissen, WLTAbwarten and WLTGebaeudeverkaufen. Its byte state
+selector also uses the native signed case conversion. A one-based byte view
+of MAP.G6F28 preserves the native address bias without a separate decrement.
+The Random(1000) branch is written with >= 1 first, assigning zero, and five
+otherwise. This restores native branch order; the previous < 1 form had the
+same random outcomes. Native local widths, unused local stack storage,
+near returns and separate state-zero/state-one calls remain intact.
+
+Three remaining non-call differences were set operands in 21:064B and
+21:14B2. The old typed views used PadData1200_00CA plus 40/60, which now
+addresses 130A/132A. The native operands are 13D8/13F8. The corrected view
+uses the existing PadData1200_018A backing plus 4E/6E, without allocating
+storage or changing any initialized bytes. This supersedes the older
+construction classifier finding's backing claim. Shape agreement alone
+had not established the current logical addresses.
+
+The candidate restores all 14146 non-call bytes of the complete 15314-byte
+segment at native offsets. Its 292 internal direct calls remain separately
+resolved through the fresh compiler map and native metadata, not treated as
+literal equality. The full-segment regression now covers thirteen units
+and 4885 direct calls. The two procedure names and Actor/ConstructionResult
+locals describe evidenced behavior; managed bindings preserve the native
+addresses and extents. No stored Pascal EXACT or RELOC verdict is promoted.
+
+The canonical build reproduces the isolated candidate's raw SHA-256
+ed94c26613281b4194d2cf7ab998e8508b51a5184cea86e61c6bc6b9a8433e5e
+and stock W8LOSS SHA-256
+a59d21395eeb3a85a8df90b8dec22cf7308ffa406bd914ba717e80a023ccbff8.
+Candidate sources, maps, compiler logs and guarded name receipts remain in
+.scratch/construction-layout/. The five previously checked literal segments
+remain subject to the existing payload and relocation regressions. Complete
+file identity, other remaining units, DLL identity and Windows execution are
+still unproven.
+
+Window overlap is 642738/672992 (95.50%), with 230158 same-position bytes;
+the packaged file remains 672960 bytes and is not identical. The focused
+thirteen-unit regression passes in 20.671 seconds. Final make check runs
+463 tests in 268.239 seconds, with 462 passing and one existing skip. Ruff,
+metadata, status, forms and documentation checks pass. Lint reports zero
+errors and 141 warnings. All 156 recorded verification inputs remain
+unchanged. Receipts are check-inputs.json, focused-fixed.log, full-check.log
+and lint.json under .scratch/construction-layout/.

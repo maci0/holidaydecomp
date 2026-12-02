@@ -11841,13 +11841,31 @@ updated_at = "2026-11-05T05:26:11+00:00"
 ["MAIN.0x00152463"]
 size = 1533
 note = "Source body: candidate; not a byte-match verdict."
+updated_by = "rehome"
+updated_at = "2026-12-02T12:07:25+00:00"
+file = "src/main/BAUEN.PAS"
+kind = "FUNCTION"
+name = "AdvanceActorBuildingState"
+symbol = "AdvanceActorBuildingState"
+
+[["MAIN.0x00152463".binding_history]]
+action = "rebind"
+reason = "native WLB diagnostic states select buildings, search sites and advance construction"
+changed_at = "2026-12-02T12:07:25.523930+00:00"
+counterpart_va = 0
+
+["MAIN.0x00152463".binding_history.previous]
+size = 1533
 kind = "FUNCTION"
 name = "Proc21_2463"
 file = "src/main/BAUEN.PAS"
 symbol = "Proc21_2463"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
 
+["MAIN.0x00152463".binding_history.replacement]
+file = "src/main/BAUEN.PAS"
+kind = "FUNCTION"
+name = "AdvanceActorBuildingState"
+symbol = "AdvanceActorBuildingState"
 ["MAIN.0x00152a60"]
 size = 126
 note = "Source body: candidate; not a byte-match verdict."
@@ -11881,13 +11899,31 @@ updated_at = "2026-11-12T11:42:43+00:00"
 ["MAIN.0x00152d5a"]
 size = 716
 note = "Source body: candidate; not a byte-match verdict."
+updated_by = "rehome"
+updated_at = "2026-12-02T12:07:25+00:00"
+file = "src/main/BAUEN.PAS"
+kind = "FUNCTION"
+name = "AdvanceActorTaskState"
+symbol = "AdvanceActorTaskState"
+
+[["MAIN.0x00152d5a".binding_history]]
+action = "rebind"
+reason = "native WLT diagnostic states select the next actor task, wait or demolish"
+changed_at = "2026-12-02T12:07:25.525605+00:00"
+counterpart_va = 0
+
+["MAIN.0x00152d5a".binding_history.previous]
+size = 716
 kind = "FUNCTION"
 name = "Proc21_2D5A"
 file = "src/main/BAUEN.PAS"
 symbol = "Proc21_2D5A"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
 
+["MAIN.0x00152d5a".binding_history.replacement]
+file = "src/main/BAUEN.PAS"
+kind = "FUNCTION"
+name = "AdvanceActorTaskState"
+symbol = "AdvanceActorTaskState"
 ["MAIN.0x0015302e"]
 size = 82
 note = "Source body: candidate; not a byte-match verdict."

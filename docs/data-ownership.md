@@ -29,6 +29,14 @@ records the native byte, relocation and call-target checks.
 
 ## Storage versus views
 
+The construction classifier and area queue now read the sets at DS:13D8 and
+13F8 through the existing logical data backing at PadData1200_018A plus 4E
+and 6E. Their former PadData1200_00CA plus 40/60 expressions addressed 130A
+and 132A in the current build. These are non-owning views of the initialized
+pool, including the contiguous following region, rather than new allocations.
+The [construction finding](findings.md#construction-state-machines-and-set-backing-2026-12-02)
+records the complete segment comparison and the corrected historical claim.
+
 A backing allocation owns bytes. A pointer cast, absolute alias, overlapping record view or high word of a LongInt does not allocate another object. Record the backing extent, offsets, width, signedness and lifetime before assigning a semantic type.
 
 DGROUP's stored bytes and loader-zeroed allocation are different domains; see [native format](native-format.md#dgroup-and-mapped-bytes). A DS-relative offset is not a packed instruction address.

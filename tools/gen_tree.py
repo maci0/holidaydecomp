@@ -525,7 +525,7 @@ _MEASURED_CALLERS: dict[int, str] = {
     8: "\nvar\n  CheckName: string;\nbegin\n  CheckName := 'A';\n  if DATMENU.Proc8_0D0F(CheckName) then\n    CheckName := 'B';\n  HIGHSCOR.Proc8_310A(nil);\n  WASNUN.Proc8_372C(nil);\n  WASNUN.Proc8_390F(nil);\n  PAUSE.Proc8_3BF4(0, 0, nil);\n  PAUSE.Proc8_3C05(0, 0, 0, 0, 0, nil);\n  PAUSE.Proc8_3C16(0, 0, nil, 0, 0);\n  WASNUN.Proc8_3748(0, nil);\n",
     13: '\nvar\n  Slot13: PRegionChildReference;\n  Item13: Pointer;\n  Head13: PRegionChildReference;\n  Ptr13: PSlot13;\n  Box13E: TRec0E1A;\n  File13: File;\nbegin\n  Slot13 := nil;\n  Item13 := nil;\n  Proc13_1DA5(Slot13, Item13);\n  Proc13_1E09(Slot13, Item13);\n  Head13 := nil;\n  Ptr13 := @Head13;\n  Proc13_19E2(Ptr13);\n  Proc13_19F5(Ptr13);\n  Proc13_1D05(Slot13, Item13);\n  Proc13_1D55(Slot13, Item13);\n  Proc13_2501(Slot13);\n  Proc13_2549(Slot13);\n  Proc13_2243(Slot13, Item13);\n  Proc13_233C(Slot13, Item13);\n  Proc13_023A(Item13, 1, 0);\n  ReadRegionState(File13);\n  WriteRegionState(File13);\n  Proc13_199B(0, 0, Item13);\n  Proc13_198A(0, 0, 0, 0, 0, Item13);\n  Proc13_0E1A(Box13E);\n',
     17: 'var\n  Tick17: Word;\nbegin\n  Tick17 := 0;\n  Proc17_571E(0);\n  Proc17_5E73(0);\n  Proc17_5841(0);\n  Proc17_0025(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);\n  Proc17_3727;\n  Proc17_385D;\n  Proc17_7EE3;\n  Proc17_7F4A;\n  if Proc17_4B93(0, 0) then;\n  Proc17_6BAC(0, 0, 0);\n  if Proc17_4C27(0, 0) = 0 then;\n  if Proc17_4AE2(0, 0, 0, 0) then;\n  UpdateActorMotionForTerrain(0, 0, 0);\n  Proc17_7FB1;\n  if Proc17_2C3B(0, 0) then;\n  if Proc17_2D2A(0, 0) then;\n',
-    21: '\nvar\n  ClampRec: TBuildCoordinate;\nbegin\n  ClampRec.X := 0;\n  ClampRec.Y := 0;\n  if TryOffsetBuildCoordinate(@ClampRec, 1, 0) then\n    ClampRec.X := 1;\n  if Proc21_0CB6(1, 1, 0, 0, 0) then\n    ClampRec.Y := 1;\n  Proc21_2D5A(1);\n',
+    21: '\nvar\n  ClampRec: TBuildCoordinate;\nbegin\n  ClampRec.X := 0;\n  ClampRec.Y := 0;\n  if TryOffsetBuildCoordinate(@ClampRec, 1, 0) then\n    ClampRec.X := 1;\n  if Proc21_0CB6(1, 1, 0, 0, 0) then\n    ClampRec.Y := 1;\n  AdvanceActorTaskState(1);\n',
     24: 'var\n  HitRect24: TControlBoundsView;\n  PredRec409: TListSelectionView;\n  CallerRecord: TControlProbeLayout;\nbegin\n  if Past1(@CallerRecord) then CallerRecord.Flag := 0;\n  if HitTest(@CallerRecord, 1, 2) then CallerRecord.Flag := 0;\n  if SpanAtLeast(@CallerRecord) then CallerRecord.Flag := 0;\n  if HasRoom(@CallerRecord) then CallerRecord.Flag := 0;\n  HitRect24.Valid := 0;\n  if ControlContainsPoint(0, 0, HitRect24) then HitRect24.Valid := 1;\n  if HasValidListSelection(PredRec409) then HitRect24.Valid := 1;\n  GuardedCall(0, 0, CallerRecord);\n  GuardedCallEx(0, 0, CallerRecord);\n  ResetAndCall(0, 0, CallerRecord);\n  InsertTextInputCharacter(0, CallerRecord);\n',
     0: 'var\n  Rec3C: array[0..$1FF] of Byte;\n  F32E: file;\n  Rec27: START.TRecP;\nbegin\n  if Map0 = nil then;\n  Proc0_21A0;\n  Proc0_3C01(Rec3C);\n  Proc0_032E(F32E);\n  TStartScenarioModeButton.Activate(0, 0);\n  InitializeStartWindow(Rec27);\n  Proc0_1EA0;\n  Proc0_17BC;\n',
     12: '',
@@ -13296,12 +13296,12 @@ end;""",
             """function Proc21_064B(Y, X: Word): Byte;
 type
   TTileSets21 = packed record
-    Pad: array[0..$3F] of Byte;
+    Pad: array[0..$4D] of Byte;
     Occupied, Special: DataVal.TByteSet;
   end;
 var
   Code: Byte;
-  TileSets: TTileSets21 absolute DataVal.PadData1200_00CA;
+  TileSets: TTileSets21 absolute DataVal.PadData1200_018A;
 begin
   if not IsValidPackedMapPoint(MAP.PLong22(@X)^) then
     Code := 6
@@ -13481,7 +13481,7 @@ end;""",
         ),
         (
             'procedure Proc21_14B2(Kind: Byte; Coord: TBuildCoordinate; Actor: Byte);',
-            'procedure Proc21_14B2(Kind: Byte; Coord: TBuildCoordinate; Actor: Byte);\ntype\n  TShape21 = packed record\n    Pad: array[0..5] of Byte;\n    Width, Height: Integer;\n    Tail: array[0..5] of Byte;\n  end;\n  TShapes21 = array[0..255] of TShape21;\n  PShapes21 = ^TShapes21;\n  TQueues21 = array[2..2] of GFX.TCoordinateQueuePointers;\n  PQueues21 = ^TQueues21;\n  PPQueues21 = ^PQueues21;\n  TTileSets21 = packed record\n    Pad: array[0..$3F] of Byte;\n    Occupied: DataVal.TByteSet;\n  end;\nvar\n  MaxY, MaxX, J, I: Integer;\n  TileSets: TTileSets21 absolute DataVal.PadData1200_00CA;\nbegin\n  GFX.ClearCoordinateQueue(@PPQueues21(@MAP.Pad70E2[0])^^[Actor]);\n  MaxX := PShapes21(Sel10Board)^[Kind].Width + Coord.X - 1;\n  MaxY := PShapes21(Sel10Board)^[Kind].Height + Coord.Y - 1;\n  for I := Coord.X - 2 to MaxX + 2 do\n    for J := Coord.Y - 2 to MaxY + 2 do\n      if (MapTileMid^[I, J] in DataVal.Set1358) and\n        (MapTileC^[I, J] in TileSets.Occupied) and (GFX.GetMinCellHeight(I, J) > 0) then\n      begin\n        GFX.AppendCoordinateQueueEntry(GFX.PCoordinateQueue(@PPQueues21(@MAP.Pad70E2[0])^^[Actor]), J, I, 0);\n        GFX.AppendCoordinateQueueEntry(GFX.PCoordinateQueue(@PPQueues21(@MAP.Pad70E2[0])^^[Actor]), J, I, 1);\n        GFX.AppendCoordinateQueueEntry(GFX.PCoordinateQueue(@PPQueues21(@MAP.Pad70E2[0])^^[Actor]), J, I, 2);\n        GFX.AppendCoordinateQueueEntry(GFX.PCoordinateQueue(@PPQueues21(@MAP.Pad70E2[0])^^[Actor]), J, I, 3);\n      end;\nend;',
+            'procedure Proc21_14B2(Kind: Byte; Coord: TBuildCoordinate; Actor: Byte);\ntype\n  TShape21 = packed record\n    Pad: array[0..5] of Byte;\n    Width, Height: Integer;\n    Tail: array[0..5] of Byte;\n  end;\n  TShapes21 = array[0..255] of TShape21;\n  PShapes21 = ^TShapes21;\n  TQueues21 = array[2..2] of GFX.TCoordinateQueuePointers;\n  PQueues21 = ^TQueues21;\n  PPQueues21 = ^PQueues21;\n  TTileSets21 = packed record\n    Pad: array[0..$4D] of Byte;\n    Occupied: DataVal.TByteSet;\n  end;\nvar\n  MaxY, MaxX, J, I: Integer;\n  TileSets: TTileSets21 absolute DataVal.PadData1200_018A;\nbegin\n  GFX.ClearCoordinateQueue(@PPQueues21(@MAP.Pad70E2[0])^^[Actor]);\n  MaxX := PShapes21(Sel10Board)^[Kind].Width + Coord.X - 1;\n  MaxY := PShapes21(Sel10Board)^[Kind].Height + Coord.Y - 1;\n  for I := Coord.X - 2 to MaxX + 2 do\n    for J := Coord.Y - 2 to MaxY + 2 do\n      if (MapTileMid^[I, J] in DataVal.Set1358) and\n        (MapTileC^[I, J] in TileSets.Occupied) and (GFX.GetMinCellHeight(I, J) > 0) then\n      begin\n        GFX.AppendCoordinateQueueEntry(GFX.PCoordinateQueue(@PPQueues21(@MAP.Pad70E2[0])^^[Actor]), J, I, 0);\n        GFX.AppendCoordinateQueueEntry(GFX.PCoordinateQueue(@PPQueues21(@MAP.Pad70E2[0])^^[Actor]), J, I, 1);\n        GFX.AppendCoordinateQueueEntry(GFX.PCoordinateQueue(@PPQueues21(@MAP.Pad70E2[0])^^[Actor]), J, I, 2);\n        GFX.AppendCoordinateQueueEntry(GFX.PCoordinateQueue(@PPQueues21(@MAP.Pad70E2[0])^^[Actor]), J, I, 3);\n      end;\nend;',
             'shape only: 144 instructions, 8 call(s), absolute address means it is not expressible, pops 4 word(s), near',
         ),
         (
@@ -13525,14 +13525,14 @@ end;""",
             'shape only: 136 instructions, 13 call(s), absolute address means it is not expressible, pops 1 word(s), near',
         ),
         (
-            'procedure Proc21_2463(A0: Byte);',
-            """procedure Proc21_2463(A0: Byte);
+            'procedure AdvanceActorBuildingState(Actor: Byte);',
+            """procedure AdvanceActorBuildingState(Actor: Byte);
 const
   M11 = 'WLBNichtstun';
   M9 = 'WLBStartInselsuchen';
   M8 = 'WLBInselwechseln';
   M0 = 'WLBGebaeudeartauswaehlen';
-  M1 = 'WLBGebaedewaehlen';
+  M1 = 'WLBGebaeudewaehlen';
   M2 = 'WLBGebaeudeBauPunktsuchen';
   M3 = 'WLBGebaeudeBauPunktsuchen2';
   M4 = 'WLBGebaeudebauen';
@@ -13541,170 +13541,171 @@ const
   M7 = 'WLBStrassebauen';
   M10 = 'WLBStrassenBauPunktsuchen';
 var
-  N: Integer;
+  ConstructionResult: Integer;
 begin
-  if PGuard21(G6F24)^[A0] <> 0 then Exit;
-  case PByte21(G70C6)^[A0] of
+  if PGuard21(G6F24)^[Actor] <> 0 then Exit;
+  case ShortInt(PByte21(G70C6)^[Actor]) of
     11:
       G70F2 := M11;
     9:
       begin
         G70F2 := M9;
-        if Proc21_207B(A0) then
+        if Proc21_207B(Actor) then
         begin
-          PByte21(G70C6)^[A0] := 1;
-          PByte21(G70CE)^[A0] := 0;
-          PByte21(G70D2)^[A0] := 1;
-          PByte21(G70D6)^[A0] := 1;
+          PByte21(G70C6)^[Actor] := 1;
+          PByte21(G70CE)^[Actor] := 0;
+          PByte21(G70D2)^[Actor] := 1;
+          PByte21(G70D6)^[Actor] := 1;
         end;
       end;
     8:
       begin
         G70F2 := M8;
-        if Proc21_21DE(A0) then
+        if Proc21_21DE(Actor) then
         begin
-          PCell12(G70DE)^[A0].B8 := 0;
-          PByte21(G70C6)^[A0] := 1;
-          PByte21(G70CE)^[A0] := 0;
-          PByte21(G70D2)^[A0] := 1;
-          PByte21(G70D6)^[A0] := 1;
+          PCell12(G70DE)^[Actor].B8 := 0;
+          PByte21(G70C6)^[Actor] := 1;
+          PByte21(G70CE)^[Actor] := 0;
+          PByte21(G70D2)^[Actor] := 1;
+          PByte21(G70D6)^[Actor] := 1;
         end
         else
         begin
-          Inc(PCell12(G70DE)^[A0].B8);
-          if PCell12(G70DE)^[A0].B8 >= $64 then
+          Inc(PCell12(G70DE)^[Actor].B8);
+          if PCell12(G70DE)^[Actor].B8 >= $64 then
           begin
-            PCell12(G70DE)^[A0].B8 := 0;
-            PByte21(G70C6)^[A0] := 1;
-            PByte21(G70CE)^[A0] := 0;
-            PByte21(G70D2)^[A0] := 1;
-            PByte21(G70D6)^[A0] := 1;
+            PCell12(G70DE)^[Actor].B8 := 0;
+            PByte21(G70C6)^[Actor] := 1;
+            PByte21(G70CE)^[Actor] := 0;
+            PByte21(G70D2)^[Actor] := 1;
+            PByte21(G70D6)^[Actor] := 1;
           end;
         end;
       end;
     0:
       begin
         G70F2 := M0;
-        Proc21_0987(A0);
-        PByte21(G70C6)^[A0] := 1;
+        Proc21_0987(Actor);
+        PByte21(G70C6)^[Actor] := 1;
       end;
     1:
       begin
         G70F2 := M1;
-        if Proc21_078A(A0) then
+        if Proc21_078A(Actor) then
         begin
-          PByte21(G70C6)^[A0] := 2;
-          PCell12(G70DE)^[A0].B2 := 0;
+          PByte21(G70C6)^[Actor] := 2;
+          PCell12(G70DE)^[Actor].B2 := 0;
         end
         else
         begin
-          PByte21(G70C6)^[A0] := 0;
-          PByte21(G70CA)^[A0] := 4;
+          PByte21(G70C6)^[Actor] := 0;
+          PByte21(G70CA)^[Actor] := 4;
         end;
       end;
     2:
       begin
         G70F2 := M2;
-        Inc(PCell12(G70DE)^[A0].B2);
-        if PCell12(G70DE)^[A0].B2 >
-          MinInt32(8, PSel21(Sel10Board)^[PByte21(G70DA)^[A0] * 16].W10) * 4 then
+        Inc(PCell12(G70DE)^[Actor].B2);
+        if PCell12(G70DE)^[Actor].B2 >
+          MinInt32(8, PSel21(Sel10Board)^[PByte21(G70DA)^[Actor]].W10) * 4 then
         begin
-          PByte21(G70C6)^[A0] := $a;
-          if PByte21(G70CA)^[A0] <> 1 then
-            PByte21(G70CA)^[A0] := 2;
+          PByte21(G70C6)^[Actor] := $a;
+          if PByte21(G70CA)^[Actor] <> 1 then
+            PByte21(G70CA)^[Actor] := 2;
         end
-        else if Proc21_13F6(A0) then
-          PByte21(G70C6)^[A0] := 3;
+        else if Proc21_13F6(Actor) then
+          PByte21(G70C6)^[Actor] := 3;
       end;
     3:
       begin
         G70F2 := M3;
-        if Proc21_1454(A0) then
+        if Proc21_1454(Actor) then
         begin
-          PByte21(G70C6)^[A0] := 4;
-          PCell12(G70DE)^[A0].B4 := 0;
+          PByte21(G70C6)^[Actor] := 4;
+          PCell12(G70DE)^[Actor].B4 := 0;
         end
         else
-          PByte21(G70C6)^[A0] := 2;
+          PByte21(G70C6)^[Actor] := 2;
       end;
     4:
       begin
         G70F2 := M4;
-        Inc(PCell12(G70DE)^[A0].B4);
-        N := TryActorConstruction(A0);
-        if N = 0 then
+        Inc(PCell12(G70DE)^[Actor].B4);
+        ConstructionResult := TryActorConstruction(Actor);
+        if ConstructionResult = 0 then
         begin
-          if PByte21(G70D2)^[A0] <> 0 then
+          if PByte21(G70D2)^[Actor] <> 0 then
           begin
-            PByte21(G70CA)^[A0] := 2;
-            PByte21(G70C6)^[A0] := $a;
-            PByte21(G70D2)^[A0] := 0;
+            PByte21(G70CA)^[Actor] := 2;
+            PByte21(G70C6)^[Actor] := $a;
+            PByte21(G70D2)^[Actor] := 0;
           end
           else
           begin
-            PByte21(G70C6)^[A0] := 0;
-            PByte21(G70CA)^[A0] := 2;
+            PByte21(G70C6)^[Actor] := 0;
+            PByte21(G70CA)^[Actor] := 2;
           end;
         end
-        else if PCell12(G70DE)^[A0].B4 > 1 then
-          PByte21(G70C6)^[A0] := 2
-        else if N = $14 then
-          PByte21(G70C6)^[A0] := 5
-        else if N = $c then
-          PByte21(G70C6)^[A0] := 6
+        else if PCell12(G70DE)^[Actor].B4 > 1 then
+          PByte21(G70C6)^[Actor] := 2
         else
-          PByte21(G70C6)^[A0] := 2;
+          case ConstructionResult of
+            $14: PByte21(G70C6)^[Actor] := 5;
+            $c: PByte21(G70C6)^[Actor] := 6;
+          else
+            PByte21(G70C6)^[Actor] := 2;
+          end;
       end;
     5:
       begin
         G70F2 := M5;
-        if Proc21_173B(A0) then
-          PByte21(G70C6)^[A0] := 4;
+        if Proc21_173B(Actor) then
+          PByte21(G70C6)^[Actor] := 4;
       end;
     6:
       begin
         G70F2 := M6;
-        if Proc21_173B(A0) then
-          PByte21(G70C6)^[A0] := 4;
+        if Proc21_173B(Actor) then
+          PByte21(G70C6)^[Actor] := 4;
       end;
     7:
       begin
         G70F2 := M7;
         if G634C = 0 then
         begin
-          if ExtendActorBuildRoute(A0) then
+          if ExtendActorBuildRoute(Actor) then
           begin
-            if PByte21(G70CA)^[A0] <> 1 then
+            if PByte21(G70CA)^[Actor] <> 1 then
             begin
-              PByte21(G70CA)^[A0] := 2;
-              PByte21(G70C6)^[A0] := 0;
+              PByte21(G70CA)^[Actor] := 2;
+              PByte21(G70C6)^[Actor] := 0;
             end
             else
             begin
-              PByte21(G70C6)^[A0] := 2;
-              PCell12(G70DE)^[A0].B2 := 0;
+              PByte21(G70C6)^[Actor] := 2;
+              PCell12(G70DE)^[Actor].B2 := 0;
             end;
-            PCell12(G70DE)^[A0].B10 := 0;
-            if PByte21(G70D6)^[A0] <> 0 then
-              PByte21(G70D6)^[A0] := 0;
+            PCell12(G70DE)^[Actor].B10 := 0;
+            if PByte21(G70D6)^[Actor] <> 0 then
+              PByte21(G70D6)^[Actor] := 0;
           end
           else
-            PByte21(G70C6)^[A0] := $a;
+            PByte21(G70C6)^[Actor] := $a;
         end;
       end;
     10:
       begin
         G70F2 := M10;
-        Inc(PCell12(G70DE)^[A0].B10);
-        if PCell12(G70DE)^[A0].B10 <= $14 then
+        Inc(PCell12(G70DE)^[Actor].B10);
+        if PCell12(G70DE)^[Actor].B10 <= $14 then
         begin
-          if Proc21_2060(A0) then
-            PByte21(G70C6)^[A0] := 7;
+          if Proc21_2060(Actor) then
+            PByte21(G70C6)^[Actor] := 7;
         end
         else
         begin
-          PCell12(G70DE)^[A0].B10 := 0;
-          PByte21(G70C6)^[A0] := 8;
+          PCell12(G70DE)^[Actor].B10 := 0;
+          PByte21(G70C6)^[Actor] := 8;
         end;
       end;
   end;
@@ -13732,8 +13733,8 @@ end;""",
             'shape only: 20 instructions, 0 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
         (
-            'procedure Proc21_2D5A(A0: Word);',
-            "procedure Proc21_2D5A(A0: Byte);\nconst\n  Msg2 = 'WLTNaechstenSchrittubelegen';\n  Msg5 = 'WLTNaechstenSchritte';\n  Msg4 = 'WLTNAbwarten';\n  Msg3 = 'WLTNGebaudeverkauf';\nvar\n  Spot: TMapPoint;\n  Hold: LongInt;\n  V: TVar21;\n  Tile: Byte;\nbegin\n  if PGuard21(G6F24)^[A0] <> 0 then Exit;\n  case PByte21(G70CA)^[A0] of\n    0:\n      Proc21_2463(A0);\n    1:\n      Proc21_2463(A0);\n    2:\n      begin\n        G70F2 := Msg2;\n        Proc21_2A60(A0);\n        if (G6F28[A0 - 1] <> 0) and (Proc15_0191(A0) < 0) then\n        begin\n          if Random(100) < 1 then\n            PByte21(G70CA)^[A0] := 5\n          else\n            PByte21(G70CA)^[A0] := 4;\n        end\n        else if Random(1000) < 1 then\n          PByte21(G70CA)^[A0] := 5\n        else\n          PByte21(G70CA)^[A0] := 0;\n      end;\n    5:\n      begin\n        G70F2 := Msg5;\n        Inc(G7070[A0]);\n        if G7070[A0] > 1 then\n        begin\n          G7070[A0] := 0;\n          if Proc21_2ADE(V.W, A0) then\n          begin\n            if Random(100) < 20 then\n            begin\n              NormalizeMapPoint(MAP.PLong22(@V.W.X)^, Spot);\n              Tile := MapTileMid^[Spot.X, Spot.Y];\n              if Tile <> $FF then\n              begin\n                if PRec736E(G736E)^[Tile].A <= 10 then\n                  Proc2_3006(9, A0, 0, PRec736E(G736E)^[Tile].C * 2, 0, Spot.Y, Spot.X)\n                else\n                  Proc2_3006(9, A0, 0, PRec736E(G736E)^[Tile].A div 4, 0, Spot.Y, Spot.X);\n              end;\n            end\n            else\n            begin\n              Proc17_6975(V.W.Y, V.W.X);\n              Proc15_280B(V.Ptr, A0);\n              ClearInitialObjectKinds(V.W.Y, V.W.X);\n            end;\n            PByte21(G70CA)^[A0] := 2;\n          end\n          else\n            PByte21(G70CA)^[A0] := 4;\n        end;\n      end;\n    4:\n      begin\n        G70F2 := Msg4;\n        Inc(G7060[A0]);\n        if G7060[A0] > 10 then\n        begin\n          G7060[A0] := 0;\n          PByte21(G70CA)^[A0] := 2;\n        end;\n      end;\n    3:\n      G70F2 := Msg3;\n  end;\nend;",
+            'procedure AdvanceActorTaskState(A0: Word);',
+            "procedure AdvanceActorTaskState(Actor: Byte);\ntype\n  TActorFlags = array[1..8] of Byte;\nconst\n  Msg2 = 'WLTNaechstenSchrittueberlegen';\n  Msg5 = 'WLTGebaeudeabreissen';\n  Msg4 = 'WLTAbwarten';\n  Msg3 = 'WLTGebaeudeverkaufen';\nvar\n  Spot: TMapPoint;\n  Hold: LongInt;\n  Flags: TActorFlags absolute MAP.G6F28;\n  V: TVar21;\n  Tile: Byte;\nbegin\n  if PGuard21(G6F24)^[Actor] <> 0 then Exit;\n  case ShortInt(PByte21(G70CA)^[Actor]) of\n    0:\n      AdvanceActorBuildingState(Actor);\n    1:\n      AdvanceActorBuildingState(Actor);\n    2:\n      begin\n        G70F2 := Msg2;\n        Proc21_2A60(Actor);\n        if (Flags[Actor] <> 0) and (Proc15_0191(Actor) < 0) then\n        begin\n          if Random(100) < 1 then\n            PByte21(G70CA)^[Actor] := 5\n          else\n            PByte21(G70CA)^[Actor] := 4;\n        end\n        else if Random(1000) >= 1 then\n          PByte21(G70CA)^[Actor] := 0\n        else\n          PByte21(G70CA)^[Actor] := 5;\n      end;\n    5:\n      begin\n        G70F2 := Msg5;\n        Inc(G7070[Actor]);\n        if G7070[Actor] > 1 then\n        begin\n          G7070[Actor] := 0;\n          if Proc21_2ADE(V.W, Actor) then\n          begin\n            if Random(100) < 20 then\n            begin\n              NormalizeMapPoint(MAP.PLong22(@V.W.X)^, Spot);\n              Tile := MapTileMid^[Spot.X, Spot.Y];\n              if Tile <> $FF then\n              begin\n                if PRec736E(G736E)^[Tile].A <= 10 then\n                  Proc2_3006(9, Actor, 0, PRec736E(G736E)^[Tile].C * 2, 0, Spot.Y, Spot.X)\n                else\n                  Proc2_3006(9, Actor, 0, PRec736E(G736E)^[Tile].A div 4, 0, Spot.Y, Spot.X);\n              end;\n            end\n            else\n            begin\n              Proc17_6975(V.W.Y, V.W.X);\n              Proc15_280B(V.Ptr, Actor);\n              ClearInitialObjectKinds(V.W.Y, V.W.X);\n            end;\n            PByte21(G70CA)^[Actor] := 2;\n          end\n          else\n            PByte21(G70CA)^[Actor] := 4;\n        end;\n      end;\n    4:\n      begin\n        G70F2 := Msg4;\n        Inc(G7060[Actor]);\n        if G7060[Actor] > 10 then\n        begin\n          G7060[Actor] := 0;\n          PByte21(G70CA)^[Actor] := 2;\n        end;\n      end;\n    3:\n      G70F2 := Msg3;\n  end;\nend;",
             'hand-written: six arms dispatched from CS:0x2d4e in source order 0,1,2,5,4,3, four procedure-local string consts, variant local V carries the bp-0xc pair as TBuildCoordinate and as Pointer, G6F28[A0 - 1] unclaimed as the array-variable case with no measured fold evidence, pops 1 word(s), near',
         ),
         (
@@ -13749,7 +13750,7 @@ begin
   LowB := 0;
   Inc(PLong21(@MAP.Pad7080[$42])^);
   if DataVal.Data1400[$78] > 0 then
-    Proc21_2D5A(PLong21(@MAP.Pad7080[$42])^ mod DataVal.Data1400[$78] + 2);
+    AdvanceActorTaskState(PLong21(@MAP.Pad7080[$42])^ mod DataVal.Data1400[$78] + 2);
 end;""",
             'shape only: 30 instructions, 3 call(s), absolute address means it is not expressible',
         ),

@@ -935,7 +935,7 @@ class NativeRecoveryTest(unittest.TestCase):
         sdk_units = {25: 'MPLAYER', 26: 'BUTTONS', 27: 'EXTCTRLS', 28: 'GRAPHICS',
                      29: 'CONTROLS', 30: 'FORMS', 31: 'CLASSES', 32: 'SYSUTILS', 33: 'SYSTEM'}
         checked_calls = 0
-        for segment in (1, 2, 3, 6, 8, 10, 15, 16, 17, 18, 19, 20):
+        for segment in (1, 2, 3, 6, 8, 10, 15, 16, 17, 18, 19, 20, 21):
             with self.subTest(segment=segment):
                 reference, actual = native.segments[segment].data, packaged.segments[segment].data
                 self.assertEqual(len(actual), len(reference))
@@ -959,7 +959,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     checked_calls += 1
                 self.assertEqual(bytes(v for at, v in enumerate(actual) if at not in fields),
                                  bytes(v for at, v in enumerate(reference) if at not in fields))
-        self.assertEqual(checked_calls, 4593)
+        self.assertEqual(checked_calls, 4885)
         for segment, selector_count, import_count in ((3, 437, 23), (10, 331, 53), (16, 507, 13)):
             selectors = _internal_selector_sites(native, segment)
             self.assertEqual(len(selectors), selector_count)

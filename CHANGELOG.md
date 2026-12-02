@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Restore the construction state machines, diagnostic strings, rule indexing and tile-set backing; name the actor building/task transitions and verify the complete segment outside resolved calls.
+
 - Restore native accounting, animation and event order; clear object kinds without erasing layer values, correct the background restore count, and replace two empty drawing proxies with stock BitBlt calls.
 
 - Restore native rendering procedure order and the complete rendering segment with its relocation table; name the mode-button renderers and view-corner height query, and correct the stock printer parser's library attribution.
