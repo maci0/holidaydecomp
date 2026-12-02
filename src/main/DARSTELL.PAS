@@ -12,19 +12,10 @@ uses ExtCtrls, Graphics, Classes, SysUtils;
 
 type
   PPChar10 = ^PChar;
-  TRec10 = packed record
-    K: Byte;
-    P1: array[1..5] of Byte;
-    F6: Byte;
-    F7: Byte;
-    F8: Byte;
-    F9: Byte;
-    FA: Byte;
-    FB: Byte;
-    W0C: Integer;
-    Rest: array[0..7] of Byte;
+  TTileKindView = packed record
+    Kind: Byte;
   end;
-  PRec10 = ^TRec10;
+  PTileKindView = ^TTileKindView;
   TRow16 = packed record
     F0, F1, F2, F3, F4, F5: Byte;
     F6, F7, F8, F9: Byte;
@@ -35,7 +26,7 @@ type
   TArr16 = array[0..255] of TRow16;
   PSel16 = ^TArr16;
 function Hit10(A, B, C, D, E, F: Word): Boolean;
-function Proc10_0997(R: PRec10; X: Byte): Byte;
+function RotateTileKindAndFrame(var Tile: TTileKindView; Frame: Byte): Byte;
 function StubF19(V: LongInt): Word;
 function StubF53(V: LongInt): Word;
 procedure CallE68Const;
@@ -89,143 +80,149 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000a0811 }
-function Proc10_0811(A, B, C: Byte): Byte;
+function RotateTileFrameIndex(Width, Height, Frame: Byte): Byte;
 var
-  Tmp: Word;
+  RotatedFrame: Word;
 begin
   case Pred7c of
-    0: Tmp := C;
-    1: Tmp := (C div A) + B * ((A - 1) - (C mod A));
-    2: Tmp := A * B - 1 - C;
-    3: Tmp := (B - 1) - (C div A) + B * (C mod A);
+    0: RotatedFrame := Frame;
+    1: RotatedFrame := (Frame div Width) + Height * ((Width - 1) - (Frame mod Width));
+    2: RotatedFrame := Width * Height - 1 - Frame;
+    3: RotatedFrame := (Height - 1) - (Frame div Width) + Height * (Frame mod Width);
   end;
-  Proc10_0811 := Tmp;
+  RotateTileFrameIndex := RotatedFrame;
 end;
 {$F+}
 
 { ADDRESS: MAIN 0x000a0997 }
-function Proc10_0997(R: PRec10; X: Byte): Byte;
+function RotateTileKindAndFrame(var Tile: TTileKindView; Frame: Byte): Byte;
+type
+  TFourColumnFrameTable = array[0..3, 0..3] of Byte;
+  TSixColumnFrameTable = array[0..3, 0..5] of Byte;
+var
+  FourColumnFrames: TFourColumnFrameTable absolute DataVal.TblA;
+  SixColumnFrames: TSixColumnFrameTable absolute DataVal.TblB;
 begin
-  case R^.K of
-    $b: Proc10_0997 := TblA[Pred7c * 4 + X];
-    $34: Proc10_0997 := TblB[Pred7c * 6 + X];
-    0, $15, $0c, $1f, $24: Proc10_0997 := X;
+  case Tile.Kind of
+    $b: RotateTileKindAndFrame := FourColumnFrames[Pred7c, Frame];
+    $34: RotateTileKindAndFrame := SixColumnFrames[Pred7c, Frame];
+    0, $15, $0c, $1f, $24: RotateTileKindAndFrame := Frame;
   else
     begin
-    Proc10_0997 := Proc10_0811(PSel16(Sel10Board)^[R^.K].F6,
-      PSel16(Sel10Board)^[R^.K].F8, X mod PSel16(Sel10Board)^[R^.K].W0C);
+    RotateTileKindAndFrame := RotateTileFrameIndex(PSel16(Sel10Board)^[Tile.Kind].F6,
+      PSel16(Sel10Board)^[Tile.Kind].F8, Frame mod PSel16(Sel10Board)^[Tile.Kind].W0C);
     case Pred7c of
-      1, 3: R^.K := PSel16(Sel10Board)^[R^.K].F2;
+      1, 3: Tile.Kind := PSel16(Sel10Board)^[Tile.Kind].F2;
     end;
     case Pred7c of
       2, 1:
-        case R^.K of
-          $28: R^.K := $51;
-          $2c: R^.K := $53;
-          $30: R^.K := $55;
+        case Tile.Kind of
+          $28: Tile.Kind := $51;
+          $2c: Tile.Kind := $53;
+          $30: Tile.Kind := $55;
         end;
     end;
     case Pred7c of
       2, 3:
-        case R^.K of
-          $29: R^.K := $52;
-          $2d: R^.K := $54;
-          $31: R^.K := $56;
+        case Tile.Kind of
+          $29: Tile.Kind := $52;
+          $2d: Tile.Kind := $54;
+          $31: Tile.Kind := $56;
         end;
     end;
     case Pred7c of
       2:
-      case R^.K of
-      $58: R^.K := $5a;
-      $59: R^.K := $5b;
-      $5a: R^.K := $58;
-      $5b: R^.K := $59;
-      $5c: R^.K := $5e;
-      $5d: R^.K := $5f;
-      $5e: R^.K := $5c;
-      $5f: R^.K := $5d;
-      $60: R^.K := $62;
-      $61: R^.K := $63;
-      $62: R^.K := $60;
-      $63: R^.K := $61;
-      $64: R^.K := $66;
-      $65: R^.K := $67;
-      $66: R^.K := $64;
-      $67: R^.K := $65;
-      $68: R^.K := $6a;
-      $69: R^.K := $6b;
-      $6a: R^.K := $68;
-      $6b: R^.K := $69;
-      $71: R^.K := $73;
-      $72: R^.K := $74;
-      $73: R^.K := $71;
-      $74: R^.K := $72;
-      $75: R^.K := $77;
-      $76: R^.K := $78;
-      $77: R^.K := $75;
-      $78: R^.K := $76;
+      case Tile.Kind of
+      $58: Tile.Kind := $5a;
+      $59: Tile.Kind := $5b;
+      $5a: Tile.Kind := $58;
+      $5b: Tile.Kind := $59;
+      $5c: Tile.Kind := $5e;
+      $5d: Tile.Kind := $5f;
+      $5e: Tile.Kind := $5c;
+      $5f: Tile.Kind := $5d;
+      $60: Tile.Kind := $62;
+      $61: Tile.Kind := $63;
+      $62: Tile.Kind := $60;
+      $63: Tile.Kind := $61;
+      $64: Tile.Kind := $66;
+      $65: Tile.Kind := $67;
+      $66: Tile.Kind := $64;
+      $67: Tile.Kind := $65;
+      $68: Tile.Kind := $6a;
+      $69: Tile.Kind := $6b;
+      $6a: Tile.Kind := $68;
+      $6b: Tile.Kind := $69;
+      $71: Tile.Kind := $73;
+      $72: Tile.Kind := $74;
+      $73: Tile.Kind := $71;
+      $74: Tile.Kind := $72;
+      $75: Tile.Kind := $77;
+      $76: Tile.Kind := $78;
+      $77: Tile.Kind := $75;
+      $78: Tile.Kind := $76;
       end;
       3:
-      case R^.K of
-      $58: R^.K := $5b;
-      $59: R^.K := $58;
-      $5a: R^.K := $59;
-      $5b: R^.K := $5a;
-      $5c: R^.K := $5f;
-      $5d: R^.K := $5c;
-      $5e: R^.K := $5d;
-      $5f: R^.K := $5e;
-      $60: R^.K := $63;
-      $61: R^.K := $60;
-      $62: R^.K := $61;
-      $63: R^.K := $62;
-      $64: R^.K := $67;
-      $65: R^.K := $64;
-      $66: R^.K := $65;
-      $67: R^.K := $66;
-      $68: R^.K := $6b;
-      $69: R^.K := $68;
-      $6a: R^.K := $69;
-      $6b: R^.K := $6a;
-      $71: R^.K := $74;
-      $72: R^.K := $71;
-      $73: R^.K := $72;
-      $74: R^.K := $73;
-      $75: R^.K := $78;
-      $76: R^.K := $75;
-      $77: R^.K := $76;
-      $78: R^.K := $77;
+      case Tile.Kind of
+      $58: Tile.Kind := $5b;
+      $59: Tile.Kind := $58;
+      $5a: Tile.Kind := $59;
+      $5b: Tile.Kind := $5a;
+      $5c: Tile.Kind := $5f;
+      $5d: Tile.Kind := $5c;
+      $5e: Tile.Kind := $5d;
+      $5f: Tile.Kind := $5e;
+      $60: Tile.Kind := $63;
+      $61: Tile.Kind := $60;
+      $62: Tile.Kind := $61;
+      $63: Tile.Kind := $62;
+      $64: Tile.Kind := $67;
+      $65: Tile.Kind := $64;
+      $66: Tile.Kind := $65;
+      $67: Tile.Kind := $66;
+      $68: Tile.Kind := $6b;
+      $69: Tile.Kind := $68;
+      $6a: Tile.Kind := $69;
+      $6b: Tile.Kind := $6a;
+      $71: Tile.Kind := $74;
+      $72: Tile.Kind := $71;
+      $73: Tile.Kind := $72;
+      $74: Tile.Kind := $73;
+      $75: Tile.Kind := $78;
+      $76: Tile.Kind := $75;
+      $77: Tile.Kind := $76;
+      $78: Tile.Kind := $77;
       end;
       1:
-      case R^.K of
-      $58: R^.K := $59;
-      $59: R^.K := $5a;
-      $5a: R^.K := $5b;
-      $5b: R^.K := $58;
-      $5c: R^.K := $5d;
-      $5d: R^.K := $5e;
-      $5e: R^.K := $5f;
-      $5f: R^.K := $5c;
-      $60: R^.K := $61;
-      $61: R^.K := $62;
-      $62: R^.K := $63;
-      $63: R^.K := $60;
-      $64: R^.K := $65;
-      $65: R^.K := $66;
-      $66: R^.K := $67;
-      $67: R^.K := $64;
-      $68: R^.K := $69;
-      $69: R^.K := $6a;
-      $6a: R^.K := $6b;
-      $6b: R^.K := $68;
-      $71: R^.K := $72;
-      $72: R^.K := $73;
-      $73: R^.K := $74;
-      $74: R^.K := $71;
-      $75: R^.K := $76;
-      $76: R^.K := $77;
-      $77: R^.K := $78;
-      $78: R^.K := $75;
+      case Tile.Kind of
+      $58: Tile.Kind := $59;
+      $59: Tile.Kind := $5a;
+      $5a: Tile.Kind := $5b;
+      $5b: Tile.Kind := $58;
+      $5c: Tile.Kind := $5d;
+      $5d: Tile.Kind := $5e;
+      $5e: Tile.Kind := $5f;
+      $5f: Tile.Kind := $5c;
+      $60: Tile.Kind := $61;
+      $61: Tile.Kind := $62;
+      $62: Tile.Kind := $63;
+      $63: Tile.Kind := $60;
+      $64: Tile.Kind := $65;
+      $65: Tile.Kind := $66;
+      $66: Tile.Kind := $67;
+      $67: Tile.Kind := $64;
+      $68: Tile.Kind := $69;
+      $69: Tile.Kind := $6a;
+      $6a: Tile.Kind := $6b;
+      $6b: Tile.Kind := $68;
+      $71: Tile.Kind := $72;
+      $72: Tile.Kind := $73;
+      $73: Tile.Kind := $74;
+      $74: Tile.Kind := $71;
+      $75: Tile.Kind := $76;
+      $76: Tile.Kind := $77;
+      $77: Tile.Kind := $78;
+      $78: Tile.Kind := $75;
       end;
     end;
     end;
@@ -699,7 +696,7 @@ begin
         begin
           HasObject:=True;
           ObjectIndex:=PKinds10(Sel10Board)^[R.Kind].First+
-            Integer(Proc10_0997(PRec10(@R.Kind),R.Phase)) mod PKinds10(Sel10Board)^[R.Kind].Period;
+            Integer(RotateTileKindAndFrame(PTileKindView(@R.Kind)^,R.Phase)) mod PKinds10(Sel10Board)^[R.Kind].Period;
           if Objects^[ObjectIndex].Ground=1 then AllowGround:=True else AllowGround:=False;
         end;
         if AllowGround then
@@ -873,7 +870,7 @@ BitBlt(W5FE2,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],MinInt32(R.LimitY-R.D
         begin
           R.Height:=GetMaxCellHeight(R.WorldX,R.WorldY);
           TileIndex:=PKinds10(Sel10Board)^[R.Kind].First+
-            Integer(Proc10_0997(PRec10(@R.Kind),R.Phase)) mod PKinds10(Sel10Board)^[R.Kind].Period;
+            Integer(RotateTileKindAndFrame(PTileKindView(@R.Kind)^,R.Phase)) mod PKinds10(Sel10Board)^[R.Kind].Period;
           ImageTop:=R.Height*9+Objects^[TileIndex].Top;
           R.DestY:=R.ScreenY-ImageTop;
           if R.DestY<=R.LimitY then

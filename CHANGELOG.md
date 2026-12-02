@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Restore the native tile-kind reference and typed rotation tables, remove six excess code bytes, name both rotation routines, and verify all five incoming call packets.
+
 - Restore direct construction-line placement, remove its local function-pointer adapter and ten excess code bytes, and name the placement routines and active-selection caller.
 
 ## 0.14.0 (2026-12-02)

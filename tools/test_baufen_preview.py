@@ -40,12 +40,12 @@ class BaufenPreviewTest(unittest.TestCase):
         (work / "GFX.PAS").write_text("unit GFX;{$F+}interface\n" + clamp.splitlines()[0]
                                       + "\nprocedure CacheBitmapCanvasHandles;\nimplementation\nprocedure CacheBitmapCanvasHandles;begin end;\n" + clamp + "\nend.\n")
         draw = (ROOT / "src/main/DARSTELL.PAS").read_text()
-        record_start = draw.index("  TRec10 = packed record")
-        record_end = draw.index("\n", draw.index("  PRec10 =", record_start))
-        normalize = next(line for line in draw.splitlines() if line.startswith("function Proc10_0997("))
+        record_start = draw.index("  TTileKindView = packed record")
+        record_end = draw.index("\n", draw.index("  PTileKindView =", record_start))
+        normalize = next(line for line in draw.splitlines() if line.startswith("function RotateTileKindAndFrame("))
         (work / "DARSTELL.PAS").write_text("unit DARSTELL;{$F+}interface\ntype\n"
                                           + draw[record_start:record_end] + "\n" + normalize
-                                          + "\nimplementation\n" + normalize + "begin Proc10_0997:=0;end;\nend.\n")
+                                          + "\nimplementation\n" + normalize + "begin RotateTileKindAndFrame:=0;end;\nend.\n")
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU,MAP;begin\n"
                            "InspectViews(W5FC0,W5FC2,Pad5FC4,W5FCE,Pad5FD0,W5FE2,Pad54F6,Sel10Board,Pad6058);\n"

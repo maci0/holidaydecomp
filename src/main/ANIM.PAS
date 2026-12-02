@@ -2000,7 +2000,7 @@ begin
             Draw.Kind := DUMMY.Proc0_3DC9(X, Y);
             if Draw.Kind < $FE then
             begin
-              Frame := DARSTELL.Proc10_0997(@Draw.Kind, DUMMY.Proc0_3ED1(X, Y));
+              Frame := DARSTELL.RotateTileKindAndFrame(DARSTELL.PTileKindView(@Draw.Kind)^, DUMMY.Proc0_3ED1(X, Y));
               Draw.Pattern := PRenderTileTypes(Sel10Board)^[Draw.Kind].FirstPattern
                 + Frame mod DARSTELL.PSel16(Sel10Board)^[Draw.Kind].W0C;
               if (DUMMY.Proc0_3E8D(X, Y) <> 16) and (Patterns^[Draw.Pattern].Behind = 1) then
@@ -2090,7 +2090,7 @@ begin
             Draw.Kind := DUMMY.Proc0_3DC9(X, Y);
             if Draw.Kind < $FE then
             begin
-              Frame := DARSTELL.Proc10_0997(@Draw.Kind, DUMMY.Proc0_3ED1(X, Y));
+              Frame := DARSTELL.RotateTileKindAndFrame(DARSTELL.PTileKindView(@Draw.Kind)^, DUMMY.Proc0_3ED1(X, Y));
               Draw.Pattern := PRenderTileTypes(Sel10Board)^[Draw.Kind].FirstPattern
                 + Frame mod DARSTELL.PSel16(Sel10Board)^[Draw.Kind].W0C;
               if (Patterns^[Draw.Pattern].Occlusion <> 1) and not ((PRenderSlots(Slots)^[A0].Kind >= 17)

@@ -23018,3 +23018,53 @@ Validation: make check ran 439 tests in 292.826 seconds, with 438 passing
 and one skipped. Ruff, metadata, status, forms and documentation checks pass.
 Receipt: .scratch/construction-line-full-check.log. Full-file byte equality
 and live construction interaction remain unverified.
+
+
+## 2026-12-02: typed tile-kind and frame rotation
+
+DARSTELL 10:0997 is now RotateTileKindAndFrame. Its mutable argument uses
+TTileKindView, an explicit one-byte record containing Kind. The former generic
+record's unused guessed fields are removed from this view. Direct access through
+the typed reference reproduces native pointer reuse in both sparse case arms,
+removing six excess bytes and retaining the native two-byte frame. A pointer
+plus with access introduced hidden pointer temporaries; the record reference
+with direct field access reproduces the complete native sequence instead.
+
+FourColumnFrames and SixColumnFrames are typed views over the existing 16-byte
+TblA and 24-byte TblB tables. Their four- and six-column dimensions preserve the
+native DI/SI indexing sequence and signed orientation index. No runtime storage
+or guard is added. The complete 1233-byte/424-instruction body agrees outside
+one independently resolved near call, twelve data operands and the three
+verified switch-table addresses. All 1201 remaining bytes stay fixed, including
+stack slots, kind writes, branches, frame and far return. All 99 jump-table
+entries, including default slots, retain their native targets relative to the
+function, at table offsets -198, -132 and -66.
+
+The private frame helper 10:0811 is named RotateTileFrameIndex, with Width,
+Height, Frame and RotatedFrame inputs/local. Its complete 192-byte body and
+orientation operand remain checked through the fresh linked provider. All five
+callers use the same record-reference contract: two layered-renderer calls, two
+animation-renderer calls and the construction preview. Their complete argument
+packets cover 84 bytes, seven resolved far calls, six verified data operands
+and 44 fixed bytes. The preview keeps its BP-$25 stack reference; rendering and
+animation pointers remain bound to G667E+$42 and Pad7004+$26 respectively. Native
+and rebuilt incoming call counts are both five. A shifted tile-definition
+pointer is rejected by the complete-body negative control.
+
+The complete-body, private-helper, layered-renderer, animation-renderer and
+preview regressions pass together in 31.029 seconds. Initialized data remains
+19074 bytes. Lint reports zero errors and 163 warnings. No Pascal verdict is
+promoted. The generator-note refresh is independently rebuilt and leaves the
+executable hash unchanged.
+
+The rebuilt file remains 830208 bytes with SHA-256
+222468c6b6be86d635f48176898dbb7eb9f304f70ae3326df7e788bb0012225b.
+Matching-window coverage rises by 60 bytes to 528422/672992; same-offset agreement
+is 19135 bytes. Complete-file equality is false and live rotated rendering is
+unchecked. Receipts: .scratch/tile-rotation-focused.log,
+.scratch/tile-rotation-build.log and .scratch/tile-rotation-lint.json.
+
+Validation: make check ran 439 tests in 276.194 seconds, with 438 passing
+and one skipped. Ruff, metadata, status, forms and documentation checks pass.
+Receipt: .scratch/tile-rotation-full-check.log. Complete-file equality and
+live rotated rendering remain unverified.

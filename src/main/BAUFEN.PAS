@@ -271,7 +271,7 @@ begin
   GFX.CacheBitmapCanvasHandles;
   Dest := Obj.F17C.Canvas.Handle;
   Kind := Selection;
-  DARSTELL.Proc10_0997(DARSTELL.PRec10(@Kind), 0);
+  DARSTELL.RotateTileKindAndFrame(DARSTELL.PTileKindView(@Kind)^, 0);
   FirstTile := Defs^[Kind].FirstTile;
   Other := Defs^[Kind].Other;
   ClipWidth := Obj.F1FA^[Obj.F1EC, 9].W4 - Obj.F1FA^[Obj.F1EC, 9].W0 + 1;
