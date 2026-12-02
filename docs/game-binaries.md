@@ -64,6 +64,14 @@ This establishes personalization, without proving a bespoke implementation.
 UNINST's resources identify SUNFLOWERS GmbH's 1995 installation utility rather
 than a stock Delphi SDK component. Its exact provider remains unresolved.
 
+The [preserved Watcom 10.6 archive](https://github.com/archaic-toolchains/watcom1x/releases/tag/2026-11-10)
+was downloaded and verified against SHA-256
+`c455edf32dc73f29c2b4e0aa5c6988768809641033ef54700725242711b04e29`.
+Its 726-member manifest contains the Win16 linker configuration, but no
+binw/wcc.exe compiler body, lib286 runtime/import libraries or any .lib files.
+The binnt/wcc.exe entry is a loader, not an available Win16 compiler. This
+archive does not yet supply a complete historical build path for HOLIUVBE.
+
 The linked Delphi runtime follows the same rule: find the matching original
 SDK provider rather than reverse its stock implementation. Runtime and file
 layout differences still prevent whole-EXE equality; see
