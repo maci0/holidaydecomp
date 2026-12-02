@@ -872,6 +872,54 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertNotIn('procedure Far190B', (ROOT / 'src/main/EREIGN.PAS').read_text())
         self.assertNotIn('procedure Far1A08', (ROOT / 'src/main/EREIGN.PAS').read_text())
 
+    def test_start_controls_keep_native_calls_and_loader_class_binding(self) -> None:
+        import decompile
+        from rebrew.metadata.functions import load_metadata
+        native, raw = _image(), decompile.Image(REBUILT)
+        packaged = decompile.Image(ROOT / 'dist/HOLIDAY.EXE')
+        symbols, _ = _linked_symbols()
+        metadata = load_metadata(ROOT)
+        reference, actual = native.segments[11].data, packaged.segments[11].data
+        self.assertEqual(len(reference), 17387)
+        self.assertEqual(len(actual), len(reference))
+        self.assertEqual(len(raw.segments[11].data), 17388)
+        self.assertEqual(raw.segments[11].data[-1], 0)
+        self.assertEqual([f.offset for f in decompile.discover(packaged.segments[11])],
+                         [f.offset for f in decompile.discover(native.segments[11])])
+        self.assertEqual(len(decompile.discover(native.segments[11])), 38)
+        self.assertEqual(_internal_selector_sites(packaged, 11), _internal_selector_sites(native, 11))
+        native_imports, actual_imports = _far_ordinal_import_sites(native), _far_ordinal_import_sites(packaged)
+        self.assertEqual({site: target for (owner, site), target in actual_imports.items() if owner == 11},
+                         {site: target for (owner, site), target in native_imports.items() if owner == 11})
+        # The loader class still has a different offset in its packed source unit.
+        for image in (native, raw, packaged):
+            data = image.segments[11].data
+            owner = _internal_selector_sites(image, 11)[0xC9C]
+            self.assertEqual(owner, 7)
+            vmt = struct.unpack_from('<H', data, 0xC99)[0]
+            class_name = struct.unpack_from('<H', image.segments[owner].data, vmt - 24)[0]
+            self.assertEqual(image.segments[owner].at(class_name, 11), b'\x0aTLadenForm')
+        fields = {0xC99, 0xC9A}
+        calls = [decompile.internal_call_address_targets(image) for image in (native, raw, packaged)]
+        sdk_units = {25: 'MPLAYER', 26: 'BUTTONS', 27: 'EXTCTRLS', 28: 'GRAPHICS',
+                     29: 'CONTROLS', 30: 'FORMS', 31: 'CLASSES', 32: 'SYSUTILS', 33: 'SYSTEM'}
+        checked = 0
+        for (owner, site), target in calls[0].items():
+            if owner != 11:
+                continue
+            if target[0] >= 25:
+                expected = (symbols[sdk_units[target[0]] + '.$CODE'][0], target[1])
+            else:
+                row = metadata['MAIN', target[0] * 65536 + target[1]]
+                expected = symbols[Path(row['file']).stem.upper() + '.' + row['symbol']]
+            self.assertEqual(calls[1][owner, site], expected, (hex(site), target))
+            self.assertEqual(calls[2][owner, site], expected, (hex(site), target))
+            fields.update(range(site + 1, site + 5))
+            checked += 1
+        self.assertEqual(checked, 474)
+        self.assertEqual(bytes(v for at, v in enumerate(actual) if at not in fields),
+                         bytes(v for at, v in enumerate(reference) if at not in fields))
+
     def test_map_data_grids_use_native_text_io_and_nested_reader(self) -> None:
         import decompile
         from rebrew.metadata.functions import load_metadata

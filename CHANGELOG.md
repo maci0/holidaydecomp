@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Restore native start-window slider and toggle calls, timer setters and form hiding; remove seven linked stand-ins and interleave handlers in native order.
+
 - Restore Optionen and Geldmenu unit names, filenames and native handler order; update callers and bindings, and read finance bounds with the native numeric helper instead of consuming a line after each value.
 
 - Restore the native Schluss unit spelling and interleave ending-window handlers with free procedures, recovering every procedure offset and all non-call bytes in its segment.

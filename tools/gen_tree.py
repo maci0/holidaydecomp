@@ -8423,59 +8423,6 @@ end;""",
             'shape only: 139 instructions, 27 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
         ),
         (
-            'procedure Proc11_3CFD(A0, A1, A2, A3, A4, A5, A6, A7: Word);',
-            """procedure Proc11_3CFD;
-begin
-end;""",
-            'shape only: 353 instructions, 29 call(s), indexed absolute means it is not expressible, pops 8 word(s)',
-        ),
-        (
-            'function Far13B0(A0, A1: Word; A2: Pointer; var A3): Boolean;',
-            """function Far13B0(A0, A1: Word; A2: Pointer; var A3): Boolean;
-begin
-  Far13B0 := False;
-end;""",
-            'hand-written: far function stub for the original lcall target 24:0x13B0 (twelve stack words: X, Y, a far pointer, an untyped var record). The SEG24 row is still a procedure, so the Boolean the five probes test lives here; the call segment/offset halves are loader placeholders and cannot match',
-        ),
-        (
-            'function Far15F7(A0, A1: Word; A2: Pointer; var A3): Boolean;',
-            """function Far15F7(A0, A1: Word; A2: Pointer; var A3): Boolean;
-begin
-  Far15F7 := False;
-end;""",
-            'hand-written: far function stub for the original lcall target (twelve stack words: X, Y, a far pointer, an untyped var record). Boolean because the probes test AL after it; the segment/offset halves are loader placeholders',
-        ),
-        (
-            'function FarFE3(A0, A1: Word; A2: Pointer; var A3): Boolean;',
-            """function FarFE3(A0, A1: Word; A2: Pointer; var A3): Boolean;
-begin
-  FarFE3 := False;
-end;""",
-            'hand-written: far function stub for the original lcall target 24:0x0FE3, same twelve-word shape as Far15F7, untyped var so every record type fits',
-        ),
-        (
-            'function Far666(A0, A1: Word; A2: Pointer; var A3): Boolean;',
-            """function Far666(A0, A1: Word; A2: Pointer; var A3): Boolean;
-begin
-  Far666 := False;
-end;""",
-            'hand-written: far function stub for the original lcall target 24:0x0666, same twelve-word shape',
-        ),
-        (
-            'procedure Far125E(A0: Word; var A1: TThing412F);',
-            """procedure Far125E(A0: Word; var A1: TThing412F);
-begin
-end;""",
-            'hand-written: far stub for the original lcall target at 0x125E (Word literal plus a typed var address: push 1, les es:[0x6456], les es:[di+0x184], push es, push di, the shape both probes measured)',
-        ),
-        (
-            'procedure Far123D(A0: Word; var A1: TThing412F);',
-            """procedure Far123D(A0: Word; var A1: TThing412F);
-begin
-end;""",
-            'hand-written: far stub for the original lcall target at 0x123D (Word literal plus a typed var address: push 1, les es:[0x6456], les es:[di+0x184], push es, push di, the shape both probes measured)',
-        ),
-        (
             'procedure TDispatch.Slot1;',
             """procedure TDispatch.Slot1;
 begin
@@ -17015,7 +16962,7 @@ _RECOVERED_METHOD_BODIES: dict[tuple[str, str], str] = {
     ("TUebersichtsmap2", "MenubildMouseDown"):
         '  if Button <> mbLeft then Exit;\n  if Proc23_02E9(X, Y, $0C, POver23(Self)^) <> 0 then\n  begin\n    SourceHandle := TBitmap(G602A).Canvas.Handle;\n    DestinationHandle := TImage(POver23(Self)^.F188).Canvas.Handle;\n    WinProcs.BitBlt(DestinationHandle, 0, 0, $10, $10, SourceHandle, 0, 0, $00CC0020);\n    POver23(Self)^.F19A := $0C;\n    TControl(POver23(Self)^.F188).Refresh;\n    Proc20_30B6(9);\n    Proc23_2869(-5, POver23(Self)^);\n    StartOverviewHorizontalScroll(1, @POver23(Self)^);\n  end\n  else if Proc23_02E9(X, Y, $0E, POver23(Self)^) <> 0 then\n  begin\n    SourceHandle := TBitmap(G602E).Canvas.Handle;\n    DestinationHandle := TImage(POver23(Self)^.F188).Canvas.Handle;\n    WinProcs.BitBlt(DestinationHandle,\n      POver23(Self)^.F20E^[POver23(Self)^.F213, 14].W0, 0, $10, $10, SourceHandle, 0, 0, $00CC0020);\n    POver23(Self)^.F19A := $0E;\n    TControl(POver23(Self)^.F188).Refresh;\n    Proc20_30B6(9);\n    Proc23_2869(5, POver23(Self)^);\n    StartOverviewHorizontalScroll(4, @POver23(Self)^);\n  end\n  else if Proc23_02E9(X, Y, $0D, POver23(Self)^) <> 0 then\n  begin\n    if X < Proc23_25CB(POver23(Self)^) then\n    begin\n      Proc23_2869(-$1E, POver23(Self)^);\n      Proc20_30B6(9);\n      StartOverviewHorizontalScroll(2, @POver23(Self)^);\n    end\n    else if X > Proc23_25CB(POver23(Self)^) + 15 then\n    begin\n      Proc23_2869($1E, POver23(Self)^);\n      Proc20_30B6(9);\n      StartOverviewHorizontalScroll(3, @POver23(Self)^);\n    end\n    else\n    begin\n      POver23(Self)^.F1BC := X - Proc23_25CB(POver23(Self)^);\n      Proc20_30B6(9);\n      POver23(Self)^.F19A := $0D;\n    end;\n  end\n  else if Proc23_02E9(X, Y, $10, POver23(Self)^) <> 0 then\n  begin\n    POver23(Self)^.F19A := $10;\n    Proc20_30B6(9);\n  end\n  else if Proc23_02E9(X, Y, $11, POver23(Self)^) <> 0 then\n  begin\n    POver23(Self)^.F19A := $11;\n    Proc20_30B6(9);\n  end\n  else if Proc23_02E9(X, Y, $12, POver23(Self)^) <> 0 then\n  begin\n    POver23(Self)^.F19A := $12;\n    Proc20_30B6(9);\n  end\n  else if Proc23_02E9(X, Y, $13, POver23(Self)^) <> 0 then\n  begin\n    POver23(Self)^.F19A := $13;\n    Proc20_30B6(9);\n  end\n  else if Proc23_02E9(X, Y, $14, POver23(Self)^) <> 0 then\n  begin\n    POver23(Self)^.F19A := $14;\n    Proc20_30B6(9);\n  end\n  else if Proc23_02E9(X, Y, $15, POver23(Self)^) <> 0 then\n  begin\n    SourceHandle := TBitmap(POver23(Self)^.F202).Canvas.Handle;\n    DestinationHandle := TImage(POver23(Self)^.F188).Canvas.Handle;\n    WinProcs.BitBlt(DestinationHandle,\n            POver23(Self)^.F20E^[POver23(Self)^.F213, 21].W0,\n            POver23(Self)^.F20E^[POver23(Self)^.F213, 21].W1,\n            POver23(Self)^.F20E^[POver23(Self)^.F213, 21].W2 - POver23(Self)^.F20E^[POver23(Self)^.F213, 21].W0,\n            POver23(Self)^.F20E^[POver23(Self)^.F213, 21].W3 - POver23(Self)^.F20E^[POver23(Self)^.F213, 21].W1 + 1,\n            SourceHandle,\n            POver23(Self)^.F20E^[POver23(Self)^.F213, 21].W0 - POver23(Self)^.F20E^[POver23(Self)^.F213, 16].W0,\n            0, $00CC0020);\n    Proc23_3EEE(POver23(Self)^);\n    POver23(Self)^.F19A := $15;\n    TControl(POver23(Self)^.F188).Refresh;\n    Proc20_30B6(8);\n  end;',
     ("TStartform", "BildMouseMove"): (
-        '  if Shift = [ssLeft] then\n    if Far13B0(X, Y, Obj, Item226) or Far13B0(X, Y, Obj, Item1E8) or\n       Far13B0(X, Y, Obj, Item264) or Far13B0(X, Y, Obj, Item2A2) or\n       Far13B0(X, Y, Obj, Item3577) then\n      TControl(@Obj^).Refresh;'
+        '  if Shift = [ssLeft] then\n    if SEG24.HandleSliderMouseMove(X, Y, Obj, Item226) or SEG24.HandleSliderMouseMove(X, Y, Obj, Item1E8) or\n       SEG24.HandleSliderMouseMove(X, Y, Obj, Item264) or SEG24.HandleSliderMouseMove(X, Y, Obj, Item2A2) or\n       SEG24.HandleSliderMouseMove(X, Y, Obj, Item3577) then\n      TControl(@Obj^).Refresh;'
     ),
     ('TInfobox2', 'InfoimageMouseDown'): '  for I := 0 to 8 do\n    if (PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[I].B27 <> 0) and Proc7_2478(X, Y, I) then\n    begin\n      Proc7_0A44(I, PObject7(Self)^);\n      Infoimage.Refresh;\n      Proc20_30B6(8);\n      PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[I].B28 := 1;\n    end;\n',
     ("THauptschirm", "FormClose"): "\n".join(
@@ -17053,15 +17000,15 @@ _RECOVERED_METHOD_BODIES: dict[tuple[str, str], str] = {
     ("TStartform", "FormKeyDown"): 'begin\n  if (Shift = [ssAlt]) and (Key = $73) then begin\n    Key := $00FF;\n    GFX.ReleaseGameResources;\n    Application.Terminate;\n  end\n  else if SEG24.HandleTextInputKeyDown(Key, Byte(Shift), Obj, Item3460, Item3464) then\n    TControl(@Obj^).Refresh;\nend;',
     ("TKompassform", "FormKeyDown"): "  DATWIN.THauptschirm(@MAP.P6532^).FormKeyDown(Sender, Key, Shift);",
     ("TStartform", "MaperstButtonClick"): """begin
-  Self.M56CE;
+  Self.Hide;
   P6456B(P6456A(P6456)^.Ptr184)^.L000C := $000002BC;
-  Far125E(1, PThing412F(P6456A(P6456)^.Ptr184)^);
-  Far123D(1, PThing412F(P6456A(P6456)^.Ptr184)^);
+  TTimer(P6456A(P6456)^.Ptr184).Interval := 1;
+  TTimer(P6456A(P6456)^.Ptr184).Enabled := True;
 end;""",
-    ("TStartform", "BildMouseUp"): '  if\n    Far15F7(X, Y, Obj, Item226) or Far15F7(X, Y, Obj, Item1E8) or Far15F7(X, Y, Obj, Item264) or\n      Far15F7(X, Y, Obj, Item3577) or Far15F7(X, Y, Obj, Item2A2) or Host2E0.Slot7(X, Y, Obj) or\n      Host334A.Slot7(X, Y, Obj) or Host3F6.Slot7(X, Y, Obj) or Host50C.Slot7(X, Y, Obj) or\n      Host622.Slot7(X, Y, Obj)\n  then\n    TControl(@Obj^).Refresh;',
+    ("TStartform", "BildMouseUp"): '  if\n    SEG24.HandleSliderMouseUp(X, Y, Obj, Item226) or SEG24.HandleSliderMouseUp(X, Y, Obj, Item1E8) or SEG24.HandleSliderMouseUp(X, Y, Obj, Item264) or\n      SEG24.HandleSliderMouseUp(X, Y, Obj, Item3577) or SEG24.HandleSliderMouseUp(X, Y, Obj, Item2A2) or Host2E0.Slot7(X, Y, Obj) or\n      Host334A.Slot7(X, Y, Obj) or Host3F6.Slot7(X, Y, Obj) or Host50C.Slot7(X, Y, Obj) or\n      Host622.Slot7(X, Y, Obj)\n  then\n    TControl(@Obj^).Refresh;',
     ('TSchlussform', 'FormKeyDown'): '  Proc13_17AD(PMovieState13(Self)^);',
     ('TSchlussform', 'Panel1Click'): '  Proc13_17AD(PMovieState13(Self)^);',
-    ("TStartform", "BildMouseDown"): '  if ssLeft in Shift then\n  if\n    FarFE3(X, Y, Obj, Item226) or FarFE3(X, Y, Obj, Item1E8) or FarFE3(X, Y, Obj, Item264) or\n      FarFE3(X, Y, Obj, Item3577) or FarFE3(X, Y, Obj, Item2A2) or Host2E0.Slot6(X, Y, Obj) or\n      Host334A.Slot6(X, Y, Obj) or Host3F6.Slot6(X, Y, Obj) or Host50C.Slot6(X, Y, Obj) or\n      Host622.Slot6(X, Y, Obj) or Far666(X, Y, Obj, Item20AB) or Far666(X, Y, Obj, Item1F91) or\n      Far666(X, Y, Obj, Item21C5) or Far666(X, Y, Obj, Item22DF) or Far666(X, Y, Obj, Item23F7) or\n      Far666(X, Y, Obj, Item250F) or Far666(X, Y, Obj, Item2627) or Far666(X, Y, Obj, Item273F) or\n      Far666(X, Y, Obj, Item2857) or Far666(X, Y, Obj, Item296F) or Far666(X, Y, Obj, Item2A87) or\n      Far666(X, Y, Obj, Item2CAE) or Far666(X, Y, Obj, Item2DC8) or Far666(X, Y, Obj, Item2EE2) or\n      Far666(X, Y, Obj, Item2FFC) or Far666(X, Y, Obj, Item3116) or Far666(X, Y, Obj, Item3230) or\n      SEG24.HandleTextInputPointer(X, Y, Obj, Item3460, Item3464)\n  then\n    TControl(@Obj^).Refresh;',
+    ("TStartform", "BildMouseDown"): '  if ssLeft in Shift then\n  if\n    SEG24.HandleSliderMouseDown(X, Y, Obj, Item226) or SEG24.HandleSliderMouseDown(X, Y, Obj, Item1E8) or SEG24.HandleSliderMouseDown(X, Y, Obj, Item264) or\n      SEG24.HandleSliderMouseDown(X, Y, Obj, Item3577) or SEG24.HandleSliderMouseDown(X, Y, Obj, Item2A2) or Host2E0.Slot6(X, Y, Obj) or\n      Host334A.Slot6(X, Y, Obj) or Host3F6.Slot6(X, Y, Obj) or Host50C.Slot6(X, Y, Obj) or\n      Host622.Slot6(X, Y, Obj) or SEG24.SelectBitmapToggleAtPoint(X, Y, Obj, Item20AB) or SEG24.SelectBitmapToggleAtPoint(X, Y, Obj, Item1F91) or\n      SEG24.SelectBitmapToggleAtPoint(X, Y, Obj, Item21C5) or SEG24.SelectBitmapToggleAtPoint(X, Y, Obj, Item22DF) or SEG24.SelectBitmapToggleAtPoint(X, Y, Obj, Item23F7) or\n      SEG24.SelectBitmapToggleAtPoint(X, Y, Obj, Item250F) or SEG24.SelectBitmapToggleAtPoint(X, Y, Obj, Item2627) or SEG24.SelectBitmapToggleAtPoint(X, Y, Obj, Item273F) or\n      SEG24.SelectBitmapToggleAtPoint(X, Y, Obj, Item2857) or SEG24.SelectBitmapToggleAtPoint(X, Y, Obj, Item296F) or SEG24.SelectBitmapToggleAtPoint(X, Y, Obj, Item2A87) or\n      SEG24.SelectBitmapToggleAtPoint(X, Y, Obj, Item2CAE) or SEG24.SelectBitmapToggleAtPoint(X, Y, Obj, Item2DC8) or SEG24.SelectBitmapToggleAtPoint(X, Y, Obj, Item2EE2) or\n      SEG24.SelectBitmapToggleAtPoint(X, Y, Obj, Item2FFC) or SEG24.SelectBitmapToggleAtPoint(X, Y, Obj, Item3116) or SEG24.SelectBitmapToggleAtPoint(X, Y, Obj, Item3230) or\n      SEG24.HandleTextInputPointer(X, Y, Obj, Item3460, Item3464)\n  then\n    TControl(@Obj^).Refresh;',
     ("TOptionenform", "FormShow"): "",
     ("TOptionenform", "bildMouseUp"): '  if\n    CloseButton.HandleMouseUp(X, Y, Pointer(bild)) or\n    DoneButton.HandleMouseUp(X, Y, Pointer(bild)) or\n    ScoresButton.HandleMouseUp(X, Y, Pointer(bild)) or\n      CreditsButton.HandleMouseUp(X, Y, Pointer(bild)) or\n    SEG24.HandleSliderMouseUp(X, Y, Pointer(bild), MidiVolumeSlider) or\n    SEG24.HandleSliderMouseUp(X, Y, Pointer(bild), WaveVolumeSlider) or\n      SEG24.HandleSliderMouseUp(X, Y, Pointer(bild), AlternateWaveVolumeSlider) or\n    SEG24.HandleSliderMouseUp(X, Y, Pointer(bild), GameSpeedSlider)\n  then\n    bild.Refresh\n  else if (Drag.Active <> 0) and (Drag.Latched = 0) then\n    Height := Drag.SavedHeight;',
     ("TOptionenform", "bildMouseMove"): '  if\n    SEG24.HandleSliderMouseMove(X, Y, Pointer(bild), MidiVolumeSlider) or\n    SEG24.HandleSliderMouseMove(X, Y, Pointer(bild), WaveVolumeSlider) or\n      SEG24.HandleSliderMouseMove(X, Y, Pointer(bild), AlternateWaveVolumeSlider) or\n    SEG24.HandleSliderMouseMove(X, Y, Pointer(bild), GameSpeedSlider)\n  then\n    bild.Refresh\n  else if Drag.Active <> 0 then\n    if ssLeft in Shift then begin\n      GetCursorPos(PPoint(@Drag.CurrentX)^);\n      Left := GFX.MinInt32(Integer(MAP.W54FC) - Width,\n        GFX.MaxInt32(0, Drag.CurrentX - Drag.OriginX));\n      Top := GFX.MinInt32(Integer(MAP.W54FE) - Height,\n        GFX.MaxInt32(0, Drag.CurrentY - Drag.OriginY));\n    end;',
@@ -17250,7 +17197,6 @@ def class_block(
                 "    Item3464: TItem412F;",
                 "    Pad3465: array[0..273] of Byte;",
                 "    Item3577: TItem412F;",
-                "    procedure M56CE;",
             ])
             decls.append("  published")
             decls.extend(
@@ -17440,8 +17386,6 @@ def class_block(
                                        for _decl, body, _note in nested_rows)
             stubs += f"\n{decl}\n{locals_decl}begin\n{statements}end;\n"
 
-        if cls == "TStartform":
-            stubs += "\nprocedure TStartform.M56CE;\nbegin\nend;\n"
         if cls == "THauptschirm":
             stubs += "\nprocedure THauptschirm.GlobalInfo;\nbegin\nend;\n"
         if cls == "TBaumenue":
@@ -17630,7 +17574,7 @@ def unit_source(
     free_bodies = "".join(
         ("\n{$F-}\n" + body + "\n{$F+}\n") if _near(note) else f"\n{body}\n"
         for _decl, body, note in free)
-    if index in (3, 8, 12, 13, 14, 16):
+    if index in (3, 8, 11, 12, 13, 14, 16):
         native_addresses = native_function_offsets(index)
         ordered_bodies = [(native_definition_order(pascal_definition_name(decl), native_addresses),
                            ("\n{$F-}\n" + source + "\n{$F+}\n") if _near(note) else "\n" + source + "\n")

@@ -527,13 +527,6 @@ procedure ShowStartWindow(var Window: TStartModeControlsView);
 procedure LoadStartWindowText(P: PStartText11);
 procedure InitializeStartWindow(var Window: TRecP);
 procedure Proc11_3B61(P: PRecP);
-procedure Proc11_3CFD(A0, A1, A2, A3, A4, A5, A6, A7: Word);
-function Far13B0(A0, A1: Word; A2: Pointer; var A3): Boolean;
-function Far15F7(A0, A1: Word; A2: Pointer; var A3): Boolean;
-function FarFE3(A0, A1: Word; A2: Pointer; var A3): Boolean;
-function Far666(A0, A1: Word; A2: Pointer; var A3): Boolean;
-procedure Far125E(A0: Word; var A1: TThing412F);
-procedure Far123D(A0: Word; var A1: TThing412F);
 procedure Proc11_412F(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc11_41FB(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc11_4381(A0, A1, A2, A3, A4, A5, A6: Word);
@@ -606,7 +599,6 @@ type
     Item3464: TItem412F;
     Pad3465: array[0..273] of Byte;
     Item3577: TItem412F;
-    procedure M56CE;
   published
   private
     { shortcut: opaque private storage; name fields as accesses are recovered. }
@@ -623,6 +615,100 @@ type
 implementation
 
 uses OPTIONEN, GFX, KOMPASS, SEG24, MAP, DataVal;
+
+procedure TDispatch.Slot1;
+begin
+end;
+
+procedure TDispatch.Slot2;
+begin
+end;
+
+procedure TDispatch.Slot3;
+begin
+end;
+
+procedure TDispatch.Slot5;
+begin
+end;
+
+procedure TDispatch.Slot4(O: Pointer);
+begin
+end;
+
+function TDispatch.Slot6(X, Y: Word; O: Pointer): Boolean;
+begin
+  Slot6 := False;
+end;
+
+function TDispatch.Slot7(X, Y: Word; O: Pointer): Boolean;
+begin
+  Slot7 := False;
+end;
+
+function Far535A(A0: Byte; A1: Pointer): TThing23;
+begin
+end;
+
+procedure Far15CD(A0, A1: Pointer);
+begin
+end;
+
+procedure TThing23.Slot0;
+begin
+end;
+
+procedure TThing23.Slot1;
+begin
+end;
+
+procedure TThing23.Slot2;
+begin
+end;
+
+procedure TThing23.Slot3;
+begin
+end;
+
+procedure TThing23.Slot4;
+begin
+end;
+
+procedure TThing23.Slot5;
+begin
+end;
+
+procedure TThing23.Slot6;
+begin
+end;
+
+procedure TThing23.Slot7;
+begin
+end;
+
+procedure TThing23.Slot8;
+begin
+end;
+
+procedure TThing23.Slot9;
+begin
+end;
+
+procedure TThing23.Slot10;
+begin
+end;
+
+procedure TThing23.Slot11;
+begin
+end;
+
+procedure TThing23.Slot12;
+begin
+end;
+
+procedure Far2a2B(A0, A1, A2, A3, A4, A5, A6: Word; A7: Pointer);
+begin
+end;
 
 { ADDRESS: MAIN 0x000b014d }
 procedure TStartTerrainSetting1Slider.Activate;
@@ -1036,7 +1122,23 @@ procedure Proc11_19DF;
 begin
 end;
 
+{ ADDRESS: MAIN 0x000b19df }
+procedure TStartform.MaperstButtonClick(Sender: TObject);
+begin
+begin
+  Self.Hide;
+  P6456B(P6456A(P6456)^.Ptr184)^.L000C := $000002BC;
+  TTimer(P6456A(P6456)^.Ptr184).Interval := 1;
+  TTimer(P6456A(P6456)^.Ptr184).Enabled := True;
+end;
+end;
+
 procedure Proc11_1A29;
+begin
+end;
+
+{ ADDRESS: MAIN 0x000b1a29 }
+procedure TStartform.SprachButtonClick(Sender: TObject);
 begin
 end;
 
@@ -1405,216 +1507,72 @@ begin
   P^.F1E4.Free;
 end;
 
-procedure Proc11_3CFD;
+{ ADDRESS: MAIN 0x000b3cfd }
+procedure TStartform.BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-end;
-
-function Far13B0(A0, A1: Word; A2: Pointer; var A3): Boolean;
-begin
-  Far13B0 := False;
-end;
-
-function Far15F7(A0, A1: Word; A2: Pointer; var A3): Boolean;
-begin
-  Far15F7 := False;
-end;
-
-function FarFE3(A0, A1: Word; A2: Pointer; var A3): Boolean;
-begin
-  FarFE3 := False;
-end;
-
-function Far666(A0, A1: Word; A2: Pointer; var A3): Boolean;
-begin
-  Far666 := False;
-end;
-
-procedure Far125E(A0: Word; var A1: TThing412F);
-begin
-end;
-
-procedure Far123D(A0: Word; var A1: TThing412F);
-begin
-end;
-
-procedure TDispatch.Slot1;
-begin
-end;
-
-procedure TDispatch.Slot2;
-begin
-end;
-
-procedure TDispatch.Slot3;
-begin
-end;
-
-procedure TDispatch.Slot5;
-begin
-end;
-
-procedure TDispatch.Slot4(O: Pointer);
-begin
-end;
-
-function TDispatch.Slot6(X, Y: Word; O: Pointer): Boolean;
-begin
-  Slot6 := False;
-end;
-
-function TDispatch.Slot7(X, Y: Word; O: Pointer): Boolean;
-begin
-  Slot7 := False;
+  if ssLeft in Shift then
+  if
+    SEG24.HandleSliderMouseDown(X, Y, PThing412F(Bild), Item226) or
+      SEG24.HandleSliderMouseDown(X, Y, PThing412F(Bild), Item1E8) or
+      SEG24.HandleSliderMouseDown(X, Y, PThing412F(Bild), Item264) or
+      SEG24.HandleSliderMouseDown(X, Y, PThing412F(Bild), Item3577) or
+      SEG24.HandleSliderMouseDown(X, Y, PThing412F(Bild), Item2A2) or
+      Host2E0.Slot6(X, Y, PThing412F(Bild)) or
+      Host334A.Slot6(X, Y, PThing412F(Bild)) or
+      Host3F6.Slot6(X, Y, PThing412F(Bild)) or
+      Host50C.Slot6(X, Y, PThing412F(Bild)) or
+      Host622.Slot6(X, Y, PThing412F(Bild)) or
+      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Item20AB) or
+      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Item1F91) or
+      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Item21C5) or
+      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Item22DF) or
+      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Item23F7) or
+      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Item250F) or
+      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Item2627) or
+      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Item273F) or
+      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Item2857) or
+      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Item296F) or
+      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Item2A87) or
+      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Item2CAE) or
+      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Item2DC8) or
+      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Item2EE2) or
+      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Item2FFC) or
+      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Item3116) or
+      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Item3230) or
+      SEG24.HandleTextInputPointer(X, Y, PThing412F(Bild), Item3460, Item3464)
+  then
+    TControl(@PThing412F(Bild)^).Refresh;
 end;
 
 procedure Proc11_412F;
 begin
 end;
 
-procedure Proc11_41FB;
-begin
-end;
-
-procedure Proc11_4381;
-begin
-end;
-
-function Far535A(A0: Byte; A1: Pointer): TThing23;
-begin
-end;
-
-procedure Far15CD(A0, A1: Pointer);
-begin
-end;
-
-procedure TThing23.Slot0;
-begin
-end;
-
-procedure TThing23.Slot1;
-begin
-end;
-
-procedure TThing23.Slot2;
-begin
-end;
-
-procedure TThing23.Slot3;
-begin
-end;
-
-procedure TThing23.Slot4;
-begin
-end;
-
-procedure TThing23.Slot5;
-begin
-end;
-
-procedure TThing23.Slot6;
-begin
-end;
-
-procedure TThing23.Slot7;
-begin
-end;
-
-procedure TThing23.Slot8;
-begin
-end;
-
-procedure TThing23.Slot9;
-begin
-end;
-
-procedure TThing23.Slot10;
-begin
-end;
-
-procedure TThing23.Slot11;
-begin
-end;
-
-procedure TThing23.Slot12;
-begin
-end;
-
-procedure Far2a2B(A0, A1, A2, A3, A4, A5, A6: Word; A7: Pointer);
-begin
-end;
-
-{ ADDRESS: MAIN 0x000b19df }
-procedure TStartform.MaperstButtonClick(Sender: TObject);
-begin
-begin
-  Self.M56CE;
-  P6456B(P6456A(P6456)^.Ptr184)^.L000C := $000002BC;
-  Far125E(1, PThing412F(P6456A(P6456)^.Ptr184)^);
-  Far123D(1, PThing412F(P6456A(P6456)^.Ptr184)^);
-end;
-end;
-
-{ ADDRESS: MAIN 0x000b1a29 }
-procedure TStartform.SprachButtonClick(Sender: TObject);
-begin
-end;
-
-{ ADDRESS: MAIN 0x000b3cfd }
-procedure TStartform.BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-begin
-  if ssLeft in Shift then
-  if
-    FarFE3(X, Y, PThing412F(Bild), Item226) or
-      FarFE3(X, Y, PThing412F(Bild), Item1E8) or
-      FarFE3(X, Y, PThing412F(Bild), Item264) or
-      FarFE3(X, Y, PThing412F(Bild), Item3577) or
-      FarFE3(X, Y, PThing412F(Bild), Item2A2) or
-      Host2E0.Slot6(X, Y, PThing412F(Bild)) or
-      Host334A.Slot6(X, Y, PThing412F(Bild)) or
-      Host3F6.Slot6(X, Y, PThing412F(Bild)) or
-      Host50C.Slot6(X, Y, PThing412F(Bild)) or
-      Host622.Slot6(X, Y, PThing412F(Bild)) or
-      Far666(X, Y, PThing412F(Bild), Item20AB) or
-      Far666(X, Y, PThing412F(Bild), Item1F91) or
-      Far666(X, Y, PThing412F(Bild), Item21C5) or
-      Far666(X, Y, PThing412F(Bild), Item22DF) or
-      Far666(X, Y, PThing412F(Bild), Item23F7) or
-      Far666(X, Y, PThing412F(Bild), Item250F) or
-      Far666(X, Y, PThing412F(Bild), Item2627) or
-      Far666(X, Y, PThing412F(Bild), Item273F) or
-      Far666(X, Y, PThing412F(Bild), Item2857) or
-      Far666(X, Y, PThing412F(Bild), Item296F) or
-      Far666(X, Y, PThing412F(Bild), Item2A87) or
-      Far666(X, Y, PThing412F(Bild), Item2CAE) or
-      Far666(X, Y, PThing412F(Bild), Item2DC8) or
-      Far666(X, Y, PThing412F(Bild), Item2EE2) or
-      Far666(X, Y, PThing412F(Bild), Item2FFC) or
-      Far666(X, Y, PThing412F(Bild), Item3116) or
-      Far666(X, Y, PThing412F(Bild), Item3230) or
-      SEG24.HandleTextInputPointer(X, Y, PThing412F(Bild), Item3460, Item3464)
-  then
-    TControl(@PThing412F(Bild)^).Refresh;
-end;
-
 { ADDRESS: MAIN 0x000b412f }
 procedure TStartform.BildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 begin
   if Shift = [ssLeft] then
-    if Far13B0(X, Y, PThing412F(Bild), Item226) or Far13B0(X, Y, PThing412F(Bild), Item1E8) or
-       Far13B0(X, Y, PThing412F(Bild), Item264) or Far13B0(X, Y, PThing412F(Bild), Item2A2) or
-       Far13B0(X, Y, PThing412F(Bild), Item3577) then
+    if SEG24.HandleSliderMouseMove(X, Y, PThing412F(Bild), Item226) or
+      SEG24.HandleSliderMouseMove(X, Y, PThing412F(Bild), Item1E8) or
+       SEG24.HandleSliderMouseMove(X, Y, PThing412F(Bild), Item264) or
+      SEG24.HandleSliderMouseMove(X, Y, PThing412F(Bild), Item2A2) or
+       SEG24.HandleSliderMouseMove(X, Y, PThing412F(Bild), Item3577) then
       TControl(@PThing412F(Bild)^).Refresh;
+end;
+
+procedure Proc11_41FB;
+begin
 end;
 
 { ADDRESS: MAIN 0x000b41fb }
 procedure TStartform.BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
   if
-    Far15F7(X, Y, PThing412F(Bild), Item226) or
-      Far15F7(X, Y, PThing412F(Bild), Item1E8) or
-      Far15F7(X, Y, PThing412F(Bild), Item264) or
-      Far15F7(X, Y, PThing412F(Bild), Item3577) or
-      Far15F7(X, Y, PThing412F(Bild), Item2A2) or
+    SEG24.HandleSliderMouseUp(X, Y, PThing412F(Bild), Item226) or
+      SEG24.HandleSliderMouseUp(X, Y, PThing412F(Bild), Item1E8) or
+      SEG24.HandleSliderMouseUp(X, Y, PThing412F(Bild), Item264) or
+      SEG24.HandleSliderMouseUp(X, Y, PThing412F(Bild), Item3577) or
+      SEG24.HandleSliderMouseUp(X, Y, PThing412F(Bild), Item2A2) or
       Host2E0.Slot7(X, Y, PThing412F(Bild)) or
       Host334A.Slot7(X, Y, PThing412F(Bild)) or
       Host3F6.Slot7(X, Y, PThing412F(Bild)) or
@@ -1622,6 +1580,10 @@ begin
       Host622.Slot7(X, Y, PThing412F(Bild))
   then
     TControl(@PThing412F(Bild)^).Refresh;
+end;
+
+procedure Proc11_4381;
+begin
 end;
 
 { ADDRESS: MAIN 0x000b4381 }
@@ -1636,9 +1598,5 @@ begin
   else if SEG24.HandleTextInputKeyDown(Key, Byte(Shift), PThing412F(Bild), Item3460, Item3464) then
     TControl(@PThing412F(Bild)^).Refresh;
 end;
-end;
-
-procedure TStartform.M56CE;
-begin
 end;
 end.

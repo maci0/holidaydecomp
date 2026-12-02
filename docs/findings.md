@@ -24832,3 +24832,63 @@ inputs remain unchanged through the gate, with the two renamed paths carried
 into the input receipt. The passing log, lint report and input receipt are
 full-check.log, lint.json and check-inputs.json under
 .scratch/options-finance-layout/.
+
+## Native start-window controls and stock setters (2026-12-02)
+
+Four start-window Boolean stand-ins always returned false instead of calling
+the recovered bitmap controls. The native targets are SEG24:0FE3,
+13B0 and 15F7 for slider mouse down/move/up, and 0666 for toggle selection.
+The handlers now call HandleSliderMouseDown, HandleSliderMouseMove,
+HandleSliderMouseUp and SelectBitmapToggleAtPoint directly. Their existing
+untyped receiver arguments preserve native inline-object addresses, and the
+virtual button calls, short-circuit order, text-input calls and final refresh
+remain unchanged. The linked SEG24 payload and relocation regressions already
+establish these providers independently.
+
+The map-generation button calls stock TForm.Hide instead of the empty
+M56CE method. It retains the timer tag write of 700, then sets Interval to
+one and Enabled to true through TTimer. Native EXTCTRLS:125E and 123D are
+the same setters already used by the recovered start-game button. The four
+Boolean stubs occupy fifteen bytes each; two empty setter stubs and the empty
+form method occupy seven bytes each. Removing them eliminates exactly 81
+linked bytes. The unreferenced Proc11_3CFD free stub is also removed: the
+native identity at that address already belongs to BildMouseDown. No bound
+native function or source extent is deleted.
+
+The existing interleaving path restores the native published-handler order.
+The complete stored start segment now has 17387 bytes and all 38 discovered
+procedure entries at native offsets. Raw DCC output has one trailing zero
+byte, omitted by stock packaging. Of its non-call bytes, 15489 agree literally;
+the remaining two form a class-VMT offset, not a changed instruction or field
+width. Native 11:0C99 names TLadenForm at 7:3598, while the current reconstruction
+names the same class at 7:0146. The test resolves both selector bindings to
+segment seven and reads the class-name pointer from each VMT, establishing
+TLadenForm in both images. Its original unit layout still needs recovery.
+No hardcoded pointer, padding or synthetic runtime root substitutes for it.
+
+The new complete-segment regression verifies all 474 direct far-call targets
+in raw and packaged images against fresh compiler scopes and managed native
+identities, plus selector and ordinal-import bindings. All other payload
+bytes, including branches and near calls, remain fixed. The existing start-key
+check separately retains its complete native body comparison. The seventeen-unit
+regression remains strict about every non-call byte; the start class reference
+is checked separately and is not counted as literal equality. No stored Pascal
+EXACT or RELOC verdict changes.
+
+The canonical raw SHA-256 reproduces the isolated candidate:
+2cb898cb3162a3f936f701be6718366833cab8f21a8637b21042a4d17d2cee37.
+Stock W8LOSS SHA-256 is
+7d55f45031f75d0f636fda5189a7b5715caaedf66b9d24378a23c0f310e0a961.
+Window overlap is 652343/672992 (96.93%), with 98927 same-position bytes.
+The packaged file is 672944 bytes, forty-eight smaller than the reference,
+and remains different. Sources, compiler maps, optimizer logs and comparison
+receipts are preserved under .scratch/start-native-controls/. Whole-file
+identity, other remaining units, DLL identity and Windows execution remain
+unproven.
+
+Final make check runs 465 tests in 270.449 seconds, with 464 passing and one
+existing skip. The complete start selector and ordinal-import checks pass,
+alongside Ruff, metadata, status, forms and documentation checks. Lint reports
+zero errors and 114 warnings. All 156 recorded verification inputs remain
+unchanged through the gate. Receipts are full-check.log, lint.json and
+check-inputs.json under .scratch/start-native-controls/.

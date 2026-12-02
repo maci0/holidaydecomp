@@ -35,6 +35,11 @@ order and stock start-form SDK providers restore its complete stored control
 payload and relocation records; the [control recovery finding](findings.md#native-control-layout-and-start-sdk-calls-2026-12-02)
 owns that evidence and its limits. START uses the observed `Start` identifier.
 
+START now interleaves its published handlers and free procedures in native
+order, calling the recovered SEG24 controls and stock form/timer setters.
+The [start-window finding](findings.md#native-start-window-controls-and-stock-setters-2026-12-02)
+records the removed stand-ins and the remaining loader-class VMT offset.
+
 UBERMENU.PAS restores the observed `ubermenu` identifier for Tumenuform. Its
 previous working name MENU collided with the VCL Menu property inside the
 native window-state reader's with-scope. DATEN now emits its procedures in
