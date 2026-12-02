@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Restore direct region-statistics merging through the canonical record type, remove its function-pointer adapter and four excess code bytes, and name the merge, statistics helpers and cell-membership update.
+
 - Restore the native tile-kind reference and typed rotation tables, remove six excess code bytes, name both rotation routines, and verify all five incoming call packets.
 
 - Restore direct construction-line placement, remove its local function-pointer adapter and ten excess code bytes, and name the placement routines and active-selection caller.

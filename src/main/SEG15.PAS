@@ -24,7 +24,7 @@ procedure Proc15_05C6(Amount: LongInt; Actor: Byte);
 procedure Proc15_061B(Amount: LongInt; Actor: Byte);
 function Proc15_0692(A0: LongInt): Byte;
 procedure Proc15_0780(A0: Pointer);
-procedure Proc15_09F6(R,C:Byte);
+procedure UpdateCellRegionMembership(R,C:Byte);
 procedure Proc15_0D00(Y, X: Byte);
 function FindClassifiedNodeAtPoint(YCoord, XCoord: SmallInt): Pointer;
 procedure Proc15_17A0(X,Y:SmallInt;var Kind:Byte;var Total,Value:LongInt;var Count:SmallInt;var State,Extra:Byte);
@@ -380,8 +380,8 @@ begin
   GetMem(Storage.State, $19B);
   with Storage.State^ do
   begin
-    DATEN.Proc2_23D6(DATEN.PBoard2(@First));
-    DATEN.Proc2_23D6(DATEN.PBoard2(@Second));
+    DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@First));
+    DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@Second));
     Count := 0;
     Value := Proc15_0692(0);
   end;
@@ -447,7 +447,7 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x000f09f6 }
-procedure Proc15_09F6(R,C:Byte);
+procedure UpdateCellRegionMembership(R,C:Byte);
 var Up,Right,Left,Down:Byte;Parent:SCHLUSS.PChain364_13;ID:Word;
 begin
  if R>=1 then Up:=MAP.Map0^[R-1,C] else Up:=0;
@@ -469,9 +469,9 @@ begin
   end
   else
   begin
-   MAP.HalfMap^[R div 2,C]:=SCHLUSS.Proc13_27A5(Up,Down);
-   MAP.HalfMap^[R div 2,C]:=SCHLUSS.Proc13_27A5(GFX.GetRegionIdAtCell(R,C),GFX.GetRegionIdAtCell(R,C-1));
-   MAP.HalfMap^[R div 2,C]:=SCHLUSS.Proc13_27A5(GFX.GetRegionIdAtCell(R,C),GFX.GetRegionIdAtCell(R,C+1));
+   MAP.HalfMap^[R div 2,C]:=SCHLUSS.MergeRegions(Up,Down);
+   MAP.HalfMap^[R div 2,C]:=SCHLUSS.MergeRegions(GFX.GetRegionIdAtCell(R,C),GFX.GetRegionIdAtCell(R,C-1));
+   MAP.HalfMap^[R div 2,C]:=SCHLUSS.MergeRegions(GFX.GetRegionIdAtCell(R,C),GFX.GetRegionIdAtCell(R,C+1));
    Inc(SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(R,C))^.F352);
   end;
  end;

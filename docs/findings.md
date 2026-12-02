@@ -23068,3 +23068,54 @@ Validation: make check ran 439 tests in 276.194 seconds, with 438 passing
 and one skipped. Ruff, metadata, status, forms and documentation checks pass.
 Receipt: .scratch/tile-rotation-full-check.log. Complete-file equality and
 live rotated rendering remain unverified.
+
+
+## 2026-12-02: direct region-statistics merge
+
+SCHLUSS 13:27A5 is now MergeRegions. Its four calls use DATEN.AddRegionStatistics
+directly. The function-pointer slot, variant record and pointer assignment are
+removed. DATEN owns the canonical packed TRegionStatistics and
+TRegionStatisticsRow types; the region's four fields use that definition
+instead of the separate opaque 204-byte record. The 868-byte region extent and
+all existing field offsets remain intact. Statistics addition and clearing are
+named AddRegionStatistics and ClearRegionStatistics, with descriptive operands
+and loop indices. Unknown counter-field meanings remain explicit.
+
+The merge falls from 650 bytes/218 instructions to the native 646 bytes/214
+instructions, with a 222-byte frame rather than 226. It retains all early exits,
+byte/LongInt/Word counter arithmetic, four statistics sums, list joins, byte-state
+resets, half-map id rewrites and source removal. The returned id is reread from
+the surviving region after removal, retaining native renumbering behavior.
+The complete body verifies thirteen far providers and two half-map operands;
+all 590 other bytes remain fixed. A shifted half-map pointer is rejected.
+
+The complete 433-byte/148-instruction addition body preserves both 204-byte
+value copies and all 51 LongInt sums, its 410-byte frame and hidden result
+pointer at BP+$E. RETF 8 leaves the result pointer pair on the stack for the
+following 204-byte Move, whose RETF 10 consumes it. The selected runtime copy
+provider's complete 24 bytes agree with native code, including that return.
+ClearRegionStatistics preserves the complete 189-byte/66-instruction body,
+signed row indices, Byte cell indices and all 51 zeroed LongInts. Neither helper
+adds new storage or changes the record-result stack convention.
+
+SEG15 15:09F6 is named UpdateCellRegionMembership. Its complete 778-byte/308-
+instruction body checks all three incoming merge calls, creation/attachment,
+native edge accesses and Byte truncation of neighbor ids. Eighteen far calls
+and nine map operands resolve independently; all 688 remaining bytes stay fixed.
+Together the four new complete-body cases cover 2046 bytes/736 instructions,
+32 far calls, eleven data operands and 1896 fixed bytes. No stored Pascal
+verdict is promoted. The generator-note refresh preserves the executable hash.
+
+Initialized data remains 19074 bytes. Lint reports zero errors and 163 warnings.
+The rebuilt file remains 830208 bytes with SHA-256
+994e356a8184091923dfeae7def5e169d64ee34dee7350fa8b7757bffcc27901.
+Matching-window coverage rises by 204 bytes to 528626/672992. Same-offset
+agreement changes from 19135 to 19120 bytes; complete-file equality remains
+false. Live region merging is unchecked. Receipts: .scratch/region-merge-focused.log,
+.scratch/region-merge-build.log and .scratch/region-merge-lint.json.
+
+The expanded complete-body check, including the 24-byte copy helper, passes
+in 50.337 seconds. Validation: make check ran 439 tests in 323.669 seconds,
+with 438 passing and one skipped. Ruff, metadata, status, forms and
+documentation checks pass. Receipt: .scratch/region-merge-full-check.log.
+Complete-file equality and live region merging remain unverified.

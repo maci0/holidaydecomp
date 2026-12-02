@@ -44,17 +44,17 @@ type
     function HandleMouseDown(PointerX,PointerY:Word;C:Pointer):Boolean;virtual;
     function HandleMouseUp(PointerX,PointerY:Word;C:Pointer):Boolean;virtual;
   end;
-  TRow3 = packed record
+  TRegionStatisticsRow = packed record
     Pair: LongInt;
     Cells: array[0..9] of LongInt;
   end;
-  TBoard2 = packed record
+  TRegionStatistics = packed record
     Head: LongInt;
     Mid: array[0..9] of LongInt;
-    Rows: array[0..2] of TRow3;
+    Rows: array[0..2] of TRegionStatisticsRow;
     Tail: array[3..9] of LongInt;
   end;
-  PBoard2 = ^TBoard2;
+  PRegionStatistics = ^TRegionStatistics;
   PWord2 = ^Word;
 function Proc2_1D62(N: LongInt): LongInt;
 function Proc2_1E05(N: LongInt): LongInt;
@@ -76,8 +76,8 @@ function Proc2_1AE2(N: LongInt;Kind: Byte): LongInt;
 function Proc2_1C86(A0: LongInt): LongInt;
 function FindClearRegionTileDistance(MaxRadius, Top, Left, Bottom, Right: SmallInt; FoundRow, FoundColumn: PWord2): Word;
 function FindClearType2TileDistance(MaxRadius, Top, Left, Bottom, Right: SmallInt; FoundRow, FoundColumn: PWord2): Word;
-function Proc2_2225(A0, A1: TBoard2): TBoard2;
-procedure Proc2_23D6(P: PBoard2);
+function AddRegionStatistics(Left, Right: TRegionStatistics): TRegionStatistics;
+procedure ClearRegionStatistics(Statistics: PRegionStatistics);
 function Proc2_2493(A0: Byte): Byte;
 procedure SetMapOrientation(Orientation: Word);
 procedure Proc2_25DC;
@@ -1097,42 +1097,42 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00022225 }
-function Proc2_2225(A0, A1: TBoard2): TBoard2;
+function AddRegionStatistics(Left, Right: TRegionStatistics): TRegionStatistics;
 var
-  I: Byte;
-  J: ShortInt;
+  Cell: Byte;
+  Row: ShortInt;
 begin
-  A0.Head := A0.Head + A1.Head;
-  for I := 0 to 9 do A0.Mid[I] := A0.Mid[I] + A1.Mid[I];
-  for J := 0 to 2 do
+  Left.Head := Left.Head + Right.Head;
+  for Cell := 0 to 9 do Left.Mid[Cell] := Left.Mid[Cell] + Right.Mid[Cell];
+  for Row := 0 to 2 do
   begin
-    A0.Rows[J].Pair := A0.Rows[J].Pair + A1.Rows[J].Pair;
-    for I := 0 to 9 do
-      A0.Rows[J].Cells[I] := A0.Rows[J].Cells[I] + A1.Rows[J].Cells[I];
+    Left.Rows[Row].Pair := Left.Rows[Row].Pair + Right.Rows[Row].Pair;
+    for Cell := 0 to 9 do
+      Left.Rows[Row].Cells[Cell] := Left.Rows[Row].Cells[Cell] + Right.Rows[Row].Cells[Cell];
   end;
-  for J := 3 to 9 do A0.Tail[J] := A0.Tail[J] + A1.Tail[J];
-  Proc2_2225 := A0;
+  for Row := 3 to 9 do Left.Tail[Row] := Left.Tail[Row] + Right.Tail[Row];
+  AddRegionStatistics := Left;
 end;
 
 { ADDRESS: MAIN 0x000223d6 }
-procedure Proc2_23D6(P: PBoard2);
+procedure ClearRegionStatistics(Statistics: PRegionStatistics);
 var
-  I: Byte;
-  J: ShortInt;
+  Cell: Byte;
+  Row: ShortInt;
 begin
-  with P^ do
+  with Statistics^ do
   begin
     Head := 0;
-    for I := 0 to 9 do
-      Mid[I] := 0;
-    for J := 0 to 2 do
+    for Cell := 0 to 9 do
+      Mid[Cell] := 0;
+    for Row := 0 to 2 do
     begin
-      Rows[J].Pair := 0;
-      for I := 0 to 9 do
-        Rows[J].Cells[I] := 0;
+      Rows[Row].Pair := 0;
+      for Cell := 0 to 9 do
+        Rows[Row].Cells[Cell] := 0;
     end;
-    for J := 3 to 9 do
-      Tail[J] := 0;
+    for Row := 3 to 9 do
+      Tail[Row] := 0;
   end;
 end;
 

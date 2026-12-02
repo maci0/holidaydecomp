@@ -898,7 +898,7 @@ begin
               PMask20(G71F2[12])^.Cells[o1 - X, o2 - Y];
             if Map0^[o1, o2] = 1 then
               if Proc22_01F0(Byte(o1), Byte(o2)) <> 0 then
-                SEG15.Proc15_09F6(Byte(o1), Byte(o2));
+                SEG15.UpdateCellRegionMembership(Byte(o1), Byte(o2));
           end;
         Proc22_33BC(V9, VB, VA, VC);
         Proc10_264D(V9, VB, VA + 1, VC + 1);

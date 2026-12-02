@@ -6136,7 +6136,11 @@ class NativeRecoveryTest(unittest.TestCase):
         menu_owner = symbols['MENU.InitializeMenu'][0]
         symbols.update({'MENU.Tumenuform.' + name: (menu_owner, entry)
                         for name, entry in decompile.published_methods(rebuilt.segments[menu_owner], 'Tumenuform')})
-        cases = ((10, 0x0997, 1233, 424, 'DARSTELL.RotateTileKindAndFrame', []),
+        cases = ((2, 0x2225, 433, 148, 'DATEN.AddRegionStatistics', []),
+                 (2, 0x23D6, 189, 66, 'DATEN.ClearRegionStatistics', []),
+                 (13, 0x27A5, 646, 214, 'SCHLUSS.MergeRegions', []),
+                 (15, 0x09F6, 778, 308, 'SEG15.UpdateCellRegionMembership', []),
+                 (10, 0x0997, 1233, 424, 'DARSTELL.RotateTileKindAndFrame', []),
                  (16, 0x31ED, 41, 14, 'MENU.PlaceSelectedConstructionLine', []),
                  (15, 0x2396, 744, 299, 'SEG15.TryPlaceConstructionLine', []),
                  (22, 0x53FE, 597, 227, 'MAP.TryLevelTerrainEdge', []),
@@ -6387,6 +6391,11 @@ class NativeRecoveryTest(unittest.TestCase):
                             row = metadata['MAIN', target[0] * 0x10000 + target[1]]
                             expected = symbols[Path(row['file']).stem.upper() + '.' + row['symbol']]
                         self.assertEqual(actual_calls[owner, entry + ins.address], expected)
+                        if name == 'DATEN.AddRegionStatistics':
+                            self.assertEqual(target, (33, 0x148C))
+                            helper = native.segments[33].at(0x148C, 24)
+                            self.assertEqual(helper[-3:], bytes.fromhex('ca0a00'))
+                            self.assertEqual(rebuilt.segments[expected[0]].at(expected[1], 24), helper)
                         fields.update(range(ins.address + 1, ins.address + 5))
                         totals['far'] += 1
                     elif ins.mnemonic == 'call':
@@ -6490,10 +6499,11 @@ class NativeRecoveryTest(unittest.TestCase):
                 totals['literal'] += len(literals)
                 self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
                                  bytes(v for i, v in enumerate(reference) if i not in fields))
-                if (name.startswith(('HIGHSCOR.THighScoreCategory', 'OBJEKT.UpdateActorNegative', 'SEG15.AdjustActorBalance', 'DATEN.AreMapTileLayersClear', 'ANIM.MatchesActorStepTerrain', 'SCHLUSS.TEnding', 'MAP.TryLevelTerrainEdge', 'SEG15.TryPlaceConstructionLine', 'DARSTELL.RotateTileKindAndFrame'))
+                if (name.startswith(('HIGHSCOR.THighScoreCategory', 'OBJEKT.UpdateActorNegative', 'SEG15.AdjustActorBalance', 'DATEN.AreMapTileLayersClear', 'ANIM.MatchesActorStepTerrain', 'SCHLUSS.TEnding', 'MAP.TryLevelTerrainEdge', 'SEG15.TryPlaceConstructionLine', 'DARSTELL.RotateTileKindAndFrame', 'SCHLUSS.MergeRegions', 'SEG15.UpdateCellRegionMembership'))
                         or (name.startswith('START.TStart') and any(ins.disp == 0x66CA for ins in instructions))
                         or name == 'OPTION.TOptionenform.InitializeOptionsWindow'):
-                    address = (0x54F2 if name == 'DARSTELL.RotateTileKindAndFrame' else
+                    address = (0x5528 if name in ('SCHLUSS.MergeRegions', 'SEG15.UpdateCellRegionMembership') else
+                               0x54F2 if name == 'DARSTELL.RotateTileKindAndFrame' else
                                0x5508 if name == 'SEG15.TryPlaceConstructionLine' else
                                0x5500 if name == 'MAP.TryLevelTerrainEdge' else
                                0x6EEE if name.startswith('SCHLUSS.TEnding') else
@@ -6511,7 +6521,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     with self.assertRaises(AssertionError):
                         _assert_data_operands(instructions, wrong)
                 totals['fixed'] += size - len(fields)
-        self.assertEqual(dict(totals), {'far': 1644, 'near': 64, 'data': 1250, 'literal': 217, 'class': 84, 'calendar': 1, 'fixed': 51034, 'import': 8, 'case_table': 126, 'mapped_tail': 2})
+        self.assertEqual(dict(totals), {'far': 1676, 'near': 64, 'data': 1261, 'literal': 217, 'class': 84, 'calendar': 1, 'fixed': 52930, 'import': 8, 'case_table': 126, 'mapped_tail': 2})
         for obsolete in ('DrawBitmapButtonBase', 'HandleButtonMouseDownBase', 'HandleButtonMouseUpBase',
                          'NotifySliderArrowPressBase', 'NotifySliderReleaseBase', 'NotifySliderPageStepBase', 'DrawControlBase',
                          'DrawBitmapToggleBase', 'NotifyToggleStateBase', 'DrawTextInputBase', 'DrawBitmapListBase', 'NotifyListSelectionBase',

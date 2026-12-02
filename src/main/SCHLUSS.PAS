@@ -27,9 +27,6 @@ type
   TEndingCloseButton = object(DATEN.TButtonCallbacks)
     procedure Activate;virtual;
   end;
-  TBoard13 = packed record
-    Data: array[0..$CB] of Byte;
-  end;
   PNode13 = ^TNode13;
   TNode13 = packed record
     Data: Pointer;
@@ -53,10 +50,10 @@ type
     FF: Byte;
     F10: array[0..9] of Byte;
     F1A, F1E: LongInt;
-    Board22: TBoard13;
-    BoardEE: TBoard13;
-    Board1BA: TBoard13;
-    Board286: TBoard13;
+    Board22: DATEN.TRegionStatistics;
+    BoardEE: DATEN.TRegionStatistics;
+    Board1BA: DATEN.TRegionStatistics;
+    Board286: DATEN.TRegionStatistics;
     F352, F354, F356: Word;
     First: PNode13;
     Second: PNode13;
@@ -132,7 +129,7 @@ procedure Proc13_2501(var Head: PNode13);
 procedure Proc13_2549(var Head: PNode13);
 function FindRegionById(RegionId: Word): PChain364_13;
 function Proc13_2698: Word;
-function Proc13_27A5(Target, Source: Word): Word;
+function MergeRegions(TargetId, SourceId: Word): Word;
 procedure Proc13_2A2B(A0: Word);
 procedure Proc13_2BBA;
 procedure Proc13_2CE9;
@@ -1161,10 +1158,10 @@ begin
     F2 := 0;
     F1A := 0;
     F1E := 0;
-    DATEN.Proc2_23D6(DATEN.PBoard2(@BoardEE));
-    DATEN.Proc2_23D6(DATEN.PBoard2(@Board22));
-    DATEN.Proc2_23D6(DATEN.PBoard2(@Board1BA));
-    DATEN.Proc2_23D6(DATEN.PBoard2(@Board286));
+    DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@BoardEE));
+    DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@Board22));
+    DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@Board1BA));
+    DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@Board286));
     F356 := 0;
     F354 := 0;
     F352 := 1;
@@ -1183,36 +1180,31 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d27a5 }
-function Proc13_27A5(Target, Source: Word): Word;
-type
- TSum=function(A,B:TBoard13):TBoard13;
- TSumSlot=packed record case Byte of
-  0:(Call:TSum);1:(Code:Pointer);end;
-var X,Y:Byte;A,B:PChain364_13;I:Word;SumSlot:TSumSlot;
+function MergeRegions(TargetId, SourceId: Word): Word;
+var HalfX,MapY:Byte;SourceRegion,TargetRegion:PChain364_13;Index:Word;
 begin
- if Target=0 then Proc13_27A5:=Source
- else if (Source=0) or (Source=Target) then Proc13_27A5:=Target
+ if TargetId=0 then MergeRegions:=SourceId
+ else if (SourceId=0) or (SourceId=TargetId) then MergeRegions:=TargetId
  else
  begin
-  SumSlot.Code:=@DATEN.Proc2_2225;
-  A:=FindRegionById(Source);B:=FindRegionById(Target);
-  with B^ do
+  SourceRegion:=FindRegionById(SourceId);TargetRegion:=FindRegionById(TargetId);
+  with TargetRegion^ do
   begin
-   F2:=F2+A^.F2;
-   F1A:=F1A+A^.F1A;F1E:=F1E+A^.F1E;
-   BoardEE:=SumSlot.Call(BoardEE,A^.BoardEE);
-   Board22:=SumSlot.Call(Board22,A^.Board22);
-   Board1BA:=SumSlot.Call(Board1BA,A^.Board1BA);
-   Board286:=SumSlot.Call(Board286,A^.Board286);
-   F356:=F356+A^.F356;F354:=F354+A^.F354;F352:=F352+A^.F352;
-   Proc13_1DA5(First,A^.First);
-   Proc13_1E09(Second,A^.Second);
+   F2:=F2+SourceRegion^.F2;
+   F1A:=F1A+SourceRegion^.F1A;F1E:=F1E+SourceRegion^.F1E;
+   BoardEE:=DATEN.AddRegionStatistics(BoardEE,SourceRegion^.BoardEE);
+   Board22:=DATEN.AddRegionStatistics(Board22,SourceRegion^.Board22);
+   Board1BA:=DATEN.AddRegionStatistics(Board1BA,SourceRegion^.Board1BA);
+   Board286:=DATEN.AddRegionStatistics(Board286,SourceRegion^.Board286);
+   F356:=F356+SourceRegion^.F356;F354:=F354+SourceRegion^.F354;F352:=F352+SourceRegion^.F352;
+   Proc13_1DA5(First,SourceRegion^.First);
+   Proc13_1E09(Second,SourceRegion^.Second);
    F3:=$32;F4:=$32;FF:=$32;
-   for I:=0 to 9 do begin F5[I]:=$32;F10[I]:=$32;end;
+   for Index:=0 to 9 do begin F5[Index]:=$32;F10[Index]:=$32;end;
   end;
-  for X:=0 to 125 do for Y:=0 to 250 do
-   if MAP.HalfMap^[X,Y]=Source then MAP.HalfMap^[X,Y]:=Target;
-  Proc13_2A2B(Source);Proc13_27A5:=B^.F0;
+  for HalfX:=0 to 125 do for MapY:=0 to 250 do
+   if MAP.HalfMap^[HalfX,MapY]=SourceId then MAP.HalfMap^[HalfX,MapY]:=TargetId;
+  Proc13_2A2B(SourceId);MergeRegions:=TargetRegion^.F0;
  end;
 end;
 
@@ -1277,10 +1269,10 @@ begin
       F2 := 0;
       F1A := 0;
       F1E := 0;
-      DATEN.Proc2_23D6(DATEN.PBoard2(@BoardEE));
-      DATEN.Proc2_23D6(DATEN.PBoard2(@Board22));
-      DATEN.Proc2_23D6(DATEN.PBoard2(@Board1BA));
-      DATEN.Proc2_23D6(DATEN.PBoard2(@Board286));
+      DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@BoardEE));
+      DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@Board22));
+      DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@Board1BA));
+      DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@Board286));
       F356 := 0;
       F354 := 0;
       F352 := 0;
