@@ -146,35 +146,35 @@ begin
       UnrecoveredState[$6B] := 1;
       Proc3_1D7D(PBuildHit3(Self)^);
       Baumenuebild.Refresh;
-      SOUND.Proc20_30B6(8);
+      SOUND.PlaySoundEffect(8);
     end
     else if (UnrecoveredState[$6A] <> 0) and Proc3_015F(X, Y, 10, PBuildHit3(Self)^) then
     begin
       UnrecoveredState[$6B] := 10;
       Proc3_1E6D(PBuildHit3(Self)^);
       Baumenuebild.Refresh;
-      SOUND.Proc20_30B6(8);
+      SOUND.PlaySoundEffect(8);
     end
     else if Proc3_015F(X, Y, 5, PBuildHit3(Self)^) then
     begin
       UnrecoveredState[$6B] := 5;
       Proc3_2171(PBuildHit3(Self)^);
       Baumenuebild.Refresh;
-      SOUND.Proc20_30B6(8);
+      SOUND.PlaySoundEffect(8);
     end
     else if Proc3_015F(X, Y, 7, PBuildHit3(Self)^) then
     begin
       UnrecoveredState[$6B] := 7;
       Proc3_2278(PBuildHit3(Self)^);
       Baumenuebild.Refresh;
-      SOUND.Proc20_30B6(8);
+      SOUND.PlaySoundEffect(8);
     end
     else if Proc3_015F(X, Y, 8, PBuildHit3(Self)^) then
     begin
       Proc3_237F(Y - PHitTable3(PPtr3(@UnrecoveredState[$7A])^)^[UnrecoveredState[$6C], 8].W2,
         PBuildHit3(Self)^);
       Baumenuebild.Refresh;
-      SOUND.Proc20_30B6(8);
+      SOUND.PlaySoundEffect(8);
       if ssDouble in Shift then
         TBaumenue(MAP.P6516).M2C71;
     end
@@ -183,14 +183,14 @@ begin
       UnrecoveredState[$6B] := 31;
       Proc3_1F61(PBuildHit3(Self)^);
       Baumenuebild.Refresh;
-      SOUND.Proc20_30B6(8);
+      SOUND.PlaySoundEffect(8);
     end
     else if Proc3_015F(X, Y, 29, PBuildHit3(Self)^) then
     begin
       UnrecoveredState[$6B] := 29;
       Proc3_2069(PBuildHit3(Self)^);
       Baumenuebild.Refresh;
-      SOUND.Proc20_30B6(8);
+      SOUND.PlaySoundEffect(8);
     end;
   end;
   if Proc3_015F(X, Y, 2, PBuildHit3(Self)^) then
@@ -235,10 +235,10 @@ begin
     begin
       Proc3_1CFF(@PBuildHit3(Self)^);
       Baumenuebild.Refresh;
-      SOUND.Proc20_30B6(10);
+      SOUND.PlaySoundEffect(10);
       if Proc3_015F(X, Y, 1, PBuildHit3(Self)^) then
       begin
-        DATEN.Proc2_2BC4(UnrecoveredState[$2D]);
+        DATEN.DeactivateModeAndSelectDefault(UnrecoveredState[$2D]);
         TBaumenue(MAP.P6516).M2C71;
       end;
     end
@@ -246,10 +246,10 @@ begin
     begin
       Proc3_1D50(PBuildHit3(Self)^);
       Baumenuebild.Refresh;
-      SOUND.Proc20_30B6(10);
+      SOUND.PlaySoundEffect(10);
       if Proc3_015F(X, Y, 29, PBuildHit3(Self)^) then
       begin
-        DATEN.Proc2_2BC4(UnrecoveredState[$2D]);
+        DATEN.DeactivateModeAndSelectDefault(UnrecoveredState[$2D]);
         TBaumenue(MAP.P6516).M2C71;
       end;
     end
@@ -257,7 +257,7 @@ begin
     begin
       Proc3_1D23(PBuildHit3(Self)^);
       Baumenuebild.Refresh;
-      SOUND.Proc20_30B6(10);
+      SOUND.PlaySoundEffect(10);
       if Proc3_015F(X, Y, 31, PBuildHit3(Self)^) then
       begin
         TBaumenue(MAP.P6516).M2C71;
@@ -266,7 +266,7 @@ begin
     else if UnrecoveredState[$6B] = 10 then
     begin
       Proc3_1D12(@PBuildHit3(Self)^);
-      SOUND.Proc20_30B6(10);
+      SOUND.PlaySoundEffect(10);
       if Proc3_015F(X, Y, 10, PBuildHit3(Self)^) then
       begin
         PBuildHit3(Self)^.F1DE[PBuildHit3(Self)^.F1AC] :=
@@ -278,7 +278,7 @@ begin
     else if UnrecoveredState[$6B] = 5 then
     begin
       Proc3_2265(PBuildHit3(Self)^);
-      SOUND.Proc20_30B6(10);
+      SOUND.PlaySoundEffect(10);
       if Proc3_015F(X, Y, 5, PBuildHit3(Self)^) then
       begin
         PBuildHit3(Self)^.F1ED^[PBuildHit3(Self)^.F1AC] :=
@@ -290,7 +290,7 @@ begin
     else if UnrecoveredState[$6B] = 7 then
     begin
       Proc3_236C(PBuildHit3(Self)^);
-      SOUND.Proc20_30B6(10);
+      SOUND.PlaySoundEffect(10);
       if Proc3_015F(X, Y, 7, PBuildHit3(Self)^) then
       begin
         PBuildHit3(Self)^.F1ED^[PBuildHit3(Self)^.F1AC] :=
@@ -1000,13 +1000,13 @@ begin
   TBaumenue(@Obj).Left := GFX.MinInt32(TBaumenue(@Obj).Left,
     Integer(MAP.W54FC) - TBaumenue(@Obj).Width - 1);
   TBaumenue(@Obj).Height := Obj.F1FA^[Obj.F1EC, 0].W6 + 1;
-  SOUND.Proc20_30B6(13);
+  SOUND.PlaySoundEffect(13);
 end;
 
 { ADDRESS: MAIN 0x00032c71 }
 procedure TBaumenue.M2C71;
 begin
-  SOUND.Proc20_30B6($E);
+  SOUND.PlaySoundEffect($E);
   Height := 0;
   UnrecoveredState[$7E] := 0;
   TControl(MAP.P6532).BringToFront;
@@ -1105,14 +1105,14 @@ begin
       SCHIRM.THauptschirm(@MAP.P6532^).FormKeyDown(Sender, Key, Shift);
     $27: begin
       MAP.B5FBE := PKeyTable3(@DATEN.Data1400[$DA])^[UnrecoveredState[$2C]];
-      DATEN.Proc2_2C8B;
+      DATEN.ToggleSelectedModeButton;
     end;
     $25: begin
       MAP.B5FBE := PKeyTable3(@DATEN.Data1400[$CE])^[UnrecoveredState[$2C]];
-      DATEN.Proc2_2C8B;
+      DATEN.ToggleSelectedModeButton;
     end;
     $1B: begin
-      DATEN.Proc2_2BC4(UnrecoveredState[$2D]);
+      DATEN.DeactivateModeAndSelectDefault(UnrecoveredState[$2D]);
       M2C71;
     end;
     $0D: M2C71;

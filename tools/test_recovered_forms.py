@@ -183,7 +183,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("var Saved: Pointer;", body)
         self.assertLess(body.index("^.F0C := nil;"), body.index("Application.ProcessMessages;"))
         self.assertLess(body.index("Application.ProcessMessages;"), body.index("^.F0C := Saved;"))
-        self.assertLess(body.index("^.F0C := Saved;"), body.index("DATEN.Proc2_2C8B;"))
+        self.assertLess(body.index("^.F0C := Saved;"), body.index("DATEN.ToggleSelectedModeButton;"))
 
     def test_keyboard_helper_uses_compiler_static_link(self) -> None:
         declaration = "procedure Proc4_2D4C(A0, A1: Integer);"
@@ -279,7 +279,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
                     if decl == "procedure Proc17_68F1(A0: Word);")
         self.assertIn("if Random($64) = 1 then", body)
         self.assertLess(body.index("Proc17_2DF2(A0);"), body.index("case PSlotArrF17(Slots)^[A0].B17 of"))
-        for arm in ("$15, $16:", "$11: Proc20_30B6(4);", "$12: Proc20_30B6($2B);", "$13, $14: Proc20_30B6(3);"):
+        for arm in ("$15, $16:", "$11: PlaySoundEffect(4);", "$12: PlaySoundEffect($2B);", "$13, $14: PlaySoundEffect(3);"):
             self.assertIn(arm, body)
 
     def test_animation_allocator_keeps_native_bounds_and_reserved_entries(self) -> None:
@@ -309,7 +309,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
                                         {"TEndeform": ("FormHide",)}, {})
         self.assertIn("PObject3D05(@MAP.Pad6616[0])^.Free;", bodies)
         self.assertIn("PObject3D05(@MAP.Pad6616[4])^.Free;", bodies)
-        self.assertIn("DATEN.Proc2_29CC;", bodies)
+        self.assertIn("DATEN.RestoreWindowEnabledStates;", bodies)
         self.assertNotIn("var\n", bodies)
 
     def test_data_window_minimize_wrapper_uses_application(self) -> None:
@@ -350,7 +350,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
     def test_main_button_click_forwards_to_data_handler(self) -> None:
         _, bodies = gen_tree.class_block(("THauptschirm",), {},
                                         {"THauptschirm": ("ButtonImageClick",)}, {})
-        self.assertIn("  Proc2_2C20;", bodies)
+        self.assertIn("  HandleModeButtonClick;", bodies)
 
     def test_original_empty_callbacks_are_recorded_as_recovered(self) -> None:
         callbacks = [("THauptschirm", "InselboxOkbuttonClick"), ("THauptschirm", "GlobalboxOkbuttonClick"),

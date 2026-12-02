@@ -914,7 +914,7 @@ procedure Proc7_1EAC(A0, A1: Integer; A2: LongInt; var A3: TInfoBoxState);
 begin
   A3.B180 := 0;
   if MAP.Pad645A[$5E] <> 0 then
-    Proc2_2970(7);
+    SaveAndDisableOtherWindows(7);
   Proc7_1CCF(A0, A1, A2, A3);
 end;
 
@@ -926,7 +926,7 @@ begin
   TForm(A0).Height := 0;
   PObject7(A0)^.InfoBoxActive := 0;
   if MAP.Pad645A[$5E] <> 0 then
-    Proc2_29CC;
+    RestoreWindowEnabledStates;
   TForm(P6532).BringToFront;
 end;
 
@@ -1075,19 +1075,19 @@ begin
     1:
       begin
         if DATEN.ClassCategories[PRules7(G7372)^[View.Node.Ptr^.Kind].Category] = 0 then
-          with View.Node.Ptr^ do ValueA := DATEN.Proc2_1E05(ValueA)
+          with View.Node.Ptr^ do ValueA := DATEN.StepFeeDown(ValueA)
         else
-          with View.Node.Ptr^ do ValueB := DATEN.Proc2_1C86(ValueB);
+          with View.Node.Ptr^ do ValueB := DATEN.StepPriceDown(ValueB);
         Proc7_1B92(State);
       end;
     2:
       begin
         if DATEN.ClassCategories[PRules7(G7372)^[View.Node.Ptr^.Kind].Category] = 0 then
-          with View.Node.Ptr^ do ValueA := DATEN.Proc2_1D62(ValueA)
+          with View.Node.Ptr^ do ValueA := DATEN.StepFeeUp(ValueA)
         else
           with View.Node.Ptr^ do
           begin
-            ValueB := DATEN.Proc2_1AE2(ValueB, Kind);
+            ValueB := DATEN.StepPriceUp(ValueB, Kind);
           end;
         Proc7_1B92(State);
       end;
@@ -1097,15 +1097,15 @@ begin
           if PPGate7(@MAP.Pad6536)^^.Pending = 0 then
           begin
             if GFX.PRecE16(G736E)^[View.Kind].A <= 10 then
-              DATEN.Proc2_3006(9, 1, 0, GFX.PRecE16(G736E)^[View.Kind].C * 2, 0, Y, X)
+              DATEN.ArmTimedEvent(9, 1, 0, GFX.PRecE16(G736E)^[View.Kind].C * 2, 0, Y, X)
             else
-              DATEN.Proc2_3006(9, 1, 0, GFX.PRecE16(G736E)^[View.Kind].A div 4, 0, Y, X);
+              DATEN.ArmTimedEvent(9, 1, 0, GFX.PRecE16(G736E)^[View.Kind].A div 4, 0, Y, X);
             Proc7_1B92(State);
           end;
       end;
     3:
       begin
-        DATEN.Proc2_19F1(View.Other.Ptr, 1);
+        DATEN.PayForConstructionSpeedup(View.Other.Ptr, 1);
         Proc7_1B92(State);
       end;
     5: HideInfoBox(@State);
@@ -1135,7 +1135,7 @@ begin
     begin
       Proc7_0A44(I, PObject7(Self)^);
       Infoimage.Refresh;
-      Proc20_30B6(8);
+      PlaySoundEffect(8);
       PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[I].B28 := 1;
     end;
 
@@ -1158,7 +1158,7 @@ begin
     begin
       Proc7_098D(I, PObject7(Self)^);
       Infoimage.Refresh;
-      Proc20_30B6(10);
+      PlaySoundEffect(10);
       if Proc7_2478(X, Y, I) then
         DispatchInfoBoxAction(I, PObject7(Self)^);
       PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[I].B28 := 0;

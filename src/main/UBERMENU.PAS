@@ -257,10 +257,10 @@ begin
     case MenuMode of
       0, 1:
         with Entries^[Index]^ do
-          Value12 := Proc2_1E05(Value12);
+          Value12 := StepFeeDown(Value12);
     else
       with Entries^[Index]^ do
-        Value16 := Proc2_1C86(Value16);
+        Value16 := StepPriceDown(Value16);
     end;
     DrawMenuRows(MenuMode);
   end;
@@ -287,10 +287,10 @@ begin
     case MenuMode of
       0,1:
         begin
-          with Entries^[Index]^ do F12 := Proc2_1D62(F12);
+          with Entries^[Index]^ do F12 := StepFeeUp(F12);
         end;
     else
-      with Entries^[Index]^ do F16 := DATEN.Proc2_1AE2(F16, K0);
+      with Entries^[Index]^ do F16 := DATEN.StepPriceUp(F16, K0);
     end;
     DrawMenuRows(MenuMode);
   end;
@@ -1443,7 +1443,7 @@ begin
         end;
       end;
   end;
-  if (Owner=1) and Changed then SOUND.Proc20_30B6(17);
+  if (Owner=1) and Changed then SOUND.PlaySoundEffect(17);
   G634C:=0;
   DATEN.G0056:=1;
   TryPlaceOwnedTileLine:=Changed;

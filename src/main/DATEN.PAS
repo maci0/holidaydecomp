@@ -62,55 +62,55 @@ procedure Stub2B5A;
 procedure Stub2CB6;
 procedure Stub2E9F;
 procedure StubFFFF74;
-procedure Proc2_0414;
-procedure Proc2_064A;
-procedure Proc2_0765;
-procedure Proc2_0B02(var A0:file);
-procedure Proc2_0D4C(var A0:file);
-procedure Proc2_0F96;
-function Proc2_0FAA(A0: Word): LongInt;
+procedure LoadEconomyLabelsAndPlayerNames;
+procedure InitializeEconomyAndWindowTable;
+procedure FreeEconomyModelBuffers;
+procedure WriteEconomyAndWindowStates(var A0:file);
+procedure ReadEconomyAndWindowStates(var A0:file);
+procedure ResetSessionFlags;
+function ComputePlayerRatingScore(A0: Word): LongInt;
 procedure SetTileKind12(X, Y: Word);
-procedure Proc2_11CD(A0, A1: Word; A2: Byte);
-procedure Proc2_122F(Position: LongInt);
-procedure Proc2_129E;
+procedure SetTileKind36(A0, A1: Word; A2: Byte);
+procedure ClearMiddleTileAtPosition(Position: LongInt);
+procedure UpdateRandomType12Tiles;
 procedure PurchaseItem(Item: Pointer; Actor: Byte);
-procedure Proc2_19F1(A0: Pointer; A1: Byte);
-function Proc2_1AE2(N: LongInt;Kind: Byte): LongInt;
-function Proc2_1C86(A0: LongInt): LongInt;
-function Proc2_1D62(N: LongInt): LongInt;
-function Proc2_1E05(N: LongInt): LongInt;
+procedure PayForConstructionSpeedup(A0: Pointer; A1: Byte);
+function StepPriceUp(N: LongInt;Kind: Byte): LongInt;
+function StepPriceDown(A0: LongInt): LongInt;
+function StepFeeUp(N: LongInt): LongInt;
+function StepFeeDown(N: LongInt): LongInt;
 function FindClearRegionTileDistance(MaxRadius, Top, Left, Bottom, Right: SmallInt; FoundRow, FoundColumn: PWord2): Word;
 function FindClearType2TileDistance(MaxRadius, Top, Left, Bottom, Right: SmallInt; FoundRow, FoundColumn: PWord2): Word;
 function AddRegionStatistics(Left, Right: TRegionStatistics): TRegionStatistics;
 procedure ClearRegionStatistics(Statistics: PRegionStatistics);
 function GetTileStatisticsCategory(TileKind: Byte): Byte;
 procedure SetMapOrientation(Orientation: Byte);
-procedure Proc2_25DC;
-procedure Proc2_26EA;
-procedure Proc2_26FA;
-procedure Proc2_2820;
-procedure Proc2_2970(A0: Word);
-procedure Proc2_29CC;
-procedure Proc2_2A0C;
-procedure Proc2_2A5A;
-procedure Proc2_2AC7(A0: ShortInt);
-procedure Proc2_2ADE(A0: ShortInt);
-procedure Proc2_2AF5;
+procedure ReturnToStartMenu;
+procedure RestoreMainMapScrollbarBackgrounds;
+procedure RefreshGameWindowState;
+procedure ApplyAudioAndRefreshWindows;
+procedure SaveAndDisableOtherWindows(A0: Word);
+procedure RestoreWindowEnabledStates;
+procedure EnableGameWindowsIfUnblocked;
+procedure RestoreAndFocusGameWindows;
+procedure ActivateModeButton(A0: ShortInt);
+procedure DeactivateModeButton(A0: ShortInt);
+procedure RefreshModeButtonBar;
 procedure RedrawModeButtons;
-procedure Proc2_2B60;
-procedure Proc2_2BC4(A0: Byte);
-procedure Proc2_2C20;
-procedure Proc2_2C8B;
-procedure Proc2_2FA9;
-procedure Proc2_2FCE(var A0: file);
-procedure Proc2_2FEA(var A0: file);
-procedure Proc2_3006(A0: Word; A1, A2, A3, A4: LongInt; A5, A6: Word);
+procedure RestoreBuildOrDefaultMode;
+procedure DeactivateModeAndSelectDefault(A0: Byte);
+procedure HandleModeButtonClick;
+procedure ToggleSelectedModeButton;
+procedure ResetModeButtonStates;
+procedure WriteModeButtonStates(var A0: file);
+procedure ReadModeButtonStates(var A0: file);
+procedure ArmTimedEvent(A0: Word; A1, A2, A3, A4: LongInt; A5, A6: Word);
 procedure AdvanceTimedEvents;
-procedure Proc2_36F8(A0: string);
-procedure Proc2_3AB4;
-procedure Proc2_3E75;
-procedure Proc2_3E8A(var A0: file);
-procedure Proc2_3EE7(var A0: file);
+procedure LoadTimedEventsFromFile(A0: string);
+procedure AllocateAndLoadTimedEvents;
+procedure FreeTimedEventsTable;
+procedure ReadTimedEventsState(var A0: file);
+procedure WriteTimedEventsState(var A0: file);
 
 
 {$I DATEN.INC}
@@ -151,7 +151,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x0002000e }
-procedure Proc2_000E;
+procedure LoadEconomyModelData;
 type
  PString2=^string;
  PByte2=^Byte;
@@ -232,7 +232,7 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x00020414 }
-procedure Proc2_0414;
+procedure LoadEconomyLabelsAndPlayerNames;
 type
  TPath2=string[144];PPath2=^TPath2;
  TNames2=array[0..0]of string[20];PNames2=^TNames2;
@@ -275,7 +275,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0002064a }
-procedure Proc2_064A;
+procedure InitializeEconomyAndWindowTable;
 type
  PPointer2=^Pointer;
  TPointers2=array[0..16]of Pointer;
@@ -284,8 +284,8 @@ begin
  GetMem(PPointer2(@MAP.Pad64F6[$C])^,$C8);
  GetMem(PPointer2(@MAP.Pad645A[$56])^,$A8);
  GetMem(PPointer2(@MAP.Pad645A[$5A])^,$7E);
- Proc2_000E;
- Proc2_0414;
+ LoadEconomyModelData;
+ LoadEconomyLabelsAndPlayerNames;
  PPointers2(@MAP.Pad645A[$12])^[0] := PPointer2(@MAP.Pad653E[6])^;
  PPointers2(@MAP.Pad645A[$12])^[1] := PPointer2(@MAP.P6516)^;
  PPointers2(@MAP.Pad645A[$12])^[2] := PPointer2(@MAP.Pad6600[0])^;
@@ -306,7 +306,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00020765 }
-procedure Proc2_0765;
+procedure FreeEconomyModelBuffers;
 type
   PPointer2 = ^Pointer;
 begin
@@ -398,7 +398,7 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x00020b02 }
-procedure Proc2_0B02(var A0:file);
+procedure WriteEconomyAndWindowStates(var A0:file);
 type PPointer2=^Pointer;
 begin
  {$I-}
@@ -434,7 +434,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00020d4c }
-procedure Proc2_0D4C(var A0:file);
+procedure ReadEconomyAndWindowStates(var A0:file);
 type PPointer2=^Pointer;
 begin
  {$I-}
@@ -470,7 +470,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00020f96 }
-procedure Proc2_0F96;
+procedure ResetSessionFlags;
 begin
   D1334[0] := 0;
   D133C := 0;
@@ -478,7 +478,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00020faa }
-function Proc2_0FAA(A0: Word): LongInt;
+function ComputePlayerRatingScore(A0: Word): LongInt;
 type
  TMoney2=GELDMENU.TFinanceWindowStateView;
  PMoney2=^TMoney2;
@@ -490,14 +490,14 @@ begin
    (GFX.MinInt32(100,GFX.MaxInt32(0,LongInt(PState2(MAP.G6F24)^.Value)))+
     GFX.MinInt32(100,GFX.MaxInt32(0,
       GELDMENU.SumRecentFinanceHistory(1,PMoney2(MAP.G6F04)^) div 1800))+
-    GFX.MinInt32(100,GFX.MaxInt32(0,ABRECHNE.Proc1_0C6E(1) div 90000)))div 3));
+    GFX.MinInt32(100,GFX.MaxInt32(0,ABRECHNE.ComputeActorNetWorth(1) div 90000)))div 3));
  if D133C<>0 then
   R:=GFX.MaxInt32(R div 2,GFX.MaxInt32(0,R-10));
  case D008C of
   0:R:=GFX.MaxInt32(R div 2,GFX.MaxInt32(0,R-20));
   1:R:=GFX.MaxInt32(R div 2,GFX.MaxInt32(0,R-10));
  end;
- Proc2_0FAA:=R;
+ ComputePlayerRatingScore:=R;
 end;
 
 { ADDRESS: MAIN 0x00021129 }
@@ -515,12 +515,12 @@ begin
  GFX.ApplyTileCoarseMapEffect(Y,X,$C,0);
  MAP.G5510^[Y,X]:=
   MAP.G5510^[Y,X]*PTileScaleView(MAP.Sel10Board)^.Scale+8;
- DARSTELL.Proc10_21F9(Y,X,1,1);
+ DARSTELL.RedrawMapRect(Y,X,1,1);
  UEMAP2.RefreshOverviewChangedArea(Y,X,1,1,@MAP.G723A^);
 end;
 
 { ADDRESS: MAIN 0x000211cd }
-procedure Proc2_11CD;
+procedure SetTileKind36;
 type
   TUpper2 = packed record
     Pad: array[0..$23F] of Byte;
@@ -530,24 +530,24 @@ type
 begin
   MAP.MapTileMid^[A1, A0] := $24;
   MAP.G5510^[A1, A0] := Random(PUpper2(MAP.Sel10Board)^.W240);
-  DARSTELL.Proc10_21F9(A1, A0, 1, 1);
+  DARSTELL.RedrawMapRect(A1, A0, 1, 1);
   UEMAP2.RefreshOverviewChangedArea(A1, A0, 1, 1, @MAP.G723A^);
 end;
 
 { ADDRESS: MAIN 0x0002122f }
-procedure Proc2_122F;
+procedure ClearMiddleTileAtPosition;
 type TInput2 = packed record Lo, Hi: Word; end;
 var XY: TInput2 absolute Position;
 begin
   MAP.MapTileMid^[XY.Lo, XY.Hi] := $FF;
   MAP.G5510^[XY.Lo, XY.Hi] := Random(1);
   MAP.G5514^[XY.Lo, XY.Hi] := 0;
-  DARSTELL.Proc10_21F9(XY.Lo, XY.Hi, 1, 1);
+  DARSTELL.RedrawMapRect(XY.Lo, XY.Hi, 1, 1);
   UEMAP2.RefreshOverviewPlacementArea(XY.Lo, XY.Hi, 1, 1, @MAP.G723A^);
 end;
 
 { ADDRESS: MAIN 0x0002129e }
-procedure Proc2_129E;
+procedure UpdateRandomType12Tiles;
 type
  TScale2=packed record Pad:array[0..$CB]of Byte;Scale:Integer;end;
  PScale2=^TScale2;
@@ -571,7 +571,7 @@ begin
      GFX.ApplyTileCoarseMapEffectAndRedraw(Row,Col,$C,1);
     end;
    end;
-   DARSTELL.Proc10_21F9(Row,Col,1,1);
+   DARSTELL.RedrawMapRect(Row,Col,1,1);
   end
   else if MAP.MapTileMid^[Row,Col]=$FF then
    if MAP.MapTileA^[Row,Col] in D13B8 then
@@ -612,7 +612,7 @@ function TButtonCallbacks.HandleMouseDown;
 begin
  if inherited HandleMouseDown(PointerX,PointerY,C)then
  begin
-  SOUND.Proc20_30B6(8);
+  SOUND.PlaySoundEffect(8);
   HandleMouseDown:=True;
  end
  else HandleMouseDown:=False;
@@ -623,7 +623,7 @@ function TButtonCallbacks.HandleMouseUp;
 begin
  if inherited HandleMouseUp(PointerX,PointerY,C)then
  begin
-  SOUND.Proc20_30B6(10);
+  SOUND.PlaySoundEffect(10);
   HandleMouseUp:=True;
  end
  else HandleMouseUp:=False;
@@ -669,7 +669,7 @@ end;
 procedure TToggleCallbacks.OnStateChange;
 begin
   inherited OnStateChange;
-  SOUND.Proc20_30B6(9);
+  SOUND.PlaySoundEffect(9);
 end;
 
 { ADDRESS: MAIN 0x000215ea }
@@ -701,7 +701,7 @@ end;
 procedure TExtendedToggleCallbacks.OnStateChange;
 begin
   inherited OnStateChange;
-  SOUND.Proc20_30B6(9);
+  SOUND.PlaySoundEffect(9);
 end;
 
 { ADDRESS: MAIN 0x000216b5 }
@@ -728,7 +728,7 @@ end;
 procedure TAlternateToggleCallbacks.OnStateChange;
 begin
   inherited OnStateChange;
-  SOUND.Proc20_30B6(9);
+  SOUND.PlaySoundEffect(9);
 end;
 
 { ADDRESS: MAIN 0x0002172f }
@@ -761,21 +761,21 @@ end;
 procedure TSliderCallbacks.OnArrowPress;
 begin
   inherited OnArrowPress;
-  SOUND.Proc20_30B6(8);
+  SOUND.PlaySoundEffect(8);
 end;
 
 { ADDRESS: MAIN 0x00021808 }
 procedure TSliderCallbacks.OnRelease;
 begin
   inherited OnRelease;
-  SOUND.Proc20_30B6(10);
+  SOUND.PlaySoundEffect(10);
 end;
 
 { ADDRESS: MAIN 0x00021820 }
 procedure TSliderCallbacks.OnPageStep;
 begin
   inherited OnPageStep;
-  SOUND.Proc20_30B6(9);
+  SOUND.PlaySoundEffect(9);
 end;
 
 { ADDRESS: MAIN 0x00021838 }
@@ -823,7 +823,7 @@ end;
 procedure TListCallbacks.OnSelectionChange;
 begin
   inherited OnSelectionChange;
-  SOUND.Proc20_30B6(9);
+  SOUND.PlaySoundEffect(9);
 end;
 
 { ADDRESS: MAIN 0x00021931 }
@@ -835,14 +835,14 @@ type
  PItemPurchaseView=^TItemPurchaseView;
 begin
  with PItemPurchaseView(Item)^ do
-  if SEG15.Proc15_0191(Actor)>=ABRECHNE.Proc1_0660(Kind,PriceCode)then
+  if SEG15.Proc15_0191(Actor)>=ABRECHNE.ComputeBuildingRepairCost(Kind,PriceCode)then
   begin
-   SEG15.AdjustActorBalance(-ABRECHNE.Proc1_0660(Kind,PriceCode),Actor);
+   SEG15.AdjustActorBalance(-ABRECHNE.ComputeBuildingRepairCost(Kind,PriceCode),Actor);
    if Actor=1 then
    begin
-    GELDMENU.AddFinanceAccountValue($6A,-ABRECHNE.Proc1_0660(Kind,PriceCode),
+    GELDMENU.AddFinanceAccountValue($6A,-ABRECHNE.ComputeBuildingRepairCost(Kind,PriceCode),
       @GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
-    ANIM.Proc17_0153(Position,ABRECHNE.Proc1_0660(Kind,PriceCode));
+    ANIM.Proc17_0153(Position,ABRECHNE.ComputeBuildingRepairCost(Kind,PriceCode));
    end;
    PriceCode:=$7F;
   end
@@ -850,7 +850,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000219f1 }
-procedure Proc2_19F1;
+procedure PayForConstructionSpeedup;
 type
  TItem=packed record B0:Byte;Position:LongInt;Speed:SmallInt;Kind:Byte;end;
  PItem=^TItem;
@@ -877,7 +877,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00021ae2 }
-function Proc2_1AE2(N: LongInt;Kind: Byte): LongInt;
+function StepPriceUp(N: LongInt;Kind: Byte): LongInt;
 type
  TItem2=packed record Pad:array[0..9]of Byte;Kind:Integer;Tail:array[0..7]of Byte;end;
  TItems2=array[0..0]of TItem2;PItems2=^TItems2;
@@ -898,54 +898,54 @@ begin
    R:=GFX.MinInt32(R,PValues2(MAP.G736E)^[Kind].Value)
   else R:=GFX.MinInt32(R,PValues2(MAP.G736E)^[Kind].Value*3);
  end;
- Proc2_1AE2:=R;
+ StepPriceUp:=R;
 end;
 
 { ADDRESS: MAIN 0x00021c86 }
-function Proc2_1C86(A0: LongInt): LongInt;
+function StepPriceDown(A0: LongInt): LongInt;
 begin
   if A0 > 163840 then
-    Proc2_1C86 := A0 - 40960
+    StepPriceDown := A0 - 40960
   else if A0 > 40960 then
-    Proc2_1C86 := A0 - 10240
+    StepPriceDown := A0 - 10240
   else if A0 > 10240 then
-    Proc2_1C86 := A0 - 2560
+    StepPriceDown := A0 - 2560
   else if A0 > 2560 then
-    Proc2_1C86 := A0 - 640
+    StepPriceDown := A0 - 640
   else if A0 > 640 then
-    Proc2_1C86 := A0 - 160
+    StepPriceDown := A0 - 160
   else
-    Proc2_1C86 := MaxInt32(0, A0 - 40);
+    StepPriceDown := MaxInt32(0, A0 - 40);
 end;
 
 { ADDRESS: MAIN 0x00021d62 }
-function Proc2_1D62(N: LongInt): LongInt;
+function StepFeeUp(N: LongInt): LongInt;
 begin
   if N < 80 then
-    Proc2_1D62 := N + 4
+    StepFeeUp := N + 4
   else if N < 200 then
-    Proc2_1D62 := N + 8
+    StepFeeUp := N + 8
   else if N < 400 then
-    Proc2_1D62 := N + 20
+    StepFeeUp := N + 20
   else if N <= 1560 then
-    Proc2_1D62 := N + 40
+    StepFeeUp := N + 40
   else
-    Proc2_1D62 := 1600;
+    StepFeeUp := 1600;
 end;
 
 { ADDRESS: MAIN 0x00021e05 }
-function Proc2_1E05(N: LongInt): LongInt;
+function StepFeeDown(N: LongInt): LongInt;
 begin
   if N > 400 then
-    Proc2_1E05 := N - 40
+    StepFeeDown := N - 40
   else if N > 200 then
-    Proc2_1E05 := N - 20
+    StepFeeDown := N - 20
   else if N > 80 then
-    Proc2_1E05 := N - 8
+    StepFeeDown := N - 8
   else if N >= 4 then
-    Proc2_1E05 := N - 4
+    StepFeeDown := N - 4
   else
-    Proc2_1E05 := 0;
+    StepFeeDown := 0;
 end;
 
 {$F-}
@@ -1212,7 +1212,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000225dc }
-procedure Proc2_25DC;
+procedure ReturnToStartMenu;
 type
  TPath2=string[144];
  PPath2=^TPath2;
@@ -1241,13 +1241,13 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000226ea }
-procedure Proc2_26EA;
+procedure RestoreMainMapScrollbarBackgrounds;
 begin
   SCHIRM.RestoreMapScrollbarBackgrounds(@MAP.P6532^);
 end;
 
 { ADDRESS: MAIN 0x000226fa }
-procedure Proc2_26FA;
+procedure RefreshGameWindowState;
 type
  TMainState2=SCHIRM.TState4;
  PMainState2=^TMainState2;
@@ -1284,8 +1284,8 @@ begin
  SCHIRM.RedrawMainMap(@PMain2(MAP.P6532)^);
  SEG15.AdjustActorBalance(0,1);
  GFX.DrawRightInfoText(GFX.FormatCalendarDate(GFX.PCalendarTextView(MAP.GameCalendar)^));
- Proc2_2ADE(3);
- Proc2_2AF5;
+ DeactivateModeButton(3);
+ RefreshModeButtonBar;
  PMain2(MAP.P6532)^.Image.Refresh;
  PMain2(MAP.P6532)^.DrawObj.Native.Draw(PMain2(MAP.P6532)^.DC);
  TControl(MAP.P6532).BringToFront;
@@ -1293,7 +1293,7 @@ end;
 
 
 { ADDRESS: MAIN 0x00022820 }
-procedure Proc2_2820;
+procedure ApplyAudioAndRefreshWindows;
 type
  TMainState2=SCHIRM.TState4;
  PMainState2=^TMainState2;
@@ -1334,18 +1334,18 @@ begin
  SCHIRM.RedrawMainMap(@PMain2(MAP.P6532)^);
  SEG15.AdjustActorBalance(0,1);
  GFX.DrawRightInfoText(GFX.FormatCalendarDate(GFX.PCalendarTextView(MAP.GameCalendar)^));
- Proc2_2ADE(3);
- Proc2_2AF5;
+ DeactivateModeButton(3);
+ RefreshModeButtonBar;
  PMain2(MAP.P6532)^.Image.Refresh;
  TControl(MAP.P6532).Enabled:=True;
  PMain2(MAP.P6532)^.DrawObj.Native.Draw(PMain2(MAP.P6532)^.DC);
  TControl(MAP.P6532).BringToFront;
- Proc2_29CC;
+ RestoreWindowEnabledStates;
 end;
 
 
 { ADDRESS: MAIN 0x00022970 }
-procedure Proc2_2970;
+procedure SaveAndDisableOtherWindows;
 type
   TControlTable2 = array[0..16] of TControl;
   PControlTable2 = ^TControlTable2;
@@ -1362,7 +1362,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000229cc }
-procedure Proc2_29CC;
+procedure RestoreWindowEnabledStates;
 type
   TControlTable2 = array[0..16] of TControl;
   PControlTable2 = ^TControlTable2;
@@ -1375,7 +1375,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00022a0c }
-procedure Proc2_2A0C;
+procedure EnableGameWindowsIfUnblocked;
 type
   TEnableState2 = packed record
     Pad: array[0..$1E5] of Byte;
@@ -1396,7 +1396,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00022a5a }
-procedure Proc2_2A5A;
+procedure RestoreAndFocusGameWindows;
 type
   TEnableState2 = packed record
     Pad: array[0..$1E5] of Byte;
@@ -1422,21 +1422,21 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00022ac7 }
-procedure Proc2_2AC7;
+procedure ActivateModeButton;
 begin
   MAP.Pad651A[A0] := 1;
-  Proc2_2AF5;
+  RefreshModeButtonBar;
 end;
 
 { ADDRESS: MAIN 0x00022ade }
-procedure Proc2_2ADE;
+procedure DeactivateModeButton;
 begin
   MAP.Pad651A[A0] := 0;
-  Proc2_2AF5;
+  RefreshModeButtonBar;
 end;
 
 { ADDRESS: MAIN 0x00022af5 }
-procedure Proc2_2AF5;
+procedure RefreshModeButtonBar;
 var I: ShortInt;
 begin
   for I := 0 to $16 do
@@ -1448,19 +1448,19 @@ end;
 procedure RedrawModeButtons;
 begin
   DARSTELL.DrawInactiveModeButtons($17);
-  Proc2_2AF5;
+  RefreshModeButtonBar;
 end;
 
 {$F-}
 { ADDRESS: MAIN 0x00022b4c }
 procedure SetMappedModeFlag(ModeIndex: Word);
 begin
-  Proc2_2AC7(D14E6[ModeIndex]);
+  ActivateModeButton(D14E6[ModeIndex]);
 end;
 {$F+}
 
 { ADDRESS: MAIN 0x00022b60 }
-procedure Proc2_2B60;
+procedure RestoreBuildOrDefaultMode;
 type
  TState=packed record Pad:array[0..$1FD]of Byte;B1FE:Byte;end;
  PState=^TState;
@@ -1470,7 +1470,7 @@ begin
    if PState(MAP.P6516)^.B1FE<>0 then
    begin
     MAP.W6056:=22;
-    Proc2_2AC7(22);
+    ActivateModeButton(22);
     BAUMENU.TBaumenue(MAP.P6516).M2C71;
    end
    else
@@ -1482,26 +1482,26 @@ begin
  else
   begin
    MAP.W6056:=22;
-   Proc2_2AC7(22);
+   ActivateModeButton(22);
   end;
  MAP.G634C:=0;
 end;
 
 { ADDRESS: MAIN 0x00022bc4 }
-procedure Proc2_2BC4;
+procedure DeactivateModeAndSelectDefault;
 begin
   MAP.W6056 := $16;
-  Proc2_2ADE(ShortInt(A0));
-  Proc2_2AC7($16);
+  DeactivateModeButton(ShortInt(A0));
+  ActivateModeButton($16);
 end;
 
 {$F-}
 { ADDRESS: MAIN 0x00022be1 }
-procedure Proc2_2BE1(A0: Word);
+procedure DeactivateMappedModeButton(A0: Word);
 type
  PPointer2=^Pointer;
 begin
-  Proc2_2ADE(D14F8[A0]);
+  DeactivateModeButton(D14F8[A0]);
   if D14F8[A0] = $15 then
     TForm(PPointer2(@MAP.Pad65C0)^).Hide;
   if TControl(MAP.P6516).Visible then
@@ -1510,14 +1510,14 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x00022c20 }
-procedure Proc2_2C20;
+procedure HandleModeButtonClick;
 begin
   BAUMENU.Proc3_3904;
-  Proc2_2C8B;
+  ToggleSelectedModeButton;
 end;
 
 { ADDRESS: MAIN 0x00022c8b }
-procedure Proc2_2C8B;
+procedure ToggleSelectedModeButton;
 type
  PPointer2=^Pointer;
  PWord2=^Word;
@@ -1528,10 +1528,10 @@ type
 begin
  if MAP.B5FBE<>23 then
  begin
-  SOUND.Proc20_30B6(9);
+  SOUND.PlaySoundEffect(9);
   if PBytes2(@MAP.Pad651A)^[ShortInt(MAP.B5FBE)]=1 then
   begin
-   Proc2_2ADE(ShortInt(MAP.B5FBE));
+   DeactivateModeButton(ShortInt(MAP.B5FBE));
    case ShortInt(MAP.B5FBE)of
     0:TForm(PPointer2(@MAP.Pad6600)^).Hide;
     1:PAUSE.ClosePauseWindow(@MAP.G71F2[17]^);
@@ -1539,35 +1539,35 @@ begin
     3:MONITOR.Proc9_077A;
     4:GELDMENU.Proc14_2BB4(@GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
     5:UEMAP2.Proc23_3F7F(UEMAP2.POver23(MAP.G723A)^);
-    6:Proc2_2B60;
-    7:Proc2_2B60;
-    8:Proc2_2B60;
-    9:Proc2_2B60;
-    10:Proc2_2B60;
-    11:Proc2_2B60;
-    12:Proc2_2B60;
-    13:Proc2_2B60;
-    14:Proc2_2B60;
-    15:Proc2_2B60;
-    16:Proc2_2B60;
-    17:begin Proc2_2B60;
+    6:RestoreBuildOrDefaultMode;
+    7:RestoreBuildOrDefaultMode;
+    8:RestoreBuildOrDefaultMode;
+    9:RestoreBuildOrDefaultMode;
+    10:RestoreBuildOrDefaultMode;
+    11:RestoreBuildOrDefaultMode;
+    12:RestoreBuildOrDefaultMode;
+    13:RestoreBuildOrDefaultMode;
+    14:RestoreBuildOrDefaultMode;
+    15:RestoreBuildOrDefaultMode;
+    16:RestoreBuildOrDefaultMode;
+    17:begin RestoreBuildOrDefaultMode;
 MAP.G634C:=0;
 end;
-    18:Proc2_2B60;
-    19:Proc2_2B60;
-    20:Proc2_2B60;
+    18:RestoreBuildOrDefaultMode;
+    19:RestoreBuildOrDefaultMode;
+    20:RestoreBuildOrDefaultMode;
     21:begin TForm(PPointer2(@MAP.Pad65C0)^).Hide;
-Proc2_2B60;
+RestoreBuildOrDefaultMode;
 end;
-    22:begin Proc2_2AC7(22);
+    22:begin ActivateModeButton(22);
 MAP.W6056:=22;
 end;
    end;
   end
   else
   begin
-   Proc2_2AC7(ShortInt(MAP.B5FBE));
-   if (ShortInt(MAP.B5FBE)>=6)and(ShortInt(MAP.B5FBE)<=22)then Proc2_2BE1(MAP.W6056);
+   ActivateModeButton(ShortInt(MAP.B5FBE));
+   if (ShortInt(MAP.B5FBE)>=6)and(ShortInt(MAP.B5FBE)<=22)then DeactivateMappedModeButton(MAP.W6056);
    case ShortInt(MAP.B5FBE)of
     0:TForm(PPointer2(@MAP.Pad6600)^).Show;
     1:begin MAP.G71F2[17]:=Pointer(PAUSE.TPauseform.Create(Application));
@@ -1634,7 +1634,7 @@ end;
 end;
 
 { ADDRESS: MAIN 0x00022fa9 }
-procedure Proc2_2FA9;
+procedure ResetModeButtonStates;
 var
   I: ShortInt;
 begin
@@ -1643,7 +1643,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00022fce }
-procedure Proc2_2FCE(var A0: file);
+procedure WriteModeButtonStates(var A0: file);
 begin
   {$I-}
   BlockWrite(A0, MAP.Pad651A, $18);
@@ -1651,7 +1651,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00022fea }
-procedure Proc2_2FEA(var A0: file);
+procedure ReadModeButtonStates(var A0: file);
 begin
   {$I-}
   BlockRead(A0, MAP.Pad651A, $18);
@@ -1659,7 +1659,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00023006 }
-procedure Proc2_3006(A0: Word; A1, A2, A3, A4: LongInt; A5, A6: Word);
+procedure ArmTimedEvent(A0: Word; A1, A2, A3, A4: LongInt; A5, A6: Word);
 type
   TRecord2 = packed record
     State: LongInt;
@@ -1820,7 +1820,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000236f8 }
-procedure Proc2_36F8;
+procedure LoadTimedEventsFromFile;
 type
  TRecord2=packed record Values:array[0..12]of LongInt;end;
  TRecordTable2=array[0..40]of TRecord2;
@@ -1864,7 +1864,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00023ab4 }
-procedure Proc2_3AB4;
+procedure AllocateAndLoadTimedEvents;
 type
  TRecord2=packed record Values:array[0..12]of LongInt;end;
  TRecordTable2=array[0..40]of TRecord2;
@@ -1911,7 +1911,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00023e75 }
-procedure Proc2_3E75;
+procedure FreeTimedEventsTable;
 type
   PPointer2 = ^Pointer;
 begin
@@ -1919,7 +1919,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00023e8a }
-procedure Proc2_3E8A(var A0: file);
+procedure ReadTimedEventsState(var A0: file);
 type
   PPointer2 = ^Pointer;
 begin
@@ -1932,7 +1932,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00023ee7 }
-procedure Proc2_3EE7(var A0: file);
+procedure WriteTimedEventsState(var A0: file);
 type
   PPointer2 = ^Pointer;
 begin

@@ -158,3 +158,22 @@ SOUND reads it when setting news playback volume. Its pointer-typed serializatio
 view shares that storage. Reviewed control dispatch slots now name their
 operations while preserving their existing signatures; OPTIONEN's unresolved
 zero-argument Slot5 remains explicit. Published RTTI names are preserved.
+
+Audio routines now name news-volume application, mixer activation, shutdown,
+initialization, effect-path lookup and effect playback. WaveMixFreeWave and
+WaveMixCloseSession retain vendor ordinals 10 and 11. Shorthand implementation
+headers retain their declared parameters, including the unused legacy arguments
+of ApplyNewsVolume.
+
+Rendering names describe projected-range clipping, redraw rectangles and strips,
+table allocation and state streams. LoadRenderTablesFromFile reads the text file
+darstell.dat. RedrawMapBetweenPoints forms an inclusive rectangle from two
+endpoints. Economy and mode helpers describe their actual state transitions;
+ArmTimedEvent updates an existing event template's fields.
+
+Accounting names distinguish weighted region scores, bounded ratios, target-value
+interpolation, scenario outcomes, state streams and annual rollover. Domain roles
+such as advertising, insurance and particular guest kinds remain unresolved.
+Explicit kind numbers remain in names where the value is known but its game role
+is not. Offset-driven test helpers resolve current symbols through their stable
+managed native identities.

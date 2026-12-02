@@ -143,11 +143,11 @@ begin
 C.Pressed := 0;
 if Button <> mbLeft then Exit;
 if Proc5_2AD7(X,Y,2) then begin
- C.Pressed := 2; Malbuttonpressed(2); Saboimage.Refresh; SOUND.Proc20_30B6(8);
+ C.Pressed := 2; Malbuttonpressed(2); Saboimage.Refresh; SOUND.PlaySoundEffect(8);
 end else if Proc5_2AD7(X,Y,4) then begin
- C.Pressed := 4; Malbuttonpressed(4); Saboimage.Refresh; SOUND.Proc20_30B6(8);
+ C.Pressed := 4; Malbuttonpressed(4); Saboimage.Refresh; SOUND.PlaySoundEffect(8);
 end else if Proc5_2AD7(X,Y,6) then begin
- C.Pressed := 6; Malbuttonpressed(6); Saboimage.Refresh; SOUND.Proc20_30B6(8);
+ C.Pressed := 6; Malbuttonpressed(6); Saboimage.Refresh; SOUND.PlaySoundEffect(8);
 end else if Proc5_2AD7(X,Y,1) then begin
  C.Pressed := 1;
  GetCursorPos(DragOrigin);
@@ -161,7 +161,7 @@ end else if Proc5_2AD7(X,Y,12) then begin
   Textefestlegen;
   Saboimage.Refresh;
  end;
- SOUND.Proc20_30B6(9);
+ SOUND.PlaySoundEffect(9);
 end;
 end;
 
@@ -197,19 +197,19 @@ C: TSaboState5 absolute MAP.Pad65C0;
 begin
 if Button <> mbLeft then Exit;
 if C.Pressed = 2 then begin
- Malbuttonunpressed(2); Saboimage.Refresh; SOUND.Proc20_30B6(10);
+ Malbuttonunpressed(2); Saboimage.Refresh; SOUND.PlaySoundEffect(10);
  if Proc5_2AD7(X,Y,2) then begin TSabowin(C.Form).Hide;
-DATEN.Proc2_2ADE(21);
-DATEN.Proc2_2AC7(22);
+DATEN.DeactivateModeButton(21);
+DATEN.ActivateModeButton(22);
 MAP.W6056 := 22; end;
 end else if C.Pressed = 4 then begin
- Malbuttonunpressed(4); Saboimage.Refresh; SOUND.Proc20_30B6(10);
+ Malbuttonunpressed(4); Saboimage.Refresh; SOUND.PlaySoundEffect(10);
  if Proc5_2AD7(X,Y,4) then begin TSabowin(C.Form).Hide;
-DATEN.Proc2_2ADE(21);
-DATEN.Proc2_2AC7(22);
+DATEN.DeactivateModeButton(21);
+DATEN.ActivateModeButton(22);
 MAP.W6056 := 22; end;
 end else if C.Pressed = 6 then begin
- Malbuttonunpressed(6); Saboimage.Refresh; SOUND.Proc20_30B6(10);
+ Malbuttonunpressed(6); Saboimage.Refresh; SOUND.PlaySoundEffect(10);
  MAP.W6056 := 21;
  MAP.B54FA := 1;
  if Proc5_2AD7(X,Y,6) then TSabowin(C.Form).Hide;
@@ -320,7 +320,7 @@ WinProcs.BitBlt(Dest, Tables.R16B8[0].Left, Tables.R16B8[0].Top, Tables.R16B8[0]
   Tables.R16B8[0].Top, Src, 0, 0, $00CC0020);
 Textefestlegen;
 Saboimage.Refresh;
-SOUND.Proc20_30B6(13);
+SOUND.PlaySoundEffect(13);
 end;
 
 procedure Proc5_35EE;
@@ -331,7 +331,7 @@ end;
 procedure TSabowin.FormHide;
 var C5: TStateC5 absolute MAP.Pad65C0;
 begin
-  SOUND.Proc20_30B6($E);
+  SOUND.PlaySoundEffect($E);
   C5.B65C4.Free;
   C5.B65CC.Free;
 end;
@@ -405,8 +405,8 @@ begin
 if (Shift = []) or (Shift = [ssShift]) then begin
  case Key of
   $1B,$20: begin TSabowin(C.Form).Hide;
-DATEN.Proc2_2ADE(21);
-DATEN.Proc2_2AC7(22);
+DATEN.DeactivateModeButton(21);
+DATEN.ActivateModeButton(22);
 MAP.W6056 := 22; end;
   $26: if Tables.Order1730[A.B65BA] > 0 then begin
    Dec(A.B65BA); Textefestlegen; Saboimage.Refresh;
@@ -415,15 +415,15 @@ MAP.W6056 := 22; end;
    Inc(A.B65BA); Textefestlegen; Saboimage.Refresh;
   end;
   $0D: begin
-   Malbuttonunpressed(6); Saboimage.Refresh; SOUND.Proc20_30B6(10);
+   Malbuttonunpressed(6); Saboimage.Refresh; SOUND.PlaySoundEffect(10);
    MAP.W6056 := 21; MAP.B54FA := 1; TSabowin(C.Form).Hide;
   end;
  end;
 end else if (Shift = [ssAlt]) and (Key = $73) then begin
  Key := $FF;
  TSabowin(C.Form).Hide;
-DATEN.Proc2_2ADE(21);
-DATEN.Proc2_2AC7(22);
+DATEN.DeactivateModeButton(21);
+DATEN.ActivateModeButton(22);
 MAP.W6056 := 22;
 end;
 end;
@@ -448,7 +448,7 @@ if Flag = 0 then begin
  GELDMENU.AddFinanceAccountValue($6A,-Cost,@GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
  GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
  ANIM.Proc17_0153(LongInt(P),Cost);
- SOUND.Proc20_30B6(31);
+ SOUND.PlaySoundEffect(31);
 end else if Flag = 1 then GFX.ShowTileStatusMessage(MAP.W64BC,MAP.W64BA)
 else GFX.ShowStatusMessage(Flag);
 end;
@@ -474,7 +474,7 @@ if Flag = 0 then begin
  GELDMENU.AddFinanceAccountValue($6A,-Cost,@GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
  GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
  ANIM.Proc17_0153(LongInt(P),Cost);
- SOUND.Proc20_30B6(31);
+ SOUND.PlaySoundEffect(31);
 end else if Flag = 1 then GFX.ShowTileStatusMessage(MAP.W64BC,MAP.W64BA)
 else GFX.ShowStatusMessage(Flag);
 end;
@@ -501,7 +501,7 @@ begin
 BAUMENU.Proc3_3D8D(P);
 Flag := GFX.ValidateTilePlacement(P.X,P.Y,Mode6058,Actor,Cost);
 if Flag = 0 then begin
- SOUND.Proc20_30B6(31);
+ SOUND.PlaySoundEffect(31);
  SEG15.PlaceConstruction(LongInt(P),Mode6058,Actor,11,Cost);
 end else if Flag = 1 then GFX.ShowTileStatusMessage(MAP.W64BC,MAP.W64BA)
 else GFX.ShowStatusMessage(Flag);

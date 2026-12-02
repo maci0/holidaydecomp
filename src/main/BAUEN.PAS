@@ -1535,9 +1535,9 @@ begin
               if Tile <> $FF then
               begin
                 if PRec736E(G736E)^[Tile].A <= 10 then
-                  Proc2_3006(9, Actor, 0, PRec736E(G736E)^[Tile].C * 2, 0, Spot.Y, Spot.X)
+                  ArmTimedEvent(9, Actor, 0, PRec736E(G736E)^[Tile].C * 2, 0, Spot.Y, Spot.X)
                 else
-                  Proc2_3006(9, Actor, 0, PRec736E(G736E)^[Tile].A div 4, 0, Spot.Y, Spot.X);
+                  ArmTimedEvent(9, Actor, 0, PRec736E(G736E)^[Tile].A div 4, 0, Spot.Y, Spot.X);
               end;
             end
             else

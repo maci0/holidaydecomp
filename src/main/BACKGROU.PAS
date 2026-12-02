@@ -98,7 +98,7 @@ end;
 procedure THintergrund.AppOnActivate;
 begin
   if DATEN.D00A0 <> 0 then
-    DATEN.Proc2_2A5A;
+    DATEN.RestoreAndFocusGameWindows;
 end;
 
 { ADDRESS: MAIN 0x00002254 }
@@ -153,7 +153,7 @@ begin
    TBitmap(MAP.ShutdownObjects[6]).LoadFromFile(PPath2(@MAP.G4F98)^+'datDowPr.bmp');
    TBitmap(MAP.ShutdownObjects[7]).LoadFromFile(PPath2(@MAP.G4F98)^+'datUp.bmp');
    TBitmap(MAP.ShutdownObjects[8]).LoadFromFile(PPath2(@MAP.G4F98)^+'datUpPr.bmp');
-   SOUND.Proc20_2518;
+   SOUND.DeactivateWaveMixer;
    Timer1.Tag:=110;
    Timer1.Interval:=1;
   end;
@@ -261,7 +261,7 @@ begin
    Enabled:=False;
    PPointer2(@MAP.Pad66CA)^:=Pointer(START.TStartform.Create(Application));
    START.InitializeStartWindow(PStartInit2(PPointer2(@MAP.Pad66CA)^)^);
-   SOUND.Proc20_254F;
+   SOUND.ActivateWaveMixer;
    START.ShowStartWindow(START.PStartModeControlsView(PPointer2(@MAP.Pad66CA)^)^);
   end;
   700:begin
@@ -287,7 +287,7 @@ begin
    Timer1.Tag:=1113;
    Timer1.Interval:=200;
    Enabled:=True;
-   SOUND.Proc20_2518;
+   SOUND.DeactivateWaveMixer;
    backgroundimage.Enabled:=True;
    FilmPanel.Enabled:=True;
    TForm(MAP.G6624).SetFocus;
@@ -309,7 +309,7 @@ begin
    FilmPanel.Hide;
    Enabled:=False;
    backgroundimage.Enabled:=False;
-   SOUND.Proc20_254F;
+   SOUND.ActivateWaveMixer;
    GFX.ReleaseFontResources;
    GFX.InitializeFontResources;
    Timer1.Interval:=10;
@@ -366,16 +366,16 @@ begin
    begin
     WASNUN.Proc8_3748(0,@DATMENU.TRec8(MAP.G71F2[15]^));
     WASNUN.Proc8_376E(100,@DATMENU.TRec8(MAP.G71F2[15]^));
-    DATEN.Proc2_26EA;
+    DATEN.RestoreMainMapScrollbarBackgrounds;
     WASNUN.Proc8_376E(100,@DATMENU.TRec8(MAP.G71F2[15]^));
     MONITOR.Proc9_2A19(PPath2(@MAP.TileAnchorA[$2C])^+DATEN.SelectedMapFileName);
-    DATEN.Proc2_2820;
+    DATEN.ApplyAudioAndRefreshWindows;
    end;
    if UnrecoveredState[1]<>0 then
    begin
     WASNUN.Proc8_3748(0,@DATMENU.TRec8(MAP.G71F2[15]^));
     WASNUN.Proc8_376E(100,@DATMENU.TRec8(MAP.G71F2[15]^));
-    DATEN.Proc2_26EA;
+    DATEN.RestoreMainMapScrollbarBackgrounds;
     case ShortInt(DATEN.D0054[$1A])of
      1:MONITOR.Proc9_2A19(PPath2(@MAP.TileAnchorA[$BE])^+'Geld.his');
      2:MONITOR.Proc9_2A19(PPath2(@MAP.TileAnchorA[$BE])^+'Urlauber.his');
@@ -413,29 +413,29 @@ begin
     case ShortInt(DATEN.D0054[$1A])of
      1:begin
       DATEN.D1478[0]:=1;
-      DATEN.Proc2_36F8(PPath2(@MAP.G4DE2)^+'ereign1.dat');
+      DATEN.LoadTimedEventsFromFile(PPath2(@MAP.G4DE2)^+'ereign1.dat');
       Proc0_21A0;
      end;
      2:begin
       DATEN.D1478[0]:=3;
-      DATEN.Proc2_36F8(PPath2(@MAP.G4DE2)^+'ereign2.dat');
+      DATEN.LoadTimedEventsFromFile(PPath2(@MAP.G4DE2)^+'ereign2.dat');
      end;
      3:begin
       DATEN.D1478[0]:=7;
-      DATEN.Proc2_36F8(PPath2(@MAP.G4DE2)^+'ereign3.dat');
+      DATEN.LoadTimedEventsFromFile(PPath2(@MAP.G4DE2)^+'ereign3.dat');
      end;
      4:begin
       DATEN.D1478[0]:=2;
-      DATEN.Proc2_36F8(PPath2(@MAP.G4DE2)^+'ereign4.dat');
+      DATEN.LoadTimedEventsFromFile(PPath2(@MAP.G4DE2)^+'ereign4.dat');
       Proc0_21A0;
      end;
      5:begin
       DATEN.D1478[0]:=3;
-      DATEN.Proc2_36F8(PPath2(@MAP.G4DE2)^+'ereign5.dat');
+      DATEN.LoadTimedEventsFromFile(PPath2(@MAP.G4DE2)^+'ereign5.dat');
      end;
      6:begin
       DATEN.D1478[0]:=0;
-      DATEN.Proc2_36F8(PPath2(@MAP.G4DE2)^+'ereign6.dat');
+      DATEN.LoadTimedEventsFromFile(PPath2(@MAP.G4DE2)^+'ereign6.dat');
       Proc0_21A0;
      end;
     end;
@@ -446,7 +446,7 @@ begin
     DATEN.D0054[$12]:=1;
     DATEN.D0054[$7]:=1;
     BAUEN.Proc21_0002;
-    DATEN.Proc2_2820;
+    DATEN.ApplyAudioAndRefreshWindows;
    end;
    WASNUN.Proc8_376E(100,@DATMENU.TRec8(MAP.G71F2[15]^));
    WASNUN.Proc8_390F(@DATMENU.TRec8(MAP.G71F2[15]^));

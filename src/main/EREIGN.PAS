@@ -1172,10 +1172,10 @@ begin
                 end;
             $58..$6B:
             begin
-              if (Random(500) = 1) and DARSTELL.Proc10_245B(X, Y) then
+              if (Random(500) = 1) and DARSTELL.IsMapTileVisible(X, Y) then
                 case Random(2) of
-                  0: SOUND.Proc20_30B6($22);
-                  1: SOUND.Proc20_30B6($10);
+                  0: SOUND.PlaySoundEffect($22);
+                  1: SOUND.PlaySoundEffect($10);
                 end;
               case DUMMY.Proc0_3DC9(X, Y) of
                 $68..$6B:
@@ -1507,7 +1507,7 @@ begin
                 else
                 begin
                   if ANIM.Proc17_000C(MAP.PLong22(@PA18(MAP.Slots)^[ActorIndex].Pos.X)^) <> 0 then
-                    SOUND.Proc20_30B6($12);
+                    SOUND.PlaySoundEffect($12);
                   PA18(MAP.Slots)^[ActorIndex].B15 := 0;
                   PA18(MAP.Slots)^[ActorIndex + $64].B15 := 0;
                   PA18(MAP.Slots)^[ActorIndex].Counter := (Integer(DUMMY.Proc0_3E51(PA18(MAP.Slots)^[ActorIndex].Pos.X,
@@ -1539,7 +1539,7 @@ begin
                       PA18(MAP.Slots)^[ActorIndex + $64].B15 := 1;
                       PA18(MAP.Slots)^[ActorIndex].Counter := PA18(MAP.Slots)^[ActorIndex].Counter + 3;
                       if ANIM.Proc17_000C(MAP.PLong22(@PA18(MAP.Slots)^[ActorIndex].Pos.X)^) <> 0 then
-                        SOUND.Proc20_30B6($18);
+                        SOUND.PlaySoundEffect($18);
                     end;
                   end
                   else
@@ -1581,7 +1581,7 @@ begin
                     (DUMMY.Proc0_3DC9(PA18(MAP.Slots)^[ActorIndex].Pos.X, PA18(MAP.Slots)^[ActorIndex].Pos.Y) <= $33) then
                   begin
                     if ANIM.Proc17_000C(MAP.PLong22(@PA18(MAP.Slots)^[ActorIndex].Pos.X)^) <> 0 then
-                      SOUND.Proc20_30B6($12);
+                      SOUND.PlaySoundEffect($12);
                     PA18(MAP.Slots)^[ActorIndex].B15 := 0;
                     PA18(MAP.Slots)^[ActorIndex + $64].B15 := 0;
                     PA18(MAP.Slots)^[ActorIndex].Counter := (Integer(DUMMY.Proc0_3E51(PA18(MAP.Slots)^[ActorIndex].Pos.X,
@@ -1688,7 +1688,7 @@ begin
                     PA18(MAP.Slots)^[ActorIndex + $64].B15 := 1;
                     PA18(MAP.Slots)^[ActorIndex].Counter := PA18(MAP.Slots)^[ActorIndex].Counter + 3;
                     if ANIM.Proc17_000C(MAP.PLong22(@PA18(MAP.Slots)^[ActorIndex].Pos.X)^) <> 0 then
-                      SOUND.Proc20_30B6($18);
+                      SOUND.PlaySoundEffect($18);
                   end;
                 end
                 else

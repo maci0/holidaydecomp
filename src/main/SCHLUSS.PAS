@@ -221,7 +221,7 @@ var
   State: TState absolute MAP.Pad1751;
 begin
   Proc13_1593(PMovieState13(State.Form)^);
-  DATEN.Proc2_25DC;
+  DATEN.ReturnToStartMenu;
 end;
 
 { ADDRESS: MAIN 0x000d0218 }
@@ -312,7 +312,8 @@ begin
   end;
   if DATEN.Pair0070[1]<>0 then SkipEndingTextLines(@TextFile,8);
  end;
- ReadLn(TextFile,TextLine);Window.OtherDispatchItems[5].Text:=TextLine+' '+GFX.FormatScaledInteger(ABRECHNE.Proc1_0C6E(1));
+ ReadLn(TextFile,TextLine);Window.OtherDispatchItems[5]
+   .Text:=TextLine+' '+GFX.FormatScaledInteger(ABRECHNE.ComputeActorNetWorth(1));
  ReadLn(TextFile,TextLine);Window.OtherDispatchItems[5].Text:=Window.OtherDispatchItems[5].Text+' '+TextLine;
  ReadLn(TextFile,TextLine);Window.OtherDispatchItems[6].Text:=TextLine+' '+IntToStr(GELDMENU.SumRecentFinanceHistory(1,
   GELDMENU.PFinanceWindowStateView(MAP.G6F04)^));
@@ -396,7 +397,7 @@ begin
  Application.ProcessMessages;
  TForm(MAP.G6624).SetFocus;
  TControl(MAP.G6624).Enabled:=True;
- SOUND.Proc20_2518;
+ SOUND.DeactivateWaveMixer;
  R.Filmplayer.FileName:=PPath144(@MAP.Pad4F9C[$8E])^ + 'ABEnde.avi';
  R.Filmplayer.Open;
  R.Filmplayer.Play;
@@ -411,7 +412,7 @@ procedure Proc13_0F52;
 begin
   SCHIRM.Proc4_24A0;
   MONITOR.Proc9_077A;
-  DATEN.Proc2_2970(14);
+  DATEN.SaveAndDisableOtherWindows(14);
   Application.ProcessMessages;
   InitializeEndingWindow(PMovieState13(P)^);
   TSchlussform(P).Show;
@@ -430,7 +431,7 @@ begin
  BAUMENU.StopMusicPlayback;
  HELP.CollapseControlHeight(TControl(@DATMENU.PByte8(PSlot13(@MAP.TileAnchorB[$FC])^)^));
  MONITOR.Proc9_077A;
- DATEN.Proc2_2970(14);
+ DATEN.SaveAndDisableOtherWindows(14);
  InitializeEndingWindow(R);
  TSchlussform(@R).Show;
  Application.ProcessMessages;
@@ -454,7 +455,7 @@ begin
   R.MusikPlayer.FileName:=PPath144(@MAP.Pad4E8C[$7A])^+'pleite.mid';
   R.Filmplayer.FileName:=PPath144(@MAP.Pad4F9C[$8E])^+'ABPleite.avi';
  end;
- SOUND.Proc20_2518;
+ SOUND.DeactivateWaveMixer;
  R.MusikPlayer.Open;R.MusikPlayer.Play;
  R.MusicActive:=1;
  R.Filmplayer.Open;R.Filmplayer.Play;
@@ -516,7 +517,7 @@ begin
     P.MusikPlayer.Close;
     P.MusicActive := 0;
   end;
-  DATEN.Proc2_29CC;
+  DATEN.RestoreWindowEnabledStates;
   State.Form.Bild.Hide;
   Proc13_0E1A(PRec0E1A(State.Form)^);
 end;
@@ -574,7 +575,7 @@ begin
     Halt(0);
    end;
   end;
-  SOUND.Proc20_254F;
+  SOUND.ActivateWaveMixer;
  end;
 end;
 

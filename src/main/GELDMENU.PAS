@@ -247,42 +247,42 @@ begin
             PRec300(Self)^.F205 := $17;
             DrawFinancePressedItem($17, PRec0DEA(Self)^);
             TImage(PRec300(Self)^.F180).Refresh;
-            SOUND.Proc20_30B6(8);
+            SOUND.PlaySoundEffect(8);
           end
           else if HitTestFinanceItem(Word(X), Word(Y), $18, PRec0DEA(Self)^) <> 0 then
           begin
             PRec300(Self)^.F205 := $18;
             DrawFinancePressedItem($18, PRec0DEA(Self)^);
             TImage(PRec300(Self)^.F180).Refresh;
-            SOUND.Proc20_30B6(8);
+            SOUND.PlaySoundEffect(8);
           end
           else if HitTestFinanceItem(Word(X), Word(Y), $12, PRec0DEA(Self)^) <> 0 then
           begin
             PRec300(Self)^.F205 := $12;
             DrawFinancePressedItem($12, PRec0DEA(Self)^);
             TImage(PRec300(Self)^.F180).Refresh;
-            SOUND.Proc20_30B6(8);
+            SOUND.PlaySoundEffect(8);
           end
           else if HitTestFinanceItem(Word(X), Word(Y), $13, PRec0DEA(Self)^) <> 0 then
           begin
             PRec300(Self)^.F205 := $13;
             DrawFinancePressedItem($13, PRec0DEA(Self)^);
             TImage(PRec300(Self)^.F180).Refresh;
-            SOUND.Proc20_30B6(8);
+            SOUND.PlaySoundEffect(8);
           end
           else if HitTestFinanceItem(Word(X), Word(Y), $14, PRec0DEA(Self)^) <> 0 then
           begin
             PRec300(Self)^.F205 := $14;
             DrawFinancePressedItem($14, PRec0DEA(Self)^);
             TImage(PRec300(Self)^.F180).Refresh;
-            SOUND.Proc20_30B6(8);
+            SOUND.PlaySoundEffect(8);
           end
           else if HitTestFinanceItem(Word(X), Word(Y), $15, PRec0DEA(Self)^) <> 0 then
           begin
             PRec300(Self)^.F205 := $15;
             DrawFinancePressedItem($15, PRec0DEA(Self)^);
             TImage(PRec300(Self)^.F180).Refresh;
-            SOUND.Proc20_30B6(8);
+            SOUND.PlaySoundEffect(8);
           end;
       end;
 end;
@@ -319,7 +319,7 @@ begin
             Proc14_270F(PRec300(Self)^);
           end;
           TImage(PRec300(Self)^.F180).Refresh;
-          SOUND.Proc20_30B6(10);
+          SOUND.PlaySoundEffect(10);
         end
         else if PRec300(Self)^.F205 = $18 then
         begin
@@ -331,7 +331,7 @@ begin
             Proc14_270F(PRec300(Self)^);
           end;
           TImage(PRec300(Self)^.F180).Refresh;
-          SOUND.Proc20_30B6(10);
+          SOUND.PlaySoundEffect(10);
         end
         else if PRec300(Self)^.F205 = $12 then
         begin
@@ -342,7 +342,7 @@ begin
             DrawFinanceText($1B, 5, Names.Taxes^[TaxMode.Current], PRec0DEA(Self)^);
           end;
           TImage(PRec300(Self)^.F180).Refresh;
-          SOUND.Proc20_30B6(10);
+          SOUND.PlaySoundEffect(10);
         end
         else if PRec300(Self)^.F205 = $13 then
         begin
@@ -353,7 +353,7 @@ begin
             DrawFinanceText($1B, 5, Names.Taxes^[TaxMode.Current], PRec0DEA(Self)^);
           end;
           TImage(PRec300(Self)^.F180).Refresh;
-          SOUND.Proc20_30B6(10);
+          SOUND.PlaySoundEffect(10);
         end
         else if PRec300(Self)^.F205 = $14 then
         begin
@@ -366,7 +366,7 @@ begin
               PGlobalLabels14(GFX.PPtr6(@MAP.Pad734E)^)^[5], PRec0DEA(Self)^);
           end;
           TImage(PRec300(Self)^.F180).Refresh;
-          SOUND.Proc20_30B6(10);
+          SOUND.PlaySoundEffect(10);
         end
         else if PRec300(Self)^.F205 = $15 then
         begin
@@ -379,7 +379,7 @@ begin
               PGlobalLabels14(GFX.PPtr6(@MAP.Pad734E)^)^[5], PRec0DEA(Self)^);
           end;
           TImage(PRec300(Self)^.F180).Refresh;
-          SOUND.Proc20_30B6(10);
+          SOUND.PlaySoundEffect(10);
         end;
     end;
     PRec300(Self)^.F205 := 0;
@@ -403,7 +403,7 @@ begin
     PRec300(Self)^.F205 := 5;
     DrawFinancePressedItem(5, PRec0DEA(Self)^);
     UeberschriftImage.Refresh;
-    SOUND.Proc20_30B6(8);
+    SOUND.PlaySoundEffect(8);
   end;
   if HitTestFinanceItem(Word(X), Word(Y), 6, PRec0DEA(Self)^) <> 0 then
   begin
@@ -444,7 +444,7 @@ begin
   begin
     Proc14_1100(5, PRec0DEA(Self)^);
     UeberschriftImage.Refresh;
-    SOUND.Proc20_30B6($A);
+    SOUND.PlaySoundEffect($A);
     if HitTestFinanceItem(Word(X), Word(Y), 5, PRec0DEA(Self)^) <> 0 then
       Proc14_2BB4(@GFX.PByte6(MAP.G6F04)^);
   end;
@@ -466,7 +466,7 @@ begin
       PRec300(Self)^.F205 := $F;
       DrawFinancePressedItem($F, PRec0DEA(Self)^);
       MenuImage.Refresh;
-      SOUND.Proc20_30B6(8);
+      SOUND.PlaySoundEffect(8);
     end
     else
       for I := 9 to $E do
@@ -474,7 +474,7 @@ begin
           if FinanceModeTables.ModeByItem[I] <> PRec300(Self)^.F188 then
           begin
             Proc14_20E7(FinanceModeTables.ModeByItem[I], PRec300(Self)^);
-            SOUND.Proc20_30B6(9);
+            SOUND.PlaySoundEffect(9);
           end;
 end;
 
@@ -496,7 +496,7 @@ begin
     begin
       Proc14_1100($F, PRec0DEA(Self)^);
       MenuImage.Refresh;
-      SOUND.Proc20_30B6($A);
+      SOUND.PlaySoundEffect($A);
       if HitTestFinanceItem(Word(X), Word(Y), $F, PRec0DEA(Self)^) <> 0 then
         Proc14_2BB4(@GFX.PByte6(MAP.G6F04)^);
     end;
@@ -947,7 +947,7 @@ begin
   begin
     for I := 1 to DATEN.Data1400[$79] do
     begin
-      Rows[(First + Count) mod 120, I] := ABRECHNE.Proc1_0C6E(I);
+      Rows[(First + Count) mod 120, I] := ABRECHNE.ComputeActorNetWorth(I);
       MaxValue := GFX.MaxInt32(Rows[(First + Count) mod 120, I], MaxValue);
       MinValue := GFX.MinInt32(Rows[(First + Count) mod 120, I], MinValue);
       MaxValue := GFX.MaxInt32(-MinValue, MaxValue);
@@ -1133,16 +1133,16 @@ begin
   RefreshFinanceAccountTotals(PFinanceWindowStateView(@P)^);
   TControl(@P).BringToFront;
   TControl(@P).Height := PRec0DEA(@P)^.Items^[0].Bottom - 1;
-  SOUND.Proc20_30B6($D);
-  if P.F188 = 1 then SOUND.Proc20_30B6($25)
-  else SOUND.Proc20_30B6($D);
+  SOUND.PlaySoundEffect($D);
+  if P.F188 = 1 then SOUND.PlaySoundEffect($25)
+  else SOUND.PlaySoundEffect($D);
 end;
 
 { ADDRESS: MAIN 0x000e2bb4 }
 procedure Proc14_2BB4;
 begin
-  SOUND.Proc20_30B6($E);
-  DATEN.Proc2_2ADE(4);
+  SOUND.PlaySoundEffect($E);
+  DATEN.DeactivateModeButton(4);
   TControl(P).Height := 0;
   TControl(MAP.P6532).BringToFront;
 end;

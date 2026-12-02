@@ -735,7 +735,7 @@ var
   MidiVolume: LongInt absolute MAP.P6330;
   GameSpeed: LongInt absolute DATEN.Pair0096;
 begin
-  DATEN.Proc2_2970($A);
+  DATEN.SaveAndDisableOtherWindows($A);
   { Preserve the native receiver load before passing the control. }
   HELP.CollapseControlHeight(TControl(@PControlByte(CollapsibleControl.Value)^));
   SCHIRM.Proc4_24A0;
@@ -846,8 +846,8 @@ end;
 procedure TOptionenform.CloseOptionsWindow;
 begin
   Hide;
-  DATEN.Proc2_29CC;
-  DATEN.Proc2_2ADE(2);
+  DATEN.RestoreWindowEnabledStates;
+  DATEN.DeactivateModeButton(2);
   ReleaseOptionsBitmaps;
   SCHIRM.Proc4_24B7;
   TForm(MAP.P6532).SetFocus;

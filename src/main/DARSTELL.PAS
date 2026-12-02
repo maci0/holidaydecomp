@@ -35,21 +35,21 @@ procedure MaybeCallNeg10(N: Integer);
 procedure StubE68(A, B, C: Word);
 procedure DrawActiveModeButton(Index: ShortInt);
 procedure DrawInactiveModeButtons(Index: ShortInt);
-procedure Proc10_0144(X,Y:Integer);
+procedure ScrollMapView(X,Y:Integer);
 function GetViewCornerHeight(X, Y: Integer): Byte;
 function RotateTileKindAndFrame(var Tile: TTileKindView; Frame: Byte): Byte;
-procedure Proc10_21F9(A0, A1, A2, A3: Integer);
-function Proc10_245B(A0,A1:Integer):Boolean;
-procedure Proc10_264D(A0, A1, A2, A3: Integer);
-procedure Proc10_2697(A0: Integer);
-procedure Proc10_26AE(A0: Integer);
-procedure Proc10_26C8(A0, A1: Integer);
+procedure RedrawMapRect(A0, A1, A2, A3: Integer);
+function IsMapTileVisible(A0,A1:Integer):Boolean;
+procedure RedrawMapBetweenPoints(A0, A1, A2, A3: Integer);
+procedure RedrawBottomMapRows(A0: Integer);
+procedure RedrawTopMapRows(A0: Integer);
+procedure RedrawMapColumnRange(A0, A1: Integer);
 procedure RenderFullMapView;
-procedure Proc10_271B;
-procedure Proc10_2D4C;
-procedure Proc10_2DF8;
-procedure Proc10_2EAA(var A0:File);
-procedure Proc10_313A(var A0:File);
+procedure LoadRenderTablesFromFile;
+procedure AllocateAndLoadRenderTables;
+procedure FreeRenderTables;
+procedure WriteRenderState(var A0:File);
+procedure ReadRenderState(var A0:File);
 procedure Proc10_3529(A0, A1, A2, A3, A4, A5, A6, A7, A8: Word);
 procedure Proc10_35A0(A0, A1, A2: Word);
 procedure Proc10_35E2(A0, A1, A2, A3, A4, A5, A6, A7: Word);
@@ -162,7 +162,7 @@ end;
 
 
 { ADDRESS: MAIN 0x000a0144 }
-procedure Proc10_0144(X,Y:Integer);
+procedure ScrollMapView(X,Y:Integer);
 type
   TView10=packed record
     Pad0:array[0..$183]of Byte;
@@ -195,12 +195,12 @@ begin
           if X>0 then
           begin
             WinProcs.BitBlt(W5FE2,0,0,Dimensions.Width-X*32,Dimensions.Height,W5FE2,X*32,0,$00CC0020);
-            Proc10_26C8(21-X-1-1,20);
+            RedrawMapColumnRange(21-X-1-1,20);
           end
           else
           begin
             WinProcs.BitBlt(W5FE2,X*(-32),0,X*32+Dimensions.Width,Dimensions.Height,W5FE2,0,0,$00CC0020);
-            Proc10_26C8(0,-X-1);
+            RedrawMapColumnRange(0,-X-1);
           end;
         end
         else if (X=0) and (Y<>0) and (Abs(Y)<23) then
@@ -209,12 +209,12 @@ begin
           if Y>0 then
           begin
             WinProcs.BitBlt(W5FE2,0,0,Dimensions.Width,Dimensions.Height-Y*16,W5FE2,0,Y*16,$00CC0020);
-            Proc10_2697(Y+1);
+            RedrawBottomMapRows(Y+1);
           end
           else
           begin
             WinProcs.BitBlt(W5FE2,0,Y*(-16),Dimensions.Width,Y*16+Dimensions.Height,W5FE2,0,0,$00CC0020);
-            Proc10_26AE(-Y);
+            RedrawTopMapRows(-Y);
           end;
         end
         else RenderFullMapView;
@@ -226,12 +226,12 @@ begin
           if Y>0 then
           begin
             WinProcs.BitBlt(W5FE2,0,0,Dimensions.Width-Y*32,Dimensions.Height,W5FE2,Y*32,0,$00CC0020);
-            Proc10_26C8(21-Y-1-1,20);
+            RedrawMapColumnRange(21-Y-1-1,20);
           end
           else
           begin
             WinProcs.BitBlt(W5FE2,Y*(-32),0,Y*32+Dimensions.Width,Dimensions.Height,W5FE2,0,0,$00CC0020);
-            Proc10_26C8(0,-Y-1);
+            RedrawMapColumnRange(0,-Y-1);
           end;
         end
         else if (Y=0) and (X<>0) and (Abs(X)<18) then
@@ -240,12 +240,12 @@ begin
           if X<0 then
           begin
             WinProcs.BitBlt(W5FE2,0,0,Dimensions.Width,X*16+Dimensions.Height,W5FE2,0,X*(-16),$00CC0020);
-            Proc10_2697(-X+1);
+            RedrawBottomMapRows(-X+1);
           end
           else
           begin
             WinProcs.BitBlt(W5FE2,0,X*16,Dimensions.Width,Dimensions.Height-X*16,W5FE2,0,0,$00CC0020);
-            Proc10_26AE(X);
+            RedrawTopMapRows(X);
           end;
         end
         else RenderFullMapView;
@@ -257,12 +257,12 @@ begin
           if X<0 then
           begin
             WinProcs.BitBlt(W5FE2,0,0,X*32+Dimensions.Width,Dimensions.Height,W5FE2,X*(-32),0,$00CC0020);
-            Proc10_26C8(X+21-1-1,20);
+            RedrawMapColumnRange(X+21-1-1,20);
           end
           else
           begin
             WinProcs.BitBlt(W5FE2,X*32,0,Dimensions.Width-X*32,Dimensions.Height,W5FE2,0,0,$00CC0020);
-            Proc10_26C8(0,X-1);
+            RedrawMapColumnRange(0,X-1);
           end;
         end
         else if (X=0) and (Y<>0) and (Abs(Y)<23) then
@@ -271,12 +271,12 @@ begin
           if Y<0 then
           begin
             WinProcs.BitBlt(W5FE2,0,0,Dimensions.Width,Y*16+Dimensions.Height,W5FE2,0,Y*(-16),$00CC0020);
-            Proc10_2697(-Y+1);
+            RedrawBottomMapRows(-Y+1);
           end
           else
           begin
             WinProcs.BitBlt(W5FE2,0,Y*16,Dimensions.Width,Dimensions.Height-Y*16,W5FE2,0,0,$00CC0020);
-            Proc10_26AE(Y);
+            RedrawTopMapRows(Y);
           end;
         end
         else RenderFullMapView;
@@ -288,12 +288,12 @@ begin
           if Y<0 then
           begin
             WinProcs.BitBlt(W5FE2,0,0,Y*32+Dimensions.Width,Dimensions.Height,W5FE2,Y*(-32),0,$00CC0020);
-            Proc10_26C8(Y+21-1-1,20);
+            RedrawMapColumnRange(Y+21-1-1,20);
           end
           else
           begin
             WinProcs.BitBlt(W5FE2,Y*32,0,Dimensions.Width-Y*32,Dimensions.Height,W5FE2,0,0,$00CC0020);
-            Proc10_26C8(0,Y-1);
+            RedrawMapColumnRange(0,Y-1);
           end;
         end
         else if (Y=0) and (X<>0) and (Abs(X)<18) then
@@ -303,7 +303,7 @@ begin
           else
           begin
             WinProcs.BitBlt(W5FE2,0,X*(-16),Dimensions.Width,X*16+Dimensions.Height,W5FE2,0,0,$00CC0020);
-            Proc10_26AE(-X);
+            RedrawTopMapRows(-X);
           end;
         end
         else RenderFullMapView;
@@ -869,16 +869,16 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000a21b7 }
-function Proc10_21B7(A, B, C, D, E, F: Integer): Boolean;
+function IsProjectedMapRangeVisible(A, B, C, D, E, F: Integer): Boolean;
 begin
-  Proc10_21B7 := (A <= $13) and (B >= 0)
+  IsProjectedMapRangeVisible := (A <= $13) and (B >= 0)
     and (((F * 9) div 32) + 1 <= D)
     and (((E * 9) div 32) + $2A >= C);
 end;
 {$F+}
 
 { ADDRESS: MAIN 0x000a21f9 }
-procedure Proc10_21F9(A0, A1, A2, A3: Integer);
+procedure RedrawMapRect(A0, A1, A2, A3: Integer);
 var
   Temp,First,Last,Lower,Upper,Z1,Z2: Integer;
   ViewX: Integer absolute W5530;
@@ -924,12 +924,12 @@ begin
          Z2 := GetMaxCellHeight(A0,A1+A3-1);
        end;
   end;
-  if Proc10_21B7(First,Last,Lower,Upper,Z1,Z2) then
-    Proc10_26C8(First,Last);
+  if IsProjectedMapRangeVisible(First,Last,Lower,Upper,Z1,Z2) then
+    RedrawMapColumnRange(First,Last);
 end;
 
 { ADDRESS: MAIN 0x000a245b }
-function Proc10_245B(A0,A1:Integer):Boolean;
+function IsMapTileVisible(A0,A1:Integer):Boolean;
 var
   Temp,First,Last,Lower,Upper,Z1,Z2:Integer;
   ViewX:Integer absolute W5530;
@@ -975,34 +975,34 @@ begin
       Z2:=GetMaxCellHeight(A0,A1);
     end;
   end;
-  if Proc10_21B7(First,Last,Lower,Upper,Z1,Z2) then
-    Proc10_245B:=True
-  else Proc10_245B:=False;
+  if IsProjectedMapRangeVisible(First,Last,Lower,Upper,Z1,Z2) then
+    IsMapTileVisible:=True
+  else IsMapTileVisible:=False;
 end;
 
 { ADDRESS: MAIN 0x000a264d }
-procedure Proc10_264D(A0, A1, A2, A3: Integer);
+procedure RedrawMapBetweenPoints(A0, A1, A2, A3: Integer);
 begin
-  Proc10_21F9(Word(MinInt32(A0, A2)), Word(MinInt32(A1, A3)),
+  RedrawMapRect(Word(MinInt32(A0, A2)), Word(MinInt32(A1, A3)),
     Abs(A0 - A2) + 1, Abs(A1 - A3) + 1);
 end;
 
 { ADDRESS: MAIN 0x000a2697 }
-procedure Proc10_2697(A0: Integer);
+procedure RedrawBottomMapRows(A0: Integer);
 begin
   if A0 > 0 then
     RenderMapColumns(0, $13, A0);
 end;
 
 { ADDRESS: MAIN 0x000a26ae }
-procedure Proc10_26AE(A0: Integer);
+procedure RedrawTopMapRows(A0: Integer);
 begin
   if A0 > 0 then
     RenderMapColumns(0, $13, -A0);
 end;
 
 { ADDRESS: MAIN 0x000a26c8 }
-procedure Proc10_26C8(A0, A1: Integer);
+procedure RedrawMapColumnRange(A0, A1: Integer);
 begin
   if (A1 >= 0) and (A0 <= 19) then
     RenderMapColumns(Word(MaxInt32(A0, 0)), Word(MinInt32(A1, 19)), 0);
@@ -1015,7 +1015,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000a271b }
-procedure Proc10_271B;
+procedure LoadRenderTablesFromFile;
 type
   TBytes19 = array[0..3,0..18]of Byte;PBytes19=^TBytes19;
   TBytes40 = array[0..3,0..39]of Byte;PBytes40=^TBytes40;
@@ -1132,7 +1132,7 @@ end;
 {$I+}
 
 { ADDRESS: MAIN 0x000a2d4c }
-procedure Proc10_2D4C;
+procedure AllocateAndLoadRenderTables;
 begin
   GetMem(G66C2, 792);
   GetMem(G66C6, 576);
@@ -1145,11 +1145,11 @@ begin
   GetMem(G6696, 432);
   GetMem(G669A, 320);
   GetMem(G669E, 432);
-  Proc10_271B;
+  LoadRenderTablesFromFile;
 end;
 
 { ADDRESS: MAIN 0x000a2df8 }
-procedure Proc10_2DF8;
+procedure FreeRenderTables;
 begin
   FreeMem(G667E, 76);
   FreeMem(G6682, 160);
@@ -1165,7 +1165,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000a2eaa }
-procedure Proc10_2EAA(var A0:File);
+procedure WriteRenderState(var A0:File);
 {$I-}
 begin
   BlockWrite(A0,G667E^,76);
@@ -1202,7 +1202,7 @@ end;
 {$I+}
 
 { ADDRESS: MAIN 0x000a313a }
-procedure Proc10_313A(var A0:File);
+procedure ReadRenderState(var A0:File);
 {$I-}
 begin
   BlockRead(A0,G667E^,76);

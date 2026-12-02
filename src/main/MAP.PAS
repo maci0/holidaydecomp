@@ -1327,7 +1327,7 @@ begin
                 SEG15.UpdateCellRegionMembership(Byte(o1), Byte(o2));
           end;
         Proc22_33BC(V9, VB, VA, VC);
-        Proc10_264D(V9, VB, VA + 1, VC + 1);
+        RedrawMapBetweenPoints(V9, VB, VA + 1, VC + 1);
         RefreshOverviewMapArea(V9, VB, VA + 1, VC + 1, @UEMAP2.POver23(G723A)^);
       end;
       FreeMem(G71F2[11], $691);
@@ -1683,7 +1683,7 @@ begin
               PMask20(G71F2[12])^.Cells[o1 - X, o2 - Y];
           end;
         Proc22_33BC(L9, LB, LA, LC);
-        Proc10_264D(L9, LB, LA + 1, LC + 1);
+        RedrawMapBetweenPoints(L9, LB, LA + 1, LC + 1);
         RefreshOverviewMapArea(L9, LB, LA + 1, LC + 1, @UEMAP2.POver23(G723A)^);
         if Map0^[X, Y] = 0 then
           Proc15_0D00(Byte(X), Byte(Y));

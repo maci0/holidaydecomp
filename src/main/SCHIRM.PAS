@@ -534,7 +534,7 @@ begin
       A2.W408 := Integer(GFX.MinInt32(GFX.MaxInt32(A2.W408, A2.W1C4), A2.W1C2));
       A2.W40A := Integer(GFX.MinInt32(GFX.MaxInt32(A2.W40A, A2.W1BE), A2.W1BC));
       Proc4_0697(A2);
-      DARSTELL.Proc10_0144(A0, A1);
+      DARSTELL.ScrollMapView(A0, A1);
     end;
     1: begin
       A2.W408 := A2.W408 - A1;
@@ -542,7 +542,7 @@ begin
       A2.W408 := Integer(GFX.MinInt32(GFX.MaxInt32(A2.W408, A2.W1BE), A2.W1BC));
       A2.W40A := Integer(GFX.MinInt32(GFX.MaxInt32(A2.W40A, A2.W1C4), A2.W1C2));
       Proc4_0697(A2);
-      DARSTELL.Proc10_0144(-A1, A0);
+      DARSTELL.ScrollMapView(-A1, A0);
     end;
     2: begin
       A2.W408 := A2.W408 - A0;
@@ -550,7 +550,7 @@ begin
       A2.W408 := Integer(GFX.MinInt32(GFX.MaxInt32(A2.W408, A2.W1C4), A2.W1C2));
       A2.W40A := Integer(GFX.MinInt32(GFX.MaxInt32(A2.W40A, A2.W1BE), A2.W1BC));
       Proc4_0697(A2);
-      DARSTELL.Proc10_0144(-A0, -A1);
+      DARSTELL.ScrollMapView(-A0, -A1);
     end;
     3: begin
       A2.W408 := A2.W408 + A1;
@@ -558,7 +558,7 @@ begin
       A2.W408 := Integer(GFX.MinInt32(GFX.MaxInt32(A2.W408, A2.W1BE), A2.W1BC));
       A2.W40A := Integer(GFX.MinInt32(GFX.MaxInt32(A2.W40A, A2.W1C4), A2.W1C2));
       Proc4_0697(A2);
-      DARSTELL.Proc10_0144(A1, -A0);
+      DARSTELL.ScrollMapView(A1, -A0);
     end;
   end;
   ANIM.Proc17_7FB1;
@@ -1012,13 +1012,13 @@ end;
 
 procedure Proc4_1946;
 begin
-  Proc2_2C20;
+  HandleModeButtonClick;
 end;
 
 { ADDRESS: MAIN 0x00041946 }
 procedure THauptschirm.ButtonImageClick(Sender: TObject);
 begin
-  Proc2_2C20;
+  HandleModeButtonClick;
 end;
 
 procedure Proc4_1952;
@@ -1334,7 +1334,7 @@ var
   StatusTicks: Integer absolute DATEN.Pair009A;
   FrameTick: Integer absolute DATEN.Pair009E;
 begin
-  DATEN.Proc2_2A0C;
+  DATEN.EnableGameWindowsIfUnblocked;
   if StatusTicks > 0 then
   begin
     Dec(StatusTicks);
@@ -1413,7 +1413,7 @@ begin
     case PTimerState(Self)^.W1D8 of
       1: DATEN.AdvanceTimedEvents;
       2: SOUND.Proc20_117E;
-      3, 5: DATEN.Proc2_129E;
+      3, 5: DATEN.UpdateRandomType12Tiles;
       4: ABRECHNE.Proc1_1B4B;
     end;
     if LongInt(PTimerState(Self)^.W1D8) >= Period * 6 then
@@ -1707,7 +1707,7 @@ begin
   PInner2DAA(POuter2DAA(MAP.P6456)^.F184)^.F0C := nil;
   Application.ProcessMessages;
   PInner2DAA(POuter2DAA(MAP.P6456)^.F184)^.F0C := Saved;
-  DATEN.Proc2_2C8B;
+  DATEN.ToggleSelectedModeButton;
 end;
 {$F+}
 begin

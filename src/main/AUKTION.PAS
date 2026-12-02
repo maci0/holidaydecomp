@@ -208,7 +208,7 @@ else
 if A.B65B8 = True then begin
  WinProcs.BitBlt(A.H6588, 194, 124, 54, 34, A.H6594, Tables.P168C[A.W65B4].X, Tables.P168C[A.W65B4].Y, $00CC0020);
  Inc(A.W65B4);
-if A.W65B4 = 5 then SOUND.Proc20_30B6(20);
+if A.W65B4 = 5 then SOUND.PlaySoundEffect(20);
 if A.W65B4 = 7 then begin A.W65B4 := 0; A.B65B8 := False; end;
 end else
  WinProcs.BitBlt(A.H6588, 194, 124, 54, 34, A.H6594, Tables.P168C[0].X, Tables.P168C[0].Y, $00CC0020);
@@ -245,7 +245,7 @@ A.B6574.Free;
 A.B6570.Free;
 A.B6590.Free;
 SCHIRM.Proc4_24B7;
-DATEN.Proc2_29CC;
+DATEN.RestoreWindowEnabledStates;
 end;
 
 {$F-}
@@ -515,7 +515,7 @@ A.W6596 := 1;
 A.Bidder := 0;
 A.Phase := $FF;
 SCHIRM.Proc4_24A0;
-DATEN.Proc2_2970(0);
+DATEN.SaveAndDisableOtherWindows(0);
 A.B6599 := 0;
 TAuktionsform(A.Form).Timer3.Enabled := True;
 A.Limit := 0;
@@ -621,9 +621,9 @@ begin
           Inc(A.Phase);
           A.TickStamp := GetTickCount;
           case A.Phase of
-            1: SOUND.Proc20_30B6($1A);
-            2: SOUND.Proc20_30B6($1B);
-            3: SOUND.Proc20_30B6($1C);
+            1: SOUND.PlaySoundEffect($1A);
+            2: SOUND.PlaySoundEffect($1B);
+            3: SOUND.PlaySoundEffect($1C);
           end;
           A.B65B8 := True;
           Proc5_05A3(A.Bidder);

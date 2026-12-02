@@ -41,7 +41,7 @@ var SourceDC,DestDC:HDC;
 begin
  SCHIRM.Proc4_24A0;
  HELP.CollapseControlHeight(TControl(@PByte8(PPointer8(@MAP.TileAnchorB[$FC])^)^));
- DATEN.Proc2_2970(11);
+ DATEN.SaveAndDisableOtherWindows(11);
  TForm(PauseWindow).ClientHeight:=210;
  TForm(PauseWindow).ClientWidth:=350;
  TForm(PauseWindow).Top:=Integer(MAP.W54FE) div 2-105;
@@ -62,8 +62,8 @@ end;
 procedure ClosePauseWindow(PauseWindow: Pointer);
 begin
   TForm(PauseWindow).Hide;
-  DATEN.Proc2_2ADE(1);
-  DATEN.Proc2_29CC;
+  DATEN.DeactivateModeButton(1);
+  DATEN.RestoreWindowEnabledStates;
   TObject(PBlk8(PauseWindow)^.F180).Free;
   TWinControl(MAP.P6532).SetFocus;
   SCHIRM.Proc4_24B7;

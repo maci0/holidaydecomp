@@ -479,21 +479,21 @@ file = "src/main/library/WINPROCS.INC"
 size = 160
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc1_0002"
+name = "IsActorBankrupt"
 file = "src/main/ABRECHNE.PAS"
-symbol = "Proc1_0002"
-updated_by = "intake"
-updated_at = "2026-11-12T15:32:03+00:00"
+symbol = "IsActorBankrupt"
+updated_by = "rename"
+updated_at = "2026-12-02T17:53:54+00:00"
 
 ["MAIN.0x000100a2"]
 size = 146
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc1_00A2"
+name = "SumActorKind109Value"
 file = "src/main/ABRECHNE.PAS"
-symbol = "Proc1_00A2"
-updated_by = "intake"
-updated_at = "2026-11-12T12:35:46+00:00"
+symbol = "SumActorKind109Value"
+updated_by = "rename"
+updated_at = "2026-12-02T17:53:54+00:00"
 
 ["MAIN.0x00010134"]
 size = 158
@@ -509,41 +509,41 @@ updated_at = "2026-11-12T12:55:59+00:00"
 size = 197
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc1_01D2"
+name = "ComputeWeightedRegionScore"
 file = "src/main/ABRECHNE.PAS"
-symbol = "Proc1_01D2"
-updated_by = "intake"
-updated_at = "2026-11-12T15:02:30+00:00"
+symbol = "ComputeWeightedRegionScore"
+updated_by = "rename"
+updated_at = "2026-12-02T17:53:54+00:00"
 
 ["MAIN.0x00010297"]
 size = 404
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc1_0297"
+name = "HasPlayerWonScenario"
 file = "src/main/ABRECHNE.PAS"
-symbol = "Proc1_0297"
-updated_by = "intake"
-updated_at = "2026-11-12T17:35:16+00:00"
+symbol = "HasPlayerWonScenario"
+updated_by = "rename"
+updated_at = "2026-12-02T17:53:54+00:00"
 
 ["MAIN.0x0001042b"]
 size = 231
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc1_042B"
+name = "HasPlayerLostScenario"
 file = "src/main/ABRECHNE.PAS"
-symbol = "Proc1_042B"
-updated_by = "intake"
-updated_at = "2026-11-12T17:30:26+00:00"
+symbol = "HasPlayerLostScenario"
+updated_by = "rename"
+updated_at = "2026-12-02T17:53:54+00:00"
 
 ["MAIN.0x00010512"]
 size = 199
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc1_0512"
+name = "CheckScenarioOutcome"
 file = "src/main/ABRECHNE.PAS"
-symbol = "Proc1_0512"
-updated_by = "intake"
-updated_at = "2026-11-13T00:09:21+00:00"
+symbol = "CheckScenarioOutcome"
+updated_by = "rename"
+updated_at = "2026-12-02T17:53:54+00:00"
 
 ["MAIN.0x000105d9"]
 size = 83
@@ -569,121 +569,121 @@ updated_at = "2026-11-12T14:32:10+00:00"
 size = 86
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc1_0660"
+name = "ComputeBuildingRepairCost"
 file = "src/main/ABRECHNE.PAS"
-symbol = "Proc1_0660"
-updated_by = "intake"
-updated_at = "2026-11-12T12:33:00+00:00"
+symbol = "ComputeBuildingRepairCost"
+updated_by = "rename"
+updated_at = "2026-12-02T17:53:54+00:00"
 
 ["MAIN.0x000106b6"]
 size = 83
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc1_06B6"
+name = "ComputeClampedHalfPercentRatio"
 file = "src/main/ABRECHNE.PAS"
-symbol = "Proc1_06B6"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+symbol = "ComputeClampedHalfPercentRatio"
+updated_by = "rename"
+updated_at = "2026-12-02T17:53:54+00:00"
 
 ["MAIN.0x00010709"]
 size = 109
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc1_0709"
+name = "InterpolateCategoryTargetValue"
 file = "src/main/ABRECHNE.PAS"
-symbol = "Proc1_0709"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+symbol = "InterpolateCategoryTargetValue"
+updated_by = "rename"
+updated_at = "2026-12-02T17:53:54+00:00"
 
 ["MAIN.0x00010776"]
 size = 179
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc1_0776"
+name = "ComputeCategoryValueRatioScore"
 file = "src/main/ABRECHNE.PAS"
-symbol = "Proc1_0776"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+symbol = "ComputeCategoryValueRatioScore"
+updated_by = "rename"
+updated_at = "2026-12-02T17:53:54+00:00"
 
 ["MAIN.0x00010829"]
 size = 58
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc1_0829"
+name = "InterpolateBaseTargetValue"
 file = "src/main/ABRECHNE.PAS"
-symbol = "Proc1_0829"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+symbol = "InterpolateBaseTargetValue"
+updated_by = "rename"
+updated_at = "2026-12-02T17:53:54+00:00"
 
 ["MAIN.0x00010863"]
 size = 164
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc1_0863"
+name = "ComputeBaseValueRatioScore"
 file = "src/main/ABRECHNE.PAS"
-symbol = "Proc1_0863"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+symbol = "ComputeBaseValueRatioScore"
+updated_by = "rename"
+updated_at = "2026-12-02T17:53:54+00:00"
 
 ["MAIN.0x00010907"]
 size = 120
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc1_0907"
+name = "QuantizeCategoryValueBand"
 file = "src/main/ABRECHNE.PAS"
-symbol = "Proc1_0907"
-updated_by = "intake"
-updated_at = "2026-11-12T12:12:58+00:00"
+symbol = "QuantizeCategoryValueBand"
+updated_by = "rename"
+updated_at = "2026-12-02T17:53:54+00:00"
 
 ["MAIN.0x0001097f"]
 size = 73
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc1_097F"
+name = "QuantizeBaseValueBand"
 file = "src/main/ABRECHNE.PAS"
-symbol = "Proc1_097F"
-updated_by = "intake"
-updated_at = "2026-11-12T12:10:30+00:00"
+symbol = "QuantizeBaseValueBand"
+updated_by = "rename"
+updated_at = "2026-12-02T17:53:54+00:00"
 
 ["MAIN.0x000109c8"]
 size = 142
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc1_09C8"
+name = "ClearAccountingBoardTail"
 file = "src/main/ABRECHNE.PAS"
-symbol = "Proc1_09C8"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+symbol = "ClearAccountingBoardTail"
+updated_by = "rename"
+updated_at = "2026-12-02T17:53:54+00:00"
 
 ["MAIN.0x00010a56"]
 size = 181
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc1_0A56"
+name = "ComputeBuildingCurrentValue"
 file = "src/main/ABRECHNE.PAS"
-symbol = "Proc1_0A56"
-updated_by = "intake"
-updated_at = "2026-11-12T12:17:30+00:00"
+symbol = "ComputeBuildingCurrentValue"
+updated_by = "rename"
+updated_at = "2026-12-02T17:53:54+00:00"
 
 ["MAIN.0x00010b0b"]
 size = 355
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc1_0B0B"
+name = "ComputeActorPropertyValue"
 file = "src/main/ABRECHNE.PAS"
-symbol = "Proc1_0B0B"
-updated_by = "intake"
-updated_at = "2026-11-12T12:26:05+00:00"
+symbol = "ComputeActorPropertyValue"
+updated_by = "rename"
+updated_at = "2026-12-02T17:53:54+00:00"
 
 ["MAIN.0x00010c6e"]
 size = 162
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc1_0C6E"
+name = "ComputeActorNetWorth"
 file = "src/main/ABRECHNE.PAS"
-symbol = "Proc1_0C6E"
-updated_by = "blocker"
-updated_at = "2026-11-12T15:28:14+00:00"
+symbol = "ComputeActorNetWorth"
+updated_by = "rename"
+updated_at = "2026-12-02T17:53:54+00:00"
 blocker = "candidate172/native162: verified Byte-to-LongInt callback view of existing SEG15:057A entry bridges its legacy procedure declaration; initializer12 plus indirect3 replacing direct5 adds10 code bytes and4 stack bytes; native result/base/delta slots preserved"
 blocker_delta = 10
 
@@ -691,41 +691,41 @@ blocker_delta = 10
 size = 217
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc1_0D10"
+name = "NormalizeScorePercent"
 file = "src/main/ABRECHNE.PAS"
-symbol = "Proc1_0D10"
-updated_by = "intake"
-updated_at = "2026-11-12T14:53:36+00:00"
+symbol = "NormalizeScorePercent"
+updated_by = "rename"
+updated_at = "2026-12-02T17:53:54+00:00"
 
 ["MAIN.0x00010de9"]
 size = 184
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc1_0DE9"
+name = "ApplyWeightedScoreFactor"
 file = "src/main/ABRECHNE.PAS"
-symbol = "Proc1_0DE9"
-updated_by = "intake"
-updated_at = "2026-11-12T14:51:24+00:00"
+symbol = "ApplyWeightedScoreFactor"
+updated_by = "rename"
+updated_at = "2026-12-02T17:53:54+00:00"
 
 ["MAIN.0x00010ea1"]
 size = 150
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc1_0EA1"
+name = "BlendTowardTargetScore"
 file = "src/main/ABRECHNE.PAS"
-symbol = "Proc1_0EA1"
-updated_by = "intake"
-updated_at = "2026-11-12T14:50:05+00:00"
+symbol = "BlendTowardTargetScore"
+updated_by = "rename"
+updated_at = "2026-12-02T17:53:54+00:00"
 
 ["MAIN.0x00010f37"]
 size = 1702
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc1_0F37"
+name = "UpdateRegionCompositeScores"
 file = "src/main/ABRECHNE.PAS"
-symbol = "Proc1_0F37"
-updated_by = "intake"
-updated_at = "2026-11-12T22:27:11+00:00"
+symbol = "UpdateRegionCompositeScores"
+updated_by = "rename"
+updated_at = "2026-12-02T17:53:54+00:00"
 
 ["MAIN.0x000115dd"]
 size = 225
@@ -829,21 +829,21 @@ updated_at = "2026-11-12T15:18:37+00:00"
 size = 13165
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc1_1BF7"
+name = "RunAccountingPhase"
 file = "src/main/ABRECHNE.PAS"
-symbol = "Proc1_1BF7"
-updated_by = "intake"
-updated_at = "2026-11-12T23:45:23+00:00"
+symbol = "RunAccountingPhase"
+updated_by = "rename"
+updated_at = "2026-12-02T17:53:54+00:00"
 
 ["MAIN.0x00014f64"]
 size = 686
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc1_4F64"
+name = "RunAnnualAccountingRollover"
 file = "src/main/ABRECHNE.PAS"
-symbol = "Proc1_4F64"
-updated_by = "intake"
-updated_at = "2026-11-12T22:19:10+00:00"
+symbol = "RunAnnualAccountingRollover"
+updated_by = "rename"
+updated_at = "2026-12-02T17:53:54+00:00"
 
 ["MAIN.0x00015212"]
 size = 245
@@ -869,91 +869,91 @@ updated_at = "2026-12-01T08:11:51+00:00"
 size = 289
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc1_539F"
+name = "ReadAccountingStateFromFile"
 file = "src/main/ABRECHNE.PAS"
-symbol = "Proc1_539F"
-updated_by = "intake"
-updated_at = "2026-11-12T17:23:30+00:00"
+symbol = "ReadAccountingStateFromFile"
+updated_by = "rename"
+updated_at = "2026-12-02T17:53:54+00:00"
 
 ["MAIN.0x000154c0"]
 size = 289
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc1_54C0"
+name = "WriteAccountingStateToFile"
 file = "src/main/ABRECHNE.PAS"
-symbol = "Proc1_54C0"
-updated_by = "intake"
-updated_at = "2026-11-12T17:25:21+00:00"
+symbol = "WriteAccountingStateToFile"
+updated_by = "rename"
+updated_at = "2026-12-02T17:53:54+00:00"
 
 ["MAIN.0x000155ee"]
 size = 494
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc1_55EE"
+name = "LoadAccountingTablesFromFile"
 file = "src/main/ABRECHNE.PAS"
-symbol = "Proc1_55EE"
-updated_by = "intake"
-updated_at = "2026-11-12T16:57:38+00:00"
+symbol = "LoadAccountingTablesFromFile"
+updated_by = "rename"
+updated_at = "2026-12-02T17:53:54+00:00"
 
 ["MAIN.0x000157dc"]
 size = 83
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc1_57DC"
+name = "InitializeAccountingTables"
 file = "src/main/ABRECHNE.PAS"
-symbol = "Proc1_57DC"
-updated_by = "intake"
-updated_at = "2026-11-12T14:57:27+00:00"
+symbol = "InitializeAccountingTables"
+updated_by = "rename"
+updated_at = "2026-12-02T17:53:54+00:00"
 
 ["MAIN.0x0001582f"]
 size = 69
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc1_582F"
+name = "FreeAccountingTables"
 file = "src/main/ABRECHNE.PAS"
-symbol = "Proc1_582F"
-updated_by = "intake"
-updated_at = "2026-11-12T14:55:39+00:00"
+symbol = "FreeAccountingTables"
+updated_by = "rename"
+updated_at = "2026-12-02T17:53:54+00:00"
 
 ["MAIN.0x0002000e"]
 size = 1030
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc2_000E"
+name = "LoadEconomyModelData"
 file = "src/main/DATEN.PAS"
-symbol = "Proc2_000E"
-updated_by = "intake"
-updated_at = "2026-11-12T15:08:16+00:00"
+symbol = "LoadEconomyModelData"
+updated_by = "rename"
+updated_at = "2026-12-02T17:51:33+00:00"
 
 ["MAIN.0x00020414"]
 size = 566
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc2_0414"
+name = "LoadEconomyLabelsAndPlayerNames"
 file = "src/main/DATEN.PAS"
-symbol = "Proc2_0414"
-updated_by = "intake"
-updated_at = "2026-11-12T17:55:18+00:00"
+symbol = "LoadEconomyLabelsAndPlayerNames"
+updated_by = "rename"
+updated_at = "2026-12-02T17:51:33+00:00"
 
 ["MAIN.0x0002064a"]
 size = 283
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc2_064A"
+name = "InitializeEconomyAndWindowTable"
 file = "src/main/DATEN.PAS"
-symbol = "Proc2_064A"
-updated_by = "intake"
-updated_at = "2026-11-12T14:54:45+00:00"
+symbol = "InitializeEconomyAndWindowTable"
+updated_by = "rename"
+updated_at = "2026-12-02T17:51:33+00:00"
 
 ["MAIN.0x00020765"]
 size = 52
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc2_0765"
+name = "FreeEconomyModelBuffers"
 file = "src/main/DATEN.PAS"
-symbol = "Proc2_0765"
-updated_by = "intake"
-updated_at = "2026-11-12T12:32:02+00:00"
+symbol = "FreeEconomyModelBuffers"
+updated_by = "rename"
+updated_at = "2026-12-02T17:51:33+00:00"
 
 ["MAIN.0x00020799"]
 size = 318
@@ -1015,41 +1015,41 @@ symbol = "RestoreWindowStates"
 size = 586
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc2_0B02"
+name = "WriteEconomyAndWindowStates"
 file = "src/main/DATEN.PAS"
-symbol = "Proc2_0B02"
-updated_by = "intake"
-updated_at = "2026-11-12T18:02:45+00:00"
+symbol = "WriteEconomyAndWindowStates"
+updated_by = "rename"
+updated_at = "2026-12-02T17:51:33+00:00"
 
 ["MAIN.0x00020d4c"]
 size = 586
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc2_0D4C"
+name = "ReadEconomyAndWindowStates"
 file = "src/main/DATEN.PAS"
-symbol = "Proc2_0D4C"
-updated_by = "intake"
-updated_at = "2026-11-12T18:12:03+00:00"
+symbol = "ReadEconomyAndWindowStates"
+updated_by = "rename"
+updated_at = "2026-12-02T17:51:33+00:00"
 
 ["MAIN.0x00020f96"]
 size = 20
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc2_0F96"
+name = "ResetSessionFlags"
 file = "src/main/DATEN.PAS"
-symbol = "Proc2_0F96"
-updated_by = "intake"
-updated_at = "2026-11-12T17:06:48+00:00"
+symbol = "ResetSessionFlags"
+updated_by = "rename"
+updated_at = "2026-12-02T17:51:33+00:00"
 
 ["MAIN.0x00020faa"]
 size = 383
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc2_0FAA"
+name = "ComputePlayerRatingScore"
 file = "src/main/DATEN.PAS"
-symbol = "Proc2_0FAA"
-updated_by = "intake"
-updated_at = "2026-11-12T17:39:37+00:00"
+symbol = "ComputePlayerRatingScore"
+updated_by = "rename"
+updated_at = "2026-12-02T17:51:33+00:00"
 
 ["MAIN.0x00021129"]
 size = 164
@@ -1065,31 +1065,31 @@ updated_at = "2026-12-01T06:00:59+00:00"
 size = 98
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc2_11CD"
+name = "SetTileKind36"
 file = "src/main/DATEN.PAS"
-symbol = "Proc2_11CD"
-updated_by = "intake"
-updated_at = "2026-11-12T14:37:50+00:00"
+symbol = "SetTileKind36"
+updated_by = "rename"
+updated_at = "2026-12-02T17:51:33+00:00"
 
 ["MAIN.0x0002122f"]
 size = 111
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc2_122F"
+name = "ClearMiddleTileAtPosition"
 file = "src/main/DATEN.PAS"
-symbol = "Proc2_122F"
-updated_by = "intake"
-updated_at = "2026-11-12T14:38:03+00:00"
+symbol = "ClearMiddleTileAtPosition"
+updated_by = "rename"
+updated_at = "2026-12-02T17:51:33+00:00"
 
 ["MAIN.0x0002129e"]
 size = 404
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc2_129E"
+name = "UpdateRandomType12Tiles"
 file = "src/main/DATEN.PAS"
-symbol = "Proc2_129E"
-updated_by = "intake"
-updated_at = "2026-11-12T17:42:20+00:00"
+symbol = "UpdateRandomType12Tiles"
+updated_by = "rename"
+updated_at = "2026-12-02T17:51:33+00:00"
 
 ["MAIN.0x00021432"]
 size = 143
@@ -1553,51 +1553,51 @@ updated_at = "2026-11-12T16:03:03+00:00"
 size = 241
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc2_19F1"
+name = "PayForConstructionSpeedup"
 file = "src/main/DATEN.PAS"
-symbol = "Proc2_19F1"
-updated_by = "intake"
-updated_at = "2026-11-12T15:07:07+00:00"
+symbol = "PayForConstructionSpeedup"
+updated_by = "rename"
+updated_at = "2026-12-02T17:51:33+00:00"
 
 ["MAIN.0x00021ae2"]
 size = 420
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc2_1AE2"
+name = "StepPriceUp"
 file = "src/main/DATEN.PAS"
-symbol = "Proc2_1AE2"
-updated_by = "intake"
-updated_at = "2026-11-12T17:44:43+00:00"
+symbol = "StepPriceUp"
+updated_by = "rename"
+updated_at = "2026-12-02T17:51:33+00:00"
 
 ["MAIN.0x00021c86"]
 size = 220
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc2_1C86"
+name = "StepPriceDown"
 file = "src/main/DATEN.PAS"
-symbol = "Proc2_1C86"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+symbol = "StepPriceDown"
+updated_by = "rename"
+updated_at = "2026-12-02T17:51:33+00:00"
 
 ["MAIN.0x00021d62"]
 size = 163
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc2_1D62"
+name = "StepFeeUp"
 file = "src/main/DATEN.PAS"
-symbol = "Proc2_1D62"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+symbol = "StepFeeUp"
+updated_by = "rename"
+updated_at = "2026-12-02T17:51:33+00:00"
 
 ["MAIN.0x00021e05"]
 size = 160
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc2_1E05"
+name = "StepFeeDown"
 file = "src/main/DATEN.PAS"
-symbol = "Proc2_1E05"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+symbol = "StepFeeDown"
+updated_by = "rename"
+updated_at = "2026-12-02T17:51:33+00:00"
 
 ["MAIN.0x00021ea5"]
 size = 85
@@ -1693,111 +1693,111 @@ updated_at = "2026-11-12T17:22:33+00:00"
 size = 270
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc2_25DC"
+name = "ReturnToStartMenu"
 file = "src/main/DATEN.PAS"
-symbol = "Proc2_25DC"
-updated_by = "intake"
-updated_at = "2026-11-12T15:49:24+00:00"
+symbol = "ReturnToStartMenu"
+updated_by = "rename"
+updated_at = "2026-12-02T17:51:33+00:00"
 
 ["MAIN.0x000226ea"]
 size = 16
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc2_26EA"
+name = "RestoreMainMapScrollbarBackgrounds"
 file = "src/main/DATEN.PAS"
-symbol = "Proc2_26EA"
-updated_by = "intake"
-updated_at = "2026-11-12T12:30:50+00:00"
+symbol = "RestoreMainMapScrollbarBackgrounds"
+updated_by = "rename"
+updated_at = "2026-12-02T17:51:33+00:00"
 
 ["MAIN.0x000226fa"]
 size = 294
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc2_26FA"
+name = "RefreshGameWindowState"
 file = "src/main/DATEN.PAS"
-symbol = "Proc2_26FA"
-updated_by = "intake"
-updated_at = "2026-11-12T17:31:40+00:00"
+symbol = "RefreshGameWindowState"
+updated_by = "rename"
+updated_at = "2026-12-02T17:51:33+00:00"
 
 ["MAIN.0x00022820"]
 size = 336
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc2_2820"
+name = "ApplyAudioAndRefreshWindows"
 file = "src/main/DATEN.PAS"
-symbol = "Proc2_2820"
-updated_by = "intake"
-updated_at = "2026-11-12T17:35:18+00:00"
+symbol = "ApplyAudioAndRefreshWindows"
+updated_by = "rename"
+updated_at = "2026-12-02T17:51:33+00:00"
 
 ["MAIN.0x00022970"]
 size = 92
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc2_2970"
+name = "SaveAndDisableOtherWindows"
 file = "src/main/DATEN.PAS"
-symbol = "Proc2_2970"
-updated_by = "intake"
-updated_at = "2026-11-12T12:21:08+00:00"
+symbol = "SaveAndDisableOtherWindows"
+updated_by = "rename"
+updated_at = "2026-12-02T17:51:33+00:00"
 
 ["MAIN.0x000229cc"]
 size = 64
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc2_29CC"
+name = "RestoreWindowEnabledStates"
 file = "src/main/DATEN.PAS"
-symbol = "Proc2_29CC"
-updated_by = "intake"
-updated_at = "2026-11-12T12:00:54+00:00"
+symbol = "RestoreWindowEnabledStates"
+updated_by = "rename"
+updated_at = "2026-12-02T17:51:33+00:00"
 
 ["MAIN.0x00022a0c"]
 size = 78
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc2_2A0C"
+name = "EnableGameWindowsIfUnblocked"
 file = "src/main/DATEN.PAS"
-symbol = "Proc2_2A0C"
-updated_by = "intake"
-updated_at = "2026-11-12T13:54:57+00:00"
+symbol = "EnableGameWindowsIfUnblocked"
+updated_by = "rename"
+updated_at = "2026-12-02T17:51:33+00:00"
 
 ["MAIN.0x00022a5a"]
 size = 109
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc2_2A5A"
+name = "RestoreAndFocusGameWindows"
 file = "src/main/DATEN.PAS"
-symbol = "Proc2_2A5A"
-updated_by = "intake"
-updated_at = "2026-11-12T14:42:02+00:00"
+symbol = "RestoreAndFocusGameWindows"
+updated_by = "rename"
+updated_at = "2026-12-02T17:51:33+00:00"
 
 ["MAIN.0x00022ac7"]
 size = 23
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc2_2AC7"
+name = "ActivateModeButton"
 file = "src/main/DATEN.PAS"
-symbol = "Proc2_2AC7"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+symbol = "ActivateModeButton"
+updated_by = "rename"
+updated_at = "2026-12-02T17:51:33+00:00"
 
 ["MAIN.0x00022ade"]
 size = 23
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc2_2ADE"
+name = "DeactivateModeButton"
 file = "src/main/DATEN.PAS"
-symbol = "Proc2_2ADE"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+symbol = "DeactivateModeButton"
+updated_by = "rename"
+updated_at = "2026-12-02T17:51:33+00:00"
 
 ["MAIN.0x00022af5"]
 size = 70
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc2_2AF5"
+name = "RefreshModeButtonBar"
 file = "src/main/DATEN.PAS"
-symbol = "Proc2_2AF5"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+symbol = "RefreshModeButtonBar"
+updated_by = "rename"
+updated_at = "2026-12-02T17:51:33+00:00"
 
 ["MAIN.0x00022b3b"]
 size = 17
@@ -1859,91 +1859,91 @@ symbol = "SetMappedModeFlag"
 size = 100
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc2_2B60"
+name = "RestoreBuildOrDefaultMode"
 file = "src/main/DATEN.PAS"
-symbol = "Proc2_2B60"
-updated_by = "intake"
-updated_at = "2026-11-12T14:59:07+00:00"
+symbol = "RestoreBuildOrDefaultMode"
+updated_by = "rename"
+updated_at = "2026-12-02T17:51:33+00:00"
 
 ["MAIN.0x00022bc4"]
 size = 29
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc2_2BC4"
+name = "DeactivateModeAndSelectDefault"
 file = "src/main/DATEN.PAS"
-symbol = "Proc2_2BC4"
-updated_by = "intake"
-updated_at = "2026-11-12T11:54:24+00:00"
+symbol = "DeactivateModeAndSelectDefault"
+updated_by = "rename"
+updated_at = "2026-12-02T17:51:33+00:00"
 
 ["MAIN.0x00022be1"]
 size = 63
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc2_2BE1"
+name = "DeactivateMappedModeButton"
 file = "src/main/DATEN.PAS"
-symbol = "Proc2_2BE1"
-updated_by = "intake"
-updated_at = "2026-11-12T17:16:07+00:00"
+symbol = "DeactivateMappedModeButton"
+updated_by = "rename"
+updated_at = "2026-12-02T17:51:33+00:00"
 
 ["MAIN.0x00022c20"]
 size = 15
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc2_2C20"
+name = "HandleModeButtonClick"
 file = "src/main/DATEN.PAS"
-symbol = "Proc2_2C20"
-updated_by = "intake"
-updated_at = "2026-11-12T11:55:55+00:00"
+symbol = "HandleModeButtonClick"
+updated_by = "rename"
+updated_at = "2026-12-02T17:51:33+00:00"
 
 ["MAIN.0x00022c8b"]
 size = 798
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc2_2C8B"
+name = "ToggleSelectedModeButton"
 file = "src/main/DATEN.PAS"
-symbol = "Proc2_2C8B"
-updated_by = "intake"
-updated_at = "2026-11-12T15:40:37+00:00"
+symbol = "ToggleSelectedModeButton"
+updated_by = "rename"
+updated_at = "2026-12-02T17:51:33+00:00"
 
 ["MAIN.0x00022fa9"]
 size = 37
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc2_2FA9"
+name = "ResetModeButtonStates"
 file = "src/main/DATEN.PAS"
-symbol = "Proc2_2FA9"
-updated_by = "intake"
-updated_at = "2026-11-12T11:43:35+00:00"
+symbol = "ResetModeButtonStates"
+updated_by = "rename"
+updated_at = "2026-12-02T17:51:33+00:00"
 
 ["MAIN.0x00022fce"]
 size = 28
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc2_2FCE"
+name = "WriteModeButtonStates"
 file = "src/main/DATEN.PAS"
-symbol = "Proc2_2FCE"
-updated_by = "intake"
-updated_at = "2026-11-12T11:47:34+00:00"
+symbol = "WriteModeButtonStates"
+updated_by = "rename"
+updated_at = "2026-12-02T17:51:33+00:00"
 
 ["MAIN.0x00022fea"]
 size = 28
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc2_2FEA"
+name = "ReadModeButtonStates"
 file = "src/main/DATEN.PAS"
-symbol = "Proc2_2FEA"
-updated_by = "intake"
-updated_at = "2026-11-12T11:53:34+00:00"
+symbol = "ReadModeButtonStates"
+updated_by = "rename"
+updated_at = "2026-12-02T17:51:33+00:00"
 
 ["MAIN.0x00023006"]
 size = 112
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc2_3006"
+name = "ArmTimedEvent"
 file = "src/main/DATEN.PAS"
-symbol = "Proc2_3006"
-updated_by = "intake"
-updated_at = "2026-11-12T12:21:26+00:00"
+symbol = "ArmTimedEvent"
+updated_by = "rename"
+updated_at = "2026-12-02T17:51:33+00:00"
 
 ["MAIN.0x00023084"]
 size = 1652
@@ -1959,51 +1959,51 @@ updated_at = "2026-11-12T18:29:58+00:00"
 size = 943
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc2_36F8"
+name = "LoadTimedEventsFromFile"
 file = "src/main/DATEN.PAS"
-symbol = "Proc2_36F8"
-updated_by = "intake"
-updated_at = "2026-11-12T14:56:13+00:00"
+symbol = "LoadTimedEventsFromFile"
+updated_by = "rename"
+updated_at = "2026-12-02T17:51:33+00:00"
 
 ["MAIN.0x00023ab4"]
 size = 961
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc2_3AB4"
+name = "AllocateAndLoadTimedEvents"
 file = "src/main/DATEN.PAS"
-symbol = "Proc2_3AB4"
-updated_by = "intake"
-updated_at = "2026-11-12T15:00:27+00:00"
+symbol = "AllocateAndLoadTimedEvents"
+updated_by = "rename"
+updated_at = "2026-12-02T17:51:33+00:00"
 
 ["MAIN.0x00023e75"]
 size = 21
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc2_3E75"
+name = "FreeTimedEventsTable"
 file = "src/main/DATEN.PAS"
-symbol = "Proc2_3E75"
-updated_by = "intake"
-updated_at = "2026-11-12T12:21:43+00:00"
+symbol = "FreeTimedEventsTable"
+updated_by = "rename"
+updated_at = "2026-12-02T17:51:33+00:00"
 
 ["MAIN.0x00023e8a"]
 size = 93
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc2_3E8A"
+name = "ReadTimedEventsState"
 file = "src/main/DATEN.PAS"
-symbol = "Proc2_3E8A"
-updated_by = "intake"
-updated_at = "2026-11-12T12:22:27+00:00"
+symbol = "ReadTimedEventsState"
+updated_by = "rename"
+updated_at = "2026-12-02T17:51:33+00:00"
 
 ["MAIN.0x00023ee7"]
 size = 92
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc2_3EE7"
+name = "WriteTimedEventsState"
 file = "src/main/DATEN.PAS"
-symbol = "Proc2_3EE7"
-updated_by = "intake"
-updated_at = "2026-11-12T12:23:03+00:00"
+symbol = "WriteTimedEventsState"
+updated_by = "rename"
+updated_at = "2026-12-02T17:51:33+00:00"
 
 ["MAIN.0x0003015f"]
 size = 169
@@ -7198,11 +7198,11 @@ symbol = "DrawInactiveModeButtons"
 size = 1562
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc10_0144"
+name = "ScrollMapView"
 file = "src/main/DARSTELL.PAS"
-symbol = "Proc10_0144"
-updated_by = "intake"
-updated_at = "2026-11-12T22:35:56+00:00"
+symbol = "ScrollMapView"
+updated_by = "rename"
+updated_at = "2026-12-02T17:48:45+00:00"
 
 ["MAIN.0x000a075e"]
 size = 179
@@ -7266,71 +7266,71 @@ updated_at = "2026-11-12T23:10:00+00:00"
 size = 66
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc10_21B7"
+name = "IsProjectedMapRangeVisible"
 file = "src/main/DARSTELL.PAS"
-symbol = "Proc10_21B7"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+symbol = "IsProjectedMapRangeVisible"
+updated_by = "rename"
+updated_at = "2026-12-02T17:48:45+00:00"
 
 ["MAIN.0x000a21f9"]
 size = 610
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc10_21F9"
+name = "RedrawMapRect"
 file = "src/main/DARSTELL.PAS"
-symbol = "Proc10_21F9"
-updated_by = "intake"
-updated_at = "2026-11-12T17:45:01+00:00"
+symbol = "RedrawMapRect"
+updated_by = "rename"
+updated_at = "2026-12-02T17:48:45+00:00"
 
 ["MAIN.0x000a245b"]
 size = 498
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc10_245B"
+name = "IsMapTileVisible"
 file = "src/main/DARSTELL.PAS"
-symbol = "Proc10_245B"
-updated_by = "intake"
-updated_at = "2026-11-12T19:40:38+00:00"
+symbol = "IsMapTileVisible"
+updated_by = "rename"
+updated_at = "2026-12-02T17:48:45+00:00"
 
 ["MAIN.0x000a264d"]
 size = 74
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc10_264D"
+name = "RedrawMapBetweenPoints"
 file = "src/main/DARSTELL.PAS"
-symbol = "Proc10_264D"
-updated_by = "intake"
-updated_at = "2026-11-12T14:43:15+00:00"
+symbol = "RedrawMapBetweenPoints"
+updated_by = "rename"
+updated_at = "2026-12-02T17:48:45+00:00"
 
 ["MAIN.0x000a2697"]
 size = 23
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc10_2697"
+name = "RedrawBottomMapRows"
 file = "src/main/DARSTELL.PAS"
-symbol = "Proc10_2697"
-updated_by = "intake"
-updated_at = "2026-11-10T03:09:59+00:00"
+symbol = "RedrawBottomMapRows"
+updated_by = "rename"
+updated_at = "2026-12-02T17:48:45+00:00"
 
 ["MAIN.0x000a26ae"]
 size = 26
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc10_26AE"
+name = "RedrawTopMapRows"
 file = "src/main/DARSTELL.PAS"
-symbol = "Proc10_26AE"
-updated_by = "intake"
-updated_at = "2026-11-10T03:09:59+00:00"
+symbol = "RedrawTopMapRows"
+updated_by = "rename"
+updated_at = "2026-12-02T17:48:45+00:00"
 
 ["MAIN.0x000a26c8"]
 size = 56
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc10_26C8"
+name = "RedrawMapColumnRange"
 file = "src/main/DARSTELL.PAS"
-symbol = "Proc10_26C8"
-updated_by = "intake"
-updated_at = "2026-11-10T03:09:59+00:00"
+symbol = "RedrawMapColumnRange"
+updated_by = "rename"
+updated_at = "2026-12-02T17:48:45+00:00"
 
 ["MAIN.0x000a2700"]
 size = 14
@@ -7346,51 +7346,51 @@ updated_at = "2026-11-10T03:09:59+00:00"
 size = 1585
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc10_271B"
+name = "LoadRenderTablesFromFile"
 file = "src/main/DARSTELL.PAS"
-symbol = "Proc10_271B"
-updated_by = "intake"
-updated_at = "2026-11-12T17:22:10+00:00"
+symbol = "LoadRenderTablesFromFile"
+updated_by = "rename"
+updated_at = "2026-12-02T17:48:45+00:00"
 
 ["MAIN.0x000a2d4c"]
 size = 172
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc10_2D4C"
+name = "AllocateAndLoadRenderTables"
 file = "src/main/DARSTELL.PAS"
-symbol = "Proc10_2D4C"
-updated_by = "intake"
-updated_at = "2026-11-12T17:16:07+00:00"
+symbol = "AllocateAndLoadRenderTables"
+updated_by = "rename"
+updated_at = "2026-12-02T17:48:45+00:00"
 
 ["MAIN.0x000a2df8"]
 size = 178
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc10_2DF8"
+name = "FreeRenderTables"
 file = "src/main/DARSTELL.PAS"
-symbol = "Proc10_2DF8"
-updated_by = "intake"
-updated_at = "2026-11-12T17:18:14+00:00"
+symbol = "FreeRenderTables"
+updated_by = "rename"
+updated_at = "2026-12-02T17:48:45+00:00"
 
 ["MAIN.0x000a2eaa"]
 size = 656
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc10_2EAA"
+name = "WriteRenderState"
 file = "src/main/DARSTELL.PAS"
-symbol = "Proc10_2EAA"
-updated_by = "intake"
-updated_at = "2026-11-12T19:59:41+00:00"
+symbol = "WriteRenderState"
+updated_by = "rename"
+updated_at = "2026-12-02T17:48:45+00:00"
 
 ["MAIN.0x000a313a"]
 size = 656
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc10_313A"
+name = "ReadRenderState"
 file = "src/main/DARSTELL.PAS"
-symbol = "Proc10_313A"
-updated_by = "intake"
-updated_at = "2026-11-12T20:01:23+00:00"
+symbol = "ReadRenderState"
+updated_by = "rename"
+updated_at = "2026-12-02T17:48:45+00:00"
 
 ["MAIN.0x000a341c"]
 size = 141
@@ -11429,71 +11429,71 @@ updated_at = "2026-11-05T05:26:11+00:00"
 size = 92
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc20_24BC"
+name = "ApplyNewsVolume"
 file = "src/main/SOUND.PAS"
-symbol = "Proc20_24BC"
-updated_by = "intake"
-updated_at = "2026-11-05T08:44:51+00:00"
+symbol = "ApplyNewsVolume"
+updated_by = "rename"
+updated_at = "2026-12-02T17:43:53+00:00"
 
 ["MAIN.0x00142518"]
 size = 55
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc20_2518"
+name = "DeactivateWaveMixer"
 file = "src/main/SOUND.PAS"
-symbol = "Proc20_2518"
-updated_by = "intake"
-updated_at = "2026-11-05T08:44:51+00:00"
+symbol = "DeactivateWaveMixer"
+updated_by = "rename"
+updated_at = "2026-12-02T17:43:53+00:00"
 
 ["MAIN.0x0014254f"]
 size = 40
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc20_254F"
+name = "ActivateWaveMixer"
 file = "src/main/SOUND.PAS"
-symbol = "Proc20_254F"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+symbol = "ActivateWaveMixer"
+updated_by = "rename"
+updated_at = "2026-12-02T17:43:53+00:00"
 
 ["MAIN.0x00142577"]
 size = 114
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc20_2577"
+name = "ShutdownWaveMixer"
 file = "src/main/SOUND.PAS"
-symbol = "Proc20_2577"
-updated_by = "intake"
-updated_at = "2026-11-12T11:54:21+00:00"
+symbol = "ShutdownWaveMixer"
+updated_by = "rename"
+updated_at = "2026-12-02T17:43:53+00:00"
 
 ["MAIN.0x00142824"]
 size = 1850
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc20_2824"
+name = "GetSoundEffectFilePath"
 file = "src/main/SOUND.PAS"
-symbol = "Proc20_2824"
-updated_by = "intake"
-updated_at = "2026-11-12T21:15:56+00:00"
+symbol = "GetSoundEffectFilePath"
+updated_by = "rename"
+updated_at = "2026-12-02T17:43:53+00:00"
 
 ["MAIN.0x00142f5e"]
 size = 344
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc20_2F5E"
+name = "InitializeWaveMixer"
 file = "src/main/SOUND.PAS"
-symbol = "Proc20_2F5E"
-updated_by = "intake"
-updated_at = "2026-11-12T21:27:05+00:00"
+symbol = "InitializeWaveMixer"
+updated_by = "rename"
+updated_at = "2026-12-02T17:43:53+00:00"
 
 ["MAIN.0x001430b6"]
 size = 143
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc20_30B6"
+name = "PlaySoundEffect"
 file = "src/main/SOUND.PAS"
-symbol = "Proc20_30B6"
-updated_by = "intake"
-updated_at = "2026-11-12T12:10:41+00:00"
+symbol = "PlaySoundEffect"
+updated_by = "rename"
+updated_at = "2026-12-02T17:43:53+00:00"
 
 ["MAIN.0x00143145"]
 size = 7

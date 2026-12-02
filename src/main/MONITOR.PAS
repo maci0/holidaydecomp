@@ -239,7 +239,7 @@ var
 begin
   if TV.Visible then
   begin
-    SOUND.Proc20_2518;
+    SOUND.DeactivateWaveMixer;
     SavedTimer := Main.AnimationsTimer.Enabled;
     Main.AnimationsTimer.Enabled := False;
     SavedEnabled := Main.Enabled;
@@ -285,7 +285,7 @@ begin
   if MAP.B662D = 1 then
   begin
     TV.MediaPlayer2.Close;
-    Proc20_254F;
+    ActivateWaveMixer;
     SetWaveOutputVolume(MAP.P6334);
     MAP.B662D := 0;
   end;
@@ -385,24 +385,24 @@ begin
     TV.tvleiimage.Width := 0;
     TV.tvimage.Height := 0;
     TV.tvimage.Width := 0;
-    DATEN.Proc2_2ADE(3);
+    DATEN.DeactivateModeButton(3);
     if MAP.B662C <> 0 then
       Proc9_034F;
     if MAP.B662D = 1 then
     begin
       TV.MediaPlayer2.Close;
-      SOUND.Proc20_254F;
+      SOUND.ActivateWaveMixer;
       SOUND.SetWaveOutputVolume(MAP.P6334);
       MAP.B662D := 0;
     end;
     TV.Hide;
-    SOUND.Proc20_30B6($E);
+    SOUND.PlaySoundEffect($E);
     Main.Show;
   end;
   DATEN.Pair0066[1] := 0;
   if DATEN.Pair0060[1] <> 0 then
   begin
-    SOUND.Proc20_254F;
+    SOUND.ActivateWaveMixer;
     SOUND.SetWaveOutputVolume(MAP.P6334);
   end;
 end;
@@ -544,7 +544,7 @@ begin
         end
         else
           MAP.B662D := 0;
-        SOUND.Proc20_30B6($24);
+        SOUND.PlaySoundEffect($24);
         Ticks := WinProcs.GetTickCount;
       end;
     1:
@@ -566,7 +566,7 @@ begin
         end
         else
           MAP.B662D := 0;
-        SOUND.Proc20_30B6($24);
+        SOUND.PlaySoundEffect($24);
         Ticks := WinProcs.GetTickCount;
       end;
     2:
@@ -588,7 +588,7 @@ begin
         end
         else
           MAP.B662D := 0;
-        SOUND.Proc20_30B6($24);
+        SOUND.PlaySoundEffect($24);
         Ticks := WinProcs.GetTickCount;
       end;
     3:
@@ -610,7 +610,7 @@ begin
         end
         else
           MAP.B662D := 0;
-        SOUND.Proc20_30B6($24);
+        SOUND.PlaySoundEffect($24);
         Ticks := WinProcs.GetTickCount;
       end;
     4:
@@ -625,7 +625,7 @@ begin
         end
         else
           MAP.B662D := 0;
-        SOUND.Proc20_30B6($24);
+        SOUND.PlaySoundEffect($24);
         Ticks := WinProcs.GetTickCount;
       end;
   end;
@@ -667,7 +667,7 @@ begin
     TV.Panel1.Hide;
     DATEN.Pair0066[1] := 1;
     MAP.B667D := 0;
-    DATEN.Proc2_2AC7(3);
+    DATEN.ActivateModeButton(3);
     MAP.Pad667A[0] := 0;
     Words.Value := 0;
     TV.Top := Integer(MAP.W664C);
@@ -705,11 +705,11 @@ begin
     INFOBOXU.HideInfoBox(@PChar(MAP.P65FC)^);
     TV.Enabled := True;
     TV.Show;
-    SOUND.Proc20_30B6($D);
+    SOUND.PlaySoundEffect($D);
     Ticks := WinProcs.GetTickCount;
   end
   else
-    DATEN.Proc2_2ADE(3);
+    DATEN.DeactivateModeButton(3);
 end;
 
 {$F-}
@@ -754,7 +754,7 @@ begin
   if MAP.B662D = 1 then
   begin
     TV.MediaPlayer2.Close;
-    SOUND.Proc20_254F;
+    SOUND.ActivateWaveMixer;
     SOUND.SetWaveOutputVolume(MAP.P6334);
     MAP.B662D := 0;
   end;
@@ -767,7 +767,7 @@ begin
     WinProcs.BitBlt(Handles.Dest, Bounds.Rows[2].AX, Bounds.Rows[2].AY,
       $20, $20, MarkerHandle, $24, 0, $00CC0020);
     TV.tvimage.Refresh;
-    SOUND.Proc20_30B6(8);
+    SOUND.PlaySoundEffect(8);
   end;
   if Proc9_1599(X, Y, 3) and (MAP.B6663 = 1) then
   begin
@@ -775,13 +775,13 @@ begin
     WinProcs.BitBlt(Handles.Dest, Bounds.Rows[3].AX, Bounds.Rows[3].AY,
       $20, $20, MarkerHandle, $48, 0, $00CC0020);
     TV.tvimage.Refresh;
-    SOUND.Proc20_30B6(8);
+    SOUND.PlaySoundEffect(8);
   end;
   if Proc9_1599(X, Y, 1) and (MAP.B6663 = 1) then
   begin
     Region := 1;
     TV.tvimage.Refresh;
-    SOUND.Proc20_30B6(8);
+    SOUND.PlaySoundEffect(8);
   end;
   if Proc9_1599(X, Y, 4) and (MAP.B6663 = 1) then
   begin
@@ -789,7 +789,7 @@ begin
     WinProcs.BitBlt(Handles.Dest, Bounds.Rows[4].AX, Bounds.Rows[4].AY,
       $20, $20, MarkerHandle, $6C, 0, $00CC0020);
     TV.tvimage.Refresh;
-    SOUND.Proc20_30B6(8);
+    SOUND.PlaySoundEffect(8);
   end;
   MAP.B6663 := 0;
 end;
@@ -816,7 +816,7 @@ begin
       MAP.W6638 := 0;
     Words.Value := 3;
     Proc9_087F(MAP.W6638);
-    SOUND.Proc20_30B6($A);
+    SOUND.PlaySoundEffect($A);
   end;
   if Proc9_1599(X, Y, 3) and (MAP.B6663 = 0) and (Region = 3) then
   begin
@@ -826,7 +826,7 @@ begin
       MAP.W6638 := MAP.W6664;
     Words.Value := 3;
     Proc9_087F(MAP.W6638);
-    SOUND.Proc20_30B6($A);
+    SOUND.PlaySoundEffect($A);
   end;
   if Proc9_1599(X, Y, 1) and (MAP.B6663 = 0) and (Region = 1) then
   begin
@@ -836,7 +836,7 @@ begin
       SCHIRM.Proc4_0787(Queue^[MAP.W6638].BX, Queue^[MAP.W6638].BY,
         @SCHIRM.TState4(MAP.P6532^));
       PMain9(MAP.P6532)^.Image.Refresh;
-      SOUND.Proc20_30B6($A);
+      SOUND.PlaySoundEffect($A);
     end
     else
     begin
@@ -844,13 +844,13 @@ begin
       SCHIRM.Proc4_0787(Queue^[MAP.W6638].AX, Queue^[MAP.W6638].AY,
         @SCHIRM.TState4(MAP.P6532^));
       PMain9(MAP.P6532)^.Image.Refresh;
-      SOUND.Proc20_30B6($A);
+      SOUND.PlaySoundEffect($A);
     end;
   end;
   if Proc9_1599(X, Y, 4) and (MAP.B6663 = 0) and (Region = 4) then
   begin
     MAP.B6662 := 1;
-    SOUND.Proc20_30B6($A);
+    SOUND.PlaySoundEffect($A);
   end;
   MAP.B6663 := 1;
   if MAP.B6662 = 1 then
@@ -878,7 +878,7 @@ begin
   if MAP.B662D = 1 then
   begin
     TV.MediaPlayer2.Close;
-    SOUND.Proc20_254F;
+    SOUND.ActivateWaveMixer;
     SOUND.SetWaveOutputVolume(MAP.P6334);
     MAP.B662D := 0;
   end;
@@ -967,8 +967,8 @@ begin
       begin
         if MAP.B662D = 1 then
         begin
-          SOUND.Proc20_2518;
-          SOUND.Proc20_24BC(Mixer.Selector, Mixer.Offset);
+          SOUND.DeactivateWaveMixer;
+          SOUND.ApplyNewsVolume(Mixer.Selector, Mixer.Offset);
           TV.MediaPlayer2.Play;
         end;
         MAP.Pad667A[0] := 1;
@@ -1243,7 +1243,7 @@ begin
     if MAP.B662D = 1 then
     begin
       TV.MediaPlayer2.Close;
-      Proc20_254F;
+      ActivateWaveMixer;
       SetWaveOutputVolume(MAP.P6334);
       MAP.B662D := 0;
     end;
@@ -1268,7 +1268,7 @@ begin
             MAP.W6638 := 0;
           Words.Value := 3;
           Proc9_087F(MAP.W6638);
-          SOUND.Proc20_30B6(9);
+          SOUND.PlaySoundEffect(9);
         end;
       $27:
         begin
@@ -1279,7 +1279,7 @@ begin
             MAP.W6638 := MAP.W6664;
           Words.Value := 3;
           Proc9_087F(MAP.W6638);
-          SOUND.Proc20_30B6(9);
+          SOUND.PlaySoundEffect(9);
         end;
       $D:
         begin
@@ -1291,7 +1291,7 @@ begin
             SCHIRM.Proc4_0787(Queue^[MAP.W6638].BX, Queue^[MAP.W6638].BY,
               @SCHIRM.TState4(MAP.P6532^));
             PMainKey9(MAP.P6532)^.Image.Refresh;
-            SOUND.Proc20_30B6(9);
+            SOUND.PlaySoundEffect(9);
           end
           else
           begin
@@ -1300,7 +1300,7 @@ begin
             SCHIRM.Proc4_0787(Queue^[MAP.W6638].AX, Queue^[MAP.W6638].AY,
               @SCHIRM.TState4(MAP.P6532^));
             PMainKey9(MAP.P6532)^.Image.Refresh;
-            SOUND.Proc20_30B6(9);
+            SOUND.PlaySoundEffect(9);
           end;
         end;
     end;
@@ -1376,7 +1376,7 @@ end;
 procedure TFernseher.FormHide;
 begin
   if MAP.B662C <> 0 then Proc9_034F;
-  Proc20_254F;
+  ActivateWaveMixer;
   SetWaveOutputVolume(MAP.P6334);
 end;
 
@@ -1384,7 +1384,7 @@ end;
 procedure Proc9_2A05;
 begin
   STATEIO.InitializeGameOptions;
-  DATEN.Proc2_0F96;
+  DATEN.ResetSessionFlags;
   ANIM.Proc17_0002;
 end;
 
@@ -1402,17 +1402,17 @@ begin
   BlockRead(F, Header, 6);
   STATEIO.ReadCoreGameState(F);
   SCHLUSS.ReadRegionState(F);
-  DATEN.Proc2_0D4C(F);
-  ABRECHNE.Proc1_539F(F);
+  DATEN.ReadEconomyAndWindowStates(F);
+  ABRECHNE.ReadAccountingStateFromFile(F);
   ANIM.ReadAnimationState(F);
   AUKTION.Proc5_2506(F);
   BAUMENU.Proc3_34A0(F, BAUMENU.TBuildHit3(MAP.P6516^));
   SABOTAGE.ReadStateHook(F);
-  DATEN.Proc2_2FEA(F);
+  DATEN.ReadModeButtonStates(F);
   BAUEN.ReadBuildState(F);
-  DARSTELL.Proc10_313A(F);
+  DARSTELL.ReadRenderState(F);
   DATMENU.ReadStateHook(F);
-  DATEN.Proc2_3E8A(F);
+  DATEN.ReadTimedEventsState(F);
   GELDMENU.ReadFinanceWindowState(F, GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
   GFX.ReadGameCalendar(F);
   BAUMENU.Proc3_3E46(F);
@@ -1443,20 +1443,20 @@ begin
   BlockWrite(F, DATEN.Data0000_004E[0], 6);
   STATEIO.WriteCoreGameState(F);
   SCHLUSS.WriteRegionState(F);
-  DATEN.Proc2_0B02(F);
-  ABRECHNE.Proc1_54C0(F);
+  DATEN.WriteEconomyAndWindowStates(F);
+  ABRECHNE.WriteAccountingStateToFile(F);
   ANIM.WriteAnimationState(F);
   AUKTION.Proc5_25F4(F);
   BAUMENU.Proc3_3350(F, BAUMENU.TBuildHit3(MAP.P6516^));
   SABOTAGE.WriteStateHook(F);
-  DATEN.Proc2_2FCE(F);
+  DATEN.WriteModeButtonStates(F);
   BAUEN.WriteBuildState(F);
-  DARSTELL.Proc10_2EAA(F);
+  DARSTELL.WriteRenderState(F);
   DATMENU.WriteStateHook(F);
   Close(F);
   Reset(F, 1);
   Seek(F, FileSize(F));
-  DATEN.Proc2_3EE7(F);
+  DATEN.WriteTimedEventsState(F);
   GELDMENU.WriteFinanceWindowState(F, GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
   GFX.WriteGameCalendar(F);
   BAUMENU.Proc3_3DD6(F);

@@ -246,7 +246,7 @@ def _linked_symbols():
                                ' OptionsTrack7Selection:TNativeOptionsTrack7SelectionToggle;\n'
                                ' OptionsMidiVolume:TNativeOptionsMidiVolumeSlider;\n'
                                ' OptionsWaveVolume:TNativeOptionsWaveVolumeSlider;\n'
-                               ' OptionsAlternateWaveVolume:TNativeOptionsNewsVolumeSlider;\n'
+                               ' OptionsNewsVolume:TNativeOptionsNewsVolumeSlider;\n'
                                ' OptionsGameSpeed:TNativeOptionsGameSpeedSlider;\n'
                                ' OptionsClose:TNativeOptionsCloseButton;\n'
                                ' OptionsDone:TNativeOptionsDoneButton;\n'
@@ -355,7 +355,7 @@ def _linked_symbols():
                                " OptionsTrack7Selection.Initialize(nil,nil,'',0,0,0,0,0,0);\n"
                                " OptionsMidiVolume.Initialize(nil,nil,nil,nil,nil,nil,0,0,0,0);\n"
                                " OptionsWaveVolume.Initialize(nil,nil,nil,nil,nil,nil,0,0,0,0);\n"
-                               " OptionsAlternateWaveVolume.Initialize(nil,nil,nil,nil,nil,nil,0,0,0,0);\n"
+                               " OptionsNewsVolume.Initialize(nil,nil,nil,nil,nil,nil,0,0,0,0);\n"
                                " OptionsGameSpeed.Initialize(nil,nil,nil,nil,nil,nil,0,0,0,0);\n"
                                " OptionsClose.Initialize(nil,nil,'',0,0,0,0,0);\n"
                                " OptionsDone.Initialize(nil,nil,'',0,0,0,0,0);\n"
@@ -390,7 +390,7 @@ def _linked_symbols():
     for unit, names in (
             ('ABRECHNE', ('Proc1_1848', 'Proc1_19EA', 'Proc1_1A52', 'Proc1_1A81', 'Proc1_1AEA',
                          'DispatchAccountingTick', 'AdvancePlacementCountdowns',
-                         'Proc1_1BF7', 'Proc1_4F64', 'Proc1_0512')),
+                         'RunAccountingPhase', 'RunAnnualAccountingRollover', 'CheckScenarioOutcome')),
             ('SEG15', ('Proc15_1B5E', 'Proc15_2178', 'Proc15_267E')),
             ('DARSTELL', ('RotateTileFrameIndex', 'RenderMapColumns')),
             ('UBERMENU', ('DrawMenuModeHeader', 'TMenuScrollBar.Activate', 'TMenuPurchaseButton.Activate',
@@ -1351,8 +1351,8 @@ class NativeRecoveryTest(unittest.TestCase):
         symbols, _ = _linked_symbols()
         native_calls = decompile.internal_call_address_targets(native)
         calls = decompile.internal_call_address_targets(rebuilt)
-        near_providers = {0x5212: 'AdvancePlacementCountdowns', 0x4F64: 'Proc1_4F64',
-                          0x0512: 'Proc1_0512', 0x1BF7: 'Proc1_1BF7'}
+        near_providers = {0x5212: 'AdvancePlacementCountdowns', 0x4F64: 'RunAnnualAccountingRollover',
+                          0x0512: 'CheckScenarioOutcome', 0x1BF7: 'RunAccountingPhase'}
         far_providers = {(6, 0x0382): 'GetCalendarDay', (6, 0x0397): 'GetCalendarMonth',
                          (7, 0x1EE0): 'HideInfoBox', (15, 0x203D): 'CompleteTimedPlacement'}
         checked_near, checked_far = 0, 0
@@ -2478,7 +2478,7 @@ class NativeRecoveryTest(unittest.TestCase):
         symbols, _ = _linked_symbols()
         metadata = load_metadata(ROOT)
         queries = {(16, 0x2831): 'Proc16_2831', (17, 0x4BFA): 'Proc17_4BFA',
-                   (10, 0x245B): 'Proc10_245B', (0, 0x3E51): 'Proc0_3E51',
+                   (10, 0x245B): 'IsMapTileVisible', (0, 0x3E51): 'Proc0_3E51',
                    (19, 0x00EF): 'Proc19_00EF', (20, 0x0EC8): 'Proc20_0EC8',
                    (17, 0x5386): 'Proc17_5386'}
         linked = {symbols[name]: identity for identity, name in queries.items()}
@@ -2569,7 +2569,7 @@ class NativeRecoveryTest(unittest.TestCase):
         targets = decompile.internal_call_address_targets(rebuilt)
         queries = {(1, 0x062C): 'ABRECHNE.Proc1_062C',
                    (15, 0x057A): 'SEG15.Proc15_057A',
-                   (1, 0x0C6E): 'ABRECHNE.Proc1_0C6E',
+                   (1, 0x0C6E): 'ABRECHNE.ComputeActorNetWorth',
                    (15, 0x014C): 'SEG15.Proc15_014C',
                    (1, 0x05D9): 'ABRECHNE.Proc1_05D9'}
         linked = {symbols[name]: identity for identity, name in queries.items()}
@@ -2613,8 +2613,8 @@ class NativeRecoveryTest(unittest.TestCase):
         metadata = load_metadata(ROOT)
         native_targets = decompile.internal_call_address_targets(native)
         targets = decompile.internal_call_address_targets(rebuilt)
-        roots = ((6, 0x0148, 283, 'FormatCalendarDate'), (2, 0x26FA, 294, 'Proc2_26FA'),
-                 (2, 0x2820, 336, 'Proc2_2820'), (9, 0x0A54, 2197, 'Proc9_0A54'),
+        roots = ((6, 0x0148, 283, 'FormatCalendarDate'), (2, 0x26FA, 294, 'RefreshGameWindowState'),
+                 (2, 0x2820, 336, 'ApplyAudioAndRefreshWindows'), (9, 0x0A54, 2197, 'Proc9_0A54'),
                  (4, 0x1E9B, 1541, 'THauptschirm.AnimationsTimerTimer'))
         for segment, start, size, name in roots:
             with self.subTest(name=name):
@@ -2682,7 +2682,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     self.assertEqual(rebuilt.segments[owner].at(entry - 16, 16), native.segments[6].at(0x138, 16))
                 if segment == 4:
                     phases = struct.unpack('<5H', rebuilt.segments[owner].at(entry - 28, 10))
-                    expected = ('AdvanceTimedEvents', 'Proc20_117E', 'Proc2_129E', 'Proc1_1B4B', 'Proc2_129E')
+                    expected = ('AdvanceTimedEvents', 'Proc20_117E', 'UpdateRandomType12Tiles', 'Proc1_1B4B', 'UpdateRandomType12Tiles')
                     self.assertEqual([targets[owner, word] for word in phases], [symbols[value] for value in expected])
                 self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
                                  bytes(v for i, v in enumerate(reference) if i not in fields))
@@ -4562,7 +4562,7 @@ class NativeRecoveryTest(unittest.TestCase):
         fields = _data_operand_bytes(instructions)
         _assert_data_operands(instructions, actual)
         providers = {(6, 0x1E62): 'GetRegionIdAtCell', (13, 0x2591): 'FindRegionById',
-                     (6, 0x1D10): 'ApplyTileCoarseMapEffect', (10, 0x21F9): 'Proc10_21F9',
+                     (6, 0x1D10): 'ApplyTileCoarseMapEffect', (10, 0x21F9): 'RedrawMapRect',
                      (23, 0x1624): 'RefreshOverviewChangedArea'}
         native_calls = decompile.internal_call_address_targets(native)
         calls = decompile.internal_call_address_targets(rebuilt)
@@ -4742,8 +4742,8 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(symbols['G4C8C'], (data_owner, symbols['G4C8A'][1] + 2))
         providers = {(1, offset): f'ABRECHNE.Proc1_{offset:04X}'
                      for offset in (0x1848, 0x19EA, 0x1A52, 0x1A81)}
-        providers.update({(2, 0x11CD): 'Proc2_11CD', (2, 0x122F): 'Proc2_122F',
-                          (10, 0x21F9): 'Proc10_21F9', (23, 0x1624): 'RefreshOverviewChangedArea',
+        providers.update({(2, 0x11CD): 'SetTileKind36', (2, 0x122F): 'ClearMiddleTileAtPosition',
+                          (10, 0x21F9): 'RedrawMapRect', (23, 0x1624): 'RefreshOverviewChangedArea',
                           (23, 0x1564): 'RefreshOverviewPlacementArea'})
         native_calls = decompile.internal_call_address_targets(native)
         calls = decompile.internal_call_address_targets(rebuilt)
@@ -4752,7 +4752,7 @@ class NativeRecoveryTest(unittest.TestCase):
                 (1, 0x19EA, 104, 'ABRECHNE.Proc1_19EA'),
                 (1, 0x1A52, 47, 'ABRECHNE.Proc1_1A52'),
                 (1, 0x1AEA, 97, 'ABRECHNE.Proc1_1AEA'),
-                (2, 0x11CD, 98, 'Proc2_11CD'), (2, 0x122F, 111, 'Proc2_122F'),
+                (2, 0x11CD, 98, 'SetTileKind36'), (2, 0x122F, 111, 'ClearMiddleTileAtPosition'),
                 (15, 0x267E, 188, 'SEG15.Proc15_267E')):
             with self.subTest(procedure=name):
                 owner, entry = symbols[name]
@@ -5152,7 +5152,7 @@ class NativeRecoveryTest(unittest.TestCase):
         symbols, _ = _linked_symbols()
         native_calls = decompile.internal_call_address_targets(native)
         calls = decompile.internal_call_address_targets(rebuilt)
-        providers = {(10, 0x245B): 'Proc10_245B', (17, 0x000C): 'Proc17_000C',
+        providers = {(10, 0x245B): 'IsMapTileVisible', (17, 0x000C): 'Proc17_000C',
                      (17, 0x3496): 'Proc17_3496'}
         roots = ((0x000C, 25, 8, 'Proc17_000C'), (0x385D, 103, 32, 'Proc17_385D'),
                  (0x3727, 310, 123, 'ANIM.Proc17_3727'))
@@ -5875,8 +5875,8 @@ class NativeRecoveryTest(unittest.TestCase):
         metadata = load_metadata(ROOT)
         native_targets = decompile.internal_call_address_targets(native)
         targets = decompile.internal_call_address_targets(rebuilt)
-        for segment, start, size, name in ((1, 0x0C6E, 162, 'Proc1_0C6E'),
-                                           (2, 0x0FAA, 383, 'Proc2_0FAA')):
+        for segment, start, size, name in ((1, 0x0C6E, 162, 'ComputeActorNetWorth'),
+                                           (2, 0x0FAA, 383, 'ComputePlayerRatingScore')):
             with self.subTest(name=name):
                 owner, entry = symbols[name]
                 reference = native.segments[segment].at(start, size)
@@ -5899,7 +5899,7 @@ class NativeRecoveryTest(unittest.TestCase):
         from rebrew.formats import ne_loader
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, _ = _linked_symbols()
-        owner, entry = symbols['Proc20_2577']
+        owner, entry = symbols['ShutdownWaveMixer']
         reference = native.segments[20].at(0x2577, 114)
         actual = rebuilt.segments[owner].at(entry, len(reference))
         instructions = list(decompile.engine().disasm(reference, 0))
@@ -6048,7 +6048,7 @@ class NativeRecoveryTest(unittest.TestCase):
         import decompile
         from rebrew.formats import ne_loader
         native, rebuilt = _image(), decompile.Image(REBUILT)
-        number, start = _linked_symbols()[0]['Proc20_30B6']
+        number, start = _linked_symbols()[0]['PlaySoundEffect']
         expected = native.segments[20].at(0x30B6, 0x3145 - 0x30B6)
         actual = rebuilt.segments[number].at(start, len(expected))
         instructions = list(decompile.engine().disasm(expected, 0))
@@ -6631,14 +6631,14 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('PIntegerTile9(@GFX.PSel6(MAP.Sel10Board)^[Kind].B8)^ - 1', body)
         self.assertIn('ANIM.SpawnActorAtPosition(MAP.PLong22(@Pos)^, $46);', body)
         self.assertLess(body.index('TV.Show;'), body.index('Ticks := WinProcs.GetTickCount;'))
-        self.assertTrue(body.endswith('  else\n    DATEN.Proc2_2ADE(3);\nend;'))
+        self.assertTrue(body.endswith('  else\n    DATEN.DeactivateModeButton(3);\nend;'))
 
     def test_house_button_release_keeps_signed_bounds_and_post_close_recheck(self) -> None:
         import gen_tree
         body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('procedure Proc9_1794('))
         self.assertEqual(re.findall(r'if Proc9_1599\(X, Y, ([0-9]+)\)', body), ['2', '3', '1', '4'])
         self.assertEqual(body.count('(MAP.B6663 = 0)'), 4)
-        self.assertEqual(body.count('SOUND.Proc20_30B6($A);'), 5)
+        self.assertEqual(body.count('SOUND.PlaySoundEffect($A);'), 5)
         self.assertIn('Integer(MAP.W6638) > 0', body)
         self.assertIn('Integer(MAP.W6638) < Integer(MAP.W6664)', body)
         self.assertIn('Queue^[MAP.W6638].BX, Queue^[MAP.W6638].BY', body)
@@ -6651,7 +6651,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(re.findall(r'if Proc9_1599\(X, Y, ([0-9]+)\)', body), ['2', '3', '1', '4'])
         self.assertEqual(body.count('(MAP.B6663 = 1)'), 4)
         self.assertEqual(body.count('WinProcs.BitBlt('), 3)
-        self.assertEqual(body.count('SOUND.Proc20_30B6(8);'), 4)
+        self.assertEqual(body.count('SOUND.PlaySoundEffect(8);'), 4)
         for column in ('$24', '$48', '$6C'):
             self.assertIn(f'MarkerHandle, {column}, 0, $00CC0020', body)
         self.assertNotIn('else if', body)
@@ -6991,7 +6991,7 @@ class NativeRecoveryTest(unittest.TestCase):
                    'optlipr.bmp', 'optre.bmp', 'optrepr.bmp', 'optscrol.bmp', 'optpanel.bmp']
                   + [''] * 5 + ['Anotrian', "Dub'o'What?", "Floatin'", 'Samba do...',
                                  'Ukanchi', 'Cuban Memories', 'Holiday Island'] + [''] * 29),
-                 (2, 0x25DC, 270, 96, 'DATEN.Proc2_25DC', ['Last.map', 'holiday.mid']),
+                 (2, 0x25DC, 270, 96, 'DATEN.ReturnToStartMenu', ['Last.map', 'holiday.mid']),
                  (8, 0x0E03, 287, 102, 'DATMENU.Proc8_0E03', ['.map', 'Dateiname ungültig']),
                  (8, 0x0F27, 137, 46, 'DATMENU.Proc8_0F27', ['.map']),
                  (4, 0x395F, 334, 118, 'EndeImageMouseUp', ['Last.map']),
@@ -7281,7 +7281,7 @@ class NativeRecoveryTest(unittest.TestCase):
             self.assertNotIn(obsolete, symbols)
         for caller_name, target_name, native_segment, native_site, data_name, native_data in (
                 ('GFX.ReleaseGameSession', 'KOMPASS.ReleaseCompassWindowResources', 6, 0x3A0B, 'G6620', 0x6620),
-                ('DATEN.Proc2_2C8B', 'UEMAP2.ActivateOverviewWindow', 2, 0x2E6D, 'G723A', 0x723A)):
+                ('DATEN.ToggleSelectedModeButton', 'UEMAP2.ActivateOverviewWindow', 2, 0x2E6D, 'G723A', 0x723A)):
             with self.subTest(caller=caller_name):
                 caller_owner, caller_entry = symbols[caller_name]
                 caller = next(f for f in decompile.discover(rebuilt.segments[caller_owner])
@@ -7583,14 +7583,14 @@ class NativeRecoveryTest(unittest.TestCase):
                 self.assertIn(f'TV.{field}.{dimension} := 0;', body)
         self.assertIn('TV.ClientWidth := 0;\n    TV.ClientHeight := 0;', body)
         self.assertIn('if MAP.B662C <> 0 then', body)
-        self.assertIn('SOUND.Proc20_30B6($E);', body)
+        self.assertIn('SOUND.PlaySoundEffect($E);', body)
         self.assertIn('end;\n  DataVal.Pair0066[1] := 0;\n  if DataVal.Pair0060[1] <> 0 then', body)
         self.assertEqual(body.count('SOUND.SetWaveOutputVolume(MAP.P6334);'), 2)
 
     def test_option_close_keeps_native_sequence_and_both_pointer_callers(self) -> None:
         import gen_tree
         body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[12] if d.startswith('procedure TOptionenform.CloseOptionsWindow;'))
-        expected = ['Hide;', 'DATEN.Proc2_29CC;', 'DATEN.Proc2_2ADE(2);',
+        expected = ['Hide;', 'DATEN.RestoreWindowEnabledStates;', 'DATEN.DeactivateModeButton(2);',
                     'ReleaseOptionsBitmaps;', 'SCHIRM.Proc4_24B7;',
                     'TForm(MAP.P6532).SetFocus;', 'Close;']
         self.assertEqual([line.strip() for line in body.splitlines()[2:-1]], expected)
@@ -7662,7 +7662,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(targets, {0x2a08: (0, 0x1ea0), 0x2a0d: (2, 0xf96), 0x2a12: (17, 2)})
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[9]
                     if decl == 'procedure Proc9_2A05;')
-        self.assertIn('STATEIO.InitializeGameOptions;\n  DATEN.Proc2_0F96;\n  ANIM.Proc17_0002;', body)
+        self.assertIn('STATEIO.InitializeGameOptions;\n  DATEN.ResetSessionFlags;\n  ANIM.Proc17_0002;', body)
 
 
     def test_house_event_signature_preserves_native_twenty_byte_frame(self) -> None:

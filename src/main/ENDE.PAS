@@ -207,21 +207,21 @@ begin
       MAP.Pad6616[8] := 1;
       Proc4_36CE(1, @PReceiver37DD(Self)^);
       EndeImage.Refresh;
-      SOUND.Proc20_30B6(8);
+      SOUND.PlaySoundEffect(8);
     end
     else if Proc4_347D(X, Y, 5) then
     begin
       MAP.Pad6616[8] := 5;
       Proc4_36CE(4, @PReceiver37DD(Self)^);
       EndeImage.Refresh;
-      SOUND.Proc20_30B6(8);
+      SOUND.PlaySoundEffect(8);
     end
     else if Proc4_347D(X, Y, 7) then
     begin
       MAP.Pad6616[8] := 7;
       Proc4_36CE(6, @PReceiver37DD(Self)^);
       EndeImage.Refresh;
-      SOUND.Proc20_30B6(8);
+      SOUND.PlaySoundEffect(8);
     end
     else if Proc4_347D(X, Y, 2) then
     begin
@@ -274,7 +274,7 @@ begin
     begin
       Proc4_367C(1, @PReceiver395F(Self)^);
       EndeImage.Refresh;
-      SOUND.Proc20_30B6(10);
+      SOUND.PlaySoundEffect(10);
       if Proc4_347D(X, Y, 1) then
       begin
         Hide;
@@ -285,7 +285,7 @@ begin
     begin
       Proc4_367C(4, @PReceiver395F(Self)^);
       EndeImage.Refresh;
-      SOUND.Proc20_30B6(10);
+      SOUND.PlaySoundEffect(10);
       if Proc4_347D(X, Y, 5) then
       begin
         Hide;
@@ -296,7 +296,7 @@ begin
     begin
       Proc4_367C(6, @PReceiver395F(Self)^);
       EndeImage.Refresh;
-      SOUND.Proc20_30B6(10);
+      SOUND.PlaySoundEffect(10);
       if Proc4_347D(X, Y, 7) then
       begin
         Hide;
@@ -360,7 +360,7 @@ type
 var Src, Dest: Word;
 begin
   Proc4_24A0;
-  DATEN.Proc2_2970(3);
+  DATEN.SaveAndDisableOtherWindows(3);
   Enabled := True;
   Top := (Integer(MAP.W54FE) - PSize3B5F(@Data1812[$AE])^) div 2;
   Left := (Integer(MAP.W54FC) - PSize3B5F(@Data1812[$AC])^) div 2;
@@ -392,7 +392,7 @@ type
 begin
   PObject3D05(@MAP.Pad6616[0])^.Free;
   PObject3D05(@MAP.Pad6616[4])^.Free;
-  DATEN.Proc2_29CC;
+  DATEN.RestoreWindowEnabledStates;
 end;
 
 procedure Proc4_3D30;

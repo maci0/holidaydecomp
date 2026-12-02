@@ -93,7 +93,7 @@ class OverviewInterpolationTest(unittest.TestCase):
             " procedure FormKeyDown(Sender:TObject;var Key:Word;Shift:TShiftState);end;\n"
             "implementation\nprocedure THauptschirm.FormKeyDown(Sender:TObject;var Key:Word;"
             "Shift:TShiftState);begin end;\nend.\n")
-        for unit, name in (("DATEN", "Proc2_2ADE"), ("SOUND", "Proc20_30B6")):
+        for unit, name in (("DATEN", "DeactivateModeButton"), ("SOUND", "PlaySoundEffect")):
             dependency = (ROOT / "src/main" / (unit + ".PAS")).read_text()
             declaration = next(line for line in dependency.splitlines() if line.startswith("procedure " + name + "("))
             (work / (unit + ".PAS")).write_text("unit " + unit + ";interface\nuses Classes,Controls;\n"

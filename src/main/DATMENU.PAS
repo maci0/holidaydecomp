@@ -391,49 +391,49 @@ type
       MAP.Pad6600[9] := $1;
       Proc8_05A4($1, @PByte8(Pointer(Self))^);
       TImage(POuter8(Self)^.F17C).Refresh;
-      SOUND.Proc20_30B6(8);
+      SOUND.PlaySoundEffect(8);
     end
     else if Proc8_02DA(X, Y, $12) then
     begin
       MAP.Pad6600[9] := $12;
       Proc8_05A4($11, @PByte8(Pointer(Self))^);
       TImage(POuter8(Self)^.F17C).Refresh;
-      SOUND.Proc20_30B6(8);
+      SOUND.PlaySoundEffect(8);
     end
     else if Proc8_02DA(X, Y, $14) then
     begin
       MAP.Pad6600[9] := $14;
       Proc8_05A4($13, @PByte8(Pointer(Self))^);
       TImage(POuter8(Self)^.F17C).Refresh;
-      SOUND.Proc20_30B6(8);
+      SOUND.PlaySoundEffect(8);
     end
     else if Proc8_02DA(X, Y, $10) then
     begin
       MAP.Pad6600[9] := $10;
       Proc8_05A4($F, @PByte8(Pointer(Self))^);
       TImage(POuter8(Self)^.F17C).Refresh;
-      SOUND.Proc20_30B6(8);
+      SOUND.PlaySoundEffect(8);
     end
     else if Proc8_02DA(X, Y, $9) then
     begin
       MAP.Pad6600[9] := $9;
       Proc8_05A4($8, @PByte8(Pointer(Self))^);
       TImage(POuter8(Self)^.F17C).Refresh;
-      SOUND.Proc20_30B6(8);
+      SOUND.PlaySoundEffect(8);
     end
     else if Proc8_02DA(X, Y, $B) then
     begin
       MAP.Pad6600[9] := $B;
       Proc8_05A4($A, @PByte8(Pointer(Self))^);
       TImage(POuter8(Self)^.F17C).Refresh;
-      SOUND.Proc20_30B6(8);
+      SOUND.PlaySoundEffect(8);
     end
     else if Proc8_02DA(X, Y, $E) then
     begin
       MAP.Pad6600[9] := $E;
       Proc8_05A4($D, @PByte8(Pointer(Self))^);
       TImage(POuter8(Self)^.F17C).Refresh;
-      SOUND.Proc20_30B6(8);
+      SOUND.PlaySoundEffect(8);
     end
     else if Proc8_02DA(X, Y, 2) then
     begin
@@ -482,7 +482,7 @@ type
     begin
       Proc8_04D9($1, @PByte8(Pointer(Self))^);
       TImage(POuter8(Self)^.F17C).Refresh;
-      SOUND.Proc20_30B6($A);
+      SOUND.PlaySoundEffect($A);
       if Proc8_02DA(X, Y, $1) then
       begin
         TForm(PPointer8(@MAP.Pad6600)^).Hide;
@@ -493,7 +493,7 @@ type
     begin
       Proc8_04D9($11, @PByte8(Pointer(Self))^);
       TImage(POuter8(Self)^.F17C).Refresh;
-      SOUND.Proc20_30B6($A);
+      SOUND.PlaySoundEffect($A);
       if Proc8_02DA(X, Y, $12) then
       begin
         TForm(PPointer8(@MAP.Pad6600)^).Hide;
@@ -504,7 +504,7 @@ type
     begin
       Proc8_04D9($13, @PByte8(Pointer(Self))^);
       TImage(POuter8(Self)^.F17C).Refresh;
-      SOUND.Proc20_30B6($A);
+      SOUND.PlaySoundEffect($A);
       if Proc8_02DA(X, Y, $14) then
       begin
         TForm(PPointer8(@MAP.Pad6600)^).Hide;
@@ -515,7 +515,7 @@ type
     begin
       Proc8_04D9($F, @PByte8(Pointer(Self))^);
       TImage(POuter8(Self)^.F17C).Refresh;
-      SOUND.Proc20_30B6($A);
+      SOUND.PlaySoundEffect($A);
       if Proc8_02DA(X, Y, $10) then
       begin
         TForm(PPointer8(@MAP.Pad6600)^).Hide;
@@ -526,7 +526,7 @@ type
     begin
       Proc8_04D9($8, @PByte8(Pointer(Self))^);
       TImage(POuter8(Self)^.F17C).Refresh;
-      SOUND.Proc20_30B6($A);
+      SOUND.PlaySoundEffect($A);
       if Proc8_02DA(X, Y, $9) then Proc8_0F27(PDate8(Pointer(Self))^);
       MAP.Pad6600[8] := 0;
     end
@@ -534,7 +534,7 @@ type
     begin
       Proc8_04D9($A, @PByte8(Pointer(Self))^);
       TImage(POuter8(Self)^.F17C).Refresh;
-      SOUND.Proc20_30B6($A);
+      SOUND.PlaySoundEffect($A);
       if Proc8_02DA(X, Y, $B) then Proc8_0E03(PDateText8(Pointer(Self))^);
       MAP.Pad6600[8] := 1;
     end
@@ -542,8 +542,8 @@ type
     begin
       Proc8_04D9($D, @PByte8(Pointer(Self))^);
       TImage(POuter8(Self)^.F17C).Refresh;
-      SOUND.Proc20_30B6($A);
-      if Proc8_02DA(X, Y, $E) then DATEN.Proc2_25DC;
+      SOUND.PlaySoundEffect($A);
+      if Proc8_02DA(X, Y, $E) then DATEN.ReturnToStartMenu;
     end
     else if MAP.Pad6600[9] = 2 then
       TForm(PPointer8(@MAP.Pad6600)^).ClientHeight :=
@@ -622,11 +622,11 @@ begin
  if (Integer(P.Scroll.Pad1B)<=P.Scroll.Count) and
     (Integer(P.Scroll.Pad1B)>=1) then begin
   Screen.Cursor:=-11;
-  DATEN.Proc2_26EA;
+  DATEN.RestoreMainMapScrollbarBackgrounds;
   MONITOR.Proc9_2A19(PString8(@MAP.TileAnchorA[$2C])^+
     P.Scroll.Rows^[Integer(P.Scroll.Pad1B)]+'.map');
   Screen.Cursor:=0;
-  DATEN.Proc2_26FA;
+  DATEN.RefreshGameWindowState;
   TControl(@P).BringToFront;
  end;
 end;
@@ -744,7 +744,7 @@ var SourceDC,DestDC:Word;
 begin
   SCHIRM.Proc4_24A0;
   HELP.CollapseControlHeight(TControl(@PByte8(PPointer8(@MAP.TileAnchorB[$FC])^)^));
-  DATEN.Proc2_2970(2);
+  DATEN.SaveAndDisableOtherWindows(2);
   TForm(PPointer8(@MAP.Pad6600)^).ClientWidth:=PMenuBounds8(@Data1812[$0])^[0].F04+1;
   TForm(PPointer8(@MAP.Pad6600)^).ClientHeight:=PMenuBounds8(@Data1812[$0])^[0].F06+1;
   TImage(POuter8(Self)^.F17C).Top:=0;
@@ -771,7 +771,7 @@ begin
   PScrollVmt8(@PDate8(Self)^.Scroll)^.Show(POuter8(Self)^.F17C);
   PScrollVmt8(@PBytes(Self)^[$2B4])^.Show(POuter8(Self)^.F17C);
   PScrollVmt8(@PBytes(Self)^[$3CA])^.Show(POuter8(Self)^.F17C);
-  DATEN.Proc2_2ADE(0);
+  DATEN.DeactivateModeButton(0);
   TImage(POuter8(Self)^.F17C).Refresh;
 end;
 
@@ -784,7 +784,7 @@ procedure TDateimenue.FormHide;
 begin
   SEG24.TBitmapList(PDate8(Self)^.Scroll).Destroy;
   TObject(PPointer8(@MAP.Pad6600[4])^).Free;
-  DATEN.Proc2_29CC;
+  DATEN.RestoreWindowEnabledStates;
 end;
 
 { ADDRESS: MAIN 0x0008154d }
@@ -836,7 +836,7 @@ type
           Hide;
           TForm(MAP.P6612).Show;
         end;
-      $4E: DATEN.Proc2_25DC;
+      $4E: DATEN.ReturnToStartMenu;
       $26:
         with PDate8(PPointer8(@MAP.Pad6600)^)^.Scroll do
           if Integer(Pad1B) > 1 then

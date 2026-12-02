@@ -24,16 +24,16 @@ type
   PBoard1 = ^TBoard1;
 function Proc1_05D9(A0: Byte): LongInt;
 function Proc1_062C: LongInt;
-function Proc1_0660(A0, A1: Byte): LongInt;
-function Proc1_0B0B(A0: Byte): LongInt;
-function Proc1_0C6E(A0: Byte): LongInt;
+function ComputeBuildingRepairCost(A0, A1: Byte): LongInt;
+function ComputeActorPropertyValue(A0: Byte): LongInt;
+function ComputeActorNetWorth(A0: Byte): LongInt;
 procedure Proc1_1B4B;
 procedure DispatchAccountingTick;
-procedure Proc1_539F(var A0: File);
-procedure Proc1_54C0(var A0: File);
-procedure Proc1_55EE;
-procedure Proc1_57DC;
-procedure Proc1_582F;
+procedure ReadAccountingStateFromFile(var A0: File);
+procedure WriteAccountingStateToFile(var A0: File);
+procedure LoadAccountingTablesFromFile;
+procedure InitializeAccountingTables;
+procedure FreeAccountingTables;
 
 
 implementation
@@ -43,7 +43,7 @@ uses DATEN, GFX, INFOBOXU, DATMENU, KOMPASS, DARSTELL, LADEN, HIGHSCOR, SCHLUSS,
 
 {$F-}
 { ADDRESS: MAIN 0x00010002 }
-function Proc1_0002(A0: Byte): Boolean;
+function IsActorBankrupt(A0: Byte): Boolean;
 type
   TState1 = packed record
     Pad: array[0..$7E]of Byte;
@@ -59,18 +59,18 @@ var
   Balance: TBalance1 absolute Pad64C2;
 begin
   if State^.Flags[A0] <> 0 then
-    Proc1_0002 := False
+    IsActorBankrupt := False
   else if A0 = 1 then
-    Proc1_0002 := (Proc1_0C6E(A0) < -Balance.Value)
+    IsActorBankrupt := (ComputeActorNetWorth(A0) < -Balance.Value)
       and (GetFinanceAccountValue($5E, PFinanceWindowStateView(@G6F04^)) < 0)
   else
-    Proc1_0002 := Proc1_0C6E(A0) < -Balance.Value;
+    IsActorBankrupt := ComputeActorNetWorth(A0) < -Balance.Value;
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x000100a2 }
-function Proc1_00A2(A0: Byte): LongInt;
+function SumActorKind109Value(A0: Byte): LongInt;
 type
   PNode1 = ^TNode1;
   TNode1 = packed record
@@ -96,7 +96,7 @@ begin
         Total := Total + Value0C;
     Cursor := Cursor^.Next;
   end;
-  Proc1_00A2 := Total;
+  SumActorKind109Value := Total;
 end;
 {$F+}
 
@@ -134,7 +134,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000101d2 }
-function Proc1_01D2: LongInt;
+function ComputeWeightedRegionScore: LongInt;
 type
   PNode1 = ^TNode1;
   TNode1 = packed record
@@ -162,13 +162,13 @@ begin
     end;
     Cursor := Cursor^.Next;
   end;
-  Proc1_01D2 := (Weighted + CountTotal div 2) div CountTotal;
+  ComputeWeightedRegionScore := (Weighted + CountTotal div 2) div CountTotal;
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x00010297 }
-function Proc1_0297: Boolean;
+function HasPlayerWonScenario: Boolean;
 type
   TState1 = packed record
     Pad: array[0..$7F]of Byte;
@@ -182,7 +182,7 @@ var
 begin
   case ShortInt(DATEN.Pair006E[0]) of
     0: B := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2056;
-    1: B := Proc1_0C6E(1) >= 50000000;
+    1: B := ComputeActorNetWorth(1) >= 50000000;
     2: B := SumRecentFinanceHistory(1, PRecord1(@G6F04^)^) >= 120000;
     3: B := (State^.Flags[0] = 0)
          and (State^.Flags[1] <> 0)
@@ -193,19 +193,19 @@ begin
          and (State^.Flags[6] <> 0)
          and (State^.Flags[7] <> 0);
     4: B := Proc1_0134(1) >= 4000;
-    5: B := Proc1_00A2(1) >= 4000;
+    5: B := SumActorKind109Value(1) >= 4000;
     6: B := (SumRecentFinanceHistory(1, PRecord1(@G6F04^)^) >= 12000)
-         and (Proc1_01D2 > 70);
+         and (ComputeWeightedRegionScore > 70);
     7: B := (Integer(GetCalendarYear(@PCalendarFieldsView(GameCalendar)^)) >= 2001)
-         or (Proc1_0C6E(1) >= 1000000);
+         or (ComputeActorNetWorth(1) >= 1000000);
   end;
-  Proc1_0297 := B;
+  HasPlayerWonScenario := B;
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x0001042b }
-function Proc1_042B: Boolean;
+function HasPlayerLostScenario: Boolean;
 type
   TState1 = packed record
     Pad: array[0..$7F]of Byte;
@@ -218,7 +218,7 @@ var
 begin
   case ShortInt(DATEN.Pair006E[0]) of
     0: begin
-         B := Proc1_0002(1);
+         B := IsActorBankrupt(1);
          if B then State^.Done := 1;
        end;
     1: B := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2017;
@@ -228,30 +228,31 @@ begin
     5: B := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2007;
     6: B := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2017;
     7: begin
-         B := Proc1_0002(1);
+         B := IsActorBankrupt(1);
          if B then State^.Done := 1;
        end;
   end;
-  Proc1_042B := B;
+  HasPlayerLostScenario := B;
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x00010512 }
-procedure Proc1_0512;
+procedure CheckScenarioOutcome;
 type
   PLong1=^LongInt;
   PPointer1=^Pointer;
   TTitle1=string[7];PTitle1=^TTitle1;
 begin
   if DATEN.Pair0070[1]=0 then
-    if Proc1_0297 then
+    if HasPlayerWonScenario then
     begin
       DATEN.Pair0070[1]:=1;
       if (DATEN.Pair006E[1]=0) and (DATEN.Pair0070[0]=0) then
       begin
-        PLong1(@DATEN.Pair0068[0])^:=DATEN.Proc2_0FAA(1);
-        HIGHSCOR.Proc8_1BDF(PTitle1(@DATEN.Data0A00[2])^,DateToStr(Date),GFX.FormatScaledInteger(Proc1_0C6E(1)),
+        PLong1(@DATEN.Pair0068[0])^:=DATEN.ComputePlayerRatingScore(1);
+        HIGHSCOR.Proc8_1BDF(PTitle1(@DATEN.Data0A00[2])^,DateToStr(Date),
+          GFX.FormatScaledInteger(ComputeActorNetWorth(1)),
           PLong1(@DATEN.Pair0068[0])^,@MAP.G6EE0^);
         DATEN.Pair0068[4]:=1;
       end
@@ -262,7 +263,7 @@ begin
       end;
       SCHLUSS.Proc13_1016(SCHLUSS.PMovieState13(PPointer1(@MAP.Pad1751[4])^)^);
     end
-    else if Proc1_042B then
+    else if HasPlayerLostScenario then
     begin
       DATEN.Pair0070[1]:=0;
       PLong1(@DATEN.Pair0068[0])^:=0;
@@ -296,13 +297,13 @@ end;
 function Proc1_062C: LongInt;
 begin
   if DATEN.Pair0070[2] <> 0 then
-    Proc1_062C := Proc1_0B0B(1) div 120
+    Proc1_062C := ComputeActorPropertyValue(1) div 120
   else
     Proc1_062C := 0;
 end;
 
 { ADDRESS: MAIN 0x00010660 }
-function Proc1_0660(A0, A1: Byte): LongInt;
+function ComputeBuildingRepairCost(A0, A1: Byte): LongInt;
 type
   TFactor1 = packed record
     Value: LongInt;
@@ -313,23 +314,23 @@ type
 var
   Rate: LongInt absolute Pad64C2;
 begin
-  Proc1_0660 := (PFactors1(G736E)^[A0].Value * ((127 - Integer(A1)) * Rate)) div 1000;
+  ComputeBuildingRepairCost := (PFactors1(G736E)^[A0].Value * ((127 - Integer(A1)) * Rate)) div 1000;
 end;
 
 {$F-}
 { ADDRESS: MAIN 0x000106b6 }
-function Proc1_06B6(A0, A1: LongInt): Byte;
+function ComputeClampedHalfPercentRatio(A0, A1: LongInt): Byte;
 begin
   if A1 > 0 then
-    Proc1_06B6 := MinInt32(100, MaxInt32(0, (A0 * 50) div A1))
+    ComputeClampedHalfPercentRatio := MinInt32(100, MaxInt32(0, (A0 * 50) div A1))
   else
-    Proc1_06B6 := 0;
+    ComputeClampedHalfPercentRatio := 0;
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x00010709 }
-function Proc1_0709(A0: Byte; A1: ShortInt): LongInt;
+function InterpolateCategoryTargetValue(A0: Byte; A1: ShortInt): LongInt;
 type
   TInterpolation1 = packed record
     Pad: array[0..$13] of Byte;
@@ -338,32 +339,32 @@ type
 var
   State: TInterpolation1 absolute MapShift22;
 begin
-  Proc1_0709 := (LongInt(A0) * (State.Upper[A1] - State.Lower[A1])) div 100
+  InterpolateCategoryTargetValue := (LongInt(A0) * (State.Upper[A1] - State.Lower[A1])) div 100
     + State.Lower[A1];
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x00010776 }
-function Proc1_0776(N: LongInt; A0, A1: Byte): Byte;
+function ComputeCategoryValueRatioScore(N: LongInt; A0, A1: Byte): Byte;
 var
   U, T: LongInt;
 begin
-  T := Proc1_0709(A0, A1);
+  T := InterpolateCategoryTargetValue(A0, A1);
   if N > 0 then
     U := (T * 50) div N
   else
     U := 100;
   if U >= 50 then
-    Proc1_0776 := MinInt32(100, MaxInt32(0, U))
+    ComputeCategoryValueRatioScore := MinInt32(100, MaxInt32(0, U))
   else
-    Proc1_0776 := MinInt32(100, MaxInt32(0, (U - 25) * 2));
+    ComputeCategoryValueRatioScore := MinInt32(100, MaxInt32(0, (U - 25) * 2));
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x00010829 }
-function Proc1_0829(A0: Byte): LongInt;
+function InterpolateBaseTargetValue(A0: Byte): LongInt;
 type
   TAccounting1 = packed record
     Pad: array[0..$07] of Byte;
@@ -374,33 +375,33 @@ type
 var
   State: TAccounting1 absolute MapShift22;
 begin
-  Proc1_0829 := (LongInt(A0) * State.Rate) div 100 + State.Base;
+  InterpolateBaseTargetValue := (LongInt(A0) * State.Rate) div 100 + State.Base;
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x00010863 }
-function Proc1_0863(N: LongInt; B: Byte): Byte;
+function ComputeBaseValueRatioScore(N: LongInt; B: Byte): Byte;
 var
   U, T: LongInt;
 begin
   if N = 0 then
-    Proc1_0863 := 100
+    ComputeBaseValueRatioScore := 100
   else
   begin
-    T := Proc1_0829(B);
+    T := InterpolateBaseTargetValue(B);
     U := (T * 50) div N;
     if U >= 50 then
-      Proc1_0863 := MinInt32(100, MaxInt32(0, U))
+      ComputeBaseValueRatioScore := MinInt32(100, MaxInt32(0, U))
     else
-      Proc1_0863 := MinInt32(100, MaxInt32(0, (U - 25) * 2));
+      ComputeBaseValueRatioScore := MinInt32(100, MaxInt32(0, (U - 25) * 2));
   end;
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x00010907 }
-function Proc1_0907(A0: LongInt; A1: ShortInt): Byte;
+function QuantizeCategoryValueBand(A0: LongInt; A1: ShortInt): Byte;
 type
   TInterpolation1 = packed record
     Pad: array[0..$13] of Byte;
@@ -409,14 +410,14 @@ type
 var
   State: TInterpolation1 absolute MapShift22;
 begin
-  Proc1_0907 := MinInt32(9, MaxInt32(0,
+  QuantizeCategoryValueBand := MinInt32(9, MaxInt32(0,
     ((A0 - State.Lower[A1]) * 10) div State.Upper[A1] - State.Lower[A1]));
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x0001097f }
-function Proc1_097F(A0: LongInt): Byte;
+function QuantizeBaseValueBand(A0: LongInt): Byte;
 type
   TAccounting1 = packed record
     Pad: array[0..$07] of Byte;
@@ -427,13 +428,13 @@ type
 var
   State: TAccounting1 absolute MapShift22;
 begin
-  Proc1_097F := MinInt32(9, MaxInt32(0, ((A0 - State.Base) * 10) div State.Rate));
+  QuantizeBaseValueBand := MinInt32(9, MaxInt32(0, ((A0 - State.Base) * 10) div State.Rate));
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x000109c8 }
-procedure Proc1_09C8(P: PBoard1);
+procedure ClearAccountingBoardTail(P: PBoard1);
 var
   I: Byte;
   J: ShortInt;
@@ -454,7 +455,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00010a56 }
-function Proc1_0A56(A0: Pointer): LongInt;
+function ComputeBuildingCurrentValue(A0: Pointer): LongInt;
 type
   TInput1 = packed record
     K, B1: Byte;
@@ -478,14 +479,14 @@ type
 begin
   with PInput1(A0)^ do
     if PDivisors1(G7372)^[K].Value > 0 then
-      Proc1_0A56 := (PFactors1(G736E)^[K].Value * B1) div PDivisors1(G7372)^[K].Value
+      ComputeBuildingCurrentValue := (PFactors1(G736E)^[K].Value * B1) div PDivisors1(G7372)^[K].Value
     else
-      Proc1_0A56 := (PFactors1(G736E)^[K].Value * B7) div 127;
+      ComputeBuildingCurrentValue := (PFactors1(G736E)^[K].Value * B7) div 127;
 end;
 {$F+}
 
 { ADDRESS: MAIN 0x00010b0b }
-function Proc1_0B0B(A0: Byte): LongInt;
+function ComputeActorPropertyValue(A0: Byte): LongInt;
 type
   PNode1 = ^TNode1;
   TNode1 = packed record
@@ -523,7 +524,7 @@ begin
   begin
     with CursorA^ do
       if G5514^[X, Y] = A0 then
-        Total := Proc1_0A56(CursorA) + Total;
+        Total := ComputeBuildingCurrentValue(CursorA) + Total;
     CursorA := CursorA^.Next;
   end;
   CursorB := HeadB;
@@ -531,7 +532,7 @@ begin
   begin
     with CursorB^ do
       if G5514^[X, Y] = A0 then
-        Total := Proc1_0A56(CursorB) + Total;
+        Total := ComputeBuildingCurrentValue(CursorB) + Total;
     CursorB := CursorB^.Next;
   end;
   CursorC := HeadC;
@@ -542,30 +543,30 @@ begin
         Total := PFactors1(G736E)^[K7].Value + Total;
     CursorC := CursorC^.Next;
   end;
-  Proc1_0B0B := Total;
+  ComputeActorPropertyValue := Total;
 end;
 
 { ADDRESS: MAIN 0x00010c6e }
-function Proc1_0C6E(A0: Byte): LongInt;
+function ComputeActorNetWorth(A0: Byte): LongInt;
 var
   Base, Delta: LongInt;
 begin
-  Base := ClampNonNegative(Proc1_0B0B(A0));
+  Base := ClampNonNegative(ComputeActorPropertyValue(A0));
   Delta := Proc15_0191(A0) - SEG15.Proc15_057A(A0);
   if Delta > 0 then
   begin
     if (MaxLongInt - Delta - Base) < 0 then
-      Proc1_0C6E := MaxLongInt
+      ComputeActorNetWorth := MaxLongInt
     else
-      Proc1_0C6E := Base + Delta;
+      ComputeActorNetWorth := Base + Delta;
   end
   else
-    Proc1_0C6E := Base + Delta;
+    ComputeActorNetWorth := Base + Delta;
 end;
 
 {$F-}
 { ADDRESS: MAIN 0x00010d10 }
-function Proc1_0D10(A0: LongInt; A1: ShortInt): LongInt;
+function NormalizeScorePercent(A0: LongInt; A1: ShortInt): LongInt;
 type
   TValues1 = array[0..0] of LongInt;
   PValues1 = ^TValues1;
@@ -577,9 +578,9 @@ var
   Bounds: TBounds1 absolute Pad0D94;
 begin
   if (Bounds.PercentLower^[A1] = 0) and (Bounds.PercentUpper^[A1] = 100) then
-    Proc1_0D10 := MaxInt32(0, MinInt32(100, A0))
+    NormalizeScorePercent := MaxInt32(0, MinInt32(100, A0))
   else
-    Proc1_0D10 := MaxInt32(0, MinInt32(100,
+    NormalizeScorePercent := MaxInt32(0, MinInt32(100,
       ((A0 - Bounds.PercentLower^[A1]) * 100)
       div (Bounds.PercentUpper^[A1] - Bounds.PercentLower^[A1])));
 end;
@@ -587,7 +588,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00010de9 }
-function Proc1_0DE9(A0, A1: LongInt; A2: ShortInt): LongInt;
+function ApplyWeightedScoreFactor(A0, A1: LongInt; A2: ShortInt): LongInt;
 type
   TValues1 = array[0..0] of LongInt;
   PValues1 = ^TValues1;
@@ -598,7 +599,7 @@ type
 var
   Bounds: TBounds1 absolute Pad0D94;
 begin
-  Proc1_0DE9 := MaxInt32(0, MinInt32(100,
+  ApplyWeightedScoreFactor := MaxInt32(0, MinInt32(100,
     (((Bounds.Upper^[A2] - Bounds.Lower^[A2]) * A0)
       + ((Bounds.Lower^[A2] * A0 * A1) div 50)) div Bounds.Upper^[A2]));
 end;
@@ -606,7 +607,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00010ea1 }
-function Proc1_0EA1(A0, A1: LongInt; A2: ShortInt): LongInt;
+function BlendTowardTargetScore(A0, A1: LongInt; A2: ShortInt): LongInt;
 type
   TValues1 = array[0..0] of LongInt;
   PValues1 = ^TValues1;
@@ -617,7 +618,7 @@ type
 var
   Bounds: TBounds1 absolute Pad0D94;
 begin
-  Proc1_0EA1 := MaxInt32(0, MinInt32(100,
+  BlendTowardTargetScore := MaxInt32(0, MinInt32(100,
     A0 + (((A1 - A0) * Bounds.Lower^[A2] + (Bounds.Upper^[A2] div 2))
       div Bounds.Upper^[A2])));
 end;
@@ -625,7 +626,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00010f37 }
-procedure Proc1_0F37(A0:Pointer);
+procedure UpdateRegionCompositeScores(A0:Pointer);
 type
   TStructure1=packed record
     Kind:Byte;
@@ -713,19 +714,19 @@ begin
         if Denominator.Cells[I]>0 then PercentF:=Numerator.Cells[I] div Denominator.Cells[I]
         else PercentF:=50;
       if Amount22>0 then
-        Percent4:=Proc1_0DE9(
-Proc1_0DE9(
-Proc1_0DE9(
-Proc1_0DE9(
-Proc1_0DE9(
-Proc1_0DE9(
-Proc1_0DE9(Proc1_0DE9(50,Percent3,24),Proc1_0D10(PercentF,25),25),
- Proc1_0D10((D6*50) div Amount22,26),26),
- Proc1_0D10((D2*50) div Amount22,27),27),
- Proc1_0D10((DA*50) div Amount22,28),28),
- Proc1_0D10((E2*50) div Amount22,29),29),
- Proc1_0D10((E6*50) div Amount22,30),30),
- Proc1_0D10((EA*50) div Amount22,31),31)
+        Percent4:=ApplyWeightedScoreFactor(
+ApplyWeightedScoreFactor(
+ApplyWeightedScoreFactor(
+ApplyWeightedScoreFactor(
+ApplyWeightedScoreFactor(
+ApplyWeightedScoreFactor(
+ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(50,Percent3,24),NormalizeScorePercent(PercentF,25),25),
+ NormalizeScorePercent((D6*50) div Amount22,26),26),
+ NormalizeScorePercent((D2*50) div Amount22,27),27),
+ NormalizeScorePercent((DA*50) div Amount22,28),28),
+ NormalizeScorePercent((E2*50) div Amount22,29),29),
+ NormalizeScorePercent((E6*50) div Amount22,30),30),
+ NormalizeScorePercent((EA*50) div Amount22,31),31)
       else Percent4:=Percent3;
       if Amount22>0 then
       begin
@@ -736,13 +737,13 @@ Proc1_0DE9(Proc1_0DE9(50,Percent3,24),Proc1_0D10(PercentF,25),25),
         end;
         for I:=0 to 9 do
           if Amounts26[I]>0 then
-            Percents5[I]:=Proc1_0DE9(
-Proc1_0DE9(
-Proc1_0DE9(
-Proc1_0DE9(50,Proc1_0D10(Percents10[I],32),32),
- Proc1_0D10((Rows[0].Cells[I]*50) div Amounts26[I],33),33),
- Proc1_0D10((Rows[1].Cells[I]*50) div Amounts26[I],34),34),
- Proc1_0D10((Rows[2].Cells[I]*50) div Amounts26[I],35),35)
+            Percents5[I]:=ApplyWeightedScoreFactor(
+ApplyWeightedScoreFactor(
+ApplyWeightedScoreFactor(
+ApplyWeightedScoreFactor(50,NormalizeScorePercent(Percents10[I],32),32),
+ NormalizeScorePercent((Rows[0].Cells[I]*50) div Amounts26[I],33),33),
+ NormalizeScorePercent((Rows[1].Cells[I]*50) div Amounts26[I],34),34),
+ NormalizeScorePercent((Rows[2].Cells[I]*50) div Amounts26[I],35),35)
           else Percents5[I]:=50;
       end
       else
@@ -944,7 +945,7 @@ begin
   with State^ do
     if Proc1_1848(Y5, X3, Point) then
     begin
-      Proc2_11CD(TPair1(Point).HighWord, TPair1(Point).LowWord, G5514^[X3,Y5]);
+      SetTileKind36(TPair1(Point).HighWord, TPair1(Point).LowWord, G5514^[X3,Y5]);
       Inc(Count);
       Pairs[Count] := Point;
     end;
@@ -966,7 +967,7 @@ var
 begin
   with State^ do
   begin
-    Proc2_122F(Pairs[Count]);
+    ClearMiddleTileAtPosition(Pairs[Count]);
     Dec(Count);
   end;
 end;
@@ -995,7 +996,7 @@ begin
     with Pairs[Random(Count) + 1] do
     begin
       G5510^[LowWord, HighWord] := Random(PRange1(Sel10Board)^.Value240);
-      Proc10_21F9(LowWord, HighWord, 1, 1);
+      RedrawMapRect(LowWord, HighWord, 1, 1);
     end;
 end;
 {$F+}
@@ -1061,7 +1062,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00011bf7 }
-procedure Proc1_1BF7(A0:Word);
+procedure RunAccountingPhase(A0:Word);
 type
   PState1=^TState1;PNodeA1=^TNodeA1;PNodeB1=^TNodeB1;
   PRefA1=^TRefA1;PRefB1=^TRefB1;
@@ -1177,7 +1178,8 @@ begin
           while G.RefA<>nil do
           begin
             with G.RefA^.Data^ do
-              Boards[0].Full.Mid[Proc1_097F(N12)]:=Boards[0].Full.Mid[Proc1_097F(N12)]+PKinds1(G7372)^[N00].V6;
+              Boards[0].Full.Mid[QuantizeBaseValueBand(N12)]:=Boards[0].Full.Mid[QuantizeBaseValueBand(N12)]
+                +PKinds1(G7372)^[N00].V6;
             G.RefA:=G.RefA^.Next;
           end;
           for G.I:=0 to 9 do Boards[0].Full.Head:=Boards[0].Full.Head+Boards[0].Full.Mid[G.I];
@@ -1189,7 +1191,7 @@ begin
       G.CurrentState:=RootState;
       while G.CurrentState<>nil do
       begin
-        with G.CurrentState^ do Proc1_0F37(G.CurrentState);
+        with G.CurrentState^ do UpdateRegionCompositeScores(G.CurrentState);
         G.CurrentState:=G.CurrentState^.Next;
       end;
     end;
@@ -1206,9 +1208,9 @@ begin
       while G.CurrentA<>nil do
       begin
         with G.CurrentA^ do
-          N01:=Proc1_0DE9(Proc1_0DE9(Proc1_0DE9(PKinds1(G7372)^[N00].V8,
-            Proc1_0D10(LongInt(N07),0),0),Proc1_0D10(LongInt(N02),1),1),
-            Proc1_0D10(LongInt(GetCoarseMapValue(NX,NY)),2),2);
+          N01:=ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(PKinds1(G7372)^[N00].V8,
+            NormalizeScorePercent(LongInt(N07),0),0),NormalizeScorePercent(LongInt(N02),1),1),
+            NormalizeScorePercent(LongInt(GetCoarseMapValue(NX,NY)),2),2);
         G.CurrentA:=G.CurrentA^.Next;
       end;
     end;
@@ -1216,7 +1218,7 @@ begin
       G.CurrentA:=RootA;
       while G.CurrentA<>nil do
       begin
-        with G.CurrentA^ do N16:=Proc1_0863(N12,N01);
+        with G.CurrentA^ do N16:=ComputeBaseValueRatioScore(N12,N01);
         G.CurrentA:=G.CurrentA^.Next;
       end;
     end;
@@ -1231,14 +1233,15 @@ begin
           begin
             with G.RefA^.Data^ do
             begin
-              G.AccA:=Proc1_0DE9(
-      Proc1_0DE9(
-      Proc1_0DE9(
-      Proc1_0DE9(Proc1_0DE9(50,LongInt(S04),3),LongInt(S05[Proc1_097F(N12)]),4),
-       Proc1_0D10(LongInt(PPlayerStats1(G6F24)^.Rates[G5514^[NX,NY]]),5),5),
-       Proc1_0D10(LongInt(PPlayerStats1(G6F24)^.Counts[G5514^[NX,NY]]),6),6),
-       Proc1_0D10(LongInt(PPolicy1(PolicyRoot.Value)^.V19A),7),7);
-              G.AccB:=Proc1_0DE9(Proc1_0DE9(LongInt(Byte(DATEN.G004C)),G.AccA,9),LongInt(N16),8);
+              G.AccA:=ApplyWeightedScoreFactor(
+      ApplyWeightedScoreFactor(
+      ApplyWeightedScoreFactor(
+      ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(50,LongInt(S04),3),LongInt(S05[QuantizeBaseValueBand(N12)]),4),
+       NormalizeScorePercent(LongInt(PPlayerStats1(G6F24)^.Rates[G5514^[NX,NY]]),5),5),
+       NormalizeScorePercent(LongInt(PPlayerStats1(G6F24)^.Counts[G5514^[NX,NY]]),6),6),
+       NormalizeScorePercent(LongInt(PPolicy1(PolicyRoot.Value)^.V19A),7),7);
+              G.AccB:=ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(LongInt(Byte(DATEN.G004C)),G.AccA,9),
+                LongInt(N16),8);
               N0C:=MinInt32(PKinds1(G7372)^[N00].V6,
                 (PKinds1(G7372)^[N00].V6*G.AccB+50) div 100);
             end;
@@ -1356,7 +1359,7 @@ begin
             UEMAP2.RefreshOverviewMode4Area(NX,NY,PDescs1(Sel10Board)^[N00].Width+NX-1,
               PDescs1(Sel10Board)^[N00].Height+NY-1,@PViewport1(G723A)^);
             if DATEN.Pair0058[1]<>0 then
-              DARSTELL.Proc10_264D(NX,NY,PDescs1(Sel10Board)^[N00].Width+NX-1,
+              DARSTELL.RedrawMapBetweenPoints(NX,NY,PDescs1(Sel10Board)^[N00].Width+NX-1,
                 PDescs1(Sel10Board)^[N00].Height+NY-1);
           end;
         end;
@@ -1388,7 +1391,7 @@ begin
           begin
             with G.RefA^.Data^ do
             begin
-              G.Group:=Proc1_097F(N12);
+              G.Group:=QuantizeBaseValueBand(N12);
               G.CurrentState^.Boards[1].Full.Mid[G.Group]:=G.CurrentState^.Boards[1].Full.Mid[G.Group]+N10;
             end;
             G.RefA:=G.RefA^.Next;
@@ -1460,9 +1463,9 @@ begin
       while G.CurrentB<>nil do
       begin
         with G.CurrentB^ do
-          N01:=Proc1_0DE9(Proc1_0DE9(Proc1_0DE9(PKinds1(G7372)^[N00].V8,
-            Proc1_0D10(LongInt(N07),10),10),Proc1_0D10(LongInt(N02),11),11),
-            Proc1_0D10(LongInt(GetCoarseMapValue(NX,NY)),12),12);
+          N01:=ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(PKinds1(G7372)^[N00].V8,
+            NormalizeScorePercent(LongInt(N07),10),10),NormalizeScorePercent(LongInt(N02),11),11),
+            NormalizeScorePercent(LongInt(GetCoarseMapValue(NX,NY)),12),12);
         G.CurrentB:=G.CurrentB^.Next;
       end;
     end;
@@ -1472,9 +1475,10 @@ begin
       begin
         with G.CurrentB^ do
         begin
-          N1A:=Proc1_0776((N16*100) div (LongInt(PKinds1(G7372)^[N00].V6)*30),N01,
+          N1A:=ComputeCategoryValueRatioScore((N16*100) div (LongInt(PKinds1(G7372)^[N00].V6)*30),N01,
             ShortInt(DATEN.GetTileStatisticsCategory(N00)));
-          N14:=Proc1_0907((N16*100) div (LongInt(PKinds1(G7372)^[N00].V6)*30),ShortInt(DATEN.GetTileStatisticsCategory(N00)));
+          N14:=QuantizeCategoryValueBand((N16*100) div (LongInt(PKinds1(G7372)^[N00].V6)*30),
+            ShortInt(DATEN.GetTileStatisticsCategory(N00)));
         end;
         G.CurrentB:=G.CurrentB^.Next;
       end;
@@ -1485,7 +1489,7 @@ begin
       begin
         with G.CurrentState^ do
         begin
-          Proc1_09C8(@Boards[0]);
+          ClearAccountingBoardTail(@Boards[0]);
           G.RefB:=S35C;
           while G.RefB<>nil do
           begin
@@ -1517,26 +1521,27 @@ begin
           begin
             with G.RefB^.Data^ do
             begin
-              if DATEN.ClassCategories[PKinds1(G7372)^[N00].Category]=1 then G.AccA:=Proc1_0DE9(
-      Proc1_0DE9(
-      Proc1_0DE9(
-      Proc1_0DE9(
-      Proc1_0DE9(50,Proc1_0D10(LongInt(Proc1_06B6(Boards[2].Full.Head,
+              if DATEN.ClassCategories[PKinds1(G7372)^[N00].Category]=1 then G.AccA:=ApplyWeightedScoreFactor(
+      ApplyWeightedScoreFactor(
+      ApplyWeightedScoreFactor(
+      ApplyWeightedScoreFactor(
+      ApplyWeightedScoreFactor(50,NormalizeScorePercent(LongInt(ComputeClampedHalfPercentRatio(Boards[2].Full.Head,
         Boards[0].Full.Rows[ShortInt(DATEN.GetTileStatisticsCategory(N00))].Pair)),13),13),
-       Proc1_0D10(LongInt(Proc1_06B6(Boards[2].Full.Mid[N14],
+       NormalizeScorePercent(LongInt(ComputeClampedHalfPercentRatio(Boards[2].Full.Mid[N14],
         Boards[0].Full.Rows[ShortInt(DATEN.GetTileStatisticsCategory(N00))].Cells[N14])),14),14),
-       Proc1_0D10(LongInt(PPlayerStats1(G6F24)^.Rates[G5514^[NX,NY]]),15),15),
-       Proc1_0D10(LongInt(PPlayerStats1(G6F24)^.Counts[G5514^[NX,NY]]),16),16),
-       Proc1_0D10(LongInt(PPolicy1(PolicyRoot.Value)^.V19A),17),17)
-              else G.AccA:=Proc1_0DE9(
-      Proc1_0DE9(
-      Proc1_0DE9(
-      Proc1_0DE9(50,Proc1_0D10(LongInt(Proc1_06B6(Boards[2].Full.Head,
+       NormalizeScorePercent(LongInt(PPlayerStats1(G6F24)^.Rates[G5514^[NX,NY]]),15),15),
+       NormalizeScorePercent(LongInt(PPlayerStats1(G6F24)^.Counts[G5514^[NX,NY]]),16),16),
+       NormalizeScorePercent(LongInt(PPolicy1(PolicyRoot.Value)^.V19A),17),17)
+              else G.AccA:=ApplyWeightedScoreFactor(
+      ApplyWeightedScoreFactor(
+      ApplyWeightedScoreFactor(
+      ApplyWeightedScoreFactor(50,NormalizeScorePercent(LongInt(ComputeClampedHalfPercentRatio(Boards[2].Full.Head,
         Boards[0].Full.Tail[ShortInt(DATEN.GetTileStatisticsCategory(N00))])),18),18),
-       Proc1_0D10(LongInt(PPlayerStats1(G6F24)^.Rates[G5514^[NX,NY]]),19),19),
-       Proc1_0D10(LongInt(PPlayerStats1(G6F24)^.Counts[G5514^[NX,NY]]),20),20),
-       Proc1_0D10(LongInt(PPolicy1(PolicyRoot.Value)^.V19A),21),21);
-              G.AccB:=Proc1_0DE9(Proc1_0DE9(LongInt(Byte(DATEN.G004C)),LongInt(N1A),22),G.AccA,23);
+       NormalizeScorePercent(LongInt(PPlayerStats1(G6F24)^.Rates[G5514^[NX,NY]]),19),19),
+       NormalizeScorePercent(LongInt(PPlayerStats1(G6F24)^.Counts[G5514^[NX,NY]]),20),20),
+       NormalizeScorePercent(LongInt(PPolicy1(PolicyRoot.Value)^.V19A),21),21);
+              G.AccB:=ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(LongInt(Byte(DATEN.G004C)),
+                LongInt(N1A),22),G.AccA,23);
               N10:=MinInt32(PKinds1(G7372)^[N00].V6,
                 (PKinds1(G7372)^[N00].V6*G.AccB+50) div 100);
             end;
@@ -1552,8 +1557,8 @@ begin
       begin
         with G.CurrentState^ do
         begin
-          Proc1_09C8(@Boards[2]);
-          Proc1_09C8(@Boards[3]);
+          ClearAccountingBoardTail(@Boards[2]);
+          ClearAccountingBoardTail(@Boards[3]);
         end;
         G.CurrentState:=G.CurrentState^.Next;
       end;
@@ -1703,7 +1708,7 @@ begin
             UEMAP2.RefreshOverviewMode4Area(NX,NY,PDescs1(Sel10Board)^[N00].Width+NX-1,
               PDescs1(Sel10Board)^[N00].Height+NY-1,@PViewport1(G723A)^);
             if DATEN.Pair0058[1]<>0 then
-              DARSTELL.Proc10_264D(NX,NY,PDescs1(Sel10Board)^[N00].Width+NX-1,
+              DARSTELL.RedrawMapBetweenPoints(NX,NY,PDescs1(Sel10Board)^[N00].Width+NX-1,
                 PDescs1(Sel10Board)^[N00].Height+NY-1);
           end;
         end;
@@ -1807,26 +1812,27 @@ begin
         begin
           if CountA[G.I]>0 then Smoothed[G.I]:=MaxInt32(0,MinInt32(100,(CountB[G.I]*5) div CountA[G.I]))
           else Smoothed[G.I]:=50;
-          Rates[G.I]:=Proc1_0EA1(Proc1_0EA1(LongInt(Rates[G.I]),Proc1_0D10(Averages[G.I],36),36),
+          Rates[G.I]:=BlendTowardTargetScore(BlendTowardTargetScore(LongInt(Rates[G.I]),
+            NormalizeScorePercent(Averages[G.I],36),36),
         LongInt(Smoothed[G.I]),37);
         end;
     end;
     100:begin
       for G.I:=2 to Init.Owners do
-        if Proc1_0002(Byte(G.I)) and (PPlayerStats1(G6F24)^.Issued[G.I]=0) then
+        if IsActorBankrupt(Byte(G.I)) and (PPlayerStats1(G6F24)^.Issued[G.I]=0) then
         begin
-          DATEN.Proc2_3006(10,G.I,0,(Proc1_0B0B(Byte(G.I)) div 5)*3+1000,0,W5532,W5530);
+          DATEN.ArmTimedEvent(10,G.I,0,(ComputeActorPropertyValue(Byte(G.I)) div 5)*3+1000,0,W5532,W5530);
           PPlayerStats1(G6F24)^.Issued[G.I]:=1;
         end;
       if (DATEN.Pair006E[1]=0) and (DATEN.Pair0070[0]=0) then
       begin
-        G.Temp:=Proc1_0C6E(1);
+        G.Temp:=ComputeActorNetWorth(1);
         if G.Temp>100000 then
-          if PNotices1(Notices)^[12].Status=1 then DATEN.Proc2_3006(12,1,0,100000,0,W5532,W5530)
+          if PNotices1(Notices)^[12].Status=1 then DATEN.ArmTimedEvent(12,1,0,100000,0,W5532,W5530)
           else if G.Temp>1000000 then
-            if PNotices1(Notices)^[16].Status=1 then DATEN.Proc2_3006(16,1,0,1000000,0,W5532,W5530)
+            if PNotices1(Notices)^[16].Status=1 then DATEN.ArmTimedEvent(16,1,0,1000000,0,W5532,W5530)
             else if G.Temp>10000000 then
-              if PNotices1(Notices)^[18].Status=1 then DATEN.Proc2_3006(18,1,0,10000000,0,W5532,W5530);
+              if PNotices1(Notices)^[18].Status=1 then DATEN.ArmTimedEvent(18,1,0,10000000,0,W5532,W5530);
       end;
     end;
     120:begin
@@ -1848,8 +1854,8 @@ begin
       begin
         with G.CurrentA^ do
           if G5514^[NX,NY]<>1 then
-            if PKinds1(G7372)^[N00].V6=N10 then N12:=DATEN.Proc2_1D62(N12)
-            else if N16<100 then N12:=DATEN.Proc2_1E05(N12);
+            if PKinds1(G7372)^[N00].V6=N10 then N12:=DATEN.StepFeeUp(N12)
+            else if N16<100 then N12:=DATEN.StepFeeDown(N12);
         G.CurrentA:=G.CurrentA^.Next;
       end;
     end;
@@ -1859,8 +1865,8 @@ begin
       begin
         with G.CurrentB^ do
           if G5514^[NX,NY]<>1 then
-            if N15=100 then N16:=DATEN.Proc2_1AE2(N16,N00)
-            else if N1A<100 then N16:=DATEN.Proc2_1C86(N16);
+            if N15=100 then N16:=DATEN.StepPriceUp(N16,N00)
+            else if N1A<100 then N16:=DATEN.StepPriceDown(N16);
         G.CurrentB:=G.CurrentB^.Next;
       end;
     end;
@@ -1877,7 +1883,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00014f64 }
-procedure Proc1_4F64;
+procedure RunAnnualAccountingRollover;
 type
   TAccount1=packed record
     Data:GELDMENU.TRec300;
@@ -1923,8 +1929,9 @@ begin
       begin
         if G5514^[X,Y]=1 then
         begin
-          SEG15.AdjustActorBalance(-Proc1_0660(Kind,State),G5514^[X,Y]);
-          GELDMENU.AddFinanceAccountValue($6A,-Proc1_0660(Kind,State),@GELDMENU.PFinanceWindowStateView(G6F04)^);
+          SEG15.AdjustActorBalance(-ComputeBuildingRepairCost(Kind,State),G5514^[X,Y]);
+          GELDMENU.AddFinanceAccountValue($6A,-ComputeBuildingRepairCost(Kind,State),
+            @GELDMENU.PFinanceWindowStateView(G6F04)^);
         end;
         State:=$7F;
       end;
@@ -1939,8 +1946,9 @@ begin
       begin
         if G5514^[X,Y]=1 then
         begin
-          SEG15.AdjustActorBalance(-Proc1_0660(Kind,State),G5514^[X,Y]);
-          GELDMENU.AddFinanceAccountValue($6A,-Proc1_0660(Kind,State),@GELDMENU.PFinanceWindowStateView(G6F04)^);
+          SEG15.AdjustActorBalance(-ComputeBuildingRepairCost(Kind,State),G5514^[X,Y]);
+          GELDMENU.AddFinanceAccountValue($6A,-ComputeBuildingRepairCost(Kind,State),
+            @GELDMENU.PFinanceWindowStateView(G6F04)^);
         end;
         State:=$7F;
       end;
@@ -2031,15 +2039,15 @@ begin
     if (AccountingClock.Tick>12) and (GetCalendarDay(@PCalendarFieldsView(GameCalendar)^)=1) then
     begin
       AccountingClock.Tick:=0;
-      if GetCalendarMonth(@PCalendarFieldsView(GameCalendar)^)=1 then Proc1_4F64;
+      if GetCalendarMonth(@PCalendarFieldsView(GameCalendar)^)=1 then RunAnnualAccountingRollover;
     end;
-    if (GetCalendarMonth(@PCalendarFieldsView(GameCalendar)^)=1) and (AccountingClock.Tick=5) then Proc1_0512;
-    Proc1_1BF7(Word(AccountingClock.Tick));
+    if (GetCalendarMonth(@PCalendarFieldsView(GameCalendar)^)=1) and (AccountingClock.Tick=5) then CheckScenarioOutcome;
+    RunAccountingPhase(Word(AccountingClock.Tick));
   end;
 end;
 
 { ADDRESS: MAIN 0x0001539f }
-procedure Proc1_539F(var A0: File);
+procedure ReadAccountingStateFromFile(var A0: File);
 type
   TStream1 = packed record
     Pad: array[0..$01]of Byte;
@@ -2078,7 +2086,7 @@ end;
 {$I+}
 
 { ADDRESS: MAIN 0x000154c0 }
-procedure Proc1_54C0(var A0: File);
+procedure WriteAccountingStateToFile(var A0: File);
 type
   TStream1 = packed record
     Pad: array[0..$01]of Byte;
@@ -2117,7 +2125,7 @@ end;
 {$I+}
 
 { ADDRESS: MAIN 0x000155ee }
-procedure Proc1_55EE;
+procedure LoadAccountingTablesFromFile;
 type
   TValues1 = array[0..37]of LongInt;
   PValues1 = ^TValues1;
@@ -2166,7 +2174,7 @@ end;
 {$I+}
 
 { ADDRESS: MAIN 0x000157dc }
-procedure Proc1_57DC;
+procedure InitializeAccountingTables;
 type
   TBounds1 = packed record
     Pad: array[0..$3B]of Byte;
@@ -2185,13 +2193,13 @@ begin
   GetMem(Bounds.Upper, $98);
   GetMem(Bounds.PercentLower, $98);
   GetMem(Bounds.PercentUpper, $98);
-  Proc1_55EE;
+  LoadAccountingTablesFromFile;
   Init.Flag := 0;
   Init.Total := 0;
 end;
 
 { ADDRESS: MAIN 0x0001582f }
-procedure Proc1_582F;
+procedure FreeAccountingTables;
 type
   TBounds1 = packed record
     Pad: array[0..$3B]of Byte;

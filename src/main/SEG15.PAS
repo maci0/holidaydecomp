@@ -941,7 +941,7 @@ begin
       MAP.G5510^[R, C] := Random(PCounts(MAP.Sel10Board)^[31].Count);
       MAP.G5514^[R, C] := Actor;
     end;
-  DARSTELL.Proc10_21F9(Y, X,
+  DARSTELL.RedrawMapRect(Y, X,
     GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Width,
     GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Height);
   UEMAP2.RefreshOverviewChangedArea(Y, X,
@@ -980,7 +980,7 @@ begin
  begin
   BAUMENU.Proc3_26B9(Kind,PByte(MAP.P6516)^);
   MAP.B5FBE:=$16;
-  DATEN.Proc2_2C8B;
+  DATEN.ToggleSelectedModeButton;
  end;
 end;
 
@@ -1013,7 +1013,7 @@ begin
     MAP.G5510^[I,J]:=Byte(Word(Variant+I-X)+Word(PShapes(MAP.Sel10Board)^[Kind].W6)*Word(J-Y));
    end;
   Proc15_0EDA(Byte(X),Byte(Y),Kind);
-  DARSTELL.Proc10_21F9(X,Y,PShapes(MAP.Sel10Board)^[Kind].W6,PShapes(MAP.Sel10Board)^[Kind].W8);
+  DARSTELL.RedrawMapRect(X,Y,PShapes(MAP.Sel10Board)^[Kind].W6,PShapes(MAP.Sel10Board)^[Kind].W8);
   UEMAP2.RefreshOverviewModes1To4Area(
     X,Y,PShapes(MAP.Sel10Board)^[Kind].W6,PShapes(MAP.Sel10Board)^[Kind].W8,@PByte(MAP.G723A)^);
   UBERMENU.RefreshMenu;
@@ -1113,7 +1113,7 @@ begin
     TryPlaceConstructionLine:=True;
     Proc15_2178(R1,C1,R,C);
     UEMAP2.RefreshOverviewRouteArea(R1,C1,R,C,@PByte(MAP.G723A)^);
-    DARSTELL.Proc10_264D(SmallInt(GFX.MinInt32(R1,
+    DARSTELL.RedrawMapBetweenPoints(SmallInt(GFX.MinInt32(R1,
      R)-1),
      SmallInt(GFX.MinInt32(C1,
      C)-1),
@@ -1179,7 +1179,7 @@ begin
             if (X = A1) and (Y = A0) then
             begin
               for I := 1 to Count do
-                DATEN.Proc2_122F(MAP.PLong22(@Slots[I].X)^);
+                DATEN.ClearMiddleTileAtPosition(MAP.PLong22(@Slots[I].X)^);
               Current := nil;
             end
             else
@@ -1273,7 +1273,7 @@ begin
         begin
          MAP.MapTileMid^[I,J]:=$FF;MAP.G5510^[I,J]:=0;MAP.RefreshTerrainTile(I,J);MAP.G5514^[I,J]:=0;MAP.G5518^[I,J]:=0;
         end;
-       DARSTELL.Proc10_21F9(At.X,At.Y,
+       DARSTELL.RedrawMapRect(At.X,At.Y,
          GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Width,
          GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Height);
        UEMAP2.RefreshOverviewPlacementArea(At.X,
@@ -1306,7 +1306,7 @@ begin
        GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
        ANIM.Proc17_0153(XY,Cost);
       end;
-      DARSTELL.Proc10_264D(X,Y,
+      DARSTELL.RedrawMapBetweenPoints(X,Y,
         GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Width+X-1,
         GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Height+Y-1);
       UEMAP2.RefreshOverviewPlacementArea(X,
@@ -1349,7 +1349,7 @@ begin
       end
       else MAP.RefreshTerrainTile(Byte(Pos.X),Byte(Pos.Y));
       UBERMENU.RefreshAdjacentConstructionTiles(Pos.X,Pos.Y);
-      DARSTELL.Proc10_264D(Pos.X-1,Pos.Y-1,Pos.X+1,Pos.Y+1);
+      DARSTELL.RedrawMapBetweenPoints(Pos.X-1,Pos.Y-1,Pos.X+1,Pos.Y+1);
       UEMAP2.RefreshOverviewRemovalArea(Pos.X-1,Pos.Y-1,Pos.X+1,Pos.Y+1,@PByte(MAP.G723A)^);
       ANIM.ClearInitialObjectKinds(Pos.Y,Pos.X);
      end;
@@ -1391,7 +1391,7 @@ begin
      Proc15_276F(Pos.Y,Pos.X);
      UBERMENU.RefreshAdjacentConstructionTiles(First.X,First.Y);
      UBERMENU.RefreshAdjacentConstructionTiles(R0,C0);
-     DARSTELL.Proc10_264D(SmallInt(GFX.MinInt32(First.X,R0)-1),SmallInt(GFX.MinInt32(First.Y,C0)-1),
+     DARSTELL.RedrawMapBetweenPoints(SmallInt(GFX.MinInt32(First.X,R0)-1),SmallInt(GFX.MinInt32(First.Y,C0)-1),
       SmallInt(GFX.MaxInt32(First.X,R0)+1),SmallInt(GFX.MaxInt32(First.Y,C0)+1));
      UEMAP2.RefreshOverviewRemovalArea(SmallInt(GFX.MinInt32(First.X,R0)-1),SmallInt(GFX.MinInt32(First.Y,C0)-1),
       SmallInt(GFX.MaxInt32(First.X,R0)+1),SmallInt(GFX.MaxInt32(First.Y,C0)+1),@PByte(MAP.G723A)^);

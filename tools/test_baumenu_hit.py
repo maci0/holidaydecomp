@@ -149,11 +149,11 @@ class BaumenuHitTest(unittest.TestCase):
             + "\nimplementation\n" + predicate + "\n" + draw_decl + "begin end;\n"
             + "\n".join(math) + "\nend.\n")
         sound = (ROOT / "src/main/SOUND.PAS").read_text()
-        sound_decl = next(line for line in sound.splitlines() if line.startswith("procedure Proc20_30B6("))
+        sound_decl = next(line for line in sound.splitlines() if line.startswith("procedure PlaySoundEffect("))
         (work / "SOUND.PAS").write_text("unit SOUND;{$F+}interface\n" + sound_decl
                                        + "\nimplementation\n" + sound_decl + "begin end;end.\n")
         dates = (ROOT / "src/main/DATEN.PAS").read_text()
-        mode_decl = next(line for line in dates.splitlines() if line.startswith("procedure Proc2_2BC4("))
+        mode_decl = next(line for line in dates.splitlines() if line.startswith("procedure DeactivateModeAndSelectDefault("))
         (work / "DATEN.PAS").write_text("unit DATEN;{$F+}interface\n" + mode_decl
                                        + "\nimplementation\n" + mode_decl + "begin end;end.\n")
         program = work / "PROBE.DPR"

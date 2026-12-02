@@ -11,7 +11,7 @@ class NativeTestDataTest(unittest.TestCase):
                 'fixture', {'Pred7c': 'DATEN', 'Data3C00': 'UBERMENU'})):
             self.assertEqual(native_test_data.flat_data_source(), 'fixture')
             self.assertEqual(native_test_data.flat_data_references(
-                'DATEN.Pred7c; UBERMENU.Data3C00; DATEN.Proc2_2ADE; '
+                'DATEN.Pred7c; UBERMENU.Data3C00; DATEN.DeactivateModeButton; '
                 'GFX.Pred7c; Pred7c;'),
-                'DataVal.Pred7c; DataVal.Data3C00; DATEN.Proc2_2ADE; '
+                'DataVal.Pred7c; DataVal.Data3C00; DATEN.DeactivateModeButton; '
                 'GFX.Pred7c; Pred7c;')

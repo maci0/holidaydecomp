@@ -90,12 +90,12 @@ procedure Proc20_1F65(Actor: Byte; Kind: ShortInt; Y, X: Integer);
 procedure WriteSoundEventState(var StateFile: File);
 procedure ReadSoundEventState(var StateFile: File);
 procedure SetWaveOutputVolume(A0: LongInt);
-procedure Proc20_24BC(A0, A1: Word);
-procedure Proc20_2518;
-procedure Proc20_254F;
-procedure Proc20_2577;
-procedure Proc20_2F5E;
-procedure Proc20_30B6(A0: Word);
+procedure ApplyNewsVolume(A0, A1: Word);
+procedure DeactivateWaveMixer;
+procedure ActivateWaveMixer;
+procedure ShutdownWaveMixer;
+procedure InitializeWaveMixer;
+procedure PlaySoundEffect(A0: Word);
 procedure WriteStateHook(var StateFile: file);
 procedure ReadStateHook(var StateFile: file);
 procedure ResetGlobals20;
@@ -114,9 +114,9 @@ function WaveMixActivate(Session, Active: Word): Word; far;
   external 'WAVEMIX' index 4;
 function WaveMixPlay(var P: TWaveMixPlayParams): Word; far;
   external 'WAVEMIX' index 7;
-function WaveMixFree(Session: Word; Wave: LongInt): Word; far;
+function WaveMixFreeWave(Session: Word; Wave: LongInt): Word; far;
   external 'WAVEMIX' index 10;
-function WaveMixClose(Session: Word): Word; far;
+function WaveMixCloseSession(Session: Word): Word; far;
   external 'WAVEMIX' index 11;
 function WaveMixFlushChannel(A, B, C, D: Word): Word; far;
   external 'WAVEMIX' index 8;
@@ -236,7 +236,7 @@ begin
       Percent := 0;
     end;
   end;
-  DARSTELL.Proc10_21F9(X, Y, PShapes20(Sel10Board)^[Kind].Width + X - 1,
+  DARSTELL.RedrawMapRect(X, Y, PShapes20(Sel10Board)^[Kind].Width + X - 1,
     PShapes20(Sel10Board)^[Kind].Height + Y - 1);
   UEMAP2.RefreshOverviewChangedArea(X, Y, PShapes20(Sel10Board)^[Kind].Width + X - 1,
     PShapes20(Sel10Board)^[Kind].Height + Y - 1, @PChar(G723A)^);
@@ -321,7 +321,7 @@ begin
       for I := Byte(Coord.Lo) to Byte(PShapes20(Sel10Board)^[Kind].Width + Coord.Lo - 1) do
         for J := Byte(Coord.Hi) to Byte(PShapes20(Sel10Board)^[Kind].Height + Coord.Hi - 1) do
           G5514^[I, J] := Actor;
-      DARSTELL.Proc10_21F9(Coord.Lo, Coord.Hi,
+      DARSTELL.RedrawMapRect(Coord.Lo, Coord.Hi,
         PShapes20(Sel10Board)^[Kind].Width + Coord.Lo - 1,
         PShapes20(Sel10Board)^[Kind].Height + Coord.Hi - 1);
       UEMAP2.RefreshOverviewChangedArea(Coord.Lo, Coord.Hi,
@@ -334,7 +334,7 @@ begin
     for I := Byte(Coord.Lo) to Byte(PShapes20(Sel10Board)^[MapTileMid^[Coord.Lo, Coord.Hi]].Width + Coord.Lo - 1) do
       for J := Byte(Coord.Hi) to Byte(PShapes20(Sel10Board)^[MapTileMid^[Coord.Lo, Coord.Hi]].Height + Coord.Hi - 1) do
         G5514^[I, J] := Actor;
-    DARSTELL.Proc10_21F9(Coord.Lo, Coord.Hi,
+    DARSTELL.RedrawMapRect(Coord.Lo, Coord.Hi,
       PShapes20(Sel10Board)^[MapTileMid^[Coord.Lo, Coord.Hi]].Width + Coord.Lo - 1,
       PShapes20(Sel10Board)^[MapTileMid^[Coord.Lo, Coord.Hi]].Height + Coord.Hi - 1);
     UEMAP2.RefreshOverviewChangedArea(Coord.Lo, Coord.Hi,
@@ -418,7 +418,7 @@ begin
   OutCoord := Coord;
   LastCoord := OutCoord;
   G7054 := DATEN.Pair0070[2];
-  L7050 := ABRECHNE.Proc1_0B0B(1) div 100;
+  L7050 := ABRECHNE.ComputeActorPropertyValue(1) div 100;
   GFX.ScaleCoarseMapDiamondAndRedraw(OutCoord.X, OutCoord.Y, 50, 30, 0);
 end;
 
@@ -1094,7 +1094,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x001424bc }
-procedure Proc20_24BC;
+procedure ApplyNewsVolume;
 var R: Word;
     X: LongInt;
 begin
@@ -1107,7 +1107,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00142518 }
-procedure Proc20_2518;
+procedure DeactivateWaveMixer;
 begin
   if (DATEN.Pair0060[2] <> 0) and PWaveState20(@MAP.TileAnchorB)^.Active then
   begin
@@ -1118,7 +1118,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0014254f }
-procedure Proc20_254F;
+procedure ActivateWaveMixer;
 begin
   if (DATEN.Pair0060[2] <> 0) and not PWaveState20(@MAP.TileAnchorB)^.Active then
     PWaveState20(@MAP.TileAnchorB)^.Active :=
@@ -1126,7 +1126,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00142577 }
-procedure Proc20_2577;
+procedure ShutdownWaveMixer;
 label Done;
 var
   I: Integer;
@@ -1139,16 +1139,16 @@ begin
       WaveMixCloseChannel(PWaveState20(@MAP.TileAnchorB)^.MixSession, 0, 0, 1);
       for I := 1 to 42 do
         if PWaveState20(@MAP.TileAnchorB)^.Waves[I] <> 0 then
-          WaveMixFree(PWaveState20(@MAP.TileAnchorB)^.MixSession,
+          WaveMixFreeWave(PWaveState20(@MAP.TileAnchorB)^.MixSession,
             PWaveState20(@MAP.TileAnchorB)^.Waves[I]);
-      WaveMixClose(PWaveState20(@MAP.TileAnchorB)^.MixSession);
+      WaveMixCloseSession(PWaveState20(@MAP.TileAnchorB)^.MixSession);
 Done:
   end;
 end;
 
 {$F-}
 { ADDRESS: MAIN 0x00142824 }
-function Proc20_2824(Index: Byte): string;
+function GetSoundEffectFilePath(Index: Byte): string;
 type
   { shortcut: read-only directory views; name fields when startup is recovered. }
   PDirectory20 = ^string;
@@ -1199,12 +1199,12 @@ begin
     41: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'hole-in.wav';
     42: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'disco.wav';
   end;
-  Proc20_2824 := Name;
+  GetSoundEffectFilePath := Name;
 end;
 {$F+}
 
 { ADDRESS: MAIN 0x00142f5e }
-procedure Proc20_2F5E;
+procedure InitializeWaveMixer;
 type
   TInfo20 = packed record
     Size: Word;
@@ -1245,7 +1245,7 @@ begin
     Wave.MixSession := WaveMixConfigureInit(@Config);
     for I := 1 to 42 do
     begin
-      StrPCopy(@FileName[0], Proc20_2824(Byte(I)));
+      StrPCopy(@FileName[0], GetSoundEffectFilePath(Byte(I)));
       Wave.Waves[I] := WaveMixOpenWave(Wave.MixSession, @FileName[0], 0, 0, 1);
       Loaded[I] := Wave.Waves[I] <> 0;
       PFlags20(@MAP.SwapP22A)^[I] := 0;
@@ -1257,12 +1257,12 @@ begin
       MessageBeep($FFFF);
     end;
     Wave.Active := False;
-    Proc20_254F;
+    ActivateWaveMixer;
   end;
 end;
 
 { ADDRESS: MAIN 0x001430b6 }
-procedure Proc20_30B6;
+procedure PlaySoundEffect;
 var
   P: TWaveMixPlayParams;
 begin

@@ -1040,7 +1040,7 @@ begin
     State.F19A := 4;
     WinProcs.BitBlt(Dest, 0, 0, $10, $10, Src, 0, 0, $00CC0020);
     Umschaltbild.Refresh;
-    Proc20_30B6(8);
+    PlaySoundEffect(8);
   end;
 end;
 
@@ -1064,7 +1064,7 @@ begin
     DestinationHandle := TImage(A6^.F180).Canvas.Handle;
     WinProcs.BitBlt(DestinationHandle, 0, 0, $10, $10, SourceHandle, 0, 0, $00CC0020);
     TControl(A6^.F180).Refresh;
-    Proc20_30B6($A);
+    PlaySoundEffect($A);
     A6^.F19A := 0;
   end;
 end;
@@ -1089,7 +1089,7 @@ begin
     Dest := Umschaltbild.Canvas.Handle;
     WinProcs.BitBlt(Dest, 0, 0, $10, $10, Src, 0, 0, $00CC0020);
     Umschaltbild.Refresh;
-    Proc20_30B6($A);
+    PlaySoundEffect($A);
     State.F19A := 0;
   end;
 end;
@@ -1232,7 +1232,7 @@ begin
     WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, $00CC0020);
     State.F1A6 := 1;
     NSScrollbild.Refresh;
-    SOUND.Proc20_30B6(9);
+    SOUND.PlaySoundEffect(9);
     Proc23_20F2(-5, POver23(Self)^);
     Proc23_21C7(1, @POver23(Self)^);
   end
@@ -1243,26 +1243,26 @@ begin
     WinProcs.BitBlt(Dest, 0, NSScrollbild.Height - 16, 16, 16, Src, 0, 0, $00CC0020);
     State.F1A7 := 1;
     NSScrollbild.Refresh;
-    SOUND.Proc20_30B6(9);
+    SOUND.PlaySoundEffect(9);
     Proc23_20F2(5, POver23(Self)^);
     Proc23_21C7(4, @POver23(Self)^);
   end
   else if Y < Proc23_1E96(POver23(Self)^) then
   begin
     Proc23_20F2(-30, POver23(Self)^);
-    SOUND.Proc20_30B6(9);
+    SOUND.PlaySoundEffect(9);
     Proc23_21C7(2, @POver23(Self)^);
   end
   else if Y > Proc23_1E96(POver23(Self)^) + 15 then
   begin
     Proc23_20F2(30, POver23(Self)^);
-    SOUND.Proc20_30B6(9);
+    SOUND.PlaySoundEffect(9);
     Proc23_21C7(3, @POver23(Self)^);
   end
   else
   begin
     State.F1BE := Y - Proc23_1E96(POver23(Self)^);
-    SOUND.Proc20_30B6(9);
+    SOUND.PlaySoundEffect(9);
     State.F1A5 := 1;
   end;
 end;
@@ -1469,7 +1469,7 @@ begin
     WinProcs.BitBlt(DestinationHandle, 0, 0, $10, $10, SourceHandle, 0, 0, $00CC0020);
     POver23(Self)^.F19A := $0C;
     TControl(POver23(Self)^.F188).Refresh;
-    Proc20_30B6(9);
+    PlaySoundEffect(9);
     Proc23_2869(-5, POver23(Self)^);
     StartOverviewHorizontalScroll(1, @POver23(Self)^);
   end
@@ -1481,7 +1481,7 @@ begin
       POver23(Self)^.F20E^[POver23(Self)^.F213, 14].W0, 0, $10, $10, SourceHandle, 0, 0, $00CC0020);
     POver23(Self)^.F19A := $0E;
     TControl(POver23(Self)^.F188).Refresh;
-    Proc20_30B6(9);
+    PlaySoundEffect(9);
     Proc23_2869(5, POver23(Self)^);
     StartOverviewHorizontalScroll(4, @POver23(Self)^);
   end
@@ -1490,46 +1490,46 @@ begin
     if X < Proc23_25CB(POver23(Self)^) then
     begin
       Proc23_2869(-$1E, POver23(Self)^);
-      Proc20_30B6(9);
+      PlaySoundEffect(9);
       StartOverviewHorizontalScroll(2, @POver23(Self)^);
     end
     else if X > Proc23_25CB(POver23(Self)^) + 15 then
     begin
       Proc23_2869($1E, POver23(Self)^);
-      Proc20_30B6(9);
+      PlaySoundEffect(9);
       StartOverviewHorizontalScroll(3, @POver23(Self)^);
     end
     else
     begin
       POver23(Self)^.F1BC := X - Proc23_25CB(POver23(Self)^);
-      Proc20_30B6(9);
+      PlaySoundEffect(9);
       POver23(Self)^.F19A := $0D;
     end;
   end
   else if Proc23_02E9(X, Y, $10, POver23(Self)^) <> 0 then
   begin
     POver23(Self)^.F19A := $10;
-    Proc20_30B6(9);
+    PlaySoundEffect(9);
   end
   else if Proc23_02E9(X, Y, $11, POver23(Self)^) <> 0 then
   begin
     POver23(Self)^.F19A := $11;
-    Proc20_30B6(9);
+    PlaySoundEffect(9);
   end
   else if Proc23_02E9(X, Y, $12, POver23(Self)^) <> 0 then
   begin
     POver23(Self)^.F19A := $12;
-    Proc20_30B6(9);
+    PlaySoundEffect(9);
   end
   else if Proc23_02E9(X, Y, $13, POver23(Self)^) <> 0 then
   begin
     POver23(Self)^.F19A := $13;
-    Proc20_30B6(9);
+    PlaySoundEffect(9);
   end
   else if Proc23_02E9(X, Y, $14, POver23(Self)^) <> 0 then
   begin
     POver23(Self)^.F19A := $14;
-    Proc20_30B6(9);
+    PlaySoundEffect(9);
   end
   else if Proc23_02E9(X, Y, $15, POver23(Self)^) <> 0 then
   begin
@@ -1546,7 +1546,7 @@ begin
     Proc23_3EEE(POver23(Self)^);
     POver23(Self)^.F19A := $15;
     TControl(POver23(Self)^.F188).Refresh;
-    Proc20_30B6(8);
+    PlaySoundEffect(8);
   end;
 end;
 
@@ -1601,7 +1601,7 @@ begin
       Proc23_31F8(A6^.F188, $15, A6^.F1FE, A6^);
     Proc23_3EEE(A6^);
     TControl(A6^.F188).Refresh;
-    Proc20_30B6($A);
+    PlaySoundEffect($A);
     if Proc23_02E9(A4, A5, A6^.F19A, A6^) <> 0 then
       Proc23_3F7F(A6^);
   end;
@@ -1641,7 +1641,7 @@ begin
         Proc23_31F8(Menubild, 21, State.F1FE, POver23(Self)^);
       Proc23_3EEE(POver23(Self)^);
       Menubild.Refresh;
-      SOUND.Proc20_30B6(10);
+      SOUND.PlaySoundEffect(10);
       if Proc23_02E9(X, Y, State.F19A, POver23(Self)^) <> 0 then
         Proc23_3F7F(POver23(Self)^);
     end;
@@ -1857,7 +1857,7 @@ begin
       Dest := Ueberschriftbild.Canvas.Handle;
       WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, $00CC0020);
       Ueberschriftbild.Refresh;
-      SOUND.Proc20_30B6(8);
+      SOUND.PlaySoundEffect(8);
     end;
   end
   else if Integer(State.F20E^[State.F213, 3].W0) <= X then
@@ -1872,7 +1872,7 @@ begin
       Dest := Ueberschriftbild.Canvas.Handle;
       WinProcs.BitBlt(Dest, State.F20E^[State.F213, 3].W0, 0, 16, 16, Src, 0, 0, $00CC0020);
       Ueberschriftbild.Refresh;
-      SOUND.Proc20_30B6(8);
+      SOUND.PlaySoundEffect(8);
     end;
   end
   else
@@ -1913,7 +1913,7 @@ begin
   begin
     Proc23_31F8(Ueberschriftbild, 2, State.F1DE, POver23(Self)^);
     Ueberschriftbild.Refresh;
-    Proc20_30B6($A);
+    PlaySoundEffect($A);
     if Proc23_02E9(X, Y, 2, POver23(Self)^) <> 0 then
       Proc23_3F7F(POver23(Self)^);
   end
@@ -1924,7 +1924,7 @@ begin
     else
       Proc23_31F8(Ueberschriftbild, 3, State.F1DE, POver23(Self)^);
     Ueberschriftbild.Refresh;
-    Proc20_30B6($A);
+    PlaySoundEffect($A);
     if Proc23_02E9(X, Y, 3, POver23(Self)^) <> 0 then
     begin
       if State.F213 = 0 then State.F213 := 1 else State.F213 := 0;
@@ -1968,9 +1968,9 @@ end;
 { ADDRESS: MAIN 0x00173f7f }
 procedure Proc23_3F7F;
 begin
-  Proc20_30B6($E);
+  PlaySoundEffect($E);
   TUebersichtsmap2(@Obj).Height := 0;
-  DATEN.Proc2_2ADE(5);
+  DATEN.DeactivateModeButton(5);
   TControl(@MAP.P6532^).BringToFront;
 end;
 
@@ -2008,7 +2008,7 @@ begin
   Proc23_1E25(Window);
   Proc23_3EEE(Window);
   TControl(@Window).Height := Window.F20E^[Window.F213, 0].W3 + 1;
-  Proc20_30B6($D);
+  PlaySoundEffect($D);
 end;
 
 { ADDRESS: MAIN 0x001741ad }

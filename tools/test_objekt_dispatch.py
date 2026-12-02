@@ -46,7 +46,7 @@ class ObjektDispatchTest(unittest.TestCase):
             "Proc17_000C(0);Proc17_2DF2(0);Proc17_6CBA(0);Proc17_6EE7(0);Proc17_75DE(0);\n"
             "Proc0_3E0D(0,0);Proc0_3E8D(0,0);Proc0_3D54(0,0,0);\n"
             "Proc19_0002(0);Proc19_0217(0,0);Proc19_02C3(0,0);Proc19_0357(0,0);Proc19_04F9(0);Proc19_0497(0);\n"
-            "SOUND.Proc20_30B6(0);R:=Random(5);end;\nend.\n")
+            "SOUND.PlaySoundEffect(0);R:=Random(5);end;\nend.\n")
         maps = (ROOT / "src/main/MAP.PAS").read_text()
         start = maps.index("  TSlotF17 = packed record")
         slot_type = maps[start:maps.index("\n  end;", start) + 7]
@@ -70,7 +70,7 @@ class ObjektDispatchTest(unittest.TestCase):
                                           + "\nvar Pred7c:ShortInt absolute PredPair;\n" + "\n".join(aliases)
                                           + "\nimplementation\nend.\n")
         sound = (ROOT / "src/main/SOUND.PAS").read_text()
-        declaration = next(line for line in sound.splitlines() if line.startswith("procedure Proc20_30B6("))
+        declaration = next(line for line in sound.splitlines() if line.startswith("procedure PlaySoundEffect("))
         (work / "SOUND.PAS").write_text("unit SOUND;{$F+}interface\n" + declaration
                                        + "\nimplementation\n" + declaration + "begin end;\nend.\n")
         arguments = ["MAP." + name for name in names]

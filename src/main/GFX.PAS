@@ -1216,7 +1216,7 @@ procedure ShowStatusMessage;
 begin
   DATEN.G009A := $14;
   DrawStatusText(PMessageSlots6(MAP.G734A)^[MessageIndex]);
-  SOUND.Proc20_30B6($C);
+  SOUND.PlaySoundEffect($C);
 end;
 
 { ADDRESS: MAIN 0x0006235a }
@@ -1234,7 +1234,7 @@ begin
       DATEN.G009A := $14;
       DrawStatusText(PTileMessages6(MAP.G7366)^[Kind] + ' ' +
         PMessageSlots6(MAP.G734A)^[30]);
-      SOUND.Proc20_30B6($C);
+      SOUND.PlaySoundEffect($C);
     end;
   end
   else
@@ -1685,10 +1685,10 @@ type
 begin
   Screen.Cursor := -13;
   MAP.W6056 := 22;
-  DATEN.Proc2_2FA9;
+  DATEN.ResetModeButtonStates;
   MAP.GameCalendar := New(PNativeCalendarState, Initialize);
   WASNUN.Proc8_376E(55, @PByte6(MAP.G71F2[15])^);
-  ABRECHNE.Proc1_57DC;
+  ABRECHNE.InitializeAccountingTables;
   WASNUN.Proc8_376E(57, @PByte6(MAP.G71F2[15])^);
   ANIM.Proc17_868C;
   WASNUN.Proc8_376E(60, @PByte6(MAP.G71F2[15])^);
@@ -1712,9 +1712,9 @@ begin
   WASNUN.Proc8_376E(82, @PByte6(MAP.G71F2[15])^);
   GELDMENU.InitializeFinanceWindow(PByte6(PPtr6(@MAP.G6F04)^)^);
   WASNUN.Proc8_376E(85, @PByte6(MAP.G71F2[15])^);
-  DATEN.Proc2_3AB4;
+  DATEN.AllocateAndLoadTimedEvents;
   WASNUN.Proc8_376E(90, @PByte6(MAP.G71F2[15])^);
-  DARSTELL.Proc10_2D4C;
+  DARSTELL.AllocateAndLoadRenderTables;
   WASNUN.Proc8_376E(92, @PByte6(MAP.G71F2[15])^);
   SOUND.Proc20_0F6C;
   WASNUN.Proc8_376E(94, @PByte6(MAP.G71F2[15])^);
@@ -1734,13 +1734,13 @@ procedure InitializeGameResources;
 begin
   Randomize;
   DUMMY.Proc0_3C01(G6624^);
-  DATEN.Proc2_064A;
+  DATEN.InitializeEconomyAndWindowTable;
   InitializeMapDataGrids;
   AllocateMapLayers;
   InitializeGameDataTables;
   InitializeIsometricCoordinateGrid;
   InitializeFontResources;
-  SOUND.Proc20_2F5E;
+  SOUND.InitializeWaveMixer;
   ENDE.Proc4_3EA6;
 end;
 
@@ -1750,10 +1750,10 @@ begin
   ReleaseGameDataTables;
   ReleaseMapDataGrids;
   ReleaseMapLayers;
-  DATEN.Proc2_0765;
+  DATEN.FreeEconomyModelBuffers;
   STATEIO.Proc0_1E9B;
   ReleaseFontResources;
-  SOUND.Proc20_2577;
+  SOUND.ShutdownWaveMixer;
   ENDE.Proc4_3F02;
   DUMMY.Proc0_3CEC(G6624^);
 end;
@@ -1795,10 +1795,10 @@ begin
   INFOBOXU.Proc7_2302(TForm(@PByte6(MAP.P65FC)^));
   BAUMENU.Proc3_3814;
   GELDMENU.ReleaseFinanceWindowResources(GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
-  ABRECHNE.Proc1_582F;
-  DATEN.Proc2_3E75;
+  ABRECHNE.FreeAccountingTables;
+  DATEN.FreeTimedEventsTable;
   SOUND.Proc20_0FEC;
-  DARSTELL.Proc10_2DF8;
+  DARSTELL.FreeRenderTables;
   HELP.Proc8_3DB1(@DATMENU.TBlk8(PPtr6(@MAP.TileAnchorB[$FC])^^));
   HIGHSCOR.Proc8_315C(@PByte6(MAP.G6EE0)^);
   KOMPASS.ReleaseCompassWindowResources(MAP.G6620^);

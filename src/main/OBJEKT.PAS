@@ -737,7 +737,7 @@ begin
                (Proc0_3D54(0, Frame.X, Frame.Y) = 255) then
             begin
               if Proc17_000C(PCoordinateSlots19(Slots)^[A0].Coordinate) <> 0 then
-                SOUND.Proc20_30B6(1);
+                SOUND.PlaySoundEffect(1);
               MapTile1^[PSlots19(Slots)^[A0].W0, PSlots19(Slots)^[A0].W1] := 255;
               PSlots19(Slots)^[A0].W1 := Frame.X;
               PSlots19(Slots)^[A0].W0 := Frame.Y;
@@ -815,7 +815,7 @@ begin
     29:
     begin
         if (Proc17_000C(PCoordinateSlots19(Slots)^[A0].Coordinate) <> 0) and (PSlots19(Slots)^[A0].W18 = 0) then
-        SOUND.Proc20_30B6(7);
+        SOUND.PlaySoundEffect(7);
       Inc(PSlots19(Slots)^[A0].W18);
 
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
@@ -977,7 +977,7 @@ begin
                 PSlots19(Slots)^[A0].W18 := 100;
                 PSlots19(Slots)^[A0].W4 := Proc19_0002(A0);
               if Proc17_000C(PCoordinateSlots19(Slots)^[A0].Coordinate) <> 0 then
-                  SOUND.Proc20_30B6(35);
+                  SOUND.PlaySoundEffect(35);
               end;
               if (PSlots19(Slots)^[A0].W0 = PSlots19(Slots)^[A0].W22)
         and (PSlots19(Slots)^[A0].W1 = PSlots19(Slots)^[A0].W24) then
@@ -1036,7 +1036,7 @@ begin
         end;
       end;
       0: begin
-              if Proc17_000C(PCoordinateSlots19(Slots)^[A0].Coordinate) <> 0 then SOUND.Proc20_30B6(29);
+              if Proc17_000C(PCoordinateSlots19(Slots)^[A0].Coordinate) <> 0 then SOUND.PlaySoundEffect(29);
         if PSlots19(Slots)^[A0].W26 < 220 then
           PSlots19(Slots)^[A0].W26 := PSlots19(Slots)^[A0].W26 + 3
         else
@@ -1384,7 +1384,7 @@ begin
       Inc(PSlots19(Slots)^[A0].W18);
       if PSlots19(Slots)^[A0].W18 = 9 then
           if Proc17_000C(PCoordinateSlots19(Slots)^[A0].Coordinate) <> 0 then
-        SOUND.Proc20_30B6(41);
+        SOUND.PlaySoundEffect(41);
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
         Proc17_2DF2(A0)
       else
@@ -1398,7 +1398,7 @@ begin
       Inc(PSlots19(Slots)^[A0].W18);
       if PSlots19(Slots)^[A0].W18 = 9 then
           if Proc17_000C(PCoordinateSlots19(Slots)^[A0].Coordinate) <> 0 then
-        SOUND.Proc20_30B6(41);
+        SOUND.PlaySoundEffect(41);
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
         Proc17_2DF2(A0)
       else
@@ -1412,7 +1412,7 @@ begin
       Inc(PSlots19(Slots)^[A0].W18);
       if PSlots19(Slots)^[A0].W18 = 9 then
           if Proc17_000C(PCoordinateSlots19(Slots)^[A0].Coordinate) <> 0 then
-        SOUND.Proc20_30B6(41);
+        SOUND.PlaySoundEffect(41);
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
         Proc17_2DF2(A0)
       else
@@ -1426,7 +1426,7 @@ begin
       Inc(PSlots19(Slots)^[A0].W18);
       if PSlots19(Slots)^[A0].W18 = 9 then
           if Proc17_000C(PCoordinateSlots19(Slots)^[A0].Coordinate) <> 0 then
-        SOUND.Proc20_30B6(41);
+        SOUND.PlaySoundEffect(41);
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
         Proc17_2DF2(A0)
       else
@@ -1440,7 +1440,7 @@ begin
       Inc(PSlots19(Slots)^[A0].W18);
       if PSlots19(Slots)^[A0].W18 = 9 then
           if Proc17_000C(PCoordinateSlots19(Slots)^[A0].Coordinate) <> 0 then
-        SOUND.Proc20_30B6(41);
+        SOUND.PlaySoundEffect(41);
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
         Proc17_2DF2(A0)
       else
@@ -1454,7 +1454,7 @@ begin
       Inc(PSlots19(Slots)^[A0].W18);
       if PSlots19(Slots)^[A0].W18 = 9 then
           if Proc17_000C(PCoordinateSlots19(Slots)^[A0].Coordinate) <> 0 then
-        SOUND.Proc20_30B6(41);
+        SOUND.PlaySoundEffect(41);
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
         Proc17_2DF2(A0)
       else
