@@ -12,14 +12,17 @@ class Seg15ViewTest(unittest.TestCase):
         text = (ROOT / "src/main/SEG15.PAS").read_text()
         owner = (ROOT / "src/main/MAP.PAS").read_text()
         backing = int(re.search(r"Pad6F30: array\[0\.\.(\d+)\]", owner)[1]) + 1
-        for name, address in (("014C", 0x6F8C), ("0172", 0x6F8C),
-                              ("057A", 0x6F4C), ("05A0", 0x6F6C)):
+        for name, address, view, field in (
+                ("014C", 0x6F8C, "TActorClassZeroCountView", "Counts"),
+                ("0172", 0x6F8C, "TActorClassZeroCountView", "Counts"),
+                ("057A", 0x6F4C, "TActorLoanBalanceView", "Balances"),
+                ("05A0", 0x6F6C, "TActorLoanChargeView", "Charges")):
             with self.subTest(name=name):
                 symbol = load_metadata(ROOT)["MAIN", 0xF0000 + int(name, 16)]["symbol"]
                 pattern = (rf"(?:function|procedure) {re.escape(symbol)}[^\n]+;\ntype\s+"
-                           r"TValues = packed record\s+"
+                           rf"{re.escape(view)} = packed record\s+"
                            r"Opaque: array\[0\.\.\$([0-9A-F]+)\] of Byte;\s+"
-                           r"Values: array\[(\d+)\.\.(\d+)\] of LongInt;")
+                           rf"{re.escape(field)}: array\[(\d+)\.\.(\d+)\] of LongInt;")
                 match = re.search(pattern, text)
                 self.assertIsNotNone(match)
                 prefix, lower, upper = int(match[1], 16) + 1, int(match[2]), int(match[3])

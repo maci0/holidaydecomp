@@ -203,3 +203,9 @@ words. MidiVolumeBits and DragPreviewEndCoordBits retain pointer-typed numeric
 storage rather than implying heap ownership. A fresh compiler map confirms all
 47 reviewed data names at their existing DS offsets; the raw and packaged
 executable hashes remain unchanged.
+
+Private finance views distinguish actor balances, calculated loan charges,
+loan-charge factors and class-zero counts. Actor-status arrays name only the
+class-specific totals and disabled flags established by their users; other
+score fields remain unresolved. Initial-finance names preserve the existing
+difficulty branches, absolute storage views and actor index ranges.

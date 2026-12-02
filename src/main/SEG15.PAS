@@ -13,13 +13,13 @@ uses Classes;
 type
   TConstructionPoint = packed record X,Y:SmallInt;end;
 procedure TriggerPhaseScheduledNodeEvents(FramePhase: SmallInt);
-function GetActorClassZeroCount(A0: Byte): LongInt;
-procedure SetActorClassZeroCount(A0: LongInt; A1: Byte);
+function GetActorClassZeroCount(Actor: Byte): LongInt;
+procedure SetActorClassZeroCount(Count: LongInt; Actor: Byte);
 function GetActorBalance(Actor: Byte): LongInt;
 procedure AdjustActorBalance(Amount: LongInt; Actor: Byte);
 procedure SetActorLoanBalance(Amount: LongInt; Actor: Byte);
-function GetActorLoanBalance(A0: Byte): LongInt;
-function GetActorLoanInterestCharge(A0: Byte): LongInt;
+function GetActorLoanBalance(Actor: Byte): LongInt;
+function GetActorLoanInterestCharge(Actor: Byte): LongInt;
 procedure TryTakeActorLoan(Amount: LongInt; Actor: Byte);
 procedure TryRepayActorLoan(Amount: LongInt; Actor: Byte);
 function ComputeCompositeSineWave(A0: LongInt): Byte;
@@ -91,29 +91,29 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000f014c }
-function GetActorClassZeroCount(A0: Byte): LongInt;
+function GetActorClassZeroCount(Actor: Byte): LongInt;
 type
-  TValues = packed record
+  TActorClassZeroCountView = packed record
     Opaque: array[0..$5B] of Byte;
-    Values: array[0..8] of LongInt;
+    Counts: array[0..8] of LongInt;
   end;
 var
-  Storage: TValues absolute MAP.Pad6F30;
+  ClassZeroCounts: TActorClassZeroCountView absolute MAP.Pad6F30;
 begin
-  GetActorClassZeroCount := Storage.Values[A0];
+  GetActorClassZeroCount := ClassZeroCounts.Counts[Actor];
 end;
 
 { ADDRESS: MAIN 0x000f0172 }
-procedure SetActorClassZeroCount(A0: LongInt; A1: Byte);
+procedure SetActorClassZeroCount(Count: LongInt; Actor: Byte);
 type
-  TValues = packed record
+  TActorClassZeroCountView = packed record
     Opaque: array[0..$5B] of Byte;
-    Values: array[0..8] of LongInt;
+    Counts: array[0..8] of LongInt;
   end;
 var
-  Storage: TValues absolute MAP.Pad6F30;
+  ClassZeroCounts: TActorClassZeroCountView absolute MAP.Pad6F30;
 begin
-  Storage.Values[A1] := A0;
+  ClassZeroCounts.Counts[Actor] := Count;
 end;
 
 { ADDRESS: MAIN 0x000f0191 }
@@ -175,111 +175,111 @@ end;
 { ADDRESS: MAIN 0x000f0466 }
 procedure SetActorLoanBalance(Amount: LongInt; Actor: Byte);
 type
-  TInput = packed record
+  TActorLoanBalanceView = packed record
     Opaque: array[0..$1B] of Byte;
-    Values: array[0..8] of LongInt;
+    Balances: array[0..8] of LongInt;
   end;
-  TOutput = packed record
+  TActorLoanChargeView = packed record
     Opaque: array[0..$3B] of Byte;
-    Values: array[0..8] of LongInt;
+    Charges: array[0..8] of LongInt;
   end;
-  TParameters = packed record
+  TLoanChargeParametersView = packed record
     Opaque: array[0..$0F] of Byte;
-    Rate: LongInt;
+    LoanChargeFactor: LongInt;
   end;
 var
-  Input: TInput absolute MAP.Pad6F30;
-  Output: TOutput absolute MAP.Pad6F30;
-  Parameters: TParameters absolute MAP.Pad64C2;
+  Loans: TActorLoanBalanceView absolute MAP.Pad6F30;
+  LoanCharges: TActorLoanChargeView absolute MAP.Pad6F30;
+  LoanParameters: TLoanChargeParametersView absolute MAP.Pad64C2;
 begin
-  Input.Values[Actor] := Amount;
-  Output.Values[Actor] := ((Input.Values[Actor] div 24) * Parameters.Rate) div 50;
+  Loans.Balances[Actor] := Amount;
+  LoanCharges.Charges[Actor] := ((Loans.Balances[Actor] div 24) * LoanParameters.LoanChargeFactor) div 50;
 end;
 
 {$F-}
 { ADDRESS: MAIN 0x000f04ce }
 procedure AdjustActorLoanBalance(Amount: LongInt; Actor: Byte);
 type
-  TInput = packed record
+  TActorLoanBalanceView = packed record
     Opaque: array[0..$1B] of Byte;
-    Values: array[0..8] of LongInt;
+    Balances: array[0..8] of LongInt;
   end;
-  TOutput = packed record
+  TActorLoanChargeView = packed record
     Opaque: array[0..$3B] of Byte;
-    Values: array[0..8] of LongInt;
+    Charges: array[0..8] of LongInt;
   end;
-  TParameters = packed record
+  TLoanChargeParametersView = packed record
     Opaque: array[0..$0F] of Byte;
-    Rate: LongInt;
+    LoanChargeFactor: LongInt;
   end;
 var
-  Input: TInput absolute MAP.Pad6F30;
-  Output: TOutput absolute MAP.Pad6F30;
-  Parameters: TParameters absolute MAP.Pad64C2;
+  Loans: TActorLoanBalanceView absolute MAP.Pad6F30;
+  LoanCharges: TActorLoanChargeView absolute MAP.Pad6F30;
+  LoanParameters: TLoanChargeParametersView absolute MAP.Pad64C2;
 begin
-  Input.Values[Actor] := Input.Values[Actor] + Amount;
-  if Input.Values[Actor] < 0 then
-    Input.Values[Actor] := 0;
-  Output.Values[Actor] := ((Input.Values[Actor] div 24) * Parameters.Rate) div 50;
+  Loans.Balances[Actor] := Loans.Balances[Actor] + Amount;
+  if Loans.Balances[Actor] < 0 then
+    Loans.Balances[Actor] := 0;
+  LoanCharges.Charges[Actor] := ((Loans.Balances[Actor] div 24) * LoanParameters.LoanChargeFactor) div 50;
 end;
 {$F+}
 
 { ADDRESS: MAIN 0x000f057a }
-function GetActorLoanBalance(A0: Byte): LongInt;
+function GetActorLoanBalance(Actor: Byte): LongInt;
 type
-  TValues = packed record
+  TActorLoanBalanceView = packed record
     Opaque: array[0..$1B] of Byte;
-    Values: array[0..8] of LongInt;
+    Balances: array[0..8] of LongInt;
   end;
 var
-  Storage: TValues absolute MAP.Pad6F30;
+  Loans: TActorLoanBalanceView absolute MAP.Pad6F30;
 begin
-  GetActorLoanBalance := Storage.Values[A0];
+  GetActorLoanBalance := Loans.Balances[Actor];
 end;
 
 { ADDRESS: MAIN 0x000f05a0 }
-function GetActorLoanInterestCharge(A0: Byte): LongInt;
+function GetActorLoanInterestCharge(Actor: Byte): LongInt;
 type
-  TValues = packed record
+  TActorLoanChargeView = packed record
     Opaque: array[0..$3B] of Byte;
-    Values: array[0..8] of LongInt;
+    Charges: array[0..8] of LongInt;
   end;
 var
-  Storage: TValues absolute MAP.Pad6F30;
+  LoanCharges: TActorLoanChargeView absolute MAP.Pad6F30;
 begin
-  GetActorLoanInterestCharge := Storage.Values[A0];
+  GetActorLoanInterestCharge := LoanCharges.Charges[Actor];
 end;
 
 { ADDRESS: MAIN 0x000f05c6 }
 procedure TryTakeActorLoan(Amount: LongInt; Actor: Byte);
 type
-  TLimit = packed record
+  TLoanLimitView = packed record
     Opaque: array[0..$0B] of Byte;
-    Value: LongInt;
+    LoanLimit: LongInt;
   end;
 var
-  Limit: TLimit absolute MAP.Pad64C2;
-  Flags: array[1..8] of Byte absolute MAP.G6F28;
+  LoanParameters: TLoanLimitView absolute MAP.Pad64C2;
+  LoanRequestFlags: array[1..8] of Byte absolute MAP.G6F28;
 begin
-  if Limit.Value - Amount >= GetActorLoanBalance(Actor) then
+  if LoanParameters.LoanLimit - Amount >= GetActorLoanBalance(Actor) then
   begin
     AdjustActorBalance(Amount, Actor);
     AdjustActorLoanBalance(Amount, Actor);
   end
   else
-    Flags[Actor] := 1;
+    LoanRequestFlags[Actor] := 1;
 end;
 
 { ADDRESS: MAIN 0x000f061b }
 procedure TryRepayActorLoan(Amount: LongInt; Actor: Byte);
 var
-  Flags: array[1..8] of Byte absolute MAP.G6F28;
+  LoanRequestFlags: array[1..8] of Byte absolute MAP.G6F28;
 begin
   if (GetActorBalance(Actor) >= Amount) and (GetActorLoanBalance(Actor) > 0) then
   begin
     AdjustActorBalance(-Amount, Actor);
     AdjustActorLoanBalance(-Amount, Actor);
-    Flags[Actor] := 0;
+    LoanRequestFlags[Actor] := 0;
   end;
 end;
 
@@ -408,31 +408,31 @@ end;
 { ADDRESS: MAIN 0x000f0918 }
 procedure AllocateActorStatusTable;
 type
-  PState = ^TState;
-  TState = packed record
+  PActorStatusTableView = ^TActorStatusTableView;
+  TActorStatusTableView = packed record
     Kinds: array[1..8] of Byte;
     A: array[1..8] of LongInt;
     B, C, D: array[1..8] of Byte;
-    E, F: array[1..8] of LongInt;
-    G: array[1..8] of Boolean;
+    ClassZeroValueTotals, ClassOneOrTwoValueTotals: array[1..8] of LongInt;
+    ActorDisabled: array[1..8] of Boolean;
   end;
 var
-  State: PState absolute MAP.G6F24;
-  I: Integer;
+  ActorStatus: PActorStatusTableView absolute MAP.G6F24;
+  ActorIndex: Integer;
 begin
-  GetMem(State, $88);
-  with State^ do
+  GetMem(ActorStatus, $88);
+  with ActorStatus^ do
   begin
-    for I := 1 to 8 do
+    for ActorIndex := 1 to 8 do
     begin
-      D[I] := 50;
-      C[I] := 50;
-      Kinds[I] := 7;
-      B[I] := 50;
-      A[I] := 50;
-      E[I] := 0;
-      F[I] := 0;
-      G[I] := DATEN.Data1400[$79] < I;
+      D[ActorIndex] := 50;
+      C[ActorIndex] := 50;
+      Kinds[ActorIndex] := 7;
+      B[ActorIndex] := 50;
+      A[ActorIndex] := 50;
+      ClassZeroValueTotals[ActorIndex] := 0;
+      ClassOneOrTwoValueTotals[ActorIndex] := 0;
+      ActorDisabled[ActorIndex] := DATEN.Data1400[$79] < ActorIndex;
     end;
     Kinds[1] := 0;
   end;
@@ -1411,50 +1411,50 @@ end;
 { ADDRESS: MAIN 0x000f3271 }
 procedure InitializeFinanceAndRegionState;
 type
-  TParameters = packed record
+  TInitialFinanceView = packed record
     Opaque: array[0..11] of Byte;
-    Limit, Rate, Funds: LongInt;
+    LoanLimit, LoanChargeFactor, InitialFunds: LongInt;
   end;
   TBalances = array[1..8] of LongInt;
-  TFlags = array[1..8] of Byte;
+  TLoanRequestFlagArray = array[1..8] of Byte;
 var
-  Parameters: TParameters absolute MAP.Pad64C2;
+  FinanceParameters: TInitialFinanceView absolute MAP.Pad64C2;
   Balances: TBalances absolute MAP.Pad6F30;
-  Flags: TFlags absolute MAP.G6F28;
-  Mode: Word absolute DATEN.Data0000_008C;
-  I:Word;
+  LoanRequestFlags: TLoanRequestFlagArray absolute MAP.G6F28;
+  Difficulty: Word absolute DATEN.Data0000_008C;
+  ActorIndex:Word;
 begin
- for I:=2 to 8 do
+ for ActorIndex:=2 to 8 do
  begin
-  Balances[I]:=Parameters.Funds;
-  SetActorLoanBalance(Parameters.Funds,Byte(I));
+  Balances[ActorIndex]:=FinanceParameters.InitialFunds;
+  SetActorLoanBalance(FinanceParameters.InitialFunds,Byte(ActorIndex));
  end;
- case Mode of
+ case Difficulty of
   0:begin
-   Parameters.Limit:=Parameters.Limit*2;
-   Parameters.Funds:=Parameters.Limit div 2;
+   FinanceParameters.LoanLimit:=FinanceParameters.LoanLimit*2;
+   FinanceParameters.InitialFunds:=FinanceParameters.LoanLimit div 2;
    DATEN.Pair0060[5]:=0;
    DATEN.PadData1200_00CA[$72]:=1;
   end;
   1:begin
-   Parameters.Limit:=Parameters.Limit;
-   Parameters.Funds:=Parameters.Limit div 2;
+   FinanceParameters.LoanLimit:=FinanceParameters.LoanLimit;
+   FinanceParameters.InitialFunds:=FinanceParameters.LoanLimit div 2;
    DATEN.Pair0060[5]:=1;
    DATEN.PadData1200_00CA[$72]:=0;
   end;
   2:begin
-   Parameters.Limit:=Parameters.Limit div 2;
-   Parameters.Funds:=Parameters.Limit div 2;
+   FinanceParameters.LoanLimit:=FinanceParameters.LoanLimit div 2;
+   FinanceParameters.InitialFunds:=FinanceParameters.LoanLimit div 2;
    DATEN.Pair0060[5]:=1;
    DATEN.PadData1200_00CA[$72]:=0;
   end;
  end;
- Balances[1]:=Parameters.Funds;
- SetActorLoanBalance(Parameters.Funds,1);
- for I:=1 to 8 do
+ Balances[1]:=FinanceParameters.InitialFunds;
+ SetActorLoanBalance(FinanceParameters.InitialFunds,1);
+ for ActorIndex:=1 to 8 do
  begin
-  SetActorClassZeroCount(0,Byte(I));
-  Flags[I]:=0;
+  SetActorClassZeroCount(0,Byte(ActorIndex));
+  LoanRequestFlags[ActorIndex]:=0;
  end;
  RandomizeSineWaveDivisors;
  SCHLUSS.Proc13_19D0;
