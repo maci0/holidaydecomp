@@ -230,8 +230,8 @@ procedure Proc4_3D05(A0, A1, A2, A3: Word);
 procedure Proc4_3D30(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc4_3EA6;
 procedure Proc4_3F02;
-procedure Proc4_3F47(A0, A1: Word);
-procedure Proc4_3F4E(A0, A1: Word);
+procedure WriteStateHook(var StateFile: file);
+procedure ReadStateHook(var StateFile: file);
 
 
 type
@@ -1363,12 +1363,12 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00043f47 }
-procedure Proc4_3F47;
+procedure WriteStateHook;
 begin
 end;
 
 { ADDRESS: MAIN 0x00043f4e }
-procedure Proc4_3F4E;
+procedure ReadStateHook;
 begin
 end;
 

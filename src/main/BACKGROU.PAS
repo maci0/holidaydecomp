@@ -19,8 +19,8 @@ procedure Proc0_3A36(A0, A1, A2, A3: Word);
 procedure Proc0_3A4D(A0, A1, A2, A3: Word);
 procedure Proc0_3A77(A0, A1, A2, A3: Word);
 procedure Proc0_3A8E(A0, A1, A2, A3, A4, A5: Word);
-procedure Proc0_3AFF(A0, A1: Word);
-procedure Proc0_3B06(A0, A1: Word);
+procedure WriteStateHook(var StateFile: file);
+procedure ReadStateHook(var StateFile: file);
 procedure Proc0_3D0C(A0, A1, A2, A3, A4, A5, A6: Word);
 function Far0E60(A0, A1: Word; A2: Pointer; var A3): Pointer;
 procedure Far1B39(A0: Pointer);
@@ -555,12 +555,12 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00003aff }
-procedure Proc0_3AFF;
+procedure WriteStateHook;
 begin
 end;
 
 { ADDRESS: MAIN 0x00003b06 }
-procedure Proc0_3B06;
+procedure ReadStateHook;
 begin
 end;
 

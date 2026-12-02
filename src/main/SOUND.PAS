@@ -96,8 +96,8 @@ procedure Proc20_254F;
 procedure Proc20_2577;
 procedure Proc20_2F5E;
 procedure Proc20_30B6(A0: Word);
-procedure Proc20_3145(A0, A1: Word);
-procedure Proc20_314C(A0, A1: Word);
+procedure WriteStateHook(var StateFile: file);
+procedure ReadStateHook(var StateFile: file);
 procedure ResetGlobals20;
 procedure SoundTarget20(A, B, C: Word);
 var
@@ -1286,13 +1286,13 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00143145 }
-procedure Proc20_3145;
+procedure WriteStateHook;
 begin
   { Native callback intentionally has no operations. }
 end;
 
 { ADDRESS: MAIN 0x0014314c }
-procedure Proc20_314C;
+procedure ReadStateHook;
 begin
   { Native callback intentionally has no operations. }
 end;

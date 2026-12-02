@@ -219,8 +219,8 @@ procedure Proc8_11F2(P: POuter8);
 procedure Proc8_12BE(A0, A1, A2, A3: Word);
 procedure Proc8_1525(A0, A1, A2, A3: Word);
 procedure Proc8_154D;
-procedure Proc8_1564(A0, A1: Word);
-procedure Proc8_156B(A0, A1: Word);
+procedure ReadStateHook(var StateFile: file);
+procedure WriteStateHook(var StateFile: file);
 procedure Proc8_1572(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc8_1853(P: Pointer);
 procedure HideHighScoreWindow(var Window: TBlk8);
@@ -650,12 +650,12 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00081564 }
-procedure Proc8_1564(A0, A1: Word);
+procedure ReadStateHook(var StateFile: file);
 begin
 end;
 
 { ADDRESS: MAIN 0x0008156b }
-procedure Proc8_156B(A0, A1: Word);
+procedure WriteStateHook(var StateFile: file);
 begin
 end;
 

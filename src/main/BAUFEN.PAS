@@ -91,8 +91,8 @@ procedure Proc3_37DE;
 procedure Proc3_3814;
 procedure StartMusicPlayback;
 procedure StopMusicPlayback;
-procedure Proc3_38F6(A0, A1: Word);
-procedure Proc3_38FD(A0, A1: Word);
+procedure WriteStateHook(var StateFile: file);
+procedure ReadStateHook(var StateFile: file);
 procedure Proc3_3904;
 function Proc3_394E: ShortInt;
 procedure Proc3_399A;
@@ -1057,13 +1057,13 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000338f6 }
-procedure Proc3_38F6;
+procedure WriteStateHook;
 begin
   { Native body is empty; retain the four-byte far argument cleanup. }
 end;
 
 { ADDRESS: MAIN 0x000338fd }
-procedure Proc3_38FD;
+procedure ReadStateHook;
 begin
   { Native body is empty; retain the four-byte far argument cleanup. }
 end;

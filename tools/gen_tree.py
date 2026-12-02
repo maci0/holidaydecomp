@@ -528,8 +528,8 @@ _MEASURED_TYPES: dict[int, str] = {
 }
 
 _MEASURED_CALLERS: dict[int, str] = {
-    4: 'var\n  SaveFile4: file;\n  SaveB4: Byte;\n  SaveState4: TState4;\n  SaveObj4: TObj4;\n  R0B38, R12C0: LongInt;\nbegin\n  WriteMainWindowState(SaveFile4, SaveState4);\n  ReadMainWindowState(SaveFile4, SaveState4);\n  Proc4_0B0F(0, 0, 0, SaveState4);\n  Proc4_1297(0, 0, 0, SaveState4);\n  Proc4_28BF(SaveObj4, SaveB4, SaveB4);\n  RedrawMainMap(nil);\n  Proc4_051D(nil, nil);\n  Proc4_052E(nil, nil);\n  Proc4_0566(nil, nil);\n  RestoreMapScrollbarBackgrounds(nil);\n  Proc4_1946(0, 0, 0, 0);\n  Proc4_0549(0, 0, 0, 0);\n  Proc4_0558(0, 0, 0, 0);\n  Proc4_3F47(0, 0);\n  Proc4_3F4E(0, 0);\n  R0B38 := Proc4_0B38(SaveState4);\n  R12C0 := Proc4_12C0(SaveState4);\n  Proc4_0FA2(0, 0, [], 0, 0, SaveState4);\n  Proc4_172A(0, 0, [], 0, 0, SaveState4);\n  Proc4_3214(0, 0, 0, 0, 0, 0, SaveState4);\n  TMainCompassToggle.Activate(nil);\n  Proc4_24A0;\n  Proc4_24B7;\n',
-    5: "begin\n  Proc5_3D25;\n  Proc5_3D2F;\n  Proc5_3D39;\n  Proc5_3D43;\n  Proc5_3D4D;\n  Proc5_3D57;\n  Proc5_3D61;\n  Proc5_3D6B;\n  Proc5_3D75;\n  Proc5_3D7F;\n  Proc5_3D89;\n  Proc5_3E3A(0, 0);\n  Proc5_3E41(0, 0);\n",
+    4: 'var\n  SaveFile4: file;\n  SaveB4: Byte;\n  SaveState4: TState4;\n  SaveObj4: TObj4;\n  R0B38, R12C0: LongInt;\nbegin\n  WriteMainWindowState(SaveFile4, SaveState4);\n  ReadMainWindowState(SaveFile4, SaveState4);\n  Proc4_0B0F(0, 0, 0, SaveState4);\n  Proc4_1297(0, 0, 0, SaveState4);\n  Proc4_28BF(SaveObj4, SaveB4, SaveB4);\n  RedrawMainMap(nil);\n  Proc4_051D(nil, nil);\n  Proc4_052E(nil, nil);\n  Proc4_0566(nil, nil);\n  RestoreMapScrollbarBackgrounds(nil);\n  Proc4_1946(0, 0, 0, 0);\n  Proc4_0549(0, 0, 0, 0);\n  Proc4_0558(0, 0, 0, 0);\n  R0B38 := Proc4_0B38(SaveState4);\n  R12C0 := Proc4_12C0(SaveState4);\n  Proc4_0FA2(0, 0, [], 0, 0, SaveState4);\n  Proc4_172A(0, 0, [], 0, 0, SaveState4);\n  Proc4_3214(0, 0, 0, 0, 0, 0, SaveState4);\n  TMainCompassToggle.Activate(nil);\n  Proc4_24A0;\n  Proc4_24B7;\n',
+    5: 'begin\n  Proc5_3D25;\n  Proc5_3D2F;\n  Proc5_3D39;\n  Proc5_3D43;\n  Proc5_3D4D;\n  Proc5_3D57;\n  Proc5_3D61;\n  Proc5_3D6B;\n  Proc5_3D75;\n  Proc5_3D7F;\n  Proc5_3D89;\n  ',
     2: '\nvar\n  ProbeBoard: TRegionStatistics;\n  ProbeFee: LongInt;\n  ProbePrice: LongInt;\n  ProbeWalk: Word;\nbegin\n  ClearRegionStatistics(@ProbeBoard);\n\n  ProbeFee := Proc2_1E05(500);\n\n  ProbePrice := Proc2_1D62(100);\n\n  ProbePrice := Proc2_1C86(1);\n\n  ProbeWalk := FindClearType2TileDistance(1, 2, 3, 4, 5, PWord2(@ProbeBoard.Head), PWord2(@ProbeBoard.Mid[0]));\n\n  if IsRegionTileClear(1, 2, 3) then;\n\n  ProbeWalk := FindClearRegionTileDistance(1, 2, 3, 4, 5, PWord2(@ProbeBoard.Head), PWord2(@ProbeBoard.Mid[0]));\n\n  if ProbeWalk = $FFFF then DrawItems(nil, ProbeBoard);\n',
     6: "var\n  CoordinateQueueState: TCoordinateQueue;\n  CallerFlag6: TFlag6;\n  AppendBuf: PChar;\n  Coord6: TMapPoint;\n  Cur6: TCalendarFieldsView;\n  Obj6: TCalendarTextView;\n  Ptr108: Pointer;\n  Text108: String;\nbegin\n\n  AppendBuf := nil;\n  if AppendByteBufferEntry(AppendBuf, 'A') = $FF then AppendBuf := nil;\n  if MinInt32(0, 1) = 0 then AppendBuf := nil;\n  if MaxInt32(0, 1) = 0 then AppendBuf := nil;\n  if PointWithinBounds(0, 0, 0, 0, 0, 0) then AppendBuf := AppendBuf;\n  if ClampNonNegative(1) = 0 then AppendBuf := nil;\n  if IsValidMapPoint(0, 0) then AppendBuf := AppendBuf;\n  if AbsDifference32(0, 1) = 0 then AppendBuf := nil;\n  if AppendCoordinateQueueEntry(@CoordinateQueueState, 1, 2, 3) = $FF then AppendBuf := AppendBuf;\n  if GetRegionIdAtCell(0, 0) > 0 then AppendBuf := nil;\n  if GetCalendarDay(nil) = 0 then AppendBuf := nil;\n  if GetCalendarMonth(nil) = 0 then AppendBuf := nil;\n  if GetCalendarYear(nil) = 0 then AppendBuf := nil;\n  if GetByteBufferCount(nil) = 0 then AppendBuf := nil;\n  ClearByteBuffer(nil);\n  if GetRegionTileRangeFlag(0, 0, 0) <> 0 then AppendBuf := AppendBuf;\n  if GetCoarseMapValue(0, 0) = 0 then AppendBuf := nil;\n  if GetByteBufferEntry(PPByte6(@AppendBuf)^, 1) = 0 then AppendBuf := nil;\n  if GetCoordinateQueueCount(nil) = 0 then AppendBuf := nil;\n  ClearCoordinateQueue(nil);\n  NormalizeMapPoint(0, 0, Coord6);\n  AdvanceCalendarDay(Cur6);\n  if FindEligibleRegionTileDistance(0, 0, 0, 0) = 0 then AppendBuf := nil;\n  GetEarlierCalendarMonthName(nil, 0, Obj6);\n\n\n  Text108 := FormatHundredthsString('x');\n  Text108 := FormatGroupedNumberString('y');\n  FormatCalendarDate(Ptr108, Obj6);\n  SetCloseActionToFree(nil, nil, nil);\n  InitializeGameResources;\n  ReleaseGameResources;\n  if GetMaxCellHeight(1, 1) = 0 then AppendBuf := nil;\n  if GetMinCellHeight(1, 1) = 0 then AppendBuf := nil;\n  ApplyTileCoarseMapEffectAndRedraw(0, 0, 0, 0);\n  ApplyTileCoarseMapEffect(0, 0, 0, 0);\n  if ValidateTilePlacement(1, 1, 1, 0, L64F2) = 0 then AppendBuf := nil;\n",
     9: "var\n  Buf9: TFar9;\n  LookupTable: PChar;\n  LookupAt: PChar;\n  Bucket9: PArr9;\nbegin\n  Buf9.Len := 0;\n  if FieldAddr9(@Buf9) = nil then Buf9.Len := 1;\n\n  LookupTable := nil;\n  LookupAt := nil;\n  if Proc9_39C2('A', LookupTable) <> 0 then Buf9.Len := 1;\n\n  Proc9_3A30(@Bucket9, LookupAt);\n  LookupAt := Proc9_3942(LookupAt, 1);\n",
@@ -543,7 +543,7 @@ _MEASURED_CALLERS: dict[int, str] = {
     23: 'var\n  N: Word;\n  F: file;\n  R: TOver23;\nbegin\n  N := Const3A(nil);\n  N := Const38(nil);\n  N := Const3C(nil);\n  Proc23_216E(0, 0, POuter(nil));\n  Proc23_28E5(0, 0, POuter2(nil));\n  RefreshOverviewMapArea(0, 0, 0, 0, nil);\n  RefreshOverviewMode4Area(0, 0, 0, 0, nil);\n  RefreshOverviewPlacementArea(0, 0, 0, 0, nil);\n  RefreshOverviewRemovalArea(0, 0, 0, 0, nil);\n  RefreshOverviewMode2Area(0, 0, 0, 0, nil);\n  RefreshOverviewRouteArea(0, 0, 0, 0, nil);\n  RefreshOverviewChangedArea(0, 0, 0, 0, nil);\n  RefreshOverviewModes1To4Area(0, 0, 0, 0, nil);\n  Proc23_2E99(0, 0, 0, 0, 0, 0, nil);\n  Proc23_1D21(0, 0, 0, 0, 0, 0, nil);\n  Proc23_24A1(0, 0, 0, 0, 0, 0, nil);\n  if Proc23_25CB(nil) = 0 then Proc23_26A8(nil, 0);\n  Proc23_3FAB(R);\n  Proc23_346A(R.F180, 0, R.F1D2, R);\n  WriteOverviewWindowState(F, R);\n  ActivateOverviewWindow(G723A^);\n  Proc23_4538(nil);\n  Proc23_17CF([], 0, 0, 0, 0, 0, R);\n  Proc23_0C10(0, 0);\n  Proc23_0DD2(0, 0);\n  Proc23_0A0A(0, 0);\n',
     1: "\nvar\n  RowsBoard: TBoard1;\n  ProbeClampB: Byte;\nbegin\n  Proc1_09C8(@RowsBoard);\n\n  ProbeClampB := Proc1_06B6(1, 1);\n  ProbeClampB := Proc1_0776(1, 1, 1);\n  ProbeClampB := Proc1_0863(1, 1);\n",
     7: 'var\n  State7: TInfoBoxState;\n  Obs3329: TObs3329;\n  Obs34FC: TObs3329;\nbegin\n  ReleaseCompassWindowResources(G6620^);\n  State7.SetFlag;\n  CollapseCompass(State7);\n  Proc7_36D5(nil);\n  Proc7_3776(nil);\n  TCompassCollapseButton.Activate(nil);\n  Proc7_3329(0, 0, 0, 0, 0, 0, Obs3329);\n  Proc7_34FC(0, 0, 0, 0, 0, 0, Obs34FC);\n  Proc7_3E24(0, 0, 0, 0, 0, 0, nil);\n  Proc7_3F9B(0, 0, nil, 0, 0);\n  Proc7_3EF5(0, 0, 0, 0, 0, 0, nil);\n  TCompassSouthToggle.Activate(0, 0);\n  TCompassEastToggle.Activate(0, 0);\n  TCompassNorthToggle.Activate(0, 0);\n  TCompassWestToggle.Activate(0, 0);\n',
-    8: "\nvar\n  CheckName: string;\n  State8: TObj8;\nbegin\n  CheckName := 'A';\n  if Proc8_0D0F(CheckName) then\n    CheckName := 'B';\n  Proc8_1564(0, 0);\n  Proc8_156B(0, 0);\n  Proc8_310A(nil);\n  Proc8_372C(nil);\n  Proc8_390F(nil);\n  Proc8_3BF4(0, 0, nil);\n  Proc8_3C05(0, 0, 0, 0, 0, nil);\n  Proc8_3C16(0, 0, nil, 0, 0);\n  State8.Probe;\n  Proc8_3748(0, nil);\n",
+    8: "\nvar\n  CheckName: string;\n  State8: TObj8;\nbegin\n  CheckName := 'A';\n  if Proc8_0D0F(CheckName) then\n    CheckName := 'B';\n  Proc8_310A(nil);\n  Proc8_372C(nil);\n  Proc8_390F(nil);\n  Proc8_3BF4(0, 0, nil);\n  Proc8_3C05(0, 0, 0, 0, 0, nil);\n  Proc8_3C16(0, 0, nil, 0, 0);\n  State8.Probe;\n  Proc8_3748(0, nil);\n",
     13: '\nvar\n  Slot13: PRegionChildReference;\n  Item13: Pointer;\n  Head13: PRegionChildReference;\n  Ptr13: PSlot13;\n  Box13E: TRec0E1A;\n  File13: File;\nbegin\n  Slot13 := nil;\n  Item13 := nil;\n  Proc13_1DA5(Slot13, Item13);\n  Proc13_1E09(Slot13, Item13);\n  Head13 := nil;\n  Ptr13 := @Head13;\n  Proc13_19E2(Ptr13);\n  Proc13_19F5(Ptr13);\n  Proc13_1D05(Slot13, Item13);\n  Proc13_1D55(Slot13, Item13);\n  Proc13_2501(Slot13);\n  Proc13_2549(Slot13);\n  Proc13_2243(Slot13, Item13);\n  Proc13_233C(Slot13, Item13);\n  Proc13_023A(Item13, 1, 0);\n  ReadRegionState(File13);\n  WriteRegionState(File13);\n  Proc13_199B(0, 0, Item13);\n  Proc13_198A(0, 0, 0, 0, 0, Item13);\n  Proc13_0E1A(Box13E);\n',
     17: 'var\n  Tick17: Word;\nbegin\n  Tick17 := 0;\n  Proc17_571E(0);\n  Proc17_5E73(0);\n  Proc17_5841(0);\n  Proc17_0025(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);\n  Proc17_3727;\n  Proc17_385D;\n  Proc17_7EE3;\n  Proc17_7F4A;\n  if Proc17_4B93(0, 0) then;\n  Proc17_6BAC(0, 0, 0);\n  if Proc17_4C27(0, 0) = 0 then;\n  if Proc17_4AE2(0, 0, 0, 0) then;\n  UpdateActorMotionForTerrain(0, 0, 0);\n  Proc17_7FB1;\n  if Proc17_2C3B(0, 0) then;\n  if Proc17_2D2A(0, 0) then;\n',
     21: '\nvar\n  ClampRec: TBuildCoordinate;\nbegin\n  ClampRec.X := 0;\n  ClampRec.Y := 0;\n  if TryOffsetBuildCoordinate(@ClampRec, 1, 0) then\n    ClampRec.X := 1;\n  if Proc21_0CB6(1, 1, 0, 0, 0) then\n    ClampRec.Y := 1;\n  Proc21_2D5A(1);\n',
@@ -976,17 +976,13 @@ end;""",
             'shape only: 42 instructions, 9 call(s), absolute address means it is not expressible, pops 6 word(s)',
         ),
         (
-            'procedure Proc0_3AFF(A0, A1: Word);',
-            """procedure Proc0_3AFF;
-begin
-end;""",
+            'procedure WriteStateHook(var StateFile: file);',
+            'procedure WriteStateHook;\nbegin\nend;',
             'shape only: 4 instructions, 0 call(s), pops 2 word(s)',
         ),
         (
-            'procedure Proc0_3B06(A0, A1: Word);',
-            """procedure Proc0_3B06;
-begin
-end;""",
+            'procedure ReadStateHook(var StateFile: file);',
+            'procedure ReadStateHook;\nbegin\nend;',
             'shape only: 4 instructions, 0 call(s), pops 2 word(s)',
         ),
         (
@@ -3422,13 +3418,13 @@ end;""",
             'native 3:38c5: Pair005A[1] gate, player at P6456+188 stop/close, then clear gate; native25:1ee2 and1b18 complete bodies read; canonical THintergrund music field; complete49-byte extent',
         ),
         (
-            'procedure Proc3_38F6(A0, A1: Word);',
-            'procedure Proc3_38F6;\nbegin\n  { Native body is empty; retain the four-byte far argument cleanup. }\nend;',
+            'procedure WriteStateHook(var StateFile: file);',
+            'procedure WriteStateHook;\nbegin\n  { Native body is empty; retain the four-byte far argument cleanup. }\nend;',
             'native 3:38f6: intentionally empty seven-byte body, pushbp/movbp/leave/retf4; complete isolated raw bytes agree without exclusions; parameter meanings unverified',
         ),
         (
-            'procedure Proc3_38FD(A0, A1: Word);',
-            'procedure Proc3_38FD;\nbegin\n  { Native body is empty; retain the four-byte far argument cleanup. }\nend;',
+            'procedure ReadStateHook(var StateFile: file);',
+            'procedure ReadStateHook;\nbegin\n  { Native body is empty; retain the four-byte far argument cleanup. }\nend;',
             'native 3:38fd: intentionally empty seven-byte body, pushbp/movbp/leave/retf4; complete isolated raw bytes agree without exclusions; parameter meanings unverified',
         ),
         (
@@ -4159,17 +4155,13 @@ end;""",
             'shape only: 20 instructions, 4 call(s), absolute address means it is not expressible',
         ),
         (
-            'procedure Proc4_3F47(A0, A1: Word);',
-            """procedure Proc4_3F47;
-begin
-end;""",
+            'procedure WriteStateHook(var StateFile: file);',
+            'procedure WriteStateHook;\nbegin\nend;',
             'shape only: 4 instructions, 0 call(s), pops 2 word(s)',
         ),
         (
-            'procedure Proc4_3F4E(A0, A1: Word);',
-            """procedure Proc4_3F4E;
-begin
-end;""",
+            'procedure ReadStateHook(var StateFile: file);',
+            'procedure ReadStateHook;\nbegin\nend;',
             'shape only: 4 instructions, 0 call(s), pops 2 word(s)',
         ),
     ],
@@ -4519,18 +4511,14 @@ end;""",
             'hand-written: native 5:3DD0; complete Detailed MAP-bound comparison in .scratch/auction-measure/results.json',
         ),
         (
-            'procedure Proc5_3E3A(A0, A1: Word);',
-            """procedure Proc5_3E3A;
-begin
-end;""",
+            'procedure WriteStateHook(var StateFile: file);',
+            'procedure WriteStateHook;\nbegin\nend;',
             'hand-written: 5:0x3e3a, 7 bytes, 4 instructions, retf 4, two unused words of parameters; '
             'push bp / mov bp, sp / leave / retf 4 and nothing between, the empty far frame; probe .scratch/probe-3e3a.pas tag seg5-3e3afinal, shape F1 1.00, 4 of 4 instructions, 7-byte prefix',
         ),
         (
-            'procedure Proc5_3E41(A0, A1: Word);',
-            """procedure Proc5_3E41(A0, A1: Word);
-begin
-end;""",
+            'procedure ReadStateHook(var StateFile: file);',
+            'procedure ReadStateHook(var StateFile: file);\nbegin\nend;',
             'hand-written: 5:0x3e41, 6 bytes, 4 instructions, retf 4, two unused words of parameters; '
             'push bp / mov bp, sp / leave / retf 4 and nothing between, the empty far frame; probe .scratch/probe-3e41.pas tag seg5-3e41final, shape F1 1.00, 4 of 4 instructions, 7-byte prefix',
         ),
@@ -6518,18 +6506,14 @@ end;""",
             'shape only: 8 instructions, 1 call(s), absolute address means it is not expressible',
         ),
         (
-            'procedure Proc8_1564(A0, A1: Word);',
-            """procedure Proc8_1564(A0, A1: Word);
-begin
-end;""",
+            'procedure ReadStateHook(var StateFile: file);',
+            'procedure ReadStateHook(var StateFile: file);\nbegin\nend;',
             'hand-written: 8:0x1564, 7 bytes, 4 instructions, retf 4, two unused words of parameters; '
             'push bp / mov bp, sp / leave / retf 4 and nothing between, the empty far frame',
         ),
         (
-            'procedure Proc8_156B(A0, A1: Word);',
-            """procedure Proc8_156B(A0, A1: Word);
-begin
-end;""",
+            'procedure WriteStateHook(var StateFile: file);',
+            'procedure WriteStateHook(var StateFile: file);\nbegin\nend;',
             'hand-written: 8:0x156b, 7 bytes, 4 instructions, retf 4; byte-identical twin of '
             '8:0x1564 seven bytes earlier, the empty far frame with two unused words',
         ),
@@ -7705,12 +7689,12 @@ end;""",
         ),
         (
             'procedure Proc9_2A19(FileName: string);',
-            'procedure Proc9_2A19(FileName: string);\n{$I-}\ntype\n  PStateFile9 = ^TState4;\nvar\n  F: file;\n  Header: array[0..255] of Byte;\nbegin\n  Assign(F, FileName);\n  Reset(F, 1);\n  BlockRead(F, Header, 6);\n  STATEIO.Proc0_0C6A(F);\n  SCHLUSS.ReadRegionState(F);\n  DATEN.Proc2_0D4C(F);\n  ABRECHNE.Proc1_539F(F);\n  ANIM.Proc17_8A07(F);\n  AUKTION.Proc5_2506(F);\n  BAUFEN.Proc3_34A0(F, BAUFEN.TBuildHit3(MAP.P6516^));\n  AUKTION.Proc5_3E41(Seg(F), Ofs(F));\n  DATEN.Proc2_2FEA(F);\n  BAUEN.ReadBuildState(F);\n  DARSTELL.Proc10_313A(F);\n  HIGHSCOR.Proc8_1564(Seg(F), Ofs(F));\n  DATEN.Proc2_3E8A(F);\n  GELD.ReadFinanceWindowState(F, GELD.PFinanceWindowStateView(MAP.G6F04)^);\n  GFX.ReadGameCalendar(F);\n  BAUFEN.Proc3_3E46(F);\n  BAUFEN.Proc3_38FD(Seg(F), Ofs(F));\n  MONITOR.Proc9_25EA(F);\n  BACKGROU.Proc0_3B06(Seg(F), Ofs(F));\n  DATWIN.ReadMainWindowState(F, PStateFile9(MAP.P6532)^);\n  SOUND.Proc20_314C(Seg(F), Ofs(F));\n  SEG15.Proc15_34AD(@F);\n  MENU.Proc16_3C6D(F);\n  DATWIN.Proc4_3F4E(Seg(F), Ofs(F));\n  UEBERMAP.ReadOverviewWindowState(F, UEBERMAP.TOver23(MAP.G723A^));\n  SOUND.Proc20_23C9(F);\n  Close(F);\nend;\n{$I+}',
+            'procedure Proc9_2A19(FileName: string);\n{$I-}\ntype\n  PStateFile9 = ^TState4;\nvar\n  F: file;\n  Header: array[0..255] of Byte;\nbegin\n  Assign(F, FileName);\n  Reset(F, 1);\n  BlockRead(F, Header, 6);\n  STATEIO.Proc0_0C6A(F);\n  SCHLUSS.ReadRegionState(F);\n  DATEN.Proc2_0D4C(F);\n  ABRECHNE.Proc1_539F(F);\n  ANIM.Proc17_8A07(F);\n  AUKTION.Proc5_2506(F);\n  BAUFEN.Proc3_34A0(F, BAUFEN.TBuildHit3(MAP.P6516^));\n  AUKTION.ReadStateHook(F);\n  DATEN.Proc2_2FEA(F);\n  BAUEN.ReadBuildState(F);\n  DARSTELL.Proc10_313A(F);\n  HIGHSCOR.ReadStateHook(F);\n  DATEN.Proc2_3E8A(F);\n  GELD.ReadFinanceWindowState(F, GELD.PFinanceWindowStateView(MAP.G6F04)^);\n  GFX.ReadGameCalendar(F);\n  BAUFEN.Proc3_3E46(F);\n  BAUFEN.ReadStateHook(F);\n  MONITOR.Proc9_25EA(F);\n  BACKGROU.ReadStateHook(F);\n  DATWIN.ReadMainWindowState(F, PStateFile9(MAP.P6532)^);\n  SOUND.ReadStateHook(F);\n  SEG15.Proc15_34AD(@F);\n  MENU.Proc16_3C6D(F);\n  DATWIN.ReadStateHook(F);\n  UEBERMAP.ReadOverviewWindowState(F, UEBERMAP.TOver23(MAP.G723A^));\n  SOUND.Proc20_23C9(F);\n  Close(F);\nend;\n{$I+}',
             'shape only: 158 instructions, 30 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
         (
             'procedure Proc9_2BAE(FileName: string);',
-            'procedure Proc9_2BAE(FileName: string);\n{$I-}\ntype\n  PStateFile9 = ^TState4;\nvar\n  F: file;\nbegin\n  Assign(F, FileName);\n  Rewrite(F, 1);\n  BlockWrite(F, DataVal.Data0000_004E[0], 6);\n  STATEIO.Proc0_032E(F);\n  SCHLUSS.WriteRegionState(F);\n  DATEN.Proc2_0B02(F);\n  ABRECHNE.Proc1_54C0(F);\n  ANIM.Proc17_8950(F);\n  AUKTION.Proc5_25F4(F);\n  BAUFEN.Proc3_3350(F, BAUFEN.TBuildHit3(MAP.P6516^));\n  AUKTION.Proc5_3E3A(Seg(F), Ofs(F));\n  DATEN.Proc2_2FCE(F);\n  BAUEN.WriteBuildState(F);\n  DARSTELL.Proc10_2EAA(F);\n  HIGHSCOR.Proc8_156B(Seg(F), Ofs(F));\n  Close(F);\n  Reset(F, 1);\n  Seek(F, FileSize(F));\n  DATEN.Proc2_3EE7(F);\n  GELD.WriteFinanceWindowState(F, GELD.PFinanceWindowStateView(MAP.G6F04)^);\n  GFX.WriteGameCalendar(F);\n  BAUFEN.Proc3_3DD6(F);\n  BAUFEN.Proc3_38F6(Seg(F), Ofs(F));\n  MONITOR.Proc9_2524(F);\n  BACKGROU.Proc0_3AFF(Seg(F), Ofs(F));\n  DATWIN.WriteMainWindowState(F, PStateFile9(MAP.P6532)^);\n  SOUND.Proc20_3145(Seg(F), Ofs(F));\n  SEG15.Proc15_33E5(@F);\n  MENU.Proc16_3C3C(F);\n  DATWIN.Proc4_3F47(Seg(F), Ofs(F));\n  UEBERMAP.WriteOverviewWindowState(F, POver23(MAP.G723A)^);\n  SOUND.Proc20_232F(F);\n  Close(F);\nend;\n{$I+}',
+            'procedure Proc9_2BAE(FileName: string);\n{$I-}\ntype\n  PStateFile9 = ^TState4;\nvar\n  F: file;\nbegin\n  Assign(F, FileName);\n  Rewrite(F, 1);\n  BlockWrite(F, DataVal.Data0000_004E[0], 6);\n  STATEIO.Proc0_032E(F);\n  SCHLUSS.WriteRegionState(F);\n  DATEN.Proc2_0B02(F);\n  ABRECHNE.Proc1_54C0(F);\n  ANIM.Proc17_8950(F);\n  AUKTION.Proc5_25F4(F);\n  BAUFEN.Proc3_3350(F, BAUFEN.TBuildHit3(MAP.P6516^));\n  AUKTION.WriteStateHook(F);\n  DATEN.Proc2_2FCE(F);\n  BAUEN.WriteBuildState(F);\n  DARSTELL.Proc10_2EAA(F);\n  HIGHSCOR.WriteStateHook(F);\n  Close(F);\n  Reset(F, 1);\n  Seek(F, FileSize(F));\n  DATEN.Proc2_3EE7(F);\n  GELD.WriteFinanceWindowState(F, GELD.PFinanceWindowStateView(MAP.G6F04)^);\n  GFX.WriteGameCalendar(F);\n  BAUFEN.Proc3_3DD6(F);\n  BAUFEN.WriteStateHook(F);\n  MONITOR.Proc9_2524(F);\n  BACKGROU.WriteStateHook(F);\n  DATWIN.WriteMainWindowState(F, PStateFile9(MAP.P6532)^);\n  SOUND.WriteStateHook(F);\n  SEG15.Proc15_33E5(@F);\n  MENU.Proc16_3C3C(F);\n  DATWIN.WriteStateHook(F);\n  UEBERMAP.WriteOverviewWindowState(F, POver23(MAP.G723A)^);\n  SOUND.Proc20_232F(F);\n  Close(F);\nend;\n{$I+}',
             'shape only: 177 instructions, 34 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
         (
@@ -13715,19 +13699,13 @@ end;""",
             'shape only: 45 instructions, 1 call(s), absolute address means it is not expressible, pops 1 word(s)',
         ),
         (
-            'procedure Proc20_3145(A0, A1: Word);',
-            """procedure Proc20_3145;
-begin
-  { Native callback intentionally has no operations. }
-end;""",
+            'procedure WriteStateHook(var StateFile: file);',
+            'procedure WriteStateHook;\nbegin\n  { Native callback intentionally has no operations. }\nend;',
             'shape only: 4 instructions, 0 call(s), pops 2 word(s)',
         ),
         (
-            'procedure Proc20_314C(A0, A1: Word);',
-            """procedure Proc20_314C;
-begin
-  { Native callback intentionally has no operations. }
-end;""",
+            'procedure ReadStateHook(var StateFile: file);',
+            'procedure ReadStateHook;\nbegin\n  { Native callback intentionally has no operations. }\nend;',
             'shape only: 4 instructions, 0 call(s), pops 2 word(s)',
         ),
         (

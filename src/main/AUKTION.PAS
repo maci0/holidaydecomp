@@ -158,8 +158,8 @@ procedure Proc5_361F;
 procedure Proc5_38F8;
 procedure Proc5_394C(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc5_3DD0;
-procedure Proc5_3E3A(A0, A1: Word);
-procedure Proc5_3E41(A0, A1: Word);
+procedure WriteStateHook(var StateFile: file);
+procedure ReadStateHook(var StateFile: file);
 var
   Pad3D9E: array[0..17] of Byte;
   W3DB0: Word;
@@ -1035,12 +1035,12 @@ end;
 end;
 
 { ADDRESS: MAIN 0x00053e3a }
-procedure Proc5_3E3A;
+procedure WriteStateHook;
 begin
 end;
 
 { ADDRESS: MAIN 0x00053e41 }
-procedure Proc5_3E41(A0, A1: Word);
+procedure ReadStateHook(var StateFile: file);
 begin
 end;
 

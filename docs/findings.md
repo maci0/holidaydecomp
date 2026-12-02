@@ -23725,3 +23725,60 @@ Portable receipt: [w8loss-preservation.json](evidence/w8loss-preservation.json).
 Local receipts: .scratch/w8loss/help.log, .scratch/w8loss/optimizer-run.log,
 .scratch/w8loss/preservation-receipt.json and
 .scratch/w8loss/optimized-comparison.json.
+
+## 2026-12-02: named state hooks and native file-pointer packets
+
+BACKGROU, BAUFEN, DATWIN, AUKTION, HIGHSCOR and SOUND now expose ReadStateHook
+and WriteStateHook with one var StateFile: file parameter. These descriptive
+names record their observed role in the save/load sequence; original private
+Pascal identifiers remain unknown. The previous declarations split the far
+file address into two independent Word parameters. Every native hook is empty,
+and the reconstruction preserves that behavior without adding I/O or roots.
+
+MONITOR's two controllers now pass F directly at all twelve sites. DCC emits
+the native LEA DI before PUSH SS/PUSH DI instead of placing PUSH SS before LEA.
+All twelve packets retain the same four-byte argument and code length. The
+named candidate is byte-identical to the parameter-only probe, with SHA-256
+3b558cb51150a5c24176cb39aa27a278a60d569c1caa7a91fb6ebe3734a4f714.
+The canonical raw build equals that isolated candidate.
+
+The regression checks the complete 405-byte reader and 452-byte writer: 335
+instructions, all 64 far-call targets, eight global operands and 585 fixed
+bytes. Fifty-two game targets come from managed identities and a fresh compiler
+map; twelve System calls retain the evidenced SDK scope and native offsets.
+The six-byte save header retains its native initialized-data backing. Branches,
+file reopen/append order, stack frames and return cleanup remain in the fixed
+comparison. All twelve hook declarations use the grouped file parameter.
+
+Nine native hooks have complete seven-byte empty bodies. The final hooks in
+DATWIN, AUKTION and SOUND have six stored bytes, ending CA 04; their segment
+minimum allocations admit the final zero. Tests compare only those six physical
+bytes with the compiled prefix and check the declared allocation separately.
+No native byte is appended and no stored extent is enlarged. The three compiled
+bodies retain their complete seven-byte form.
+
+A reviewed atomic binding batch retains all twelve native identities, extents
+and prior evidence, records the old names in binding history and binds the
+new source names. No byte verdict is assigned. The focused native regression
+passes in 20.039 seconds. Lint reports zero errors and 159 warnings. Receipts:
+.scratch/state-hook-names/receipt.json,
+.scratch/state-hook-binding-applied.json, .scratch/state-hook-build.log and
+.scratch/state-hook-focused-final.log.
+
+The image remains 830208 bytes. Window-16 coverage remains 529899/672992
+(78.74%); same-offset agreement is 18841 bytes. Whole-file equality remains
+false. The matching-window union does not count the corrected instruction
+ordering as additional source completion. Live save/load behavior is unchecked.
+
+An isolated stock W8LOSS run on this input produces 673120 bytes with SHA-256
+448f9999c4bf8895d5c0e8f7a128111ee0e73b86f97e8dcc3e4f4b2357b1b6cb.
+Its matching-window union is 609507/672992 (90.57%), with 89955 bytes agreeing
+at the same offset. The symbolic preservation audit again retains all 35
+declared allocations, 632099 modeled bytes, 19026 fixup fields, 334 OS fixups,
+13 import modules, 54 entry-table bytes, 92 resources and 13365 internal calls.
+The input, output and audit remain in .scratch/w8loss/state-hooks/. The
+canonical build remains raw DCC output; neither executable equals the reference.
+
+Validation: make check passes all 446 tests in 336.585 seconds with one existing
+skip, followed by current metadata, status, forms and documentation checks.
+make docs-check and git diff --check pass separately.

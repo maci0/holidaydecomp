@@ -3463,7 +3463,8 @@ class NativeRecoveryTest(unittest.TestCase):
                 ('DUMMY', (0x3C01, 0x3CEC, 0x3D54, 0x3D9E, 0x3DC9, 0x3E0D,
                            0x3E51, 0x3E8D, 0x3ED1, 0x3F15))):
             for offset in offsets:
-                self.assertEqual(symbols[f'{unit}.Proc0_{offset:04X}'], (0, offset))
+                symbol = metadata['MAIN', offset]['symbol']
+                self.assertEqual(symbols[f'{unit}.{symbol}'], (0, offset))
                 self.assertEqual(metadata['MAIN', offset]['file'], f'src/main/{unit}.PAS')
         for cls, unit in (('THintergrund', 'BACKGROU'), ('TDummyForm', 'DUMMY')):
             expected = decompile.published_methods(native.segments[0], cls)
@@ -6777,6 +6778,77 @@ class NativeRecoveryTest(unittest.TestCase):
                   if segment == owner and entry <= site < entry + size]
         self.assertEqual(calls[0][8, 0x12CD], (8, 0x3EAD))
         self.assertEqual(actual[:2], [symbols['DATWIN.Proc4_24A0'], symbols['HIGHSCOR.CollapseControlHeight']])
+
+    def test_state_file_controllers_match_complete_bodies_and_named_hook_packets(self) -> None:
+        import decompile
+        import gen_tree
+        from rebrew.metadata.functions import load_metadata
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, data_segment = _linked_symbols()
+        metadata = load_metadata(ROOT)
+        native_calls, calls = [decompile.internal_call_address_targets(image)
+                               for image in (native, rebuilt)]
+        hook_vas = {0x03AFF, 0x03B06, 0x338F6, 0x338FD, 0x43F47, 0x43F4E,
+                    0x53E3A, 0x53E41, 0x81564, 0x8156B, 0x143145, 0x14314C}
+        checked_hooks = set()
+        game_calls = system_calls = fixed_bytes = 0
+        empty = bytes.fromhex('5589e5c9ca0400')
+        for start, size, count in ((0x2A19, 405, 158), (0x2BAE, 452, 177)):
+            with self.subTest(controller=hex(start)):
+                owner, entry = symbols['MONITOR.' + metadata['MAIN', 0x90000 + start]['symbol']]
+                self.assertEqual(next(f.size for f in decompile.discover(rebuilt.segments[owner])
+                                      if f.offset == entry), size)
+                reference = native.segments[9].at(start, size)
+                actual = rebuilt.segments[owner].at(entry, size)
+                instructions = list(decompile.engine().disasm(reference, 0))
+                self.assertEqual((len(instructions), sum(i.size for i in instructions)), (count, size))
+                addresses = {i.disp for i in instructions if i.disp_size and '[' in i.op_str
+                             and not any(r in i.op_str for r in ('bp', 'es:', 'cs:', 'ss:'))}
+                self.assertEqual(addresses, {0x6516, 0x6532, 0x6F04, 0x723A})
+                fields = _data_operand_bytes(instructions)
+                _assert_data_operands(instructions, actual)
+                for ins in instructions:
+                    if ins.mnemonic != 'lcall':
+                        continue
+                    segment, target_entry = native_calls[9, start + ins.address]
+                    va = segment * 65536 + target_entry
+                    if segment == 33:
+                        target = (symbols['SYSTEM.$CODE'][0], target_entry)
+                        system_calls += 1
+                    else:
+                        row = metadata['MAIN', va]
+                        unit = Path(row['file']).stem.upper()
+                        target = symbols[unit + '.' + row['symbol']]
+                        game_calls += 1
+                    self.assertEqual(calls[owner, entry + ins.address], target)
+                    fields.update(range(ins.address + 1, ins.address + 5))
+                    if va not in hook_vas:
+                        continue
+                    checked_hooks.add(va)
+                    self.assertEqual(actual[ins.address - 6:ins.address + 1],
+                                     bytes.fromhex('8dbe80fe16579a'))
+                    row = metadata['MAIN', va]
+                    hook_name = 'ReadStateHook' if start == 0x2A19 else 'WriteStateHook'
+                    self.assertEqual(row['symbol'], hook_name)
+                    self.assertEqual(row['binding_history'][-1]['replacement']['symbol'], hook_name)
+                    self.assertEqual(rebuilt.segments[target[0]].at(target[1], 7), empty)
+                    self.assertIn(row['size'], (6, 7))
+                    self.assertEqual(native.segments[segment].at(target_entry, row['size']), empty[:row['size']])
+                    if row['size'] == 6:
+                        self.assertEqual(len(native.segments[segment].data), target_entry + 6)
+                        self.assertGreaterEqual(native.native.segment_records[segment].min_allocation,
+                                                target_entry + 7)
+                    declaration = next(d for d, _, _ in gen_tree._RECOVERED_FREE_BODIES[segment]
+                                       if d.startswith('procedure ' + hook_name + '('))
+                    self.assertEqual(declaration, 'procedure ' + hook_name + '(var StateFile: file);')
+                self.assertEqual(bytes(v for at, v in enumerate(actual) if at not in fields),
+                                 bytes(v for at, v in enumerate(reference) if at not in fields))
+                fixed_bytes += size - len(fields)
+        self.assertEqual(checked_hooks, hook_vas)
+        self.assertEqual((game_calls, system_calls, fixed_bytes), (52, 12, 585))
+        self.assertEqual(data_segment, rebuilt.data_segment().index)
+        self.assertEqual(_game_pool_base(rebuilt.data_segment().data), 0x40)
+        self.assertEqual(rebuilt.data_segment().at(0x4E, 6), native.data_segment().at(0x4E, 6))
 
     def test_region_state_file_arguments_preserve_native_stack_packets(self) -> None:
         import decompile
