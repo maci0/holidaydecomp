@@ -562,8 +562,8 @@ def _linked_symbols():
 # Native DS cells and their canonical storage owners; record interiors are views.
 _LINKED_DATA = {
     0x6338: ('NewsVolume', 0), 0x633A: ('NewsVolume', 2),
-    **{0x6EF2 + offset: ('Pad1751', 8 + offset) for offset in range(7)},
-    0x6EFA: ('Pad1751', 16),
+    **{0x6EF2 + offset: ('EndingMusicStateView', 8 + offset) for offset in range(7)},
+    0x6EFA: ('EndingMusicStateView', 16),
     0x6ED0: ('LoadGameFormPtr', 0),
     0x6F08: ('W6F08', 0), 0x6F0A: ('W6F0A', 0),
     0x6514: ('Pad64F6', 0x1E),
@@ -692,9 +692,9 @@ _LINKED_DATA = {
     0x6FEE: ('G6FEE', 0), 0x6FF0: ('G6FF0', 0),
     0x7000: ('SortSlots17', 0), 0x7002: ('SortSlots17', 2),
     0x6600: ('Pad6600', 0), 0x65FC: ('InfoBoxFormPtr', 0), 0x6EE0: ('HighscoreFormPtr', 0),
-    0x6EE8: ('G6EE8', 0), 0x6EE2: ('HighscoreFormPtr', 2),
-    0x65D8: ('GameCalendar', 2), 0x6EE4: ('Pad174C', 0), 0x6EE6: ('Pad174C', 2),
-    0x6EEA: ('Pad1751', 0), 0x6EEC: ('Pad1751', 2), 0x6EEE: ('Pad1751', 4),
+    0x6EE8: ('SelectedHighScoreCategory', 0), 0x6EE2: ('HighscoreFormPtr', 2),
+    0x65D8: ('GameCalendar', 2), 0x6EE4: ('HighScoreTablePtr', 0), 0x6EE6: ('HighScoreTablePtr', 2),
+    0x6EEA: ('EndingMusicStateView', 0), 0x6EEC: ('EndingMusicStateView', 2), 0x6EEE: ('EndingMusicStateView', 4),
     0x602A: ('G602A', 0), 0x602E: ('G602E', 0),
     0x6036: ('Pad6032', 4), 0x603E: ('Pad6032', 12),
     **{address: ('Pad5FE4', address - 0x5FE4) for address in
@@ -2209,8 +2209,8 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(symbols['TerrainHeightMap'], (data_segment, 0x5500))
         # Native end-screen slot08 retains the display and its initializer.
         calls = decompile.internal_call_address_targets(rebuilt)
-        for caller, callee in (('SCHLUSS.TEndingScoresButton.Activate', 'HIGHSCOR.Proc8_2579'),
-                               ('HIGHSCOR.Proc8_2579', 'HIGHSCOR.InitializeHighScoreWindow'),
+        for caller, callee in (('SCHLUSS.TEndingScoresButton.Activate', 'HIGHSCOR.ShowHighScoreWindow'),
+                               ('HIGHSCOR.ShowHighScoreWindow', 'HIGHSCOR.InitializeHighScoreWindow'),
                                ('START.TStartLoadButton.Activate', 'LADEN.TLadenForm.InitializeMapLoader')):
             owner, entry = symbols[caller]
             size = next(f.size for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
@@ -4187,7 +4187,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     0x6624: ('DummyFormPtr', 0), 0x6612: ('EndFormPtr', 0), 0x6F04: ('FinanceMenuFormPtr', 0),
                     0x7342: ('TileAnchorB', 0xFC), 0x6EE0: ('HighscoreFormPtr', 0), 0x65FC: ('InfoBoxFormPtr', 0),
                     0x6620: ('CompassFormPtr', 0), 0x6ED0: ('LoadGameFormPtr', 0), 0x6628: ('MonitorFormPtr', 0),
-                    0x65C0: ('Pad65C0', 0), 0x6532: ('MainScreenFormPtr', 0), 0x6EEE: ('Pad1751', 4),
+                    0x65C0: ('Pad65C0', 0), 0x6532: ('MainScreenFormPtr', 0), 0x6EEE: ('EndingMusicStateView', 4),
                     0x6FB4: ('MenuWindowOffset', 0), 0x723A: ('OverviewMapFormPtr', 0)}
         selectors = [_internal_selector_sites(image) for image in (native, rebuilt)]
         native_calls = decompile.internal_call_address_targets(native)
@@ -5104,7 +5104,7 @@ class NativeRecoveryTest(unittest.TestCase):
         import decompile
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, data_owner = _linked_symbols()
-        owner, slot = symbols['Pad1751']
+        owner, slot = symbols['EndingMusicStateView']
         self.assertEqual(owner, data_owner)
         for offset, count in ((0x0180, 2), (0x01B3, 1), (0x01DF, 2), (0x0201, 1),
                               (0x0218, 2), (0x1593, 2), (0x17AD, 1)):
@@ -5122,9 +5122,9 @@ class NativeRecoveryTest(unittest.TestCase):
         import decompile
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, _ = _linked_symbols()
-        data_owner, slot = symbols['Pad1751']
+        data_owner, slot = symbols['EndingMusicStateView']
         self.assertEqual(data_owner, rebuilt.data_segment().index)
-        self.assertEqual(slot, symbols['G6EE8'][1] + 2)
+        self.assertEqual(slot, symbols['SelectedHighScoreCategory'][1] + 2)
         self.assertEqual(symbols['FinanceMenuFormPtr'][1], slot + 26)
         cases = ((0x2579, 7), (0x284C, 16), (0x2BF0, 9), (0x315C, 1), (0x3183, 1))
         total = 0
@@ -6789,8 +6789,8 @@ class NativeRecoveryTest(unittest.TestCase):
                          0x74CE: ('Screen', 0), 0x66CA: ('Pad66CA', 0),
                          0x66CC: ('Pad66CA', 2), 0x6610: ('Pad6600', 16),
                          0x6604: ('Pad6600', 4), 0x6606: ('Pad6600', 6), 0x661E: ('Pad6616', 8),
-                         0x6EEE: ('Pad1751', 4), 0x6600: ('Pad6600', 0),
-                         0x6EE2: ('HighscoreFormPtr', 2), 0x6EE8: ('G6EE8', 0),
+                         0x6EEE: ('EndingMusicStateView', 4), 0x6600: ('Pad6600', 0),
+                         0x6EE2: ('HighscoreFormPtr', 2), 0x6EE8: ('SelectedHighScoreCategory', 0),
                          0x737A: ('ContextHints', 0)})
         bindings.update({0x54B8 + 4 * i: ('ShutdownObjects', 4 * i) for i in range(9)})
         bindings[0x6EDA] = ('Pad6ED4', 6)
@@ -7064,7 +7064,7 @@ class NativeRecoveryTest(unittest.TestCase):
                  (8, 0x224C, 197, 57, 'HIGHSCOR.THighScoreCategory5Toggle.Activate', []),
                  (8, 0x2311, 197, 57, 'HIGHSCOR.THighScoreCategory6Toggle.Activate', []),
                  (8, 0x23D6, 197, 57, 'HIGHSCOR.THighScoreCategory0Toggle.Activate', []),
-                 (8, 0x2579, 710, 239, 'HIGHSCOR.Proc8_2579', []),
+                 (8, 0x2579, 710, 239, 'HIGHSCOR.ShowHighScoreWindow', []),
                  (13, 0x01B3, 44, 18, 'SCHLUSS.TEndingScoresButton.Activate', []),
                  (13, 0x1593, 128, 43, 'SCHLUSS.Proc13_1593', []),
                  (13, 0x0180, 51, 17, 'SCHLUSS.TEndingResumeButton.Activate', []),
@@ -7832,7 +7832,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(targets[(12, 0x1a2)], (29, 0x1cb8))
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[12]
                     if decl.startswith('procedure TOptionsScoresButton.Activate;'))
-        self.assertIn('HIGHSCOR.Proc8_2579(DATMENU.PBlk8(MAP.HighscoreFormPtr)^);', body)
+        self.assertIn('HIGHSCOR.ShowHighScoreWindow(DATMENU.PBlk8(MAP.HighscoreFormPtr)^);', body)
         self.assertIn('PChar(SourceControl)[$C8C] := #1;', body)
         self.assertIn('SourceControl.Enabled := True;', body)
         self.assertIn('Options.Root.Enabled := False;', body)
@@ -8054,9 +8054,9 @@ class NativeRecoveryTest(unittest.TestCase):
         actual = list(decompile.engine().disasm(rebuilt.segments[owner].at(entry, size), 0))
         offsets = {0x6EF2: 8, 0x6EFA: 16}
         self.assertEqual({ins.disp for ins in reference if ins.disp >= 0x6EF0}, set(offsets))
-        self.assertEqual(symbols['Pad1751'][0], data_owner)
-        self.assertEqual([ins.disp for ins in actual if ins.disp >= symbols['Pad1751'][1]],
-                         [symbols['Pad1751'][1] + offsets[ins.disp] for ins in reference if ins.disp in offsets])
+        self.assertEqual(symbols['EndingMusicStateView'][0], data_owner)
+        self.assertEqual([ins.disp for ins in actual if ins.disp >= symbols['EndingMusicStateView'][1]],
+                         [symbols['EndingMusicStateView'][1] + offsets[ins.disp] for ins in reference if ins.disp in offsets])
         # The options state loader must read the same flag cells as the helpers.
         from collections import Counter
         owner, entry = symbols['OPTIONEN.TOptionenform.ShowOptionsWindow']
@@ -8065,7 +8065,7 @@ class NativeRecoveryTest(unittest.TestCase):
         reference = list(decompile.engine().disasm(native.segments[12].at(0x0789, native_size), 0))
         actual = list(decompile.engine().disasm(rebuilt.segments[owner].at(entry, size), 0))
         wanted = Counter(ins.disp - 0x6EEA for ins in reference if 0x6EF2 <= ins.disp <= 0x6EFA)
-        base = symbols['Pad1751'][1]
+        base = symbols['EndingMusicStateView'][1]
         observed = Counter(ins.disp - base for ins in actual if base + 8 <= ins.disp <= base + 16)
         self.assertEqual(set(wanted), set(range(8, 15)) | {16})
         self.assertEqual(observed, wanted)
@@ -8082,7 +8082,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(instructions[-1].op_str, '6')
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[12]
                     if decl.startswith('procedure UpdateMusicTrackEnabled('))
-        self.assertIn('TTrackFlags12 absolute MAP.Pad1751', body)
+        self.assertIn('TTrackFlags12 absolute MAP.EndingMusicStateView', body)
         self.assertIn('Pad: array[0..7] of Byte;', body)
         self.assertIn('Enabled: array[0..6] of Byte;', body)
         self.assertIn('Gap: Byte;\n    Selected: Word;', body)
@@ -8184,35 +8184,8 @@ class NativeRecoveryTest(unittest.TestCase):
     def test_native_instance_sizes_and_published_field_offsets(self) -> None:
         import decompile
 
-        def layout(image, name):
-            marker = bytes([len(name)]) + name.encode('latin1')
-            candidates = []
-            for segment in image.segments:
-                for match in re.finditer(re.escape(marker), segment.data):
-                    at = match.start()
-                    if at < 154 or struct.unpack_from('<H', segment.data, at - 148)[0] != at:
-                        continue
-                    table = struct.unpack_from('<H', segment.data, at - 154)[0]
-                    if table + 2 <= len(segment.data):
-                        candidates.append((segment, at))
-            self.assertEqual(len(candidates), 1, name)
-            segment, at = candidates[0]
-            size = struct.unpack_from('<H', segment.data, at - 146)[0]
-            table = struct.unpack_from('<H', segment.data, at - 154)[0]
-            count = struct.unpack_from('<H', segment.data, table)[0]
-            self.assertLess(count, 200)
-            fields = {}
-            pos = table + 4
-            for _ in range(count):
-                offset = struct.unpack_from('<H', segment.data, pos)[0]
-                length = segment.data[pos + 4]
-                field = segment.data[pos + 5:pos + 5 + length].decode('latin1')
-                self.assertTrue(field.isidentifier())
-                self.assertNotIn(field, fields)
-                self.assertLessEqual(offset + 4, size)
-                fields[field] = offset
-                pos += 5 + length
-            return (size, fields)
+        from native_test_data import form_layout as layout
+
         native, rebuilt = (_image(), decompile.Image(REBUILT))
         credit = _credit_image()
         for classes in decompile.form_classes_by_segment(native).values():

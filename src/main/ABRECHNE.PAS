@@ -251,7 +251,7 @@ begin
       if (DATEN.Pair006E[1]=0) and (DATEN.Pair0070[0]=0) then
       begin
         PLong1(@DATEN.Pair0068[0])^:=DATEN.ComputePlayerRatingScore(1);
-        HIGHSCOR.Proc8_1BDF(PTitle1(@DATEN.Data0A00[2])^,DateToStr(Date),
+        HIGHSCOR.RecordCurrentHighScore(PTitle1(@DATEN.Data0A00[2])^,DateToStr(Date),
           GFX.FormatScaledInteger(ComputeActorNetWorth(1)),
           PLong1(@DATEN.Pair0068[0])^,@MAP.HighscoreFormPtr^);
         DATEN.Pair0068[4]:=1;
@@ -261,14 +261,14 @@ begin
         DATEN.Pair0068[4]:=0;
         PLong1(@DATEN.Pair0068[0])^:=0;
       end;
-      SCHLUSS.Proc13_1016(SCHLUSS.PMovieState13(PPointer1(@MAP.Pad1751[4])^)^);
+      SCHLUSS.Proc13_1016(SCHLUSS.PMovieState13(PPointer1(@MAP.EndingMusicStateView[4])^)^);
     end
     else if HasPlayerLostScenario then
     begin
       DATEN.Pair0070[1]:=0;
       PLong1(@DATEN.Pair0068[0])^:=0;
       DATEN.Pair0068[4]:=0;
-      SCHLUSS.Proc13_1016(SCHLUSS.PMovieState13(PPointer1(@MAP.Pad1751[4])^)^);
+      SCHLUSS.Proc13_1016(SCHLUSS.PMovieState13(PPointer1(@MAP.EndingMusicStateView[4])^)^);
     end;
 end;
 

@@ -122,6 +122,36 @@ now reproduce all 23 linked form streams and the application icon in an isolated
 actual-program compilation. Other English code/data and complete NE resource
 layout remain outside that result.
 
+## English high-score reconstruction
+
+English high scores retain the legacy seven-column file format in two files.
+Sound\highscor.wav supplies columns 0 through 6 of the current table;
+Upgrade\highsco2.wav supplies legacy columns 1 through 6 to current columns
+8 through 13. Each file stores 4690 bytes. Writing performs the reverse copies
+and retains legacy column zero for the second file. Conversion leaves current
+column seven unchanged; sorting still visits all fourteen columns.
+
+LoadHighScoreCaptions reads sixteen original captions and six additional ones.
+The [storage contract](data-ownership.md#high-score-owners-and-record-layout)
+records all four heap owners and the packed entry layout. Constructor source
+preserves ten bitmap loads with the native mixed directory choices and order.
+The thirteen controls select IDs 1 through 6, 8 through 13 and 0. Their physical
+receiver order keeps the original zero control before the six additions, while
+English hit testing visits it last. Each activation retains its complete native
+peer-clear order.
+
+The English form instance is 0x1329 bytes, with published Bild at 0x17C.
+Embedded additions move the background pointer and flag to 0x1324 and 0x1328.
+Six additional VMTs are compiler-owned object tables; no original table bytes
+or replacement SDK implementations are stored in their place.
+
+The compiler fixture checks complete bodies and explicit operand bindings for
+all thirty routines, plus actual class layout. The last mouse-up routine has
+129 stored bytes and one zero byte supplied by the segment's declared
+allocation, completing its return instruction. Stored-byte agreement and this
+allocation-tail check remain separate. These results do not establish complete
+English segment layout, SDK provider-body equality or whole executable equality.
+
 ## Stock library providers
 
 Microsoft WaveMix is a supplied multimedia library, outside the reversing

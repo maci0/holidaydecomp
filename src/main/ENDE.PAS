@@ -309,7 +309,7 @@ begin
         PRec6612(Self)^.B180 := 1;
         Application.ProcessMessages;
         MONITOR.Proc9_2BAE(PRoot395F(@MAP.TileAnchorA[$2C])^ + 'Last.map');
-        SCHLUSS.Proc13_0F52(@Byte(PPointer395F(@MAP.Pad1751[4])^^));
+        SCHLUSS.Proc13_0F52(@Byte(PPointer395F(@MAP.EndingMusicStateView[4])^^));
         PRec6612(Self)^.B180 := 0;
       end;
     end
@@ -427,7 +427,7 @@ begin
       PRec6612(Self)^.B180 := 1;
       Application.ProcessMessages;
       MONITOR.Proc9_2BAE(PRoot3D30(@MAP.TileAnchorA[$2C])^ + 'Last.map');
-      SCHLUSS.Proc13_0F52(@Byte(PPointer3D30(@MAP.Pad1751[4])^^));
+      SCHLUSS.Proc13_0F52(@Byte(PPointer3D30(@MAP.EndingMusicStateView[4])^^));
       PRec6612(Self)^.B180 := 0;
     end;
   end;

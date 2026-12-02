@@ -1170,7 +1170,7 @@ type
 var
   Status: Word;
   Volume: LongInt absolute MAP.MidiVolumeBits;
-  Scale: TScaleView3 absolute MAP.Pad1751;
+  Scale: TScaleView3 absolute MAP.EndingMusicStateView;
 begin
   Volume := Value;
   Scale.Value := Volume * $028F + (Volume * $028F) * $10000;
@@ -1199,7 +1199,7 @@ type
 var
   Initial: Integer;
   Songs: TSongView3 absolute SCHLUSS.Data3000;
-  State: TMusicState3 absolute MAP.Pad1751;
+  State: TMusicState3 absolute MAP.EndingMusicStateView;
   Path: TMusicPath3 absolute MAP.Pad4E8C;
 begin
   if DATEN.Pair005A[1] <> 0 then
@@ -1242,8 +1242,8 @@ type
   end;
 var
   I: Integer;
-  { Pad1751 begins two bytes after G6EE8 because of word alignment. }
-  State: TReset3 absolute MAP.Pad1751;
+  { EndingMusicStateView begins two bytes after SelectedHighScoreCategory because of word alignment. }
+  State: TReset3 absolute MAP.EndingMusicStateView;
 begin
   for I := 0 to 6 do State.Flags[I] := 1;
   State.W10 := 0;
@@ -1279,7 +1279,7 @@ type
   end;
 var
   Songs: TSongView3 absolute SCHLUSS.Data3000;
-  State: TMusicState3 absolute MAP.Pad1751;
+  State: TMusicState3 absolute MAP.EndingMusicStateView;
   Path: TMusicPath3 absolute MAP.Pad4E8C;
 begin
   if DATEN.Pair005A[1] = 0 then

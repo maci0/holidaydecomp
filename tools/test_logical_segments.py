@@ -17,11 +17,15 @@ ORIGINAL = Path(__file__).resolve().parent.parent / "original/holiday.exe"
 ENGLISH = ORIGINAL.with_name("holiday_en.exe")
 
 
+def _without_english_blocks(source):
+    return re.sub(r"(?ms)^\s*\{\$IFDEF ENGLISH\}\n.*?^\s*\{\$ENDIF\}\n", "", source)
+
+
 def _constant_bytes(source, english=False):
     # Only the generated line-level insertion is conditional; inline array
     # bounds contain no hexadecimal data and need no Pascal parser.
     if not english:
-        source = re.sub(r"(?ms)^\s*\{\$IFDEF ENGLISH\}\n.*?^\s*\{\$ENDIF\}\n", "", source)
+        source = _without_english_blocks(source)
     return bytes(int(value, 16) for value in re.findall(r"\$([0-9A-F]{2})", source))
 
 
@@ -124,6 +128,63 @@ class LogicalSegmentsTest(unittest.TestCase):
         owners = gen_data._data_layout(main)[2]
         self.assertIn((0x1812, 190, 'Data1812'), owners)
         self.assertIn((0x18D0, 42, 'Tbl199E_L0000'), owners)
+
+    @unittest.skipUnless(ORIGINAL.is_file(), "local reference required")
+    def test_english_highscore_vmts_extend_local_types_without_main_owners(self):
+        blocks, mapping, support, aliases, _, compatibility, _ = gen_data.distributed_data(
+            decompile.Image(ORIGINAL))
+        includes = gen_data.data_includes(blocks, support, aliases)
+        source = includes['HIGHSCOR.INC']
+        # The ordinary rendering is unchanged after the conditional declarations
+        # are removed. Only the compiler can allocate the extra English VMTs.
+        ordinary = ('{ Local generated data; do not commit. }\n\nconst\n  '
+                    + '\n  '.join(blocks['HIGHSCOR']).removesuffix('\nconst') + '\n\nvar\n'
+                    + '\n'.join(line for _, line in aliases['HIGHSCOR']) + '\n')
+        self.assertEqual(_without_english_blocks(source), ordinary)
+        previous = source.index('ScoreCategory6VMTAnchor:')
+        for category in range(8, 14):
+            anchor = f'ScoreCategory{category}VMTAnchor'
+            native = f'TNativeHighScoreCategory{category}Toggle'
+            position = source.index(anchor + ':')
+            self.assertGreater(position, previous)
+            self.assertLess(position, source.index('ScoreCategory0VMTAnchor:'))
+            previous = position
+            self.assertEqual(source.count(anchor + ': packed record end = ();'), 1)
+            self.assertEqual(source.count(f'{native} = object(THighScoreCategory{category}Toggle) end;'), 1)
+            self.assertEqual(source.count(
+                f'ScoreCategory{category}VMT: SEG24.TControlVMT6 absolute {anchor};'), 1)
+            self.assertNotIn(anchor, compatibility)
+            self.assertNotIn(anchor, mapping)
+            self.assertFalse(any(parent.endswith(f'.THighScoreCategory{category}Toggle')
+                                 for parent, _ in gen_data.COMPILER_CONTROL_TYPES.values()))
+            self.assertNotIn(f'BytesScoreCategory{category}VMT', source)
+        self.assertNotRegex(source, r'ScoreCategory(?:8|9|10|11|12|13)VMTAnchor: array')
+
+    @unittest.skipUnless(ENGLISH.is_file(), "English local reference required")
+    def test_english_extra_highscore_native_extents_have_six_slot_headers(self):
+        from rebrew.formats.ne_relocations import read_segment_fixups
+
+        image = NeImage(ENGLISH)
+        data = decompile.logical_segment_bytes(image, 35)
+        fixups = read_segment_fixups(image.data, image.segment_records[35], data)
+        for category in range(8, 14):
+            address = 0x25D2 + (category - 8) * 32
+            with self.subTest(category=category):
+                self.assertEqual(struct.unpack_from('<HHI', data, address), (282, 0xFEE6, 0))
+                slots = [address + 8 + slot * 4 for slot in range(6)]
+                # The packaged reference keeps offsets in place and chains the
+                # selector words. These are resolved data pointers, not copied
+                # VMT bytes or a claim about a compiled English provider.
+                targets = []
+                for site in slots:
+                    fixup = fixups[site + 2]
+                    self.assertEqual((fixup.source, fixup.flags), (2, 0))
+                    targets.append((fixup.target1, int.from_bytes(data[site:site + 2], 'little')))
+                self.assertEqual(targets, [
+                    (14, 0x10A0 + (category - 8) * 371), (26, 0xBA),
+                    (26, 0xE4), (3, 0x2446), (26, 0x11D), (3, 0x24F9)])
+        # The next existing category-zero VMT follows the six 32-byte extents.
+        self.assertEqual(struct.unpack_from('<HH', data, 0x2692), (282, 0xFEE6))
 
     def test_invalid_iteration_records_are_rejected(self):
         for stored in (b"\x01", struct.pack("<HH", 1, 2) + b"x",

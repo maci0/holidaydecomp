@@ -311,7 +311,7 @@ begin
  PPointers2(@MAP.Pad645A[$12])^[11] := nil;
  PPointers2(@MAP.Pad645A[$12])^[12] := PPointer2(@MAP.Pad65C0[0])^;
  PPointers2(@MAP.Pad645A[$12])^[13] := PPointer2(@MAP.MainScreenFormPtr)^;
- PPointers2(@MAP.Pad645A[$12])^[14] := PPointer2(@MAP.Pad1751[4])^;
+ PPointers2(@MAP.Pad645A[$12])^[14] := PPointer2(@MAP.EndingMusicStateView[4])^;
  PPointers2(@MAP.Pad645A[$12])^[15] := PPointer2(@MAP.MenuWindowOffset)^;
  PPointers2(@MAP.Pad645A[$12])^[16] := PPointer2(@MAP.OverviewMapFormPtr)^;
 end;
@@ -1400,7 +1400,7 @@ var
   I: ShortInt;
 begin
   if (PEnableState2(MAP.InfoBoxFormPtr)^.InfoBoxActive = 0) and
-     not TControl(PPointer2(@MAP.Pad1751[4])^).Visible then
+     not TControl(PPointer2(@MAP.EndingMusicStateView[4])^).Visible then
     for I := 0 to $10 do
       if (I <> $B) and (I <> $A) then
         PControlTable2(@MAP.Pad645A[$12])^[I].Enabled := True;
@@ -1421,7 +1421,7 @@ var
   I: ShortInt;
 begin
   if (PEnableState2(MAP.InfoBoxFormPtr)^.InfoBoxActive = 0) and
-     not TControl(PPointer2(@MAP.Pad1751[4])^).Visible then
+     not TControl(PPointer2(@MAP.EndingMusicStateView[4])^).Visible then
   begin
     Application.Restore;
     Application.ProcessMessages;

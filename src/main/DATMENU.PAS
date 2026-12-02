@@ -25,12 +25,20 @@ type
     F184: Pointer;
     F188: Pointer;
     F18C: Pointer;
+{$IFDEF ENGLISH}
+    Pad190: array[0..$1193] of Byte;
+{$ELSE}
     Pad190: array[0..$AF7] of Byte;
+{$ENDIF}
     FC88: Pointer;
     BC8C: Byte;
   end;
   PBlk8 = ^TBlk8;
+{$IFDEF ENGLISH}
+  TScoreBytes8 = array[0..$1328] of Byte;
+{$ELSE}
   TScoreBytes8 = array[0..$C8C] of Byte;
+{$ENDIF}
   PScoreBytes8 = ^TScoreBytes8;
   TBlob8 = packed record
     Pad: array[0..0] of Byte;
@@ -113,13 +121,21 @@ type
     procedure Activate;virtual;
     function HandlePointerEvent(PointerX,PointerY:Word; ShiftState:Byte; C:Pointer):Boolean;virtual;
   end;
-  TScoreEntry8 = packed record
-    F00, F15: string[20];
-    L2A: LongInt;
-    F2E: string[20];
+  THighScoreEntry = packed record
+    EntryLabelText, RecordedDateText: string[20];
+    RatingScore: LongInt;
+    NetWorthText: string[20];
   end;
-  TScoreTable8 = array[0..9, 0..6] of TScoreEntry8;
-  PScoreTable8 = ^TScoreTable8;
+{$IFDEF ENGLISH}
+  TLegacyHighScoreTable = array[0..9, 0..6] of THighScoreEntry;
+  PLegacyHighScoreTable = ^TLegacyHighScoreTable;
+  TAdditionalHighScoreCaptions = array[0..5] of string;
+  PAdditionalHighScoreCaptions = ^TAdditionalHighScoreCaptions;
+  THighScoreTable = array[0..9, 0..13] of THighScoreEntry;
+{$ELSE}
+  THighScoreTable = array[0..9, 0..6] of THighScoreEntry;
+{$ENDIF}
+  PHighScoreTable = ^THighScoreTable;
   TDisp8 = record
     Pad: array[0..$1F] of Byte;
     Handler: function(A0, A1: Word; A2, A3: Pointer): Byte;
@@ -149,7 +165,11 @@ type
     Pad17C: array[0..$17B] of Byte;
     L17C: LongInt;
     Pad184: array[0..$351] of Byte;
+{$IFDEF ENGLISH}
+    Items: array[0..12] of TRecLad8;
+{$ELSE}
     Items: array[0..6] of TRecLad8;
+{$ENDIF}
   end;
   PHLad8 = ^THLad8;
   TFileListUpButton = object(DATEN.TButtonCallbacks)

@@ -506,9 +506,26 @@ var
   LoadGameFormPtr: Pointer;
   Pad6ED4: array[0..11] of Byte;
   HighscoreFormPtr: Pointer;
-  Pad174C: array[0..3] of Byte;
-  G6EE8: Byte;
-  Pad1751: array[0..25] of Byte;
+  HighScoreTablePtr: Pointer;
+{$IFDEF ENGLISH}
+  LegacyHighScoreTablePtr: Pointer;
+{$ENDIF}
+  SelectedHighScoreCategory: Byte;
+  HighScoreCaptionsPtr: Pointer;
+{$IFDEF ENGLISH}
+  AdditionalHighScoreCaptionsPtr: Pointer;
+{$ENDIF}
+  EndingFormPtr: Pointer;
+  MusicTrackEnabledFlags: array[0..6] of Byte;
+  SelectedMusicTrack: Integer;
+  SavedMusicPosition: LongInt;
+  ScaledMidiVolume: LongInt;
+  { Compatibility view of ending/music storage; its first pointer is opaque. }
+{$IFDEF ENGLISH}
+  EndingMusicStateView: array[0..25] of Byte absolute AdditionalHighScoreCaptionsPtr;
+{$ELSE}
+  EndingMusicStateView: array[0..25] of Byte absolute HighScoreCaptionsPtr;
+{$ENDIF}
   FinanceMenuFormPtr: PFar22L;
   W6F08: Word;
   W6F0A: Word;

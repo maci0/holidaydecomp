@@ -1234,6 +1234,28 @@ def data_includes(blocks, support, aliases) -> dict[str, str]:
         if unit == 'SEG24':
             text += '\n' + support + '\n'
         views = [declaration for _, declaration in aliases.get(unit, [])]
+        if unit == 'HIGHSCOR':
+            # These English-only classes have no MAIN address or byte owner.
+            # DCC emits their VMTs in this source order before category zero.
+            anchor = '  ScoreCategory0VMTAnchor: packed record end = ();'
+            assert text.count(anchor) == 1
+            declarations = []
+            extra_views = []
+            for category in range(8, 14):
+                native = f'TNativeHighScoreCategory{category}Toggle'
+                backing = f'ScoreCategory{category}VMTAnchor'
+                declarations.append(
+                    f'  {backing}: packed record end = ();\ntype\n'
+                    f'  PNativeHighScoreCategory{category}Toggle = ^{native};\n'
+                    f'  {native} = object(THighScoreCategory{category}Toggle) end;\nconst')
+                extra_views.append(
+                    f'  ScoreCategory{category}VMT: SEG24.TControlVMT6 absolute {backing};')
+            text = text.replace(anchor, '{$IFDEF ENGLISH}\n' + '\n'.join(declarations)
+                                + '\n{$ENDIF}\n' + anchor)
+            category_zero = '  ScoreCategory0VMT: SEG24.TControlVMT6 absolute ScoreCategory0VMTAnchor;'
+            assert views.count(category_zero) == 1
+            position = views.index(category_zero)
+            views[position:position] = ['{$IFDEF ENGLISH}', *extra_views, '{$ENDIF}']
         if views:
             text += '\nvar\n' + '\n'.join(views) + '\n'
         includes[unit + '.INC'] = text

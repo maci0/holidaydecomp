@@ -238,3 +238,11 @@ is 24 for German and 25 for English. LoadCommonTextResources also reads the
 unchanged tooltip bank and unresolved file header; InitializeCommonTextResources
 and ReleaseCommonTextResources keep all four buffers paired. Variant directory
 and bounds evidence belongs to the [game binary inventory](game-binaries.md).
+
+High-score procedures now distinguish sorting, recording, file reads/writes,
+caption loading, window display, bitmap release and resource initialization or
+release. The score-entry fields name the label, recorded date, rating score and
+formatted net worth without changing their widths. The English variant keeps
+its four heap owners, thirteen controls and two-file compatibility conversion;
+[game binaries](game-binaries.md#english-high-score-reconstruction) owns the
+behavioral evidence and remaining production limits.

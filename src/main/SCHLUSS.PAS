@@ -172,7 +172,7 @@ type
     Form: TSchlussform;
   end;
 var
-  State: TState absolute MAP.Pad1751;
+  State: TState absolute MAP.EndingMusicStateView;
 begin
   Proc13_1593(PMovieState13(State.Form)^);
   TControl(MAP.MainScreenFormPtr).BringToFront;
@@ -189,11 +189,11 @@ type
     Form: TSchlussform;
   end;
 var
-  State: TState absolute MAP.Pad1751;
+  State: TState absolute MAP.EndingMusicStateView;
 begin
   TControl(MAP.HighscoreFormPtr).Enabled := True;
   State.Form.Enabled := False;
-  HIGHSCOR.Proc8_2579(DATMENU.PBlk8(MAP.HighscoreFormPtr)^);
+  HIGHSCOR.ShowHighScoreWindow(DATMENU.PBlk8(MAP.HighscoreFormPtr)^);
 end;
 
 { ADDRESS: MAIN 0x000d01df }
@@ -204,7 +204,7 @@ type
     Form: TSchlussform;
   end;
 var
-  State: TState absolute MAP.Pad1751;
+  State: TState absolute MAP.EndingMusicStateView;
 begin
   State.Form.Bild.Hide;
   Proc13_0E68(PMovieState13(State.Form)^);
@@ -218,7 +218,7 @@ type
     Form: TSchlussform;
   end;
 var
-  State: TState absolute MAP.Pad1751;
+  State: TState absolute MAP.EndingMusicStateView;
 begin
   Proc13_1593(PMovieState13(State.Form)^);
   DATEN.ReturnToStartMenu;
@@ -232,7 +232,7 @@ type
     Form: TSchlussform;
   end;
 var
-  State: TState absolute MAP.Pad1751;
+  State: TState absolute MAP.EndingMusicStateView;
 begin
   State.Form.Bild.Hide;
   Proc13_0E68(PMovieState13(State.Form)^);
@@ -506,7 +506,7 @@ type
     Form: TSchlussform;
   end;
 var
-  State: TState absolute MAP.Pad1751;
+  State: TState absolute MAP.EndingMusicStateView;
 begin
   TForm(@P).Hide;
   P.Timer1.Enabled := False;
@@ -552,7 +552,7 @@ type
     Form: TSchlussform;
   end;
 var
-  Current: TCurrent absolute MAP.Pad1751;
+  Current: TCurrent absolute MAP.EndingMusicStateView;
 begin
  if R.Active<>0 then
  begin

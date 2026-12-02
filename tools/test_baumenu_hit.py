@@ -158,7 +158,7 @@ class BaumenuHitTest(unittest.TestCase):
                                        + "\nimplementation\n" + mode_decl + "begin end;end.\n")
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU,MAP,Controls,DataVal;var P:Pointer;F:file;begin\n"
-                           "InspectLayout(MAP.G6EE8,MAP.Pad1751,MAP.FinanceMenuFormPtr);\n"
+                           "InspectLayout(MAP.SelectedHighScoreCategory,MAP.EndingMusicStateView,MAP.FinanceMenuFormPtr);\n"
                            "InspectBitmapStorage(MAP.TileAnchorA,MAP.ShutdownObjects[0],\n"
                            "  MAP.ShutdownObjects[1],MAP.Pad54DC,MAP.Pad734E,MAP.Pad734E[4]);\n"
                            "InspectListOwners(DataVal.Data1400,DataVal.Data1400[$CA],DataVal.Data1400[$CC],\nMAP.BuildingShortNamesPtr,MAP.Pad734E,MAP.Pad734E[4],MAP.W5FBE,MAP.ActiveMapToolMode,\nMAP.BuildMenuFormPtr,MAP.MainScreenFormPtr);\n"

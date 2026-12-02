@@ -32,8 +32,12 @@ class BaumenuMusicTest(unittest.TestCase):
         pieces[-1] = pieces[-1].replace("Data3200_L0000:", "Data3200:")
         (work / "DATAVAL.PAS").write_text("unit DataVal;interface\nconst\n" + "\n".join(pieces) + "\nimplementation\nend.\n")
         maps = (ROOT / "src/main/MAP.PAS").read_text()
-        names = ("Pad1751", "Pad4E8C", "BackgroundFormPtr")
+        names = ("HighScoreCaptionsPtr", "EndingFormPtr", "MusicTrackEnabledFlags", "SelectedMusicTrack",
+                 "SavedMusicPosition", "ScaledMidiVolume", "Pad4E8C", "BackgroundFormPtr")
         declarations = [next(line for line in maps.splitlines() if line.startswith("  " + name + ":")) for name in names]
+        declarations.append(next(line for line in maps.splitlines()
+                                 if line.startswith("  EndingMusicStateView:")
+                                 and line.endswith("absolute HighScoreCaptionsPtr;")))
         (work / "MAP.PAS").write_text("unit MAP;interface\nvar\n" + "\n".join(declarations) + "\nimplementation\nend.\n")
         background = (ROOT / "src/main/BACKGROU.PAS").read_text()
         start = background.index("  THintergrund = class(TForm)")
@@ -45,7 +49,7 @@ class BaumenuMusicTest(unittest.TestCase):
                                           "procedure Inspect(var A,B,C,D,E,F);begin end;\n" + body + "\nend.\n")
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU,DataVal,MAP;begin\n"
-                           "Inspect(DataVal.Data3000,DataVal.Data3200,DataVal.Pair005A,MAP.Pad1751,MAP.Pad4E8C,MAP.BackgroundFormPtr);\n"
+                           "Inspect(DataVal.Data3000,DataVal.Data3200,DataVal.Pair005A,MAP.EndingMusicStateView,MAP.Pad4E8C,MAP.BackgroundFormPtr);\n"
                            "StartMusicPlayback;Proc3_367E;end.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=TIMEOUT, extra_args=("-$S-",))
         image, original = decompile.Image(result.exe_path), decompile.Image(ORIGINAL)

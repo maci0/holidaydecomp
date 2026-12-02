@@ -4824,24 +4824,23 @@
     "name": "sub_c2c72"
   },
   {
-    "va": 852175,
-    "size": 69,
-    "name": "sub_d00cf"
-  },
-  {
-    "va": 852337,
-    "size": 11,
-    "name": "sub_d0171"
-  },
-  {
-    "va": 852385,
-    "size": 590,
-    "name": "sub_d01a1"
-  },
-  {
     "va": 853010,
     "size": 73,
     "name": "sub_d0412"
+  },
+  {
+    "va": 852233,
+    "size": 777,
+    "name": "fcn.000d0109",
+    "extent_history": [
+      {
+        "old_size": null,
+        "new_size": 777,
+        "reason": "Complete English high-score extents reviewed through returns and adjacent entries; correct Thighscoreform discovery identifies sorter 0xd0109 size777; retire 0xd00cf inside published method name and 0xd0171/0xd01a1 inside instruction bytes of fully compiled sorter",
+        "binary_hash": "cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9",
+        "changed_at": "2026-12-02T22:58:42.487528+00:00"
+      }
+    ]
   },
   {
     "va": 853083,
@@ -4860,13 +4859,38 @@
   },
   {
     "va": 853341,
-    "size": 11,
-    "name": "sub_d055d"
+    "size": 158,
+    "name": "sub_d055d",
+    "extent_history": [
+      {
+        "old_size": 11,
+        "new_size": 162,
+        "reason": "Complete English high-score extents reviewed through returns and adjacent entries; correct Thighscoreform discovery identifies sorter 0xd0109 size777; retire 0xd00cf inside published method name and 0xd0171/0xd01a1 inside instruction bytes of fully compiled sorter",
+        "binary_hash": "cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9",
+        "changed_at": "2026-12-02T22:58:42.487528+00:00"
+      },
+      {
+        "old_size": 162,
+        "new_size": 158,
+        "reason": "Clear ends RETF4 before its following short-string literal. MouseUp has 129 stored bytes and one additional zero byte in declared segment allocation; raw file extent remains separate from logical instruction extent130",
+        "binary_hash": "cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9",
+        "changed_at": "2026-12-02T23:01:19.039984+00:00"
+      }
+    ]
   },
   {
     "va": 853503,
-    "size": 89,
-    "name": "sub_d05ff"
+    "size": 495,
+    "name": "sub_d05ff",
+    "extent_history": [
+      {
+        "old_size": 89,
+        "new_size": 495,
+        "reason": "Complete English high-score extents reviewed through returns and adjacent entries; correct Thighscoreform discovery identifies sorter 0xd0109 size777; retire 0xd00cf inside published method name and 0xd0171/0xd01a1 inside instruction bytes of fully compiled sorter",
+        "binary_hash": "cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9",
+        "changed_at": "2026-12-02T22:58:42.487528+00:00"
+      }
+    ]
   },
   {
     "va": 853998,
@@ -4935,13 +4959,31 @@
   },
   {
     "va": 858847,
-    "size": 102,
-    "name": "sub_d1adf"
+    "size": 783,
+    "name": "sub_d1adf",
+    "extent_history": [
+      {
+        "old_size": 102,
+        "new_size": 783,
+        "reason": "Complete English high-score extents reviewed through returns and adjacent entries; correct Thighscoreform discovery identifies sorter 0xd0109 size777; retire 0xd00cf inside published method name and 0xd0171/0xd01a1 inside instruction bytes of fully compiled sorter",
+        "binary_hash": "cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9",
+        "changed_at": "2026-12-02T22:58:42.487528+00:00"
+      }
+    ]
   },
   {
     "va": 859656,
-    "size": 12,
-    "name": "sub_d1e08"
+    "size": 783,
+    "name": "sub_d1e08",
+    "extent_history": [
+      {
+        "old_size": 12,
+        "new_size": 783,
+        "reason": "Complete English high-score extents reviewed through returns and adjacent entries; correct Thighscoreform discovery identifies sorter 0xd0109 size777; retire 0xd00cf inside published method name and 0xd0171/0xd01a1 inside instruction bytes of fully compiled sorter",
+        "binary_hash": "cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9",
+        "changed_at": "2026-12-02T22:58:42.487528+00:00"
+      }
+    ]
   },
   {
     "va": 860439,
@@ -4955,8 +4997,17 @@
   },
   {
     "va": 862636,
-    "size": 1700,
-    "name": "sub_d29ac"
+    "size": 2031,
+    "name": "sub_d29ac",
+    "extent_history": [
+      {
+        "old_size": 1700,
+        "new_size": 2031,
+        "reason": "Complete English high-score extents reviewed through returns and adjacent entries; correct Thighscoreform discovery identifies sorter 0xd0109 size777; retire 0xd00cf inside published method name and 0xd0171/0xd01a1 inside instruction bytes of fully compiled sorter",
+        "binary_hash": "cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9",
+        "changed_at": "2026-12-02T22:58:42.487528+00:00"
+      }
+    ]
   },
   {
     "va": 864667,
@@ -4975,13 +5026,31 @@
   },
   {
     "va": 864907,
-    "size": 12,
-    "name": "sub_d328b"
+    "size": 617,
+    "name": "sub_d328b",
+    "extent_history": [
+      {
+        "old_size": 12,
+        "new_size": 617,
+        "reason": "Complete English high-score extents reviewed through returns and adjacent entries; correct Thighscoreform discovery identifies sorter 0xd0109 size777; retire 0xd00cf inside published method name and 0xd0171/0xd01a1 inside instruction bytes of fully compiled sorter",
+        "binary_hash": "cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9",
+        "changed_at": "2026-12-02T22:58:42.487528+00:00"
+      }
+    ]
   },
   {
     "va": 865524,
-    "size": 127,
-    "name": "sub_d34f4"
+    "size": 129,
+    "name": "sub_d34f4",
+    "extent_history": [
+      {
+        "old_size": 127,
+        "new_size": 129,
+        "reason": "Clear ends RETF4 before its following short-string literal. MouseUp has 129 stored bytes and one additional zero byte in declared segment allocation; raw file extent remains separate from logical instruction extent130",
+        "binary_hash": "cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9",
+        "changed_at": "2026-12-02T23:01:19.039984+00:00"
+      }
+    ]
   },
   {
     "va": 917709,

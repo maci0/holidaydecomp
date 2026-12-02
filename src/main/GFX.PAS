@@ -1734,7 +1734,7 @@ begin
   WASNUN.Proc8_376E(96, @PByte6(MAP.G71F2[15])^);
   HELP.Proc8_3D02(@DATMENU.TBitmapForm8(PPtr6(@MAP.TileAnchorB[$FC])^^));
   WASNUN.Proc8_376E(98, @PByte6(MAP.G71F2[15])^);
-  HIGHSCOR.Proc8_3183(@Byte(PPtr6(@MAP.HighscoreFormPtr)^^));
+  HIGHSCOR.InitializeHighScoreResources(@Byte(PPtr6(@MAP.HighscoreFormPtr)^^));
   WASNUN.Proc8_376E(99, @PByte6(MAP.G71F2[15])^);
   KOMPASS.TKompassform(MAP.CompassFormPtr).InitializeCompass;
   Screen.Cursor := crDefault;
@@ -1812,7 +1812,7 @@ begin
   SOUND.FreeSabotageBuffer;
   DARSTELL.FreeRenderTables;
   HELP.Proc8_3DB1(@DATMENU.TBlk8(PPtr6(@MAP.TileAnchorB[$FC])^^));
-  HIGHSCOR.Proc8_315C(@PByte6(MAP.HighscoreFormPtr)^);
+  HIGHSCOR.ReleaseHighScoreResources(@PByte6(MAP.HighscoreFormPtr)^);
   KOMPASS.ReleaseCompassWindowResources(MAP.CompassFormPtr^);
   FreeMem(MAP.GameCalendar, SizeOf(TCalendarState));
   TObject(PPtr6(@MAP.Pad5FE4[$2])^).Free;

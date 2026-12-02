@@ -44,7 +44,7 @@ begin
     Application.CreateForm(TFernseher, MAP.MonitorFormPtr);
     Application.CreateForm(TSabowin, PPointer0(@MAP.Pad65C0)^);
     Application.CreateForm(THauptschirm, MAP.MainScreenFormPtr);
-    Application.CreateForm(TSchlussform, PPointer0(@MAP.Pad1751[4])^);
+    Application.CreateForm(TSchlussform, PPointer0(@MAP.EndingMusicStateView[4])^);
     Application.CreateForm(Tumenuform, PPointer0(@MAP.MenuWindowOffset)^);
     Application.CreateForm(TUebersichtsmap2, MAP.OverviewMapFormPtr);
     Application.Run;

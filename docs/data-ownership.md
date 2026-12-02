@@ -259,6 +259,45 @@ The pool remains at DS:0040 with 107 headers and 692 providers. Initialized data
 remains 19162 bytes, 88 above native. Original source-unit ownership is unresolved.
 
 
+## High-score owners and record layout
+
+The reconstruction keeps these uninitialized storage owners in MAP. Native
+writes, reads and allocation calls establish their widths and relative order;
+they do not recover the original Pascal unit ownership.
+
+| Owner | Bytes | MAIN DS | English DS |
+| --- | ---: | --- | --- |
+| HighscoreFormPtr | 4 | 6EE0 | 7704 |
+| HighScoreTablePtr | 4 | 6EE4 | 7708 |
+| LegacyHighScoreTablePtr | 4 | absent | 770C |
+| SelectedHighScoreCategory | 1 | 6EE8 | 7710 |
+| HighScoreCaptionsPtr | 4 | 6EEA | 7712 |
+| AdditionalHighScoreCaptionsPtr | 4 | absent | 7716 |
+| EndingFormPtr | 4 | 6EEE | 771A |
+| MusicTrackEnabledFlags | 7 | 6EF2 | 771E |
+| SelectedMusicTrack | 2 | 6EFA | 7726 |
+| SavedMusicPosition | 4 | 6EFC | 7728 |
+| ScaledMidiVolume | 4 | 6F00 | 772C |
+
+DCC supplies the alignment gaps before the caption pointer and selected track.
+The next owner is FinanceMenuFormPtr at 6F04 or 7730. EndingMusicStateView is
+a 26-byte absolute view, beginning at HighScoreCaptionsPtr in MAIN and
+AdditionalHighScoreCaptionsPtr in English. Its opaque first pointer, ending
+pointer at +4 and music fields at +8 through +22 preserve the established
+ending/music readers. Caption users address their named pointer directly.
+This view spans existing owners and alignment, without a second allocation.
+
+THighScoreEntry is a packed 67-byte record: EntryLabelText at +0 and
+RecordedDateText at +21 are string[20], RatingScore at +42 is LongInt, and
+NetWorthText at +46 is string[20]. CheckScenarioOutcome supplies DateToStr(Date)
+and FormatScaledInteger(ComputeActorNetWorth(1)) for the date and net-worth
+fields. The first label's precise game role remains unresolved.
+
+MAIN allocates a 4690-byte ten-by-seven table and 4096 bytes of captions.
+English pairs four allocations and frees: 4096 caption bytes, a 9380-byte
+ten-by-fourteen current table, a 4690-byte legacy table and 1536 bytes of
+additional captions. No extra zero-fill or pointer clearing is introduced.
+
 ## Compiler-owned music toggles and track-state views
 
 The music master switch, seven track-enable controls and seven track selectors
@@ -270,13 +309,14 @@ record the complete compiler literals, with native headers and all six
 providers checked independently. The music conversion brought the selection map to 46 compiler-owned
 tables; all 107 headers and 692 virtual providers remain checked.
 
-MAP.Pad1751 is word-aligned after G6EE8. Native enabled bytes at DS:6EF2..6EF8
+MAP.EndingMusicStateView is word-aligned after SelectedHighScoreCategory in MAIN. Native enabled bytes at DS:6EF2..6EF8
 are offsets 8..14 from its first byte, and the selected word at DS:6EFA is
 offset 16. Three options views had a nine-byte prefix and addressed these
 fields one byte late. Their prefix is now eight bytes. The enabled-state and
 selection helpers have complete native-body checks, and the linked state-loader
-check compares every track-flag cell reference with native code. No storage,
-new global or allocation is introduced. Initialized data remains 19162 bytes.
+check compares every track-flag cell reference with native code. Named MAP
+owners now expose the same ending-window and music cells; the compatibility
+view adds no allocation. Current image measurements belong to [status](../STATUS.md).
 
 ## Remaining options settings tables
 

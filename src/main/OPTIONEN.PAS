@@ -311,7 +311,7 @@ var
   SourceControl: TControl absolute MAP.HighscoreFormPtr;
   Options: TOptionsControl12 absolute MAP.Pad6ED4;
 begin
-  HIGHSCOR.Proc8_2579(DATMENU.PBlk8(MAP.HighscoreFormPtr)^);
+  HIGHSCOR.ShowHighScoreWindow(DATMENU.PBlk8(MAP.HighscoreFormPtr)^);
   PChar(SourceControl)[$C8C] := #1;
   SourceControl.Enabled := True;
   Options.Root.Enabled := False;
@@ -346,7 +346,7 @@ type
     Selected: Word;
   end;
 var
-  Tracks: TTrackFlags12 absolute MAP.Pad1751;
+  Tracks: TTrackFlags12 absolute MAP.EndingMusicStateView;
 begin
   if N - 1 = Tracks.Selected then
     Flag := 1
@@ -423,7 +423,7 @@ type
   TMusicPath12 = string[144];
   PMusicPath12 = ^TMusicPath12;
 var
-  Tracks: TTrackFlags12 absolute MAP.Pad1751;
+  Tracks: TTrackFlags12 absolute MAP.EndingMusicStateView;
   Options: TOptionsCell12 absolute MAP.Pad6ED4;
   Music: PMusic12 absolute MAP.BackgroundFormPtr;
   { Logical $31d6..$3231 is seven 13-byte rows in adjacent DATAVAL chunks. }
@@ -730,7 +730,7 @@ type
   end;
   TCollapsibleControlCell = packed record Pad: array[0..$FB] of Byte; Value: TControl; Tail: array[0..3] of Byte; end;
 var
-  Tracks: TMusicTrackStateView absolute MAP.Pad1751;
+  Tracks: TMusicTrackStateView absolute MAP.EndingMusicStateView;
   CollapsibleControl: TCollapsibleControlCell absolute MAP.TileAnchorB;
   MidiVolume: LongInt absolute MAP.MidiVolumeBits;
   GameSpeed: LongInt absolute DATEN.Pair0096;

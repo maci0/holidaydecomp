@@ -201,8 +201,8 @@ See [form reconstruction](../../../docs/forms.md) for the build and evidence bou
 
 | Component | Event | Handler | Native address |
 | --- | --- | --- | --- |
-| `bild` | `OnMouseDown` | `bildMouseDown` | not bound |
-| `bild` | `OnMouseUp` | `bildMouseUp` | not bound |
+| `bild` | `OnMouseDown` | [bildMouseDown](../../main/HIGHSCOR.PAS) | `13:0x328B` / `ENGLISH.0x000d328b` |
+| `bild` | `OnMouseUp` | [bildMouseUp](../../main/HIGHSCOR.PAS) | `13:0x34F4` / `ENGLISH.0x000d34f4` |
 
 ## TSchlussform
 

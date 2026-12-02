@@ -6008,11 +6008,11 @@ updated_at = "2026-12-02T07:56:57+00:00"
 size = 777
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc8_1853"
+name = "SortHighScoreTables"
 file = "src/main/HIGHSCOR.PAS"
-symbol = "Proc8_1853"
-updated_by = "intake"
-updated_at = "2026-11-12T14:32:54+00:00"
+symbol = "SortHighScoreTables"
+updated_by = "rename"
+updated_at = "2026-12-02T23:08:45+00:00"
 
 ["MAIN.0x00081b5c"]
 size = 73
@@ -6048,11 +6048,11 @@ updated_at = "2026-11-12T15:15:48+00:00"
 size = 200
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc8_1BDF"
+name = "RecordCurrentHighScore"
 file = "src/main/HIGHSCOR.PAS"
-symbol = "Proc8_1BDF"
-updated_by = "intake"
-updated_at = "2026-11-12T15:08:48+00:00"
+symbol = "RecordCurrentHighScore"
+updated_by = "rename"
+updated_at = "2026-12-02T23:08:45+00:00"
 
 ["MAIN.0x00081ca7"]
 size = 158
@@ -6148,41 +6148,41 @@ updated_at = "2026-11-05T05:26:11+00:00"
 size = 98
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc8_24A8"
+name = "ReadHighScoreFiles"
 file = "src/main/HIGHSCOR.PAS"
-symbol = "Proc8_24A8"
-updated_by = "intake"
-updated_at = "2026-11-12T12:21:13+00:00"
+symbol = "ReadHighScoreFiles"
+updated_by = "rename"
+updated_at = "2026-12-02T23:08:45+00:00"
 
 ["MAIN.0x00082517"]
 size = 98
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc8_2517"
+name = "WriteHighScoreFiles"
 file = "src/main/HIGHSCOR.PAS"
-symbol = "Proc8_2517"
-updated_by = "intake"
-updated_at = "2026-11-12T12:21:32+00:00"
+symbol = "WriteHighScoreFiles"
+updated_by = "rename"
+updated_at = "2026-12-02T23:08:45+00:00"
 
 ["MAIN.0x00082579"]
 size = 710
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc8_2579"
+name = "ShowHighScoreWindow"
 file = "src/main/HIGHSCOR.PAS"
-symbol = "Proc8_2579"
-updated_by = "intake"
-updated_at = "2026-11-12T18:17:42+00:00"
+symbol = "ShowHighScoreWindow"
+updated_by = "rename"
+updated_at = "2026-12-02T23:08:45+00:00"
 
 ["MAIN.0x0008284c"]
 size = 856
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc8_284C"
+name = "LoadHighScoreCaptions"
 file = "src/main/HIGHSCOR.PAS"
-symbol = "Proc8_284C"
-updated_by = "intake"
-updated_at = "2026-11-12T15:19:41+00:00"
+symbol = "LoadHighScoreCaptions"
+updated_by = "rename"
+updated_at = "2026-12-02T23:08:45+00:00"
 
 ["MAIN.0x00082bf0"]
 size = 1306
@@ -6198,31 +6198,31 @@ updated_at = "2026-11-12T19:01:33+00:00"
 size = 82
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc8_310A"
+name = "ReleaseHighScoreWindowBitmaps"
 file = "src/main/HIGHSCOR.PAS"
-symbol = "Proc8_310A"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+symbol = "ReleaseHighScoreWindowBitmaps"
+updated_by = "rename"
+updated_at = "2026-12-02T23:08:45+00:00"
 
 ["MAIN.0x0008315c"]
 size = 39
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc8_315C"
+name = "ReleaseHighScoreResources"
 file = "src/main/HIGHSCOR.PAS"
-symbol = "Proc8_315C"
-updated_by = "intake"
-updated_at = "2026-11-12T12:17:48+00:00"
+symbol = "ReleaseHighScoreResources"
+updated_by = "rename"
+updated_at = "2026-12-02T23:08:45+00:00"
 
 ["MAIN.0x00083183"]
 size = 57
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc8_3183"
+name = "InitializeHighScoreResources"
 file = "src/main/HIGHSCOR.PAS"
-symbol = "Proc8_3183"
-updated_by = "intake"
-updated_at = "2026-11-12T15:22:09+00:00"
+symbol = "InitializeHighScoreResources"
+updated_by = "rename"
+updated_at = "2026-12-02T23:08:45+00:00"
 
 ["MAIN.0x000831bc"]
 size = 395
@@ -15511,3 +15511,303 @@ symbol = "TDateimenue.FormKeyDown"
 file = "src/main/DATMENU.PAS"
 updated_by = "intake"
 updated_at = "2026-12-02T22:01:04+00:00"
+
+["ENGLISH.0x000d0109"]
+size = 777
+note = "Conditional English high-score source candidate. Complete native extent reviewed; four heap owners, legacy file conversion and thirteen controls reconstructed. Production placement and raw byte verdict remain unverified."
+kind = "FUNCTION"
+name = "SortHighScoreTables"
+symbol = "SortHighScoreTables"
+file = "src/main/HIGHSCOR.PAS"
+updated_by = "rename"
+updated_at = "2026-12-02T23:08:45+00:00"
+
+["ENGLISH.0x000d0412"]
+size = 73
+note = "Conditional English high-score source candidate. Complete native extent reviewed; four heap owners, legacy file conversion and thirteen controls reconstructed. Production placement and raw byte verdict remain unverified."
+kind = "FUNCTION"
+name = "HideHighScoreWindow"
+symbol = "HideHighScoreWindow"
+file = "src/main/HIGHSCOR.PAS"
+updated_by = "intake"
+updated_at = "2026-12-02T22:58:42+00:00"
+
+["ENGLISH.0x000d045b"]
+size = 29
+note = "Conditional English high-score source candidate. Complete native extent reviewed; four heap owners, legacy file conversion and thirteen controls reconstructed. Production placement and raw byte verdict remain unverified."
+kind = "FUNCTION"
+name = "THighScoreBackButton.Activate"
+symbol = "THighScoreBackButton.Activate"
+file = "src/main/HIGHSCOR.PAS"
+updated_by = "intake"
+updated_at = "2026-12-02T22:58:42+00:00"
+
+["ENGLISH.0x000d0478"]
+size = 29
+note = "Conditional English high-score source candidate. Complete native extent reviewed; four heap owners, legacy file conversion and thirteen controls reconstructed. Production placement and raw byte verdict remain unverified."
+kind = "FUNCTION"
+name = "THighScoreCloseButton.Activate"
+symbol = "THighScoreCloseButton.Activate"
+file = "src/main/HIGHSCOR.PAS"
+updated_by = "intake"
+updated_at = "2026-12-02T22:58:42+00:00"
+
+["ENGLISH.0x000d0495"]
+size = 200
+note = "Conditional English high-score source candidate. Complete native extent reviewed; four heap owners, legacy file conversion and thirteen controls reconstructed. Production placement and raw byte verdict remain unverified."
+kind = "FUNCTION"
+name = "RecordCurrentHighScore"
+symbol = "RecordCurrentHighScore"
+file = "src/main/HIGHSCOR.PAS"
+updated_by = "rename"
+updated_at = "2026-12-02T23:08:45+00:00"
+
+["ENGLISH.0x000d055d"]
+size = 158
+note = "Conditional English high-score source candidate. Complete native extent reviewed; four heap owners, legacy file conversion and thirteen controls reconstructed. Production placement and raw byte verdict remain unverified."
+kind = "FUNCTION"
+name = "THighScoreClearButton.Activate"
+symbol = "THighScoreClearButton.Activate"
+file = "src/main/HIGHSCOR.PAS"
+updated_by = "fix-sizes"
+updated_at = "2026-12-02T23:01:19+00:00"
+
+["ENGLISH.0x000d05ff"]
+size = 495
+note = "Conditional English high-score source candidate. Complete native extent reviewed; four heap owners, legacy file conversion and thirteen controls reconstructed. Production placement and raw byte verdict remain unverified."
+kind = "FUNCTION"
+name = "RedrawHighScoreRows"
+symbol = "RedrawHighScoreRows"
+file = "src/main/HIGHSCOR.PAS"
+updated_by = "intake"
+updated_at = "2026-12-02T22:58:42+00:00"
+
+["ENGLISH.0x000d1adf"]
+size = 783
+note = "Conditional English high-score source candidate. Complete native extent reviewed; four heap owners, legacy file conversion and thirteen controls reconstructed. Production placement and raw byte verdict remain unverified."
+kind = "FUNCTION"
+name = "ReadHighScoreFiles"
+symbol = "ReadHighScoreFiles"
+file = "src/main/HIGHSCOR.PAS"
+updated_by = "rename"
+updated_at = "2026-12-02T23:08:45+00:00"
+
+["ENGLISH.0x000d1e08"]
+size = 783
+note = "Conditional English high-score source candidate. Complete native extent reviewed; four heap owners, legacy file conversion and thirteen controls reconstructed. Production placement and raw byte verdict remain unverified."
+kind = "FUNCTION"
+name = "WriteHighScoreFiles"
+symbol = "WriteHighScoreFiles"
+file = "src/main/HIGHSCOR.PAS"
+updated_by = "rename"
+updated_at = "2026-12-02T23:08:45+00:00"
+
+["ENGLISH.0x000d2117"]
+size = 866
+note = "Conditional English high-score source candidate. Complete native extent reviewed; four heap owners, legacy file conversion and thirteen controls reconstructed. Production placement and raw byte verdict remain unverified."
+kind = "FUNCTION"
+name = "ShowHighScoreWindow"
+symbol = "ShowHighScoreWindow"
+file = "src/main/HIGHSCOR.PAS"
+updated_by = "rename"
+updated_at = "2026-12-02T23:08:45+00:00"
+
+["ENGLISH.0x000d2493"]
+size = 1214
+note = "Conditional English high-score source candidate. Complete native extent reviewed; four heap owners, legacy file conversion and thirteen controls reconstructed. Production placement and raw byte verdict remain unverified."
+kind = "FUNCTION"
+name = "LoadHighScoreCaptions"
+symbol = "LoadHighScoreCaptions"
+file = "src/main/HIGHSCOR.PAS"
+updated_by = "rename"
+updated_at = "2026-12-02T23:08:45+00:00"
+
+["ENGLISH.0x000d29ac"]
+size = 2031
+note = "Conditional English high-score source candidate. Complete native extent reviewed; four heap owners, legacy file conversion and thirteen controls reconstructed. Production placement and raw byte verdict remain unverified."
+kind = "FUNCTION"
+name = "InitializeHighScoreWindow"
+symbol = "InitializeHighScoreWindow"
+file = "src/main/HIGHSCOR.PAS"
+updated_by = "intake"
+updated_at = "2026-12-02T22:58:42+00:00"
+
+["ENGLISH.0x000d319b"]
+size = 82
+note = "Conditional English high-score source candidate. Complete native extent reviewed; four heap owners, legacy file conversion and thirteen controls reconstructed. Production placement and raw byte verdict remain unverified."
+kind = "FUNCTION"
+name = "ReleaseHighScoreWindowBitmaps"
+symbol = "ReleaseHighScoreWindowBitmaps"
+file = "src/main/HIGHSCOR.PAS"
+updated_by = "rename"
+updated_at = "2026-12-02T23:08:45+00:00"
+
+["ENGLISH.0x000d31ed"]
+size = 71
+note = "Conditional English high-score source candidate. Complete native extent reviewed; four heap owners, legacy file conversion and thirteen controls reconstructed. Production placement and raw byte verdict remain unverified."
+kind = "FUNCTION"
+name = "ReleaseHighScoreResources"
+symbol = "ReleaseHighScoreResources"
+file = "src/main/HIGHSCOR.PAS"
+updated_by = "rename"
+updated_at = "2026-12-02T23:08:45+00:00"
+
+["ENGLISH.0x000d3234"]
+size = 87
+note = "Conditional English high-score source candidate. Complete native extent reviewed; four heap owners, legacy file conversion and thirteen controls reconstructed. Production placement and raw byte verdict remain unverified."
+kind = "FUNCTION"
+name = "InitializeHighScoreResources"
+symbol = "InitializeHighScoreResources"
+file = "src/main/HIGHSCOR.PAS"
+updated_by = "rename"
+updated_at = "2026-12-02T23:08:45+00:00"
+
+["ENGLISH.0x000d328b"]
+size = 617
+note = "Conditional English high-score source candidate. Complete native extent reviewed; four heap owners, legacy file conversion and thirteen controls reconstructed. Production placement and raw byte verdict remain unverified."
+kind = "FUNCTION"
+name = "Thighscoreform.BildMouseDown"
+symbol = "Thighscoreform.BildMouseDown"
+file = "src/main/HIGHSCOR.PAS"
+updated_by = "intake"
+updated_at = "2026-12-02T22:58:42+00:00"
+
+["ENGLISH.0x000d34f4"]
+size = 129
+note = "Conditional English source candidate. Native body stores129 bytes through CA10, followed by one zero byte in declared segment allocation13686 versus stored13685, completing RETF16 and logical extent130. Inventory SIZE is the file-backed extent129; allocation-tail agreement is separate from raw file equality. No raw byte verdict."
+kind = "FUNCTION"
+name = "Thighscoreform.BildMouseUp"
+symbol = "Thighscoreform.BildMouseUp"
+file = "src/main/HIGHSCOR.PAS"
+updated_by = "intake"
+updated_at = "2026-12-02T23:01:19+00:00"
+
+["ENGLISH.0x000d07ee"]
+size = 371
+note = "Conditional English high-score source candidate. Complete native extent reviewed; four heap owners, legacy file conversion and thirteen controls reconstructed. Production placement and raw byte verdict remain unverified."
+kind = "FUNCTION"
+name = "THighScoreCategory1Toggle.Activate"
+symbol = "THighScoreCategory1Toggle.Activate"
+file = "src/main/HIGHSCOR.PAS"
+updated_by = "intake"
+updated_at = "2026-12-02T22:58:42+00:00"
+
+["ENGLISH.0x000d0961"]
+size = 371
+note = "Conditional English high-score source candidate. Complete native extent reviewed; four heap owners, legacy file conversion and thirteen controls reconstructed. Production placement and raw byte verdict remain unverified."
+kind = "FUNCTION"
+name = "THighScoreCategory2Toggle.Activate"
+symbol = "THighScoreCategory2Toggle.Activate"
+file = "src/main/HIGHSCOR.PAS"
+updated_by = "intake"
+updated_at = "2026-12-02T22:58:42+00:00"
+
+["ENGLISH.0x000d0ad4"]
+size = 371
+note = "Conditional English high-score source candidate. Complete native extent reviewed; four heap owners, legacy file conversion and thirteen controls reconstructed. Production placement and raw byte verdict remain unverified."
+kind = "FUNCTION"
+name = "THighScoreCategory3Toggle.Activate"
+symbol = "THighScoreCategory3Toggle.Activate"
+file = "src/main/HIGHSCOR.PAS"
+updated_by = "intake"
+updated_at = "2026-12-02T22:58:42+00:00"
+
+["ENGLISH.0x000d0c47"]
+size = 371
+note = "Conditional English high-score source candidate. Complete native extent reviewed; four heap owners, legacy file conversion and thirteen controls reconstructed. Production placement and raw byte verdict remain unverified."
+kind = "FUNCTION"
+name = "THighScoreCategory4Toggle.Activate"
+symbol = "THighScoreCategory4Toggle.Activate"
+file = "src/main/HIGHSCOR.PAS"
+updated_by = "intake"
+updated_at = "2026-12-02T22:58:42+00:00"
+
+["ENGLISH.0x000d0dba"]
+size = 371
+note = "Conditional English high-score source candidate. Complete native extent reviewed; four heap owners, legacy file conversion and thirteen controls reconstructed. Production placement and raw byte verdict remain unverified."
+kind = "FUNCTION"
+name = "THighScoreCategory5Toggle.Activate"
+symbol = "THighScoreCategory5Toggle.Activate"
+file = "src/main/HIGHSCOR.PAS"
+updated_by = "intake"
+updated_at = "2026-12-02T22:58:42+00:00"
+
+["ENGLISH.0x000d0f2d"]
+size = 371
+note = "Conditional English high-score source candidate. Complete native extent reviewed; four heap owners, legacy file conversion and thirteen controls reconstructed. Production placement and raw byte verdict remain unverified."
+kind = "FUNCTION"
+name = "THighScoreCategory6Toggle.Activate"
+symbol = "THighScoreCategory6Toggle.Activate"
+file = "src/main/HIGHSCOR.PAS"
+updated_by = "intake"
+updated_at = "2026-12-02T22:58:42+00:00"
+
+["ENGLISH.0x000d10a0"]
+size = 371
+note = "Conditional English high-score source candidate. Complete native extent reviewed; four heap owners, legacy file conversion and thirteen controls reconstructed. Production placement and raw byte verdict remain unverified."
+kind = "FUNCTION"
+name = "THighScoreCategory8Toggle.Activate"
+symbol = "THighScoreCategory8Toggle.Activate"
+file = "src/main/HIGHSCOR.PAS"
+updated_by = "intake"
+updated_at = "2026-12-02T22:58:42+00:00"
+
+["ENGLISH.0x000d1213"]
+size = 371
+note = "Conditional English high-score source candidate. Complete native extent reviewed; four heap owners, legacy file conversion and thirteen controls reconstructed. Production placement and raw byte verdict remain unverified."
+kind = "FUNCTION"
+name = "THighScoreCategory9Toggle.Activate"
+symbol = "THighScoreCategory9Toggle.Activate"
+file = "src/main/HIGHSCOR.PAS"
+updated_by = "intake"
+updated_at = "2026-12-02T22:58:42+00:00"
+
+["ENGLISH.0x000d1386"]
+size = 371
+note = "Conditional English high-score source candidate. Complete native extent reviewed; four heap owners, legacy file conversion and thirteen controls reconstructed. Production placement and raw byte verdict remain unverified."
+kind = "FUNCTION"
+name = "THighScoreCategory10Toggle.Activate"
+symbol = "THighScoreCategory10Toggle.Activate"
+file = "src/main/HIGHSCOR.PAS"
+updated_by = "intake"
+updated_at = "2026-12-02T22:58:42+00:00"
+
+["ENGLISH.0x000d14f9"]
+size = 371
+note = "Conditional English high-score source candidate. Complete native extent reviewed; four heap owners, legacy file conversion and thirteen controls reconstructed. Production placement and raw byte verdict remain unverified."
+kind = "FUNCTION"
+name = "THighScoreCategory11Toggle.Activate"
+symbol = "THighScoreCategory11Toggle.Activate"
+file = "src/main/HIGHSCOR.PAS"
+updated_by = "intake"
+updated_at = "2026-12-02T22:58:42+00:00"
+
+["ENGLISH.0x000d166c"]
+size = 371
+note = "Conditional English high-score source candidate. Complete native extent reviewed; four heap owners, legacy file conversion and thirteen controls reconstructed. Production placement and raw byte verdict remain unverified."
+kind = "FUNCTION"
+name = "THighScoreCategory12Toggle.Activate"
+symbol = "THighScoreCategory12Toggle.Activate"
+file = "src/main/HIGHSCOR.PAS"
+updated_by = "intake"
+updated_at = "2026-12-02T22:58:42+00:00"
+
+["ENGLISH.0x000d17df"]
+size = 371
+note = "Conditional English high-score source candidate. Complete native extent reviewed; four heap owners, legacy file conversion and thirteen controls reconstructed. Production placement and raw byte verdict remain unverified."
+kind = "FUNCTION"
+name = "THighScoreCategory13Toggle.Activate"
+symbol = "THighScoreCategory13Toggle.Activate"
+file = "src/main/HIGHSCOR.PAS"
+updated_by = "intake"
+updated_at = "2026-12-02T22:58:42+00:00"
+
+["ENGLISH.0x000d1952"]
+size = 371
+note = "Conditional English high-score source candidate. Complete native extent reviewed; four heap owners, legacy file conversion and thirteen controls reconstructed. Production placement and raw byte verdict remain unverified."
+kind = "FUNCTION"
+name = "THighScoreCategory0Toggle.Activate"
+symbol = "THighScoreCategory0Toggle.Activate"
+file = "src/main/HIGHSCOR.PAS"
+updated_by = "intake"
+updated_at = "2026-12-02T22:58:42+00:00"
