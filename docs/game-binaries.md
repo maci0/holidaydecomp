@@ -26,6 +26,27 @@ copy. Both duplicate paths remain preserved. The separate English executable
 `cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9`;
 German measurements do not establish its reproduction.
 
+## English reference variant
+
+The English image has 26 game-bearing code segments against the German
+image's 25. Their payloads total 443002 and 427359 bytes respectively.
+English segment 25 corresponds to German SEG24: 7429 of its 7430 bytes agree
+at the same offsets, and the only payload difference is the segment marker.
+Its five relocation records retain their source sites and addends; the four
+internal target selectors increase by one and the import record is unchanged.
+
+All 23 form source-unit names, component trees and event bindings agree, but
+every serialized form stream differs. Changes include 22 captions becoming
+Holiday Island and DPI/layout properties. WaveMix import fixups move from
+German segment 20 to English segment 8, preserving all ten ordinals and their
+relative source positions. High-score form ownership also moves between
+segments. These facts require separate source grouping and form variants.
+
+The English code contains additional event-table, ending-movie and high-score
+asset-name anchors. These are references, not proof that the named assets are
+available. Reusing the recovered German source does not establish an English
+rebuild or make this a resource-only translation.
+
 ## Stock library providers
 
 Microsoft WaveMix is a supplied multimedia library, outside the reversing
