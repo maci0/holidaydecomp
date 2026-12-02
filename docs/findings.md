@@ -24375,5 +24375,11 @@ stock W8LOSS SHA-256 is
 04409ce65cc2176b1a960d82cff5e1058d5baf29a48337f6be3b2f25c51b8232.
 Window overlap is 633350/672992 (94.11%), with 99523 same-position bytes.
 The packaged file remains 673008 bytes, sixteen larger than the reference.
-The targeted two-test gate passes. Other unit layouts, complete headers, DLL
-identity and live Windows behavior remain unverified.
+The targeted two-test gate passes. The full make check gate runs 460 tests in
+295.960 seconds with 459 passing and one existing skip. Ruff, metadata, status,
+forms and documentation checks pass. The 47 recorded verification inputs,
+including the raw and packaged executables, remain unchanged throughout the
+gate. Receipts are .scratch/menu-unit-order/release-check.log,
+check-inputs.json, final-scope.json, remaining-calls.json and lint.json; lint
+reports zero errors and 153 existing warnings. Other unit layouts, complete
+headers, DLL identity and live Windows behavior remain unverified.

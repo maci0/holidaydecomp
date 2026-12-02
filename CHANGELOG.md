@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.15.0 (2026-12-02)
+
+- Restore native form unit identities, procedure order, control layout, window-state I/O and terrain refresh calls; name the recovered helpers and verify their call providers.
+
+- Reproduce stock executable packaging and expand native payload, relocation and call-target regressions. The current build remains short of whole-file byte identity.
+
 - Restore the bitmap text renderer's native alignment branch layout and verify its complete body and font bindings.
 
 - Restore the overview menu's stock canvas getters and BitBlt imports, remove empty stand-ins and name its horizontal-scroll starter.
