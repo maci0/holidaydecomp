@@ -1217,7 +1217,7 @@ type
  TPath2=string[144];
  PPath2=^TPath2;
  PPointer2=^Pointer;
- TStartRec2=START.TRecP;
+ TStartRec2=START.TStartWindowStateView;
  PStartRec2=^TStartRec2;
  TControlTable2=array[0..16]of TForm;
  PControlTable2=^TControlTable2;

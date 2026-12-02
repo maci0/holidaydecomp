@@ -131,7 +131,7 @@ def _linked_symbols():
                                ' OptionsSliderAnchorCheck=1 div Ord((\n'
                                '  SizeOf(OptionsMidiVolumeSliderVMTAnchor)+\n'
                                '  SizeOf(OptionsWaveVolumeSliderVMTAnchor)+\n'
-                               '  SizeOf(OptionsAlternateWaveVolumeSliderVMTAnchor)+\n'
+                               '  SizeOf(OptionsNewsVolumeSliderVMTAnchor)+\n'
                                '  SizeOf(OptionsGameSpeedSliderVMTAnchor))=0);\n'
                                ' MusicToggleAnchorCheck=1 div Ord((\n'
                                '  SizeOf(OptionsMusicEnabledToggleVMTAnchor)+\n'
@@ -246,7 +246,7 @@ def _linked_symbols():
                                ' OptionsTrack7Selection:TNativeOptionsTrack7SelectionToggle;\n'
                                ' OptionsMidiVolume:TNativeOptionsMidiVolumeSlider;\n'
                                ' OptionsWaveVolume:TNativeOptionsWaveVolumeSlider;\n'
-                               ' OptionsAlternateWaveVolume:TNativeOptionsAlternateWaveVolumeSlider;\n'
+                               ' OptionsAlternateWaveVolume:TNativeOptionsNewsVolumeSlider;\n'
                                ' OptionsGameSpeed:TNativeOptionsGameSpeedSlider;\n'
                                ' OptionsClose:TNativeOptionsCloseButton;\n'
                                ' OptionsDone:TNativeOptionsDoneButton;\n'
@@ -398,7 +398,7 @@ def _linked_symbols():
                       'TMenuIncreaseButton.Activate', 'TMenuCloseButton.Activate')),
             ('BAUMENU', ('TBaumenue.M2C71',)),
             ('SABOTAGE', ('TryConstructionAtCursor',)),
-            ('OPTIONEN', ('TOptionenform.ShowOptionsWindow', 'TOptionenform.CloseOptionsWindow', 'TOptionenform.LoadOptionsText', 'TOptionenform.InitializeOptionsWindow', 'TOptionenform.ReleaseOptionsBitmaps', 'UpdateMusicTrackEnabled', 'SelectMusicTrack', 'TOptionsSoundEffectsEnabledToggle.Activate', 'TOptionsNewsAudioEnabledToggle.Activate', 'TOptionsNewsCategory0EnabledToggle.Activate', 'TOptionsNewsCategory1EnabledToggle.Activate', 'TOptionsNewsCategory2EnabledToggle.Activate', 'TOptionsNewsCategory3EnabledToggle.Activate', 'TOptionsAutoFinanceDisplayToggle.Activate', 'TOptionsAuctionStartPromptToggle.Activate', 'TOptionsContextHintsEnabledToggle.Activate', 'TOptionsAnimationsEnabledToggle.Activate', 'TOptionsDifficultyLinkedToggle.Activate', 'TOptionsOwnershipOverlayToggle.Activate', 'TOptionsDamageOverlayToggle.Activate', 'TOptionsNoOverlayToggle.Activate', 'TOptionsMusicEnabledToggle.Activate', 'TOptionsTrack1EnabledToggle.Activate', 'TOptionsTrack2EnabledToggle.Activate', 'TOptionsTrack3EnabledToggle.Activate', 'TOptionsTrack4EnabledToggle.Activate', 'TOptionsTrack5EnabledToggle.Activate', 'TOptionsTrack6EnabledToggle.Activate', 'TOptionsTrack7EnabledToggle.Activate', 'TOptionsTrack1SelectionToggle.Activate', 'TOptionsTrack2SelectionToggle.Activate', 'TOptionsTrack3SelectionToggle.Activate', 'TOptionsTrack4SelectionToggle.Activate', 'TOptionsTrack5SelectionToggle.Activate', 'TOptionsTrack6SelectionToggle.Activate', 'TOptionsTrack7SelectionToggle.Activate', 'TOptionsMidiVolumeSlider.Activate', 'TOptionsWaveVolumeSlider.Activate', 'TOptionsAlternateWaveVolumeSlider.Activate', 'TOptionsGameSpeedSlider.Activate', 'TOptionsCloseButton.Activate', 'TOptionsDoneButton.Activate', 'TOptionsScoresButton.Activate', 'TOptionsCreditsButton.Activate')),
+            ('OPTIONEN', ('TOptionenform.ShowOptionsWindow', 'TOptionenform.CloseOptionsWindow', 'TOptionenform.LoadOptionsText', 'TOptionenform.InitializeOptionsWindow', 'TOptionenform.ReleaseOptionsBitmaps', 'UpdateMusicTrackEnabled', 'SelectMusicTrack', 'TOptionsSoundEffectsEnabledToggle.Activate', 'TOptionsNewsAudioEnabledToggle.Activate', 'TOptionsNewsCategory0EnabledToggle.Activate', 'TOptionsNewsCategory1EnabledToggle.Activate', 'TOptionsNewsCategory2EnabledToggle.Activate', 'TOptionsNewsCategory3EnabledToggle.Activate', 'TOptionsAutoFinanceDisplayToggle.Activate', 'TOptionsAuctionStartPromptToggle.Activate', 'TOptionsContextHintsEnabledToggle.Activate', 'TOptionsAnimationsEnabledToggle.Activate', 'TOptionsDifficultyLinkedToggle.Activate', 'TOptionsOwnershipOverlayToggle.Activate', 'TOptionsDamageOverlayToggle.Activate', 'TOptionsNoOverlayToggle.Activate', 'TOptionsMusicEnabledToggle.Activate', 'TOptionsTrack1EnabledToggle.Activate', 'TOptionsTrack2EnabledToggle.Activate', 'TOptionsTrack3EnabledToggle.Activate', 'TOptionsTrack4EnabledToggle.Activate', 'TOptionsTrack5EnabledToggle.Activate', 'TOptionsTrack6EnabledToggle.Activate', 'TOptionsTrack7EnabledToggle.Activate', 'TOptionsTrack1SelectionToggle.Activate', 'TOptionsTrack2SelectionToggle.Activate', 'TOptionsTrack3SelectionToggle.Activate', 'TOptionsTrack4SelectionToggle.Activate', 'TOptionsTrack5SelectionToggle.Activate', 'TOptionsTrack6SelectionToggle.Activate', 'TOptionsTrack7SelectionToggle.Activate', 'TOptionsMidiVolumeSlider.Activate', 'TOptionsWaveVolumeSlider.Activate', 'TOptionsNewsVolumeSlider.Activate', 'TOptionsGameSpeedSlider.Activate', 'TOptionsCloseButton.Activate', 'TOptionsDoneButton.Activate', 'TOptionsScoresButton.Activate', 'TOptionsCreditsButton.Activate')),
             ('BACKGROU', ('Proc0_21A0',)),
             ('START', ('TStartYellowToggle.Activate', 'TStartOrangeToggle.Activate', 'TStartRedToggle.Activate', 'TStartPurpleToggle.Activate', 'TStartPinkToggle.Activate', 'TStartCyanToggle.Activate', 'TStartBlueToggle.Activate', 'TStartGreenToggle.Activate', 'SelectStartColor', 'TStartTerrainSetting1Slider.Activate', 'TStartTerrainSetting2Slider.Activate', 'TStartOpponentCountSlider.Activate', 'TStartTerrainIterationsSlider.Activate', 'TStartEconomyLevelSlider.Activate', 'TStartGameButton.Activate', 'TStartAuxiliaryButton.Activate', 'TStartScenarioModeButton.Activate', 'TStartLoadButton.Activate', 'TStartExitButton.Activate', 'TStartMode0Toggle.Activate', 'TStartMode1Toggle.Activate', 'TStartMode2Toggle.Activate', 'TStartScenario1Toggle.Activate', 'TStartScenario2Toggle.Activate', 'TStartScenario3Toggle.Activate', 'TStartScenario4Toggle.Activate', 'TStartScenario5Toggle.Activate', 'TStartScenario6Toggle.Activate')),
             ('ENDE', ('Proc4_347D',)),
@@ -561,7 +561,7 @@ def _linked_symbols():
 
 # Native DS cells and their canonical storage owners; record interiors are views.
 _LINKED_DATA = {
-    0x6338: ('L6338', 0), 0x633A: ('L6338', 2),
+    0x6338: ('NewsVolume', 0), 0x633A: ('NewsVolume', 2),
     **{0x6EF2 + offset: ('Pad1751', 8 + offset) for offset in range(7)},
     0x6EFA: ('Pad1751', 16),
     0x6ED0: ('G6ED0', 0),
@@ -2180,7 +2180,7 @@ class NativeRecoveryTest(unittest.TestCase):
                               (0x1E52, 'SelectorVmt7'), (0x1E76, 'UpVmt7'), (0x1E9A, 'DownVmt7'),
                               (0x1EBE, 'CancelVmt7'), (0x1EE2, 'LoadVmt7')):
             self.assertEqual(symbols[name + 'Anchor'], (data_segment, address))
-        for address, name in ((8606, 'OptionsSoundEffectsEnabledToggleVMT'), (8678, 'OptionsNewsAudioEnabledToggleVMT'), (8750, 'OptionsNewsCategory0EnabledToggleVMT'), (8782, 'OptionsNewsCategory1EnabledToggleVMT'), (8814, 'OptionsNewsCategory2EnabledToggleVMT'), (8846, 'OptionsNewsCategory3EnabledToggleVMT'), (8878, 'OptionsAutoFinanceDisplayToggleVMT'), (8910, 'OptionsAuctionStartPromptToggleVMT'), (8942, 'OptionsContextHintsEnabledToggleVMT'), (8974, 'OptionsAnimationsEnabledToggleVMT'), (9046, 'OptionsDifficultyLinkedToggleVMT'), (9078, 'OptionsOwnershipOverlayToggleVMT'), (9110, 'OptionsDamageOverlayToggleVMT'), (9142, 'OptionsNoOverlayToggleVMT'), (8086, 'OptionsMusicEnabledToggleVMT'), (8118, 'OptionsTrack1EnabledToggleVMT'), (8150, 'OptionsTrack2EnabledToggleVMT'), (8182, 'OptionsTrack3EnabledToggleVMT'), (8214, 'OptionsTrack4EnabledToggleVMT'), (8246, 'OptionsTrack5EnabledToggleVMT'), (8278, 'OptionsTrack6EnabledToggleVMT'), (8310, 'OptionsTrack7EnabledToggleVMT'), (8342, 'OptionsTrack1SelectionToggleVMT'), (8374, 'OptionsTrack2SelectionToggleVMT'), (8406, 'OptionsTrack3SelectionToggleVMT'), (8438, 'OptionsTrack4SelectionToggleVMT'), (8470, 'OptionsTrack5SelectionToggleVMT'), (8502, 'OptionsTrack6SelectionToggleVMT'), (8534, 'OptionsTrack7SelectionToggleVMT'), (8566, 'OptionsMidiVolumeSliderVMT'), (8638, 'OptionsWaveVolumeSliderVMT'), (8710, 'OptionsAlternateWaveVolumeSliderVMT'), (9006, 'OptionsGameSpeedSliderVMT'), (7942, 'OptionsCloseButtonVMT'), (7978, 'OptionsDoneButtonVMT'), (8014, 'OptionsScoresButtonVMT'), (8050, 'OptionsCreditsButtonVMT'), (9174, 'ScoreCloseButtonVMT'), (9210, 'ScoreBackButtonVMT'), (9246, 'ScoreClearButtonVMT'), (9282, 'ScoreCategory1VMT'), (9314, 'ScoreCategory2VMT'), (9346, 'ScoreCategory3VMT'), (9378, 'ScoreCategory4VMT'), (9410, 'ScoreCategory5VMT'), (9442, 'ScoreCategory6VMT'), (9474, 'ScoreCategory0VMT')):
+        for address, name in ((8606, 'OptionsSoundEffectsEnabledToggleVMT'), (8678, 'OptionsNewsAudioEnabledToggleVMT'), (8750, 'OptionsNewsCategory0EnabledToggleVMT'), (8782, 'OptionsNewsCategory1EnabledToggleVMT'), (8814, 'OptionsNewsCategory2EnabledToggleVMT'), (8846, 'OptionsNewsCategory3EnabledToggleVMT'), (8878, 'OptionsAutoFinanceDisplayToggleVMT'), (8910, 'OptionsAuctionStartPromptToggleVMT'), (8942, 'OptionsContextHintsEnabledToggleVMT'), (8974, 'OptionsAnimationsEnabledToggleVMT'), (9046, 'OptionsDifficultyLinkedToggleVMT'), (9078, 'OptionsOwnershipOverlayToggleVMT'), (9110, 'OptionsDamageOverlayToggleVMT'), (9142, 'OptionsNoOverlayToggleVMT'), (8086, 'OptionsMusicEnabledToggleVMT'), (8118, 'OptionsTrack1EnabledToggleVMT'), (8150, 'OptionsTrack2EnabledToggleVMT'), (8182, 'OptionsTrack3EnabledToggleVMT'), (8214, 'OptionsTrack4EnabledToggleVMT'), (8246, 'OptionsTrack5EnabledToggleVMT'), (8278, 'OptionsTrack6EnabledToggleVMT'), (8310, 'OptionsTrack7EnabledToggleVMT'), (8342, 'OptionsTrack1SelectionToggleVMT'), (8374, 'OptionsTrack2SelectionToggleVMT'), (8406, 'OptionsTrack3SelectionToggleVMT'), (8438, 'OptionsTrack4SelectionToggleVMT'), (8470, 'OptionsTrack5SelectionToggleVMT'), (8502, 'OptionsTrack6SelectionToggleVMT'), (8534, 'OptionsTrack7SelectionToggleVMT'), (8566, 'OptionsMidiVolumeSliderVMT'), (8638, 'OptionsWaveVolumeSliderVMT'), (8710, 'OptionsNewsVolumeSliderVMT'), (9006, 'OptionsGameSpeedSliderVMT'), (7942, 'OptionsCloseButtonVMT'), (7978, 'OptionsDoneButtonVMT'), (8014, 'OptionsScoresButtonVMT'), (8050, 'OptionsCreditsButtonVMT'), (9174, 'ScoreCloseButtonVMT'), (9210, 'ScoreBackButtonVMT'), (9246, 'ScoreClearButtonVMT'), (9282, 'ScoreCategory1VMT'), (9314, 'ScoreCategory2VMT'), (9346, 'ScoreCategory3VMT'), (9378, 'ScoreCategory4VMT'), (9410, 'ScoreCategory5VMT'), (9442, 'ScoreCategory6VMT'), (9474, 'ScoreCategory0VMT')):
             self.assertEqual(symbols[name + 'Anchor'], (data_segment, address))
         for base, (name, _, slots) in CONTROL_VMTS.items():
             count = len(slots)
@@ -4117,7 +4117,7 @@ class NativeRecoveryTest(unittest.TestCase):
         symbols, data_owner = _linked_symbols()
         bindings = dict(_LINKED_DATA)
         bindings.update({address: (name, 0) for address, name in (
-            (0x6338, 'P6338view'), (0x54FA, 'B54FA'), (0x552E, 'Pad552E'),
+            (0x6338, 'NewsVolumePointerView'), (0x54FA, 'B54FA'), (0x552E, 'Pad552E'),
             (0x5536, 'Pad5536'), (0x5FB2, 'W5FB2'), (0x5FB4, 'W5FB4'),
             (0x5FB6, 'W5FB6'), (0x5FB8, 'W5FB8'), (0x5FBA, 'W5FBA'), (0x5FBC, 'W5FBC'),
             (0x604C, 'P604C'), (0x6050, 'P6050'), (0x6054, 'B6054'),
@@ -7048,7 +7048,7 @@ class NativeRecoveryTest(unittest.TestCase):
                  (12, 0x04CD, 21, 10, 'OPTIONEN.TOptionsTrack7SelectionToggle.Activate', []),
                  (12, 0x04E2, 23, 8, 'OPTIONEN.TOptionsMidiVolumeSlider.Activate', []),
                  (12, 0x050B, 23, 8, 'OPTIONEN.TOptionsWaveVolumeSlider.Activate', []),
-                 (12, 0x0534, 25, 9, 'OPTIONEN.TOptionsAlternateWaveVolumeSlider.Activate', []),
+                 (12, 0x0534, 25, 9, 'OPTIONEN.TOptionsNewsVolumeSlider.Activate', []),
                  (12, 0x0619, 30, 11, 'OPTIONEN.TOptionsGameSpeedSlider.Activate', []),
                  (12, 0x0151, 18, 8, 'OPTIONEN.TOptionsCloseButton.Activate', []),
                  (12, 0x0163, 18, 8, 'OPTIONEN.TOptionsDoneButton.Activate', []),

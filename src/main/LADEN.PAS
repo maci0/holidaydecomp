@@ -29,9 +29,9 @@ type
     function HandlePointerEvent(PointerX,PointerY:Word;ShiftState:Byte;C:Pointer):Boolean;virtual;
   end;
 
-procedure Proc7_3A13(var A0: TObs7);
+procedure PopulateMapLoaderList(var A0: TObs7);
 procedure QueueSelectedMapLoad(var State: TObs7);
-procedure Proc7_3DFA(var A0: TObs7);
+procedure CloseMapLoader(var A0: TObs7);
 procedure Proc7_3E24(A0, A1, A2: Word; A3: Byte; A4, A5: Word; A6: PObs7);
 procedure Proc7_3EF5(A0, A1, A2, A3, A4, A5: Word; P: POuter7);
 procedure Proc7_3F9B(A0, A1: Word; P: PByte7; A4, A5: Word);
@@ -120,7 +120,7 @@ type
   PControl7 = ^TControl;
 begin
   PControl7(@MAP.Pad66CA)^.Enabled := True;
-  Proc7_3DFA(PObs7(G6ED0)^);
+  CloseMapLoader(PObs7(G6ED0)^);
 end;
 
 { ADDRESS: MAIN 0x00073836 }
@@ -134,7 +134,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x0007385b }
-procedure Proc7_385B;
+procedure ClearMapFileList;
 var
   Next: PTextNode7;
   Head: PTextNode7 absolute MAP.Pad6ED4;
@@ -150,7 +150,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x0007389d }
-procedure Proc7_389D(A0: string);
+procedure PrependMapFileName(A0: string);
 var
   Node: PTextNode7;
   Head: PTextNode7 absolute MAP.Pad6ED4;
@@ -164,7 +164,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x0007390d }
-function Proc7_390D(Index: Integer): string;
+function GetMapFileNameAt(Index: Integer): string;
 const
   Missing = 'Fehler!!';
 var
@@ -180,15 +180,15 @@ begin
     Node := Node^.Next;
   end;
   if Node <> nil then
-    Proc7_390D := Node^.Text
+    GetMapFileNameAt := Node^.Text
   else
-    Proc7_390D := Missing;
+    GetMapFileNameAt := Missing;
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x00073983 }
-procedure Proc7_3983;
+procedure ScanMapFiles;
 type
   TMapPath7 = string[145];
   PMapPath7 = ^TMapPath7;
@@ -197,17 +197,17 @@ var
   Count: Integer;
   Store: TTextStore7 absolute MAP.Pad6ED4;
 begin
-  Proc7_385B;
+  ClearMapFileList;
   Count := 0;
   if FindFirst(PMapPath7(@MAP.TileAnchorA[$2C])^ + '*.map', $3F, Search) = 0 then
   begin
     Delete(Search.Name, Length(Search.Name) - 3, 4);
-    Proc7_389D(Search.Name);
+    PrependMapFileName(Search.Name);
     Count := 1;
     while FindNext(Search) = 0 do
     begin
       Delete(Search.Name, Length(Search.Name) - 3, 4);
-      Proc7_389D(Search.Name);
+      PrependMapFileName(Search.Name);
       Inc(Count);
     end;
   end;
@@ -216,20 +216,20 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x00073a13 }
-procedure Proc7_3A13(var A0: TObs7);
+procedure PopulateMapLoaderList(var A0: TObs7);
 var
   I: Integer;
   Store: TTextStore7 absolute MAP.Pad6ED4;
 begin
   if not Store.Loaded then
   begin
-    Proc7_3983;
+    ScanMapFiles;
     Store.Loaded := True;
   end;
   with A0.Sub180 do
   begin
     for I := 1 to Store.Count do
-      Names^[I] := Proc7_390D(I - 1);
+      Names^[I] := GetMapFileNameAt(I - 1);
     W1D := Store.Count;
     W1F := 1;
   end;
@@ -251,7 +251,7 @@ begin
   MAP.PTRec6456(P6456)^.B191 := 0;
   PLoadTimer7(P6456)^.Timer.Interval := 1;
   PLoadTimer7(P6456)^.Timer.Enabled := True;
-  Proc7_3DFA(State);
+  CloseMapLoader(State);
 end;
 
 { ADDRESS: MAIN 0x00073b46 }
@@ -277,7 +277,7 @@ begin
   PNativeLoaderUpButton(@UpButton)^.Initialize(
     @MAP.ShutdownObjects[7], @MAP.ShutdownObjects[8], '', 9, 57, 25, 28, 17);
   Store.Loaded := False;
-  Proc7_3A13(PObs7(Self)^);
+  PopulateMapLoaderList(PObs7(Self)^);
   Height := 210;
   Width := 146;
   Bild.Height := Height;
@@ -300,7 +300,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00073dfa }
-procedure Proc7_3DFA(var A0: TObs7);
+procedure CloseMapLoader(var A0: TObs7);
 type
   PClose7 = ^TClose7;
   TClose7 = packed record

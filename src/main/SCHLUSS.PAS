@@ -69,14 +69,14 @@ type
   end;
   PRec0E1A = ^TRec0E1A;
   TDispatchBlock13 = packed record
-    Dispatch: OPTIONEN.TDispatch;
+    Dispatch: OPTIONEN.TControlDispatchView;
     Flag: Byte;
     BitmapA, BitmapB: Pointer;
     Text: string;
     Tail: Word;
   end;
   TDispatchSmallBlock13 = packed record
-    Dispatch: OPTIONEN.TDispatch;
+    Dispatch: OPTIONEN.TControlDispatchView;
     Text: string;
     A, B: Word;
   end;
@@ -477,20 +477,20 @@ begin
  R.Bitmaps[0].LoadFromFile(PPath144(@MAP.G4F98)^ + 'schluss.bmp');
  R.Bild.Canvas.Draw(0,0,R.Bitmaps[0]);
  if (DATEN.Pair0070[1]<>0) and (DATEN.Pair006E[1]=0) then
-  R.DispatchItems[1].Dispatch.Slot2(R.Bild);
- R.DispatchItems[2].Dispatch.Slot2(R.Bild);
- R.DispatchItems[3].Dispatch.Slot2(R.Bild);
- R.DispatchItems[4].Dispatch.Slot2(R.Bild);
- R.DispatchItems[5].Dispatch.Slot2(R.Bild);
- R.OtherDispatchItems[1].Dispatch.Slot2(R.Bild);
- R.OtherDispatchItems[2].Dispatch.Slot2(R.Bild);
- R.OtherDispatchItems[3].Dispatch.Slot2(R.Bild);
- R.OtherDispatchItems[4].Dispatch.Slot2(R.Bild);
- R.OtherDispatchItems[5].Dispatch.Slot2(R.Bild);
- R.OtherDispatchItems[6].Dispatch.Slot2(R.Bild);
- R.OtherDispatchItems[7].Dispatch.Slot2(R.Bild);
+  R.DispatchItems[1].Dispatch.Enable(R.Bild);
+ R.DispatchItems[2].Dispatch.Enable(R.Bild);
+ R.DispatchItems[3].Dispatch.Enable(R.Bild);
+ R.DispatchItems[4].Dispatch.Enable(R.Bild);
+ R.DispatchItems[5].Dispatch.Enable(R.Bild);
+ R.OtherDispatchItems[1].Dispatch.Enable(R.Bild);
+ R.OtherDispatchItems[2].Dispatch.Enable(R.Bild);
+ R.OtherDispatchItems[3].Dispatch.Enable(R.Bild);
+ R.OtherDispatchItems[4].Dispatch.Enable(R.Bild);
+ R.OtherDispatchItems[5].Dispatch.Enable(R.Bild);
+ R.OtherDispatchItems[6].Dispatch.Enable(R.Bild);
+ R.OtherDispatchItems[7].Dispatch.Enable(R.Bild);
  if DATEN.Pair0068[4]<>0 then
-  R.OtherDispatchItems[8].Dispatch.Slot2(R.Bild);
+  R.OtherDispatchItems[8].Dispatch.Enable(R.Bild);
  R.Bild.Show;
  R.Bild.Enabled:=True;
  TControl(@R).Enabled:=True;
@@ -524,22 +524,22 @@ end;
 { ADDRESS: MAIN 0x000d1613 }
 procedure TSchlussform.BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  if DispatchItems[1].Dispatch.Slot6(X, Y, Bild) or
-     DispatchItems[2].Dispatch.Slot6(X, Y, Bild) or
-     DispatchItems[3].Dispatch.Slot6(X, Y, Bild) or
-     DispatchItems[4].Dispatch.Slot6(X, Y, Bild) or
-     DispatchItems[5].Dispatch.Slot6(X, Y, Bild) then
+  if DispatchItems[1].Dispatch.HandleMouseDown(X, Y, Bild) or
+     DispatchItems[2].Dispatch.HandleMouseDown(X, Y, Bild) or
+     DispatchItems[3].Dispatch.HandleMouseDown(X, Y, Bild) or
+     DispatchItems[4].Dispatch.HandleMouseDown(X, Y, Bild) or
+     DispatchItems[5].Dispatch.HandleMouseDown(X, Y, Bild) then
     Bild.Refresh;
 end;
 
 { ADDRESS: MAIN 0x000d16e0 }
 procedure TSchlussform.BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  if DispatchItems[1].Dispatch.Slot7(X, Y, Bild) or
-     DispatchItems[2].Dispatch.Slot7(X, Y, Bild) or
-     DispatchItems[3].Dispatch.Slot7(X, Y, Bild) or
-     DispatchItems[4].Dispatch.Slot7(X, Y, Bild) or
-     DispatchItems[5].Dispatch.Slot7(X, Y, Bild) then
+  if DispatchItems[1].Dispatch.HandleMouseUp(X, Y, Bild) or
+     DispatchItems[2].Dispatch.HandleMouseUp(X, Y, Bild) or
+     DispatchItems[3].Dispatch.HandleMouseUp(X, Y, Bild) or
+     DispatchItems[4].Dispatch.HandleMouseUp(X, Y, Bild) or
+     DispatchItems[5].Dispatch.HandleMouseUp(X, Y, Bild) then
     Bild.Refresh;
 end;
 

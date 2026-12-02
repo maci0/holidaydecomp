@@ -112,16 +112,16 @@ end;
 { ADDRESS: MAIN 0x00063ec4 }
 procedure TCreditform.BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  if OPTIONEN.PDispatch(@POut6A(Self)^.Sub2)^.Slot6(X, Y, POut6A(Self)^.F17C) or
-     OPTIONEN.PDispatch(@POut6A(Self)^.Sub1)^.Slot6(X, Y, POut6A(Self)^.F17C) then
+  if OPTIONEN.PControlDispatchView(@POut6A(Self)^.Sub2)^.HandleMouseDown(X, Y, POut6A(Self)^.F17C) or
+     OPTIONEN.PControlDispatchView(@POut6A(Self)^.Sub1)^.HandleMouseDown(X, Y, POut6A(Self)^.F17C) then
     Bild.Refresh;
 end;
 
 { ADDRESS: MAIN 0x00063f22 }
 procedure TCreditform.BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  if OPTIONEN.PDispatch(@POut6B(Self)^.Sub2)^.Slot7(X, Y, POut6B(Self)^.F17C) or
-     OPTIONEN.PDispatch(@POut6B(Self)^.Sub1)^.Slot7(X, Y, POut6B(Self)^.F17C) then
+  if OPTIONEN.PControlDispatchView(@POut6B(Self)^.Sub2)^.HandleMouseUp(X, Y, POut6B(Self)^.F17C) or
+     OPTIONEN.PControlDispatchView(@POut6B(Self)^.Sub1)^.HandleMouseUp(X, Y, POut6B(Self)^.F17C) then
     Bild.Refresh;
 end;
 

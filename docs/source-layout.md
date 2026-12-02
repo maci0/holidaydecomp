@@ -144,3 +144,17 @@ NotifyWindow and Loops fields retain their existing widths and packed offsets.
 The split-word imported signatures also stay intact. This names SDK contracts
 used by the game without reconstructing SDK implementation bodies. Published
 form names remain unchanged; unresolved gameplay fields still need evidence.
+
+Map-loader routines now describe list cleanup, filename insertion and lookup,
+directory scanning, list population and window closure. START names its bitmap
+release routine, background and slider images, color-toggle images and captions
+from their loading, construction and disposal sites. Its state, caption and
+timer overlays have descriptive view names. These remain partial views with
+the existing widths and field order, not complete native form declarations.
+
+The news slider, its compiler-owned VMT and the NewsVolume global share the
+same role name. The options control writes the four-byte value at DS:6338;
+SOUND reads it when setting news playback volume. Its pointer-typed serialization
+view shares that storage. Reviewed control dispatch slots now name their
+operations while preserving their existing signatures; OPTIONEN's unresolved
+zero-argument Slot5 remains explicit. Published RTTI names are preserved.

@@ -1399,16 +1399,16 @@ updated_by = "data"
 updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00222206"]
-name = "OptionsAlternateWaveVolumeSliderVMT"
+name = "OptionsNewsVolumeSliderVMT"
 kind = "VTABLE"
 type = "TControlVMT8"
 file = "src/main/OPTIONEN.PAS"
 section = ".data"
 size = 40
 storage_kind = "literal"
-note = "Compiler-owned TNativeOptionsAlternateWaveVolumeSlider VMT. OptionsAlternateWaveVolumeSliderVMTAnchor has zero size; its aliases view the following 40-byte table for a 62-byte instance. Complete native header and eight providers checked independently. No byte verdict or original unit ownership claim."
-updated_by = "data"
-updated_at = "2026-12-02T17:07:25+00:00"
+note = "Compiler-owned TNativeOptionsNewsVolumeSlider VMT. OptionsNewsVolumeSliderVMTAnchor has zero size; its aliases view the following 40-byte table for a 62-byte instance. Complete native header and eight providers checked independently. No byte verdict or original unit ownership claim."
+updated_by = "rename"
+updated_at = "2026-12-02T17:30:30+00:00"
 
 ["MAIN.0x0022222e"]
 name = "OptionsNewsCategory0EnabledToggleVMT"
@@ -1863,3 +1863,15 @@ backing = "PadData1600_0000_L014C"
 note = "Four consecutive 12-month length rows at native DS:174C. One-based month indexing makes the native operand base DS:174B. The alias views the first 48 bytes of the existing 62-byte shared typed constant through DS:1789; it allocates no additional storage. Native AdvanceCalendarDay reads this view."
 updated_by = "data"
 updated_at = "2026-12-02T17:07:25+00:00"
+
+["MAIN.0x00226338"]
+kind = "GLOBAL"
+storage_kind = "object"
+name = "NewsVolume"
+type = "LongInt"
+size = 4
+section = ".bss"
+file = "src/main/MAP.PAS"
+note = "Native DS:6338 four-byte news playback volume, saved and restored with core state. The options news slider writes it; SOUND scales it for waveOutSetVolume before news playback. MAP owns storage once; NewsVolumePointerView is a zero-storage serialization view. No stored data verdict."
+updated_by = "data"
+updated_at = "2026-12-02T17:30:54+00:00"

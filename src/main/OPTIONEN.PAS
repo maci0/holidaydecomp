@@ -110,7 +110,7 @@ type
   TOptionsWaveVolumeSlider = object(DATEN.TSliderCallbacks)
     procedure Activate;virtual;
   end;
-  TOptionsAlternateWaveVolumeSlider = object(DATEN.TSliderCallbacks)
+  TOptionsNewsVolumeSlider = object(DATEN.TSliderCallbacks)
     procedure Activate;virtual;
   end;
   TOptionsGameSpeedSlider = object(DATEN.TSliderCallbacks)
@@ -132,27 +132,19 @@ type
   { View for the existing control-call sites. Recovered constructors install
     the native near VMT pointer at +9. This declaration supplies partial call
     signatures; its local stubs are not native providers. }
-  TDispatch = object
+  TControlDispatchView = object
     F0, F1, F2, F3, F4, F5, F6, F7, F8: Byte;
-    procedure Slot1; virtual;
-    procedure Slot2(O: Pointer); virtual;
-    { Slot2 and Slot3 arities amended with the lead's nod, 2026-11-01:
-      11:0x02cf carries 26 slot2 sites and 21 slot4 sites at the identical
-      4-push shape, one Pointer argument read in the two-word memory form
-      plus the receiver, and 26 slot3 sites at 6 pushes, two Pointers plus
-      the receiver. The Word, Word, Pointer reading does not compile: no
-      word-typed lvalue exists at +0x17e while +0x17c is the Pointer field
-      that slot4 pushes, the same impossibility that forced the Pointer
-      reading on 1C1B. The landed eight touch slots 1, 4, 6, 7 only, so
-      they are unaffected; slot1 stays no-argument per 2C72 and slot5
-      stays evidence-open. }
-    procedure Slot3(O1, O2: Pointer); virtual;
-    procedure Slot4(O: Pointer); virtual;
+    procedure Activate; virtual;
+    procedure Enable(Image: Pointer); virtual;
+    { Enable and Draw take one Pointer; Disable takes two.
+      Slot5 has an unresolved zero-argument signature. }
+    procedure Disable(Image, Background: Pointer); virtual;
+    procedure Draw(Image: Pointer); virtual;
     procedure Slot5; virtual;
-    function Slot6(X, Y: Word; O: Pointer): Boolean; virtual;
-    function Slot7(X, Y: Word; O: Pointer): Boolean; virtual;
+    function HandleMouseDown(PointerX, PointerY: Word; Image: Pointer): Boolean; virtual;
+    function HandleMouseUp(PointerX, PointerY: Word; Image: Pointer): Boolean; virtual;
   end;
-  PDispatch = ^TDispatch;
+  PControlDispatchView = ^TControlDispatchView;
 
 procedure Proc12_0782(A0, A1, A2, A3: Word);
 procedure Proc12_0E79(A0, A1, A2, A3: Word);
@@ -207,7 +199,7 @@ type
     SoundEffectsEnabledToggle: TOptionsSoundEffectsEnabledToggle;
     WaveVolumeSlider: TOptionsWaveVolumeSlider;
     NewsAudioEnabledToggle: TOptionsNewsAudioEnabledToggle;
-    AlternateWaveVolumeSlider: TOptionsAlternateWaveVolumeSlider;
+    NewsVolumeSlider: TOptionsNewsVolumeSlider;
     NewsCategory0EnabledToggle: TOptionsNewsCategory0EnabledToggle;
     NewsCategory1EnabledToggle: TOptionsNewsCategory1EnabledToggle;
     NewsCategory2EnabledToggle: TOptionsNewsCategory2EnabledToggle;
@@ -252,34 +244,34 @@ implementation
 uses WinProcs, WinTypes, BAUMENU, SCHIRM, ENDE, GFX, DATMENU, HIGHSCOR, SCHLUSS, CREDIT, WASNUN,
   PAUSE, HELP, ANIM, SOUND, MAP;
 
-procedure TDispatch.Slot1;
+procedure TControlDispatchView.Activate;
 begin
 end;
 
-procedure TDispatch.Slot2;
+procedure TControlDispatchView.Enable;
 begin
 end;
 
-procedure TDispatch.Slot3;
+procedure TControlDispatchView.Disable;
 begin
 end;
 
-procedure TDispatch.Slot5;
+procedure TControlDispatchView.Slot5;
 begin
 end;
 
-procedure TDispatch.Slot4(O: Pointer);
+procedure TControlDispatchView.Draw(Image: Pointer);
 begin
 end;
 
-function TDispatch.Slot6(X, Y: Word; O: Pointer): Boolean;
+function TControlDispatchView.HandleMouseDown(PointerX, PointerY: Word; Image: Pointer): Boolean;
 begin
-  Slot6 := False;
+  HandleMouseDown := False;
 end;
 
-function TDispatch.Slot7(X, Y: Word; O: Pointer): Boolean;
+function TControlDispatchView.HandleMouseUp(PointerX, PointerY: Word; Image: Pointer): Boolean;
 begin
-  Slot7 := False;
+  HandleMouseUp := False;
 end;
 
 { ADDRESS: MAIN 0x000c0151 }
@@ -535,9 +527,9 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000c0534 }
-procedure TOptionsAlternateWaveVolumeSlider.Activate;
+procedure TOptionsNewsVolumeSlider.Activate;
 begin
-  MAP.L6338 := Value;
+  MAP.NewsVolume := Value;
 end;
 
 { ADDRESS: MAIN 0x000c054d }
@@ -774,9 +766,9 @@ begin
   else
     WaveVolumeSlider.Value := WaveVolumeSlider.Minimum;
   NewsAudioEnabledToggle.Selected := DATEN.Pair0066[0];
-  AlternateWaveVolumeSlider.Minimum := 0;
-  AlternateWaveVolumeSlider.Maximum := $64;
-  AlternateWaveVolumeSlider.Value := MAP.L6338;
+  NewsVolumeSlider.Minimum := 0;
+  NewsVolumeSlider.Maximum := $64;
+  NewsVolumeSlider.Value := MAP.NewsVolume;
   NewsCategory0EnabledToggle.Selected := DATEN.Pair005C[0];
   NewsCategory1EnabledToggle.Selected := DATEN.Pair005C[1];
   NewsCategory2EnabledToggle.Selected := DATEN.Pair005E[0];
@@ -816,7 +808,7 @@ begin
   SoundEffectsEnabledToggle.Enable(Pointer(bild));
   WaveVolumeSlider.Enable(Pointer(bild));
   NewsAudioEnabledToggle.Enable(Pointer(bild));
-  AlternateWaveVolumeSlider.Enable(Pointer(bild));
+  NewsVolumeSlider.Enable(Pointer(bild));
   NewsCategory0EnabledToggle.Enable(Pointer(bild));
   NewsCategory1EnabledToggle.Enable(Pointer(bild));
   NewsCategory2EnabledToggle.Enable(Pointer(bild));
@@ -1011,7 +1003,7 @@ begin
     @SliderThumbBitmap, @SliderTrackBitmap, $C, $FB, $97, $10);
   PNativeOptionsNewsAudioEnabledToggle(@NewsAudioEnabledToggle)^.Initialize(
     @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $C, $113, $7A, $10);
-  PNativeOptionsAlternateWaveVolumeSlider(@AlternateWaveVolumeSlider)^.Initialize(
+  PNativeOptionsNewsVolumeSlider(@NewsVolumeSlider)^.Initialize(
     @SliderDecreaseBitmap, @SliderIncreaseBitmap, @SliderDecreasePressedBitmap, @SliderIncreasePressedBitmap,
     @SliderThumbBitmap, @SliderTrackBitmap, $C, $137, $97, $10);
   PNativeOptionsNewsCategory0EnabledToggle(@NewsCategory0EnabledToggle)^.Initialize(
@@ -1112,7 +1104,7 @@ begin
     Boolean(SEG24.ToggleSelectionAtPoint(X, Y, Pointer(bild), SoundEffectsEnabledToggle)) or
         SEG24.HandleSliderMouseDown(X, Y, Pointer(bild), WaveVolumeSlider) or
     Boolean(SEG24.ToggleSelectionAtPoint(X, Y, Pointer(bild), NewsAudioEnabledToggle)) or
-    SEG24.HandleSliderMouseDown(X, Y, Pointer(bild), AlternateWaveVolumeSlider) or
+    SEG24.HandleSliderMouseDown(X, Y, Pointer(bild), NewsVolumeSlider) or
         Boolean(SEG24.ToggleSelectionAtPoint(X, Y, Pointer(bild), NewsCategory0EnabledToggle)) or
     Boolean(SEG24.ToggleSelectionAtPoint(X, Y, Pointer(bild), NewsCategory1EnabledToggle)) or
     Boolean(SEG24.ToggleSelectionAtPoint(X, Y, Pointer(bild), NewsCategory2EnabledToggle)) or
@@ -1151,7 +1143,7 @@ begin
   if
     SEG24.HandleSliderMouseMove(X, Y, Pointer(bild), MidiVolumeSlider) or
     SEG24.HandleSliderMouseMove(X, Y, Pointer(bild), WaveVolumeSlider) or
-      SEG24.HandleSliderMouseMove(X, Y, Pointer(bild), AlternateWaveVolumeSlider) or
+      SEG24.HandleSliderMouseMove(X, Y, Pointer(bild), NewsVolumeSlider) or
     SEG24.HandleSliderMouseMove(X, Y, Pointer(bild), GameSpeedSlider)
   then
     bild.Refresh
@@ -1179,7 +1171,7 @@ begin
       CreditsButton.HandleMouseUp(X, Y, Pointer(bild)) or
     SEG24.HandleSliderMouseUp(X, Y, Pointer(bild), MidiVolumeSlider) or
     SEG24.HandleSliderMouseUp(X, Y, Pointer(bild), WaveVolumeSlider) or
-      SEG24.HandleSliderMouseUp(X, Y, Pointer(bild), AlternateWaveVolumeSlider) or
+      SEG24.HandleSliderMouseUp(X, Y, Pointer(bild), NewsVolumeSlider) or
     SEG24.HandleSliderMouseUp(X, Y, Pointer(bild), GameSpeedSlider)
   then
     bild.Refresh
@@ -1265,16 +1257,16 @@ begin
   else if Shift = [ssAlt] then
     case Key of
       $25: begin
-        AlternateWaveVolumeSlider.Value := GFX.MaxInt32(AlternateWaveVolumeSlider.Value - 1,
-          AlternateWaveVolumeSlider.Minimum);
-        AlternateWaveVolumeSlider.Activate;
-        AlternateWaveVolumeSlider.Draw(Pointer(bild));
+        NewsVolumeSlider.Value := GFX.MaxInt32(NewsVolumeSlider.Value - 1,
+          NewsVolumeSlider.Minimum);
+        NewsVolumeSlider.Activate;
+        NewsVolumeSlider.Draw(Pointer(bild));
       end;
       $27: begin
-        AlternateWaveVolumeSlider.Value := GFX.MinInt32(AlternateWaveVolumeSlider.Value + 1,
-          AlternateWaveVolumeSlider.Maximum);
-        AlternateWaveVolumeSlider.Activate;
-        AlternateWaveVolumeSlider.Draw(Pointer(bild));
+        NewsVolumeSlider.Value := GFX.MinInt32(NewsVolumeSlider.Value + 1,
+          NewsVolumeSlider.Maximum);
+        NewsVolumeSlider.Activate;
+        NewsVolumeSlider.Draw(Pointer(bild));
       end;
       $73: begin
         Key := $00FF;

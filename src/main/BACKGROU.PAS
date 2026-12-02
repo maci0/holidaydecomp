@@ -120,7 +120,7 @@ procedure THintergrund.Timer1Timer(Sender: TObject);
 type
  PPointer2=^Pointer;PLong2=^LongInt;PString2=^string;
  TPath2=string[144];PPath2=^TPath2;
- TStartInit2=START.TRecP;PStartInit2=^TStartInit2;
+ TStartInit2=START.TStartWindowStateView;PStartInit2=^TStartInit2;
  TCopy8=packed record Bytes:array[0..7]of Byte;end;PCopy8=^TCopy8;
  TOptionWords2=SEG24.TOptionWords;
  TStartOptions2=packed record
@@ -272,7 +272,7 @@ begin
    START.ShowStartWindow(START.PStartModeControlsView(PPointer2(@MAP.Pad66CA)^)^);
   end;
   1000:begin
-   START.Proc11_3B61(@START.TRecP(PPointer2(@MAP.Pad66CA)^^));
+   START.ReleaseStartWindowBitmaps(@START.TStartWindowStateView(PPointer2(@MAP.Pad66CA)^^));
    if UnrecoveredState[1]<>0 then
    begin
     PString2(@MAP.Pad634E[8])^:=PStartOptions2(PPointer2(@MAP.Pad66CA)^)^.Name;

@@ -5534,51 +5534,51 @@ updated_at = "2026-12-02T13:15:46+00:00"
 size = 66
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc7_385B"
+name = "ClearMapFileList"
 file = "src/main/LADEN.PAS"
-symbol = "Proc7_385B"
-updated_by = "rehome"
-updated_at = "2026-12-02T13:15:46+00:00"
+symbol = "ClearMapFileList"
+updated_by = "rename"
+updated_at = "2026-12-02T17:25:41+00:00"
 
 ["MAIN.0x0007389d"]
 size = 103
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc7_389D"
+name = "PrependMapFileName"
 file = "src/main/LADEN.PAS"
-symbol = "Proc7_389D"
-updated_by = "rehome"
-updated_at = "2026-12-02T13:15:46+00:00"
+symbol = "PrependMapFileName"
+updated_by = "rename"
+updated_at = "2026-12-02T17:25:41+00:00"
 
 ["MAIN.0x0007390d"]
 size = 112
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc7_390D"
+name = "GetMapFileNameAt"
 file = "src/main/LADEN.PAS"
-symbol = "Proc7_390D"
-updated_by = "rehome"
-updated_at = "2026-12-02T13:15:46+00:00"
+symbol = "GetMapFileNameAt"
+updated_by = "rename"
+updated_at = "2026-12-02T17:25:41+00:00"
 
 ["MAIN.0x00073983"]
 size = 144
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc7_3983"
+name = "ScanMapFiles"
 file = "src/main/LADEN.PAS"
-symbol = "Proc7_3983"
-updated_by = "rehome"
-updated_at = "2026-12-02T13:15:46+00:00"
+symbol = "ScanMapFiles"
+updated_by = "rename"
+updated_at = "2026-12-02T17:25:41+00:00"
 
 ["MAIN.0x00073a13"]
 size = 125
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc7_3A13"
+name = "PopulateMapLoaderList"
 file = "src/main/LADEN.PAS"
-symbol = "Proc7_3A13"
-updated_by = "rehome"
-updated_at = "2026-12-02T13:15:46+00:00"
+symbol = "PopulateMapLoaderList"
+updated_by = "rename"
+updated_at = "2026-12-02T17:25:41+00:00"
 
 ["MAIN.0x00073a95"]
 size = 163
@@ -5604,11 +5604,11 @@ updated_at = "2026-12-02T13:15:46+00:00"
 size = 42
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc7_3DFA"
+name = "CloseMapLoader"
 file = "src/main/LADEN.PAS"
-symbol = "Proc7_3DFA"
-updated_by = "rehome"
-updated_at = "2026-12-02T13:15:46+00:00"
+symbol = "CloseMapLoader"
+updated_by = "rename"
+updated_at = "2026-12-02T17:25:41+00:00"
 
 ["MAIN.0x00073e24"]
 size = 209
@@ -7935,11 +7935,11 @@ updated_at = "2026-11-05T05:26:11+00:00"
 size = 412
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc11_3B61"
+name = "ReleaseStartWindowBitmaps"
 file = "src/main/START.PAS"
-symbol = "Proc11_3B61"
-updated_by = "intake"
-updated_at = "2026-11-12T13:21:00+00:00"
+symbol = "ReleaseStartWindowBitmaps"
+updated_by = "rename"
+updated_at = "2026-12-02T17:25:41+00:00"
 
 ["MAIN.0x000b3cfd"]
 size = 1074
@@ -8235,11 +8235,11 @@ updated_at = "2026-12-02T12:36:40+00:00"
 size = 25
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "TOptionsAlternateWaveVolumeSlider.Activate"
+name = "TOptionsNewsVolumeSlider.Activate"
 file = "src/main/OPTIONEN.PAS"
-symbol = "TOptionsAlternateWaveVolumeSlider.Activate"
-updated_by = "rehome"
-updated_at = "2026-12-02T12:36:40+00:00"
+symbol = "TOptionsNewsVolumeSlider.Activate"
+updated_by = "rename"
+updated_at = "2026-12-02T17:30:30+00:00"
 
 ["MAIN.0x000c054d"]
 size = 18

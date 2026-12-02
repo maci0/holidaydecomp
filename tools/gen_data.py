@@ -118,7 +118,7 @@ COMPILER_CONTROL_TYPES = {
     0x2156: ('OPTIONEN.TOptionsTrack7SelectionToggle', 'TNativeOptionsTrack7SelectionToggle'),
     0x2176: ('OPTIONEN.TOptionsMidiVolumeSlider', 'TNativeOptionsMidiVolumeSlider'),
     0x21BE: ('OPTIONEN.TOptionsWaveVolumeSlider', 'TNativeOptionsWaveVolumeSlider'),
-    0x2206: ('OPTIONEN.TOptionsAlternateWaveVolumeSlider', 'TNativeOptionsAlternateWaveVolumeSlider'),
+    0x2206: ('OPTIONEN.TOptionsNewsVolumeSlider', 'TNativeOptionsNewsVolumeSlider'),
     0x232E: ('OPTIONEN.TOptionsGameSpeedSlider', 'TNativeOptionsGameSpeedSlider'),
     0x219E: ('OPTIONEN.TOptionsSoundEffectsEnabledToggle', 'TNativeOptionsSoundEffectsEnabledToggle'),
     0x21E6: ('OPTIONEN.TOptionsNewsAudioEnabledToggle', 'TNativeOptionsNewsAudioEnabledToggle'),
@@ -521,8 +521,8 @@ CONTROL_VMTS = {
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TSliderCallbacks.OnArrowPress',
         'DATEN.TSliderCallbacks.OnRelease', 'DATEN.TSliderCallbacks.OnPageStep',
     )),
-    0x2206: ('OptionsAlternateWaveVolumeSliderVMT', 62, (
-        'OPTIONEN.TOptionsAlternateWaveVolumeSlider.Activate', 'SEG24.TBitmapControl.Enable',
+    0x2206: ('OptionsNewsVolumeSliderVMT', 62, (
+        'OPTIONEN.TOptionsNewsVolumeSlider.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'SEG24.TBitmapSlider.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TSliderCallbacks.OnArrowPress',
         'DATEN.TSliderCallbacks.OnRelease', 'DATEN.TSliderCallbacks.OnPageStep',

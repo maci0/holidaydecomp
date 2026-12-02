@@ -37,7 +37,7 @@ begin
   BlockWrite(StateFile, G009E, 2);
   BlockWrite(StateFile, P6330, 4);
   BlockWrite(StateFile, P6334, 4);
-  BlockWrite(StateFile, P6338view, 4);
+  BlockWrite(StateFile, NewsVolumePointerView, 4);
   BlockWrite(StateFile, Data0000_004E[6], 1);
   BlockWrite(StateFile, Data0000_004E[7], 1);
   BlockWrite(StateFile, Pair0056[1], 1);
@@ -154,7 +154,7 @@ begin
  BlockRead(StateFile,DATEN.D009E,2);
  BlockRead(StateFile,MAP.P6330,4);
  BlockRead(StateFile,MAP.P6334,4);
- BlockRead(StateFile,MAP.L6338,4);
+ BlockRead(StateFile,MAP.NewsVolume,4);
  BlockRead(StateFile,DATEN.D0054[$0],1);
  BlockRead(StateFile,DATEN.D0054[$1],1);
  BlockRead(StateFile,DATEN.D0054[$3],1);

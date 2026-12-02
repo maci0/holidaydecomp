@@ -165,12 +165,12 @@ type
   end;
   TTextLabel = object(TBitmapControl)
    Text:string;
-   Mode,Color:Word;
+   TextAlignment,FontIndex:Word;
     constructor Initialize(Caption:string; InitialTextAlignment:Word; InitialFontIndex:Word; InitialLeft:Integer;
       InitialTop:Integer; InitialWidth:Integer; InitialHeight:Integer);
   end;
   TBitmapPercentIndicator = object(TBitmapControl)
-   BitmapRef,OverlayRef:POwnedBitmapReference;
+   BaseBitmap,OverlayBitmap:POwnedBitmapReference;
    Percent:LongInt;
     procedure Draw(C:Pointer); virtual;
     constructor Initialize(BaseBitmapRef:POwnedBitmapReference; OverlayBitmapRef:POwnedBitmapReference;
@@ -794,16 +794,16 @@ constructor TBitmapPercentIndicator.Initialize(BaseBitmapRef:POwnedBitmapReferen
   InitialHeight:Integer);
 begin
  inherited Initialize(InitialLeft,InitialTop,InitialWidth,InitialHeight,0);
- BitmapRef:=BaseBitmapRef;OverlayRef:=OverlayBitmapRef;Percent:=0;
+ BaseBitmap:=BaseBitmapRef;OverlayBitmap:=OverlayBitmapRef;Percent:=0;
 end;
 
 { ADDRESS: MAIN 0x001801dc }
 procedure TBitmapPercentIndicator.Draw(C:Pointer);
 var Dest,Src:Word;
 begin
- Dest:=TImage(C).Canvas.Handle;Src:=BitmapRef^.Canvas.Handle;
+ Dest:=TImage(C).Canvas.Handle;Src:=BaseBitmap^.Canvas.Handle;
  WinProcs.BitBlt(Dest,Left,Top,Width,Height,Src,0,0,$00CC0020);
- Src:=OverlayRef^.Canvas.Handle;
+ Src:=OverlayBitmap^.Canvas.Handle;
  WinProcs.BitBlt(Dest,Left,Top,LongInt(Width)*Percent div 100,Height,Src,0,0,$00CC0020);
 end;
 
@@ -812,7 +812,7 @@ constructor TTextLabel.Initialize(Caption:string; InitialTextAlignment:Word; Ini
   InitialTop:Integer; InitialWidth:Integer; InitialHeight:Integer);
 begin
  inherited Initialize(InitialLeft,InitialTop,InitialWidth,InitialHeight,0);
- Text:=Caption;Mode:=InitialTextAlignment;Color:=InitialFontIndex;
+ Text:=Caption;TextAlignment:=InitialTextAlignment;FontIndex:=InitialFontIndex;
 end;
 
 { ADDRESS: MAIN 0x00180316 }

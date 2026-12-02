@@ -459,7 +459,7 @@ procedure TGeldmenuform.MenuImageMouseDown(Sender: TObject; Button: TMouseButton
 var I: ShortInt;
 begin
   if Button = mbLeft then
-    if OPTIONEN.PDispatch(@PRec300(Self)^.Pad3[$49])^.Slot6(X, Y, MenuImage) then
+    if OPTIONEN.PControlDispatchView(@PRec300(Self)^.Pad3[$49])^.HandleMouseDown(X, Y, MenuImage) then
       MenuImage.Refresh
     else if HitTestFinanceItem(Word(X), Word(Y), $F, PRec0DEA(Self)^) <> 0 then
     begin
@@ -490,7 +490,7 @@ procedure TGeldmenuform.MenuImageMouseUp(Sender: TObject; Button: TMouseButton; 
 begin
   if Button = mbLeft then
   begin
-    if OPTIONEN.PDispatch(@PRec300(Self)^.Pad3[$49])^.Slot7(X, Y, MenuImage) then
+    if OPTIONEN.PControlDispatchView(@PRec300(Self)^.Pad3[$49])^.HandleMouseUp(X, Y, MenuImage) then
       MenuImage.Refresh
     else if PRec300(Self)^.F205 = $F then
     begin
@@ -789,24 +789,24 @@ begin
     0: ;
     1: begin
       if PChar(@A0)[$69F] <> #0 then
-        OPTIONEN.PDispatch(@A0.F697)^.Slot3(A0.F180, @A0.Pad3[$11]);
+        OPTIONEN.PControlDispatchView(@A0.F697)^.Disable(A0.F180, @A0.Pad3[$11]);
       if PChar(@A0)[$36D] <> #0 then
-        OPTIONEN.PDispatch(@A0.Pad3[$15F])^.Slot3(A0.F180, @A0.Pad3[$11]);
+        OPTIONEN.PControlDispatchView(@A0.Pad3[$15F])^.Disable(A0.F180, @A0.Pad3[$11]);
       if PChar(@A0)[$47C] <> #0 then
-        OPTIONEN.PDispatch(@A0.Pad3[$26E])^.Slot3(A0.F180, @A0.Pad3[$11]);
+        OPTIONEN.PControlDispatchView(@A0.Pad3[$26E])^.Disable(A0.F180, @A0.Pad3[$11]);
       if PChar(@A0)[$58B] <> #0 then
-        OPTIONEN.PDispatch(@A0.Pad3[$37D])^.Slot3(A0.F180, @A0.Pad3[$11]);
+        OPTIONEN.PControlDispatchView(@A0.Pad3[$37D])^.Disable(A0.F180, @A0.Pad3[$11]);
     end;
   else
     begin
       if PChar(@A0)[$69F] <> #0 then
-        OPTIONEN.PDispatch(@A0.F697)^.Slot3(A0.F180, @A0.Pad3[$15]);
+        OPTIONEN.PControlDispatchView(@A0.F697)^.Disable(A0.F180, @A0.Pad3[$15]);
       if PChar(@A0)[$36D] <> #0 then
-        OPTIONEN.PDispatch(@A0.Pad3[$15F])^.Slot3(A0.F180, @A0.Pad3[$15]);
+        OPTIONEN.PControlDispatchView(@A0.Pad3[$15F])^.Disable(A0.F180, @A0.Pad3[$15]);
       if PChar(@A0)[$47C] <> #0 then
-        OPTIONEN.PDispatch(@A0.Pad3[$26E])^.Slot3(A0.F180, @A0.Pad3[$15]);
+        OPTIONEN.PControlDispatchView(@A0.Pad3[$26E])^.Disable(A0.F180, @A0.Pad3[$15]);
       if PChar(@A0)[$58B] <> #0 then
-        OPTIONEN.PDispatch(@A0.Pad3[$37D])^.Slot3(A0.F180, @A0.Pad3[$15]);
+        OPTIONEN.PControlDispatchView(@A0.Pad3[$37D])^.Disable(A0.F180, @A0.Pad3[$15]);
     end;
   end;
 end;
@@ -889,7 +889,7 @@ type
     Pad189: array[0..$9D] of Byte;
     Bitmap227: Graphics.TBitmap;
     Pad22B: array[0..$23] of Byte;
-    Dispatch: OPTIONEN.TDispatch;
+    Dispatch: OPTIONEN.TControlDispatchView;
     Pad25A: array[0..$437] of Byte;
     Items: PFinanceItemBoundsTable;
   end;
@@ -908,7 +908,7 @@ begin
     Src, PSelectionPaint14(@P)^.Items^[N].Left - PSelectionPaint14(@P)^.Items^[9].Left,
     PSelectionPaint14(@P)^.Items^[N].Top - PSelectionPaint14(@P)^.Items^[9].Top, SRCCOPY);
   Proc14_1100($F, P);
-  OPTIONEN.PDispatch(@PSelectionPaint14(@P)^.Dispatch)^.Slot4(PSelectionPaint14(@P)^.MenuImage);
+  OPTIONEN.PControlDispatchView(@PSelectionPaint14(@P)^.Dispatch)^.Draw(PSelectionPaint14(@P)^.MenuImage);
   PSelectionPaint14(@P)^.MenuImage.Repaint;
 end;
 
@@ -1304,7 +1304,7 @@ begin
   Finance.Menu.Top := Finance.ItemBounds^[3].Top;
   DrawFinanceHeading(PRec300(@Window)^);
   RedrawFinanceWindow(PRec300(@Window)^);
-  OPTIONEN.PDispatch(@Finance.MenuButton)^.Slot2(Finance.Menu);
+  OPTIONEN.PControlDispatchView(@Finance.MenuButton)^.Enable(Finance.Menu);
   DrawFinanceMenuSelection(PRec0DEA(@Window)^);
   TForm(@Window).Height := 0;
   TForm(@Window).Show;

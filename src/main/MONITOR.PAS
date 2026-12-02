@@ -958,7 +958,7 @@ var
   Handles: THandles9 absolute MAP.Pad665C;
   Words: TWords6670 absolute MAP.Pad6670;
   Sprite: Graphics.TBitmap absolute MAP.G666C;
-  Mixer: TFarWords9 absolute MAP.L6338;
+  Mixer: TFarWords9 absolute MAP.NewsVolume;
 begin
   if MAP.B667D = 1 then
   begin

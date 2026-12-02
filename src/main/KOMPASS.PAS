@@ -44,7 +44,7 @@ type
   private
     Bitmaps: array[0..8] of Graphics.TBitmap;
     ModeButtons: array[0..3] of SEG24.TBitmapToggle;
-    MouseControl: array[0..$115] of Byte;
+    CollapseButton: array[0..$115] of Byte;
     Drag: TCompassDragState;
   public
     { GFX calls this receiver helper too. }
@@ -142,7 +142,7 @@ begin
   Bitmaps[6].LoadFromFile(PDirectory7(@MAP.G4F98)^ + 'kompnopr.bmp');
   Bitmaps[7].LoadFromFile(PDirectory7(@MAP.G4F98)^ + 'kompwe.bmp');
   Bitmaps[8].LoadFromFile(PDirectory7(@MAP.G4F98)^ + 'kompwepr.bmp');
-  PNativeCompassCollapseButton(@MouseControl)^.Initialize(
+  PNativeCompassCollapseButton(@CollapseButton)^.Initialize(
     @MAP.ShutdownObjects[0], @MAP.ShutdownObjects[1], '', 9, 0, 0, 16, 16);
   PNativeCompassSouthToggle(@ModeButtons[0])^.Initialize(
     @Bitmaps[1], @Bitmaps[2], '', 0, 9, 20, 53, 20, 20);
@@ -188,7 +188,7 @@ end;
 procedure ExpandCompass(var Window);
 var View: TCompassStateView absolute Window;
 begin
-  SEG24.PBitmapControlCallView(@TKompassform(@Window).MouseControl)^.Enable(Pointer(View.Image));
+  SEG24.PBitmapControlCallView(@TKompassform(@Window).CollapseButton)^.Enable(Pointer(View.Image));
   View.Buttons[0].Selected := 0;
   View.Buttons[1].Selected := 0;
   View.Buttons[2].Selected := 0;
@@ -271,7 +271,7 @@ begin
     SEG24.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), ModeButtons[1]) or
     SEG24.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), ModeButtons[2]) or
     SEG24.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), ModeButtons[3]) or
-    SEG24.PBitmapButton(@MouseControl)^.HandleMouseDown(X, Y, Pointer(Bild)) then
+    SEG24.PBitmapButton(@CollapseButton)^.HandleMouseDown(X, Y, Pointer(Bild)) then
     Bild.Refresh
   else
   if (X >= 16) and (X <= Width) and (Y >= 0) and (Y < 16) then
@@ -328,7 +328,7 @@ end;
 { ADDRESS: MAIN 0x000734fc }
 procedure TKompassform.BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  if SEG24.PBitmapButton(@MouseControl)^.HandleMouseUp(X, Y, Pointer(Bild)) then
+  if SEG24.PBitmapButton(@CollapseButton)^.HandleMouseUp(X, Y, Pointer(Bild)) then
     Bild.Refresh
   else
   if (Drag.Active <> 0) and (Drag.Latched = 0) then

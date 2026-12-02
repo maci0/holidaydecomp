@@ -1101,7 +1101,7 @@ begin
   if DATEN.Pair0060[2] <> 0 then
   begin
     PWaveState20(@MAP.TileAnchorB)^.StereoVolume :=
-      MAP.L6338 * $28F + (MAP.L6338 * $28F) * $10000;
+      MAP.NewsVolume * $28F + (MAP.NewsVolume * $28F) * $10000;
     R := waveOutSetVolume(0, PWaveState20(@MAP.TileAnchorB)^.StereoVolume);
   end;
 end;
@@ -1231,7 +1231,7 @@ begin
   begin
     Result := waveOutGetVolume(0, @Wave.StereoVolume);
     MAP.P6334 := (Wave.StereoVolume and $FFFF) div $28F;
-    MAP.L6338 := MAP.P6334;
+    MAP.NewsVolume := MAP.P6334;
     PLong20(@MAP.Pad633C[4])^ := MAP.P6334;
     PLong20(@MAP.P6330)^ := MAP.P6334;
     FillChar(Wave.Waves[1], 168, 0);
