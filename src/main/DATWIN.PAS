@@ -301,9 +301,9 @@ type
 
 implementation
 
-uses AUKTION, ABRECHNE, BAUMENU, GFX, KOMPASS, DATMENU, HIGHSCOR, WASNUN, PAUSE, HELP, MONITOR,
-  DARSTELL, SCHLUSS, GELDMENU, SEG15, UBERMENU, ANIM, EREIGN, SOUND, MAP, UEBERMAP, DataVal,
-  WinProcs, WinTypes;
+uses AUKTION, ABRECHNE, BAUMENU, GFX, INFOBOXU, KOMPASS, LADEN, DATMENU, HIGHSCOR, WASNUN, PAUSE,
+  HELP, MONITOR, DARSTELL, SCHLUSS, GELDMENU, SEG15, UBERMENU, ANIM, EREIGN, SOUND, MAP, UEBERMAP,
+  DataVal, WinProcs, WinTypes;
 
 { ADDRESS: MAIN 0x00040456 }
 procedure TMainCompassToggle.Activate;
@@ -345,13 +345,13 @@ begin
   BAUMENU.Proc3_3D8D(R);
   R[3] := Cursor.X - TControl(MAP.P6532).Left;
   R[2] := Cursor.Y - TControl(MAP.P6532).Top;
-  KOMPASS.Proc7_1EAC(R[3], R[2], R01, KOMPASS.TInfoBoxState(MAP.P65FC^));
+  INFOBOXU.Proc7_1EAC(R[3], R[2], R01, INFOBOXU.TInfoBoxState(MAP.P65FC^));
 end;
 
 { ADDRESS: MAIN 0x0004050b }
 procedure HideMainInfoBox;
 begin
-  KOMPASS.HideInfoBox(@GFX.PByte6(MAP.P65FC)^);
+  INFOBOXU.HideInfoBox(@GFX.PByte6(MAP.P65FC)^);
 end;
 
 procedure Proc4_051D;
@@ -2164,7 +2164,7 @@ var Reserved: Word;
 procedure Proc4_2D31(A0: Byte);
 begin
   DATEN.SetMapOrientation(Byte(A0));
-  KOMPASS.RefreshCompassModeSelection(KOMPASS.TCompassStateView(MAP.G6620^));
+  KOMPASS.RefreshCompassModeSelection(INFOBOXU.TCompassStateView(MAP.G6620^));
 end;
 {$F+}
 

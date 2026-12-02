@@ -16,7 +16,9 @@ Segment membership and form RTTI are evidence; filenames and subsystem labels re
 | 5 | [AUKTION.PAS](../src/main/AUKTION.PAS) | `TAuktionsform`, `TSabowin` | the auction of buildings and land |
 | 6 | [GFX.PAS](../src/main/GFX.PAS) | logic-only | the display's shared helpers, bitmaps and the map allocators |
 | 6 | [CREDIT.PAS](../src/main/CREDIT.PAS) | `TCreditform` | credits window; native Credit unit identifier from RTTI |
-| 7 | [KOMPASS.PAS](../src/main/KOMPASS.PAS) | `TKompassform`, `TLadenForm`, `TInfobox2` | the compass window |
+| 7 | [INFOBOXU.PAS](../src/main/INFOBOXU.PAS) | `TInfobox2` | information, compass and map-loader windows |
+| 7 | [KOMPASS.PAS](../src/main/KOMPASS.PAS) | `TKompassform` | shares segment 7's role with INFOBOXU.PAS |
+| 7 | [LADEN.PAS](../src/main/LADEN.PAS) | `TLadenForm` | shares segment 7's role with INFOBOXU.PAS |
 | 8 | [DATMENU.PAS](../src/main/DATMENU.PAS) | `TDateimenue` | file menu, high scores, progress, pause and help |
 | 8 | [HIGHSCOR.PAS](../src/main/HIGHSCOR.PAS) | `Thighscoreform` | shares segment 8's role with DATMENU.PAS |
 | 8 | [WASNUN.PAS](../src/main/WASNUN.PAS) | `TWasNunForm` | shares segment 8's role with DATMENU.PAS |

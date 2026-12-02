@@ -120,7 +120,7 @@ class TestProject(unittest.TestCase):
 
     def test_status_matches_sources_and_does_not_claim_candidates_are_exact(self):
         data = gen_status.report()
-        self.assertEqual(len(gen_status.source_paths()), 34)
+        self.assertEqual(len(gen_status.source_paths()), 36)
         self.assertEqual(data, json.loads((ROOT / "status.json").read_text()))
         text = gen_status.render(data)
         self.assertEqual(text, (ROOT / "STATUS.md").read_text())

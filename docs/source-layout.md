@@ -29,6 +29,14 @@ remain declared once in DATMENU; that is a reconstruction choice, not proof of
 their original declaration owner. The [five-unit recovery finding](findings.md#five-native-form-units-in-segment-eight-2026-12-02)
 records file moves, import precedence and comparison limits.
 
+Segment seven now uses INFOBOXU, KOMPASS and LADEN in native order, preserving
+the observed identifiers `Infoboxu`, `Kompass` and `Laden`. Their class metadata
+and procedures retain native placement. Shared record views live once in
+INFOBOXU as a reconstruction choice; compass and loader callback objects are
+declared in their own units. The
+[three-unit recovery finding](findings.md#native-infobox-compass-and-loader-units-2026-12-02)
+records file moves, the stock refresh repair and the literal loader VMT word.
+
 SEG24 owns the reconstructed bitmap-control objects. Its working filename
 remains explicit about the unresolved original unit name. Native definition
 order and stock start-form SDK providers restore its complete stored control

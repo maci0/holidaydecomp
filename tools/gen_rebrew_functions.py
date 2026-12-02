@@ -58,7 +58,12 @@ def rows() -> list[dict]:
     names = {}
     for segment, unit, classes, _ in gen_tree.generated_units():
         definitions = {}
-        for declaration, body, _ in gen_tree._RECOVERED_FREE_BODIES.get(segment, []):
+        free = gen_tree._RECOVERED_FREE_BODIES.get(segment, [])
+        if segment == 7:
+            addresses = gen_tree.native_function_offsets(7)
+            free = [row for row in free if gen_tree.segment7_unit_for(
+                gen_tree.pascal_definition_name(row[0]), addresses) == unit]
+        for declaration, body, _ in free:
             match = re.match(r"(?:procedure|function|constructor|destructor)\s+([\w.]+)", declaration, re.I)
             if match:
                 symbol = match[1]

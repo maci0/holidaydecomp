@@ -24892,3 +24892,76 @@ alongside Ruff, metadata, status, forms and documentation checks. Lint reports
 zero errors and 114 warnings. All 156 recorded verification inputs remain
 unchanged through the gate. Receipts are full-check.log, lint.json and
 check-inputs.json under .scratch/start-native-controls/.
+
+## Native infobox, compass and loader units (2026-12-02)
+
+The native forms in segment seven retain three distinct unit identifiers:
+Infoboxu for TInfobox2, Kompass for TKompassform and Laden for TLadenForm.
+Their code scopes begin at 0002, 28BF and 3578 respectively. The former single
+KOMPASS.PAS unit now emits INFOBOXU.PAS, KOMPASS.PAS and LADEN.PAS in that order.
+Class fields and published names stay unchanged. Published handlers and free
+procedures interleave by native addresses within each unit, using the existing
+ordering path. The dependency order preserves native first-fit packing without
+new startup calls or artificial layout padding.
+
+Compass callback objects remain declared in KOMPASS; loader callback objects
+move to LADEN. Shared non-owning record views and private support declarations
+live once in INFOBOXU to keep interface dependencies acyclic. This shared-view
+placement is a reconstruction choice, not evidence of their original source
+owner. Cross-unit callers and generated DataVal callback aliases name the
+actual declaring units. Implementation-only helper calls are qualified where
+DATWIN exports an unrelated helper with the same old name. Form-source links
+and compiler calibration follow the new files. The project now tracks 36
+Pascal source paths, with the same 23 asset-free forms.
+
+The collapse-button callback had called an empty Far22C6 stand-in. It now
+calls the stock control Refresh method with the same receiver. The unbound
+proxy is removed, accounting for seven linked bytes. The other byte of the
+old segment-size excess comes from replacing the repeated working unit name
+with the three observed identifiers. Dead support bodies that refer to the
+same proxy also use the real method, preserving compilation without inventing
+native identities for those bodies.
+
+Thirty-nine existing function bindings move through the locked metadata API;
+all other record fields apart from update provenance are preserved. The native
+41-byte object helper at 7:1E83 is now bound to TInfoBoxState.SetFlag in INFOBOXU.
+Its declaration and body already existed; native ordering now places it at its
+reference entry. The metadata generator filters each unit's free definitions
+before accounting for bindings. Candidate count rises to 1241 and unbound
+count falls to ten. No stored Pascal EXACT or RELOC verdict is promoted.
+
+The canonical build reproduces the isolated raw SHA-256
+1ffa420c6efed082b2b9d9706aa73dc144f57a5ad4cea6d3432095435d414acf
+and stock W8LOSS SHA-256
+85381e52aa114b7f360f30a5f3f6a91cd973aec35e4958dd0423702f9341c605.
+The complete stored segment has the native 16296 bytes and all 54 procedure
+entry offsets. Its 14164 non-call bytes agree literally, and all 533 direct
+far calls resolve to their native providers. The raw compiler segment has
+one extra trailing zero that stock packaging omits.
+
+The loader VMT is now at native 7:3598, so the two-byte class reference at
+11:0C99 agrees literally. The start-window test keeps the structural class-name
+and selector checks while removing its former offset exception. Both start
+and segment seven join the strict complete-segment regression: nineteen
+segments, 304906 literal non-call bytes and 7284 resolved direct far calls.
+The focused regression passes in 21.276 seconds. Monitor's published key entry
+is calibrated from its actual method table for the newly checked infobox call.
+
+Window overlap is 656770/672992 (97.59%), with 99124 same-position bytes.
+The packaged file remains 672944 bytes and is not identical. Candidate sources,
+compiler maps, optimizer logs, ownership inputs and comparison receipts remain
+under .scratch/compass-unit-split/. Other unit layouts, whole-file identity,
+DLL identity and live Windows behavior remain unproven.
+
+Final make check runs 465 tests in 270.672 seconds, with 464 passing and one
+existing skip. Ruff, metadata, status, forms and documentation checks pass.
+Lint reports zero errors and 113 warnings. All 158 recorded verification
+inputs remain unchanged through the gate. The first full run exposed old
+unit prefixes in two compiler fixtures and two text assertions; the repaired
+checks retain their prior byte and argument-order requirements. The VMT-layout
+probe also rejects an incidental TInfobox2 marker whose field-table pointer
+is FF00, outside the segment. Valid class sizes and published fields remain
+fully compared. All five repaired checks pass in 12.736 seconds before the
+final full run. Logs and receipts are full-check.log, repaired-checks.log,
+full-check-final.log, lint.json and check-inputs-final.json under
+.scratch/compass-unit-split/.

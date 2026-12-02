@@ -181,7 +181,8 @@ type
 
 implementation
 
-uses SEG15, ABRECHNE, DATWIN, GFX, KOMPASS, UBERMENU, SOUND, OPTIONEN, WinProcs, MAP, DataVal;
+uses SEG15, ABRECHNE, DATWIN, GFX, INFOBOXU, KOMPASS, LADEN, UBERMENU, SOUND, OPTIONEN, WinProcs,
+  MAP, DataVal;
 
 var
   FinanceModeTables: TFinanceModeTables absolute DataVal.Data3200;
@@ -1123,7 +1124,7 @@ end;
 { ADDRESS: MAIN 0x000e2b3a }
 procedure Proc14_2B3A(var P: TRec300);
 begin
-  KOMPASS.HideInfoBox(@GFX.PByte6(MAP.P65FC)^);
+  INFOBOXU.HideInfoBox(@GFX.PByte6(MAP.P65FC)^);
   TControl(@P).Enabled := True;
   P.Pad3[8] := MAP.B5FBE;
   P.F205 := $11;

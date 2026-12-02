@@ -203,8 +203,8 @@ type
 
 implementation
 
-uses GFX, DATEN, BAUMENU, DATWIN, KOMPASS, MONITOR, GELDMENU, SEG15, ANIM, SOUND, BAUEN, MAP,
-  DATAVAL, WinProcs;
+uses GFX, DATEN, BAUMENU, DATWIN, INFOBOXU, KOMPASS, LADEN, MONITOR, GELDMENU, SEG15, ANIM, SOUND,
+  BAUEN, MAP, DATAVAL, WinProcs;
 
 {$F-}
 { ADDRESS: MAIN 0x000501d4 }
@@ -523,7 +523,7 @@ A.Active := True;
 end;
 GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 200, 35, 100, 0, 1, A.Texts^[0]);
 GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 200, 46, 100, 0, 1, A.Texts^[1]);
-KOMPASS.HideInfoBox(@MAP.P65FC^);
+INFOBOXU.HideInfoBox(@MAP.P65FC^);
 MONITOR.Proc9_077A;
 TAuktionsform(A.Form).AuktionsImage.Enabled := True;
 TAuktionsform(A.Form).knopfimage.Enabled := True;

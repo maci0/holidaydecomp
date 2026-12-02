@@ -115,9 +115,9 @@ procedure Proc2_3EE7(var A0: file);
 
 implementation
 
-uses BAUMENU, BACKGROU, DUMMY, ABRECHNE, DATWIN, AUKTION, GFX, KOMPASS, DATMENU, HIGHSCOR, WASNUN,
-  PAUSE, HELP, MONITOR, DARSTELL, START, OPTIONEN, SCHLUSS, GELDMENU, SEG15, UBERMENU, ANIM, SOUND,
-  MAP, UEBERMAP, DataVal;
+uses BAUMENU, BACKGROU, DUMMY, ABRECHNE, DATWIN, AUKTION, GFX, INFOBOXU, KOMPASS, LADEN, DATMENU,
+  HIGHSCOR, WASNUN, PAUSE, HELP, MONITOR, DARSTELL, START, OPTIONEN, SCHLUSS, GELDMENU, SEG15,
+  UBERMENU, ANIM, SOUND, MAP, UEBERMAP, DataVal;
 
 procedure Kick2_2;
 begin
@@ -1273,7 +1273,7 @@ begin
  if PBuild2(MAP.P6516)^.Active<>0 then
   BAUMENU.Proc3_2A17(BAUMENU.TBuildHit3(MAP.P6516^));
  if TControl(MAP.G6620).Height>0 then
-  KOMPASS.RefreshCompassModeSelection(KOMPASS.TCompassStateView(MAP.G6620^));
+  KOMPASS.RefreshCompassModeSelection(INFOBOXU.TCompassStateView(MAP.G6620^));
  if PMoney2(MAP.G6F04)^.Flag<>DataVal.D0072 then
   SEG24.ToggleBitmapSelection(PMoney2(MAP.G6F04)^.DC,PMoney2(MAP.G6F04)^.ToggleObj);
  GELDMENU.RefreshFinanceSelection(PMoneyState2(MAP.G6F04)^);
@@ -1323,7 +1323,7 @@ begin
  if PBuild2(MAP.P6516)^.Active<>0 then
   BAUMENU.Proc3_2A17(BAUMENU.TBuildHit3(MAP.P6516^));
  if TControl(MAP.G6620).Height>0 then
-  KOMPASS.RefreshCompassModeSelection(KOMPASS.TCompassStateView(MAP.G6620^));
+  KOMPASS.RefreshCompassModeSelection(INFOBOXU.TCompassStateView(MAP.G6620^));
  if PMoney2(MAP.G6F04)^.Flag<>DataVal.D0072 then
   SEG24.ToggleBitmapSelection(PMoney2(MAP.G6F04)^.DC,PMoney2(MAP.G6F04)^.ToggleObj);
  GELDMENU.RefreshFinanceSelection(PMoneyState2(MAP.G6F04)^);

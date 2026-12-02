@@ -91,11 +91,11 @@ COMPILER_CONTROL_TYPES = {
     0x193A: ('KOMPASS.TCompassNorthToggle', 'TNativeCompassNorthToggle'),
     0x195A: ('KOMPASS.TCompassWestToggle', 'TNativeCompassWestToggle'),
     0x197A: ('KOMPASS.TCompassCollapseButton', 'TNativeCompassCollapseButton'),
-    0x1E52: ('KOMPASS.TLoaderMapList', 'TNativeLoaderMapList'),
-    0x1E76: ('KOMPASS.TLoaderUpButton', 'TNativeLoaderUpButton'),
-    0x1E9A: ('KOMPASS.TLoaderDownButton', 'TNativeLoaderDownButton'),
-    0x1EBE: ('KOMPASS.TLoaderCancelButton', 'TNativeLoaderCancelButton'),
-    0x1EE2: ('KOMPASS.TLoaderLoadButton', 'TNativeLoaderLoadButton'),
+    0x1E52: ('LADEN.TLoaderMapList', 'TNativeLoaderMapList'),
+    0x1E76: ('LADEN.TLoaderUpButton', 'TNativeLoaderUpButton'),
+    0x1E9A: ('LADEN.TLoaderDownButton', 'TNativeLoaderDownButton'),
+    0x1EBE: ('LADEN.TLoaderCancelButton', 'TNativeLoaderCancelButton'),
+    0x1EE2: ('LADEN.TLoaderLoadButton', 'TNativeLoaderLoadButton'),
     0x1F06: ('OPTIONEN.TOptionsCloseButton', 'TNativeOptionsCloseButton'),
     0x1F2A: ('OPTIONEN.TOptionsDoneButton', 'TNativeOptionsDoneButton'),
     0x1F4E: ('OPTIONEN.TOptionsScoresButton', 'TNativeOptionsScoresButton'),
@@ -670,27 +670,27 @@ CONTROL_VMTS = {
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp')),
     0x1E52: ('SelectorVmt7', 33, (
-        'KOMPASS.TLoaderMapList.Activate', 'SEG24.TBitmapControl.Enable',
+        'LADEN.TLoaderMapList.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TListCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TListCallbacks.OnSelectionChange',
-        'KOMPASS.TLoaderMapList.HandlePointerEvent')),
+        'LADEN.TLoaderMapList.HandlePointerEvent')),
     0x1E76: ('UpVmt7', 278, (
-        'KOMPASS.TLoaderUpButton.Activate', 'SEG24.TBitmapControl.Enable',
+        'LADEN.TLoaderUpButton.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp')),
     0x1E9A: ('DownVmt7', 278, (
-        'KOMPASS.TLoaderDownButton.Activate', 'SEG24.TBitmapControl.Enable',
+        'LADEN.TLoaderDownButton.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp')),
     0x1EBE: ('CancelVmt7', 278, (
-        'KOMPASS.TLoaderCancelButton.Activate', 'SEG24.TBitmapControl.Enable',
+        'LADEN.TLoaderCancelButton.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp')),
     0x1EE2: ('LoadVmt7', 278, (
-        'KOMPASS.TLoaderLoadButton.Activate', 'SEG24.TBitmapControl.Enable',
+        'LADEN.TLoaderLoadButton.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp')),
@@ -1034,7 +1034,7 @@ def unit_source(image) -> tuple[str, int]:
         "  method pointers. Chunks 0 and 13 carry named pieces (PredPair/TblA/TblB)\n"
         "  plus zero-byte `absolute` aliases; typed-constant order is source order\n"
         "  with word alignment (round 660 probes). }\n\n"
-        'interface\n\nuses DUMMY, DATWIN, DATEN, SEG24, SCHLUSS, DATMENU, HIGHSCOR, WASNUN, PAUSE, HELP,\n  KOMPASS, START, OPTIONEN, UBERMENU, GELDMENU, GFX, CREDIT;\n\n'
+        'interface\n\nuses DUMMY, DATWIN, DATEN, SEG24, SCHLUSS, DATMENU, HIGHSCOR, WASNUN, PAUSE, HELP,\n  INFOBOXU, KOMPASS, LADEN, START, OPTIONEN, UBERMENU, GELDMENU, GFX, CREDIT;\n\n'
         "procedure LoadData;\n\n"
         "type\n"
         "  TByteSet = set of 0..255;\n  TOptionWords = packed record W0, W2: Word; end;\n"

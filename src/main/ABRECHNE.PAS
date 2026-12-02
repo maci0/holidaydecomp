@@ -38,8 +38,8 @@ procedure Proc1_582F;
 
 implementation
 
-uses DATEN, GFX, KOMPASS, DATMENU, HIGHSCOR, WASNUN, PAUSE, HELP, DARSTELL, SCHLUSS, GELDMENU,
-  SEG15, UBERMENU, ANIM, BAUEN, MAP, UEBERMAP, DataVal;
+uses DATEN, GFX, INFOBOXU, KOMPASS, LADEN, DATMENU, HIGHSCOR, WASNUN, PAUSE, HELP, DARSTELL,
+  SCHLUSS, GELDMENU, SEG15, UBERMENU, ANIM, BAUEN, MAP, UEBERMAP, DataVal;
 
 {$F-}
 { ADDRESS: MAIN 0x00010002 }
@@ -2012,7 +2012,7 @@ begin
   >PInfoBoxViewportView(P65FC)^.X) and
         (PPlacementFootprintViews(Sel10Board)^[Current.Value^.Kind].Height+Current.Value^.Y
   >PInfoBoxViewportView(P65FC)^.Y) then
-        KOMPASS.HideInfoBox(@PInfoBoxViewportView(P65FC)^);
+        INFOBOXU.HideInfoBox(@PInfoBoxViewportView(P65FC)^);
       SEG15.CompleteTimedPlacement(Current.Value);
     end;
     Current.Value:=Following.Value;

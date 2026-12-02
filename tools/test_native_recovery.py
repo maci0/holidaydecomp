@@ -401,11 +401,13 @@ def _linked_symbols():
                         'TMainCloseButton.Activate', 'TMainMinimizeButton.Activate')),
             ('GFX', ('InitializeGameSubsystems', 'TCalendarState.Initialize')),
             ('CREDIT', ('TCreditCloseButton.Activate',)),
-            ('KOMPASS', ('TKompassform.InitializeCompass', 'TLadenForm.InitializeMapLoader',
-                         'TLoaderMapList.HandlePointerEvent', 'TInfoBoxState.SetFlag',
+            ('INFOBOXU', ('TInfoBoxState.SetFlag',)),
+            ('KOMPASS', ('TKompassform.InitializeCompass',
                          'TCompassSouthToggle.Activate', 'TCompassEastToggle.Activate',
                          'TCompassNorthToggle.Activate', 'TCompassWestToggle.Activate',
-                         'TCompassCollapseButton.Activate', 'TLoaderMapList.Activate',
+                         'TCompassCollapseButton.Activate')),
+            ('LADEN', ('TLadenForm.InitializeMapLoader', 'TLoaderMapList.HandlePointerEvent',
+                         'TLoaderMapList.Activate',
                          'TLoaderUpButton.Activate', 'TLoaderDownButton.Activate',
                          'TLoaderCancelButton.Activate', 'TLoaderLoadButton.Activate')),
             ('SEG24', ('TBitmapList.Destroy',)),
@@ -513,6 +515,10 @@ def _linked_symbols():
     key_entry = dict(decompile.published_methods(decompile.Image(REBUILT).segments[key_owner],
                                                 'THauptschirm'))['FormKeyDown']
     symbols['DATWIN.THauptschirm.FormKeyDown'] = {(key_owner, key_entry)}
+    monitor_owner = next(iter(symbols['MONITOR.$CODE']))[0]
+    monitor_entry = dict(decompile.published_methods(
+        decompile.Image(REBUILT).segments[monitor_owner], 'TFernseher'))['FormKeyDown']
+    symbols['MONITOR.TFernseher.FormKeyDown'] = {(monitor_owner, monitor_entry)}
     # Object methods are private map entries; identify the reviewed VMT providers
     # and constructors from their own definition lines in the compiled source.
     source = (ROOT / 'src/main/SEG24.PAS').read_text()
@@ -891,15 +897,16 @@ class NativeRecoveryTest(unittest.TestCase):
         native_imports, actual_imports = _far_ordinal_import_sites(native), _far_ordinal_import_sites(packaged)
         self.assertEqual({site: target for (owner, site), target in actual_imports.items() if owner == 11},
                          {site: target for (owner, site), target in native_imports.items() if owner == 11})
-        # The loader class still has a different offset in its packed source unit.
+        # The recovered Laden unit restores the native loader class offset.
         for image in (native, raw, packaged):
             data = image.segments[11].data
             owner = _internal_selector_sites(image, 11)[0xC9C]
             self.assertEqual(owner, 7)
             vmt = struct.unpack_from('<H', data, 0xC99)[0]
+            self.assertEqual(vmt, 0x3598)
             class_name = struct.unpack_from('<H', image.segments[owner].data, vmt - 24)[0]
             self.assertEqual(image.segments[owner].at(class_name, 11), b'\x0aTLadenForm')
-        fields = {0xC99, 0xC9A}
+        fields = set()
         calls = [decompile.internal_call_address_targets(image) for image in (native, raw, packaged)]
         sdk_units = {25: 'MPLAYER', 26: 'BUTTONS', 27: 'EXTCTRLS', 28: 'GRAPHICS',
                      29: 'CONTROLS', 30: 'FORMS', 31: 'CLASSES', 32: 'SYSUTILS', 33: 'SYSTEM'}
@@ -1015,7 +1022,7 @@ class NativeRecoveryTest(unittest.TestCase):
         sdk_units = {25: 'MPLAYER', 26: 'BUTTONS', 27: 'EXTCTRLS', 28: 'GRAPHICS',
                      29: 'CONTROLS', 30: 'FORMS', 31: 'CLASSES', 32: 'SYSUTILS', 33: 'SYSTEM'}
         checked_calls = 0
-        for segment in (1, 2, 3, 6, 8, 10, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22):
+        for segment in (1, 2, 3, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22):
             with self.subTest(segment=segment):
                 reference, actual = native.segments[segment].data, packaged.segments[segment].data
                 self.assertEqual(len(actual), len(reference))
@@ -1039,7 +1046,15 @@ class NativeRecoveryTest(unittest.TestCase):
                     checked_calls += 1
                 self.assertEqual(bytes(v for at, v in enumerate(actual) if at not in fields),
                                  bytes(v for at, v in enumerate(reference) if at not in fields))
-        self.assertEqual(checked_calls, 6277)
+        self.assertEqual(checked_calls, 7284)
+        for unit, identifier, start in (('INFOBOXU', 'Infoboxu', 2),
+                                         ('KOMPASS', 'Kompass', 0x28BF),
+                                         ('LADEN', 'Laden', 0x3578)):
+            self.assertTrue((ROOT / f'src/main/{unit}.PAS').read_text().startswith('unit ' + identifier + ';'))
+            self.assertEqual(symbols[unit + '.$CODE'], (7, start))
+        self.assertEqual(len(decompile.discover(native.segments[7])), 54)
+        self.assertEqual(len(raw.segments[7].data), 16297)
+        self.assertEqual(raw.segments[7].data[-1], 0)
         for segment, selector_count, import_count in ((3, 437, 23), (10, 331, 53), (16, 507, 13)):
             selectors = _internal_selector_sites(native, segment)
             self.assertEqual(len(selectors), selector_count)
@@ -1505,8 +1520,8 @@ class NativeRecoveryTest(unittest.TestCase):
         providers = {(24, 0x03CC): ('SEG24.TBitmapList.CanScrollBackward', 27),
                      (24, 0x03E7): ('SEG24.TBitmapList.CanScrollForward', 34)}
         for segment, start, size, name in (
-                (7, 0x36D5, 161, 'KOMPASS.TLoaderUpButton.Activate'),
-                (7, 0x3776, 161, 'KOMPASS.TLoaderDownButton.Activate'),
+                (7, 0x36D5, 161, 'LADEN.TLoaderUpButton.Activate'),
+                (7, 0x3776, 161, 'LADEN.TLoaderDownButton.Activate'),
                 (8, 0x0244, 66, 'DATMENU.TFileListUpButton.Activate'),
                 (8, 0x0286, 66, 'DATMENU.TFileListDownButton.Activate')):
             with self.subTest(name=name):
@@ -1546,7 +1561,7 @@ class NativeRecoveryTest(unittest.TestCase):
         import gen_tree
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, data_owner = _linked_symbols()
-        owner, entry = symbols['KOMPASS.InitializeInfoBox']
+        owner, entry = symbols['INFOBOXU.InitializeInfoBox']
         function = next(f for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
         self.assertEqual(function.size, 921)
         reference = native.segments[7].at(0x1F69, 921)
@@ -1565,7 +1580,7 @@ class NativeRecoveryTest(unittest.TestCase):
                 continue
             if ins.mnemonic == 'lcall':
                 unit, offset = native_calls[7, 0x1F69 + ins.address]
-                provider = symbols['KOMPASS.' + game[offset]] if unit == 7 else (
+                provider = symbols['INFOBOXU.' + game[offset]] if unit == 7 else (
                     symbols[units[unit] + '.$CODE'][0], offset)
                 self.assertEqual(calls[owner, entry + ins.address], provider)
                 excluded.update(range(ins.address + 1, ins.address + 5))
@@ -2162,7 +2177,7 @@ class NativeRecoveryTest(unittest.TestCase):
         calls = decompile.internal_call_address_targets(rebuilt)
         for caller, callee in (('SCHLUSS.TEndingScoresButton.Activate', 'HIGHSCOR.Proc8_2579'),
                                ('HIGHSCOR.Proc8_2579', 'HIGHSCOR.InitializeHighScoreWindow'),
-                               ('START.TStartLoadButton.Activate', 'KOMPASS.TLadenForm.InitializeMapLoader')):
+                               ('START.TStartLoadButton.Activate', 'LADEN.TLadenForm.InitializeMapLoader')):
             owner, entry = symbols[caller]
             size = next(f.size for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
             self.assertIn(symbols[callee], [target for (segment, site), target in calls.items()
@@ -4449,7 +4464,7 @@ class NativeRecoveryTest(unittest.TestCase):
                         if identity[0] in libraries:
                             target = (symbols[libraries[identity[0]]][0], identity[1])
                         elif identity == (7, 0x1E83):
-                            target = symbols['KOMPASS.TInfoBoxState.SetFlag']
+                            target = symbols['INFOBOXU.TInfoBoxState.SetFlag']
                         else:
                             target = symbols[metadata['MAIN', identity[0] * 0x10000 + identity[1]]['symbol']]
                         self.assertEqual(calls[owner, entry + ins.address], target)
@@ -6084,7 +6099,7 @@ class NativeRecoveryTest(unittest.TestCase):
 
 
         symbols, _ = _linked_symbols()
-        owner, entry = symbols['KOMPASS.TLoaderMapList.HandlePointerEvent']
+        owner, entry = symbols['LADEN.TLoaderMapList.HandlePointerEvent']
         self.assertEqual(rebuilt.segments[owner].at(entry + 48, 3), b'\xca\x0e\x00')
         self.assertEqual(native.segments[7].at(0x36A2 + 48, 3), b'\xca\x0e\x00')
 
@@ -6797,9 +6812,9 @@ class NativeRecoveryTest(unittest.TestCase):
                  (13, 0X3244, 113, 45, 'SCHLUSS.WriteRegionNodes', []),
                  (13, 0X32B5, 42, 21, 'SCHLUSS.ReadRegionState', []),
                  (13, 0X32DF, 39, 20, 'SCHLUSS.WriteRegionState', []),
-                 (7, 0x0B40, 190, 63, 'KOMPASS.DrawInfoGroupHeader', []),
-                 (7, 0x0C00, 314, 106, 'KOMPASS.DrawInfoGroupFooter', [' ', ' ']),
-                 (7, 0x0D3A, 181, 67, 'KOMPASS.DrawInfoGroup', []),
+                 (7, 0x0B40, 190, 63, 'INFOBOXU.DrawInfoGroupHeader', []),
+                 (7, 0x0C00, 314, 106, 'INFOBOXU.DrawInfoGroupFooter', [' ', ' ']),
+                 (7, 0x0D3A, 181, 67, 'INFOBOXU.DrawInfoGroup', []),
                  (2, 0x2493, 186, 65, 'DATEN.GetTileStatisticsCategory', []),
                  (2, 0x3084, 1652, 557, 'DATEN.AdvanceTimedEvents', []),
                  (4, 0x04B0, 12, 5, 'DATWIN.RedrawMainMap', []),
@@ -6937,7 +6952,7 @@ class NativeRecoveryTest(unittest.TestCase):
                  (4, 0x395F, 334, 118, 'EndeImageMouseUp', ['Last.map']),
                  (4, 0x3D30, 135, 47, 'FormKeyDown', ['Last.map']),
                  (8, 0x0192, 178, 60, 'DATMENU.TFileList.HandlePointerEvent', []),
-                 (7, 0x36A2, 51, 19, 'KOMPASS.TLoaderMapList.HandlePointerEvent', []),
+                 (7, 0x36A2, 51, 19, 'LADEN.TLoaderMapList.HandlePointerEvent', []),
                  (8, 0x3DC7, 230, 90, 'HELP.Proc8_3DC7', []),
                  (2, 0x1432, 143, 54, 'DATEN.TButtonCallbacks.Draw', []),
                  (2, 0x14C1, 54, 19, 'DATEN.TButtonCallbacks.HandleMouseDown', []),
@@ -7016,7 +7031,7 @@ class NativeRecoveryTest(unittest.TestCase):
                  (7, 0x2C04, 1203, 464, 'KOMPASS.TKompassform.InitializeCompass',
                   ['komp.bmp', 'kompsu.bmp', 'kompsupr.bmp', 'kompos.bmp', 'kompospr.bmp',
                    'kompno.bmp', 'kompnopr.bmp', 'kompwe.bmp', 'kompwepr.bmp'] + [''] * 5),
-                 (7, 0x3B46, 692, 269, 'KOMPASS.TLadenForm.InitializeMapLoader', ['datwin2a.bmp'] + [''] * 3))
+                 (7, 0x3B46, 692, 269, 'LADEN.TLadenForm.InitializeMapLoader', ['datwin2a.bmp'] + [''] * 3))
         checked_heads = {
             'GFX.DrawBitmapText': 0x65DE,
             'EREIGN.RenderConstructionPreview': 0x6FD6,
@@ -7036,7 +7051,7 @@ class NativeRecoveryTest(unittest.TestCase):
             with self.subTest(name=name):
                 bitmap_constructor = name in {'START.TStartScenarioModeButton.Activate', 'UBERMENU.InitializeMenu', 'DATMENU.TDateimenue.FormShow', 'CREDIT.ShowCredits', 'OPTIONEN.TOptionenform.InitializeOptionsWindow',
                                               'KOMPASS.TKompassform.InitializeCompass',
-                                              'KOMPASS.TLadenForm.InitializeMapLoader', 'DATWIN.InitializeMainWindowControls', 'START.InitializeStartWindow', 'SCHLUSS.InitializeEndingWindow'}
+                                              'LADEN.TLadenForm.InitializeMapLoader', 'DATWIN.InitializeMainWindowControls', 'START.InitializeStartWindow', 'SCHLUSS.InitializeEndingWindow'}
                 owner, entry = symbols[name] if '.' in name else (form_owner, methods[name])
                 self.assertEqual(next(f.size for f in decompile.discover(rebuilt.segments[owner])
                                       if f.offset == entry), size)
@@ -7104,7 +7119,7 @@ class NativeRecoveryTest(unittest.TestCase):
                                              b'\x0aTLadenForm' if name == 'START.TStartLoadButton.Activate' else b'\x0aTStartform')
                             self.assertEqual(data[class_at:class_at + len(expected_name)], expected_name)
                         expected_owner = (selectors[0][offset + selector_at] if bitmap_constructor
-                                          else symbols['KOMPASS.TLadenForm.InitializeMapLoader'][0] if name == 'START.TStartLoadButton.Activate'
+                                          else symbols['LADEN.TLadenForm.InitializeMapLoader'][0] if name == 'START.TStartLoadButton.Activate'
                                           else symbols['START.InitializeStartWindow'][0])
                         self.assertEqual(selectors[1][entry + selector_at], expected_owner)
                         fields.update((offset_at, offset_at + 1, selector_at, selector_at + 1))
@@ -7166,7 +7181,7 @@ class NativeRecoveryTest(unittest.TestCase):
                                 length = data[at]
                                 self.assertLess(at + length, len(data))
                                 texts.append(data[at + 1:at + 1 + length].decode('cp1252'))
-                                if name == 'KOMPASS.DrawInfoGroupFooter':
+                                if name == 'INFOBOXU.DrawInfoGroupFooter':
                                     self.assertEqual(at, (offset if image is native else entry) - 2)
                                     self.assertEqual(data[at:at + 2], b'\x01 ')
                                 if bitmap_constructor and name not in {'OPTIONEN.TOptionenform.InitializeOptionsWindow', 'DATWIN.InitializeMainWindowControls', 'START.InitializeStartWindow', 'SCHLUSS.InitializeEndingWindow'} and length == 0:
@@ -7187,11 +7202,11 @@ class NativeRecoveryTest(unittest.TestCase):
                 totals['literal'] += len(literals)
                 self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
                                  bytes(v for i, v in enumerate(reference) if i not in fields))
-                if (name in checked_heads or name.startswith(('HIGHSCOR.THighScoreCategory', 'OBJEKT.UpdateActorNegative', 'SEG15.AdjustActorBalance', 'DATEN.AreMapTileLayersClear', 'ANIM.MatchesActorStepTerrain', 'SCHLUSS.TEnding', 'MAP.TryLevelTerrainEdge', 'SEG15.TryPlaceConstructionLine', 'DARSTELL.RotateTileKindAndFrame', 'SCHLUSS.MergeRegions', 'SEG15.UpdateCellRegionMembership', 'DATEN.AdvanceTimedEvents', 'KOMPASS.DrawInfoGroup', 'DATEN.GetTileStatisticsCategory'))
+                if (name in checked_heads or name.startswith(('HIGHSCOR.THighScoreCategory', 'OBJEKT.UpdateActorNegative', 'SEG15.AdjustActorBalance', 'DATEN.AreMapTileLayersClear', 'ANIM.MatchesActorStepTerrain', 'SCHLUSS.TEnding', 'MAP.TryLevelTerrainEdge', 'SEG15.TryPlaceConstructionLine', 'DARSTELL.RotateTileKindAndFrame', 'SCHLUSS.MergeRegions', 'SEG15.UpdateCellRegionMembership', 'DATEN.AdvanceTimedEvents', 'INFOBOXU.DrawInfoGroup', 'DATEN.GetTileStatisticsCategory'))
                         or (name.startswith('START.TStart') and any(ins.disp == 0x66CA for ins in instructions))
                         or name == 'OPTIONEN.TOptionenform.InitializeOptionsWindow'):
                     address = (checked_heads[name] if name in checked_heads else
-                               0x65E8 if name.startswith('KOMPASS.DrawInfoGroup') else
+                               0x65E8 if name.startswith('INFOBOXU.DrawInfoGroup') else
                                0x7372 if name == 'DATEN.GetTileStatisticsCategory' else
                                0x6536 if name == 'DATEN.AdvanceTimedEvents' else
                                0x5528 if name in ('SCHLUSS.MergeRegions', 'SEG15.UpdateCellRegionMembership') else
@@ -7637,7 +7652,7 @@ class NativeRecoveryTest(unittest.TestCase):
         symbols, _ = _linked_symbols()
         owner = symbols['MONITOR.$CODE'][0]
         methods = dict(decompile.published_methods(rebuilt.segments[owner], 'TFernseher'))
-        info_owner = symbols['KOMPASS.$CODE'][0]
+        info_owner = symbols['INFOBOXU.$CODE'][0]
         info_methods = dict(decompile.published_methods(rebuilt.segments[info_owner], 'TInfobox2'))
         keyboard = methods['FormKeyDown']
         self.assertEqual(next(f.size for f in decompile.discover(rebuilt.segments[owner])
@@ -8126,7 +8141,15 @@ class NativeRecoveryTest(unittest.TestCase):
 
         def layout(image, name):
             marker = bytes([len(name)]) + name.encode('latin1')
-            candidates = [(segment, match.start()) for segment in image.segments for match in re.finditer(re.escape(marker), segment.data) if match.start() >= 148 and struct.unpack_from('<H', segment.data, match.start() - 148)[0] == match.start()]
+            candidates = []
+            for segment in image.segments:
+                for match in re.finditer(re.escape(marker), segment.data):
+                    at = match.start()
+                    if at < 154 or struct.unpack_from('<H', segment.data, at - 148)[0] != at:
+                        continue
+                    table = struct.unpack_from('<H', segment.data, at - 154)[0]
+                    if table + 2 <= len(segment.data):
+                        candidates.append((segment, at))
             self.assertEqual(len(candidates), 1, name)
             segment, at = candidates[0]
             size = struct.unpack_from('<H', segment.data, at - 146)[0]

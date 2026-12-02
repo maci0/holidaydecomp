@@ -37,7 +37,7 @@ JOBS: dict[int, tuple[str, str]] = {
     4: ("DATWIN.PAS", "the data window"),
     5: ("AUKTION.PAS", "the auction of buildings and land"),
     6: ("GFX.PAS", "the display's shared helpers, bitmaps and the map allocators"),
-    7: ("KOMPASS.PAS", "the compass window"),
+    7: ("INFOBOXU.PAS", "information, compass and map-loader windows"),
     8: ("DATMENU.PAS", "file menu, high scores, progress, pause and help"),
     9: ("MONITOR.PAS", "the TV window and its data files"),
     10: ("DARSTELL.PAS", "the map's rendering pass"),

@@ -295,7 +295,7 @@ class LaneBodiesTest(unittest.TestCase):
                           'procedure HideInfoBox(A0:Pointer);begin end;\nprocedure CompleteTimedPlacement(P:Pointer);begin end;\n'
                           '{$F-}\nprocedure Proc1_1BF7(A0:Word);begin end;\n'
                           'procedure Proc1_4F64;begin end;\nprocedure Proc1_0512;begin end;\n'+
-                          '{$F+}\n'+body.replace('KOMPASS.','').replace('SEG15.','')+
+                          '{$F+}\n'+body.replace('INFOBOXU.','').replace('SEG15.','')+
                           '\nprocedure Run;begin DispatchAccountingTick;Anchor:=Ofs(MapShift22);end;\nend.\n')
         probes = byte_match.compile_probe(source,'g10-calendar-dispatch-test','Run;','-$S-')
         self.assertTrue(probes)
@@ -1180,7 +1180,7 @@ class LaneBodiesTest(unittest.TestCase):
                           'procedure HideInfoBox(A0:Pointer);begin end;\n'
                           'procedure CompleteTimedPlacement(P:Pointer);begin end;\n'
                           'procedure TestCountdowns;\n{$F-}\n'+
-                          body.replace('KOMPASS.','').replace('SEG15.','')+'\n{$F+}\nbegin AdvancePlacementCountdowns;Anchor:=Ofs(W6F08);end;\n'
+                          body.replace('INFOBOXU.','').replace('SEG15.','')+'\n{$F+}\nbegin AdvancePlacementCountdowns;Anchor:=Ofs(W6F08);end;\n'
                           'procedure Run;begin TestCountdowns;end;\nend.\n')
         probes = byte_match.compile_probe(source,'g10-expiry-loop-test','Run;','-$S-')
         self.assertTrue(probes)

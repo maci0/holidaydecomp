@@ -130,9 +130,9 @@ type
 
 implementation
 
-uses DARSTELL, STATEIO, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUMENU, DATWIN, AUKTION, GFX, KOMPASS,
-  DATMENU, HIGHSCOR, WASNUN, PAUSE, HELP, SCHLUSS, GELDMENU, SEG15, UBERMENU, ANIM, SOUND, BAUEN,
-  MAP, UEBERMAP, DataVal, SEG24, OBJEKT, WinProcs;
+uses DARSTELL, STATEIO, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUMENU, DATWIN, AUKTION, GFX, INFOBOXU,
+  KOMPASS, LADEN, DATMENU, HIGHSCOR, WASNUN, PAUSE, HELP, SCHLUSS, GELDMENU, SEG15, UBERMENU, ANIM,
+  SOUND, BAUEN, MAP, UEBERMAP, DataVal, SEG24, OBJEKT, WinProcs;
 
 function FieldAddr9(P: PFar9): Pointer;
 begin
@@ -702,7 +702,7 @@ begin
     GFX.DrawBitmapText(Pointer(TV.tvleiimage), $A, 0, 0, Bounds.Right - Bounds.Left,
       0, 1, PLabelText9(MAP.G6634)^);
     MarkerHandle := Marker.Canvas.Handle;
-    KOMPASS.HideInfoBox(@PChar(MAP.P65FC)^);
+    INFOBOXU.HideInfoBox(@PChar(MAP.P65FC)^);
     TV.Enabled := True;
     TV.Show;
     SOUND.Proc20_30B6($D);

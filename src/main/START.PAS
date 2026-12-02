@@ -614,7 +614,7 @@ type
 
 implementation
 
-uses OPTIONEN, GFX, KOMPASS, SEG24, MAP, DataVal;
+uses OPTIONEN, GFX, INFOBOXU, KOMPASS, LADEN, SEG24, MAP, DataVal;
 
 procedure TDispatch.Slot1;
 begin

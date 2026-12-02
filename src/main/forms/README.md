@@ -14,14 +14,14 @@ See [form reconstruction](../../../docs/forms.md) for the build and evidence bou
 | [THauptschirm](THauptschirm.DFM) | [DATWIN.PAS](../DATWIN.PAS) | 11 | 23 |
 | [TAuktionsform](TAuktionsform.DFM) | [AUKTION.PAS](../AUKTION.PAS) | 6 | 9 |
 | [TSabowin](TSabowin.DFM) | [AUKTION.PAS](../AUKTION.PAS) | 1 | 6 |
-| [TInfobox2](TInfobox2.DFM) | [KOMPASS.PAS](../KOMPASS.PAS) | 1 | 3 |
+| [TInfobox2](TInfobox2.DFM) | [INFOBOXU.PAS](../INFOBOXU.PAS) | 1 | 3 |
 | [TDateimenue](TDateimenue.DFM) | [DATMENU.PAS](../DATMENU.PAS) | 1 | 6 |
 | [TEndeform](TEndeform.DFM) | [DATWIN.PAS](../DATWIN.PAS) | 1 | 6 |
 | [TKompassform](TKompassform.DFM) | [KOMPASS.PAS](../KOMPASS.PAS) | 1 | 4 |
 | [TDummyForm](TDummyForm.DFM) | [DUMMY.PAS](../DUMMY.PAS) | 1 | 1 |
 | [TFernseher](TFernseher.DFM) | [MONITOR.PAS](../MONITOR.PAS) | 5 | 8 |
 | [TStartform](TStartform.DFM) | [START.PAS](../START.PAS) | 1 | 4 |
-| [TLadenForm](TLadenForm.DFM) | [KOMPASS.PAS](../KOMPASS.PAS) | 1 | 3 |
+| [TLadenForm](TLadenForm.DFM) | [LADEN.PAS](../LADEN.PAS) | 1 | 3 |
 | [TOptionenform](TOptionenform.DFM) | [OPTIONEN.PAS](../OPTIONEN.PAS) | 1 | 7 |
 | [Thighscoreform](Thighscoreform.DFM) | [HIGHSCOR.PAS](../HIGHSCOR.PAS) | 1 | 2 |
 | [TSchlussform](TSchlussform.DFM) | [SCHLUSS.PAS](../SCHLUSS.PAS) | 6 | 5 |
@@ -114,9 +114,9 @@ See [form reconstruction](../../../docs/forms.md) for the build and evidence bou
 
 | Component | Event | Handler | Native address |
 | --- | --- | --- | --- |
-| `Infobox2` | `OnKeyDown` | [FormKeyDown](../KOMPASS.PAS) | `7:0x284B` / `MAIN.0x0007284b` |
-| `Infoimage` | `OnMouseDown` | [InfoimageMouseDown](../KOMPASS.PAS) | `7:0x2742` / `MAIN.0x00072742` |
-| `Infoimage` | `OnMouseUp` | [InfoimageMouseUp](../KOMPASS.PAS) | `7:0x27B4` / `MAIN.0x000727b4` |
+| `Infobox2` | `OnKeyDown` | [FormKeyDown](../INFOBOXU.PAS) | `7:0x284B` / `MAIN.0x0007284b` |
+| `Infoimage` | `OnMouseDown` | [InfoimageMouseDown](../INFOBOXU.PAS) | `7:0x2742` / `MAIN.0x00072742` |
+| `Infoimage` | `OnMouseUp` | [InfoimageMouseUp](../INFOBOXU.PAS) | `7:0x27B4` / `MAIN.0x000727b4` |
 
 ## TDateimenue
 
@@ -181,9 +181,9 @@ See [form reconstruction](../../../docs/forms.md) for the build and evidence bou
 
 | Component | Event | Handler | Native address |
 | --- | --- | --- | --- |
-| `LadenForm` | `OnClose` | [FormClose](../KOMPASS.PAS) | `7:0x3F9B` / `MAIN.0x00073f9b` |
-| `Bild` | `OnMouseDown` | [BildMouseDown](../KOMPASS.PAS) | `7:0x3E24` / `MAIN.0x00073e24` |
-| `Bild` | `OnMouseUp` | [BildMouseUp](../KOMPASS.PAS) | `7:0x3EF5` / `MAIN.0x00073ef5` |
+| `LadenForm` | `OnClose` | [FormClose](../LADEN.PAS) | `7:0x3F9B` / `MAIN.0x00073f9b` |
+| `Bild` | `OnMouseDown` | [BildMouseDown](../LADEN.PAS) | `7:0x3E24` / `MAIN.0x00073e24` |
+| `Bild` | `OnMouseUp` | [BildMouseUp](../LADEN.PAS) | `7:0x3EF5` / `MAIN.0x00073ef5` |
 
 ## TOptionenform
 

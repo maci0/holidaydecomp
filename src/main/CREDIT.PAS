@@ -36,7 +36,7 @@ type
 
 implementation
 
-uses KOMPASS, OBJEKT, OPTIONEN, MAP, DataVal, WinProcs, WinTypes;
+uses INFOBOXU, KOMPASS, LADEN, OBJEKT, OPTIONEN, MAP, DataVal, WinProcs, WinTypes;
 
 { ADDRESS: MAIN 0x00063c0f }
 procedure TCreditCloseButton.Activate;
