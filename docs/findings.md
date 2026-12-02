@@ -23169,6 +23169,7 @@ The redraw-helper fixture resolves renamed entries through managed metadata
 while retaining its native-byte and near-provider assertions; its focused
 check passes in 2.497 seconds. Validation: make check ran 439 tests in
 296.122 seconds, with 438 passing and one skipped. Ruff, metadata, status,
-forms and documentation checks pass. Receipts: .scratch/event-scheduler-
-redraw-fixture.log and .scratch/event-scheduler-full-check.log. Complete-file
-equality and live timed-event playback remain unverified.
+forms and documentation checks pass. Receipts:
+.scratch/event-scheduler-redraw-fixture.log and
+.scratch/event-scheduler-full-check.log. Complete-file equality and live
+timed-event playback remain unverified.
