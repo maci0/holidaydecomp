@@ -28,7 +28,7 @@ var
   SpawnOffsets18: TSpawnOffsets18 absolute DataVal.Cell34B0;
 procedure UpdateConstructionPreview;
 procedure Proc18_124F;
-procedure Proc18_155B;
+procedure RenderConstructionPreview;
 procedure Proc18_1836;
 procedure Far190B(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);
 procedure Far1A08(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);
@@ -581,83 +581,81 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0012155b }
-procedure Proc18_155B;
+procedure RenderConstructionPreview;
 type
-  TCell155 = packed record
-    W0, W1: Integer;
-    PA: array[0..5] of Byte;
-    W0A: Integer;
-    PB: array[0..9] of Byte;
-    B16: Byte;
-    PC: array[0..16] of Byte;
+  TPreviewActorView = packed record
+    X, Y: Integer;
+    Unknown04: array[0..5] of Byte;
+    SpriteIndex: Integer;
+    Unknown0C: array[0..9] of Byte;
+    Unknown16: Byte;
+    Unknown17: array[0..16] of Byte;
   end;
-  TCellArr155 = array[0..0] of TCell155;
-  PCellArr155 = ^TCellArr155;
-  PWord155 = ^Word;
+  TPreviewActorViews = array[0..0] of TPreviewActorView;
+  PPreviewActorViews = ^TPreviewActorViews;
+  PPreviewWord = ^Word;
 var
-  I: Integer;
-label Loop155, AfterLoop, Exit155;
+  ActorIndex: Integer;
+label AfterLoop;
 begin
   case Integer(W6056) of
     6, 7:
     begin
       case W6056 of
-        6: PCellArr155(Slots)^[0].W0A := Pad6FCE[6] + $10;
-        7: PCellArr155(Slots)^[0].W0A := Pad6FCE[6] + 8;
+        6: PPreviewActorViews(Slots)^[0].SpriteIndex := Pad6FCE[6] + $10;
+        7: PPreviewActorViews(Slots)^[0].SpriteIndex := Pad6FCE[6] + 8;
       end;
-      W6FFC := (PCellArr155(Slots)^[0].W0 - Integer(W5530) -
-        (PCellArr155(Slots)^[0].W1 - Integer(W5532)) + $3E8) div 2 - $1F4;
-      W6FFA := PCellArr155(Slots)^[0].W0 - Integer(W5530) +
-        (PCellArr155(Slots)^[0].W1 - Integer(W5532));
-      PWord155(@Pad6FCE[2])^ := PCellArr155(Slots)^[0].W0;
-      PWord155(@Pad6FCE[4])^ := PCellArr155(Slots)^[0].W1;
-      PCellArr155(Slots)^[0].B16 := 1;
-      Proc17_3A19(0, PWord155(@Pad6FCE[2])^, PWord155(@Pad6FCE[4])^, 0, 5, 2, 1);
+      W6FFC := (PPreviewActorViews(Slots)^[0].X - Integer(W5530) -
+        (PPreviewActorViews(Slots)^[0].Y - Integer(W5532)) + $3E8) div 2 - $1F4;
+      W6FFA := PPreviewActorViews(Slots)^[0].X - Integer(W5530) +
+        (PPreviewActorViews(Slots)^[0].Y - Integer(W5532));
+      PPreviewWord(@Pad6FCE[2])^ := PPreviewActorViews(Slots)^[0].X;
+      PPreviewWord(@Pad6FCE[4])^ := PPreviewActorViews(Slots)^[0].Y;
+      PPreviewActorViews(Slots)^[0].Unknown16 := 1;
+      Proc17_3A19(0, PPreviewWord(@Pad6FCE[2])^, PPreviewWord(@Pad6FCE[4])^, 0, 5, 2, 1);
     end;
     8..$15:
-      goto Loop155;
+    begin
+      if PPreviewWord(@Pad6FCE[0])^ = 0 then
+        goto AfterLoop;
+      for ActorIndex := 1 to PPreviewWord(@Pad6FCE[0])^ + 1 - 1 do
+      begin
+        W6FFC := (PPreviewActorViews(Slots)^[ActorIndex].X - Integer(W5530) -
+          (PPreviewActorViews(Slots)^[ActorIndex].Y - Integer(W5532)) + $3E8) div 2 - $1F4;
+        W6FFA := PPreviewActorViews(Slots)^[ActorIndex].X - Integer(W5530) +
+          (PPreviewActorViews(Slots)^[ActorIndex].Y - Integer(W5532));
+        PPreviewWord(@Pad6FCE[2])^ := PPreviewActorViews(Slots)^[ActorIndex].X;
+        PPreviewWord(@Pad6FCE[4])^ := PPreviewActorViews(Slots)^[ActorIndex].Y;
+        PPreviewActorViews(Slots)^[ActorIndex].Unknown16 := 1;
+        Proc17_3A19(ActorIndex, PPreviewWord(@Pad6FCE[2])^, PPreviewWord(@Pad6FCE[4])^, 0, 7, 4, 0);
+      end;
+    AfterLoop:
+      if W6056 = 8 then
+      begin
+        PPreviewActorViews(Slots)^[0].SpriteIndex := Pad6FCE[6] + $3C;
+        W6FFC := (PPreviewActorViews(Slots)^[0].X - Integer(W5530) -
+          (PPreviewActorViews(Slots)^[0].Y - Integer(W5532)) + $3E8) div 2 - $1F4;
+        W6FFA := PPreviewActorViews(Slots)^[0].X - Integer(W5530) +
+          (PPreviewActorViews(Slots)^[0].Y - Integer(W5532));
+        PPreviewWord(@Pad6FCE[2])^ := PPreviewActorViews(Slots)^[0].X;
+        PPreviewWord(@Pad6FCE[4])^ := PPreviewActorViews(Slots)^[0].Y;
+        PPreviewActorViews(Slots)^[0].Unknown16 := 1;
+        Proc17_3A19(0, PPreviewWord(@Pad6FCE[2])^, PPreviewWord(@Pad6FCE[4])^, 0, 5, 2, 0);
+      end;
+      if W6056 = $15 then
+      begin
+        PPreviewActorViews(Slots)^[0].SpriteIndex := Pad6FCE[6] + $44;
+        W6FFC := (PPreviewActorViews(Slots)^[0].X - Integer(W5530) -
+          (PPreviewActorViews(Slots)^[0].Y - Integer(W5532)) + $3E8) div 2 - $1F4;
+        W6FFA := PPreviewActorViews(Slots)^[0].X - Integer(W5530) +
+          (PPreviewActorViews(Slots)^[0].Y - Integer(W5532));
+        PPreviewWord(@Pad6FCE[2])^ := PPreviewActorViews(Slots)^[0].X;
+        PPreviewWord(@Pad6FCE[4])^ := PPreviewActorViews(Slots)^[0].Y;
+        PPreviewActorViews(Slots)^[0].Unknown16 := 1;
+        Proc17_3A19(0, PPreviewWord(@Pad6FCE[2])^, PPreviewWord(@Pad6FCE[4])^, 0, 5, 2, 0);
+      end;
+    end;
   end;
-  goto Exit155;
-Loop155:
-  if PWord155(@Pad6FCE[0])^ = 0 then
-    goto AfterLoop;
-  for I := 1 to PWord155(@Pad6FCE[0])^ + 1 - 1 do
-  begin
-    W6FFC := (PCellArr155(Slots)^[I].W0 - Integer(W5530) -
-      (PCellArr155(Slots)^[I].W1 - Integer(W5532)) + $3E8) div 2 - $1F4;
-    W6FFA := PCellArr155(Slots)^[I].W0 - Integer(W5530) +
-      (PCellArr155(Slots)^[I].W1 - Integer(W5532));
-    PWord155(@Pad6FCE[2])^ := PCellArr155(Slots)^[I].W0;
-    PWord155(@Pad6FCE[4])^ := PCellArr155(Slots)^[I].W1;
-    PCellArr155(Slots)^[I].B16 := 1;
-    Proc17_3A19(I, PWord155(@Pad6FCE[2])^, PWord155(@Pad6FCE[4])^, 0, 7, 4, 0);
-  end;
-AfterLoop:
-  if W6056 = 8 then
-  begin
-    PCellArr155(Slots)^[0].W0A := Pad6FCE[6] + $3C;
-    W6FFC := (PCellArr155(Slots)^[0].W0 - Integer(W5530) -
-      (PCellArr155(Slots)^[0].W1 - Integer(W5532)) + $3E8) div 2 - $1F4;
-    W6FFA := PCellArr155(Slots)^[0].W0 - Integer(W5530) +
-      (PCellArr155(Slots)^[0].W1 - Integer(W5532));
-    PWord155(@Pad6FCE[2])^ := PCellArr155(Slots)^[0].W0;
-    PWord155(@Pad6FCE[4])^ := PCellArr155(Slots)^[0].W1;
-    PCellArr155(Slots)^[0].B16 := 1;
-    Proc17_3A19(0, PWord155(@Pad6FCE[2])^, PWord155(@Pad6FCE[4])^, 0, 5, 2, 0);
-  end;
-  if W6056 = $15 then
-  begin
-    PCellArr155(Slots)^[0].W0A := Pad6FCE[6] + $44;
-    W6FFC := (PCellArr155(Slots)^[0].W0 - Integer(W5530) -
-      (PCellArr155(Slots)^[0].W1 - Integer(W5532)) + $3E8) div 2 - $1F4;
-    W6FFA := PCellArr155(Slots)^[0].W0 - Integer(W5530) +
-      (PCellArr155(Slots)^[0].W1 - Integer(W5532));
-    PWord155(@Pad6FCE[2])^ := PCellArr155(Slots)^[0].W0;
-    PWord155(@Pad6FCE[4])^ := PCellArr155(Slots)^[0].W1;
-    PCellArr155(Slots)^[0].B16 := 1;
-    Proc17_3A19(0, PWord155(@Pad6FCE[2])^, PWord155(@Pad6FCE[4])^, 0, 5, 2, 0);
-  end;
-Exit155:
 end;
 
 { ADDRESS: MAIN 0x00121836 }

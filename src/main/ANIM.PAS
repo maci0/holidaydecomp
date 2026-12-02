@@ -2924,7 +2924,7 @@ begin
         Proc18_124F;
       Proc17_38C4;
       if (SmallInt(W6056) <= $15) and (SmallInt(W6056) >= 8) or (W6056 = 6) or (W6056 = 7) then
-        Proc18_155B;
+        RenderConstructionPreview;
       TImage(PRec6532(P6532)^.P184).Refresh;
       if (SmallInt(W6056) <= $15) and (SmallInt(W6056) >= 8) or (W6056 = 6) or (W6056 = 7) then
         Proc18_1836;

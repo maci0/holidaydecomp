@@ -23334,3 +23334,45 @@ Validation: make check ran 440 tests in 295.123 seconds, with 439 passing
 and one skipped. Ruff, metadata, status, forms and documentation checks pass.
 Receipt: .scratch/forwarder-full-check.log. Complete-file equality and live
 window interaction remain unchecked.
+
+## 2026-12-02: construction-preview case layout
+
+EREIGN 18:155B is RenderConstructionPreview. Its mode-8-through-21 work now
+stays inside the owning case arm. The former jump to an external shared block
+produced inverted short range tests and a shared exit. Keeping the work in
+the case restores both signed range guards and their separate long exit
+jumps, including the preceding arm's long jump. The routine grows from 729
+to the native 731 bytes.
+
+Complete-body comparison checks 236 instructions, four independently resolved
+renderer calls, 82 data operands and 551 fixed bytes. The slot-pointer binding
+rejects a shifted address. The frame, signed loop bound, zero-count path,
+four argument packets and return remain native. The preview state frame byte
+at 6FD4 now has an independent declaration binding in the regression.
+
+TPreviewActorView names the existing 40-byte access view. Its signed X and Y
+fields, sprite index and ActorIndex local use evidence-based names. Unknown
+regions and the byte at offset 16 retain explicit unknown names. Renaming and
+formatting leave the complete executable hash unchanged. Both focused body
+and animation-helper regressions pass in 27.797 seconds. Receipts:
+.scratch/event-preview.log and .scratch/event-focused.log.
+
+The executable remains 830208 bytes, with SHA-256
+7e20ddb6b0c5a5711aa3757bc455279b33a2eddbdc38d7441afc3f7ac9f1b793.
+Matching-window coverage rises by 16 bytes to 528849/672992. Same-offset
+agreement falls by 34 bytes to 19134 as code positions change. Whole-file
+equality remains false. No runtime root, inline assembly or stored Pascal
+verdict is added. Live preview rendering remains unchecked.
+
+The refreshed size census compares 939 bound procedures and leaves 349
+without a complete symbol/discovery pairing. It cannot establish full coverage
+or body equality. Native managed extents remove two false size gaps from
+discovery boundaries. Remaining candidates include eight overview callbacks
+whose pointer push packets add one byte each and a one-byte text-renderer
+difference. Several other one-byte gaps are mapped return tails. Receipts:
+.scratch/current-body-gaps.json and .scratch/remaining-single-byte-preview.log.
+
+Validation: make check ran 440 tests in 296.272 seconds, with 439 passing
+and one skipped. Ruff, metadata, status, forms and documentation checks pass.
+Lint reports zero errors and 160 warnings. Receipts:
+.scratch/event-full-check.log and .scratch/event-lint.json.

@@ -2121,7 +2121,7 @@ begin
           or (MAP.W6056 = 6) or (MAP.W6056 = 7) then EREIGN.Proc18_124F;
       ANIM.Proc17_38C4;
       if ((Integer(MAP.W6056) <= 21) and (Integer(MAP.W6056) >= 8))
-          or (MAP.W6056 = 6) or (MAP.W6056 = 7) then EREIGN.Proc18_155B;
+          or (MAP.W6056 = 6) or (MAP.W6056 = 7) then EREIGN.RenderConstructionPreview;
       THauptschirm(MAP.P6532).Hauptbild.Repaint;
       if ((Integer(MAP.W6056) <= 21) and (Integer(MAP.W6056) >= 8))
           or (MAP.W6056 = 6) or (MAP.W6056 = 7) then EREIGN.Proc18_1836;

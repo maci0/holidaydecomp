@@ -6127,7 +6127,7 @@ class NativeRecoveryTest(unittest.TestCase):
                          0x6348: ('P6348', 0), 0x634A: ('P6348', 2), 0x634C: ('G634C', 0),
                          0x64EE: ('Pad64EA', 4), 0x64F0: ('Pad64EA', 6),
                          0x65BA: ('Pad653E', 0x7C), 0x6FCE: ('Pad6FCE', 0),
-                         0x6FD0: ('Pad6FCE', 2), 0x6FD2: ('Pad6FCE', 4),
+                         0x6FD0: ('Pad6FCE', 2), 0x6FD2: ('Pad6FCE', 4), 0x6FD4: ('Pad6FCE', 6),
                          0x6FF2: ('Pad6FF2', 0), 0x6FF6: ('SortPad17', 0),
                          0x6FF8: ('SortPad17', 2), 0x704E: ('Pad7044', 10)})
         bindings.update({0x66CE: ('Pad66CA', 4), 0x67CE: ('Pad66CA', 260),
@@ -6144,7 +6144,8 @@ class NativeRecoveryTest(unittest.TestCase):
         menu_owner = symbols['MENU.InitializeMenu'][0]
         symbols.update({'MENU.Tumenuform.' + name: (menu_owner, entry)
                         for name, entry in decompile.published_methods(rebuilt.segments[menu_owner], 'Tumenuform')})
-        cases = ((4, 0x050B, 18, 8, 'DATWIN.HideMainInfoBox', []),
+        cases = ((18, 0x155B, 731, 236, 'EREIGN.RenderConstructionPreview', []),
+                 (4, 0x050B, 18, 8, 'DATWIN.HideMainInfoBox', []),
                  (4, 0x067C, 27, 12, 'DATWIN.RestoreMapScrollbarBackgrounds', []),
                  (8, 0x1B5C, 73, 27, 'HIGHSCOR.HideHighScoreWindow', []),
                  (13, 0X2D49, 188, 61, 'SCHLUSS.RebuildRegionChildLists', []),
@@ -6378,7 +6379,8 @@ class NativeRecoveryTest(unittest.TestCase):
                   ['komp.bmp', 'kompsu.bmp', 'kompsupr.bmp', 'kompos.bmp', 'kompospr.bmp',
                    'kompno.bmp', 'kompnopr.bmp', 'kompwe.bmp', 'kompwepr.bmp'] + [''] * 5),
                  (7, 0x3B46, 692, 269, 'KOMPASS.TLadenForm.InitializeMapLoader', ['datwin2a.bmp'] + [''] * 3))
-        region_heads = {
+        checked_heads = {
+            'EREIGN.RenderConstructionPreview': 0x6FD6,
             'SCHLUSS.RebuildRegionChildLists': 0X6F10,
             'SCHLUSS.ReadFirstRegionChildren': 0X6F10,
             'SCHLUSS.WriteFirstRegionChildren': 0X6F10,
@@ -6546,10 +6548,10 @@ class NativeRecoveryTest(unittest.TestCase):
                 totals['literal'] += len(literals)
                 self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
                                  bytes(v for i, v in enumerate(reference) if i not in fields))
-                if (name in region_heads or name.startswith(('HIGHSCOR.THighScoreCategory', 'OBJEKT.UpdateActorNegative', 'SEG15.AdjustActorBalance', 'DATEN.AreMapTileLayersClear', 'ANIM.MatchesActorStepTerrain', 'SCHLUSS.TEnding', 'MAP.TryLevelTerrainEdge', 'SEG15.TryPlaceConstructionLine', 'DARSTELL.RotateTileKindAndFrame', 'SCHLUSS.MergeRegions', 'SEG15.UpdateCellRegionMembership', 'DATEN.AdvanceTimedEvents', 'KOMPASS.DrawInfoGroup', 'DATEN.GetTileStatisticsCategory'))
+                if (name in checked_heads or name.startswith(('HIGHSCOR.THighScoreCategory', 'OBJEKT.UpdateActorNegative', 'SEG15.AdjustActorBalance', 'DATEN.AreMapTileLayersClear', 'ANIM.MatchesActorStepTerrain', 'SCHLUSS.TEnding', 'MAP.TryLevelTerrainEdge', 'SEG15.TryPlaceConstructionLine', 'DARSTELL.RotateTileKindAndFrame', 'SCHLUSS.MergeRegions', 'SEG15.UpdateCellRegionMembership', 'DATEN.AdvanceTimedEvents', 'KOMPASS.DrawInfoGroup', 'DATEN.GetTileStatisticsCategory'))
                         or (name.startswith('START.TStart') and any(ins.disp == 0x66CA for ins in instructions))
                         or name == 'OPTION.TOptionenform.InitializeOptionsWindow'):
-                    address = (region_heads[name] if name in region_heads else
+                    address = (checked_heads[name] if name in checked_heads else
                                0x65E8 if name.startswith('KOMPASS.DrawInfoGroup') else
                                0x7372 if name == 'DATEN.GetTileStatisticsCategory' else
                                0x6536 if name == 'DATEN.AdvanceTimedEvents' else
@@ -6572,7 +6574,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     with self.assertRaises(AssertionError):
                         _assert_data_operands(instructions, wrong)
                 totals['fixed'] += size - len(fields)
-        self.assertEqual(dict(totals), {'far': 1770, 'near': 74, 'data': 1419, 'literal': 219, 'class': 84, 'calendar': 1, 'fixed': 56348, 'import': 8, 'case_table': 133, 'mapped_tail': 3})
+        self.assertEqual(dict(totals), {'far': 1774, 'near': 74, 'data': 1501, 'literal': 219, 'class': 84, 'calendar': 1, 'fixed': 56899, 'import': 8, 'case_table': 133, 'mapped_tail': 3})
         for obsolete in ('DrawBitmapButtonBase', 'HandleButtonMouseDownBase', 'HandleButtonMouseUpBase',
                          'NotifySliderArrowPressBase', 'NotifySliderReleaseBase', 'NotifySliderPageStepBase', 'DrawControlBase',
                          'DrawBitmapToggleBase', 'NotifyToggleStateBase', 'DrawTextInputBase', 'DrawBitmapListBase', 'NotifyListSelectionBase',
