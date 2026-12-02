@@ -6252,13 +6252,31 @@ updated_at = "2026-11-05T05:26:11+00:00"
 ["MAIN.0x00083a45"]
 size = 359
 note = "Source body: candidate; not a byte-match verdict."
+updated_by = "rehome"
+updated_at = "2026-12-02T07:24:22+00:00"
+file = "src/main/HIGHSCOR.PAS"
+kind = "FUNCTION"
+name = "ShowPauseWindow"
+symbol = "ShowPauseWindow"
+
+[["MAIN.0x00083a45".binding_history]]
+action = "rebind"
+reason = "The native 359-byte routine loads Pause1.BMP, centers and shows the pause window, and first collapses the existing help control. Name the evidenced role without changing the native identity or extent."
+changed_at = "2026-12-02T07:24:22.109005+00:00"
+counterpart_va = 0
+
+["MAIN.0x00083a45".binding_history.previous]
+size = 359
 kind = "FUNCTION"
 name = "Proc8_3A45"
 file = "src/main/HIGHSCOR.PAS"
 symbol = "Proc8_3A45"
-updated_by = "intake"
-updated_at = "2026-11-12T18:11:06+00:00"
 
+["MAIN.0x00083a45".binding_history.replacement]
+file = "src/main/HIGHSCOR.PAS"
+kind = "FUNCTION"
+name = "ShowPauseWindow"
+symbol = "ShowPauseWindow"
 ["MAIN.0x00083bac"]
 size = 72
 note = "Source body: candidate; not a byte-match verdict."

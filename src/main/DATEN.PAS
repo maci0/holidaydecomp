@@ -1544,7 +1544,7 @@ end;
    case ShortInt(MAP.B5FBE)of
     0:TForm(PPointer2(@MAP.Pad6600)^).Show;
     1:begin MAP.G71F2[17]:=Pointer(HIGHSCOR.TPauseform.Create(Application));
-HIGHSCOR.Proc8_3A45(@Byte(MAP.G71F2[17]^));
+HIGHSCOR.ShowPauseWindow(@Byte(MAP.G71F2[17]^));
 end;
     2:begin PPointer2(@MAP.Pad6ED4[8])^:=Pointer(OPTION.TOptionenform.Create(Application));
 OPTION.TOptionenform(PPointer2(@MAP.Pad6ED4[8])^).ShowOptionsWindow;

@@ -419,14 +419,13 @@ end;
 procedure Proc13_1016;
 type
  TPath144=string[144];PPath144=^TPath144;
- TObj8=HIGHSCOR.TObj8;PObj8=^TObj8;
 begin
  R.Image1.Show;
  R.Active:=0;R.Mode:=0;
  DATWIN.Proc4_24A0;
  R.FlagF8A:=DataVal.Pair005A[1];
  BAUFEN.StopMusicPlayback;
- PObj8(PSlot13(@MAP.TileAnchorB[$FC])^)^.Probe;
+ HIGHSCOR.CollapseControlHeight(TControl(@HIGHSCOR.PByte8(PSlot13(@MAP.TileAnchorB[$FC])^)^));
  MONITOR.Proc9_077A;
  DATEN.Proc2_2970(14);
  InitializeEndingWindow(R);

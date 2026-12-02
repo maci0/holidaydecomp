@@ -5089,6 +5089,51 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
                          bytes(v for i, v in enumerate(reference) if i not in fields))
 
+    def test_pause_and_ending_collapse_the_existing_help_control(self) -> None:
+        import decompile
+        from rebrew.metadata.functions import load_metadata
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        metadata = load_metadata(ROOT)
+        native_calls, calls = [decompile.internal_call_address_targets(image)
+                               for image in (native, rebuilt)]
+        for segment, start, length, site, name in (
+                (8, 0x3A45, 20, 15, 'HIGHSCOR.ShowPauseWindow'),
+                (13, 0x1016, 66, 61, 'SCHLUSS.Proc13_1016')):
+            with self.subTest(caller=name):
+                owner, entry = symbols[name]
+                reference = native.segments[segment].at(start, length)
+                actual = rebuilt.segments[owner].at(entry, length)
+                instructions = list(decompile.engine().disasm(reference, 0))
+                self.assertEqual(sum(ins.size for ins in instructions), length)
+                fields = _data_operand_bytes(instructions)
+                _assert_data_operands(instructions, actual)
+                for ins in instructions:
+                    if ins.mnemonic != 'lcall':
+                        continue
+                    target_segment, target_entry = native_calls[segment, start + ins.address]
+                    if target_segment == 29:
+                        target = (symbols['CONTROLS.$CODE'][0], target_entry)
+                        self.assertEqual(rebuilt.segments[target[0]].at(target[1], 16),
+                                         native.segments[29].at(target_entry, 16))
+                    else:
+                        row = metadata['MAIN', target_segment * 65536 + target_entry]
+                        target = symbols[Path(row['file']).stem.upper() + '.' + row['symbol']]
+                    self.assertEqual(calls[owner, entry + ins.address], target)
+                    fields.update(range(ins.address + 1, ins.address + 5))
+                self.assertEqual(native_calls[segment, start + site], (8, 0x3EAD))
+                self.assertEqual(calls[owner, entry + site], symbols['HIGHSCOR.CollapseControlHeight'])
+                self.assertEqual(reference[site - 6:site], bytes.fromhex('c43e42730657'))
+                self.assertEqual(actual[site - 2:site], bytes.fromhex('0657'))
+                self.assertEqual(bytes(v for at, v in enumerate(actual) if at not in fields),
+                                 bytes(v for at, v in enumerate(reference) if at not in fields))
+        self.assertEqual(metadata['MAIN', 0x83A45]['symbol'], 'ShowPauseWindow')
+        self.assertEqual(metadata['MAIN', 0x83A45]['size'], 359)
+        for unit in ('HIGHSCOR', 'SCHLUSS'):
+            source = (ROOT / 'src/main' / (unit + '.PAS')).read_text()
+            self.assertNotIn('TObj8', source)
+            self.assertNotIn('.Probe', source)
+
     def test_tooltip_hide_uses_native_zero_tail_and_stock_setter(self) -> None:
         import decompile
         native, rebuilt = _image(), decompile.Image(REBUILT)

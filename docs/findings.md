@@ -23999,3 +23999,47 @@ the Credit recovery. Receipts are .scratch/placement-height/full-check.log,
 .scratch/placement-height/lint.json and
 .scratch/placement-height/preservation-receipt.json. make docs-check and
 git diff --check pass separately.
+
+
+## Pause and ending help-control provider (2026-12-02)
+
+The pause-window routine at native 8:3A45 and the ending initializer at
+13:1016 both call the existing height-collapse helper at 8:3EAD. Their call
+sites are 8:3A54 and 13:1053. Both pass the control pointer held at DS:7342
+with LES DI followed by PUSH ES and PUSH DI. The reconstructed TObj8.Probe
+instead called a private empty Far17E1 proxy. Both callers now use
+CollapseControlHeight, and the unused proxy, object view and synthetic caller
+are removed. The helper itself and the native procedure extents are unchanged.
+
+Name the 359-byte pause initializer ShowPauseWindow, its pointer PauseWindow,
+and its device-context locals with the stock HDC alias. The routine centers a
+350 by 210 window, loads Pause1.BMP, copies the bitmap and shows the form.
+DATEN uses the new name. The reviewed metadata rebind preserves the native
+identity, extent and prior name in binding history. Other units' independent
+Far17E1 procedures remain untouched.
+
+An isolated provider-only probe produces exactly the same raw and packaged
+images as the canonical build with the names and HDC alias. Raw SHA-256 is
+c9bf0464a9155d0cfd7883a820d0d434de320cbddebf084eec128d9a85877dd6;
+stock W8LOSS output SHA-256 is
+39b6edcd7bb5fa68f155a946a25928852852efb1476fe36e2744288dad24c7c4.
+The packaged file is 673056 bytes, 64 fewer than the previous build. Segment
+eight now stores 16082 bytes against the reference's 16070. The remaining
+12 bytes have not been attributed. Five native form-unit identities are still
+combined in HIGHSCOR, so unit placement remains a separate recovery task.
+
+The regression checks the complete 20-byte pause prefix and 66-byte ending
+prefix, resolves every internal call through fresh compiler symbols or the
+checked stock control implementation, verifies data operands, and checks both
+far-pointer packets. Existing tests cover the height-collapse helper and its
+native allocation tail. These are bounded artifact checks, not stored Pascal
+byte-match verdicts or complete execution tests. Matching-window coverage is
+616522/672992 (91.61%), 16 bytes fewer than the prior build; it is a window
+union and does not establish whole-file equality. Probe inputs, build logs,
+metadata preview and receipts remain in .scratch/pause-help-collapse/.
+
+Combined validation: make check runs 454 tests in 339.214 seconds with
+453 passing and one existing skip. Metadata, status, forms, Ruff and docs checks
+pass. Source and artifact hashes remain unchanged through the gate. Lint has
+zero errors and 153 warnings. Live pause and ending behavior remains unchecked.
+The gate log is .scratch/pause-help-collapse/full-check.log.
