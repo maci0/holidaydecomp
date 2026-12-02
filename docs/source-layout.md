@@ -50,6 +50,11 @@ shared views remain in AUKTION as a reconstruction choice. The
 records balance forwarding, news string copies, media getter order and the
 expanded call-target audit.
 
+UEMAP2.PAS replaces the working UEBERMAP.PAS filename and preserves the native
+`Uemap2` identifier. Published callbacks and free procedures follow native
+address order. The [overview finding](findings.md#native-overview-unit-order-and-idle-timer-case-2026-12-02)
+records the idle timer case and complete segment and call-target checks.
+
 SEG24 owns the reconstructed bitmap-control objects. Its working filename
 remains explicit about the unresolved original unit name. Native definition
 order and stock start-form SDK providers restore its complete stored control

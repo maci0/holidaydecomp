@@ -107,7 +107,7 @@ var
 implementation
 
 uses BAUEN, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUMENU, SCHIRM, ENDE, GFX, MONITOR, DARSTELL,
-  SCHLUSS, GELDMENU, SEG15, ANIM, UEBERMAP, MAP, WinProcs;
+  SCHLUSS, GELDMENU, SEG15, ANIM, UEMAP2, MAP, WinProcs;
 
 { Native WAVEMIX imports; function names are descriptive. }
 function WaveMixActivate(Session, Active: Word): Word; far;
@@ -238,7 +238,7 @@ begin
   end;
   DARSTELL.Proc10_21F9(X, Y, PShapes20(Sel10Board)^[Kind].Width + X - 1,
     PShapes20(Sel10Board)^[Kind].Height + Y - 1);
-  UEBERMAP.RefreshOverviewChangedArea(X, Y, PShapes20(Sel10Board)^[Kind].Width + X - 1,
+  UEMAP2.RefreshOverviewChangedArea(X, Y, PShapes20(Sel10Board)^[Kind].Width + X - 1,
     PShapes20(Sel10Board)^[Kind].Height + Y - 1, @PChar(G723A)^);
 end;
 {$F+}
@@ -292,7 +292,7 @@ begin
       if MAP.G5514^[I, J] = A0 then
         MAP.G5514^[I, J] := A1;
   SCHIRM.RedrawMainMap(@PChar(MAP.P6532)^);
-  UEBERMAP.RefreshOverviewChangedArea(1, 1, $F9, $F9, @PChar(MAP.G723A)^);
+  UEMAP2.RefreshOverviewChangedArea(1, 1, $F9, $F9, @PChar(MAP.G723A)^);
 end;
 
 { ADDRESS: MAIN 0x001403ca }
@@ -324,7 +324,7 @@ begin
       DARSTELL.Proc10_21F9(Coord.Lo, Coord.Hi,
         PShapes20(Sel10Board)^[Kind].Width + Coord.Lo - 1,
         PShapes20(Sel10Board)^[Kind].Height + Coord.Hi - 1);
-      UEBERMAP.RefreshOverviewChangedArea(Coord.Lo, Coord.Hi,
+      UEMAP2.RefreshOverviewChangedArea(Coord.Lo, Coord.Hi,
         PShapes20(Sel10Board)^[Kind].Width + Coord.Lo - 1,
         PShapes20(Sel10Board)^[Kind].Height + Coord.Hi - 1, @PChar(G723A)^);
     end;
@@ -337,7 +337,7 @@ begin
     DARSTELL.Proc10_21F9(Coord.Lo, Coord.Hi,
       PShapes20(Sel10Board)^[MapTileMid^[Coord.Lo, Coord.Hi]].Width + Coord.Lo - 1,
       PShapes20(Sel10Board)^[MapTileMid^[Coord.Lo, Coord.Hi]].Height + Coord.Hi - 1);
-    UEBERMAP.RefreshOverviewChangedArea(Coord.Lo, Coord.Hi,
+    UEMAP2.RefreshOverviewChangedArea(Coord.Lo, Coord.Hi,
       PShapes20(Sel10Board)^[MapTileMid^[Coord.Lo, Coord.Hi]].Width + Coord.Lo - 1,
       PShapes20(Sel10Board)^[MapTileMid^[Coord.Lo, Coord.Hi]].Height + Coord.Hi - 1, @PChar(G723A)^);
   end;

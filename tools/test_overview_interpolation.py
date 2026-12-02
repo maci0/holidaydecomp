@@ -18,7 +18,7 @@ COMPILER_TIMEOUT = tomllib.loads((ROOT / "rebrew-project.toml").read_text())["co
 @unittest.skipUnless(ORIGINAL.is_file() and shutil.which("docker"), "native image and Docker required")
 class OverviewInterpolationTest(unittest.TestCase):
     def test_complete_vertical_scroll_bodies(self):
-        source = (ROOT / "src/main/UEBERMAP.PAS").read_text()
+        source = (ROOT / "src/main/UEMAP2.PAS").read_text()
         cases = (("Proc23_02E9", 0x02E9, 164), ("Proc23_1E96", 0x1E96, 188), ("Proc23_1F52", 0x1F52, 188),
                  ("Proc23_26A8", 0x26A8, 221),
                  ("Proc23_25CB", 0x25CB, 221),

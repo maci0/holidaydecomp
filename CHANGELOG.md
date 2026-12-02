@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Restore the native Uemap2 identifier, overview procedure order and idle horizontal-scroll timer case.
+
 - Restore native Auktion and Sabotage unit layout, direct balance arguments, news short-string copies and media getter order.
 
 - Restore the native Schirm and Ende unit boundaries, main-window callback stack arguments, orientation byte forwarding and stock overview-form Show call.

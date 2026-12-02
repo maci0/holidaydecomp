@@ -1,4 +1,4 @@
-unit UEBERMAP;
+unit Uemap2;
 { Reconstructed scaffold, holiday.exe code segment 23 (21383 bytes).
   This is form unit for TUebersichtsmap2; the original kept its forms inside the segment's own
   unit (docs/tree.md).
@@ -355,6 +355,103 @@ var
 begin
   R := $3C;
   Const3C := R;
+end;
+
+function Far535A(A0: Byte; A1: Pointer): TThing23;
+begin
+end;
+
+procedure Far15CD(A0, A1: Pointer);
+begin
+end;
+
+procedure Far164C(A0: string);
+begin
+end;
+
+function Far182(A0: Word): Pointer;
+begin
+end;
+
+procedure Far179D(A0: Word; A1: Pointer);
+begin
+end;
+
+procedure Far177B(A0: Word; A1: Pointer);
+begin
+end;
+
+procedure Far56E1(A0: Pointer);
+begin
+end;
+
+procedure TThing23.Slot0;
+begin
+end;
+
+procedure TThing23.Slot1;
+begin
+end;
+
+procedure TThing23.Slot2;
+begin
+end;
+
+procedure TThing23.Slot3;
+begin
+end;
+
+procedure TThing23.Slot4;
+begin
+end;
+
+procedure TThing23.Slot5;
+begin
+end;
+
+procedure TThing23.Slot6;
+begin
+end;
+
+procedure TThing23.Slot7;
+begin
+end;
+
+procedure TThing23.Slot8;
+begin
+end;
+
+procedure TThing23.Slot9;
+begin
+end;
+
+procedure TThing23.Slot10;
+begin
+end;
+
+procedure TThing23.Slot11;
+begin
+end;
+
+procedure TThing23.Slot12;
+begin
+end;
+
+procedure Far335B(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);
+begin
+end;
+
+procedure Far354B(A0, A1, A2, A3, A4, A5, A6, A7, A8: Word);
+begin
+end;
+
+function Far1517(A0, A1, A2, A3, A4, A5: Word): Byte;
+begin
+  Far1517 := 0;
+end;
+
+procedure Far17BF(A0: Word; A1: Pointer);
+begin
 end;
 
 { ADDRESS: MAIN 0x001702e9 }
@@ -928,6 +1025,25 @@ begin
   TImage(Obj.F18C).Refresh;
 end;
 
+{ ADDRESS: MAIN 0x00171c74 }
+procedure TUebersichtsmap2.UmschaltbildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState;
+  X, Y: Integer);
+var
+  Src, Dest: Word;
+begin
+  if Button = mbLeft then begin
+    if State.F19F = 1 then
+      Src := Graphics.TBitmap(Pointer(State.F1F6)).Canvas.Handle
+    else
+      Src := Graphics.TBitmap(Pointer(State.F1F2)).Canvas.Handle;
+    Dest := Umschaltbild.Canvas.Handle;
+    State.F19A := 4;
+    WinProcs.BitBlt(Dest, 0, 0, $10, $10, Src, 0, 0, $00CC0020);
+    Umschaltbild.Refresh;
+    Proc20_30B6(8);
+  end;
+end;
+
 procedure Proc23_1D21(A0, A1, A2, A3, A4, A5: Word; A6: POver23);
 var
   SourceHandle, DestinationHandle: Word;
@@ -950,6 +1066,31 @@ begin
     TControl(A6^.F180).Refresh;
     Proc20_30B6($A);
     A6^.F19A := 0;
+  end;
+end;
+
+{ ADDRESS: MAIN 0x00171d21 }
+procedure TUebersichtsmap2.UmschaltbildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState;
+  X, Y: Integer);
+var
+  Src, Dest: Word;
+begin
+  if Button = mbLeft then begin
+    if State.F19A = 4 then
+      if GFX.PointWithinBounds(X, Y, 0, 0, $10, $10) then begin
+        if State.F19F = 1 then State.F19F := 0 else State.F19F := 1;
+        Proc23_1A49(POver23(Self)^);
+        MapBild.Refresh;
+      end;
+    if State.F19F = 1 then
+      Src := Graphics.TBitmap(Pointer(State.F1EE)).Canvas.Handle
+    else
+      Src := Graphics.TBitmap(Pointer(State.F1EA)).Canvas.Handle;
+    Dest := Umschaltbild.Canvas.Handle;
+    WinProcs.BitBlt(Dest, 0, 0, $10, $10, Src, 0, 0, $00CC0020);
+    Umschaltbild.Refresh;
+    Proc20_30B6($A);
+    State.F19A := 0;
   end;
 end;
 
@@ -1051,6 +1192,18 @@ begin
   end;
 end;
 
+{ ADDRESS: MAIN 0x0017216e }
+procedure TUebersichtsmap2.NSScrolltimerTimer(Sender: TObject);
+begin
+  case POuter(Self)^.Inner^.Sel of
+    0: ;
+    1: Proc23_20F2(-5, POver23(Self)^);
+    2: Proc23_20F2(-30, POver23(Self)^);
+    3: Proc23_20F2(30, POver23(Self)^);
+    4: Proc23_20F2(5, POver23(Self)^);
+  end;
+end;
+
 { ADDRESS: MAIN 0x001721c7 }
 procedure Proc23_21C7;
 begin
@@ -1065,6 +1218,71 @@ begin
   TUebersichtsmap2(G723A).NSScrolltimer.Tag := 0;
   TUebersichtsmap2(G723A).NSScrolltimer.Enabled := False;
   G0056 := 1;
+end;
+
+{ ADDRESS: MAIN 0x0017222b }
+procedure TUebersichtsmap2.NSScrollBildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState;
+  X, Y: Integer);
+var Src, Dest: Word;
+begin
+  if Y < 16 then
+  begin
+    Src := Graphics.TBitmap(PPtr23(@MAP.Pad5FE4[$3E])^).Canvas.Handle;
+    Dest := NSScrollbild.Canvas.Handle;
+    WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, $00CC0020);
+    State.F1A6 := 1;
+    NSScrollbild.Refresh;
+    SOUND.Proc20_30B6(9);
+    Proc23_20F2(-5, POver23(Self)^);
+    Proc23_21C7(1, @POver23(Self)^);
+  end
+  else if NSScrollbild.Height - 16 <= Y then
+  begin
+    Src := Graphics.TBitmap(PPtr23(@MAP.Pad5FE4[$42])^).Canvas.Handle;
+    Dest := NSScrollbild.Canvas.Handle;
+    WinProcs.BitBlt(Dest, 0, NSScrollbild.Height - 16, 16, 16, Src, 0, 0, $00CC0020);
+    State.F1A7 := 1;
+    NSScrollbild.Refresh;
+    SOUND.Proc20_30B6(9);
+    Proc23_20F2(5, POver23(Self)^);
+    Proc23_21C7(4, @POver23(Self)^);
+  end
+  else if Y < Proc23_1E96(POver23(Self)^) then
+  begin
+    Proc23_20F2(-30, POver23(Self)^);
+    SOUND.Proc20_30B6(9);
+    Proc23_21C7(2, @POver23(Self)^);
+  end
+  else if Y > Proc23_1E96(POver23(Self)^) + 15 then
+  begin
+    Proc23_20F2(30, POver23(Self)^);
+    SOUND.Proc20_30B6(9);
+    Proc23_21C7(3, @POver23(Self)^);
+  end
+  else
+  begin
+    State.F1BE := Y - Proc23_1E96(POver23(Self)^);
+    SOUND.Proc20_30B6(9);
+    State.F1A5 := 1;
+  end;
+end;
+
+{ ADDRESS: MAIN 0x00172421 }
+procedure TUebersichtsmap2.NSScrollbildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
+var
+  T: Integer;
+begin
+  if ssLeft in Shift then
+    if State.F1A5 <> 0 then
+    begin
+      T := Y - Integer(State.F1BE);
+      if T < 0 then
+        T := 0
+      else if NSScrollbild.Height - 14 < T then
+        T := NSScrollbild.Height - 14;
+      Proc23_20F2(Integer(Proc23_1F52(T, POver23(Self)^) - Integer(State.F1B2)),
+                  POver23(Self)^);
+    end;
 end;
 
 procedure Proc23_24A1(A0, A1, A2, A3, A4, A5: Word; A6: POver23);
@@ -1091,6 +1309,33 @@ begin
   end;
   A6^.F1A5 := 0;
   Proc23_21FA(A6);
+end;
+
+{ ADDRESS: MAIN 0x001724a1 }
+procedure TUebersichtsmap2.NSScrollBildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState;
+  X, Y: Integer);
+var
+  { Native unused four-byte frame. }
+  Pad4: LongInt;
+begin
+  if State.F1A7 <> 0 then begin
+    if State.F213 = 0 then
+      Proc23_31F8(NSScrollbild, 8, State.F206, POver23(Self)^)
+    else
+      Proc23_31F8(NSScrollbild, 8, State.F20A, POver23(Self)^);
+    State.F1A7 := 0;
+    NSScrollbild.Refresh;
+  end;
+  if State.F1A6 <> 0 then begin
+    if State.F213 = 0 then
+      Proc23_31F8(NSScrollbild, 6, State.F206, POver23(Self)^)
+    else
+      Proc23_31F8(NSScrollbild, 6, State.F20A, POver23(Self)^);
+    State.F1A6 := 0;
+    NSScrollbild.Refresh;
+  end;
+  State.F1A5 := 0;
+  Proc23_21FA(@POver23(Self)^);
 end;
 
 { ADDRESS: MAIN 0x0017257f }
@@ -1184,6 +1429,18 @@ begin
   end;
 end;
 
+{ ADDRESS: MAIN 0x001728e5 }
+procedure TUebersichtsmap2.WOScrolltimerTimer(Sender: TObject);
+begin
+  case POuter2(Self)^.Inner^.Sel of
+    0: ;
+    1: Proc23_2869(-5, POver23(Self)^);
+    2: Proc23_2869(-30, POver23(Self)^);
+    3: Proc23_2869(30, POver23(Self)^);
+    4: Proc23_2869(5, POver23(Self)^);
+  end;
+end;
+
 { ADDRESS: MAIN 0x0017293e }
 procedure StartOverviewHorizontalScroll;
 begin
@@ -1198,6 +1455,117 @@ begin
   TUebersichtsmap2(G723A).WOScrolltimer.Tag := 0;
   TUebersichtsmap2(G723A).WOScrolltimer.Enabled := False;
   G0056 := 1;
+end;
+
+{ ADDRESS: MAIN 0x001729a2 }
+procedure TUebersichtsmap2.MenubildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+var SourceHandle, DestinationHandle: Word;
+begin
+  if Button <> mbLeft then Exit;
+  if Proc23_02E9(X, Y, $0C, POver23(Self)^) <> 0 then
+  begin
+    SourceHandle := TBitmap(G602A).Canvas.Handle;
+    DestinationHandle := TImage(POver23(Self)^.F188).Canvas.Handle;
+    WinProcs.BitBlt(DestinationHandle, 0, 0, $10, $10, SourceHandle, 0, 0, $00CC0020);
+    POver23(Self)^.F19A := $0C;
+    TControl(POver23(Self)^.F188).Refresh;
+    Proc20_30B6(9);
+    Proc23_2869(-5, POver23(Self)^);
+    StartOverviewHorizontalScroll(1, @POver23(Self)^);
+  end
+  else if Proc23_02E9(X, Y, $0E, POver23(Self)^) <> 0 then
+  begin
+    SourceHandle := TBitmap(G602E).Canvas.Handle;
+    DestinationHandle := TImage(POver23(Self)^.F188).Canvas.Handle;
+    WinProcs.BitBlt(DestinationHandle,
+      POver23(Self)^.F20E^[POver23(Self)^.F213, 14].W0, 0, $10, $10, SourceHandle, 0, 0, $00CC0020);
+    POver23(Self)^.F19A := $0E;
+    TControl(POver23(Self)^.F188).Refresh;
+    Proc20_30B6(9);
+    Proc23_2869(5, POver23(Self)^);
+    StartOverviewHorizontalScroll(4, @POver23(Self)^);
+  end
+  else if Proc23_02E9(X, Y, $0D, POver23(Self)^) <> 0 then
+  begin
+    if X < Proc23_25CB(POver23(Self)^) then
+    begin
+      Proc23_2869(-$1E, POver23(Self)^);
+      Proc20_30B6(9);
+      StartOverviewHorizontalScroll(2, @POver23(Self)^);
+    end
+    else if X > Proc23_25CB(POver23(Self)^) + 15 then
+    begin
+      Proc23_2869($1E, POver23(Self)^);
+      Proc20_30B6(9);
+      StartOverviewHorizontalScroll(3, @POver23(Self)^);
+    end
+    else
+    begin
+      POver23(Self)^.F1BC := X - Proc23_25CB(POver23(Self)^);
+      Proc20_30B6(9);
+      POver23(Self)^.F19A := $0D;
+    end;
+  end
+  else if Proc23_02E9(X, Y, $10, POver23(Self)^) <> 0 then
+  begin
+    POver23(Self)^.F19A := $10;
+    Proc20_30B6(9);
+  end
+  else if Proc23_02E9(X, Y, $11, POver23(Self)^) <> 0 then
+  begin
+    POver23(Self)^.F19A := $11;
+    Proc20_30B6(9);
+  end
+  else if Proc23_02E9(X, Y, $12, POver23(Self)^) <> 0 then
+  begin
+    POver23(Self)^.F19A := $12;
+    Proc20_30B6(9);
+  end
+  else if Proc23_02E9(X, Y, $13, POver23(Self)^) <> 0 then
+  begin
+    POver23(Self)^.F19A := $13;
+    Proc20_30B6(9);
+  end
+  else if Proc23_02E9(X, Y, $14, POver23(Self)^) <> 0 then
+  begin
+    POver23(Self)^.F19A := $14;
+    Proc20_30B6(9);
+  end
+  else if Proc23_02E9(X, Y, $15, POver23(Self)^) <> 0 then
+  begin
+    SourceHandle := TBitmap(POver23(Self)^.F202).Canvas.Handle;
+    DestinationHandle := TImage(POver23(Self)^.F188).Canvas.Handle;
+    WinProcs.BitBlt(DestinationHandle,
+            POver23(Self)^.F20E^[POver23(Self)^.F213, 21].W0,
+            POver23(Self)^.F20E^[POver23(Self)^.F213, 21].W1,
+            POver23(Self)^.F20E^[POver23(Self)^.F213, 21].W2 - POver23(Self)^.F20E^[POver23(Self)^.F213, 21].W0,
+            POver23(Self)^.F20E^[POver23(Self)^.F213, 21].W3 - POver23(Self)^.F20E^[POver23(Self)^.F213, 21].W1 + 1,
+            SourceHandle,
+            POver23(Self)^.F20E^[POver23(Self)^.F213, 21].W0 - POver23(Self)^.F20E^[POver23(Self)^.F213, 16].W0,
+            0, $00CC0020);
+    Proc23_3EEE(POver23(Self)^);
+    POver23(Self)^.F19A := $15;
+    TControl(POver23(Self)^.F188).Refresh;
+    Proc20_30B6(8);
+  end;
+end;
+
+{ ADDRESS: MAIN 0x00172e01 }
+procedure TUebersichtsmap2.MenubildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
+var
+  T, NewPos: Integer;
+  { Native unused stack slot. }
+  Pad6: Integer;
+begin
+  if ssLeft in Shift then
+    if State.F19A = $0D then begin
+      T := X - State.F1BC;
+      if T < 0 then T := 0
+      else if Integer(State.F20E^[State.F213, 13].W2) - $0E < T then
+        T := Integer(State.F20E^[State.F213, 13].W2) - $0E;
+      NewPos := Integer(Proc23_26A8(T, POver23(Self)^));
+      Proc23_2869(NewPos - Integer(State.F1B0), POver23(Self)^);
+    end;
 end;
 
 procedure Proc23_2E99(A0, A1, A2, A3, A4, A5: Word; A6: POver23);
@@ -1239,6 +1607,47 @@ begin
   end;
   A6^.F19A := 0;
   Proc23_2971(A6);
+end;
+
+{ ADDRESS: MAIN 0x00172e99 }
+procedure TUebersichtsmap2.MenubildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+var FramePad: LongInt;
+begin
+  case State.F19A of
+    12:
+    begin
+      if State.F213 = 0 then
+        Proc23_31F8(Menubild, 12, State.F1FA, POver23(Self)^)
+      else
+        Proc23_31F8(Menubild, 12, State.F1FE, POver23(Self)^);
+      Menubild.Refresh;
+    end;
+    14:
+    begin
+      if State.F213 = 0 then
+        Proc23_31F8(Menubild, 14, State.F1FA, POver23(Self)^)
+      else
+        Proc23_31F8(Menubild, 14, State.F1FE, POver23(Self)^);
+      Menubild.Refresh;
+    end;
+    16..20:
+      if Proc23_02E9(X, Y, State.F19A, POver23(Self)^) <> 0 then
+        Proc23_303E(State.F19A, POver23(Self)^);
+    21:
+    begin
+      if State.F213 = 0 then
+        Proc23_31F8(Menubild, 21, State.F1FA, POver23(Self)^)
+      else
+        Proc23_31F8(Menubild, 21, State.F1FE, POver23(Self)^);
+      Proc23_3EEE(POver23(Self)^);
+      Menubild.Refresh;
+      SOUND.Proc20_30B6(10);
+      if Proc23_02E9(X, Y, State.F19A, POver23(Self)^) <> 0 then
+        Proc23_3F7F(POver23(Self)^);
+    end;
+  end;
+  State.F19A := 0;
+  Proc23_2971(@POver23(Self)^);
 end;
 
 { ADDRESS: MAIN 0x0017303e }
@@ -1362,6 +1771,170 @@ begin
   Proc23_3EEE(Obj);
   GFX.DrawBitmapText(Pointer(Obj.F17C), 9, 0, 2,
     Integer(Obj.F20E^[Obj.F213, 1].W2), 1, 1, PText23(Obj.F1AC)^);
+end;
+
+{ ADDRESS: MAIN 0x001737f5 }
+procedure TUebersichtsmap2.MapBildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+type
+  TAnchor23 = packed record
+    Prefix: array[0..$1CB] of Byte;
+    X, Y: Integer;
+  end;
+  PAnchor23 = ^TAnchor23;
+var
+  FramePad: LongInt;
+  Cursor: TPoint;
+  Geometry: TGeometry23 absolute DataVal.Data3C00;
+begin
+  if Shift = [ssLeft] then
+  begin
+    Proc23_1485(POver23(Self)^);
+    X := X - Geometry.Rows[DataVal.Pred7c, 8];
+    Y := Y - Geometry.Rows[DataVal.Pred7c, 9];
+    PRec6532(MAP.P6532)^.W408 := (X + Integer(POver23(Self)^.F1B0)) div 2;
+    PRec6532(MAP.P6532)^.W40A := Y + Integer(POver23(Self)^.F1B2);
+    X := Geometry.Rows[DataVal.Pred7c, 8] + X;
+    Y := Geometry.Rows[DataVal.Pred7c, 9] + Y;
+    Proc23_1349(POver23(Self)^);
+    TImage(POver23(Self)^.F18C).Refresh;
+    Proc4_05A7(SCHIRM.TState4(MAP.P6532^));
+    RedrawMainMap(@MAP.P6532^);
+  end
+  else if Shift = [ssRight] then
+  begin
+    PAnchor23(Self)^.X := TUebersichtsmap2(MAP.G723A).Left + TImage(POver23(Self)^.F18C).Left +
+      (Integer(State.F20E^[State.F213, 9].W2) - Integer(State.F20E^[State.F213, 9].W0)) div 2;
+    PAnchor23(Self)^.Y := TUebersichtsmap2(MAP.G723A).Top + TImage(POver23(Self)^.F18C).Top +
+      (Integer(State.F20E^[State.F213, 9].W3) - Integer(State.F20E^[State.F213, 9].W1)) div 2;
+    WinProcs.GetCursorPos(Cursor);
+    Proc23_1A6E(-PAnchor23(Self)^.X + Cursor.X, -PAnchor23(Self)^.Y + Cursor.Y, POver23(Self)^);
+    Proc23_1E25(POver23(Self)^);
+    TImage(POver23(Self)^.F18C).Refresh;
+  end;
+end;
+
+{ ADDRESS: MAIN 0x001739b1 }
+procedure TUebersichtsmap2.MapBildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
+var
+  FramePadA, FramePadB: LongInt;
+  Geometry: TGeometry23 absolute DataVal.Data3C00;
+begin
+  if X < 0 then Exit;
+  if X > POver23(Self)^.F18C^.W22 then Exit;
+  if Y < 0 then Exit;
+  if Y > POver23(Self)^.F18C^.W24 then Exit;
+  if Shift <> [ssLeft] then Exit;
+  Proc23_1485(POver23(Self)^);
+  X := X - Geometry.Rows[DataVal.Pred7c, 8];
+  Y := Y - Geometry.Rows[DataVal.Pred7c, 9];
+  PRec6532(MAP.P6532)^.W408 := (X + Integer(POver23(Self)^.F1B0)) div 2;
+  PRec6532(MAP.P6532)^.W40A := Y + Integer(POver23(Self)^.F1B2);
+  X := Geometry.Rows[DataVal.Pred7c, 8] + X;
+  Y := Geometry.Rows[DataVal.Pred7c, 9] + Y;
+  Proc23_1349(POver23(Self)^);
+  TImage(POver23(Self)^.F18C).Refresh;
+  Proc4_05A7(SCHIRM.TState4(MAP.P6532^));
+  RedrawMainMap(@MAP.P6532^);
+end;
+
+{ ADDRESS: MAIN 0x00173aab }
+procedure TUebersichtsmap2.MapBildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+begin
+  if Button = mbLeft then RedrawMainMap(@MAP.P6532^);
+end;
+
+{ ADDRESS: MAIN 0x00173ac3 }
+procedure TUebersichtsmap2.UeberschriftbildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState;
+  X, Y: Integer);
+var Dest, Src: Word;
+begin
+  if Integer(State.F20E^[State.F213, 2].W2) >= X then
+  begin
+    if ssLeft in Shift then
+    begin
+      State.F19A := 2;
+      Src := Graphics.TBitmap(MAP.ShutdownObjects[1]).Canvas.Handle;
+      Dest := Ueberschriftbild.Canvas.Handle;
+      WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, $00CC0020);
+      Ueberschriftbild.Refresh;
+      SOUND.Proc20_30B6(8);
+    end;
+  end
+  else if Integer(State.F20E^[State.F213, 3].W0) <= X then
+  begin
+    if ssLeft in Shift then
+    begin
+      State.F19A := 3;
+      if State.F213 = 0 then
+        Src := Graphics.TBitmap(State.F1E6).Canvas.Handle
+      else
+        Src := Graphics.TBitmap(State.F1E2).Canvas.Handle;
+      Dest := Ueberschriftbild.Canvas.Handle;
+      WinProcs.BitBlt(Dest, State.F20E^[State.F213, 3].W0, 0, 16, 16, Src, 0, 0, $00CC0020);
+      Ueberschriftbild.Refresh;
+      SOUND.Proc20_30B6(8);
+    end;
+  end
+  else
+  begin
+    State.F19A := 1;
+    WinProcs.GetCursorPos(PPoint(@State.Pad1B4)^);
+    PPoint(@State.Pad1B4)^.X := PPoint(@State.Pad1B4)^.X - TUebersichtsmap2(MAP.G723A).Left;
+    PPoint(@State.Pad1B4)^.Y := PPoint(@State.Pad1B4)^.Y - TUebersichtsmap2(MAP.G723A).Top;
+    TUebersichtsmap2(MAP.G723A).ClientHeight := 16;
+    State.Pad212 := Byte(ssDouble in Shift);
+  end;
+end;
+
+{ ADDRESS: MAIN 0x00173c9b }
+procedure TUebersichtsmap2.UeberschriftbildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
+type
+  TDrag23 = packed record
+    Pad00: array[0..$1B3] of Byte;
+    Origin, Cursor: TPoint;
+  end;
+  PDrag23 = ^TDrag23;
+begin
+  if ssLeft in Shift then
+    if State.F19A = 1 then begin
+      WinProcs.GetCursorPos(PDrag23(Self)^.Cursor);
+      Left := Integer(GFX.MinInt32(LongInt(Integer(MAP.W54FC) - Width),
+        GFX.MaxInt32(0, LongInt(PDrag23(Self)^.Cursor.X - PDrag23(Self)^.Origin.X))));
+      Top := Integer(GFX.MinInt32(LongInt(Integer(MAP.W54FE) - Height),
+        GFX.MaxInt32(0, LongInt(PDrag23(Self)^.Cursor.Y - PDrag23(Self)^.Origin.Y))));
+    end;
+end;
+
+{ ADDRESS: MAIN 0x00173d2b }
+procedure TUebersichtsmap2.UeberschriftbildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState;
+  X, Y: Integer);
+begin
+  if State.F19A = 2 then
+  begin
+    Proc23_31F8(Ueberschriftbild, 2, State.F1DE, POver23(Self)^);
+    Ueberschriftbild.Refresh;
+    Proc20_30B6($A);
+    if Proc23_02E9(X, Y, 2, POver23(Self)^) <> 0 then
+      Proc23_3F7F(POver23(Self)^);
+  end
+  else if State.F19A = 3 then
+  begin
+    if State.F213 = 0 then
+      Proc23_31F8(Ueberschriftbild, 3, State.F1DA, POver23(Self)^)
+    else
+      Proc23_31F8(Ueberschriftbild, 3, State.F1DE, POver23(Self)^);
+    Ueberschriftbild.Refresh;
+    Proc20_30B6($A);
+    if Proc23_02E9(X, Y, 3, POver23(Self)^) <> 0 then
+    begin
+      if State.F213 = 0 then State.F213 := 1 else State.F213 := 0;
+      Proc23_3E73(POver23(Self)^);
+    end;
+  end
+  else if State.F19A = 1 then
+    if State.Pad212 = 0 then
+      Height := Integer(State.F20E^[State.F213, 0].W3) + 1;
+  State.F19A := 0;
 end;
 
 { ADDRESS: MAIN 0x00173e73 }
@@ -1555,86 +2128,6 @@ begin
   TForm(@A0).Show;
 end;
 
-function Far535A(A0: Byte; A1: Pointer): TThing23;
-begin
-end;
-
-procedure Far15CD(A0, A1: Pointer);
-begin
-end;
-
-procedure Far164C(A0: string);
-begin
-end;
-
-function Far182(A0: Word): Pointer;
-begin
-end;
-
-procedure Far179D(A0: Word; A1: Pointer);
-begin
-end;
-
-procedure Far177B(A0: Word; A1: Pointer);
-begin
-end;
-
-procedure Far56E1(A0: Pointer);
-begin
-end;
-
-procedure TThing23.Slot0;
-begin
-end;
-
-procedure TThing23.Slot1;
-begin
-end;
-
-procedure TThing23.Slot2;
-begin
-end;
-
-procedure TThing23.Slot3;
-begin
-end;
-
-procedure TThing23.Slot4;
-begin
-end;
-
-procedure TThing23.Slot5;
-begin
-end;
-
-procedure TThing23.Slot6;
-begin
-end;
-
-procedure TThing23.Slot7;
-begin
-end;
-
-procedure TThing23.Slot8;
-begin
-end;
-
-procedure TThing23.Slot9;
-begin
-end;
-
-procedure TThing23.Slot10;
-begin
-end;
-
-procedure TThing23.Slot11;
-begin
-end;
-
-procedure TThing23.Slot12;
-begin
-end;
-
 { ADDRESS: MAIN 0x00174b29 }
 procedure Proc23_4B29;
 begin
@@ -1657,6 +2150,45 @@ begin
   FreeMem(Obj.F1A8, SizeOf(TTab8));
   FreeMem(Obj.F20E, SizeOf(TGrid8));
   FreeMem(Obj.F1AC, $100);
+end;
+
+{ ADDRESS: MAIN 0x00174c95 }
+procedure TUebersichtsmap2.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
+{$F-}
+{ ADDRESS: MAIN 0x00174c59 }
+procedure Proc23_4C59(DX, DY: Integer);
+begin
+  Proc23_1A6E(DX, DY, POver23(Self)^);
+  Proc23_1E25(POver23(Self)^);
+  MapBild.Refresh;
+end;
+{$F+}
+begin
+  if (Shift = []) or (Shift = [ssShift]) then
+    case Key of
+      $31, $70: Proc23_303E($10, POver23(Self)^);
+      $32, $71: Proc23_303E($11, POver23(Self)^);
+      $33, $72: Proc23_303E($12, POver23(Self)^);
+      $34, $73: Proc23_303E($13, POver23(Self)^);
+      $35, $74: Proc23_303E($14, POver23(Self)^);
+      $23, $61: Proc23_4C59(-20, 20);
+      $28, $62: Proc23_4C59(0, 20);
+      $22, $63: Proc23_4C59(20, 20);
+      $25, $64: Proc23_4C59(-20, 0);
+      $27, $66: Proc23_4C59(20, 0);
+      $24, $67: Proc23_4C59(-20, -20);
+      $26, $68: Proc23_4C59(0, -20);
+      $21, $69: Proc23_4C59(20, -20);
+      $0D, $1B: Proc23_3F7F(POver23(Self)^);
+      $20: TControl(@MAP.P6532^).BringToFront;
+    else
+      SCHIRM.THauptschirm(@MAP.P6532^).FormKeyDown(Sender, Key, Shift);
+    end
+  else if Shift = [ssAlt] then
+    if Key = $73 then begin
+      Key := $FF;
+      Proc23_3F7F(POver23(Self)^);
+    end;
 end;
 
 { ADDRESS: MAIN 0x00174e34 }
@@ -1725,537 +2257,6 @@ begin
   BlockRead(Stream, Window.Pad1CC[4], 2);
   BlockRead(Stream, Window.Pad212, 1);
   {$I+}
-end;
-
-procedure Far335B(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);
-begin
-end;
-
-procedure Far354B(A0, A1, A2, A3, A4, A5, A6, A7, A8: Word);
-begin
-end;
-
-function Far1517(A0, A1, A2, A3, A4, A5: Word): Byte;
-begin
-  Far1517 := 0;
-end;
-
-procedure Far17BF(A0: Word; A1: Pointer);
-begin
-end;
-
-{ ADDRESS: MAIN 0x001737f5 }
-procedure TUebersichtsmap2.MapBildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-type
-  TAnchor23 = packed record
-    Prefix: array[0..$1CB] of Byte;
-    X, Y: Integer;
-  end;
-  PAnchor23 = ^TAnchor23;
-var
-  FramePad: LongInt;
-  Cursor: TPoint;
-  Geometry: TGeometry23 absolute DataVal.Data3C00;
-begin
-  if Shift = [ssLeft] then
-  begin
-    Proc23_1485(POver23(Self)^);
-    X := X - Geometry.Rows[DataVal.Pred7c, 8];
-    Y := Y - Geometry.Rows[DataVal.Pred7c, 9];
-    PRec6532(MAP.P6532)^.W408 := (X + Integer(POver23(Self)^.F1B0)) div 2;
-    PRec6532(MAP.P6532)^.W40A := Y + Integer(POver23(Self)^.F1B2);
-    X := Geometry.Rows[DataVal.Pred7c, 8] + X;
-    Y := Geometry.Rows[DataVal.Pred7c, 9] + Y;
-    Proc23_1349(POver23(Self)^);
-    TImage(POver23(Self)^.F18C).Refresh;
-    Proc4_05A7(SCHIRM.TState4(MAP.P6532^));
-    RedrawMainMap(@MAP.P6532^);
-  end
-  else if Shift = [ssRight] then
-  begin
-    PAnchor23(Self)^.X := TUebersichtsmap2(MAP.G723A).Left + TImage(POver23(Self)^.F18C).Left +
-      (Integer(State.F20E^[State.F213, 9].W2) - Integer(State.F20E^[State.F213, 9].W0)) div 2;
-    PAnchor23(Self)^.Y := TUebersichtsmap2(MAP.G723A).Top + TImage(POver23(Self)^.F18C).Top +
-      (Integer(State.F20E^[State.F213, 9].W3) - Integer(State.F20E^[State.F213, 9].W1)) div 2;
-    WinProcs.GetCursorPos(Cursor);
-    Proc23_1A6E(-PAnchor23(Self)^.X + Cursor.X, -PAnchor23(Self)^.Y + Cursor.Y, POver23(Self)^);
-    Proc23_1E25(POver23(Self)^);
-    TImage(POver23(Self)^.F18C).Refresh;
-  end;
-end;
-
-{ ADDRESS: MAIN 0x001739b1 }
-procedure TUebersichtsmap2.MapBildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
-var
-  FramePadA, FramePadB: LongInt;
-  Geometry: TGeometry23 absolute DataVal.Data3C00;
-begin
-  if X < 0 then Exit;
-  if X > POver23(Self)^.F18C^.W22 then Exit;
-  if Y < 0 then Exit;
-  if Y > POver23(Self)^.F18C^.W24 then Exit;
-  if Shift <> [ssLeft] then Exit;
-  Proc23_1485(POver23(Self)^);
-  X := X - Geometry.Rows[DataVal.Pred7c, 8];
-  Y := Y - Geometry.Rows[DataVal.Pred7c, 9];
-  PRec6532(MAP.P6532)^.W408 := (X + Integer(POver23(Self)^.F1B0)) div 2;
-  PRec6532(MAP.P6532)^.W40A := Y + Integer(POver23(Self)^.F1B2);
-  X := Geometry.Rows[DataVal.Pred7c, 8] + X;
-  Y := Geometry.Rows[DataVal.Pred7c, 9] + Y;
-  Proc23_1349(POver23(Self)^);
-  TImage(POver23(Self)^.F18C).Refresh;
-  Proc4_05A7(SCHIRM.TState4(MAP.P6532^));
-  RedrawMainMap(@MAP.P6532^);
-end;
-
-{ ADDRESS: MAIN 0x00173aab }
-procedure TUebersichtsmap2.MapBildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-begin
-  if Button = mbLeft then RedrawMainMap(@MAP.P6532^);
-end;
-
-{ ADDRESS: MAIN 0x0017222b }
-procedure TUebersichtsmap2.NSScrollBildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState;
-  X, Y: Integer);
-var Src, Dest: Word;
-begin
-  if Y < 16 then
-  begin
-    Src := Graphics.TBitmap(PPtr23(@MAP.Pad5FE4[$3E])^).Canvas.Handle;
-    Dest := NSScrollbild.Canvas.Handle;
-    WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, $00CC0020);
-    State.F1A6 := 1;
-    NSScrollbild.Refresh;
-    SOUND.Proc20_30B6(9);
-    Proc23_20F2(-5, POver23(Self)^);
-    Proc23_21C7(1, @POver23(Self)^);
-  end
-  else if NSScrollbild.Height - 16 <= Y then
-  begin
-    Src := Graphics.TBitmap(PPtr23(@MAP.Pad5FE4[$42])^).Canvas.Handle;
-    Dest := NSScrollbild.Canvas.Handle;
-    WinProcs.BitBlt(Dest, 0, NSScrollbild.Height - 16, 16, 16, Src, 0, 0, $00CC0020);
-    State.F1A7 := 1;
-    NSScrollbild.Refresh;
-    SOUND.Proc20_30B6(9);
-    Proc23_20F2(5, POver23(Self)^);
-    Proc23_21C7(4, @POver23(Self)^);
-  end
-  else if Y < Proc23_1E96(POver23(Self)^) then
-  begin
-    Proc23_20F2(-30, POver23(Self)^);
-    SOUND.Proc20_30B6(9);
-    Proc23_21C7(2, @POver23(Self)^);
-  end
-  else if Y > Proc23_1E96(POver23(Self)^) + 15 then
-  begin
-    Proc23_20F2(30, POver23(Self)^);
-    SOUND.Proc20_30B6(9);
-    Proc23_21C7(3, @POver23(Self)^);
-  end
-  else
-  begin
-    State.F1BE := Y - Proc23_1E96(POver23(Self)^);
-    SOUND.Proc20_30B6(9);
-    State.F1A5 := 1;
-  end;
-end;
-
-{ ADDRESS: MAIN 0x00172421 }
-procedure TUebersichtsmap2.NSScrollbildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
-var
-  T: Integer;
-begin
-  if ssLeft in Shift then
-    if State.F1A5 <> 0 then
-    begin
-      T := Y - Integer(State.F1BE);
-      if T < 0 then
-        T := 0
-      else if NSScrollbild.Height - 14 < T then
-        T := NSScrollbild.Height - 14;
-      Proc23_20F2(Integer(Proc23_1F52(T, POver23(Self)^) - Integer(State.F1B2)),
-                  POver23(Self)^);
-    end;
-end;
-
-{ ADDRESS: MAIN 0x001724a1 }
-procedure TUebersichtsmap2.NSScrollBildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState;
-  X, Y: Integer);
-var
-  { Native unused four-byte frame. }
-  Pad4: LongInt;
-begin
-  if State.F1A7 <> 0 then begin
-    if State.F213 = 0 then
-      Proc23_31F8(NSScrollbild, 8, State.F206, POver23(Self)^)
-    else
-      Proc23_31F8(NSScrollbild, 8, State.F20A, POver23(Self)^);
-    State.F1A7 := 0;
-    NSScrollbild.Refresh;
-  end;
-  if State.F1A6 <> 0 then begin
-    if State.F213 = 0 then
-      Proc23_31F8(NSScrollbild, 6, State.F206, POver23(Self)^)
-    else
-      Proc23_31F8(NSScrollbild, 6, State.F20A, POver23(Self)^);
-    State.F1A6 := 0;
-    NSScrollbild.Refresh;
-  end;
-  State.F1A5 := 0;
-  Proc23_21FA(@POver23(Self)^);
-end;
-
-{ ADDRESS: MAIN 0x0017216e }
-procedure TUebersichtsmap2.NSScrolltimerTimer(Sender: TObject);
-begin
-  case POuter(Self)^.Inner^.Sel of
-    0: ;
-    1: Proc23_20F2(-5, POver23(Self)^);
-    2: Proc23_20F2(-30, POver23(Self)^);
-    3: Proc23_20F2(30, POver23(Self)^);
-    4: Proc23_20F2(5, POver23(Self)^);
-  end;
-end;
-
-{ ADDRESS: MAIN 0x001728e5 }
-procedure TUebersichtsmap2.WOScrolltimerTimer(Sender: TObject);
-begin
-  case POuter2(Self)^.Inner^.Sel of
-    1: Proc23_2869(-5, POver23(Self)^);
-    2: Proc23_2869(-30, POver23(Self)^);
-    3: Proc23_2869(30, POver23(Self)^);
-    4: Proc23_2869(5, POver23(Self)^);
-  end;
-end;
-
-{ ADDRESS: MAIN 0x00171c74 }
-procedure TUebersichtsmap2.UmschaltbildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState;
-  X, Y: Integer);
-var
-  Src, Dest: Word;
-begin
-  if Button = mbLeft then begin
-    if State.F19F = 1 then
-      Src := Graphics.TBitmap(Pointer(State.F1F6)).Canvas.Handle
-    else
-      Src := Graphics.TBitmap(Pointer(State.F1F2)).Canvas.Handle;
-    Dest := Umschaltbild.Canvas.Handle;
-    State.F19A := 4;
-    WinProcs.BitBlt(Dest, 0, 0, $10, $10, Src, 0, 0, $00CC0020);
-    Umschaltbild.Refresh;
-    Proc20_30B6(8);
-  end;
-end;
-
-{ ADDRESS: MAIN 0x00171d21 }
-procedure TUebersichtsmap2.UmschaltbildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState;
-  X, Y: Integer);
-var
-  Src, Dest: Word;
-begin
-  if Button = mbLeft then begin
-    if State.F19A = 4 then
-      if GFX.PointWithinBounds(X, Y, 0, 0, $10, $10) then begin
-        if State.F19F = 1 then State.F19F := 0 else State.F19F := 1;
-        Proc23_1A49(POver23(Self)^);
-        MapBild.Refresh;
-      end;
-    if State.F19F = 1 then
-      Src := Graphics.TBitmap(Pointer(State.F1EE)).Canvas.Handle
-    else
-      Src := Graphics.TBitmap(Pointer(State.F1EA)).Canvas.Handle;
-    Dest := Umschaltbild.Canvas.Handle;
-    WinProcs.BitBlt(Dest, 0, 0, $10, $10, Src, 0, 0, $00CC0020);
-    Umschaltbild.Refresh;
-    Proc20_30B6($A);
-    State.F19A := 0;
-  end;
-end;
-
-{ ADDRESS: MAIN 0x001729a2 }
-procedure TUebersichtsmap2.MenubildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-var SourceHandle, DestinationHandle: Word;
-begin
-  if Button <> mbLeft then Exit;
-  if Proc23_02E9(X, Y, $0C, POver23(Self)^) <> 0 then
-  begin
-    SourceHandle := TBitmap(G602A).Canvas.Handle;
-    DestinationHandle := TImage(POver23(Self)^.F188).Canvas.Handle;
-    WinProcs.BitBlt(DestinationHandle, 0, 0, $10, $10, SourceHandle, 0, 0, $00CC0020);
-    POver23(Self)^.F19A := $0C;
-    TControl(POver23(Self)^.F188).Refresh;
-    Proc20_30B6(9);
-    Proc23_2869(-5, POver23(Self)^);
-    StartOverviewHorizontalScroll(1, @POver23(Self)^);
-  end
-  else if Proc23_02E9(X, Y, $0E, POver23(Self)^) <> 0 then
-  begin
-    SourceHandle := TBitmap(G602E).Canvas.Handle;
-    DestinationHandle := TImage(POver23(Self)^.F188).Canvas.Handle;
-    WinProcs.BitBlt(DestinationHandle,
-      POver23(Self)^.F20E^[POver23(Self)^.F213, 14].W0, 0, $10, $10, SourceHandle, 0, 0, $00CC0020);
-    POver23(Self)^.F19A := $0E;
-    TControl(POver23(Self)^.F188).Refresh;
-    Proc20_30B6(9);
-    Proc23_2869(5, POver23(Self)^);
-    StartOverviewHorizontalScroll(4, @POver23(Self)^);
-  end
-  else if Proc23_02E9(X, Y, $0D, POver23(Self)^) <> 0 then
-  begin
-    if X < Proc23_25CB(POver23(Self)^) then
-    begin
-      Proc23_2869(-$1E, POver23(Self)^);
-      Proc20_30B6(9);
-      StartOverviewHorizontalScroll(2, @POver23(Self)^);
-    end
-    else if X > Proc23_25CB(POver23(Self)^) + 15 then
-    begin
-      Proc23_2869($1E, POver23(Self)^);
-      Proc20_30B6(9);
-      StartOverviewHorizontalScroll(3, @POver23(Self)^);
-    end
-    else
-    begin
-      POver23(Self)^.F1BC := X - Proc23_25CB(POver23(Self)^);
-      Proc20_30B6(9);
-      POver23(Self)^.F19A := $0D;
-    end;
-  end
-  else if Proc23_02E9(X, Y, $10, POver23(Self)^) <> 0 then
-  begin
-    POver23(Self)^.F19A := $10;
-    Proc20_30B6(9);
-  end
-  else if Proc23_02E9(X, Y, $11, POver23(Self)^) <> 0 then
-  begin
-    POver23(Self)^.F19A := $11;
-    Proc20_30B6(9);
-  end
-  else if Proc23_02E9(X, Y, $12, POver23(Self)^) <> 0 then
-  begin
-    POver23(Self)^.F19A := $12;
-    Proc20_30B6(9);
-  end
-  else if Proc23_02E9(X, Y, $13, POver23(Self)^) <> 0 then
-  begin
-    POver23(Self)^.F19A := $13;
-    Proc20_30B6(9);
-  end
-  else if Proc23_02E9(X, Y, $14, POver23(Self)^) <> 0 then
-  begin
-    POver23(Self)^.F19A := $14;
-    Proc20_30B6(9);
-  end
-  else if Proc23_02E9(X, Y, $15, POver23(Self)^) <> 0 then
-  begin
-    SourceHandle := TBitmap(POver23(Self)^.F202).Canvas.Handle;
-    DestinationHandle := TImage(POver23(Self)^.F188).Canvas.Handle;
-    WinProcs.BitBlt(DestinationHandle,
-            POver23(Self)^.F20E^[POver23(Self)^.F213, 21].W0,
-            POver23(Self)^.F20E^[POver23(Self)^.F213, 21].W1,
-            POver23(Self)^.F20E^[POver23(Self)^.F213, 21].W2 - POver23(Self)^.F20E^[POver23(Self)^.F213, 21].W0,
-            POver23(Self)^.F20E^[POver23(Self)^.F213, 21].W3 - POver23(Self)^.F20E^[POver23(Self)^.F213, 21].W1 + 1,
-            SourceHandle,
-            POver23(Self)^.F20E^[POver23(Self)^.F213, 21].W0 - POver23(Self)^.F20E^[POver23(Self)^.F213, 16].W0,
-            0, $00CC0020);
-    Proc23_3EEE(POver23(Self)^);
-    POver23(Self)^.F19A := $15;
-    TControl(POver23(Self)^.F188).Refresh;
-    Proc20_30B6(8);
-  end;
-end;
-
-{ ADDRESS: MAIN 0x00172e01 }
-procedure TUebersichtsmap2.MenubildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
-var
-  T, NewPos: Integer;
-  { Native unused stack slot. }
-  Pad6: Integer;
-begin
-  if ssLeft in Shift then
-    if State.F19A = $0D then begin
-      T := X - State.F1BC;
-      if T < 0 then T := 0
-      else if Integer(State.F20E^[State.F213, 13].W2) - $0E < T then
-        T := Integer(State.F20E^[State.F213, 13].W2) - $0E;
-      NewPos := Integer(Proc23_26A8(T, POver23(Self)^));
-      Proc23_2869(NewPos - Integer(State.F1B0), POver23(Self)^);
-    end;
-end;
-
-{ ADDRESS: MAIN 0x00172e99 }
-procedure TUebersichtsmap2.MenubildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-var FramePad: LongInt;
-begin
-  case State.F19A of
-    12:
-    begin
-      if State.F213 = 0 then
-        Proc23_31F8(Menubild, 12, State.F1FA, POver23(Self)^)
-      else
-        Proc23_31F8(Menubild, 12, State.F1FE, POver23(Self)^);
-      Menubild.Refresh;
-    end;
-    14:
-    begin
-      if State.F213 = 0 then
-        Proc23_31F8(Menubild, 14, State.F1FA, POver23(Self)^)
-      else
-        Proc23_31F8(Menubild, 14, State.F1FE, POver23(Self)^);
-      Menubild.Refresh;
-    end;
-    16..20:
-      if Proc23_02E9(X, Y, State.F19A, POver23(Self)^) <> 0 then
-        Proc23_303E(State.F19A, POver23(Self)^);
-    21:
-    begin
-      if State.F213 = 0 then
-        Proc23_31F8(Menubild, 21, State.F1FA, POver23(Self)^)
-      else
-        Proc23_31F8(Menubild, 21, State.F1FE, POver23(Self)^);
-      Proc23_3EEE(POver23(Self)^);
-      Menubild.Refresh;
-      SOUND.Proc20_30B6(10);
-      if Proc23_02E9(X, Y, State.F19A, POver23(Self)^) <> 0 then
-        Proc23_3F7F(POver23(Self)^);
-    end;
-  end;
-  State.F19A := 0;
-  Proc23_2971(@POver23(Self)^);
-end;
-
-{ ADDRESS: MAIN 0x00173ac3 }
-procedure TUebersichtsmap2.UeberschriftbildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState;
-  X, Y: Integer);
-var Dest, Src: Word;
-begin
-  if Integer(State.F20E^[State.F213, 2].W2) >= X then
-  begin
-    if ssLeft in Shift then
-    begin
-      State.F19A := 2;
-      Src := Graphics.TBitmap(MAP.ShutdownObjects[1]).Canvas.Handle;
-      Dest := Ueberschriftbild.Canvas.Handle;
-      WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, $00CC0020);
-      Ueberschriftbild.Refresh;
-      SOUND.Proc20_30B6(8);
-    end;
-  end
-  else if Integer(State.F20E^[State.F213, 3].W0) <= X then
-  begin
-    if ssLeft in Shift then
-    begin
-      State.F19A := 3;
-      if State.F213 = 0 then
-        Src := Graphics.TBitmap(State.F1E6).Canvas.Handle
-      else
-        Src := Graphics.TBitmap(State.F1E2).Canvas.Handle;
-      Dest := Ueberschriftbild.Canvas.Handle;
-      WinProcs.BitBlt(Dest, State.F20E^[State.F213, 3].W0, 0, 16, 16, Src, 0, 0, $00CC0020);
-      Ueberschriftbild.Refresh;
-      SOUND.Proc20_30B6(8);
-    end;
-  end
-  else
-  begin
-    State.F19A := 1;
-    WinProcs.GetCursorPos(PPoint(@State.Pad1B4)^);
-    PPoint(@State.Pad1B4)^.X := PPoint(@State.Pad1B4)^.X - TUebersichtsmap2(MAP.G723A).Left;
-    PPoint(@State.Pad1B4)^.Y := PPoint(@State.Pad1B4)^.Y - TUebersichtsmap2(MAP.G723A).Top;
-    TUebersichtsmap2(MAP.G723A).ClientHeight := 16;
-    State.Pad212 := Byte(ssDouble in Shift);
-  end;
-end;
-
-{ ADDRESS: MAIN 0x00173c9b }
-procedure TUebersichtsmap2.UeberschriftbildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
-type
-  TDrag23 = packed record
-    Pad00: array[0..$1B3] of Byte;
-    Origin, Cursor: TPoint;
-  end;
-  PDrag23 = ^TDrag23;
-begin
-  if ssLeft in Shift then
-    if State.F19A = 1 then begin
-      WinProcs.GetCursorPos(PDrag23(Self)^.Cursor);
-      Left := Integer(GFX.MinInt32(LongInt(Integer(MAP.W54FC) - Width),
-        GFX.MaxInt32(0, LongInt(PDrag23(Self)^.Cursor.X - PDrag23(Self)^.Origin.X))));
-      Top := Integer(GFX.MinInt32(LongInt(Integer(MAP.W54FE) - Height),
-        GFX.MaxInt32(0, LongInt(PDrag23(Self)^.Cursor.Y - PDrag23(Self)^.Origin.Y))));
-    end;
-end;
-
-{ ADDRESS: MAIN 0x00173d2b }
-procedure TUebersichtsmap2.UeberschriftbildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState;
-  X, Y: Integer);
-begin
-  if State.F19A = 2 then
-  begin
-    Proc23_31F8(Ueberschriftbild, 2, State.F1DE, POver23(Self)^);
-    Ueberschriftbild.Refresh;
-    Proc20_30B6($A);
-    if Proc23_02E9(X, Y, 2, POver23(Self)^) <> 0 then
-      Proc23_3F7F(POver23(Self)^);
-  end
-  else if State.F19A = 3 then
-  begin
-    if State.F213 = 0 then
-      Proc23_31F8(Ueberschriftbild, 3, State.F1DA, POver23(Self)^)
-    else
-      Proc23_31F8(Ueberschriftbild, 3, State.F1DE, POver23(Self)^);
-    Ueberschriftbild.Refresh;
-    Proc20_30B6($A);
-    if Proc23_02E9(X, Y, 3, POver23(Self)^) <> 0 then
-    begin
-      if State.F213 = 0 then State.F213 := 1 else State.F213 := 0;
-      Proc23_3E73(POver23(Self)^);
-    end;
-  end
-  else if State.F19A = 1 then
-    if State.Pad212 = 0 then
-      Height := Integer(State.F20E^[State.F213, 0].W3) + 1;
-  State.F19A := 0;
-end;
-
-{ ADDRESS: MAIN 0x00174c95 }
-procedure TUebersichtsmap2.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
-{$F-}
-{ ADDRESS: MAIN 0x00174c59 }
-procedure Proc23_4C59(DX, DY: Integer);
-begin
-  Proc23_1A6E(DX, DY, POver23(Self)^);
-  Proc23_1E25(POver23(Self)^);
-  MapBild.Refresh;
-end;
-{$F+}
-begin
-  if (Shift = []) or (Shift = [ssShift]) then
-    case Key of
-      $31, $70: Proc23_303E($10, POver23(Self)^);
-      $32, $71: Proc23_303E($11, POver23(Self)^);
-      $33, $72: Proc23_303E($12, POver23(Self)^);
-      $34, $73: Proc23_303E($13, POver23(Self)^);
-      $35, $74: Proc23_303E($14, POver23(Self)^);
-      $23, $61: Proc23_4C59(-20, 20);
-      $28, $62: Proc23_4C59(0, 20);
-      $22, $63: Proc23_4C59(20, 20);
-      $25, $64: Proc23_4C59(-20, 0);
-      $27, $66: Proc23_4C59(20, 0);
-      $24, $67: Proc23_4C59(-20, -20);
-      $26, $68: Proc23_4C59(0, -20);
-      $21, $69: Proc23_4C59(20, -20);
-      $0D, $1B: Proc23_3F7F(POver23(Self)^);
-      $20: TControl(@MAP.P6532^).BringToFront;
-    else
-      SCHIRM.THauptschirm(@MAP.P6532^).FormKeyDown(Sender, Key, Shift);
-    end
-  else if Shift = [ssAlt] then
-    if Key = $73 then begin
-      Key := $FF;
-      Proc23_3F7F(POver23(Self)^);
-    end;
 end;
 { Synthetic CallersInit23 reachability fragment omitted:
   not executed at unit init. Recovered procedure bodies are kept;

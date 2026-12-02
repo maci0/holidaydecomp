@@ -273,7 +273,7 @@ implementation
 
 uses ENDE, ABRECHNE, BAUMENU, AUKTION, SABOTAGE, GFX, INFOBOXU, KOMPASS, LADEN, DATMENU, HIGHSCOR,
   WASNUN, PAUSE, HELP, MONITOR, DARSTELL, SCHLUSS, GELDMENU, SEG15, UBERMENU, ANIM, EREIGN, SOUND,
-  MAP, UEBERMAP, DataVal, WinProcs, WinTypes;
+  MAP, UEMAP2, DataVal, WinProcs, WinTypes;
 
 procedure TBase32C0.InitBase32C0;
 begin
@@ -511,13 +511,13 @@ procedure Proc4_0787(A0, A1: Integer; A2: Pointer);
 type
   PState0787 = ^TState4;
 begin
-  UEBERMAP.Proc23_1485(UEBERMAP.POver23(MAP.G723A)^);
+  UEMAP2.Proc23_1485(UEMAP2.POver23(MAP.G723A)^);
   MAP.I5530 := A0 - 10;
   MAP.I5532 := A1;
   Proc4_074D(PState0787(A2)^);
   Proc4_05A7(PState0787(A2)^);
   DARSTELL.RenderFullMapView;
-  UEBERMAP.Proc23_1349(UEBERMAP.POver23(MAP.G723A)^);
+  UEMAP2.Proc23_1349(UEMAP2.POver23(MAP.G723A)^);
   TControl(PObj18C(MAP.G723A)^.F18C).Refresh;
 end;
 
@@ -647,9 +647,9 @@ begin
   Proc4_0C8B(@A1);
   A1.W1C0 := T;
   Proc4_0BF4(A1);
-  Proc23_1485(UEBERMAP.POver23(MAP.G723A)^);
+  Proc23_1485(UEMAP2.POver23(MAP.G723A)^);
   Proc4_07DC(0, Diff, A1);
-  Proc23_1349(UEBERMAP.POver23(MAP.G723A)^);
+  Proc23_1349(UEMAP2.POver23(MAP.G723A)^);
   TControl(@Byte(PObj18C(MAP.G723A)^.F18C^)).Refresh;
 end;
 
@@ -870,9 +870,9 @@ begin
   Proc4_1413(@A1);
   A1.W1C6 := T;
   Proc4_137C(A1);
-  Proc23_1485(UEBERMAP.POver23(MAP.G723A)^);
+  Proc23_1485(UEMAP2.POver23(MAP.G723A)^);
   Proc4_07DC(Diff, 0, A1);
-  Proc23_1349(UEBERMAP.POver23(MAP.G723A)^);
+  Proc23_1349(UEMAP2.POver23(MAP.G723A)^);
   TControl(@Byte(PObj18C(MAP.G723A)^.F18C^)).Refresh;
 end;
 
@@ -1078,10 +1078,10 @@ begin
     PInteger1984(@UnrecoveredState[$1A])^ := TControl(MAP.P6532).Left + Hauptbild.Left + Hauptbild.Width div 2;
     PInteger1984(@UnrecoveredState[$1C])^ := TControl(MAP.P6532).Top + Hauptbild.Top + Hauptbild.Height div 2;
     WinProcs.GetCursorPos(Cursor);
-    UEBERMAP.Proc23_1485(UEBERMAP.POver23(MAP.G723A)^);
+    UEMAP2.Proc23_1485(UEMAP2.POver23(MAP.G723A)^);
     Proc4_07DC((-PInteger1984(@UnrecoveredState[$1A])^ + Cursor.X) div 32,
       (-PInteger1984(@UnrecoveredState[$1C])^ + Cursor.Y) div 18, PState1984(Self)^);
-    UEBERMAP.Proc23_1349(UEBERMAP.POver23(MAP.G723A)^);
+    UEMAP2.Proc23_1349(UEMAP2.POver23(MAP.G723A)^);
     TControl(PObj18C(MAP.G723A)^.F18C).Refresh;
     Proc4_05A7(PState1984(Self)^);
   end
@@ -1305,7 +1305,7 @@ type
     Prefix: array[0..$187] of Byte;
     Image: TImage;
     Gap: array[0..$81] of Byte;
-    Rects: UEBERMAP.PGrid8;
+    Rects: UEMAP2.PGrid8;
     Busy: Byte;
     Mode: ShortInt;
   end;
@@ -1370,9 +1370,9 @@ begin
     begin
       WinProcs.GetCursorPos(Cursor);
       for K := 16 to 20 do
-        if UEBERMAP.Proc23_02E9(Cursor.X - (Image.Left + TControl(@Prefix[0]).Left),
+        if UEMAP2.Proc23_02E9(Cursor.X - (Image.Left + TControl(@Prefix[0]).Left),
             Cursor.Y - (TControl(@Prefix[0]).Top + Image.Top),
-            K, UEBERMAP.POver23(@Prefix[0])^) <> 0 then
+            K, UEMAP2.POver23(@Prefix[0])^) <> 0 then
         begin
           HELP.Proc8_3DC7(Integer(Rects^[Mode, K].W0)
               + Image.Left + TControl(@Prefix[0]).Left,
@@ -1675,9 +1675,9 @@ type
 begin
   if Self.UnrecoveredState[$24F] = 0 then
   begin
-    UEBERMAP.Proc23_1485(UEBERMAP.POver23(MAP.G723A)^);
+    UEMAP2.Proc23_1485(UEMAP2.POver23(MAP.G723A)^);
     Proc4_07DC(A0, A1, PState2D4C(Self)^);
-    UEBERMAP.Proc23_1349(UEBERMAP.POver23(MAP.G723A)^);
+    UEMAP2.Proc23_1349(UEMAP2.POver23(MAP.G723A)^);
     TControl(PObj18C(MAP.G723A)^.F18C).Refresh;
     Proc4_05A7(PState2D4C(Self)^);
   end;

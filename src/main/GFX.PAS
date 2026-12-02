@@ -265,7 +265,7 @@ implementation
 
 uses CREDIT, STATEIO, BACKGROU, DUMMY, ABRECHNE, BAUMENU, SCHIRM, ENDE, AUKTION, SABOTAGE,
   INFOBOXU, KOMPASS, LADEN, DATMENU, HIGHSCOR, WASNUN, PAUSE, HELP, MONITOR, DARSTELL, GELDMENU,
-  SEG15, ANIM, SOUND, BAUEN, MAP, UEBERMAP, SEG24, DataVal, OPTIONEN, WinProcs, WinTypes;
+  SEG15, ANIM, SOUND, BAUEN, MAP, UEMAP2, SEG24, DataVal, OPTIONEN, WinProcs, WinTypes;
 
 {$I-}
 { ADDRESS: MAIN 0x0006000d }
@@ -1051,7 +1051,7 @@ begin
       MAP.CoarseMapValues^[I, J] := Byte(MaxInt32(2,
         MinInt32(255, (MAP.CoarseMapValues^[I, J] * F + 50) div 100)));
     end;
-  UEBERMAP.RefreshOverviewMode2Area(Word(MaxInt32(0, A0 - A3)),
+  UEMAP2.RefreshOverviewMode2Area(Word(MaxInt32(0, A0 - A3)),
     Word(MaxInt32(0, A1 - A3)), Word(MinInt32(250, A0 + A3)),
     Word(MinInt32(250, A1 + A3)), @PByte6(MAP.G723A)^);
 end;
@@ -1704,7 +1704,7 @@ begin
   WASNUN.Proc8_376E(75, @PByte6(MAP.G71F2[15])^);
   BAUMENU.Proc3_2FA2(BAUMENU.TBuildHit3(MAP.P6516^));
   WASNUN.Proc8_376E(77, @PByte6(MAP.G71F2[15])^);
-  UEBERMAP.Proc23_4538(UEBERMAP.POver23(@PByte6(MAP.G723A)^)^);
+  UEMAP2.Proc23_4538(UEMAP2.POver23(@PByte6(MAP.G723A)^)^);
   WASNUN.Proc8_376E(80, @PByte6(MAP.G71F2[15])^);
   INFOBOXU.InitializeInfoBox(PByte6(MAP.P65FC)^);
   WASNUN.Proc8_376E(82, @PByte6(MAP.G71F2[15])^);
@@ -1789,7 +1789,7 @@ begin
   BAUEN.ReleaseBuildState;
   MONITOR.Proc9_249D;
   AUKTION.Proc5_24F1;
-  UEBERMAP.Proc23_4B29(UEBERMAP.TOver23(MAP.G723A^));
+  UEMAP2.Proc23_4B29(UEMAP2.TOver23(MAP.G723A^));
   INFOBOXU.Proc7_2302(TForm(@PByte6(MAP.P65FC)^));
   BAUMENU.Proc3_3814;
   GELDMENU.ReleaseFinanceWindowResources(GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);

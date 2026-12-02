@@ -18,7 +18,7 @@ TIMEOUT = tomllib.loads((ROOT / "rebrew-project.toml").read_text())["compiler"][
 @unittest.skipUnless(ORIGINAL.is_file() and shutil.which("docker"), "native image and Docker required")
 class OverviewGeometryTest(unittest.TestCase):
     def test_map_drag_and_logical_geometry(self):
-        source = (ROOT / "src/main/UEBERMAP.PAS").read_text()
+        source = (ROOT / "src/main/UEMAP2.PAS").read_text()
         records = []
         for name in ("TRec18C", "TOver23", "TOverState23", "TRec6532", "TGeometry23"):
             start = source.index("  " + name + " = packed record")

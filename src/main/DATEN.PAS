@@ -117,7 +117,7 @@ implementation
 
 uses BAUMENU, BACKGROU, DUMMY, ABRECHNE, SCHIRM, ENDE, AUKTION, SABOTAGE, GFX, INFOBOXU, KOMPASS,
   LADEN, DATMENU, HIGHSCOR, WASNUN, PAUSE, HELP, MONITOR, DARSTELL, START, OPTIONEN, SCHLUSS,
-  GELDMENU, SEG15, UBERMENU, ANIM, SOUND, MAP, UEBERMAP, DataVal;
+  GELDMENU, SEG15, UBERMENU, ANIM, SOUND, MAP, UEMAP2, DataVal;
 
 procedure Kick2_2;
 begin
@@ -514,7 +514,7 @@ begin
  MAP.G5510^[Y,X]:=
   MAP.G5510^[Y,X]*PTileScaleView(MAP.Sel10Board)^.Scale+8;
  DARSTELL.Proc10_21F9(Y,X,1,1);
- UEBERMAP.RefreshOverviewChangedArea(Y,X,1,1,@MAP.G723A^);
+ UEMAP2.RefreshOverviewChangedArea(Y,X,1,1,@MAP.G723A^);
 end;
 
 { ADDRESS: MAIN 0x000211cd }
@@ -529,7 +529,7 @@ begin
   MAP.MapTileMid^[A1, A0] := $24;
   MAP.G5510^[A1, A0] := Random(PUpper2(MAP.Sel10Board)^.W240);
   DARSTELL.Proc10_21F9(A1, A0, 1, 1);
-  UEBERMAP.RefreshOverviewChangedArea(A1, A0, 1, 1, @MAP.G723A^);
+  UEMAP2.RefreshOverviewChangedArea(A1, A0, 1, 1, @MAP.G723A^);
 end;
 
 { ADDRESS: MAIN 0x0002122f }
@@ -541,7 +541,7 @@ begin
   MAP.G5510^[XY.Lo, XY.Hi] := Random(1);
   MAP.G5514^[XY.Lo, XY.Hi] := 0;
   DARSTELL.Proc10_21F9(XY.Lo, XY.Hi, 1, 1);
-  UEBERMAP.RefreshOverviewPlacementArea(XY.Lo, XY.Hi, 1, 1, @MAP.G723A^);
+  UEMAP2.RefreshOverviewPlacementArea(XY.Lo, XY.Hi, 1, 1, @MAP.G723A^);
 end;
 
 { ADDRESS: MAIN 0x0002129e }
@@ -1196,14 +1196,14 @@ type
  PImage2=^TImage2;
 begin
   ANIM.Proc17_6C8B;
-  UEBERMAP.Proc23_1485(UEBERMAP.POver23(MAP.G723A)^);
+  UEMAP2.Proc23_1485(UEMAP2.POver23(MAP.G723A)^);
   DataVal.D007C := ShortInt(Orientation);
   SCHIRM.Proc4_074D(PMapState2(MAP.P6532)^);
   DataVal.D133E := 1;
   SCHIRM.Proc4_05A7(PMapState2(MAP.P6532)^);
   SCHIRM.RedrawMainMap(@PMapState2(MAP.P6532)^);
   ANIM.Proc17_7FB1;
-  UEBERMAP.Proc23_1349(UEBERMAP.POver23(MAP.G723A)^);
+  UEMAP2.Proc23_1349(UEMAP2.POver23(MAP.G723A)^);
   PImage2(MAP.G723A)^.Image.Refresh;
   if PState2(MAP.P6516)^.B1FE <> 0 then
     BAUMENU.Proc3_29F7(MAP.P6516^);
@@ -1269,7 +1269,7 @@ begin
  if DataVal.D005A[1]=0 then
   BACKGROU.THintergrund(MAP.P6456).MusikMediaPlayer.Close
  else BACKGROU.THintergrund(MAP.P6456).MusikMediaPlayer.Open;
- UEBERMAP.Proc23_3FAB(UEBERMAP.POver23(MAP.G723A)^);
+ UEMAP2.Proc23_3FAB(UEMAP2.POver23(MAP.G723A)^);
  if PBuild2(MAP.P6516)^.Active<>0 then
   BAUMENU.Proc3_2A17(BAUMENU.TBuildHit3(MAP.P6516^));
  if TControl(MAP.G6620).Height>0 then
@@ -1319,7 +1319,7 @@ begin
   BACKGROU.THintergrund(MAP.P6456).MusikMediaPlayer.Stop;
   BACKGROU.THintergrund(MAP.P6456).MusikMediaPlayer.Close;
  end;
- UEBERMAP.Proc23_3FAB(UEBERMAP.POver23(MAP.G723A)^);
+ UEMAP2.Proc23_3FAB(UEMAP2.POver23(MAP.G723A)^);
  if PBuild2(MAP.P6516)^.Active<>0 then
   BAUMENU.Proc3_2A17(BAUMENU.TBuildHit3(MAP.P6516^));
  if TControl(MAP.G6620).Height>0 then
@@ -1536,7 +1536,7 @@ begin
     2:OPTIONEN.TOptionenform(PPointer2(@MAP.Pad6ED4[8])^).CloseOptionsWindow;
     3:MONITOR.Proc9_077A;
     4:GELDMENU.Proc14_2BB4(@GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
-    5:UEBERMAP.Proc23_3F7F(UEBERMAP.POver23(MAP.G723A)^);
+    5:UEMAP2.Proc23_3F7F(UEMAP2.POver23(MAP.G723A)^);
     6:Proc2_2B60;
     7:Proc2_2B60;
     8:Proc2_2B60;
@@ -1578,7 +1578,7 @@ end;
 MONITOR.Proc9_12E9(MAP.W6638);
 end;
     4:GELDMENU.Proc14_2B11(0,GELDMENU.PRec300(MAP.G6F04)^);
-    5:UEBERMAP.ActivateOverviewWindow(UEBERMAP.POver23(MAP.G723A)^);
+    5:UEMAP2.ActivateOverviewWindow(UEMAP2.POver23(MAP.G723A)^);
     6:MAP.W6056:=6;
     7:MAP.W6056:=7;
     8:MAP.W6056:=8;

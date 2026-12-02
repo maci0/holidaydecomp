@@ -53,6 +53,6 @@ JOBS: dict[int, tuple[str, str]] = {
     20: ("SOUND.PAS", "the 42 sound commands"),
     21: ("BAUEN.PAS", "the building unit: placement, roads and the eleven kinds"),
     22: ("MAP.PAS", "the map unit: six maps, the board and the search"),
-    23: ("UEBERMAP.PAS", "the overview map"),
+    23: ("UEMAP2.PAS", "the overview map"),
     24: ("SEG24.PAS", "the shared formatting unit (name unrecoverable)"),
 }

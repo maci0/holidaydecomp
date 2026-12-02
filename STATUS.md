@@ -24,8 +24,8 @@ Historical probe results have not been promoted into per-function verified verdi
 
 Measured artifact: `dist/HOLIDAY.EXE` (stock W8LOSS output). Raw DCC output remains in `bin/main/HOLIDAY.EXE` for source checks.
 
-**665,775/672,992 bytes (98.93%)** overlap in exact 16-byte windows.
-Same-offset bytes: 93,665/672,992. Rebuild size: 672,912 bytes. Complete-file equality: **no**.
+**669,918/672,992 bytes (99.54%)** overlap in exact 16-byte windows.
+Same-offset bytes: 93,957/672,992. Rebuild size: 672,912 bytes. Complete-file equality: **no**.
 
 Matches can occur at different offsets. Source/input hashes and segment overlap are in [status.json](status.json).
 
@@ -68,7 +68,7 @@ Binary overlap includes library code, data and resources; it is **not a percenta
 | [SOUND.PAS](src/main/SOUND.PAS) | 35 | 2 |
 | [BAUEN.PAS](src/main/BAUEN.PAS) | 41 | 0 |
 | [MAP.PAS](src/main/MAP.PAS) | 64 | 0 |
-| [UEBERMAP.PAS](src/main/UEBERMAP.PAS) | 102 | 0 |
+| [UEMAP2.PAS](src/main/UEMAP2.PAS) | 102 | 0 |
 | [SEG24.PAS](src/main/SEG24.PAS) | 42 | 7 |
 | [HOLIDAY.DPR](src/main/HOLIDAY.DPR) | 1 | 0 |
 | [STATEIO.PAS](src/main/STATEIO.PAS) | 5 | 1 |

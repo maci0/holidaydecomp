@@ -25085,3 +25085,61 @@ through the gate. Failed exploratory audits, isolated candidates, canonical
 build logs, final strict-check output and fingerprints remain under
 .scratch/auction-unit-split/. The first documentation refresh ran before this
 finding's anchor existed; the completed documentation checks pass afterward.
+
+## Native overview unit order and idle timer case (2026-12-02)
+
+TUebersichtsmap2 retains the native unit identifier Uemap2. UEMAP2.PAS replaces
+the working UEBERMAP.PAS filename, preserving that observed spelling. Published
+callbacks and free procedures now interleave in native address order through
+the existing generator path. Callers, compiler fixtures, form links and 102
+function file bindings follow the new file. The locked metadata API preserves
+all other fields apart from update provenance. No Pascal verdict is promoted.
+
+The horizontal-scroll timer now retains its idle zero case alongside directions
+one through four. Without the explicit zero arm, Delphi emitted a conditional
+chain. The native body uses a five-entry jump table, including an idle entry
+that points to its return. Restoring that case recovers ten table bytes while
+shortening the code by four bytes, accounting for the six-byte difference in
+the first ordered candidate. This expresses observed control flow in Pascal;
+it adds no artificial roots, padding, inline assembly or binary patching.
+
+The stored segment has the native 21383 bytes and all 103 discovered procedure
+entries. Its 19071 non-call bytes agree literally, with 578 direct far calls
+checked separately against actual providers. Raw compiler output has one extra
+trailing zero omitted by stock packaging. The canonical compiler output matches
+the isolated candidate SHA-256
+aad544c6650503bfebe00c591d64c2bc5fc6042cc1aa0f5db206d1a3ae40afc5;
+stock W8LOSS output matches
+23817821d718d5aafd1de8cce70fd5c8d2dcff2fa5415681d3d56e12130f4d7c.
+Probes, maps, optimizer logs, file-binding snapshots and receipts remain under
+.scratch/overview-unit-order/.
+
+All twenty-five stored game segment payloads, indices 0 through 24, now agree
+literally: 427359 bytes including every direct-call operand. Their 569 on-disk
+relocation records, segment flags and minimum allocation sizes also agree
+literally. The regression retains fresh-map provider checks for all 10310 direct
+far calls alongside full unmasked payload and raw relocation-table comparisons.
+The former non-call subset was 386119 bytes; it is no longer the literal payload
+comparison boundary. The focused regression passes in 22.039 seconds.
+
+Window overlap is 669918/672992 (99.54%), with 93957 same-position bytes. The
+packaged file still has 672912 bytes and is not identical. Remaining literal
+differences occur in runtime-library segments 25, 26, 28, 29 and 30 and initialized
+data segment 34; segment 28 is 93 bytes shorter than the reference. This segment
+check does not establish full headers, resources or packaging equality. The
+Graphics provider, initialized-data bindings, complete-file and DLL equality,
+and live Windows behavior remain unproven.
+
+The initialized-data comparison finds 47 differing bytes, all in selector-chain
+links inside the 109 reconstructed VMTs. Resolving their complete 699 slots gives
+the same segment and offset targets in reference and packaged images. The
+existing shared-pool regression checks all slots against fresh compiler-map
+providers. This establishes their destinations separately from the still
+unequal raw chain encoding. data-differences.json and vmt-chain-receipt.json
+retain that investigation beside the build receipts.
+
+Final make check runs 465 tests in 269.649 seconds, with 464 passing and one
+existing skip. Ruff, metadata, status, forms and documentation checks pass.
+Lint reports zero errors and 101 warnings. All 160 recorded verification inputs
+stay unchanged through the gate. Full-check, literal-check, lint and input
+fingerprint receipts remain under .scratch/overview-unit-order/.

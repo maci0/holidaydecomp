@@ -132,7 +132,7 @@ implementation
 
 uses DARSTELL, STATEIO, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUMENU, SCHIRM, ENDE, AUKTION, SABOTAGE,
   GFX, INFOBOXU, KOMPASS, LADEN, DATMENU, HIGHSCOR, WASNUN, PAUSE, HELP, SCHLUSS, GELDMENU, SEG15,
-  UBERMENU, ANIM, SOUND, BAUEN, MAP, UEBERMAP, DataVal, SEG24, OBJEKT, WinProcs;
+  UBERMENU, ANIM, SOUND, BAUEN, MAP, UEMAP2, DataVal, SEG24, OBJEKT, WinProcs;
 
 function FieldAddr9(P: PFar9): Pointer;
 begin
@@ -1424,7 +1424,7 @@ begin
   SEG15.Proc15_34AD(@F);
   UBERMENU.Proc16_3C6D(F);
   ENDE.ReadStateHook(F);
-  UEBERMAP.ReadOverviewWindowState(F, UEBERMAP.TOver23(MAP.G723A^));
+  UEMAP2.ReadOverviewWindowState(F, UEMAP2.TOver23(MAP.G723A^));
   SOUND.Proc20_23C9(F);
   Close(F);
 end;
@@ -1468,7 +1468,7 @@ begin
   SEG15.Proc15_33E5(@F);
   UBERMENU.Proc16_3C3C(F);
   ENDE.WriteStateHook(F);
-  UEBERMAP.WriteOverviewWindowState(F, POver23(MAP.G723A)^);
+  UEMAP2.WriteOverviewWindowState(F, POver23(MAP.G723A)^);
   SOUND.Proc20_232F(F);
   Close(F);
 end;

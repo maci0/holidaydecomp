@@ -39,7 +39,7 @@ procedure Proc1_582F;
 implementation
 
 uses DATEN, GFX, INFOBOXU, KOMPASS, LADEN, DATMENU, HIGHSCOR, WASNUN, PAUSE, HELP, DARSTELL,
-  SCHLUSS, GELDMENU, SEG15, UBERMENU, ANIM, BAUEN, MAP, UEBERMAP, DataVal;
+  SCHLUSS, GELDMENU, SEG15, UBERMENU, ANIM, BAUEN, MAP, UEMAP2, DataVal;
 
 {$F-}
 { ADDRESS: MAIN 0x00010002 }
@@ -1353,7 +1353,7 @@ begin
               G5518^[G.J,G.K]:=G.CountA;
           if G.Changed then
           begin
-            UEBERMAP.RefreshOverviewMode4Area(NX,NY,PDescs1(Sel10Board)^[N00].Width+NX-1,
+            UEMAP2.RefreshOverviewMode4Area(NX,NY,PDescs1(Sel10Board)^[N00].Width+NX-1,
               PDescs1(Sel10Board)^[N00].Height+NY-1,@PViewport1(G723A)^);
             if DataVal.Pair0058[1]<>0 then
               DARSTELL.Proc10_264D(NX,NY,PDescs1(Sel10Board)^[N00].Width+NX-1,
@@ -1700,7 +1700,7 @@ begin
               G5518^[G.J,G.K]:=G.CountA;
           if G.Changed then
           begin
-            UEBERMAP.RefreshOverviewMode4Area(NX,NY,PDescs1(Sel10Board)^[N00].Width+NX-1,
+            UEMAP2.RefreshOverviewMode4Area(NX,NY,PDescs1(Sel10Board)^[N00].Width+NX-1,
               PDescs1(Sel10Board)^[N00].Height+NY-1,@PViewport1(G723A)^);
             if DataVal.Pair0058[1]<>0 then
               DARSTELL.Proc10_264D(NX,NY,PDescs1(Sel10Board)^[N00].Width+NX-1,

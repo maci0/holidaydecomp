@@ -47,7 +47,7 @@ class SyntheticCallersNotExecutedTest(unittest.TestCase):
             self.assertNotIn(call, out)
 
     def test_unit_source_has_no_callers_init_and_keeps_bodies(self) -> None:
-        src = gen_tree.unit_source("UEBERMAP", 23, 0, (), "evidence", ["Classes"], [])
+        src = gen_tree.unit_source("UEMAP2", 23, 0, (), "evidence", ["Classes"], [])
         self.assertNotIn("CallersInit23;", src)
         self.assertNotIn("procedure CallersInit23", src)
         # recovered free bodies still present (declarations, not the init tail)

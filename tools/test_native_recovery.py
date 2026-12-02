@@ -1024,13 +1024,14 @@ class NativeRecoveryTest(unittest.TestCase):
         sdk_units = {25: 'MPLAYER', 26: 'BUTTONS', 27: 'EXTCTRLS', 28: 'GRAPHICS',
                      29: 'CONTROLS', 30: 'FORMS', 31: 'CLASSES', 32: 'SYSUTILS', 33: 'SYSTEM'}
         checked_calls = 0
-        for segment in (*range(23), 24):
+        native_relocations = decompile.relocation_records(native)
+        checked_relocations = 0
+        for segment in range(25):
             with self.subTest(segment=segment):
                 reference, actual = native.segments[segment].data, packaged.segments[segment].data
                 self.assertEqual(len(actual), len(reference))
                 self.assertEqual([f.offset for f in decompile.discover(packaged.segments[segment])],
                                  [f.offset for f in decompile.discover(native.segments[segment])])
-                fields = set()
                 for (owner, site), target in calls[0].items():
                     if owner != segment:
                         continue
@@ -1044,11 +1045,21 @@ class NativeRecoveryTest(unittest.TestCase):
                         row = metadata['MAIN', target[0] * 65536 + target[1]]
                         expected = symbols[Path(row['file']).stem.upper() + '.' + row['symbol']]
                     self.assertEqual(calls[2][owner, site], expected, (segment, hex(site), target))
-                    fields.update(range(site + 1, site + 5))
                     checked_calls += 1
-                self.assertEqual(bytes(v for at, v in enumerate(actual) if at not in fields),
-                                 bytes(v for at, v in enumerate(reference) if at not in fields))
-        self.assertEqual(checked_calls, 9732)
+                self.assertEqual(actual, reference)
+                count = sum(row[0] == segment for row in native_relocations)
+                tables, properties = [], []
+                for image in (native, packaged):
+                    record = image.native.segment_records[segment]
+                    properties.append((record.length, record.min_allocation, record.flags))
+                    start = record.file_offset + record.length
+                    tables.append(image.data[start:start + 2 + 8 * count])
+                self.assertEqual(properties[0], properties[1])
+                self.assertEqual(int.from_bytes(tables[0][:2], 'little'), count)
+                self.assertEqual(tables[0], tables[1])
+                checked_relocations += count
+        self.assertEqual(checked_calls, 10310)
+        self.assertEqual(checked_relocations, 569)
         for unit, identifier, start in (('INFOBOXU', 'Infoboxu', 2),
                                          ('KOMPASS', 'Kompass', 0x28BF),
                                          ('LADEN', 'Laden', 0x3578)):
@@ -1060,6 +1071,11 @@ class NativeRecoveryTest(unittest.TestCase):
         for unit, identifier, start in (('AUKTION', 'Auktion', 2), ('SABOTAGE', 'Sabotage', 0x2900)):
             self.assertTrue((ROOT / f'src/main/{unit}.PAS').read_text().startswith('unit ' + identifier + ';'))
             self.assertEqual(symbols[unit + '.$CODE'], (5, start))
+        self.assertTrue((ROOT / 'src/main/UEMAP2.PAS').read_text().startswith('unit Uemap2;'))
+        self.assertEqual(symbols['UEMAP2.$CODE'], (23, 2))
+        self.assertEqual(len(decompile.discover(native.segments[23])), 103)
+        self.assertEqual(len(raw.segments[23].data), 21384)
+        self.assertEqual(raw.segments[23].data[-1], 0)
         self.assertEqual(len(decompile.discover(native.segments[5])), 56)
         self.assertEqual(len(raw.segments[5].data), 15944)
         self.assertEqual(raw.segments[5].data[-1], 0)
@@ -6703,7 +6719,7 @@ class NativeRecoveryTest(unittest.TestCase):
         import collections
         import decompile
         symbols, _ = _linked_symbols()
-        owner = symbols['UEBERMAP.Proc23_1684'][0]
+        owner = symbols['UEMAP2.Proc23_1684'][0]
         expected = {0x17C: 4, 0x180: 2, 0x184: 5, 0x188: 8, 0x18C: 15}
         for image, segment in ((_image(), 23), (decompile.Image(REBUILT), owner)):
             receivers = collections.Counter()
@@ -6715,13 +6731,13 @@ class NativeRecoveryTest(unittest.TestCase):
                 self.assertEqual(packet[-2:], bytes.fromhex('0657'))
                 receivers[int.from_bytes(packet[3:5], 'little')] += 1
             self.assertEqual(dict(receivers), expected)
-        self.assertNotRegex((ROOT / 'src/main/UEBERMAP.PAS').read_text(), r'\bFar22C6\b')
+        self.assertNotRegex((ROOT / 'src/main/UEMAP2.PAS').read_text(), r'\bFar22C6\b')
 
     def test_overview_canvas_getters_preserve_native_providers_and_result_packets(self) -> None:
         import collections
         import decompile
         symbols, _ = _linked_symbols()
-        owner = symbols['UEBERMAP.Proc23_1684'][0]
+        owner = symbols['UEMAP2.Proc23_1684'][0]
         expected = {(27, 0x0E60): 17, (28, 0x56AC): 19, (28, 0x1F2E): 36}
         for image, segment in ((_image(), 23), (decompile.Image(REBUILT), owner)):
             providers = collections.Counter()
@@ -6733,7 +6749,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     self.assertEqual(image.segments[source].at(site - 6, 6),
                                      bytes.fromhex('89c78ec20657'))
             self.assertEqual(dict(providers), expected)
-        self.assertNotRegex((ROOT / 'src/main/UEBERMAP.PAS').read_text(),
+        self.assertNotRegex((ROOT / 'src/main/UEMAP2.PAS').read_text(),
                             r'\bFar(?:E60|1F2E|56AC|206A|2ACE|2DD3|31C8|3B41)\b')
 
     def test_ui_actions_preserve_complete_bodies_and_receiver_abi(self) -> None:
@@ -6797,20 +6813,20 @@ class NativeRecoveryTest(unittest.TestCase):
         menu_owner = symbols['UBERMENU.InitializeMenu'][0]
         symbols.update({'UBERMENU.Tumenuform.' + name: (menu_owner, entry)
                         for name, entry in decompile.published_methods(rebuilt.segments[menu_owner], 'Tumenuform')})
-        overview_owner = symbols['UEBERMAP.Proc23_1684'][0]
-        symbols.update({'UEBERMAP.TUebersichtsmap2.' + name: (overview_owner, entry)
+        overview_owner = symbols['UEMAP2.Proc23_1684'][0]
+        symbols.update({'UEMAP2.TUebersichtsmap2.' + name: (overview_owner, entry)
                         for name, entry in decompile.published_methods(rebuilt.segments[overview_owner], 'TUebersichtsmap2')})
         cases = (
                  (6, 0x23D3, 1413, 463, 'GFX.DrawBitmapText', []),
-                 (23, 0x29A2, 1119, 398, 'UEBERMAP.TUebersichtsmap2.MenubildMouseDown', []),
-                 (23, 0x1504, 48, 19, 'UEBERMAP.RefreshOverviewMapArea', []),
-                 (23, 0x1534, 48, 19, 'UEBERMAP.RefreshOverviewMode4Area', []),
-                 (23, 0x1564, 48, 19, 'UEBERMAP.RefreshOverviewPlacementArea', []),
-                 (23, 0x1594, 48, 19, 'UEBERMAP.RefreshOverviewRemovalArea', []),
-                 (23, 0x15C4, 48, 19, 'UEBERMAP.RefreshOverviewMode2Area', []),
-                 (23, 0x15F4, 48, 19, 'UEBERMAP.RefreshOverviewRouteArea', []),
-                 (23, 0x1624, 48, 19, 'UEBERMAP.RefreshOverviewChangedArea', []),
-                 (23, 0x1654, 48, 19, 'UEBERMAP.RefreshOverviewModes1To4Area', []),
+                 (23, 0x29A2, 1119, 398, 'UEMAP2.TUebersichtsmap2.MenubildMouseDown', []),
+                 (23, 0x1504, 48, 19, 'UEMAP2.RefreshOverviewMapArea', []),
+                 (23, 0x1534, 48, 19, 'UEMAP2.RefreshOverviewMode4Area', []),
+                 (23, 0x1564, 48, 19, 'UEMAP2.RefreshOverviewPlacementArea', []),
+                 (23, 0x1594, 48, 19, 'UEMAP2.RefreshOverviewRemovalArea', []),
+                 (23, 0x15C4, 48, 19, 'UEMAP2.RefreshOverviewMode2Area', []),
+                 (23, 0x15F4, 48, 19, 'UEMAP2.RefreshOverviewRouteArea', []),
+                 (23, 0x1624, 48, 19, 'UEMAP2.RefreshOverviewChangedArea', []),
+                 (23, 0x1654, 48, 19, 'UEMAP2.RefreshOverviewModes1To4Area', []),
                  (18, 0x155B, 731, 236, 'EREIGN.RenderConstructionPreview', []),
                  (4, 0x050B, 18, 8, 'SCHIRM.HideMainInfoBox', []),
                  (4, 0x067C, 27, 12, 'SCHIRM.RestoreMapScrollbarBackgrounds', []),
@@ -6893,12 +6909,12 @@ class NativeRecoveryTest(unittest.TestCase):
                  (19, 0x0A14, 719, 210, 'OBJEKT.UpdateActorNegativeXOffsets', []),
                  (13, 0x0288, 1783, 688, 'SCHLUSS.LoadEndingText', ['Schluss.txt'] + [' '] * 6),
                  (13, 0x023A, 48, 18, 'SCHLUSS.SkipEndingTextLines', []),
-                 (23, 0x4079, 282, 107, 'UEBERMAP.ActivateOverviewWindow', []),
+                 (23, 0x4079, 282, 107, 'UEMAP2.ActivateOverviewWindow', []),
                  (7, 0x30B7, 152, 53, 'KOMPASS.ReleaseCompassWindowResources', []),
                  (4, 0x2909, 532, 256, 'SCHIRM.WriteMainWindowState', []),
                  (4, 0x2B1D, 532, 256, 'SCHIRM.ReadMainWindowState', []),
-                 (23, 0x4E34, 682, 328, 'UEBERMAP.WriteOverviewWindowState', []),
-                 (23, 0x50DE, 682, 328, 'UEBERMAP.ReadOverviewWindowState', []),
+                 (23, 0x4E34, 682, 328, 'UEMAP2.WriteOverviewWindowState', []),
+                 (23, 0x50DE, 682, 328, 'UEMAP2.ReadOverviewWindowState', []),
                  (11, 0x02CF, 2478, 811, 'START.TStartScenarioModeButton.Activate', ['startsze.bmp', 'start1.bmp']),
                  (11, 0x1A30, 1161, 367, 'START.ShowStartWindow', []),
                  (18, 0x0014, 4667, 1453, 'EREIGN.UpdateConstructionPreview', []),
@@ -7071,7 +7087,7 @@ class NativeRecoveryTest(unittest.TestCase):
                                       if f.offset == entry), size)
                 reference = native.segments[segment].at(offset, size)
                 if len(reference) != size:
-                    self.assertIn(name, ('GELDMENU.ReadFinanceWindowState', 'UEBERMAP.ReadOverviewWindowState', 'SCHLUSS.WriteRegionState'))
+                    self.assertIn(name, ('GELDMENU.ReadFinanceWindowState', 'UEMAP2.ReadOverviewWindowState', 'SCHLUSS.WriteRegionState'))
                     source = native.segments[segment]
                     self.assertEqual((len(reference), source.alloc - offset), (size - 1, size))
                     self.assertEqual(native.native.segment_records[segment].min_allocation, offset + size)
@@ -7250,7 +7266,7 @@ class NativeRecoveryTest(unittest.TestCase):
             self.assertNotIn(obsolete, symbols)
         for caller_name, target_name, native_segment, native_site, data_name, native_data in (
                 ('GFX.ReleaseGameSession', 'KOMPASS.ReleaseCompassWindowResources', 6, 0x3A0B, 'G6620', 0x6620),
-                ('DATEN.Proc2_2C8B', 'UEBERMAP.ActivateOverviewWindow', 2, 0x2E6D, 'G723A', 0x723A)):
+                ('DATEN.Proc2_2C8B', 'UEMAP2.ActivateOverviewWindow', 2, 0x2E6D, 'G723A', 0x723A)):
             with self.subTest(caller=caller_name):
                 caller_owner, caller_entry = symbols[caller_name]
                 caller = next(f for f in decompile.discover(rebuilt.segments[caller_owner])
@@ -7283,7 +7299,7 @@ class NativeRecoveryTest(unittest.TestCase):
         fields = _data_operand_bytes(inputs)
         self.assertEqual(bytes(v for i, v in enumerate(packets[1]) if i not in fields),
                          bytes(v for i, v in enumerate(packets[0]) if i not in fields))
-        for obsolete in ('KOMPASS.Far56CE', 'KOMPASS.Far20C4', 'UEBERMAP.Far201C', 'UEBERMAP.Far17E1', 'ANIM.Far68B9', 'ANIM.Far68F9'):
+        for obsolete in ('KOMPASS.Far56CE', 'KOMPASS.Far20C4', 'UEMAP2.Far201C', 'UEMAP2.Far17E1', 'ANIM.Far68B9', 'ANIM.Far68F9'):
             self.assertNotIn(obsolete, symbols)
         highscor_owner = symbols['HELP.Proc8_3DC7'][0]
         date_methods = dict(decompile.published_methods(rebuilt.segments[highscor_owner], 'TDateimenue'))

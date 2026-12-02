@@ -16,7 +16,7 @@ COMPILER_TIMEOUT = tomllib.loads((ROOT / "rebrew-project.toml").read_text())["co
 @unittest.skipUnless(ORIGINAL.is_file() and shutil.which("docker"), "native image and Docker required")
 class OverviewTimerTest(unittest.TestCase):
     def test_complete_timer_family(self):
-        source = (ROOT / "src/main/UEBERMAP.PAS").read_text()
+        source = (ROOT / "src/main/UEMAP2.PAS").read_text()
         start = source.index("  TUebersichtsmap2 = class(TForm)")
         form = source[start:source.index("\n  private", start)] + "\n  end;\n"
         original = decompile.Image(ORIGINAL)

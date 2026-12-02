@@ -90,7 +90,7 @@ class TestProject(unittest.TestCase):
         self.assertEqual(close["note"], "Source body: candidate; not a byte-match verdict.")
         # Bound event methods own these VAs (23:2dd3 lies inside 23:29a2); no placeholder copy remains.
         duplicates = {"BAUMENU": "0208 0461 2C71 2D12 3175 3290",
-                      "UEBERMAP": "1C74 222B 2421 29A2 2DD3 2E01 37F5 3AAB 3AC3 3C9B 3D2B 4C95"}
+                      "UEMAP2": "1C74 222B 2421 29A2 2DD3 2E01 37F5 3AAB 3AC3 3C9B 3D2B 4C95"}
         for unit, offsets in duplicates.items():
             source = (ROOT / f"src/main/{unit}.PAS").read_text()
             segment = 3 if unit == "BAUMENU" else 23

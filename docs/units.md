@@ -40,7 +40,7 @@ Segment membership and form RTTI are evidence; filenames and subsystem labels re
 | 20 | [SOUND.PAS](../src/main/SOUND.PAS) | logic-only | the 42 sound commands |
 | 21 | [BAUEN.PAS](../src/main/BAUEN.PAS) | logic-only | the building unit: placement, roads and the eleven kinds |
 | 22 | [MAP.PAS](../src/main/MAP.PAS) | logic-only | the map unit: six maps, the board and the search |
-| 23 | [UEBERMAP.PAS](../src/main/UEBERMAP.PAS) | `TUebersichtsmap2` | the overview map |
+| 23 | [UEMAP2.PAS](../src/main/UEMAP2.PAS) | `TUebersichtsmap2` | the overview map |
 | 24 | [SEG24.PAS](../src/main/SEG24.PAS) | logic-only | the shared formatting unit (name unrecoverable) |
 
 ## Build support

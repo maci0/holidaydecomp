@@ -16,7 +16,7 @@ TIMEOUT = tomllib.loads((ROOT / "rebrew-project.toml").read_text())["compiler"][
 @unittest.skipUnless(ORIGINAL.is_file() and shutil.which("docker"), "native image and Docker required")
 class OverviewStateTest(unittest.TestCase):
     def test_complete_reader_and_runtime(self):
-        source = (ROOT / "src/main/UEBERMAP.PAS").read_text()
+        source = (ROOT / "src/main/UEMAP2.PAS").read_text()
         start = source.index("  TOver23 = packed record")
         record = source[start:source.index("\n  end;", start) + 7]
         start = source.index("procedure ReadOverviewWindowState(", source.index("\nimplementation\n"))

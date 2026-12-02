@@ -16,7 +16,7 @@ TIMEOUT = tomllib.loads((ROOT / "rebrew-project.toml").read_text())["compiler"][
 @unittest.skipUnless(ORIGINAL.is_file() and shutil.which("docker"), "native image and Docker required")
 class OverviewFilesTest(unittest.TestCase):
     def test_complete_loader_and_paths(self):
-        self._check_loader("UEBERMAP", "Proc23_41AD", "TOver23", 23, 0x41AD, 715, 41, 13, b"Uebermap")
+        self._check_loader("UEMAP2", "Proc23_41AD", "TOver23", 23, 0x41AD, 715, 41, 13, b"Uebermap")
 
     def test_build_menu_loader_and_paths(self):
         self._check_loader("BAUMENU", "Proc3_080F", "TBuildHit3", 3, 0x080F, 907, 46, 15, b"Baumenu")
