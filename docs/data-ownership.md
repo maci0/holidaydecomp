@@ -74,7 +74,7 @@ Do not replace pointer semantics with two unrelated words solely because cleanup
 
 DCC writes a 64-byte DGROUP header, then the typed constants in reverse unit-initialization order (program first, System last), checked with a four-unit toy program. The original's game constants therefore fill [0x0040, 0x3E6A) and the stock units' [0x3E6A, 0x4A82): the rebuilt 3,096-byte library block equals that range outside pointer slots. DATAVAL emits only the game range (`GAME_DATA_START`, `GAME_DATA_END`); the header and library bytes come from DCC and the linked units. Without the implementation dependency below, the game units' initialized constants precede DataVal and displace its pool.
 
-DataVal imports the recovered owner types through their interfaces; their implementation sections may refer back to the shared pool. GFX now follows that pattern instead of importing DataVal in its interface. This is a reconstruction layout constraint; original unit ownership remains unresolved. DataVal has no executable initialization section. MENU’s row colors at DS:337C are a local four-byte view into Data3200, replacing a duplicate pair; two direct formatter calls also remove eight initialized pointer bytes. Direct calls in ABRECHNE’s score-submission and expiry routines remove another five initialized adapters (20 bytes). ABRECHNE’s phase routine now calls its six exported accounting/category providers directly, removing 24 initialized bytes; SEG15’s category update routines no longer assign stack function-pointer adapters. KOMPASS also uses direct money, ratio and byte-category exports, eliminating three more initialized pointers (12 bytes). EREIGN now calls seven exported native providers directly instead of storing eight initialized function-pointer adapters, removing 32 bytes; its height reader keeps the signed result interpretation and its sound reader passes the existing packed coordinate field. The game range occupies its native offsets. Main-window VMTs at DS:150A, 152A and 154E use typed constants with relocated procedure pointers; DATWIN constructors use zero-storage aliases instead of allocating local copies. These aliases remove 104 duplicate bytes. The latest verified excess is 16 initialized bytes, described in the native calendar, credit and progress table section below. The pool check compares every other byte directly and checks all three complete headers and all 20 slot providers independently of function-window overlap. Raw relocation encoding still differs.
+DataVal imports the recovered owner types through their interfaces; their implementation sections may refer back to the shared pool. GFX now follows that pattern instead of importing DataVal in its interface. This is a reconstruction layout constraint; original unit ownership remains unresolved. DataVal has no executable initialization section. MENU’s row colors at DS:337C are a local four-byte view into Data3200, replacing a duplicate pair; two direct formatter calls also remove eight initialized pointer bytes. Direct calls in ABRECHNE’s score-submission and expiry routines remove another five initialized adapters (20 bytes). ABRECHNE’s phase routine now calls its six exported accounting/category providers directly, removing 24 initialized bytes; SEG15’s category update routines no longer assign stack function-pointer adapters. KOMPASS also uses direct money, ratio and byte-category exports, eliminating three more initialized pointers (12 bytes). EREIGN now calls seven exported native providers directly instead of storing eight initialized function-pointer adapters, removing 32 bytes; its height reader keeps the signed result interpretation and its sound reader passes the existing packed coordinate field. The game range occupies its native offsets. Main-window VMTs at DS:150A, 152A and 154E use typed constants with relocated procedure pointers; DATWIN constructors use zero-storage aliases instead of allocating local copies. These aliases remove 104 duplicate bytes. The native calendar, credit and progress table section records an intermediate 16-byte excess; the current initialized extent is native, as described below. The pool check compares every other byte directly and checks all three complete headers and all 20 slot providers independently of function-window overlap. Raw relocation encoding still differs.
 
 A cell that DataVal already holds is therefore declared by its reader as a view, `absolute DataVal.Cell<offset>` ([gen_data.py](../tools/gen_data.py) `UNIT_VIEWS`), never as a second typed constant: GFX `NameMap6` at 0x134C (also read by DATEN `2:2493` through `[di+0x134C]`), EREIGN `SpawnOffsets18` at 0x34B0 and `EventSites18` at 0x36A0. Each offset is the unique match of the table's bytes in the original's expanded DGROUP. OBJEKT `G3CF4` (0x3CF4, read by MAP), SOUND `W3DCE` (0x3DCE) and `Pad3E24` (0x3E24, the `Loaded` flags) are views too; they were BSS variables named after these initialized cells.
 
@@ -347,3 +347,33 @@ backed by the existing 18-byte Data3200_L008E literal. The finance caption
 reader uses this view directly. Its former broad alias over Data3200 could
 let the linker discard the later literal after converting the following
 menu table. No storage or retention-only runtime call is added.
+
+
+## Remaining selector-chain serialization
+
+Both reference and current stock-packaged build contain 19074 initialized
+logical data bytes. Exactly 47 bytes differ, all inside the two-byte links of internal selector
+relocation chains. All 15 selector chains address the same sites and resolve
+those sites to the same target segments. Only the ordering of the chains for
+one-based target segments 3 and 25 differs; those chains contain 254 and 338
+sites respectively. This is stronger than masking every pointer slot, but it
+still does not establish literal data or relocation-table equality.
+
+The native VMT chain groups follow the code-unit order of their control
+implementations; the shared DataVal allocation follows physical table order. Reordering its
+imports leaves the build unchanged. Moving all VMT type definitions ahead of
+its constants changes allocations and breaks code operands. A bounded probe
+moving the trailing allocation and its two VMTs into Credit instead moves that
+270-byte block to DS:0040 and the original data prefix to DS:014E. Removing
+Credit's direct DataVal dependency does not change that result. Neither probe
+is promoted: all but one game code payload then differ.
+
+The initialized-data integration check now requires every packaged data byte
+difference to be inside an internal selector-chain link, with all 831
+site-to-segment bindings identical and no more than the current 47 differing
+bytes. The raw linker output still uses far-pointer fixups before stock
+W8LOSS conversion; it is not checked as if it already contained selector chains.
+Local input hashes,
+chain-site comparisons and rejected build receipts remain under
+`.scratch/vmt-chain-order/`. Source ownership and initialization dependencies
+remain under investigation; postlink chain rewriting is not a source reproduction.

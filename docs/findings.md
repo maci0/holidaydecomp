@@ -25205,3 +25205,55 @@ per-function verdict is claimed. A Developer 2 CD candidate is being retained
 as Delphi2Developer.iso under .scratch/sdk-german/; its complete checksum and
 Win16 source inventory remain pending. Its archive metadata is retained beside
 it so the download can be verified before its contents are used.
+
+## Verified stock-provider media inventory (2026-12-02)
+
+The Developer 2 CD inventory above is now complete. The
+[archived ISO](https://archive.org/details/borlanddelphi20_8802) contains
+368594944 bytes, matches published SHA-1
+4fe95e9e7244c59a9374357e0af017f28f360203, and has SHA-256
+3f0eac00f92e1a487746c35ead998563d475d29fbc27c22d5773118a7839d8b4.
+Its complete 4136-file inventory and all 141 Win16 Quantum package listings
+were checked. The Win16 GRAPHICS.DCU is the same 74064-byte stock unit already
+identified above. GRAPHICS.PAS belongs to the Delphi 2 Win32 source tree;
+no Win16 implementation source was found. Cached range reads and preview
+extractions were also checked against the complete image.
+
+The [Client/Server Suite 2.0 archive](https://winworldpc.com/download/c3b92ae2-80ba-c396-0bc3-8711c3a5efbf)
+contains 54768227 bytes and matches its published SHA-512. Its DATA.Z is an
+InstallShield 3 archive. The existing
+[unshieldv3 0.2.2 extractor](https://github.com/wfr/unshieldv3/releases/tag/v0.2.2),
+pinned at commit 6cbfc4ba2532287c2853ffb6e55a5a4245e85afe, builds locally
+in ignored research storage and lists the complete archive. It includes
+Delphi 2 RTL/VCL source under DELPHI32, but no Win16 Graphics source or
+Delphi 1 library tree. This particular distribution is not a new Win16 provider.
+The outer archive, source pin, build log and complete inventory remain local
+under .scratch/sdk-german/.
+
+Stock library code remains outside the reversing scope. These inventories
+identify and rule out providers without changing the compiler pins, modifying
+SDK binaries or substituting a different runtime. The supplied game directory
+and exact Microsoft WaveMix providers are recorded in the
+[game binary inventory](game-binaries.md). Remaining game-data serialization
+and the rejected ownership probes are recorded in
+[data ownership](data-ownership.md#remaining-selector-chain-serialization).
+
+A range-only inventory of
+[The Arsenal Files 5, disc 1](https://archive.org/details/The_Arsenal_Files_5_Disc_1_Arsenal_Computer)
+finds VCLPATCH.ZIP, DELPATCH.ZIP and DELCSPAT.ZIP under PRG_GEN. The VCL
+archive contains VCLRTL.RTP, PATCH.EXE, README.TXT and catalog additions;
+it is a delta patch, not a replacement source tree. Borland's README lists
+source files modified by Update Patch 1, including Forms and StdCtrls, but
+not Graphics. It requires an existing installed VCL/RTL source product.
+README.TXT and README.VCL agree between the separate VCL and Client/Server
+packages. No updater was executed and no SDK files were patched. The full
+655044608-byte ISO has not been downloaded or checksum-verified; preview
+files, range receipts, archive listings and the readme remain local under
+.scratch/sdk-german/. This preview does not establish a matching provider.
+
+The strengthened initialized-data check passes in the full 465-test run
+(427.779 seconds, 464 passing and one existing skip). Ruff, metadata,
+status, forms and documentation checks also pass. The raw and packaged
+executable hashes remain unchanged. The check verifies the stock-packaged
+image's 831 selector bindings and confines all 47 differing logical data
+bytes to chain links; it does not claim literal equality or a new match score.

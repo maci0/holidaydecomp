@@ -2224,6 +2224,15 @@ class NativeRecoveryTest(unittest.TestCase):
                               ('ProgressPercentIndicatorVMT', 0x3E4E), ('ClassSlotIndices', 0x134C),
                               ('Map0', 0x5500)):
             self.assertEqual(symbols[name], (owner, address))
+        packaged = decompile.Image(ROOT / 'dist/HOLIDAY.EXE')
+        data = packaged.data_segment()
+        selectors = _internal_selector_sites(native, native.data_segment().index)
+        self.assertEqual(_internal_selector_sites(packaged, data.index), selectors)
+        chain_bytes = {site + offset for site in selectors for offset in (0, 1)}
+        differences = {offset for offset, (expected, actual) in
+                       enumerate(zip(native.data_segment().data, data.data)) if expected != actual}
+        self.assertLessEqual(differences, chain_bytes)
+        self.assertLessEqual(len(differences), 47)
 
     def test_finance_mode_tables_share_native_pool_storage(self) -> None:
         import decompile
