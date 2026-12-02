@@ -424,7 +424,7 @@ R: TR7352 absolute MAP.Pad734E;
 Record6536: PRecord6536 absolute MAP.Pad6536;
 BuildingNames: PBuildingNames5 absolute MAP.G6630;
 begin
-BAUEN.Proc21_0373(Amount);
+BAUEN.InitializeAuctionBidLimits(Amount);
 if (Selector = 21) and (Record6536^.L200 = 1) then begin
  Proc5_0C82;
 end else begin

@@ -206,13 +206,13 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
 
     def test_sorted_animation_dispatch_has_byte_flag_and_native_frame(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]
-                    if decl == "procedure Proc17_38C4;")
+                    if decl == "procedure RenderSortedVisibleActors;")
         self.assertIn("if SortCount17 > 0 then", body)
         self.assertIn("for I := 1 to SortCount17 do", body)
         self.assertIn(".B16 <> 0 then", body)
         self.assertIn("Byte(PSlotArrF17(Slots)^[SortSlots17^[I].W0].B15 = 0), 5, 2, 1)", body)
         self.assertIn("Reserved: Word;", body)
-        self.assertTrue(any(decl == "procedure Proc17_3A19(A0: Word; A1, A2: Integer; A3: Byte; A4: Word; A5, A6: Byte);"
+        self.assertTrue(any(decl == "procedure DrawSceneSprite(A0: Word; A1, A2: Integer; A3: Byte; A4: Word; A5, A6: Byte);"
                             for decl, _, _ in gen_tree._RECOVERED_FREE_BODIES[17]))
 
     def test_player_update_preserves_pointer_word_order(self) -> None:
@@ -264,7 +264,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
 
     def test_animation_lookup_uses_integer_grid_reader_and_byte_result(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]
-                    if decl == "function Proc17_4BFA(A0, A1: Word): Byte;")
+                    if decl == "function GetRotatedTileVariant(A0, A1: Word): Byte;")
         self.assertIn("array[0..0, 0..18] of Byte", body)
         self.assertIn("PKind4BFA(G667E)^[Pred7c, DUMMY.Proc0_3E8D(A0, A1)]", body)
 
@@ -276,26 +276,26 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
 
     def test_animation_sound_dispatch_keeps_removal_before_kind_read(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]
-                    if decl == "procedure Proc17_68F1(A0: Word);")
+                    if decl == "procedure PlayActorSoundWithRemovalChance(A0: Word);")
         self.assertIn("if Random($64) = 1 then", body)
-        self.assertLess(body.index("Proc17_2DF2(A0);"), body.index("case PSlotArrF17(Slots)^[A0].B17 of"))
+        self.assertLess(body.index("RemoveActorSlot(A0);"), body.index("case PSlotArrF17(Slots)^[A0].B17 of"))
         for arm in ("$15, $16:", "$11: PlaySoundEffect(4);", "$12: PlaySoundEffect($2B);", "$13, $14: PlaySoundEffect(3);"):
             self.assertIn(arm, body)
 
     def test_animation_allocator_keeps_native_bounds_and_reserved_entries(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]
-                    if decl == "procedure Proc17_868C;")
+                    if decl == "procedure InitializeAnimationSubsystem;")
         self.assertEqual(body.count("GetMem("), 9)
         self.assertIn("for I := 0 to $FA do\n    for J := 0 to $FA do", body)
         self.assertIn("for I := 1 to $640 do", body)
         self.assertIn("for I := 1 to $23 do\n    PSlots868C(Slots)^[I].B17 := 6;", body)
         self.assertIn("for I := 0 to $640 do", body)
         self.assertIn("HighMark17 := $2F;", body)
-        self.assertLess(body.index("G6FEE := 0;"), body.index("Proc17_80A7;"))
+        self.assertLess(body.index("G6FEE := 0;"), body.index("LoadAnimationDataTables;"))
 
     def test_animation_release_preserves_all_sizes_and_order(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]
-                    if decl == "procedure Proc17_88BB;")
+                    if decl == "procedure ReleaseAnimationSubsystem;")
         expected = ["FreeMem(Slots, $FA28);", "FreeMem(G6FEA, $3AB2);",
                     "FreeMem(Table, $1D60);", "FreeMem(MapTile1, $F619);",
                     "FreeMem(MapTile2, $F619);",
@@ -325,16 +325,16 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
 
     def test_animation_dispatch_wrapper_preserves_state_pair_and_result(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]
-                    if decl == "function Proc17_2C04(A0: LongInt; A1, A2, A3: Word): Boolean;")
+                    if decl == "function TrySpawnOriginLinkedActor(A0: LongInt; A1, A2, A3: Word): Boolean;")
         self.assertIn("PPair2C04(@W7040)^ := A0;", body)
         self.assertIn("SpawnActorAtPosition(MAP.PLong22(@A2)^, A3);", body)
         self.assertIn("if W7040 = $FFFF then", body)
-        self.assertIn("Proc17_2C04 := True", body)
-        self.assertIn("Proc17_2C04 := False", body)
+        self.assertIn("TrySpawnOriginLinkedActor := True", body)
+        self.assertIn("TrySpawnOriginLinkedActor := False", body)
 
     def test_animation_initializer_has_native_extent_and_exit(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]
-                    if decl == "procedure Proc17_0153(Position, Value: LongInt);")
+                    if decl == "procedure SpawnFloatingValueIndicator(Position, Value: LongInt);")
         self.assertIn("for I := $24 to $2E do", body)
         self.assertIn("if PEntries0153(Slots)^[I].B17 = 0 then", body)
         self.assertIn("PEntries0153(Slots)^[I].Position := Position;", body)
@@ -343,7 +343,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
 
     def test_animation_sort_writer_preserves_key_span(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]
-                    if decl == "procedure Proc17_3083(A0: Word);")
+                    if decl == "procedure RecordActorSortEntry(A0: Word);")
         self.assertIn("SortSlots17^[SortCount17].W0 := A0;", body)
         self.assertIn("SortSlots17^[SortCount17].Key := PKey3083(@Pad7004[$38])^;", body)
 

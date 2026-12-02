@@ -177,3 +177,16 @@ such as advertising, insurance and particular guest kinds remain unresolved.
 Explicit kind numbers remain in names where the value is known but its game role
 is not. Offset-driven test helpers resolve current symbols through their stable
 managed native identities.
+
+Terrain names distinguish recursive height changes, region labeling, cell slopes,
+polygon construction and river-path steps. Cost-aware terrain routines accumulate
+or return a cost; the debit belongs to their caller. River-source candidate
+searches keep their native stopping conditions, and map initialization retains
+its flag-dependent clear-only path.
+
+Animation names describe slot assignment, projection, background storage, sorting,
+rendering and lifecycle operations. Numeric kind families remain explicit where
+vehicle or other domain roles are unproved. Building routines describe candidate
+selection, footprint checks, saved search seeds, auction limits, loan balancing
+and task-state steps. LoadActorBuildingRules reads the text file Compbau.dat.
+Nested helper names retain their original captured frames and managed addresses.

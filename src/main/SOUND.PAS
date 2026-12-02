@@ -208,11 +208,11 @@ begin
     111:
       for K := 47 to Integer(HighMark17) do
         if MAP.PSlotArrF17(Slots)^[K].B17 in [77..80] then
-          ANIM.Proc17_2DF2(K);
+          ANIM.RemoveActorSlot(K);
     122, 121:
       for K := 47 to Integer(HighMark17) do
         if MAP.PSlotArrF17(Slots)^[K].B17 in [65] then
-          ANIM.Proc17_2DF2(K);
+          ANIM.RemoveActorSlot(K);
   end;
   Node := PNode20(SEG15.FindClassifiedNodeAtPoint(Y, X));
   for I := Byte(X) to Byte(PShapes20(Sel10Board)^[Kind].Width + X - 1) do
@@ -353,24 +353,24 @@ begin
         case Code of
           $60, $64, $68:
             begin
-              Proc21_0523(Code);
-              Proc21_0523(Code + 1);
-              Proc21_0523(Code + 2);
-              Proc21_0523(Code + 3);
+              AddBuildingToMatchingChoices(Code);
+              AddBuildingToMatchingChoices(Code + 1);
+              AddBuildingToMatchingChoices(Code + 2);
+              AddBuildingToMatchingChoices(Code + 3);
             end;
           $2C, $2E, $30, $32:
             begin
-              Proc21_0523(Code);
-              Proc21_0523(Code + 1);
+              AddBuildingToMatchingChoices(Code);
+              AddBuildingToMatchingChoices(Code + 1);
             end;
         else
-          Proc21_0523(Code);
+          AddBuildingToMatchingChoices(Code);
         end;
       end;
     1:
       Proc3_23F8(Code, BAUMENU.TBuildHit3(P6516^));
     2, 3, 4, 5, 6, 7:
-      Proc21_2CC1(Code, Actor);
+      AssignActorBuildingChoice(Code, Actor);
   end;
 end;
 
@@ -405,7 +405,7 @@ begin
           (DUMMY.Proc0_3E8D(Next.X, Next.Y) = 16) then
         begin
           Coord := Next;
-          if not ANIM.Proc17_4B93(Coord.Y, Coord.X) then
+          if not ANIM.HasAnyActorAtTile(Coord.Y, Coord.X) then
             case Random(3) of
               0: ANIM.SpawnActorAtPosition(MAP.PLong22(@Coord)^, 43);
               1: ANIM.SpawnActorAtPosition(MAP.PLong22(@Coord)^, 44);
@@ -439,7 +439,7 @@ begin
     if (Slots^[I].Kind = $2B) or (Slots^[I].Kind = $2C) or
       (Slots^[I].Kind = $2D) then
     begin
-      ANIM.Proc17_2DF2(I);
+      ANIM.RemoveActorSlot(I);
       MapTile1^[Slots^[I].Coordinate0, Slots^[I].Coordinate1] := $FF;
     end;
 end;
@@ -464,7 +464,7 @@ begin
           for K := 47 to Integer(HighMark17) do
             if (Slots^[K].Coordinate0 = Word(I)) and (Slots^[K].Coordinate1 = Word(J)) then
             begin
-              ANIM.Proc17_2DF2(K);
+              ANIM.RemoveActorSlot(K);
               MapTile1^[I, J] := $FF;
               MapTile2^[I, J] := $FF;
             end;
@@ -496,7 +496,7 @@ begin
           for K := 47 to Integer(HighMark17) do
             if (Slots^[K].Coordinate0 = Word(I)) and (Slots^[K].Coordinate1 = Word(J)) then
             begin
-              ANIM.Proc17_2DF2(K);
+              ANIM.RemoveActorSlot(K);
               MapTile1^[I, J] := $FF;
               MapTile2^[I, J] := $FF;
             end;
@@ -541,7 +541,7 @@ begin
     begin
       if G5514^[V1, V2] = 1 then
         L7050 := L7050 + PRecE16(G736E)^[MapTileMid^[V1, V2]].A div 2;
-      Proc17_6975(V2, V1);
+      ClearTileActorsAndSpawnKind37(V2, V1);
       Proc15_280B(P, 0);
     end;
   end;
@@ -653,7 +653,7 @@ var
   Coord: Pointer absolute X;
 begin
   Kind := MapTileMid^[X, Y];
-  Proc17_6975(Y, X);
+  ClearTileActorsAndSpawnKind37(Y, X);
   Proc15_280B(Coord, 0);
   ClearInitialObjectKinds(Y, X);
   if not (Kind in Set1358) then
@@ -675,10 +675,10 @@ begin
     if FindClearType2TileDistance(15, X, Y, X + 1, Y + 1, @TargetX, @TargetY) <> $FFFF then
       case Random(2) of
         0:
-          if Proc17_2C04(XY, TargetY, TargetX, $20) then
+          if TrySpawnOriginLinkedActor(XY, TargetY, TargetX, $20) then
             Inc(MapTile1^[X, Y]);
         1:
-          if Proc17_2C04(XY, TargetY, TargetX, $21) then
+          if TrySpawnOriginLinkedActor(XY, TargetY, TargetX, $21) then
             Inc(MapTile1^[X, Y]);
       end;
 end;
@@ -819,7 +819,7 @@ begin
                 20: Proc20_10C6(Y, X);
                 10: Proc20_10C6(Y, X);
                 3: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 160, 1, 1);
-                2: ANIM.Proc17_2D2A(Y, X);
+                2: ANIM.RemoveOriginLinkedActors(Y, X);
                 1: Proc20_0026(Y, X, MapTileMid^[X, Y] - 4);
               end;
           2:
@@ -912,7 +912,7 @@ begin
   begin
     GELDMENU.AddFinanceAccountValue(106, -PAmounts20(G65BC)^[Kind].Amount, @GELDMENU.PFinanceWindowStateView(G6F04)^);
     GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(G6F04)^);
-    ANIM.Proc17_0153(XY, PAmounts20(G65BC)^[Kind].Amount);
+    ANIM.SpawnFloatingValueIndicator(XY, PAmounts20(G65BC)^[Kind].Amount);
   end;
   if Random(100) < 30 then
   begin

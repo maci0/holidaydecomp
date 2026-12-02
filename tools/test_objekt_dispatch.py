@@ -9,6 +9,7 @@ from pathlib import Path
 import decompile
 from native_test_data import flat_data_references, flat_data_source
 from rebrew.compiler.delphi16 import compile_ne
+from rebrew.metadata.functions import load_metadata
 
 ROOT = Path(__file__).resolve().parent.parent
 ORIGINAL = ROOT / "original/holiday.exe"
@@ -31,9 +32,11 @@ class ObjektDispatchTest(unittest.TestCase):
         far_headers = [next(line for line in source.splitlines() if line.startswith("procedure " + name + "("))
                        for name in ("Proc19_03B3", "UpdateActorNegativeYOffsets", "UpdateActorNegativeXOffsets", "Proc19_0CE3", "Proc19_0E6D")]
         animation = (ROOT / "src/main/ANIM.PAS").read_text()
-        far_headers += [next(line for line in animation.splitlines() if line.startswith(prefix + " Proc17_" + name + "("))
-                        for prefix, name in (("function", "000C"), ("procedure", "2DF2"),
-                                             ("procedure", "6CBA"), ("procedure", "6EE7"), ("procedure", "75DE"))]
+        animation_symbols = load_metadata(ROOT)
+        far_headers += [next(line for line in animation.splitlines()
+                             if line.startswith(prefix + " " + animation_symbols["MAIN", 0x110000 + offset]["symbol"] + "("))
+                        for prefix, offset in (("function", 0x000C), ("procedure", 0x2DF2),
+                                               ("procedure", 0x6CBA), ("procedure", 0x6EE7), ("procedure", 0x75DE))]
         far_headers += ["function Proc0_3E0D(A0,A1:Integer):Integer;", "function Proc0_3E8D(A0,A1:Integer):Integer;",
                         "function Proc0_3D54(A0,A1,A2:Word):Word;"]
         far_bodies = [header + ("begin Result:=0;end;" if header.startswith("function") else "begin end;")
@@ -42,11 +45,7 @@ class ObjektDispatchTest(unittest.TestCase):
             "unit BMATCHU;{$F+}interface\nprocedure Proc19_109F(A0:Word);\nprocedure KeepBindings;\nimplementation\n"
             "uses MAP,DataVal,SOUND;\n" + "\n".join(far_bodies) + "\n{$F-}\n" + "\n".join(near_bodies)
             + "\n{$F+}\n" + body + "\nprocedure KeepBindings;var R:Word;begin\n"
-            + "Proc19_03B3(0,0,0);UpdateActorNegativeYOffsets(0);UpdateActorNegativeXOffsets(0);Proc19_0CE3(0);Proc19_0E6D(0);\n"
-            "Proc17_000C(0);Proc17_2DF2(0);Proc17_6CBA(0);Proc17_6EE7(0);Proc17_75DE(0);\n"
-            "Proc0_3E0D(0,0);Proc0_3E8D(0,0);Proc0_3D54(0,0,0);\n"
-            "Proc19_0002(0);Proc19_0217(0,0);Proc19_02C3(0,0);Proc19_0357(0,0);Proc19_04F9(0);Proc19_0497(0);\n"
-            "SOUND.PlaySoundEffect(0);R:=Random(5);end;\nend.\n")
+            + 'Proc19_03B3(0,0,0);UpdateActorNegativeYOffsets(0);UpdateActorNegativeXOffsets(0);Proc19_0CE3(0);Proc19_0E6D(0);\nIsPackedPositionVisible(0);RemoveActorSlot(0);UpdateKind34To36SpriteOffsets(0);UpdateKind32To33SpriteOffsets(0)\n  ;UpdateKind46PairedSpritesAndOffsets(0);\nProc0_3E0D(0,0);Proc0_3E8D(0,0);Proc0_3D54(0,0,0);\nProc19_0002(0);Proc19_0217(0,0);Proc19_02C3(0,0);Proc19_0357(0,0);Proc19_04F9(0);Proc19_0497(0);\nSOUND.PlaySoundEffect(0);R:=Random(5);end;\nend.\n')
         maps = (ROOT / "src/main/MAP.PAS").read_text()
         start = maps.index("  TSlotF17 = packed record")
         slot_type = maps[start:maps.index("\n  end;", start) + 7]

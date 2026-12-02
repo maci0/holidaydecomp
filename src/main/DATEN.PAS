@@ -842,7 +842,7 @@ begin
    begin
     GELDMENU.AddFinanceAccountValue($6A,-ABRECHNE.ComputeBuildingRepairCost(Kind,PriceCode),
       @GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
-    ANIM.Proc17_0153(Position,ABRECHNE.ComputeBuildingRepairCost(Kind,PriceCode));
+    ANIM.SpawnFloatingValueIndicator(Position,ABRECHNE.ComputeBuildingRepairCost(Kind,PriceCode));
    end;
    PriceCode:=$7F;
   end
@@ -869,7 +869,7 @@ begin
   if A1=1 then
   begin
    GELDMENU.AddFinanceAccountValue($6A,-5000,@GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
-   ANIM.Proc17_0153(Position,5000);
+   ANIM.SpawnFloatingValueIndicator(Position,5000);
   end;
   end;
  end
@@ -1197,14 +1197,14 @@ type
  TImage2=packed record Pad:array[0..$18B]of Byte;Image:TControl;end;
  PImage2=^TImage2;
 begin
-  ANIM.Proc17_6C8B;
+  ANIM.ClearInitialActorSlotKinds;
   UEMAP2.Proc23_1485(UEMAP2.POver23(MAP.G723A)^);
   D007C := ShortInt(Orientation);
   SCHIRM.Proc4_074D(PMapState2(MAP.P6532)^);
   D133E := 1;
   SCHIRM.Proc4_05A7(PMapState2(MAP.P6532)^);
   SCHIRM.RedrawMainMap(@PMapState2(MAP.P6532)^);
-  ANIM.Proc17_7FB1;
+  ANIM.RenderAnimationFrame;
   UEMAP2.Proc23_1349(UEMAP2.POver23(MAP.G723A)^);
   PImage2(MAP.G723A)^.Image.Refresh;
   if PState2(MAP.P6516)^.B1FE <> 0 then

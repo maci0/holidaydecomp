@@ -526,7 +526,7 @@ end;
 { ADDRESS: MAIN 0x000407dc }
 procedure Proc4_07DC(A0, A1: Integer; var A2: TState4);
 begin
-  ANIM.Proc17_6C8B;
+  ANIM.ClearInitialActorSlotKinds;
   case DATEN.Pred7c of
     0: begin
       A2.W408 := A2.W408 + A0;
@@ -561,7 +561,7 @@ begin
       DARSTELL.ScrollMapView(A1, -A0);
     end;
   end;
-  ANIM.Proc17_7FB1;
+  ANIM.RenderAnimationFrame;
 end;
 
 { ADDRESS: MAIN 0x00040a55 }
@@ -1456,10 +1456,10 @@ begin
     if DATEN.G0056 = 1 then
     begin
       EREIGN.Proc18_2373;
-      ANIM.Proc17_385D;
+      ANIM.CollectAndSortVisibleActors;
       if ((Integer(MAP.W6056) <= 21) and (Integer(MAP.W6056) >= 8))
           or (MAP.W6056 = 6) or (MAP.W6056 = 7) then EREIGN.Proc18_124F;
-      ANIM.Proc17_38C4;
+      ANIM.RenderSortedVisibleActors;
       if ((Integer(MAP.W6056) <= 21) and (Integer(MAP.W6056) >= 8))
           or (MAP.W6056 = 6) or (MAP.W6056 = 7) then EREIGN.RenderConstructionPreview;
       THauptschirm(MAP.P6532).Hauptbild.Repaint;

@@ -437,17 +437,17 @@ P:TPoint;
 begin
 BAUMENU.Proc3_3DAD(P);
 case Byte(DATEN.Pred7c) of
- 0: Flag := MAP.Proc22_1907(P.X,P.Y,Actor,Cost);
- 1: Flag := MAP.Proc22_1907(P.X - 1,P.Y,Actor,Cost);
- 2: Flag := MAP.Proc22_1907(P.X - 1,P.Y - 1,Actor,Cost);
- 3: Flag := MAP.Proc22_1907(P.X,P.Y - 1,Actor,Cost);
+ 0: Flag := MAP.LowerTerrainVertexWithCost(P.X,P.Y,Actor,Cost);
+ 1: Flag := MAP.LowerTerrainVertexWithCost(P.X - 1,P.Y,Actor,Cost);
+ 2: Flag := MAP.LowerTerrainVertexWithCost(P.X - 1,P.Y - 1,Actor,Cost);
+ 3: Flag := MAP.LowerTerrainVertexWithCost(P.X,P.Y - 1,Actor,Cost);
 end;
 MAP.Slots^[0].Kind := 0;
 if Flag = 0 then begin
  SEG15.AdjustActorBalance(-Cost,Actor);
  GELDMENU.AddFinanceAccountValue($6A,-Cost,@GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
  GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
- ANIM.Proc17_0153(LongInt(P),Cost);
+ ANIM.SpawnFloatingValueIndicator(LongInt(P),Cost);
  SOUND.PlaySoundEffect(31);
 end else if Flag = 1 then GFX.ShowTileStatusMessage(MAP.W64BC,MAP.W64BA)
 else GFX.ShowStatusMessage(Flag);
@@ -463,17 +463,17 @@ P:TPoint;
 begin
 BAUMENU.Proc3_3DAD(P);
 case Byte(DATEN.Pred7c) of
- 0: Flag := MAP.Proc22_069F(P.X,P.Y,Actor,Cost);
- 1: Flag := MAP.Proc22_069F(P.X - 1,P.Y,Actor,Cost);
- 2: Flag := MAP.Proc22_069F(P.X - 1,P.Y - 1,Actor,Cost);
- 3: Flag := MAP.Proc22_069F(P.X,P.Y - 1,Actor,Cost);
+ 0: Flag := MAP.RaiseTerrainVertexWithCost(P.X,P.Y,Actor,Cost);
+ 1: Flag := MAP.RaiseTerrainVertexWithCost(P.X - 1,P.Y,Actor,Cost);
+ 2: Flag := MAP.RaiseTerrainVertexWithCost(P.X - 1,P.Y - 1,Actor,Cost);
+ 3: Flag := MAP.RaiseTerrainVertexWithCost(P.X,P.Y - 1,Actor,Cost);
 end;
 MAP.Slots^[0].Kind := 0;
 if Flag = 0 then begin
  SEG15.AdjustActorBalance(-Cost,Actor);
  GELDMENU.AddFinanceAccountValue($6A,-Cost,@GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
  GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
- ANIM.Proc17_0153(LongInt(P),Cost);
+ ANIM.SpawnFloatingValueIndicator(LongInt(P),Cost);
  SOUND.PlaySoundEffect(31);
 end else if Flag = 1 then GFX.ShowTileStatusMessage(MAP.W64BC,MAP.W64BA)
 else GFX.ShowStatusMessage(Flag);

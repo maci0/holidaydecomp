@@ -60,7 +60,7 @@ begin
     else if (Proc0_3DC9(W0, W1 + 1) >= $58) and (Proc0_3DC9(W0, W1 + 1) <= $6B) then
       Proc19_0002 := 0
     else
-      Proc17_2DF2(A0);
+      RemoveActorSlot(A0);
 end;
 {$F+}
 
@@ -129,7 +129,7 @@ begin
   end
   else
   begin
-    Proc17_2DF2(A1);
+    RemoveActorSlot(A1);
     Proc19_0217 := 0;
   end;
 end;
@@ -159,7 +159,7 @@ begin
   end
   else
   begin
-    Proc17_2DF2(A1);
+    RemoveActorSlot(A1);
     Proc19_02C3 := 0;
   end;
 end;
@@ -202,7 +202,7 @@ begin
       PSlotArrF17(Slots)^[A1].W20 := C2;
     end
     else if I = A2 then
-      Proc17_2DF2(A1);
+      RemoveActorSlot(A1);
   end;
 end;
 
@@ -311,9 +311,9 @@ begin
         Break;
       end;
     end;
-    if not Found then Proc17_2DF2(A0);
+    if not Found then RemoveActorSlot(A0);
   end;
-  if Random(50) = 1 then Proc17_2DF2(A0);
+  if Random(50) = 1 then RemoveActorSlot(A0);
 end;
 {$F+}
 
@@ -707,7 +707,7 @@ begin
       Inc(PSlots19(Slots)^[A0].W18);
 
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
-        Proc17_2DF2(A0)
+        RemoveActorSlot(A0)
       else
       begin
         PSlots19(Slots)^[A0].W5 := Lookup.Values[(PSlots19(Slots)^[A0].W18 + PSlots19(Slots)^[A0].W0
@@ -720,7 +720,7 @@ begin
       Inc(PSlots19(Slots)^[A0].W18);
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
       begin
-        Proc17_2DF2(A0);
+        RemoveActorSlot(A0);
         Dec(G6FEE);
         MapTile1^[PSlots19(Slots)^[A0].W0, PSlots19(Slots)^[A0].W1] := 255;
       end
@@ -736,7 +736,7 @@ begin
             if (Proc0_3E0D(Frame.Y, Frame.X) = 2) and (Proc0_3E8D(Frame.Y, Frame.X) = 16) and
                (Proc0_3D54(0, Frame.X, Frame.Y) = 255) then
             begin
-              if Proc17_000C(PCoordinateSlots19(Slots)^[A0].Coordinate) <> 0 then
+              if IsPackedPositionVisible(PCoordinateSlots19(Slots)^[A0].Coordinate) <> 0 then
                 SOUND.PlaySoundEffect(1);
               MapTile1^[PSlots19(Slots)^[A0].W0, PSlots19(Slots)^[A0].W1] := 255;
               PSlots19(Slots)^[A0].W1 := Frame.X;
@@ -746,14 +746,14 @@ begin
             else
             begin
               Dec(G6FEE);
-              Proc17_2DF2(A0);
+              RemoveActorSlot(A0);
               MapTile1^[PSlots19(Slots)^[A0].W0, PSlots19(Slots)^[A0].W1] := 255;
             end;
           end
           else
           begin
             Dec(G6FEE);
-            Proc17_2DF2(A0);
+            RemoveActorSlot(A0);
             MapTile1^[PSlots19(Slots)^[A0].W0, PSlots19(Slots)^[A0].W1] := 255;
           end;
         end;
@@ -764,7 +764,7 @@ begin
       Inc(PSlots19(Slots)^[A0].W18);
 
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
-        Proc17_2DF2(A0)
+        RemoveActorSlot(A0)
       else
       begin
         PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 + 227;
@@ -780,7 +780,7 @@ begin
       Inc(PSlots19(Slots)^[A0].W18);
 
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
-        Proc17_2DF2(A0)
+        RemoveActorSlot(A0)
       else
       begin
         PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 div 2 + 239;
@@ -792,7 +792,7 @@ begin
       Inc(PSlots19(Slots)^[A0].W18);
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
       begin
-        Proc17_2DF2(A0);
+        RemoveActorSlot(A0);
         Dec(G6FF0);
         MapTile1^[PSlots19(Slots)^[A0].W0, PSlots19(Slots)^[A0].W1] := 255;
       end
@@ -805,7 +805,7 @@ begin
       Inc(PSlots19(Slots)^[A0].W18);
 
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
-        Proc17_2DF2(A0)
+        RemoveActorSlot(A0)
       else
       begin
         PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 + 259;
@@ -814,12 +814,13 @@ begin
     end;
     29:
     begin
-        if (Proc17_000C(PCoordinateSlots19(Slots)^[A0].Coordinate) <> 0) and (PSlots19(Slots)^[A0].W18 = 0) then
+        if (IsPackedPositionVisible(PCoordinateSlots19(Slots)^[A0].Coordinate) <> 0) and (PSlots19(Slots)^[A0]
+          .W18 = 0) then
         SOUND.PlaySoundEffect(7);
       Inc(PSlots19(Slots)^[A0].W18);
 
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
-        Proc17_2DF2(A0)
+        RemoveActorSlot(A0)
       else
       begin
         PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 + 267;
@@ -831,7 +832,7 @@ begin
       Inc(PSlots19(Slots)^[A0].W18);
 
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
-        Proc17_2DF2(A0)
+        RemoveActorSlot(A0)
       else
       begin
         PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 + 275;
@@ -843,7 +844,7 @@ begin
       Inc(PSlots19(Slots)^[A0].W18);
 
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
-        Proc17_2DF2(A0)
+        RemoveActorSlot(A0)
       else
       begin
         PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 + 283;
@@ -855,7 +856,7 @@ begin
       Inc(PSlots19(Slots)^[A0].W18);
 
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
-        Proc17_2DF2(A0)
+        RemoveActorSlot(A0)
       else
       begin
         PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 + 339;
@@ -867,7 +868,7 @@ begin
       Inc(PSlots19(Slots)^[A0].W18);
 
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
-        Proc17_2DF2(A0)
+        RemoveActorSlot(A0)
       else
       begin
         PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 div 2 + 359;
@@ -879,7 +880,7 @@ begin
       Inc(PSlots19(Slots)^[A0].W18);
 
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
-        Proc17_2DF2(A0)
+        RemoveActorSlot(A0)
       else
       begin
         PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 mod 8 + 364;
@@ -891,7 +892,7 @@ begin
       Inc(PSlots19(Slots)^[A0].W18);
 
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
-        Proc17_2DF2(A0)
+        RemoveActorSlot(A0)
       else
       begin
         PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 + 372;
@@ -940,10 +941,10 @@ begin
       PSlots19(Slots)^[A0].L1A := Timings.Values[PSlots19(Slots)^[A0].W4];
       end;
           if Proc19_0357(PSlots19(Slots)^[A0].W4, A0) = 0 then
-            Proc17_2DF2(A0);
+            RemoveActorSlot(A0);
         end;
       end;
-      Proc17_6EE7(A0);
+      UpdateKind32To33SpriteOffsets(A0);
     end;
     34, 35, 36:
     begin
@@ -976,12 +977,12 @@ begin
                 PSlots19(Slots)^[A0].Target := PSlots19(Slots)^[A0].Finish;
                 PSlots19(Slots)^[A0].W18 := 100;
                 PSlots19(Slots)^[A0].W4 := Proc19_0002(A0);
-              if Proc17_000C(PCoordinateSlots19(Slots)^[A0].Coordinate) <> 0 then
+              if IsPackedPositionVisible(PCoordinateSlots19(Slots)^[A0].Coordinate) <> 0 then
                   SOUND.PlaySoundEffect(35);
               end;
               if (PSlots19(Slots)^[A0].W0 = PSlots19(Slots)^[A0].W22)
         and (PSlots19(Slots)^[A0].W1 = PSlots19(Slots)^[A0].W24) then
-                Proc17_2DF2(A0);
+                RemoveActorSlot(A0);
             end
             else
             begin
@@ -994,7 +995,7 @@ begin
           else
           begin
             if Proc19_02C3(PSlots19(Slots)^[A0].W4, A0) = 1 then
-              Proc17_2DF2(A0)
+              RemoveActorSlot(A0)
             else
             begin
               if (PSlots19(Slots)^[A0].W0 + Directions.Steps[PSlots19(Slots)^[A0].W4, 0] > 0) and
@@ -1008,7 +1009,7 @@ begin
                 Dec(PSlots19(Slots)^[A0].W26);
               end
               else
-                Proc17_2DF2(A0);
+                RemoveActorSlot(A0);
             end;
           end;
         end;
@@ -1016,9 +1017,9 @@ begin
       else
       begin
         Dec(PSlots19(Slots)^[A0].W18);
-        if PSlots19(Slots)^[A0].B17 in [34..36] then Proc17_6CBA(A0);
+        if PSlots19(Slots)^[A0].B17 in [34..36] then UpdateKind34To36SpriteOffsets(A0);
       end;
-      if PSlots19(Slots)^[A0].B17 in [34..36] then Proc17_6CBA(A0);
+      if PSlots19(Slots)^[A0].B17 in [34..36] then UpdateKind34To36SpriteOffsets(A0);
     end;
     46:
     begin
@@ -1031,12 +1032,12 @@ begin
         Dec(PSlots19(Slots)^[A0].W18);
         if PSlots19(Slots)^[A0].W18 = 0 then
         begin
-          Proc17_2DF2(A0);
+          RemoveActorSlot(A0);
           MapTile1^[PSlots19(Slots)^[A0].W0, PSlots19(Slots)^[A0].W1] := 255;
         end;
       end;
       0: begin
-              if Proc17_000C(PCoordinateSlots19(Slots)^[A0].Coordinate) <> 0 then SOUND.PlaySoundEffect(29);
+              if IsPackedPositionVisible(PCoordinateSlots19(Slots)^[A0].Coordinate) <> 0 then SOUND.PlaySoundEffect(29);
         if PSlots19(Slots)^[A0].W26 < 220 then
           PSlots19(Slots)^[A0].W26 := PSlots19(Slots)^[A0].W26 + 3
         else
@@ -1085,14 +1086,14 @@ begin
         end;
       end;
       end;
-      Proc17_75DE(A0);
+      UpdateKind46PairedSpritesAndOffsets(A0);
     end;
     48:
     begin
       Inc(PSlots19(Slots)^[A0].W18);
 
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
-        Proc17_2DF2(A0)
+        RemoveActorSlot(A0)
       else
       begin
         PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 + 432;
@@ -1104,7 +1105,7 @@ begin
       Inc(PSlots19(Slots)^[A0].W18);
 
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
-        Proc17_2DF2(A0)
+        RemoveActorSlot(A0)
       else
       begin
         PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 + 438;
@@ -1116,7 +1117,7 @@ begin
       Inc(PSlots19(Slots)^[A0].W18);
 
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
-        Proc17_2DF2(A0)
+        RemoveActorSlot(A0)
       else
       begin
         PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 + 447;
@@ -1128,7 +1129,7 @@ begin
       Inc(PSlots19(Slots)^[A0].W18);
 
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
-        Proc17_2DF2(A0)
+        RemoveActorSlot(A0)
       else
       begin
         PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 + 454;
@@ -1140,7 +1141,7 @@ begin
       Inc(PSlots19(Slots)^[A0].W18);
 
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
-        Proc17_2DF2(A0)
+        RemoveActorSlot(A0)
       else
       begin
         PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 + 461;
@@ -1164,7 +1165,7 @@ begin
           Dec(PSlots19(Slots)^[A0].W1E);
           PSlots19(Slots)^[A0].W20 := 4;
         end;
-        if PSlots19(Slots)^[A0].W1E = 0 then Proc17_2DF2(A0);
+        if PSlots19(Slots)^[A0].W1E = 0 then RemoveActorSlot(A0);
         PSlots19(Slots)^[A0].W18 := 1;
       end;
       PSlots19(Slots)^[A0].W5 := Sprites.Values[DATEN.Pred7c, 53] + PSlots19(Slots)^[A0].W18;
@@ -1182,7 +1183,7 @@ begin
           Dec(PSlots19(Slots)^[A0].W1E);
           PSlots19(Slots)^[A0].W20 := 4;
         end;
-        if PSlots19(Slots)^[A0].W1E = 0 then Proc17_2DF2(A0);
+        if PSlots19(Slots)^[A0].W1E = 0 then RemoveActorSlot(A0);
         PSlots19(Slots)^[A0].W18 := 1;
       end;
       PSlots19(Slots)^[A0].W5 := Sprites.Values[DATEN.Pred7c, 54] + PSlots19(Slots)^[A0].W18;
@@ -1200,7 +1201,7 @@ begin
           Dec(PSlots19(Slots)^[A0].W1E);
           PSlots19(Slots)^[A0].W20 := 2;
         end;
-        if PSlots19(Slots)^[A0].W1E = 0 then Proc17_2DF2(A0);
+        if PSlots19(Slots)^[A0].W1E = 0 then RemoveActorSlot(A0);
         PSlots19(Slots)^[A0].W18 := 1;
       end;
       PSlots19(Slots)^[A0].W5 := Sprites.Values[DATEN.Pred7c, 55] + PSlots19(Slots)^[A0].W18;
@@ -1218,7 +1219,7 @@ begin
           Dec(PSlots19(Slots)^[A0].W1E);
           PSlots19(Slots)^[A0].W20 := 2;
         end;
-        if PSlots19(Slots)^[A0].W1E = 0 then Proc17_2DF2(A0);
+        if PSlots19(Slots)^[A0].W1E = 0 then RemoveActorSlot(A0);
         PSlots19(Slots)^[A0].W18 := 1;
       end;
       PSlots19(Slots)^[A0].W5 := Sprites.Values[DATEN.Pred7c, 56] + PSlots19(Slots)^[A0].W18;
@@ -1230,7 +1231,7 @@ begin
       begin
         Dec(PSlots19(Slots)^[A0].W1);
         Dec(PSlots19(Slots)^[A0].W1E);
-        if PSlots19(Slots)^[A0].W1E = 0 then Proc17_2DF2(A0);
+        if PSlots19(Slots)^[A0].W1E = 0 then RemoveActorSlot(A0);
         PSlots19(Slots)^[A0].W18 := 1;
       end;
       PSlots19(Slots)^[A0].W5 := Sprites.Values[DATEN.Pred7c, 57] + PSlots19(Slots)^[A0].W18;
@@ -1242,7 +1243,7 @@ begin
       begin
         Dec(PSlots19(Slots)^[A0].W0);
         Dec(PSlots19(Slots)^[A0].W1E);
-        if PSlots19(Slots)^[A0].W1E = 0 then Proc17_2DF2(A0);
+        if PSlots19(Slots)^[A0].W1E = 0 then RemoveActorSlot(A0);
         PSlots19(Slots)^[A0].W18 := 1;
       end;
       PSlots19(Slots)^[A0].W5 := Sprites.Values[DATEN.Pred7c, 58] + PSlots19(Slots)^[A0].W18;
@@ -1252,7 +1253,7 @@ begin
       Inc(PSlots19(Slots)^[A0].W18);
 
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
-        Proc17_2DF2(A0)
+        RemoveActorSlot(A0)
       else
       begin
         PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 mod 2 + 502;
@@ -1264,7 +1265,7 @@ begin
       Inc(PSlots19(Slots)^[A0].W18);
 
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
-        Proc17_2DF2(A0)
+        RemoveActorSlot(A0)
       else
       begin
         PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 div 2 + 504;
@@ -1276,7 +1277,7 @@ begin
       Inc(PSlots19(Slots)^[A0].W18);
 
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
-        Proc17_2DF2(A0)
+        RemoveActorSlot(A0)
       else
       begin
         PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 div 2 + 514;
@@ -1288,7 +1289,7 @@ begin
       Inc(PSlots19(Slots)^[A0].W18);
 
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
-        Proc17_2DF2(A0)
+        RemoveActorSlot(A0)
       else
       begin
         PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 div 2 + 524;
@@ -1300,7 +1301,7 @@ begin
       Inc(PSlots19(Slots)^[A0].W18);
 
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
-        Proc17_2DF2(A0)
+        RemoveActorSlot(A0)
       else
       begin
         PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 mod 10 + 533;
@@ -1312,7 +1313,7 @@ begin
       Inc(PSlots19(Slots)^[A0].W18);
 
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
-        Proc17_2DF2(A0)
+        RemoveActorSlot(A0)
       else
       begin
         PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 div 2 + 543;
@@ -1324,7 +1325,7 @@ begin
       Inc(PSlots19(Slots)^[A0].W18);
 
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
-        Proc17_2DF2(A0)
+        RemoveActorSlot(A0)
       else
       begin
         PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 mod 10 + 553;
@@ -1336,7 +1337,7 @@ begin
       Inc(PSlots19(Slots)^[A0].W18);
 
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
-        Proc17_2DF2(A0)
+        RemoveActorSlot(A0)
       else
       begin
         PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 mod 10 + 563;
@@ -1348,7 +1349,7 @@ begin
       Inc(PSlots19(Slots)^[A0].W18);
 
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
-        Proc17_2DF2(A0)
+        RemoveActorSlot(A0)
       else
       begin
         PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 mod 10 + 573;
@@ -1360,7 +1361,7 @@ begin
       Inc(PSlots19(Slots)^[A0].W18);
 
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
-        Proc17_2DF2(A0)
+        RemoveActorSlot(A0)
       else
       begin
         PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 mod 10 + 583;
@@ -1372,7 +1373,7 @@ begin
       Inc(PSlots19(Slots)^[A0].W18);
 
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
-        Proc17_2DF2(A0)
+        RemoveActorSlot(A0)
       else
       begin
         PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 + 593;
@@ -1383,10 +1384,10 @@ begin
     begin
       Inc(PSlots19(Slots)^[A0].W18);
       if PSlots19(Slots)^[A0].W18 = 9 then
-          if Proc17_000C(PCoordinateSlots19(Slots)^[A0].Coordinate) <> 0 then
+          if IsPackedPositionVisible(PCoordinateSlots19(Slots)^[A0].Coordinate) <> 0 then
         SOUND.PlaySoundEffect(41);
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
-        Proc17_2DF2(A0)
+        RemoveActorSlot(A0)
       else
       begin
         PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 + 603;
@@ -1397,10 +1398,10 @@ begin
     begin
       Inc(PSlots19(Slots)^[A0].W18);
       if PSlots19(Slots)^[A0].W18 = 9 then
-          if Proc17_000C(PCoordinateSlots19(Slots)^[A0].Coordinate) <> 0 then
+          if IsPackedPositionVisible(PCoordinateSlots19(Slots)^[A0].Coordinate) <> 0 then
         SOUND.PlaySoundEffect(41);
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
-        Proc17_2DF2(A0)
+        RemoveActorSlot(A0)
       else
       begin
         PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 + 613;
@@ -1411,10 +1412,10 @@ begin
     begin
       Inc(PSlots19(Slots)^[A0].W18);
       if PSlots19(Slots)^[A0].W18 = 9 then
-          if Proc17_000C(PCoordinateSlots19(Slots)^[A0].Coordinate) <> 0 then
+          if IsPackedPositionVisible(PCoordinateSlots19(Slots)^[A0].Coordinate) <> 0 then
         SOUND.PlaySoundEffect(41);
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
-        Proc17_2DF2(A0)
+        RemoveActorSlot(A0)
       else
       begin
         PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 + 623;
@@ -1425,10 +1426,10 @@ begin
     begin
       Inc(PSlots19(Slots)^[A0].W18);
       if PSlots19(Slots)^[A0].W18 = 9 then
-          if Proc17_000C(PCoordinateSlots19(Slots)^[A0].Coordinate) <> 0 then
+          if IsPackedPositionVisible(PCoordinateSlots19(Slots)^[A0].Coordinate) <> 0 then
         SOUND.PlaySoundEffect(41);
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
-        Proc17_2DF2(A0)
+        RemoveActorSlot(A0)
       else
       begin
         PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 + 633;
@@ -1439,10 +1440,10 @@ begin
     begin
       Inc(PSlots19(Slots)^[A0].W18);
       if PSlots19(Slots)^[A0].W18 = 9 then
-          if Proc17_000C(PCoordinateSlots19(Slots)^[A0].Coordinate) <> 0 then
+          if IsPackedPositionVisible(PCoordinateSlots19(Slots)^[A0].Coordinate) <> 0 then
         SOUND.PlaySoundEffect(41);
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
-        Proc17_2DF2(A0)
+        RemoveActorSlot(A0)
       else
       begin
         PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 + 643;
@@ -1453,10 +1454,10 @@ begin
     begin
       Inc(PSlots19(Slots)^[A0].W18);
       if PSlots19(Slots)^[A0].W18 = 9 then
-          if Proc17_000C(PCoordinateSlots19(Slots)^[A0].Coordinate) <> 0 then
+          if IsPackedPositionVisible(PCoordinateSlots19(Slots)^[A0].Coordinate) <> 0 then
         SOUND.PlaySoundEffect(41);
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
-        Proc17_2DF2(A0)
+        RemoveActorSlot(A0)
       else
       begin
         PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 + 653;
@@ -1468,7 +1469,7 @@ begin
       Inc(PSlots19(Slots)^[A0].W18);
 
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
-        Proc17_2DF2(A0)
+        RemoveActorSlot(A0)
       else
       begin
         PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 mod 10 + 663;
@@ -1480,7 +1481,7 @@ begin
       Inc(PSlots19(Slots)^[A0].W18);
 
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
-        Proc17_2DF2(A0)
+        RemoveActorSlot(A0)
       else
       begin
         PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 mod 10 + 673;
@@ -1492,7 +1493,7 @@ begin
       Inc(PSlots19(Slots)^[A0].W18);
 
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
-        Proc17_2DF2(A0)
+        RemoveActorSlot(A0)
       else
       begin
         PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 mod 10 + 663;
@@ -1504,7 +1505,7 @@ begin
       Inc(PSlots19(Slots)^[A0].W18);
 
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
-        Proc17_2DF2(A0)
+        RemoveActorSlot(A0)
       else
       begin
         PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 mod 10 + 663;
@@ -1515,18 +1516,18 @@ begin
   case PSlots19(Slots)^[A0].B17 of
   42: begin
     Inc(PSlots19(Slots)^[A0].W18);
-    if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then Proc17_2DF2(A0);
+    if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then RemoveActorSlot(A0);
   end;
   70: begin
     Inc(PSlots19(Slots)^[A0].W18);
-    if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then Proc17_2DF2(A0);
+    if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then RemoveActorSlot(A0);
   end;
   25: begin
 
     Inc(PSlots19(Slots)^[A0].W18);
 
     if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
-      Proc17_2DF2(A0)
+      RemoveActorSlot(A0)
     else
     begin
       PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 + 219;
@@ -1538,7 +1539,7 @@ begin
     Inc(PSlots19(Slots)^[A0].W18);
 
     if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
-      Proc17_2DF2(A0)
+      RemoveActorSlot(A0)
     else
     begin
       PSlots19(Slots)^[A0].W5 := PSlots19(Slots)^[A0].W18 + 331;
@@ -1547,7 +1548,7 @@ begin
   end;
   1: begin
     Dec(PSlots19(Slots)^[A0].W3);
-    if PSlots19(Slots)^[A0].W3 = 0 then Proc17_2DF2(A0);
+    if PSlots19(Slots)^[A0].W3 = 0 then RemoveActorSlot(A0);
   end;
   43, 44, 45: begin
     Inc(PSlots19(Slots)^[A0].W18);

@@ -585,11 +585,11 @@ type
 begin
   DATEN.Data0000_004E[7] := Selected;
   if DATEN.Data0000_004E[7] <> 0 then
-    ANIM.Proc17_7F4A
+    ANIM.ShowFilteredActorKinds
   else
-    ANIM.Proc17_7EE3;
+    ANIM.HideFilteredActorKinds;
   if DATEN.Data0000_004E[7] <> 0 then
-    ANIM.Proc17_7FB1
+    ANIM.RenderAnimationFrame
   else
   begin
     SCHIRM.RedrawMainMap(@PMain12(MAP.P6532)^);

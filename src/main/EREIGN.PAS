@@ -109,12 +109,12 @@ begin
               PActors0014(MAP.Slots)^[N].W3 := 0;
               PActors0014(MAP.Slots)^[N].B14 := 1;
               PActors0014(MAP.Slots)^[N].B15 := 1;
-              PActors0014(MAP.Slots)^[N].W5 := DATEN.PadData1200_0000[$B] + ANIM.Proc17_4BFA(I, StartY);
+              PActors0014(MAP.Slots)^[N].W5 := DATEN.PadData1200_0000[$B] + ANIM.GetRotatedTileVariant(I, StartY);
               Preview.X := PActors0014(MAP.Slots)^[N].W0;
               Preview.Y := PActors0014(MAP.Slots)^[N].W1;
               PActors0014(MAP.Slots)^[N].B16 := 1;
               PActors0014(MAP.Slots)^[N].B17 := 6;
-              ANIM.Proc17_3496(N);
+              ANIM.SaveActorBackgroundForDrawing(N);
               Inc(Preview.Count);
             end;
             Inc(I);
@@ -134,12 +134,12 @@ begin
               PActors0014(MAP.Slots)^[N].W3 := 0;
               PActors0014(MAP.Slots)^[N].B14 := 1;
               PActors0014(MAP.Slots)^[N].B15 := 1;
-              PActors0014(MAP.Slots)^[N].W5 := DATEN.PadData1200_0000[$B] + ANIM.Proc17_4BFA(I, StartY);
+              PActors0014(MAP.Slots)^[N].W5 := DATEN.PadData1200_0000[$B] + ANIM.GetRotatedTileVariant(I, StartY);
               Preview.X := PActors0014(MAP.Slots)^[N].W0;
               Preview.Y := PActors0014(MAP.Slots)^[N].W1;
               PActors0014(MAP.Slots)^[N].B16 := 1;
               PActors0014(MAP.Slots)^[N].B17 := 6;
-              ANIM.Proc17_3496(N);
+              ANIM.SaveActorBackgroundForDrawing(N);
               Inc(Preview.Count);
             end;
             Dec(I);
@@ -162,12 +162,12 @@ begin
               PActors0014(MAP.Slots)^[N].W3 := 0;
               PActors0014(MAP.Slots)^[N].B14 := 1;
               PActors0014(MAP.Slots)^[N].B15 := 1;
-              PActors0014(MAP.Slots)^[N].W5 := DATEN.PadData1200_0000[$B] + ANIM.Proc17_4BFA(StartX, J);
+              PActors0014(MAP.Slots)^[N].W5 := DATEN.PadData1200_0000[$B] + ANIM.GetRotatedTileVariant(StartX, J);
               Preview.X := PActors0014(MAP.Slots)^[N].W0;
               Preview.Y := PActors0014(MAP.Slots)^[N].W1;
               PActors0014(MAP.Slots)^[N].B16 := 1;
               PActors0014(MAP.Slots)^[N].B17 := 6;
-              ANIM.Proc17_3496(N);
+              ANIM.SaveActorBackgroundForDrawing(N);
               Inc(Preview.Count);
             end;
             Inc(J);
@@ -187,12 +187,12 @@ begin
               PActors0014(MAP.Slots)^[N].W3 := 0;
               PActors0014(MAP.Slots)^[N].B14 := 1;
               PActors0014(MAP.Slots)^[N].B15 := 1;
-              PActors0014(MAP.Slots)^[N].W5 := DATEN.PadData1200_0000[$B] + ANIM.Proc17_4BFA(StartX, J);
+              PActors0014(MAP.Slots)^[N].W5 := DATEN.PadData1200_0000[$B] + ANIM.GetRotatedTileVariant(StartX, J);
               Preview.X := PActors0014(MAP.Slots)^[N].W0;
               Preview.Y := PActors0014(MAP.Slots)^[N].W1;
               PActors0014(MAP.Slots)^[N].B16 := 1;
               PActors0014(MAP.Slots)^[N].B17 := 6;
-              ANIM.Proc17_3496(N);
+              ANIM.SaveActorBackgroundForDrawing(N);
               Inc(Preview.Count);
             end;
             Dec(J);
@@ -216,12 +216,12 @@ begin
             PActors0014(MAP.Slots)^[N].W3 := 0;
             PActors0014(MAP.Slots)^[N].B14 := 1;
             PActors0014(MAP.Slots)^[N].B15 := 1;
-            PActors0014(MAP.Slots)^[N].W5 := DATEN.PadData1200_0000[$B] + ANIM.Proc17_4BFA(I, StartY);
+            PActors0014(MAP.Slots)^[N].W5 := DATEN.PadData1200_0000[$B] + ANIM.GetRotatedTileVariant(I, StartY);
             Preview.X := PActors0014(MAP.Slots)^[N].W0;
             Preview.Y := PActors0014(MAP.Slots)^[N].W1;
             PActors0014(MAP.Slots)^[N].B16 := 1;
             PActors0014(MAP.Slots)^[N].B17 := 6;
-            ANIM.Proc17_3496(N);
+            ANIM.SaveActorBackgroundForDrawing(N);
             Inc(Preview.Count);
             Inc(I);
           end;
@@ -238,12 +238,12 @@ begin
             PActors0014(MAP.Slots)^[N].W3 := 0;
             PActors0014(MAP.Slots)^[N].B14 := 1;
             PActors0014(MAP.Slots)^[N].B15 := 1;
-            PActors0014(MAP.Slots)^[N].W5 := DATEN.PadData1200_0000[$B] + ANIM.Proc17_4BFA(I, StartY);
+            PActors0014(MAP.Slots)^[N].W5 := DATEN.PadData1200_0000[$B] + ANIM.GetRotatedTileVariant(I, StartY);
             Preview.X := PActors0014(MAP.Slots)^[N].W0;
             Preview.Y := PActors0014(MAP.Slots)^[N].W1;
             PActors0014(MAP.Slots)^[N].B16 := 1;
             PActors0014(MAP.Slots)^[N].B17 := 6;
-            ANIM.Proc17_3496(N);
+            ANIM.SaveActorBackgroundForDrawing(N);
             Inc(Preview.Count);
             Dec(I);
           end;
@@ -263,12 +263,12 @@ begin
             PActors0014(MAP.Slots)^[N].W3 := 0;
             PActors0014(MAP.Slots)^[N].B14 := 1;
             PActors0014(MAP.Slots)^[N].B15 := 1;
-            PActors0014(MAP.Slots)^[N].W5 := DATEN.PadData1200_0000[$B] + ANIM.Proc17_4BFA(StartX, J);
+            PActors0014(MAP.Slots)^[N].W5 := DATEN.PadData1200_0000[$B] + ANIM.GetRotatedTileVariant(StartX, J);
             Preview.X := PActors0014(MAP.Slots)^[N].W0;
             Preview.Y := PActors0014(MAP.Slots)^[N].W1;
             PActors0014(MAP.Slots)^[N].B16 := 1;
             PActors0014(MAP.Slots)^[N].B17 := 6;
-            ANIM.Proc17_3496(N);
+            ANIM.SaveActorBackgroundForDrawing(N);
             Inc(Preview.Count);
             Inc(J);
           end;
@@ -285,12 +285,12 @@ begin
             PActors0014(MAP.Slots)^[N].W3 := 0;
             PActors0014(MAP.Slots)^[N].B14 := 1;
             PActors0014(MAP.Slots)^[N].B15 := 1;
-            PActors0014(MAP.Slots)^[N].W5 := DATEN.PadData1200_0000[$B] + ANIM.Proc17_4BFA(StartX, J);
+            PActors0014(MAP.Slots)^[N].W5 := DATEN.PadData1200_0000[$B] + ANIM.GetRotatedTileVariant(StartX, J);
             Preview.X := PActors0014(MAP.Slots)^[N].W0;
             Preview.Y := PActors0014(MAP.Slots)^[N].W1;
             PActors0014(MAP.Slots)^[N].B16 := 1;
             PActors0014(MAP.Slots)^[N].B17 := 6;
-            ANIM.Proc17_3496(N);
+            ANIM.SaveActorBackgroundForDrawing(N);
             Inc(Preview.Count);
             Dec(J);
           end;
@@ -405,12 +405,13 @@ begin
                 PActors0014(MAP.Slots)^[N].W3 := 0;
                 PActors0014(MAP.Slots)^[N].B14 := 1;
                 PActors0014(MAP.Slots)^[N].B15 := 1;
-                PActors0014(MAP.Slots)^[N].W5 := DATEN.PadData1200_0000[$B] + ANIM.Proc17_4BFA(Origin.X + I, Origin.Y + J);
+                PActors0014(MAP.Slots)^[N].W5 := DATEN.PadData1200_0000[$B] +
+                  ANIM.GetRotatedTileVariant(Origin.X + I, Origin.Y + J);
                 Preview.X := PActors0014(MAP.Slots)^[N].W0;
                 Preview.Y := PActors0014(MAP.Slots)^[N].W1;
                 PActors0014(MAP.Slots)^[N].B16 := 1;
                 PActors0014(MAP.Slots)^[N].B17 := 6;
-                ANIM.Proc17_3496(N);
+                ANIM.SaveActorBackgroundForDrawing(N);
                 Inc(Preview.Count);
               end
               else
@@ -421,12 +422,12 @@ begin
                 PActors0014(MAP.Slots)^[N].W3 := 0;
                 PActors0014(MAP.Slots)^[N].B14 := 1;
                 PActors0014(MAP.Slots)^[N].B15 := 1;
-                PActors0014(MAP.Slots)^[N].W5 := $17C + ANIM.Proc17_4BFA(Origin.X + I, Origin.Y + J);
+                PActors0014(MAP.Slots)^[N].W5 := $17C + ANIM.GetRotatedTileVariant(Origin.X + I, Origin.Y + J);
                 Preview.X := PActors0014(MAP.Slots)^[N].W0;
                 Preview.Y := PActors0014(MAP.Slots)^[N].W1;
                 PActors0014(MAP.Slots)^[N].B16 := 1;
                 PActors0014(MAP.Slots)^[N].B17 := 6;
-                ANIM.Proc17_3496(N);
+                ANIM.SaveActorBackgroundForDrawing(N);
                 Inc(Preview.Count);
               end;
             end
@@ -444,12 +445,13 @@ begin
             PActors0014(MAP.Slots)^[N].W3 := 0;
             PActors0014(MAP.Slots)^[N].B14 := 1;
             PActors0014(MAP.Slots)^[N].B15 := 1;
-            PActors0014(MAP.Slots)^[N].W5 := DATEN.PadData1200_0000[$B] + ANIM.Proc17_4BFA(Origin.X + I, Origin.Y + J);
+            PActors0014(MAP.Slots)^[N].W5 := DATEN.PadData1200_0000[$B] +
+              ANIM.GetRotatedTileVariant(Origin.X + I, Origin.Y + J);
             Preview.X := PActors0014(MAP.Slots)^[N].W0;
             Preview.Y := PActors0014(MAP.Slots)^[N].W1;
             PActors0014(MAP.Slots)^[N].B16 := 1;
             PActors0014(MAP.Slots)^[N].B17 := 6;
-            ANIM.Proc17_3496(N);
+            ANIM.SaveActorBackgroundForDrawing(N);
             Inc(Preview.Count);
           end
           else
@@ -460,12 +462,12 @@ begin
             PActors0014(MAP.Slots)^[N].W3 := 0;
             PActors0014(MAP.Slots)^[N].B14 := 1;
             PActors0014(MAP.Slots)^[N].B15 := 1;
-            PActors0014(MAP.Slots)^[N].W5 := $17C + ANIM.Proc17_4BFA(Origin.X + I, Origin.Y + J);
+            PActors0014(MAP.Slots)^[N].W5 := $17C + ANIM.GetRotatedTileVariant(Origin.X + I, Origin.Y + J);
             Preview.X := PActors0014(MAP.Slots)^[N].W0;
             Preview.Y := PActors0014(MAP.Slots)^[N].W1;
             PActors0014(MAP.Slots)^[N].B16 := 1;
             PActors0014(MAP.Slots)^[N].B17 := 6;
-            ANIM.Proc17_3496(N);
+            ANIM.SaveActorBackgroundForDrawing(N);
             Inc(Preview.Count);
           end;
         end;
@@ -523,7 +525,7 @@ begin
       PWord124(@Pad6FCE[2])^ := PCellArr124(Slots)^[0].W0;
       PWord124(@Pad6FCE[4])^ := PCellArr124(Slots)^[0].W2;
       PCellArr124(Slots)^[0].B16 := 1;
-      Proc17_3496(0);
+      SaveActorBackgroundForDrawing(0);
     end;
     8..$15:
     begin
@@ -551,7 +553,7 @@ begin
         PWord124(@Pad6FCE[2])^ := PCellArr124(Slots)^[0].W0;
         PWord124(@Pad6FCE[4])^ := PCellArr124(Slots)^[0].W2;
         PCellArr124(Slots)^[0].B16 := 1;
-        Proc17_3496(0);
+        SaveActorBackgroundForDrawing(0);
       end;
       if W6056 = $15 then
       begin
@@ -573,7 +575,7 @@ begin
         PWord124(@Pad6FCE[2])^ := PCellArr124(Slots)^[0].W0;
         PWord124(@Pad6FCE[4])^ := PCellArr124(Slots)^[0].W2;
         PCellArr124(Slots)^[0].B16 := 1;
-        Proc17_3496(0);
+        SaveActorBackgroundForDrawing(0);
       end;
     end;
   end;
@@ -611,7 +613,7 @@ begin
       PPreviewWord(@Pad6FCE[2])^ := PPreviewActorViews(Slots)^[0].X;
       PPreviewWord(@Pad6FCE[4])^ := PPreviewActorViews(Slots)^[0].Y;
       PPreviewActorViews(Slots)^[0].Unknown16 := 1;
-      Proc17_3A19(0, PPreviewWord(@Pad6FCE[2])^, PPreviewWord(@Pad6FCE[4])^, 0, 5, 2, 1);
+      DrawSceneSprite(0, PPreviewWord(@Pad6FCE[2])^, PPreviewWord(@Pad6FCE[4])^, 0, 5, 2, 1);
     end;
     8..$15:
     begin
@@ -626,7 +628,7 @@ begin
         PPreviewWord(@Pad6FCE[2])^ := PPreviewActorViews(Slots)^[ActorIndex].X;
         PPreviewWord(@Pad6FCE[4])^ := PPreviewActorViews(Slots)^[ActorIndex].Y;
         PPreviewActorViews(Slots)^[ActorIndex].Unknown16 := 1;
-        Proc17_3A19(ActorIndex, PPreviewWord(@Pad6FCE[2])^, PPreviewWord(@Pad6FCE[4])^, 0, 7, 4, 0);
+        DrawSceneSprite(ActorIndex, PPreviewWord(@Pad6FCE[2])^, PPreviewWord(@Pad6FCE[4])^, 0, 7, 4, 0);
       end;
     AfterLoop:
       if W6056 = 8 then
@@ -639,7 +641,7 @@ begin
         PPreviewWord(@Pad6FCE[2])^ := PPreviewActorViews(Slots)^[0].X;
         PPreviewWord(@Pad6FCE[4])^ := PPreviewActorViews(Slots)^[0].Y;
         PPreviewActorViews(Slots)^[0].Unknown16 := 1;
-        Proc17_3A19(0, PPreviewWord(@Pad6FCE[2])^, PPreviewWord(@Pad6FCE[4])^, 0, 5, 2, 0);
+        DrawSceneSprite(0, PPreviewWord(@Pad6FCE[2])^, PPreviewWord(@Pad6FCE[4])^, 0, 5, 2, 0);
       end;
       if W6056 = $15 then
       begin
@@ -651,7 +653,7 @@ begin
         PPreviewWord(@Pad6FCE[2])^ := PPreviewActorViews(Slots)^[0].X;
         PPreviewWord(@Pad6FCE[4])^ := PPreviewActorViews(Slots)^[0].Y;
         PPreviewActorViews(Slots)^[0].Unknown16 := 1;
-        Proc17_3A19(0, PPreviewWord(@Pad6FCE[2])^, PPreviewWord(@Pad6FCE[4])^, 0, 5, 2, 0);
+        DrawSceneSprite(0, PPreviewWord(@Pad6FCE[2])^, PPreviewWord(@Pad6FCE[4])^, 0, 5, 2, 0);
       end;
     end;
   end;
@@ -720,13 +722,13 @@ begin
   P := Coord;
   case DUMMY.Proc0_3DC9(TCoordPair18(Coord).X, TCoordPair18(Coord).Y) of
     $7:
-      if not ANIM.Proc17_4AE2(TCoordPair18(P).Y, TCoordPair18(P).X, $4, 0) then
+      if not ANIM.HasActorSpawnConflict(TCoordPair18(P).Y, TCoordPair18(P).X, $4, 0) then
         ANIM.SpawnActorAtPosition(P, $4);
     $3A:
-      if not ANIM.Proc17_4AE2(TCoordPair18(P).Y, TCoordPair18(P).X, $42, 0) then
+      if not ANIM.HasActorSpawnConflict(TCoordPair18(P).Y, TCoordPair18(P).X, $42, 0) then
         ANIM.SpawnActorAtPosition(P, $42);
     $6:
-      if not ANIM.Proc17_4AE2(TCoordPair18(P).Y, TCoordPair18(P).X, $43, 0) then
+      if not ANIM.HasActorSpawnConflict(TCoordPair18(P).Y, TCoordPair18(P).X, $43, 0) then
         ANIM.SpawnActorAtPosition(P, $43);
     $49:
       if DUMMY.Proc0_3ED1(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
@@ -735,24 +737,24 @@ begin
         TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].Y1 + TCoordPair18(P).Y;
         if Random(2) = 1 then
         begin
-          if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $44, 0) then
+          if not ANIM.HasActorSpawnConflict(TCoordPair18(Q).Y, TCoordPair18(Q).X, $44, 0) then
             ANIM.SpawnActorAtPosition(P, $44);
         end
         else
         begin
-          if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $45, 0) then
+          if not ANIM.HasActorSpawnConflict(TCoordPair18(Q).Y, TCoordPair18(Q).X, $45, 0) then
             ANIM.SpawnActorAtPosition(P, $45);
         end;
       end;
     $57:
-      if not ANIM.Proc17_4AE2(TCoordPair18(P).Y, TCoordPair18(P).X, $30, 0) then
+      if not ANIM.HasActorSpawnConflict(TCoordPair18(P).Y, TCoordPair18(P).X, $30, 0) then
         ANIM.SpawnActorAtPosition(P, $30);
     $4E:
       if DUMMY.Proc0_3ED1(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
       begin
         TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].X1 + TCoordPair18(P).X;
         TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].Y1 + TCoordPair18(P).Y;
-        if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $31, 0) then
+        if not ANIM.HasActorSpawnConflict(TCoordPair18(Q).Y, TCoordPair18(Q).X, $31, 0) then
           ANIM.SpawnActorAtPosition(P, $31);
       end;
     $50:
@@ -760,7 +762,7 @@ begin
       begin
         TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].X2 + TCoordPair18(P).X;
         TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].Y2 + TCoordPair18(P).Y;
-        if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $32, 0) then
+        if not ANIM.HasActorSpawnConflict(TCoordPair18(Q).Y, TCoordPair18(Q).X, $32, 0) then
           ANIM.SpawnActorAtPosition(P, $32);
       end;
     $46:
@@ -768,7 +770,7 @@ begin
       begin
         TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].X2 + TCoordPair18(P).X;
         TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].Y2 + TCoordPair18(P).Y;
-        if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $34, 0) then
+        if not ANIM.HasActorSpawnConflict(TCoordPair18(Q).Y, TCoordPair18(Q).X, $34, 0) then
           ANIM.SpawnActorAtPosition(P, $34);
       end;
     $41:
@@ -778,22 +780,22 @@ begin
         TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].Y1 + TCoordPair18(P).Y;
         case Random(6) of
           0:
-            if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $47, 0) then
+            if not ANIM.HasActorSpawnConflict(TCoordPair18(Q).Y, TCoordPair18(Q).X, $47, 0) then
               ANIM.SpawnActorAtPosition(P, $47);
           1:
-            if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $48, 0) then
+            if not ANIM.HasActorSpawnConflict(TCoordPair18(Q).Y, TCoordPair18(Q).X, $48, 0) then
               ANIM.SpawnActorAtPosition(P, $48);
           2:
-            if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $49, 0) then
+            if not ANIM.HasActorSpawnConflict(TCoordPair18(Q).Y, TCoordPair18(Q).X, $49, 0) then
               ANIM.SpawnActorAtPosition(P, $49);
           3:
-            if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $4A, 0) then
+            if not ANIM.HasActorSpawnConflict(TCoordPair18(Q).Y, TCoordPair18(Q).X, $4A, 0) then
               ANIM.SpawnActorAtPosition(P, $4A);
           4:
-            if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $4B, 0) then
+            if not ANIM.HasActorSpawnConflict(TCoordPair18(Q).Y, TCoordPair18(Q).X, $4B, 0) then
               ANIM.SpawnActorAtPosition(P, $4B);
           5:
-            if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $4C, 0) then
+            if not ANIM.HasActorSpawnConflict(TCoordPair18(Q).Y, TCoordPair18(Q).X, $4C, 0) then
               ANIM.SpawnActorAtPosition(P, $4C);
         end;
       end;
@@ -802,7 +804,7 @@ begin
       begin
         TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].X1 + TCoordPair18(P).X;
         TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].Y1 + TCoordPair18(P).Y;
-        if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $3B, 0) then
+        if not ANIM.HasActorSpawnConflict(TCoordPair18(Q).Y, TCoordPair18(Q).X, $3B, 0) then
           ANIM.SpawnActorAtPosition(P, $3B);
       end;
     $37:
@@ -810,7 +812,7 @@ begin
       begin
         TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].X2 + TCoordPair18(P).X;
         TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].Y2 + TCoordPair18(P).Y;
-        if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $3C, 0) then
+        if not ANIM.HasActorSpawnConflict(TCoordPair18(Q).Y, TCoordPair18(Q).X, $3C, 0) then
           ANIM.SpawnActorAtPosition(P, $3C);
       end;
     $26:
@@ -818,7 +820,7 @@ begin
       begin
         TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].X2 + TCoordPair18(P).X;
         TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].Y2 + TCoordPair18(P).Y;
-        if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $3D, 0) then
+        if not ANIM.HasActorSpawnConflict(TCoordPair18(Q).Y, TCoordPair18(Q).X, $3D, 0) then
           ANIM.SpawnActorAtPosition(P, $3D);
       end;
     $38:
@@ -826,7 +828,7 @@ begin
       begin
         TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].X3 + TCoordPair18(P).X;
         TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].Y3 + TCoordPair18(P).Y;
-        if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $3E, 0) then
+        if not ANIM.HasActorSpawnConflict(TCoordPair18(Q).Y, TCoordPair18(Q).X, $3E, 0) then
           ANIM.SpawnActorAtPosition(P, $3E);
       end;
     $27:
@@ -834,7 +836,7 @@ begin
       begin
         TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].X2 + TCoordPair18(P).X;
         TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].Y2 + TCoordPair18(P).Y;
-        if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $40, 0) then
+        if not ANIM.HasActorSpawnConflict(TCoordPair18(Q).Y, TCoordPair18(Q).X, $40, 0) then
           ANIM.SpawnActorAtPosition(P, $40);
       end;
     $40:
@@ -842,7 +844,7 @@ begin
       begin
         TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].X1 + TCoordPair18(P).X;
         TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].Y1 + TCoordPair18(P).Y;
-        if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $3F, 0) then
+        if not ANIM.HasActorSpawnConflict(TCoordPair18(Q).Y, TCoordPair18(Q).X, $3F, 0) then
           ANIM.SpawnActorAtPosition(P, $3F);
       end;
     $20:
@@ -850,7 +852,7 @@ begin
       begin
         TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].X1 + TCoordPair18(P).X;
         TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].Y1 + TCoordPair18(P).Y;
-        if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $1A, 0) then
+        if not ANIM.HasActorSpawnConflict(TCoordPair18(Q).Y, TCoordPair18(Q).X, $1A, 0) then
           ANIM.SpawnActorAtPosition(P, $1A);
       end;
     $21:
@@ -858,11 +860,11 @@ begin
       begin
         TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].X1 + TCoordPair18(P).X;
         TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].Y1 + TCoordPair18(P).Y;
-        if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $1B, 0) then
+        if not ANIM.HasActorSpawnConflict(TCoordPair18(Q).Y, TCoordPair18(Q).X, $1B, 0) then
           ANIM.SpawnActorAtPosition(P, $1B);
       end;
     $14:
-      if not ANIM.Proc17_4AE2(TCoordPair18(P).Y, TCoordPair18(P).X, $27, 0) then
+      if not ANIM.HasActorSpawnConflict(TCoordPair18(P).Y, TCoordPair18(P).X, $27, 0) then
         ANIM.SpawnActorAtPosition(P, $27);
     $17:
       if DUMMY.Proc0_3D54(0, TCoordPair18(P).Y, TCoordPair18(P).X) = $FF then
@@ -872,11 +874,11 @@ begin
       begin
         TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].X1 + TCoordPair18(P).X;
         TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].Y1 + TCoordPair18(P).Y;
-        if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $28, 0) then
+        if not ANIM.HasActorSpawnConflict(TCoordPair18(Q).Y, TCoordPair18(Q).X, $28, 0) then
           ANIM.SpawnActorAtPosition(P, $28);
       end;
     $39:
-      if not ANIM.Proc17_4AE2(TCoordPair18(P).Y, TCoordPair18(P).X, $29, 0) then
+      if not ANIM.HasActorSpawnConflict(TCoordPair18(P).Y, TCoordPair18(P).X, $29, 0) then
         ANIM.SpawnActorAtPosition(P, $29);
     $45:
       if DUMMY.Proc0_3ED1(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
@@ -885,16 +887,16 @@ begin
         TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].Y2 + TCoordPair18(P).Y;
         case Random(4) of
           0:
-            if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $1C, 0) then
+            if not ANIM.HasActorSpawnConflict(TCoordPair18(Q).Y, TCoordPair18(Q).X, $1C, 0) then
               ANIM.SpawnActorAtPosition(P, $1C);
           1:
-            if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $1D, 0) then
+            if not ANIM.HasActorSpawnConflict(TCoordPair18(Q).Y, TCoordPair18(Q).X, $1D, 0) then
               ANIM.SpawnActorAtPosition(P, $1D);
           2:
-            if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $1E, 0) then
+            if not ANIM.HasActorSpawnConflict(TCoordPair18(Q).Y, TCoordPair18(Q).X, $1E, 0) then
               ANIM.SpawnActorAtPosition(P, $1E);
           3:
-            if not ANIM.Proc17_4AE2(TCoordPair18(Q).Y, TCoordPair18(Q).X, $1F, 0) then
+            if not ANIM.HasActorSpawnConflict(TCoordPair18(Q).Y, TCoordPair18(Q).X, $1F, 0) then
               ANIM.SpawnActorAtPosition(P, $1F);
         end;
       end;
@@ -903,13 +905,13 @@ begin
         if DUMMY.Proc0_3ED1(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
           case Random(3) of
             0:
-              if not ANIM.Proc17_4AE2(TCoordPair18(P).Y, TCoordPair18(P).X, $7, 0) then
+              if not ANIM.HasActorSpawnConflict(TCoordPair18(P).Y, TCoordPair18(P).X, $7, 0) then
                 ANIM.SpawnActorAtPosition(P, $7);
             1:
-              if not ANIM.Proc17_4AE2(TCoordPair18(P).Y, TCoordPair18(P).X, $8, 0) then
+              if not ANIM.HasActorSpawnConflict(TCoordPair18(P).Y, TCoordPair18(P).X, $8, 0) then
                 ANIM.SpawnActorAtPosition(P, $8);
             2:
-              if not ANIM.Proc17_4AE2(TCoordPair18(P).Y, TCoordPair18(P).X, $9, 0) then
+              if not ANIM.HasActorSpawnConflict(TCoordPair18(P).Y, TCoordPair18(P).X, $9, 0) then
                 ANIM.SpawnActorAtPosition(P, $9);
           end;
     $58..$6B:
@@ -917,13 +919,13 @@ begin
         if DUMMY.Proc0_3ED1(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
           case Random(3) of
             0:
-              if not ANIM.Proc17_4B93(TCoordPair18(P).Y, TCoordPair18(P).X) then
+              if not ANIM.HasAnyActorAtTile(TCoordPair18(P).Y, TCoordPair18(P).X) then
                 ANIM.SpawnActorAtPosition(P, $22);
             1:
-              if not ANIM.Proc17_4B93(TCoordPair18(P).Y, TCoordPair18(P).X) then
+              if not ANIM.HasAnyActorAtTile(TCoordPair18(P).Y, TCoordPair18(P).X) then
                 ANIM.SpawnActorAtPosition(P, $23);
             2:
-              if not ANIM.Proc17_4B93(TCoordPair18(P).Y, TCoordPair18(P).X) then
+              if not ANIM.HasAnyActorAtTile(TCoordPair18(P).Y, TCoordPair18(P).X) then
                 ANIM.SpawnActorAtPosition(P, $24);
           end;
   end;
@@ -958,7 +960,7 @@ begin
     Y := Random(250);
     if (DUMMY.Proc0_3E8D(X, Y) = $10) and
        (DUMMY.Proc0_3E0D(X, Y) = 2) and (Integer(MAP.G6FF0) < 10) and
-       not ANIM.Proc17_4AE2(Y, X, 3, 0) then
+       not ANIM.HasActorSpawnConflict(Y, X, 3, 0) then
     begin
       ANIM.SpawnActorAtPosition(MAP.PLong22(@X)^, 3);
       Inc(MAP.G6FF0);
@@ -972,7 +974,7 @@ begin
     Y := Random(250);
     if (DUMMY.Proc0_3E8D(X, Y) = $10) and
        (DUMMY.Proc0_3E0D(X, Y) = 2) and (Integer(MAP.G6FEE) < 10) and
-       not ANIM.Proc17_4AE2(Y, X, 2, 0) then
+       not ANIM.HasActorSpawnConflict(Y, X, 2, 0) then
     begin
       ANIM.SpawnActorAtPosition(MAP.PLong22(@X)^, 2);
       Inc(MAP.G6FEE);
@@ -989,13 +991,13 @@ begin
               begin
                 X2 := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].X2 + X;
                 Y2 := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].Y2 + Y;
-                if not ANIM.Proc17_4AE2(Y2, X2, $4D, 0) then
+                if not ANIM.HasActorSpawnConflict(Y2, X2, $4D, 0) then
                   ANIM.SpawnActorAtPosition(MAP.PLong22(@X)^, $4D);
-                if not ANIM.Proc17_4AE2(Y2, X2, $4E, 0) then
+                if not ANIM.HasActorSpawnConflict(Y2, X2, $4E, 0) then
                   ANIM.SpawnActorAtPosition(MAP.PLong22(@X)^, $4E);
-                if not ANIM.Proc17_4AE2(Y2, X2, $4F, 0) then
+                if not ANIM.HasActorSpawnConflict(Y2, X2, $4F, 0) then
                   ANIM.SpawnActorAtPosition(MAP.PLong22(@X)^, $4F);
-                if not ANIM.Proc17_4AE2(Y2, X2, $50, 0) then
+                if not ANIM.HasActorSpawnConflict(Y2, X2, $50, 0) then
                   ANIM.SpawnActorAtPosition(MAP.PLong22(@X)^, $50);
               end;
             $7C, $7B:
@@ -1003,12 +1005,12 @@ begin
               begin
                 X2 := Pairs.Directions[ShortInt(DATEN.PredPair[0]), DUMMY.Proc0_3DC9(X, Y)].X + X;
                 Y2 := Pairs.Directions[ShortInt(DATEN.PredPair[0]), DUMMY.Proc0_3DC9(X, Y)].Y + Y;
-                if not ANIM.Proc17_4AE2(Y, X, $41, 0) then
+                if not ANIM.HasActorSpawnConflict(Y, X, $41, 0) then
                   ANIM.SpawnActorAtPosition(MAP.PLong22(@X)^, $41);
               end;
             $1F:
               if (DUMMY.Proc0_3ED1(X, Y) = 0) and (Random(50) = 1) then
-                if not ANIM.Proc17_4AE2(Y, X, $26, 0) then
+                if not ANIM.HasActorSpawnConflict(Y, X, $26, 0) then
                   ANIM.SpawnActorAtPosition(MAP.PLong22(@X)^, $26);
             $28..$33:
               if Random(100) = 1 then
@@ -1017,14 +1019,14 @@ begin
                     if DUMMY.Proc0_3ED1(X, Y) = $5 then
                     begin
                       MAP.W6FCC := 3;
-                      if not ANIM.Proc17_4AE2(Y, X, $3A, 0) then
+                      if not ANIM.HasActorSpawnConflict(Y, X, $3A, 0) then
                         ANIM.SpawnActorAtPosition(MAP.PLong22(@X)^, $3A);
                     end;
                   $29:
                     if DUMMY.Proc0_3ED1(X, Y) = $5 then
                     begin
                       MAP.W6FCC := 3;
-                      if not ANIM.Proc17_4AE2(Y, X, $39, 0) then
+                      if not ANIM.HasActorSpawnConflict(Y, X, $39, 0) then
                         ANIM.SpawnActorAtPosition(MAP.PLong22(@X)^, $39);
                     end;
                   $2A:
@@ -1033,7 +1035,7 @@ begin
                       if DUMMY.Proc0_3ED1(X, Y) = $3 then
                       begin
                         MAP.W6FCC := 4;
-                        if not ANIM.Proc17_4AE2(Y, X, $3A, 0) then
+                        if not ANIM.HasActorSpawnConflict(Y, X, $3A, 0) then
                           ANIM.SpawnActorAtPosition(MAP.PLong22(@X)^, $3A);
                       end;
                     end
@@ -1042,7 +1044,7 @@ begin
                       if DUMMY.Proc0_3ED1(X, Y) = $B then
                       begin
                         MAP.W6FCC := 4;
-                        if not ANIM.Proc17_4AE2(Y, X, $3A, 0) then
+                        if not ANIM.HasActorSpawnConflict(Y, X, $3A, 0) then
                           ANIM.SpawnActorAtPosition(MAP.PLong22(@X)^, $3A);
                       end;
                     end;
@@ -1052,7 +1054,7 @@ begin
                       if DUMMY.Proc0_3ED1(X, Y) = $9 then
                       begin
                         MAP.W6FCC := 4;
-                        if not ANIM.Proc17_4AE2(Y, X, $39, 0) then
+                        if not ANIM.HasActorSpawnConflict(Y, X, $39, 0) then
                           ANIM.SpawnActorAtPosition(MAP.PLong22(@X)^, $39);
                       end;
                     end
@@ -1061,7 +1063,7 @@ begin
                       if DUMMY.Proc0_3ED1(X, Y) = $B then
                       begin
                         MAP.W6FCC := 4;
-                        if not ANIM.Proc17_4AE2(Y, X, $39, 0) then
+                        if not ANIM.HasActorSpawnConflict(Y, X, $39, 0) then
                           ANIM.SpawnActorAtPosition(MAP.PLong22(@X)^, $39);
                       end;
                     end;
@@ -1069,14 +1071,14 @@ begin
                     if DUMMY.Proc0_3ED1(X, Y) = $7 then
                     begin
                       MAP.W6FCC := 4;
-                      if not ANIM.Proc17_4AE2(Y, X, $38, 0) then
+                      if not ANIM.HasActorSpawnConflict(Y, X, $38, 0) then
                         ANIM.SpawnActorAtPosition(MAP.PLong22(@X)^, $38);
                     end;
                   $2D:
                     if DUMMY.Proc0_3ED1(X, Y) = $7 then
                     begin
                       MAP.W6FCC := 4;
-                      if not ANIM.Proc17_4AE2(Y, X, $37, 0) then
+                      if not ANIM.HasActorSpawnConflict(Y, X, $37, 0) then
                         ANIM.SpawnActorAtPosition(MAP.PLong22(@X)^, $37);
                     end;
                   $2E:
@@ -1085,7 +1087,7 @@ begin
                       if DUMMY.Proc0_3ED1(X, Y) = $5 then
                       begin
                         MAP.W6FCC := 6;
-                        if not ANIM.Proc17_4AE2(Y, X, $38, 0) then
+                        if not ANIM.HasActorSpawnConflict(Y, X, $38, 0) then
                           ANIM.SpawnActorAtPosition(MAP.PLong22(@X)^, $38);
                       end;
                     end
@@ -1094,7 +1096,7 @@ begin
                       if DUMMY.Proc0_3ED1(X, Y) = $11 then
                       begin
                         MAP.W6FCC := 6;
-                        if not ANIM.Proc17_4AE2(Y, X, $38, 0) then
+                        if not ANIM.HasActorSpawnConflict(Y, X, $38, 0) then
                           ANIM.SpawnActorAtPosition(MAP.PLong22(@X)^, $38);
                       end;
                     end;
@@ -1104,7 +1106,7 @@ begin
                       if DUMMY.Proc0_3ED1(X, Y) = $F then
                       begin
                         MAP.W6FCC := 6;
-                        if not ANIM.Proc17_4AE2(Y, X, $37, 0) then
+                        if not ANIM.HasActorSpawnConflict(Y, X, $37, 0) then
                           ANIM.SpawnActorAtPosition(MAP.PLong22(@X)^, $37);
                       end;
                     end
@@ -1113,7 +1115,7 @@ begin
                       if DUMMY.Proc0_3ED1(X, Y) = $11 then
                       begin
                         MAP.W6FCC := 6;
-                        if not ANIM.Proc17_4AE2(Y, X, $37, 0) then
+                        if not ANIM.HasActorSpawnConflict(Y, X, $37, 0) then
                           ANIM.SpawnActorAtPosition(MAP.PLong22(@X)^, $37);
                       end;
                     end;
@@ -1121,14 +1123,14 @@ begin
                     if DUMMY.Proc0_3ED1(X, Y) = $E then
                     begin
                       MAP.W6FCC := 5;
-                      if not ANIM.Proc17_4AE2(Y, X, $36, 0) then
+                      if not ANIM.HasActorSpawnConflict(Y, X, $36, 0) then
                         ANIM.SpawnActorAtPosition(MAP.PLong22(@X)^, $36);
                     end;
                   $31:
                     if DUMMY.Proc0_3ED1(X, Y) = $E then
                     begin
                       MAP.W6FCC := 5;
-                      if not ANIM.Proc17_4AE2(Y, X, $35, 0) then
+                      if not ANIM.HasActorSpawnConflict(Y, X, $35, 0) then
                         ANIM.SpawnActorAtPosition(MAP.PLong22(@X)^, $35);
                     end;
                   $32:
@@ -1137,7 +1139,7 @@ begin
                       if DUMMY.Proc0_3ED1(X, Y) = $6 then
                       begin
                         MAP.W6FCC := 7;
-                        if not ANIM.Proc17_4AE2(Y, X, $36, 0) then
+                        if not ANIM.HasActorSpawnConflict(Y, X, $36, 0) then
                           ANIM.SpawnActorAtPosition(MAP.PLong22(@X)^, $36);
                       end;
                     end
@@ -1146,7 +1148,7 @@ begin
                       if DUMMY.Proc0_3ED1(X, Y) = $22 then
                       begin
                         MAP.W6FCC := 7;
-                        if not ANIM.Proc17_4AE2(Y, X, $36, 0) then
+                        if not ANIM.HasActorSpawnConflict(Y, X, $36, 0) then
                           ANIM.SpawnActorAtPosition(MAP.PLong22(@X)^, $36);
                       end;
                     end;
@@ -1156,7 +1158,7 @@ begin
                       if DUMMY.Proc0_3ED1(X, Y) = $1E then
                       begin
                         MAP.W6FCC := 7;
-                        if not ANIM.Proc17_4AE2(Y, X, $35, 0) then
+                        if not ANIM.HasActorSpawnConflict(Y, X, $35, 0) then
                           ANIM.SpawnActorAtPosition(MAP.PLong22(@X)^, $35);
                       end;
                     end
@@ -1165,7 +1167,7 @@ begin
                       if DUMMY.Proc0_3ED1(X, Y) = $22 then
                       begin
                         MAP.W6FCC := 7;
-                        if not ANIM.Proc17_4AE2(Y, X, $35, 0) then
+                        if not ANIM.HasActorSpawnConflict(Y, X, $35, 0) then
                           ANIM.SpawnActorAtPosition(MAP.PLong22(@X)^, $35);
                       end;
                     end;
@@ -1184,7 +1186,7 @@ begin
                     X2 := Fours.Directions[ShortInt(DATEN.PredPair[0]), DUMMY.Proc0_3DC9(X, Y)].X + X;
                     Y2 := Fours.Directions[ShortInt(DATEN.PredPair[0]), DUMMY.Proc0_3DC9(X, Y)].Y + Y;
                     if Random(10) = 1 then
-                      if not ANIM.Proc17_4AE2(Y2, X2, $33, 0) then
+                      if not ANIM.HasActorSpawnConflict(Y2, X2, $33, 0) then
                         ANIM.SpawnActorAtPosition(MAP.PLong22(@X)^, $33);
                   end;
               end;
@@ -1445,7 +1447,7 @@ begin
                             Word(PA18(MAP.Slots)^[ActorIndex].Age)].F4];
                       end;
                     end;
-                    $1E: ANIM.Proc17_2DF2(ActorIndex);
+                    $1E: ANIM.RemoveActorSlot(ActorIndex);
                     $1F:
                     begin
                       if Proc18_2C1F(ActorIndex) then
@@ -1506,7 +1508,7 @@ begin
                   PA18(MAP.Slots)^[ActorIndex].Counter := PA18(MAP.Slots)^[ActorIndex].Counter - 3
                 else
                 begin
-                  if ANIM.Proc17_000C(MAP.PLong22(@PA18(MAP.Slots)^[ActorIndex].Pos.X)^) <> 0 then
+                  if ANIM.IsPackedPositionVisible(MAP.PLong22(@PA18(MAP.Slots)^[ActorIndex].Pos.X)^) <> 0 then
                     SOUND.PlaySoundEffect($12);
                   PA18(MAP.Slots)^[ActorIndex].B15 := 0;
                   PA18(MAP.Slots)^[ActorIndex + $64].B15 := 0;
@@ -1538,14 +1540,14 @@ begin
                       PA18(MAP.Slots)^[ActorIndex].B15 := 1;
                       PA18(MAP.Slots)^[ActorIndex + $64].B15 := 1;
                       PA18(MAP.Slots)^[ActorIndex].Counter := PA18(MAP.Slots)^[ActorIndex].Counter + 3;
-                      if ANIM.Proc17_000C(MAP.PLong22(@PA18(MAP.Slots)^[ActorIndex].Pos.X)^) <> 0 then
+                      if ANIM.IsPackedPositionVisible(MAP.PLong22(@PA18(MAP.Slots)^[ActorIndex].Pos.X)^) <> 0 then
                         SOUND.PlaySoundEffect($18);
                     end;
                   end
                   else
                   begin
                     ANIM.SpawnActorAtPosition(PA18(MAP.Slots)^[ActorIndex].Pos.Value, $19);
-                    ANIM.Proc17_2DF2(ActorIndex);
+                    ANIM.RemoveActorSlot(ActorIndex);
                     Deferred := True;
                   end;
                 end
@@ -1580,7 +1582,7 @@ begin
                   if (DUMMY.Proc0_3DC9(PA18(MAP.Slots)^[ActorIndex].Pos.X, PA18(MAP.Slots)^[ActorIndex].Pos.Y) >= $28) and
                     (DUMMY.Proc0_3DC9(PA18(MAP.Slots)^[ActorIndex].Pos.X, PA18(MAP.Slots)^[ActorIndex].Pos.Y) <= $33) then
                   begin
-                    if ANIM.Proc17_000C(MAP.PLong22(@PA18(MAP.Slots)^[ActorIndex].Pos.X)^) <> 0 then
+                    if ANIM.IsPackedPositionVisible(MAP.PLong22(@PA18(MAP.Slots)^[ActorIndex].Pos.X)^) <> 0 then
                       SOUND.PlaySoundEffect($12);
                     PA18(MAP.Slots)^[ActorIndex].B15 := 0;
                     PA18(MAP.Slots)^[ActorIndex + $64].B15 := 0;
@@ -1649,7 +1651,7 @@ begin
                   begin
                     ANIM.SpawnActorAtPosition(PA18(MAP.Slots)^[ActorIndex].Pos.Value, $19);
                     Deferred := True;
-                    ANIM.Proc17_2DF2(ActorIndex);
+                    ANIM.RemoveActorSlot(ActorIndex);
                   end;
               $3D: ;
               $3E: ;
@@ -1687,7 +1689,7 @@ begin
                     PA18(MAP.Slots)^[ActorIndex].B15 := 1;
                     PA18(MAP.Slots)^[ActorIndex + $64].B15 := 1;
                     PA18(MAP.Slots)^[ActorIndex].Counter := PA18(MAP.Slots)^[ActorIndex].Counter + 3;
-                    if ANIM.Proc17_000C(MAP.PLong22(@PA18(MAP.Slots)^[ActorIndex].Pos.X)^) <> 0 then
+                    if ANIM.IsPackedPositionVisible(MAP.PLong22(@PA18(MAP.Slots)^[ActorIndex].Pos.X)^) <> 0 then
                       SOUND.PlaySoundEffect($18);
                   end;
                 end
@@ -1740,8 +1742,10 @@ begin
           PA18(MAP.Slots)^[ActorIndex].DY := Integer(PActions18(MAP.G6FE2)^[Frames.Motion[ShortInt(DATEN.PredPair[0]),
             PA18(MAP.Slots)^[ActorIndex].Motion], Word(PA18(MAP.Slots)^[ActorIndex].Age)].F2) -
               PA18(MAP.Slots)^[ActorIndex].Counter - 5 +
-            (Integer(ANIM.Proc17_4C27(PA18(MAP.Slots)^[ActorIndex].Pos.X, PA18(MAP.Slots)^[ActorIndex].Pos.Y)) - 1) * 9 +
-            Heights.Values[ANIM.Proc17_4BFA(PA18(MAP.Slots)^[ActorIndex].Pos.X, PA18(MAP.Slots)^[ActorIndex].Pos.Y)] - HalfY;
+            (Integer(ANIM.GetViewCornerHeightOrZero(PA18(MAP.Slots)^[ActorIndex].Pos.X, PA18(MAP.Slots)
+              ^[ActorIndex].Pos.Y)) - 1) * 9 +
+            Heights.Values[ANIM.GetRotatedTileVariant(PA18(MAP.Slots)^[ActorIndex].Pos.X, PA18(MAP.Slots)
+              ^[ActorIndex].Pos.Y)] - HalfY;
           PA18(MAP.Slots)^[ActorIndex + $64].Sprite := ((Integer(PA18(MAP.Slots)^[ActorIndex].Kind) - 7) shl 3) + $83 +
             Frames.Sprite[ShortInt(DATEN.PredPair[0]), PActions18(MAP.G6FE2)^[PA18(MAP.Slots)^[ActorIndex].Motion,
             Word(PA18(MAP.Slots)^[ActorIndex].Age)].F4];
@@ -1760,7 +1764,7 @@ begin
                 Dec(PA18(MAP.Slots)^[ActorIndex].Pos.X);
                 ANIM.SpawnActorAtPosition(PA18(MAP.Slots)^[ActorIndex].Pos.Value, $19);
                 SEG15.Proc15_280B(PA18(MAP.Slots)^[ActorIndex].Pos.Raw, 0);
-                ANIM.Proc17_2DF2(ActorIndex);
+                ANIM.RemoveActorSlot(ActorIndex);
               end;
               62:
               begin
@@ -1769,7 +1773,7 @@ begin
                 Dec(PA18(MAP.Slots)^[ActorIndex].Pos.Y);
                 ANIM.SpawnActorAtPosition(PA18(MAP.Slots)^[ActorIndex].Pos.Value, $19);
                 SEG15.Proc15_280B(PA18(MAP.Slots)^[ActorIndex].Pos.Raw, 0);
-                ANIM.Proc17_2DF2(ActorIndex);
+                ANIM.RemoveActorSlot(ActorIndex);
               end;
             end;
       end;
@@ -1808,159 +1812,159 @@ begin
           Inc(PActors5293(MAP.Slots)^[Index].L1A);
           Kind := DUMMY.Proc0_3E0D(PActors5293(MAP.Slots)^[Index].W0, PActors5293(MAP.Slots)^[Index].W1) - 10;
           case PPaths5293(MAP.Table)^[PActors5293(MAP.Slots)^[Index].W18, Word(PActors5293(MAP.Slots)^[Index].L1A)].B3 of
-            0: ANIM.Proc17_4C55(Index);
+            0: ANIM.UpdateKind17To22SpriteOffsets(Index);
             1:
             begin
               case PActors5293(MAP.Slots)^[Index].W18 of
                 0:
                   if not ANIM.MatchesActorStepTerrain(0, Index) then
                   begin
-                    ANIM.Proc17_571E(Index);
+                    ANIM.ClearActorTileLayers(Index);
                     PActors5293(MAP.Slots)^[Index].W18 := 24;
                     PActors5293(MAP.Slots)^[Index].L1A := 0;
                   end;
                 1:
                   if not ANIM.MatchesActorStepTerrain(1, Index) then
                   begin
-                    ANIM.Proc17_571E(Index);
+                    ANIM.ClearActorTileLayers(Index);
                     PActors5293(MAP.Slots)^[Index].W18 := 25;
                     PActors5293(MAP.Slots)^[Index].L1A := 0;
                   end;
                 2:
                   if not ANIM.MatchesActorStepTerrain(2, Index) then
                   begin
-                    ANIM.Proc17_571E(Index);
+                    ANIM.ClearActorTileLayers(Index);
                     PActors5293(MAP.Slots)^[Index].W18 := 26;
                     PActors5293(MAP.Slots)^[Index].L1A := 0;
                   end;
                 3:
                   if not ANIM.MatchesActorStepTerrain(3, Index) then
                   begin
-                    ANIM.Proc17_571E(Index);
+                    ANIM.ClearActorTileLayers(Index);
                     PActors5293(MAP.Slots)^[Index].W18 := 27;
                     PActors5293(MAP.Slots)^[Index].L1A := 0;
                   end;
                 12:
                   if not ANIM.MatchesActorStepTerrain(0, Index) then
                   begin
-                    ANIM.Proc17_571E(Index);
+                    ANIM.ClearActorTileLayers(Index);
                     PActors5293(MAP.Slots)^[Index].W18 := 28;
                     PActors5293(MAP.Slots)^[Index].L1A := 0;
                   end;
                 13:
                   if not ANIM.MatchesActorStepTerrain(1, Index) then
                   begin
-                    ANIM.Proc17_571E(Index);
+                    ANIM.ClearActorTileLayers(Index);
                     PActors5293(MAP.Slots)^[Index].W18 := 29;
                     PActors5293(MAP.Slots)^[Index].L1A := 0;
                   end;
                 14:
                   if not ANIM.MatchesActorStepTerrain(2, Index) then
                   begin
-                    ANIM.Proc17_571E(Index);
+                    ANIM.ClearActorTileLayers(Index);
                     PActors5293(MAP.Slots)^[Index].W18 := 30;
                     PActors5293(MAP.Slots)^[Index].L1A := 0;
                   end;
                 15:
                   if not ANIM.MatchesActorStepTerrain(3, Index) then
                   begin
-                    ANIM.Proc17_571E(Index);
+                    ANIM.ClearActorTileLayers(Index);
                     PActors5293(MAP.Slots)^[Index].W18 := 31;
                     PActors5293(MAP.Slots)^[Index].L1A := 0;
                   end;
                 16:
                   if not ANIM.MatchesActorStepTerrain(0, Index) then
                   begin
-                    ANIM.Proc17_571E(Index);
+                    ANIM.ClearActorTileLayers(Index);
                     PActors5293(MAP.Slots)^[Index].W18 := 32;
                     PActors5293(MAP.Slots)^[Index].L1A := 0;
                   end;
                 17:
                   if not ANIM.MatchesActorStepTerrain(1, Index) then
                   begin
-                    ANIM.Proc17_571E(Index);
+                    ANIM.ClearActorTileLayers(Index);
                     PActors5293(MAP.Slots)^[Index].W18 := 33;
                     PActors5293(MAP.Slots)^[Index].L1A := 0;
                   end;
                 18:
                   if not ANIM.MatchesActorStepTerrain(3, Index) then
                   begin
-                    ANIM.Proc17_571E(Index);
+                    ANIM.ClearActorTileLayers(Index);
                     PActors5293(MAP.Slots)^[Index].W18 := 34;
                     PActors5293(MAP.Slots)^[Index].L1A := 0;
                   end;
                 19:
                   if not ANIM.MatchesActorStepTerrain(2, Index) then
                   begin
-                    ANIM.Proc17_571E(Index);
+                    ANIM.ClearActorTileLayers(Index);
                     PActors5293(MAP.Slots)^[Index].W18 := 35;
                     PActors5293(MAP.Slots)^[Index].L1A := 0;
                   end;
                 20:
                   if not ANIM.MatchesActorStepTerrain(3, Index) then
                   begin
-                    ANIM.Proc17_571E(Index);
+                    ANIM.ClearActorTileLayers(Index);
                     PActors5293(MAP.Slots)^[Index].W18 := 36;
                     PActors5293(MAP.Slots)^[Index].L1A := 0;
                   end;
                 21:
                   if not ANIM.MatchesActorStepTerrain(2, Index) then
                   begin
-                    ANIM.Proc17_571E(Index);
+                    ANIM.ClearActorTileLayers(Index);
                     PActors5293(MAP.Slots)^[Index].W18 := 37;
                     PActors5293(MAP.Slots)^[Index].L1A := 0;
                   end;
                 22:
                   if not ANIM.MatchesActorStepTerrain(0, Index) then
                   begin
-                    ANIM.Proc17_571E(Index);
+                    ANIM.ClearActorTileLayers(Index);
                     PActors5293(MAP.Slots)^[Index].W18 := 38;
                     PActors5293(MAP.Slots)^[Index].L1A := 0;
                   end;
                 23:
                   if not ANIM.MatchesActorStepTerrain(1, Index) then
                   begin
-                    ANIM.Proc17_571E(Index);
+                    ANIM.ClearActorTileLayers(Index);
                     PActors5293(MAP.Slots)^[Index].W18 := 39;
                     PActors5293(MAP.Slots)^[Index].L1A := 0;
                   end;
               end;
               case PActors5293(MAP.Slots)^[Index].W18 of
                 0, 9, 10, 12, 16, 22:
-                  if not ANIM.Proc17_5386(0, Index) then
-                    ANIM.Proc17_5F3E(Index, 0)
+                  if not ANIM.IsNextActorStepBlocked(0, Index) then
+                    ANIM.ReserveNextActorTileState(Index, 0)
                   else if PActors5293(MAP.Slots)^[Index].L1A <> 0 then
                   begin
                     Dec(PActors5293(MAP.Slots)^[Index].L1A);
-                    if ANIM.Proc17_000C(MAP.PLong22(@PActors5293(MAP.Slots)^[Index].W0)^) <> 0 then
-                      ANIM.Proc17_68F1(Index);
+                    if ANIM.IsPackedPositionVisible(MAP.PLong22(@PActors5293(MAP.Slots)^[Index].W0)^) <> 0 then
+                      ANIM.PlayActorSoundWithRemovalChance(Index);
                   end;
                 1, 5, 6, 13, 17, 23:
-                  if not ANIM.Proc17_5386(1, Index) then
-                    ANIM.Proc17_5F3E(Index, 1)
+                  if not ANIM.IsNextActorStepBlocked(1, Index) then
+                    ANIM.ReserveNextActorTileState(Index, 1)
                   else if PActors5293(MAP.Slots)^[Index].L1A <> 0 then
                   begin
                     Dec(PActors5293(MAP.Slots)^[Index].L1A);
-                    if ANIM.Proc17_000C(MAP.PLong22(@PActors5293(MAP.Slots)^[Index].W0)^) <> 0 then
-                      ANIM.Proc17_68F1(Index);
+                    if ANIM.IsPackedPositionVisible(MAP.PLong22(@PActors5293(MAP.Slots)^[Index].W0)^) <> 0 then
+                      ANIM.PlayActorSoundWithRemovalChance(Index);
                   end;
                 2, 4, 11, 14, 19, 21:
-                  if not ANIM.Proc17_5386(2, Index) then
-                    ANIM.Proc17_5F3E(Index, 2)
+                  if not ANIM.IsNextActorStepBlocked(2, Index) then
+                    ANIM.ReserveNextActorTileState(Index, 2)
                   else if PActors5293(MAP.Slots)^[Index].L1A <> 0 then
                   begin
                     Dec(PActors5293(MAP.Slots)^[Index].L1A);
-                    if ANIM.Proc17_000C(MAP.PLong22(@PActors5293(MAP.Slots)^[Index].W0)^) <> 0 then
-                      ANIM.Proc17_68F1(Index);
+                    if ANIM.IsPackedPositionVisible(MAP.PLong22(@PActors5293(MAP.Slots)^[Index].W0)^) <> 0 then
+                      ANIM.PlayActorSoundWithRemovalChance(Index);
                   end;
                 3, 7, 8, 15, 18, 20:
-                  if not ANIM.Proc17_5386(3, Index) then
-                    ANIM.Proc17_5F3E(Index, 3)
+                  if not ANIM.IsNextActorStepBlocked(3, Index) then
+                    ANIM.ReserveNextActorTileState(Index, 3)
                   else if PActors5293(MAP.Slots)^[Index].L1A <> 0 then
                   begin
                     Dec(PActors5293(MAP.Slots)^[Index].L1A);
-                    if ANIM.Proc17_000C(MAP.PLong22(@PActors5293(MAP.Slots)^[Index].W0)^) <> 0 then
-                      ANIM.Proc17_68F1(Index);
+                    if ANIM.IsPackedPositionVisible(MAP.PLong22(@PActors5293(MAP.Slots)^[Index].W0)^) <> 0 then
+                      ANIM.PlayActorSoundWithRemovalChance(Index);
                   end;
               end;
             end;
@@ -1968,70 +1972,70 @@ begin
             begin
               if (Kind = 2) or (Kind = 3) or (Kind = 6) or
                  (Kind = 17) or (Kind = 18) or (Kind = 21) then
-                if not ANIM.Proc17_5386(3, Index) then
+                if not ANIM.IsNextActorStepBlocked(3, Index) then
                   ANIM.UpdateActorMotionForTerrain(Index, 7, 0);
-              ANIM.Proc17_4C55(Index);
+              ANIM.UpdateKind17To22SpriteOffsets(Index);
             end;
             3:
             begin
               if (Kind = 2) or (Kind = 5) or (Kind = 6) or
                  (Kind = 17) or (Kind = 20) or (Kind = 21) then
-                if (not ANIM.MatchesActorStepTerrain(0, Index)) or not ANIM.Proc17_5386(2, Index) then
+                if (not ANIM.MatchesActorStepTerrain(0, Index)) or not ANIM.IsNextActorStepBlocked(2, Index) then
                   ANIM.UpdateActorMotionForTerrain(Index, 4, 0);
-              ANIM.Proc17_4C55(Index);
+              ANIM.UpdateKind17To22SpriteOffsets(Index);
             end;
             4:
             begin
               if (Kind = 4) or (Kind = 5) or (Kind = 6) or
                  (Kind = 19) or (Kind = 20) or (Kind = 21) then
-                if not ANIM.Proc17_5386(2, Index) then
+                if not ANIM.IsNextActorStepBlocked(2, Index) then
                   ANIM.UpdateActorMotionForTerrain(Index, 11, 1);
-              ANIM.Proc17_4C55(Index);
+              ANIM.UpdateKind17To22SpriteOffsets(Index);
             end;
             5:
             begin
               if (Kind = 3) or (Kind = 4) or (Kind = 6) or
                  (Kind = 18) or (Kind = 19) or (Kind = 21) then
-                if (not ANIM.MatchesActorStepTerrain(1, Index)) or not ANIM.Proc17_5386(3, Index) then
+                if (not ANIM.MatchesActorStepTerrain(1, Index)) or not ANIM.IsNextActorStepBlocked(3, Index) then
                   ANIM.UpdateActorMotionForTerrain(Index, 8, 1);
-              ANIM.Proc17_4C55(Index);
+              ANIM.UpdateKind17To22SpriteOffsets(Index);
             end;
             6:
             begin
               if (Kind = 4) or (Kind = 3) or (Kind = 6) or
                  (Kind = 19) or (Kind = 18) or (Kind = 21) then
-                if not ANIM.Proc17_5386(0, Index) then
+                if not ANIM.IsNextActorStepBlocked(0, Index) then
                   ANIM.UpdateActorMotionForTerrain(Index, 9, 2);
-              ANIM.Proc17_4C55(Index);
+              ANIM.UpdateKind17To22SpriteOffsets(Index);
             end;
             7:
             begin
               if (Kind = 3) or (Kind = 2) or (Kind = 6) or
                  (Kind = 18) or (Kind = 17) or (Kind = 21) then
-                if (not ANIM.MatchesActorStepTerrain(2, Index)) or not ANIM.Proc17_5386(1, Index) then
+                if (not ANIM.MatchesActorStepTerrain(2, Index)) or not ANIM.IsNextActorStepBlocked(1, Index) then
                   ANIM.UpdateActorMotionForTerrain(Index, 6, 2);
-              ANIM.Proc17_4C55(Index);
+              ANIM.UpdateKind17To22SpriteOffsets(Index);
             end;
             8:
             begin
               if (Kind = 2) or (Kind = 5) or (Kind = 6) or
                  (Kind = 17) or (Kind = 20) or (Kind = 21) then
-                if not ANIM.Proc17_5386(1, Index) then
+                if not ANIM.IsNextActorStepBlocked(1, Index) then
                   ANIM.UpdateActorMotionForTerrain(Index, 5, 3);
-              ANIM.Proc17_4C55(Index);
+              ANIM.UpdateKind17To22SpriteOffsets(Index);
             end;
             9:
             begin
               if (Kind = 4) or (Kind = 5) or (Kind = 6) or
                  (Kind = 19) or (Kind = 20) or (Kind = 21) then
-                if (not ANIM.MatchesActorStepTerrain(3, Index)) or not ANIM.Proc17_5386(0, Index) then
+                if (not ANIM.MatchesActorStepTerrain(3, Index)) or not ANIM.IsNextActorStepBlocked(0, Index) then
                   ANIM.UpdateActorMotionForTerrain(Index, 10, 3);
-              ANIM.Proc17_4C55(Index);
+              ANIM.UpdateKind17To22SpriteOffsets(Index);
             end;
-            10: ANIM.Proc17_4C55(Index);
-            11: ANIM.Proc17_4C55(Index);
-            12: ANIM.Proc17_4C55(Index);
-            13: ANIM.Proc17_4C55(Index);
+            10: ANIM.UpdateKind17To22SpriteOffsets(Index);
+            11: ANIM.UpdateKind17To22SpriteOffsets(Index);
+            12: ANIM.UpdateKind17To22SpriteOffsets(Index);
+            13: ANIM.UpdateKind17To22SpriteOffsets(Index);
             $FF:
             begin
               case PPaths5293(MAP.Table)^[PActors5293(MAP.Slots)^[Index].W18, Word(PActors5293(MAP.Slots)^[Index].L1A)].B2 of
@@ -2047,7 +2051,7 @@ begin
                   else
                   begin
                     ANIM.SpawnActorAtPosition(MAP.PLong22(@PActors5293(MAP.Slots)^[Index].W0)^, $19);
-                    ANIM.Proc17_2DF2(Index);
+                    ANIM.RemoveActorSlot(Index);
                   end;
                   PActors5293(MAP.Slots)^[Index].L1A := 0;
                 end;
@@ -2063,7 +2067,7 @@ begin
                   else
                   begin
                     ANIM.SpawnActorAtPosition(MAP.PLong22(@PActors5293(MAP.Slots)^[Index].W0)^, $19);
-                    ANIM.Proc17_2DF2(Index);
+                    ANIM.RemoveActorSlot(Index);
                   end;
                   PActors5293(MAP.Slots)^[Index].L1A := 0;
                 end;
@@ -2079,7 +2083,7 @@ begin
                   else
                   begin
                     ANIM.SpawnActorAtPosition(MAP.PLong22(@PActors5293(MAP.Slots)^[Index].W0)^, $19);
-                    ANIM.Proc17_2DF2(Index);
+                    ANIM.RemoveActorSlot(Index);
                   end;
                   PActors5293(MAP.Slots)^[Index].L1A := 0;
                 end;
@@ -2095,7 +2099,7 @@ begin
                   else
                   begin
                     ANIM.SpawnActorAtPosition(MAP.PLong22(@PActors5293(MAP.Slots)^[Index].W0)^, $19);
-                    ANIM.Proc17_2DF2(Index);
+                    ANIM.RemoveActorSlot(Index);
                   end;
                   PActors5293(MAP.Slots)^[Index].L1A := 0;
                   PActors5293(MAP.Slots)^[Index].L1A := 0;
@@ -2181,7 +2185,7 @@ begin
                   PActors5293(MAP.Slots)^[Index].L1A := 15;
                 end;
               end;
-              ANIM.Proc17_4C55(Index);
+              ANIM.UpdateKind17To22SpriteOffsets(Index);
             end;
           end;
         end;

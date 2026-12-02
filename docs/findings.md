@@ -25340,3 +25340,10 @@ redirects to vendor login rather than a public package. Other bounded archive
 index queries timed out; that is not evidence that all historical captures are
 absent. These checks supplied no matching Win16 Graphics implementation source.
 Compiler and SDK build inputs remain unchanged.
+
+The existing German DOC.PAK was also extracted again to inspect GRAPHICS.INT
+directly. Its 20063-byte content matches the earlier extraction and ends
+immediately after the implementation marker. It contains LoadFromStream
+declarations but no bodies, ReadDIB definition, object-link directive or external
+implementation provider. The provider receipt includes both package and text
+hashes. This interface file cannot supply the missing implementation source.

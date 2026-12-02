@@ -1690,7 +1690,7 @@ begin
   WASNUN.Proc8_376E(55, @PByte6(MAP.G71F2[15])^);
   ABRECHNE.InitializeAccountingTables;
   WASNUN.Proc8_376E(57, @PByte6(MAP.G71F2[15])^);
-  ANIM.Proc17_868C;
+  ANIM.InitializeAnimationSubsystem;
   WASNUN.Proc8_376E(60, @PByte6(MAP.G71F2[15])^);
   BAUEN.InitializeBuildState;
   WASNUN.Proc8_376E(62, @PByte6(MAP.G71F2[15])^);
@@ -1762,7 +1762,7 @@ end;
 procedure GenerateMapWithBusyCursor;
 begin
   Screen.Cursor := -13;
-  MAP.Proc22_52D4;
+  MAP.InitializeMapTerrain;
   Screen.Cursor := crDefault;
 end;
 
@@ -1787,7 +1787,7 @@ begin
   SABOTAGE.Proc5_38F8;
   BAUMENU.Proc3_3203(BAUMENU.TBuildHit3(MAP.P6516^));
   SEG15.Proc15_33C6;
-  ANIM.Proc17_88BB;
+  ANIM.ReleaseAnimationSubsystem;
   BAUEN.ReleaseBuildState;
   MONITOR.Proc9_249D;
   AUKTION.Proc5_24F1;

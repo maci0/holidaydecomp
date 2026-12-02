@@ -776,11 +776,11 @@ begin
   if (Integer(B15) - 1) div 20 >= Level then
   begin
     if FindClearRegionTileDistance(10, X3, Y5, X3 + 1, Y5 + 1, @Y, @X) <> $FFFF then
-      if ANIM.Proc17_2C04(Coord, X, Y, A0) then
+      if ANIM.TrySpawnOriginLinkedActor(Coord, X, Y, A0) then
         MapTile1^[X3, Y5] := Level + 1;
   end
   else if ((Integer(B15) - 1) div 20 < Level - 1) and (Level <> 0) then
-    Proc17_2C3B(Y5, X3);
+    RemoveFirstOriginLinkedActor(Y5, X3);
   end;
 end;
 {$F+}
@@ -808,11 +808,11 @@ begin
   if (Integer(B15) - 1) div 20 >= Level then
   begin
     if FindClearType2TileDistance(10, X3, Y5, X3 + 1, Y5 + 1, @Y, @X) <> $FFFF then
-      if ANIM.Proc17_2C04(Coord, X, Y, A0) then
+      if ANIM.TrySpawnOriginLinkedActor(Coord, X, Y, A0) then
         MapTile1^[X3, Y5] := Level + 1;
   end
   else if ((Integer(B15) - 1) div 20 < Level - 1) and (Level <> 0) then
-    Proc17_2C3B(Y5, X3);
+    RemoveFirstOriginLinkedActor(Y5, X3);
   end;
 end;
 {$F+}
@@ -1875,7 +1875,7 @@ begin
       GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(G6F04)^);
     end;
   else
-    if DATEN.Pair0056[1]<>0 then BAUEN.Proc21_302E;
+    if DATEN.Pair0056[1]<>0 then BAUEN.StepNextActorTask;
   end;
 end;
 

@@ -974,7 +974,7 @@ begin
   GELDMENU.AddFinanceAccountValue($67,-GFX.PRecE16(MAP.G736E)^[Kind].A,
     @GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
   GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
-  ANIM.Proc17_0153(Position,Amount);
+  ANIM.SpawnFloatingValueIndicator(Position,Amount);
  end;
  if (PInfos(MAP.G7372)^[Kind].FC=1) and (Actor=1) then
  begin
@@ -1048,7 +1048,7 @@ begin
   if (Owner>=2) and (Owner<=DATEN.Data1400[$79]) then
    PlayerStorage.Data^[Owner].Values[Code]:=
       PlayerStorage.Data^[Owner].Values[Code]-LongInt(PMetas(MAP.G7372)^[Kind].S6);
-  ANIM.Proc17_6BAC(Y,X,Kind);
+  ANIM.RemoveKind38ActorsInFootprint(Y,X,Kind);
   if Kind in[$6F..$7C] then
    SOUND.Proc20_02AD(Location,Kind)
   else if Kind in KindFlags.Values then
@@ -1127,7 +1127,7 @@ begin
     begin
      GELDMENU.AddFinanceAccountValue($6A,-Cost,GELDMENU.PFinanceWindowStateView(@PByte(MAP.G6F04)^));
      GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
-     ANIM.Proc17_0153(C2R2,Cost);
+     ANIM.SpawnFloatingValueIndicator(C2R2,Cost);
     end;
    end
    else if Actor=1 then
@@ -1195,7 +1195,7 @@ end;
 procedure Proc15_273A(A0, A1: Word);
 begin
   case MAP.MapTileMid^[A1, A0] of
-    $1A, $0A, $1B, $6D: ANIM.Proc17_2D2A(A0, A1);
+    $1A, $0A, $1B, $6D: ANIM.RemoveOriginLinkedActors(A0, A1);
   end;
 end;
 {$F+}
@@ -1231,7 +1231,7 @@ var
 { ADDRESS: MAIN 0x000f276f }
 procedure Proc15_276F(C,R:Word);
 begin
- ANIM.Proc17_6975(C,R);Accum:=Accum+Rate;
+ ANIM.ClearTileActorsAndSpawnKind37(C,R);Accum:=Accum+Rate;
  MAP.MapTileMid^[R,C]:=$FF;MAP.G5510^[R,C]:=0;MAP.MapTileA^[R,C]:=2;MAP.G5514^[R,C]:=0;MAP.G5518^[R,C]:=0;
  ANIM.ClearInitialObjectKinds(C,R);
 end;
@@ -1265,8 +1265,8 @@ begin
        end;
        
        GFX.NormalizeMapPoint(MAP.PLong22(@Pos.X)^,PNativeCoord(@At)^);
-       if Actor=1 then ANIM.Proc17_0153(LongInt(At),Cost);
-       Proc15_267E(At.Y,At.X);Proc15_273A(At.Y,At.X);ANIM.Proc17_6975(At.Y,At.X);
+       if Actor=1 then ANIM.SpawnFloatingValueIndicator(LongInt(At),Cost);
+       Proc15_267E(At.Y,At.X);Proc15_273A(At.Y,At.X);ANIM.ClearTileActorsAndSpawnKind37(At.Y,At.X);
        Proc15_1684(Byte(At.X),Byte(At.Y),Kind);
        for I:=Byte(At.X) to Byte(GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Width+At.X-1) do
         for J:=Byte(At.Y) to Byte(GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Height+At.Y-1) do
@@ -1294,7 +1294,7 @@ begin
       for R0:=X to GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Width+X-1 do
        for C0:=Y to GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Height+Y-1 do
        begin
-        ANIM.Proc17_6975(C0,R0);MAP.MapTileMid^[R0,C0]:=$FF;MAP.G5510^[R0,C0]:=0;
+        ANIM.ClearTileActorsAndSpawnKind37(C0,R0);MAP.MapTileMid^[R0,C0]:=$FF;MAP.G5510^[R0,C0]:=0;
         MAP.RefreshTerrainTile(Byte(R0),Byte(C0));MAP.G5514^[R0,C0]:=0;MAP.G5518^[R0,C0]:=0;
       ANIM.ClearInitialObjectKinds(C0,R0);
        end;
@@ -1304,7 +1304,7 @@ begin
       begin
        GELDMENU.AddFinanceAccountValue($6A,-Cost,GELDMENU.PFinanceWindowStateView(@PByte(MAP.G6F04)^));
        GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
-       ANIM.Proc17_0153(XY,Cost);
+       ANIM.SpawnFloatingValueIndicator(XY,Cost);
       end;
       DARSTELL.RedrawMapBetweenPoints(X,Y,
         GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Width+X-1,
@@ -1329,12 +1329,12 @@ begin
      begin GFX.ShowStatusMessage($E);end
      else
      begin
-      AdjustActorBalance(-Rate,Actor);ANIM.Proc17_6975(Pos.Y,Pos.X);
+      AdjustActorBalance(-Rate,Actor);ANIM.ClearTileActorsAndSpawnKind37(Pos.Y,Pos.X);
       if Actor=1 then
       begin
        GELDMENU.AddFinanceAccountValue($6A,-Rate,GELDMENU.PFinanceWindowStateView(@PByte(MAP.G6F04)^));
        GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
-       ANIM.Proc17_0153(LongInt(Pos),Rate);
+       ANIM.SpawnFloatingValueIndicator(LongInt(Pos),Rate);
       end;
       MAP.G5514^[Pos.X,Pos.Y]:=0;
       if (MAP.MapTileA^[Pos.X,Pos.Y]>=$37) and (MAP.MapTileA^[Pos.X,Pos.Y]<=$3A) then

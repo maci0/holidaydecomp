@@ -87,44 +87,44 @@ type
   end;
 
 function Far4DD6(A0, A1: Word): Boolean;
-procedure Proc17_0002;
-function Proc17_000C(Position: LongInt): Byte;
-procedure Proc17_0153(Position, Value: LongInt);
+procedure ClearAnimationControlFlag;
+function IsPackedPositionVisible(Position: LongInt): Byte;
+procedure SpawnFloatingValueIndicator(Position, Value: LongInt);
 procedure SpawnActorAtPosition(Position: LongInt; Kind: Word);
-function Proc17_2C04(A0: LongInt; A1, A2, A3: Word): Boolean;
-function Proc17_2C3B(A0, A1: Word): Boolean;
-function Proc17_2D2A(A0, A1: Word): Boolean;
-procedure Proc17_2DF2(A0: Word);
-procedure Proc17_3496(Index: Word);
-procedure Proc17_385D;
-procedure Proc17_38C4;
-procedure Proc17_3A19(A0: Word; A1, A2: Integer; A3: Byte; A4: Word; A5, A6: Byte);
-function Proc17_4AE2(Col, Row, Kind, Unused: Word): Boolean;
-function Proc17_4B93(Col, Row: Word): Boolean;
-function Proc17_4BFA(A0, A1: Word): Byte;
-function Proc17_4C27(A0, A1: Word): Byte;
-procedure Proc17_4C55(A0: Word);
+function TrySpawnOriginLinkedActor(A0: LongInt; A1, A2, A3: Word): Boolean;
+function RemoveFirstOriginLinkedActor(A0, A1: Word): Boolean;
+function RemoveOriginLinkedActors(A0, A1: Word): Boolean;
+procedure RemoveActorSlot(A0: Word);
+procedure SaveActorBackgroundForDrawing(Index: Word);
+procedure CollectAndSortVisibleActors;
+procedure RenderSortedVisibleActors;
+procedure DrawSceneSprite(A0: Word; A1, A2: Integer; A3: Byte; A4: Word; A5, A6: Byte);
+function HasActorSpawnConflict(Col, Row, Kind, Unused: Word): Boolean;
+function HasAnyActorAtTile(Col, Row: Word): Boolean;
+function GetRotatedTileVariant(A0, A1: Word): Byte;
+function GetViewCornerHeightOrZero(A0, A1: Word): Byte;
+procedure UpdateKind17To22SpriteOffsets(A0: Word);
 function MatchesActorStepTerrain(Direction: Byte; ActorIndex: Word): Boolean;
-function Proc17_4F4F(A0, A1: Word; A2, A3, A4, A5, A6, A7: Byte): Boolean;
-function Proc17_5386(A0, A1: Word): Boolean;
-procedure Proc17_571E(Idx: Word);
-procedure Proc17_5841(Idx: Word);
-procedure Proc17_5E73(Idx: Word);
-procedure Proc17_5F3E(A0, A1: Word);
+function NextTileMatchesAnyLayerState(A0, A1: Word; A2, A3, A4, A5, A6, A7: Byte): Boolean;
+function IsNextActorStepBlocked(A0, A1: Word): Boolean;
+procedure ClearActorTileLayers(Idx: Word);
+procedure ClearActorTransitionTileLayers(Idx: Word);
+procedure PlaceActorStateInTileLayer(Idx: Word);
+procedure ReserveNextActorTileState(A0, A1: Word);
 procedure UpdateActorMotionForTerrain(ActorIndex, MotionState, Direction: Word);
-procedure Proc17_68F1(A0: Word);
-procedure Proc17_6975(A0, A1: Integer);
-procedure Proc17_6BAC(A0, A1: SmallInt; A2: Byte);
+procedure PlayActorSoundWithRemovalChance(A0: Word);
+procedure ClearTileActorsAndSpawnKind37(A0, A1: Integer);
+procedure RemoveKind38ActorsInFootprint(A0, A1: SmallInt; A2: Byte);
 procedure ClearInitialObjectKinds(UnusedFirst, UnusedSecond: Word);
-procedure Proc17_6C8B;
-procedure Proc17_6CBA(A0: Word);
-procedure Proc17_6EE7(A0: Word);
-procedure Proc17_75DE(A0: Word);
-procedure Proc17_7EE3;
-procedure Proc17_7F4A;
-procedure Proc17_7FB1;
-procedure Proc17_868C;
-procedure Proc17_88BB;
+procedure ClearInitialActorSlotKinds;
+procedure UpdateKind34To36SpriteOffsets(A0: Word);
+procedure UpdateKind32To33SpriteOffsets(A0: Word);
+procedure UpdateKind46PairedSpritesAndOffsets(A0: Word);
+procedure HideFilteredActorKinds;
+procedure ShowFilteredActorKinds;
+procedure RenderAnimationFrame;
+procedure InitializeAnimationSubsystem;
+procedure ReleaseAnimationSubsystem;
 procedure WriteAnimationState(var StateFile: file);
 procedure ReadAnimationState(var StateFile: file);
 var
@@ -141,25 +141,25 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00110002 }
-procedure Proc17_0002;
+procedure ClearAnimationControlFlag;
 var ControlData: TControlData17 absolute UBERMENU.Data3C00;
 begin
   ControlData.Flag42 := 0;
 end;
 
 { ADDRESS: MAIN 0x0011000c }
-function Proc17_000C(Position: LongInt): Byte;
+function IsPackedPositionVisible(Position: LongInt): Byte;
 type TCoordinates17=packed record X,Y:Integer;end;
 var
   Spare: LongInt; { Preserve the native six-byte frame. }
   Coordinates: TCoordinates17 absolute Position;
 begin
-  Proc17_000C := Byte(DARSTELL.IsMapTileVisible(Coordinates.X, Coordinates.Y));
+  IsPackedPositionVisible := Byte(DARSTELL.IsMapTileVisible(Coordinates.X, Coordinates.Y));
 end;
 
 {$F-}
 { ADDRESS: MAIN 0x00110025 }
-procedure Proc17_0025(Idx: Word; P26, P24, P22, P20, P1E, P1C: Word;
+procedure AssignActorSlotFields(Idx: Word; P26, P24, P22, P20, P1E, P1C: Word;
                P1A, P18, P16, P14: Byte; P12: Word; L10: LongInt;
                PC, PA, P8, P6, P4: Word);
 begin
@@ -184,7 +184,7 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x00110153 }
-procedure Proc17_0153(Position, Value: LongInt);
+procedure SpawnFloatingValueIndicator(Position, Value: LongInt);
 type
   TEntry0153 = packed record
     Position: LongInt;
@@ -260,7 +260,7 @@ begin
           case Kind of
             17, 18, 19, 20, 21, 22:
             begin
-              if not Proc17_4AE2(Point.Y, Point.X, Kind, I) then
+              if not HasActorSpawnConflict(Point.Y, Point.X, Kind, I) then
               begin
                 PSlotWArr17(Slots)^[I].B17 := Byte(Kind);
                 PPositionSlots17(Slots)^[I].Position := Position;
@@ -288,7 +288,7 @@ begin
                 PSlotWArr17(Slots)^[I].B15 := 0;
                 PSlotWArr17(Slots)^[I].B16 := 1;
                 MapTile1^[Integer(Point.X), Integer(Point.Y)] := Byte(PSlotWArr17(Slots)^[I].W18);
-                Proc17_4C55(I);
+                UpdateKind17To22SpriteOffsets(I);
                 PSpawnTracks(Slots)^[I].Position := SavedTrack;
                 MAP.W7040 := $FFFF;
               end;
@@ -307,7 +307,7 @@ begin
               PSlotWArr17(Slots)^[I].W5 :=
                 Data3A.Lookup[(Integer(PSlotWArr17(Slots)^[I].W18) + PSlotWArr17(Slots)^[I].W0 +
                   PSlotWArr17(Slots)^[I].W1) mod 28 + 22] + 24;
-              if Proc17_000C(PPositionSlots17(Slots)^[I].Position) <> 0 then SOUND.PlaySoundEffect(1);
+              if IsPackedPositionVisible(PPositionSlots17(Slots)^[I].Position) <> 0 then SOUND.PlaySoundEffect(1);
               MapTile1^[PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1] := Byte(Kind);
             end;
             3:
@@ -355,7 +355,7 @@ begin
               PSlotWArr17(Slots)^[I].W18 := 0;
               PSlotWArr17(Slots)^[I].L1A := 12;
               PSlotWArr17(Slots)^[I].W5 := 227;
-              if Proc17_000C(PPositionSlots17(Slots)^[I].Position) <> 0 then SOUND.PlaySoundEffect(6);
+              if IsPackedPositionVisible(PPositionSlots17(Slots)^[I].Position) <> 0 then SOUND.PlaySoundEffect(6);
             end;
             27:
             begin
@@ -371,7 +371,7 @@ begin
               PSlotWArr17(Slots)^[I].W18 := 0;
               PSlotWArr17(Slots)^[I].L1A := 40;
               PSlotWArr17(Slots)^[I].W5 := 239;
-              if Proc17_000C(PPositionSlots17(Slots)^[I].Position) <> 0 then SOUND.PlaySoundEffect(30);
+              if IsPackedPositionVisible(PPositionSlots17(Slots)^[I].Position) <> 0 then SOUND.PlaySoundEffect(30);
             end;
             28:
             begin
@@ -387,7 +387,7 @@ begin
               PSlotWArr17(Slots)^[I].W18 := 0;
               PSlotWArr17(Slots)^[I].L1A := 8;
               PSlotWArr17(Slots)^[I].W5 := 259;
-              if Proc17_000C(PPositionSlots17(Slots)^[I].Position) <> 0 then SOUND.PlaySoundEffect(25);
+              if IsPackedPositionVisible(PPositionSlots17(Slots)^[I].Position) <> 0 then SOUND.PlaySoundEffect(25);
             end;
             29:
             begin
@@ -403,7 +403,7 @@ begin
               PSlotWArr17(Slots)^[I].W18 := 0;
               PSlotWArr17(Slots)^[I].L1A := 8;
               PSlotWArr17(Slots)^[I].W5 := 267;
-              if Proc17_000C(PPositionSlots17(Slots)^[I].Position) <> 0 then SOUND.PlaySoundEffect(7);
+              if IsPackedPositionVisible(PPositionSlots17(Slots)^[I].Position) <> 0 then SOUND.PlaySoundEffect(7);
             end;
             30:
             begin
@@ -499,7 +499,7 @@ begin
             end;
             38:
             begin
-              Proc17_0025(
+              AssignActorSlotFields(
                 I,
                 Point.X,
                 Point.Y,
@@ -518,7 +518,7 @@ begin
                 0,
                 0,
                 0);
-              if Proc17_000C(PPositionSlots17(Slots)^[I].Position) <> 0 then
+              if IsPackedPositionVisible(PPositionSlots17(Slots)^[I].Position) <> 0 then
                 case Word(Random(5)) of
                   0: SOUND.PlaySoundEffect($13);
                   1: SOUND.PlaySoundEffect($21);
@@ -529,7 +529,7 @@ begin
             end;
             39:
             begin
-              Proc17_0025(
+              AssignActorSlotFields(
                 I,
                 Point.X,
                 Point.Y,
@@ -552,7 +552,7 @@ begin
             40:
             begin
               GFX.NormalizeMapPoint(Position, Origin);
-              Proc17_0025(
+              AssignActorSlotFields(
                 I,
                 (Maps.Coordinate3[DATEN.Pred7c, 0].X + Integer(Origin.X)),
                 (Maps.Coordinate3[DATEN.Pred7c, 0].Y + Integer(Origin.Y)),
@@ -574,7 +574,7 @@ begin
             end;
             41:
             begin
-              Proc17_0025(
+              AssignActorSlotFields(
                 I,
                 Point.X,
                 Point.Y,
@@ -596,7 +596,7 @@ begin
             end;
             48:
             begin
-              Proc17_0025(
+              AssignActorSlotFields(
                 I,
                 Point.X,
                 Point.Y,
@@ -619,7 +619,7 @@ begin
             49:
             begin
               GFX.NormalizeMapPoint(Position, Origin);
-              Proc17_0025(
+              AssignActorSlotFields(
                 I,
                 (Maps.Coordinate3[DATEN.Pred7c, 0].X + Integer(Origin.X)),
                 (Maps.Coordinate3[DATEN.Pred7c, 0].Y + Integer(Origin.Y)),
@@ -642,7 +642,7 @@ begin
             50:
             begin
               GFX.NormalizeMapPoint(Position, Origin);
-              Proc17_0025(
+              AssignActorSlotFields(
                 I,
                 (Maps.Coordinate3[DATEN.Pred7c, 1].X + Integer(Origin.X)),
                 (Maps.Coordinate3[DATEN.Pred7c, 1].Y + Integer(Origin.Y)),
@@ -665,7 +665,7 @@ begin
             51:
             begin
               GFX.NormalizeMapPoint(Position, Origin);
-              Proc17_0025(
+              AssignActorSlotFields(
                 I,
                 Maps.Terrain51[DATEN.Pred7c, DUMMY.Proc0_3DC9(Point.X, Point.Y)].X + Integer(Origin.X),
                 Maps.Terrain51[DATEN.Pred7c, DUMMY.Proc0_3DC9(Point.X, Point.Y)].Y + Integer(Origin.Y),
@@ -688,7 +688,7 @@ begin
             52:
             begin
               GFX.NormalizeMapPoint(Position, Origin);
-              Proc17_0025(
+              AssignActorSlotFields(
                 I,
                 (Maps.Coordinate3[DATEN.Pred7c, 1].X + Integer(Origin.X)),
                 (Maps.Coordinate3[DATEN.Pred7c, 1].Y + Integer(Origin.Y)),
@@ -710,7 +710,7 @@ begin
             end;
             53:
             begin
-              Proc17_0025(
+              AssignActorSlotFields(
                 I,
                 Point.X,
                 Point.Y,
@@ -733,7 +733,7 @@ begin
             end;
             54:
             begin
-              Proc17_0025(
+              AssignActorSlotFields(
                 I,
                 Point.X,
                 Point.Y,
@@ -756,7 +756,7 @@ begin
             end;
             55:
             begin
-              Proc17_0025(
+              AssignActorSlotFields(
                 I,
                 Point.X,
                 Point.Y,
@@ -779,7 +779,7 @@ begin
             end;
             56:
             begin
-              Proc17_0025(
+              AssignActorSlotFields(
                 I,
                 Point.X,
                 Point.Y,
@@ -802,7 +802,7 @@ begin
             end;
             57:
             begin
-              Proc17_0025(
+              AssignActorSlotFields(
                 I,
                 Point.X,
                 Point.Y,
@@ -824,7 +824,7 @@ begin
             end;
             58:
             begin
-              Proc17_0025(
+              AssignActorSlotFields(
                 I,
                 Point.X,
                 Point.Y,
@@ -847,7 +847,7 @@ begin
             59:
             begin
               GFX.NormalizeMapPoint(Position, Origin);
-              Proc17_0025(
+              AssignActorSlotFields(
                 I,
                 (Maps.Coordinate3[DATEN.Pred7c, 0].X + Integer(Origin.X)),
                 (Maps.Coordinate3[DATEN.Pred7c, 0].Y + Integer(Origin.Y)),
@@ -866,12 +866,12 @@ begin
                 0,
                 0,
                 0);
-              if Proc17_000C(PPositionSlots17(Slots)^[I].Position) <> 0 then SOUND.PlaySoundEffect(42);
+              if IsPackedPositionVisible(PPositionSlots17(Slots)^[I].Position) <> 0 then SOUND.PlaySoundEffect(42);
             end;
             60:
             begin
               GFX.NormalizeMapPoint(Position, Origin);
-              Proc17_0025(
+              AssignActorSlotFields(
                 I,
                 (Maps.Coordinate3[DATEN.Pred7c, 1].X + Integer(Origin.X)),
                 (Maps.Coordinate3[DATEN.Pred7c, 1].Y + Integer(Origin.Y)),
@@ -894,7 +894,7 @@ begin
             61:
             begin
               GFX.NormalizeMapPoint(Position, Origin);
-              Proc17_0025(
+              AssignActorSlotFields(
                 I,
                 (Maps.Coordinate3[DATEN.Pred7c, 1].X + Integer(Origin.X)),
                 (Maps.Coordinate3[DATEN.Pred7c, 1].Y + Integer(Origin.Y)),
@@ -917,7 +917,7 @@ begin
             62:
             begin
               GFX.NormalizeMapPoint(Position, Origin);
-              Proc17_0025(
+              AssignActorSlotFields(
                 I,
                 (Maps.Coordinate3[DATEN.Pred7c, 2].X + Integer(Origin.X)),
                 (Maps.Coordinate3[DATEN.Pred7c, 2].Y + Integer(Origin.Y)),
@@ -940,7 +940,7 @@ begin
             63:
             begin
               GFX.NormalizeMapPoint(Position, Origin);
-              Proc17_0025(
+              AssignActorSlotFields(
                 I,
                 (Maps.Coordinate3[DATEN.Pred7c, 0].X + Integer(Origin.X)),
                 (Maps.Coordinate3[DATEN.Pred7c, 0].Y + Integer(Origin.Y)),
@@ -963,7 +963,7 @@ begin
             64:
             begin
               GFX.NormalizeMapPoint(Position, Origin);
-              Proc17_0025(
+              AssignActorSlotFields(
                 I,
                 (Maps.Coordinate3[DATEN.Pred7c, 1].X + Integer(Origin.X)),
                 (Maps.Coordinate3[DATEN.Pred7c, 1].Y + Integer(Origin.Y)),
@@ -987,7 +987,7 @@ begin
             begin
               ControlData.Flag42 := 1;
               GFX.NormalizeMapPoint(Position, Origin);
-              Proc17_0025(
+              AssignActorSlotFields(
                 I,
                 Coordinates65.Cells[DATEN.Pred7c, DUMMY.Proc0_3DC9(Point.X, Point.Y)].X + Integer(Origin.X),
                 Coordinates65.Cells[DATEN.Pred7c, DUMMY.Proc0_3DC9(Point.X, Point.Y)].Y + Integer(Origin.Y),
@@ -1009,7 +1009,7 @@ begin
             end;
             66:
             begin
-              Proc17_0025(
+              AssignActorSlotFields(
                 I,
                 Point.X,
                 Point.Y,
@@ -1031,7 +1031,7 @@ begin
             end;
             67:
             begin
-              Proc17_0025(
+              AssignActorSlotFields(
                 I,
                 Point.X,
                 Point.Y,
@@ -1054,7 +1054,7 @@ begin
             68:
             begin
               GFX.NormalizeMapPoint(Position, Origin);
-              Proc17_0025(
+              AssignActorSlotFields(
                 I,
                 (Maps.Coordinate3[DATEN.Pred7c, 0].X + Integer(Origin.X)),
                 (Maps.Coordinate3[DATEN.Pred7c, 0].Y + Integer(Origin.Y)),
@@ -1077,7 +1077,7 @@ begin
             69:
             begin
               GFX.NormalizeMapPoint(Position, Origin);
-              Proc17_0025(
+              AssignActorSlotFields(
                 I,
                 (Maps.Coordinate3[DATEN.Pred7c, 0].X + Integer(Origin.X)),
                 (Maps.Coordinate3[DATEN.Pred7c, 0].Y + Integer(Origin.Y)),
@@ -1100,7 +1100,7 @@ begin
             71:
             begin
               GFX.NormalizeMapPoint(Position, Origin);
-              Proc17_0025(
+              AssignActorSlotFields(
                 I,
                 (Maps.Coordinate3[DATEN.Pred7c, 0].X + Integer(Origin.X)),
                 (Maps.Coordinate3[DATEN.Pred7c, 0].Y + Integer(Origin.Y)),
@@ -1119,12 +1119,12 @@ begin
                 0,
                 0,
                 0);
-              if Proc17_000C(PPositionSlots17(Slots)^[I].Position) <> 0 then SOUND.PlaySoundEffect(40);
+              if IsPackedPositionVisible(PPositionSlots17(Slots)^[I].Position) <> 0 then SOUND.PlaySoundEffect(40);
             end;
             72:
             begin
               GFX.NormalizeMapPoint(Position, Origin);
-              Proc17_0025(
+              AssignActorSlotFields(
                 I,
                 (Maps.Coordinate3[DATEN.Pred7c, 0].X + Integer(Origin.X)),
                 (Maps.Coordinate3[DATEN.Pred7c, 0].Y + Integer(Origin.Y)),
@@ -1143,12 +1143,12 @@ begin
                 0,
                 0,
                 0);
-              if Proc17_000C(PPositionSlots17(Slots)^[I].Position) <> 0 then SOUND.PlaySoundEffect(40);
+              if IsPackedPositionVisible(PPositionSlots17(Slots)^[I].Position) <> 0 then SOUND.PlaySoundEffect(40);
             end;
             73:
             begin
               GFX.NormalizeMapPoint(Position, Origin);
-              Proc17_0025(
+              AssignActorSlotFields(
                 I,
                 (Maps.Coordinate3[DATEN.Pred7c, 0].X + Integer(Origin.X)),
                 (Maps.Coordinate3[DATEN.Pred7c, 0].Y + Integer(Origin.Y)),
@@ -1167,12 +1167,12 @@ begin
                 0,
                 0,
                 0);
-              if Proc17_000C(PPositionSlots17(Slots)^[I].Position) <> 0 then SOUND.PlaySoundEffect(40);
+              if IsPackedPositionVisible(PPositionSlots17(Slots)^[I].Position) <> 0 then SOUND.PlaySoundEffect(40);
             end;
             74:
             begin
               GFX.NormalizeMapPoint(Position, Origin);
-              Proc17_0025(
+              AssignActorSlotFields(
                 I,
                 (Maps.Coordinate3[DATEN.Pred7c, 0].X + Integer(Origin.X)),
                 (Maps.Coordinate3[DATEN.Pred7c, 0].Y + Integer(Origin.Y)),
@@ -1191,12 +1191,12 @@ begin
                 0,
                 0,
                 0);
-              if Proc17_000C(PPositionSlots17(Slots)^[I].Position) <> 0 then SOUND.PlaySoundEffect(40);
+              if IsPackedPositionVisible(PPositionSlots17(Slots)^[I].Position) <> 0 then SOUND.PlaySoundEffect(40);
             end;
             75:
             begin
               GFX.NormalizeMapPoint(Position, Origin);
-              Proc17_0025(
+              AssignActorSlotFields(
                 I,
                 (Maps.Coordinate3[DATEN.Pred7c, 0].X + Integer(Origin.X)),
                 (Maps.Coordinate3[DATEN.Pred7c, 0].Y + Integer(Origin.Y)),
@@ -1215,12 +1215,12 @@ begin
                 0,
                 0,
                 0);
-              if Proc17_000C(PPositionSlots17(Slots)^[I].Position) <> 0 then SOUND.PlaySoundEffect(40);
+              if IsPackedPositionVisible(PPositionSlots17(Slots)^[I].Position) <> 0 then SOUND.PlaySoundEffect(40);
             end;
             76:
             begin
               GFX.NormalizeMapPoint(Position, Origin);
-              Proc17_0025(
+              AssignActorSlotFields(
                 I,
                 (Maps.Coordinate3[DATEN.Pred7c, 0].X + Integer(Origin.X)),
                 (Maps.Coordinate3[DATEN.Pred7c, 0].Y + Integer(Origin.Y)),
@@ -1239,12 +1239,12 @@ begin
                 0,
                 0,
                 0);
-              if Proc17_000C(PPositionSlots17(Slots)^[I].Position) <> 0 then SOUND.PlaySoundEffect(40);
+              if IsPackedPositionVisible(PPositionSlots17(Slots)^[I].Position) <> 0 then SOUND.PlaySoundEffect(40);
             end;
             77:
             begin
               GFX.NormalizeMapPoint(Position, Origin);
-              Proc17_0025(
+              AssignActorSlotFields(
                 I,
                 (Maps.Coordinate3[DATEN.Pred7c, 1].X + Integer(Origin.X)),
                 (Maps.Coordinate3[DATEN.Pred7c, 1].Y + Integer(Origin.Y)),
@@ -1267,7 +1267,7 @@ begin
             78:
             begin
               GFX.NormalizeMapPoint(Position, Origin);
-              Proc17_0025(
+              AssignActorSlotFields(
                 I,
                 (Maps.Coordinate3[DATEN.Pred7c, 1].X + Integer(Origin.X)),
                 (Maps.Coordinate3[DATEN.Pred7c, 1].Y + Integer(Origin.Y)),
@@ -1290,7 +1290,7 @@ begin
             79:
             begin
               GFX.NormalizeMapPoint(Position, Origin);
-              Proc17_0025(
+              AssignActorSlotFields(
                 I,
                 (Maps.Coordinate3[DATEN.Pred7c, 1].X + Integer(Origin.X)),
                 (Maps.Coordinate3[DATEN.Pred7c, 1].Y + Integer(Origin.Y)),
@@ -1313,7 +1313,7 @@ begin
             80:
             begin
               GFX.NormalizeMapPoint(Position, Origin);
-              Proc17_0025(
+              AssignActorSlotFields(
                 I,
                 (Maps.Coordinate3[DATEN.Pred7c, 1].X + Integer(Origin.X)),
                 (Maps.Coordinate3[DATEN.Pred7c, 1].Y + Integer(Origin.Y)),
@@ -1348,7 +1348,7 @@ begin
             PSlotWArr17(Slots)^[I].W5 := 219;
             PSlotWArr17(Slots)^[I].W2 := 31 - PAnimationSpriteWords17(G6FEA)^[PSlotWArr17(Slots)^[I].W5, 1] div 2;
             PSlotWArr17(Slots)^[I].W3 := 16 - PAnimationSpriteWords17(G6FEA)^[PSlotWArr17(Slots)^[I].W5, 0] div 2;
-            if Proc17_000C(PPositionSlots17(Slots)^[I].Position) <> 0 then
+            if IsPackedPositionVisible(PPositionSlots17(Slots)^[I].Position) <> 0 then
               case Word(Random(2)) of
                 0: SOUND.PlaySoundEffect(22);
                 1: SOUND.PlaySoundEffect(23);
@@ -1366,7 +1366,7 @@ begin
             PSlotWArr17(Slots)^[I].W5 := 331;
             PSlotWArr17(Slots)^[I].W2 := 31 - PAnimationSpriteWords17(G6FEA)^[PSlotWArr17(Slots)^[I].W5, 1] div 2;
             PSlotWArr17(Slots)^[I].W3 := 16 - PAnimationSpriteWords17(G6FEA)^[PSlotWArr17(Slots)^[I].W5, 0] div 2;
-            if Proc17_000C(PPositionSlots17(Slots)^[I].Position) <> 0 then
+            if IsPackedPositionVisible(PPositionSlots17(Slots)^[I].Position) <> 0 then
               case Word(Random(2)) of
                 0: SOUND.PlaySoundEffect(21);
                 1: SOUND.PlaySoundEffect(5);
@@ -1374,17 +1374,20 @@ begin
           end;
           42:
           begin
-            Proc17_0025(I, Point.X, Point.Y, 0, 0, 0, Proc17_4BFA(Point.X, Point.Y) + $17C, 1, 1, 1, Byte(Kind), 0,
+            AssignActorSlotFields(I, Point.X, Point.Y, 0, 0, 0, GetRotatedTileVariant(Point.X, Point.Y) + $17C,
+              1, 1, 1, Byte(Kind), 0,
               10, 0, 0, 0, 0, 0);
           end;
           70:
           begin
-            Proc17_0025(I, Point.X, Point.Y, 0, 0, 0, Proc17_4BFA(Point.X, Point.Y) + $17C, 1, 1, 1, Byte(Kind), 0,
+            AssignActorSlotFields(I, Point.X, Point.Y, 0, 0, 0, GetRotatedTileVariant(Point.X, Point.Y) + $17C,
+              1, 1, 1, Byte(Kind), 0,
               100, 0, 0, 0, 0, 0);
           end;
           43, 44, 45:
           begin
-            Proc17_0025(I, Point.X, Point.Y, 0, 0, 0, (Kind - 43) * 3 + $18F, 1, 0, 1, Byte(Kind), 0, 30, 0, 0, 0, 0, 0);
+            AssignActorSlotFields(I, Point.X, Point.Y, 0, 0, 0, (Kind - 43) * 3 + $18F, 1, 0, 1, Byte(Kind), 0,
+              30, 0, 0, 0, 0, 0);
             MapTile1^[PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1] := Byte(Kind);
           end;
         end;
@@ -1491,7 +1494,7 @@ begin
           PSlotWArr17(Slots)^[J].B14 := 1;
           PSlotWArr17(Slots)^[J].B15 := 1;
           PSlotWArr17(Slots)^[J].B16 := 1;
-          Proc17_75DE(I);
+          UpdateKind46PairedSpritesAndOffsets(I);
           I := $5DC;
           MapTile1^[Integer(Point.X), Integer(Point.Y)] := 1;
         end;
@@ -1499,41 +1502,41 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00112c04 }
-function Proc17_2C04(A0: LongInt; A1, A2, A3: Word): Boolean;
+function TrySpawnOriginLinkedActor(A0: LongInt; A1, A2, A3: Word): Boolean;
 type
   PPair2C04 = ^LongInt;
 begin
   PPair2C04(@W7040)^ := A0;
   SpawnActorAtPosition(MAP.PLong22(@A2)^, A3);
   if W7040 = $FFFF then
-    Proc17_2C04 := True
+    TrySpawnOriginLinkedActor := True
   else
-    Proc17_2C04 := False;
+    TrySpawnOriginLinkedActor := False;
 end;
 
 { ADDRESS: MAIN 0x00112c3b }
-function Proc17_2C3B(A0, A1: Word): Boolean;
+function RemoveFirstOriginLinkedActor(A0, A1: Word): Boolean;
 var
   I: Integer;
 begin
-  Proc17_2C3B := False;
+  RemoveFirstOriginLinkedActor := False;
   for I := $2F to HighMark17 do
     with PSlotWArr17(Slots)^[I] do
       case B17 of
         $11, $12, $13, $14, $15, $16:
           if (A1 = W22) and (A0 = W24) then
           begin
-            Proc17_5841(I);
-            Proc17_2DF2(I);
-            Proc17_2C3B := True;
+            ClearActorTransitionTileLayers(I);
+            RemoveActorSlot(I);
+            RemoveFirstOriginLinkedActor := True;
             MapTile1^[W0, W1] := $FF;
             I := HighMark17;
           end;
         $20, $21:
           if (A1 = W22) and (A0 = W24) then
           begin
-            Proc17_2DF2(I);
-            Proc17_2C3B := True;
+            RemoveActorSlot(I);
+            RemoveFirstOriginLinkedActor := True;
             MapTile1^[W0, W1] := $FF;
             I := HighMark17;
           end;
@@ -1541,33 +1544,33 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00112d2a }
-function Proc17_2D2A(A0, A1: Word): Boolean;
+function RemoveOriginLinkedActors(A0, A1: Word): Boolean;
 var
   I: Integer;
 begin
-  Proc17_2D2A := False;
+  RemoveOriginLinkedActors := False;
   for I := $2F to HighMark17 do
     with PSlotWArr17(Slots)^[I] do
       case B17 of
         $11, $12, $13, $14, $15, $16:
           if (A1 = W22) and (A0 = W24) then
           begin
-            Proc17_5841(I);
-            Proc17_2DF2(I);
-            Proc17_2D2A := True;
+            ClearActorTransitionTileLayers(I);
+            RemoveActorSlot(I);
+            RemoveOriginLinkedActors := True;
           end;
         $20, $21:
           if (A1 = W22) and (A0 = W24) then
           begin
             MapTile1^[W0, W1] := $FF;
-            Proc17_2DF2(I);
-            Proc17_2D2A := True;
+            RemoveActorSlot(I);
+            RemoveOriginLinkedActors := True;
           end;
       end;
 end;
 
 { ADDRESS: MAIN 0x00112df2 }
-procedure Proc17_2DF2(A0: Word);
+procedure RemoveActorSlot(A0: Word);
 type
   TSlotF2 = packed record
     W0, W1: SmallInt;
@@ -1593,7 +1596,7 @@ begin
           Dec(MapTile1^[PSlotF2Arr(Slots)^[A0].W22, PSlotF2Arr(Slots)^[A0].W24]);
         if MapTile1^[PSlotF2Arr(Slots)^[A0].W22, PSlotF2Arr(Slots)^[A0].W24] = 0 then
           MapTile1^[PSlotF2Arr(Slots)^[A0].W22, PSlotF2Arr(Slots)^[A0].W24] := $FF;
-        Proc17_5841(A0);
+        ClearActorTransitionTileLayers(A0);
       end;
     $20, $21:
       begin
@@ -1616,7 +1619,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00113083 }
-procedure Proc17_3083(A0: Word);
+procedure RecordActorSortEntry(A0: Word);
 type
   PKey3083 = ^SmallInt;
 begin
@@ -1627,7 +1630,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x001130ba }
-procedure Proc17_30BA(var X, Y: Integer; Index: Word);
+procedure ProjectActorToScreenCoords(var X, Y: Integer; Index: Word);
 begin
   case Pred7c of
   0:
@@ -1684,7 +1687,7 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x00113496 }
-procedure Proc17_3496(Index: Word);
+procedure SaveActorBackgroundForDrawing(Index: Word);
 type
   TSlot3496 = packed record
     W0, W1, W2, W3, W4, W5, WC, WE, W10, W12: Word;
@@ -1725,19 +1728,19 @@ begin
   $1A, $1B, $1C, $1D, $1E, $1F, $26, $27, $28, $29, $2E, $2F, $30, $31, $32, $33, $34, $3B, $3C,
     $3D, $3E, $3F, $40, $41, $42, $43, $44, $45, $47, $48, $49, $4A, $4B, $4C, $4D, $4E, $4F, $50:
     begin
-      MAP.B6081 := Proc17_4BFA(X, Y);
+      MAP.B6081 := GetRotatedTileVariant(X, Y);
       MAP.W6084 := Integer(GFX.GetMaxCellHeight(X, Y)) * 9;
     end;
   else
     begin
-      MAP.B6080 := Proc17_4C27(X, Y);
-      MAP.B6081 := Proc17_4BFA(X, Y);
+      MAP.B6080 := GetViewCornerHeightOrZero(X, Y);
+      MAP.B6081 := GetRotatedTileVariant(X, Y);
       MAP.W6084 := (Integer(MAP.B6080) - 1) * 9 + PHeights3496(@DATEN.Pair00A4[8])^[MAP.B6081];
       if Index = 0 then
         MAP.W6084 := (Integer(MAP.B6080) - 1) * 9;
     end;
   end;
-  Proc17_30BA(PInteger3496(@MAP.Pad7004[$36])^, PInteger3496(@MAP.Pad7004[$38])^, Index);
+  ProjectActorToScreenCoords(PInteger3496(@MAP.Pad7004[$36])^, PInteger3496(@MAP.Pad7004[$38])^, Index);
   PSlots3496(MAP.Slots)^[Index].B14 := 0;
   PSlots3496(MAP.Slots)^[Index].WC := PInteger3496(@MAP.Pad7004[$36])^;
   PSlots3496(MAP.Slots)^[Index].WE := PInteger3496(@MAP.Pad7004[$38])^;
@@ -1757,12 +1760,12 @@ begin
      (PSlots3496(MAP.Slots)^[Index].B17 = $2F) then
     PInteger3496(@MAP.Pad7004[$38])^ := PInteger3496(@MAP.Pad7004[$38])^ + 1000;
   if Integer(Index) > $23 then
-    Proc17_3083(Index);
+    RecordActorSortEntry(Index);
 end;
 
 {$F-}
 { ADDRESS: MAIN 0x00113727 }
-procedure Proc17_3727;
+procedure SortVisibleActorSlots;
 var
   i, j: SmallInt;
   T4: SmallInt;
@@ -1784,23 +1787,23 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x0011385d }
-procedure Proc17_385D;
+procedure CollectAndSortVisibleActors;
 var
   I: Word;
 begin
   SortCount17 := 0;
   for I := $24 to $640 do
     if (PSlotArrF17(Slots)^[I].B17 <> 0) and (PSlotArrF17(Slots)^[I].B16 = 1) then
-      if Proc17_000C(MAP.PLong22(@PSlotArrF17(Slots)^[I].W0)^) = 1 then
+      if IsPackedPositionVisible(MAP.PLong22(@PSlotArrF17(Slots)^[I].W0)^) = 1 then
       begin
         Inc(SortCount17);
-        Proc17_3496(I);
+        SaveActorBackgroundForDrawing(I);
       end;
-  Proc17_3727;
+  SortVisibleActorSlots;
 end;
 
 { ADDRESS: MAIN 0x001138c4 }
-procedure Proc17_38C4;
+procedure RenderSortedVisibleActors;
 var
   I: Integer;
   Reserved: Word; { Retain the native six-byte frame including the loop bound. }
@@ -1808,14 +1811,14 @@ begin
   if SortCount17 > 0 then
     for I := 1 to SortCount17 do
       if PSlotArrF17(Slots)^[SortSlots17^[I].W0].B16 <> 0 then
-        Proc17_3A19(SortSlots17^[I].W0,
+        DrawSceneSprite(SortSlots17^[I].W0,
           PSlotArrF17(Slots)^[SortSlots17^[I].W0].W0,
           PSlotArrF17(Slots)^[SortSlots17^[I].W0].W1,
           Byte(PSlotArrF17(Slots)^[SortSlots17^[I].W0].B15 = 0), 5, 2, 1);
 end;
 
 { ADDRESS: MAIN 0x00113a19 }
-procedure Proc17_3A19(A0: Word; A1, A2: Integer; A3: Byte; A4: Word; A5, A6: Byte);
+procedure DrawSceneSprite(A0: Word; A1, A2: Integer; A3: Byte; A4: Word; A5, A6: Byte);
 type
   TRenderSlot = packed record
     W0, W1, W2, W3, W4, W5: Word;
@@ -1916,12 +1919,12 @@ begin
     26, 27, 28, 29, 30, 31, 38, 39, 40, 41, 46, 47, 48, 49, 50, 51, 52,
     59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80:
       begin
-        MAP.B6081 := Proc17_4BFA(X, Y);
+        MAP.B6081 := GetRotatedTileVariant(X, Y);
         MAP.W6084 := GFX.GetMaxCellHeight(X, Y) * 9;
       end;
   else
-    MAP.B6080 := Proc17_4C27(X, Y);
-    MAP.B6081 := Proc17_4BFA(X, Y);
+    MAP.B6080 := GetViewCornerHeightOrZero(X, Y);
+    MAP.B6081 := GetRotatedTileVariant(X, Y);
     MAP.W6084 := (MAP.B6080 - 1) * 9 + HeightOffsets.Values[MAP.B6081];
     if A0 = 0 then MAP.W6084 := (MAP.B6080 - 1) * 9;
   end;
@@ -1932,11 +1935,11 @@ begin
     case A5 of
       0: begin
         if A0 = 9 then
-          A0 := PRenderIndices(MAP.Tbl54E6)^[TileData.SpriteBase[A0] + Proc17_4BFA(A1, A2)].Hi
+          A0 := PRenderIndices(MAP.Tbl54E6)^[TileData.SpriteBase[A0] + GetRotatedTileVariant(A1, A2)].Hi
         else if DUMMY.Proc0_3DC9(A1, A2) <> $FF then
-          A0 := PRenderIndices(MAP.Tbl54E6)^[TileData.SpriteBase[A0] + Proc17_4BFA(A1, A2)].Hi
+          A0 := PRenderIndices(MAP.Tbl54E6)^[TileData.SpriteBase[A0] + GetRotatedTileVariant(A1, A2)].Hi
             + DUMMY.Proc0_3ED1(A1, A2) div DARSTELL.PSel16(Sel10Board)^[DUMMY.Proc0_3DC9(A1, A2)].W0C
-        else A0 := PRenderIndices(MAP.Tbl54E6)^[TileData.SpriteBase[A0] + Proc17_4BFA(A1, A2)].Hi
+        else A0 := PRenderIndices(MAP.Tbl54E6)^[TileData.SpriteBase[A0] + GetRotatedTileVariant(A1, A2)].Hi
             + DUMMY.Proc0_3ED1(A1, A2);
         MAP.W6076 := A0;
         Draw.ClipHeight := Root0.Sprites^[MAP.W6076].Height;
@@ -2198,59 +2201,59 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00114ae2 }
-function Proc17_4AE2(Col, Row, Kind, Unused: Word): Boolean;
+function HasActorSpawnConflict(Col, Row, Kind, Unused: Word): Boolean;
 var
   J: Integer;
 begin
-  Proc17_4AE2 := False;
+  HasActorSpawnConflict := False;
   case Kind of
     $11, $12, $13, $14, $15, $16:
       begin
         if (MapTile1^[Row, Col] <> $ff) or (MapTile2^[Row, Col] <> $ff) then
-          Proc17_4AE2 := True;
+          HasActorSpawnConflict := True;
       end
   else
     for J := $2f to HighMark17 do
       if (PSlotArrF17(Slots)^[J].B17 = Kind) and (PSlotArr22W(Slots)^[J].W0 = Row) and
          (PSlotArr22W(Slots)^[J].W1 = Col) then
-        Proc17_4AE2 := True;
+        HasActorSpawnConflict := True;
   end;
 end;
 
 { ADDRESS: MAIN 0x00114b93 }
-function Proc17_4B93(Col, Row: Word): Boolean;
+function HasAnyActorAtTile(Col, Row: Word): Boolean;
 var
   I: Integer;
 begin
-  Proc17_4B93 := False;
+  HasAnyActorAtTile := False;
   for I := $2F to HighMark17 do
     if (PSlotArrF17(Slots)^[I].B17 <> 0) and (Slots^[I].Coordinate0 = Row) and
        (Slots^[I].Coordinate1 = Col) then
-      Proc17_4B93 := True;
+      HasAnyActorAtTile := True;
 end;
 
 { ADDRESS: MAIN 0x00114bfa }
-function Proc17_4BFA(A0, A1: Word): Byte;
+function GetRotatedTileVariant(A0, A1: Word): Byte;
 type
   TKind4BFA = array[0..0, 0..18] of Byte;
   PKind4BFA = ^TKind4BFA;
 begin
-  Proc17_4BFA := PKind4BFA(G667E)^[Pred7c, DUMMY.Proc0_3E8D(A0, A1)];
+  GetRotatedTileVariant := PKind4BFA(G667E)^[Pred7c, DUMMY.Proc0_3E8D(A0, A1)];
 end;
 
 { ADDRESS: MAIN 0x00114c27 }
-function Proc17_4C27(A0, A1: Word): Byte;
+function GetViewCornerHeightOrZero(A0, A1: Word): Byte;
 begin
   if GFX.IsValidMapPoint(Integer(A0), Integer(A1)) then
   begin
-    Proc17_4C27 := DARSTELL.GetViewCornerHeight(Integer(A0), Integer(A1));
+    GetViewCornerHeightOrZero := DARSTELL.GetViewCornerHeight(Integer(A0), Integer(A1));
   end
   else
-    Proc17_4C27 := 0;
+    GetViewCornerHeightOrZero := 0;
 end;
 
 { ADDRESS: MAIN 0x00114c55 }
-procedure Proc17_4C55(A0: Word);
+procedure UpdateKind17To22SpriteOffsets(A0: Word);
 var
   Terrain: Integer;
   Maps: TAnimationMaps17 absolute SCHLUSS.Data3200;
@@ -2288,7 +2291,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00114f4f }
-function Proc17_4F4F(A0, A1: Word; A2, A3, A4, A5, A6, A7: Byte): Boolean;
+function NextTileMatchesAnyLayerState(A0, A1: Word; A2, A3, A4, A5, A6, A7: Byte): Boolean;
 var ControlData: TControlData17 absolute UBERMENU.Data3C00;
 begin
   Result := False;
@@ -2327,7 +2330,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00115386 }
-function Proc17_5386(A0, A1: Word): Boolean;
+function IsNextActorStepBlocked(A0, A1: Word): Boolean;
 var
   Reserved: Word;
   ControlData: TControlData17 absolute UBERMENU.Data3C00;
@@ -2345,11 +2348,11 @@ begin
              (Proc0_3E0D(PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,
               PSlotWArr17(Slots)^[A1].W1 + ControlData.Deltas[A0].Y) = $21) then
           begin
-            if not Proc17_4F4F(A0, A1, 1, 5, 11, 6, 17, 23) then Result := True;
+            if not NextTileMatchesAnyLayerState(A0, A1, 1, 5, 11, 6, 17, 23) then Result := True;
           end
           else
           begin
-            if not Proc17_4F4F(A0, A1, 1, 5, 11, 13, 17, 23) then Result := True;
+            if not NextTileMatchesAnyLayerState(A0, A1, 1, 5, 11, 13, 17, 23) then Result := True;
           end;
         end;
       1, 5, 6, 13, 17, 23:
@@ -2359,11 +2362,11 @@ begin
              (Proc0_3E0D(PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,
               PSlotWArr17(Slots)^[A1].W1 + ControlData.Deltas[A0].Y) = $23) then
           begin
-            if not Proc17_4F4F(A0, A1, 0, 7, 9, 10, 16, 22) then Result := True;
+            if not NextTileMatchesAnyLayerState(A0, A1, 0, 7, 9, 10, 16, 22) then Result := True;
           end
           else
           begin
-            if not Proc17_4F4F(A0, A1, 0, 7, 9, 12, 16, 22) then Result := True;
+            if not NextTileMatchesAnyLayerState(A0, A1, 0, 7, 9, 12, 16, 22) then Result := True;
           end;
         end;
       2, 4, 11, 14, 19, 21:
@@ -2373,11 +2376,11 @@ begin
              (Proc0_3E0D(PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,
               PSlotWArr17(Slots)^[A1].W1 + ControlData.Deltas[A0].Y) = $22) then
           begin
-            if not Proc17_4F4F(A0, A1, 3, 5, 7, 8, 18, 20) then Result := True;
+            if not NextTileMatchesAnyLayerState(A0, A1, 3, 5, 7, 8, 18, 20) then Result := True;
           end
           else
           begin
-            if not Proc17_4F4F(A0, A1, 3, 5, 7, 15, 18, 20) then Result := True;
+            if not NextTileMatchesAnyLayerState(A0, A1, 3, 5, 7, 15, 18, 20) then Result := True;
           end;
         end;
       3, 7, 8, 15, 18, 20:
@@ -2387,18 +2390,18 @@ begin
              (Proc0_3E0D(PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,
               PSlotWArr17(Slots)^[A1].W1 + ControlData.Deltas[A0].Y) = $20) then
           begin
-            if not Proc17_4F4F(A0, A1, 2, 9, 11, 4, 19, 21) then Result := True;
+            if not NextTileMatchesAnyLayerState(A0, A1, 2, 9, 11, 4, 19, 21) then Result := True;
           end
           else
           begin
-            if not Proc17_4F4F(A0, A1, 2, 9, 11, 14, 19, 21) then Result := True;
+            if not NextTileMatchesAnyLayerState(A0, A1, 2, 9, 11, 14, 19, 21) then Result := True;
           end;
         end;
     end;
 end;
 
 { ADDRESS: MAIN 0x0011571e }
-procedure Proc17_571E(Idx: Word);
+procedure ClearActorTileLayers(Idx: Word);
 begin
   if MapTile1^[Slots^[Idx].Coordinate0, Slots^[Idx].Coordinate1] = PSlotArr22W(Slots)^[Idx].W18 then
     MapTile1^[Slots^[Idx].Coordinate0, Slots^[Idx].Coordinate1] := $ff;
@@ -2409,7 +2412,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00115841 }
-procedure Proc17_5841(Idx: Word);
+procedure ClearActorTransitionTileLayers(Idx: Word);
 begin
   case Table^[PSlotArrWA22(Slots)^[Idx].W18, PSlotArrWA22(Slots)^[Idx].W1A].B3 of
     $a:
@@ -2461,7 +2464,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00115e73 }
-procedure Proc17_5E73(Idx: Word);
+procedure PlaceActorStateInTileLayer(Idx: Word);
 begin
   if MapTile1^[Slots^[Idx].Coordinate0, Slots^[Idx].Coordinate1] = $ff then
   begin
@@ -2472,7 +2475,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00115f3e }
-procedure Proc17_5F3E(A0, A1: Word);
+procedure ReserveNextActorTileState(A0, A1: Word);
 var
   Reserved: Word;
   ControlData: TControlData17 absolute UBERMENU.Data3C00;
@@ -2555,15 +2558,15 @@ begin
       5, 7, 9, $B:
         if Word(Random($64)) < $3C then
         begin
-          Proc17_571E(ActorIndex);
+          ClearActorTileLayers(ActorIndex);
           PSlotArrF17(Slots)^[ActorIndex].W18 := MotionState;
-          Proc17_5E73(ActorIndex);
+          PlaceActorStateInTileLayer(ActorIndex);
         end;
     else
       begin
-        Proc17_571E(ActorIndex);
+        ClearActorTileLayers(ActorIndex);
         PSlotArrF17(Slots)^[ActorIndex].W18 := MotionState;
-        Proc17_5E73(ActorIndex);
+        PlaceActorStateInTileLayer(ActorIndex);
       end;
     end;
   end
@@ -2576,18 +2579,18 @@ begin
   begin
     if Word(Random($64)) < $32 then
     begin
-      Proc17_571E(ActorIndex);
+      ClearActorTileLayers(ActorIndex);
       PSlotArrF17(Slots)^[ActorIndex].W18 := MotionState;
-      Proc17_5E73(ActorIndex);
+      PlaceActorStateInTileLayer(ActorIndex);
     end;
   end;
 end;
 
 { ADDRESS: MAIN 0x001168f1 }
-procedure Proc17_68F1(A0: Word);
+procedure PlayActorSoundWithRemovalChance(A0: Word);
 begin
   if Random($64) = 1 then
-    Proc17_2DF2(A0);
+    RemoveActorSlot(A0);
   case PSlotArrF17(Slots)^[A0].B17 of
     $15, $16:
       case Random(3) of
@@ -2602,7 +2605,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00116975 }
-procedure Proc17_6975(A0, A1: Integer);
+procedure ClearTileActorsAndSpawnKind37(A0, A1: Integer);
 type PWord6975 = ^Word;
 var
   I: Word;
@@ -2613,7 +2616,7 @@ begin
   for I := $24 to $640 do
     if (PSlotWArr17(Slots)^[I].W0 = A1) and
        (PSlotWArr17(Slots)^[I].W1 = A0) then
-      Proc17_2DF2(I);
+      RemoveActorSlot(I);
   if (Proc0_3DC9(A1, A0) < $FF) and (Proc0_3DC9(A1, A0) <> $C) then
   begin
     GFX.NormalizeMapPoint(MAP.PLong22(@A1)^, Spot);
@@ -2645,7 +2648,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00116bac }
-procedure Proc17_6BAC(A0, A1: SmallInt; A2: Byte);
+procedure RemoveKind38ActorsInFootprint(A0, A1: SmallInt; A2: Byte);
 type
   TSlotS17 = packed record
     S0, S1: SmallInt;
@@ -2673,7 +2676,7 @@ begin
        (PSlotSArr17(Slots)^[I].S1 >= A0) and
        (PSlotSArr17(Slots)^[I].S1 < PCell16Arr(Sel10Board)^[Byte(A2)].W8 + A0) and
        (PSlotSArr17(Slots)^[I].B17 = $26) then
-      Proc17_2DF2(I);
+      RemoveActorSlot(I);
 end;
 
 { ADDRESS: MAIN 0x00116c5a }
@@ -2690,7 +2693,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00116c8b }
-procedure Proc17_6C8B;
+procedure ClearInitialActorSlotKinds;
 type
   PWord6C = ^Word;
 var
@@ -2703,7 +2706,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00116cba }
-procedure Proc17_6CBA(A0: Word);
+procedure UpdateKind34To36SpriteOffsets(A0: Word);
 var
   Maps: TAnimationMaps17 absolute SCHLUSS.Data3200;
   HalfHeight: Integer absolute MAP.Pad6FE8;
@@ -2730,7 +2733,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00116ee7 }
-procedure Proc17_6EE7(A0: Word);
+procedure UpdateKind32To33SpriteOffsets(A0: Word);
 var Maps: TAnimationMaps17 absolute SCHLUSS.Data3200;
 begin
   case PSlotWArr17(Slots)^[A0].B17 of
@@ -2753,7 +2756,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x001170ab }
-procedure Proc17_70AB(A0: Word);
+procedure UpdateKind7To9PairedSprites(A0: Word);
 var Maps: TAnimationMaps17 absolute SCHLUSS.Data3200;
 begin
   case PSlotWArr17(Slots)^[A0].W4 of
@@ -2846,7 +2849,7 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x001175de }
-procedure Proc17_75DE(A0: Word);
+procedure UpdateKind46PairedSpritesAndOffsets(A0: Word);
 var
   Maps: TAnimationMaps17 absolute SCHLUSS.Data3200;
   HalfHeight: Integer absolute MAP.Pad6FE8;
@@ -2884,7 +2887,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00117a14 }
-procedure Proc17_7A14;
+procedure RefreshActorsForViewRotation;
 var
   I: Word;
   Origin: GFX.TMapPoint;
@@ -2912,12 +2915,13 @@ begin
           PSlotWArr17(Slots)^[I].W0 := Maps.Coordinate3[DATEN.Pred7c, 2].X + Integer(Origin.X);
           PSlotWArr17(Slots)^[I].W1 := Maps.Coordinate3[DATEN.Pred7c, 2].Y + Integer(Origin.Y);
         end;
-      42, 70: PSlotWArr17(Slots)^[I].W5 := Proc17_4BFA(PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1) + $17C;
-      17, 18, 19, 20, 21, 22: Proc17_4C55(I);
-      32, 33: Proc17_6EE7(I);
-      34, 35, 36: Proc17_6CBA(I);
-      7, 8, 9: Proc17_70AB(I);
-      46: Proc17_75DE(I);
+      42, 70: PSlotWArr17(Slots)^[I].W5 := GetRotatedTileVariant(PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)
+        ^[I].W1) + $17C;
+      17, 18, 19, 20, 21, 22: UpdateKind17To22SpriteOffsets(I);
+      32, 33: UpdateKind32To33SpriteOffsets(I);
+      34, 35, 36: UpdateKind34To36SpriteOffsets(I);
+      7, 8, 9: UpdateKind7To9PairedSprites(I);
+      46: UpdateKind46PairedSpritesAndOffsets(I);
       53:
         begin
           OBJEKT.UpdateActorNegativeYOffsets(I);
@@ -2977,7 +2981,7 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x00117ee3 }
-procedure Proc17_7EE3;
+procedure HideFilteredActorKinds;
 var
   I: Integer;
 begin
@@ -2991,7 +2995,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00117f4a }
-procedure Proc17_7F4A;
+procedure ShowFilteredActorKinds;
 var
   I: Integer;
 begin
@@ -3005,18 +3009,18 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00117fb1 }
-procedure Proc17_7FB1;
+procedure RenderAnimationFrame;
 begin
-  Proc17_7A14;
+  RefreshActorsForViewRotation;
   if Data0000_004E[$6] <> 0 then
   begin
     if G0056 = 1 then
     begin
       Proc18_2373;
-      Proc17_385D;
+      CollectAndSortVisibleActors;
       if (SmallInt(W6056) <= $15) and (SmallInt(W6056) >= 8) or (W6056 = 6) or (W6056 = 7) then
         Proc18_124F;
-      Proc17_38C4;
+      RenderSortedVisibleActors;
       if (SmallInt(W6056) <= $15) and (SmallInt(W6056) >= 8) or (W6056 = 6) or (W6056 = 7) then
         RenderConstructionPreview;
       TImage(PRec6532(P6532)^.P184).Refresh;
@@ -3032,7 +3036,7 @@ end;
 {$F-}
 {$I-}
 { ADDRESS: MAIN 0x001180a7 }
-procedure Proc17_80A7;
+procedure LoadAnimationDataTables;
 type TRoot80A7 = string;
 var
   I: Integer;
@@ -3121,7 +3125,7 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x0011868c }
-procedure Proc17_868C;
+procedure InitializeAnimationSubsystem;
 type
   PPointer868C = ^Pointer;
   TSlot868C = packed record
@@ -3177,11 +3181,11 @@ begin
   HighMark17 := $2F;
   G6FF0 := 0;
   G6FEE := 0;
-  Proc17_80A7;
+  LoadAnimationDataTables;
 end;
 
 { ADDRESS: MAIN 0x001188bb }
-procedure Proc17_88BB;
+procedure ReleaseAnimationSubsystem;
 type
   PPointer88BB = ^Pointer;
 begin

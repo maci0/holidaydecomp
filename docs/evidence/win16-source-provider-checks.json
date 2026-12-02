@@ -44,5 +44,17 @@
     "Host-prefix URL-key filter30911 on cc.embarcadero.com",
     "Host-prefix URL-key filter30911 on altd.embarcadero.com"
   ],
-  "limits": "No matching Win16 Graphics provider obtained. The beta archive was only partially read; full archive checksum was not verified. Query timeouts do not prove absence of archived files. Compiler and SDK inputs were not changed."
+  "limits": "No matching Win16 Graphics provider obtained. The beta archive was only partially read; full archive checksum was not verified. Query timeouts do not prove absence of archived files. Compiler and SDK inputs were not changed.",
+  "graphics_interface": {
+    "package_bytes": 174531,
+    "package_sha256": "49182e665642dd599fb9721dd5a9688ed01a3e19f56a04694a3d5fc7c36ee572",
+    "bytes": 20063,
+    "sha256": "2b6cfd39f9cedaba3c1891e2f721a80de0b2c35974066cba477ea386bb3d141d",
+    "equal_to_prior_extraction": true,
+    "implementation_marker_present": true,
+    "implementation_body_present": false,
+    "object_link_directives_present": false,
+    "read_dib_occurrences": 0,
+    "result": "GRAPHICS.INT is actual vendor interface text ending immediately after its implementation marker. It supplies declarations and documentation, no implementation bodies, object-link directives or external SDK provider path."
+  }
 }

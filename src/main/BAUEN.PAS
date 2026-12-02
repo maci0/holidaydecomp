@@ -52,14 +52,14 @@ type
   end;
   TSel21Tab = array[0..255] of TSel21;
   PSel21 = ^TSel21Tab;
-procedure Proc21_0002;
-procedure Proc21_0373(Amount: LongInt);
-procedure Proc21_0523(Building: Byte);
-procedure Proc21_2CC1(A0, A1: Byte);
-procedure Proc21_302E;
+procedure InitializeActorBuildSeeds;
+procedure InitializeAuctionBidLimits(Amount: LongInt);
+procedure AddBuildingToMatchingChoices(Building: Byte);
+procedure AssignActorBuildingChoice(A0, A1: Byte);
+procedure StepNextActorTask;
 procedure WriteBuildState(var F: File);
 procedure ReadBuildState(var F: File);
-procedure Proc21_3558;
+procedure ResetActorBuildStates;
 procedure InitializeBuildState;
 procedure ReleaseBuildState;
 
@@ -69,7 +69,7 @@ implementation
 uses DATEN, GFX, SCHLUSS, SEG15, ANIM, MAP, SEG24;
 
 { ADDRESS: MAIN 0x00150002 }
-procedure Proc21_0002;
+procedure InitializeActorBuildSeeds;
 type
   PPointer21 = ^Pointer;
   TCoords21 = array[2..2] of TBuildCoordinate;
@@ -113,7 +113,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00150221 }
-function Proc21_0221(Player: Byte; Budget: LongInt): LongInt;
+function ComputeActorAuctionBidLimit(Player: Byte; Budget: LongInt): LongInt;
 type
   PLong21 = ^LongInt;
   PWord21 = ^Word;
@@ -127,16 +127,16 @@ var
   Form: PForm21 absolute MAP.Pad6536;
 
 { ADDRESS: MAIN 0x00150167 }
-function Proc21_0167: LongInt;
+function ComputeRandomizedBidBudget: LongInt;
 var
   Available: LongInt;
 begin
   Available := Proc15_0191(Player) - SEG15.Proc15_057A(Player) +
     PLong21(@MAP.Pad64C2[12])^;
   if Budget > Available then
-    Proc21_0167 := 0
+    ComputeRandomizedBidBudget := 0
   else
-    Proc21_0167 := Budget +
+    ComputeRandomizedBidBudget := Budget +
       Random(1000) * (MinInt32(Available, Budget * 3) - Budget) div 999;
 end;
 
@@ -152,20 +152,20 @@ begin
         if G5514^[Form^.W204, Form^.W206] = Player then
           Value := 0
         else
-          Value := Proc21_0167;
+          Value := ComputeRandomizedBidBudget;
       end
       else
-        Value := Proc21_0167;
+        Value := ComputeRandomizedBidBudget;
     end
     else if PWord21(@MAP.Pad653E[$30])^ <> $16 then
     begin
       if PByte21(G70D6)^[Player] <> 0 then
         Value := 0
       else
-        Value := Proc21_0167;
+        Value := ComputeRandomizedBidBudget;
     end
     else
-      Value := Proc21_0167;
+      Value := ComputeRandomizedBidBudget;
   end
   else if Player = 1 then
   begin
@@ -177,12 +177,12 @@ begin
   end
   else
     Value := 0;
-  Proc21_0221 := Value;
+  ComputeActorAuctionBidLimit := Value;
 end;
 {$F+}
 
 { ADDRESS: MAIN 0x00150373 }
-procedure Proc21_0373(Amount: LongInt);
+procedure InitializeAuctionBidLimits(Amount: LongInt);
 type
   TValues21 = array[1..8] of LongInt;
   PValues21 = ^TValues21;
@@ -190,12 +190,12 @@ var
   Player: Integer;
 begin
   for Player := 1 to 8 do
-    PValues21(@MAP.Pad653E[$10])^[Player] := Proc21_0221(Byte(Player), Amount);
+    PValues21(@MAP.Pad653E[$10])^[Player] := ComputeActorAuctionBidLimit(Byte(Player), Amount);
 end;
 
 {$F-}
 { ADDRESS: MAIN 0x001503a6 }
-function Proc21_03A6(Building: Byte; Kind: ShortInt): Boolean;
+function MatchesBuildingChoiceRule(Building: Byte; Kind: ShortInt): Boolean;
 type
   TRule21 = packed record
     B0, B1, B2, B3, B4, B5, B6: Byte;
@@ -210,7 +210,7 @@ type
   TBuildings21 = array[0..255] of TBuilding21;
   PBuildings21 = ^TBuildings21;
 begin
-  Proc21_03A6 :=
+  MatchesBuildingChoiceRule :=
     ((PRules21(G70EE)^[Kind].B0 = $FF) or
      (PRules21(G70EE)^[Kind].B0 = PBuildings21(G7372)^[Building].W8)) and
     ((PRules21(G70EE)^[Kind].B1 = $FF) or
@@ -225,7 +225,7 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x00150523 }
-procedure Proc21_0523(Building: Byte);
+procedure AddBuildingToMatchingChoices(Building: Byte);
 type
   TBucket21 = packed record
     Count: Byte;
@@ -238,7 +238,7 @@ var
   Kind: ShortInt;
 begin
   for Kind := 0 to 10 do
-    if Proc21_03A6(Building, Kind) then
+    if MatchesBuildingChoiceRule(Building, Kind) then
     begin
       Inc(PBucketPointer21(@MAP.Pad70E2[8])^^[Kind].Count);
       PBucketPointer21(@MAP.Pad70E2[8])^^[Kind].Items[
@@ -283,7 +283,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x0015064b }
-function Proc21_064B(Y, X: Word): Byte;
+function ClassifyBuildRouteTile(Y, X: Word): Byte;
 type
   TTileSets21 = packed record
     Pad: array[0..$4D] of Byte;
@@ -308,13 +308,13 @@ begin
     Code := 5
   else
     Code := 0;
-  Proc21_064B := Code;
+  ClassifyBuildRouteTile := Code;
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x0015078a }
-function Proc21_078A(Actor: Byte): Boolean;
+function SelectActorBuildingChoice(Actor: Byte): Boolean;
 type
   TChoices21 = array[0..12, 0..40] of Byte;
   PChoices21 = ^TChoices21;
@@ -369,17 +369,17 @@ begin
         Done := True;
       end;
   end;
-  Proc21_078A := Done;
+  SelectActorBuildingChoice := Done;
 end;
 {$F+}
 
 {$F-}
-{ Proc21_0927 is defined inside its native parent Proc21_0987. }
+{ TrySelectActorBuildCategory is defined inside its native parent ChooseActorBuildCategory. }
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x00150987 }
-function Proc21_0987(Actor: Byte): Boolean;
+function ChooseActorBuildCategory(Actor: Byte): Boolean;
 type
   TCoords21 = array[2..8] of TBuildCoordinate;
   PCoords21 = ^TCoords21;
@@ -404,47 +404,47 @@ var
   Region: Word;
   Info: PDecisionRegion21;
 { ADDRESS: MAIN 0x00150927 }
-  function Proc21_0927(Extra, Limit: LongInt; Choice: ShortInt): Boolean;
+  function TrySelectActorBuildCategory(Extra, Limit: LongInt; Choice: ShortInt): Boolean;
   type
     TChoiceCosts21 = array[0..12] of LongInt;
     TPlayerCosts21 = array[2..8] of TChoiceCosts21;
     PPlayerCosts21 = ^TPlayerCosts21;
     PPPlayerCosts21 = ^PPlayerCosts21;
   begin
-    Proc21_0927 := False;
+    TrySelectActorBuildCategory := False;
     if PPPlayerCosts21(@MAP.Pad64F6[$1C])^^[Actor][Choice] + Extra <= Limit then
     begin
       PByte21(G70CE)^[Actor] := Byte(Choice);
-      Proc21_0927 := True;
+      TrySelectActorBuildCategory := True;
     end;
   end;
 begin
   Coord := PPCoords21(@MAP.Pad7080[$22])^^[Actor];
   Region := GFX.GetRegionIdAtCell(Coord.X, Coord.Y);
   if Region = 0 then
-    Proc21_0987 := False
+    ChooseActorBuildCategory := False
   else if PByte21(G70D2)^[Actor] <> 0 then
   begin
     PByte21(G70CE)^[Actor] := 0;
-    Proc21_0987 := True;
+    ChooseActorBuildCategory := True;
   end
   else
   begin
-    Proc21_0987 := True;
+    ChooseActorBuildCategory := True;
     Info := PDecisionRegion21(SCHLUSS.FindRegionById(Region));
     with Info^ do
     begin
-      if Proc21_0927(LDE, L22, 0) then Exit;
-      if Proc21_0927(LE2 + Random(50), L22 * 3 div 5, 1) then Exit;
-      if Proc21_0927(LE6 + Random(50), L22 * 3 div 5, 2) then Exit;
-      if Proc21_0927(LEA + Random(50), L22 * 3 div 5, 3) then Exit;
-      if Proc21_0927(B3 + Random(20), 51, 4) then Exit;
-      if Proc21_0927(LDA + Random(40), L22 * 3 div 5, 4) then Exit;
-      if Proc21_0927(LD6 + Random(40), L22 * 3 div 5, 5) then Exit;
-      if Proc21_0927(L7A + Random(40), L22 * 3 div 5, 6) then Exit;
-      if Proc21_0927(LD2 + Random(40), L22 * 3 div 5, 7) then Exit;
-      if not Proc21_0927(LA6 + Random(40), L22 * 3 div 5, 9) then
-        if not Proc21_0927(L4E + Random(40), L22 * 3 div 5, 8) then
+      if TrySelectActorBuildCategory(LDE, L22, 0) then Exit;
+      if TrySelectActorBuildCategory(LE2 + Random(50), L22 * 3 div 5, 1) then Exit;
+      if TrySelectActorBuildCategory(LE6 + Random(50), L22 * 3 div 5, 2) then Exit;
+      if TrySelectActorBuildCategory(LEA + Random(50), L22 * 3 div 5, 3) then Exit;
+      if TrySelectActorBuildCategory(B3 + Random(20), 51, 4) then Exit;
+      if TrySelectActorBuildCategory(LDA + Random(40), L22 * 3 div 5, 4) then Exit;
+      if TrySelectActorBuildCategory(LD6 + Random(40), L22 * 3 div 5, 5) then Exit;
+      if TrySelectActorBuildCategory(L7A + Random(40), L22 * 3 div 5, 6) then Exit;
+      if TrySelectActorBuildCategory(LD2 + Random(40), L22 * 3 div 5, 7) then Exit;
+      if not TrySelectActorBuildCategory(LA6 + Random(40), L22 * 3 div 5, 9) then
+        if not TrySelectActorBuildCategory(L4E + Random(40), L22 * 3 div 5, 8) then
           PByte21(G70CE)^[Actor] := 10;
     end;
   end;
@@ -453,12 +453,12 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00150cb6 }
-function Proc21_0CB6(Value: Byte; RowOrigin, ColOrigin: Integer; RowSpan, ColSpan: Byte): Boolean;
+function HasActorRoadCoverage(Value: Byte; RowOrigin, ColOrigin: Integer; RowSpan, ColSpan: Byte): Boolean;
 var
   I, J: Integer;
   Ok: Boolean;
 begin
-  Proc21_0CB6 := False;
+  HasActorRoadCoverage := False;
   Ok := True;
   I := RowOrigin - 1;
   while (RowSpan + RowOrigin >= I) and Ok do
@@ -474,7 +474,7 @@ begin
     Inc(I);
   end;
   if Ok then
-    Proc21_0CB6 := True
+    HasActorRoadCoverage := True
   else
   begin
     Ok := True;
@@ -492,14 +492,14 @@ begin
       Inc(J);
     end;
     if Ok then
-      Proc21_0CB6 := True;
+      HasActorRoadCoverage := True;
   end;
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x00150e30 }
-function Proc21_0E30(Actor: Byte; var Coord: TBuildCoordinate): Boolean;
+function FindActorBuildSeedInRegion(Actor: Byte; var Coord: TBuildCoordinate): Boolean;
 var
   Found: Boolean;
   Attempts, Region: Word;
@@ -531,7 +531,7 @@ begin
     end;
     Inc(Attempts);
   end;
-  Proc21_0E30 := Found;
+  FindActorBuildSeedInRegion := Found;
 end;
 {$F+}
 
@@ -553,7 +553,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00151309 }
-function Proc21_1309(Actor: Byte; var Coord: TBuildCoordinate): Boolean;
+function FindActorBuildSiteNearSeed(Actor: Byte; var Coord: TBuildCoordinate): Boolean;
 type
   TShape21 = packed record
     Pad0: array[0..5] of Byte;
@@ -570,33 +570,33 @@ var
   X0, Y0, X, Y: Integer;
 
 { ADDRESS: MAIN 0x00151269 }
-function Proc21_1269(X, Y: Integer): Boolean;
+function IsValidActorBuildSite(X, Y: Integer): Boolean;
 
 { ADDRESS: MAIN 0x00150f67 }
-function Proc21_0F67: Boolean;
+function IsBuildFootprintTerrainClear: Boolean;
 var
   I, J: Integer;
 begin
-  Proc21_0F67 := True;
+  IsBuildFootprintTerrainClear := True;
   for I := X to PShapes21(Sel10Board)^[Kind].Width + X - 1 do
     for J := Y to PShapes21(Sel10Board)^[Kind].Height + Y - 1 do
       if not IsValidMapPoint(I, J) then
-        Proc21_0F67 := False
+        IsBuildFootprintTerrainClear := False
       else if not (MapTileMid^[I, J] in Set1358) then
-        Proc21_0F67 := False
+        IsBuildFootprintTerrainClear := False
       else if MapTileA^[I, J] >= 10 then
-        Proc21_0F67 := False
+        IsBuildFootprintTerrainClear := False
       else if (Kind >= $58) and (Kind <= $6B) then
       begin
         if GetMaxCellHeight(I, J) <> 1 then
-          Proc21_0F67 := False
+          IsBuildFootprintTerrainClear := False
         else if GetMaxCellHeight(I, J) < 1 then
-          Proc21_0F67 := False;
+          IsBuildFootprintTerrainClear := False;
       end;
 end;
 
 { ADDRESS: MAIN 0x001511f7 }
-function Proc21_11F7: Boolean;
+function MeetsActorBuildSiteRules: Boolean;
 type
   TRule21 = packed record
     Pad0: array[0..9] of Byte;
@@ -607,12 +607,12 @@ type
   PRules21 = ^TRules21;
 
 { ADDRESS: MAIN 0x00151098 }
-function Proc21_1098: Boolean;
+function HasNearbyActorTag01Tile: Boolean;
 var
   I, J: Integer;
   Found: Boolean;
 begin
-  Proc21_1098 := False;
+  HasNearbyActorTag01Tile := False;
   Found := False;
   I := X - 1 - 1;
   while (PShapes21(Sel10Board)^[Kind].Width + X - 1 + 2 >= I) and not Found do
@@ -625,7 +625,7 @@ begin
         ((PRules21(G7372)^[MapTileMid^[I, J]].Tag = 0) or
          (PRules21(G7372)^[MapTileMid^[I, J]].Tag = 1)) then
       begin
-        Proc21_1098 := True;
+        HasNearbyActorTag01Tile := True;
         Found := True;
       end;
       Inc(J);
@@ -635,36 +635,36 @@ begin
 end;
 
 begin
-  Proc21_11F7 := True;
+  MeetsActorBuildSiteRules := True;
   case PByte21(G70CE)^[Actor] of
     10:
       if GetCoarseMapValue(X, Y) < 180 then
-        Proc21_11F7 := False;
+        MeetsActorBuildSiteRules := False;
   end;
   case PRules21(G7372)^[Kind].Tag of
     11, 9:
       begin
-        if Proc21_1098 then
-          Proc21_11F7 := False;
+        if HasNearbyActorTag01Tile then
+          MeetsActorBuildSiteRules := False;
       end;
   end;
 end;
 
 
 begin
-  Proc21_1269 := False;
+  IsValidActorBuildSite := False;
   if LongInt(SmallInt(GetRegionIdAtCell(X, Y))) = LongInt(TileId) then
   begin
-    if Proc21_0F67 then
+    if IsBuildFootprintTerrainClear then
     begin
       if PByte21(G70D2)^[Actor] <> 0 then
-        Proc21_1269 := True
-      else if Proc21_0CB6(Actor, X, Y,
+        IsValidActorBuildSite := True
+      else if HasActorRoadCoverage(Actor, X, Y,
         Byte(PShapes21(Sel10Board)^[Kind].Width),
         Byte(PShapes21(Sel10Board)^[Kind].Height)) then
       begin
-        if Proc21_11F7 then
-          Proc21_1269 := True;
+        if MeetsActorBuildSiteRules then
+          IsValidActorBuildSite := True;
       end;
     end;
   end;
@@ -682,7 +682,7 @@ begin
     begin
       X := Random(17) + (X0 - 8 - PShapes21(Sel10Board)^[Kind].Width + 1);
       Y := Random(17) + (Y0 - 8 - PShapes21(Sel10Board)^[Kind].Height + 1);
-      if Proc21_1269(X, Y) then
+      if IsValidActorBuildSite(X, Y) then
       begin
         Found := True;
         Coord.X := X;
@@ -690,13 +690,13 @@ begin
       end;
       Inc(Attempts);
     end;
-  Proc21_1309 := Found;
+  FindActorBuildSiteNearSeed := Found;
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x001513f6 }
-function Proc21_13F6(A0: Byte): Boolean;
+function PrepareActorBuildSearchSeed(A0: Byte): Boolean;
 type
   TCoords21 = array[2..2] of TBuildCoordinate;
   PCoords21 = ^TCoords21;
@@ -707,16 +707,16 @@ var
 begin
   { shortcut: unchecked one-row view until the coordinate table allocation extent is established. }
   Coord := PPCoords21(@MAP.Pad7080[$22])^^[A0];
-  Found := Proc21_0E30(A0, Coord);
+  Found := FindActorBuildSeedInRegion(A0, Coord);
   if Found then
     PPCoords21(@MAP.Pad7080[$26])^^[A0] := Coord;
-  Proc21_13F6 := Found;
+  PrepareActorBuildSearchSeed := Found;
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x00151454 }
-function Proc21_1454(A0: Byte): Boolean;
+function FindActorBuildingPlacement(A0: Byte): Boolean;
 type
   TCoords21 = array[2..2] of TBuildCoordinate;
   PCoords21 = ^TCoords21;
@@ -727,16 +727,16 @@ var
 begin
   { shortcut: unchecked one-row view until the coordinate table allocation extent is established. }
   Coord := PPCoords21(@MAP.Pad7080[$26])^^[A0];
-  Found := Proc21_1309(A0, Coord);
+  Found := FindActorBuildSiteNearSeed(A0, Coord);
   if Found then
     PPCoords21(@MAP.Pad7080[$22])^^[A0] := Coord;
-  Proc21_1454 := Found;
+  FindActorBuildingPlacement := Found;
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x001514b2 }
-procedure Proc21_14B2(Kind: Byte; Coord: TBuildCoordinate; Actor: Byte);
+procedure QueueBuildRouteStartsAroundFootprint(Kind: Byte; Coord: TBuildCoordinate; Actor: Byte);
 type
   TShape21 = packed record
     Pad: array[0..5] of Byte;
@@ -792,7 +792,7 @@ begin
     SEG15.PlaceConstruction(LongInt(PPCoords21(@MAP.Pad7080[$22])^^[Actor]),
       PByte21(G70DA)^[Actor],Actor,PByte21(G70CE)^[Actor],Cost);
     if (PByte21(G70D6)^[Actor] <> 0) and (PByte21(G70CE)^[Actor] = 0) then
-      Proc21_14B2(PByte21(G70DA)^[Actor],
+      QueueBuildRouteStartsAroundFootprint(PByte21(G70DA)^[Actor],
         PPCoords21(@MAP.Pad7080[$22])^^[Actor], Actor);
   end;
   TryActorConstruction := Code;
@@ -801,7 +801,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x0015173b }
-function Proc21_173B(Actor: Byte): Boolean;
+function StepActorFootprintLeveling(Actor: Byte): Boolean;
 type
   TFixed21 = packed record
     Pad0: array[0..1] of Byte;
@@ -856,12 +856,12 @@ begin
     begin
       Fixed.B0[Actor] := Level;
       Fixed.W2[Actor] := 1;
-      Proc21_173B := False;
+      StepActorFootprintLeveling := False;
     end
     else
     begin
       Fixed.W2[Actor] := 0;
-      Proc21_173B := True;
+      StepActorFootprintLeveling := True;
     end;
   end
   else if Fixed.W2[Actor] = 1 then
@@ -891,7 +891,7 @@ begin
         else if Map0^[I + Coord.X - 1, J + Coord.Y - 1] <>
           GFX.MinInt32(10, Fixed.B0[Actor]) then
         begin
-          Code := MAP.Proc22_2C83(I + Coord.X - 1, J + Coord.Y - 1,
+          Code := MAP.StepVertexTowardHeightWithCost(I + Coord.X - 1, J + Coord.Y - 1,
             GFX.MinInt32(10, Fixed.B0[Actor]), Actor, Cost);
           Done := True;
         end;
@@ -903,10 +903,10 @@ begin
     end;
     if (not Done) or (Code <> 0) then
     begin
-      Proc21_173B := True;
+      StepActorFootprintLeveling := True;
       Fixed.W2[Actor] := 0;
     end
-    else Proc21_173B := False;
+    else StepActorFootprintLeveling := False;
   end;
 end;
 {$F+}
@@ -1053,7 +1053,7 @@ begin
         MAP.TryLevelTerrainEdge(Coord.Y, Coord.X, Direction, Actor);
       if TryOffsetBuildCoordinate(Coord, 1, Direction) then
       begin
-        Code := Proc21_064B(Coord.Y, Coord.X);
+        Code := ClassifyBuildRouteTile(Coord.Y, Coord.X);
         if Code = 0 then
           Found := True
         else if Code <> 5 then
@@ -1075,18 +1075,18 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00152060 }
-function Proc21_2060(Actor: Byte): Boolean;
+function TryFindActorRoadBuildPoint(Actor: Byte): Boolean;
 var
   Ok: Boolean;
 begin
   Ok := TryPrepareQueuedBuildPosition(Actor);
-  Proc21_2060 := Ok;
+  TryFindActorRoadBuildPoint := Ok;
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x0015207b }
-function Proc21_207B(Actor: Byte): Boolean;
+function FindActorStartingIsland(Actor: Byte): Boolean;
 type
   TCoords21 = array[2..2] of TBuildCoordinate;
   PCoords21 = ^TCoords21;
@@ -1123,10 +1123,10 @@ begin
     Info := PLookup21(SCHLUSS.FindRegionById(Region));
   end;
   if Attempts >= 100 then
-    Proc21_207B := False
+    FindActorStartingIsland := False
   else
   begin
-    Proc21_207B := True;
+    FindActorStartingIsland := True;
     PPCoords21(@MAP.Pad7080[$22])^^[Actor] := Coord;
   end;
 end;
@@ -1134,7 +1134,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x001521de }
-function Proc21_21DE(Actor: Byte): Boolean;
+function FindDifferentIslandForActor(Actor: Byte): Boolean;
 type
   TCoords21 = array[2..2] of TBuildCoordinate;
   PCoords21 = ^TCoords21;
@@ -1171,10 +1171,10 @@ begin
     end;
   end;
   if Attempts >= 50 then
-    Proc21_21DE := False
+    FindDifferentIslandForActor := False
   else
   begin
-    Proc21_21DE := True;
+    FindDifferentIslandForActor := True;
     PPCoords21(@MAP.Pad7080[$22])^^[Actor] := Coord;
   end;
 end;
@@ -1206,7 +1206,7 @@ begin
     9:
       begin
         G70F2 := M9;
-        if Proc21_207B(Actor) then
+        if FindActorStartingIsland(Actor) then
         begin
           PByte21(G70C6)^[Actor] := 1;
           PByte21(G70CE)^[Actor] := 0;
@@ -1217,7 +1217,7 @@ begin
     8:
       begin
         G70F2 := M8;
-        if Proc21_21DE(Actor) then
+        if FindDifferentIslandForActor(Actor) then
         begin
           PCell12(G70DE)^[Actor].B8 := 0;
           PByte21(G70C6)^[Actor] := 1;
@@ -1241,13 +1241,13 @@ begin
     0:
       begin
         G70F2 := M0;
-        Proc21_0987(Actor);
+        ChooseActorBuildCategory(Actor);
         PByte21(G70C6)^[Actor] := 1;
       end;
     1:
       begin
         G70F2 := M1;
-        if Proc21_078A(Actor) then
+        if SelectActorBuildingChoice(Actor) then
         begin
           PByte21(G70C6)^[Actor] := 2;
           PCell12(G70DE)^[Actor].B2 := 0;
@@ -1269,13 +1269,13 @@ begin
           if PByte21(G70CA)^[Actor] <> 1 then
             PByte21(G70CA)^[Actor] := 2;
         end
-        else if Proc21_13F6(Actor) then
+        else if PrepareActorBuildSearchSeed(Actor) then
           PByte21(G70C6)^[Actor] := 3;
       end;
     3:
       begin
         G70F2 := M3;
-        if Proc21_1454(Actor) then
+        if FindActorBuildingPlacement(Actor) then
         begin
           PByte21(G70C6)^[Actor] := 4;
           PCell12(G70DE)^[Actor].B4 := 0;
@@ -1315,13 +1315,13 @@ begin
     5:
       begin
         G70F2 := M5;
-        if Proc21_173B(Actor) then
+        if StepActorFootprintLeveling(Actor) then
           PByte21(G70C6)^[Actor] := 4;
       end;
     6:
       begin
         G70F2 := M6;
-        if Proc21_173B(Actor) then
+        if StepActorFootprintLeveling(Actor) then
           PByte21(G70C6)^[Actor] := 4;
       end;
     7:
@@ -1355,7 +1355,7 @@ begin
         Inc(PCell12(G70DE)^[Actor].B10);
         if PCell12(G70DE)^[Actor].B10 <= $14 then
         begin
-          if Proc21_2060(Actor) then
+          if TryFindActorRoadBuildPoint(Actor) then
             PByte21(G70C6)^[Actor] := 7;
         end
         else
@@ -1370,7 +1370,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00152a60 }
-procedure Proc21_2A60(A0: Byte);
+procedure BalanceActorLoans(A0: Byte);
 type
   TFlags21 = array[1..8] of Byte;
   TCharge21 = packed record
@@ -1393,7 +1393,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00152ade }
-function Proc21_2ADE(var X: TBuildCoordinate; Actor: Byte): Boolean;
+function FindLowestEligibleBuildingPercent(var X: TBuildCoordinate; Actor: Byte): Boolean;
 type
   PFirst21 = ^TFirst21;
   TFirst21 = packed record
@@ -1468,12 +1468,12 @@ begin
             end;
     Second := Second^.Next;
   end;
-  Proc21_2ADE := Best < 100;
+  FindLowestEligibleBuildingPercent := Best < 100;
 end;
 {$F+}
 
 { ADDRESS: MAIN 0x00152cc1 }
-procedure Proc21_2CC1(A0, A1: Byte);
+procedure AssignActorBuildingChoice(A0, A1: Byte);
 begin
   PByte21(G70CA)^[A1] := 1;
   PByte21(G70DA)^[A1] := A0;
@@ -1506,7 +1506,7 @@ begin
     2:
       begin
         G70F2 := Msg2;
-        Proc21_2A60(Actor);
+        BalanceActorLoans(Actor);
         if (Flags[Actor] <> 0) and (Proc15_0191(Actor) < 0) then
         begin
           if Random(100) < 1 then
@@ -1526,7 +1526,7 @@ begin
         if G7070[Actor] > 1 then
         begin
           G7070[Actor] := 0;
-          if Proc21_2ADE(V.W, Actor) then
+          if FindLowestEligibleBuildingPercent(V.W, Actor) then
           begin
             if Random(100) < 20 then
             begin
@@ -1542,7 +1542,7 @@ begin
             end
             else
             begin
-              Proc17_6975(V.W.Y, V.W.X);
+              ClearTileActorsAndSpawnKind37(V.W.Y, V.W.X);
               Proc15_280B(V.Ptr, Actor);
               ClearInitialObjectKinds(V.W.Y, V.W.X);
             end;
@@ -1569,7 +1569,7 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x0015302e }
-procedure Proc21_302E;
+procedure StepNextActorTask;
 type
   PLong21 = ^LongInt;
 var
@@ -1682,7 +1682,7 @@ end;
 {$I+}
 
 { ADDRESS: MAIN 0x00153558 }
-procedure Proc21_3558;
+procedure ResetActorBuildStates;
 type
   TFixed21 = packed record
     Pad0: array[0..1] of Byte;
@@ -1747,7 +1747,7 @@ end;
 {$F-}
 {$I-}
 { ADDRESS: MAIN 0x001537da }
-procedure Proc21_37DA;
+procedure LoadActorBuildingRules;
 type
   TDirectory21 = string[145];
   PDirectory21 = ^TDirectory21;
@@ -1816,19 +1816,19 @@ begin
     GFX.InitializeCoordinateQueue(PPPlayerCoordinateQueues(@MAP.Pad70E2[4])^^[Actor]);
     GFX.InitializeCoordinateQueue(PPPlayerCoordinateQueues(@MAP.Pad70E2[0])^^[Actor]);
   end;
-  Proc21_37DA;
+  LoadActorBuildingRules;
   for Mode := 0 to 10 do
   begin
     Count := 0;
     for Building := 0 to 126 do
-      if Proc21_03A6(Building, Mode) and (PRules21(G7372)^[Building].W12 = 0) then
+      if MatchesBuildingChoiceRule(Building, Mode) and (PRules21(G7372)^[Building].W12 = 0) then
       begin
         Inc(Count);
         PPChoices21(@MAP.Pad70E2[8])^^[Mode, Count] := Building;
       end;
     PPChoices21(@MAP.Pad70E2[8])^^[Mode, 0] := Count;
   end;
-  Proc21_3558;
+  ResetActorBuildStates;
 end;
 
 { ADDRESS: MAIN 0x00153a6c }

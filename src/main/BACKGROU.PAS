@@ -445,7 +445,7 @@ begin
     GELDMENU.ClearFinanceAccountValues(@GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
     DATEN.D0054[$12]:=1;
     DATEN.D0054[$7]:=1;
-    BAUEN.Proc21_0002;
+    BAUEN.InitializeActorBuildSeeds;
     DATEN.ApplyAudioAndRefreshWindows;
    end;
    WASNUN.Proc8_376E(100,@DATMENU.TRec8(MAP.G71F2[15]^));

@@ -38,9 +38,9 @@ class ObjektSelectorTest(unittest.TestCase):
             "unit BMATCHU;\n{$F+}\ninterface\ntype\n" + record
             + "\nTSlotArrF17=array[0..0]of TSlotF17;PSlotArrF17=^TSlotArrF17;\n"
             + "\n".join(body.splitlines()[0] for body in bodies)
-            + "\nfunction Proc19_01C0(A1,A2,A3:Word):Boolean;\nprocedure Proc17_2DF2(A0:Word);\n"
+            + "\nfunction Proc19_01C0(A1,A2,A3:Word):Boolean;\nprocedure RemoveActorSlot(A0:Word);\n"
             + "procedure Inspect(var A,B);\nvar Slots:Pointer;\nimplementation\nuses DataVal;\nprocedure Inspect(var A,B);begin end;\n"
-            + "function Proc19_01C0;begin Proc19_01C0:=True;end;\nprocedure Proc17_2DF2;begin end;\n"
+            + "function Proc19_01C0;begin Proc19_01C0:=True;end;\nprocedure RemoveActorSlot;begin end;\n"
             + "\n".join(bodies) + "\nend.\n")
         program = work / "PROBE.DPR"
         program.write_text("program PROBE; uses BMATCHU,DataVal; begin\nInspect(DataVal.Data3C00,Slots);\nProc19_00EF($00010002);\nProc19_03B3(5,0,3);\nend.\n")

@@ -58,7 +58,7 @@ class ObjektDirectionsTest(unittest.TestCase):
             "function Proc0_3E8D(A0,A1:Word):Word;begin Result:=16;end;\n"
             "function Proc0_3DC9(A0,A1:Integer):Integer;begin Result:=255;end;\n"
             "function Proc0_3D54(A0,A1,A2:Word):Word;begin Result:=255;end;\n"
-            "procedure Proc17_2DF2(A0:Word);begin end;\n"
+            "procedure RemoveActorSlot(A0:Word);begin end;\n"
             "procedure Inspect(var A,B,C);begin end;\n{$F-}\n" + body + "\n{$F+}\n"
             "function Invoke;begin Result:=Proc19_0357(A0,A1);end;\n"
             "function InvokeOther;begin Result:=Proc19_02C3(A0,A1);end;\n"

@@ -223,13 +223,13 @@ procedure Store3_22(var P: TThree22; B, C: Byte);
 procedure Stub4D19;
 procedure Stub517B(P: Word; J, I: Byte);
 procedure Swap22(P, Q: PFar4);
-function Proc22_069F(X, Y: Integer; B: Byte; var L: LongInt): Word;
-function Proc22_1907(X, Y: Integer; B: Byte; var L: LongInt): Word;
-function Proc22_2B9B(X, Y, W: Integer; B: Byte; var P: LongInt): Word;
-function Proc22_2C83(X, Y, W: Integer; B: Byte; var P: LongInt): Word;
+function RaiseTerrainVertexWithCost(X, Y: Integer; B: Byte; var L: LongInt): Word;
+function LowerTerrainVertexWithCost(X, Y: Integer; B: Byte; var L: LongInt): Word;
+function LevelVertexToHeightWithCost(X, Y, W: Integer; B: Byte; var P: LongInt): Word;
+function StepVertexTowardHeightWithCost(X, Y, W: Integer; B: Byte; var P: LongInt): Word;
 procedure RefreshTerrainTile(X, Y: Byte);
-procedure Proc22_33BC(A0, A1, A2, A3: Byte);
-procedure Proc22_52D4;
+procedure UpdateTerrainSlopesInRect(A0, A1, A2, A3: Byte);
+procedure InitializeMapTerrain;
 function TryLevelTerrainEdge(Y, X: Integer; Direction, Actor: Byte): Byte;
 procedure InitializeMapDataGrids;
 procedure ReleaseMapDataGrids;
@@ -1122,19 +1122,19 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00160130 }
-function Proc22_0130(A0, A1: Integer): Word;
+function RaiseHeightWithinBounds(A0, A1: Integer): Word;
 { ADDRESS: MAIN 0x00160002 }
-procedure Proc22_0002(X, Y: Word);
+procedure RaiseHeightRecursive(X, Y: Word);
 begin
   Inc(Map0^[X, Y]);
   if Map0^[X, Y] - Map0^[X + 1, Y] = 2 then
-    Proc22_0002(X + 1, Y);
+    RaiseHeightRecursive(X + 1, Y);
   if Map0^[X, Y] - Map0^[X, Y + 1] = 2 then
-    Proc22_0002(X, Y + 1);
+    RaiseHeightRecursive(X, Y + 1);
   if Map0^[X, Y] - Map0^[X - 1, Y] = 2 then
-    Proc22_0002(X - 1, Y);
+    RaiseHeightRecursive(X - 1, Y);
   if Map0^[X, Y] - Map0^[X, Y - 1] = 2 then
-    Proc22_0002(X, Y - 1);
+    RaiseHeightRecursive(X, Y - 1);
 end;
 
 begin
@@ -1142,16 +1142,16 @@ begin
      (Map0^[A0, A1] <= A1 - 2) and (Map0^[A0, A1] <= A0 - 2) and
      (Map0^[A0, A1] <= $FA - A1 - 2) then
   begin
-    Proc22_0002(A0, A1);
-    Proc22_0130 := 0;
+    RaiseHeightRecursive(A0, A1);
+    RaiseHeightWithinBounds := 0;
   end
   else
-    Proc22_0130 := 1;
+    RaiseHeightWithinBounds := 1;
 end;
 {$F+}
 
 { ADDRESS: MAIN 0x0016069f }
-function Proc22_069F(X, Y: Integer; B: Byte; var L: LongInt): Word;
+function RaiseTerrainVertexWithCost(X, Y: Integer; B: Byte; var L: LongInt): Word;
 var
   Flag: Word;
   PosY: Word;
@@ -1165,7 +1165,7 @@ var
   o2: Integer;
 {$F-}
 { ADDRESS: MAIN 0x001601f0 }
-  function Proc22_01F0(A0, A1: Byte): Byte;
+  function IsRaisedTerrainCellQueued(A0, A1: Byte): Byte;
   var
     i: Word;
     Stopped: Byte;
@@ -1176,16 +1176,16 @@ var
     begin
       if (PTEntArr(Q)^[i].F0 = A0) and (PTEntArr(Q)^[i].F1 = A1) then
       begin
-        Proc22_01F0 := 1;
+        IsRaisedTerrainCellQueued := 1;
         Stopped := 1;
       end
       else
         Inc(i);
     end;
-    Proc22_01F0 := Stopped;
+    IsRaisedTerrainCellQueued := Stopped;
   end;
 { ADDRESS: MAIN 0x0016025b }
-  procedure Proc22_025B(A0, A1: Word);
+  procedure EnqueueRaisedTerrainCell(A0, A1: Word);
   type
     TQueue = packed record
       Count: Word;
@@ -1201,9 +1201,9 @@ var
     end;
   end;
 { ADDRESS: MAIN 0x001603fa }
-  procedure Proc22_03FA(A0, A1: Integer);
+  procedure PropagateTerrainRaise(A0, A1: Integer);
 { ADDRESS: MAIN 0x00160291 }
-  function Proc22_0291(A0, A1: Integer): Word;
+  function ValidateRaiseTerrainCell(A0, A1: Integer): Word;
   var
     Flag2: Word;
   begin
@@ -1233,17 +1233,17 @@ var
       PosX := A0 + X;
       PosY := A1 + Y;
     end;
-    Proc22_0291 := Flag2;
+    ValidateRaiseTerrainCell := Flag2;
   end;
   begin
     if Flag = 0 then
-      Flag := Proc22_0291(A0, A1);
+      Flag := ValidateRaiseTerrainCell(A0, A1);
     if Flag = 0 then
-      Flag := Proc22_0291(A0 + 1, A1);
+      Flag := ValidateRaiseTerrainCell(A0 + 1, A1);
     if Flag = 0 then
-      Flag := Proc22_0291(A0, A1 + 1);
+      Flag := ValidateRaiseTerrainCell(A0, A1 + 1);
     if Flag = 0 then
-      Flag := Proc22_0291(A0 + 1, A1 + 1);
+      Flag := ValidateRaiseTerrainCell(A0 + 1, A1 + 1);
     if Flag = 0 then
     begin
       Inc(PMask20(G71F2[11])^.Cells[A0, A1]);
@@ -1254,22 +1254,22 @@ var
       if PMask20(G71F2[11])^.Cells[A0, A1] = 1 then
       begin
         L := L + L64DA;
-        Proc22_025B(A0 + X, A1 + Y);
+        EnqueueRaisedTerrainCell(A0 + X, A1 + Y);
       end
       else
         L := L + L64DE;
       if PMask20(G71F2[11])^.Cells[A0, A1] -
          PMask20(G71F2[11])^.Cells[A0 + 1, A1] = 2 then
-        Proc22_03FA(A0 + 1, A1);
+        PropagateTerrainRaise(A0 + 1, A1);
       if PMask20(G71F2[11])^.Cells[A0, A1] -
          PMask20(G71F2[11])^.Cells[A0, A1 + 1] = 2 then
-        Proc22_03FA(A0, A1 + 1);
+        PropagateTerrainRaise(A0, A1 + 1);
       if PMask20(G71F2[11])^.Cells[A0, A1] -
          PMask20(G71F2[11])^.Cells[A0 - 1, A1] = 2 then
-        Proc22_03FA(A0 - 1, A1);
+        PropagateTerrainRaise(A0 - 1, A1);
       if PMask20(G71F2[11])^.Cells[A0, A1] -
          PMask20(G71F2[11])^.Cells[A0, A1 - 1] = 2 then
-        Proc22_03FA(A0, A1 - 1);
+        PropagateTerrainRaise(A0, A1 - 1);
     end;
   end;
 {$F+}
@@ -1309,7 +1309,7 @@ begin
       VA := X;
       VB := Y;
       VC := Y;
-      Proc22_03FA(0, 0);
+      PropagateTerrainRaise(0, 0);
       if B = 1 then
         if SEG15.Proc15_0191(B) < L then
           Flag := 14;
@@ -1323,10 +1323,10 @@ begin
             MapTileMid^[o1, o2] :=
               PMask20(G71F2[12])^.Cells[o1 - X, o2 - Y];
             if Map0^[o1, o2] = 1 then
-              if Proc22_01F0(Byte(o1), Byte(o2)) <> 0 then
+              if IsRaisedTerrainCellQueued(Byte(o1), Byte(o2)) <> 0 then
                 SEG15.UpdateCellRegionMembership(Byte(o1), Byte(o2));
           end;
-        Proc22_33BC(V9, VB, VA, VC);
+        UpdateTerrainSlopesInRect(V9, VB, VA, VC);
         RedrawMapBetweenPoints(V9, VB, VA + 1, VC + 1);
         RefreshOverviewMapArea(V9, VB, VA + 1, VC + 1, @UEMAP2.POver23(G723A)^);
       end;
@@ -1341,13 +1341,13 @@ begin
     SpawnActorAtPosition(PLong22(@PosX)^, $2a);
     PLong22(@W64BA)^ := PLong22(@PosX)^;
   end;
-  Proc22_069F := Flag;
+  RaiseTerrainVertexWithCost := Flag;
   FreeMem(Q, $A2);
 end;
 
 {$F-}
 { ADDRESS: MAIN 0x00160e0c }
-function Proc22_0E0C(A0, A1: Integer): Word;
+function RaiseTerrainVertexFree(A0, A1: Integer): Word;
 var
   Flag: Word;
   Q: PW22;
@@ -1358,7 +1358,7 @@ var
   o1: Integer;
   o2: Integer;
 { ADDRESS: MAIN 0x00160ace }
-  procedure Proc22_0ACE(A0, A1: Word);
+  procedure EnqueueFreeRaisedTerrainCell(A0, A1: Word);
   type
     TQueue = packed record
       Count: Word;
@@ -1374,9 +1374,9 @@ var
     end;
   end;
 { ADDRESS: MAIN 0x00160ba3 }
-  procedure Proc22_0BA3(P1, P2: Integer);
+  procedure PropagateFreeTerrainRaise(P1, P2: Integer);
 { ADDRESS: MAIN 0x00160b04 }
-  function Proc22_0B04(P1, P2: Integer): Word;
+  function ValidateFreeRaiseTerrainCell(P1, P2: Integer): Word;
   var
     Flag2: Word;
   begin
@@ -1387,17 +1387,17 @@ var
       if (MapTileA^[P1 + A0, P2 + A1] >= $37) and
          (MapTileA^[P1 + A0, P2 + A1] <= $5e) then
         Flag2 := $10;
-    Proc22_0B04 := Flag2;
+    ValidateFreeRaiseTerrainCell := Flag2;
   end;
   begin
     if Flag = 0 then
-      Flag := Proc22_0B04(P1, P2);
+      Flag := ValidateFreeRaiseTerrainCell(P1, P2);
     if Flag = 0 then
-      Flag := Proc22_0B04(P1 + 1, P2);
+      Flag := ValidateFreeRaiseTerrainCell(P1 + 1, P2);
     if Flag = 0 then
-      Flag := Proc22_0B04(P1, P2 + 1);
+      Flag := ValidateFreeRaiseTerrainCell(P1, P2 + 1);
     if Flag = 0 then
-      Flag := Proc22_0B04(P1 + 1, P2 + 1);
+      Flag := ValidateFreeRaiseTerrainCell(P1 + 1, P2 + 1);
     if Flag = 0 then
     begin
       Inc(PMask20(G71F2[11])^.Cells[P1, P2]);
@@ -1406,19 +1406,19 @@ var
       M2 := GFX.MaxInt32(M2, A0 + P1);
       M4 := GFX.MaxInt32(M4, A1 + P2);
       if PMask20(G71F2[11])^.Cells[P1, P2] = 1 then
-        Proc22_0ACE(P1 + A0, P2 + A1);
+        EnqueueFreeRaisedTerrainCell(P1 + A0, P2 + A1);
       if PMask20(G71F2[11])^.Cells[P1, P2] -
          PMask20(G71F2[11])^.Cells[P1 + 1, P2] = 2 then
-        Proc22_0BA3(P1 + 1, P2);
+        PropagateFreeTerrainRaise(P1 + 1, P2);
       if PMask20(G71F2[11])^.Cells[P1, P2] -
          PMask20(G71F2[11])^.Cells[P1, P2 + 1] = 2 then
-        Proc22_0BA3(P1, P2 + 1);
+        PropagateFreeTerrainRaise(P1, P2 + 1);
       if PMask20(G71F2[11])^.Cells[P1, P2] -
          PMask20(G71F2[11])^.Cells[P1 - 1, P2] = 2 then
-        Proc22_0BA3(P1 - 1, P2);
+        PropagateFreeTerrainRaise(P1 - 1, P2);
       if PMask20(G71F2[11])^.Cells[P1, P2] -
          PMask20(G71F2[11])^.Cells[P1, P2 - 1] = 2 then
-        Proc22_0BA3(P1, P2 - 1);
+        PropagateFreeTerrainRaise(P1, P2 - 1);
     end;
   end;
 begin
@@ -1454,7 +1454,7 @@ begin
       M2 := A0;
       M3 := A1;
       M4 := A1;
-      Proc22_0BA3(0, 0);
+      PropagateFreeTerrainRaise(0, 0);
       if Flag = 0 then
       begin
         for o1 := Integer(GFX.MaxInt32(0, A0 - 20)) to Integer(GFX.MinInt32($FA, A0 + 20)) do
@@ -1465,7 +1465,7 @@ begin
             MapTileMid^[o1, o2] :=
               PMask20(G71F2[12])^.Cells[o1 - A0, o2 - A1];
           end;
-        Proc22_33BC(M1, M3, M2, M4);
+        UpdateTerrainSlopesInRect(M1, M3, M2, M4);
       end;
       FreeMem(G71F2[11], $691);
       FreeMem(G71F2[12], $691);
@@ -1473,41 +1473,41 @@ begin
   end
   else
     Flag := 13;
-  Proc22_0E0C := Flag;
+  RaiseTerrainVertexFree := Flag;
   FreeMem(Q, $A2);
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x00161290 }
-function Proc22_1290(A0, A1: Word): Word;
+function LowerHeightAboveZero(A0, A1: Word): Word;
 { ADDRESS: MAIN 0x00161162 }
-procedure Proc22_1162(X, Y: Word);
+procedure LowerHeightRecursive(X, Y: Word);
 begin
   Dec(Map0^[X, Y]);
   if Map0^[X + 1, Y] - Map0^[X, Y] = 2 then
-    Proc22_1162(X + 1, Y);
+    LowerHeightRecursive(X + 1, Y);
   if Map0^[X, Y + 1] - Map0^[X, Y] = 2 then
-    Proc22_1162(X, Y + 1);
+    LowerHeightRecursive(X, Y + 1);
   if Map0^[X - 1, Y] - Map0^[X, Y] = 2 then
-    Proc22_1162(X - 1, Y);
+    LowerHeightRecursive(X - 1, Y);
   if Map0^[X, Y - 1] - Map0^[X, Y] = 2 then
-    Proc22_1162(X, Y - 1);
+    LowerHeightRecursive(X, Y - 1);
 end;
 
 begin
   if Map0^[A0, A1] > 0 then
   begin
-    Proc22_1162(A0, A1);
-    Proc22_1290 := 0;
+    LowerHeightRecursive(A0, A1);
+    LowerHeightAboveZero := 0;
   end
   else
-    Proc22_1290 := 1;
+    LowerHeightAboveZero := 1;
 end;
 {$F+}
 
 { ADDRESS: MAIN 0x00161907 }
-function Proc22_1907(X, Y: Integer; B: Byte; var L: LongInt): Word;
+function LowerTerrainVertexWithCost(X, Y: Integer; B: Byte; var L: LongInt): Word;
 type PLong22 = ^LongInt;
 var
   Flag: Word;
@@ -1521,7 +1521,7 @@ var
   o2: Integer;
 {$F-}
 { ADDRESS: MAIN 0x001612c7 }
-  procedure Proc22_12C7(dx, dy: Integer);
+  procedure PropagateTerrainLower(dx, dy: Integer);
   begin
     if PMask20(G71F2[12])^.Cells[dx, dy] <> $FF then
     begin
@@ -1623,16 +1623,16 @@ var
         L := L + L64E6;
       if PMask20(G71F2[11])^.Cells[dx + 1, dy] -
          PMask20(G71F2[11])^.Cells[dx, dy] = 2 then
-        Proc22_12C7(dx + 1, dy);
+        PropagateTerrainLower(dx + 1, dy);
       if PMask20(G71F2[11])^.Cells[dx, dy + 1] -
          PMask20(G71F2[11])^.Cells[dx, dy] = 2 then
-        Proc22_12C7(dx, dy + 1);
+        PropagateTerrainLower(dx, dy + 1);
       if PMask20(G71F2[11])^.Cells[dx - 1, dy] -
          PMask20(G71F2[11])^.Cells[dx, dy] = 2 then
-        Proc22_12C7(dx - 1, dy);
+        PropagateTerrainLower(dx - 1, dy);
       if PMask20(G71F2[11])^.Cells[dx, dy - 1] -
          PMask20(G71F2[11])^.Cells[dx, dy] = 2 then
-        Proc22_12C7(dx, dy - 1);
+        PropagateTerrainLower(dx, dy - 1);
     end;
   end;
 {$F+}
@@ -1666,7 +1666,7 @@ begin
       LA := X;
       LB := Y;
       LC := Y;
-      Proc22_12C7(0, 0);
+      PropagateTerrainLower(0, 0);
       if B = 1 then
         if SEG15.Proc15_0191(B) < L then
           Flag := 14;
@@ -1682,7 +1682,7 @@ begin
             MapTileMid^[o1, o2] :=
               PMask20(G71F2[12])^.Cells[o1 - X, o2 - Y];
           end;
-        Proc22_33BC(L9, LB, LA, LC);
+        UpdateTerrainSlopesInRect(L9, LB, LA, LC);
         RedrawMapBetweenPoints(L9, LB, LA + 1, LC + 1);
         RefreshOverviewMapArea(L9, LB, LA + 1, LC + 1, @UEMAP2.POver23(G723A)^);
         if Map0^[X, Y] = 0 then
@@ -1699,12 +1699,12 @@ begin
     SpawnActorAtPosition(PLong22(@PosX)^, $2a);
     PLong22(@W64BA)^ := PLong22(@PosX)^;
   end;
-  Proc22_1907 := Flag;
+  LowerTerrainVertexWithCost := Flag;
 end;
 
 {$F-}
 { ADDRESS: MAIN 0x00162053 }
-function Proc22_2053(A0, A1: Integer): Word;
+function LowerTerrainVertexFree(A0, A1: Integer): Word;
 var
   Flag: Word;
   N1: Byte;
@@ -1714,7 +1714,7 @@ var
   o1: Integer;
   o2: Integer;
 { ADDRESS: MAIN 0x00161c54 }
-  procedure Proc22_1C54(P1, P2: Integer);
+  procedure PropagateFreeTerrainLower(P1, P2: Integer);
   begin
     if PMask20(G71F2[12])^.Cells[P1, P2] = $C then
       PMask20(G71F2[12])^.Cells[P1, P2] := $FF;
@@ -1749,16 +1749,16 @@ var
       N4 := GFX.MaxInt32(N4, A1 + P2);
       if PMask20(G71F2[11])^.Cells[P1 + 1, P2] -
          PMask20(G71F2[11])^.Cells[P1, P2] = 2 then
-        Proc22_1C54(P1 + 1, P2);
+        PropagateFreeTerrainLower(P1 + 1, P2);
       if PMask20(G71F2[11])^.Cells[P1, P2 + 1] -
          PMask20(G71F2[11])^.Cells[P1, P2] = 2 then
-        Proc22_1C54(P1, P2 + 1);
+        PropagateFreeTerrainLower(P1, P2 + 1);
       if PMask20(G71F2[11])^.Cells[P1 - 1, P2] -
          PMask20(G71F2[11])^.Cells[P1, P2] = 2 then
-        Proc22_1C54(P1 - 1, P2);
+        PropagateFreeTerrainLower(P1 - 1, P2);
       if PMask20(G71F2[11])^.Cells[P1, P2 - 1] -
          PMask20(G71F2[11])^.Cells[P1, P2] = 2 then
-        Proc22_1C54(P1, P2 - 1);
+        PropagateFreeTerrainLower(P1, P2 - 1);
     end;
   end;
 begin
@@ -1788,7 +1788,7 @@ begin
       N2 := A0;
       N3 := A1;
       N4 := A1;
-      Proc22_1C54(0, 0);
+      PropagateFreeTerrainLower(0, 0);
       if Flag = 0 then
       begin
         for o1 := Integer(GFX.MaxInt32(0, A0 - 20)) to Integer(GFX.MinInt32($FA, A0 + 20)) do
@@ -1799,7 +1799,7 @@ begin
             MapTileMid^[o1, o2] :=
               PMask20(G71F2[12])^.Cells[o1 - A0, o2 - A1];
           end;
-        Proc22_33BC(N1, N3, N2, N4);
+        UpdateTerrainSlopesInRect(N1, N3, N2, N4);
       end;
       FreeMem(G71F2[11], $691);
       FreeMem(G71F2[12], $691);
@@ -1807,13 +1807,13 @@ begin
   end
   else
     Flag := 3;
-  Proc22_2053 := Flag;
+  LowerTerrainVertexFree := Flag;
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x001629c0 }
-procedure Proc22_29C0;
+procedure RebuildLandRegions;
 var
   Count: Word;
   S1: Pointer;
@@ -1822,7 +1822,7 @@ var
   J: Byte;
   I: Byte;
 { ADDRESS: MAIN 0x001623c3 }
-procedure Proc22_23C3(A1, A2: Byte);
+procedure FloodFillLandRegion(A1, A2: Byte);
 label LoopTop;
 var
   Flag: Byte;
@@ -1833,7 +1833,7 @@ var
   Temp: Byte;
   { Nested helpers: discovery entries 22:0x239A / 22DD / 233B,
     pushed-BP static-link protocol (round 675). This whole procedure is the
-    middle frame of Proc22_29C0 (round 680): Count and S1..S3 resolve through
+    middle frame of RebuildLandRegions (round 680): Count and S1..S3 resolve through
     the static link instead of a parameter. }
 { ADDRESS: MAIN 0x001622dd }
   procedure PushState(N: Byte);
@@ -2007,13 +2007,13 @@ begin
           HalfMap^[J div 2, I] := 0;
         if (Map0^[J, I] > 0) and (HalfMap^[J div 2, I] = $FFFF) then
         begin
-          Proc22_23C3(J, I);
+          FloodFillLandRegion(J, I);
           Inc(Count);
         end;
       end
       else if (Map0^[J, I] > 0) and (HalfMap^[J div 2, I] = 0) then
       begin
-        Proc22_23C3(J, I);
+        FloodFillLandRegion(J, I);
         Inc(Count);
       end;
   W552C := Count - 1;
@@ -2024,7 +2024,7 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x00162b9b }
-function Proc22_2B9B(X, Y, W: Integer; B: Byte; var P: LongInt): Word;
+function LevelVertexToHeightWithCost(X, Y, W: Integer; B: Byte; var P: LongInt): Word;
 var
   Flag: Word;
   L: LongInt;
@@ -2035,20 +2035,20 @@ begin
     Flag := 0;
     while (Map0^[X, Y] < W) and (Flag = 0) do
     begin
-      Flag := Proc22_069F(X, Y, B, L);
+      Flag := RaiseTerrainVertexWithCost(X, Y, B, L);
       P := P + L;
     end;
     while (Map0^[X, Y] > W) and (Flag = 0) do
     begin
-      Flag := Proc22_1907(X, Y, B, L);
+      Flag := LowerTerrainVertexWithCost(X, Y, B, L);
       P := P + L;
     end;
   end;
-  Proc22_2B9B := Flag;
+  LevelVertexToHeightWithCost := Flag;
 end;
 
 { ADDRESS: MAIN 0x00162c83 }
-function Proc22_2C83(X, Y, W: Integer; B: Byte; var P: LongInt): Word;
+function StepVertexTowardHeightWithCost(X, Y, W: Integer; B: Byte; var P: LongInt): Word;
 var
   Flag: Word;
   L: LongInt;
@@ -2059,23 +2059,23 @@ begin
     Flag := 0;
     if (Map0^[X, Y] < W) and (Flag = 0) then
     begin
-      Flag := Proc22_069F(X, Y, B, L);
+      Flag := RaiseTerrainVertexWithCost(X, Y, B, L);
       P := P + L;
     end
     else if (Map0^[X, Y] > W) and (Flag = 0) then
     begin
-      Flag := Proc22_1907(X, Y, B, L);
+      Flag := LowerTerrainVertexWithCost(X, Y, B, L);
       P := P + L;
     end;
   end
   else
     Flag := 22;
-  Proc22_2C83 := Flag;
+  StepVertexTowardHeightWithCost := Flag;
 end;
 
 {$F-}
 { ADDRESS: MAIN 0x00162d70 }
-function Proc22_2D70(X, Y, W: Integer): Word;
+function LevelVertexToHeightFree(X, Y, W: Integer): Word;
 var
   Flag: Word;
 begin
@@ -2083,37 +2083,37 @@ begin
   if (X > 0) and (Y > 0) and (X < 250) and (Y < 250) then
   begin
     while (Map0^[X, Y] < W) and (Flag = 0) do
-      Flag := Proc22_0E0C(X, Y);
+      Flag := RaiseTerrainVertexFree(X, Y);
     while (Map0^[X, Y] > W) and (Flag = 0) do
-      Flag := Proc22_2053(X, Y);
+      Flag := LowerTerrainVertexFree(X, Y);
   end
   else
     Flag := 22;
-  Proc22_2D70 := Flag;
+  LevelVertexToHeightFree := Flag;
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x00162e03 }
-function Proc22_2E03(Y, X, W: Integer): Word;
+function LevelCellCornersToHeight(Y, X, W: Integer): Word;
 var
   Flag: Word;
 begin
   Flag := 0;
-  Flag := Proc22_2D70(X, Y, W);
+  Flag := LevelVertexToHeightFree(X, Y, W);
   if Flag = 0 then
-    Flag := Proc22_2D70(X - 1, Y, W);
+    Flag := LevelVertexToHeightFree(X - 1, Y, W);
   if Flag = 0 then
-    Flag := Proc22_2D70(X, Y - 1, W);
+    Flag := LevelVertexToHeightFree(X, Y - 1, W);
   if Flag = 0 then
-    Flag := Proc22_2D70(X - 1, Y - 1, W);
-  Proc22_2E03 := Flag;
+    Flag := LevelVertexToHeightFree(X - 1, Y - 1, W);
+  LevelCellCornersToHeight := Flag;
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x00162e6f }
-function Proc22_2E6F(Y, X: Integer; Cell, B: Byte): Word;
+function SetDirectionalCellSlope(Y, X: Integer; Cell, B: Byte): Word;
 var
   R: Word;
 begin
@@ -2121,52 +2121,52 @@ begin
   case B of
     0:
       begin
-        R := Proc22_2D70(X, Y, Cell - 1);
+        R := LevelVertexToHeightFree(X, Y, Cell - 1);
         if R = 0 then
-          R := Proc22_2D70(X - 1, Y, Cell - 1);
+          R := LevelVertexToHeightFree(X - 1, Y, Cell - 1);
         if R = 0 then
-          R := Proc22_2D70(X, Y - 1, Cell);
+          R := LevelVertexToHeightFree(X, Y - 1, Cell);
         if R = 0 then
-          R := Proc22_2D70(X - 1, Y - 1, Cell);
+          R := LevelVertexToHeightFree(X - 1, Y - 1, Cell);
       end;
     1:
       begin
-        R := Proc22_2D70(X, Y, Cell - 1);
+        R := LevelVertexToHeightFree(X, Y, Cell - 1);
         if R = 0 then
-          R := Proc22_2D70(X - 1, Y, Cell);
+          R := LevelVertexToHeightFree(X - 1, Y, Cell);
         if R = 0 then
-          R := Proc22_2D70(X, Y - 1, Cell - 1);
+          R := LevelVertexToHeightFree(X, Y - 1, Cell - 1);
         if R = 0 then
-          R := Proc22_2D70(X - 1, Y - 1, Cell);
+          R := LevelVertexToHeightFree(X - 1, Y - 1, Cell);
       end;
     2:
       begin
-        R := Proc22_2D70(X, Y, Cell);
+        R := LevelVertexToHeightFree(X, Y, Cell);
         if R = 0 then
-          R := Proc22_2D70(X - 1, Y, Cell);
+          R := LevelVertexToHeightFree(X - 1, Y, Cell);
         if R = 0 then
-          R := Proc22_2D70(X, Y - 1, Cell - 1);
+          R := LevelVertexToHeightFree(X, Y - 1, Cell - 1);
         if R = 0 then
-          R := Proc22_2D70(X - 1, Y - 1, Cell - 1);
+          R := LevelVertexToHeightFree(X - 1, Y - 1, Cell - 1);
       end;
     3:
       begin
-        R := Proc22_2D70(X, Y, Cell);
+        R := LevelVertexToHeightFree(X, Y, Cell);
         if R = 0 then
-          R := Proc22_2D70(X - 1, Y, Cell - 1);
+          R := LevelVertexToHeightFree(X - 1, Y, Cell - 1);
         if R = 0 then
-          R := Proc22_2D70(X, Y - 1, Cell);
+          R := LevelVertexToHeightFree(X, Y - 1, Cell);
         if R = 0 then
-          R := Proc22_2D70(X - 1, Y - 1, Cell - 1);
+          R := LevelVertexToHeightFree(X - 1, Y - 1, Cell - 1);
       end;
   end;
-  Proc22_2E6F := R;
+  SetDirectionalCellSlope := R;
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x00163030 }
-procedure Proc22_3030;
+procedure ResetMapLayers;
 var
   Col, Row: Byte;
 begin
@@ -2232,7 +2232,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x001633bc }
-procedure Proc22_33BC(A0, A1, A2, A3: Byte);
+procedure UpdateTerrainSlopesInRect(A0, A1, A2, A3: Byte);
 var
   N: Byte;
   v2: Integer;
@@ -2259,7 +2259,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x0016354c }
-procedure Proc22_354C;
+procedure UpdateAllTerrainSlopes;
 var
   N: Byte;
   v2: Byte;
@@ -2290,7 +2290,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x0016371e }
-procedure Proc22_371E(var A, B: TCell22);
+procedure SwapMapCells(var A, B: TCell22);
 var
   Temp: TCell22;
 begin
@@ -2302,7 +2302,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00163904 }
-procedure Proc22_3904(A0, A1, A2: Integer);
+procedure RaiseRandomTerrainPolygon(A0, A1, A2: Integer);
 type
   TPointI = packed record X, Y: Integer; end;
 var
@@ -2315,7 +2315,7 @@ var
   v: Integer;
   x: Integer;
 { ADDRESS: MAIN 0x0016375a }
-  procedure Proc22_375A(P1, P2: TPointI);
+  procedure RasterizeTerrainPolygonEdge(P1, P2: TPointI);
   var
     i: Integer;
     Slope: Double;
@@ -2325,7 +2325,7 @@ var
     if Abs(P2.Y - P1.Y) > Abs(P2.X - P1.X) then
     begin
       if P1.Y > P2.Y then
-        Proc22_371E(TCell22(P1), TCell22(P2));
+        SwapMapCells(TCell22(P1), TCell22(P2));
       Numerator := P2.X - P1.X;
       Slope := Numerator / (P2.Y - P1.Y);
       Acc := P1.X;
@@ -2339,7 +2339,7 @@ var
     else
     begin
       if P1.X > P2.X then
-        Proc22_371E(TCell22(P1), TCell22(P2));
+        SwapMapCells(TCell22(P1), TCell22(P2));
       Numerator := P2.Y - P1.Y;
       Slope := Numerator / (P2.X - P1.X);
       Acc := P1.Y;
@@ -2369,10 +2369,10 @@ begin
     C3.Y := Random(A2) + 1;
     C4.X := Random(A2) + 1;
     C4.Y := Random(A2) + 1;
-    Proc22_375A(C1, C3);
-    Proc22_375A(C2, C4);
-    Proc22_375A(C1, C2);
-    Proc22_375A(C3, C4);
+    RasterizeTerrainPolygonEdge(C1, C3);
+    RasterizeTerrainPolygonEdge(C2, C4);
+    RasterizeTerrainPolygonEdge(C1, C2);
+    RasterizeTerrainPolygonEdge(C3, C4);
     for x := -A2 to A2 do
     begin
       v := -A2;
@@ -2395,14 +2395,14 @@ begin
         until (Integer(PTGridM50W22(G71F2[13])^[v, x] +
                  PTGridM50W22(G71F2[14])^[v, x]) <= Map0^[v + A0, x + A1]) or
               (Map0^[v + A0, x + A1] >= $14) or
-              (Proc22_0130(v + A0, x + A1) <> 0);
+              (RaiseHeightWithinBounds(v + A0, x + A1) <> 0);
   end;
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x00163c5c }
-procedure Proc22_3C5C;
+procedure GenerateClosedPathTerrain;
 type
   TRange4 = packed record
     lo, hi: Integer;
@@ -2433,7 +2433,7 @@ begin
       Q := (A[I + 1].hi - A[I].hi) * R div 100 + A[I].hi
            + LongInt(Random(PGridI(G71F2[9])^[G008E, G0090]))
            - LongInt(PGridI(G71F2[9])^[G008E, G0090] div 2);
-      Proc22_3904(P, Q, Random(PGridI(G71F2[7])^[G008E, G0090]) + 1);
+      RaiseRandomTerrainPolygon(P, Q, Random(PGridI(G71F2[7])^[G008E, G0090]) + 1);
     end;
     for K := 1 to PGridI(G71F2[6])^[G008E, G0090] do
     begin
@@ -2444,12 +2444,12 @@ begin
       Q := (A[I + 1].hi - A[I].hi) * R div 100 + A[I].hi
            + LongInt(Random(PGridI(G71F2[10])^[G008E, G0090]))
            - LongInt(PGridI(G71F2[9])^[G008E, G0090] div 2);
-      Proc22_3904(P, Q, Random(PGridI(G71F2[8])^[G008E, G0090]) + 1);
+      RaiseRandomTerrainPolygon(P, Q, Random(PGridI(G71F2[8])^[G008E, G0090]) + 1);
     end;
   end;
   S := Random(30) + 20;
   for I := 1 to S do
-    Proc22_3904(LongInt(G3CF4[12, 2] - G3CF4[12, 0]) * Random(101) div 100 + G3CF4[12, 0],
+    RaiseRandomTerrainPolygon(LongInt(G3CF4[12, 2] - G3CF4[12, 0]) * Random(101) div 100 + G3CF4[12, 0],
                 LongInt(G3CF4[12, 3] - G3CF4[12, 1]) * Random(101) div 100 + G3CF4[12, 1],
                 Random(3) + 2);
 end;
@@ -2457,7 +2457,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x0016404c }
-procedure Proc22_404C(A0, A1, A2, A3, A4: Integer);
+procedure ScatterTerrainPolygonsInCircle(A0, A1, A2, A3, A4: Integer);
 var
   Ext: LongInt;
   v1: Integer;
@@ -2472,7 +2472,7 @@ begin
       begin
         T := Random(A4 - 4) + 4;
         case T of
-          1..49: Proc22_3904(v1, v2, T);
+          1..49: RaiseRandomTerrainPolygon(v1, v2, T);
         end;
       end;
 end;
@@ -2480,12 +2480,12 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x0016412c }
-procedure Proc22_412C;
+procedure GenerateCentralTerrain;
 begin
-  Proc22_404C(125, 125,
+  ScatterTerrainPolygonsInCircle(125, 125,
     PMapDataGrid(G71F2[2])^[G008E, G0090],
     PMapDataGrid(G71F2[3])^[G008E, G0090], 35);
-  Proc22_404C(Random(50) + 100, Random(50) + 100,
+  ScatterTerrainPolygonsInCircle(Random(50) + 100, Random(50) + 100,
     PMapDataGrid(G71F2[2])^[G008E, G0090] - 30,
     PMapDataGrid(G71F2[4])^[G008E, G0090], 20);
 end;
@@ -2493,13 +2493,13 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x001641b5 }
-procedure Proc22_41B5(N: Integer);
+procedure GenerateScatteredTerrain(N: Integer);
 var
   i: Integer;
 begin
   for i := 1 to N do
   begin
-    Proc22_404C(Random(200) + $19, Random(200) + $19,
+    ScatterTerrainPolygonsInCircle(Random(200) + $19, Random(200) + $19,
       Random(10) + Integer(PMapDataGrid(G71F2[1])^[G008E, G0090]),
       Random(15) + Integer(PMapDataGrid(G71F2[0])^[G008E, G0090]), 15);
   end;
@@ -2508,7 +2508,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x0016424f }
-procedure Proc22_424F(Col, Row: Word; P6, P4: Byte);
+procedure AssignRiverTileGraphic(Col, Row: Word; P6, P4: Byte);
 var
   B1, B2, Result: Byte;
 begin
@@ -2808,7 +2808,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00164506 }
-function Proc22_4506(var P: TCell22): Boolean;
+function ChooseRiverSourceCandidate(var P: TCell22): Boolean;
 var
   Counter: Word;
 begin
@@ -2818,14 +2818,14 @@ begin
     P.X := Random($F9) + 1;
     P.Y := Random($F9) + 1;
   until (Counter >= 1500) or (GetMinCellHeight(P.X, P.Y) >= 4);
-  if Counter > 1500 then Proc22_4506 := False
-  else Proc22_4506 := True;
+  if Counter > 1500 then ChooseRiverSourceCandidate := False
+  else ChooseRiverSourceCandidate := True;
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x00164560 }
-procedure Proc22_4560(Dest: PCell22; Mode: Byte);
+procedure StepCellInCardinalDirection(Dest: PCell22; Mode: Byte);
 begin
   case Mode of
     0:
@@ -2842,7 +2842,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x0016459a }
-function Proc22_459A(A0, A1: TCell22; A2: Byte): Word;
+function FlattenRiverSourcePair(A0, A1: TCell22; A2: Byte): Word;
 var
   T: Byte;
   R: Word;
@@ -2850,55 +2850,55 @@ begin
   T := GFX.MinInt32(GetMinCellHeight(A0.X, A0.Y), GetMinCellHeight(A1.X, A1.Y));
   if T >= 3 then
   begin
-    R := Proc22_2E03(A0.Y, A0.X, T);
+    R := LevelCellCornersToHeight(A0.Y, A0.X, T);
     if R = 0 then
-      R := Proc22_2E03(A1.Y, A1.X, T);
+      R := LevelCellCornersToHeight(A1.Y, A1.X, T);
     if R = 0 then
-      Proc22_459A := 0
+      FlattenRiverSourcePair := 0
     else
-      Proc22_459A := 1;
+      FlattenRiverSourcePair := 1;
   end
   else
-    Proc22_459A := 1;
+    FlattenRiverSourcePair := 1;
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x00164618 }
-function Proc22_4618(var B: TCell22; var A: Byte): Word;
+function PlaceRiverSourcePair(var B: TCell22; var A: Byte): Word;
 var
   Temp: TCell22;
 begin
   A := Random(4);
   Temp := B;
-  Proc22_4560(@Temp, A);
-  if Proc22_459A(B, Temp, A) = 0 then
+  StepCellInCardinalDirection(@Temp, A);
+  if FlattenRiverSourcePair(B, Temp, A) = 0 then
   begin
     MapTileMid^[B.X, B.Y] := $FF;
     MapTileMid^[Temp.X, Temp.Y] := $FF;
     MapTileA^[B.X, B.Y] := A * 2 + $57;
     MapTileA^[Temp.X, Temp.Y] := A * 2 + $58;
     B := Temp;
-    Proc22_4560(@B, A);
-    Proc22_4618 := 0;
+    StepCellInCardinalDirection(@B, A);
+    PlaceRiverSourcePair := 0;
   end
   else
-    Proc22_4618 := 1;
+    PlaceRiverSourcePair := 1;
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x0016470c }
-function Proc22_470C(X, Y: Integer): Word;
+function SumCellCornerHeights(X, Y: Integer): Word;
 begin
-  Proc22_470C := Map0^[X, Y] + Map0^[X, Y - 1] + Map0^[X - 1, Y] +
+  SumCellCornerHeights := Map0^[X, Y] + Map0^[X, Y - 1] + Map0^[X - 1, Y] +
     Map0^[X - 1, Y - 1];
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x00164786 }
-function Proc22_4786(Row, Col: Integer): Boolean;
+function HasAdjacentRiverTile(Row, Col: Integer): Boolean;
 const
   AdjacentThreshold = $37;
 begin
@@ -2906,15 +2906,15 @@ begin
      (MapTileA^[Row + 1][Col] >= AdjacentThreshold) or
      (MapTileA^[Row][Col - 1] >= AdjacentThreshold) or
      (MapTileA^[Row][Col + 1] >= AdjacentThreshold) then
-    Proc22_4786 := True
+    HasAdjacentRiverTile := True
   else
-    Proc22_4786 := False;
+    HasAdjacentRiverTile := False;
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x001647ff }
-function Proc22_47FF(Row, Col: Integer): Integer;
+function CountAdjacentRiverTiles(Row, Col: Integer): Integer;
 var
   Count: Word;
 begin
@@ -2923,33 +2923,33 @@ begin
   if MapTileA^[Col, Row - 1] >= $37 then Inc(Count);
   if MapTileA^[Col + 1, Row] >= $37 then Inc(Count);
   if MapTileA^[Col, Row + 1] >= $37 then Inc(Count);
-  Proc22_47FF := Count;
+  CountAdjacentRiverTiles := Count;
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x001648d7 }
-function Proc22_48D7(Y, X: Integer; Mode: Byte): Byte;
+function ChooseRiverDirectionByHeight(Y, X: Integer; Mode: Byte): Byte;
 var
   R0, R1, R2, R3: Word;
   M0, M1, M2, M3: Word;
   Best: Word;
   K: Word;
 { ADDRESS: MAIN 0x00164885 }
-  function Proc22_4885(A, B: Integer): Word;
+  function GetRiverCandidateHeightScore(A, B: Integer): Word;
   var
     Tmp: Word;
   begin
     if (A >= 1) and (B >= 1) and (A <= 249) and (B <= 249) then
     begin
-      if Proc22_4786(A, B) then
+      if HasAdjacentRiverTile(A, B) then
         Tmp := $FFFF
       else
-        Tmp := Proc22_470C(A, B);
+        Tmp := SumCellCornerHeights(A, B);
     end
     else
       Tmp := $FFFF;
-    Proc22_4885 := Tmp;
+    GetRiverCandidateHeightScore := Tmp;
   end;
 begin
   M0 := 1;
@@ -2981,13 +2981,13 @@ begin
   K := 1;
   repeat
     if M0 = 1 then
-      R0 := Proc22_4885(X, Y - K);
+      R0 := GetRiverCandidateHeightScore(X, Y - K);
     if M1 = 1 then
-      R1 := Proc22_4885(X - K, Y);
+      R1 := GetRiverCandidateHeightScore(X - K, Y);
     if M2 = 1 then
-      R2 := Proc22_4885(X, Y + K);
+      R2 := GetRiverCandidateHeightScore(X, Y + K);
     if M3 = 1 then
-      R3 := Proc22_4885(X + K, Y);
+      R3 := GetRiverCandidateHeightScore(X + K, Y);
     Best := GFX.MinInt32(R0, GFX.MinInt32(R1, GFX.MinInt32(R2, R3)));
     if R0 > Best then
     begin
@@ -3012,19 +3012,19 @@ begin
     Inc(K);
   until (M1 + M0 + M2 + M3) <= 1;
   if M1 = 1 then
-    Proc22_48D7 := 3;
+    ChooseRiverDirectionByHeight := 3;
   if M0 = 1 then
-    Proc22_48D7 := 2;
+    ChooseRiverDirectionByHeight := 2;
   if M2 = 1 then
-    Proc22_48D7 := 0;
+    ChooseRiverDirectionByHeight := 0;
   if M3 = 1 then
-    Proc22_48D7 := 1;
+    ChooseRiverDirectionByHeight := 1;
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x00164a7d }
-function Proc22_4A7D(var C: TCell22; var B: Byte): Word;
+function AdvanceRiverOneTile(var C: TCell22; var B: Byte): Word;
 var
   Cell: Byte;
   Alt: Byte;
@@ -3042,22 +3042,22 @@ begin
   R := 0;
   if Alt = Cell then
   begin
-    R := Proc22_2E03(C.Y, C.X, Cell);
+    R := LevelCellCornersToHeight(C.Y, C.X, Cell);
     if R = 0 then
-      Dir := Proc22_48D7(C.Y, C.X, B);
+      Dir := ChooseRiverDirectionByHeight(C.Y, C.X, B);
   end
   else
   begin
-    R := Proc22_2E6F(C.Y, C.X, Cell, B);
+    R := SetDirectionalCellSlope(C.Y, C.X, Cell, B);
     Dir := B;
   end;
   if R = 0 then
   begin
-    if Proc22_47FF(C.Y, C.X) > 1 then
+    if CountAdjacentRiverTiles(C.Y, C.X) > 1 then
       R := 1
     else
     begin
-      Proc22_424F(C.Y, C.X, B, Dir);
+      AssignRiverTileGraphic(C.Y, C.X, B, Dir);
       case Dir of
         0: Inc(C.Y);
         1: Inc(C.X);
@@ -3067,27 +3067,27 @@ begin
       B := Dir;
     end;
   end;
-  Proc22_4A7D := R;
+  AdvanceRiverOneTile := R;
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x00164bea }
-function Proc22_4BEA(A: Byte): ShortInt;
+function GetOppositeCardinalDirection(A: Byte): ShortInt;
 begin
-  Proc22_4BEA := (A + 2) mod 4;
+  GetOppositeCardinalDirection := (A + 2) mod 4;
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x00164cb1 }
-procedure Proc22_4CB1(C: TCell22; B: Byte);
+procedure EraseFailedRiver(C: TCell22; B: Byte);
 var
   R: Word;
 { ADDRESS: MAIN 0x00164c06 }
-  function Proc22_4C06(var P: TCell22): Word;
+  function StepToAdjacentRiverTileForErasure(var P: TCell22): Word;
   begin
-    Proc22_4C06 := 0;
+    StepToAdjacentRiverTileForErasure := 0;
     if MapTileA^[P.X, P.Y - 1] >= $37 then
       Dec(P.Y)
     else if MapTileA^[P.X - 1, P.Y] >= $37 then
@@ -3097,39 +3097,39 @@ var
     else if MapTileA^[P.X + 1, P.Y] >= $37 then
       Inc(P.X)
     else
-      Proc22_4C06 := 1;
+      StepToAdjacentRiverTileForErasure := 1;
   end;
 begin
-  Proc22_4560(@C, Proc22_4BEA(B));
+  StepCellInCardinalDirection(@C, GetOppositeCardinalDirection(B));
   if MapTileA^[C.X, C.Y] >= $37 then
     RefreshTerrainTile(Byte(C.X), Byte(C.Y));
-  R := Proc22_4C06(C);
+  R := StepToAdjacentRiverTileForErasure(C);
   while R = 0 do
   begin
     RefreshTerrainTile(Byte(C.X), Byte(C.Y));
-    R := Proc22_4C06(C);
+    R := StepToAdjacentRiverTileForErasure(C);
   end;
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x00164d19 }
-procedure Proc22_4D19;
+procedure GenerateSingleRiver;
 var
   C: TCell22;
   B: Byte;
   R: Word;
 begin
-  if Proc22_4506(C) then
+  if ChooseRiverSourceCandidate(C) then
   begin
-    R := Proc22_4618(C, B);
+    R := PlaceRiverSourcePair(C, B);
     if R = 0 then
     begin
       repeat
-        R := Proc22_4A7D(C, B);
+        R := AdvanceRiverOneTile(C, B);
       until (GetMaxCellHeight(C.X, C.Y) = 0) or (R <> 0);
       if R <> 0 then
-        Proc22_4CB1(C, B);
+        EraseFailedRiver(C, B);
     end;
   end;
 end;
@@ -3137,18 +3137,18 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00164d79 }
-procedure Proc22_4D79(N: Word);
+procedure GenerateRivers(N: Word);
 var
   i: Word;
 begin
   for i := 1 to N do
-    Proc22_4D19;
+    GenerateSingleRiver;
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x00164dae }
-procedure Proc22_4DAE;
+procedure PopulateTerrainVariantsAndKind12;
 var
   Col, Row: Byte;
 begin
@@ -3184,7 +3184,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00164fd1 }
-procedure Proc22_4FD1;
+procedure SmoothTerrainHeights;
 var
   Val: Integer;
   v1: Word;
@@ -3196,9 +3196,9 @@ begin
       Val := Map0^[v1, v2] * 4 - Map0^[v1 - 1, v2] - Map0^[v1, v2 - 1] -
              Map0^[v1 + 1, v2] - Map0^[v1, v2 + 1];
       if Val >= 3 then
-        Proc22_1290(v1, v2)
+        LowerHeightAboveZero(v1, v2)
       else if Val <= -3 then
-        Proc22_0130(v1, v2);
+        RaiseHeightWithinBounds(v1, v2);
     end;
   for v1 := $f9 downto 1 do
     for v2 := $f9 downto 1 do
@@ -3206,21 +3206,21 @@ begin
       Val := Map0^[v1, v2] * 4 - Map0^[v1 - 1, v2] - Map0^[v1, v2 - 1] -
              Map0^[v1 + 1, v2] - Map0^[v1, v2 + 1];
       if Val >= 3 then
-        Proc22_1290(v1, v2)
+        LowerHeightAboveZero(v1, v2)
       else if Val <= -3 then
-        Proc22_0130(v1, v2);
+        RaiseHeightWithinBounds(v1, v2);
     end;
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x001652a4 }
-procedure Proc22_52A4;
+procedure ApplyInitialCoarseMapEffects;
 var
   i1: Byte;
   i2: Byte;
 { ADDRESS: MAIN 0x0016517b }
-  procedure Proc22_517B(A0, A1: Byte);
+  procedure ApplyInitialCoarseCellEffects(A0, A1: Byte);
   begin
     if MapTileA^[A0, A1] >= $37 then
       GFX.ScaleCoarseMapAtPoint(A0, A1, $70);
@@ -3236,45 +3236,45 @@ var
 begin
   for i1 := 0 to 250 do
     for i2 := 0 to 250 do
-      Proc22_517B(i1, i2);
+      ApplyInitialCoarseCellEffects(i1, i2);
 end;
 {$F+}
 
 { ADDRESS: MAIN 0x001652d4 }
-procedure Proc22_52D4;
+procedure InitializeMapTerrain;
 begin
   if (PTRec6456(P6456)^.B190 <> 0) or (PTRec6456(P6456)^.B191 <> 0) then
   begin
     WASNUN.Proc8_3748(3, @DATMENU.PRec8(G71F2[15])^);
-    Proc22_3030;
+    ResetMapLayers;
     WASNUN.Proc8_376E($64, @DATMENU.PRec8(G71F2[15])^);
   end
   else
   begin
     WASNUN.Proc8_3748(1, @DATMENU.PRec8(G71F2[15])^);
-    Proc22_3030;
+    ResetMapLayers;
     WASNUN.Proc8_376E(5, @DATMENU.PRec8(G71F2[15])^);
     GetMem(G71F2[13], $4FB2);
     GetMem(G71F2[14], $4FB2);
     case G008A of
-      0: Proc22_3C5C;
-      1: Proc22_41B5($14);
-      2: Proc22_412C;
+      0: GenerateClosedPathTerrain;
+      1: GenerateScatteredTerrain($14);
+      2: GenerateCentralTerrain;
     end;
     FreeMem(G71F2[13], $4FB2);
     FreeMem(G71F2[14], $4FB2);
     WASNUN.Proc8_376E($1a, @DATMENU.PRec8(G71F2[15])^);
-    Proc22_4FD1;
+    SmoothTerrainHeights;
     WASNUN.Proc8_376E($20, @DATMENU.PRec8(G71F2[15])^);
-    Proc22_354C;
+    UpdateAllTerrainSlopes;
     WASNUN.Proc8_376E($30, @DATMENU.PRec8(G71F2[15])^);
-    Proc22_4DAE;
+    PopulateTerrainVariantsAndKind12;
     WASNUN.Proc8_376E($33, @DATMENU.PRec8(G71F2[15])^);
-    Proc22_4D79(G0092);
+    GenerateRivers(G0092);
     WASNUN.Proc8_376E($46, @DATMENU.PRec8(G71F2[15])^);
-    Proc22_29C0;
+    RebuildLandRegions;
     WASNUN.Proc8_376E($4a, @DATMENU.PRec8(G71F2[15])^);
-    Proc22_52A4;
+    ApplyInitialCoarseMapEffects;
     WASNUN.Proc8_376E($64, @DATMENU.PRec8(G71F2[15])^);
   end;
 end;
@@ -3318,14 +3318,14 @@ begin
           Dec(SecondPoint.Y);
         end;
     end;
-    Proc22_2B9B(FirstPoint.X, FirstPoint.Y, BaseHeight, Actor, Cost);
-    Proc22_2B9B(SecondPoint.X, SecondPoint.Y, BaseHeight, Actor, Cost);
+    LevelVertexToHeightWithCost(FirstPoint.X, FirstPoint.Y, BaseHeight, Actor, Cost);
+    LevelVertexToHeightWithCost(SecondPoint.X, SecondPoint.Y, BaseHeight, Actor, Cost);
     if GetMaxCellHeight(X, Y) = GetMinCellHeight(X, Y) then
       Outcome := 1
     else if GetMinCellHeight(X, Y) < BaseHeight then
     begin
-      Proc22_2B9B(FirstPoint.X, FirstPoint.Y, BaseHeight - 1, Actor, Cost);
-      Proc22_2B9B(SecondPoint.X, SecondPoint.Y, BaseHeight - 1, Actor, Cost);
+      LevelVertexToHeightWithCost(FirstPoint.X, FirstPoint.Y, BaseHeight - 1, Actor, Cost);
+      LevelVertexToHeightWithCost(SecondPoint.X, SecondPoint.Y, BaseHeight - 1, Actor, Cost);
       if (Map0^[FirstPoint.X, FirstPoint.Y] = BaseHeight - 1) and
          (Map0^[SecondPoint.X, SecondPoint.Y] = BaseHeight - 1) then
         Outcome := 1
@@ -3334,8 +3334,8 @@ begin
     end
     else
     begin
-      Proc22_2B9B(FirstPoint.X, FirstPoint.Y, BaseHeight + 1, Actor, Cost);
-      Proc22_2B9B(SecondPoint.X, SecondPoint.Y, BaseHeight + 1, Actor, Cost);
+      LevelVertexToHeightWithCost(FirstPoint.X, FirstPoint.Y, BaseHeight + 1, Actor, Cost);
+      LevelVertexToHeightWithCost(SecondPoint.X, SecondPoint.Y, BaseHeight + 1, Actor, Cost);
       if (Map0^[FirstPoint.X, FirstPoint.Y] = BaseHeight + 1) and
          (Map0^[SecondPoint.X, SecondPoint.Y] = BaseHeight + 1) then
         Outcome := 1

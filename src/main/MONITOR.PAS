@@ -1385,7 +1385,7 @@ procedure Proc9_2A05;
 begin
   STATEIO.InitializeGameOptions;
   DATEN.ResetSessionFlags;
-  ANIM.Proc17_0002;
+  ANIM.ClearAnimationControlFlag;
 end;
 
 { ADDRESS: MAIN 0x00092a19 }
