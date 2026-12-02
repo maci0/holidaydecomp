@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Restore native info-group header and footer code, name their group renderer and statistics-category lookup, and reuse the canonical info-state view.
+
 - Restore native timed-event redraw argument setup, remove four excess code bytes, name the scheduler and rendering chain, and describe its existing event table and tick counter through typed views.
 
 - Restore direct region-statistics merging through the canonical record type, remove its function-pointer adapter and four excess code bytes, and name the merge, statistics helpers and cell-membership update.

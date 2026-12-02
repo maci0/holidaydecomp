@@ -78,7 +78,7 @@ function FindClearRegionTileDistance(MaxRadius, Top, Left, Bottom, Right: SmallI
 function FindClearType2TileDistance(MaxRadius, Top, Left, Bottom, Right: SmallInt; FoundRow, FoundColumn: PWord2): Word;
 function AddRegionStatistics(Left, Right: TRegionStatistics): TRegionStatistics;
 procedure ClearRegionStatistics(Statistics: PRegionStatistics);
-function Proc2_2493(A0: Byte): Byte;
+function GetTileStatisticsCategory(TileKind: Byte): Byte;
 procedure SetMapOrientation(Orientation: Word);
 procedure Proc2_25DC;
 procedure Proc2_26EA;
@@ -1137,26 +1137,26 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00022493 }
-function Proc2_2493(A0: Byte): Byte;
+function GetTileStatisticsCategory(TileKind: Byte): Byte;
 type
- TItem2=packed record Pad:array[0..9]of Byte;Kind:Integer;Tail:array[0..7]of Byte;end;
- TItems2=array[0..255]of TItem2;
- PItems2=^TItems2;
+ TTileClassView=packed record Pad:array[0..9]of Byte;ClassIndex:Integer;Tail:array[0..7]of Byte;end;
+ TTileClassViews=array[0..255]of TTileClassView;
+ PTileClassViews=^TTileClassViews;
 begin
- case DataVal.ClassCategories[PItems2(MAP.G7372)^[Byte(A0)].Kind] of
+ case DataVal.ClassCategories[PTileClassViews(MAP.G7372)^[Byte(TileKind)].ClassIndex] of
   1..2:
-   if (PItems2(MAP.G7372)^[Byte(A0)].Kind >= 2) and
-      (PItems2(MAP.G7372)^[Byte(A0)].Kind <= 10) then
-     Proc2_2493:=DataVal.ClassSlotIndices[PItems2(MAP.G7372)^[Byte(A0)].Kind]
-   else if PItems2(MAP.G7372)^[Byte(A0)].Kind = 11 then
-     case Byte(A0) of
-      28:Proc2_2493:=9;
-      32:Proc2_2493:=7;
-      33:Proc2_2493:=8;
-     else Proc2_2493:=10;
+   if (PTileClassViews(MAP.G7372)^[Byte(TileKind)].ClassIndex >= 2) and
+      (PTileClassViews(MAP.G7372)^[Byte(TileKind)].ClassIndex <= 10) then
+     GetTileStatisticsCategory:=DataVal.ClassSlotIndices[PTileClassViews(MAP.G7372)^[Byte(TileKind)].ClassIndex]
+   else if PTileClassViews(MAP.G7372)^[Byte(TileKind)].ClassIndex = 11 then
+     case Byte(TileKind) of
+      28:GetTileStatisticsCategory:=9;
+      32:GetTileStatisticsCategory:=7;
+      33:GetTileStatisticsCategory:=8;
+     else GetTileStatisticsCategory:=10;
      end
-   else Proc2_2493:=10;
- else Proc2_2493:=10;
+   else GetTileStatisticsCategory:=10;
+ else GetTileStatisticsCategory:=10;
  end;
 end;
 

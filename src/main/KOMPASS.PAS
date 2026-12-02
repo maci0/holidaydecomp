@@ -83,7 +83,7 @@ type
   end;
   TEntries7 = array[0..127] of TEntry7;
   PEntries7 = ^TEntries7;
-  TLayout7 = packed record
+  TInfoGroupLayout = packed record
     W0, W2: Integer;
     B4: Byte;
     Text: string[50];
@@ -91,8 +91,8 @@ type
     B3C: Byte;
     W3D, W3F: Integer;
   end;
-  TLayouts7 = array[0..0] of TLayout7;
-  PLayouts7 = ^TLayouts7;
+  TInfoGroupLayouts = array[0..0] of TInfoGroupLayout;
+  PInfoGroupLayouts = ^TInfoGroupLayouts;
   PPointer7 = ^Pointer;
   PInteger7 = ^Integer;
   TInfoRow7 = packed record
@@ -260,9 +260,9 @@ procedure Proc7_014B(A0: ShortInt; var A1: TInfoBoxState);
 procedure Proc7_098D(A0: ShortInt; var A1: TInfoBoxState);
 procedure Proc7_0A44(A0: ShortInt; var A1: TInfoBoxState);
 procedure Proc7_0AFE(A0: ShortInt; var A1: TInfoBoxState);
-procedure Proc7_0B40(A0: ShortInt; var A1: TInfoBoxState);
-procedure Proc7_0C00(A0: ShortInt; var A1: TInfoBoxState);
-procedure Proc7_0D3A(A0: ShortInt; var A1: TInfoBoxState);
+procedure DrawInfoGroupHeader(Group: ShortInt; var Info: TInfoBoxState);
+procedure DrawInfoGroupFooter(Group: ShortInt; var Info: TInfoBoxState);
+procedure DrawInfoGroup(Group: ShortInt; var Info: TInfoBoxState);
 procedure LoadInfoBoxData(var Info: TInfoBoxState);
 procedure InitializeInfoBoxEntryBitmaps(Window: Pointer);
 procedure UpdateInfoBoxDescriptor(var State: TInfoBoxState);
@@ -413,7 +413,7 @@ begin
       with A1.Building^ do
       begin
         Text := GFX.FormatScaledHundredths((L16 * 100 div 30) div PRules7(G7372)^[Kind].Capacity);
-        A1.TextPairs^[9, 0] := PText26Names7(PPointer7(@MAP.Pad65E8[16])^)^[ShortInt(DATEN.Proc2_2493(Kind))];
+        A1.TextPairs^[9, 0] := PText26Names7(PPointer7(@MAP.Pad65E8[16])^)^[ShortInt(DATEN.GetTileStatisticsCategory(Kind))];
       end;
     10: Text := IntToStr(A1.Rate * 100 div 127);
     11: Text := PNames7(PPointer7(@MAP.Pad734E[0])^)^[19] + ' ' +
@@ -477,95 +477,73 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00070b40 }
-procedure Proc7_0B40(A0: ShortInt; var A1: TInfoBoxState);
+procedure DrawInfoGroupHeader(Group: ShortInt; var Info: TInfoBoxState);
 type
-  TKind7 = packed record Kind: Byte; end;
-  PKind7 = ^TKind7;
-  THeaderView7 = packed record
-    Pad: array[0..$1B5] of Byte;
-    Data: PKind7;
-  end;
-  TNames7 = array[0..0] of string[25];
-  PNames7 = ^TNames7;
-var
-  View: THeaderView7 absolute A1;
+  TInfoHeaderNames = array[0..0] of string[25];
+  PInfoHeaderNames = ^TInfoHeaderNames;
 begin
-  if A0 = 2 then
+  if Group = 2 then
   begin
-    with PLayouts7(PPointer7(@MAP.Pad65E8[0])^)^[A0] do
-      with View.Data^ do
+    with PInfoGroupLayouts(PPointer7(@MAP.Pad65E8[0])^)^[Group] do
+      with Info.Building^ do
       begin
-        A0 := ShortInt(DATEN.Proc2_2493(Kind));
-        DrawBitmapText(Pointer(A1.Image), 9, W38, A1.StoredHeight, W3A, 0, 0,
-          PNames7(PPointer7(@MAP.Pad65E8[16])^)^[A0]);
+        DrawBitmapText(Pointer(Info.Image), 9, W38, Info.StoredHeight, W3A, 0, 0,
+          PInfoHeaderNames(PPointer7(@MAP.Pad65E8[16])^)^[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]);
       end;
   end
   else
   begin
-    with PLayouts7(PPointer7(@MAP.Pad65E8[0])^)^[A0] do
-      DrawBitmapText(Pointer(A1.Image), 9, W38, A1.StoredHeight, W3A, 0, 0, Text);
+    with PInfoGroupLayouts(PPointer7(@MAP.Pad65E8[0])^)^[Group] do
+      DrawBitmapText(Pointer(Info.Image), 9, W38, Info.StoredHeight, W3A, 0, 0, Text);
   end;
 end;
 
 { ADDRESS: MAIN 0x00070c00 }
-procedure Proc7_0C00(A0: ShortInt; var A1: TInfoBoxState);
+procedure DrawInfoGroupFooter(Group: ShortInt; var Info: TInfoBoxState);
 type
-  TBuilding7 = packed record
-    Kind: Byte;
-    Pad1: array[0..16] of Byte;
-    L12, L16: LongInt;
-  end;
-  PBuilding7 = ^TBuilding7;
-  TFooterView7 = packed record
-    Pad: array[0..$1B5] of Byte;
-    Data: PBuilding7;
-  end;
-  TRuleFooter7 = packed record
+  TInfoFooterRuleView = packed record
     Pad0: array[0..5] of Byte;
-    W6: Integer;
+    Divisor: Integer;
     Pad8: array[0..11] of Byte;
   end;
-  TRulesFooter7 = array[0..0] of TRuleFooter7;
-  PRulesFooter7 = ^TRulesFooter7;
-  TTextBlocks7 = array[0..5] of string[255];
-  PTextBlocks7 = ^TTextBlocks7;
-var
-  Row: ^TLayout7;
-  View: TFooterView7 absolute A1;
+  TInfoFooterRules = array[0..0] of TInfoFooterRuleView;
+  PInfoFooterRules = ^TInfoFooterRules;
+  TInfoTextBlocks = array[0..5] of string[255];
+  PInfoTextBlocks = ^TInfoTextBlocks;
 begin
-  Row := @PLayouts7(PPointer7(@MAP.Pad65E8[0])^)^[A0];
-  case A0 of
+  with PInfoGroupLayouts(PPointer7(@MAP.Pad65E8[0])^)^[Group] do
+  case Group of
     1:
-      DrawBitmapText(Pointer(A1.Image), 9, Row^.W3D, A1.StoredHeight, Row^.W3F, 0, 1,
-        FormatScaledInteger(View.Data^.L12 div 4) + ' ' + PTextBlocks7(PPointer7(@MAP.Pad734E[0])^)^[5]);
+      DrawBitmapText(Pointer(Info.Image), 9, W3D, Info.StoredHeight, W3F, 0, 1,
+        FormatScaledInteger(Info.Building^.L12 div 4) + ' ' + PInfoTextBlocks(PPointer7(@MAP.Pad734E[0])^)^[5]);
     2:
-      with View.Data^ do
-        DrawBitmapText(Pointer(A1.Image), 9, Row^.W3D, A1.StoredHeight, Row^.W3F, 0, 1,
-          FormatScaledHundredths((L16 * 100 div 30) div PRulesFooter7(G7372)^[Kind].W6) + ' '
-          + PTextBlocks7(PPointer7(@MAP.Pad734E[0])^)^[5]);
+      with Info.Building^ do
+        DrawBitmapText(Pointer(Info.Image), 9, W3D, Info.StoredHeight, W3F, 0, 1,
+          FormatScaledHundredths((L16 * 100 div 30) div PInfoFooterRules(G7372)^[Kind].Divisor) + ' '
+          + PInfoTextBlocks(PPointer7(@MAP.Pad734E[0])^)^[5]);
   end;
 end;
 
 { ADDRESS: MAIN 0x00070d3a }
-procedure Proc7_0D3A(A0: ShortInt; var A1: TInfoBoxState);
+procedure DrawInfoGroup(Group: ShortInt; var Info: TInfoBoxState);
 type
   { shortcut: mask/layout row counts are unresolved, size views when their initializer is recovered. }
-  TEntryMasks7 = array[0..0, 0..8] of Byte;
-  PEntryMasks7 = ^TEntryMasks7;
+  TInfoGroupEntryMasks = array[0..0, 0..8] of Byte;
+  PInfoGroupEntryMasks = ^TInfoGroupEntryMasks;
 var
-  I: ShortInt;
+  Entry: ShortInt;
 begin
-  for I := 0 to 8 do
-    if PEntryMasks7(PPointer7(@MAP.Pad65E8[8])^)^[A0, I] <> 0 then
-      Proc7_0AFE(I, A1);
-  with PLayouts7(PPointer7(@MAP.Pad65E8[0])^)^[A0] do
+  for Entry := 0 to 8 do
+    if PInfoGroupEntryMasks(PPointer7(@MAP.Pad65E8[8])^)^[Group, Entry] <> 0 then
+      Proc7_0AFE(Entry, Info);
+  with PInfoGroupLayouts(PPointer7(@MAP.Pad65E8[0])^)^[Group] do
   begin
     if B4 <> 0 then
-      Proc7_0B40(A0, A1);
+      DrawInfoGroupHeader(Group, Info);
     if B3C <> 0 then
-      Proc7_0C00(A0, A1);
-    A1.StoredHeight := A1.StoredHeight + W2;
-    A1.StoredWidth := MaxInt32(A1.StoredWidth, W0);
+      DrawInfoGroupFooter(Group, Info);
+    Info.StoredHeight := Info.StoredHeight + W2;
+    Info.StoredWidth := MaxInt32(Info.StoredWidth, W0);
   end;
 end;
 
@@ -673,7 +651,7 @@ begin
   Readln(F);
   Readln(F);
   for LayoutIndex := 0 to 7 do
-    with PLayouts7(PPointer7(@MAP.Pad65E8[0])^)^[LayoutIndex] do
+    with PInfoGroupLayouts(PPointer7(@MAP.Pad65E8[0])^)^[LayoutIndex] do
     begin
       Read(F, W0);
       Read(F, W2);
@@ -758,7 +736,7 @@ begin
   Readln(F);
   Readln(F);
   for LayoutIndex := 0 to 7 do
-    with PLayouts7(PPointer7(@MAP.Pad65E8[0])^)^[LayoutIndex] do
+    with PInfoGroupLayouts(PPointer7(@MAP.Pad65E8[0])^)^[LayoutIndex] do
     begin
       Read(F, Text);
       Readln(F);
@@ -937,13 +915,13 @@ begin
       begin
         for J := 0 to 7 do
           if PButtons7(PPointer7(@MAP.Pad65E8[12])^)^[View.Mode, J] <> 0 then
-            Proc7_0D3A(J, A0);
+            DrawInfoGroup(J, A0);
       end
       else
-        Proc7_0D3A(7, A0);
+        DrawInfoGroup(7, A0);
     end
     else
-      Proc7_0D3A(7, A0);
+      DrawInfoGroup(7, A0);
   end;
 end;
 

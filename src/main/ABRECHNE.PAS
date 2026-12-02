@@ -1472,8 +1472,9 @@ begin
       begin
         with G.CurrentB^ do
         begin
-          N1A:=Proc1_0776((N16*100) div (LongInt(PKinds1(G7372)^[N00].V6)*30),N01,ShortInt(DATEN.Proc2_2493(N00)));
-          N14:=Proc1_0907((N16*100) div (LongInt(PKinds1(G7372)^[N00].V6)*30),ShortInt(DATEN.Proc2_2493(N00)));
+          N1A:=Proc1_0776((N16*100) div (LongInt(PKinds1(G7372)^[N00].V6)*30),N01,
+            ShortInt(DATEN.GetTileStatisticsCategory(N00)));
+          N14:=Proc1_0907((N16*100) div (LongInt(PKinds1(G7372)^[N00].V6)*30),ShortInt(DATEN.GetTileStatisticsCategory(N00)));
         end;
         G.CurrentB:=G.CurrentB^.Next;
       end;
@@ -1490,11 +1491,11 @@ begin
           begin
             with G.RefB^.Data^ do
               if DataVal.ClassCategories[PKinds1(G7372)^[N00].Category]=1 then
-                Boards[0].Full.Rows[ShortInt(DATEN.Proc2_2493(N00))].Cells[N14]:=
-                  Boards[0].Full.Rows[ShortInt(DATEN.Proc2_2493(N00))].Cells[N14]+PKinds1(G7372)^[N00].V6
+                Boards[0].Full.Rows[ShortInt(DATEN.GetTileStatisticsCategory(N00))].Cells[N14]:=
+                  Boards[0].Full.Rows[ShortInt(DATEN.GetTileStatisticsCategory(N00))].Cells[N14]+PKinds1(G7372)^[N00].V6
               else if DataVal.ClassCategories[PKinds1(G7372)^[N00].Category]=2 then
-                Boards[0].Full.Tail[ShortInt(DATEN.Proc2_2493(N00))]:=
-                  Boards[0].Full.Tail[ShortInt(DATEN.Proc2_2493(N00))]+PKinds1(G7372)^[N00].V6;
+                Boards[0].Full.Tail[ShortInt(DATEN.GetTileStatisticsCategory(N00))]:=
+                  Boards[0].Full.Tail[ShortInt(DATEN.GetTileStatisticsCategory(N00))]+PKinds1(G7372)^[N00].V6;
             G.RefB:=G.RefB^.Next;
           end;
           for G.Choice:=0 to 2 do
@@ -1521,9 +1522,9 @@ begin
       Proc1_0DE9(
       Proc1_0DE9(
       Proc1_0DE9(50,Proc1_0D10(LongInt(Proc1_06B6(Boards[2].Full.Head,
-        Boards[0].Full.Rows[ShortInt(DATEN.Proc2_2493(N00))].Pair)),13),13),
+        Boards[0].Full.Rows[ShortInt(DATEN.GetTileStatisticsCategory(N00))].Pair)),13),13),
        Proc1_0D10(LongInt(Proc1_06B6(Boards[2].Full.Mid[N14],
-        Boards[0].Full.Rows[ShortInt(DATEN.Proc2_2493(N00))].Cells[N14])),14),14),
+        Boards[0].Full.Rows[ShortInt(DATEN.GetTileStatisticsCategory(N00))].Cells[N14])),14),14),
        Proc1_0D10(LongInt(PPlayerStats1(G6F24)^.Rates[G5514^[NX,NY]]),15),15),
        Proc1_0D10(LongInt(PPlayerStats1(G6F24)^.Counts[G5514^[NX,NY]]),16),16),
        Proc1_0D10(LongInt(PPolicy1(PolicyRoot.Value)^.V19A),17),17)
@@ -1531,7 +1532,7 @@ begin
       Proc1_0DE9(
       Proc1_0DE9(
       Proc1_0DE9(50,Proc1_0D10(LongInt(Proc1_06B6(Boards[2].Full.Head,
-        Boards[0].Full.Tail[ShortInt(DATEN.Proc2_2493(N00))])),18),18),
+        Boards[0].Full.Tail[ShortInt(DATEN.GetTileStatisticsCategory(N00))])),18),18),
        Proc1_0D10(LongInt(PPlayerStats1(G6F24)^.Rates[G5514^[NX,NY]]),19),19),
        Proc1_0D10(LongInt(PPlayerStats1(G6F24)^.Counts[G5514^[NX,NY]]),20),20),
        Proc1_0D10(LongInt(PPolicy1(PolicyRoot.Value)^.V19A),21),21);
@@ -1568,7 +1569,7 @@ begin
           begin
             with G.RefB^.Data^ do
             begin
-              G.Choice:=ShortInt(DATEN.Proc2_2493(N00));
+              G.Choice:=ShortInt(DATEN.GetTileStatisticsCategory(N00));
               case DataVal.ClassCategories[PKinds1(G7372)^[N00].Category] of
                 1:begin
                   Boards[2].Full.Rows[G.Choice].Pair:=Boards[2].Full.Rows[G.Choice].Pair+N10;
@@ -1632,7 +1633,7 @@ begin
             with G.RefB^.Data^ do
               if not (N00 in Init.Blocked2) and not (N00 in Init.Blocked1) then
               begin
-                G.Choice:=ShortInt(DATEN.Proc2_2493(N00));
+                G.Choice:=ShortInt(DATEN.GetTileStatisticsCategory(N00));
                 case DataVal.ClassCategories[PKinds1(G7372)^[N00].Category] of
                   1:begin
                     if Boards[2].Full.Rows[G.Choice].Cells[N14]=Boards[3].Full.Rows[G.Choice].Cells[N14] then

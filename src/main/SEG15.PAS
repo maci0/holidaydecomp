@@ -546,17 +546,17 @@ begin
    end;
    1:begin
     SCHLUSS.Proc13_1B3E(R,C,Kind);
-    with Parent^ do Stats.Groups[ShortInt(DATEN.Proc2_2493(Kind))].Value:=
-      Stats.Groups[ShortInt(DATEN.Proc2_2493(Kind))].Value+LongInt(PMetas(MAP.G7372)^[Kind].S6);
-    with Storage.State^ do First.Groups[ShortInt(DATEN.Proc2_2493(Kind))].Value:=
-      First.Groups[ShortInt(DATEN.Proc2_2493(Kind))].Value+LongInt(PMetas(MAP.G7372)^[Kind].S6);
+    with Parent^ do Stats.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Value:=
+      Stats.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Value+LongInt(PMetas(MAP.G7372)^[Kind].S6);
+    with Storage.State^ do First.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Value:=
+      First.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Value+LongInt(PMetas(MAP.G7372)^[Kind].S6);
    end;
    2:begin
     SCHLUSS.Proc13_1B3E(R,C,Kind);
-    with Parent^ do Stats.Details[ShortInt(DATEN.Proc2_2493(Kind))]:=
-      Stats.Details[ShortInt(DATEN.Proc2_2493(Kind))]+LongInt(PMetas(MAP.G7372)^[Kind].S6);
-    with Storage.State^ do First.Details[ShortInt(DATEN.Proc2_2493(Kind))]:=
-      First.Details[ShortInt(DATEN.Proc2_2493(Kind))]+LongInt(PMetas(MAP.G7372)^[Kind].S6);
+    with Parent^ do Stats.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]:=
+      Stats.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]+LongInt(PMetas(MAP.G7372)^[Kind].S6);
+    with Storage.State^ do First.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]:=
+      First.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]+LongInt(PMetas(MAP.G7372)^[Kind].S6);
    end;
   end;
   case PMetas(MAP.G7372)^[Kind].ClassA of
@@ -614,17 +614,17 @@ begin
    end;
    1:begin
     SCHLUSS.Proc13_1FE0(R,C);
-    with Parent^ do Stats.Groups[ShortInt(DATEN.Proc2_2493(Kind))].Value:=
-      Stats.Groups[ShortInt(DATEN.Proc2_2493(Kind))].Value-LongInt(PMetas(MAP.G7372)^[Kind].S6);
-    with Storage.State^ do First.Groups[ShortInt(DATEN.Proc2_2493(Kind))].Value:=
-      First.Groups[ShortInt(DATEN.Proc2_2493(Kind))].Value-LongInt(PMetas(MAP.G7372)^[Kind].S6);
+    with Parent^ do Stats.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Value:=
+      Stats.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Value-LongInt(PMetas(MAP.G7372)^[Kind].S6);
+    with Storage.State^ do First.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Value:=
+      First.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Value-LongInt(PMetas(MAP.G7372)^[Kind].S6);
    end;
    2:begin
     SCHLUSS.Proc13_1FE0(R,C);
-    with Parent^ do Stats.Details[ShortInt(DATEN.Proc2_2493(Kind))]:=
-      Stats.Details[ShortInt(DATEN.Proc2_2493(Kind))]-LongInt(PMetas(MAP.G7372)^[Kind].S6);
-    with Storage.State^ do First.Details[ShortInt(DATEN.Proc2_2493(Kind))]:=
-      First.Details[ShortInt(DATEN.Proc2_2493(Kind))]-LongInt(PMetas(MAP.G7372)^[Kind].S6);
+    with Parent^ do Stats.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]:=
+      Stats.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]-LongInt(PMetas(MAP.G7372)^[Kind].S6);
+    with Storage.State^ do First.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]:=
+      First.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]-LongInt(PMetas(MAP.G7372)^[Kind].S6);
    end;
   end;
   case PMetas(MAP.G7372)^[Kind].ClassA of

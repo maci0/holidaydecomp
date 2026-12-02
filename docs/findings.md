@@ -23173,3 +23173,61 @@ forms and documentation checks pass. Receipts:
 .scratch/event-scheduler-redraw-fixture.log and
 .scratch/event-scheduler-full-check.log. Complete-file equality and live
 timed-event playback remain unverified.
+
+
+## 2026-12-02: info-group header and footer rendering
+
+KOMPASS 7:0B40 and 7:0C00 are named DrawInfoGroupHeader and DrawInfoGroupFooter.
+The footer's explicit layout pointer copied DI/ES through AX/DX before storing
+it. Native code captures the pointer directly in the hidden with slot. Restoring
+that form removes four excess bytes and retains the 264-byte frame, native
+string-buffer positions and signed formatting arithmetic. The complete body
+is 314 bytes/106 instructions with twelve bound far providers, four data
+operands, two space-literal references and 254 fixed bytes. Both literal
+references point to the same native two-byte string immediately before the
+routine; their value and relative placement agree.
+
+The header's old prototype bridge saved the category result in the group
+parameter before evaluating draw arguments. The Byte result is now declared
+by its owning function. Evaluating it in the final draw argument reproduces
+the native selected-record capture and call order, restoring three missing
+bytes. The complete 190-byte/63-instruction body retains its eight-byte frame,
+three far calls, three data operands and 172 fixed bytes. Group remains a
+signed ShortInt and the caller's group value is preserved.
+
+DATEN 2:2493 is named GetTileStatisticsCategory. Its complete 186-byte/65-
+instruction body preserves the two-byte frame, Byte input/result, signed
+class-index view, native special cases and fallback category ten. All seven
+data operands bind to the class-rule, category and slot providers, leaving
+172 fixed bytes. Statistics and info callers use the descriptive name; the
+single long accounting call is wrapped within Delphi 1's physical line limit.
+
+DrawInfoGroup names the owning 7:0D3A renderer. Its complete 181-byte/67-
+instruction body preserves all nine entry-mask checks, conditional header and
+footer calls, accumulated dimensions, six-byte frame and RETF 6. Four far
+calls and both layout/mask pointers are resolved, leaving 161 fixed bytes.
+All three group methods reject a shifted layout pointer; the category helper
+rejects a shifted rule pointer. Together the four added cases cover 871 bytes,
+301 instructions, nineteen far calls, sixteen data operands, two literals and
+759 fixed bytes. The expanded regression passes in 30.348 seconds.
+
+TInfoGroupLayout names the existing packed 65-byte layout. Both text routines
+reuse TInfoBoxState.Building; duplicate header/footer state and building views
+are removed. The category and footer rule views name their observed class
+index and divisor. Unknown fields and unresolved mask/layout counts retain
+their existing bounds and explicit limits. The canonical-view cleanup,
+additional naming and generator-note refresh each preserve the compiled
+executable exactly. No storage is added and no Pascal verdict is promoted.
+
+Initialized data remains 19074 bytes. Lint reports zero errors and 159 warnings.
+The rebuilt file remains 830208 bytes with SHA-256
+37c2adc0455b6012e3369329a866eee106a3ee1131fb2685a74ccc49d4dbf5c2.
+Matching-window coverage rises by 22 bytes to 528733/672992; same-offset agreement
+is 19154 bytes. Complete-file equality is false and live info-panel rendering
+is unchecked. Receipts: .scratch/info-text-focused.log,
+.scratch/info-text-build.log and .scratch/info-text-lint.json.
+
+Validation: make check ran 439 tests in 318.351 seconds, with 438 passing
+and one skipped. Ruff, metadata, status, forms and documentation checks pass.
+Receipt: .scratch/info-text-full-check.log. Complete-file equality and live
+info-panel rendering remain unverified.
