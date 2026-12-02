@@ -825,6 +825,12 @@ def _decl(name, blob) -> str:
         extra_bounds = struct.pack('<hhhh', 8, 158, 85, 176) * 2
         rows = (_rows(blob[:0x88]) + ',\n{$IFDEF ENGLISH}\n'
                 + _rows(extra_bounds) + ',\n{$ENDIF}\n' + _rows(blob[0x88:]))
+    elif name == 'Data0000_004E_L0000':
+        # This is the existing game save-header string, not a release version.
+        # Only its first fractional digit differs in the English game.
+        rows = (_rows(blob[:3]) + ',\n{$IFDEF ENGLISH}\n'
+                + _rows(b'1.100'[2:3]) + ',\n{$ELSE}\n'
+                + _rows(blob[3:4]) + ',\n{$ENDIF}\n' + _rows(blob[4:]))
     else:
         rows = _rows(blob)
     return f"{name}: array[0..{bound}] of Byte = (\n{rows});"

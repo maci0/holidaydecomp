@@ -20,10 +20,18 @@ type
   TModuleState=packed record
     Module:Word;
   end;
-{ Native module word at DS:4A82, the first MapShift22 byte. }
+{ The module word and accounting prefix retain their target-specific storage views. }
+{$IFDEF ENGLISH}
+var ModuleState:TModuleState absolute MAP.ModuleHandleWord;
+    SavedErrorMode:Word absolute MAP.MapShift22;
+{$ELSE}
 var ModuleState:TModuleState absolute MAP.MapShift22;
+{$ENDIF}
 
 begin
+{$IFDEF ENGLISH}
+  SavedErrorMode:=SetErrorMode($8001);
+{$ENDIF}
   ModuleState.Module:=GetModuleHandle(PChar(@DATEN.D0040));
   if(ModuleState.Module=0)or(GetModuleUsage(ModuleState.Module)<=1)then
   begin
@@ -48,5 +56,8 @@ begin
     Application.CreateForm(Tumenuform, PPointer0(@MAP.MenuWindowOffset)^);
     Application.CreateForm(TUebersichtsmap2, MAP.OverviewMapFormPtr);
     Application.Run;
+{$IFDEF ENGLISH}
+    SetErrorMode(SavedErrorMode);
+{$ENDIF}
   end;
 end.

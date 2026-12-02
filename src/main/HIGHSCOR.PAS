@@ -591,7 +591,7 @@ begin
     Move(PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[I,5], PHighScoreTable(MAP.HighScoreTablePtr)^[I,5], $43);
     Move(PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[I,6], PHighScoreTable(MAP.HighScoreTablePtr)^[I,6], $43);
   end;
-  Assign(F, PString8(@MAP.TileAnchorA[$1E2])^ + 'highsco2.wav');
+  Assign(F, PString8(@MAP.UpgradeDirectoryPath)^ + 'highsco2.wav');
   Reset(F, 1);
   BlockRead(F, PByte8(MAP.LegacyHighScoreTablePtr)^, $1252);
   IoStatus := IOResult;
@@ -649,7 +649,7 @@ begin
     Move(PHighScoreTable(MAP.HighScoreTablePtr)^[I,12], PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[I,5], $43);
     Move(PHighScoreTable(MAP.HighScoreTablePtr)^[I,13], PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[I,6], $43);
   end;
-  Assign(F, PString8(@MAP.TileAnchorA[$1E2])^ + 'highsco2.wav');
+  Assign(F, PString8(@MAP.UpgradeDirectoryPath)^ + 'highsco2.wav');
   Rewrite(F, 1);
   BlockWrite(F, PByte8(MAP.LegacyHighScoreTablePtr)^, $1252);
   IoStatus := IOResult;
@@ -779,7 +779,7 @@ begin
   PFileRows8(MAP.HighScoreCaptionsPtr)^[15] := S;
   IoStatus := IOResult;
   Close(F);
-  Assign(F, PString8(@MAP.TileAnchorA[$1E2])^ + 'highsco2.txt');
+  Assign(F, PString8(@MAP.UpgradeDirectoryPath)^ + 'highsco2.txt');
   Reset(F);
   ReadLn(F, S);
   PAdditionalHighScoreCaptions(MAP.AdditionalHighScoreCaptionsPtr)^[0] := S;
@@ -850,16 +850,16 @@ begin
  Window.F184:=TBitmap.Create;
  Window.F188:=TBitmap.Create;
  Window.F18C:=TBitmap.Create;
- TBitmap(Window.FC88).LoadFromFile(PString8(@MAP.TileAnchorA[$1E2])^+'highsco2.bmp');
+ TBitmap(Window.FC88).LoadFromFile(PString8(@MAP.UpgradeDirectoryPath)^+'highsco2.bmp');
  TBitmap(Window.F180).LoadFromFile(PString8(@MAP.G4F98)^+'highbu.bmp');
  TBitmap(Window.F184).LoadFromFile(PString8(@MAP.G4F98)^+'highbupr.bmp');
- TBitmap(Window.F188).LoadFromFile(PString8(@MAP.TileAnchorA[$1E2])^+'strakn2.bmp');
- TBitmap(Window.F18C).LoadFromFile(PString8(@MAP.TileAnchorA[$1E2])^+'strakn2p.bmp');
- TBitmap(Window.FC88).LoadFromFile(PString8(@MAP.TileAnchorA[$1E2])^+'highsco2.bmp');
+ TBitmap(Window.F188).LoadFromFile(PString8(@MAP.UpgradeDirectoryPath)^+'strakn2.bmp');
+ TBitmap(Window.F18C).LoadFromFile(PString8(@MAP.UpgradeDirectoryPath)^+'strakn2p.bmp');
+ TBitmap(Window.FC88).LoadFromFile(PString8(@MAP.UpgradeDirectoryPath)^+'highsco2.bmp');
  TBitmap(Window.F180).LoadFromFile(PString8(@MAP.G4F98)^+'highbu.bmp');
  TBitmap(Window.F184).LoadFromFile(PString8(@MAP.G4F98)^+'highbupr.bmp');
- TBitmap(Window.F188).LoadFromFile(PString8(@MAP.TileAnchorA[$1E2])^+'strakn2.bmp');
- TBitmap(Window.F18C).LoadFromFile(PString8(@MAP.TileAnchorA[$1E2])^+'strakn2p.bmp');
+ TBitmap(Window.F188).LoadFromFile(PString8(@MAP.UpgradeDirectoryPath)^+'strakn2.bmp');
+ TBitmap(Window.F18C).LoadFromFile(PString8(@MAP.UpgradeDirectoryPath)^+'strakn2p.bmp');
  PNativeHighScoreCloseButton(@PScoreBytes8(@Window)^[$190])^.Initialize(
   @Window.F180,@Window.F184,PFileRows8(MAP.HighScoreCaptionsPtr)^[1],9,528,265,100,20);
  PNativeHighScoreBackButton(@PScoreBytes8(@Window)^[$2A6])^.Initialize(

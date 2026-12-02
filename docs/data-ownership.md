@@ -27,6 +27,31 @@ These are typed views and uses, not additional storage owners. The
 [recovery finding](findings.md#native-logic-order-object-slot-kinds-and-background-restoration-2026-12-02)
 records the native byte, relocation and call-target checks.
 
+## Directory path owners
+
+TileAnchorA retains its low 482 bytes, including the existing Maps, scenario
+and sound path views at offsets 2C, BE and 150 hex. English inserts a separate
+145-byte UpgradeDirectoryPath after this region. PendingGeneratedMapFileName
+is a distinct string[144] in both targets, followed by SpeechDirectoryPaths,
+a three-element string[144] array. The background timer reads the pending
+filename; its producer remains unresolved. No initializer is invented.
+
+The speech elements have a packed 145-byte stride. Delphi aligns the separate
+strings and the following ShutdownObjects naturally. The complete region is
+1064 bytes in German and 1210 in English. Actual-source compiler probes check
+all owner addresses relatively, every full string extent and assignment capacity
+144; they do not establish complete English production placement.
+
+English also allocates ModuleHandleWord immediately before the unchanged
+108-byte MapShift22 bank. SavedErrorMode is a non-owning Word alias over that
+bank's first two bytes. Startup saves SetErrorMode($8001) and restores it after
+Application.Run inside the existing module guard. Rejection skips restoration,
+as in the native body. Accounting views retain their offsets within MapShift22.
+
+The existing six-byte game save header is language-specific: 1.000 in German
+and 1.100 in English. Conditional generation changes only its fourth byte and
+does not change its extent. These are game-format strings, not release versions.
+
 ## Storage versus views
 
 MAP.TMapDataGrid is a five-by-five array of Word, fifty bytes in total.

@@ -234,6 +234,9 @@ function TryLevelTerrainEdge(Y, X: Integer; Direction, Actor: Byte): Byte;
 procedure InitializeMapDataGrids;
 procedure ReleaseMapDataGrids;
 var
+{$IFDEF ENGLISH}
+  ModuleHandleWord: Word;
+{$ENDIF}
   MapShift22: array[0..107] of Byte;
   G4AEE: Word;
   G4AF0: Word;
@@ -309,7 +312,12 @@ var
   Pad4E8C: array[0..267] of Byte;
   G4F98: array[0..3] of Char;
   Pad4F9C: array[0..243] of Byte;
-  TileAnchorA: array[0..1063] of Byte;
+  TileAnchorA: array[0..481] of Byte;
+{$IFDEF ENGLISH}
+  UpgradeDirectoryPath: string[144];
+{$ENDIF}
+  PendingGeneratedMapFileName: string[144];
+  SpeechDirectoryPaths: array[0..2] of string[144];
   ShutdownObjects: array[0..8] of TObject;
   Pad54DC: array[0..9] of Byte;
   Tbl54E6: Pointer;

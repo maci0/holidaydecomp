@@ -24,7 +24,7 @@ def _fixture():
     expressions = ["Ofs(MAP.HighScoreTablePtr)", "Ofs(MAP.LegacyHighScoreTablePtr)",
                    "Ofs(MAP.SelectedHighScoreCategory)", "Ofs(MAP.HighScoreCaptionsPtr)",
                    "Ofs(MAP.AdditionalHighScoreCaptionsPtr)", "Ofs(MAP.HighscoreFormPtr)",
-                   "Ofs(MAP.TileAnchorA[$150])", "Ofs(MAP.TileAnchorA[$1E2])", "Ofs(MAP.AuktionTxt)",
+                   "Ofs(MAP.TileAnchorA[$150])", "Ofs(MAP.UpgradeDirectoryPath)", "Ofs(MAP.AuktionTxt)",
                    "SizeOf(DATMENU.THighScoreEntry)", "SizeOf(DATMENU.TLegacyHighScoreTable) div 10",
                    "SizeOf(DATMENU.THighScoreTable) div 10", "SizeOf(DATMENU.TLegacyHighScoreTable)",
                    "SizeOf(DATMENU.THighScoreTable)", "SizeOf(DATMENU.TScoreBytes8)"]

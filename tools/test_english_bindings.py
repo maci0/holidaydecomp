@@ -44,7 +44,7 @@ def _english_datmenu_fixture():
             " Captured[2] := Ofs(MAP.Pad6600);\n"
             " Captured[3] := Ofs(Forms.Screen);\nend;\n"
             "procedure CaptureCommonTextBindings;\nbegin\n"
-            " CommonSlots[0] := Ofs(MAP.TileAnchorA[$1E2]);\n"
+            " CommonSlots[0] := Ofs(MAP.UpgradeDirectoryPath);\n"
             " CommonSlots[1] := Ofs(MAP.TileAnchorB[$100]);\n"
             " CommonSlots[2] := Ofs(MAP.Pad734E[0]);\n"
             " CommonSlots[3] := Ofs(MAP.Pad734E[4]);\n"
@@ -557,6 +557,9 @@ class EnglishBindingTest(unittest.TestCase):
         from rebrew.compiler.delphi16 import compile_ne
         from rebrew.config import load_config
         from rebrew.formats import dfm
+        import decompile
+        from capstone.x86 import X86_OP_IMM
+        from test_native_recovery import _far_ordinal_import_sites
         from proj_lock import locked
         import gen_forms
 
@@ -582,8 +585,68 @@ class EnglishBindingTest(unittest.TestCase):
             result = compile_ne(work / "HOLIDAY.DPR", workdir=work / "compiler", timeout=config.compile_timeout,
                                 extra_args=[*config.cflags.split(), "-GS", "-GD"], map_file=True)
             compiled = result.exe_path.read_bytes()
+            image = decompile.Image(result.exe_path)
+            mapping = result.map_path.read_text()
             with locked(ROOT, quiet=True):
                 self.assertEqual({source: hashlib.sha256(source.read_bytes()).hexdigest() for source in protected}, before)
+        def mapped(name):
+            matches = {(int(segment, 16), int(offset, 16)) for segment, offset, symbol in re.findall(
+                r"^\s*([\dA-Fa-f]{4}):([\dA-Fa-f]{4})\s+(\S+)\s*$", mapping, re.M)
+                if symbol.casefold() == name.casefold()}
+            self.assertEqual(len(matches), 1, name)
+            return next(iter(matches))
+
+        module_owner, module_word = mapped("ModuleHandleWord")
+        saved_owner, saved_word = mapped("MapShift22")
+        self.assertEqual((module_owner, module_word + 2), (saved_owner, saved_word))
+        program_scopes = [(int(segment, 16) - 1, int(offset, 16), int(length, 16))
+                          for segment, offset, length, unit in re.findall(
+                              r"^\s*([\dA-Fa-f]{4}):([\dA-Fa-f]{4})\s+([\dA-Fa-f]+)H\s+(\S+)\s+CODE\s*$",
+                              mapping, re.M) if unit.upper() == "HOLIDAY"]
+        self.assertEqual(len(program_scopes), 1)
+        program_owner, program_start, program_length = program_scopes[0]
+        # Other linked SDK scopes can use this API independently of startup.
+        mode_sites = sorted((owner, site - 1) for (owner, site), identity in _far_ordinal_import_sites(image).items()
+                            if identity == ("KERNEL", 107) and owner == program_owner
+                            and program_start <= site - 1 < program_start + program_length)
+        self.assertEqual(len(mode_sites), 2)
+        (owner, save_call), (restore_owner, restore_call) = mode_sites
+        self.assertEqual(owner, restore_owner)
+        code = image.segments[owner].data
+        save_start, restore_start = save_call - 3, restore_call - 4
+        native_imports = _far_ordinal_import_sites(decompile.Image(REFERENCES[1]))
+        self.assertEqual(native_imports[0, 0x4A], ("KERNEL", 107))
+        self.assertEqual(native_imports[0, 0x24B], ("KERNEL", 107))
+        original_code = NeImage(REFERENCES[1]).seg_bytes(0)
+        native_save, actual_save = original_code[0x46:0x51], code[save_start:save_start + 11]
+        native_restore, actual_restore = original_code[0x246:0x24F], code[restore_start:restore_start + 9]
+        self.assertEqual((len(actual_save), len(actual_restore)), (11, 9))
+        self.assertEqual(int.from_bytes(native_save[9:11], "little"), 0x4C14)
+        self.assertEqual(int.from_bytes(actual_save[9:11], "little"), saved_word)
+        self.assertEqual(int.from_bytes(native_restore[2:4], "little"), 0x4C14)
+        self.assertEqual(int.from_bytes(actual_restore[2:4], "little"), saved_word)
+        # Exclude only the verified import operands and mapped DS word addresses.
+        for native, actual_fragment, operands in ((native_save, actual_save, {4, 5, 6, 7, 9, 10}),
+                                                  (native_restore, actual_restore, {2, 3, 5, 6, 7, 8})):
+            self.assertEqual(bytes(value for offset, value in enumerate(native) if offset not in operands),
+                             bytes(value for offset, value in enumerate(actual_fragment) if offset not in operands))
+        restore_end = restore_start + 9
+        guard = list(decompile.engine().disasm(code[save_start + 11:restore_start], save_start + 11))
+        rejected = [index for index, instruction in enumerate(guard)
+                    if instruction.mnemonic == "jmp" and instruction.operands[0].type == X86_OP_IMM
+                    and instruction.operands[0].imm == restore_end]
+        self.assertEqual(len(rejected), 1)
+        index = rejected[0]
+        jump, accepted, comparison = guard[index], guard[index - 1], guard[index - 2]
+        self.assertEqual((comparison.mnemonic, comparison.op_str), ("cmp", "ax, 1"))
+        self.assertEqual((accepted.mnemonic, accepted.operands[0].imm), ("jle", jump.address + jump.size))
+        module_tests = [instruction for instruction in guard[:index] if instruction.mnemonic == "cmp"
+                        and instruction.disp == module_word]
+        self.assertEqual(len(module_tests), 1)
+        self.assertEqual(module_tests[0].operands[-1].imm, 0)
+        self.assertEqual(code[restore_end], 0xC9)
+        # This bounded prefix/guard check does not verify the entire startup body
+        # or its production unit grouping, class bindings and provider layout.
         actual = dfm.parse_forms(compiled)
         self.assertEqual(len(actual), 23)
         self.assertEqual([(form.cls, form.name) for _, form, _ in actual],

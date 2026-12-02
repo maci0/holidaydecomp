@@ -454,7 +454,7 @@ var
   J: ShortInt;
 begin
 {$IFDEF ENGLISH}
-  Assign(F, PRoot3DC4(@MAP.TileAnchorA[$1E2])^ + 'Sonstige.txt');
+  Assign(F, PRoot3DC4(@MAP.UpgradeDirectoryPath)^ + 'Sonstige.txt');
 {$ELSE}
   Assign(F, PRoot3DC4(@MAP.AuktionTxt[0])^ + 'Sonstige.txt');
 {$ENDIF}

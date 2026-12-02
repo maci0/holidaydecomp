@@ -472,9 +472,6 @@ type
   TMediaName9 = packed record Image, Video, Sound: string[12]; end;
   TMediaNames9 = array[0..89] of TMediaName9;
   PMediaNames9 = ^TMediaNames9;
-  TPrefixes9 = packed record
-    Pad: array[0..$273] of Byte; Paths: array[0..2] of string[144]; Tail: Byte;
-  end;
   TCoord9 = packed record X, Y: Word; end;
   TCategories9 = packed record
     Kind: array[0..89] of Word;
@@ -487,7 +484,6 @@ var
   Main: THauptschirm absolute MAP.MainScreenFormPtr;
   Stamp: LongInt absolute MAP.G653A;
   Coord: LongInt absolute MAP.ViewportOriginX;
-  Prefixes: TPrefixes9 absolute MAP.TileAnchorA;
   Ticks: LongInt absolute MAP.W6676;
   Categories: TCategories9 absolute KOMPASS.G199E;
 begin
@@ -538,7 +534,8 @@ begin
         MAP.B667D := 1;
         if (DATEN.Pair0066[0] <> 0) and (Names^[Queue^[MAP.W6638].Kind].Sound <> 'kein') then
         begin
-          TV.MediaPlayer2.FileName := Prefixes.Paths[Queue^[MAP.W6638].Code mod 3] + Names^[Queue^[MAP.W6638].Kind].Sound;
+          TV.MediaPlayer2.FileName := MAP.SpeechDirectoryPaths[Queue^[MAP.W6638].Code mod 3] +
+            Names^[Queue^[MAP.W6638].Kind].Sound;
           TV.MediaPlayer2.Open;
           MAP.B662D := 1;
         end
@@ -560,7 +557,8 @@ begin
         MAP.B667D := 1;
         if (DATEN.Pair0066[0] <> 0) and (Names^[Queue^[MAP.W6638].Kind].Sound <> 'kein') then
         begin
-          TV.MediaPlayer2.FileName := Prefixes.Paths[Queue^[MAP.W6638].Code mod 3] + Names^[Queue^[MAP.W6638].Kind].Sound;
+          TV.MediaPlayer2.FileName := MAP.SpeechDirectoryPaths[Queue^[MAP.W6638].Code mod 3] +
+            Names^[Queue^[MAP.W6638].Kind].Sound;
           TV.MediaPlayer2.Open;
           MAP.B662D := 1;
         end
@@ -582,7 +580,8 @@ begin
         MAP.B667D := 1;
         if (DATEN.Pair0066[0] <> 0) and (Names^[Queue^[MAP.W6638].Kind].Sound <> 'kein') then
         begin
-          TV.MediaPlayer2.FileName := Prefixes.Paths[Queue^[MAP.W6638].Code mod 3] + Names^[Queue^[MAP.W6638].Kind].Sound;
+          TV.MediaPlayer2.FileName := MAP.SpeechDirectoryPaths[Queue^[MAP.W6638].Code mod 3] +
+            Names^[Queue^[MAP.W6638].Kind].Sound;
           TV.MediaPlayer2.Open;
           MAP.B662D := 1;
         end
@@ -604,7 +603,8 @@ begin
         MAP.B667D := 1;
         if (DATEN.Pair0066[0] <> 0) and (Names^[Queue^[MAP.W6638].Kind].Sound <> 'kein') then
         begin
-          TV.MediaPlayer2.FileName := Prefixes.Paths[Queue^[MAP.W6638].Code mod 3] + Names^[Queue^[MAP.W6638].Kind].Sound;
+          TV.MediaPlayer2.FileName := MAP.SpeechDirectoryPaths[Queue^[MAP.W6638].Code mod 3] +
+            Names^[Queue^[MAP.W6638].Kind].Sound;
           TV.MediaPlayer2.Open;
           MAP.B662D := 1;
         end
@@ -619,7 +619,8 @@ begin
         MAP.B667D := 1;
         if (DATEN.Pair0066[0] <> 0) and (Names^[Queue^[MAP.W6638].Kind].Sound <> 'kein') then
         begin
-          TV.MediaPlayer2.FileName := Prefixes.Paths[Queue^[MAP.W6638].Code mod 3] + Names^[Queue^[MAP.W6638].Kind].Sound;
+          TV.MediaPlayer2.FileName := MAP.SpeechDirectoryPaths[Queue^[MAP.W6638].Code mod 3] +
+            Names^[Queue^[MAP.W6638].Kind].Sound;
           TV.MediaPlayer2.Open;
           MAP.B662D := 1;
         end

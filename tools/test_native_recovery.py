@@ -2676,7 +2676,7 @@ class NativeRecoveryTest(unittest.TestCase):
                         fields.update(range(site, site + ins.imm_size))
                     elif segment == 9 and ins.mnemonic == 'add' and ins.op_str == 'di, 0x5304':
                         site = ins.address + ins.imm_offset
-                        self.assertEqual(struct.unpack_from('<H', actual, site)[0], symbols['TileAnchorA'][1] + 0x274)
+                        self.assertEqual(struct.unpack_from('<H', actual, site)[0], symbols['SpeechDirectoryPaths'][1])
                         fields.update(range(site, site + ins.imm_size))
                 if segment == 6:
                     self.assertEqual(rebuilt.segments[owner].at(entry - 16, 16), native.segments[6].at(0x138, 16))
@@ -4040,7 +4040,7 @@ class NativeRecoveryTest(unittest.TestCase):
         bindings = dict(_LINKED_DATA)
         bindings.update({0x4F06: ('Pad4E8C', 0x7A), 0x502A: ('Pad4F9C', 0x8E),
                          0x50BC: ('TileAnchorA', 0x2C), 0x514E: ('TileAnchorA', 0xBE),
-                         0x5272: ('TileAnchorA', 0x1E2), 0x634E: ('Pad634E', 0),
+                         0x5272: ('PendingGeneratedMapFileName', 0), 0x634E: ('Pad634E', 0),
                          0x6356: ('Pad634E', 8), 0x6624: ('DummyFormPtr', 0),
                          0x66CA: ('Pad66CA', 0), 0x66CC: ('Pad66CA', 2),
                          0x6F30: ('Pad6F30', 0), 0x6F32: ('Pad6F30', 2),

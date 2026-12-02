@@ -1185,9 +1185,9 @@ begin
     23: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'exploku2.wav';
     24: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'fliegst2.wav';
     25: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'elefant.wav';
-    26: Name := PDirectory20(@MAP.TileAnchorA[$274])^ + 'zum1.wav';
-    27: Name := PDirectory20(@MAP.TileAnchorA[$274])^ + 'zum2.wav';
-    28: Name := PDirectory20(@MAP.TileAnchorA[$274])^ + 'zum3.wav';
+    26: Name := PDirectory20(@MAP.SpeechDirectoryPaths[0])^ + 'zum1.wav';
+    27: Name := PDirectory20(@MAP.SpeechDirectoryPaths[0])^ + 'zum2.wav';
+    28: Name := PDirectory20(@MAP.SpeechDirectoryPaths[0])^ + 'zum3.wav';
     29: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'hublop8b.wav';
     30: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'klaerku.wav';
     31: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'klonga8b.wav';

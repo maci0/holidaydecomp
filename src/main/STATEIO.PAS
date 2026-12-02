@@ -267,7 +267,6 @@ end;
 procedure LoadAndValidateInstallationPaths;
 type PWord2=^Word;
  TInstallationPath=string[144];PInstallationPath=^TInstallationPath;
- TSpeechDirectoryPaths=array[0..2]of TInstallationPath;PSpeechDirectoryPaths=^TSpeechDirectoryPaths;
 const
  MissingSetupMessage='Bitte starten Sie zun'#228'chst SETUP.EXE von der HOLIDAY ISLAND CD.';
  MissingMediaMessage='Bitte legen Sie die HOLIDAY ISLAND CD in das CD-Rom Laufwerk und starten Sie HOLIDAY ISLAND neu.';
@@ -287,7 +286,7 @@ begin
  PInstallationPath(@MAP.AuktionTxt)^:=PInstallationPath(@MAP.Pad4D50)^+'Texte\';
  PInstallationPath(@MAP.TileAnchorA[$2C])^:='Maps\';
 {$IFDEF ENGLISH}
- PInstallationPath(@MAP.TileAnchorA[$1E2])^:='Upgrade\';
+ PInstallationPath(@MAP.UpgradeDirectoryPath)^:='Upgrade\';
 {$ENDIF}
  PInstallationPath(@MAP.TileAnchorA[$BE])^:=PInstallationPath(@MAP.Pad4D50)^+'Szenario\';
  PInstallationPath(@MAP.TileAnchorA[$150])^:='Sound\';
@@ -295,15 +294,15 @@ begin
  ReadLn(SetupFile,SetupLine);
  if SetupLine='0' then
  begin
-  PSpeechDirectoryPaths(@MAP.TileAnchorA[$274])^[0]:='spradeu1\';
-  PSpeechDirectoryPaths(@MAP.TileAnchorA[$274])^[1]:='spradeu2\';
-  PSpeechDirectoryPaths(@MAP.TileAnchorA[$274])^[2]:='spradeu3\';
+  MAP.SpeechDirectoryPaths[0]:='spradeu1\';
+  MAP.SpeechDirectoryPaths[1]:='spradeu2\';
+  MAP.SpeechDirectoryPaths[2]:='spradeu3\';
  end
  else
  begin
-  PSpeechDirectoryPaths(@MAP.TileAnchorA[$274])^[0]:=PInstallationPath(@MAP.Pad4D50)^+'spradeu1\';
-  PSpeechDirectoryPaths(@MAP.TileAnchorA[$274])^[1]:=PInstallationPath(@MAP.Pad4D50)^+'spradeu2\';
-  PSpeechDirectoryPaths(@MAP.TileAnchorA[$274])^[2]:=PInstallationPath(@MAP.Pad4D50)^+'spradeu3\';
+  MAP.SpeechDirectoryPaths[0]:=PInstallationPath(@MAP.Pad4D50)^+'spradeu1\';
+  MAP.SpeechDirectoryPaths[1]:=PInstallationPath(@MAP.Pad4D50)^+'spradeu2\';
+  MAP.SpeechDirectoryPaths[2]:=PInstallationPath(@MAP.Pad4D50)^+'spradeu3\';
  end;
  ReadLn(SetupFile,SetupLine);
  if SetupLine='0' then PInstallationPath(@MAP.G4F98)^:='Grafik\'

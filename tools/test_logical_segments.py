@@ -17,19 +17,45 @@ ORIGINAL = Path(__file__).resolve().parent.parent / "original/holiday.exe"
 ENGLISH = ORIGINAL.with_name("holiday_en.exe")
 
 
+def _select_english_blocks(source, english):
+    def select(match):
+        branches = re.split(r"(?m)^[ \t]*\{\$ELSE\}\n", match[1])
+        return branches[0] if english else branches[1] if len(branches) == 2 else ""
+    return re.sub(r"(?ms)^[ \t]*\{\$IFDEF ENGLISH\}\n(.*?)^[ \t]*\{\$ENDIF\}\n", select, source)
+
+
 def _without_english_blocks(source):
-    return re.sub(r"(?ms)^\s*\{\$IFDEF ENGLISH\}\n.*?^\s*\{\$ENDIF\}\n", "", source)
+    return _select_english_blocks(source, False)
 
 
 def _constant_bytes(source, english=False):
-    # Only the generated line-level insertion is conditional; inline array
-    # bounds contain no hexadecimal data and need no Pascal parser.
-    if not english:
-        source = _without_english_blocks(source)
+    # Select only the generated line-level data branches; inline array bounds
+    # contain no hexadecimal data and need no Pascal parser.
+    source = _select_english_blocks(source, english)
     return bytes(int(value, 16) for value in re.findall(r"\$([0-9A-F]{2})", source))
 
 
 class LogicalSegmentsTest(unittest.TestCase):
+    @unittest.skipUnless(ORIGINAL.is_file() and ENGLISH.is_file(), "both local references required")
+    def test_existing_save_header_variant_preserves_complete_string_and_owner(self):
+        main = decompile.Image(ORIGINAL)
+        english = decompile.Image(ENGLISH)
+        blocks, mapping, _, _, _, _, _ = gen_data.distributed_data(main)
+        owner = 'Data0000_004E_L0000'
+        declaration = next(text for text in blocks['DATEN'] if text.startswith(owner + ':'))
+        initializer = declaration.split('= (\n', 1)[1].rsplit(');', 1)[0]
+        ordinary = _constant_bytes(initializer)
+        variant = _constant_bytes(initializer, english=True)
+        self.assertEqual(mapping[owner], 'DATEN')
+        self.assertIn('array[0..5] of Byte', declaration)
+        self.assertEqual(len(ordinary), 6)
+        self.assertEqual(len(variant), 6)
+        self.assertEqual(ordinary, b'\x051.000')
+        self.assertEqual(variant, b'\x051.100')
+        self.assertEqual(ordinary, decompile.logical_segment_bytes(main.native, 34)[0x4E:0x54])
+        self.assertEqual(variant, decompile.logical_segment_bytes(english.native, 35)[0x4E:0x54])
+        self.assertEqual([i for i, (a, b) in enumerate(zip(ordinary, variant)) if a != b], [3])
+
     def test_pool_chunks_preserve_bytes_and_complete_control_tables(self):
         logical = (bytes(range(256)) * 75)[:gen_data.GAME_DATA_END]
         image = SimpleNamespace(data_segment=lambda: SimpleNamespace(data=logical))

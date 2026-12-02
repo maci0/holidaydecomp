@@ -91,8 +91,11 @@ claim. These bindings remain unverified source candidates.
 
 English reads Sonstige.txt from Upgrade rather than Texte. The native setup
 code assigns the literal Upgrade\ immediately after Maps, without prepending
-the installation root. Its reconstruction uses an existing string[144] view
-inside TileAnchorA; no new allocation or original storage-owner claim is added.
+the installation root. UpgradeDirectoryPath now has its own English-only
+string[144] allocation before PendingGeneratedMapFileName. The shared speech
+paths follow as a packed three-element string array. The [path storage
+contract](data-ownership.md#directory-path-owners) distinguishes these owners
+and their full native extents.
 
 The conditional file-menu bounds producer supplies all 21 German rows and 23
 English rows while preserving its existing owner and the adjacent end-menu
@@ -121,6 +124,14 @@ retention calls. The separate [English form model](forms.md) and resource direct
 now reproduce all 23 linked form streams and the application icon in an isolated
 actual-program compilation. Other English code/data and complete NE resource
 layout remain outside that result.
+
+The English startup reconstruction saves SetErrorMode($8001) before the module
+query and restores the saved value immediately after Application.Run. Both
+calls remain inside their native control flow: a rejected module guard skips
+the restore. The module Word and saved-mode Word have separate storage, with
+the saved mode sharing the existing accounting prefix. The compiler check
+uses the actual program's map and import sites for these two bounded fragments;
+it does not verify the complete startup body or English production placement.
 
 ## English high-score reconstruction
 

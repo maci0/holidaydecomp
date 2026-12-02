@@ -118,7 +118,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
                     if decl == "procedure LoadCommonTextResources;")
         self.assertIn("PShortRows3DC4 = ^TShortRows3DC4;", body)
         self.assertIn("{$IFDEF ENGLISH}\n"
-                      "  Assign(F, PRoot3DC4(@MAP.TileAnchorA[$1E2])^ + 'Sonstige.txt');\n"
+                      "  Assign(F, PRoot3DC4(@MAP.UpgradeDirectoryPath)^ + 'Sonstige.txt');\n"
                       "{$ELSE}\n"
                       "  Assign(F, PRoot3DC4(@MAP.AuktionTxt[0])^ + 'Sonstige.txt');\n"
                       "{$ENDIF}", body)

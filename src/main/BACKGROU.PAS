@@ -268,7 +268,7 @@ begin
    Timer1.Enabled:=False;
    Enabled:=False;
    GFX.GenerateMapWithBusyCursor;
-   MONITOR.Proc9_2D72(PPath2(@MAP.TileAnchorA[$1E2])^);
+   MONITOR.Proc9_2D72(PPath2(@MAP.PendingGeneratedMapFileName)^);
    START.ShowStartWindow(START.PStartModeControlsView(PPointer2(@MAP.Pad66CA)^)^);
   end;
   1000:begin
