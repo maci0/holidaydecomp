@@ -16453,7 +16453,7 @@ end;""",
             'procedure Proc23_1A6E;\nvar Dest: Word;\nbegin\n  Dest := TImage(Obj.F18C).Canvas.Handle;\n  if Integer(Obj.F1B0) + DX > Obj.F1C6 then\n    DX := Obj.F1C6 - Integer(Obj.F1B0)\n  else if Integer(Obj.F1B0) + DX < Obj.F1C8 then\n    DX := Obj.F1C8 - Integer(Obj.F1B0);\n  if Integer(Obj.F1B2) + DY > Obj.F1C0 then\n    DY := Obj.F1C0 - Integer(Obj.F1B2)\n  else if Integer(Obj.F1B2) + DY < Obj.F1C2 then\n    DY := Obj.F1C2 - Integer(Obj.F1B2);\n  WinProcs.BitBlt(Dest, Word(ClampNonNegative(-DX)), Word(ClampNonNegative(-DY)),\n    Obj.F19B - Abs(DX), Obj.F19D - Abs(DY), Dest,\n    Word(ClampNonNegative(DX)), Word(ClampNonNegative(DY)), $00CC0020);\n  Obj.F1B0 := Integer(Obj.F1B0) + DX;\n  Obj.F1B2 := Integer(Obj.F1B2) + DY;\n  if DX > 0 then\n    Proc23_171B(Obj.F19B - DX, 0, Obj.F19B, Obj.F19D, Obj);\n  if DX < 0 then\n    Proc23_171B(0, 0, -DX, Obj.F19D, Obj);\n  if DY > 0 then\n    Proc23_171B(Word(ClampNonNegative(-DX)), Obj.F19D - DY,\n      Word(LongInt(Obj.F19B) - ClampNonNegative(DX)), Obj.F19D, Obj);\n  if DY < 0 then\n    Proc23_171B(Word(ClampNonNegative(-DX)), 0,\n      Word(LongInt(Obj.F19B) - ClampNonNegative(DX)), -DY, Obj);\n  TImage(Obj.F18C).Refresh;\nend;',
             'native Proc23_1A6E: complete scroll-family body; private full-body comparison and real VCL linkage required before integration.'
         ),
-        ('procedure Proc23_1D21(A0, A1, A2, A3, A4, A5: Word; A6: POver23);', 'procedure Proc23_1D21(A0, A1, A2, A3, A4, A5: Word; A6: POver23);\nvar\n  T1, T2: Word;\nbegin\n  if A2 = 0 then\n  begin\n    if A6^.F19A = 4 then\n      if Far1517(A4, A5, 0, 0, $10, $10) <> 0 then\n      begin\n        if A6^.F19F = 1 then A6^.F19F := 0 else A6^.F19F := 1;\n        Proc23_1A49(A6^);\n        TControl(A6^.F18C).Refresh;\n      end;\n    if A6^.F19F = 1 then\n      T1 := Far1F2E(Far56AC(A6^.F1EE))\n    else\n      T1 := Far1F2E(Far56AC(A6^.F1EA));\n    T2 := Far1F2E(FarE60(A6^.F180));\n    Far206A(T2, 0, 0, $10, $10, T1, 0, 0, $CC, $20);\n    TControl(A6^.F180).Refresh;\n    Proc20_30B6($A);\n    A6^.F19A := 0;\n  end;\nend;', 'hand-written: the flag renderer (90 instructions, enter 4 = T1@bp-2 T2@bp-4 assigned in that order, far retf 0x10 = six Words + POver23 at bp+6, round seg23 decode): the gate is A2 (bp+0x10) = 0, else it jumps straight to leave; when A6^.F19A = 4 it calls Far1517(A4, A5, 0, 0, $10, $10) and on a nonzero result toggles A6^.F19F between 0 and 1, runs Proc23_1A49(A6) and TControl.Refresh(A6^.F18C^); both paths then reach the F19F test, which picks Far1F2E(Far56AC(A6^.F1EE)) or Far1F2E(Far56AC(A6^.F1EA)) into T1, then T2 := Far1F2E(FarE60(A6^.F180)); Far206A(T2, 0, 0, $10, $10, T1, 0, 0, $CC, $20) has ten word arguments (the same shape as Far335B), then TControl.Refresh(A6^.F180^), Proc20_30B6($A) and A6^.F19A := 0'),
+        ('procedure Proc23_1D21(A0, A1, A2, A3, A4, A5: Word; A6: POver23);', 'procedure Proc23_1D21(A0, A1, A2, A3, A4, A5: Word; A6: POver23);\nvar\n  SourceHandle, DestinationHandle: Word;\nbegin\n  if A2 = 0 then\n  begin\n    if A6^.F19A = 4 then\n      if Far1517(A4, A5, 0, 0, $10, $10) <> 0 then\n      begin\n        if A6^.F19F = 1 then A6^.F19F := 0 else A6^.F19F := 1;\n        Proc23_1A49(A6^);\n        TControl(A6^.F18C).Refresh;\n      end;\n    if A6^.F19F = 1 then\n      SourceHandle := TBitmap(A6^.F1EE).Canvas.Handle\n    else\n      SourceHandle := TBitmap(A6^.F1EA).Canvas.Handle;\n    DestinationHandle := TImage(A6^.F180).Canvas.Handle;\n    WinProcs.BitBlt(DestinationHandle, 0, 0, $10, $10, SourceHandle, 0, 0, $00CC0020);\n    TControl(A6^.F180).Refresh;\n    Proc20_30B6($A);\n    A6^.F19A := 0;\n  end;\nend;', 'candidate: stock canvas getters and BitBlt replace empty stand-ins; preserve the existing frame and argument order; the native binding belongs to the published callback'),
         (
             'procedure Proc23_1E25(var Obj: TOver23);',
             'procedure Proc23_1E25;\nbegin\n  Proc23_1E73(Obj.F1B2, Obj);\n  Proc23_25A8(Obj.F1B0, Obj);\nend;',
@@ -16586,11 +16586,7 @@ begin
 end;""",
             'hand-written: native 23:0x28e5 = WOScrolltimerTimer (36 instr, 89 bytes, far retf 8): case on R^.Inner^.Sel at +0x194/+0x0c, four DIRECT lcalls to Proc23_2869 (0x2869) with -5/-30/30/5 and R as TOver23 var-arg (push -5; les di,[bp+6]; push es; push di; lcall); byte_match minimal probe scores 36/36 shape F1 1.00, 89-byte extent, 27-byte common prefix (lcall operand divergence only); no Arm28E5 helper frame in native; published binding TUebersichtsmap2.WOScrolltimerTimer -> 23:0x28E5 preserved',
         ),
-        (
-            'procedure Proc23_293E(A0: Integer; A1: Pointer);',
-            'procedure Proc23_293E;\nbegin\n  TUebersichtsmap2(G723A).WOScrolltimer.Tag := A0;\n  TUebersichtsmap2(G723A).WOScrolltimer.Enabled := True;\n  G0056 := 0;\nend;',
-            'native 23:293e: global G723A receiver +194, LongInt Tag at +0c, Boolean setter 27:123d, G0056 store; unused receiver parameter retained'
-        ),
+        ('procedure StartOverviewHorizontalScroll(Direction: Integer; UnusedWindow: Pointer);', 'procedure StartOverviewHorizontalScroll;\nbegin\n  TUebersichtsmap2(G723A).WOScrolltimer.Tag := Direction;\n  TUebersichtsmap2(G723A).WOScrolltimer.Enabled := True;\n  G0056 := 0;\nend;', 'native 23:293e: global G723A receiver +194, LongInt Tag at +0c, Boolean setter 27:123d, G0056 store; unused receiver parameter retained'),
                 (
             'procedure Proc23_2971(A0: Pointer);',
             'procedure Proc23_2971;\nbegin\n  TUebersichtsmap2(G723A).WOScrolltimer.Tag := 0;\n  TUebersichtsmap2(G723A).WOScrolltimer.Enabled := False;\n  G0056 := 1;\nend;',
@@ -16763,30 +16759,12 @@ end;""",
             'hand-written: ordered native window-state transfer with local I/O checking disabled; complete field addresses, byte counts, runtime provider and eight-byte cleanup checked against native',
         ),
 
-        (
-            'function FarE60(A0: Pointer): Pointer;',
-            """function FarE60(A0: Pointer): Pointer;
-begin
-  FarE60 := NIL;
-end;""",
-            'hand-written: far stub for the original library lcall target off 0xe60 (returns a far pointer in dx:ax, materialised by mov di,ax / mov es,dx at the 31F8 and 303E call sites)',
-        ),
-        (
-            'function Far1F2E(A0: Pointer): Word;',
-            """function Far1F2E(A0: Pointer): Word;
-begin
-  Far1F2E := 0;
-end;""",
-            'hand-written: far stub for the original library lcall target off 0x1f2e (one far-pointer argument, Word result stored to the frame at both call sites)',
-        ),
-        (
-            'function Far56AC(A0: Pointer): Pointer;',
-            """function Far56AC(A0: Pointer): Pointer;
-begin
-  Far56AC := NIL;
-end;""",
-            'hand-written: far stub for the original library lcall target off 0x56ac (far-pointer argument, dx:ax result like FarE60)',
-        ),
+
+
+
+
+
+
         (
             'procedure Far335B(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);',
             """procedure Far335B(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);
@@ -16809,13 +16787,8 @@ begin
 end;""",
             "hand-written: far stub for the original call to offset 0x1517 (six word arguments pushed by Proc23_1D21, Byte result tested with or al,al; the target lives in segment 6, so the operand class is the same residual as the library stubs)",
         ),
-        (
-            "procedure Far206A(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);",
-            """procedure Far206A(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);
-begin
-end;""",
-            "hand-written: far stub for the original library lcall target off 0x206a (ten word arguments pushed by Proc23_1D21: T2, 0, 0, $10, $10, T1, 0, 0, $CC, $20)",
-        ),
+
+
 
         (
             "procedure Far17BF(A0: Word; A1: Pointer);",
@@ -16824,34 +16797,14 @@ begin
 end;""",
             "hand-written: far stub for the original library lcall target off 0x17bf (word then far pointer, the width+1 argument of Proc23_3FAB in both arms)",
         ),
-        (
-            "procedure Far2ACE(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);",
-            """procedure Far2ACE(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);
-begin
-end;""",
-            "hand-written: far stub for the original lcall 0, 0x2ace in TUebersichtsmap2.MenubildMouseDown (ten word arguments: T2, 0, 0, $10, $10, T1, 0, 0, $CC, $20; target unresolved in the dossier, placeholder segment form like Far206A)",
-        ),
-        (
-            "procedure Far2DD3(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);",
-            """procedure Far2DD3(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);
-begin
-end;""",
-            "hand-written: far stub for the original lcall 0, 0x2dd3 in TUebersichtsmap2.MenubildMouseDown (ten word arguments: T2, Grid[F213,14].W0, 0, $10, $10, T1, 0, 0, $CC, $20; placeholder segment form like Far206A)",
-        ),
-        (
-            "procedure Far31C8(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);",
-            """procedure Far31C8(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);
-begin
-end;""",
-            "hand-written: far stub for the original lcall 0, 0x31c8 in TUebersichtsmap2.MenubildMouseDown (ten word arguments: T2, Grid[F213,21].W0, .W1, .W2-.W0, .W3-.W1+1, T1, Grid[F213,21].W0-Grid[F213,16].W0, 0, $CC, $20; placeholder segment form like Far206A)",
-        ),
-(
-            "procedure Far3B41(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);",
-            """procedure Far3B41(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);
-begin
-end;""",
-            "hand-written: far stub for the original lcall 0, 0x3b41 in Proc23_346A (ten word arguments: T1, 0, 0, width+1, height+1, T2, 0, 0, $CC, $20; placeholder segment form like Far206A)",
-        ),
+
+
+
+
+
+
+
+
 
 
     ],
@@ -17631,7 +17584,7 @@ _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
     ("TFernseher", "tvleiimageMouseMove"): 'type\n  TDrag9 = packed record\n    Pad: array[0..$18F] of Byte;\n    Dragging: Byte;\n    Anchor, Cursor: TPoint;\n  end;\n  PDrag9 = ^TDrag9;\n',
     ("TGeldmenuform", "MenuImageMouseMove"):
         "{ Original two-byte frame; local name and type are unresolved. }\nvar Reserved: Integer;\n",
-    ("TUebersichtsmap2", "MenubildMouseDown"): "var T1, T2: Word;\n",
+    ("TUebersichtsmap2", "MenubildMouseDown"): "var SourceHandle, DestinationHandle: Word;\n",
     ('TKompassform', 'BildMouseDown'): '',
     ('TLadenForm', 'BildMouseDown'): '',
     ('TLadenForm', 'BildMouseUp'): '',
@@ -17758,7 +17711,7 @@ _RECOVERED_METHOD_BODIES: dict[tuple[str, str], str] = {
     # declares no fields past its seven DFM components, whereas the two pre-existing
     # Self. sites sit on classes that do declare theirs (THauptschirm).
     ("TUebersichtsmap2", "MenubildMouseDown"):
-        '  if Button <> mbLeft then Exit;\n  if Proc23_02E9(X, Y, $0C, POver23(Self)^) <> 0 then\n  begin\n    T1 := Far1F2E(Far56AC(G602A));\n    T2 := Far1F2E(FarE60(POver23(Self)^.F188));\n    Far2ACE(T2, 0, 0, $10, $10, T1, 0, 0, $CC, $20);\n    POver23(Self)^.F19A := $0C;\n    TControl(POver23(Self)^.F188).Refresh;\n    Proc20_30B6(9);\n    Proc23_2869(-5, POver23(Self)^);\n    Proc23_293E(1, Self);\n  end\n  else if Proc23_02E9(X, Y, $0E, POver23(Self)^) <> 0 then\n  begin\n    T1 := Far1F2E(Far56AC(G602E));\n    T2 := Far1F2E(FarE60(POver23(Self)^.F188));\n    Far2DD3(T2, POver23(Self)^.F20E^[POver23(Self)^.F213, 14].W0, 0, $10, $10, T1, 0, 0, $CC, $20);\n    POver23(Self)^.F19A := $0E;\n    TControl(POver23(Self)^.F188).Refresh;\n    Proc20_30B6(9);\n    Proc23_2869(5, POver23(Self)^);\n    Proc23_293E(4, Self);\n  end\n  else if Proc23_02E9(X, Y, $0D, POver23(Self)^) <> 0 then\n  begin\n    if X < Proc23_25CB(POver23(Self)^) then\n    begin\n      Proc23_2869(-$1E, POver23(Self)^);\n      Proc20_30B6(9);\n      Proc23_293E(2, Self);\n    end\n    else if X > Proc23_25CB(POver23(Self)^) + 15 then\n    begin\n      Proc23_2869($1E, POver23(Self)^);\n      Proc20_30B6(9);\n      Proc23_293E(3, Self);\n    end\n    else\n    begin\n      POver23(Self)^.F1BC := X - Proc23_25CB(POver23(Self)^);\n      Proc20_30B6(9);\n      POver23(Self)^.F19A := $0D;\n    end;\n  end\n  else if Proc23_02E9(X, Y, $10, POver23(Self)^) <> 0 then\n  begin\n    POver23(Self)^.F19A := $10;\n    Proc20_30B6(9);\n  end\n  else if Proc23_02E9(X, Y, $11, POver23(Self)^) <> 0 then\n  begin\n    POver23(Self)^.F19A := $11;\n    Proc20_30B6(9);\n  end\n  else if Proc23_02E9(X, Y, $12, POver23(Self)^) <> 0 then\n  begin\n    POver23(Self)^.F19A := $12;\n    Proc20_30B6(9);\n  end\n  else if Proc23_02E9(X, Y, $13, POver23(Self)^) <> 0 then\n  begin\n    POver23(Self)^.F19A := $13;\n    Proc20_30B6(9);\n  end\n  else if Proc23_02E9(X, Y, $14, POver23(Self)^) <> 0 then\n  begin\n    POver23(Self)^.F19A := $14;\n    Proc20_30B6(9);\n  end\n  else if Proc23_02E9(X, Y, $15, POver23(Self)^) <> 0 then\n  begin\n    T1 := Far1F2E(Far56AC(POver23(Self)^.F202));\n    T2 := Far1F2E(FarE60(POver23(Self)^.F188));\n    Far31C8(T2,\n            POver23(Self)^.F20E^[POver23(Self)^.F213, 21].W0,\n            POver23(Self)^.F20E^[POver23(Self)^.F213, 21].W1,\n            POver23(Self)^.F20E^[POver23(Self)^.F213, 21].W2 - POver23(Self)^.F20E^[POver23(Self)^.F213, 21].W0,\n            POver23(Self)^.F20E^[POver23(Self)^.F213, 21].W3 - POver23(Self)^.F20E^[POver23(Self)^.F213, 21].W1 + 1,\n            T1,\n            POver23(Self)^.F20E^[POver23(Self)^.F213, 21].W0 - POver23(Self)^.F20E^[POver23(Self)^.F213, 16].W0,\n            0, $CC, $20);\n    Proc23_3EEE(POver23(Self)^);\n    POver23(Self)^.F19A := $15;\n    TControl(POver23(Self)^.F188).Refresh;\n    Proc20_30B6(8);\n  end;',
+        '  if Button <> mbLeft then Exit;\n  if Proc23_02E9(X, Y, $0C, POver23(Self)^) <> 0 then\n  begin\n    SourceHandle := TBitmap(G602A).Canvas.Handle;\n    DestinationHandle := TImage(POver23(Self)^.F188).Canvas.Handle;\n    WinProcs.BitBlt(DestinationHandle, 0, 0, $10, $10, SourceHandle, 0, 0, $00CC0020);\n    POver23(Self)^.F19A := $0C;\n    TControl(POver23(Self)^.F188).Refresh;\n    Proc20_30B6(9);\n    Proc23_2869(-5, POver23(Self)^);\n    StartOverviewHorizontalScroll(1, @POver23(Self)^);\n  end\n  else if Proc23_02E9(X, Y, $0E, POver23(Self)^) <> 0 then\n  begin\n    SourceHandle := TBitmap(G602E).Canvas.Handle;\n    DestinationHandle := TImage(POver23(Self)^.F188).Canvas.Handle;\n    WinProcs.BitBlt(DestinationHandle,\n      POver23(Self)^.F20E^[POver23(Self)^.F213, 14].W0, 0, $10, $10, SourceHandle, 0, 0, $00CC0020);\n    POver23(Self)^.F19A := $0E;\n    TControl(POver23(Self)^.F188).Refresh;\n    Proc20_30B6(9);\n    Proc23_2869(5, POver23(Self)^);\n    StartOverviewHorizontalScroll(4, @POver23(Self)^);\n  end\n  else if Proc23_02E9(X, Y, $0D, POver23(Self)^) <> 0 then\n  begin\n    if X < Proc23_25CB(POver23(Self)^) then\n    begin\n      Proc23_2869(-$1E, POver23(Self)^);\n      Proc20_30B6(9);\n      StartOverviewHorizontalScroll(2, @POver23(Self)^);\n    end\n    else if X > Proc23_25CB(POver23(Self)^) + 15 then\n    begin\n      Proc23_2869($1E, POver23(Self)^);\n      Proc20_30B6(9);\n      StartOverviewHorizontalScroll(3, @POver23(Self)^);\n    end\n    else\n    begin\n      POver23(Self)^.F1BC := X - Proc23_25CB(POver23(Self)^);\n      Proc20_30B6(9);\n      POver23(Self)^.F19A := $0D;\n    end;\n  end\n  else if Proc23_02E9(X, Y, $10, POver23(Self)^) <> 0 then\n  begin\n    POver23(Self)^.F19A := $10;\n    Proc20_30B6(9);\n  end\n  else if Proc23_02E9(X, Y, $11, POver23(Self)^) <> 0 then\n  begin\n    POver23(Self)^.F19A := $11;\n    Proc20_30B6(9);\n  end\n  else if Proc23_02E9(X, Y, $12, POver23(Self)^) <> 0 then\n  begin\n    POver23(Self)^.F19A := $12;\n    Proc20_30B6(9);\n  end\n  else if Proc23_02E9(X, Y, $13, POver23(Self)^) <> 0 then\n  begin\n    POver23(Self)^.F19A := $13;\n    Proc20_30B6(9);\n  end\n  else if Proc23_02E9(X, Y, $14, POver23(Self)^) <> 0 then\n  begin\n    POver23(Self)^.F19A := $14;\n    Proc20_30B6(9);\n  end\n  else if Proc23_02E9(X, Y, $15, POver23(Self)^) <> 0 then\n  begin\n    SourceHandle := TBitmap(POver23(Self)^.F202).Canvas.Handle;\n    DestinationHandle := TImage(POver23(Self)^.F188).Canvas.Handle;\n    WinProcs.BitBlt(DestinationHandle,\n            POver23(Self)^.F20E^[POver23(Self)^.F213, 21].W0,\n            POver23(Self)^.F20E^[POver23(Self)^.F213, 21].W1,\n            POver23(Self)^.F20E^[POver23(Self)^.F213, 21].W2 - POver23(Self)^.F20E^[POver23(Self)^.F213, 21].W0,\n            POver23(Self)^.F20E^[POver23(Self)^.F213, 21].W3 - POver23(Self)^.F20E^[POver23(Self)^.F213, 21].W1 + 1,\n            SourceHandle,\n            POver23(Self)^.F20E^[POver23(Self)^.F213, 21].W0 - POver23(Self)^.F20E^[POver23(Self)^.F213, 16].W0,\n            0, $00CC0020);\n    Proc23_3EEE(POver23(Self)^);\n    POver23(Self)^.F19A := $15;\n    TControl(POver23(Self)^.F188).Refresh;\n    Proc20_30B6(8);\n  end;',
     ("TStartform", "BildMouseMove"): (
         "  if Shift = [ssLeft] then\n"
         "    if Far13B0(X, Y, Obj, Item226) or Far13B0(X, Y, Obj, Item1E8) or\n"

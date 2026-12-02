@@ -267,7 +267,7 @@ procedure Proc23_2785(var Obj: TOver23);
 procedure Proc23_281C(var Obj: TOver23);
 procedure Proc23_2869(A0: Integer; var Obj: TOver23);
 procedure Proc23_28E5(A, B: Word; R: POuter2);
-procedure Proc23_293E(A0: Integer; A1: Pointer);
+procedure StartOverviewHorizontalScroll(Direction: Integer; UnusedWindow: Pointer);
 procedure Proc23_2971(A0: Pointer);
 procedure Proc23_2E99(A0, A1, A2, A3, A4, A5: Word; A6: POver23);
 procedure Proc23_303E(A0: ShortInt; var A1: TOver23);
@@ -292,18 +292,10 @@ procedure Far56E1(A0: Pointer);
 procedure Proc23_4B29(var Obj: TOver23);
 procedure WriteOverviewWindowState(var Stream: File; var Window: TOver23);
 procedure ReadOverviewWindowState(var Stream: File; var Window: TOver23);
-function FarE60(A0: Pointer): Pointer;
-function Far1F2E(A0: Pointer): Word;
-function Far56AC(A0: Pointer): Pointer;
 procedure Far335B(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);
 procedure Far354B(A0, A1, A2, A3, A4, A5, A6, A7, A8: Word);
 function Far1517(A0, A1, A2, A3, A4, A5: Word): Byte;
-procedure Far206A(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);
 procedure Far17BF(A0: Word; A1: Pointer);
-procedure Far2ACE(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);
-procedure Far2DD3(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);
-procedure Far31C8(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);
-procedure Far3B41(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);
 
 
 type
@@ -938,7 +930,7 @@ end;
 
 procedure Proc23_1D21(A0, A1, A2, A3, A4, A5: Word; A6: POver23);
 var
-  T1, T2: Word;
+  SourceHandle, DestinationHandle: Word;
 begin
   if A2 = 0 then
   begin
@@ -950,11 +942,11 @@ begin
         TControl(A6^.F18C).Refresh;
       end;
     if A6^.F19F = 1 then
-      T1 := Far1F2E(Far56AC(A6^.F1EE))
+      SourceHandle := TBitmap(A6^.F1EE).Canvas.Handle
     else
-      T1 := Far1F2E(Far56AC(A6^.F1EA));
-    T2 := Far1F2E(FarE60(A6^.F180));
-    Far206A(T2, 0, 0, $10, $10, T1, 0, 0, $CC, $20);
+      SourceHandle := TBitmap(A6^.F1EA).Canvas.Handle;
+    DestinationHandle := TImage(A6^.F180).Canvas.Handle;
+    WinProcs.BitBlt(DestinationHandle, 0, 0, $10, $10, SourceHandle, 0, 0, $00CC0020);
     TControl(A6^.F180).Refresh;
     Proc20_30B6($A);
     A6^.F19A := 0;
@@ -1193,9 +1185,9 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0017293e }
-procedure Proc23_293E;
+procedure StartOverviewHorizontalScroll;
 begin
-  TUebersichtsmap2(G723A).WOScrolltimer.Tag := A0;
+  TUebersichtsmap2(G723A).WOScrolltimer.Tag := Direction;
   TUebersichtsmap2(G723A).WOScrolltimer.Enabled := True;
   G0056 := 0;
 end;
@@ -1735,21 +1727,6 @@ begin
   {$I+}
 end;
 
-function FarE60(A0: Pointer): Pointer;
-begin
-  FarE60 := NIL;
-end;
-
-function Far1F2E(A0: Pointer): Word;
-begin
-  Far1F2E := 0;
-end;
-
-function Far56AC(A0: Pointer): Pointer;
-begin
-  Far56AC := NIL;
-end;
-
 procedure Far335B(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);
 begin
 end;
@@ -1763,27 +1740,7 @@ begin
   Far1517 := 0;
 end;
 
-procedure Far206A(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);
-begin
-end;
-
 procedure Far17BF(A0: Word; A1: Pointer);
-begin
-end;
-
-procedure Far2ACE(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);
-begin
-end;
-
-procedure Far2DD3(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);
-begin
-end;
-
-procedure Far31C8(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);
-begin
-end;
-
-procedure Far3B41(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);
 begin
 end;
 
@@ -2018,30 +1975,31 @@ end;
 
 { ADDRESS: MAIN 0x001729a2 }
 procedure TUebersichtsmap2.MenubildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-var T1, T2: Word;
+var SourceHandle, DestinationHandle: Word;
 begin
   if Button <> mbLeft then Exit;
   if Proc23_02E9(X, Y, $0C, POver23(Self)^) <> 0 then
   begin
-    T1 := Far1F2E(Far56AC(G602A));
-    T2 := Far1F2E(FarE60(POver23(Self)^.F188));
-    Far2ACE(T2, 0, 0, $10, $10, T1, 0, 0, $CC, $20);
+    SourceHandle := TBitmap(G602A).Canvas.Handle;
+    DestinationHandle := TImage(POver23(Self)^.F188).Canvas.Handle;
+    WinProcs.BitBlt(DestinationHandle, 0, 0, $10, $10, SourceHandle, 0, 0, $00CC0020);
     POver23(Self)^.F19A := $0C;
     TControl(POver23(Self)^.F188).Refresh;
     Proc20_30B6(9);
     Proc23_2869(-5, POver23(Self)^);
-    Proc23_293E(1, Self);
+    StartOverviewHorizontalScroll(1, @POver23(Self)^);
   end
   else if Proc23_02E9(X, Y, $0E, POver23(Self)^) <> 0 then
   begin
-    T1 := Far1F2E(Far56AC(G602E));
-    T2 := Far1F2E(FarE60(POver23(Self)^.F188));
-    Far2DD3(T2, POver23(Self)^.F20E^[POver23(Self)^.F213, 14].W0, 0, $10, $10, T1, 0, 0, $CC, $20);
+    SourceHandle := TBitmap(G602E).Canvas.Handle;
+    DestinationHandle := TImage(POver23(Self)^.F188).Canvas.Handle;
+    WinProcs.BitBlt(DestinationHandle,
+      POver23(Self)^.F20E^[POver23(Self)^.F213, 14].W0, 0, $10, $10, SourceHandle, 0, 0, $00CC0020);
     POver23(Self)^.F19A := $0E;
     TControl(POver23(Self)^.F188).Refresh;
     Proc20_30B6(9);
     Proc23_2869(5, POver23(Self)^);
-    Proc23_293E(4, Self);
+    StartOverviewHorizontalScroll(4, @POver23(Self)^);
   end
   else if Proc23_02E9(X, Y, $0D, POver23(Self)^) <> 0 then
   begin
@@ -2049,13 +2007,13 @@ begin
     begin
       Proc23_2869(-$1E, POver23(Self)^);
       Proc20_30B6(9);
-      Proc23_293E(2, Self);
+      StartOverviewHorizontalScroll(2, @POver23(Self)^);
     end
     else if X > Proc23_25CB(POver23(Self)^) + 15 then
     begin
       Proc23_2869($1E, POver23(Self)^);
       Proc20_30B6(9);
-      Proc23_293E(3, Self);
+      StartOverviewHorizontalScroll(3, @POver23(Self)^);
     end
     else
     begin
@@ -2091,16 +2049,16 @@ begin
   end
   else if Proc23_02E9(X, Y, $15, POver23(Self)^) <> 0 then
   begin
-    T1 := Far1F2E(Far56AC(POver23(Self)^.F202));
-    T2 := Far1F2E(FarE60(POver23(Self)^.F188));
-    Far31C8(T2,
+    SourceHandle := TBitmap(POver23(Self)^.F202).Canvas.Handle;
+    DestinationHandle := TImage(POver23(Self)^.F188).Canvas.Handle;
+    WinProcs.BitBlt(DestinationHandle,
             POver23(Self)^.F20E^[POver23(Self)^.F213, 21].W0,
             POver23(Self)^.F20E^[POver23(Self)^.F213, 21].W1,
             POver23(Self)^.F20E^[POver23(Self)^.F213, 21].W2 - POver23(Self)^.F20E^[POver23(Self)^.F213, 21].W0,
             POver23(Self)^.F20E^[POver23(Self)^.F213, 21].W3 - POver23(Self)^.F20E^[POver23(Self)^.F213, 21].W1 + 1,
-            T1,
+            SourceHandle,
             POver23(Self)^.F20E^[POver23(Self)^.F213, 21].W0 - POver23(Self)^.F20E^[POver23(Self)^.F213, 16].W0,
-            0, $CC, $20);
+            0, $00CC0020);
     Proc23_3EEE(POver23(Self)^);
     POver23(Self)^.F19A := $15;
     TControl(POver23(Self)^.F188).Refresh;

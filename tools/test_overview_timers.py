@@ -23,7 +23,7 @@ class OverviewTimerTest(unittest.TestCase):
         cases = (
             ("Proc23_21C7", 0x21C7, 51, "1,nil"),
             ("Proc23_21FA", 0x21FA, 49, "nil"),
-            ("Proc23_293E", 0x293E, 51, "1,nil"),
+            ("StartOverviewHorizontalScroll", 0x293E, 51, "1,nil"),
             ("Proc23_2971", 0x2971, 49, "nil"),
         )
         declarations, bodies = [], []

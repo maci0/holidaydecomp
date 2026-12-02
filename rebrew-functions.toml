@@ -12871,11 +12871,11 @@ updated_at = "2026-11-10T03:09:59+00:00"
 size = 51
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc23_293E"
+name = "StartOverviewHorizontalScroll"
 file = "src/main/UEBERMAP.PAS"
-symbol = "Proc23_293E"
+symbol = "StartOverviewHorizontalScroll"
 updated_by = "intake"
-updated_at = "2026-11-12T12:26:46+00:00"
+updated_at = "2026-12-02T02:51:36+00:00"
 
 ["MAIN.0x00172971"]
 size = 49

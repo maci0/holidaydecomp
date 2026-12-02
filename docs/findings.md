@@ -23430,3 +23430,45 @@ Final validation under Rebrew 6.101.0: make check ran 441 tests in 294.819
 seconds, with 440 passing and one skipped. Ruff, metadata, status, forms
 and documentation checks pass. Receipt:
 .scratch/overview-refresh-full-check-final.log.
+
+## 2026-12-02: overview menu canvas and blit providers
+
+TUebersichtsmap2.MenubildMouseDown now obtains real bitmap and image canvases
+and their handles through stock Delphi properties. Its three drawing calls
+use WinProcs.BitBlt, matching the native GDI ordinal 34 imports. Eight empty
+getter/blit stand-ins are removed from UEBERMAP. Existing unlinked helper
+source uses the same properties and API without adding a runtime root.
+
+The complete menu-handler regression checks 1119 bytes and 398 instructions,
+including 47 resolved far calls, three independently identified GDI imports,
+two global operands and 915 fixed bytes. Four calls to the horizontal-scroll
+starter now forward the window through LES and PUSH ES/PUSH DI. This removes
+four excess code bytes. The starter is named StartOverviewHorizontalScroll;
+its direction and unused receiver retain their native parameter widths.
+The existing timer-family regression checks its complete 51-byte body and
+the actual Enabled setter. Published RTTI names are preserved.
+
+SourceHandle and DestinationHandle name the existing Word locals in their
+original order. The three blits retain their dimensions, source coordinates,
+SRCCOPY operation and draw/refresh/sound/scroll ordering. A long named call
+is wrapped for Delphi 1's physical line limit.
+
+A unit-wide getter audit checks the native and rebuilt call counts: seventeen
+image-canvas getters, nineteen bitmap-canvas getters and thirty-six canvas
+handle getters. All thirty-six handle calls retain the six-byte DX:AX to
+ES:DI result packet. The existing 34-site image-refresh audit still passes.
+Ten focused overview/body/timer regressions pass in 36.097 seconds. Receipts:
+.scratch/overview-canvas-native.log, .scratch/overview-menu-diff.log and
+.scratch/overview-canvas-focused.log. No stored Pascal verdict is promoted.
+
+The executable remains 830208 bytes with SHA-256
+fc2c222bd196d3ae3a5a1b4827c7406c6bf96311bc89b284c265cfbd223a0e3c.
+Matching-window coverage rises by 181 bytes to 529138/672992, or 78.62%.
+Same-offset agreement falls by eleven bytes to 19099 as code positions change.
+Whole-file equality remains false. Lint reports zero errors and 159 warnings.
+Receipts: .scratch/overview-canvas-final-build.log and
+.scratch/overview-canvas-lint.json. Live menu drawing remains unchecked.
+
+Validation: make check ran 442 tests in 285.943 seconds, with 441 passing
+and one skipped. Ruff, metadata, status, forms and documentation checks pass.
+Receipt: .scratch/overview-canvas-full-check.log.

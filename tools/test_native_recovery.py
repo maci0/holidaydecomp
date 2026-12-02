@@ -6101,6 +6101,25 @@ class NativeRecoveryTest(unittest.TestCase):
             self.assertEqual(dict(receivers), expected)
         self.assertNotRegex((ROOT / 'src/main/UEBERMAP.PAS').read_text(), r'\bFar22C6\b')
 
+    def test_overview_canvas_getters_preserve_native_providers_and_result_packets(self) -> None:
+        import collections
+        import decompile
+        symbols, _ = _linked_symbols()
+        owner = symbols['UEBERMAP.Proc23_1684'][0]
+        expected = {(27, 0x0E60): 17, (28, 0x56AC): 19, (28, 0x1F2E): 36}
+        for image, segment in ((_image(), 23), (decompile.Image(REBUILT), owner)):
+            providers = collections.Counter()
+            for (source, site), target in decompile.internal_call_address_targets(image).items():
+                if source != segment or target not in expected:
+                    continue
+                providers[target] += 1
+                if target == (28, 0x1F2E):
+                    self.assertEqual(image.segments[source].at(site - 6, 6),
+                                     bytes.fromhex('89c78ec20657'))
+            self.assertEqual(dict(providers), expected)
+        self.assertNotRegex((ROOT / 'src/main/UEBERMAP.PAS').read_text(),
+                            r'\bFar(?:E60|1F2E|56AC|206A|2ACE|2DD3|31C8|3B41)\b')
+
     def test_ui_actions_preserve_complete_bodies_and_receiver_abi(self) -> None:
         import gen_tree
         for name in ('TKompassform.InitializeCompass', 'TLadenForm.InitializeMapLoader'):
@@ -6162,7 +6181,11 @@ class NativeRecoveryTest(unittest.TestCase):
         menu_owner = symbols['MENU.InitializeMenu'][0]
         symbols.update({'MENU.Tumenuform.' + name: (menu_owner, entry)
                         for name, entry in decompile.published_methods(rebuilt.segments[menu_owner], 'Tumenuform')})
+        overview_owner = symbols['UEBERMAP.Proc23_1684'][0]
+        symbols.update({'UEBERMAP.TUebersichtsmap2.' + name: (overview_owner, entry)
+                        for name, entry in decompile.published_methods(rebuilt.segments[overview_owner], 'TUebersichtsmap2')})
         cases = (
+                 (23, 0x29A2, 1119, 398, 'UEBERMAP.TUebersichtsmap2.MenubildMouseDown', []),
                  (23, 0x1504, 48, 19, 'UEBERMAP.RefreshOverviewMapArea', []),
                  (23, 0x1534, 48, 19, 'UEBERMAP.RefreshOverviewMode4Area', []),
                  (23, 0x1564, 48, 19, 'UEBERMAP.RefreshOverviewPlacementArea', []),
@@ -6601,7 +6624,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     with self.assertRaises(AssertionError):
                         _assert_data_operands(instructions, wrong)
                 totals['fixed'] += size - len(fields)
-        self.assertEqual(dict(totals), {'far': 1790, 'near': 74, 'data': 1501, 'literal': 219, 'class': 84, 'calendar': 1, 'fixed': 57219, 'import': 8, 'case_table': 133, 'mapped_tail': 3})
+        self.assertEqual(dict(totals), {'far': 1837, 'near': 74, 'data': 1503, 'literal': 219, 'class': 84, 'calendar': 1, 'fixed': 58134, 'import': 11, 'case_table': 133, 'mapped_tail': 3})
         for obsolete in ('DrawBitmapButtonBase', 'HandleButtonMouseDownBase', 'HandleButtonMouseUpBase',
                          'NotifySliderArrowPressBase', 'NotifySliderReleaseBase', 'NotifySliderPageStepBase', 'DrawControlBase',
                          'DrawBitmapToggleBase', 'NotifyToggleStateBase', 'DrawTextInputBase', 'DrawBitmapListBase', 'NotifyListSelectionBase',
