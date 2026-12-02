@@ -203,8 +203,8 @@ type
 
 implementation
 
-uses GFX, DATEN, BAUMENU, DATWIN, INFOBOXU, KOMPASS, LADEN, MONITOR, GELDMENU, SEG15, ANIM, SOUND,
-  BAUEN, MAP, DATAVAL, WinProcs;
+uses GFX, DATEN, BAUMENU, SCHIRM, ENDE, INFOBOXU, KOMPASS, LADEN, MONITOR, GELDMENU, SEG15, ANIM,
+  SOUND, BAUEN, MAP, DATAVAL, WinProcs;
 
 {$F-}
 { ADDRESS: MAIN 0x000501d4 }
@@ -277,7 +277,7 @@ TForm(MAP.P6532).Show;
 A.B6574.Free;
 A.B6570.Free;
 A.B6590.Free;
-DATWIN.Proc4_24B7;
+SCHIRM.Proc4_24B7;
 DATEN.Proc2_29CC;
 end;
 
@@ -548,7 +548,7 @@ A.B657C.LoadFromFile(PString5(@MAP.G4F98)^ + 'auktfens.BMP');
 A.W6596 := 1;
 A.Bidder := 0;
 A.Phase := $FF;
-DATWIN.Proc4_24A0;
+SCHIRM.Proc4_24A0;
 DATEN.Proc2_2970(0);
 A.B6599 := 0;
 TAuktionsform(A.Form).Timer3.Enabled := True;

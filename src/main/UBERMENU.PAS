@@ -128,7 +128,8 @@ type
 
 implementation
 
-uses ANIM, BACKGROU, DUMMY, BAUMENU, DATWIN, GFX, SEG15, SOUND, MAP, SEG24, WinProcs, DataVal;
+uses ANIM, BACKGROU, DUMMY, BAUMENU, SCHIRM, ENDE, GFX, SEG15, SOUND, MAP, SEG24, WinProcs,
+  DataVal;
 
 procedure TMenuControlCalls.Activate;
 begin
@@ -232,7 +233,7 @@ var
 begin
   if Index <= Limit then
     with Entries^[Index]^ do
-      Proc4_0787(X3, Y5, @DATWIN.TState4(P6532^));
+      Proc4_0787(X3, Y5, @SCHIRM.TState4(P6532^));
 end;
 
 { ADDRESS: MAIN 0x001001b2 }

@@ -58,7 +58,7 @@ type
 
 implementation
 
-uses LADEN, DATWIN, GFX, MONITOR, SCHLUSS, SEG15, UBERMENU, SOUND, MAP, DataVal, WinProcs,
+uses LADEN, SCHIRM, ENDE, GFX, MONITOR, SCHLUSS, SEG15, UBERMENU, SOUND, MAP, DataVal, WinProcs,
   WinTypes;
 
 { ADDRESS: MAIN 0x000729e3 }
@@ -342,7 +342,7 @@ end;
 { ADDRESS: MAIN 0x00073557 }
 procedure TKompassform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
-  DATWIN.THauptschirm(@MAP.P6532^).FormKeyDown(Sender, Key, Shift);
+  SCHIRM.THauptschirm(@MAP.P6532^).FormKeyDown(Sender, Key, Shift);
 end;
 { Synthetic CallersInit7 reachability fragment omitted:
   not executed at unit init. Recovered procedure bodies are kept;

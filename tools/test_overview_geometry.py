@@ -50,7 +50,7 @@ class OverviewGeometryTest(unittest.TestCase):
             + "\nPRec18C=^TRec18C;PRec6532=^TRec6532;POver23=^TOver23;\n" + form
             + "\nprivate State:TOverState23;\npublic " + method_decl + "\nend;\n"
             + "\n".join(declarations + [helper] + other_helpers)
-            + "\nprocedure Inspect(var A,B,C,D,E);\nvar ProbeForm:TUebersichtsmap2;\nimplementation\nuses DataVal,MAP,WinProcs,DATWIN;\n"
+            + "\nprocedure Inspect(var A,B,C,D,E);\nvar ProbeForm:TUebersichtsmap2;\nimplementation\nuses DataVal,MAP,WinProcs,SCHIRM;\n"
             "procedure Inspect(var A,B,C,D,E);begin end;\n" + helper + "begin end;\n"
             + "\n".join(h + "begin end;" for h in other_helpers) + "\n"
             + "\n".join(bodies + [callback, press]) + "\nend.\n")
@@ -67,14 +67,14 @@ class OverviewGeometryTest(unittest.TestCase):
         (work / "DATAVAL.PAS").write_text("unit DataVal;interface\nconst\n" + constants
                                           + "\nimplementation\nend.\n")
         (work / "MAP.PAS").write_text("unit MAP;interface\nvar P6532,G723A:Pointer;\nimplementation\nend.\n")
-        datwin = (ROOT / "src/main/DATWIN.PAS").read_text()
+        datwin = (ROOT / 'src/main/SCHIRM.PAS').read_text()
         state_types = []
         for name in ("TInnerA", "TInnerB", "TInner190", "TState4"):
             start = datwin.index("  " + name + " = packed record")
             state_types.append(datwin[start:datwin.index("\n  end;", start) + 7])
             if name != "TState4":
                 state_types.append("P" + name[1:] + "=^" + name + ";")
-        (work / "DATWIN.PAS").write_text("unit DATWIN;interface\ntype\n" + "\n".join(state_types)
+        (work / 'SCHIRM.PAS').write_text("unit SCHIRM;interface\ntype\n" + "\n".join(state_types)
                                          + "\nprocedure Proc4_05A7(var A0:TState4);"
                                          "procedure RedrawMainMap(A0:Pointer);\nimplementation\n"
                                          "procedure Proc4_05A7;begin end;procedure RedrawMainMap;begin end;end.\n")

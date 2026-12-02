@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Restore the native Schirm and Ende unit boundaries, main-window callback stack arguments, orientation byte forwarding and stock overview-form Show call.
+
 - Restore the Infoboxu, Kompass and Laden unit boundaries, move their bindings and callers, and replace the compass collapse callback's empty refresh proxy with the stock control method.
 
 - Restore native start-window slider and toggle calls, timer setters and form hiding; remove seven linked stand-ins and interleave handlers in native order.

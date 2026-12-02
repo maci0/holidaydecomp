@@ -331,7 +331,7 @@ type
 
 implementation
 
-uses SEG24, DATEN, DATWIN, GFX, SOUND, MAP, DataVal, WinProcs;
+uses SEG24, DATEN, SCHIRM, ENDE, GFX, SOUND, MAP, DataVal, WinProcs;
 
 function Const38(P: Pointer): Word;
 var
@@ -1768,7 +1768,7 @@ begin
     Y := Geometry.Rows[DataVal.Pred7c, 9] + Y;
     Proc23_1349(POver23(Self)^);
     TImage(POver23(Self)^.F18C).Refresh;
-    Proc4_05A7(DATWIN.TState4(MAP.P6532^));
+    Proc4_05A7(SCHIRM.TState4(MAP.P6532^));
     RedrawMainMap(@MAP.P6532^);
   end
   else if Shift = [ssRight] then
@@ -1804,7 +1804,7 @@ begin
   Y := Geometry.Rows[DataVal.Pred7c, 9] + Y;
   Proc23_1349(POver23(Self)^);
   TImage(POver23(Self)^.F18C).Refresh;
-  Proc4_05A7(DATWIN.TState4(MAP.P6532^));
+  Proc4_05A7(SCHIRM.TState4(MAP.P6532^));
   RedrawMainMap(@MAP.P6532^);
 end;
 
@@ -2249,7 +2249,7 @@ begin
       $0D, $1B: Proc23_3F7F(POver23(Self)^);
       $20: TControl(@MAP.P6532^).BringToFront;
     else
-      DATWIN.THauptschirm(@MAP.P6532^).FormKeyDown(Sender, Key, Shift);
+      SCHIRM.THauptschirm(@MAP.P6532^).FormKeyDown(Sender, Key, Shift);
     end
   else if Shift = [ssAlt] then
     if Key = $73 then begin

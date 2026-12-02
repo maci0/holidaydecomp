@@ -159,8 +159,8 @@ type
 
 implementation
 
-uses GELDMENU, ABRECHNE, BAUMENU, DATWIN, GFX, DATMENU, HIGHSCOR, WASNUN, PAUSE, HELP, MONITOR,
-  SOUND, MAP, SEG24, DataVal;
+uses GELDMENU, ABRECHNE, BAUMENU, SCHIRM, ENDE, GFX, DATMENU, HIGHSCOR, WASNUN, PAUSE, HELP,
+  MONITOR, SOUND, MAP, SEG24, DataVal;
 
 { ADDRESS: MAIN 0x000d0180 }
 procedure TEndingResumeButton.Activate;
@@ -174,7 +174,7 @@ var
 begin
   Proc13_1593(PMovieState13(State.Form)^);
   TControl(MAP.P6532).BringToFront;
-  DATWIN.Proc4_24B7;
+  SCHIRM.Proc4_24B7;
   if State.Form.UnrecoveredState[$878] <> 0 then
     BAUMENU.StartMusicPlayback;
 end;
@@ -407,7 +407,7 @@ end;
 { ADDRESS: MAIN 0x000d0f52 }
 procedure Proc13_0F52;
 begin
-  DATWIN.Proc4_24A0;
+  SCHIRM.Proc4_24A0;
   MONITOR.Proc9_077A;
   DATEN.Proc2_2970(14);
   Application.ProcessMessages;
@@ -423,7 +423,7 @@ type
 begin
  R.Image1.Show;
  R.Active:=0;R.Mode:=0;
- DATWIN.Proc4_24A0;
+ SCHIRM.Proc4_24A0;
  R.FlagF8A:=DataVal.Pair005A[1];
  BAUMENU.StopMusicPlayback;
  HELP.CollapseControlHeight(TControl(@DATMENU.PByte8(PSlot13(@MAP.TileAnchorB[$FC])^)^));

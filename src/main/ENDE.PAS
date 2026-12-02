@@ -1,0 +1,505 @@
+unit Ende;
+{ Reconstructed scaffold, holiday.exe code segment 4 (16212 bytes).
+  This is form unit for TEndeform; the original kept its forms inside the segment's own  unit
+  (docs/tree.md).
+  Evidence: form TEndeform, 1 components.
+  `uses` comes from this segment's relocation records, the class members
+  from RTTI and form streams. Known close-handler bodies are recovered;
+  other method bodies remain stubs. }
+{$F+}
+interface
+
+uses ExtCtrls, Graphics, Controls, Forms, Classes, DATEN, SEG24, SCHIRM;
+
+procedure Proc4_34CA(A0: ShortInt; A1: Pointer);
+procedure Proc4_3588(A0: ShortInt; A1: string; A2: Pointer);
+procedure Proc4_3603(A0: ShortInt; A1: string; A2: Pointer);
+procedure Proc4_367C(A0: ShortInt; A1: Pointer);
+procedure Proc4_36CE(A0: ShortInt; A1: Pointer);
+procedure Proc4_37DD(A0, A1, A2, A3, A4, A5, A6, A7: Word);
+procedure Proc4_38D4(A0, A1, A2, A3, A4, A5, A6: Word);
+procedure Proc4_395F(A0, A1, A2, A3, A4, A5, A6, A7: Word);
+procedure Proc4_3AAD(A0: Pointer);
+procedure Proc4_3B5F(A0, A1, A2, A3: Word);
+procedure Proc4_3D05(A0, A1, A2, A3: Word);
+procedure Proc4_3D30(A0, A1, A2, A3, A4, A5, A6: Word);
+procedure Proc4_3EA6;
+procedure Proc4_3F02;
+procedure WriteStateHook(var StateFile: file);
+procedure ReadStateHook(var StateFile: file);
+
+
+type
+  TEndeform = class(TForm)
+    EndeImage: TImage;
+  private
+    { shortcut: opaque private storage; name fields as accesses are recovered. }
+    UnrecoveredState: array[0..0] of Byte;
+  published
+    procedure FormShow(Sender: TObject);
+    procedure FormHide(Sender: TObject);
+    procedure EndeImageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+    procedure EndeImageMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
+    procedure EndeImageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+    procedure FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
+  end;
+
+implementation
+
+uses AUKTION, ABRECHNE, BAUMENU, GFX, INFOBOXU, KOMPASS, LADEN, DATMENU, HIGHSCOR, WASNUN, PAUSE,
+  HELP, MONITOR, DARSTELL, SCHLUSS, GELDMENU, SEG15, UBERMENU, ANIM, EREIGN, SOUND, MAP, UEBERMAP,
+  DataVal, WinProcs, WinTypes;
+
+{$F-}
+{ ADDRESS: MAIN 0x0004347d }
+function Proc4_347D(A0, A1: Integer; A2: ShortInt): Boolean;
+type
+  TBounds347D = packed record
+    AMin, BMin, AMax, BMax: Integer;
+  end;
+  TBoundsRows347D = array[0..7] of TBounds347D;
+  PBoundsRows347D = ^TBoundsRows347D;
+begin
+  Proc4_347D := GFX.PointWithinBounds(A0, A1,
+    PBoundsRows347D(@Data1812[$A8])^[A2].AMin,
+    PBoundsRows347D(@Data1812[$A8])^[A2].BMin,
+    PBoundsRows347D(@Data1812[$A8])^[A2].AMax,
+    PBoundsRows347D(@Data1812[$A8])^[A2].BMax);
+end;
+{$F+}
+
+{ ADDRESS: MAIN 0x000434ca }
+procedure Proc4_34CA(A0: ShortInt; A1: Pointer);
+type
+  TView34CA = packed record
+    Pad: array[0..$17B] of Byte;
+    Image: TImage;
+  end;
+  PView34CA = ^TView34CA;
+  TBounds34CA = packed record
+    AMin, BMin, AMax, BMax: Integer;
+  end;
+  TBoundsRows34CA = array[0..7] of TBounds34CA;
+  PBoundsRows34CA = ^TBoundsRows34CA;
+  PPointer34CA = ^Pointer;
+var Src, Dest: Word;
+begin
+  Src := Graphics.TBitmap(PPointer34CA(@MAP.Pad6616[0])^).Canvas.Handle;
+  Dest := PView34CA(A1)^.Image.Canvas.Handle;
+  WinProcs.BitBlt(Dest,
+    PBoundsRows34CA(@Data1812[$A8])^[A0].AMin,
+    PBoundsRows34CA(@Data1812[$A8])^[A0].BMin,
+    PBoundsRows34CA(@Data1812[$A8])^[A0].AMax - PBoundsRows34CA(@Data1812[$A8])^[A0].AMin + 1,
+    PBoundsRows34CA(@Data1812[$A8])^[A0].BMax - PBoundsRows34CA(@Data1812[$A8])^[A0].BMin + 1,
+    Src,
+    PBoundsRows34CA(@Data1812[$A8])^[A0].AMin,
+    PBoundsRows34CA(@Data1812[$A8])^[A0].BMin, $00CC0020);
+end;
+
+{ ADDRESS: MAIN 0x00043588 }
+procedure Proc4_3588(A0: ShortInt; A1: string; A2: Pointer);
+type
+  TView3588 = packed record
+    Pad: array[0..$17B] of Byte;
+    Image: Pointer;
+  end;
+  PView3588 = ^TView3588;
+  TBounds3588 = packed record
+    AMin, BMin, AMax, BMax: Integer;
+  end;
+  TBoundsRows3588 = array[0..7] of TBounds3588;
+  PBoundsRows3588 = ^TBoundsRows3588;
+begin
+  GFX.DrawBitmapText(PView3588(A2)^.Image, 9,
+    PBoundsRows3588(@Data1812[$A8])^[A0].AMin + 3,
+    PBoundsRows3588(@Data1812[$A8])^[A0].BMin + 2,
+    PBoundsRows3588(@Data1812[$A8])^[A0].AMax - PBoundsRows3588(@Data1812[$A8])^[A0].AMin,
+    1, 1, A1);
+end;
+
+{ ADDRESS: MAIN 0x00043603 }
+procedure Proc4_3603(A0: ShortInt; A1: string; A2: Pointer);
+type
+  TView3603 = packed record
+    Pad: array[0..$17B] of Byte;
+    Image: Pointer;
+  end;
+  PView3603 = ^TView3603;
+  TBounds3603 = packed record
+    AMin, BMin, AMax, BMax: Integer;
+  end;
+  TBoundsRows3603 = array[0..7] of TBounds3603;
+  PBoundsRows3603 = ^TBoundsRows3603;
+begin
+  GFX.DrawBitmapText(PView3603(A2)^.Image, 9,
+    PBoundsRows3603(@Data1812[$A8])^[A0].AMin + 2,
+    PBoundsRows3603(@Data1812[$A8])^[A0].BMin + 1,
+    PBoundsRows3603(@Data1812[$A8])^[A0].AMax - PBoundsRows3603(@Data1812[$A8])^[A0].AMin,
+    1, 1, A1);
+end;
+
+{ ADDRESS: MAIN 0x0004367c }
+procedure Proc4_367C(A0: ShortInt; A1: Pointer);
+type
+  PPointer367C = ^Pointer;
+  TTexts367C = array[0..23] of string;
+  PTexts367C = ^TTexts367C;
+begin
+  Proc4_34CA(A0, @A1^);
+  case A0 of
+  6:
+    Proc4_3603(A0, PTexts367C(PPointer367C(@MAP.Pad734E[0])^)^[3], @A1^);
+  4:
+    Proc4_3603(A0, PTexts367C(PPointer367C(@MAP.Pad734E[0])^)^[4], @A1^);
+  end;
+end;
+
+{ ADDRESS: MAIN 0x000436ce }
+procedure Proc4_36CE(A0: ShortInt; A1: Pointer);
+type
+  TView36CE = packed record
+    Pad: array[0..$17B] of Byte;
+    Image: TImage;
+  end;
+  PView36CE = ^TView36CE;
+  TBounds36CE = packed record
+    AMin, BMin, AMax, BMax: Integer;
+  end;
+  TBoundsRows36CE = array[0..7] of TBounds36CE;
+  PBoundsRows36CE = ^TBoundsRows36CE;
+  TTexts36CE = array[0..23] of string;
+  PTexts36CE = ^TTexts36CE;
+  PPointer36CE = ^Pointer;
+var Src, Dest: Word;
+begin
+  Dest := PView36CE(A1)^.Image.Canvas.Handle;
+  { Native callers supply 1/4/6; other source handles are undefined. }
+  case A0 of
+  1: Src := Graphics.TBitmap(MAP.ShutdownObjects[1]).Canvas.Handle;
+  6, 4: Src := Graphics.TBitmap(PPointer36CE(@MAP.Pad6616[4])^).Canvas.Handle;
+  end;
+  WinProcs.BitBlt(Dest,
+    PBoundsRows36CE(@Data1812[$A8])^[A0].AMin,
+    PBoundsRows36CE(@Data1812[$A8])^[A0].BMin,
+    PBoundsRows36CE(@Data1812[$A8])^[A0].AMax - PBoundsRows36CE(@Data1812[$A8])^[A0].AMin + 1,
+    PBoundsRows36CE(@Data1812[$A8])^[A0].BMax - PBoundsRows36CE(@Data1812[$A8])^[A0].BMin + 1,
+    Src, 0, 0, $00CC0020);
+  case A0 of
+  6: Proc4_3588(A0, PTexts36CE(PPointer36CE(@MAP.Pad734E[0])^)^[3], @A1^);
+  4: Proc4_3588(A0, PTexts36CE(PPointer36CE(@MAP.Pad734E[0])^)^[4], @A1^);
+  end;
+end;
+
+procedure Proc4_37DD;
+begin
+end;
+
+{ ADDRESS: MAIN 0x000437dd }
+procedure TEndeform.EndeImageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+type
+  PPoint37DD = ^TPoint;
+  PReceiver37DD = ^Byte;
+begin
+  if Button = mbLeft then
+  begin
+    if Proc4_347D(X, Y, 1) then
+    begin
+      MAP.Pad6616[8] := 1;
+      Proc4_36CE(1, @PReceiver37DD(Self)^);
+      EndeImage.Refresh;
+      SOUND.Proc20_30B6(8);
+    end
+    else if Proc4_347D(X, Y, 5) then
+    begin
+      MAP.Pad6616[8] := 5;
+      Proc4_36CE(4, @PReceiver37DD(Self)^);
+      EndeImage.Refresh;
+      SOUND.Proc20_30B6(8);
+    end
+    else if Proc4_347D(X, Y, 7) then
+    begin
+      MAP.Pad6616[8] := 7;
+      Proc4_36CE(6, @PReceiver37DD(Self)^);
+      EndeImage.Refresh;
+      SOUND.Proc20_30B6(8);
+    end
+    else if Proc4_347D(X, Y, 2) then
+    begin
+      MAP.Pad6616[8] := 2;
+      WinProcs.GetCursorPos(PPoint37DD(@MAP.P6046)^);
+      PPoint37DD(@MAP.P6046)^.X := PPoint37DD(@MAP.P6046)^.X - Left;
+      PPoint37DD(@MAP.P6046)^.Y := PPoint37DD(@MAP.P6046)^.Y - Top;
+      Height := $10;
+    end;
+  end;
+end;
+
+procedure Proc4_38D4;
+begin
+end;
+
+{ ADDRESS: MAIN 0x000438d4 }
+procedure TEndeform.EndeImageMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
+type
+  PPoint38D4 = ^TPoint;
+begin
+  if (MAP.Pad6616[8] = 2) and (ssLeft in Shift) then
+  begin
+    WinProcs.GetCursorPos(PPoint38D4(@MAP.P6042)^);
+    TControl(Self).Left := Integer(GFX.MinInt32(
+      LongInt(Integer(MAP.W54FC) - TControl(Self).Width),
+      GFX.MaxInt32(0, LongInt(PPoint38D4(@MAP.P6042)^.X - PPoint38D4(@MAP.P6046)^.X))));
+    TControl(Self).Top := Integer(GFX.MinInt32(
+      LongInt(Integer(MAP.W54FE) - TControl(Self).Height),
+      GFX.MaxInt32(0, LongInt(PPoint38D4(@MAP.P6042)^.Y - PPoint38D4(@MAP.P6046)^.Y))));
+  end;
+end;
+
+procedure Proc4_395F;
+begin
+end;
+
+{ ADDRESS: MAIN 0x0004395f }
+procedure TEndeform.EndeImageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+type
+  PPointer395F = ^Pointer;
+  TRoot395F = string;
+  PRoot395F = ^TRoot395F;
+  PReceiver395F = ^Byte;
+  PHeight395F = ^Integer;
+begin
+  if Button = mbLeft then
+  begin
+    if MAP.Pad6616[8] = 1 then
+    begin
+      Proc4_367C(1, @PReceiver395F(Self)^);
+      EndeImage.Refresh;
+      SOUND.Proc20_30B6(10);
+      if Proc4_347D(X, Y, 1) then
+      begin
+        Hide;
+        Proc4_24B7;
+      end;
+    end
+    else if MAP.Pad6616[8] = 5 then
+    begin
+      Proc4_367C(4, @PReceiver395F(Self)^);
+      EndeImage.Refresh;
+      SOUND.Proc20_30B6(10);
+      if Proc4_347D(X, Y, 5) then
+      begin
+        Hide;
+        Proc4_24B7;
+      end;
+    end
+    else if MAP.Pad6616[8] = 7 then
+    begin
+      Proc4_367C(6, @PReceiver395F(Self)^);
+      EndeImage.Refresh;
+      SOUND.Proc20_30B6(10);
+      if Proc4_347D(X, Y, 7) then
+      begin
+        Hide;
+        PRec6612(Self)^.B180 := 1;
+        Application.ProcessMessages;
+        MONITOR.Proc9_2BAE(PRoot395F(@MAP.TileAnchorA[$2C])^ + 'Last.map');
+        SCHLUSS.Proc13_0F52(@Byte(PPointer395F(@MAP.Pad1751[4])^^));
+        PRec6612(Self)^.B180 := 0;
+      end;
+    end
+    else if MAP.Pad6616[8] = 2 then
+      Height := PHeight395F(@Data1812[$AE])^ + 1;
+    MAP.Pad6616[8] := 0;
+  end;
+end;
+
+{ ADDRESS: MAIN 0x00043aad }
+procedure Proc4_3AAD(A0: Pointer);
+type
+  TView3AAD = packed record
+    Pad: array[0..$17B] of Byte;
+    Image: Pointer;
+  end;
+  PView3AAD = ^TView3AAD;
+  TBounds3AAD = packed record
+    AMin, BMin, AMax, BMax: Integer;
+  end;
+  TBoundsRows3AAD = array[0..7] of TBounds3AAD;
+  PBoundsRows3AAD = ^TBoundsRows3AAD;
+  TTexts3AAD = array[0..23] of string;
+  PTexts3AAD = ^TTexts3AAD;
+  PPointer3AAD = ^Pointer;
+begin
+  Proc4_3603(6, PTexts3AAD(PPointer3AAD(@MAP.Pad734E[0])^)^[3], @A0^);
+  Proc4_3603(4, PTexts3AAD(PPointer3AAD(@MAP.Pad734E[0])^)^[4], @A0^);
+  GFX.DrawBitmapText(PView3AAD(A0)^.Image, 1,
+    PBoundsRows3AAD(@Data1812[$A8])^[2].AMin,
+    PBoundsRows3AAD(@Data1812[$A8])^[2].BMin + 1,
+    PBoundsRows3AAD(@Data1812[$A8])^[2].AMax - PBoundsRows3AAD(@Data1812[$A8])^[2].AMin,
+    1, 1, PTexts3AAD(PPointer3AAD(@MAP.Pad734E[0])^)^[1]);
+  GFX.DrawBitmapText(PView3AAD(A0)^.Image, 7,
+    PBoundsRows3AAD(@Data1812[$A8])^[3].AMin,
+    PBoundsRows3AAD(@Data1812[$A8])^[3].BMin,
+    PBoundsRows3AAD(@Data1812[$A8])^[3].AMax - PBoundsRows3AAD(@Data1812[$A8])^[3].AMin,
+    1, 1, PTexts3AAD(PPointer3AAD(@MAP.Pad734E[0])^)^[2]);
+end;
+
+procedure Proc4_3B5F;
+begin
+end;
+
+{ ADDRESS: MAIN 0x00043b5f }
+procedure TEndeform.FormShow;
+type
+  TBitmap3B5F = Graphics.TBitmap;
+  PBitmap3B5F = ^TBitmap3B5F;
+  TRoot3B5F = string;
+  PRoot3B5F = ^TRoot3B5F;
+  PSize3B5F = ^Integer;
+  PReceiver3B5F = ^Byte;
+var Src, Dest: Word;
+begin
+  Proc4_24A0;
+  DATEN.Proc2_2970(3);
+  Enabled := True;
+  Top := (Integer(MAP.W54FE) - PSize3B5F(@Data1812[$AE])^) div 2;
+  Left := (Integer(MAP.W54FC) - PSize3B5F(@Data1812[$AC])^) div 2;
+  Width := PSize3B5F(@Data1812[$AC])^ + 1;
+  Height := PSize3B5F(@Data1812[$AE])^ + 1;
+  EndeImage.Top := 0;
+  EndeImage.Left := 0;
+  EndeImage.Width := PSize3B5F(@Data1812[$AC])^ + 1;
+  EndeImage.Height := PSize3B5F(@Data1812[$AE])^ + 1;
+  PBitmap3B5F(@MAP.Pad6616[0])^ := Graphics.TBitmap.Create;
+  PBitmap3B5F(@MAP.Pad6616[0])^.LoadFromFile(PRoot3B5F(@MAP.G4F98[0])^ + 'Exitform.BMP');
+  PBitmap3B5F(@MAP.Pad6616[4])^ := Graphics.TBitmap.Create;
+  PBitmap3B5F(@MAP.Pad6616[4])^.LoadFromFile(PRoot3B5F(@MAP.G4F98[0])^ + 'BilButPr.BMP');
+  Src := PBitmap3B5F(@MAP.Pad6616[0])^.Canvas.Handle;
+  Dest := EndeImage.Canvas.Handle;
+  WinProcs.BitBlt(Dest, 0, 0, Width, Height, Src, 0, 0, $00CC0020);
+  Proc4_3AAD(@PReceiver3B5F(Self)^);
+  EndeImage.Refresh;
+end;
+
+procedure Proc4_3D05;
+begin
+end;
+
+{ ADDRESS: MAIN 0x00043d05 }
+procedure TEndeform.FormHide;
+type
+  PObject3D05 = ^TObject;
+begin
+  PObject3D05(@MAP.Pad6616[0])^.Free;
+  PObject3D05(@MAP.Pad6616[4])^.Free;
+  DATEN.Proc2_29CC;
+end;
+
+procedure Proc4_3D30;
+begin
+end;
+
+{ ADDRESS: MAIN 0x00043d30 }
+procedure TEndeform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
+type
+  PPointer3D30 = ^Pointer;
+  TRoot3D30 = string;
+  PRoot3D30 = ^TRoot3D30;
+begin
+  case Key of
+  $20, $1B:
+    if PRec6612(Self)^.B180 = 0 then
+    begin
+      Hide;
+      Proc4_24B7;
+    end;
+  $0D:
+    begin
+      Hide;
+      PRec6612(Self)^.B180 := 1;
+      Application.ProcessMessages;
+      MONITOR.Proc9_2BAE(PRoot3D30(@MAP.TileAnchorA[$2C])^ + 'Last.map');
+      SCHLUSS.Proc13_0F52(@Byte(PPointer3D30(@MAP.Pad1751[4])^^));
+      PRec6612(Self)^.B180 := 0;
+    end;
+  end;
+end;
+
+{$F-}
+{ ADDRESS: MAIN 0x00043dc4 }
+procedure Proc4_3DC4;
+{$I-}
+type
+  PLong3DC4 = ^LongInt;
+  PPointer3DC4 = ^Pointer;
+  TRoot3DC4 = string;
+  PRoot3DC4 = ^TRoot3DC4;
+  TTextTable3DC4 = array[0..23] of string;
+  PTextTable3DC4 = ^TTextTable3DC4;
+  TShortRows3DC4 = array[0..34] of string[30];
+  PShortRows3DC4 = ^TShortRows3DC4;
+var
+  F: Text;
+  I: ShortInt;
+  Reserved: Byte; { Preserve the native gap before the second counter. }
+  J: ShortInt;
+begin
+  Assign(F, PRoot3DC4(@MAP.AuktionTxt[0])^ + 'Sonstige.txt');
+  Reset(F);
+  ReadLn(F);
+  ReadLn(F, PLong3DC4(@MAP.TileAnchorB[$100])^);
+  for I := 0 to 23 do
+  begin
+    ReadLn(F);
+    ReadLn(F, PTextTable3DC4(PPointer3DC4(@MAP.Pad734E[0])^)^[I]);
+  end;
+  ReadLn(F);
+  for J := 0 to 34 do
+    ReadLn(F, PShortRows3DC4(ContextHints)^[J]);
+  Close(F);
+end;
+{$I+}
+{$F+}
+
+{ ADDRESS: MAIN 0x00043ea6 }
+procedure Proc4_3EA6;
+type
+  PPointer3EA6 = ^Pointer;
+  TText3EA6 = string;
+  PText3EA6 = ^TText3EA6;
+  TTextTable3EA6 = array[0..23] of TText3EA6;
+  PTextTable3EA6 = ^TTextTable3EA6;
+begin
+  GetMem(PPointer3EA6(@MAP.Pad734E[0])^, $1800);
+  GetMem(PPointer3EA6(@MAP.Pad734E[4])^, $100);
+  GetMem(UnresolvedBuffer, $4C8);
+  GetMem(ContextHints, $43D);
+  Proc4_3DC4;
+  PText3EA6(PPointer3EA6(@MAP.Pad734E[4])^)^ :=
+    PTextTable3EA6(PPointer3EA6(@MAP.Pad734E[0])^)^[5];
+end;
+
+{ ADDRESS: MAIN 0x00043f02 }
+procedure Proc4_3F02;
+type PPointer3F02 = ^Pointer;
+begin
+  FreeMem(UnresolvedBuffer, $4C8);
+  FreeMem(PPointer3F02(@MAP.Pad734E[0])^, $1800);
+  FreeMem(PPointer3F02(@MAP.Pad734E[4])^, $100);
+  FreeMem(ContextHints, $43D);
+end;
+
+{ ADDRESS: MAIN 0x00043f47 }
+procedure WriteStateHook;
+begin
+end;
+
+{ ADDRESS: MAIN 0x00043f4e }
+procedure ReadStateHook;
+begin
+end;
+{ Synthetic CallersInit4 reachability fragment omitted:
+  not executed at unit init. Recovered procedure bodies are kept;
+  native startup is HOLIDAY.DPR module guard/CreateForm/Run.
+  Dummy nil arguments must never run. }
+end.

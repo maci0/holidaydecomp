@@ -66,7 +66,7 @@ class OverviewInterpolationTest(unittest.TestCase):
             + "\n  private State:TOverState23;\n  public " + declarations + "\n  end;\n"
             + "\n".join(body.splitlines()[0] for body in bodies if body.startswith("function "))
             + "\n" + "\n".join(free_decls + helper_decls)
-            + "procedure InspectOwners(var A,B,C,D,E,F,G);\nvar ProbeObj:TOver23;ProbeForm:TUebersichtsmap2;\nimplementation\nuses MAP,GFX,WinProcs,DATWIN,DATEN,SOUND;\n"
+            + "procedure InspectOwners(var A,B,C,D,E,F,G);\nvar ProbeObj:TOver23;ProbeForm:TUebersichtsmap2;\nimplementation\nuses MAP,GFX,WinProcs,SCHIRM,DATEN,SOUND;\n"
             + "procedure InspectOwners(var A,B,C,D,E,F,G);begin end;\n"
             + "\n".join(header + "begin end;" for header in helper_decls) + "\n"
             + "\n".join(bodies) + "\nend.\n")
@@ -88,8 +88,8 @@ class OverviewInterpolationTest(unittest.TestCase):
         globals_.append(map_source[start:end])
         (work / "MAP.PAS").write_text("unit MAP;interface\nvar\n" + "\n".join(globals_)
                                       + "\nimplementation\nend.\n")
-        (work / "DATWIN.PAS").write_text(
-            "unit DATWIN;{$F+}interface\nuses Classes,Controls;\ntype THauptschirm=class(TObject)\n"
+        (work / 'SCHIRM.PAS').write_text(
+            "unit SCHIRM;{$F+}interface\nuses Classes,Controls;\ntype THauptschirm=class(TObject)\n"
             " procedure FormKeyDown(Sender:TObject;var Key:Word;Shift:TShiftState);end;\n"
             "implementation\nprocedure THauptschirm.FormKeyDown(Sender:TObject;var Key:Word;"
             "Shift:TShiftState);begin end;\nend.\n")

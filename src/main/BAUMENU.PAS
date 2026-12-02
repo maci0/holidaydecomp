@@ -123,7 +123,8 @@ type
 
 implementation
 
-uses DATWIN, MAP, DataVal, DATEN, GFX, DARSTELL, SOUND, WinProcs, WinTypes, BACKGROU, MMSystem;
+uses SCHIRM, MAP, DataVal, DATEN, ENDE, GFX, DARSTELL, SOUND, WinProcs, WinTypes, BACKGROU,
+  MMSystem;
 
 { ADDRESS: MAIN 0x0003015f }
 function Proc3_015F(A0, A1: Integer; A2: ShortInt; var Obj: TBuildHit3): Boolean;
@@ -1101,7 +1102,7 @@ procedure TBaumenue.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftSta
 begin
   case Key of
     $70..$7B, $31..$39, $13:
-      DATWIN.THauptschirm(@MAP.P6532^).FormKeyDown(Sender, Key, Shift);
+      SCHIRM.THauptschirm(@MAP.P6532^).FormKeyDown(Sender, Key, Shift);
     $27: begin
       MAP.B5FBE := PKeyTable3(@DataVal.Data1400[$DA])^[UnrecoveredState[$2C]];
       DATEN.Proc2_2C8B;

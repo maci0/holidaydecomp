@@ -194,7 +194,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("Proc4_07DC(A0, A1, PState2D4C(Self)^);", body)
         self.assertNotIn("SSeg", body)
         self.assertNotIn("MAP.P6532", body)
-        source = gen_tree.unit_source("DATWIN", 4, 16212, ("THauptschirm",), "static-link ownership",
+        source = gen_tree.unit_source('SCHIRM', 4, 16212, ("THauptschirm",), "static-link ownership",
                                       ["Forms", "Classes", "Controls", "ExtCtrls", "Graphics"], ["MAP"],
                                       fields={}, methods={"THauptschirm": ("FormKeyDown",)},
                                       handlers={"THauptschirm": {"FormKeyDown": "OnKeyDown"}})
@@ -389,13 +389,13 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("Height := 16;", bodies)
         self.assertIn("PTVDragStateView(Self)^.ExpandedHeight := PTVDragStateView(Self)^.WindowHeight;", bodies)
 
-    def test_global_info_click_calls_private_far_noop(self) -> None:
+    def test_global_info_click_calls_native_far_noop(self) -> None:
         declarations, bodies = gen_tree.class_block(("THauptschirm",), {},
                                                    {"THauptschirm": ("InfoboxGlobalbuttonClick",)}, {})
-        self.assertIn("procedure GlobalInfo;", declarations)
+        self.assertNotIn("procedure GlobalInfo;", declarations)
         self.assertIn("procedure InfoboxGlobalbuttonClick(Sender: TObject);", declarations)
-        self.assertIn("  GlobalInfo;", bodies)
-        self.assertIn("procedure THauptschirm.GlobalInfo;\nbegin\nend;", bodies)
+        self.assertIn("  Proc4_055F(Pointer(Self)^);", bodies)
+        self.assertNotIn("procedure THauptschirm.GlobalInfo;", bodies)
 
     def test_money_mousemove_preserves_unused_two_byte_frame(self) -> None:
         cls, method = "TGeldmenuform", "MenuImageMouseMove"

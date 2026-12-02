@@ -263,7 +263,7 @@ var
 
 implementation
 
-uses CREDIT, STATEIO, BACKGROU, DUMMY, ABRECHNE, BAUMENU, DATWIN, AUKTION, INFOBOXU, KOMPASS,
+uses CREDIT, STATEIO, BACKGROU, DUMMY, ABRECHNE, BAUMENU, SCHIRM, ENDE, AUKTION, INFOBOXU, KOMPASS,
   LADEN, DATMENU, HIGHSCOR, WASNUN, PAUSE, HELP, MONITOR, DARSTELL, GELDMENU, SEG15, ANIM, SOUND,
   BAUEN, MAP, UEBERMAP, SEG24, DataVal, OPTIONEN, WinProcs, WinTypes;
 
@@ -1170,8 +1170,8 @@ procedure RestoreInfoImageStrip;
 var Dst, Src: Word;
 begin
   Src := Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$2A])^).Canvas.Handle;
-  Dst := DATWIN.THauptschirm(MAP.P6532).InfoImage.Canvas.Handle;
-  BitBlt(Dst, Left, 0, Width, DATWIN.THauptschirm(MAP.P6532).InfoImage.Height,
+  Dst := SCHIRM.THauptschirm(MAP.P6532).InfoImage.Canvas.Handle;
+  BitBlt(Dst, Left, 0, Width, SCHIRM.THauptschirm(MAP.P6532).InfoImage.Height,
     Src, Left, 0, SRCCOPY);
 end;
 
@@ -1180,8 +1180,8 @@ procedure RestoreStatusImageStrip;
 var Dst, Src: Word;
 begin
   Src := Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$2E])^).Canvas.Handle;
-  Dst := DATWIN.THauptschirm(MAP.P6532).Statusimage.Canvas.Handle;
-  BitBlt(Dst, Left, 0, Width, DATWIN.THauptschirm(MAP.P6532).Statusimage.Height,
+  Dst := SCHIRM.THauptschirm(MAP.P6532).Statusimage.Canvas.Handle;
+  BitBlt(Dst, Left, 0, Width, SCHIRM.THauptschirm(MAP.P6532).Statusimage.Height,
     Src, Left, 0, SRCCOPY);
 end;
 
@@ -1190,23 +1190,23 @@ procedure DrawSignedInfoText;
 begin
   RestoreInfoImageStrip(0, $98);
   if S[1] = '-' then
-    DrawBitmapText(DATWIN.THauptschirm(MAP.P6532).InfoImage, $B, 4, 1, $78, 1, 2, S)
+    DrawBitmapText(SCHIRM.THauptschirm(MAP.P6532).InfoImage, $B, 4, 1, $78, 1, 2, S)
   else
-    DrawBitmapText(DATWIN.THauptschirm(MAP.P6532).InfoImage, $A, 4, 1, $78, 1, 2, S);
+    DrawBitmapText(SCHIRM.THauptschirm(MAP.P6532).InfoImage, $A, 4, 1, $78, 1, 2, S);
 end;
 
 { ADDRESS: MAIN 0x0006228d }
 procedure DrawRightInfoText;
 begin
   RestoreInfoImageStrip($190, $280);
-  DrawBitmapText(DATWIN.THauptschirm(MAP.P6532).InfoImage, $A, $1C2, 1, $B6, 1, 2, S);
+  DrawBitmapText(SCHIRM.THauptschirm(MAP.P6532).InfoImage, $A, $1C2, 1, $B6, 1, 2, S);
 end;
 
 { ADDRESS: MAIN 0x000622de }
 procedure DrawStatusText;
 begin
   RestoreStatusImageStrip(0, $DC);
-  DrawBitmapText(DATWIN.THauptschirm(MAP.P6532).Statusimage, $B, 2, 0, $C8, 1, 1, S);
+  DrawBitmapText(SCHIRM.THauptschirm(MAP.P6532).Statusimage, $B, 2, 0, $C8, 1, 1, S);
 end;
 
 { ADDRESS: MAIN 0x0006232d }
@@ -1739,7 +1739,7 @@ begin
   InitializeIsometricCoordinateGrid;
   InitializeFontResources;
   SOUND.Proc20_2F5E;
-  DATWIN.Proc4_3EA6;
+  ENDE.Proc4_3EA6;
 end;
 
 { ADDRESS: MAIN 0x000638da }
@@ -1752,7 +1752,7 @@ begin
   STATEIO.Proc0_1E9B;
   ReleaseFontResources;
   SOUND.Proc20_2577;
-  DATWIN.Proc4_3F02;
+  ENDE.Proc4_3F02;
   DUMMY.Proc0_3CEC(G6624^);
 end;
 
@@ -1780,7 +1780,7 @@ end;
 procedure ReleaseGameSession;
 begin
   DataVal.G0056 := 0;
-  DATWIN.Proc4_24A0;
+  SCHIRM.Proc4_24A0;
   TForm(PPtr6(@MAP.Pad6600[0])^).Hide;
   AUKTION.Proc5_38F8;
   BAUMENU.Proc3_3203(BAUMENU.TBuildHit3(MAP.P6516^));

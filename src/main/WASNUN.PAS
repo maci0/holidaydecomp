@@ -35,7 +35,7 @@ type
 
 implementation
 
-uses PAUSE, DATWIN, GFX, MONITOR, SOUND, MAP, DataVal, WinProcs, Dialogs, BACKGROU;
+uses PAUSE, SCHIRM, ENDE, GFX, MONITOR, SOUND, MAP, DataVal, WinProcs, Dialogs, BACKGROU;
 
 procedure Far15E7(A0, A1: Pointer; A2: Word);
 begin

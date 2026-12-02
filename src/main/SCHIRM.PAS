@@ -1,8 +1,8 @@
-unit DATWIN;
+unit Schirm;
 { Reconstructed scaffold, holiday.exe code segment 4 (16212 bytes).
-  This is unit holding TEndeform, THauptschirm; the original kept its forms inside the segment's
-  own  unit (docs/tree.md).
-  Evidence: form TEndeform (1 components), form THauptschirm (11 components).
+  This is form unit for THauptschirm; the original kept its forms inside the segment's own  unit
+  (docs/tree.md).
+  Evidence: form THauptschirm, 11 components.
   `uses` comes from this segment's relocation records, the class members
   from RTTI and form streams. Known close-handler bodies are recovered;
   other method bodies remain stubs. }
@@ -155,13 +155,13 @@ type
 
 procedure RedrawMainMap(Window: Pointer);
 procedure Proc4_04BC(A0: Pointer);
-procedure HideMainInfoBox(Sender: Pointer);
+procedure HideMainInfoBox(var Sender);
 procedure Proc4_051D(A0, A1: Pointer);
 procedure Proc4_052E(A0, A1: Pointer);
 procedure Proc4_0549(A0, A1, A2, A3: Word);
-procedure Proc4_0550(A0: Pointer);
+procedure Proc4_0550(var A0);
 procedure Proc4_0558(A0, A1, A2, A3: Word);
-procedure Proc4_055F(A0: Pointer);
+procedure Proc4_055F(var A0);
 procedure Proc4_0566(A0, A1: Pointer);
 procedure Proc4_0577(A0, A1, A2, A3: Word);
 procedure Proc4_0595(A0, A1, A2, A3: Word);
@@ -215,38 +215,9 @@ procedure Proc4_324C(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc4_3286(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc4_32C0(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc4_32FA(A0, A1, A2, A3, A4, A5, A6, A7: Word);
-procedure Proc4_34CA(A0: ShortInt; A1: Pointer);
-procedure Proc4_3588(A0: ShortInt; A1: string; A2: Pointer);
-procedure Proc4_3603(A0: ShortInt; A1: string; A2: Pointer);
-procedure Proc4_367C(A0: ShortInt; A1: Pointer);
-procedure Proc4_36CE(A0: ShortInt; A1: Pointer);
-procedure Proc4_37DD(A0, A1, A2, A3, A4, A5, A6, A7: Word);
-procedure Proc4_38D4(A0, A1, A2, A3, A4, A5, A6: Word);
-procedure Proc4_395F(A0, A1, A2, A3, A4, A5, A6, A7: Word);
-procedure Proc4_3AAD(A0: Pointer);
-procedure Proc4_3B5F(A0, A1, A2, A3: Word);
-procedure Proc4_3D05(A0, A1, A2, A3: Word);
-procedure Proc4_3D30(A0, A1, A2, A3, A4, A5, A6: Word);
-procedure Proc4_3EA6;
-procedure Proc4_3F02;
-procedure WriteStateHook(var StateFile: file);
-procedure ReadStateHook(var StateFile: file);
 
 
 type
-  TEndeform = class(TForm)
-    EndeImage: TImage;
-  private
-    { shortcut: opaque private storage; name fields as accesses are recovered. }
-    UnrecoveredState: array[0..0] of Byte;
-  published
-    procedure FormShow(Sender: TObject);
-    procedure FormHide(Sender: TObject);
-    procedure EndeImageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-    procedure EndeImageMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
-    procedure EndeImageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-    procedure FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
-  end;
   THauptschirm = class(TForm)
     Ueberschriftbild: TImage;
     ButtonImage: TImage;
@@ -262,17 +233,16 @@ type
   private
     { Observed private references; original field names and subclasses are unresolved. }
     CloseObjects: array[0..3] of TObject;
-    procedure GlobalInfo;
   private
     { shortcut: opaque private storage; name fields as accesses are recovered. }
     UnrecoveredState: array[0..875] of Byte;
   published
-    procedure InfoboxOKButtonClick;
-    procedure InfoboxInselbuttonClick;
+    procedure InfoboxOKButtonClick(Sender: TObject);
+    procedure InfoboxInselbuttonClick(Sender: TObject);
     procedure InselboxOkbuttonClick(Sender: TObject);
     procedure GlobalboxOkbuttonClick(Sender: TObject);
     procedure InfoboxGlobalbuttonClick(Sender: TObject);
-    procedure CloseButtonDblClick;
+    procedure CloseButtonDblClick(Sender: TObject);
     procedure MinimizeButtonClick(Sender: TObject);
     procedure NSScrollBildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
     procedure NSScrollbildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
@@ -301,9 +271,44 @@ type
 
 implementation
 
-uses AUKTION, ABRECHNE, BAUMENU, GFX, INFOBOXU, KOMPASS, LADEN, DATMENU, HIGHSCOR, WASNUN, PAUSE,
-  HELP, MONITOR, DARSTELL, SCHLUSS, GELDMENU, SEG15, UBERMENU, ANIM, EREIGN, SOUND, MAP, UEBERMAP,
-  DataVal, WinProcs, WinTypes;
+uses ENDE, ABRECHNE, BAUMENU, AUKTION, GFX, INFOBOXU, KOMPASS, LADEN, DATMENU, HIGHSCOR, WASNUN,
+  PAUSE, HELP, MONITOR, DARSTELL, SCHLUSS, GELDMENU, SEG15, UBERMENU, ANIM, EREIGN, SOUND, MAP,
+  UEBERMAP, DataVal, WinProcs, WinTypes;
+
+procedure TBase32C0.InitBase32C0;
+begin
+  F0 := 0;
+end;
+
+procedure TDerived32C0.Virt0;
+begin
+end;
+
+procedure TDerived32C0.Virt1(Component: Pointer);
+begin
+end;
+
+procedure TDerived32C0.Virt2;
+begin
+end;
+
+procedure TDerived32C0.Virt3;
+begin
+end;
+
+procedure TDerived32C0.Virt4;
+begin
+end;
+
+function TDerived32C0.Hit32C0(X, Y: Word; S: Pointer): Boolean;
+begin
+  Hit32C0 := False;
+end;
+
+function TDerived32C0.Release32C0(X, Y: Word; S: Pointer): Boolean;
+begin
+  Release32C0 := False;
+end;
 
 { ADDRESS: MAIN 0x00040456 }
 procedure TMainCompassToggle.Activate;
@@ -356,16 +361,34 @@ end;
 
 procedure Proc4_051D;
 begin
-  HideMainInfoBox(A1);
+  HideMainInfoBox(A1^);
+end;
+
+{ ADDRESS: MAIN 0x0004051d }
+procedure THauptschirm.InfoboxOKButtonClick(Sender: TObject);
+begin
+  HideMainInfoBox(Pointer(Self)^);
 end;
 
 procedure Proc4_052E;
 begin
-  HideMainInfoBox(A1);
-  Proc4_0550(A1);
+  HideMainInfoBox(A1^);
+  Proc4_0550(A1^);
+end;
+
+{ ADDRESS: MAIN 0x0004052e }
+procedure THauptschirm.InfoboxInselbuttonClick(Sender: TObject);
+begin
+  HideMainInfoBox(Pointer(Self)^);
+  Proc4_0550(Pointer(Self)^);
 end;
 
 procedure Proc4_0549;
+begin
+end;
+
+{ ADDRESS: MAIN 0x00040549 }
+procedure THauptschirm.InselboxOkbuttonClick(Sender: TObject);
 begin
 end;
 
@@ -380,6 +403,11 @@ procedure Proc4_0558;
 begin
 end;
 
+{ ADDRESS: MAIN 0x00040558 }
+procedure THauptschirm.GlobalboxOkbuttonClick(Sender: TObject);
+begin
+end;
+
 { ADDRESS: MAIN 0x0004055f }
 procedure Proc4_055F;
 begin
@@ -387,15 +415,34 @@ end;
 
 procedure Proc4_0566;
 begin
-  Proc4_055F(A1);
+  Proc4_055F(A1^);
+end;
+
+{ ADDRESS: MAIN 0x00040566 }
+procedure THauptschirm.InfoboxGlobalbuttonClick(Sender: TObject);
+begin
+  Proc4_055F(Pointer(Self)^);
 end;
 
 procedure Proc4_0577;
 begin
 end;
 
+{ ADDRESS: MAIN 0x00040577 }
+procedure THauptschirm.CloseButtonDblClick(Sender: TObject);
+begin
+  if PRec6612(MAP.P6612)^.B180 = 0 then
+    TForm(MAP.P6612).Show;
+end;
+
 procedure Proc4_0595;
 begin
+end;
+
+{ ADDRESS: MAIN 0x00040595 }
+procedure THauptschirm.MinimizeButtonClick(Sender: TObject);
+begin
+  Application.Minimize;
 end;
 
 { ADDRESS: MAIN 0x000405a7 }
@@ -610,6 +657,56 @@ procedure Proc4_0D92;
 begin
 end;
 
+{ ADDRESS: MAIN 0x00040d92 }
+procedure THauptschirm.NSScrollBildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+type
+  PState0D92 = ^TState4;
+  PInteger0D92 = ^Integer;
+  PLongInt0D92 = ^LongInt;
+  PPointer0D92 = ^Pointer;
+var Src, Dest: Word;
+begin
+  if Shift = [ssLeft] then
+  begin
+    if Y <= 16 then
+    begin
+      Src := Graphics.TBitmap(PPointer0D92(@MAP.Pad5FE4[$3E])^).Canvas.Handle;
+      Dest := NSScrollbild.Canvas.Handle;
+      WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, $00CC0020);
+      UnrecoveredState[$18] := 1;
+      NSScrollbild.Refresh;
+      Proc4_0CF7(-1, PState0D92(Self)^);
+      THauptschirm(MAP.P6532).AnimationsTimer.Tag := 1;
+    end
+    else if NSScrollbild.Height - 16 <= Y then
+    begin
+      Src := Graphics.TBitmap(PPointer0D92(@MAP.Pad5FE4[$42])^).Canvas.Handle;
+      Dest := NSScrollbild.Canvas.Handle;
+      WinProcs.BitBlt(Dest, 0, NSScrollbild.Height - 16, 16, 16, Src, 0, 0, $00CC0020);
+      UnrecoveredState[$19] := 1;
+      NSScrollbild.Refresh;
+      Proc4_0CF7(1, PState0D92(Self)^);
+      THauptschirm(MAP.P6532).AnimationsTimer.Tag := 4;
+    end
+    else if LongInt(Y) < Proc4_0B38(PState0D92(Self)^) then
+    begin
+      Proc4_0CF7(-16, PState0D92(Self)^);
+      THauptschirm(MAP.P6532).AnimationsTimer.Tag := 2;
+    end
+    else if LongInt(Y) > Proc4_0B38(PState0D92(Self)^) + 15 then
+    begin
+      Proc4_0CF7(16, PState0D92(Self)^);
+      THauptschirm(MAP.P6532).AnimationsTimer.Tag := 3;
+    end
+    else
+    begin
+      PInteger0D92(@UnrecoveredState[2])^ := LongInt(Y) - Proc4_0B38(PState0D92(Self)^);
+      UnrecoveredState[$15] := 1;
+      PLongInt0D92(@UnrecoveredState[$10])^ := Y - PInteger0D92(@UnrecoveredState[2])^;
+    end;
+  end;
+end;
+
 procedure Proc4_0FA2;
 var
   L: LongInt;
@@ -634,8 +731,58 @@ begin
         end;
 end;
 
+{ ADDRESS: MAIN 0x00040fa2 }
+procedure THauptschirm.NSScrollbildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
+type
+  PState0FA2 = ^TState4;
+  PInteger0FA2 = ^Integer;
+  PLongInt0FA2 = ^LongInt;
+var T: LongInt;
+begin
+  if (ssLeft in Shift) and (UnrecoveredState[$15] <> 0) and
+     (Y > 16) and (NSScrollbild.Height - 16 > Y) then
+  begin
+    T := Y - PInteger0FA2(@UnrecoveredState[2])^;
+    if T < 0 then
+      T := 0
+    else if T > NSScrollbild.Height - 14 then
+      T := NSScrollbild.Height - 14;
+    Proc4_0CF7(Integer(((T - PLongInt0FA2(@UnrecoveredState[$10])^) *
+      LongInt(PInteger0FA2(@UnrecoveredState[4])^ - PInteger0FA2(@UnrecoveredState[6])^) +
+      LongInt((NSScrollbild.Height - 47) div 2)) div LongInt(NSScrollbild.Height - 48)), PState0FA2(Self)^);
+    PLongInt0FA2(@UnrecoveredState[$10])^ := T;
+  end;
+end;
+
 procedure Proc4_10B6;
 begin
+end;
+
+{ ADDRESS: MAIN 0x000410b6 }
+procedure THauptschirm.NSScrollBildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+type
+  PPointer10B6 = ^Pointer;
+var Src, Dest: Word;
+begin
+  if UnrecoveredState[$19] <> 0 then
+  begin
+    Src := Graphics.TBitmap(PPointer10B6(@MAP.Pad5FE4[$36])^).Canvas.Handle;
+    Dest := NSScrollbild.Canvas.Handle;
+    WinProcs.BitBlt(Dest, 0, NSScrollbild.Height - 16, 16, 16,
+      Src, 0, NSScrollbild.Height - 16, $00CC0020);
+    UnrecoveredState[$19] := 0;
+    NSScrollbild.Refresh;
+  end;
+  if UnrecoveredState[$18] <> 0 then
+  begin
+    Src := Graphics.TBitmap(PPointer10B6(@MAP.Pad5FE4[$36])^).Canvas.Handle;
+    Dest := NSScrollbild.Canvas.Handle;
+    WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, $00CC0020);
+    UnrecoveredState[$18] := 0;
+    NSScrollbild.Refresh;
+  end;
+  UnrecoveredState[$15] := 0;
+  THauptschirm(MAP.P6532).AnimationsTimer.Tag := 0;
 end;
 
 { ADDRESS: MAIN 0x000411dd }
@@ -733,6 +880,55 @@ procedure Proc4_151A;
 begin
 end;
 
+{ ADDRESS: MAIN 0x0004151a }
+procedure THauptschirm.WOScrollBildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+type
+  PState151A = ^TState4;
+  PInteger151A = ^Integer;
+  PLongInt151A = ^LongInt;
+var Src, Dest: Word;
+begin
+  if Shift = [ssLeft] then
+  begin
+    if X <= 16 then
+    begin
+      Src := Graphics.TBitmap(MAP.G602A).Canvas.Handle;
+      Dest := WOScrollbild.Canvas.Handle;
+      WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, $00CC0020);
+      UnrecoveredState[$16] := 1;
+      WOScrollbild.Refresh;
+      Proc4_147F(-1, PState151A(Self)^);
+      THauptschirm(MAP.P6532).AnimationsTimer.Tag := 5;
+    end
+    else if WOScrollbild.Width - 16 <= X then
+    begin
+      Src := Graphics.TBitmap(MAP.G602E).Canvas.Handle;
+      Dest := WOScrollbild.Canvas.Handle;
+      WinProcs.BitBlt(Dest, WOScrollbild.Width - 16, 0, 16, 16, Src, 0, 0, $00CC0020);
+      UnrecoveredState[$17] := 1;
+      WOScrollbild.Refresh;
+      Proc4_147F(1, PState151A(Self)^);
+      THauptschirm(MAP.P6532).AnimationsTimer.Tag := 8;
+    end
+    else if LongInt(X) < Proc4_12C0(PState151A(Self)^) then
+    begin
+      Proc4_147F(-18, PState151A(Self)^);
+      THauptschirm(MAP.P6532).AnimationsTimer.Tag := 6;
+    end
+    else if LongInt(X) > Proc4_12C0(PState151A(Self)^) + 15 then
+    begin
+      Proc4_147F(18, PState151A(Self)^);
+      THauptschirm(MAP.P6532).AnimationsTimer.Tag := 7;
+    end
+    else
+    begin
+      PInteger151A(@UnrecoveredState[0])^ := LongInt(X) - Proc4_12C0(PState151A(Self)^);
+      UnrecoveredState[$14] := 1;
+      PLongInt151A(@UnrecoveredState[$10])^ := X - PInteger151A(@UnrecoveredState[0])^;
+    end;
+  end;
+end;
+
 procedure Proc4_172A;
 var
   L: Integer;
@@ -758,11 +954,67 @@ begin
         end;
 end;
 
+{ ADDRESS: MAIN 0x0004172a }
+procedure THauptschirm.WOScrollbildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
+type
+  PState172A = ^TState4;
+  PInteger172A = ^Integer;
+  PLongInt172A = ^LongInt;
+var T: Integer; Reserved: Word;
+begin
+  if (ssLeft in Shift) and (UnrecoveredState[$14] <> 0) and
+     (X > 16) and (WOScrollbild.Width - 16 > X) then
+  begin
+    T := X - PInteger172A(@UnrecoveredState[0])^;
+    if T < 0 then
+      T := 0
+    else if T > WOScrollbild.Width - 14 then
+      T := WOScrollbild.Width - 14;
+    Proc4_147F(Integer(((LongInt(T) - PLongInt172A(@UnrecoveredState[$10])^) *
+      LongInt(PInteger172A(@UnrecoveredState[$A])^ - PInteger172A(@UnrecoveredState[$C])^) +
+      LongInt((WOScrollbild.Width - 47) div 2)) div LongInt(WOScrollbild.Width - 48)), PState172A(Self)^);
+    PLongInt172A(@UnrecoveredState[$10])^ := T;
+  end;
+end;
+
 procedure Proc4_181F;
 begin
 end;
 
+{ ADDRESS: MAIN 0x0004181f }
+procedure THauptschirm.WOScrollBildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+type
+  PPointer181F = ^Pointer;
+var Src, Dest: Word;
+begin
+  if UnrecoveredState[$17] <> 0 then
+  begin
+    Src := Graphics.TBitmap(PPointer181F(@MAP.Pad5FE4[$3A])^).Canvas.Handle;
+    Dest := WOScrollbild.Canvas.Handle;
+    WinProcs.BitBlt(Dest, WOScrollbild.Width - 16, 0, 16, 16,
+      Src, WOScrollbild.Width - 16, 0, $00CC0020);
+    UnrecoveredState[$17] := 0;
+    WOScrollbild.Refresh;
+  end;
+  if UnrecoveredState[$16] <> 0 then
+  begin
+    Src := Graphics.TBitmap(PPointer181F(@MAP.Pad5FE4[$3A])^).Canvas.Handle;
+    Dest := WOScrollbild.Canvas.Handle;
+    WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, $00CC0020);
+    UnrecoveredState[$16] := 0;
+    WOScrollbild.Refresh;
+  end;
+  UnrecoveredState[$14] := 0;
+  THauptschirm(MAP.P6532).AnimationsTimer.Tag := 0;
+end;
+
 procedure Proc4_1946;
+begin
+  Proc2_2C20;
+end;
+
+{ ADDRESS: MAIN 0x00041946 }
+procedure THauptschirm.ButtonImageClick(Sender: TObject);
 begin
   Proc2_2C20;
 end;
@@ -771,28 +1023,167 @@ procedure Proc4_1952;
 begin
 end;
 
+{ ADDRESS: MAIN 0x00041952 }
+procedure THauptschirm.ButtonImageMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
+var Reserved: Word; { Preserve the native two-byte frame. }
+begin
+  PMouseHistory4(@MAP.Pad7044[0])^.Shift := Byte(Shift);
+  if MAP.B6054 = 0 then
+  begin
+    PMouseHistory4(@MAP.Pad7044[0])^.PrevX := PMouseHistory4(@MAP.Pad7044[0])^.X;
+    PMouseHistory4(@MAP.Pad7044[0])^.PrevY := PMouseHistory4(@MAP.Pad7044[0])^.Y;
+  end;
+  PMouseHistory4(@MAP.Pad7044[0])^.X := X;
+  PMouseHistory4(@MAP.Pad7044[0])^.Y := Y;
+  BAUMENU.Proc3_399A;
+end;
+
 procedure Proc4_1984;
 begin
+end;
+
+{ ADDRESS: MAIN 0x00041984 }
+procedure THauptschirm.HauptbildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+type
+  PState1984 = ^TState4;
+  PInteger1984 = ^Integer;
+var Cursor: TPoint;
+begin
+  if Shift = [] then UnrecoveredState[$24F] := 0
+  else UnrecoveredState[$24F] := 1;
+  PMouseHistory4(@MAP.Pad7044[0])^.X := X;
+  PMouseHistory4(@MAP.Pad7044[0])^.Y := Y;
+  if Shift = [ssLeft] then
+  begin
+    AUKTION.Proc5_3DD0;
+    case MAP.W6056 of
+      $10: Proc16_3195;
+      $16: begin
+        MAP.Pad645A[$5E] := 0;
+        Proc4_04BC(@PState1984(Self)^);
+      end;
+    end;
+  end
+  else if Shift = [ssLeft, ssDouble] then
+  begin
+    case MAP.W6056 of
+      $16: begin
+        MAP.Pad645A[$5E] := 1;
+        Proc4_04BC(@PState1984(Self)^);
+      end;
+    end;
+  end
+  else if Shift = [ssRight] then
+  begin
+    PInteger1984(@UnrecoveredState[$1A])^ := TControl(MAP.P6532).Left + Hauptbild.Left + Hauptbild.Width div 2;
+    PInteger1984(@UnrecoveredState[$1C])^ := TControl(MAP.P6532).Top + Hauptbild.Top + Hauptbild.Height div 2;
+    WinProcs.GetCursorPos(Cursor);
+    UEBERMAP.Proc23_1485(UEBERMAP.POver23(MAP.G723A)^);
+    Proc4_07DC((-PInteger1984(@UnrecoveredState[$1A])^ + Cursor.X) div 32,
+      (-PInteger1984(@UnrecoveredState[$1C])^ + Cursor.Y) div 18, PState1984(Self)^);
+    UEBERMAP.Proc23_1349(UEBERMAP.POver23(MAP.G723A)^);
+    TControl(PObj18C(MAP.G723A)^.F18C).Refresh;
+    Proc4_05A7(PState1984(Self)^);
+  end
+  else Hauptbild.Cursor := 0;
 end;
 
 procedure Proc4_1AE6;
 begin
 end;
 
+{ ADDRESS: MAIN 0x00041ae6 }
+procedure THauptschirm.HauptbildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
+type
+  PMain1AE6 = ^TState4;
+begin
+  if Byte(Shift) = 0 then
+    PMain1AE6(Self)^.B407 := 0
+  else
+    PMain1AE6(Self)^.B407 := 1;
+  PMouseHistory4(@MAP.Pad7044[0])^.Shift := Byte(Shift);
+  if MAP.B6054 = 0 then
+  begin
+    PMouseHistory4(@MAP.Pad7044[0])^.PrevX := PMouseHistory4(@MAP.Pad7044[0])^.X;
+    PMouseHistory4(@MAP.Pad7044[0])^.PrevY := PMouseHistory4(@MAP.Pad7044[0])^.Y;
+  end;
+  PMouseHistory4(@MAP.Pad7044[0])^.X := X;
+  PMouseHistory4(@MAP.Pad7044[0])^.Y := Y;
+  BAUMENU.Proc3_399A;
+end;
+
 procedure Proc4_1B31;
 begin
+end;
+
+{ ADDRESS: MAIN 0x00041b31 }
+procedure THauptschirm.HauptbildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+type
+  PState1B31 = ^TState4;
+begin
+  if Shift = [] then
+    PState1B31(Self)^.B407 := 0
+  else
+    PState1B31(Self)^.B407 := 1;
+  Hauptbild.Cursor := 0;
+  case MAP.W6056 of
+    $10: if Button = mbLeft then PlaceSelectedConstructionLine;
+    $16: if MAP.Pad645A[$5E] = 0 then HideMainInfoBox(PState1B31(Self)^);
+  end;
 end;
 
 procedure Proc4_1B8E;
 begin
 end;
 
+{ ADDRESS: MAIN 0x00041b8e }
+procedure THauptschirm.UeberschriftbildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState;
+  X, Y: Integer);
+type
+  PState1B8E = ^TState4;
+  PPoint1B8E = ^TPoint;
+begin
+  PState1B8E(Self)^.B1DA := Byte(ssDouble in Shift);
+  WinProcs.GetCursorPos(PPoint1B8E(@MAP.P6046)^);
+  PPoint1B8E(@MAP.P6046)^.X := PPoint1B8E(@MAP.P6046)^.X - TControl(MAP.P6532).Left;
+  PPoint1B8E(@MAP.P6046)^.Y := PPoint1B8E(@MAP.P6046)^.Y - TControl(MAP.P6532).Top;
+  TForm(MAP.P6532).ClientHeight := $10;
+end;
+
 procedure Proc4_1BD9;
 begin
 end;
 
+{ ADDRESS: MAIN 0x00041bd9 }
+procedure THauptschirm.UeberschriftbildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
+type
+  PPoint1BD9 = ^TPoint;
+begin
+  if ssLeft in Shift then
+  begin
+    WinProcs.GetCursorPos(PPoint1BD9(@MAP.P6042)^);
+    TControl(MAP.P6532).Left := Integer(GFX.MinInt32(
+      LongInt(Integer(MAP.W54FC) - TControl(MAP.P6532).Width),
+      GFX.MaxInt32(0, LongInt(PPoint1BD9(@MAP.P6042)^.X - PPoint1BD9(@MAP.P6046)^.X))));
+    TControl(MAP.P6532).Top := Integer(GFX.MinInt32(
+      LongInt(Integer(MAP.W54FE) - TControl(MAP.P6532).Height),
+      GFX.MaxInt32(0, LongInt(PPoint1BD9(@MAP.P6042)^.Y - PPoint1BD9(@MAP.P6046)^.Y))));
+  end;
+end;
+
 procedure Proc4_1C58;
 begin
+end;
+
+{ ADDRESS: MAIN 0x00041c58 }
+procedure THauptschirm.UeberschriftbildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState;
+  X, Y: Integer);
+type
+  PState1C58 = ^TState4;
+  PHeight1C58 = ^Integer;
+begin
+  if PState1C58(Self)^.B1DA = 0 then
+    TForm(MAP.P6532).ClientHeight := PHeight1C58(@Data1400[$17A])^;
 end;
 
 {$F-}
@@ -888,1048 +1279,6 @@ end;
 
 procedure Proc4_1E9B;
 begin
-end;
-
-procedure TBase32C0.InitBase32C0;
-begin
-  F0 := 0;
-end;
-
-procedure TDerived32C0.Virt0;
-begin
-end;
-
-procedure TDerived32C0.Virt1(Component: Pointer);
-begin
-end;
-
-procedure TDerived32C0.Virt2;
-begin
-end;
-
-procedure TDerived32C0.Virt3;
-begin
-end;
-
-procedure TDerived32C0.Virt4;
-begin
-end;
-
-function TDerived32C0.Hit32C0(X, Y: Word; S: Pointer): Boolean;
-begin
-  Hit32C0 := False;
-end;
-
-function TDerived32C0.Release32C0(X, Y: Word; S: Pointer): Boolean;
-begin
-  Release32C0 := False;
-end;
-
-{ ADDRESS: MAIN 0x000424a0 }
-procedure Proc4_24A0;
-begin
-  THauptschirm(MAP.P6532).AnimationsTimer.Enabled := False;
-end;
-
-{ ADDRESS: MAIN 0x000424b7 }
-procedure Proc4_24B7;
-begin
-  THauptschirm(MAP.P6532).AnimationsTimer.Enabled := True;
-end;
-
-{ ADDRESS: MAIN 0x00042501 }
-procedure InitializeMainWindowControls(var Window: TState4);
-type
-  PMainWindowBitmaps = ^TObj4;
-  TAssetRoot = string;
-  PAssetRoot = ^TAssetRoot;
-
-begin
-  Window.B1CC := 0;
-  Window.B1CD := 0;
-  Window.B1CE := 0;
-  Window.B1CF := 0;
-  Window.B1D0 := 0;
-  Window.B1D1 := 0;
-  TControl(@Window).Height := 0;
-  Proc4_1CE9(@Window);
-  Proc4_1DF3(@Window);
-  Proc4_1E4F(@Window);
-  Window.W408 := $F0;
-  Window.W40A := $ED;
-  Proc4_0697(Window);
-  Proc4_0B0F(0, $1DC, Window.W40A, Window);
-  Proc4_1297(0, $1E1, Window.W408, Window);
-  DATEN.RedrawModeButtons;
-  PMainWindowBitmaps(@Window)^.Obj1A8 := Graphics.TBitmap.Create;
-  PMainWindowBitmaps(@Window)^.Obj1AC := Graphics.TBitmap.Create;
-  Graphics.TBitmap(PMainWindowBitmaps(@Window)^.Obj1A8).LoadFromFile(PAssetRoot(@MAP.G4F98[0])^ + 'kompkn.bmp');
-  Graphics.TBitmap(PMainWindowBitmaps(@Window)^.Obj1AC).LoadFromFile(PAssetRoot(@MAP.G4F98[0])^ + 'kompknpr.bmp');
-  DataVal.PNativeMainCompassToggle(@Window.Pad40C[0])^.Initialize(
-    @PMainWindowBitmaps(@Window)^.Obj1A8, @PMainWindowBitmaps(@Window)^.Obj1AC, '', 0, 9, 0, 0, 16, 16);
-  SEG24.PBitmapControlCallView(@Window.Pad40C[0])^.Enable(Window.Ptr19C);
-  with TControl(Window.Ptr1A0) do
-  begin
-    Height := 16;
-    Width := 16;
-    Left := 0;
-    Top := 0;
-  end;
-  with TControl(Window.Ptr1A4) do
-  begin
-    Height := 16;
-    Width := 16;
-    Left := $270;
-    Top := 0;
-  end;
-  PMainWindowBitmaps(@Window)^.Obj1B0 := Graphics.TBitmap.Create;
-  PMainWindowBitmaps(@Window)^.Obj1B4 := Graphics.TBitmap.Create;
-  Graphics.TBitmap(PMainWindowBitmaps(@Window)^.Obj1B0).LoadFromFile(PAssetRoot(@MAP.G4F98[0])^ + 'minimize.bmp');
-  Graphics.TBitmap(PMainWindowBitmaps(@Window)^.Obj1B4).LoadFromFile(PAssetRoot(@MAP.G4F98[0])^ + 'minimizp.bmp');
-  DataVal.PNativeMainCloseButton(@Window.Pad2F1[0])^.Initialize(
-    @MAP.ShutdownObjects[0], @MAP.ShutdownObjects[1], '', 9, 0, 0, 16, 16);
-  SEG24.PBitmapControlCallView(@Window.Pad2F1[0])^.Enable(Window.Ptr1A0);
-  DataVal.PNativeMainMinimizeButton(@Window.Pad1DB[0])^.Initialize(
-    @PMainWindowBitmaps(@Window)^.Obj1B0, @PMainWindowBitmaps(@Window)^.Obj1B4, '', 9, 0, 0, 16, 16);
-  SEG24.PBitmapControlCallView(@Window.Pad1DB[0])^.Enable(Window.Ptr1A4);
-  TForm(@Window).Show;
-  TControl(@Window).Repaint;
-  THauptschirm(@Window).Hauptbild.Repaint;
-end;
-
-{ ADDRESS: MAIN 0x0004283b }
-procedure Proc4_283B(A0: Pointer);
-type PHeight283B = ^Integer;
-begin
-  Data0000_00A0[0] := 1;
-  TTimer(PTRec6532(A0)^.F190).Enabled := True;
-  TControl(A0).Height := PHeight283B(@Data1400[$17A])^;
-end;
-
-procedure Proc4_2866;
-begin
-end;
-
-procedure Proc4_28BF;
-begin
-  A0.Obj1A8.Free;
-  A0.Obj1AC.Free;
-  A0.Obj1B0.Free;
-  A0.Obj1B4.Free;
-  A1 := 2;
-end;
-
-{ ADDRESS: MAIN 0x00042909 }
-procedure WriteMainWindowState(var Stream: File; var Window: TState4);
-begin
-  {$I-}
-  BlockWrite(Stream, Window.W408, 4);
-  BlockWrite(Stream, Window.W1B8, 2);
-  BlockWrite(Stream, Window.W1BA, 2);
-  BlockWrite(Stream, Window.W1BC, 2);
-  BlockWrite(Stream, Window.W1BE, 2);
-  BlockWrite(Stream, Window.W1C0, 2);
-  BlockWrite(Stream, Window.W1C2, 2);
-  BlockWrite(Stream, Window.W1C4, 2);
-  BlockWrite(Stream, Window.W1C6, 2);
-  BlockWrite(Stream, Window.L1C8, 4);
-  BlockWrite(Stream, Window.B1CC, 1);
-  BlockWrite(Stream, Window.B1CD, 1);
-  BlockWrite(Stream, Window.B1CE, 1);
-  BlockWrite(Stream, Window.B1CF, 1);
-  BlockWrite(Stream, Window.B1D0, 1);
-  BlockWrite(Stream, Window.B1D1, 1);
-  BlockWrite(Stream, Window.L1D2, 4);
-  BlockWrite(Stream, Window.W1D6, 2);
-  BlockWrite(Stream, Window.W1D8, 2);
-  BlockWrite(Stream, Window.B1DA, 1);
-  BlockWrite(Stream, Window.B51B, 1);
-  {$I+}
-end;
-
-{ ADDRESS: MAIN 0x00042b1d }
-procedure ReadMainWindowState(var Stream: File; var Window: TState4);
-begin
-  {$I-}
-  BlockRead(Stream, Window.W408, 4);
-  BlockRead(Stream, Window.W1B8, 2);
-  BlockRead(Stream, Window.W1BA, 2);
-  BlockRead(Stream, Window.W1BC, 2);
-  BlockRead(Stream, Window.W1BE, 2);
-  BlockRead(Stream, Window.W1C0, 2);
-  BlockRead(Stream, Window.W1C2, 2);
-  BlockRead(Stream, Window.W1C4, 2);
-  BlockRead(Stream, Window.W1C6, 2);
-  BlockRead(Stream, Window.L1C8, 4);
-  BlockRead(Stream, Window.B1CC, 1);
-  BlockRead(Stream, Window.B1CD, 1);
-  BlockRead(Stream, Window.B1CE, 1);
-  BlockRead(Stream, Window.B1CF, 1);
-  BlockRead(Stream, Window.B1D0, 1);
-  BlockRead(Stream, Window.B1D1, 1);
-  BlockRead(Stream, Window.L1D2, 4);
-  BlockRead(Stream, Window.W1D6, 2);
-  BlockRead(Stream, Window.W1D8, 2);
-  BlockRead(Stream, Window.B1DA, 1);
-  BlockRead(Stream, Window.B51B, 1);
-  {$I+}
-end;
-
-procedure Proc4_3214;
-begin
-  if ToggleSelectionAtPoint(A4, A5, A6.Ptr19C, A6.Pad40C) <> 0 then
-    TControl(@Byte(A6.Ptr19C^)).Refresh;
-end;
-
-procedure Proc4_324C;
-begin
-end;
-
-procedure Proc4_3286;
-begin
-end;
-
-procedure Proc4_32C0;
-begin
-end;
-
-procedure Proc4_32FA;
-begin
-end;
-
-{$F-}
-{ ADDRESS: MAIN 0x0004347d }
-function Proc4_347D(A0, A1: Integer; A2: ShortInt): Boolean;
-type
-  TBounds347D = packed record
-    AMin, BMin, AMax, BMax: Integer;
-  end;
-  TBoundsRows347D = array[0..7] of TBounds347D;
-  PBoundsRows347D = ^TBoundsRows347D;
-begin
-  Proc4_347D := GFX.PointWithinBounds(A0, A1,
-    PBoundsRows347D(@Data1812[$A8])^[A2].AMin,
-    PBoundsRows347D(@Data1812[$A8])^[A2].BMin,
-    PBoundsRows347D(@Data1812[$A8])^[A2].AMax,
-    PBoundsRows347D(@Data1812[$A8])^[A2].BMax);
-end;
-{$F+}
-
-{ ADDRESS: MAIN 0x000434ca }
-procedure Proc4_34CA(A0: ShortInt; A1: Pointer);
-type
-  TView34CA = packed record
-    Pad: array[0..$17B] of Byte;
-    Image: TImage;
-  end;
-  PView34CA = ^TView34CA;
-  TBounds34CA = packed record
-    AMin, BMin, AMax, BMax: Integer;
-  end;
-  TBoundsRows34CA = array[0..7] of TBounds34CA;
-  PBoundsRows34CA = ^TBoundsRows34CA;
-  PPointer34CA = ^Pointer;
-var Src, Dest: Word;
-begin
-  Src := Graphics.TBitmap(PPointer34CA(@MAP.Pad6616[0])^).Canvas.Handle;
-  Dest := PView34CA(A1)^.Image.Canvas.Handle;
-  WinProcs.BitBlt(Dest,
-    PBoundsRows34CA(@Data1812[$A8])^[A0].AMin,
-    PBoundsRows34CA(@Data1812[$A8])^[A0].BMin,
-    PBoundsRows34CA(@Data1812[$A8])^[A0].AMax - PBoundsRows34CA(@Data1812[$A8])^[A0].AMin + 1,
-    PBoundsRows34CA(@Data1812[$A8])^[A0].BMax - PBoundsRows34CA(@Data1812[$A8])^[A0].BMin + 1,
-    Src,
-    PBoundsRows34CA(@Data1812[$A8])^[A0].AMin,
-    PBoundsRows34CA(@Data1812[$A8])^[A0].BMin, $00CC0020);
-end;
-
-{ ADDRESS: MAIN 0x00043588 }
-procedure Proc4_3588(A0: ShortInt; A1: string; A2: Pointer);
-type
-  TView3588 = packed record
-    Pad: array[0..$17B] of Byte;
-    Image: Pointer;
-  end;
-  PView3588 = ^TView3588;
-  TBounds3588 = packed record
-    AMin, BMin, AMax, BMax: Integer;
-  end;
-  TBoundsRows3588 = array[0..7] of TBounds3588;
-  PBoundsRows3588 = ^TBoundsRows3588;
-begin
-  GFX.DrawBitmapText(PView3588(A2)^.Image, 9,
-    PBoundsRows3588(@Data1812[$A8])^[A0].AMin + 3,
-    PBoundsRows3588(@Data1812[$A8])^[A0].BMin + 2,
-    PBoundsRows3588(@Data1812[$A8])^[A0].AMax - PBoundsRows3588(@Data1812[$A8])^[A0].AMin,
-    1, 1, A1);
-end;
-
-{ ADDRESS: MAIN 0x00043603 }
-procedure Proc4_3603(A0: ShortInt; A1: string; A2: Pointer);
-type
-  TView3603 = packed record
-    Pad: array[0..$17B] of Byte;
-    Image: Pointer;
-  end;
-  PView3603 = ^TView3603;
-  TBounds3603 = packed record
-    AMin, BMin, AMax, BMax: Integer;
-  end;
-  TBoundsRows3603 = array[0..7] of TBounds3603;
-  PBoundsRows3603 = ^TBoundsRows3603;
-begin
-  GFX.DrawBitmapText(PView3603(A2)^.Image, 9,
-    PBoundsRows3603(@Data1812[$A8])^[A0].AMin + 2,
-    PBoundsRows3603(@Data1812[$A8])^[A0].BMin + 1,
-    PBoundsRows3603(@Data1812[$A8])^[A0].AMax - PBoundsRows3603(@Data1812[$A8])^[A0].AMin,
-    1, 1, A1);
-end;
-
-{ ADDRESS: MAIN 0x0004367c }
-procedure Proc4_367C(A0: ShortInt; A1: Pointer);
-type
-  PPointer367C = ^Pointer;
-  TTexts367C = array[0..23] of string;
-  PTexts367C = ^TTexts367C;
-begin
-  Proc4_34CA(A0, @A1^);
-  case A0 of
-  6:
-    Proc4_3603(A0, PTexts367C(PPointer367C(@MAP.Pad734E[0])^)^[3], @A1^);
-  4:
-    Proc4_3603(A0, PTexts367C(PPointer367C(@MAP.Pad734E[0])^)^[4], @A1^);
-  end;
-end;
-
-{ ADDRESS: MAIN 0x000436ce }
-procedure Proc4_36CE(A0: ShortInt; A1: Pointer);
-type
-  TView36CE = packed record
-    Pad: array[0..$17B] of Byte;
-    Image: TImage;
-  end;
-  PView36CE = ^TView36CE;
-  TBounds36CE = packed record
-    AMin, BMin, AMax, BMax: Integer;
-  end;
-  TBoundsRows36CE = array[0..7] of TBounds36CE;
-  PBoundsRows36CE = ^TBoundsRows36CE;
-  TTexts36CE = array[0..23] of string;
-  PTexts36CE = ^TTexts36CE;
-  PPointer36CE = ^Pointer;
-var Src, Dest: Word;
-begin
-  Dest := PView36CE(A1)^.Image.Canvas.Handle;
-  { Native callers supply 1/4/6; other source handles are undefined. }
-  case A0 of
-  1: Src := Graphics.TBitmap(MAP.ShutdownObjects[1]).Canvas.Handle;
-  6, 4: Src := Graphics.TBitmap(PPointer36CE(@MAP.Pad6616[4])^).Canvas.Handle;
-  end;
-  WinProcs.BitBlt(Dest,
-    PBoundsRows36CE(@Data1812[$A8])^[A0].AMin,
-    PBoundsRows36CE(@Data1812[$A8])^[A0].BMin,
-    PBoundsRows36CE(@Data1812[$A8])^[A0].AMax - PBoundsRows36CE(@Data1812[$A8])^[A0].AMin + 1,
-    PBoundsRows36CE(@Data1812[$A8])^[A0].BMax - PBoundsRows36CE(@Data1812[$A8])^[A0].BMin + 1,
-    Src, 0, 0, $00CC0020);
-  case A0 of
-  6: Proc4_3588(A0, PTexts36CE(PPointer36CE(@MAP.Pad734E[0])^)^[3], @A1^);
-  4: Proc4_3588(A0, PTexts36CE(PPointer36CE(@MAP.Pad734E[0])^)^[4], @A1^);
-  end;
-end;
-
-procedure Proc4_37DD;
-begin
-end;
-
-procedure Proc4_38D4;
-begin
-end;
-
-procedure Proc4_395F;
-begin
-end;
-
-{ ADDRESS: MAIN 0x00043aad }
-procedure Proc4_3AAD(A0: Pointer);
-type
-  TView3AAD = packed record
-    Pad: array[0..$17B] of Byte;
-    Image: Pointer;
-  end;
-  PView3AAD = ^TView3AAD;
-  TBounds3AAD = packed record
-    AMin, BMin, AMax, BMax: Integer;
-  end;
-  TBoundsRows3AAD = array[0..7] of TBounds3AAD;
-  PBoundsRows3AAD = ^TBoundsRows3AAD;
-  TTexts3AAD = array[0..23] of string;
-  PTexts3AAD = ^TTexts3AAD;
-  PPointer3AAD = ^Pointer;
-begin
-  Proc4_3603(6, PTexts3AAD(PPointer3AAD(@MAP.Pad734E[0])^)^[3], @A0^);
-  Proc4_3603(4, PTexts3AAD(PPointer3AAD(@MAP.Pad734E[0])^)^[4], @A0^);
-  GFX.DrawBitmapText(PView3AAD(A0)^.Image, 1,
-    PBoundsRows3AAD(@Data1812[$A8])^[2].AMin,
-    PBoundsRows3AAD(@Data1812[$A8])^[2].BMin + 1,
-    PBoundsRows3AAD(@Data1812[$A8])^[2].AMax - PBoundsRows3AAD(@Data1812[$A8])^[2].AMin,
-    1, 1, PTexts3AAD(PPointer3AAD(@MAP.Pad734E[0])^)^[1]);
-  GFX.DrawBitmapText(PView3AAD(A0)^.Image, 7,
-    PBoundsRows3AAD(@Data1812[$A8])^[3].AMin,
-    PBoundsRows3AAD(@Data1812[$A8])^[3].BMin,
-    PBoundsRows3AAD(@Data1812[$A8])^[3].AMax - PBoundsRows3AAD(@Data1812[$A8])^[3].AMin,
-    1, 1, PTexts3AAD(PPointer3AAD(@MAP.Pad734E[0])^)^[2]);
-end;
-
-procedure Proc4_3B5F;
-begin
-end;
-
-procedure Proc4_3D05;
-begin
-end;
-
-procedure Proc4_3D30;
-begin
-end;
-
-{$F-}
-{ ADDRESS: MAIN 0x00043dc4 }
-procedure Proc4_3DC4;
-{$I-}
-type
-  PLong3DC4 = ^LongInt;
-  PPointer3DC4 = ^Pointer;
-  TRoot3DC4 = string;
-  PRoot3DC4 = ^TRoot3DC4;
-  TTextTable3DC4 = array[0..23] of string;
-  PTextTable3DC4 = ^TTextTable3DC4;
-  TShortRows3DC4 = array[0..34] of string[30];
-  PShortRows3DC4 = ^TShortRows3DC4;
-var
-  F: Text;
-  I: ShortInt;
-  Reserved: Byte; { Preserve the native gap before the second counter. }
-  J: ShortInt;
-begin
-  Assign(F, PRoot3DC4(@MAP.AuktionTxt[0])^ + 'Sonstige.txt');
-  Reset(F);
-  ReadLn(F);
-  ReadLn(F, PLong3DC4(@MAP.TileAnchorB[$100])^);
-  for I := 0 to 23 do
-  begin
-    ReadLn(F);
-    ReadLn(F, PTextTable3DC4(PPointer3DC4(@MAP.Pad734E[0])^)^[I]);
-  end;
-  ReadLn(F);
-  for J := 0 to 34 do
-    ReadLn(F, PShortRows3DC4(ContextHints)^[J]);
-  Close(F);
-end;
-{$I+}
-{$F+}
-
-{ ADDRESS: MAIN 0x00043ea6 }
-procedure Proc4_3EA6;
-type
-  PPointer3EA6 = ^Pointer;
-  TText3EA6 = string;
-  PText3EA6 = ^TText3EA6;
-  TTextTable3EA6 = array[0..23] of TText3EA6;
-  PTextTable3EA6 = ^TTextTable3EA6;
-begin
-  GetMem(PPointer3EA6(@MAP.Pad734E[0])^, $1800);
-  GetMem(PPointer3EA6(@MAP.Pad734E[4])^, $100);
-  GetMem(UnresolvedBuffer, $4C8);
-  GetMem(ContextHints, $43D);
-  Proc4_3DC4;
-  PText3EA6(PPointer3EA6(@MAP.Pad734E[4])^)^ :=
-    PTextTable3EA6(PPointer3EA6(@MAP.Pad734E[0])^)^[5];
-end;
-
-{ ADDRESS: MAIN 0x00043f02 }
-procedure Proc4_3F02;
-type PPointer3F02 = ^Pointer;
-begin
-  FreeMem(UnresolvedBuffer, $4C8);
-  FreeMem(PPointer3F02(@MAP.Pad734E[0])^, $1800);
-  FreeMem(PPointer3F02(@MAP.Pad734E[4])^, $100);
-  FreeMem(ContextHints, $43D);
-end;
-
-{ ADDRESS: MAIN 0x00043f47 }
-procedure WriteStateHook;
-begin
-end;
-
-{ ADDRESS: MAIN 0x00043f4e }
-procedure ReadStateHook;
-begin
-end;
-
-{ ADDRESS: MAIN 0x00043b5f }
-procedure TEndeform.FormShow;
-type
-  TBitmap3B5F = Graphics.TBitmap;
-  PBitmap3B5F = ^TBitmap3B5F;
-  TRoot3B5F = string;
-  PRoot3B5F = ^TRoot3B5F;
-  PSize3B5F = ^Integer;
-  PReceiver3B5F = ^Byte;
-var Src, Dest: Word;
-begin
-  Proc4_24A0;
-  DATEN.Proc2_2970(3);
-  Enabled := True;
-  Top := (Integer(MAP.W54FE) - PSize3B5F(@Data1812[$AE])^) div 2;
-  Left := (Integer(MAP.W54FC) - PSize3B5F(@Data1812[$AC])^) div 2;
-  Width := PSize3B5F(@Data1812[$AC])^ + 1;
-  Height := PSize3B5F(@Data1812[$AE])^ + 1;
-  EndeImage.Top := 0;
-  EndeImage.Left := 0;
-  EndeImage.Width := PSize3B5F(@Data1812[$AC])^ + 1;
-  EndeImage.Height := PSize3B5F(@Data1812[$AE])^ + 1;
-  PBitmap3B5F(@MAP.Pad6616[0])^ := Graphics.TBitmap.Create;
-  PBitmap3B5F(@MAP.Pad6616[0])^.LoadFromFile(PRoot3B5F(@MAP.G4F98[0])^ + 'Exitform.BMP');
-  PBitmap3B5F(@MAP.Pad6616[4])^ := Graphics.TBitmap.Create;
-  PBitmap3B5F(@MAP.Pad6616[4])^.LoadFromFile(PRoot3B5F(@MAP.G4F98[0])^ + 'BilButPr.BMP');
-  Src := PBitmap3B5F(@MAP.Pad6616[0])^.Canvas.Handle;
-  Dest := EndeImage.Canvas.Handle;
-  WinProcs.BitBlt(Dest, 0, 0, Width, Height, Src, 0, 0, $00CC0020);
-  Proc4_3AAD(@PReceiver3B5F(Self)^);
-  EndeImage.Refresh;
-end;
-
-{ ADDRESS: MAIN 0x00043d05 }
-procedure TEndeform.FormHide;
-type
-  PObject3D05 = ^TObject;
-begin
-  PObject3D05(@MAP.Pad6616[0])^.Free;
-  PObject3D05(@MAP.Pad6616[4])^.Free;
-  DATEN.Proc2_29CC;
-end;
-
-{ ADDRESS: MAIN 0x000437dd }
-procedure TEndeform.EndeImageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-type
-  PPoint37DD = ^TPoint;
-  PReceiver37DD = ^Byte;
-begin
-  if Button = mbLeft then
-  begin
-    if Proc4_347D(X, Y, 1) then
-    begin
-      MAP.Pad6616[8] := 1;
-      Proc4_36CE(1, @PReceiver37DD(Self)^);
-      EndeImage.Refresh;
-      SOUND.Proc20_30B6(8);
-    end
-    else if Proc4_347D(X, Y, 5) then
-    begin
-      MAP.Pad6616[8] := 5;
-      Proc4_36CE(4, @PReceiver37DD(Self)^);
-      EndeImage.Refresh;
-      SOUND.Proc20_30B6(8);
-    end
-    else if Proc4_347D(X, Y, 7) then
-    begin
-      MAP.Pad6616[8] := 7;
-      Proc4_36CE(6, @PReceiver37DD(Self)^);
-      EndeImage.Refresh;
-      SOUND.Proc20_30B6(8);
-    end
-    else if Proc4_347D(X, Y, 2) then
-    begin
-      MAP.Pad6616[8] := 2;
-      WinProcs.GetCursorPos(PPoint37DD(@MAP.P6046)^);
-      PPoint37DD(@MAP.P6046)^.X := PPoint37DD(@MAP.P6046)^.X - Left;
-      PPoint37DD(@MAP.P6046)^.Y := PPoint37DD(@MAP.P6046)^.Y - Top;
-      Height := $10;
-    end;
-  end;
-end;
-
-{ ADDRESS: MAIN 0x000438d4 }
-procedure TEndeform.EndeImageMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
-type
-  PPoint38D4 = ^TPoint;
-begin
-  if (MAP.Pad6616[8] = 2) and (ssLeft in Shift) then
-  begin
-    WinProcs.GetCursorPos(PPoint38D4(@MAP.P6042)^);
-    TControl(Self).Left := Integer(GFX.MinInt32(
-      LongInt(Integer(MAP.W54FC) - TControl(Self).Width),
-      GFX.MaxInt32(0, LongInt(PPoint38D4(@MAP.P6042)^.X - PPoint38D4(@MAP.P6046)^.X))));
-    TControl(Self).Top := Integer(GFX.MinInt32(
-      LongInt(Integer(MAP.W54FE) - TControl(Self).Height),
-      GFX.MaxInt32(0, LongInt(PPoint38D4(@MAP.P6042)^.Y - PPoint38D4(@MAP.P6046)^.Y))));
-  end;
-end;
-
-{ ADDRESS: MAIN 0x0004395f }
-procedure TEndeform.EndeImageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-type
-  PPointer395F = ^Pointer;
-  TRoot395F = string;
-  PRoot395F = ^TRoot395F;
-  PReceiver395F = ^Byte;
-  PHeight395F = ^Integer;
-begin
-  if Button = mbLeft then
-  begin
-    if MAP.Pad6616[8] = 1 then
-    begin
-      Proc4_367C(1, @PReceiver395F(Self)^);
-      EndeImage.Refresh;
-      SOUND.Proc20_30B6(10);
-      if Proc4_347D(X, Y, 1) then
-      begin
-        Hide;
-        Proc4_24B7;
-      end;
-    end
-    else if MAP.Pad6616[8] = 5 then
-    begin
-      Proc4_367C(4, @PReceiver395F(Self)^);
-      EndeImage.Refresh;
-      SOUND.Proc20_30B6(10);
-      if Proc4_347D(X, Y, 5) then
-      begin
-        Hide;
-        Proc4_24B7;
-      end;
-    end
-    else if MAP.Pad6616[8] = 7 then
-    begin
-      Proc4_367C(6, @PReceiver395F(Self)^);
-      EndeImage.Refresh;
-      SOUND.Proc20_30B6(10);
-      if Proc4_347D(X, Y, 7) then
-      begin
-        Hide;
-        PRec6612(Self)^.B180 := 1;
-        Application.ProcessMessages;
-        MONITOR.Proc9_2BAE(PRoot395F(@MAP.TileAnchorA[$2C])^ + 'Last.map');
-        SCHLUSS.Proc13_0F52(@Byte(PPointer395F(@MAP.Pad1751[4])^^));
-        PRec6612(Self)^.B180 := 0;
-      end;
-    end
-    else if MAP.Pad6616[8] = 2 then
-      Height := PHeight395F(@Data1812[$AE])^ + 1;
-    MAP.Pad6616[8] := 0;
-  end;
-end;
-
-{ ADDRESS: MAIN 0x00043d30 }
-procedure TEndeform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
-type
-  PPointer3D30 = ^Pointer;
-  TRoot3D30 = string;
-  PRoot3D30 = ^TRoot3D30;
-begin
-  case Key of
-  $20, $1B:
-    if PRec6612(Self)^.B180 = 0 then
-    begin
-      Hide;
-      Proc4_24B7;
-    end;
-  $0D:
-    begin
-      Hide;
-      PRec6612(Self)^.B180 := 1;
-      Application.ProcessMessages;
-      MONITOR.Proc9_2BAE(PRoot3D30(@MAP.TileAnchorA[$2C])^ + 'Last.map');
-      SCHLUSS.Proc13_0F52(@Byte(PPointer3D30(@MAP.Pad1751[4])^^));
-      PRec6612(Self)^.B180 := 0;
-    end;
-  end;
-end;
-
-{ ADDRESS: MAIN 0x0004051d }
-procedure THauptschirm.InfoboxOKButtonClick;
-begin
-  HideMainInfoBox(Self);
-end;
-
-{ ADDRESS: MAIN 0x0004052e }
-procedure THauptschirm.InfoboxInselbuttonClick;
-begin
-  HideMainInfoBox(Self);
-  Proc4_0550(Self);
-end;
-
-{ ADDRESS: MAIN 0x00040549 }
-procedure THauptschirm.InselboxOkbuttonClick(Sender: TObject);
-begin
-end;
-
-{ ADDRESS: MAIN 0x00040558 }
-procedure THauptschirm.GlobalboxOkbuttonClick(Sender: TObject);
-begin
-end;
-
-{ ADDRESS: MAIN 0x00040566 }
-procedure THauptschirm.InfoboxGlobalbuttonClick(Sender: TObject);
-begin
-  GlobalInfo;
-end;
-
-{ ADDRESS: MAIN 0x00040577 }
-procedure THauptschirm.CloseButtonDblClick;
-begin
-  if PRec6612(MAP.P6612)^.B180 = 0 then
-    UEBERMAP.Far56E1(MAP.P6612);
-end;
-
-{ ADDRESS: MAIN 0x00040595 }
-procedure THauptschirm.MinimizeButtonClick(Sender: TObject);
-begin
-  Application.Minimize;
-end;
-
-{ ADDRESS: MAIN 0x00040d92 }
-procedure THauptschirm.NSScrollBildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-type
-  PState0D92 = ^TState4;
-  PInteger0D92 = ^Integer;
-  PLongInt0D92 = ^LongInt;
-  PPointer0D92 = ^Pointer;
-var Src, Dest: Word;
-begin
-  if Shift = [ssLeft] then
-  begin
-    if Y <= 16 then
-    begin
-      Src := Graphics.TBitmap(PPointer0D92(@MAP.Pad5FE4[$3E])^).Canvas.Handle;
-      Dest := NSScrollbild.Canvas.Handle;
-      WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, $00CC0020);
-      UnrecoveredState[$18] := 1;
-      NSScrollbild.Refresh;
-      Proc4_0CF7(-1, PState0D92(Self)^);
-      THauptschirm(MAP.P6532).AnimationsTimer.Tag := 1;
-    end
-    else if NSScrollbild.Height - 16 <= Y then
-    begin
-      Src := Graphics.TBitmap(PPointer0D92(@MAP.Pad5FE4[$42])^).Canvas.Handle;
-      Dest := NSScrollbild.Canvas.Handle;
-      WinProcs.BitBlt(Dest, 0, NSScrollbild.Height - 16, 16, 16, Src, 0, 0, $00CC0020);
-      UnrecoveredState[$19] := 1;
-      NSScrollbild.Refresh;
-      Proc4_0CF7(1, PState0D92(Self)^);
-      THauptschirm(MAP.P6532).AnimationsTimer.Tag := 4;
-    end
-    else if LongInt(Y) < Proc4_0B38(PState0D92(Self)^) then
-    begin
-      Proc4_0CF7(-16, PState0D92(Self)^);
-      THauptschirm(MAP.P6532).AnimationsTimer.Tag := 2;
-    end
-    else if LongInt(Y) > Proc4_0B38(PState0D92(Self)^) + 15 then
-    begin
-      Proc4_0CF7(16, PState0D92(Self)^);
-      THauptschirm(MAP.P6532).AnimationsTimer.Tag := 3;
-    end
-    else
-    begin
-      PInteger0D92(@UnrecoveredState[2])^ := LongInt(Y) - Proc4_0B38(PState0D92(Self)^);
-      UnrecoveredState[$15] := 1;
-      PLongInt0D92(@UnrecoveredState[$10])^ := Y - PInteger0D92(@UnrecoveredState[2])^;
-    end;
-  end;
-end;
-
-{ ADDRESS: MAIN 0x00040fa2 }
-procedure THauptschirm.NSScrollbildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
-type
-  PState0FA2 = ^TState4;
-  PInteger0FA2 = ^Integer;
-  PLongInt0FA2 = ^LongInt;
-var T: LongInt;
-begin
-  if (ssLeft in Shift) and (UnrecoveredState[$15] <> 0) and
-     (Y > 16) and (NSScrollbild.Height - 16 > Y) then
-  begin
-    T := Y - PInteger0FA2(@UnrecoveredState[2])^;
-    if T < 0 then
-      T := 0
-    else if T > NSScrollbild.Height - 14 then
-      T := NSScrollbild.Height - 14;
-    Proc4_0CF7(Integer(((T - PLongInt0FA2(@UnrecoveredState[$10])^) *
-      LongInt(PInteger0FA2(@UnrecoveredState[4])^ - PInteger0FA2(@UnrecoveredState[6])^) +
-      LongInt((NSScrollbild.Height - 47) div 2)) div LongInt(NSScrollbild.Height - 48)), PState0FA2(Self)^);
-    PLongInt0FA2(@UnrecoveredState[$10])^ := T;
-  end;
-end;
-
-{ ADDRESS: MAIN 0x000410b6 }
-procedure THauptschirm.NSScrollBildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-type
-  PPointer10B6 = ^Pointer;
-var Src, Dest: Word;
-begin
-  if UnrecoveredState[$19] <> 0 then
-  begin
-    Src := Graphics.TBitmap(PPointer10B6(@MAP.Pad5FE4[$36])^).Canvas.Handle;
-    Dest := NSScrollbild.Canvas.Handle;
-    WinProcs.BitBlt(Dest, 0, NSScrollbild.Height - 16, 16, 16,
-      Src, 0, NSScrollbild.Height - 16, $00CC0020);
-    UnrecoveredState[$19] := 0;
-    NSScrollbild.Refresh;
-  end;
-  if UnrecoveredState[$18] <> 0 then
-  begin
-    Src := Graphics.TBitmap(PPointer10B6(@MAP.Pad5FE4[$36])^).Canvas.Handle;
-    Dest := NSScrollbild.Canvas.Handle;
-    WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, $00CC0020);
-    UnrecoveredState[$18] := 0;
-    NSScrollbild.Refresh;
-  end;
-  UnrecoveredState[$15] := 0;
-  THauptschirm(MAP.P6532).AnimationsTimer.Tag := 0;
-end;
-
-{ ADDRESS: MAIN 0x0004151a }
-procedure THauptschirm.WOScrollBildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-type
-  PState151A = ^TState4;
-  PInteger151A = ^Integer;
-  PLongInt151A = ^LongInt;
-var Src, Dest: Word;
-begin
-  if Shift = [ssLeft] then
-  begin
-    if X <= 16 then
-    begin
-      Src := Graphics.TBitmap(MAP.G602A).Canvas.Handle;
-      Dest := WOScrollbild.Canvas.Handle;
-      WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, $00CC0020);
-      UnrecoveredState[$16] := 1;
-      WOScrollbild.Refresh;
-      Proc4_147F(-1, PState151A(Self)^);
-      THauptschirm(MAP.P6532).AnimationsTimer.Tag := 5;
-    end
-    else if WOScrollbild.Width - 16 <= X then
-    begin
-      Src := Graphics.TBitmap(MAP.G602E).Canvas.Handle;
-      Dest := WOScrollbild.Canvas.Handle;
-      WinProcs.BitBlt(Dest, WOScrollbild.Width - 16, 0, 16, 16, Src, 0, 0, $00CC0020);
-      UnrecoveredState[$17] := 1;
-      WOScrollbild.Refresh;
-      Proc4_147F(1, PState151A(Self)^);
-      THauptschirm(MAP.P6532).AnimationsTimer.Tag := 8;
-    end
-    else if LongInt(X) < Proc4_12C0(PState151A(Self)^) then
-    begin
-      Proc4_147F(-18, PState151A(Self)^);
-      THauptschirm(MAP.P6532).AnimationsTimer.Tag := 6;
-    end
-    else if LongInt(X) > Proc4_12C0(PState151A(Self)^) + 15 then
-    begin
-      Proc4_147F(18, PState151A(Self)^);
-      THauptschirm(MAP.P6532).AnimationsTimer.Tag := 7;
-    end
-    else
-    begin
-      PInteger151A(@UnrecoveredState[0])^ := LongInt(X) - Proc4_12C0(PState151A(Self)^);
-      UnrecoveredState[$14] := 1;
-      PLongInt151A(@UnrecoveredState[$10])^ := X - PInteger151A(@UnrecoveredState[0])^;
-    end;
-  end;
-end;
-
-{ ADDRESS: MAIN 0x0004172a }
-procedure THauptschirm.WOScrollbildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
-type
-  PState172A = ^TState4;
-  PInteger172A = ^Integer;
-  PLongInt172A = ^LongInt;
-var T: Integer; Reserved: Word;
-begin
-  if (ssLeft in Shift) and (UnrecoveredState[$14] <> 0) and
-     (X > 16) and (WOScrollbild.Width - 16 > X) then
-  begin
-    T := X - PInteger172A(@UnrecoveredState[0])^;
-    if T < 0 then
-      T := 0
-    else if T > WOScrollbild.Width - 14 then
-      T := WOScrollbild.Width - 14;
-    Proc4_147F(Integer(((LongInt(T) - PLongInt172A(@UnrecoveredState[$10])^) *
-      LongInt(PInteger172A(@UnrecoveredState[$A])^ - PInteger172A(@UnrecoveredState[$C])^) +
-      LongInt((WOScrollbild.Width - 47) div 2)) div LongInt(WOScrollbild.Width - 48)), PState172A(Self)^);
-    PLongInt172A(@UnrecoveredState[$10])^ := T;
-  end;
-end;
-
-{ ADDRESS: MAIN 0x0004181f }
-procedure THauptschirm.WOScrollBildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-type
-  PPointer181F = ^Pointer;
-var Src, Dest: Word;
-begin
-  if UnrecoveredState[$17] <> 0 then
-  begin
-    Src := Graphics.TBitmap(PPointer181F(@MAP.Pad5FE4[$3A])^).Canvas.Handle;
-    Dest := WOScrollbild.Canvas.Handle;
-    WinProcs.BitBlt(Dest, WOScrollbild.Width - 16, 0, 16, 16,
-      Src, WOScrollbild.Width - 16, 0, $00CC0020);
-    UnrecoveredState[$17] := 0;
-    WOScrollbild.Refresh;
-  end;
-  if UnrecoveredState[$16] <> 0 then
-  begin
-    Src := Graphics.TBitmap(PPointer181F(@MAP.Pad5FE4[$3A])^).Canvas.Handle;
-    Dest := WOScrollbild.Canvas.Handle;
-    WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, $00CC0020);
-    UnrecoveredState[$16] := 0;
-    WOScrollbild.Refresh;
-  end;
-  UnrecoveredState[$14] := 0;
-  THauptschirm(MAP.P6532).AnimationsTimer.Tag := 0;
-end;
-
-{ ADDRESS: MAIN 0x00041946 }
-procedure THauptschirm.ButtonImageClick(Sender: TObject);
-begin
-  Proc2_2C20;
-end;
-
-{ ADDRESS: MAIN 0x00041952 }
-procedure THauptschirm.ButtonImageMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
-var Reserved: Word; { Preserve the native two-byte frame. }
-begin
-  PMouseHistory4(@MAP.Pad7044[0])^.Shift := Byte(Shift);
-  if MAP.B6054 = 0 then
-  begin
-    PMouseHistory4(@MAP.Pad7044[0])^.PrevX := PMouseHistory4(@MAP.Pad7044[0])^.X;
-    PMouseHistory4(@MAP.Pad7044[0])^.PrevY := PMouseHistory4(@MAP.Pad7044[0])^.Y;
-  end;
-  PMouseHistory4(@MAP.Pad7044[0])^.X := X;
-  PMouseHistory4(@MAP.Pad7044[0])^.Y := Y;
-  BAUMENU.Proc3_399A;
-end;
-
-{ ADDRESS: MAIN 0x00041984 }
-procedure THauptschirm.HauptbildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-type
-  PState1984 = ^TState4;
-  PInteger1984 = ^Integer;
-var Cursor: TPoint;
-begin
-  if Shift = [] then UnrecoveredState[$24F] := 0
-  else UnrecoveredState[$24F] := 1;
-  PMouseHistory4(@MAP.Pad7044[0])^.X := X;
-  PMouseHistory4(@MAP.Pad7044[0])^.Y := Y;
-  if Shift = [ssLeft] then
-  begin
-    AUKTION.Proc5_3DD0;
-    case MAP.W6056 of
-      $10: Proc16_3195;
-      $16: begin
-        MAP.Pad645A[$5E] := 0;
-        Proc4_04BC(@PState1984(Self)^);
-      end;
-    end;
-  end
-  else if Shift = [ssLeft, ssDouble] then
-  begin
-    case MAP.W6056 of
-      $16: begin
-        MAP.Pad645A[$5E] := 1;
-        Proc4_04BC(@PState1984(Self)^);
-      end;
-    end;
-  end
-  else if Shift = [ssRight] then
-  begin
-    PInteger1984(@UnrecoveredState[$1A])^ := TControl(MAP.P6532).Left + Hauptbild.Left + Hauptbild.Width div 2;
-    PInteger1984(@UnrecoveredState[$1C])^ := TControl(MAP.P6532).Top + Hauptbild.Top + Hauptbild.Height div 2;
-    WinProcs.GetCursorPos(Cursor);
-    UEBERMAP.Proc23_1485(UEBERMAP.POver23(MAP.G723A)^);
-    Proc4_07DC((-PInteger1984(@UnrecoveredState[$1A])^ + Cursor.X) div 32,
-      (-PInteger1984(@UnrecoveredState[$1C])^ + Cursor.Y) div 18, PState1984(Self)^);
-    UEBERMAP.Proc23_1349(UEBERMAP.POver23(MAP.G723A)^);
-    TControl(PObj18C(MAP.G723A)^.F18C).Refresh;
-    Proc4_05A7(PState1984(Self)^);
-  end
-  else Hauptbild.Cursor := 0;
-end;
-
-{ ADDRESS: MAIN 0x00041ae6 }
-procedure THauptschirm.HauptbildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
-type
-  PMain1AE6 = ^TState4;
-begin
-  if Byte(Shift) = 0 then
-    PMain1AE6(Self)^.B407 := 0
-  else
-    PMain1AE6(Self)^.B407 := 1;
-  PMouseHistory4(@MAP.Pad7044[0])^.Shift := Byte(Shift);
-  if MAP.B6054 = 0 then
-  begin
-    PMouseHistory4(@MAP.Pad7044[0])^.PrevX := PMouseHistory4(@MAP.Pad7044[0])^.X;
-    PMouseHistory4(@MAP.Pad7044[0])^.PrevY := PMouseHistory4(@MAP.Pad7044[0])^.Y;
-  end;
-  PMouseHistory4(@MAP.Pad7044[0])^.X := X;
-  PMouseHistory4(@MAP.Pad7044[0])^.Y := Y;
-  BAUMENU.Proc3_399A;
-end;
-
-{ ADDRESS: MAIN 0x00041b31 }
-procedure THauptschirm.HauptbildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-type
-  PState1B31 = ^TState4;
-begin
-  if Shift = [] then
-    PState1B31(Self)^.B407 := 0
-  else
-    PState1B31(Self)^.B407 := 1;
-  Hauptbild.Cursor := 0;
-  case MAP.W6056 of
-    $10: if Button = mbLeft then PlaceSelectedConstructionLine;
-    $16: if MAP.Pad645A[$5E] = 0 then HideMainInfoBox(@PState1B31(Self)^);
-  end;
-end;
-
-{ ADDRESS: MAIN 0x00041b8e }
-procedure THauptschirm.UeberschriftbildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState;
-  X, Y: Integer);
-type
-  PState1B8E = ^TState4;
-  PPoint1B8E = ^TPoint;
-begin
-  PState1B8E(Self)^.B1DA := Byte(ssDouble in Shift);
-  WinProcs.GetCursorPos(PPoint1B8E(@MAP.P6046)^);
-  PPoint1B8E(@MAP.P6046)^.X := PPoint1B8E(@MAP.P6046)^.X - TControl(MAP.P6532).Left;
-  PPoint1B8E(@MAP.P6046)^.Y := PPoint1B8E(@MAP.P6046)^.Y - TControl(MAP.P6532).Top;
-  TForm(MAP.P6532).ClientHeight := $10;
-end;
-
-{ ADDRESS: MAIN 0x00041bd9 }
-procedure THauptschirm.UeberschriftbildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
-type
-  PPoint1BD9 = ^TPoint;
-begin
-  if ssLeft in Shift then
-  begin
-    WinProcs.GetCursorPos(PPoint1BD9(@MAP.P6042)^);
-    TControl(MAP.P6532).Left := Integer(GFX.MinInt32(
-      LongInt(Integer(MAP.W54FC) - TControl(MAP.P6532).Width),
-      GFX.MaxInt32(0, LongInt(PPoint1BD9(@MAP.P6042)^.X - PPoint1BD9(@MAP.P6046)^.X))));
-    TControl(MAP.P6532).Top := Integer(GFX.MinInt32(
-      LongInt(Integer(MAP.W54FE) - TControl(MAP.P6532).Height),
-      GFX.MaxInt32(0, LongInt(PPoint1BD9(@MAP.P6042)^.Y - PPoint1BD9(@MAP.P6046)^.Y))));
-  end;
-end;
-
-{ ADDRESS: MAIN 0x00041c58 }
-procedure THauptschirm.UeberschriftbildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState;
-  X, Y: Integer);
-type
-  PState1C58 = ^TState4;
-  PHeight1C58 = ^Integer;
-begin
-  if PState1C58(Self)^.B1DA = 0 then
-    TForm(MAP.P6532).ClientHeight := PHeight1C58(@Data1400[$17A])^;
 end;
 
 { ADDRESS: MAIN 0x00041e9b }
@@ -2120,6 +1469,91 @@ begin
   else THauptschirm(MAP.P6532).Hauptbild.Repaint;
 end;
 
+{ ADDRESS: MAIN 0x000424a0 }
+procedure Proc4_24A0;
+begin
+  THauptschirm(MAP.P6532).AnimationsTimer.Enabled := False;
+end;
+
+{ ADDRESS: MAIN 0x000424b7 }
+procedure Proc4_24B7;
+begin
+  THauptschirm(MAP.P6532).AnimationsTimer.Enabled := True;
+end;
+
+{ ADDRESS: MAIN 0x00042501 }
+procedure InitializeMainWindowControls(var Window: TState4);
+type
+  PMainWindowBitmaps = ^TObj4;
+  TAssetRoot = string;
+  PAssetRoot = ^TAssetRoot;
+
+begin
+  Window.B1CC := 0;
+  Window.B1CD := 0;
+  Window.B1CE := 0;
+  Window.B1CF := 0;
+  Window.B1D0 := 0;
+  Window.B1D1 := 0;
+  TControl(@Window).Height := 0;
+  Proc4_1CE9(@Window);
+  Proc4_1DF3(@Window);
+  Proc4_1E4F(@Window);
+  Window.W408 := $F0;
+  Window.W40A := $ED;
+  Proc4_0697(Window);
+  Proc4_0B0F(0, $1DC, Window.W40A, Window);
+  Proc4_1297(0, $1E1, Window.W408, Window);
+  DATEN.RedrawModeButtons;
+  PMainWindowBitmaps(@Window)^.Obj1A8 := Graphics.TBitmap.Create;
+  PMainWindowBitmaps(@Window)^.Obj1AC := Graphics.TBitmap.Create;
+  Graphics.TBitmap(PMainWindowBitmaps(@Window)^.Obj1A8).LoadFromFile(PAssetRoot(@MAP.G4F98[0])^ + 'kompkn.bmp');
+  Graphics.TBitmap(PMainWindowBitmaps(@Window)^.Obj1AC).LoadFromFile(PAssetRoot(@MAP.G4F98[0])^ + 'kompknpr.bmp');
+  DataVal.PNativeMainCompassToggle(@Window.Pad40C[0])^.Initialize(
+    @PMainWindowBitmaps(@Window)^.Obj1A8, @PMainWindowBitmaps(@Window)^.Obj1AC, '', 0, 9, 0, 0, 16, 16);
+  SEG24.PBitmapControlCallView(@Window.Pad40C[0])^.Enable(Window.Ptr19C);
+  with TControl(Window.Ptr1A0) do
+  begin
+    Height := 16;
+    Width := 16;
+    Left := 0;
+    Top := 0;
+  end;
+  with TControl(Window.Ptr1A4) do
+  begin
+    Height := 16;
+    Width := 16;
+    Left := $270;
+    Top := 0;
+  end;
+  PMainWindowBitmaps(@Window)^.Obj1B0 := Graphics.TBitmap.Create;
+  PMainWindowBitmaps(@Window)^.Obj1B4 := Graphics.TBitmap.Create;
+  Graphics.TBitmap(PMainWindowBitmaps(@Window)^.Obj1B0).LoadFromFile(PAssetRoot(@MAP.G4F98[0])^ + 'minimize.bmp');
+  Graphics.TBitmap(PMainWindowBitmaps(@Window)^.Obj1B4).LoadFromFile(PAssetRoot(@MAP.G4F98[0])^ + 'minimizp.bmp');
+  DataVal.PNativeMainCloseButton(@Window.Pad2F1[0])^.Initialize(
+    @MAP.ShutdownObjects[0], @MAP.ShutdownObjects[1], '', 9, 0, 0, 16, 16);
+  SEG24.PBitmapControlCallView(@Window.Pad2F1[0])^.Enable(Window.Ptr1A0);
+  DataVal.PNativeMainMinimizeButton(@Window.Pad1DB[0])^.Initialize(
+    @PMainWindowBitmaps(@Window)^.Obj1B0, @PMainWindowBitmaps(@Window)^.Obj1B4, '', 9, 0, 0, 16, 16);
+  SEG24.PBitmapControlCallView(@Window.Pad1DB[0])^.Enable(Window.Ptr1A4);
+  TForm(@Window).Show;
+  TControl(@Window).Repaint;
+  THauptschirm(@Window).Hauptbild.Repaint;
+end;
+
+{ ADDRESS: MAIN 0x0004283b }
+procedure Proc4_283B(A0: Pointer);
+type PHeight283B = ^Integer;
+begin
+  Data0000_00A0[0] := 1;
+  TTimer(PTRec6532(A0)^.F190).Enabled := True;
+  TControl(A0).Height := PHeight283B(@Data1400[$17A])^;
+end;
+
+procedure Proc4_2866;
+begin
+end;
+
 { ADDRESS: MAIN 0x00042866 }
 procedure THauptschirm.FormShow;
 type
@@ -2142,6 +1576,15 @@ begin
   DARSTELL.RenderFullMapView;
 end;
 
+procedure Proc4_28BF;
+begin
+  A0.Obj1A8.Free;
+  A0.Obj1AC.Free;
+  A0.Obj1B0.Free;
+  A0.Obj1B4.Free;
+  A1 := 2;
+end;
+
 { ADDRESS: MAIN 0x000428bf }
 procedure THauptschirm.FormClose(Sender: TObject; var Action: TCloseAction);
 begin
@@ -2150,6 +1593,62 @@ begin
   CloseObjects[2].Free;
   CloseObjects[3].Free;
   Action := caFree;
+end;
+
+{ ADDRESS: MAIN 0x00042909 }
+procedure WriteMainWindowState(var Stream: File; var Window: TState4);
+begin
+  {$I-}
+  BlockWrite(Stream, Window.W408, 4);
+  BlockWrite(Stream, Window.W1B8, 2);
+  BlockWrite(Stream, Window.W1BA, 2);
+  BlockWrite(Stream, Window.W1BC, 2);
+  BlockWrite(Stream, Window.W1BE, 2);
+  BlockWrite(Stream, Window.W1C0, 2);
+  BlockWrite(Stream, Window.W1C2, 2);
+  BlockWrite(Stream, Window.W1C4, 2);
+  BlockWrite(Stream, Window.W1C6, 2);
+  BlockWrite(Stream, Window.L1C8, 4);
+  BlockWrite(Stream, Window.B1CC, 1);
+  BlockWrite(Stream, Window.B1CD, 1);
+  BlockWrite(Stream, Window.B1CE, 1);
+  BlockWrite(Stream, Window.B1CF, 1);
+  BlockWrite(Stream, Window.B1D0, 1);
+  BlockWrite(Stream, Window.B1D1, 1);
+  BlockWrite(Stream, Window.L1D2, 4);
+  BlockWrite(Stream, Window.W1D6, 2);
+  BlockWrite(Stream, Window.W1D8, 2);
+  BlockWrite(Stream, Window.B1DA, 1);
+  BlockWrite(Stream, Window.B51B, 1);
+  {$I+}
+end;
+
+{ ADDRESS: MAIN 0x00042b1d }
+procedure ReadMainWindowState(var Stream: File; var Window: TState4);
+begin
+  {$I-}
+  BlockRead(Stream, Window.W408, 4);
+  BlockRead(Stream, Window.W1B8, 2);
+  BlockRead(Stream, Window.W1BA, 2);
+  BlockRead(Stream, Window.W1BC, 2);
+  BlockRead(Stream, Window.W1BE, 2);
+  BlockRead(Stream, Window.W1C0, 2);
+  BlockRead(Stream, Window.W1C2, 2);
+  BlockRead(Stream, Window.W1C4, 2);
+  BlockRead(Stream, Window.W1C6, 2);
+  BlockRead(Stream, Window.L1C8, 4);
+  BlockRead(Stream, Window.B1CC, 1);
+  BlockRead(Stream, Window.B1CD, 1);
+  BlockRead(Stream, Window.B1CE, 1);
+  BlockRead(Stream, Window.B1CF, 1);
+  BlockRead(Stream, Window.B1D0, 1);
+  BlockRead(Stream, Window.B1D1, 1);
+  BlockRead(Stream, Window.L1D2, 4);
+  BlockRead(Stream, Window.W1D6, 2);
+  BlockRead(Stream, Window.W1D8, 2);
+  BlockRead(Stream, Window.B1DA, 1);
+  BlockRead(Stream, Window.B51B, 1);
+  {$I+}
 end;
 
 { ADDRESS: MAIN 0x00042e09 }
@@ -2279,6 +1778,12 @@ begin
     end;
 end;
 
+procedure Proc4_3214;
+begin
+  if ToggleSelectionAtPoint(A4, A5, A6.Ptr19C, A6.Pad40C) <> 0 then
+    TControl(@Byte(A6.Ptr19C^)).Refresh;
+end;
+
 { ADDRESS: MAIN 0x00043214 }
 procedure THauptschirm.eckimageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 type
@@ -2288,11 +1793,19 @@ begin
     TControl(PEck3214(Self)^.Ptr19C).Refresh;
 end;
 
+procedure Proc4_324C;
+begin
+end;
+
 { ADDRESS: MAIN 0x0004324c }
 procedure THauptschirm.CloseBildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
   if PCloseView324C(Self)^.Disp324C.Hit32C0(X, Y, PCloseView324C(Self)^.Stored324C) then
     TControl(PCloseView324C(Self)^.Stored324C).Refresh;
+end;
+
+procedure Proc4_3286;
+begin
 end;
 
 { ADDRESS: MAIN 0x00043286 }
@@ -2302,6 +1815,10 @@ begin
     TControl(PCloseView324C(Self)^.Stored324C).Refresh;
 end;
 
+procedure Proc4_32C0;
+begin
+end;
+
 { ADDRESS: MAIN 0x000432c0 }
 procedure THauptschirm.KleinbildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
@@ -2309,15 +1826,15 @@ begin
     TControl(PView32C0(Self)^.StoredFarPtr32C0).Refresh;
 end;
 
+procedure Proc4_32FA;
+begin
+end;
+
 { ADDRESS: MAIN 0x000432fa }
 procedure THauptschirm.KleinbildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
   if PView32C0(Self)^.Disp32C0.Release32C0(X, Y, PView32C0(Self)^.StoredFarPtr32C0) then
     TControl(PView32C0(Self)^.StoredFarPtr32C0).Refresh;
-end;
-
-procedure THauptschirm.GlobalInfo;
-begin
 end;
 { Synthetic CallersInit4 reachability fragment omitted:
   not executed at unit init. Recovered procedure bodies are kept;

@@ -2466,7 +2466,7 @@ class LaneBodiesTest(unittest.TestCase):
                           '\nprocedure Proc4_0787(A0,A1:Integer;A2:Pointer);\nimplementation\n'
                           'var P6532:Pointer;Gap6536:array[0..$A87]of Byte;\n'
                           'MenuSelectedIndex,MenuEntriesOffset,Gap6FC2,MenuLastEntryIndex,Anchor:Word;\n'
-                          'procedure Proc4_0787(A0,A1:Integer;A2:Pointer);begin end;\n' + body.replace('DATWIN.TState4', 'Byte') +
+                          'procedure Proc4_0787(A0,A1:Integer;A2:Pointer);begin end;\n' + body.replace('SCHIRM.TState4', 'Byte') +
                           '\nprocedure Run;begin LocateSelectedMenuEntry(0,0);Anchor:=Ofs(P6532);end;\nend.\n')
         probes = byte_match.compile_probe(source, 'g10-menu-navigation-test', 'Run;', '-$S-')
         self.assertTrue(probes)

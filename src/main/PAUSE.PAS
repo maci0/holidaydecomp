@@ -33,13 +33,13 @@ type
 
 implementation
 
-uses HELP, DATWIN, GFX, MONITOR, SOUND, MAP, DataVal, WinProcs, Dialogs, BACKGROU;
+uses HELP, SCHIRM, ENDE, GFX, MONITOR, SOUND, MAP, DataVal, WinProcs, Dialogs, BACKGROU;
 
 { ADDRESS: MAIN 0x00083a45 }
 procedure ShowPauseWindow(PauseWindow:Pointer);
 var SourceDC,DestDC:HDC;
 begin
- DATWIN.Proc4_24A0;
+ SCHIRM.Proc4_24A0;
  HELP.CollapseControlHeight(TControl(@PByte8(PPointer8(@MAP.TileAnchorB[$FC])^)^));
  DATEN.Proc2_2970(11);
  TForm(PauseWindow).ClientHeight:=210;
@@ -66,7 +66,7 @@ begin
   DATEN.Proc2_29CC;
   TObject(PBlk8(PauseWindow)^.F180).Free;
   TWinControl(MAP.P6532).SetFocus;
-  DATWIN.Proc4_24B7;
+  SCHIRM.Proc4_24B7;
   TForm(PauseWindow).Close;
 end;
 

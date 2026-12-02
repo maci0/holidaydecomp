@@ -37,6 +37,12 @@ declared in their own units. The
 [three-unit recovery finding](findings.md#native-infobox-compass-and-loader-units-2026-12-02)
 records file moves, the stock refresh repair and the literal loader VMT word.
 
+Segment four now uses SCHIRM and ENDE, preserving the observed `Schirm` and
+`Ende` identifiers. Their published callbacks and free procedures follow native
+address order. Shared non-owning views remain declared once in SCHIRM; this is
+a reconstruction choice. The [main-window finding](findings.md#native-main-and-exit-window-layout-2026-12-02)
+records the callback ABI repairs, stock form call and complete segment checks.
+
 SEG24 owns the reconstructed bitmap-control objects. Its working filename
 remains explicit about the unresolved original unit name. Native definition
 order and stock start-form SDK providers restore its complete stored control

@@ -71,7 +71,7 @@ type
 
 implementation
 
-uses WASNUN, DATWIN, GFX, MONITOR, SOUND, MAP, DataVal, WinProcs, Dialogs, BACKGROU;
+uses WASNUN, SCHIRM, ENDE, GFX, MONITOR, SOUND, MAP, DataVal, WinProcs, Dialogs, BACKGROU;
 
 { ADDRESS: MAIN 0x00081853 }
 procedure Proc8_1853;

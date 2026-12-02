@@ -181,8 +181,8 @@ type
 
 implementation
 
-uses SEG15, ABRECHNE, DATWIN, GFX, INFOBOXU, KOMPASS, LADEN, UBERMENU, SOUND, OPTIONEN, WinProcs,
-  MAP, DataVal;
+uses SEG15, ABRECHNE, SCHIRM, ENDE, GFX, INFOBOXU, KOMPASS, LADEN, UBERMENU, SOUND, OPTIONEN,
+  WinProcs, MAP, DataVal;
 
 var
   FinanceModeTables: TFinanceModeTables absolute DataVal.Data3200;
@@ -1350,7 +1350,7 @@ begin
       $36: if PRec300(Self)^.F188 <> 5 then
         Proc14_20E7(5, PRec300(Self)^);
     else
-      DATWIN.THauptschirm(@GFX.PByte6(MAP.P6532)^).FormKeyDown(Sender, Key, Shift);
+      SCHIRM.THauptschirm(@GFX.PByte6(MAP.P6532)^).FormKeyDown(Sender, Key, Shift);
     end
   else if Shift = [ssAlt] then
     if Key = $73 then

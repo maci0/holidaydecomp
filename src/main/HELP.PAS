@@ -28,7 +28,7 @@ type
 
 implementation
 
-uses MONITOR, DATWIN, GFX, SOUND, MAP, DataVal, WinProcs, Dialogs, BACKGROU;
+uses MONITOR, SCHIRM, ENDE, GFX, SOUND, MAP, DataVal, WinProcs, Dialogs, BACKGROU;
 
 { ADDRESS: MAIN 0x00083d02 }
 procedure Proc8_3D02(P: PBitmapForm8);

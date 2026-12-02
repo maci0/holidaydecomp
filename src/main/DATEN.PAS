@@ -84,7 +84,7 @@ function FindClearType2TileDistance(MaxRadius, Top, Left, Bottom, Right: SmallIn
 function AddRegionStatistics(Left, Right: TRegionStatistics): TRegionStatistics;
 procedure ClearRegionStatistics(Statistics: PRegionStatistics);
 function GetTileStatisticsCategory(TileKind: Byte): Byte;
-procedure SetMapOrientation(Orientation: Word);
+procedure SetMapOrientation(Orientation: Byte);
 procedure Proc2_25DC;
 procedure Proc2_26EA;
 procedure Proc2_26FA;
@@ -115,9 +115,9 @@ procedure Proc2_3EE7(var A0: file);
 
 implementation
 
-uses BAUMENU, BACKGROU, DUMMY, ABRECHNE, DATWIN, AUKTION, GFX, INFOBOXU, KOMPASS, LADEN, DATMENU,
-  HIGHSCOR, WASNUN, PAUSE, HELP, MONITOR, DARSTELL, START, OPTIONEN, SCHLUSS, GELDMENU, SEG15,
-  UBERMENU, ANIM, SOUND, MAP, UEBERMAP, DataVal;
+uses BAUMENU, BACKGROU, DUMMY, ABRECHNE, SCHIRM, ENDE, AUKTION, GFX, INFOBOXU, KOMPASS, LADEN,
+  DATMENU, HIGHSCOR, WASNUN, PAUSE, HELP, MONITOR, DARSTELL, START, OPTIONEN, SCHLUSS, GELDMENU,
+  SEG15, UBERMENU, ANIM, SOUND, MAP, UEBERMAP, DataVal;
 
 procedure Kick2_2;
 begin
@@ -1188,7 +1188,7 @@ end;
 { ADDRESS: MAIN 0x0002254d }
 procedure SetMapOrientation;
 type
- TMapState2=DATWIN.TState4;
+ TMapState2=SCHIRM.TState4;
  PMapState2=^TMapState2;
  TState2=packed record Pad:array[0..$1FD]of Byte;B1FE:Byte;end;
  PState2=^TState2;
@@ -1198,10 +1198,10 @@ begin
   ANIM.Proc17_6C8B;
   UEBERMAP.Proc23_1485(UEBERMAP.POver23(MAP.G723A)^);
   DataVal.D007C := ShortInt(Orientation);
-  DATWIN.Proc4_074D(PMapState2(MAP.P6532)^);
+  SCHIRM.Proc4_074D(PMapState2(MAP.P6532)^);
   DataVal.D133E := 1;
-  DATWIN.Proc4_05A7(PMapState2(MAP.P6532)^);
-  DATWIN.RedrawMainMap(@PMapState2(MAP.P6532)^);
+  SCHIRM.Proc4_05A7(PMapState2(MAP.P6532)^);
+  SCHIRM.RedrawMainMap(@PMapState2(MAP.P6532)^);
   ANIM.Proc17_7FB1;
   UEBERMAP.Proc23_1349(UEBERMAP.POver23(MAP.G723A)^);
   PImage2(MAP.G723A)^.Image.Refresh;
@@ -1241,13 +1241,13 @@ end;
 { ADDRESS: MAIN 0x000226ea }
 procedure Proc2_26EA;
 begin
-  DATWIN.RestoreMapScrollbarBackgrounds(@MAP.P6532^);
+  SCHIRM.RestoreMapScrollbarBackgrounds(@MAP.P6532^);
 end;
 
 { ADDRESS: MAIN 0x000226fa }
 procedure Proc2_26FA;
 type
- TMainState2=DATWIN.TState4;
+ TMainState2=SCHIRM.TState4;
  PMainState2=^TMainState2;
  TMoneyState2=GELDMENU.TFinanceWindowStateView;
  PMoneyState2=^TMoneyState2;
@@ -1277,9 +1277,9 @@ begin
  if PMoney2(MAP.G6F04)^.Flag<>DataVal.D0072 then
   SEG24.ToggleBitmapSelection(PMoney2(MAP.G6F04)^.DC,PMoney2(MAP.G6F04)^.ToggleObj);
  GELDMENU.RefreshFinanceSelection(PMoneyState2(MAP.G6F04)^);
- DATWIN.Proc4_074D(PMainState2(MAP.P6532)^);
- DATWIN.Proc4_05A7(PMainState2(MAP.P6532)^);
- DATWIN.RedrawMainMap(@PMain2(MAP.P6532)^);
+ SCHIRM.Proc4_074D(PMainState2(MAP.P6532)^);
+ SCHIRM.Proc4_05A7(PMainState2(MAP.P6532)^);
+ SCHIRM.RedrawMainMap(@PMain2(MAP.P6532)^);
  SEG15.AdjustActorBalance(0,1);
  GFX.DrawRightInfoText(GFX.FormatCalendarDate(GFX.PCalendarTextView(MAP.GameCalendar)^));
  Proc2_2ADE(3);
@@ -1293,7 +1293,7 @@ end;
 { ADDRESS: MAIN 0x00022820 }
 procedure Proc2_2820;
 type
- TMainState2=DATWIN.TState4;
+ TMainState2=SCHIRM.TState4;
  PMainState2=^TMainState2;
  TMoneyState2=GELDMENU.TFinanceWindowStateView;
  PMoneyState2=^TMoneyState2;
@@ -1327,9 +1327,9 @@ begin
  if PMoney2(MAP.G6F04)^.Flag<>DataVal.D0072 then
   SEG24.ToggleBitmapSelection(PMoney2(MAP.G6F04)^.DC,PMoney2(MAP.G6F04)^.ToggleObj);
  GELDMENU.RefreshFinanceSelection(PMoneyState2(MAP.G6F04)^);
- DATWIN.Proc4_074D(PMainState2(MAP.P6532)^);
- DATWIN.Proc4_05A7(PMainState2(MAP.P6532)^);
- DATWIN.RedrawMainMap(@PMain2(MAP.P6532)^);
+ SCHIRM.Proc4_074D(PMainState2(MAP.P6532)^);
+ SCHIRM.Proc4_05A7(PMainState2(MAP.P6532)^);
+ SCHIRM.RedrawMainMap(@PMain2(MAP.P6532)^);
  SEG15.AdjustActorBalance(0,1);
  GFX.DrawRightInfoText(GFX.FormatCalendarDate(GFX.PCalendarTextView(MAP.GameCalendar)^));
  Proc2_2ADE(3);
@@ -1439,7 +1439,7 @@ var I: ShortInt;
 begin
   for I := 0 to $16 do
     if MAP.Pad651A[I] <> 0 then DARSTELL.DrawActiveModeButton(I) else DARSTELL.DrawInactiveModeButtons(I);
-  DATWIN.THauptschirm(MAP.P6532).ButtonImage.Refresh;
+  SCHIRM.THauptschirm(MAP.P6532).ButtonImage.Refresh;
 end;
 
 { ADDRESS: MAIN 0x00022b3b }
@@ -1724,7 +1724,7 @@ begin
          $2B:begin
           DataVal.D0086[0] := 1;
           SOUND.Proc20_0B49;
-          DATWIN.RedrawMainMap(@MAP.P6532^);
+          SCHIRM.RedrawMainMap(@MAP.P6532^);
          end;
          6:begin
           DataVal.D0086[1] := 1;
@@ -1787,7 +1787,7 @@ begin
         $2B:begin
          DataVal.D0086[0] := 0;
          SOUND.Proc20_0CCE;
-         DATWIN.RedrawMainMap(@MAP.P6532^);
+         SCHIRM.RedrawMainMap(@MAP.P6532^);
         end;
         6:begin
          DataVal.D0086[1] := 0;

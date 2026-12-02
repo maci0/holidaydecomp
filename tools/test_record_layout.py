@@ -32,7 +32,7 @@ def _extract(text: str, start: str) -> str:
 
 def probe_source(root: Path) -> str:
     """Use the real control and options types, plus the current main-state view."""
-    datwin = (root / "src/main/DATWIN.PAS").read_text(encoding="utf-8")
+    datwin = (root / 'src/main/SCHIRM.PAS').read_text(encoding="utf-8")
     inners = "".join(
         _extract(datwin, name) + "\n"
         for name in (

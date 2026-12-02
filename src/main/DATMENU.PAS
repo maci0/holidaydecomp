@@ -204,7 +204,7 @@ type
 
 implementation
 
-uses HIGHSCOR, DATWIN, GFX, MONITOR, SOUND, MAP, DataVal, WinProcs, Dialogs, BACKGROU, HELP;
+uses HIGHSCOR, SCHIRM, ENDE, GFX, MONITOR, SOUND, MAP, DataVal, WinProcs, Dialogs, BACKGROU, HELP;
 
 procedure Far22C6(var A0);
 begin
@@ -484,7 +484,7 @@ type
       if Proc8_02DA(X, Y, $1) then
       begin
         TForm(PPointer8(@MAP.Pad6600)^).Hide;
-        DATWIN.Proc4_24B7;
+        SCHIRM.Proc4_24B7;
       end;
     end
     else if MAP.Pad6600[9] = $12 then
@@ -495,7 +495,7 @@ type
       if Proc8_02DA(X, Y, $12) then
       begin
         TForm(PPointer8(@MAP.Pad6600)^).Hide;
-        DATWIN.Proc4_24B7;
+        SCHIRM.Proc4_24B7;
       end;
     end
     else if MAP.Pad6600[9] = $14 then
@@ -506,7 +506,7 @@ type
       if Proc8_02DA(X, Y, $14) then
       begin
         TForm(PPointer8(@MAP.Pad6600)^).Hide;
-        DATWIN.Proc4_24B7;
+        SCHIRM.Proc4_24B7;
       end;
     end
     else if MAP.Pad6600[9] = $10 then
@@ -740,7 +740,7 @@ type
  TBytes=array[0..$4DF]of Byte;PBytes=^TBytes;
 var SourceDC,DestDC:Word;
 begin
-  DATWIN.Proc4_24A0;
+  SCHIRM.Proc4_24A0;
   HELP.CollapseControlHeight(TControl(@PByte8(PPointer8(@MAP.TileAnchorB[$FC])^)^));
   DATEN.Proc2_2970(2);
   TForm(PPointer8(@MAP.Pad6600)^).ClientWidth:=PMenuBounds8(@DataVal.Data1812[$0])^[0].F04+1;
@@ -819,7 +819,7 @@ type
       $1B, $20:
         begin
           Hide;
-          DATWIN.Proc4_24B7;
+          SCHIRM.Proc4_24B7;
         end;
       $0D:
         begin
@@ -856,7 +856,7 @@ type
   begin
     Key := $FF;
     Hide;
-    DATWIN.Proc4_24B7;
+    SCHIRM.Proc4_24B7;
   end;
   TImage(POuter8(Self)^.F17C).Refresh;
 end;

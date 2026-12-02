@@ -397,7 +397,8 @@ def _linked_symbols():
             ('OPTIONEN', ('TOptionenform.ShowOptionsWindow', 'TOptionenform.CloseOptionsWindow', 'TOptionenform.LoadOptionsText', 'TOptionenform.InitializeOptionsWindow', 'TOptionenform.ReleaseOptionsBitmaps', 'UpdateMusicTrackEnabled', 'SelectMusicTrack', 'TOptionsSoundEffectsEnabledToggle.Activate', 'TOptionsNewsAudioEnabledToggle.Activate', 'TOptionsNewsCategory0EnabledToggle.Activate', 'TOptionsNewsCategory1EnabledToggle.Activate', 'TOptionsNewsCategory2EnabledToggle.Activate', 'TOptionsNewsCategory3EnabledToggle.Activate', 'TOptionsAutoFinanceDisplayToggle.Activate', 'TOptionsAuctionStartPromptToggle.Activate', 'TOptionsContextHintsEnabledToggle.Activate', 'TOptionsAnimationsEnabledToggle.Activate', 'TOptionsDifficultyLinkedToggle.Activate', 'TOptionsOwnershipOverlayToggle.Activate', 'TOptionsDamageOverlayToggle.Activate', 'TOptionsNoOverlayToggle.Activate', 'TOptionsMusicEnabledToggle.Activate', 'TOptionsTrack1EnabledToggle.Activate', 'TOptionsTrack2EnabledToggle.Activate', 'TOptionsTrack3EnabledToggle.Activate', 'TOptionsTrack4EnabledToggle.Activate', 'TOptionsTrack5EnabledToggle.Activate', 'TOptionsTrack6EnabledToggle.Activate', 'TOptionsTrack7EnabledToggle.Activate', 'TOptionsTrack1SelectionToggle.Activate', 'TOptionsTrack2SelectionToggle.Activate', 'TOptionsTrack3SelectionToggle.Activate', 'TOptionsTrack4SelectionToggle.Activate', 'TOptionsTrack5SelectionToggle.Activate', 'TOptionsTrack6SelectionToggle.Activate', 'TOptionsTrack7SelectionToggle.Activate', 'TOptionsMidiVolumeSlider.Activate', 'TOptionsWaveVolumeSlider.Activate', 'TOptionsAlternateWaveVolumeSlider.Activate', 'TOptionsGameSpeedSlider.Activate', 'TOptionsCloseButton.Activate', 'TOptionsDoneButton.Activate', 'TOptionsScoresButton.Activate', 'TOptionsCreditsButton.Activate')),
             ('BACKGROU', ('Proc0_21A0',)),
             ('START', ('TStartYellowToggle.Activate', 'TStartOrangeToggle.Activate', 'TStartRedToggle.Activate', 'TStartPurpleToggle.Activate', 'TStartPinkToggle.Activate', 'TStartCyanToggle.Activate', 'TStartBlueToggle.Activate', 'TStartGreenToggle.Activate', 'SelectStartColor', 'TStartTerrainSetting1Slider.Activate', 'TStartTerrainSetting2Slider.Activate', 'TStartOpponentCountSlider.Activate', 'TStartTerrainIterationsSlider.Activate', 'TStartEconomyLevelSlider.Activate', 'TStartGameButton.Activate', 'TStartAuxiliaryButton.Activate', 'TStartScenarioModeButton.Activate', 'TStartLoadButton.Activate', 'TStartExitButton.Activate', 'TStartMode0Toggle.Activate', 'TStartMode1Toggle.Activate', 'TStartMode2Toggle.Activate', 'TStartScenario1Toggle.Activate', 'TStartScenario2Toggle.Activate', 'TStartScenario3Toggle.Activate', 'TStartScenario4Toggle.Activate', 'TStartScenario5Toggle.Activate', 'TStartScenario6Toggle.Activate')),
-            ('DATWIN', ('Proc4_347D', 'TMainCompassToggle.Activate',
+            ('ENDE', ('Proc4_347D',)),
+            ('SCHIRM', ('TMainCompassToggle.Activate',
                         'TMainCloseButton.Activate', 'TMainMinimizeButton.Activate')),
             ('GFX', ('InitializeGameSubsystems', 'TCalendarState.Initialize')),
             ('CREDIT', ('TCreditCloseButton.Activate',)),
@@ -499,22 +500,22 @@ def _linked_symbols():
         _, segment, offset = min(point for point in points if point[0] >= line)
         symbols[f'ANIM.{name}'] = {(segment, offset)}
     # The layout helper has a native near ABI and no public map symbol.
-    source = (ROOT / 'src/main/DATWIN.PAS').read_text()
+    source = (ROOT / 'src/main/SCHIRM.PAS').read_text()
     declaration = source.index('procedure Proc4_1C79(', source.index('\nimplementation'))
     begin = source.index('\nbegin\n', declaration) + 1
     line = source[:begin].count('\n') + 1
-    section = mapping.split('Line numbers for DATWIN(')[1].split('Line numbers for')[0]
+    section = re.split(r'Line numbers for SCHIRM\(', mapping, flags=re.I)[1].split('Line numbers for')[0]
     points = [(int(row), int(segment, 16) - 1, int(offset, 16))
               for row, segment, offset in re.findall(r'(\d+) ([0-9A-F]{4}):([0-9A-F]{4})', section)]
     _, segment, offset = min(point for point in points if point[0] >= line)
-    symbols['DATWIN.Proc4_1C79'] = {(segment, offset)}
+    symbols['SCHIRM.Proc4_1C79'] = {(segment, offset)}
     # The published key handler follows its three nested procedure bodies.
     # Its method table identifies the actual entry without a source-line guess.
     import decompile
-    key_owner = next(iter(symbols['DATWIN.$CODE']))[0]
+    key_owner = next(iter(symbols['SCHIRM.$CODE']))[0]
     key_entry = dict(decompile.published_methods(decompile.Image(REBUILT).segments[key_owner],
                                                 'THauptschirm'))['FormKeyDown']
-    symbols['DATWIN.THauptschirm.FormKeyDown'] = {(key_owner, key_entry)}
+    symbols['SCHIRM.THauptschirm.FormKeyDown'] = {(key_owner, key_entry)}
     monitor_owner = next(iter(symbols['MONITOR.$CODE']))[0]
     monitor_entry = dict(decompile.published_methods(
         decompile.Image(REBUILT).segments[monitor_owner], 'TFernseher'))['FormKeyDown']
@@ -1022,7 +1023,7 @@ class NativeRecoveryTest(unittest.TestCase):
         sdk_units = {25: 'MPLAYER', 26: 'BUTTONS', 27: 'EXTCTRLS', 28: 'GRAPHICS',
                      29: 'CONTROLS', 30: 'FORMS', 31: 'CLASSES', 32: 'SYSUTILS', 33: 'SYSTEM'}
         checked_calls = 0
-        for segment in (1, 2, 3, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22):
+        for segment in (1, 2, 3, 4, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22):
             with self.subTest(segment=segment):
                 reference, actual = native.segments[segment].data, packaged.segments[segment].data
                 self.assertEqual(len(actual), len(reference))
@@ -1046,12 +1047,18 @@ class NativeRecoveryTest(unittest.TestCase):
                     checked_calls += 1
                 self.assertEqual(bytes(v for at, v in enumerate(actual) if at not in fields),
                                  bytes(v for at, v in enumerate(reference) if at not in fields))
-        self.assertEqual(checked_calls, 7284)
+        self.assertEqual(checked_calls, 7771)
         for unit, identifier, start in (('INFOBOXU', 'Infoboxu', 2),
                                          ('KOMPASS', 'Kompass', 0x28BF),
                                          ('LADEN', 'Laden', 0x3578)):
             self.assertTrue((ROOT / f'src/main/{unit}.PAS').read_text().startswith('unit ' + identifier + ';'))
             self.assertEqual(symbols[unit + '.$CODE'], (7, start))
+        for unit, identifier, start in (('SCHIRM', 'Schirm', 2), ('ENDE', 'Ende', 0x3334)):
+            self.assertTrue((ROOT / f'src/main/{unit}.PAS').read_text().startswith('unit ' + identifier + ';'))
+            self.assertEqual(symbols[unit + '.$CODE'], (4, start))
+        self.assertEqual(len(decompile.discover(native.segments[4])), 88)
+        self.assertEqual(len(raw.segments[4].data), 16213)
+        self.assertEqual(raw.segments[4].data[-1], 0)
         self.assertEqual(len(decompile.discover(native.segments[7])), 54)
         self.assertEqual(len(raw.segments[7].data), 16297)
         self.assertEqual(raw.segments[7].data[-1], 0)
@@ -1107,7 +1114,7 @@ class NativeRecoveryTest(unittest.TestCase):
         refresh = (symbols['CONTROLS.$CODE'][0], 0x22C6)
         for start in (0x0CF7, 0x147F):
             row = metadata['MAIN', 0x40000 + start]
-            owner, actual_start = symbols['DATWIN.' + row['symbol']]
+            owner, actual_start = symbols['SCHIRM.' + row['symbol']]
             size = row['size']
             self.assertEqual(next(f.size for f in decompile.discover(raw.segments[owner])
                                   if f.offset == actual_start), size)
@@ -1144,7 +1151,7 @@ class NativeRecoveryTest(unittest.TestCase):
                 # Sender, var Key, Shift and main receiver occupy this full packet.
                 packets.append(image.segments[owner].at(sites[0] - 21, 21))
             self.assertEqual(packets[0], packets[1], cls)
-        self.assertNotIn('procedure Proc4_2E09', (ROOT / 'src/main/DATWIN.PAS').read_text())
+        self.assertNotIn('procedure Proc4_2E09', (ROOT / 'src/main/SCHIRM.PAS').read_text())
         self.assertEqual(len(decompile.discover(raw.segments[4])), 88)
 
     def test_window_state_pair_keeps_native_stream_order_and_near_calls(self) -> None:
@@ -1435,7 +1442,7 @@ class NativeRecoveryTest(unittest.TestCase):
         callers = [(unit, site) for (unit, site), target in calls.items() if target == (owner, entry)]
         self.assertEqual(len(callers), 2)
         callers_by_owner = dict(callers)
-        for unit, native_unit, native_site in ((symbols['DATWIN.TMainCompassToggle.Activate'][0], 4, 0x0477),
+        for unit, native_unit, native_site in ((symbols['SCHIRM.TMainCompassToggle.Activate'][0], 4, 0x0477),
                                                (owner, 7, 0x2B64)):
             site = callers_by_owner[unit]
             expected = native.segments[native_unit].at(native_site - 6, 11)
@@ -1911,7 +1918,7 @@ class NativeRecoveryTest(unittest.TestCase):
                             ('GlobalboxOkbuttonClick', 0x0558)):
             segment, offset = methods[name]
             self.assertEqual(segment.at(offset, 7), native.segments[4].at(first, 7))
-        # GlobalInfo is reached by the published callback, not its unused free wrapper.
+        # The published callback reaches the native empty helper directly.
         segment, offset = methods['InfoboxGlobalbuttonClick']
         calls = decompile.internal_call_address_targets(rebuilt)
         targets = [(at, target) for (index, at), target in calls.items()
@@ -4960,7 +4967,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(rebuilt.data_segment().at(0x1572, 110),
                          native.data_segment().at(0x1572, 110))
         near_calls = []
-        for offset, size, count, name in ((0x1C79, 112, 40, 'DATWIN.Proc4_1C79'),
+        for offset, size, count, name in ((0x1C79, 112, 40, 'SCHIRM.Proc4_1C79'),
                                           (0x1CE9, 253, 85, 'Proc4_1CE9')):
             owner, entry = symbols[name]
             reference = native.segments[4].at(offset, size)
@@ -4990,7 +4997,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     near_calls.append(offset + ins.address)
                     displacement = int.from_bytes(actual[ins.address + 1:ins.address + 3], 'little', signed=True)
                     self.assertEqual((owner, (entry + ins.address + 3 + displacement) & 0xFFFF),
-                                     symbols['DATWIN.Proc4_1C79'])
+                                     symbols['SCHIRM.Proc4_1C79'])
                     fields.update(range(ins.address + 1, ins.address + 3))
             self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
                              bytes(v for i, v in enumerate(reference) if i not in fields))
@@ -6771,7 +6778,7 @@ class NativeRecoveryTest(unittest.TestCase):
                          0x6FF8: ('SortPad17', 2), 0x704E: ('Pad7044', 10)})
         bindings.update({0x66CE: ('Pad66CA', 4), 0x67CE: ('Pad66CA', 260),
                          0x6ECE: ('Pad66CA', 2052)})
-        form_owner = symbols['DATWIN.Proc4_367C'][0]
+        form_owner = symbols['ENDE.Proc4_367C'][0]
         methods = dict(decompile.published_methods(rebuilt.segments[form_owner], 'TEndeform'))
         option_owner = symbols['OPTIONEN.TOptionenform.InitializeOptionsWindow'][0]
         symbols = dict(symbols)
@@ -6798,8 +6805,8 @@ class NativeRecoveryTest(unittest.TestCase):
                  (23, 0x1624, 48, 19, 'UEBERMAP.RefreshOverviewChangedArea', []),
                  (23, 0x1654, 48, 19, 'UEBERMAP.RefreshOverviewModes1To4Area', []),
                  (18, 0x155B, 731, 236, 'EREIGN.RenderConstructionPreview', []),
-                 (4, 0x050B, 18, 8, 'DATWIN.HideMainInfoBox', []),
-                 (4, 0x067C, 27, 12, 'DATWIN.RestoreMapScrollbarBackgrounds', []),
+                 (4, 0x050B, 18, 8, 'SCHIRM.HideMainInfoBox', []),
+                 (4, 0x067C, 27, 12, 'SCHIRM.RestoreMapScrollbarBackgrounds', []),
                  (8, 0x1B5C, 73, 27, 'HIGHSCOR.HideHighScoreWindow', []),
                  (13, 0X2D49, 188, 61, 'SCHLUSS.RebuildRegionChildLists', []),
                  (13, 0X2E05, 183, 71, 'SCHLUSS.ReadFirstRegionChildren', []),
@@ -6817,7 +6824,7 @@ class NativeRecoveryTest(unittest.TestCase):
                  (7, 0x0D3A, 181, 67, 'INFOBOXU.DrawInfoGroup', []),
                  (2, 0x2493, 186, 65, 'DATEN.GetTileStatisticsCategory', []),
                  (2, 0x3084, 1652, 557, 'DATEN.AdvanceTimedEvents', []),
-                 (4, 0x04B0, 12, 5, 'DATWIN.RedrawMainMap', []),
+                 (4, 0x04B0, 12, 5, 'SCHIRM.RedrawMainMap', []),
                  (10, 0x2700, 14, 8, 'DARSTELL.RenderFullMapView', []),
                  (2, 0x2225, 433, 148, 'DATEN.AddRegionStatistics', []),
                  (2, 0x23D6, 189, 66, 'DATEN.ClearRegionStatistics', []),
@@ -6859,11 +6866,11 @@ class NativeRecoveryTest(unittest.TestCase):
                  (11, 0x1220, 215, 62, 'START.TStartCyanToggle.Activate', []),
                  (11, 0x12F7, 215, 62, 'START.TStartBlueToggle.Activate', []),
                  (11, 0x13CE, 215, 62, 'START.TStartGreenToggle.Activate', []),
-                 (4, 0x2501, 826, 308, 'DATWIN.InitializeMainWindowControls',
+                 (4, 0x2501, 826, 308, 'SCHIRM.InitializeMainWindowControls',
                   ['kompkn.bmp', 'kompknpr.bmp', '', 'minimize.bmp', 'minimizp.bmp', '', '']),
-                 (4, 0x0456, 42, 16, 'DATWIN.TMainCompassToggle.Activate', []),
-                 (4, 0x0480, 30, 11, 'DATWIN.TMainCloseButton.Activate', []),
-                 (4, 0x049E, 18, 8, 'DATWIN.TMainMinimizeButton.Activate', []),
+                 (4, 0x0456, 42, 16, 'SCHIRM.TMainCompassToggle.Activate', []),
+                 (4, 0x0480, 30, 11, 'SCHIRM.TMainCloseButton.Activate', []),
+                 (4, 0x049E, 18, 8, 'SCHIRM.TMainMinimizeButton.Activate', []),
                  (17, 0x4E18, 311, 109, 'ANIM.MatchesActorStepTerrain', []),
                  (17, 0x6769, 380, 120, 'ANIM.UpdateActorMotionForTerrain', []),
                  (6, 0x16A2, 100, 32, 'GFX.GetRegionTileRangeFlag', []),
@@ -6881,8 +6888,8 @@ class NativeRecoveryTest(unittest.TestCase):
                  (13, 0x023A, 48, 18, 'SCHLUSS.SkipEndingTextLines', []),
                  (23, 0x4079, 282, 107, 'UEBERMAP.ActivateOverviewWindow', []),
                  (7, 0x30B7, 152, 53, 'KOMPASS.ReleaseCompassWindowResources', []),
-                 (4, 0x2909, 532, 256, 'DATWIN.WriteMainWindowState', []),
-                 (4, 0x2B1D, 532, 256, 'DATWIN.ReadMainWindowState', []),
+                 (4, 0x2909, 532, 256, 'SCHIRM.WriteMainWindowState', []),
+                 (4, 0x2B1D, 532, 256, 'SCHIRM.ReadMainWindowState', []),
                  (23, 0x4E34, 682, 328, 'UEBERMAP.WriteOverviewWindowState', []),
                  (23, 0x50DE, 682, 328, 'UEBERMAP.ReadOverviewWindowState', []),
                  (11, 0x02CF, 2478, 811, 'START.TStartScenarioModeButton.Activate', ['startsze.bmp', 'start1.bmp']),
@@ -7051,7 +7058,7 @@ class NativeRecoveryTest(unittest.TestCase):
             with self.subTest(name=name):
                 bitmap_constructor = name in {'START.TStartScenarioModeButton.Activate', 'UBERMENU.InitializeMenu', 'DATMENU.TDateimenue.FormShow', 'CREDIT.ShowCredits', 'OPTIONEN.TOptionenform.InitializeOptionsWindow',
                                               'KOMPASS.TKompassform.InitializeCompass',
-                                              'LADEN.TLadenForm.InitializeMapLoader', 'DATWIN.InitializeMainWindowControls', 'START.InitializeStartWindow', 'SCHLUSS.InitializeEndingWindow'}
+                                              'LADEN.TLadenForm.InitializeMapLoader', 'SCHIRM.InitializeMainWindowControls', 'START.InitializeStartWindow', 'SCHLUSS.InitializeEndingWindow'}
                 owner, entry = symbols[name] if '.' in name else (form_owner, methods[name])
                 self.assertEqual(next(f.size for f in decompile.discover(rebuilt.segments[owner])
                                       if f.offset == entry), size)
@@ -7184,7 +7191,7 @@ class NativeRecoveryTest(unittest.TestCase):
                                 if name == 'INFOBOXU.DrawInfoGroupFooter':
                                     self.assertEqual(at, (offset if image is native else entry) - 2)
                                     self.assertEqual(data[at:at + 2], b'\x01 ')
-                                if bitmap_constructor and name not in {'OPTIONEN.TOptionenform.InitializeOptionsWindow', 'DATWIN.InitializeMainWindowControls', 'START.InitializeStartWindow', 'SCHLUSS.InitializeEndingWindow'} and length == 0:
+                                if bitmap_constructor and name not in {'OPTIONEN.TOptionenform.InitializeOptionsWindow', 'SCHIRM.InitializeMainWindowControls', 'START.InitializeStartWindow', 'SCHLUSS.InitializeEndingWindow'} and length == 0:
                                     self.assertEqual(at, (offset if image is native else entry) - 1)
                             self.assertEqual(texts[0], texts[1])
                             literals.append(texts[0])
@@ -7257,7 +7264,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertGreater(text_calls[0][1], caller_entry)
         self.assertEqual(native.segments[13].at(0x0E00 - 5, 5), bytes.fromhex('c47e060657'))
         self.assertEqual(rebuilt.segments[caller_owner].at(text_calls[0][1] - 5, 5), bytes.fromhex('c47e060657'))
-        initializer = symbols['DATWIN.InitializeMainWindowControls']
+        initializer = symbols['SCHIRM.InitializeMainWindowControls']
         native_sites = [site for site, target in native_calls.items() if target == (4, 0x2501)]
         actual_sites = [site for site, target in actual_calls.items() if target == initializer]
         self.assertEqual((len(native_sites), len(actual_sites)), (1, 1))
@@ -7336,7 +7343,7 @@ class NativeRecoveryTest(unittest.TestCase):
         actual = [target for (segment, site), target in sorted(calls[1].items())
                   if segment == owner and entry <= site < entry + size]
         self.assertEqual(calls[0][8, 0x12CD], (8, 0x3EAD))
-        self.assertEqual(actual[:2], [symbols['DATWIN.Proc4_24A0'], symbols['HELP.CollapseControlHeight']])
+        self.assertEqual(actual[:2], [symbols['SCHIRM.Proc4_24A0'], symbols['HELP.CollapseControlHeight']])
 
     def test_state_file_controllers_match_complete_bodies_and_named_hook_packets(self) -> None:
         import decompile
@@ -7441,7 +7448,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('SCHLUSS.WriteRegionState(F);', body)
         self.assertIn('Close(F);\n  Reset(F, 1);\n  Seek(F, FileSize(F));', body)
         self.assertIn('MONITOR.Proc9_2524(F);', body)
-        self.assertIn('DATWIN.WriteMainWindowState(F, PStateFile9(MAP.P6532)^);', body)
+        self.assertIn('SCHIRM.WriteMainWindowState(F, PStateFile9(MAP.P6532)^);', body)
         self.assertEqual(body.count('Close(F);'), 2)
         self.assertLess(body.index('Seek(F, FileSize(F));'), body.index('MONITOR.Proc9_2524(F);'))
         self.assertNotIn('BlockRead', body)
@@ -7454,9 +7461,9 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('STATEIO.Proc0_0C6A(F);', body)
         self.assertIn('SCHLUSS.ReadRegionState(F);', body)
         self.assertIn('MONITOR.Proc9_25EA(F);', body)
-        self.assertIn('DATWIN.ReadMainWindowState(F, PStateFile9(MAP.P6532)^);', body)
+        self.assertIn('SCHIRM.ReadMainWindowState(F, PStateFile9(MAP.P6532)^);', body)
         self.assertEqual(body.count('Close(F);'), 1)
-        self.assertLess(body.index('MONITOR.Proc9_25EA(F);'), body.index('DATWIN.ReadMainWindowState'))
+        self.assertLess(body.index('MONITOR.Proc9_25EA(F);'), body.index('SCHIRM.ReadMainWindowState'))
         self.assertNotIn('Rewrite', body)
 
 
@@ -7546,7 +7553,7 @@ class NativeRecoveryTest(unittest.TestCase):
         import gen_tree
         body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[12] if d.startswith('procedure TOptionenform.CloseOptionsWindow;'))
         expected = ['Hide;', 'DATEN.Proc2_29CC;', 'DATEN.Proc2_2ADE(2);',
-                    'ReleaseOptionsBitmaps;', 'DATWIN.Proc4_24B7;',
+                    'ReleaseOptionsBitmaps;', 'SCHIRM.Proc4_24B7;',
                     'TForm(MAP.P6532).SetFocus;', 'Close;']
         self.assertEqual([line.strip() for line in body.splitlines()[2:-1]], expected)
         for offset in (0x151, 0x163):

@@ -65,7 +65,7 @@ const ShutdownObjectCount = 9;
 
 implementation
 
-uses DUMMY, STATEIO, DATEN, BAUMENU, DATWIN, AUKTION, GFX, INFOBOXU, KOMPASS, LADEN, DATMENU,
+uses DUMMY, STATEIO, DATEN, BAUMENU, SCHIRM, ENDE, AUKTION, GFX, INFOBOXU, KOMPASS, LADEN, DATMENU,
   HIGHSCOR, WASNUN, PAUSE, HELP, MONITOR, DARSTELL, START, SCHLUSS, GELDMENU, SEG15, UBERMENU,
   SOUND, BAUEN, MAP, UEBERMAP, DataVal;
 
@@ -360,7 +360,7 @@ begin
   end;
   1225:;
   1500:begin
-   DATWIN.InitializeMainWindowControls(DATWIN.TState4(MAP.P6532^));
+   SCHIRM.InitializeMainWindowControls(SCHIRM.TState4(MAP.P6532^));
    Timer1.Enabled:=False;
    if UnrecoveredState[0]<>0 then
    begin
@@ -451,7 +451,7 @@ begin
    WASNUN.Proc8_376E(100,@DATMENU.TRec8(MAP.G71F2[15]^));
    WASNUN.Proc8_390F(@DATMENU.TRec8(MAP.G71F2[15]^));
    TObject(MAP.G71F2[15]).Free;
-   DATWIN.Proc4_283B(@DATWIN.TState4(MAP.P6532^));
+   SCHIRM.Proc4_283B(@SCHIRM.TState4(MAP.P6532^));
   end;
  end;
 end;

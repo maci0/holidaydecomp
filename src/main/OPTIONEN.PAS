@@ -247,8 +247,8 @@ type
 
 implementation
 
-uses SCHLUSS, BAUMENU, DATWIN, GFX, CREDIT, DATMENU, HIGHSCOR, WASNUN, PAUSE, HELP, ANIM, SOUND,
-  DataVal, MAP, WinProcs, WinTypes;
+uses SCHLUSS, BAUMENU, SCHIRM, ENDE, GFX, CREDIT, DATMENU, HIGHSCOR, WASNUN, PAUSE, HELP, ANIM,
+  SOUND, DataVal, MAP, WinProcs, WinTypes;
 
 procedure TDispatch.Slot1;
 begin
@@ -598,7 +598,7 @@ begin
     ANIM.Proc17_7FB1
   else
   begin
-    DATWIN.RedrawMainMap(@PMain12(MAP.P6532)^);
+    SCHIRM.RedrawMainMap(@PMain12(MAP.P6532)^);
     PMain12(MAP.P6532)^.Image.Refresh;
   end;
 end;
@@ -648,7 +648,7 @@ begin
     SEG24.PBitmapToggle(@Buttons[1])^.ClearSelection(Pointer(Canvas));
     SEG24.PBitmapToggle(@Buttons[2])^.ClearSelection(Pointer(Canvas));
   end;
-  DATWIN.RedrawMainMap(@PMain12(MAP.P6532)^);
+  SCHIRM.RedrawMainMap(@PMain12(MAP.P6532)^);
   PMain12(MAP.P6532)^.Image.Refresh;
 end;
 
@@ -681,7 +681,7 @@ begin
     SEG24.PBitmapToggle(@Buttons[0])^.ClearSelection(Pointer(Canvas));
     SEG24.PBitmapToggle(@Buttons[2])^.ClearSelection(Pointer(Canvas));
   end;
-  DATWIN.RedrawMainMap(@PMain12(MAP.P6532)^);
+  SCHIRM.RedrawMainMap(@PMain12(MAP.P6532)^);
   PMain12(MAP.P6532)^.Image.Refresh;
 end;
 
@@ -714,7 +714,7 @@ begin
     SEG24.PBitmapToggle(@Buttons[0])^.ClearSelection(Pointer(Canvas));
     SEG24.PBitmapToggle(@Buttons[1])^.ClearSelection(Pointer(Canvas));
   end;
-  DATWIN.RedrawMainMap(@PMain12(MAP.P6532)^);
+  SCHIRM.RedrawMainMap(@PMain12(MAP.P6532)^);
   PMain12(MAP.P6532)^.Image.Refresh;
 end;
 
@@ -744,7 +744,7 @@ begin
   DATEN.Proc2_2970($A);
   { Preserve the native receiver load before passing the control. }
   HELP.CollapseControlHeight(TControl(@PControlByte(CollapsibleControl.Value)^));
-  DATWIN.Proc4_24A0;
+  SCHIRM.Proc4_24A0;
   InitializeOptionsWindow;
   MusicEnabledToggle.Selected := DataVal.Pair005A[1];
   Track1EnabledToggle.Selected := Tracks.Enabled[0];
@@ -855,7 +855,7 @@ begin
   DATEN.Proc2_29CC;
   DATEN.Proc2_2ADE(2);
   ReleaseOptionsBitmaps;
-  DATWIN.Proc4_24B7;
+  SCHIRM.Proc4_24B7;
   TForm(MAP.P6532).SetFocus;
   Close;
 end;

@@ -11,12 +11,12 @@ See [form reconstruction](../../../docs/forms.md) for the build and evidence bou
 | --- | --- | ---: | ---: |
 | [THintergrund](THintergrund.DFM) | [BACKGROU.PAS](../BACKGROU.PAS) | 5 | 8 |
 | [TBaumenue](TBaumenue.DFM) | [BAUMENU.PAS](../BAUMENU.PAS) | 1 | 6 |
-| [THauptschirm](THauptschirm.DFM) | [DATWIN.PAS](../DATWIN.PAS) | 11 | 23 |
+| [THauptschirm](THauptschirm.DFM) | [SCHIRM.PAS](../SCHIRM.PAS) | 11 | 23 |
 | [TAuktionsform](TAuktionsform.DFM) | [AUKTION.PAS](../AUKTION.PAS) | 6 | 9 |
 | [TSabowin](TSabowin.DFM) | [AUKTION.PAS](../AUKTION.PAS) | 1 | 6 |
 | [TInfobox2](TInfobox2.DFM) | [INFOBOXU.PAS](../INFOBOXU.PAS) | 1 | 3 |
 | [TDateimenue](TDateimenue.DFM) | [DATMENU.PAS](../DATMENU.PAS) | 1 | 6 |
-| [TEndeform](TEndeform.DFM) | [DATWIN.PAS](../DATWIN.PAS) | 1 | 6 |
+| [TEndeform](TEndeform.DFM) | [ENDE.PAS](../ENDE.PAS) | 1 | 6 |
 | [TKompassform](TKompassform.DFM) | [KOMPASS.PAS](../KOMPASS.PAS) | 1 | 4 |
 | [TDummyForm](TDummyForm.DFM) | [DUMMY.PAS](../DUMMY.PAS) | 1 | 1 |
 | [TFernseher](TFernseher.DFM) | [MONITOR.PAS](../MONITOR.PAS) | 5 | 8 |
@@ -61,29 +61,29 @@ See [form reconstruction](../../../docs/forms.md) for the build and evidence bou
 
 | Component | Event | Handler | Native address |
 | --- | --- | --- | --- |
-| `Hauptschirm` | `OnClose` | [FormClose](../DATWIN.PAS) | `4:0x28BF` / `MAIN.0x000428bf` |
-| `Hauptschirm` | `OnKeyDown` | [FormKeyDown](../DATWIN.PAS) | `4:0x2E09` / `MAIN.0x00042e09` |
-| `Hauptschirm` | `OnShow` | [FormShow](../DATWIN.PAS) | `4:0x2866` / `MAIN.0x00042866` |
-| `NSScrollbild` | `OnMouseDown` | [NSScrollbildMouseDown](../DATWIN.PAS) | `4:0x0D92` / `MAIN.0x00040d92` |
-| `NSScrollbild` | `OnMouseMove` | [NSScrollbildMouseMove](../DATWIN.PAS) | `4:0x0FA2` / `MAIN.0x00040fa2` |
-| `NSScrollbild` | `OnMouseUp` | [NSScrollbildMouseUp](../DATWIN.PAS) | `4:0x10B6` / `MAIN.0x000410b6` |
-| `Kleinbild` | `OnMouseDown` | [KleinbildMouseDown](../DATWIN.PAS) | `4:0x32C0` / `MAIN.0x000432c0` |
-| `Kleinbild` | `OnMouseUp` | [KleinbildMouseUp](../DATWIN.PAS) | `4:0x32FA` / `MAIN.0x000432fa` |
-| `CloseBild` | `OnMouseDown` | [CloseBildMouseDown](../DATWIN.PAS) | `4:0x324C` / `MAIN.0x0004324c` |
-| `CloseBild` | `OnMouseUp` | [CloseBildMouseUp](../DATWIN.PAS) | `4:0x3286` / `MAIN.0x00043286` |
-| `Hauptbild` | `OnMouseDown` | [HauptbildMouseDown](../DATWIN.PAS) | `4:0x1984` / `MAIN.0x00041984` |
-| `Hauptbild` | `OnMouseMove` | [HauptbildMouseMove](../DATWIN.PAS) | `4:0x1AE6` / `MAIN.0x00041ae6` |
-| `Hauptbild` | `OnMouseUp` | [HauptbildMouseUp](../DATWIN.PAS) | `4:0x1B31` / `MAIN.0x00041b31` |
-| `Ueberschriftbild` | `OnMouseDown` | [UeberschriftbildMouseDown](../DATWIN.PAS) | `4:0x1B8E` / `MAIN.0x00041b8e` |
-| `Ueberschriftbild` | `OnMouseMove` | [UeberschriftbildMouseMove](../DATWIN.PAS) | `4:0x1BD9` / `MAIN.0x00041bd9` |
-| `Ueberschriftbild` | `OnMouseUp` | [UeberschriftbildMouseUp](../DATWIN.PAS) | `4:0x1C58` / `MAIN.0x00041c58` |
-| `ButtonImage` | `OnClick` | [ButtonImageClick](../DATWIN.PAS) | `4:0x1946` / `MAIN.0x00041946` |
-| `ButtonImage` | `OnMouseMove` | [ButtonImageMouseMove](../DATWIN.PAS) | `4:0x1952` / `MAIN.0x00041952` |
-| `WOScrollbild` | `OnMouseDown` | [WOScrollbildMouseDown](../DATWIN.PAS) | `4:0x151A` / `MAIN.0x0004151a` |
-| `WOScrollbild` | `OnMouseMove` | [WOScrollbildMouseMove](../DATWIN.PAS) | `4:0x172A` / `MAIN.0x0004172a` |
-| `WOScrollbild` | `OnMouseUp` | [WOScrollbildMouseUp](../DATWIN.PAS) | `4:0x181F` / `MAIN.0x0004181f` |
-| `eckimage` | `OnMouseDown` | [eckimageMouseDown](../DATWIN.PAS) | `4:0x3214` / `MAIN.0x00043214` |
-| `AnimationsTimer` | `OnTimer` | [AnimationsTimerTimer](../DATWIN.PAS) | `4:0x1E9B` / `MAIN.0x00041e9b` |
+| `Hauptschirm` | `OnClose` | [FormClose](../SCHIRM.PAS) | `4:0x28BF` / `MAIN.0x000428bf` |
+| `Hauptschirm` | `OnKeyDown` | [FormKeyDown](../SCHIRM.PAS) | `4:0x2E09` / `MAIN.0x00042e09` |
+| `Hauptschirm` | `OnShow` | [FormShow](../SCHIRM.PAS) | `4:0x2866` / `MAIN.0x00042866` |
+| `NSScrollbild` | `OnMouseDown` | [NSScrollbildMouseDown](../SCHIRM.PAS) | `4:0x0D92` / `MAIN.0x00040d92` |
+| `NSScrollbild` | `OnMouseMove` | [NSScrollbildMouseMove](../SCHIRM.PAS) | `4:0x0FA2` / `MAIN.0x00040fa2` |
+| `NSScrollbild` | `OnMouseUp` | [NSScrollbildMouseUp](../SCHIRM.PAS) | `4:0x10B6` / `MAIN.0x000410b6` |
+| `Kleinbild` | `OnMouseDown` | [KleinbildMouseDown](../SCHIRM.PAS) | `4:0x32C0` / `MAIN.0x000432c0` |
+| `Kleinbild` | `OnMouseUp` | [KleinbildMouseUp](../SCHIRM.PAS) | `4:0x32FA` / `MAIN.0x000432fa` |
+| `CloseBild` | `OnMouseDown` | [CloseBildMouseDown](../SCHIRM.PAS) | `4:0x324C` / `MAIN.0x0004324c` |
+| `CloseBild` | `OnMouseUp` | [CloseBildMouseUp](../SCHIRM.PAS) | `4:0x3286` / `MAIN.0x00043286` |
+| `Hauptbild` | `OnMouseDown` | [HauptbildMouseDown](../SCHIRM.PAS) | `4:0x1984` / `MAIN.0x00041984` |
+| `Hauptbild` | `OnMouseMove` | [HauptbildMouseMove](../SCHIRM.PAS) | `4:0x1AE6` / `MAIN.0x00041ae6` |
+| `Hauptbild` | `OnMouseUp` | [HauptbildMouseUp](../SCHIRM.PAS) | `4:0x1B31` / `MAIN.0x00041b31` |
+| `Ueberschriftbild` | `OnMouseDown` | [UeberschriftbildMouseDown](../SCHIRM.PAS) | `4:0x1B8E` / `MAIN.0x00041b8e` |
+| `Ueberschriftbild` | `OnMouseMove` | [UeberschriftbildMouseMove](../SCHIRM.PAS) | `4:0x1BD9` / `MAIN.0x00041bd9` |
+| `Ueberschriftbild` | `OnMouseUp` | [UeberschriftbildMouseUp](../SCHIRM.PAS) | `4:0x1C58` / `MAIN.0x00041c58` |
+| `ButtonImage` | `OnClick` | [ButtonImageClick](../SCHIRM.PAS) | `4:0x1946` / `MAIN.0x00041946` |
+| `ButtonImage` | `OnMouseMove` | [ButtonImageMouseMove](../SCHIRM.PAS) | `4:0x1952` / `MAIN.0x00041952` |
+| `WOScrollbild` | `OnMouseDown` | [WOScrollbildMouseDown](../SCHIRM.PAS) | `4:0x151A` / `MAIN.0x0004151a` |
+| `WOScrollbild` | `OnMouseMove` | [WOScrollbildMouseMove](../SCHIRM.PAS) | `4:0x172A` / `MAIN.0x0004172a` |
+| `WOScrollbild` | `OnMouseUp` | [WOScrollbildMouseUp](../SCHIRM.PAS) | `4:0x181F` / `MAIN.0x0004181f` |
+| `eckimage` | `OnMouseDown` | [eckimageMouseDown](../SCHIRM.PAS) | `4:0x3214` / `MAIN.0x00043214` |
+| `AnimationsTimer` | `OnTimer` | [AnimationsTimerTimer](../SCHIRM.PAS) | `4:0x1E9B` / `MAIN.0x00041e9b` |
 
 ## TAuktionsform
 
@@ -133,12 +133,12 @@ See [form reconstruction](../../../docs/forms.md) for the build and evidence bou
 
 | Component | Event | Handler | Native address |
 | --- | --- | --- | --- |
-| `Endeform` | `OnHide` | [FormHide](../DATWIN.PAS) | `4:0x3D05` / `MAIN.0x00043d05` |
-| `Endeform` | `OnKeyDown` | [FormKeyDown](../DATWIN.PAS) | `4:0x3D30` / `MAIN.0x00043d30` |
-| `Endeform` | `OnShow` | [FormShow](../DATWIN.PAS) | `4:0x3B5F` / `MAIN.0x00043b5f` |
-| `EndeImage` | `OnMouseDown` | [EndeImageMouseDown](../DATWIN.PAS) | `4:0x37DD` / `MAIN.0x000437dd` |
-| `EndeImage` | `OnMouseMove` | [EndeImageMouseMove](../DATWIN.PAS) | `4:0x38D4` / `MAIN.0x000438d4` |
-| `EndeImage` | `OnMouseUp` | [EndeImageMouseUp](../DATWIN.PAS) | `4:0x395F` / `MAIN.0x0004395f` |
+| `Endeform` | `OnHide` | [FormHide](../ENDE.PAS) | `4:0x3D05` / `MAIN.0x00043d05` |
+| `Endeform` | `OnKeyDown` | [FormKeyDown](../ENDE.PAS) | `4:0x3D30` / `MAIN.0x00043d30` |
+| `Endeform` | `OnShow` | [FormShow](../ENDE.PAS) | `4:0x3B5F` / `MAIN.0x00043b5f` |
+| `EndeImage` | `OnMouseDown` | [EndeImageMouseDown](../ENDE.PAS) | `4:0x37DD` / `MAIN.0x000437dd` |
+| `EndeImage` | `OnMouseMove` | [EndeImageMouseMove](../ENDE.PAS) | `4:0x38D4` / `MAIN.0x000438d4` |
+| `EndeImage` | `OnMouseUp` | [EndeImageMouseUp](../ENDE.PAS) | `4:0x395F` / `MAIN.0x0004395f` |
 
 ## TKompassform
 

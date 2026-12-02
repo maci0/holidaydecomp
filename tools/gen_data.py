@@ -69,9 +69,9 @@ COMPILER_CONTROL_TYPES = {
     0x1D32: ('START.TStartCyanToggle', 'TNativeStartCyanToggle'),
     0x1D52: ('START.TStartBlueToggle', 'TNativeStartBlueToggle'),
     0x1D72: ('START.TStartGreenToggle', 'TNativeStartGreenToggle'),
-    0x150A: ('DATWIN.TMainCompassToggle', 'TNativeMainCompassToggle'),
-    0x152A: ('DATWIN.TMainCloseButton', 'TNativeMainCloseButton'),
-    0x154E: ('DATWIN.TMainMinimizeButton', 'TNativeMainMinimizeButton'),
+    0x150A: ('SCHIRM.TMainCompassToggle', 'TNativeMainCompassToggle'),
+    0x152A: ('SCHIRM.TMainCloseButton', 'TNativeMainCloseButton'),
+    0x154E: ('SCHIRM.TMainMinimizeButton', 'TNativeMainMinimizeButton'),
     0x32A0: ('UBERMENU.TMenuScrollBar', 'TNativeMenuScrollBar'),
     0x32C8: ('UBERMENU.TMenuPurchaseButton', 'TNativeMenuPurchaseButton'),
     0x32EC: ('UBERMENU.TMenuLocateButton', 'TNativeMenuLocateButton'),
@@ -611,16 +611,16 @@ CONTROL_VMTS = {
         'SEG24.TBitmapControl.Disable', 'DATEN.TLabelCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground')),
     0x150A: ('CompassVMT4', 280, (
-        'DATWIN.TMainCompassToggle.Activate', 'SEG24.TBitmapControl.Enable',
+        'SCHIRM.TMainCompassToggle.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange')),
     0x152A: ('CloseVMT4', 278, (
-        'DATWIN.TMainCloseButton.Activate', 'SEG24.TBitmapControl.Enable',
+        'SCHIRM.TMainCloseButton.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp')),
     0x154E: ('MiniVMT4', 278, (
-        'DATWIN.TMainMinimizeButton.Activate', 'SEG24.TBitmapControl.Enable',
+        'SCHIRM.TMainMinimizeButton.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp')),
@@ -1034,7 +1034,7 @@ def unit_source(image) -> tuple[str, int]:
         "  method pointers. Chunks 0 and 13 carry named pieces (PredPair/TblA/TblB)\n"
         "  plus zero-byte `absolute` aliases; typed-constant order is source order\n"
         "  with word alignment (round 660 probes). }\n\n"
-        'interface\n\nuses DUMMY, DATWIN, DATEN, SEG24, SCHLUSS, DATMENU, HIGHSCOR, WASNUN, PAUSE, HELP,\n  INFOBOXU, KOMPASS, LADEN, START, OPTIONEN, UBERMENU, GELDMENU, GFX, CREDIT;\n\n'
+        'interface\n\nuses DUMMY, SCHIRM, ENDE, DATEN, SEG24, SCHLUSS, DATMENU, HIGHSCOR, WASNUN, PAUSE, HELP,\n  INFOBOXU, KOMPASS, LADEN, START, OPTIONEN, UBERMENU, GELDMENU, GFX, CREDIT;\n\n'
         "procedure LoadData;\n\n"
         "type\n"
         "  TByteSet = set of 0..255;\n  TOptionWords = packed record W0, W2: Word; end;\n"

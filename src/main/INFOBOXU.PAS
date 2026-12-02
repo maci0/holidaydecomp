@@ -261,7 +261,7 @@ type
 
 implementation
 
-uses KOMPASS, DATWIN, GFX, MONITOR, SCHLUSS, SEG15, UBERMENU, SOUND, MAP, DataVal, WinProcs,
+uses KOMPASS, SCHIRM, ENDE, GFX, MONITOR, SCHLUSS, SEG15, UBERMENU, SOUND, MAP, DataVal, WinProcs,
   WinTypes;
 
 procedure Far17E1(A0: Word; var A1);

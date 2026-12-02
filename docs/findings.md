@@ -24965,3 +24965,59 @@ fully compared. All five repaired checks pass in 12.736 seconds before the
 final full run. Logs and receipts are full-check.log, repaired-checks.log,
 full-check-final.log, lint.json and check-inputs-final.json under
 .scratch/compass-unit-split/.
+
+## Native main and exit window layout (2026-12-02)
+
+Native segment four retains two form unit identifiers: Schirm for THauptschirm
+and Ende for TEndeform. Their code scopes begin at 0002 and 3334; their VMTs
+begin at 0022 and 3354. SCHIRM.PAS and ENDE.PAS replace the working DATWIN.PAS.
+Published callbacks and free procedures interleave in native address order.
+Shared non-owning record views remain in SCHIRM to preserve acyclic interfaces;
+this is a reconstruction choice, not proof of their original declaration owner.
+Callers, generated data aliases, form links, compiler fixtures and all 88 existing
+function file bindings follow the new units. The locked metadata API preserves
+all other fields apart from update provenance. No Pascal verdict is promoted.
+
+Three published callbacks had omitted their Sender argument: InfoboxOKButtonClick,
+InfoboxInselbuttonClick and CloseButtonDblClick. Their native returns pop eight
+bytes, including Self and Sender. The declarations now retain both slots.
+The unused receiver arguments of HideMainInfoBox, Proc4_0550 and Proc4_055F use
+untyped var parameters, preserving the native LES and ES:DI forwarding packet
+and four-byte callee slot. The global-info button calls native Proc4_055F directly;
+the extra empty GlobalInfo method is removed. Native Proc4_055F remains empty.
+
+CloseButtonDblClick now calls stock TForm.Show after the existing state guard.
+Its former local Far56E1 stand-in was not that provider. The orientation setter
+accepts a Byte, retaining its two-byte stack slot and low-byte body while avoiding
+an extra AH clear in the nested keyboard helper. All four compass constants
+remain valid. These changes use Pascal without inline assembly, artificial roots,
+layout padding or binary patching.
+
+The canonical raw compiler SHA-256 is
+4e8a695099d6a3adad52ba23695cac2caf19a34ed7298de4c271f18f619735d3;
+stock W8LOSS output is
+7eb479cffb36de1619d028452711f3287e4ed1697754ea097db16300fcb0ce2d.
+Both reproduce the isolated candidate. The stored segment has the native 16212
+bytes and all 88 procedure entry offsets. Its 14264 non-call bytes agree literally;
+487 direct far calls are checked separately against their native providers.
+Raw compiler output has one extra trailing zero omitted by stock packaging.
+
+The strict complete-segment audit now covers twenty game segments, 319170
+literal non-call bytes and 7771 resolved direct far calls. Operand resolution
+is distinct from literal call-byte equality. Window overlap is 661018/672992
+(98.22%), with 94762 same-position bytes. The packaged file has 672928 bytes,
+64 fewer than the reference, and is not identical. Probe inputs, compiler maps,
+optimizer logs and receipts remain under .scratch/main-unit-split/.
+Other layouts, the Graphics provider, complete-file and DLL equality, and live
+Windows behavior remain unproven.
+
+The focused complete-segment regression passes in 21.717 seconds. Final
+make check runs 465 tests in 269.704 seconds, with 464 passing and one existing
+skip. Ruff, metadata, status, forms and documentation checks pass. Lint reports
+zero errors and 109 warnings. All 159 recorded verification inputs stay unchanged
+through the gate. The first canonical build exposed three missing parameter
+entries; the corrected build reproduces the isolated candidate hashes above.
+The first focused invocation lacked the tools import path; the next exposed a
+case-sensitive compiler-map lookup for Schirm. The repaired lookup retains the
+private helper's actual source-line calibration. Logs and input fingerprints
+remain under .scratch/main-unit-split/.

@@ -106,8 +106,8 @@ var
 
 implementation
 
-uses BAUEN, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUMENU, DATWIN, GFX, MONITOR, DARSTELL, SCHLUSS,
-  GELDMENU, SEG15, ANIM, UEBERMAP, MAP, WinProcs;
+uses BAUEN, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUMENU, SCHIRM, ENDE, GFX, MONITOR, DARSTELL,
+  SCHLUSS, GELDMENU, SEG15, ANIM, UEBERMAP, MAP, WinProcs;
 
 { Native WAVEMIX imports; function names are descriptive. }
 function WaveMixActivate(Session, Active: Word): Word; far;
@@ -291,7 +291,7 @@ begin
     for J := 0 to $FA do
       if MAP.G5514^[I, J] = A0 then
         MAP.G5514^[I, J] := A1;
-  DATWIN.RedrawMainMap(@PChar(MAP.P6532)^);
+  SCHIRM.RedrawMainMap(@PChar(MAP.P6532)^);
   UEBERMAP.RefreshOverviewChangedArea(1, 1, $F9, $F9, @PChar(MAP.G723A)^);
 end;
 

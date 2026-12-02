@@ -130,9 +130,9 @@ type
 
 implementation
 
-uses DARSTELL, STATEIO, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUMENU, DATWIN, AUKTION, GFX, INFOBOXU,
-  KOMPASS, LADEN, DATMENU, HIGHSCOR, WASNUN, PAUSE, HELP, SCHLUSS, GELDMENU, SEG15, UBERMENU, ANIM,
-  SOUND, BAUEN, MAP, UEBERMAP, DataVal, SEG24, OBJEKT, WinProcs;
+uses DARSTELL, STATEIO, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUMENU, SCHIRM, ENDE, AUKTION, GFX,
+  INFOBOXU, KOMPASS, LADEN, DATMENU, HIGHSCOR, WASNUN, PAUSE, HELP, SCHLUSS, GELDMENU, SEG15,
+  UBERMENU, ANIM, SOUND, BAUEN, MAP, UEBERMAP, DataVal, SEG24, OBJEKT, WinProcs;
 
 function FieldAddr9(P: PFar9): Pointer;
 begin
@@ -530,8 +530,8 @@ begin
       begin
         if Flag then
         begin
-          DATWIN.Proc4_0787(TCoord9(Queue^[MAP.W6638].CoordA).X,
-            TCoord9(Queue^[MAP.W6638].CoordA).Y, @DATWIN.TState4(MAP.P6532^));
+          SCHIRM.Proc4_0787(TCoord9(Queue^[MAP.W6638].CoordA).X,
+            TCoord9(Queue^[MAP.W6638].CoordA).Y, @SCHIRM.TState4(MAP.P6532^));
           Main.Hauptbild.Refresh;
         end;
         Proc9_12E9(MAP.W6638);
@@ -552,8 +552,8 @@ begin
       begin
         if Flag then
         begin
-          DATWIN.Proc4_0787(TCoord9(Queue^[MAP.W6638].CoordA).X,
-            TCoord9(Queue^[MAP.W6638].CoordA).Y, @DATWIN.TState4(MAP.P6532^));
+          SCHIRM.Proc4_0787(TCoord9(Queue^[MAP.W6638].CoordA).X,
+            TCoord9(Queue^[MAP.W6638].CoordA).Y, @SCHIRM.TState4(MAP.P6532^));
           Main.Hauptbild.Refresh;
         end;
         Proc9_12E9(MAP.W6638);
@@ -574,8 +574,8 @@ begin
       begin
         if Flag then
         begin
-          DATWIN.Proc4_0787(TCoord9(Queue^[MAP.W6638].CoordA).X,
-            TCoord9(Queue^[MAP.W6638].CoordA).Y, @DATWIN.TState4(MAP.P6532^));
+          SCHIRM.Proc4_0787(TCoord9(Queue^[MAP.W6638].CoordA).X,
+            TCoord9(Queue^[MAP.W6638].CoordA).Y, @SCHIRM.TState4(MAP.P6532^));
           Main.Hauptbild.Refresh;
         end;
         Proc9_12E9(MAP.W6638);
@@ -596,8 +596,8 @@ begin
       begin
         if Flag then
         begin
-          DATWIN.Proc4_0787(TCoord9(Queue^[MAP.W6638].CoordA).X,
-            TCoord9(Queue^[MAP.W6638].CoordA).Y, @DATWIN.TState4(MAP.P6532^));
+          SCHIRM.Proc4_0787(TCoord9(Queue^[MAP.W6638].CoordA).X,
+            TCoord9(Queue^[MAP.W6638].CoordA).Y, @SCHIRM.TState4(MAP.P6532^));
           Main.Hauptbild.Refresh;
         end;
         Proc9_12E9(MAP.W6638);
@@ -833,16 +833,16 @@ begin
     if MAP.B662E = 1 then
     begin
       MAP.B662E := 0;
-      DATWIN.Proc4_0787(Queue^[MAP.W6638].BX, Queue^[MAP.W6638].BY,
-        @DATWIN.TState4(MAP.P6532^));
+      SCHIRM.Proc4_0787(Queue^[MAP.W6638].BX, Queue^[MAP.W6638].BY,
+        @SCHIRM.TState4(MAP.P6532^));
       PMain9(MAP.P6532)^.Image.Refresh;
       SOUND.Proc20_30B6($A);
     end
     else
     begin
       MAP.B662E := 1;
-      DATWIN.Proc4_0787(Queue^[MAP.W6638].AX, Queue^[MAP.W6638].AY,
-        @DATWIN.TState4(MAP.P6532^));
+      SCHIRM.Proc4_0787(Queue^[MAP.W6638].AX, Queue^[MAP.W6638].AY,
+        @SCHIRM.TState4(MAP.P6532^));
       PMain9(MAP.P6532)^.Image.Refresh;
       SOUND.Proc20_30B6($A);
     end;
@@ -1288,8 +1288,8 @@ begin
           begin
             MAP.B662E := 0;
             Proc9_087F(MAP.W6638);
-            DATWIN.Proc4_0787(Queue^[MAP.W6638].BX, Queue^[MAP.W6638].BY,
-              @DATWIN.TState4(MAP.P6532^));
+            SCHIRM.Proc4_0787(Queue^[MAP.W6638].BX, Queue^[MAP.W6638].BY,
+              @SCHIRM.TState4(MAP.P6532^));
             PMainKey9(MAP.P6532)^.Image.Refresh;
             SOUND.Proc20_30B6(9);
           end
@@ -1297,8 +1297,8 @@ begin
           begin
             MAP.B662E := 1;
             Proc9_087F(MAP.W6638);
-            DATWIN.Proc4_0787(Queue^[MAP.W6638].AX, Queue^[MAP.W6638].AY,
-              @DATWIN.TState4(MAP.P6532^));
+            SCHIRM.Proc4_0787(Queue^[MAP.W6638].AX, Queue^[MAP.W6638].AY,
+              @SCHIRM.TState4(MAP.P6532^));
             PMainKey9(MAP.P6532)^.Image.Refresh;
             SOUND.Proc20_30B6(9);
           end;
@@ -1419,11 +1419,11 @@ begin
   BAUMENU.ReadStateHook(F);
   MONITOR.Proc9_25EA(F);
   BACKGROU.ReadStateHook(F);
-  DATWIN.ReadMainWindowState(F, PStateFile9(MAP.P6532)^);
+  SCHIRM.ReadMainWindowState(F, PStateFile9(MAP.P6532)^);
   SOUND.ReadStateHook(F);
   SEG15.Proc15_34AD(@F);
   UBERMENU.Proc16_3C6D(F);
-  DATWIN.ReadStateHook(F);
+  ENDE.ReadStateHook(F);
   UEBERMAP.ReadOverviewWindowState(F, UEBERMAP.TOver23(MAP.G723A^));
   SOUND.Proc20_23C9(F);
   Close(F);
@@ -1463,11 +1463,11 @@ begin
   BAUMENU.WriteStateHook(F);
   MONITOR.Proc9_2524(F);
   BACKGROU.WriteStateHook(F);
-  DATWIN.WriteMainWindowState(F, PStateFile9(MAP.P6532)^);
+  SCHIRM.WriteMainWindowState(F, PStateFile9(MAP.P6532)^);
   SOUND.WriteStateHook(F);
   SEG15.Proc15_33E5(@F);
   UBERMENU.Proc16_3C3C(F);
-  DATWIN.WriteStateHook(F);
+  ENDE.WriteStateHook(F);
   UEBERMAP.WriteOverviewWindowState(F, POver23(MAP.G723A)^);
   SOUND.Proc20_232F(F);
   Close(F);
