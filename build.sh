@@ -6,5 +6,6 @@ if [ ! -f original/holiday.exe ]; then
     exit 2
 fi
 make generate
-exec uv run --frozen rebrew build delphi src/main/HOLIDAY.DPR \
+uv run --frozen rebrew build delphi src/main/HOLIDAY.DPR \
     --output bin/main/HOLIDAY.EXE --dcc-args='-$S-'
+exec uv run --frozen python tools/optimize_executable.py

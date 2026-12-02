@@ -45,7 +45,7 @@ build:
 	./build.sh
 
 compare:
-	$(UV) run --frozen rebrew binary ne-compare bin/main/HOLIDAY.EXE --window 16
+	$(UV) run --frozen rebrew binary ne-compare dist/HOLIDAY.EXE --window 16
 
 clean:
 	rm -rf build bin output dist .scratch .rebrew .ruff_cache .pytest_cache

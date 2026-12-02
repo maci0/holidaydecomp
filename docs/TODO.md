@@ -12,12 +12,13 @@ Current numerical results belong in [status.json](../status.json), and per-funct
 
 ## Priorities
 
-1. Preserve the checked native startup and keep retention support unlinked ([runtime scope](build.md#runtime-scope)); validate live initialization and UI before treating the build as playable.
-2. Recover empty and unbound routines in the [unit map](units.md); review existing non-empty candidates before claiming them complete.
-3. Resolve callee identities, stack contracts and near/far pointer distinctions for the [blocked codegen families](codegen-walls.md).
-4. Establish global storage ownership and alias extents, then migrate reviewed identities into the [data registry](../rebrew-data.toml).
-5. Reproduce selected complete bodies and operands through the matching workflow before promoting EXACT/RELOC verdicts.
-6. Validate actual UI and gameplay behavior with appropriate original inputs. Layout/handler recovery is only one prerequisite.
+1. Reproduce exact executable files through Pascal compilation and the stock packaging stage. Keep raw compiler checks separate from packaged file equality. The local English reference requires a distinct variant; no project DLL target is configured.
+2. Preserve the checked native startup and keep retention support unlinked ([runtime scope](build.md#runtime-scope)); validate live initialization and UI before treating the build as playable.
+3. Recover empty and unbound routines in the [unit map](units.md); review existing non-empty candidates before claiming them complete.
+4. Resolve callee identities, stack contracts and near/far pointer distinctions for the [blocked codegen families](codegen-walls.md).
+5. Establish global storage ownership and alias extents, then migrate reviewed identities into the [data registry](../rebrew-data.toml).
+6. Reproduce selected complete bodies and operands through the matching workflow before promoting EXACT/RELOC verdicts.
+7. Validate actual UI and gameplay behavior with appropriate original inputs. Layout/handler recovery is only one prerequisite.
 
 ## Definitions of completion
 

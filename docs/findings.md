@@ -23782,3 +23782,79 @@ canonical build remains raw DCC output; neither executable equals the reference.
 Validation: make check passes all 446 tests in 336.585 seconds with one existing
 skip, followed by current metadata, status, forms and documentation checks.
 make docs-check and git diff --check pass separately.
+
+## 2026-12-02: reproducible stock optimizer stage
+
+The normal build now retains bin/main/HOLIDAY.EXE as raw DCC output and writes
+the stock W8LOSS result to dist/HOLIDAY.EXE. Source-body and compiler-map
+regressions keep the raw input. make compare, verify.sh and the serialized
+build wrapper compare the packaged result. Status names that artifact and
+records both raw and packaged hashes; its source fingerprint includes the
+optimizer runner and immutable tool pin.
+
+tools/optimize_executable.py uses the released Rebrew get_toolchain and
+run_toolchain APIs with the existing image's shell and DOSBox wrapper. It
+does not change the compiler image, dependencies or source. The fixed CD URL
+is pinned to commit efc0562303e8dce348a4e818295567b15e18b929, and the tool's
+SHA-256 is checked before caching or execution. Missing tools are downloaded;
+wrong cached bytes are rejected without replacement. Every run has a fresh
+directory under build, keeping its inputs and logs. A failed container or
+invalid NE result cannot replace a previous package. There is no host fallback
+and no reference-byte copying, instruction patching or per-function verdict.
+
+The serialized build reproduces the isolated state-hook input and output:
+raw SHA-256 3b558cb51150a5c24176cb39aa27a278a60d569c1caa7a91fb6ebe3734a4f714,
+packaged SHA-256 448f9999c4bf8895d5c0e8f7a128111ee0e73b86f97e8dcc3e4f4b2357b1b6cb.
+The packaged image has 673120 bytes, 609507/672992 matching-window coverage
+(90.57%) and 89955 same-offset bytes. Four SDK segment payloads equal their
+native payloads, but whole-file equality remains false. The coverage increase
+comes from reproducing executable packaging, not newly recovered procedures.
+
+The integration regression runs W8LOSS afresh and requires byte equality with
+the package under test while preserving the raw file's hash. It independently
+compares symbolic bytes over every declared allocation, expanded internal and
+import fixups, untouched OS-fixup records, import/export identities, encoded
+form streams and resolved internal calls. It never extends a native physical
+procedure span. Failure regressions cover wrong cached and downloaded tools,
+failed container execution, invalid output and overwriting the raw input.
+The initial full resource audit remains in the isolated state-hook receipt;
+this regression does not replace live Windows or gameplay validation.
+
+The separate full audit of dist/HOLIDAY.EXE also preserves all 92 resources
+and 54 entry-table bytes. Its current receipt is
+.scratch/w8loss/integrated-preservation-receipt.json; the build and focused
+test logs are .scratch/w8loss/integrated-build.log and
+.scratch/w8loss/optimizer-tests-final.log.
+
+A separate [February 1995 CD image](https://archive.org/details/borland-delphi-for-windows)
+was downloaded and retained under .scratch/w8loss/earlier-cd/. Its 129900960-byte
+MODE1/2352 image matches the archive's published SHA-1
+949d746d998c5c5ac2ab91e207146a7343a61740 and has SHA-256
+6748ad7ca62c6ca26bb234970d759bdab43dd493a7a4b7301966f7cb28b98d21.
+The CUE declares MODE1/2352; stripping each validated sector's framing yields
+113111040 bytes of ISO data with SHA-256
+aa32fe608c467e264fffd7fed19ba89d775491ffc3c2dc2f22c7f0b40b487ca8.
+7-Zip reads its DELPHI volume and February 15 file dates. Its W8LOSS matches
+the current tool. Its GRAPHICS.DCU also matches the August CD and compiler
+image, SHA-256 3a639dbefeac45b7e5e5806721aa7e5c00bd3bde8b282a94cb710a90987c61ce.
+Its DCC differs, SHA-256
+44cb0693dc9d699324e11a3ea01915cd964fc97145433836043392899d125687.
+Neither image nor the pinned compiler was replaced. These two stock Graphics
+copies therefore do not explain the native bitmap-stream body difference.
+
+Validation under the current Rebrew 6.102.0 lock reproduces both artifact
+hashes above. make check runs 450 tests in 321.732 seconds with 449 passing
+and one existing skip; metadata, status, forms and documentation checks pass.
+The source fingerprint remains unchanged throughout validation. Receipts:
+.scratch/w8loss/check-inputs-6.102.json,
+.scratch/w8loss/integrated-build-6.102-resumed.log and
+.scratch/w8loss/integrated-full-check-6.102.log.
+
+The local English reference has 36 segments rather than the configured German
+reference's 35. Its SDK units begin one segment later; its Graphics payload
+has the stock length and zero sharing flag at offset 3E4C, while German has
+the 93 extra bytes and flag 40. The English SysUtils payload is also 36 bytes
+longer. These are separate native variants, not resource-only translations.
+Their aligned SDK size comparison is retained in
+.scratch/w8loss/reference-sdk-aligned.json. Neither variant is byte-identical
+to the package, and no project DLL target is configured or locally provided.

@@ -43,7 +43,7 @@ make check
 
 `make generate` rewrites the tracked [function_structure.json](../src/main/function_structure.json) inventory, reapplying the reviewed [extent merges](../src/main/function_merges.toml), renders the tracked form model and packs local `HOLIDAY.RES`, generates local `POOLS.PAS`, `TABLES.PAS` and `DATAVAL.PAS`, regenerates the tracked Pascal units and copies [templates/REACH.PAS](../templates/REACH.PAS) to `src/main/REACH.PAS`. [Forms](forms.md#edit-and-rebuild) owns the form edit flow. `make build` runs [build.sh](../build.sh), which repeats `make generate` before compiling; the separate first step refreshes sources for `make metadata`.
 
-`build.sh` passes the compiler switch `-$S-` (stack checking off) and writes `bin/main/HOLIDAY.EXE`, the image `make compare` reads. Retain the switch during comparisons. Compile the complete [HOLIDAY.DPR](../src/main/HOLIDAY.DPR); PE/COFF per-function linking is not the target's build convention.
+`build.sh` passes the compiler switch `-$S-` (stack checking off), retains raw DCC output at `bin/main/HOLIDAY.EXE` and packages it as `dist/HOLIDAY.EXE` using stock W8LOSS. `make compare` reads the packaged image. Native source regressions and compiler maps continue to use the raw image. Retain the switch during comparisons. Compile the complete [HOLIDAY.DPR](../src/main/HOLIDAY.DPR); PE/COFF per-function linking is not the target's build convention.
 
 For serialized generation/build/comparison:
 
@@ -59,10 +59,23 @@ The original W8LOSS 1.0 tool is preserved with the complete CD in
 [archaic-toolchains/delphi10-cd](https://github.com/archaic-toolchains/delphi10-cd).
 Its CD compiler equals the pinned DCC executable byte for byte. An isolated
 DOSBox run reproduces the reference's alignment, iterated data representation
-and trimmed segment tails. The canonical build still contains raw DCC output.
+and trimmed segment tails. The build runs the same stock optimizer through
+Rebrew's existing hardened container runner and DOSBox wrapper. It downloads
+only the immutable CD tool, verifies its SHA-256 before caching or running it
+and keeps the cache in ignored `toolchain/W8LOSS.EXE`. A mismatched cache is
+rejected without replacement. There is no host execution fallback.
+
+Each run keeps a fresh raw-input copy, optimizer copy, output and logs under
+`build/w8loss-*`. Only a successful run with a parseable NE output replaces
+`dist/HOLIDAY.EXE`; failures preserve the previous package. The raw DCC image
+is never replaced by the optimizer. Status measurements name the packaged
+artifact and retain both input and output hashes. This packaging step assigns
+no per-function byte verdicts.
+
 [The optimizer finding](findings.md#2026-12-02-stock-w8loss-and-complete-cd-preservation)
 and [preservation receipt](evidence/w8loss-preservation.json) record the inputs,
-comparison and limits. Integration into the build remains separate work.
+comparison and limits of the initial isolated experiment. The build integration
+has its own [finding](findings.md#2026-12-02-reproducible-stock-optimizer-stage).
 
 ## Runtime scope
 

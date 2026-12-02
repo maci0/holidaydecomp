@@ -18,7 +18,7 @@ therefore run in order, under `.scratch/proj.lock`, the same lock the shared
 
 1. `uv run --frozen python tools/gen_tree.py`
 2. `./build.sh`
-3. `uv run --frozen --no-sync rebrew binary ne-compare bin/main/HOLIDAY.EXE --window 16`
+3. `uv run --frozen --no-sync rebrew binary ne-compare dist/HOLIDAY.EXE --window 16`
 
 The first failing step stops the run and exits with that step's status, so a
 compile error can never be read as a score. `ne-compare` exits 1 while the two
@@ -54,7 +54,7 @@ def plan(root: Path, window: int) -> list[list[str]]:
         ["uv", "run", "--frozen", "python", str(root / "tools" / "gen_tree.py")],
         [str(root / "build.sh")],
         ["uv", "run", "--frozen", "--no-sync", "rebrew", "binary", "ne-compare",
-         str(root / "bin" / "main" / "HOLIDAY.EXE"), "--window", str(window)],
+         str(root / "dist" / "HOLIDAY.EXE"), "--window", str(window)],
     ]
 
 

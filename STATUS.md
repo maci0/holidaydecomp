@@ -22,8 +22,10 @@ Historical probe results have not been promoted into per-function verified verdi
 
 ## Current build measurement
 
-**529,899/672,992 bytes (78.74%)** overlap in exact 16-byte windows.
-Same-offset bytes: 18,841/672,992. Rebuild size: 830,208 bytes. Complete-file equality: **no**.
+Measured artifact: `dist/HOLIDAY.EXE` (stock W8LOSS output). Raw DCC output remains in `bin/main/HOLIDAY.EXE` for source checks.
+
+**609,507/672,992 bytes (90.57%)** overlap in exact 16-byte windows.
+Same-offset bytes: 89,955/672,992. Rebuild size: 673,120 bytes. Complete-file equality: **no**.
 
 Matches can occur at different offsets. Source/input hashes and segment overlap are in [status.json](status.json).
 

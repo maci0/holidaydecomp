@@ -28,6 +28,7 @@ class TestPlan(unittest.TestCase):
         self.assertIn("gen_tree.py", commands[0][-1])
         self.assertTrue(commands[1][0].endswith("build.sh"))
         self.assertIn("ne-compare", commands[2])
+        self.assertEqual(commands[2][-3], str(ROOT / "dist/HOLIDAY.EXE"))
         self.assertEqual(commands[2][-2:], ["--window", "16"])
 
     def test_the_window_is_the_command_s_not_a_default_in_the_shell(self) -> None:

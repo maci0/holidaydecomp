@@ -29,6 +29,7 @@ def source_hash() -> str:
         "tools/gen_forms.py", "src/main/forms/layouts.json",
         "templates/REACH.PAS", "build.sh", "rebrew-project.toml", "uv.lock",
         "src/main/library/WINPROCS.INC",
+        "tools/optimize_executable.py",
     )]
     for path in sorted(paths):
         digest.update(path.relative_to(ROOT).as_posix().encode() + b"\0" + path.read_bytes())
@@ -61,10 +62,12 @@ def report(measure: bool = False) -> dict:
     if measure:
         from rebrew.formats import ne_analysis
         original = ne_analysis.NeImage(ROOT / "original/holiday.exe")
-        rebuilt = ne_analysis.NeImage(ROOT / "bin/main/HOLIDAY.EXE")
+        rebuilt = ne_analysis.NeImage(ROOT / "dist/HOLIDAY.EXE")
         covered, total, segments = ne_analysis.comparison_content(original, rebuilt, 16)
         measurement = {
             "metric": "whole-file matching-window union", "window": 16,
+            "artifact": "dist/HOLIDAY.EXE", "stage": "stock W8LOSS output",
+            "raw_input_sha256": hashlib.sha256((ROOT / "bin/main/HOLIDAY.EXE").read_bytes()).hexdigest(),
             "covered_bytes": covered, "reference_bytes": total,
             "same_offset_bytes": sum(a == b for a, b in zip(original.data, rebuilt.data)),
             "rebuilt_bytes": len(rebuilt.data), "raw_exact": original.data == rebuilt.data,
@@ -106,6 +109,9 @@ def render(data: dict) -> str:
     measurement = data["measurement"]
     if measurement:
         covered, size = measurement["covered_bytes"], measurement["reference_bytes"]
+        if measurement.get("artifact"):
+            lines += [f"Measured artifact: `{measurement['artifact']}` ({measurement['stage']}). "
+                      "Raw DCC output remains in `bin/main/HOLIDAY.EXE` for source checks.", ""]
         lines += [
             f"**{covered:,}/{size:,} bytes ({100 * covered / size:.2f}%)** overlap in exact 16-byte windows.",
             f"Same-offset bytes: {measurement['same_offset_bytes']:,}/{size:,}. "
