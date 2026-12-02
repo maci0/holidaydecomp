@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Restore the native Baumenu unit identity and procedure order, remove the main-window key dispatcher adapter, and verify direct keyboard forwarding from all four caller windows.
+
 ## 0.15.0 (2026-12-02)
 
 - Restore native form unit identities, procedure order, control layout, window-state I/O and terrain refresh calls; name the recovered helpers and verify their call providers.

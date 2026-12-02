@@ -15,15 +15,15 @@ TIMEOUT = tomllib.loads((ROOT / "rebrew-project.toml").read_text())["compiler"][
 
 
 @unittest.skipUnless(ORIGINAL.is_file() and shutil.which("docker"), "native image and Docker required")
-class BaufenPreviewTest(unittest.TestCase):
+class BaumenuPreviewTest(unittest.TestCase):
     def test_nested_clipper_and_storage_views(self):
-        source = (ROOT / "src/main/BAUFEN.PAS").read_text()
+        source = (ROOT / "src/main/BAUMENU.PAS").read_text()
         types = source[source.index("\ntype\n") + 1:source.index("function Proc3_015F(")]
         start = source.index("procedure Proc3_0E4D;", source.index("\nimplementation\n"))
         end = source.index("\n{ ADDRESS: MAIN 0x000310a9 }", start)
         parent = source[start:end].rstrip()
         declaration = next(line for line in source.splitlines() if line.startswith("procedure Proc3_0E4D("))
-        work = ROOT / ".scratch/baufen-preview-test"
+        work = ROOT / ".scratch/baumenu-preview-test"
         work.mkdir(parents=True, exist_ok=True)
         (work / "BMATCHU.PAS").write_text(
             "unit BMATCHU;{$F+}\ninterface\nuses Graphics,ExtCtrls;\n" + types + declaration

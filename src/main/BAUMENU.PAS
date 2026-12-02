@@ -1,4 +1,4 @@
-unit BAUFEN;
+unit Baumenu;
 { Reconstructed scaffold, holiday.exe code segment 3 (16053 bytes).
   This is form unit for TBaumenue; the original kept its forms inside the segment's own  unit
   (docs/tree.md).
@@ -131,6 +131,179 @@ begin
   Proc3_015F := GFX.PointWithinBounds(A0, A1,
     Obj.F1FA^[Obj.F1EC, A2].W0, Obj.F1FA^[Obj.F1EC, A2].W2,
     Obj.F1FA^[Obj.F1EC, A2].W4, Obj.F1FA^[Obj.F1EC, A2].W6);
+end;
+
+{ ADDRESS: MAIN 0x00030208 }
+procedure TBaumenue.BaumenuebildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+type PPtr3 = ^Pointer;
+var Base: TPoint absolute MAP.P6046;
+begin
+  if Button = mbLeft then
+  begin
+    if Proc3_015F(X, Y, 1, PBuildHit3(Self)^) then
+    begin
+      UnrecoveredState[$6B] := 1;
+      Proc3_1D7D(PBuildHit3(Self)^);
+      Baumenuebild.Refresh;
+      SOUND.Proc20_30B6(8);
+    end
+    else if (UnrecoveredState[$6A] <> 0) and Proc3_015F(X, Y, 10, PBuildHit3(Self)^) then
+    begin
+      UnrecoveredState[$6B] := 10;
+      Proc3_1E6D(PBuildHit3(Self)^);
+      Baumenuebild.Refresh;
+      SOUND.Proc20_30B6(8);
+    end
+    else if Proc3_015F(X, Y, 5, PBuildHit3(Self)^) then
+    begin
+      UnrecoveredState[$6B] := 5;
+      Proc3_2171(PBuildHit3(Self)^);
+      Baumenuebild.Refresh;
+      SOUND.Proc20_30B6(8);
+    end
+    else if Proc3_015F(X, Y, 7, PBuildHit3(Self)^) then
+    begin
+      UnrecoveredState[$6B] := 7;
+      Proc3_2278(PBuildHit3(Self)^);
+      Baumenuebild.Refresh;
+      SOUND.Proc20_30B6(8);
+    end
+    else if Proc3_015F(X, Y, 8, PBuildHit3(Self)^) then
+    begin
+      Proc3_237F(Y - PHitTable3(PPtr3(@UnrecoveredState[$7A])^)^[UnrecoveredState[$6C], 8].W2,
+        PBuildHit3(Self)^);
+      Baumenuebild.Refresh;
+      SOUND.Proc20_30B6(8);
+      if ssDouble in Shift then
+        TBaumenue(MAP.P6516).M2C71;
+    end
+    else if Proc3_015F(X, Y, 31, PBuildHit3(Self)^) then
+    begin
+      UnrecoveredState[$6B] := 31;
+      Proc3_1F61(PBuildHit3(Self)^);
+      Baumenuebild.Refresh;
+      SOUND.Proc20_30B6(8);
+    end
+    else if Proc3_015F(X, Y, 29, PBuildHit3(Self)^) then
+    begin
+      UnrecoveredState[$6B] := 29;
+      Proc3_2069(PBuildHit3(Self)^);
+      Baumenuebild.Refresh;
+      SOUND.Proc20_30B6(8);
+    end;
+  end;
+  if Proc3_015F(X, Y, 2, PBuildHit3(Self)^) then
+  begin
+    UnrecoveredState[$6B] := 2;
+    WinProcs.GetCursorPos(Base);
+    Base.X := Base.X - TBaumenue(MAP.P6516).Left;
+    Base.Y := Base.Y - TBaumenue(MAP.P6516).Top;
+    TBaumenue(MAP.P6516).ClientHeight := 16;
+    UnrecoveredState[$79] := Byte(ssDouble in Shift);
+  end;
+end;
+
+{ ADDRESS: MAIN 0x00030461 }
+procedure TBaumenue.BaumenuebildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
+var
+  CursorPos: TPoint absolute MAP.P6042;
+  DragOffset: TPoint absolute MAP.P6046;
+begin
+  if PBuildHit3(Self)^.F1EB = 2 then
+    if ssLeft in Shift then begin
+      WinProcs.GetCursorPos(CursorPos);
+      Left := Integer(GFX.MinInt32(LongInt(Integer(MAP.W54FC) - Width),
+        GFX.MaxInt32(0, LongInt(CursorPos.X - DragOffset.X))));
+      Top := Integer(GFX.MinInt32(LongInt(Integer(MAP.W54FE) - Height),
+        GFX.MaxInt32(0, LongInt(CursorPos.Y - DragOffset.Y))));
+    end;
+end;
+
+{ ADDRESS: MAIN 0x000304e7 }
+procedure TBaumenue.BaumenuebildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+type
+  TRowLimits3 = packed record
+    Prefix: array[0..$C9] of Byte;
+    Rows: array[1..2] of Integer;
+  end;
+var Limits: TRowLimits3 absolute DataVal.Data1400;
+begin
+  if Button = mbLeft then
+  begin
+    if UnrecoveredState[$6B] = 1 then
+    begin
+      Proc3_1CFF(@PBuildHit3(Self)^);
+      Baumenuebild.Refresh;
+      SOUND.Proc20_30B6(10);
+      if Proc3_015F(X, Y, 1, PBuildHit3(Self)^) then
+      begin
+        DATEN.Proc2_2BC4(UnrecoveredState[$2D]);
+        TBaumenue(MAP.P6516).M2C71;
+      end;
+    end
+    else if UnrecoveredState[$6B] = 29 then
+    begin
+      Proc3_1D50(PBuildHit3(Self)^);
+      Baumenuebild.Refresh;
+      SOUND.Proc20_30B6(10);
+      if Proc3_015F(X, Y, 29, PBuildHit3(Self)^) then
+      begin
+        DATEN.Proc2_2BC4(UnrecoveredState[$2D]);
+        TBaumenue(MAP.P6516).M2C71;
+      end;
+    end
+    else if UnrecoveredState[$6B] = 31 then
+    begin
+      Proc3_1D23(PBuildHit3(Self)^);
+      Baumenuebild.Refresh;
+      SOUND.Proc20_30B6(10);
+      if Proc3_015F(X, Y, 31, PBuildHit3(Self)^) then
+      begin
+        TBaumenue(MAP.P6516).M2C71;
+      end;
+    end
+    else if UnrecoveredState[$6B] = 10 then
+    begin
+      Proc3_1D12(@PBuildHit3(Self)^);
+      SOUND.Proc20_30B6(10);
+      if Proc3_015F(X, Y, 10, PBuildHit3(Self)^) then
+      begin
+        PBuildHit3(Self)^.F1DE[PBuildHit3(Self)^.F1AC] :=
+          (PBuildHit3(Self)^.F1DE[PBuildHit3(Self)^.F1AC] + 1) mod 4;
+        Proc3_16C8(PBuildHit3(Self)^);
+      end;
+      Baumenuebild.Refresh;
+    end
+    else if UnrecoveredState[$6B] = 5 then
+    begin
+      Proc3_2265(PBuildHit3(Self)^);
+      SOUND.Proc20_30B6(10);
+      if Proc3_015F(X, Y, 5, PBuildHit3(Self)^) then
+      begin
+        PBuildHit3(Self)^.F1ED^[PBuildHit3(Self)^.F1AC] :=
+          GFX.MaxInt32(0, PBuildHit3(Self)^.F1ED^[PBuildHit3(Self)^.F1AC] - 1);
+        Proc3_1A43(PBuildHit3(Self)^);
+      end;
+      Baumenuebild.Refresh;
+    end
+    else if UnrecoveredState[$6B] = 7 then
+    begin
+      Proc3_236C(PBuildHit3(Self)^);
+      SOUND.Proc20_30B6(10);
+      if Proc3_015F(X, Y, 7, PBuildHit3(Self)^) then
+      begin
+        PBuildHit3(Self)^.F1ED^[PBuildHit3(Self)^.F1AC] :=
+          GFX.MinInt32(GFX.MaxInt32(0,
+            Integer(PBuildHit3(Self)^.F180^[PBuildHit3(Self)^.F1AC]) - Limits.Rows[UnrecoveredState[$6C]]),
+            PBuildHit3(Self)^.F1ED^[PBuildHit3(Self)^.F1AC] + 1);
+        Proc3_1A43(PBuildHit3(Self)^);
+      end;
+      Baumenuebild.Refresh;
+    end;
+  end;
+  if (UnrecoveredState[$6B] = 2) and (UnrecoveredState[$79] = 0) then
+    TBaumenue(MAP.P6516).ClientHeight := PBuildHit3(Self)^.F1FA^[UnrecoveredState[$6C], 0].W6 + 1;
+  UnrecoveredState[$6B] := 0;
 end;
 
 { ADDRESS: MAIN 0x0003080f }
@@ -829,6 +1002,41 @@ begin
   SOUND.Proc20_30B6(13);
 end;
 
+{ ADDRESS: MAIN 0x00032c71 }
+procedure TBaumenue.M2C71;
+begin
+  SOUND.Proc20_30B6($E);
+  Height := 0;
+  UnrecoveredState[$7E] := 0;
+  TControl(MAP.P6532).BringToFront;
+end;
+
+{ ADDRESS: MAIN 0x00032d12 }
+procedure TBaumenue.FormCreate;
+type TPath144_3 = string[144];
+{ Native capacity145 includes the existing prefix and following layout padding. }
+var Path: TPath144_3 absolute MAP.G4F98;
+begin
+  PBuildHit3(Self)^.F188[0] := Graphics.TBitmap.Create;
+  PBuildHit3(Self)^.F188[1] := Graphics.TBitmap.Create;
+  PBuildHit3(Self)^.F188[2] := Graphics.TBitmap.Create;
+  PBuildHit3(Self)^.F188[3] := Graphics.TBitmap.Create;
+  PBuildHit3(Self)^.F188[4] := Graphics.TBitmap.Create;
+  PBuildHit3(Self)^.F188[5] := Graphics.TBitmap.Create;
+  PBuildHit3(Self)^.F188[6] := Graphics.TBitmap.Create;
+  PBuildHit3(Self)^.F188[7] := Graphics.TBitmap.Create;
+  PBuildHit3(Self)^.F188[8] := Graphics.TBitmap.Create;
+  Graphics.TBitmap(PBuildHit3(Self)^.F188[0]).LoadFromFile(Path + 'backgras.BMP');
+  Graphics.TBitmap(PBuildHit3(Self)^.F188[1]).LoadFromFile(Path + 'backsand.BMP');
+  Graphics.TBitmap(PBuildHit3(Self)^.F188[2]).LoadFromFile(Path + 'bauwin1.BMP');
+  Graphics.TBitmap(PBuildHit3(Self)^.F188[3]).LoadFromFile(Path + 'bauwin2.BMP');
+  Graphics.TBitmap(PBuildHit3(Self)^.F188[4]).LoadFromFile(Path + 'bmbutpre.BMP');
+  Graphics.TBitmap(PBuildHit3(Self)^.F188[5]).LoadFromFile(Path + 'bmdrehbu.BMP');
+  Graphics.TBitmap(PBuildHit3(Self)^.F188[6]).LoadFromFile(Path + 'bmdrbupr.BMP');
+  Graphics.TBitmap(PBuildHit3(Self)^.F188[7]).LoadFromFile(Path + 'bmuppres.BMP');
+  Graphics.TBitmap(PBuildHit3(Self)^.F188[8]).LoadFromFile(Path + 'bmdownpr.BMP');
+end;
+
 { ADDRESS: MAIN 0x00032fa2 }
 procedure Proc3_2FA2;
 var
@@ -862,6 +1070,20 @@ begin
   TBaumenue(@Obj).Left := Integer(MAP.W54FC) - TBaumenue(@Obj).Width - 1;
 end;
 
+{ ADDRESS: MAIN 0x00033175 }
+procedure TBaumenue.FormDestroy;
+begin
+  PBuildHit3(Self)^.F188[0].Free;
+  PBuildHit3(Self)^.F188[1].Free;
+  PBuildHit3(Self)^.F188[2].Free;
+  PBuildHit3(Self)^.F188[3].Free;
+  PBuildHit3(Self)^.F188[4].Free;
+  PBuildHit3(Self)^.F188[5].Free;
+  PBuildHit3(Self)^.F188[6].Free;
+  PBuildHit3(Self)^.F188[7].Free;
+  PBuildHit3(Self)^.F188[8].Free;
+end;
+
 { ADDRESS: MAIN 0x00033203 }
 procedure Proc3_3203(var Obj: TBuildHit3);
 begin
@@ -872,6 +1094,29 @@ begin
   FreeMem(Obj.F1F5, $0C00);
   FreeMem(Obj.F1FA, SizeOf(THitTable3));
   TBaumenue(@Obj).Hide;
+end;
+
+{ ADDRESS: MAIN 0x00033290 }
+procedure TBaumenue.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
+begin
+  case Key of
+    $70..$7B, $31..$39, $13:
+      DATWIN.THauptschirm(@MAP.P6532^).FormKeyDown(Sender, Key, Shift);
+    $27: begin
+      MAP.B5FBE := PKeyTable3(@DataVal.Data1400[$DA])^[UnrecoveredState[$2C]];
+      DATEN.Proc2_2C8B;
+    end;
+    $25: begin
+      MAP.B5FBE := PKeyTable3(@DataVal.Data1400[$CE])^[UnrecoveredState[$2C]];
+      DATEN.Proc2_2C8B;
+    end;
+    $1B: begin
+      DATEN.Proc2_2BC4(UnrecoveredState[$2D]);
+      M2C71;
+    end;
+    $0D: M2C71;
+    $20: TControl(MAP.P6532).BringToFront;
+  end;
 end;
 
 { ADDRESS: MAIN 0x00033350 }
@@ -1275,250 +1520,5 @@ begin
   BlockRead(F, MAP.Pad7044[6], 2);
   BlockRead(F, MAP.Pad7044[8], 1);
   {$I+}
-end;
-
-{ ADDRESS: MAIN 0x00030208 }
-procedure TBaumenue.BaumenuebildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-type PPtr3 = ^Pointer;
-var Base: TPoint absolute MAP.P6046;
-begin
-  if Button = mbLeft then
-  begin
-    if Proc3_015F(X, Y, 1, PBuildHit3(Self)^) then
-    begin
-      UnrecoveredState[$6B] := 1;
-      Proc3_1D7D(PBuildHit3(Self)^);
-      Baumenuebild.Refresh;
-      SOUND.Proc20_30B6(8);
-    end
-    else if (UnrecoveredState[$6A] <> 0) and Proc3_015F(X, Y, 10, PBuildHit3(Self)^) then
-    begin
-      UnrecoveredState[$6B] := 10;
-      Proc3_1E6D(PBuildHit3(Self)^);
-      Baumenuebild.Refresh;
-      SOUND.Proc20_30B6(8);
-    end
-    else if Proc3_015F(X, Y, 5, PBuildHit3(Self)^) then
-    begin
-      UnrecoveredState[$6B] := 5;
-      Proc3_2171(PBuildHit3(Self)^);
-      Baumenuebild.Refresh;
-      SOUND.Proc20_30B6(8);
-    end
-    else if Proc3_015F(X, Y, 7, PBuildHit3(Self)^) then
-    begin
-      UnrecoveredState[$6B] := 7;
-      Proc3_2278(PBuildHit3(Self)^);
-      Baumenuebild.Refresh;
-      SOUND.Proc20_30B6(8);
-    end
-    else if Proc3_015F(X, Y, 8, PBuildHit3(Self)^) then
-    begin
-      Proc3_237F(Y - PHitTable3(PPtr3(@UnrecoveredState[$7A])^)^[UnrecoveredState[$6C], 8].W2,
-        PBuildHit3(Self)^);
-      Baumenuebild.Refresh;
-      SOUND.Proc20_30B6(8);
-      if ssDouble in Shift then
-        TBaumenue(MAP.P6516).M2C71;
-    end
-    else if Proc3_015F(X, Y, 31, PBuildHit3(Self)^) then
-    begin
-      UnrecoveredState[$6B] := 31;
-      Proc3_1F61(PBuildHit3(Self)^);
-      Baumenuebild.Refresh;
-      SOUND.Proc20_30B6(8);
-    end
-    else if Proc3_015F(X, Y, 29, PBuildHit3(Self)^) then
-    begin
-      UnrecoveredState[$6B] := 29;
-      Proc3_2069(PBuildHit3(Self)^);
-      Baumenuebild.Refresh;
-      SOUND.Proc20_30B6(8);
-    end;
-  end;
-  if Proc3_015F(X, Y, 2, PBuildHit3(Self)^) then
-  begin
-    UnrecoveredState[$6B] := 2;
-    WinProcs.GetCursorPos(Base);
-    Base.X := Base.X - TBaumenue(MAP.P6516).Left;
-    Base.Y := Base.Y - TBaumenue(MAP.P6516).Top;
-    TBaumenue(MAP.P6516).ClientHeight := 16;
-    UnrecoveredState[$79] := Byte(ssDouble in Shift);
-  end;
-end;
-
-{ ADDRESS: MAIN 0x00030461 }
-procedure TBaumenue.BaumenuebildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
-var
-  CursorPos: TPoint absolute MAP.P6042;
-  DragOffset: TPoint absolute MAP.P6046;
-begin
-  if PBuildHit3(Self)^.F1EB = 2 then
-    if ssLeft in Shift then begin
-      WinProcs.GetCursorPos(CursorPos);
-      Left := Integer(GFX.MinInt32(LongInt(Integer(MAP.W54FC) - Width),
-        GFX.MaxInt32(0, LongInt(CursorPos.X - DragOffset.X))));
-      Top := Integer(GFX.MinInt32(LongInt(Integer(MAP.W54FE) - Height),
-        GFX.MaxInt32(0, LongInt(CursorPos.Y - DragOffset.Y))));
-    end;
-end;
-
-{ ADDRESS: MAIN 0x000304e7 }
-procedure TBaumenue.BaumenuebildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-type
-  TRowLimits3 = packed record
-    Prefix: array[0..$C9] of Byte;
-    Rows: array[1..2] of Integer;
-  end;
-var Limits: TRowLimits3 absolute DataVal.Data1400;
-begin
-  if Button = mbLeft then
-  begin
-    if UnrecoveredState[$6B] = 1 then
-    begin
-      Proc3_1CFF(@PBuildHit3(Self)^);
-      Baumenuebild.Refresh;
-      SOUND.Proc20_30B6(10);
-      if Proc3_015F(X, Y, 1, PBuildHit3(Self)^) then
-      begin
-        DATEN.Proc2_2BC4(UnrecoveredState[$2D]);
-        TBaumenue(MAP.P6516).M2C71;
-      end;
-    end
-    else if UnrecoveredState[$6B] = 29 then
-    begin
-      Proc3_1D50(PBuildHit3(Self)^);
-      Baumenuebild.Refresh;
-      SOUND.Proc20_30B6(10);
-      if Proc3_015F(X, Y, 29, PBuildHit3(Self)^) then
-      begin
-        DATEN.Proc2_2BC4(UnrecoveredState[$2D]);
-        TBaumenue(MAP.P6516).M2C71;
-      end;
-    end
-    else if UnrecoveredState[$6B] = 31 then
-    begin
-      Proc3_1D23(PBuildHit3(Self)^);
-      Baumenuebild.Refresh;
-      SOUND.Proc20_30B6(10);
-      if Proc3_015F(X, Y, 31, PBuildHit3(Self)^) then
-      begin
-        TBaumenue(MAP.P6516).M2C71;
-      end;
-    end
-    else if UnrecoveredState[$6B] = 10 then
-    begin
-      Proc3_1D12(@PBuildHit3(Self)^);
-      SOUND.Proc20_30B6(10);
-      if Proc3_015F(X, Y, 10, PBuildHit3(Self)^) then
-      begin
-        PBuildHit3(Self)^.F1DE[PBuildHit3(Self)^.F1AC] :=
-          (PBuildHit3(Self)^.F1DE[PBuildHit3(Self)^.F1AC] + 1) mod 4;
-        Proc3_16C8(PBuildHit3(Self)^);
-      end;
-      Baumenuebild.Refresh;
-    end
-    else if UnrecoveredState[$6B] = 5 then
-    begin
-      Proc3_2265(PBuildHit3(Self)^);
-      SOUND.Proc20_30B6(10);
-      if Proc3_015F(X, Y, 5, PBuildHit3(Self)^) then
-      begin
-        PBuildHit3(Self)^.F1ED^[PBuildHit3(Self)^.F1AC] :=
-          GFX.MaxInt32(0, PBuildHit3(Self)^.F1ED^[PBuildHit3(Self)^.F1AC] - 1);
-        Proc3_1A43(PBuildHit3(Self)^);
-      end;
-      Baumenuebild.Refresh;
-    end
-    else if UnrecoveredState[$6B] = 7 then
-    begin
-      Proc3_236C(PBuildHit3(Self)^);
-      SOUND.Proc20_30B6(10);
-      if Proc3_015F(X, Y, 7, PBuildHit3(Self)^) then
-      begin
-        PBuildHit3(Self)^.F1ED^[PBuildHit3(Self)^.F1AC] :=
-          GFX.MinInt32(GFX.MaxInt32(0,
-            Integer(PBuildHit3(Self)^.F180^[PBuildHit3(Self)^.F1AC]) - Limits.Rows[UnrecoveredState[$6C]]),
-            PBuildHit3(Self)^.F1ED^[PBuildHit3(Self)^.F1AC] + 1);
-        Proc3_1A43(PBuildHit3(Self)^);
-      end;
-      Baumenuebild.Refresh;
-    end;
-  end;
-  if (UnrecoveredState[$6B] = 2) and (UnrecoveredState[$79] = 0) then
-    TBaumenue(MAP.P6516).ClientHeight := PBuildHit3(Self)^.F1FA^[UnrecoveredState[$6C], 0].W6 + 1;
-  UnrecoveredState[$6B] := 0;
-end;
-
-{ ADDRESS: MAIN 0x00033290 }
-procedure TBaumenue.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
-begin
-  case Key of
-    $70..$7B, $31..$39, $13:
-      DATWIN.Proc4_2E09(Pointer(Sender), @Key, Shift, @MAP.P6532^);
-    $27: begin
-      MAP.B5FBE := PKeyTable3(@DataVal.Data1400[$DA])^[UnrecoveredState[$2C]];
-      DATEN.Proc2_2C8B;
-    end;
-    $25: begin
-      MAP.B5FBE := PKeyTable3(@DataVal.Data1400[$CE])^[UnrecoveredState[$2C]];
-      DATEN.Proc2_2C8B;
-    end;
-    $1B: begin
-      DATEN.Proc2_2BC4(UnrecoveredState[$2D]);
-      M2C71;
-    end;
-    $0D: M2C71;
-    $20: TControl(MAP.P6532).BringToFront;
-  end;
-end;
-
-{ ADDRESS: MAIN 0x00032d12 }
-procedure TBaumenue.FormCreate;
-type TPath144_3 = string[144];
-{ Native capacity145 includes the existing prefix and following layout padding. }
-var Path: TPath144_3 absolute MAP.G4F98;
-begin
-  PBuildHit3(Self)^.F188[0] := Graphics.TBitmap.Create;
-  PBuildHit3(Self)^.F188[1] := Graphics.TBitmap.Create;
-  PBuildHit3(Self)^.F188[2] := Graphics.TBitmap.Create;
-  PBuildHit3(Self)^.F188[3] := Graphics.TBitmap.Create;
-  PBuildHit3(Self)^.F188[4] := Graphics.TBitmap.Create;
-  PBuildHit3(Self)^.F188[5] := Graphics.TBitmap.Create;
-  PBuildHit3(Self)^.F188[6] := Graphics.TBitmap.Create;
-  PBuildHit3(Self)^.F188[7] := Graphics.TBitmap.Create;
-  PBuildHit3(Self)^.F188[8] := Graphics.TBitmap.Create;
-  Graphics.TBitmap(PBuildHit3(Self)^.F188[0]).LoadFromFile(Path + 'backgras.BMP');
-  Graphics.TBitmap(PBuildHit3(Self)^.F188[1]).LoadFromFile(Path + 'backsand.BMP');
-  Graphics.TBitmap(PBuildHit3(Self)^.F188[2]).LoadFromFile(Path + 'bauwin1.BMP');
-  Graphics.TBitmap(PBuildHit3(Self)^.F188[3]).LoadFromFile(Path + 'bauwin2.BMP');
-  Graphics.TBitmap(PBuildHit3(Self)^.F188[4]).LoadFromFile(Path + 'bmbutpre.BMP');
-  Graphics.TBitmap(PBuildHit3(Self)^.F188[5]).LoadFromFile(Path + 'bmdrehbu.BMP');
-  Graphics.TBitmap(PBuildHit3(Self)^.F188[6]).LoadFromFile(Path + 'bmdrbupr.BMP');
-  Graphics.TBitmap(PBuildHit3(Self)^.F188[7]).LoadFromFile(Path + 'bmuppres.BMP');
-  Graphics.TBitmap(PBuildHit3(Self)^.F188[8]).LoadFromFile(Path + 'bmdownpr.BMP');
-end;
-
-{ ADDRESS: MAIN 0x00033175 }
-procedure TBaumenue.FormDestroy;
-begin
-  PBuildHit3(Self)^.F188[0].Free;
-  PBuildHit3(Self)^.F188[1].Free;
-  PBuildHit3(Self)^.F188[2].Free;
-  PBuildHit3(Self)^.F188[3].Free;
-  PBuildHit3(Self)^.F188[4].Free;
-  PBuildHit3(Self)^.F188[5].Free;
-  PBuildHit3(Self)^.F188[6].Free;
-  PBuildHit3(Self)^.F188[7].Free;
-  PBuildHit3(Self)^.F188[8].Free;
-end;
-
-{ ADDRESS: MAIN 0x00032c71 }
-procedure TBaumenue.M2C71;
-begin
-  SOUND.Proc20_30B6($E);
-  Height := 0;
-  UnrecoveredState[$7E] := 0;
-  TControl(MAP.P6532).BringToFront;
 end;
 end.

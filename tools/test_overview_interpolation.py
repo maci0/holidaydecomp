@@ -88,7 +88,12 @@ class OverviewInterpolationTest(unittest.TestCase):
         globals_.append(map_source[start:end])
         (work / "MAP.PAS").write_text("unit MAP;interface\nvar\n" + "\n".join(globals_)
                                       + "\nimplementation\nend.\n")
-        for unit, name in (("DATWIN", "Proc4_2E09"), ("DATEN", "Proc2_2ADE"), ("SOUND", "Proc20_30B6")):
+        (work / "DATWIN.PAS").write_text(
+            "unit DATWIN;{$F+}interface\nuses Classes,Controls;\ntype THauptschirm=class(TObject)\n"
+            " procedure FormKeyDown(Sender:TObject;var Key:Word;Shift:TShiftState);end;\n"
+            "implementation\nprocedure THauptschirm.FormKeyDown(Sender:TObject;var Key:Word;"
+            "Shift:TShiftState);begin end;\nend.\n")
+        for unit, name in (("DATEN", "Proc2_2ADE"), ("SOUND", "Proc20_30B6")):
             dependency = (ROOT / "src/main" / (unit + ".PAS")).read_text()
             declaration = next(line for line in dependency.splitlines() if line.startswith("procedure " + name + "("))
             (work / (unit + ".PAS")).write_text("unit " + unit + ";interface\nuses Classes,Controls;\n"

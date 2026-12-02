@@ -10,7 +10,7 @@ See [form reconstruction](../../../docs/forms.md) for the build and evidence bou
 | Form | Pascal unit | Components | Events |
 | --- | --- | ---: | ---: |
 | [THintergrund](THintergrund.DFM) | [BACKGROU.PAS](../BACKGROU.PAS) | 5 | 8 |
-| [TBaumenue](TBaumenue.DFM) | [BAUFEN.PAS](../BAUFEN.PAS) | 1 | 6 |
+| [TBaumenue](TBaumenue.DFM) | [BAUMENU.PAS](../BAUMENU.PAS) | 1 | 6 |
 | [THauptschirm](THauptschirm.DFM) | [DATWIN.PAS](../DATWIN.PAS) | 11 | 23 |
 | [TAuktionsform](TAuktionsform.DFM) | [AUKTION.PAS](../AUKTION.PAS) | 6 | 9 |
 | [TSabowin](TSabowin.DFM) | [AUKTION.PAS](../AUKTION.PAS) | 1 | 6 |
@@ -50,12 +50,12 @@ See [form reconstruction](../../../docs/forms.md) for the build and evidence bou
 
 | Component | Event | Handler | Native address |
 | --- | --- | --- | --- |
-| `Baumenue` | `OnCreate` | [FormCreate](../BAUFEN.PAS) | `3:0x2D12` / `MAIN.0x00032d12` |
-| `Baumenue` | `OnDestroy` | [FormDestroy](../BAUFEN.PAS) | `3:0x3175` / `MAIN.0x00033175` |
-| `Baumenue` | `OnKeyDown` | [FormKeyDown](../BAUFEN.PAS) | `3:0x3290` / `MAIN.0x00033290` |
-| `Baumenuebild` | `OnMouseDown` | [BaumenuebildMouseDown](../BAUFEN.PAS) | `3:0x0208` / `MAIN.0x00030208` |
-| `Baumenuebild` | `OnMouseMove` | [BaumenuebildMouseMove](../BAUFEN.PAS) | `3:0x0461` / `MAIN.0x00030461` |
-| `Baumenuebild` | `OnMouseUp` | [BaumenuebildMouseUp](../BAUFEN.PAS) | `3:0x04E7` / `MAIN.0x000304e7` |
+| `Baumenue` | `OnCreate` | [FormCreate](../BAUMENU.PAS) | `3:0x2D12` / `MAIN.0x00032d12` |
+| `Baumenue` | `OnDestroy` | [FormDestroy](../BAUMENU.PAS) | `3:0x3175` / `MAIN.0x00033175` |
+| `Baumenue` | `OnKeyDown` | [FormKeyDown](../BAUMENU.PAS) | `3:0x3290` / `MAIN.0x00033290` |
+| `Baumenuebild` | `OnMouseDown` | [BaumenuebildMouseDown](../BAUMENU.PAS) | `3:0x0208` / `MAIN.0x00030208` |
+| `Baumenuebild` | `OnMouseMove` | [BaumenuebildMouseMove](../BAUMENU.PAS) | `3:0x0461` / `MAIN.0x00030461` |
+| `Baumenuebild` | `OnMouseUp` | [BaumenuebildMouseUp](../BAUMENU.PAS) | `3:0x04E7` / `MAIN.0x000304e7` |
 
 ## THauptschirm
 

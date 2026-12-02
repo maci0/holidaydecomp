@@ -127,7 +127,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
     def test_cursor_compass_wrapper_initializes_four_slots_before_dispatch(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
                     if decl == "procedure Proc4_04BC(A0: Pointer);")
-        self.assertIn("BAUFEN.Proc3_3D8D(R);", body)
+        self.assertIn("BAUMENU.Proc3_3D8D(R);", body)
         self.assertIn("R[3] := Cursor.X - TControl(MAP.P6532).Left;", body)
         self.assertIn("R[2] := Cursor.Y - TControl(MAP.P6532).Top;", body)
         self.assertIn("R01: LongInt absolute R;", body)
@@ -228,7 +228,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("PMain1AE6(Self)^.B407 := 0", body)
         self.assertIn("PMain1AE6(Self)^.B407 := 1", body)
         self.assertIn("PMouseHistory4(@MAP.Pad7044[0])^.Shift := Byte(Shift);", body)
-        self.assertIn("BAUFEN.Proc3_399A;", body)
+        self.assertIn("BAUMENU.Proc3_399A;", body)
 
     def test_button_move_keeps_history_gate_and_full_shift_byte(self) -> None:
         _, body = gen_tree.class_block(("THauptschirm",), {},
@@ -236,7 +236,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn(".Shift := Byte(Shift);", body)
         self.assertIn("if MAP.B6054 = 0 then", body)
         self.assertLess(body.index(".PrevY :="), body.index(".Y := Y;"))
-        self.assertIn("BAUFEN.Proc3_399A;", body)
+        self.assertIn("BAUMENU.Proc3_399A;", body)
 
     def test_corner_press_borrows_existing_inline_record(self) -> None:
         _, body = gen_tree.class_block(("THauptschirm",), {},

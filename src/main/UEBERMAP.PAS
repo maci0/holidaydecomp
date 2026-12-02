@@ -2249,7 +2249,7 @@ begin
       $0D, $1B: Proc23_3F7F(POver23(Self)^);
       $20: TControl(@MAP.P6532^).BringToFront;
     else
-      DATWIN.Proc4_2E09(Pointer(Sender), @Key, Shift, @MAP.P6532^);
+      DATWIN.THauptschirm(@MAP.P6532^).FormKeyDown(Sender, Key, Shift);
     end
   else if Shift = [ssAlt] then
     if Key = $73 then begin

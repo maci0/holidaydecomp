@@ -33,7 +33,7 @@ JOBS: dict[int, tuple[str, str]] = {
     0: ("HOLIDAY.DPR", "start-up, the CD check, the intro and the main form's bitmap"),
     1: ("ABRECHNE.PAS", "the accounting pass over a game's ledger"),
     2: ("DATEN.PAS", "loads and saves the game data files and the map"),
-    3: ("BAUFEN.PAS", "the building window"),
+    3: ("BAUMENU.PAS", "the building window"),
     4: ("DATWIN.PAS", "the data window"),
     5: ("AUKTION.PAS", "the auction of buildings and land"),
     6: ("GFX.PAS", "the display's shared helpers, bitmaps and the map allocators"),

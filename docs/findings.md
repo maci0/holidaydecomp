@@ -24383,3 +24383,78 @@ gate. Receipts are .scratch/menu-unit-order/release-check.log,
 check-inputs.json, final-scope.json, remaining-calls.json and lint.json; lint
 reports zero errors and 153 existing warnings. Other unit layouts, complete
 headers, DLL identity and live Windows behavior remain unverified.
+
+## Native building-menu unit and direct keyboard forwarding (2026-12-02)
+
+The TBaumenue native type information ends with the seven-byte unit identifier
+Baumenu. The working BAUFEN identifier is six bytes, so its code prefix was one
+byte short even before procedure order was considered. A control rebuild
+reproduces the released raw executable. An isolated Baumenu build interleaves
+the six published callbacks, the private receiver helper and the free routines
+by managed native address. It restores all sixty native procedure entries and
+all 14521 stored bytes outside 383 internal call operands in the 16053-byte
+packaged building-menu payload.
+
+The shared ordering code now asks class_block for a complete class's bodies
+once, then sorts its qualified method definitions. Calling class_block once
+per published method repeated TBaumenue.M2C71 six times, because that helper is
+emitted with the class. The failed isolated compile is retained. The final
+generator emits the private helper exactly once, and the existing segment-eight
+and upper-menu payload checks also exercise this shared ordering path. No
+instruction bytes, extra roots or layout padding are inserted.
+
+Rename the tracked source to BAUMENU.PAS and update every generated caller,
+import, source lookup, compiler-map calibration and current unit link. Rename
+the eight unit-specific tests and their descriptive classes to Baumenu. Move
+all sixty function file bindings through the locked metadata writer. Comparing
+the before and after rows confirms that native identities, sizes, symbols,
+histories and other fields survive unchanged; only source paths and edit stamps
+change. Historical notes and link-map evidence retain their older working names.
+The old source remains in Git history and a local baseline copy. Compiler media,
+asset bytes and failed experiments remain local and preserved. A namespace-only
+scratch rewrite uses bytes so legacy asset-unit encodings are not decoded and
+rewritten accidentally.
+
+The expanded call audit finds another adapter: building-menu call 3:32C7 targets
+native THauptschirm.FormKeyDown at 4:2E09, but the source reached a separate
+Proc4_2E09 forwarding wrapper. All four callers, in Baumenu, Kompass, Geld and
+Uebermap, now call the published main handler directly. Preserve Sender, var
+Key, Shift and the main receiver's address-form packet. Removing the unused
+33-byte wrapper leaves 88 discovered main-window procedures, the native count.
+The main-window payload still differs in layout and is not declared exact.
+
+The main handler contains three nested procedure bodies before its own entry.
+The first source-line match therefore names a nested helper, not that entry.
+Resolve the destination from the freshly built THauptschirm published-method
+table instead. A regression checks the direct destination and all twenty-one
+argument-setup bytes at each of the four callers. The overview compile fixture
+uses the same typed receiver and method ABI. The focused two-test gate passes.
+
+The combined five-segment check verifies 2439 internal calls and all 70348
+non-call bytes at native offsets. The building-menu's remaining eight differing
+bytes are four resolved call operands: two to DARSTELL 10:075E, one to
+RotateTileKindAndFrame and one to the main key handler. Its 437 internal selector
+sites match native segment identities. All 23 imported call sites agree across
+native, raw and packaged images: sixteen GDI ordinal 34, one GDI ordinal 83,
+four USER ordinal 17 and two MMSYSTEM ordinal 212. The control segment remains
+separately literal-native. No Pascal per-function verdict is promoted.
+
+Final raw SHA-256 is
+703c91afed0a8ecc25cc8177fa2c4af94ac4ffb98f5c7a3383e65dd118e8e9c3;
+stock W8LOSS SHA-256 is
+63856be91941d941c040692b66421490f118e65b32c1df2b00828dc155e0f360.
+The packaged executable is 672976 bytes, sixteen smaller than the reference.
+Window overlap is 636535/672992 (94.58%), with 153027 same-position bytes.
+Probes, maps, metadata move receipts and fixed-byte accounting are under
+.scratch/build-menu-unit-order/. Whole-file equality, remaining unit layouts,
+DLL identity and live Windows behavior remain unverified.
+
+Final repository validation runs 461 tests in 267.420 seconds with 460 passing
+and one existing skip. Ruff, metadata, status, forms and documentation checks
+pass. Lint reports zero errors and 148 remaining warnings. All 156 recorded
+compiler, source, test and artifact inputs remain unchanged through the full
+gate. A subsequent punctuation-only generator-note cleanup preserves every
+free body, method body and near/far selection. The canonical rebuild and quick
+checks confirm the same generated Pascal and raw/packaged executable hashes.
+Logs and input fingerprints are full-check.log, check-inputs.json,
+post-note-build.log and lint.json under .scratch/build-menu-unit-order/.

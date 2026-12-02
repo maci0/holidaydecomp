@@ -48,6 +48,12 @@ native call contracts. The [upper-menu recovery finding](findings.md#native-uppe
 records the removed empty proxies, corrected neighbor-update flow and checked
 payload, call and relocation scope.
 
+BAUMENU.PAS uses the observed `Baumenu` identifier for TBaumenue, replacing the
+working BAUFEN name. Its published callbacks, private receiver helper and free
+procedures now share native definition order. The [building-menu recovery finding](findings.md#native-building-menu-unit-and-direct-keyboard-forwarding-2026-12-02)
+records the file and binding moves, complete payload checks and direct keyboard
+forwarding to the main form.
+
 Implementation dependencies place each native successor first, reproducing game code segments 0 through 24 while preserving interface dependencies and existing runtime roots. The native-recovery test checks fresh compiler map scopes and the shared BSS addresses. This ordering constraint does not establish original unit ownership.
 
 ## Generator and snapshots

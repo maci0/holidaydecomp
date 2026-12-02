@@ -159,7 +159,7 @@ type
 
 implementation
 
-uses GELD, ABRECHNE, BAUFEN, DATWIN, GFX, DATMENU, HIGHSCOR, WASNUN, PAUSE, HELP, MONITOR, SOUND,
+uses GELD, ABRECHNE, BAUMENU, DATWIN, GFX, DATMENU, HIGHSCOR, WASNUN, PAUSE, HELP, MONITOR, SOUND,
   MAP, SEG24, DataVal;
 
 { ADDRESS: MAIN 0x000d0180 }
@@ -176,7 +176,7 @@ begin
   TControl(MAP.P6532).BringToFront;
   DATWIN.Proc4_24B7;
   if State.Form.UnrecoveredState[$878] <> 0 then
-    BAUFEN.StartMusicPlayback;
+    BAUMENU.StartMusicPlayback;
 end;
 
 { ADDRESS: MAIN 0x000d01b3 }
@@ -425,7 +425,7 @@ begin
  R.Active:=0;R.Mode:=0;
  DATWIN.Proc4_24A0;
  R.FlagF8A:=DataVal.Pair005A[1];
- BAUFEN.StopMusicPlayback;
+ BAUMENU.StopMusicPlayback;
  HELP.CollapseControlHeight(TControl(@DATMENU.PByte8(PSlot13(@MAP.TileAnchorB[$FC])^)^));
  MONITOR.Proc9_077A;
  DATEN.Proc2_2970(14);

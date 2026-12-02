@@ -41,7 +41,7 @@ procedure Proc15_34AD(P: Pointer);
 
 implementation
 
-uses UBERMENU, DATEN, BAUFEN, GFX, DARSTELL, SCHLUSS, GELD, ANIM, EREIGN, SOUND, MAP, UEBERMAP,
+uses UBERMENU, DATEN, BAUMENU, GFX, DARSTELL, SCHLUSS, GELD, ANIM, EREIGN, SOUND, MAP, UEBERMAP,
   DataVal;
 
 { ADDRESS: MAIN 0x000f0002 }
@@ -978,7 +978,7 @@ begin
  end;
  if (PInfos(MAP.G7372)^[Kind].FC=1) and (Actor=1) then
  begin
-  BAUFEN.Proc3_26B9(Kind,PByte(MAP.P6516)^);
+  BAUMENU.Proc3_26B9(Kind,PByte(MAP.P6516)^);
   MAP.B5FBE:=$16;
   DATEN.Proc2_2C8B;
  end;

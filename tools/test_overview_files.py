@@ -19,11 +19,11 @@ class OverviewFilesTest(unittest.TestCase):
         self._check_loader("UEBERMAP", "Proc23_41AD", "TOver23", 23, 0x41AD, 715, 41, 13, b"Uebermap")
 
     def test_build_menu_loader_and_paths(self):
-        self._check_loader("BAUFEN", "Proc3_080F", "TBuildHit3", 3, 0x080F, 907, 46, 15, b"Baumenu")
+        self._check_loader("BAUMENU", "Proc3_080F", "TBuildHit3", 3, 0x080F, 907, 46, 15, b"Baumenu")
 
     def _check_loader(self, unit, procedure, record_name, native_segment, native_entry, size, call_count, provider_count, stem):
         source = (ROOT / "src/main" / (unit + ".PAS")).read_text()
-        if unit == "BAUFEN":
+        if unit == "BAUMENU":
             record = source[source.index("\ntype\n") + 6:source.index("function Proc3_015F(")]
         else:
             start = source.index("  TOver23 = packed record")
@@ -93,7 +93,7 @@ class OverviewFilesTest(unittest.TestCase):
             self.assertEqual(bindings[original_target], target)
         self.assertEqual(len(bindings), provider_count)
         self.assertEqual(len(set(bindings.values())), provider_count)
-        if unit == "BAUFEN":
+        if unit == "BAUMENU":
             for native_offset, length, mask_size in ((0xAA2, 58, 8), (0x95A, 32, 4)):
                 seg, offset = bindings[(33, native_offset)]
                 runtime = original.segments[33].data[native_offset:native_offset + length]

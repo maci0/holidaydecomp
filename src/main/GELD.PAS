@@ -1372,7 +1372,7 @@ begin
       $36: if PRec300(Self)^.F188 <> 5 then
         Proc14_20E7(5, PRec300(Self)^);
     else
-      DATWIN.Proc4_2E09(Pointer(Sender), @Key, Shift, @GFX.PByte6(MAP.P6532)^);
+      DATWIN.THauptschirm(@GFX.PByte6(MAP.P6532)^).FormKeyDown(Sender, Key, Shift);
     end
   else if Shift = [ssAlt] then
     if Key = $73 then

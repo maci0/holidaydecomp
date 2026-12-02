@@ -17,9 +17,9 @@ COMPILER_TIMEOUT = tomllib.loads((ROOT / "rebrew-project.toml").read_text())["co
 
 
 @unittest.skipUnless(ORIGINAL.is_file() and shutil.which("docker"), "native image and Docker required")
-class BaufenHitTest(unittest.TestCase):
+class BaumenuHitTest(unittest.TestCase):
     def test_complete_hit_gate_and_table_extent(self):
-        source = (ROOT / "src/main/BAUFEN.PAS").read_text()
+        source = (ROOT / "src/main/BAUMENU.PAS").read_text()
         start = source.index("function Proc3_015F(")
         types = source[source.index("\ntype\n") + 1:start]
         start = source.index("function Proc3_015F(", source.index("\nimplementation\n"))
@@ -92,7 +92,7 @@ class BaufenHitTest(unittest.TestCase):
         for name in ("MaxInt32", "MinInt32"):
             start = graphics.index("function " + name + "(", graphics.index("\nimplementation\n"))
             math.append(graphics[start:graphics.index("\nend;", start) + 5])
-        work = ROOT / ".scratch/baufen-hit-test"
+        work = ROOT / ".scratch/baumenu-hit-test"
         work.mkdir(parents=True, exist_ok=True)
         (work / "BMATCHU.PAS").write_text(
             "unit BMATCHU;\n{$F+}\ninterface\nuses Forms,Graphics,ExtCtrls,Classes,Controls;\n" + types + form + body.splitlines()[0]

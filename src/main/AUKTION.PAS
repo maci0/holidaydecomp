@@ -203,7 +203,7 @@ type
 
 implementation
 
-uses GFX, DATEN, BAUFEN, DATWIN, KOMPASS, MONITOR, GELD, SEG15, ANIM, SOUND, BAUEN, MAP, DATAVAL,
+uses GFX, DATEN, BAUMENU, DATWIN, KOMPASS, MONITOR, GELD, SEG15, ANIM, SOUND, BAUEN, MAP, DATAVAL,
   WinProcs;
 
 {$F-}
@@ -837,7 +837,7 @@ Flag:Word;
 Delta:LongInt;
 P:TPoint;
 begin
-BAUFEN.Proc3_3DAD(P);
+BAUMENU.Proc3_3DAD(P);
 case Byte(DATAVAL.Pred7c) of
  0: Flag := MAP.Proc22_1907(P.X,P.Y,Actor,Cost);
  1: Flag := MAP.Proc22_1907(P.X - 1,P.Y,Actor,Cost);
@@ -865,7 +865,7 @@ Flag:Word;
 Delta:LongInt;
 P:TPoint;
 begin
-BAUFEN.Proc3_3DAD(P);
+BAUMENU.Proc3_3DAD(P);
 case Byte(DATAVAL.Pred7c) of
  0: Flag := MAP.Proc22_069F(P.X,P.Y,Actor,Cost);
  1: Flag := MAP.Proc22_069F(P.X - 1,P.Y,Actor,Cost);
@@ -890,7 +890,7 @@ end;
 procedure Proc5_3C90(Actor:Byte);
 var P:TPointValue5;
 begin
-BAUFEN.Proc3_3D8D(P);
+BAUMENU.Proc3_3D8D(P);
 SEG15.Proc15_280B(P.Value,Actor);
 end;
 {$F+}
@@ -903,7 +903,7 @@ Flag:Word;
 Cost:LongInt;
 Mode6058:Byte absolute MAP.Pad6058;
 begin
-BAUFEN.Proc3_3D8D(P);
+BAUMENU.Proc3_3D8D(P);
 Flag := GFX.ValidateTilePlacement(P.X,P.Y,Mode6058,Actor,Cost);
 if Flag = 0 then begin
  SOUND.Proc20_30B6(31);
@@ -1006,7 +1006,7 @@ end;
 procedure Proc5_3D93;
 var A: TAuctionState5 absolute MAP.Pad653E;
 begin
-BAUFEN.Proc3_39B3;
+BAUMENU.Proc3_39B3;
 SOUND.Proc20_1F65(1,A.B65BA,MAP.W605C,MAP.W605A);
 end;
 {$F+}

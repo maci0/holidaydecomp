@@ -15,9 +15,9 @@ TIMEOUT = tomllib.loads((ROOT / "rebrew-project.toml").read_text())["compiler"][
 
 
 @unittest.skipUnless(ORIGINAL.is_file() and shutil.which("docker"), "native image and Docker required")
-class BaufenChoicesTest(unittest.TestCase):
+class BaumenuChoicesTest(unittest.TestCase):
     def test_complete_insert_and_mode_map(self):
-        source = (ROOT / "src/main/BAUFEN.PAS").read_text()
+        source = (ROOT / "src/main/BAUMENU.PAS").read_text()
         types = source[source.index("\ntype\n") + 1:source.index("function Proc3_015F(")]
         declaration = next(line for line in source.splitlines() if line.startswith("procedure Proc3_23F8("))
         start = source.index("procedure Proc3_23F8;", source.index("\nimplementation\n"))
@@ -25,7 +25,7 @@ class BaufenChoicesTest(unittest.TestCase):
         remove_decl = next(line for line in source.splitlines() if line.startswith("procedure Proc3_26B9("))
         start = source.index("procedure Proc3_26B9;", source.index("\nimplementation\n"))
         remove = source[start:source.index("\nend;", start) + 5]
-        work = ROOT / ".scratch/baufen-choices-test"
+        work = ROOT / ".scratch/baumenu-choices-test"
         work.mkdir(parents=True, exist_ok=True)
         (work / "BMATCHU.PAS").write_text("unit BMATCHU;{$F+}interface\nuses Graphics,ExtCtrls,Classes;\n" + types
                                           + declaration + "\n" + remove_decl + "\nprocedure Inspect(var A,B,C,D,E);\nvar ProbeObj:TBuildHit3;\n"

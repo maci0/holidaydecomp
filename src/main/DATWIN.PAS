@@ -210,7 +210,6 @@ procedure Proc4_2866(A0, A1, A2, A3: Word);
 procedure Proc4_28BF(var A0: TObj4; var A1: Byte; var A2: Byte);
 procedure WriteMainWindowState(var Stream: File; var Window: TState4);
 procedure ReadMainWindowState(var Stream: File; var Window: TState4);
-procedure Proc4_2E09(A0: Pointer; A1: Pointer; A2: TShiftState; A3: Pointer);
 procedure Proc4_3214(A0, A1, A2, A3, A4, A5: Word; var A6: TState4);
 procedure Proc4_324C(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc4_3286(A0, A1, A2, A3, A4, A5, A6, A7: Word);
@@ -302,7 +301,7 @@ type
 
 implementation
 
-uses AUKTION, ABRECHNE, BAUFEN, GFX, KOMPASS, DATMENU, HIGHSCOR, WASNUN, PAUSE, HELP, MONITOR,
+uses AUKTION, ABRECHNE, BAUMENU, GFX, KOMPASS, DATMENU, HIGHSCOR, WASNUN, PAUSE, HELP, MONITOR,
   DARSTELL, SCHLUSS, GELD, SEG15, UBERMENU, ANIM, EREIGN, SOUND, MAP, UEBERMAP, DataVal, WinProcs,
   WinTypes;
 
@@ -343,7 +342,7 @@ var
   R01: LongInt absolute R;
 begin
   WinProcs.GetCursorPos(Cursor);
-  BAUFEN.Proc3_3D8D(R);
+  BAUMENU.Proc3_3D8D(R);
   R[3] := Cursor.X - TControl(MAP.P6532).Left;
   R[2] := Cursor.Y - TControl(MAP.P6532).Top;
   KOMPASS.Proc7_1EAC(R[3], R[2], R01, KOMPASS.TInfoBoxState(MAP.P65FC^));
@@ -1076,12 +1075,6 @@ begin
   {$I+}
 end;
 
-procedure Proc4_2E09;
-type PKey2E09 = ^Word;
-begin
-  THauptschirm(A3).FormKeyDown(TObject(A0), PKey2E09(A1)^, A2);
-end;
-
 procedure Proc4_3214;
 begin
   if ToggleSelectionAtPoint(A4, A5, A6.Ptr19C, A6.Pad40C) <> 0 then
@@ -1812,7 +1805,7 @@ begin
   end;
   PMouseHistory4(@MAP.Pad7044[0])^.X := X;
   PMouseHistory4(@MAP.Pad7044[0])^.Y := Y;
-  BAUFEN.Proc3_399A;
+  BAUMENU.Proc3_399A;
 end;
 
 { ADDRESS: MAIN 0x00041984 }
@@ -1878,7 +1871,7 @@ begin
   end;
   PMouseHistory4(@MAP.Pad7044[0])^.X := X;
   PMouseHistory4(@MAP.Pad7044[0])^.Y := Y;
-  BAUFEN.Proc3_399A;
+  BAUMENU.Proc3_399A;
 end;
 
 { ADDRESS: MAIN 0x00041b31 }
@@ -2049,7 +2042,7 @@ begin
       if (Top + 34 <= Cursor.Y) and (Top + 59 >= Cursor.Y)
           and (Cursor.X >= Left) and (Left + Width >= Cursor.X) then
       begin
-        J := BAUFEN.Proc3_394E;
+        J := BAUMENU.Proc3_394E;
         if J <> 23 then
         begin
           HELP.Proc8_3DC7(MenuData.Bounds[J].Left + Left, Top + 59,
@@ -2077,7 +2070,7 @@ begin
       PTimerState(Self)^.W1D8 := 0;
       GFX.AdvanceCalendarDay(GFX.PCalendarFieldsView(MAP.GameCalendar)^);
       GFX.DrawRightInfoText(GFX.FormatCalendarDate(GFX.PCalendarTextView(MAP.GameCalendar)^));
-      BAUFEN.Proc3_367E;
+      BAUMENU.Proc3_367E;
     end;
     if LongInt(PTimerState(Self)^.W1D6) >= Period * 1 then
     begin

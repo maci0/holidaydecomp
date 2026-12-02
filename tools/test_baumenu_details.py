@@ -14,16 +14,16 @@ TIMEOUT = tomllib.loads((ROOT / "rebrew-project.toml").read_text())["compiler"][
 
 
 @unittest.skipUnless(ORIGINAL.is_file() and shutil.which("docker"), "native image and Docker required")
-class BaufenDetailsTest(unittest.TestCase):
+class BaumenuDetailsTest(unittest.TestCase):
     def test_complete_labels_with_direct_formatter(self):
-        source = (ROOT / "src/main/BAUFEN.PAS").read_text()
+        source = (ROOT / "src/main/BAUMENU.PAS").read_text()
         types = source[source.index("\ntype\n") + 1:source.index("function Proc3_015F(")]
         start = source.index("procedure Proc3_16C8;", source.index("\nimplementation\n"))
         body = source[start:source.index("\nend;", start) + 5]
         names = ("Proc3_1502", "Proc3_10A9", "Proc3_0E4D", "Proc3_1374")
         helpers = [next(line for line in source.splitlines() if line.startswith("procedure " + name + "(")) for name in names]
         declaration = next(line for line in source.splitlines() if line.startswith("procedure Proc3_16C8("))
-        work = ROOT / ".scratch/baufen-details-test"
+        work = ROOT / ".scratch/baumenu-details-test"
         work.mkdir(parents=True, exist_ok=True)
         (work / "BMATCHU.PAS").write_text(
             "unit BMATCHU;{$F+}interface\nuses Graphics,ExtCtrls,Classes,SysUtils;\n" + types

@@ -5,7 +5,7 @@ program HOLIDAY;
   The form streams come from the tracked asset-free model and local resources.
   DATAVAL supplies the initialized game-data backing; no retention loaders run.
   Delphi 1 requires the uses list to fit its source line limit. }
-uses Forms, WinProcs, STATEIO, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUFEN, DATWIN, AUKTION, GFX,
+uses Forms, WinProcs, STATEIO, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUMENU, DATWIN, AUKTION, GFX,
   CREDIT, KOMPASS, DATMENU, HIGHSCOR, WASNUN, PAUSE, HELP, MONITOR, DARSTELL, START, OPTION,
   SCHLUSS, GELD, SEG15, UBERMENU, ANIM, EREIGN, OBJEKT, SOUND, BAUEN, MAP, UEBERMAP, SEG24,
   DATAVAL;

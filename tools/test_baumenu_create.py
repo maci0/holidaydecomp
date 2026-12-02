@@ -15,9 +15,9 @@ TIMEOUT = tomllib.loads((ROOT / "rebrew-project.toml").read_text())["compiler"][
 
 
 @unittest.skipUnless(ORIGINAL.is_file() and shutil.which("docker"), "native image and Docker required")
-class BaufenCreateTest(unittest.TestCase):
+class BaumenuCreateTest(unittest.TestCase):
     def test_complete_bitmap_loader_and_path_capacity(self):
-        source = (ROOT / "src/main/BAUFEN.PAS").read_text()
+        source = (ROOT / "src/main/BAUMENU.PAS").read_text()
         types = source[source.index("\ntype\n") + 1:source.index("function Proc3_015F(")]
         start = source.index("procedure TBaumenue.FormCreate;", source.index("\nimplementation\n"))
         body = source[start:source.index("\nend;", start) + 5]
@@ -27,7 +27,7 @@ class BaufenCreateTest(unittest.TestCase):
         form = source[start:start + re.search(r"\n  (?:public|private)\n", source[start:]).start()]
         state = next(line for line in source.splitlines() if "UnrecoveredState:" in line)
         form += "\n  private\n" + state + "\n  public " + declaration + "\n  end;\n"
-        work = ROOT / ".scratch/baufen-create-test"
+        work = ROOT / ".scratch/baumenu-create-test"
         work.mkdir(parents=True, exist_ok=True)
         (work / "BMATCHU.PAS").write_text("unit BMATCHU;{$F+}interface\nuses Forms,Graphics,ExtCtrls,Classes;\n"
                                           + types + form + "\nprocedure InspectPaths(var A,B,C,D,E,F,G,H);\n"

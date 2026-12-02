@@ -130,7 +130,7 @@ type
 
 implementation
 
-uses DARSTELL, STATEIO, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUFEN, DATWIN, AUKTION, GFX, KOMPASS,
+uses DARSTELL, STATEIO, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUMENU, DATWIN, AUKTION, GFX, KOMPASS,
   DATMENU, HIGHSCOR, WASNUN, PAUSE, HELP, SCHLUSS, GELD, SEG15, UBERMENU, ANIM, SOUND, BAUEN, MAP,
   UEBERMAP, DataVal, SEG24, OBJEKT, WinProcs;
 
@@ -1406,7 +1406,7 @@ begin
   ABRECHNE.Proc1_539F(F);
   ANIM.Proc17_8A07(F);
   AUKTION.Proc5_2506(F);
-  BAUFEN.Proc3_34A0(F, BAUFEN.TBuildHit3(MAP.P6516^));
+  BAUMENU.Proc3_34A0(F, BAUMENU.TBuildHit3(MAP.P6516^));
   AUKTION.ReadStateHook(F);
   DATEN.Proc2_2FEA(F);
   BAUEN.ReadBuildState(F);
@@ -1415,8 +1415,8 @@ begin
   DATEN.Proc2_3E8A(F);
   GELD.ReadFinanceWindowState(F, GELD.PFinanceWindowStateView(MAP.G6F04)^);
   GFX.ReadGameCalendar(F);
-  BAUFEN.Proc3_3E46(F);
-  BAUFEN.ReadStateHook(F);
+  BAUMENU.Proc3_3E46(F);
+  BAUMENU.ReadStateHook(F);
   MONITOR.Proc9_25EA(F);
   BACKGROU.ReadStateHook(F);
   DATWIN.ReadMainWindowState(F, PStateFile9(MAP.P6532)^);
@@ -1447,7 +1447,7 @@ begin
   ABRECHNE.Proc1_54C0(F);
   ANIM.Proc17_8950(F);
   AUKTION.Proc5_25F4(F);
-  BAUFEN.Proc3_3350(F, BAUFEN.TBuildHit3(MAP.P6516^));
+  BAUMENU.Proc3_3350(F, BAUMENU.TBuildHit3(MAP.P6516^));
   AUKTION.WriteStateHook(F);
   DATEN.Proc2_2FCE(F);
   BAUEN.WriteBuildState(F);
@@ -1459,8 +1459,8 @@ begin
   DATEN.Proc2_3EE7(F);
   GELD.WriteFinanceWindowState(F, GELD.PFinanceWindowStateView(MAP.G6F04)^);
   GFX.WriteGameCalendar(F);
-  BAUFEN.Proc3_3DD6(F);
-  BAUFEN.WriteStateHook(F);
+  BAUMENU.Proc3_3DD6(F);
+  BAUMENU.WriteStateHook(F);
   MONITOR.Proc9_2524(F);
   BACKGROU.WriteStateHook(F);
   DATWIN.WriteMainWindowState(F, PStateFile9(MAP.P6532)^);

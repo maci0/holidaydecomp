@@ -128,7 +128,7 @@ type
 
 implementation
 
-uses ANIM, BACKGROU, DUMMY, BAUFEN, DATWIN, GFX, SEG15, SOUND, MAP, SEG24, WinProcs, DataVal;
+uses ANIM, BACKGROU, DUMMY, BAUMENU, DATWIN, GFX, SEG15, SOUND, MAP, SEG24, WinProcs, DataVal;
 
 procedure TMenuControlCalls.Activate;
 begin

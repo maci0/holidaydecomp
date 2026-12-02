@@ -106,7 +106,7 @@ var
 
 implementation
 
-uses BAUEN, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUFEN, DATWIN, GFX, MONITOR, DARSTELL, SCHLUSS,
+uses BAUEN, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUMENU, DATWIN, GFX, MONITOR, DARSTELL, SCHLUSS,
   GELD, SEG15, ANIM, UEBERMAP, MAP, WinProcs;
 
 { Native WAVEMIX imports; function names are descriptive. }
@@ -349,7 +349,7 @@ begin
   case Actor of
     0:
       begin
-        Proc3_23F8(Code, BAUFEN.TBuildHit3(P6516^));
+        Proc3_23F8(Code, BAUMENU.TBuildHit3(P6516^));
         case Code of
           $60, $64, $68:
             begin
@@ -368,7 +368,7 @@ begin
         end;
       end;
     1:
-      Proc3_23F8(Code, BAUFEN.TBuildHit3(P6516^));
+      Proc3_23F8(Code, BAUMENU.TBuildHit3(P6516^));
     2, 3, 4, 5, 6, 7:
       Proc21_2CC1(Code, Actor);
   end;

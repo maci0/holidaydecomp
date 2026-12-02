@@ -15,14 +15,14 @@ TIMEOUT = tomllib.loads((ROOT / "rebrew-project.toml").read_text())["compiler"][
 
 
 @unittest.skipUnless(ORIGINAL.is_file() and shutil.which("docker"), "native image and Docker required")
-class BaufenRangesTest(unittest.TestCase):
+class BaumenuRangesTest(unittest.TestCase):
     def test_signed_selector_and_existing_backing(self):
-        source = (ROOT / "src/main/BAUFEN.PAS").read_text()
+        source = (ROOT / "src/main/BAUMENU.PAS").read_text()
         start = source.index("procedure Proc3_3904;", source.index("\nimplementation\n"))
         body = source[start:source.index("\nend;", start) + 5]
         start = source.index("function Proc3_394E: ShortInt;", source.index("\nimplementation\n"))
         body += "\n" + source[start:source.index("\nend;", start) + 5]
-        work = ROOT / ".scratch/baufen-ranges-test"
+        work = ROOT / ".scratch/baumenu-ranges-test"
         work.mkdir(parents=True, exist_ok=True)
         data = (ROOT / "src/main/DATAVAL.PAS").read_text()
         data_names = ("Pair12AA", "PadData1200_00CA")

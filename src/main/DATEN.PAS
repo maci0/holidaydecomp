@@ -115,7 +115,7 @@ procedure Proc2_3EE7(var A0: file);
 
 implementation
 
-uses BAUFEN, BACKGROU, DUMMY, ABRECHNE, DATWIN, AUKTION, GFX, KOMPASS, DATMENU, HIGHSCOR, WASNUN,
+uses BAUMENU, BACKGROU, DUMMY, ABRECHNE, DATWIN, AUKTION, GFX, KOMPASS, DATMENU, HIGHSCOR, WASNUN,
   PAUSE, HELP, MONITOR, DARSTELL, START, OPTION, SCHLUSS, GELD, SEG15, UBERMENU, ANIM, SOUND, MAP,
   UEBERMAP, DataVal;
 
@@ -1206,7 +1206,7 @@ begin
   UEBERMAP.Proc23_1349(UEBERMAP.POver23(MAP.G723A)^);
   PImage2(MAP.G723A)^.Image.Refresh;
   if PState2(MAP.P6516)^.B1FE <> 0 then
-    BAUFEN.Proc3_29F7(MAP.P6516^);
+    BAUMENU.Proc3_29F7(MAP.P6516^);
 end;
 
 { ADDRESS: MAIN 0x000225dc }
@@ -1271,7 +1271,7 @@ begin
  else BACKGROU.THintergrund(MAP.P6456).MusikMediaPlayer.Open;
  UEBERMAP.Proc23_3FAB(UEBERMAP.POver23(MAP.G723A)^);
  if PBuild2(MAP.P6516)^.Active<>0 then
-  BAUFEN.Proc3_2A17(BAUFEN.TBuildHit3(MAP.P6516^));
+  BAUMENU.Proc3_2A17(BAUMENU.TBuildHit3(MAP.P6516^));
  if TControl(MAP.G6620).Height>0 then
   KOMPASS.RefreshCompassModeSelection(KOMPASS.TCompassStateView(MAP.G6620^));
  if PMoney2(MAP.G6F04)^.Flag<>DataVal.D0072 then
@@ -1312,7 +1312,7 @@ type
  TBuild2=packed record Pad:array[0..$1FD]of Byte;Active:Byte;end;
  PBuild2=^TBuild2;
 begin
- BAUFEN.SetMidiOutputVolume(LongInt(MAP.P6330));
+ BAUMENU.SetMidiOutputVolume(LongInt(MAP.P6330));
  SOUND.SetWaveOutputVolume(MAP.P6334);
  if DataVal.D005A[1]=0 then
  begin
@@ -1321,7 +1321,7 @@ begin
  end;
  UEBERMAP.Proc23_3FAB(UEBERMAP.POver23(MAP.G723A)^);
  if PBuild2(MAP.P6516)^.Active<>0 then
-  BAUFEN.Proc3_2A17(BAUFEN.TBuildHit3(MAP.P6516^));
+  BAUMENU.Proc3_2A17(BAUMENU.TBuildHit3(MAP.P6516^));
  if TControl(MAP.G6620).Height>0 then
   KOMPASS.RefreshCompassModeSelection(KOMPASS.TCompassStateView(MAP.G6620^));
  if PMoney2(MAP.G6F04)^.Flag<>DataVal.D0072 then
@@ -1469,11 +1469,11 @@ begin
    begin
     MAP.W6056:=22;
     Proc2_2AC7(22);
-    BAUFEN.TBaumenue(MAP.P6516).M2C71;
+    BAUMENU.TBaumenue(MAP.P6516).M2C71;
    end
    else
    begin
-    BAUFEN.Proc3_2B01(BAUFEN.TBuildHit3(MAP.P6516^));
+    BAUMENU.Proc3_2B01(BAUMENU.TBuildHit3(MAP.P6516^));
     SetMappedModeFlag(MAP.W6056);
    end;
  end
@@ -1503,14 +1503,14 @@ begin
   if DataVal.D14F8[A0] = $15 then
     TForm(PPointer2(@MAP.Pad65C0)^).Hide;
   if TControl(MAP.P6516).Visible then
-    BAUFEN.TBaumenue(MAP.P6516).M2C71;
+    BAUMENU.TBaumenue(MAP.P6516).M2C71;
 end;
 {$F+}
 
 { ADDRESS: MAIN 0x00022c20 }
 procedure Proc2_2C20;
 begin
-  BAUFEN.Proc3_3904;
+  BAUMENU.Proc3_3904;
   Proc2_2C8B;
 end;
 
@@ -1583,25 +1583,25 @@ end;
     7:MAP.W6056:=7;
     8:MAP.W6056:=8;
     9:begin MAP.W6056:=9;
-BAUFEN.Proc3_2B01(BAUFEN.TBuildHit3(MAP.P6516^));
+BAUMENU.Proc3_2B01(BAUMENU.TBuildHit3(MAP.P6516^));
 end;
     10:begin MAP.W6056:=10;
-BAUFEN.Proc3_2B01(BAUFEN.TBuildHit3(MAP.P6516^));
+BAUMENU.Proc3_2B01(BAUMENU.TBuildHit3(MAP.P6516^));
 end;
     11:begin MAP.W6056:=11;
-BAUFEN.Proc3_2B01(BAUFEN.TBuildHit3(MAP.P6516^));
+BAUMENU.Proc3_2B01(BAUMENU.TBuildHit3(MAP.P6516^));
 end;
     12:begin MAP.W6056:=12;
-BAUFEN.Proc3_2B01(BAUFEN.TBuildHit3(MAP.P6516^));
+BAUMENU.Proc3_2B01(BAUMENU.TBuildHit3(MAP.P6516^));
 end;
     13:begin MAP.W6056:=13;
-BAUFEN.Proc3_2B01(BAUFEN.TBuildHit3(MAP.P6516^));
+BAUMENU.Proc3_2B01(BAUMENU.TBuildHit3(MAP.P6516^));
 end;
     14:begin MAP.W6056:=14;
-BAUFEN.Proc3_2B01(BAUFEN.TBuildHit3(MAP.P6516^));
+BAUMENU.Proc3_2B01(BAUMENU.TBuildHit3(MAP.P6516^));
 end;
     15:begin MAP.W6056:=15;
-BAUFEN.Proc3_2B01(BAUFEN.TBuildHit3(MAP.P6516^));
+BAUMENU.Proc3_2B01(BAUMENU.TBuildHit3(MAP.P6516^));
 end;
     16:begin MAP.W6056:=16;
 MAP.G6344:=MAP.W605A;
@@ -1611,16 +1611,16 @@ PWordPair2(@MAP.P6348)^.Hi:=MAP.W605C;
 PWord2(@MAP.Pad6058)^:=1;
 end;
     17:begin MAP.W6056:=17;
-BAUFEN.Proc3_2B01(BAUFEN.TBuildHit3(MAP.P6516^));
+BAUMENU.Proc3_2B01(BAUMENU.TBuildHit3(MAP.P6516^));
 end;
     18:begin MAP.W6056:=18;
-BAUFEN.Proc3_2B01(BAUFEN.TBuildHit3(MAP.P6516^));
+BAUMENU.Proc3_2B01(BAUMENU.TBuildHit3(MAP.P6516^));
 end;
     19:begin MAP.W6056:=19;
-BAUFEN.Proc3_2B01(BAUFEN.TBuildHit3(MAP.P6516^));
+BAUMENU.Proc3_2B01(BAUMENU.TBuildHit3(MAP.P6516^));
 end;
     20:begin MAP.W6056:=20;
-BAUFEN.Proc3_2B01(BAUFEN.TBuildHit3(MAP.P6516^));
+BAUMENU.Proc3_2B01(BAUMENU.TBuildHit3(MAP.P6516^));
 end;
     21:begin MAP.W6056:=21;
 TForm(PPointer2(@MAP.Pad65C0)^).Show;

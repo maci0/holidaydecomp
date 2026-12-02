@@ -1773,7 +1773,7 @@ end;
 { ADDRESS: MAIN 0x00073557 }
 procedure TKompassform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
-  DATWIN.Proc4_2E09(Pointer(Sender), @Key, Shift, @MAP.P6532^);
+  DATWIN.THauptschirm(@MAP.P6532^).FormKeyDown(Sender, Key, Shift);
 end;
 
 { ADDRESS: MAIN 0x00073e24 }

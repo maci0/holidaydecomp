@@ -15,14 +15,14 @@ TIMEOUT = tomllib.loads((ROOT / "rebrew-project.toml").read_text())["compiler"][
 
 
 @unittest.skipUnless(ORIGINAL.is_file() and shutil.which("docker"), "native image and Docker required")
-class BaufenMusicTest(unittest.TestCase):
+class BaumenuMusicTest(unittest.TestCase):
     def test_complete_start_and_existing_owners(self):
-        source = (ROOT / "src/main/BAUFEN.PAS").read_text()
+        source = (ROOT / "src/main/BAUMENU.PAS").read_text()
         start = source.index("procedure StartMusicPlayback;", source.index("\nimplementation\n"))
         body = source[start:source.index("\nend;", start) + 5]
         start = source.index("procedure Proc3_367E;", source.index("\nimplementation\n"))
         body += "\n" + source[start:source.index("\nend;", start) + 5]
-        work = ROOT / ".scratch/baufen-music-test"
+        work = ROOT / ".scratch/baumenu-music-test"
         work.mkdir(parents=True, exist_ok=True)
         data = (ROOT / "src/main/DATAVAL.PAS").read_text()
         pieces = [re.search(r"^  " + name + r":.*?\);", data, re.M | re.S)[0]

@@ -392,7 +392,7 @@ def _linked_symbols():
             ('UBERMENU', ('DrawMenuModeHeader', 'TMenuScrollBar.Activate', 'TMenuPurchaseButton.Activate',
                       'TMenuLocateButton.Activate', 'TMenuDecreaseButton.Activate',
                       'TMenuIncreaseButton.Activate', 'TMenuCloseButton.Activate')),
-            ('BAUFEN', ('TBaumenue.M2C71',)),
+            ('BAUMENU', ('TBaumenue.M2C71',)),
             ('AUKTION', ('TryConstructionAtCursor',)),
             ('OPTION', ('TOptionenform.ShowOptionsWindow', 'TOptionenform.CloseOptionsWindow', 'TOptionenform.LoadOptionsText', 'TOptionenform.InitializeOptionsWindow', 'TOptionenform.ReleaseOptionsBitmaps', 'UpdateMusicTrackEnabled', 'SelectMusicTrack', 'TOptionsSoundEffectsEnabledToggle.Activate', 'TOptionsNewsAudioEnabledToggle.Activate', 'TOptionsNewsCategory0EnabledToggle.Activate', 'TOptionsNewsCategory1EnabledToggle.Activate', 'TOptionsNewsCategory2EnabledToggle.Activate', 'TOptionsNewsCategory3EnabledToggle.Activate', 'TOptionsAutoFinanceDisplayToggle.Activate', 'TOptionsAuctionStartPromptToggle.Activate', 'TOptionsContextHintsEnabledToggle.Activate', 'TOptionsAnimationsEnabledToggle.Activate', 'TOptionsDifficultyLinkedToggle.Activate', 'TOptionsOwnershipOverlayToggle.Activate', 'TOptionsDamageOverlayToggle.Activate', 'TOptionsNoOverlayToggle.Activate', 'TOptionsMusicEnabledToggle.Activate', 'TOptionsTrack1EnabledToggle.Activate', 'TOptionsTrack2EnabledToggle.Activate', 'TOptionsTrack3EnabledToggle.Activate', 'TOptionsTrack4EnabledToggle.Activate', 'TOptionsTrack5EnabledToggle.Activate', 'TOptionsTrack6EnabledToggle.Activate', 'TOptionsTrack7EnabledToggle.Activate', 'TOptionsTrack1SelectionToggle.Activate', 'TOptionsTrack2SelectionToggle.Activate', 'TOptionsTrack3SelectionToggle.Activate', 'TOptionsTrack4SelectionToggle.Activate', 'TOptionsTrack5SelectionToggle.Activate', 'TOptionsTrack6SelectionToggle.Activate', 'TOptionsTrack7SelectionToggle.Activate', 'TOptionsMidiVolumeSlider.Activate', 'TOptionsWaveVolumeSlider.Activate', 'TOptionsAlternateWaveVolumeSlider.Activate', 'TOptionsGameSpeedSlider.Activate', 'TOptionsCloseButton.Activate', 'TOptionsDoneButton.Activate', 'TOptionsScoresButton.Activate', 'TOptionsCreditsButton.Activate')),
             ('BACKGROU', ('Proc0_21A0',)),
@@ -504,6 +504,13 @@ def _linked_symbols():
               for row, segment, offset in re.findall(r'(\d+) ([0-9A-F]{4}):([0-9A-F]{4})', section)]
     _, segment, offset = min(point for point in points if point[0] >= line)
     symbols['DATWIN.Proc4_1C79'] = {(segment, offset)}
+    # The published key handler follows its three nested procedure bodies.
+    # Its method table identifies the actual entry without a source-line guess.
+    import decompile
+    key_owner = next(iter(symbols['DATWIN.$CODE']))[0]
+    key_entry = dict(decompile.published_methods(decompile.Image(REBUILT).segments[key_owner],
+                                                'THauptschirm'))['FormKeyDown']
+    symbols['DATWIN.THauptschirm.FormKeyDown'] = {(key_owner, key_entry)}
     # Object methods are private map entries; identify the reviewed VMT providers
     # and constructors from their own definition lines in the compiled source.
     source = (ROOT / 'src/main/SEG24.PAS').read_text()
@@ -885,7 +892,7 @@ class NativeRecoveryTest(unittest.TestCase):
         sdk_units = {25: 'MPLAYER', 26: 'BUTTONS', 27: 'EXTCTRLS', 28: 'GRAPHICS',
                      29: 'CONTROLS', 30: 'FORMS', 31: 'CLASSES', 32: 'SYSUTILS', 33: 'SYSTEM'}
         checked_calls = 0
-        for segment in (2, 6, 8, 16):
+        for segment in (2, 3, 6, 8, 16):
             with self.subTest(segment=segment):
                 reference, actual = native.segments[segment].data, packaged.segments[segment].data
                 self.assertEqual(len(actual), len(reference))
@@ -906,15 +913,16 @@ class NativeRecoveryTest(unittest.TestCase):
                     checked_calls += 1
                 self.assertEqual(bytes(v for at, v in enumerate(actual) if at not in fields),
                                  bytes(v for at, v in enumerate(reference) if at not in fields))
-        self.assertEqual(checked_calls, 2056)
-        selectors = _internal_selector_sites(native, 16)
-        self.assertEqual(len(selectors), 507)
-        self.assertEqual(_internal_selector_sites(packaged, 16), selectors)
-        imports = [{site: target for (owner, site), target in _far_ordinal_import_sites(image).items()
-                    if owner == 16} for image in (native, raw, packaged)]
-        self.assertEqual(len(imports[0]), 13)
-        self.assertEqual(imports[0], imports[1])
-        self.assertEqual(imports[0], imports[2])
+        self.assertEqual(checked_calls, 2439)
+        for segment, selector_count, import_count in ((3, 437, 23), (16, 507, 13)):
+            selectors = _internal_selector_sites(native, segment)
+            self.assertEqual(len(selectors), selector_count)
+            self.assertEqual(_internal_selector_sites(packaged, segment), selectors)
+            imports = [{site: target for (owner, site), target in _far_ordinal_import_sites(image).items()
+                        if owner == segment} for image in (native, raw, packaged)]
+            self.assertEqual(len(imports[0]), import_count)
+            self.assertEqual(imports[0], imports[1])
+            self.assertEqual(imports[0], imports[2])
         self.assertEqual(len(raw.segments[8].data), len(native.segments[8].data) + 1)
         self.assertEqual(raw.segments[8].data[-1], 0)
         for unit, cls, identifier, _end in gen_tree.SEGMENT8_FORM_UNITS:
@@ -922,6 +930,12 @@ class NativeRecoveryTest(unittest.TestCase):
             self.assertTrue(source.startswith('unit ' + identifier + ';'))
             self.assertIn(cls + ' = class(TForm)', source)
         self.assertEqual(len(decompile.discover(native.segments[8])), 72)
+        source = (ROOT / 'src/main/BAUMENU.PAS').read_text()
+        self.assertTrue(source.startswith('unit Baumenu;'))
+        self.assertEqual(source.count('procedure TBaumenue.M2C71;'), 1)
+        self.assertEqual(len(decompile.discover(native.segments[3])), 60)
+        self.assertEqual(len(raw.segments[3].data), len(native.segments[3].data) + 1)
+        self.assertEqual(raw.segments[3].data[-1], 0)
 
     def test_main_scrollbars_call_stock_refresh_with_native_receiver(self) -> None:
         import decompile
@@ -952,6 +966,27 @@ class NativeRecoveryTest(unittest.TestCase):
                 self.assertEqual(actual_calls[owner, actual_start + delta], destination)
                 expected[delta + 1:delta + 5] = actual[delta + 1:delta + 5] = bytes(4)
             self.assertEqual(actual, expected)
+
+    def test_window_key_forwarders_call_published_main_handler_directly(self) -> None:
+        import decompile
+        native, raw = _image(), decompile.Image(REBUILT)
+        calls = [decompile.internal_call_address_targets(image) for image in (native, raw)]
+        main_entry = dict(decompile.published_methods(raw.segments[4], 'THauptschirm'))['FormKeyDown']
+        for owner, cls in ((3, 'TBaumenue'), (7, 'TKompassform'),
+                           (14, 'TGeldmenuform'), (23, 'TUebersichtsmap2')):
+            packets = []
+            for index, image in enumerate((native, raw)):
+                start = dict(decompile.published_methods(image.segments[owner], cls))['FormKeyDown']
+                function = next(f for f in decompile.discover(image.segments[owner]) if f.offset == start)
+                target = (4, 0x2E09) if index == 0 else (4, main_entry)
+                sites = [site for (segment, site), destination in calls[index].items()
+                         if segment == owner and start <= site < function.end and destination == target]
+                self.assertEqual(len(sites), 1, cls)
+                # Sender, var Key, Shift and main receiver occupy this full packet.
+                packets.append(image.segments[owner].at(sites[0] - 21, 21))
+            self.assertEqual(packets[0], packets[1], cls)
+        self.assertNotIn('procedure Proc4_2E09', (ROOT / 'src/main/DATWIN.PAS').read_text())
+        self.assertEqual(len(decompile.discover(raw.segments[4])), 88)
 
     def test_window_state_pair_keeps_native_stream_order_and_near_calls(self) -> None:
         import decompile
@@ -1759,7 +1794,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(sum(target == provider for target in actual_calls.values()), 5)
         bindings = {0x66C0: ('G667E', 0x42), 0x66C1: ('G667E', 0x43),
                     0x702A: ('Pad7004', 0x26)}
-        packets = ((3, 0x0E4D, 0x0E79, 12, 'BAUFEN.Proc3_0E4D'),
+        packets = ((3, 0x0E4D, 0x0E79, 12, 'BAUMENU.Proc3_0E4D'),
                    (10, 0x0E68, 0x1233, 14, 'DARSTELL.RenderMapColumns'),
                    (10, 0x0E68, 0x1FB0, 14, 'DARSTELL.RenderMapColumns'),
                    (17, 0x3A19, 0x4117, 22, 'ANIM.Proc17_3A19'),
@@ -3777,7 +3812,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(len(calls), 12)
         for ins in calls:
             self.assertEqual(native_calls[0, 0x21A0 + ins.address], (3, 0x26B9))
-            self.assertEqual(actual_calls[0, 0x21A0 + ins.address], symbols['BAUFEN.Proc3_26B9'])
+            self.assertEqual(actual_calls[0, 0x21A0 + ins.address], symbols['BAUMENU.Proc3_26B9'])
             fields.update(range(ins.address + 1, ins.address + 5))
         self.assertEqual(len(fields), 72)
         self.assertTrue(all(a == b for index, (a, b) in enumerate(zip(reference, actual, strict=True))
@@ -7854,7 +7889,7 @@ class NativeRecoveryTest(unittest.TestCase):
         import gen_tree
         data = _image().segments[12].data
         self.assertEqual(data[0x1df:0x1ea], bytes.fromhex('c47e062680bd0f01007407'))
-        # Segment-fixup chain: both branches join the existing BAUFEN volume callback.
+        # Segment-fixup chain: both branches join the existing BAUMENU volume callback.
         self.assertEqual(struct.unpack_from('<H', data, 0x1ed)[0], 0x1f4)
         self.assertEqual(struct.unpack_from('<H', data, 0x1f4)[0], 0x4f3)
         self.assertEqual(struct.unpack_from('<H', data, 0x4f1)[0], 0x35f0)

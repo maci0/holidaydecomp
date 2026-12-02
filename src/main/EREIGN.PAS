@@ -41,7 +41,7 @@ procedure AdvanceEventActors;
 
 implementation
 
-uses OBJEKT, BACKGROU, DUMMY, BAUFEN, GFX, DARSTELL, SEG15, UBERMENU, ANIM, SOUND, MAP;
+uses OBJEKT, BACKGROU, DUMMY, BAUMENU, GFX, DARSTELL, SEG15, UBERMENU, ANIM, SOUND, MAP;
 
 { ADDRESS: MAIN 0x00120014 }
 procedure UpdateConstructionPreview;

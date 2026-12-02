@@ -15,12 +15,12 @@ TIMEOUT = tomllib.loads((ROOT / "rebrew-project.toml").read_text())["compiler"][
 
 
 @unittest.skipUnless(ORIGINAL.is_file() and shutil.which("docker"), "native image and Docker required")
-class BaufenPickerTest(unittest.TestCase):
+class BaumenuPickerTest(unittest.TestCase):
     def test_complete_picker_with_direct_byte_result(self):
-        source = (ROOT / "src/main/BAUFEN.PAS").read_text()
+        source = (ROOT / "src/main/BAUMENU.PAS").read_text()
         start = source.index("procedure Proc3_39C2(", source.index("\nimplementation\n"))
         body = source[start:source.index("\nend;", start) + 5]
-        work = ROOT / ".scratch/baufen-picker-test"
+        work = ROOT / ".scratch/baumenu-picker-test"
         work.mkdir(parents=True, exist_ok=True)
         (work / "BMATCHU.PAS").write_text(
             "unit BMATCHU;interface\nprocedure KeepPicker;\nimplementation\n"
