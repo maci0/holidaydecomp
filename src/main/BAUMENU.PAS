@@ -1429,7 +1429,7 @@ begin
   repeat
     if (WorldX >= 0) and (WorldY >= 0) and (WorldX <= 250) and (WorldY <= 250) then
     begin
-      Height := DARSTELL.Proc10_075E(WorldX, WorldY);
+      Height := DARSTELL.GetViewCornerHeight(WorldX, WorldY);
       Terrain := PTerrainMap3(MAP.G667E)^[DataVal.Pred7c, MAP.MapTileC^[WorldX, WorldY]];
     end
     else
@@ -1448,7 +1448,7 @@ begin
       WorldY := WorldY - PStepOffsets3(MAP.G668E)^[DataVal.Pred7c, NextParity];
       if (WorldX >= 0) and (WorldY >= 0) and (WorldX <= 250) and (WorldY <= 250) then
       begin
-        Height := DARSTELL.Proc10_075E(WorldX, WorldY);
+        Height := DARSTELL.GetViewCornerHeight(WorldX, WorldY);
         Terrain := PTerrainMap3(MAP.G667E)^[DataVal.Pred7c, MAP.MapTileC^[WorldX, WorldY]];
       end
       else

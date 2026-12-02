@@ -46,10 +46,10 @@ class BaumenuPickerTest(unittest.TestCase):
                                       + "\n".join(b.splitlines()[0] for b in math)
                                       + "\nimplementation\nprocedure CacheBitmapCanvasHandles;begin end;\n" + "\n".join(math) + "\nend.\n")
         renderer = (ROOT / "src/main/DARSTELL.PAS").read_text()
-        declaration = next(line for line in renderer.splitlines() if line.startswith(("procedure Proc10_075E(", "function Proc10_075E(")))
+        declaration = next(line for line in renderer.splitlines() if line.startswith(("procedure GetViewCornerHeight(", "function GetViewCornerHeight(")))
         (work / "DARSTELL.PAS").write_text("unit DARSTELL;{$F+}interface\n" + declaration
                                            + "\nprocedure KeepQuery;\nimplementation\n" + declaration + "begin end;\n"
-                                           "procedure KeepQuery;begin Proc10_075E($1234,$5678);end;\nend.\n")
+                                           "procedure KeepQuery;begin GetViewCornerHeight($1234,$5678);end;\nend.\n")
         arguments = ["MAP." + name for name in names] + ["DataVal.PredPair", "DataVal.Pair00A4", "MAP.Pad54DC[2]"]
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU,MAP,DataVal,DARSTELL;\n"

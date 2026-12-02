@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Restore native rendering procedure order and the complete rendering segment with its relocation table; name the mode-button renderers and view-corner height query, and correct the stock printer parser's library attribution.
+
 - Restore the native Baumenu unit identity and procedure order, remove the main-window key dispatcher adapter, and verify direct keyboard forwarding from all four caller windows.
 
 ## 0.15.0 (2026-12-02)

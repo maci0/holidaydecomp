@@ -448,12 +448,12 @@ class LaneBodiesTest(unittest.TestCase):
         self.assertIn(body,(ROOT/'src/main/ABRECHNE.PAS').read_text())
 
     def test_button_press_blit_preserves_logical_coordinates_and_real_providers(self):
-        self.assert_logical_button_blit(0x2,114,0x6006,1)
+        self.assert_logical_button_blit('DrawActiveModeButton',0x2,114,0x6006,1)
 
     def test_button_release_blit_preserves_toolbar_special_case_and_real_providers(self):
-        self.assert_logical_button_blit(0x74,208,0x600A,2)
+        self.assert_logical_button_blit('DrawInactiveModeButtons',0x74,208,0x600A,2)
 
-    def assert_logical_button_blit(self, offset, size, bitmap, blits):
+    def assert_logical_button_blit(self, name, offset, size, bitmap, blits):
         import struct
         from rebrew.formats.ne_relocations import read_segment_fixups
         from rebrew.formats.import_table import parse_imports
@@ -469,11 +469,11 @@ class LaneBodiesTest(unittest.TestCase):
             self.assertTrue(pieces)
             return bytes(int(x,16) for piece in pieces for x in re.findall(r'\$([0-9A-Fa-f]{2})',piece))
         self.assertEqual((data_bytes('Pair12AA')+data_bytes('PadData1200_00CA'))[22:114],logical[0x12C0:0x131C])
-        declaration = f'procedure Proc10_{offset:04X}(A0: ShortInt);'
+        declaration = f'procedure {name}(Index: ShortInt);'
         body = next(b for d,b,_ in gen_tree._RECOVERED_FREE_BODIES[10] if d==declaration)
         source = ROOT/f'.scratch/g10-button-{offset:04x}-test.pas'
         source.write_text('unit BMATCHU;\n{$F+}\ninterface\nuses ExtCtrls,Graphics,WinProcs;\nprocedure Run;\nimplementation\nvar Pair12AA:array[0..31]of Byte;\nGap12CA:array[0..$4D17]of Byte;\nW5FE2:Word;\nPad5FE4:array[0..69]of Byte;\nGap602A:array[0..31]of Byte;\nPad604A:array[0..1]of Byte;\nGap604C:array[0..$4E5]of Byte;\nP6532:Pointer;\nAnchor:Word;\n'+body.replace('MAP.','').replace('DataVal.','')+
-                          f'\nprocedure Run;begin Proc10_{offset:04X}(0);Anchor:=Ofs(W5FE2);end;\nend.\n')
+                          f'\nprocedure Run;begin {name}(0);Anchor:=Ofs(W5FE2);end;\nend.\n')
         probes = byte_match.compile_probe(source,f'g10-button-{offset:04x}-test','Run;','-$S-')
         self.assertEqual(len(probes),2)
         self.assert_anchor_fields(native,probes,offset,size,(0x12C0,0x5FE2,bitmap,0x604A,0x6532),0x5FE2,10)
@@ -669,7 +669,7 @@ class LaneBodiesTest(unittest.TestCase):
         self.assertEqual((split.source,split.flags&3,split.target2),(3,1,34))
         body = next(b for d,b,_ in gen_tree._RECOVERED_FREE_BODIES[10] if d=='procedure RenderMapColumns(First,Last,Shift:Integer);')
         source = ROOT/'.scratch/g10-layered-renderer-test.pas'
-        source.write_text('unit BMATCHU;\n{$F+}\ninterface\nuses ExtCtrls,Graphics,WinProcs;\ntype\n  PPChar10 = ^PChar;\n  TTileKindView = packed record\n    Kind: Byte;\n  end;\n  PTileKindView = ^TTileKindView;\n  TRow16 = packed record\n    F0, F1, F2, F3, F4, F5: Byte;\n    F6, F7, F8, F9: Byte;\n    FA, FB: Byte;\n    W0C: Integer;\n    Rest: array[0..1] of Byte;\n  end;\n  TArr16 = array[0..255] of TRow16;\n  PSel16 = ^TArr16;\nprocedure Run;\nimplementation\ntype TGrid22=array[0..0,0..250]of Byte;PGrid22=^TGrid22;\nvar\nGap0000:array[0..85]of Byte;\nPair0056:array[0..1]of Byte;\nPair0058:array[0..3]of Byte;\nGap005C:array[0..19]of Byte;\nPair0070:array[0..11]of Byte;\nPredPair:array[0..1]of Byte;\nGap007E:array[0..7]of Byte;\nPair0086:array[0..1]of Byte;\nGap0088:array[0..27]of Byte;\nPair00A4:array[0..93]of Byte;\nGap0102:array[0..4349]of Byte;\nPadData1200_0000:array[0..137]of Byte;\nGap128A:array[0..31]of Byte;\nPair12AA:array[0..31]of Byte;\nGap12CA:array[0..1845]of Byte;\nData1A00_0000:array[0..141]of Byte;\nGap1A8E:array[0..14925]of Byte;\nPad54DC:array[0..9]of Byte;\nTbl54E6:Pointer;\nPad54EA:array[0..7]of Byte;\nSel10Board:Pointer;\nPad54F6:array[0..3]of Byte;\nGap54FA:array[0..5]of Byte;\nMap0:PGrid22;\nMapTileA:PGrid22;\nMapTileMid:PGrid22;\nMapTileC:PGrid22;\nG5510:PGrid22;\nG5514:PGrid22;\nG5518:PGrid22;\nGap551C:array[0..19]of Byte;\nW5530:Word;\nW5532:Word;\nW5534:Word;\nGap5536:array[0..2697]of Byte;\nW5FC0:Word;\nW5FC2:Word;\nGap5FC4:array[0..9]of Byte;\nW5FCE:Word;\nGap5FD0:array[0..17]of Byte;\nW5FE2:Word;\nGap5FE4:array[0..145]of Byte;\nW6076:Word;\nGap6078:array[0..11]of Byte;\nW6084:Word;\nW6086:Word;\nW6088:Word;\nW608A:Word;\nGap608C:array[0..1189]of Byte;\nP6532:Pointer;\nGap6536:array[0..327]of Byte;\nG667E:array[0..75]of Byte;\nAnchor,Marker:Word;\nG0056:ShortInt absolute Pair0056;\nG0058:ShortInt absolute Pair0058;\nG0086:ShortInt absolute Pair0086;\nPred7c:ShortInt absolute PredPair;\nI5530:Integer absolute W5530;I5532:Integer absolute W5532;\nprocedure CacheBitmapCanvasHandles;begin Marker:=$1418;end;\nfunction Proc10_075E(A,B:Integer):Byte;begin Marker:=$75E;Proc10_075E:=0;end;\nfunction GetMinCellHeight(A,B:Integer):Byte;begin Marker:=$208D;GetMinCellHeight:=0;end;\nfunction GetMaxCellHeight(A,B:Integer):Byte;begin Marker:=$1FDB;GetMaxCellHeight:=0;end;\nfunction MinInt32(A,B:LongInt):LongInt;begin Marker:=$F53;MinInt32:=0;end;\nfunction RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$997;RotateTileKindAndFrame:=0;end;\n{$F-}\n'+body.replace('DataVal.','')+
+        source.write_text('unit BMATCHU;\n{$F+}\ninterface\nuses ExtCtrls,Graphics,WinProcs;\ntype\n  PPChar10 = ^PChar;\n  TTileKindView = packed record\n    Kind: Byte;\n  end;\n  PTileKindView = ^TTileKindView;\n  TRow16 = packed record\n    F0, F1, F2, F3, F4, F5: Byte;\n    F6, F7, F8, F9: Byte;\n    FA, FB: Byte;\n    W0C: Integer;\n    Rest: array[0..1] of Byte;\n  end;\n  TArr16 = array[0..255] of TRow16;\n  PSel16 = ^TArr16;\nprocedure Run;\nimplementation\ntype TGrid22=array[0..0,0..250]of Byte;PGrid22=^TGrid22;\nvar\nGap0000:array[0..85]of Byte;\nPair0056:array[0..1]of Byte;\nPair0058:array[0..3]of Byte;\nGap005C:array[0..19]of Byte;\nPair0070:array[0..11]of Byte;\nPredPair:array[0..1]of Byte;\nGap007E:array[0..7]of Byte;\nPair0086:array[0..1]of Byte;\nGap0088:array[0..27]of Byte;\nPair00A4:array[0..93]of Byte;\nGap0102:array[0..4349]of Byte;\nPadData1200_0000:array[0..137]of Byte;\nGap128A:array[0..31]of Byte;\nPair12AA:array[0..31]of Byte;\nGap12CA:array[0..1845]of Byte;\nData1A00_0000:array[0..141]of Byte;\nGap1A8E:array[0..14925]of Byte;\nPad54DC:array[0..9]of Byte;\nTbl54E6:Pointer;\nPad54EA:array[0..7]of Byte;\nSel10Board:Pointer;\nPad54F6:array[0..3]of Byte;\nGap54FA:array[0..5]of Byte;\nMap0:PGrid22;\nMapTileA:PGrid22;\nMapTileMid:PGrid22;\nMapTileC:PGrid22;\nG5510:PGrid22;\nG5514:PGrid22;\nG5518:PGrid22;\nGap551C:array[0..19]of Byte;\nW5530:Word;\nW5532:Word;\nW5534:Word;\nGap5536:array[0..2697]of Byte;\nW5FC0:Word;\nW5FC2:Word;\nGap5FC4:array[0..9]of Byte;\nW5FCE:Word;\nGap5FD0:array[0..17]of Byte;\nW5FE2:Word;\nGap5FE4:array[0..145]of Byte;\nW6076:Word;\nGap6078:array[0..11]of Byte;\nW6084:Word;\nW6086:Word;\nW6088:Word;\nW608A:Word;\nGap608C:array[0..1189]of Byte;\nP6532:Pointer;\nGap6536:array[0..327]of Byte;\nG667E:array[0..75]of Byte;\nAnchor,Marker:Word;\nG0056:ShortInt absolute Pair0056;\nG0058:ShortInt absolute Pair0058;\nG0086:ShortInt absolute Pair0086;\nPred7c:ShortInt absolute PredPair;\nI5530:Integer absolute W5530;I5532:Integer absolute W5532;\nprocedure CacheBitmapCanvasHandles;begin Marker:=$1418;end;\nfunction GetViewCornerHeight(A,B:Integer):Byte;begin Marker:=$75E;GetViewCornerHeight:=0;end;\nfunction GetMinCellHeight(A,B:Integer):Byte;begin Marker:=$208D;GetMinCellHeight:=0;end;\nfunction GetMaxCellHeight(A,B:Integer):Byte;begin Marker:=$1FDB;GetMaxCellHeight:=0;end;\nfunction MinInt32(A,B:LongInt):LongInt;begin Marker:=$F53;MinInt32:=0;end;\nfunction RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$997;RotateTileKindAndFrame:=0;end;\n{$F-}\n'+body.replace('DataVal.','')+
                           '\n{$F+}\nprocedure Run;begin RenderMapColumns(0,19,0);Anchor:=Ofs(G667E);end;\nend.\n')
         probes = byte_match.compile_probe(source,'g10-layered-renderer-test','Run;','-$S-')
         self.assertTrue(probes)
@@ -1753,7 +1753,7 @@ class LaneBodiesTest(unittest.TestCase):
 
     def test_terrain_reader_preserves_signed_bounds_and_byte_return(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
-        declaration = 'function Proc10_075E(A0, A1: Integer): Byte;'
+        declaration = 'function GetViewCornerHeight(X, Y: Integer): Byte;'
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[10]
                     if decl == declaration)
         source = ROOT / '.scratch/g10-terrain-reader-test.pas'
@@ -1761,7 +1761,7 @@ class LaneBodiesTest(unittest.TestCase):
                           '\nimplementation\ntype TGrid22=array[0..0,0..250]of Byte;PGrid22=^TGrid22;\n'
                           'var PredPair:array[0..1]of Byte;Gap007e:array[0..$5481]of Byte;\n'
                           'Map0:PGrid22;Anchor:Word;\n' + body.replace('DataVal.','') +
-                          '\nprocedure Run;var B:Byte;begin B:=Proc10_075E(1,2);Anchor:=Ofs(PredPair);end;\nend.\n')
+                          '\nprocedure Run;var B:Byte;begin B:=GetViewCornerHeight(1,2);Anchor:=Ofs(PredPair);end;\nend.\n')
         probes = byte_match.compile_probe(source, 'g10-terrain-reader-test', 'Run;', '-$S-')
         self.assertTrue(probes)
         self.assert_anchor_fields(native, probes, 0x75E, 179, (0x7C,0x5500), 0x7C, 10)

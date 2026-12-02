@@ -8,10 +8,10 @@ The repository tracks **34 Pascal/project files** and **1304 native procedures**
 
 | Source state | Procedures |
 | --- | ---: |
-| Non-empty source candidates | 1240 |
+| Non-empty source candidates | 1239 |
 | Empty scaffold stubs | 31 |
 | No source definition bound | 12 |
-| Library-derived procedures | 21 |
+| Library-derived procedures | 22 |
 | Recorded raw EXACT verdicts | 0 |
 | Recorded relocation-masked RELOC verdicts | 0 |
 
@@ -24,8 +24,8 @@ Historical probe results have not been promoted into per-function verified verdi
 
 Measured artifact: `dist/HOLIDAY.EXE` (stock W8LOSS output). Raw DCC output remains in `bin/main/HOLIDAY.EXE` for source checks.
 
-**636,535/672,992 bytes (94.58%)** overlap in exact 16-byte windows.
-Same-offset bytes: 153,027/672,992. Rebuild size: 672,976 bytes. Complete-file equality: **no**.
+**637,332/672,992 bytes (94.70%)** overlap in exact 16-byte windows.
+Same-offset bytes: 152,944/672,992. Rebuild size: 672,976 bytes. Complete-file equality: **no**.
 
 Matches can occur at different offsets. Source/input hashes and segment overlap are in [status.json](status.json).
 
@@ -51,7 +51,7 @@ Binary overlap includes library code, data and resources; it is **not a percenta
 | [PAUSE.PAS](src/main/PAUSE.PAS) | 5 | 0 |
 | [HELP.PAS](src/main/HELP.PAS) | 4 | 0 |
 | [MONITOR.PAS](src/main/MONITOR.PAS) | 46 | 1 |
-| [DARSTELL.PAS](src/main/DARSTELL.PAS) | 21 | 0 |
+| [DARSTELL.PAS](src/main/DARSTELL.PAS) | 20 | 0 |
 | [START.PAS](src/main/START.PAS) | 36 | 2 |
 | [OPTION.PAS](src/main/OPTION.PAS) | 49 | 2 |
 | [SCHLUSS.PAS](src/main/SCHLUSS.PAS) | 60 | 0 |

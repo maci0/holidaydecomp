@@ -7138,23 +7138,59 @@ symbol = "Proc9_3E2A"
 ["MAIN.0x000a0002"]
 size = 114
 note = "Source body: candidate; not a byte-match verdict."
+updated_by = "rehome"
+updated_at = "2026-12-02T10:44:04+00:00"
+file = "src/main/DARSTELL.PAS"
+kind = "FUNCTION"
+name = "DrawActiveModeButton"
+symbol = "DrawActiveModeButton"
+
+[["MAIN.0x000a0002".binding_history]]
+action = "rebind"
+reason = "native active mode button copies the selected 25 by 25 bitmap cell"
+changed_at = "2026-12-02T10:44:04.549304+00:00"
+counterpart_va = 0
+
+["MAIN.0x000a0002".binding_history.previous]
+size = 114
 kind = "FUNCTION"
 name = "Proc10_0002"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_0002"
-updated_by = "intake"
-updated_at = "2026-11-13T00:01:32+00:00"
 
+["MAIN.0x000a0002".binding_history.replacement]
+file = "src/main/DARSTELL.PAS"
+kind = "FUNCTION"
+name = "DrawActiveModeButton"
+symbol = "DrawActiveModeButton"
 ["MAIN.0x000a0074"]
 size = 208
 note = "Source body: candidate; not a byte-match verdict."
+updated_by = "rehome"
+updated_at = "2026-12-02T10:44:04+00:00"
+file = "src/main/DARSTELL.PAS"
+kind = "FUNCTION"
+name = "DrawInactiveModeButtons"
+symbol = "DrawInactiveModeButtons"
+
+[["MAIN.0x000a0074".binding_history]]
+action = "rebind"
+reason = "native inactive mode drawing copies one cell or the full 640 by 25 strip for selector 23"
+changed_at = "2026-12-02T10:44:04.550920+00:00"
+counterpart_va = 0
+
+["MAIN.0x000a0074".binding_history.previous]
+size = 208
 kind = "FUNCTION"
 name = "Proc10_0074"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_0074"
-updated_by = "intake"
-updated_at = "2026-11-13T00:03:06+00:00"
 
+["MAIN.0x000a0074".binding_history.replacement]
+file = "src/main/DARSTELL.PAS"
+kind = "FUNCTION"
+name = "DrawInactiveModeButtons"
+symbol = "DrawInactiveModeButtons"
 ["MAIN.0x000a0144"]
 size = 1562
 note = "Source body: candidate; not a byte-match verdict."
@@ -7168,13 +7204,31 @@ updated_at = "2026-11-12T22:35:56+00:00"
 ["MAIN.0x000a075e"]
 size = 179
 note = "Source body: candidate; not a byte-match verdict."
+updated_by = "rehome"
+updated_at = "2026-12-02T10:44:04+00:00"
+file = "src/main/DARSTELL.PAS"
+kind = "FUNCTION"
+name = "GetViewCornerHeight"
+symbol = "GetViewCornerHeight"
+
+[["MAIN.0x000a075e".binding_history]]
+action = "rebind"
+reason = "native orientation selects the current, west, northwest or north terrain corner with signed lower bounds"
+changed_at = "2026-12-02T10:44:04.552480+00:00"
+counterpart_va = 0
+
+["MAIN.0x000a075e".binding_history.previous]
+size = 179
 kind = "FUNCTION"
 name = "Proc10_075E"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_075E"
-updated_by = "intake"
-updated_at = "2026-11-12T17:19:58+00:00"
 
+["MAIN.0x000a075e".binding_history.replacement]
+file = "src/main/DARSTELL.PAS"
+kind = "FUNCTION"
+name = "GetViewCornerHeight"
+symbol = "GetViewCornerHeight"
 ["MAIN.0x000a0811"]
 size = 192
 note = "Source body: candidate; not a byte-match verdict."
@@ -7338,12 +7392,13 @@ updated_at = "2026-11-12T20:01:23+00:00"
 ["MAIN.0x000a341c"]
 size = 141
 note = "Source body: candidate; not a byte-match verdict."
-kind = "FUNCTION"
+kind = "LIBRARY"
 name = "Proc10_341C"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_341C"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-12-02T10:41:34+00:00"
+analysis = "Library-derived origin: the fresh whole-program map places this complete 141-byte cursor parser inside stock Printers CODE at native 10:341C. The 10:33CA..3EA4 stock unit payload agrees outside resolved internal call operands, with selector and import identities checked. The reconstructed DARSTELL parser is not the linked provider. See docs/findings.md native rendering order and stock printer ownership (2026-12-02)."
 
 ["MAIN.0x000a34a9"]
 size = 45

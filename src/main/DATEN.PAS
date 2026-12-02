@@ -1438,14 +1438,14 @@ procedure Proc2_2AF5;
 var I: ShortInt;
 begin
   for I := 0 to $16 do
-    if MAP.Pad651A[I] <> 0 then DARSTELL.Proc10_0002(I) else DARSTELL.Proc10_0074(I);
+    if MAP.Pad651A[I] <> 0 then DARSTELL.DrawActiveModeButton(I) else DARSTELL.DrawInactiveModeButtons(I);
   DATWIN.THauptschirm(MAP.P6532).ButtonImage.Refresh;
 end;
 
 { ADDRESS: MAIN 0x00022b3b }
 procedure RedrawModeButtons;
 begin
-  DARSTELL.Proc10_0074($17);
+  DARSTELL.DrawInactiveModeButtons($17);
   Proc2_2AF5;
 end;
 

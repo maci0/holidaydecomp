@@ -1,11 +1,11 @@
 {
   "target": "main",
-  "source_sha256": "978fddc64c07c3cd4804d7f5ca1cf59e8176d8936c25e6f96e945a35534ffb0e",
+  "source_sha256": "c3780d1fde274a3e561333892042c8940bd30099ed7724180241f3cb5fcecc93",
   "source_files": 34,
   "procedures": {
-    "candidate": 1240,
+    "candidate": 1239,
     "empty_stub": 31,
-    "library": 21,
+    "library": 22,
     "unbound": 12
   },
   "form_layouts": 23,
@@ -92,7 +92,7 @@
     },
     {
       "file": "src/main/DARSTELL.PAS",
-      "candidate": 21,
+      "candidate": 20,
       "empty_stub": 0
     },
     {
@@ -181,14 +181,14 @@
     "window": 16,
     "artifact": "dist/HOLIDAY.EXE",
     "stage": "stock W8LOSS output",
-    "raw_input_sha256": "703c91afed0a8ecc25cc8177fa2c4af94ac4ffb98f5c7a3383e65dd118e8e9c3",
-    "covered_bytes": 636535,
+    "raw_input_sha256": "52f6022192511fd9537b47a074becbc030037fee67f78966beca9eb628a7a3eb",
+    "covered_bytes": 637332,
     "reference_bytes": 672992,
-    "same_offset_bytes": 153027,
+    "same_offset_bytes": 152944,
     "rebuilt_bytes": 672976,
     "raw_exact": false,
     "reference_sha256": "dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07",
-    "rebuilt_sha256": "63856be91941d941c040692b66421490f118e65b32c1df2b00828dc155e0f360",
+    "rebuilt_sha256": "a4b39246f4d333224b39ebd3799550ab1f7ecfa08bb9a7edb49d8b33d1eb625a",
     "segments": [
       {
         "index": 0,
@@ -203,12 +203,12 @@
       {
         "index": 2,
         "bytes": 16195,
-        "covered_bytes": 15972
+        "covered_bytes": 15987
       },
       {
         "index": 3,
         "bytes": 16053,
-        "covered_bytes": 16045
+        "covered_bytes": 16051
       },
       {
         "index": 4,
@@ -243,7 +243,7 @@
       {
         "index": 10,
         "bytes": 16036,
-        "covered_bytes": 15306
+        "covered_bytes": 16036
       },
       {
         "index": 11,
@@ -278,7 +278,7 @@
       {
         "index": 17,
         "bytes": 35517,
-        "covered_bytes": 34225
+        "covered_bytes": 34240
       },
       {
         "index": 18,

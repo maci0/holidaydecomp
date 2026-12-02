@@ -24458,3 +24458,79 @@ free body, method body and near/far selection. The canonical rebuild and quick
 checks confirm the same generated Pascal and raw/packaged executable hashes.
 Logs and input fingerprints are full-check.log, check-inputs.json,
 post-note-build.log and lint.json under .scratch/build-menu-unit-order/.
+
+## Native rendering order and stock printer ownership (2026-12-02)
+
+Sort DARSTELL free definitions by their managed native offsets, using the
+existing ordering path shared with DATEN and the control unit. The control
+probe reproduces the released raw and packaged executables. The isolated
+ordered build then restores every stored byte of the 16036-byte rendering
+segment, including its linked stock Printers tail. No procedure body, compiler
+switch, runtime root, source unit boundary or library binary changes in that
+ordering experiment. Source, raw link, compiler map and optimizer logs remain
+under .scratch/render-unit-order/.
+
+The fresh whole-program map places DARSTELL CODE at 10:0002 through 33C9 and
+Printers CODE at 10:33CA through 3EA3. The cursor splitter at 10:341C is inside
+that stock unit, matching the earlier isolated origin finding. Its 141-byte
+extent and source identity are preserved while the locked metadata writer
+corrects kind from FUNCTION to LIBRARY. The reconstructed parser in DARSTELL
+is not the linked provider. This changes one source candidate into a
+library-derived row, rather than counting stock code as game recovery. The
+current linked provider is map-verified; original compiler inputs remain
+unestablished without an original link map.
+
+Name native 10:0002 DrawActiveModeButton and native 10:0074
+DrawInactiveModeButtons. The first copies one 25 by 25 active bitmap cell;
+the second copies an inactive cell, or the complete 640 by 25 strip when the
+selector is 23. Name that selector AllModeButtons, the ShortInt parameter
+Index, the existing range views ModeButtonBounds and the non-owning main-form
+image view MainModeImageView. Its ButtonImage field remains at offset 180.
+No storage is added or moved. GetViewCornerHeight names the 179-byte reader
+at 10:075E: orientation selects the current, west, northwest or north Map0
+corner, with the original signed lower-bound guards and Byte return. Rename
+its parameters X and Y and update both callers and isolated fixtures. Guarded
+metadata rebinds preserve all three native addresses, extents and histories.
+Pure naming, view-field and constant changes reproduce the unnamed ordered
+build's complete raw and packaged hashes.
+
+The original and packaged scans each find forty entries; the raw link finds
+thirty-nine. Entry 10:1E9E is the interior of the BitBlt far-call operand at
+1E9D, not an extra procedure. The optimized chain word creates an apparent
+ENTER byte pattern that the raw FFFF operand does not contain. The import
+site resolves to GDI ordinal 34. Retain the reviewed function inventory and
+RenderMapColumns extent; do not manufacture a function, root or padding for
+this scan artifact.
+
+The new literal-segment regression checks every payload byte, all twenty-two
+decoded relocation records and the complete 178-byte relocation count/table
+encoding. Stored length, minimum allocation and flags also agree: 16036,
+16036 and 1D10 hex. The payloads occupy different file positions because
+preceding layout remains different. All 331 internal selector sites and all
+53 imported far-call sites independently resolve to the same identities.
+The combined six-segment regression checks 2746 internal calls and all
+85156 bytes outside their operands at native offsets. The building-menu
+segment now has only two differing bytes, both in its main-window key-handler
+call; its three calls into the renderer are literal-native. No Pascal
+per-function EXACT or RELOC verdict is recorded.
+
+Raw SHA-256 is
+52f6022192511fd9537b47a074becbc030037fee67f78966beca9eb628a7a3eb;
+stock W8LOSS SHA-256 is
+a4b39246f4d333224b39ebd3799550ab1f7ecfa08bb9a7edb49d8b33d1eb625a.
+The packaged file remains 672976 bytes, sixteen smaller than the reference.
+Window overlap is 637332/672992 (94.70%), with 152944 same-position bytes.
+The two focused tests pass. Probes, native byte accounting, metadata receipts
+and the final caller list are retained in .scratch/render-unit-order/.
+Whole-file identity, remaining layouts, DLL identity and live Windows behavior
+remain unverified.
+
+Final make check validation runs 462 tests in 267.433 seconds, with 461
+passing and one existing skip. Ruff, metadata, status, forms and documentation
+checks pass. Lint reports zero errors and 147 remaining warnings. All 156
+recorded verification inputs, including both executable hashes, remain
+unchanged throughout this gate. The mode-button fixture receives the source
+name separately from the native address instead of rebuilding a retired
+placeholder name; its original byte, data-operand and callee assertions remain.
+The initial stale-name fixture failures are retained in full-check-first.log;
+the passing gate is full-check.log and its input receipt is check-inputs.json.

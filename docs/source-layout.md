@@ -54,6 +54,12 @@ procedures now share native definition order. The [building-menu recovery findin
 records the file and binding moves, complete payload checks and direct keyboard
 forwarding to the main form.
 
+DARSTELL emits free procedures in managed native order. The linked stock
+Printers unit follows it at native offset 33CA within the same segment. The
+[rendering recovery finding](findings.md#native-rendering-order-and-stock-printer-ownership-2026-12-02)
+records the literal payload and relocation-table comparison, the library
+parser classification and the three evidenced renderer names.
+
 Implementation dependencies place each native successor first, reproducing game code segments 0 through 24 while preserving interface dependencies and existing runtime roots. The native-recovery test checks fresh compiler map scopes and the shared BSS addresses. This ordering constraint does not establish original unit ownership.
 
 ## Generator and snapshots

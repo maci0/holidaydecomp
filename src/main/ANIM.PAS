@@ -2223,7 +2223,7 @@ function Proc17_4C27(A0, A1: Word): Byte;
 begin
   if GFX.IsValidMapPoint(Integer(A0), Integer(A1)) then
   begin
-    Proc17_4C27 := DARSTELL.Proc10_075E(Integer(A0), Integer(A1));
+    Proc17_4C27 := DARSTELL.GetViewCornerHeight(Integer(A0), Integer(A1));
   end
   else
     Proc17_4C27 := 0;

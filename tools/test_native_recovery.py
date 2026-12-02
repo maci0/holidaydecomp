@@ -827,6 +827,28 @@ class NativeRecoveryTest(unittest.TestCase):
                              [f.offset for f in decompile.discover(native.segments[24])])
         self.assertEqual(len(decompile.discover(native.segments[24])), 49)
 
+    def test_rendering_segment_is_literal_native_with_stock_printers_tail(self) -> None:
+        import decompile
+        native, raw, packaged = _image(), decompile.Image(REBUILT), decompile.Image(ROOT / 'dist/HOLIDAY.EXE')
+        symbols, _ = _linked_symbols()
+        self.assertEqual(symbols['DARSTELL.$CODE'], (10, 2))
+        self.assertEqual(symbols['PRINTERS.$CODE'], (10, 0x33CA))
+        self.assertEqual(packaged.segments[10].data, native.segments[10].data)
+        self.assertEqual(len(native.segments[10].data), 16036)
+        self.assertEqual(len(raw.segments[10].data), 16036)
+        relocations = [[record for record in decompile.relocation_records(image) if record[0] == 10]
+                       for image in (native, packaged)]
+        self.assertEqual(len(relocations[0]), 22)
+        self.assertEqual(relocations[0], relocations[1])
+        tables = []
+        for image in (native, packaged):
+            segment = image.native.segment_records[10]
+            self.assertEqual((segment.length, segment.min_allocation, segment.flags), (16036, 16036, 0x1D10))
+            start = segment.file_offset + segment.length
+            tables.append(image.data[start:start + 2 + 8 * 22])
+        self.assertEqual(int.from_bytes(tables[0][:2], 'little'), 22)
+        self.assertEqual(tables[0], tables[1])
+
     def test_start_key_handler_keeps_native_body_and_stock_sdk_providers(self) -> None:
         import decompile
         from rebrew.metadata.functions import load_metadata
@@ -892,7 +914,7 @@ class NativeRecoveryTest(unittest.TestCase):
         sdk_units = {25: 'MPLAYER', 26: 'BUTTONS', 27: 'EXTCTRLS', 28: 'GRAPHICS',
                      29: 'CONTROLS', 30: 'FORMS', 31: 'CLASSES', 32: 'SYSUTILS', 33: 'SYSTEM'}
         checked_calls = 0
-        for segment in (2, 3, 6, 8, 16):
+        for segment in (2, 3, 6, 8, 10, 16):
             with self.subTest(segment=segment):
                 reference, actual = native.segments[segment].data, packaged.segments[segment].data
                 self.assertEqual(len(actual), len(reference))
@@ -905,6 +927,9 @@ class NativeRecoveryTest(unittest.TestCase):
                     self.assertEqual(calls[1][owner, site], calls[2][owner, site])
                     if target[0] >= 25:
                         expected = (symbols[sdk_units[target[0]] + '.$CODE'][0], target[1])
+                    elif target[0] == 10 and 0x33CA <= target[1] < 0x3EA4:
+                        owner, start = symbols['PRINTERS.$CODE']
+                        expected = (owner, start + target[1] - 0x33CA)
                     else:
                         row = metadata['MAIN', target[0] * 65536 + target[1]]
                         expected = symbols[Path(row['file']).stem.upper() + '.' + row['symbol']]
@@ -913,8 +938,8 @@ class NativeRecoveryTest(unittest.TestCase):
                     checked_calls += 1
                 self.assertEqual(bytes(v for at, v in enumerate(actual) if at not in fields),
                                  bytes(v for at, v in enumerate(reference) if at not in fields))
-        self.assertEqual(checked_calls, 2439)
-        for segment, selector_count, import_count in ((3, 437, 23), (16, 507, 13)):
+        self.assertEqual(checked_calls, 2746)
+        for segment, selector_count, import_count in ((3, 437, 23), (10, 331, 53), (16, 507, 13)):
             selectors = _internal_selector_sites(native, segment)
             self.assertEqual(len(selectors), selector_count)
             self.assertEqual(_internal_selector_sites(packaged, segment), selectors)
@@ -930,6 +955,13 @@ class NativeRecoveryTest(unittest.TestCase):
             self.assertTrue(source.startswith('unit ' + identifier + ';'))
             self.assertIn(cls + ' = class(TForm)', source)
         self.assertEqual(len(decompile.discover(native.segments[8])), 72)
+        self.assertEqual(symbols['PRINTERS.$CODE'], (10, 0x33CA))
+        self.assertEqual(len(raw.segments[10].data), 0x3EA4)
+        self.assertEqual(metadata['MAIN', 0xA341C]['kind'], 'LIBRARY')
+        self.assertNotIn(('MAIN', 0xA1E9E), metadata)
+        self.assertEqual(_far_ordinal_import_sites(native)[10, 0x1E9E], ('GDI', 34))
+        self.assertEqual(len(decompile.discover(raw.segments[10])), 39)
+        self.assertEqual(len(decompile.discover(packaged.segments[10])), 40)
         source = (ROOT / 'src/main/BAUMENU.PAS').read_text()
         self.assertTrue(source.startswith('unit Baumenu;'))
         self.assertEqual(source.count('procedure TBaumenue.M2C71;'), 1)

@@ -26,17 +26,18 @@ type
   TArr16 = array[0..255] of TRow16;
   PSel16 = ^TArr16;
 function Hit10(A, B, C, D, E, F: Word): Boolean;
-function RotateTileKindAndFrame(var Tile: TTileKindView; Frame: Byte): Byte;
 function StubF19(V: LongInt): Word;
 function StubF53(V: LongInt): Word;
 procedure CallE68Const;
 procedure GuardedSpan10(N: Integer; M: Word);
 procedure MaybeCall10(N: Word);
 procedure MaybeCallNeg10(N: Integer);
-procedure Proc10_0002(A0: ShortInt);
-procedure Proc10_0074(A0: ShortInt);
+procedure StubE68(A, B, C: Word);
+procedure DrawActiveModeButton(Index: ShortInt);
+procedure DrawInactiveModeButtons(Index: ShortInt);
 procedure Proc10_0144(X,Y:Integer);
-function Proc10_075E(A0, A1: Integer): Byte;
+function GetViewCornerHeight(X, Y: Integer): Byte;
+function RotateTileKindAndFrame(var Tile: TTileKindView; Frame: Byte): Byte;
 procedure Proc10_21F9(A0, A1, A2, A3: Integer);
 function Proc10_245B(A0,A1:Integer):Boolean;
 procedure Proc10_264D(A0, A1, A2, A3: Integer);
@@ -65,7 +66,6 @@ procedure Proc10_3DD3(A0, A1: Word);
 procedure Proc10_3E49(A0, A1: Word);
 procedure Proc10_3E6B;
 procedure Proc10_3E7B;
-procedure StubE68(A, B, C: Word);
 
 
 implementation
@@ -77,194 +77,6 @@ begin
   Hit10 := (F <= $13) and (E >= 0) and (A * 9 div 32 + 1 <= C)
     and (B * 9 div 32 + $2A >= D);
 end;
-
-{$F-}
-{ ADDRESS: MAIN 0x000a0811 }
-function RotateTileFrameIndex(Width, Height, Frame: Byte): Byte;
-var
-  RotatedFrame: Word;
-begin
-  case Pred7c of
-    0: RotatedFrame := Frame;
-    1: RotatedFrame := (Frame div Width) + Height * ((Width - 1) - (Frame mod Width));
-    2: RotatedFrame := Width * Height - 1 - Frame;
-    3: RotatedFrame := (Height - 1) - (Frame div Width) + Height * (Frame mod Width);
-  end;
-  RotateTileFrameIndex := RotatedFrame;
-end;
-{$F+}
-
-{ ADDRESS: MAIN 0x000a0997 }
-function RotateTileKindAndFrame(var Tile: TTileKindView; Frame: Byte): Byte;
-type
-  TFourColumnFrameTable = array[0..3, 0..3] of Byte;
-  TSixColumnFrameTable = array[0..3, 0..5] of Byte;
-var
-  FourColumnFrames: TFourColumnFrameTable absolute DataVal.TblA;
-  SixColumnFrames: TSixColumnFrameTable absolute DataVal.TblB;
-begin
-  case Tile.Kind of
-    $b: RotateTileKindAndFrame := FourColumnFrames[Pred7c, Frame];
-    $34: RotateTileKindAndFrame := SixColumnFrames[Pred7c, Frame];
-    0, $15, $0c, $1f, $24: RotateTileKindAndFrame := Frame;
-  else
-    begin
-    RotateTileKindAndFrame := RotateTileFrameIndex(PSel16(Sel10Board)^[Tile.Kind].F6,
-      PSel16(Sel10Board)^[Tile.Kind].F8, Frame mod PSel16(Sel10Board)^[Tile.Kind].W0C);
-    case Pred7c of
-      1, 3: Tile.Kind := PSel16(Sel10Board)^[Tile.Kind].F2;
-    end;
-    case Pred7c of
-      2, 1:
-        case Tile.Kind of
-          $28: Tile.Kind := $51;
-          $2c: Tile.Kind := $53;
-          $30: Tile.Kind := $55;
-        end;
-    end;
-    case Pred7c of
-      2, 3:
-        case Tile.Kind of
-          $29: Tile.Kind := $52;
-          $2d: Tile.Kind := $54;
-          $31: Tile.Kind := $56;
-        end;
-    end;
-    case Pred7c of
-      2:
-      case Tile.Kind of
-      $58: Tile.Kind := $5a;
-      $59: Tile.Kind := $5b;
-      $5a: Tile.Kind := $58;
-      $5b: Tile.Kind := $59;
-      $5c: Tile.Kind := $5e;
-      $5d: Tile.Kind := $5f;
-      $5e: Tile.Kind := $5c;
-      $5f: Tile.Kind := $5d;
-      $60: Tile.Kind := $62;
-      $61: Tile.Kind := $63;
-      $62: Tile.Kind := $60;
-      $63: Tile.Kind := $61;
-      $64: Tile.Kind := $66;
-      $65: Tile.Kind := $67;
-      $66: Tile.Kind := $64;
-      $67: Tile.Kind := $65;
-      $68: Tile.Kind := $6a;
-      $69: Tile.Kind := $6b;
-      $6a: Tile.Kind := $68;
-      $6b: Tile.Kind := $69;
-      $71: Tile.Kind := $73;
-      $72: Tile.Kind := $74;
-      $73: Tile.Kind := $71;
-      $74: Tile.Kind := $72;
-      $75: Tile.Kind := $77;
-      $76: Tile.Kind := $78;
-      $77: Tile.Kind := $75;
-      $78: Tile.Kind := $76;
-      end;
-      3:
-      case Tile.Kind of
-      $58: Tile.Kind := $5b;
-      $59: Tile.Kind := $58;
-      $5a: Tile.Kind := $59;
-      $5b: Tile.Kind := $5a;
-      $5c: Tile.Kind := $5f;
-      $5d: Tile.Kind := $5c;
-      $5e: Tile.Kind := $5d;
-      $5f: Tile.Kind := $5e;
-      $60: Tile.Kind := $63;
-      $61: Tile.Kind := $60;
-      $62: Tile.Kind := $61;
-      $63: Tile.Kind := $62;
-      $64: Tile.Kind := $67;
-      $65: Tile.Kind := $64;
-      $66: Tile.Kind := $65;
-      $67: Tile.Kind := $66;
-      $68: Tile.Kind := $6b;
-      $69: Tile.Kind := $68;
-      $6a: Tile.Kind := $69;
-      $6b: Tile.Kind := $6a;
-      $71: Tile.Kind := $74;
-      $72: Tile.Kind := $71;
-      $73: Tile.Kind := $72;
-      $74: Tile.Kind := $73;
-      $75: Tile.Kind := $78;
-      $76: Tile.Kind := $75;
-      $77: Tile.Kind := $76;
-      $78: Tile.Kind := $77;
-      end;
-      1:
-      case Tile.Kind of
-      $58: Tile.Kind := $59;
-      $59: Tile.Kind := $5a;
-      $5a: Tile.Kind := $5b;
-      $5b: Tile.Kind := $58;
-      $5c: Tile.Kind := $5d;
-      $5d: Tile.Kind := $5e;
-      $5e: Tile.Kind := $5f;
-      $5f: Tile.Kind := $5c;
-      $60: Tile.Kind := $61;
-      $61: Tile.Kind := $62;
-      $62: Tile.Kind := $63;
-      $63: Tile.Kind := $60;
-      $64: Tile.Kind := $65;
-      $65: Tile.Kind := $66;
-      $66: Tile.Kind := $67;
-      $67: Tile.Kind := $64;
-      $68: Tile.Kind := $69;
-      $69: Tile.Kind := $6a;
-      $6a: Tile.Kind := $6b;
-      $6b: Tile.Kind := $68;
-      $71: Tile.Kind := $72;
-      $72: Tile.Kind := $73;
-      $73: Tile.Kind := $74;
-      $74: Tile.Kind := $71;
-      $75: Tile.Kind := $76;
-      $76: Tile.Kind := $77;
-      $77: Tile.Kind := $78;
-      $78: Tile.Kind := $75;
-      end;
-    end;
-    end;
-  end;
-end;
-
-
-{$F-}
-{ ADDRESS: MAIN 0x000a21b7 }
-function Proc10_21B7(A, B, C, D, E, F: Integer): Boolean;
-begin
-  Proc10_21B7 := (A <= $13) and (B >= 0)
-    and (((F * 9) div 32) + 1 <= D)
-    and (((E * 9) div 32) + $2A >= C);
-end;
-{$F+}
-
-{$F-}
-{ ADDRESS: MAIN 0x000a341c }
-function Proc10_341C(Cursor: PPChar10): PChar;
-var
-  Start, Walk: PChar;
-begin
-  Start := Cursor^;
-  if Cursor^ <> nil then
-  begin
-    Walk := Cursor^;
-    while Walk^ = ' ' do
-      Inc(Walk);
-    Start := Walk;
-    while (Walk^ <> #0) and (Walk^ <> ',') do
-      Inc(Walk);
-    if Walk^ = ',' then
-    begin
-      Walk^ := #0;
-      Inc(Walk);
-    end;
-    Cursor^ := Walk;
-  end;
-  Proc10_341C := Start;
-end;
-{$F+}
 
 function StubF19(V: LongInt): Word;
 begin
@@ -299,47 +111,52 @@ begin
     StubE68(0, $13, -N);
 end;
 
-{ ADDRESS: MAIN 0x000a0002 }
-procedure Proc10_0002(A0: ShortInt);
-type
-  PPointer10=^Pointer;
-  PWord10=^Word;
-  TButtonRange10=packed record Left,Right:Integer;end;
-  TButtonRanges10=array[0..22]of TButtonRange10;
-  PButtonRanges10=^TButtonRanges10;
-  TImageSlot10=packed record Pad:array[0..$17F]of Byte;Image:TImage;end;
-  PImageSlot10=^TImageSlot10;
+procedure StubE68(A, B, C: Word);
 begin
-  PWord10(@MAP.Pad604A[0])^:=TBitmap(PPointer10(@MAP.Pad5FE4[$22])^).Canvas.Handle;
-  MAP.W5FE2:=PImageSlot10(MAP.P6532)^.Image.Canvas.Handle;
-  BitBlt(MAP.W5FE2,PButtonRanges10(@DataVal.Pair12AA[$16])^[A0].Left,0,25,25,
-    PWord10(@MAP.Pad604A[0])^,PButtonRanges10(@DataVal.Pair12AA[$16])^[A0].Left,0,$00CC0020);
+end;
+
+{ ADDRESS: MAIN 0x000a0002 }
+procedure DrawActiveModeButton(Index: ShortInt);
+type
+  PBitmapReference=^Pointer;
+  PCanvasHandle=^Word;
+  TModeButtonBounds=packed record Left,Right:Integer;end;
+  TModeButtonBoundsTable=array[0..22]of TModeButtonBounds;
+  PModeButtonBoundsTable=^TModeButtonBoundsTable;
+  TMainModeImageView=packed record Prefix:array[0..$17F]of Byte;ButtonImage:TImage;end;
+  PMainModeImageView=^TMainModeImageView;
+begin
+  PCanvasHandle(@MAP.Pad604A[0])^:=TBitmap(PBitmapReference(@MAP.Pad5FE4[$22])^).Canvas.Handle;
+  MAP.W5FE2:=PMainModeImageView(MAP.P6532)^.ButtonImage.Canvas.Handle;
+  BitBlt(MAP.W5FE2,PModeButtonBoundsTable(@DataVal.Pair12AA[$16])^[Index].Left,0,25,25,
+    PCanvasHandle(@MAP.Pad604A[0])^,PModeButtonBoundsTable(@DataVal.Pair12AA[$16])^[Index].Left,0,$00CC0020);
 end;
 
 
 { ADDRESS: MAIN 0x000a0074 }
-procedure Proc10_0074(A0: ShortInt);
+procedure DrawInactiveModeButtons(Index: ShortInt);
+const AllModeButtons=23;
 type
-  PPointer10=^Pointer;
-  PWord10=^Word;
-  TButtonRange10=packed record Left,Right:Integer;end;
-  TButtonRanges10=array[0..22]of TButtonRange10;
-  PButtonRanges10=^TButtonRanges10;
-  TImageSlot10=packed record Pad:array[0..$17F]of Byte;Image:TImage;end;
-  PImageSlot10=^TImageSlot10;
+  PBitmapReference=^Pointer;
+  PCanvasHandle=^Word;
+  TModeButtonBounds=packed record Left,Right:Integer;end;
+  TModeButtonBoundsTable=array[0..22]of TModeButtonBounds;
+  PModeButtonBoundsTable=^TModeButtonBoundsTable;
+  TMainModeImageView=packed record Prefix:array[0..$17F]of Byte;ButtonImage:TImage;end;
+  PMainModeImageView=^TMainModeImageView;
 begin
-  if A0=23 then
+  if Index=AllModeButtons then
   begin
-    PWord10(@MAP.Pad604A[0])^:=TBitmap(PPointer10(@MAP.Pad5FE4[$26])^).Canvas.Handle;
-    MAP.W5FE2:=PImageSlot10(MAP.P6532)^.Image.Canvas.Handle;
-    BitBlt(MAP.W5FE2,0,0,640,25,PWord10(@MAP.Pad604A[0])^,0,0,$00CC0020);
+    PCanvasHandle(@MAP.Pad604A[0])^:=TBitmap(PBitmapReference(@MAP.Pad5FE4[$26])^).Canvas.Handle;
+    MAP.W5FE2:=PMainModeImageView(MAP.P6532)^.ButtonImage.Canvas.Handle;
+    BitBlt(MAP.W5FE2,0,0,640,25,PCanvasHandle(@MAP.Pad604A[0])^,0,0,$00CC0020);
   end
   else
   begin
-    PWord10(@MAP.Pad604A[0])^:=TBitmap(PPointer10(@MAP.Pad5FE4[$26])^).Canvas.Handle;
-    MAP.W5FE2:=PImageSlot10(MAP.P6532)^.Image.Canvas.Handle;
-    BitBlt(MAP.W5FE2,PButtonRanges10(@DataVal.Pair12AA[$16])^[A0].Left,0,25,25,
-      PWord10(@MAP.Pad604A[0])^,PButtonRanges10(@DataVal.Pair12AA[$16])^[A0].Left,0,$00CC0020);
+    PCanvasHandle(@MAP.Pad604A[0])^:=TBitmap(PBitmapReference(@MAP.Pad5FE4[$26])^).Canvas.Handle;
+    MAP.W5FE2:=PMainModeImageView(MAP.P6532)^.ButtonImage.Canvas.Handle;
+    BitBlt(MAP.W5FE2,PModeButtonBoundsTable(@DataVal.Pair12AA[$16])^[Index].Left,0,25,25,
+      PCanvasHandle(@MAP.Pad604A[0])^,PModeButtonBoundsTable(@DataVal.Pair12AA[$16])^[Index].Left,0,$00CC0020);
   end;
 end;
 
@@ -496,21 +313,173 @@ end;
 
 
 { ADDRESS: MAIN 0x000a075e }
-function Proc10_075E(A0, A1: Integer): Byte;
+function GetViewCornerHeight(X, Y: Integer): Byte;
 begin
   case DataVal.PredPair[0] of
-    0: Proc10_075E := Map0^[A0,A1];
-    1: if A0 >= 1 then
-         Proc10_075E := Map0^[A0-1,A1]
-       else Proc10_075E := 0;
-    2: if (A0 >= 1) and (A1 >= 1) then
-         Proc10_075E := Map0^[A0-1,A1-1]
-       else Proc10_075E := 0;
-    3: if A1 >= 1 then
-         Proc10_075E := Map0^[A0,A1-1]
-       else Proc10_075E := 0;
+    0: GetViewCornerHeight := Map0^[X,Y];
+    1: if X >= 1 then
+         GetViewCornerHeight := Map0^[X-1,Y]
+       else GetViewCornerHeight := 0;
+    2: if (X >= 1) and (Y >= 1) then
+         GetViewCornerHeight := Map0^[X-1,Y-1]
+       else GetViewCornerHeight := 0;
+    3: if Y >= 1 then
+         GetViewCornerHeight := Map0^[X,Y-1]
+       else GetViewCornerHeight := 0;
   end;
 end;
+
+{$F-}
+{ ADDRESS: MAIN 0x000a0811 }
+function RotateTileFrameIndex(Width, Height, Frame: Byte): Byte;
+var
+  RotatedFrame: Word;
+begin
+  case Pred7c of
+    0: RotatedFrame := Frame;
+    1: RotatedFrame := (Frame div Width) + Height * ((Width - 1) - (Frame mod Width));
+    2: RotatedFrame := Width * Height - 1 - Frame;
+    3: RotatedFrame := (Height - 1) - (Frame div Width) + Height * (Frame mod Width);
+  end;
+  RotateTileFrameIndex := RotatedFrame;
+end;
+{$F+}
+
+{ ADDRESS: MAIN 0x000a0997 }
+function RotateTileKindAndFrame(var Tile: TTileKindView; Frame: Byte): Byte;
+type
+  TFourColumnFrameTable = array[0..3, 0..3] of Byte;
+  TSixColumnFrameTable = array[0..3, 0..5] of Byte;
+var
+  FourColumnFrames: TFourColumnFrameTable absolute DataVal.TblA;
+  SixColumnFrames: TSixColumnFrameTable absolute DataVal.TblB;
+begin
+  case Tile.Kind of
+    $b: RotateTileKindAndFrame := FourColumnFrames[Pred7c, Frame];
+    $34: RotateTileKindAndFrame := SixColumnFrames[Pred7c, Frame];
+    0, $15, $0c, $1f, $24: RotateTileKindAndFrame := Frame;
+  else
+    begin
+    RotateTileKindAndFrame := RotateTileFrameIndex(PSel16(Sel10Board)^[Tile.Kind].F6,
+      PSel16(Sel10Board)^[Tile.Kind].F8, Frame mod PSel16(Sel10Board)^[Tile.Kind].W0C);
+    case Pred7c of
+      1, 3: Tile.Kind := PSel16(Sel10Board)^[Tile.Kind].F2;
+    end;
+    case Pred7c of
+      2, 1:
+        case Tile.Kind of
+          $28: Tile.Kind := $51;
+          $2c: Tile.Kind := $53;
+          $30: Tile.Kind := $55;
+        end;
+    end;
+    case Pred7c of
+      2, 3:
+        case Tile.Kind of
+          $29: Tile.Kind := $52;
+          $2d: Tile.Kind := $54;
+          $31: Tile.Kind := $56;
+        end;
+    end;
+    case Pred7c of
+      2:
+      case Tile.Kind of
+      $58: Tile.Kind := $5a;
+      $59: Tile.Kind := $5b;
+      $5a: Tile.Kind := $58;
+      $5b: Tile.Kind := $59;
+      $5c: Tile.Kind := $5e;
+      $5d: Tile.Kind := $5f;
+      $5e: Tile.Kind := $5c;
+      $5f: Tile.Kind := $5d;
+      $60: Tile.Kind := $62;
+      $61: Tile.Kind := $63;
+      $62: Tile.Kind := $60;
+      $63: Tile.Kind := $61;
+      $64: Tile.Kind := $66;
+      $65: Tile.Kind := $67;
+      $66: Tile.Kind := $64;
+      $67: Tile.Kind := $65;
+      $68: Tile.Kind := $6a;
+      $69: Tile.Kind := $6b;
+      $6a: Tile.Kind := $68;
+      $6b: Tile.Kind := $69;
+      $71: Tile.Kind := $73;
+      $72: Tile.Kind := $74;
+      $73: Tile.Kind := $71;
+      $74: Tile.Kind := $72;
+      $75: Tile.Kind := $77;
+      $76: Tile.Kind := $78;
+      $77: Tile.Kind := $75;
+      $78: Tile.Kind := $76;
+      end;
+      3:
+      case Tile.Kind of
+      $58: Tile.Kind := $5b;
+      $59: Tile.Kind := $58;
+      $5a: Tile.Kind := $59;
+      $5b: Tile.Kind := $5a;
+      $5c: Tile.Kind := $5f;
+      $5d: Tile.Kind := $5c;
+      $5e: Tile.Kind := $5d;
+      $5f: Tile.Kind := $5e;
+      $60: Tile.Kind := $63;
+      $61: Tile.Kind := $60;
+      $62: Tile.Kind := $61;
+      $63: Tile.Kind := $62;
+      $64: Tile.Kind := $67;
+      $65: Tile.Kind := $64;
+      $66: Tile.Kind := $65;
+      $67: Tile.Kind := $66;
+      $68: Tile.Kind := $6b;
+      $69: Tile.Kind := $68;
+      $6a: Tile.Kind := $69;
+      $6b: Tile.Kind := $6a;
+      $71: Tile.Kind := $74;
+      $72: Tile.Kind := $71;
+      $73: Tile.Kind := $72;
+      $74: Tile.Kind := $73;
+      $75: Tile.Kind := $78;
+      $76: Tile.Kind := $75;
+      $77: Tile.Kind := $76;
+      $78: Tile.Kind := $77;
+      end;
+      1:
+      case Tile.Kind of
+      $58: Tile.Kind := $59;
+      $59: Tile.Kind := $5a;
+      $5a: Tile.Kind := $5b;
+      $5b: Tile.Kind := $58;
+      $5c: Tile.Kind := $5d;
+      $5d: Tile.Kind := $5e;
+      $5e: Tile.Kind := $5f;
+      $5f: Tile.Kind := $5c;
+      $60: Tile.Kind := $61;
+      $61: Tile.Kind := $62;
+      $62: Tile.Kind := $63;
+      $63: Tile.Kind := $60;
+      $64: Tile.Kind := $65;
+      $65: Tile.Kind := $66;
+      $66: Tile.Kind := $67;
+      $67: Tile.Kind := $64;
+      $68: Tile.Kind := $69;
+      $69: Tile.Kind := $6a;
+      $6a: Tile.Kind := $6b;
+      $6b: Tile.Kind := $68;
+      $71: Tile.Kind := $72;
+      $72: Tile.Kind := $73;
+      $73: Tile.Kind := $74;
+      $74: Tile.Kind := $71;
+      $75: Tile.Kind := $76;
+      $76: Tile.Kind := $77;
+      $77: Tile.Kind := $78;
+      $78: Tile.Kind := $75;
+      end;
+    end;
+    end;
+  end;
+end;
+
 
 {$F-}
 { ADDRESS: MAIN 0x000a0e68 }
@@ -661,7 +630,7 @@ begin
       Painted:=0;
       if (R.WorldX>=0) and (R.WorldY>=0) and (R.WorldX<=250) and (R.WorldY<=250) then
       begin
-        R.LandHeight:=Proc10_075E(R.WorldX,R.WorldY);
+        R.LandHeight:=GetViewCornerHeight(R.WorldX,R.WorldY);
         R.LandKind:=PBytes19x10(R.Tables[0])^[Pred7c,MapTileC^[R.WorldX,R.WorldY]];
         R.Tile:=MapTileA^[R.WorldX,R.WorldY];
         R.Kind:=MapTileMid^[R.WorldX,R.WorldY];
@@ -896,6 +865,16 @@ BitBlt(W5FE2,(1-R.Parity)*R.HalfWidth+R.ScreenX,R.DestY,R.Span,R.LimitY-R.DestY,
   DataVal.G0056:=1;
 end;
 
+{$F+}
+
+{$F-}
+{ ADDRESS: MAIN 0x000a21b7 }
+function Proc10_21B7(A, B, C, D, E, F: Integer): Boolean;
+begin
+  Proc10_21B7 := (A <= $13) and (B >= 0)
+    and (((F * 9) div 32) + 1 <= D)
+    and (((E * 9) div 32) + $2A >= C);
+end;
 {$F+}
 
 { ADDRESS: MAIN 0x000a21f9 }
@@ -1260,6 +1239,32 @@ end;
 {$I+}
 
 {$F-}
+{ ADDRESS: MAIN 0x000a341c }
+function Proc10_341C(Cursor: PPChar10): PChar;
+var
+  Start, Walk: PChar;
+begin
+  Start := Cursor^;
+  if Cursor^ <> nil then
+  begin
+    Walk := Cursor^;
+    while Walk^ = ' ' do
+      Inc(Walk);
+    Start := Walk;
+    while (Walk^ <> #0) and (Walk^ <> ',') do
+      Inc(Walk);
+    if Walk^ = ',' then
+    begin
+      Walk^ := #0;
+      Inc(Walk);
+    end;
+    Cursor^ := Walk;
+  end;
+  Proc10_341C := Start;
+end;
+{$F+}
+
+{$F-}
 { ADDRESS: MAIN 0x000a34a9 }
 procedure Proc10_34A9;
 begin
@@ -1350,10 +1355,6 @@ end;
 
 { ADDRESS: MAIN 0x000a3e7b }
 procedure Proc10_3E7B;
-begin
-end;
-
-procedure StubE68(A, B, C: Word);
 begin
 end;
 { Synthetic CallersInit10 reachability fragment omitted:
