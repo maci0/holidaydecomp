@@ -29,6 +29,9 @@ source_ext = ".PAS,.pas,.DPR,.dpr"
 origins = ["ENGLISH"]
 module = "ENGLISH"
 inventory_file = "src/english/function_structure.json"
+
+[targets.english.compiler]
+cflags = "-$S- -DENGLISH"
 [compiler]
 # `delphi-1.0` is the rebrew toolchain name for Delphi 1.0 / 16-bit NE.
 # The old value here (`delphi16`) is not a rebrew toolchain, so every

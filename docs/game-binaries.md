@@ -73,8 +73,17 @@ SDK segment or executable equality.
 
 The real English call comes from the Datmenu map-deletion helper at 0x0008110C.
 It confirms deletion, forms the selected filename with a .map suffix, calls
-DeleteFile and refreshes the file list. Its language, directory, selection and
-list-cache ownership still need English bindings before source integration.
+DeleteFile and refreshes the file list. Its reconstructed body is retained in
+DATMENU under the ENGLISH conditional, using the existing MAP-backed views.
+The English target defines that symbol; the default German build does not.
+Five shared cache helpers now have role names and English source bindings.
+
+The directory writer proves a string[144] view, while the language and file-menu
+slots have independently checked counterparts in the existing declarations.
+Their address shifts differ by object. This establishes source-view roles,
+not a completed English data layout or recovered original allocation owners.
+English callback variants, program grouping and production placement remain
+incomplete; the compiler fixture calls the deletion routine directly.
 
 ## Stock library providers
 

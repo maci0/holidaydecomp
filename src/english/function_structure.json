@@ -3331,8 +3331,17 @@
   },
   {
     "va": 528652,
-    "size": 22,
-    "name": "sub_8110c"
+    "size": 366,
+    "name": "sub_8110c",
+    "extent_history": [
+      {
+        "old_size": 22,
+        "new_size": 366,
+        "reason": "Reviewed complete file-menu bodies match the isolated Pascal calibration or shared MAIN helpers with resolved calls and storage views.",
+        "binary_hash": "cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9",
+        "changed_at": "2026-12-02T20:41:11.577535+00:00"
+      }
+    ]
   },
   {
     "va": 529018,
@@ -3341,8 +3350,17 @@
   },
   {
     "va": 529031,
-    "size": 64,
-    "name": "sub_81287"
+    "size": 66,
+    "name": "sub_81287",
+    "extent_history": [
+      {
+        "old_size": 64,
+        "new_size": 66,
+        "reason": "Reviewed complete file-menu bodies match the isolated Pascal calibration or shared MAIN helpers with resolved calls and storage views.",
+        "binary_hash": "cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9",
+        "changed_at": "2026-12-02T20:41:11.577535+00:00"
+      }
+    ]
   },
   {
     "va": 529097,
@@ -3351,18 +3369,45 @@
   },
   {
     "va": 529209,
-    "size": 62,
-    "name": "sub_81339"
+    "size": 112,
+    "name": "sub_81339",
+    "extent_history": [
+      {
+        "old_size": 62,
+        "new_size": 112,
+        "reason": "Reviewed complete file-menu bodies match the isolated Pascal calibration or shared MAIN helpers with resolved calls and storage views.",
+        "binary_hash": "cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9",
+        "changed_at": "2026-12-02T20:41:11.577535+00:00"
+      }
+    ]
   },
   {
     "va": 529327,
-    "size": 136,
-    "name": "sub_813af"
+    "size": 144,
+    "name": "sub_813af",
+    "extent_history": [
+      {
+        "old_size": 136,
+        "new_size": 144,
+        "reason": "Reviewed complete file-menu bodies match the isolated Pascal calibration or shared MAIN helpers with resolved calls and storage views.",
+        "binary_hash": "cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9",
+        "changed_at": "2026-12-02T20:41:11.577535+00:00"
+      }
+    ]
   },
   {
     "va": 529471,
-    "size": 51,
-    "name": "sub_8143f"
+    "size": 125,
+    "name": "sub_8143f",
+    "extent_history": [
+      {
+        "old_size": 51,
+        "new_size": 125,
+        "reason": "Reviewed complete file-menu bodies match the isolated Pascal calibration or shared MAIN helpers with resolved calls and storage views.",
+        "binary_hash": "cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9",
+        "changed_at": "2026-12-02T20:41:11.577535+00:00"
+      }
+    ]
   },
   {
     "va": 529596,

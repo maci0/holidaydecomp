@@ -5852,51 +5852,51 @@ updated_at = "2026-12-02T07:56:57+00:00"
 size = 66
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc8_0FBD"
+name = "ClearFileMenuMapCache"
 file = "src/main/DATMENU.PAS"
-symbol = "Proc8_0FBD"
-updated_by = "rehome"
-updated_at = "2026-12-02T07:56:57+00:00"
+symbol = "ClearFileMenuMapCache"
+updated_by = "rename"
+updated_at = "2026-12-02T20:39:32+00:00"
 
 ["MAIN.0x00080fff"]
 size = 103
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc8_0FFF"
+name = "PrependFileMenuMapName"
 file = "src/main/DATMENU.PAS"
-symbol = "Proc8_0FFF"
-updated_by = "rehome"
-updated_at = "2026-12-02T07:56:57+00:00"
+symbol = "PrependFileMenuMapName"
+updated_by = "rename"
+updated_at = "2026-12-02T20:39:32+00:00"
 
 ["MAIN.0x0008106f"]
 size = 112
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc8_106F"
+name = "GetFileMenuMapNameAt"
 file = "src/main/DATMENU.PAS"
-symbol = "Proc8_106F"
-updated_by = "rehome"
-updated_at = "2026-12-02T07:56:57+00:00"
+symbol = "GetFileMenuMapNameAt"
+updated_by = "rename"
+updated_at = "2026-12-02T20:39:32+00:00"
 
 ["MAIN.0x000810e5"]
 size = 144
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc8_10E5"
+name = "ScanFileMenuMaps"
 file = "src/main/DATMENU.PAS"
-symbol = "Proc8_10E5"
-updated_by = "rehome"
-updated_at = "2026-12-02T07:56:57+00:00"
+symbol = "ScanFileMenuMaps"
+updated_by = "rename"
+updated_at = "2026-12-02T20:39:32+00:00"
 
 ["MAIN.0x00081175"]
 size = 125
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc8_1175"
+name = "PopulateFileMenuMapList"
 file = "src/main/DATMENU.PAS"
-symbol = "Proc8_1175"
-updated_by = "rehome"
-updated_at = "2026-12-02T07:56:57+00:00"
+symbol = "PopulateFileMenuMapList"
+updated_by = "rename"
+updated_at = "2026-12-02T20:39:32+00:00"
 
 ["MAIN.0x000811f2"]
 size = 190
@@ -15361,3 +15361,63 @@ symbol = "IsValidPackedMapPoint"
 file = "src/main/GFX.PAS"
 updated_by = "intake"
 updated_at = "2026-12-02T20:10:00+00:00"
+
+["ENGLISH.0x0008143f"]
+size = 125
+note = "Shared file-menu cache source candidate. Complete body, calls, literals and storage-view correspondence reviewed; English data placement remains unverified."
+kind = "FUNCTION"
+name = "PopulateFileMenuMapList"
+symbol = "PopulateFileMenuMapList"
+file = "src/main/DATMENU.PAS"
+updated_by = "intake"
+updated_at = "2026-12-02T20:41:11+00:00"
+
+["ENGLISH.0x00081339"]
+size = 112
+note = "Shared file-menu cache source candidate. Complete body, calls, literals and storage-view correspondence reviewed; English data placement remains unverified."
+kind = "FUNCTION"
+name = "GetFileMenuMapNameAt"
+symbol = "GetFileMenuMapNameAt"
+file = "src/main/DATMENU.PAS"
+updated_by = "intake"
+updated_at = "2026-12-02T20:41:11+00:00"
+
+["ENGLISH.0x000813af"]
+size = 144
+note = "Shared file-menu cache source candidate. Complete body, calls, literals and storage-view correspondence reviewed; English data placement remains unverified."
+kind = "FUNCTION"
+name = "ScanFileMenuMaps"
+symbol = "ScanFileMenuMaps"
+file = "src/main/DATMENU.PAS"
+updated_by = "intake"
+updated_at = "2026-12-02T20:41:11+00:00"
+
+["ENGLISH.0x00081287"]
+size = 66
+note = "Shared file-menu cache source candidate. Complete body, calls, literals and storage-view correspondence reviewed; English data placement remains unverified."
+kind = "FUNCTION"
+name = "ClearFileMenuMapCache"
+symbol = "ClearFileMenuMapCache"
+file = "src/main/DATMENU.PAS"
+updated_by = "intake"
+updated_at = "2026-12-02T20:41:11+00:00"
+
+["ENGLISH.0x000812c9"]
+size = 103
+note = "Shared file-menu cache source candidate. Complete body, calls, literals and storage-view correspondence reviewed; English data placement remains unverified."
+kind = "FUNCTION"
+name = "PrependFileMenuMapName"
+symbol = "PrependFileMenuMapName"
+file = "src/main/DATMENU.PAS"
+updated_by = "intake"
+updated_at = "2026-12-02T20:41:11+00:00"
+
+["ENGLISH.0x0008110c"]
+size = 366
+note = "English-only source candidate under ENGLISH conditional. Isolated Pascal calibration preserves body shape and mapped operands; English production data placement and executable equality remain unverified."
+kind = "FUNCTION"
+name = "DeleteSelectedMapFile"
+symbol = "DeleteSelectedMapFile"
+file = "src/main/DATMENU.PAS"
+updated_by = "intake"
+updated_at = "2026-12-02T20:41:11+00:00"

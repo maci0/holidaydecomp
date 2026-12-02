@@ -176,7 +176,7 @@ procedure Proc8_0A4C(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc8_0CD3(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc8_0E03(var P: TDateText8);
 procedure Proc8_0F27(var P: TDate8);
-procedure Proc8_1175(P: PDate8);
+procedure PopulateFileMenuMapList(P: PDate8);
 procedure Proc8_11F2(P: POuter8);
 procedure Proc8_12BE(A0, A1, A2, A3: Word);
 procedure Proc8_1525(A0, A1, A2, A3: Word);
@@ -203,6 +203,10 @@ type
   end;
 
 {$I DATMENU.INC}
+
+{$IFDEF ENGLISH}
+procedure DeleteSelectedMapFile(var MenuState: TDate8);
+{$ENDIF}
 
 implementation
 
@@ -604,7 +608,7 @@ begin
    MONITOR.Proc9_2BAE(PString8(@MAP.TileAnchorA[$2C])^+P.Text+'.map');
    MAP.Pad6600[16]:=0;
    PScrollVmt8(@PDate8(@P)^.Scroll)^.SetImage(POuter8(@P)^.F17C,@MAP.Pad6600[4]);
-   Proc8_1175(@PDate8(@P)^);
+   PopulateFileMenuMapList(@PDate8(@P)^);
    PScrollVmt8(@PDate8(@P)^.Scroll)^.Draw(POuter8(@P)^.F17C);
    Screen.Cursor:=0;
   end else MessageDlg('Dateiname ung'#252'ltig',mtError,[mbOK],0);
@@ -640,8 +644,9 @@ end;
 {$F+}
 
 {$F-}
+{ ADDRESS: ENGLISH 0x00081287 }
 { ADDRESS: MAIN 0x00080fbd }
-procedure Proc8_0FBD;
+procedure ClearFileMenuMapCache;
 var Next: PNode8;
 begin
   while PHead8(@MAP.Pad6600[10])^ <> nil do begin
@@ -653,8 +658,9 @@ end;
 {$F+}
 
 {$F-}
+{ ADDRESS: ENGLISH 0x000812c9 }
 { ADDRESS: MAIN 0x00080fff }
-procedure Proc8_0FFF(S: string);
+procedure PrependFileMenuMapName(S: string);
 var Node: PNode8;
 begin
   GetMem(Node, $104);
@@ -665,8 +671,9 @@ end;
 {$F+}
 
 {$F-}
+{ ADDRESS: ENGLISH 0x00081339 }
 { ADDRESS: MAIN 0x0008106f }
-function Proc8_106F(Index: Integer): string;
+function GetFileMenuMapNameAt(Index: Integer): string;
 var Count: Integer; Node: PNode8;
 begin
   Count := 0;
@@ -675,25 +682,26 @@ begin
     Inc(Count);
     Node := Node^.Next;
   end;
-  if Node <> nil then Proc8_106F := Node^.Text
-  else Proc8_106F := 'Fehler!!';
+  if Node <> nil then GetFileMenuMapNameAt := Node^.Text
+  else GetFileMenuMapNameAt := 'Fehler!!';
 end;
 {$F+}
 
 {$F-}
+{ ADDRESS: ENGLISH 0x000813af }
 { ADDRESS: MAIN 0x000810e5 }
-procedure Proc8_10E5;
+procedure ScanFileMenuMaps;
 var Info: TSearchRec; Count: Integer;
 begin
-  Proc8_0FBD;
+  ClearFileMenuMapCache;
   Count := 0;
   if FindFirst(PString8(@MAP.TileAnchorA[$2C])^ + '*.map', $3F, Info) = 0 then begin
     Delete(Info.Name, Length(Info.Name) - 3, 4);
-    Proc8_0FFF(Info.Name);
+    PrependFileMenuMapName(Info.Name);
     Count := 1;
     while FindNext(Info) = 0 do begin
       Delete(Info.Name, Length(Info.Name) - 3, 4);
-      Proc8_0FFF(Info.Name);
+      PrependFileMenuMapName(Info.Name);
       Inc(Count);
     end;
   end;
@@ -701,17 +709,18 @@ begin
 end;
 {$F+}
 
+{ ADDRESS: ENGLISH 0x0008143f }
 { ADDRESS: MAIN 0x00081175 }
-procedure Proc8_1175(P: PDate8);
+procedure PopulateFileMenuMapList(P: PDate8);
 var I: Integer;
 begin
   if MAP.Pad6600[16] = 0 then begin
-    Proc8_10E5;
+    ScanFileMenuMaps;
     MAP.Pad6600[16] := 1;
   end;
   with P^.Scroll do begin
     for I := 1 to Integer(PWord8(@MAP.Pad6600[14])^) do
-      Rows^[I] := Proc8_106F(I - 1);
+      Rows^[I] := GetFileMenuMapNameAt(I - 1);
     Count := Integer(PWord8(@MAP.Pad6600[14])^);
     Position := 1;
   end;
@@ -767,7 +776,7 @@ begin
   PNativeFileNameInput(@PBytes(Self)^[$180])^.Initialize(8,'',9,11,8,90,79,19);
   PScrollVmt8(@PBytes(Self)^[$180])^.Show(POuter8(Self)^.F17C);
   MAP.Pad6600[16]:=0;
-  Proc8_1175(@PDate8(Self)^);
+  PopulateFileMenuMapList(@PDate8(Self)^);
   PScrollVmt8(@PDate8(Self)^.Scroll)^.Show(POuter8(Self)^.F17C);
   PScrollVmt8(@PBytes(Self)^[$2B4])^.Show(POuter8(Self)^.F17C);
   PScrollVmt8(@PBytes(Self)^[$3CA])^.Show(POuter8(Self)^.F17C);
@@ -862,4 +871,38 @@ type
   end;
   TImage(POuter8(Self)^.F17C).Refresh;
 end;
+{$IFDEF ENGLISH}
+{$F+}
+{ ADDRESS: ENGLISH 0x0008110c }
+procedure DeleteSelectedMapFile(var MenuState: TDate8);
+type
+  TMapDirectoryPath = string[144];
+  PMapDirectoryPath = ^TMapDirectoryPath;
+var Prompt: string;
+begin
+  if (Integer(MenuState.Scroll.Pad1B) <= MenuState.Scroll.Count) and
+     (Integer(MenuState.Scroll.Pad1B) >= 1) then begin
+    case MAP.Pad64BE[0] of
+      0: Prompt := 'Wirklich loeschen?';
+      3: Prompt := 'Vous '#234'tes s'#251'r?';
+      1, 2: Prompt := 'Are you sure?';
+    end;
+    if MessageDlg(Prompt, mtConfirmation, [mbOK, mbCancel], 0) = mrOK then begin
+      Screen.Cursor := -11;
+      DeleteFile(PMapDirectoryPath(@MAP.TileAnchorA[$2C])^ +
+        MenuState.Scroll.Rows^[Integer(MenuState.Scroll.Pad1B)] + '.map');
+      MAP.Pad6600[16] := 0;
+      PScrollVmt8(@MenuState.Scroll)^.SetImage(POuter8(@MenuState)^.F17C, @MAP.Pad6600[4]);
+      PopulateFileMenuMapList(@MenuState);
+      PScrollVmt8(@MenuState.Scroll)^.Draw(POuter8(@MenuState)^.F17C);
+      Screen.Cursor := 0;
+      PDateText8(PPointer8(@MAP.Pad6600)^)^.Text := '';
+      PScrollVmt8(@PDateText8(PPointer8(@MAP.Pad6600)^)^.Pad0[$180])^.SetImage(
+        POuter8(PPointer8(@MAP.Pad6600)^)^.F17C, @MAP.Pad6600[4]);
+      TImage(POuter8(@MenuState)^.F17C).Refresh;
+    end;
+  end;
+end;
+{$ENDIF}
+
 end.

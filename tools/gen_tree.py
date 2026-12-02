@@ -5416,7 +5416,7 @@ end;""",
         ),
         (
             'procedure Proc8_0E03(var P: TDateText8);',
-            "procedure Proc8_0E03(var P:TDateText8);\nbegin\n if P.Pad0[$18F]<>0 then begin\n  if Proc8_0D0F(P.Text) then begin\n   Screen.Cursor:=-11;\n   MONITOR.Proc9_2BAE(PString8(@MAP.TileAnchorA[$2C])^+P.Text+'.map');\n   MAP.Pad6600[16]:=0;\n   PScrollVmt8(@PDate8(@P)^.Scroll)^.SetImage(POuter8(@P)^.F17C,@MAP.Pad6600[4]);\n   Proc8_1175(@PDate8(@P)^);\n   PScrollVmt8(@PDate8(@P)^.Scroll)^.Draw(POuter8(@P)^.F17C);\n   Screen.Cursor:=0;\n  end else MessageDlg('Dateiname ung'#252'ltig',mtError,[mbOK],0);\n end else begin\n  P.Pad0[$18F]:=1;\n  PScrollVmt8(@P.Pad0[$180])^.SetImage(POuter8(@P)^.F17C,@MAP.Pad6600[4]);\n  PScrollVmt8(@P.Pad0[$180])^.Draw(POuter8(@P)^.F17C);\n end;\n TImage(POuter8(@P)^.F17C).Refresh;\nend;",
+            "procedure Proc8_0E03(var P:TDateText8);\nbegin\n if P.Pad0[$18F]<>0 then begin\n  if Proc8_0D0F(P.Text) then begin\n   Screen.Cursor:=-11;\n   MONITOR.Proc9_2BAE(PString8(@MAP.TileAnchorA[$2C])^+P.Text+'.map');\n   MAP.Pad6600[16]:=0;\n   PScrollVmt8(@PDate8(@P)^.Scroll)^.SetImage(POuter8(@P)^.F17C,@MAP.Pad6600[4]);\n   PopulateFileMenuMapList(@PDate8(@P)^);\n   PScrollVmt8(@PDate8(@P)^.Scroll)^.Draw(POuter8(@P)^.F17C);\n   Screen.Cursor:=0;\n  end else MessageDlg('Dateiname ung'#252'ltig',mtError,[mbOK],0);\n end else begin\n  P.Pad0[$18F]:=1;\n  PScrollVmt8(@P.Pad0[$180])^.SetImage(POuter8(@P)^.F17C,@MAP.Pad6600[4]);\n  PScrollVmt8(@P.Pad0[$180])^.Draw(POuter8(@P)^.F17C);\n end;\n TImage(POuter8(@P)^.F17C).Refresh;\nend;",
             'shape only: 102 instructions, 14 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
         ),
         (
@@ -5433,8 +5433,8 @@ end;""",
             'shape only: 7 instructions, 0 call(s), absolute address means it is not expressible, near',
         ),
         (
-            'procedure Proc8_0FBD;',
-            """procedure Proc8_0FBD;
+            'procedure ClearFileMenuMapCache;',
+            """procedure ClearFileMenuMapCache;
 var Next: PNode8;
 begin
   while PHead8(@MAP.Pad6600[10])^ <> nil do begin
@@ -5446,8 +5446,8 @@ end;""",
             'shape only: 20 instructions, 1 call(s), absolute address means it is not expressible, near',
         ),
         (
-            'procedure Proc8_0FFF(S: string);',
-            """procedure Proc8_0FFF(S: string);
+            'procedure PrependFileMenuMapName(S: string);',
+            """procedure PrependFileMenuMapName(S: string);
 var Node: PNode8;
 begin
   GetMem(Node, $104);
@@ -5458,8 +5458,8 @@ end;""",
             'shape only: 36 instructions, 2 call(s), absolute address means it is not expressible, pops 2 word(s), near',
         ),
         (
-            'function Proc8_106F(Index: Integer): string;',
-            """function Proc8_106F(Index: Integer): string;
+            'function GetFileMenuMapNameAt(Index: Integer): string;',
+            """function GetFileMenuMapNameAt(Index: Integer): string;
 var Count: Integer; Node: PNode8;
 begin
   Count := 0;
@@ -5468,25 +5468,25 @@ begin
     Inc(Count);
     Node := Node^.Next;
   end;
-  if Node <> nil then Proc8_106F := Node^.Text
-  else Proc8_106F := 'Fehler!!';
+  if Node <> nil then GetFileMenuMapNameAt := Node^.Text
+  else GetFileMenuMapNameAt := 'Fehler!!';
 end;""",
             'shape only: 42 instructions, 2 call(s), absolute address means it is not expressible, pops 1 word(s), near',
         ),
         (
-            'procedure Proc8_10E5;',
-            """procedure Proc8_10E5;
+            'procedure ScanFileMenuMaps;',
+            """procedure ScanFileMenuMaps;
 var Info: TSearchRec; Count: Integer;
 begin
-  Proc8_0FBD;
+  ClearFileMenuMapCache;
   Count := 0;
   if FindFirst(PString8(@MAP.TileAnchorA[$2C])^ + '*.map', $3F, Info) = 0 then begin
     Delete(Info.Name, Length(Info.Name) - 3, 4);
-    Proc8_0FFF(Info.Name);
+    PrependFileMenuMapName(Info.Name);
     Count := 1;
     while FindNext(Info) = 0 do begin
       Delete(Info.Name, Length(Info.Name) - 3, 4);
-      Proc8_0FFF(Info.Name);
+      PrependFileMenuMapName(Info.Name);
       Inc(Count);
     end;
   end;
@@ -5495,17 +5495,17 @@ end;""",
             'shape only: 61 instructions, 9 call(s), absolute address means it is not expressible, near',
         ),
         (
-            'procedure Proc8_1175(P: PDate8);',
-            """procedure Proc8_1175(P: PDate8);
+            'procedure PopulateFileMenuMapList(P: PDate8);',
+            """procedure PopulateFileMenuMapList(P: PDate8);
 var I: Integer;
 begin
   if MAP.Pad6600[16] = 0 then begin
-    Proc8_10E5;
+    ScanFileMenuMaps;
     MAP.Pad6600[16] := 1;
   end;
   with P^.Scroll do begin
     for I := 1 to Integer(PWord8(@MAP.Pad6600[14])^) do
-      Rows^[I] := Proc8_106F(I - 1);
+      Rows^[I] := GetFileMenuMapNameAt(I - 1);
     Count := Integer(PWord8(@MAP.Pad6600[14])^);
     Position := 1;
   end;
@@ -14790,7 +14790,7 @@ _RECOVERED_METHOD_BODIES: dict[tuple[str, str], str] = {
     ("TGeldmenuform", "UeberschriftImageMouseMove"): '  if (PRec300(Self)^.F205 = 6) and (ssLeft in Shift) then\n  begin\n    WinProcs.GetCursorPos(PPoint(@PDrag14(Self)^.X1)^);\n    Left := GFX.MinInt32(Integer(MAP.W54FC) - Width,\n      GFX.MaxInt32(0, PDrag14(Self)^.X1 - PDrag14(Self)^.X0));\n    Top := GFX.MinInt32(Integer(MAP.W54FE) - Height,\n      GFX.MaxInt32(0, PDrag14(Self)^.Y1 - PDrag14(Self)^.Y0));\n  end;',
     ("TGeldmenuform", "MenuImageMouseUp"): '  if Button = mbLeft then\n  begin\n    if OPTIONEN.PControlDispatchView(@PRec300(Self)^.Pad3[$49])^.HandleMouseUp(X, Y, MenuImage) then\n      MenuImage.Refresh\n    else if PRec300(Self)^.F205 = $F then\n    begin\n      Proc14_1100($F, PRec0DEA(Self)^);\n      MenuImage.Refresh;\n      SOUND.PlaySoundEffect($A);\n      if HitTestFinanceItem(Word(X), Word(Y), $F, PRec0DEA(Self)^) <> 0 then\n        Proc14_2BB4(@GFX.PByte6(MAP.FinanceMenuFormPtr)^);\n    end;\n    PRec300(Self)^.F205 := 0;\n  end;',
     ("TGeldmenuform", "UeberschriftImageMouseUp"): '  if (Button = mbLeft) and (PRec300(Self)^.F205 = 5) then\n  begin\n    Proc14_1100(5, PRec0DEA(Self)^);\n    UeberschriftImage.Refresh;\n    SOUND.PlaySoundEffect($A);\n    if HitTestFinanceItem(Word(X), Word(Y), 5, PRec0DEA(Self)^) <> 0 then\n      Proc14_2BB4(@GFX.PByte6(MAP.FinanceMenuFormPtr)^);\n  end;\n  if (PRec300(Self)^.F205 = 6) and (UnrecoveredState[$50E] = 0) then\n    TControl(@GFX.PByte6(MAP.FinanceMenuFormPtr)^).Height :=\n      PRec0DEA(Self)^.Items^[0].Bottom + 1;\n  PRec300(Self)^.F205 := 0;',
-    ("TDateimenue", "FormShow"): "  SCHIRM.Proc4_24A0;\n  HELP.CollapseControlHeight(TControl(@PByte8(PPointer8(@MAP.TileAnchorB[$FC])^)^));\n  DATEN.SaveAndDisableOtherWindows(2);\n  TForm(PPointer8(@MAP.Pad6600)^).ClientWidth:=PMenuBounds8(@DataVal.Data1812[$0])^[0].F04+1;\n  TForm(PPointer8(@MAP.Pad6600)^).ClientHeight:=PMenuBounds8(@DataVal.Data1812[$0])^[0].F06+1;\n  TImage(POuter8(Self)^.F17C).Top:=0;\n  TImage(POuter8(Self)^.F17C).Left:=0;\n  TImage(POuter8(Self)^.F17C).Width:=PMenuBounds8(@DataVal.Data1812[$0])^[0].F04+1;\n  TImage(POuter8(Self)^.F17C).Height:=PMenuBounds8(@DataVal.Data1812[$0])^[0].F06+1;\n  PPointer8(@MAP.Pad6600[4])^:=TBitmap.Create;\n  TBitmap(PPointer8(@MAP.Pad6600[4])^).LoadFromFile(PString8(@MAP.G4F98)^+'datwin1c.BMP');\n  SourceDC:=TBitmap(PPointer8(@MAP.Pad6600[4])^).Canvas.Handle;\n  DestDC:=TImage(POuter8(Self)^.F17C).Canvas.Handle;\n  WinProcs.BitBlt(DestDC,0,0,TForm(PPointer8(@MAP.Pad6600)^).ClientWidth,\n   TForm(PPointer8(@MAP.Pad6600)^).ClientHeight,SourceDC,0,0,$00CC0020);\n  Proc8_11F2(@POuter8(Self)^);\n  DataVal.PNativeFileList(@PDate8(Self)^.Scroll)^.Initialize(\n   @MAP.ShutdownObjects[4],9,10,15,97,46,96,108);\n  DataVal.PNativeFileListDownButton(@PBytes(Self)^[$3CA])^.Initialize(\n   @MAP.ShutdownObjects[5],@MAP.ShutdownObjects[6],'',9,130,159,28,17);\n  DataVal.PNativeFileListUpButton(@PBytes(Self)^[$2B4])^.Initialize(\n   @MAP.ShutdownObjects[7],@MAP.ShutdownObjects[8],'',9,130,25,28,17);\n  DataVal.PNativeFileNameInput(@PBytes(Self)^[$180])^.Initialize(8,'',9,11,8,90,79,19);\n  PScrollVmt8(@PBytes(Self)^[$180])^.Show(POuter8(Self)^.F17C);\n  MAP.Pad6600[16]:=0;\n  Proc8_1175(@PDate8(Self)^);\n  PScrollVmt8(@PDate8(Self)^.Scroll)^.Show(POuter8(Self)^.F17C);\n  PScrollVmt8(@PBytes(Self)^[$2B4])^.Show(POuter8(Self)^.F17C);\n  PScrollVmt8(@PBytes(Self)^[$3CA])^.Show(POuter8(Self)^.F17C);\n  DATEN.DeactivateModeButton(0);\n  TImage(POuter8(Self)^.F17C).Refresh;",
+    ("TDateimenue", "FormShow"): "  SCHIRM.Proc4_24A0;\n  HELP.CollapseControlHeight(TControl(@PByte8(PPointer8(@MAP.TileAnchorB[$FC])^)^));\n  DATEN.SaveAndDisableOtherWindows(2);\n  TForm(PPointer8(@MAP.Pad6600)^).ClientWidth:=PMenuBounds8(@DataVal.Data1812[$0])^[0].F04+1;\n  TForm(PPointer8(@MAP.Pad6600)^).ClientHeight:=PMenuBounds8(@DataVal.Data1812[$0])^[0].F06+1;\n  TImage(POuter8(Self)^.F17C).Top:=0;\n  TImage(POuter8(Self)^.F17C).Left:=0;\n  TImage(POuter8(Self)^.F17C).Width:=PMenuBounds8(@DataVal.Data1812[$0])^[0].F04+1;\n  TImage(POuter8(Self)^.F17C).Height:=PMenuBounds8(@DataVal.Data1812[$0])^[0].F06+1;\n  PPointer8(@MAP.Pad6600[4])^:=TBitmap.Create;\n  TBitmap(PPointer8(@MAP.Pad6600[4])^).LoadFromFile(PString8(@MAP.G4F98)^+'datwin1c.BMP');\n  SourceDC:=TBitmap(PPointer8(@MAP.Pad6600[4])^).Canvas.Handle;\n  DestDC:=TImage(POuter8(Self)^.F17C).Canvas.Handle;\n  WinProcs.BitBlt(DestDC,0,0,TForm(PPointer8(@MAP.Pad6600)^).ClientWidth,\n   TForm(PPointer8(@MAP.Pad6600)^).ClientHeight,SourceDC,0,0,$00CC0020);\n  Proc8_11F2(@POuter8(Self)^);\n  DataVal.PNativeFileList(@PDate8(Self)^.Scroll)^.Initialize(\n   @MAP.ShutdownObjects[4],9,10,15,97,46,96,108);\n  DataVal.PNativeFileListDownButton(@PBytes(Self)^[$3CA])^.Initialize(\n   @MAP.ShutdownObjects[5],@MAP.ShutdownObjects[6],'',9,130,159,28,17);\n  DataVal.PNativeFileListUpButton(@PBytes(Self)^[$2B4])^.Initialize(\n   @MAP.ShutdownObjects[7],@MAP.ShutdownObjects[8],'',9,130,25,28,17);\n  DataVal.PNativeFileNameInput(@PBytes(Self)^[$180])^.Initialize(8,'',9,11,8,90,79,19);\n  PScrollVmt8(@PBytes(Self)^[$180])^.Show(POuter8(Self)^.F17C);\n  MAP.Pad6600[16]:=0;\n  PopulateFileMenuMapList(@PDate8(Self)^);\n  PScrollVmt8(@PDate8(Self)^.Scroll)^.Show(POuter8(Self)^.F17C);\n  PScrollVmt8(@PBytes(Self)^[$2B4])^.Show(POuter8(Self)^.F17C);\n  PScrollVmt8(@PBytes(Self)^[$3CA])^.Show(POuter8(Self)^.F17C);\n  DATEN.DeactivateModeButton(0);\n  TImage(POuter8(Self)^.F17C).Refresh;",
     ('TSchlussform', 'Timer1Timer'): " if (UnrecoveredState[$87A]<>0) and (Filmplayer.Length=Filmplayer.Position) then\n  Proc13_17AD(PMovieState13(Self)^);\n if (UnrecoveredState[$87B]<>0) and (MusikPlayer.Length=MusikPlayer.Position) then\n begin\n  if MusikPlayer.FileName<>PPath144(@MAP.Pad4E8C[$7A])^ + 'endeloop.mid' then\n  begin\n   MusikPlayer.Eject;\n   MusikPlayer.FileName:=PPath144(@MAP.Pad4E8C[$7A])^ + 'endeloop.mid';\n   MusikPlayer.Open;\n  end;\n  MusikPlayer.Play;\n end;",
     ('TSchlussform', 'BildMouseUp'): '  if DispatchItems[1].Dispatch.HandleMouseUp(X, Y, Bild) or\n     DispatchItems[2].Dispatch.HandleMouseUp(X, Y, Bild) or\n     DispatchItems[3].Dispatch.HandleMouseUp(X, Y, Bild) or\n     DispatchItems[4].Dispatch.HandleMouseUp(X, Y, Bild) or\n     DispatchItems[5].Dispatch.HandleMouseUp(X, Y, Bild) then\n    Bild.Refresh;',
     ('TSchlussform', 'BildMouseDown'): '  if DispatchItems[1].Dispatch.HandleMouseDown(X, Y, Bild) or\n     DispatchItems[2].Dispatch.HandleMouseDown(X, Y, Bild) or\n     DispatchItems[3].Dispatch.HandleMouseDown(X, Y, Bild) or\n     DispatchItems[4].Dispatch.HandleMouseDown(X, Y, Bild) or\n     DispatchItems[5].Dispatch.HandleMouseDown(X, Y, Bild) then\n    Bild.Refresh;',
@@ -15747,6 +15747,37 @@ def split_startup_units(files: dict[str, str]) -> None:
     files['DUMMY.PAS'] = interface + '\nimplementation\n' + implementation
 
 
+_ENGLISH_MAP_DELETE_BODY = """procedure DeleteSelectedMapFile(var MenuState: TDate8);
+type
+  TMapDirectoryPath = string[144];
+  PMapDirectoryPath = ^TMapDirectoryPath;
+var Prompt: string;
+begin
+  if (Integer(MenuState.Scroll.Pad1B) <= MenuState.Scroll.Count) and
+     (Integer(MenuState.Scroll.Pad1B) >= 1) then begin
+    case MAP.Pad64BE[0] of
+      0: Prompt := 'Wirklich loeschen?';
+      3: Prompt := 'Vous '#234'tes s'#251'r?';
+      1, 2: Prompt := 'Are you sure?';
+    end;
+    if MessageDlg(Prompt, mtConfirmation, [mbOK, mbCancel], 0) = mrOK then begin
+      Screen.Cursor := -11;
+      DeleteFile(PMapDirectoryPath(@MAP.TileAnchorA[$2C])^ +
+        MenuState.Scroll.Rows^[Integer(MenuState.Scroll.Pad1B)] + '.map');
+      MAP.Pad6600[16] := 0;
+      PScrollVmt8(@MenuState.Scroll)^.SetImage(POuter8(@MenuState)^.F17C, @MAP.Pad6600[4]);
+      PopulateFileMenuMapList(@MenuState);
+      PScrollVmt8(@MenuState.Scroll)^.Draw(POuter8(@MenuState)^.F17C);
+      Screen.Cursor := 0;
+      PDateText8(PPointer8(@MAP.Pad6600)^)^.Text := '';
+      PScrollVmt8(@PDateText8(PPointer8(@MAP.Pad6600)^)^.Pad0[$180])^.SetImage(
+        POuter8(PPointer8(@MAP.Pad6600)^)^.F17C, @MAP.Pad6600[4]);
+      TImage(POuter8(@MenuState)^.F17C).Refresh;
+    end;
+  end;
+end;
+"""
+
 def annotate_addresses(text: str, file: str, metadata: dict) -> str:
     """Reference managed native identities without inventing addresses for helpers."""
     interface, separator, implementation = text.partition("\nimplementation\n")
@@ -16046,6 +16077,13 @@ def main() -> int:
     gen_data.distribute_sources(files, gen_data.decompile.Image(gen_data.decompile.ORIGINAL), wrap_uses)
     from rebrew.metadata.functions import load_metadata
     metadata = load_metadata(REPO)
+    menu_interface, separator, menu_implementation = files["DATMENU.PAS"].partition("\nimplementation\n")
+    assert separator
+    menu_interface += "\n{$IFDEF ENGLISH}\nprocedure DeleteSelectedMapFile(var MenuState: TDate8);\n{$ENDIF}\n"
+    menu_body, menu_end, menu_tail = menu_implementation.rpartition("\nend.\n")
+    assert menu_end and not menu_tail
+    files["DATMENU.PAS"] = (menu_interface + separator + menu_body +
+                           "\n{$IFDEF ENGLISH}\n{$F+}\n" + _ENGLISH_MAP_DELETE_BODY + "{$ENDIF}\n" + menu_end)
     files = {name: annotate_addresses(text, f"src/main/{name}", metadata)
              for name, text in files.items()}
 
