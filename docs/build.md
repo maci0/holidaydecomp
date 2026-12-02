@@ -53,6 +53,17 @@ uv run --frozen python tools/regen_build_compare.py
 
 The wrapper treats a differing image as a comparison result; read its output. A successful wrapper exit does not mean the images are equal. `make compare` itself reports a differing image with exit 1.
 
+## Stock executable optimizer
+
+The original W8LOSS 1.0 tool is preserved with the complete CD in
+[archaic-toolchains/delphi10-cd](https://github.com/archaic-toolchains/delphi10-cd).
+Its CD compiler equals the pinned DCC executable byte for byte. An isolated
+DOSBox run reproduces the reference's alignment, iterated data representation
+and trimmed segment tails. The canonical build still contains raw DCC output.
+[The optimizer finding](findings.md#2026-12-02-stock-w8loss-and-complete-cd-preservation)
+and [preservation receipt](evidence/w8loss-preservation.json) record the inputs,
+comparison and limits. Integration into the build remains separate work.
+
 ## Runtime scope
 
 The tree is a research build, not a validated playable game. It contains empty callbacks. `CallersInit` fragments are omitted at unit initialization, and the program does not link REACH, POOLS or TABLES. `LoadData` is used only by a compiler calibration probe. Keep retention probes in private compile-only artifacts. The complete native main block now has instruction and operand checks; see the [startup finding](findings.md#native-program-startup-without-retention-loaders-2026-12-01). [Remaining work](TODO.md) owns live UI and gameplay validation.

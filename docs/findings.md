@@ -23673,3 +23673,55 @@ Final validation: make check ran 445 tests in 454.113 seconds, with 444
 passing and one skipped. Ruff, metadata, status, forms and documentation
 checks pass. The renamed file is tracked before the repository ownership
 check. Receipt: .scratch/monitor-full-check-resumed.log.
+
+## 2026-12-02: stock W8LOSS and complete CD preservation
+
+The installed image derives from archaic-toolchains/delphi10 at commit
+fd12406eeaa6b44099013c5a56d083919676967c. Its preserved command-line tree does
+not include W8LOSS. The Internet Archive Borland Delphi CD contains W8LOSS
+1.0 in RUNIMAGE/DELPHI/BIN. The same CD's 151040-byte DCC.EXE is byte-identical
+to the pinned compiler, with SHA-256
+3f301d077e2c63775ece2ecbbcac9176664f65280c4e6b4b56d5ca84e663abb5.
+The 49882-byte W8LOSS.EXE has SHA-256
+671d3935c2cd85feb617de69f65ae858dee0fd5b556b22d13b182cd2b9bc99ce.
+
+The complete CD is now preserved separately in
+[archaic-toolchains/delphi10-cd](https://github.com/archaic-toolchains/delphi10-cd).
+All 1749 original file contents and their committed Git blobs pass the checksum
+inventory. The CD image's MD5 and SHA-1 match the source archive metadata;
+its SHA-256 is b043d4bfa4740ac471b5f5120d30a1a7518d4061a8d84874d1569dfe5d7fc184.
+[Release cd-1995](https://github.com/archaic-toolchains/delphi10-cd/releases/tag/cd-1995)
+contains the unmodified 122095616-byte ISO, whose GitHub upload digest matches
+that checksum. The existing toolchain repositories are preserved. The source
+is [the archived Borland CD](https://archive.org/details/borland-delphi).
+
+W8LOSS runs inside the existing Delphi DOSBox container, with networking
+disabled, on a scratch copy of the canonical raw image. Its command is
+W8LOSS RAW.EXE OPT.EXE. The resulting 673120-byte image is 128 bytes larger
+than the reference and has SHA-256
+97d212aa3893944ba89093ac690642c1493a84ead4391112d800cbb2c91ff0e4.
+It uses the reference's sixteen-byte alignment, stores iterated DGROUP in
+11641 bytes and trims terminal zeros while retaining the declared segment
+allocations. Four code-segment payloads are byte-identical to the reference.
+It has 1159 relocation records versus the reference's 1162. These observations
+support the vendor build-stage hypothesis without proving historical authorship.
+
+Independent checks compare all 632099 modeled bytes across 35 declared segment
+allocations after resolving 19026 fixup fields per image. They preserve all
+334 OS fixup records, thirteen imported-module identities, the complete
+54-byte entry table, exports, all 92 resource identities/flags/payloads and
+all 13365 resolved internal calls. The memory model includes explicit loader
+zero-fill only within declared allocations. It does not append physical
+native bytes, enlarge native function extents or claim live Windows behavior.
+The scoped resource inventory remains an ignored experiment because the
+shipped resource command is PE-only.
+
+The optimized candidate's window-16 union is 609415/672992 (90.55%), with
+89963 same-offset bytes. Whole-file equality remains false. This is a separate
+stock-optimizer experiment: the canonical raw build, its status measurement,
+compiler pins and Pascal verdicts are unchanged. Build integration and the
+remaining source differences still need verification. No assembly is added.
+Portable receipt: [w8loss-preservation.json](evidence/w8loss-preservation.json).
+Local receipts: .scratch/w8loss/help.log, .scratch/w8loss/optimizer-run.log,
+.scratch/w8loss/preservation-receipt.json and
+.scratch/w8loss/optimized-comparison.json.

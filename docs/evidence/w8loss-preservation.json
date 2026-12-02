@@ -1,0 +1,46 @@
+{
+  "raw_sha256": "07343c68a532abf64d56429bef20a5971b3be8851ba44abf5a0558d9c6975186",
+  "optimized_sha256": "97d212aa3893944ba89093ac690642c1493a84ead4391112d800cbb2c91ff0e4",
+  "declared_allocations_preserved": 35,
+  "modeled_bytes": 632099,
+  "expanded_fixup_fields": [
+    19026,
+    19026
+  ],
+  "os_fixups_preserved": 334,
+  "import_modules_preserved": 13,
+  "entry_table_bytes_preserved": 54,
+  "resources_preserved": 92,
+  "internal_calls_preserved": 13365,
+  "scope": "Symbolic loader-memory model over declared segment allocations, not live Windows validation or equality to the game reference.",
+  "tool": {
+    "name": "W8LOSS",
+    "version": "1.0",
+    "bytes": 49882,
+    "sha256": "671d3935c2cd85feb617de69f65ae858dee0fd5b556b22d13b182cd2b9bc99ce",
+    "source": "https://github.com/archaic-toolchains/delphi10-cd/blob/efc0562303e8dce348a4e818295567b15e18b929/cdrom/RUNIMAGE/DELPHI/BIN/W8LOSS.EXE"
+  },
+  "media": {
+    "release": "https://github.com/archaic-toolchains/delphi10-cd/releases/tag/cd-1995",
+    "source": "https://archive.org/details/borland-delphi",
+    "bytes": 122095616,
+    "sha256": "b043d4bfa4740ac471b5f5120d30a1a7518d4061a8d84874d1569dfe5d7fc184"
+  },
+  "source_sha256": "c61aaf31dda912f4d1c197909eb4243fd5d90300ec3be51482efa4a8dd80d441",
+  "canonical_build_changed": false,
+  "live_windows_validation": false,
+  "reference_raw_equal": false,
+  "comparison": {
+    "window": 16,
+    "reference_bytes": 672992,
+    "optimized_bytes": 673120,
+    "covered_bytes": 609415,
+    "same_offset_bytes": 89963,
+    "exact_segment_payloads_zero_based": [
+      27,
+      31,
+      32,
+      33
+    ]
+  }
+}
