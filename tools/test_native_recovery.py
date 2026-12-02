@@ -573,7 +573,7 @@ _LINKED_DATA = {
         (0x70D6, 'G70D6'), (0x70DA, 'AIChosenBuildingTablePtr'), (0x70DE, 'AIBuildStepStateTablePtr'),
         (0x70EE, 'AIBuildingRulesTablePtr')) for offset in (0, 2)},
     **{0x70E2 + offset: ('Pad70E2', offset) for offset in range(0, 12, 2)},
-    0x66CA: ('Pad66CA', 0),
+    0x66CA: ('StartFormPtr', 0),
     0x1341: ('ClassCategories', 1), 0x1322: ('SelectedMapFileName', 0),
     0x70A2: ('Pad7080', 0x22), 0x70CE: ('AIChosenCategoryTablePtr', 0), 0x70D2: ('G70D2', 0),
     0x5528: ('TileRegionIdHalfMap', 0), 0x552C: ('W552C', 0),
@@ -2805,8 +2805,8 @@ class NativeRecoveryTest(unittest.TestCase):
         native_calls = decompile.internal_call_address_targets(native)
         calls = decompile.internal_call_address_targets(rebuilt)
         bindings = {0x54FC: ('W54FC', 0), 0x54FE: ('W54FE', 0),
-                    0x6ECE: ('Pad66CA', 2052), 0x66CE: ('Pad66CA', 4),
-                    0x68CE: ('Pad66CA', 516), 0x8C: ('Data0000_008C', 0),
+                    0x6ECE: ('StartScenarioModeActive', 0), 0x66CE: ('StartNormalModeCaption', 0),
+                    0x68CE: ('StartScenarioDescriptions', 0), 0x8C: ('Data0000_008C', 0),
                     0x8E: ('G008E', 0), 0x90: ('G0090', 0), 0x92: ('G0092', 0),
                     0x1478: ('Data1400', 120), 0x8A: ('G008A', 0)}
         fields, data_fields, providers = set(), [], []
@@ -4042,7 +4042,7 @@ class NativeRecoveryTest(unittest.TestCase):
                          0x50BC: ('TileAnchorA', 0x2C), 0x514E: ('TileAnchorA', 0xBE),
                          0x5272: ('PendingGeneratedMapFileName', 0), 0x634E: ('Pad634E', 0),
                          0x6356: ('Pad634E', 8), 0x6624: ('DummyFormPtr', 0),
-                         0x66CA: ('Pad66CA', 0), 0x66CC: ('Pad66CA', 2),
+                         0x66CA: ('StartFormPtr', 0), 0x66CC: ('StartFormPtr', 2),
                          0x6F30: ('Pad6F30', 0), 0x6F32: ('Pad6F30', 2),
                          0x7230: ('G71F2', 62), 0x74CC: ('Application', 2)})
         bindings.update({0x54B8 + offset: ('ShutdownObjects', offset) for offset in range(0, 36, 2)})
@@ -6786,8 +6786,8 @@ class NativeRecoveryTest(unittest.TestCase):
         bindings = dict(_LINKED_DATA)
         bindings.update({0x50BC: ('TileAnchorA', 0x2C), 0x4F06: ('Pad4E8C', 0x7A),
                          0x646C: ('Pad645A', 0x12), 0x74CC: ('Application', 2),
-                         0x74CE: ('Screen', 0), 0x66CA: ('Pad66CA', 0),
-                         0x66CC: ('Pad66CA', 2), 0x6610: ('Pad6600', 16),
+                         0x74CE: ('Screen', 0), 0x66CA: ('StartFormPtr', 0),
+                         0x66CC: ('StartFormPtr', 2), 0x6610: ('Pad6600', 16),
                          0x6604: ('Pad6600', 4), 0x6606: ('Pad6600', 6), 0x661E: ('Pad6616', 8),
                          0x6EEE: ('EndingMusicStateView', 4), 0x6600: ('Pad6600', 0),
                          0x6EE2: ('HighscoreFormPtr', 2), 0x6EE8: ('SelectedHighScoreCategory', 0),
@@ -6796,7 +6796,7 @@ class NativeRecoveryTest(unittest.TestCase):
         bindings[0x6EDA] = ('Pad6ED4', 6)
         bindings[0x6612] = ('EndFormPtr', 0)
         bindings[0x6ED2] = ('LoadGameFormPtr', 2)
-        bindings.update({0x66CA + offset: ('Pad66CA', offset)
+        bindings.update({0x66CA + offset: ('StartScenarioDescriptions', offset - 516)
                          for offset in range(516, 1797, 256)})
         bindings.update({0x6056: ('ActiveMapToolMode', 0), 0x65D6: ('GameCalendar', 0),
                          0x65D8: ('GameCalendar', 2), 0x722E: ('G71F2', 60)})
@@ -6814,8 +6814,8 @@ class NativeRecoveryTest(unittest.TestCase):
                          0x6FD0: ('Pad6FCE', 2), 0x6FD2: ('Pad6FCE', 4), 0x6FD4: ('Pad6FCE', 6),
                          0x6FF2: ('Pad6FF2', 0), 0x6FF6: ('SortPad17', 0),
                          0x6FF8: ('SortPad17', 2), 0x704E: ('Pad7044', 10)})
-        bindings.update({0x66CE: ('Pad66CA', 4), 0x67CE: ('Pad66CA', 260),
-                         0x6ECE: ('Pad66CA', 2052)})
+        bindings.update({0x66CE: ('StartNormalModeCaption', 0), 0x67CE: ('StartScenarioModeCaption', 0),
+                         0x6ECE: ('StartScenarioModeActive', 0)})
         form_owner = symbols['ENDE.Proc4_367C'][0]
         methods = dict(decompile.published_methods(rebuilt.segments[form_owner], 'TEndeform'))
         option_owner = symbols['OPTIONEN.TOptionenform.InitializeOptionsWindow'][0]

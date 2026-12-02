@@ -29,7 +29,7 @@ def _fixture(target):
         program.write_text("""program Paths; {$F+}
 uses MAP;
 type TDirectoryPath=string[144]; PDirectoryPath=^TDirectoryPath;
-var Captured:array[0..19]of Word; PathText:string;
+var Captured:array[0..19]of Word; StartCaptured:array[0..24]of Word; PathText:string;
  MapsView,ScenarioView,SoundView:PDirectoryPath;
 procedure CaptureBindings;
 begin
@@ -50,6 +50,54 @@ begin
  Captured[17]:=SizeOf(ScenarioView^);
  Captured[18]:=SizeOf(SoundView^); Captured[19]:=Ofs(PathText);
 end;
+procedure CaptureStartBindings;
+begin
+ StartCaptured[0]:=Ofs(MAP.StartFormPtr); StartCaptured[1]:=SizeOf(MAP.StartFormPtr);
+ StartCaptured[2]:=Ofs(MAP.StartNormalModeCaption); StartCaptured[3]:=SizeOf(MAP.StartNormalModeCaption);
+ StartCaptured[4]:=Ofs(MAP.StartScenarioModeCaption); StartCaptured[5]:=SizeOf(MAP.StartScenarioModeCaption);
+ StartCaptured[6]:=Ofs(MAP.StartScenarioDescriptions); StartCaptured[7]:=SizeOf(MAP.StartScenarioDescriptions);
+ StartCaptured[8]:=SizeOf(MAP.StartScenarioDescriptions[0]);
+ StartCaptured[9]:=Ofs(MAP.StartScenarioModeActive); StartCaptured[10]:=SizeOf(MAP.StartScenarioModeActive);
+ StartCaptured[11]:=Ofs(MAP.LoadGameFormPtr); StartCaptured[12]:=SizeOf(MAP.LoadGameFormPtr);
+ StartCaptured[13]:=Ofs(MAP.StartScenarioDescriptions[0]);
+ StartCaptured[14]:=Ofs(MAP.StartScenarioDescriptions[1]);
+ StartCaptured[15]:=Ofs(MAP.StartScenarioDescriptions[2]);
+ StartCaptured[16]:=Ofs(MAP.StartScenarioDescriptions[3]);
+ StartCaptured[17]:=Ofs(MAP.StartScenarioDescriptions[4]);
+ StartCaptured[18]:=Ofs(MAP.StartScenarioDescriptions[5]);
+{$IFDEF ENGLISH}
+ StartCaptured[19]:=Ofs(MAP.StartScenarioDescriptions[6]);
+ StartCaptured[20]:=Ofs(MAP.StartScenarioDescriptions[7]);
+ StartCaptured[21]:=Ofs(MAP.StartScenarioDescriptions[8]);
+ StartCaptured[22]:=Ofs(MAP.StartScenarioDescriptions[9]);
+ StartCaptured[23]:=Ofs(MAP.StartScenarioDescriptions[10]);
+ StartCaptured[24]:=Ofs(MAP.StartScenarioDescriptions[11]);
+{$ELSE}
+ StartCaptured[19]:=$FFFF; StartCaptured[20]:=$FFFF; StartCaptured[21]:=$FFFF;
+ StartCaptured[22]:=$FFFF; StartCaptured[23]:=$FFFF; StartCaptured[24]:=$FFFF;
+{$ENDIF}
+end;
+procedure WriteStartCaptions;
+begin
+ MAP.StartNormalModeCaption:=PathText;
+ MAP.StartScenarioModeCaption:=PathText;
+ MAP.StartScenarioDescriptions[0]:=PathText;
+ MAP.StartScenarioDescriptions[1]:=PathText;
+ MAP.StartScenarioDescriptions[2]:=PathText;
+ MAP.StartScenarioDescriptions[3]:=PathText;
+ MAP.StartScenarioDescriptions[4]:=PathText;
+ MAP.StartScenarioDescriptions[5]:=PathText;
+{$IFDEF ENGLISH}
+ MAP.StartScenarioDescriptions[6]:=PathText;
+ MAP.StartScenarioDescriptions[7]:=PathText;
+ MAP.StartScenarioDescriptions[8]:=PathText;
+ MAP.StartScenarioDescriptions[9]:=PathText;
+ MAP.StartScenarioDescriptions[10]:=PathText;
+ MAP.StartScenarioDescriptions[11]:=PathText;
+{$ENDIF}
+ MAP.StartScenarioModeActive:=1;
+ MAP.StartScenarioModeActive:=0;
+end;
 procedure WritePaths;
 begin
  PDirectoryPath(@MAP.TileAnchorA[$2C])^:=PathText;
@@ -63,7 +111,7 @@ begin
  MAP.SpeechDirectoryPaths[1]:=PathText;
  MAP.SpeechDirectoryPaths[2]:=PathText;
 end;
-begin CaptureBindings; WritePaths; end.
+begin CaptureBindings; CaptureStartBindings; WritePaths; WriteStartCaptions; end.
 """)
         config = load_config(root=ROOT, target=target)
         assert config.compiler_profile == "delphi-1.0"
@@ -136,3 +184,66 @@ class PathOwnerTest(unittest.TestCase):
                 layouts[target] = following - base
         self.assertEqual(layouts, {"main": 1064, "english": 1210})
         self.assertEqual(layouts["english"] - layouts["main"], 146)
+
+    def test_start_caption_owners_keep_native_extents_and_byte_mode(self):
+        import decompile
+        from capstone.x86 import X86_OP_IMM, X86_OP_MEM
+
+        native = {"main": (0x66CA, 0x66CE, 0x67CE, 0x68CE, 0x6ECE, 0x6ED0),
+                  "english": (0x68EE, 0x68F2, 0x69F2, 0x6AF2, 0x76F2, 0x76F4)}
+        extents = {}
+        for target in ("main", "english"):
+            with self.subTest(target=target):
+                image, symbols = _fixture(target)
+
+                def procedure(name):
+                    self.assertEqual(len(symbols.get(name, ())), 1, name)
+                    segment, entry = next(iter(symbols[name]))
+                    function = next(f for f in decompile.discover(image.segments[segment - 1]) if f.offset == entry)
+                    return segment, entry, function
+
+                def captured(name):
+                    segment, _, function = procedure(name)
+                    return [i.operands[-1].imm for i in decompile.procedure_body(image.segments[segment - 1], function)
+                            if i.mnemonic == "mov" and len(i.operands) == 2 and i.operands[-1].type == X86_OP_IMM]
+
+                values = captured("CaptureStartBindings")
+                self.assertEqual(len(values), 25)
+                form, pointer_size, normal, normal_size, scenario, scenario_size = values[:6]
+                descriptions, descriptions_size, description_size, mode, mode_size, following, following_size = values[6:13]
+                count = 12 if target == "english" else 6
+                self.assertEqual((pointer_size, normal_size, scenario_size, description_size, mode_size, following_size),
+                                 (4, 256, 256, 256, 1, 4))
+                self.assertEqual(descriptions_size, count * 256)
+                self.assertEqual([address - form for address in (normal, scenario, descriptions, mode, following)],
+                                 [address - native[target][0] for address in native[target][1:]])
+                self.assertEqual((normal, scenario, descriptions), (form + 4, form + 260, form + 516))
+                addresses = values[13:13 + count]
+                self.assertEqual(addresses, [descriptions + 256 * index for index in range(count)])
+                if target == "main":
+                    self.assertEqual(values[19:], [0xFFFF] * 6)
+                self.assertEqual(mode, descriptions + descriptions_size)
+                self.assertEqual(mode - form, 3588 if target == "english" else 2052)
+                # Exactly one native alignment byte follows the byte-sized mode;
+                # any ghost caption/control bank would move the next real owner.
+                self.assertEqual(following, mode + 2)
+                self.assertEqual(following % 2, 0)
+                extents[target] = following - form
+                segment, entry, writer = procedure("WriteStartCaptions")
+                instructions = decompile.procedure_body(image.segments[segment - 1], writer)
+                source = captured("CaptureBindings")[19]
+                destinations = [normal, scenario, *addresses]
+                self.assertEqual([i.operands[-1].imm for i in instructions
+                                  if i.mnemonic == "mov" and i.op_str.startswith("di, 0x")],
+                                 [value for destination in destinations for value in (source, destination)])
+                self.assertEqual([i.operands[0].imm for i in instructions
+                                  if i.mnemonic == "push" and i.operands[0].type == X86_OP_IMM], [255] * len(destinations))
+                stores = [i for i in instructions if i.mnemonic == "mov" and i.operands[0].type == X86_OP_MEM]
+                self.assertEqual([(i.operands[0].mem.disp, i.operands[0].size, i.operands[1].imm) for i in stores],
+                                 [(mode, 1, 1), (mode, 1, 0)])
+                calls = [callee for (owner, site), callee in internal_far_calls(image.native).items()
+                         if owner == segment and entry <= site < entry + writer.size]
+                self.assertEqual(len(calls), count + 2)
+                self.assertEqual(len(set(calls)), 1)
+        self.assertEqual(extents, {"main": 2054, "english": 3590})
+        self.assertEqual(extents["english"] - extents["main"], 1536)

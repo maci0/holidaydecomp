@@ -1245,10 +1245,10 @@ begin
  BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Open;
  BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Play;
  TControl(MAP.BackgroundFormPtr).Enabled:=True;
- PPointer2(@MAP.Pad66CA)^:=Pointer(START.TStartform.Create(Application));
- START.InitializeStartWindow(PStartRec2(PPointer2(@MAP.Pad66CA)^)^);
- START.ShowStartWindow(START.PStartModeControlsView(PPointer2(@MAP.Pad66CA)^)^);
- TControl(PPointer2(@MAP.Pad66CA)^).Enabled:=True;
+ PPointer2(@MAP.StartFormPtr)^:=Pointer(START.TStartform.Create(Application));
+ START.InitializeStartWindow(PStartRec2(PPointer2(@MAP.StartFormPtr)^)^);
+ START.ShowStartWindow(START.PStartModeControlsView(PPointer2(@MAP.StartFormPtr)^)^);
+ TControl(PPointer2(@MAP.StartFormPtr)^).Enabled:=True;
 end;
 
 { ADDRESS: MAIN 0x000226ea }

@@ -721,11 +721,11 @@ procedure TStartOpponentCountSlider.Activate;
 begin
  DATEN.Data1400[120]:=Byte(Value);
  DATEN.Data1400[121]:=DATEN.Data1400[120]+1;
- PStartModeControlsView(PPtr02(@MAP.Pad66CA)^)^.HEA1.RestoreBackground(
-  PStartModeControlsView(PPtr02(@MAP.Pad66CA)^)^.F17C,
-  @PStartModeControlsView(PPtr02(@MAP.Pad66CA)^)^.BackgroundBitmap);
- PString11(@PStartModeControlsView(PPtr02(@MAP.Pad66CA)^)^.PadEAC)^:=IntToStr(DATEN.Data1400[120]);
- PStartModeControlsView(PPtr02(@MAP.Pad66CA)^)^.HEA1.Draw(PStartModeControlsView(PPtr02(@MAP.Pad66CA)^)^.F17C);
+ PStartModeControlsView(PPtr02(@MAP.StartFormPtr)^)^.HEA1.RestoreBackground(
+  PStartModeControlsView(PPtr02(@MAP.StartFormPtr)^)^.F17C,
+  @PStartModeControlsView(PPtr02(@MAP.StartFormPtr)^)^.BackgroundBitmap);
+ PString11(@PStartModeControlsView(PPtr02(@MAP.StartFormPtr)^)^.PadEAC)^:=IntToStr(DATEN.Data1400[120]);
+ PStartModeControlsView(PPtr02(@MAP.StartFormPtr)^)^.HEA1.Draw(PStartModeControlsView(PPtr02(@MAP.StartFormPtr)^)^.F17C);
 end;
 
 { ADDRESS: MAIN 0x000b01f8 }
@@ -743,12 +743,12 @@ end;
 { ADDRESS: MAIN 0x000b021a }
 procedure TStartGameButton.Activate;
 begin
- PString11(@DATEN.Buf0102)^:=PString11(@PStartModeControlsView(PPtr02(@MAP.Pad66CA)^)^.Pad346F[6])^;
- PString11(@DATEN.Data0A00[2])^:=PString11(@PStartModeControlsView(PPtr02(@MAP.Pad66CA)^)^.Pad346F[6])^;
- TForm(PPtr02(@MAP.Pad66CA)^).Hide;
+ PString11(@DATEN.Buf0102)^:=PString11(@PStartModeControlsView(PPtr02(@MAP.StartFormPtr)^)^.Pad346F[6])^;
+ PString11(@DATEN.Data0A00[2])^:=PString11(@PStartModeControlsView(PPtr02(@MAP.StartFormPtr)^)^.Pad346F[6])^;
+ TForm(PPtr02(@MAP.StartFormPtr)^).Hide;
  PTimerTagView(PBackgroundFormView(MAP.BackgroundFormPtr)^.StartupTimer)^.Tag:=1000;
  PBackgroundFormView(MAP.BackgroundFormPtr)^.LoadMapFlag:=0;
- PBackgroundFormView(MAP.BackgroundFormPtr)^.ScenarioModeFlag:=MAP.Pad66CA[2052]=1;
+ PBackgroundFormView(MAP.BackgroundFormPtr)^.ScenarioModeFlag:=MAP.StartScenarioModeActive=1;
  TTimer(PBackgroundFormView(MAP.BackgroundFormPtr)^.StartupTimer).Interval:=1;
  TTimer(PBackgroundFormView(MAP.BackgroundFormPtr)^.StartupTimer).Enabled:=True;
 end;
@@ -763,10 +763,10 @@ procedure TStartScenarioModeButton.Activate;
 var
   ReservedStackLong: LongInt;
 begin
-  with PStartModeControlsView(PPtr02(@MAP.Pad66CA)^)^ do
+  with PStartModeControlsView(PPtr02(@MAP.StartFormPtr)^)^ do
   begin
-    if MAP.Pad66CA[2052] = 0 then begin
-    MAP.Pad66CA[2052] := 1;
+    if MAP.StartScenarioModeActive = 0 then begin
+    MAP.StartScenarioModeActive := 1;
     DATEN.G006E := 1;
     HD92.Disable(F17C, @BackgroundBitmap);
     HEA1.Disable(F17C, @BackgroundBitmap);
@@ -787,7 +787,7 @@ begin
     H226.Disable(F17C, @BackgroundBitmap);
     H264.Disable(F17C, @BackgroundBitmap);
     H2A2.Disable(F17C, @BackgroundBitmap);
-    PString11(@F40A)^ := PString11(@MAP.Pad66CA[260])^;
+    PString11(@F40A)^ := PString11(@MAP.StartScenarioModeCaption)^;
     BackgroundBitmap.Free;
     BackgroundBitmap := TBitmap.Create;
     BackgroundBitmap.LoadFromFile(PString11(@MAP.G4F98)^ + 'startsze.bmp');
@@ -800,7 +800,7 @@ begin
     H3116.Enable(F17C);
     H3230.Enable(F17C);
   end else begin
-    MAP.Pad66CA[2052] := 0;
+    MAP.StartScenarioModeActive := 0;
     DATEN.G006E := 0;
     H2B9F.Disable(F17C, @BackgroundBitmap);
     H2CAE.Disable(F17C, @BackgroundBitmap);
@@ -832,7 +832,7 @@ begin
     H226.Enable(F17C);
     H264.Enable(F17C);
     H2A2.Enable(F17C);
-    PString11(@F40A)^ := PString11(@MAP.Pad66CA[4])^;
+    PString11(@F40A)^ := PString11(@MAP.StartNormalModeCaption)^;
   end;
     H2E0.Draw(F17C);
     H3F6.Draw(F17C);
@@ -861,7 +861,7 @@ end;
 { ADDRESS: MAIN 0x000b0c7d }
 procedure TStartLoadButton.Activate;
 begin
- TControl(PPtr02(@MAP.Pad66CA)^).Enabled:=False;
+ TControl(PPtr02(@MAP.StartFormPtr)^).Enabled:=False;
  MAP.LoadGameFormPtr:=Pointer(TLadenForm.Create(Application));
  TLadenForm(MAP.LoadGameFormPtr).InitializeMapLoader;
 end;
@@ -869,7 +869,7 @@ end;
 { ADDRESS: MAIN 0x000b0cbb }
 procedure TStartExitButton.Activate;
 begin
-  TForm(PPtr02(@MAP.Pad66CA)^).Hide;
+  TForm(PPtr02(@MAP.StartFormPtr)^).Hide;
   GFX.ReleaseGameResources;
   Application.Terminate;
 end;
@@ -878,30 +878,30 @@ end;
 procedure TStartMode0Toggle.Activate;
 begin
   DATEN.G008A := 0;
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F21C5)^.ClearSelection(
-    Pointer(PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F20AB)^.ClearSelection(
-    Pointer(PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F17C));
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F21C5)^.ClearSelection(
+    Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F20AB)^.ClearSelection(
+    Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
 end;
 
 { ADDRESS: MAIN 0x000b0d23 }
 procedure TStartMode1Toggle.Activate;
 begin
   DATEN.G008A := 1;
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F1F91)^.ClearSelection(
-    Pointer(PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F20AB)^.ClearSelection(
-    Pointer(PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F17C));
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F1F91)^.ClearSelection(
+    Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F20AB)^.ClearSelection(
+    Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
 end;
 
 { ADDRESS: MAIN 0x000b0d6a }
 procedure TStartMode2Toggle.Activate;
 begin
   DATEN.G008A := 2;
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F21C5)^.ClearSelection(
-    Pointer(PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F1F91)^.ClearSelection(
-    Pointer(PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F17C));
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F21C5)^.ClearSelection(
+    Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F1F91)^.ClearSelection(
+    Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
 end;
 
 {$F-}
@@ -922,173 +922,173 @@ end;
 procedure TStartYellowToggle.Activate;
 begin
   SelectStartColor(1);
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F23F7)^.ClearSelection(
-    Pointer(PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F250F)^.ClearSelection(
-    Pointer(PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F2627)^.ClearSelection(
-    Pointer(PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F273F)^.ClearSelection(
-    Pointer(PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F2857)^.ClearSelection(
-    Pointer(PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F296F)^.ClearSelection(
-    Pointer(PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F2A87)^.ClearSelection(
-    Pointer(PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F17C));
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F23F7)^.ClearSelection(
+    Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F250F)^.ClearSelection(
+    Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F2627)^.ClearSelection(
+    Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F273F)^.ClearSelection(
+    Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F2857)^.ClearSelection(
+    Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F296F)^.ClearSelection(
+    Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F2A87)^.ClearSelection(
+    Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
 end;
 
 { ADDRESS: MAIN 0x000b0ec4 }
 procedure TStartOrangeToggle.Activate;
 begin
   SelectStartColor(2);
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F22DF)^.ClearSelection(
-    Pointer(PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F250F)^.ClearSelection(
-    Pointer(PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F2627)^.ClearSelection(
-    Pointer(PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F273F)^.ClearSelection(
-    Pointer(PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F2857)^.ClearSelection(
-    Pointer(PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F296F)^.ClearSelection(
-    Pointer(PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F2A87)^.ClearSelection(
-    Pointer(PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F17C));
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F22DF)^.ClearSelection(
+    Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F250F)^.ClearSelection(
+    Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F2627)^.ClearSelection(
+    Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F273F)^.ClearSelection(
+    Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F2857)^.ClearSelection(
+    Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F296F)^.ClearSelection(
+    Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F2A87)^.ClearSelection(
+    Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
 end;
 
 { ADDRESS: MAIN 0x000b0f9b }
 procedure TStartRedToggle.Activate;
 begin
   SelectStartColor(3);
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F22DF)^.ClearSelection(
-    Pointer(PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F23F7)^.ClearSelection(
-    Pointer(PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F2627)^.ClearSelection(
-    Pointer(PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F273F)^.ClearSelection(
-    Pointer(PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F2857)^.ClearSelection(
-    Pointer(PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F296F)^.ClearSelection(
-    Pointer(PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F2A87)^.ClearSelection(
-    Pointer(PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F17C));
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F22DF)^.ClearSelection(
+    Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F23F7)^.ClearSelection(
+    Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F2627)^.ClearSelection(
+    Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F273F)^.ClearSelection(
+    Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F2857)^.ClearSelection(
+    Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F296F)^.ClearSelection(
+    Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F2A87)^.ClearSelection(
+    Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
 end;
 
 { ADDRESS: MAIN 0x000b1072 }
 procedure TStartPurpleToggle.Activate;
 begin
   SelectStartColor(4);
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F22DF)^.ClearSelection(
-    Pointer(PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F23F7)^.ClearSelection(
-    Pointer(PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F250F)^.ClearSelection(
-    Pointer(PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F273F)^.ClearSelection(
-    Pointer(PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F2857)^.ClearSelection(
-    Pointer(PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F296F)^.ClearSelection(
-    Pointer(PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F2A87)^.ClearSelection(
-    Pointer(PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F17C));
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F22DF)^.ClearSelection(
+    Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F23F7)^.ClearSelection(
+    Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F250F)^.ClearSelection(
+    Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F273F)^.ClearSelection(
+    Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F2857)^.ClearSelection(
+    Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F296F)^.ClearSelection(
+    Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F2A87)^.ClearSelection(
+    Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
 end;
 
 { ADDRESS: MAIN 0x000b1149 }
 procedure TStartPinkToggle.Activate;
 begin
   SelectStartColor(5);
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F22DF)^.ClearSelection(
-    Pointer(PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F23F7)^.ClearSelection(
-    Pointer(PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F250F)^.ClearSelection(
-    Pointer(PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F2627)^.ClearSelection(
-    Pointer(PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F2857)^.ClearSelection(
-    Pointer(PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F296F)^.ClearSelection(
-    Pointer(PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F2A87)^.ClearSelection(
-    Pointer(PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F17C));
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F22DF)^.ClearSelection(
+    Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F23F7)^.ClearSelection(
+    Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F250F)^.ClearSelection(
+    Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F2627)^.ClearSelection(
+    Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F2857)^.ClearSelection(
+    Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F296F)^.ClearSelection(
+    Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F2A87)^.ClearSelection(
+    Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
 end;
 
 { ADDRESS: MAIN 0x000b1220 }
 procedure TStartCyanToggle.Activate;
 begin
   SelectStartColor(6);
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F22DF)^.ClearSelection(
-    Pointer(PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F23F7)^.ClearSelection(
-    Pointer(PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F250F)^.ClearSelection(
-    Pointer(PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F2627)^.ClearSelection(
-    Pointer(PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F273F)^.ClearSelection(
-    Pointer(PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F296F)^.ClearSelection(
-    Pointer(PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F2A87)^.ClearSelection(
-    Pointer(PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F17C));
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F22DF)^.ClearSelection(
+    Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F23F7)^.ClearSelection(
+    Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F250F)^.ClearSelection(
+    Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F2627)^.ClearSelection(
+    Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F273F)^.ClearSelection(
+    Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F296F)^.ClearSelection(
+    Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F2A87)^.ClearSelection(
+    Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
 end;
 
 { ADDRESS: MAIN 0x000b12f7 }
 procedure TStartBlueToggle.Activate;
 begin
   SelectStartColor(7);
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F22DF)^.ClearSelection(
-    Pointer(PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F23F7)^.ClearSelection(
-    Pointer(PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F250F)^.ClearSelection(
-    Pointer(PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F2627)^.ClearSelection(
-    Pointer(PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F273F)^.ClearSelection(
-    Pointer(PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F2857)^.ClearSelection(
-    Pointer(PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F2A87)^.ClearSelection(
-    Pointer(PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F17C));
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F22DF)^.ClearSelection(
+    Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F23F7)^.ClearSelection(
+    Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F250F)^.ClearSelection(
+    Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F2627)^.ClearSelection(
+    Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F273F)^.ClearSelection(
+    Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F2857)^.ClearSelection(
+    Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F2A87)^.ClearSelection(
+    Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
 end;
 
 { ADDRESS: MAIN 0x000b13ce }
 procedure TStartGreenToggle.Activate;
 begin
   SelectStartColor(8);
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F22DF)^.ClearSelection(
-    Pointer(PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F23F7)^.ClearSelection(
-    Pointer(PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F250F)^.ClearSelection(
-    Pointer(PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F2627)^.ClearSelection(
-    Pointer(PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F273F)^.ClearSelection(
-    Pointer(PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F2857)^.ClearSelection(
-    Pointer(PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F296F)^.ClearSelection(
-    Pointer(PStartWindowStateView(PPtr02(@MAP.Pad66CA)^)^.F17C));
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F22DF)^.ClearSelection(
+    Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F23F7)^.ClearSelection(
+    Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F250F)^.ClearSelection(
+    Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F2627)^.ClearSelection(
+    Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F273F)^.ClearSelection(
+    Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F2857)^.ClearSelection(
+    Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F296F)^.ClearSelection(
+    Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
 end;
 
 { ADDRESS: MAIN 0x000b14a5 }
 procedure TStartScenario1Toggle.Activate;
 begin
   DATEN.G006E := 1;
-  with PStartModeControlsView(PPtr02(@MAP.Pad66CA)^)^ do begin
+  with PStartModeControlsView(PPtr02(@MAP.StartFormPtr)^)^ do begin
     SEG24.PBitmapToggle(@H2DC8)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@H2EE2)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@H2FFC)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@H3116)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@H3230)^.ClearSelection(Pointer(F17C));
-    PString11(@Pad2BAA)^ := PString11(@MAP.Pad66CA[516])^;
+    PString11(@Pad2BAA)^ := PString11(@MAP.StartScenarioDescriptions[0])^;
     H2B9F.RestoreBackground(F17C, @BackgroundBitmap);
     H2B9F.Draw(F17C);
   end;
@@ -1098,13 +1098,13 @@ end;
 procedure TStartScenario2Toggle.Activate;
 begin
   DATEN.G006E := 2;
-  with PStartModeControlsView(PPtr02(@MAP.Pad66CA)^)^ do begin
+  with PStartModeControlsView(PPtr02(@MAP.StartFormPtr)^)^ do begin
     SEG24.PBitmapToggle(@H2CAE)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@H2EE2)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@H2FFC)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@H3116)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@H3230)^.ClearSelection(Pointer(F17C));
-    PString11(@Pad2BAA)^ := PString11(@MAP.Pad66CA[772])^;
+    PString11(@Pad2BAA)^ := PString11(@MAP.StartScenarioDescriptions[1])^;
     H2B9F.RestoreBackground(F17C, @BackgroundBitmap);
     H2B9F.Draw(F17C);
   end;
@@ -1114,13 +1114,13 @@ end;
 procedure TStartScenario3Toggle.Activate;
 begin
   DATEN.G006E := 3;
-  with PStartModeControlsView(PPtr02(@MAP.Pad66CA)^)^ do begin
+  with PStartModeControlsView(PPtr02(@MAP.StartFormPtr)^)^ do begin
     SEG24.PBitmapToggle(@H2CAE)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@H2DC8)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@H2FFC)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@H3116)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@H3230)^.ClearSelection(Pointer(F17C));
-    PString11(@Pad2BAA)^ := PString11(@MAP.Pad66CA[1028])^;
+    PString11(@Pad2BAA)^ := PString11(@MAP.StartScenarioDescriptions[2])^;
     H2B9F.RestoreBackground(F17C, @BackgroundBitmap);
     H2B9F.Draw(F17C);
   end;
@@ -1130,13 +1130,13 @@ end;
 procedure TStartScenario4Toggle.Activate;
 begin
   DATEN.G006E := 4;
-  with PStartModeControlsView(PPtr02(@MAP.Pad66CA)^)^ do begin
+  with PStartModeControlsView(PPtr02(@MAP.StartFormPtr)^)^ do begin
     SEG24.PBitmapToggle(@H2CAE)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@H2DC8)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@H2EE2)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@H3116)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@H3230)^.ClearSelection(Pointer(F17C));
-    PString11(@Pad2BAA)^ := PString11(@MAP.Pad66CA[1284])^;
+    PString11(@Pad2BAA)^ := PString11(@MAP.StartScenarioDescriptions[3])^;
     H2B9F.RestoreBackground(F17C, @BackgroundBitmap);
     H2B9F.Draw(F17C);
   end;
@@ -1146,13 +1146,13 @@ end;
 procedure TStartScenario5Toggle.Activate;
 begin
   DATEN.G006E := 5;
-  with PStartModeControlsView(PPtr02(@MAP.Pad66CA)^)^ do begin
+  with PStartModeControlsView(PPtr02(@MAP.StartFormPtr)^)^ do begin
     SEG24.PBitmapToggle(@H2CAE)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@H2DC8)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@H2EE2)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@H2FFC)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@H3230)^.ClearSelection(Pointer(F17C));
-    PString11(@Pad2BAA)^ := PString11(@MAP.Pad66CA[1540])^;
+    PString11(@Pad2BAA)^ := PString11(@MAP.StartScenarioDescriptions[4])^;
     H2B9F.RestoreBackground(F17C, @BackgroundBitmap);
     H2B9F.Draw(F17C);
   end;
@@ -1162,13 +1162,13 @@ end;
 procedure TStartScenario6Toggle.Activate;
 begin
   DATEN.G006E := 6;
-  with PStartModeControlsView(PPtr02(@MAP.Pad66CA)^)^ do begin
+  with PStartModeControlsView(PPtr02(@MAP.StartFormPtr)^)^ do begin
     SEG24.PBitmapToggle(@H2CAE)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@H2DC8)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@H2EE2)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@H2FFC)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@H3116)^.ClearSelection(Pointer(F17C));
-    PString11(@Pad2BAA)^ := PString11(@MAP.Pad66CA[1796])^;
+    PString11(@Pad2BAA)^ := PString11(@MAP.StartScenarioDescriptions[5])^;
     H2B9F.RestoreBackground(F17C, @BackgroundBitmap);
     H2B9F.Draw(F17C);
   end;
@@ -1245,7 +1245,7 @@ begin
  Window.H296F.Enable(Window.F17C);
  Window.H2A87.Enable(Window.F17C);
  TImage(Window.F17C).Refresh;
- TForm(PPtr02(@MAP.Pad66CA)^).Show;
+ TForm(PPtr02(@MAP.StartFormPtr)^).Show;
 end;
 
 { ADDRESS: MAIN 0x000b1ed0 }
@@ -1300,7 +1300,7 @@ begin
   P^.LoadGameButtonText := S;
   ReadLn(F, S);
   ReadLn(F, S);
-  PString11(@MAP.Pad66CA[4])^ := S;
+  PString11(@MAP.StartNormalModeCaption)^ := S;
   ReadLn(F, S);
   P^.S1C6F := S;
   ReadLn(F, S);
@@ -1313,29 +1313,29 @@ begin
   ReadLn(F, S);
   P^.Scenario1ToggleText := S;
   ReadLn(F, S);
-  PString11(@MAP.Pad66CA[516])^ := S;
+  PString11(@MAP.StartScenarioDescriptions[0])^ := S;
   ReadLn(F, S);
   P^.Scenario2ToggleText := S;
   ReadLn(F, S);
-  PString11(@MAP.Pad66CA[772])^ := S;
+  PString11(@MAP.StartScenarioDescriptions[1])^ := S;
   ReadLn(F, S);
   P^.Scenario3ToggleText := S;
   ReadLn(F, S);
-  PString11(@MAP.Pad66CA[1028])^ := S;
+  PString11(@MAP.StartScenarioDescriptions[2])^ := S;
   ReadLn(F, S);
   P^.Scenario4ToggleText := S;
   ReadLn(F, S);
-  PString11(@MAP.Pad66CA[1284])^ := S;
+  PString11(@MAP.StartScenarioDescriptions[3])^ := S;
   ReadLn(F, S);
   P^.Scenario5ToggleText := S;
   ReadLn(F, S);
-  PString11(@MAP.Pad66CA[1540])^ := S;
+  PString11(@MAP.StartScenarioDescriptions[4])^ := S;
   ReadLn(F, S);
   P^.Scenario6ToggleText := S;
   ReadLn(F, S);
-  PString11(@MAP.Pad66CA[1796])^ := S;
+  PString11(@MAP.StartScenarioDescriptions[5])^ := S;
   ReadLn(F, S);
-  PString11(@MAP.Pad66CA[260])^ := S;
+  PString11(@MAP.StartScenarioModeCaption)^ := S;
   Close(F);
   {$I+}
 end;
@@ -1498,9 +1498,9 @@ begin
   TControl(Window.F17C).Left := 0;
   TControl(@Window).Top := (Integer(MAP.W54FE) - TControl(@Window).Height) div 2;
   TControl(@Window).Left := (Integer(MAP.W54FC) - TControl(@Window).Width) div 2;
-  MAP.Pad66CA[2052] := 0;
+  MAP.StartScenarioModeActive := 0;
   LoadStartWindowText(PStartWindowTextView(@Window));
-  PString11(@Window.F40A)^ := PString11(@MAP.Pad66CA[4])^;
+  PString11(@Window.F40A)^ := PString11(@MAP.StartNormalModeCaption)^;
   with PStartSlider(@Window.S3577)^ do
   begin
     Minimum := 0;
@@ -1538,7 +1538,7 @@ begin
   end;
   Window.F23EE := 1;
   Window.F2DBD := 1;
-  PString11(@Window.F2BAA)^ := PString11(@MAP.Pad66CA[516])^;
+  PString11(@Window.F2BAA)^ := PString11(@MAP.StartScenarioDescriptions[0])^;
 end;
 
 { ADDRESS: MAIN 0x000b3b61 }

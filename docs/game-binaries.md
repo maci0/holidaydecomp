@@ -133,6 +133,11 @@ the saved mode sharing the existing accounting prefix. The compiler check
 uses the actual program's map and import sites for these two bounded fragments;
 it does not verify the complete startup body or English production placement.
 
+The start-screen caption bank now has named owners and twelve English
+description slots, versus six in German. Its [storage contract](data-ownership.md#start-screen-caption-owners)
+preserves full string extents and the following load-game pointer. The expanded
+English control and text-loader bodies are not yet established by this change.
+
 ## English high-score reconstruction
 
 English high scores retain the legacy seven-column file format in two files.

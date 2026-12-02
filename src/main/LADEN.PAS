@@ -119,7 +119,7 @@ procedure TLoaderCancelButton.Activate;
 type
   PControl7 = ^TControl;
 begin
-  PControl7(@MAP.Pad66CA)^.Enabled := True;
+  PControl7(@MAP.StartFormPtr)^.Enabled := True;
   CloseMapLoader(PObs7(LoadGameFormPtr)^);
 end;
 
@@ -245,7 +245,7 @@ type
   PLoadTimer7 = ^TLoadTimer7;
 begin
   DATEN.SelectedMapFileName := State.Sub180.Names^[State.Sub180.W1B] + '.map';
-  TForm(PPointer7(@MAP.Pad66CA[0])^).Hide;
+  TForm(PPointer7(@MAP.StartFormPtr)^).Hide;
   PLoadTimer7(BackgroundFormPtr)^.Timer.Tag := 1000;
   MAP.PTRec6456(BackgroundFormPtr)^.B190 := 1;
   MAP.PTRec6456(BackgroundFormPtr)^.B191 := 0;

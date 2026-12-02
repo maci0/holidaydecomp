@@ -259,27 +259,27 @@ begin
   500:begin
    Timer1.Enabled:=False;
    Enabled:=False;
-   PPointer2(@MAP.Pad66CA)^:=Pointer(START.TStartform.Create(Application));
-   START.InitializeStartWindow(PStartInit2(PPointer2(@MAP.Pad66CA)^)^);
+   PPointer2(@MAP.StartFormPtr)^:=Pointer(START.TStartform.Create(Application));
+   START.InitializeStartWindow(PStartInit2(PPointer2(@MAP.StartFormPtr)^)^);
    SOUND.ActivateWaveMixer;
-   START.ShowStartWindow(START.PStartModeControlsView(PPointer2(@MAP.Pad66CA)^)^);
+   START.ShowStartWindow(START.PStartModeControlsView(PPointer2(@MAP.StartFormPtr)^)^);
   end;
   700:begin
    Timer1.Enabled:=False;
    Enabled:=False;
    GFX.GenerateMapWithBusyCursor;
    MONITOR.Proc9_2D72(PPath2(@MAP.PendingGeneratedMapFileName)^);
-   START.ShowStartWindow(START.PStartModeControlsView(PPointer2(@MAP.Pad66CA)^)^);
+   START.ShowStartWindow(START.PStartModeControlsView(PPointer2(@MAP.StartFormPtr)^)^);
   end;
   1000:begin
-   START.ReleaseStartWindowBitmaps(@START.TStartWindowStateView(PPointer2(@MAP.Pad66CA)^^));
+   START.ReleaseStartWindowBitmaps(@START.TStartWindowStateView(PPointer2(@MAP.StartFormPtr)^^));
    if UnrecoveredState[1]<>0 then
    begin
-    PString2(@MAP.Pad634E[8])^:=PStartOptions2(PPointer2(@MAP.Pad66CA)^)^.Name;
+    PString2(@MAP.Pad634E[8])^:=PStartOptions2(PPointer2(@MAP.StartFormPtr)^)^.Name;
     PCopy8(@MAP.Pad634E)^:=PCopy8(@DATEN.D0074)^;
-    DATEN.D1330:=PStartOptions2(PPointer2(@MAP.Pad66CA)^)^.Options;
+    DATEN.D1330:=PStartOptions2(PPointer2(@MAP.StartFormPtr)^)^.Options;
    end;
-   TObject(PPointer2(@MAP.Pad66CA)^).Free;
+   TObject(PPointer2(@MAP.StartFormPtr)^).Free;
    Timer1.Tag:=1111;
    Timer1.Interval:=1;
   end;

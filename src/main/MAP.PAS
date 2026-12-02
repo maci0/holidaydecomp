@@ -510,7 +510,15 @@ var
   B66C1: Byte;
   G66C2: Pointer;
   G66C6: Pointer;
-  Pad66CA: array[0..2053] of Byte;
+  StartFormPtr: Pointer;
+  StartNormalModeCaption: string;
+  StartScenarioModeCaption: string;
+{$IFDEF ENGLISH}
+  StartScenarioDescriptions: array[0..11] of string;
+{$ELSE}
+  StartScenarioDescriptions: array[0..5] of string;
+{$ENDIF}
+  StartScenarioModeActive: Byte;
   LoadGameFormPtr: Pointer;
   Pad6ED4: array[0..11] of Byte;
   HighscoreFormPtr: Pointer;

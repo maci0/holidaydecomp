@@ -52,6 +52,26 @@ The existing six-byte game save header is language-specific: 1.000 in German
 and 1.100 in English. Conditional generation changes only its fourth byte and
 does not change its extent. These are game-format strings, not release versions.
 
+## Start-screen caption owners
+
+StartFormPtr, StartNormalModeCaption, StartScenarioModeCaption,
+StartScenarioDescriptions and StartScenarioModeActive replace the opaque
+Pad66CA allocation. Both mode captions and each description occupy 256 bytes.
+German has six descriptions; English has twelve. The selected scenario IDs
+remain a separate domain: 1 through 6 and 8 through 13, with no ID 7.
+
+The complete band before LoadGameFormPtr remains 2054 bytes in German and
+grows to 3590 in English. Its mode flag is one byte, followed by natural
+alignment before the next pointer. These are actual storage owners; casts
+used by existing callers add no allocation. The extra 1536 English bytes hold
+descriptions, not control instances or a separate snapshot bank.
+
+The dual-target compiler probe checks the full owner extents, all description
+addresses and strides, string assignment capacities and the following pointer.
+Existing German caller checks retain their native addresses. The English
+control instances, expanded loader and complete production placement remain
+separate reconstruction work.
+
 ## Storage versus views
 
 MAP.TMapDataGrid is a five-by-five array of Word, fifty bytes in total.
