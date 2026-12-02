@@ -113,11 +113,13 @@ procedure Proc2_3E8A(var A0: file);
 procedure Proc2_3EE7(var A0: file);
 
 
+{$I DATEN.INC}
+
 implementation
 
-uses BAUMENU, BACKGROU, DUMMY, ABRECHNE, SCHIRM, ENDE, AUKTION, SABOTAGE, GFX, INFOBOXU, KOMPASS,
-  LADEN, DATMENU, HIGHSCOR, WASNUN, PAUSE, HELP, MONITOR, DARSTELL, START, OPTIONEN, SCHLUSS,
-  GELDMENU, SEG15, UBERMENU, ANIM, SOUND, MAP, UEMAP2, DataVal;
+uses BACKGROU, DUMMY, ABRECHNE, BAUMENU, SCHIRM, ENDE, AUKTION, SABOTAGE, GFX, INFOBOXU, DATMENU,
+  KOMPASS, MONITOR, DARSTELL, START, LADEN, OPTIONEN, HIGHSCOR, SCHLUSS, GELDMENU, SEG15, UBERMENU,
+  WASNUN, PAUSE, HELP, ANIM, SOUND, MAP, UEMAP2;
 
 procedure Kick2_2;
 begin
@@ -250,9 +252,9 @@ begin
  AssignFile(F,PPath2(@MAP.AuktionTxt)^+'Namen.txt');
  Reset(F);
  ReadLn(F,Line);
- DataVal.D0902[0]:=Line;
+ D0902[0]:=Line;
  ReadLn(F,Line);
- DataVal.D0902[1]:=Line;
+ D0902[1]:=Line;
  I:=0;
  repeat
   ReadLn(F,Line);
@@ -261,14 +263,14 @@ begin
  until Line='';
  N:=I-1;
  CloseFile(F);
- Step:=DataVal.D147A[Random(10)];
+ Step:=D147A[Random(10)];
  I:=Random(N);
  for J:=2 to 8 do
  begin
-  DataVal.D0902[J]:=Names[I];
+  D0902[J]:=Names[I];
   I:=(I+Step)mod N;
  end;
- for I:=0 to 7 do DataVal.D0102[I]:=DataVal.D0902[I+1];
+ for I:=0 to 7 do D0102[I]:=D0902[I+1];
  {$I+}
 end;
 
@@ -362,13 +364,13 @@ begin
    with PStateWindows(@MAP.Pad645A[$12])^[WindowIndex] do
    begin
    {$I-} BlockRead(StateFile,GeometryValue,2); {$I+}
-   if not(WindowIndex in DataVal.D148E) then Top:=GeometryValue;
+   if not(WindowIndex in D148E) then Top:=GeometryValue;
    {$I-} BlockRead(StateFile,GeometryValue,2); {$I+}
-   if not(WindowIndex in DataVal.D148E) then Left:=GeometryValue;
+   if not(WindowIndex in D148E) then Left:=GeometryValue;
    {$I-} BlockRead(StateFile,GeometryValue,2); {$I+}
-   if not(WindowIndex in DataVal.D148E) then Width:=GeometryValue;
+   if not(WindowIndex in D148E) then Width:=GeometryValue;
    {$I-} BlockRead(StateFile,GeometryValue,2); {$I+}
-   if not(WindowIndex in DataVal.D148E) then Height:=GeometryValue;
+   if not(WindowIndex in D148E) then Height:=GeometryValue;
    if(WindowIndex<>11)and(WindowIndex<>10)then
    begin
     Top:=GFX.MinInt32(LongInt(Top),LongInt(Integer(MAP.W54FE))-
@@ -400,10 +402,10 @@ procedure Proc2_0B02(var A0:file);
 type PPointer2=^Pointer;
 begin
  {$I-}
- BlockWrite(A0,DataVal.D133C,1);
- BlockWrite(A0,DataVal.D1478[0],1);
- BlockWrite(A0,DataVal.D1478[1],1);
- BlockWrite(A0,DataVal.D1334,8);
+ BlockWrite(A0,D133C,1);
+ BlockWrite(A0,D1478[0],1);
+ BlockWrite(A0,D1478[1],1);
+ BlockWrite(A0,D1334,8);
  BlockWrite(A0,MAP.G64BF,1);
  BlockWrite(A0,MAP.G64C0,1);
  BlockWrite(A0,MAP.Pad64C2[$0],4);
@@ -436,10 +438,10 @@ procedure Proc2_0D4C(var A0:file);
 type PPointer2=^Pointer;
 begin
  {$I-}
- BlockRead(A0,DataVal.D133C,1);
- BlockRead(A0,DataVal.D1478[0],1);
- BlockRead(A0,DataVal.D1478[1],1);
- BlockRead(A0,DataVal.D1334,8);
+ BlockRead(A0,D133C,1);
+ BlockRead(A0,D1478[0],1);
+ BlockRead(A0,D1478[1],1);
+ BlockRead(A0,D1334,8);
  BlockRead(A0,MAP.G64BF,1);
  BlockRead(A0,MAP.G64C0,1);
  BlockRead(A0,MAP.Pad64C2[$0],4);
@@ -470,9 +472,9 @@ end;
 { ADDRESS: MAIN 0x00020f96 }
 procedure Proc2_0F96;
 begin
-  DataVal.D1334[0] := 0;
-  DataVal.D133C := 0;
-  DataVal.D133E := 0;
+  D1334[0] := 0;
+  D133C := 0;
+  D133E := 0;
 end;
 
 { ADDRESS: MAIN 0x00020faa }
@@ -489,9 +491,9 @@ begin
     GFX.MinInt32(100,GFX.MaxInt32(0,
       GELDMENU.SumRecentFinanceHistory(1,PMoney2(MAP.G6F04)^) div 1800))+
     GFX.MinInt32(100,GFX.MaxInt32(0,ABRECHNE.Proc1_0C6E(1) div 90000)))div 3));
- if DataVal.D133C<>0 then
+ if D133C<>0 then
   R:=GFX.MaxInt32(R div 2,GFX.MaxInt32(0,R-10));
- case DataVal.D008C of
+ case D008C of
   0:R:=GFX.MaxInt32(R div 2,GFX.MaxInt32(0,R-20));
   1:R:=GFX.MaxInt32(R div 2,GFX.MaxInt32(0,R-10));
  end;
@@ -572,7 +574,7 @@ begin
    DARSTELL.Proc10_21F9(Row,Col,1,1);
   end
   else if MAP.MapTileMid^[Row,Col]=$FF then
-   if MAP.MapTileA^[Row,Col] in DataVal.D13B8 then
+   if MAP.MapTileA^[Row,Col] in D13B8 then
     if Random(100)<30 then
     begin
      P.X:=Row;P.Y:=Col;
@@ -892,7 +894,7 @@ begin
  case PItems2(MAP.G7372)^[Kind].Kind of
   9,10,11:R:=GFX.MinInt32(R,PValues2(MAP.G736E)^[Kind].Value);
  else
-  if Kind in DataVal.D1418 then
+  if Kind in D1418 then
    R:=GFX.MinInt32(R,PValues2(MAP.G736E)^[Kind].Value)
   else R:=GFX.MinInt32(R,PValues2(MAP.G736E)^[Kind].Value*3);
  end;
@@ -1168,11 +1170,11 @@ type
  TTileClassViews=array[0..255]of TTileClassView;
  PTileClassViews=^TTileClassViews;
 begin
- case DataVal.ClassCategories[PTileClassViews(MAP.G7372)^[Byte(TileKind)].ClassIndex] of
+ case ClassCategories[PTileClassViews(MAP.G7372)^[Byte(TileKind)].ClassIndex] of
   1..2:
    if (PTileClassViews(MAP.G7372)^[Byte(TileKind)].ClassIndex >= 2) and
       (PTileClassViews(MAP.G7372)^[Byte(TileKind)].ClassIndex <= 10) then
-     GetTileStatisticsCategory:=DataVal.ClassSlotIndices[PTileClassViews(MAP.G7372)^[Byte(TileKind)].ClassIndex]
+     GetTileStatisticsCategory:=GFX.ClassSlotIndices[PTileClassViews(MAP.G7372)^[Byte(TileKind)].ClassIndex]
    else if PTileClassViews(MAP.G7372)^[Byte(TileKind)].ClassIndex = 11 then
      case Byte(TileKind) of
       28:GetTileStatisticsCategory:=9;
@@ -1197,9 +1199,9 @@ type
 begin
   ANIM.Proc17_6C8B;
   UEMAP2.Proc23_1485(UEMAP2.POver23(MAP.G723A)^);
-  DataVal.D007C := ShortInt(Orientation);
+  D007C := ShortInt(Orientation);
   SCHIRM.Proc4_074D(PMapState2(MAP.P6532)^);
-  DataVal.D133E := 1;
+  D133E := 1;
   SCHIRM.Proc4_05A7(PMapState2(MAP.P6532)^);
   SCHIRM.RedrawMainMap(@PMapState2(MAP.P6532)^);
   ANIM.Proc17_7FB1;
@@ -1266,7 +1268,7 @@ type
  TBuild2=packed record Pad:array[0..$1FD]of Byte;Active:Byte;end;
  PBuild2=^TBuild2;
 begin
- if DataVal.D005A[1]=0 then
+ if D005A[1]=0 then
   BACKGROU.THintergrund(MAP.P6456).MusikMediaPlayer.Close
  else BACKGROU.THintergrund(MAP.P6456).MusikMediaPlayer.Open;
  UEMAP2.Proc23_3FAB(UEMAP2.POver23(MAP.G723A)^);
@@ -1274,7 +1276,7 @@ begin
   BAUMENU.Proc3_2A17(BAUMENU.TBuildHit3(MAP.P6516^));
  if TControl(MAP.G6620).Height>0 then
   KOMPASS.RefreshCompassModeSelection(INFOBOXU.TCompassStateView(MAP.G6620^));
- if PMoney2(MAP.G6F04)^.Flag<>DataVal.D0072 then
+ if PMoney2(MAP.G6F04)^.Flag<>D0072 then
   SEG24.ToggleBitmapSelection(PMoney2(MAP.G6F04)^.DC,PMoney2(MAP.G6F04)^.ToggleObj);
  GELDMENU.RefreshFinanceSelection(PMoneyState2(MAP.G6F04)^);
  SCHIRM.Proc4_074D(PMainState2(MAP.P6532)^);
@@ -1314,7 +1316,7 @@ type
 begin
  BAUMENU.SetMidiOutputVolume(LongInt(MAP.P6330));
  SOUND.SetWaveOutputVolume(MAP.P6334);
- if DataVal.D005A[1]=0 then
+ if D005A[1]=0 then
  begin
   BACKGROU.THintergrund(MAP.P6456).MusikMediaPlayer.Stop;
   BACKGROU.THintergrund(MAP.P6456).MusikMediaPlayer.Close;
@@ -1324,7 +1326,7 @@ begin
   BAUMENU.Proc3_2A17(BAUMENU.TBuildHit3(MAP.P6516^));
  if TControl(MAP.G6620).Height>0 then
   KOMPASS.RefreshCompassModeSelection(INFOBOXU.TCompassStateView(MAP.G6620^));
- if PMoney2(MAP.G6F04)^.Flag<>DataVal.D0072 then
+ if PMoney2(MAP.G6F04)^.Flag<>D0072 then
   SEG24.ToggleBitmapSelection(PMoney2(MAP.G6F04)^.DC,PMoney2(MAP.G6F04)^.ToggleObj);
  GELDMENU.RefreshFinanceSelection(PMoneyState2(MAP.G6F04)^);
  SCHIRM.Proc4_074D(PMainState2(MAP.P6532)^);
@@ -1453,7 +1455,7 @@ end;
 { ADDRESS: MAIN 0x00022b4c }
 procedure SetMappedModeFlag(ModeIndex: Word);
 begin
-  Proc2_2AC7(DataVal.D14E6[ModeIndex]);
+  Proc2_2AC7(D14E6[ModeIndex]);
 end;
 {$F+}
 
@@ -1499,8 +1501,8 @@ procedure Proc2_2BE1(A0: Word);
 type
  PPointer2=^Pointer;
 begin
-  Proc2_2ADE(DataVal.D14F8[A0]);
-  if DataVal.D14F8[A0] = $15 then
+  Proc2_2ADE(D14F8[A0]);
+  if D14F8[A0] = $15 then
     TForm(PPointer2(@MAP.Pad65C0)^).Hide;
   if TControl(MAP.P6516).Visible then
     BAUMENU.TBaumenue(MAP.P6516).M2C71;
@@ -1717,23 +1719,23 @@ begin
    0 , LongInt(Position) , False);
        Events^[Index].State := 1;
       end;
-      2:if DataVal.D0054[$11] <> 0 then
+      2:if D0054[$11] <> 0 then
        begin
         Events^[Index].State := 1;
         case Events^[Index].StartMessage.Lo of
          $2B:begin
-          DataVal.D0086[0] := 1;
+          D0086[0] := 1;
           SOUND.Proc20_0B49;
           SCHIRM.RedrawMainMap(@MAP.P6532^);
          end;
          6:begin
-          DataVal.D0086[1] := 1;
+          D0086[1] := 1;
           SOUND.Proc20_0D09;
           PIntegerValue(@MAP.Pad653E[2])^ := TForm(MAP.P6532).Left;
           PIntegerValue(@MAP.Pad653E[4])^ := TForm(MAP.P6532).Top;
          end;
          5:begin
-          DataVal.D0086[2] := 1;
+          D0086[2] := 1;
           SOUND.Proc20_074D(Position);
          end;
         end;
@@ -1779,18 +1781,18 @@ begin
       AUKTION.Proc5_08AC(LongInt(Events^[Index].EndMessage),
    LongInt(Events^[Index].Data));
      end;
-     2:if(DataVal.D0086[0] <> 0) or(DataVal.D0086[1] <> 0) or(DataVal.D0086[2] <> 0)then
+     2:if(D0086[0] <> 0) or(D0086[1] <> 0) or(D0086[2] <> 0)then
       begin
        MONITOR.Proc9_0A54(Events^[Index].EndMessage.Lo , 0 , 0 , 0 ,
    0 , PLongValue(@MAP.W5530)^ , False);
        case Events^[Index].StartMessage.Lo of
         $2B:begin
-         DataVal.D0086[0] := 0;
+         D0086[0] := 0;
          SOUND.Proc20_0CCE;
          SCHIRM.RedrawMainMap(@MAP.P6532^);
         end;
         6:begin
-         DataVal.D0086[1] := 0;
+         D0086[1] := 0;
          SOUND.Proc20_0DDC;
          TForm(MAP.P6532).Left := PIntegerValue(@MAP.Pad653E[2])^;
          TForm(MAP.P6532).Top := PIntegerValue(@MAP.Pad653E[4])^;
@@ -1798,7 +1800,7 @@ begin
          TForm(MAP.G6628).Left := Integer(MAP.W664A);
         end;
         5:begin
-         DataVal.D0086[2] := 0;
+         D0086[2] := 0;
          SOUND.Proc20_0915;
         end;
        end;

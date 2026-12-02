@@ -20,6 +20,12 @@ Current numerical results belong in [status.json](../status.json), and per-funct
 6. Reproduce selected complete bodies and operands through the matching workflow before promoting EXACT/RELOC verdicts.
 7. Validate actual UI and gameplay behavior with appropriate original inputs. Layout/handler recovery is only one prerequisite.
 
+Naming remains open across procedures, parameters, locals, controls, types,
+fields and data. Replace address-based placeholders when native use establishes
+a role, preserve published RTTI names, and verify that each batch preserves the
+matched bytes. The [naming rules](source-layout.md#rename-or-move) describe the
+first state and sound batch; unknown roles must stay explicit.
+
 ## Definitions of completion
 
 A source body existing, a form decoding, the compiler succeeding, matching windows, per-function byte equality and whole-game behavior are different milestones. [Evidence rules](evidence.md) and [measurement](measurement.md) define them. No percentage from one milestone substitutes for another.

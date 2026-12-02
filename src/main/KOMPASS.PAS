@@ -56,10 +56,11 @@ type
     procedure FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
   end;
 
+{$I KOMPASS.INC}
+
 implementation
 
-uses LADEN, SCHIRM, ENDE, GFX, MONITOR, SCHLUSS, SEG15, UBERMENU, SOUND, MAP, DataVal, WinProcs,
-  WinTypes;
+uses WinProcs, WinTypes, SCHIRM, ENDE, GFX, MONITOR, SCHLUSS, SEG15, UBERMENU, SOUND, MAP;
 
 { ADDRESS: MAIN 0x000729e3 }
 procedure TCompassSouthToggle.Activate;
@@ -141,15 +142,15 @@ begin
   Bitmaps[6].LoadFromFile(PDirectory7(@MAP.G4F98)^ + 'kompnopr.bmp');
   Bitmaps[7].LoadFromFile(PDirectory7(@MAP.G4F98)^ + 'kompwe.bmp');
   Bitmaps[8].LoadFromFile(PDirectory7(@MAP.G4F98)^ + 'kompwepr.bmp');
-  DataVal.PNativeCompassCollapseButton(@MouseControl)^.Initialize(
+  PNativeCompassCollapseButton(@MouseControl)^.Initialize(
     @MAP.ShutdownObjects[0], @MAP.ShutdownObjects[1], '', 9, 0, 0, 16, 16);
-  DataVal.PNativeCompassSouthToggle(@ModeButtons[0])^.Initialize(
+  PNativeCompassSouthToggle(@ModeButtons[0])^.Initialize(
     @Bitmaps[1], @Bitmaps[2], '', 0, 9, 20, 53, 20, 20);
-  DataVal.PNativeCompassEastToggle(@ModeButtons[1])^.Initialize(
+  PNativeCompassEastToggle(@ModeButtons[1])^.Initialize(
     @Bitmaps[3], @Bitmaps[4], '', 0, 9, 37, 36, 20, 20);
-  DataVal.PNativeCompassNorthToggle(@ModeButtons[2])^.Initialize(
+  PNativeCompassNorthToggle(@ModeButtons[2])^.Initialize(
     @Bitmaps[5], @Bitmaps[6], '', 0, 9, 20, 19, 20, 20);
-  DataVal.PNativeCompassWestToggle(@ModeButtons[3])^.Initialize(
+  PNativeCompassWestToggle(@ModeButtons[3])^.Initialize(
     @Bitmaps[7], @Bitmaps[8], '', 0, 9, 3, 36, 20, 20);
   Bild.Canvas.Draw(0, 0, Bitmaps[0]);
   SEG24.PBitmapControlCallView(@ModeButtons[0])^.Enable(Pointer(Bild));
@@ -192,7 +193,7 @@ begin
   View.Buttons[1].Selected := 0;
   View.Buttons[2].Selected := 0;
   View.Buttons[3].Selected := 0;
-  case DataVal.Pred7c of
+  case DATEN.Pred7c of
     0: View.Buttons[0].Selected := 1;
     3: View.Buttons[1].Selected := 1;
     2: View.Buttons[2].Selected := 1;
@@ -219,7 +220,7 @@ begin
   Compass.Buttons[1].Selected := 0;
   Compass.Buttons[2].Selected := 0;
   Compass.Buttons[3].Selected := 0;
-  case DataVal.Pred7c of
+  case DATEN.Pred7c of
     0: Compass.Buttons[0].Selected := 1;
     3: Compass.Buttons[1].Selected := 1;
     2: Compass.Buttons[2].Selected := 1;

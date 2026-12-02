@@ -7,6 +7,7 @@ import unittest
 from pathlib import Path
 
 import decompile
+from native_test_data import flat_data_references, flat_data_source
 from rebrew.compiler.delphi16 import compile_ne
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -17,14 +18,14 @@ TIMEOUT = tomllib.loads((ROOT / "rebrew-project.toml").read_text())["compiler"][
 @unittest.skipUnless(ORIGINAL.is_file() and shutil.which("docker"), "native image and Docker required")
 class BaumenuMusicTest(unittest.TestCase):
     def test_complete_start_and_existing_owners(self):
-        source = (ROOT / "src/main/BAUMENU.PAS").read_text()
+        source = flat_data_references((ROOT / "src/main/BAUMENU.PAS").read_text())
         start = source.index("procedure StartMusicPlayback;", source.index("\nimplementation\n"))
         body = source[start:source.index("\nend;", start) + 5]
         start = source.index("procedure Proc3_367E;", source.index("\nimplementation\n"))
         body += "\n" + source[start:source.index("\nend;", start) + 5]
         work = ROOT / ".scratch/baumenu-music-test"
         work.mkdir(parents=True, exist_ok=True)
-        data = (ROOT / "src/main/DATAVAL.PAS").read_text()
+        data = flat_data_source()
         pieces = [re.search(r"^  " + name + r":.*?\);", data, re.M | re.S)[0]
                   for name in ("Pair005A", "Data3000", "Data3200_L0000")]
         # Only the raw prefix holds the tail of the seven music filenames.

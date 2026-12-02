@@ -28,7 +28,7 @@ type
 
 implementation
 
-uses MONITOR, SCHIRM, ENDE, GFX, SOUND, MAP, DataVal, WinProcs, Dialogs, BACKGROU;
+uses WinProcs, Dialogs, BACKGROU, SCHIRM, ENDE, GFX, MONITOR, ANIM, SOUND, MAP;
 
 { ADDRESS: MAIN 0x00083d02 }
 procedure Proc8_3D02(P: PBitmapForm8);
@@ -65,7 +65,7 @@ begin
  TForm(@P).Height:=16;
  TControl(@P).BringToFront;
  end;
- PWord8(@DataVal.Pair009C)^:=10;
+ PWord8(@DATEN.Pair009C)^:=10;
 end;
 
 { ADDRESS: MAIN 0x00083ead }

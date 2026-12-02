@@ -31,7 +31,7 @@ def _credit_image():
     with tempfile.TemporaryDirectory(dir=ROOT / '.scratch') as temporary:
         work = Path(temporary)
         for source in (ROOT / 'src/main').iterdir():
-            if source.suffix.upper() in {'.PAS', '.RES'}:
+            if source.suffix.upper() in {'.PAS', '.RES', '.INC'}:
                 shutil.copyfile(source, work / source.name)
         probe = work / 'LAYOUT.DPR'
         probe.write_text('program LAYOUT;\nuses Forms,CREDIT;\n'
@@ -83,22 +83,26 @@ def _linked_symbols():
         for owner, start, length, unit in scopes:
             if address[0] == owner and start <= address[1] < start + length:
                 symbols.setdefault(f'{unit}.{name}', set()).add(address)
-    if 'Pred7c' not in symbols:
+    if any(name not in symbols for name in (
+            'Pred7c', 'CalendarStateVMT', 'CreditCloseButtonVMT',
+            'ProgressPercentIndicatorVMT')):
         # A unit with no linked code loses its data publics in DCC's map. Bind
         # its views through a fresh compiler map of the checked backing.
         import decompile
         import shutil
-        from gen_data import GAME_DATA_START, GAME_DATA_END
+        from gen_data import DATA_UNIT_ORDER, GAME_DATA_START, GAME_DATA_END
         data = decompile.Image(REBUILT).segments[header.autodata_segment - 1].data
         actual_base = _game_pool_base(data)
         with tempfile.TemporaryDirectory(dir=ROOT / '.scratch') as calibration_dir:
             work = Path(calibration_dir)
             for unit in (ROOT / 'src/main').iterdir():
-                if unit.suffix.upper() in {'.PAS', '.RES'}:
+                if unit.suffix.upper() in {'.PAS', '.RES', '.INC'}:
                     shutil.copyfile(unit, work / unit.name)
             program = work / 'DATAREG.DPR'
             # Retain the compiler-owned tables used by finance and compass construction.
-            program.write_text('program DATAREG;uses DATAVAL;\nprocedure RetainControlTables;\n'
+            program.write_text('program DATAREG;uses Forms,WinProcs,\n'
+                               + ',\n'.join((*DATA_UNIT_ORDER, 'DATAVAL'))
+                               + ';\nprocedure RetainControlTables;\n'
                                'const AnchorSizeCheck=1 div Ord(SizeOf(LabelVMT2Anchor)=0);\n'
                                ' NativeTableCheck=1 div Ord((SizeOf(CalendarStateVMTAnchor)+\n'
                                '  SizeOf(CreditCloseButtonVMTAnchor)+SizeOf(ProgressPercentIndicatorVMTAnchor))=0);\n'
@@ -2228,11 +2232,13 @@ class NativeRecoveryTest(unittest.TestCase):
         data = packaged.data_segment()
         selectors = _internal_selector_sites(native, native.data_segment().index)
         self.assertEqual(_internal_selector_sites(packaged, data.index), selectors)
-        chain_bytes = {site + offset for site in selectors for offset in (0, 1)}
-        differences = {offset for offset, (expected, actual) in
-                       enumerate(zip(native.data_segment().data, data.data)) if expected != actual}
-        self.assertLessEqual(differences, chain_bytes)
-        self.assertLessEqual(len(differences), 36)
+        self.assertEqual(data.data, native.data_segment().data)
+        from rebrew.formats.ne_analysis import NeImage
+        reference_image = NeImage(ORIGINAL)
+        packaged_image = NeImage(ROOT / 'dist/HOLIDAY.EXE')
+        owner = data.index
+        self.assertEqual(packaged_image.seg_bytes(owner), reference_image.seg_bytes(owner))
+        self.assertEqual(packaged_image.fixup_records(owner), reference_image.fixup_records(owner))
 
     def test_finance_mode_tables_share_native_pool_storage(self) -> None:
         import decompile
@@ -2244,7 +2250,7 @@ class NativeRecoveryTest(unittest.TestCase):
         data = load_data_metadata(ROOT)
         parent = data['MAIN', 0x223200]
         self.assertEqual((parent['storage_kind'], parent['size'], parent['file']),
-                         ('literal', 74, 'src/main/DATAVAL.PAS'))
+                         ('literal', 74, 'src/main/SCHLUSS.PAS'))
         for address in (0x3232, 0x3238, 0x323E, 0x3244):
             row = data['MAIN', 0x220000 + address]
             self.assertEqual((row['storage_kind'], row['backing'], row['size']), ('alias', 'Data3200_L0000', 6))
@@ -4125,8 +4131,8 @@ class NativeRecoveryTest(unittest.TestCase):
             (0x6090, 'G6090'), (0x6344, 'G6344'), (0x6348, 'P6348'), (0x634C, 'G634C'))})
         native_targets = decompile.internal_call_address_targets(native)
         actual_targets = decompile.internal_call_address_targets(rebuilt)
-        for name, offset, runtime in (('Proc0_032E', 0x032E, 0x0CBE),
-                                      ('Proc0_0C6A', 0x0C6A, 0x0CB7)):
+        for name, offset, runtime in (('WriteCoreGameState', 0x032E, 0x0CBE),
+                                      ('ReadCoreGameState', 0x0C6A, 0x0CB7)):
             with self.subTest(name=name):
                 owner, start = symbols['STATEIO.' + name]
                 reference = native.segments[0].at(offset, 2364)
@@ -4200,7 +4206,7 @@ class NativeRecoveryTest(unittest.TestCase):
                 else:
                     internal.append(identity)
                     if identity == (0, 0x17BC):
-                        target = symbols['Proc0_17BC']
+                        target = symbols['LoadAndValidateInstallationPaths']
                     elif identity == (33, 0x0093):
                         target = (symbols['SYSTEM.FSafeDivide'][0], 0x0093)
                     else:
@@ -6543,7 +6549,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(0x2FD6 + 256, 0x30D6)
         operations = ['Assign(F, FileName);', 'Rewrite(F, 1);',
                       'BlockWrite(F, Headers.BeforeMap, SizeOf(TMapHeader9));',
-                      'STATEIO.Proc0_0243(F);',
+                      'STATEIO.WriteTerrainSnapshot(F);',
                       'BlockWrite(F, Headers.AfterMap, SizeOf(TMapHeader9));', 'Close(F);']
         self.assertEqual([body.index(x) for x in operations], sorted(body.index(x) for x in operations))
         self.assertIn('{$I-}', body)
@@ -7476,7 +7482,7 @@ class NativeRecoveryTest(unittest.TestCase):
         import gen_tree
         body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('procedure Proc9_2BAE('))
         self.assertIn('Rewrite(F, 1);\n  BlockWrite(F, DataVal.Data0000_004E[0], 6);', body)
-        self.assertIn('STATEIO.Proc0_032E(F);', body)
+        self.assertIn('STATEIO.WriteCoreGameState(F);', body)
         self.assertIn('SCHLUSS.WriteRegionState(F);', body)
         self.assertIn('Close(F);\n  Reset(F, 1);\n  Seek(F, FileSize(F));', body)
         self.assertIn('MONITOR.Proc9_2524(F);', body)
@@ -7490,7 +7496,7 @@ class NativeRecoveryTest(unittest.TestCase):
         body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('procedure Proc9_2A19('))
         self.assertIn('FileName: string', body)
         self.assertIn('Assign(F, FileName);\n  Reset(F, 1);\n  BlockRead(F, Header, 6);', body)
-        self.assertIn('STATEIO.Proc0_0C6A(F);', body)
+        self.assertIn('STATEIO.ReadCoreGameState(F);', body)
         self.assertIn('SCHLUSS.ReadRegionState(F);', body)
         self.assertIn('MONITOR.Proc9_25EA(F);', body)
         self.assertIn('SCHIRM.ReadMainWindowState(F, PStateFile9(MAP.P6532)^);', body)
@@ -7656,7 +7662,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(targets, {0x2a08: (0, 0x1ea0), 0x2a0d: (2, 0xf96), 0x2a12: (17, 2)})
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[9]
                     if decl == 'procedure Proc9_2A05;')
-        self.assertIn('STATEIO.Proc0_1EA0;\n  DATEN.Proc2_0F96;\n  ANIM.Proc17_0002;', body)
+        self.assertIn('STATEIO.InitializeGameOptions;\n  DATEN.Proc2_0F96;\n  ANIM.Proc17_0002;', body)
 
 
     def test_house_event_signature_preserves_native_twenty_byte_frame(self) -> None:

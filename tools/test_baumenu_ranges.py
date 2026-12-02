@@ -7,6 +7,7 @@ import unittest
 from pathlib import Path
 
 import decompile
+from native_test_data import flat_data_references, flat_data_source
 from rebrew.compiler.delphi16 import compile_ne
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -17,14 +18,14 @@ TIMEOUT = tomllib.loads((ROOT / "rebrew-project.toml").read_text())["compiler"][
 @unittest.skipUnless(ORIGINAL.is_file() and shutil.which("docker"), "native image and Docker required")
 class BaumenuRangesTest(unittest.TestCase):
     def test_signed_selector_and_existing_backing(self):
-        source = (ROOT / "src/main/BAUMENU.PAS").read_text()
+        source = flat_data_references((ROOT / "src/main/BAUMENU.PAS").read_text())
         start = source.index("procedure Proc3_3904;", source.index("\nimplementation\n"))
         body = source[start:source.index("\nend;", start) + 5]
         start = source.index("function Proc3_394E: ShortInt;", source.index("\nimplementation\n"))
         body += "\n" + source[start:source.index("\nend;", start) + 5]
         work = ROOT / ".scratch/baumenu-ranges-test"
         work.mkdir(parents=True, exist_ok=True)
-        data = (ROOT / "src/main/DATAVAL.PAS").read_text()
+        data = flat_data_source()
         data_names = ("Pair12AA", "PadData1200_00CA")
         # Logical views split a blob into _Lxxxx pieces; the full name is then a var alias over the first piece.
         pieces = [p for name in data_names for p in re.findall(r"^  " + name + r"(?:_L[0-9A-F]{4})?: [^=\n]*= \(.*?\);", data, re.M | re.S)]

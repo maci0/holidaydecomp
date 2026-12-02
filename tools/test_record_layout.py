@@ -69,7 +69,7 @@ def build_probe(root: Path) -> Path:
     work = ROOT / "build" / "record-probe-src"
     work.mkdir(parents=True, exist_ok=True)
     for unit in (root / "src/main").iterdir():
-        if unit.suffix.upper() in {".PAS", ".RES"}:
+        if unit.suffix.upper() in {".PAS", ".RES", ".INC"}:
             shutil.copyfile(unit, work / unit.name)
     source = work / "ProbeFull.DPR"
     source.write_text(probe_source(root), encoding="utf-8")

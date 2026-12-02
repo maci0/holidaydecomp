@@ -7,6 +7,7 @@ import unittest
 from pathlib import Path
 
 import decompile
+from native_test_data import flat_data_references, flat_data_source
 from rebrew.compiler.delphi16 import compile_ne
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -17,7 +18,7 @@ TIMEOUT = tomllib.loads((ROOT / "rebrew-project.toml").read_text())["compiler"][
 @unittest.skipUnless(ORIGINAL.is_file() and shutil.which("docker"), "native image and Docker required")
 class ObjektDispatchTest(unittest.TestCase):
     def test_complete_dispatch_and_operand_bindings(self):
-        source = (ROOT / "src/main/OBJEKT.PAS").read_text()
+        source = flat_data_references((ROOT / "src/main/OBJEKT.PAS").read_text())
         start = source.index("procedure Proc19_109F(", source.index("\nimplementation\n"))
         body = source[start:source.index("\nend;", start) + 5]
         work = ROOT / ".scratch/objekt-dispatch-test"
@@ -55,7 +56,7 @@ class ObjektDispatchTest(unittest.TestCase):
         (work / "MAP.PAS").write_text("unit MAP;interface\ntype TGrid22=array[0..0,0..250]of Byte;PGrid22=^TGrid22;\n" + slot_type
                                       + "\nTSlotArrF17=array[0..0]of TSlotF17;PSlotArrF17=^TSlotArrF17;PLong22=^LongInt;\nvar\n"
                                       + "\n".join(variables) + "\nimplementation\nend.\n")
-        data = (ROOT / "src/main/DATAVAL.PAS").read_text()
+        data = flat_data_source()
         data_names = ("Data0000_004E", "PredPair", "Data3600", "Data3A00", "Data3C00")
         # Logical views split a blob into _Lxxxx pieces; the full name is then a var alias over the first piece.
         constants = [p for name in data_names for p in re.findall(r"^  " + name + r"(?:_L[0-9A-F]{4})?: [^=\n]*= \(.*?\);", data, re.M | re.S)]

@@ -17,6 +17,7 @@ segments.
 from __future__ import annotations
 
 import argparse
+import re
 import sys
 import struct
 from pathlib import Path
@@ -903,7 +904,7 @@ SPLITS = {
 }
 
 
-def unit_source(image) -> tuple[str, int]:
+def _data_layout(image):
     found = chunks(image)
     decls: list[str] = []
     aliases: list[str] = []
@@ -1053,23 +1054,194 @@ def unit_source(image) -> tuple[str, int]:
         "{ Compiler calibration entry; not called by the program. }\n"
         "procedure LoadData;\nvar\n  b: Byte;\nbegin\n" + "\n".join(refs) + "\nend;\n\nend.\n"
     )
+    return text, total, owners, decls, aliases
+
+
+def unit_source(image) -> tuple[str, int]:
+    """Flat calibration fixture; the program uses distributed_data instead."""
+    text, total, *_ = _data_layout(image)
     return text, total
 
 
+# Compilation dependencies preserve both native code packing and data fixup chains.
+DATA_UNIT_ORDER = (
+    'STATEIO', 'BACKGROU', 'DUMMY', 'ABRECHNE', 'DATEN', 'BAUMENU',
+    'SCHIRM', 'ENDE', 'AUKTION', 'SABOTAGE', 'GFX', 'INFOBOXU', 'DATMENU',
+    'KOMPASS', 'MONITOR', 'DARSTELL', 'START', 'LADEN', 'OPTIONEN',
+    'HIGHSCOR', 'SCHLUSS', 'GELDMENU', 'SEG15', 'UBERMENU', 'CREDIT',
+    'WASNUN', 'PAUSE', 'HELP', 'ANIM', 'EREIGN', 'OBJEKT', 'SOUND',
+    'BAUEN', 'MAP', 'UEMAP2', 'SEG24',
+)
+
+
+def distributed_data(image):
+    """Allocate each native data interval once, beside its control definitions."""
+    flat, total, owners, declarations, aliases = _data_layout(image)
+    intervals = []
+    for address, (parent, _) in sorted(COMPILER_CONTROL_TYPES.items()):
+        unit = parent.split('.')[0]
+        if not intervals or intervals[-1][1] != unit:
+            intervals.append((address, unit))
+    assert len(intervals) == len({unit for _, unit in intervals})
+    intervals[0] = (GAME_DATA_START, intervals[0][1])
+    blocks = {unit: [] for _, unit in intervals}
+    mapping = {}
+    compatibility_types = []
+    compatibility_owners = []
+    assert len(owners) == len(declarations)
+    for (address, size, name), declaration in zip(owners, declarations):
+        unit = next(unit for start, unit in reversed(intervals) if start <= address)
+        stop = next((start for start, _ in intervals if start > address), GAME_DATA_END)
+        assert address + size <= stop, (name, address, size, stop)
+        if address in COMPILER_CONTROL_TYPES:
+            parent, control = COMPILER_CONTROL_TYPES[address]
+            assert unit == parent.split('.')[0]
+            declaration = declaration.replace('object(' + unit + '.', 'object(')
+            for typename in (control, 'P' + control[1:]):
+                mapping[typename] = unit
+                compatibility_types.append(f'  {typename} = {unit}.{typename};')
+        blocks[unit].append(declaration)
+        mapping[name] = unit
+        typename = ('packed record end' if address in COMPILER_CONTROL_TYPES
+                    else f'array[0..{size - 1}] of Byte')
+        compatibility_owners.append(f'  {name}: {typename} absolute {unit}.{name};')
+    support = flat[flat.index('type\n'):flat.index('\nconst\n')]
+    support_names = re.findall(r'^  (\w+)\s*=', support, re.M)
+    assert support_names
+    for typename in support_names:
+        mapping[typename] = 'SEG24'
+    unit_aliases = {}
+    dependencies = {}
+    for line in aliases:
+        if line.lstrip().startswith('{'):
+            continue
+        match = re.fullmatch(r'\s*(\w+): (.+) absolute (\w+);', line)
+        assert match, line
+        name, typename, backing = match.groups()
+        type_units = re.findall(r'\b([A-Za-z_]\w*)\.', typename)
+        assert len(set(type_units)) <= 1, line
+        unit = type_units[0].upper() if type_units else mapping[backing]
+        assert name not in mapping, name
+        mapping[name] = unit
+        for support_name in support_names:
+            typename = re.sub(r'\b' + support_name + r'\b',
+                              support_name if unit == 'SEG24' else 'SEG24.' + support_name,
+                              typename)
+        typename = typename.replace(unit + '.', '')
+        target = backing if mapping[backing] == unit else mapping[backing] + '.' + backing
+        unit_aliases.setdefault(unit, []).append((name, f'  {name}: {typename} absolute {target};'))
+        dependencies.setdefault(unit, set()).update(
+            u.upper() for u in re.findall(r'\b([A-Za-z_]\w*)\.', typename + ' ' + target)
+            if u.upper() != unit)
+    start = flat.index('\ntype\n')
+    stop = flat.index('\nvar\n', start)
+    compatibility = ('unit DataVal;\n{ Zero-storage compatibility views; allocations live in owner data includes. }\n\n'
+                     + flat[flat.index('interface\n'):start] + '\ntype\n'
+                     + '\n'.join(f'  {name} = SEG24.{name};' for name in support_names)
+                     + '\n' + '\n'.join(compatibility_types) + '\nvar\n'
+                     + '\n'.join(compatibility_owners) + '\n' + flat[stop + len('\nvar\n'):])
+    return blocks, mapping, support, unit_aliases, dependencies, compatibility, total
+
+
+def distribute_sources(files: dict[str, str], image, wrap_uses) -> None:
+    """Use owning declarations directly so DCC emits the native relocation chains."""
+    blocks, mapping, support, aliases, dependencies, _, _ = distributed_data(image)
+    for unit in set(blocks) | set(aliases) | {'SEG24'}:
+        filename = unit + '.PAS'
+        source = files[filename]
+        assert source.count('\nimplementation\n') == 1, filename
+        files[filename] = source.replace('\nimplementation\n',
+                                         f'\n{{$I {unit}.INC}}\n\nimplementation\n')
+    for filename, source in list(files.items()):
+        unit = Path(filename).stem.upper()
+        split = source.find('\nimplementation\n')
+        split = len(source) if split < 0 else split
+        parts = [source[:split], source[split:]]
+        needed = [set(dependencies.get(unit, set())), set()]
+        for index, text in enumerate(parts):
+            def replace_reference(match):
+                name = match[1]
+                assert name in mapping, (filename, name)
+                owner = mapping[name]
+                if owner == unit:
+                    return name
+                needed[index].add(owner)
+                return owner + '.' + name
+            parts[index] = re.sub(r'\bDataVal\.(\w+)', replace_reference, text, flags=re.I)
+        imported = set()
+        for index, text in enumerate(parts):
+            match = re.search(r'^uses\s+.*?;', text, re.M | re.S | re.I)
+            names = [name.strip() for name in match[0][5:-1].replace('\n', ' ').split(',')] if match else []
+            names = [name for name in names if name.upper() != 'DATAVAL' and name.upper() not in imported]
+            names.extend(sorted(needed[index] - {name.upper() for name in names} - imported - {unit}))
+            block = wrap_uses(names) if names else ''
+            if match:
+                parts[index] = text[:match.start()] + block + text[match.end():]
+            elif names:
+                assert index == 1, (filename, names)
+                parts[index] = text.replace('\nimplementation\n', '\nimplementation\n\n' + block + '\n', 1)
+            imported.update(name.upper() for name in names)
+        files[filename] = ''.join(parts)
+    rank = {unit: index for index, unit in enumerate(DATA_UNIT_ORDER)}
+    for current, following in zip(DATA_UNIT_ORDER, DATA_UNIT_ORDER[1:]):
+        filename = current + '.PAS'
+        interface, implementation = files[filename].split('\nimplementation\n', 1)
+        front = re.search(r'^uses\s+.*?;', interface, re.M | re.S | re.I)
+        imported = {name.strip().upper() for name in front[0][5:-1].replace('\n', ' ').split(',')} if front else set()
+        match = re.search(r'^uses\s+.*?;', implementation, re.M | re.S | re.I)
+        names = [name.strip() for name in match[0][5:-1].replace('\n', ' ').split(',')] if match else []
+        names = [name for name in names if name.upper() not in imported]
+        if following not in imported and following not in {name.upper() for name in names}:
+            names.append(following)
+        external = [name for name in names if name.upper() not in rank]
+        local = sorted((name for name in names if name.upper() in rank), key=lambda name: rank[name.upper()])
+        block = wrap_uses([*external, *local])
+        if match:
+            implementation = implementation[:match.start()] + block + implementation[match.end():]
+        else:
+            implementation = '\n' + block + '\n' + implementation
+        files[filename] = interface + '\nimplementation\n' + implementation
+    program = files['HOLIDAY.DPR']
+    match = re.search(r'^uses\s+.*?;', program, re.M | re.S)
+    assert match
+    files['HOLIDAY.DPR'] = (program[:match.start()] + wrap_uses(['Forms', 'WinProcs', *DATA_UNIT_ORDER])
+                            + program[match.end():])
+
+
+def data_includes(blocks, support, aliases) -> dict[str, str]:
+    """Extracted bytes stay local, included by their tracked allocation owners."""
+    includes = {}
+    for unit in sorted(set(blocks) | set(aliases) | {'SEG24'}):
+        text = '{ Local generated data; do not commit. }\n'
+        if unit in blocks:
+            text += '\nconst\n  ' + '\n  '.join(blocks[unit]).removesuffix('\nconst') + '\n'
+        if unit == 'SEG24':
+            text += '\n' + support + '\n'
+        views = [declaration for _, declaration in aliases.get(unit, [])]
+        if views:
+            text += '\nvar\n' + '\n'.join(views) + '\n'
+        includes[unit + '.INC'] = text
+    return includes
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Generate src/main/DATAVAL.PAS")
+    parser = argparse.ArgumentParser(description="Generate local game data includes and DATAVAL.PAS")
     parser.add_argument("--check", action="store_true", help="compare instead of writing")
     args = parser.parse_args()
-    source, total = unit_source(decompile.Image(decompile.ORIGINAL))
-    current = UNIT.read_text(encoding="cp1252") if UNIT.is_file() else ""
-    if args.check:
-        if current != source:
-            print("src/main/DATAVAL.PAS is stale; run python3 tools/gen_data.py")
-            return 1
-        print("src/main/DATAVAL.PAS is current")
-        return 0
-    UNIT.write_text(source, encoding="cp1252")
-    print(f"wrote {UNIT.relative_to(ROOT)}: {source.count('procedure Data')} chunks, {total} bytes")
+    blocks, _, support, aliases, _, source, total = distributed_data(decompile.Image(decompile.ORIGINAL))
+    outputs = {'DATAVAL.PAS': source, **data_includes(blocks, support, aliases)}
+    stale = []
+    for name, source in outputs.items():
+        path = UNIT.parent / name
+        if path.is_file() and path.read_text(encoding="cp1252") == source:
+            continue
+        stale.append(name)
+        if not args.check:
+            path.write_text(source, encoding="cp1252")
+    if args.check and stale:
+        print('stale local data: ' + ', '.join(stale))
+        return 1
+    print(f"{'checked' if args.check else 'wrote'} {len(outputs)} local data files, {total} bytes")
     return 0
 
 

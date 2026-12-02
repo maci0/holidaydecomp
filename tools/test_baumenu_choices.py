@@ -7,6 +7,7 @@ import unittest
 from pathlib import Path
 
 import decompile
+from native_test_data import flat_data_references, flat_data_source
 from rebrew.compiler.delphi16 import compile_ne
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -17,7 +18,7 @@ TIMEOUT = tomllib.loads((ROOT / "rebrew-project.toml").read_text())["compiler"][
 @unittest.skipUnless(ORIGINAL.is_file() and shutil.which("docker"), "native image and Docker required")
 class BaumenuChoicesTest(unittest.TestCase):
     def test_complete_insert_and_mode_map(self):
-        source = (ROOT / "src/main/BAUMENU.PAS").read_text()
+        source = flat_data_references((ROOT / "src/main/BAUMENU.PAS").read_text())
         types = source[source.index("\ntype\n") + 1:source.index("function Proc3_015F(")]
         declaration = next(line for line in source.splitlines() if line.startswith("procedure Proc3_23F8("))
         start = source.index("procedure Proc3_23F8;", source.index("\nimplementation\n"))
@@ -31,7 +32,7 @@ class BaumenuChoicesTest(unittest.TestCase):
                                           + declaration + "\n" + remove_decl + "\nprocedure Inspect(var A,B,C,D,E);\nvar ProbeObj:TBuildHit3;\n"
                                           "implementation\nuses MAP,DataVal;\nprocedure Inspect(var A,B,C,D,E);begin end;\n"
                                           + body + "\n" + remove + "\nend.\n")
-        data = (ROOT / "src/main/DATAVAL.PAS").read_text()
+        data = flat_data_source()
         constant = re.search(r"^  Pair00A4:.*?\);", data, re.M | re.S)[0]
         (work / "DATAVAL.PAS").write_text("unit DataVal;interface\nconst\n" + constant + "\nimplementation\nend.\n")
         maps = (ROOT / "src/main/MAP.PAS").read_text()

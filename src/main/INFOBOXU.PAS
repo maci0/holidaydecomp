@@ -261,8 +261,7 @@ type
 
 implementation
 
-uses KOMPASS, SCHIRM, ENDE, GFX, MONITOR, SCHLUSS, SEG15, UBERMENU, SOUND, MAP, DataVal, WinProcs,
-  WinTypes;
+uses WinProcs, WinTypes, SCHIRM, ENDE, GFX, DATMENU, MONITOR, SCHLUSS, SEG15, UBERMENU, SOUND, MAP;
 
 procedure Far17E1(A0: Word; var A1);
 begin
@@ -325,7 +324,7 @@ begin
           59..94: Text := A1.Labels^[9];
         end;
     2: ;
-    3: Text := POwnerNames7(@DataVal.Buf0902)^ [G5514^[PInfoPoint7(@A1.PackedMapPoint)^.Lo,
+    3: Text := POwnerNames7(@DATEN.Buf0902)^ [G5514^[PInfoPoint7(@A1.PackedMapPoint)^.Lo,
       PInfoPoint7(@A1.PackedMapPoint)^.Hi]];
     4: Text := GFX.FormatScaledInteger(A1.Money);
     5: Text := GFX.FormatScaledInteger(PCosts7(G736E)^[A1.Kind].Price);
@@ -784,7 +783,7 @@ begin
       else
       begin
         { shortcut: unchecked rule/mode views retain native indexing until extents are recovered. }
-        View.Mode := PModeBytes7(@DataVal.Data1600[$17D])^[PInfoBoxKindRules(G7372)^[View.Kind].ClassId];
+        View.Mode := PModeBytes7(@SCHIRM.Data1600[$17D])^[PInfoBoxKindRules(G7372)^[View.Kind].ClassId];
         if View.Kind <> $1F then
         begin
           Proc15_17A0(View.Y, View.X, View.DetailKind,
@@ -1075,7 +1074,7 @@ begin
       end;
     1:
       begin
-        if DataVal.ClassCategories[PRules7(G7372)^[View.Node.Ptr^.Kind].Category] = 0 then
+        if DATEN.ClassCategories[PRules7(G7372)^[View.Node.Ptr^.Kind].Category] = 0 then
           with View.Node.Ptr^ do ValueA := DATEN.Proc2_1E05(ValueA)
         else
           with View.Node.Ptr^ do ValueB := DATEN.Proc2_1C86(ValueB);
@@ -1083,7 +1082,7 @@ begin
       end;
     2:
       begin
-        if DataVal.ClassCategories[PRules7(G7372)^[View.Node.Ptr^.Kind].Category] = 0 then
+        if DATEN.ClassCategories[PRules7(G7372)^[View.Node.Ptr^.Kind].Category] = 0 then
           with View.Node.Ptr^ do ValueA := DATEN.Proc2_1D62(ValueA)
         else
           with View.Node.Ptr^ do

@@ -65,9 +65,9 @@ const ShutdownObjectCount = 9;
 
 implementation
 
-uses DUMMY, STATEIO, DATEN, BAUMENU, SCHIRM, ENDE, AUKTION, SABOTAGE, GFX, INFOBOXU, KOMPASS,
-  LADEN, DATMENU, HIGHSCOR, WASNUN, PAUSE, HELP, MONITOR, DARSTELL, START, SCHLUSS, GELDMENU,
-  SEG15, UBERMENU, SOUND, BAUEN, MAP, UEMAP2, DataVal;
+uses STATEIO, DUMMY, DATEN, BAUMENU, SCHIRM, ENDE, AUKTION, SABOTAGE, GFX, INFOBOXU, DATMENU,
+  KOMPASS, MONITOR, DARSTELL, START, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, SEG15, UBERMENU, WASNUN,
+  PAUSE, HELP, SOUND, BAUEN, MAP, UEMAP2, SEG24;
 
 
 
@@ -97,21 +97,21 @@ end;
 { ADDRESS: MAIN 0x00002241 }
 procedure THintergrund.AppOnActivate;
 begin
-  if DataVal.D00A0 <> 0 then
+  if DATEN.D00A0 <> 0 then
     DATEN.Proc2_2A5A;
 end;
 
 { ADDRESS: MAIN 0x00002254 }
 procedure THintergrund.FormShow;
 begin
-  if DataVal.D1320 <> 0 then
+  if DATEN.D1320 <> 0 then
   begin
     FilmPanel.Hide;
     backgroundimage.Hide;
     Timer1.Interval := 1;
     Timer1.Tag := 100;
     Timer1.Enabled := True;
-    DataVal.D1320 := 0;
+    DATEN.D1320 := 0;
   end;
 end;
 
@@ -122,7 +122,7 @@ type
  TPath2=string[144];PPath2=^TPath2;
  TStartInit2=START.TRecP;PStartInit2=^TStartInit2;
  TCopy8=packed record Bytes:array[0..7]of Byte;end;PCopy8=^TCopy8;
- TOptionWords2=DataVal.TOptionWords;
+ TOptionWords2=SEG24.TOptionWords;
  TStartOptions2=packed record
   Pad:array[0..$3474]of Byte;Name:string[255];
   Gap:array[0..$2D]of Byte;Options:TOptionWords2;
@@ -276,8 +276,8 @@ begin
    if UnrecoveredState[1]<>0 then
    begin
     PString2(@MAP.Pad634E[8])^:=PStartOptions2(PPointer2(@MAP.Pad66CA)^)^.Name;
-    PCopy8(@MAP.Pad634E)^:=PCopy8(@DataVal.D0074)^;
-    DataVal.D1330:=PStartOptions2(PPointer2(@MAP.Pad66CA)^)^.Options;
+    PCopy8(@MAP.Pad634E)^:=PCopy8(@DATEN.D0074)^;
+    DATEN.D1330:=PStartOptions2(PPointer2(@MAP.Pad66CA)^)^.Options;
    end;
    TObject(PPointer2(@MAP.Pad66CA)^).Free;
    Timer1.Tag:=1111;
@@ -368,7 +368,7 @@ begin
     WASNUN.Proc8_376E(100,@DATMENU.TRec8(MAP.G71F2[15]^));
     DATEN.Proc2_26EA;
     WASNUN.Proc8_376E(100,@DATMENU.TRec8(MAP.G71F2[15]^));
-    MONITOR.Proc9_2A19(PPath2(@MAP.TileAnchorA[$2C])^+DataVal.SelectedMapFileName);
+    MONITOR.Proc9_2A19(PPath2(@MAP.TileAnchorA[$2C])^+DATEN.SelectedMapFileName);
     DATEN.Proc2_2820;
    end;
    if UnrecoveredState[1]<>0 then
@@ -376,7 +376,7 @@ begin
     WASNUN.Proc8_3748(0,@DATMENU.TRec8(MAP.G71F2[15]^));
     WASNUN.Proc8_376E(100,@DATMENU.TRec8(MAP.G71F2[15]^));
     DATEN.Proc2_26EA;
-    case ShortInt(DataVal.D0054[$1A])of
+    case ShortInt(DATEN.D0054[$1A])of
      1:MONITOR.Proc9_2A19(PPath2(@MAP.TileAnchorA[$BE])^+'Geld.his');
      2:MONITOR.Proc9_2A19(PPath2(@MAP.TileAnchorA[$BE])^+'Urlauber.his');
      3:MONITOR.Proc9_2A19(PPath2(@MAP.TileAnchorA[$BE])^+'Koenig.his');
@@ -384,67 +384,67 @@ begin
      5:MONITOR.Proc9_2A19(PPath2(@MAP.TileAnchorA[$BE])^+'Surfer.his');
      6:MONITOR.Proc9_2A19(PPath2(@MAP.TileAnchorA[$BE])^+'Oeko.his');
     end;
-    DataVal.D0902[1]:=PString2(@MAP.Pad634E[8])^;
-    PCopy8(@DataVal.D0074)^:=PCopy8(@MAP.Pad634E)^;
-    DataVal.D008C:=DataVal.D1330.W0;
-    case DataVal.D008C of
+    DATEN.D0902[1]:=PString2(@MAP.Pad634E[8])^;
+    PCopy8(@DATEN.D0074)^:=PCopy8(@MAP.Pad634E)^;
+    DATEN.D008C:=DATEN.D1330.W0;
+    case DATEN.D008C of
      0:begin
       PLong2(@MAP.Pad64C2[$C])^:=PLong2(@MAP.Pad64C2[$C])^*2;
       PLong2(@MAP.Pad64C2[$14])^:=PLong2(@MAP.Pad64C2[$C])^ div 2;
-      DataVal.D0054[$11]:=0;
-      DataVal.D133C:=1;
+      DATEN.D0054[$11]:=0;
+      DATEN.D133C:=1;
      end;
      1:begin
       PLong2(@MAP.Pad64C2[$C])^:=PLong2(@MAP.Pad64C2[$C])^;
       PLong2(@MAP.Pad64C2[$14])^:=PLong2(@MAP.Pad64C2[$C])^ div 2;
-      DataVal.D0054[$11]:=1;
-      DataVal.D133C:=0;
+      DATEN.D0054[$11]:=1;
+      DATEN.D133C:=0;
      end;
      2:begin
       PLong2(@MAP.Pad64C2[$C])^:=PLong2(@MAP.Pad64C2[$C])^ div 2;
       PLong2(@MAP.Pad64C2[$14])^:=PLong2(@MAP.Pad64C2[$C])^ div 2;
-      DataVal.D0054[$11]:=1;
-      DataVal.D133C:=0;
+      DATEN.D0054[$11]:=1;
+      DATEN.D133C:=0;
      end;
     end;
     PLong2(@MAP.Pad64C2[$10])^:=6;
     PLong2(@MAP.Pad6F30)^:=PLong2(@MAP.Pad64C2[$14])^;
     SEG15.Proc15_0466(PLong2(@MAP.Pad64C2[$14])^,1);
-    case ShortInt(DataVal.D0054[$1A])of
+    case ShortInt(DATEN.D0054[$1A])of
      1:begin
-      DataVal.D1478[0]:=1;
+      DATEN.D1478[0]:=1;
       DATEN.Proc2_36F8(PPath2(@MAP.G4DE2)^+'ereign1.dat');
       Proc0_21A0;
      end;
      2:begin
-      DataVal.D1478[0]:=3;
+      DATEN.D1478[0]:=3;
       DATEN.Proc2_36F8(PPath2(@MAP.G4DE2)^+'ereign2.dat');
      end;
      3:begin
-      DataVal.D1478[0]:=7;
+      DATEN.D1478[0]:=7;
       DATEN.Proc2_36F8(PPath2(@MAP.G4DE2)^+'ereign3.dat');
      end;
      4:begin
-      DataVal.D1478[0]:=2;
+      DATEN.D1478[0]:=2;
       DATEN.Proc2_36F8(PPath2(@MAP.G4DE2)^+'ereign4.dat');
       Proc0_21A0;
      end;
      5:begin
-      DataVal.D1478[0]:=3;
+      DATEN.D1478[0]:=3;
       DATEN.Proc2_36F8(PPath2(@MAP.G4DE2)^+'ereign5.dat');
      end;
      6:begin
-      DataVal.D1478[0]:=0;
+      DATEN.D1478[0]:=0;
       DATEN.Proc2_36F8(PPath2(@MAP.G4DE2)^+'ereign6.dat');
       Proc0_21A0;
      end;
     end;
-    DataVal.D1478[1]:=DataVal.D1478[0]+1;
-    for I:=1 to DataVal.D1478[1] do PPlayerFlags2(MAP.G6F24)^.Disabled[I]:=0;
-    for I:=DataVal.D1478[1]+1 to 8 do PPlayerFlags2(MAP.G6F24)^.Disabled[I]:=1;
+    DATEN.D1478[1]:=DATEN.D1478[0]+1;
+    for I:=1 to DATEN.D1478[1] do PPlayerFlags2(MAP.G6F24)^.Disabled[I]:=0;
+    for I:=DATEN.D1478[1]+1 to 8 do PPlayerFlags2(MAP.G6F24)^.Disabled[I]:=1;
     GELDMENU.ClearFinanceAccountValues(@GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
-    DataVal.D0054[$12]:=1;
-    DataVal.D0054[$7]:=1;
+    DATEN.D0054[$12]:=1;
+    DATEN.D0054[$7]:=1;
     BAUEN.Proc21_0002;
     DATEN.Proc2_2820;
    end;

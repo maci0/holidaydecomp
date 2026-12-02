@@ -8,7 +8,7 @@ unit SOUND;
 {$F+}
 interface
 
-uses SysUtils, MMSystem, DataVal;
+uses SysUtils, MMSystem, CREDIT;
 
 type
   TRec20Slot = packed record
@@ -47,12 +47,12 @@ type
   PFlags20 = ^TFlags20;
   TDelay20 = array[0..42] of Word;
   PDelay20 = ^TDelay20;
-  TPlay20 = packed record
-    W0, W2, W4: Word;
-    L6: LongInt;
-    W10: Word;
+  TWaveMixPlayParams = packed record
+    Size, MixSession, Channel: Word;
+    Wave: LongInt;
+    NotifyWindow: Word;
     Flags: LongInt;
-    W16: Word;
+    Loops: Word;
   end;
   PLong20 = ^LongInt;
   TWaveState20 = packed record
@@ -87,8 +87,8 @@ procedure Proc20_0F6C;
 procedure Proc20_0FEC;
 procedure Proc20_117E;
 procedure Proc20_1F65(Actor: Byte; Kind: ShortInt; Y, X: Integer);
-procedure Proc20_232F(var F: File);
-procedure Proc20_23C9(var F: File);
+procedure WriteSoundEventState(var StateFile: File);
+procedure ReadSoundEventState(var StateFile: File);
 procedure SetWaveOutputVolume(A0: LongInt);
 procedure Proc20_24BC(A0, A1: Word);
 procedure Proc20_2518;
@@ -101,34 +101,34 @@ procedure ReadStateHook(var StateFile: file);
 procedure ResetGlobals20;
 procedure SoundTarget20(A, B, C: Word);
 var
-  W3DCE: Word absolute DataVal.Cell3DCE;
-  Pad3E24: array[0..41] of Byte absolute DataVal.Cell3E24;
+  W3DCE: Word absolute CREDIT.Cell3DCE;
+  Pad3E24: array[0..41] of Byte absolute CREDIT.Cell3E24;
 
 implementation
 
-uses BAUEN, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUMENU, SCHIRM, ENDE, GFX, MONITOR, DARSTELL,
-  SCHLUSS, GELDMENU, SEG15, ANIM, UEMAP2, MAP, WinProcs;
+uses WinProcs, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUMENU, SCHIRM, ENDE, GFX, MONITOR, DARSTELL,
+  SCHLUSS, GELDMENU, SEG15, ANIM, BAUEN, MAP, UEMAP2;
 
 { Native WAVEMIX imports; function names are descriptive. }
 function WaveMixActivate(Session, Active: Word): Word; far;
   external 'WAVEMIX' index 4;
-function WaveMixPlay(var P: TPlay20): Word; far;
+function WaveMixPlay(var P: TWaveMixPlayParams): Word; far;
   external 'WAVEMIX' index 7;
 function WaveMixFree(Session: Word; Wave: LongInt): Word; far;
   external 'WAVEMIX' index 10;
 function WaveMixClose(Session: Word): Word; far;
   external 'WAVEMIX' index 11;
-function WaveMix8(A, B, C, D: Word): Word; far;
+function WaveMixFlushChannel(A, B, C, D: Word): Word; far;
   external 'WAVEMIX' index 8;
-function WaveMix9(A, B, C, D: Word): Word; far;
+function WaveMixCloseChannel(A, B, C, D: Word): Word; far;
   external 'WAVEMIX' index 9;
-function WaveMix14(Info: Pointer): Word; far;
+function WaveMixGetInfo(Info: Pointer): Word; far;
   external 'WAVEMIX' index 14;
-function WaveMix15(Config: Pointer): Word; far;
+function WaveMixConfigureInit(Config: Pointer): Word; far;
   external 'WAVEMIX' index 15;
-function WaveMix5(Session: Word; Name: PChar; A, B, C: Word): LongInt; far;
+function WaveMixOpenWave(Session: Word; Name: PChar; A, B, C: Word): LongInt; far;
   external 'WAVEMIX' index 5;
-function WaveMix6(A, B, C, D: Word): Word; far;
+function WaveMixOpenChannel(A, B, C, D: Word): Word; far;
   external 'WAVEMIX' index 6;
 
 function Equal20(A, B: TFar4_20): Boolean;
@@ -219,7 +219,7 @@ begin
     for J := Byte(Y) to Byte(PShapes20(Sel10Board)^[Kind].Height + Y - 1) do
       MapTileMid^[I, J] := Kind;
   Node^.Kind := Kind;
-  if Kind in DataVal.Set1418 then
+  if Kind in DATEN.Set1418 then
   begin
     with Node^ do
     begin
@@ -228,7 +228,7 @@ begin
       Percent := Amount * 100 div PRules20(G7372)^[Kind].Capacity;
     end;
   end
-  else if Kind in DataVal.Set1438 then
+  else if Kind in DATEN.Set1438 then
   begin
     with Node^ do
     begin
@@ -417,7 +417,7 @@ begin
   end;
   OutCoord := Coord;
   LastCoord := OutCoord;
-  G7054 := DataVal.Pair0070[2];
+  G7054 := DATEN.Pair0070[2];
   L7050 := ABRECHNE.Proc1_0B0B(1) div 100;
   GFX.ScaleCoarseMapDiamondAndRedraw(OutCoord.X, OutCoord.Y, 50, 30, 0);
 end;
@@ -451,11 +451,11 @@ var
   SavedFlag: Byte;
   Coord: Pointer absolute I;
 begin
-  SavedFlag := DataVal.Pair0060[1];
-  DataVal.Pair0060[1] := 0;
+  SavedFlag := DATEN.Pair0060[1];
+  DATEN.Pair0060[1] := 0;
   for I := 0 to 250 do
     for J := 0 to 250 do
-      if (not (MapTileMid^[I, J] in DataVal.Set1358) or
+      if (not (MapTileMid^[I, J] in DATEN.Set1358) or
         ((MapTileA^[I, J] >= 10) and (MapTileA^[I, J] <= 58))) and
         (G5514^[I, J] = Actor) then
       begin
@@ -469,7 +469,7 @@ begin
               MapTile2^[I, J] := $FF;
             end;
       end;
-  DataVal.Pair0060[1] := SavedFlag;
+  DATEN.Pair0060[1] := SavedFlag;
 end;
 
 { ADDRESS: MAIN 0x00140b49 }
@@ -479,11 +479,11 @@ var
   Coord: Pointer absolute I;
   L7050: LongInt absolute MAP.G7050;
 begin
-  G7054 := DataVal.Pair0070[2];
+  G7054 := DATEN.Pair0070[2];
   L7050 := 0;
   for I := 0 to 250 do
     for J := 0 to 250 do
-      if not (MapTileMid^[I, J] in DataVal.Set1358) then
+      if not (MapTileMid^[I, J] in DATEN.Set1358) then
       begin
         if GFX.GetMinCellHeight(I, J) <= 1 then
         begin
@@ -521,7 +521,7 @@ var
   L7050: LongInt absolute G7050;
 begin
   L7050 := 0;
-  G7054 := DataVal.Pair0070[2];
+  G7054 := DATEN.Pair0070[2];
 end;
 
 { ADDRESS: MAIN 0x00140d1c }
@@ -978,7 +978,7 @@ begin
   else
     case Kind of
       0:
-        if not (MapTileMid^[X, Y] in DataVal.Set1358) then
+        if not (MapTileMid^[X, Y] in DATEN.Set1358) then
         begin
           I := 0;
           while I <= 5 do
@@ -999,28 +999,28 @@ begin
           Proc20_1D5E(Actor, Kind, Y, X, 120)
         else GFX.ShowStatusMessage(26);
       1:
-        if not (MapTileMid^[X, Y] in DataVal.Set1358) then
+        if not (MapTileMid^[X, Y] in DATEN.Set1358) then
         begin
           GFX.NormalizeMapPoint(MAP.PLong22(@X)^, Coord);
           Proc20_1D5E(Actor, Kind, Coord.Y, Coord.X, 10);
         end
         else GFX.ShowStatusMessage(26);
       2:
-        if not (MapTileMid^[X, Y] in DataVal.Set1358) then
+        if not (MapTileMid^[X, Y] in DATEN.Set1358) then
         begin
           GFX.NormalizeMapPoint(MAP.PLong22(@X)^, Coord);
           Proc20_1D5E(Actor, Kind, Coord.Y, Coord.X, 90);
         end
         else GFX.ShowStatusMessage(26);
       4:
-        if not (MapTileMid^[X, Y] in DataVal.Set1358) then
+        if not (MapTileMid^[X, Y] in DATEN.Set1358) then
         begin
           GFX.NormalizeMapPoint(MAP.PLong22(@X)^, Coord);
           Proc20_1D5E(Actor, Kind, Coord.Y, Coord.X, 90);
         end
         else GFX.ShowStatusMessage(26);
       5:
-        if not (MapTileMid^[X, Y] in DataVal.Set1358) then
+        if not (MapTileMid^[X, Y] in DATEN.Set1358) then
         begin
           if PRequestRules20(G7372)^[MapTileMid^[X, Y]].WA = 9 then
           begin
@@ -1035,7 +1035,7 @@ begin
           Proc20_1D5E(Actor, Kind, Y, X, 10)
         else GFX.ShowStatusMessage(26);
       7:
-        if not (MapTileMid^[X, Y] in DataVal.Set1358) then
+        if not (MapTileMid^[X, Y] in DATEN.Set1358) then
           Proc20_1D5E(Actor, Kind, Y, X, 10)
         else GFX.ShowStatusMessage(26);
       8:
@@ -1046,37 +1046,37 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0014232f }
-procedure Proc20_232F(var F: File);
+procedure WriteSoundEventState(var StateFile: File);
 {$I-}
 var
   Padding: array[0..349] of Byte;
   Buffer5: Pointer absolute MAP.G705A;
   Buffer3: Pointer absolute MAP.G705E;
 begin
-  BlockWrite(F, Buffer5^, $32);
+  BlockWrite(StateFile, Buffer5^, $32);
   FillChar(Padding, SizeOf(Padding), 0);
-  BlockWrite(F, Padding, SizeOf(Padding));
-  BlockWrite(F, G7050, 4);
-  BlockWrite(F, G7054, 1);
-  BlockWrite(F, G7056, 4);
-  BlockWrite(F, Buffer3^, $18);
+  BlockWrite(StateFile, Padding, SizeOf(Padding));
+  BlockWrite(StateFile, G7050, 4);
+  BlockWrite(StateFile, G7054, 1);
+  BlockWrite(StateFile, G7056, 4);
+  BlockWrite(StateFile, Buffer3^, $18);
 end;
 {$I+}
 
 { ADDRESS: MAIN 0x001423c9 }
-procedure Proc20_23C9(var F: File);
+procedure ReadSoundEventState(var StateFile: File);
 {$I-}
 var
   Padding: array[0..349] of Byte;
   Buffer5: Pointer absolute MAP.G705A;
   Buffer3: Pointer absolute MAP.G705E;
 begin
-  BlockRead(F, Buffer5^, $32);
-  BlockRead(F, Padding, SizeOf(Padding));
-  BlockRead(F, G7050, 4);
-  BlockRead(F, G7054, 1);
-  BlockRead(F, G7056, 4);
-  BlockRead(F, Buffer3^, $18);
+  BlockRead(StateFile, Buffer5^, $32);
+  BlockRead(StateFile, Padding, SizeOf(Padding));
+  BlockRead(StateFile, G7050, 4);
+  BlockRead(StateFile, G7054, 1);
+  BlockRead(StateFile, G7056, 4);
+  BlockRead(StateFile, Buffer3^, $18);
 end;
 {$I+}
 
@@ -1084,7 +1084,7 @@ end;
 procedure SetWaveOutputVolume;
 var R: Word;
 begin
-  if DataVal.Pair0060[2] <> 0 then
+  if DATEN.Pair0060[2] <> 0 then
   begin
     MAP.P6334 := A0;
     PWaveState20(@MAP.TileAnchorB)^.StereoVolume :=
@@ -1098,7 +1098,7 @@ procedure Proc20_24BC;
 var R: Word;
     X: LongInt;
 begin
-  if DataVal.Pair0060[2] <> 0 then
+  if DATEN.Pair0060[2] <> 0 then
   begin
     PWaveState20(@MAP.TileAnchorB)^.StereoVolume :=
       MAP.L6338 * $28F + (MAP.L6338 * $28F) * $10000;
@@ -1109,9 +1109,9 @@ end;
 { ADDRESS: MAIN 0x00142518 }
 procedure Proc20_2518;
 begin
-  if (DataVal.Pair0060[2] <> 0) and PWaveState20(@MAP.TileAnchorB)^.Active then
+  if (DATEN.Pair0060[2] <> 0) and PWaveState20(@MAP.TileAnchorB)^.Active then
   begin
-    WaveMix8(PWaveState20(@MAP.TileAnchorB)^.MixSession, 0, 0, 1);
+    WaveMixFlushChannel(PWaveState20(@MAP.TileAnchorB)^.MixSession, 0, 0, 1);
     PWaveState20(@MAP.TileAnchorB)^.Active :=
       WaveMixActivate(PWaveState20(@MAP.TileAnchorB)^.MixSession, 0) <> 0;
   end;
@@ -1120,7 +1120,7 @@ end;
 { ADDRESS: MAIN 0x0014254f }
 procedure Proc20_254F;
 begin
-  if (DataVal.Pair0060[2] <> 0) and not PWaveState20(@MAP.TileAnchorB)^.Active then
+  if (DATEN.Pair0060[2] <> 0) and not PWaveState20(@MAP.TileAnchorB)^.Active then
     PWaveState20(@MAP.TileAnchorB)^.Active :=
       WaveMixActivate(PWaveState20(@MAP.TileAnchorB)^.MixSession, 1) = 0;
 end;
@@ -1132,11 +1132,11 @@ var
   I: Integer;
   { Saved volume is the LongInt at native 6340, inside MAP.Pad633C. }
 begin
-  if DataVal.Pair0060[2] <> 0 then
+  if DATEN.Pair0060[2] <> 0 then
   begin
     SetWaveOutputVolume(PLong20(@MAP.Pad633C[4])^);
     if PWaveState20(@MAP.TileAnchorB)^.MixSession = 0 then goto Done;
-      WaveMix9(PWaveState20(@MAP.TileAnchorB)^.MixSession, 0, 0, 1);
+      WaveMixCloseChannel(PWaveState20(@MAP.TileAnchorB)^.MixSession, 0, 0, 1);
       for I := 1 to 42 do
         if PWaveState20(@MAP.TileAnchorB)^.Waves[I] <> 0 then
           WaveMixFree(PWaveState20(@MAP.TileAnchorB)^.MixSession,
@@ -1227,7 +1227,7 @@ var
   Wave: TWaveState20 absolute MAP.TileAnchorB;
   Loaded: TLoaded20 absolute Pad3E24;
 begin
-  if DataVal.Pair0060[2] <> 0 then
+  if DATEN.Pair0060[2] <> 0 then
   begin
     Result := waveOutGetVolume(0, @Wave.StereoVolume);
     MAP.P6334 := (Wave.StereoVolume and $FFFF) div $28F;
@@ -1237,20 +1237,20 @@ begin
     FillChar(Wave.Waves[1], 168, 0);
     Wave.MixSession := 0;
     Info.Size := 20;
-    if WaveMix14(@Info) <> 0 then
+    if WaveMixGetInfo(@Info) <> 0 then
       MessageBeep($FFFF);
     Config.Size := 10;
     Config.L2 := 1;
     Config.W6 := 1;
-    Wave.MixSession := WaveMix15(@Config);
+    Wave.MixSession := WaveMixConfigureInit(@Config);
     for I := 1 to 42 do
     begin
       StrPCopy(@FileName[0], Proc20_2824(Byte(I)));
-      Wave.Waves[I] := WaveMix5(Wave.MixSession, @FileName[0], 0, 0, 1);
+      Wave.Waves[I] := WaveMixOpenWave(Wave.MixSession, @FileName[0], 0, 0, 1);
       Loaded[I] := Wave.Waves[I] <> 0;
       PFlags20(@MAP.SwapP22A)^[I] := 0;
     end;
-    Error := WaveMix6(Wave.MixSession, 0, 0, 1);
+    Error := WaveMixOpenChannel(Wave.MixSession, 0, 0, 1);
     if Error <> 0 then
     begin
       MessageBeep($FFFF);
@@ -1264,21 +1264,21 @@ end;
 { ADDRESS: MAIN 0x001430b6 }
 procedure Proc20_30B6;
 var
-  P: TPlay20;
+  P: TWaveMixPlayParams;
 begin
-  if (DataVal.Pair0060[2] <> 0) and (DataVal.Pair0060[1] <> 0) then
+  if (DATEN.Pair0060[2] <> 0) and (DATEN.Pair0060[1] <> 0) then
   begin
     if A0 = $2B then A0 := 3;
     if A0 = $2C then A0 := 2;
     if PFlags20(@MAP.SwapP22A)^[A0] = 0 then
     begin
-      P.W0 := SizeOf(TPlay20);
-      P.W2 := PWaveState20(@MAP.TileAnchorB)^.MixSession;
-      P.W10 := 0;
+      P.Size := SizeOf(TWaveMixPlayParams);
+      P.MixSession := PWaveState20(@MAP.TileAnchorB)^.MixSession;
+      P.NotifyWindow := 0;
       P.Flags := 2;
-      P.W16 := 0;
-      P.W4 := 0;
-      P.L6 := PWaveState20(@MAP.TileAnchorB)^.Waves[A0];
+      P.Loops := 0;
+      P.Channel := 0;
+      P.Wave := PWaveState20(@MAP.TileAnchorB)^.Waves[A0];
       WaveMixPlay(P);
       PFlags20(@MAP.SwapP22A)^[A0] := PDelay20(@W3DCE)^[A0];
     end;
@@ -1302,7 +1302,7 @@ var
   L7050: LongInt absolute G7050;
 begin
   L7050 := 0;
-  G7054 := DataVal.Pair0070[2];
+  G7054 := DATEN.Pair0070[2];
 end;
 
 procedure SoundTarget20(A, B, C: Word);

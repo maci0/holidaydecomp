@@ -344,6 +344,8 @@ function HandleTextInputPointer(A0, A1: Word; A2: Pointer; var A3; var A4): Bool
 procedure InsertTextInputCharacter(A0: ShortInt; var A1);
 
 
+{$I SEG24.INC}
+
 implementation
 
 uses WinProcs;

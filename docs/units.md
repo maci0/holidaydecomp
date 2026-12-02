@@ -48,6 +48,6 @@ Segment membership and form RTTI are evidence; filenames and subsystem labels re
 - [HOLIDAY.DPR](../src/main/HOLIDAY.DPR) creates the forms and starts the VCL application.
 - [REACH.PAS](../src/main/REACH.PAS) is isolated synthetic library reachability support, unlinked from the program.
 - [Form sources](../src/main/forms/README.md) own component layouts and callback wiring.
-- `DATAVAL.PAS`, `POOLS.PAS` and `TABLES.PAS` are local outputs produced from your reference. Only DATAVAL is linked into the program.
+- Local `*.INC` data files hold reference-derived constants in their declaring game units. `DATAVAL.PAS` provides zero-storage compatibility views; it, `POOLS.PAS` and `TABLES.PAS` remain unlinked from the program.
 
 See [source ownership](source-layout.md) before moving definitions or assigning original unit names.

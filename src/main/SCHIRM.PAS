@@ -269,11 +269,13 @@ type
     procedure KleinbildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
   end;
 
+{$I SCHIRM.INC}
+
 implementation
 
-uses ENDE, ABRECHNE, BAUMENU, AUKTION, SABOTAGE, GFX, INFOBOXU, KOMPASS, LADEN, DATMENU, HIGHSCOR,
-  WASNUN, PAUSE, HELP, MONITOR, DARSTELL, SCHLUSS, GELDMENU, SEG15, UBERMENU, ANIM, EREIGN, SOUND,
-  MAP, UEMAP2, DataVal, WinProcs, WinTypes;
+uses WinProcs, WinTypes, ABRECHNE, BAUMENU, ENDE, AUKTION, SABOTAGE, GFX, INFOBOXU, DATMENU,
+  KOMPASS, MONITOR, DARSTELL, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, SEG15, UBERMENU, WASNUN, PAUSE,
+  HELP, ANIM, EREIGN, SOUND, MAP, UEMAP2;
 
 procedure TBase32C0.InitBase32C0;
 begin
@@ -448,13 +450,13 @@ end;
 { ADDRESS: MAIN 0x000405a7 }
 procedure Proc4_05A7(var A0: TState4);
 begin
-  if DataVal.PadData1200_00CA[$74] <> 0 then
+  if DATEN.PadData1200_00CA[$74] <> 0 then
     Proc4_06F1(A0)
   else
     Proc4_0697(A0);
   Proc4_0C8B(@A0);
   Proc4_1413(@A0);
-  case DataVal.Pred7c of
+  case DATEN.Pred7c of
       0: begin
         A0.W1C0 := A0.W40A;
         A0.W1C6 := A0.W408;
@@ -525,7 +527,7 @@ end;
 procedure Proc4_07DC(A0, A1: Integer; var A2: TState4);
 begin
   ANIM.Proc17_6C8B;
-  case DataVal.Pred7c of
+  case DATEN.Pred7c of
     0: begin
       A2.W408 := A2.W408 + A0;
       A2.W40A := A2.W40A + A1;
@@ -1196,11 +1198,11 @@ type
   TLayouts1C79 = array[0..10] of TLayout1C79;
   PLayouts1C79 = ^TLayouts1C79;
 begin
-  TControl(A0).Left := PLayouts1C79(@DataVal.Data1400[$172])^[A1].Left;
-  TControl(A0).Top := PLayouts1C79(@DataVal.Data1400[$172])^[A1].Top;
-  TControl(A0).Width := PLayouts1C79(@DataVal.Data1400[$172])^[A1].Width;
-  TControl(A0).Height := PLayouts1C79(@DataVal.Data1400[$172])^[A1].Height;
-  if PLayouts1C79(@DataVal.Data1400[$172])^[A1].W0 = 0 then
+  TControl(A0).Left := PLayouts1C79(@DATEN.Data1400[$172])^[A1].Left;
+  TControl(A0).Top := PLayouts1C79(@DATEN.Data1400[$172])^[A1].Top;
+  TControl(A0).Width := PLayouts1C79(@DATEN.Data1400[$172])^[A1].Width;
+  TControl(A0).Height := PLayouts1C79(@DATEN.Data1400[$172])^[A1].Height;
+  if PLayouts1C79(@DATEN.Data1400[$172])^[A1].W0 = 0 then
     TControl(A0).Show
   else
     TControl(A0).Hide;
@@ -1223,22 +1225,22 @@ type
   end;
   PMain1CE9 = ^TMain1CE9;
 begin
-  TControl(A0).Width := PLayouts1CE9(@DataVal.Data1400[$172])^[0].Width;
-  TControl(A0).Left := Integer(MAP.W54FC) div 2 - PLayouts1CE9(@DataVal.Data1400[$172])^[0].Width div 2;
-  TControl(A0).Top := Integer(MAP.W54FE) div 2 - PLayouts1CE9(@DataVal.Data1400[$172])^[0].Height div 2;
+  TControl(A0).Width := PLayouts1CE9(@DATEN.Data1400[$172])^[0].Width;
+  TControl(A0).Left := Integer(MAP.W54FC) div 2 - PLayouts1CE9(@DATEN.Data1400[$172])^[0].Width div 2;
+  TControl(A0).Top := Integer(MAP.W54FE) div 2 - PLayouts1CE9(@DATEN.Data1400[$172])^[0].Height div 2;
   Proc4_1C79(PMain1CE9(MAP.P6532)^.F17C, 2);
   Proc4_1C79(PMain1CE9(MAP.P6532)^.F194, 4);
   Proc4_1C79(PMain1CE9(MAP.P6532)^.F180, 5);
   Proc4_1C79(PMain1CE9(MAP.P6532)^.F184, 6);
-  Proc4_0A55(PLayouts1CE9(@DataVal.Data1400[$172])^[7].Left,
-    PLayouts1CE9(@DataVal.Data1400[$172])^[7].Top,
-    PLayouts1CE9(@DataVal.Data1400[$172])^[7].Width,
-    PLayouts1CE9(@DataVal.Data1400[$172])^[7].Height, @A0^);
+  Proc4_0A55(PLayouts1CE9(@DATEN.Data1400[$172])^[7].Left,
+    PLayouts1CE9(@DATEN.Data1400[$172])^[7].Top,
+    PLayouts1CE9(@DATEN.Data1400[$172])^[7].Width,
+    PLayouts1CE9(@DATEN.Data1400[$172])^[7].Height, @A0^);
   Proc4_1C79(PMain1CE9(MAP.P6532)^.F198, 8);
-  Proc4_11DD(PLayouts1CE9(@DataVal.Data1400[$172])^[9].Left,
-    PLayouts1CE9(@DataVal.Data1400[$172])^[9].Top,
-    PLayouts1CE9(@DataVal.Data1400[$172])^[9].Width,
-    PLayouts1CE9(@DataVal.Data1400[$172])^[9].Height, @A0^);
+  Proc4_11DD(PLayouts1CE9(@DATEN.Data1400[$172])^[9].Left,
+    PLayouts1CE9(@DATEN.Data1400[$172])^[9].Top,
+    PLayouts1CE9(@DATEN.Data1400[$172])^[9].Width,
+    PLayouts1CE9(@DATEN.Data1400[$172])^[9].Height, @A0^);
   Proc4_1C79(PMain1CE9(MAP.P6532)^.F19C, 10);
 end;
 
@@ -1326,11 +1328,11 @@ var
   Cursor: TPoint;
   Found: Boolean;
   HintRoot: TTimerHintRoot absolute MAP.TileAnchorB;
-  MenuData: TTimerMenuData absolute DataVal.Pair12AA;
-  Hints: TTimerHints absolute DataVal.Data1600;
-  Period: LongInt absolute DataVal.Pair0096;
-  StatusTicks: Integer absolute DataVal.Pair009A;
-  FrameTick: Integer absolute DataVal.Pair009E;
+  MenuData: TTimerMenuData absolute DATEN.Pair12AA;
+  Hints: TTimerHints absolute Data1600;
+  Period: LongInt absolute DATEN.Pair0096;
+  StatusTicks: Integer absolute DATEN.Pair009A;
+  FrameTick: Integer absolute DATEN.Pair009E;
 begin
   DATEN.Proc2_2A0C;
   if StatusTicks > 0 then
@@ -1338,7 +1340,7 @@ begin
     Dec(StatusTicks);
     if StatusTicks = 0 then GFX.DrawStatusText(' ');
   end;
-  if DataVal.Pair0060[0] <> 0 then
+  if DATEN.Pair0060[0] <> 0 then
   begin
     Found := False;
     with PTimerMoney(MAP.G6F04)^ do
@@ -1404,7 +1406,7 @@ begin
     if not Found then
       HELP.CollapseControlHeight(TControl(@PTimerState(HintRoot.Window)^));
   end;
-  if DataVal.Pair0066[1] = 0 then
+  if DATEN.Pair0066[1] = 0 then
   begin
     Inc(PTimerState(Self)^.W1D6);
     Inc(PTimerState(Self)^.W1D8);
@@ -1441,17 +1443,17 @@ begin
     7: Proc4_147F(18, PTimerState(Self)^);
     8: Proc4_147F(1, PTimerState(Self)^);
   end;
-  if DataVal.Pair0086[1] = 1 then
+  if DATEN.Pair0086[1] = 1 then
   begin
     TControl(MAP.P6532).Left := LongInt(TControl(MAP.P6532).Left) + LongInt(Word(Random(7))) - 3;
     TControl(MAP.P6532).Top := LongInt(TControl(MAP.P6532).Top) + LongInt(Word(Random(7))) - 3;
     if PTimerState(Self)^.W1D6 = 1 then SOUND.Proc20_0D1C;
   end;
   if Byte(TControl(MAP.G6628).Visible) = 1 then MONITOR.Proc9_1B3E;
-  if DataVal.Data0000_004E[6] <> 0 then
+  if DATEN.Data0000_004E[6] <> 0 then
   begin
     EREIGN.AdvanceEventActors;
-    if DataVal.G0056 = 1 then
+    if DATEN.G0056 = 1 then
     begin
       EREIGN.Proc18_2373;
       ANIM.Proc17_385D;
@@ -1509,7 +1511,7 @@ begin
   PMainWindowBitmaps(@Window)^.Obj1AC := Graphics.TBitmap.Create;
   Graphics.TBitmap(PMainWindowBitmaps(@Window)^.Obj1A8).LoadFromFile(PAssetRoot(@MAP.G4F98[0])^ + 'kompkn.bmp');
   Graphics.TBitmap(PMainWindowBitmaps(@Window)^.Obj1AC).LoadFromFile(PAssetRoot(@MAP.G4F98[0])^ + 'kompknpr.bmp');
-  DataVal.PNativeMainCompassToggle(@Window.Pad40C[0])^.Initialize(
+  PNativeMainCompassToggle(@Window.Pad40C[0])^.Initialize(
     @PMainWindowBitmaps(@Window)^.Obj1A8, @PMainWindowBitmaps(@Window)^.Obj1AC, '', 0, 9, 0, 0, 16, 16);
   SEG24.PBitmapControlCallView(@Window.Pad40C[0])^.Enable(Window.Ptr19C);
   with TControl(Window.Ptr1A0) do
@@ -1530,10 +1532,10 @@ begin
   PMainWindowBitmaps(@Window)^.Obj1B4 := Graphics.TBitmap.Create;
   Graphics.TBitmap(PMainWindowBitmaps(@Window)^.Obj1B0).LoadFromFile(PAssetRoot(@MAP.G4F98[0])^ + 'minimize.bmp');
   Graphics.TBitmap(PMainWindowBitmaps(@Window)^.Obj1B4).LoadFromFile(PAssetRoot(@MAP.G4F98[0])^ + 'minimizp.bmp');
-  DataVal.PNativeMainCloseButton(@Window.Pad2F1[0])^.Initialize(
+  PNativeMainCloseButton(@Window.Pad2F1[0])^.Initialize(
     @MAP.ShutdownObjects[0], @MAP.ShutdownObjects[1], '', 9, 0, 0, 16, 16);
   SEG24.PBitmapControlCallView(@Window.Pad2F1[0])^.Enable(Window.Ptr1A0);
-  DataVal.PNativeMainMinimizeButton(@Window.Pad1DB[0])^.Initialize(
+  PNativeMainMinimizeButton(@Window.Pad1DB[0])^.Initialize(
     @PMainWindowBitmaps(@Window)^.Obj1B0, @PMainWindowBitmaps(@Window)^.Obj1B4, '', 9, 0, 0, 16, 16);
   SEG24.PBitmapControlCallView(@Window.Pad1DB[0])^.Enable(Window.Ptr1A4);
   TForm(@Window).Show;
@@ -1744,8 +1746,8 @@ begin
       $24, $67: Proc4_2D4C(-2, -2);
       $26, $68: Proc4_2D4C(0, -2);
       $21, $69: Proc4_2D4C(2, -2);
-      $2D, $60: Proc4_2D31(PDirectionKeys2E09(@DataVal.Pair007E[0])^[DataVal.Pred7c]);
-      $2E, $6E: Proc4_2D31(PDirectionKeys2E09(@DataVal.Pair007E[4])^[DataVal.Pred7c]);
+      $2D, $60: Proc4_2D31(PDirectionKeys2E09(@DATEN.Pair007E[0])^[DATEN.Pred7c]);
+      $2E, $6E: Proc4_2D31(PDirectionKeys2E09(@DATEN.Pair007E[4])^[DATEN.Pred7c]);
     end
   else if Shift = [ssCtrl] then
     case Key of
@@ -1771,7 +1773,7 @@ begin
     case Key of
       $47: begin
         SEG15.AdjustActorBalance(1000000000, 1);
-        DataVal.Pair006E[1] := 1;
+        DATEN.Pair006E[1] := 1;
       end;
       $4E: AnimationsTimer.Interval := Word(GFX.MaxInt32(10, LongInt(Word(AnimationsTimer.Interval - 10))));
       $4D: AnimationsTimer.Interval := Word(GFX.MinInt32(200, LongInt(Word(AnimationsTimer.Interval + 10))));

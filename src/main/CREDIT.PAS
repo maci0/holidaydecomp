@@ -9,7 +9,7 @@ unit Credit;
 {$F+}
 interface
 
-uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, GFX, DATEN;
+uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, GFX, DATEN, SEG24;
 
 type
   TCreditCloseButton = object(DATEN.TButtonCallbacks)
@@ -34,9 +34,11 @@ type
     procedure FormClose(Sender: TObject; var Action: TCloseAction);
   end;
 
+{$I CREDIT.INC}
+
 implementation
 
-uses INFOBOXU, KOMPASS, LADEN, OBJEKT, OPTIONEN, MAP, DataVal, WinProcs, WinTypes;
+uses WinProcs, WinTypes, INFOBOXU, KOMPASS, LADEN, OPTIONEN, WASNUN, OBJEKT, MAP;
 
 { ADDRESS: MAIN 0x00063c0f }
 procedure TCreditCloseButton.Activate;
@@ -67,10 +69,10 @@ begin
   Credit.BackgroundBitmap.LoadFromFile(PAssetPathString(@MAP.G4F98)^ + 'credits.bmp');
   Credit.ButtonBitmap.LoadFromFile(PAssetPathString(@MAP.G4F98)^ + 'stkn.bmp');
   Credit.PressedButtonBitmap.LoadFromFile(PAssetPathString(@MAP.G4F98)^ + 'stknpr.bmp');
-  DataVal.PNativeCreditCloseButton(@Credit.CloseButton)^.Initialize(
+  PNativeCreditCloseButton(@Credit.CloseButton)^.Initialize(
     @Credit.ButtonBitmap, @Credit.PressedButtonBitmap,
     PCreditCaptionView(PPtr6(@MAP.Pad734E)^)^.Caption, 9, $F8, $1C4, $90, $16);
-  DataVal.PNativeCreditCloseButton(@Credit.CornerCloseButton)^.Initialize(
+  PNativeCreditCloseButton(@Credit.CornerCloseButton)^.Initialize(
     @MAP.ShutdownObjects[0], @MAP.ShutdownObjects[1], '', 9, 0, 0, $10, $10);
   Credit.Image.Height := 480;
   Credit.Image.Width := 640;

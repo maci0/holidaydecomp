@@ -202,9 +202,11 @@ type
     procedure FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
   end;
 
+{$I DATMENU.INC}
+
 implementation
 
-uses HIGHSCOR, SCHIRM, ENDE, GFX, MONITOR, SOUND, MAP, DataVal, WinProcs, Dialogs, BACKGROU, HELP;
+uses WinProcs, Dialogs, BACKGROU, SCHIRM, ENDE, GFX, KOMPASS, MONITOR, HELP, SOUND, MAP;
 
 procedure Far22C6(var A0);
 begin
@@ -297,10 +299,10 @@ end;
 function Proc8_02DA(First, Second: Integer; I: ShortInt): Boolean;
 begin
  Proc8_02DA := GFX.PointWithinBounds(First, Second,
-  PMenuBounds8(@DataVal.Data1812[$0])^[I].F00,
-  PMenuBounds8(@DataVal.Data1812[$0])^[I].F02,
-  PMenuBounds8(@DataVal.Data1812[$0])^[I].F04,
-  PMenuBounds8(@DataVal.Data1812[$0])^[I].F06);
+  PMenuBounds8(@Data1812[$0])^[I].F00,
+  PMenuBounds8(@Data1812[$0])^[I].F02,
+  PMenuBounds8(@Data1812[$0])^[I].F04,
+  PMenuBounds8(@Data1812[$0])^[I].F06);
 end;
 {$F+}
 
@@ -310,19 +312,19 @@ var SourceDC,DestDC:Word;
 begin
  SourceDC:=TBitmap(PPointer8(@MAP.Pad6600[4])^).Canvas.Handle;
  DestDC:=TImage(P^.F17C).Canvas.Handle;
- WinProcs.BitBlt(DestDC,PMenuBounds8(@DataVal.Data1812[$0])^[I].F00,PMenuBounds8(@DataVal.Data1812[$0])^[I].F02,
-  PMenuBounds8(@DataVal.Data1812[$0])^[I].F04-PMenuBounds8(@DataVal.Data1812[$0])^[I].F00+1,
-  PMenuBounds8(@DataVal.Data1812[$0])^[I].F06-PMenuBounds8(@DataVal.Data1812[$0])^[I].F02+1,
-  SourceDC,PMenuBounds8(@DataVal.Data1812[$0])^[I].F00,PMenuBounds8(@DataVal.Data1812[$0])^[I].F02,$00CC0020);
+ WinProcs.BitBlt(DestDC,PMenuBounds8(@Data1812[$0])^[I].F00,PMenuBounds8(@Data1812[$0])^[I].F02,
+  PMenuBounds8(@Data1812[$0])^[I].F04-PMenuBounds8(@Data1812[$0])^[I].F00+1,
+  PMenuBounds8(@Data1812[$0])^[I].F06-PMenuBounds8(@Data1812[$0])^[I].F02+1,
+  SourceDC,PMenuBounds8(@Data1812[$0])^[I].F00,PMenuBounds8(@Data1812[$0])^[I].F02,$00CC0020);
 end;
 
 { ADDRESS: MAIN 0x000803e5 }
 procedure Proc8_03E5(I: ShortInt; S: string; P: POuter8);
 begin
  DrawBitmapText(P^.F17C,9,
-  PMenuBounds8(@DataVal.Data1812[$0])^[I].F00+3,
-  PMenuBounds8(@DataVal.Data1812[$0])^[I].F02+2,
-  PMenuBounds8(@DataVal.Data1812[$0])^[I].F04-PMenuBounds8(@DataVal.Data1812[$0])^[I].F00,
+  PMenuBounds8(@Data1812[$0])^[I].F00+3,
+  PMenuBounds8(@Data1812[$0])^[I].F02+2,
+  PMenuBounds8(@Data1812[$0])^[I].F04-PMenuBounds8(@Data1812[$0])^[I].F00,
   1,1,S);
 end;
 
@@ -330,9 +332,9 @@ end;
 procedure Proc8_0460(I: ShortInt; S: string; P: POuter8);
 begin
  DrawBitmapText(P^.F17C,9,
-  PMenuBounds8(@DataVal.Data1812[$0])^[I].F00+2,
-  PMenuBounds8(@DataVal.Data1812[$0])^[I].F02+1,
-  PMenuBounds8(@DataVal.Data1812[$0])^[I].F04-PMenuBounds8(@DataVal.Data1812[$0])^[I].F00,
+  PMenuBounds8(@Data1812[$0])^[I].F00+2,
+  PMenuBounds8(@Data1812[$0])^[I].F02+1,
+  PMenuBounds8(@Data1812[$0])^[I].F04-PMenuBounds8(@Data1812[$0])^[I].F00,
   1,1,S);
 end;
 
@@ -359,10 +361,10 @@ begin
   1:SourceDC:=TBitmap(MAP.ShutdownObjects[1]).Canvas.Handle;
   8,10,13,15,19,17:SourceDC:=TBitmap(MAP.ShutdownObjects[3]).Canvas.Handle;
  end;
- WinProcs.BitBlt(DestDC,PMenuBounds8(@DataVal.Data1812[$0])^[I].F00,
-  PMenuBounds8(@DataVal.Data1812[$0])^[I].F02,
-  PMenuBounds8(@DataVal.Data1812[$0])^[I].F04-PMenuBounds8(@DataVal.Data1812[$0])^[I].F00+1,
-  PMenuBounds8(@DataVal.Data1812[$0])^[I].F06-PMenuBounds8(@DataVal.Data1812[$0])^[I].F02+1,
+ WinProcs.BitBlt(DestDC,PMenuBounds8(@Data1812[$0])^[I].F00,
+  PMenuBounds8(@Data1812[$0])^[I].F02,
+  PMenuBounds8(@Data1812[$0])^[I].F04-PMenuBounds8(@Data1812[$0])^[I].F00+1,
+  PMenuBounds8(@Data1812[$0])^[I].F06-PMenuBounds8(@Data1812[$0])^[I].F02+1,
   SourceDC,0,0,$00CC0020);
  case I of
   8:Proc8_03E5(I,PMenuText8(PPointer8(@MAP.Pad734E)^)^[7],@P^);
@@ -545,7 +547,7 @@ type
     end
     else if MAP.Pad6600[9] = 2 then
       TForm(PPointer8(@MAP.Pad6600)^).ClientHeight :=
-        PMenuBounds8(@DataVal.Data1812[$0])^[0].F06 + 1;
+        PMenuBounds8(@Data1812[$0])^[0].F06 + 1;
     MAP.Pad6600[9] := 0;
   end;
   if PButton8(@PBytes(Self)^[$3CA])^.HandleMouseUp(X, Y, POuter8(Self)^.F17C)
@@ -724,9 +726,9 @@ begin
  Proc8_0460(15,PMenuText8(PPointer8(@MAP.Pad734E)^)^[10],@P^);
  Proc8_0460(19,PMenuText8(PPointer8(@MAP.Pad734E)^)^[3],@P^);
  Proc8_0460(17,PMenuText8(PPointer8(@MAP.Pad734E)^)^[4],@P^);
- DrawBitmapText(P^.F17C,1,PMenuBounds8(@DataVal.Data1812[$0])^[2].F00,
-  PMenuBounds8(@DataVal.Data1812[$0])^[2].F02+1,
-  PMenuBounds8(@DataVal.Data1812[$0])^[2].F04-PMenuBounds8(@DataVal.Data1812[$0])^[2].F00,
+ DrawBitmapText(P^.F17C,1,PMenuBounds8(@Data1812[$0])^[2].F00,
+  PMenuBounds8(@Data1812[$0])^[2].F02+1,
+  PMenuBounds8(@Data1812[$0])^[2].F04-PMenuBounds8(@Data1812[$0])^[2].F00,
   1,1,PMenuText8(PPointer8(@MAP.Pad734E)^)^[6]);
 end;
 
@@ -743,12 +745,12 @@ begin
   SCHIRM.Proc4_24A0;
   HELP.CollapseControlHeight(TControl(@PByte8(PPointer8(@MAP.TileAnchorB[$FC])^)^));
   DATEN.Proc2_2970(2);
-  TForm(PPointer8(@MAP.Pad6600)^).ClientWidth:=PMenuBounds8(@DataVal.Data1812[$0])^[0].F04+1;
-  TForm(PPointer8(@MAP.Pad6600)^).ClientHeight:=PMenuBounds8(@DataVal.Data1812[$0])^[0].F06+1;
+  TForm(PPointer8(@MAP.Pad6600)^).ClientWidth:=PMenuBounds8(@Data1812[$0])^[0].F04+1;
+  TForm(PPointer8(@MAP.Pad6600)^).ClientHeight:=PMenuBounds8(@Data1812[$0])^[0].F06+1;
   TImage(POuter8(Self)^.F17C).Top:=0;
   TImage(POuter8(Self)^.F17C).Left:=0;
-  TImage(POuter8(Self)^.F17C).Width:=PMenuBounds8(@DataVal.Data1812[$0])^[0].F04+1;
-  TImage(POuter8(Self)^.F17C).Height:=PMenuBounds8(@DataVal.Data1812[$0])^[0].F06+1;
+  TImage(POuter8(Self)^.F17C).Width:=PMenuBounds8(@Data1812[$0])^[0].F04+1;
+  TImage(POuter8(Self)^.F17C).Height:=PMenuBounds8(@Data1812[$0])^[0].F06+1;
   PPointer8(@MAP.Pad6600[4])^:=TBitmap.Create;
   TBitmap(PPointer8(@MAP.Pad6600[4])^).LoadFromFile(PString8(@MAP.G4F98)^+'datwin1c.BMP');
   SourceDC:=TBitmap(PPointer8(@MAP.Pad6600[4])^).Canvas.Handle;
@@ -756,13 +758,13 @@ begin
   WinProcs.BitBlt(DestDC,0,0,TForm(PPointer8(@MAP.Pad6600)^).ClientWidth,
    TForm(PPointer8(@MAP.Pad6600)^).ClientHeight,SourceDC,0,0,$00CC0020);
   Proc8_11F2(@POuter8(Self)^);
-  DataVal.PNativeFileList(@PDate8(Self)^.Scroll)^.Initialize(
+  PNativeFileList(@PDate8(Self)^.Scroll)^.Initialize(
    @MAP.ShutdownObjects[4],9,10,15,97,46,96,108);
-  DataVal.PNativeFileListDownButton(@PBytes(Self)^[$3CA])^.Initialize(
+  PNativeFileListDownButton(@PBytes(Self)^[$3CA])^.Initialize(
    @MAP.ShutdownObjects[5],@MAP.ShutdownObjects[6],'',9,130,159,28,17);
-  DataVal.PNativeFileListUpButton(@PBytes(Self)^[$2B4])^.Initialize(
+  PNativeFileListUpButton(@PBytes(Self)^[$2B4])^.Initialize(
    @MAP.ShutdownObjects[7],@MAP.ShutdownObjects[8],'',9,130,25,28,17);
-  DataVal.PNativeFileNameInput(@PBytes(Self)^[$180])^.Initialize(8,'',9,11,8,90,79,19);
+  PNativeFileNameInput(@PBytes(Self)^[$180])^.Initialize(8,'',9,11,8,90,79,19);
   PScrollVmt8(@PBytes(Self)^[$180])^.Show(POuter8(Self)^.F17C);
   MAP.Pad6600[16]:=0;
   Proc8_1175(@PDate8(Self)^);

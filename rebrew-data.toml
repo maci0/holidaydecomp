@@ -31,9 +31,9 @@ size = 6
 section = ".data"
 file = "src/main/GELDMENU.PAS"
 kind = "DATA"
-note = "Six-byte ModeTables14.ModeByItem14 view at DataVal.Data3200+0x3e; storage is emitted by DataVal."
+note = "Six-byte ModeTables14.ModeByItem14 view at SCHLUSS.Data3200+0x3e; storage is emitted by SCHLUSS through its local data include."
 updated_by = "data"
-updated_at = "2026-12-02T12:36:40+00:00"
+updated_at = "2026-12-02T17:18:28+00:00"
 backing = "Data3200_L0000"
 
 ["MAIN.0x00223232"]
@@ -44,9 +44,9 @@ size = 6
 section = ".data"
 file = "src/main/GELDMENU.PAS"
 kind = "DATA"
-note = "Six-byte ModeTables14.PreviousMode14 view at DataVal.Data3200+0x32; storage is emitted by DataVal."
+note = "Six-byte ModeTables14.PreviousMode14 view at SCHLUSS.Data3200+0x32; storage is emitted by SCHLUSS through its local data include."
 updated_by = "data"
-updated_at = "2026-12-02T12:36:40+00:00"
+updated_at = "2026-12-02T17:18:28+00:00"
 backing = "Data3200_L0000"
 
 ["MAIN.0x00223238"]
@@ -57,9 +57,9 @@ size = 6
 section = ".data"
 file = "src/main/GELDMENU.PAS"
 kind = "DATA"
-note = "Six-byte ModeTables14.NextMode14 view at DataVal.Data3200+0x38; storage is emitted by DataVal."
+note = "Six-byte ModeTables14.NextMode14 view at SCHLUSS.Data3200+0x38; storage is emitted by SCHLUSS through its local data include."
 updated_by = "data"
-updated_at = "2026-12-02T12:36:40+00:00"
+updated_at = "2026-12-02T17:18:28+00:00"
 backing = "Data3200_L0000"
 
 ["MAIN.0x00223244"]
@@ -70,9 +70,9 @@ size = 6
 section = ".data"
 file = "src/main/GELDMENU.PAS"
 kind = "DATA"
-note = "Six-byte ModeTables14.SelectedItem14 view at DataVal.Data3200+0x44; storage is emitted by DataVal."
+note = "Six-byte ModeTables14.SelectedItem14 view at SCHLUSS.Data3200+0x44; storage is emitted by SCHLUSS through its local data include."
 updated_by = "data"
-updated_at = "2026-12-02T12:36:40+00:00"
+updated_at = "2026-12-02T17:18:28+00:00"
 backing = "Data3200_L0000"
 
 ["MAIN.0x00223d5c"]
@@ -81,11 +81,11 @@ type = "TControlVMT7"
 name = "CreditCloseButtonVMT"
 size = 36
 section = ".data"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/CREDIT.PAS"
 kind = "VTABLE"
-note = "Compiler-owned 36-byte credit-button table at native DS:3D5C in the shared DataVal pool. The former GFX local copy is removed. The native 278-byte instance header and all seven providers are checked independently, with GFX.TCreditCloseButton.Activate retaining the four-byte receiver cleanup. The anchor and byte aliases allocate no extra table. No stored byte verdict is earned."
+note = "Compiler-owned 36-byte credit-button table at native DS:3D5C in the CREDIT data allocation. The former GFX local copy is removed. The native 278-byte instance header and all seven providers are checked independently, with CREDIT.TCreditCloseButton.Activate retaining the four-byte receiver cleanup. The anchor and byte aliases allocate no extra table. No stored byte verdict is earned."
 updated_by = "data"
-updated_at = "2026-12-01T16:01:54+00:00"
+updated_at = "2026-12-02T17:18:09+00:00"
 
 ["MAIN.0x00063c41"]
 storage_kind = "literal"
@@ -105,11 +105,11 @@ type = "GFX.TClassSlotIndices"
 name = "ClassSlotIndices"
 size = 12
 section = ".data"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/GFX.PAS"
 kind = "DATA"
-note = "Twelve-byte signed class-to-slot index view at native DS:134C, backed by the existing DataVal.Cell134C literal. The canonical typed alias is now in DataVal; GFX and DATEN share it. Native contents remain 020000010304050a02060600. Moving the alias removes GFX interface dependence on DataVal without adding storage."
+note = "Twelve-byte signed class-to-slot index view at native DS:134C, backed by DATEN.Cell134C. The canonical typed alias lives in GFX; DATEN and other callers reference that declaration. Generated data includes own storage once, and DATAVAL provides zero-storage compatibility views. No stored byte verdict."
 updated_by = "data"
-updated_at = "2026-12-01T16:01:54+00:00"
+updated_at = "2026-12-02T17:18:09+00:00"
 backing = "Cell134C"
 
 ["MAIN.0x002236a0"]
@@ -120,9 +120,9 @@ size = 216
 section = ".data"
 file = "src/main/EREIGN.PAS"
 kind = "DATA"
-note = "Public canonical initialized event-site table: twelve packed eighteen-byte rows. Complete logical iterated DGROUP contents, ANIM17:0324 and EREIGN18:2C1F/2CE5 reads establish row/field extents; scan finds no stores or escaped data pointer. This owner is shared with future EREIGN/ANIM recovery; do not duplicate during logical DATAVAL regeneration. No placement or byte verdict."
+note = "Public canonical initialized event-site table: twelve packed eighteen-byte rows. Complete logical iterated DGROUP contents, ANIM17:0324 and EREIGN18:2C1F/2CE5 reads establish row/field extents; scan finds no stores or escaped data pointer. This owner is shared with future EREIGN/ANIM recovery; do not duplicate during logical data generation. No placement or byte verdict."
 updated_by = "data"
-updated_at = "2026-11-12T20:17:26+00:00"
+updated_at = "2026-12-02T17:18:09+00:00"
 
 ["MAIN.0x002234b0"]
 storage_kind = "literal"
@@ -132,9 +132,9 @@ size = 48
 section = ".data"
 file = "src/main/EREIGN.PAS"
 kind = "DATA"
-note = "Public canonical four-row twelve-byte orientation-offset table for EREIGN18:1A25 and ANIM17:0324. All six fields per row and signed orientation index are proven by native loads; complete logical iterated contents checked against probe. Read-only cell, no duplicate owner during DATAVAL regeneration. ANIM should bind this owner at integration; no placement or byte verdict."
+note = "Public canonical four-row twelve-byte orientation-offset table for EREIGN18:1A25 and ANIM17:0324. All six fields per row and signed orientation index are proven by native loads; complete logical iterated contents checked against probe. Read-only cell, no duplicate owner during data generation. ANIM should bind this owner at integration; no placement or byte verdict."
 updated_by = "data"
-updated_at = "2026-11-12T20:30:14+00:00"
+updated_at = "2026-12-02T17:18:09+00:00"
 
 ["MAIN.0x0022645a"]
 storage_kind = "span"
@@ -180,11 +180,11 @@ type = "array[0..127] of Byte"
 name = "PadData1200_00CA"
 size = 128
 section = ".data"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/DATEN.PAS"
 kind = "DATA"
-note = "Existing generated logical DATAVAL layout span DS12CA..1349,128 initialized bytes. It is the backing span for the mutable tax-mode byte, not a separate gameplay object. Contents come from the corrected logical NE view."
+note = "Existing generated logical initialized-data layout span DS12CA..1349,128 initialized bytes. It is the backing span for the mutable tax-mode byte, not a separate gameplay object. Contents come from the corrected logical NE view."
 updated_by = "data"
-updated_at = "2026-11-12T21:29:04+00:00"
+updated_at = "2026-12-02T17:18:09+00:00"
 
 ["MAIN.0x00221334"]
 storage_kind = "alias"
@@ -195,9 +195,9 @@ size = 1
 section = ".data"
 file = "src/main/GELDMENU.PAS"
 kind = "GLOBAL"
-note = "TaxMode.Current is the zero-storage TTaxModeData14 field at logical DATAVAL.PadData1200_00CA+106 (DS1334). Native GELD04D3 mutates this same byte;270F reads it. The source view is exactly128 bytes and adds no allocation; no placement verdict."
+note = "TaxMode.Current is the zero-storage TTaxModeData14 field at logical DATEN.PadData1200_00CA+106 (DS1334). Native GELD04D3 mutates this same byte;270F reads it. The source view is exactly128 bytes and adds no allocation; no placement verdict."
 updated_by = "data"
-updated_at = "2026-12-02T12:36:40+00:00"
+updated_at = "2026-12-02T17:18:09+00:00"
 
 ["MAIN.0x00223200"]
 storage_kind = "literal"
@@ -205,11 +205,11 @@ type = "array[0..73] of Byte"
 name = "Data3200_L0000"
 size = 74
 section = ".data"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/SCHLUSS.PAS"
 kind = "DATA"
 note = "Single literal prefix for native3200..3249. Data3200 is a composite view. Four finance mode aliases fit within this prefix; adjacent finance tables have separate compiler-owned storage. No byte verdict."
 updated_by = "data"
-updated_at = "2026-12-01T11:19:05+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x0022328e"]
 storage_kind = "alias"
@@ -218,11 +218,11 @@ type = "array[0..5] of ShortInt"
 name = "FinanceModeNameIndices"
 size = 6
 section = ".data"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/GELDMENU.PAS"
 kind = "DATA"
-note = "Six signed mode-name indices at native DS:328E, values 29 through 34. The alias views the first six bytes of the existing 18-byte DataVal literal through DS:329F. The finance caption reader retains that literal directly. The alias allocates no new storage and earns no stored byte verdict."
+note = "Six signed mode-name indices at native DS:328E, values 29 through 34. The alias views the first six bytes of the existing 18-byte GELDMENU literal through DS:329F. The finance caption reader retains that literal directly. The alias allocates no new storage and earns no stored byte verdict."
 updated_by = "data"
-updated_at = "2026-12-01T16:59:13+00:00"
+updated_at = "2026-12-02T17:18:09+00:00"
 
 ["MAIN.0x00223294"]
 storage_kind = "alias"
@@ -256,11 +256,11 @@ type = "array[0..511] of Byte"
 name = "Data3C00"
 size = 512
 section = ".data"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/UBERMENU.PAS"
 kind = "DATA"
 note = "Existing generated logical512-byte initialized layout span. EREIGN2373 views the complete32-byte paired-kind direction table at+68; no extra storage or placement verdict."
 updated_by = "data"
-updated_at = "2026-11-12T22:25:47+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00223c44"]
 storage_kind = "alias"
@@ -271,9 +271,9 @@ size = 32
 section = ".data"
 file = "src/main/EREIGN.PAS"
 kind = "DATA"
-note = "EREIGN2373 full four-orientation/two-kind table, native3A58 + kind*4 + orientation*8. Logical bytes3C44..3C63 checked completely; zero-storage Directions field at DataVal.Data3C00+68."
+note = "EREIGN2373 full four-orientation/two-kind table, native3A58 + kind*4 + orientation*8. Logical bytes3C44..3C63 checked completely; zero-storage Directions field at UBERMENU.Data3C00+68."
 updated_by = "data"
-updated_at = "2026-11-12T22:25:47+00:00"
+updated_at = "2026-12-02T17:18:09+00:00"
 
 ["MAIN.0x00223380"]
 storage_kind = "alias"
@@ -296,9 +296,9 @@ size = 32
 section = ".data"
 file = "src/main/EREIGN.PAS"
 kind = "DATA"
-note = "Zero-storage layout view Existing.Kinds, full32-byte native set. Backing is existing DATAVAL Pair134A[14..31] followed by Pair136A[0..13]; complete64-byte adjoining chunk layout is checked in the current linked image. No new allocation, private set copy or storage-owner claim."
+note = "Zero-storage layout view Existing.Kinds, full32-byte native set. Backing is existing DATEN Pair134A[14..31] followed by Pair136A[0..13]; complete64-byte adjoining chunk layout is checked in the current linked image. No new allocation, private set copy or storage-owner claim."
 updated_by = "data"
-updated_at = "2026-11-12T23:09:20+00:00"
+updated_at = "2026-12-02T17:18:09+00:00"
 
 ["MAIN.0x002213f8"]
 storage_kind = "span"
@@ -318,11 +318,11 @@ type = "array[0..511] of Byte"
 name = "Data3600"
 size = 512
 section = ".data"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/UBERMENU.PAS"
 kind = "DATA"
-note = "Existing generated logical initialized DATAVAL span; EREIGN2CE5 adds bounded zero-storage timing, displacement, state-motion and direction views. Full512 bytes checked separately from placement; no new allocation."
+note = "Existing generated logical initialized data span; EREIGN2CE5 adds bounded zero-storage timing, displacement, state-motion and direction views. Full512 bytes checked separately from placement; no new allocation."
 updated_by = "data"
-updated_at = "2026-11-12T23:37:16+00:00"
+updated_at = "2026-12-02T17:18:09+00:00"
 
 ["MAIN.0x00223620"]
 storage_kind = "alias"
@@ -382,11 +382,11 @@ type = "array[0..511] of Byte"
 name = "Data3400"
 size = 512
 section = ".data"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/UBERMENU.PAS"
 kind = "DATA"
-note = "Existing logical initialized DATAVAL layout span adjacent to Data3200; the complete1024-byte adjoining view is checked in the current link. No new allocation."
+note = "Existing logical initialized data layout span adjacent to Data3200; the complete1024-byte adjoining view is checked in the current link. No new allocation."
 updated_by = "data"
-updated_at = "2026-11-12T23:37:16+00:00"
+updated_at = "2026-12-02T17:18:09+00:00"
 
 ["MAIN.0x002233f0"]
 storage_kind = "span"
@@ -419,11 +419,11 @@ type = "array[0..93] of Byte"
 name = "Pair00A4"
 size = 94
 section = ".data"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/DATEN.PAS"
 kind = "DATA"
-note = "Existing94-byte logical DATAVAL chunk; zero-storage height view begins at+8. Complete chunk checked, no new allocation."
+note = "Existing94-byte logical initialized-data chunk; zero-storage height view begins at+8. Complete chunk checked, no new allocation."
 updated_by = "data"
-updated_at = "2026-11-12T23:37:16+00:00"
+updated_at = "2026-12-02T17:18:28+00:00"
 
 ["MAIN.0x002200ac"]
 storage_kind = "alias"
@@ -444,11 +444,11 @@ type = "TControlVMT6"
 name = "CompassVMT4"
 size = 32
 section = ".data"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/SCHIRM.PAS"
 kind = "VTABLE"
 note = "Compiler-owned TNativeMainCompassToggle VMT. CompassVMT4Anchor has zero size; its aliases view the following 32-byte table. Native header and all six providers are checked independently. No byte verdict or original source-unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T22:14:48+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x0022152a"]
 storage_kind = "literal"
@@ -456,11 +456,11 @@ type = "TControlVMT7"
 name = "CloseVMT4"
 size = 36
 section = ".data"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/SCHIRM.PAS"
 kind = "VTABLE"
 note = "Compiler-owned TNativeMainCloseButton VMT. CloseVMT4Anchor has zero size; its aliases view the following 36-byte table. Native header and all seven providers are checked independently. No byte verdict or original source-unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T22:14:48+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x0022154e"]
 storage_kind = "literal"
@@ -468,62 +468,62 @@ type = "TControlVMT7"
 name = "MiniVMT4"
 size = 36
 section = ".data"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/SCHIRM.PAS"
 kind = "VTABLE"
 note = "Compiler-owned TNativeMainMinimizeButton VMT. MiniVMT4Anchor has zero size; its aliases view the following 36-byte table. Native header and all seven providers are checked independently. No byte verdict or original source-unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T22:14:48+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x0022178a"]
-file = "src/main/DATAVAL.PAS"
+file = "src/main/DATMENU.PAS"
 kind = "VTABLE"
 name = "FileListVMT"
 size = 36
 type = "TControlVMT7"
 section = ".data"
 storage_kind = "literal"
-note = "Compiler-owned file-dialog object table at native DS:178A, with 7 virtual slots. The zero-size anchor and aliases view the shared DataVal pool. Direct Pascal construction supplies this table without a stored constructor pointer. Source binding does not earn a byte verdict."
+note = "Compiler-owned file-dialog object table at native DS:178A, with 7 virtual slots. The zero-size anchor and aliases view the DATMENU data allocation. Direct Pascal construction supplies this table without a stored constructor pointer. Source binding does not earn a byte verdict."
 updated_by = "data"
-updated_at = "2026-12-01T16:43:36+00:00"
+updated_at = "2026-12-02T17:18:09+00:00"
 
 ["MAIN.0x002217ae"]
-file = "src/main/DATAVAL.PAS"
+file = "src/main/DATMENU.PAS"
 kind = "VTABLE"
 name = "FileListUpButtonVMT"
 size = 36
 type = "TControlVMT7"
 section = ".data"
 storage_kind = "literal"
-note = "Compiler-owned file-dialog object table at native DS:17AE, with 7 virtual slots. The zero-size anchor and aliases view the shared DataVal pool. Direct Pascal construction supplies this table without a stored constructor pointer. Source binding does not earn a byte verdict."
+note = "Compiler-owned file-dialog object table at native DS:17AE, with 7 virtual slots. The zero-size anchor and aliases view the DATMENU data allocation. Direct Pascal construction supplies this table without a stored constructor pointer. Source binding does not earn a byte verdict."
 updated_by = "data"
-updated_at = "2026-12-01T16:43:36+00:00"
+updated_at = "2026-12-02T17:18:09+00:00"
 
 ["MAIN.0x002217d2"]
-file = "src/main/DATAVAL.PAS"
+file = "src/main/DATMENU.PAS"
 kind = "VTABLE"
 name = "FileListDownButtonVMT"
 size = 36
 type = "TControlVMT7"
 section = ".data"
 storage_kind = "literal"
-note = "Compiler-owned file-dialog object table at native DS:17D2, with 7 virtual slots. The zero-size anchor and aliases view the shared DataVal pool. Direct Pascal construction supplies this table without a stored constructor pointer. Source binding does not earn a byte verdict."
+note = "Compiler-owned file-dialog object table at native DS:17D2, with 7 virtual slots. The zero-size anchor and aliases view the DATMENU data allocation. Direct Pascal construction supplies this table without a stored constructor pointer. Source binding does not earn a byte verdict."
 updated_by = "data"
-updated_at = "2026-12-01T16:43:36+00:00"
+updated_at = "2026-12-02T17:18:09+00:00"
 
 ["MAIN.0x002217f6"]
-file = "src/main/DATAVAL.PAS"
+file = "src/main/DATMENU.PAS"
 kind = "VTABLE"
 name = "FileNameInputVMT"
 size = 28
 type = "TControlVMT5"
 section = ".data"
 storage_kind = "literal"
-note = "Compiler-owned file-dialog object table at native DS:17F6, with 5 virtual slots. The zero-size anchor and aliases view the shared DataVal pool. Direct Pascal construction supplies this table without a stored constructor pointer. Source binding does not earn a byte verdict."
+note = "Compiler-owned file-dialog object table at native DS:17F6, with 5 virtual slots. The zero-size anchor and aliases view the DATMENU data allocation. Direct Pascal construction supplies this table without a stored constructor pointer. Source binding does not earn a byte verdict."
 updated_by = "data"
-updated_at = "2026-12-01T16:43:36+00:00"
+updated_at = "2026-12-02T17:18:09+00:00"
 
 ["MAIN.0x002223d6"]
-file = "src/main/DATAVAL.PAS"
+file = "src/main/HIGHSCOR.PAS"
 kind = "VTABLE"
 name = "ScoreCloseButtonVMT"
 size = 36
@@ -532,10 +532,10 @@ section = ".data"
 storage_kind = "literal"
 note = "Compiler-owned TNativeHighScoreCloseButton VMT. ScoreCloseButtonVMTAnchor has zero size; its aliases view the following 36-byte table. Complete native header and seven providers checked independently. Options table arguments retain the preceding native block through canonical aliases. No byte verdict or original unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T13:29:25+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x002223fa"]
-file = "src/main/DATAVAL.PAS"
+file = "src/main/HIGHSCOR.PAS"
 kind = "VTABLE"
 name = "ScoreBackButtonVMT"
 size = 36
@@ -544,10 +544,10 @@ section = ".data"
 storage_kind = "literal"
 note = "Compiler-owned TNativeHighScoreBackButton VMT. ScoreBackButtonVMTAnchor has zero size; its aliases view the following 36-byte table. Complete native header and 7 providers checked independently. No byte verdict or original unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T13:10:33+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x0022241e"]
-file = "src/main/DATAVAL.PAS"
+file = "src/main/HIGHSCOR.PAS"
 kind = "VTABLE"
 name = "ScoreClearButtonVMT"
 size = 36
@@ -556,10 +556,10 @@ section = ".data"
 storage_kind = "literal"
 note = "Compiler-owned TNativeHighScoreClearButton VMT. ScoreClearButtonVMTAnchor has zero size; its aliases view the following 36-byte table. Complete native header and 7 providers checked independently. No byte verdict or original unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T13:10:33+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00222442"]
-file = "src/main/DATAVAL.PAS"
+file = "src/main/HIGHSCOR.PAS"
 kind = "VTABLE"
 name = "ScoreCategory1VMT"
 size = 32
@@ -568,10 +568,10 @@ section = ".data"
 storage_kind = "literal"
 note = "Compiler-owned TNativeHighScoreCategory1Toggle VMT. ScoreCategory1VMTAnchor has zero size; its aliases view the following 32-byte table. Complete native header and 6 providers checked independently. No byte verdict or original unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T13:10:33+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00222462"]
-file = "src/main/DATAVAL.PAS"
+file = "src/main/HIGHSCOR.PAS"
 kind = "VTABLE"
 name = "ScoreCategory2VMT"
 size = 32
@@ -580,10 +580,10 @@ section = ".data"
 storage_kind = "literal"
 note = "Compiler-owned TNativeHighScoreCategory2Toggle VMT. ScoreCategory2VMTAnchor has zero size; its aliases view the following 32-byte table. Complete native header and 6 providers checked independently. No byte verdict or original unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T13:10:33+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00222482"]
-file = "src/main/DATAVAL.PAS"
+file = "src/main/HIGHSCOR.PAS"
 kind = "VTABLE"
 name = "ScoreCategory3VMT"
 size = 32
@@ -592,10 +592,10 @@ section = ".data"
 storage_kind = "literal"
 note = "Compiler-owned TNativeHighScoreCategory3Toggle VMT. ScoreCategory3VMTAnchor has zero size; its aliases view the following 32-byte table. Complete native header and 6 providers checked independently. No byte verdict or original unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T13:10:33+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x002224a2"]
-file = "src/main/DATAVAL.PAS"
+file = "src/main/HIGHSCOR.PAS"
 kind = "VTABLE"
 name = "ScoreCategory4VMT"
 size = 32
@@ -604,10 +604,10 @@ section = ".data"
 storage_kind = "literal"
 note = "Compiler-owned TNativeHighScoreCategory4Toggle VMT. ScoreCategory4VMTAnchor has zero size; its aliases view the following 32-byte table. Complete native header and 6 providers checked independently. No byte verdict or original unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T13:10:33+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x002224c2"]
-file = "src/main/DATAVAL.PAS"
+file = "src/main/HIGHSCOR.PAS"
 kind = "VTABLE"
 name = "ScoreCategory5VMT"
 size = 32
@@ -616,10 +616,10 @@ section = ".data"
 storage_kind = "literal"
 note = "Compiler-owned TNativeHighScoreCategory5Toggle VMT. ScoreCategory5VMTAnchor has zero size; its aliases view the following 32-byte table. Complete native header and 6 providers checked independently. No byte verdict or original unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T13:10:33+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x002224e2"]
-file = "src/main/DATAVAL.PAS"
+file = "src/main/HIGHSCOR.PAS"
 kind = "VTABLE"
 name = "ScoreCategory6VMT"
 size = 32
@@ -628,10 +628,10 @@ section = ".data"
 storage_kind = "literal"
 note = "Compiler-owned TNativeHighScoreCategory6Toggle VMT. ScoreCategory6VMTAnchor has zero size; its aliases view the following 32-byte table. Complete native header and 6 providers checked independently. No byte verdict or original unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T13:10:33+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00222502"]
-file = "src/main/DATAVAL.PAS"
+file = "src/main/HIGHSCOR.PAS"
 kind = "VTABLE"
 name = "ScoreCategory0VMT"
 size = 32
@@ -640,10 +640,10 @@ section = ".data"
 storage_kind = "literal"
 note = "Compiler-owned TNativeHighScoreCategory0Toggle VMT. ScoreCategory0VMTAnchor has zero size; its aliases view the following 32-byte table. Complete native header and 6 providers checked independently. No byte verdict or original unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T13:10:33+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00222522"]
-file = "src/main/DATAVAL.PAS"
+file = "src/main/SCHLUSS.PAS"
 kind = "VTABLE"
 name = "EndingResumeButtonVMT"
 size = 36
@@ -652,10 +652,10 @@ section = ".data"
 storage_kind = "literal"
 note = "Compiler-owned TNativeEndingResumeButton VMT. EndingResumeButtonVMTAnchor has zero size; its aliases view the following 36-byte table. Native header and all seven providers checked independently. No byte verdict or original source-unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T23:20:01+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00222546"]
-file = "src/main/DATAVAL.PAS"
+file = "src/main/SCHLUSS.PAS"
 kind = "VTABLE"
 name = "EndingScoresButtonVMT"
 size = 36
@@ -664,10 +664,10 @@ section = ".data"
 storage_kind = "literal"
 note = "Compiler-owned TNativeEndingScoresButton VMT. EndingScoresButtonVMTAnchor has zero size; its aliases view the following 36-byte table. Native header and all seven providers checked independently. No byte verdict or original source-unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T23:20:01+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x0022256a"]
-file = "src/main/DATAVAL.PAS"
+file = "src/main/SCHLUSS.PAS"
 kind = "VTABLE"
 name = "EndingReplayButtonVMT"
 size = 36
@@ -676,10 +676,10 @@ section = ".data"
 storage_kind = "literal"
 note = "Compiler-owned TNativeEndingReplayButton VMT. EndingReplayButtonVMTAnchor has zero size; its aliases view the following 36-byte table. Native header and all seven providers checked independently. No byte verdict or original source-unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T23:20:01+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x0022258e"]
-file = "src/main/DATAVAL.PAS"
+file = "src/main/SCHLUSS.PAS"
 kind = "VTABLE"
 name = "EndingStartMenuButtonVMT"
 size = 36
@@ -688,10 +688,10 @@ section = ".data"
 storage_kind = "literal"
 note = "Compiler-owned TNativeEndingStartMenuButton VMT. EndingStartMenuButtonVMTAnchor has zero size; its aliases view the following 36-byte table. Native header and all seven providers checked independently. No byte verdict or original source-unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T23:20:01+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x002225b2"]
-file = "src/main/DATAVAL.PAS"
+file = "src/main/SCHLUSS.PAS"
 kind = "VTABLE"
 name = "EndingCloseButtonVMT"
 size = 36
@@ -700,1003 +700,1003 @@ section = ".data"
 storage_kind = "literal"
 note = "Compiler-owned TNativeEndingCloseButton VMT. EndingCloseButtonVMTAnchor has zero size; its aliases view the following 36-byte table. Native header and all seven providers checked independently. No byte verdict or original source-unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T23:20:01+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x002218fa"]
 name = "SouthVmt7"
 kind = "VTABLE"
 type = "TControlVMT6"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/KOMPASS.PAS"
 section = ".data"
 size = 32
 storage_kind = "literal"
 note = "Compiler-owned TNativeCompassSouthToggle VMT. SouthVmt7Anchor has zero size; the table views allocate no storage. Complete header and all native slot providers checked independently. No byte verdict or original source-unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T11:40:28+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x0022191a"]
 name = "EastVmt7"
 kind = "VTABLE"
 type = "TControlVMT6"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/KOMPASS.PAS"
 section = ".data"
 size = 32
 storage_kind = "literal"
 note = "Compiler-owned TNativeCompassEastToggle VMT. EastVmt7Anchor has zero size; the table views allocate no storage. Complete header and all native slot providers checked independently. No byte verdict or original source-unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T11:40:28+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x0022193a"]
 name = "NorthVmt7"
 kind = "VTABLE"
 type = "TControlVMT6"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/KOMPASS.PAS"
 section = ".data"
 size = 32
 storage_kind = "literal"
 note = "Compiler-owned TNativeCompassNorthToggle VMT. NorthVmt7Anchor has zero size; the table views allocate no storage. Complete header and all native slot providers checked independently. No byte verdict or original source-unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T11:40:28+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x0022195a"]
 name = "WestVmt7"
 kind = "VTABLE"
 type = "TControlVMT6"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/KOMPASS.PAS"
 section = ".data"
 size = 32
 storage_kind = "literal"
 note = "Compiler-owned TNativeCompassWestToggle VMT. WestVmt7Anchor has zero size; the table views allocate no storage. Complete header and all native slot providers checked independently. No byte verdict or original source-unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T11:40:28+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x0022197a"]
 name = "MouseVmt7"
 kind = "VTABLE"
 type = "TControlVMT7"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/KOMPASS.PAS"
 section = ".data"
 size = 36
 storage_kind = "literal"
 note = "Compiler-owned TNativeCompassCollapseButton VMT. MouseVmt7Anchor has zero size; the table views allocate no storage. Complete header and all native slot providers checked independently. No byte verdict or original source-unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T11:40:28+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00221e52"]
 name = "SelectorVmt7"
 kind = "VTABLE"
 type = "TControlVMT7"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/LADEN.PAS"
 section = ".data"
 size = 36
 storage_kind = "literal"
 note = "Compiler-owned TNativeLoaderMapList VMT. SelectorVmt7Anchor has zero size; the aliases allocate no storage. Complete native header and all slot providers are checked independently. No byte verdict or original unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T12:03:00+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00221e76"]
 name = "UpVmt7"
 kind = "VTABLE"
 type = "TControlVMT7"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/LADEN.PAS"
 section = ".data"
 size = 36
 storage_kind = "literal"
 note = "Compiler-owned TNativeLoaderUpButton VMT. UpVmt7Anchor has zero size; the aliases allocate no storage. Complete native header and all slot providers are checked independently. No byte verdict or original unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T12:03:00+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00221e9a"]
 name = "DownVmt7"
 kind = "VTABLE"
 type = "TControlVMT7"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/LADEN.PAS"
 section = ".data"
 size = 36
 storage_kind = "literal"
 note = "Compiler-owned TNativeLoaderDownButton VMT. DownVmt7Anchor has zero size; the aliases allocate no storage. Complete native header and all slot providers are checked independently. No byte verdict or original unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T12:03:00+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00221ebe"]
 name = "CancelVmt7"
 kind = "VTABLE"
 type = "TControlVMT7"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/LADEN.PAS"
 section = ".data"
 size = 36
 storage_kind = "literal"
 note = "Compiler-owned TNativeLoaderCancelButton VMT. CancelVmt7Anchor has zero size; the aliases allocate no storage. Complete native header and all slot providers are checked independently. No byte verdict or original unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T12:03:00+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00221ee2"]
 name = "LoadVmt7"
 kind = "VTABLE"
 type = "TControlVMT7"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/LADEN.PAS"
 section = ".data"
 size = 36
 storage_kind = "literal"
 note = "Compiler-owned TNativeLoaderLoadButton VMT. LoadVmt7Anchor has zero size; the aliases allocate no storage. Complete native header and all slot providers are checked independently. No byte verdict or original unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T12:03:00+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00221492"]
 name = "LabelVMT2"
 kind = "VTABLE"
 type = "TControlVMT5"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/DATEN.PAS"
 section = ".data"
 size = 28
 storage_kind = "literal"
 note = "Compiler-owned TNativeTextLabel VMT. LabelVMT2 and BytesLabelVMT2 are views anchored by the zero-size LabelVMT2Anchor record. Complete native header and five providers checked independently; no byte verdict or original unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T11:03:52+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00221bc2"]
 name = "StartLoadButtonVMT"
 kind = "VTABLE"
 type = "TControlVMT7"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/START.PAS"
 section = ".data"
 size = 36
 storage_kind = "literal"
 note = "Compiler-owned TNativeStartLoadButton VMT. StartLoadButtonVMTAnchor has zero size; its aliases view the following 36-byte table. Native header and all 7 providers checked independently. No byte verdict or original source-unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T23:07:02+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x002214ae"]
 name = "StartTextInputVMT"
 kind = "VTABLE"
 type = "TControlVMT5"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/DATEN.PAS"
 section = ".data"
 size = 28
 storage_kind = "literal"
 note = "Compiler-owned TNativeStartTextInput VMT. StartTextInputVMTAnchor has zero size; its aliases view the following 28-byte table. Native header and all 5 providers checked independently. No byte verdict or original source-unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T23:07:02+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00221ab6"]
 name = "StartAuxiliaryButtonVMT"
 kind = "VTABLE"
 type = "TControlVMT7"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/START.PAS"
 section = ".data"
 size = 36
 storage_kind = "literal"
 note = "Compiler-owned TNativeStartAuxiliaryButton VMT. StartAuxiliaryButtonVMTAnchor has zero size; its aliases view the following 36-byte table. Native header and all 7 providers checked independently. No byte verdict or original source-unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T23:07:02+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00221ada"]
 name = "StartTerrainSetting1SliderVMT"
 kind = "VTABLE"
 type = "TControlVMT8"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/START.PAS"
 section = ".data"
 size = 40
 storage_kind = "literal"
 note = "Compiler-owned TNativeStartTerrainSetting1Slider VMT. StartTerrainSetting1SliderVMTAnchor has zero size; its aliases view the following 40-byte table. Native header and all 8 providers checked independently. No byte verdict or original source-unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T23:07:02+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00221b02"]
 name = "StartTerrainSetting2SliderVMT"
 kind = "VTABLE"
 type = "TControlVMT8"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/START.PAS"
 section = ".data"
 size = 40
 storage_kind = "literal"
 note = "Compiler-owned TNativeStartTerrainSetting2Slider VMT. StartTerrainSetting2SliderVMTAnchor has zero size; its aliases view the following 40-byte table. Native header and all 8 providers checked independently. No byte verdict or original source-unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T23:07:02+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00221b2a"]
 name = "StartOpponentCountSliderVMT"
 kind = "VTABLE"
 type = "TControlVMT8"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/START.PAS"
 section = ".data"
 size = 40
 storage_kind = "literal"
 note = "Compiler-owned TNativeStartOpponentCountSlider VMT. StartOpponentCountSliderVMTAnchor has zero size; its aliases view the following 40-byte table. Native header and all 8 providers checked independently. No byte verdict or original source-unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T23:07:02+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00221b52"]
 name = "StartTerrainIterationsSliderVMT"
 kind = "VTABLE"
 type = "TControlVMT8"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/START.PAS"
 section = ".data"
 size = 40
 storage_kind = "literal"
 note = "Compiler-owned TNativeStartTerrainIterationsSlider VMT. StartTerrainIterationsSliderVMTAnchor has zero size; its aliases view the following 40-byte table. Native header and all 8 providers checked independently. No byte verdict or original source-unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T23:07:02+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00221b7a"]
 name = "StartGameButtonVMT"
 kind = "VTABLE"
 type = "TControlVMT7"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/START.PAS"
 section = ".data"
 size = 36
 storage_kind = "literal"
 note = "Compiler-owned TNativeStartGameButton VMT. StartGameButtonVMTAnchor has zero size; its aliases view the following 36-byte table. Native header and all 7 providers checked independently. No byte verdict or original source-unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T23:07:02+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00221b9e"]
 name = "StartScenarioModeButtonVMT"
 kind = "VTABLE"
 type = "TControlVMT7"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/START.PAS"
 section = ".data"
 size = 36
 storage_kind = "literal"
 note = "Compiler-owned TNativeStartScenarioModeButton VMT. StartScenarioModeButtonVMTAnchor has zero size; its aliases view the following 36-byte table. Native header and all 7 providers checked independently. No byte verdict or original source-unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T23:07:02+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00221c0a"]
 name = "StartMode0ToggleVMT"
 kind = "VTABLE"
 type = "TControlVMT6"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/START.PAS"
 section = ".data"
 size = 32
 storage_kind = "literal"
 note = "Compiler-owned TNativeStartMode0Toggle VMT. StartMode0ToggleVMTAnchor has zero size; its aliases view the following 32-byte table. Native header and all six providers checked independently. No byte verdict or original source-unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T22:53:11+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00221c2a"]
 name = "StartMode1ToggleVMT"
 kind = "VTABLE"
 type = "TControlVMT6"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/START.PAS"
 section = ".data"
 size = 32
 storage_kind = "literal"
 note = "Compiler-owned TNativeStartMode1Toggle VMT. StartMode1ToggleVMTAnchor has zero size; its aliases view the following 32-byte table. Native header and all six providers checked independently. No byte verdict or original source-unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T22:53:11+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00221c4a"]
 name = "StartMode2ToggleVMT"
 kind = "VTABLE"
 type = "TControlVMT6"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/START.PAS"
 section = ".data"
 size = 32
 storage_kind = "literal"
 note = "Compiler-owned TNativeStartMode2Toggle VMT. StartMode2ToggleVMTAnchor has zero size; its aliases view the following 32-byte table. Native header and all six providers checked independently. No byte verdict or original source-unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T22:53:11+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00221c6a"]
 name = "StartEconomyLevelSliderVMT"
 kind = "VTABLE"
 type = "TControlVMT8"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/START.PAS"
 section = ".data"
 size = 40
 storage_kind = "literal"
 note = "Compiler-owned TNativeStartEconomyLevelSlider VMT. StartEconomyLevelSliderVMTAnchor has zero size; its aliases view the following 40-byte table. Native header and all 8 providers checked independently. No byte verdict or original source-unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T23:07:02+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00221c92"]
 name = "StartYellowToggleVMT"
 kind = "VTABLE"
 type = "TControlVMT6"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/START.PAS"
 section = ".data"
 size = 32
 storage_kind = "literal"
 note = "Compiler-owned TNativeStartYellowToggle VMT. StartYellowToggleVMTAnchor has zero size; its aliases view the following 32-byte table. Native header and all six providers checked independently. No byte verdict or original source-unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T22:40:38+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00221cb2"]
 name = "StartOrangeToggleVMT"
 kind = "VTABLE"
 type = "TControlVMT6"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/START.PAS"
 section = ".data"
 size = 32
 storage_kind = "literal"
 note = "Compiler-owned TNativeStartOrangeToggle VMT. StartOrangeToggleVMTAnchor has zero size; its aliases view the following 32-byte table. Native header and all six providers checked independently. No byte verdict or original source-unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T22:40:38+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00221cd2"]
 name = "StartRedToggleVMT"
 kind = "VTABLE"
 type = "TControlVMT6"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/START.PAS"
 section = ".data"
 size = 32
 storage_kind = "literal"
 note = "Compiler-owned TNativeStartRedToggle VMT. StartRedToggleVMTAnchor has zero size; its aliases view the following 32-byte table. Native header and all six providers checked independently. No byte verdict or original source-unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T22:40:38+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00221cf2"]
 name = "StartPurpleToggleVMT"
 kind = "VTABLE"
 type = "TControlVMT6"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/START.PAS"
 section = ".data"
 size = 32
 storage_kind = "literal"
 note = "Compiler-owned TNativeStartPurpleToggle VMT. StartPurpleToggleVMTAnchor has zero size; its aliases view the following 32-byte table. Native header and all six providers checked independently. No byte verdict or original source-unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T22:40:38+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00221d12"]
 name = "StartPinkToggleVMT"
 kind = "VTABLE"
 type = "TControlVMT6"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/START.PAS"
 section = ".data"
 size = 32
 storage_kind = "literal"
 note = "Compiler-owned TNativeStartPinkToggle VMT. StartPinkToggleVMTAnchor has zero size; its aliases view the following 32-byte table. Native header and all six providers checked independently. No byte verdict or original source-unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T22:40:38+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00221d32"]
 name = "StartCyanToggleVMT"
 kind = "VTABLE"
 type = "TControlVMT6"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/START.PAS"
 section = ".data"
 size = 32
 storage_kind = "literal"
 note = "Compiler-owned TNativeStartCyanToggle VMT. StartCyanToggleVMTAnchor has zero size; its aliases view the following 32-byte table. Native header and all six providers checked independently. No byte verdict or original source-unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T22:40:38+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00221d52"]
 name = "StartBlueToggleVMT"
 kind = "VTABLE"
 type = "TControlVMT6"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/START.PAS"
 section = ".data"
 size = 32
 storage_kind = "literal"
 note = "Compiler-owned TNativeStartBlueToggle VMT. StartBlueToggleVMTAnchor has zero size; its aliases view the following 32-byte table. Native header and all six providers checked independently. No byte verdict or original source-unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T22:40:38+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00221d72"]
 name = "StartGreenToggleVMT"
 kind = "VTABLE"
 type = "TControlVMT6"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/START.PAS"
 section = ".data"
 size = 32
 storage_kind = "literal"
 note = "Compiler-owned TNativeStartGreenToggle VMT. StartGreenToggleVMTAnchor has zero size; its aliases view the following 32-byte table. Native header and all six providers checked independently. No byte verdict or original source-unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T22:40:38+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00221d92"]
 name = "StartScenario1ToggleVMT"
 kind = "VTABLE"
 type = "TControlVMT6"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/START.PAS"
 section = ".data"
 size = 32
 storage_kind = "literal"
 note = "Compiler-owned TNativeStartScenario1Toggle VMT. StartScenario1ToggleVMTAnchor has zero size; its aliases view the following 32-byte table. Native header and all six providers checked independently. No byte verdict or original source-unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T22:53:11+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00221db2"]
 name = "StartScenario2ToggleVMT"
 kind = "VTABLE"
 type = "TControlVMT6"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/START.PAS"
 section = ".data"
 size = 32
 storage_kind = "literal"
 note = "Compiler-owned TNativeStartScenario2Toggle VMT. StartScenario2ToggleVMTAnchor has zero size; its aliases view the following 32-byte table. Native header and all six providers checked independently. No byte verdict or original source-unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T22:53:11+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00221dd2"]
 name = "StartScenario3ToggleVMT"
 kind = "VTABLE"
 type = "TControlVMT6"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/START.PAS"
 section = ".data"
 size = 32
 storage_kind = "literal"
 note = "Compiler-owned TNativeStartScenario3Toggle VMT. StartScenario3ToggleVMTAnchor has zero size; its aliases view the following 32-byte table. Native header and all six providers checked independently. No byte verdict or original source-unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T22:53:11+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00221e12"]
 name = "StartScenario5ToggleVMT"
 kind = "VTABLE"
 type = "TControlVMT6"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/START.PAS"
 section = ".data"
 size = 32
 storage_kind = "literal"
 note = "Compiler-owned TNativeStartScenario5Toggle VMT. StartScenario5ToggleVMTAnchor has zero size; its aliases view the following 32-byte table. Native header and all six providers checked independently. No byte verdict or original source-unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T22:53:11+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00221e32"]
 name = "StartScenario6ToggleVMT"
 kind = "VTABLE"
 type = "TControlVMT6"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/START.PAS"
 section = ".data"
 size = 32
 storage_kind = "literal"
 note = "Compiler-owned TNativeStartScenario6Toggle VMT. StartScenario6ToggleVMTAnchor has zero size; its aliases view the following 32-byte table. Native header and all six providers checked independently. No byte verdict or original source-unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T22:53:11+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00221f06"]
 name = "OptionsCloseButtonVMT"
 kind = "VTABLE"
 type = "TControlVMT7"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/OPTIONEN.PAS"
 section = ".data"
 size = 36
 storage_kind = "literal"
 note = "Compiler-owned TNativeOptionsCloseButton VMT. OptionsCloseButtonVMTAnchor has zero size; its aliases view the following 36-byte table. Complete native header and seven providers checked independently. No byte verdict or original unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T13:42:09+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00221f2a"]
 name = "OptionsDoneButtonVMT"
 kind = "VTABLE"
 type = "TControlVMT7"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/OPTIONEN.PAS"
 section = ".data"
 size = 36
 storage_kind = "literal"
 note = "Compiler-owned TNativeOptionsDoneButton VMT. OptionsDoneButtonVMTAnchor has zero size; its aliases view the following 36-byte table. Complete native header and seven providers checked independently. No byte verdict or original unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T13:42:09+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00221f4e"]
 name = "OptionsScoresButtonVMT"
 kind = "VTABLE"
 type = "TControlVMT7"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/OPTIONEN.PAS"
 section = ".data"
 size = 36
 storage_kind = "literal"
 note = "Compiler-owned TNativeOptionsScoresButton VMT. OptionsScoresButtonVMTAnchor has zero size; its aliases view the following 36-byte table. Complete native header and seven providers checked independently. No byte verdict or original unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T13:42:09+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00221f72"]
 name = "OptionsCreditsButtonVMT"
 kind = "VTABLE"
 type = "TControlVMT7"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/OPTIONEN.PAS"
 section = ".data"
 size = 36
 storage_kind = "literal"
 note = "Compiler-owned TNativeOptionsCreditsButton VMT. OptionsCreditsButtonVMTAnchor has zero size; its aliases view the following 36-byte table. Complete native header and seven providers checked independently. No byte verdict or original unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T13:42:09+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00221f96"]
 name = "OptionsMusicEnabledToggleVMT"
 kind = "VTABLE"
 type = "TControlVMT6"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/OPTIONEN.PAS"
 section = ".data"
 size = 32
 storage_kind = "literal"
 note = "Compiler-owned TNativeOptionsMusicEnabledToggle VMT. OptionsMusicEnabledToggleVMTAnchor has zero size; its aliases view the following 32-byte table for a 280-byte instance. Complete native header and six providers checked independently. No byte verdict or original unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T14:28:10+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00221fb6"]
 name = "OptionsTrack1EnabledToggleVMT"
 kind = "VTABLE"
 type = "TControlVMT6"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/OPTIONEN.PAS"
 section = ".data"
 size = 32
 storage_kind = "literal"
 note = "Compiler-owned TNativeOptionsTrack1EnabledToggle VMT. OptionsTrack1EnabledToggleVMTAnchor has zero size; its aliases view the following 32-byte table for a 280-byte instance. Complete native header and six providers checked independently. No byte verdict or original unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T14:28:10+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00221fd6"]
 name = "OptionsTrack2EnabledToggleVMT"
 kind = "VTABLE"
 type = "TControlVMT6"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/OPTIONEN.PAS"
 section = ".data"
 size = 32
 storage_kind = "literal"
 note = "Compiler-owned TNativeOptionsTrack2EnabledToggle VMT. OptionsTrack2EnabledToggleVMTAnchor has zero size; its aliases view the following 32-byte table for a 280-byte instance. Complete native header and six providers checked independently. No byte verdict or original unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T14:28:10+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00222016"]
 name = "OptionsTrack4EnabledToggleVMT"
 kind = "VTABLE"
 type = "TControlVMT6"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/OPTIONEN.PAS"
 section = ".data"
 size = 32
 storage_kind = "literal"
 note = "Compiler-owned TNativeOptionsTrack4EnabledToggle VMT. OptionsTrack4EnabledToggleVMTAnchor has zero size; its aliases view the following 32-byte table for a 280-byte instance. Complete native header and six providers checked independently. No byte verdict or original unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T14:28:10+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00222036"]
 name = "OptionsTrack5EnabledToggleVMT"
 kind = "VTABLE"
 type = "TControlVMT6"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/OPTIONEN.PAS"
 section = ".data"
 size = 32
 storage_kind = "literal"
 note = "Compiler-owned TNativeOptionsTrack5EnabledToggle VMT. OptionsTrack5EnabledToggleVMTAnchor has zero size; its aliases view the following 32-byte table for a 280-byte instance. Complete native header and six providers checked independently. No byte verdict or original unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T14:28:10+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00222056"]
 name = "OptionsTrack6EnabledToggleVMT"
 kind = "VTABLE"
 type = "TControlVMT6"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/OPTIONEN.PAS"
 section = ".data"
 size = 32
 storage_kind = "literal"
 note = "Compiler-owned TNativeOptionsTrack6EnabledToggle VMT. OptionsTrack6EnabledToggleVMTAnchor has zero size; its aliases view the following 32-byte table for a 280-byte instance. Complete native header and six providers checked independently. No byte verdict or original unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T14:28:10+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00222076"]
 name = "OptionsTrack7EnabledToggleVMT"
 kind = "VTABLE"
 type = "TControlVMT6"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/OPTIONEN.PAS"
 section = ".data"
 size = 32
 storage_kind = "literal"
 note = "Compiler-owned TNativeOptionsTrack7EnabledToggle VMT. OptionsTrack7EnabledToggleVMTAnchor has zero size; its aliases view the following 32-byte table for a 280-byte instance. Complete native header and six providers checked independently. No byte verdict or original unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T14:28:10+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00222096"]
 name = "OptionsTrack1SelectionToggleVMT"
 kind = "VTABLE"
 type = "TControlVMT6"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/OPTIONEN.PAS"
 section = ".data"
 size = 32
 storage_kind = "literal"
 note = "Compiler-owned TNativeOptionsTrack1SelectionToggle VMT. OptionsTrack1SelectionToggleVMTAnchor has zero size; its aliases view the following 32-byte table for a 280-byte instance. Complete native header and six providers checked independently. No byte verdict or original unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T14:28:10+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x002220b6"]
 name = "OptionsTrack2SelectionToggleVMT"
 kind = "VTABLE"
 type = "TControlVMT6"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/OPTIONEN.PAS"
 section = ".data"
 size = 32
 storage_kind = "literal"
 note = "Compiler-owned TNativeOptionsTrack2SelectionToggle VMT. OptionsTrack2SelectionToggleVMTAnchor has zero size; its aliases view the following 32-byte table for a 280-byte instance. Complete native header and six providers checked independently. No byte verdict or original unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T14:28:10+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x002220d6"]
 name = "OptionsTrack3SelectionToggleVMT"
 kind = "VTABLE"
 type = "TControlVMT6"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/OPTIONEN.PAS"
 section = ".data"
 size = 32
 storage_kind = "literal"
 note = "Compiler-owned TNativeOptionsTrack3SelectionToggle VMT. OptionsTrack3SelectionToggleVMTAnchor has zero size; its aliases view the following 32-byte table for a 280-byte instance. Complete native header and six providers checked independently. No byte verdict or original unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T14:28:10+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x002220f6"]
 name = "OptionsTrack4SelectionToggleVMT"
 kind = "VTABLE"
 type = "TControlVMT6"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/OPTIONEN.PAS"
 section = ".data"
 size = 32
 storage_kind = "literal"
 note = "Compiler-owned TNativeOptionsTrack4SelectionToggle VMT. OptionsTrack4SelectionToggleVMTAnchor has zero size; its aliases view the following 32-byte table for a 280-byte instance. Complete native header and six providers checked independently. No byte verdict or original unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T14:28:10+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00222116"]
 name = "OptionsTrack5SelectionToggleVMT"
 kind = "VTABLE"
 type = "TControlVMT6"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/OPTIONEN.PAS"
 section = ".data"
 size = 32
 storage_kind = "literal"
 note = "Compiler-owned TNativeOptionsTrack5SelectionToggle VMT. OptionsTrack5SelectionToggleVMTAnchor has zero size; its aliases view the following 32-byte table for a 280-byte instance. Complete native header and six providers checked independently. No byte verdict or original unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T14:28:10+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00222136"]
 name = "OptionsTrack6SelectionToggleVMT"
 kind = "VTABLE"
 type = "TControlVMT6"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/OPTIONEN.PAS"
 section = ".data"
 size = 32
 storage_kind = "literal"
 note = "Compiler-owned TNativeOptionsTrack6SelectionToggle VMT. OptionsTrack6SelectionToggleVMTAnchor has zero size; its aliases view the following 32-byte table for a 280-byte instance. Complete native header and six providers checked independently. No byte verdict or original unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T14:28:10+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00222156"]
 name = "OptionsTrack7SelectionToggleVMT"
 kind = "VTABLE"
 type = "TControlVMT6"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/OPTIONEN.PAS"
 section = ".data"
 size = 32
 storage_kind = "literal"
 note = "Compiler-owned TNativeOptionsTrack7SelectionToggle VMT. OptionsTrack7SelectionToggleVMTAnchor has zero size; its aliases view the following 32-byte table for a 280-byte instance. Complete native header and six providers checked independently. No byte verdict or original unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T14:28:10+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00222176"]
 name = "OptionsMidiVolumeSliderVMT"
 kind = "VTABLE"
 type = "TControlVMT8"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/OPTIONEN.PAS"
 section = ".data"
 size = 40
 storage_kind = "literal"
 note = "Compiler-owned TNativeOptionsMidiVolumeSlider VMT. OptionsMidiVolumeSliderVMTAnchor has zero size; its aliases view the following 40-byte table for a 62-byte instance. Complete native header and eight providers checked independently. No byte verdict or original unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T14:06:14+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x0022219e"]
 name = "OptionsSoundEffectsEnabledToggleVMT"
 kind = "VTABLE"
 type = "TControlVMT6"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/OPTIONEN.PAS"
 section = ".data"
 size = 32
 storage_kind = "literal"
 note = "Compiler-owned TNativeOptionsSoundEffectsEnabledToggle VMT. OptionsSoundEffectsEnabledToggleVMTAnchor has zero size; its aliases view the following 32-byte table for a 280-byte instance. Complete native header and six providers checked independently. No byte verdict or original unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T14:51:39+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x002221be"]
 name = "OptionsWaveVolumeSliderVMT"
 kind = "VTABLE"
 type = "TControlVMT8"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/OPTIONEN.PAS"
 section = ".data"
 size = 40
 storage_kind = "literal"
 note = "Compiler-owned TNativeOptionsWaveVolumeSlider VMT. OptionsWaveVolumeSliderVMTAnchor has zero size; its aliases view the following 40-byte table for a 62-byte instance. Complete native header and eight providers checked independently. No byte verdict or original unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T14:06:14+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00222206"]
 name = "OptionsAlternateWaveVolumeSliderVMT"
 kind = "VTABLE"
 type = "TControlVMT8"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/OPTIONEN.PAS"
 section = ".data"
 size = 40
 storage_kind = "literal"
 note = "Compiler-owned TNativeOptionsAlternateWaveVolumeSlider VMT. OptionsAlternateWaveVolumeSliderVMTAnchor has zero size; its aliases view the following 40-byte table for a 62-byte instance. Complete native header and eight providers checked independently. No byte verdict or original unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T14:06:14+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x0022222e"]
 name = "OptionsNewsCategory0EnabledToggleVMT"
 kind = "VTABLE"
 type = "TControlVMT6"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/OPTIONEN.PAS"
 section = ".data"
 size = 32
 storage_kind = "literal"
 note = "Compiler-owned TNativeOptionsNewsCategory0EnabledToggle VMT. OptionsNewsCategory0EnabledToggleVMTAnchor has zero size; its aliases view the following 32-byte table for a 280-byte instance. Complete native header and six providers checked independently. No byte verdict or original unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T14:51:39+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x0022224e"]
 name = "OptionsNewsCategory1EnabledToggleVMT"
 kind = "VTABLE"
 type = "TControlVMT6"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/OPTIONEN.PAS"
 section = ".data"
 size = 32
 storage_kind = "literal"
 note = "Compiler-owned TNativeOptionsNewsCategory1EnabledToggle VMT. OptionsNewsCategory1EnabledToggleVMTAnchor has zero size; its aliases view the following 32-byte table for a 280-byte instance. Complete native header and six providers checked independently. No byte verdict or original unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T14:51:39+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x0022226e"]
 name = "OptionsNewsCategory2EnabledToggleVMT"
 kind = "VTABLE"
 type = "TControlVMT6"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/OPTIONEN.PAS"
 section = ".data"
 size = 32
 storage_kind = "literal"
 note = "Compiler-owned TNativeOptionsNewsCategory2EnabledToggle VMT. OptionsNewsCategory2EnabledToggleVMTAnchor has zero size; its aliases view the following 32-byte table for a 280-byte instance. Complete native header and six providers checked independently. No byte verdict or original unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T14:51:39+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x0022228e"]
 name = "OptionsNewsCategory3EnabledToggleVMT"
 kind = "VTABLE"
 type = "TControlVMT6"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/OPTIONEN.PAS"
 section = ".data"
 size = 32
 storage_kind = "literal"
 note = "Compiler-owned TNativeOptionsNewsCategory3EnabledToggle VMT. OptionsNewsCategory3EnabledToggleVMTAnchor has zero size; its aliases view the following 32-byte table for a 280-byte instance. Complete native header and six providers checked independently. No byte verdict or original unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T14:51:39+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x002222ae"]
 name = "OptionsAutoFinanceDisplayToggleVMT"
 kind = "VTABLE"
 type = "TControlVMT6"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/OPTIONEN.PAS"
 section = ".data"
 size = 32
 storage_kind = "literal"
 note = "Compiler-owned TNativeOptionsAutoFinanceDisplayToggle VMT. OptionsAutoFinanceDisplayToggleVMTAnchor has zero size; its aliases view the following 32-byte table for a 280-byte instance. Complete native header and six providers checked independently. No byte verdict or original unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T14:51:39+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x002222ce"]
 name = "OptionsAuctionStartPromptToggleVMT"
 kind = "VTABLE"
 type = "TControlVMT6"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/OPTIONEN.PAS"
 section = ".data"
 size = 32
 storage_kind = "literal"
 note = "Compiler-owned TNativeOptionsAuctionStartPromptToggle VMT. OptionsAuctionStartPromptToggleVMTAnchor has zero size; its aliases view the following 32-byte table for a 280-byte instance. Complete native header and six providers checked independently. No byte verdict or original unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T14:51:39+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x002222ee"]
 name = "OptionsContextHintsEnabledToggleVMT"
 kind = "VTABLE"
 type = "TControlVMT6"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/OPTIONEN.PAS"
 section = ".data"
 size = 32
 storage_kind = "literal"
 note = "Compiler-owned TNativeOptionsContextHintsEnabledToggle VMT. OptionsContextHintsEnabledToggleVMTAnchor has zero size; its aliases view the following 32-byte table for a 280-byte instance. Complete native header and six providers checked independently. No byte verdict or original unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T14:51:39+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x0022230e"]
 name = "OptionsAnimationsEnabledToggleVMT"
 kind = "VTABLE"
 type = "TControlVMT6"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/OPTIONEN.PAS"
 section = ".data"
 size = 32
 storage_kind = "literal"
 note = "Compiler-owned TNativeOptionsAnimationsEnabledToggle VMT. OptionsAnimationsEnabledToggleVMTAnchor has zero size; its aliases view the following 32-byte table for a 280-byte instance. Complete native header and six providers checked independently. No byte verdict or original unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T14:51:39+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x0022232e"]
 name = "OptionsGameSpeedSliderVMT"
 kind = "VTABLE"
 type = "TControlVMT8"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/OPTIONEN.PAS"
 section = ".data"
 size = 40
 storage_kind = "literal"
 note = "Compiler-owned TNativeOptionsGameSpeedSlider VMT. OptionsGameSpeedSliderVMTAnchor has zero size; its aliases view the following 40-byte table for a 62-byte instance. Complete native header and eight providers checked independently. No byte verdict or original unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T14:06:14+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00222356"]
 name = "OptionsDifficultyLinkedToggleVMT"
 kind = "VTABLE"
 type = "TControlVMT6"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/OPTIONEN.PAS"
 section = ".data"
 size = 32
 storage_kind = "literal"
 note = "Compiler-owned TNativeOptionsDifficultyLinkedToggle VMT. OptionsDifficultyLinkedToggleVMTAnchor has zero size; its aliases view the following 32-byte table for a 280-byte instance. Complete native header and six providers checked independently. No byte verdict or original unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T14:51:39+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00222376"]
 name = "OptionsOwnershipOverlayToggleVMT"
 kind = "VTABLE"
 type = "TControlVMT6"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/OPTIONEN.PAS"
 section = ".data"
 size = 32
 storage_kind = "literal"
 note = "Compiler-owned TNativeOptionsOwnershipOverlayToggle VMT. OptionsOwnershipOverlayToggleVMTAnchor has zero size; its aliases view the following 32-byte table for a 280-byte instance. Complete native header and six providers checked independently. No byte verdict or original unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T14:51:39+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00222396"]
 name = "OptionsDamageOverlayToggleVMT"
 kind = "VTABLE"
 type = "TControlVMT6"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/OPTIONEN.PAS"
 section = ".data"
 size = 32
 storage_kind = "literal"
 note = "Compiler-owned TNativeOptionsDamageOverlayToggle VMT. OptionsDamageOverlayToggleVMTAnchor has zero size; its aliases view the following 32-byte table for a 280-byte instance. Complete native header and six providers checked independently. No byte verdict or original unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T14:51:39+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x002223b6"]
 name = "OptionsNoOverlayToggleVMT"
 kind = "VTABLE"
 type = "TControlVMT6"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/OPTIONEN.PAS"
 section = ".data"
 size = 32
 storage_kind = "literal"
 note = "Compiler-owned TNativeOptionsNoOverlayToggle VMT. OptionsNoOverlayToggleVMTAnchor has zero size; its aliases view the following 32-byte table for a 280-byte instance. Complete native header and six providers checked independently. No byte verdict or original unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T14:51:39+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00223e4e"]
 name = "ProgressPercentIndicatorVMT"
 kind = "VTABLE"
 type = "TControlVMT5"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/SEG24.PAS"
 section = ".data"
 size = 28
 storage_kind = "literal"
-note = "Compiler-owned 28-byte progress-indicator table at native DS:3E4E in the shared DataVal pool. The 23-byte instance header and all five SEG24 providers are checked independently. The old base-type table outside the native pool is no longer emitted; aliases allocate no additional storage. No stored byte verdict is earned."
+note = "Compiler-owned 28-byte progress-indicator table at native DS:3E4E in the SEG24 data allocation. The 23-byte instance header and all five SEG24 providers are checked independently. The old base-type table outside the native pool is no longer emitted; aliases allocate no additional storage. No stored byte verdict is earned."
 updated_by = "data"
-updated_at = "2026-12-01T16:06:05+00:00"
+updated_at = "2026-12-02T17:18:09+00:00"
 
 ["MAIN.0x00221be6"]
 name = "StartExitButtonVMT"
 kind = "VTABLE"
 type = "TControlVMT7"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/START.PAS"
 section = ".data"
 size = 36
 storage_kind = "literal"
 note = "Compiler-owned TNativeStartExitButton VMT. StartExitButtonVMTAnchor has zero size; its aliases view the following 36-byte table. Native header and all 7 providers checked independently. No byte verdict or original source-unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T23:07:02+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00221df2"]
 name = "StartScenario4ToggleVMT"
 kind = "VTABLE"
 type = "TControlVMT6"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/START.PAS"
 section = ".data"
 size = 32
 storage_kind = "literal"
 note = "Compiler-owned TNativeStartScenario4Toggle VMT. StartScenario4ToggleVMTAnchor has zero size; its aliases view the following 32-byte table. Native header and all six providers checked independently. No byte verdict or original source-unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T22:53:11+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00221ff6"]
 name = "OptionsTrack3EnabledToggleVMT"
 kind = "VTABLE"
 type = "TControlVMT6"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/OPTIONEN.PAS"
 section = ".data"
 size = 32
 storage_kind = "literal"
 note = "Compiler-owned TNativeOptionsTrack3EnabledToggle VMT. OptionsTrack3EnabledToggleVMTAnchor has zero size; its aliases view the following 32-byte table for a 280-byte instance. Complete native header and six providers checked independently. No byte verdict or original unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T14:28:10+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x002221e6"]
 name = "OptionsNewsAudioEnabledToggleVMT"
 kind = "VTABLE"
 type = "TControlVMT6"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/OPTIONEN.PAS"
 section = ".data"
 size = 32
 storage_kind = "literal"
 note = "Compiler-owned TNativeOptionsNewsAudioEnabledToggle VMT. OptionsNewsAudioEnabledToggleVMTAnchor has zero size; its aliases view the following 32-byte table for a 280-byte instance. Complete native header and six providers checked independently. No byte verdict or original unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T14:51:39+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x002232a0"]
 name = "MenuScrollVMT"
 kind = "VTABLE"
 type = "TControlVMT8"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/UBERMENU.PAS"
 section = ".data"
 size = 40
 storage_kind = "literal"
-note = "Compiler-owned menu control table at native DS:32A0, with 8 virtual slots. The zero-size anchor and aliases view the shared DataVal pool. Direct Pascal construction supplies the table without an initialized constructor pointer. No stored byte verdict is earned."
+note = "Compiler-owned menu control table at native DS:32A0, with 8 virtual slots. The zero-size anchor and aliases view the UBERMENU data allocation. Direct Pascal construction supplies the table without an initialized constructor pointer. No stored byte verdict is earned."
 updated_by = "data"
-updated_at = "2026-12-01T16:58:09+00:00"
+updated_at = "2026-12-02T17:18:09+00:00"
 
 ["MAIN.0x002232c8"]
 name = "MenuPurchaseButtonVMT"
 kind = "VTABLE"
 type = "TControlVMT7"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/UBERMENU.PAS"
 section = ".data"
 size = 36
 storage_kind = "literal"
-note = "Compiler-owned menu control table at native DS:32C8, with 7 virtual slots. The zero-size anchor and aliases view the shared DataVal pool. Direct Pascal construction supplies the table without an initialized constructor pointer. No stored byte verdict is earned."
+note = "Compiler-owned menu control table at native DS:32C8, with 7 virtual slots. The zero-size anchor and aliases view the UBERMENU data allocation. Direct Pascal construction supplies the table without an initialized constructor pointer. No stored byte verdict is earned."
 updated_by = "data"
-updated_at = "2026-12-01T16:58:09+00:00"
+updated_at = "2026-12-02T17:18:09+00:00"
 
 ["MAIN.0x002232ec"]
 name = "MenuLocateButtonVMT"
 kind = "VTABLE"
 type = "TControlVMT7"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/UBERMENU.PAS"
 section = ".data"
 size = 36
 storage_kind = "literal"
-note = "Compiler-owned menu control table at native DS:32EC, with 7 virtual slots. The zero-size anchor and aliases view the shared DataVal pool. Direct Pascal construction supplies the table without an initialized constructor pointer. No stored byte verdict is earned."
+note = "Compiler-owned menu control table at native DS:32EC, with 7 virtual slots. The zero-size anchor and aliases view the UBERMENU data allocation. Direct Pascal construction supplies the table without an initialized constructor pointer. No stored byte verdict is earned."
 updated_by = "data"
-updated_at = "2026-12-01T16:58:09+00:00"
+updated_at = "2026-12-02T17:18:09+00:00"
 
 ["MAIN.0x00223310"]
 name = "MenuDecreaseButtonVMT"
 kind = "VTABLE"
 type = "TControlVMT7"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/UBERMENU.PAS"
 section = ".data"
 size = 36
 storage_kind = "literal"
-note = "Compiler-owned menu control table at native DS:3310, with 7 virtual slots. The zero-size anchor and aliases view the shared DataVal pool. Direct Pascal construction supplies the table without an initialized constructor pointer. No stored byte verdict is earned."
+note = "Compiler-owned menu control table at native DS:3310, with 7 virtual slots. The zero-size anchor and aliases view the UBERMENU data allocation. Direct Pascal construction supplies the table without an initialized constructor pointer. No stored byte verdict is earned."
 updated_by = "data"
-updated_at = "2026-12-01T16:58:09+00:00"
+updated_at = "2026-12-02T17:18:09+00:00"
 
 ["MAIN.0x00223334"]
 name = "MenuIncreaseButtonVMT"
 kind = "VTABLE"
 type = "TControlVMT7"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/UBERMENU.PAS"
 section = ".data"
 size = 36
 storage_kind = "literal"
-note = "Compiler-owned menu control table at native DS:3334, with 7 virtual slots. The zero-size anchor and aliases view the shared DataVal pool. Direct Pascal construction supplies the table without an initialized constructor pointer. No stored byte verdict is earned."
+note = "Compiler-owned menu control table at native DS:3334, with 7 virtual slots. The zero-size anchor and aliases view the UBERMENU data allocation. Direct Pascal construction supplies the table without an initialized constructor pointer. No stored byte verdict is earned."
 updated_by = "data"
-updated_at = "2026-12-01T16:58:09+00:00"
+updated_at = "2026-12-02T17:18:09+00:00"
 
 ["MAIN.0x00223358"]
 name = "MenuCloseButtonVMT"
 kind = "VTABLE"
 type = "TControlVMT7"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/UBERMENU.PAS"
 section = ".data"
 size = 36
 storage_kind = "literal"
-note = "Compiler-owned menu control table at native DS:3358, with 7 virtual slots. The zero-size anchor and aliases view the shared DataVal pool. Direct Pascal construction supplies the table without an initialized constructor pointer. No stored byte verdict is earned."
+note = "Compiler-owned menu control table at native DS:3358, with 7 virtual slots. The zero-size anchor and aliases view the UBERMENU data allocation. Direct Pascal construction supplies the table without an initialized constructor pointer. No stored byte verdict is earned."
 updated_by = "data"
-updated_at = "2026-12-01T16:58:09+00:00"
+updated_at = "2026-12-02T17:18:09+00:00"
 
 ["MAIN.0x00226fb8"]
 name = "MenuMode"
@@ -1800,47 +1800,47 @@ backing = "PadData1200_00CA_L0058"
 type = "string[12]"
 name = "SelectedMapFileName"
 size = 13
-file = "src/main/DATAVAL.PAS"
+file = "src/main/DATEN.PAS"
 note = "Zero-storage filename view over the generated pool. Native 7:3A95 passes maximum length 12 to the string assignment helper at DS 1322; complete 13-byte extent fits before the next scalar at 1330. Native and compiled addresses are separate; no byte verdict."
 updated_by = "data"
-updated_at = "2026-12-01T06:10:28+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00221340"]
 storage_kind = "span"
 type = "array[-1..11] of Byte"
 name = "ClassCategories"
 size = 13
-file = "src/main/DATAVAL.PAS"
+file = "src/main/DATEN.PAS"
 note = "Existing nonallocating biased category view. Index zero is logical DS 1341. The declared thirteen-byte view crosses generated pool pieces; it is not a standalone allocation or an original allocation-extent claim. No byte verdict."
 updated_by = "data"
-updated_at = "2026-12-01T06:53:15+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x0022324a"]
 name = "FinanceMenuButtonVMT"
 kind = "VTABLE"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/GELDMENU.PAS"
 type = "TControlVMT7"
 size = 36
 section = ".data"
 storage_kind = "literal"
 note = "Compiler-owned TNativeFinanceMenuButton VMT. FinanceMenuButtonVMTAnchor has zero size; its aliases view the following 36-byte table. Complete native header and seven providers checked independently. No byte verdict or original unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T11:19:05+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x0022326e"]
 name = "FinanceValueToggleVMT"
 kind = "VTABLE"
-file = "src/main/DATAVAL.PAS"
+file = "src/main/GELDMENU.PAS"
 type = "TControlVMT6"
 size = 32
 section = ".data"
 storage_kind = "literal"
 note = "Compiler-owned TNativeFinanceValueToggle VMT. FinanceValueToggleVMTAnchor has zero size; its aliases view the following 32-byte table. Complete native header and six providers checked independently. No byte verdict or original unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-01T11:19:05+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00221744"]
-file = "src/main/DATAVAL.PAS"
+file = "src/main/GFX.PAS"
 kind = "VTABLE"
 name = "CalendarStateVMT"
 type = "TControlVMT0"
@@ -1849,10 +1849,10 @@ section = ".data"
 storage_kind = "literal"
 note = "Compiler-owned eight-byte calendar old-object header at native DS:1744. Instance extent is 10 bytes; there are no virtual slots. The zero-size anchor and aliases view the existing shared pool, not an additional allocation. Native New supplies this table to GFX.TCalendarState.Initialize. No stored byte verdict is earned."
 updated_by = "data"
-updated_at = "2026-12-01T16:01:54+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x0022174c"]
-file = "src/main/DATAVAL.PAS"
+file = "src/main/GFX.PAS"
 kind = "DATA"
 name = "CalendarMonthLengths"
 type = "array[0..3,1..12] of Byte"
@@ -1862,4 +1862,4 @@ storage_kind = "alias"
 backing = "PadData1600_0000_L014C"
 note = "Four consecutive 12-month length rows at native DS:174C. One-based month indexing makes the native operand base DS:174B. The alias views the first 48 bytes of the existing 62-byte shared typed constant through DS:1789; it allocates no additional storage. Native AdvanceCalendarDay reads this view."
 updated_by = "data"
-updated_at = "2026-12-01T16:46:52+00:00"
+updated_at = "2026-12-02T17:07:25+00:00"

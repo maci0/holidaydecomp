@@ -63,6 +63,23 @@ class LogicalSegmentsTest(unittest.TestCase):
         self.assertNotEqual(physical.seg_bytes(34)[0x149A:0x149C], logical[0x149A:0x149C])
         self.assertEqual(image.segments[24].data, physical.seg_bytes(24))
 
+    @unittest.skipUnless(ORIGINAL.is_file(), "local reference required")
+    def test_distributed_data_keeps_one_local_allocation_per_backing(self):
+        blocks, mapping, support, aliases, _, compatibility, _ = gen_data.distributed_data(
+            decompile.Image(ORIGINAL))
+        includes = gen_data.data_includes(blocks, support, aliases)
+        self.assertNotRegex(compatibility, r'(?im)^const\b')
+        definitions = []
+        for filename, source in includes.items():
+            self.assertEqual(source.count('TByteSet = set of'), int(filename == 'SEG24.INC'))
+            definitions.extend(re.findall(r'^  (\w+): (?:array|packed record)', source, re.M))
+        for _, _, name in gen_data._data_layout(decompile.Image(ORIGINAL))[2]:
+            self.assertEqual(definitions.count(name), 1, name)
+            self.assertIn(name + ':', includes[mapping[name] + '.INC'])
+        self.assertEqual(mapping['D0040'], 'DATEN')
+        self.assertEqual(mapping['ClassSlotIndices'], 'GFX')
+        self.assertEqual(mapping['TByteSet'], 'SEG24')
+
     def test_invalid_iteration_records_are_rejected(self):
         for stored in (b"\x01", struct.pack("<HH", 1, 2) + b"x",
                        struct.pack("<HH", 0, 1) + b"x",

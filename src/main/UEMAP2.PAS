@@ -9,7 +9,7 @@ unit Uemap2;
 {$F+}
 interface
 
-uses WinTypes, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils;
+uses WinTypes, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, UBERMENU;
 
 type
   TCell21 = packed record
@@ -187,7 +187,7 @@ type
     W40A: Integer;
   end;
   PRec6532 = ^TRec6532;
-  { Non-owning view of logical DataVal.Data3C00 through 3DCF. }
+  { Non-owning view of logical UBERMENU.Data3C00 through 3DCF. }
   TGeometry23 = packed record
     Prefix: array[0..$17F] of Byte;
     Rows: array[0..3, 0..9] of Integer;
@@ -331,7 +331,7 @@ type
 
 implementation
 
-uses SEG24, DATEN, SCHIRM, ENDE, GFX, SOUND, MAP, DataVal, WinProcs;
+uses WinProcs, DATEN, SCHIRM, ENDE, GFX, SOUND, MAP, SEG24;
 
 function Const38(P: Pointer): Word;
 var
@@ -830,7 +830,7 @@ end;
 procedure Proc23_1349;
 var
   Src, Dest: Word;
-  View: TGeometry23 absolute DataVal.Data3C00;
+  View: TGeometry23 absolute UBERMENU.Data3C00;
 begin
   Dest := TImage(Obj.F18C).Canvas.Handle;
   Src := TBitmap(Obj.F1D6).Canvas.Handle;
@@ -850,7 +850,7 @@ end;
 procedure Proc23_1485;
 var
   X, Y: Integer;
-  View: TGeometry23 absolute DataVal.Data3C00;
+  View: TGeometry23 absolute UBERMENU.Data3C00;
 begin
   X := (PRec6532(P6532)^.W408 * 2 - 1) - Integer(Obj.F1B0) - View.Rows[ShortInt(Pred7c), 6];
   Y := PRec6532(P6532)^.W40A - Integer(Obj.F1B2) - View.Rows[ShortInt(Pred7c), 7];
@@ -1784,17 +1784,17 @@ type
 var
   FramePad: LongInt;
   Cursor: TPoint;
-  Geometry: TGeometry23 absolute DataVal.Data3C00;
+  Geometry: TGeometry23 absolute UBERMENU.Data3C00;
 begin
   if Shift = [ssLeft] then
   begin
     Proc23_1485(POver23(Self)^);
-    X := X - Geometry.Rows[DataVal.Pred7c, 8];
-    Y := Y - Geometry.Rows[DataVal.Pred7c, 9];
+    X := X - Geometry.Rows[DATEN.Pred7c, 8];
+    Y := Y - Geometry.Rows[DATEN.Pred7c, 9];
     PRec6532(MAP.P6532)^.W408 := (X + Integer(POver23(Self)^.F1B0)) div 2;
     PRec6532(MAP.P6532)^.W40A := Y + Integer(POver23(Self)^.F1B2);
-    X := Geometry.Rows[DataVal.Pred7c, 8] + X;
-    Y := Geometry.Rows[DataVal.Pred7c, 9] + Y;
+    X := Geometry.Rows[DATEN.Pred7c, 8] + X;
+    Y := Geometry.Rows[DATEN.Pred7c, 9] + Y;
     Proc23_1349(POver23(Self)^);
     TImage(POver23(Self)^.F18C).Refresh;
     Proc4_05A7(SCHIRM.TState4(MAP.P6532^));
@@ -1817,7 +1817,7 @@ end;
 procedure TUebersichtsmap2.MapBildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 var
   FramePadA, FramePadB: LongInt;
-  Geometry: TGeometry23 absolute DataVal.Data3C00;
+  Geometry: TGeometry23 absolute UBERMENU.Data3C00;
 begin
   if X < 0 then Exit;
   if X > POver23(Self)^.F18C^.W22 then Exit;
@@ -1825,12 +1825,12 @@ begin
   if Y > POver23(Self)^.F18C^.W24 then Exit;
   if Shift <> [ssLeft] then Exit;
   Proc23_1485(POver23(Self)^);
-  X := X - Geometry.Rows[DataVal.Pred7c, 8];
-  Y := Y - Geometry.Rows[DataVal.Pred7c, 9];
+  X := X - Geometry.Rows[DATEN.Pred7c, 8];
+  Y := Y - Geometry.Rows[DATEN.Pred7c, 9];
   PRec6532(MAP.P6532)^.W408 := (X + Integer(POver23(Self)^.F1B0)) div 2;
   PRec6532(MAP.P6532)^.W40A := Y + Integer(POver23(Self)^.F1B2);
-  X := Geometry.Rows[DataVal.Pred7c, 8] + X;
-  Y := Geometry.Rows[DataVal.Pred7c, 9] + Y;
+  X := Geometry.Rows[DATEN.Pred7c, 8] + X;
+  Y := Geometry.Rows[DATEN.Pred7c, 9] + Y;
   Proc23_1349(POver23(Self)^);
   TImage(POver23(Self)^.F18C).Refresh;
   Proc4_05A7(SCHIRM.TState4(MAP.P6532^));

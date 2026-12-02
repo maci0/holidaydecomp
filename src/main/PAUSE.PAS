@@ -33,7 +33,7 @@ type
 
 implementation
 
-uses HELP, SCHIRM, ENDE, GFX, MONITOR, SOUND, MAP, DataVal, WinProcs, Dialogs, BACKGROU;
+uses WinProcs, Dialogs, BACKGROU, SCHIRM, ENDE, GFX, MONITOR, HELP, SOUND, MAP;
 
 { ADDRESS: MAIN 0x00083a45 }
 procedure ShowPauseWindow(PauseWindow:Pointer);

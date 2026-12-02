@@ -41,8 +41,8 @@ procedure Proc15_34AD(P: Pointer);
 
 implementation
 
-uses UBERMENU, DATEN, BAUMENU, GFX, DARSTELL, SCHLUSS, GELDMENU, ANIM, EREIGN, SOUND, MAP, UEMAP2,
-  DataVal;
+uses DATEN, BAUMENU, GFX, DARSTELL, SCHLUSS, GELDMENU, UBERMENU, ANIM, EREIGN, SOUND, MAP, UEMAP2,
+  SEG24;
 
 { ADDRESS: MAIN 0x000f0002 }
 procedure Proc15_0002;
@@ -120,9 +120,9 @@ function Proc15_0191(Actor: Byte): LongInt;
 var
   Balances: array[1..8] of LongInt absolute MAP.Pad6F30;
 begin
-  if DataVal.Pair0070[0] = 0 then
+  if DATEN.Pair0070[0] = 0 then
   begin
-    if (Actor >= 1) and (Actor <= DataVal.Data1400[$79]) then
+    if (Actor >= 1) and (Actor <= DATEN.Data1400[$79]) then
       Proc15_0191 := Balances[Actor]
     else
       Proc15_0191 := 100000000;
@@ -144,9 +144,9 @@ const MaxBalance=$7FFFFFFF;MinBalance=-2147483647-1;
 var
  Balance: TBalances absolute MAP.Pad6F30;
  Currency: TCurrencyView absolute MAP.Pad734E;
- Level: Word absolute DataVal.Data0000_008C;
+ Level: Word absolute DATEN.Data0000_008C;
 begin
- if (DataVal.Pair0070[0]=0) and (Actor>=1) and (Actor<=DataVal.Data1400[$79]) then
+ if (DATEN.Pair0070[0]=0) and (Actor>=1) and (Actor<=DATEN.Data1400[$79]) then
  begin
   if (Amount>0) and (Balance[Actor]>0) then
   begin
@@ -431,7 +431,7 @@ begin
       A[I] := 50;
       E[I] := 0;
       F[I] := 0;
-      G[I] := DataVal.Data1400[$79] < I;
+      G[I] := DATEN.Data1400[$79] < I;
     end;
     Kinds[1] := 0;
   end;
@@ -538,7 +538,7 @@ begin
    6:Parent^.F354:=Parent^.F354+LongInt(PShapes(MAP.Sel10Board)^[Kind].SA);
    else Parent^.F356:=Parent^.F356+LongInt(PShapes(MAP.Sel10Board)^[Kind].SA);
   end;
-  case DataVal.ClassCategories[PMetas(MAP.G7372)^[Kind].ClassA] of
+  case DATEN.ClassCategories[PMetas(MAP.G7372)^[Kind].ClassA] of
    0:begin
     SCHLUSS.Proc13_1A08(R,C,Kind);
     with Parent^ do Stats.Groups[-1].Value:=Stats.Groups[-1].Value+LongInt(PMetas(MAP.G7372)^[Kind].S6);
@@ -606,7 +606,7 @@ begin
    6:Parent^.F354:=Parent^.F354-LongInt(PShapes(MAP.Sel10Board)^[Kind].SA);
    else Parent^.F356:=Parent^.F356-LongInt(PShapes(MAP.Sel10Board)^[Kind].SA);
   end;
-  case DataVal.ClassCategories[PMetas(MAP.G7372)^[Kind].ClassA] of
+  case DATEN.ClassCategories[PMetas(MAP.G7372)^[Kind].ClassA] of
    0:begin
     SCHLUSS.Proc13_1E6D(R,C);
     with Parent^ do Stats.Groups[-1].Value:=Stats.Groups[-1].Value-LongInt(PMetas(MAP.G7372)^[Kind].S6);
@@ -668,7 +668,7 @@ var
 begin
   Owner := MAP.G5514^[A0, A1];
   SCHLUSS.Proc13_1C7D(A0, A1, A2, Byte(A3));
-  if (Owner >= 2) and (Owner <= DataVal.Data1400[$79]) then
+  if (Owner >= 2) and (Owner <= DATEN.Data1400[$79]) then
     Storage.Players^[Owner].Values[A3] := Storage.Players^[Owner].Values[A3] +
       PTiles(MAP.G7372)^[A2].Value;
 end;
@@ -709,7 +709,7 @@ begin
   { Native leaves the result undefined when no matching class/node is found. }
   Found := False;
   GFX.NormalizeMapPoint(MAP.PLong22(@XCoord)^, Point);
-  case DataVal.ClassCategories[PKindRules(MAP.G7372)^[MAP.MapTileMid^[Point.X, Point.Y]].ClassID] of
+  case DATEN.ClassCategories[PKindRules(MAP.G7372)^[MAP.MapTileMid^[Point.X, Point.Y]].ClassID] of
     0:
       begin
         Current := ClassZeroHead;
@@ -780,7 +780,7 @@ begin
  Found:=False;
  GFX.NormalizeMapPoint(MAP.PLong22(@Y)^,Point);
  Count:=0;
- case DataVal.ClassCategories[PTiles(MAP.G7372)^[MAP.MapTileMid^[Point.X,Point.Y]].ClassID] of
+ case DATEN.ClassCategories[PTiles(MAP.G7372)^[MAP.MapTileMid^[Point.X,Point.Y]].ClassID] of
   0:begin
    A:=First;
    while (A<>nil) and not Found do
@@ -882,7 +882,7 @@ var
 begin
   Found := False;
   GFX.NormalizeMapPoint(MAP.PLong22(@A1)^, Point);
-  case DataVal.ClassCategories[PTiles(MAP.G7372)^[MAP.MapTileMid^[Point.X, Point.Y]].ClassID] of
+  case DATEN.ClassCategories[PTiles(MAP.G7372)^[MAP.MapTileMid^[Point.X, Point.Y]].ClassID] of
     0:
       begin
         First := Head1;
@@ -1035,17 +1035,17 @@ type
  TMetas=array[0..0]of TMeta;PMetas=^TMetas;
  TState=packed record Pad:array[0..$2F]of Byte;C:array[1..8]of Byte;Rest:array[0..79]of Byte;end;PState=^TState;
  TPlayerStorage=packed record Opaque:array[0..$1B]of Byte;Data:PPlayers;end;
- TKindFlags=packed record Opaque:array[0..$57]of Byte;Values:DataVal.TByteSet;end;
+ TKindFlags=packed record Opaque:array[0..$57]of Byte;Values:SEG24.TByteSet;end;
 var
  PlayerStorage:TPlayerStorage absolute MAP.Pad64F6;
- KindFlags:TKindFlags absolute DataVal.Data1400;
+ KindFlags:TKindFlags absolute DATEN.Data1400;
  Owner:Byte;
 begin
  Proc15_1DE9(P);
  with PNode(P)^ do
  begin
   Owner:=MAP.G5514^[X,Y];
-  if (Owner>=2) and (Owner<=DataVal.Data1400[$79]) then
+  if (Owner>=2) and (Owner<=DATEN.Data1400[$79]) then
    PlayerStorage.Data^[Owner].Values[Code]:=
       PlayerStorage.Data^[Owner].Values[Code]-LongInt(PMetas(MAP.G7372)^[Kind].S6);
   ANIM.Proc17_6BAC(Y,X,Kind);
@@ -1089,12 +1089,12 @@ function TryPlaceConstructionLine(C1,R1,C2,R2:SmallInt;var Point:TConstructionPo
 type
  PByte=^Byte;
  TQuota=packed record Pad:array[0..3]of Byte;Rate:LongInt;end;
- TKindSet=packed record Pad:array[0..$6D]of Byte;Values:DataVal.TByteSet;end;
+ TKindSet=packed record Pad:array[0..$6D]of Byte;Values:SEG24.TByteSet;end;
 var R,C:Byte;Cost,Count:LongInt;
  { C2 was pushed above R2, so their word pair is the native coordinate LongInt. }
  C2R2:LongInt absolute R2;
  Quota:TQuota absolute MAP.Pad64EA;
- SetKinds:TKindSet absolute DataVal.PadData1200_018A;
+ SetKinds:TKindSet absolute DATEN.PadData1200_018A;
 begin
  TryPlaceConstructionLine:=False;
  if GFX.IsValidPackedMapPoint(MAP.PLong22(@R1)^) and GFX.IsValidPackedMapPoint(MAP.PLong22(@R2)^) then
@@ -1219,14 +1219,14 @@ type
    1:(XY:LongInt);
  end;
  PNode=^TNode;PByte=^Byte;
- TKindA=packed record Pad:array[0..$D]of Byte;Values:DataVal.TByteSet;end;
- TKindB=packed record Pad:array[0..$17]of Byte;Values:DataVal.TByteSet;end;
+ TKindA=packed record Pad:array[0..$D]of Byte;Values:SEG24.TByteSet;end;
+ TKindB=packed record Pad:array[0..$17]of Byte;Values:SEG24.TByteSet;end;
 var
  Kind,I,J:Byte;Cost:LongInt;At:TPoint;C0,R0:SmallInt;First:TPoint;Node:PNode;Accum:LongInt;
  Pos:TPoint absolute PackedPoint;Here:TPoint absolute R0;
  Rate:LongInt absolute MAP.Pad64EA;
- SetA:TKindA absolute DataVal.Pair136A;
- SetB:TKindB absolute DataVal.Data1400;
+ SetA:TKindA absolute DATEN.Pair136A;
+ SetB:TKindB absolute DATEN.Data1400;
 {$F-}
 { ADDRESS: MAIN 0x000f276f }
 procedure Proc15_276F(C,R:Word);
@@ -1414,7 +1414,7 @@ var
   Parameters: TParameters absolute MAP.Pad64C2;
   Balances: TBalances absolute MAP.Pad6F30;
   Flags: TFlags absolute MAP.G6F28;
-  Mode: Word absolute DataVal.Data0000_008C;
+  Mode: Word absolute DATEN.Data0000_008C;
   I:Word;
 begin
  for I:=2 to 8 do
@@ -1426,20 +1426,20 @@ begin
   0:begin
    Parameters.Limit:=Parameters.Limit*2;
    Parameters.Funds:=Parameters.Limit div 2;
-   DataVal.Pair0060[5]:=0;
-   DataVal.PadData1200_00CA[$72]:=1;
+   DATEN.Pair0060[5]:=0;
+   DATEN.PadData1200_00CA[$72]:=1;
   end;
   1:begin
    Parameters.Limit:=Parameters.Limit;
    Parameters.Funds:=Parameters.Limit div 2;
-   DataVal.Pair0060[5]:=1;
-   DataVal.PadData1200_00CA[$72]:=0;
+   DATEN.Pair0060[5]:=1;
+   DATEN.PadData1200_00CA[$72]:=0;
   end;
   2:begin
    Parameters.Limit:=Parameters.Limit div 2;
    Parameters.Funds:=Parameters.Limit div 2;
-   DataVal.Pair0060[5]:=1;
-   DataVal.PadData1200_00CA[$72]:=0;
+   DATEN.Pair0060[5]:=1;
+   DATEN.PadData1200_00CA[$72]:=0;
   end;
  end;
  Balances[1]:=Parameters.Funds;

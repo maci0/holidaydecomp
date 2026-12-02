@@ -8,7 +8,7 @@ unit GFX;
 {$F+}
 interface
 
-uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN;
+uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN, SEG24;
 
 type
   PByte6 = ^Byte;
@@ -261,11 +261,13 @@ var
   MonateText6: string;
 
 
+{$I GFX.INC}
+
 implementation
 
-uses CREDIT, STATEIO, BACKGROU, DUMMY, ABRECHNE, BAUMENU, SCHIRM, ENDE, AUKTION, SABOTAGE,
-  INFOBOXU, KOMPASS, LADEN, DATMENU, HIGHSCOR, WASNUN, PAUSE, HELP, MONITOR, DARSTELL, GELDMENU,
-  SEG15, ANIM, SOUND, BAUEN, MAP, UEMAP2, SEG24, DataVal, OPTIONEN, WinProcs, WinTypes;
+uses WinProcs, WinTypes, STATEIO, BACKGROU, DUMMY, ABRECHNE, BAUMENU, SCHIRM, ENDE, AUKTION,
+  SABOTAGE, INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL, LADEN, OPTIONEN, HIGHSCOR, GELDMENU,
+  SEG15, WASNUN, PAUSE, HELP, ANIM, SOUND, BAUEN, MAP, UEMAP2;
 
 {$I-}
 { ADDRESS: MAIN 0x0006000d }
@@ -295,7 +297,7 @@ end;
 procedure AdvanceCalendarDay(var Calendar: TCalendarFieldsView);
 begin
   Inc(Calendar.Day);
-  if DataVal.CalendarMonthLengths[Calendar.Year mod 4, Calendar.Month] < Calendar.Day then begin
+  if CalendarMonthLengths[Calendar.Year mod 4, Calendar.Month] < Calendar.Day then begin
     Calendar.Day := 1;
     Inc(Calendar.Month);
     if Calendar.Month > $C then begin
@@ -446,7 +448,7 @@ type
 begin
   if (Category >= 2) and (Category <> 7) and (Category <= 11) then
     if Category <= 10 then
-      GetMappedCategoryName := PNameSlots6(PPtr6(@MAP.Pad65E8[16])^)^[DataVal.ClassSlotIndices[Category]]
+      GetMappedCategoryName := PNameSlots6(PPtr6(@MAP.Pad65E8[16])^)^[ClassSlotIndices[Category]]
     else
       GetMappedCategoryName := PNameSlots6(PPtr6(@MAP.Pad65E8[16])^)^[7];
 end;
@@ -1212,7 +1214,7 @@ end;
 { ADDRESS: MAIN 0x0006232d }
 procedure ShowStatusMessage;
 begin
-  DataVal.G009A := $14;
+  DATEN.G009A := $14;
   DrawStatusText(PMessageSlots6(MAP.G734A)^[MessageIndex]);
   SOUND.Proc20_30B6($C);
 end;
@@ -1229,7 +1231,7 @@ begin
   begin
     if Kind <> $C then
     begin
-      DataVal.G009A := $14;
+      DATEN.G009A := $14;
       DrawStatusText(PTileMessages6(MAP.G7366)^[Kind] + ' ' +
         PMessageSlots6(MAP.G734A)^[30]);
       SOUND.Proc20_30B6($C);
@@ -1684,7 +1686,7 @@ begin
   Screen.Cursor := -13;
   MAP.W6056 := 22;
   DATEN.Proc2_2FA9;
-  MAP.GameCalendar := New(DataVal.PNativeCalendarState, Initialize);
+  MAP.GameCalendar := New(PNativeCalendarState, Initialize);
   WASNUN.Proc8_376E(55, @PByte6(MAP.G71F2[15])^);
   ABRECHNE.Proc1_57DC;
   WASNUN.Proc8_376E(57, @PByte6(MAP.G71F2[15])^);
@@ -1779,7 +1781,7 @@ end;
 { ADDRESS: MAIN 0x00063974 }
 procedure ReleaseGameSession;
 begin
-  DataVal.G0056 := 0;
+  DATEN.G0056 := 0;
   SCHIRM.Proc4_24A0;
   TForm(PPtr6(@MAP.Pad6600[0])^).Hide;
   SABOTAGE.Proc5_38F8;

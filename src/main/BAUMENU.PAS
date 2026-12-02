@@ -123,8 +123,8 @@ type
 
 implementation
 
-uses SCHIRM, MAP, DataVal, DATEN, ENDE, GFX, DARSTELL, SOUND, WinProcs, WinTypes, BACKGROU,
-  MMSystem;
+uses WinProcs, WinTypes, MMSystem, BACKGROU, DATEN, SCHIRM, ENDE, GFX, DARSTELL, SCHLUSS, SOUND,
+  MAP;
 
 { ADDRESS: MAIN 0x0003015f }
 function Proc3_015F(A0, A1: Integer; A2: ShortInt; var Obj: TBuildHit3): Boolean;
@@ -227,7 +227,7 @@ type
     Prefix: array[0..$C9] of Byte;
     Rows: array[1..2] of Integer;
   end;
-var Limits: TRowLimits3 absolute DataVal.Data1400;
+var Limits: TRowLimits3 absolute DATEN.Data1400;
 begin
   if Button = mbLeft then
   begin
@@ -642,7 +642,7 @@ type
   PNames3 = ^TNames3;
 var
   Index, Row: Integer;
-  Limits: TLimitView3 absolute DataVal.Data1400;
+  Limits: TLimitView3 absolute DATEN.Data1400;
 begin
   case Obj.F1AC of
     9, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20:
@@ -865,7 +865,7 @@ type
   PChoices3 = ^TChoices3;
 var
   Mode: Integer;
-  ModeMap: TModeMap3 absolute DataVal.Pair00A4;
+  ModeMap: TModeMap3 absolute DATEN.Pair00A4;
 begin
   Mode := ModeMap.Modes[PKindBank3(MAP.G7372)^[A0].Kind];
   if Obj.F180^[Mode] < 20 then
@@ -915,7 +915,7 @@ type
 var
   Mode, Found, I: Integer;
   Obj: TBuildHit3 absolute A1;
-  ModeMap: TModeMap3 absolute DataVal.Pair00A4;
+  ModeMap: TModeMap3 absolute DATEN.Pair00A4;
 begin
   Found := 255;
   Mode := ModeMap.Modes[PKindBank3(MAP.G7372)^[A0].Kind];
@@ -1104,11 +1104,11 @@ begin
     $70..$7B, $31..$39, $13:
       SCHIRM.THauptschirm(@MAP.P6532^).FormKeyDown(Sender, Key, Shift);
     $27: begin
-      MAP.B5FBE := PKeyTable3(@DataVal.Data1400[$DA])^[UnrecoveredState[$2C]];
+      MAP.B5FBE := PKeyTable3(@DATEN.Data1400[$DA])^[UnrecoveredState[$2C]];
       DATEN.Proc2_2C8B;
     end;
     $25: begin
-      MAP.B5FBE := PKeyTable3(@DataVal.Data1400[$CE])^[UnrecoveredState[$2C]];
+      MAP.B5FBE := PKeyTable3(@DATEN.Data1400[$CE])^[UnrecoveredState[$2C]];
       DATEN.Proc2_2C8B;
     end;
     $1B: begin
@@ -1198,11 +1198,11 @@ type
   end;
 var
   Initial: Integer;
-  Songs: TSongView3 absolute DataVal.Data3000;
+  Songs: TSongView3 absolute SCHLUSS.Data3000;
   State: TMusicState3 absolute MAP.Pad1751;
   Path: TMusicPath3 absolute MAP.Pad4E8C;
 begin
-  if DataVal.Pair005A[1] <> 0 then
+  if DATEN.Pair005A[1] <> 0 then
   begin
     if THintergrund(MAP.P6456).MusikMediaPlayer.Position = State.Position then
     begin
@@ -1248,13 +1248,13 @@ begin
   for I := 0 to 6 do State.Flags[I] := 1;
   State.W10 := 0;
   State.L12 := 12345;
-  if DataVal.Pair005A[1] <> 0 then begin end;
+  if DATEN.Pair005A[1] <> 0 then begin end;
 end;
 
 { ADDRESS: MAIN 0x00033814 }
 procedure Proc3_3814;
 begin
-  if DataVal.Pair005A[1] <> 0 then begin
+  if DATEN.Pair005A[1] <> 0 then begin
     THintergrund(MAP.P6456).MusikMediaPlayer.Stop;
     THintergrund(MAP.P6456).MusikMediaPlayer.Eject;
     THintergrund(MAP.P6456).MusikMediaPlayer.Close;
@@ -1278,27 +1278,27 @@ type
     Root: string[144];
   end;
 var
-  Songs: TSongView3 absolute DataVal.Data3000;
+  Songs: TSongView3 absolute SCHLUSS.Data3000;
   State: TMusicState3 absolute MAP.Pad1751;
   Path: TMusicPath3 absolute MAP.Pad4E8C;
 begin
-  if DataVal.Pair005A[1] = 0 then
+  if DATEN.Pair005A[1] = 0 then
   begin
     State.Position := 12345;
     THintergrund(MAP.P6456).MusikMediaPlayer.FileName := Path.Root + Songs.Names[State.Index];
     THintergrund(MAP.P6456).MusikMediaPlayer.Open;
     THintergrund(MAP.P6456).MusikMediaPlayer.Play;
-    DataVal.Pair005A[1] := 1;
+    DATEN.Pair005A[1] := 1;
   end;
 end;
 
 { ADDRESS: MAIN 0x000338c5 }
 procedure StopMusicPlayback;
 begin
-  if DataVal.Pair005A[1] <> 0 then begin
+  if DATEN.Pair005A[1] <> 0 then begin
     THintergrund(MAP.P6456).MusikMediaPlayer.Stop;
     THintergrund(MAP.P6456).MusikMediaPlayer.Close;
-    DataVal.Pair005A[1] := 0;
+    DATEN.Pair005A[1] := 0;
   end;
 end;
 
@@ -1323,7 +1323,7 @@ type
   end;
 var
   Index: ShortInt;
-  Ranges: TRangeView3 absolute DataVal.Pair12AA;
+  Ranges: TRangeView3 absolute DATEN.Pair12AA;
   Position: Integer absolute MAP.Pad7044;
 begin
   MAP.B5FBE := 23;
@@ -1345,7 +1345,7 @@ type
   end;
 var
   Index: ShortInt;
-  Ranges: TRangeView3 absolute DataVal.Pair12AA;
+  Ranges: TRangeView3 absolute DATEN.Pair12AA;
   Position: Integer absolute MAP.Pad7044;
 begin
   Proc3_394E := 23;
@@ -1408,7 +1408,7 @@ var
   WorldX, WorldY, Height, Terrain, HeightPixels: Integer;
   Found: Boolean;
   ResultPoint: TPoint absolute A0;
-  Heights: THeightOffsets3 absolute DataVal.Pair00A4;
+  Heights: THeightOffsets3 absolute DATEN.Pair00A4;
 begin
   X := X - TControl(MAP.P6532).Left - PMapForm3(MAP.P6532)^.Image.Left;
   X := GFX.MaxInt32(0, X);
@@ -1422,16 +1422,16 @@ begin
   Parity := (Column mod 2 + Integer(MAP.W5534)) mod 2;
   Found := False;
   YOffset := -16;
-  WorldX := PColumnOffsets3(MAP.G6692)^[DataVal.Pred7c, Parity, Column] + MAP.I5530 +
-    PRowOffsets3(MAP.G6696)^[DataVal.Pred7c, Parity, 0];
-  WorldY := PColumnOffsets3(MAP.G669A)^[DataVal.Pred7c, Parity, Column] + MAP.I5532 +
-    PRowOffsets3(MAP.G669E)^[DataVal.Pred7c, Parity, 0];
+  WorldX := PColumnOffsets3(MAP.G6692)^[DATEN.Pred7c, Parity, Column] + MAP.I5530 +
+    PRowOffsets3(MAP.G6696)^[DATEN.Pred7c, Parity, 0];
+  WorldY := PColumnOffsets3(MAP.G669A)^[DATEN.Pred7c, Parity, Column] + MAP.I5532 +
+    PRowOffsets3(MAP.G669E)^[DATEN.Pred7c, Parity, 0];
   NextParity := 1 - Parity;
   repeat
     if (WorldX >= 0) and (WorldY >= 0) and (WorldX <= 250) and (WorldY <= 250) then
     begin
       Height := DARSTELL.GetViewCornerHeight(WorldX, WorldY);
-      Terrain := PTerrainMap3(MAP.G667E)^[DataVal.Pred7c, MAP.MapTileC^[WorldX, WorldY]];
+      Terrain := PTerrainMap3(MAP.G667E)^[DATEN.Pred7c, MAP.MapTileC^[WorldX, WorldY]];
     end
     else
     begin
@@ -1445,12 +1445,12 @@ begin
       Found := True;
       YOffset := YOffset - 16;
       NextParity := 1 - NextParity;
-      WorldX := WorldX - PStepOffsets3(MAP.G668A)^[DataVal.Pred7c, NextParity];
-      WorldY := WorldY - PStepOffsets3(MAP.G668E)^[DataVal.Pred7c, NextParity];
+      WorldX := WorldX - PStepOffsets3(MAP.G668A)^[DATEN.Pred7c, NextParity];
+      WorldY := WorldY - PStepOffsets3(MAP.G668E)^[DATEN.Pred7c, NextParity];
       if (WorldX >= 0) and (WorldY >= 0) and (WorldX <= 250) and (WorldY <= 250) then
       begin
         Height := DARSTELL.GetViewCornerHeight(WorldX, WorldY);
-        Terrain := PTerrainMap3(MAP.G667E)^[DataVal.Pred7c, MAP.MapTileC^[WorldX, WorldY]];
+        Terrain := PTerrainMap3(MAP.G667E)^[DATEN.Pred7c, MAP.MapTileC^[WorldX, WorldY]];
       end
       else
       begin
@@ -1465,8 +1465,8 @@ begin
         PFramePointer3(@MAP.Pad54DC[2])^^[Terrain, 1] + PixelX,
         PFramePointer3(@MAP.Pad54DC[2])^^[Terrain, 2] + PixelY) = 0 then
       begin
-        ResultPoint.X := WorldX - PStepOffsets3(MAP.G668A)^[DataVal.Pred7c, 1 - NextParity];
-        ResultPoint.Y := WorldY - PStepOffsets3(MAP.G668E)^[DataVal.Pred7c, 1 - NextParity];
+        ResultPoint.X := WorldX - PStepOffsets3(MAP.G668A)^[DATEN.Pred7c, 1 - NextParity];
+        ResultPoint.Y := WorldY - PStepOffsets3(MAP.G668E)^[DATEN.Pred7c, 1 - NextParity];
       end
       else
       begin
@@ -1475,8 +1475,8 @@ begin
       end;
     end;
     YOffset := YOffset + 16;
-    WorldX := WorldX + PStepOffsets3(MAP.G668A)^[DataVal.Pred7c, NextParity];
-    WorldY := WorldY + PStepOffsets3(MAP.G668E)^[DataVal.Pred7c, NextParity];
+    WorldX := WorldX + PStepOffsets3(MAP.G668A)^[DATEN.Pred7c, NextParity];
+    WorldY := WorldY + PStepOffsets3(MAP.G668E)^[DATEN.Pred7c, NextParity];
     NextParity := 1 - NextParity;
   until Found;
 end;

@@ -7,6 +7,7 @@ import unittest
 from pathlib import Path
 
 import decompile
+from native_test_data import flat_data_references, flat_data_source
 from rebrew.compiler.delphi16 import compile_ne
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -17,7 +18,7 @@ TIMEOUT = tomllib.loads((ROOT / "rebrew-project.toml").read_text())["compiler"][
 @unittest.skipUnless(ORIGINAL.is_file() and shutil.which("docker"), "native image and Docker required")
 class BaumenuPickerTest(unittest.TestCase):
     def test_complete_picker_with_direct_byte_result(self):
-        source = (ROOT / "src/main/BAUMENU.PAS").read_text()
+        source = flat_data_references((ROOT / "src/main/BAUMENU.PAS").read_text())
         start = source.index("procedure Proc3_39C2(", source.index("\nimplementation\n"))
         body = source[start:source.index("\nend;", start) + 5]
         work = ROOT / ".scratch/baumenu-picker-test"
@@ -33,7 +34,7 @@ class BaumenuPickerTest(unittest.TestCase):
         (work / "MAP.PAS").write_text("unit MAP;interface\ntype TGrid22=array[0..0,0..250]of Byte;PGrid22=^TGrid22;\n"
                                       "var\n" + "\n".join(variables) + "\nI5530:Integer absolute W5530;"
                                       "I5532:Integer absolute W5532;\nimplementation\nend.\n")
-        data = (ROOT / "src/main/DATAVAL.PAS").read_text()
+        data = flat_data_source()
         constants = [re.search(r"^  " + name + r":.*?\);", data, re.M | re.S)[0] for name in ("Pair00A4", "PredPair")]
         (work / "DATAVAL.PAS").write_text("unit DataVal;interface\nconst\n" + "\n".join(constants)
                                           + "\nvar Pred7c:ShortInt absolute PredPair;\nimplementation\nend.\n")

@@ -6,6 +6,7 @@ import unittest
 from pathlib import Path
 
 import decompile
+from native_test_data import flat_data_references
 import gen_data
 from rebrew.compiler.delphi16 import compile_ne
 
@@ -17,7 +18,7 @@ COMPILER_TIMEOUT = tomllib.loads((ROOT / "rebrew-project.toml").read_text())["co
 @unittest.skipUnless(ORIGINAL.is_file() and shutil.which("docker"), "native image and Docker required")
 class ObjektSelectorTest(unittest.TestCase):
     def test_complete_object_helpers(self):
-        source = (ROOT / "src/main/OBJEKT.PAS").read_text()
+        source = flat_data_references((ROOT / "src/main/OBJEKT.PAS").read_text())
         cases = (("function Proc19_00EF(", 0xEF, 209), ("procedure Proc19_03B3(", 0x3B3, 228))
         bodies = []
         for prefix, _, _ in cases:

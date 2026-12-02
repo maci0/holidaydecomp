@@ -179,13 +179,15 @@ type
     procedure MenuImageMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
   end;
 
+{$I GELDMENU.INC}
+
 implementation
 
-uses SEG15, ABRECHNE, SCHIRM, ENDE, GFX, INFOBOXU, KOMPASS, LADEN, UBERMENU, SOUND, OPTIONEN,
-  WinProcs, MAP, DataVal;
+uses WinProcs, ABRECHNE, SCHIRM, ENDE, GFX, INFOBOXU, KOMPASS, LADEN, OPTIONEN, SCHLUSS, SEG15,
+  UBERMENU, SOUND, MAP;
 
 var
-  FinanceModeTables: TFinanceModeTables absolute DataVal.Data3200;
+  FinanceModeTables: TFinanceModeTables absolute SCHLUSS.Data3200;
 
 { ADDRESS: MAIN 0x000e01e8 }
 procedure TFinanceMenuButton.Activate;
@@ -213,7 +215,7 @@ const
   FinanceValueCaptionSizeCheck = 1 div Ord(SizeOf(TFinanceValueCaption) = $10F);
   FinanceCaptionWindowSizeCheck = 1 div Ord(SizeOf(TFinanceCaptionWindowView) = $692);
 begin
-  DataVal.Pair0070[2] := Selected;
+  DATEN.Pair0070[2] := Selected;
   PFinanceCaptionWindowView(MAP.G6F04)^.Caption.Text :=
     GFX.FormatScaledInteger(ABRECHNE.Proc1_062C) + '_' +
     PFinanceValueLabels(GFX.PPtr6(@MAP.Pad734E)^)^[5];
@@ -299,8 +301,8 @@ const
   AmountSize14 = 1 div Ord(SizeOf(TTransferAmount14) = 24);
 var
   Names: TFinanceNameBanks absolute MAP.Pad645A;
-  TaxMode: TFinanceTaxModeData absolute DataVal.PadData1200_00CA;
-  TaxCycles: TTaxCycles14 absolute DataVal.Data3200;
+  TaxMode: TFinanceTaxModeData absolute DATEN.PadData1200_00CA;
+  TaxCycles: TTaxCycles14 absolute SCHLUSS.Data3200;
   Amount: TTransferAmount14 absolute MAP.Pad64C2;
 begin
   if Button = mbLeft then
@@ -732,7 +734,7 @@ const
 var
   Scale, Origin, Span, Bottom, Top: Double;
   Width, Series, Sample: LongInt;
-  Colors: TGraphColors14 absolute DataVal.Pair0070;
+  Colors: TGraphColors14 absolute DATEN.Pair0070;
 begin
   case A0.F188 of
     2..5:
@@ -746,7 +748,7 @@ begin
           Scale := (Top - Bottom) / Span / 2;
           Origin := (MaxValue * Bottom - MinValue * Top) / Span / 2;
           Width := Integer(PRec0DEA(@A0)^.Items^[111].Right) - 1 - Integer(PRec0DEA(@A0)^.Items^[111].Left);
-          for Series := DataVal.Data1400[$79] downto 1 do
+          for Series := DATEN.Data1400[$79] downto 1 do
             for Sample := 1 to Count - 1 do
               DrawFinanceGraphLine(Colors[Series],
                 Integer(PRec0DEA(@A0)^.Items^[111].Left) + (Sample - 1) * Width div (Count - 1),
@@ -930,7 +932,7 @@ var I: Byte;
 begin
   with PFinanceHistoryTable(PFinanceWindowStateView(A0)^.HistoryGraphs)^[2] do
   begin
-    for I := 1 to DataVal.Data1400[$79] do
+    for I := 1 to DATEN.Data1400[$79] do
     begin
       Rows[(First + Count) mod 120, I] := SEG15.Proc15_0191(I) - SEG15.Proc15_057A(I);
       MaxValue := GFX.MaxInt32(Rows[(First + Count) mod 120, I], MaxValue);
@@ -943,7 +945,7 @@ begin
   end;
   with PFinanceHistoryTable(PFinanceWindowStateView(A0)^.HistoryGraphs)^[3] do
   begin
-    for I := 1 to DataVal.Data1400[$79] do
+    for I := 1 to DATEN.Data1400[$79] do
     begin
       Rows[(First + Count) mod 120, I] := ABRECHNE.Proc1_0C6E(I);
       MaxValue := GFX.MaxInt32(Rows[(First + Count) mod 120, I], MaxValue);
@@ -956,7 +958,7 @@ begin
   end;
   with PFinanceHistoryTable(PFinanceWindowStateView(A0)^.HistoryGraphs)^[4] do
   begin
-    for I := 1 to DataVal.Data1400[$79] do
+    for I := 1 to DATEN.Data1400[$79] do
     begin
       Rows[(First + Count) mod 120, I] := SEG15.Proc15_014C(I);
       MaxValue := ((GFX.MaxInt32(Rows[(First + Count) mod 120, I], MaxValue) + 1) div 2) * 2;
@@ -966,7 +968,7 @@ begin
   end;
   with PFinanceHistoryTable(PFinanceWindowStateView(A0)^.HistoryGraphs)^[5] do
   begin
-    for I := 1 to DataVal.Data1400[$79] do
+    for I := 1 to DATEN.Data1400[$79] do
     begin
       Rows[(First + Count) mod 120, I] := PPlayerCounters14(MAP.G6F24)^.Counters[I];
     end;
@@ -1037,7 +1039,7 @@ const
 var
   I: ShortInt;
   Names: TFinanceNameBanks absolute MAP.Pad645A;
-  TaxMode: TFinanceTaxModeData absolute DataVal.PadData1200_00CA;
+  TaxMode: TFinanceTaxModeData absolute DATEN.PadData1200_00CA;
 begin
   case A0.F188 of
     0:
@@ -1100,7 +1102,7 @@ begin
         DrawFinanceText(I, 2, PGlobalLabels14(GFX.PPtr6(@MAP.Pad734E)^)^[5], PRec0DEA(@A0)^);
     end;
     2, 3, 4, 5:
-      DrawFinanceText($70, 1, PShortLabels14(MAP.ContextHints)^[DataVal.FinanceModeNameIndices[ShortInt(A0.F188)]],
+      DrawFinanceText($70, 1, PShortLabels14(MAP.ContextHints)^[FinanceModeNameIndices[ShortInt(A0.F188)]],
         PRec0DEA(@A0)^);
   end;
 end;
@@ -1264,7 +1266,7 @@ begin
   Finance.Bitmaps[14] := Graphics.TBitmap.Create;
   Finance.Bitmaps[13].LoadFromFile(PFinanceAssetPathString(@MAP.G4F98)^ + 'geldb5.BMP');
   Finance.Bitmaps[14].LoadFromFile(PFinanceAssetPathString(@MAP.G4F98)^ + 'geldb5pr.BMP');
-  DataVal.PNativeFinanceMenuButton(@Finance.MenuButton)^.Initialize(
+  PNativeFinanceMenuButton(@Finance.MenuButton)^.Initialize(
     @Finance.Bitmaps[13], @Finance.Bitmaps[14],
     PCommonFinanceLabels(GFX.PPtr6(@MAP.Pad734E)^)^[21],
     9, 8, 5, $70, $20);
@@ -1272,17 +1274,17 @@ begin
   Finance.Bitmaps[12] := Graphics.TBitmap.Create;
   Finance.Bitmaps[11].LoadFromFile(PFinanceAssetPathString(@MAP.G4F98)^ + 'geldch.BMP');
   Finance.Bitmaps[12].LoadFromFile(PFinanceAssetPathString(@MAP.G4F98)^ + 'geldchpr.BMP');
-  DataVal.PNativeFinanceValueToggle(@Finance.ValueToggle)^.Initialize(
+  PNativeFinanceValueToggle(@Finance.ValueToggle)^.Initialize(
     @Finance.Bitmaps[11], @Finance.Bitmaps[12],
     PFinanceWindowLabels(Finance.WindowLabels)^[31],
     0, 9, $F2, $7C, $82, $12);
-  DataVal.PNativeTextLabel(@Finance.PrimaryCaption)^.Initialize(
+  DATEN.PNativeTextLabel(@Finance.PrimaryCaption)^.Initialize(
     PCommonFinanceLabels(GFX.PPtr6(@MAP.Pad734E)^)^[22],
     0, 9, 10, 124, 200, $12);
-  DataVal.PNativeTextLabel(@Finance.SecondaryCaption)^.Initialize(
+  DATEN.PNativeTextLabel(@Finance.SecondaryCaption)^.Initialize(
     PCommonFinanceLabels(GFX.PPtr6(@MAP.Pad734E)^)^[23],
     0, 9, 20, 145, 190, $12);
-  DataVal.PNativeTextLabel(@Finance.ValueCaption)^.Initialize(
+  DATEN.PNativeTextLabel(@Finance.ValueCaption)^.Initialize(
     '',
     2, 9, 266, 145, 104, $12);
   TForm(@Window).Width := Finance.ItemBounds^[0].Right + 1;

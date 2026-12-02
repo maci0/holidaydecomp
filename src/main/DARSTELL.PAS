@@ -70,7 +70,7 @@ procedure Proc10_3E7B;
 
 implementation
 
-uses START, GFX, MAP, DataVal, WinProcs;
+uses WinProcs, DATEN, GFX, KOMPASS, START, MAP;
 
 function Hit10(A, B, C, D, E, F: Word): Boolean;
 begin
@@ -128,8 +128,8 @@ type
 begin
   PCanvasHandle(@MAP.Pad604A[0])^:=TBitmap(PBitmapReference(@MAP.Pad5FE4[$22])^).Canvas.Handle;
   MAP.W5FE2:=PMainModeImageView(MAP.P6532)^.ButtonImage.Canvas.Handle;
-  BitBlt(MAP.W5FE2,PModeButtonBoundsTable(@DataVal.Pair12AA[$16])^[Index].Left,0,25,25,
-    PCanvasHandle(@MAP.Pad604A[0])^,PModeButtonBoundsTable(@DataVal.Pair12AA[$16])^[Index].Left,0,$00CC0020);
+  BitBlt(MAP.W5FE2,PModeButtonBoundsTable(@DATEN.Pair12AA[$16])^[Index].Left,0,25,25,
+    PCanvasHandle(@MAP.Pad604A[0])^,PModeButtonBoundsTable(@DATEN.Pair12AA[$16])^[Index].Left,0,$00CC0020);
 end;
 
 
@@ -155,8 +155,8 @@ begin
   begin
     PCanvasHandle(@MAP.Pad604A[0])^:=TBitmap(PBitmapReference(@MAP.Pad5FE4[$26])^).Canvas.Handle;
     MAP.W5FE2:=PMainModeImageView(MAP.P6532)^.ButtonImage.Canvas.Handle;
-    BitBlt(MAP.W5FE2,PModeButtonBoundsTable(@DataVal.Pair12AA[$16])^[Index].Left,0,25,25,
-      PCanvasHandle(@MAP.Pad604A[0])^,PModeButtonBoundsTable(@DataVal.Pair12AA[$16])^[Index].Left,0,$00CC0020);
+    BitBlt(MAP.W5FE2,PModeButtonBoundsTable(@DATEN.Pair12AA[$16])^[Index].Left,0,25,25,
+      PCanvasHandle(@MAP.Pad604A[0])^,PModeButtonBoundsTable(@DATEN.Pair12AA[$16])^[Index].Left,0,$00CC0020);
   end;
 end;
 
@@ -178,8 +178,8 @@ type
     Value:Byte;
   end;
 var
-  Dimensions:TDimensions10 absolute DataVal.Pair12AA;
-  Dirty:TDirty10 absolute DataVal.PadData1200_00CA;
+  Dimensions:TDimensions10 absolute DATEN.Pair12AA;
+  Dirty:TDirty10 absolute DATEN.PadData1200_00CA;
 begin
   if Dirty.Value<>0 then
   begin
@@ -315,7 +315,7 @@ end;
 { ADDRESS: MAIN 0x000a075e }
 function GetViewCornerHeight(X, Y: Integer): Byte;
 begin
-  case DataVal.PredPair[0] of
+  case DATEN.PredPair[0] of
     0: GetViewCornerHeight := Map0^[X,Y];
     1: if X >= 1 then
          GetViewCornerHeight := Map0^[X-1,Y]
@@ -351,8 +351,8 @@ type
   TFourColumnFrameTable = array[0..3, 0..3] of Byte;
   TSixColumnFrameTable = array[0..3, 0..5] of Byte;
 var
-  FourColumnFrames: TFourColumnFrameTable absolute DataVal.TblA;
-  SixColumnFrames: TSixColumnFrameTable absolute DataVal.TblB;
+  FourColumnFrames: TFourColumnFrameTable absolute KOMPASS.TblA;
+  SixColumnFrames: TSixColumnFrameTable absolute KOMPASS.TblB;
 begin
   case Tile.Kind of
     $b: RotateTileKindAndFrame := FourColumnFrames[Pred7c, Frame];
@@ -592,11 +592,11 @@ var
   Roots:TRoots10 absolute Pad54DC;
   Extra:TExtra10 absolute Pad54EA;
   Objects:PRectsArray10 absolute Pad54F6;
-  Heights:THeights10 absolute DataVal.Pair00A4;
-  Size:TSize10 absolute DataVal.Pair12AA;
-  Background:TBackground10 absolute DataVal.PadData1200_0000;
-  HalfWidths:THalfWidths10 absolute DataVal.Data1A00_0000;
-  Palettes:TPalette10 absolute DataVal.Pair0070;
+  Heights:THeights10 absolute DATEN.Pair00A4;
+  Size:TSize10 absolute DATEN.Pair12AA;
+  Background:TBackground10 absolute DATEN.PadData1200_0000;
+  HalfWidths:THalfWidths10 absolute KOMPASS.Data1A00_0000;
+  Palettes:TPalette10 absolute DATEN.Pair0070;
   Dcs:TDcs10 absolute W5FC0;
   Painted:Byte absolute W608A;
   ObjectSheet:Word absolute W6088;
@@ -604,7 +604,7 @@ var
   ImageTop:Integer absolute W6084;
   ImageHeight:Integer absolute W6086;
 begin
-  DataVal.G0056:=0;
+  DATEN.G0056:=0;
   CacheBitmapCanvasHandles;
   W5FE2:=PImage10(P6532)^.Image.Canvas.Handle;
   if Shift<0 then R.LimitY:=(-Shift)*16 else R.LimitY:=Size.Height;
@@ -635,7 +635,7 @@ begin
         R.Tile:=MapTileA^[R.WorldX,R.WorldY];
         R.Kind:=MapTileMid^[R.WorldX,R.WorldY];
         R.Phase:=G5510^[R.WorldX,R.WorldY];
-        if DataVal.G0086<>0 then
+        if DATEN.G0086<>0 then
           case GetMinCellHeight(R.WorldX,R.WorldY) of
             0:begin
               if R.Tile>=55 then R.Tile:=2;
@@ -769,7 +769,7 @@ BitBlt(W5FE2,(1-R.Parity)*R.HalfWidth+R.ScreenX,R.DestY,R.Span,MinInt32(R.LimitY
             Painted:=1;
           end;
           if Objects^[TileIndex].Overlay>=1 then
-            if DataVal.G0058<>0 then
+            if DATEN.G0058<>0 then
             begin
               Palette:=Palettes.Values[G5514^[R.WorldX,R.WorldY]];
               ImageTop:=R.Height*9+POwnerRects10(R.OwnerMarks)^[Objects^[TileIndex].Overlay,Palette].Top;
@@ -790,7 +790,7 @@ BitBlt(W5FE2,(1-R.Parity)*R.HalfWidth+R.ScreenX,R.DestY,R.Span,MinInt32(R.LimitY
                 Painted:=1;
               end;
             end
-            else if DataVal.Pair0058[1]<>0 then
+            else if DATEN.Pair0058[1]<>0 then
             begin
               Level:=MinInt32(10,Integer(G5518^[R.WorldX,R.WorldY]) div 10);
               ImageTop:=R.Height*9+PDamageRects10(R.Damage)^[Objects^[TileIndex].Overlay,Level].Top;
@@ -815,7 +815,7 @@ BitBlt(W5FE2,(1-R.Parity)*R.HalfWidth+R.ScreenX,R.DestY,R.Span,MinInt32(R.LimitY
       else
       begin
         R.DestY:=R.ScreenY;
-        if DataVal.G0086<>0 then R.DestY:=R.DestY-9;
+        if DATEN.G0086<>0 then R.DestY:=R.DestY-9;
         if R.DestY<=R.LimitY then
         begin
 BitBlt(W5FE2,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],MinInt32(R.LimitY-R.DestY,32),W5FCE,
@@ -862,7 +862,7 @@ BitBlt(W5FE2,(1-R.Parity)*R.HalfWidth+R.ScreenX,R.DestY,R.Span,R.LimitY-R.DestY,
     R.ScreenX:=R.ScreenX+32;
     R.ColumnParity:=1-R.ColumnParity;
   end;
-  DataVal.G0056:=1;
+  DATEN.G0056:=1;
 end;
 
 {$F+}
@@ -885,7 +885,7 @@ var
   ViewY: Integer absolute W5532;
   ViewBias: Integer absolute W5534;
 begin
-  case DataVal.PredPair[0] of
+  case DATEN.PredPair[0] of
     0: begin
          First := A0-ViewX-(A1-ViewY)+ViewBias-A3;
          Last := First+A2+A3-1;
@@ -936,7 +936,7 @@ var
   ViewY:Integer absolute W5532;
   ViewBias:Integer absolute W5534;
 begin
-  case DataVal.PredPair[0] of
+  case DATEN.PredPair[0] of
     0:begin
       First:=A0-ViewX-(A1-ViewY)+ViewBias-1;
       Last:=First+1;

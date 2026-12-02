@@ -10,7 +10,7 @@ The tracked tree contains reconstructed program units, form classes and support 
 - Unit filenames and many private record/field names are curated reconstruction choices.
 - A declaration, a readable name or a matching byte sequence does not prove original ownership.
 
-Program segment zero is split into STATEIO, BACKGROU and DUMMY in this reconstruction. STATEIO owns the six early routines at 0243..1FCD; its filename is a reconstruction choice. The Backgrou and Dummy identifiers survive in native class RTTI. BACKGROU contains the background form and its preceding routines. DUMMY contains the dummy form, its show/hide helpers and the later grid queries. Grouping the free routines there reproduces native placement; it does not prove their original source ownership. Other units generally follow program segments. REACH, POOLS and TABLES remain isolated support and are unlinked from the program. DATAVAL supplies the initialized game-data backing; its loader is used only for compiler calibration. Generated data units are local build inputs, not reconstructed game logic.
+Program segment zero is split into STATEIO, BACKGROU and DUMMY in this reconstruction. STATEIO owns the six early routines at 0243..1FCD; its filename is a reconstruction choice. The Backgrou and Dummy identifiers survive in native class RTTI. BACKGROU contains the background form and its preceding routines. DUMMY contains the dummy form, its show/hide helpers and the later grid queries. Grouping the free routines there reproduces native placement; it does not prove their original source ownership. Other units generally follow program segments. REACH, POOLS and TABLES remain isolated support and are unlinked from the program. Local generated data includes supply initialized game-data backing in the declaring units. DATAVAL contains zero-storage compatibility views for isolated probes and remains unlinked. Generated data files are local build inputs, not reconstructed game logic.
 
 MONITOR.PAS uses the native `Monitor` unit identifier from TFernseher type information. Its eight callbacks precede the remaining file routines, restoring all 57 discovered procedure entries in segment nine. This does not establish original filesystem names or ownership of every free routine.
 
@@ -131,3 +131,16 @@ The generator emits `{ ADDRESS: MAIN 0x... }` above bound implementations ([comm
 Inspect callers, target identity, native extent, source ownership and compiler inputs first. Update managed bindings through Rebrew's APIs, regenerate address comments and check every affected source file. A source move earns no new byte verdict.
 
 Do not assign an original type because an offset happens to fit. Keep descriptive names or opaque storage until field width, lifetime and backing ownership are established. [Data ownership](data-ownership.md) owns that review.
+
+The state and sound naming pass identifies nine game procedures by their
+serialization or initialization behavior: terrain snapshots, core game state,
+animation state, sound event state, installation paths and option defaults.
+Serializer parameters use StateFile. Installation path records retain their
+native string widths and three-entry speech-directory array.
+
+SOUND uses TWaveMixPlayParams and descriptive import names from the published
+WaveMix header and export table. Its Size, MixSession, Channel, Wave,
+NotifyWindow and Loops fields retain their existing widths and packed offsets.
+The split-word imported signatures also stay intact. This names SDK contracts
+used by the game without reconstructing SDK implementation bodies. Published
+form names remain unchanged; unresolved gameplay fields still need evidence.

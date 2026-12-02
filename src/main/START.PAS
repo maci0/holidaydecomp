@@ -9,7 +9,7 @@ unit Start;
 {$F+}
 interface
 
-uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN;
+uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN, SEG24;
 
 type
   TStartTerrainSetting1Slider = object(DATEN.TSliderCallbacks)
@@ -612,9 +612,11 @@ type
     procedure FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
   end;
 
+{$I START.INC}
+
 implementation
 
-uses OPTIONEN, GFX, INFOBOXU, KOMPASS, LADEN, SEG24, MAP, DataVal;
+uses GFX, INFOBOXU, KOMPASS, LADEN, MAP;
 
 procedure TDispatch.Slot1;
 begin
@@ -713,44 +715,44 @@ end;
 { ADDRESS: MAIN 0x000b014d }
 procedure TStartTerrainSetting1Slider.Activate;
 begin
-  DataVal.G008E := Word(Value);
+  DATEN.G008E := Word(Value);
 end;
 
 { ADDRESS: MAIN 0x000b015e }
 procedure TStartTerrainSetting2Slider.Activate;
 begin
-  DataVal.G0090 := Word(Value);
+  DATEN.G0090 := Word(Value);
 end;
 
 { ADDRESS: MAIN 0x000b016f }
 procedure TStartOpponentCountSlider.Activate;
 begin
- DataVal.Data1400[120]:=Byte(Value);
- DataVal.Data1400[121]:=DataVal.Data1400[120]+1;
+ DATEN.Data1400[120]:=Byte(Value);
+ DATEN.Data1400[121]:=DATEN.Data1400[120]+1;
  PStartModeControlsView(PPtr02(@MAP.Pad66CA)^)^.HEA1.Slot5(
   PStartModeControlsView(PPtr02(@MAP.Pad66CA)^)^.F17C,
   @PStartModeControlsView(PPtr02(@MAP.Pad66CA)^)^.F3460);
- PString11(@PStartModeControlsView(PPtr02(@MAP.Pad66CA)^)^.PadEAC)^:=IntToStr(DataVal.Data1400[120]);
+ PString11(@PStartModeControlsView(PPtr02(@MAP.Pad66CA)^)^.PadEAC)^:=IntToStr(DATEN.Data1400[120]);
  PStartModeControlsView(PPtr02(@MAP.Pad66CA)^)^.HEA1.Slot4(PStartModeControlsView(PPtr02(@MAP.Pad66CA)^)^.F17C);
 end;
 
 { ADDRESS: MAIN 0x000b01f8 }
 procedure TStartTerrainIterationsSlider.Activate;
 begin
-  DataVal.G0092 := Word(Value);
+  DATEN.G0092 := Word(Value);
 end;
 
 { ADDRESS: MAIN 0x000b0209 }
 procedure TStartEconomyLevelSlider.Activate;
 begin
-  PWord11(@DataVal.Data0000_008C)^ := Word(Value);
+  PWord11(@DATEN.Data0000_008C)^ := Word(Value);
 end;
 
 { ADDRESS: MAIN 0x000b021a }
 procedure TStartGameButton.Activate;
 begin
- PString11(@DataVal.Buf0102)^:=PString11(@PStartModeControlsView(PPtr02(@MAP.Pad66CA)^)^.Pad346F[6])^;
- PString11(@DataVal.Data0A00[2])^:=PString11(@PStartModeControlsView(PPtr02(@MAP.Pad66CA)^)^.Pad346F[6])^;
+ PString11(@DATEN.Buf0102)^:=PString11(@PStartModeControlsView(PPtr02(@MAP.Pad66CA)^)^.Pad346F[6])^;
+ PString11(@DATEN.Data0A00[2])^:=PString11(@PStartModeControlsView(PPtr02(@MAP.Pad66CA)^)^.Pad346F[6])^;
  TForm(PPtr02(@MAP.Pad66CA)^).Hide;
  P6456B(P6456A(MAP.P6456)^.Ptr184)^.L000C:=1000;
  P6456A(MAP.P6456)^.B190:=0;
@@ -773,7 +775,7 @@ begin
   begin
     if MAP.Pad66CA[2052] = 0 then begin
     MAP.Pad66CA[2052] := 1;
-    DataVal.G006E := 1;
+    DATEN.G006E := 1;
     HD92.Slot3(F17C, @F3460);
     HEA1.Slot3(F17C, @F3460);
     HFB0.Slot3(F17C, @F3460);
@@ -807,7 +809,7 @@ begin
     H3230.Slot2(F17C);
   end else begin
     MAP.Pad66CA[2052] := 0;
-    DataVal.G006E := 0;
+    DATEN.G006E := 0;
     H2B9F.Slot3(F17C, @F3460);
     H2CAE.Slot3(F17C, @F3460);
     H2DC8.Slot3(F17C, @F3460);
@@ -883,7 +885,7 @@ end;
 { ADDRESS: MAIN 0x000b0cdd }
 procedure TStartMode0Toggle.Activate;
 begin
-  DataVal.G008A := 0;
+  DATEN.G008A := 0;
   SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F21C5)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
   SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F20AB)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
 end;
@@ -891,7 +893,7 @@ end;
 { ADDRESS: MAIN 0x000b0d23 }
 procedure TStartMode1Toggle.Activate;
 begin
-  DataVal.G008A := 1;
+  DATEN.G008A := 1;
   SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F1F91)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
   SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F20AB)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
 end;
@@ -899,7 +901,7 @@ end;
 { ADDRESS: MAIN 0x000b0d6a }
 procedure TStartMode2Toggle.Activate;
 begin
-  DataVal.G008A := 2;
+  DATEN.G008A := 2;
   SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F21C5)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
   SEG24.PBitmapToggle(@PRecP(PPtr02(@MAP.Pad66CA)^)^.F1F91)^.ClearSelection(Pointer(PRecP(PPtr02(@MAP.Pad66CA)^)^.F17C));
 end;
@@ -911,9 +913,9 @@ var
   Index: Byte;
 begin
   for Index := 2 to 8 do
-    if POrder11(@DataVal.Pair0070[3])^[Index] = SelectedColor then begin
-      POrder11(@DataVal.Pair0070[3])^[Index] := DataVal.Pair0070[4];
-      DataVal.Pair0070[4] := SelectedColor;
+    if POrder11(@DATEN.Pair0070[3])^[Index] = SelectedColor then begin
+      POrder11(@DATEN.Pair0070[3])^[Index] := DATEN.Pair0070[4];
+      DATEN.Pair0070[4] := SelectedColor;
     end;
 end;
 {$F+}
@@ -1025,7 +1027,7 @@ end;
 { ADDRESS: MAIN 0x000b14a5 }
 procedure TStartScenario1Toggle.Activate;
 begin
-  DataVal.G006E := 1;
+  DATEN.G006E := 1;
   with PStartModeControlsView(PPtr02(@MAP.Pad66CA)^)^ do begin
     SEG24.PBitmapToggle(@H2DC8)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@H2EE2)^.ClearSelection(Pointer(F17C));
@@ -1041,7 +1043,7 @@ end;
 { ADDRESS: MAIN 0x000b1584 }
 procedure TStartScenario2Toggle.Activate;
 begin
-  DataVal.G006E := 2;
+  DATEN.G006E := 2;
   with PStartModeControlsView(PPtr02(@MAP.Pad66CA)^)^ do begin
     SEG24.PBitmapToggle(@H2CAE)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@H2EE2)^.ClearSelection(Pointer(F17C));
@@ -1057,7 +1059,7 @@ end;
 { ADDRESS: MAIN 0x000b1663 }
 procedure TStartScenario3Toggle.Activate;
 begin
-  DataVal.G006E := 3;
+  DATEN.G006E := 3;
   with PStartModeControlsView(PPtr02(@MAP.Pad66CA)^)^ do begin
     SEG24.PBitmapToggle(@H2CAE)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@H2DC8)^.ClearSelection(Pointer(F17C));
@@ -1073,7 +1075,7 @@ end;
 { ADDRESS: MAIN 0x000b1742 }
 procedure TStartScenario4Toggle.Activate;
 begin
-  DataVal.G006E := 4;
+  DATEN.G006E := 4;
   with PStartModeControlsView(PPtr02(@MAP.Pad66CA)^)^ do begin
     SEG24.PBitmapToggle(@H2CAE)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@H2DC8)^.ClearSelection(Pointer(F17C));
@@ -1089,7 +1091,7 @@ end;
 { ADDRESS: MAIN 0x000b1821 }
 procedure TStartScenario5Toggle.Activate;
 begin
-  DataVal.G006E := 5;
+  DATEN.G006E := 5;
   with PStartModeControlsView(PPtr02(@MAP.Pad66CA)^)^ do begin
     SEG24.PBitmapToggle(@H2CAE)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@H2DC8)^.ClearSelection(Pointer(F17C));
@@ -1105,7 +1107,7 @@ end;
 { ADDRESS: MAIN 0x000b1900 }
 procedure TStartScenario6Toggle.Activate;
 begin
-  DataVal.G006E := 6;
+  DATEN.G006E := 6;
   with PStartModeControlsView(PPtr02(@MAP.Pad66CA)^)^ do begin
     SEG24.PBitmapToggle(@H2CAE)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@H2DC8)^.ClearSelection(Pointer(F17C));
@@ -1344,85 +1346,85 @@ begin
   Window.F1DC.LoadFromFile(PString11(@MAP.G4F98)^ + 'stcyanpr.bmp');
   Window.F1E0.LoadFromFile(PString11(@MAP.G4F98)^ + 'stblaupr.bmp');
   Window.F1E4.LoadFromFile(PString11(@MAP.G4F98)^ + 'stgruepr.bmp');
-  DataVal.PNativeStartEconomyLevelSlider(@Window.S3577)^.Initialize(
+  PNativeStartEconomyLevelSlider(@Window.S3577)^.Initialize(
     @Window.F180, @Window.F184, @Window.F188, @Window.F18C, @Window.F190, @Window.F194, $142, $C2, $60, $10);
-  DataVal.PNativeStartTerrainIterationsSlider(@Window.S2A2)^.Initialize(
+  PNativeStartTerrainIterationsSlider(@Window.S2A2)^.Initialize(
     @Window.F180, @Window.F184, @Window.F188, @Window.F18C, @Window.F190, @Window.F194, $142, $118, $60, $10);
-  DataVal.PNativeStartTerrainSetting2Slider(@Window.S226)^.Initialize(
+  PNativeStartTerrainSetting2Slider(@Window.S226)^.Initialize(
     @Window.F180, @Window.F184, @Window.F188, @Window.F18C, @Window.F190, @Window.F194, $142, $104, $60, $10);
-  DataVal.PNativeStartTerrainSetting1Slider(@Window.S1E8)^.Initialize(
+  PNativeStartTerrainSetting1Slider(@Window.S1E8)^.Initialize(
     @Window.F180, @Window.F184, @Window.F188, @Window.F18C, @Window.F190, @Window.F194, $142, $F0, $60, $10);
-  DataVal.PNativeStartOpponentCountSlider(@Window.S264)^.Initialize(
+  PNativeStartOpponentCountSlider(@Window.S264)^.Initialize(
     @Window.F180, @Window.F184, @Window.F188, @Window.F18C, @Window.F190, @Window.F194, $142, $DC, $60, $10);
-  DataVal.PNativeStartGameButton(@Window.F2E0)^.Initialize(
+  PNativeStartGameButton(@Window.F2E0)^.Initialize(
     @Window.F198, @Window.F19C, '', 9, $152, $132, $90, $16);
-  DataVal.PNativeStartScenarioModeButton(@Window.F3F6)^.Initialize(
+  PNativeStartScenarioModeButton(@Window.F3F6)^.Initialize(
     @Window.F198, @Window.F19C, '', 9, $12, $132, $90, $16);
-  DataVal.PNativeStartLoadButton(@Window.F50C)^.Initialize(
+  PNativeStartLoadButton(@Window.F50C)^.Initialize(
     @Window.F198, @Window.F19C, '', 9, $B2, $132, $90, $16);
-  DataVal.PNativeStartExitButton(@Window.F622)^.Initialize(
+  PNativeStartExitButton(@Window.F622)^.Initialize(
     @MAP.ShutdownObjects, @MAP.ShutdownObjects[1], '', 9, 0, 0, $10, $10);
-  DataVal.PNativeTextLabel(@Window.F738)^.Initialize('', 1, 1, 0, $3C, $1F4, $10);
-  DataVal.PNativeTextLabel(@Window.F847)^.Initialize('', 0, $A, $12, $55, $8C, $10);
-  DataVal.PNativeTextLabel(@Window.F956)^.Initialize('Moritz Baer', 0, 9, $AC, $1C, $8C, $18);
-  DataVal.PNativeTextLabel(@Window.FA65)^.Initialize('Niels Kokkelink', 0, 9, $AC, $34, $8C, $18);
-  DataVal.PNativeTextLabel(@Window.FB74)^.Initialize('Rainer Michael', 0, 9, $AC, $4C, $8C, $18);
-  DataVal.PNativeTextLabel(@Window.FC83)^.Initialize('', 1, 9, 0, $68, $1A9, $F);
-  DataVal.PNativeTextLabel(@Window.FD92)^.Initialize('', 0, 9, $AA, $DC, $B4, $10);
-  DataVal.PNativeTextLabel(@Window.FEA1)^.Initialize(IntToStr(DataVal.Data1400[120]), 1, 9, $130, $DC, $10, $10);
-  DataVal.PNativeTextLabel(@Window.FFB0)^.Initialize('', 0, 9, $AA, $F0, $55, $10);
-  DataVal.PNativeTextLabel(@Window.F10BF)^.Initialize('', 2, 9, $104, $F0, $34, $10);
-  DataVal.PNativeTextLabel(@Window.F11CE)^.Initialize('', 0, 9, $1AC, $F0, $3C, $10);
-  DataVal.PNativeTextLabel(@Window.F12DD)^.Initialize('', 0, 9, $AA, $104, $55, $10);
-  DataVal.PNativeTextLabel(@Window.F13EC)^.Initialize('', 2, 9, $104, $104, $34, $10);
-  DataVal.PNativeTextLabel(@Window.F14FB)^.Initialize('', 0, 9, $1AC, $104, $3C, $10);
-  DataVal.PNativeTextLabel(@Window.F160A)^.Initialize('', 0, 9, $AA, $118, $55, $10);
-  DataVal.PNativeTextLabel(@Window.F1719)^.Initialize('', 2, 9, $104, $118, $34, $10);
-  DataVal.PNativeTextLabel(@Window.F1828)^.Initialize('', 0, 9, $1AC, $118, $3C, $10);
-  DataVal.PNativeTextLabel(@Window.F1C64)^.Initialize('', 1, 9, $12C, $AE, $8C, $10);
-  DataVal.PNativeTextLabel(@Window.F1D73)^.Initialize('', 2, 9, $104, $C2, $34, $10);
-  DataVal.PNativeTextLabel(@Window.F1E82)^.Initialize('', 0, 9, $1AC, $C2, $3C, $10);
-  DataVal.PNativeTextLabel(@Window.F1937)^.Initialize('', 0, 9, $12, $DC, $76, $10);
-  DataVal.PNativeTextLabel(@Window.F1A46)^.Initialize('', 2, 9, 4, $C2, $41, $10);
-  DataVal.PNativeTextLabel(@Window.F1B55)^.Initialize('', 2, 9, 4, $AE, $41, $10);
-  DataVal.PNativeStartMode0Toggle(@Window.F1F91)^.Initialize(
+  DATEN.PNativeTextLabel(@Window.F738)^.Initialize('', 1, 1, 0, $3C, $1F4, $10);
+  DATEN.PNativeTextLabel(@Window.F847)^.Initialize('', 0, $A, $12, $55, $8C, $10);
+  DATEN.PNativeTextLabel(@Window.F956)^.Initialize('Moritz Baer', 0, 9, $AC, $1C, $8C, $18);
+  DATEN.PNativeTextLabel(@Window.FA65)^.Initialize('Niels Kokkelink', 0, 9, $AC, $34, $8C, $18);
+  DATEN.PNativeTextLabel(@Window.FB74)^.Initialize('Rainer Michael', 0, 9, $AC, $4C, $8C, $18);
+  DATEN.PNativeTextLabel(@Window.FC83)^.Initialize('', 1, 9, 0, $68, $1A9, $F);
+  DATEN.PNativeTextLabel(@Window.FD92)^.Initialize('', 0, 9, $AA, $DC, $B4, $10);
+  DATEN.PNativeTextLabel(@Window.FEA1)^.Initialize(IntToStr(DATEN.Data1400[120]), 1, 9, $130, $DC, $10, $10);
+  DATEN.PNativeTextLabel(@Window.FFB0)^.Initialize('', 0, 9, $AA, $F0, $55, $10);
+  DATEN.PNativeTextLabel(@Window.F10BF)^.Initialize('', 2, 9, $104, $F0, $34, $10);
+  DATEN.PNativeTextLabel(@Window.F11CE)^.Initialize('', 0, 9, $1AC, $F0, $3C, $10);
+  DATEN.PNativeTextLabel(@Window.F12DD)^.Initialize('', 0, 9, $AA, $104, $55, $10);
+  DATEN.PNativeTextLabel(@Window.F13EC)^.Initialize('', 2, 9, $104, $104, $34, $10);
+  DATEN.PNativeTextLabel(@Window.F14FB)^.Initialize('', 0, 9, $1AC, $104, $3C, $10);
+  DATEN.PNativeTextLabel(@Window.F160A)^.Initialize('', 0, 9, $AA, $118, $55, $10);
+  DATEN.PNativeTextLabel(@Window.F1719)^.Initialize('', 2, 9, $104, $118, $34, $10);
+  DATEN.PNativeTextLabel(@Window.F1828)^.Initialize('', 0, 9, $1AC, $118, $3C, $10);
+  DATEN.PNativeTextLabel(@Window.F1C64)^.Initialize('', 1, 9, $12C, $AE, $8C, $10);
+  DATEN.PNativeTextLabel(@Window.F1D73)^.Initialize('', 2, 9, $104, $C2, $34, $10);
+  DATEN.PNativeTextLabel(@Window.F1E82)^.Initialize('', 0, 9, $1AC, $C2, $3C, $10);
+  DATEN.PNativeTextLabel(@Window.F1937)^.Initialize('', 0, 9, $12, $DC, $76, $10);
+  DATEN.PNativeTextLabel(@Window.F1A46)^.Initialize('', 2, 9, 4, $C2, $41, $10);
+  DATEN.PNativeTextLabel(@Window.F1B55)^.Initialize('', 2, 9, 4, $AE, $41, $10);
+  PNativeStartMode0Toggle(@Window.F1F91)^.Initialize(
     @Window.F1A0, @Window.F1A4, '', 0, 9, $A, $12, $F0, $76, $10);
-  DataVal.PNativeStartMode2Toggle(@Window.F20AB)^.Initialize(
+  PNativeStartMode2Toggle(@Window.F20AB)^.Initialize(
     @Window.F1A0, @Window.F1A4, '', 0, 9, $A, $12, $118, $76, $10);
-  DataVal.PNativeStartMode1Toggle(@Window.F21C5)^.Initialize(
+  PNativeStartMode1Toggle(@Window.F21C5)^.Initialize(
     @Window.F1A0, @Window.F1A4, '', 0, 9, $A, $12, $104, $76, $10);
-  DataVal.PNativeStartTextInput(@Window.F3464)^.Initialize(
-    $C, PString11(@DataVal.Data0A00[2])^, 9, $B, $4A, $AE, $9C, $10);
-  DataVal.PNativeStartYellowToggle(@Window.F22DF)^.Initialize(
+  DATEN.PNativeStartTextInput(@Window.F3464)^.Initialize(
+    $C, PString11(@DATEN.Data0A00[2])^, 9, $B, $4A, $AE, $9C, $10);
+  PNativeStartYellowToggle(@Window.F22DF)^.Initialize(
     @Window.F1A8, @Window.F1C8, '', 0, 9, $4A, $C2, $10, $10);
-  DataVal.PNativeStartOrangeToggle(@Window.F23F7)^.Initialize(
+  PNativeStartOrangeToggle(@Window.F23F7)^.Initialize(
     @Window.F1AC, @Window.F1CC, '', 0, 9, $5E, $C2, $10, $10);
-  DataVal.PNativeStartRedToggle(@Window.F250F)^.Initialize(
+  PNativeStartRedToggle(@Window.F250F)^.Initialize(
     @Window.F1B0, @Window.F1D0, '', 0, 9, $72, $C2, $10, $10);
-  DataVal.PNativeStartPurpleToggle(@Window.F2627)^.Initialize(
+  PNativeStartPurpleToggle(@Window.F2627)^.Initialize(
     @Window.F1B4, @Window.F1D4, '', 0, 9, $86, $C2, $10, $10);
-  DataVal.PNativeStartPinkToggle(@Window.F273F)^.Initialize(
+  PNativeStartPinkToggle(@Window.F273F)^.Initialize(
     @Window.F1B8, @Window.F1D8, '', 0, 9, $9A, $C2, $10, $10);
-  DataVal.PNativeStartCyanToggle(@Window.F2857)^.Initialize(
+  PNativeStartCyanToggle(@Window.F2857)^.Initialize(
     @Window.F1BC, @Window.F1DC, '', 0, 9, $AE, $C2, $10, $10);
-  DataVal.PNativeStartBlueToggle(@Window.F296F)^.Initialize(
+  PNativeStartBlueToggle(@Window.F296F)^.Initialize(
     @Window.F1C0, @Window.F1E0, '', 0, 9, $C2, $C2, $10, $10);
-  DataVal.PNativeStartGreenToggle(@Window.F2A87)^.Initialize(
+  PNativeStartGreenToggle(@Window.F2A87)^.Initialize(
     @Window.F1C4, @Window.F1E4, '', 0, 9, $D6, $C2, $10, $10);
-  DataVal.PNativeTextLabel(@Window.F2B9F)^.Initialize('', 1, $A, $10, $104, $1D4, $25);
-  DataVal.PNativeStartScenario1Toggle(@Window.F2CAE)^.Initialize(
+  DATEN.PNativeTextLabel(@Window.F2B9F)^.Initialize('', 1, $A, $10, $104, $1D4, $25);
+  PNativeStartScenario1Toggle(@Window.F2CAE)^.Initialize(
     @Window.F1A0, @Window.F1A4, '', 0, 9, $A, $12, $DC, $82, $10);
-  DataVal.PNativeStartScenario2Toggle(@Window.F2DC8)^.Initialize(
+  PNativeStartScenario2Toggle(@Window.F2DC8)^.Initialize(
     @Window.F1A0, @Window.F1A4, '', 0, 9, $A, $12, $F0, $82, $10);
-  DataVal.PNativeStartScenario3Toggle(@Window.F2EE2)^.Initialize(
+  PNativeStartScenario3Toggle(@Window.F2EE2)^.Initialize(
     @Window.F1A0, @Window.F1A4, '', 0, 9, $A, $B3, $DC, $82, $10);
-  DataVal.PNativeStartScenario4Toggle(@Window.F2FFC)^.Initialize(
+  PNativeStartScenario4Toggle(@Window.F2FFC)^.Initialize(
     @Window.F1A0, @Window.F1A4, '', 0, 9, $A, $B3, $F0, $82, $10);
-  DataVal.PNativeStartScenario5Toggle(@Window.F3116)^.Initialize(
+  PNativeStartScenario5Toggle(@Window.F3116)^.Initialize(
     @Window.F1A0, @Window.F1A4, '', 0, 9, $A, $153, $DC, $82, $10);
-  DataVal.PNativeStartScenario6Toggle(@Window.F3230)^.Initialize(
+  PNativeStartScenario6Toggle(@Window.F3230)^.Initialize(
     @Window.F1A0, @Window.F1A4, '', 0, 9, $A, $153, $F0, $82, $10);
-  DataVal.PNativeStartAuxiliaryButton(@Window.F334A)^.Initialize(
+  PNativeStartAuxiliaryButton(@Window.F334A)^.Initialize(
     @Window.F198, @Window.F19C, '', 9, 8, $8E, $90, $16);
   TControl(@Window).Height := $14E;
   TControl(@Window).Width := $1F4;
@@ -1439,33 +1441,33 @@ begin
   begin
     Minimum := 0;
     Maximum := 2;
-    Value := PWord11(@DataVal.Data0000_008C)^;
+    Value := PWord11(@DATEN.Data0000_008C)^;
   end;
   with PStartSlider(@Window.S2A2)^ do
   begin
     Minimum := 0;
     Maximum := 10;
-    Value := DataVal.G0092;
+    Value := DATEN.G0092;
   end;
   with PStartSlider(@Window.S226)^ do
   begin
     Minimum := 0;
     Maximum := 4;
-    Value := DataVal.G0090;
+    Value := DATEN.G0090;
   end;
   with PStartSlider(@Window.S1E8)^ do
   begin
     Minimum := 0;
     Maximum := 4;
-    Value := DataVal.G008E;
+    Value := DATEN.G008E;
   end;
   with PStartSlider(@Window.S264)^ do
   begin
     Minimum := 0;
     Maximum := 7;
-    Value := DataVal.Data1400[120];
+    Value := DATEN.Data1400[120];
   end;
-  case DataVal.G008A of
+  case DATEN.G008A of
     0: Window.F20A0 := 1;
     1: Window.F22D4 := 1;
     2: Window.F21BA := 1;

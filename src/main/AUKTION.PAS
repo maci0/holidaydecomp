@@ -170,25 +170,25 @@ type
 
 implementation
 
-uses SABOTAGE, DATEN, BAUMENU, SCHIRM, ENDE, GFX, INFOBOXU, KOMPASS, LADEN, MONITOR, GELDMENU,
-  SEG15, ANIM, SOUND, BAUEN, MAP, DATAVAL, WinProcs;
+uses WinProcs, DATEN, BAUMENU, SCHIRM, ENDE, SABOTAGE, GFX, INFOBOXU, KOMPASS, MONITOR, LADEN,
+  GELDMENU, SEG15, ANIM, SOUND, BAUEN, MAP;
 
 {$F-}
 { ADDRESS: MAIN 0x000501d4 }
 function Proc5_01D4(X,Y:Integer;I:ShortInt):Boolean;
 begin
  Proc5_01D4:=GFX.PointWithinBounds(X,Y,
- PAuctionBounds5(@DATAVAL.Data1600[$54])^[I].Left,
- PAuctionBounds5(@DATAVAL.Data1600[$54])^[I].Top,
- PAuctionBounds5(@DATAVAL.Data1600[$54])^[I].Right,
- PAuctionBounds5(@DATAVAL.Data1600[$54])^[I].Bottom);
+ PAuctionBounds5(@SCHIRM.Data1600[$54])^[I].Left,
+ PAuctionBounds5(@SCHIRM.Data1600[$54])^[I].Top,
+ PAuctionBounds5(@SCHIRM.Data1600[$54])^[I].Right,
+ PAuctionBounds5(@SCHIRM.Data1600[$54])^[I].Bottom);
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x00050221 }
 procedure Proc5_0221;
-var Tables:TTableViews5 absolute DATAVAL.Data1600;
+var Tables:TTableViews5 absolute SCHIRM.Data1600;
 A: TAuctionState5 absolute MAP.Pad653E;
 begin
 A.H6594 := A.B6590.Canvas.Handle;
@@ -251,8 +251,8 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x000505a3 }
 procedure Proc5_05A3(Bidder: Integer);
-var Tables:TTableViews5 absolute DATAVAL.Data1600;
-Names:TPlayerNames5 absolute DATAVAL.Buf0902;
+var Tables:TTableViews5 absolute SCHIRM.Data1600;
+Names:TPlayerNames5 absolute DATEN.Buf0902;
 A: TAuctionState5 absolute MAP.Pad653E;
 R: TR7352 absolute MAP.Pad734E;
 begin
@@ -262,7 +262,7 @@ A.H658A := TAuktionsform(A.Form).knopfimage.Canvas.Handle;
 WinProcs.BitBlt(A.H658A, Tables.R1654[2].Left, Tables.R1654[2].Top, $154, $41, A.H658C, 0, 0, $00CC0020);
 GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 200, 35, 100, 0, 1, A.Texts^[0]);
 GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 200, 46, 100, 0, 1, A.Texts^[1]);
-if (DATAVAL.Pair0060[3] <> 0) and not A.Active then begin
+if (DATEN.Pair0060[3] <> 0) and not A.Active then begin
 GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 200, 6, 100, 0, 1, A.Texts^[0]);
 GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 200, 17, 100, 0, 1, A.Texts^[11]);
 end else begin
@@ -418,7 +418,7 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00050dde }
 procedure Proc5_0DDE(Selector, Amount: LongInt);
-var Tables:TTableViews5 absolute DATAVAL.Data1600;
+var Tables:TTableViews5 absolute SCHIRM.Data1600;
 A: TAuctionState5 absolute MAP.Pad653E;
 R: TR7352 absolute MAP.Pad734E;
 Record6536: PRecord6536 absolute MAP.Pad6536;
@@ -476,7 +476,7 @@ A.B6570.Free;
 GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 46, 8, 128, 0, 1, A.Texts^[8]);
 GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 46, 22, 128, 0, 1, GFX.FormatScaledInteger(A.Amounts[0]) + ' ' +
   R.Currency^);
-if DATAVAL.Pair0060[3] <> 0 then begin
+if DATEN.Pair0060[3] <> 0 then begin
 GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 200, 6, 100, 0, 1, A.Texts^[0]);
 GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 200, 17, 100, 0, 1, A.Texts^[11]);
 A.Active := False;
@@ -528,7 +528,7 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x000515ef }
 procedure Proc5_15EF(Bidder: Integer);
-var ActorMap:TActorMap5 absolute DATAVAL.Pair0070;
+var ActorMap:TActorMap5 absolute DATEN.Pair0070;
 A: TAuctionState5 absolute MAP.Pad653E;
 Stamp: LongInt;
 Y: Integer;
@@ -608,8 +608,8 @@ end;
 
 { ADDRESS: MAIN 0x00051973 }
 procedure TAuktionsform.Timer3Timer(Sender: TObject);
-var Tables:TTableViews5 absolute DATAVAL.Data1600;
-Names:TPlayerNames5 absolute DATAVAL.Buf0902;
+var Tables:TTableViews5 absolute SCHIRM.Data1600;
+Names:TPlayerNames5 absolute DATEN.Buf0902;
 A:TAuctionState5 absolute MAP.Pad653E;
   N, Unused: LongInt;
 begin
@@ -711,7 +711,7 @@ end;
 
 { ADDRESS: MAIN 0x00051ce0 }
 procedure TAuktionsform.leisteMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-var Tables:TTableViews5 absolute DATAVAL.Data1600;
+var Tables:TTableViews5 absolute SCHIRM.Data1600;
 A: TAuctionState5 absolute MAP.Pad653E;
 begin
 if (A.B6599 = 5) and (A.B659A = 0) then TAuktionsform(A.Form).ClientHeight := 316;
@@ -734,12 +734,12 @@ end;
 
 { ADDRESS: MAIN 0x00051e23 }
 procedure TAuktionsform.knopfimageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-var Tables:TTableViews5 absolute DATAVAL.Data1600;
+var Tables:TTableViews5 absolute SCHIRM.Data1600;
 A: TAuctionState5 absolute MAP.Pad653E;
 R: TR7352 absolute MAP.Pad734E;
 begin
 if TAuktionsform(A.Form).Timer1.Enabled then Exit;
-if (DATAVAL.Pair0060[3] <> 0) and not A.Active then begin
+if (DATEN.Pair0060[3] <> 0) and not A.Active then begin
  if Proc5_01D4(X,Y,3) then begin
  A.B6599 := 3;
 A.B6580 := Graphics.TBitmap.Create;
@@ -789,11 +789,11 @@ end;
 
 { ADDRESS: MAIN 0x00052208 }
 procedure TAuktionsform.knopfimageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-var Tables:TTableViews5 absolute DATAVAL.Data1600;
+var Tables:TTableViews5 absolute SCHIRM.Data1600;
 A: TAuctionState5 absolute MAP.Pad653E;
 R: TR7352 absolute MAP.Pad734E;
 begin
-if (DATAVAL.Pair0060[3] <> 0) and not A.Active then begin
+if (DATEN.Pair0060[3] <> 0) and not A.Active then begin
  if Proc5_01D4(X,Y,3) and (A.B6599 = 3) then begin
  A.Active := True;
 A.H658C := A.B657C.Canvas.Handle;
@@ -889,14 +889,14 @@ end;
 
 { ADDRESS: MAIN 0x000526e4 }
 procedure TAuktionsform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
-var Tables:TTableViews5 absolute DATAVAL.Data1600;
+var Tables:TTableViews5 absolute SCHIRM.Data1600;
 A: TAuctionState5 absolute MAP.Pad653E;
 R: TR7352 absolute MAP.Pad734E;
 begin
 if (Shift = []) or (Shift = [ssShift]) then begin
  case Key of
  $1B,$20: begin Proc5_0476; Proc5_0C82; end;
- $0D: if (DATAVAL.Pair0060[3] <> 0) and not A.Active then begin
+ $0D: if (DATEN.Pair0060[3] <> 0) and not A.Active then begin
   A.Active := True;
 A.H658C := A.B657C.Canvas.Handle;
 A.H658A := TAuktionsform(A.Form).knopfimage.Canvas.Handle;

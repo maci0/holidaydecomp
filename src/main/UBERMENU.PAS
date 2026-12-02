@@ -9,7 +9,7 @@ unit ubermenu;
 {$F+}
 interface
 
-uses WinTypes, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN;
+uses WinTypes, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN, SEG24;
 
 type
   TMenuScrollBar = object(DATEN.TSliderCallbacks)
@@ -126,10 +126,11 @@ type
     procedure FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
   end;
 
+{$I UBERMENU.INC}
+
 implementation
 
-uses ANIM, BACKGROU, DUMMY, BAUMENU, SCHIRM, ENDE, GFX, SEG15, SOUND, MAP, SEG24, WinProcs,
-  DataVal;
+uses WinProcs, BACKGROU, DUMMY, BAUMENU, SCHIRM, ENDE, GFX, SCHLUSS, SEG15, CREDIT, SOUND, MAP;
 
 procedure TMenuControlCalls.Activate;
 begin
@@ -356,7 +357,7 @@ type
     Values:array[Boolean]of Word;
   end;
 var
-  Colors:TColorView16 absolute DataVal.Data3200;
+  Colors:TColorView16 absolute SCHLUSS.Data3200;
   Unused:Integer;
   A,B:PNode16;
   Count,Index:Integer;
@@ -671,20 +672,20 @@ begin
   State.CloseBitmap.LoadFromFile(PString(@G4F98)^+'menuexit.bmp');
   State.ClosePressedBitmap.LoadFromFile(PString(@G4F98)^+'menuexpr.bmp');
   State.MenuOffBitmap.LoadFromFile(PString(@G4F98)^+'menuaus.bmp');
-  DataVal.PNativeMenuScrollBar(@State.ScrollBar)^.Initialize(@State.ScrollUpBitmap,@State.ScrollDownBitmap,
+  PNativeMenuScrollBar(@State.ScrollBar)^.Initialize(@State.ScrollUpBitmap,@State.ScrollDownBitmap,
     @State.ScrollUpPressedBitmap,@State.ScrollDownPressedBitmap,
     @State.ScrollLeftBitmap,@State.ScrollRightBitmap,299,49,16,197);
   State.ScrollBar.Minimum:=0;
   State.ScrollBar.Value:=0;
-  DataVal.PNativeMenuPurchaseButton(@State.PurchaseButton)^.Initialize(
+  PNativeMenuPurchaseButton(@State.PurchaseButton)^.Initialize(
     @State.MenuButtonBitmap,@State.MenuButtonPressedBitmap,Texts^[9],9,8,261,80,20);
-  DataVal.PNativeMenuLocateButton(@State.LocateButton)^.Initialize(
+  PNativeMenuLocateButton(@State.LocateButton)^.Initialize(
     @State.MenuButtonBitmap,@State.MenuButtonPressedBitmap,Texts^[10],9,96,261,80,20);
-  DataVal.PNativeMenuDecreaseButton(@State.DecreaseButton)^.Initialize(
+  PNativeMenuDecreaseButton(@State.DecreaseButton)^.Initialize(
     @State.DecreaseBitmap,@State.DecreasePressedBitmap,'',9,182,265,16,16);
-  DataVal.PNativeMenuIncreaseButton(@State.IncreaseButton)^.Initialize(
+  PNativeMenuIncreaseButton(@State.IncreaseButton)^.Initialize(
     @State.IncreaseBitmap,@State.IncreasePressedBitmap,'',9,267,265,16,16);
-  DataVal.PNativeMenuCloseButton(@State.CloseButton)^.Initialize(
+  PNativeMenuCloseButton(@State.CloseButton)^.Initialize(
     @ShutdownObjects[0],@ShutdownObjects[1],'',9,0,0,16,16);
   MenuControlNoOp(@State);
   TForm(@State).Height:=320;
@@ -1243,7 +1244,7 @@ var
   Mode:TMode16 absolute Pad7044;
 begin
   NewCount:=0;
-  DataVal.G0056:=0;
+  DATEN.G0056:=0;
   Changed:=False;
   G6344:=SX;
   G6346:=SY;
@@ -1444,7 +1445,7 @@ begin
   end;
   if (Owner=1) and Changed then SOUND.Proc20_30B6(17);
   G634C:=0;
-  DataVal.G0056:=1;
+  DATEN.G0056:=1;
   TryPlaceOwnedTileLine:=Changed;
 end;
 

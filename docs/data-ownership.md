@@ -349,34 +349,37 @@ let the linker discard the later literal after converting the following
 menu table. No storage or retention-only runtime call is added.
 
 
-## Remaining selector-chain serialization
+<a id="remaining-selector-chain-serialization"></a>
 
-Both reference and current stock-packaged build contain 19074 initialized
-logical data bytes. Exactly 36 bytes differ, all inside the two-byte links of internal selector
-relocation chains. All 15 selector chains address the same sites and resolve
-those sites to the same target segments. Only the ordering of the chains for
-one-based target segments 3 and 25 differs; those chains contain 254 and 338
-sites respectively. This is stronger than masking every pointer slot, but it
-still does not establish literal data or relocation-table equality.
+## Native data ownership and selector-chain serialization
 
-The native VMT chain groups follow the code-unit order of their control
-implementations; the shared DataVal allocation follows physical table order. Reordering its
-imports leaves the build unchanged. Moving all VMT type definitions ahead of
-its constants changes allocations and breaks code operands. A bounded probe
-moving the trailing allocation and its two VMTs into Credit instead moves that
-270-byte block to DS:0040 and the original data prefix to DS:014E. Removing
-Credit's direct DataVal dependency does not change that result. Neither probe
-is promoted: all but one game code payload then differ.
+The canonical build now reproduces the complete data segment literally:
+11641 stored bytes, 19074 expanded initialized bytes and all raw relocation
+records agree with the German reference. The integration check requires all
+three to remain equal, alongside all 25 game code payloads and their relocation
+tables. Whole-file equality remains false because five SDK code segments differ.
 
-The initialized-data integration check now requires every packaged data byte
-difference to be inside an internal selector-chain link, with all 831
-site-to-segment bindings identical and no more than the current 36 differing
-bytes. The raw linker output still uses far-pointer fixups before stock
-W8LOSS conversion; it is not checked as if it already contained selector chains.
-Local input hashes,
-chain-site comparisons and rejected build receipts remain under
-`.scratch/vmt-chain-order/`. Source ownership and initialization dependencies
-remain under investigation; postlink chain rewriting is not a source reproduction.
+The 109 compiler-owned control types and adjacent initialized declarations
+are distributed among 14 game units. Shared record declarations live in SEG24.
+The compiler dependency chain preserves native code packing and emits the
+native data relocation order without changing procedure bodies or adding
+runtime roots. Physical allocation grouping is a reconstruction choice; it
+does not prove the logical owner of every adjacent literal.
+
+Reference-derived constants remain in ignored, generated per-unit includes.
+Tracked Pascal contains include directives and direct references to declaring
+units. DATAVAL now provides zero-storage compatibility aliases for isolated
+compiler probes and is unlinked from the program. Managed data rows name the
+including declaration unit; aliases retain their backing relationships.
+
+Earlier shared-DataVal builds had 47, then 36 differing selector-chain bytes.
+Reordering imports alone left them unchanged. Moving all type definitions
+upfront or moving Credit's trailing block alone changed allocation offsets and
+broke game code. Those rejected experiments remain local under
+`.scratch/vmt-chain-order/`. The successful ownership/dependency change uses
+normal Delphi compilation and stock W8LOSS, with no postlink chain rewriting.
+The raw linker image retains its pre-optimizer far-pointer fixups and is not
+compared as if it already held selector chains.
 
 
 ## Activation base and native VMT fixup order
@@ -399,5 +402,5 @@ remain covered by the integration checks.
 This is a reconstruction hierarchy supported by layout and emitted bytes,
 not a recovered original base-type name. An abstract legacy-object method
 was rejected by Delphi 1, so the base owns the existing empty implementation;
-no replacement method or wrapper was introduced. The remaining chain-order
-differences are not fixed by this change. Whole-file equality remains false.
+no replacement method or wrapper was introduced. This inheritance change alone did not resolve chain ordering; the allocation
+change above completes data equality. Whole-file equality remains false.

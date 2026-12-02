@@ -599,7 +599,7 @@ var
 
 implementation
 
-uses UEMAP2, GFX, DATMENU, HIGHSCOR, WASNUN, PAUSE, HELP, DARSTELL, SEG15, ANIM, DataVal, OBJEKT;
+uses DATEN, GFX, DATMENU, DARSTELL, HIGHSCOR, SEG15, WASNUN, PAUSE, HELP, ANIM, OBJEKT, UEMAP2;
 
 function Div4_22(A: Byte): SmallInt;
 var
@@ -3171,7 +3171,7 @@ begin
             G5510^[Col, Row] := Random(2);
         end;
       if MapTileMid^[Col, Row] = $FF then
-        if Random(100) < DataVal.D0094 then
+        if Random(100) < DATEN.D0094 then
         begin
           MapTileMid^[Col, Row] := $0C;
           G5510^[Col, Row] := Byte(Integer(G5510^[Col, Row] *

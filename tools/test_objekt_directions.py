@@ -7,6 +7,7 @@ import unittest
 from pathlib import Path
 
 import decompile
+from native_test_data import flat_data_references, flat_data_source
 from rebrew.compiler.delphi16 import compile_ne
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -17,7 +18,7 @@ TIMEOUT = tomllib.loads((ROOT / "rebrew-project.toml").read_text())["compiler"][
 @unittest.skipUnless(ORIGINAL.is_file() and shutil.which("docker"), "native image and Docker required")
 class ObjektDirectionsTest(unittest.TestCase):
     def test_complete_near_predicate_and_delta_owner(self):
-        source = (ROOT / "src/main/OBJEKT.PAS").read_text()
+        source = flat_data_references((ROOT / "src/main/OBJEKT.PAS").read_text())
         start = source.index("function Proc19_0357(", source.index("\nimplementation\n"))
         body = source[start:source.index("\nend;", start) + 5]
         start = source.index("function Proc19_02C3(", source.index("\nimplementation\n"))
@@ -32,7 +33,7 @@ class ObjektDirectionsTest(unittest.TestCase):
         maps = (ROOT / "src/main/MAP.PAS").read_text()
         start = maps.index("  TSlotF17 = packed record")
         record = maps[start:maps.index("\n  end;", start) + 7]
-        data = (ROOT / "src/main/DATAVAL.PAS").read_text()
+        data = flat_data_source()
         # Keep vector data through 3D5B; the following credit VMT is unrelated.
         declaration = aliases = ""
         for chunk, following in (("Data3600", "Data3800"), ("Data3C00", "CreditCloseButtonVMTAnchor")):

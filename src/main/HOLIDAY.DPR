@@ -6,9 +6,9 @@ program HOLIDAY;
   DATAVAL supplies the initialized game-data backing; no retention loaders run.
   Delphi 1 requires the uses list to fit its source line limit. }
 uses Forms, WinProcs, STATEIO, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUMENU, SCHIRM, ENDE, AUKTION,
-  SABOTAGE, GFX, CREDIT, INFOBOXU, KOMPASS, LADEN, DATMENU, HIGHSCOR, WASNUN, PAUSE, HELP, MONITOR,
-  DARSTELL, START, OPTIONEN, SCHLUSS, GELDMENU, SEG15, UBERMENU, ANIM, EREIGN, OBJEKT, SOUND,
-  BAUEN, MAP, UEMAP2, SEG24, DATAVAL;
+  SABOTAGE, GFX, INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL, START, LADEN, OPTIONEN, HIGHSCOR,
+  SCHLUSS, GELDMENU, SEG15, UBERMENU, CREDIT, WASNUN, PAUSE, HELP, ANIM, EREIGN, OBJEKT, SOUND,
+  BAUEN, MAP, UEMAP2, SEG24;
 {$R *.RES}
 
 type
@@ -20,12 +20,12 @@ type
 var ModuleState:TModuleState absolute MAP.MapShift22;
 
 begin
-  ModuleState.Module:=GetModuleHandle(PChar(@DataVal.D0040));
+  ModuleState.Module:=GetModuleHandle(PChar(@DATEN.D0040));
   if(ModuleState.Module=0)or(GetModuleUsage(ModuleState.Module)<=1)then
   begin
     Application.Title := 'Holiday Island';
     Application.CreateForm(THintergrund, MAP.P6456);
-    STATEIO.Proc0_17BC;
+    STATEIO.LoadAndValidateInstallationPaths;
     Application.CreateForm(TAuktionsform, PPointer0(@MAP.Pad653E[6])^);
     Application.CreateForm(TBaumenue, MAP.P6516);
     Application.CreateForm(TDateimenue, PPointer0(@MAP.Pad6600)^);

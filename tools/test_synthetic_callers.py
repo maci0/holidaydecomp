@@ -55,7 +55,7 @@ class SyntheticCallersNotExecutedTest(unittest.TestCase):
 
     def test_genuine_program_startup_preserved(self) -> None:
         dpr = (gen_tree.REPO / "src" / "main" / "HOLIDAY.DPR").read_text(encoding="utf-8")
-        for step in ("Application.CreateForm(THintergrund, MAP.P6456);", "STATEIO.Proc0_17BC;",
+        for step in ("Application.CreateForm(THintergrund, MAP.P6456);", "STATEIO.LoadAndValidateInstallationPaths;",
                      "Application.Run;"):
             self.assertIn(step, dpr)
         for loader in ("LoadPools;", "LoadTables;", "LoadData;"):

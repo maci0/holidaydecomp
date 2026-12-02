@@ -55,7 +55,7 @@ make check
 
 `tools/gen_tree.py` owns reconstructed code generation; the [edit flow](docs/source-layout.md#generator-and-snapshots) covers anchored edits with `tools/patch_gen_tree.py`, and `tools/regen_build_compare.py` serializes generation, build and comparison under the project lock.
 
-The tracked form model excludes binary artwork; `make forms` refreshes its DFM snapshots and the resource build encodes the same model. Extracted `DATAVAL.PAS`, `POOLS.PAS`, `TABLES.PAS`, raw reference form streams, `HOLIDAY.RES` and compiled executables stay local and ignored; [cleanup](docs/build.md#cleanup) lists what `make clean` keeps.
+The tracked form model excludes binary artwork; `make forms` refreshes its DFM snapshots and the resource build encodes the same model. Extracted data includes, `DATAVAL.PAS`, `POOLS.PAS`, `TABLES.PAS`, raw reference form streams, `HOLIDAY.RES` and compiled executables stay local and ignored; [cleanup](docs/build.md#cleanup) lists what `make clean` keeps.
 
 The current build does not execute synthetic reach/initialization fragments and is not a validated playable game. See the [build and runtime scope](docs/build.md#runtime-scope), [evidence rules](docs/evidence.md) and [current work](docs/TODO.md).
 

@@ -50,18 +50,18 @@ type
 
 implementation
 
-uses GFX, DATEN, BAUMENU, SCHIRM, ENDE, INFOBOXU, KOMPASS, LADEN, MONITOR, GELDMENU, SEG15, ANIM,
-  SOUND, BAUEN, MAP, DATAVAL, WinProcs;
+uses WinProcs, DATEN, BAUMENU, SCHIRM, ENDE, GFX, INFOBOXU, KOMPASS, MONITOR, LADEN, GELDMENU,
+  SEG15, ANIM, SOUND, BAUEN, MAP;
 
 {$F-}
 { ADDRESS: MAIN 0x00052ad7 }
 function Proc5_2AD7(X,Y:Integer;I:ShortInt):Boolean;
 begin
  Proc5_2AD7:=GFX.PointWithinBounds(X,Y,
- PBoundsArray5(@DATAVAL.Data1600[$B8])^[I].Left,
- PBoundsArray5(@DATAVAL.Data1600[$B8])^[I].Top,
- PBoundsArray5(@DATAVAL.Data1600[$B8])^[I].Right,
- PBoundsArray5(@DATAVAL.Data1600[$B8])^[I].Bottom);
+ PBoundsArray5(@SCHIRM.Data1600[$B8])^[I].Left,
+ PBoundsArray5(@SCHIRM.Data1600[$B8])^[I].Top,
+ PBoundsArray5(@SCHIRM.Data1600[$B8])^[I].Right,
+ PBoundsArray5(@SCHIRM.Data1600[$B8])^[I].Bottom);
 end;
 {$F+}
 
@@ -71,7 +71,7 @@ end;
 
 { ADDRESS: MAIN 0x00052b24 }
 procedure TSabowin.Schreibaufpressedbutton(I: ShortInt; S: string);
-var Tables:TTableViews5 absolute DATAVAL.Data1600;
+var Tables:TTableViews5 absolute SCHIRM.Data1600;
 begin
 GFX.DrawBitmapText(Saboimage, 9, Tables.R16B8[I].Left + 3, Tables.R16B8[I].Top + 2, Tables.R16B8[I].Right -
   Tables.R16B8[I].Left, 1, 1, S);
@@ -83,7 +83,7 @@ end;
 
 { ADDRESS: MAIN 0x00052b9f }
 procedure TSabowin.Schreibaufunpressedbutton(I: ShortInt; S: string);
-var Tables:TTableViews5 absolute DATAVAL.Data1600;
+var Tables:TTableViews5 absolute SCHIRM.Data1600;
 begin
 GFX.DrawBitmapText(Saboimage, 9, Tables.R16B8[I].Left + 2, Tables.R16B8[I].Top + 1, Tables.R16B8[I].Right -
   Tables.R16B8[I].Left, 1, 1, S);
@@ -110,7 +110,7 @@ end;
 
 { ADDRESS: MAIN 0x00052c62 }
 procedure TSabowin.Malbuttonpressed(I: ShortInt);
-var Tables:TTableViews5 absolute DATAVAL.Data1600;
+var Tables:TTableViews5 absolute SCHIRM.Data1600;
 C: TSaboState5 absolute MAP.Pad65C0;
 R: TR7352 absolute MAP.Pad734E;
 Src,Dest: Word;
@@ -135,7 +135,7 @@ end;
 
 { ADDRESS: MAIN 0x00052d67 }
 procedure TSabowin.SaboimageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-var Tables:TTableViews5 absolute DATAVAL.Data1600;
+var Tables:TTableViews5 absolute SCHIRM.Data1600;
 C: TSaboState5 absolute MAP.Pad65C0;
 A:TAuctionState5 absolute MAP.Pad653E;
 DragOrigin:TPoint absolute MAP.P6046;
@@ -192,7 +192,7 @@ end;
 
 { ADDRESS: MAIN 0x00052f4e }
 procedure TSabowin.SaboimageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-var Tables:TTableViews5 absolute DATAVAL.Data1600;
+var Tables:TTableViews5 absolute SCHIRM.Data1600;
 C: TSaboState5 absolute MAP.Pad65C0;
 begin
 if Button <> mbLeft then Exit;
@@ -222,7 +222,7 @@ end;
 
 { ADDRESS: MAIN 0x00053079 }
 procedure TSabowin.Textefestlegen;
-var Tables:TTableViews5 absolute DATAVAL.Data1600;
+var Tables:TTableViews5 absolute SCHIRM.Data1600;
 C: TSaboState5 absolute MAP.Pad65C0;
 A:TAuctionState5 absolute MAP.Pad653E;
 R: TR7352 absolute MAP.Pad734E;
@@ -284,7 +284,7 @@ end;
 
 { ADDRESS: MAIN 0x000533d0 }
 procedure TSabowin.ErneuerFenster(I: ShortInt);
-var Tables:TTableViews5 absolute DATAVAL.Data1600;
+var Tables:TTableViews5 absolute SCHIRM.Data1600;
 C: TSaboState5 absolute MAP.Pad65C0;
 Src,Dest: Word;
 begin
@@ -301,7 +301,7 @@ end;
 
 { ADDRESS: MAIN 0x000534a2 }
 procedure TSabowin.FormShow;
-var Tables:TTableViews5 absolute DATAVAL.Data1600;
+var Tables:TTableViews5 absolute SCHIRM.Data1600;
 C: TSaboState5 absolute MAP.Pad65C0;
 Src,Dest:Word;
 begin
@@ -398,7 +398,7 @@ end;
 
 { ADDRESS: MAIN 0x0005394c }
 procedure TSabowin.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
-var Tables:TTableViews5 absolute DATAVAL.Data1600;
+var Tables:TTableViews5 absolute SCHIRM.Data1600;
 C: TSaboState5 absolute MAP.Pad65C0;
 A:TAuctionState5 absolute MAP.Pad653E;
 begin
@@ -436,7 +436,7 @@ Flag:Word;
 P:TPoint;
 begin
 BAUMENU.Proc3_3DAD(P);
-case Byte(DATAVAL.Pred7c) of
+case Byte(DATEN.Pred7c) of
  0: Flag := MAP.Proc22_1907(P.X,P.Y,Actor,Cost);
  1: Flag := MAP.Proc22_1907(P.X - 1,P.Y,Actor,Cost);
  2: Flag := MAP.Proc22_1907(P.X - 1,P.Y - 1,Actor,Cost);
@@ -462,7 +462,7 @@ Flag:Word;
 P:TPoint;
 begin
 BAUMENU.Proc3_3DAD(P);
-case Byte(DATAVAL.Pred7c) of
+case Byte(DATEN.Pred7c) of
  0: Flag := MAP.Proc22_069F(P.X,P.Y,Actor,Cost);
  1: Flag := MAP.Proc22_069F(P.X - 1,P.Y,Actor,Cost);
  2: Flag := MAP.Proc22_069F(P.X - 1,P.Y - 1,Actor,Cost);

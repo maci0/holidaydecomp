@@ -245,10 +245,12 @@ type
     procedure FormClose(Sender: TObject; var Action: TCloseAction);
   end;
 
+{$I OPTIONEN.INC}
+
 implementation
 
-uses SCHLUSS, BAUMENU, SCHIRM, ENDE, GFX, CREDIT, DATMENU, HIGHSCOR, WASNUN, PAUSE, HELP, ANIM,
-  SOUND, DataVal, MAP, WinProcs, WinTypes;
+uses WinProcs, WinTypes, BAUMENU, SCHIRM, ENDE, GFX, DATMENU, HIGHSCOR, SCHLUSS, CREDIT, WASNUN,
+  PAUSE, HELP, ANIM, SOUND, MAP;
 
 procedure TDispatch.Slot1;
 begin
@@ -433,7 +435,7 @@ var
   Options: TOptionsCell12 absolute MAP.Pad6ED4;
   Music: PMusic12 absolute MAP.P6456;
   { Logical $31d6..$3231 is seven 13-byte rows in adjacent DATAVAL chunks. }
-  TrackData: TTrackData12 absolute DataVal.Data3000;
+  TrackData: TTrackData12 absolute SCHLUSS.Data3000;
 begin
   if Tracks.Enabled[N - 1] <> 0 then
   begin
@@ -447,7 +449,7 @@ begin
       if N <> 6 then SEG24.PBitmapToggle(@Radios[5])^.ClearSelection(Pointer(Canvas));
       if N <> 7 then SEG24.PBitmapToggle(@Radios[6])^.ClearSelection(Pointer(Canvas));
     end;
-    if DataVal.Pair005A[1] <> 0 then
+    if DATEN.Pair005A[1] <> 0 then
     begin
       Music^.Player.Stop;
       Music^.Player.Eject;
@@ -455,7 +457,7 @@ begin
     end;
     Tracks.Selected := N - 1;
     Music^.Player.FileName := PMusicPath12(@MAP.Pad4E8C[$7A])^ + TrackData.Names[N - 1];
-    if DataVal.Pair005A[1] <> 0 then
+    if DATEN.Pair005A[1] <> 0 then
     begin
       Music^.Player.Open;
       Music^.Player.Play;
@@ -589,12 +591,12 @@ type
     Image: TControl;
   end;
 begin
-  DataVal.Data0000_004E[7] := Selected;
-  if DataVal.Data0000_004E[7] <> 0 then
+  DATEN.Data0000_004E[7] := Selected;
+  if DATEN.Data0000_004E[7] <> 0 then
     ANIM.Proc17_7F4A
   else
     ANIM.Proc17_7EE3;
-  if DataVal.Data0000_004E[7] <> 0 then
+  if DATEN.Data0000_004E[7] <> 0 then
     ANIM.Proc17_7FB1
   else
   begin
@@ -641,8 +643,8 @@ type
 var
   Cell: TOptionsCell12 absolute MAP.Pad6ED4;
 begin
-  DataVal.Pair0058[0] := 1;
-  DataVal.Pair0058[1] := 0;
+  DATEN.Pair0058[0] := 1;
+  DATEN.Pair0058[1] := 0;
   with Cell.Value^ do
   begin
     SEG24.PBitmapToggle(@Buttons[1])^.ClearSelection(Pointer(Canvas));
@@ -674,8 +676,8 @@ type
 var
   Cell: TOptionsCell12 absolute MAP.Pad6ED4;
 begin
-  DataVal.Pair0058[0] := 0;
-  DataVal.Pair0058[1] := 1;
+  DATEN.Pair0058[0] := 0;
+  DATEN.Pair0058[1] := 1;
   with Cell.Value^ do
   begin
     SEG24.PBitmapToggle(@Buttons[0])^.ClearSelection(Pointer(Canvas));
@@ -707,8 +709,8 @@ type
 var
   Cell: TOptionsCell12 absolute MAP.Pad6ED4;
 begin
-  DataVal.Pair0058[0] := 0;
-  DataVal.Pair0058[1] := 0;
+  DATEN.Pair0058[0] := 0;
+  DATEN.Pair0058[1] := 0;
   with Cell.Value^ do
   begin
     SEG24.PBitmapToggle(@Buttons[0])^.ClearSelection(Pointer(Canvas));
@@ -739,14 +741,14 @@ var
   Tracks: TMusicTrackStateView absolute MAP.Pad1751;
   CollapsibleControl: TCollapsibleControlCell absolute MAP.TileAnchorB;
   MidiVolume: LongInt absolute MAP.P6330;
-  GameSpeed: LongInt absolute DataVal.Pair0096;
+  GameSpeed: LongInt absolute DATEN.Pair0096;
 begin
   DATEN.Proc2_2970($A);
   { Preserve the native receiver load before passing the control. }
   HELP.CollapseControlHeight(TControl(@PControlByte(CollapsibleControl.Value)^));
   SCHIRM.Proc4_24A0;
   InitializeOptionsWindow;
-  MusicEnabledToggle.Selected := DataVal.Pair005A[1];
+  MusicEnabledToggle.Selected := DATEN.Pair005A[1];
   Track1EnabledToggle.Selected := Tracks.Enabled[0];
   Track2EnabledToggle.Selected := Tracks.Enabled[1];
   Track3EnabledToggle.Selected := Tracks.Enabled[2];
@@ -764,32 +766,32 @@ begin
   MidiVolumeSlider.Minimum := 0;
   MidiVolumeSlider.Maximum := $64;
   MidiVolumeSlider.Value := MidiVolume;
-  SoundEffectsEnabledToggle.Selected := DataVal.Pair0060[1];
+  SoundEffectsEnabledToggle.Selected := DATEN.Pair0060[1];
   WaveVolumeSlider.Minimum := 0;
   WaveVolumeSlider.Maximum := $64;
-  if DataVal.Pair0060[2] <> 0 then
+  if DATEN.Pair0060[2] <> 0 then
     WaveVolumeSlider.Value := MAP.P6334
   else
     WaveVolumeSlider.Value := WaveVolumeSlider.Minimum;
-  NewsAudioEnabledToggle.Selected := DataVal.Pair0066[0];
+  NewsAudioEnabledToggle.Selected := DATEN.Pair0066[0];
   AlternateWaveVolumeSlider.Minimum := 0;
   AlternateWaveVolumeSlider.Maximum := $64;
   AlternateWaveVolumeSlider.Value := MAP.L6338;
-  NewsCategory0EnabledToggle.Selected := DataVal.Pair005C[0];
-  NewsCategory1EnabledToggle.Selected := DataVal.Pair005C[1];
-  NewsCategory2EnabledToggle.Selected := DataVal.Pair005E[0];
-  NewsCategory3EnabledToggle.Selected := DataVal.Pair005E[1];
-  AutoFinanceDisplayToggle.Selected := DataVal.Pair0060[4];
-  AuctionStartPromptToggle.Selected := DataVal.Pair0060[3];
-  ContextHintsEnabledToggle.Selected := DataVal.Pair0060[0];
-  AnimationsEnabledToggle.Selected := DataVal.Data0000_004E[7];
+  NewsCategory0EnabledToggle.Selected := DATEN.Pair005C[0];
+  NewsCategory1EnabledToggle.Selected := DATEN.Pair005C[1];
+  NewsCategory2EnabledToggle.Selected := DATEN.Pair005E[0];
+  NewsCategory3EnabledToggle.Selected := DATEN.Pair005E[1];
+  AutoFinanceDisplayToggle.Selected := DATEN.Pair0060[4];
+  AuctionStartPromptToggle.Selected := DATEN.Pair0060[3];
+  ContextHintsEnabledToggle.Selected := DATEN.Pair0060[0];
+  AnimationsEnabledToggle.Selected := DATEN.Data0000_004E[7];
   GameSpeedSlider.Value := 100 - GameSpeed;
   GameSpeedSlider.Minimum := $50;
   GameSpeedSlider.Maximum := $63;
-  DifficultyLinkedToggle.Selected := DataVal.Pair0060[5];
-  OwnershipOverlayToggle.Selected := DataVal.Pair0058[0];
-  DamageOverlayToggle.Selected := DataVal.Pair0058[1];
-  NoOverlayToggle.Selected := Ord((DataVal.Pair0058[0] = 0) and (DataVal.Pair0058[1] = 0));
+  DifficultyLinkedToggle.Selected := DATEN.Pair0060[5];
+  OwnershipOverlayToggle.Selected := DATEN.Pair0058[0];
+  DamageOverlayToggle.Selected := DATEN.Pair0058[1];
+  NoOverlayToggle.Selected := Ord((DATEN.Pair0058[0] = 0) and (DATEN.Pair0058[1] = 0));
   bild.Canvas.Draw(0, 0, BackgroundBitmap);
   CloseButton.Enable(Pointer(bild));
   DoneButton.Enable(Pointer(bild));
@@ -961,92 +963,92 @@ begin
   SliderIncreasePressedBitmap.LoadFromFile(PPath(@MAP.G4F98)^ + 'optrepr.bmp');
   SliderThumbBitmap.LoadFromFile(PPath(@MAP.G4F98)^ + 'optscrol.bmp');
   SliderTrackBitmap.LoadFromFile(PPath(@MAP.G4F98)^ + 'optpanel.bmp');
-  DataVal.PNativeOptionsCloseButton(@CloseButton)^.Initialize(
+  PNativeOptionsCloseButton(@CloseButton)^.Initialize(
     @MAP.ShutdownObjects, @MAP.ShutdownObjects[1], '', 9, 0, 0, $10, $10);
-  DataVal.PNativeOptionsDoneButton(@DoneButton)^.Initialize(
+  PNativeOptionsDoneButton(@DoneButton)^.Initialize(
     @ButtonBitmap, @ButtonPressedBitmap, '', 9, $B3, $158, $96, $16);
-  DataVal.PNativeOptionsScoresButton(@ScoresButton)^.Initialize(
+  PNativeOptionsScoresButton(@ScoresButton)^.Initialize(
     @SmallButtonBitmap, @SmallButtonPressedBitmap, '', 9, $B3, $13E, $46, $16);
-  DataVal.PNativeOptionsCreditsButton(@CreditsButton)^.Initialize(
+  PNativeOptionsCreditsButton(@CreditsButton)^.Initialize(
     @SmallButtonBitmap, @SmallButtonPressedBitmap, '', 9, $103, $13E, $46, $16);
-  DataVal.PNativeOptionsMusicEnabledToggle(@MusicEnabledToggle)^.Initialize(
+  PNativeOptionsMusicEnabledToggle(@MusicEnabledToggle)^.Initialize(
     @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $C, $18, $7A, $10);
-  DataVal.PNativeOptionsTrack1EnabledToggle(@Track1EnabledToggle)^.Initialize(
+  PNativeOptionsTrack1EnabledToggle(@Track1EnabledToggle)^.Initialize(
     @ToggleBitmap, @ToggleSelectedBitmap, 'Anotrian', 0, 9, $C, $2C, $7A, $10);
-  DataVal.PNativeOptionsTrack2EnabledToggle(@Track2EnabledToggle)^.Initialize(
+  PNativeOptionsTrack2EnabledToggle(@Track2EnabledToggle)^.Initialize(
     @ToggleBitmap, @ToggleSelectedBitmap, 'Dub''o''What?', 0, 9, $C, $3E, $7A, $10);
-  DataVal.PNativeOptionsTrack3EnabledToggle(@Track3EnabledToggle)^.Initialize(
+  PNativeOptionsTrack3EnabledToggle(@Track3EnabledToggle)^.Initialize(
     @ToggleBitmap, @ToggleSelectedBitmap, 'Floatin''', 0, 9, $C, $50, $7A, $10);
-  DataVal.PNativeOptionsTrack4EnabledToggle(@Track4EnabledToggle)^.Initialize(
+  PNativeOptionsTrack4EnabledToggle(@Track4EnabledToggle)^.Initialize(
     @ToggleBitmap, @ToggleSelectedBitmap, 'Samba do...', 0, 9, $C, $62, $7A, $10);
-  DataVal.PNativeOptionsTrack5EnabledToggle(@Track5EnabledToggle)^.Initialize(
+  PNativeOptionsTrack5EnabledToggle(@Track5EnabledToggle)^.Initialize(
     @ToggleBitmap, @ToggleSelectedBitmap, 'Ukanchi', 0, 9, $C, $74, $7A, $10);
-  DataVal.PNativeOptionsTrack6EnabledToggle(@Track6EnabledToggle)^.Initialize(
+  PNativeOptionsTrack6EnabledToggle(@Track6EnabledToggle)^.Initialize(
     @ToggleBitmap, @ToggleSelectedBitmap, 'Cuban Memories', 0, 9, $C, $86, $7A, $10);
-  DataVal.PNativeOptionsTrack7EnabledToggle(@Track7EnabledToggle)^.Initialize(
+  PNativeOptionsTrack7EnabledToggle(@Track7EnabledToggle)^.Initialize(
     @ToggleBitmap, @ToggleSelectedBitmap, 'Holiday Island', 0, 9, $C, $98, $7A, $10);
-  DataVal.PNativeOptionsTrack1SelectionToggle(@Track1SelectionToggle)^.Initialize(
+  PNativeOptionsTrack1SelectionToggle(@Track1SelectionToggle)^.Initialize(
     @SelectionBitmap, @SelectedSelectionBitmap, '', 0, 9, $92, $2C, $10, $10);
-  DataVal.PNativeOptionsTrack2SelectionToggle(@Track2SelectionToggle)^.Initialize(
+  PNativeOptionsTrack2SelectionToggle(@Track2SelectionToggle)^.Initialize(
     @SelectionBitmap, @SelectedSelectionBitmap, '', 0, 9, $92, $3E, $10, $10);
-  DataVal.PNativeOptionsTrack3SelectionToggle(@Track3SelectionToggle)^.Initialize(
+  PNativeOptionsTrack3SelectionToggle(@Track3SelectionToggle)^.Initialize(
     @SelectionBitmap, @SelectedSelectionBitmap, '', 0, 9, $92, $50, $10, $10);
-  DataVal.PNativeOptionsTrack4SelectionToggle(@Track4SelectionToggle)^.Initialize(
+  PNativeOptionsTrack4SelectionToggle(@Track4SelectionToggle)^.Initialize(
     @SelectionBitmap, @SelectedSelectionBitmap, '', 0, 9, $92, $62, $10, $10);
-  DataVal.PNativeOptionsTrack5SelectionToggle(@Track5SelectionToggle)^.Initialize(
+  PNativeOptionsTrack5SelectionToggle(@Track5SelectionToggle)^.Initialize(
     @SelectionBitmap, @SelectedSelectionBitmap, '', 0, 9, $92, $74, $10, $10);
-  DataVal.PNativeOptionsTrack6SelectionToggle(@Track6SelectionToggle)^.Initialize(
+  PNativeOptionsTrack6SelectionToggle(@Track6SelectionToggle)^.Initialize(
     @SelectionBitmap, @SelectedSelectionBitmap, '', 0, 9, $92, $86, $10, $10);
-  DataVal.PNativeOptionsTrack7SelectionToggle(@Track7SelectionToggle)^.Initialize(
+  PNativeOptionsTrack7SelectionToggle(@Track7SelectionToggle)^.Initialize(
     @SelectionBitmap, @SelectedSelectionBitmap, '', 0, 9, $92, $98, $10, $10);
-  DataVal.PNativeOptionsMidiVolumeSlider(@MidiVolumeSlider)^.Initialize(
+  PNativeOptionsMidiVolumeSlider(@MidiVolumeSlider)^.Initialize(
     @SliderDecreaseBitmap, @SliderIncreaseBitmap, @SliderDecreasePressedBitmap, @SliderIncreasePressedBitmap,
     @SliderThumbBitmap, @SliderTrackBitmap, $C, $BE, $97, $10);
-  DataVal.PNativeOptionsSoundEffectsEnabledToggle(@SoundEffectsEnabledToggle)^.Initialize(
+  PNativeOptionsSoundEffectsEnabledToggle(@SoundEffectsEnabledToggle)^.Initialize(
     @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $C, $D7, $7A, $10);
-  DataVal.PNativeOptionsWaveVolumeSlider(@WaveVolumeSlider)^.Initialize(
+  PNativeOptionsWaveVolumeSlider(@WaveVolumeSlider)^.Initialize(
     @SliderDecreaseBitmap, @SliderIncreaseBitmap, @SliderDecreasePressedBitmap, @SliderIncreasePressedBitmap,
     @SliderThumbBitmap, @SliderTrackBitmap, $C, $FB, $97, $10);
-  DataVal.PNativeOptionsNewsAudioEnabledToggle(@NewsAudioEnabledToggle)^.Initialize(
+  PNativeOptionsNewsAudioEnabledToggle(@NewsAudioEnabledToggle)^.Initialize(
     @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $C, $113, $7A, $10);
-  DataVal.PNativeOptionsAlternateWaveVolumeSlider(@AlternateWaveVolumeSlider)^.Initialize(
+  PNativeOptionsAlternateWaveVolumeSlider(@AlternateWaveVolumeSlider)^.Initialize(
     @SliderDecreaseBitmap, @SliderIncreaseBitmap, @SliderDecreasePressedBitmap, @SliderIncreasePressedBitmap,
     @SliderThumbBitmap, @SliderTrackBitmap, $C, $137, $97, $10);
-  DataVal.PNativeOptionsNewsCategory0EnabledToggle(@NewsCategory0EnabledToggle)^.Initialize(
+  PNativeOptionsNewsCategory0EnabledToggle(@NewsCategory0EnabledToggle)^.Initialize(
     @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $B3, $2A, $7A, $10);
-  DataVal.PNativeOptionsNewsCategory1EnabledToggle(@NewsCategory1EnabledToggle)^.Initialize(
+  PNativeOptionsNewsCategory1EnabledToggle(@NewsCategory1EnabledToggle)^.Initialize(
     @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $B3, $3C, $7A, $10);
-  DataVal.PNativeOptionsNewsCategory2EnabledToggle(@NewsCategory2EnabledToggle)^.Initialize(
+  PNativeOptionsNewsCategory2EnabledToggle(@NewsCategory2EnabledToggle)^.Initialize(
     @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $B3, $4E, $7A, $10);
-  DataVal.PNativeOptionsNewsCategory3EnabledToggle(@NewsCategory3EnabledToggle)^.Initialize(
+  PNativeOptionsNewsCategory3EnabledToggle(@NewsCategory3EnabledToggle)^.Initialize(
     @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $B3, $60, $7A, $10);
-  DataVal.PNativeOptionsAutoFinanceDisplayToggle(@AutoFinanceDisplayToggle)^.Initialize(
+  PNativeOptionsAutoFinanceDisplayToggle(@AutoFinanceDisplayToggle)^.Initialize(
     @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $B3, $D9, $7A, $10);
-  DataVal.PNativeOptionsAuctionStartPromptToggle(@AuctionStartPromptToggle)^.Initialize(
+  PNativeOptionsAuctionStartPromptToggle(@AuctionStartPromptToggle)^.Initialize(
     @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $B3, $EB, $7A, $10);
-  DataVal.PNativeOptionsContextHintsEnabledToggle(@ContextHintsEnabledToggle)^.Initialize(
+  PNativeOptionsContextHintsEnabledToggle(@ContextHintsEnabledToggle)^.Initialize(
     @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $B3, $FD, $7A, $10);
-  DataVal.PNativeOptionsAnimationsEnabledToggle(@AnimationsEnabledToggle)^.Initialize(
+  PNativeOptionsAnimationsEnabledToggle(@AnimationsEnabledToggle)^.Initialize(
     @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $B3, $10F, $7A, $10);
-  DataVal.PNativeOptionsGameSpeedSlider(@GameSpeedSlider)^.Initialize(
+  PNativeOptionsGameSpeedSlider(@GameSpeedSlider)^.Initialize(
     @SliderDecreaseBitmap, @SliderIncreaseBitmap, @SliderDecreasePressedBitmap, @SliderIncreasePressedBitmap,
     @SliderThumbBitmap, @SliderTrackBitmap, $C, $161, $97, $10);
-  DataVal.PNativeOptionsDifficultyLinkedToggle(@DifficultyLinkedToggle)^.Initialize(
+  PNativeOptionsDifficultyLinkedToggle(@DifficultyLinkedToggle)^.Initialize(
     @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $B3, $127, $7A, $10);
-  DataVal.PNativeOptionsOwnershipOverlayToggle(@OwnershipOverlayToggle)^.Initialize(
+  PNativeOptionsOwnershipOverlayToggle(@OwnershipOverlayToggle)^.Initialize(
     @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $B3, $8B, $7A, $10);
-  DataVal.PNativeOptionsDamageOverlayToggle(@DamageOverlayToggle)^.Initialize(
+  PNativeOptionsDamageOverlayToggle(@DamageOverlayToggle)^.Initialize(
     @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $B3, $9D, $7A, $10);
-  DataVal.PNativeOptionsNoOverlayToggle(@NoOverlayToggle)^.Initialize(
+  PNativeOptionsNoOverlayToggle(@NoOverlayToggle)^.Initialize(
     @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $B3, $AF, $7A, $10);
-  DataVal.PNativeTextLabel(@HeaderLabel)^.Initialize('', 1, 1, $10, 0, $146, $10);
-  DataVal.PNativeTextLabel(@MusicVolumeLabel)^.Initialize('', 0, 9, $18, $AC, $96, $10);
-  DataVal.PNativeTextLabel(@WaveVolumeLabel)^.Initialize('', 0, 9, $18, $E9, $96, $10);
-  DataVal.PNativeTextLabel(@NewsVolumeLabel)^.Initialize('', 0, 9, $18, $125, $96, $10);
-  DataVal.PNativeTextLabel(@GameSpeedLabel)^.Initialize('', 0, 9, $18, $14F, $96, $10);
-  DataVal.PNativeTextLabel(@NewsCategoryLabel)^.Initialize('', 0, 9, $B3, $17, $96, $10);
-  DataVal.PNativeTextLabel(@OverlayLabel)^.Initialize('', 0, 9, $B3, $78, $96, $10);
-  DataVal.PNativeTextLabel(@AutomaticActionsLabel)^.Initialize('', 0, 9, $B3, $C6, $96, $10);
+  DATEN.PNativeTextLabel(@HeaderLabel)^.Initialize('', 1, 1, $10, 0, $146, $10);
+  DATEN.PNativeTextLabel(@MusicVolumeLabel)^.Initialize('', 0, 9, $18, $AC, $96, $10);
+  DATEN.PNativeTextLabel(@WaveVolumeLabel)^.Initialize('', 0, 9, $18, $E9, $96, $10);
+  DATEN.PNativeTextLabel(@NewsVolumeLabel)^.Initialize('', 0, 9, $18, $125, $96, $10);
+  DATEN.PNativeTextLabel(@GameSpeedLabel)^.Initialize('', 0, 9, $18, $14F, $96, $10);
+  DATEN.PNativeTextLabel(@NewsCategoryLabel)^.Initialize('', 0, 9, $B3, $17, $96, $10);
+  DATEN.PNativeTextLabel(@OverlayLabel)^.Initialize('', 0, 9, $B3, $78, $96, $10);
+  DATEN.PNativeTextLabel(@AutomaticActionsLabel)^.Initialize('', 0, 9, $B3, $C6, $96, $10);
   Height := $179;
   Width := $156;
   bild.Height := $179;

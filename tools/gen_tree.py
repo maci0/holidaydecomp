@@ -215,7 +215,7 @@ def program_source(units=None) -> str:
     for index, (cls, _address, reference) in enumerate(DPR_STARTUP_FORMS):
         creates.append(f"    Application.CreateForm({cls}, {reference});")
         if index == 0:
-            creates.append("    STATEIO.Proc0_17BC;")
+            creates.append("    STATEIO.LoadAndValidateInstallationPaths;")
     aliases = ("type\n  PPointer0=^Pointer;\n"
                "  TModuleState=packed record\n"
                "    Module:Word;\n  end;\n"
@@ -504,7 +504,7 @@ _MEASURED_TYPES: dict[int, str] = {
     17: 'type\n  TCell17 = packed record\n    W0: Word;\n    Pad: Word;\n    Key: SmallInt;\n  end;\n  TCellArr17 = array[0..0] of TCell17;\n  PCell17 = ^TCellArr17;\n  THold17 = packed record\n    Pad: array[0..0] of Byte;\n  end;\n  PHold17 = ^THold17;\n  TRec6532 = packed record\n    Pad: array[0..$183] of Byte;\n    P184: PHold17;\n  end;\n  PRec6532 = ^TRec6532;\n  TSlotW17 = packed record\n    W0, W1: SmallInt;\n    W2, W3, W4, W5: Word;\n    Pad: array[0..7] of Byte;\n    B14, B15, B16, B17: Byte;\n    W18: Word;\n    L1A: LongInt;\n    W1E, W20, W22, W24, W26: Word;\n  end;\n  TSlotWArr17 = array[0..0] of TSlotW17;\n  PSlotWArr17 = ^TSlotWArr17;  { Non-owning typed view of logical DataVal.Data3C00, bytes 0..66. }\n  TDirectionDelta17 = packed record X, Y: Integer; end;\n  TControlData17 = packed record\n    Prefix: array[0..$2D] of Byte;\n    Deltas: array[0..4] of TDirectionDelta17;\n    Flag42: Byte;\n  end;\n  { Typed span of the existing contiguous logical initialized copy, 3200..361F. }\n  TAnimationMaps17 = packed record\n    Prefix: array[0..$17F] of Byte;\n    Terrain51: array[0..3, $68..$6B] of TDirectionDelta17;\n    Sprite53: array[0..3, 53..58] of Integer;\n    Direction8: array[0..3, 0..7] of Integer;\n    Direction16: array[0..3, 0..15] of Integer;\n    Coordinate3: array[0..3, 0..2] of TDirectionDelta17;\n    Frame40: array[0..3, 0..39] of Integer;\n  end;\n  TSpriteDimensions17 = packed record\n    Height, Width: Integer;\n    Rest: array[0..17] of Byte;\n  end;\n  TSpriteDimensionsArray17 = array[0..682] of TSpriteDimensions17;\n  PSpriteDimensions17 = ^TSpriteDimensionsArray17;\n  TByteFrameGrid17 = packed array[0..39, 0..46, 0..3] of Byte;\n  PByteFrameGrid17 = ^TByteFrameGrid17;\n  TAnimationFrame17 = packed record X, Y, Direction: Integer; end;\n  TAnimationFrames17 = array[0..7, 0..15] of TAnimationFrame17;\n  PAnimationFrames17 = ^TAnimationFrames17;\n  TCoordinateFrameBanks17 = array[0..15, 0..30] of TAnimationFrame17;\n  PCoordinateFrameBanks17 = ^TCoordinateFrameBanks17;\n  TPositionSlot17 = packed record Position: LongInt; Tail: array[0..35] of Byte; end;\n  TPositionSlots17 = array[0..1600] of TPositionSlot17;\n  PPositionSlots17 = ^TPositionSlots17;\n  { DS read span for signed orientation and every byte-valued terrain result. }\n  TCoordinate65Span17 = packed record\n    Prefix: array[0..$57] of Byte;\n    Cells: array[-128..127, 0..1] of TDirectionDelta17;\n    Overflow: array[0..1015] of Byte;\n  end;\n  TAnimationSpriteWords17 = array[0..682, 0..10] of Integer;\n  PAnimationSpriteWords17 = ^TAnimationSpriteWords17;\n  TAnimationByteRows17 = array[0..100, 0..3] of Byte;\n  PAnimationByteRows17 = ^TAnimationByteRows17;\n  TAnimationCount17 = packed record LastFrame, W2: Integer; end;\n  TAnimationCountData17 = packed record\n    Prefix: array[0..$1F] of Byte;\n    Rows: array[0..15] of TAnimationCount17;\n  end;\n',
     7: 'type\n  TLoaderUpButton = object(DATEN.TButtonCallbacks)\n    procedure Activate;virtual;\n  end;\n  TLoaderDownButton = object(DATEN.TButtonCallbacks)\n    procedure Activate;virtual;\n  end;\n  TLoaderCancelButton = object(DATEN.TButtonCallbacks)\n    procedure Activate;virtual;\n  end;\n  TLoaderLoadButton = object(DATEN.TButtonCallbacks)\n    procedure Activate;virtual;\n  end;\n  TCompassSouthToggle = object(DATEN.TToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  TCompassEastToggle = object(DATEN.TToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  TCompassNorthToggle = object(DATEN.TToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  TCompassWestToggle = object(DATEN.TToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  TCompassCollapseButton = object(DATEN.TButtonCallbacks)\n    procedure Activate;virtual;\n  end;\n  TLoaderMapList = object(DATEN.TListCallbacks)\n    procedure Activate;virtual;\n    function HandlePointerEvent(PointerX,PointerY:Word;ShiftState:Byte;C:Pointer):Boolean;virtual;\n  end;\n  TCompassDragState = packed record\n    Active: Byte;\n    OriginX, OriginY, CurrentX, CurrentY: Integer;\n    SavedHeight: Integer;\n    Latched: Byte;\n  end;\n  TCompassModeButtonState = packed record\n    Pad: array[0..$10E] of Byte;\n    Selected: Byte;\n    Tail: array[0..7] of Byte;\n  end;\n  PCompassStateView = ^TCompassStateView;\n  TCompassStateView = packed record\n    Pad: array[0..$17B] of Byte;\n    Image: TImage;\n    Pad180: array[0..$23] of Byte;\n    Buttons: array[0..3] of TCompassModeButtonState;\n  end;\n  PTextNode7 = ^TTextNode7;\n  TTextNode7 = packed record\n    Text: string[255];\n    Next: PTextNode7;\n  end;\n  TTextStore7 = packed record\n    Head: PTextNode7;\n    Count: Integer;\n    Loaded: Boolean;\n  end;\n  TTextNames7 = array[1..255] of string[255];\n  PTextNames7 = ^TTextNames7;\n  TEntry7 = packed record\n    W0, W2, W4: Integer;\n    Text: string[30];\n    B25, B26: ShortInt;\n    B27, B28: Byte;\n    W29: Integer;\n  end;\n  TEntries7 = array[0..127] of TEntry7;\n  PEntries7 = ^TEntries7;\n  TInfoGroupLayout = packed record\n    W0, W2: Integer;\n    B4: Byte;\n    Text: string[50];\n    W38, W3A: Integer;\n    B3C: Byte;\n    W3D, W3F: Integer;\n  end;\n  TInfoGroupLayouts = array[0..0] of TInfoGroupLayout;\n  PInfoGroupLayouts = ^TInfoGroupLayouts;\n  PPointer7 = ^Pointer;\n  PInteger7 = ^Integer;\n  TInfoRow7 = packed record\n    Step, Left0, Right0, Left1, Right1, Left2, Right2, Spare, MaxHeight: Integer;\n  end;\n  TInfoRows7 = array[0..16] of TInfoRow7;\n  PInfoRows7 = ^TInfoRows7;\n  TInfoColors7 = array[0..16, 0..2] of Word;\n  PInfoColors7 = ^TInfoColors7;\n  TInfoPairs7 = array[0..16, 0..1] of string[255];\n  PInfoPairs7 = ^TInfoPairs7;\n  TInfoLabels7 = array[0..9] of string[255];\n  PInfoLabels7 = ^TInfoLabels7;\n  TInfoBuilding7 = packed record\n    Kind, Age: Byte;\n    Pad2: array[0..15] of Byte;\n    L12, L16: LongInt;\n  end;\n  PInfoBuilding7 = ^TInfoBuilding7;\n  TInfoSpecial7 = packed record\n    Pad0: array[0..4] of Byte;\n    W5: Integer;\n    Kind: Byte;\n  end;\n  PInfoSpecial7 = ^TInfoSpecial7;\n  TInfoRegion7 = packed record\n    Pad0: array[0..3] of Byte;\n    B4: Byte;\n    Pad5: array[0..$E8] of Byte;\n    LEE: LongInt;\n    PadF2: array[0..$25F] of Byte;\n    W352: Word;\n  end;\n  PInfoRegion7 = ^TInfoRegion7;\n  TInfoBoxState = object\n    Pad1D: array[1..30] of Byte;\n    W1E: Word;\n    W20: Word;\n    Pad22: array[1..346] of Byte;\n    Image: TImage;\n    B180: Byte;\n    RowVisibilityMasks: Pointer;\n    TextRows: PInfoRows7;\n    WidthRef, HeightRef: PInteger7;\n    TextPairs: PInfoPairs7;\n    TextColors: PInfoColors7;\n    Labels: PInfoLabels7;\n    StoredHeight, StoredWidth: Integer;\n    Kind, Terrain, TerrainGroup, B1A4, B1A5, Rate: Byte;\n    Money: LongInt;\n    Pad1AB: array[0..3] of Byte;\n    Capacity: Integer;\n    B1B1: Byte;\n    Special: PInfoSpecial7;\n    Building: PInfoBuilding7;\n    Region: PInfoRegion7;\n    Bitmaps: array[0..8] of Graphics.TBitmap;\n    PackedMapPoint: LongInt;\n    InfoBoxActive: Byte;\n    procedure SetFlag;\n  end;\n  PByte7 = ^Byte;\n  TDisp7 = record\n    Pad: array[0..$1F] of Byte;\n    Handler: function(A0, A1: Word; A2, A3: Pointer): Byte;\n  end;\n  PDisp7 = ^TDisp7;\n  TItem7 = packed record\n    Pad: array[0..8] of Byte;\n    Disp: PDisp7;\n    Rest: array[0..266] of Byte;\n  end;\n  TOuter7 = packed record\n    Pad0: array[0..$17B] of Byte;\n    F17C: Pointer;\n    Pad180: array[0..32] of Byte;\n    Items: array[0..3] of TItem7;\n  end;\n  POuter7 = ^TOuter7;\n  TRecLad7 = packed record\n    Pad: array[0..279] of Byte;\n  end;\n  TLad7 = packed record\n    Pad17C: array[0..$17B] of Byte;\n    L17C: LongInt;\n    Pad180: array[0..$23] of Byte;\n    Items: array[0..3] of TRecLad7;\n  end;\n  PLad7 = ^TLad7;\n  TDispO7 = packed record\n    Pad0: array[0..11] of Byte;\n    H0C: procedure(A0, A1: Pointer);\n    H10: procedure(A0, A1, A2: Pointer);\n    H14: procedure(A0, A1: Pointer);\n    Pad18: array[0..3] of Byte;\n    H1C: function(A0, A1: Word; A2, A3: Pointer): Boolean;\n    H20: function(A0, A1: Word; A2: Byte; A3, A4: Pointer): Boolean;\n  end;\n  PDispO7 = ^TDispO7;\n  TSub7 = packed record\n    Pad0: array[0..8] of Byte;\n    Disp: PDispO7;\n    Pad1: array[0..9] of Byte;\n    Names: PTextNames7;\n    W1B, W1D: Integer;\n    W1F: Word;\n  end;\n  PSub7 = ^TSub7;\n  TItemO7 = packed record\n    Pad0: array[0..8] of Byte;\n    Disp: PDispO7;\n    Rest: array[0..264] of Byte;\n  end;\n  TBlob7 = packed record\n    Pad: array[0..0] of Byte;\n  end;\n  PBlob7 = ^TBlob7;\n  PObs7 = ^TObs7;\n  TObs7 = packed record\n    Pad0: array[0..$17B] of Byte;\n    F17C: PBlob7;\n    Sub180: TSub7;\n    Items: array[0..3] of TItemO7;\n    Sub5F9: TSub7;\n  end;\n  PSeg7 = ^TSeg7;\n  TSeg7 = packed record\n    Pad0: array[0..$19B] of Byte;\n    F19C: PBlob7;\n    Pad1A0: array[0..619] of Byte;\n    Sub40C: TSub7;\n  end;\n  TDisp1C7 = packed record\n    Pad0: array[0..27] of Byte;\n    H1C: function(A0, A1: Word; A2, A3: Pointer): Boolean;\n    H20: function(A0, A1: Word; A2, A3: Pointer): Boolean;\n  end;\n  PDisp1C7 = ^TDisp1C7;\n  TItemD7 = packed record\n    Pad0: array[0..8] of Byte;\n    Disp: PDisp1C7;\n    Rest: array[0..264] of Byte;\n  end;\n  TObs3329 = packed record\n    Pad1C: array[0..$1D] of Byte;\n    W1E: Word;\n    W20: Word;\n    W22: SmallInt;\n    W24: Word;\n    Pad26: array[0..341] of Byte;\n    F17C: PBlob7;\n    Pad180: array[0..$23] of Byte;\n    Items: array[0..3] of TItem7;\n    Sub604: TItemD7;\n    B71A: Byte;\n    W71B: Word;\n    W71D: Word;\n    Pad71F: array[0..3] of Byte;\n    W723: Word;\n    B725: Byte;\n  end;',
     8: 'type\n  THighScoreCategory1Toggle = object(DATEN.TExtendedToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  THighScoreCategory2Toggle = object(DATEN.TExtendedToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  THighScoreCategory3Toggle = object(DATEN.TExtendedToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  THighScoreCategory4Toggle = object(DATEN.TExtendedToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  THighScoreCategory5Toggle = object(DATEN.TExtendedToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  THighScoreCategory6Toggle = object(DATEN.TExtendedToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  THighScoreCategory0Toggle = object(DATEN.TExtendedToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  THighScoreCloseButton = object(DATEN.TButtonCallbacks)\n    procedure Activate;virtual;\n  end;\n  THighScoreBackButton = object(DATEN.TButtonCallbacks)\n    procedure Activate;virtual;\n  end;\n  THighScoreClearButton = object(DATEN.TButtonCallbacks)\n    procedure Activate;virtual;\n  end;\n  TBitmapForm8 = packed record\n    Pad17C: array[0..$17B] of Byte;\n    Image: TImage;\n    Bitmap: TBitmap;\n    Flag: ShortInt;\n  end;\n  PBitmapForm8 = ^TBitmapForm8;\n  TBlk8 = packed record\n    Pad180: array[0..$17F] of Byte;\n    F180: Pointer;\n    F184: Pointer;\n    F188: Pointer;\n    F18C: Pointer;\n    Pad190: array[0..$AF7] of Byte;\n    FC88: Pointer;\n    BC8C: Byte;\n  end;\n  PBlk8 = ^TBlk8;\n  TScoreBytes8 = array[0..$C8C] of Byte;\n  PScoreBytes8 = ^TScoreBytes8;\n  TBlob8 = packed record\n    Pad: array[0..0] of Byte;\n  end;\n  PBlob8 = ^TBlob8;\n  TDisp14 = packed record\n    Pad0: array[0..19] of Byte;\n    H14: procedure(A0, A1: Pointer);\n  end;\n  PDisp14 = ^TDisp14;\n  TSub292 = packed record\n    Pad0: array[0..8] of Byte;\n    Disp: PDisp14;\n    Rest: array[0..5] of Byte;\n  end;\n  TRec8 = packed record\n    Pad22: array[0..$21] of Byte;\n    W22: Word;\n    W24: Word;\n    Pad26: array[0..$155] of Byte;\n    F17C: PBlob8;\n    W180: Word;\n    F182: string;\n    Buf: Pointer;\n    P286: Pointer;\n    Bitmap28A, Bitmap28E: TBitmap;\n    Sub292: TSub292;\n    L2A5: LongInt;\n  end;\n  PRec8 = ^TRec8;\n  PByte8 = ^Byte;\n  PWord8 = ^Word;\n  PPointer8 = ^Pointer;\n  PNode8 = ^TNode8;\n  TNode8 = packed record\n    Text: string;\n    Next: PNode8;\n  end;\n  PHead8 = ^PNode8;\n  PString8 = ^string;\n  TTipRows8 = array[0..34] of string[30];\n  PTipRows8 = ^TTipRows8;\n  { shortcut: one-row native buffer view; bind its extent when the allocator is recovered. }\n  TStringRows8 = array[1..1] of string;\n  PStringRows8 = ^TStringRows8;\n  TScroll8 = packed record\n    Pad0: array[0..$16] of Byte;\n    Rows: PStringRows8;\n    Pad1B: Word;\n    Count, Position: Integer;\n  end;\n  TDate8 = packed record\n    Pad0: array[0..$292] of Byte;\n    Scroll: TScroll8;\n  end;\n  PDate8 = ^TDate8;\n  { Unconstructed native dispatch view; its reserved methods install no VMT. }\n  TScrollVmt8 = object\n    Pad: array[0..8] of Byte;\n    procedure Reserved08; virtual;\n    procedure Show(Image: Pointer); virtual;\n    procedure Reserved10; virtual;\n    procedure Draw(Image: Pointer); virtual;\n    procedure SetImage(Image, Bitmap: Pointer); virtual;\n  end;\n  PScrollVmt8 = ^TScrollVmt8;\n  TMenuBounds8 = packed record\n    F00, F02, F04, F06: Integer;\n  end;\n  { shortcut: twenty observed rows; bind the full native extent when its owner is resolved. }\n  TMenuBoundsRows8 = array[0..19] of TMenuBounds8;\n  PMenuBounds8 = ^TMenuBoundsRows8;\n  { shortcut: eleven observed text rows; bind the complete allocation at its loader. }\n  TMenuText8 = array[0..10] of string;\n  PMenuText8 = ^TMenuText8;\n  PScroll8=^TScroll8;\n  TDateText8=packed record Pad0:array[0..$190]of Byte;Text:string;end;\n  PDateText8=^TDateText8;\n  TFileList = object(DATEN.TListCallbacks)\n    procedure Activate;virtual;\n    function HandlePointerEvent(PointerX,PointerY:Word; ShiftState:Byte; C:Pointer):Boolean;virtual;\n  end;\n  TScoreEntry8 = packed record\n    F00, F15: string[20];\n    L2A: LongInt;\n    F2E: string[20];\n  end;\n  TScoreTable8 = array[0..9, 0..6] of TScoreEntry8;\n  PScoreTable8 = ^TScoreTable8;\n  TDisp8 = record\n    Pad: array[0..$1F] of Byte;\n    Handler: function(A0, A1: Word; A2, A3: Pointer): Byte;\n  end;\n  PDisp8 = ^TDisp8;\n  TItem8 = packed record\n    Pad: array[0..8] of Byte;\n    Disp: PDisp8;\n    Rest: array[0..266] of Byte;\n  end;\n  TOuter8 = packed record\n    Pad0: array[0..$17B] of Byte;\n    F17C: Pointer;\n    Pad180: array[0..15] of Byte;\n    Items: array[0..2] of TItem8;\n  end;\n  POuter8 = ^TOuter8;\n  TRow8 = string;\n  TGrid8 = array[0..3] of TRow8;\n  PGrid8 = ^TGrid8;\n  TFileRows8 = array[0..15] of string;\n  PFileRows8 = ^TFileRows8;\n  TRecLad8 = packed record\n    Pad: array[0..281] of Byte;\n  end;\n  THLad8 = packed record\n    Pad17C: array[0..$17B] of Byte;\n    L17C: LongInt;\n    Pad184: array[0..$351] of Byte;\n    Items: array[0..6] of TRecLad8;\n  end;\n  PHLad8 = ^THLad8;\n  TFileListUpButton = object(DATEN.TButtonCallbacks)\n    procedure Activate;virtual;\n  end;\n  TFileListDownButton = object(DATEN.TButtonCallbacks)\n    procedure Activate;virtual;\n  end;\n  TFileNameInput = object(DATEN.TTextInputCallbacks)\n    procedure Activate;virtual;\n  end;\n',
-    20: 'type\n  TRec20Slot = packed record\n    Kind: Byte;\n    case Byte of\n      0: (Location: LongInt; W5: Word; Used: Byte);\n      1: (W1, W3: Word);\n  end;\n  TRec20Arr = array[1..3] of TRec20Slot;\n  PRec20Arr = ^TRec20Arr;\n  TSlot5 = packed record\n    B0, B1, Actor: Byte;\n    Location: LongInt;\n    W7: Word;\n    Used: Byte;\n  end;\n  TSlots5 = array[1..5] of TSlot5;\n  PSlots5 = ^TSlots5;\n  TFar4_20 = packed record\n    Lo: Word;\n    Hi: Word;\n  end;\n  TCell21 = packed record\n    F0, F1, F2, F3, F4, F5, F6: Byte;\n  end;\n  TCellArr21 = array[0..0] of TCell21;\n  PCell21 = ^TCellArr21;\n  TMap21 = packed record\n    W0, W1, W2, W3, W4: Word;\n    W5: Word;\n    W6, W7, W8, W9: Word;\n  end;\n  TMapArr21 = array[0..0] of TMap21;\n  PMap21 = ^TMapArr21;\n  TFlags20 = array[1..42] of Word;\n  PFlags20 = ^TFlags20;\n  TDelay20 = array[0..42] of Word;\n  PDelay20 = ^TDelay20;\n  TPlay20 = packed record\n    W0, W2, W4: Word;\n    L6: LongInt;\n    W10: Word;\n    Flags: LongInt;\n    W16: Word;\n  end;\n  PLong20 = ^LongInt;\n  TWaveState20 = packed record\n    Pad: array[0..71] of Byte;\n    Waves: array[0..42] of LongInt;\n    MixSession: Word;\n    Active: Boolean;\n    Pad733D: Byte;\n    StereoVolume: LongInt;\n  end;\n  PWaveState20 = ^TWaveState20;',
+    20: 'type\n  TRec20Slot = packed record\n    Kind: Byte;\n    case Byte of\n      0: (Location: LongInt; W5: Word; Used: Byte);\n      1: (W1, W3: Word);\n  end;\n  TRec20Arr = array[1..3] of TRec20Slot;\n  PRec20Arr = ^TRec20Arr;\n  TSlot5 = packed record\n    B0, B1, Actor: Byte;\n    Location: LongInt;\n    W7: Word;\n    Used: Byte;\n  end;\n  TSlots5 = array[1..5] of TSlot5;\n  PSlots5 = ^TSlots5;\n  TFar4_20 = packed record\n    Lo: Word;\n    Hi: Word;\n  end;\n  TCell21 = packed record\n    F0, F1, F2, F3, F4, F5, F6: Byte;\n  end;\n  TCellArr21 = array[0..0] of TCell21;\n  PCell21 = ^TCellArr21;\n  TMap21 = packed record\n    W0, W1, W2, W3, W4: Word;\n    W5: Word;\n    W6, W7, W8, W9: Word;\n  end;\n  TMapArr21 = array[0..0] of TMap21;\n  PMap21 = ^TMapArr21;\n  TFlags20 = array[1..42] of Word;\n  PFlags20 = ^TFlags20;\n  TDelay20 = array[0..42] of Word;\n  PDelay20 = ^TDelay20;\n  TWaveMixPlayParams = packed record\n    Size, MixSession, Channel: Word;\n    Wave: LongInt;\n    NotifyWindow: Word;\n    Flags: LongInt;\n    Loops: Word;\n  end;\n  PLong20 = ^LongInt;\n  TWaveState20 = packed record\n    Pad: array[0..71] of Byte;\n    Waves: array[0..42] of LongInt;\n    MixSession: Word;\n    Active: Boolean;\n    Pad733D: Byte;\n    StereoVolume: LongInt;\n  end;\n  PWaveState20 = ^TWaveState20;',
     21: 'type\n  TBuildCoordinate = packed record\n    X: Integer;\n    Y: Integer;\n  end;\n  TByte21 = array[2..384] of Byte;\n  PByte21 = ^TByte21;\n  TGuard21 = array[-127..255] of Byte;\n  PGuard21 = ^TGuard21;\n  TRec736E = packed record\n    A: LongInt;\n    Gap4: array[0..3] of Byte;\n    C: LongInt;\n    GapC: array[0..3] of Byte;\n  end;\n  TRec736ETab = array[0..255] of TRec736E;\n  PRec736E = ^TRec736ETab;\n  TVar21 = packed record\n    case Word of\n      0: (W: TBuildCoordinate);\n      1: (Ptr: Pointer);\n  end;\n  TCell12 = packed record\n    P0: array[0..1] of Byte;\n    B2: Byte;\n    P3: Byte;\n    B4: Byte;\n    P5: array[0..2] of Byte;\n    B8: Byte;\n    P9: Byte;\n    B10: Byte;\n    P11: Byte;\n  end;\n  TCell12Tab = array[2..257] of TCell12;\n  PCell12 = ^TCell12Tab;\n  TSel21 = packed record\n    P0: array[0..9] of Byte;\n    W10: Integer;\n    P12: array[0..3] of Byte;\n  end;\n  TSel21Tab = array[0..255] of TSel21;\n  PSel21 = ^TSel21Tab;',
     22: 'type\n  TThree22 = packed record\n    A: Byte;\n    B: Byte;\n    C: Byte;\n  end;\n\n  PFar4 = ^TFar4;\n  TFar4 = packed record\n    Lo: Word;\n    Hi: Word;\n  end;\n  TCell22 = packed record\n    X: Word;\n    Y: Word;\n  end;\n  PCell22 = ^TCell22;\n  TBytes22 = array[0..0] of Byte;\n  PBytes22 = ^TBytes22;\n  TGrid22 = array[0..0, 0..250] of Byte;\n  PGrid22 = ^TGrid22;\n  THalfGrid22 = array[0..0, 0..250] of Word;\n  PWords22 = ^THalfGrid22;\n  TSlot22W = packed record\n    W0, W1: Word;\n    Pad: array[0..19] of Byte;\n    W18: Word;\n    Rest: array[0..13] of Byte;\n  end;\n  TSlotArr22W = array[0..0] of TSlot22W;\n  PSlotArr22W = ^TSlotArr22W;\n  TObjectSlotView = packed record\n    Coordinate0, Coordinate1: Word;\n    Prefix04: array[0..7] of Byte;\n    ScreenLeft, ScreenTop, ScreenWidth, ScreenHeight: Word;\n    Prefix14: array[0..2] of Byte;\n    Kind, LayerValue: Byte;\n    Tail: array[0..14] of Byte;\n  end;\n  TObjectSlotViews = array[0..0] of TObjectSlotView;\n  PObjectSlotViews = ^TObjectSlotViews;\n  TCoarseMapValues = array[0..0, 0..125] of Byte;\n  PCoarseMapValues = ^TCoarseMapValues;\n  TSlot22WA = packed record\n    W0, W1: Word;\n    Pad: array[0..19] of Byte;\n    W18, W1A: Word;\n    Rest: array[0..11] of Byte;\n  end;\n  PSlotArrWA22 = ^TSlotArr22WA;\n  TSlotArr22WA = array[0..0] of TSlot22WA;\n  TFour22 = packed record B0, B1, B2, B3: Byte; end;\n  TTableRow22 = array[0..46] of TFour22;\n  TTable22 = array[0..0] of TTableRow22;\n  PTable22 = ^TTable22;\n  TSlotF17 = packed record\n    W0, W1, W2, W3, W4, W5: Word;\n    Pad: array[0..7] of Byte;\n    B14, B15, B16, B17: Byte;\n    W18: Word;\n    L1A: LongInt;\n    W1E, W20, W22, W24, W26: Word;\n  end;\n  TSlotArrF17 = array[0..0] of TSlotF17;\n  PSlotArrF17 = ^TSlotArrF17;\n  PLong22 = ^LongInt;\n  TMapDataGrid = array[0..4, 0..4] of Word;\n  PMapDataGrid = ^TMapDataGrid;\n  PByte22 = ^Byte;\n  TFar4Arr22 = array[0..63] of TFar4;\n  PFar4Arr22 = ^TFar4Arr22;\n  TGridM50W22 = array[-50..50, -50..50] of Word;\n  PTGridM50W22 = ^TGridM50W22;\n  TMask20 = record\n    Cells: array[-20..20, -20..20] of Byte;\n  end;\n  PMask20 = ^TMask20;\n  PW22 = ^Word;\n  TEnt2 = packed record\n    F0: Byte;\n    F1: Byte;\n  end;\n  TEntArr = array[0..0] of TEnt2;\n  PTEntArr = ^TEntArr;\n  TRec6456 = packed record\n    Pad: array[0..399] of Byte;\n    B190: Byte;\n    B191: Byte;\n  end;\n  PTRec6456 = ^TRec6456;\n  TRecLad22 = packed record\n    Pad: array[0..279] of Byte;\n  end;\n  TLad22 = packed record\n    Pad17C: array[0..$17B] of Byte;\n    L17C: LongInt;\n    Pad180: array[0..$23] of Byte;\n    Items: array[0..3] of TRecLad22;\n  end;\n  PLad22 = ^TLad22;\n  TCell17 = packed record\n    W0: Word;\n    Pad: Word;\n    Key: SmallInt;\n  end;\n  TCellArr17 = array[0..0] of TCell17;\n  PCell17 = ^TCellArr17;\n  TFar22L = packed record\n    Head: array[0..$23] of Byte;\n    W24: SmallInt;\n    Tail: array[0..34] of Byte;\n    Items: array[0..255] of LongInt;\n  end;\n  PFar22L = ^TFar22L;\n  TPair653A = array[0..1] of Word;',
     23: 'type\n  TCell21 = packed record\n    F0, F1, F2, F3, F4, F5, F6: Byte;\n  end;\n  TCellArr21 = array[0..0] of TCell21;\n  PCell21 = ^TCellArr21;\n  TMap21 = packed record\n    W0, W1, W2, W3, W4: Word;\n    W5: Word;\n    W6, W7, W8, W9: Word;\n  end;\n  TMapArr21 = array[0..0] of TMap21;\n  PMap21 = ^TMapArr21;\n  TInner = packed record\n    Pad: array[0..11] of Byte;\n    Sel: Word;\n    More: Word;\n  end;\n  PInner = ^TInner;\n  TOuter = packed record\n    Pad: array[0..$18f] of Byte;\n    Inner: PInner;\n  end;\n  POuter = ^TOuter;\n  TOuter2 = packed record\n    Pad: array[0..$193] of Byte;\n    Inner: PInner;\n  end;\n  POuter2 = ^TOuter2;\n  TCell8 = packed record W0, W1, W2, W3: Word; end;\n  TGrid8 = array[0..1, 0..21] of TCell8;\n  PGrid8 = ^TGrid8;\n  TTab8 = array[16..21] of TCell8;\n  PTab8 = ^TTab8;\n  PPtr23 = ^Pointer;\n  TThing23 = class(TObject)\n    procedure Slot0; virtual;\n    procedure Slot1; virtual;\n    procedure Slot2; virtual;\n    procedure Slot3; virtual;\n    procedure Slot4; virtual;\n    procedure Slot5; virtual;\n    procedure Slot6; virtual;\n    procedure Slot7; virtual;\n    procedure Slot8; virtual;\n    procedure Slot9; virtual;\n    procedure Slot10; virtual;\n    procedure Slot11; virtual;\n    procedure Slot12; virtual;\n  end;\n  TRec18C = packed record\n    Pad: array[0..$21] of Byte;\n    W22: Integer;\n    W24: Integer;\n  end;\n  PRec18C = ^TRec18C;\n  TRec20N = packed record\n    W0, W2: Integer;\n    Pad: array[0..15] of Byte;\n  end;\n  TArr20N = array[0..255] of TRec20N;\n  TSet7 = set of 0..7;\n  TRec7372N = packed record\n    Pad: array[0..9] of Byte;\n    W0A: Word;\n    Rest: array[0..7] of Byte;\n  end;\n  TArr7372N = array[0..126] of TRec7372N;\n  PArr7372N = ^TArr7372N;\n  TOverState23 = packed record\n    F198: ShortInt;\n    F199: ShortInt;\n    F19A: Byte;\n    F19B: Integer;\n    F19D: Integer;\n    F19F: Byte;\n    F1A0: Word;\n    F1A2: Word;\n    F1A4: Byte;\n    F1A5: Byte;\n    F1A6: Byte;\n    F1A7: Byte;\n    F1A8: PTab8;\n    F1AC: Pointer;\n    F1B0: Word;\n    F1B2: Word;\n    Pad1B4: array[0..7] of Byte;\n    F1BC: Integer;\n    F1BE: Word;\n    F1C0, F1C2: Integer;\n    F1C4: Word;\n    F1C6: Integer;\n    F1C8: Integer;\n    F1CA: Integer;\n    Pad1CC: array[0..5] of Byte;\n    F1D2: TBitmap;\n    F1D6: TBitmap;\n    F1DA: TBitmap;\n    F1DE: TBitmap;\n    F1E2: TBitmap;\n    F1E6: TBitmap;\n    F1EA: TBitmap;\n    F1EE: TBitmap;\n    F1F2: TBitmap;\n    F1F6: TBitmap;\n    F1FA: TBitmap;\n    F1FE: TBitmap;\n    F202: TBitmap;\n    F206: TBitmap;\n    F20A: TBitmap;\n    F20E: PGrid8;\n    Pad212: Byte;\n    F213: ShortInt;\n  end;\n  TOver23 = packed record\n    Pad000: array[0..$23] of Byte;\n    F24: Integer;\n    Pad26: array[0..$155] of Byte;\n    F17C: TImage;\n    F180: Pointer;\n    F184: Pointer;\n    F188: Pointer;\n    F18C: PRec18C;\n    Pad190: array[0..7] of Byte;\n    F198: ShortInt;\n    F199: ShortInt;\n    F19A: Byte;\n    F19B: Integer;\n    F19D: Integer;\n    F19F: Byte;\n    F1A0: Word;\n    F1A2: Word;\n    F1A4: Byte;\n    F1A5: Byte;\n    F1A6: Byte;\n    F1A7: Byte;\n    F1A8: PTab8;\n    F1AC: Pointer;\n    F1B0: Word;\n    F1B2: Word;\n    Pad1B4: array[0..7] of Byte;\n    F1BC: Integer;\n    F1BE: Word;\n    F1C0, F1C2: Integer;\n    F1C4: Integer;\n    F1C6: Integer;\n    F1C8: Integer;\n    F1CA: Integer;\n    Pad1CC: array[0..5] of Byte;\n    F1D2: TBitmap;\n    F1D6: TBitmap;\n    F1DA: TBitmap;\n    F1DE: TBitmap;\n    F1E2: TBitmap;\n    F1E6: TBitmap;\n    F1EA: TBitmap;\n    F1EE: TBitmap;\n    F1F2: TBitmap;\n    F1F6: TBitmap;\n    F1FA: TBitmap;\n    F1FE: TBitmap;\n    F202: TBitmap;\n    F206: TBitmap;\n    F20A: TBitmap;\n    F20E: PGrid8;\n    Pad212: Byte;\n    F213: ShortInt;\n  end;\n  POver23 = ^TOver23;\n  TCallback23 = function(A0, A1: Word): Word;\n  TRec6532 = packed record\n    Pad: array[0..$407] of Byte;\n    W408: Integer;\n    W40A: Integer;\n  end;\n  PRec6532 = ^TRec6532;\n  { Non-owning view of logical DataVal.Data3C00 through 3DCF. }\n  TGeometry23 = packed record\n    Prefix: array[0..$17F] of Byte;\n    Rows: array[0..3, 0..9] of Integer;\n  end;\n',
@@ -532,7 +532,7 @@ _MEASURED_CALLERS: dict[int, str] = {
     17: 'var\n  Tick17: Word;\nbegin\n  Tick17 := 0;\n  Proc17_571E(0);\n  Proc17_5E73(0);\n  Proc17_5841(0);\n  Proc17_0025(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);\n  Proc17_3727;\n  Proc17_385D;\n  Proc17_7EE3;\n  Proc17_7F4A;\n  if Proc17_4B93(0, 0) then;\n  Proc17_6BAC(0, 0, 0);\n  if Proc17_4C27(0, 0) = 0 then;\n  if Proc17_4AE2(0, 0, 0, 0) then;\n  UpdateActorMotionForTerrain(0, 0, 0);\n  Proc17_7FB1;\n  if Proc17_2C3B(0, 0) then;\n  if Proc17_2D2A(0, 0) then;\n',
     21: '\nvar\n  ClampRec: TBuildCoordinate;\nbegin\n  ClampRec.X := 0;\n  ClampRec.Y := 0;\n  if TryOffsetBuildCoordinate(@ClampRec, 1, 0) then\n    ClampRec.X := 1;\n  if Proc21_0CB6(1, 1, 0, 0, 0) then\n    ClampRec.Y := 1;\n  AdvanceActorTaskState(1);\n',
     24: 'var\n  HitRect24: TControlBoundsView;\n  PredRec409: TListSelectionView;\n  CallerRecord: TControlProbeLayout;\nbegin\n  if Past1(@CallerRecord) then CallerRecord.Flag := 0;\n  if HitTest(@CallerRecord, 1, 2) then CallerRecord.Flag := 0;\n  if SpanAtLeast(@CallerRecord) then CallerRecord.Flag := 0;\n  if HasRoom(@CallerRecord) then CallerRecord.Flag := 0;\n  HitRect24.Valid := 0;\n  if ControlContainsPoint(0, 0, HitRect24) then HitRect24.Valid := 1;\n  if HasValidListSelection(PredRec409) then HitRect24.Valid := 1;\n  GuardedCall(0, 0, CallerRecord);\n  GuardedCallEx(0, 0, CallerRecord);\n  ResetAndCall(0, 0, CallerRecord);\n  InsertTextInputCharacter(0, CallerRecord);\n',
-    0: 'var\n  Rec3C: array[0..$1FF] of Byte;\n  F32E: file;\n  Rec27: START.TRecP;\nbegin\n  if Map0 = nil then;\n  Proc0_21A0;\n  Proc0_3C01(Rec3C);\n  Proc0_032E(F32E);\n  TStartScenarioModeButton.Activate(0, 0);\n  InitializeStartWindow(Rec27);\n  Proc0_1EA0;\n  Proc0_17BC;\n',
+    0: 'var\n  Rec3C: array[0..$1FF] of Byte;\n  F32E: file;\n  Rec27: START.TRecP;\nbegin\n  if Map0 = nil then;\n  Proc0_21A0;\n  Proc0_3C01(Rec3C);\n  WriteCoreGameState(F32E);\n  TStartScenarioModeButton.Activate(0, 0);\n  InitializeStartWindow(Rec27);\n  InitializeGameOptions;\n  LoadAndValidateInstallationPaths;\n',
     12: '',
 }
 
@@ -549,265 +549,265 @@ _MEASURED_VARS: dict[int, str] = {
 }
 
 _RECOVERED_FREE_BODIES: dict[int, list[tuple[str, str, str]]] = {    0: [        (
-            'procedure Proc0_0243(var A0: file);',
-            """procedure Proc0_0243;
+            'procedure WriteTerrainSnapshot(var StateFile: file);',
+            """procedure WriteTerrainSnapshot;
 begin
  {$I-}
- BlockWrite(A0,MAP.Map0^,$F619);
- BlockWrite(A0,MAP.MapTileA^,$F619);
- BlockWrite(A0,MAP.MapTileMid^,$F619);
- BlockWrite(A0,MAP.MapTileC^,$F619);
- BlockWrite(A0,MAP.G5510^,$F619);
- BlockWrite(A0,MAP.G5514^,$F619);
- BlockWrite(A0,MAP.G5518^,$F619);
- BlockWrite(A0,MAP.CoarseMapValues^,$3E04);
- BlockWrite(A0,MAP.HalfMap^,$F714);
- BlockWrite(A0,MAP.W552C,2);
+ BlockWrite(StateFile,MAP.Map0^,$F619);
+ BlockWrite(StateFile,MAP.MapTileA^,$F619);
+ BlockWrite(StateFile,MAP.MapTileMid^,$F619);
+ BlockWrite(StateFile,MAP.MapTileC^,$F619);
+ BlockWrite(StateFile,MAP.G5510^,$F619);
+ BlockWrite(StateFile,MAP.G5514^,$F619);
+ BlockWrite(StateFile,MAP.G5518^,$F619);
+ BlockWrite(StateFile,MAP.CoarseMapValues^,$3E04);
+ BlockWrite(StateFile,MAP.HalfMap^,$F714);
+ BlockWrite(StateFile,MAP.W552C,2);
  {$I+}
 end;""",
             'shape only: 114 instructions, 10 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
         (
-            'procedure Proc0_032E(var A0: file);',
-            """procedure Proc0_032E(var A0: file);
+            'procedure WriteCoreGameState(var StateFile: file);',
+            """procedure WriteCoreGameState(var StateFile: file);
 begin
  {$I-}
-  BlockWrite(A0, Pair0066[1], 1);
-  BlockWrite(A0, G009E, 2);
-  BlockWrite(A0, P6330, 4);
-  BlockWrite(A0, P6334, 4);
-  BlockWrite(A0, P6338view, 4);
-  BlockWrite(A0, Data0000_004E[6], 1);
-  BlockWrite(A0, Data0000_004E[7], 1);
-  BlockWrite(A0, Pair0056[1], 1);
-  BlockWrite(A0, Pair0058, 1);
-  BlockWrite(A0, Pair0058[1], 1);
-  BlockWrite(A0, Pair005A, 1);
-  BlockWrite(A0, Pair005A[1], 1);
-  BlockWrite(A0, Pair0060[1], 1);
-  BlockWrite(A0, Pair0060, 1);
-  BlockWrite(A0, Pair005C, 1);
-  BlockWrite(A0, Pair005C[1], 1);
-  BlockWrite(A0, Pair005E, 1);
-  BlockWrite(A0, Pair005E[1], 1);
-  BlockWrite(A0, Pair0060[3], 1);
-  BlockWrite(A0, Pair0060[4], 1);
-  BlockWrite(A0, Pair0060[5], 1);
-  BlockWrite(A0, Pair0066, 1);
-  BlockWrite(A0, Pair0070[4], 8);
-  BlockWrite(A0, Pred7c, 1);
-  BlockWrite(A0, Pair0086, 1);
-  BlockWrite(A0, Pair0086[1], 1);
-  BlockWrite(A0, Pair008A, 2);
-  BlockWrite(A0, Pair008E, 2);
-  BlockWrite(A0, Pair0090, 2);
-  BlockWrite(A0, Pair0092, 2);
-  BlockWrite(A0, Pair0094, 2);
-  BlockWrite(A0, G0096, 4);
-  BlockWrite(A0, G009A, 2);
-  BlockWrite(A0, Pair00A2, 2);
-  BlockWrite(A0, Pair00A4, 2);
-  BlockWrite(A0, Pair00A4[2], 1);
-  BlockWrite(A0, Buf0102, 2048);
-  BlockWrite(A0, Buf0902, 2304);
-  BlockWrite(A0, B54FA, 1);
-  BlockWrite(A0, Map0^, $F619);
-  BlockWrite(A0, MapTileA^, $F619);
-  BlockWrite(A0, MapTileMid^, $F619);
-  BlockWrite(A0, MapTileC^, $F619);
-  BlockWrite(A0, G5510^, $F619);
-  BlockWrite(A0, G5514^, $F619);
-  BlockWrite(A0, G5518^, $F619);
-  BlockWrite(A0, MapTile1^, $F619);
-  BlockWrite(A0, MapTile2^, $F619);
-  BlockWrite(A0, CoarseMapValues^, $3E04);
-  BlockWrite(A0, HalfMap^, $F714);
-  BlockWrite(A0, W552C, 2);
-  BlockWrite(A0, Pad552E, 1);
-  BlockWrite(A0, W5530, 4);
-  BlockWrite(A0, W5534, 2);
-  BlockWrite(A0, Pad5536, 2684);
-  BlockWrite(A0, W5FB2, 1);
-  BlockWrite(A0, W5FB4, 2);
-  BlockWrite(A0, W5FB6, 2);
-  BlockWrite(A0, W5FB8, 2);
-  BlockWrite(A0, W5FBA, 2);
-  BlockWrite(A0, W5FBC, 2);
-  BlockWrite(A0, W5FBE, 1);
-  BlockWrite(A0, P6042, 4);
-  BlockWrite(A0, P6046, 4);
-  BlockWrite(A0, P604C, 4);
-  BlockWrite(A0, P6050, 4);
-  BlockWrite(A0, B6054, 1);
-  BlockWrite(A0, W6056, 2);
-  BlockWrite(A0, Pad6058, 2);
-  BlockWrite(A0, W605A, 4);
-  BlockWrite(A0, W605E, 2);
-  BlockWrite(A0, W6062, 2);
-  BlockWrite(A0, W6064, 2);
-  BlockWrite(A0, W6066, 2);
-  BlockWrite(A0, W6068, 2);
-  BlockWrite(A0, W606A, 2);
-  BlockWrite(A0, W606C, 2);
-  BlockWrite(A0, W606E, 2);
-  BlockWrite(A0, W6070, 2);
-  BlockWrite(A0, W6072, 2);
-  BlockWrite(A0, W6074, 2);
-  BlockWrite(A0, W6076, 2);
-  BlockWrite(A0, Pad6078, 2);
-  BlockWrite(A0, W607A, 2);
-  BlockWrite(A0, W607C, 2);
-  BlockWrite(A0, W607E, 2);
-  BlockWrite(A0, B6080, 1);
-  BlockWrite(A0, B6081, 1);
-  BlockWrite(A0, Pad6082, 1);
-  BlockWrite(A0, W6084, 2);
-  BlockWrite(A0, W6086, 2);
-  BlockWrite(A0, W6088, 2);
-  BlockWrite(A0, W608A, 1);
-  BlockWrite(A0, Pad608C, 2);
-  BlockWrite(A0, W608E, 2);
-  BlockWrite(A0, G6090, 671);
-  BlockWrite(A0, Pair0056, 1);
-  BlockWrite(A0, Pair12AA[18], 2);
-  BlockWrite(A0, G12BE, 2);
-  BlockWrite(A0, Data0000_008C, 2);
-  BlockWrite(A0, G6344, 4);
-  BlockWrite(A0, P6348, 4);
-  BlockWrite(A0, G634C, 1);
-  BlockWrite(A0, W5530, 4);
-  BlockWrite(A0, W5534, 2);
-  BlockWrite(A0, W5FBA, 2);
-  BlockWrite(A0, W5FBC, 2);
-  BlockWrite(A0, G006E, 1);
-  BlockWrite(A0, Pair006E[1], 1);
-  BlockWrite(A0, Pair0070[1], 1);
-  BlockWrite(A0, Pair0070[2], 1);
+  BlockWrite(StateFile, Pair0066[1], 1);
+  BlockWrite(StateFile, G009E, 2);
+  BlockWrite(StateFile, P6330, 4);
+  BlockWrite(StateFile, P6334, 4);
+  BlockWrite(StateFile, P6338view, 4);
+  BlockWrite(StateFile, Data0000_004E[6], 1);
+  BlockWrite(StateFile, Data0000_004E[7], 1);
+  BlockWrite(StateFile, Pair0056[1], 1);
+  BlockWrite(StateFile, Pair0058, 1);
+  BlockWrite(StateFile, Pair0058[1], 1);
+  BlockWrite(StateFile, Pair005A, 1);
+  BlockWrite(StateFile, Pair005A[1], 1);
+  BlockWrite(StateFile, Pair0060[1], 1);
+  BlockWrite(StateFile, Pair0060, 1);
+  BlockWrite(StateFile, Pair005C, 1);
+  BlockWrite(StateFile, Pair005C[1], 1);
+  BlockWrite(StateFile, Pair005E, 1);
+  BlockWrite(StateFile, Pair005E[1], 1);
+  BlockWrite(StateFile, Pair0060[3], 1);
+  BlockWrite(StateFile, Pair0060[4], 1);
+  BlockWrite(StateFile, Pair0060[5], 1);
+  BlockWrite(StateFile, Pair0066, 1);
+  BlockWrite(StateFile, Pair0070[4], 8);
+  BlockWrite(StateFile, Pred7c, 1);
+  BlockWrite(StateFile, Pair0086, 1);
+  BlockWrite(StateFile, Pair0086[1], 1);
+  BlockWrite(StateFile, Pair008A, 2);
+  BlockWrite(StateFile, Pair008E, 2);
+  BlockWrite(StateFile, Pair0090, 2);
+  BlockWrite(StateFile, Pair0092, 2);
+  BlockWrite(StateFile, Pair0094, 2);
+  BlockWrite(StateFile, G0096, 4);
+  BlockWrite(StateFile, G009A, 2);
+  BlockWrite(StateFile, Pair00A2, 2);
+  BlockWrite(StateFile, Pair00A4, 2);
+  BlockWrite(StateFile, Pair00A4[2], 1);
+  BlockWrite(StateFile, Buf0102, 2048);
+  BlockWrite(StateFile, Buf0902, 2304);
+  BlockWrite(StateFile, B54FA, 1);
+  BlockWrite(StateFile, Map0^, $F619);
+  BlockWrite(StateFile, MapTileA^, $F619);
+  BlockWrite(StateFile, MapTileMid^, $F619);
+  BlockWrite(StateFile, MapTileC^, $F619);
+  BlockWrite(StateFile, G5510^, $F619);
+  BlockWrite(StateFile, G5514^, $F619);
+  BlockWrite(StateFile, G5518^, $F619);
+  BlockWrite(StateFile, MapTile1^, $F619);
+  BlockWrite(StateFile, MapTile2^, $F619);
+  BlockWrite(StateFile, CoarseMapValues^, $3E04);
+  BlockWrite(StateFile, HalfMap^, $F714);
+  BlockWrite(StateFile, W552C, 2);
+  BlockWrite(StateFile, Pad552E, 1);
+  BlockWrite(StateFile, W5530, 4);
+  BlockWrite(StateFile, W5534, 2);
+  BlockWrite(StateFile, Pad5536, 2684);
+  BlockWrite(StateFile, W5FB2, 1);
+  BlockWrite(StateFile, W5FB4, 2);
+  BlockWrite(StateFile, W5FB6, 2);
+  BlockWrite(StateFile, W5FB8, 2);
+  BlockWrite(StateFile, W5FBA, 2);
+  BlockWrite(StateFile, W5FBC, 2);
+  BlockWrite(StateFile, W5FBE, 1);
+  BlockWrite(StateFile, P6042, 4);
+  BlockWrite(StateFile, P6046, 4);
+  BlockWrite(StateFile, P604C, 4);
+  BlockWrite(StateFile, P6050, 4);
+  BlockWrite(StateFile, B6054, 1);
+  BlockWrite(StateFile, W6056, 2);
+  BlockWrite(StateFile, Pad6058, 2);
+  BlockWrite(StateFile, W605A, 4);
+  BlockWrite(StateFile, W605E, 2);
+  BlockWrite(StateFile, W6062, 2);
+  BlockWrite(StateFile, W6064, 2);
+  BlockWrite(StateFile, W6066, 2);
+  BlockWrite(StateFile, W6068, 2);
+  BlockWrite(StateFile, W606A, 2);
+  BlockWrite(StateFile, W606C, 2);
+  BlockWrite(StateFile, W606E, 2);
+  BlockWrite(StateFile, W6070, 2);
+  BlockWrite(StateFile, W6072, 2);
+  BlockWrite(StateFile, W6074, 2);
+  BlockWrite(StateFile, W6076, 2);
+  BlockWrite(StateFile, Pad6078, 2);
+  BlockWrite(StateFile, W607A, 2);
+  BlockWrite(StateFile, W607C, 2);
+  BlockWrite(StateFile, W607E, 2);
+  BlockWrite(StateFile, B6080, 1);
+  BlockWrite(StateFile, B6081, 1);
+  BlockWrite(StateFile, Pad6082, 1);
+  BlockWrite(StateFile, W6084, 2);
+  BlockWrite(StateFile, W6086, 2);
+  BlockWrite(StateFile, W6088, 2);
+  BlockWrite(StateFile, W608A, 1);
+  BlockWrite(StateFile, Pad608C, 2);
+  BlockWrite(StateFile, W608E, 2);
+  BlockWrite(StateFile, G6090, 671);
+  BlockWrite(StateFile, Pair0056, 1);
+  BlockWrite(StateFile, Pair12AA[18], 2);
+  BlockWrite(StateFile, G12BE, 2);
+  BlockWrite(StateFile, Data0000_008C, 2);
+  BlockWrite(StateFile, G6344, 4);
+  BlockWrite(StateFile, P6348, 4);
+  BlockWrite(StateFile, G634C, 1);
+  BlockWrite(StateFile, W5530, 4);
+  BlockWrite(StateFile, W5534, 2);
+  BlockWrite(StateFile, W5FBA, 2);
+  BlockWrite(StateFile, W5FBC, 2);
+  BlockWrite(StateFile, G006E, 1);
+  BlockWrite(StateFile, Pair006E[1], 1);
+  BlockWrite(StateFile, Pair0070[1], 1);
+  BlockWrite(StateFile, Pair0070[2], 1);
  {$I+}
 end;""",
             'Native save-state serializer: I/O checking disabled as in the reference, 2364 bytes and 111 BlockWrite calls to SYSTEM 33:0CBE. Buffer order, widths, pointer loads and nil result argument follow the native sites; initialized operands remain at their native offsets, BSS operands use current linked owners.',
         ),
         (
-            'procedure Proc0_0C6A(var A0:file);',
-            """procedure Proc0_0C6A(var A0:file);
+            'procedure ReadCoreGameState(var StateFile:file);',
+            """procedure ReadCoreGameState(var StateFile:file);
 begin
  {$I-}
- BlockRead(A0,DataVal.D0054[$13],1);
- BlockRead(A0,DataVal.D009E,2);
- BlockRead(A0,MAP.P6330,4);
- BlockRead(A0,MAP.P6334,4);
- BlockRead(A0,MAP.L6338,4);
- BlockRead(A0,DataVal.D0054[$0],1);
- BlockRead(A0,DataVal.D0054[$1],1);
- BlockRead(A0,DataVal.D0054[$3],1);
- BlockRead(A0,DataVal.D0054[$4],1);
- BlockRead(A0,DataVal.D0054[$5],1);
- BlockRead(A0,DataVal.D0054[$6],1);
- BlockRead(A0,DataVal.D0054[$7],1);
- BlockRead(A0,DataVal.D0054[$D],1);
- BlockRead(A0,DataVal.D0054[$C],1);
- BlockRead(A0,DataVal.D0054[$8],1);
- BlockRead(A0,DataVal.D0054[$9],1);
- BlockRead(A0,DataVal.D0054[$A],1);
- BlockRead(A0,DataVal.D0054[$B],1);
- BlockRead(A0,DataVal.D0054[$F],1);
- BlockRead(A0,DataVal.D0054[$10],1);
- BlockRead(A0,DataVal.D0054[$11],1);
- BlockRead(A0,DataVal.D0054[$12],1);
- BlockRead(A0,DataVal.D0074,8);
- BlockRead(A0,DataVal.D007C,1);
- BlockRead(A0,DataVal.D0086[0],1);
- BlockRead(A0,DataVal.D0086[1],1);
- BlockRead(A0,DataVal.D008A,2);
- BlockRead(A0,DataVal.D008E,2);
- BlockRead(A0,DataVal.D0090,2);
- BlockRead(A0,DataVal.D0092,2);
- BlockRead(A0,DataVal.D0094,2);
- BlockRead(A0,DataVal.D0096,4);
- BlockRead(A0,DataVal.D009A,2);
- BlockRead(A0,DataVal.D00A2,2);
- BlockRead(A0,DataVal.D00A4[0],2);
- BlockRead(A0,DataVal.D00A4[2],1);
- BlockRead(A0,DataVal.D0102,2048);
- BlockRead(A0,DataVal.D0902,2304);
- BlockRead(A0,MAP.B54FA,1);
- BlockRead(A0,MAP.Map0^,63001);
- BlockRead(A0,MAP.MapTileA^,63001);
- BlockRead(A0,MAP.MapTileMid^,63001);
- BlockRead(A0,MAP.MapTileC^,63001);
- BlockRead(A0,MAP.G5510^,63001);
- BlockRead(A0,MAP.G5514^,63001);
- BlockRead(A0,MAP.G5518^,63001);
- BlockRead(A0,MAP.MapTile1^,63001);
- BlockRead(A0,MAP.MapTile2^,63001);
- BlockRead(A0,MAP.CoarseMapValues^,15876);
- BlockRead(A0,MAP.HalfMap^,63252);
- BlockRead(A0,MAP.W552C,2);
- BlockRead(A0,MAP.Pad552E,1);
- BlockRead(A0,MAP.W5530,4);
- BlockRead(A0,MAP.W5534,2);
- BlockRead(A0,MAP.Pad5536,2684);
- BlockRead(A0,MAP.W5FB2,1);
- BlockRead(A0,MAP.W5FB4,2);
- BlockRead(A0,MAP.W5FB6,2);
- BlockRead(A0,MAP.W5FB8,2);
- BlockRead(A0,MAP.W5FBA,2);
- BlockRead(A0,MAP.W5FBC,2);
- BlockRead(A0,MAP.W5FBE,1);
- BlockRead(A0,MAP.P6042,4);
- BlockRead(A0,MAP.P6046,4);
- BlockRead(A0,MAP.P604C,4);
- BlockRead(A0,MAP.P6050,4);
- BlockRead(A0,MAP.B6054,1);
- BlockRead(A0,MAP.W6056,2);
- BlockRead(A0,MAP.Pad6058,2);
- BlockRead(A0,MAP.W605A,4);
- BlockRead(A0,MAP.W605E,2);
- BlockRead(A0,MAP.W6062,2);
- BlockRead(A0,MAP.W6064,2);
- BlockRead(A0,MAP.W6066,2);
- BlockRead(A0,MAP.W6068,2);
- BlockRead(A0,MAP.W606A,2);
- BlockRead(A0,MAP.W606C,2);
- BlockRead(A0,MAP.W606E,2);
- BlockRead(A0,MAP.W6070,2);
- BlockRead(A0,MAP.W6072,2);
- BlockRead(A0,MAP.W6074,2);
- BlockRead(A0,MAP.W6076,2);
- BlockRead(A0,MAP.Pad6078,2);
- BlockRead(A0,MAP.W607A,2);
- BlockRead(A0,MAP.W607C,2);
- BlockRead(A0,MAP.W607E,2);
- BlockRead(A0,MAP.B6080,1);
- BlockRead(A0,MAP.B6081,1);
- BlockRead(A0,MAP.Pad6082,1);
- BlockRead(A0,MAP.W6084,2);
- BlockRead(A0,MAP.W6086,2);
- BlockRead(A0,MAP.W6088,2);
- BlockRead(A0,MAP.W608A,1);
- BlockRead(A0,MAP.Pad608C,2);
- BlockRead(A0,MAP.W608E,2);
- BlockRead(A0,MAP.G6090,671);
- BlockRead(A0,DataVal.D0054[$2],1);
- BlockRead(A0,DataVal.D12BC,2);
- BlockRead(A0,DataVal.D12BE,2);
- BlockRead(A0,DataVal.D008C,2);
- BlockRead(A0,MAP.G6344,4);
- BlockRead(A0,MAP.P6348,4);
- BlockRead(A0,MAP.G634C,1);
- BlockRead(A0,MAP.W5530,4);
- BlockRead(A0,MAP.W5534,2);
- BlockRead(A0,MAP.W5FBA,2);
- BlockRead(A0,MAP.W5FBC,2);
- BlockRead(A0,DataVal.D0054[$1A],1);
- BlockRead(A0,DataVal.D0054[$1B],1);
- BlockRead(A0,DataVal.D0054[$1D],1);
- BlockRead(A0,DataVal.D0054[$1E],1);
+ BlockRead(StateFile,DataVal.D0054[$13],1);
+ BlockRead(StateFile,DataVal.D009E,2);
+ BlockRead(StateFile,MAP.P6330,4);
+ BlockRead(StateFile,MAP.P6334,4);
+ BlockRead(StateFile,MAP.L6338,4);
+ BlockRead(StateFile,DataVal.D0054[$0],1);
+ BlockRead(StateFile,DataVal.D0054[$1],1);
+ BlockRead(StateFile,DataVal.D0054[$3],1);
+ BlockRead(StateFile,DataVal.D0054[$4],1);
+ BlockRead(StateFile,DataVal.D0054[$5],1);
+ BlockRead(StateFile,DataVal.D0054[$6],1);
+ BlockRead(StateFile,DataVal.D0054[$7],1);
+ BlockRead(StateFile,DataVal.D0054[$D],1);
+ BlockRead(StateFile,DataVal.D0054[$C],1);
+ BlockRead(StateFile,DataVal.D0054[$8],1);
+ BlockRead(StateFile,DataVal.D0054[$9],1);
+ BlockRead(StateFile,DataVal.D0054[$A],1);
+ BlockRead(StateFile,DataVal.D0054[$B],1);
+ BlockRead(StateFile,DataVal.D0054[$F],1);
+ BlockRead(StateFile,DataVal.D0054[$10],1);
+ BlockRead(StateFile,DataVal.D0054[$11],1);
+ BlockRead(StateFile,DataVal.D0054[$12],1);
+ BlockRead(StateFile,DataVal.D0074,8);
+ BlockRead(StateFile,DataVal.D007C,1);
+ BlockRead(StateFile,DataVal.D0086[0],1);
+ BlockRead(StateFile,DataVal.D0086[1],1);
+ BlockRead(StateFile,DataVal.D008A,2);
+ BlockRead(StateFile,DataVal.D008E,2);
+ BlockRead(StateFile,DataVal.D0090,2);
+ BlockRead(StateFile,DataVal.D0092,2);
+ BlockRead(StateFile,DataVal.D0094,2);
+ BlockRead(StateFile,DataVal.D0096,4);
+ BlockRead(StateFile,DataVal.D009A,2);
+ BlockRead(StateFile,DataVal.D00A2,2);
+ BlockRead(StateFile,DataVal.D00A4[0],2);
+ BlockRead(StateFile,DataVal.D00A4[2],1);
+ BlockRead(StateFile,DataVal.D0102,2048);
+ BlockRead(StateFile,DataVal.D0902,2304);
+ BlockRead(StateFile,MAP.B54FA,1);
+ BlockRead(StateFile,MAP.Map0^,63001);
+ BlockRead(StateFile,MAP.MapTileA^,63001);
+ BlockRead(StateFile,MAP.MapTileMid^,63001);
+ BlockRead(StateFile,MAP.MapTileC^,63001);
+ BlockRead(StateFile,MAP.G5510^,63001);
+ BlockRead(StateFile,MAP.G5514^,63001);
+ BlockRead(StateFile,MAP.G5518^,63001);
+ BlockRead(StateFile,MAP.MapTile1^,63001);
+ BlockRead(StateFile,MAP.MapTile2^,63001);
+ BlockRead(StateFile,MAP.CoarseMapValues^,15876);
+ BlockRead(StateFile,MAP.HalfMap^,63252);
+ BlockRead(StateFile,MAP.W552C,2);
+ BlockRead(StateFile,MAP.Pad552E,1);
+ BlockRead(StateFile,MAP.W5530,4);
+ BlockRead(StateFile,MAP.W5534,2);
+ BlockRead(StateFile,MAP.Pad5536,2684);
+ BlockRead(StateFile,MAP.W5FB2,1);
+ BlockRead(StateFile,MAP.W5FB4,2);
+ BlockRead(StateFile,MAP.W5FB6,2);
+ BlockRead(StateFile,MAP.W5FB8,2);
+ BlockRead(StateFile,MAP.W5FBA,2);
+ BlockRead(StateFile,MAP.W5FBC,2);
+ BlockRead(StateFile,MAP.W5FBE,1);
+ BlockRead(StateFile,MAP.P6042,4);
+ BlockRead(StateFile,MAP.P6046,4);
+ BlockRead(StateFile,MAP.P604C,4);
+ BlockRead(StateFile,MAP.P6050,4);
+ BlockRead(StateFile,MAP.B6054,1);
+ BlockRead(StateFile,MAP.W6056,2);
+ BlockRead(StateFile,MAP.Pad6058,2);
+ BlockRead(StateFile,MAP.W605A,4);
+ BlockRead(StateFile,MAP.W605E,2);
+ BlockRead(StateFile,MAP.W6062,2);
+ BlockRead(StateFile,MAP.W6064,2);
+ BlockRead(StateFile,MAP.W6066,2);
+ BlockRead(StateFile,MAP.W6068,2);
+ BlockRead(StateFile,MAP.W606A,2);
+ BlockRead(StateFile,MAP.W606C,2);
+ BlockRead(StateFile,MAP.W606E,2);
+ BlockRead(StateFile,MAP.W6070,2);
+ BlockRead(StateFile,MAP.W6072,2);
+ BlockRead(StateFile,MAP.W6074,2);
+ BlockRead(StateFile,MAP.W6076,2);
+ BlockRead(StateFile,MAP.Pad6078,2);
+ BlockRead(StateFile,MAP.W607A,2);
+ BlockRead(StateFile,MAP.W607C,2);
+ BlockRead(StateFile,MAP.W607E,2);
+ BlockRead(StateFile,MAP.B6080,1);
+ BlockRead(StateFile,MAP.B6081,1);
+ BlockRead(StateFile,MAP.Pad6082,1);
+ BlockRead(StateFile,MAP.W6084,2);
+ BlockRead(StateFile,MAP.W6086,2);
+ BlockRead(StateFile,MAP.W6088,2);
+ BlockRead(StateFile,MAP.W608A,1);
+ BlockRead(StateFile,MAP.Pad608C,2);
+ BlockRead(StateFile,MAP.W608E,2);
+ BlockRead(StateFile,MAP.G6090,671);
+ BlockRead(StateFile,DataVal.D0054[$2],1);
+ BlockRead(StateFile,DataVal.D12BC,2);
+ BlockRead(StateFile,DataVal.D12BE,2);
+ BlockRead(StateFile,DataVal.D008C,2);
+ BlockRead(StateFile,MAP.G6344,4);
+ BlockRead(StateFile,MAP.P6348,4);
+ BlockRead(StateFile,MAP.G634C,1);
+ BlockRead(StateFile,MAP.W5530,4);
+ BlockRead(StateFile,MAP.W5534,2);
+ BlockRead(StateFile,MAP.W5FBA,2);
+ BlockRead(StateFile,MAP.W5FBC,2);
+ BlockRead(StateFile,DataVal.D0054[$1A],1);
+ BlockRead(StateFile,DataVal.D0054[$1B],1);
+ BlockRead(StateFile,DataVal.D0054[$1D],1);
+ BlockRead(StateFile,DataVal.D0054[$1E],1);
  {$I+}
 end;""",
             'shape only: 1225 instructions, 111 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
-        ('procedure Proc0_17BC;', "procedure Proc0_17BC;\ntype PWord2=^Word;\n TPath2=string[144];PPath2=^TPath2;\n TCDPaths2=array[0..2]of TPath2;PCDPaths2=^TCDPaths2;\nconst\n MsgMissing='Bitte starten Sie zun'#228'chst SETUP.EXE von der HOLIDAY ISLAND CD.';\n MsgFiles='Bitte legen Sie die HOLIDAY ISLAND CD in das CD-Rom Laufwerk und starten Sie HOLIDAY ISLAND neu.';\nvar F:Text;S:string;\nbegin\n if not FileExists('setup.dat')then\n begin\n  THintergrund(MAP.P6456).Timer1.Enabled:=False;\n  if MessageDlg(MsgMissing,mtInformation,[mbOK],0)=mrOK then Halt(0) else Halt(0);\n end;\n {$I-}\n AssignFile(F,'setup.dat');\n Reset(F);\n ReadLn(F,S);\n PPath2(@MAP.Pad4D50)^:=S;\n PPath2(@MAP.G4DE2)^:=PPath2(@MAP.Pad4D50)^+'Data\\';\n PPath2(@MAP.AuktionTxt)^:=PPath2(@MAP.Pad4D50)^+'Texte\\';\n PPath2(@MAP.TileAnchorA[$2C])^:='Maps\\';\n PPath2(@MAP.TileAnchorA[$BE])^:=PPath2(@MAP.Pad4D50)^+'Szenario\\';\n PPath2(@MAP.TileAnchorA[$150])^:='Sound\\';\n PPath2(@MAP.Pad4E8C[$7A])^:='Musik\\';\n ReadLn(F,S);\n if S='0' then\n begin\n  PCDPaths2(@MAP.TileAnchorA[$274])^[0]:='spradeu1\\';\n  PCDPaths2(@MAP.TileAnchorA[$274])^[1]:='spradeu2\\';\n  PCDPaths2(@MAP.TileAnchorA[$274])^[2]:='spradeu3\\';\n end\n else\n begin\n  PCDPaths2(@MAP.TileAnchorA[$274])^[0]:=PPath2(@MAP.Pad4D50)^+'spradeu1\\';\n  PCDPaths2(@MAP.TileAnchorA[$274])^[1]:=PPath2(@MAP.Pad4D50)^+'spradeu2\\';\n  PCDPaths2(@MAP.TileAnchorA[$274])^[2]:=PPath2(@MAP.Pad4D50)^+'spradeu3\\';\n end;\n ReadLn(F,S);\n if S='0' then PPath2(@MAP.G4F98)^:='Grafik\\'\n else PPath2(@MAP.G4F98)^:=PPath2(@MAP.Pad4D50)^+'Grafik\\';\n ReadLn(F,S);\n if S='L' then PPath2(@MAP.Pad4F9C[$8E])^:=PPath2(@MAP.Pad4D50)^+'Filmlo\\'\n else PPath2(@MAP.Pad4F9C[$8E])^:=PPath2(@MAP.Pad4D50)^+'Filmhi\\';\n ReadLn(F,S);\n DataVal.D0062:=Ord(S<>'N');\n MAP.Pad54DC[0]:=0;\n if DataVal.D0062<>0 then\n  if S='L' then\n  begin\n   PPath2(@MAP.TileAnchorA[$150])^:='SoundLo\\';\n   MAP.Pad54DC[0]:=1;\n  end;\n CloseFile(F);\n {$I+}\n if not(\n  FileExists(PPath2(@MAP.G4DE2)^+'Modatyp.dat') and\n  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'abende.avi') and\n  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'abgeld.avi') and\n  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'abking.avi') and\n  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'ableute.avi') and\n  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'abluxus.avi') and\n  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'aboeko.avi') and\n  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'abpleite.avi') and\n  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'absurfer.avi') and\n  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'haitauch.avi') and\n  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'miss.avi') and\n  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'oel.avi') and\n  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'piranhas.avi') and\n  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'pleite.avi') and\n  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'ratten.avi') and\n  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'saufbier.avi') and\n  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'spreng.avi') and\n  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'stink.avi') and\n  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'surfwm.avi') and\n  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'tennis.avi') and\n  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'tuschel.avi') and\n  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'abrente.avi'))then\n begin\n  THintergrund(MAP.P6456).Timer1.Enabled:=False;\n  if MessageDlg(MsgFiles,mtInformation,[mbOK],0)=mrOK then Halt(0) else Halt(0);\n end;\n PWord2(@MAP.Pad6058)^:=0;\nend;", 'recovered setup validation; measured against the complete native body'),
+        ('procedure LoadAndValidateInstallationPaths;', "procedure LoadAndValidateInstallationPaths;\ntype PWord2=^Word;\n TInstallationPath=string[144];PInstallationPath=^TInstallationPath;\n TSpeechDirectoryPaths=array[0..2]of TInstallationPath;PSpeechDirectoryPaths=^TSpeechDirectoryPaths;\nconst\n MissingSetupMessage='Bitte starten Sie zun'#228'chst SETUP.EXE von der HOLIDAY ISLAND CD.';\n MissingMediaMessage='Bitte legen Sie die HOLIDAY ISLAND CD in das CD-Rom Laufwerk und starten Sie HOLIDAY ISLAND neu.';\nvar SetupFile:Text;SetupLine:string;\nbegin\n if not FileExists('setup.dat')then\n begin\n  THintergrund(MAP.P6456).Timer1.Enabled:=False;\n  if MessageDlg(MissingSetupMessage,mtInformation,[mbOK],0)=mrOK then Halt(0) else Halt(0);\n end;\n {$I-}\n AssignFile(SetupFile,'setup.dat');\n Reset(SetupFile);\n ReadLn(SetupFile,SetupLine);\n PInstallationPath(@MAP.Pad4D50)^:=SetupLine;\n PInstallationPath(@MAP.G4DE2)^:=PInstallationPath(@MAP.Pad4D50)^+'Data\\';\n PInstallationPath(@MAP.AuktionTxt)^:=PInstallationPath(@MAP.Pad4D50)^+'Texte\\';\n PInstallationPath(@MAP.TileAnchorA[$2C])^:='Maps\\';\n PInstallationPath(@MAP.TileAnchorA[$BE])^:=PInstallationPath(@MAP.Pad4D50)^+'Szenario\\';\n PInstallationPath(@MAP.TileAnchorA[$150])^:='Sound\\';\n PInstallationPath(@MAP.Pad4E8C[$7A])^:='Musik\\';\n ReadLn(SetupFile,SetupLine);\n if SetupLine='0' then\n begin\n  PSpeechDirectoryPaths(@MAP.TileAnchorA[$274])^[0]:='spradeu1\\';\n  PSpeechDirectoryPaths(@MAP.TileAnchorA[$274])^[1]:='spradeu2\\';\n  PSpeechDirectoryPaths(@MAP.TileAnchorA[$274])^[2]:='spradeu3\\';\n end\n else\n begin\n  PSpeechDirectoryPaths(@MAP.TileAnchorA[$274])^[0]:=PInstallationPath(@MAP.Pad4D50)^+'spradeu1\\';\n  PSpeechDirectoryPaths(@MAP.TileAnchorA[$274])^[1]:=PInstallationPath(@MAP.Pad4D50)^+'spradeu2\\';\n  PSpeechDirectoryPaths(@MAP.TileAnchorA[$274])^[2]:=PInstallationPath(@MAP.Pad4D50)^+'spradeu3\\';\n end;\n ReadLn(SetupFile,SetupLine);\n if SetupLine='0' then PInstallationPath(@MAP.G4F98)^:='Grafik\\'\n else PInstallationPath(@MAP.G4F98)^:=PInstallationPath(@MAP.Pad4D50)^+'Grafik\\';\n ReadLn(SetupFile,SetupLine);\n if SetupLine='L' then PInstallationPath(@MAP.Pad4F9C[$8E])^:=PInstallationPath(@MAP.Pad4D50)^+'Filmlo\\'\n else PInstallationPath(@MAP.Pad4F9C[$8E])^:=PInstallationPath(@MAP.Pad4D50)^+'Filmhi\\';\n ReadLn(SetupFile,SetupLine);\n DataVal.D0062:=Ord(SetupLine<>'N');\n MAP.Pad54DC[0]:=0;\n if DataVal.D0062<>0 then\n  if SetupLine='L' then\n  begin\n   PInstallationPath(@MAP.TileAnchorA[$150])^:='SoundLo\\';\n   MAP.Pad54DC[0]:=1;\n  end;\n CloseFile(SetupFile);\n {$I+}\n if not(\n  FileExists(PInstallationPath(@MAP.G4DE2)^+'Modatyp.dat') and\n  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'abende.avi') and\n  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'abgeld.avi') and\n  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'abking.avi') and\n  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'ableute.avi') and\n  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'abluxus.avi') and\n  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'aboeko.avi') and\n  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'abpleite.avi') and\n  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'absurfer.avi') and\n  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'haitauch.avi') and\n  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'miss.avi') and\n  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'oel.avi') and\n  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'piranhas.avi') and\n  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'pleite.avi') and\n  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'ratten.avi') and\n  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'saufbier.avi') and\n  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'spreng.avi') and\n  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'stink.avi') and\n  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'surfwm.avi') and\n  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'tennis.avi') and\n  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'tuschel.avi') and\n  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'abrente.avi'))then\n begin\n  THintergrund(MAP.P6456).Timer1.Enabled:=False;\n  if MessageDlg(MissingMediaMessage,mtInformation,[mbOK],0)=mrOK then Halt(0) else Halt(0);\n end;\n PWord2(@MAP.Pad6058)^:=0;\nend;", 'recovered setup validation; measured against the complete native body'),
         (
             'procedure Proc0_1E9B;',
             """procedure Proc0_1E9B;
@@ -816,8 +816,8 @@ end;""",
             'shape only: 4 instructions, 0 call(s)',
         ),
         (
-            'procedure Proc0_1EA0;',
-            """procedure Proc0_1EA0;
+            'procedure InitializeGameOptions;',
+            """procedure InitializeGameOptions;
 type
   PLong11 = ^LongInt;
 begin
@@ -7043,7 +7043,7 @@ end;
             'procedure Proc9_2A05;',
             """procedure Proc9_2A05;
 begin
-  STATEIO.Proc0_1EA0;
+  STATEIO.InitializeGameOptions;
   DATEN.Proc2_0F96;
   ANIM.Proc17_0002;
 end;""",
@@ -7051,12 +7051,12 @@ end;""",
         ),
         (
             'procedure Proc9_2A19(FileName: string);',
-            'procedure Proc9_2A19(FileName: string);\n{$I-}\ntype\n  PStateFile9 = ^TState4;\nvar\n  F: file;\n  Header: array[0..255] of Byte;\nbegin\n  Assign(F, FileName);\n  Reset(F, 1);\n  BlockRead(F, Header, 6);\n  STATEIO.Proc0_0C6A(F);\n  SCHLUSS.ReadRegionState(F);\n  DATEN.Proc2_0D4C(F);\n  ABRECHNE.Proc1_539F(F);\n  ANIM.Proc17_8A07(F);\n  AUKTION.Proc5_2506(F);\n  BAUMENU.Proc3_34A0(F, BAUMENU.TBuildHit3(MAP.P6516^));\n  SABOTAGE.ReadStateHook(F);\n  DATEN.Proc2_2FEA(F);\n  BAUEN.ReadBuildState(F);\n  DARSTELL.Proc10_313A(F);\n  DATMENU.ReadStateHook(F);\n  DATEN.Proc2_3E8A(F);\n  GELDMENU.ReadFinanceWindowState(F, GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);\n  GFX.ReadGameCalendar(F);\n  BAUMENU.Proc3_3E46(F);\n  BAUMENU.ReadStateHook(F);\n  MONITOR.Proc9_25EA(F);\n  BACKGROU.ReadStateHook(F);\n  SCHIRM.ReadMainWindowState(F, PStateFile9(MAP.P6532)^);\n  SOUND.ReadStateHook(F);\n  SEG15.Proc15_34AD(@F);\n  UBERMENU.Proc16_3C6D(F);\n  ENDE.ReadStateHook(F);\n  UEMAP2.ReadOverviewWindowState(F, UEMAP2.TOver23(MAP.G723A^));\n  SOUND.Proc20_23C9(F);\n  Close(F);\nend;\n{$I+}',
+            'procedure Proc9_2A19(FileName: string);\n{$I-}\ntype\n  PStateFile9 = ^TState4;\nvar\n  F: file;\n  Header: array[0..255] of Byte;\nbegin\n  Assign(F, FileName);\n  Reset(F, 1);\n  BlockRead(F, Header, 6);\n  STATEIO.ReadCoreGameState(F);\n  SCHLUSS.ReadRegionState(F);\n  DATEN.Proc2_0D4C(F);\n  ABRECHNE.Proc1_539F(F);\n  ANIM.ReadAnimationState(F);\n  AUKTION.Proc5_2506(F);\n  BAUMENU.Proc3_34A0(F, BAUMENU.TBuildHit3(MAP.P6516^));\n  SABOTAGE.ReadStateHook(F);\n  DATEN.Proc2_2FEA(F);\n  BAUEN.ReadBuildState(F);\n  DARSTELL.Proc10_313A(F);\n  DATMENU.ReadStateHook(F);\n  DATEN.Proc2_3E8A(F);\n  GELDMENU.ReadFinanceWindowState(F, GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);\n  GFX.ReadGameCalendar(F);\n  BAUMENU.Proc3_3E46(F);\n  BAUMENU.ReadStateHook(F);\n  MONITOR.Proc9_25EA(F);\n  BACKGROU.ReadStateHook(F);\n  SCHIRM.ReadMainWindowState(F, PStateFile9(MAP.P6532)^);\n  SOUND.ReadStateHook(F);\n  SEG15.Proc15_34AD(@F);\n  UBERMENU.Proc16_3C6D(F);\n  ENDE.ReadStateHook(F);\n  UEMAP2.ReadOverviewWindowState(F, UEMAP2.TOver23(MAP.G723A^));\n  SOUND.ReadSoundEventState(F);\n  Close(F);\nend;\n{$I+}',
             'shape only: 158 instructions, 30 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
         (
             'procedure Proc9_2BAE(FileName: string);',
-            'procedure Proc9_2BAE(FileName: string);\n{$I-}\ntype\n  PStateFile9 = ^TState4;\nvar\n  F: file;\nbegin\n  Assign(F, FileName);\n  Rewrite(F, 1);\n  BlockWrite(F, DataVal.Data0000_004E[0], 6);\n  STATEIO.Proc0_032E(F);\n  SCHLUSS.WriteRegionState(F);\n  DATEN.Proc2_0B02(F);\n  ABRECHNE.Proc1_54C0(F);\n  ANIM.Proc17_8950(F);\n  AUKTION.Proc5_25F4(F);\n  BAUMENU.Proc3_3350(F, BAUMENU.TBuildHit3(MAP.P6516^));\n  SABOTAGE.WriteStateHook(F);\n  DATEN.Proc2_2FCE(F);\n  BAUEN.WriteBuildState(F);\n  DARSTELL.Proc10_2EAA(F);\n  DATMENU.WriteStateHook(F);\n  Close(F);\n  Reset(F, 1);\n  Seek(F, FileSize(F));\n  DATEN.Proc2_3EE7(F);\n  GELDMENU.WriteFinanceWindowState(F, GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);\n  GFX.WriteGameCalendar(F);\n  BAUMENU.Proc3_3DD6(F);\n  BAUMENU.WriteStateHook(F);\n  MONITOR.Proc9_2524(F);\n  BACKGROU.WriteStateHook(F);\n  SCHIRM.WriteMainWindowState(F, PStateFile9(MAP.P6532)^);\n  SOUND.WriteStateHook(F);\n  SEG15.Proc15_33E5(@F);\n  UBERMENU.Proc16_3C3C(F);\n  ENDE.WriteStateHook(F);\n  UEMAP2.WriteOverviewWindowState(F, POver23(MAP.G723A)^);\n  SOUND.Proc20_232F(F);\n  Close(F);\nend;\n{$I+}',
+            'procedure Proc9_2BAE(FileName: string);\n{$I-}\ntype\n  PStateFile9 = ^TState4;\nvar\n  F: file;\nbegin\n  Assign(F, FileName);\n  Rewrite(F, 1);\n  BlockWrite(F, DataVal.Data0000_004E[0], 6);\n  STATEIO.WriteCoreGameState(F);\n  SCHLUSS.WriteRegionState(F);\n  DATEN.Proc2_0B02(F);\n  ABRECHNE.Proc1_54C0(F);\n  ANIM.WriteAnimationState(F);\n  AUKTION.Proc5_25F4(F);\n  BAUMENU.Proc3_3350(F, BAUMENU.TBuildHit3(MAP.P6516^));\n  SABOTAGE.WriteStateHook(F);\n  DATEN.Proc2_2FCE(F);\n  BAUEN.WriteBuildState(F);\n  DARSTELL.Proc10_2EAA(F);\n  DATMENU.WriteStateHook(F);\n  Close(F);\n  Reset(F, 1);\n  Seek(F, FileSize(F));\n  DATEN.Proc2_3EE7(F);\n  GELDMENU.WriteFinanceWindowState(F, GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);\n  GFX.WriteGameCalendar(F);\n  BAUMENU.Proc3_3DD6(F);\n  BAUMENU.WriteStateHook(F);\n  MONITOR.Proc9_2524(F);\n  BACKGROU.WriteStateHook(F);\n  SCHIRM.WriteMainWindowState(F, PStateFile9(MAP.P6532)^);\n  SOUND.WriteStateHook(F);\n  SEG15.Proc15_33E5(@F);\n  UBERMENU.Proc16_3C3C(F);\n  ENDE.WriteStateHook(F);\n  UEMAP2.WriteOverviewWindowState(F, POver23(MAP.G723A)^);\n  SOUND.WriteSoundEventState(F);\n  Close(F);\nend;\n{$I+}',
             'shape only: 177 instructions, 34 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
         (
@@ -7077,7 +7077,7 @@ begin
   Assign(F, FileName);
   Rewrite(F, 1);
   BlockWrite(F, Headers.BeforeMap, SizeOf(TMapHeader9));
-  STATEIO.Proc0_0243(F);
+  STATEIO.WriteTerrainSnapshot(F);
   BlockWrite(F, Headers.AfterMap, SizeOf(TMapHeader9));
   Close(F);
 end;
@@ -8736,7 +8736,7 @@ type
 begin
   PLong12(@Pair0096)^ := 100 - Value;
 end;""",
-            'hand-written: shape F1 1.00 11/11 retf4 20/30 prefix per byte_match probe t1, DataVal.Pair0096 long view per Proc0_1EA0 PLong11 precedent, receiver LongInt at +0x2C carved from TRecP.P24, zero raw-exact claim',
+            'hand-written: shape F1 1.00 11/11 retf4 20/30 prefix per byte_match probe t1, DataVal.Pair0096 long view per InitializeGameOptions PLong11 precedent, receiver LongInt at +0x2C carved from TRecP.P24, zero raw-exact claim',
         ),
         (
             'procedure TOptionsDifficultyLinkedToggle.Activate;',
@@ -11430,8 +11430,8 @@ begin
 end;""",
             'shape only: 40 instructions, 9 call(s), absolute address means it is not expressible',
         ),
-        ('procedure Proc17_8950(var A0: file);', '{$I-}\nprocedure Proc17_8950(var A0: file);\ntype PPointerSerial17 = ^Pointer;\nvar ControlData: TControlData17 absolute DataVal.Data3C00;\nbegin\n  BlockWrite(A0, ControlData.Deltas, 20);\n  BlockWrite(A0, Slots^, $FA28);\n  BlockWrite(A0, Table^, $1D60);\n  BlockWrite(A0, PPointerSerial17(@Pad717E[0])^^, $194);\n  BlockWrite(A0, G6FE2^, $BA0);\n  BlockWrite(A0, HighMark17, 2);\n  BlockWrite(A0, G6FEE, 2);\n  BlockWrite(A0, G6FF0, 2);\nend;\n{$I+}', 'hand-written: eight native binary serialization blocks over logical3C2E directions and existing heap/counter owners; filevar4, optional result nil, retf4; operand measurement recorded separately'),
-        ('procedure Proc17_8A07(var A0: file);', '{$I-}\nprocedure Proc17_8A07(var A0: file);\ntype PPointerSerial17 = ^Pointer;\nvar ControlData: TControlData17 absolute DataVal.Data3C00;\nbegin\n  BlockRead(A0, ControlData.Deltas, 20);\n  BlockRead(A0, Slots^, $FA28);\n  BlockRead(A0, Table^, $1D60);\n  BlockRead(A0, PPointerSerial17(@Pad717E[0])^^, $194);\n  BlockRead(A0, G6FE2^, $BA0);\n  BlockRead(A0, HighMark17, 2);\n  BlockRead(A0, G6FEE, 2);\n  BlockRead(A0, G6FF0, 2);\nend;\n{$I+}', 'hand-written: eight native binary serialization blocks over logical3C2E directions and existing heap/counter owners; filevar4, optional result nil, retf4; operand measurement recorded separately'),
+        ('procedure WriteAnimationState(var StateFile: file);', '{$I-}\nprocedure WriteAnimationState(var StateFile: file);\ntype PPointerSerial17 = ^Pointer;\nvar ControlData: TControlData17 absolute DataVal.Data3C00;\nbegin\n  BlockWrite(StateFile, ControlData.Deltas, 20);\n  BlockWrite(StateFile, Slots^, $FA28);\n  BlockWrite(StateFile, Table^, $1D60);\n  BlockWrite(StateFile, PPointerSerial17(@Pad717E[0])^^, $194);\n  BlockWrite(StateFile, G6FE2^, $BA0);\n  BlockWrite(StateFile, HighMark17, 2);\n  BlockWrite(StateFile, G6FEE, 2);\n  BlockWrite(StateFile, G6FF0, 2);\nend;\n{$I+}', 'hand-written: eight native binary serialization blocks over logical3C2E directions and existing heap/counter owners; filevar4, optional result nil, retf4; operand measurement recorded separately'),
+        ('procedure ReadAnimationState(var StateFile: file);', '{$I-}\nprocedure ReadAnimationState(var StateFile: file);\ntype PPointerSerial17 = ^Pointer;\nvar ControlData: TControlData17 absolute DataVal.Data3C00;\nbegin\n  BlockRead(StateFile, ControlData.Deltas, 20);\n  BlockRead(StateFile, Slots^, $FA28);\n  BlockRead(StateFile, Table^, $1D60);\n  BlockRead(StateFile, PPointerSerial17(@Pad717E[0])^^, $194);\n  BlockRead(StateFile, G6FE2^, $BA0);\n  BlockRead(StateFile, HighMark17, 2);\n  BlockRead(StateFile, G6FEE, 2);\n  BlockRead(StateFile, G6FF0, 2);\nend;\n{$I+}', 'hand-written: eight native binary serialization blocks over logical3C2E directions and existing heap/counter owners; filevar4, optional result nil, retf4; operand measurement recorded separately'),
         (
             'procedure Proc17_571E(Idx: Word);',
             """procedure Proc17_571E(Idx: Word);
@@ -12648,51 +12648,51 @@ end;""",
             'shape only: 341 instructions, 36 call(s), absolute address means it is not expressible, pops 4 word(s)',
         ),
         (
-            'procedure Proc20_232F(var F: File);',
-            """procedure Proc20_232F(var F: File);
+            'procedure WriteSoundEventState(var StateFile: File);',
+            """procedure WriteSoundEventState(var StateFile: File);
 {$I-}
 var
   Padding: array[0..349] of Byte;
   Buffer5: Pointer absolute MAP.G705A;
   Buffer3: Pointer absolute MAP.G705E;
 begin
-  BlockWrite(F, Buffer5^, $32);
+  BlockWrite(StateFile, Buffer5^, $32);
   FillChar(Padding, SizeOf(Padding), 0);
-  BlockWrite(F, Padding, SizeOf(Padding));
-  BlockWrite(F, G7050, 4);
-  BlockWrite(F, G7054, 1);
-  BlockWrite(F, G7056, 4);
-  BlockWrite(F, Buffer3^, $18);
+  BlockWrite(StateFile, Padding, SizeOf(Padding));
+  BlockWrite(StateFile, G7050, 4);
+  BlockWrite(StateFile, G7054, 1);
+  BlockWrite(StateFile, G7056, 4);
+  BlockWrite(StateFile, Buffer3^, $18);
 end;
 {$I+}""",
             'shape only: 75 instructions, 7 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
         (
-            'procedure Proc20_23C9(var F: File);',
-            """procedure Proc20_23C9(var F: File);
+            'procedure ReadSoundEventState(var StateFile: File);',
+            """procedure ReadSoundEventState(var StateFile: File);
 {$I-}
 var
   Padding: array[0..349] of Byte;
   Buffer5: Pointer absolute MAP.G705A;
   Buffer3: Pointer absolute MAP.G705E;
 begin
-  BlockRead(F, Buffer5^, $32);
-  BlockRead(F, Padding, SizeOf(Padding));
-  BlockRead(F, G7050, 4);
-  BlockRead(F, G7054, 1);
-  BlockRead(F, G7056, 4);
-  BlockRead(F, Buffer3^, $18);
+  BlockRead(StateFile, Buffer5^, $32);
+  BlockRead(StateFile, Padding, SizeOf(Padding));
+  BlockRead(StateFile, G7050, 4);
+  BlockRead(StateFile, G7054, 1);
+  BlockRead(StateFile, G7056, 4);
+  BlockRead(StateFile, Buffer3^, $18);
 end;
 {$I+}""",
             'shape only: 69 instructions, 6 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
         ('procedure SetWaveOutputVolume(A0: LongInt);', 'procedure SetWaveOutputVolume;\nvar R: Word;\nbegin\n  if DataVal.Pair0060[2] <> 0 then\n  begin\n    MAP.P6334 := A0;\n    PWaveState20(@MAP.TileAnchorB)^.StereoVolume :=\n      MAP.P6334 * $28F + (MAP.P6334 * $28F) * $10000;\n    R := waveOutSetVolume(0, PWaveState20(@MAP.TileAnchorB)^.StereoVolume);\n  end;\nend;', 'hand-written:105 native bytes; three LongInt multiplies and MMSYSTEM ordinal416 verified; all non-address bytes match, DataVal flag placement remains +206, not raw-exact'),
         ('procedure Proc20_24BC(A0, A1: Word);', 'procedure Proc20_24BC;\nvar R: Word;\n    X: LongInt;\nbegin\n  if DataVal.Pair0060[2] <> 0 then\n  begin\n    PWaveState20(@MAP.TileAnchorB)^.StereoVolume :=\n      MAP.L6338 * $28F + (MAP.L6338 * $28F) * $10000;\n    R := waveOutSetVolume(0, PWaveState20(@MAP.TileAnchorB)^.StereoVolume);\n  end;\nend;', 'hand-written:92 native bytes; same three LongInt multiplies and MMSYSTEM ordinal416 as 2453 but source is numeric LongInt at 6338 (never dereferenced natively; RAW AX/DX is bitcopy only), frame is enter 6 (unused LongInt local), all non-address bytes match, DataVal flag placement remains +206, not raw-exact'),
-        ('procedure Proc20_2518;', 'procedure Proc20_2518;\nbegin\n  if (DataVal.Pair0060[2] <> 0) and PWaveState20(@MAP.TileAnchorB)^.Active then\n  begin\n    WaveMix8(PWaveState20(@MAP.TileAnchorB)^.MixSession, 0, 0, 1);\n    PWaveState20(@MAP.TileAnchorB)^.Active :=\n      WaveMixActivate(PWaveState20(@MAP.TileAnchorB)^.MixSession, 0) <> 0;\n  end;\nend;', 'hand-written:55 native bytes; WAVEMIX ordinal8 (session,0,0,1) result discarded then ordinal4 (session,0) zero-result Boolean deactivation, all non-address bytes match, DataVal flag placement remains +206, not raw-exact'),
+        ('procedure Proc20_2518;', 'procedure Proc20_2518;\nbegin\n  if (DataVal.Pair0060[2] <> 0) and PWaveState20(@MAP.TileAnchorB)^.Active then\n  begin\n    WaveMixFlushChannel(PWaveState20(@MAP.TileAnchorB)^.MixSession, 0, 0, 1);\n    PWaveState20(@MAP.TileAnchorB)^.Active :=\n      WaveMixActivate(PWaveState20(@MAP.TileAnchorB)^.MixSession, 0) <> 0;\n  end;\nend;', 'hand-written:55 native bytes; WAVEMIX ordinal8 (session,0,0,1) result discarded then ordinal4 (session,0) zero-result Boolean deactivation, all non-address bytes match, DataVal flag placement remains +206, not raw-exact'),
         ('procedure Proc20_254F;', 'procedure Proc20_254F;\nbegin\n  if (DataVal.Pair0060[2] <> 0) and not PWaveState20(@MAP.TileAnchorB)^.Active then\n    PWaveState20(@MAP.TileAnchorB)^.Active :=\n      WaveMixActivate(PWaveState20(@MAP.TileAnchorB)^.MixSession, 1) = 0;\nend;', 'hand-written:40 native bytes; original WAVEMIX ordinal4, zero-result Boolean activation state, all non-address bytes match; DataVal flag placement remains +206'),
         (
             'procedure Proc20_2577;',
-            'procedure Proc20_2577;\nlabel Done;\nvar\n  I: Integer;\n  { Saved volume is the LongInt at native 6340, inside MAP.Pad633C. }\nbegin\n  if DataVal.Pair0060[2] <> 0 then\n  begin\n    SetWaveOutputVolume(PLong20(@MAP.Pad633C[4])^);\n    if PWaveState20(@MAP.TileAnchorB)^.MixSession = 0 then goto Done;\n      WaveMix9(PWaveState20(@MAP.TileAnchorB)^.MixSession, 0, 0, 1);\n      for I := 1 to 42 do\n        if PWaveState20(@MAP.TileAnchorB)^.Waves[I] <> 0 then\n          WaveMixFree(PWaveState20(@MAP.TileAnchorB)^.MixSession,\n            PWaveState20(@MAP.TileAnchorB)^.Waves[I]);\n      WaveMixClose(PWaveState20(@MAP.TileAnchorB)^.MixSession);\nDone:\n  end;\nend;',
+            'procedure Proc20_2577;\nlabel Done;\nvar\n  I: Integer;\n  { Saved volume is the LongInt at native 6340, inside MAP.Pad633C. }\nbegin\n  if DataVal.Pair0060[2] <> 0 then\n  begin\n    SetWaveOutputVolume(PLong20(@MAP.Pad633C[4])^);\n    if PWaveState20(@MAP.TileAnchorB)^.MixSession = 0 then goto Done;\n      WaveMixCloseChannel(PWaveState20(@MAP.TileAnchorB)^.MixSession, 0, 0, 1);\n      for I := 1 to 42 do\n        if PWaveState20(@MAP.TileAnchorB)^.Waves[I] <> 0 then\n          WaveMixFree(PWaveState20(@MAP.TileAnchorB)^.MixSession,\n            PWaveState20(@MAP.TileAnchorB)^.Waves[I]);\n      WaveMixClose(PWaveState20(@MAP.TileAnchorB)^.MixSession);\nDone:\n  end;\nend;',
             'hand-written: native 20:2577 cleanup, 114-byte isolated probe agrees outside global and far-call operands; WAVEMIX ordinals 8, 10 and 11 and wave-table/session offsets checked, not linked or raw-exact',
         ),
         (
@@ -12787,20 +12787,20 @@ begin
     FillChar(Wave.Waves[1], 168, 0);
     Wave.MixSession := 0;
     Info.Size := 20;
-    if WaveMix14(@Info) <> 0 then
+    if WaveMixGetInfo(@Info) <> 0 then
       MessageBeep($FFFF);
     Config.Size := 10;
     Config.L2 := 1;
     Config.W6 := 1;
-    Wave.MixSession := WaveMix15(@Config);
+    Wave.MixSession := WaveMixConfigureInit(@Config);
     for I := 1 to 42 do
     begin
       StrPCopy(@FileName[0], Proc20_2824(Byte(I)));
-      Wave.Waves[I] := WaveMix5(Wave.MixSession, @FileName[0], 0, 0, 1);
+      Wave.Waves[I] := WaveMixOpenWave(Wave.MixSession, @FileName[0], 0, 0, 1);
       Loaded[I] := Wave.Waves[I] <> 0;
       PFlags20(@MAP.SwapP22A)^[I] := 0;
     end;
-    Error := WaveMix6(Wave.MixSession, 0, 0, 1);
+    Error := WaveMixOpenChannel(Wave.MixSession, 0, 0, 1);
     if Error <> 0 then
     begin
       MessageBeep($FFFF);
@@ -12816,7 +12816,7 @@ end;""",
             'procedure Proc20_30B6(A0: Word);',
             """procedure Proc20_30B6;
 var
-  P: TPlay20;
+  P: TWaveMixPlayParams;
 begin
   if (DataVal.Pair0060[2] <> 0) and (DataVal.Pair0060[1] <> 0) then
   begin
@@ -12824,13 +12824,13 @@ begin
     if A0 = $2C then A0 := 2;
     if PFlags20(@MAP.SwapP22A)^[A0] = 0 then
     begin
-      P.W0 := SizeOf(TPlay20);
-      P.W2 := PWaveState20(@MAP.TileAnchorB)^.MixSession;
-      P.W10 := 0;
+      P.Size := SizeOf(TWaveMixPlayParams);
+      P.MixSession := PWaveState20(@MAP.TileAnchorB)^.MixSession;
+      P.NotifyWindow := 0;
       P.Flags := 2;
-      P.W16 := 0;
-      P.W4 := 0;
-      P.L6 := PWaveState20(@MAP.TileAnchorB)^.Waves[A0];
+      P.Loops := 0;
+      P.Channel := 0;
+      P.Wave := PWaveState20(@MAP.TileAnchorB)^.Waves[A0];
       WaveMixPlay(P);
       PFlags20(@MAP.SwapP22A)^[A0] := PDelay20(@W3DCE)^[A0];
     end;
@@ -17452,23 +17452,23 @@ def unit_source(
         free_bodies = ("\n{ Native WAVEMIX imports; function names are descriptive. }\n"
                        "function WaveMixActivate(Session, Active: Word): Word; far;\n"
                        "  external 'WAVEMIX' index 4;\n"
-                       "function WaveMixPlay(var P: TPlay20): Word; far;\n"
+                       "function WaveMixPlay(var P: TWaveMixPlayParams): Word; far;\n"
                        "  external 'WAVEMIX' index 7;\n"
                        "function WaveMixFree(Session: Word; Wave: LongInt): Word; far;\n"
                        "  external 'WAVEMIX' index 10;\n"
                        "function WaveMixClose(Session: Word): Word; far;\n"
                        "  external 'WAVEMIX' index 11;\n"
-                       "function WaveMix8(A, B, C, D: Word): Word; far;\n"
+                       "function WaveMixFlushChannel(A, B, C, D: Word): Word; far;\n"
                        "  external 'WAVEMIX' index 8;\n"
-                       "function WaveMix9(A, B, C, D: Word): Word; far;\n"
+                       "function WaveMixCloseChannel(A, B, C, D: Word): Word; far;\n"
                        "  external 'WAVEMIX' index 9;\n"
-                       "function WaveMix14(Info: Pointer): Word; far;\n"
+                       "function WaveMixGetInfo(Info: Pointer): Word; far;\n"
                        "  external 'WAVEMIX' index 14;\n"
-                       "function WaveMix15(Config: Pointer): Word; far;\n"
+                       "function WaveMixConfigureInit(Config: Pointer): Word; far;\n"
                        "  external 'WAVEMIX' index 15;\n"
-                       "function WaveMix5(Session: Word; Name: PChar; A, B, C: Word): LongInt; far;\n"
+                       "function WaveMixOpenWave(Session: Word; Name: PChar; A, B, C: Word): LongInt; far;\n"
                        "  external 'WAVEMIX' index 5;\n"
-                       "function WaveMix6(A, B, C, D: Word): Word; far;\n"
+                       "function WaveMixOpenChannel(A, B, C, D: Word): Word; far;\n"
                        "  external 'WAVEMIX' index 6;\n"
                        + free_bodies)
     measured_vars = _MEASURED_VARS.get(index, "") if name not in ("CREDIT", "SABOTAGE") else ""
@@ -17588,8 +17588,8 @@ def generated_units() -> list[tuple[int, str, tuple[str, ...], str]]:
     return units
 
 
-STATE_IO_PROCEDURES = ('Proc0_0243', 'Proc0_032E', 'Proc0_0C6A',
-                       'Proc0_17BC', 'Proc0_1E9B', 'Proc0_1EA0')
+STATE_IO_PROCEDURES = ('WriteTerrainSnapshot', 'WriteCoreGameState', 'ReadCoreGameState',
+                       'LoadAndValidateInstallationPaths', 'Proc0_1E9B', 'InitializeGameOptions')
 
 
 DUMMY_PROCEDURES = ('Proc0_3C01', 'Proc0_3CEC', 'Proc0_3D54', 'Proc0_3D9E', 'Proc0_3DC9', 'Proc0_3E0D', 'Proc0_3E51', 'Proc0_3E8D', 'Proc0_3ED1', 'Proc0_3F15')
@@ -17945,22 +17945,8 @@ def main() -> int:
 
     files["HOLIDAY.DPR"] = program_source(units)
     split_startup_units(files)
-    # Implementation dependencies select native code order without new runtime roots.
-    for index, name, _, _ in units:
-        if index >= 24:
-            continue
-        filename = f"{name}.PAS"
-        interface, body = files[filename].split('\nimplementation', 1)
-        clause = re.search(r'\buses\s+(.*?);', body, re.S)
-        assert clause is not None, filename
-        # Complete these packed units in native link order without new calls.
-        successor = {'BACKGROU': 'DUMMY', 'DUMMY': 'ABRECHNE', 'GFX': 'CREDIT', 'CREDIT': 'INFOBOXU', 'SCHIRM': 'ENDE', 'ENDE': 'AUKTION', 'AUKTION': 'SABOTAGE', 'SABOTAGE': 'GFX',
-                     'INFOBOXU': 'KOMPASS', 'KOMPASS': 'LADEN', 'LADEN': 'DATMENU', 'DATMENU': 'HIGHSCOR', 'HIGHSCOR': 'WASNUN',
-                     'WASNUN': 'PAUSE', 'PAUSE': 'HELP', 'HELP': 'MONITOR'}.get(name, unit_name(index + 1))
-        imports = [part.strip() for part in clause[1].replace('\n', ' ').split(',')]
-        imports = [successor, *(part for part in imports if part.upper() != successor.upper())]
-        body = body[:clause.start()] + wrap_uses(imports) + body[clause.end():]
-        files[filename] = interface + '\nimplementation' + body
+    import gen_data
+    gen_data.distribute_sources(files, gen_data.decompile.Image(gen_data.decompile.ORIGINAL), wrap_uses)
     from rebrew.metadata.functions import load_metadata
     metadata = load_metadata(REPO)
     files = {name: annotate_addresses(text, f"src/main/{name}", metadata)

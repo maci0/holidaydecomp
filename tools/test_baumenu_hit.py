@@ -7,6 +7,7 @@ import unittest
 from pathlib import Path
 
 import decompile
+from native_test_data import flat_data_references, flat_data_source
 import gen_data
 from rebrew.compiler.delphi16 import compile_ne
 from rebrew.formats import ne_loader
@@ -19,7 +20,7 @@ COMPILER_TIMEOUT = tomllib.loads((ROOT / "rebrew-project.toml").read_text())["co
 @unittest.skipUnless(ORIGINAL.is_file() and shutil.which("docker"), "native image and Docker required")
 class BaumenuHitTest(unittest.TestCase):
     def test_complete_hit_gate_and_table_extent(self):
-        source = (ROOT / "src/main/BAUMENU.PAS").read_text()
+        source = flat_data_references((ROOT / "src/main/BAUMENU.PAS").read_text())
         start = source.index("function Proc3_015F(")
         types = source[source.index("\ntype\n") + 1:start]
         start = source.index("function Proc3_015F(", source.index("\nimplementation\n"))
@@ -127,7 +128,7 @@ class BaumenuHitTest(unittest.TestCase):
         declarations.append(map_source[start:end])
         (work / "MAP.PAS").write_text("unit MAP;interface\ntype PFar22L=Pointer;\nvar\n" + "\n".join(declarations)
                                       + "\nimplementation\nend.\n")
-        data = (ROOT / "src/main/DATAVAL.PAS").read_text()
+        data = flat_data_source()
         data_names = ("Pair005A",)
         # Logical views split a blob into _Lxxxx pieces; the full name is then a var alias over the first piece.
         constants = [p for name in data_names for p in re.findall(r"^  " + name + r"(?:_L[0-9A-F]{4})?: [^=\n]*= \(.*?\);", data, re.M | re.S)]

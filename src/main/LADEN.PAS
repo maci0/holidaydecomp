@@ -53,10 +53,12 @@ type
     procedure FormClose(Sender: TObject; var Action: TCloseAction);
   end;
 
+{$I LADEN.INC}
+
 implementation
 
-uses DATMENU, SCHIRM, ENDE, GFX, MONITOR, SCHLUSS, SEG15, UBERMENU, SOUND, MAP, DataVal, WinProcs,
-  WinTypes;
+uses WinProcs, WinTypes, SCHIRM, ENDE, GFX, MONITOR, OPTIONEN, SCHLUSS, SEG15, UBERMENU, SOUND,
+  MAP;
 
 { ADDRESS: MAIN 0x00073682 }
 procedure TLoaderMapList.Activate;
@@ -242,7 +244,7 @@ type
   end;
   PLoadTimer7 = ^TLoadTimer7;
 begin
-  DataVal.SelectedMapFileName := State.Sub180.Names^[State.Sub180.W1B] + '.map';
+  DATEN.SelectedMapFileName := State.Sub180.Names^[State.Sub180.W1B] + '.map';
   TForm(PPointer7(@MAP.Pad66CA[0])^).Hide;
   PLoadTimer7(P6456)^.Timer.Tag := 1000;
   MAP.PTRec6456(P6456)^.B190 := 1;
@@ -263,16 +265,16 @@ var
 begin
   BackgroundBitmap := Graphics.TBitmap.Create;
   BackgroundBitmap.LoadFromFile(PDirectory7(@MAP.G4F98)^ + 'datwin2a.bmp');
-  DataVal.PNativeLoaderCancelButton(@CancelButton)^.Initialize(
+  PNativeLoaderCancelButton(@CancelButton)^.Initialize(
     @MAP.ShutdownObjects[0], @MAP.ShutdownObjects[1], '', 9, 0, 0, 16, 16);
-  DataVal.PNativeLoaderLoadButton(@LoadButton)^.Initialize(
+  PNativeLoaderLoadButton(@LoadButton)^.Initialize(
     @MAP.ShutdownObjects[2], @MAP.ShutdownObjects[3],
     PLoaderCaptions(GFX.PPtr6(@MAP.Pad734E)^)^[7], 9, 34, 186, 78, 17);
-  DataVal.PNativeLoaderMapList(@Selector)^.Initialize(
+  PNativeLoaderMapList(@Selector)^.Initialize(
     @MAP.ShutdownObjects[4], 9, 10, 15, 24, 46, 96, 108);
-  DataVal.PNativeLoaderDownButton(@DownButton)^.Initialize(
+  PNativeLoaderDownButton(@DownButton)^.Initialize(
     @MAP.ShutdownObjects[5], @MAP.ShutdownObjects[6], '', 9, 57, 159, 28, 17);
-  DataVal.PNativeLoaderUpButton(@UpButton)^.Initialize(
+  PNativeLoaderUpButton(@UpButton)^.Initialize(
     @MAP.ShutdownObjects[7], @MAP.ShutdownObjects[8], '', 9, 57, 25, 28, 17);
   Store.Loaded := False;
   Proc7_3A13(PObs7(Self)^);

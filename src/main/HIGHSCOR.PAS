@@ -69,9 +69,11 @@ type
     procedure BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
   end;
 
+{$I HIGHSCOR.INC}
+
 implementation
 
-uses WASNUN, SCHIRM, ENDE, GFX, MONITOR, SOUND, MAP, DataVal, WinProcs, Dialogs, BACKGROU;
+uses WinProcs, Dialogs, BACKGROU, SCHIRM, ENDE, GFX, MONITOR, SCHLUSS, SOUND, MAP;
 
 { ADDRESS: MAIN 0x00081853 }
 procedure Proc8_1853;
@@ -127,7 +129,7 @@ end;
 { ADDRESS: MAIN 0x00081bdf }
 procedure Proc8_1BDF(S0, S1, S2: string; Score: LongInt; P: Pointer);
 begin
-  G6EE8 := DataVal.Pair006E[0];
+  G6EE8 := DATEN.Pair006E[0];
   PScoreTable8(PPointer8(@MAP.Pad174C)^)^[9, ShortInt(G6EE8)].L2A := Score;
   PScoreTable8(PPointer8(@MAP.Pad174C)^)^[9, ShortInt(G6EE8)].F00 := S0;
   PScoreTable8(PPointer8(@MAP.Pad174C)^)^[9, ShortInt(G6EE8)].F15 := S1;
@@ -379,32 +381,32 @@ begin
  TBitmap(Window.F184).LoadFromFile(PString8(@MAP.G4F98)^+'highbupr.bmp');
  TBitmap(Window.F188).LoadFromFile(PString8(@MAP.G4F98)^+'strakn.bmp');
  TBitmap(Window.F18C).LoadFromFile(PString8(@MAP.G4F98)^+'straknpr.bmp');
- DataVal.PNativeHighScoreCloseButton(@PScoreBytes8(@Window)^[$190])^.Initialize(
+ PNativeHighScoreCloseButton(@PScoreBytes8(@Window)^[$190])^.Initialize(
   @Window.F180,@Window.F184,PFileRows8(PPointer8(@MAP.Pad1751[0])^)^[1],9,528,265,100,20);
- DataVal.PNativeHighScoreBackButton(@PScoreBytes8(@Window)^[$2A6])^.Initialize(
+ PNativeHighScoreBackButton(@PScoreBytes8(@Window)^[$2A6])^.Initialize(
   @MAP.ShutdownObjects[0],@MAP.ShutdownObjects[1],'',9,0,0,16,16);
- DataVal.PNativeHighScoreClearButton(@PScoreBytes8(@Window)^[$3BC])^.Initialize(
+ PNativeHighScoreClearButton(@PScoreBytes8(@Window)^[$3BC])^.Initialize(
   @Window.F180,@Window.F184,PFileRows8(PPointer8(@MAP.Pad1751[0])^)^[2],9,421,265,
   100,20);
- DataVal.PNativeHighScoreCategory1Toggle(@PScoreBytes8(@Window)^[$4D2])^.Initialize(
+ PNativeHighScoreCategory1Toggle(@PScoreBytes8(@Window)^[$4D2])^.Initialize(
   @Window.F188,@Window.F18C,PFileRows8(PPointer8(@MAP.Pad1751[0])^)^[4],0,9,10,8,
   237,160,16);
- DataVal.PNativeHighScoreCategory2Toggle(@PScoreBytes8(@Window)^[$5EC])^.Initialize(
+ PNativeHighScoreCategory2Toggle(@PScoreBytes8(@Window)^[$5EC])^.Initialize(
   @Window.F188,@Window.F18C,PFileRows8(PPointer8(@MAP.Pad1751[0])^)^[5],0,9,10,8,
   257,160,16);
- DataVal.PNativeHighScoreCategory3Toggle(@PScoreBytes8(@Window)^[$706])^.Initialize(
+ PNativeHighScoreCategory3Toggle(@PScoreBytes8(@Window)^[$706])^.Initialize(
   @Window.F188,@Window.F18C,PFileRows8(PPointer8(@MAP.Pad1751[0])^)^[6],0,9,10,8,
   277,160,16);
- DataVal.PNativeHighScoreCategory4Toggle(@PScoreBytes8(@Window)^[$820])^.Initialize(
+ PNativeHighScoreCategory4Toggle(@PScoreBytes8(@Window)^[$820])^.Initialize(
   @Window.F188,@Window.F18C,PFileRows8(PPointer8(@MAP.Pad1751[0])^)^[7],0,9,10,
   192,237,160,16);
- DataVal.PNativeHighScoreCategory5Toggle(@PScoreBytes8(@Window)^[$93A])^.Initialize(
+ PNativeHighScoreCategory5Toggle(@PScoreBytes8(@Window)^[$93A])^.Initialize(
   @Window.F188,@Window.F18C,PFileRows8(PPointer8(@MAP.Pad1751[0])^)^[8],0,9,10,
   192,257,160,16);
- DataVal.PNativeHighScoreCategory6Toggle(@PScoreBytes8(@Window)^[$A54])^.Initialize(
+ PNativeHighScoreCategory6Toggle(@PScoreBytes8(@Window)^[$A54])^.Initialize(
   @Window.F188,@Window.F18C,PFileRows8(PPointer8(@MAP.Pad1751[0])^)^[9],0,9,10,
   192,277,160,16);
- DataVal.PNativeHighScoreCategory0Toggle(@PScoreBytes8(@Window)^[$B6E])^.Initialize(
+ PNativeHighScoreCategory0Toggle(@PScoreBytes8(@Window)^[$B6E])^.Initialize(
   @Window.F188,@Window.F18C,PFileRows8(PPointer8(@MAP.Pad1751[0])^)^[10],0,9,10,
   392,237,160,16);
  TForm(@Window).Height:=300;TForm(@Window).Width:=640;
@@ -414,7 +416,7 @@ begin
  TImage(POuter8(@Window)^.F17C).Left:=0;
  TForm(@Window).Top:=(Integer(MAP.W54FE)-TForm(@Window).Height) div 2;
  TForm(@Window).Left:=(Integer(MAP.W54FC)-TForm(@Window).Width) div 2;
- case DataVal.G006E of
+ case DATEN.G006E of
   0:begin
    PScoreBytes8(@Window)^[$C7D]:=1;
    PScrollVmt8(@PScoreBytes8(@Window)^[$B6E])^.Reserved08;

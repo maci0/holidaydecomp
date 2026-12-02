@@ -130,9 +130,9 @@ type
 
 implementation
 
-uses DARSTELL, STATEIO, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUMENU, SCHIRM, ENDE, AUKTION, SABOTAGE,
-  GFX, INFOBOXU, KOMPASS, LADEN, DATMENU, HIGHSCOR, WASNUN, PAUSE, HELP, SCHLUSS, GELDMENU, SEG15,
-  UBERMENU, ANIM, SOUND, BAUEN, MAP, UEMAP2, DataVal, SEG24, OBJEKT, WinProcs;
+uses WinProcs, STATEIO, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUMENU, SCHIRM, ENDE, AUKTION, SABOTAGE,
+  GFX, INFOBOXU, DATMENU, KOMPASS, DARSTELL, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, SEG15, UBERMENU,
+  WASNUN, PAUSE, HELP, ANIM, OBJEKT, SOUND, BAUEN, MAP, UEMAP2, SEG24;
 
 function FieldAddr9(P: PFar9): Pointer;
 begin
@@ -326,7 +326,7 @@ var
   Unused: TUnused9;
   Queue: PQueue9 absolute MAP.G663A;
   Texts: array[0..2] of PText9 absolute MAP.G663E;
-  Names: TNames9 absolute DataVal.Buf0902;
+  Names: TNames9 absolute DATEN.Buf0902;
   NameCell: TNameCell9 absolute MAP.Pad734E;
 begin
   I := 1;
@@ -399,8 +399,8 @@ begin
     SOUND.Proc20_30B6($E);
     Main.Show;
   end;
-  DataVal.Pair0066[1] := 0;
-  if DataVal.Pair0060[1] <> 0 then
+  DATEN.Pair0066[1] := 0;
+  if DATEN.Pair0060[1] <> 0 then
   begin
     SOUND.Proc20_254F;
     SOUND.SetWaveOutputVolume(MAP.P6334);
@@ -435,7 +435,7 @@ var
   Marker: Graphics.TBitmap absolute MAP.G6666;
   Handles: THandles9 absolute MAP.Pad665C;
   MarkerHandle: Word absolute MAP.Pad666A;
-  MarkerPos: TMarkerPos9 absolute DataVal.Data1A00_0000;
+  MarkerPos: TMarkerPos9 absolute KOMPASS.Data1A00_0000;
   Queue: PQueue9 absolute MAP.G663A;
   Names: PMediaNames9 absolute MAP.G6630;
 begin
@@ -489,7 +489,7 @@ var
   Coord: LongInt absolute MAP.W5530;
   Prefixes: TPrefixes9 absolute MAP.TileAnchorA;
   Ticks: LongInt absolute MAP.W6676;
-  Categories: TCategories9 absolute DataVal.G199E;
+  Categories: TCategories9 absolute KOMPASS.G199E;
 begin
   MAP.B667C := 0;
   for I := 0 to 25 do
@@ -526,7 +526,7 @@ begin
   Queue^[MAP.W6638].CoordA := A5;
   case Categories.Kind[A0] of
     0:
-      if DataVal.Pair005C[0] <> 0 then
+      if DATEN.Pair005C[0] <> 0 then
       begin
         if Flag then
         begin
@@ -536,7 +536,7 @@ begin
         end;
         Proc9_12E9(MAP.W6638);
         MAP.B667D := 1;
-        if (DataVal.Pair0066[0] <> 0) and (Names^[Queue^[MAP.W6638].Kind].Sound <> 'kein') then
+        if (DATEN.Pair0066[0] <> 0) and (Names^[Queue^[MAP.W6638].Kind].Sound <> 'kein') then
         begin
           TV.MediaPlayer2.FileName := Prefixes.Paths[Queue^[MAP.W6638].Code mod 3] + Names^[Queue^[MAP.W6638].Kind].Sound;
           TV.MediaPlayer2.Open;
@@ -548,7 +548,7 @@ begin
         Ticks := WinProcs.GetTickCount;
       end;
     1:
-      if DataVal.Pair005C[1] <> 0 then
+      if DATEN.Pair005C[1] <> 0 then
       begin
         if Flag then
         begin
@@ -558,7 +558,7 @@ begin
         end;
         Proc9_12E9(MAP.W6638);
         MAP.B667D := 1;
-        if (DataVal.Pair0066[0] <> 0) and (Names^[Queue^[MAP.W6638].Kind].Sound <> 'kein') then
+        if (DATEN.Pair0066[0] <> 0) and (Names^[Queue^[MAP.W6638].Kind].Sound <> 'kein') then
         begin
           TV.MediaPlayer2.FileName := Prefixes.Paths[Queue^[MAP.W6638].Code mod 3] + Names^[Queue^[MAP.W6638].Kind].Sound;
           TV.MediaPlayer2.Open;
@@ -570,7 +570,7 @@ begin
         Ticks := WinProcs.GetTickCount;
       end;
     2:
-      if DataVal.Pair005E[0] <> 0 then
+      if DATEN.Pair005E[0] <> 0 then
       begin
         if Flag then
         begin
@@ -580,7 +580,7 @@ begin
         end;
         Proc9_12E9(MAP.W6638);
         MAP.B667D := 1;
-        if (DataVal.Pair0066[0] <> 0) and (Names^[Queue^[MAP.W6638].Kind].Sound <> 'kein') then
+        if (DATEN.Pair0066[0] <> 0) and (Names^[Queue^[MAP.W6638].Kind].Sound <> 'kein') then
         begin
           TV.MediaPlayer2.FileName := Prefixes.Paths[Queue^[MAP.W6638].Code mod 3] + Names^[Queue^[MAP.W6638].Kind].Sound;
           TV.MediaPlayer2.Open;
@@ -592,7 +592,7 @@ begin
         Ticks := WinProcs.GetTickCount;
       end;
     3:
-      if DataVal.Pair005E[1] <> 0 then
+      if DATEN.Pair005E[1] <> 0 then
       begin
         if Flag then
         begin
@@ -602,7 +602,7 @@ begin
         end;
         Proc9_12E9(MAP.W6638);
         MAP.B667D := 1;
-        if (DataVal.Pair0066[0] <> 0) and (Names^[Queue^[MAP.W6638].Kind].Sound <> 'kein') then
+        if (DATEN.Pair0066[0] <> 0) and (Names^[Queue^[MAP.W6638].Kind].Sound <> 'kein') then
         begin
           TV.MediaPlayer2.FileName := Prefixes.Paths[Queue^[MAP.W6638].Code mod 3] + Names^[Queue^[MAP.W6638].Kind].Sound;
           TV.MediaPlayer2.Open;
@@ -617,7 +617,7 @@ begin
       begin
         Proc9_12E9(MAP.W6638);
         MAP.B667D := 1;
-        if (DataVal.Pair0066[0] <> 0) and (Names^[Queue^[MAP.W6638].Kind].Sound <> 'kein') then
+        if (DATEN.Pair0066[0] <> 0) and (Names^[Queue^[MAP.W6638].Kind].Sound <> 'kein') then
         begin
           TV.MediaPlayer2.FileName := Prefixes.Paths[Queue^[MAP.W6638].Code mod 3] + Names^[Queue^[MAP.W6638].Kind].Sound;
           TV.MediaPlayer2.Open;
@@ -659,13 +659,13 @@ var
   Marker: Graphics.TBitmap absolute MAP.G6666;
   MarkerHandle: Word absolute MAP.Pad666A;
   Handles: THandles9 absolute MAP.Pad665C;
-  Bounds: TLabelBounds9 absolute DataVal.Data1A00_0000;
+  Bounds: TLabelBounds9 absolute KOMPASS.Data1A00_0000;
   Ticks: LongInt absolute MAP.W6676;
 begin
   if MAP.B667C = 0 then
   begin
     TV.Panel1.Hide;
-    DataVal.Pair0066[1] := 1;
+    DATEN.Pair0066[1] := 1;
     MAP.B667D := 0;
     DATEN.Proc2_2AC7(3);
     MAP.Pad667A[0] := 0;
@@ -724,7 +724,7 @@ type
     Rows: array[0..6] of TBounds9;
   end;
 var
-  Bounds: TBoundsView9 absolute DataVal.Data1A00_0000;
+  Bounds: TBoundsView9 absolute KOMPASS.Data1A00_0000;
 begin
   Proc9_1599 := PointWithinBounds(X, Y,
     Bounds.Rows[Region].AMin, Bounds.Rows[Region].BMin,
@@ -746,7 +746,7 @@ var
   Marker: Graphics.TBitmap absolute MAP.G6666;
   MarkerHandle: Word absolute MAP.Pad666A;
   Handles: THandles9 absolute MAP.Pad665C;
-  Bounds: TBounds9 absolute DataVal.Data1A00_0000;
+  Bounds: TBounds9 absolute KOMPASS.Data1A00_0000;
   Region: Byte absolute MAP.Pad664E;
 begin
   if MAP.B662C = 1 then
@@ -915,7 +915,7 @@ var
   TV: TFernseher absolute MAP.G6628;
   Back: Graphics.TBitmap absolute MAP.G6658;
   Handles: THandles9 absolute MAP.Pad665C;
-  Bounds: TLabelBounds9 absolute DataVal.Data1A00_0000;
+  Bounds: TLabelBounds9 absolute KOMPASS.Data1A00_0000;
   Region: Byte absolute MAP.Pad664E;
 begin
   if Proc9_1599(X, Y, 5) and (MAP.B6663 = 0) and (Region = 5) then
@@ -1383,7 +1383,7 @@ end;
 { ADDRESS: MAIN 0x00092a05 }
 procedure Proc9_2A05;
 begin
-  STATEIO.Proc0_1EA0;
+  STATEIO.InitializeGameOptions;
   DATEN.Proc2_0F96;
   ANIM.Proc17_0002;
 end;
@@ -1400,11 +1400,11 @@ begin
   Assign(F, FileName);
   Reset(F, 1);
   BlockRead(F, Header, 6);
-  STATEIO.Proc0_0C6A(F);
+  STATEIO.ReadCoreGameState(F);
   SCHLUSS.ReadRegionState(F);
   DATEN.Proc2_0D4C(F);
   ABRECHNE.Proc1_539F(F);
-  ANIM.Proc17_8A07(F);
+  ANIM.ReadAnimationState(F);
   AUKTION.Proc5_2506(F);
   BAUMENU.Proc3_34A0(F, BAUMENU.TBuildHit3(MAP.P6516^));
   SABOTAGE.ReadStateHook(F);
@@ -1425,7 +1425,7 @@ begin
   UBERMENU.Proc16_3C6D(F);
   ENDE.ReadStateHook(F);
   UEMAP2.ReadOverviewWindowState(F, UEMAP2.TOver23(MAP.G723A^));
-  SOUND.Proc20_23C9(F);
+  SOUND.ReadSoundEventState(F);
   Close(F);
 end;
 {$I+}
@@ -1440,12 +1440,12 @@ var
 begin
   Assign(F, FileName);
   Rewrite(F, 1);
-  BlockWrite(F, DataVal.Data0000_004E[0], 6);
-  STATEIO.Proc0_032E(F);
+  BlockWrite(F, DATEN.Data0000_004E[0], 6);
+  STATEIO.WriteCoreGameState(F);
   SCHLUSS.WriteRegionState(F);
   DATEN.Proc2_0B02(F);
   ABRECHNE.Proc1_54C0(F);
-  ANIM.Proc17_8950(F);
+  ANIM.WriteAnimationState(F);
   AUKTION.Proc5_25F4(F);
   BAUMENU.Proc3_3350(F, BAUMENU.TBuildHit3(MAP.P6516^));
   SABOTAGE.WriteStateHook(F);
@@ -1469,7 +1469,7 @@ begin
   UBERMENU.Proc16_3C3C(F);
   ENDE.WriteStateHook(F);
   UEMAP2.WriteOverviewWindowState(F, POver23(MAP.G723A)^);
-  SOUND.Proc20_232F(F);
+  SOUND.WriteSoundEventState(F);
   Close(F);
 end;
 {$I+}
@@ -1486,12 +1486,12 @@ type
 var
   F: file;
   { Logical $2e00..$31d6 spans adjacent DATAVAL chunks; no second storage. }
-  Headers: TMapHeaders9 absolute DataVal.Data2E00;
+  Headers: TMapHeaders9 absolute SCHLUSS.Data2E00;
 begin
   Assign(F, FileName);
   Rewrite(F, 1);
   BlockWrite(F, Headers.BeforeMap, SizeOf(TMapHeader9));
-  STATEIO.Proc0_0243(F);
+  STATEIO.WriteTerrainSnapshot(F);
   BlockWrite(F, Headers.AfterMap, SizeOf(TMapHeader9));
   Close(F);
 end;

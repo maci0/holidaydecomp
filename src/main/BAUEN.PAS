@@ -66,7 +66,7 @@ procedure ReleaseBuildState;
 
 implementation
 
-uses MAP, DATEN, GFX, SCHLUSS, SEG15, ANIM, DataVal;
+uses DATEN, GFX, SCHLUSS, SEG15, ANIM, MAP, SEG24;
 
 { ADDRESS: MAIN 0x00150002 }
 procedure Proc21_0002;
@@ -81,7 +81,7 @@ var
   Y, X: Integer;
   Coord: TBuildCoordinate absolute X;
 begin
-  for Player := 2 to DataVal.Data1400[$79] do
+  for Player := 2 to DATEN.Data1400[$79] do
   begin
     PByte21(G70D6)^[Player] := 0;
     PByte21(G70C6)^[Player] := 0;
@@ -101,7 +101,7 @@ begin
     for Y := 1 to 250 do
     begin
       Player := G5514^[X, Y];
-      if (Player >= 2) and (Player <= DataVal.Data1400[$79]) and
+      if (Player >= 2) and (Player <= DATEN.Data1400[$79]) and
         (MapTileA^[X, Y] >= 10) and (MapTileA^[X, Y] <= 58) and (Random(3) = 1) then
         AppendCoordinateQueueEntry(@PStreams21(PPointer21(@MAP.Pad70E2[4])^)^[Player], Y, X, Random(4));
     end;
@@ -141,7 +141,7 @@ begin
 end;
 
 begin
-  if (Player >= 2) and (Player <= DataVal.Data1400[$79]) then
+  if (Player >= 2) and (Player <= DATEN.Data1400[$79]) then
   begin
     if PGuard21(G6F24)^[Player] <> 0 then
       Value := 0
@@ -287,15 +287,15 @@ function Proc21_064B(Y, X: Word): Byte;
 type
   TTileSets21 = packed record
     Pad: array[0..$4D] of Byte;
-    Occupied, Special: DataVal.TByteSet;
+    Occupied, Special: SEG24.TByteSet;
   end;
 var
   Code: Byte;
-  TileSets: TTileSets21 absolute DataVal.PadData1200_018A;
+  TileSets: TTileSets21 absolute DATEN.PadData1200_018A;
 begin
   if not IsValidPackedMapPoint(MAP.PLong22(@X)^) then
     Code := 6
-  else if not (MapTileMid^[X, Y] in DataVal.Set1358) then
+  else if not (MapTileMid^[X, Y] in DATEN.Set1358) then
     Code := 3
   else if MapTileA^[X, Y] = 2 then
     Code := 1
@@ -750,18 +750,18 @@ type
   PPQueues21 = ^PQueues21;
   TTileSets21 = packed record
     Pad: array[0..$4D] of Byte;
-    Occupied: DataVal.TByteSet;
+    Occupied: SEG24.TByteSet;
   end;
 var
   MaxY, MaxX, J, I: Integer;
-  TileSets: TTileSets21 absolute DataVal.PadData1200_018A;
+  TileSets: TTileSets21 absolute DATEN.PadData1200_018A;
 begin
   GFX.ClearCoordinateQueue(@PPQueues21(@MAP.Pad70E2[0])^^[Actor]);
   MaxX := PShapes21(Sel10Board)^[Kind].Width + Coord.X - 1;
   MaxY := PShapes21(Sel10Board)^[Kind].Height + Coord.Y - 1;
   for I := Coord.X - 2 to MaxX + 2 do
     for J := Coord.Y - 2 to MaxY + 2 do
-      if (MapTileMid^[I, J] in DataVal.Set1358) and
+      if (MapTileMid^[I, J] in DATEN.Set1358) and
         (MapTileC^[I, J] in TileSets.Occupied) and (GFX.GetMinCellHeight(I, J) > 0) then
       begin
         GFX.AppendCoordinateQueueEntry(GFX.PCoordinateQueue(@PPQueues21(@MAP.Pad70E2[0])^^[Actor]), J, I, 0);
@@ -840,7 +840,7 @@ begin
   begin
     Coord := PPCoords21(@MAP.Pad7080[$22])^^[Actor];
     Kind := PByte21(G70DA)^[Actor];
-    Low := DataVal.Pair00A2[0];
+    Low := DATEN.Pair00A2[0];
     High := 0;
     for I := Coord.X - 1 to PShapes21(Sel10Board)^[Kind].Width + Coord.X - 1 do
       for J := Coord.Y - 1 to PShapes21(Sel10Board)^[Kind].Height + Coord.Y - 1 do
@@ -1579,8 +1579,8 @@ begin
   G70F2 := 'Gar nix';
   LowB := 0;
   Inc(PLong21(@MAP.Pad7080[$42])^);
-  if DataVal.Data1400[$78] > 0 then
-    AdvanceActorTaskState(PLong21(@MAP.Pad7080[$42])^ mod DataVal.Data1400[$78] + 2);
+  if DATEN.Data1400[$78] > 0 then
+    AdvanceActorTaskState(PLong21(@MAP.Pad7080[$42])^ mod DATEN.Data1400[$78] + 2);
 end;
 
 { ADDRESS: MAIN 0x00153080 }
@@ -1621,7 +1621,7 @@ begin
   BlockWrite(F, G70D6^, 7);
   BlockWrite(F, G70DA^, 7);
   BlockWrite(F, G70DE^, 84);
-  for Actor := 2 to DataVal.Data1400[$79] do
+  for Actor := 2 to DATEN.Data1400[$79] do
   begin
     GFX.WriteCoordinateQueue(F, PPPlayerCoordinateQueues(@MAP.Pad70E2[0])^^[Actor]);
     GFX.WriteCoordinateQueue(F, PPPlayerCoordinateQueues(@MAP.Pad70E2[4])^^[Actor]);
@@ -1670,7 +1670,7 @@ begin
   BlockRead(F, G70D6^, 7);
   BlockRead(F, G70DA^, 7);
   BlockRead(F, G70DE^, 84);
-  for Actor := 2 to DataVal.Data1400[$79] do
+  for Actor := 2 to DATEN.Data1400[$79] do
   begin
     GFX.ReadCoordinateQueue(F, PPPlayerCoordinateQueues(@MAP.Pad70E2[0])^^[Actor]);
     GFX.ReadCoordinateQueue(F, PPPlayerCoordinateQueues(@MAP.Pad70E2[4])^^[Actor]);
@@ -1712,7 +1712,7 @@ var
   I, J: ShortInt;
   Fixed: TFixed21 absolute MAP.G7060;
 begin
-  for Actor := 2 to DataVal.Data1400[$79] do
+  for Actor := 2 to DATEN.Data1400[$79] do
   begin
     Fixed.W0[Actor] := 0;
     Fixed.W1[Actor] := 0;

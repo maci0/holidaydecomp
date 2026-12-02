@@ -9,7 +9,7 @@ unit Schluss;
 {$F+}
 interface
 
-uses MPlayer, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, OPTIONEN, DATEN;
+uses MPlayer, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, OPTIONEN, DATEN, SEG24;
 
 type
   TEndingResumeButton = object(DATEN.TButtonCallbacks)
@@ -157,10 +157,12 @@ type
     procedure Panel1Click(Sender: TObject);
   end;
 
+{$I SCHLUSS.INC}
+
 implementation
 
-uses GELDMENU, ABRECHNE, BAUMENU, SCHIRM, ENDE, GFX, DATMENU, HIGHSCOR, WASNUN, PAUSE, HELP,
-  MONITOR, SOUND, MAP, SEG24, DataVal;
+uses ABRECHNE, BAUMENU, SCHIRM, ENDE, GFX, DATMENU, MONITOR, HIGHSCOR, GELDMENU, WASNUN, PAUSE,
+  HELP, SOUND, MAP;
 
 { ADDRESS: MAIN 0x000d0180 }
 procedure TEndingResumeButton.Activate;
@@ -259,16 +261,16 @@ begin
  Assign(TextFile,PEndingTextPath(@MAP.AuktionTxt)^+'Schluss.txt');Reset(TextFile);
  ReadLn(TextFile,TextLine);Window.OtherDispatchItems[1].Text:=TextLine;
  ReadLn(TextFile,TextLine);Window.OtherDispatchItems[2].Text:=TextLine;
- if (DataVal.Pair0070[1]<>0) and (DataVal.Pair006E[1]=0) then
+ if (DATEN.Pair0070[1]<>0) and (DATEN.Pair006E[1]=0) then
  begin ReadLn(TextFile,TextLine);Window.OtherDispatchItems[3].Text:=TextLine;ReadLn(TextFile);end
  else begin ReadLn(TextFile);ReadLn(TextFile,TextLine);Window.OtherDispatchItems[3].Text:=TextLine;end;
- if DataVal.Pair006E[1]<>0 then
+ if DATEN.Pair006E[1]<>0 then
  begin ReadLn(TextFile,TextLine);Window.OtherDispatchItems[4].Text:=TextLine;SkipEndingTextLines(@TextFile,16);end
  else
  begin
   ReadLn(TextFile);
-  if DataVal.Pair0070[1]=0 then SkipEndingTextLines(@TextFile,8);
-  case ShortInt(DataVal.Pair006E[0]) of
+  if DATEN.Pair0070[1]=0 then SkipEndingTextLines(@TextFile,8);
+  case ShortInt(DATEN.Pair006E[0]) of
    0:begin
     ReadLn(TextFile,TextLine);Window.OtherDispatchItems[4].Text:=TextLine;
     SkipEndingTextLines(@TextFile,7);
@@ -308,14 +310,14 @@ begin
     ReadLn(TextFile,TextLine);Window.OtherDispatchItems[4].Text:=TextLine;
    end;
   end;
-  if DataVal.Pair0070[1]<>0 then SkipEndingTextLines(@TextFile,8);
+  if DATEN.Pair0070[1]<>0 then SkipEndingTextLines(@TextFile,8);
  end;
  ReadLn(TextFile,TextLine);Window.OtherDispatchItems[5].Text:=TextLine+' '+GFX.FormatScaledInteger(ABRECHNE.Proc1_0C6E(1));
  ReadLn(TextFile,TextLine);Window.OtherDispatchItems[5].Text:=Window.OtherDispatchItems[5].Text+' '+TextLine;
  ReadLn(TextFile,TextLine);Window.OtherDispatchItems[6].Text:=TextLine+' '+IntToStr(GELDMENU.SumRecentFinanceHistory(1,
   GELDMENU.PFinanceWindowStateView(MAP.G6F04)^));
  ReadLn(TextFile,TextLine);Window.OtherDispatchItems[6].Text:=Window.OtherDispatchItems[6].Text+' '+TextLine;
- ReadLn(TextFile,TextLine);Window.OtherDispatchItems[7].Text:=TextLine+' '+IntToStr(PLongInt(@DataVal.Pair0068)^);
+ ReadLn(TextFile,TextLine);Window.OtherDispatchItems[7].Text:=TextLine+' '+IntToStr(PLongInt(@DATEN.Pair0068)^);
  ReadLn(TextFile,TextLine);Window.OtherDispatchItems[7].Text:=Window.OtherDispatchItems[7].Text+' '+TextLine;
  ReadLn(TextFile,TextLine);Window.OtherDispatchItems[8].Text:=TextLine;
  ReadLn(TextFile,TextLine);Window.DispatchItems[1].Text:=TextLine;
@@ -338,24 +340,24 @@ begin
  Window.Bitmaps[1].LoadFromFile(PPath144(@MAP.G4F98)^+'schlrahm.bmp');
  Window.Bitmaps[2].LoadFromFile(PPath144(@MAP.G4F98)^+'schlkn.bmp');
  Window.Bitmaps[3].LoadFromFile(PPath144(@MAP.G4F98)^+'schlknpr.bmp');
- DataVal.PNativeEndingResumeButton(@Window.DispatchItems[1])^.Initialize(
+ PNativeEndingResumeButton(@Window.DispatchItems[1])^.Initialize(
   @Window.Bitmaps[2],@Window.Bitmaps[3],'',9,15,294,90,22);
- DataVal.PNativeEndingScoresButton(@Window.DispatchItems[2])^.Initialize(
+ PNativeEndingScoresButton(@Window.DispatchItems[2])^.Initialize(
   @Window.Bitmaps[2],@Window.Bitmaps[3],'',9,119,294,90,22);
- DataVal.PNativeEndingReplayButton(@Window.DispatchItems[3])^.Initialize(
+ PNativeEndingReplayButton(@Window.DispatchItems[3])^.Initialize(
   @Window.Bitmaps[2],@Window.Bitmaps[3],'',9,223,294,90,22);
- DataVal.PNativeEndingStartMenuButton(@Window.DispatchItems[4])^.Initialize(
+ PNativeEndingStartMenuButton(@Window.DispatchItems[4])^.Initialize(
   @Window.Bitmaps[2],@Window.Bitmaps[3],'',9,327,294,90,22);
- DataVal.PNativeEndingCloseButton(@Window.DispatchItems[5])^.Initialize(
+ PNativeEndingCloseButton(@Window.DispatchItems[5])^.Initialize(
   @MAP.ShutdownObjects[0],@MAP.ShutdownObjects[1],'',9,0,0,16,16);
- DataVal.PNativeTextLabel(@Window.OtherDispatchItems[1])^.Initialize('',1,1,16,0,416,16);
- DataVal.PNativeTextLabel(@Window.OtherDispatchItems[2])^.Initialize('',1,9,16,32,400,32);
- DataVal.PNativeTextLabel(@Window.OtherDispatchItems[3])^.Initialize('',1,9,16,74,400,32);
- DataVal.PNativeTextLabel(@Window.OtherDispatchItems[4])^.Initialize('',1,9,16,116,400,32);
- DataVal.PNativeTextLabel(@Window.OtherDispatchItems[5])^.Initialize('',1,9,16,158,400,32);
- DataVal.PNativeTextLabel(@Window.OtherDispatchItems[6])^.Initialize('',1,9,16,200,400,32);
- DataVal.PNativeTextLabel(@Window.OtherDispatchItems[7])^.Initialize('',1,9,16,242,400,16);
- DataVal.PNativeTextLabel(@Window.OtherDispatchItems[8])^.Initialize('',1,9,16,268,400,16);
+ DATEN.PNativeTextLabel(@Window.OtherDispatchItems[1])^.Initialize('',1,1,16,0,416,16);
+ DATEN.PNativeTextLabel(@Window.OtherDispatchItems[2])^.Initialize('',1,9,16,32,400,32);
+ DATEN.PNativeTextLabel(@Window.OtherDispatchItems[3])^.Initialize('',1,9,16,74,400,32);
+ DATEN.PNativeTextLabel(@Window.OtherDispatchItems[4])^.Initialize('',1,9,16,116,400,32);
+ DATEN.PNativeTextLabel(@Window.OtherDispatchItems[5])^.Initialize('',1,9,16,158,400,32);
+ DATEN.PNativeTextLabel(@Window.OtherDispatchItems[6])^.Initialize('',1,9,16,200,400,32);
+ DATEN.PNativeTextLabel(@Window.OtherDispatchItems[7])^.Initialize('',1,9,16,242,400,16);
+ DATEN.PNativeTextLabel(@Window.OtherDispatchItems[8])^.Initialize('',1,9,16,268,400,16);
  TControl(@Window).Height:=330;TControl(@Window).Width:=442;
  with Window.Bild do begin Height:=320;Width:=432;Left:=0;Top:=0;end;
  with Window.Image1 do
@@ -424,7 +426,7 @@ begin
  R.Image1.Show;
  R.Active:=0;R.Mode:=0;
  SCHIRM.Proc4_24A0;
- R.FlagF8A:=DataVal.Pair005A[1];
+ R.FlagF8A:=DATEN.Pair005A[1];
  BAUMENU.StopMusicPlayback;
  HELP.CollapseControlHeight(TControl(@DATMENU.PByte8(PSlot13(@MAP.TileAnchorB[$FC])^)^));
  MONITOR.Proc9_077A;
@@ -434,10 +436,10 @@ begin
  Application.ProcessMessages;
  TForm(MAP.G6624).SetFocus;
  TControl(MAP.G6624).Enabled:=True;
- if (DataVal.Pair0070[1]<>0) and (DataVal.Pair006E[1]=0) then
+ if (DATEN.Pair0070[1]<>0) and (DATEN.Pair006E[1]=0) then
  begin
   R.MusikPlayer.FileName:=PPath144(@MAP.Pad4E8C[$7A])^+'gewonn.mid';
-  case ShortInt(DataVal.Pair006E[0]) of
+  case ShortInt(DATEN.Pair006E[0]) of
    0:R.Filmplayer.FileName:=PPath144(@MAP.Pad4F9C[$8E])^+'ABrente.avi';
    1:R.Filmplayer.FileName:=PPath144(@MAP.Pad4F9C[$8E])^+'ABgeld.avi';
    3:R.Filmplayer.FileName:=PPath144(@MAP.Pad4F9C[$8E])^+'ABking.avi';
@@ -474,7 +476,7 @@ begin
  TControl(@R).Left:=(Integer(MAP.W54FC)-TControl(@R).Width) div 2;
  R.Bitmaps[0].LoadFromFile(PPath144(@MAP.G4F98)^ + 'schluss.bmp');
  R.Bild.Canvas.Draw(0,0,R.Bitmaps[0]);
- if (DataVal.Pair0070[1]<>0) and (DataVal.Pair006E[1]=0) then
+ if (DATEN.Pair0070[1]<>0) and (DATEN.Pair006E[1]=0) then
   R.DispatchItems[1].Dispatch.Slot2(R.Bild);
  R.DispatchItems[2].Dispatch.Slot2(R.Bild);
  R.DispatchItems[3].Dispatch.Slot2(R.Bild);
@@ -487,7 +489,7 @@ begin
  R.OtherDispatchItems[5].Dispatch.Slot2(R.Bild);
  R.OtherDispatchItems[6].Dispatch.Slot2(R.Bild);
  R.OtherDispatchItems[7].Dispatch.Slot2(R.Bild);
- if DataVal.Pair0068[4]<>0 then
+ if DATEN.Pair0068[4]<>0 then
   R.OtherDispatchItems[8].Dispatch.Slot2(R.Bild);
  R.Bild.Show;
  R.Bild.Enabled:=True;
@@ -782,7 +784,7 @@ begin
   begin
     F1 := A0;
     F3 := A1;
-    if DataVal.Pair0070[0] <> 0 then
+    if DATEN.Pair0070[0] <> 0 then
       F5 := 1
     else
       F5 := PTiles(MAP.G7372)^[A2].F0;

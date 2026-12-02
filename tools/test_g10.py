@@ -11,6 +11,7 @@ import gen_rebrew_functions
 import decompile
 import byte_match
 import gen_tree
+from native_test_data import flat_data_references, flat_data_source
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -357,7 +358,7 @@ class LaneBodiesTest(unittest.TestCase):
         self.assertEqual((len(original),len(raw)),(70,199))
         self.assertEqual(native.segments[34].data[0xA02:0xA0A],b'\x07Holiday')
         self.assertEqual(native.segments[34].data[0x71],0)
-        data = (ROOT/'src/main/DATAVAL.PAS').read_text()
+        data = flat_data_source()
         def initialized(name):
             # Typed logical views split one pool constant into ordered NAME_Lxxxx pieces.
             pieces = re.findall(r'\b'+name+r'(?:_L[0-9A-F]{4})?: array\[[^\]]+\] of Byte = \(\s*(.*?)\);',data,re.S)
@@ -445,7 +446,7 @@ class LaneBodiesTest(unittest.TestCase):
             self.assertEqual(bridges,0)
             self.assertEqual(providers,{(2,0xFAA):1,(32,0x1142):1,(32,0x1808):1,(1,0xC6E):1,
                                         (6,0x11A0):1,(8,0x1BDF):1,(13,0x1016):2})
-        self.assertIn(body,(ROOT/'src/main/ABRECHNE.PAS').read_text())
+        self.assertIn(body,flat_data_references((ROOT/'src/main/ABRECHNE.PAS').read_text()))
 
     def test_button_press_blit_preserves_logical_coordinates_and_real_providers(self):
         self.assert_logical_button_blit('DrawActiveModeButton',0x2,114,0x6006,1)
@@ -462,7 +463,7 @@ class LaneBodiesTest(unittest.TestCase):
         starts = (0,25,50,88,113,138,176,201,226,264,289,314,339,364,389,414,439,464,489,514,539,577,615)
         self.assertEqual([struct.unpack_from('<hh',logical,0x12C0+i*4) for i in range(23)],
                          [(x,x+24) for x in starts])
-        declarations = (ROOT/'src/main/DATAVAL.PAS').read_text()
+        declarations = flat_data_source()
         def data_bytes(name):
             # Typed logical views split one pool constant into ordered NAME_Lxxxx pieces.
             pieces = re.findall(r'\b'+name+r'(?:_L[0-9A-F]{4})?: array\[[^\]]+\] of Byte = \(\s*(.*?)\);',declarations,re.S)
@@ -652,7 +653,7 @@ class LaneBodiesTest(unittest.TestCase):
                 self.assertEqual(expected,got,(hex(left.address),left.op_str,right.op_str))
             self.assertEqual((bridge_count,len(checked_far),len(checked_near)),(0,30,13))
             self.assertEqual(checked_fields,fields)
-        self.assertIn(body,(ROOT/'src/main/ABRECHNE.PAS').read_text())
+        self.assertIn(body,flat_data_references((ROOT/'src/main/ABRECHNE.PAS').read_text()))
 
     def test_layered_tile_renderer_preserves_full_extent_tables_and_all_operands(self):
         from rebrew.formats.ne_relocations import read_segment_fixups

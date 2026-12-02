@@ -2,349 +2,349 @@ unit STATEIO;
 { Reconstruction name; native code 0:0243..1FCD has no recovered unit name. }
 {$F+}
 interface
-procedure Proc0_0243(var A0: file);
-procedure Proc0_032E(var A0: file);
-procedure Proc0_0C6A(var A0:file);
-procedure Proc0_17BC;
+procedure WriteTerrainSnapshot(var StateFile: file);
+procedure WriteCoreGameState(var StateFile: file);
+procedure ReadCoreGameState(var StateFile:file);
+procedure LoadAndValidateInstallationPaths;
 procedure Proc0_1E9B;
-procedure Proc0_1EA0;
+procedure InitializeGameOptions;
 implementation
-uses BACKGROU, MPlayer, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, Dialogs,
-  DATEN, BAUMENU, SCHIRM, ENDE, AUKTION, SABOTAGE, GFX, INFOBOXU, KOMPASS, LADEN, DATMENU,
-    HIGHSCOR, WASNUN, PAUSE, HELP, MONITOR, DARSTELL, START, SCHLUSS, GELDMENU, SEG15, UBERMENU,
-    SOUND, BAUEN, MAP, UEMAP2, DataVal;
+uses MPlayer, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, Dialogs, BACKGROU,
+  DATEN, BAUMENU, SCHIRM, ENDE, AUKTION, SABOTAGE, GFX, INFOBOXU, DATMENU, KOMPASS, MONITOR,
+  DARSTELL, START, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, SEG15, UBERMENU, WASNUN, PAUSE, HELP, SOUND,
+  BAUEN, MAP, UEMAP2;
 { ADDRESS: MAIN 0x00000243 }
-procedure Proc0_0243;
+procedure WriteTerrainSnapshot;
 begin
  {$I-}
- BlockWrite(A0,MAP.Map0^,$F619);
- BlockWrite(A0,MAP.MapTileA^,$F619);
- BlockWrite(A0,MAP.MapTileMid^,$F619);
- BlockWrite(A0,MAP.MapTileC^,$F619);
- BlockWrite(A0,MAP.G5510^,$F619);
- BlockWrite(A0,MAP.G5514^,$F619);
- BlockWrite(A0,MAP.G5518^,$F619);
- BlockWrite(A0,MAP.CoarseMapValues^,$3E04);
- BlockWrite(A0,MAP.HalfMap^,$F714);
- BlockWrite(A0,MAP.W552C,2);
+ BlockWrite(StateFile,MAP.Map0^,$F619);
+ BlockWrite(StateFile,MAP.MapTileA^,$F619);
+ BlockWrite(StateFile,MAP.MapTileMid^,$F619);
+ BlockWrite(StateFile,MAP.MapTileC^,$F619);
+ BlockWrite(StateFile,MAP.G5510^,$F619);
+ BlockWrite(StateFile,MAP.G5514^,$F619);
+ BlockWrite(StateFile,MAP.G5518^,$F619);
+ BlockWrite(StateFile,MAP.CoarseMapValues^,$3E04);
+ BlockWrite(StateFile,MAP.HalfMap^,$F714);
+ BlockWrite(StateFile,MAP.W552C,2);
  {$I+}
 end;
 { ADDRESS: MAIN 0x0000032e }
-procedure Proc0_032E(var A0: file);
+procedure WriteCoreGameState(var StateFile: file);
 begin
  {$I-}
-  BlockWrite(A0, Pair0066[1], 1);
-  BlockWrite(A0, G009E, 2);
-  BlockWrite(A0, P6330, 4);
-  BlockWrite(A0, P6334, 4);
-  BlockWrite(A0, P6338view, 4);
-  BlockWrite(A0, Data0000_004E[6], 1);
-  BlockWrite(A0, Data0000_004E[7], 1);
-  BlockWrite(A0, Pair0056[1], 1);
-  BlockWrite(A0, Pair0058, 1);
-  BlockWrite(A0, Pair0058[1], 1);
-  BlockWrite(A0, Pair005A, 1);
-  BlockWrite(A0, Pair005A[1], 1);
-  BlockWrite(A0, Pair0060[1], 1);
-  BlockWrite(A0, Pair0060, 1);
-  BlockWrite(A0, Pair005C, 1);
-  BlockWrite(A0, Pair005C[1], 1);
-  BlockWrite(A0, Pair005E, 1);
-  BlockWrite(A0, Pair005E[1], 1);
-  BlockWrite(A0, Pair0060[3], 1);
-  BlockWrite(A0, Pair0060[4], 1);
-  BlockWrite(A0, Pair0060[5], 1);
-  BlockWrite(A0, Pair0066, 1);
-  BlockWrite(A0, Pair0070[4], 8);
-  BlockWrite(A0, Pred7c, 1);
-  BlockWrite(A0, Pair0086, 1);
-  BlockWrite(A0, Pair0086[1], 1);
-  BlockWrite(A0, Pair008A, 2);
-  BlockWrite(A0, Pair008E, 2);
-  BlockWrite(A0, Pair0090, 2);
-  BlockWrite(A0, Pair0092, 2);
-  BlockWrite(A0, Pair0094, 2);
-  BlockWrite(A0, G0096, 4);
-  BlockWrite(A0, G009A, 2);
-  BlockWrite(A0, Pair00A2, 2);
-  BlockWrite(A0, Pair00A4, 2);
-  BlockWrite(A0, Pair00A4[2], 1);
-  BlockWrite(A0, Buf0102, 2048);
-  BlockWrite(A0, Buf0902, 2304);
-  BlockWrite(A0, B54FA, 1);
-  BlockWrite(A0, Map0^, $F619);
-  BlockWrite(A0, MapTileA^, $F619);
-  BlockWrite(A0, MapTileMid^, $F619);
-  BlockWrite(A0, MapTileC^, $F619);
-  BlockWrite(A0, G5510^, $F619);
-  BlockWrite(A0, G5514^, $F619);
-  BlockWrite(A0, G5518^, $F619);
-  BlockWrite(A0, MapTile1^, $F619);
-  BlockWrite(A0, MapTile2^, $F619);
-  BlockWrite(A0, CoarseMapValues^, $3E04);
-  BlockWrite(A0, HalfMap^, $F714);
-  BlockWrite(A0, W552C, 2);
-  BlockWrite(A0, Pad552E, 1);
-  BlockWrite(A0, W5530, 4);
-  BlockWrite(A0, W5534, 2);
-  BlockWrite(A0, Pad5536, 2684);
-  BlockWrite(A0, W5FB2, 1);
-  BlockWrite(A0, W5FB4, 2);
-  BlockWrite(A0, W5FB6, 2);
-  BlockWrite(A0, W5FB8, 2);
-  BlockWrite(A0, W5FBA, 2);
-  BlockWrite(A0, W5FBC, 2);
-  BlockWrite(A0, W5FBE, 1);
-  BlockWrite(A0, P6042, 4);
-  BlockWrite(A0, P6046, 4);
-  BlockWrite(A0, P604C, 4);
-  BlockWrite(A0, P6050, 4);
-  BlockWrite(A0, B6054, 1);
-  BlockWrite(A0, W6056, 2);
-  BlockWrite(A0, Pad6058, 2);
-  BlockWrite(A0, W605A, 4);
-  BlockWrite(A0, W605E, 2);
-  BlockWrite(A0, W6062, 2);
-  BlockWrite(A0, W6064, 2);
-  BlockWrite(A0, W6066, 2);
-  BlockWrite(A0, W6068, 2);
-  BlockWrite(A0, W606A, 2);
-  BlockWrite(A0, W606C, 2);
-  BlockWrite(A0, W606E, 2);
-  BlockWrite(A0, W6070, 2);
-  BlockWrite(A0, W6072, 2);
-  BlockWrite(A0, W6074, 2);
-  BlockWrite(A0, W6076, 2);
-  BlockWrite(A0, Pad6078, 2);
-  BlockWrite(A0, W607A, 2);
-  BlockWrite(A0, W607C, 2);
-  BlockWrite(A0, W607E, 2);
-  BlockWrite(A0, B6080, 1);
-  BlockWrite(A0, B6081, 1);
-  BlockWrite(A0, Pad6082, 1);
-  BlockWrite(A0, W6084, 2);
-  BlockWrite(A0, W6086, 2);
-  BlockWrite(A0, W6088, 2);
-  BlockWrite(A0, W608A, 1);
-  BlockWrite(A0, Pad608C, 2);
-  BlockWrite(A0, W608E, 2);
-  BlockWrite(A0, G6090, 671);
-  BlockWrite(A0, Pair0056, 1);
-  BlockWrite(A0, Pair12AA[18], 2);
-  BlockWrite(A0, G12BE, 2);
-  BlockWrite(A0, Data0000_008C, 2);
-  BlockWrite(A0, G6344, 4);
-  BlockWrite(A0, P6348, 4);
-  BlockWrite(A0, G634C, 1);
-  BlockWrite(A0, W5530, 4);
-  BlockWrite(A0, W5534, 2);
-  BlockWrite(A0, W5FBA, 2);
-  BlockWrite(A0, W5FBC, 2);
-  BlockWrite(A0, G006E, 1);
-  BlockWrite(A0, Pair006E[1], 1);
-  BlockWrite(A0, Pair0070[1], 1);
-  BlockWrite(A0, Pair0070[2], 1);
+  BlockWrite(StateFile, Pair0066[1], 1);
+  BlockWrite(StateFile, G009E, 2);
+  BlockWrite(StateFile, P6330, 4);
+  BlockWrite(StateFile, P6334, 4);
+  BlockWrite(StateFile, P6338view, 4);
+  BlockWrite(StateFile, Data0000_004E[6], 1);
+  BlockWrite(StateFile, Data0000_004E[7], 1);
+  BlockWrite(StateFile, Pair0056[1], 1);
+  BlockWrite(StateFile, Pair0058, 1);
+  BlockWrite(StateFile, Pair0058[1], 1);
+  BlockWrite(StateFile, Pair005A, 1);
+  BlockWrite(StateFile, Pair005A[1], 1);
+  BlockWrite(StateFile, Pair0060[1], 1);
+  BlockWrite(StateFile, Pair0060, 1);
+  BlockWrite(StateFile, Pair005C, 1);
+  BlockWrite(StateFile, Pair005C[1], 1);
+  BlockWrite(StateFile, Pair005E, 1);
+  BlockWrite(StateFile, Pair005E[1], 1);
+  BlockWrite(StateFile, Pair0060[3], 1);
+  BlockWrite(StateFile, Pair0060[4], 1);
+  BlockWrite(StateFile, Pair0060[5], 1);
+  BlockWrite(StateFile, Pair0066, 1);
+  BlockWrite(StateFile, Pair0070[4], 8);
+  BlockWrite(StateFile, Pred7c, 1);
+  BlockWrite(StateFile, Pair0086, 1);
+  BlockWrite(StateFile, Pair0086[1], 1);
+  BlockWrite(StateFile, Pair008A, 2);
+  BlockWrite(StateFile, Pair008E, 2);
+  BlockWrite(StateFile, Pair0090, 2);
+  BlockWrite(StateFile, Pair0092, 2);
+  BlockWrite(StateFile, Pair0094, 2);
+  BlockWrite(StateFile, G0096, 4);
+  BlockWrite(StateFile, G009A, 2);
+  BlockWrite(StateFile, Pair00A2, 2);
+  BlockWrite(StateFile, Pair00A4, 2);
+  BlockWrite(StateFile, Pair00A4[2], 1);
+  BlockWrite(StateFile, Buf0102, 2048);
+  BlockWrite(StateFile, Buf0902, 2304);
+  BlockWrite(StateFile, B54FA, 1);
+  BlockWrite(StateFile, Map0^, $F619);
+  BlockWrite(StateFile, MapTileA^, $F619);
+  BlockWrite(StateFile, MapTileMid^, $F619);
+  BlockWrite(StateFile, MapTileC^, $F619);
+  BlockWrite(StateFile, G5510^, $F619);
+  BlockWrite(StateFile, G5514^, $F619);
+  BlockWrite(StateFile, G5518^, $F619);
+  BlockWrite(StateFile, MapTile1^, $F619);
+  BlockWrite(StateFile, MapTile2^, $F619);
+  BlockWrite(StateFile, CoarseMapValues^, $3E04);
+  BlockWrite(StateFile, HalfMap^, $F714);
+  BlockWrite(StateFile, W552C, 2);
+  BlockWrite(StateFile, Pad552E, 1);
+  BlockWrite(StateFile, W5530, 4);
+  BlockWrite(StateFile, W5534, 2);
+  BlockWrite(StateFile, Pad5536, 2684);
+  BlockWrite(StateFile, W5FB2, 1);
+  BlockWrite(StateFile, W5FB4, 2);
+  BlockWrite(StateFile, W5FB6, 2);
+  BlockWrite(StateFile, W5FB8, 2);
+  BlockWrite(StateFile, W5FBA, 2);
+  BlockWrite(StateFile, W5FBC, 2);
+  BlockWrite(StateFile, W5FBE, 1);
+  BlockWrite(StateFile, P6042, 4);
+  BlockWrite(StateFile, P6046, 4);
+  BlockWrite(StateFile, P604C, 4);
+  BlockWrite(StateFile, P6050, 4);
+  BlockWrite(StateFile, B6054, 1);
+  BlockWrite(StateFile, W6056, 2);
+  BlockWrite(StateFile, Pad6058, 2);
+  BlockWrite(StateFile, W605A, 4);
+  BlockWrite(StateFile, W605E, 2);
+  BlockWrite(StateFile, W6062, 2);
+  BlockWrite(StateFile, W6064, 2);
+  BlockWrite(StateFile, W6066, 2);
+  BlockWrite(StateFile, W6068, 2);
+  BlockWrite(StateFile, W606A, 2);
+  BlockWrite(StateFile, W606C, 2);
+  BlockWrite(StateFile, W606E, 2);
+  BlockWrite(StateFile, W6070, 2);
+  BlockWrite(StateFile, W6072, 2);
+  BlockWrite(StateFile, W6074, 2);
+  BlockWrite(StateFile, W6076, 2);
+  BlockWrite(StateFile, Pad6078, 2);
+  BlockWrite(StateFile, W607A, 2);
+  BlockWrite(StateFile, W607C, 2);
+  BlockWrite(StateFile, W607E, 2);
+  BlockWrite(StateFile, B6080, 1);
+  BlockWrite(StateFile, B6081, 1);
+  BlockWrite(StateFile, Pad6082, 1);
+  BlockWrite(StateFile, W6084, 2);
+  BlockWrite(StateFile, W6086, 2);
+  BlockWrite(StateFile, W6088, 2);
+  BlockWrite(StateFile, W608A, 1);
+  BlockWrite(StateFile, Pad608C, 2);
+  BlockWrite(StateFile, W608E, 2);
+  BlockWrite(StateFile, G6090, 671);
+  BlockWrite(StateFile, Pair0056, 1);
+  BlockWrite(StateFile, Pair12AA[18], 2);
+  BlockWrite(StateFile, G12BE, 2);
+  BlockWrite(StateFile, Data0000_008C, 2);
+  BlockWrite(StateFile, G6344, 4);
+  BlockWrite(StateFile, P6348, 4);
+  BlockWrite(StateFile, G634C, 1);
+  BlockWrite(StateFile, W5530, 4);
+  BlockWrite(StateFile, W5534, 2);
+  BlockWrite(StateFile, W5FBA, 2);
+  BlockWrite(StateFile, W5FBC, 2);
+  BlockWrite(StateFile, G006E, 1);
+  BlockWrite(StateFile, Pair006E[1], 1);
+  BlockWrite(StateFile, Pair0070[1], 1);
+  BlockWrite(StateFile, Pair0070[2], 1);
  {$I+}
 end;
 { ADDRESS: MAIN 0x00000c6a }
-procedure Proc0_0C6A(var A0:file);
+procedure ReadCoreGameState(var StateFile:file);
 begin
  {$I-}
- BlockRead(A0,DataVal.D0054[$13],1);
- BlockRead(A0,DataVal.D009E,2);
- BlockRead(A0,MAP.P6330,4);
- BlockRead(A0,MAP.P6334,4);
- BlockRead(A0,MAP.L6338,4);
- BlockRead(A0,DataVal.D0054[$0],1);
- BlockRead(A0,DataVal.D0054[$1],1);
- BlockRead(A0,DataVal.D0054[$3],1);
- BlockRead(A0,DataVal.D0054[$4],1);
- BlockRead(A0,DataVal.D0054[$5],1);
- BlockRead(A0,DataVal.D0054[$6],1);
- BlockRead(A0,DataVal.D0054[$7],1);
- BlockRead(A0,DataVal.D0054[$D],1);
- BlockRead(A0,DataVal.D0054[$C],1);
- BlockRead(A0,DataVal.D0054[$8],1);
- BlockRead(A0,DataVal.D0054[$9],1);
- BlockRead(A0,DataVal.D0054[$A],1);
- BlockRead(A0,DataVal.D0054[$B],1);
- BlockRead(A0,DataVal.D0054[$F],1);
- BlockRead(A0,DataVal.D0054[$10],1);
- BlockRead(A0,DataVal.D0054[$11],1);
- BlockRead(A0,DataVal.D0054[$12],1);
- BlockRead(A0,DataVal.D0074,8);
- BlockRead(A0,DataVal.D007C,1);
- BlockRead(A0,DataVal.D0086[0],1);
- BlockRead(A0,DataVal.D0086[1],1);
- BlockRead(A0,DataVal.D008A,2);
- BlockRead(A0,DataVal.D008E,2);
- BlockRead(A0,DataVal.D0090,2);
- BlockRead(A0,DataVal.D0092,2);
- BlockRead(A0,DataVal.D0094,2);
- BlockRead(A0,DataVal.D0096,4);
- BlockRead(A0,DataVal.D009A,2);
- BlockRead(A0,DataVal.D00A2,2);
- BlockRead(A0,DataVal.D00A4[0],2);
- BlockRead(A0,DataVal.D00A4[2],1);
- BlockRead(A0,DataVal.D0102,2048);
- BlockRead(A0,DataVal.D0902,2304);
- BlockRead(A0,MAP.B54FA,1);
- BlockRead(A0,MAP.Map0^,63001);
- BlockRead(A0,MAP.MapTileA^,63001);
- BlockRead(A0,MAP.MapTileMid^,63001);
- BlockRead(A0,MAP.MapTileC^,63001);
- BlockRead(A0,MAP.G5510^,63001);
- BlockRead(A0,MAP.G5514^,63001);
- BlockRead(A0,MAP.G5518^,63001);
- BlockRead(A0,MAP.MapTile1^,63001);
- BlockRead(A0,MAP.MapTile2^,63001);
- BlockRead(A0,MAP.CoarseMapValues^,15876);
- BlockRead(A0,MAP.HalfMap^,63252);
- BlockRead(A0,MAP.W552C,2);
- BlockRead(A0,MAP.Pad552E,1);
- BlockRead(A0,MAP.W5530,4);
- BlockRead(A0,MAP.W5534,2);
- BlockRead(A0,MAP.Pad5536,2684);
- BlockRead(A0,MAP.W5FB2,1);
- BlockRead(A0,MAP.W5FB4,2);
- BlockRead(A0,MAP.W5FB6,2);
- BlockRead(A0,MAP.W5FB8,2);
- BlockRead(A0,MAP.W5FBA,2);
- BlockRead(A0,MAP.W5FBC,2);
- BlockRead(A0,MAP.W5FBE,1);
- BlockRead(A0,MAP.P6042,4);
- BlockRead(A0,MAP.P6046,4);
- BlockRead(A0,MAP.P604C,4);
- BlockRead(A0,MAP.P6050,4);
- BlockRead(A0,MAP.B6054,1);
- BlockRead(A0,MAP.W6056,2);
- BlockRead(A0,MAP.Pad6058,2);
- BlockRead(A0,MAP.W605A,4);
- BlockRead(A0,MAP.W605E,2);
- BlockRead(A0,MAP.W6062,2);
- BlockRead(A0,MAP.W6064,2);
- BlockRead(A0,MAP.W6066,2);
- BlockRead(A0,MAP.W6068,2);
- BlockRead(A0,MAP.W606A,2);
- BlockRead(A0,MAP.W606C,2);
- BlockRead(A0,MAP.W606E,2);
- BlockRead(A0,MAP.W6070,2);
- BlockRead(A0,MAP.W6072,2);
- BlockRead(A0,MAP.W6074,2);
- BlockRead(A0,MAP.W6076,2);
- BlockRead(A0,MAP.Pad6078,2);
- BlockRead(A0,MAP.W607A,2);
- BlockRead(A0,MAP.W607C,2);
- BlockRead(A0,MAP.W607E,2);
- BlockRead(A0,MAP.B6080,1);
- BlockRead(A0,MAP.B6081,1);
- BlockRead(A0,MAP.Pad6082,1);
- BlockRead(A0,MAP.W6084,2);
- BlockRead(A0,MAP.W6086,2);
- BlockRead(A0,MAP.W6088,2);
- BlockRead(A0,MAP.W608A,1);
- BlockRead(A0,MAP.Pad608C,2);
- BlockRead(A0,MAP.W608E,2);
- BlockRead(A0,MAP.G6090,671);
- BlockRead(A0,DataVal.D0054[$2],1);
- BlockRead(A0,DataVal.D12BC,2);
- BlockRead(A0,DataVal.D12BE,2);
- BlockRead(A0,DataVal.D008C,2);
- BlockRead(A0,MAP.G6344,4);
- BlockRead(A0,MAP.P6348,4);
- BlockRead(A0,MAP.G634C,1);
- BlockRead(A0,MAP.W5530,4);
- BlockRead(A0,MAP.W5534,2);
- BlockRead(A0,MAP.W5FBA,2);
- BlockRead(A0,MAP.W5FBC,2);
- BlockRead(A0,DataVal.D0054[$1A],1);
- BlockRead(A0,DataVal.D0054[$1B],1);
- BlockRead(A0,DataVal.D0054[$1D],1);
- BlockRead(A0,DataVal.D0054[$1E],1);
+ BlockRead(StateFile,DATEN.D0054[$13],1);
+ BlockRead(StateFile,DATEN.D009E,2);
+ BlockRead(StateFile,MAP.P6330,4);
+ BlockRead(StateFile,MAP.P6334,4);
+ BlockRead(StateFile,MAP.L6338,4);
+ BlockRead(StateFile,DATEN.D0054[$0],1);
+ BlockRead(StateFile,DATEN.D0054[$1],1);
+ BlockRead(StateFile,DATEN.D0054[$3],1);
+ BlockRead(StateFile,DATEN.D0054[$4],1);
+ BlockRead(StateFile,DATEN.D0054[$5],1);
+ BlockRead(StateFile,DATEN.D0054[$6],1);
+ BlockRead(StateFile,DATEN.D0054[$7],1);
+ BlockRead(StateFile,DATEN.D0054[$D],1);
+ BlockRead(StateFile,DATEN.D0054[$C],1);
+ BlockRead(StateFile,DATEN.D0054[$8],1);
+ BlockRead(StateFile,DATEN.D0054[$9],1);
+ BlockRead(StateFile,DATEN.D0054[$A],1);
+ BlockRead(StateFile,DATEN.D0054[$B],1);
+ BlockRead(StateFile,DATEN.D0054[$F],1);
+ BlockRead(StateFile,DATEN.D0054[$10],1);
+ BlockRead(StateFile,DATEN.D0054[$11],1);
+ BlockRead(StateFile,DATEN.D0054[$12],1);
+ BlockRead(StateFile,DATEN.D0074,8);
+ BlockRead(StateFile,DATEN.D007C,1);
+ BlockRead(StateFile,DATEN.D0086[0],1);
+ BlockRead(StateFile,DATEN.D0086[1],1);
+ BlockRead(StateFile,DATEN.D008A,2);
+ BlockRead(StateFile,DATEN.D008E,2);
+ BlockRead(StateFile,DATEN.D0090,2);
+ BlockRead(StateFile,DATEN.D0092,2);
+ BlockRead(StateFile,DATEN.D0094,2);
+ BlockRead(StateFile,DATEN.D0096,4);
+ BlockRead(StateFile,DATEN.D009A,2);
+ BlockRead(StateFile,DATEN.D00A2,2);
+ BlockRead(StateFile,DATEN.D00A4[0],2);
+ BlockRead(StateFile,DATEN.D00A4[2],1);
+ BlockRead(StateFile,DATEN.D0102,2048);
+ BlockRead(StateFile,DATEN.D0902,2304);
+ BlockRead(StateFile,MAP.B54FA,1);
+ BlockRead(StateFile,MAP.Map0^,63001);
+ BlockRead(StateFile,MAP.MapTileA^,63001);
+ BlockRead(StateFile,MAP.MapTileMid^,63001);
+ BlockRead(StateFile,MAP.MapTileC^,63001);
+ BlockRead(StateFile,MAP.G5510^,63001);
+ BlockRead(StateFile,MAP.G5514^,63001);
+ BlockRead(StateFile,MAP.G5518^,63001);
+ BlockRead(StateFile,MAP.MapTile1^,63001);
+ BlockRead(StateFile,MAP.MapTile2^,63001);
+ BlockRead(StateFile,MAP.CoarseMapValues^,15876);
+ BlockRead(StateFile,MAP.HalfMap^,63252);
+ BlockRead(StateFile,MAP.W552C,2);
+ BlockRead(StateFile,MAP.Pad552E,1);
+ BlockRead(StateFile,MAP.W5530,4);
+ BlockRead(StateFile,MAP.W5534,2);
+ BlockRead(StateFile,MAP.Pad5536,2684);
+ BlockRead(StateFile,MAP.W5FB2,1);
+ BlockRead(StateFile,MAP.W5FB4,2);
+ BlockRead(StateFile,MAP.W5FB6,2);
+ BlockRead(StateFile,MAP.W5FB8,2);
+ BlockRead(StateFile,MAP.W5FBA,2);
+ BlockRead(StateFile,MAP.W5FBC,2);
+ BlockRead(StateFile,MAP.W5FBE,1);
+ BlockRead(StateFile,MAP.P6042,4);
+ BlockRead(StateFile,MAP.P6046,4);
+ BlockRead(StateFile,MAP.P604C,4);
+ BlockRead(StateFile,MAP.P6050,4);
+ BlockRead(StateFile,MAP.B6054,1);
+ BlockRead(StateFile,MAP.W6056,2);
+ BlockRead(StateFile,MAP.Pad6058,2);
+ BlockRead(StateFile,MAP.W605A,4);
+ BlockRead(StateFile,MAP.W605E,2);
+ BlockRead(StateFile,MAP.W6062,2);
+ BlockRead(StateFile,MAP.W6064,2);
+ BlockRead(StateFile,MAP.W6066,2);
+ BlockRead(StateFile,MAP.W6068,2);
+ BlockRead(StateFile,MAP.W606A,2);
+ BlockRead(StateFile,MAP.W606C,2);
+ BlockRead(StateFile,MAP.W606E,2);
+ BlockRead(StateFile,MAP.W6070,2);
+ BlockRead(StateFile,MAP.W6072,2);
+ BlockRead(StateFile,MAP.W6074,2);
+ BlockRead(StateFile,MAP.W6076,2);
+ BlockRead(StateFile,MAP.Pad6078,2);
+ BlockRead(StateFile,MAP.W607A,2);
+ BlockRead(StateFile,MAP.W607C,2);
+ BlockRead(StateFile,MAP.W607E,2);
+ BlockRead(StateFile,MAP.B6080,1);
+ BlockRead(StateFile,MAP.B6081,1);
+ BlockRead(StateFile,MAP.Pad6082,1);
+ BlockRead(StateFile,MAP.W6084,2);
+ BlockRead(StateFile,MAP.W6086,2);
+ BlockRead(StateFile,MAP.W6088,2);
+ BlockRead(StateFile,MAP.W608A,1);
+ BlockRead(StateFile,MAP.Pad608C,2);
+ BlockRead(StateFile,MAP.W608E,2);
+ BlockRead(StateFile,MAP.G6090,671);
+ BlockRead(StateFile,DATEN.D0054[$2],1);
+ BlockRead(StateFile,DATEN.D12BC,2);
+ BlockRead(StateFile,DATEN.D12BE,2);
+ BlockRead(StateFile,DATEN.D008C,2);
+ BlockRead(StateFile,MAP.G6344,4);
+ BlockRead(StateFile,MAP.P6348,4);
+ BlockRead(StateFile,MAP.G634C,1);
+ BlockRead(StateFile,MAP.W5530,4);
+ BlockRead(StateFile,MAP.W5534,2);
+ BlockRead(StateFile,MAP.W5FBA,2);
+ BlockRead(StateFile,MAP.W5FBC,2);
+ BlockRead(StateFile,DATEN.D0054[$1A],1);
+ BlockRead(StateFile,DATEN.D0054[$1B],1);
+ BlockRead(StateFile,DATEN.D0054[$1D],1);
+ BlockRead(StateFile,DATEN.D0054[$1E],1);
  {$I+}
 end;
 { ADDRESS: MAIN 0x000017bc }
-procedure Proc0_17BC;
+procedure LoadAndValidateInstallationPaths;
 type PWord2=^Word;
- TPath2=string[144];PPath2=^TPath2;
- TCDPaths2=array[0..2]of TPath2;PCDPaths2=^TCDPaths2;
+ TInstallationPath=string[144];PInstallationPath=^TInstallationPath;
+ TSpeechDirectoryPaths=array[0..2]of TInstallationPath;PSpeechDirectoryPaths=^TSpeechDirectoryPaths;
 const
- MsgMissing='Bitte starten Sie zun'#228'chst SETUP.EXE von der HOLIDAY ISLAND CD.';
- MsgFiles='Bitte legen Sie die HOLIDAY ISLAND CD in das CD-Rom Laufwerk und starten Sie HOLIDAY ISLAND neu.';
-var F:Text;S:string;
+ MissingSetupMessage='Bitte starten Sie zun'#228'chst SETUP.EXE von der HOLIDAY ISLAND CD.';
+ MissingMediaMessage='Bitte legen Sie die HOLIDAY ISLAND CD in das CD-Rom Laufwerk und starten Sie HOLIDAY ISLAND neu.';
+var SetupFile:Text;SetupLine:string;
 begin
  if not FileExists('setup.dat')then
  begin
   THintergrund(MAP.P6456).Timer1.Enabled:=False;
-  if MessageDlg(MsgMissing,mtInformation,[mbOK],0)=mrOK then Halt(0) else Halt(0);
+  if MessageDlg(MissingSetupMessage,mtInformation,[mbOK],0)=mrOK then Halt(0) else Halt(0);
  end;
  {$I-}
- AssignFile(F,'setup.dat');
- Reset(F);
- ReadLn(F,S);
- PPath2(@MAP.Pad4D50)^:=S;
- PPath2(@MAP.G4DE2)^:=PPath2(@MAP.Pad4D50)^+'Data\';
- PPath2(@MAP.AuktionTxt)^:=PPath2(@MAP.Pad4D50)^+'Texte\';
- PPath2(@MAP.TileAnchorA[$2C])^:='Maps\';
- PPath2(@MAP.TileAnchorA[$BE])^:=PPath2(@MAP.Pad4D50)^+'Szenario\';
- PPath2(@MAP.TileAnchorA[$150])^:='Sound\';
- PPath2(@MAP.Pad4E8C[$7A])^:='Musik\';
- ReadLn(F,S);
- if S='0' then
+ AssignFile(SetupFile,'setup.dat');
+ Reset(SetupFile);
+ ReadLn(SetupFile,SetupLine);
+ PInstallationPath(@MAP.Pad4D50)^:=SetupLine;
+ PInstallationPath(@MAP.G4DE2)^:=PInstallationPath(@MAP.Pad4D50)^+'Data\';
+ PInstallationPath(@MAP.AuktionTxt)^:=PInstallationPath(@MAP.Pad4D50)^+'Texte\';
+ PInstallationPath(@MAP.TileAnchorA[$2C])^:='Maps\';
+ PInstallationPath(@MAP.TileAnchorA[$BE])^:=PInstallationPath(@MAP.Pad4D50)^+'Szenario\';
+ PInstallationPath(@MAP.TileAnchorA[$150])^:='Sound\';
+ PInstallationPath(@MAP.Pad4E8C[$7A])^:='Musik\';
+ ReadLn(SetupFile,SetupLine);
+ if SetupLine='0' then
  begin
-  PCDPaths2(@MAP.TileAnchorA[$274])^[0]:='spradeu1\';
-  PCDPaths2(@MAP.TileAnchorA[$274])^[1]:='spradeu2\';
-  PCDPaths2(@MAP.TileAnchorA[$274])^[2]:='spradeu3\';
+  PSpeechDirectoryPaths(@MAP.TileAnchorA[$274])^[0]:='spradeu1\';
+  PSpeechDirectoryPaths(@MAP.TileAnchorA[$274])^[1]:='spradeu2\';
+  PSpeechDirectoryPaths(@MAP.TileAnchorA[$274])^[2]:='spradeu3\';
  end
  else
  begin
-  PCDPaths2(@MAP.TileAnchorA[$274])^[0]:=PPath2(@MAP.Pad4D50)^+'spradeu1\';
-  PCDPaths2(@MAP.TileAnchorA[$274])^[1]:=PPath2(@MAP.Pad4D50)^+'spradeu2\';
-  PCDPaths2(@MAP.TileAnchorA[$274])^[2]:=PPath2(@MAP.Pad4D50)^+'spradeu3\';
+  PSpeechDirectoryPaths(@MAP.TileAnchorA[$274])^[0]:=PInstallationPath(@MAP.Pad4D50)^+'spradeu1\';
+  PSpeechDirectoryPaths(@MAP.TileAnchorA[$274])^[1]:=PInstallationPath(@MAP.Pad4D50)^+'spradeu2\';
+  PSpeechDirectoryPaths(@MAP.TileAnchorA[$274])^[2]:=PInstallationPath(@MAP.Pad4D50)^+'spradeu3\';
  end;
- ReadLn(F,S);
- if S='0' then PPath2(@MAP.G4F98)^:='Grafik\'
- else PPath2(@MAP.G4F98)^:=PPath2(@MAP.Pad4D50)^+'Grafik\';
- ReadLn(F,S);
- if S='L' then PPath2(@MAP.Pad4F9C[$8E])^:=PPath2(@MAP.Pad4D50)^+'Filmlo\'
- else PPath2(@MAP.Pad4F9C[$8E])^:=PPath2(@MAP.Pad4D50)^+'Filmhi\';
- ReadLn(F,S);
- DataVal.D0062:=Ord(S<>'N');
+ ReadLn(SetupFile,SetupLine);
+ if SetupLine='0' then PInstallationPath(@MAP.G4F98)^:='Grafik\'
+ else PInstallationPath(@MAP.G4F98)^:=PInstallationPath(@MAP.Pad4D50)^+'Grafik\';
+ ReadLn(SetupFile,SetupLine);
+ if SetupLine='L' then PInstallationPath(@MAP.Pad4F9C[$8E])^:=PInstallationPath(@MAP.Pad4D50)^+'Filmlo\'
+ else PInstallationPath(@MAP.Pad4F9C[$8E])^:=PInstallationPath(@MAP.Pad4D50)^+'Filmhi\';
+ ReadLn(SetupFile,SetupLine);
+ DATEN.D0062:=Ord(SetupLine<>'N');
  MAP.Pad54DC[0]:=0;
- if DataVal.D0062<>0 then
-  if S='L' then
+ if DATEN.D0062<>0 then
+  if SetupLine='L' then
   begin
-   PPath2(@MAP.TileAnchorA[$150])^:='SoundLo\';
+   PInstallationPath(@MAP.TileAnchorA[$150])^:='SoundLo\';
    MAP.Pad54DC[0]:=1;
   end;
- CloseFile(F);
+ CloseFile(SetupFile);
  {$I+}
  if not(
-  FileExists(PPath2(@MAP.G4DE2)^+'Modatyp.dat') and
-  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'abende.avi') and
-  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'abgeld.avi') and
-  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'abking.avi') and
-  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'ableute.avi') and
-  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'abluxus.avi') and
-  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'aboeko.avi') and
-  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'abpleite.avi') and
-  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'absurfer.avi') and
-  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'haitauch.avi') and
-  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'miss.avi') and
-  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'oel.avi') and
-  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'piranhas.avi') and
-  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'pleite.avi') and
-  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'ratten.avi') and
-  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'saufbier.avi') and
-  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'spreng.avi') and
-  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'stink.avi') and
-  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'surfwm.avi') and
-  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'tennis.avi') and
-  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'tuschel.avi') and
-  FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'abrente.avi'))then
+  FileExists(PInstallationPath(@MAP.G4DE2)^+'Modatyp.dat') and
+  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'abende.avi') and
+  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'abgeld.avi') and
+  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'abking.avi') and
+  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'ableute.avi') and
+  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'abluxus.avi') and
+  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'aboeko.avi') and
+  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'abpleite.avi') and
+  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'absurfer.avi') and
+  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'haitauch.avi') and
+  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'miss.avi') and
+  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'oel.avi') and
+  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'piranhas.avi') and
+  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'pleite.avi') and
+  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'ratten.avi') and
+  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'saufbier.avi') and
+  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'spreng.avi') and
+  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'stink.avi') and
+  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'surfwm.avi') and
+  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'tennis.avi') and
+  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'tuschel.avi') and
+  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'abrente.avi'))then
  begin
   THintergrund(MAP.P6456).Timer1.Enabled:=False;
-  if MessageDlg(MsgFiles,mtInformation,[mbOK],0)=mrOK then Halt(0) else Halt(0);
+  if MessageDlg(MissingMediaMessage,mtInformation,[mbOK],0)=mrOK then Halt(0) else Halt(0);
  end;
  PWord2(@MAP.Pad6058)^:=0;
 end;
@@ -353,7 +353,7 @@ procedure Proc0_1E9B;
 begin
 end;
 { ADDRESS: MAIN 0x00001ea0 }
-procedure Proc0_1EA0;
+procedure InitializeGameOptions;
 type
   PLong11 = ^LongInt;
 begin

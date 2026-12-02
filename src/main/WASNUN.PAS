@@ -35,7 +35,7 @@ type
 
 implementation
 
-uses PAUSE, SCHIRM, ENDE, GFX, MONITOR, SOUND, MAP, DataVal, WinProcs, Dialogs, BACKGROU;
+uses WinProcs, Dialogs, BACKGROU, SCHIRM, ENDE, GFX, MONITOR, PAUSE, SOUND, MAP;
 
 procedure Far15E7(A0, A1: Pointer; A2: Word);
 begin
@@ -78,7 +78,7 @@ begin
  TBitmap(P.P286).LoadFromFile(PString8(@MAP.G4F98)^+'WasNun.bmp');
  TBitmap(P.Bitmap28A).LoadFromFile(PString8(@MAP.G4F98)^+'Prozent.bmp');
  TBitmap(P.Bitmap28E).LoadFromFile(PString8(@MAP.G4F98)^+'Prozentp.bmp');
- DataVal.PNativeProgressPercentIndicator(@P.Sub292)^.Initialize(@P.Bitmap28A,@P.Bitmap28E,50,60,100,20);
+ SEG24.PNativeProgressPercentIndicator(@P.Sub292)^.Initialize(@P.Bitmap28A,@P.Bitmap28E,50,60,100,20);
  P.F182:='';
  P.W180:=0;
  with TImage(P.F17C) do begin Height:=100;Width:=200;Top:=0;Left:=0;end;

@@ -8,7 +8,7 @@ unit OBJEKT;
 {$F+}
 interface
 
-uses DataVal;
+uses UBERMENU;
 
 function InMap19(Y, X: Word): Boolean;
 function Wrap19(N: Word): Word;
@@ -21,12 +21,12 @@ procedure Proc19_0CE3(A0: Word);
 procedure Proc19_0E6D(A0: Word);
 procedure Proc19_109F(A0: Word);
 var
-  G3CF4: array[0..12, 0..3] of Integer absolute DataVal.Cell3CF4;
+  G3CF4: array[0..12, 0..3] of Integer absolute UBERMENU.Cell3CF4;
 
 
 implementation
 
-uses SOUND, BACKGROU, DUMMY, ANIM, MAP;
+uses BACKGROU, DUMMY, DATEN, SCHLUSS, ANIM, SOUND, MAP;
 
 function InMap19(Y, X: Word): Boolean;
 begin
@@ -79,7 +79,7 @@ var
   I: Integer;
   D: array[0..3] of Integer;
   Min, Best: Integer;
-  Coordinates: TCoordinateView19 absolute DataVal.Data3C00;
+  Coordinates: TCoordinateView19 absolute UBERMENU.Data3C00;
 begin
   Min := 5000;
   D[0] := Abs(Integer(XY.Lo) - Integer(Coordinates.Points[0, 0])) + Abs(Integer(XY.Hi) - Integer(Coordinates.Points[0, 1]));
@@ -115,7 +115,7 @@ type
   end;
 var
   X, Y: Integer;
-  Directions: TDirectionView19 absolute DataVal.Data3600;
+  Directions: TDirectionView19 absolute UBERMENU.Data3600;
 begin
   if (A0 >= 0) and (A0 <= 7) then
   begin
@@ -145,7 +145,7 @@ type
   end;
 var
   X, Y: Integer;
-  Directions: TDirectionView19 absolute DataVal.Data3600;
+  Directions: TDirectionView19 absolute UBERMENU.Data3600;
 begin
   if (A0 >= 0) and (A0 <= 7) then
   begin
@@ -175,7 +175,7 @@ type
   end;
 var
   X, Y: Integer;
-  Directions: TDirectionView19 absolute DataVal.Data3600;
+  Directions: TDirectionView19 absolute UBERMENU.Data3600;
 begin
   Y := Integer(PSlotArrF17(Slots)^[A1].W0) + Directions.Steps[A0, 0];
   X := Integer(PSlotArrF17(Slots)^[A1].W1) + Directions.Steps[A0, 1];
@@ -256,8 +256,8 @@ var
   Direction: Integer;
   Clear, Found: Boolean;
   RandomRow: Word;
-  Directions: TDirectionView19 absolute DataVal.Data3600;
-  Permutations: TPermutationView19 absolute DataVal.Data3C00;
+  Directions: TDirectionView19 absolute UBERMENU.Data3600;
+  Permutations: TPermutationView19 absolute UBERMENU.Data3C00;
 begin
   Found := False;
   RandomRow := Random(8);
@@ -692,15 +692,15 @@ type
 var
   Frame: TDispatchFrame19;
   Routing: Integer absolute MAP.W6FCA;
-  Lookup: TLookup19 absolute DataVal.Data3A00;
-  Directions: TDirections19 absolute DataVal.Data3600;
-  Rotations: TRotations19 absolute DataVal.Data3C00;
-  Routes: TRoutes19 absolute DataVal.Data3600;
-  Timings: TTimings19 absolute DataVal.Data3C00;
-  Counts: TCounts19 absolute DataVal.Data3600;
-  Sprites: TSprites19 absolute DataVal.Data3200;
+  Lookup: TLookup19 absolute UBERMENU.Data3A00;
+  Directions: TDirections19 absolute UBERMENU.Data3600;
+  Rotations: TRotations19 absolute UBERMENU.Data3C00;
+  Routes: TRoutes19 absolute UBERMENU.Data3600;
+  Timings: TTimings19 absolute UBERMENU.Data3C00;
+  Counts: TCounts19 absolute UBERMENU.Data3600;
+  Sprites: TSprites19 absolute SCHLUSS.Data3200;
 begin
-  if DataVal.Data0000_004E[7] <> 0 then
+  if DATEN.Data0000_004E[7] <> 0 then
     case PSlots19(Slots)^[A0].B17 of
     4:
     begin
@@ -729,8 +729,8 @@ begin
         PSlots19(Slots)^[A0].W5 := Lookup.Values[PSlots19(Slots)^[A0].W18 mod 28 + 22] + 24;
         if PSlots19(Slots)^[A0].W18 mod 28 = 0 then
         begin
-          Frame.Y := PSlots19(Slots)^[A0].W0 + Rotations.Steps[DataVal.Pred7c, 0];
-          Frame.X := PSlots19(Slots)^[A0].W1 + Rotations.Steps[DataVal.Pred7c, 1];
+          Frame.Y := PSlots19(Slots)^[A0].W0 + Rotations.Steps[DATEN.Pred7c, 0];
+          Frame.X := PSlots19(Slots)^[A0].W1 + Rotations.Steps[DATEN.Pred7c, 1];
           if (Frame.Y > 0) and (Frame.Y < 250) and (Frame.X > 0) and (Frame.X < 250) then
           begin
             if (Proc0_3E0D(Frame.Y, Frame.X) = 2) and (Proc0_3E8D(Frame.Y, Frame.X) = 16) and
@@ -1167,7 +1167,7 @@ begin
         if PSlots19(Slots)^[A0].W1E = 0 then Proc17_2DF2(A0);
         PSlots19(Slots)^[A0].W18 := 1;
       end;
-      PSlots19(Slots)^[A0].W5 := Sprites.Values[DataVal.Pred7c, 53] + PSlots19(Slots)^[A0].W18;
+      PSlots19(Slots)^[A0].W5 := Sprites.Values[DATEN.Pred7c, 53] + PSlots19(Slots)^[A0].W18;
     end;
     54:
     begin
@@ -1185,7 +1185,7 @@ begin
         if PSlots19(Slots)^[A0].W1E = 0 then Proc17_2DF2(A0);
         PSlots19(Slots)^[A0].W18 := 1;
       end;
-      PSlots19(Slots)^[A0].W5 := Sprites.Values[DataVal.Pred7c, 54] + PSlots19(Slots)^[A0].W18;
+      PSlots19(Slots)^[A0].W5 := Sprites.Values[DATEN.Pred7c, 54] + PSlots19(Slots)^[A0].W18;
     end;
     55:
     begin
@@ -1203,7 +1203,7 @@ begin
         if PSlots19(Slots)^[A0].W1E = 0 then Proc17_2DF2(A0);
         PSlots19(Slots)^[A0].W18 := 1;
       end;
-      PSlots19(Slots)^[A0].W5 := Sprites.Values[DataVal.Pred7c, 55] + PSlots19(Slots)^[A0].W18;
+      PSlots19(Slots)^[A0].W5 := Sprites.Values[DATEN.Pred7c, 55] + PSlots19(Slots)^[A0].W18;
     end;
     56:
     begin
@@ -1221,7 +1221,7 @@ begin
         if PSlots19(Slots)^[A0].W1E = 0 then Proc17_2DF2(A0);
         PSlots19(Slots)^[A0].W18 := 1;
       end;
-      PSlots19(Slots)^[A0].W5 := Sprites.Values[DataVal.Pred7c, 56] + PSlots19(Slots)^[A0].W18;
+      PSlots19(Slots)^[A0].W5 := Sprites.Values[DATEN.Pred7c, 56] + PSlots19(Slots)^[A0].W18;
     end;
     57:
     begin
@@ -1233,7 +1233,7 @@ begin
         if PSlots19(Slots)^[A0].W1E = 0 then Proc17_2DF2(A0);
         PSlots19(Slots)^[A0].W18 := 1;
       end;
-      PSlots19(Slots)^[A0].W5 := Sprites.Values[DataVal.Pred7c, 57] + PSlots19(Slots)^[A0].W18;
+      PSlots19(Slots)^[A0].W5 := Sprites.Values[DATEN.Pred7c, 57] + PSlots19(Slots)^[A0].W18;
     end;
     58:
     begin
@@ -1245,7 +1245,7 @@ begin
         if PSlots19(Slots)^[A0].W1E = 0 then Proc17_2DF2(A0);
         PSlots19(Slots)^[A0].W18 := 1;
       end;
-      PSlots19(Slots)^[A0].W5 := Sprites.Values[DataVal.Pred7c, 58] + PSlots19(Slots)^[A0].W18;
+      PSlots19(Slots)^[A0].W5 := Sprites.Values[DATEN.Pred7c, 58] + PSlots19(Slots)^[A0].W18;
     end;
     59:
     begin
