@@ -25300,3 +25300,43 @@ existing skip. Ruff, metadata freshness, status, forms and documentation
 checks pass. The fresh-map tests retain all 109 VMT headers, all 699 method
 providers and the complete native game payload and relocation assertions.
 The full-check log and comparison receipts remain local beside the probes.
+
+## Remaining SDK and physical file layout (2026-12-03)
+
+The [layout receipt](evidence/remaining-ne-layout.json) records a complete
+region comparison of the German reference and the packaged rebuild. Thirty
+of 35 stored segment payloads and 34 raw relocation blocks agree literally.
+The differing payloads are SDK segments 25, 26, 28, 29 and 30, using zero-based
+indices; only Graphics segment 28 has a differing relocation block.
+
+All 92 resource payloads agree at their respective file offsets, including
+padded extents. The 4101-byte gap after the data segment and the 43529-byte
+trailer after the final segment and fixups agree literally. Every other gap
+also agrees except the zero-filled alignment after Graphics: one native byte
+against fourteen rebuilt bytes. The exact file-size difference is therefore
+93 + 1 - 14 = 80 bytes.
+
+The fixed MZ/NE prefix, parsed header fields, imports, exports and entry table
+agree. Comparing a copy of the header after accounting for the Graphics length
+and allocation, subsequent segment locations and the 92 resource-location
+words makes that header identical too. Subsequent offsets differ by 80 bytes;
+resource locations differ by five sixteen-byte paragraphs. This normalization
+is only a comparison: neither executable is rewritten. No independent resource
+or packaging discrepancy was found outside these layout consequences. Whole-file
+equality remains false, and this does not prove that changing Graphics alone
+will resolve every other SDK payload difference.
+
+## Additional Win16 source-provider checks (2026-12-03)
+
+The [provider receipt](evidence/win16-source-provider-checks.json) records a
+bounded preview of the [Client/Server beta 3.25 archive](https://dl-alt1.winworldpc.com/Beta%20Applications/PC/Misc/Borland%20Delphi%201.41.19.0%20%28Field%20Test%20Beta%203.25%29.7z).
+Its first disk was extracted with its archive CRC verified. README section 3
+explicitly excludes VCL implementation source; FILELIST.DOC lists GRAPHICS.INT
+and compiled GRAPHICS.TPW, with no GRAPHICS.PAS. Only part of the archive was
+read, so the complete media checksum is unverified.
+
+An [archived vendor download response](https://web.archive.org/web/20231201184246id_/https://cc.embarcadero.com/Download.aspx?id=30911)
+redirects to vendor login rather than a public package. Other bounded archive
+index queries timed out; that is not evidence that all historical captures are
+absent. These checks supplied no matching Win16 Graphics implementation source.
+Compiler and SDK build inputs remain unchanged.

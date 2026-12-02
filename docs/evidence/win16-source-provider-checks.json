@@ -1,0 +1,48 @@
+{
+  "checked_on": "2026-12-03",
+  "beta_client_server": {
+    "url": "https://dl-alt1.winworldpc.com/Beta%20Applications/PC/Misc/Borland%20Delphi%201.41.19.0%20(Field%20Test%20Beta%203.25).7z",
+    "archive_bytes": 19632220,
+    "downloaded_bytes": 2162688,
+    "complete_archive_verified": false,
+    "first_disk": {
+      "bytes": 1474560,
+      "crc32": "fc4f3405",
+      "crc_matches_archive_header": true,
+      "sha256": "b47664e8a23f585a2ed548860506894b5b8e2afd1e389793bdbaf7092a8317fe"
+    },
+    "documents": [
+      {
+        "name": "FILELIST.DOC",
+        "bytes": 30438,
+        "sha256": "9a7586cf999dae132b67bc7452258dff8f20c3519dc403f72dc305669f271f5d"
+      },
+      {
+        "name": "INSTALL.INI",
+        "bytes": 6017,
+        "sha256": "60e4d33121bd8caada26c341c05e1a1ed459c2bc7524c591a4cd92c89f077690"
+      },
+      {
+        "name": "README.TXT",
+        "bytes": 18393,
+        "sha256": "17cc6c6c06ae2f777f3fa2dc73e766798354192ad91c3932864e18e0298fbb43"
+      }
+    ],
+    "result": "README section3 explicitly excludes VCL implementation source. FILELIST.DOC lists GRAPHICS.INT and GRAPHICS.TPW but no GRAPHICS.PAS. The beta is not a Win16 Graphics implementation source provider."
+  },
+  "historic_client_server": {
+    "capture_timestamp": "20231201184246",
+    "url": "https://cc.embarcadero.com/Download.aspx?id=30911",
+    "status": 302,
+    "redirect_target": "https://members.embarcadero.com/login.aspx?returnURL=http://cc.embarcadero.com/Download.aspx?id=30911",
+    "archive_capture": "https://web.archive.org/web/20231201184246id_/https://cc.embarcadero.com/Download.aspx?id=30911",
+    "meaning": "Archived guest download route redirects to vendor login, not a public CDN file."
+  },
+  "unverified_queries": [
+    "Explicit prefix cc.embarcadero.com/Item/30911",
+    "Explicit prefix cc.embarcadero.com/Item/Download/30911",
+    "Host-prefix URL-key filter30911 on cc.embarcadero.com",
+    "Host-prefix URL-key filter30911 on altd.embarcadero.com"
+  ],
+  "limits": "No matching Win16 Graphics provider obtained. The beta archive was only partially read; full archive checksum was not verified. Query timeouts do not prove absence of archived files. Compiler and SDK inputs were not changed."
+}
