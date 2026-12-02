@@ -1271,7 +1271,7 @@ begin
        for I:=Byte(At.X) to Byte(GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Width+At.X-1) do
         for J:=Byte(At.Y) to Byte(GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Height+At.Y-1) do
         begin
-         MAP.MapTileMid^[I,J]:=$FF;MAP.G5510^[I,J]:=0;MAP.Proc22_3199(I,J);MAP.G5514^[I,J]:=0;MAP.G5518^[I,J]:=0;
+         MAP.MapTileMid^[I,J]:=$FF;MAP.G5510^[I,J]:=0;MAP.RefreshTerrainTile(I,J);MAP.G5514^[I,J]:=0;MAP.G5518^[I,J]:=0;
         end;
        DARSTELL.Proc10_21F9(At.X,At.Y,
          GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Width,
@@ -1295,7 +1295,7 @@ begin
        for C0:=Y to GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Height+Y-1 do
        begin
         ANIM.Proc17_6975(C0,R0);MAP.MapTileMid^[R0,C0]:=$FF;MAP.G5510^[R0,C0]:=0;
-        MAP.Proc22_3199(Byte(R0),Byte(C0));MAP.G5514^[R0,C0]:=0;MAP.G5518^[R0,C0]:=0;ANIM.Proc17_6C5A(C0,R0);
+        MAP.RefreshTerrainTile(Byte(R0),Byte(C0));MAP.G5514^[R0,C0]:=0;MAP.G5518^[R0,C0]:=0;ANIM.Proc17_6C5A(C0,R0);
        end;
       Cost:=(-GFX.PRecE16(MAP.G736E)^[Kind].A*LongInt(Remaining)) div LongInt(PMetas(MAP.G7372)^[Kind].Count);
       AdjustActorBalance(-Cost,Actor);
@@ -1346,8 +1346,8 @@ begin
         3:MAP.MapTileA^[Pos.X,Pos.Y]:=$3E;
        end;
       end
-      else MAP.Proc22_3199(Byte(Pos.X),Byte(Pos.Y));
-      UBERMENU.Proc16_302A(Pos.X,Pos.Y);
+      else MAP.RefreshTerrainTile(Byte(Pos.X),Byte(Pos.Y));
+      UBERMENU.RefreshAdjacentConstructionTiles(Pos.X,Pos.Y);
       DARSTELL.Proc10_264D(Pos.X-1,Pos.Y-1,Pos.X+1,Pos.Y+1);
       UEBERMAP.RefreshOverviewRemovalArea(Pos.X-1,Pos.Y-1,Pos.X+1,Pos.Y+1,@PByte(MAP.G723A)^);
       ANIM.Proc17_6C5A(Pos.Y,Pos.X);
@@ -1387,7 +1387,9 @@ begin
        Inc(C0);
       end;
      end;
-     Proc15_276F(Pos.Y,Pos.X);UBERMENU.Proc16_302A(First.X,First.Y);UBERMENU.Proc16_302A(R0,C0);
+     Proc15_276F(Pos.Y,Pos.X);
+     UBERMENU.RefreshAdjacentConstructionTiles(First.X,First.Y);
+     UBERMENU.RefreshAdjacentConstructionTiles(R0,C0);
      DARSTELL.Proc10_264D(SmallInt(GFX.MinInt32(First.X,R0)-1),SmallInt(GFX.MinInt32(First.Y,C0)-1),
       SmallInt(GFX.MaxInt32(First.X,R0)+1),SmallInt(GFX.MaxInt32(First.Y,C0)+1));
      UEBERMAP.RefreshOverviewRemovalArea(SmallInt(GFX.MinInt32(First.X,R0)-1),SmallInt(GFX.MinInt32(First.Y,C0)-1),

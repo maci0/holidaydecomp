@@ -604,7 +604,7 @@ begin
   Proc23_1485(UEBERMAP.POver23(MAP.G723A)^);
   Proc4_07DC(0, Diff, A1);
   Proc23_1349(UEBERMAP.POver23(MAP.G723A)^);
-  Far22C6(PObj18C(MAP.G723A)^.F18C^);
+  TControl(@Byte(PObj18C(MAP.G723A)^.F18C^)).Refresh;
 end;
 
 procedure Proc4_0D92;
@@ -727,7 +727,7 @@ begin
   Proc23_1485(UEBERMAP.POver23(MAP.G723A)^);
   Proc4_07DC(Diff, 0, A1);
   Proc23_1349(UEBERMAP.POver23(MAP.G723A)^);
-  Far22C6(PObj18C(MAP.G723A)^.F18C^);
+  TControl(@Byte(PObj18C(MAP.G723A)^.F18C^)).Refresh;
 end;
 
 procedure Proc4_151A;
@@ -1085,7 +1085,7 @@ end;
 procedure Proc4_3214;
 begin
   if ToggleSelectionAtPoint(A4, A5, A6.Ptr19C, A6.Pad40C) <> 0 then
-    Far22C6(A6.Ptr19C^);
+    TControl(@Byte(A6.Ptr19C^)).Refresh;
 end;
 
 procedure Proc4_324C;

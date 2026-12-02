@@ -885,7 +885,7 @@ class NativeRecoveryTest(unittest.TestCase):
         sdk_units = {25: 'MPLAYER', 26: 'BUTTONS', 27: 'EXTCTRLS', 28: 'GRAPHICS',
                      29: 'CONTROLS', 30: 'FORMS', 31: 'CLASSES', 32: 'SYSUTILS', 33: 'SYSTEM'}
         checked_calls = 0
-        for segment in (2, 6, 8):
+        for segment in (2, 6, 8, 16):
             with self.subTest(segment=segment):
                 reference, actual = native.segments[segment].data, packaged.segments[segment].data
                 self.assertEqual(len(actual), len(reference))
@@ -906,7 +906,15 @@ class NativeRecoveryTest(unittest.TestCase):
                     checked_calls += 1
                 self.assertEqual(bytes(v for at, v in enumerate(actual) if at not in fields),
                                  bytes(v for at, v in enumerate(reference) if at not in fields))
-        self.assertEqual(checked_calls, 1608)
+        self.assertEqual(checked_calls, 2056)
+        selectors = _internal_selector_sites(native, 16)
+        self.assertEqual(len(selectors), 507)
+        self.assertEqual(_internal_selector_sites(packaged, 16), selectors)
+        imports = [{site: target for (owner, site), target in _far_ordinal_import_sites(image).items()
+                    if owner == 16} for image in (native, raw, packaged)]
+        self.assertEqual(len(imports[0]), 13)
+        self.assertEqual(imports[0], imports[1])
+        self.assertEqual(imports[0], imports[2])
         self.assertEqual(len(raw.segments[8].data), len(native.segments[8].data) + 1)
         self.assertEqual(raw.segments[8].data[-1], 0)
         for unit, cls, identifier, _end in gen_tree.SEGMENT8_FORM_UNITS:
@@ -914,6 +922,36 @@ class NativeRecoveryTest(unittest.TestCase):
             self.assertTrue(source.startswith('unit ' + identifier + ';'))
             self.assertIn(cls + ' = class(TForm)', source)
         self.assertEqual(len(decompile.discover(native.segments[8])), 72)
+
+    def test_main_scrollbars_call_stock_refresh_with_native_receiver(self) -> None:
+        import decompile
+        from rebrew.metadata.functions import load_metadata
+        native, raw = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        metadata = load_metadata(ROOT)
+        reference_calls = decompile.internal_call_address_targets(native)
+        actual_calls = decompile.internal_call_address_targets(raw)
+        refresh = (symbols['CONTROLS.$CODE'][0], 0x22C6)
+        for start in (0x0CF7, 0x147F):
+            row = metadata['MAIN', 0x40000 + start]
+            owner, actual_start = symbols['DATWIN.' + row['symbol']]
+            size = row['size']
+            self.assertEqual(next(f.size for f in decompile.discover(raw.segments[owner])
+                                  if f.offset == actual_start), size)
+            expected = bytearray(native.segments[4].at(start, size))
+            actual = bytearray(raw.segments[owner].at(actual_start, size))
+            sites = sorted((site, target) for (segment, site), target in reference_calls.items()
+                           if segment == 4 and start <= site < start + size)
+            self.assertEqual(len(sites), 6)
+            self.assertEqual(sites[-1][1], (29, 0x22C6))
+            for site, target in sites:
+                delta = site - start
+                destination = refresh if target[0] == 29 else symbols[
+                    Path(metadata['MAIN', target[0] * 65536 + target[1]]['file']).stem.upper()
+                    + '.' + metadata['MAIN', target[0] * 65536 + target[1]]['symbol']]
+                self.assertEqual(actual_calls[owner, actual_start + delta], destination)
+                expected[delta + 1:delta + 5] = actual[delta + 1:delta + 5] = bytes(4)
+            self.assertEqual(actual, expected)
 
     def test_window_state_pair_keeps_native_stream_order_and_near_calls(self) -> None:
         import decompile

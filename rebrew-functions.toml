@@ -10210,23 +10210,59 @@ updated_at = "2026-12-02T08:59:03+00:00"
 ["MAIN.0x00102e6a"]
 size = 448
 note = "Source body: candidate; not a byte-match verdict."
+updated_by = "rehome"
+updated_at = "2026-12-02T09:55:29+00:00"
+file = "src/main/UBERMENU.PAS"
+kind = "FUNCTION"
+name = "RefreshConstructionTileAndNeighbors"
+symbol = "RefreshConstructionTileAndNeighbors"
+
+[["MAIN.0x00102e6a".binding_history]]
+action = "rebind"
+reason = "native body establishes terrain or neighboring construction refresh role"
+changed_at = "2026-12-02T09:55:29.714310+00:00"
+counterpart_va = 0
+
+["MAIN.0x00102e6a".binding_history.previous]
+size = 448
 kind = "FUNCTION"
 name = "Proc16_2E6A"
 file = "src/main/UBERMENU.PAS"
 symbol = "Proc16_2E6A"
-updated_by = "rehome"
-updated_at = "2026-12-02T08:59:03+00:00"
 
+["MAIN.0x00102e6a".binding_history.replacement]
+file = "src/main/UBERMENU.PAS"
+kind = "FUNCTION"
+name = "RefreshConstructionTileAndNeighbors"
+symbol = "RefreshConstructionTileAndNeighbors"
 ["MAIN.0x0010302a"]
 size = 363
 note = "Source body: candidate; not a byte-match verdict."
+updated_by = "rehome"
+updated_at = "2026-12-02T09:55:29+00:00"
+file = "src/main/UBERMENU.PAS"
+kind = "FUNCTION"
+name = "RefreshAdjacentConstructionTiles"
+symbol = "RefreshAdjacentConstructionTiles"
+
+[["MAIN.0x0010302a".binding_history]]
+action = "rebind"
+reason = "native body establishes terrain or neighboring construction refresh role"
+changed_at = "2026-12-02T09:55:29.715707+00:00"
+counterpart_va = 0
+
+["MAIN.0x0010302a".binding_history.previous]
+size = 363
 kind = "FUNCTION"
 name = "Proc16_302A"
 file = "src/main/UBERMENU.PAS"
 symbol = "Proc16_302A"
-updated_by = "rehome"
-updated_at = "2026-12-02T08:59:03+00:00"
 
+["MAIN.0x0010302a".binding_history.replacement]
+file = "src/main/UBERMENU.PAS"
+kind = "FUNCTION"
+name = "RefreshAdjacentConstructionTiles"
+symbol = "RefreshAdjacentConstructionTiles"
 ["MAIN.0x00103195"]
 size = 88
 note = "Source body: candidate; not a byte-match verdict."
@@ -12096,13 +12132,31 @@ updated_at = "2026-11-05T05:26:11+00:00"
 ["MAIN.0x00163199"]
 size = 547
 note = "Source body: candidate; not a byte-match verdict."
+updated_by = "rehome"
+updated_at = "2026-12-02T09:55:29+00:00"
+file = "src/main/MAP.PAS"
+kind = "FUNCTION"
+name = "RefreshTerrainTile"
+symbol = "RefreshTerrainTile"
+
+[["MAIN.0x00163199".binding_history]]
+action = "rebind"
+reason = "native body establishes terrain or neighboring construction refresh role"
+changed_at = "2026-12-02T09:55:29.717096+00:00"
+counterpart_va = 0
+
+["MAIN.0x00163199".binding_history.previous]
+size = 547
 kind = "FUNCTION"
 name = "Proc22_3199"
 file = "src/main/MAP.PAS"
 symbol = "Proc22_3199"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
 
+["MAIN.0x00163199".binding_history.replacement]
+file = "src/main/MAP.PAS"
+kind = "FUNCTION"
+name = "RefreshTerrainTile"
+symbol = "RefreshTerrainTile"
 ["MAIN.0x001633bc"]
 size = 400
 note = "Source body: candidate; not a byte-match verdict."

@@ -24317,3 +24317,63 @@ three checked call fields, both direct targets, MMSYSTEM ordinal 701 and the
 and .scratch/data-unit-order/stop-provider.json. The remaining callee layouts,
 whole-file headers, other executables/DLLs and live Windows behavior remain
 outside this bounded claim.
+
+## Native upper-menu order and terrain refresh (2026-12-02)
+
+Interleave UBERMENU free procedures and its four published callbacks by their
+managed native offsets. A control build reproduces the previous executable
+hash before the ordering change. The isolated ordered build exposes two empty
+seven-byte proxies before the native first procedure, shifting the following
+entries by fourteen bytes. They are extra linked procedures, not missing
+native bodies. Source baselines, maps, compiler outputs and optimizer logs
+remain under .scratch/menu-unit-order/.
+
+Two DATWIN scrollbar tails incorrectly reach the menu's empty Far22C6 proxy.
+Native relocation records instead identify Controls 29:22C6, the stock
+TControl.Refresh provider already checked for the start form. Address-form
+receivers preserve the native LES and PUSH ES/DI packets. Update both linked
+tails and the older unlinked forwarding alias, so removing the proxy cannot
+expose another unit's unrelated name. The focused regression verifies both
+complete 155-byte callers outside their twelve resolved call fields, including
+the final stock Refresh target and receiver setup.
+
+The upper-menu call at 16:243F reaches MAP 22:3199, not the empty Far3199
+proxy. Its existing Byte-coordinate provider validates the map point, derives
+the terrain tile from minimum and maximum cell heights and resets the animation
+counter against the selected tile's threshold. Name it RefreshTerrainTile,
+retain its 547-byte native extent and update every generated caller. Remove
+the two unused menu proxy definitions without removing files or research.
+
+After these corrections, only three extra instruction bytes remain in one
+menu body. The source's else branch skips all neighbor updates when its center
+guard succeeds. Native 16:2E6A falls through from that guard into the four
+neighbor probes; its extra source jump is a real behavior difference. Restore
+the sequential flow and name the 448-byte private near helper
+RefreshConstructionTileAndNeighbors. Name the existing 363-byte neighbor-only
+companion RefreshAdjacentConstructionTiles. Guarded metadata rebinds preserve
+all three native addresses and extents. Update the isolated construction test's
+callee declaration and wrap the longer SEG15 caller for Delphi's line limit.
+Naming and whitespace changes reproduce the unnamed corrected build's raw and
+packaged hashes exactly.
+
+The packaged upper-menu payload now has its native 15517-byte stored length
+and all 33 procedure entries at native offsets. All 13725 bytes outside the
+448 internal call fields agree literally. Fresh-map checks resolve every game
+callee through its managed native identity and every stock callee through its
+compiler unit scope. Only six stored call-operand bytes still differ because
+their destinations have other layouts. All 507 internal selector sites resolve
+to the same segment identities. All thirteen imported far-call sites agree in
+native, raw and packaged images: eleven GDI ordinal 34 and two USER ordinal 17.
+No per-function Pascal verdict is promoted, and this is not complete-file
+identity.
+
+The expanded four-segment regression checks 2056 internal calls and 55827
+non-call bytes at native offsets. The separately literal-native control
+segment remains unchanged. Raw SHA-256 is
+7c353f16e25219e1fa4364b859429efa060e30516a1bcc6863267c94880fff20;
+stock W8LOSS SHA-256 is
+04409ce65cc2176b1a960d82cff5e1058d5baf29a48337f6be3b2f25c51b8232.
+Window overlap is 633350/672992 (94.11%), with 99523 same-position bytes.
+The packaged file remains 673008 bytes, sixteen larger than the reference.
+The targeted two-test gate passes. Other unit layouts, complete headers, DLL
+identity and live Windows behavior remain unverified.

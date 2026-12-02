@@ -42,6 +42,12 @@ native order and names the paired stream operations WriteWindowStates and
 RestoreWindowStates. The [window-state recovery finding](findings.md#native-data-unit-order-and-window-state-recovery-2026-12-02)
 records the native frame, menu file move, call corrections and comparison scope.
 
+UBERMENU also interleaves free procedures and published handlers in native
+address order. Its terrain and construction refresh helpers retain their
+native call contracts. The [upper-menu recovery finding](findings.md#native-upper-menu-order-and-terrain-refresh-2026-12-02)
+records the removed empty proxies, corrected neighbor-update flow and checked
+payload, call and relocation scope.
+
 Implementation dependencies place each native successor first, reproducing game code segments 0 through 24 while preserving interface dependencies and existing runtime roots. The native-recovery test checks fresh compiler map scopes and the shared BSS addresses. This ordering constraint does not establish original unit ownership.
 
 ## Generator and snapshots

@@ -188,7 +188,7 @@ procedure Far2B97(Arg: Word; P: Pointer);
 procedure Far37C1(Arg: Word; P: Pointer);
 function Proc22_2B9B(X, Y, W: Integer; B: Byte; var P: LongInt): Word;
 function Proc22_2C83(X, Y, W: Integer; B: Byte; var P: LongInt): Word;
-procedure Proc22_3199(X, Y: Byte);
+procedure RefreshTerrainTile(X, Y: Byte);
 function Far31E4(A0, A1: Byte): Byte;
 procedure Proc22_33BC(A0, A1, A2, A3: Byte);
 function Far4059(A0: LongInt; A1, A2: Word): Word;
@@ -2023,7 +2023,7 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x00163199 }
-procedure Proc22_3199(X, Y: Byte);
+procedure RefreshTerrainTile(X, Y: Byte);
 begin
   if GFX.IsValidMapPoint(X, Y) then
   begin
@@ -2086,7 +2086,7 @@ begin
           else
             MapTileC^[v2, v1] := N;
           if MapTileA^[v2, v1] < $0a then
-            Proc22_3199(Byte(v2), Byte(v1));
+            RefreshTerrainTile(Byte(v2), Byte(v1));
         end;
     end;
 end;
@@ -2117,7 +2117,7 @@ begin
           MapTileC^[v2, v1] := N
         else
           MapTileC^[v2, v1] := N;
-        Proc22_3199(v2, v1);
+        RefreshTerrainTile(v2, v1);
       end;
 end;
 {$F+}
@@ -3025,11 +3025,11 @@ var
 begin
   Proc22_4560(@C, Proc22_4BEA(B));
   if MapTileA^[C.X, C.Y] >= $37 then
-    Proc22_3199(Byte(C.X), Byte(C.Y));
+    RefreshTerrainTile(Byte(C.X), Byte(C.Y));
   R := Proc22_4C06(C);
   while R = 0 do
   begin
-    Proc22_3199(Byte(C.X), Byte(C.Y));
+    RefreshTerrainTile(Byte(C.X), Byte(C.Y));
     R := Proc22_4C06(C);
   end;
 end;

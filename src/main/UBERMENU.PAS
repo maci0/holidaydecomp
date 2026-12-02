@@ -100,14 +100,12 @@ procedure LoadMenuText(UnusedReceiver:Pointer);
 procedure InitializeMenu(var State:TMenuWindowState);
 procedure ReleaseMenuResources(Window: Pointer);
 function Far15F7(A0, A1: Word; A2, A3: Pointer): Boolean;
-procedure Far22C6(var A0);
 procedure Far17E1(A0: Word; A1: Pointer);
-procedure Far3199(A0, A1: Byte);
 function Proc16_2831(A0,A1:Word):Boolean;
 function Proc16_29D8(A0, A1: Word): Boolean;
 function Proc16_2A82(A0, A1: Word): Boolean;
 procedure Proc16_2B0C(A0, A1: Word);
-procedure Proc16_302A(A0, A1: Word);
+procedure RefreshAdjacentConstructionTiles(A0, A1: Word);
 procedure Proc16_3195;
 procedure PlaceSelectedConstructionLine;
 function TryPlaceOwnedTileLine(Owner,SX,SY,EX,EY:Byte; var LastX,LastY:Byte;var NewCount:LongInt):Boolean;
@@ -160,6 +158,19 @@ end;
 function TMenuControlCalls.MouseUp(X,Y:Integer;Control:Pointer):Boolean;
 begin
   MouseUp:=False;
+end;
+
+procedure Far56CE(A0: Pointer);
+begin
+end;
+
+function Far15F7(A0, A1: Word; A2, A3: Pointer): Boolean;
+begin
+  Far15F7 := False;
+end;
+
+procedure Far17E1(A0: Word; A1: Pointer);
+begin
 end;
 
 { ADDRESS: MAIN 0x00100123 }
@@ -528,10 +539,6 @@ procedure MenuControlNoOp(UnusedReceiver:Pointer);
 begin
 end;
 
-procedure Far56CE(A0: Pointer);
-begin
-end;
-
 { ADDRESS: MAIN 0x00100e92 }
 procedure HideMenu(Window: Pointer);
 begin
@@ -723,17 +730,160 @@ begin
   PMenuResourceView(Window)^.BackgroundBitmap.Free;
 end;
 
-function Far15F7(A0, A1: Word; A2, A3: Pointer): Boolean;
+{ ADDRESS: MAIN 0x00101c3b }
+procedure Tumenuform.BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+var
+  Mode:Integer absolute MenuMode;
+  Index:Integer absolute MenuSelectedIndex;
 begin
-  Far15F7 := False;
+  PMenuWindowState(Self)^.Dragging := 0;
+  if ssLeft in Shift then
+  begin
+    if (X >= 8) and (X <= 283) and (Y >= 287) and (Y <= 312) then
+    begin
+      Mode := (X-8) div 25;
+      if Mode >= 7 then Inc(Mode);
+      DrawMenuModeHeader(Mode);
+      TControl(PMenuWindowState(Self)^.Image).Refresh;
+    end;
+    if (X >= 8) and (X <= 300) and (Y >= 48) and (Y <= 240) then
+    begin
+      Index := ((Y-48) div 16)+PMenuWindowState(Self)^.ScrollBar.Value;
+      DrawMenuRows(Mode);
+      TControl(PMenuWindowState(Self)^.Image).Refresh;
+    end;
+    if SEG24.HandleSliderMouseDown(X,Y,PMenuWindowState(Self)^.Image,PMenuWindowState(Self)^.ScrollBar) or
+      TMenuPurchaseButton(PMenuWindowState(Self)^.PurchaseButton).HandleMouseDown(
+        X,Y,PMenuWindowState(Self)^.Image) or
+      TMenuLocateButton(PMenuWindowState(Self)^.LocateButton).HandleMouseDown(
+        X,Y,PMenuWindowState(Self)^.Image) or
+      TMenuDecreaseButton(PMenuWindowState(Self)^.DecreaseButton).HandleMouseDown(
+        X,Y,PMenuWindowState(Self)^.Image) or
+      TMenuIncreaseButton(PMenuWindowState(Self)^.IncreaseButton).HandleMouseDown(
+        X,Y,PMenuWindowState(Self)^.Image) or
+      TMenuCloseButton(PMenuWindowState(Self)^.CloseButton).HandleMouseDown(
+        X,Y,PMenuWindowState(Self)^.Image) then
+      TControl(PMenuWindowState(Self)^.Image).Refresh
+    else if (X >= 16) and (X <= Width) and (Y >= 0) and (Y < 16) then
+    begin
+      PMenuWindowState(Self)^.Dragging := 1;
+      GetCursorPos(PMenuWindowState(Self)^.DragOffset);
+      PMenuWindowState(Self)^.DragOffset.X := PMenuWindowState(Self)^.DragOffset.X-Left;
+      PMenuWindowState(Self)^.DragOffset.Y := PMenuWindowState(Self)^.DragOffset.Y-Top;
+      if PMenuWindowState(Self)^.Collapsed = 0 then
+      begin
+        PMenuWindowState(Self)^.ExpandedHeight := Height;
+        Height := 16;
+      end;
+      PMenuWindowState(Self)^.Collapsed := Byte(ssDouble in Shift);
+    end;
+  end;
 end;
 
-procedure Far22C6(var A0);
+{ ADDRESS: MAIN 0x00101e54 }
+procedure Tumenuform.BildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 begin
+  if (Shift = [ssLeft]) and SEG24.HandleSliderMouseMove(X,Y,PMenuWindowState(Self)^.Image,
+    PMenuWindowState(Self)^.ScrollBar) then
+    TControl(PMenuWindowState(Self)^.Image).Refresh;
+  if (PMenuWindowState(Self)^.Dragging <> 0) and (ssLeft in Shift) then
+  begin
+    GetCursorPos(PMenuWindowState(Self)^.DragPosition);
+    Left := MinInt32(Integer(W54FC)-Width,
+      MaxInt32(0,PMenuWindowState(Self)^.DragPosition.X-PMenuWindowState(Self)^.DragOffset.X));
+    Top := MinInt32(Integer(W54FE)-Height,
+      MaxInt32(0,PMenuWindowState(Self)^.DragPosition.Y-PMenuWindowState(Self)^.DragOffset.Y));
+  end;
 end;
 
-procedure Far17E1(A0: Word; A1: Pointer);
+{ ADDRESS: MAIN 0x00101f18 }
+procedure Tumenuform.BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
+  if SEG24.HandleSliderMouseUp(X,Y,PMenuWindowState(Self)^.Image,PMenuWindowState(Self)^.ScrollBar) or
+    TMenuPurchaseButton(PMenuWindowState(Self)^.PurchaseButton).HandleMouseUp(
+        X,Y,PMenuWindowState(Self)^.Image) or
+    TMenuLocateButton(PMenuWindowState(Self)^.LocateButton).HandleMouseUp(
+        X,Y,PMenuWindowState(Self)^.Image) or
+    TMenuDecreaseButton(PMenuWindowState(Self)^.DecreaseButton).HandleMouseUp(
+        X,Y,PMenuWindowState(Self)^.Image) or
+    TMenuIncreaseButton(PMenuWindowState(Self)^.IncreaseButton).HandleMouseUp(
+        X,Y,PMenuWindowState(Self)^.Image) or
+    TMenuCloseButton(PMenuWindowState(Self)^.CloseButton).HandleMouseUp(
+        X,Y,PMenuWindowState(Self)^.Image) then
+    TControl(PMenuWindowState(Self)^.Image).Refresh
+  else if (PMenuWindowState(Self)^.Dragging <> 0) and (PMenuWindowState(Self)^.Collapsed = 0) then
+    Height := PMenuWindowState(Self)^.ExpandedHeight;
+end;
+
+{ ADDRESS: MAIN 0x0010202b }
+procedure Tumenuform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
+var
+  Menu:Pointer absolute MenuWindowOffset;
+  Mode:Integer absolute MenuMode;
+  Index:Integer absolute MenuSelectedIndex;
+  Limit:Integer absolute MenuLastEntryIndex;
+begin
+  if (Shift = []) or (Shift = [ssShift]) then
+    case Key of
+      $1B,$20: HideMenu(@PMenuWindowState(Self)^);
+      $52: begin
+        TMenuPurchaseButton(PMenuWindowState(Self)^.PurchaseButton).Activate;
+        TControl(PMenuWindowState(Self)^.Image).Refresh;
+      end;
+      $25: begin
+        if Mode=0 then Mode:=11 else Dec(Mode);
+        if Mode=7 then Mode:=6;
+        DrawMenuModeHeader(Mode);
+        TControl(PMenuWindowState(Self)^.Image).Refresh;
+      end;
+      $27: begin
+        if Mode=11 then Mode:=0 else Inc(Mode);
+        if Mode=7 then Mode:=8;
+        DrawMenuModeHeader(Mode);
+        TControl(PMenuWindowState(Self)^.Image).Refresh;
+      end;
+      $26: begin
+        if Index>0 then Dec(Index);
+        DrawMenuModeHeader(Mode);
+        if LongInt(Index)>PMenuWindowState(Menu)^.ScrollBar.Value then
+        begin
+          PMenuWindowState(Menu)^.ScrollBar.Value:=MinInt32(LongInt(Index),LongInt(Limit-11));
+          TMenuScrollBar(PMenuWindowState(Menu)^.ScrollBar).Draw(PMenuWindowState(Menu)^.Image);
+        end;
+        DrawMenuRows(Index);
+        TControl(PMenuWindowState(Self)^.Image).Refresh;
+      end;
+      $28: begin
+        if Index<Limit then Inc(Index);
+        DrawMenuModeHeader(Mode);
+        if Index>=11 then
+        begin
+          PMenuWindowState(Menu)^.ScrollBar.Value:=MinInt32(LongInt(Index-11),LongInt(Limit));
+          TMenuScrollBar(PMenuWindowState(Menu)^.ScrollBar).Draw(PMenuWindowState(Menu)^.Image);
+        end;
+        DrawMenuRows(Index);
+        TControl(PMenuWindowState(Self)^.Image).Refresh;
+      end;
+      $BB,$6B: begin
+        TMenuIncreaseButton(PMenuWindowState(Self)^.IncreaseButton).Activate;
+        DrawMenuModeHeader(Mode);
+        TControl(PMenuWindowState(Self)^.Image).Refresh;
+      end;
+      $BD,$6D: begin
+        TMenuDecreaseButton(PMenuWindowState(Self)^.DecreaseButton).Activate;
+        DrawMenuModeHeader(Mode);
+        TControl(PMenuWindowState(Self)^.Image).Refresh;
+      end;
+      $0D: begin
+        TMenuLocateButton(PMenuWindowState(Self)^.LocateButton).Activate;
+        TControl(PMenuWindowState(Self)^.Image).Refresh;
+      end;
+    end
+  else if (Shift=[ssAlt]) and (Key=$73) then
+  begin
+    Key:=$FF;
+    HideMenu(@PMenuWindowState(Self)^);
+  end;
 end;
 
 {$F-}
@@ -751,10 +901,6 @@ begin
   end;
 end;
 {$F+}
-
-procedure Far3199(A0, A1: Byte);
-begin
-end;
 
 {$F-}
 { ADDRESS: MAIN 0x0010232a }
@@ -797,7 +943,7 @@ begin
   end
   else
   begin
-    Far3199(Lo(A0), Lo(A1));
+    MAP.RefreshTerrainTile(Lo(A0), Lo(A1));
     if ((Proc0_3E0D(A0 + 1, A1) >= $0A) and (Proc0_3E0D(A0 + 1, A1) <= $3A)) or
        ((Proc0_3E0D(A0 + 1, A1) >= $5F) and (Proc0_3E0D(A0 + 1, A1) <= $64)) then
       N := N + 1;
@@ -1004,34 +1150,31 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00102e6a }
-procedure Proc16_2E6A(A0, A1: Word);
+procedure RefreshConstructionTileAndNeighbors(A0, A1: Word);
 begin
   if Proc16_2A82(A0, A1) then
   begin
     MapTileA^[A0, A1] := Proc16_261A(A0, A1);
     MapTile1^[A0, A1] := $FF;
     MapTile2^[A0, A1] := $FF;
-  end
-  else
-  begin
-    if (Proc0_3E8D(A0 + 1, A1) = $10) and (Proc0_3E0D(A0 + 1, A1) >= $0A) and
-       (Proc0_3E0D(A0 + 1, A1) <= $3A) then
-      MapTileA^[A0 + 1, A1] := Proc16_232A(A0 + 1, A1);
-    if (Proc0_3E8D(A0 - 1, A1) = $10) and (Proc0_3E0D(A0 - 1, A1) >= $0A) and
-       (Proc0_3E0D(A0 - 1, A1) <= $3A) then
-      MapTileA^[A0 - 1, A1] := Proc16_232A(A0 - 1, A1);
-    if (Proc0_3E8D(A0, A1 + 1) = $10) and (Proc0_3E0D(A0, A1 + 1) >= $0A) and
-       (Proc0_3E0D(A0, A1 + 1) <= $3A) then
-      MapTileA^[A0, A1 + 1] := Proc16_232A(A0, A1 + 1);
-    if (Proc0_3E8D(A0, A1 - 1) = $10) and (Proc0_3E0D(A0, A1 - 1) >= $0A) and
-       (Proc0_3E0D(A0, A1 - 1) <= $3A) then
-      MapTileA^[A0, A1 - 1] := Proc16_232A(A0, A1 - 1);
   end;
+  if (Proc0_3E8D(A0 + 1, A1) = $10) and (Proc0_3E0D(A0 + 1, A1) >= $0A) and
+     (Proc0_3E0D(A0 + 1, A1) <= $3A) then
+    MapTileA^[A0 + 1, A1] := Proc16_232A(A0 + 1, A1);
+  if (Proc0_3E8D(A0 - 1, A1) = $10) and (Proc0_3E0D(A0 - 1, A1) >= $0A) and
+     (Proc0_3E0D(A0 - 1, A1) <= $3A) then
+    MapTileA^[A0 - 1, A1] := Proc16_232A(A0 - 1, A1);
+  if (Proc0_3E8D(A0, A1 + 1) = $10) and (Proc0_3E0D(A0, A1 + 1) >= $0A) and
+     (Proc0_3E0D(A0, A1 + 1) <= $3A) then
+    MapTileA^[A0, A1 + 1] := Proc16_232A(A0, A1 + 1);
+  if (Proc0_3E8D(A0, A1 - 1) = $10) and (Proc0_3E0D(A0, A1 - 1) >= $0A) and
+     (Proc0_3E0D(A0, A1 - 1) <= $3A) then
+    MapTileA^[A0, A1 - 1] := Proc16_232A(A0, A1 - 1);
 end;
 {$F+}
 
 { ADDRESS: MAIN 0x0010302a }
-procedure Proc16_302A(A0, A1: Word);
+procedure RefreshAdjacentConstructionTiles(A0, A1: Word);
 begin
   if (Proc0_3E8D(A0 + 1, A1) = $10) and (Proc0_3E0D(A0 + 1, A1) >= $0A) and
      (Proc0_3E0D(A0 + 1, A1) <= $3A) then
@@ -1235,7 +1378,7 @@ begin
                 ((Proc0_3F15(X,Y)=0) or (Owner=Proc0_3F15(X,Y))) then
               begin
                 if G5514^[X,Y]=0 then Inc(NewCount);
-                Proc16_2E6A(X,Y);
+                RefreshConstructionTileAndNeighbors(X,Y);
                 G5514^[X,Y]:=Owner;
                 Changed:=True;
               end;
@@ -1251,7 +1394,7 @@ begin
                 ((Proc0_3F15(X,Y)=0) or (Owner=Proc0_3F15(X,Y))) then
               begin
                 if G5514^[X,Y]=0 then Inc(NewCount);
-                Proc16_2E6A(X,Y);
+                RefreshConstructionTileAndNeighbors(X,Y);
                 G5514^[X,Y]:=Owner;
                 Changed:=True;
               end;
@@ -1271,7 +1414,7 @@ begin
                 ((Proc0_3F15(X,Y)=0) or (Owner=Proc0_3F15(X,Y))) then
               begin
                 if G5514^[X,Y]=0 then Inc(NewCount);
-                Proc16_2E6A(X,Y);
+                RefreshConstructionTileAndNeighbors(X,Y);
                 G5514^[X,Y]:=Owner;
                 Changed:=True;
               end;
@@ -1287,7 +1430,7 @@ begin
                 ((Proc0_3F15(X,Y)=0) or (Owner=Proc0_3F15(X,Y))) then
               begin
                 if G5514^[X,Y]=0 then Inc(NewCount);
-                Proc16_2E6A(X,Y);
+                RefreshConstructionTileAndNeighbors(X,Y);
                 G5514^[X,Y]:=Owner;
                 Changed:=True;
               end;
@@ -1336,162 +1479,6 @@ begin
   BlockRead(A0, Flags.Second, 1);
 end;
 {$I+}
-
-{ ADDRESS: MAIN 0x00101c3b }
-procedure Tumenuform.BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-var
-  Mode:Integer absolute MenuMode;
-  Index:Integer absolute MenuSelectedIndex;
-begin
-  PMenuWindowState(Self)^.Dragging := 0;
-  if ssLeft in Shift then
-  begin
-    if (X >= 8) and (X <= 283) and (Y >= 287) and (Y <= 312) then
-    begin
-      Mode := (X-8) div 25;
-      if Mode >= 7 then Inc(Mode);
-      DrawMenuModeHeader(Mode);
-      TControl(PMenuWindowState(Self)^.Image).Refresh;
-    end;
-    if (X >= 8) and (X <= 300) and (Y >= 48) and (Y <= 240) then
-    begin
-      Index := ((Y-48) div 16)+PMenuWindowState(Self)^.ScrollBar.Value;
-      DrawMenuRows(Mode);
-      TControl(PMenuWindowState(Self)^.Image).Refresh;
-    end;
-    if SEG24.HandleSliderMouseDown(X,Y,PMenuWindowState(Self)^.Image,PMenuWindowState(Self)^.ScrollBar) or
-      TMenuPurchaseButton(PMenuWindowState(Self)^.PurchaseButton).HandleMouseDown(
-        X,Y,PMenuWindowState(Self)^.Image) or
-      TMenuLocateButton(PMenuWindowState(Self)^.LocateButton).HandleMouseDown(
-        X,Y,PMenuWindowState(Self)^.Image) or
-      TMenuDecreaseButton(PMenuWindowState(Self)^.DecreaseButton).HandleMouseDown(
-        X,Y,PMenuWindowState(Self)^.Image) or
-      TMenuIncreaseButton(PMenuWindowState(Self)^.IncreaseButton).HandleMouseDown(
-        X,Y,PMenuWindowState(Self)^.Image) or
-      TMenuCloseButton(PMenuWindowState(Self)^.CloseButton).HandleMouseDown(
-        X,Y,PMenuWindowState(Self)^.Image) then
-      TControl(PMenuWindowState(Self)^.Image).Refresh
-    else if (X >= 16) and (X <= Width) and (Y >= 0) and (Y < 16) then
-    begin
-      PMenuWindowState(Self)^.Dragging := 1;
-      GetCursorPos(PMenuWindowState(Self)^.DragOffset);
-      PMenuWindowState(Self)^.DragOffset.X := PMenuWindowState(Self)^.DragOffset.X-Left;
-      PMenuWindowState(Self)^.DragOffset.Y := PMenuWindowState(Self)^.DragOffset.Y-Top;
-      if PMenuWindowState(Self)^.Collapsed = 0 then
-      begin
-        PMenuWindowState(Self)^.ExpandedHeight := Height;
-        Height := 16;
-      end;
-      PMenuWindowState(Self)^.Collapsed := Byte(ssDouble in Shift);
-    end;
-  end;
-end;
-
-{ ADDRESS: MAIN 0x00101e54 }
-procedure Tumenuform.BildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
-begin
-  if (Shift = [ssLeft]) and SEG24.HandleSliderMouseMove(X,Y,PMenuWindowState(Self)^.Image,
-    PMenuWindowState(Self)^.ScrollBar) then
-    TControl(PMenuWindowState(Self)^.Image).Refresh;
-  if (PMenuWindowState(Self)^.Dragging <> 0) and (ssLeft in Shift) then
-  begin
-    GetCursorPos(PMenuWindowState(Self)^.DragPosition);
-    Left := MinInt32(Integer(W54FC)-Width,
-      MaxInt32(0,PMenuWindowState(Self)^.DragPosition.X-PMenuWindowState(Self)^.DragOffset.X));
-    Top := MinInt32(Integer(W54FE)-Height,
-      MaxInt32(0,PMenuWindowState(Self)^.DragPosition.Y-PMenuWindowState(Self)^.DragOffset.Y));
-  end;
-end;
-
-{ ADDRESS: MAIN 0x00101f18 }
-procedure Tumenuform.BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-begin
-  if SEG24.HandleSliderMouseUp(X,Y,PMenuWindowState(Self)^.Image,PMenuWindowState(Self)^.ScrollBar) or
-    TMenuPurchaseButton(PMenuWindowState(Self)^.PurchaseButton).HandleMouseUp(
-        X,Y,PMenuWindowState(Self)^.Image) or
-    TMenuLocateButton(PMenuWindowState(Self)^.LocateButton).HandleMouseUp(
-        X,Y,PMenuWindowState(Self)^.Image) or
-    TMenuDecreaseButton(PMenuWindowState(Self)^.DecreaseButton).HandleMouseUp(
-        X,Y,PMenuWindowState(Self)^.Image) or
-    TMenuIncreaseButton(PMenuWindowState(Self)^.IncreaseButton).HandleMouseUp(
-        X,Y,PMenuWindowState(Self)^.Image) or
-    TMenuCloseButton(PMenuWindowState(Self)^.CloseButton).HandleMouseUp(
-        X,Y,PMenuWindowState(Self)^.Image) then
-    TControl(PMenuWindowState(Self)^.Image).Refresh
-  else if (PMenuWindowState(Self)^.Dragging <> 0) and (PMenuWindowState(Self)^.Collapsed = 0) then
-    Height := PMenuWindowState(Self)^.ExpandedHeight;
-end;
-
-{ ADDRESS: MAIN 0x0010202b }
-procedure Tumenuform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
-var
-  Menu:Pointer absolute MenuWindowOffset;
-  Mode:Integer absolute MenuMode;
-  Index:Integer absolute MenuSelectedIndex;
-  Limit:Integer absolute MenuLastEntryIndex;
-begin
-  if (Shift = []) or (Shift = [ssShift]) then
-    case Key of
-      $1B,$20: HideMenu(@PMenuWindowState(Self)^);
-      $52: begin
-        TMenuPurchaseButton(PMenuWindowState(Self)^.PurchaseButton).Activate;
-        TControl(PMenuWindowState(Self)^.Image).Refresh;
-      end;
-      $25: begin
-        if Mode=0 then Mode:=11 else Dec(Mode);
-        if Mode=7 then Mode:=6;
-        DrawMenuModeHeader(Mode);
-        TControl(PMenuWindowState(Self)^.Image).Refresh;
-      end;
-      $27: begin
-        if Mode=11 then Mode:=0 else Inc(Mode);
-        if Mode=7 then Mode:=8;
-        DrawMenuModeHeader(Mode);
-        TControl(PMenuWindowState(Self)^.Image).Refresh;
-      end;
-      $26: begin
-        if Index>0 then Dec(Index);
-        DrawMenuModeHeader(Mode);
-        if LongInt(Index)>PMenuWindowState(Menu)^.ScrollBar.Value then
-        begin
-          PMenuWindowState(Menu)^.ScrollBar.Value:=MinInt32(LongInt(Index),LongInt(Limit-11));
-          TMenuScrollBar(PMenuWindowState(Menu)^.ScrollBar).Draw(PMenuWindowState(Menu)^.Image);
-        end;
-        DrawMenuRows(Index);
-        TControl(PMenuWindowState(Self)^.Image).Refresh;
-      end;
-      $28: begin
-        if Index<Limit then Inc(Index);
-        DrawMenuModeHeader(Mode);
-        if Index>=11 then
-        begin
-          PMenuWindowState(Menu)^.ScrollBar.Value:=MinInt32(LongInt(Index-11),LongInt(Limit));
-          TMenuScrollBar(PMenuWindowState(Menu)^.ScrollBar).Draw(PMenuWindowState(Menu)^.Image);
-        end;
-        DrawMenuRows(Index);
-        TControl(PMenuWindowState(Self)^.Image).Refresh;
-      end;
-      $BB,$6B: begin
-        TMenuIncreaseButton(PMenuWindowState(Self)^.IncreaseButton).Activate;
-        DrawMenuModeHeader(Mode);
-        TControl(PMenuWindowState(Self)^.Image).Refresh;
-      end;
-      $BD,$6D: begin
-        TMenuDecreaseButton(PMenuWindowState(Self)^.DecreaseButton).Activate;
-        DrawMenuModeHeader(Mode);
-        TControl(PMenuWindowState(Self)^.Image).Refresh;
-      end;
-      $0D: begin
-        TMenuLocateButton(PMenuWindowState(Self)^.LocateButton).Activate;
-        TControl(PMenuWindowState(Self)^.Image).Refresh;
-      end;
-    end
-  else if (Shift=[ssAlt]) and (Key=$73) then
-  begin
-    Key:=$FF;
-    HideMenu(@PMenuWindowState(Self)^);
-  end;
-end;
 { Synthetic CallersInit16 reachability fragment omitted:
   not executed at unit init. Recovered procedure bodies are kept;
   native startup is HOLIDAY.DPR module guard/CreateForm/Run.
