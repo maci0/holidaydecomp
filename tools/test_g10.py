@@ -724,10 +724,10 @@ class LaneBodiesTest(unittest.TestCase):
         raw = native.segments[16].data[0x3216:0x3C3C]
         instructions = list(decompile.engine().disasm(raw,0))
         native_records = read_segment_fixups(native.data,native.native.segment_records[16],native.segments[16].data)
-        body = next(b for d,b,_ in gen_tree._RECOVERED_FREE_BODIES[16] if d.startswith('function Proc16_3216('))
+        body = next(b for d,b,_ in gen_tree._RECOVERED_FREE_BODIES[16] if d.startswith('function TryPlaceOwnedTileLine('))
         source = ROOT/'.scratch/g10-owner-line-test.pas'
         source.write_text('unit BMATCHU;\n{$F+}\ninterface\nprocedure Run;\nimplementation\ntype TGrid22=array[0..0,0..250]of Byte;PGrid22=^TGrid22;\nvar Pair0056:array[0..1]of Byte;Gap0058:array[0..$54BB]of Byte;G5514:PGrid22;\n Gap5518:array[0..$E2B]of Byte;G6344,G6346:Word;Pad6348:array[0..3]of Byte;\n Pair634C:array[0..1]of Byte;Gap634E:array[0..$CF5]of Byte;Pad7044:array[0..11]of Byte;\n Anchor,Marker:Word;G0056:ShortInt absolute Pair0056;G634C:Byte absolute Pair634C;\nfunction Proc16_2831(A,B:Word):Boolean;begin Marker:=$2831;Proc16_2831:=False;end;\nfunction Proc16_2A82(A,B:Word):Boolean;begin Marker:=$2A82;Proc16_2A82:=False;end;\nprocedure Proc16_2B0C(A,B:Word);begin Marker:=$2B0C;end;\nfunction Proc0_3E0D(A,B:Integer):Integer;begin Marker:=$3E0D;Proc0_3E0D:=0;end;\nfunction Proc0_3E8D(A,B:Integer):Integer;begin Marker:=$3E8D;Proc0_3E8D:=0;end;\nfunction Proc0_3F15(A,B:Integer):Integer;begin Marker:=$3F15;Proc0_3F15:=0;end;\nprocedure Proc20_30B6(A:Word);begin Marker:=$30B6;end;\n{$F-}\nprocedure Proc16_2E6A(A,B:Word);begin Marker:=$2E6A;end;\n{$F+}\n'+body.replace('DataVal.','').replace('SOUND.','')+
-                          '\nprocedure Run;var X,Y:Byte;N:LongInt;B:Boolean;begin B:=Proc16_3216(1,2,3,4,5,X,Y,N);Anchor:=Ofs(G5514);end;\nend.\n')
+                          '\nprocedure Run;var X,Y:Byte;N:LongInt;B:Boolean;begin B:=TryPlaceOwnedTileLine(1,2,3,4,5,X,Y,N);Anchor:=Ofs(G5514);end;\nend.\n')
         probes = byte_match.compile_probe(source,'g10-owner-line-test','Run;','-$S-')
         self.assertTrue(probes)
         identities = {0x2831:(16,4),0x2A82:(16,4),0x2B0C:(16,4),
@@ -2434,17 +2434,17 @@ class LaneBodiesTest(unittest.TestCase):
 
     def test_active_selection_preserves_var_output_with_known_instruction_order(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
-        declaration = 'procedure Proc16_31ED;'
+        declaration = 'procedure PlaceSelectedConstructionLine;'
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[16]
                     if decl == declaration)
         source = ROOT / '.scratch/g10-active-selection-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
                           '\ntype TConstructionPoint=packed record X,Y:SmallInt;end;\n'
-                          'function Proc15_2396(C1,R1,C2,R2:SmallInt;var Point:TConstructionPoint;Actor:Byte):Boolean;\nimplementation\n'
+                          'function TryPlaceConstructionLine(C1,R1,C2,R2:SmallInt;var Point:TConstructionPoint;Actor:Byte):Boolean;\nimplementation\n'
                           'var G6344,G6346:Word;P6348:Pointer;G634C:Byte;Anchor:Word;\n'
-                          'function Proc15_2396(C1,R1,C2,R2:SmallInt;var Point:TConstructionPoint;Actor:Byte):Boolean;begin end;\n' +
+                          'function TryPlaceConstructionLine(C1,R1,C2,R2:SmallInt;var Point:TConstructionPoint;Actor:Byte):Boolean;begin end;\n' +
                           body.replace('SEG15.', '') +
-                          '\nprocedure Run;begin Proc16_31ED;Anchor:=Ofs(G6344);end;\nend.\n')
+                          '\nprocedure Run;begin PlaceSelectedConstructionLine;Anchor:=Ofs(G6344);end;\nend.\n')
         probes = byte_match.compile_probe(source, 'g10-active-selection-test', 'Run;', '-$S-')
         self.assertTrue(probes)
         raw = native.segments[16].data[0x31ED:0x3216]

@@ -387,7 +387,7 @@ def _linked_symbols():
             ('ABRECHNE', ('Proc1_1848', 'Proc1_19EA', 'Proc1_1A52', 'Proc1_1A81', 'Proc1_1AEA',
                          'DispatchAccountingTick', 'AdvancePlacementCountdowns',
                          'Proc1_1BF7', 'Proc1_4F64', 'Proc1_0512')),
-            ('SEG15', ('Proc15_1B5E', 'Proc15_267E')),
+            ('SEG15', ('Proc15_1B5E', 'Proc15_2178', 'Proc15_267E')),
             ('MENU', ('DrawMenuModeHeader', 'TMenuScrollBar.Activate', 'TMenuPurchaseButton.Activate',
                       'TMenuLocateButton.Activate', 'TMenuDecreaseButton.Activate',
                       'TMenuIncreaseButton.Activate', 'TMenuCloseButton.Activate')),
@@ -6068,6 +6068,7 @@ class NativeRecoveryTest(unittest.TestCase):
                          for offset in range(516, 1797, 256)})
         bindings.update({0x6056: ('W6056', 0), 0x65D6: ('GameCalendar', 0),
                          0x65D8: ('GameCalendar', 2), 0x722E: ('G71F2', 60)})
+        bindings[0x13F8] = ('PadData1200_018A', 0x6E)
         bindings.update({0x6344: ('G6344', 0), 0x6346: ('G6346', 0),
                          0x6348: ('P6348', 0), 0x634A: ('P6348', 2), 0x634C: ('G634C', 0),
                          0x64EE: ('Pad64EA', 4), 0x64F0: ('Pad64EA', 6),
@@ -6089,7 +6090,9 @@ class NativeRecoveryTest(unittest.TestCase):
         menu_owner = symbols['MENU.InitializeMenu'][0]
         symbols.update({'MENU.Tumenuform.' + name: (menu_owner, entry)
                         for name, entry in decompile.published_methods(rebuilt.segments[menu_owner], 'Tumenuform')})
-        cases = ((22, 0x53FE, 597, 227, 'MAP.TryLevelTerrainEdge', []),
+        cases = ((16, 0x31ED, 41, 14, 'MENU.PlaceSelectedConstructionLine', []),
+                 (15, 0x2396, 744, 299, 'SEG15.TryPlaceConstructionLine', []),
+                 (22, 0x53FE, 597, 227, 'MAP.TryLevelTerrainEdge', []),
                  (21, 0x1F44, 284, 98, 'BAUEN.TryPrepareQueuedBuildPosition', []),
                  (13, 0x09A5, 1141, 465, 'SCHLUSS.InitializeEndingWindow',
                   ['schlrahm.bmp', 'schlkn.bmp', 'schlknpr.bmp'] + [''] * 13),
@@ -6402,7 +6405,8 @@ class NativeRecoveryTest(unittest.TestCase):
                         totals['case_table'] += source['count']
                     address, position = None, None
                     if ins.disp_size == 2 and (ins.disp >= 0x3E6A or
-                            (name == 'ANIM.MatchesActorStepTerrain' and ins.disp in (0x3C2E, 0x3C30))):
+                            (name == 'ANIM.MatchesActorStepTerrain' and ins.disp in (0x3C2E, 0x3C30)) or
+                            (name == 'SEG15.TryPlaceConstructionLine' and ins.disp == 0x13F8)):
                         address, position = ins.disp, ins.address + ins.disp_offset
                     elif (ins.mnemonic == 'mov' and ins.reg_name(ins.operands[0].reg) == 'di'
                           and ins.operands[1].type == X86_OP_IMM):
@@ -6434,10 +6438,11 @@ class NativeRecoveryTest(unittest.TestCase):
                 totals['literal'] += len(literals)
                 self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
                                  bytes(v for i, v in enumerate(reference) if i not in fields))
-                if (name.startswith(('HIGHSCOR.THighScoreCategory', 'OBJEKT.UpdateActorNegative', 'SEG15.AdjustActorBalance', 'DATEN.AreMapTileLayersClear', 'ANIM.MatchesActorStepTerrain', 'SCHLUSS.TEnding', 'MAP.TryLevelTerrainEdge'))
+                if (name.startswith(('HIGHSCOR.THighScoreCategory', 'OBJEKT.UpdateActorNegative', 'SEG15.AdjustActorBalance', 'DATEN.AreMapTileLayersClear', 'ANIM.MatchesActorStepTerrain', 'SCHLUSS.TEnding', 'MAP.TryLevelTerrainEdge', 'SEG15.TryPlaceConstructionLine'))
                         or (name.startswith('START.TStart') and any(ins.disp == 0x66CA for ins in instructions))
                         or name == 'OPTION.TOptionenform.InitializeOptionsWindow'):
-                    address = (0x5500 if name == 'MAP.TryLevelTerrainEdge' else
+                    address = (0x5508 if name == 'SEG15.TryPlaceConstructionLine' else
+                               0x5500 if name == 'MAP.TryLevelTerrainEdge' else
                                0x6EEE if name.startswith('SCHLUSS.TEnding') else
                                0x66CA if name.startswith('START.TStart') else
                                0x3C2E if name == 'ANIM.MatchesActorStepTerrain' else
@@ -6453,7 +6458,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     with self.assertRaises(AssertionError):
                         _assert_data_operands(instructions, wrong)
                 totals['fixed'] += size - len(fields)
-        self.assertEqual(dict(totals), {'far': 1618, 'near': 62, 'data': 1217, 'literal': 217, 'class': 84, 'calendar': 1, 'fixed': 49196, 'import': 8, 'case_table': 27, 'mapped_tail': 2})
+        self.assertEqual(dict(totals), {'far': 1644, 'near': 63, 'data': 1238, 'literal': 217, 'class': 84, 'calendar': 1, 'fixed': 49833, 'import': 8, 'case_table': 27, 'mapped_tail': 2})
         for obsolete in ('DrawBitmapButtonBase', 'HandleButtonMouseDownBase', 'HandleButtonMouseUpBase',
                          'NotifySliderArrowPressBase', 'NotifySliderReleaseBase', 'NotifySliderPageStepBase', 'DrawControlBase',
                          'DrawBitmapToggleBase', 'NotifyToggleStateBase', 'DrawTextInputBase', 'DrawBitmapListBase', 'NotifyListSelectionBase',

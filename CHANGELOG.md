@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Restore direct construction-line placement, remove its local function-pointer adapter and ten excess code bytes, and name the placement routines and active-selection caller.
+
 ## 0.14.0 (2026-12-02)
 
 - Restore packed terrain-edge coordinates and shared failure paths, name the leveling routine and queued-build caller, and preserve native height-query call order.

@@ -31,7 +31,7 @@ procedure Proc15_17A0(X,Y:SmallInt;var Kind:Byte;var Total,Value:LongInt;var Cou
 function FindPlacementContainingPoint(YCoord, XCoord: SmallInt): Pointer;
 procedure PlaceConstruction(Position: LongInt; Kind, Actor, Code: Byte; Amount: LongInt);
 procedure CompleteTimedPlacement(P: Pointer);
-function Proc15_2396(C1,R1,C2,R2:SmallInt;var Point:TConstructionPoint;Actor:Byte):Boolean;
+function TryPlaceConstructionLine(C1,R1,C2,R2:SmallInt;var Point:TConstructionPoint;Actor:Byte):Boolean;
 procedure Proc15_280B(PackedPoint:Pointer;Actor:Byte);
 procedure Proc15_3271;
 procedure Proc15_33C6;
@@ -1084,22 +1084,18 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x000f2396 }
-function Proc15_2396(C1,R1,C2,R2:SmallInt;var Point:TConstructionPoint;Actor:Byte):Boolean;
+function TryPlaceConstructionLine(C1,R1,C2,R2:SmallInt;var Point:TConstructionPoint;Actor:Byte):Boolean;
 type
  PByte=^Byte;
- TWords=packed record Lo,Hi:Word;end;
- TDraw=function(Actor,R1,C1,R2,C2:Byte;var R,C:Byte;var Count:LongInt):Boolean;
- TSlot=packed record case Byte of 0:(Call:TDraw);1:(Code:Pointer);end;
  TQuota=packed record Pad:array[0..3]of Byte;Rate:LongInt;end;
  TKindSet=packed record Pad:array[0..$6D]of Byte;Values:DataVal.TByteSet;end;
-var R,C:Byte;Cost,Count:LongInt;Slot:TSlot;
+var R,C:Byte;Cost,Count:LongInt;
  { C2 was pushed above R2, so their word pair is the native coordinate LongInt. }
  C2R2:LongInt absolute R2;
  Quota:TQuota absolute MAP.Pad64EA;
  SetKinds:TKindSet absolute DataVal.PadData1200_018A;
 begin
- Proc15_2396:=False;
- Slot.Code:=@MENU.Proc16_3216;
+ TryPlaceConstructionLine:=False;
  if GFX.IsValidPackedMapPoint(MAP.PLong22(@R1)^) and GFX.IsValidPackedMapPoint(MAP.PLong22(@R2)^) then
  begin
   if (Actor=1) and
@@ -1111,9 +1107,9 @@ begin
      R2)+1)>Proc15_0191(1)) then
   begin GFX.ShowStatusMessage($E);MAP.G634C:=0;end
   else
-   if Slot.Call(Actor,Byte(R1),Byte(C1),Byte(R2),Byte(C2),R,C,Count) then
+   if MENU.TryPlaceOwnedTileLine(Actor,Byte(R1),Byte(C1),Byte(R2),Byte(C2),R,C,Count) then
    begin
-    Proc15_2396:=True;
+    TryPlaceConstructionLine:=True;
     Proc15_2178(R1,C1,R,C);
     UEBERMAP.Proc23_15F4(R1,C1,R,C,@PByte(MAP.G723A)^);
     DARSTELL.Proc10_264D(SmallInt(GFX.MinInt32(R1,

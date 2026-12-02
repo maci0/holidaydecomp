@@ -22974,3 +22974,47 @@ Validation: make check ran 439 tests in 277.351 seconds, with 438 passing
 and one skipped. Ruff, metadata, status, forms and documentation checks pass.
 Receipt: .scratch/terrain-provider-full-check.log. Complete-file equality and
 live terrain behavior remain unverified.
+
+
+## 2026-12-02: direct construction-line placement
+
+SEG15 15:2396 is now TryPlaceConstructionLine. Its native direct call to MENU
+16:3216 now uses the existing verified five-Byte/three-reference Boolean
+signature. The local function-pointer slot, its pointer assignment, variant
+record and unused word-pair type are removed. The caller falls from 754 bytes
+to the native 744 bytes and from a 16-byte to a 12-byte frame. All 299 native
+instructions agree outside independently checked call and data operands.
+The output coordinates remain uninitialized on the same native rejection
+paths; no new success default or diagnostic behavior is introduced.
+
+The owning tile-line provider is named TryPlaceOwnedTileLine. Its existing
+2598-byte regression still checks the Boolean result, owner updates, movement
+directions, output count and native callees. MENU 16:31ED is named
+PlaceSelectedConstructionLine. Its complete 41-byte/14-instruction body agrees
+with the rebuilt program outside its verified placement call and five global
+operands. The former pointer-push-order blocker is cleared through the CLI;
+the typed output already restores native LEA-before-PUSH order. The main-window
+mouse-up handler and queued route builder retain their existing entrypoints
+and now call the descriptive names. Names describe behavior, not original
+source spelling.
+
+The complete placement caller checks 25 far calls, one near call and sixteen
+data operands, leaving all 610 other bytes fixed. The diagnostic set is bound
+to PadData1200_018A+6E at DS13F8; both rate words, map layers, finance and overview
+pointers retain their independently mapped providers. A shifted middle-layer
+map pointer is rejected. The active-selection fixture, owner-line provider,
+queued construction callers and expanded complete-body regression pass together
+in 33.542 seconds. No stored Pascal verdict is promoted.
+
+Initialized data remains 19074 bytes. Lint reports zero errors and 163 warnings.
+The rebuilt file remains 830208 bytes with SHA-256
+1ae722184d365df72dce9e644670753de793544c240e8c1619529674d8bfa8ba.
+Matching-window coverage rises by 92 bytes to 528362/672992; same-offset agreement
+is 19129 bytes. Complete-file equality is false and live construction-line
+interaction remains unchecked. Receipts: .scratch/construction-line-focused.log,
+.scratch/construction-line-build.log and .scratch/construction-line-lint.json.
+
+Validation: make check ran 439 tests in 292.826 seconds, with 438 passing
+and one skipped. Ruff, metadata, status, forms and documentation checks pass.
+Receipt: .scratch/construction-line-full-check.log. Full-file byte equality
+and live construction interaction remain unverified.

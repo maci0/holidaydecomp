@@ -934,7 +934,7 @@ begin
     Ok := False
   else
   begin
-    Ok := SEG15.Proc15_2396(OldCoord.Y,OldCoord.X,Trial.Y,Trial.X,
+    Ok := SEG15.TryPlaceConstructionLine(OldCoord.Y,OldCoord.X,Trial.Y,Trial.X,
       SEG15.TConstructionPoint(OutputCoord),Actor);
     if Ok then
     begin

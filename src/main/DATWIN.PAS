@@ -1896,7 +1896,7 @@ begin
     PState1B31(Self)^.B407 := 1;
   Hauptbild.Cursor := 0;
   case MAP.W6056 of
-    $10: if Button = mbLeft then Proc16_31ED;
+    $10: if Button = mbLeft then PlaceSelectedConstructionLine;
     $16: if MAP.Pad645A[$5E] = 0 then Proc4_050B(@PState1B31(Self)^);
   end;
 end;

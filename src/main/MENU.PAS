@@ -109,8 +109,8 @@ function Proc16_2A82(A0, A1: Word): Boolean;
 procedure Proc16_2B0C(A0, A1: Word);
 procedure Proc16_302A(A0, A1: Word);
 procedure Proc16_3195;
-procedure Proc16_31ED;
-function Proc16_3216(Owner,SX,SY,EX,EY:Byte; var LastX,LastY:Byte;var NewCount:LongInt):Boolean;
+procedure PlaceSelectedConstructionLine;
+function TryPlaceOwnedTileLine(Owner,SX,SY,EX,EY:Byte; var LastX,LastY:Byte;var NewCount:LongInt):Boolean;
 procedure Proc16_3C3C(var A0: File);
 procedure Proc16_3C6D(var A0: File);
 
@@ -1073,19 +1073,19 @@ begin
 end;
 
 { ADDRESS: MAIN 0x001031ed }
-procedure Proc16_31ED;
+procedure PlaceSelectedConstructionLine;
 type
   TPair16 = packed record LowWord, HighWord: Word; end;
 var
   Point: SEG15.TConstructionPoint;
 begin
   if G634C <> 0 then
-    Proc15_2396(G6346, G6344, TPair16(P6348).HighWord,
+    TryPlaceConstructionLine(G6346, G6344, TPair16(P6348).HighWord,
       TPair16(P6348).LowWord, Point, 1);
 end;
 
 { ADDRESS: MAIN 0x00103216 }
-function Proc16_3216(Owner,SX,SY,EX,EY:Byte;
+function TryPlaceOwnedTileLine(Owner,SX,SY,EX,EY:Byte;
   var LastX,LastY:Byte;var NewCount:LongInt):Boolean;
 type
   TMode16=packed record
@@ -1301,7 +1301,7 @@ begin
   if (Owner=1) and Changed then SOUND.Proc20_30B6(17);
   G634C:=0;
   DataVal.G0056:=1;
-  Proc16_3216:=Changed;
+  TryPlaceOwnedTileLine:=Changed;
 end;
 
 
