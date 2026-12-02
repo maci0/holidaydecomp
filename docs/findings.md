@@ -23858,3 +23858,25 @@ longer. These are separate native variants, not resource-only translations.
 Their aligned SDK size comparison is retained in
 .scratch/w8loss/reference-sdk-aligned.json. Neither variant is byte-identical
 to the package, and no project DLL target is configured or locally provided.
+
+## 2026-12-02: Credit unit identity and GFX ordering probe
+
+Native TCreditform RTTI names its source unit Credit. Its length-prefixed unit
+name is at segment 6 offset 3C06, following the class type information near
+3BF0. The current build instead names GFX at offset 0106. Both retain the
+published TCreditform name and event identities. This is a source-unit identity
+difference, not a proposed replacement name for an unknown role.
+
+An isolated generator probe orders the 88 bound GFX definitions by their native
+identities, leaving unbound support rows in place. It compiles and packages
+successfully but still emits the form metadata at the beginning of the unit.
+AdvanceCalendarDay moves to 01F5 rather than native 00EB, a 266-byte displacement.
+The packaged image stays 673120 bytes and has 609498 matching-window bytes,
+nine fewer than the canonical build. The probe is not promoted. Sorting helpers
+alone does not recover the original declaration and packed-unit layout.
+
+Next: investigate the separate Credit form unit and preserve the native helper,
+form metadata and method order without adding runtime roots. Receipts are
+.scratch/w8loss/credit-unit-evidence.json,
+.scratch/w8loss/gfx-order-probe-2/receipt.json and
+.scratch/w8loss/gfx-order-probe-2.log. The earlier failed probe remains intact.
