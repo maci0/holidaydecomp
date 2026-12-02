@@ -944,7 +944,7 @@ begin
   DARSTELL.Proc10_21F9(Y, X,
     GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W6,
     GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W8);
-  UEBERMAP.Proc23_1624(Y, X,
+  UEBERMAP.RefreshOverviewChangedArea(Y, X,
     GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W6 + Y - 1,
     GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W8 + X - 1,
     @SCHLUSS.PSlot13(MAP.G723A)^);
@@ -1014,7 +1014,8 @@ begin
    end;
   Proc15_0EDA(Byte(X),Byte(Y),Kind);
   DARSTELL.Proc10_21F9(X,Y,PShapes(MAP.Sel10Board)^[Kind].W6,PShapes(MAP.Sel10Board)^[Kind].W8);
-  UEBERMAP.Proc23_1654(X,Y,PShapes(MAP.Sel10Board)^[Kind].W6,PShapes(MAP.Sel10Board)^[Kind].W8,@PByte(MAP.G723A)^);
+  UEBERMAP.RefreshOverviewModes1To4Area(
+    X,Y,PShapes(MAP.Sel10Board)^[Kind].W6,PShapes(MAP.Sel10Board)^[Kind].W8,@PByte(MAP.G723A)^);
   MENU.RefreshMenu;
  end;
 end;
@@ -1111,7 +1112,7 @@ begin
    begin
     TryPlaceConstructionLine:=True;
     Proc15_2178(R1,C1,R,C);
-    UEBERMAP.Proc23_15F4(R1,C1,R,C,@PByte(MAP.G723A)^);
+    UEBERMAP.RefreshOverviewRouteArea(R1,C1,R,C,@PByte(MAP.G723A)^);
     DARSTELL.Proc10_264D(SmallInt(GFX.MinInt32(R1,
      R)-1),
      SmallInt(GFX.MinInt32(C1,
@@ -1273,7 +1274,7 @@ begin
          MAP.MapTileMid^[I,J]:=$FF;MAP.G5510^[I,J]:=0;MAP.Proc22_3199(I,J);MAP.G5514^[I,J]:=0;MAP.G5518^[I,J]:=0;
         end;
        DARSTELL.Proc10_21F9(At.X,At.Y,GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W6,GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W8);
-       UEBERMAP.Proc23_1564(At.X,
+       UEBERMAP.RefreshOverviewPlacementArea(At.X,
        At.Y,
        GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W6+At.X-1,
        GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W8+At.Y-1,
@@ -1303,7 +1304,7 @@ begin
        ANIM.Proc17_0153(XY,Cost);
       end;
       DARSTELL.Proc10_264D(X,Y,GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W6+X-1,GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W8+Y-1);
-      UEBERMAP.Proc23_1564(X,
+      UEBERMAP.RefreshOverviewPlacementArea(X,
        Y,
        GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W6+X-1,
        GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W8+Y-1,
@@ -1344,7 +1345,7 @@ begin
       else MAP.Proc22_3199(Byte(Pos.X),Byte(Pos.Y));
       MENU.Proc16_302A(Pos.X,Pos.Y);
       DARSTELL.Proc10_264D(Pos.X-1,Pos.Y-1,Pos.X+1,Pos.Y+1);
-      UEBERMAP.Proc23_1594(Pos.X-1,Pos.Y-1,Pos.X+1,Pos.Y+1,@PByte(MAP.G723A)^);
+      UEBERMAP.RefreshOverviewRemovalArea(Pos.X-1,Pos.Y-1,Pos.X+1,Pos.Y+1,@PByte(MAP.G723A)^);
       ANIM.Proc17_6C5A(Pos.Y,Pos.X);
      end;
    end
@@ -1385,7 +1386,7 @@ begin
      Proc15_276F(Pos.Y,Pos.X);MENU.Proc16_302A(First.X,First.Y);MENU.Proc16_302A(R0,C0);
      DARSTELL.Proc10_264D(SmallInt(GFX.MinInt32(First.X,R0)-1),SmallInt(GFX.MinInt32(First.Y,C0)-1),
       SmallInt(GFX.MaxInt32(First.X,R0)+1),SmallInt(GFX.MaxInt32(First.Y,C0)+1));
-     UEBERMAP.Proc23_1594(SmallInt(GFX.MinInt32(First.X,R0)-1),SmallInt(GFX.MinInt32(First.Y,C0)-1),
+     UEBERMAP.RefreshOverviewRemovalArea(SmallInt(GFX.MinInt32(First.X,R0)-1),SmallInt(GFX.MinInt32(First.Y,C0)-1),
       SmallInt(GFX.MaxInt32(First.X,R0)+1),SmallInt(GFX.MaxInt32(First.Y,C0)+1),@PByte(MAP.G723A)^);
     end;
    end

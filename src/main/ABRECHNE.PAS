@@ -1353,7 +1353,7 @@ begin
               G5518^[G.J,G.K]:=G.CountA;
           if G.Changed then
           begin
-            UEBERMAP.Proc23_1534(NX,NY,PDescs1(Sel10Board)^[N00].Width+NX-1,
+            UEBERMAP.RefreshOverviewMode4Area(NX,NY,PDescs1(Sel10Board)^[N00].Width+NX-1,
               PDescs1(Sel10Board)^[N00].Height+NY-1,@PViewport1(G723A)^);
             if DataVal.Pair0058[1]<>0 then
               DARSTELL.Proc10_264D(NX,NY,PDescs1(Sel10Board)^[N00].Width+NX-1,
@@ -1700,7 +1700,7 @@ begin
               G5518^[G.J,G.K]:=G.CountA;
           if G.Changed then
           begin
-            UEBERMAP.Proc23_1534(NX,NY,PDescs1(Sel10Board)^[N00].Width+NX-1,
+            UEBERMAP.RefreshOverviewMode4Area(NX,NY,PDescs1(Sel10Board)^[N00].Width+NX-1,
               PDescs1(Sel10Board)^[N00].Height+NY-1,@PViewport1(G723A)^);
             if DataVal.Pair0058[1]<>0 then
               DARSTELL.Proc10_264D(NX,NY,PDescs1(Sel10Board)^[N00].Width+NX-1,

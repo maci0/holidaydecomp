@@ -902,7 +902,7 @@ begin
           end;
         Proc22_33BC(V9, VB, VA, VC);
         Proc10_264D(V9, VB, VA + 1, VC + 1);
-        Proc23_1504(V9, VB, VA + 1, VC + 1, @UEBERMAP.POver23(G723A)^);
+        RefreshOverviewMapArea(V9, VB, VA + 1, VC + 1, @UEBERMAP.POver23(G723A)^);
       end;
       FreeMem(G71F2[11], $691);
       FreeMem(G71F2[12], $691);
@@ -1350,7 +1350,7 @@ begin
           end;
         Proc22_33BC(L9, LB, LA, LC);
         Proc10_264D(L9, LB, LA + 1, LC + 1);
-        Proc23_1504(L9, LB, LA + 1, LC + 1, @UEBERMAP.POver23(G723A)^);
+        RefreshOverviewMapArea(L9, LB, LA + 1, LC + 1, @UEBERMAP.POver23(G723A)^);
         if Map0^[X, Y] = 0 then
           Proc15_0D00(Byte(X), Byte(Y));
       end;

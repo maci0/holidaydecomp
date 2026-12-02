@@ -12471,81 +12471,81 @@ updated_at = "2026-11-05T05:26:11+00:00"
 size = 48
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc23_1504"
+name = "RefreshOverviewMapArea"
 file = "src/main/UEBERMAP.PAS"
-symbol = "Proc23_1504"
+symbol = "RefreshOverviewMapArea"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-12-02T02:29:17+00:00"
 
 ["MAIN.0x00171534"]
 size = 48
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc23_1534"
+name = "RefreshOverviewMode4Area"
 file = "src/main/UEBERMAP.PAS"
-symbol = "Proc23_1534"
+symbol = "RefreshOverviewMode4Area"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-12-02T02:29:17+00:00"
 
 ["MAIN.0x00171564"]
 size = 48
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc23_1564"
+name = "RefreshOverviewPlacementArea"
 file = "src/main/UEBERMAP.PAS"
-symbol = "Proc23_1564"
+symbol = "RefreshOverviewPlacementArea"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-12-02T02:29:17+00:00"
 
 ["MAIN.0x00171594"]
 size = 48
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc23_1594"
+name = "RefreshOverviewRemovalArea"
 file = "src/main/UEBERMAP.PAS"
-symbol = "Proc23_1594"
+symbol = "RefreshOverviewRemovalArea"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-12-02T02:29:17+00:00"
 
 ["MAIN.0x001715c4"]
 size = 48
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc23_15C4"
+name = "RefreshOverviewMode2Area"
 file = "src/main/UEBERMAP.PAS"
-symbol = "Proc23_15C4"
+symbol = "RefreshOverviewMode2Area"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-12-02T02:29:17+00:00"
 
 ["MAIN.0x001715f4"]
 size = 48
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc23_15F4"
+name = "RefreshOverviewRouteArea"
 file = "src/main/UEBERMAP.PAS"
-symbol = "Proc23_15F4"
+symbol = "RefreshOverviewRouteArea"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-12-02T02:29:17+00:00"
 
 ["MAIN.0x00171624"]
 size = 48
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc23_1624"
+name = "RefreshOverviewChangedArea"
 file = "src/main/UEBERMAP.PAS"
-symbol = "Proc23_1624"
+symbol = "RefreshOverviewChangedArea"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-12-02T02:29:17+00:00"
 
 ["MAIN.0x00171654"]
 size = 48
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc23_1654"
+name = "RefreshOverviewModes1To4Area"
 file = "src/main/UEBERMAP.PAS"
-symbol = "Proc23_1654"
+symbol = "RefreshOverviewModes1To4Area"
 updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_at = "2026-12-02T02:29:17+00:00"
 
 ["MAIN.0x00171684"]
 size = 118

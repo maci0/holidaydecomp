@@ -230,14 +230,14 @@ procedure Proc23_12EF(A0, A1, A2, A3: Word; A4: Pointer);
 procedure Proc23_131C(A0, A1, A2, A3: Word; A4: Pointer);
 procedure Proc23_1349(var Obj: TOver23);
 procedure Proc23_1485(var Obj: TOver23);
-procedure Proc23_1504(A0, A1, A2, A3: Word; A4: Pointer);
-procedure Proc23_1534(A0, A1, A2, A3: Word; A4: Pointer);
-procedure Proc23_1564(A0, A1, A2, A3: Word; A4: Pointer);
-procedure Proc23_1594(A0, A1, A2, A3: Word; A4: Pointer);
-procedure Proc23_15C4(A0, A1, A2, A3: Word; A4: Pointer);
-procedure Proc23_15F4(A0, A1, A2, A3: Word; A4: Pointer);
-procedure Proc23_1624(A0, A1, A2, A3: Word; A4: Pointer);
-procedure Proc23_1654(A0, A1, A2, A3: Word; A4: Pointer);
+procedure RefreshOverviewMapArea(X1, Y1, X2, Y2: Word; Window: Pointer);
+procedure RefreshOverviewMode4Area(X1, Y1, X2, Y2: Word; Window: Pointer);
+procedure RefreshOverviewPlacementArea(X1, Y1, X2, Y2: Word; Window: Pointer);
+procedure RefreshOverviewRemovalArea(X1, Y1, X2, Y2: Word; Window: Pointer);
+procedure RefreshOverviewMode2Area(X1, Y1, X2, Y2: Word; Window: Pointer);
+procedure RefreshOverviewRouteArea(X1, Y1, X2, Y2: Word; Window: Pointer);
+procedure RefreshOverviewChangedArea(X1, Y1, X2, Y2: Word; Window: Pointer);
+procedure RefreshOverviewModes1To4Area(X1, Y1, X2, Y2: Word; Window: Pointer);
 procedure Proc23_1684(A0: Byte; A1, A2, A3, A4: Word; A5: Byte; A6: Pointer);
 procedure Proc23_16FA(A0, A1, A2, A3: Word; var Obj: TOver23);
 procedure Proc23_171B(A0, A1, A2, A3: Word; var Obj: TOver23);
@@ -292,7 +292,6 @@ procedure Far56E1(A0: Pointer);
 procedure Proc23_4B29(var Obj: TOver23);
 procedure WriteOverviewWindowState(var Stream: File; var Window: TOver23);
 procedure ReadOverviewWindowState(var Stream: File; var Window: TOver23);
-procedure Far22C6(var A0);
 function FarE60(A0: Pointer): Pointer;
 function Far1F2E(A0: Pointer): Word;
 function Far56AC(A0: Pointer): Pointer;
@@ -771,59 +770,59 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00171504 }
-procedure Proc23_1504(A0, A1, A2, A3: Word; A4: Pointer);
+procedure RefreshOverviewMapArea(X1, Y1, X2, Y2: Word; Window: Pointer);
 begin
-  Proc23_1684($3F, A0, A1, A2, A3, 0, A4);
-  Far22C6(POver23(A4)^.F18C^);
+  Proc23_1684($3F, X1, Y1, X2, Y2, 0, @POver23(Window)^);
+  TControl(POver23(Window)^.F18C).Refresh;
 end;
 
 { ADDRESS: MAIN 0x00171534 }
-procedure Proc23_1534(A0, A1, A2, A3: Word; A4: Pointer);
+procedure RefreshOverviewMode4Area(X1, Y1, X2, Y2: Word; Window: Pointer);
 begin
-  Proc23_1684($10, A0, A1, A2, A3, 0, A4);
-  Far22C6(POver23(A4)^.F18C^);
+  Proc23_1684($10, X1, Y1, X2, Y2, 0, @POver23(Window)^);
+  TControl(POver23(Window)^.F18C).Refresh;
 end;
 
 { ADDRESS: MAIN 0x00171564 }
-procedure Proc23_1564(A0, A1, A2, A3: Word; A4: Pointer);
+procedure RefreshOverviewPlacementArea(X1, Y1, X2, Y2: Word; Window: Pointer);
 begin
-  Proc23_1684($1F, A0, A1, A2, A3, 1, A4);
-  Far22C6(POver23(A4)^.F18C^);
+  Proc23_1684($1F, X1, Y1, X2, Y2, 1, @POver23(Window)^);
+  TControl(POver23(Window)^.F18C).Refresh;
 end;
 
 { ADDRESS: MAIN 0x00171594 }
-procedure Proc23_1594(A0, A1, A2, A3: Word; A4: Pointer);
+procedure RefreshOverviewRemovalArea(X1, Y1, X2, Y2: Word; Window: Pointer);
 begin
-  Proc23_1684($1F, A0, A1, A2, A3, 1, A4);
-  Far22C6(POver23(A4)^.F18C^);
+  Proc23_1684($1F, X1, Y1, X2, Y2, 1, @POver23(Window)^);
+  TControl(POver23(Window)^.F18C).Refresh;
 end;
 
 { ADDRESS: MAIN 0x001715c4 }
-procedure Proc23_15C4(A0, A1, A2, A3: Word; A4: Pointer);
+procedure RefreshOverviewMode2Area(X1, Y1, X2, Y2: Word; Window: Pointer);
 begin
-  Proc23_1684(4, A0, A1, A2, A3, 1, A4);
-  Far22C6(POver23(A4)^.F18C^);
+  Proc23_1684(4, X1, Y1, X2, Y2, 1, @POver23(Window)^);
+  TControl(POver23(Window)^.F18C).Refresh;
 end;
 
 { ADDRESS: MAIN 0x001715f4 }
-procedure Proc23_15F4(A0, A1, A2, A3: Word; A4: Pointer);
+procedure RefreshOverviewRouteArea(X1, Y1, X2, Y2: Word; Window: Pointer);
 begin
-  Proc23_1684($1F, A0, A1, A2, A3, 1, A4);
-  Far22C6(POver23(A4)^.F18C^);
+  Proc23_1684($1F, X1, Y1, X2, Y2, 1, @POver23(Window)^);
+  TControl(POver23(Window)^.F18C).Refresh;
 end;
 
 { ADDRESS: MAIN 0x00171624 }
-procedure Proc23_1624(A0, A1, A2, A3: Word; A4: Pointer);
+procedure RefreshOverviewChangedArea(X1, Y1, X2, Y2: Word; Window: Pointer);
 begin
-  Proc23_1684($1F, A0, A1, A2, A3, 1, A4);
-  Far22C6(POver23(A4)^.F18C^);
+  Proc23_1684($1F, X1, Y1, X2, Y2, 1, @POver23(Window)^);
+  TControl(POver23(Window)^.F18C).Refresh;
 end;
 
 { ADDRESS: MAIN 0x00171654 }
-procedure Proc23_1654(A0, A1, A2, A3: Word; A4: Pointer);
+procedure RefreshOverviewModes1To4Area(X1, Y1, X2, Y2: Word; Window: Pointer);
 begin
-  Proc23_1684($1E, A0, A1, A2, A3, 1, A4);
-  Far22C6(POver23(A4)^.F18C^);
+  Proc23_1684($1E, X1, Y1, X2, Y2, 1, @POver23(Window)^);
+  TControl(POver23(Window)^.F18C).Refresh;
 end;
 
 { ADDRESS: MAIN 0x00171684 }
@@ -948,7 +947,7 @@ begin
       begin
         if A6^.F19F = 1 then A6^.F19F := 0 else A6^.F19F := 1;
         Proc23_1A49(A6^);
-        Far22C6(A6^.F18C^);
+        TControl(A6^.F18C).Refresh;
       end;
     if A6^.F19F = 1 then
       T1 := Far1F2E(Far56AC(A6^.F1EE))
@@ -956,7 +955,7 @@ begin
       T1 := Far1F2E(Far56AC(A6^.F1EA));
     T2 := Far1F2E(FarE60(A6^.F180));
     Far206A(T2, 0, 0, $10, $10, T1, 0, 0, $CC, $20);
-    Far22C6(A6^.F180^);
+    TControl(A6^.F180).Refresh;
     Proc20_30B6($A);
     A6^.F19A := 0;
   end;
@@ -1087,7 +1086,7 @@ begin
     else
       Proc23_31F8(A6^.F184, 8, A6^.F20A, A6^);
     A6^.F1A7 := 0;
-    Far22C6(A6^.F184^);
+    TControl(A6^.F184).Refresh;
   end;
   if A6^.F1A6 <> 0 then
   begin
@@ -1096,7 +1095,7 @@ begin
     else
       Proc23_31F8(A6^.F184, 6, A6^.F20A, A6^);
     A6^.F1A6 := 0;
-    Far22C6(A6^.F184^);
+    TControl(A6^.F184).Refresh;
   end;
   A6^.F1A5 := 0;
   Proc23_21FA(A6);
@@ -1219,7 +1218,7 @@ begin
       Proc23_31F8(A6^.F188, $C, A6^.F1FA, A6^)
     else
       Proc23_31F8(A6^.F188, $C, A6^.F1FE, A6^);
-    Far22C6(A6^.F188^);
+    TControl(A6^.F188).Refresh;
   end
   else if A6^.F19A = $E then
   begin
@@ -1227,7 +1226,7 @@ begin
       Proc23_31F8(A6^.F188, $E, A6^.F1FA, A6^)
     else
       Proc23_31F8(A6^.F188, $E, A6^.F1FE, A6^);
-    Far22C6(A6^.F188^);
+    TControl(A6^.F188).Refresh;
   end
   else if (A6^.F19A >= $10) and (A6^.F19A <= $14) then
   begin
@@ -1241,7 +1240,7 @@ begin
     else
       Proc23_31F8(A6^.F188, $15, A6^.F1FE, A6^);
     Proc23_3EEE(A6^);
-    Far22C6(A6^.F188^);
+    TControl(A6^.F188).Refresh;
     Proc20_30B6($A);
     if Proc23_02E9(A4, A5, A6^.F19A, A6^) <> 0 then
       Proc23_3F7F(A6^);
@@ -1736,10 +1735,6 @@ begin
   {$I+}
 end;
 
-procedure Far22C6(var A0);
-begin
-end;
-
 function FarE60(A0: Pointer): Pointer;
 begin
   FarE60 := NIL;
@@ -2032,7 +2027,7 @@ begin
     T2 := Far1F2E(FarE60(POver23(Self)^.F188));
     Far2ACE(T2, 0, 0, $10, $10, T1, 0, 0, $CC, $20);
     POver23(Self)^.F19A := $0C;
-    Far22C6(POver23(Self)^.F188);
+    TControl(POver23(Self)^.F188).Refresh;
     Proc20_30B6(9);
     Proc23_2869(-5, POver23(Self)^);
     Proc23_293E(1, Self);
@@ -2043,7 +2038,7 @@ begin
     T2 := Far1F2E(FarE60(POver23(Self)^.F188));
     Far2DD3(T2, POver23(Self)^.F20E^[POver23(Self)^.F213, 14].W0, 0, $10, $10, T1, 0, 0, $CC, $20);
     POver23(Self)^.F19A := $0E;
-    Far22C6(POver23(Self)^.F188);
+    TControl(POver23(Self)^.F188).Refresh;
     Proc20_30B6(9);
     Proc23_2869(5, POver23(Self)^);
     Proc23_293E(4, Self);
@@ -2108,7 +2103,7 @@ begin
             0, $CC, $20);
     Proc23_3EEE(POver23(Self)^);
     POver23(Self)^.F19A := $15;
-    Far22C6(POver23(Self)^.F188);
+    TControl(POver23(Self)^.F188).Refresh;
     Proc20_30B6(8);
   end;
 end;

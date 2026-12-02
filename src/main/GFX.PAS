@@ -1104,7 +1104,7 @@ begin
       MAP.CoarseMapValues^[I, J] := Byte(MaxInt32(2,
         MinInt32(255, (MAP.CoarseMapValues^[I, J] * F + 50) div 100)));
     end;
-  UEBERMAP.Proc23_15C4(Word(MaxInt32(0, A0 - A3)),
+  UEBERMAP.RefreshOverviewMode2Area(Word(MaxInt32(0, A0 - A3)),
     Word(MaxInt32(0, A1 - A3)), Word(MinInt32(250, A0 + A3)),
     Word(MinInt32(250, A1 + A3)), @PByte6(MAP.G723A)^);
 end;

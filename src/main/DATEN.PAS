@@ -519,7 +519,7 @@ begin
  MAP.G5510^[Y,X]:=
   MAP.G5510^[Y,X]*PTileScaleView(MAP.Sel10Board)^.Scale+8;
  DARSTELL.Proc10_21F9(Y,X,1,1);
- UEBERMAP.Proc23_1624(Y,X,1,1,@MAP.G723A^);
+ UEBERMAP.RefreshOverviewChangedArea(Y,X,1,1,@MAP.G723A^);
 end;
 
 { ADDRESS: MAIN 0x000211cd }
@@ -534,7 +534,7 @@ begin
   MAP.MapTileMid^[A1, A0] := $24;
   MAP.G5510^[A1, A0] := Random(PUpper2(MAP.Sel10Board)^.W240);
   DARSTELL.Proc10_21F9(A1, A0, 1, 1);
-  UEBERMAP.Proc23_1624(A1, A0, 1, 1, @MAP.G723A^);
+  UEBERMAP.RefreshOverviewChangedArea(A1, A0, 1, 1, @MAP.G723A^);
 end;
 
 { ADDRESS: MAIN 0x0002122f }
@@ -546,7 +546,7 @@ begin
   MAP.G5510^[XY.Lo, XY.Hi] := Random(1);
   MAP.G5514^[XY.Lo, XY.Hi] := 0;
   DARSTELL.Proc10_21F9(XY.Lo, XY.Hi, 1, 1);
-  UEBERMAP.Proc23_1564(XY.Lo, XY.Hi, 1, 1, @MAP.G723A^);
+  UEBERMAP.RefreshOverviewPlacementArea(XY.Lo, XY.Hi, 1, 1, @MAP.G723A^);
 end;
 
 { ADDRESS: MAIN 0x0002129e }

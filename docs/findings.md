@@ -23376,3 +23376,57 @@ Validation: make check ran 440 tests in 296.272 seconds, with 439 passing
 and one skipped. Ruff, metadata, status, forms and documentation checks pass.
 Lint reports zero errors and 160 warnings. Receipts:
 .scratch/event-full-check.log and .scratch/event-lint.json.
+
+## 2026-12-02: overview refresh entrypoints and stock provider
+
+UEBERMAP 23:1504 through 23:1654 are now named area-refresh entrypoints.
+Placement, removal, route and general-change names follow their callers.
+The mode-2, mode-4 and modes-1-through-4 names retain the evidenced masks
+without assigning unknown view semantics. Parameters name the two coordinate
+pairs and the existing window. All callers and managed function identities
+use the same names.
+
+Each wrapper forwards the window through LES and PUSH ES/PUSH DI, then
+refreshes the image at window offset 18C. This removes one excess byte per
+wrapper. Complete-body regression checks eight 48-byte routines, totaling
+384 bytes and 152 instructions, with sixteen independently resolved far
+calls and 320 fixed bytes. Their masks, expansion flags and twelve-byte
+stack cleanup remain native.
+
+The native refresh target is stock TControl.Refresh at 29:22C6. The former
+empty Far22C6 stand-in is removed from this unit. Its eighteen uses now call
+the stock method, including three published menu-handler sites that need the
+stored image pointer rather than the address of its pointer field. Other
+units retain their independently owned bindings.
+
+A unit-wide regression checks all 34 native refresh sites and all 34 rebuilt
+sites. Every seven-byte receiver packet uses LES from the existing image
+field followed by PUSH ES/PUSH DI. Field frequencies are 17C:4, 180:2,
+184:5, 188:8 and 18C:15. These 238 receiver bytes and stock destinations are
+checked separately from the eight complete bodies; other caller bodies have
+not been newly claimed as complete matches.
+
+The four focused wrapper/caller regressions pass in 27.760 seconds. The new
+receiver audit passes in 19.380 seconds under Rebrew 6.101.0. Receipts:
+.scratch/overview-refresh-native.log, .scratch/overview-refresh-focused.log
+and .scratch/overview-refresh-receivers.log. The README, dependency pin and
+lockfile agree on that released tool version.
+
+A fresh build under Rebrew 6.101.0 preserves the executable hash measured
+before the tool update. The file remains 830208 bytes with SHA-256
+2d7c3dec20207a46296f542e6c36826b53b3b51356c4ef73ee8f4fc08935c0a6.
+Matching-window coverage rises by 108 bytes to 528957/672992. Same-offset
+agreement falls by 24 bytes to 19110 as code and relocation positions change.
+Whole-file equality remains false. Lint reports zero errors and 160 warnings.
+Receipts: .scratch/overview-refresh-current-build.log and
+.scratch/overview-refresh-lint.json. Live overview rendering remains unchecked.
+
+The first full-suite run exposed an isolated accounting probe that still
+declared the mode-4 entrypoint under its previous name. Its fixture now uses
+the renamed entrypoint. The complete 13165-byte accounting-body regression
+passes in 4.828 seconds. Receipt: .scratch/overview-accounting-fixture.log.
+
+Final validation under Rebrew 6.101.0: make check ran 441 tests in 294.819
+seconds, with 440 passing and one skipped. Ruff, metadata, status, forms
+and documentation checks pass. Receipt:
+.scratch/overview-refresh-full-check-final.log.

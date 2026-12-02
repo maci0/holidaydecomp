@@ -1495,7 +1495,7 @@ class NativeRecoveryTest(unittest.TestCase):
         calls = [ins for ins in instructions if ins.mnemonic == 'lcall']
         self.assertEqual(len(calls), 2)
         targets = decompile.internal_call_address_targets(rebuilt)
-        for ins, symbol in zip(calls, ('RedrawMainMap', 'Proc23_1624')):
+        for ins, symbol in zip(calls, ('RedrawMainMap', 'RefreshOverviewChangedArea')):
             self.assertEqual(targets[owner, start + ins.address], symbols[symbol])
             operands.update(range(ins.address + 1, ins.address + 5))
         self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in operands),
@@ -4009,7 +4009,7 @@ class NativeRecoveryTest(unittest.TestCase):
         _assert_data_operands(instructions, actual)
         providers = {(6, 0x1E62): 'GetRegionIdAtCell', (13, 0x2591): 'FindRegionById',
                      (6, 0x1D10): 'ApplyTileCoarseMapEffect', (10, 0x21F9): 'Proc10_21F9',
-                     (23, 0x1624): 'Proc23_1624'}
+                     (23, 0x1624): 'RefreshOverviewChangedArea'}
         native_calls = decompile.internal_call_address_targets(native)
         calls = decompile.internal_call_address_targets(rebuilt)
         direct = [ins for ins in instructions if ins.mnemonic == 'lcall']
@@ -4189,8 +4189,8 @@ class NativeRecoveryTest(unittest.TestCase):
         providers = {(1, offset): f'ABRECHNE.Proc1_{offset:04X}'
                      for offset in (0x1848, 0x19EA, 0x1A52, 0x1A81)}
         providers.update({(2, 0x11CD): 'Proc2_11CD', (2, 0x122F): 'Proc2_122F',
-                          (10, 0x21F9): 'Proc10_21F9', (23, 0x1624): 'Proc23_1624',
-                          (23, 0x1564): 'Proc23_1564'})
+                          (10, 0x21F9): 'Proc10_21F9', (23, 0x1624): 'RefreshOverviewChangedArea',
+                          (23, 0x1564): 'RefreshOverviewPlacementArea'})
         native_calls = decompile.internal_call_address_targets(native)
         calls = decompile.internal_call_address_targets(rebuilt)
         checked = 0
@@ -6083,6 +6083,24 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('Queue^[MAP.W6638].BX, Queue^[MAP.W6638].BY', body)
         self.assertIn('Queue^[MAP.W6638].AX, Queue^[MAP.W6638].AY', body)
 
+    def test_overview_refresh_calls_preserve_native_image_receivers(self) -> None:
+        import collections
+        import decompile
+        symbols, _ = _linked_symbols()
+        owner = symbols['UEBERMAP.Proc23_1684'][0]
+        expected = {0x17C: 4, 0x180: 2, 0x184: 5, 0x188: 8, 0x18C: 15}
+        for image, segment in ((_image(), 23), (decompile.Image(REBUILT), owner)):
+            receivers = collections.Counter()
+            for (source, site), target in decompile.internal_call_address_targets(image).items():
+                if source != segment or target != (29, 0x22C6):
+                    continue
+                packet = image.segments[source].at(site - 7, 7)
+                self.assertEqual(packet[:3], bytes.fromhex('26c4bd'))
+                self.assertEqual(packet[-2:], bytes.fromhex('0657'))
+                receivers[int.from_bytes(packet[3:5], 'little')] += 1
+            self.assertEqual(dict(receivers), expected)
+        self.assertNotRegex((ROOT / 'src/main/UEBERMAP.PAS').read_text(), r'\bFar22C6\b')
+
     def test_ui_actions_preserve_complete_bodies_and_receiver_abi(self) -> None:
         import gen_tree
         for name in ('TKompassform.InitializeCompass', 'TLadenForm.InitializeMapLoader'):
@@ -6144,7 +6162,16 @@ class NativeRecoveryTest(unittest.TestCase):
         menu_owner = symbols['MENU.InitializeMenu'][0]
         symbols.update({'MENU.Tumenuform.' + name: (menu_owner, entry)
                         for name, entry in decompile.published_methods(rebuilt.segments[menu_owner], 'Tumenuform')})
-        cases = ((18, 0x155B, 731, 236, 'EREIGN.RenderConstructionPreview', []),
+        cases = (
+                 (23, 0x1504, 48, 19, 'UEBERMAP.RefreshOverviewMapArea', []),
+                 (23, 0x1534, 48, 19, 'UEBERMAP.RefreshOverviewMode4Area', []),
+                 (23, 0x1564, 48, 19, 'UEBERMAP.RefreshOverviewPlacementArea', []),
+                 (23, 0x1594, 48, 19, 'UEBERMAP.RefreshOverviewRemovalArea', []),
+                 (23, 0x15C4, 48, 19, 'UEBERMAP.RefreshOverviewMode2Area', []),
+                 (23, 0x15F4, 48, 19, 'UEBERMAP.RefreshOverviewRouteArea', []),
+                 (23, 0x1624, 48, 19, 'UEBERMAP.RefreshOverviewChangedArea', []),
+                 (23, 0x1654, 48, 19, 'UEBERMAP.RefreshOverviewModes1To4Area', []),
+                 (18, 0x155B, 731, 236, 'EREIGN.RenderConstructionPreview', []),
                  (4, 0x050B, 18, 8, 'DATWIN.HideMainInfoBox', []),
                  (4, 0x067C, 27, 12, 'DATWIN.RestoreMapScrollbarBackgrounds', []),
                  (8, 0x1B5C, 73, 27, 'HIGHSCOR.HideHighScoreWindow', []),
@@ -6574,7 +6601,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     with self.assertRaises(AssertionError):
                         _assert_data_operands(instructions, wrong)
                 totals['fixed'] += size - len(fields)
-        self.assertEqual(dict(totals), {'far': 1774, 'near': 74, 'data': 1501, 'literal': 219, 'class': 84, 'calendar': 1, 'fixed': 56899, 'import': 8, 'case_table': 133, 'mapped_tail': 3})
+        self.assertEqual(dict(totals), {'far': 1790, 'near': 74, 'data': 1501, 'literal': 219, 'class': 84, 'calendar': 1, 'fixed': 57219, 'import': 8, 'case_table': 133, 'mapped_tail': 3})
         for obsolete in ('DrawBitmapButtonBase', 'HandleButtonMouseDownBase', 'HandleButtonMouseUpBase',
                          'NotifySliderArrowPressBase', 'NotifySliderReleaseBase', 'NotifySliderPageStepBase', 'DrawControlBase',
                          'DrawBitmapToggleBase', 'NotifyToggleStateBase', 'DrawTextInputBase', 'DrawBitmapListBase', 'NotifyListSelectionBase',

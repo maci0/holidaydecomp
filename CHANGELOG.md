@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Restore native overview refresh packets and stock control refresh calls; name the eight area refresh entrypoints.
+
+- Use the released Rebrew 6.101.0 pin.
+
 - Restore the native construction-preview case layout and name its actor coordinate and sprite-index views.
 
 - Restore native pointer forwarding for info-box and scrollbar actions and the high-score close sequence; name all three actions and remove seven excess code bytes.

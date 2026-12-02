@@ -238,7 +238,7 @@ begin
   end;
   DARSTELL.Proc10_21F9(X, Y, PShapes20(Sel10Board)^[Kind].Width + X - 1,
     PShapes20(Sel10Board)^[Kind].Height + Y - 1);
-  UEBERMAP.Proc23_1624(X, Y, PShapes20(Sel10Board)^[Kind].Width + X - 1,
+  UEBERMAP.RefreshOverviewChangedArea(X, Y, PShapes20(Sel10Board)^[Kind].Width + X - 1,
     PShapes20(Sel10Board)^[Kind].Height + Y - 1, @PChar(G723A)^);
 end;
 {$F+}
@@ -292,7 +292,7 @@ begin
       if MAP.G5514^[I, J] = A0 then
         MAP.G5514^[I, J] := A1;
   DATWIN.RedrawMainMap(@PChar(MAP.P6532)^);
-  UEBERMAP.Proc23_1624(1, 1, $F9, $F9, @PChar(MAP.G723A)^);
+  UEBERMAP.RefreshOverviewChangedArea(1, 1, $F9, $F9, @PChar(MAP.G723A)^);
 end;
 
 { ADDRESS: MAIN 0x001403ca }
@@ -324,7 +324,7 @@ begin
       DARSTELL.Proc10_21F9(Coord.Lo, Coord.Hi,
         PShapes20(Sel10Board)^[Kind].Width + Coord.Lo - 1,
         PShapes20(Sel10Board)^[Kind].Height + Coord.Hi - 1);
-      UEBERMAP.Proc23_1624(Coord.Lo, Coord.Hi,
+      UEBERMAP.RefreshOverviewChangedArea(Coord.Lo, Coord.Hi,
         PShapes20(Sel10Board)^[Kind].Width + Coord.Lo - 1,
         PShapes20(Sel10Board)^[Kind].Height + Coord.Hi - 1, @PChar(G723A)^);
     end;
@@ -337,7 +337,7 @@ begin
     DARSTELL.Proc10_21F9(Coord.Lo, Coord.Hi,
       PShapes20(Sel10Board)^[MapTileMid^[Coord.Lo, Coord.Hi]].Width + Coord.Lo - 1,
       PShapes20(Sel10Board)^[MapTileMid^[Coord.Lo, Coord.Hi]].Height + Coord.Hi - 1);
-    UEBERMAP.Proc23_1624(Coord.Lo, Coord.Hi,
+    UEBERMAP.RefreshOverviewChangedArea(Coord.Lo, Coord.Hi,
       PShapes20(Sel10Board)^[MapTileMid^[Coord.Lo, Coord.Hi]].Width + Coord.Lo - 1,
       PShapes20(Sel10Board)^[MapTileMid^[Coord.Lo, Coord.Hi]].Height + Coord.Hi - 1, @PChar(G723A)^);
   end;
