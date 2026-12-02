@@ -131,8 +131,8 @@ type
 implementation
 
 uses DARSTELL, STATEIO, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUMENU, DATWIN, AUKTION, GFX, KOMPASS,
-  DATMENU, HIGHSCOR, WASNUN, PAUSE, HELP, SCHLUSS, GELD, SEG15, UBERMENU, ANIM, SOUND, BAUEN, MAP,
-  UEBERMAP, DataVal, SEG24, OBJEKT, WinProcs;
+  DATMENU, HIGHSCOR, WASNUN, PAUSE, HELP, SCHLUSS, GELDMENU, SEG15, UBERMENU, ANIM, SOUND, BAUEN,
+  MAP, UEBERMAP, DataVal, SEG24, OBJEKT, WinProcs;
 
 function FieldAddr9(P: PFar9): Pointer;
 begin
@@ -1413,7 +1413,7 @@ begin
   DARSTELL.Proc10_313A(F);
   DATMENU.ReadStateHook(F);
   DATEN.Proc2_3E8A(F);
-  GELD.ReadFinanceWindowState(F, GELD.PFinanceWindowStateView(MAP.G6F04)^);
+  GELDMENU.ReadFinanceWindowState(F, GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
   GFX.ReadGameCalendar(F);
   BAUMENU.Proc3_3E46(F);
   BAUMENU.ReadStateHook(F);
@@ -1457,7 +1457,7 @@ begin
   Reset(F, 1);
   Seek(F, FileSize(F));
   DATEN.Proc2_3EE7(F);
-  GELD.WriteFinanceWindowState(F, GELD.PFinanceWindowStateView(MAP.G6F04)^);
+  GELDMENU.WriteFinanceWindowState(F, GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
   GFX.WriteGameCalendar(F);
   BAUMENU.Proc3_3DD6(F);
   BAUMENU.WriteStateHook(F);

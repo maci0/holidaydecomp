@@ -302,8 +302,8 @@ type
 implementation
 
 uses AUKTION, ABRECHNE, BAUMENU, GFX, KOMPASS, DATMENU, HIGHSCOR, WASNUN, PAUSE, HELP, MONITOR,
-  DARSTELL, SCHLUSS, GELD, SEG15, UBERMENU, ANIM, EREIGN, SOUND, MAP, UEBERMAP, DataVal, WinProcs,
-  WinTypes;
+  DARSTELL, SCHLUSS, GELDMENU, SEG15, UBERMENU, ANIM, EREIGN, SOUND, MAP, UEBERMAP, DataVal,
+  WinProcs, WinTypes;
 
 { ADDRESS: MAIN 0x00040456 }
 procedure TMainCompassToggle.Activate;
@@ -1999,9 +1999,9 @@ begin
     begin
       WinProcs.GetCursorPos(Cursor);
       for I := 9 to 14 do
-        if GELD.HitTestFinanceItem(Cursor.X - (Image.Left + TControl(@Prefix[0]).Left),
+        if GELDMENU.HitTestFinanceItem(Cursor.X - (Image.Left + TControl(@Prefix[0]).Left),
             Cursor.Y - (TControl(@Prefix[0]).Top + Image.Top),
-            I, GELD.PRec0DEA(@Prefix[0])^) <> 0 then
+            I, GELDMENU.PRec0DEA(@Prefix[0])^) <> 0 then
         begin
           HELP.Proc8_3DC7(Rects^[I].Left + Image.Left
               + TControl(@Prefix[0]).Left,

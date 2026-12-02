@@ -203,8 +203,8 @@ type
 
 implementation
 
-uses GFX, DATEN, BAUMENU, DATWIN, KOMPASS, MONITOR, GELD, SEG15, ANIM, SOUND, BAUEN, MAP, DATAVAL,
-  WinProcs;
+uses GFX, DATEN, BAUMENU, DATWIN, KOMPASS, MONITOR, GELDMENU, SEG15, ANIM, SOUND, BAUEN, MAP,
+  DATAVAL, WinProcs;
 
 {$F-}
 { ADDRESS: MAIN 0x000501d4 }
@@ -339,8 +339,8 @@ begin
 DateValue := -A.Amounts[0];
 SEG15.AdjustActorBalance(DateValue,Byte(A.Bidder));
 if A.Bidder = 1 then begin
- GELD.AddFinanceAccountValue($67,-A.Amounts[0],@GELD.PFinanceWindowStateView(MAP.G6F04)^);
- GELD.RefreshFinanceTotalsIfVisible(GELD.PFinanceWindowStateView(MAP.G6F04)^);
+ GELDMENU.AddFinanceAccountValue($67,-A.Amounts[0],@GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
+ GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
 end;
 DateValue := Long5530;
 case A.Selector of
@@ -848,8 +848,8 @@ MAP.Slots^[0].Kind := 0;
 if Flag = 0 then begin
  Delta := -Cost;
 SEG15.AdjustActorBalance(Delta,Actor);
- GELD.AddFinanceAccountValue($6A,-Cost,@GELD.PFinanceWindowStateView(MAP.G6F04)^);
- GELD.RefreshFinanceTotalsIfVisible(GELD.PFinanceWindowStateView(MAP.G6F04)^);
+ GELDMENU.AddFinanceAccountValue($6A,-Cost,@GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
+ GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
  ANIM.Proc17_0153(LongInt(P),Cost);
  SOUND.Proc20_30B6(31);
 end else if Flag = 1 then GFX.ShowTileStatusMessage(MAP.W64BC,MAP.W64BA)
@@ -876,8 +876,8 @@ MAP.Slots^[0].Kind := 0;
 if Flag = 0 then begin
  Delta := -Cost;
 SEG15.AdjustActorBalance(Delta,Actor);
- GELD.AddFinanceAccountValue($6A,-Cost,@GELD.PFinanceWindowStateView(MAP.G6F04)^);
- GELD.RefreshFinanceTotalsIfVisible(GELD.PFinanceWindowStateView(MAP.G6F04)^);
+ GELDMENU.AddFinanceAccountValue($6A,-Cost,@GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
+ GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
  ANIM.Proc17_0153(LongInt(P),Cost);
  SOUND.Proc20_30B6(31);
 end else if Flag = 1 then GFX.ShowTileStatusMessage(MAP.W64BC,MAP.W64BA)

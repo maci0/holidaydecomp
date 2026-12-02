@@ -38,8 +38,8 @@ procedure Proc1_582F;
 
 implementation
 
-uses DATEN, GFX, KOMPASS, DATMENU, HIGHSCOR, WASNUN, PAUSE, HELP, DARSTELL, SCHLUSS, GELD, SEG15,
-  UBERMENU, ANIM, BAUEN, MAP, UEBERMAP, DataVal;
+uses DATEN, GFX, KOMPASS, DATMENU, HIGHSCOR, WASNUN, PAUSE, HELP, DARSTELL, SCHLUSS, GELDMENU,
+  SEG15, UBERMENU, ANIM, BAUEN, MAP, UEBERMAP, DataVal;
 
 {$F-}
 { ADDRESS: MAIN 0x00010002 }
@@ -1160,10 +1160,10 @@ begin
         G.Rows[11,G.I]:=G.Rows[11,G.I]+G.Temp;
         SEG15.AdjustActorBalance(G.Temp,Byte(G.I));
       end;
-      GELD.AddFinanceAccountValue($68,-G.Rows[8,1],@GELD.PFinanceWindowStateView(G6F04)^);
-      GELD.AddFinanceAccountValue($69,-G.Rows[10,1],@GELD.PFinanceWindowStateView(G6F04)^);
-      GELD.AddFinanceAccountValue($6A,G.Rows[9,1],@GELD.PFinanceWindowStateView(G6F04)^);
-      GELD.RefreshFinanceTotalsIfVisible(GELD.PFinanceWindowStateView(G6F04)^);
+      GELDMENU.AddFinanceAccountValue($68,-G.Rows[8,1],@GELDMENU.PFinanceWindowStateView(G6F04)^);
+      GELDMENU.AddFinanceAccountValue($69,-G.Rows[10,1],@GELDMENU.PFinanceWindowStateView(G6F04)^);
+      GELDMENU.AddFinanceAccountValue($6A,G.Rows[9,1],@GELDMENU.PFinanceWindowStateView(G6F04)^);
+      GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(G6F04)^);
     end;
     6:begin
       G.CurrentState:=RootState;
@@ -1370,11 +1370,11 @@ begin
         G.Rows[11,G.I]:=G.Rows[11,G.I]+G.Temp;
         SEG15.AdjustActorBalance(G.Temp,Byte(G.I));
       end;
-      GELD.AddFinanceAccountValue($5F,G.Rows[0,1],@GELD.PFinanceWindowStateView(G6F04)^);
-      GELD.AddFinanceAccountValue($63,-G.Rows[4,1],@GELD.PFinanceWindowStateView(G6F04)^);
-      GELD.AddFinanceAccountValue($60,G.Rows[1,1],@GELD.PFinanceWindowStateView(G6F04)^);
-      GELD.AddFinanceAccountValue($64,-G.Rows[5,1],@GELD.PFinanceWindowStateView(G6F04)^);
-      GELD.RefreshFinanceTotalsIfVisible(GELD.PFinanceWindowStateView(G6F04)^);
+      GELDMENU.AddFinanceAccountValue($5F,G.Rows[0,1],@GELDMENU.PFinanceWindowStateView(G6F04)^);
+      GELDMENU.AddFinanceAccountValue($63,-G.Rows[4,1],@GELDMENU.PFinanceWindowStateView(G6F04)^);
+      GELDMENU.AddFinanceAccountValue($60,G.Rows[1,1],@GELDMENU.PFinanceWindowStateView(G6F04)^);
+      GELDMENU.AddFinanceAccountValue($64,-G.Rows[5,1],@GELDMENU.PFinanceWindowStateView(G6F04)^);
+      GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(G6F04)^);
     end;
     34:begin
       G.CurrentState:=RootState;
@@ -1740,11 +1740,11 @@ begin
         G.Rows[11,G.I]:=G.Rows[11,G.I]+G.Temp;
         SEG15.AdjustActorBalance(G.Temp,Byte(G.I));
       end;
-      GELD.AddFinanceAccountValue($61,G.Rows[2,1],@GELD.PFinanceWindowStateView(G6F04)^);
-      GELD.AddFinanceAccountValue($65,-G.Rows[6,1],@GELD.PFinanceWindowStateView(G6F04)^);
-      GELD.AddFinanceAccountValue($62,G.Rows[3,1],@GELD.PFinanceWindowStateView(G6F04)^);
-      GELD.AddFinanceAccountValue($66,-G.Rows[7,1],@GELD.PFinanceWindowStateView(G6F04)^);
-      GELD.RefreshFinanceTotalsIfVisible(GELD.PFinanceWindowStateView(G6F04)^);
+      GELDMENU.AddFinanceAccountValue($61,G.Rows[2,1],@GELDMENU.PFinanceWindowStateView(G6F04)^);
+      GELDMENU.AddFinanceAccountValue($65,-G.Rows[6,1],@GELDMENU.PFinanceWindowStateView(G6F04)^);
+      GELDMENU.AddFinanceAccountValue($62,G.Rows[3,1],@GELDMENU.PFinanceWindowStateView(G6F04)^);
+      GELDMENU.AddFinanceAccountValue($66,-G.Rows[7,1],@GELDMENU.PFinanceWindowStateView(G6F04)^);
+      GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(G6F04)^);
 
     end;
     80:begin
@@ -1865,8 +1865,8 @@ begin
       end;
     end;
     139:begin
-      GELD.Proc14_210A(@GELD.PFinanceWindowStateView(G6F04)^);
-      GELD.RefreshFinanceTotalsIfVisible(GELD.PFinanceWindowStateView(G6F04)^);
+      GELDMENU.Proc14_210A(@GELDMENU.PFinanceWindowStateView(G6F04)^);
+      GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(G6F04)^);
     end;
   else
     if DataVal.Pair0056[1]<>0 then BAUEN.Proc21_302E;
@@ -1880,7 +1880,7 @@ end;
 procedure Proc1_4F64;
 type
   TAccount1=packed record
-    Data:GELD.TRec300;
+    Data:GELDMENU.TRec300;
   end;
   PAccount1=^TAccount1;
   PExpiry1=^TExpiry1;
@@ -1902,7 +1902,7 @@ type
 var
   Reserved:Word;
   Periods:TPeriods1 absolute DataVal.PadData1200_00CA;
-  Option:Word absolute DataVal.Data0000_008C;
+  OPTIONEN:Word absolute DataVal.Data0000_008C;
   Balance:TBalance1 absolute Pad64C2;
   CursorA:PExpiry1 absolute G4C8A;
   CursorB:PExpiry1 absolute G4C8E;
@@ -1911,8 +1911,8 @@ var
 begin
   with PAccount1(G6F04)^ do
   begin
-    GELD.RollFinanceAccountValues(GELD.PFinanceWindowStateView(@Data));
-    if DataVal.Pair0060[4]<>0 then GELD.Proc14_2B11(1,Data);
+    GELDMENU.RollFinanceAccountValues(GELDMENU.PFinanceWindowStateView(@Data));
+    if DataVal.Pair0060[4]<>0 then GELDMENU.Proc14_2B11(1,Data);
   end;
   CursorA:=RootA;
   while CursorA<>nil do
@@ -1924,7 +1924,7 @@ begin
         if G5514^[X,Y]=1 then
         begin
           SEG15.AdjustActorBalance(-Proc1_0660(Kind,State),G5514^[X,Y]);
-          GELD.AddFinanceAccountValue($6A,-Proc1_0660(Kind,State),@GELD.PFinanceWindowStateView(G6F04)^);
+          GELDMENU.AddFinanceAccountValue($6A,-Proc1_0660(Kind,State),@GELDMENU.PFinanceWindowStateView(G6F04)^);
         end;
         State:=$7F;
       end;
@@ -1940,13 +1940,13 @@ begin
         if G5514^[X,Y]=1 then
         begin
           SEG15.AdjustActorBalance(-Proc1_0660(Kind,State),G5514^[X,Y]);
-          GELD.AddFinanceAccountValue($6A,-Proc1_0660(Kind,State),@GELD.PFinanceWindowStateView(G6F04)^);
+          GELDMENU.AddFinanceAccountValue($6A,-Proc1_0660(Kind,State),@GELDMENU.PFinanceWindowStateView(G6F04)^);
         end;
         State:=$7F;
       end;
     CursorB:=CursorB^.Next;
   end;
-  case Option of
+  case OPTIONEN of
     0:Balance.Value:=Balance.Value+100000;
     1:Balance.Value:=Balance.Value+50000;
     2:Balance.Value:=Balance.Value+10000;

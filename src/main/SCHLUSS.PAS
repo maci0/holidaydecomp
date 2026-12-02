@@ -9,7 +9,7 @@ unit Schluss;
 {$F+}
 interface
 
-uses MPlayer, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, OPTION, DATEN;
+uses MPlayer, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, OPTIONEN, DATEN;
 
 type
   TEndingResumeButton = object(DATEN.TButtonCallbacks)
@@ -69,14 +69,14 @@ type
   end;
   PRec0E1A = ^TRec0E1A;
   TDispatchBlock13 = packed record
-    Dispatch: OPTION.TDispatch;
+    Dispatch: OPTIONEN.TDispatch;
     Flag: Byte;
     BitmapA, BitmapB: Pointer;
     Text: string;
     Tail: Word;
   end;
   TDispatchSmallBlock13 = packed record
-    Dispatch: OPTION.TDispatch;
+    Dispatch: OPTIONEN.TDispatch;
     Text: string;
     A, B: Word;
   end;
@@ -159,8 +159,8 @@ type
 
 implementation
 
-uses GELD, ABRECHNE, BAUMENU, DATWIN, GFX, DATMENU, HIGHSCOR, WASNUN, PAUSE, HELP, MONITOR, SOUND,
-  MAP, SEG24, DataVal;
+uses GELDMENU, ABRECHNE, BAUMENU, DATWIN, GFX, DATMENU, HIGHSCOR, WASNUN, PAUSE, HELP, MONITOR,
+  SOUND, MAP, SEG24, DataVal;
 
 { ADDRESS: MAIN 0x000d0180 }
 procedure TEndingResumeButton.Activate;
@@ -312,8 +312,8 @@ begin
  end;
  ReadLn(TextFile,TextLine);Window.OtherDispatchItems[5].Text:=TextLine+' '+GFX.FormatScaledInteger(ABRECHNE.Proc1_0C6E(1));
  ReadLn(TextFile,TextLine);Window.OtherDispatchItems[5].Text:=Window.OtherDispatchItems[5].Text+' '+TextLine;
- ReadLn(TextFile,TextLine);Window.OtherDispatchItems[6].Text:=TextLine+' '+IntToStr(GELD.SumRecentFinanceHistory(1,
-  GELD.PFinanceWindowStateView(MAP.G6F04)^));
+ ReadLn(TextFile,TextLine);Window.OtherDispatchItems[6].Text:=TextLine+' '+IntToStr(GELDMENU.SumRecentFinanceHistory(1,
+  GELDMENU.PFinanceWindowStateView(MAP.G6F04)^));
  ReadLn(TextFile,TextLine);Window.OtherDispatchItems[6].Text:=Window.OtherDispatchItems[6].Text+' '+TextLine;
  ReadLn(TextFile,TextLine);Window.OtherDispatchItems[7].Text:=TextLine+' '+IntToStr(PLongInt(@DataVal.Pair0068)^);
  ReadLn(TextFile,TextLine);Window.OtherDispatchItems[7].Text:=Window.OtherDispatchItems[7].Text+' '+TextLine;

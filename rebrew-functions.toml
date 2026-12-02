@@ -7983,510 +7983,510 @@ size = 18
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TOptionsCloseButton.Activate"
-file = "src/main/OPTION.PAS"
+file = "src/main/OPTIONEN.PAS"
 symbol = "TOptionsCloseButton.Activate"
-updated_by = "intake"
-updated_at = "2026-11-10T03:09:59+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000c0163"]
 size = 18
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TOptionsDoneButton.Activate"
-file = "src/main/OPTION.PAS"
+file = "src/main/OPTIONEN.PAS"
 symbol = "TOptionsDoneButton.Activate"
-updated_by = "intake"
-updated_at = "2026-11-12T13:01:17+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000c0175"]
 size = 54
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TOptionsScoresButton.Activate"
-file = "src/main/OPTION.PAS"
+file = "src/main/OPTIONEN.PAS"
 symbol = "TOptionsScoresButton.Activate"
-updated_by = "intake"
-updated_at = "2026-11-12T13:08:48+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000c01ab"]
 size = 49
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TOptionsCreditsButton.Activate"
-file = "src/main/OPTION.PAS"
+file = "src/main/OPTIONEN.PAS"
 symbol = "TOptionsCreditsButton.Activate"
-updated_by = "intake"
-updated_at = "2026-11-12T15:04:20+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000c01dc"]
 size = 30
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TOptionsMusicEnabledToggle.Activate"
-file = "src/main/OPTION.PAS"
+file = "src/main/OPTIONEN.PAS"
 symbol = "TOptionsMusicEnabledToggle.Activate"
-updated_by = "intake"
-updated_at = "2026-11-12T11:46:19+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000c01fa"]
 size = 42
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "UpdateMusicTrackEnabled"
-file = "src/main/OPTION.PAS"
+file = "src/main/OPTIONEN.PAS"
 symbol = "UpdateMusicTrackEnabled"
-updated_by = "intake"
-updated_at = "2026-11-12T11:54:07+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000c0224"]
 size = 21
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TOptionsTrack1EnabledToggle.Activate"
-file = "src/main/OPTION.PAS"
+file = "src/main/OPTIONEN.PAS"
 symbol = "TOptionsTrack1EnabledToggle.Activate"
-updated_by = "intake"
-updated_at = "2026-11-12T11:56:42+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000c0239"]
 size = 21
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TOptionsTrack2EnabledToggle.Activate"
-file = "src/main/OPTION.PAS"
+file = "src/main/OPTIONEN.PAS"
 symbol = "TOptionsTrack2EnabledToggle.Activate"
-updated_by = "intake"
-updated_at = "2026-11-12T11:58:38+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000c024e"]
 size = 21
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TOptionsTrack3EnabledToggle.Activate"
-file = "src/main/OPTION.PAS"
+file = "src/main/OPTIONEN.PAS"
 symbol = "TOptionsTrack3EnabledToggle.Activate"
-updated_by = "intake"
-updated_at = "2026-11-12T12:01:27+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000c0263"]
 size = 21
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TOptionsTrack4EnabledToggle.Activate"
-file = "src/main/OPTION.PAS"
+file = "src/main/OPTIONEN.PAS"
 symbol = "TOptionsTrack4EnabledToggle.Activate"
-updated_by = "intake"
-updated_at = "2026-11-12T12:04:47+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000c0278"]
 size = 21
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TOptionsTrack5EnabledToggle.Activate"
-file = "src/main/OPTION.PAS"
+file = "src/main/OPTIONEN.PAS"
 symbol = "TOptionsTrack5EnabledToggle.Activate"
-updated_by = "intake"
-updated_at = "2026-11-12T12:07:39+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000c028d"]
 size = 21
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TOptionsTrack6EnabledToggle.Activate"
-file = "src/main/OPTION.PAS"
+file = "src/main/OPTIONEN.PAS"
 symbol = "TOptionsTrack6EnabledToggle.Activate"
-updated_by = "intake"
-updated_at = "2026-11-12T12:10:32+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000c02a2"]
 size = 21
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TOptionsTrack7EnabledToggle.Activate"
-file = "src/main/OPTION.PAS"
+file = "src/main/OPTIONEN.PAS"
 symbol = "TOptionsTrack7EnabledToggle.Activate"
-updated_by = "intake"
-updated_at = "2026-11-12T12:13:50+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000c02b7"]
 size = 408
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "SelectMusicTrack"
-file = "src/main/OPTION.PAS"
+file = "src/main/OPTIONEN.PAS"
 symbol = "SelectMusicTrack"
-updated_by = "intake"
-updated_at = "2026-11-12T17:18:57+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000c044f"]
 size = 21
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TOptionsTrack1SelectionToggle.Activate"
-file = "src/main/OPTION.PAS"
+file = "src/main/OPTIONEN.PAS"
 symbol = "TOptionsTrack1SelectionToggle.Activate"
-updated_by = "intake"
-updated_at = "2026-11-12T14:46:21+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000c0464"]
 size = 21
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TOptionsTrack2SelectionToggle.Activate"
-file = "src/main/OPTION.PAS"
+file = "src/main/OPTIONEN.PAS"
 symbol = "TOptionsTrack2SelectionToggle.Activate"
-updated_by = "intake"
-updated_at = "2026-11-12T14:46:47+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000c0479"]
 size = 21
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TOptionsTrack3SelectionToggle.Activate"
-file = "src/main/OPTION.PAS"
+file = "src/main/OPTIONEN.PAS"
 symbol = "TOptionsTrack3SelectionToggle.Activate"
-updated_by = "intake"
-updated_at = "2026-11-12T14:47:13+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000c048e"]
 size = 21
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TOptionsTrack4SelectionToggle.Activate"
-file = "src/main/OPTION.PAS"
+file = "src/main/OPTIONEN.PAS"
 symbol = "TOptionsTrack4SelectionToggle.Activate"
-updated_by = "intake"
-updated_at = "2026-11-12T14:47:42+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000c04a3"]
 size = 21
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TOptionsTrack5SelectionToggle.Activate"
-file = "src/main/OPTION.PAS"
+file = "src/main/OPTIONEN.PAS"
 symbol = "TOptionsTrack5SelectionToggle.Activate"
-updated_by = "intake"
-updated_at = "2026-11-12T14:48:08+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000c04b8"]
 size = 21
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TOptionsTrack6SelectionToggle.Activate"
-file = "src/main/OPTION.PAS"
+file = "src/main/OPTIONEN.PAS"
 symbol = "TOptionsTrack6SelectionToggle.Activate"
-updated_by = "intake"
-updated_at = "2026-11-12T14:48:34+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000c04cd"]
 size = 21
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TOptionsTrack7SelectionToggle.Activate"
-file = "src/main/OPTION.PAS"
+file = "src/main/OPTIONEN.PAS"
 symbol = "TOptionsTrack7SelectionToggle.Activate"
-updated_by = "intake"
-updated_at = "2026-11-12T14:49:00+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000c04e2"]
 size = 23
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TOptionsMidiVolumeSlider.Activate"
-file = "src/main/OPTION.PAS"
+file = "src/main/OPTIONEN.PAS"
 symbol = "TOptionsMidiVolumeSlider.Activate"
-updated_by = "intake"
-updated_at = "2026-11-05T12:31:17+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000c04f9"]
 size = 18
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TOptionsSoundEffectsEnabledToggle.Activate"
-file = "src/main/OPTION.PAS"
+file = "src/main/OPTIONEN.PAS"
 symbol = "TOptionsSoundEffectsEnabledToggle.Activate"
-updated_by = "intake"
-updated_at = "2026-11-05T10:44:50+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000c050b"]
 size = 23
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TOptionsWaveVolumeSlider.Activate"
-file = "src/main/OPTION.PAS"
+file = "src/main/OPTIONEN.PAS"
 symbol = "TOptionsWaveVolumeSlider.Activate"
-updated_by = "intake"
-updated_at = "2026-11-05T10:44:50+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000c0522"]
 size = 18
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TOptionsNewsAudioEnabledToggle.Activate"
-file = "src/main/OPTION.PAS"
+file = "src/main/OPTIONEN.PAS"
 symbol = "TOptionsNewsAudioEnabledToggle.Activate"
-updated_by = "intake"
-updated_at = "2026-11-05T10:14:16+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000c0534"]
 size = 25
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TOptionsAlternateWaveVolumeSlider.Activate"
-file = "src/main/OPTION.PAS"
+file = "src/main/OPTIONEN.PAS"
 symbol = "TOptionsAlternateWaveVolumeSlider.Activate"
-updated_by = "intake"
-updated_at = "2026-11-05T10:44:50+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000c054d"]
 size = 18
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TOptionsNewsCategory0EnabledToggle.Activate"
-file = "src/main/OPTION.PAS"
+file = "src/main/OPTIONEN.PAS"
 symbol = "TOptionsNewsCategory0EnabledToggle.Activate"
-updated_by = "intake"
-updated_at = "2026-11-05T10:14:16+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000c055f"]
 size = 18
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TOptionsNewsCategory1EnabledToggle.Activate"
-file = "src/main/OPTION.PAS"
+file = "src/main/OPTIONEN.PAS"
 symbol = "TOptionsNewsCategory1EnabledToggle.Activate"
-updated_by = "intake"
-updated_at = "2026-11-05T10:44:50+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000c0571"]
 size = 18
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TOptionsNewsCategory2EnabledToggle.Activate"
-file = "src/main/OPTION.PAS"
+file = "src/main/OPTIONEN.PAS"
 symbol = "TOptionsNewsCategory2EnabledToggle.Activate"
-updated_by = "intake"
-updated_at = "2026-11-05T10:44:50+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000c0583"]
 size = 18
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TOptionsNewsCategory3EnabledToggle.Activate"
-file = "src/main/OPTION.PAS"
+file = "src/main/OPTIONEN.PAS"
 symbol = "TOptionsNewsCategory3EnabledToggle.Activate"
-updated_by = "intake"
-updated_at = "2026-11-05T10:14:16+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000c0595"]
 size = 18
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TOptionsAutoFinanceDisplayToggle.Activate"
-file = "src/main/OPTION.PAS"
+file = "src/main/OPTIONEN.PAS"
 symbol = "TOptionsAutoFinanceDisplayToggle.Activate"
-updated_by = "intake"
-updated_at = "2026-11-05T10:44:50+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000c05a7"]
 size = 18
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TOptionsAuctionStartPromptToggle.Activate"
-file = "src/main/OPTION.PAS"
+file = "src/main/OPTIONEN.PAS"
 symbol = "TOptionsAuctionStartPromptToggle.Activate"
-updated_by = "intake"
-updated_at = "2026-11-05T10:44:50+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000c05b9"]
 size = 18
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TOptionsContextHintsEnabledToggle.Activate"
-file = "src/main/OPTION.PAS"
+file = "src/main/OPTIONEN.PAS"
 symbol = "TOptionsContextHintsEnabledToggle.Activate"
-updated_by = "intake"
-updated_at = "2026-11-05T10:44:50+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000c05cb"]
 size = 78
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TOptionsAnimationsEnabledToggle.Activate"
-file = "src/main/OPTION.PAS"
+file = "src/main/OPTIONEN.PAS"
 symbol = "TOptionsAnimationsEnabledToggle.Activate"
-updated_by = "intake"
-updated_at = "2026-11-12T14:50:21+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000c0619"]
 size = 30
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TOptionsGameSpeedSlider.Activate"
-file = "src/main/OPTION.PAS"
+file = "src/main/OPTIONEN.PAS"
 symbol = "TOptionsGameSpeedSlider.Activate"
-updated_by = "intake"
-updated_at = "2026-11-05T09:37:00+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000c0637"]
 size = 31
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TOptionsDifficultyLinkedToggle.Activate"
-file = "src/main/OPTION.PAS"
+file = "src/main/OPTIONEN.PAS"
 symbol = "TOptionsDifficultyLinkedToggle.Activate"
-updated_by = "intake"
-updated_at = "2026-11-12T13:15:28+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000c0656"]
 size = 100
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TOptionsOwnershipOverlayToggle.Activate"
-file = "src/main/OPTION.PAS"
+file = "src/main/OPTIONEN.PAS"
 symbol = "TOptionsOwnershipOverlayToggle.Activate"
-updated_by = "intake"
-updated_at = "2026-11-12T14:53:06+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000c06ba"]
 size = 100
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TOptionsDamageOverlayToggle.Activate"
-file = "src/main/OPTION.PAS"
+file = "src/main/OPTIONEN.PAS"
 symbol = "TOptionsDamageOverlayToggle.Activate"
-updated_by = "intake"
-updated_at = "2026-11-12T14:54:53+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000c071e"]
 size = 100
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TOptionsNoOverlayToggle.Activate"
-file = "src/main/OPTION.PAS"
+file = "src/main/OPTIONEN.PAS"
 symbol = "TOptionsNoOverlayToggle.Activate"
-updated_by = "intake"
-updated_at = "2026-11-12T14:56:07+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000c0782"]
 size = 7
 note = "Source body: empty stub; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TOptionenform.FormShow"
-file = "src/main/OPTION.PAS"
+file = "src/main/OPTIONEN.PAS"
 symbol = "TOptionenform.FormShow"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000c0789"]
 size = 1776
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TOptionenform.ShowOptionsWindow"
-file = "src/main/OPTION.PAS"
+file = "src/main/OPTIONEN.PAS"
 symbol = "TOptionenform.ShowOptionsWindow"
-updated_by = "intake"
-updated_at = "2026-11-12T16:55:35+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000c0e79"]
 size = 7
 note = "Source body: empty stub; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TOptionenform.FormHide"
-file = "src/main/OPTION.PAS"
+file = "src/main/OPTIONEN.PAS"
 symbol = "TOptionenform.FormHide"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000c0e80"]
 size = 67
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TOptionenform.CloseOptionsWindow"
-file = "src/main/OPTION.PAS"
+file = "src/main/OPTIONEN.PAS"
 symbol = "TOptionenform.CloseOptionsWindow"
-updated_by = "intake"
-updated_at = "2026-11-12T15:00:19+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000c0ed0"]
 size = 1315
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TOptionenform.LoadOptionsText"
-file = "src/main/OPTION.PAS"
+file = "src/main/OPTIONEN.PAS"
 symbol = "TOptionenform.LoadOptionsText"
-updated_by = "intake"
-updated_at = "2026-11-12T15:13:37+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000c14f1"]
 size = 3627
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TOptionenform.InitializeOptionsWindow"
-file = "src/main/OPTION.PAS"
+file = "src/main/OPTIONEN.PAS"
 symbol = "TOptionenform.InitializeOptionsWindow"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000c231c"]
 size = 232
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TOptionenform.ReleaseOptionsBitmaps"
-file = "src/main/OPTION.PAS"
+file = "src/main/OPTIONEN.PAS"
 symbol = "TOptionenform.ReleaseOptionsBitmaps"
-updated_by = "intake"
-updated_at = "2026-11-12T14:57:47+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000c2404"]
 size = 1516
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TOptionenform.bildMouseDown"
-file = "src/main/OPTION.PAS"
+file = "src/main/OPTIONEN.PAS"
 symbol = "TOptionenform.bildMouseDown"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000c29f0"]
 size = 295
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TOptionenform.bildMouseMove"
-file = "src/main/OPTION.PAS"
+file = "src/main/OPTIONEN.PAS"
 symbol = "TOptionenform.bildMouseMove"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000c2b17"]
 size = 347
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TOptionenform.bildMouseUp"
-file = "src/main/OPTION.PAS"
+file = "src/main/OPTIONEN.PAS"
 symbol = "TOptionenform.bildMouseUp"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000c2c72"]
 size = 1881
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TOptionenform.FormKeyDown"
-file = "src/main/OPTION.PAS"
+file = "src/main/OPTIONEN.PAS"
 symbol = "TOptionenform.FormKeyDown"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000c33cb"]
 size = 13
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TOptionenform.FormClose"
-file = "src/main/OPTION.PAS"
+file = "src/main/OPTIONEN.PAS"
 symbol = "TOptionenform.FormClose"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000d0180"]
 size = 51
@@ -9093,129 +9093,129 @@ size = 18
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TFinanceMenuButton.Activate"
-file = "src/main/GELD.PAS"
+file = "src/main/GELDMENU.PAS"
 symbol = "TFinanceMenuButton.Activate"
-updated_by = "intake"
-updated_at = "2026-11-12T15:25:36+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000e01fc"]
 size = 152
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TFinanceValueToggle.Activate"
-file = "src/main/GELD.PAS"
+file = "src/main/GELDMENU.PAS"
 symbol = "TFinanceValueToggle.Activate"
-updated_by = "intake"
-updated_at = "2026-11-12T21:14:14+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000e0294"]
 size = 108
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "HitTestFinanceItem"
-file = "src/main/GELD.PAS"
+file = "src/main/GELDMENU.PAS"
 symbol = "HitTestFinanceItem"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000e0300"]
 size = 465
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TGeldmenuform.BildimageMouseDown"
-file = "src/main/GELD.PAS"
+file = "src/main/GELDMENU.PAS"
 symbol = "TGeldmenuform.BildimageMouseDown"
-updated_by = "intake"
-updated_at = "2026-11-12T22:13:12+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000e04d3"]
 size = 845
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TGeldmenuform.BildimageMouseUp"
-file = "src/main/GELD.PAS"
+file = "src/main/GELDMENU.PAS"
 symbol = "TGeldmenuform.BildimageMouseUp"
-updated_by = "intake"
-updated_at = "2026-11-12T22:10:59+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000e0820"]
 size = 192
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TGeldmenuform.UeberschriftImageMouseDown"
-file = "src/main/GELD.PAS"
+file = "src/main/GELDMENU.PAS"
 symbol = "TGeldmenuform.UeberschriftImageMouseDown"
-updated_by = "intake"
-updated_at = "2026-11-12T18:08:49+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000e08e0"]
 size = 141
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TGeldmenuform.UeberschriftImageMouseMove"
-file = "src/main/GELD.PAS"
+file = "src/main/GELDMENU.PAS"
 symbol = "TGeldmenuform.UeberschriftImageMouseMove"
-updated_by = "intake"
-updated_at = "2026-11-12T17:41:42+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000e096d"]
 size = 138
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TGeldmenuform.UeberschriftImageMouseUp"
-file = "src/main/GELD.PAS"
+file = "src/main/GELDMENU.PAS"
 symbol = "TGeldmenuform.UeberschriftImageMouseUp"
-updated_by = "intake"
-updated_at = "2026-11-12T17:36:30+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000e09f7"]
 size = 222
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TGeldmenuform.MenuImageMouseDown"
-file = "src/main/GELD.PAS"
+file = "src/main/GELDMENU.PAS"
 symbol = "TGeldmenuform.MenuImageMouseDown"
-updated_by = "intake"
-updated_at = "2026-11-12T19:59:44+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000e0ad5"]
 size = 8
 note = "Source body: empty stub; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TGeldmenuform.MenuImageMouseMove"
-file = "src/main/GELD.PAS"
+file = "src/main/GELDMENU.PAS"
 symbol = "TGeldmenuform.MenuImageMouseMove"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000e0add"]
 size = 153
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TGeldmenuform.MenuImageMouseUp"
-file = "src/main/GELD.PAS"
+file = "src/main/GELDMENU.PAS"
 symbol = "TGeldmenuform.MenuImageMouseUp"
-updated_by = "intake"
-updated_at = "2026-11-12T17:39:37+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000e0b76"]
 size = 111
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "SelectFinanceItemImage"
-file = "src/main/GELD.PAS"
+file = "src/main/GELDMENU.PAS"
 symbol = "SelectFinanceItemImage"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000e0be5"]
 size = 166
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TFinanceBackgroundBitmapView.SelectBitmap"
-updated_by = "intake"
-updated_at = "2026-11-12T23:41:39+00:00"
-file = "src/main/GELD.PAS"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
+file = "src/main/GELDMENU.PAS"
 symbol = "TFinanceBackgroundBitmapView.SelectBitmap"
 
 ["MAIN.0x000e0c8b"]
@@ -9223,360 +9223,360 @@ size = 50
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "GetFinanceItemImageDC"
-file = "src/main/GELD.PAS"
+file = "src/main/GELDMENU.PAS"
 symbol = "GetFinanceItemImageDC"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000e0cbd"]
 size = 50
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "GetFinanceItemBackgroundDC"
-file = "src/main/GELD.PAS"
+file = "src/main/GELDMENU.PAS"
 symbol = "GetFinanceItemBackgroundDC"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000e0cef"]
 size = 231
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "RestoreFinanceItemBackground"
-file = "src/main/GELD.PAS"
+file = "src/main/GELDMENU.PAS"
 symbol = "RestoreFinanceItemBackground"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000e0dea"]
 size = 790
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "DrawFinanceText"
-file = "src/main/GELD.PAS"
+file = "src/main/GELDMENU.PAS"
 symbol = "DrawFinanceText"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000e1100"]
 size = 120
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc14_1100"
-file = "src/main/GELD.PAS"
+file = "src/main/GELDMENU.PAS"
 symbol = "Proc14_1100"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000e1178"]
 size = 461
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "DrawFinancePressedItem"
-file = "src/main/GELD.PAS"
+file = "src/main/GELDMENU.PAS"
 symbol = "DrawFinancePressedItem"
-updated_by = "intake"
-updated_at = "2026-11-12T17:45:27+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000e1345"]
 size = 172
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "SumRecentFinanceHistory"
-file = "src/main/GELD.PAS"
+file = "src/main/GELDMENU.PAS"
 symbol = "SumRecentFinanceHistory"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000e13f1"]
 size = 40
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "GetFinanceAccountValue"
-file = "src/main/GELD.PAS"
+file = "src/main/GELDMENU.PAS"
 symbol = "GetFinanceAccountValue"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000e1419"]
 size = 57
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "AddFinanceAccountValue"
-file = "src/main/GELD.PAS"
+file = "src/main/GELDMENU.PAS"
 symbol = "AddFinanceAccountValue"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000e1452"]
 size = 98
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "RefreshFinanceAccountTotals"
-file = "src/main/GELD.PAS"
+file = "src/main/GELDMENU.PAS"
 symbol = "RefreshFinanceAccountTotals"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000e14b4"]
 size = 103
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "DrawFinanceGraphPoint"
-file = "src/main/GELD.PAS"
+file = "src/main/GELDMENU.PAS"
 symbol = "DrawFinanceGraphPoint"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000e151b"]
 size = 400
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "DrawFinanceGraphLine"
-file = "src/main/GELD.PAS"
+file = "src/main/GELDMENU.PAS"
 symbol = "DrawFinanceGraphLine"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000e16b7"]
 size = 1262
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc14_16B7"
-file = "src/main/GELD.PAS"
+file = "src/main/GELDMENU.PAS"
 symbol = "Proc14_16B7"
-updated_by = "intake"
-updated_at = "2026-11-12T22:21:11+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000e1ba5"]
 size = 376
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc14_1BA5"
-file = "src/main/GELD.PAS"
+file = "src/main/GELDMENU.PAS"
 symbol = "Proc14_1BA5"
-updated_by = "intake"
-updated_at = "2026-11-12T18:15:04+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000e1d1f"]
 size = 460
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "RefreshFinanceValueCaptions"
-file = "src/main/GELD.PAS"
+file = "src/main/GELDMENU.PAS"
 symbol = "RefreshFinanceValueCaptions"
-updated_by = "intake"
-updated_at = "2026-11-12T21:39:06+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000e1eeb"]
 size = 84
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "RedrawFinanceWindow"
-file = "src/main/GELD.PAS"
+file = "src/main/GELDMENU.PAS"
 symbol = "RedrawFinanceWindow"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000e1f3f"]
 size = 58
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "DrawFinanceHeading"
-file = "src/main/GELD.PAS"
+file = "src/main/GELDMENU.PAS"
 symbol = "DrawFinanceHeading"
-updated_by = "intake"
-updated_at = "2026-11-12T15:19:53+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000e1f79"]
 size = 366
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "DrawFinanceMenuSelection"
-file = "src/main/GELD.PAS"
+file = "src/main/GELDMENU.PAS"
 symbol = "DrawFinanceMenuSelection"
-updated_by = "intake"
-updated_at = "2026-11-12T20:08:19+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000e20e7"]
 size = 35
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc14_20E7"
-file = "src/main/GELD.PAS"
+file = "src/main/GELDMENU.PAS"
 symbol = "Proc14_20E7"
-updated_by = "intake"
-updated_at = "2026-11-12T11:47:47+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000e210a"]
 size = 1293
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc14_210A"
-file = "src/main/GELD.PAS"
+file = "src/main/GELDMENU.PAS"
 symbol = "Proc14_210A"
-updated_by = "intake"
-updated_at = "2026-11-12T22:21:38+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000e2617"]
 size = 25
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "RefreshFinanceTotalsIfVisible"
-file = "src/main/GELD.PAS"
+file = "src/main/GELDMENU.PAS"
 symbol = "RefreshFinanceTotalsIfVisible"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000e2630"]
 size = 35
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "RefreshFinanceSelection"
-file = "src/main/GELD.PAS"
+file = "src/main/GELDMENU.PAS"
 symbol = "RefreshFinanceSelection"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000e2653"]
 size = 74
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "ClearFinanceAccountValues"
-file = "src/main/GELD.PAS"
+file = "src/main/GELDMENU.PAS"
 symbol = "ClearFinanceAccountValues"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000e269d"]
 size = 112
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "RollFinanceAccountValues"
-file = "src/main/GELD.PAS"
+file = "src/main/GELDMENU.PAS"
 symbol = "RollFinanceAccountValues"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000e270f"]
 size = 440
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc14_270F"
-file = "src/main/GELD.PAS"
+file = "src/main/GELDMENU.PAS"
 symbol = "Proc14_270F"
-updated_by = "intake"
-updated_at = "2026-11-12T21:29:05+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000e28d3"]
 size = 485
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc14_28D3"
-file = "src/main/GELD.PAS"
+file = "src/main/GELDMENU.PAS"
 symbol = "Proc14_28D3"
-updated_by = "intake"
-updated_at = "2026-11-12T22:05:33+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000e2ab8"]
 size = 89
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "RefreshFinanceAccountSummary"
-file = "src/main/GELD.PAS"
+file = "src/main/GELDMENU.PAS"
 symbol = "RefreshFinanceAccountSummary"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000e2b11"]
 size = 41
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc14_2B11"
-file = "src/main/GELD.PAS"
+file = "src/main/GELDMENU.PAS"
 symbol = "Proc14_2B11"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000e2b3a"]
 size = 122
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc14_2B3A"
-file = "src/main/GELD.PAS"
+file = "src/main/GELDMENU.PAS"
 symbol = "Proc14_2B3A"
-updated_by = "intake"
-updated_at = "2026-11-12T17:31:24+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000e2bb4"]
 size = 44
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc14_2BB4"
-file = "src/main/GELD.PAS"
+file = "src/main/GELDMENU.PAS"
 symbol = "Proc14_2BB4"
-updated_by = "intake"
-updated_at = "2026-11-12T15:10:18+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000e2bfa"]
 size = 438
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "LoadFinanceWindowData"
-file = "src/main/GELD.PAS"
+file = "src/main/GELDMENU.PAS"
 symbol = "LoadFinanceWindowData"
-updated_by = "intake"
-updated_at = "2026-11-12T18:23:42+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000e2e6c"]
 size = 2662
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "InitializeFinanceWindow"
-file = "src/main/GELD.PAS"
+file = "src/main/GELDMENU.PAS"
 symbol = "InitializeFinanceWindow"
-updated_by = "intake"
-updated_at = "2026-11-12T22:35:10+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000e38d2"]
 size = 237
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "ReleaseFinanceWindowResources"
-file = "src/main/GELD.PAS"
+file = "src/main/GELDMENU.PAS"
 symbol = "ReleaseFinanceWindowResources"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000e39bf"]
 size = 360
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TGeldmenuform.FormKeyDown"
-file = "src/main/GELD.PAS"
+file = "src/main/GELDMENU.PAS"
 symbol = "TGeldmenuform.FormKeyDown"
-updated_by = "intake"
-updated_at = "2026-11-12T20:05:21+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000e3b27"]
 size = 209
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "WriteFinanceWindowState"
-file = "src/main/GELD.PAS"
+file = "src/main/GELDMENU.PAS"
 symbol = "WriteFinanceWindowState"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000e3bf8"]
 size = 209
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "ReadFinanceWindowState"
-file = "src/main/GELD.PAS"
+file = "src/main/GELDMENU.PAS"
 symbol = "ReadFinanceWindowState"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x000f0002"]
 size = 330

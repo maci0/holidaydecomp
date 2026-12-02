@@ -107,7 +107,7 @@ var
 implementation
 
 uses BAUEN, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUMENU, DATWIN, GFX, MONITOR, DARSTELL, SCHLUSS,
-  GELD, SEG15, ANIM, UEBERMAP, MAP, WinProcs;
+  GELDMENU, SEG15, ANIM, UEBERMAP, MAP, WinProcs;
 
 { Native WAVEMIX imports; function names are descriptive. }
 function WaveMixActivate(Session, Active: Word): Word; far;
@@ -431,9 +431,9 @@ begin
   if G7054 <> 0 then
   begin
     SEG15.AdjustActorBalance(PLong20(@MAP.G7050)^, 1);
-    GELD.AddFinanceAccountValue($6A, PLong20(@MAP.G7050)^,
-      GELD.PFinanceWindowStateView(@PChar(MAP.G6F04)^));
-    GELD.RefreshFinanceTotalsIfVisible(GELD.PFinanceWindowStateView(MAP.G6F04)^);
+    GELDMENU.AddFinanceAccountValue($6A, PLong20(@MAP.G7050)^,
+      GELDMENU.PFinanceWindowStateView(@PChar(MAP.G6F04)^));
+    GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
   end;
   for I := 47 to Integer(HighMark17) do
     if (Slots^[I].Kind = $2B) or (Slots^[I].Kind = $2C) or
@@ -509,9 +509,9 @@ begin
   if G7054 <> 0 then
   begin
     SEG15.AdjustActorBalance(PLong20(@MAP.G7050)^, 1);
-    GELD.AddFinanceAccountValue($6A, PLong20(@MAP.G7050)^,
-      GELD.PFinanceWindowStateView(@PChar(MAP.G6F04)^));
-    GELD.RefreshFinanceTotalsIfVisible(GELD.PFinanceWindowStateView(MAP.G6F04)^);
+    GELDMENU.AddFinanceAccountValue($6A, PLong20(@MAP.G7050)^,
+      GELDMENU.PFinanceWindowStateView(@PChar(MAP.G6F04)^));
+    GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
   end;
 end;
 
@@ -553,9 +553,9 @@ begin
   if G7054 <> 0 then
   begin
     SEG15.AdjustActorBalance(PLong20(@MAP.G7050)^, 1);
-    GELD.AddFinanceAccountValue($6A, PLong20(@MAP.G7050)^,
-      GELD.PFinanceWindowStateView(@PChar(MAP.G6F04)^));
-    GELD.RefreshFinanceTotalsIfVisible(GELD.PFinanceWindowStateView(MAP.G6F04)^);
+    GELDMENU.AddFinanceAccountValue($6A, PLong20(@MAP.G7050)^,
+      GELDMENU.PFinanceWindowStateView(@PChar(MAP.G6F04)^));
+    GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
   end;
 end;
 
@@ -910,8 +910,8 @@ begin
   SEG15.AdjustActorBalance(-PAmounts20(G65BC)^[Kind].Amount, Actor);
   if Actor = 1 then
   begin
-    GELD.AddFinanceAccountValue(106, -PAmounts20(G65BC)^[Kind].Amount, @GELD.PFinanceWindowStateView(G6F04)^);
-    GELD.RefreshFinanceTotalsIfVisible(GELD.PFinanceWindowStateView(G6F04)^);
+    GELDMENU.AddFinanceAccountValue(106, -PAmounts20(G65BC)^[Kind].Amount, @GELDMENU.PFinanceWindowStateView(G6F04)^);
+    GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(G6F04)^);
     ANIM.Proc17_0153(XY, PAmounts20(G65BC)^[Kind].Amount);
   end;
   if Random(100) < 30 then

@@ -66,7 +66,7 @@ const ShutdownObjectCount = 9;
 implementation
 
 uses DUMMY, STATEIO, DATEN, BAUMENU, DATWIN, AUKTION, GFX, KOMPASS, DATMENU, HIGHSCOR, WASNUN,
-  PAUSE, HELP, MONITOR, DARSTELL, START, SCHLUSS, GELD, SEG15, UBERMENU, SOUND, BAUEN, MAP,
+  PAUSE, HELP, MONITOR, DARSTELL, START, SCHLUSS, GELDMENU, SEG15, UBERMENU, SOUND, BAUEN, MAP,
   UEBERMAP, DataVal;
 
 
@@ -442,7 +442,7 @@ begin
     DataVal.D1478[1]:=DataVal.D1478[0]+1;
     for I:=1 to DataVal.D1478[1] do PPlayerFlags2(MAP.G6F24)^.Disabled[I]:=0;
     for I:=DataVal.D1478[1]+1 to 8 do PPlayerFlags2(MAP.G6F24)^.Disabled[I]:=1;
-    GELD.ClearFinanceAccountValues(@GELD.PFinanceWindowStateView(MAP.G6F04)^);
+    GELDMENU.ClearFinanceAccountValues(@GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
     DataVal.D0054[$12]:=1;
     DataVal.D0054[$7]:=1;
     BAUEN.Proc21_0002;

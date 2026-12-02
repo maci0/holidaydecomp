@@ -29,11 +29,11 @@ type = "TModeByItem14"
 name = "ModeByItem14"
 size = 6
 section = ".data"
-file = "src/main/GELD.PAS"
+file = "src/main/GELDMENU.PAS"
 kind = "DATA"
 note = "Six-byte ModeTables14.ModeByItem14 view at DataVal.Data3200+0x3e; storage is emitted by DataVal."
 updated_by = "data"
-updated_at = "2026-12-01T04:36:34+00:00"
+updated_at = "2026-12-02T12:36:40+00:00"
 backing = "Data3200_L0000"
 
 ["MAIN.0x00223232"]
@@ -42,11 +42,11 @@ type = "TModeCycle14"
 name = "PreviousMode14"
 size = 6
 section = ".data"
-file = "src/main/GELD.PAS"
+file = "src/main/GELDMENU.PAS"
 kind = "DATA"
 note = "Six-byte ModeTables14.PreviousMode14 view at DataVal.Data3200+0x32; storage is emitted by DataVal."
 updated_by = "data"
-updated_at = "2026-12-01T04:36:34+00:00"
+updated_at = "2026-12-02T12:36:40+00:00"
 backing = "Data3200_L0000"
 
 ["MAIN.0x00223238"]
@@ -55,11 +55,11 @@ type = "TModeCycle14"
 name = "NextMode14"
 size = 6
 section = ".data"
-file = "src/main/GELD.PAS"
+file = "src/main/GELDMENU.PAS"
 kind = "DATA"
 note = "Six-byte ModeTables14.NextMode14 view at DataVal.Data3200+0x38; storage is emitted by DataVal."
 updated_by = "data"
-updated_at = "2026-12-01T04:36:34+00:00"
+updated_at = "2026-12-02T12:36:40+00:00"
 backing = "Data3200_L0000"
 
 ["MAIN.0x00223244"]
@@ -68,11 +68,11 @@ type = "TSelectedItems14"
 name = "SelectedItem14"
 size = 6
 section = ".data"
-file = "src/main/GELD.PAS"
+file = "src/main/GELDMENU.PAS"
 kind = "DATA"
 note = "Six-byte ModeTables14.SelectedItem14 view at DataVal.Data3200+0x44; storage is emitted by DataVal."
 updated_by = "data"
-updated_at = "2026-12-01T04:36:34+00:00"
+updated_at = "2026-12-02T12:36:40+00:00"
 backing = "Data3200_L0000"
 
 ["MAIN.0x00223d5c"]
@@ -155,11 +155,11 @@ type = "PCompanyNames14"
 name = "CompaniesPointer14"
 size = 4
 section = ".bss"
-file = "src/main/GELD.PAS"
+file = "src/main/GELDMENU.PAS"
 kind = "GLOBAL"
 note = "Names.Companies is a zero-storage TNameBanks14 view at MAP.Pad645A+86. Complete DATEN2:064A allocator proves168 bytes, eight String[20] rows; DATEN2:0414 reads indices0..7 with21-byte stride and maximum20. Canonical pointer storage remains MAP; no placement verdict."
 updated_by = "data"
-updated_at = "2026-11-12T21:29:04+00:00"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x002264b4"]
 storage_kind = "alias"
@@ -168,11 +168,11 @@ type = "PTaxNames14"
 name = "TaxesPointer14"
 size = 4
 section = ".bss"
-file = "src/main/GELD.PAS"
+file = "src/main/GELDMENU.PAS"
 kind = "GLOBAL"
 note = "Names.Taxes is a zero-storage TNameBanks14 view at MAP.Pad645A+90. Complete DATEN2:064A allocator proves126 bytes, six String[20] rows; DATEN2:0414 reads indices0..5 with21-byte stride and maximum20. Canonical pointer storage remains MAP; no placement verdict."
 updated_by = "data"
-updated_at = "2026-11-12T21:29:04+00:00"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x002212ca"]
 storage_kind = "span"
@@ -193,11 +193,11 @@ type = "Byte"
 name = "TaxModeCurrent14"
 size = 1
 section = ".data"
-file = "src/main/GELD.PAS"
+file = "src/main/GELDMENU.PAS"
 kind = "GLOBAL"
 note = "TaxMode.Current is the zero-storage TTaxModeData14 field at logical DATAVAL.PadData1200_00CA+106 (DS1334). Native GELD04D3 mutates this same byte;270F reads it. The source view is exactly128 bytes and adds no allocation; no placement verdict."
 updated_by = "data"
-updated_at = "2026-11-12T21:29:04+00:00"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x00223200"]
 storage_kind = "literal"
@@ -231,11 +231,11 @@ type = "array[0..5] of Byte"
 name = "PreviousTaxModes14"
 size = 6
 section = ".data"
-file = "src/main/GELD.PAS"
+file = "src/main/GELDMENU.PAS"
 kind = "DATA"
 note = "Zero-storage TaxCycles.Previous view of existing logical Data3200+148; native 04D3 indexes all six initialized bytes5,1,1,2,3,4. No new allocation or data verdict."
 updated_by = "data"
-updated_at = "2026-11-12T22:11:32+00:00"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x0022329a"]
 storage_kind = "alias"
@@ -244,11 +244,11 @@ type = "array[0..5] of Byte"
 name = "NextTaxModes14"
 size = 6
 section = ".data"
-file = "src/main/GELD.PAS"
+file = "src/main/GELDMENU.PAS"
 kind = "DATA"
 note = "Zero-storage TaxCycles.Next view of existing logical Data3200+154; six initialized bytes0,2,3,4,5,0 from native04D3. No copied private mutable state."
 updated_by = "data"
-updated_at = "2026-11-12T22:11:32+00:00"
+updated_at = "2026-12-02T12:36:40+00:00"
 
 ["MAIN.0x00223c00"]
 storage_kind = "span"

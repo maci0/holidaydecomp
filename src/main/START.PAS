@@ -622,7 +622,7 @@ type
 
 implementation
 
-uses OPTION, GFX, KOMPASS, SEG24, MAP, DataVal;
+uses OPTIONEN, GFX, KOMPASS, SEG24, MAP, DataVal;
 
 { ADDRESS: MAIN 0x000b014d }
 procedure TStartTerrainSetting1Slider.Activate;

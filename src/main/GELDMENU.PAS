@@ -1,4 +1,4 @@
-unit GELD;
+unit Geldmenu;
 { Reconstructed scaffold, holiday.exe code segment 14 (15560 bytes).
   This is form unit for TGeldmenuform; the original kept its forms inside the segment's own  unit
   (docs/tree.md).
@@ -181,7 +181,7 @@ type
 
 implementation
 
-uses SEG15, ABRECHNE, DATWIN, GFX, KOMPASS, UBERMENU, SOUND, OPTION, WinProcs, MAP, DataVal;
+uses SEG15, ABRECHNE, DATWIN, GFX, KOMPASS, UBERMENU, SOUND, OPTIONEN, WinProcs, MAP, DataVal;
 
 var
   FinanceModeTables: TFinanceModeTables absolute DataVal.Data3200;
@@ -228,6 +228,277 @@ begin
   Result := Byte(GFX.PointWithinBounds(X, Y,
     Window.Items^[ItemIndex].Left, Window.Items^[ItemIndex].Top,
     Window.Items^[ItemIndex].Right, Window.Items^[ItemIndex].Bottom));
+end;
+
+{ ADDRESS: MAIN 0x000e0300 }
+procedure TGeldmenuform.BildimageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+begin
+  if Button = mbLeft then
+    if SEG24.ToggleSelectionAtPoint(Word(X), Word(Y), PRec300(Self)^.F180, PRec300(Self)^.F697) <> 0 then
+      TImage(PRec300(Self)^.F180).Refresh
+    else
+      case PRec300(Self)^.F188 of
+        0:
+          if HitTestFinanceItem(Word(X), Word(Y), $17, PRec0DEA(Self)^) <> 0 then
+          begin
+            PRec300(Self)^.F205 := $17;
+            DrawFinancePressedItem($17, PRec0DEA(Self)^);
+            TImage(PRec300(Self)^.F180).Refresh;
+            SOUND.Proc20_30B6(8);
+          end
+          else if HitTestFinanceItem(Word(X), Word(Y), $18, PRec0DEA(Self)^) <> 0 then
+          begin
+            PRec300(Self)^.F205 := $18;
+            DrawFinancePressedItem($18, PRec0DEA(Self)^);
+            TImage(PRec300(Self)^.F180).Refresh;
+            SOUND.Proc20_30B6(8);
+          end
+          else if HitTestFinanceItem(Word(X), Word(Y), $12, PRec0DEA(Self)^) <> 0 then
+          begin
+            PRec300(Self)^.F205 := $12;
+            DrawFinancePressedItem($12, PRec0DEA(Self)^);
+            TImage(PRec300(Self)^.F180).Refresh;
+            SOUND.Proc20_30B6(8);
+          end
+          else if HitTestFinanceItem(Word(X), Word(Y), $13, PRec0DEA(Self)^) <> 0 then
+          begin
+            PRec300(Self)^.F205 := $13;
+            DrawFinancePressedItem($13, PRec0DEA(Self)^);
+            TImage(PRec300(Self)^.F180).Refresh;
+            SOUND.Proc20_30B6(8);
+          end
+          else if HitTestFinanceItem(Word(X), Word(Y), $14, PRec0DEA(Self)^) <> 0 then
+          begin
+            PRec300(Self)^.F205 := $14;
+            DrawFinancePressedItem($14, PRec0DEA(Self)^);
+            TImage(PRec300(Self)^.F180).Refresh;
+            SOUND.Proc20_30B6(8);
+          end
+          else if HitTestFinanceItem(Word(X), Word(Y), $15, PRec0DEA(Self)^) <> 0 then
+          begin
+            PRec300(Self)^.F205 := $15;
+            DrawFinancePressedItem($15, PRec0DEA(Self)^);
+            TImage(PRec300(Self)^.F180).Refresh;
+            SOUND.Proc20_30B6(8);
+          end;
+      end;
+end;
+
+{ ADDRESS: MAIN 0x000e04d3 }
+procedure TGeldmenuform.BildimageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+type
+  TGlobalLabels14 = array[0..5] of String; PGlobalLabels14 = ^TGlobalLabels14;
+  TTaxCycles14 = packed record
+    Pad: array[0..$93] of Byte; Previous, Next: array[0..5] of Byte;
+    Tail: array[0..$15F] of Byte;
+  end;
+  TTransferAmount14 = packed record Pad: array[0..7] of Byte; Words: array[0..1] of Word; Tail: array[0..11] of Byte; end;
+const
+  CyclesSize14 = 1 div Ord(SizeOf(TTaxCycles14) = 512);
+  AmountSize14 = 1 div Ord(SizeOf(TTransferAmount14) = 24);
+var
+  Names: TFinanceNameBanks absolute MAP.Pad645A;
+  TaxMode: TFinanceTaxModeData absolute DataVal.PadData1200_00CA;
+  TaxCycles: TTaxCycles14 absolute DataVal.Data3200;
+  Amount: TTransferAmount14 absolute MAP.Pad64C2;
+begin
+  if Button = mbLeft then
+  begin
+    case PRec300(Self)^.F188 of
+      0:
+        if PRec300(Self)^.F205 = $17 then
+        begin
+          Proc14_1100($17, PRec0DEA(Self)^);
+          if HitTestFinanceItem(Word(X), Word(Y), $17, PRec0DEA(Self)^) <> 0 then
+          begin
+            SEG15.Proc15_05C6(LongInt(Amount.Words), 1);
+            RefreshFinanceAccountSummary(PFinanceWindowStateView(Self)^);
+            Proc14_270F(PRec300(Self)^);
+          end;
+          TImage(PRec300(Self)^.F180).Refresh;
+          SOUND.Proc20_30B6(10);
+        end
+        else if PRec300(Self)^.F205 = $18 then
+        begin
+          Proc14_1100($18, PRec0DEA(Self)^);
+          if HitTestFinanceItem(Word(X), Word(Y), $18, PRec0DEA(Self)^) <> 0 then
+          begin
+            SEG15.Proc15_061B(LongInt(Amount.Words), 1);
+            RefreshFinanceAccountSummary(PFinanceWindowStateView(Self)^);
+            Proc14_270F(PRec300(Self)^);
+          end;
+          TImage(PRec300(Self)^.F180).Refresh;
+          SOUND.Proc20_30B6(10);
+        end
+        else if PRec300(Self)^.F205 = $12 then
+        begin
+          Proc14_1100($12, PRec0DEA(Self)^);
+          if HitTestFinanceItem(Word(X), Word(Y), $12, PRec0DEA(Self)^) <> 0 then
+          begin
+            TaxMode.Current := TaxCycles.Next[TaxMode.Current];
+            DrawFinanceText($1B, 5, Names.Taxes^[TaxMode.Current], PRec0DEA(Self)^);
+          end;
+          TImage(PRec300(Self)^.F180).Refresh;
+          SOUND.Proc20_30B6(10);
+        end
+        else if PRec300(Self)^.F205 = $13 then
+        begin
+          Proc14_1100($13, PRec0DEA(Self)^);
+          if HitTestFinanceItem(Word(X), Word(Y), $13, PRec0DEA(Self)^) <> 0 then
+          begin
+            TaxMode.Current := TaxCycles.Previous[TaxMode.Current];
+            DrawFinanceText($1B, 5, Names.Taxes^[TaxMode.Current], PRec0DEA(Self)^);
+          end;
+          TImage(PRec300(Self)^.F180).Refresh;
+          SOUND.Proc20_30B6(10);
+        end
+        else if PRec300(Self)^.F205 = $14 then
+        begin
+          Proc14_1100($14, PRec0DEA(Self)^);
+          if HitTestFinanceItem(Word(X), Word(Y), $14, PRec0DEA(Self)^) <> 0 then
+          begin
+            GFX.PByte6(MAP.G6F24)^ := Byte(GFX.MaxInt32(0, Integer(GFX.PByte6(MAP.G6F24)^) - 1));
+            DrawFinanceText($19, 5, Names.Companies^[GFX.PByte6(MAP.G6F24)^], PRec0DEA(Self)^);
+            DrawFinanceText($1A, 4, GFX.FormatScaledInteger(ABRECHNE.Proc1_05D9(1)) + ' ' +
+              PGlobalLabels14(GFX.PPtr6(@MAP.Pad734E)^)^[5], PRec0DEA(Self)^);
+          end;
+          TImage(PRec300(Self)^.F180).Refresh;
+          SOUND.Proc20_30B6(10);
+        end
+        else if PRec300(Self)^.F205 = $15 then
+        begin
+          Proc14_1100($15, PRec0DEA(Self)^);
+          if HitTestFinanceItem(Word(X), Word(Y), $15, PRec0DEA(Self)^) <> 0 then
+          begin
+            GFX.PByte6(MAP.G6F24)^ := Byte(GFX.MinInt32(7, Integer(GFX.PByte6(MAP.G6F24)^) + 1));
+            DrawFinanceText($19, 5, Names.Companies^[GFX.PByte6(MAP.G6F24)^], PRec0DEA(Self)^);
+            DrawFinanceText($1A, 4, GFX.FormatScaledInteger(ABRECHNE.Proc1_05D9(1)) + ' ' +
+              PGlobalLabels14(GFX.PPtr6(@MAP.Pad734E)^)^[5], PRec0DEA(Self)^);
+          end;
+          TImage(PRec300(Self)^.F180).Refresh;
+          SOUND.Proc20_30B6(10);
+        end;
+    end;
+    PRec300(Self)^.F205 := 0;
+  end;
+end;
+
+{ ADDRESS: MAIN 0x000e0820 }
+procedure TGeldmenuform.UeberschriftImageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState;
+  X, Y: Integer);
+type
+  TDrag14 = packed record
+    Pad0: array[0..$205] of Byte;
+    X0, Y0, X1, Y1: Integer;
+  end;
+  PDrag14 = ^TDrag14;
+  PPoint = ^TPoint;
+begin
+  if (Button = mbLeft) and
+    (HitTestFinanceItem(Word(X), Word(Y), 5, PRec0DEA(Self)^) <> 0) then
+  begin
+    PRec300(Self)^.F205 := 5;
+    DrawFinancePressedItem(5, PRec0DEA(Self)^);
+    UeberschriftImage.Refresh;
+    SOUND.Proc20_30B6(8);
+  end;
+  if HitTestFinanceItem(Word(X), Word(Y), 6, PRec0DEA(Self)^) <> 0 then
+  begin
+    PRec300(Self)^.F205 := 6;
+    WinProcs.GetCursorPos(PPoint(@PDrag14(Self)^.X0)^);
+    PDrag14(Self)^.X0 := PDrag14(Self)^.X0 - TControl(@GFX.PByte6(MAP.G6F04)^).Left;
+    PDrag14(Self)^.Y0 := PDrag14(Self)^.Y0 - TControl(@GFX.PByte6(MAP.G6F04)^).Top;
+    TControl(@GFX.PByte6(MAP.G6F04)^).Height := $10;
+    UnrecoveredState[$50E] := Ord(ssDouble in Shift);
+  end;
+end;
+
+{ ADDRESS: MAIN 0x000e08e0 }
+procedure TGeldmenuform.UeberschriftImageMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
+type
+  TDrag14 = packed record
+    Pad0: array[0..$205] of Byte;
+    X0, Y0, X1, Y1: Integer;
+  end;
+  PDrag14 = ^TDrag14;
+  PPoint = ^TPoint;
+begin
+  if (PRec300(Self)^.F205 = 6) and (ssLeft in Shift) then
+  begin
+    WinProcs.GetCursorPos(PPoint(@PDrag14(Self)^.X1)^);
+    Left := GFX.MinInt32(Integer(MAP.W54FC) - Width,
+      GFX.MaxInt32(0, PDrag14(Self)^.X1 - PDrag14(Self)^.X0));
+    Top := GFX.MinInt32(Integer(MAP.W54FE) - Height,
+      GFX.MaxInt32(0, PDrag14(Self)^.Y1 - PDrag14(Self)^.Y0));
+  end;
+end;
+
+{ ADDRESS: MAIN 0x000e096d }
+procedure TGeldmenuform.UeberschriftImageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState;
+  X, Y: Integer);
+begin
+  if (Button = mbLeft) and (PRec300(Self)^.F205 = 5) then
+  begin
+    Proc14_1100(5, PRec0DEA(Self)^);
+    UeberschriftImage.Refresh;
+    SOUND.Proc20_30B6($A);
+    if HitTestFinanceItem(Word(X), Word(Y), 5, PRec0DEA(Self)^) <> 0 then
+      Proc14_2BB4(@GFX.PByte6(MAP.G6F04)^);
+  end;
+  if (PRec300(Self)^.F205 = 6) and (UnrecoveredState[$50E] = 0) then
+    TControl(@GFX.PByte6(MAP.G6F04)^).Height :=
+      PRec0DEA(Self)^.Items^[0].Bottom + 1;
+  PRec300(Self)^.F205 := 0;
+end;
+
+{ ADDRESS: MAIN 0x000e09f7 }
+procedure TGeldmenuform.MenuImageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+var I: ShortInt;
+begin
+  if Button = mbLeft then
+    if OPTIONEN.PDispatch(@PRec300(Self)^.Pad3[$49])^.Slot6(X, Y, MenuImage) then
+      MenuImage.Refresh
+    else if HitTestFinanceItem(Word(X), Word(Y), $F, PRec0DEA(Self)^) <> 0 then
+    begin
+      PRec300(Self)^.F205 := $F;
+      DrawFinancePressedItem($F, PRec0DEA(Self)^);
+      MenuImage.Refresh;
+      SOUND.Proc20_30B6(8);
+    end
+    else
+      for I := 9 to $E do
+        if HitTestFinanceItem(Word(X), Word(Y), I, PRec0DEA(Self)^) <> 0 then
+          if FinanceModeTables.ModeByItem[I] <> PRec300(Self)^.F188 then
+          begin
+            Proc14_20E7(FinanceModeTables.ModeByItem[I], PRec300(Self)^);
+            SOUND.Proc20_30B6(9);
+          end;
+end;
+
+{ ADDRESS: MAIN 0x000e0ad5 }
+procedure TGeldmenuform.MenuImageMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
+{ Original two-byte frame; local name and type are unresolved. }
+var Reserved: Integer;
+begin
+end;
+
+{ ADDRESS: MAIN 0x000e0add }
+procedure TGeldmenuform.MenuImageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+begin
+  if Button = mbLeft then
+  begin
+    if OPTIONEN.PDispatch(@PRec300(Self)^.Pad3[$49])^.Slot7(X, Y, MenuImage) then
+      MenuImage.Refresh
+    else if PRec300(Self)^.F205 = $F then
+    begin
+      Proc14_1100($F, PRec0DEA(Self)^);
+      MenuImage.Refresh;
+      SOUND.Proc20_30B6($A);
+      if HitTestFinanceItem(Word(X), Word(Y), $F, PRec0DEA(Self)^) <> 0 then
+        Proc14_2BB4(@GFX.PByte6(MAP.G6F04)^);
+    end;
+    PRec300(Self)^.F205 := 0;
+  end;
 end;
 
 { ADDRESS: MAIN 0x000e0b76 }
@@ -515,24 +786,24 @@ begin
     0: ;
     1: begin
       if PChar(@A0)[$69F] <> #0 then
-        OPTION.PDispatch(@A0.F697)^.Slot3(A0.F180, @A0.Pad3[$11]);
+        OPTIONEN.PDispatch(@A0.F697)^.Slot3(A0.F180, @A0.Pad3[$11]);
       if PChar(@A0)[$36D] <> #0 then
-        OPTION.PDispatch(@A0.Pad3[$15F])^.Slot3(A0.F180, @A0.Pad3[$11]);
+        OPTIONEN.PDispatch(@A0.Pad3[$15F])^.Slot3(A0.F180, @A0.Pad3[$11]);
       if PChar(@A0)[$47C] <> #0 then
-        OPTION.PDispatch(@A0.Pad3[$26E])^.Slot3(A0.F180, @A0.Pad3[$11]);
+        OPTIONEN.PDispatch(@A0.Pad3[$26E])^.Slot3(A0.F180, @A0.Pad3[$11]);
       if PChar(@A0)[$58B] <> #0 then
-        OPTION.PDispatch(@A0.Pad3[$37D])^.Slot3(A0.F180, @A0.Pad3[$11]);
+        OPTIONEN.PDispatch(@A0.Pad3[$37D])^.Slot3(A0.F180, @A0.Pad3[$11]);
     end;
   else
     begin
       if PChar(@A0)[$69F] <> #0 then
-        OPTION.PDispatch(@A0.F697)^.Slot3(A0.F180, @A0.Pad3[$15]);
+        OPTIONEN.PDispatch(@A0.F697)^.Slot3(A0.F180, @A0.Pad3[$15]);
       if PChar(@A0)[$36D] <> #0 then
-        OPTION.PDispatch(@A0.Pad3[$15F])^.Slot3(A0.F180, @A0.Pad3[$15]);
+        OPTIONEN.PDispatch(@A0.Pad3[$15F])^.Slot3(A0.F180, @A0.Pad3[$15]);
       if PChar(@A0)[$47C] <> #0 then
-        OPTION.PDispatch(@A0.Pad3[$26E])^.Slot3(A0.F180, @A0.Pad3[$15]);
+        OPTIONEN.PDispatch(@A0.Pad3[$26E])^.Slot3(A0.F180, @A0.Pad3[$15]);
       if PChar(@A0)[$58B] <> #0 then
-        OPTION.PDispatch(@A0.Pad3[$37D])^.Slot3(A0.F180, @A0.Pad3[$15]);
+        OPTIONEN.PDispatch(@A0.Pad3[$37D])^.Slot3(A0.F180, @A0.Pad3[$15]);
     end;
   end;
 end;
@@ -615,7 +886,7 @@ type
     Pad189: array[0..$9D] of Byte;
     Bitmap227: Graphics.TBitmap;
     Pad22B: array[0..$23] of Byte;
-    Dispatch: OPTION.TDispatch;
+    Dispatch: OPTIONEN.TDispatch;
     Pad25A: array[0..$437] of Byte;
     Items: PFinanceItemBoundsTable;
   end;
@@ -634,7 +905,7 @@ begin
     Src, PSelectionPaint14(@P)^.Items^[N].Left - PSelectionPaint14(@P)^.Items^[9].Left,
     PSelectionPaint14(@P)^.Items^[N].Top - PSelectionPaint14(@P)^.Items^[9].Top, SRCCOPY);
   Proc14_1100($F, P);
-  OPTION.PDispatch(@PSelectionPaint14(@P)^.Dispatch)^.Slot4(PSelectionPaint14(@P)^.MenuImage);
+  OPTIONEN.PDispatch(@PSelectionPaint14(@P)^.Dispatch)^.Slot4(PSelectionPaint14(@P)^.MenuImage);
   PSelectionPaint14(@P)^.MenuImage.Repaint;
 end;
 
@@ -905,7 +1176,7 @@ begin
     if not Eof(InputFile) then ReadLn(InputFile) else Halt(0);
     for CoordinateIndex := 0 to 3 do
     begin
-      ReadLn(InputFile, PFinanceBoundsWords(Finance.Items)^[ItemIndex, CoordinateIndex]);
+      Read(InputFile, PFinanceBoundsWords(Finance.Items)^[ItemIndex, CoordinateIndex]);
     end;
   end;
   Close(InputFile);
@@ -1030,7 +1301,7 @@ begin
   Finance.Menu.Top := Finance.ItemBounds^[3].Top;
   DrawFinanceHeading(PRec300(@Window)^);
   RedrawFinanceWindow(PRec300(@Window)^);
-  OPTION.PDispatch(@Finance.MenuButton)^.Slot2(Finance.Menu);
+  OPTIONEN.PDispatch(@Finance.MenuButton)^.Slot2(Finance.Menu);
   DrawFinanceMenuSelection(PRec0DEA(@Window)^);
   TForm(@Window).Height := 0;
   TForm(@Window).Show;
@@ -1054,300 +1325,6 @@ begin
   Window.Bitmaps[8].Free;
   Window.Bitmaps[9].Free;
   Window.Bitmaps[10].Free;
-end;
-
-{ ADDRESS: MAIN 0x000e3b27 }
-procedure WriteFinanceWindowState(var Stream: File; var Window: TFinanceWindowStateView);
-begin
-  {$I-}
-  BlockWrite(Stream, Window.ViewMode, 1);
-  BlockWrite(Stream, Window.AccountValues, $74);
-  BlockWrite(Stream, Window.PressedButton, 1);
-  BlockWrite(Stream, Window.DragOffset, 4);
-  BlockWrite(Stream, Window.DragPosition, 4);
-  BlockWrite(Stream, Window.Dragging, 1);
-  BlockWrite(Stream, Window.UnknownStateByte, 1);
-  BlockWrite(Stream, Window.HistoryGraphs^, $3C28);
-  {$I+}
-end;
-
-{ ADDRESS: MAIN 0x000e3bf8 }
-procedure ReadFinanceWindowState(var Stream: File; var Window: TFinanceWindowStateView);
-begin
-  {$I-}
-  BlockRead(Stream, Window.ViewMode, 1);
-  BlockRead(Stream, Window.AccountValues, $74);
-  BlockRead(Stream, Window.PressedButton, 1);
-  BlockRead(Stream, Window.DragOffset, 4);
-  BlockRead(Stream, Window.DragPosition, 4);
-  BlockRead(Stream, Window.Dragging, 1);
-  BlockRead(Stream, Window.UnknownStateByte, 1);
-  BlockRead(Stream, Window.HistoryGraphs^, $3C28);
-  {$I+}
-end;
-
-{ ADDRESS: MAIN 0x000e0300 }
-procedure TGeldmenuform.BildimageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-begin
-  if Button = mbLeft then
-    if SEG24.ToggleSelectionAtPoint(Word(X), Word(Y), PRec300(Self)^.F180, PRec300(Self)^.F697) <> 0 then
-      TImage(PRec300(Self)^.F180).Refresh
-    else
-      case PRec300(Self)^.F188 of
-        0:
-          if HitTestFinanceItem(Word(X), Word(Y), $17, PRec0DEA(Self)^) <> 0 then
-          begin
-            PRec300(Self)^.F205 := $17;
-            DrawFinancePressedItem($17, PRec0DEA(Self)^);
-            TImage(PRec300(Self)^.F180).Refresh;
-            SOUND.Proc20_30B6(8);
-          end
-          else if HitTestFinanceItem(Word(X), Word(Y), $18, PRec0DEA(Self)^) <> 0 then
-          begin
-            PRec300(Self)^.F205 := $18;
-            DrawFinancePressedItem($18, PRec0DEA(Self)^);
-            TImage(PRec300(Self)^.F180).Refresh;
-            SOUND.Proc20_30B6(8);
-          end
-          else if HitTestFinanceItem(Word(X), Word(Y), $12, PRec0DEA(Self)^) <> 0 then
-          begin
-            PRec300(Self)^.F205 := $12;
-            DrawFinancePressedItem($12, PRec0DEA(Self)^);
-            TImage(PRec300(Self)^.F180).Refresh;
-            SOUND.Proc20_30B6(8);
-          end
-          else if HitTestFinanceItem(Word(X), Word(Y), $13, PRec0DEA(Self)^) <> 0 then
-          begin
-            PRec300(Self)^.F205 := $13;
-            DrawFinancePressedItem($13, PRec0DEA(Self)^);
-            TImage(PRec300(Self)^.F180).Refresh;
-            SOUND.Proc20_30B6(8);
-          end
-          else if HitTestFinanceItem(Word(X), Word(Y), $14, PRec0DEA(Self)^) <> 0 then
-          begin
-            PRec300(Self)^.F205 := $14;
-            DrawFinancePressedItem($14, PRec0DEA(Self)^);
-            TImage(PRec300(Self)^.F180).Refresh;
-            SOUND.Proc20_30B6(8);
-          end
-          else if HitTestFinanceItem(Word(X), Word(Y), $15, PRec0DEA(Self)^) <> 0 then
-          begin
-            PRec300(Self)^.F205 := $15;
-            DrawFinancePressedItem($15, PRec0DEA(Self)^);
-            TImage(PRec300(Self)^.F180).Refresh;
-            SOUND.Proc20_30B6(8);
-          end;
-      end;
-end;
-
-{ ADDRESS: MAIN 0x000e04d3 }
-procedure TGeldmenuform.BildimageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-type
-  TGlobalLabels14 = array[0..5] of String; PGlobalLabels14 = ^TGlobalLabels14;
-  TTaxCycles14 = packed record
-    Pad: array[0..$93] of Byte; Previous, Next: array[0..5] of Byte;
-    Tail: array[0..$15F] of Byte;
-  end;
-  TTransferAmount14 = packed record Pad: array[0..7] of Byte; Words: array[0..1] of Word; Tail: array[0..11] of Byte; end;
-const
-  CyclesSize14 = 1 div Ord(SizeOf(TTaxCycles14) = 512);
-  AmountSize14 = 1 div Ord(SizeOf(TTransferAmount14) = 24);
-var
-  Names: TFinanceNameBanks absolute MAP.Pad645A;
-  TaxMode: TFinanceTaxModeData absolute DataVal.PadData1200_00CA;
-  TaxCycles: TTaxCycles14 absolute DataVal.Data3200;
-  Amount: TTransferAmount14 absolute MAP.Pad64C2;
-begin
-  if Button = mbLeft then
-  begin
-    case PRec300(Self)^.F188 of
-      0:
-        if PRec300(Self)^.F205 = $17 then
-        begin
-          Proc14_1100($17, PRec0DEA(Self)^);
-          if HitTestFinanceItem(Word(X), Word(Y), $17, PRec0DEA(Self)^) <> 0 then
-          begin
-            SEG15.Proc15_05C6(LongInt(Amount.Words), 1);
-            RefreshFinanceAccountSummary(PFinanceWindowStateView(Self)^);
-            Proc14_270F(PRec300(Self)^);
-          end;
-          TImage(PRec300(Self)^.F180).Refresh;
-          SOUND.Proc20_30B6(10);
-        end
-        else if PRec300(Self)^.F205 = $18 then
-        begin
-          Proc14_1100($18, PRec0DEA(Self)^);
-          if HitTestFinanceItem(Word(X), Word(Y), $18, PRec0DEA(Self)^) <> 0 then
-          begin
-            SEG15.Proc15_061B(LongInt(Amount.Words), 1);
-            RefreshFinanceAccountSummary(PFinanceWindowStateView(Self)^);
-            Proc14_270F(PRec300(Self)^);
-          end;
-          TImage(PRec300(Self)^.F180).Refresh;
-          SOUND.Proc20_30B6(10);
-        end
-        else if PRec300(Self)^.F205 = $12 then
-        begin
-          Proc14_1100($12, PRec0DEA(Self)^);
-          if HitTestFinanceItem(Word(X), Word(Y), $12, PRec0DEA(Self)^) <> 0 then
-          begin
-            TaxMode.Current := TaxCycles.Next[TaxMode.Current];
-            DrawFinanceText($1B, 5, Names.Taxes^[TaxMode.Current], PRec0DEA(Self)^);
-          end;
-          TImage(PRec300(Self)^.F180).Refresh;
-          SOUND.Proc20_30B6(10);
-        end
-        else if PRec300(Self)^.F205 = $13 then
-        begin
-          Proc14_1100($13, PRec0DEA(Self)^);
-          if HitTestFinanceItem(Word(X), Word(Y), $13, PRec0DEA(Self)^) <> 0 then
-          begin
-            TaxMode.Current := TaxCycles.Previous[TaxMode.Current];
-            DrawFinanceText($1B, 5, Names.Taxes^[TaxMode.Current], PRec0DEA(Self)^);
-          end;
-          TImage(PRec300(Self)^.F180).Refresh;
-          SOUND.Proc20_30B6(10);
-        end
-        else if PRec300(Self)^.F205 = $14 then
-        begin
-          Proc14_1100($14, PRec0DEA(Self)^);
-          if HitTestFinanceItem(Word(X), Word(Y), $14, PRec0DEA(Self)^) <> 0 then
-          begin
-            GFX.PByte6(MAP.G6F24)^ := Byte(GFX.MaxInt32(0, Integer(GFX.PByte6(MAP.G6F24)^) - 1));
-            DrawFinanceText($19, 5, Names.Companies^[GFX.PByte6(MAP.G6F24)^], PRec0DEA(Self)^);
-            DrawFinanceText($1A, 4, GFX.FormatScaledInteger(ABRECHNE.Proc1_05D9(1)) + ' ' +
-              PGlobalLabels14(GFX.PPtr6(@MAP.Pad734E)^)^[5], PRec0DEA(Self)^);
-          end;
-          TImage(PRec300(Self)^.F180).Refresh;
-          SOUND.Proc20_30B6(10);
-        end
-        else if PRec300(Self)^.F205 = $15 then
-        begin
-          Proc14_1100($15, PRec0DEA(Self)^);
-          if HitTestFinanceItem(Word(X), Word(Y), $15, PRec0DEA(Self)^) <> 0 then
-          begin
-            GFX.PByte6(MAP.G6F24)^ := Byte(GFX.MinInt32(7, Integer(GFX.PByte6(MAP.G6F24)^) + 1));
-            DrawFinanceText($19, 5, Names.Companies^[GFX.PByte6(MAP.G6F24)^], PRec0DEA(Self)^);
-            DrawFinanceText($1A, 4, GFX.FormatScaledInteger(ABRECHNE.Proc1_05D9(1)) + ' ' +
-              PGlobalLabels14(GFX.PPtr6(@MAP.Pad734E)^)^[5], PRec0DEA(Self)^);
-          end;
-          TImage(PRec300(Self)^.F180).Refresh;
-          SOUND.Proc20_30B6(10);
-        end;
-    end;
-    PRec300(Self)^.F205 := 0;
-  end;
-end;
-
-{ ADDRESS: MAIN 0x000e0820 }
-procedure TGeldmenuform.UeberschriftImageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState;
-  X, Y: Integer);
-type
-  TDrag14 = packed record
-    Pad0: array[0..$205] of Byte;
-    X0, Y0, X1, Y1: Integer;
-  end;
-  PDrag14 = ^TDrag14;
-  PPoint = ^TPoint;
-begin
-  if (Button = mbLeft) and
-    (HitTestFinanceItem(Word(X), Word(Y), 5, PRec0DEA(Self)^) <> 0) then
-  begin
-    PRec300(Self)^.F205 := 5;
-    DrawFinancePressedItem(5, PRec0DEA(Self)^);
-    UeberschriftImage.Refresh;
-    SOUND.Proc20_30B6(8);
-  end;
-  if HitTestFinanceItem(Word(X), Word(Y), 6, PRec0DEA(Self)^) <> 0 then
-  begin
-    PRec300(Self)^.F205 := 6;
-    WinProcs.GetCursorPos(PPoint(@PDrag14(Self)^.X0)^);
-    PDrag14(Self)^.X0 := PDrag14(Self)^.X0 - TControl(@GFX.PByte6(MAP.G6F04)^).Left;
-    PDrag14(Self)^.Y0 := PDrag14(Self)^.Y0 - TControl(@GFX.PByte6(MAP.G6F04)^).Top;
-    TControl(@GFX.PByte6(MAP.G6F04)^).Height := $10;
-    UnrecoveredState[$50E] := Ord(ssDouble in Shift);
-  end;
-end;
-
-{ ADDRESS: MAIN 0x000e08e0 }
-procedure TGeldmenuform.UeberschriftImageMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
-type
-  TDrag14 = packed record
-    Pad0: array[0..$205] of Byte;
-    X0, Y0, X1, Y1: Integer;
-  end;
-  PDrag14 = ^TDrag14;
-  PPoint = ^TPoint;
-begin
-  if (PRec300(Self)^.F205 = 6) and (ssLeft in Shift) then
-  begin
-    WinProcs.GetCursorPos(PPoint(@PDrag14(Self)^.X1)^);
-    Left := GFX.MinInt32(Integer(MAP.W54FC) - Width,
-      GFX.MaxInt32(0, PDrag14(Self)^.X1 - PDrag14(Self)^.X0));
-    Top := GFX.MinInt32(Integer(MAP.W54FE) - Height,
-      GFX.MaxInt32(0, PDrag14(Self)^.Y1 - PDrag14(Self)^.Y0));
-  end;
-end;
-
-{ ADDRESS: MAIN 0x000e096d }
-procedure TGeldmenuform.UeberschriftImageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState;
-  X, Y: Integer);
-begin
-  if (Button = mbLeft) and (PRec300(Self)^.F205 = 5) then
-  begin
-    Proc14_1100(5, PRec0DEA(Self)^);
-    UeberschriftImage.Refresh;
-    SOUND.Proc20_30B6($A);
-    if HitTestFinanceItem(Word(X), Word(Y), 5, PRec0DEA(Self)^) <> 0 then
-      Proc14_2BB4(@GFX.PByte6(MAP.G6F04)^);
-  end;
-  if (PRec300(Self)^.F205 = 6) and (UnrecoveredState[$50E] = 0) then
-    TControl(@GFX.PByte6(MAP.G6F04)^).Height :=
-      PRec0DEA(Self)^.Items^[0].Bottom + 1;
-  PRec300(Self)^.F205 := 0;
-end;
-
-{ ADDRESS: MAIN 0x000e09f7 }
-procedure TGeldmenuform.MenuImageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-var I: ShortInt;
-begin
-  if Button = mbLeft then
-    if OPTION.PDispatch(@PRec300(Self)^.Pad3[$49])^.Slot6(X, Y, MenuImage) then
-      MenuImage.Refresh
-    else if HitTestFinanceItem(Word(X), Word(Y), $F, PRec0DEA(Self)^) <> 0 then
-    begin
-      PRec300(Self)^.F205 := $F;
-      DrawFinancePressedItem($F, PRec0DEA(Self)^);
-      MenuImage.Refresh;
-      SOUND.Proc20_30B6(8);
-    end
-    else
-      for I := 9 to $E do
-        if HitTestFinanceItem(Word(X), Word(Y), I, PRec0DEA(Self)^) <> 0 then
-          if FinanceModeTables.ModeByItem[I] <> PRec300(Self)^.F188 then
-          begin
-            Proc14_20E7(FinanceModeTables.ModeByItem[I], PRec300(Self)^);
-            SOUND.Proc20_30B6(9);
-          end;
-end;
-
-{ ADDRESS: MAIN 0x000e0add }
-procedure TGeldmenuform.MenuImageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-begin
-  if Button = mbLeft then
-  begin
-    if OPTION.PDispatch(@PRec300(Self)^.Pad3[$49])^.Slot7(X, Y, MenuImage) then
-      MenuImage.Refresh
-    else if PRec300(Self)^.F205 = $F then
-    begin
-      Proc14_1100($F, PRec0DEA(Self)^);
-      MenuImage.Refresh;
-      SOUND.Proc20_30B6($A);
-      if HitTestFinanceItem(Word(X), Word(Y), $F, PRec0DEA(Self)^) <> 0 then
-        Proc14_2BB4(@GFX.PByte6(MAP.G6F04)^);
-    end;
-    PRec300(Self)^.F205 := 0;
-  end;
 end;
 
 { ADDRESS: MAIN 0x000e39bf }
@@ -1382,11 +1359,34 @@ begin
     end;
 end;
 
-{ ADDRESS: MAIN 0x000e0ad5 }
-procedure TGeldmenuform.MenuImageMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
-{ Original two-byte frame; local name and type are unresolved. }
-var Reserved: Integer;
+{ ADDRESS: MAIN 0x000e3b27 }
+procedure WriteFinanceWindowState(var Stream: File; var Window: TFinanceWindowStateView);
 begin
+  {$I-}
+  BlockWrite(Stream, Window.ViewMode, 1);
+  BlockWrite(Stream, Window.AccountValues, $74);
+  BlockWrite(Stream, Window.PressedButton, 1);
+  BlockWrite(Stream, Window.DragOffset, 4);
+  BlockWrite(Stream, Window.DragPosition, 4);
+  BlockWrite(Stream, Window.Dragging, 1);
+  BlockWrite(Stream, Window.UnknownStateByte, 1);
+  BlockWrite(Stream, Window.HistoryGraphs^, $3C28);
+  {$I+}
+end;
+
+{ ADDRESS: MAIN 0x000e3bf8 }
+procedure ReadFinanceWindowState(var Stream: File; var Window: TFinanceWindowStateView);
+begin
+  {$I-}
+  BlockRead(Stream, Window.ViewMode, 1);
+  BlockRead(Stream, Window.AccountValues, $74);
+  BlockRead(Stream, Window.PressedButton, 1);
+  BlockRead(Stream, Window.DragOffset, 4);
+  BlockRead(Stream, Window.DragPosition, 4);
+  BlockRead(Stream, Window.Dragging, 1);
+  BlockRead(Stream, Window.UnknownStateByte, 1);
+  BlockRead(Stream, Window.HistoryGraphs^, $3C28);
+  {$I+}
 end;
 { Synthetic CallersInit14 reachability fragment omitted:
   not executed at unit init. Recovered procedure bodies are kept;

@@ -116,8 +116,8 @@ procedure Proc2_3EE7(var A0: file);
 implementation
 
 uses BAUMENU, BACKGROU, DUMMY, ABRECHNE, DATWIN, AUKTION, GFX, KOMPASS, DATMENU, HIGHSCOR, WASNUN,
-  PAUSE, HELP, MONITOR, DARSTELL, START, OPTION, SCHLUSS, GELD, SEG15, UBERMENU, ANIM, SOUND, MAP,
-  UEBERMAP, DataVal;
+  PAUSE, HELP, MONITOR, DARSTELL, START, OPTIONEN, SCHLUSS, GELDMENU, SEG15, UBERMENU, ANIM, SOUND,
+  MAP, UEBERMAP, DataVal;
 
 procedure Kick2_2;
 begin
@@ -478,7 +478,7 @@ end;
 { ADDRESS: MAIN 0x00020faa }
 function Proc2_0FAA(A0: Word): LongInt;
 type
- TMoney2=GELD.TFinanceWindowStateView;
+ TMoney2=GELDMENU.TFinanceWindowStateView;
  PMoney2=^TMoney2;
  TState2=packed record Pad:array[0..$2F]of Byte;Value:Byte;end;
  PState2=^TState2;
@@ -487,7 +487,7 @@ begin
  R:=GFX.MinInt32(100,GFX.MaxInt32(0,
    (GFX.MinInt32(100,GFX.MaxInt32(0,LongInt(PState2(MAP.G6F24)^.Value)))+
     GFX.MinInt32(100,GFX.MaxInt32(0,
-      GELD.SumRecentFinanceHistory(1,PMoney2(MAP.G6F04)^) div 1800))+
+      GELDMENU.SumRecentFinanceHistory(1,PMoney2(MAP.G6F04)^) div 1800))+
     GFX.MinInt32(100,GFX.MaxInt32(0,ABRECHNE.Proc1_0C6E(1) div 90000)))div 3));
  if DataVal.D133C<>0 then
   R:=GFX.MaxInt32(R div 2,GFX.MaxInt32(0,R-10));
@@ -838,8 +838,8 @@ begin
    SEG15.AdjustActorBalance(-ABRECHNE.Proc1_0660(Kind,PriceCode),Actor);
    if Actor=1 then
    begin
-    GELD.AddFinanceAccountValue($6A,-ABRECHNE.Proc1_0660(Kind,PriceCode),
-      @GELD.PFinanceWindowStateView(MAP.G6F04)^);
+    GELDMENU.AddFinanceAccountValue($6A,-ABRECHNE.Proc1_0660(Kind,PriceCode),
+      @GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
     ANIM.Proc17_0153(Position,ABRECHNE.Proc1_0660(Kind,PriceCode));
    end;
    PriceCode:=$7F;
@@ -866,7 +866,7 @@ begin
   SEG15.AdjustActorBalance(-5000,A1);
   if A1=1 then
   begin
-   GELD.AddFinanceAccountValue($6A,-5000,@GELD.PFinanceWindowStateView(MAP.G6F04)^);
+   GELDMENU.AddFinanceAccountValue($6A,-5000,@GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
    ANIM.Proc17_0153(Position,5000);
   end;
   end;
@@ -1249,7 +1249,7 @@ procedure Proc2_26FA;
 type
  TMainState2=DATWIN.TState4;
  PMainState2=^TMainState2;
- TMoneyState2=GELD.TFinanceWindowStateView;
+ TMoneyState2=GELDMENU.TFinanceWindowStateView;
  PMoneyState2=^TMoneyState2;
  TDrawObj2=packed record Native:SEG24.TBitmapControlCallView;Tail:array[0..259]of Byte;end;
  TMain2=packed record
@@ -1276,7 +1276,7 @@ begin
   KOMPASS.RefreshCompassModeSelection(KOMPASS.TCompassStateView(MAP.G6620^));
  if PMoney2(MAP.G6F04)^.Flag<>DataVal.D0072 then
   SEG24.ToggleBitmapSelection(PMoney2(MAP.G6F04)^.DC,PMoney2(MAP.G6F04)^.ToggleObj);
- GELD.RefreshFinanceSelection(PMoneyState2(MAP.G6F04)^);
+ GELDMENU.RefreshFinanceSelection(PMoneyState2(MAP.G6F04)^);
  DATWIN.Proc4_074D(PMainState2(MAP.P6532)^);
  DATWIN.Proc4_05A7(PMainState2(MAP.P6532)^);
  DATWIN.RedrawMainMap(@PMain2(MAP.P6532)^);
@@ -1295,7 +1295,7 @@ procedure Proc2_2820;
 type
  TMainState2=DATWIN.TState4;
  PMainState2=^TMainState2;
- TMoneyState2=GELD.TFinanceWindowStateView;
+ TMoneyState2=GELDMENU.TFinanceWindowStateView;
  PMoneyState2=^TMoneyState2;
  TDrawObj2=packed record Native:SEG24.TBitmapControlCallView;Tail:array[0..259]of Byte;end;
  TMain2=packed record
@@ -1326,7 +1326,7 @@ begin
   KOMPASS.RefreshCompassModeSelection(KOMPASS.TCompassStateView(MAP.G6620^));
  if PMoney2(MAP.G6F04)^.Flag<>DataVal.D0072 then
   SEG24.ToggleBitmapSelection(PMoney2(MAP.G6F04)^.DC,PMoney2(MAP.G6F04)^.ToggleObj);
- GELD.RefreshFinanceSelection(PMoneyState2(MAP.G6F04)^);
+ GELDMENU.RefreshFinanceSelection(PMoneyState2(MAP.G6F04)^);
  DATWIN.Proc4_074D(PMainState2(MAP.P6532)^);
  DATWIN.Proc4_05A7(PMainState2(MAP.P6532)^);
  DATWIN.RedrawMainMap(@PMain2(MAP.P6532)^);
@@ -1533,9 +1533,9 @@ begin
    case ShortInt(MAP.B5FBE)of
     0:TForm(PPointer2(@MAP.Pad6600)^).Hide;
     1:PAUSE.ClosePauseWindow(@MAP.G71F2[17]^);
-    2:OPTION.TOptionenform(PPointer2(@MAP.Pad6ED4[8])^).CloseOptionsWindow;
+    2:OPTIONEN.TOptionenform(PPointer2(@MAP.Pad6ED4[8])^).CloseOptionsWindow;
     3:MONITOR.Proc9_077A;
-    4:GELD.Proc14_2BB4(@GELD.PFinanceWindowStateView(MAP.G6F04)^);
+    4:GELDMENU.Proc14_2BB4(@GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
     5:UEBERMAP.Proc23_3F7F(UEBERMAP.POver23(MAP.G723A)^);
     6:Proc2_2B60;
     7:Proc2_2B60;
@@ -1571,13 +1571,13 @@ end;
     1:begin MAP.G71F2[17]:=Pointer(PAUSE.TPauseform.Create(Application));
 PAUSE.ShowPauseWindow(@Byte(MAP.G71F2[17]^));
 end;
-    2:begin PPointer2(@MAP.Pad6ED4[8])^:=Pointer(OPTION.TOptionenform.Create(Application));
-OPTION.TOptionenform(PPointer2(@MAP.Pad6ED4[8])^).ShowOptionsWindow;
+    2:begin PPointer2(@MAP.Pad6ED4[8])^:=Pointer(OPTIONEN.TOptionenform.Create(Application));
+OPTIONEN.TOptionenform(PPointer2(@MAP.Pad6ED4[8])^).ShowOptionsWindow;
 end;
     3:begin MAP.B662E:=0;
 MONITOR.Proc9_12E9(MAP.W6638);
 end;
-    4:GELD.Proc14_2B11(0,GELD.PRec300(MAP.G6F04)^);
+    4:GELDMENU.Proc14_2B11(0,GELDMENU.PRec300(MAP.G6F04)^);
     5:UEBERMAP.ActivateOverviewWindow(UEBERMAP.POver23(MAP.G723A)^);
     6:MAP.W6056:=6;
     7:MAP.W6056:=7;

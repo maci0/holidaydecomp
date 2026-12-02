@@ -1,4 +1,4 @@
-unit OPTION;
+unit Optionen;
 { Reconstructed scaffold, holiday.exe code segment 12 (13272 bytes).
   This is form unit for TOptionenform; the original kept its forms inside the segment's own  unit
   (docs/tree.md).
@@ -722,6 +722,11 @@ procedure Proc12_0782;
 begin
 end;
 
+{ ADDRESS: MAIN 0x000c0782 }
+procedure TOptionenform.FormShow;
+begin
+end;
+
 { ADDRESS: MAIN 0x000c0789 }
 procedure TOptionenform.ShowOptionsWindow;
 type
@@ -835,6 +840,11 @@ begin
 end;
 
 procedure Proc12_0E79;
+begin
+end;
+
+{ ADDRESS: MAIN 0x000c0e79 }
+procedure TOptionenform.FormHide;
 begin
 end;
 
@@ -1072,32 +1082,6 @@ procedure Proc12_2404;
 begin
 end;
 
-procedure Proc12_29F0;
-begin
-end;
-
-procedure Proc12_2B17;
-begin
-end;
-
-procedure Proc12_2C72;
-begin
-end;
-
-procedure Proc12_33CB;
-begin
-end;
-
-{ ADDRESS: MAIN 0x000c0782 }
-procedure TOptionenform.FormShow;
-begin
-end;
-
-{ ADDRESS: MAIN 0x000c0e79 }
-procedure TOptionenform.FormHide;
-begin
-end;
-
 { ADDRESS: MAIN 0x000c2404 }
 procedure TOptionenform.bildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
@@ -1155,6 +1139,10 @@ begin
   end;
 end;
 
+procedure Proc12_29F0;
+begin
+end;
+
 { ADDRESS: MAIN 0x000c29f0 }
 procedure TOptionenform.bildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 begin
@@ -1175,6 +1163,10 @@ begin
     end;
 end;
 
+procedure Proc12_2B17;
+begin
+end;
+
 { ADDRESS: MAIN 0x000c2b17 }
 procedure TOptionenform.bildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
@@ -1191,6 +1183,10 @@ begin
     bild.Refresh
   else if (Drag.Active <> 0) and (Drag.Latched = 0) then
     Height := Drag.SavedHeight;
+end;
+
+procedure Proc12_2C72;
+begin
 end;
 
 { ADDRESS: MAIN 0x000c2c72 }
@@ -1284,6 +1280,10 @@ begin
       end;
     end;
   bild.Refresh;
+end;
+
+procedure Proc12_33CB;
+begin
 end;
 
 { ADDRESS: MAIN 0x000c33cb }

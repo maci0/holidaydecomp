@@ -41,8 +41,8 @@ procedure Proc15_34AD(P: Pointer);
 
 implementation
 
-uses UBERMENU, DATEN, BAUMENU, GFX, DARSTELL, SCHLUSS, GELD, ANIM, EREIGN, SOUND, MAP, UEBERMAP,
-  DataVal;
+uses UBERMENU, DATEN, BAUMENU, GFX, DARSTELL, SCHLUSS, GELDMENU, ANIM, EREIGN, SOUND, MAP,
+  UEBERMAP, DataVal;
 
 { ADDRESS: MAIN 0x000f0002 }
 procedure Proc15_0002;
@@ -971,9 +971,9 @@ begin
  AdjustActorBalance(-Amount,Actor);
  if Actor=1 then
  begin
-  GELD.AddFinanceAccountValue($67,-GFX.PRecE16(MAP.G736E)^[Kind].A,
-    @GELD.PFinanceWindowStateView(MAP.G6F04)^);
-  GELD.RefreshFinanceTotalsIfVisible(GELD.PFinanceWindowStateView(MAP.G6F04)^);
+  GELDMENU.AddFinanceAccountValue($67,-GFX.PRecE16(MAP.G736E)^[Kind].A,
+    @GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
+  GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
   ANIM.Proc17_0153(Position,Amount);
  end;
  if (PInfos(MAP.G7372)^[Kind].FC=1) and (Actor=1) then
@@ -1125,8 +1125,8 @@ begin
     AdjustActorBalance(-Cost,Actor);
     if Actor=1 then
     begin
-     GELD.AddFinanceAccountValue($6A,-Cost,GELD.PFinanceWindowStateView(@PByte(MAP.G6F04)^));
-     GELD.RefreshFinanceTotalsIfVisible(GELD.PFinanceWindowStateView(MAP.G6F04)^);
+     GELDMENU.AddFinanceAccountValue($6A,-Cost,GELDMENU.PFinanceWindowStateView(@PByte(MAP.G6F04)^));
+     GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
      ANIM.Proc17_0153(C2R2,Cost);
     end;
    end
@@ -1260,8 +1260,8 @@ begin
       begin
        AdjustActorBalance(-Cost,Actor);
        if Actor=1 then
-       begin GELD.AddFinanceAccountValue($6A,-Cost,GELD.PFinanceWindowStateView(@PByte(MAP.G6F04)^));
-       GELD.RefreshFinanceTotalsIfVisible(GELD.PFinanceWindowStateView(MAP.G6F04)^);
+       begin GELDMENU.AddFinanceAccountValue($6A,-Cost,GELDMENU.PFinanceWindowStateView(@PByte(MAP.G6F04)^));
+       GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
        end;
        
        GFX.NormalizeMapPoint(MAP.PLong22(@Pos.X)^,PNativeCoord(@At)^);
@@ -1302,8 +1302,8 @@ begin
       AdjustActorBalance(-Cost,Actor);
       if Actor=1 then
       begin
-       GELD.AddFinanceAccountValue($6A,-Cost,GELD.PFinanceWindowStateView(@PByte(MAP.G6F04)^));
-       GELD.RefreshFinanceTotalsIfVisible(GELD.PFinanceWindowStateView(MAP.G6F04)^);
+       GELDMENU.AddFinanceAccountValue($6A,-Cost,GELDMENU.PFinanceWindowStateView(@PByte(MAP.G6F04)^));
+       GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
        ANIM.Proc17_0153(XY,Cost);
       end;
       DARSTELL.Proc10_264D(X,Y,
@@ -1332,8 +1332,8 @@ begin
       AdjustActorBalance(-Rate,Actor);ANIM.Proc17_6975(Pos.Y,Pos.X);
       if Actor=1 then
       begin
-       GELD.AddFinanceAccountValue($6A,-Rate,GELD.PFinanceWindowStateView(@PByte(MAP.G6F04)^));
-       GELD.RefreshFinanceTotalsIfVisible(GELD.PFinanceWindowStateView(MAP.G6F04)^);
+       GELDMENU.AddFinanceAccountValue($6A,-Rate,GELDMENU.PFinanceWindowStateView(@PByte(MAP.G6F04)^));
+       GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
        ANIM.Proc17_0153(LongInt(Pos),Rate);
       end;
       MAP.G5514^[Pos.X,Pos.Y]:=0;

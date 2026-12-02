@@ -22,10 +22,10 @@ See [form reconstruction](../../../docs/forms.md) for the build and evidence bou
 | [TFernseher](TFernseher.DFM) | [MONITOR.PAS](../MONITOR.PAS) | 5 | 8 |
 | [TStartform](TStartform.DFM) | [START.PAS](../START.PAS) | 1 | 4 |
 | [TLadenForm](TLadenForm.DFM) | [KOMPASS.PAS](../KOMPASS.PAS) | 1 | 3 |
-| [TOptionenform](TOptionenform.DFM) | [OPTION.PAS](../OPTION.PAS) | 1 | 7 |
+| [TOptionenform](TOptionenform.DFM) | [OPTIONEN.PAS](../OPTIONEN.PAS) | 1 | 7 |
 | [Thighscoreform](Thighscoreform.DFM) | [HIGHSCOR.PAS](../HIGHSCOR.PAS) | 1 | 2 |
 | [TSchlussform](TSchlussform.DFM) | [SCHLUSS.PAS](../SCHLUSS.PAS) | 6 | 5 |
-| [TGeldmenuform](TGeldmenuform.DFM) | [GELD.PAS](../GELD.PAS) | 3 | 9 |
+| [TGeldmenuform](TGeldmenuform.DFM) | [GELDMENU.PAS](../GELDMENU.PAS) | 3 | 9 |
 | [Tumenuform](Tumenuform.DFM) | [UBERMENU.PAS](../UBERMENU.PAS) | 1 | 4 |
 | [TWasNunForm](TWasNunForm.DFM) | [WASNUN.PAS](../WASNUN.PAS) | 1 | 0 |
 | [TCreditform](TCreditform.DFM) | [CREDIT.PAS](../CREDIT.PAS) | 1 | 3 |
@@ -189,13 +189,13 @@ See [form reconstruction](../../../docs/forms.md) for the build and evidence bou
 
 | Component | Event | Handler | Native address |
 | --- | --- | --- | --- |
-| `Optionenform` | `OnClose` | [FormClose](../OPTION.PAS) | `12:0x33CB` / `MAIN.0x000c33cb` |
-| `Optionenform` | `OnHide` | [FormHide](../OPTION.PAS) | `12:0x0E79` / `MAIN.0x000c0e79` |
-| `Optionenform` | `OnKeyDown` | [FormKeyDown](../OPTION.PAS) | `12:0x2C72` / `MAIN.0x000c2c72` |
-| `Optionenform` | `OnShow` | [FormShow](../OPTION.PAS) | `12:0x0782` / `MAIN.0x000c0782` |
-| `bild` | `OnMouseDown` | [bildMouseDown](../OPTION.PAS) | `12:0x2404` / `MAIN.0x000c2404` |
-| `bild` | `OnMouseMove` | [bildMouseMove](../OPTION.PAS) | `12:0x29F0` / `MAIN.0x000c29f0` |
-| `bild` | `OnMouseUp` | [bildMouseUp](../OPTION.PAS) | `12:0x2B17` / `MAIN.0x000c2b17` |
+| `Optionenform` | `OnClose` | [FormClose](../OPTIONEN.PAS) | `12:0x33CB` / `MAIN.0x000c33cb` |
+| `Optionenform` | `OnHide` | [FormHide](../OPTIONEN.PAS) | `12:0x0E79` / `MAIN.0x000c0e79` |
+| `Optionenform` | `OnKeyDown` | [FormKeyDown](../OPTIONEN.PAS) | `12:0x2C72` / `MAIN.0x000c2c72` |
+| `Optionenform` | `OnShow` | [FormShow](../OPTIONEN.PAS) | `12:0x0782` / `MAIN.0x000c0782` |
+| `bild` | `OnMouseDown` | [bildMouseDown](../OPTIONEN.PAS) | `12:0x2404` / `MAIN.0x000c2404` |
+| `bild` | `OnMouseMove` | [bildMouseMove](../OPTIONEN.PAS) | `12:0x29F0` / `MAIN.0x000c29f0` |
+| `bild` | `OnMouseUp` | [bildMouseUp](../OPTIONEN.PAS) | `12:0x2B17` / `MAIN.0x000c2b17` |
 
 ## Thighscoreform
 
@@ -218,15 +218,15 @@ See [form reconstruction](../../../docs/forms.md) for the build and evidence bou
 
 | Component | Event | Handler | Native address |
 | --- | --- | --- | --- |
-| `Geldmenuform` | `OnKeyDown` | [FormKeyDown](../GELD.PAS) | `14:0x39BF` / `MAIN.0x000e39bf` |
-| `UeberschriftImage` | `OnMouseDown` | [UeberschriftImageMouseDown](../GELD.PAS) | `14:0x0820` / `MAIN.0x000e0820` |
-| `UeberschriftImage` | `OnMouseMove` | [UeberschriftImageMouseMove](../GELD.PAS) | `14:0x08E0` / `MAIN.0x000e08e0` |
-| `UeberschriftImage` | `OnMouseUp` | [UeberschriftImageMouseUp](../GELD.PAS) | `14:0x096D` / `MAIN.0x000e096d` |
-| `BildImage` | `OnMouseDown` | [BildImageMouseDown](../GELD.PAS) | `14:0x0300` / `MAIN.0x000e0300` |
-| `BildImage` | `OnMouseUp` | [BildImageMouseUp](../GELD.PAS) | `14:0x04D3` / `MAIN.0x000e04d3` |
-| `MenuImage` | `OnMouseDown` | [MenuImageMouseDown](../GELD.PAS) | `14:0x09F7` / `MAIN.0x000e09f7` |
-| `MenuImage` | `OnMouseMove` | [MenuImageMouseMove](../GELD.PAS) | `14:0x0AD5` / `MAIN.0x000e0ad5` |
-| `MenuImage` | `OnMouseUp` | [MenuImageMouseUp](../GELD.PAS) | `14:0x0ADD` / `MAIN.0x000e0add` |
+| `Geldmenuform` | `OnKeyDown` | [FormKeyDown](../GELDMENU.PAS) | `14:0x39BF` / `MAIN.0x000e39bf` |
+| `UeberschriftImage` | `OnMouseDown` | [UeberschriftImageMouseDown](../GELDMENU.PAS) | `14:0x0820` / `MAIN.0x000e0820` |
+| `UeberschriftImage` | `OnMouseMove` | [UeberschriftImageMouseMove](../GELDMENU.PAS) | `14:0x08E0` / `MAIN.0x000e08e0` |
+| `UeberschriftImage` | `OnMouseUp` | [UeberschriftImageMouseUp](../GELDMENU.PAS) | `14:0x096D` / `MAIN.0x000e096d` |
+| `BildImage` | `OnMouseDown` | [BildImageMouseDown](../GELDMENU.PAS) | `14:0x0300` / `MAIN.0x000e0300` |
+| `BildImage` | `OnMouseUp` | [BildImageMouseUp](../GELDMENU.PAS) | `14:0x04D3` / `MAIN.0x000e04d3` |
+| `MenuImage` | `OnMouseDown` | [MenuImageMouseDown](../GELDMENU.PAS) | `14:0x09F7` / `MAIN.0x000e09f7` |
+| `MenuImage` | `OnMouseMove` | [MenuImageMouseMove](../GELDMENU.PAS) | `14:0x0AD5` / `MAIN.0x000e0ad5` |
+| `MenuImage` | `OnMouseUp` | [MenuImageMouseUp](../GELDMENU.PAS) | `14:0x0ADD` / `MAIN.0x000e0add` |
 
 ## Tumenuform
 

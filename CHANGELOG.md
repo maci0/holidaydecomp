@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Restore Optionen and Geldmenu unit names, filenames and native handler order; update callers and bindings, and read finance bounds with the native numeric helper instead of consuming a line after each value.
+
 - Restore the native Schluss unit spelling and interleave ending-window handlers with free procedures, recovering every procedure offset and all non-call bytes in its segment.
 
 - Restore native map procedure order and Maperste.dat loading with stock text I/O; replace four empty runtime proxies and name the grid reader, loader, initialization and release routines.

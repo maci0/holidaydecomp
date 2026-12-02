@@ -25,9 +25,9 @@ Segment membership and form RTTI are evidence; filenames and subsystem labels re
 | 9 | [MONITOR.PAS](../src/main/MONITOR.PAS) | `TFernseher` | the TV window and its data files |
 | 10 | [DARSTELL.PAS](../src/main/DARSTELL.PAS) | logic-only | the map's rendering pass |
 | 11 | [START.PAS](../src/main/START.PAS) | `TStartform` | the start screen and the credits |
-| 12 | [OPTION.PAS](../src/main/OPTION.PAS) | `TOptionenform` | the options screen |
+| 12 | [OPTIONEN.PAS](../src/main/OPTIONEN.PAS) | `TOptionenform` | the options screen |
 | 13 | [SCHLUSS.PAS](../src/main/SCHLUSS.PAS) | `TSchlussform` | the end-of-game form and the linked lists |
-| 14 | [GELD.PAS](../src/main/GELD.PAS) | `TGeldmenuform` | the money screen |
+| 14 | [GELDMENU.PAS](../src/main/GELDMENU.PAS) | `TGeldmenuform` | the money screen |
 | 15 | [SEG15.PAS](../src/main/SEG15.PAS) | logic-only | the shared rules unit (name unrecoverable) |
 | 16 | [UBERMENU.PAS](../src/main/UBERMENU.PAS) | `Tumenuform` | the upper menu |
 | 17 | [ANIM.PAS](../src/main/ANIM.PAS) | logic-only | the animation tables: animdat1-4.dat and neintrag.dat |

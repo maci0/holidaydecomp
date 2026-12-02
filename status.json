@@ -1,6 +1,6 @@
 {
   "target": "main",
-  "source_sha256": "fbaf34de60543ae7eb3d3b899fea1525aa9c7b8797e4a7597e01d782ecd941b5",
+  "source_sha256": "1ea5a3ff3b5237220ee12eebcf530b1bdf9134050d1bb8c70176a48d261fff98",
   "source_files": 34,
   "procedures": {
     "candidate": 1240,
@@ -101,7 +101,7 @@
       "empty_stub": 2
     },
     {
-      "file": "src/main/OPTION.PAS",
+      "file": "src/main/OPTIONEN.PAS",
       "candidate": 49,
       "empty_stub": 2
     },
@@ -111,7 +111,7 @@
       "empty_stub": 0
     },
     {
-      "file": "src/main/GELD.PAS",
+      "file": "src/main/GELDMENU.PAS",
       "candidate": 48,
       "empty_stub": 1
     },
@@ -181,29 +181,29 @@
     "window": 16,
     "artifact": "dist/HOLIDAY.EXE",
     "stage": "stock W8LOSS output",
-    "raw_input_sha256": "95898d367e7e7c735c1254f38debf6085a72a5bd6ddee125e5cbc314cddad9de",
-    "covered_bytes": 646264,
+    "raw_input_sha256": "f837fa237521c1aa9a4abc88fdf48fe58fdcc9298a3b83b034bf1b0759ee0e2d",
+    "covered_bytes": 650646,
     "reference_bytes": 672992,
-    "same_offset_bytes": 296993,
-    "rebuilt_bytes": 672992,
+    "same_offset_bytes": 100714,
+    "rebuilt_bytes": 673024,
     "raw_exact": false,
     "reference_sha256": "dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07",
-    "rebuilt_sha256": "b57694e6be72fc34928068490e6ff206f9fcc084130db0ae788f1ad5bb772102",
+    "rebuilt_sha256": "2176f4e20020eb65913da289188d4f3f80bd9369ee4328741b2319edfef40449",
     "segments": [
       {
         "index": 0,
         "bytes": 16333,
-        "covered_bytes": 16294
+        "covered_bytes": 16296
       },
       {
         "index": 1,
         "bytes": 22644,
-        "covered_bytes": 22558
+        "covered_bytes": 22640
       },
       {
         "index": 2,
         "bytes": 16195,
-        "covered_bytes": 16002
+        "covered_bytes": 16060
       },
       {
         "index": 3,
@@ -213,17 +213,17 @@
       {
         "index": 4,
         "bytes": 16212,
-        "covered_bytes": 12310
+        "covered_bytes": 12326
       },
       {
         "index": 5,
         "bytes": 15943,
-        "covered_bytes": 11350
+        "covered_bytes": 11357
       },
       {
         "index": 6,
         "bytes": 16269,
-        "covered_bytes": 16193
+        "covered_bytes": 16211
       },
       {
         "index": 7,
@@ -238,7 +238,7 @@
       {
         "index": 9,
         "bytes": 16016,
-        "covered_bytes": 15914
+        "covered_bytes": 15918
       },
       {
         "index": 10,
@@ -248,27 +248,27 @@
       {
         "index": 11,
         "bytes": 17387,
-        "covered_bytes": 15720
+        "covered_bytes": 15722
       },
       {
         "index": 12,
         "bytes": 13272,
-        "covered_bytes": 11962
+        "covered_bytes": 13260
       },
       {
         "index": 13,
         "bytes": 13061,
-        "covered_bytes": 13053
+        "covered_bytes": 13055
       },
       {
         "index": 14,
         "bytes": 15560,
-        "covered_bytes": 12515
+        "covered_bytes": 15556
       },
       {
         "index": 15,
         "bytes": 13684,
-        "covered_bytes": 13612
+        "covered_bytes": 13677
       },
       {
         "index": 16,
@@ -293,7 +293,7 @@
       {
         "index": 20,
         "bytes": 12626,
-        "covered_bytes": 12568
+        "covered_bytes": 12620
       },
       {
         "index": 21,
@@ -363,7 +363,7 @@
       {
         "index": 34,
         "bytes": 11641,
-        "covered_bytes": 11413
+        "covered_bytes": 11460
       },
       {
         "index": -1,

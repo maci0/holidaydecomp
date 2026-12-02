@@ -77,6 +77,14 @@ published handlers with free procedures in native order. The
 [ending recovery finding](findings.md#native-ending-window-order-and-unit-identity-2026-12-02)
 records all sixty entry offsets and the remaining far-call differences.
 
+OPTIONEN.PAS and GELDMENU.PAS replace the working OPTION.PAS and GELD.PAS
+filenames. Their identifiers preserve the observed `Optionen` and `Geldmenu`
+spellings. Both units interleave published handlers and free procedures in
+native order. Callers, compiler calibration, generated data aliases, form
+links and managed file bindings use the new names. The
+[options and finance finding](findings.md#native-options-and-finance-identities-and-order-2026-12-02)
+records the complete segment checks and numeric input correction.
+
 Implementation dependencies place each native successor first, reproducing game code segments 0 through 24 while preserving interface dependencies and existing runtime roots. The native-recovery test checks fresh compiler map scopes and the shared BSS addresses. This ordering constraint does not establish original unit ownership.
 
 ## Generator and snapshots

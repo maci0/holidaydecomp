@@ -36,7 +36,7 @@ type
 
 implementation
 
-uses KOMPASS, OBJEKT, OPTION, MAP, DataVal, WinProcs, WinTypes;
+uses KOMPASS, OBJEKT, OPTIONEN, MAP, DataVal, WinProcs, WinTypes;
 
 { ADDRESS: MAIN 0x00063c0f }
 procedure TCreditCloseButton.Activate;
@@ -110,16 +110,16 @@ end;
 { ADDRESS: MAIN 0x00063ec4 }
 procedure TCreditform.BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  if OPTION.PDispatch(@POut6A(Self)^.Sub2)^.Slot6(X, Y, POut6A(Self)^.F17C) or
-     OPTION.PDispatch(@POut6A(Self)^.Sub1)^.Slot6(X, Y, POut6A(Self)^.F17C) then
+  if OPTIONEN.PDispatch(@POut6A(Self)^.Sub2)^.Slot6(X, Y, POut6A(Self)^.F17C) or
+     OPTIONEN.PDispatch(@POut6A(Self)^.Sub1)^.Slot6(X, Y, POut6A(Self)^.F17C) then
     Bild.Refresh;
 end;
 
 { ADDRESS: MAIN 0x00063f22 }
 procedure TCreditform.BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  if OPTION.PDispatch(@POut6B(Self)^.Sub2)^.Slot7(X, Y, POut6B(Self)^.F17C) or
-     OPTION.PDispatch(@POut6B(Self)^.Sub1)^.Slot7(X, Y, POut6B(Self)^.F17C) then
+  if OPTIONEN.PDispatch(@POut6B(Self)^.Sub2)^.Slot7(X, Y, POut6B(Self)^.F17C) or
+     OPTIONEN.PDispatch(@POut6B(Self)^.Sub1)^.Slot7(X, Y, POut6B(Self)^.F17C) then
     Bild.Refresh;
 end;
 

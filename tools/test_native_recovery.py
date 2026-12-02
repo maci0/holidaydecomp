@@ -394,7 +394,7 @@ def _linked_symbols():
                       'TMenuIncreaseButton.Activate', 'TMenuCloseButton.Activate')),
             ('BAUMENU', ('TBaumenue.M2C71',)),
             ('AUKTION', ('TryConstructionAtCursor',)),
-            ('OPTION', ('TOptionenform.ShowOptionsWindow', 'TOptionenform.CloseOptionsWindow', 'TOptionenform.LoadOptionsText', 'TOptionenform.InitializeOptionsWindow', 'TOptionenform.ReleaseOptionsBitmaps', 'UpdateMusicTrackEnabled', 'SelectMusicTrack', 'TOptionsSoundEffectsEnabledToggle.Activate', 'TOptionsNewsAudioEnabledToggle.Activate', 'TOptionsNewsCategory0EnabledToggle.Activate', 'TOptionsNewsCategory1EnabledToggle.Activate', 'TOptionsNewsCategory2EnabledToggle.Activate', 'TOptionsNewsCategory3EnabledToggle.Activate', 'TOptionsAutoFinanceDisplayToggle.Activate', 'TOptionsAuctionStartPromptToggle.Activate', 'TOptionsContextHintsEnabledToggle.Activate', 'TOptionsAnimationsEnabledToggle.Activate', 'TOptionsDifficultyLinkedToggle.Activate', 'TOptionsOwnershipOverlayToggle.Activate', 'TOptionsDamageOverlayToggle.Activate', 'TOptionsNoOverlayToggle.Activate', 'TOptionsMusicEnabledToggle.Activate', 'TOptionsTrack1EnabledToggle.Activate', 'TOptionsTrack2EnabledToggle.Activate', 'TOptionsTrack3EnabledToggle.Activate', 'TOptionsTrack4EnabledToggle.Activate', 'TOptionsTrack5EnabledToggle.Activate', 'TOptionsTrack6EnabledToggle.Activate', 'TOptionsTrack7EnabledToggle.Activate', 'TOptionsTrack1SelectionToggle.Activate', 'TOptionsTrack2SelectionToggle.Activate', 'TOptionsTrack3SelectionToggle.Activate', 'TOptionsTrack4SelectionToggle.Activate', 'TOptionsTrack5SelectionToggle.Activate', 'TOptionsTrack6SelectionToggle.Activate', 'TOptionsTrack7SelectionToggle.Activate', 'TOptionsMidiVolumeSlider.Activate', 'TOptionsWaveVolumeSlider.Activate', 'TOptionsAlternateWaveVolumeSlider.Activate', 'TOptionsGameSpeedSlider.Activate', 'TOptionsCloseButton.Activate', 'TOptionsDoneButton.Activate', 'TOptionsScoresButton.Activate', 'TOptionsCreditsButton.Activate')),
+            ('OPTIONEN', ('TOptionenform.ShowOptionsWindow', 'TOptionenform.CloseOptionsWindow', 'TOptionenform.LoadOptionsText', 'TOptionenform.InitializeOptionsWindow', 'TOptionenform.ReleaseOptionsBitmaps', 'UpdateMusicTrackEnabled', 'SelectMusicTrack', 'TOptionsSoundEffectsEnabledToggle.Activate', 'TOptionsNewsAudioEnabledToggle.Activate', 'TOptionsNewsCategory0EnabledToggle.Activate', 'TOptionsNewsCategory1EnabledToggle.Activate', 'TOptionsNewsCategory2EnabledToggle.Activate', 'TOptionsNewsCategory3EnabledToggle.Activate', 'TOptionsAutoFinanceDisplayToggle.Activate', 'TOptionsAuctionStartPromptToggle.Activate', 'TOptionsContextHintsEnabledToggle.Activate', 'TOptionsAnimationsEnabledToggle.Activate', 'TOptionsDifficultyLinkedToggle.Activate', 'TOptionsOwnershipOverlayToggle.Activate', 'TOptionsDamageOverlayToggle.Activate', 'TOptionsNoOverlayToggle.Activate', 'TOptionsMusicEnabledToggle.Activate', 'TOptionsTrack1EnabledToggle.Activate', 'TOptionsTrack2EnabledToggle.Activate', 'TOptionsTrack3EnabledToggle.Activate', 'TOptionsTrack4EnabledToggle.Activate', 'TOptionsTrack5EnabledToggle.Activate', 'TOptionsTrack6EnabledToggle.Activate', 'TOptionsTrack7EnabledToggle.Activate', 'TOptionsTrack1SelectionToggle.Activate', 'TOptionsTrack2SelectionToggle.Activate', 'TOptionsTrack3SelectionToggle.Activate', 'TOptionsTrack4SelectionToggle.Activate', 'TOptionsTrack5SelectionToggle.Activate', 'TOptionsTrack6SelectionToggle.Activate', 'TOptionsTrack7SelectionToggle.Activate', 'TOptionsMidiVolumeSlider.Activate', 'TOptionsWaveVolumeSlider.Activate', 'TOptionsAlternateWaveVolumeSlider.Activate', 'TOptionsGameSpeedSlider.Activate', 'TOptionsCloseButton.Activate', 'TOptionsDoneButton.Activate', 'TOptionsScoresButton.Activate', 'TOptionsCreditsButton.Activate')),
             ('BACKGROU', ('Proc0_21A0',)),
             ('START', ('TStartYellowToggle.Activate', 'TStartOrangeToggle.Activate', 'TStartRedToggle.Activate', 'TStartPurpleToggle.Activate', 'TStartPinkToggle.Activate', 'TStartCyanToggle.Activate', 'TStartBlueToggle.Activate', 'TStartGreenToggle.Activate', 'SelectStartColor', 'TStartTerrainSetting1Slider.Activate', 'TStartTerrainSetting2Slider.Activate', 'TStartOpponentCountSlider.Activate', 'TStartTerrainIterationsSlider.Activate', 'TStartEconomyLevelSlider.Activate', 'TStartGameButton.Activate', 'TStartAuxiliaryButton.Activate', 'TStartScenarioModeButton.Activate', 'TStartLoadButton.Activate', 'TStartExitButton.Activate', 'TStartMode0Toggle.Activate', 'TStartMode1Toggle.Activate', 'TStartMode2Toggle.Activate', 'TStartScenario1Toggle.Activate', 'TStartScenario2Toggle.Activate', 'TStartScenario3Toggle.Activate', 'TStartScenario4Toggle.Activate', 'TStartScenario5Toggle.Activate', 'TStartScenario6Toggle.Activate')),
             ('DATWIN', ('Proc4_347D', 'TMainCompassToggle.Activate',
@@ -409,7 +409,7 @@ def _linked_symbols():
                          'TLoaderUpButton.Activate', 'TLoaderDownButton.Activate',
                          'TLoaderCancelButton.Activate', 'TLoaderLoadButton.Activate')),
             ('SEG24', ('TBitmapList.Destroy',)),
-            ('GELD', ('TFinanceMenuButton.Activate', 'TFinanceValueToggle.Activate',
+            ('GELDMENU', ('TFinanceMenuButton.Activate', 'TFinanceValueToggle.Activate',
                       'TFinanceBackgroundBitmapView.SelectBitmap')),
             ('DATEN', ('WriteWindowStates', 'RestoreWindowStates', 'SetMappedModeFlag', 'AreMapTileLayersClear', 'IsRegionTileClear', 'IsClearType2Tile',
                        'FindClearRegionTileDistance', 'FindClearType2TileDistance', 'TButtonCallbacks.Draw', 'TButtonCallbacks.HandleMouseDown',
@@ -967,7 +967,7 @@ class NativeRecoveryTest(unittest.TestCase):
         sdk_units = {25: 'MPLAYER', 26: 'BUTTONS', 27: 'EXTCTRLS', 28: 'GRAPHICS',
                      29: 'CONTROLS', 30: 'FORMS', 31: 'CLASSES', 32: 'SYSUTILS', 33: 'SYSTEM'}
         checked_calls = 0
-        for segment in (1, 2, 3, 6, 8, 10, 13, 15, 16, 17, 18, 19, 20, 21, 22):
+        for segment in (1, 2, 3, 6, 8, 10, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22):
             with self.subTest(segment=segment):
                 reference, actual = native.segments[segment].data, packaged.segments[segment].data
                 self.assertEqual(len(actual), len(reference))
@@ -991,7 +991,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     checked_calls += 1
                 self.assertEqual(bytes(v for at, v in enumerate(actual) if at not in fields),
                                  bytes(v for at, v in enumerate(reference) if at not in fields))
-        self.assertEqual(checked_calls, 5496)
+        self.assertEqual(checked_calls, 6277)
         for segment, selector_count, import_count in ((3, 437, 23), (10, 331, 53), (16, 507, 13)):
             selectors = _internal_selector_sites(native, segment)
             self.assertEqual(len(selectors), selector_count)
@@ -1025,6 +1025,13 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(len(decompile.discover(native.segments[13])), 60)
         self.assertEqual(len(raw.segments[13].data), 13062)
         self.assertEqual(raw.segments[13].data[-1], 0)
+        for owner, unit, identifier, stored, entries in ((12, 'OPTIONEN', 'Optionen', 13272, 51),
+                                                        (14, 'GELDMENU', 'Geldmenu', 15560, 49)):
+            self.assertTrue((ROOT / f'src/main/{unit}.PAS').read_text().startswith('unit ' + identifier + ';'))
+            self.assertEqual(len(native.segments[owner].data), stored)
+            self.assertEqual(len(decompile.discover(native.segments[owner])), entries)
+            self.assertEqual(len(raw.segments[owner].data), stored + 1)
+            self.assertEqual(raw.segments[owner].data[-1], 0)
 
     def test_main_scrollbars_call_stock_refresh_with_native_receiver(self) -> None:
         import decompile
@@ -1551,7 +1558,7 @@ class NativeRecoveryTest(unittest.TestCase):
         import decompile
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, data_owner = _linked_symbols()
-        owner, entry = symbols['GELD.InitializeFinanceWindow']
+        owner, entry = symbols['GELDMENU.InitializeFinanceWindow']
         function = next(f for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
         self.assertEqual(function.size, 2662)
         reference = list(decompile.engine().disasm(native.segments[14].at(0x2E6C, 2662), 0))
@@ -1594,7 +1601,7 @@ class NativeRecoveryTest(unittest.TestCase):
             if left.mnemonic == 'lcall' and len(left.operands) == 2:
                 unit, offset = native_calls[14, 0x2E6C + left.address]
                 provider = (symbols[units[unit] + '.$CODE'][0], offset) if unit in units else symbols[
-                    {14: 'GELD', 15: 'SEG15'}[unit] + '.' +
+                    {14: 'GELDMENU', 15: 'SEG15'}[unit] + '.' +
                     _native_symbols()[unit, offset]]
                 self.assertEqual(calls[owner, entry + right.address], provider)
                 expected[1:5] = got[1:5]
@@ -1631,9 +1638,9 @@ class NativeRecoveryTest(unittest.TestCase):
         standard = ('SEG24.TBitmapControl.Enable', 'SEG24.TBitmapControl.Disable')
         restore = 'SEG24.TBitmapControl.RestoreBackground'
         providers = {
-            0x324A: ('GELD.TFinanceMenuButton.Activate', *standard, 'DATEN.TButtonCallbacks.Draw', restore,
+            0x324A: ('GELDMENU.TFinanceMenuButton.Activate', *standard, 'DATEN.TButtonCallbacks.Draw', restore,
                      'DATEN.TButtonCallbacks.HandleMouseDown', 'DATEN.TButtonCallbacks.HandleMouseUp'),
-            0x326E: ('GELD.TFinanceValueToggle.Activate', *standard,
+            0x326E: ('GELDMENU.TFinanceValueToggle.Activate', *standard,
                      'DATEN.TAlternateToggleCallbacks.Draw', restore,
                      'DATEN.TAlternateToggleCallbacks.OnStateChange'),
             0x1492: ('SEG24.TBitmapControl.Activate', *standard, 'DATEN.TLabelCallbacks.Draw', restore),
@@ -1684,7 +1691,7 @@ class NativeRecoveryTest(unittest.TestCase):
                 packets[expected[-1][1:3]] = reference[index - count:index]
         self.assertEqual(len(expected), 45)
         self.assertEqual(len({table for _, table, _, _ in expected}), 38)
-        owner, entry = symbols['OPTION.TOptionenform.InitializeOptionsWindow']
+        owner, entry = symbols['OPTIONEN.TOptionenform.InitializeOptionsWindow']
         size = next(f.size for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
         actual = list(decompile.engine().disasm(rebuilt.segments[owner].at(entry, size), 0))
         direct = {symbols['SEG24.TTextLabel.Initialize']: 'TTextLabel.Initialize',
@@ -1726,7 +1733,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(checked, 1009)
         self.assertEqual(len(observed), 45)
         self.assertEqual(sum(text == '' for _, _, _, text in observed), 34)
-        source = (ROOT / 'src/main/OPTION.PAS').read_text()
+        source = (ROOT / 'src/main/OPTIONEN.PAS').read_text()
         for obsolete in ('Far559', 'Far9EB', 'Far83B', 'Far2A2',
                          'Far17E1', 'Far17BF', 'Far179D', 'Far177B'):
             self.assertNotIn('procedure ' + obsolete, source)
@@ -2154,7 +2161,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     self.assertEqual(len(matches), 1)
                     owner, entry = matches[0]
                 else:
-                    owner, entry = symbols[f"GELD.{row['symbol']}"]
+                    owner, entry = symbols[f"GELDMENU.{row['symbol']}"]
                 if owner not in discoveries:
                     discoveries[owner] = {f.offset: f.size for f in decompile.discover(rebuilt.segments[owner])}
                 reference = native.segments[14].at(start, row['size'])
@@ -2240,7 +2247,7 @@ class NativeRecoveryTest(unittest.TestCase):
         import decompile
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, _ = _linked_symbols()
-        owner, entry = symbols['GELD.TFinanceMenuButton.Activate']
+        owner, entry = symbols['GELDMENU.TFinanceMenuButton.Activate']
         # The following caption literal starts immediately after this return.
         reference = native.segments[14].at(0x01E8, 18)
         actual = rebuilt.segments[owner].at(entry, 18)
@@ -2258,7 +2265,7 @@ class NativeRecoveryTest(unittest.TestCase):
         fields.update(range(call.address + 1, call.address + 5))
         self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
                          bytes(v for i, v in enumerate(reference) if i not in fields))
-        owner, entry = symbols['GELD.TFinanceValueToggle.Activate']
+        owner, entry = symbols['GELDMENU.TFinanceValueToggle.Activate']
         self.assertEqual(next(f.size for f in decompile.discover(rebuilt.segments[owner])
                               if f.offset == entry), 152)
         reference = native.segments[14].at(0x01FC, 152)
@@ -2396,7 +2403,7 @@ class NativeRecoveryTest(unittest.TestCase):
         rebuilt = decompile.Image(REBUILT)
         symbols, _ = _linked_symbols()
         calls = decompile.internal_call_address_targets(rebuilt)
-        owner, entry = symbols['GELD.ReleaseFinanceWindowResources']
+        owner, entry = symbols['GELDMENU.ReleaseFinanceWindowResources']
         self.assertEqual(calls[owner,entry+9],(30,0x56CE))
         for site in (30,51,72,93):
             self.assertEqual(calls[owner,entry+site],(33,0x019C))
@@ -2405,7 +2412,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(rebuilt.segments[owner].at(entry+234,3),bytes.fromhex('ca0400'))
         for name,provider in (('WriteFinanceWindowState',0x0CBE),('ReadFinanceWindowState',0x0CB7)):
             with self.subTest(method=name):
-                owner, entry = symbols['GELD.'+name]
+                owner, entry = symbols['GELDMENU.'+name]
                 for site in (23,48,73,98,123,148,173,200):
                     self.assertEqual(calls[owner,entry+site],(33,provider))
                 self.assertEqual(rebuilt.segments[owner].at(entry+206,3),bytes.fromhex('ca0800'))
@@ -2415,20 +2422,20 @@ class NativeRecoveryTest(unittest.TestCase):
         rebuilt = decompile.Image(REBUILT)
         symbols, _ = _linked_symbols()
         calls = decompile.internal_call_address_targets(rebuilt)
-        owner, entry = symbols['GELD.DrawFinanceText']
+        owner, entry = symbols['GELDMENU.DrawFinanceText']
         sites = (0xD0, 0x142, 0x1B4, 0x226, 0x298, 0x30D)
         for site in sites:
             self.assertEqual(calls[owner,entry+site],symbols['GFX.DrawBitmapText'])
-        blit_owner, blit_entry = symbols['GELD.RestoreFinanceItemBackground']
+        blit_owner, blit_entry = symbols['GELDMENU.RestoreFinanceItemBackground']
         self.assertEqual(_far_ordinal_import_sites(rebuilt)[blit_owner,blit_entry+0xDF],('GDI',34))
         for obsolete in ('Far12DA','FarF2F','FarFA1','Far1013','Far1085','Far10FA','Far1375'):
-            self.assertNotIn('GELD.'+obsolete,symbols)
+            self.assertNotIn('GELDMENU.'+obsolete,symbols)
 
     def test_finance_captions_use_native_control_slots_and_repaint_provider(self) -> None:
         import decompile
         rebuilt = decompile.Image(REBUILT)
         symbols, _ = _linked_symbols()
-        owner, entry = symbols['GELD.RefreshFinanceValueCaptions']
+        owner, entry = symbols['GELDMENU.RefreshFinanceValueCaptions']
         actual = rebuilt.segments[owner].at(entry,460)
         self.assertEqual(actual[-3:],bytes.fromhex('ca0400'))
         instructions = list(decompile.engine().disasm(actual,0))
@@ -2440,9 +2447,9 @@ class NativeRecoveryTest(unittest.TestCase):
             self.assertEqual(actual[ins.address-4:ins.address],bytes.fromhex('268b7d09'))
             self.assertEqual(bytes(ins.bytes),bytes((0xFF,0x5D,ins.disp)))
         calls = decompile.internal_call_address_targets(rebuilt)
-        redraw_owner, redraw_entry = symbols['GELD.RedrawFinanceWindow']
+        redraw_owner, redraw_entry = symbols['GELDMENU.RedrawFinanceWindow']
         self.assertEqual(calls[redraw_owner,redraw_entry+0x4B],(29,0x22C6))
-        self.assertNotIn('GELD.Far1F73',symbols)
+        self.assertNotIn('GELDMENU.Far1F73',symbols)
 
     def test_finance_queries_use_direct_native_calls_and_arguments(self) -> None:
         import decompile
@@ -2463,7 +2470,7 @@ class NativeRecoveryTest(unittest.TestCase):
         for start in (0x01FC, 0x1D1F, 0x210A, 0x270F, 0x2E6C, 0x04D3):
             with self.subTest(start=hex(start)):
                 row = metadata['MAIN', 0xE0000 + start]
-                binding = f"GELD.{row['symbol']}"
+                binding = f"GELDMENU.{row['symbol']}"
                 if binding in symbols:
                     owner, entry = symbols[binding]
                 else:
@@ -2577,7 +2584,7 @@ class NativeRecoveryTest(unittest.TestCase):
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, _ = _linked_symbols()
         for segment, start, size, count, name in (
-                (12, 0x14F1, 0x43C, 15, 'OPTION.TOptionenform.InitializeOptionsWindow'),
+                (12, 0x14F1, 0x43C, 15, 'OPTIONEN.TOptionenform.InitializeOptionsWindow'),
                 (11, 0x27E6, 0x79C, 27, 'InitializeStartWindow')):
             with self.subTest(name=name):
                 self._assert_bitmap_sequence(native, rebuilt, (segment, start), symbols[name],
@@ -6703,9 +6710,9 @@ class NativeRecoveryTest(unittest.TestCase):
                          0x6ECE: ('Pad66CA', 2052)})
         form_owner = symbols['DATWIN.Proc4_367C'][0]
         methods = dict(decompile.published_methods(rebuilt.segments[form_owner], 'TEndeform'))
-        option_owner = symbols['OPTION.TOptionenform.InitializeOptionsWindow'][0]
+        option_owner = symbols['OPTIONEN.TOptionenform.InitializeOptionsWindow'][0]
         symbols = dict(symbols)
-        symbols.update({'OPTION.TOptionenform.' + name: (option_owner, entry)
+        symbols.update({'OPTIONEN.TOptionenform.' + name: (option_owner, entry)
                         for name, entry in decompile.published_methods(rebuilt.segments[option_owner], 'TOptionenform')})
         file_owner = symbols['DATMENU.TFileList.Activate'][0]
         symbols.update({'DATMENU.TDateimenue.' + name: (file_owner, entry)
@@ -6818,29 +6825,29 @@ class NativeRecoveryTest(unittest.TestCase):
                  (11, 0x02CF, 2478, 811, 'START.TStartScenarioModeButton.Activate', ['startsze.bmp', 'start1.bmp']),
                  (11, 0x1A30, 1161, 367, 'START.ShowStartWindow', []),
                  (18, 0x0014, 4667, 1453, 'EREIGN.UpdateConstructionPreview', []),
-                 (14, 0x13F1, 40, 14, 'GELD.GetFinanceAccountValue', []),
-                 (14, 0x1419, 57, 22, 'GELD.AddFinanceAccountValue', []),
-                 (14, 0x2653, 74, 26, 'GELD.ClearFinanceAccountValues', []),
-                 (14, 0x1345, 172, 63, 'GELD.SumRecentFinanceHistory', []),
-                 (14, 0x2617, 25, 9, 'GELD.RefreshFinanceTotalsIfVisible', []),
-                 (14, 0x2630, 35, 13, 'GELD.RefreshFinanceSelection', []),
-                 (14, 0x2B3A, 122, 43, 'GELD.Proc14_2B3A', []),
-                 (14, 0x0294, 108, 36, 'GELD.HitTestFinanceItem', []),
-                 (14, 0x1452, 98, 31, 'GELD.RefreshFinanceAccountTotals', []),
-                 (14, 0x151B, 400, 173, 'GELD.DrawFinanceGraphLine', []),
-                 (14, 0x2AB8, 89, 30, 'GELD.RefreshFinanceAccountSummary', []),
-                 (14, 0x14B4, 103, 40, 'GELD.DrawFinanceGraphPoint', []),
-                 (14, 0x38D2, 237, 72, 'GELD.ReleaseFinanceWindowResources', []),
-                 (14, 0x3B27, 209, 100, 'GELD.WriteFinanceWindowState', []),
-                 (14, 0x3BF8, 209, 100, 'GELD.ReadFinanceWindowState', []),
-                 (14, 0x0CEF, 231, 84, 'GELD.RestoreFinanceItemBackground', []),
-                 (14, 0x0DEA, 790, 295, 'GELD.DrawFinanceText', []),
-                 (14, 0x0B76, 111, 34, 'GELD.SelectFinanceItemImage', []),
-                 (14, 0x0BE5, 166, 51, 'GELD.TFinanceBackgroundBitmapView.SelectBitmap', []),
-                 (14, 0x0C8B, 50, 21, 'GELD.GetFinanceItemImageDC', []),
-                 (14, 0x0CBD, 50, 21, 'GELD.GetFinanceItemBackgroundDC', []),
-                 (14, 0x1D1F, 460, 149, 'GELD.RefreshFinanceValueCaptions', ['_']),
-                 (14, 0x1EEB, 84, 34, 'GELD.RedrawFinanceWindow', []),
+                 (14, 0x13F1, 40, 14, 'GELDMENU.GetFinanceAccountValue', []),
+                 (14, 0x1419, 57, 22, 'GELDMENU.AddFinanceAccountValue', []),
+                 (14, 0x2653, 74, 26, 'GELDMENU.ClearFinanceAccountValues', []),
+                 (14, 0x1345, 172, 63, 'GELDMENU.SumRecentFinanceHistory', []),
+                 (14, 0x2617, 25, 9, 'GELDMENU.RefreshFinanceTotalsIfVisible', []),
+                 (14, 0x2630, 35, 13, 'GELDMENU.RefreshFinanceSelection', []),
+                 (14, 0x2B3A, 122, 43, 'GELDMENU.Proc14_2B3A', []),
+                 (14, 0x0294, 108, 36, 'GELDMENU.HitTestFinanceItem', []),
+                 (14, 0x1452, 98, 31, 'GELDMENU.RefreshFinanceAccountTotals', []),
+                 (14, 0x151B, 400, 173, 'GELDMENU.DrawFinanceGraphLine', []),
+                 (14, 0x2AB8, 89, 30, 'GELDMENU.RefreshFinanceAccountSummary', []),
+                 (14, 0x14B4, 103, 40, 'GELDMENU.DrawFinanceGraphPoint', []),
+                 (14, 0x38D2, 237, 72, 'GELDMENU.ReleaseFinanceWindowResources', []),
+                 (14, 0x3B27, 209, 100, 'GELDMENU.WriteFinanceWindowState', []),
+                 (14, 0x3BF8, 209, 100, 'GELDMENU.ReadFinanceWindowState', []),
+                 (14, 0x0CEF, 231, 84, 'GELDMENU.RestoreFinanceItemBackground', []),
+                 (14, 0x0DEA, 790, 295, 'GELDMENU.DrawFinanceText', []),
+                 (14, 0x0B76, 111, 34, 'GELDMENU.SelectFinanceItemImage', []),
+                 (14, 0x0BE5, 166, 51, 'GELDMENU.TFinanceBackgroundBitmapView.SelectBitmap', []),
+                 (14, 0x0C8B, 50, 21, 'GELDMENU.GetFinanceItemImageDC', []),
+                 (14, 0x0CBD, 50, 21, 'GELDMENU.GetFinanceItemBackgroundDC', []),
+                 (14, 0x1D1F, 460, 149, 'GELDMENU.RefreshFinanceValueCaptions', ['_']),
+                 (14, 0x1EEB, 84, 34, 'GELDMENU.RedrawFinanceWindow', []),
                  (16, 0x1C3B, 537, 173, 'UBERMENU.Tumenuform.BildMouseDown', []),
                  (16, 0x1E54, 196, 75, 'UBERMENU.Tumenuform.BildMouseMove', []),
                  (16, 0x1F18, 275, 92, 'UBERMENU.Tumenuform.BildMouseUp', []),
@@ -6862,15 +6869,15 @@ class NativeRecoveryTest(unittest.TestCase):
                  (8, 0x12BE, 615, 241, 'DATMENU.TDateimenue.FormShow', ['datwin1c.BMP', '', '', '']),
                  (6, 0x3C0F, 18, 8, 'CREDIT.TCreditCloseButton.Activate', []),
                  (6, 0x3C42, 557, 214, 'CREDIT.ShowCredits', ['credits.bmp', 'stkn.bmp', 'stknpr.bmp', '']),
-                 (12, 0x0789, 1776, 525, 'OPTION.TOptionenform.ShowOptionsWindow', []),
-                 (12, 0x0E80, 67, 25, 'OPTION.TOptionenform.CloseOptionsWindow', []),
-                 (12, 0x0ED0, 1315, 494, 'OPTION.TOptionenform.LoadOptionsText', ['Optionen.txt']),
-                 (12, 0x231C, 232, 79, 'OPTION.TOptionenform.ReleaseOptionsBitmaps', []),
-                 (12, 0x2C72, 1881, 591, 'OPTION.TOptionenform.FormKeyDown', []),
-                 (12, 0x2404, 1516, 491, 'OPTION.TOptionenform.bildMouseDown', []),
-                 (12, 0x29F0, 295, 107, 'OPTION.TOptionenform.bildMouseMove', []),
-                 (12, 0x2B17, 347, 115, 'OPTION.TOptionenform.bildMouseUp', []),
-                 (12, 0x14F1, 3627, 1515, 'OPTION.TOptionenform.InitializeOptionsWindow',
+                 (12, 0x0789, 1776, 525, 'OPTIONEN.TOptionenform.ShowOptionsWindow', []),
+                 (12, 0x0E80, 67, 25, 'OPTIONEN.TOptionenform.CloseOptionsWindow', []),
+                 (12, 0x0ED0, 1315, 494, 'OPTIONEN.TOptionenform.LoadOptionsText', ['Optionen.txt']),
+                 (12, 0x231C, 232, 79, 'OPTIONEN.TOptionenform.ReleaseOptionsBitmaps', []),
+                 (12, 0x2C72, 1881, 591, 'OPTIONEN.TOptionenform.FormKeyDown', []),
+                 (12, 0x2404, 1516, 491, 'OPTIONEN.TOptionenform.bildMouseDown', []),
+                 (12, 0x29F0, 295, 107, 'OPTIONEN.TOptionenform.bildMouseMove', []),
+                 (12, 0x2B17, 347, 115, 'OPTIONEN.TOptionenform.bildMouseUp', []),
+                 (12, 0x14F1, 3627, 1515, 'OPTIONEN.TOptionenform.InitializeOptionsWindow',
                   ['optionen.bmp', 'optch.bmp', 'optchpr.bmp', 'optra.bmp', 'optrapr.bmp',
                    'optkn.bmp', 'optknpr.bmp', 'opttop.bmp', 'opttoppr.bmp', 'optli.bmp',
                    'optlipr.bmp', 'optre.bmp', 'optrepr.bmp', 'optscrol.bmp', 'optpanel.bmp']
@@ -6900,44 +6907,44 @@ class NativeRecoveryTest(unittest.TestCase):
                  (2, 0x1919, 24, 10, 'DATEN.TListCallbacks.OnSelectionChange', []),
                  (2, 0x15EA, 179, 63, 'DATEN.TExtendedToggleCallbacks.Draw', []),
                  (2, 0x169D, 24, 10, 'DATEN.TExtendedToggleCallbacks.OnStateChange', []),
-                 (12, 0x04F9, 18, 7, 'OPTION.TOptionsSoundEffectsEnabledToggle.Activate', []),
-                 (12, 0x0522, 18, 7, 'OPTION.TOptionsNewsAudioEnabledToggle.Activate', []),
-                 (12, 0x054D, 18, 7, 'OPTION.TOptionsNewsCategory0EnabledToggle.Activate', []),
-                 (12, 0x055F, 18, 7, 'OPTION.TOptionsNewsCategory1EnabledToggle.Activate', []),
-                 (12, 0x0571, 18, 7, 'OPTION.TOptionsNewsCategory2EnabledToggle.Activate', []),
-                 (12, 0x0583, 18, 7, 'OPTION.TOptionsNewsCategory3EnabledToggle.Activate', []),
-                 (12, 0x0595, 18, 7, 'OPTION.TOptionsAutoFinanceDisplayToggle.Activate', []),
-                 (12, 0x05A7, 18, 7, 'OPTION.TOptionsAuctionStartPromptToggle.Activate', []),
-                 (12, 0x05B9, 18, 7, 'OPTION.TOptionsContextHintsEnabledToggle.Activate', []),
-                 (12, 0x05CB, 78, 25, 'OPTION.TOptionsAnimationsEnabledToggle.Activate', []),
-                 (12, 0x0637, 31, 10, 'OPTION.TOptionsDifficultyLinkedToggle.Activate', []),
-                 (12, 0x0656, 100, 30, 'OPTION.TOptionsOwnershipOverlayToggle.Activate', []),
-                 (12, 0x06BA, 100, 30, 'OPTION.TOptionsDamageOverlayToggle.Activate', []),
-                 (12, 0x071E, 100, 30, 'OPTION.TOptionsNoOverlayToggle.Activate', []),
-                 (12, 0x01FA, 42, 17, 'OPTION.UpdateMusicTrackEnabled', []),
-                 (12, 0x02B7, 408, 130, 'OPTION.SelectMusicTrack', []),
-                 (12, 0x01DC, 30, 10, 'OPTION.TOptionsMusicEnabledToggle.Activate', []),
-                 (12, 0x0224, 21, 10, 'OPTION.TOptionsTrack1EnabledToggle.Activate', []),
-                 (12, 0x0239, 21, 10, 'OPTION.TOptionsTrack2EnabledToggle.Activate', []),
-                 (12, 0x024E, 21, 10, 'OPTION.TOptionsTrack3EnabledToggle.Activate', []),
-                 (12, 0x0263, 21, 10, 'OPTION.TOptionsTrack4EnabledToggle.Activate', []),
-                 (12, 0x0278, 21, 10, 'OPTION.TOptionsTrack5EnabledToggle.Activate', []),
-                 (12, 0x028D, 21, 10, 'OPTION.TOptionsTrack6EnabledToggle.Activate', []),
-                 (12, 0x02A2, 21, 10, 'OPTION.TOptionsTrack7EnabledToggle.Activate', []),
-                 (12, 0x044F, 21, 10, 'OPTION.TOptionsTrack1SelectionToggle.Activate', []),
-                 (12, 0x0464, 21, 10, 'OPTION.TOptionsTrack2SelectionToggle.Activate', []),
-                 (12, 0x0479, 21, 10, 'OPTION.TOptionsTrack3SelectionToggle.Activate', []),
-                 (12, 0x048E, 21, 10, 'OPTION.TOptionsTrack4SelectionToggle.Activate', []),
-                 (12, 0x04A3, 21, 10, 'OPTION.TOptionsTrack5SelectionToggle.Activate', []),
-                 (12, 0x04B8, 21, 10, 'OPTION.TOptionsTrack6SelectionToggle.Activate', []),
-                 (12, 0x04CD, 21, 10, 'OPTION.TOptionsTrack7SelectionToggle.Activate', []),
-                 (12, 0x04E2, 23, 8, 'OPTION.TOptionsMidiVolumeSlider.Activate', []),
-                 (12, 0x050B, 23, 8, 'OPTION.TOptionsWaveVolumeSlider.Activate', []),
-                 (12, 0x0534, 25, 9, 'OPTION.TOptionsAlternateWaveVolumeSlider.Activate', []),
-                 (12, 0x0619, 30, 11, 'OPTION.TOptionsGameSpeedSlider.Activate', []),
-                 (12, 0x0151, 18, 8, 'OPTION.TOptionsCloseButton.Activate', []),
-                 (12, 0x0163, 18, 8, 'OPTION.TOptionsDoneButton.Activate', []),
-                 (12, 0x0175, 54, 20, 'OPTION.TOptionsScoresButton.Activate', []),
+                 (12, 0x04F9, 18, 7, 'OPTIONEN.TOptionsSoundEffectsEnabledToggle.Activate', []),
+                 (12, 0x0522, 18, 7, 'OPTIONEN.TOptionsNewsAudioEnabledToggle.Activate', []),
+                 (12, 0x054D, 18, 7, 'OPTIONEN.TOptionsNewsCategory0EnabledToggle.Activate', []),
+                 (12, 0x055F, 18, 7, 'OPTIONEN.TOptionsNewsCategory1EnabledToggle.Activate', []),
+                 (12, 0x0571, 18, 7, 'OPTIONEN.TOptionsNewsCategory2EnabledToggle.Activate', []),
+                 (12, 0x0583, 18, 7, 'OPTIONEN.TOptionsNewsCategory3EnabledToggle.Activate', []),
+                 (12, 0x0595, 18, 7, 'OPTIONEN.TOptionsAutoFinanceDisplayToggle.Activate', []),
+                 (12, 0x05A7, 18, 7, 'OPTIONEN.TOptionsAuctionStartPromptToggle.Activate', []),
+                 (12, 0x05B9, 18, 7, 'OPTIONEN.TOptionsContextHintsEnabledToggle.Activate', []),
+                 (12, 0x05CB, 78, 25, 'OPTIONEN.TOptionsAnimationsEnabledToggle.Activate', []),
+                 (12, 0x0637, 31, 10, 'OPTIONEN.TOptionsDifficultyLinkedToggle.Activate', []),
+                 (12, 0x0656, 100, 30, 'OPTIONEN.TOptionsOwnershipOverlayToggle.Activate', []),
+                 (12, 0x06BA, 100, 30, 'OPTIONEN.TOptionsDamageOverlayToggle.Activate', []),
+                 (12, 0x071E, 100, 30, 'OPTIONEN.TOptionsNoOverlayToggle.Activate', []),
+                 (12, 0x01FA, 42, 17, 'OPTIONEN.UpdateMusicTrackEnabled', []),
+                 (12, 0x02B7, 408, 130, 'OPTIONEN.SelectMusicTrack', []),
+                 (12, 0x01DC, 30, 10, 'OPTIONEN.TOptionsMusicEnabledToggle.Activate', []),
+                 (12, 0x0224, 21, 10, 'OPTIONEN.TOptionsTrack1EnabledToggle.Activate', []),
+                 (12, 0x0239, 21, 10, 'OPTIONEN.TOptionsTrack2EnabledToggle.Activate', []),
+                 (12, 0x024E, 21, 10, 'OPTIONEN.TOptionsTrack3EnabledToggle.Activate', []),
+                 (12, 0x0263, 21, 10, 'OPTIONEN.TOptionsTrack4EnabledToggle.Activate', []),
+                 (12, 0x0278, 21, 10, 'OPTIONEN.TOptionsTrack5EnabledToggle.Activate', []),
+                 (12, 0x028D, 21, 10, 'OPTIONEN.TOptionsTrack6EnabledToggle.Activate', []),
+                 (12, 0x02A2, 21, 10, 'OPTIONEN.TOptionsTrack7EnabledToggle.Activate', []),
+                 (12, 0x044F, 21, 10, 'OPTIONEN.TOptionsTrack1SelectionToggle.Activate', []),
+                 (12, 0x0464, 21, 10, 'OPTIONEN.TOptionsTrack2SelectionToggle.Activate', []),
+                 (12, 0x0479, 21, 10, 'OPTIONEN.TOptionsTrack3SelectionToggle.Activate', []),
+                 (12, 0x048E, 21, 10, 'OPTIONEN.TOptionsTrack4SelectionToggle.Activate', []),
+                 (12, 0x04A3, 21, 10, 'OPTIONEN.TOptionsTrack5SelectionToggle.Activate', []),
+                 (12, 0x04B8, 21, 10, 'OPTIONEN.TOptionsTrack6SelectionToggle.Activate', []),
+                 (12, 0x04CD, 21, 10, 'OPTIONEN.TOptionsTrack7SelectionToggle.Activate', []),
+                 (12, 0x04E2, 23, 8, 'OPTIONEN.TOptionsMidiVolumeSlider.Activate', []),
+                 (12, 0x050B, 23, 8, 'OPTIONEN.TOptionsWaveVolumeSlider.Activate', []),
+                 (12, 0x0534, 25, 9, 'OPTIONEN.TOptionsAlternateWaveVolumeSlider.Activate', []),
+                 (12, 0x0619, 30, 11, 'OPTIONEN.TOptionsGameSpeedSlider.Activate', []),
+                 (12, 0x0151, 18, 8, 'OPTIONEN.TOptionsCloseButton.Activate', []),
+                 (12, 0x0163, 18, 8, 'OPTIONEN.TOptionsDoneButton.Activate', []),
+                 (12, 0x0175, 54, 20, 'OPTIONEN.TOptionsScoresButton.Activate', []),
                  (8, 0x1BA5, 29, 12, 'HIGHSCOR.THighScoreBackButton.Activate', []),
                  (8, 0x1BC2, 29, 12, 'HIGHSCOR.THighScoreCloseButton.Activate', []),
                  (8, 0x1CA7, 158, 55, 'HIGHSCOR.THighScoreClearButton.Activate', []),
@@ -6979,7 +6986,7 @@ class NativeRecoveryTest(unittest.TestCase):
         totals = collections.Counter()
         for segment, offset, size, count, name, expected_literals in cases:
             with self.subTest(name=name):
-                bitmap_constructor = name in {'START.TStartScenarioModeButton.Activate', 'UBERMENU.InitializeMenu', 'DATMENU.TDateimenue.FormShow', 'CREDIT.ShowCredits', 'OPTION.TOptionenform.InitializeOptionsWindow',
+                bitmap_constructor = name in {'START.TStartScenarioModeButton.Activate', 'UBERMENU.InitializeMenu', 'DATMENU.TDateimenue.FormShow', 'CREDIT.ShowCredits', 'OPTIONEN.TOptionenform.InitializeOptionsWindow',
                                               'KOMPASS.TKompassform.InitializeCompass',
                                               'KOMPASS.TLadenForm.InitializeMapLoader', 'DATWIN.InitializeMainWindowControls', 'START.InitializeStartWindow', 'SCHLUSS.InitializeEndingWindow'}
                 owner, entry = symbols[name] if '.' in name else (form_owner, methods[name])
@@ -6987,7 +6994,7 @@ class NativeRecoveryTest(unittest.TestCase):
                                       if f.offset == entry), size)
                 reference = native.segments[segment].at(offset, size)
                 if len(reference) != size:
-                    self.assertIn(name, ('GELD.ReadFinanceWindowState', 'UEBERMAP.ReadOverviewWindowState', 'SCHLUSS.WriteRegionState'))
+                    self.assertIn(name, ('GELDMENU.ReadFinanceWindowState', 'UEBERMAP.ReadOverviewWindowState', 'SCHLUSS.WriteRegionState'))
                     source = native.segments[segment]
                     self.assertEqual((len(reference), source.alloc - offset), (size - 1, size))
                     self.assertEqual(native.native.segment_records[segment].min_allocation, offset + size)
@@ -7068,7 +7075,7 @@ class NativeRecoveryTest(unittest.TestCase):
                             expected_table = {0x168: -198, 0x293: -132, 0x3BE: -66}[ins.address]
                         else:
                             expected_count, expected_table = {
-                                'GELD.DrawFinanceText': (10, -20),
+                                'GELDMENU.DrawFinanceText': (10, -20),
                                 'EREIGN.UpdateConstructionPreview': (9, -18),
                                 'SCHLUSS.LoadEndingText': (8, -18),
                                 'DATEN.AdvanceTimedEvents': (7, -14),
@@ -7114,7 +7121,7 @@ class NativeRecoveryTest(unittest.TestCase):
                                 if name == 'KOMPASS.DrawInfoGroupFooter':
                                     self.assertEqual(at, (offset if image is native else entry) - 2)
                                     self.assertEqual(data[at:at + 2], b'\x01 ')
-                                if bitmap_constructor and name not in {'OPTION.TOptionenform.InitializeOptionsWindow', 'DATWIN.InitializeMainWindowControls', 'START.InitializeStartWindow', 'SCHLUSS.InitializeEndingWindow'} and length == 0:
+                                if bitmap_constructor and name not in {'OPTIONEN.TOptionenform.InitializeOptionsWindow', 'DATWIN.InitializeMainWindowControls', 'START.InitializeStartWindow', 'SCHLUSS.InitializeEndingWindow'} and length == 0:
                                     self.assertEqual(at, (offset if image is native else entry) - 1)
                             self.assertEqual(texts[0], texts[1])
                             literals.append(texts[0])
@@ -7134,7 +7141,7 @@ class NativeRecoveryTest(unittest.TestCase):
                                  bytes(v for i, v in enumerate(reference) if i not in fields))
                 if (name in checked_heads or name.startswith(('HIGHSCOR.THighScoreCategory', 'OBJEKT.UpdateActorNegative', 'SEG15.AdjustActorBalance', 'DATEN.AreMapTileLayersClear', 'ANIM.MatchesActorStepTerrain', 'SCHLUSS.TEnding', 'MAP.TryLevelTerrainEdge', 'SEG15.TryPlaceConstructionLine', 'DARSTELL.RotateTileKindAndFrame', 'SCHLUSS.MergeRegions', 'SEG15.UpdateCellRegionMembership', 'DATEN.AdvanceTimedEvents', 'KOMPASS.DrawInfoGroup', 'DATEN.GetTileStatisticsCategory'))
                         or (name.startswith('START.TStart') and any(ins.disp == 0x66CA for ins in instructions))
-                        or name == 'OPTION.TOptionenform.InitializeOptionsWindow'):
+                        or name == 'OPTIONEN.TOptionenform.InitializeOptionsWindow'):
                     address = (checked_heads[name] if name in checked_heads else
                                0x65E8 if name.startswith('KOMPASS.DrawInfoGroup') else
                                0x7372 if name == 'DATEN.GetTileStatisticsCategory' else
@@ -7149,7 +7156,7 @@ class NativeRecoveryTest(unittest.TestCase):
                                0x551C if name == 'DATEN.AreMapTileLayersClear' else
                                0x6F2C if name == 'SEG15.AdjustActorBalance' else
                                0x6FD6 if name.startswith('OBJEKT.') else
-                               0x54FC if name == 'OPTION.TOptionenform.InitializeOptionsWindow' else 0x6EE8)
+                               0x54FC if name == 'OPTIONEN.TOptionenform.InitializeOptionsWindow' else 0x6EE8)
                     operand = next(ins for ins in instructions if ins.disp == address)
                     position = operand.address + operand.disp_offset
                     wrong = bytearray(actual)
@@ -7247,7 +7254,7 @@ class NativeRecoveryTest(unittest.TestCase):
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, _ = _linked_symbols()
         calls = [decompile.internal_call_address_targets(image) for image in (native, rebuilt)]
-        owner, entry = symbols['GELD.InitializeFinanceWindow']
+        owner, entry = symbols['GELDMENU.InitializeFinanceWindow']
         size = next(f.size for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
         setters = {0x17BF, 0x17E1}
         native_setters = [target[1] for (segment, site), target in sorted(calls[0].items())
@@ -7435,7 +7442,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('CREDIT.ShowCredits(Byte(MAP.G71F2[16]^));', body)
         rebuilt = decompile.Image(REBUILT)
         symbols, _ = _linked_symbols()
-        owner, entry = symbols['OPTION.TOptionsCreditsButton.Activate']
+        owner, entry = symbols['OPTIONEN.TOptionsCreditsButton.Activate']
         self.assertEqual(next(f for f in decompile.discover(rebuilt.segments[owner])
                               if f.offset == entry).size, 49)
         reference = image.segments[12].at(0x1AB, 49)
@@ -7933,7 +7940,7 @@ class NativeRecoveryTest(unittest.TestCase):
         import decompile
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, data_owner = _linked_symbols()
-        owner, entry = symbols['OPTION.UpdateMusicTrackEnabled']
+        owner, entry = symbols['OPTIONEN.UpdateMusicTrackEnabled']
         size = next(f.size for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
         reference = list(decompile.engine().disasm(native.segments[12].at(0x01FA, 42), 0))
         actual = list(decompile.engine().disasm(rebuilt.segments[owner].at(entry, size), 0))
@@ -7944,7 +7951,7 @@ class NativeRecoveryTest(unittest.TestCase):
                          [symbols['Pad1751'][1] + offsets[ins.disp] for ins in reference if ins.disp in offsets])
         # The options state loader must read the same flag cells as the helpers.
         from collections import Counter
-        owner, entry = symbols['OPTION.TOptionenform.ShowOptionsWindow']
+        owner, entry = symbols['OPTIONEN.TOptionenform.ShowOptionsWindow']
         size = next(f.size for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
         native_size = next(f.size for f in decompile.discover(native.segments[12]) if f.offset == 0x0789)
         reference = list(decompile.engine().disasm(native.segments[12].at(0x0789, native_size), 0))

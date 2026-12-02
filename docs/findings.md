@@ -16,7 +16,7 @@ The recovered declaration and receiver use are source evidence. Correct native c
 
 ## Empty callback frame
 
-**Observation:** `TGeldmenuform.MenuImageMouseMove` remains semantically empty but declares `Reserved: Integer` to retain a two-byte local frame. See [GELD.PAS](../src/main/GELD.PAS) and the [recovered-form source tests](../tools/test_recovered_forms.py).
+**Observation:** `TGeldmenuform.MenuImageMouseMove` remains semantically empty but declares `Reserved: Integer` to retain a two-byte local frame. See [GELDMENU.PAS](../src/main/GELDMENU.PAS) and the [recovered-form source tests](../tools/test_recovered_forms.py).
 
 Empty source, empty native semantics and a frameless implementation are different claims. Removing the local can change bytes without adding behavior.
 
@@ -24773,3 +24773,62 @@ changes procedure order and unit spelling without adding storage declarations. A
 recorded verification inputs remain unchanged through the gate. Receipts are
 full-check.log, lint.json and check-inputs.json under
 .scratch/ending-unit-order/.
+
+## Native options and finance identities and order (2026-12-02)
+
+Native class RTTI names the options unit Optionen and the finance unit
+Geldmenu. Their former working filenames OPTION.PAS and GELD.PAS are now
+OPTIONEN.PAS and GELDMENU.PAS, preserving Delphi's unit/file name agreement
+and the DOS eight-character basename limit. All Pascal callers, Python
+compiler fixtures, generated data aliases and form-source links follow the
+new names. One hundred function bindings and nine data-view file references
+move through the locked metadata APIs. A before/after comparison preserves
+every other record field apart from the writer's update provenance, including
+native addresses, sizes, backing relationships and accepted evidence. No
+stored Pascal byte verdict is promoted and no storage allocation changes.
+
+The existing interleaving path places published handlers and free procedures
+in native order. Options now has the native 13272-byte stored extent and all
+51 discovered entries. Finance has the native 15560-byte extent and all 49
+entries. Their raw compiler segments each have one trailing loader-zero byte
+that stock packaging omits. The unit names account for two and four bytes
+respectively; filenames alone would not recover those type-info contents.
+The combined canonical build initially reproduces the isolated probes.
+
+The stronger call-provider check then rejects the finance bounds reader at
+14:2D90. ReadLn(InputFile, BoundsWord) calls SYSTEM:08EF after storing each
+number, while the native call is SYSTEM:095A. Read(InputFile, BoundsWord)
+restores the numeric-read completion helper. The existing outer row ReadLn
+remains in place, so four Word coordinates are read per item without skipping
+a line after every coordinate. The 118-by-four Word view retains its 944-byte
+extent, signed byte counters and original I/O-checking mode. Masked operand
+agreement had concealed this behavior difference; the regression now checks
+the actual runtime destination as part of the full call map.
+
+The options and finance segments agree on all 11900 and 13808 non-call bytes
+respectively at native offsets. All 343 options and 438 finance internal
+far calls resolve to their native identities through the fresh compiler map.
+The expanded regression covers seventeen complete segments, 275251 non-call
+bytes and 6277 direct far calls. The project checks also validate renamed
+source ownership, address comments, form links and tracked-source paths.
+All nine focused checks pass in 21.385 seconds.
+
+The corrected canonical raw SHA-256 is
+f837fa237521c1aa9a4abc88fdf48fe58fdcc9298a3b83b034bf1b0759ee0e2d;
+stock W8LOSS SHA-256 is
+2176f4e20020eb65913da289188d4f3f80bd9369ee4328741b2319edfef40449.
+Window overlap is 650646/672992 (96.68%), with 100714 same-position bytes.
+The packaged file is 673024 bytes, thirty-two larger than the reference;
+whole-file layout and equality remain incomplete. Sources, maps, optimizer
+logs, preserved metadata inputs and comparison receipts remain under
+.scratch/options-finance-layout/, including the rejected probe setups and
+the call-provider failure that led to the read correction. Other remaining
+units, DLL identity and live Windows behavior are still unproven.
+
+Final make check runs 464 tests in 267.927 seconds, with 463 passing and one
+existing skip. Ruff, metadata, status, forms and documentation checks pass.
+Lint reports zero errors and 114 warnings. All 156 recorded verification
+inputs remain unchanged through the gate, with the two renamed paths carried
+into the input receipt. The passing log, lint report and input receipt are
+full-check.log, lint.json and check-inputs.json under
+.scratch/options-finance-layout/.

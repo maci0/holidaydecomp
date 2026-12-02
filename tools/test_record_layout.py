@@ -44,7 +44,7 @@ def probe_source(root: Path) -> str:
     aliases = "  PInnerA = ^TInnerA;\n  PInnerB = ^TInnerB;\n  PInner190 = ^TInner190;\n"
     state = _extract(datwin, "TState4 = packed record")
     return (
-        "program ProbeFull;\n{$F+}\nuses Graphics,SEG24,OPTION;\ntype\n"
+        'program ProbeFull;\n{$F+}\nuses Graphics,SEG24,OPTIONEN;\ntype\n'
         + inners + aliases + state + "\n"
         "var Slider:TBitmapSlider;Toggle:TBitmapToggle;State:TState4;\n"
         "  SliderSize,ToggleSize,StateSize:Word;\n"
