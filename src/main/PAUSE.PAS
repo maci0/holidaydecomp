@@ -65,7 +65,7 @@ begin
   DATEN.DeactivateModeButton(1);
   DATEN.RestoreWindowEnabledStates;
   TObject(PBlk8(PauseWindow)^.F180).Free;
-  TWinControl(MAP.P6532).SetFocus;
+  TWinControl(MAP.MainScreenFormPtr).SetFocus;
   SCHIRM.Proc4_24B7;
   TForm(PauseWindow).Close;
 end;

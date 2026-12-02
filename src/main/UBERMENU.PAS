@@ -234,7 +234,7 @@ var
 begin
   if Index <= Limit then
     with Entries^[Index]^ do
-      Proc4_0787(X3, Y5, @SCHIRM.TState4(P6532^));
+      Proc4_0787(X3, Y5, @SCHIRM.TState4(MainScreenFormPtr^));
 end;
 
 { ADDRESS: MAIN 0x001001b2 }
@@ -381,7 +381,7 @@ begin
       while A<>nil do
       begin
         with A^ do
-          if (Count<=500) and (G5514^[X,Y]=1) and
+          if (Count<=500) and (TileOwnerIdMap^[X,Y]=1) and
             (PKinds16(G7372)^[Kind].Category=Mode) then
           begin
             Entries^[Count]:=A;
@@ -396,7 +396,7 @@ begin
     while B<>nil do
     begin
       with B^ do
-        if (Count<=500) and (G5514^[X,Y]=1) and
+        if (Count<=500) and (TileOwnerIdMap^[X,Y]=1) and
           (PKinds16(G7372)^[Kind].Category=Mode) then
         begin
           Entries^[Count]:=B;
@@ -416,7 +416,7 @@ begin
         0,1:with PNode16(Entries^[Index])^ do
         begin
           DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],8,Count*16+48,100,0,0,
-            PNames16(G7366)^[Kind]);
+            PNames16(BuildingShortNamesPtr)^[Kind]);
           BitBlt(TImage(Menu^.Image).Canvas.Handle,108,Count*16+47,32,16,
             Menu^.MenuOffBitmap.Canvas.Handle,
             (9-(((LongInt(Value10)*100 div PKinds16(G7372)^[Kind].Weight)-1) div 10))*32,0,$00CC0020);
@@ -434,7 +434,7 @@ begin
         with PNodeB16(Entries^[Index])^ do
         begin
           DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],8,Count*16+48,100,0,0,
-            PNames16(G7366)^[Kind]);
+            PNames16(BuildingShortNamesPtr)^[Kind]);
           BitBlt(TImage(Menu^.Image).Canvas.Handle,108,Count*16+47,32,16,
             Menu^.MenuOffBitmap.Canvas.Handle,
             (9-((Integer(Percent15)-1) div 10))*32,0,$00CC0020);
@@ -919,26 +919,26 @@ begin
       $3B:
       begin
         M := $37;
-        MapTileMid^[A0, A1] := $0B;
-        G5510^[A0, A1] := 0;
+        StructureTileKindMap^[A0, A1] := $0B;
+        TileVisualVariantMap^[A0, A1] := 0;
       end;
       $3C:
       begin
         M := $39;
-        MapTileMid^[A0, A1] := $0B;
-        G5510^[A0, A1] := 2;
+        StructureTileKindMap^[A0, A1] := $0B;
+        TileVisualVariantMap^[A0, A1] := 2;
       end;
       $3D:
       begin
         M := $38;
-        MapTileMid^[A0, A1] := $0B;
-        G5510^[A0, A1] := 1;
+        StructureTileKindMap^[A0, A1] := $0B;
+        TileVisualVariantMap^[A0, A1] := 1;
       end;
       $3E:
       begin
         M := $3A;
-        MapTileMid^[A0, A1] := $0B;
-        G5510^[A0, A1] := 3;
+        StructureTileKindMap^[A0, A1] := $0B;
+        TileVisualVariantMap^[A0, A1] := 3;
       end;
     end;
     Proc16_232A := M;
@@ -1002,38 +1002,38 @@ begin
           (Proc0_3E0D(A0 - 1, A1) <= $64)) then
       begin
         M := $63;
-        MapTileMid^[A0, A1] := $34;
-        G5510^[A0, A1] := 4;
+        StructureTileKindMap^[A0, A1] := $34;
+        TileVisualVariantMap^[A0, A1] := 4;
       end
       else
       begin
         M := $64;
-        MapTileMid^[A0, A1] := $34;
-        G5510^[A0, A1] := 5;
+        StructureTileKindMap^[A0, A1] := $34;
+        TileVisualVariantMap^[A0, A1] := 5;
       end;
     0:
     begin
       M := $5F;
-      MapTileMid^[A0, A1] := $34;
-      G5510^[A0, A1] := 0;
+      StructureTileKindMap^[A0, A1] := $34;
+      TileVisualVariantMap^[A0, A1] := 0;
     end;
     1:
     begin
       M := $60;
-      MapTileMid^[A0, A1] := $34;
-      G5510^[A0, A1] := 1;
+      StructureTileKindMap^[A0, A1] := $34;
+      TileVisualVariantMap^[A0, A1] := 1;
     end;
     2:
     begin
       M := $61;
-      MapTileMid^[A0, A1] := $34;
-      G5510^[A0, A1] := 2;
+      StructureTileKindMap^[A0, A1] := $34;
+      TileVisualVariantMap^[A0, A1] := 2;
     end;
     3:
     begin
       M := $62;
-      MapTileMid^[A0, A1] := $34;
-      G5510^[A0, A1] := 3;
+      StructureTileKindMap^[A0, A1] := $34;
+      TileVisualVariantMap^[A0, A1] := 3;
     end;
   end;
   Proc16_261A := M;
@@ -1050,18 +1050,18 @@ begin
   begin
     if Proc0_3E8D(A0,A1)<>$10 then
       case Proc0_3E8D(A0,A1) of
-        0:if G6346=A1 then Proc16_2831:=True else Proc16_2831:=False;
-        1:if G6344=A0 then Proc16_2831:=True else Proc16_2831:=False;
-        2:if G6346=A1 then Proc16_2831:=True else Proc16_2831:=False;
-        3:if G6344=A0 then Proc16_2831:=True else Proc16_2831:=False;
+        0:if DragPreviewStartY=A1 then Proc16_2831:=True else Proc16_2831:=False;
+        1:if DragPreviewStartX=A0 then Proc16_2831:=True else Proc16_2831:=False;
+        2:if DragPreviewStartY=A1 then Proc16_2831:=True else Proc16_2831:=False;
+        3:if DragPreviewStartX=A0 then Proc16_2831:=True else Proc16_2831:=False;
       else Proc16_2831:=False;
       end
     else if Proc0_3E0D(A0,A1)>=$3A then
       case Proc0_3E0D(A0,A1) of
-        $3B:if G6346=A1 then Proc16_2831:=True else Proc16_2831:=False;
-        $3C:if G6346=A1 then Proc16_2831:=True else Proc16_2831:=False;
-        $3D:if G6344=A0 then Proc16_2831:=True else Proc16_2831:=False;
-        $3E:if G6344=A0 then Proc16_2831:=True else Proc16_2831:=False;
+        $3B:if DragPreviewStartY=A1 then Proc16_2831:=True else Proc16_2831:=False;
+        $3C:if DragPreviewStartY=A1 then Proc16_2831:=True else Proc16_2831:=False;
+        $3D:if DragPreviewStartX=A0 then Proc16_2831:=True else Proc16_2831:=False;
+        $3E:if DragPreviewStartX=A0 then Proc16_2831:=True else Proc16_2831:=False;
       else Proc16_2831:=False;
       end
     else Proc16_2831:=True;
@@ -1105,48 +1105,48 @@ begin
   begin
     if Proc0_3E8D(A0, A1) = $10 then
     begin
-      G5510^[A0, A1] := 0;
-      MapTileMid^[A0, A1] := $FF;
-      MapTileA^[A0, A1] := Proc16_232A(A0, A1);
+      TileVisualVariantMap^[A0, A1] := 0;
+      StructureTileKindMap^[A0, A1] := $FF;
+      TerrainBaseKindMap^[A0, A1] := Proc16_232A(A0, A1);
     end;
     if Proc0_3E8D(A0, A1) = 0 then
     begin
-      G5510^[A0, A1] := 0;
-      MapTileMid^[A0, A1] := $FF;
-      MapTileA^[A0, A1] := Proc16_22BE(A0, A1) + $15;
+      TileVisualVariantMap^[A0, A1] := 0;
+      StructureTileKindMap^[A0, A1] := $FF;
+      TerrainBaseKindMap^[A0, A1] := Proc16_22BE(A0, A1) + $15;
     end;
     if Proc0_3E8D(A0, A1) = 1 then
     begin
-      G5510^[A0, A1] := 0;
-      MapTileMid^[A0, A1] := $FF;
-      MapTileA^[A0, A1] := Proc16_22BE(A0, A1) + $16;
+      TileVisualVariantMap^[A0, A1] := 0;
+      StructureTileKindMap^[A0, A1] := $FF;
+      TerrainBaseKindMap^[A0, A1] := Proc16_22BE(A0, A1) + $16;
     end;
     if Proc0_3E8D(A0, A1) = 2 then
     begin
-      G5510^[A0, A1] := 0;
-      MapTileMid^[A0, A1] := $FF;
-      MapTileA^[A0, A1] := Proc16_22BE(A0, A1) + $17;
+      TileVisualVariantMap^[A0, A1] := 0;
+      StructureTileKindMap^[A0, A1] := $FF;
+      TerrainBaseKindMap^[A0, A1] := Proc16_22BE(A0, A1) + $17;
     end;
     if Proc0_3E8D(A0, A1) = 3 then
     begin
-      G5510^[A0, A1] := 0;
-      MapTileMid^[A0, A1] := $FF;
-      MapTileA^[A0, A1] := Proc16_22BE(A0, A1) + $18;
+      TileVisualVariantMap^[A0, A1] := 0;
+      StructureTileKindMap^[A0, A1] := $FF;
+      TerrainBaseKindMap^[A0, A1] := Proc16_22BE(A0, A1) + $18;
     end;
     if (Proc0_3E8D(A0 + 1, A1) = $10) and (Proc0_3E0D(A0 + 1, A1) >= $0A) and
        (Proc0_3E0D(A0 + 1, A1) <= $3A) then
-      MapTileA^[A0 + 1, A1] := Proc16_232A(A0 + 1, A1);
+      TerrainBaseKindMap^[A0 + 1, A1] := Proc16_232A(A0 + 1, A1);
     if (Proc0_3E8D(A0 - 1, A1) = $10) and (Proc0_3E0D(A0 - 1, A1) >= $0A) and
        (Proc0_3E0D(A0 - 1, A1) <= $3A) then
-      MapTileA^[A0 - 1, A1] := Proc16_232A(A0 - 1, A1);
+      TerrainBaseKindMap^[A0 - 1, A1] := Proc16_232A(A0 - 1, A1);
     if (Proc0_3E8D(A0, A1 + 1) = $10) and (Proc0_3E0D(A0, A1 + 1) >= $0A) and
        (Proc0_3E0D(A0, A1 + 1) <= $3A) then
-      MapTileA^[A0, A1 + 1] := Proc16_232A(A0, A1 + 1);
+      TerrainBaseKindMap^[A0, A1 + 1] := Proc16_232A(A0, A1 + 1);
     if (Proc0_3E8D(A0, A1 - 1) = $10) and (Proc0_3E0D(A0, A1 - 1) >= $0A) and
        (Proc0_3E0D(A0, A1 - 1) <= $3A) then
-      MapTileA^[A0, A1 - 1] := Proc16_232A(A0, A1 - 1);
-    MapTile1^[A0, A1] := $FF;
-    MapTile2^[A0, A1] := $FF;
+      TerrainBaseKindMap^[A0, A1 - 1] := Proc16_232A(A0, A1 - 1);
+    PrimaryActorTileStateMap^[A0, A1] := $FF;
+    SecondaryActorTileStateMap^[A0, A1] := $FF;
   end;
 end;
 
@@ -1156,22 +1156,22 @@ procedure RefreshConstructionTileAndNeighbors(A0, A1: Word);
 begin
   if Proc16_2A82(A0, A1) then
   begin
-    MapTileA^[A0, A1] := Proc16_261A(A0, A1);
-    MapTile1^[A0, A1] := $FF;
-    MapTile2^[A0, A1] := $FF;
+    TerrainBaseKindMap^[A0, A1] := Proc16_261A(A0, A1);
+    PrimaryActorTileStateMap^[A0, A1] := $FF;
+    SecondaryActorTileStateMap^[A0, A1] := $FF;
   end;
   if (Proc0_3E8D(A0 + 1, A1) = $10) and (Proc0_3E0D(A0 + 1, A1) >= $0A) and
      (Proc0_3E0D(A0 + 1, A1) <= $3A) then
-    MapTileA^[A0 + 1, A1] := Proc16_232A(A0 + 1, A1);
+    TerrainBaseKindMap^[A0 + 1, A1] := Proc16_232A(A0 + 1, A1);
   if (Proc0_3E8D(A0 - 1, A1) = $10) and (Proc0_3E0D(A0 - 1, A1) >= $0A) and
      (Proc0_3E0D(A0 - 1, A1) <= $3A) then
-    MapTileA^[A0 - 1, A1] := Proc16_232A(A0 - 1, A1);
+    TerrainBaseKindMap^[A0 - 1, A1] := Proc16_232A(A0 - 1, A1);
   if (Proc0_3E8D(A0, A1 + 1) = $10) and (Proc0_3E0D(A0, A1 + 1) >= $0A) and
      (Proc0_3E0D(A0, A1 + 1) <= $3A) then
-    MapTileA^[A0, A1 + 1] := Proc16_232A(A0, A1 + 1);
+    TerrainBaseKindMap^[A0, A1 + 1] := Proc16_232A(A0, A1 + 1);
   if (Proc0_3E8D(A0, A1 - 1) = $10) and (Proc0_3E0D(A0, A1 - 1) >= $0A) and
      (Proc0_3E0D(A0, A1 - 1) <= $3A) then
-    MapTileA^[A0, A1 - 1] := Proc16_232A(A0, A1 - 1);
+    TerrainBaseKindMap^[A0, A1 - 1] := Proc16_232A(A0, A1 - 1);
 end;
 {$F+}
 
@@ -1180,16 +1180,16 @@ procedure RefreshAdjacentConstructionTiles(A0, A1: Word);
 begin
   if (Proc0_3E8D(A0 + 1, A1) = $10) and (Proc0_3E0D(A0 + 1, A1) >= $0A) and
      (Proc0_3E0D(A0 + 1, A1) <= $3A) then
-    MapTileA^[A0 + 1, A1] := Proc16_232A(A0 + 1, A1);
+    TerrainBaseKindMap^[A0 + 1, A1] := Proc16_232A(A0 + 1, A1);
   if (Proc0_3E8D(A0 - 1, A1) = $10) and (Proc0_3E0D(A0 - 1, A1) >= $0A) and
      (Proc0_3E0D(A0 - 1, A1) <= $3A) then
-    MapTileA^[A0 - 1, A1] := Proc16_232A(A0 - 1, A1);
+    TerrainBaseKindMap^[A0 - 1, A1] := Proc16_232A(A0 - 1, A1);
   if (Proc0_3E8D(A0, A1 + 1) = $10) and (Proc0_3E0D(A0, A1 + 1) >= $0A) and
      (Proc0_3E0D(A0, A1 + 1) <= $3A) then
-    MapTileA^[A0, A1 + 1] := Proc16_232A(A0, A1 + 1);
+    TerrainBaseKindMap^[A0, A1 + 1] := Proc16_232A(A0, A1 + 1);
   if (Proc0_3E8D(A0, A1 - 1) = $10) and (Proc0_3E0D(A0, A1 - 1) >= $0A) and
      (Proc0_3E0D(A0, A1 - 1) <= $3A) then
-    MapTileA^[A0, A1 - 1] := Proc16_232A(A0, A1 - 1);
+    TerrainBaseKindMap^[A0, A1 - 1] := Proc16_232A(A0, A1 - 1);
 end;
 
 { ADDRESS: MAIN 0x00103195 }
@@ -1201,19 +1201,19 @@ type
     First, Second: Byte;
   end;
 var
-  SavedPoint: TPair16 absolute P6348;
+  SavedPoint: TPair16 absolute DragPreviewEndCoordBits;
   Flags: TFlags16 absolute Pad7044;
 begin
   Proc3_39B3;
-  if IsValidPackedMapPoint(MAP.PLong22(@W605A)^) then
+  if IsValidPackedMapPoint(MAP.PLong22(@HoveredTileX)^) then
   begin
-    G6344 := W605A;
-    G6346 := W605C;
-    SavedPoint.LowWord := W605A;
-    SavedPoint.HighWord := W605C;
-    G634C := 1;
-    Flags.First := Proc0_3E0D(W605A, W605C);
-    Flags.Second := Proc0_3E8D(W605A, W605C);
+    DragPreviewStartX := HoveredTileX;
+    DragPreviewStartY := HoveredTileY;
+    SavedPoint.LowWord := HoveredTileX;
+    SavedPoint.HighWord := HoveredTileY;
+    DragPreviewActiveFlag := 1;
+    Flags.First := Proc0_3E0D(HoveredTileX, HoveredTileY);
+    Flags.Second := Proc0_3E8D(HoveredTileX, HoveredTileY);
   end;
 end;
 
@@ -1224,9 +1224,9 @@ type
 var
   Point: SEG15.TConstructionPoint;
 begin
-  if G634C <> 0 then
-    TryPlaceConstructionLine(G6346, G6344, TPair16(P6348).HighWord,
-      TPair16(P6348).LowWord, Point, 1);
+  if DragPreviewActiveFlag <> 0 then
+    TryPlaceConstructionLine(DragPreviewStartY, DragPreviewStartX, TPair16(DragPreviewEndCoordBits).HighWord,
+      TPair16(DragPreviewEndCoordBits).LowWord, Point, 1);
 end;
 
 { ADDRESS: MAIN 0x00103216 }
@@ -1246,8 +1246,8 @@ begin
   NewCount:=0;
   DATEN.G0056:=0;
   Changed:=False;
-  G6344:=SX;
-  G6346:=SY;
+  DragPreviewStartX:=SX;
+  DragPreviewStartY:=SY;
   if (Mode.Value<>2) and (Mode.Value<>3) then
   begin
     if Proc16_2831(SX,SY) then
@@ -1264,9 +1264,9 @@ begin
             if ((Proc0_3E0D(X,Y)<10) or (Proc0_3E0D(X,Y)>58)) and
               ((Proc0_3F15(X,Y)=0) or (Owner=Proc0_3F15(X,Y))) then
             begin
-              if G5514^[X,Y]=0 then Inc(NewCount);
+              if TileOwnerIdMap^[X,Y]=0 then Inc(NewCount);
               Proc16_2B0C(X,Y);
-              G5514^[X,Y]:=Owner;
+              TileOwnerIdMap^[X,Y]:=Owner;
               Changed:=True;
             end;
             LastX:=X;
@@ -1280,9 +1280,9 @@ begin
             if ((Proc0_3E0D(X,Y)<10) or (Proc0_3E0D(X,Y)>58)) and
               ((Proc0_3F15(X,Y)=0) or (Owner=Proc0_3F15(X,Y))) then
             begin
-              if G5514^[X,Y]=0 then Inc(NewCount);
+              if TileOwnerIdMap^[X,Y]=0 then Inc(NewCount);
               Proc16_2B0C(X,Y);
-              G5514^[X,Y]:=Owner;
+              TileOwnerIdMap^[X,Y]:=Owner;
               Changed:=True;
             end;
             LastX:=X;
@@ -1300,9 +1300,9 @@ begin
             if ((Proc0_3E0D(X,Y)<10) or (Proc0_3E0D(X,Y)>58)) and
               ((Proc0_3F15(X,Y)=0) or (Owner=Proc0_3F15(X,Y))) then
             begin
-              if G5514^[X,Y]=0 then Inc(NewCount);
+              if TileOwnerIdMap^[X,Y]=0 then Inc(NewCount);
               Proc16_2B0C(X,Y);
-              G5514^[X,Y]:=Owner;
+              TileOwnerIdMap^[X,Y]:=Owner;
               Changed:=True;
             end;
             LastY:=Y;
@@ -1316,9 +1316,9 @@ begin
             if ((Proc0_3E0D(X,Y)<10) or (Proc0_3E0D(X,Y)>58)) and
               ((Proc0_3F15(X,Y)=0) or (Owner=Proc0_3F15(X,Y))) then
             begin
-              if G5514^[X,Y]=0 then Inc(NewCount);
+              if TileOwnerIdMap^[X,Y]=0 then Inc(NewCount);
               Proc16_2B0C(X,Y);
-              G5514^[X,Y]:=Owner;
+              TileOwnerIdMap^[X,Y]:=Owner;
               Changed:=True;
             end;
             LastY:=Y;
@@ -1379,9 +1379,9 @@ begin
               if ((Proc0_3E0D(X,Y)<10) or (Proc0_3E0D(X,Y)>58)) and
                 ((Proc0_3F15(X,Y)=0) or (Owner=Proc0_3F15(X,Y))) then
               begin
-                if G5514^[X,Y]=0 then Inc(NewCount);
+                if TileOwnerIdMap^[X,Y]=0 then Inc(NewCount);
                 RefreshConstructionTileAndNeighbors(X,Y);
-                G5514^[X,Y]:=Owner;
+                TileOwnerIdMap^[X,Y]:=Owner;
                 Changed:=True;
               end;
               LastX:=X;
@@ -1395,9 +1395,9 @@ begin
               if ((Proc0_3E0D(X,Y)<10) or (Proc0_3E0D(X,Y)>58)) and
                 ((Proc0_3F15(X,Y)=0) or (Owner=Proc0_3F15(X,Y))) then
               begin
-                if G5514^[X,Y]=0 then Inc(NewCount);
+                if TileOwnerIdMap^[X,Y]=0 then Inc(NewCount);
                 RefreshConstructionTileAndNeighbors(X,Y);
-                G5514^[X,Y]:=Owner;
+                TileOwnerIdMap^[X,Y]:=Owner;
                 Changed:=True;
               end;
               LastX:=X;
@@ -1415,9 +1415,9 @@ begin
               if ((Proc0_3E0D(X,Y)<10) or (Proc0_3E0D(X,Y)>58)) and
                 ((Proc0_3F15(X,Y)=0) or (Owner=Proc0_3F15(X,Y))) then
               begin
-                if G5514^[X,Y]=0 then Inc(NewCount);
+                if TileOwnerIdMap^[X,Y]=0 then Inc(NewCount);
                 RefreshConstructionTileAndNeighbors(X,Y);
-                G5514^[X,Y]:=Owner;
+                TileOwnerIdMap^[X,Y]:=Owner;
                 Changed:=True;
               end;
               LastY:=Y;
@@ -1431,9 +1431,9 @@ begin
               if ((Proc0_3E0D(X,Y)<10) or (Proc0_3E0D(X,Y)>58)) and
                 ((Proc0_3F15(X,Y)=0) or (Owner=Proc0_3F15(X,Y))) then
               begin
-                if G5514^[X,Y]=0 then Inc(NewCount);
+                if TileOwnerIdMap^[X,Y]=0 then Inc(NewCount);
                 RefreshConstructionTileAndNeighbors(X,Y);
-                G5514^[X,Y]:=Owner;
+                TileOwnerIdMap^[X,Y]:=Owner;
                 Changed:=True;
               end;
               LastY:=Y;
@@ -1444,7 +1444,7 @@ begin
       end;
   end;
   if (Owner=1) and Changed then SOUND.PlaySoundEffect(17);
-  G634C:=0;
+  DragPreviewActiveFlag:=0;
   DATEN.G0056:=1;
   TryPlaceOwnedTileLine:=Changed;
 end;

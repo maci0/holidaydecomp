@@ -40,7 +40,7 @@ type
     W1C: Word;                      { 0x1c .. 0x1d }
   end;
   PInner190 = ^TInner190;
-  { What MAP.P6612 points at, read by 4:0x2e09 (Byte at +0x180) and by
+  { What MAP.EndFormPtr points at, read by 4:0x2e09 (Byte at +0x180) and by
     the mode-2 arm of that ladder; extent unknown, nothing allocated. }
   TRec6612 = packed record
     Pad: array[0..383] of Byte;     { 0x000 .. 0x17f }
@@ -52,7 +52,7 @@ type
   TKey4 = packed record
     W0: Word;                       { 0x00 .. 0x01 }
   end;
-  PKey4 = ^TKey4;  { What MAP.G723A points at. Only the far pointer at +0x18c is read,
+  PKey4 = ^TKey4;  { What MAP.OverviewMapFormPtr points at. Only the far pointer at +0x18c is read,
     by 4:0x0cf7 before its Far22C6 call, so the object's own extent is
     not established and nothing here is allocated. }
   TThing18C = packed record
@@ -316,16 +316,16 @@ end;
 procedure TMainCompassToggle.Activate;
 begin
   if Selected <> 0 then
-    ExpandCompass(MAP.G6620^)
+    ExpandCompass(MAP.CompassFormPtr^)
   else
-    CollapseCompass(MAP.G6620^);
+    CollapseCompass(MAP.CompassFormPtr^);
 end;
 
 { ADDRESS: MAIN 0x00040480 }
 procedure TMainCloseButton.Activate;
 begin
-  if PRec6612(MAP.P6612)^.B180 = 0 then
-    TForm(MAP.P6612).Show;
+  if PRec6612(MAP.EndFormPtr)^.B180 = 0 then
+    TForm(MAP.EndFormPtr).Show;
 end;
 
 { ADDRESS: MAIN 0x0004049e }
@@ -350,15 +350,15 @@ var
 begin
   WinProcs.GetCursorPos(Cursor);
   BAUMENU.Proc3_3D8D(R);
-  R[3] := Cursor.X - TControl(MAP.P6532).Left;
-  R[2] := Cursor.Y - TControl(MAP.P6532).Top;
-  INFOBOXU.Proc7_1EAC(R[3], R[2], R01, INFOBOXU.TInfoBoxState(MAP.P65FC^));
+  R[3] := Cursor.X - TControl(MAP.MainScreenFormPtr).Left;
+  R[2] := Cursor.Y - TControl(MAP.MainScreenFormPtr).Top;
+  INFOBOXU.Proc7_1EAC(R[3], R[2], R01, INFOBOXU.TInfoBoxState(MAP.InfoBoxFormPtr^));
 end;
 
 { ADDRESS: MAIN 0x0004050b }
 procedure HideMainInfoBox;
 begin
-  INFOBOXU.HideInfoBox(@GFX.PByte6(MAP.P65FC)^);
+  INFOBOXU.HideInfoBox(@GFX.PByte6(MAP.InfoBoxFormPtr)^);
 end;
 
 procedure Proc4_051D;
@@ -433,8 +433,8 @@ end;
 { ADDRESS: MAIN 0x00040577 }
 procedure THauptschirm.CloseButtonDblClick(Sender: TObject);
 begin
-  if PRec6612(MAP.P6612)^.B180 = 0 then
-    TForm(MAP.P6612).Show;
+  if PRec6612(MAP.EndFormPtr)^.B180 = 0 then
+    TForm(MAP.EndFormPtr).Show;
 end;
 
 procedure Proc4_0595;
@@ -488,24 +488,24 @@ end;
 { ADDRESS: MAIN 0x00040697 }
 procedure Proc4_0697(var A0: TState4);
 begin
-  MAP.W5532 := ((A0.W40A + $3E8 - A0.W408) div 2) + $7D - $1F4;
-  MAP.W5530 := ((A0.W408 + $3E8 + A0.W40A + 1) div 2) + (-$7E) - $1F4;
-  MAP.W5534 := (A0.W408 + $FA + A0.W40A) mod 2;
+  MAP.ViewportOriginY := ((A0.W40A + $3E8 - A0.W408) div 2) + $7D - $1F4;
+  MAP.ViewportOriginX := ((A0.W408 + $3E8 + A0.W40A + 1) div 2) + (-$7E) - $1F4;
+  MAP.ViewportParityBias := (A0.W408 + $FA + A0.W40A) mod 2;
 end;
 
 { ADDRESS: MAIN 0x000406f1 }
 procedure Proc4_06F1(var A0: TState4);
 begin
-  MAP.W5532 := ((A0.W40A + $3E8 - A0.W408 + 1) div 2) + $7D - $1F4;
-  MAP.W5530 := ((A0.W408 + $3E8 + A0.W40A + 2) div 2) + (-$7E) - $1F4;
-  MAP.W5534 := (A0.W408 + $FA + A0.W40A) mod 2;
+  MAP.ViewportOriginY := ((A0.W40A + $3E8 - A0.W408 + 1) div 2) + $7D - $1F4;
+  MAP.ViewportOriginX := ((A0.W408 + $3E8 + A0.W40A + 2) div 2) + (-$7E) - $1F4;
+  MAP.ViewportParityBias := (A0.W408 + $FA + A0.W40A) mod 2;
 end;
 
 { ADDRESS: MAIN 0x0004074d }
 procedure Proc4_074D(var A0: TState4);
 begin
-  A0.W408 := LongInt(MAP.I5530) + $FA - LongInt(MAP.I5532);
-  A0.W40A := LongInt(MAP.I5530) + LongInt(MAP.I5532);
+  A0.W408 := LongInt(MAP.ViewportOriginXSigned) + $FA - LongInt(MAP.ViewportOriginYSigned);
+  A0.W40A := LongInt(MAP.ViewportOriginXSigned) + LongInt(MAP.ViewportOriginYSigned);
 end;
 
 { ADDRESS: MAIN 0x00040787 }
@@ -513,14 +513,14 @@ procedure Proc4_0787(A0, A1: Integer; A2: Pointer);
 type
   PState0787 = ^TState4;
 begin
-  UEMAP2.Proc23_1485(UEMAP2.POver23(MAP.G723A)^);
-  MAP.I5530 := A0 - 10;
-  MAP.I5532 := A1;
+  UEMAP2.Proc23_1485(UEMAP2.POver23(MAP.OverviewMapFormPtr)^);
+  MAP.ViewportOriginXSigned := A0 - 10;
+  MAP.ViewportOriginYSigned := A1;
   Proc4_074D(PState0787(A2)^);
   Proc4_05A7(PState0787(A2)^);
   DARSTELL.RenderFullMapView;
-  UEMAP2.Proc23_1349(UEMAP2.POver23(MAP.G723A)^);
-  TControl(PObj18C(MAP.G723A)^.F18C).Refresh;
+  UEMAP2.Proc23_1349(UEMAP2.POver23(MAP.OverviewMapFormPtr)^);
+  TControl(PObj18C(MAP.OverviewMapFormPtr)^.F18C).Refresh;
 end;
 
 { ADDRESS: MAIN 0x000407dc }
@@ -572,10 +572,10 @@ type
 var
   Src, Dest: Word;
 begin
-  TImage(PState0A55(MAP.P6532)^.Ptr188).Left := A0;
-  TImage(PState0A55(MAP.P6532)^.Ptr188).Top := A1;
-  TImage(PState0A55(MAP.P6532)^.Ptr188).Width := A2;
-  TImage(PState0A55(MAP.P6532)^.Ptr188).Height := A3;
+  TImage(PState0A55(MAP.MainScreenFormPtr)^.Ptr188).Left := A0;
+  TImage(PState0A55(MAP.MainScreenFormPtr)^.Ptr188).Top := A1;
+  TImage(PState0A55(MAP.MainScreenFormPtr)^.Ptr188).Width := A2;
+  TImage(PState0A55(MAP.MainScreenFormPtr)^.Ptr188).Height := A3;
   Src := Graphics.TBitmap(PPointer0A55(@MAP.Pad5FE4[$36])^).Canvas.Handle;
   Dest := TImage(PState0A55(A4)^.Ptr188).Canvas.Handle;
   WinProcs.BitBlt(Dest, 0, 0, TImage(PState0A55(A4)^.Ptr188).Width,
@@ -649,10 +649,10 @@ begin
   Proc4_0C8B(@A1);
   A1.W1C0 := T;
   Proc4_0BF4(A1);
-  Proc23_1485(UEMAP2.POver23(MAP.G723A)^);
+  Proc23_1485(UEMAP2.POver23(MAP.OverviewMapFormPtr)^);
   Proc4_07DC(0, Diff, A1);
-  Proc23_1349(UEMAP2.POver23(MAP.G723A)^);
-  TControl(@Byte(PObj18C(MAP.G723A)^.F18C^)).Refresh;
+  Proc23_1349(UEMAP2.POver23(MAP.OverviewMapFormPtr)^);
+  TControl(@Byte(PObj18C(MAP.OverviewMapFormPtr)^.F18C^)).Refresh;
 end;
 
 procedure Proc4_0D92;
@@ -678,7 +678,7 @@ begin
       UnrecoveredState[$18] := 1;
       NSScrollbild.Refresh;
       Proc4_0CF7(-1, PState0D92(Self)^);
-      THauptschirm(MAP.P6532).AnimationsTimer.Tag := 1;
+      THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Tag := 1;
     end
     else if NSScrollbild.Height - 16 <= Y then
     begin
@@ -688,17 +688,17 @@ begin
       UnrecoveredState[$19] := 1;
       NSScrollbild.Refresh;
       Proc4_0CF7(1, PState0D92(Self)^);
-      THauptschirm(MAP.P6532).AnimationsTimer.Tag := 4;
+      THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Tag := 4;
     end
     else if LongInt(Y) < Proc4_0B38(PState0D92(Self)^) then
     begin
       Proc4_0CF7(-16, PState0D92(Self)^);
-      THauptschirm(MAP.P6532).AnimationsTimer.Tag := 2;
+      THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Tag := 2;
     end
     else if LongInt(Y) > Proc4_0B38(PState0D92(Self)^) + 15 then
     begin
       Proc4_0CF7(16, PState0D92(Self)^);
-      THauptschirm(MAP.P6532).AnimationsTimer.Tag := 3;
+      THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Tag := 3;
     end
     else
     begin
@@ -784,7 +784,7 @@ begin
     NSScrollbild.Refresh;
   end;
   UnrecoveredState[$15] := 0;
-  THauptschirm(MAP.P6532).AnimationsTimer.Tag := 0;
+  THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Tag := 0;
 end;
 
 { ADDRESS: MAIN 0x000411dd }
@@ -795,10 +795,10 @@ type
 var
   Src, Dest: Word;
 begin
-  TImage(PState11DD(MAP.P6532)^.Ptr18C).Left := A0;
-  TImage(PState11DD(MAP.P6532)^.Ptr18C).Top := A1;
-  TImage(PState11DD(MAP.P6532)^.Ptr18C).Width := A2;
-  TImage(PState11DD(MAP.P6532)^.Ptr18C).Height := A3;
+  TImage(PState11DD(MAP.MainScreenFormPtr)^.Ptr18C).Left := A0;
+  TImage(PState11DD(MAP.MainScreenFormPtr)^.Ptr18C).Top := A1;
+  TImage(PState11DD(MAP.MainScreenFormPtr)^.Ptr18C).Width := A2;
+  TImage(PState11DD(MAP.MainScreenFormPtr)^.Ptr18C).Height := A3;
   Src := Graphics.TBitmap(PPointer11DD(@MAP.Pad5FE4[$3A])^).Canvas.Handle;
   Dest := TImage(PState11DD(A4)^.Ptr18C).Canvas.Handle;
   WinProcs.BitBlt(Dest, 0, 0, TImage(PState11DD(A4)^.Ptr18C).Width,
@@ -872,10 +872,10 @@ begin
   Proc4_1413(@A1);
   A1.W1C6 := T;
   Proc4_137C(A1);
-  Proc23_1485(UEMAP2.POver23(MAP.G723A)^);
+  Proc23_1485(UEMAP2.POver23(MAP.OverviewMapFormPtr)^);
   Proc4_07DC(Diff, 0, A1);
-  Proc23_1349(UEMAP2.POver23(MAP.G723A)^);
-  TControl(@Byte(PObj18C(MAP.G723A)^.F18C^)).Refresh;
+  Proc23_1349(UEMAP2.POver23(MAP.OverviewMapFormPtr)^);
+  TControl(@Byte(PObj18C(MAP.OverviewMapFormPtr)^.F18C^)).Refresh;
 end;
 
 procedure Proc4_151A;
@@ -900,7 +900,7 @@ begin
       UnrecoveredState[$16] := 1;
       WOScrollbild.Refresh;
       Proc4_147F(-1, PState151A(Self)^);
-      THauptschirm(MAP.P6532).AnimationsTimer.Tag := 5;
+      THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Tag := 5;
     end
     else if WOScrollbild.Width - 16 <= X then
     begin
@@ -910,17 +910,17 @@ begin
       UnrecoveredState[$17] := 1;
       WOScrollbild.Refresh;
       Proc4_147F(1, PState151A(Self)^);
-      THauptschirm(MAP.P6532).AnimationsTimer.Tag := 8;
+      THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Tag := 8;
     end
     else if LongInt(X) < Proc4_12C0(PState151A(Self)^) then
     begin
       Proc4_147F(-18, PState151A(Self)^);
-      THauptschirm(MAP.P6532).AnimationsTimer.Tag := 6;
+      THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Tag := 6;
     end
     else if LongInt(X) > Proc4_12C0(PState151A(Self)^) + 15 then
     begin
       Proc4_147F(18, PState151A(Self)^);
-      THauptschirm(MAP.P6532).AnimationsTimer.Tag := 7;
+      THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Tag := 7;
     end
     else
     begin
@@ -1007,7 +1007,7 @@ begin
     WOScrollbild.Refresh;
   end;
   UnrecoveredState[$14] := 0;
-  THauptschirm(MAP.P6532).AnimationsTimer.Tag := 0;
+  THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Tag := 0;
 end;
 
 procedure Proc4_1946;
@@ -1058,7 +1058,7 @@ begin
   if Shift = [ssLeft] then
   begin
     SABOTAGE.Proc5_3DD0;
-    case MAP.W6056 of
+    case MAP.ActiveMapToolMode of
       $10: Proc16_3195;
       $16: begin
         MAP.Pad645A[$5E] := 0;
@@ -1068,7 +1068,7 @@ begin
   end
   else if Shift = [ssLeft, ssDouble] then
   begin
-    case MAP.W6056 of
+    case MAP.ActiveMapToolMode of
       $16: begin
         MAP.Pad645A[$5E] := 1;
         Proc4_04BC(@PState1984(Self)^);
@@ -1077,14 +1077,16 @@ begin
   end
   else if Shift = [ssRight] then
   begin
-    PInteger1984(@UnrecoveredState[$1A])^ := TControl(MAP.P6532).Left + Hauptbild.Left + Hauptbild.Width div 2;
-    PInteger1984(@UnrecoveredState[$1C])^ := TControl(MAP.P6532).Top + Hauptbild.Top + Hauptbild.Height div 2;
+    PInteger1984(@UnrecoveredState[$1A])^ := TControl(MAP.MainScreenFormPtr).Left + Hauptbild.Left +
+      Hauptbild.Width div 2;
+    PInteger1984(@UnrecoveredState[$1C])^ := TControl(MAP.MainScreenFormPtr).Top + Hauptbild.Top +
+      Hauptbild.Height div 2;
     WinProcs.GetCursorPos(Cursor);
-    UEMAP2.Proc23_1485(UEMAP2.POver23(MAP.G723A)^);
+    UEMAP2.Proc23_1485(UEMAP2.POver23(MAP.OverviewMapFormPtr)^);
     Proc4_07DC((-PInteger1984(@UnrecoveredState[$1A])^ + Cursor.X) div 32,
       (-PInteger1984(@UnrecoveredState[$1C])^ + Cursor.Y) div 18, PState1984(Self)^);
-    UEMAP2.Proc23_1349(UEMAP2.POver23(MAP.G723A)^);
-    TControl(PObj18C(MAP.G723A)^.F18C).Refresh;
+    UEMAP2.Proc23_1349(UEMAP2.POver23(MAP.OverviewMapFormPtr)^);
+    TControl(PObj18C(MAP.OverviewMapFormPtr)^.F18C).Refresh;
     Proc4_05A7(PState1984(Self)^);
   end
   else Hauptbild.Cursor := 0;
@@ -1128,7 +1130,7 @@ begin
   else
     PState1B31(Self)^.B407 := 1;
   Hauptbild.Cursor := 0;
-  case MAP.W6056 of
+  case MAP.ActiveMapToolMode of
     $10: if Button = mbLeft then PlaceSelectedConstructionLine;
     $16: if MAP.Pad645A[$5E] = 0 then HideMainInfoBox(PState1B31(Self)^);
   end;
@@ -1147,9 +1149,9 @@ type
 begin
   PState1B8E(Self)^.B1DA := Byte(ssDouble in Shift);
   WinProcs.GetCursorPos(PPoint1B8E(@MAP.P6046)^);
-  PPoint1B8E(@MAP.P6046)^.X := PPoint1B8E(@MAP.P6046)^.X - TControl(MAP.P6532).Left;
-  PPoint1B8E(@MAP.P6046)^.Y := PPoint1B8E(@MAP.P6046)^.Y - TControl(MAP.P6532).Top;
-  TForm(MAP.P6532).ClientHeight := $10;
+  PPoint1B8E(@MAP.P6046)^.X := PPoint1B8E(@MAP.P6046)^.X - TControl(MAP.MainScreenFormPtr).Left;
+  PPoint1B8E(@MAP.P6046)^.Y := PPoint1B8E(@MAP.P6046)^.Y - TControl(MAP.MainScreenFormPtr).Top;
+  TForm(MAP.MainScreenFormPtr).ClientHeight := $10;
 end;
 
 procedure Proc4_1BD9;
@@ -1164,11 +1166,11 @@ begin
   if ssLeft in Shift then
   begin
     WinProcs.GetCursorPos(PPoint1BD9(@MAP.P6042)^);
-    TControl(MAP.P6532).Left := Integer(GFX.MinInt32(
-      LongInt(Integer(MAP.W54FC) - TControl(MAP.P6532).Width),
+    TControl(MAP.MainScreenFormPtr).Left := Integer(GFX.MinInt32(
+      LongInt(Integer(MAP.W54FC) - TControl(MAP.MainScreenFormPtr).Width),
       GFX.MaxInt32(0, LongInt(PPoint1BD9(@MAP.P6042)^.X - PPoint1BD9(@MAP.P6046)^.X))));
-    TControl(MAP.P6532).Top := Integer(GFX.MinInt32(
-      LongInt(Integer(MAP.W54FE) - TControl(MAP.P6532).Height),
+    TControl(MAP.MainScreenFormPtr).Top := Integer(GFX.MinInt32(
+      LongInt(Integer(MAP.W54FE) - TControl(MAP.MainScreenFormPtr).Height),
       GFX.MaxInt32(0, LongInt(PPoint1BD9(@MAP.P6042)^.Y - PPoint1BD9(@MAP.P6046)^.Y))));
   end;
 end;
@@ -1185,7 +1187,7 @@ type
   PHeight1C58 = ^Integer;
 begin
   if PState1C58(Self)^.B1DA = 0 then
-    TForm(MAP.P6532).ClientHeight := PHeight1C58(@Data1400[$17A])^;
+    TForm(MAP.MainScreenFormPtr).ClientHeight := PHeight1C58(@Data1400[$17A])^;
 end;
 
 {$F-}
@@ -1228,20 +1230,20 @@ begin
   TControl(A0).Width := PLayouts1CE9(@DATEN.Data1400[$172])^[0].Width;
   TControl(A0).Left := Integer(MAP.W54FC) div 2 - PLayouts1CE9(@DATEN.Data1400[$172])^[0].Width div 2;
   TControl(A0).Top := Integer(MAP.W54FE) div 2 - PLayouts1CE9(@DATEN.Data1400[$172])^[0].Height div 2;
-  Proc4_1C79(PMain1CE9(MAP.P6532)^.F17C, 2);
-  Proc4_1C79(PMain1CE9(MAP.P6532)^.F194, 4);
-  Proc4_1C79(PMain1CE9(MAP.P6532)^.F180, 5);
-  Proc4_1C79(PMain1CE9(MAP.P6532)^.F184, 6);
+  Proc4_1C79(PMain1CE9(MAP.MainScreenFormPtr)^.F17C, 2);
+  Proc4_1C79(PMain1CE9(MAP.MainScreenFormPtr)^.F194, 4);
+  Proc4_1C79(PMain1CE9(MAP.MainScreenFormPtr)^.F180, 5);
+  Proc4_1C79(PMain1CE9(MAP.MainScreenFormPtr)^.F184, 6);
   Proc4_0A55(PLayouts1CE9(@DATEN.Data1400[$172])^[7].Left,
     PLayouts1CE9(@DATEN.Data1400[$172])^[7].Top,
     PLayouts1CE9(@DATEN.Data1400[$172])^[7].Width,
     PLayouts1CE9(@DATEN.Data1400[$172])^[7].Height, @A0^);
-  Proc4_1C79(PMain1CE9(MAP.P6532)^.F198, 8);
+  Proc4_1C79(PMain1CE9(MAP.MainScreenFormPtr)^.F198, 8);
   Proc4_11DD(PLayouts1CE9(@DATEN.Data1400[$172])^[9].Left,
     PLayouts1CE9(@DATEN.Data1400[$172])^[9].Top,
     PLayouts1CE9(@DATEN.Data1400[$172])^[9].Width,
     PLayouts1CE9(@DATEN.Data1400[$172])^[9].Height, @A0^);
-  Proc4_1C79(PMain1CE9(MAP.P6532)^.F19C, 10);
+  Proc4_1C79(PMain1CE9(MAP.MainScreenFormPtr)^.F19C, 10);
 end;
 
 { ADDRESS: MAIN 0x00041df3 }
@@ -1275,7 +1277,7 @@ type
   PWidth1E4F = ^Integer;
   PPointer1E4F = ^Pointer;
 begin
-  GFX.DrawBitmapText(PView1E4F(MAP.P6532)^.Image, 1, 0, 1,
+  GFX.DrawBitmapText(PView1E4F(MAP.MainScreenFormPtr)^.Image, 1, 0, 1,
     PWidth1E4F(@Data1400[$18C])^, 1, 1, PText1E4F(PPointer1E4F(@MAP.Pad734E[0])^)^);
 end;
 
@@ -1343,10 +1345,10 @@ begin
   if DATEN.Pair0060[0] <> 0 then
   begin
     Found := False;
-    with PTimerMoney(MAP.G6F04)^ do
+    with PTimerMoney(MAP.FinanceMenuFormPtr)^ do
     begin
     if (TWinControl(@Prefix[0]).Focused or HintRoot.Window.Focused)
-        and TControl(@Prefix[0]).Enabled and (PTimerMoney(MAP.G6F04)^.Busy = 0) then
+        and TControl(@Prefix[0]).Enabled and (PTimerMoney(MAP.FinanceMenuFormPtr)^.Busy = 0) then
     begin
       WinProcs.GetCursorPos(Cursor);
       for I := 9 to 14 do
@@ -1365,10 +1367,10 @@ begin
         end;
     end;
     end;
-    with PTimerOverview(MAP.G723A)^ do
+    with PTimerOverview(MAP.OverviewMapFormPtr)^ do
     begin
     if (TWinControl(@Prefix[0]).Focused or HintRoot.Window.Focused)
-        and TControl(@Prefix[0]).Enabled and (PTimerOverview(MAP.G723A)^.Busy = 0) then
+        and TControl(@Prefix[0]).Enabled and (PTimerOverview(MAP.OverviewMapFormPtr)^.Busy = 0) then
     begin
       WinProcs.GetCursorPos(Cursor);
       for K := 16 to 20 do
@@ -1412,7 +1414,7 @@ begin
     Inc(PTimerState(Self)^.W1D8);
     case PTimerState(Self)^.W1D8 of
       1: DATEN.AdvanceTimedEvents;
-      2: SOUND.Proc20_117E;
+      2: SOUND.AdvanceSabotageAndBuildingEvents;
       3, 5: DATEN.UpdateRandomType12Tiles;
       4: ABRECHNE.Proc1_1B4B;
     end;
@@ -1431,8 +1433,8 @@ begin
   end;
   Inc(FrameTick);
   FrameTick := FrameTick mod 30;
-  SEG15.Proc15_0002(FrameTick);
-  case Word(THauptschirm(MAP.P6532).AnimationsTimer.Tag) of
+  SEG15.TriggerPhaseScheduledNodeEvents(FrameTick);
+  case Word(THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Tag) of
     0: ;
     1: Proc4_0CF7(-1, PTimerState(Self)^);
     2: Proc4_0CF7(-16, PTimerState(Self)^);
@@ -1445,42 +1447,43 @@ begin
   end;
   if DATEN.Pair0086[1] = 1 then
   begin
-    TControl(MAP.P6532).Left := LongInt(TControl(MAP.P6532).Left) + LongInt(Word(Random(7))) - 3;
-    TControl(MAP.P6532).Top := LongInt(TControl(MAP.P6532).Top) + LongInt(Word(Random(7))) - 3;
-    if PTimerState(Self)^.W1D6 = 1 then SOUND.Proc20_0D1C;
+    TControl(MAP.MainScreenFormPtr).Left := LongInt(TControl(MAP.MainScreenFormPtr).Left) +
+      LongInt(Word(Random(7))) - 3;
+    TControl(MAP.MainScreenFormPtr).Top := LongInt(TControl(MAP.MainScreenFormPtr).Top) + LongInt(Word(Random(7))) - 3;
+    if PTimerState(Self)^.W1D6 = 1 then SOUND.ApplyRandomTileDamageBatch;
   end;
-  if Byte(TControl(MAP.G6628).Visible) = 1 then MONITOR.Proc9_1B3E;
+  if Byte(TControl(MAP.MonitorFormPtr).Visible) = 1 then MONITOR.Proc9_1B3E;
   if DATEN.Data0000_004E[6] <> 0 then
   begin
     EREIGN.AdvanceEventActors;
     if DATEN.G0056 = 1 then
     begin
-      EREIGN.Proc18_2373;
+      EREIGN.SpawnWorldAndViewportActors;
       ANIM.CollectAndSortVisibleActors;
-      if ((Integer(MAP.W6056) <= 21) and (Integer(MAP.W6056) >= 8))
-          or (MAP.W6056 = 6) or (MAP.W6056 = 7) then EREIGN.Proc18_124F;
+      if ((Integer(MAP.ActiveMapToolMode) <= 21) and (Integer(MAP.ActiveMapToolMode) >= 8))
+          or (MAP.ActiveMapToolMode = 6) or (MAP.ActiveMapToolMode = 7) then EREIGN.UpdateMapToolPreview;
       ANIM.RenderSortedVisibleActors;
-      if ((Integer(MAP.W6056) <= 21) and (Integer(MAP.W6056) >= 8))
-          or (MAP.W6056 = 6) or (MAP.W6056 = 7) then EREIGN.RenderConstructionPreview;
-      THauptschirm(MAP.P6532).Hauptbild.Repaint;
-      if ((Integer(MAP.W6056) <= 21) and (Integer(MAP.W6056) >= 8))
-          or (MAP.W6056 = 6) or (MAP.W6056 = 7) then EREIGN.RestoreObjectBackgroundRects;
+      if ((Integer(MAP.ActiveMapToolMode) <= 21) and (Integer(MAP.ActiveMapToolMode) >= 8))
+          or (MAP.ActiveMapToolMode = 6) or (MAP.ActiveMapToolMode = 7) then EREIGN.RenderConstructionPreview;
+      THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Repaint;
+      if ((Integer(MAP.ActiveMapToolMode) <= 21) and (Integer(MAP.ActiveMapToolMode) >= 8))
+          or (MAP.ActiveMapToolMode = 6) or (MAP.ActiveMapToolMode = 7) then EREIGN.RestoreObjectBackgroundRects;
       EREIGN.RestoreSortedObjectBackgroundRects;
     end;
   end
-  else THauptschirm(MAP.P6532).Hauptbild.Repaint;
+  else THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Repaint;
 end;
 
 { ADDRESS: MAIN 0x000424a0 }
 procedure Proc4_24A0;
 begin
-  THauptschirm(MAP.P6532).AnimationsTimer.Enabled := False;
+  THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Enabled := False;
 end;
 
 { ADDRESS: MAIN 0x000424b7 }
 procedure Proc4_24B7;
 begin
-  THauptschirm(MAP.P6532).AnimationsTimer.Enabled := True;
+  THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Enabled := True;
 end;
 
 { ADDRESS: MAIN 0x00042501 }
@@ -1571,10 +1574,10 @@ type
   PInner2DAA = ^TInner2DAA;
 var Saved: Pointer;
 begin
-  Saved := PInner2DAA(POuter2DAA(MAP.P6456)^.F184)^.F0C;
-  PInner2DAA(POuter2DAA(MAP.P6456)^.F184)^.F0C := nil;
+  Saved := PInner2DAA(POuter2DAA(MAP.BackgroundFormPtr)^.F184)^.F0C;
+  PInner2DAA(POuter2DAA(MAP.BackgroundFormPtr)^.F184)^.F0C := nil;
   Application.ProcessMessages;
-  PInner2DAA(POuter2DAA(MAP.P6456)^.F184)^.F0C := Saved;
+  PInner2DAA(POuter2DAA(MAP.BackgroundFormPtr)^.F184)^.F0C := Saved;
   DARSTELL.RenderFullMapView;
 end;
 
@@ -1665,7 +1668,7 @@ var Reserved: Word;
 procedure Proc4_2D31(A0: Byte);
 begin
   DATEN.SetMapOrientation(Byte(A0));
-  KOMPASS.RefreshCompassModeSelection(INFOBOXU.TCompassStateView(MAP.G6620^));
+  KOMPASS.RefreshCompassModeSelection(INFOBOXU.TCompassStateView(MAP.CompassFormPtr^));
 end;
 {$F+}
 
@@ -1677,10 +1680,10 @@ type
 begin
   if Self.UnrecoveredState[$24F] = 0 then
   begin
-    UEMAP2.Proc23_1485(UEMAP2.POver23(MAP.G723A)^);
+    UEMAP2.Proc23_1485(UEMAP2.POver23(MAP.OverviewMapFormPtr)^);
     Proc4_07DC(A0, A1, PState2D4C(Self)^);
-    UEMAP2.Proc23_1349(UEMAP2.POver23(MAP.G723A)^);
-    TControl(PObj18C(MAP.G723A)^.F18C).Refresh;
+    UEMAP2.Proc23_1349(UEMAP2.POver23(MAP.OverviewMapFormPtr)^);
+    TControl(PObj18C(MAP.OverviewMapFormPtr)^.F18C).Refresh;
     Proc4_05A7(PState2D4C(Self)^);
   end;
 end;
@@ -1703,18 +1706,18 @@ type
 var Saved: Pointer;
 begin
   MAP.B5FBE := Byte(A0);
-  Saved := PInner2DAA(POuter2DAA(MAP.P6456)^.F184)^.F0C;
-  PInner2DAA(POuter2DAA(MAP.P6456)^.F184)^.F0C := nil;
+  Saved := PInner2DAA(POuter2DAA(MAP.BackgroundFormPtr)^.F184)^.F0C;
+  PInner2DAA(POuter2DAA(MAP.BackgroundFormPtr)^.F184)^.F0C := nil;
   Application.ProcessMessages;
-  PInner2DAA(POuter2DAA(MAP.P6456)^.F184)^.F0C := Saved;
+  PInner2DAA(POuter2DAA(MAP.BackgroundFormPtr)^.F184)^.F0C := Saved;
   DATEN.ToggleSelectedModeButton;
 end;
 {$F+}
 begin
   if (Shift = []) or (Shift = [ssShift]) then
     case Key of
-      $1B, $51: if PRec6612(MAP.P6612)^.B180 = 0 then
-        TForm(MAP.P6612).Show;
+      $1B, $51: if PRec6612(MAP.EndFormPtr)^.B180 = 0 then
+        TForm(MAP.EndFormPtr).Show;
       $31, $44: Proc4_2DAA(0);
       $32, $13, $50: Proc4_2DAA(1);
       $33, $4F: Proc4_2DAA(2);
@@ -1765,8 +1768,8 @@ begin
     if Key = $73 then
     begin
       Key := $FF;
-      if PRec6612(MAP.P6612)^.B180 = 0 then
-        TForm(MAP.P6612).Show;
+      if PRec6612(MAP.EndFormPtr)^.B180 = 0 then
+        TForm(MAP.EndFormPtr).Show;
     end;
   end
   else if Shift = [ssShift, ssAlt, ssCtrl] then

@@ -216,13 +216,14 @@ const
   FinanceCaptionWindowSizeCheck = 1 div Ord(SizeOf(TFinanceCaptionWindowView) = $692);
 begin
   DATEN.Pair0070[2] := Selected;
-  PFinanceCaptionWindowView(MAP.G6F04)^.Caption.Text :=
+  PFinanceCaptionWindowView(MAP.FinanceMenuFormPtr)^.Caption.Text :=
     GFX.FormatScaledInteger(ABRECHNE.Proc1_062C) + '_' +
     PFinanceValueLabels(GFX.PPtr6(@MAP.Pad734E)^)^[5];
-  PFinanceCaptionControlView(@PFinanceCaptionWindowView(MAP.G6F04)^.Caption)^.RestoreBackground(
-    PFinanceCaptionWindowView(MAP.G6F04)^.Image, PFinanceCaptionWindowView(MAP.G6F04)^.FinanceBackground);
-  PFinanceCaptionControlView(@PFinanceCaptionWindowView(MAP.G6F04)^.Caption)^.Draw(
-    PFinanceCaptionWindowView(MAP.G6F04)^.Image);
+  PFinanceCaptionControlView(@PFinanceCaptionWindowView(MAP.FinanceMenuFormPtr)^.Caption)^.RestoreBackground(
+    PFinanceCaptionWindowView(MAP.FinanceMenuFormPtr)^.Image,
+      PFinanceCaptionWindowView(MAP.FinanceMenuFormPtr)^.FinanceBackground);
+  PFinanceCaptionControlView(@PFinanceCaptionWindowView(MAP.FinanceMenuFormPtr)^.Caption)^.Draw(
+    PFinanceCaptionWindowView(MAP.FinanceMenuFormPtr)^.Image);
 end;
 
 { ADDRESS: MAIN 0x000e0294 }
@@ -314,7 +315,7 @@ begin
           Proc14_1100($17, PRec0DEA(Self)^);
           if HitTestFinanceItem(Word(X), Word(Y), $17, PRec0DEA(Self)^) <> 0 then
           begin
-            SEG15.Proc15_05C6(LongInt(Amount.Words), 1);
+            SEG15.TryTakeActorLoan(LongInt(Amount.Words), 1);
             RefreshFinanceAccountSummary(PFinanceWindowStateView(Self)^);
             Proc14_270F(PRec300(Self)^);
           end;
@@ -326,7 +327,7 @@ begin
           Proc14_1100($18, PRec0DEA(Self)^);
           if HitTestFinanceItem(Word(X), Word(Y), $18, PRec0DEA(Self)^) <> 0 then
           begin
-            SEG15.Proc15_061B(LongInt(Amount.Words), 1);
+            SEG15.TryRepayActorLoan(LongInt(Amount.Words), 1);
             RefreshFinanceAccountSummary(PFinanceWindowStateView(Self)^);
             Proc14_270F(PRec300(Self)^);
           end;
@@ -409,9 +410,9 @@ begin
   begin
     PRec300(Self)^.F205 := 6;
     WinProcs.GetCursorPos(PPoint(@PDrag14(Self)^.X0)^);
-    PDrag14(Self)^.X0 := PDrag14(Self)^.X0 - TControl(@GFX.PByte6(MAP.G6F04)^).Left;
-    PDrag14(Self)^.Y0 := PDrag14(Self)^.Y0 - TControl(@GFX.PByte6(MAP.G6F04)^).Top;
-    TControl(@GFX.PByte6(MAP.G6F04)^).Height := $10;
+    PDrag14(Self)^.X0 := PDrag14(Self)^.X0 - TControl(@GFX.PByte6(MAP.FinanceMenuFormPtr)^).Left;
+    PDrag14(Self)^.Y0 := PDrag14(Self)^.Y0 - TControl(@GFX.PByte6(MAP.FinanceMenuFormPtr)^).Top;
+    TControl(@GFX.PByte6(MAP.FinanceMenuFormPtr)^).Height := $10;
     UnrecoveredState[$50E] := Ord(ssDouble in Shift);
   end;
 end;
@@ -446,10 +447,10 @@ begin
     UeberschriftImage.Refresh;
     SOUND.PlaySoundEffect($A);
     if HitTestFinanceItem(Word(X), Word(Y), 5, PRec0DEA(Self)^) <> 0 then
-      Proc14_2BB4(@GFX.PByte6(MAP.G6F04)^);
+      Proc14_2BB4(@GFX.PByte6(MAP.FinanceMenuFormPtr)^);
   end;
   if (PRec300(Self)^.F205 = 6) and (UnrecoveredState[$50E] = 0) then
-    TControl(@GFX.PByte6(MAP.G6F04)^).Height :=
+    TControl(@GFX.PByte6(MAP.FinanceMenuFormPtr)^).Height :=
       PRec0DEA(Self)^.Items^[0].Bottom + 1;
   PRec300(Self)^.F205 := 0;
 end;
@@ -498,7 +499,7 @@ begin
       MenuImage.Refresh;
       SOUND.PlaySoundEffect($A);
       if HitTestFinanceItem(Word(X), Word(Y), $F, PRec0DEA(Self)^) <> 0 then
-        Proc14_2BB4(@GFX.PByte6(MAP.G6F04)^);
+        Proc14_2BB4(@GFX.PByte6(MAP.FinanceMenuFormPtr)^);
     end;
     PRec300(Self)^.F205 := 0;
   end;
@@ -934,7 +935,7 @@ begin
   begin
     for I := 1 to DATEN.Data1400[$79] do
     begin
-      Rows[(First + Count) mod 120, I] := SEG15.Proc15_0191(I) - SEG15.Proc15_057A(I);
+      Rows[(First + Count) mod 120, I] := SEG15.GetActorBalance(I) - SEG15.GetActorLoanBalance(I);
       MaxValue := GFX.MaxInt32(Rows[(First + Count) mod 120, I], MaxValue);
       MinValue := GFX.MinInt32(Rows[(First + Count) mod 120, I], MinValue);
       MaxValue := GFX.MaxInt32(-MinValue, MaxValue);
@@ -960,7 +961,7 @@ begin
   begin
     for I := 1 to DATEN.Data1400[$79] do
     begin
-      Rows[(First + Count) mod 120, I] := SEG15.Proc15_014C(I);
+      Rows[(First + Count) mod 120, I] := SEG15.GetActorClassZeroCount(I);
       MaxValue := ((GFX.MaxInt32(Rows[(First + Count) mod 120, I], MaxValue) + 1) div 2) * 2;
     end;
     if Count < 120 then Inc(Count)
@@ -1110,9 +1111,9 @@ end;
 { ADDRESS: MAIN 0x000e2ab8 }
 procedure RefreshFinanceAccountSummary(var Window: TFinanceWindowStateView);
 begin
-  Window.AccountValues[$6C] := SEG15.Proc15_0191(1);
-  Window.AccountValues[$6D] := -SEG15.Proc15_057A(1);
-  Window.AccountValues[$6E] := SEG15.Proc15_0191(1) - SEG15.Proc15_057A(1);
+  Window.AccountValues[$6C] := SEG15.GetActorBalance(1);
+  Window.AccountValues[$6D] := -SEG15.GetActorLoanBalance(1);
+  Window.AccountValues[$6E] := SEG15.GetActorBalance(1) - SEG15.GetActorLoanBalance(1);
 end;
 
 { ADDRESS: MAIN 0x000e2b11 }
@@ -1126,7 +1127,7 @@ end;
 { ADDRESS: MAIN 0x000e2b3a }
 procedure Proc14_2B3A(var P: TRec300);
 begin
-  INFOBOXU.HideInfoBox(@GFX.PByte6(MAP.P65FC)^);
+  INFOBOXU.HideInfoBox(@GFX.PByte6(MAP.InfoBoxFormPtr)^);
   TControl(@P).Enabled := True;
   P.Pad3[8] := MAP.B5FBE;
   P.F205 := $11;
@@ -1144,7 +1145,7 @@ begin
   SOUND.PlaySoundEffect($E);
   DATEN.DeactivateModeButton(4);
   TControl(P).Height := 0;
-  TControl(MAP.P6532).BringToFront;
+  TControl(MAP.MainScreenFormPtr).BringToFront;
 end;
 
 { ADDRESS: MAIN 0x000e2bfa }
@@ -1237,9 +1238,9 @@ begin
     end;
   LoadFinanceWindowData(PRec0DEA(@Window)^);
   for AccountIndex := 82 to 107 do Finance.AccountValues[AccountIndex] := 0;
-  Finance.AccountValues[108] := SEG15.Proc15_0191(1);
-  Finance.AccountValues[109] := -SEG15.Proc15_057A(1);
-  Finance.AccountValues[110] := SEG15.Proc15_0191(1) - SEG15.Proc15_057A(1);
+  Finance.AccountValues[108] := SEG15.GetActorBalance(1);
+  Finance.AccountValues[109] := -SEG15.GetActorLoanBalance(1);
+  Finance.AccountValues[110] := SEG15.GetActorBalance(1) - SEG15.GetActorLoanBalance(1);
   Finance.Bitmaps[0] := Graphics.TBitmap.Create;
   Finance.Bitmaps[1] := Graphics.TBitmap.Create;
   Finance.Bitmaps[2] := Graphics.TBitmap.Create;
@@ -1336,7 +1337,7 @@ begin
   if (Shift = []) or (Shift = [ssShift]) then
     case Key of
       $D, $1B: Proc14_2BB4(@PRec300(Self)^);
-      $20: TControl(MAP.P6532).BringToFront;
+      $20: TControl(MAP.MainScreenFormPtr).BringToFront;
       $25: Proc14_20E7(FinanceModeTables.PreviousMode[ShortInt(PRec300(Self)^.F188)], PRec300(Self)^);
       $27: Proc14_20E7(FinanceModeTables.NextMode[ShortInt(PRec300(Self)^.F188)], PRec300(Self)^);
       $31: if PRec300(Self)^.F188 <> 0 then
@@ -1352,7 +1353,7 @@ begin
       $36: if PRec300(Self)^.F188 <> 5 then
         Proc14_20E7(5, PRec300(Self)^);
     else
-      SCHIRM.THauptschirm(@GFX.PByte6(MAP.P6532)^).FormKeyDown(Sender, Key, Shift);
+      SCHIRM.THauptschirm(@GFX.PByte6(MAP.MainScreenFormPtr)^).FormKeyDown(Sender, Key, Shift);
     end
   else if Shift = [ssAlt] then
     if Key = $73 then

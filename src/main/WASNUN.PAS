@@ -106,10 +106,10 @@ var
   Saved: LongInt;
 begin
   Proc8_37D8(PRec8(A1)^.F182, A0, PRec8(A1)^);
-  Saved := BACKGROU.THintergrund(MAP.P6456).Timer1.Tag;
-  BACKGROU.THintergrund(MAP.P6456).Timer1.Tag := 0;
+  Saved := BACKGROU.THintergrund(MAP.BackgroundFormPtr).Timer1.Tag;
+  BACKGROU.THintergrund(MAP.BackgroundFormPtr).Timer1.Tag := 0;
   Application.ProcessMessages;
-  BACKGROU.THintergrund(MAP.P6456).Timer1.Tag := Saved;
+  BACKGROU.THintergrund(MAP.BackgroundFormPtr).Timer1.Tag := Saved;
 end;
 
 { ADDRESS: MAIN 0x000837d8 }

@@ -391,7 +391,7 @@ def _linked_symbols():
             ('ABRECHNE', ('Proc1_1848', 'Proc1_19EA', 'Proc1_1A52', 'Proc1_1A81', 'Proc1_1AEA',
                          'DispatchAccountingTick', 'AdvancePlacementCountdowns',
                          'RunAccountingPhase', 'RunAnnualAccountingRollover', 'CheckScenarioOutcome')),
-            ('SEG15', ('Proc15_1B5E', 'Proc15_2178', 'Proc15_267E')),
+            ('SEG15', ('InitializeConstructionFootprint', 'RefreshRegionNodeStatesAroundLine', 'ClearStoredNodeAuxiliaryTiles')),
             ('DARSTELL', ('RotateTileFrameIndex', 'RenderMapColumns')),
             ('UBERMENU', ('DrawMenuModeHeader', 'TMenuScrollBar.Activate', 'TMenuPurchaseButton.Activate',
                       'TMenuLocateButton.Activate', 'TMenuDecreaseButton.Activate',
@@ -440,7 +440,7 @@ def _linked_symbols():
                          'THighScoreCategory5Toggle.Activate',
                          'THighScoreCategory6Toggle.Activate',
                          'THighScoreCategory0Toggle.Activate')),
-            ('EREIGN', ('Proc18_2C1F',)),
+            ('EREIGN', ('MatchesActorEventSite',)),
             ('SCHLUSS', ('RebuildRegionChildLists', 'ReadFirstRegionChildren', 'ReadSecondRegionChildren', 'WriteFirstRegionChildren', 'WriteSecondRegionChildren', 'ReadPlacementNodes', 'WritePlacementNodes', 'ReadRegionNodes', 'WriteRegionNodes', 'SkipEndingTextLines', 'TEndingResumeButton.Activate', 'TEndingScoresButton.Activate', 'TEndingReplayButton.Activate', 'TEndingStartMenuButton.Activate', 'TEndingCloseButton.Activate')),
             ('BAUEN', ('ComputeRandomizedBidBudget', 'ComputeActorAuctionBidLimit', 'MatchesBuildingChoiceRule', 'TryOffsetBuildCoordinate',
                        'TrySelectActorBuildCategory', 'ChooseActorBuildCategory', 'QueueBuildRouteStartsAroundFootprint', 'TryActorConstruction',
@@ -564,26 +564,26 @@ _LINKED_DATA = {
     0x6338: ('NewsVolume', 0), 0x633A: ('NewsVolume', 2),
     **{0x6EF2 + offset: ('Pad1751', 8 + offset) for offset in range(7)},
     0x6EFA: ('Pad1751', 16),
-    0x6ED0: ('G6ED0', 0),
+    0x6ED0: ('LoadGameFormPtr', 0),
     0x6F08: ('W6F08', 0), 0x6F0A: ('W6F0A', 0),
     0x6514: ('Pad64F6', 0x1E),
     **{0x70A2 + offset: ('Pad7080', 0x22 + offset) for offset in range(0, 32, 2)},
     **{base + offset: (name, offset) for base, name in (
-        (0x70C6, 'G70C6'), (0x70CA, 'G70CA'), (0x70CE, 'G70CE'), (0x70D2, 'G70D2'),
-        (0x70D6, 'G70D6'), (0x70DA, 'G70DA'), (0x70DE, 'G70DE'),
-        (0x70EE, 'G70EE')) for offset in (0, 2)},
+        (0x70C6, 'AIBuildStateTablePtr'), (0x70CA, 'AITaskStateTablePtr'), (0x70CE, 'AIChosenCategoryTablePtr'), (0x70D2, 'G70D2'),
+        (0x70D6, 'G70D6'), (0x70DA, 'AIChosenBuildingTablePtr'), (0x70DE, 'AIBuildStepStateTablePtr'),
+        (0x70EE, 'AIBuildingRulesTablePtr')) for offset in (0, 2)},
     **{0x70E2 + offset: ('Pad70E2', offset) for offset in range(0, 12, 2)},
     0x66CA: ('Pad66CA', 0),
     0x1341: ('ClassCategories', 1), 0x1322: ('SelectedMapFileName', 0),
-    0x70A2: ('Pad7080', 0x22), 0x70CE: ('G70CE', 0), 0x70D2: ('G70D2', 0),
-    0x5528: ('HalfMap', 0), 0x552C: ('W552C', 0),
+    0x70A2: ('Pad7080', 0x22), 0x70CE: ('AIChosenCategoryTablePtr', 0), 0x70D2: ('G70D2', 0),
+    0x5528: ('TileRegionIdHalfMap', 0), 0x552C: ('W552C', 0),
     0x008E: ('G008E', 0), 0x0090: ('G0090', 0),
     **{0x71F2 + 4 * index: ('G71F2', 4 * index) for index in range(11)},
     **{0x3CF4 + offset: ('G3CF4', offset) for offset in (0, 2, 4, 6, 96, 98, 100, 102)},
-    0x5518: ('G5518', 0), 0x5524: ('CoarseMapValues', 0),
+    0x5518: ('TileRatingMap', 0), 0x5524: ('CoarseMapValues', 0),
     0x1202: ('G1202', 0), 0x1226: ('G1226', 0),
     0x1228: ('G1226', 2), 0x122A: ('G1226', 4),
-    0x5500: ('Map0', 0), 0x64BA: ('W64BA', 0), 0x64BC: ('W64BC', 0),
+    0x5500: ('TerrainHeightMap', 0), 0x64BA: ('W64BA', 0), 0x64BC: ('W64BC', 0),
     0x64E2: ('L64E2', 0), 0x64E4: ('L64E2', 2),
     0x64E6: ('L64E6', 0), 0x64E8: ('L64E6', 2),
     0x64F2: ('L64F2', 0), 0x64F4: ('L64F2', 2),
@@ -608,31 +608,31 @@ _LINKED_DATA = {
     0x6666: ('G6666', 0), 0x6668: ('G6666', 2),
     0x666C: ('G666C', 0), 0x666E: ('G666C', 2),
     0x007C: ('Pred7c', 0),
-    0x64BE: ('Pad64BE', 0), 0x6330: ('P6330', 0), 0x6332: ('P6330', 2),
-    0x6456: ('P6456', 0), 0x6516: ('P6516', 0), 0x65D6: ('GameCalendar', 0),
-    0x6620: ('G6620', 0), 0x653A: ('G653A', 0), 0x653C: ('G653A', 2),
-    0x6628: ('G6628', 0), 0x662D: ('B662D', 0), 0x662E: ('B662E', 0),
+    0x64BE: ('Pad64BE', 0), 0x6330: ('MidiVolumeBits', 0), 0x6332: ('MidiVolumeBits', 2),
+    0x6456: ('BackgroundFormPtr', 0), 0x6516: ('BuildMenuFormPtr', 0), 0x65D6: ('GameCalendar', 0),
+    0x6620: ('CompassFormPtr', 0), 0x653A: ('G653A', 0), 0x653C: ('G653A', 2),
+    0x6628: ('MonitorFormPtr', 0), 0x662D: ('B662D', 0), 0x662E: ('B662E', 0),
     0x6630: ('G6630', 0), 0x6638: ('W6638', 0), 0x6664: ('W6664', 0),
     0x6676: ('W6676', 0), 0x6678: ('W6678', 0),
     0x667C: ('B667C', 0), 0x667D: ('B667D', 0),
-    0x6056: ('W6056', 0), 0x7342: ('TileAnchorB', 252),
+    0x6056: ('ActiveMapToolMode', 0), 0x7342: ('TileAnchorB', 252),
     0x663A: ('G663A', 0), 0x663E: ('G663E', 0),
-    0x6058: ('Pad6058', 0), 0x736A: ('G736A', 0), 0x7362: ('G7362', 0),
+    0x6058: ('Pad6058', 0), 0x736A: ('BuildingLongNamesPtr', 0), 0x7362: ('BuildingCategoryNamesPtr', 0),
     0x54E2: ('Pad54DC', 6), 0x54E6: ('Tbl54E6', 0),
     0x54EA: ('Pad54EA', 0), 0x54EE: ('Pad54EA', 4), 0x54F6: ('Pad54F6', 0),
-    0x5FC0: ('W5FC0', 0), 0x5FC2: ('W5FC2', 0), 0x5FE2: ('W5FE2', 0),
+    0x5FC0: ('W5FC0', 0), 0x5FC2: ('W5FC2', 0), 0x5FE2: ('MainMapCanvasHandle', 0),
     0x6076: ('W6076', 0), 0x6080: ('B6080', 0), 0x6081: ('B6081', 0),
     0x6084: ('W6084', 0), 0x6FEA: ('G6FEA', 0),
     0x6FFA: ('W6FFA', 0), 0x6FFC: ('W6FFC', 0),
     **{address: ('Pad7004', address - 0x7004) for address in range(0x7004, 0x7040, 2)},
     0x00AC: ('Pair00A4', 8), 0x54DE: ('Pad54DC', 2),
-    0x5530: ('W5530', 0), 0x5532: ('W5532', 0), 0x5534: ('W5534', 0),
+    0x5530: ('ViewportOriginX', 0), 0x5532: ('ViewportOriginY', 0), 0x5534: ('ViewportParityBias', 0),
     0x5FCE: ('W5FCE', 0), 0x667E: ('G667E', 0), 0x668A: ('G668A', 0),
     0x668E: ('G668E', 0), 0x6692: ('G6692', 0), 0x6696: ('G6696', 0),
     0x669A: ('G669A', 0), 0x669E: ('G669E', 0),
     0x0072: ('Pair0070', 2),
-    0x5514: ('G5514', 0), 0x723A: ('G723A', 0),
-    0x6F04: ('G6F04', 0),
+    0x5514: ('TileOwnerIdMap', 0), 0x723A: ('OverviewMapFormPtr', 0),
+    0x6F04: ('FinanceMenuFormPtr', 0),
     0x7050: ('G7050', 0), 0x7052: ('G7052', 0), 0x7054: ('G7054', 0),
     0x705A: ('G705A', 0), 0x705C: ('G705C', 0),
     0x7056: ('G7056', 0), 0x7058: ('G7058', 0),
@@ -657,16 +657,16 @@ _LINKED_DATA = {
     0x6F10: ('W6F10', 0), 0x6F12: ('W6F12', 0),
     0x6F14: ('W6F14', 0), 0x6F16: ('W6F16', 0),
     0x6F18: ('W6F18', 0), 0x6F1A: ('W6F1A', 0), 0x6F1C: ('W6F1C', 0),
-    0x7366: ('G7366', 0), 0x736E: ('G736E', 0),
+    0x7366: ('BuildingShortNamesPtr', 0), 0x736E: ('G736E', 0),
     0x337C: ('Data3200', 0x17C),
     0x3C2E: ('Data3C00', 0x2E), 0x3C30: ('Data3C00', 0x30),
     0x6F2C: ('Pad6F30', -4), 0x6F2E: ('Pad6F30', -2),
     0x6F30: ('Pad6F30', 0), 0x6F32: ('Pad6F30', 2),
     0x6FBA: ('MenuTextTablePointer', 0), 0x6FBC: ('MenuTextTablePointer', 2), 0x7352: ('Pad734E', 4),
     0x54F2: ('Sel10Board', 0),
-    0x5504: ('MapTileA', 0), 0x5508: ('MapTileMid', 0), 0x5510: ('G5510', 0),
+    0x5504: ('TerrainBaseKindMap', 0), 0x5508: ('StructureTileKindMap', 0), 0x5510: ('TileVisualVariantMap', 0),
     0x6536: ('Pad6536', 0), 0x6548: ('Pad653E', 0xA),
-    0x65BC: ('G65BC', 0), 0x550C: ('MapTileC', 0),
+    0x65BC: ('G65BC', 0), 0x550C: ('TerrainSlopeKindMap', 0),
     0x734E: ('Pad734E', 0),
     0x65E8: ('Pad65E8', 0), 0x65F8: ('Pad65E8', 16),
     0x65F0: ('Pad65E8', 8),
@@ -675,15 +675,15 @@ _LINKED_DATA = {
     0x1479: ('Data1400', 0x79), 0x1458: ('Data1400', 0x58),
     0x65DA: ('FontGlyphColumns', 0), 0x65DE: ('FontGlyphAdvances', 0),
     0x65E2: ('FontBitmap', 0), 0x65E6: ('FontCanvasHandle', 0),
-    0x6FF4: ('HighMark17', 0), 0x6FD6: ('Slots', 0), 0x551C: ('MapTile1', 0),
+    0x6FF4: ('HighMark17', 0), 0x6FD6: ('Slots', 0), 0x551C: ('PrimaryActorTileStateMap', 0),
     0x0061: ('Pair0060', 1), 0x0062: ('Pair0060', 2),
     0x6340: ('Pad633C', 4), 0x6342: ('Pad633C', 6),
     0x3DCE: ('W3DCE', 0),
     0x14C5: ('Data1400', 0xC5), 0x14D1: ('Data1400', 0xD1),
-    0x5FBE: ('B5FBE', 0), 0x6334: ('P6334', 0), 0x6336: ('P6334', 2),
-    0x651A: ('Pad651A', 0), 0x6532: ('P6532', 0), 0x662C: ('B662C', 0),
+    0x5FBE: ('B5FBE', 0), 0x6334: ('WaveEffectsVolume', 0), 0x6336: ('WaveEffectsVolume', 2),
+    0x651A: ('Pad651A', 0), 0x6532: ('MainScreenFormPtr', 0), 0x662C: ('B662C', 0),
     0x723C: ('SwapP22A', -2),
-    0x551E: ('MapTile1', 2), 0x5520: ('MapTile2', 0), 0x5522: ('MapTile2', 2),
+    0x551E: ('PrimaryActorTileStateMap', 2), 0x5520: ('SecondaryActorTileStateMap', 0), 0x5522: ('SecondaryActorTileStateMap', 2),
     0x6FC6: ('G6FC6', 0), 0x6FC8: ('G6FC6', 2), 0x6FD8: ('Slots', 2),
     0x6FE6: ('G6FE6', 0), 0x6FE8: ('Pad6FE8', 0),
     0x6FDA: ('Table', 0), 0x6FDC: ('Table', 2),
@@ -691,8 +691,8 @@ _LINKED_DATA = {
     0x6FE2: ('G6FE2', 0), 0x6FE4: ('G6FE2', 2), 0x6FEC: ('G6FEA', 2),
     0x6FEE: ('G6FEE', 0), 0x6FF0: ('G6FF0', 0),
     0x7000: ('SortSlots17', 0), 0x7002: ('SortSlots17', 2),
-    0x6600: ('Pad6600', 0), 0x65FC: ('P65FC', 0), 0x6EE0: ('G6EE0', 0),
-    0x6EE8: ('G6EE8', 0), 0x6EE2: ('G6EE0', 2),
+    0x6600: ('Pad6600', 0), 0x65FC: ('InfoBoxFormPtr', 0), 0x6EE0: ('HighscoreFormPtr', 0),
+    0x6EE8: ('G6EE8', 0), 0x6EE2: ('HighscoreFormPtr', 2),
     0x65D8: ('GameCalendar', 2), 0x6EE4: ('Pad174C', 0), 0x6EE6: ('Pad174C', 2),
     0x6EEA: ('Pad1751', 0), 0x6EEC: ('Pad1751', 2), 0x6EEE: ('Pad1751', 4),
     0x602A: ('G602A', 0), 0x602E: ('G602E', 0),
@@ -702,7 +702,7 @@ _LINKED_DATA = {
         0x6002, 0x600E, 0x6016, 0x601A, 0x601E, 0x6022, 0x6026)},
     0x6FFE: ('SortCount17', 0),
     0x6FCC: ('W6FCC', 0), 0x7040: ('W7040', 0), 0x7042: ('W7042', 0),
-    0x605A: ('W605A', 0), 0x605C: ('W605C', 0),
+    0x605A: ('HoveredTileX', 0), 0x605C: ('HoveredTileY', 0),
     0x728E: ('TileAnchorB', 72), 0x7290: ('TileAnchorB', 74),
     0x733A: ('TileAnchorB', 244), 0x733C: ('TileAnchorB', 246),
     0x733E: ('TileAnchorB', 248), 0x7340: ('TileAnchorB', 250),
@@ -2027,7 +2027,7 @@ class NativeRecoveryTest(unittest.TestCase):
         import decompile
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, _ = _linked_symbols()
-        owner, start = symbols['Proc20_0346']
+        owner, start = symbols['ReplaceActorOwnershipGridValue']
         reference = native.segments[20].at(0x0346, 132)
         actual = rebuilt.segments[owner].at(start, len(reference))
         instructions = list(decompile.engine().disasm(reference, 0))
@@ -2074,7 +2074,7 @@ class NativeRecoveryTest(unittest.TestCase):
         from rebrew.metadata.functions import load_metadata
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, _ = _linked_symbols()
-        owner, entry = symbols['Proc20_074D']
+        owner, entry = symbols['BeginKind43To45AreaEffect']
         reference = native.segments[20].at(0x074D, 456)
         actual = rebuilt.segments[owner].at(entry, len(reference))
         instructions = list(decompile.engine().disasm(reference, 0))
@@ -2106,7 +2106,7 @@ class NativeRecoveryTest(unittest.TestCase):
         from rebrew.metadata.functions import load_metadata
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, _ = _linked_symbols()
-        owner, entry = symbols['SOUND.Proc20_03CA']
+        owner, entry = symbols['SOUND.SetBuildingFootprintOwner']
         reference = native.segments[20].at(0x03CA, 695)
         actual = rebuilt.segments[owner].at(entry, len(reference))
         instructions = list(decompile.engine().disasm(reference, 0))
@@ -2206,7 +2206,7 @@ class NativeRecoveryTest(unittest.TestCase):
                         if (owner, entry + ins.address) in calls
                         and calls[owner, entry + ins.address] in expected]
         self.assertEqual(constructors, expected)
-        self.assertEqual(symbols['Map0'], (data_segment, 0x5500))
+        self.assertEqual(symbols['TerrainHeightMap'], (data_segment, 0x5500))
         # Native end-screen slot08 retains the display and its initializer.
         calls = decompile.internal_call_address_targets(rebuilt)
         for caller, callee in (('SCHLUSS.TEndingScoresButton.Activate', 'HIGHSCOR.Proc8_2579'),
@@ -2226,7 +2226,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(owner, data.index)
         for name, address in (('CalendarStateVMT', 0x1744), ('CreditCloseButtonVMT', 0x3D5C),
                               ('ProgressPercentIndicatorVMT', 0x3E4E), ('ClassSlotIndices', 0x134C),
-                              ('Map0', 0x5500)):
+                              ('TerrainHeightMap', 0x5500)):
             self.assertEqual(symbols[name], (owner, address))
         packaged = decompile.Image(ROOT / 'dist/HOLIDAY.EXE')
         data = packaged.data_segment()
@@ -2298,7 +2298,7 @@ class NativeRecoveryTest(unittest.TestCase):
         from rebrew.metadata.functions import load_metadata
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, _ = _linked_symbols()
-        owner, entry = symbols['SOUND.Proc20_1F65']
+        owner, entry = symbols['SOUND.RequestSabotageAtTile']
         reference = native.segments[20].at(0x1F65, 970)
         original_calls = [ins for ins in decompile.engine().disasm(reference, 0x1F65)
                           if ins.bytes[0] == 0xE8]
@@ -2406,7 +2406,7 @@ class NativeRecoveryTest(unittest.TestCase):
         metadata = load_metadata(ROOT)
         original_targets = decompile.internal_call_address_targets(native)
         targets = decompile.internal_call_address_targets(rebuilt)
-        data = {0x54F2: ('Sel10Board', 0), 0x5514: ('G5514', 0),
+        data = {0x54F2: ('Sel10Board', 0), 0x5514: ('TileOwnerIdMap', 0),
                 0x6F20: ('Pad1786', 2), 0x7372: ('G7372', 0)}
         for start, size in ((0x0EDA, 884), (0x124E, 907)):
             with self.subTest(start=hex(start)):
@@ -2479,7 +2479,7 @@ class NativeRecoveryTest(unittest.TestCase):
         metadata = load_metadata(ROOT)
         queries = {(16, 0x2831): 'Proc16_2831', (17, 0x4BFA): 'GetRotatedTileVariant',
                    (10, 0x245B): 'IsMapTileVisible', (0, 0x3E51): 'Proc0_3E51',
-                   (19, 0x00EF): 'Proc19_00EF', (20, 0x0EC8): 'Proc20_0EC8',
+                   (19, 0x00EF): 'GetNearestMapCorner', (20, 0x0EC8): 'HasSabotageKindAtPosition',
                    (17, 0x5386): 'IsNextActorStepBlocked'}
         linked = {symbols[name]: identity for identity, name in queries.items()}
         original_targets = decompile.internal_call_address_targets(native)
@@ -2568,9 +2568,9 @@ class NativeRecoveryTest(unittest.TestCase):
         original_targets = decompile.internal_call_address_targets(native)
         targets = decompile.internal_call_address_targets(rebuilt)
         queries = {(1, 0x062C): 'ABRECHNE.Proc1_062C',
-                   (15, 0x057A): 'SEG15.Proc15_057A',
+                   (15, 0x057A): 'SEG15.GetActorLoanBalance',
                    (1, 0x0C6E): 'ABRECHNE.ComputeActorNetWorth',
-                   (15, 0x014C): 'SEG15.Proc15_014C',
+                   (15, 0x014C): 'SEG15.GetActorClassZeroCount',
                    (1, 0x05D9): 'ABRECHNE.Proc1_05D9'}
         linked = {symbols[name]: identity for identity, name in queries.items()}
         discoveries = {}
@@ -2682,7 +2682,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     self.assertEqual(rebuilt.segments[owner].at(entry - 16, 16), native.segments[6].at(0x138, 16))
                 if segment == 4:
                     phases = struct.unpack('<5H', rebuilt.segments[owner].at(entry - 28, 10))
-                    expected = ('AdvanceTimedEvents', 'Proc20_117E', 'UpdateRandomType12Tiles', 'Proc1_1B4B', 'UpdateRandomType12Tiles')
+                    expected = ('AdvanceTimedEvents', 'AdvanceSabotageAndBuildingEvents', 'UpdateRandomType12Tiles', 'Proc1_1B4B', 'UpdateRandomType12Tiles')
                     self.assertEqual([targets[owner, word] for word in phases], [symbols[value] for value in expected])
                 self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
                                  bytes(v for i, v in enumerate(reference) if i not in fields))
@@ -2952,7 +2952,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertTrue(0x36E5 <= original_site < 0x38A3)
         original_argument = native.segments[original_caller].at(original_site - 6, 7)
         self.assertEqual(argument[:2] + argument[4:], original_argument[:2] + original_argument[4:])
-        self.assertEqual(struct.unpack_from('<H', argument, 2)[0], symbols['G723A'][1])
+        self.assertEqual(struct.unpack_from('<H', argument, 2)[0], symbols['OverviewMapFormPtr'][1])
 
     def test_house_text_and_bitmap_loader_preserves_complete_native_body(self) -> None:
         import decompile
@@ -4041,7 +4041,7 @@ class NativeRecoveryTest(unittest.TestCase):
         bindings.update({0x4F06: ('Pad4E8C', 0x7A), 0x502A: ('Pad4F9C', 0x8E),
                          0x50BC: ('TileAnchorA', 0x2C), 0x514E: ('TileAnchorA', 0xBE),
                          0x5272: ('TileAnchorA', 0x1E2), 0x634E: ('Pad634E', 0),
-                         0x6356: ('Pad634E', 8), 0x6624: ('G6624', 0),
+                         0x6356: ('Pad634E', 8), 0x6624: ('DummyFormPtr', 0),
                          0x66CA: ('Pad66CA', 0), 0x66CC: ('Pad66CA', 2),
                          0x6F30: ('Pad6F30', 0), 0x6F32: ('Pad6F30', 2),
                          0x7230: ('G71F2', 62), 0x74CC: ('Application', 2)})
@@ -4128,7 +4128,7 @@ class NativeRecoveryTest(unittest.TestCase):
             (0x607A, 'W607A'), (0x607C, 'W607C'), (0x607E, 'W607E'),
             (0x6082, 'Pad6082'), (0x6086, 'W6086'), (0x6088, 'W6088'),
             (0x608A, 'W608A'), (0x608C, 'Pad608C'), (0x608E, 'W608E'),
-            (0x6090, 'G6090'), (0x6344, 'G6344'), (0x6348, 'P6348'), (0x634C, 'G634C'))})
+            (0x6090, 'G6090'), (0x6344, 'DragPreviewStartX'), (0x6348, 'DragPreviewEndCoordBits'), (0x634C, 'DragPreviewActiveFlag'))})
         native_targets = decompile.internal_call_address_targets(native)
         actual_targets = decompile.internal_call_address_targets(rebuilt)
         for name, offset, runtime in (('WriteCoreGameState', 0x032E, 0x0CBE),
@@ -4182,13 +4182,13 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(len(instructions), 227)
         self.assertEqual(sum(ins.size for ins in instructions), 512)
         self.assertEqual(rebuilt.segments[0].at(2, 15), native.segments[0].at(2, 15))
-        bindings = {0x0040: ('Data0000_0040', 0), 0x6456: ('P6456', 0),
-                    0x6544: ('Pad653E', 6), 0x6516: ('P6516', 0), 0x6600: ('Pad6600', 0),
-                    0x6624: ('G6624', 0), 0x6612: ('P6612', 0), 0x6F04: ('G6F04', 0),
-                    0x7342: ('TileAnchorB', 0xFC), 0x6EE0: ('G6EE0', 0), 0x65FC: ('P65FC', 0),
-                    0x6620: ('G6620', 0), 0x6ED0: ('G6ED0', 0), 0x6628: ('G6628', 0),
-                    0x65C0: ('Pad65C0', 0), 0x6532: ('P6532', 0), 0x6EEE: ('Pad1751', 4),
-                    0x6FB4: ('MenuWindowOffset', 0), 0x723A: ('G723A', 0)}
+        bindings = {0x0040: ('Data0000_0040', 0), 0x6456: ('BackgroundFormPtr', 0),
+                    0x6544: ('Pad653E', 6), 0x6516: ('BuildMenuFormPtr', 0), 0x6600: ('Pad6600', 0),
+                    0x6624: ('DummyFormPtr', 0), 0x6612: ('EndFormPtr', 0), 0x6F04: ('FinanceMenuFormPtr', 0),
+                    0x7342: ('TileAnchorB', 0xFC), 0x6EE0: ('HighscoreFormPtr', 0), 0x65FC: ('InfoBoxFormPtr', 0),
+                    0x6620: ('CompassFormPtr', 0), 0x6ED0: ('LoadGameFormPtr', 0), 0x6628: ('MonitorFormPtr', 0),
+                    0x65C0: ('Pad65C0', 0), 0x6532: ('MainScreenFormPtr', 0), 0x6EEE: ('Pad1751', 4),
+                    0x6FB4: ('MenuWindowOffset', 0), 0x723A: ('OverviewMapFormPtr', 0)}
         selectors = [_internal_selector_sites(image) for image in (native, rebuilt)]
         native_calls = decompile.internal_call_address_targets(native)
         calls = decompile.internal_call_address_targets(rebuilt)
@@ -4368,7 +4368,7 @@ class NativeRecoveryTest(unittest.TestCase):
                  (6, 0x0E15, 45, 'ClearCoordinateQueue'))
         near_providers = {(21, 0x14B2): 'BAUEN.QueueBuildRouteStartsAroundFootprint',
                           (21, 0x0582): 'BAUEN.TryOffsetBuildCoordinate',
-                          (15, 0x1B5E): 'SEG15.Proc15_1B5E'}
+                          (15, 0x1B5E): 'SEG15.InitializeConstructionFootprint'}
         direct_count = near_count = 0
         for segment, start, size, name in roots:
             with self.subTest(procedure=name):
@@ -4420,7 +4420,7 @@ class NativeRecoveryTest(unittest.TestCase):
         buffers = {0x7062: ('G7060', 2), 0x7072: ('G7060', 18),
                    0x7082: ('G7060', 34), 0x7092: ('G7060', 50),
                    0x709A: ('G7060', 58), 0x70C2: ('Pad7080', 0x42),
-                   0x70F2: ('G70F2', 0)}
+                   0x70F2: ('AIBuildStateText', 0)}
         roots = ((21, 0x3080, 620, 'WriteBuildState'),
                  (21, 0x32EC, 620, 'ReadBuildState'),
                  (21, 0x388B, 481, 'InitializeBuildState'),
@@ -4665,7 +4665,7 @@ class NativeRecoveryTest(unittest.TestCase):
         symbols, data_owner = _linked_symbols()
         self.assertEqual(symbols['W6F0E'], (data_owner, symbols['W6F0C'][1] + 2))
         providers = {(6, offset): _native_symbols()[6, offset] for offset in (0x1FC2, 0x1E62, 0x1FDB)}
-        providers.update({(15, 0x17A0): 'Proc15_17A0',
+        providers.update({(15, 0x17A0): 'QueryClassifiedNodeValues',
                           (15, 0x169A): 'FindClassifiedNodeAtPoint',
                           (15, 0x1995): 'FindPlacementContainingPoint'})
         providers[13, 0x2591] = 'FindRegionById'
@@ -4701,7 +4701,7 @@ class NativeRecoveryTest(unittest.TestCase):
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, _ = _linked_symbols()
         providers = {(6, 0x1F93): 'IsValidMapPoint', (6, 0x1FC2): 'IsValidPackedMapPoint',
-                     (15, 0x0191): 'Proc15_0191'}
+                     (15, 0x0191): 'GetActorBalance'}
         native_calls = decompile.internal_call_address_targets(native)
         calls = decompile.internal_call_address_targets(rebuilt)
         checked = 0
@@ -4753,7 +4753,7 @@ class NativeRecoveryTest(unittest.TestCase):
                 (1, 0x1A52, 47, 'ABRECHNE.Proc1_1A52'),
                 (1, 0x1AEA, 97, 'ABRECHNE.Proc1_1AEA'),
                 (2, 0x11CD, 98, 'SetTileKind36'), (2, 0x122F, 111, 'ClearMiddleTileAtPosition'),
-                (15, 0x267E, 188, 'SEG15.Proc15_267E')):
+                (15, 0x267E, 188, 'SEG15.ClearStoredNodeAuxiliaryTiles')):
             with self.subTest(procedure=name):
                 owner, entry = symbols[name]
                 self.assertEqual(next(f for f in decompile.discover(rebuilt.segments[owner])
@@ -5125,7 +5125,7 @@ class NativeRecoveryTest(unittest.TestCase):
         data_owner, slot = symbols['Pad1751']
         self.assertEqual(data_owner, rebuilt.data_segment().index)
         self.assertEqual(slot, symbols['G6EE8'][1] + 2)
-        self.assertEqual(symbols['G6F04'][1], slot + 26)
+        self.assertEqual(symbols['FinanceMenuFormPtr'][1], slot + 26)
         cases = ((0x2579, 7), (0x284C, 16), (0x2BF0, 9), (0x315C, 1), (0x3183, 1))
         total = 0
         for offset, count in cases:
@@ -5190,7 +5190,7 @@ class NativeRecoveryTest(unittest.TestCase):
                 (native, native_calls, (17, 0x000C), {17: 16, 18: 8, 19: 10}),
                 (rebuilt, calls, symbols['IsPackedPositionVisible'],
                  {symbols['CollectAndSortVisibleActors'][0]: 16, symbols['AdvanceActorEventState'][0]: 8,
-                  symbols['Proc19_00EF'][0]: 10})):
+                  symbols['GetNearestMapCorner'][0]: 10})):
             sites = {site for site, provider in targets.items() if provider == target}
             self.assertEqual(Counter(owner for owner, _ in sites), expected)
             seen = set()
@@ -5248,11 +5248,11 @@ class NativeRecoveryTest(unittest.TestCase):
         calls = decompile.internal_call_address_targets(rebuilt)
         native_tables, built_tables = decompile.jump_tables(native), decompile.jump_tables(rebuilt)
         roots = ((6, 0x154C, 134, 49, 'NormalizeMapPoint'),
-                 (19, 0x00EF, 209, 81, 'Proc19_00EF'),
+                 (19, 0x00EF, 209, 81, 'GetNearestMapCorner'),
                  (17, 0x0025, 302, 91, 'ANIM.AssignActorSlotFields'),
                  (17, 0x0324, 10464, 3545, 'SpawnActorAtPosition'),
                  (17, 0x7A14, 1231, 405, 'ANIM.RefreshActorsForViewRotation'),
-                 (18, 0x2C1F, 198, 63, 'EREIGN.Proc18_2C1F'),
+                 (18, 0x2C1F, 198, 63, 'EREIGN.MatchesActorEventSite'),
                  (18, 0x2CE5, 9498, 3030, 'EREIGN.AdvanceActorEventState'),
                  (18, 0x5293, 3851, 1165, 'EREIGN.AdvanceEventActors'))
         table_counts, initializer_calls = [], 0
@@ -5335,12 +5335,12 @@ class NativeRecoveryTest(unittest.TestCase):
         symbols, data_owner = _linked_symbols()
         native_calls = decompile.internal_call_address_targets(native)
         calls = decompile.internal_call_address_targets(rebuilt)
-        for symbol in ('W605A', 'W605C', 'SortPad17'):
+        for symbol in ('HoveredTileX', 'HoveredTileY', 'SortPad17'):
             self.assertEqual(symbols[symbol][0], data_owner)
-        absolute_words = {symbols['W605A'][1]: 0x605A, symbols['W605C'][1]: 0x605C,
+        absolute_words = {symbols['HoveredTileX'][1]: 0x605A, symbols['HoveredTileY'][1]: 0x605C,
                           symbols['SortPad17'][1]: 0x6FF6, symbols['SortPad17'][1] + 2: 0x6FF8}
         for identity, name, count, push_count in (((6, 0x154C), 'NormalizeMapPoint', 51, 4),
-                                                 ((19, 0x00EF), 'Proc19_00EF', 8, 2),
+                                                 ((19, 0x00EF), 'GetNearestMapCorner', 8, 2),
                                                  ((6, 0x1FC2), 'IsValidPackedMapPoint', 14, 2)):
             packets = []
             for image, targets, target in ((native, native_calls, identity),
@@ -5929,7 +5929,7 @@ class NativeRecoveryTest(unittest.TestCase):
         import decompile
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, _ = _linked_symbols()
-        owner, entry = symbols['Proc20_0915']
+        owner, entry = symbols['FinishKind43To45AreaEffect']
         reference = native.segments[20].at(0x0915, 213)
         actual = rebuilt.segments[owner].at(entry, len(reference))
         instructions = list(decompile.engine().disasm(reference, 0))
@@ -5956,7 +5956,7 @@ class NativeRecoveryTest(unittest.TestCase):
         symbols, _ = _linked_symbols()
         targets = decompile.internal_call_address_targets(rebuilt)
         for segment, start, size, symbol in (
-                (20, 0x02AD, 153, 'Proc20_02AD'),
+                (20, 0x02AD, 153, 'QueueBuildingSpecialEvent'),
                 (15, 0x203D, 315, 'CompleteTimedPlacement'),
                 (17, 0x6BAC, 174, 'RemoveKind38ActorsInFootprint')):
             with self.subTest(symbol=symbol):
@@ -5984,7 +5984,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     fields.update(range(call.address + 1, call.address + 5))
                 else:
                     direct = [ins for ins in instructions if ins.mnemonic == 'lcall']
-                    providers = ('RemoveKind38ActorsInFootprint', 'Proc20_02AD', None,
+                    providers = ('RemoveKind38ActorsInFootprint', 'QueueBuildingSpecialEvent', None,
                                  'MinInt32', 'Proc13_2153')
                     self.assertEqual(len(direct), len(providers))
                     for call, provider in zip(direct, providers):
@@ -6018,7 +6018,7 @@ class NativeRecoveryTest(unittest.TestCase):
     def test_sound_release_uses_native_allocator(self) -> None:
         import decompile
         native, rebuilt = _image(), decompile.Image(REBUILT)
-        owner, entry = _linked_symbols()[0]['Proc20_0FEC']
+        owner, entry = _linked_symbols()[0]['FreeSabotageBuffer']
         reference = native.segments[20].at(0x0FEC, 20)
         actual = rebuilt.segments[owner].at(entry, len(reference))
         instructions = list(decompile.engine().disasm(reference, 0))
@@ -6357,7 +6357,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual((body[-1].mnemonic, body[-1].op_str), ('retf', '2'))
         source = (ROOT / 'src/main/EREIGN.PAS').read_text()
         self.assertIn('GridSize18 = 1 div Ord(SizeOf(TGrid18) = $F619);', source)
-        self.assertIn('PGrid18(MAP.MapTile1)', source)
+        self.assertIn('PGrid18(MAP.PrimaryActorTileStateMap)', source)
 
     def test_event_spawn_preserves_native_packed_coordinate(self) -> None:
         import decompile
@@ -6370,7 +6370,7 @@ class NativeRecoveryTest(unittest.TestCase):
                           ('mov', 'word ptr [bp - 6], dx')])
         self.assertEqual((body[-1].mnemonic, body[-1].op_str), ('retf', '4'))
         source = (ROOT / 'src/main/EREIGN.PAS').read_text()
-        self.assertIn('procedure Proc18_1A25(Coord: LongInt);', source.split('\nimplementation\n', 1)[0])
+        self.assertIn('procedure SpawnActorsForTileKind(Coord: LongInt);', source.split('\nimplementation\n', 1)[0])
 
     def test_event_site_check_preserves_native_near_abi(self) -> None:
         import decompile
@@ -6380,8 +6380,8 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual((body[-3].mnemonic, body[-3].op_str), ('mov', 'al, byte ptr [bp - 1]'))
         source = (ROOT / 'src/main/EREIGN.PAS').read_text()
         interface, implementation = source.split('\nimplementation\n', 1)
-        self.assertNotIn('Proc18_2C1F', interface)
-        signature = 'function Proc18_2C1F(N: Word): Boolean;'
+        self.assertNotIn('MatchesActorEventSite', interface)
+        signature = 'function MatchesActorEventSite(N: Word): Boolean;'
         self.assertEqual(implementation.count(signature), 1)
         pos = implementation.index(signature)
         directive = implementation.rfind('{$F', 0, pos)
@@ -6790,15 +6790,15 @@ class NativeRecoveryTest(unittest.TestCase):
                          0x66CC: ('Pad66CA', 2), 0x6610: ('Pad6600', 16),
                          0x6604: ('Pad6600', 4), 0x6606: ('Pad6600', 6), 0x661E: ('Pad6616', 8),
                          0x6EEE: ('Pad1751', 4), 0x6600: ('Pad6600', 0),
-                         0x6EE2: ('G6EE0', 2), 0x6EE8: ('G6EE8', 0),
+                         0x6EE2: ('HighscoreFormPtr', 2), 0x6EE8: ('G6EE8', 0),
                          0x737A: ('ContextHints', 0)})
         bindings.update({0x54B8 + 4 * i: ('ShutdownObjects', 4 * i) for i in range(9)})
         bindings[0x6EDA] = ('Pad6ED4', 6)
-        bindings[0x6612] = ('P6612', 0)
-        bindings[0x6ED2] = ('G6ED0', 2)
+        bindings[0x6612] = ('EndFormPtr', 0)
+        bindings[0x6ED2] = ('LoadGameFormPtr', 2)
         bindings.update({0x66CA + offset: ('Pad66CA', offset)
                          for offset in range(516, 1797, 256)})
-        bindings.update({0x6056: ('W6056', 0), 0x65D6: ('GameCalendar', 0),
+        bindings.update({0x6056: ('ActiveMapToolMode', 0), 0x65D6: ('GameCalendar', 0),
                          0x65D8: ('GameCalendar', 2), 0x722E: ('G71F2', 60)})
         bindings[0x13F8] = ('PadData1200_018A', 0x6E)
         bindings.update({0x65E8: ('Pad65E8', 0), 0x65F8: ('Pad65E8', 16),
@@ -6807,8 +6807,8 @@ class NativeRecoveryTest(unittest.TestCase):
                          0x87: ('D0086', 1), 0x88: ('D0086', 2),
                          0x6540: ('Pad653E', 2), 0x6542: ('Pad653E', 4)})
         bindings.update({0x7C: ('Pred7c', 0), 0x1A8E: ('TblA', 0), 0x1A9E: ('TblB', 0)})
-        bindings.update({0x6344: ('G6344', 0), 0x6346: ('G6346', 0),
-                         0x6348: ('P6348', 0), 0x634A: ('P6348', 2), 0x634C: ('G634C', 0),
+        bindings.update({0x6344: ('DragPreviewStartX', 0), 0x6346: ('DragPreviewStartY', 0),
+                         0x6348: ('DragPreviewEndCoordBits', 0), 0x634A: ('DragPreviewEndCoordBits', 2), 0x634C: ('DragPreviewActiveFlag', 0),
                          0x64EE: ('Pad64EA', 4), 0x64F0: ('Pad64EA', 6),
                          0x65BA: ('Pad653E', 0x7C), 0x6FCE: ('Pad6FCE', 0),
                          0x6FD0: ('Pad6FCE', 2), 0x6FD2: ('Pad6FCE', 4), 0x6FD4: ('Pad6FCE', 6),
@@ -7280,8 +7280,8 @@ class NativeRecoveryTest(unittest.TestCase):
                          'HandleListPointerEventBase'):
             self.assertNotIn(obsolete, symbols)
         for caller_name, target_name, native_segment, native_site, data_name, native_data in (
-                ('GFX.ReleaseGameSession', 'KOMPASS.ReleaseCompassWindowResources', 6, 0x3A0B, 'G6620', 0x6620),
-                ('DATEN.ToggleSelectedModeButton', 'UEMAP2.ActivateOverviewWindow', 2, 0x2E6D, 'G723A', 0x723A)):
+                ('GFX.ReleaseGameSession', 'KOMPASS.ReleaseCompassWindowResources', 6, 0x3A0B, 'CompassFormPtr', 0x6620),
+                ('DATEN.ToggleSelectedModeButton', 'UEMAP2.ActivateOverviewWindow', 2, 0x2E6D, 'OverviewMapFormPtr', 0x723A)):
             with self.subTest(caller=caller_name):
                 caller_owner, caller_entry = symbols[caller_name]
                 caller = next(f for f in decompile.discover(rebuilt.segments[caller_owner])
@@ -7486,7 +7486,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('SCHLUSS.WriteRegionState(F);', body)
         self.assertIn('Close(F);\n  Reset(F, 1);\n  Seek(F, FileSize(F));', body)
         self.assertIn('MONITOR.Proc9_2524(F);', body)
-        self.assertIn('SCHIRM.WriteMainWindowState(F, PStateFile9(MAP.P6532)^);', body)
+        self.assertIn('SCHIRM.WriteMainWindowState(F, PStateFile9(MAP.MainScreenFormPtr)^);', body)
         self.assertEqual(body.count('Close(F);'), 2)
         self.assertLess(body.index('Seek(F, FileSize(F));'), body.index('MONITOR.Proc9_2524(F);'))
         self.assertNotIn('BlockRead', body)
@@ -7499,7 +7499,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('STATEIO.ReadCoreGameState(F);', body)
         self.assertIn('SCHLUSS.ReadRegionState(F);', body)
         self.assertIn('MONITOR.Proc9_25EA(F);', body)
-        self.assertIn('SCHIRM.ReadMainWindowState(F, PStateFile9(MAP.P6532)^);', body)
+        self.assertIn('SCHIRM.ReadMainWindowState(F, PStateFile9(MAP.MainScreenFormPtr)^);', body)
         self.assertEqual(body.count('Close(F);'), 1)
         self.assertLess(body.index('MONITOR.Proc9_25EA(F);'), body.index('SCHIRM.ReadMainWindowState'))
         self.assertNotIn('Rewrite', body)
@@ -7585,14 +7585,14 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('if MAP.B662C <> 0 then', body)
         self.assertIn('SOUND.PlaySoundEffect($E);', body)
         self.assertIn('end;\n  DataVal.Pair0066[1] := 0;\n  if DataVal.Pair0060[1] <> 0 then', body)
-        self.assertEqual(body.count('SOUND.SetWaveOutputVolume(MAP.P6334);'), 2)
+        self.assertEqual(body.count('SOUND.SetWaveOutputVolume(MAP.WaveEffectsVolume);'), 2)
 
     def test_option_close_keeps_native_sequence_and_both_pointer_callers(self) -> None:
         import gen_tree
         body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[12] if d.startswith('procedure TOptionenform.CloseOptionsWindow;'))
         expected = ['Hide;', 'DATEN.RestoreWindowEnabledStates;', 'DATEN.DeactivateModeButton(2);',
                     'ReleaseOptionsBitmaps;', 'SCHIRM.Proc4_24B7;',
-                    'TForm(MAP.P6532).SetFocus;', 'Close;']
+                    'TForm(MAP.MainScreenFormPtr).SetFocus;', 'Close;']
         self.assertEqual([line.strip() for line in body.splitlines()[2:-1]], expected)
         for offset in (0x151, 0x163):
             body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[12] if _native_symbols()[12, offset] in d)
@@ -7832,7 +7832,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(targets[(12, 0x1a2)], (29, 0x1cb8))
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[12]
                     if decl.startswith('procedure TOptionsScoresButton.Activate;'))
-        self.assertIn('HIGHSCOR.Proc8_2579(DATMENU.PBlk8(MAP.G6EE0)^);', body)
+        self.assertIn('HIGHSCOR.Proc8_2579(DATMENU.PBlk8(MAP.HighscoreFormPtr)^);', body)
         self.assertIn('PChar(SourceControl)[$C8C] := #1;', body)
         self.assertIn('SourceControl.Enabled := True;', body)
         self.assertIn('Options.Root.Enabled := False;', body)
@@ -7884,7 +7884,7 @@ class NativeRecoveryTest(unittest.TestCase):
                          ['Panel1.Hide', 'MediaPlayer1.Eject', 'MediaPlayer1.Close', 'MediaPlayer2.Close'])
         self.assertIn('Words.Value := 2;', body)
         self.assertIn('if MAP.B662D = 1 then', body)
-        self.assertIn('SetWaveOutputVolume(MAP.P6334);', body)
+        self.assertIn('SetWaveOutputVolume(MAP.WaveEffectsVolume);', body)
 
 
     def test_house_text_loaders_keep_native_copy_and_eof_contracts(self) -> None:

@@ -118,10 +118,10 @@ class BaumenuHitTest(unittest.TestCase):
             + "\n".join(music_bodies + text_forwards + cursors + file_bodies + mode_rect_bodies + click_methods + [text_draw, selection, drag, release, destroy, volume, rectangle]) + "\nend.\n")
         map_source = (ROOT / "src/main/MAP.PAS").read_text()
         declarations = [next(line for line in map_source.splitlines() if line.startswith("  " + name + ":"))
-                        for name in ("B6054", "B6055", "W6056", "Pad6058", "Pad7044", "P6456",
-                                     "P6042", "P6046", "W54FC", "W54FE", "P6330", "G7372", "Pad734E", "W5FBE", "B5FBE", "P6516", "P6532", "G7366")]
-        start = map_source.index("  G6EE0:")
-        end = map_source.index("\n", map_source.index("  G6F04:", start))
+                        for name in ("B6054", "B6055", "ActiveMapToolMode", "Pad6058", "Pad7044", "BackgroundFormPtr",
+                                     "P6042", "P6046", "W54FC", "W54FE", "MidiVolumeBits", "G7372", "Pad734E", "W5FBE", "B5FBE", "BuildMenuFormPtr", "MainScreenFormPtr", "BuildingShortNamesPtr")]
+        start = map_source.index("  HighscoreFormPtr:")
+        end = map_source.index("\n", map_source.index("  FinanceMenuFormPtr:", start))
         declarations.append(map_source[start:end])
         start = map_source.index("  TileAnchorA:")
         end = map_source.index("\n", map_source.index("  Pad54DC:", start))
@@ -158,11 +158,11 @@ class BaumenuHitTest(unittest.TestCase):
                                        + "\nimplementation\n" + mode_decl + "begin end;end.\n")
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU,MAP,Controls,DataVal;var P:Pointer;F:file;begin\n"
-                           "InspectLayout(MAP.G6EE8,MAP.Pad1751,MAP.G6F04);\n"
+                           "InspectLayout(MAP.G6EE8,MAP.Pad1751,MAP.FinanceMenuFormPtr);\n"
                            "InspectBitmapStorage(MAP.TileAnchorA,MAP.ShutdownObjects[0],\n"
                            "  MAP.ShutdownObjects[1],MAP.Pad54DC,MAP.Pad734E,MAP.Pad734E[4]);\n"
-                           "InspectListOwners(DataVal.Data1400,DataVal.Data1400[$CA],DataVal.Data1400[$CC],\nMAP.G7366,MAP.Pad734E,MAP.Pad734E[4],MAP.W5FBE,MAP.W6056,\nMAP.P6516,MAP.P6532);\n"
-                           "InspectBank(MAP.G7372,MAP.Pad6058);\nInspectForms(MAP.P6516,MAP.P6532,MAP.P6046,MAP.P6042);\nInspectControl(MAP.W5FBE,MAP.B5FBE,MAP.W6056,MAP.B6054,MAP.B6055,MAP.W54FC,MAP.W54FE);\n"
+                           "InspectListOwners(DataVal.Data1400,DataVal.Data1400[$CA],DataVal.Data1400[$CC],\nMAP.BuildingShortNamesPtr,MAP.Pad734E,MAP.Pad734E[4],MAP.W5FBE,MAP.ActiveMapToolMode,\nMAP.BuildMenuFormPtr,MAP.MainScreenFormPtr);\n"
+                           "InspectBank(MAP.G7372,MAP.Pad6058);\nInspectForms(MAP.BuildMenuFormPtr,MAP.MainScreenFormPtr,MAP.P6046,MAP.P6042);\nInspectControl(MAP.W5FBE,MAP.B5FBE,MAP.ActiveMapToolMode,MAP.B6054,MAP.B6055,MAP.W54FC,MAP.W54FE);\n"
                            "GetMem(P,SizeOf(THitTable3));\nProbeObj.F1FA:=P;\nProbeObj.F1EC:=2;\n"
                            "Proc3_015F(0,0,1,ProbeObj);\nFreeMem(P,SizeOf(THitTable3));\n"
                            "GetMem(P,SizeOf(TBuildStrings3));\nProbeObj.F1F1:=P;\nProc3_1D23(ProbeObj);\n"

@@ -20,17 +20,17 @@ TIMEOUT = tomllib.loads((ROOT / "rebrew-project.toml").read_text())["compiler"][
 class ObjektDispatchTest(unittest.TestCase):
     def test_complete_dispatch_and_operand_bindings(self):
         source = flat_data_references((ROOT / "src/main/OBJEKT.PAS").read_text())
-        start = source.index("procedure Proc19_109F(", source.index("\nimplementation\n"))
+        start = source.index("procedure AdvanceActorSlotState(", source.index("\nimplementation\n"))
         body = source[start:source.index("\nend;", start) + 5]
         work = ROOT / ".scratch/objekt-dispatch-test"
         work.mkdir(parents=True, exist_ok=True)
         near_headers = [next(line for line in source.splitlines() if line.startswith(prefix))
-                        for prefix in ("function Proc19_0002(", "function Proc19_0217(", "function Proc19_02C3(",
-                                       "function Proc19_0357(", "procedure Proc19_04F9(", "function Proc19_0497(")]
+                        for prefix in ("function ResolveAdjacentKind88To107Heading(", "function IsActorDirectionBlocked(", "function IsActorDirectionTerrainBlocked(",
+                                       "function CanActorStepToClearTile(", "procedure ChooseActorDetourOrRemove(", "function AdjustOctantDirectionOnce(")]
         near_bodies = [header + ("begin Result:=0;end;" if header.startswith("function") else "begin end;")
                        for header in near_headers]
         far_headers = [next(line for line in source.splitlines() if line.startswith("procedure " + name + "("))
-                       for name in ("Proc19_03B3", "UpdateActorNegativeYOffsets", "UpdateActorNegativeXOffsets", "Proc19_0CE3", "Proc19_0E6D")]
+                       for name in ("ChooseRandomActorTargetOrRemove", "UpdateActorNegativeYOffsets", "UpdateActorNegativeXOffsets", "UpdateActorTwoStepNegativeYOffsets", "UpdateActorTwoStepNegativeXOffsets")]
         animation = (ROOT / "src/main/ANIM.PAS").read_text()
         animation_symbols = load_metadata(ROOT)
         far_headers += [next(line for line in animation.splitlines()
@@ -42,14 +42,23 @@ class ObjektDispatchTest(unittest.TestCase):
         far_bodies = [header + ("begin Result:=0;end;" if header.startswith("function") else "begin end;")
                       for header in far_headers]
         (work / "BMATCHU.PAS").write_text(
-            "unit BMATCHU;{$F+}interface\nprocedure Proc19_109F(A0:Word);\nprocedure KeepBindings;\nimplementation\n"
+            "unit BMATCHU;{$F+}interface\nprocedure AdvanceActorSlotState(A0:Word);\nprocedure KeepBindings;\nimplementation\n"
             "uses MAP,DataVal,SOUND;\n" + "\n".join(far_bodies) + "\n{$F-}\n" + "\n".join(near_bodies)
             + "\n{$F+}\n" + body + "\nprocedure KeepBindings;var R:Word;begin\n"
-            + 'Proc19_03B3(0,0,0);UpdateActorNegativeYOffsets(0);UpdateActorNegativeXOffsets(0);Proc19_0CE3(0);Proc19_0E6D(0);\nIsPackedPositionVisible(0);RemoveActorSlot(0);UpdateKind34To36SpriteOffsets(0);UpdateKind32To33SpriteOffsets(0)\n  ;UpdateKind46PairedSpritesAndOffsets(0);\nProc0_3E0D(0,0);Proc0_3E8D(0,0);Proc0_3D54(0,0,0);\nProc19_0002(0);Proc19_0217(0,0);Proc19_02C3(0,0);Proc19_0357(0,0);Proc19_04F9(0);Proc19_0497(0);\nSOUND.PlaySoundEffect(0);R:=Random(5);end;\nend.\n')
+            + 'ChooseRandomActorTargetOrRemove(0,0,0);UpdateActorNegativeYOffsets(0);UpdateActorNegativeXOffsets(0)\n'
+            '  ;UpdateActorTwoStepNegativeYOffsets(0);UpdateActorTwoStepNegativeXOffsets(0);\n'
+            'IsPackedPositionVisible(0);RemoveActorSlot(0);UpdateKind34To36SpriteOffsets(0);UpdateKind32To33SpriteOffsets(0)\n'
+            '  ;UpdateKind46PairedSpritesAndOffsets(0);\n'
+            'Proc0_3E0D(0,0);Proc0_3E8D(0,0);Proc0_3D54(0,0,0);\n'
+            'ResolveAdjacentKind88To107Heading(0);\n'
+            'IsActorDirectionBlocked(0,0);IsActorDirectionTerrainBlocked(0,0);CanActorStepToClearTile(0,0)\n'
+            '  ;ChooseActorDetourOrRemove(0);AdjustOctantDirectionOnce(0);\n'
+            'SOUND.PlaySoundEffect(0);R:=Random(5);end;\n'
+            'end.\n')
         maps = (ROOT / "src/main/MAP.PAS").read_text()
         start = maps.index("  TSlotF17 = packed record")
         slot_type = maps[start:maps.index("\n  end;", start) + 7]
-        names = ("Slots", "G6FEE", "G6FF0", "MapTile1", "G6FC6", "W6FCA", "G6FE2")
+        names = ("Slots", "G6FEE", "G6FF0", "PrimaryActorTileStateMap", "G6FC6", "W6FCA", "G6FE2")
         variables = ["Slots:Pointer;" if name == "Slots" else next(line for line in maps.splitlines() if line.startswith("  " + name + ":"))
                      for name in names]
         (work / "MAP.PAS").write_text("unit MAP;interface\ntype TGrid22=array[0..0,0..250]of Byte;PGrid22=^TGrid22;\n" + slot_type
@@ -77,7 +86,7 @@ class ObjektDispatchTest(unittest.TestCase):
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU,MAP,DataVal;\nprocedure Inspect(var "
                            + ",".join("A" + str(i) for i in range(13)) + ");far;begin end;\nbegin Inspect(\n"
-                           + ",\n".join(arguments) + ");Proc19_109F(0);KeepBindings;end.\n")
+                           + ",\n".join(arguments) + ");AdvanceActorSlotState(0);KeepBindings;end.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=TIMEOUT, extra_args=("-$S-",))
         image, original = decompile.Image(result.exe_path), decompile.Image(ORIGINAL)
         segment = image.segments[0]

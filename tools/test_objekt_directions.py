@@ -19,15 +19,15 @@ TIMEOUT = tomllib.loads((ROOT / "rebrew-project.toml").read_text())["compiler"][
 class ObjektDirectionsTest(unittest.TestCase):
     def test_complete_near_predicate_and_delta_owner(self):
         source = flat_data_references((ROOT / "src/main/OBJEKT.PAS").read_text())
-        start = source.index("function Proc19_0357(", source.index("\nimplementation\n"))
+        start = source.index("function CanActorStepToClearTile(", source.index("\nimplementation\n"))
         body = source[start:source.index("\nend;", start) + 5]
-        start = source.index("function Proc19_02C3(", source.index("\nimplementation\n"))
+        start = source.index("function IsActorDirectionTerrainBlocked(", source.index("\nimplementation\n"))
         body += "\n" + source[start:source.index("\nend;", start) + 5]
-        start = source.index("function Proc19_0217(", source.index("\nimplementation\n"))
+        start = source.index("function IsActorDirectionBlocked(", source.index("\nimplementation\n"))
         body += "\n" + source[start:source.index("\nend;", start) + 5]
-        start = source.index("function Proc19_0002(", source.index("\nimplementation\n"))
+        start = source.index("function ResolveAdjacentKind88To107Heading(", source.index("\nimplementation\n"))
         body = source[start:source.index("\nend;", start) + 5] + "\n" + body
-        for prefix in ("function Proc19_0497(", "function Proc19_04CA(", "procedure Proc19_04F9("):
+        for prefix in ("function AdjustOctantDirectionOnce(", "function IsOutsideInnerMapBounds(", "procedure ChooseActorDetourOrRemove("):
             start = source.index(prefix, source.index("\nimplementation\n"))
             body += "\n" + source[start:source.index("\nend;", start) + 5]
         maps = (ROOT / "src/main/MAP.PAS").read_text()
@@ -53,17 +53,17 @@ class ObjektDirectionsTest(unittest.TestCase):
             "unit BMATCHU;{$F+}interface\ntype\n" + record
             + "\nTSlotArrF17=array[0..0]of TSlotF17;PSlotArrF17=^TSlotArrF17;\n"
             "function Invoke(A0,A1:Word):Byte;function InvokeOther(A0:Integer;A1:Word):Byte;function InvokeFull(A0:Integer;A1:Word):Byte;\nprocedure Inspect(var A,B,C);\nvar Slots:Pointer;\n"
-            "procedure InvokeSearch(A0:Word);function InvokeNeighbor(A0:Word):Word;\nimplementation\nuses DataVal;\nfunction Proc19_01C0(A1,A2,A3:Word):Boolean;begin Result:=True;end;\n"
+            "procedure InvokeSearch(A0:Word);function InvokeNeighbor(A0:Word):Word;\nimplementation\nuses DataVal;\nfunction IsActorNavigationTileClear(A1,A2,A3:Word):Boolean;begin Result:=True;end;\n"
             "function Proc0_3E0D(A0,A1:Word):Word;begin Result:=2;end;\n"
             "function Proc0_3E8D(A0,A1:Word):Word;begin Result:=16;end;\n"
             "function Proc0_3DC9(A0,A1:Integer):Integer;begin Result:=255;end;\n"
             "function Proc0_3D54(A0,A1,A2:Word):Word;begin Result:=255;end;\n"
             "procedure RemoveActorSlot(A0:Word);begin end;\n"
             "procedure Inspect(var A,B,C);begin end;\n{$F-}\n" + body + "\n{$F+}\n"
-            "function Invoke;begin Result:=Proc19_0357(A0,A1);end;\n"
-            "function InvokeOther;begin Result:=Proc19_02C3(A0,A1);end;\n"
-            "function InvokeFull;begin Result:=Proc19_0217(A0,A1);end;\n"
-            "procedure InvokeSearch;begin Proc19_04F9(A0);end;\nfunction InvokeNeighbor;begin Result:=Proc19_0002(A0);end;\nend.\n")
+            "function Invoke;begin Result:=CanActorStepToClearTile(A0,A1);end;\n"
+            "function InvokeOther;begin Result:=IsActorDirectionTerrainBlocked(A0,A1);end;\n"
+            "function InvokeFull;begin Result:=IsActorDirectionBlocked(A0,A1);end;\n"
+            "procedure InvokeSearch;begin ChooseActorDetourOrRemove(A0);end;\nfunction InvokeNeighbor;begin Result:=ResolveAdjacentKind88To107Heading(A0);end;\nend.\n")
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU,DataVal;begin\nInspect(DataVal.Data3600,Slots,DataVal.Data3C00);\nInvoke(0,0);InvokeOther(-1,0);\nInvokeFull(-1,0);InvokeSearch(0);InvokeNeighbor(0);end.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=TIMEOUT, extra_args=("-$S-",))

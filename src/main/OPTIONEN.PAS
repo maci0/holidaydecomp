@@ -308,10 +308,10 @@ type
     Root: TControl;
   end;
 var
-  SourceControl: TControl absolute MAP.G6EE0;
+  SourceControl: TControl absolute MAP.HighscoreFormPtr;
   Options: TOptionsControl12 absolute MAP.Pad6ED4;
 begin
-  HIGHSCOR.Proc8_2579(DATMENU.PBlk8(MAP.G6EE0)^);
+  HIGHSCOR.Proc8_2579(DATMENU.PBlk8(MAP.HighscoreFormPtr)^);
   PChar(SourceControl)[$C8C] := #1;
   SourceControl.Enabled := True;
   Options.Root.Enabled := False;
@@ -425,7 +425,7 @@ type
 var
   Tracks: TTrackFlags12 absolute MAP.Pad1751;
   Options: TOptionsCell12 absolute MAP.Pad6ED4;
-  Music: PMusic12 absolute MAP.P6456;
+  Music: PMusic12 absolute MAP.BackgroundFormPtr;
   { Logical $31d6..$3231 is seven 13-byte rows in adjacent DATAVAL chunks. }
   TrackData: TTrackData12 absolute SCHLUSS.Data3000;
 begin
@@ -592,8 +592,8 @@ begin
     ANIM.RenderAnimationFrame
   else
   begin
-    SCHIRM.RedrawMainMap(@PMain12(MAP.P6532)^);
-    PMain12(MAP.P6532)^.Image.Refresh;
+    SCHIRM.RedrawMainMap(@PMain12(MAP.MainScreenFormPtr)^);
+    PMain12(MAP.MainScreenFormPtr)^.Image.Refresh;
   end;
 end;
 
@@ -642,8 +642,8 @@ begin
     SEG24.PBitmapToggle(@Buttons[1])^.ClearSelection(Pointer(Canvas));
     SEG24.PBitmapToggle(@Buttons[2])^.ClearSelection(Pointer(Canvas));
   end;
-  SCHIRM.RedrawMainMap(@PMain12(MAP.P6532)^);
-  PMain12(MAP.P6532)^.Image.Refresh;
+  SCHIRM.RedrawMainMap(@PMain12(MAP.MainScreenFormPtr)^);
+  PMain12(MAP.MainScreenFormPtr)^.Image.Refresh;
 end;
 
 { ADDRESS: MAIN 0x000c06ba }
@@ -675,8 +675,8 @@ begin
     SEG24.PBitmapToggle(@Buttons[0])^.ClearSelection(Pointer(Canvas));
     SEG24.PBitmapToggle(@Buttons[2])^.ClearSelection(Pointer(Canvas));
   end;
-  SCHIRM.RedrawMainMap(@PMain12(MAP.P6532)^);
-  PMain12(MAP.P6532)^.Image.Refresh;
+  SCHIRM.RedrawMainMap(@PMain12(MAP.MainScreenFormPtr)^);
+  PMain12(MAP.MainScreenFormPtr)^.Image.Refresh;
 end;
 
 { ADDRESS: MAIN 0x000c071e }
@@ -708,8 +708,8 @@ begin
     SEG24.PBitmapToggle(@Buttons[0])^.ClearSelection(Pointer(Canvas));
     SEG24.PBitmapToggle(@Buttons[1])^.ClearSelection(Pointer(Canvas));
   end;
-  SCHIRM.RedrawMainMap(@PMain12(MAP.P6532)^);
-  PMain12(MAP.P6532)^.Image.Refresh;
+  SCHIRM.RedrawMainMap(@PMain12(MAP.MainScreenFormPtr)^);
+  PMain12(MAP.MainScreenFormPtr)^.Image.Refresh;
 end;
 
 procedure Proc12_0782;
@@ -732,7 +732,7 @@ type
 var
   Tracks: TMusicTrackStateView absolute MAP.Pad1751;
   CollapsibleControl: TCollapsibleControlCell absolute MAP.TileAnchorB;
-  MidiVolume: LongInt absolute MAP.P6330;
+  MidiVolume: LongInt absolute MAP.MidiVolumeBits;
   GameSpeed: LongInt absolute DATEN.Pair0096;
 begin
   DATEN.SaveAndDisableOtherWindows($A);
@@ -762,7 +762,7 @@ begin
   WaveVolumeSlider.Minimum := 0;
   WaveVolumeSlider.Maximum := $64;
   if DATEN.Pair0060[2] <> 0 then
-    WaveVolumeSlider.Value := MAP.P6334
+    WaveVolumeSlider.Value := MAP.WaveEffectsVolume
   else
     WaveVolumeSlider.Value := WaveVolumeSlider.Minimum;
   NewsAudioEnabledToggle.Selected := DATEN.Pair0066[0];
@@ -850,7 +850,7 @@ begin
   DATEN.DeactivateModeButton(2);
   ReleaseOptionsBitmaps;
   SCHIRM.Proc4_24B7;
-  TForm(MAP.P6532).SetFocus;
+  TForm(MAP.MainScreenFormPtr).SetFocus;
   Close;
 end;
 

@@ -84,7 +84,7 @@ begin
   if TControl(PPointer0(@MAP.Pad1751[4])^).Visible then
     SCHLUSS.TSchlussform(PPointer0(@MAP.Pad1751[4])^).FormKeyDown(Sender, Key, Shift)
   else
-    BACKGROU.THintergrund(MAP.P6456).FormKeyDown(Sender, Key, Shift);
+    BACKGROU.THintergrund(MAP.BackgroundFormPtr).FormKeyDown(Sender, Key, Shift);
 end;
 { Synthetic CallersInit0 reachability fragment omitted:
   not executed at unit init. Recovered procedure bodies are kept;
@@ -97,7 +97,7 @@ type
   PGridPointers0 = ^TGridPointers0;
 begin
   if (A2 > 0) and (A2 < 250) and (A1 > 0) and (A1 < 250) then
-    Proc0_3D54 := PGridPointers0(@MAP.MapTile1)^[A0]^[A2, A1]
+    Proc0_3D54 := PGridPointers0(@MAP.PrimaryActorTileStateMap)^[A0]^[A2, A1]
   else Proc0_3D54 := 0;
 end;
 { ADDRESS: MAIN 0x00003d9e }
@@ -111,14 +111,14 @@ end;
 function Proc0_3DC9(A0, A1: Integer): Integer;
 begin
   if (A0 > 0) and (A0 < 250) and (A1 > 0) and (A1 < 250) then
-    Proc0_3DC9 := MapTileMid^[A0, A1]
+    Proc0_3DC9 := StructureTileKindMap^[A0, A1]
   else Proc0_3DC9 := 255;
 end;
 { ADDRESS: MAIN 0x00003e0d }
 function Proc0_3E0D(A0, A1: Integer): Integer;
 begin
   if (A0 > 0) and (A0 < 250) and (A1 > 0) and (A1 < 250) then
-    Proc0_3E0D := MapTileA^[A0, A1]
+    Proc0_3E0D := TerrainBaseKindMap^[A0, A1]
   else Proc0_3E0D := 2;
 end;
 { ADDRESS: MAIN 0x00003e51 }
@@ -132,21 +132,21 @@ end;
 function Proc0_3E8D(A0, A1: Integer): Integer;
 begin
   if (A0 > 0) and (A0 < 250) and (A1 > 0) and (A1 < 250) then
-    Proc0_3E8D := MapTileC^[A0, A1]
+    Proc0_3E8D := TerrainSlopeKindMap^[A0, A1]
   else Proc0_3E8D := 16;
 end;
 { ADDRESS: MAIN 0x00003ed1 }
 function Proc0_3ED1(A0, A1: Integer): Integer;
 begin
   if (A0 > 0) and (A0 < 250) and (A1 > 0) and (A1 < 250) then
-    Proc0_3ED1 := G5510^[A0, A1]
+    Proc0_3ED1 := TileVisualVariantMap^[A0, A1]
   else Proc0_3ED1 := 0;
 end;
 { ADDRESS: MAIN 0x00003f15 }
 function Proc0_3F15(A0, A1: Integer): Integer;
 begin
   if (A0 > 0) and (A0 < 250) and (A1 > 0) and (A1 < 250) then
-    Proc0_3F15 := G5514^[A0, A1]
+    Proc0_3F15 := TileOwnerIdMap^[A0, A1]
   else Proc0_3F15 := 0;
 end;
 end.

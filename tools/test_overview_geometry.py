@@ -67,7 +67,7 @@ class OverviewGeometryTest(unittest.TestCase):
         constants += f"\nPred7c: ShortInt = {predicate};"
         (work / "DATAVAL.PAS").write_text("unit DataVal;interface\nconst\n" + constants
                                           + "\nimplementation\nend.\n")
-        (work / "MAP.PAS").write_text("unit MAP;interface\nvar P6532,G723A:Pointer;\nimplementation\nend.\n")
+        (work / "MAP.PAS").write_text("unit MAP;interface\nvar MainScreenFormPtr,OverviewMapFormPtr:Pointer;\nimplementation\nend.\n")
         datwin = (ROOT / 'src/main/SCHIRM.PAS').read_text()
         state_types = []
         for name in ("TInnerA", "TInnerB", "TInner190", "TState4"):
@@ -81,7 +81,7 @@ class OverviewGeometryTest(unittest.TestCase):
                                          "procedure Proc4_05A7;begin end;procedure RedrawMainMap;begin end;end.\n")
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU,DataVal,MAP,Controls;begin\n"
-                           "Inspect(DataVal.Data3C00,DataVal.Pred7c,MAP.P6532,DataVal.Data3C00[$180],MAP.G723A);\n"
+                           "Inspect(DataVal.Data3C00,DataVal.Pred7c,MAP.MainScreenFormPtr,DataVal.Data3C00[$180],MAP.OverviewMapFormPtr);\n"
                            "ProbeForm.MapBildMouseMove(nil,[],0,0);\nProbeForm.MapBildMouseDown(nil,mbLeft,[],0,0);end.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=TIMEOUT, extra_args=("-$S-",))
         image, original = decompile.Image(result.exe_path), decompile.Image(ORIGINAL)

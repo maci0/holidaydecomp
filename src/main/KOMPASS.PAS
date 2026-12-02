@@ -66,7 +66,7 @@ uses WinProcs, WinTypes, SCHIRM, ENDE, GFX, MONITOR, SCHLUSS, SEG15, UBERMENU, S
 procedure TCompassSouthToggle.Activate;
 begin
   SetMapOrientation(0);
-  with TKompassform(G6620) do
+  with TKompassform(CompassFormPtr) do
   begin
     ModeButtons[1].ClearSelection(Pointer(Bild));
     ModeButtons[2].ClearSelection(Pointer(Bild));
@@ -78,7 +78,7 @@ end;
 procedure TCompassEastToggle.Activate;
 begin
   SetMapOrientation(3);
-  with TKompassform(G6620) do
+  with TKompassform(CompassFormPtr) do
   begin
     ModeButtons[0].ClearSelection(Pointer(Bild));
     ModeButtons[2].ClearSelection(Pointer(Bild));
@@ -90,7 +90,7 @@ end;
 procedure TCompassNorthToggle.Activate;
 begin
   SetMapOrientation(2);
-  with TKompassform(G6620) do
+  with TKompassform(CompassFormPtr) do
   begin
     ModeButtons[0].ClearSelection(Pointer(Bild));
     ModeButtons[1].ClearSelection(Pointer(Bild));
@@ -102,7 +102,7 @@ end;
 procedure TCompassWestToggle.Activate;
 begin
   SetMapOrientation(1);
-  with TKompassform(G6620) do
+  with TKompassform(CompassFormPtr) do
   begin
     ModeButtons[0].ClearSelection(Pointer(Bild));
     ModeButtons[1].ClearSelection(Pointer(Bild));
@@ -113,9 +113,9 @@ end;
 { ADDRESS: MAIN 0x00072b5b }
 procedure TCompassCollapseButton.Activate;
 begin
-  CollapseCompass(G6620^);
-  SEG24.PBitmapToggle(@PSeg7(P6532)^.Sub40C)^.ClearSelection(Pointer(PSeg7(P6532)^.F19C));
-  TControl(PSeg7(P6532)^.F19C).Refresh;
+  CollapseCompass(CompassFormPtr^);
+  SEG24.PBitmapToggle(@PSeg7(MainScreenFormPtr)^.Sub40C)^.ClearSelection(Pointer(PSeg7(MainScreenFormPtr)^.F19C));
+  TControl(PSeg7(MainScreenFormPtr)^.F19C).Refresh;
 end;
 
 { ADDRESS: MAIN 0x00072c04 }
@@ -343,7 +343,7 @@ end;
 { ADDRESS: MAIN 0x00073557 }
 procedure TKompassform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
-  SCHIRM.THauptschirm(@MAP.P6532^).FormKeyDown(Sender, Key, Shift);
+  SCHIRM.THauptschirm(@MAP.MainScreenFormPtr^).FormKeyDown(Sender, Key, Shift);
 end;
 { Synthetic CallersInit7 reachability fragment omitted:
   not executed at unit init. Recovered procedure bodies are kept;

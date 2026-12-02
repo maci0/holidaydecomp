@@ -28,12 +28,15 @@ class BaumenuPickerTest(unittest.TestCase):
             "uses Controls,ExtCtrls,WinProcs,WinTypes,MAP,DataVal,GFX,DARSTELL;\n{$F-}\n" + body
             + "\n{$F+}\nprocedure KeepPicker;var P:TPoint;begin Proc3_39C2(0,0,P);end;\nend.\n")
         maps = (ROOT / "src/main/MAP.PAS").read_text()
-        names = ("P6532", "W5530", "W5532", "W5534", "G6696", "G6692", "G669E", "G669A",
-                 "MapTileC", "G667E", "G668A", "G668E", "W5FCE", "Pad54DC")
+        names = ("MainScreenFormPtr", "ViewportOriginX", "ViewportOriginY", "ViewportParityBias", "G6696", "G6692", "G669E", "G669A",
+                 "TerrainSlopeKindMap", "G667E", "G668A", "G668E", "W5FCE", "Pad54DC")
         variables = [next(line for line in maps.splitlines() if line.startswith("  " + name + ":")) for name in names]
         (work / "MAP.PAS").write_text("unit MAP;interface\ntype TGrid22=array[0..0,0..250]of Byte;PGrid22=^TGrid22;\n"
-                                      "var\n" + "\n".join(variables) + "\nI5530:Integer absolute W5530;"
-                                      "I5532:Integer absolute W5532;\nimplementation\nend.\n")
+                                      "var\n" + "\n".join(variables) + '\n'
+            'ViewportOriginXSigned:Integer absolute ViewportOriginX;\n'
+            'ViewportOriginYSigned:Integer absolute ViewportOriginY;\n'
+            'implementation\n'
+            'end.\n')
         data = flat_data_source()
         constants = [re.search(r"^  " + name + r":.*?\);", data, re.M | re.S)[0] for name in ("Pair00A4", "PredPair")]
         (work / "DATAVAL.PAS").write_text("unit DataVal;interface\nconst\n" + "\n".join(constants)

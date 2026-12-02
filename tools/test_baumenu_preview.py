@@ -31,7 +31,7 @@ class BaumenuPreviewTest(unittest.TestCase):
             + "var ProbeObj:TBuildHit3;\nimplementation\nuses MAP,GFX,WinProcs,DARSTELL;\n"
             + "procedure InspectViews(var A,B,C,D,E,F,G,H,I);begin end;\n" + parent + "\nend.\n")
         map_source = (ROOT / "src/main/MAP.PAS").read_text()
-        names = ("W5FC0", "W5FC2", "Pad5FC4", "W5FCE", "Pad5FD0", "W5FE2", "Pad54F6", "Sel10Board", "Pad6058")
+        names = ("W5FC0", "W5FC2", "Pad5FC4", "W5FCE", "Pad5FD0", "MainMapCanvasHandle", "Pad54F6", "Sel10Board", "Pad6058")
         declarations = [next(line for line in map_source.splitlines() if line.startswith("  " + name + ":")) for name in names]
         (work / "MAP.PAS").write_text("unit MAP;interface\nvar\n" + "\n".join(declarations) + "\nimplementation\nend.\n")
         gfx = (ROOT / "src/main/GFX.PAS").read_text()
@@ -48,7 +48,7 @@ class BaumenuPreviewTest(unittest.TestCase):
                                           + "\nimplementation\n" + normalize + "begin RotateTileKindAndFrame:=0;end;\nend.\n")
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU,MAP;begin\n"
-                           "InspectViews(W5FC0,W5FC2,Pad5FC4,W5FCE,Pad5FD0,W5FE2,Pad54F6,Sel10Board,Pad6058);\n"
+                           "InspectViews(W5FC0,W5FC2,Pad5FC4,W5FCE,Pad5FD0,MainMapCanvasHandle,Pad54F6,Sel10Board,Pad6058);\n"
                            "Proc3_0E4D(ProbeObj);\nend.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=TIMEOUT, extra_args=("-$S-",))
         image, original = decompile.Image(result.exe_path), decompile.Image(ORIGINAL)

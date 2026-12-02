@@ -519,7 +519,7 @@ type
       if Proc8_02DA(X, Y, $10) then
       begin
         TForm(PPointer8(@MAP.Pad6600)^).Hide;
-        TForm(MAP.P6612).Show;
+        TForm(MAP.EndFormPtr).Show;
       end;
     end
     else if MAP.Pad6600[9] = $9 then
@@ -834,7 +834,7 @@ type
       $51:
         begin
           Hide;
-          TForm(MAP.P6612).Show;
+          TForm(MAP.EndFormPtr).Show;
         end;
       $4E: DATEN.ReturnToStartMenu;
       $26:

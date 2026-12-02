@@ -176,7 +176,7 @@ begin
       Baumenuebild.Refresh;
       SOUND.PlaySoundEffect(8);
       if ssDouble in Shift then
-        TBaumenue(MAP.P6516).M2C71;
+        TBaumenue(MAP.BuildMenuFormPtr).M2C71;
     end
     else if Proc3_015F(X, Y, 31, PBuildHit3(Self)^) then
     begin
@@ -197,9 +197,9 @@ begin
   begin
     UnrecoveredState[$6B] := 2;
     WinProcs.GetCursorPos(Base);
-    Base.X := Base.X - TBaumenue(MAP.P6516).Left;
-    Base.Y := Base.Y - TBaumenue(MAP.P6516).Top;
-    TBaumenue(MAP.P6516).ClientHeight := 16;
+    Base.X := Base.X - TBaumenue(MAP.BuildMenuFormPtr).Left;
+    Base.Y := Base.Y - TBaumenue(MAP.BuildMenuFormPtr).Top;
+    TBaumenue(MAP.BuildMenuFormPtr).ClientHeight := 16;
     UnrecoveredState[$79] := Byte(ssDouble in Shift);
   end;
 end;
@@ -239,7 +239,7 @@ begin
       if Proc3_015F(X, Y, 1, PBuildHit3(Self)^) then
       begin
         DATEN.DeactivateModeAndSelectDefault(UnrecoveredState[$2D]);
-        TBaumenue(MAP.P6516).M2C71;
+        TBaumenue(MAP.BuildMenuFormPtr).M2C71;
       end;
     end
     else if UnrecoveredState[$6B] = 29 then
@@ -250,7 +250,7 @@ begin
       if Proc3_015F(X, Y, 29, PBuildHit3(Self)^) then
       begin
         DATEN.DeactivateModeAndSelectDefault(UnrecoveredState[$2D]);
-        TBaumenue(MAP.P6516).M2C71;
+        TBaumenue(MAP.BuildMenuFormPtr).M2C71;
       end;
     end
     else if UnrecoveredState[$6B] = 31 then
@@ -260,7 +260,7 @@ begin
       SOUND.PlaySoundEffect(10);
       if Proc3_015F(X, Y, 31, PBuildHit3(Self)^) then
       begin
-        TBaumenue(MAP.P6516).M2C71;
+        TBaumenue(MAP.BuildMenuFormPtr).M2C71;
       end;
     end
     else if UnrecoveredState[$6B] = 10 then
@@ -303,7 +303,7 @@ begin
     end;
   end;
   if (UnrecoveredState[$6B] = 2) and (UnrecoveredState[$79] = 0) then
-    TBaumenue(MAP.P6516).ClientHeight := PBuildHit3(Self)^.F1FA^[UnrecoveredState[$6C], 0].W6 + 1;
+    TBaumenue(MAP.BuildMenuFormPtr).ClientHeight := PBuildHit3(Self)^.F1FA^[UnrecoveredState[$6C], 0].W6 + 1;
   UnrecoveredState[$6B] := 0;
 end;
 
@@ -601,10 +601,10 @@ begin
           Selection := PChoiceWords3(Obj.F184)^[Obj.F1AC, Obj.F1AE[Obj.F1AC], 0];
       end;
   end;
-  Proc3_1502(11, 1, 10, PNames127_3(MAP.G736A)^[Selection], Obj);
+  Proc3_1502(11, 1, 10, PNames127_3(MAP.BuildingLongNamesPtr)^[Selection], Obj);
   Proc3_1502(14, 2, 9, GFX.FormatScaledInteger(PValues16_3(MAP.G736E)^[Selection].Value0), Obj);
   Proc3_1502(17, 2, 9, IntToStr(PStats3(MAP.G7372)^[Selection].Value2), Obj);
-  Proc3_1502(18, 0, 9, PCategories3(MAP.G7362)^[PStats3(MAP.G7372)^[Selection].Category], Obj);
+  Proc3_1502(18, 0, 9, PCategories3(MAP.BuildingCategoryNamesPtr)^[PStats3(MAP.G7372)^[Selection].Category], Obj);
   Proc3_1502(20, 2, 9, GFX.FormatScaledInteger(PValues16_3(MAP.G736E)^[Selection].Value4), Obj);
   Proc3_1502(26, 2, 9, GFX.FormatScaledInteger(PValues16_3(MAP.G736E)^[Selection].Value8), Obj);
   Proc3_1502(23, 2, 9, IntToStr(PStats3(MAP.G7372)^[Selection].Value6), Obj);
@@ -654,10 +654,10 @@ begin
         begin
           if Obj.F1AE[Obj.F1AC] = Index then
             Proc3_1917(Row, 1,
-              PNames3(MAP.G7366)^[PChoices3(Obj.F184)^[Obj.F1AC, Index].W0], Obj)
+              PNames3(MAP.BuildingShortNamesPtr)^[PChoices3(Obj.F184)^[Obj.F1AC, Index].W0], Obj)
           else
             Proc3_1917(Row, 0,
-              PNames3(MAP.G7366)^[PChoices3(Obj.F184)^[Obj.F1AC, Index].W0], Obj);
+              PNames3(MAP.BuildingShortNamesPtr)^[PChoices3(Obj.F184)^[Obj.F1AC, Index].W0], Obj);
           Inc(Row);
           Inc(Index);
         end;
@@ -957,7 +957,7 @@ end;
 { ADDRESS: MAIN 0x00032a17 }
 procedure Proc3_2A17;
 begin
-  Obj.F1AC := Byte(MAP.W6056);
+  Obj.F1AC := Byte(MAP.ActiveMapToolMode);
   Obj.Pad1AD := MAP.B5FBE;
   case Obj.F1AC of
     10, 18, 14: Obj.F1EC := 2;
@@ -978,7 +978,7 @@ end;
 { ADDRESS: MAIN 0x00032b01 }
 procedure Proc3_2B01;
 begin
-  Obj.F1AC := Byte(MAP.W6056);
+  Obj.F1AC := Byte(MAP.ActiveMapToolMode);
   Obj.Pad1AD := MAP.B5FBE;
   case Obj.F1AC of
     10, 18, 14: Obj.F1EC := 2;
@@ -1009,7 +1009,7 @@ begin
   SOUND.PlaySoundEffect($E);
   Height := 0;
   UnrecoveredState[$7E] := 0;
-  TControl(MAP.P6532).BringToFront;
+  TControl(MAP.MainScreenFormPtr).BringToFront;
 end;
 
 { ADDRESS: MAIN 0x00032d12 }
@@ -1102,7 +1102,7 @@ procedure TBaumenue.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftSta
 begin
   case Key of
     $70..$7B, $31..$39, $13:
-      SCHIRM.THauptschirm(@MAP.P6532^).FormKeyDown(Sender, Key, Shift);
+      SCHIRM.THauptschirm(@MAP.MainScreenFormPtr^).FormKeyDown(Sender, Key, Shift);
     $27: begin
       MAP.B5FBE := PKeyTable3(@DATEN.Data1400[$DA])^[UnrecoveredState[$2C]];
       DATEN.ToggleSelectedModeButton;
@@ -1116,7 +1116,7 @@ begin
       M2C71;
     end;
     $0D: M2C71;
-    $20: TControl(MAP.P6532).BringToFront;
+    $20: TControl(MAP.MainScreenFormPtr).BringToFront;
   end;
 end;
 
@@ -1169,13 +1169,13 @@ type
   end;
 var
   Status: Word;
-  Volume: LongInt absolute MAP.P6330;
+  Volume: LongInt absolute MAP.MidiVolumeBits;
   Scale: TScaleView3 absolute MAP.Pad1751;
 begin
   Volume := Value;
   Scale.Value := Volume * $028F + (Volume * $028F) * $10000;
-  Status := MMSystem.midiOutSetVolume(THintergrund(MAP.P6456).MusikMediaPlayer.DeviceID, Scale.Value);
-  Status := MMSystem.midiOutSetVolume(THintergrund(MAP.P6456).MusikMediaPlayer.DeviceID + 1, Scale.Value);
+  Status := MMSystem.midiOutSetVolume(THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.DeviceID, Scale.Value);
+  Status := MMSystem.midiOutSetVolume(THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.DeviceID + 1, Scale.Value);
 end;
 
 { ADDRESS: MAIN 0x0003367e }
@@ -1204,7 +1204,7 @@ var
 begin
   if DATEN.Pair005A[1] <> 0 then
   begin
-    if THintergrund(MAP.P6456).MusikMediaPlayer.Position = State.Position then
+    if THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Position = State.Position then
     begin
       Initial := State.Index;
       Inc(State.Index);
@@ -1214,18 +1214,18 @@ begin
         Inc(State.Index);
         if State.Index > 6 then State.Index := 0;
       end;
-      if THintergrund(MAP.P6456).MusikMediaPlayer.Error = 0 then
-        THintergrund(MAP.P6456).MusikMediaPlayer.Stop;
-      if THintergrund(MAP.P6456).MusikMediaPlayer.Error = 0 then
-        THintergrund(MAP.P6456).MusikMediaPlayer.Eject;
-      THintergrund(MAP.P6456).MusikMediaPlayer.Close;
-      THintergrund(MAP.P6456).MusikMediaPlayer.FileName := Path.Root + Songs.Names[State.Index];
-      if THintergrund(MAP.P6456).MusikMediaPlayer.Error = 0 then
-        THintergrund(MAP.P6456).MusikMediaPlayer.Open;
-      if THintergrund(MAP.P6456).MusikMediaPlayer.Error = 0 then
-        THintergrund(MAP.P6456).MusikMediaPlayer.Play;
+      if THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Error = 0 then
+        THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Stop;
+      if THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Error = 0 then
+        THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Eject;
+      THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Close;
+      THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.FileName := Path.Root + Songs.Names[State.Index];
+      if THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Error = 0 then
+        THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Open;
+      if THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Error = 0 then
+        THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Play;
     end;
-    State.Position := THintergrund(MAP.P6456).MusikMediaPlayer.Position;
+    State.Position := THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Position;
   end;
 end;
 
@@ -1255,9 +1255,9 @@ end;
 procedure Proc3_3814;
 begin
   if DATEN.Pair005A[1] <> 0 then begin
-    THintergrund(MAP.P6456).MusikMediaPlayer.Stop;
-    THintergrund(MAP.P6456).MusikMediaPlayer.Eject;
-    THintergrund(MAP.P6456).MusikMediaPlayer.Close;
+    THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Stop;
+    THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Eject;
+    THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Close;
   end;
 end;
 
@@ -1285,9 +1285,9 @@ begin
   if DATEN.Pair005A[1] = 0 then
   begin
     State.Position := 12345;
-    THintergrund(MAP.P6456).MusikMediaPlayer.FileName := Path.Root + Songs.Names[State.Index];
-    THintergrund(MAP.P6456).MusikMediaPlayer.Open;
-    THintergrund(MAP.P6456).MusikMediaPlayer.Play;
+    THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.FileName := Path.Root + Songs.Names[State.Index];
+    THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Open;
+    THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Play;
     DATEN.Pair005A[1] := 1;
   end;
 end;
@@ -1296,8 +1296,8 @@ end;
 procedure StopMusicPlayback;
 begin
   if DATEN.Pair005A[1] <> 0 then begin
-    THintergrund(MAP.P6456).MusikMediaPlayer.Stop;
-    THintergrund(MAP.P6456).MusikMediaPlayer.Close;
+    THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Stop;
+    THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Close;
     DATEN.Pair005A[1] := 0;
   end;
 end;
@@ -1368,7 +1368,7 @@ var
 begin
   MAP.B6054 := 0;
   if 3 in Flags[8] then
-    case MAP.W6056 of
+    case MAP.ActiveMapToolMode of
       $10: ;
     end;
 end;
@@ -1376,7 +1376,7 @@ end;
 { ADDRESS: MAIN 0x000339b3 }
 procedure Proc3_39B3;
 begin
-  Proc3_3D8D(MAP.W605A);
+  Proc3_3D8D(MAP.HoveredTileX);
 end;
 
 {$F-}
@@ -1410,28 +1410,28 @@ var
   ResultPoint: TPoint absolute A0;
   Heights: THeightOffsets3 absolute DATEN.Pair00A4;
 begin
-  X := X - TControl(MAP.P6532).Left - PMapForm3(MAP.P6532)^.Image.Left;
+  X := X - TControl(MAP.MainScreenFormPtr).Left - PMapForm3(MAP.MainScreenFormPtr)^.Image.Left;
   X := GFX.MaxInt32(0, X);
-  X := GFX.MinInt32(PMapForm3(MAP.P6532)^.Image.Width, X);
-  Y := Y - TControl(MAP.P6532).Top - PMapForm3(MAP.P6532)^.Image.Top;
+  X := GFX.MinInt32(PMapForm3(MAP.MainScreenFormPtr)^.Image.Width, X);
+  Y := Y - TControl(MAP.MainScreenFormPtr).Top - PMapForm3(MAP.MainScreenFormPtr)^.Image.Top;
   Y := GFX.MaxInt32(0, Y);
-  Y := GFX.MinInt32(PMapForm3(MAP.P6532)^.Image.Height, Y);
+  Y := GFX.MinInt32(PMapForm3(MAP.MainScreenFormPtr)^.Image.Height, Y);
   Column := X div 32;
   GFX.CacheBitmapCanvasHandles;
   MouseY := Y;
-  Parity := (Column mod 2 + Integer(MAP.W5534)) mod 2;
+  Parity := (Column mod 2 + Integer(MAP.ViewportParityBias)) mod 2;
   Found := False;
   YOffset := -16;
-  WorldX := PColumnOffsets3(MAP.G6692)^[DATEN.Pred7c, Parity, Column] + MAP.I5530 +
+  WorldX := PColumnOffsets3(MAP.G6692)^[DATEN.Pred7c, Parity, Column] + MAP.ViewportOriginXSigned +
     PRowOffsets3(MAP.G6696)^[DATEN.Pred7c, Parity, 0];
-  WorldY := PColumnOffsets3(MAP.G669A)^[DATEN.Pred7c, Parity, Column] + MAP.I5532 +
+  WorldY := PColumnOffsets3(MAP.G669A)^[DATEN.Pred7c, Parity, Column] + MAP.ViewportOriginYSigned +
     PRowOffsets3(MAP.G669E)^[DATEN.Pred7c, Parity, 0];
   NextParity := 1 - Parity;
   repeat
     if (WorldX >= 0) and (WorldY >= 0) and (WorldX <= 250) and (WorldY <= 250) then
     begin
       Height := DARSTELL.GetViewCornerHeight(WorldX, WorldY);
-      Terrain := PTerrainMap3(MAP.G667E)^[DATEN.Pred7c, MAP.MapTileC^[WorldX, WorldY]];
+      Terrain := PTerrainMap3(MAP.G667E)^[DATEN.Pred7c, MAP.TerrainSlopeKindMap^[WorldX, WorldY]];
     end
     else
     begin
@@ -1450,7 +1450,7 @@ begin
       if (WorldX >= 0) and (WorldY >= 0) and (WorldX <= 250) and (WorldY <= 250) then
       begin
         Height := DARSTELL.GetViewCornerHeight(WorldX, WorldY);
-        Terrain := PTerrainMap3(MAP.G667E)^[DATEN.Pred7c, MAP.MapTileC^[WorldX, WorldY]];
+        Terrain := PTerrainMap3(MAP.G667E)^[DATEN.Pred7c, MAP.TerrainSlopeKindMap^[WorldX, WorldY]];
       end
       else
       begin

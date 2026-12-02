@@ -79,15 +79,15 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         body = gen_tree._RECOVERED_METHOD_BODIES[("THauptschirm", "UeberschriftbildMouseDown")]
         self.assertIn(".B1DA := Byte(ssDouble in Shift);", body)
         self.assertIn("WinProcs.GetCursorPos(PPoint1B8E(@MAP.P6046)^);", body)
-        self.assertIn("^.X - TControl(MAP.P6532).Left;", body)
-        self.assertIn("^.Y - TControl(MAP.P6532).Top;", body)
-        self.assertIn("TForm(MAP.P6532).ClientHeight := $10;", body)
+        self.assertIn("^.X - TControl(MAP.MainScreenFormPtr).Left;", body)
+        self.assertIn("^.Y - TControl(MAP.MainScreenFormPtr).Top;", body)
+        self.assertIn("TForm(MAP.MainScreenFormPtr).ClientHeight := $10;", body)
 
     def test_heading_mouse_move_keeps_signed_subtraction_before_clamping(self) -> None:
         body = gen_tree._RECOVERED_METHOD_BODIES[("THauptschirm", "UeberschriftbildMouseMove")]
         self.assertIn("if ssLeft in Shift then", body)
-        self.assertIn("LongInt(Integer(MAP.W54FC) - TControl(MAP.P6532).Width)", body)
-        self.assertIn("LongInt(Integer(MAP.W54FE) - TControl(MAP.P6532).Height)", body)
+        self.assertIn("LongInt(Integer(MAP.W54FC) - TControl(MAP.MainScreenFormPtr).Width)", body)
+        self.assertIn("LongInt(Integer(MAP.W54FE) - TControl(MAP.MainScreenFormPtr).Height)", body)
         self.assertEqual(body.count("GFX.MaxInt32(0, LongInt("), 2)
         self.assertEqual(body.count("Integer(GFX.MinInt32("), 2)
 
@@ -128,17 +128,17 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
                     if decl == "procedure Proc4_04BC(A0: Pointer);")
         self.assertIn("BAUMENU.Proc3_3D8D(R);", body)
-        self.assertIn("R[3] := Cursor.X - TControl(MAP.P6532).Left;", body)
-        self.assertIn("R[2] := Cursor.Y - TControl(MAP.P6532).Top;", body)
+        self.assertIn("R[3] := Cursor.X - TControl(MAP.MainScreenFormPtr).Left;", body)
+        self.assertIn("R[2] := Cursor.Y - TControl(MAP.MainScreenFormPtr).Top;", body)
         self.assertIn("R01: LongInt absolute R;", body)
-        self.assertIn("INFOBOXU.Proc7_1EAC(R[3], R[2], R01, INFOBOXU.TInfoBoxState(MAP.P65FC^));", body)
+        self.assertIn("INFOBOXU.Proc7_1EAC(R[3], R[2], R01, INFOBOXU.TInfoBoxState(MAP.InfoBoxFormPtr^));", body)
 
     def test_ending_drag_requires_mode_two_and_uses_its_own_geometry(self) -> None:
         body = gen_tree._RECOVERED_METHOD_BODIES[("TEndeform", "EndeImageMouseMove")]
         self.assertIn("if (MAP.Pad6616[8] = 2) and (ssLeft in Shift) then", body)
         self.assertIn("TControl(Self).Left :=", body)
         self.assertIn("TControl(Self).Top :=", body)
-        self.assertNotIn("MAP.P6532", body)
+        self.assertNotIn("MAP.MainScreenFormPtr", body)
         self.assertEqual(body.count("GFX.MaxInt32(0, LongInt("), 2)
 
     def test_private_bounds_test_returns_boolean_with_signed_byte_index(self) -> None:
@@ -163,7 +163,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
     def test_heading_text_uses_main_image_and_borrowed_first_string(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
                     if decl == "procedure Proc4_1E4F(A0: Pointer);")
-        self.assertIn("GFX.DrawBitmapText(PView1E4F(MAP.P6532)^.Image, 1, 0, 1,", body)
+        self.assertIn("GFX.DrawBitmapText(PView1E4F(MAP.MainScreenFormPtr)^.Image, 1, 0, 1,", body)
         self.assertIn("PWidth1E4F(@Data1400[$18C])^, 1, 1, PText1E4F(PPointer1E4F(@MAP.Pad734E[0])^)^);", body)
         self.assertNotIn("PView1E4F(A0)", body)
 
@@ -193,7 +193,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("Self.UnrecoveredState[$24F] = 0", body)
         self.assertIn("Proc4_07DC(A0, A1, PState2D4C(Self)^);", body)
         self.assertNotIn("SSeg", body)
-        self.assertNotIn("MAP.P6532", body)
+        self.assertNotIn("MAP.MainScreenFormPtr", body)
         source = gen_tree.unit_source('SCHIRM', 4, 16212, ("THauptschirm",), "static-link ownership",
                                       ["Forms", "Classes", "Controls", "ExtCtrls", "Graphics"], ["MAP"],
                                       fields={}, methods={"THauptschirm": ("FormKeyDown",)},
@@ -219,7 +219,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
                     if decl == "procedure Proc4_2D31(A0: Byte);")
         self.assertIn("DATEN.SetMapOrientation(Byte(A0));", body)
-        self.assertIn("KOMPASS.RefreshCompassModeSelection(INFOBOXU.TCompassStateView(MAP.G6620^));", body)
+        self.assertIn("KOMPASS.RefreshCompassModeSelection(INFOBOXU.TCompassStateView(MAP.CompassFormPtr^));", body)
 
     def test_main_move_uses_same_history_and_shift_presence_flag(self) -> None:
         _, body = gen_tree.class_block(("THauptschirm",), {},
@@ -272,7 +272,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         _, body = gen_tree.class_block(("THauptschirm",), {},
                                      {"THauptschirm": ("UeberschriftbildMouseUp",)}, {})
         self.assertIn("if PState1C58(Self)^.B1DA = 0 then", body)
-        self.assertIn("TForm(MAP.P6532).ClientHeight := PHeight1C58(@Data1400[$17A])^;", body)
+        self.assertIn("TForm(MAP.MainScreenFormPtr).ClientHeight := PHeight1C58(@Data1400[$17A])^;", body)
 
     def test_animation_sound_dispatch_keeps_removal_before_kind_read(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]
@@ -297,8 +297,8 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]
                     if decl == "procedure ReleaseAnimationSubsystem;")
         expected = ["FreeMem(Slots, $FA28);", "FreeMem(G6FEA, $3AB2);",
-                    "FreeMem(Table, $1D60);", "FreeMem(MapTile1, $F619);",
-                    "FreeMem(MapTile2, $F619);",
+                    "FreeMem(Table, $1D60);", "FreeMem(PrimaryActorTileStateMap, $F619);",
+                    "FreeMem(SecondaryActorTileStateMap, $F619);",
                     "FreeMem(PPointer88BB(@Pad717E[0])^, $194);",
                     "FreeMem(G6FE2, $BA0);", "FreeMem(SortSlots17, $258C);",
                     "FreeMem(G6FC6, $300);"]
@@ -320,8 +320,8 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
     def test_data_window_guard_uses_existing_receiver_and_form_show(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
                     if decl == "procedure TMainCloseButton.Activate;")
-        self.assertIn("if PRec6612(MAP.P6612)^.B180 = 0 then", body)
-        self.assertIn("TForm(MAP.P6612).Show;", body)
+        self.assertIn("if PRec6612(MAP.EndFormPtr)^.B180 = 0 then", body)
+        self.assertIn("TForm(MAP.EndFormPtr).Show;", body)
 
     def test_animation_dispatch_wrapper_preserves_state_pair_and_result(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]
@@ -409,7 +409,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("TInfobox2", gen_tree.FORM_ORDER)
         self.assertEqual(gen_tree.segment_of_class("TInfobox2"), 7)
         self.assertEqual(gen_tree.form_variable("TInfobox2"), "FInfobox2")
-        self.assertIn("Application.CreateForm(TInfobox2, MAP.P65FC);", gen_tree.program_source())
+        self.assertIn("Application.CreateForm(TInfobox2, MAP.InfoBoxFormPtr);", gen_tree.program_source())
 
     def test_information_box_mouse_down_keeps_event_signature(self) -> None:
         cls, method = "TInfobox2", "InfoimageMouseDown"
@@ -424,9 +424,9 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
                                       fields={}, methods={"THintergrund": ("FormCreate",)},
                                       handlers={"THintergrund": {"FormCreate": "OnCreate"}})
         self.assertIn("function Proc0_3ED1(A0, A1: Integer): Integer;", source)
-        self.assertIn("Proc0_3ED1 := G5510^[A0, A1]", source)
+        self.assertIn("Proc0_3ED1 := TileVisualVariantMap^[A0, A1]", source)
         self.assertIn("function Proc0_3F15(A0, A1: Integer): Integer;", source)
-        self.assertIn("Proc0_3F15 := G5514^[A0, A1]", source)
+        self.assertIn("Proc0_3F15 := TileOwnerIdMap^[A0, A1]", source)
 
     def test_unrecovered_body_stays_a_stub(self) -> None:
         _, bodies = gen_tree.class_block(("TOther",), {}, {"TOther": ("FormCreate",)}, {})

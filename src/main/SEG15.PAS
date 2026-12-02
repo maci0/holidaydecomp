@@ -12,31 +12,32 @@ uses Classes;
 
 type
   TConstructionPoint = packed record X,Y:SmallInt;end;
-procedure Proc15_0002(Day: SmallInt);
-function Proc15_014C(A0: Byte): LongInt;
-procedure Proc15_0172(A0: LongInt; A1: Byte);
-function Proc15_0191(Actor: Byte): LongInt;
+procedure TriggerPhaseScheduledNodeEvents(FramePhase: SmallInt);
+function GetActorClassZeroCount(A0: Byte): LongInt;
+procedure SetActorClassZeroCount(A0: LongInt; A1: Byte);
+function GetActorBalance(Actor: Byte): LongInt;
 procedure AdjustActorBalance(Amount: LongInt; Actor: Byte);
-procedure Proc15_0466(Amount: LongInt; Actor: Byte);
-function Proc15_057A(A0: Byte): LongInt;
-function Proc15_05A0(A0: Byte): LongInt;
-procedure Proc15_05C6(Amount: LongInt; Actor: Byte);
-procedure Proc15_061B(Amount: LongInt; Actor: Byte);
-function Proc15_0692(A0: LongInt): Byte;
-procedure Proc15_0780(A0: Pointer);
+procedure SetActorLoanBalance(Amount: LongInt; Actor: Byte);
+function GetActorLoanBalance(A0: Byte): LongInt;
+function GetActorLoanInterestCharge(A0: Byte): LongInt;
+procedure TryTakeActorLoan(Amount: LongInt; Actor: Byte);
+procedure TryRepayActorLoan(Amount: LongInt; Actor: Byte);
+function ComputeCompositeSineWave(A0: LongInt): Byte;
+procedure TransformStatisticsVector(A0: Pointer);
 procedure UpdateCellRegionMembership(R,C:Byte);
-procedure Proc15_0D00(Y, X: Byte);
+procedure RemoveCellFromRegion(Y, X: Byte);
 function FindClassifiedNodeAtPoint(YCoord, XCoord: SmallInt): Pointer;
-procedure Proc15_17A0(X,Y:SmallInt;var Kind:Byte;var Total,Value:LongInt;var Count:SmallInt;var State,Extra:Byte);
+procedure QueryClassifiedNodeValues(X,Y:SmallInt;var Kind:Byte;var Total,Value:LongInt;var
+  Count:SmallInt;var State,Extra:Byte);
 function FindPlacementContainingPoint(YCoord, XCoord: SmallInt): Pointer;
 procedure PlaceConstruction(Position: LongInt; Kind, Actor, Code: Byte; Amount: LongInt);
 procedure CompleteTimedPlacement(P: Pointer);
 function TryPlaceConstructionLine(C1,R1,C2,R2:SmallInt;var Point:TConstructionPoint;Actor:Byte):Boolean;
-procedure Proc15_280B(PackedPoint:Pointer;Actor:Byte);
-procedure Proc15_3271;
-procedure Proc15_33C6;
-procedure Proc15_33E5(P: Pointer);
-procedure Proc15_34AD(P: Pointer);
+procedure DemolishTileOrBuilding(PackedPoint:Pointer;Actor:Byte);
+procedure InitializeFinanceAndRegionState;
+procedure ReleaseRegionAndActorState;
+procedure WriteFinanceAndStatisticsState(P: Pointer);
+procedure ReadFinanceAndStatisticsState(P: Pointer);
 
 
 implementation
@@ -45,7 +46,7 @@ uses DATEN, BAUMENU, GFX, DARSTELL, SCHLUSS, GELDMENU, UBERMENU, ANIM, EREIGN, S
   SEG24;
 
 { ADDRESS: MAIN 0x000f0002 }
-procedure Proc15_0002;
+procedure TriggerPhaseScheduledNodeEvents;
 type
  P44=^T44;
  T44=packed record
@@ -74,23 +75,23 @@ begin
  while First<>nil do
  begin
   with First^ do
-   if LongInt(Day)=(LongInt(X)+LongInt(Y)) mod 30 then
+   if LongInt(FramePhase)=(LongInt(X)+LongInt(Y)) mod 30 then
     if Random(100)<(LongInt(F10)*100) div LongInt(PShapes(MAP.G7372)^[Kind].S6) then
-     EREIGN.Proc18_1A25(XY);
+     EREIGN.SpawnActorsForTileKind(XY);
   First:=First^.Next;
  end;
  Second:=Head27;
  while Second<>nil do
  begin
   with Second^ do
-   if LongInt(Day)=(LongInt(X)*LongInt(Y)) mod 30 then
-    if F15>Random(100) then EREIGN.Proc18_1A25(XY);
+   if LongInt(FramePhase)=(LongInt(X)*LongInt(Y)) mod 30 then
+    if F15>Random(100) then EREIGN.SpawnActorsForTileKind(XY);
   Second:=Second^.Next;
  end;
 end;
 
 { ADDRESS: MAIN 0x000f014c }
-function Proc15_014C(A0: Byte): LongInt;
+function GetActorClassZeroCount(A0: Byte): LongInt;
 type
   TValues = packed record
     Opaque: array[0..$5B] of Byte;
@@ -99,11 +100,11 @@ type
 var
   Storage: TValues absolute MAP.Pad6F30;
 begin
-  Proc15_014C := Storage.Values[A0];
+  GetActorClassZeroCount := Storage.Values[A0];
 end;
 
 { ADDRESS: MAIN 0x000f0172 }
-procedure Proc15_0172(A0: LongInt; A1: Byte);
+procedure SetActorClassZeroCount(A0: LongInt; A1: Byte);
 type
   TValues = packed record
     Opaque: array[0..$5B] of Byte;
@@ -116,19 +117,19 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000f0191 }
-function Proc15_0191(Actor: Byte): LongInt;
+function GetActorBalance(Actor: Byte): LongInt;
 var
   Balances: array[1..8] of LongInt absolute MAP.Pad6F30;
 begin
   if DATEN.Pair0070[0] = 0 then
   begin
     if (Actor >= 1) and (Actor <= DATEN.Data1400[$79]) then
-      Proc15_0191 := Balances[Actor]
+      GetActorBalance := Balances[Actor]
     else
-      Proc15_0191 := 100000000;
+      GetActorBalance := 100000000;
   end
   else
-    Proc15_0191 := 100000000;
+    GetActorBalance := 100000000;
 end;
 
 { ADDRESS: MAIN 0x000f01e7 }
@@ -172,7 +173,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000f0466 }
-procedure Proc15_0466(Amount: LongInt; Actor: Byte);
+procedure SetActorLoanBalance(Amount: LongInt; Actor: Byte);
 type
   TInput = packed record
     Opaque: array[0..$1B] of Byte;
@@ -197,7 +198,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000f04ce }
-procedure Proc15_04CE(Amount: LongInt; Actor: Byte);
+procedure AdjustActorLoanBalance(Amount: LongInt; Actor: Byte);
 type
   TInput = packed record
     Opaque: array[0..$1B] of Byte;
@@ -224,7 +225,7 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x000f057a }
-function Proc15_057A(A0: Byte): LongInt;
+function GetActorLoanBalance(A0: Byte): LongInt;
 type
   TValues = packed record
     Opaque: array[0..$1B] of Byte;
@@ -233,11 +234,11 @@ type
 var
   Storage: TValues absolute MAP.Pad6F30;
 begin
-  Proc15_057A := Storage.Values[A0];
+  GetActorLoanBalance := Storage.Values[A0];
 end;
 
 { ADDRESS: MAIN 0x000f05a0 }
-function Proc15_05A0(A0: Byte): LongInt;
+function GetActorLoanInterestCharge(A0: Byte): LongInt;
 type
   TValues = packed record
     Opaque: array[0..$3B] of Byte;
@@ -246,11 +247,11 @@ type
 var
   Storage: TValues absolute MAP.Pad6F30;
 begin
-  Proc15_05A0 := Storage.Values[A0];
+  GetActorLoanInterestCharge := Storage.Values[A0];
 end;
 
 { ADDRESS: MAIN 0x000f05c6 }
-procedure Proc15_05C6(Amount: LongInt; Actor: Byte);
+procedure TryTakeActorLoan(Amount: LongInt; Actor: Byte);
 type
   TLimit = packed record
     Opaque: array[0..$0B] of Byte;
@@ -260,30 +261,30 @@ var
   Limit: TLimit absolute MAP.Pad64C2;
   Flags: array[1..8] of Byte absolute MAP.G6F28;
 begin
-  if Limit.Value - Amount >= Proc15_057A(Actor) then
+  if Limit.Value - Amount >= GetActorLoanBalance(Actor) then
   begin
     AdjustActorBalance(Amount, Actor);
-    Proc15_04CE(Amount, Actor);
+    AdjustActorLoanBalance(Amount, Actor);
   end
   else
     Flags[Actor] := 1;
 end;
 
 { ADDRESS: MAIN 0x000f061b }
-procedure Proc15_061B(Amount: LongInt; Actor: Byte);
+procedure TryRepayActorLoan(Amount: LongInt; Actor: Byte);
 var
   Flags: array[1..8] of Byte absolute MAP.G6F28;
 begin
-  if (Proc15_0191(Actor) >= Amount) and (Proc15_057A(Actor) > 0) then
+  if (GetActorBalance(Actor) >= Amount) and (GetActorLoanBalance(Actor) > 0) then
   begin
     AdjustActorBalance(-Amount, Actor);
-    Proc15_04CE(-Amount, Actor);
+    AdjustActorLoanBalance(-Amount, Actor);
     Flags[Actor] := 0;
   end;
 end;
 
 { ADDRESS: MAIN 0x000f0692 }
-function Proc15_0692(A0: LongInt): Byte;
+function ComputeCompositeSineWave(A0: LongInt): Byte;
 type
   TRanges = packed record
     Opaque: array[0..$7F] of Byte;
@@ -299,12 +300,12 @@ begin
   Period1 := Ranges.A;
   Period2 := Ranges.B;
   Value := Round(Sin(Input / Period1) * 90 + 127 + Sin(Input / Period2) * 37);
-  Proc15_0692 := Value;
+  ComputeCompositeSineWave := Value;
 end;
 
 {$F-}
 { ADDRESS: MAIN 0x000f075f }
-procedure Proc15_075F;
+procedure RandomizeSineWaveDivisors;
 type
   TRanges = packed record
     Opaque: array[0..$7F] of Byte;
@@ -320,7 +321,7 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x000f0780 }
-procedure Proc15_0780;
+procedure TransformStatisticsVector;
 type
   TMatrix = array[0..9, 0..9] of SmallInt;
   PMatrix = ^TMatrix;
@@ -361,7 +362,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000f08b2 }
-procedure Proc15_08B2;
+procedure AllocateGlobalStatisticsState;
 type
   PState = ^TState;
   TState = packed record
@@ -383,14 +384,14 @@ begin
     DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@First));
     DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@Second));
     Count := 0;
-    Value := Proc15_0692(0);
+    Value := ComputeCompositeSineWave(0);
   end;
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x000f0903 }
-procedure Proc15_0903;
+procedure FreeGlobalStatisticsState;
 type
   TStorage = packed record
     Opaque: Word;
@@ -405,7 +406,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000f0918 }
-procedure Proc15_0918;
+procedure AllocateActorStatusTable;
 type
   PState = ^TState;
   TState = packed record
@@ -440,7 +441,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000f09e1 }
-procedure Proc15_09E1;
+procedure FreeActorStatusTable;
 begin
   FreeMem(MAP.G6F24, $88);
 end;
@@ -450,11 +451,11 @@ end;
 procedure UpdateCellRegionMembership(R,C:Byte);
 var Up,Right,Left,Down:Byte;Parent:SCHLUSS.PRegionState;ID:Word;
 begin
- if R>=1 then Up:=MAP.Map0^[R-1,C] else Up:=0;
- if C>=1 then Left:=MAP.Map0^[R,C-1] else Left:=0;
- if R<=249 then Down:=MAP.Map0^[R+1,C] else Down:=0;
- if C<=249 then Right:=MAP.Map0^[R,C+1] else Right:=0;
- if Up+Right+Down+Left=0 then MAP.HalfMap^[R div 2,C]:=SCHLUSS.Proc13_2698
+ if R>=1 then Up:=MAP.TerrainHeightMap^[R-1,C] else Up:=0;
+ if C>=1 then Left:=MAP.TerrainHeightMap^[R,C-1] else Left:=0;
+ if R<=249 then Down:=MAP.TerrainHeightMap^[R+1,C] else Down:=0;
+ if C<=249 then Right:=MAP.TerrainHeightMap^[R,C+1] else Right:=0;
+ if Up+Right+Down+Left=0 then MAP.TileRegionIdHalfMap^[R div 2,C]:=SCHLUSS.Proc13_2698
  else
  begin
   if Up>0 then Up:=Byte(GFX.GetRegionIdAtCell(R-1,C));
@@ -465,26 +466,26 @@ begin
   if ((Up=0) or (Up=ID)) and ((Down=0) or (Down=ID)) and
      ((Right=0) or (Right=ID)) and ((Left=0) or (Left=ID)) then
   begin
-   Parent:=SCHLUSS.FindRegionById(ID);Inc(Parent^.F352);MAP.HalfMap^[R div 2,C]:=ID;
+   Parent:=SCHLUSS.FindRegionById(ID);Inc(Parent^.F352);MAP.TileRegionIdHalfMap^[R div 2,C]:=ID;
   end
   else
   begin
-   MAP.HalfMap^[R div 2,C]:=SCHLUSS.MergeRegions(Up,Down);
-   MAP.HalfMap^[R div 2,C]:=SCHLUSS.MergeRegions(GFX.GetRegionIdAtCell(R,C),GFX.GetRegionIdAtCell(R,C-1));
-   MAP.HalfMap^[R div 2,C]:=SCHLUSS.MergeRegions(GFX.GetRegionIdAtCell(R,C),GFX.GetRegionIdAtCell(R,C+1));
+   MAP.TileRegionIdHalfMap^[R div 2,C]:=SCHLUSS.MergeRegions(Up,Down);
+   MAP.TileRegionIdHalfMap^[R div 2,C]:=SCHLUSS.MergeRegions(GFX.GetRegionIdAtCell(R,C),GFX.GetRegionIdAtCell(R,C-1));
+   MAP.TileRegionIdHalfMap^[R div 2,C]:=SCHLUSS.MergeRegions(GFX.GetRegionIdAtCell(R,C),GFX.GetRegionIdAtCell(R,C+1));
    Inc(SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(R,C))^.F352);
   end;
  end;
 end;
 
 { ADDRESS: MAIN 0x000f0d00 }
-procedure Proc15_0D00;
+procedure RemoveCellFromRegion;
 var Up,Right,Left,Down:Byte;Parent:SCHLUSS.PRegionState;ID:Word;
 begin
- if Y>=1 then Up:=MAP.Map0^[Y-1,X] else Up:=0;
- if X>=1 then Left:=MAP.Map0^[Y,X-1] else Left:=0;
- if Y<=249 then Down:=MAP.Map0^[Y+1,X] else Down:=0;
- if X<=249 then Right:=MAP.Map0^[Y,X+1] else Right:=0;
+ if Y>=1 then Up:=MAP.TerrainHeightMap^[Y-1,X] else Up:=0;
+ if X>=1 then Left:=MAP.TerrainHeightMap^[Y,X-1] else Left:=0;
+ if Y<=249 then Down:=MAP.TerrainHeightMap^[Y+1,X] else Down:=0;
+ if X<=249 then Right:=MAP.TerrainHeightMap^[Y,X+1] else Right:=0;
  ID:=GFX.GetRegionIdAtCell(Y,X);
  if ID<>0 then
  begin
@@ -492,23 +493,23 @@ begin
   if (Up+Right+Down+Left=0) and (Parent^.F352<=1) then
   begin
    SCHLUSS.Proc13_2A2B(ID);
-   MAP.HalfMap^[Y div 2,X]:=0;
+   MAP.TileRegionIdHalfMap^[Y div 2,X]:=0;
   end
   else
   begin
    Dec(Parent^.F352);
    if Integer(Y) mod 2=0 then
    begin
-    if (Y<250) and (MAP.Map0^[Y+1,X]=0) then MAP.HalfMap^[Y div 2,X]:=0;
+    if (Y<250) and (MAP.TerrainHeightMap^[Y+1,X]=0) then MAP.TileRegionIdHalfMap^[Y div 2,X]:=0;
    end
-   else if MAP.Map0^[Y-1,X]=0 then MAP.HalfMap^[Y div 2,X]:=0;
+   else if MAP.TerrainHeightMap^[Y-1,X]=0 then MAP.TileRegionIdHalfMap^[Y div 2,X]:=0;
   end;
  end;
 end;
 
 {$F-}
 { ADDRESS: MAIN 0x000f0eda }
-procedure Proc15_0EDA(R, C, Kind: Byte);
+procedure AddTileToRegionStatistics(R, C, Kind: Byte);
 type
  TGroup=packed record Value:LongInt;Entries:array[0..9]of LongInt;end;
  TStats=packed record Groups:array[-1..2]of TGroup;Details:array[3..9]of LongInt;end;
@@ -529,7 +530,7 @@ var
  Storage:TStorage absolute MAP.Pad1786;
  Parent:PParent;Owner:Byte;ID:Word;
 begin
- Owner:=MAP.G5514^[R,C];
+ Owner:=MAP.TileOwnerIdMap^[R,C];
  ID:=GFX.GetRegionIdAtCell(R,C);
  if ID<>0 then
  begin
@@ -576,7 +577,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000f124e }
-procedure Proc15_124E(R, C, Kind: Byte);
+procedure SubtractTileFromRegionStatistics(R, C, Kind: Byte);
 type
  TGroup=packed record Value:LongInt;Entries:array[0..9]of LongInt;end;
  TStats=packed record Groups:array[-1..2]of TGroup;Details:array[3..9]of LongInt;end;
@@ -597,7 +598,7 @@ var
  Storage:TStorage absolute MAP.Pad1786;
  Parent:PParent;Owner:Byte;ID:Word;
 begin
- Owner:=MAP.G5514^[R,C];
+ Owner:=MAP.TileOwnerIdMap^[R,C];
  ID:=GFX.GetRegionIdAtCell(R,C);
  if ID<>0 then
  begin
@@ -644,7 +645,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000f15d9 }
-procedure Proc15_15D9(A0, A1, A2: Byte; A3: ShortInt);
+procedure RegisterPendingPlacement(A0, A1, A2: Byte; A3: ShortInt);
 type
   TPlayer = packed record
     Values: array[0..12] of LongInt;
@@ -666,7 +667,7 @@ var
   Storage: TStorage absolute MAP.Pad64F6;
   Owner: Byte;
 begin
-  Owner := MAP.G5514^[A0, A1];
+  Owner := MAP.TileOwnerIdMap^[A0, A1];
   SCHLUSS.Proc13_1C7D(A0, A1, A2, Byte(A3));
   if (Owner >= 2) and (Owner <= DATEN.Data1400[$79]) then
     Storage.Players^[Owner].Values[A3] := Storage.Players^[Owner].Values[A3] +
@@ -676,9 +677,9 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000f1684 }
-procedure Proc15_1684(A0, A1, A2: Byte);
+procedure RemoveTileRegionContributions(A0, A1, A2: Byte);
 begin
-  Proc15_124E(A0, A1, A2);
+  SubtractTileFromRegionStatistics(A0, A1, A2);
 end;
 {$F+}
 
@@ -709,7 +710,7 @@ begin
   { Native leaves the result undefined when no matching class/node is found. }
   Found := False;
   GFX.NormalizeMapPoint(MAP.PLong22(@XCoord)^, Point);
-  case DATEN.ClassCategories[PKindRules(MAP.G7372)^[MAP.MapTileMid^[Point.X, Point.Y]].ClassID] of
+  case DATEN.ClassCategories[PKindRules(MAP.G7372)^[MAP.StructureTileKindMap^[Point.X, Point.Y]].ClassID] of
     0:
       begin
         Current := ClassZeroHead;
@@ -742,7 +743,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000f17a0 }
-procedure Proc15_17A0(X,Y:SmallInt;var Kind:Byte;var Total,Value:LongInt;
+procedure QueryClassifiedNodeValues(X,Y:SmallInt;var Kind:Byte;var Total,Value:LongInt;
  var Count:SmallInt;var State,Extra:Byte);
 type
  PA=^TA;PB=^TB;
@@ -780,7 +781,7 @@ begin
  Found:=False;
  GFX.NormalizeMapPoint(MAP.PLong22(@Y)^,Point);
  Count:=0;
- case DATEN.ClassCategories[PTiles(MAP.G7372)^[MAP.MapTileMid^[Point.X,Point.Y]].ClassID] of
+ case DATEN.ClassCategories[PTiles(MAP.G7372)^[MAP.StructureTileKindMap^[Point.X,Point.Y]].ClassID] of
   0:begin
    A:=First;
    while (A<>nil) and not Found do
@@ -836,7 +837,7 @@ var
   Found: Boolean;
 begin
   FindPlacementContainingPoint := nil;
-  if MAP.MapTileMid^[XCoord, YCoord] = $1F then
+  if MAP.StructureTileKindMap^[XCoord, YCoord] = $1F then
   begin
     Found := False;
     Current := Head;
@@ -857,7 +858,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000f1a66 }
-procedure Proc15_1A66(A0, A1: SmallInt; Flag: Byte);
+procedure SetClassifiedNodeStateAtPoint(A0, A1: SmallInt; Flag: Byte);
 type
   PItem = ^TItem;
   TItem = packed record
@@ -882,7 +883,7 @@ var
 begin
   Found := False;
   GFX.NormalizeMapPoint(MAP.PLong22(@A1)^, Point);
-  case DATEN.ClassCategories[PTiles(MAP.G7372)^[MAP.MapTileMid^[Point.X, Point.Y]].ClassID] of
+  case DATEN.ClassCategories[PTiles(MAP.G7372)^[MAP.StructureTileKindMap^[Point.X, Point.Y]].ClassID] of
     0:
       begin
         First := Head1;
@@ -915,7 +916,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000f1b5e }
-procedure Proc15_1B5E(Kind: Byte; X, Y: SmallInt; Actor: Byte; Code: ShortInt);
+procedure InitializeConstructionFootprint(Kind: Byte; X, Y: SmallInt; Actor: Byte; Code: ShortInt);
 type
   TCount16 = packed record
     Count: Word;
@@ -931,15 +932,15 @@ begin
   for R := Byte(Y) to Byte(GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Width + Y - 1) do
     for C := Byte(X) to Byte(GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Height + X - 1) do
     begin
-      if MAP.MapTileMid^[R, C] = $0C then
+      if MAP.StructureTileKindMap^[R, C] = $0C then
       begin
         Dec(Parent^.F354);
         GFX.ApplyTileCoarseMapEffect(R, C, $0C, 1);
       end;
-      MAP.MapTileMid^[R, C] := $1F;
+      MAP.StructureTileKindMap^[R, C] := $1F;
       GFX.ApplyTileCoarseMapEffect(R, C, $1F, 0);
-      MAP.G5510^[R, C] := Random(PCounts(MAP.Sel10Board)^[31].Count);
-      MAP.G5514^[R, C] := Actor;
+      MAP.TileVisualVariantMap^[R, C] := Random(PCounts(MAP.Sel10Board)^[31].Count);
+      MAP.TileOwnerIdMap^[R, C] := Actor;
     end;
   DARSTELL.RedrawMapRect(Y, X,
     GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Width,
@@ -947,8 +948,8 @@ begin
   UEMAP2.RefreshOverviewChangedArea(Y, X,
     GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Width + Y - 1,
     GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Height + X - 1,
-    @SCHLUSS.PSlot13(MAP.G723A)^);
-  Proc15_15D9(Byte(Y), Byte(X), Kind, Code);
+    @SCHLUSS.PSlot13(MAP.OverviewMapFormPtr)^);
+  RegisterPendingPlacement(Byte(Y), Byte(X), Kind, Code);
 end;
 {$F+}
 
@@ -967,18 +968,18 @@ type
 var CoordinateWords:TPositionWords absolute Position;
 begin
  if Kind=$0C then DATEN.SetTileKind12(CoordinateWords.HighWord,CoordinateWords.LowWord)
- else Proc15_1B5E(Kind,CoordinateWords.HighWord,CoordinateWords.LowWord,Actor,Code);
+ else InitializeConstructionFootprint(Kind,CoordinateWords.HighWord,CoordinateWords.LowWord,Actor,Code);
  AdjustActorBalance(-Amount,Actor);
  if Actor=1 then
  begin
   GELDMENU.AddFinanceAccountValue($67,-GFX.PRecE16(MAP.G736E)^[Kind].A,
-    @GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
-  GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
+    @GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
+  GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
   ANIM.SpawnFloatingValueIndicator(Position,Amount);
  end;
  if (PInfos(MAP.G7372)^[Kind].FC=1) and (Actor=1) then
  begin
-  BAUMENU.Proc3_26B9(Kind,PByte(MAP.P6516)^);
+  BAUMENU.Proc3_26B9(Kind,PByte(MAP.BuildMenuFormPtr)^);
   MAP.B5FBE:=$16;
   DATEN.ToggleSelectedModeButton;
  end;
@@ -986,7 +987,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000f1de9 }
-procedure Proc15_1DE9(P:Pointer);
+procedure ApplyCompletedPlacementTiles(P:Pointer);
 type
  TNode=packed record B0:Byte;X,Y:SmallInt;F5:Word;Kind:Byte;Code:ShortInt;Next:Pointer;end;PNode=^TNode;
  TShape=packed record Count:SmallInt;Pad:array[0..3]of Byte;W6,W8,WA:SmallInt;Rest:array[0..3]of Byte;end;
@@ -1001,7 +1002,7 @@ begin
    case Kind of
     $0C,0,$15:Variant:=
       Byte(LongInt(PShapes(MAP.Sel10Board)^[Kind].WA)*LongInt(Random(PShapes(MAP.Sel10Board)^[Kind].Count)));
-    $3B:if MAP.MapTileA^[X,Y]=0 then Variant:=1 else Variant:=0;
+    $3B:if MAP.TerrainBaseKindMap^[X,Y]=0 then Variant:=1 else Variant:=0;
     else Variant:=0;
    end
   else Variant:=0;
@@ -1009,13 +1010,13 @@ begin
    for I:=Byte(X) to Byte(PShapes(MAP.Sel10Board)^[Kind].W6+X-1) do
    begin
     GFX.ApplyTileCoarseMapEffect(I,J,$1F,1);
-    MAP.MapTileMid^[I,J]:=Kind;
-    MAP.G5510^[I,J]:=Byte(Word(Variant+I-X)+Word(PShapes(MAP.Sel10Board)^[Kind].W6)*Word(J-Y));
+    MAP.StructureTileKindMap^[I,J]:=Kind;
+    MAP.TileVisualVariantMap^[I,J]:=Byte(Word(Variant+I-X)+Word(PShapes(MAP.Sel10Board)^[Kind].W6)*Word(J-Y));
    end;
-  Proc15_0EDA(Byte(X),Byte(Y),Kind);
+  AddTileToRegionStatistics(Byte(X),Byte(Y),Kind);
   DARSTELL.RedrawMapRect(X,Y,PShapes(MAP.Sel10Board)^[Kind].W6,PShapes(MAP.Sel10Board)^[Kind].W8);
   UEMAP2.RefreshOverviewModes1To4Area(
-    X,Y,PShapes(MAP.Sel10Board)^[Kind].W6,PShapes(MAP.Sel10Board)^[Kind].W8,@PByte(MAP.G723A)^);
+    X,Y,PShapes(MAP.Sel10Board)^[Kind].W6,PShapes(MAP.Sel10Board)^[Kind].W8,@PByte(MAP.OverviewMapFormPtr)^);
   UBERMENU.RefreshMenu;
  end;
 end;
@@ -1041,16 +1042,16 @@ var
  KindFlags:TKindFlags absolute DATEN.Data1400;
  Owner:Byte;
 begin
- Proc15_1DE9(P);
+ ApplyCompletedPlacementTiles(P);
  with PNode(P)^ do
  begin
-  Owner:=MAP.G5514^[X,Y];
+  Owner:=MAP.TileOwnerIdMap^[X,Y];
   if (Owner>=2) and (Owner<=DATEN.Data1400[$79]) then
    PlayerStorage.Data^[Owner].Values[Code]:=
       PlayerStorage.Data^[Owner].Values[Code]-LongInt(PMetas(MAP.G7372)^[Kind].S6);
   ANIM.RemoveKind38ActorsInFootprint(Y,X,Kind);
   if Kind in[$6F..$7C] then
-   SOUND.Proc20_02AD(Location,Kind)
+   SOUND.QueueBuildingSpecialEvent(Location,Kind)
   else if Kind in KindFlags.Values then
    PState(MAP.G6F24)^.C[Owner]:=Byte(GFX.MinInt32(100,LongInt(PState(MAP.G6F24)^.C[Owner]+30)));
  end;
@@ -1059,7 +1060,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000f2178 }
-procedure Proc15_2178(R1,C1,R2,C2:SmallInt);
+procedure RefreshRegionNodeStatesAroundLine(R1,C1,R2,C2:SmallInt);
 type
  TShape=packed record
   Pad:array[0..5]of Byte;W6,W8:SmallInt;Rest:array[0..5]of Byte;
@@ -1077,10 +1078,10 @@ begin
          SmallInt(GFX.MaxInt32(GFX.MinInt32(250,GFX.MaxInt32(R1,R2)+5-1),0)) do
   for C:=SmallInt(GFX.MinInt32(GFX.MaxInt32(0,GFX.MinInt32(C1,C2)-5+1-4),250)) to
           SmallInt(GFX.MaxInt32(GFX.MinInt32(250,GFX.MaxInt32(C1,C2)+5-1),0)) do
-   if (MAP.MapTileMid^[R,C]<$7F) and (MAP.G5510^[R,C]=0) then
-    Proc15_1A66(C,R,Flags.Values[GFX.FindEligibleRegionTileDistance(R,C,
-     PShapes(MAP.Sel10Board)^[MAP.MapTileMid^[R,C]].W6+R-1,
-     PShapes(MAP.Sel10Board)^[MAP.MapTileMid^[R,C]].W8+C-1)]);
+   if (MAP.StructureTileKindMap^[R,C]<$7F) and (MAP.TileVisualVariantMap^[R,C]=0) then
+    SetClassifiedNodeStateAtPoint(C,R,Flags.Values[GFX.FindEligibleRegionTileDistance(R,C,
+     PShapes(MAP.Sel10Board)^[MAP.StructureTileKindMap^[R,C]].W6+R-1,
+     PShapes(MAP.Sel10Board)^[MAP.StructureTileKindMap^[R,C]].W8+C-1)]);
 end;
 {$F+}
 
@@ -1105,14 +1106,14 @@ begin
      C2)+1,
      GFX.MaxInt32(R1,
      R2)-GFX.MinInt32(R1,
-     R2)+1)>Proc15_0191(1)) then
-  begin GFX.ShowStatusMessage($E);MAP.G634C:=0;end
+     R2)+1)>GetActorBalance(1)) then
+  begin GFX.ShowStatusMessage($E);MAP.DragPreviewActiveFlag:=0;end
   else
    if UBERMENU.TryPlaceOwnedTileLine(Actor,Byte(R1),Byte(C1),Byte(R2),Byte(C2),R,C,Count) then
    begin
     TryPlaceConstructionLine:=True;
-    Proc15_2178(R1,C1,R,C);
-    UEMAP2.RefreshOverviewRouteArea(R1,C1,R,C,@PByte(MAP.G723A)^);
+    RefreshRegionNodeStatesAroundLine(R1,C1,R,C);
+    UEMAP2.RefreshOverviewRouteArea(R1,C1,R,C,@PByte(MAP.OverviewMapFormPtr)^);
     DARSTELL.RedrawMapBetweenPoints(SmallInt(GFX.MinInt32(R1,
      R)-1),
      SmallInt(GFX.MinInt32(C1,
@@ -1125,27 +1126,28 @@ begin
     AdjustActorBalance(-Cost,Actor);
     if Actor=1 then
     begin
-     GELDMENU.AddFinanceAccountValue($6A,-Cost,GELDMENU.PFinanceWindowStateView(@PByte(MAP.G6F04)^));
-     GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
+     GELDMENU.AddFinanceAccountValue($6A,-Cost,GELDMENU.PFinanceWindowStateView(@PByte(MAP.FinanceMenuFormPtr)^));
+     GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
      ANIM.SpawnFloatingValueIndicator(C2R2,Cost);
     end;
    end
    else if Actor=1 then
-    if (MAP.MapTileMid^[R1,C1]<>$FF) and (MAP.MapTileMid^[R1,C1]<>$B) and (MAP.MapTileMid^[R1,C1]<>$34) then
+    if (MAP.StructureTileKindMap^[R1,C1]<>$FF) and (MAP.StructureTileKindMap^[R1,C1]<>$B) and
+      (MAP.StructureTileKindMap^[R1,C1]<>$34) then
      GFX.ShowTileStatusMessage(C1,R1)
-    else if (MAP.MapTileA^[R1,
-     C1]>=$37) and (MAP.MapTileA^[R1,
-     C1]<=$5E) and not(MAP.MapTileA^[R1,
+    else if (MAP.TerrainBaseKindMap^[R1,
+     C1]>=$37) and (MAP.TerrainBaseKindMap^[R1,
+     C1]<=$5E) and not(MAP.TerrainBaseKindMap^[R1,
      C1] in SetKinds.Values) then
      GFX.ShowStatusMessage($1F);
   Point.X:=R;Point.Y:=C;
  end
- else MAP.G634C:=0;
+ else MAP.DragPreviewActiveFlag:=0;
 end;
 
 {$F-}
 { ADDRESS: MAIN 0x000f267e }
-procedure Proc15_267E(A0, A1: Word);
+procedure ClearStoredNodeAuxiliaryTiles(A0, A1: Word);
 type
   PItem = ^TItem;
   TItem = packed record
@@ -1169,7 +1171,7 @@ var
   Current: PItem;
   I: Byte;
 begin
-  case PTiles(MAP.G7372)^[MAP.MapTileMid^[A1, A0]].ClassID of
+  case PTiles(MAP.G7372)^[MAP.StructureTileKindMap^[A1, A0]].ClassID of
     0, 1:
       begin
         Current := Head;
@@ -1192,20 +1194,20 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000f273a }
-procedure Proc15_273A(A0, A1: Word);
+procedure RemoveLinkedActorsForSelectedKinds(A0, A1: Word);
 begin
-  case MAP.MapTileMid^[A1, A0] of
+  case MAP.StructureTileKindMap^[A1, A0] of
     $1A, $0A, $1B, $6D: ANIM.RemoveOriginLinkedActors(A0, A1);
   end;
 end;
 {$F+}
 
 {$F-}
-{ Proc15_276F is defined in Proc15_280B below. }
+{ ClearDemolitionSegmentTile is defined in DemolishTileOrBuilding below. }
 {$F+}
 
 { ADDRESS: MAIN 0x000f280b }
-procedure Proc15_280B(PackedPoint:Pointer;Actor:Byte);
+procedure DemolishTileOrBuilding(PackedPoint:Pointer;Actor:Byte);
 type
  TPoint=TConstructionPoint;
  TNativeCoord=GFX.TMapPoint;PNativeCoord=^TNativeCoord;
@@ -1229,10 +1231,11 @@ var
  SetB:TKindB absolute DATEN.Data1400;
 {$F-}
 { ADDRESS: MAIN 0x000f276f }
-procedure Proc15_276F(C,R:Word);
+procedure ClearDemolitionSegmentTile(C,R:Word);
 begin
  ANIM.ClearTileActorsAndSpawnKind37(C,R);Accum:=Accum+Rate;
- MAP.MapTileMid^[R,C]:=$FF;MAP.G5510^[R,C]:=0;MAP.MapTileA^[R,C]:=2;MAP.G5514^[R,C]:=0;MAP.G5518^[R,C]:=0;
+ MAP.StructureTileKindMap^[R,C]:=$FF;MAP.TileVisualVariantMap^[R,C]:=0;MAP.TerrainBaseKindMap^[R,C]
+   :=2;MAP.TileOwnerIdMap^[R,C]:=0;MAP.TileRatingMap^[R,C]:=0;
  ANIM.ClearInitialObjectKinds(C,R);
 end;
 {$F+}
@@ -1241,10 +1244,10 @@ begin
  begin if Actor=1 then GFX.ShowStatusMessage($18);end
  else
  begin
-  Kind:=MAP.MapTileMid^[Pos.X,Pos.Y];
+  Kind:=MAP.StructureTileKindMap^[Pos.X,Pos.Y];
   if not(Kind in SetA.Values) then
   begin
-   if (Actor<>0) and (MAP.G5514^[Pos.X,Pos.Y]<>Actor) then
+   if (Actor<>0) and (MAP.TileOwnerIdMap^[Pos.X,Pos.Y]<>Actor) then
    begin if Actor=1 then GFX.ShowStatusMessage($17);end
    else
     if Kind<>$1F then
@@ -1254,24 +1257,27 @@ begin
      else
      begin
       Cost:=GFX.PRecE16(MAP.G736E)^[Kind].A div 20;
-      if (Proc15_0191(Actor)<Cost) and (Actor=1) then
+      if (GetActorBalance(Actor)<Cost) and (Actor=1) then
       begin GFX.ShowStatusMessage($E);end
       else
       begin
        AdjustActorBalance(-Cost,Actor);
        if Actor=1 then
-       begin GELDMENU.AddFinanceAccountValue($6A,-Cost,GELDMENU.PFinanceWindowStateView(@PByte(MAP.G6F04)^));
-       GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
+       begin GELDMENU.AddFinanceAccountValue($6A,-Cost,
+         GELDMENU.PFinanceWindowStateView(@PByte(MAP.FinanceMenuFormPtr)^));
+       GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
        end;
        
        GFX.NormalizeMapPoint(MAP.PLong22(@Pos.X)^,PNativeCoord(@At)^);
        if Actor=1 then ANIM.SpawnFloatingValueIndicator(LongInt(At),Cost);
-       Proc15_267E(At.Y,At.X);Proc15_273A(At.Y,At.X);ANIM.ClearTileActorsAndSpawnKind37(At.Y,At.X);
-       Proc15_1684(Byte(At.X),Byte(At.Y),Kind);
+       ClearStoredNodeAuxiliaryTiles(At.Y,At.X);RemoveLinkedActorsForSelectedKinds(At.Y,At.X)
+         ;ANIM.ClearTileActorsAndSpawnKind37(At.Y,At.X);
+       RemoveTileRegionContributions(Byte(At.X),Byte(At.Y),Kind);
        for I:=Byte(At.X) to Byte(GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Width+At.X-1) do
         for J:=Byte(At.Y) to Byte(GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Height+At.Y-1) do
         begin
-         MAP.MapTileMid^[I,J]:=$FF;MAP.G5510^[I,J]:=0;MAP.RefreshTerrainTile(I,J);MAP.G5514^[I,J]:=0;MAP.G5518^[I,J]:=0;
+         MAP.StructureTileKindMap^[I,J]:=$FF;MAP.TileVisualVariantMap^[I,J]:=0;MAP.RefreshTerrainTile(I,J)
+           ;MAP.TileOwnerIdMap^[I,J]:=0;MAP.TileRatingMap^[I,J]:=0;
         end;
        DARSTELL.RedrawMapRect(At.X,At.Y,
          GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Width,
@@ -1280,7 +1286,7 @@ begin
        At.Y,
        GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Width+At.X-1,
        GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Height+At.Y-1,
-       @PByte(MAP.G723A)^);
+       @PByte(MAP.OverviewMapFormPtr)^);
        
        ANIM.ClearInitialObjectKinds(At.Y,At.X);
       end;
@@ -1294,16 +1300,17 @@ begin
       for R0:=X to GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Width+X-1 do
        for C0:=Y to GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Height+Y-1 do
        begin
-        ANIM.ClearTileActorsAndSpawnKind37(C0,R0);MAP.MapTileMid^[R0,C0]:=$FF;MAP.G5510^[R0,C0]:=0;
-        MAP.RefreshTerrainTile(Byte(R0),Byte(C0));MAP.G5514^[R0,C0]:=0;MAP.G5518^[R0,C0]:=0;
+        ANIM.ClearTileActorsAndSpawnKind37(C0,R0);MAP.StructureTileKindMap^[R0,C0]
+          :=$FF;MAP.TileVisualVariantMap^[R0,C0]:=0;
+        MAP.RefreshTerrainTile(Byte(R0),Byte(C0));MAP.TileOwnerIdMap^[R0,C0]:=0;MAP.TileRatingMap^[R0,C0]:=0;
       ANIM.ClearInitialObjectKinds(C0,R0);
        end;
       Cost:=(-GFX.PRecE16(MAP.G736E)^[Kind].A*LongInt(Remaining)) div LongInt(PMetas(MAP.G7372)^[Kind].Count);
       AdjustActorBalance(-Cost,Actor);
       if Actor=1 then
       begin
-       GELDMENU.AddFinanceAccountValue($6A,-Cost,GELDMENU.PFinanceWindowStateView(@PByte(MAP.G6F04)^));
-       GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
+       GELDMENU.AddFinanceAccountValue($6A,-Cost,GELDMENU.PFinanceWindowStateView(@PByte(MAP.FinanceMenuFormPtr)^));
+       GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
        ANIM.SpawnFloatingValueIndicator(XY,Cost);
       end;
       DARSTELL.RedrawMapBetweenPoints(X,Y,
@@ -1313,88 +1320,88 @@ begin
        Y,
        GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Width+X-1,
        GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Height+Y-1,
-       @PByte(MAP.G723A)^);
+       @PByte(MAP.OverviewMapFormPtr)^);
        
      end;
      SCHLUSS.Proc13_2153(Node);
     end;
   end
   else
-   if (MAP.MapTileA^[Pos.X,Pos.Y]>=$A) and (MAP.MapTileA^[Pos.X,Pos.Y]<=$3A) then
+   if (MAP.TerrainBaseKindMap^[Pos.X,Pos.Y]>=$A) and (MAP.TerrainBaseKindMap^[Pos.X,Pos.Y]<=$3A) then
    begin
-    if (Actor<>0) and (MAP.G5514^[Pos.X,Pos.Y]<>Actor) then
+    if (Actor<>0) and (MAP.TileOwnerIdMap^[Pos.X,Pos.Y]<>Actor) then
     begin if Actor=1 then GFX.ShowStatusMessage($17);end
     else
-     if (Proc15_0191(Actor)<Rate) and (Actor=1) then
+     if (GetActorBalance(Actor)<Rate) and (Actor=1) then
      begin GFX.ShowStatusMessage($E);end
      else
      begin
       AdjustActorBalance(-Rate,Actor);ANIM.ClearTileActorsAndSpawnKind37(Pos.Y,Pos.X);
       if Actor=1 then
       begin
-       GELDMENU.AddFinanceAccountValue($6A,-Rate,GELDMENU.PFinanceWindowStateView(@PByte(MAP.G6F04)^));
-       GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
+       GELDMENU.AddFinanceAccountValue($6A,-Rate,GELDMENU.PFinanceWindowStateView(@PByte(MAP.FinanceMenuFormPtr)^));
+       GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
        ANIM.SpawnFloatingValueIndicator(LongInt(Pos),Rate);
       end;
-      MAP.G5514^[Pos.X,Pos.Y]:=0;
-      if (MAP.MapTileA^[Pos.X,Pos.Y]>=$37) and (MAP.MapTileA^[Pos.X,Pos.Y]<=$3A) then
+      MAP.TileOwnerIdMap^[Pos.X,Pos.Y]:=0;
+      if (MAP.TerrainBaseKindMap^[Pos.X,Pos.Y]>=$37) and (MAP.TerrainBaseKindMap^[Pos.X,Pos.Y]<=$3A) then
       begin
-       MAP.MapTileMid^[Pos.X,Pos.Y]:=$FF;
-       case MAP.MapTileA^[Pos.X,Pos.Y]-$37 of
-        0:MAP.MapTileA^[Pos.X,Pos.Y]:=$3B;
-        1:MAP.MapTileA^[Pos.X,Pos.Y]:=$3D;
-        2:MAP.MapTileA^[Pos.X,Pos.Y]:=$3C;
-        3:MAP.MapTileA^[Pos.X,Pos.Y]:=$3E;
+       MAP.StructureTileKindMap^[Pos.X,Pos.Y]:=$FF;
+       case MAP.TerrainBaseKindMap^[Pos.X,Pos.Y]-$37 of
+        0:MAP.TerrainBaseKindMap^[Pos.X,Pos.Y]:=$3B;
+        1:MAP.TerrainBaseKindMap^[Pos.X,Pos.Y]:=$3D;
+        2:MAP.TerrainBaseKindMap^[Pos.X,Pos.Y]:=$3C;
+        3:MAP.TerrainBaseKindMap^[Pos.X,Pos.Y]:=$3E;
        end;
       end
       else MAP.RefreshTerrainTile(Byte(Pos.X),Byte(Pos.Y));
       UBERMENU.RefreshAdjacentConstructionTiles(Pos.X,Pos.Y);
       DARSTELL.RedrawMapBetweenPoints(Pos.X-1,Pos.Y-1,Pos.X+1,Pos.Y+1);
-      UEMAP2.RefreshOverviewRemovalArea(Pos.X-1,Pos.Y-1,Pos.X+1,Pos.Y+1,@PByte(MAP.G723A)^);
+      UEMAP2.RefreshOverviewRemovalArea(Pos.X-1,Pos.Y-1,Pos.X+1,Pos.Y+1,@PByte(MAP.OverviewMapFormPtr)^);
       ANIM.ClearInitialObjectKinds(Pos.Y,Pos.X);
      end;
    end
-   else if (MAP.MapTileA^[Pos.X,Pos.Y]>=$5F) and (MAP.MapTileA^[Pos.X,Pos.Y]<=$64) then
+   else if (MAP.TerrainBaseKindMap^[Pos.X,Pos.Y]>=$5F) and (MAP.TerrainBaseKindMap^[Pos.X,Pos.Y]<=$64) then
    begin
-    if (Actor<>0) and (MAP.G5514^[Pos.X,Pos.Y]<>Actor) then
+    if (Actor<>0) and (MAP.TileOwnerIdMap^[Pos.X,Pos.Y]<>Actor) then
     begin if Actor=1 then GFX.ShowStatusMessage($17);end
     else
     begin
      Accum:=0;Here:=Pos;First:=Pos;
-     case MAP.G5510^[Pos.X,Pos.Y] of
+     case MAP.TileVisualVariantMap^[Pos.X,Pos.Y] of
       2,4:begin
        Dec(R0);
-       while (MAP.MapTileA^[R0,C0]>=$5F) and (MAP.MapTileA^[R0,C0]<=$64) do
-       begin Proc15_276F(C0,R0);First:=Here;Dec(R0);end;
+       while (MAP.TerrainBaseKindMap^[R0,C0]>=$5F) and (MAP.TerrainBaseKindMap^[R0,C0]<=$64) do
+       begin ClearDemolitionSegmentTile(C0,R0);First:=Here;Dec(R0);end;
       end;
       3,5:begin
        Inc(C0);
-       while (MAP.MapTileA^[R0,C0]>=$5F) and (MAP.MapTileA^[R0,C0]<=$64) do
-       begin Proc15_276F(C0,R0);First:=Here;Inc(C0);end;
+       while (MAP.TerrainBaseKindMap^[R0,C0]>=$5F) and (MAP.TerrainBaseKindMap^[R0,C0]<=$64) do
+       begin ClearDemolitionSegmentTile(C0,R0);First:=Here;Inc(C0);end;
       end;
      end;
      Here:=Pos;
-     case MAP.G5510^[Pos.X,Pos.Y] of
+     case MAP.TileVisualVariantMap^[Pos.X,Pos.Y] of
       0,4:begin
        Inc(R0);
-       while (MAP.MapTileA^[R0,C0]>=$5F) and (MAP.MapTileA^[R0,C0]<=$64) do
-       begin Proc15_276F(C0,R0);Inc(R0);end;
+       while (MAP.TerrainBaseKindMap^[R0,C0]>=$5F) and (MAP.TerrainBaseKindMap^[R0,C0]<=$64) do
+       begin ClearDemolitionSegmentTile(C0,R0);Inc(R0);end;
        Dec(R0);
       end;
       1,5:begin
        Dec(C0);
-       while (MAP.MapTileA^[R0,C0]>=$5F) and (MAP.MapTileA^[R0,C0]<=$64) do
-       begin Proc15_276F(C0,R0);Dec(C0);end;
+       while (MAP.TerrainBaseKindMap^[R0,C0]>=$5F) and (MAP.TerrainBaseKindMap^[R0,C0]<=$64) do
+       begin ClearDemolitionSegmentTile(C0,R0);Dec(C0);end;
        Inc(C0);
       end;
      end;
-     Proc15_276F(Pos.Y,Pos.X);
+     ClearDemolitionSegmentTile(Pos.Y,Pos.X);
      UBERMENU.RefreshAdjacentConstructionTiles(First.X,First.Y);
      UBERMENU.RefreshAdjacentConstructionTiles(R0,C0);
      DARSTELL.RedrawMapBetweenPoints(SmallInt(GFX.MinInt32(First.X,R0)-1),SmallInt(GFX.MinInt32(First.Y,C0)-1),
       SmallInt(GFX.MaxInt32(First.X,R0)+1),SmallInt(GFX.MaxInt32(First.Y,C0)+1));
      UEMAP2.RefreshOverviewRemovalArea(SmallInt(GFX.MinInt32(First.X,R0)-1),SmallInt(GFX.MinInt32(First.Y,C0)-1),
-      SmallInt(GFX.MaxInt32(First.X,R0)+1),SmallInt(GFX.MaxInt32(First.Y,C0)+1),@PByte(MAP.G723A)^);
+      SmallInt(GFX.MaxInt32(First.X,R0)+1),SmallInt(GFX.MaxInt32(First.Y,C0)+1),@PByte(MAP.OverviewMapFormPtr)^);
     end;
    end
    else if Actor=1 then GFX.ShowStatusMessage($18);
@@ -1402,7 +1409,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000f3271 }
-procedure Proc15_3271;
+procedure InitializeFinanceAndRegionState;
 type
   TParameters = packed record
     Opaque: array[0..11] of Byte;
@@ -1420,7 +1427,7 @@ begin
  for I:=2 to 8 do
  begin
   Balances[I]:=Parameters.Funds;
-  Proc15_0466(Parameters.Funds,Byte(I));
+  SetActorLoanBalance(Parameters.Funds,Byte(I));
  end;
  case Mode of
   0:begin
@@ -1443,26 +1450,26 @@ begin
   end;
  end;
  Balances[1]:=Parameters.Funds;
- Proc15_0466(Parameters.Funds,1);
+ SetActorLoanBalance(Parameters.Funds,1);
  for I:=1 to 8 do
  begin
-  Proc15_0172(0,Byte(I));
+  SetActorClassZeroCount(0,Byte(I));
   Flags[I]:=0;
  end;
- Proc15_075F;
+ RandomizeSineWaveDivisors;
  SCHLUSS.Proc13_19D0;
  SCHLUSS.Proc13_19AC;
  SCHLUSS.Proc13_19BE;
  SCHLUSS.Proc13_2BBA;
- Proc15_08B2;
- Proc15_0918;
+ AllocateGlobalStatisticsState;
+ AllocateActorStatusTable;
 end;
 
 { ADDRESS: MAIN 0x000f33c6 }
-procedure Proc15_33C6;
+procedure ReleaseRegionAndActorState;
 begin
-  Proc15_09E1;
-  Proc15_0903;
+  FreeActorStatusTable;
+  FreeGlobalStatisticsState;
   Proc13_2CE9;
   Proc13_24BD;
   Proc13_2435;
@@ -1470,7 +1477,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000f33e5 }
-procedure Proc15_33E5;
+procedure WriteFinanceAndStatisticsState;
 type
   PBinaryFile = ^File;
   PByte = ^Byte;
@@ -1495,7 +1502,7 @@ end;
 {$I+}
 
 { ADDRESS: MAIN 0x000f34ad }
-procedure Proc15_34AD;
+procedure ReadFinanceAndStatisticsState;
 type
   PBinaryFile = ^File;
   PByte = ^Byte;

@@ -201,16 +201,16 @@ if C.Pressed = 2 then begin
  if Proc5_2AD7(X,Y,2) then begin TSabowin(C.Form).Hide;
 DATEN.DeactivateModeButton(21);
 DATEN.ActivateModeButton(22);
-MAP.W6056 := 22; end;
+MAP.ActiveMapToolMode := 22; end;
 end else if C.Pressed = 4 then begin
  Malbuttonunpressed(4); Saboimage.Refresh; SOUND.PlaySoundEffect(10);
  if Proc5_2AD7(X,Y,4) then begin TSabowin(C.Form).Hide;
 DATEN.DeactivateModeButton(21);
 DATEN.ActivateModeButton(22);
-MAP.W6056 := 22; end;
+MAP.ActiveMapToolMode := 22; end;
 end else if C.Pressed = 6 then begin
  Malbuttonunpressed(6); Saboimage.Refresh; SOUND.PlaySoundEffect(10);
- MAP.W6056 := 21;
+ MAP.ActiveMapToolMode := 21;
  MAP.B54FA := 1;
  if Proc5_2AD7(X,Y,6) then TSabowin(C.Form).Hide;
 end else if C.Pressed = 1 then TSabowin(C.Form).ClientHeight := Tables.R16B8[0].Bottom;
@@ -407,7 +407,7 @@ if (Shift = []) or (Shift = [ssShift]) then begin
   $1B,$20: begin TSabowin(C.Form).Hide;
 DATEN.DeactivateModeButton(21);
 DATEN.ActivateModeButton(22);
-MAP.W6056 := 22; end;
+MAP.ActiveMapToolMode := 22; end;
   $26: if Tables.Order1730[A.B65BA] > 0 then begin
    Dec(A.B65BA); Textefestlegen; Saboimage.Refresh;
   end;
@@ -416,7 +416,7 @@ MAP.W6056 := 22; end;
   end;
   $0D: begin
    Malbuttonunpressed(6); Saboimage.Refresh; SOUND.PlaySoundEffect(10);
-   MAP.W6056 := 21; MAP.B54FA := 1; TSabowin(C.Form).Hide;
+   MAP.ActiveMapToolMode := 21; MAP.B54FA := 1; TSabowin(C.Form).Hide;
   end;
  end;
 end else if (Shift = [ssAlt]) and (Key = $73) then begin
@@ -424,7 +424,7 @@ end else if (Shift = [ssAlt]) and (Key = $73) then begin
  TSabowin(C.Form).Hide;
 DATEN.DeactivateModeButton(21);
 DATEN.ActivateModeButton(22);
-MAP.W6056 := 22;
+MAP.ActiveMapToolMode := 22;
 end;
 end;
 
@@ -445,8 +445,8 @@ end;
 MAP.Slots^[0].Kind := 0;
 if Flag = 0 then begin
  SEG15.AdjustActorBalance(-Cost,Actor);
- GELDMENU.AddFinanceAccountValue($6A,-Cost,@GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
- GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
+ GELDMENU.AddFinanceAccountValue($6A,-Cost,@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
+ GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
  ANIM.SpawnFloatingValueIndicator(LongInt(P),Cost);
  SOUND.PlaySoundEffect(31);
 end else if Flag = 1 then GFX.ShowTileStatusMessage(MAP.W64BC,MAP.W64BA)
@@ -471,8 +471,8 @@ end;
 MAP.Slots^[0].Kind := 0;
 if Flag = 0 then begin
  SEG15.AdjustActorBalance(-Cost,Actor);
- GELDMENU.AddFinanceAccountValue($6A,-Cost,@GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
- GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
+ GELDMENU.AddFinanceAccountValue($6A,-Cost,@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
+ GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
  ANIM.SpawnFloatingValueIndicator(LongInt(P),Cost);
  SOUND.PlaySoundEffect(31);
 end else if Flag = 1 then GFX.ShowTileStatusMessage(MAP.W64BC,MAP.W64BA)
@@ -486,7 +486,7 @@ procedure Proc5_3C90(Actor:Byte);
 var P:TPointValue5;
 begin
 BAUMENU.Proc3_3D8D(P);
-SEG15.Proc15_280B(P.Value,Actor);
+SEG15.DemolishTileOrBuilding(P.Value,Actor);
 end;
 {$F+}
 
@@ -602,14 +602,14 @@ procedure Proc5_3D93;
 var A: TAuctionState5 absolute MAP.Pad653E;
 begin
 BAUMENU.Proc3_39B3;
-SOUND.Proc20_1F65(1,A.B65BA,MAP.W605C,MAP.W605A);
+SOUND.RequestSabotageAtTile(1,A.B65BA,MAP.HoveredTileY,MAP.HoveredTileX);
 end;
 {$F+}
 
 { ADDRESS: MAIN 0x00053dd0 }
 procedure Proc5_3DD0;
 begin
-case MAP.W6056 of
+case MAP.ActiveMapToolMode of
  6: Proc5_3B7C(1);
  7: Proc5_3A68(1);
  8: Proc5_3C90(1);

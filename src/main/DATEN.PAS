@@ -287,22 +287,22 @@ begin
  LoadEconomyModelData;
  LoadEconomyLabelsAndPlayerNames;
  PPointers2(@MAP.Pad645A[$12])^[0] := PPointer2(@MAP.Pad653E[6])^;
- PPointers2(@MAP.Pad645A[$12])^[1] := PPointer2(@MAP.P6516)^;
+ PPointers2(@MAP.Pad645A[$12])^[1] := PPointer2(@MAP.BuildMenuFormPtr)^;
  PPointers2(@MAP.Pad645A[$12])^[2] := PPointer2(@MAP.Pad6600[0])^;
- PPointers2(@MAP.Pad645A[$12])^[3] := PPointer2(@MAP.P6612)^;
- PPointers2(@MAP.Pad645A[$12])^[4] := PPointer2(@MAP.G6F04)^;
+ PPointers2(@MAP.Pad645A[$12])^[3] := PPointer2(@MAP.EndFormPtr)^;
+ PPointers2(@MAP.Pad645A[$12])^[4] := PPointer2(@MAP.FinanceMenuFormPtr)^;
  PPointers2(@MAP.Pad645A[$12])^[5] := PPointer2(@MAP.TileAnchorB[$FC])^;
- PPointers2(@MAP.Pad645A[$12])^[6] := PPointer2(@MAP.G6EE0)^;
- PPointers2(@MAP.Pad645A[$12])^[7] := PPointer2(@MAP.P65FC)^;
- PPointers2(@MAP.Pad645A[$12])^[8] := PPointer2(@MAP.G6620)^;
- PPointers2(@MAP.Pad645A[$12])^[9] := PPointer2(@MAP.G6628)^;
+ PPointers2(@MAP.Pad645A[$12])^[6] := PPointer2(@MAP.HighscoreFormPtr)^;
+ PPointers2(@MAP.Pad645A[$12])^[7] := PPointer2(@MAP.InfoBoxFormPtr)^;
+ PPointers2(@MAP.Pad645A[$12])^[8] := PPointer2(@MAP.CompassFormPtr)^;
+ PPointers2(@MAP.Pad645A[$12])^[9] := PPointer2(@MAP.MonitorFormPtr)^;
  PPointers2(@MAP.Pad645A[$12])^[10] := nil;
  PPointers2(@MAP.Pad645A[$12])^[11] := nil;
  PPointers2(@MAP.Pad645A[$12])^[12] := PPointer2(@MAP.Pad65C0[0])^;
- PPointers2(@MAP.Pad645A[$12])^[13] := PPointer2(@MAP.P6532)^;
+ PPointers2(@MAP.Pad645A[$12])^[13] := PPointer2(@MAP.MainScreenFormPtr)^;
  PPointers2(@MAP.Pad645A[$12])^[14] := PPointer2(@MAP.Pad1751[4])^;
  PPointers2(@MAP.Pad645A[$12])^[15] := PPointer2(@MAP.MenuWindowOffset)^;
- PPointers2(@MAP.Pad645A[$12])^[16] := PPointer2(@MAP.G723A)^;
+ PPointers2(@MAP.Pad645A[$12])^[16] := PPointer2(@MAP.OverviewMapFormPtr)^;
 end;
 
 { ADDRESS: MAIN 0x00020765 }
@@ -489,7 +489,7 @@ begin
  R:=GFX.MinInt32(100,GFX.MaxInt32(0,
    (GFX.MinInt32(100,GFX.MaxInt32(0,LongInt(PState2(MAP.G6F24)^.Value)))+
     GFX.MinInt32(100,GFX.MaxInt32(0,
-      GELDMENU.SumRecentFinanceHistory(1,PMoney2(MAP.G6F04)^) div 1800))+
+      GELDMENU.SumRecentFinanceHistory(1,PMoney2(MAP.FinanceMenuFormPtr)^) div 1800))+
     GFX.MinInt32(100,GFX.MaxInt32(0,ABRECHNE.ComputeActorNetWorth(1) div 90000)))div 3));
  if D133C<>0 then
   R:=GFX.MaxInt32(R div 2,GFX.MaxInt32(0,R-10));
@@ -511,12 +511,12 @@ var Region:Pointer;
 begin
  Region:=SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(Y,X));
  Inc(PRegionCounterView(Region)^.Count);
- MAP.MapTileMid^[Y,X]:=$C;
+ MAP.StructureTileKindMap^[Y,X]:=$C;
  GFX.ApplyTileCoarseMapEffect(Y,X,$C,0);
- MAP.G5510^[Y,X]:=
-  MAP.G5510^[Y,X]*PTileScaleView(MAP.Sel10Board)^.Scale+8;
+ MAP.TileVisualVariantMap^[Y,X]:=
+  MAP.TileVisualVariantMap^[Y,X]*PTileScaleView(MAP.Sel10Board)^.Scale+8;
  DARSTELL.RedrawMapRect(Y,X,1,1);
- UEMAP2.RefreshOverviewChangedArea(Y,X,1,1,@MAP.G723A^);
+ UEMAP2.RefreshOverviewChangedArea(Y,X,1,1,@MAP.OverviewMapFormPtr^);
 end;
 
 { ADDRESS: MAIN 0x000211cd }
@@ -528,10 +528,10 @@ type
   end;
   PUpper2 = ^TUpper2;
 begin
-  MAP.MapTileMid^[A1, A0] := $24;
-  MAP.G5510^[A1, A0] := Random(PUpper2(MAP.Sel10Board)^.W240);
+  MAP.StructureTileKindMap^[A1, A0] := $24;
+  MAP.TileVisualVariantMap^[A1, A0] := Random(PUpper2(MAP.Sel10Board)^.W240);
   DARSTELL.RedrawMapRect(A1, A0, 1, 1);
-  UEMAP2.RefreshOverviewChangedArea(A1, A0, 1, 1, @MAP.G723A^);
+  UEMAP2.RefreshOverviewChangedArea(A1, A0, 1, 1, @MAP.OverviewMapFormPtr^);
 end;
 
 { ADDRESS: MAIN 0x0002122f }
@@ -539,11 +539,11 @@ procedure ClearMiddleTileAtPosition;
 type TInput2 = packed record Lo, Hi: Word; end;
 var XY: TInput2 absolute Position;
 begin
-  MAP.MapTileMid^[XY.Lo, XY.Hi] := $FF;
-  MAP.G5510^[XY.Lo, XY.Hi] := Random(1);
-  MAP.G5514^[XY.Lo, XY.Hi] := 0;
+  MAP.StructureTileKindMap^[XY.Lo, XY.Hi] := $FF;
+  MAP.TileVisualVariantMap^[XY.Lo, XY.Hi] := Random(1);
+  MAP.TileOwnerIdMap^[XY.Lo, XY.Hi] := 0;
   DARSTELL.RedrawMapRect(XY.Lo, XY.Hi, 1, 1);
-  UEMAP2.RefreshOverviewPlacementArea(XY.Lo, XY.Hi, 1, 1, @MAP.G723A^);
+  UEMAP2.RefreshOverviewPlacementArea(XY.Lo, XY.Hi, 1, 1, @MAP.OverviewMapFormPtr^);
 end;
 
 { ADDRESS: MAIN 0x0002129e }
@@ -558,23 +558,23 @@ begin
  begin
   Row:=Random(250);
   Col:=Random(250);
-  if MAP.MapTileMid^[Row,Col]=$C then
+  if MAP.StructureTileKindMap^[Row,Col]=$C then
   begin
-   case Integer(MAP.G5510^[Row,Col]) mod PScale2(MAP.Sel10Board)^.Scale of
-    8:Inc(MAP.G5510^[Row,Col]);
-    9:MAP.G5510^[Row,Col]:=MAP.G5510^[Row,Col]-9+Random(8);
+   case Integer(MAP.TileVisualVariantMap^[Row,Col]) mod PScale2(MAP.Sel10Board)^.Scale of
+    8:Inc(MAP.TileVisualVariantMap^[Row,Col]);
+    9:MAP.TileVisualVariantMap^[Row,Col]:=MAP.TileVisualVariantMap^[Row,Col]-9+Random(8);
    else
     if Random(100)<60 then
     begin
-     MAP.G5510^[Row,Col]:=Integer(MAP.G5510^[Row,Col]) div PScale2(MAP.Sel10Board)^.Scale;
-     MAP.MapTileMid^[Row,Col]:=$FF;
+     MAP.TileVisualVariantMap^[Row,Col]:=Integer(MAP.TileVisualVariantMap^[Row,Col]) div PScale2(MAP.Sel10Board)^.Scale;
+     MAP.StructureTileKindMap^[Row,Col]:=$FF;
      GFX.ApplyTileCoarseMapEffectAndRedraw(Row,Col,$C,1);
     end;
    end;
    DARSTELL.RedrawMapRect(Row,Col,1,1);
   end
-  else if MAP.MapTileMid^[Row,Col]=$FF then
-   if MAP.MapTileA^[Row,Col] in D13B8 then
+  else if MAP.StructureTileKindMap^[Row,Col]=$FF then
+   if MAP.TerrainBaseKindMap^[Row,Col] in D13B8 then
     if Random(100)<30 then
     begin
      P.X:=Row;P.Y:=Col;
@@ -835,13 +835,13 @@ type
  PItemPurchaseView=^TItemPurchaseView;
 begin
  with PItemPurchaseView(Item)^ do
-  if SEG15.Proc15_0191(Actor)>=ABRECHNE.ComputeBuildingRepairCost(Kind,PriceCode)then
+  if SEG15.GetActorBalance(Actor)>=ABRECHNE.ComputeBuildingRepairCost(Kind,PriceCode)then
   begin
    SEG15.AdjustActorBalance(-ABRECHNE.ComputeBuildingRepairCost(Kind,PriceCode),Actor);
    if Actor=1 then
    begin
     GELDMENU.AddFinanceAccountValue($6A,-ABRECHNE.ComputeBuildingRepairCost(Kind,PriceCode),
-      @GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
+      @GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
     ANIM.SpawnFloatingValueIndicator(Position,ABRECHNE.ComputeBuildingRepairCost(Kind,PriceCode));
    end;
    PriceCode:=$7F;
@@ -858,7 +858,7 @@ type
  TTemplates=array[0..0]of TTemplate;
  PTemplates=^TTemplates;
 begin
- if SEG15.Proc15_0191(A1)>=5000 then
+ if SEG15.GetActorBalance(A1)>=5000 then
  begin
   with PItem(A0)^ do
   begin
@@ -868,7 +868,7 @@ begin
   SEG15.AdjustActorBalance(-5000,A1);
   if A1=1 then
   begin
-   GELDMENU.AddFinanceAccountValue($6A,-5000,@GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
+   GELDMENU.AddFinanceAccountValue($6A,-5000,@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
    ANIM.SpawnFloatingValueIndicator(Position,5000);
   end;
   end;
@@ -953,8 +953,8 @@ end;
 function AreMapTileLayersClear(Row, Column: Word): Boolean;
 begin
   if IsValidMapPoint(Row, Column) then
-    AreMapTileLayersClear := (MAP.MapTile1^[Row, Column] = $FF) and
-      (MAP.MapTile2^[Row, Column] = $FF)
+    AreMapTileLayersClear := (MAP.PrimaryActorTileStateMap^[Row, Column] = $FF) and
+      (MAP.SecondaryActorTileStateMap^[Row, Column] = $FF)
   else
     AreMapTileLayersClear := False;
 end;
@@ -974,8 +974,8 @@ end;
 function IsClearType2Tile(Row, Column: Word): Boolean;
 begin
   if IsValidMapPoint(Row, Column) then
-    IsClearType2Tile := (MAP.MapTileA^[Row, Column] = 2) and
-      (MAP.MapTileC^[Row, Column] = $10) and AreMapTileLayersClear(Row, Column)
+    IsClearType2Tile := (MAP.TerrainBaseKindMap^[Row, Column] = 2) and
+      (MAP.TerrainSlopeKindMap^[Row, Column] = $10) and AreMapTileLayersClear(Row, Column)
   else
     IsClearType2Tile := False;
 end;
@@ -1198,17 +1198,17 @@ type
  PImage2=^TImage2;
 begin
   ANIM.ClearInitialActorSlotKinds;
-  UEMAP2.Proc23_1485(UEMAP2.POver23(MAP.G723A)^);
+  UEMAP2.Proc23_1485(UEMAP2.POver23(MAP.OverviewMapFormPtr)^);
   D007C := ShortInt(Orientation);
-  SCHIRM.Proc4_074D(PMapState2(MAP.P6532)^);
+  SCHIRM.Proc4_074D(PMapState2(MAP.MainScreenFormPtr)^);
   D133E := 1;
-  SCHIRM.Proc4_05A7(PMapState2(MAP.P6532)^);
-  SCHIRM.RedrawMainMap(@PMapState2(MAP.P6532)^);
+  SCHIRM.Proc4_05A7(PMapState2(MAP.MainScreenFormPtr)^);
+  SCHIRM.RedrawMainMap(@PMapState2(MAP.MainScreenFormPtr)^);
   ANIM.RenderAnimationFrame;
-  UEMAP2.Proc23_1349(UEMAP2.POver23(MAP.G723A)^);
-  PImage2(MAP.G723A)^.Image.Refresh;
-  if PState2(MAP.P6516)^.B1FE <> 0 then
-    BAUMENU.Proc3_29F7(MAP.P6516^);
+  UEMAP2.Proc23_1349(UEMAP2.POver23(MAP.OverviewMapFormPtr)^);
+  PImage2(MAP.OverviewMapFormPtr)^.Image.Refresh;
+  if PState2(MAP.BuildMenuFormPtr)^.B1FE <> 0 then
+    BAUMENU.Proc3_29F7(MAP.BuildMenuFormPtr^);
 end;
 
 { ADDRESS: MAIN 0x000225dc }
@@ -1227,13 +1227,13 @@ begin
  for I:=0 to 16 do
   if(I<>11)and(I<>10)then PControlTable2(@MAP.Pad645A[$12])^[I].Hide;
  GFX.ReleaseGameSession;
- TControl(MAP.P6456).Refresh;
+ TControl(MAP.BackgroundFormPtr).Refresh;
  MONITOR.Proc9_2A05;
  GFX.InitializeGameResources;
- BACKGROU.THintergrund(MAP.P6456).MusikMediaPlayer.FileName:=PPath2(@MAP.Pad4E8C[$7A])^+'holiday.mid';
- BACKGROU.THintergrund(MAP.P6456).MusikMediaPlayer.Open;
- BACKGROU.THintergrund(MAP.P6456).MusikMediaPlayer.Play;
- TControl(MAP.P6456).Enabled:=True;
+ BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.FileName:=PPath2(@MAP.Pad4E8C[$7A])^+'holiday.mid';
+ BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Open;
+ BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Play;
+ TControl(MAP.BackgroundFormPtr).Enabled:=True;
  PPointer2(@MAP.Pad66CA)^:=Pointer(START.TStartform.Create(Application));
  START.InitializeStartWindow(PStartRec2(PPointer2(@MAP.Pad66CA)^)^);
  START.ShowStartWindow(START.PStartModeControlsView(PPointer2(@MAP.Pad66CA)^)^);
@@ -1243,7 +1243,7 @@ end;
 { ADDRESS: MAIN 0x000226ea }
 procedure RestoreMainMapScrollbarBackgrounds;
 begin
-  SCHIRM.RestoreMapScrollbarBackgrounds(@MAP.P6532^);
+  SCHIRM.RestoreMapScrollbarBackgrounds(@MAP.MainScreenFormPtr^);
 end;
 
 { ADDRESS: MAIN 0x000226fa }
@@ -1269,26 +1269,26 @@ type
  PBuild2=^TBuild2;
 begin
  if D005A[1]=0 then
-  BACKGROU.THintergrund(MAP.P6456).MusikMediaPlayer.Close
- else BACKGROU.THintergrund(MAP.P6456).MusikMediaPlayer.Open;
- UEMAP2.Proc23_3FAB(UEMAP2.POver23(MAP.G723A)^);
- if PBuild2(MAP.P6516)^.Active<>0 then
-  BAUMENU.Proc3_2A17(BAUMENU.TBuildHit3(MAP.P6516^));
- if TControl(MAP.G6620).Height>0 then
-  KOMPASS.RefreshCompassModeSelection(INFOBOXU.TCompassStateView(MAP.G6620^));
- if PMoney2(MAP.G6F04)^.Flag<>D0072 then
-  SEG24.ToggleBitmapSelection(PMoney2(MAP.G6F04)^.DC,PMoney2(MAP.G6F04)^.ToggleObj);
- GELDMENU.RefreshFinanceSelection(PMoneyState2(MAP.G6F04)^);
- SCHIRM.Proc4_074D(PMainState2(MAP.P6532)^);
- SCHIRM.Proc4_05A7(PMainState2(MAP.P6532)^);
- SCHIRM.RedrawMainMap(@PMain2(MAP.P6532)^);
+  BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Close
+ else BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Open;
+ UEMAP2.Proc23_3FAB(UEMAP2.POver23(MAP.OverviewMapFormPtr)^);
+ if PBuild2(MAP.BuildMenuFormPtr)^.Active<>0 then
+  BAUMENU.Proc3_2A17(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
+ if TControl(MAP.CompassFormPtr).Height>0 then
+  KOMPASS.RefreshCompassModeSelection(INFOBOXU.TCompassStateView(MAP.CompassFormPtr^));
+ if PMoney2(MAP.FinanceMenuFormPtr)^.Flag<>D0072 then
+  SEG24.ToggleBitmapSelection(PMoney2(MAP.FinanceMenuFormPtr)^.DC,PMoney2(MAP.FinanceMenuFormPtr)^.ToggleObj);
+ GELDMENU.RefreshFinanceSelection(PMoneyState2(MAP.FinanceMenuFormPtr)^);
+ SCHIRM.Proc4_074D(PMainState2(MAP.MainScreenFormPtr)^);
+ SCHIRM.Proc4_05A7(PMainState2(MAP.MainScreenFormPtr)^);
+ SCHIRM.RedrawMainMap(@PMain2(MAP.MainScreenFormPtr)^);
  SEG15.AdjustActorBalance(0,1);
  GFX.DrawRightInfoText(GFX.FormatCalendarDate(GFX.PCalendarTextView(MAP.GameCalendar)^));
  DeactivateModeButton(3);
  RefreshModeButtonBar;
- PMain2(MAP.P6532)^.Image.Refresh;
- PMain2(MAP.P6532)^.DrawObj.Native.Draw(PMain2(MAP.P6532)^.DC);
- TControl(MAP.P6532).BringToFront;
+ PMain2(MAP.MainScreenFormPtr)^.Image.Refresh;
+ PMain2(MAP.MainScreenFormPtr)^.DrawObj.Native.Draw(PMain2(MAP.MainScreenFormPtr)^.DC);
+ TControl(MAP.MainScreenFormPtr).BringToFront;
 end;
 
 
@@ -1314,32 +1314,32 @@ type
  TBuild2=packed record Pad:array[0..$1FD]of Byte;Active:Byte;end;
  PBuild2=^TBuild2;
 begin
- BAUMENU.SetMidiOutputVolume(LongInt(MAP.P6330));
- SOUND.SetWaveOutputVolume(MAP.P6334);
+ BAUMENU.SetMidiOutputVolume(LongInt(MAP.MidiVolumeBits));
+ SOUND.SetWaveOutputVolume(MAP.WaveEffectsVolume);
  if D005A[1]=0 then
  begin
-  BACKGROU.THintergrund(MAP.P6456).MusikMediaPlayer.Stop;
-  BACKGROU.THintergrund(MAP.P6456).MusikMediaPlayer.Close;
+  BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Stop;
+  BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Close;
  end;
- UEMAP2.Proc23_3FAB(UEMAP2.POver23(MAP.G723A)^);
- if PBuild2(MAP.P6516)^.Active<>0 then
-  BAUMENU.Proc3_2A17(BAUMENU.TBuildHit3(MAP.P6516^));
- if TControl(MAP.G6620).Height>0 then
-  KOMPASS.RefreshCompassModeSelection(INFOBOXU.TCompassStateView(MAP.G6620^));
- if PMoney2(MAP.G6F04)^.Flag<>D0072 then
-  SEG24.ToggleBitmapSelection(PMoney2(MAP.G6F04)^.DC,PMoney2(MAP.G6F04)^.ToggleObj);
- GELDMENU.RefreshFinanceSelection(PMoneyState2(MAP.G6F04)^);
- SCHIRM.Proc4_074D(PMainState2(MAP.P6532)^);
- SCHIRM.Proc4_05A7(PMainState2(MAP.P6532)^);
- SCHIRM.RedrawMainMap(@PMain2(MAP.P6532)^);
+ UEMAP2.Proc23_3FAB(UEMAP2.POver23(MAP.OverviewMapFormPtr)^);
+ if PBuild2(MAP.BuildMenuFormPtr)^.Active<>0 then
+  BAUMENU.Proc3_2A17(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
+ if TControl(MAP.CompassFormPtr).Height>0 then
+  KOMPASS.RefreshCompassModeSelection(INFOBOXU.TCompassStateView(MAP.CompassFormPtr^));
+ if PMoney2(MAP.FinanceMenuFormPtr)^.Flag<>D0072 then
+  SEG24.ToggleBitmapSelection(PMoney2(MAP.FinanceMenuFormPtr)^.DC,PMoney2(MAP.FinanceMenuFormPtr)^.ToggleObj);
+ GELDMENU.RefreshFinanceSelection(PMoneyState2(MAP.FinanceMenuFormPtr)^);
+ SCHIRM.Proc4_074D(PMainState2(MAP.MainScreenFormPtr)^);
+ SCHIRM.Proc4_05A7(PMainState2(MAP.MainScreenFormPtr)^);
+ SCHIRM.RedrawMainMap(@PMain2(MAP.MainScreenFormPtr)^);
  SEG15.AdjustActorBalance(0,1);
  GFX.DrawRightInfoText(GFX.FormatCalendarDate(GFX.PCalendarTextView(MAP.GameCalendar)^));
  DeactivateModeButton(3);
  RefreshModeButtonBar;
- PMain2(MAP.P6532)^.Image.Refresh;
- TControl(MAP.P6532).Enabled:=True;
- PMain2(MAP.P6532)^.DrawObj.Native.Draw(PMain2(MAP.P6532)^.DC);
- TControl(MAP.P6532).BringToFront;
+ PMain2(MAP.MainScreenFormPtr)^.Image.Refresh;
+ TControl(MAP.MainScreenFormPtr).Enabled:=True;
+ PMain2(MAP.MainScreenFormPtr)^.DrawObj.Native.Draw(PMain2(MAP.MainScreenFormPtr)^.DC);
+ TControl(MAP.MainScreenFormPtr).BringToFront;
  RestoreWindowEnabledStates;
 end;
 
@@ -1388,7 +1388,7 @@ type
 var
   I: ShortInt;
 begin
-  if (PEnableState2(MAP.P65FC)^.InfoBoxActive = 0) and
+  if (PEnableState2(MAP.InfoBoxFormPtr)^.InfoBoxActive = 0) and
      not TControl(PPointer2(@MAP.Pad1751[4])^).Visible then
     for I := 0 to $10 do
       if (I <> $B) and (I <> $A) then
@@ -1409,7 +1409,7 @@ type
 var
   I: ShortInt;
 begin
-  if (PEnableState2(MAP.P65FC)^.InfoBoxActive = 0) and
+  if (PEnableState2(MAP.InfoBoxFormPtr)^.InfoBoxActive = 0) and
      not TControl(PPointer2(@MAP.Pad1751[4])^).Visible then
   begin
     Application.Restore;
@@ -1441,7 +1441,7 @@ var I: ShortInt;
 begin
   for I := 0 to $16 do
     if MAP.Pad651A[I] <> 0 then DARSTELL.DrawActiveModeButton(I) else DARSTELL.DrawInactiveModeButtons(I);
-  SCHIRM.THauptschirm(MAP.P6532).ButtonImage.Refresh;
+  SCHIRM.THauptschirm(MAP.MainScreenFormPtr).ButtonImage.Refresh;
 end;
 
 { ADDRESS: MAIN 0x00022b3b }
@@ -1465,32 +1465,32 @@ type
  TState=packed record Pad:array[0..$1FD]of Byte;B1FE:Byte;end;
  PState=^TState;
 begin
- if Byte(MAP.W6056) in [9..15,17..20] then
+ if Byte(MAP.ActiveMapToolMode) in [9..15,17..20] then
  begin
-   if PState(MAP.P6516)^.B1FE<>0 then
+   if PState(MAP.BuildMenuFormPtr)^.B1FE<>0 then
    begin
-    MAP.W6056:=22;
+    MAP.ActiveMapToolMode:=22;
     ActivateModeButton(22);
-    BAUMENU.TBaumenue(MAP.P6516).M2C71;
+    BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).M2C71;
    end
    else
    begin
-    BAUMENU.Proc3_2B01(BAUMENU.TBuildHit3(MAP.P6516^));
-    SetMappedModeFlag(MAP.W6056);
+    BAUMENU.Proc3_2B01(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
+    SetMappedModeFlag(MAP.ActiveMapToolMode);
    end;
  end
  else
   begin
-   MAP.W6056:=22;
+   MAP.ActiveMapToolMode:=22;
    ActivateModeButton(22);
   end;
- MAP.G634C:=0;
+ MAP.DragPreviewActiveFlag:=0;
 end;
 
 { ADDRESS: MAIN 0x00022bc4 }
 procedure DeactivateModeAndSelectDefault;
 begin
-  MAP.W6056 := $16;
+  MAP.ActiveMapToolMode := $16;
   DeactivateModeButton(ShortInt(A0));
   ActivateModeButton($16);
 end;
@@ -1504,8 +1504,8 @@ begin
   DeactivateModeButton(D14F8[A0]);
   if D14F8[A0] = $15 then
     TForm(PPointer2(@MAP.Pad65C0)^).Hide;
-  if TControl(MAP.P6516).Visible then
-    BAUMENU.TBaumenue(MAP.P6516).M2C71;
+  if TControl(MAP.BuildMenuFormPtr).Visible then
+    BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).M2C71;
 end;
 {$F+}
 
@@ -1537,8 +1537,8 @@ begin
     1:PAUSE.ClosePauseWindow(@MAP.G71F2[17]^);
     2:OPTIONEN.TOptionenform(PPointer2(@MAP.Pad6ED4[8])^).CloseOptionsWindow;
     3:MONITOR.Proc9_077A;
-    4:GELDMENU.Proc14_2BB4(@GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
-    5:UEMAP2.Proc23_3F7F(UEMAP2.POver23(MAP.G723A)^);
+    4:GELDMENU.Proc14_2BB4(@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
+    5:UEMAP2.Proc23_3F7F(UEMAP2.POver23(MAP.OverviewMapFormPtr)^);
     6:RestoreBuildOrDefaultMode;
     7:RestoreBuildOrDefaultMode;
     8:RestoreBuildOrDefaultMode;
@@ -1551,7 +1551,7 @@ begin
     15:RestoreBuildOrDefaultMode;
     16:RestoreBuildOrDefaultMode;
     17:begin RestoreBuildOrDefaultMode;
-MAP.G634C:=0;
+MAP.DragPreviewActiveFlag:=0;
 end;
     18:RestoreBuildOrDefaultMode;
     19:RestoreBuildOrDefaultMode;
@@ -1560,14 +1560,14 @@ end;
 RestoreBuildOrDefaultMode;
 end;
     22:begin ActivateModeButton(22);
-MAP.W6056:=22;
+MAP.ActiveMapToolMode:=22;
 end;
    end;
   end
   else
   begin
    ActivateModeButton(ShortInt(MAP.B5FBE));
-   if (ShortInt(MAP.B5FBE)>=6)and(ShortInt(MAP.B5FBE)<=22)then DeactivateMappedModeButton(MAP.W6056);
+   if (ShortInt(MAP.B5FBE)>=6)and(ShortInt(MAP.B5FBE)<=22)then DeactivateMappedModeButton(MAP.ActiveMapToolMode);
    case ShortInt(MAP.B5FBE)of
     0:TForm(PPointer2(@MAP.Pad6600)^).Show;
     1:begin MAP.G71F2[17]:=Pointer(PAUSE.TPauseform.Create(Application));
@@ -1579,55 +1579,55 @@ end;
     3:begin MAP.B662E:=0;
 MONITOR.Proc9_12E9(MAP.W6638);
 end;
-    4:GELDMENU.Proc14_2B11(0,GELDMENU.PRec300(MAP.G6F04)^);
-    5:UEMAP2.ActivateOverviewWindow(UEMAP2.POver23(MAP.G723A)^);
-    6:MAP.W6056:=6;
-    7:MAP.W6056:=7;
-    8:MAP.W6056:=8;
-    9:begin MAP.W6056:=9;
-BAUMENU.Proc3_2B01(BAUMENU.TBuildHit3(MAP.P6516^));
+    4:GELDMENU.Proc14_2B11(0,GELDMENU.PRec300(MAP.FinanceMenuFormPtr)^);
+    5:UEMAP2.ActivateOverviewWindow(UEMAP2.POver23(MAP.OverviewMapFormPtr)^);
+    6:MAP.ActiveMapToolMode:=6;
+    7:MAP.ActiveMapToolMode:=7;
+    8:MAP.ActiveMapToolMode:=8;
+    9:begin MAP.ActiveMapToolMode:=9;
+BAUMENU.Proc3_2B01(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
 end;
-    10:begin MAP.W6056:=10;
-BAUMENU.Proc3_2B01(BAUMENU.TBuildHit3(MAP.P6516^));
+    10:begin MAP.ActiveMapToolMode:=10;
+BAUMENU.Proc3_2B01(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
 end;
-    11:begin MAP.W6056:=11;
-BAUMENU.Proc3_2B01(BAUMENU.TBuildHit3(MAP.P6516^));
+    11:begin MAP.ActiveMapToolMode:=11;
+BAUMENU.Proc3_2B01(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
 end;
-    12:begin MAP.W6056:=12;
-BAUMENU.Proc3_2B01(BAUMENU.TBuildHit3(MAP.P6516^));
+    12:begin MAP.ActiveMapToolMode:=12;
+BAUMENU.Proc3_2B01(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
 end;
-    13:begin MAP.W6056:=13;
-BAUMENU.Proc3_2B01(BAUMENU.TBuildHit3(MAP.P6516^));
+    13:begin MAP.ActiveMapToolMode:=13;
+BAUMENU.Proc3_2B01(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
 end;
-    14:begin MAP.W6056:=14;
-BAUMENU.Proc3_2B01(BAUMENU.TBuildHit3(MAP.P6516^));
+    14:begin MAP.ActiveMapToolMode:=14;
+BAUMENU.Proc3_2B01(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
 end;
-    15:begin MAP.W6056:=15;
-BAUMENU.Proc3_2B01(BAUMENU.TBuildHit3(MAP.P6516^));
+    15:begin MAP.ActiveMapToolMode:=15;
+BAUMENU.Proc3_2B01(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
 end;
-    16:begin MAP.W6056:=16;
-MAP.G6344:=MAP.W605A;
-MAP.G6346:=MAP.W605C;
-PWordPair2(@MAP.P6348)^.Lo:=MAP.W605A;
-PWordPair2(@MAP.P6348)^.Hi:=MAP.W605C;
+    16:begin MAP.ActiveMapToolMode:=16;
+MAP.DragPreviewStartX:=MAP.HoveredTileX;
+MAP.DragPreviewStartY:=MAP.HoveredTileY;
+PWordPair2(@MAP.DragPreviewEndCoordBits)^.Lo:=MAP.HoveredTileX;
+PWordPair2(@MAP.DragPreviewEndCoordBits)^.Hi:=MAP.HoveredTileY;
 PWord2(@MAP.Pad6058)^:=1;
 end;
-    17:begin MAP.W6056:=17;
-BAUMENU.Proc3_2B01(BAUMENU.TBuildHit3(MAP.P6516^));
+    17:begin MAP.ActiveMapToolMode:=17;
+BAUMENU.Proc3_2B01(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
 end;
-    18:begin MAP.W6056:=18;
-BAUMENU.Proc3_2B01(BAUMENU.TBuildHit3(MAP.P6516^));
+    18:begin MAP.ActiveMapToolMode:=18;
+BAUMENU.Proc3_2B01(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
 end;
-    19:begin MAP.W6056:=19;
-BAUMENU.Proc3_2B01(BAUMENU.TBuildHit3(MAP.P6516^));
+    19:begin MAP.ActiveMapToolMode:=19;
+BAUMENU.Proc3_2B01(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
 end;
-    20:begin MAP.W6056:=20;
-BAUMENU.Proc3_2B01(BAUMENU.TBuildHit3(MAP.P6516^));
+    20:begin MAP.ActiveMapToolMode:=20;
+BAUMENU.Proc3_2B01(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
 end;
-    21:begin MAP.W6056:=21;
+    21:begin MAP.ActiveMapToolMode:=21;
 TForm(PPointer2(@MAP.Pad65C0)^).Show;
 end;
-    22:MAP.W6056:=22;
+    22:MAP.ActiveMapToolMode:=22;
    end;
   end;
  end;
@@ -1704,7 +1704,7 @@ begin
     if DUMMY.Proc0_3D9E(Events^[Index].Token) = True then
     begin
      Events^[Index].Token := 0;
-     PLongValue(@Position)^ := PLongValue(@MAP.W5530)^;
+     PLongValue(@Position)^ := PLongValue(@MAP.ViewportOriginX)^;
      case Events^[Index].Kind of
       0:begin
        MONITOR.Proc9_0A54(Events^[Index].StartMessage.Lo ,
@@ -1725,18 +1725,18 @@ begin
         case Events^[Index].StartMessage.Lo of
          $2B:begin
           D0086[0] := 1;
-          SOUND.Proc20_0B49;
-          SCHIRM.RedrawMainMap(@MAP.P6532^);
+          SOUND.ApplyLowTerrainDamage;
+          SCHIRM.RedrawMainMap(@MAP.MainScreenFormPtr^);
          end;
          6:begin
           D0086[1] := 1;
-          SOUND.Proc20_0D09;
-          PIntegerValue(@MAP.Pad653E[2])^ := TForm(MAP.P6532).Left;
-          PIntegerValue(@MAP.Pad653E[4])^ := TForm(MAP.P6532).Top;
+          SOUND.InitializeRandomTileDamageEvent;
+          PIntegerValue(@MAP.Pad653E[2])^ := TForm(MAP.MainScreenFormPtr).Left;
+          PIntegerValue(@MAP.Pad653E[4])^ := TForm(MAP.MainScreenFormPtr).Top;
          end;
          5:begin
           D0086[2] := 1;
-          SOUND.Proc20_074D(Position);
+          SOUND.BeginKind43To45AreaEffect(Position);
          end;
         end;
         MONITOR.Proc9_0A54(Events^[Index].StartMessage.Lo ,
@@ -1765,7 +1765,7 @@ begin
       6:begin
        MONITOR.Proc9_0A54(Events^[Index].StartMessage.Lo , 0 , 0 , 0 ,
    0 , LongInt(Position) , False);
-       SOUND.Proc20_0691(Events^[Index].Sound , 0);
+       SOUND.DispatchBuildingChoiceForActor(Events^[Index].Sound , 0);
       end;
      end;
     end;
@@ -1777,31 +1777,31 @@ begin
     case Events^[Index].Kind of
      1:begin
       MONITOR.Proc9_0A54(Events^[Index].EndMessage.Lo , 0 , 0 , 0 ,
-   0 , PLongValue(@MAP.W5530)^ , False);
+   0 , PLongValue(@MAP.ViewportOriginX)^ , False);
       AUKTION.Proc5_08AC(LongInt(Events^[Index].EndMessage),
    LongInt(Events^[Index].Data));
      end;
      2:if(D0086[0] <> 0) or(D0086[1] <> 0) or(D0086[2] <> 0)then
       begin
        MONITOR.Proc9_0A54(Events^[Index].EndMessage.Lo , 0 , 0 , 0 ,
-   0 , PLongValue(@MAP.W5530)^ , False);
+   0 , PLongValue(@MAP.ViewportOriginX)^ , False);
        case Events^[Index].StartMessage.Lo of
         $2B:begin
          D0086[0] := 0;
-         SOUND.Proc20_0CCE;
-         SCHIRM.RedrawMainMap(@MAP.P6532^);
+         SOUND.CreditLowTerrainDamageCompensation;
+         SCHIRM.RedrawMainMap(@MAP.MainScreenFormPtr^);
         end;
         6:begin
          D0086[1] := 0;
-         SOUND.Proc20_0DDC;
-         TForm(MAP.P6532).Left := PIntegerValue(@MAP.Pad653E[2])^;
-         TForm(MAP.P6532).Top := PIntegerValue(@MAP.Pad653E[4])^;
-         TForm(MAP.G6628).Top := Integer(MAP.W664C);
-         TForm(MAP.G6628).Left := Integer(MAP.W664A);
+         SOUND.CreditRandomTileDamageCompensation;
+         TForm(MAP.MainScreenFormPtr).Left := PIntegerValue(@MAP.Pad653E[2])^;
+         TForm(MAP.MainScreenFormPtr).Top := PIntegerValue(@MAP.Pad653E[4])^;
+         TForm(MAP.MonitorFormPtr).Top := Integer(MAP.W664C);
+         TForm(MAP.MonitorFormPtr).Left := Integer(MAP.W664A);
         end;
         5:begin
          D0086[2] := 0;
-         SOUND.Proc20_0915;
+         SOUND.FinishKind43To45AreaEffect;
         end;
        end;
       end;

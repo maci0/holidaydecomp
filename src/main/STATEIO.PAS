@@ -17,15 +17,15 @@ uses MPlayer, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, D
 procedure WriteTerrainSnapshot;
 begin
  {$I-}
- BlockWrite(StateFile,MAP.Map0^,$F619);
- BlockWrite(StateFile,MAP.MapTileA^,$F619);
- BlockWrite(StateFile,MAP.MapTileMid^,$F619);
- BlockWrite(StateFile,MAP.MapTileC^,$F619);
- BlockWrite(StateFile,MAP.G5510^,$F619);
- BlockWrite(StateFile,MAP.G5514^,$F619);
- BlockWrite(StateFile,MAP.G5518^,$F619);
+ BlockWrite(StateFile,MAP.TerrainHeightMap^,$F619);
+ BlockWrite(StateFile,MAP.TerrainBaseKindMap^,$F619);
+ BlockWrite(StateFile,MAP.StructureTileKindMap^,$F619);
+ BlockWrite(StateFile,MAP.TerrainSlopeKindMap^,$F619);
+ BlockWrite(StateFile,MAP.TileVisualVariantMap^,$F619);
+ BlockWrite(StateFile,MAP.TileOwnerIdMap^,$F619);
+ BlockWrite(StateFile,MAP.TileRatingMap^,$F619);
  BlockWrite(StateFile,MAP.CoarseMapValues^,$3E04);
- BlockWrite(StateFile,MAP.HalfMap^,$F714);
+ BlockWrite(StateFile,MAP.TileRegionIdHalfMap^,$F714);
  BlockWrite(StateFile,MAP.W552C,2);
  {$I+}
 end;
@@ -35,8 +35,8 @@ begin
  {$I-}
   BlockWrite(StateFile, Pair0066[1], 1);
   BlockWrite(StateFile, G009E, 2);
-  BlockWrite(StateFile, P6330, 4);
-  BlockWrite(StateFile, P6334, 4);
+  BlockWrite(StateFile, MidiVolumeBits, 4);
+  BlockWrite(StateFile, WaveEffectsVolume, 4);
   BlockWrite(StateFile, NewsVolumePointerView, 4);
   BlockWrite(StateFile, Data0000_004E[6], 1);
   BlockWrite(StateFile, Data0000_004E[7], 1);
@@ -72,21 +72,21 @@ begin
   BlockWrite(StateFile, Buf0102, 2048);
   BlockWrite(StateFile, Buf0902, 2304);
   BlockWrite(StateFile, B54FA, 1);
-  BlockWrite(StateFile, Map0^, $F619);
-  BlockWrite(StateFile, MapTileA^, $F619);
-  BlockWrite(StateFile, MapTileMid^, $F619);
-  BlockWrite(StateFile, MapTileC^, $F619);
-  BlockWrite(StateFile, G5510^, $F619);
-  BlockWrite(StateFile, G5514^, $F619);
-  BlockWrite(StateFile, G5518^, $F619);
-  BlockWrite(StateFile, MapTile1^, $F619);
-  BlockWrite(StateFile, MapTile2^, $F619);
+  BlockWrite(StateFile, TerrainHeightMap^, $F619);
+  BlockWrite(StateFile, TerrainBaseKindMap^, $F619);
+  BlockWrite(StateFile, StructureTileKindMap^, $F619);
+  BlockWrite(StateFile, TerrainSlopeKindMap^, $F619);
+  BlockWrite(StateFile, TileVisualVariantMap^, $F619);
+  BlockWrite(StateFile, TileOwnerIdMap^, $F619);
+  BlockWrite(StateFile, TileRatingMap^, $F619);
+  BlockWrite(StateFile, PrimaryActorTileStateMap^, $F619);
+  BlockWrite(StateFile, SecondaryActorTileStateMap^, $F619);
   BlockWrite(StateFile, CoarseMapValues^, $3E04);
-  BlockWrite(StateFile, HalfMap^, $F714);
+  BlockWrite(StateFile, TileRegionIdHalfMap^, $F714);
   BlockWrite(StateFile, W552C, 2);
   BlockWrite(StateFile, Pad552E, 1);
-  BlockWrite(StateFile, W5530, 4);
-  BlockWrite(StateFile, W5534, 2);
+  BlockWrite(StateFile, ViewportOriginX, 4);
+  BlockWrite(StateFile, ViewportParityBias, 2);
   BlockWrite(StateFile, Pad5536, 2684);
   BlockWrite(StateFile, W5FB2, 1);
   BlockWrite(StateFile, W5FB4, 2);
@@ -100,9 +100,9 @@ begin
   BlockWrite(StateFile, P604C, 4);
   BlockWrite(StateFile, P6050, 4);
   BlockWrite(StateFile, B6054, 1);
-  BlockWrite(StateFile, W6056, 2);
+  BlockWrite(StateFile, ActiveMapToolMode, 2);
   BlockWrite(StateFile, Pad6058, 2);
-  BlockWrite(StateFile, W605A, 4);
+  BlockWrite(StateFile, HoveredTileX, 4);
   BlockWrite(StateFile, W605E, 2);
   BlockWrite(StateFile, W6062, 2);
   BlockWrite(StateFile, W6064, 2);
@@ -133,11 +133,11 @@ begin
   BlockWrite(StateFile, Pair12AA[18], 2);
   BlockWrite(StateFile, G12BE, 2);
   BlockWrite(StateFile, Data0000_008C, 2);
-  BlockWrite(StateFile, G6344, 4);
-  BlockWrite(StateFile, P6348, 4);
-  BlockWrite(StateFile, G634C, 1);
-  BlockWrite(StateFile, W5530, 4);
-  BlockWrite(StateFile, W5534, 2);
+  BlockWrite(StateFile, DragPreviewStartX, 4);
+  BlockWrite(StateFile, DragPreviewEndCoordBits, 4);
+  BlockWrite(StateFile, DragPreviewActiveFlag, 1);
+  BlockWrite(StateFile, ViewportOriginX, 4);
+  BlockWrite(StateFile, ViewportParityBias, 2);
   BlockWrite(StateFile, W5FBA, 2);
   BlockWrite(StateFile, W5FBC, 2);
   BlockWrite(StateFile, G006E, 1);
@@ -152,8 +152,8 @@ begin
  {$I-}
  BlockRead(StateFile,DATEN.D0054[$13],1);
  BlockRead(StateFile,DATEN.D009E,2);
- BlockRead(StateFile,MAP.P6330,4);
- BlockRead(StateFile,MAP.P6334,4);
+ BlockRead(StateFile,MAP.MidiVolumeBits,4);
+ BlockRead(StateFile,MAP.WaveEffectsVolume,4);
  BlockRead(StateFile,MAP.NewsVolume,4);
  BlockRead(StateFile,DATEN.D0054[$0],1);
  BlockRead(StateFile,DATEN.D0054[$1],1);
@@ -189,21 +189,21 @@ begin
  BlockRead(StateFile,DATEN.D0102,2048);
  BlockRead(StateFile,DATEN.D0902,2304);
  BlockRead(StateFile,MAP.B54FA,1);
- BlockRead(StateFile,MAP.Map0^,63001);
- BlockRead(StateFile,MAP.MapTileA^,63001);
- BlockRead(StateFile,MAP.MapTileMid^,63001);
- BlockRead(StateFile,MAP.MapTileC^,63001);
- BlockRead(StateFile,MAP.G5510^,63001);
- BlockRead(StateFile,MAP.G5514^,63001);
- BlockRead(StateFile,MAP.G5518^,63001);
- BlockRead(StateFile,MAP.MapTile1^,63001);
- BlockRead(StateFile,MAP.MapTile2^,63001);
+ BlockRead(StateFile,MAP.TerrainHeightMap^,63001);
+ BlockRead(StateFile,MAP.TerrainBaseKindMap^,63001);
+ BlockRead(StateFile,MAP.StructureTileKindMap^,63001);
+ BlockRead(StateFile,MAP.TerrainSlopeKindMap^,63001);
+ BlockRead(StateFile,MAP.TileVisualVariantMap^,63001);
+ BlockRead(StateFile,MAP.TileOwnerIdMap^,63001);
+ BlockRead(StateFile,MAP.TileRatingMap^,63001);
+ BlockRead(StateFile,MAP.PrimaryActorTileStateMap^,63001);
+ BlockRead(StateFile,MAP.SecondaryActorTileStateMap^,63001);
  BlockRead(StateFile,MAP.CoarseMapValues^,15876);
- BlockRead(StateFile,MAP.HalfMap^,63252);
+ BlockRead(StateFile,MAP.TileRegionIdHalfMap^,63252);
  BlockRead(StateFile,MAP.W552C,2);
  BlockRead(StateFile,MAP.Pad552E,1);
- BlockRead(StateFile,MAP.W5530,4);
- BlockRead(StateFile,MAP.W5534,2);
+ BlockRead(StateFile,MAP.ViewportOriginX,4);
+ BlockRead(StateFile,MAP.ViewportParityBias,2);
  BlockRead(StateFile,MAP.Pad5536,2684);
  BlockRead(StateFile,MAP.W5FB2,1);
  BlockRead(StateFile,MAP.W5FB4,2);
@@ -217,9 +217,9 @@ begin
  BlockRead(StateFile,MAP.P604C,4);
  BlockRead(StateFile,MAP.P6050,4);
  BlockRead(StateFile,MAP.B6054,1);
- BlockRead(StateFile,MAP.W6056,2);
+ BlockRead(StateFile,MAP.ActiveMapToolMode,2);
  BlockRead(StateFile,MAP.Pad6058,2);
- BlockRead(StateFile,MAP.W605A,4);
+ BlockRead(StateFile,MAP.HoveredTileX,4);
  BlockRead(StateFile,MAP.W605E,2);
  BlockRead(StateFile,MAP.W6062,2);
  BlockRead(StateFile,MAP.W6064,2);
@@ -250,11 +250,11 @@ begin
  BlockRead(StateFile,DATEN.D12BC,2);
  BlockRead(StateFile,DATEN.D12BE,2);
  BlockRead(StateFile,DATEN.D008C,2);
- BlockRead(StateFile,MAP.G6344,4);
- BlockRead(StateFile,MAP.P6348,4);
- BlockRead(StateFile,MAP.G634C,1);
- BlockRead(StateFile,MAP.W5530,4);
- BlockRead(StateFile,MAP.W5534,2);
+ BlockRead(StateFile,MAP.DragPreviewStartX,4);
+ BlockRead(StateFile,MAP.DragPreviewEndCoordBits,4);
+ BlockRead(StateFile,MAP.DragPreviewActiveFlag,1);
+ BlockRead(StateFile,MAP.ViewportOriginX,4);
+ BlockRead(StateFile,MAP.ViewportParityBias,2);
  BlockRead(StateFile,MAP.W5FBA,2);
  BlockRead(StateFile,MAP.W5FBC,2);
  BlockRead(StateFile,DATEN.D0054[$1A],1);
@@ -275,7 +275,7 @@ var SetupFile:Text;SetupLine:string;
 begin
  if not FileExists('setup.dat')then
  begin
-  THintergrund(MAP.P6456).Timer1.Enabled:=False;
+  THintergrund(MAP.BackgroundFormPtr).Timer1.Enabled:=False;
   if MessageDlg(MissingSetupMessage,mtInformation,[mbOK],0)=mrOK then Halt(0) else Halt(0);
  end;
  {$I-}
@@ -343,7 +343,7 @@ begin
   FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'tuschel.avi') and
   FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'abrente.avi'))then
  begin
-  THintergrund(MAP.P6456).Timer1.Enabled:=False;
+  THintergrund(MAP.BackgroundFormPtr).Timer1.Enabled:=False;
   if MessageDlg(MissingMediaMessage,mtInformation,[mbOK],0)=mrOK then Halt(0) else Halt(0);
  end;
  PWord2(@MAP.Pad6058)^:=0;

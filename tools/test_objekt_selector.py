@@ -19,7 +19,7 @@ COMPILER_TIMEOUT = tomllib.loads((ROOT / "rebrew-project.toml").read_text())["co
 class ObjektSelectorTest(unittest.TestCase):
     def test_complete_object_helpers(self):
         source = flat_data_references((ROOT / "src/main/OBJEKT.PAS").read_text())
-        cases = (("function Proc19_00EF(", 0xEF, 209), ("procedure Proc19_03B3(", 0x3B3, 228))
+        cases = (("function GetNearestMapCorner(", 0xEF, 209), ("procedure ChooseRandomActorTargetOrRemove(", 0x3B3, 228))
         bodies = []
         for prefix, _, _ in cases:
             start = source.index(prefix, source.index("\nimplementation\n"))
@@ -38,12 +38,16 @@ class ObjektSelectorTest(unittest.TestCase):
             "unit BMATCHU;\n{$F+}\ninterface\ntype\n" + record
             + "\nTSlotArrF17=array[0..0]of TSlotF17;PSlotArrF17=^TSlotArrF17;\n"
             + "\n".join(body.splitlines()[0] for body in bodies)
-            + "\nfunction Proc19_01C0(A1,A2,A3:Word):Boolean;\nprocedure RemoveActorSlot(A0:Word);\n"
+            + "\nfunction IsActorNavigationTileClear(A1,A2,A3:Word):Boolean;\nprocedure RemoveActorSlot(A0:Word);\n"
             + "procedure Inspect(var A,B);\nvar Slots:Pointer;\nimplementation\nuses DataVal;\nprocedure Inspect(var A,B);begin end;\n"
-            + "function Proc19_01C0;begin Proc19_01C0:=True;end;\nprocedure RemoveActorSlot;begin end;\n"
+            + "function IsActorNavigationTileClear;begin IsActorNavigationTileClear:=True;end;\nprocedure RemoveActorSlot;begin end;\n"
             + "\n".join(bodies) + "\nend.\n")
         program = work / "PROBE.DPR"
-        program.write_text("program PROBE; uses BMATCHU,DataVal; begin\nInspect(DataVal.Data3C00,Slots);\nProc19_00EF($00010002);\nProc19_03B3(5,0,3);\nend.\n")
+        program.write_text('program PROBE; uses BMATCHU,DataVal; begin\n'
+            'Inspect(DataVal.Data3C00,Slots);\n'
+            'GetNearestMapCorner($00010002);\n'
+            'ChooseRandomActorTargetOrRemove(5,0,3);\n'
+            'end.\n')
         result = compile_ne(program, workdir=work / "compiler", timeout=COMPILER_TIMEOUT, extra_args=("-$S-",))
         image = decompile.Image(result.exe_path)
         built = image.segments[0]

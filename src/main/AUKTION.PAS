@@ -240,7 +240,7 @@ TAuktionsform(A.Form).AuktionsImage.Visible := False;
 TAuktionsform(A.Form).leiste.Visible := False;
 TAuktionsform(A.Form).knopfimage.Visible := False;
 TAuktionsform(A.Form).Visible := False;
-TForm(MAP.P6532).Show;
+TForm(MAP.MainScreenFormPtr).Show;
 A.B6574.Free;
 A.B6570.Free;
 A.B6590.Free;
@@ -300,35 +300,35 @@ end;
 procedure Proc5_08E7;
 var A: TAuctionState5 absolute MAP.Pad653E;
 DateValue: LongInt;
-Long5530:LongInt absolute MAP.W5530;
+Long5530:LongInt absolute MAP.ViewportOriginX;
 Record6536: PRecord6536 absolute MAP.Pad6536;
 begin
 SEG15.AdjustActorBalance(-A.Amounts[0],Byte(A.Bidder));
 if A.Bidder = 1 then begin
- GELDMENU.AddFinanceAccountValue($67,-A.Amounts[0],@GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
- GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
+ GELDMENU.AddFinanceAccountValue($67,-A.Amounts[0],@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
+ GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
 end;
 DateValue := Long5530;
 case A.Selector of
 7: begin
  MONITOR.Proc9_0A54(37,A.Bidder,0,A.Amounts[0],0,
   DateValue,False);
-SOUND.Proc20_0691(113, Byte(A.Bidder));
+SOUND.DispatchBuildingChoiceForActor(113, Byte(A.Bidder));
 end;
 85: begin
  MONITOR.Proc9_0A54(86,A.Bidder,0,A.Amounts[0],0,
   DateValue,False);
-SOUND.Proc20_0691(121, Byte(A.Bidder));
+SOUND.DispatchBuildingChoiceForActor(121, Byte(A.Bidder));
 end;
 10: begin
  MONITOR.Proc9_0A54(11,A.Bidder,0,A.Amounts[0],0,
   DateValue,False);
-SOUND.Proc20_0691(30, Byte(A.Bidder));
+SOUND.DispatchBuildingChoiceForActor(30, Byte(A.Bidder));
 end;
 1: begin
  MONITOR.Proc9_0A54(2,A.Bidder,0,A.Amounts[0],0,
   DateValue,False);
-SOUND.Proc20_0691(29, Byte(A.Bidder));
+SOUND.DispatchBuildingChoiceForActor(29, Byte(A.Bidder));
 end;
 6: begin
  MONITOR.Proc9_0A54(39,A.Bidder,0,A.Amounts[0],0,
@@ -337,53 +337,53 @@ end;
 8: begin
  MONITOR.Proc9_0A54(40,A.Bidder,0,A.Amounts[0],0,
   DateValue,False);
-SOUND.Proc20_0691(111, Byte(A.Bidder));
+SOUND.DispatchBuildingChoiceForActor(111, Byte(A.Bidder));
 end;
 13: begin
  MONITOR.Proc9_0A54(14,A.Bidder,0,A.Amounts[0],0,
   DateValue,False);
-SOUND.Proc20_0691(60, Byte(A.Bidder));
+SOUND.DispatchBuildingChoiceForActor(60, Byte(A.Bidder));
 end;
 16: begin
  MONITOR.Proc9_0A54(17,A.Bidder,0,A.Amounts[0],0,
   DateValue,False);
-SOUND.Proc20_0691(35, Byte(A.Bidder));
+SOUND.DispatchBuildingChoiceForActor(35, Byte(A.Bidder));
 end;
 21: begin
  MONITOR.Proc9_0A54(41,Record6536^.W200,A.Bidder,A.Amounts[0],0,
   Record6536^.L204,True);
- SOUND.Proc20_03CA(Record6536^.L204,Byte(A.Bidder));
+ SOUND.SetBuildingFootprintOwner(Record6536^.L204,Byte(A.Bidder));
  SEG15.AdjustActorBalance(A.Amounts[0],Byte(Record6536^.W200));
 end;
 22: begin
  MONITOR.Proc9_0A54(42,Record6536^.W234,A.Bidder,A.Amounts[0],0,
   DateValue,False);
- SOUND.Proc20_0346(Byte(Record6536^.W234),Byte(A.Bidder));
+ SOUND.ReplaceActorOwnershipGridValue(Byte(Record6536^.W234),Byte(A.Bidder));
 end;
 60: begin
  MONITOR.Proc9_0A54(61,A.Bidder,0,A.Amounts[0],0,
   DateValue,False);
-SOUND.Proc20_0691(110, Byte(A.Bidder));
+SOUND.DispatchBuildingChoiceForActor(110, Byte(A.Bidder));
 end;
 51: begin
  MONITOR.Proc9_0A54(52,A.Bidder,0,A.Amounts[0],0,
   DateValue,False);
-SOUND.Proc20_0691(108, Byte(A.Bidder));
+SOUND.DispatchBuildingChoiceForActor(108, Byte(A.Bidder));
 end;
 19: begin
  MONITOR.Proc9_0A54(20,A.Bidder,0,A.Amounts[0],0,
   DateValue,False);
-SOUND.Proc20_0691(37, Byte(A.Bidder));
+SOUND.DispatchBuildingChoiceForActor(37, Byte(A.Bidder));
 end;
 57: begin
  MONITOR.Proc9_0A54(58,A.Bidder,0,A.Amounts[0],0,
   DateValue,False);
-SOUND.Proc20_0691(126, Byte(A.Bidder));
+SOUND.DispatchBuildingChoiceForActor(126, Byte(A.Bidder));
 end;
 54: begin
  MONITOR.Proc9_0A54(55,A.Bidder,0,A.Amounts[0],0,
   DateValue,False);
-SOUND.Proc20_0691(125, Byte(A.Bidder));
+SOUND.DispatchBuildingChoiceForActor(125, Byte(A.Bidder));
 end;
 end;
 end;
@@ -411,7 +411,7 @@ if GFX.MaxInt32(A.Amounts[2], GFX.MaxInt32(A.Amounts[3], GFX.MaxInt32(A.Amounts[
   end;
  end;
 end else if A.Selector = 22 then
- SOUND.Proc20_09EA(Byte(Record6536^.W234));
+ SOUND.ClearActorOwnedMapObjects(Byte(Record6536^.W234));
 end;
 {$F+}
 
@@ -489,7 +489,7 @@ A.Active := True;
 end;
 GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 200, 35, 100, 0, 1, A.Texts^[0]);
 GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 200, 46, 100, 0, 1, A.Texts^[1]);
-INFOBOXU.HideInfoBox(@MAP.P65FC^);
+INFOBOXU.HideInfoBox(@MAP.InfoBoxFormPtr^);
 MONITOR.Proc9_077A;
 TAuktionsform(A.Form).AuktionsImage.Enabled := True;
 TAuktionsform(A.Form).knopfimage.Enabled := True;

@@ -56,8 +56,8 @@ The `G1202`, `G1226`, `G12BE` and `G199E` views follow the same logical-offset r
 
 ## Concrete boundaries
 
-- `MAP.P6532` is a global far-pointer slot; the record reached through it is another object. Do not confuse the address of the slot with the stored pointer.
-- `MAP.P6334` is numeric LongInt state in the reviewed volume path despite its P-prefixed name. [The volume finding](findings.md#numeric-volume) explains the arithmetic evidence.
+- `MAP.MainScreenFormPtr` is a global far-pointer slot; the record reached through it is another object. Do not confuse the address of the slot with the stored pointer.
+- `MAP.WaveEffectsVolume` is numeric LongInt state in the reviewed volume path, formerly named P6334. [The volume finding](findings.md#numeric-volume) explains the arithmetic evidence.
 - `ShutdownObjects` is declared in MAP and used by BACKGROU's close handler. The array grouping and concrete source owner are reconstruction choices; the native reference addresses and release operations are the underlying evidence.
 - An opaque packed record can expose one observed field without establishing the pointee's total allocation size or original class.
 - GELD's previous-mode, next-mode, item-to-mode and selected-item tables are six-byte fields at DS 0x3232, 0x3238, 0x323E and 0x3244. `FinanceModeTables` is a 74-byte view over DataVal's `Data3200` composite view. The four managed aliases use the owning `Data3200_L0000` literal prefix as backing. The larger composite view does not establish an original semantic allocation boundary.
@@ -306,7 +306,7 @@ ownership remains unresolved.
 Initialized data is 19090 bytes against native 19074. The remaining 16 bytes
 are exactly four initialized pointers after the game pool: slider, button,
 list and text-input constructor adapters. Their complete targets are checked.
-MAP.Map0 is at 5510 against native 5500. No padding or address compensation
+MAP.TerrainHeightMap is at 5510 against native 5500. No padding or address compensation
 is introduced. Raw whole-file equality remains false.
 
 ## File dialog tables and calendar month lengths
@@ -326,7 +326,7 @@ compiler-owned; no retention-only runtime call is added.
 
 Initialized data is now 19082 bytes against native 19074. Only the menu's
 slider and button constructor adapters remain, eight bytes after the pool.
-MAP.Map0 is at 5508 against native 5500. Whole-file equality remains false.
+MAP.TerrainHeightMap is at 5508 against native 5500. Whole-file equality remains false.
 
 ## Native initialized-data extent
 
@@ -338,7 +338,7 @@ providers, including 73 compiler-owned types.
 
 The final slider and button constructor-pointer adapters are removed.
 Initialized data is now 19074 bytes, equal to the native extent, and
-MAP.Map0 is at native DS:5500. All non-pointer bytes of the shared pool
+MAP.TerrainHeightMap is at native DS:5500. All non-pointer bytes of the shared pool
 retain their native offsets and contents. This does not establish complete
 file equality or raw equality of the relocated pointers.
 

@@ -187,7 +187,7 @@ type
     function HandleMouseUp(PointerX, PointerY: Word; Image: Pointer): Boolean; virtual;
   end;
   PStartControlDispatchView = ^TStartControlDispatchView;
-  { What MAP's P6456 points at: data-globals confirmed P6456 spans
+  { What MAP's BackgroundFormPtr points at: data-globals confirmed BackgroundFormPtr spans
     0x6456..0x6459 with Pad645A after it, so no storage changes here:
     +0x184 holds the next Pointer and the second record carries
     Tag at +0x0C. Types only, no allocation. }
@@ -746,11 +746,11 @@ begin
  PString11(@DATEN.Buf0102)^:=PString11(@PStartModeControlsView(PPtr02(@MAP.Pad66CA)^)^.Pad346F[6])^;
  PString11(@DATEN.Data0A00[2])^:=PString11(@PStartModeControlsView(PPtr02(@MAP.Pad66CA)^)^.Pad346F[6])^;
  TForm(PPtr02(@MAP.Pad66CA)^).Hide;
- PTimerTagView(PBackgroundFormView(MAP.P6456)^.StartupTimer)^.Tag:=1000;
- PBackgroundFormView(MAP.P6456)^.LoadMapFlag:=0;
- PBackgroundFormView(MAP.P6456)^.ScenarioModeFlag:=MAP.Pad66CA[2052]=1;
- TTimer(PBackgroundFormView(MAP.P6456)^.StartupTimer).Interval:=1;
- TTimer(PBackgroundFormView(MAP.P6456)^.StartupTimer).Enabled:=True;
+ PTimerTagView(PBackgroundFormView(MAP.BackgroundFormPtr)^.StartupTimer)^.Tag:=1000;
+ PBackgroundFormView(MAP.BackgroundFormPtr)^.LoadMapFlag:=0;
+ PBackgroundFormView(MAP.BackgroundFormPtr)^.ScenarioModeFlag:=MAP.Pad66CA[2052]=1;
+ TTimer(PBackgroundFormView(MAP.BackgroundFormPtr)^.StartupTimer).Interval:=1;
+ TTimer(PBackgroundFormView(MAP.BackgroundFormPtr)^.StartupTimer).Enabled:=True;
 end;
 
 { ADDRESS: MAIN 0x000b02b0 }
@@ -862,8 +862,8 @@ end;
 procedure TStartLoadButton.Activate;
 begin
  TControl(PPtr02(@MAP.Pad66CA)^).Enabled:=False;
- MAP.G6ED0:=Pointer(TLadenForm.Create(Application));
- TLadenForm(MAP.G6ED0).InitializeMapLoader;
+ MAP.LoadGameFormPtr:=Pointer(TLadenForm.Create(Application));
+ TLadenForm(MAP.LoadGameFormPtr).InitializeMapLoader;
 end;
 
 { ADDRESS: MAIN 0x000b0cbb }
@@ -1183,9 +1183,9 @@ procedure TStartform.MaperstButtonClick(Sender: TObject);
 begin
 begin
   Self.Hide;
-  PTimerTagView(PBackgroundFormView(P6456)^.StartupTimer)^.Tag := $000002BC;
-  TTimer(PBackgroundFormView(P6456)^.StartupTimer).Interval := 1;
-  TTimer(PBackgroundFormView(P6456)^.StartupTimer).Enabled := True;
+  PTimerTagView(PBackgroundFormView(BackgroundFormPtr)^.StartupTimer)^.Tag := $000002BC;
+  TTimer(PBackgroundFormView(BackgroundFormPtr)^.StartupTimer).Interval := 1;
+  TTimer(PBackgroundFormView(BackgroundFormPtr)^.StartupTimer).Enabled := True;
 end;
 end;
 

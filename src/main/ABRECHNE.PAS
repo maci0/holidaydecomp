@@ -62,7 +62,7 @@ begin
     IsActorBankrupt := False
   else if A0 = 1 then
     IsActorBankrupt := (ComputeActorNetWorth(A0) < -Balance.Value)
-      and (GetFinanceAccountValue($5E, PFinanceWindowStateView(@G6F04^)) < 0)
+      and (GetFinanceAccountValue($5E, PFinanceWindowStateView(@FinanceMenuFormPtr^)) < 0)
   else
     IsActorBankrupt := ComputeActorNetWorth(A0) < -Balance.Value;
 end;
@@ -92,7 +92,7 @@ begin
   while Cursor <> nil do
   begin
     with Cursor^ do
-      if (K = $6D) and (G5514^[X, Y] = A0) then
+      if (K = $6D) and (TileOwnerIdMap^[X, Y] = A0) then
         Total := Total + Value0C;
     Cursor := Cursor^.Next;
   end;
@@ -124,7 +124,7 @@ begin
   while Cursor <> nil do
   begin
     with Cursor^ do
-      if (G5514^[X, Y] = A0) and (Value12 > 320) then
+      if (TileOwnerIdMap^[X, Y] = A0) and (Value12 > 320) then
         Total := LongInt(Value10) + Total;
     Cursor := Cursor^.Next;
   end;
@@ -183,7 +183,7 @@ begin
   case ShortInt(DATEN.Pair006E[0]) of
     0: B := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2056;
     1: B := ComputeActorNetWorth(1) >= 50000000;
-    2: B := SumRecentFinanceHistory(1, PRecord1(@G6F04^)^) >= 120000;
+    2: B := SumRecentFinanceHistory(1, PRecord1(@FinanceMenuFormPtr^)^) >= 120000;
     3: B := (State^.Flags[0] = 0)
          and (State^.Flags[1] <> 0)
          and (State^.Flags[2] <> 0)
@@ -194,7 +194,7 @@ begin
          and (State^.Flags[7] <> 0);
     4: B := Proc1_0134(1) >= 4000;
     5: B := SumActorKind109Value(1) >= 4000;
-    6: B := (SumRecentFinanceHistory(1, PRecord1(@G6F04^)^) >= 12000)
+    6: B := (SumRecentFinanceHistory(1, PRecord1(@FinanceMenuFormPtr^)^) >= 12000)
          and (ComputeWeightedRegionScore > 70);
     7: B := (Integer(GetCalendarYear(@PCalendarFieldsView(GameCalendar)^)) >= 2001)
          or (ComputeActorNetWorth(1) >= 1000000);
@@ -253,7 +253,7 @@ begin
         PLong1(@DATEN.Pair0068[0])^:=DATEN.ComputePlayerRatingScore(1);
         HIGHSCOR.Proc8_1BDF(PTitle1(@DATEN.Data0A00[2])^,DateToStr(Date),
           GFX.FormatScaledInteger(ComputeActorNetWorth(1)),
-          PLong1(@DATEN.Pair0068[0])^,@MAP.G6EE0^);
+          PLong1(@DATEN.Pair0068[0])^,@MAP.HighscoreFormPtr^);
         DATEN.Pair0068[4]:=1;
       end
       else
@@ -523,7 +523,7 @@ begin
   while CursorA <> nil do
   begin
     with CursorA^ do
-      if G5514^[X, Y] = A0 then
+      if TileOwnerIdMap^[X, Y] = A0 then
         Total := ComputeBuildingCurrentValue(CursorA) + Total;
     CursorA := CursorA^.Next;
   end;
@@ -531,7 +531,7 @@ begin
   while CursorB <> nil do
   begin
     with CursorB^ do
-      if G5514^[X, Y] = A0 then
+      if TileOwnerIdMap^[X, Y] = A0 then
         Total := ComputeBuildingCurrentValue(CursorB) + Total;
     CursorB := CursorB^.Next;
   end;
@@ -539,7 +539,7 @@ begin
   while CursorC <> nil do
   begin
     with CursorC^ do
-      if G5514^[X, Y] = A0 then
+      if TileOwnerIdMap^[X, Y] = A0 then
         Total := PFactors1(G736E)^[K7].Value + Total;
     CursorC := CursorC^.Next;
   end;
@@ -552,7 +552,7 @@ var
   Base, Delta: LongInt;
 begin
   Base := ClampNonNegative(ComputeActorPropertyValue(A0));
-  Delta := Proc15_0191(A0) - SEG15.Proc15_057A(A0);
+  Delta := GetActorBalance(A0) - SEG15.GetActorLoanBalance(A0);
   if Delta > 0 then
   begin
     if (MaxLongInt - Delta - Base) < 0 then
@@ -733,7 +733,7 @@ ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(50,Percent3,24),NormalizeScore
         for J:=0 to 2 do
         begin
           LocalRows[J]:=Rows[J];
-          SEG15.Proc15_0780(@LocalRows[J]);
+          SEG15.TransformStatisticsVector(@LocalRows[J]);
         end;
         for I:=0 to 9 do
           if Amounts26[I]>0 then
@@ -770,14 +770,14 @@ var
 begin
   with Root^ do
   begin
-  Level := MapTile1^[X3, Y5];
+  Level := PrimaryActorTileStateMap^[X3, Y5];
   if Level = $FF then
     Level := 0;
   if (Integer(B15) - 1) div 20 >= Level then
   begin
     if FindClearRegionTileDistance(10, X3, Y5, X3 + 1, Y5 + 1, @Y, @X) <> $FFFF then
       if ANIM.TrySpawnOriginLinkedActor(Coord, X, Y, A0) then
-        MapTile1^[X3, Y5] := Level + 1;
+        PrimaryActorTileStateMap^[X3, Y5] := Level + 1;
   end
   else if ((Integer(B15) - 1) div 20 < Level - 1) and (Level <> 0) then
     RemoveFirstOriginLinkedActor(Y5, X3);
@@ -802,14 +802,14 @@ var
 begin
   with Root^ do
   begin
-  Level := MapTile1^[X3, Y5];
+  Level := PrimaryActorTileStateMap^[X3, Y5];
   if Level = $FF then
     Level := 0;
   if (Integer(B15) - 1) div 20 >= Level then
   begin
     if FindClearType2TileDistance(10, X3, Y5, X3 + 1, Y5 + 1, @Y, @X) <> $FFFF then
       if ANIM.TrySpawnOriginLinkedActor(Coord, X, Y, A0) then
-        MapTile1^[X3, Y5] := Level + 1;
+        PrimaryActorTileStateMap^[X3, Y5] := Level + 1;
   end
   else if ((Integer(B15) - 1) div 20 < Level - 1) and (Level <> 0) then
     RemoveFirstOriginLinkedActor(Y5, X3);
@@ -825,9 +825,9 @@ var
 begin
   Flag := False;
   if IsValidMapPoint(A1, A2) and (GetRegionIdAtCell(A1, A2) = A0)
-    and (MapTileA^[A1, A2] = 0) and (MapTileC^[A1, A2] = $10)
-    and (MapTileMid^[A1, A2] = $FF) and (G5514^[A1, A2] = 0)
-    and (Map0^[A1, A2] = 1) then
+    and (TerrainBaseKindMap^[A1, A2] = 0) and (TerrainSlopeKindMap^[A1, A2] = $10)
+    and (StructureTileKindMap^[A1, A2] = $FF) and (TileOwnerIdMap^[A1, A2] = 0)
+    and (TerrainHeightMap^[A1, A2] = 1) then
     Flag := True;
   Proc1_179F := Flag;
 end;
@@ -856,8 +856,8 @@ var
 begin
   StartX := A1;
   StartY := A0;
-  EndX := PDescs1(Sel10Board)^[MapTileMid^[StartX, StartY]].F6 + StartX - 1;
-  EndY := PDescs1(Sel10Board)^[MapTileMid^[StartX, StartY]].F8 + StartY - 1;
+  EndX := PDescs1(Sel10Board)^[StructureTileKindMap^[StartX, StartY]].F6 + StartX - 1;
+  EndY := PDescs1(Sel10Board)^[StructureTileKindMap^[StartX, StartY]].F8 + StartY - 1;
   Key := GetRegionIdAtCell(StartX, StartY);
   Found := False;
   Radius := 1;
@@ -945,7 +945,7 @@ begin
   with State^ do
     if Proc1_1848(Y5, X3, Point) then
     begin
-      SetTileKind36(TPair1(Point).HighWord, TPair1(Point).LowWord, G5514^[X3,Y5]);
+      SetTileKind36(TPair1(Point).HighWord, TPair1(Point).LowWord, TileOwnerIdMap^[X3,Y5]);
       Inc(Count);
       Pairs[Count] := Point;
     end;
@@ -995,7 +995,7 @@ begin
   with State^ do
     with Pairs[Random(Count) + 1] do
     begin
-      G5510^[LowWord, HighWord] := Random(PRange1(Sel10Board)^.Value240);
+      TileVisualVariantMap^[LowWord, HighWord] := Random(PRange1(Sel10Board)^.Value240);
       RedrawMapRect(LowWord, HighWord, 1, 1);
     end;
 end;
@@ -1152,8 +1152,8 @@ begin
     4:begin
       G.Rows[8,1]:=Proc1_05D9(1);
       G.Rows[9,1]:=-Proc1_062C;
-      G.Rows[10,1]:=SEG15.Proc15_05A0(1);
-      for G.I:=2 to Init.Owners do G.Rows[10,G.I]:=SEG15.Proc15_05A0(Byte(G.I)) div 6;
+      G.Rows[10,1]:=SEG15.GetActorLoanInterestCharge(1);
+      for G.I:=2 to Init.Owners do G.Rows[10,G.I]:=SEG15.GetActorLoanInterestCharge(Byte(G.I)) div 6;
       G.Rows[9,1]:=G.Rows[9,1]-Financial.Fixed;
       for G.I:=1 to Init.Owners do
       begin
@@ -1161,10 +1161,10 @@ begin
         G.Rows[11,G.I]:=G.Rows[11,G.I]+G.Temp;
         SEG15.AdjustActorBalance(G.Temp,Byte(G.I));
       end;
-      GELDMENU.AddFinanceAccountValue($68,-G.Rows[8,1],@GELDMENU.PFinanceWindowStateView(G6F04)^);
-      GELDMENU.AddFinanceAccountValue($69,-G.Rows[10,1],@GELDMENU.PFinanceWindowStateView(G6F04)^);
-      GELDMENU.AddFinanceAccountValue($6A,G.Rows[9,1],@GELDMENU.PFinanceWindowStateView(G6F04)^);
-      GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(G6F04)^);
+      GELDMENU.AddFinanceAccountValue($68,-G.Rows[8,1],@GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
+      GELDMENU.AddFinanceAccountValue($69,-G.Rows[10,1],@GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
+      GELDMENU.AddFinanceAccountValue($6A,G.Rows[9,1],@GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
+      GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
     end;
     6:begin
       G.CurrentState:=RootState;
@@ -1237,8 +1237,8 @@ begin
       ApplyWeightedScoreFactor(
       ApplyWeightedScoreFactor(
       ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(50,LongInt(S04),3),LongInt(S05[QuantizeBaseValueBand(N12)]),4),
-       NormalizeScorePercent(LongInt(PPlayerStats1(G6F24)^.Rates[G5514^[NX,NY]]),5),5),
-       NormalizeScorePercent(LongInt(PPlayerStats1(G6F24)^.Counts[G5514^[NX,NY]]),6),6),
+       NormalizeScorePercent(LongInt(PPlayerStats1(G6F24)^.Rates[TileOwnerIdMap^[NX,NY]]),5),5),
+       NormalizeScorePercent(LongInt(PPlayerStats1(G6F24)^.Counts[TileOwnerIdMap^[NX,NY]]),6),6),
        NormalizeScorePercent(LongInt(PPolicy1(PolicyRoot.Value)^.V19A),7),7);
               G.AccB:=ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(LongInt(Byte(DATEN.G004C)),G.AccA,9),
                 LongInt(N16),8);
@@ -1313,7 +1313,7 @@ begin
       G.CurrentA:=RootA;
       while G.CurrentA<>nil do
       begin
-        with G.CurrentA^ do if G5514^[NX,NY]=1 then;
+        with G.CurrentA^ do if TileOwnerIdMap^[NX,NY]=1 then;
         G.CurrentA:=G.CurrentA^.Next;
       end;
     end;
@@ -1323,8 +1323,8 @@ begin
       begin
         with G.CurrentA^ do
           if PKinds1(G7372)^[N00].Category=0 then
-            G.Rows[0,G5514^[NX,NY]]:=G.Rows[0,G5514^[NX,NY]]+LongInt(N10)*N12
-          else G.Rows[1,G5514^[NX,NY]]:=G.Rows[1,G5514^[NX,NY]]+LongInt(N10)*N12;
+            G.Rows[0,TileOwnerIdMap^[NX,NY]]:=G.Rows[0,TileOwnerIdMap^[NX,NY]]+LongInt(N10)*N12
+          else G.Rows[1,TileOwnerIdMap^[NX,NY]]:=G.Rows[1,TileOwnerIdMap^[NX,NY]]+LongInt(N10)*N12;
         G.CurrentA:=G.CurrentA^.Next;
       end;
     end;
@@ -1334,8 +1334,8 @@ begin
       begin
         with G.CurrentA^ do
           if PKinds1(G7372)^[N00].Category=0 then
-            G.Rows[4,G5514^[NX,NY]]:=G.Rows[4,G5514^[NX,NY]]+PCoeffs1(G736E)^[N00].V4
-          else G.Rows[5,G5514^[NX,NY]]:=G.Rows[5,G5514^[NX,NY]]+PCoeffs1(G736E)^[N00].V4;
+            G.Rows[4,TileOwnerIdMap^[NX,NY]]:=G.Rows[4,TileOwnerIdMap^[NX,NY]]+PCoeffs1(G736E)^[N00].V4
+          else G.Rows[5,TileOwnerIdMap^[NX,NY]]:=G.Rows[5,TileOwnerIdMap^[NX,NY]]+PCoeffs1(G736E)^[N00].V4;
         G.CurrentA:=G.CurrentA^.Next;
       end;
     end;
@@ -1349,15 +1349,15 @@ begin
         with G.CurrentA^ do
         begin
           G.CountA:=(N10*100) div PKinds1(G7372)^[N00].V6;
-          if G.CountA div 10<>Integer(G5518^[NX,NY]) div 10 then G.Changed:=True
+          if G.CountA div 10<>Integer(TileRatingMap^[NX,NY]) div 10 then G.Changed:=True
           else G.Changed:=False;
           for G.J:=NX to PDescs1(Sel10Board)^[N00].Width+NX-1 do
             for G.K:=NY to PDescs1(Sel10Board)^[N00].Height+NY-1 do
-              G5518^[G.J,G.K]:=G.CountA;
+              TileRatingMap^[G.J,G.K]:=G.CountA;
           if G.Changed then
           begin
             UEMAP2.RefreshOverviewMode4Area(NX,NY,PDescs1(Sel10Board)^[N00].Width+NX-1,
-              PDescs1(Sel10Board)^[N00].Height+NY-1,@PViewport1(G723A)^);
+              PDescs1(Sel10Board)^[N00].Height+NY-1,@PViewport1(OverviewMapFormPtr)^);
             if DATEN.Pair0058[1]<>0 then
               DARSTELL.RedrawMapBetweenPoints(NX,NY,PDescs1(Sel10Board)^[N00].Width+NX-1,
                 PDescs1(Sel10Board)^[N00].Height+NY-1);
@@ -1373,11 +1373,11 @@ begin
         G.Rows[11,G.I]:=G.Rows[11,G.I]+G.Temp;
         SEG15.AdjustActorBalance(G.Temp,Byte(G.I));
       end;
-      GELDMENU.AddFinanceAccountValue($5F,G.Rows[0,1],@GELDMENU.PFinanceWindowStateView(G6F04)^);
-      GELDMENU.AddFinanceAccountValue($63,-G.Rows[4,1],@GELDMENU.PFinanceWindowStateView(G6F04)^);
-      GELDMENU.AddFinanceAccountValue($60,G.Rows[1,1],@GELDMENU.PFinanceWindowStateView(G6F04)^);
-      GELDMENU.AddFinanceAccountValue($64,-G.Rows[5,1],@GELDMENU.PFinanceWindowStateView(G6F04)^);
-      GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(G6F04)^);
+      GELDMENU.AddFinanceAccountValue($5F,G.Rows[0,1],@GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
+      GELDMENU.AddFinanceAccountValue($63,-G.Rows[4,1],@GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
+      GELDMENU.AddFinanceAccountValue($60,G.Rows[1,1],@GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
+      GELDMENU.AddFinanceAccountValue($64,-G.Rows[5,1],@GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
+      GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
     end;
     34:begin
       G.CurrentState:=RootState;
@@ -1433,12 +1433,12 @@ begin
       end;
     end;
     40:begin
-      for G.I:=1 to 8 do SEG15.Proc15_0172(0,Byte(G.I));
+      for G.I:=1 to 8 do SEG15.SetActorClassZeroCount(0,Byte(G.I));
       G.CurrentA:=RootA;
       while G.CurrentA<>nil do
       begin
         with G.CurrentA^ do
-          SEG15.Proc15_0172(N10+SEG15.Proc15_014C(G5514^[NX,NY]),G5514^[NX,NY]);
+          SEG15.SetActorClassZeroCount(N10+SEG15.GetActorClassZeroCount(TileOwnerIdMap^[NX,NY]),TileOwnerIdMap^[NX,NY]);
         G.CurrentA:=G.CurrentA^.Next;
       end;
     end;
@@ -1454,7 +1454,7 @@ begin
       G.CurrentState:=RootState;
       while G.CurrentState<>nil do
       begin
-        SEG15.Proc15_0780(@G.CurrentState^.Boards[2]);
+        SEG15.TransformStatisticsVector(@G.CurrentState^.Boards[2]);
         G.CurrentState:=G.CurrentState^.Next;
       end;
     end;
@@ -1529,16 +1529,16 @@ begin
         Boards[0].Full.Rows[ShortInt(DATEN.GetTileStatisticsCategory(N00))].Pair)),13),13),
        NormalizeScorePercent(LongInt(ComputeClampedHalfPercentRatio(Boards[2].Full.Mid[N14],
         Boards[0].Full.Rows[ShortInt(DATEN.GetTileStatisticsCategory(N00))].Cells[N14])),14),14),
-       NormalizeScorePercent(LongInt(PPlayerStats1(G6F24)^.Rates[G5514^[NX,NY]]),15),15),
-       NormalizeScorePercent(LongInt(PPlayerStats1(G6F24)^.Counts[G5514^[NX,NY]]),16),16),
+       NormalizeScorePercent(LongInt(PPlayerStats1(G6F24)^.Rates[TileOwnerIdMap^[NX,NY]]),15),15),
+       NormalizeScorePercent(LongInt(PPlayerStats1(G6F24)^.Counts[TileOwnerIdMap^[NX,NY]]),16),16),
        NormalizeScorePercent(LongInt(PPolicy1(PolicyRoot.Value)^.V19A),17),17)
               else G.AccA:=ApplyWeightedScoreFactor(
       ApplyWeightedScoreFactor(
       ApplyWeightedScoreFactor(
       ApplyWeightedScoreFactor(50,NormalizeScorePercent(LongInt(ComputeClampedHalfPercentRatio(Boards[2].Full.Head,
         Boards[0].Full.Tail[ShortInt(DATEN.GetTileStatisticsCategory(N00))])),18),18),
-       NormalizeScorePercent(LongInt(PPlayerStats1(G6F24)^.Rates[G5514^[NX,NY]]),19),19),
-       NormalizeScorePercent(LongInt(PPlayerStats1(G6F24)^.Counts[G5514^[NX,NY]]),20),20),
+       NormalizeScorePercent(LongInt(PPlayerStats1(G6F24)^.Rates[TileOwnerIdMap^[NX,NY]]),19),19),
+       NormalizeScorePercent(LongInt(PPlayerStats1(G6F24)^.Counts[TileOwnerIdMap^[NX,NY]]),20),20),
        NormalizeScorePercent(LongInt(PPolicy1(PolicyRoot.Value)^.V19A),21),21);
               G.AccB:=ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(LongInt(Byte(DATEN.G004C)),
                 LongInt(N1A),22),G.AccA,23);
@@ -1698,15 +1698,15 @@ begin
         with G.CurrentB^ do
         begin
           G.CountA:=N15;
-          if G.CountA div 10<>Integer(G5518^[NX,NY]) div 10 then G.Changed:=True
+          if G.CountA div 10<>Integer(TileRatingMap^[NX,NY]) div 10 then G.Changed:=True
           else G.Changed:=False;
           for G.J:=NX to PDescs1(Sel10Board)^[N00].Width+NX-1 do
             for G.K:=NY to PDescs1(Sel10Board)^[N00].Height+NY-1 do
-              G5518^[G.J,G.K]:=G.CountA;
+              TileRatingMap^[G.J,G.K]:=G.CountA;
           if G.Changed then
           begin
             UEMAP2.RefreshOverviewMode4Area(NX,NY,PDescs1(Sel10Board)^[N00].Width+NX-1,
-              PDescs1(Sel10Board)^[N00].Height+NY-1,@PViewport1(G723A)^);
+              PDescs1(Sel10Board)^[N00].Height+NY-1,@PViewport1(OverviewMapFormPtr)^);
             if DATEN.Pair0058[1]<>0 then
               DARSTELL.RedrawMapBetweenPoints(NX,NY,PDescs1(Sel10Board)^[N00].Width+NX-1,
                 PDescs1(Sel10Board)^[N00].Height+NY-1);
@@ -1722,8 +1722,8 @@ begin
       begin
         with G.CurrentB^ do
           if PKinds1(G7372)^[N00].Category=2 then
-            G.Rows[2,G5514^[NX,NY]]:=G.Rows[2,G5514^[NX,NY]]+(LongInt(N15)*N16+50) div 100
-          else G.Rows[3,G5514^[NX,NY]]:=G.Rows[3,G5514^[NX,NY]]+(LongInt(N15)*N16+50) div 100;
+            G.Rows[2,TileOwnerIdMap^[NX,NY]]:=G.Rows[2,TileOwnerIdMap^[NX,NY]]+(LongInt(N15)*N16+50) div 100
+          else G.Rows[3,TileOwnerIdMap^[NX,NY]]:=G.Rows[3,TileOwnerIdMap^[NX,NY]]+(LongInt(N15)*N16+50) div 100;
         G.CurrentB:=G.CurrentB^.Next;
       end;
     end;
@@ -1733,8 +1733,8 @@ begin
       begin
         with G.CurrentB^ do
           if PKinds1(G7372)^[N00].Category=2 then
-            G.Rows[6,G5514^[NX,NY]]:=G.Rows[6,G5514^[NX,NY]]+PCoeffs1(G736E)^[N00].V4
-          else G.Rows[7,G5514^[NX,NY]]:=G.Rows[7,G5514^[NX,NY]]+PCoeffs1(G736E)^[N00].V4;
+            G.Rows[6,TileOwnerIdMap^[NX,NY]]:=G.Rows[6,TileOwnerIdMap^[NX,NY]]+PCoeffs1(G736E)^[N00].V4
+          else G.Rows[7,TileOwnerIdMap^[NX,NY]]:=G.Rows[7,TileOwnerIdMap^[NX,NY]]+PCoeffs1(G736E)^[N00].V4;
         G.CurrentB:=G.CurrentB^.Next;
       end;
     end;
@@ -1745,11 +1745,11 @@ begin
         G.Rows[11,G.I]:=G.Rows[11,G.I]+G.Temp;
         SEG15.AdjustActorBalance(G.Temp,Byte(G.I));
       end;
-      GELDMENU.AddFinanceAccountValue($61,G.Rows[2,1],@GELDMENU.PFinanceWindowStateView(G6F04)^);
-      GELDMENU.AddFinanceAccountValue($65,-G.Rows[6,1],@GELDMENU.PFinanceWindowStateView(G6F04)^);
-      GELDMENU.AddFinanceAccountValue($62,G.Rows[3,1],@GELDMENU.PFinanceWindowStateView(G6F04)^);
-      GELDMENU.AddFinanceAccountValue($66,-G.Rows[7,1],@GELDMENU.PFinanceWindowStateView(G6F04)^);
-      GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(G6F04)^);
+      GELDMENU.AddFinanceAccountValue($61,G.Rows[2,1],@GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
+      GELDMENU.AddFinanceAccountValue($65,-G.Rows[6,1],@GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
+      GELDMENU.AddFinanceAccountValue($62,G.Rows[3,1],@GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
+      GELDMENU.AddFinanceAccountValue($66,-G.Rows[7,1],@GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
+      GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
 
     end;
     80:begin
@@ -1779,13 +1779,13 @@ begin
         G.CurrentA:=RootA;
         while G.CurrentA<>nil do
         begin
-          with G.CurrentA^ do CountA[G5514^[NX,NY]]:=CountA[G5514^[NX,NY]]+PKinds1(G7372)^[N00].V6;
+          with G.CurrentA^ do CountA[TileOwnerIdMap^[NX,NY]]:=CountA[TileOwnerIdMap^[NX,NY]]+PKinds1(G7372)^[N00].V6;
           G.CurrentA:=G.CurrentA^.Next;
         end;
         G.CurrentB:=RootB;
         while G.CurrentB<>nil do
         begin
-          with G.CurrentB^ do CountB[G5514^[NX,NY]]:=CountB[G5514^[NX,NY]]+PKinds1(G7372)^[N00].V6;
+          with G.CurrentB^ do CountB[TileOwnerIdMap^[NX,NY]]:=CountB[TileOwnerIdMap^[NX,NY]]+PKinds1(G7372)^[N00].V6;
           G.CurrentB:=G.CurrentB^.Next;
         end;
       end;
@@ -1796,7 +1796,8 @@ begin
       while G.CurrentB<>nil do
       begin
         with G.CurrentB^ do
-          PPlayerStats1(G6F24)^.Averages[G5514^[NX,NY]]:=PPlayerStats1(G6F24)^.Averages[G5514^[NX,NY]]+
+          PPlayerStats1(G6F24)^.Averages[TileOwnerIdMap^[NX,NY]]:=PPlayerStats1(G6F24)
+            ^.Averages[TileOwnerIdMap^[NX,NY]]+
         LongInt(N1A)*PKinds1(G7372)^[N00].V6;
         G.CurrentB:=G.CurrentB^.Next;
       end;
@@ -1821,18 +1822,21 @@ begin
       for G.I:=2 to Init.Owners do
         if IsActorBankrupt(Byte(G.I)) and (PPlayerStats1(G6F24)^.Issued[G.I]=0) then
         begin
-          DATEN.ArmTimedEvent(10,G.I,0,(ComputeActorPropertyValue(Byte(G.I)) div 5)*3+1000,0,W5532,W5530);
+          DATEN.ArmTimedEvent(10,G.I,0,(ComputeActorPropertyValue(Byte(G.I)) div 5)*3+1000,0,ViewportOriginY,
+            ViewportOriginX);
           PPlayerStats1(G6F24)^.Issued[G.I]:=1;
         end;
       if (DATEN.Pair006E[1]=0) and (DATEN.Pair0070[0]=0) then
       begin
         G.Temp:=ComputeActorNetWorth(1);
         if G.Temp>100000 then
-          if PNotices1(Notices)^[12].Status=1 then DATEN.ArmTimedEvent(12,1,0,100000,0,W5532,W5530)
+          if PNotices1(Notices)^[12].Status=1 then DATEN.ArmTimedEvent(12,1,0,100000,0,ViewportOriginY,ViewportOriginX)
           else if G.Temp>1000000 then
-            if PNotices1(Notices)^[16].Status=1 then DATEN.ArmTimedEvent(16,1,0,1000000,0,W5532,W5530)
+            if PNotices1(Notices)^[16].Status=1 then DATEN.ArmTimedEvent(16,1,0,1000000,0,ViewportOriginY,
+              ViewportOriginX)
             else if G.Temp>10000000 then
-              if PNotices1(Notices)^[18].Status=1 then DATEN.ArmTimedEvent(18,1,0,10000000,0,W5532,W5530);
+              if PNotices1(Notices)^[18].Status=1 then DATEN.ArmTimedEvent(18,1,0,10000000,0,ViewportOriginY,
+                ViewportOriginX);
       end;
     end;
     120:begin
@@ -1853,7 +1857,7 @@ begin
       while G.CurrentA<>nil do
       begin
         with G.CurrentA^ do
-          if G5514^[NX,NY]<>1 then
+          if TileOwnerIdMap^[NX,NY]<>1 then
             if PKinds1(G7372)^[N00].V6=N10 then N12:=DATEN.StepFeeUp(N12)
             else if N16<100 then N12:=DATEN.StepFeeDown(N12);
         G.CurrentA:=G.CurrentA^.Next;
@@ -1864,15 +1868,15 @@ begin
       while G.CurrentB<>nil do
       begin
         with G.CurrentB^ do
-          if G5514^[NX,NY]<>1 then
+          if TileOwnerIdMap^[NX,NY]<>1 then
             if N15=100 then N16:=DATEN.StepPriceUp(N16,N00)
             else if N1A<100 then N16:=DATEN.StepPriceDown(N16);
         G.CurrentB:=G.CurrentB^.Next;
       end;
     end;
     139:begin
-      GELDMENU.Proc14_210A(@GELDMENU.PFinanceWindowStateView(G6F04)^);
-      GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(G6F04)^);
+      GELDMENU.Proc14_210A(@GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
+      GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
     end;
   else
     if DATEN.Pair0056[1]<>0 then BAUEN.StepNextActorTask;
@@ -1915,7 +1919,7 @@ var
   RootA:PExpiry1 absolute W6F10;
   RootB:PExpiry1 absolute W6F14;
 begin
-  with PAccount1(G6F04)^ do
+  with PAccount1(FinanceMenuFormPtr)^ do
   begin
     GELDMENU.RollFinanceAccountValues(GELDMENU.PFinanceWindowStateView(@Data));
     if DATEN.Pair0060[4]<>0 then GELDMENU.Proc14_2B11(1,Data);
@@ -1924,14 +1928,14 @@ begin
   while CursorA<>nil do
   begin
     with CursorA^ do
-      if (Periods.Values[G5514^[X,Y]]>0) and
-        (Integer(GetCalendarYear(@PCalendarFieldsView(GameCalendar)^)) mod Periods.Values[G5514^[X,Y]]=0) then
+      if (Periods.Values[TileOwnerIdMap^[X,Y]]>0) and
+        (Integer(GetCalendarYear(@PCalendarFieldsView(GameCalendar)^)) mod Periods.Values[TileOwnerIdMap^[X,Y]]=0) then
       begin
-        if G5514^[X,Y]=1 then
+        if TileOwnerIdMap^[X,Y]=1 then
         begin
-          SEG15.AdjustActorBalance(-ComputeBuildingRepairCost(Kind,State),G5514^[X,Y]);
+          SEG15.AdjustActorBalance(-ComputeBuildingRepairCost(Kind,State),TileOwnerIdMap^[X,Y]);
           GELDMENU.AddFinanceAccountValue($6A,-ComputeBuildingRepairCost(Kind,State),
-            @GELDMENU.PFinanceWindowStateView(G6F04)^);
+            @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
         end;
         State:=$7F;
       end;
@@ -1941,14 +1945,14 @@ begin
   while CursorB<>nil do
   begin
     with CursorB^ do
-      if (Periods.Values[G5514^[X,Y]]>0) and
-        (Integer(GetCalendarYear(@PCalendarFieldsView(GameCalendar)^)) mod Periods.Values[G5514^[X,Y]]=0) then
+      if (Periods.Values[TileOwnerIdMap^[X,Y]]>0) and
+        (Integer(GetCalendarYear(@PCalendarFieldsView(GameCalendar)^)) mod Periods.Values[TileOwnerIdMap^[X,Y]]=0) then
       begin
-        if G5514^[X,Y]=1 then
+        if TileOwnerIdMap^[X,Y]=1 then
         begin
-          SEG15.AdjustActorBalance(-ComputeBuildingRepairCost(Kind,State),G5514^[X,Y]);
+          SEG15.AdjustActorBalance(-ComputeBuildingRepairCost(Kind,State),TileOwnerIdMap^[X,Y]);
           GELDMENU.AddFinanceAccountValue($6A,-ComputeBuildingRepairCost(Kind,State),
-            @GELDMENU.PFinanceWindowStateView(G6F04)^);
+            @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
         end;
         State:=$7F;
       end;
@@ -2013,14 +2017,14 @@ begin
     Current.Value^.TicksRemaining:=Current.Value^.TicksRemaining-1;
     if Current.Value^.TicksRemaining<=0 then
     begin
-      if (PInfoBoxViewportView(P65FC)^.Active<>0) and
-        (Current.Value^.X<=PInfoBoxViewportView(P65FC)^.X) and
-        (Current.Value^.Y<=PInfoBoxViewportView(P65FC)^.Y) and
+      if (PInfoBoxViewportView(InfoBoxFormPtr)^.Active<>0) and
+        (Current.Value^.X<=PInfoBoxViewportView(InfoBoxFormPtr)^.X) and
+        (Current.Value^.Y<=PInfoBoxViewportView(InfoBoxFormPtr)^.Y) and
         (PPlacementFootprintViews(Sel10Board)^[Current.Value^.Kind].Width+Current.Value^.X
-  >PInfoBoxViewportView(P65FC)^.X) and
+  >PInfoBoxViewportView(InfoBoxFormPtr)^.X) and
         (PPlacementFootprintViews(Sel10Board)^[Current.Value^.Kind].Height+Current.Value^.Y
-  >PInfoBoxViewportView(P65FC)^.Y) then
-        INFOBOXU.HideInfoBox(@PInfoBoxViewportView(P65FC)^);
+  >PInfoBoxViewportView(InfoBoxFormPtr)^.Y) then
+        INFOBOXU.HideInfoBox(@PInfoBoxViewportView(InfoBoxFormPtr)^);
       SEG15.CompleteTimedPlacement(Current.Value);
     end;
     Current.Value:=Following.Value;

@@ -231,9 +231,9 @@ type
   PPath9 = ^string;
 var
   SavedTimer, SavedEnabled: Boolean;
-  TV: TFernseher absolute MAP.G6628;
-  Main: THauptschirm absolute MAP.P6532;
-  Other: TForm absolute MAP.P65FC;
+  TV: TFernseher absolute MAP.MonitorFormPtr;
+  Main: THauptschirm absolute MAP.MainScreenFormPtr;
+  Other: TForm absolute MAP.InfoBoxFormPtr;
   App: TApplication absolute Forms.Application;
   Words: TWords6670 absolute MAP.Pad6670;
 begin
@@ -275,7 +275,7 @@ type
   end;
 var
   Words: TWords6670 absolute MAP.Pad6670;
-  TV: TFernseher absolute MAP.G6628;
+  TV: TFernseher absolute MAP.MonitorFormPtr;
 begin
   Words.Value := 2;
   TV.Panel1.Hide;
@@ -286,7 +286,7 @@ begin
   begin
     TV.MediaPlayer2.Close;
     ActivateWaveMixer;
-    SetWaveOutputVolume(MAP.P6334);
+    SetWaveOutputVolume(MAP.WaveEffectsVolume);
     MAP.B662D := 0;
   end;
 end;
@@ -372,8 +372,8 @@ end;
 { ADDRESS: MAIN 0x0009077a }
 procedure Proc9_077A;
 var
-  TV: TFernseher absolute MAP.G6628;
-  Main: TForm absolute MAP.P6532;
+  TV: TFernseher absolute MAP.MonitorFormPtr;
+  Main: TForm absolute MAP.MainScreenFormPtr;
 begin
   if TV.Visible then
   begin
@@ -392,7 +392,7 @@ begin
     begin
       TV.MediaPlayer2.Close;
       SOUND.ActivateWaveMixer;
-      SOUND.SetWaveOutputVolume(MAP.P6334);
+      SOUND.SetWaveOutputVolume(MAP.WaveEffectsVolume);
       MAP.B662D := 0;
     end;
     TV.Hide;
@@ -403,7 +403,7 @@ begin
   if DATEN.Pair0060[1] <> 0 then
   begin
     SOUND.ActivateWaveMixer;
-    SOUND.SetWaveOutputVolume(MAP.P6334);
+    SOUND.SetWaveOutputVolume(MAP.WaveEffectsVolume);
   end;
 end;
 
@@ -429,7 +429,7 @@ type
   TMarkerPos9 = packed record Pad: array[0..$59] of Byte; X, Y: Integer; end;
   PPath9 = ^string;
 var
-  TV: TFernseher absolute MAP.G6628;
+  TV: TFernseher absolute MAP.MonitorFormPtr;
   Back: Graphics.TBitmap absolute MAP.G6650;
   Photo: Graphics.TBitmap absolute MAP.Pad6654;
   Marker: Graphics.TBitmap absolute MAP.G6666;
@@ -483,10 +483,10 @@ var
   Unused, J, I: Integer;
   Queue: PQueue9 absolute MAP.G663A;
   Names: PMediaNames9 absolute MAP.G6630;
-  TV: TFernseher absolute MAP.G6628;
-  Main: THauptschirm absolute MAP.P6532;
+  TV: TFernseher absolute MAP.MonitorFormPtr;
+  Main: THauptschirm absolute MAP.MainScreenFormPtr;
   Stamp: LongInt absolute MAP.G653A;
-  Coord: LongInt absolute MAP.W5530;
+  Coord: LongInt absolute MAP.ViewportOriginX;
   Prefixes: TPrefixes9 absolute MAP.TileAnchorA;
   Ticks: LongInt absolute MAP.W6676;
   Categories: TCategories9 absolute KOMPASS.G199E;
@@ -531,7 +531,7 @@ begin
         if Flag then
         begin
           SCHIRM.Proc4_0787(TCoord9(Queue^[MAP.W6638].CoordA).X,
-            TCoord9(Queue^[MAP.W6638].CoordA).Y, @SCHIRM.TState4(MAP.P6532^));
+            TCoord9(Queue^[MAP.W6638].CoordA).Y, @SCHIRM.TState4(MAP.MainScreenFormPtr^));
           Main.Hauptbild.Refresh;
         end;
         Proc9_12E9(MAP.W6638);
@@ -553,7 +553,7 @@ begin
         if Flag then
         begin
           SCHIRM.Proc4_0787(TCoord9(Queue^[MAP.W6638].CoordA).X,
-            TCoord9(Queue^[MAP.W6638].CoordA).Y, @SCHIRM.TState4(MAP.P6532^));
+            TCoord9(Queue^[MAP.W6638].CoordA).Y, @SCHIRM.TState4(MAP.MainScreenFormPtr^));
           Main.Hauptbild.Refresh;
         end;
         Proc9_12E9(MAP.W6638);
@@ -575,7 +575,7 @@ begin
         if Flag then
         begin
           SCHIRM.Proc4_0787(TCoord9(Queue^[MAP.W6638].CoordA).X,
-            TCoord9(Queue^[MAP.W6638].CoordA).Y, @SCHIRM.TState4(MAP.P6532^));
+            TCoord9(Queue^[MAP.W6638].CoordA).Y, @SCHIRM.TState4(MAP.MainScreenFormPtr^));
           Main.Hauptbild.Refresh;
         end;
         Proc9_12E9(MAP.W6638);
@@ -597,7 +597,7 @@ begin
         if Flag then
         begin
           SCHIRM.Proc4_0787(TCoord9(Queue^[MAP.W6638].CoordA).X,
-            TCoord9(Queue^[MAP.W6638].CoordA).Y, @SCHIRM.TState4(MAP.P6532^));
+            TCoord9(Queue^[MAP.W6638].CoordA).Y, @SCHIRM.TState4(MAP.MainScreenFormPtr^));
           Main.Hauptbild.Refresh;
         end;
         Proc9_12E9(MAP.W6638);
@@ -652,7 +652,7 @@ type
 var
   Base, Pos: TMapPoint;
   Kind, I, J: Integer;
-  TV: TFernseher absolute MAP.G6628;
+  TV: TFernseher absolute MAP.MonitorFormPtr;
   Queue: PQueue9 absolute MAP.G663A;
   Words: TWords6670 absolute MAP.Pad6670;
   Back: Graphics.TBitmap absolute MAP.G6658;
@@ -702,7 +702,7 @@ begin
     GFX.DrawBitmapText(Pointer(TV.tvleiimage), $A, 0, 0, Bounds.Right - Bounds.Left,
       0, 1, PLabelText9(MAP.G6634)^);
     MarkerHandle := Marker.Canvas.Handle;
-    INFOBOXU.HideInfoBox(@PChar(MAP.P65FC)^);
+    INFOBOXU.HideInfoBox(@PChar(MAP.InfoBoxFormPtr)^);
     TV.Enabled := True;
     TV.Show;
     SOUND.PlaySoundEffect($D);
@@ -742,7 +742,7 @@ type
   end;
   THandles9 = packed record Source, Dest, Back: Word; end;
 var
-  TV: TFernseher absolute MAP.G6628;
+  TV: TFernseher absolute MAP.MonitorFormPtr;
   Marker: Graphics.TBitmap absolute MAP.G6666;
   MarkerHandle: Word absolute MAP.Pad666A;
   Handles: THandles9 absolute MAP.Pad665C;
@@ -755,7 +755,7 @@ begin
   begin
     TV.MediaPlayer2.Close;
     SOUND.ActivateWaveMixer;
-    SOUND.SetWaveOutputVolume(MAP.P6334);
+    SOUND.SetWaveOutputVolume(MAP.WaveEffectsVolume);
     MAP.B662D := 0;
   end;
   MarkerHandle := Marker.Canvas.Handle;
@@ -834,16 +834,16 @@ begin
     begin
       MAP.B662E := 0;
       SCHIRM.Proc4_0787(Queue^[MAP.W6638].BX, Queue^[MAP.W6638].BY,
-        @SCHIRM.TState4(MAP.P6532^));
-      PMain9(MAP.P6532)^.Image.Refresh;
+        @SCHIRM.TState4(MAP.MainScreenFormPtr^));
+      PMain9(MAP.MainScreenFormPtr)^.Image.Refresh;
       SOUND.PlaySoundEffect($A);
     end
     else
     begin
       MAP.B662E := 1;
       SCHIRM.Proc4_0787(Queue^[MAP.W6638].AX, Queue^[MAP.W6638].AY,
-        @SCHIRM.TState4(MAP.P6532^));
-      PMain9(MAP.P6532)^.Image.Refresh;
+        @SCHIRM.TState4(MAP.MainScreenFormPtr^));
+      PMain9(MAP.MainScreenFormPtr)^.Image.Refresh;
       SOUND.PlaySoundEffect($A);
     end;
   end;
@@ -867,7 +867,7 @@ type
     Spare: Word;
   end;
 var
-  TV: TFernseher absolute MAP.G6628;
+  TV: TFernseher absolute MAP.MonitorFormPtr;
   Pictures: array[0..8] of Graphics.TBitmap absolute MAP.ShutdownObjects;
   Handles: TCanvasHandles9 absolute MAP.Pad665C;
   Region: Byte absolute MAP.Pad664E;
@@ -879,7 +879,7 @@ begin
   begin
     TV.MediaPlayer2.Close;
     SOUND.ActivateWaveMixer;
-    SOUND.SetWaveOutputVolume(MAP.P6334);
+    SOUND.SetWaveOutputVolume(MAP.WaveEffectsVolume);
     MAP.B662D := 0;
   end;
   if Proc9_1599(X, Y, 5) and (MAP.B6663 = 1) then
@@ -912,7 +912,7 @@ type
   TLabelText9 = string[30];
   PLabelText9 = ^TLabelText9;
 var
-  TV: TFernseher absolute MAP.G6628;
+  TV: TFernseher absolute MAP.MonitorFormPtr;
   Back: Graphics.TBitmap absolute MAP.G6658;
   Handles: THandles9 absolute MAP.Pad665C;
   Bounds: TLabelBounds9 absolute KOMPASS.Data1A00_0000;
@@ -951,7 +951,7 @@ type
   TWords6670 = packed record Handle: Word; Value: LongInt; end;
   TFarWords9 = packed record Offset, Selector: Word; end;
 var
-  TV: TFernseher absolute MAP.G6628;
+  TV: TFernseher absolute MAP.MonitorFormPtr;
   Queue: PQueue9 absolute MAP.G663A;
   Names: PMediaNames9 absolute MAP.G6630;
   Ticks: LongInt absolute MAP.W6676;
@@ -1235,7 +1235,7 @@ var
 { ADDRESS: MAIN 0x000926b7 }
 procedure StopTV;
 var
-  TV: TFernseher absolute MAP.G6628;
+  TV: TFernseher absolute MAP.MonitorFormPtr;
 begin
   if MAP.B662C = 1 then
   begin
@@ -1244,7 +1244,7 @@ begin
     begin
       TV.MediaPlayer2.Close;
       ActivateWaveMixer;
-      SetWaveOutputVolume(MAP.P6334);
+      SetWaveOutputVolume(MAP.WaveEffectsVolume);
       MAP.B662D := 0;
     end;
   end;
@@ -1289,8 +1289,8 @@ begin
             MAP.B662E := 0;
             Proc9_087F(MAP.W6638);
             SCHIRM.Proc4_0787(Queue^[MAP.W6638].BX, Queue^[MAP.W6638].BY,
-              @SCHIRM.TState4(MAP.P6532^));
-            PMainKey9(MAP.P6532)^.Image.Refresh;
+              @SCHIRM.TState4(MAP.MainScreenFormPtr^));
+            PMainKey9(MAP.MainScreenFormPtr)^.Image.Refresh;
             SOUND.PlaySoundEffect(9);
           end
           else
@@ -1298,8 +1298,8 @@ begin
             MAP.B662E := 1;
             Proc9_087F(MAP.W6638);
             SCHIRM.Proc4_0787(Queue^[MAP.W6638].AX, Queue^[MAP.W6638].AY,
-              @SCHIRM.TState4(MAP.P6532^));
-            PMainKey9(MAP.P6532)^.Image.Refresh;
+              @SCHIRM.TState4(MAP.MainScreenFormPtr^));
+            PMainKey9(MAP.MainScreenFormPtr)^.Image.Refresh;
             SOUND.PlaySoundEffect(9);
           end;
         end;
@@ -1377,7 +1377,7 @@ procedure TFernseher.FormHide;
 begin
   if MAP.B662C <> 0 then Proc9_034F;
   ActivateWaveMixer;
-  SetWaveOutputVolume(MAP.P6334);
+  SetWaveOutputVolume(MAP.WaveEffectsVolume);
 end;
 
 { ADDRESS: MAIN 0x00092a05 }
@@ -1406,25 +1406,25 @@ begin
   ABRECHNE.ReadAccountingStateFromFile(F);
   ANIM.ReadAnimationState(F);
   AUKTION.Proc5_2506(F);
-  BAUMENU.Proc3_34A0(F, BAUMENU.TBuildHit3(MAP.P6516^));
+  BAUMENU.Proc3_34A0(F, BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
   SABOTAGE.ReadStateHook(F);
   DATEN.ReadModeButtonStates(F);
   BAUEN.ReadBuildState(F);
   DARSTELL.ReadRenderState(F);
   DATMENU.ReadStateHook(F);
   DATEN.ReadTimedEventsState(F);
-  GELDMENU.ReadFinanceWindowState(F, GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
+  GELDMENU.ReadFinanceWindowState(F, GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
   GFX.ReadGameCalendar(F);
   BAUMENU.Proc3_3E46(F);
   BAUMENU.ReadStateHook(F);
   MONITOR.Proc9_25EA(F);
   BACKGROU.ReadStateHook(F);
-  SCHIRM.ReadMainWindowState(F, PStateFile9(MAP.P6532)^);
+  SCHIRM.ReadMainWindowState(F, PStateFile9(MAP.MainScreenFormPtr)^);
   SOUND.ReadStateHook(F);
-  SEG15.Proc15_34AD(@F);
+  SEG15.ReadFinanceAndStatisticsState(@F);
   UBERMENU.Proc16_3C6D(F);
   ENDE.ReadStateHook(F);
-  UEMAP2.ReadOverviewWindowState(F, UEMAP2.TOver23(MAP.G723A^));
+  UEMAP2.ReadOverviewWindowState(F, UEMAP2.TOver23(MAP.OverviewMapFormPtr^));
   SOUND.ReadSoundEventState(F);
   Close(F);
 end;
@@ -1447,7 +1447,7 @@ begin
   ABRECHNE.WriteAccountingStateToFile(F);
   ANIM.WriteAnimationState(F);
   AUKTION.Proc5_25F4(F);
-  BAUMENU.Proc3_3350(F, BAUMENU.TBuildHit3(MAP.P6516^));
+  BAUMENU.Proc3_3350(F, BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
   SABOTAGE.WriteStateHook(F);
   DATEN.WriteModeButtonStates(F);
   BAUEN.WriteBuildState(F);
@@ -1457,18 +1457,18 @@ begin
   Reset(F, 1);
   Seek(F, FileSize(F));
   DATEN.WriteTimedEventsState(F);
-  GELDMENU.WriteFinanceWindowState(F, GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
+  GELDMENU.WriteFinanceWindowState(F, GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
   GFX.WriteGameCalendar(F);
   BAUMENU.Proc3_3DD6(F);
   BAUMENU.WriteStateHook(F);
   MONITOR.Proc9_2524(F);
   BACKGROU.WriteStateHook(F);
-  SCHIRM.WriteMainWindowState(F, PStateFile9(MAP.P6532)^);
+  SCHIRM.WriteMainWindowState(F, PStateFile9(MAP.MainScreenFormPtr)^);
   SOUND.WriteStateHook(F);
-  SEG15.Proc15_33E5(@F);
+  SEG15.WriteFinanceAndStatisticsState(@F);
   UBERMENU.Proc16_3C3C(F);
   ENDE.WriteStateHook(F);
-  UEMAP2.WriteOverviewWindowState(F, POver23(MAP.G723A)^);
+  UEMAP2.WriteOverviewWindowState(F, POver23(MAP.OverviewMapFormPtr)^);
   SOUND.WriteSoundEventState(F);
   Close(F);
 end;
@@ -1792,8 +1792,8 @@ var
   F: Text;
   S: string;
   Done: Boolean;
-  First: PLines9 absolute MAP.G7366;
-  Second: PLines9 absolute MAP.G736A;
+  First: PLines9 absolute MAP.BuildingShortNamesPtr;
+  Second: PLines9 absolute MAP.BuildingLongNamesPtr;
 begin
   Assign(F, PString9(@MAP.AuktionTxt)^ + 'HausName.txt');
   Reset(F);
@@ -1836,7 +1836,7 @@ var
   I: Integer;
   F: Text;
   S: string;
-  Lines: PLines9 absolute MAP.G7362;
+  Lines: PLines9 absolute MAP.BuildingCategoryNamesPtr;
 begin
   Assign(F, PString9(@MAP.AuktionTxt)^ + 'Auswahl.txt');
   Reset(F);

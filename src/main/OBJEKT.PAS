@@ -12,14 +12,14 @@ uses UBERMENU;
 
 function InMap19(Y, X: Word): Boolean;
 function Wrap19(N: Word): Word;
-function Proc19_00EF(Position: LongInt): LongInt;
-function Proc19_01C0(A1, A2, A3: Word): Boolean;
-procedure Proc19_03B3(A0: Integer; A1: Word; A2: Integer);
+function GetNearestMapCorner(Position: LongInt): LongInt;
+function IsActorNavigationTileClear(A1, A2, A3: Word): Boolean;
+procedure ChooseRandomActorTargetOrRemove(A0: Integer; A1: Word; A2: Integer);
 procedure UpdateActorNegativeYOffsets(ActorIndex: Word);
 procedure UpdateActorNegativeXOffsets(ActorIndex: Word);
-procedure Proc19_0CE3(A0: Word);
-procedure Proc19_0E6D(A0: Word);
-procedure Proc19_109F(A0: Word);
+procedure UpdateActorTwoStepNegativeYOffsets(A0: Word);
+procedure UpdateActorTwoStepNegativeXOffsets(A0: Word);
+procedure AdvanceActorSlotState(A0: Word);
 var
   G3CF4: array[0..12, 0..3] of Integer absolute UBERMENU.Cell3CF4;
 
@@ -48,24 +48,24 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00130002 }
-function Proc19_0002(A0: Word): Word;
+function ResolveAdjacentKind88To107Heading(A0: Word): Word;
 begin
   with PSlotArrF17(Slots)^[A0] do
     if (Proc0_3DC9(W0 + 1, W1) >= $58) and (Proc0_3DC9(W0 + 1, W1) <= $6B) then
-      Proc19_0002 := 2
+      ResolveAdjacentKind88To107Heading := 2
     else if (Proc0_3DC9(W0 - 1, W1) >= $58) and (Proc0_3DC9(W0 - 1, W1) <= $6B) then
-      Proc19_0002 := 2
+      ResolveAdjacentKind88To107Heading := 2
     else if (Proc0_3DC9(W0, W1 - 1) >= $58) and (Proc0_3DC9(W0, W1 - 1) <= $6B) then
-      Proc19_0002 := 0
+      ResolveAdjacentKind88To107Heading := 0
     else if (Proc0_3DC9(W0, W1 + 1) >= $58) and (Proc0_3DC9(W0, W1 + 1) <= $6B) then
-      Proc19_0002 := 0
+      ResolveAdjacentKind88To107Heading := 0
     else
       RemoveActorSlot(A0);
 end;
 {$F+}
 
 { ADDRESS: MAIN 0x001300ef }
-function Proc19_00EF(Position: LongInt): LongInt;
+function GetNearestMapCorner(Position: LongInt): LongInt;
 type
   TInput19 = packed record Lo, Hi: Word; end;
   TCoordinateView19 = packed record
@@ -92,22 +92,22 @@ begin
       Min := D[I];
       Best := I;
     end;
-  Proc19_00EF := PCoordArray19(@Coordinates.Points)^[Best];
+  GetNearestMapCorner := PCoordArray19(@Coordinates.Points)^[Best];
 end;
 
 { ADDRESS: MAIN 0x001301c0 }
-function Proc19_01C0(A1, A2, A3: Word): Boolean;
+function IsActorNavigationTileClear(A1, A2, A3: Word): Boolean;
 begin
   if (Proc0_3E0D(A2, A1) = 2) and (Proc0_3E8D(A2, A1) = $10) and
      (Proc0_3D54(0, A1, A2) = $FF) and (Proc0_3DC9(A2, A1) = $FF) then
-    Proc19_01C0 := True
+    IsActorNavigationTileClear := True
   else
-    Proc19_01C0 := False;
+    IsActorNavigationTileClear := False;
 end;
 
 {$F-}
 { ADDRESS: MAIN 0x00130217 }
-function Proc19_0217(A0: Integer; A1: Word): Byte;
+function IsActorDirectionBlocked(A0: Integer; A1: Word): Byte;
 type
   TDirectionView19 = packed record
     Prefix: array[0..$5F] of Byte;
@@ -123,21 +123,21 @@ begin
     X := Integer(PSlotArrF17(Slots)^[A1].W1) + Directions.Steps[A0, 1];
     if (Proc0_3E0D(Y, X) = 2) and (Proc0_3E8D(Y, X) = $10) and
        (Proc0_3DC9(Y, X) = $FF) and (Proc0_3D54(0, X, Y) = $FF) then
-      Proc19_0217 := 0
+      IsActorDirectionBlocked := 0
     else
-      Proc19_0217 := 1;
+      IsActorDirectionBlocked := 1;
   end
   else
   begin
     RemoveActorSlot(A1);
-    Proc19_0217 := 0;
+    IsActorDirectionBlocked := 0;
   end;
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x001302c3 }
-function Proc19_02C3(A0: Integer; A1: Word): Byte;
+function IsActorDirectionTerrainBlocked(A0: Integer; A1: Word): Byte;
 type
   TDirectionView19 = packed record
     Prefix: array[0..$5F] of Byte;
@@ -153,21 +153,21 @@ begin
     X := Integer(PSlotArrF17(Slots)^[A1].W1) + Directions.Steps[A0, 1];
     if (Proc0_3E0D(Y, X) = 2) and (Proc0_3E8D(Y, X) = $10) and
        (Proc0_3DC9(Y, X) = $FF) then
-      Proc19_02C3 := 0
+      IsActorDirectionTerrainBlocked := 0
     else
-      Proc19_02C3 := 1;
+      IsActorDirectionTerrainBlocked := 1;
   end
   else
   begin
     RemoveActorSlot(A1);
-    Proc19_02C3 := 0;
+    IsActorDirectionTerrainBlocked := 0;
   end;
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x00130357 }
-function Proc19_0357(A0, A1: Word): Byte;
+function CanActorStepToClearTile(A0, A1: Word): Byte;
 type
   TDirectionView19 = packed record
     Prefix: array[0..$5F] of Byte;
@@ -179,15 +179,15 @@ var
 begin
   Y := Integer(PSlotArrF17(Slots)^[A1].W0) + Directions.Steps[A0, 0];
   X := Integer(PSlotArrF17(Slots)^[A1].W1) + Directions.Steps[A0, 1];
-  if Proc19_01C0(X, Y, A1) then
-    Proc19_0357 := 1
+  if IsActorNavigationTileClear(X, Y, A1) then
+    CanActorStepToClearTile := 1
   else
-    Proc19_0357 := 0;
+    CanActorStepToClearTile := 0;
 end;
 {$F+}
 
 { ADDRESS: MAIN 0x001303b3 }
-procedure Proc19_03B3(A0: Integer; A1: Word; A2: Integer);
+procedure ChooseRandomActorTargetOrRemove(A0: Integer; A1: Word; A2: Integer);
 var
   I, C2, C0: Integer;
 begin
@@ -195,7 +195,7 @@ begin
   begin
     C0 := Integer(PSlotArrF17(Slots)^[A1].W0) + Random(Word(A0)) - (A0 - 1) div 2;
     C2 := Integer(PSlotArrF17(Slots)^[A1].W1) + Random(Word(A0)) - (A0 - 1) div 2;
-    if Proc19_01C0(C2, C0, A1) then
+    if IsActorNavigationTileClear(C2, C0, A1) then
     begin
       I := A2;
       PSlotArrF17(Slots)^[A1].W1E := C0;
@@ -208,33 +208,33 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00130497 }
-function Proc19_0497(P: Integer): Integer;
+function AdjustOctantDirectionOnce(P: Integer): Integer;
 var
   R: Integer;
 begin
   if P > 7 then
-    Proc19_0497 := P - 8
+    AdjustOctantDirectionOnce := P - 8
   else if P < 0 then
-    Proc19_0497 := P + 8
+    AdjustOctantDirectionOnce := P + 8
   else
-    Proc19_0497 := P;
+    AdjustOctantDirectionOnce := P;
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x001304ca }
-function Proc19_04CA(X, A, B: Integer): Boolean;
+function IsOutsideInnerMapBounds(X, A, B: Integer): Boolean;
 begin
   if (A > 0) and (A < $FA) and (B > 0) and (B < $FA) then
-    Proc19_04CA := False
+    IsOutsideInnerMapBounds := False
   else
-    Proc19_04CA := True;
+    IsOutsideInnerMapBounds := True;
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x001304f9 }
-procedure Proc19_04F9(A0: Word);
+procedure ChooseActorDetourOrRemove(A0: Word);
 type
   TCoords19 = packed record
     case Byte of
@@ -264,13 +264,13 @@ begin
   for J := 0 to 5 do
   begin
     Clear := True;
-    Direction := Proc19_0497(Integer(PSlotArrF17(Slots)^[A0].W4) + Permutations.Rows[RandomRow, J]);
+    Direction := AdjustOctantDirectionOnce(Integer(PSlotArrF17(Slots)^[A0].W4) + Permutations.Rows[RandomRow, J]);
     for I := 0 to 9 do
     begin
       Coords.A := PSlotArrF17(Slots)^[A0].W0 + Word(Word(Directions.Steps[Direction, 0]) * I);
       Coords.B := PSlotArrF17(Slots)^[A0].W1 + Word(Word(Directions.Steps[Direction, 1]) * I);
       if (Proc0_3E0D(Coords.A, Coords.B) <> 2) or (Proc0_3E8D(Coords.A, Coords.B) <> $10) or
-         Proc19_04CA(A0, Coords.A, Coords.B) then
+         IsOutsideInnerMapBounds(A0, Coords.A, Coords.B) then
       begin
         Clear := False;
         Break;
@@ -280,7 +280,7 @@ begin
     begin
       PSlotArrF17(Slots)^[A0].W26 := 9;
       PSlotArrF17(Slots)^[A0].W4 :=
-        Proc19_0497(Integer(PSlotArrF17(Slots)^[A0].W4) + Permutations.Rows[RandomRow, J]);
+        AdjustOctantDirectionOnce(Integer(PSlotArrF17(Slots)^[A0].W4) + Permutations.Rows[RandomRow, J]);
       Found := True;
       Break;
     end;
@@ -292,11 +292,11 @@ begin
     begin
       Coords.Value := PLong19(@PSlotArrF17(Slots)^[A0].W0)^;
       Clear := True;
-      Direction := Proc19_0497(Integer(PSlotArrF17(Slots)^[A0].W4) + Permutations.Rows[RandomRow, J]);
+      Direction := AdjustOctantDirectionOnce(Integer(PSlotArrF17(Slots)^[A0].W4) + Permutations.Rows[RandomRow, J]);
       for I := 0 to 4 do
       begin
         if (Proc0_3E0D(Coords.A, Coords.B) <> 2) or (Proc0_3E8D(Coords.A, Coords.B) <> $10) or
-           Proc19_04CA(A0, Coords.A, Coords.B) then
+           IsOutsideInnerMapBounds(A0, Coords.A, Coords.B) then
         begin
           Clear := False;
           Break;
@@ -306,7 +306,7 @@ begin
       begin
         PSlotArrF17(Slots)^[A0].W26 := 4;
         PSlotArrF17(Slots)^[A0].W4 :=
-          Proc19_0497(Integer(PSlotArrF17(Slots)^[A0].W4) + Permutations.Rows[RandomRow, J]);
+          AdjustOctantDirectionOnce(Integer(PSlotArrF17(Slots)^[A0].W4) + Permutations.Rows[RandomRow, J]);
         Found := True;
         Break;
       end;
@@ -516,7 +516,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00130ce3 }
-procedure Proc19_0CE3;
+procedure UpdateActorTwoStepNegativeYOffsets;
 begin
   case Pred7c of
     3:
@@ -575,7 +575,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00130e6d }
-procedure Proc19_0E6D;
+procedure UpdateActorTwoStepNegativeXOffsets;
 begin
   case Pred7c of
     3:
@@ -634,7 +634,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0013109f }
-procedure Proc19_109F(A0: Word);
+procedure AdvanceActorSlotState(A0: Word);
 type
   TCoordinateSlot19 = packed record
     Coordinate: LongInt;
@@ -722,7 +722,7 @@ begin
       begin
         RemoveActorSlot(A0);
         Dec(G6FEE);
-        MapTile1^[PSlots19(Slots)^[A0].W0, PSlots19(Slots)^[A0].W1] := 255;
+        PrimaryActorTileStateMap^[PSlots19(Slots)^[A0].W0, PSlots19(Slots)^[A0].W1] := 255;
       end
       else
       begin
@@ -738,23 +738,23 @@ begin
             begin
               if IsPackedPositionVisible(PCoordinateSlots19(Slots)^[A0].Coordinate) <> 0 then
                 SOUND.PlaySoundEffect(1);
-              MapTile1^[PSlots19(Slots)^[A0].W0, PSlots19(Slots)^[A0].W1] := 255;
+              PrimaryActorTileStateMap^[PSlots19(Slots)^[A0].W0, PSlots19(Slots)^[A0].W1] := 255;
               PSlots19(Slots)^[A0].W1 := Frame.X;
               PSlots19(Slots)^[A0].W0 := Frame.Y;
-              MapTile1^[PSlots19(Slots)^[A0].W0, PSlots19(Slots)^[A0].W1] := 2;
+              PrimaryActorTileStateMap^[PSlots19(Slots)^[A0].W0, PSlots19(Slots)^[A0].W1] := 2;
             end
             else
             begin
               Dec(G6FEE);
               RemoveActorSlot(A0);
-              MapTile1^[PSlots19(Slots)^[A0].W0, PSlots19(Slots)^[A0].W1] := 255;
+              PrimaryActorTileStateMap^[PSlots19(Slots)^[A0].W0, PSlots19(Slots)^[A0].W1] := 255;
             end;
           end
           else
           begin
             Dec(G6FEE);
             RemoveActorSlot(A0);
-            MapTile1^[PSlots19(Slots)^[A0].W0, PSlots19(Slots)^[A0].W1] := 255;
+            PrimaryActorTileStateMap^[PSlots19(Slots)^[A0].W0, PSlots19(Slots)^[A0].W1] := 255;
           end;
         end;
       end;
@@ -794,7 +794,7 @@ begin
       begin
         RemoveActorSlot(A0);
         Dec(G6FF0);
-        MapTile1^[PSlots19(Slots)^[A0].W0, PSlots19(Slots)^[A0].W1] := 255;
+        PrimaryActorTileStateMap^[PSlots19(Slots)^[A0].W0, PSlots19(Slots)^[A0].W1] := 255;
       end
       else
         PSlots19(Slots)^[A0].W5 := Lookup.Values[(PSlots19(Slots)^[A0].W18 + PSlots19(Slots)^[A0].W0
@@ -905,10 +905,10 @@ begin
       if PSlots19(Slots)^[A0].L1A > 15 then
       begin
         PSlots19(Slots)^[A0].L1A := 0;
-      MapTile1^[PSlots19(Slots)^[A0].W0, PSlots19(Slots)^[A0].W1] := 255;
+      PrimaryActorTileStateMap^[PSlots19(Slots)^[A0].W0, PSlots19(Slots)^[A0].W1] := 255;
       PSlots19(Slots)^[A0].W0 := PSlots19(Slots)^[A0].W0 + Directions.Steps[PSlots19(Slots)^[A0].W4, 0];
       PSlots19(Slots)^[A0].W1 := PSlots19(Slots)^[A0].W1 + Directions.Steps[PSlots19(Slots)^[A0].W4, 1];
-      MapTile1^[PSlots19(Slots)^[A0].W0, PSlots19(Slots)^[A0].W1] := PSlots19(Slots)^[A0].B17;
+      PrimaryActorTileStateMap^[PSlots19(Slots)^[A0].W0, PSlots19(Slots)^[A0].W1] := PSlots19(Slots)^[A0].B17;
       end;
       if (PMotion19(G6FC6)^[PSlots19(Slots)^[A0].W4, Integer(PSlots19(Slots)^[A0].L1A), 0] = 31) and
          (PMotion19(G6FC6)^[PSlots19(Slots)^[A0].W4, Integer(PSlots19(Slots)^[A0].L1A), 1] = 15) then
@@ -919,28 +919,28 @@ begin
       if PSlots19(Slots)^[A0].W1 > PSlots19(Slots)^[A0].W20 then Routing := Routing + 4;
       if PSlots19(Slots)^[A0].W1 < PSlots19(Slots)^[A0].W20 then Routing := Routing + 8;
       if Routes.Values[Routing] = 255 then
-        Proc19_03B3(5, A0, 20)
+        ChooseRandomActorTargetOrRemove(5, A0, 20)
       else
       begin
       PSlots19(Slots)^[A0].W4 := Routes.Values[Routing];
       PSlots19(Slots)^[A0].L1A := Timings.Values[PSlots19(Slots)^[A0].W4];
       end;
-        if Proc19_0357(PSlots19(Slots)^[A0].W4, A0) = 0 then
+        if CanActorStepToClearTile(PSlots19(Slots)^[A0].W4, A0) = 0 then
         begin
-          Proc19_03B3(5, A0, 20);
+          ChooseRandomActorTargetOrRemove(5, A0, 20);
       Routing := 0;
       if PSlots19(Slots)^[A0].W0 > PSlots19(Slots)^[A0].W1E then Routing := Routing + 1;
       if PSlots19(Slots)^[A0].W0 < PSlots19(Slots)^[A0].W1E then Routing := Routing + 2;
       if PSlots19(Slots)^[A0].W1 > PSlots19(Slots)^[A0].W20 then Routing := Routing + 4;
       if PSlots19(Slots)^[A0].W1 < PSlots19(Slots)^[A0].W20 then Routing := Routing + 8;
       if Routes.Values[Routing] = 255 then
-        Proc19_03B3(5, A0, 20)
+        ChooseRandomActorTargetOrRemove(5, A0, 20)
       else
       begin
       PSlots19(Slots)^[A0].W4 := Routes.Values[Routing];
       PSlots19(Slots)^[A0].L1A := Timings.Values[PSlots19(Slots)^[A0].W4];
       end;
-          if Proc19_0357(PSlots19(Slots)^[A0].W4, A0) = 0 then
+          if CanActorStepToClearTile(PSlots19(Slots)^[A0].W4, A0) = 0 then
             RemoveActorSlot(A0);
         end;
       end;
@@ -954,10 +954,10 @@ begin
         if PSlots19(Slots)^[A0].L1A > 15 then
         begin
           PSlots19(Slots)^[A0].L1A := 0;
-      MapTile1^[PSlots19(Slots)^[A0].W0, PSlots19(Slots)^[A0].W1] := 255;
+      PrimaryActorTileStateMap^[PSlots19(Slots)^[A0].W0, PSlots19(Slots)^[A0].W1] := 255;
       PSlots19(Slots)^[A0].W0 := PSlots19(Slots)^[A0].W0 + Directions.Steps[PSlots19(Slots)^[A0].W4, 0];
       PSlots19(Slots)^[A0].W1 := PSlots19(Slots)^[A0].W1 + Directions.Steps[PSlots19(Slots)^[A0].W4, 1];
-      MapTile1^[PSlots19(Slots)^[A0].W0, PSlots19(Slots)^[A0].W1] := PSlots19(Slots)^[A0].B17;
+      PrimaryActorTileStateMap^[PSlots19(Slots)^[A0].W0, PSlots19(Slots)^[A0].W1] := PSlots19(Slots)^[A0].B17;
         end;
         if (PMotion19(G6FC6)^[PSlots19(Slots)^[A0].W4, Integer(PSlots19(Slots)^[A0].L1A), 0] = 31) and
          (PMotion19(G6FC6)^[PSlots19(Slots)^[A0].W4, Integer(PSlots19(Slots)^[A0].L1A), 1] = 15) then
@@ -976,7 +976,7 @@ begin
               begin
                 PSlots19(Slots)^[A0].Target := PSlots19(Slots)^[A0].Finish;
                 PSlots19(Slots)^[A0].W18 := 100;
-                PSlots19(Slots)^[A0].W4 := Proc19_0002(A0);
+                PSlots19(Slots)^[A0].W4 := ResolveAdjacentKind88To107Heading(A0);
               if IsPackedPositionVisible(PCoordinateSlots19(Slots)^[A0].Coordinate) <> 0 then
                   SOUND.PlaySoundEffect(35);
               end;
@@ -989,12 +989,12 @@ begin
       PSlots19(Slots)^[A0].W4 := Routes.Values[Routing];
       PSlots19(Slots)^[A0].L1A := Timings.Values[PSlots19(Slots)^[A0].W4];
             end;
-            if Proc19_0217(PSlots19(Slots)^[A0].W4, A0) = 1 then
-              Proc19_04F9(A0);
+            if IsActorDirectionBlocked(PSlots19(Slots)^[A0].W4, A0) = 1 then
+              ChooseActorDetourOrRemove(A0);
           end
           else
           begin
-            if Proc19_02C3(PSlots19(Slots)^[A0].W4, A0) = 1 then
+            if IsActorDirectionTerrainBlocked(PSlots19(Slots)^[A0].W4, A0) = 1 then
               RemoveActorSlot(A0)
             else
             begin
@@ -1003,8 +1003,8 @@ begin
                  (PSlots19(Slots)^[A0].W1 + Directions.Steps[PSlots19(Slots)^[A0].W4, 1] > 0) and
                  (PSlots19(Slots)^[A0].W1 + Directions.Steps[PSlots19(Slots)^[A0].W4, 1] < 250) then
               begin
-                MapTile1^[PSlots19(Slots)^[A0].W0, PSlots19(Slots)^[A0].W1] := 255;
-                MapTile1^[PSlots19(Slots)^[A0].W0 + Directions.Steps[PSlots19(Slots)^[A0].W4, 0],
+                PrimaryActorTileStateMap^[PSlots19(Slots)^[A0].W0, PSlots19(Slots)^[A0].W1] := 255;
+                PrimaryActorTileStateMap^[PSlots19(Slots)^[A0].W0 + Directions.Steps[PSlots19(Slots)^[A0].W4, 0],
                   PSlots19(Slots)^[A0].W1 + Directions.Steps[PSlots19(Slots)^[A0].W4, 1]] := PSlots19(Slots)^[A0].B17;
                 Dec(PSlots19(Slots)^[A0].W26);
               end
@@ -1033,7 +1033,7 @@ begin
         if PSlots19(Slots)^[A0].W18 = 0 then
         begin
           RemoveActorSlot(A0);
-          MapTile1^[PSlots19(Slots)^[A0].W0, PSlots19(Slots)^[A0].W1] := 255;
+          PrimaryActorTileStateMap^[PSlots19(Slots)^[A0].W0, PSlots19(Slots)^[A0].W1] := 255;
         end;
       end;
       0: begin
@@ -1078,7 +1078,7 @@ begin
           if PSlots19(Slots)^[A0].W24 = PSlots19(Slots)^[A0].W22 then
           begin
             PSlots19(Slots)^[A0].W24 := 0;
-            PSlots19(Slots)^[A0].W4 := Proc19_0497(PSlots19(Slots)^[A0].W4 + 1);
+            PSlots19(Slots)^[A0].W4 := AdjustOctantDirectionOnce(PSlots19(Slots)^[A0].W4 + 1);
             Dec(PSlots19(Slots)^[A0].W20);
             if PSlots19(Slots)^[A0].W20 = 0 then PSlots19(Slots)^[A0].W1E := 1;
           end;
@@ -1194,7 +1194,7 @@ begin
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
       begin
         Dec(PSlots19(Slots)^[A0].W20);
-        Proc19_0CE3(A0);
+        UpdateActorTwoStepNegativeYOffsets(A0);
         if PSlots19(Slots)^[A0].W20 = 0 then
         begin
           Dec(PSlots19(Slots)^[A0].W1);
@@ -1212,7 +1212,7 @@ begin
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
       begin
         Dec(PSlots19(Slots)^[A0].W20);
-        Proc19_0E6D(A0);
+        UpdateActorTwoStepNegativeXOffsets(A0);
         if PSlots19(Slots)^[A0].W20 = 0 then
         begin
           Dec(PSlots19(Slots)^[A0].W0);

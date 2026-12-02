@@ -488,7 +488,7 @@ begin
     goto Done;
   end;
   Cost := PRecE16(MAP.G736E)^[BuildingKind].A;
-  if Proc15_0191(Actor) < Cost then
+  if GetActorBalance(Actor) < Cost then
     if Actor = 1 then
     begin
       ResultCode := $e;
@@ -509,29 +509,31 @@ ScanColumns:
     if (PTileRec6(MAP.G7372)^[BuildingKind].WE = 2) and (BuildingKind <> $C) then
     begin
       Cost := Cost + PLong22(@MAP.Pad64F6)^;
-      if Proc15_0191(Actor) < Cost then
+      if GetActorBalance(Actor) < Cost then
         if Actor = 1 then
           ResultCode := $e;
     end;
   end;
   if ResultCode <> 0 then goto AfterBaseChecks;
-  if (MAP.MapTileA^[ScanColumn, ScanRow] >= $A) and (MAP.MapTileA^[ScanColumn, ScanRow] < $37) then
+  if (MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] >= $A) and (MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] < $37) then
             begin
               ResultCode := $2;
               goto AfterBaseChecks;
             end;
-            if (MAP.MapTileA^[ScanColumn, ScanRow] >= $37) and (MAP.MapTileA^[ScanColumn, ScanRow] <= $3A)
+            if (MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] >= $37) and (MAP.TerrainBaseKindMap^[ScanColumn,
+              ScanRow] <= $3A)
               then
             begin
               ResultCode := $F;
               goto AfterBaseChecks;
             end;
-            if MAP.MapTileA^[ScanColumn, ScanRow] > $3A then
+            if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] > $3A then
             begin
               ResultCode := $10;
               goto AfterBaseChecks;
             end;
-            if (MAP.MapTileMid^[ScanColumn, ScanRow] <> $FF) and (MAP.MapTileMid^[ScanColumn, ScanRow] <> $C)
+            if (MAP.StructureTileKindMap^[ScanColumn, ScanRow] <> $FF) and
+              (MAP.StructureTileKindMap^[ScanColumn, ScanRow] <> $C)
               then
             begin
               ResultCode := $1;
@@ -545,60 +547,62 @@ ScanColumns:
     goto AfterBaseChecks;
   end;
   case PTileRec6(MAP.G7372)^[BuildingKind].WE of
-              0: if MAP.MapTileA^[ScanColumn, ScanRow] <> 0 then ResultCode := $11;
-              1: if MAP.MapTileA^[ScanColumn, ScanRow] <> 1 then ResultCode := $12;
-              2: if MAP.MapTileA^[ScanColumn, ScanRow] = 2 then ResultCode := $0B;
-              3: if MAP.MapTileA^[ScanColumn, ScanRow] <> 2 then ResultCode := $13;
+              0: if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] <> 0 then ResultCode := $11;
+              1: if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] <> 1 then ResultCode := $12;
+              2: if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] = 2 then ResultCode := $0B;
+              3: if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] <> 2 then ResultCode := $13;
               4: if ScanColumn = OriginColumn then
                  begin
-                   if MAP.MapTileA^[ScanColumn, ScanRow] <> 0 then ResultCode := $11;
+                   if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] <> 0 then ResultCode := $11;
                  end
-                 else if MAP.MapTileA^[ScanColumn, ScanRow] <> 2 then ResultCode := $13;
+                 else if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] <> 2 then ResultCode := $13;
               5: if ScanRow = OriginRow then
                  begin
-                   if MAP.MapTileA^[ScanColumn, ScanRow] <> 2 then ResultCode := $13;
+                   if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] <> 2 then ResultCode := $13;
                  end
-                 else if MAP.MapTileA^[ScanColumn, ScanRow] <> 0 then ResultCode := $11;
+                 else if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] <> 0 then ResultCode := $11;
               6: if ScanColumn = OriginColumn then
                  begin
-                   if MAP.MapTileA^[ScanColumn, ScanRow] <> 2 then ResultCode := $13;
+                   if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] <> 2 then ResultCode := $13;
                  end
-                 else if MAP.MapTileA^[ScanColumn, ScanRow] <> 0 then ResultCode := $11;
+                 else if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] <> 0 then ResultCode := $11;
               7: if ScanRow = OriginRow then
                  begin
-                   if MAP.MapTileA^[ScanColumn, ScanRow] <> 0 then ResultCode := $11;
+                   if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] <> 0 then ResultCode := $11;
                  end
-                 else if MAP.MapTileA^[ScanColumn, ScanRow] <> 2 then ResultCode := $13;
+                 else if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] <> 2 then ResultCode := $13;
             end;
   AfterBaseChecks:
   if ResultCode <> 0 then goto NextColumn;
   case PTileRec6(MAP.G7372)^[BuildingKind].W10 of
-                0: if MAP.MapTileC^[ScanColumn, ScanRow] <> $10 then ResultCode := $14;
-                1: if (MAP.MapTileC^[ScanColumn, ScanRow] >= 8) and (MAP.MapTileC^[ScanColumn, ScanRow] <= $B)
+                0: if MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <> $10 then ResultCode := $14;
+                1: if (MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] >= 8) and
+                  (MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <= $B)
                   then ResultCode := $A;
-                2: if (MAP.MapTileC^[ScanColumn, ScanRow] < 0) or (MAP.MapTileC^[ScanColumn, ScanRow] > 3)
+                2: if (MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] < 0) or
+                  (MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] > 3)
                   then ResultCode := $15;
                 4: if ScanColumn = OriginColumn then
                    begin
-                     if MAP.MapTileC^[ScanColumn, ScanRow] <> $10 then ResultCode := $14;
+                     if MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <> $10 then ResultCode := $14;
                    end
-                   else if MAP.MapTileC^[ScanColumn, ScanRow] <> 0 then ResultCode := $15;
+                   else if MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <> 0 then ResultCode := $15;
                 5: if ScanRow = OriginRow then
                    begin
-                     if MAP.MapTileC^[ScanColumn, ScanRow] <> 1 then ResultCode := $15;
+                     if MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <> 1 then ResultCode := $15;
                    end
-                   else if MAP.MapTileC^[ScanColumn, ScanRow] <> $10 then ResultCode := $14;
+                   else if MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <> $10 then ResultCode := $14;
                 6: if ScanColumn = OriginColumn then
                    begin
-                     if MAP.MapTileC^[ScanColumn, ScanRow] <> 2 then ResultCode := $15;
+                     if MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <> 2 then ResultCode := $15;
                    end
-                   else if MAP.MapTileC^[ScanColumn, ScanRow] <> $10 then ResultCode := $14;
+                   else if MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <> $10 then ResultCode := $14;
                 7: if ScanRow = OriginRow then
                    begin
-                     if MAP.MapTileC^[ScanColumn, ScanRow] <> $10 then ResultCode := $14;
+                     if MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <> $10 then ResultCode := $14;
                    end
-                   else if MAP.MapTileC^[ScanColumn, ScanRow] <> 3 then ResultCode := $15;
-                8: if MAP.MapTileMid^[ScanColumn, ScanRow] = $C then ResultCode := $1B;
+                   else if MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <> 3 then ResultCode := $15;
+                8: if MAP.StructureTileKindMap^[ScanColumn, ScanRow] = $C then ResultCode := $1B;
               end;
 NextColumn:
   Inc(ScanColumn);
@@ -947,8 +951,8 @@ var
   FootprintWidth: Integer;
   UnusedStackWord: Word;
 begin
-  Kind := MapTileMid^[Coordinates.X, Coordinates.Y];
-  CellOffset := G5510^[Coordinates.X, Coordinates.Y] mod PSel6(Sel10Board)^[Kind].W0A;
+  Kind := StructureTileKindMap^[Coordinates.X, Coordinates.Y];
+  CellOffset := TileVisualVariantMap^[Coordinates.X, Coordinates.Y] mod PSel6(Sel10Board)^[Kind].W0A;
   FootprintWidth := PSel6(Sel10Board)^[Kind].W6;
   Point.X := Coordinates.X - (CellOffset mod FootprintWidth);
   Point.Y := Coordinates.Y - (CellOffset div FootprintWidth);
@@ -970,11 +974,11 @@ begin
   Eligible := False;
   if IsValidMapPoint(Integer(Row), Integer(Column)) and
      (GetRegionIdAtCell(Integer(Row), Integer(Column)) = RegionId) then
-    if (MAP.MapTileA^[Row, Column] >= $A) and (MAP.MapTileA^[Row, Column] <= $3A) then
+    if (MAP.TerrainBaseKindMap^[Row, Column] >= $A) and (MAP.TerrainBaseKindMap^[Row, Column] <= $3A) then
       Eligible := True
-    else if (MAP.MapTileMid^[Row, Column] <= $7F) and
-      ((PMapTileKindViews(MAP.G7372)^[MAP.MapTileMid^[Row, Column]].ClassID = 9) or
-       (PMapTileKindViews(MAP.G7372)^[MAP.MapTileMid^[Row, Column]].ClassID = $A)) then
+    else if (MAP.StructureTileKindMap^[Row, Column] <= $7F) and
+      ((PMapTileKindViews(MAP.G7372)^[MAP.StructureTileKindMap^[Row, Column]].ClassID = 9) or
+       (PMapTileKindViews(MAP.G7372)^[MAP.StructureTileKindMap^[Row, Column]].ClassID = $A)) then
       Eligible := True;
   IsRegionTileEligible := Eligible;
 end;
@@ -987,7 +991,7 @@ var
 begin
   MatchesRange := 0;
   if IsValidMapPoint(Row, Column) and (GetRegionIdAtCell(Row, Column) = RegionId) and
-     (MapTileA^[Row, Column] >= $0A) and (MapTileA^[Row, Column] <= $3A) then
+     (TerrainBaseKindMap^[Row, Column] >= $0A) and (TerrainBaseKindMap^[Row, Column] <= $3A) then
     MatchesRange := 1;
   GetRegionTileRangeFlag := MatchesRange;
 end;
@@ -1055,7 +1059,7 @@ begin
     end;
   UEMAP2.RefreshOverviewMode2Area(Word(MaxInt32(0, A0 - A3)),
     Word(MaxInt32(0, A1 - A3)), Word(MinInt32(250, A0 + A3)),
-    Word(MinInt32(250, A1 + A3)), @PByte6(MAP.G723A)^);
+    Word(MinInt32(250, A1 + A3)), @PByte6(MAP.OverviewMapFormPtr)^);
 end;
 
 {$F-}
@@ -1113,15 +1117,15 @@ function GetRegionIdAtCell(Row, Col: SmallInt): Word;
 begin
   if (Row < 0) or (Row > $fa) or (Col < 0) or (Col > $fa) then
     GetRegionIdAtCell := 0
-  else if HalfMap^[Row div 2, Col] > 0 then
-    GetRegionIdAtCell := HalfMap^[Row div 2, Col]
+  else if TileRegionIdHalfMap^[Row div 2, Col] > 0 then
+    GetRegionIdAtCell := TileRegionIdHalfMap^[Row div 2, Col]
   else
   begin
-    case MapTileC^[Row, Col] of
-      0: GetRegionIdAtCell := HalfMap^[(Row - 1) div 2, Col];
-      1: GetRegionIdAtCell := HalfMap^[Row div 2, Col + 1];
-      2: GetRegionIdAtCell := HalfMap^[(Row + 1) div 2, Col];
-      3: GetRegionIdAtCell := HalfMap^[Row div 2, Col - 1];
+    case TerrainSlopeKindMap^[Row, Col] of
+      0: GetRegionIdAtCell := TileRegionIdHalfMap^[(Row - 1) div 2, Col];
+      1: GetRegionIdAtCell := TileRegionIdHalfMap^[Row div 2, Col + 1];
+      2: GetRegionIdAtCell := TileRegionIdHalfMap^[(Row + 1) div 2, Col];
+      3: GetRegionIdAtCell := TileRegionIdHalfMap^[Row div 2, Col - 1];
     else
       GetRegionIdAtCell := 0;
     end;
@@ -1151,9 +1155,9 @@ begin
   if (Row <= 0) or (Row >= $FA) or (Column <= 0) or (Column >= $FA) then
     GetMaxCellHeight := 0
   else
-    GetMaxCellHeight := MaxInt32(Map0^[Row, Column],
-      MaxInt32(Map0^[Row - 1, Column],
-        MaxInt32(Map0^[Row, Column - 1], Map0^[Row - 1, Column - 1])));
+    GetMaxCellHeight := MaxInt32(TerrainHeightMap^[Row, Column],
+      MaxInt32(TerrainHeightMap^[Row - 1, Column],
+        MaxInt32(TerrainHeightMap^[Row, Column - 1], TerrainHeightMap^[Row - 1, Column - 1])));
 end;
 
 { ADDRESS: MAIN 0x0006208d }
@@ -1162,9 +1166,9 @@ begin
   if (Row <= 0) or (Row >= $FA) or (Column <= 0) or (Column >= $FA) then
     GetMinCellHeight := 0
   else
-    GetMinCellHeight := MinInt32(Map0^[Row, Column],
-      MinInt32(Map0^[Row - 1, Column],
-        MinInt32(Map0^[Row, Column - 1], Map0^[Row - 1, Column - 1])));
+    GetMinCellHeight := MinInt32(TerrainHeightMap^[Row, Column],
+      MinInt32(TerrainHeightMap^[Row - 1, Column],
+        MinInt32(TerrainHeightMap^[Row, Column - 1], TerrainHeightMap^[Row - 1, Column - 1])));
 end;
 
 { ADDRESS: MAIN 0x0006213f }
@@ -1172,8 +1176,8 @@ procedure RestoreInfoImageStrip;
 var Dst, Src: Word;
 begin
   Src := Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$2A])^).Canvas.Handle;
-  Dst := SCHIRM.THauptschirm(MAP.P6532).InfoImage.Canvas.Handle;
-  BitBlt(Dst, Left, 0, Width, SCHIRM.THauptschirm(MAP.P6532).InfoImage.Height,
+  Dst := SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage.Canvas.Handle;
+  BitBlt(Dst, Left, 0, Width, SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage.Height,
     Src, Left, 0, SRCCOPY);
 end;
 
@@ -1182,8 +1186,8 @@ procedure RestoreStatusImageStrip;
 var Dst, Src: Word;
 begin
   Src := Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$2E])^).Canvas.Handle;
-  Dst := SCHIRM.THauptschirm(MAP.P6532).Statusimage.Canvas.Handle;
-  BitBlt(Dst, Left, 0, Width, SCHIRM.THauptschirm(MAP.P6532).Statusimage.Height,
+  Dst := SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Statusimage.Canvas.Handle;
+  BitBlt(Dst, Left, 0, Width, SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Statusimage.Height,
     Src, Left, 0, SRCCOPY);
 end;
 
@@ -1192,23 +1196,23 @@ procedure DrawSignedInfoText;
 begin
   RestoreInfoImageStrip(0, $98);
   if S[1] = '-' then
-    DrawBitmapText(SCHIRM.THauptschirm(MAP.P6532).InfoImage, $B, 4, 1, $78, 1, 2, S)
+    DrawBitmapText(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage, $B, 4, 1, $78, 1, 2, S)
   else
-    DrawBitmapText(SCHIRM.THauptschirm(MAP.P6532).InfoImage, $A, 4, 1, $78, 1, 2, S);
+    DrawBitmapText(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage, $A, 4, 1, $78, 1, 2, S);
 end;
 
 { ADDRESS: MAIN 0x0006228d }
 procedure DrawRightInfoText;
 begin
   RestoreInfoImageStrip($190, $280);
-  DrawBitmapText(SCHIRM.THauptschirm(MAP.P6532).InfoImage, $A, $1C2, 1, $B6, 1, 2, S);
+  DrawBitmapText(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage, $A, $1C2, 1, $B6, 1, 2, S);
 end;
 
 { ADDRESS: MAIN 0x000622de }
 procedure DrawStatusText;
 begin
   RestoreStatusImageStrip(0, $DC);
-  DrawBitmapText(SCHIRM.THauptschirm(MAP.P6532).Statusimage, $B, 2, 0, $C8, 1, 1, S);
+  DrawBitmapText(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Statusimage, $B, 2, 0, $C8, 1, 1, S);
 end;
 
 { ADDRESS: MAIN 0x0006232d }
@@ -1226,13 +1230,13 @@ type
   PTileMessages6 = ^TTileMessages6;
 var Kind: Byte;
 begin
-  Kind := MAP.MapTileMid^[Row, Column];
+  Kind := MAP.StructureTileKindMap^[Row, Column];
   if Kind < $7F then
   begin
     if Kind <> $C then
     begin
       DATEN.G009A := $14;
-      DrawStatusText(PTileMessages6(MAP.G7366)^[Kind] + ' ' +
+      DrawStatusText(PTileMessages6(MAP.BuildingShortNamesPtr)^[Kind] + ' ' +
         PMessageSlots6(MAP.G734A)^[30]);
       SOUND.PlaySoundEffect($C);
     end;
@@ -1490,8 +1494,8 @@ var
   Col, Row: Integer;
   ReservedAfter: array[0..9] of Byte;
 begin
-  MAP.W5530 := $14;
-  MAP.W5532 := $14;
+  MAP.ViewportOriginX := $14;
+  MAP.ViewportOriginY := $14;
   PPair2_6(@MAP.P604C)^.X := $14;
   PPair2_6(@MAP.P604C)^.Y := $14;
   for Row := 0 to 60 do
@@ -1507,14 +1511,14 @@ end;
 { ADDRESS: MAIN 0x00062c5f }
 procedure AllocateMapLayers;
 begin
-  GetMem(MAP.Map0, $F619);
-  GetMem(MAP.MapTileC, $F619);
-  GetMem(MAP.MapTileA, $F619);
-  GetMem(MAP.MapTileMid, $F619);
-  GetMem(MAP.G5510, $F619);
-  GetMem(MAP.G5514, $F619);
-  GetMem(MAP.G5518, $F619);
-  GetMem(MAP.HalfMap, $F714);
+  GetMem(MAP.TerrainHeightMap, $F619);
+  GetMem(MAP.TerrainSlopeKindMap, $F619);
+  GetMem(MAP.TerrainBaseKindMap, $F619);
+  GetMem(MAP.StructureTileKindMap, $F619);
+  GetMem(MAP.TileVisualVariantMap, $F619);
+  GetMem(MAP.TileOwnerIdMap, $F619);
+  GetMem(MAP.TileRatingMap, $F619);
+  GetMem(MAP.TileRegionIdHalfMap, $F714);
   GetMem(MAP.CoarseMapValues, $3E04);
 end;
 {$F+}
@@ -1523,14 +1527,14 @@ end;
 { ADDRESS: MAIN 0x00062ceb }
 procedure ReleaseMapLayers;
 begin
-  FreeMem(MAP.Map0, $F619);
-  FreeMem(MAP.MapTileC, $F619);
-  FreeMem(MAP.MapTileA, $F619);
-  FreeMem(MAP.MapTileMid, $F619);
-  FreeMem(MAP.G5510, $F619);
-  FreeMem(MAP.G5514, $F619);
-  FreeMem(MAP.G5518, $F619);
-  FreeMem(MAP.HalfMap, $F714);
+  FreeMem(MAP.TerrainHeightMap, $F619);
+  FreeMem(MAP.TerrainSlopeKindMap, $F619);
+  FreeMem(MAP.TerrainBaseKindMap, $F619);
+  FreeMem(MAP.StructureTileKindMap, $F619);
+  FreeMem(MAP.TileVisualVariantMap, $F619);
+  FreeMem(MAP.TileOwnerIdMap, $F619);
+  FreeMem(MAP.TileRatingMap, $F619);
+  FreeMem(MAP.TileRegionIdHalfMap, $F714);
   FreeMem(MAP.CoarseMapValues, $3E04);
 end;
 {$F+}
@@ -1549,9 +1553,9 @@ begin
   GetMem(MAP.G736E, $7F0);
   GetMem(MAP.G7372, $9EC);
   GetMem(MAP.G734A, $1F00);
-  GetMem(MAP.G7366, $7F00);
-  GetMem(MAP.G736A, $7F00);
-  GetMem(MAP.G7362, $800);
+  GetMem(MAP.BuildingShortNamesPtr, $7F00);
+  GetMem(MAP.BuildingLongNamesPtr, $7F00);
+  GetMem(MAP.BuildingCategoryNamesPtr, $800);
 end;
 {$F+}
 
@@ -1594,9 +1598,9 @@ begin
   FreeMem(PPtr6(@MAP.Pad54DC[2])^, $63C);
   FreeMem(PPtr6(@MAP.Pad54EA)^, $21C);
   FreeMem(PPtr6(@MAP.Pad54EA[4])^, $1E0);
-  FreeMem(MAP.G7366, $7F00);
-  FreeMem(MAP.G736A, $7F00);
-  FreeMem(MAP.G7362, $800);
+  FreeMem(MAP.BuildingShortNamesPtr, $7F00);
+  FreeMem(MAP.BuildingLongNamesPtr, $7F00);
+  FreeMem(MAP.BuildingCategoryNamesPtr, $800);
   FreeMem(MAP.G736E, $7F0);
   FreeMem(MAP.G7372, $9EC);
   FreeMem(MAP.G734A, $1F00);
@@ -1684,7 +1688,7 @@ type
   PPair6 = ^TPair6;
 begin
   Screen.Cursor := -13;
-  MAP.W6056 := 22;
+  MAP.ActiveMapToolMode := 22;
   DATEN.ResetModeButtonStates;
   MAP.GameCalendar := New(PNativeCalendarState, Initialize);
   WASNUN.Proc8_376E(55, @PByte6(MAP.G71F2[15])^);
@@ -1698,33 +1702,33 @@ begin
   WASNUN.Proc8_376E(65, @PByte6(MAP.G71F2[15])^);
   DATMENU.Proc8_154D;
   WASNUN.Proc8_376E(67, @PByte6(MAP.G71F2[15])^);
-  SEG15.Proc15_3271;
+  SEG15.InitializeFinanceAndRegionState;
   WASNUN.Proc8_376E(70, @PByte6(MAP.G71F2[15])^);
   MONITOR.Proc9_1FFD;
   WASNUN.Proc8_376E(72, @PByte6(MAP.G71F2[15])^);
   AUKTION.Proc5_2449;
   WASNUN.Proc8_376E(75, @PByte6(MAP.G71F2[15])^);
-  BAUMENU.Proc3_2FA2(BAUMENU.TBuildHit3(MAP.P6516^));
+  BAUMENU.Proc3_2FA2(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
   WASNUN.Proc8_376E(77, @PByte6(MAP.G71F2[15])^);
-  UEMAP2.Proc23_4538(UEMAP2.POver23(@PByte6(MAP.G723A)^)^);
+  UEMAP2.Proc23_4538(UEMAP2.POver23(@PByte6(MAP.OverviewMapFormPtr)^)^);
   WASNUN.Proc8_376E(80, @PByte6(MAP.G71F2[15])^);
-  INFOBOXU.InitializeInfoBox(PByte6(MAP.P65FC)^);
+  INFOBOXU.InitializeInfoBox(PByte6(MAP.InfoBoxFormPtr)^);
   WASNUN.Proc8_376E(82, @PByte6(MAP.G71F2[15])^);
-  GELDMENU.InitializeFinanceWindow(PByte6(PPtr6(@MAP.G6F04)^)^);
+  GELDMENU.InitializeFinanceWindow(PByte6(PPtr6(@MAP.FinanceMenuFormPtr)^)^);
   WASNUN.Proc8_376E(85, @PByte6(MAP.G71F2[15])^);
   DATEN.AllocateAndLoadTimedEvents;
   WASNUN.Proc8_376E(90, @PByte6(MAP.G71F2[15])^);
   DARSTELL.AllocateAndLoadRenderTables;
   WASNUN.Proc8_376E(92, @PByte6(MAP.G71F2[15])^);
-  SOUND.Proc20_0F6C;
+  SOUND.AllocateSabotageAndBuildingEventBuffers;
   WASNUN.Proc8_376E(94, @PByte6(MAP.G71F2[15])^);
   BAUMENU.Proc3_37DE;
   WASNUN.Proc8_376E(96, @PByte6(MAP.G71F2[15])^);
   HELP.Proc8_3D02(@DATMENU.TBitmapForm8(PPtr6(@MAP.TileAnchorB[$FC])^^));
   WASNUN.Proc8_376E(98, @PByte6(MAP.G71F2[15])^);
-  HIGHSCOR.Proc8_3183(@Byte(PPtr6(@MAP.G6EE0)^^));
+  HIGHSCOR.Proc8_3183(@Byte(PPtr6(@MAP.HighscoreFormPtr)^^));
   WASNUN.Proc8_376E(99, @PByte6(MAP.G71F2[15])^);
-  KOMPASS.TKompassform(MAP.G6620).InitializeCompass;
+  KOMPASS.TKompassform(MAP.CompassFormPtr).InitializeCompass;
   Screen.Cursor := crDefault;
 end;
 {$F+}
@@ -1733,7 +1737,7 @@ end;
 procedure InitializeGameResources;
 begin
   Randomize;
-  DUMMY.Proc0_3C01(G6624^);
+  DUMMY.Proc0_3C01(DummyFormPtr^);
   DATEN.InitializeEconomyAndWindowTable;
   InitializeMapDataGrids;
   AllocateMapLayers;
@@ -1755,7 +1759,7 @@ begin
   ReleaseFontResources;
   SOUND.ShutdownWaveMixer;
   ENDE.Proc4_3F02;
-  DUMMY.Proc0_3CEC(G6624^);
+  DUMMY.Proc0_3CEC(DummyFormPtr^);
 end;
 
 { ADDRESS: MAIN 0x0006390e }
@@ -1785,23 +1789,23 @@ begin
   SCHIRM.Proc4_24A0;
   TForm(PPtr6(@MAP.Pad6600[0])^).Hide;
   SABOTAGE.Proc5_38F8;
-  BAUMENU.Proc3_3203(BAUMENU.TBuildHit3(MAP.P6516^));
-  SEG15.Proc15_33C6;
+  BAUMENU.Proc3_3203(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
+  SEG15.ReleaseRegionAndActorState;
   ANIM.ReleaseAnimationSubsystem;
   BAUEN.ReleaseBuildState;
   MONITOR.Proc9_249D;
   AUKTION.Proc5_24F1;
-  UEMAP2.Proc23_4B29(UEMAP2.TOver23(MAP.G723A^));
-  INFOBOXU.Proc7_2302(TForm(@PByte6(MAP.P65FC)^));
+  UEMAP2.Proc23_4B29(UEMAP2.TOver23(MAP.OverviewMapFormPtr^));
+  INFOBOXU.Proc7_2302(TForm(@PByte6(MAP.InfoBoxFormPtr)^));
   BAUMENU.Proc3_3814;
-  GELDMENU.ReleaseFinanceWindowResources(GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
+  GELDMENU.ReleaseFinanceWindowResources(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
   ABRECHNE.FreeAccountingTables;
   DATEN.FreeTimedEventsTable;
-  SOUND.Proc20_0FEC;
+  SOUND.FreeSabotageBuffer;
   DARSTELL.FreeRenderTables;
   HELP.Proc8_3DB1(@DATMENU.TBlk8(PPtr6(@MAP.TileAnchorB[$FC])^^));
-  HIGHSCOR.Proc8_315C(@PByte6(MAP.G6EE0)^);
-  KOMPASS.ReleaseCompassWindowResources(MAP.G6620^);
+  HIGHSCOR.Proc8_315C(@PByte6(MAP.HighscoreFormPtr)^);
+  KOMPASS.ReleaseCompassWindowResources(MAP.CompassFormPtr^);
   FreeMem(MAP.GameCalendar, SizeOf(TCalendarState));
   TObject(PPtr6(@MAP.Pad5FE4[$2])^).Free;
   TObject(PPtr6(@MAP.Pad5FE4[$6])^).Free;

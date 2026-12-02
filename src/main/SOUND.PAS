@@ -69,24 +69,24 @@ function EqualPair20(A, B, C, D: Word): Boolean;
 procedure CallSound20;
 procedure Empty20A;
 procedure Empty20B;
-procedure Proc20_02AD(Position: LongInt; Code: Byte);
-procedure Proc20_0346(A0, A1: Byte);
-procedure Proc20_03CA(Position: LongInt; Actor: Byte);
-procedure Proc20_0691(Code, Actor: Byte);
-procedure Proc20_074D(var A0);
-procedure Proc20_0915;
-procedure Proc20_09EA(Actor: Byte);
-procedure Proc20_0B49;
-procedure Proc20_0CCE;
-procedure Proc20_0D09;
-procedure Proc20_0D1C;
-procedure Proc20_0DDC;
-procedure Proc20_0E17(Location: LongInt);
-function Proc20_0EC8(Location: LongInt; Actor: Byte): Boolean;
-procedure Proc20_0F6C;
-procedure Proc20_0FEC;
-procedure Proc20_117E;
-procedure Proc20_1F65(Actor: Byte; Kind: ShortInt; Y, X: Integer);
+procedure QueueBuildingSpecialEvent(Position: LongInt; Code: Byte);
+procedure ReplaceActorOwnershipGridValue(A0, A1: Byte);
+procedure SetBuildingFootprintOwner(Position: LongInt; Actor: Byte);
+procedure DispatchBuildingChoiceForActor(Code, Actor: Byte);
+procedure BeginKind43To45AreaEffect(var A0);
+procedure FinishKind43To45AreaEffect;
+procedure ClearActorOwnedMapObjects(Actor: Byte);
+procedure ApplyLowTerrainDamage;
+procedure CreditLowTerrainDamageCompensation;
+procedure InitializeRandomTileDamageEvent;
+procedure ApplyRandomTileDamageBatch;
+procedure CreditRandomTileDamageCompensation;
+procedure ShortenKind5SabotageCountdown(Location: LongInt);
+function HasSabotageKindAtPosition(Location: LongInt; Kind: Byte): Boolean;
+procedure AllocateSabotageAndBuildingEventBuffers;
+procedure FreeSabotageBuffer;
+procedure AdvanceSabotageAndBuildingEvents;
+procedure RequestSabotageAtTile(Actor: Byte; Kind: ShortInt; Y, X: Integer);
 procedure WriteSoundEventState(var StateFile: File);
 procedure ReadSoundEventState(var StateFile: File);
 procedure SetWaveOutputVolume(A0: LongInt);
@@ -156,18 +156,18 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00140002 }
-function Proc20_0002(A, B: LongInt): Boolean;
+function PackedMapPositionsEqual(A, B: LongInt): Boolean;
 var
   Left: TFar4_20 absolute A;
   Right: TFar4_20 absolute B;
 begin
-  Proc20_0002 := (Left.Lo = Right.Lo) and (Left.Hi = Right.Hi);
+  PackedMapPositionsEqual := (Left.Lo = Right.Lo) and (Left.Hi = Right.Hi);
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x00140026 }
-procedure Proc20_0026(Y, X: Word; Kind: Byte);
+procedure ReplaceBuildingFootprintKind(Y, X: Word; Kind: Byte);
 type
   TNode20 = packed record
     Kind: Byte;
@@ -217,7 +217,7 @@ begin
   Node := PNode20(SEG15.FindClassifiedNodeAtPoint(Y, X));
   for I := Byte(X) to Byte(PShapes20(Sel10Board)^[Kind].Width + X - 1) do
     for J := Byte(Y) to Byte(PShapes20(Sel10Board)^[Kind].Height + Y - 1) do
-      MapTileMid^[I, J] := Kind;
+      StructureTileKindMap^[I, J] := Kind;
   Node^.Kind := Kind;
   if Kind in DATEN.Set1418 then
   begin
@@ -239,12 +239,12 @@ begin
   DARSTELL.RedrawMapRect(X, Y, PShapes20(Sel10Board)^[Kind].Width + X - 1,
     PShapes20(Sel10Board)^[Kind].Height + Y - 1);
   UEMAP2.RefreshOverviewChangedArea(X, Y, PShapes20(Sel10Board)^[Kind].Width + X - 1,
-    PShapes20(Sel10Board)^[Kind].Height + Y - 1, @PChar(G723A)^);
+    PShapes20(Sel10Board)^[Kind].Height + Y - 1, @PChar(OverviewMapFormPtr)^);
 end;
 {$F+}
 
 { ADDRESS: MAIN 0x001402ad }
-procedure Proc20_02AD(Position: LongInt; Code: Byte);
+procedure QueueBuildingSpecialEvent(Position: LongInt; Code: Byte);
 var
   I: Integer;
   Flag: Byte;
@@ -283,20 +283,20 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00140346 }
-procedure Proc20_0346(A0, A1: Byte);
+procedure ReplaceActorOwnershipGridValue(A0, A1: Byte);
 var
   I, J: Byte;
 begin
   for I := 0 to $FA do
     for J := 0 to $FA do
-      if MAP.G5514^[I, J] = A0 then
-        MAP.G5514^[I, J] := A1;
-  SCHIRM.RedrawMainMap(@PChar(MAP.P6532)^);
-  UEMAP2.RefreshOverviewChangedArea(1, 1, $F9, $F9, @PChar(MAP.G723A)^);
+      if MAP.TileOwnerIdMap^[I, J] = A0 then
+        MAP.TileOwnerIdMap^[I, J] := A1;
+  SCHIRM.RedrawMainMap(@PChar(MAP.MainScreenFormPtr)^);
+  UEMAP2.RefreshOverviewChangedArea(1, 1, $F9, $F9, @PChar(MAP.OverviewMapFormPtr)^);
 end;
 
 { ADDRESS: MAIN 0x001403ca }
-procedure Proc20_03CA(Position: LongInt; Actor: Byte);
+procedure SetBuildingFootprintOwner(Position: LongInt; Actor: Byte);
 type
   TNode20 = packed record
     Pad0: array[0..6] of Byte;
@@ -314,42 +314,45 @@ var
   I, J: Byte;
   Coord: TFar4_20 absolute Position;
 begin
-  if MapTileMid^[Coord.Lo, Coord.Hi] = 31 then
+  if StructureTileKindMap^[Coord.Lo, Coord.Hi] = 31 then
   begin
     with PNode20(SEG15.FindPlacementContainingPoint(Coord.Hi, Coord.Lo))^ do
     begin
       for I := Byte(Coord.Lo) to Byte(PShapes20(Sel10Board)^[Kind].Width + Coord.Lo - 1) do
         for J := Byte(Coord.Hi) to Byte(PShapes20(Sel10Board)^[Kind].Height + Coord.Hi - 1) do
-          G5514^[I, J] := Actor;
+          TileOwnerIdMap^[I, J] := Actor;
       DARSTELL.RedrawMapRect(Coord.Lo, Coord.Hi,
         PShapes20(Sel10Board)^[Kind].Width + Coord.Lo - 1,
         PShapes20(Sel10Board)^[Kind].Height + Coord.Hi - 1);
       UEMAP2.RefreshOverviewChangedArea(Coord.Lo, Coord.Hi,
         PShapes20(Sel10Board)^[Kind].Width + Coord.Lo - 1,
-        PShapes20(Sel10Board)^[Kind].Height + Coord.Hi - 1, @PChar(G723A)^);
+        PShapes20(Sel10Board)^[Kind].Height + Coord.Hi - 1, @PChar(OverviewMapFormPtr)^);
     end;
   end
-  else if MapTileMid^[Coord.Lo, Coord.Hi] <> $FF then
+  else if StructureTileKindMap^[Coord.Lo, Coord.Hi] <> $FF then
   begin
-    for I := Byte(Coord.Lo) to Byte(PShapes20(Sel10Board)^[MapTileMid^[Coord.Lo, Coord.Hi]].Width + Coord.Lo - 1) do
-      for J := Byte(Coord.Hi) to Byte(PShapes20(Sel10Board)^[MapTileMid^[Coord.Lo, Coord.Hi]].Height + Coord.Hi - 1) do
-        G5514^[I, J] := Actor;
+    for I := Byte(Coord.Lo) to Byte(PShapes20(Sel10Board)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]].Width
+      + Coord.Lo - 1) do
+      for J := Byte(Coord.Hi) to Byte(PShapes20(Sel10Board)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]]
+        .Height + Coord.Hi - 1) do
+        TileOwnerIdMap^[I, J] := Actor;
     DARSTELL.RedrawMapRect(Coord.Lo, Coord.Hi,
-      PShapes20(Sel10Board)^[MapTileMid^[Coord.Lo, Coord.Hi]].Width + Coord.Lo - 1,
-      PShapes20(Sel10Board)^[MapTileMid^[Coord.Lo, Coord.Hi]].Height + Coord.Hi - 1);
+      PShapes20(Sel10Board)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]].Width + Coord.Lo - 1,
+      PShapes20(Sel10Board)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]].Height + Coord.Hi - 1);
     UEMAP2.RefreshOverviewChangedArea(Coord.Lo, Coord.Hi,
-      PShapes20(Sel10Board)^[MapTileMid^[Coord.Lo, Coord.Hi]].Width + Coord.Lo - 1,
-      PShapes20(Sel10Board)^[MapTileMid^[Coord.Lo, Coord.Hi]].Height + Coord.Hi - 1, @PChar(G723A)^);
+      PShapes20(Sel10Board)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]].Width + Coord.Lo - 1,
+      PShapes20(Sel10Board)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]].Height + Coord.Hi - 1,
+        @PChar(OverviewMapFormPtr)^);
   end;
 end;
 
 { ADDRESS: MAIN 0x00140691 }
-procedure Proc20_0691(Code, Actor: Byte);
+procedure DispatchBuildingChoiceForActor(Code, Actor: Byte);
 begin
   case Actor of
     0:
       begin
-        Proc3_23F8(Code, BAUMENU.TBuildHit3(P6516^));
+        Proc3_23F8(Code, BAUMENU.TBuildHit3(BuildMenuFormPtr^));
         case Code of
           $60, $64, $68:
             begin
@@ -368,14 +371,14 @@ begin
         end;
       end;
     1:
-      Proc3_23F8(Code, BAUMENU.TBuildHit3(P6516^));
+      Proc3_23F8(Code, BAUMENU.TBuildHit3(BuildMenuFormPtr^));
     2, 3, 4, 5, 6, 7:
       AssignActorBuildingChoice(Code, Actor);
   end;
 end;
 
 { ADDRESS: MAIN 0x0014074d }
-procedure Proc20_074D(var A0);
+procedure BeginKind43To45AreaEffect(var A0);
 type
   TCoord20 = packed record X, Y: Integer; end;
 var
@@ -423,7 +426,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00140915 }
-procedure Proc20_0915;
+procedure FinishKind43To45AreaEffect;
 var
   I: Integer;
 begin
@@ -432,20 +435,20 @@ begin
   begin
     SEG15.AdjustActorBalance(PLong20(@MAP.G7050)^, 1);
     GELDMENU.AddFinanceAccountValue($6A, PLong20(@MAP.G7050)^,
-      GELDMENU.PFinanceWindowStateView(@PChar(MAP.G6F04)^));
-    GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
+      GELDMENU.PFinanceWindowStateView(@PChar(MAP.FinanceMenuFormPtr)^));
+    GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
   end;
   for I := 47 to Integer(HighMark17) do
     if (Slots^[I].Kind = $2B) or (Slots^[I].Kind = $2C) or
       (Slots^[I].Kind = $2D) then
     begin
       ANIM.RemoveActorSlot(I);
-      MapTile1^[Slots^[I].Coordinate0, Slots^[I].Coordinate1] := $FF;
+      PrimaryActorTileStateMap^[Slots^[I].Coordinate0, Slots^[I].Coordinate1] := $FF;
     end;
 end;
 
 { ADDRESS: MAIN 0x001409ea }
-procedure Proc20_09EA(Actor: Byte);
+procedure ClearActorOwnedMapObjects(Actor: Byte);
 var
   J, I, K: Integer;
   SavedFlag: Byte;
@@ -455,25 +458,25 @@ begin
   DATEN.Pair0060[1] := 0;
   for I := 0 to 250 do
     for J := 0 to 250 do
-      if (not (MapTileMid^[I, J] in DATEN.Set1358) or
-        ((MapTileA^[I, J] >= 10) and (MapTileA^[I, J] <= 58))) and
-        (G5514^[I, J] = Actor) then
+      if (not (StructureTileKindMap^[I, J] in DATEN.Set1358) or
+        ((TerrainBaseKindMap^[I, J] >= 10) and (TerrainBaseKindMap^[I, J] <= 58))) and
+        (TileOwnerIdMap^[I, J] = Actor) then
       begin
-        SEG15.Proc15_280B(Coord, 0);
-        if (MapTile1^[I, J] <> $FF) or (MapTile2^[I, J] <> $FF) then
+        SEG15.DemolishTileOrBuilding(Coord, 0);
+        if (PrimaryActorTileStateMap^[I, J] <> $FF) or (SecondaryActorTileStateMap^[I, J] <> $FF) then
           for K := 47 to Integer(HighMark17) do
             if (Slots^[K].Coordinate0 = Word(I)) and (Slots^[K].Coordinate1 = Word(J)) then
             begin
               ANIM.RemoveActorSlot(K);
-              MapTile1^[I, J] := $FF;
-              MapTile2^[I, J] := $FF;
+              PrimaryActorTileStateMap^[I, J] := $FF;
+              SecondaryActorTileStateMap^[I, J] := $FF;
             end;
       end;
   DATEN.Pair0060[1] := SavedFlag;
 end;
 
 { ADDRESS: MAIN 0x00140b49 }
-procedure Proc20_0B49;
+procedure ApplyLowTerrainDamage;
 var
   J, I, K: Integer;
   Coord: Pointer absolute I;
@@ -483,40 +486,40 @@ begin
   L7050 := 0;
   for I := 0 to 250 do
     for J := 0 to 250 do
-      if not (MapTileMid^[I, J] in DATEN.Set1358) then
+      if not (StructureTileKindMap^[I, J] in DATEN.Set1358) then
       begin
         if GFX.GetMinCellHeight(I, J) <= 1 then
         begin
-          if G5514^[I, J] = 1 then
-            L7050 := L7050 + GFX.PRecE16(G736E)^[MapTileMid^[I, J]].A div 2;
-          SEG15.Proc15_280B(Coord, 0);
+          if TileOwnerIdMap^[I, J] = 1 then
+            L7050 := L7050 + GFX.PRecE16(G736E)^[StructureTileKindMap^[I, J]].A div 2;
+          SEG15.DemolishTileOrBuilding(Coord, 0);
         end;
         if (GFX.GetMinCellHeight(I, J) <= 1) and
-          ((MapTile1^[I, J] <> $FF) or (MapTile2^[I, J] <> $FF)) then
+          ((PrimaryActorTileStateMap^[I, J] <> $FF) or (SecondaryActorTileStateMap^[I, J] <> $FF)) then
           for K := 47 to Integer(HighMark17) do
             if (Slots^[K].Coordinate0 = Word(I)) and (Slots^[K].Coordinate1 = Word(J)) then
             begin
               ANIM.RemoveActorSlot(K);
-              MapTile1^[I, J] := $FF;
-              MapTile2^[I, J] := $FF;
+              PrimaryActorTileStateMap^[I, J] := $FF;
+              SecondaryActorTileStateMap^[I, J] := $FF;
             end;
       end;
 end;
 
 { ADDRESS: MAIN 0x00140cce }
-procedure Proc20_0CCE;
+procedure CreditLowTerrainDamageCompensation;
 begin
   if G7054 <> 0 then
   begin
     SEG15.AdjustActorBalance(PLong20(@MAP.G7050)^, 1);
     GELDMENU.AddFinanceAccountValue($6A, PLong20(@MAP.G7050)^,
-      GELDMENU.PFinanceWindowStateView(@PChar(MAP.G6F04)^));
-    GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
+      GELDMENU.PFinanceWindowStateView(@PChar(MAP.FinanceMenuFormPtr)^));
+    GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
   end;
 end;
 
 { ADDRESS: MAIN 0x00140d09 }
-procedure Proc20_0D09;
+procedure InitializeRandomTileDamageEvent;
 var
   L7050: LongInt absolute G7050;
 begin
@@ -525,7 +528,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00140d1c }
-procedure Proc20_0D1C;
+procedure ApplyRandomTileDamageBatch;
 var
   I: Word;
   V2: Word;
@@ -537,30 +540,30 @@ begin
   begin
     V1 := Random(250);
     V2 := Random(250);
-    if not (MapTileMid^[V1, V2] in Set1358) then
+    if not (StructureTileKindMap^[V1, V2] in Set1358) then
     begin
-      if G5514^[V1, V2] = 1 then
-        L7050 := L7050 + PRecE16(G736E)^[MapTileMid^[V1, V2]].A div 2;
+      if TileOwnerIdMap^[V1, V2] = 1 then
+        L7050 := L7050 + PRecE16(G736E)^[StructureTileKindMap^[V1, V2]].A div 2;
       ClearTileActorsAndSpawnKind37(V2, V1);
-      Proc15_280B(P, 0);
+      DemolishTileOrBuilding(P, 0);
     end;
   end;
 end;
 
 { ADDRESS: MAIN 0x00140ddc }
-procedure Proc20_0DDC;
+procedure CreditRandomTileDamageCompensation;
 begin
   if G7054 <> 0 then
   begin
     SEG15.AdjustActorBalance(PLong20(@MAP.G7050)^, 1);
     GELDMENU.AddFinanceAccountValue($6A, PLong20(@MAP.G7050)^,
-      GELDMENU.PFinanceWindowStateView(@PChar(MAP.G6F04)^));
-    GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
+      GELDMENU.PFinanceWindowStateView(@PChar(MAP.FinanceMenuFormPtr)^));
+    GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
   end;
 end;
 
 { ADDRESS: MAIN 0x00140e17 }
-procedure Proc20_0E17(Location: LongInt);
+procedure ShortenKind5SabotageCountdown(Location: LongInt);
 var
   I: Integer;
   Found: Boolean;
@@ -569,14 +572,14 @@ var
   Input: TFar4_20 absolute Location;
   Buffer5: PSlots5 absolute MAP.G705A;
 begin
-  if not (MapTileMid^[Input.Lo, Input.Hi] in Set1358) then
+  if not (StructureTileKindMap^[Input.Lo, Input.Hi] in Set1358) then
     NormalizeMapPoint(Location, Coord)
   else
     CoordValue := Location;
   I := 1;
   Found := False;
   while (I <= 5) and not Found do
-    if Proc20_0002(Buffer5^[I].Location, CoordValue) and
+    if PackedMapPositionsEqual(Buffer5^[I].Location, CoordValue) and
       (Buffer5^[I].Actor = 5) then
       Found := True
     else
@@ -586,7 +589,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00140ec8 }
-function Proc20_0EC8(Location: LongInt; Actor: Byte): Boolean;
+function HasSabotageKindAtPosition(Location: LongInt; Kind: Byte): Boolean;
 var
   I: Integer;
   Found: Boolean;
@@ -595,7 +598,7 @@ var
   Input: TFar4_20 absolute Location;
   Buffer5: PSlots5 absolute MAP.G705A;
 begin
-  if not (MapTileMid^[Input.Lo, Input.Hi] in Set1358) then
+  if not (StructureTileKindMap^[Input.Lo, Input.Hi] in Set1358) then
     NormalizeMapPoint(Location, Coord)
   else
     CoordValue := Location;
@@ -603,16 +606,16 @@ begin
   Found := False;
   while (I <= 5) and not Found do
   begin
-    if Proc20_0002(Buffer5^[I].Location, CoordValue) and
-      (Buffer5^[I].Actor = Actor) then
+    if PackedMapPositionsEqual(Buffer5^[I].Location, CoordValue) and
+      (Buffer5^[I].Actor = Kind) then
       Found := True;
     Inc(I);
   end;
-  Proc20_0EC8 := Found;
+  HasSabotageKindAtPosition := Found;
 end;
 
 { ADDRESS: MAIN 0x00140f6c }
-procedure Proc20_0F6C;
+procedure AllocateSabotageAndBuildingEventBuffers;
 var
   I: Integer;
   Buffer5: Pointer absolute MAP.G705A;
@@ -629,7 +632,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00140fec }
-procedure Proc20_0FEC;
+procedure FreeSabotageBuffer;
 var
   Buffer5: Pointer absolute MAP.G705A;
 begin
@@ -638,7 +641,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00141000 }
-procedure Proc20_1000(Y, X: Integer);
+procedure ClearSabotageTargetAtTile(Y, X: Integer);
 type
   TShape20 = packed record
     Pad0: array[0..5] of Byte;
@@ -652,9 +655,9 @@ var
   Kind: Byte;
   Coord: Pointer absolute X;
 begin
-  Kind := MapTileMid^[X, Y];
+  Kind := StructureTileKindMap^[X, Y];
   ClearTileActorsAndSpawnKind37(Y, X);
-  Proc15_280B(Coord, 0);
+  DemolishTileOrBuilding(Coord, 0);
   ClearInitialObjectKinds(Y, X);
   if not (Kind in Set1358) then
     for J := X to PShapes20(Sel10Board)^[Kind].Width + X - 1 do
@@ -665,7 +668,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x001410c6 }
-procedure Proc20_10C6(Y, X: Integer);
+procedure SpawnOriginLinkedKind32To33Actors(Y, X: Integer);
 var
   TargetY, TargetX, I: Integer;
   { The native call pushes Y:X as one stack LongInt. }
@@ -676,16 +679,16 @@ begin
       case Random(2) of
         0:
           if TrySpawnOriginLinkedActor(XY, TargetY, TargetX, $20) then
-            Inc(MapTile1^[X, Y]);
+            Inc(PrimaryActorTileStateMap^[X, Y]);
         1:
           if TrySpawnOriginLinkedActor(XY, TargetY, TargetX, $21) then
-            Inc(MapTile1^[X, Y]);
+            Inc(PrimaryActorTileStateMap^[X, Y]);
       end;
 end;
 {$F+}
 
 { ADDRESS: MAIN 0x0014117e }
-procedure Proc20_117E;
+procedure AdvanceSabotageAndBuildingEvents;
 type
   TEvent20 = packed record
     Actor, Owner: Byte;
@@ -767,7 +770,7 @@ begin
           6:
             case Delay of
               10:
-                if MapTileMid^[X, Y] = 31 then
+                if StructureTileKindMap^[X, Y] = 31 then
                 begin
                   Node := PEventNode20(SEG15.FindPlacementContainingPoint(Y, X));
                   with Node^ do
@@ -789,49 +792,49 @@ begin
       begin
         case Kind of
           0:
-            case MapTileMid^[X, Y] of
+            case StructureTileKindMap^[X, Y] of
               111, 112: case Delay of
-                55: Proc20_0026(Y, X, 112);
+                55: ReplaceBuildingFootprintKind(Y, X, 112);
                 54: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 160, 1, 0);
-                53: PActorRates20(G6F24)^.Rates[G5514^[X, Y]] :=
-                  GFX.MinInt32(100, PActorRates20(G6F24)^.Rates[G5514^[X, Y]] + 50);
-                52: MONITOR.Proc9_0A54(88, G5514^[X, Y], 0, 0, 0, XY, True);
+                53: PActorRates20(G6F24)^.Rates[TileOwnerIdMap^[X, Y]] :=
+                  GFX.MinInt32(100, PActorRates20(G6F24)^.Rates[TileOwnerIdMap^[X, Y]] + 50);
+                52: MONITOR.Proc9_0A54(88, TileOwnerIdMap^[X, Y], 0, 0, 0, XY, True);
                 2: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 160, 1, 1);
-                1: Proc20_0026(Y, X, 111);
+                1: ReplaceBuildingFootprintKind(Y, X, 111);
               end;
             end;
           1:
-            if MapTileMid^[X, Y] in [113..120] then
+            if StructureTileKindMap^[X, Y] in [113..120] then
               case Delay of
-                56: Proc20_0026(Y, X, MapTileMid^[X, Y] + 4);
+                56: ReplaceBuildingFootprintKind(Y, X, StructureTileKindMap^[X, Y] + 4);
                 55: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 160, 1, 0);
-                54: Proc20_10C6(Y, X);
-                53: Proc20_10C6(Y, X);
-                52: Proc20_10C6(Y, X);
-                51: Proc20_10C6(Y, X);
-                50: Proc20_10C6(Y, X);
-                49: Proc20_10C6(Y, X);
-                43: PActorRates20(G6F24)^.Rates[G5514^[X, Y]] :=
-                  GFX.MinInt32(100, PActorRates20(G6F24)^.Rates[G5514^[X, Y]] + 50);
-                42: MONITOR.Proc9_0A54(87, G5514^[X, Y], 0, 0, 0, XY, True);
-                36: Proc20_10C6(Y, X);
-                30: Proc20_10C6(Y, X);
-                20: Proc20_10C6(Y, X);
-                10: Proc20_10C6(Y, X);
+                54: SpawnOriginLinkedKind32To33Actors(Y, X);
+                53: SpawnOriginLinkedKind32To33Actors(Y, X);
+                52: SpawnOriginLinkedKind32To33Actors(Y, X);
+                51: SpawnOriginLinkedKind32To33Actors(Y, X);
+                50: SpawnOriginLinkedKind32To33Actors(Y, X);
+                49: SpawnOriginLinkedKind32To33Actors(Y, X);
+                43: PActorRates20(G6F24)^.Rates[TileOwnerIdMap^[X, Y]] :=
+                  GFX.MinInt32(100, PActorRates20(G6F24)^.Rates[TileOwnerIdMap^[X, Y]] + 50);
+                42: MONITOR.Proc9_0A54(87, TileOwnerIdMap^[X, Y], 0, 0, 0, XY, True);
+                36: SpawnOriginLinkedKind32To33Actors(Y, X);
+                30: SpawnOriginLinkedKind32To33Actors(Y, X);
+                20: SpawnOriginLinkedKind32To33Actors(Y, X);
+                10: SpawnOriginLinkedKind32To33Actors(Y, X);
                 3: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 160, 1, 1);
                 2: ANIM.RemoveOriginLinkedActors(Y, X);
-                1: Proc20_0026(Y, X, MapTileMid^[X, Y] - 4);
+                1: ReplaceBuildingFootprintKind(Y, X, StructureTileKindMap^[X, Y] - 4);
               end;
           2:
-            if MapTileMid^[X, Y] in [121..124] then
+            if StructureTileKindMap^[X, Y] in [121..124] then
               case Delay of
-                25: Proc20_0026(Y, X, MapTileMid^[X, Y] + 2);
+                25: ReplaceBuildingFootprintKind(Y, X, StructureTileKindMap^[X, Y] + 2);
                 24: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 160, 1, 0);
-                23: PActorRates20(G6F24)^.Rates[G5514^[X, Y]] :=
-                  GFX.MinInt32(100, PActorRates20(G6F24)^.Rates[G5514^[X, Y]] + 30);
-                20: MONITOR.Proc9_0A54(89, G5514^[X, Y], 0, 0, 0, XY, True);
+                23: PActorRates20(G6F24)^.Rates[TileOwnerIdMap^[X, Y]] :=
+                  GFX.MinInt32(100, PActorRates20(G6F24)^.Rates[TileOwnerIdMap^[X, Y]] + 30);
+                20: MONITOR.Proc9_0A54(89, TileOwnerIdMap^[X, Y], 0, 0, 0, XY, True);
                 2: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 160, 1, 1);
-                1: Proc20_0026(Y, X, MapTileMid^[X, Y] - 2);
+                1: ReplaceBuildingFootprintKind(Y, X, StructureTileKindMap^[X, Y] - 2);
               end;
         end;
         if Delay <= 0 then Used := 0 else Dec(Delay);
@@ -840,28 +843,28 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x001419d2 }
-procedure Proc20_19D2(Actor: Byte; Kind: ShortInt; Y, X: Integer);
+procedure ApplySuccessfulSabotageEffects(Actor: Byte; Kind: ShortInt; Y, X: Integer);
 var
   { The native calls push Y:X as one stack LongInt. }
   XY: LongInt absolute X;
 begin
   case Kind of
-    0: MONITOR.Proc9_0A54($21, Actor, G5514^[X, Y], 0, 0, XY, False);
+    0: MONITOR.Proc9_0A54($21, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
     3: SpawnActorAtPosition(MAP.PLong22(@X)^, 3);
-    1: Proc20_1000(Y, X);
-    2: MONITOR.Proc9_0A54($2F, Actor, G5514^[X, Y], 0, 0, XY, False);
-    4: MONITOR.Proc9_0A54($30, Actor, G5514^[X, Y], 0, 0, XY, False);
+    1: ClearSabotageTargetAtTile(Y, X);
+    2: MONITOR.Proc9_0A54($2F, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    4: MONITOR.Proc9_0A54($30, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
     5: begin end;
-    6: MONITOR.Proc9_0A54($18, Actor, G5514^[X, Y], 0, 0, XY, False);
-    7: MONITOR.Proc9_0A54($19, Actor, G5514^[X, Y], 0, 0, XY, False);
-    8: Proc20_1000(Y, X);
+    6: MONITOR.Proc9_0A54($18, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    7: MONITOR.Proc9_0A54($19, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    8: ClearSabotageTargetAtTile(Y, X);
   end;
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x00141b31 }
-procedure Proc20_1B31(Actor: Byte; Kind: ShortInt; Y, X: Integer);
+procedure ApplyDetectedSabotagePenalty(Actor: Byte; Kind: ShortInt; Y, X: Integer);
 type
   TActorValues20 = packed record
     Pad0: array[0..$2E] of Byte;
@@ -875,22 +878,22 @@ begin
   PActorValues20(G6F24)^.Rates[Actor] :=
     GFX.MaxInt32(0, PActorValues20(G6F24)^.Rates[Actor] - 50);
   case Kind of
-    0: MONITOR.Proc9_0A54($1B, Actor, G5514^[X, Y], 0, 0, XY, False);
-    3: MONITOR.Proc9_0A54($20, Actor, G5514^[X, Y], 0, 0, XY, False);
-    1: MONITOR.Proc9_0A54($1D, Actor, G5514^[X, Y], 0, 0, XY, False);
-    2: MONITOR.Proc9_0A54($3E, Actor, G5514^[X, Y], 0, 0, XY, False);
-    4: MONITOR.Proc9_0A54($3F, Actor, G5514^[X, Y], 0, 0, XY, False);
-    5: MONITOR.Proc9_0A54($40, Actor, G5514^[X, Y], 0, 0, XY, False);
-    6: MONITOR.Proc9_0A54($1E, Actor, G5514^[X, Y], 0, 0, XY, False);
-    7: MONITOR.Proc9_0A54($1F, Actor, G5514^[X, Y], 0, 0, XY, False);
-    8: MONITOR.Proc9_0A54($41, Actor, G5514^[X, Y], 0, 0, XY, False);
+    0: MONITOR.Proc9_0A54($1B, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    3: MONITOR.Proc9_0A54($20, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    1: MONITOR.Proc9_0A54($1D, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    2: MONITOR.Proc9_0A54($3E, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    4: MONITOR.Proc9_0A54($3F, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    5: MONITOR.Proc9_0A54($40, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    6: MONITOR.Proc9_0A54($1E, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    7: MONITOR.Proc9_0A54($1F, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    8: MONITOR.Proc9_0A54($41, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
   end;
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x00141d5e }
-procedure Proc20_1D5E(Actor: Byte; Kind: ShortInt; Y, X: Integer; Delay: Word);
+procedure ChargeAndAttemptSabotage(Actor: Byte; Kind: ShortInt; Y, X: Integer; Delay: Word);
 type
   TAmount20 = packed record
     Pad0: array[0..$221] of Byte;
@@ -910,16 +913,17 @@ begin
   SEG15.AdjustActorBalance(-PAmounts20(G65BC)^[Kind].Amount, Actor);
   if Actor = 1 then
   begin
-    GELDMENU.AddFinanceAccountValue(106, -PAmounts20(G65BC)^[Kind].Amount, @GELDMENU.PFinanceWindowStateView(G6F04)^);
-    GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(G6F04)^);
+    GELDMENU.AddFinanceAccountValue(106, -PAmounts20(G65BC)^[Kind].Amount,
+      @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
+    GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
     ANIM.SpawnFloatingValueIndicator(XY, PAmounts20(G65BC)^[Kind].Amount);
   end;
   if Random(100) < 30 then
   begin
     if Random(100) < 50 then
-      MONITOR.Proc9_0A54(28, Actor, G5514^[X, Y], 0, 0, XY, False)
+      MONITOR.Proc9_0A54(28, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False)
     else
-      Proc20_1B31(Actor, Kind, Y, X);
+      ApplyDetectedSabotagePenalty(Actor, Kind, Y, X);
   end
   else
   begin
@@ -931,7 +935,7 @@ begin
       begin
         Done := True;
         Buffer5^[I].B0 := Actor;
-        Buffer5^[I].B1 := G5514^[X, Y];
+        Buffer5^[I].B1 := TileOwnerIdMap^[X, Y];
         Buffer5^[I].Actor := Kind;
         Buffer5^[I].Location := Coord;
         Buffer5^[I].W7 := Delay;
@@ -940,15 +944,15 @@ begin
       Inc(I);
     end;
     if not Done then
-      MONITOR.Proc9_0A54(28, Actor, G5514^[X, Y], 0, 0, XY, False)
+      MONITOR.Proc9_0A54(28, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False)
     else
-      Proc20_19D2(Actor, Kind, Y, X);
+      ApplySuccessfulSabotageEffects(Actor, Kind, Y, X);
   end;
 end;
 {$F+}
 
 { ADDRESS: MAIN 0x00141f65 }
-procedure Proc20_1F65(Actor: Byte; Kind: ShortInt; Y, X: Integer);
+procedure RequestSabotageAtTile(Actor: Byte; Kind: ShortInt; Y, X: Integer);
 type
   TRequestCost20 = packed record
     Pad0: array[0..$221] of Byte;
@@ -970,24 +974,24 @@ var
 begin
   if not GFX.IsValidPackedMapPoint(MAP.PLong22(@X)^) then
     GFX.ShowStatusMessage(22)
-  else if G5514^[X, Y] = Actor then
+  else if TileOwnerIdMap^[X, Y] = Actor then
     GFX.ShowStatusMessage(25)
   else if (Actor = 1) and
-    (PRequestCosts20(G65BC)^[Kind].Amount > SEG15.Proc15_0191(Actor)) then
+    (PRequestCosts20(G65BC)^[Kind].Amount > SEG15.GetActorBalance(Actor)) then
     GFX.ShowStatusMessage(14)
   else
     case Kind of
       0:
-        if not (MapTileMid^[X, Y] in DATEN.Set1358) then
+        if not (StructureTileKindMap^[X, Y] in DATEN.Set1358) then
         begin
           I := 0;
           while I <= 5 do
           begin
-            if MapTileMid^[X, Y] = PRequestCosts20(G65BC)^[Kind].Allowed[I] then
+            if StructureTileKindMap^[X, Y] = PRequestCosts20(G65BC)^[Kind].Allowed[I] then
             begin
               I := 5;
               GFX.NormalizeMapPoint(MAP.PLong22(@X)^, Coord);
-              Proc20_1D5E(Actor, Kind, Coord.Y, Coord.X, 120);
+              ChargeAndAttemptSabotage(Actor, Kind, Coord.Y, Coord.X, 120);
             end;
             Inc(I);
           end;
@@ -995,52 +999,52 @@ begin
         end
         else GFX.ShowStatusMessage(26);
       3:
-        if (MapTileC^[X, Y] = 16) and (MapTileA^[X, Y] = 2) then
-          Proc20_1D5E(Actor, Kind, Y, X, 120)
+        if (TerrainSlopeKindMap^[X, Y] = 16) and (TerrainBaseKindMap^[X, Y] = 2) then
+          ChargeAndAttemptSabotage(Actor, Kind, Y, X, 120)
         else GFX.ShowStatusMessage(26);
       1:
-        if not (MapTileMid^[X, Y] in DATEN.Set1358) then
+        if not (StructureTileKindMap^[X, Y] in DATEN.Set1358) then
         begin
           GFX.NormalizeMapPoint(MAP.PLong22(@X)^, Coord);
-          Proc20_1D5E(Actor, Kind, Coord.Y, Coord.X, 10);
+          ChargeAndAttemptSabotage(Actor, Kind, Coord.Y, Coord.X, 10);
         end
         else GFX.ShowStatusMessage(26);
       2:
-        if not (MapTileMid^[X, Y] in DATEN.Set1358) then
+        if not (StructureTileKindMap^[X, Y] in DATEN.Set1358) then
         begin
           GFX.NormalizeMapPoint(MAP.PLong22(@X)^, Coord);
-          Proc20_1D5E(Actor, Kind, Coord.Y, Coord.X, 90);
+          ChargeAndAttemptSabotage(Actor, Kind, Coord.Y, Coord.X, 90);
         end
         else GFX.ShowStatusMessage(26);
       4:
-        if not (MapTileMid^[X, Y] in DATEN.Set1358) then
+        if not (StructureTileKindMap^[X, Y] in DATEN.Set1358) then
         begin
           GFX.NormalizeMapPoint(MAP.PLong22(@X)^, Coord);
-          Proc20_1D5E(Actor, Kind, Coord.Y, Coord.X, 90);
+          ChargeAndAttemptSabotage(Actor, Kind, Coord.Y, Coord.X, 90);
         end
         else GFX.ShowStatusMessage(26);
       5:
-        if not (MapTileMid^[X, Y] in DATEN.Set1358) then
+        if not (StructureTileKindMap^[X, Y] in DATEN.Set1358) then
         begin
-          if PRequestRules20(G7372)^[MapTileMid^[X, Y]].WA = 9 then
+          if PRequestRules20(G7372)^[StructureTileKindMap^[X, Y]].WA = 9 then
           begin
             GFX.NormalizeMapPoint(MAP.PLong22(@X)^, Coord);
-            Proc20_1D5E(Actor, Kind, Coord.Y, Coord.X, 90);
+            ChargeAndAttemptSabotage(Actor, Kind, Coord.Y, Coord.X, 90);
           end
           else GFX.ShowStatusMessage(26);
         end
         else GFX.ShowStatusMessage(26);
       6:
-        if MapTileMid^[X, Y] = 31 then
-          Proc20_1D5E(Actor, Kind, Y, X, 10)
+        if StructureTileKindMap^[X, Y] = 31 then
+          ChargeAndAttemptSabotage(Actor, Kind, Y, X, 10)
         else GFX.ShowStatusMessage(26);
       7:
-        if not (MapTileMid^[X, Y] in DATEN.Set1358) then
-          Proc20_1D5E(Actor, Kind, Y, X, 10)
+        if not (StructureTileKindMap^[X, Y] in DATEN.Set1358) then
+          ChargeAndAttemptSabotage(Actor, Kind, Y, X, 10)
         else GFX.ShowStatusMessage(26);
       8:
-        if (MapTileA^[X, Y] >= 10) and (MapTileA^[X, Y] <= 58) then
-          Proc20_1D5E(Actor, Kind, Y, X, 10)
+        if (TerrainBaseKindMap^[X, Y] >= 10) and (TerrainBaseKindMap^[X, Y] <= 58) then
+          ChargeAndAttemptSabotage(Actor, Kind, Y, X, 10)
         else GFX.ShowStatusMessage(26);
     end;
 end;
@@ -1086,9 +1090,9 @@ var R: Word;
 begin
   if DATEN.Pair0060[2] <> 0 then
   begin
-    MAP.P6334 := A0;
+    MAP.WaveEffectsVolume := A0;
     PWaveState20(@MAP.TileAnchorB)^.StereoVolume :=
-      MAP.P6334 * $28F + (MAP.P6334 * $28F) * $10000;
+      MAP.WaveEffectsVolume * $28F + (MAP.WaveEffectsVolume * $28F) * $10000;
     R := waveOutSetVolume(0, PWaveState20(@MAP.TileAnchorB)^.StereoVolume);
   end;
 end;
@@ -1230,10 +1234,10 @@ begin
   if DATEN.Pair0060[2] <> 0 then
   begin
     Result := waveOutGetVolume(0, @Wave.StereoVolume);
-    MAP.P6334 := (Wave.StereoVolume and $FFFF) div $28F;
-    MAP.NewsVolume := MAP.P6334;
-    PLong20(@MAP.Pad633C[4])^ := MAP.P6334;
-    PLong20(@MAP.P6330)^ := MAP.P6334;
+    MAP.WaveEffectsVolume := (Wave.StereoVolume and $FFFF) div $28F;
+    MAP.NewsVolume := MAP.WaveEffectsVolume;
+    PLong20(@MAP.Pad633C[4])^ := MAP.WaveEffectsVolume;
+    PLong20(@MAP.MidiVolumeBits)^ := MAP.WaveEffectsVolume;
     FillChar(Wave.Waves[1], 168, 0);
     Wave.MixSession := 0;
     Info.Size := 20;

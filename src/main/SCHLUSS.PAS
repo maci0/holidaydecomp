@@ -175,7 +175,7 @@ var
   State: TState absolute MAP.Pad1751;
 begin
   Proc13_1593(PMovieState13(State.Form)^);
-  TControl(MAP.P6532).BringToFront;
+  TControl(MAP.MainScreenFormPtr).BringToFront;
   SCHIRM.Proc4_24B7;
   if State.Form.UnrecoveredState[$878] <> 0 then
     BAUMENU.StartMusicPlayback;
@@ -191,9 +191,9 @@ type
 var
   State: TState absolute MAP.Pad1751;
 begin
-  TControl(MAP.G6EE0).Enabled := True;
+  TControl(MAP.HighscoreFormPtr).Enabled := True;
   State.Form.Enabled := False;
-  HIGHSCOR.Proc8_2579(DATMENU.PBlk8(MAP.G6EE0)^);
+  HIGHSCOR.Proc8_2579(DATMENU.PBlk8(MAP.HighscoreFormPtr)^);
 end;
 
 { ADDRESS: MAIN 0x000d01df }
@@ -316,7 +316,7 @@ begin
    .Text:=TextLine+' '+GFX.FormatScaledInteger(ABRECHNE.ComputeActorNetWorth(1));
  ReadLn(TextFile,TextLine);Window.OtherDispatchItems[5].Text:=Window.OtherDispatchItems[5].Text+' '+TextLine;
  ReadLn(TextFile,TextLine);Window.OtherDispatchItems[6].Text:=TextLine+' '+IntToStr(GELDMENU.SumRecentFinanceHistory(1,
-  GELDMENU.PFinanceWindowStateView(MAP.G6F04)^));
+  GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^));
  ReadLn(TextFile,TextLine);Window.OtherDispatchItems[6].Text:=Window.OtherDispatchItems[6].Text+' '+TextLine;
  ReadLn(TextFile,TextLine);Window.OtherDispatchItems[7].Text:=TextLine+' '+IntToStr(PLongInt(@DATEN.Pair0068)^);
  ReadLn(TextFile,TextLine);Window.OtherDispatchItems[7].Text:=Window.OtherDispatchItems[7].Text+' '+TextLine;
@@ -395,8 +395,8 @@ begin
  R.Active:=0;
  R.Mode:=1;
  Application.ProcessMessages;
- TForm(MAP.G6624).SetFocus;
- TControl(MAP.G6624).Enabled:=True;
+ TForm(MAP.DummyFormPtr).SetFocus;
+ TControl(MAP.DummyFormPtr).Enabled:=True;
  SOUND.DeactivateWaveMixer;
  R.Filmplayer.FileName:=PPath144(@MAP.Pad4F9C[$8E])^ + 'ABEnde.avi';
  R.Filmplayer.Open;
@@ -435,8 +435,8 @@ begin
  InitializeEndingWindow(R);
  TSchlussform(@R).Show;
  Application.ProcessMessages;
- TForm(MAP.G6624).SetFocus;
- TControl(MAP.G6624).Enabled:=True;
+ TForm(MAP.DummyFormPtr).SetFocus;
+ TControl(MAP.DummyFormPtr).Enabled:=True;
  if (DATEN.Pair0070[1]<>0) and (DATEN.Pair006E[1]=0) then
  begin
   R.MusikPlayer.FileName:=PPath144(@MAP.Pad4E8C[$7A])^+'gewonn.mid';
@@ -1187,11 +1187,11 @@ begin
     for Y := 0 to 250 do
     begin
       Code := GFX.GetRegionIdAtCell(Y, X);
-      if (Code > 0) and (MAP.Map0^[Y, X] > 0) then
+      if (Code > 0) and (MAP.TerrainHeightMap^[Y, X] > 0) then
       begin
         Node := FindRegionById(Code);
         Inc(Node^.F352);
-        if MAP.MapTileMid^[Y, X] = $0C then
+        if MAP.StructureTileKindMap^[Y, X] = $0C then
           Inc(Node^.F354);
       end;
     end;
@@ -1260,7 +1260,7 @@ begin
    for Index:=0 to 9 do begin F5[Index]:=$32;F10[Index]:=$32;end;
   end;
   for HalfX:=0 to 125 do for MapY:=0 to 250 do
-   if MAP.HalfMap^[HalfX,MapY]=SourceId then MAP.HalfMap^[HalfX,MapY]:=TargetId;
+   if MAP.TileRegionIdHalfMap^[HalfX,MapY]=SourceId then MAP.TileRegionIdHalfMap^[HalfX,MapY]:=TargetId;
   Proc13_2A2B(SourceId);MergeRegions:=TargetRegion^.F0;
  end;
 end;
@@ -1301,8 +1301,8 @@ begin
     end;
     for I := 0 to 125 do
       for J := 0 to 250 do
-        if MAP.HalfMap^[I, J] = MAP.W552C then
-          MAP.HalfMap^[I, J] := A0;
+        if MAP.TileRegionIdHalfMap^[I, J] = MAP.W552C then
+          MAP.TileRegionIdHalfMap^[I, J] := A0;
   end;
   Dec(MAP.W552C);
 end;

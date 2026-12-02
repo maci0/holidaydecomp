@@ -42,7 +42,7 @@ class SyntheticCallersNotExecutedTest(unittest.TestCase):
 
     def test_segment_23_nil_deref_calls_removed(self) -> None:
         out = gen_tree.wrap_callers(23, gen_tree._MEASURED_CALLERS[23])
-        for call in ("ActivateOverviewWindow(G723A^)", "Proc23_4538(nil)", "Proc23_346A(nil",
+        for call in ("ActivateOverviewWindow(OverviewMapFormPtr^)", "Proc23_4538(nil)", "Proc23_346A(nil",
                      "Proc23_39B1(nil"):
             self.assertNotIn(call, out)
 
@@ -55,7 +55,7 @@ class SyntheticCallersNotExecutedTest(unittest.TestCase):
 
     def test_genuine_program_startup_preserved(self) -> None:
         dpr = (gen_tree.REPO / "src" / "main" / "HOLIDAY.DPR").read_text(encoding="utf-8")
-        for step in ("Application.CreateForm(THintergrund, MAP.P6456);", "STATEIO.LoadAndValidateInstallationPaths;",
+        for step in ("Application.CreateForm(THintergrund, MAP.BackgroundFormPtr);", "STATEIO.LoadAndValidateInstallationPaths;",
                      "Application.Run;"):
             self.assertIn(step, dpr)
         for loader in ("LoadPools;", "LoadTables;", "LoadData;"):

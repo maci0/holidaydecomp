@@ -190,3 +190,16 @@ vehicle or other domain roles are unproved. Building routines describe candidate
 selection, footprint checks, saved search seeds, auction limits, loan balancing
 and task-state steps. LoadActorBuildingRules reads the text file Compbau.dat.
 Nested helper names retain their original captured frames and managed addresses.
+
+Event, object, sound-effect and finance routines now describe their observed
+operations. HasSabotageKindAtPosition takes a kind identifier, and
+TriggerPhaseScheduledNodeEvents takes a frame phase; both retain their native
+parameter widths. Unknown actor kinds remain numeric.
+
+Map data names distinguish terrain layers, viewport coordinates, form pointers,
+audio volumes and building-state tables. ViewportOriginXSigned and
+ViewportOriginYSigned remain signed aliases of the corresponding unsigned
+words. MidiVolumeBits and DragPreviewEndCoordBits retain pointer-typed numeric
+storage rather than implying heap ownership. A fresh compiler map confirms all
+47 reviewed data names at their existing DS offsets; the raw and packaged
+executable hashes remain unchanged.

@@ -97,7 +97,7 @@ begin
           PScoreTable8(PPointer8(@MAP.Pad174C)^)^[I,C].F15 := PScoreTable8(PPointer8(@MAP.Pad174C)^)^[I+1,C].F15;
           PScoreTable8(PPointer8(@MAP.Pad174C)^)^[I+1,C].F15 := TempText;
         end;
-  Proc8_2517(@PByte8(G6EE0)^);
+  Proc8_2517(@PByte8(HighscoreFormPtr)^);
 end;
 
 { ADDRESS: MAIN 0x00081b5c }
@@ -108,22 +108,22 @@ begin
     Window.BC8C := 0;
     TControl(PPointer8(@MAP.Pad6ED4[8])^).Enabled := True;
   end;
-  TControl(G6EE0).Enabled := False;
+  TControl(HighscoreFormPtr).Enabled := False;
   TForm(@Window).Hide;
 end;
 
 { ADDRESS: MAIN 0x00081ba5 }
 procedure THighScoreBackButton.Activate;
 begin
-  HideHighScoreWindow(PBlk8(G6EE0)^);
-  Proc8_310A(PBlk8(@PByte8(G6EE0)^));
+  HideHighScoreWindow(PBlk8(HighscoreFormPtr)^);
+  Proc8_310A(PBlk8(@PByte8(HighscoreFormPtr)^));
 end;
 
 { ADDRESS: MAIN 0x00081bc2 }
 procedure THighScoreCloseButton.Activate;
 begin
-  HideHighScoreWindow(PBlk8(G6EE0)^);
-  Proc8_310A(PBlk8(@PByte8(G6EE0)^));
+  HideHighScoreWindow(PBlk8(HighscoreFormPtr)^);
+  Proc8_310A(PBlk8(@PByte8(HighscoreFormPtr)^));
 end;
 
 { ADDRESS: MAIN 0x00081bdf }
@@ -147,8 +147,8 @@ begin
     PScoreTable8(PPointer8(@MAP.Pad174C)^)^[I, ShortInt(G6EE8)].F15 := '';
     PScoreTable8(PPointer8(@MAP.Pad174C)^)^[I, ShortInt(G6EE8)].F2E := '';
   end;
-  Proc8_2517(@PByte8(G6EE0)^);
-  RedrawHighScoreRows(@PByte8(G6EE0)^);
+  Proc8_2517(@PByte8(HighscoreFormPtr)^);
+  RedrawHighScoreRows(@PByte8(HighscoreFormPtr)^);
 end;
 
 { ADDRESS: MAIN 0x00081d49 }
@@ -174,92 +174,92 @@ end;
 { ADDRESS: MAIN 0x00081f38 }
 procedure THighScoreCategory1Toggle.Activate;
 begin
-  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[1])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
-  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[2])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
-  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[3])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
-  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[4])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
-  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[5])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
-  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[6])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(HighscoreFormPtr)^.Items[1])^.ClearSelection(Pointer(PHLad8(HighscoreFormPtr)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(HighscoreFormPtr)^.Items[2])^.ClearSelection(Pointer(PHLad8(HighscoreFormPtr)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(HighscoreFormPtr)^.Items[3])^.ClearSelection(Pointer(PHLad8(HighscoreFormPtr)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(HighscoreFormPtr)^.Items[4])^.ClearSelection(Pointer(PHLad8(HighscoreFormPtr)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(HighscoreFormPtr)^.Items[5])^.ClearSelection(Pointer(PHLad8(HighscoreFormPtr)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(HighscoreFormPtr)^.Items[6])^.ClearSelection(Pointer(PHLad8(HighscoreFormPtr)^.L17C));
   G6EE8 := 1;
-  RedrawHighScoreRows(@PByte8(G6EE0)^);
+  RedrawHighScoreRows(@PByte8(HighscoreFormPtr)^);
 end;
 
 { ADDRESS: MAIN 0x00081ffd }
 procedure THighScoreCategory2Toggle.Activate;
 begin
-  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[0])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
-  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[2])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
-  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[3])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
-  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[4])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
-  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[5])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
-  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[6])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(HighscoreFormPtr)^.Items[0])^.ClearSelection(Pointer(PHLad8(HighscoreFormPtr)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(HighscoreFormPtr)^.Items[2])^.ClearSelection(Pointer(PHLad8(HighscoreFormPtr)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(HighscoreFormPtr)^.Items[3])^.ClearSelection(Pointer(PHLad8(HighscoreFormPtr)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(HighscoreFormPtr)^.Items[4])^.ClearSelection(Pointer(PHLad8(HighscoreFormPtr)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(HighscoreFormPtr)^.Items[5])^.ClearSelection(Pointer(PHLad8(HighscoreFormPtr)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(HighscoreFormPtr)^.Items[6])^.ClearSelection(Pointer(PHLad8(HighscoreFormPtr)^.L17C));
   G6EE8 := 2;
-  RedrawHighScoreRows(@PByte8(G6EE0)^);
+  RedrawHighScoreRows(@PByte8(HighscoreFormPtr)^);
 end;
 
 { ADDRESS: MAIN 0x000820c2 }
 procedure THighScoreCategory3Toggle.Activate;
 begin
-  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[0])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
-  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[1])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
-  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[3])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
-  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[4])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
-  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[5])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
-  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[6])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(HighscoreFormPtr)^.Items[0])^.ClearSelection(Pointer(PHLad8(HighscoreFormPtr)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(HighscoreFormPtr)^.Items[1])^.ClearSelection(Pointer(PHLad8(HighscoreFormPtr)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(HighscoreFormPtr)^.Items[3])^.ClearSelection(Pointer(PHLad8(HighscoreFormPtr)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(HighscoreFormPtr)^.Items[4])^.ClearSelection(Pointer(PHLad8(HighscoreFormPtr)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(HighscoreFormPtr)^.Items[5])^.ClearSelection(Pointer(PHLad8(HighscoreFormPtr)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(HighscoreFormPtr)^.Items[6])^.ClearSelection(Pointer(PHLad8(HighscoreFormPtr)^.L17C));
   G6EE8 := 3;
-  RedrawHighScoreRows(@PByte8(G6EE0)^);
+  RedrawHighScoreRows(@PByte8(HighscoreFormPtr)^);
 end;
 
 { ADDRESS: MAIN 0x00082187 }
 procedure THighScoreCategory4Toggle.Activate;
 begin
-  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[0])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
-  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[1])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
-  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[2])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
-  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[4])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
-  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[5])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
-  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[6])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(HighscoreFormPtr)^.Items[0])^.ClearSelection(Pointer(PHLad8(HighscoreFormPtr)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(HighscoreFormPtr)^.Items[1])^.ClearSelection(Pointer(PHLad8(HighscoreFormPtr)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(HighscoreFormPtr)^.Items[2])^.ClearSelection(Pointer(PHLad8(HighscoreFormPtr)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(HighscoreFormPtr)^.Items[4])^.ClearSelection(Pointer(PHLad8(HighscoreFormPtr)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(HighscoreFormPtr)^.Items[5])^.ClearSelection(Pointer(PHLad8(HighscoreFormPtr)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(HighscoreFormPtr)^.Items[6])^.ClearSelection(Pointer(PHLad8(HighscoreFormPtr)^.L17C));
   G6EE8 := 4;
-  RedrawHighScoreRows(@PByte8(G6EE0)^);
+  RedrawHighScoreRows(@PByte8(HighscoreFormPtr)^);
 end;
 
 { ADDRESS: MAIN 0x0008224c }
 procedure THighScoreCategory5Toggle.Activate;
 begin
-  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[0])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
-  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[1])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
-  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[2])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
-  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[3])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
-  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[5])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
-  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[6])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(HighscoreFormPtr)^.Items[0])^.ClearSelection(Pointer(PHLad8(HighscoreFormPtr)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(HighscoreFormPtr)^.Items[1])^.ClearSelection(Pointer(PHLad8(HighscoreFormPtr)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(HighscoreFormPtr)^.Items[2])^.ClearSelection(Pointer(PHLad8(HighscoreFormPtr)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(HighscoreFormPtr)^.Items[3])^.ClearSelection(Pointer(PHLad8(HighscoreFormPtr)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(HighscoreFormPtr)^.Items[5])^.ClearSelection(Pointer(PHLad8(HighscoreFormPtr)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(HighscoreFormPtr)^.Items[6])^.ClearSelection(Pointer(PHLad8(HighscoreFormPtr)^.L17C));
   G6EE8 := 5;
-  RedrawHighScoreRows(@PByte8(G6EE0)^);
+  RedrawHighScoreRows(@PByte8(HighscoreFormPtr)^);
 end;
 
 { ADDRESS: MAIN 0x00082311 }
 procedure THighScoreCategory6Toggle.Activate;
 begin
-  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[0])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
-  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[1])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
-  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[2])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
-  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[3])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
-  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[4])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
-  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[6])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(HighscoreFormPtr)^.Items[0])^.ClearSelection(Pointer(PHLad8(HighscoreFormPtr)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(HighscoreFormPtr)^.Items[1])^.ClearSelection(Pointer(PHLad8(HighscoreFormPtr)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(HighscoreFormPtr)^.Items[2])^.ClearSelection(Pointer(PHLad8(HighscoreFormPtr)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(HighscoreFormPtr)^.Items[3])^.ClearSelection(Pointer(PHLad8(HighscoreFormPtr)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(HighscoreFormPtr)^.Items[4])^.ClearSelection(Pointer(PHLad8(HighscoreFormPtr)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(HighscoreFormPtr)^.Items[6])^.ClearSelection(Pointer(PHLad8(HighscoreFormPtr)^.L17C));
   G6EE8 := 6;
-  RedrawHighScoreRows(@PByte8(G6EE0)^);
+  RedrawHighScoreRows(@PByte8(HighscoreFormPtr)^);
 end;
 
 { ADDRESS: MAIN 0x000823d6 }
 procedure THighScoreCategory0Toggle.Activate;
 begin
-  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[0])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
-  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[1])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
-  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[2])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
-  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[3])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
-  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[4])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
-  SEG24.PBitmapToggle(@PHLad8(G6EE0)^.Items[5])^.ClearSelection(Pointer(PHLad8(G6EE0)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(HighscoreFormPtr)^.Items[0])^.ClearSelection(Pointer(PHLad8(HighscoreFormPtr)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(HighscoreFormPtr)^.Items[1])^.ClearSelection(Pointer(PHLad8(HighscoreFormPtr)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(HighscoreFormPtr)^.Items[2])^.ClearSelection(Pointer(PHLad8(HighscoreFormPtr)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(HighscoreFormPtr)^.Items[3])^.ClearSelection(Pointer(PHLad8(HighscoreFormPtr)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(HighscoreFormPtr)^.Items[4])^.ClearSelection(Pointer(PHLad8(HighscoreFormPtr)^.L17C));
+  SEG24.PBitmapToggle(@PHLad8(HighscoreFormPtr)^.Items[5])^.ClearSelection(Pointer(PHLad8(HighscoreFormPtr)^.L17C));
   G6EE8 := 0;
-  RedrawHighScoreRows(@PByte8(G6EE0)^);
+  RedrawHighScoreRows(@PByte8(HighscoreFormPtr)^);
 end;
 
 { ADDRESS: MAIN 0x000824a8 }
@@ -314,7 +314,7 @@ begin
  GFX.DrawBitmapText(POuter8(@P)^.F17C,11,512,32,128,0,1,PFileRows8(PPointer8(@MAP.Pad1751[0])^)^[15]);
  RedrawHighScoreRows(@POuter8(@P)^);
  TImage(POuter8(@P)^.F17C).Refresh;
- TForm(MAP.G6EE0).Show;
+ TForm(MAP.HighscoreFormPtr).Show;
  TForm(@P).Enabled:=True;
  P.BC8C:=0;
 end;

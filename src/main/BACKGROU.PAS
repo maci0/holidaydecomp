@@ -79,18 +79,18 @@ uses STATEIO, DUMMY, DATEN, BAUMENU, SCHIRM, ENDE, AUKTION, SABOTAGE, GFX, INFOB
 { ADDRESS: MAIN 0x000021a0 }
 procedure Proc0_21A0;
 begin
-  Proc3_26B9($6F, P6516^);
-  Proc3_26B9($71, P6516^);
-  Proc3_26B9($79, P6516^);
-  Proc3_26B9($7E, P6516^);
-  Proc3_26B9($25, P6516^);
-  Proc3_26B9($3C, P6516^);
-  Proc3_26B9($1E, P6516^);
-  Proc3_26B9($1D, P6516^);
-  Proc3_26B9($7D, P6516^);
-  Proc3_26B9($23, P6516^);
-  Proc3_26B9($6C, P6516^);
-  Proc3_26B9($6E, P6516^);
+  Proc3_26B9($6F, BuildMenuFormPtr^);
+  Proc3_26B9($71, BuildMenuFormPtr^);
+  Proc3_26B9($79, BuildMenuFormPtr^);
+  Proc3_26B9($7E, BuildMenuFormPtr^);
+  Proc3_26B9($25, BuildMenuFormPtr^);
+  Proc3_26B9($3C, BuildMenuFormPtr^);
+  Proc3_26B9($1E, BuildMenuFormPtr^);
+  Proc3_26B9($1D, BuildMenuFormPtr^);
+  Proc3_26B9($7D, BuildMenuFormPtr^);
+  Proc3_26B9($23, BuildMenuFormPtr^);
+  Proc3_26B9($6C, BuildMenuFormPtr^);
+  Proc3_26B9($6E, BuildMenuFormPtr^);
 end;
 {$F+}
 
@@ -290,7 +290,7 @@ begin
    SOUND.DeactivateWaveMixer;
    backgroundimage.Enabled:=True;
    FilmPanel.Enabled:=True;
-   TForm(MAP.G6624).SetFocus;
+   TForm(MAP.DummyFormPtr).SetFocus;
    FilmMediaPlayer.FileName:=PPath2(@MAP.Pad4F9C[$8E])^+'titel.avi';
    FilmMediaPlayer.Open;
    if FilmMediaPlayer.Error=0 then FilmMediaPlayer.Play
@@ -360,7 +360,7 @@ begin
   end;
   1225:;
   1500:begin
-   SCHIRM.InitializeMainWindowControls(SCHIRM.TState4(MAP.P6532^));
+   SCHIRM.InitializeMainWindowControls(SCHIRM.TState4(MAP.MainScreenFormPtr^));
    Timer1.Enabled:=False;
    if UnrecoveredState[0]<>0 then
    begin
@@ -409,7 +409,7 @@ begin
     end;
     PLong2(@MAP.Pad64C2[$10])^:=6;
     PLong2(@MAP.Pad6F30)^:=PLong2(@MAP.Pad64C2[$14])^;
-    SEG15.Proc15_0466(PLong2(@MAP.Pad64C2[$14])^,1);
+    SEG15.SetActorLoanBalance(PLong2(@MAP.Pad64C2[$14])^,1);
     case ShortInt(DATEN.D0054[$1A])of
      1:begin
       DATEN.D1478[0]:=1;
@@ -442,7 +442,7 @@ begin
     DATEN.D1478[1]:=DATEN.D1478[0]+1;
     for I:=1 to DATEN.D1478[1] do PPlayerFlags2(MAP.G6F24)^.Disabled[I]:=0;
     for I:=DATEN.D1478[1]+1 to 8 do PPlayerFlags2(MAP.G6F24)^.Disabled[I]:=1;
-    GELDMENU.ClearFinanceAccountValues(@GELDMENU.PFinanceWindowStateView(MAP.G6F04)^);
+    GELDMENU.ClearFinanceAccountValues(@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
     DATEN.D0054[$12]:=1;
     DATEN.D0054[$7]:=1;
     BAUEN.InitializeActorBuildSeeds;
@@ -451,7 +451,7 @@ begin
    WASNUN.Proc8_376E(100,@DATMENU.TRec8(MAP.G71F2[15]^));
    WASNUN.Proc8_390F(@DATMENU.TRec8(MAP.G71F2[15]^));
    TObject(MAP.G71F2[15]).Free;
-   SCHIRM.Proc4_283B(@SCHIRM.TState4(MAP.P6532^));
+   SCHIRM.Proc4_283B(@SCHIRM.TState4(MAP.MainScreenFormPtr^));
   end;
  end;
 end;

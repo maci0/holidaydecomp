@@ -305,12 +305,12 @@ begin
   case A0 of
     0:
       case PRules7(G7372)^[A1.Kind].Group of
-        0, 1, 2: Text := PNames7(G736A)^[A1.Kind] + '   ' + IntToStr(A1.Building^.Age) + '_*';
-      else Text := PNames7(G736A)^[A1.Kind];
+        0, 1, 2: Text := PNames7(BuildingLongNamesPtr)^[A1.Kind] + '   ' + IntToStr(A1.Building^.Age) + '_*';
+      else Text := PNames7(BuildingLongNamesPtr)^[A1.Kind];
       end;
     1:
       if A1.Kind = 31 then
-        Text := PNames7(G736A)^[A1.Special^.Kind]
+        Text := PNames7(BuildingLongNamesPtr)^[A1.Special^.Kind]
       else
         case A1.TerrainGroup of
           2: if A1.Terrain = 0 then Text := A1.Labels^[0] else Text := A1.Labels^[1];
@@ -324,7 +324,7 @@ begin
           59..94: Text := A1.Labels^[9];
         end;
     2: ;
-    3: Text := POwnerNames7(@DATEN.Buf0902)^ [G5514^[PInfoPoint7(@A1.PackedMapPoint)^.Lo,
+    3: Text := POwnerNames7(@DATEN.Buf0902)^ [TileOwnerIdMap^[PInfoPoint7(@A1.PackedMapPoint)^.Lo,
       PInfoPoint7(@A1.PackedMapPoint)^.Hi]];
     4: Text := GFX.FormatScaledInteger(A1.Money);
     5: Text := GFX.FormatScaledInteger(PCosts7(G736E)^[A1.Kind].Price);
@@ -769,8 +769,8 @@ begin
     end
     else
     begin
-      View.Kind := MapTileMid^[View.X, View.Y];
-      View.Tile := MapTileA^[View.X, View.Y];
+      View.Kind := StructureTileKindMap^[View.X, View.Y];
+      View.Tile := TerrainBaseKindMap^[View.X, View.Y];
       View.Owner := GetMaxCellHeight(View.X, View.Y);
       if View.Kind in Set1378 then
       begin
@@ -786,7 +786,7 @@ begin
         View.Mode := PModeBytes7(@SCHIRM.Data1600[$17D])^[PInfoBoxKindRules(G7372)^[View.Kind].ClassId];
         if View.Kind <> $1F then
         begin
-          Proc15_17A0(View.Y, View.X, View.DetailKind,
+          QueryClassifiedNodeValues(View.Y, View.X, View.DetailKind,
             View.Total, View.Value, SmallInt(View.Count), View.DetailState, View.DetailExtra);
           View.ClassNode := FindClassifiedNodeAtPoint(View.Y, View.X);
         end
@@ -834,7 +834,7 @@ begin
   begin
     if IsValidPackedMapPoint(MAP.PLong22(@View.X)^) then
     begin
-      if (G5514^[View.X, View.Y] <= 1) and (MapTileA^[View.X, View.Y] <> 2) then
+      if (TileOwnerIdMap^[View.X, View.Y] <= 1) and (TerrainBaseKindMap^[View.X, View.Y] <> 2) then
       begin
         for J := 0 to 7 do
           if PButtons7(PPointer7(@MAP.Pad65E8[12])^)^[View.Mode, J] <> 0 then
@@ -889,14 +889,14 @@ begin
   end
   else
   begin
-    if A0 + $14 + A3.StoredWidth < TForm(P6532).ClientWidth then
-      TForm(@A3).Left := A0 + $A + TForm(P6532).Left
+    if A0 + $14 + A3.StoredWidth < TForm(MainScreenFormPtr).ClientWidth then
+      TForm(@A3).Left := A0 + $A + TForm(MainScreenFormPtr).Left
     else
-      TForm(@A3).Left := A0 - $A - A3.StoredWidth + TForm(P6532).Left;
-    if A1 + $14 + A3.StoredHeight < TForm(P6532).ClientHeight then
-      TForm(@A3).Top := A1 + $A + TForm(P6532).Top
+      TForm(@A3).Left := A0 - $A - A3.StoredWidth + TForm(MainScreenFormPtr).Left;
+    if A1 + $14 + A3.StoredHeight < TForm(MainScreenFormPtr).ClientHeight then
+      TForm(@A3).Top := A1 + $A + TForm(MainScreenFormPtr).Top
     else
-      TForm(@A3).Top := A1 - $A - A3.StoredHeight + TForm(P6532).Top;
+      TForm(@A3).Top := A1 - $A - A3.StoredHeight + TForm(MainScreenFormPtr).Top;
   end;
   TForm(@A3).BringToFront;
   TForm(@A3).Height := A3.StoredHeight;
@@ -927,7 +927,7 @@ begin
   PObject7(A0)^.InfoBoxActive := 0;
   if MAP.Pad645A[$5E] <> 0 then
     RestoreWindowEnabledStates;
-  TForm(P6532).BringToFront;
+  TForm(MainScreenFormPtr).BringToFront;
 end;
 
 { ADDRESS: MAIN 0x00071f69 }
@@ -1177,9 +1177,9 @@ type
 var
   RawShift: Byte absolute Shift;
 begin
-  if MONITOR.TFernseher(MAP.G6628).Visible then
+  if MONITOR.TFernseher(MAP.MonitorFormPtr).Visible then
   begin
-    MONITOR.TFernseher(MAP.G6628).FormKeyDown(Sender, Key, Shift);
+    MONITOR.TFernseher(MAP.MonitorFormPtr).FormKeyDown(Sender, Key, Shift);
   end
   else if (RawShift = 0) or (RawShift = 1) then
   begin

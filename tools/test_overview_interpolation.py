@@ -82,7 +82,7 @@ class OverviewInterpolationTest(unittest.TestCase):
                                       + "\n" + draw_decl + "\nbegin end;\nend.\n")
         map_source = (ROOT / "src/main/MAP.PAS").read_text()
         globals_ = [next(line for line in map_source.splitlines() if line.startswith("  " + name + ":"))
-                    for name in ("W54FC", "W54FE", "Pad734E", "P6532", "G723A", "Pad5FE4")]
+                    for name in ("W54FC", "W54FE", "Pad734E", "MainScreenFormPtr", "OverviewMapFormPtr", "Pad5FE4")]
         start = map_source.index("  TileAnchorA:")
         end = map_source.index("\n", map_source.index("  Pad54DC:", start))
         globals_.append(map_source[start:end])
@@ -103,7 +103,7 @@ class OverviewInterpolationTest(unittest.TestCase):
                            "Proc23_1F52(0,ProbeObj);\nProbeForm.NSScrollbildMouseMove(nil,[],0,0);\n"
                            "ProbeForm.UeberschriftbildMouseMove(nil,[],0,0);\nProc23_26A8(0,ProbeObj);\n"
                            "Proc23_25CB(ProbeObj);\nProbeForm.MenubildMouseMove(nil,[],0,0);\n"
-                           "Proc23_3EEE(ProbeObj);\nProbeForm.NSScrollBildMouseUp(nil,mbLeft,[],0,0);\nProbeForm.FormKeyDown(nil,Key,[]);\nProbeForm.UmschaltbildMouseDown(nil,mbLeft,[],0,0);\nProbeForm.UmschaltbildMouseUp(nil,mbLeft,[],0,0);\nProc23_303E(16,ProbeObj);\nProc23_3363(nil,0,ProbeObj);\nProc23_4B29(ProbeObj);\nProc23_346A(ProbeObj.F180,0,ProbeObj.F1D2,ProbeObj);\nProc23_257F(-4,123,7,ProbeObj);\nProc23_3553(ProbeObj);\nif Proc23_02E9(0,0,1,ProbeObj)<>0 then ProbeObj.F19A:=1;\nProbeForm.MenubildMouseUp(nil,mbLeft,[],0,0);\nProbeForm.UeberschriftbildMouseDown(nil,mbLeft,[],0,0);\nProbeForm.NSScrollBildMouseDown(nil,mbLeft,[],0,0);\nInspectOwners(MAP.TileAnchorA,MAP.ShutdownObjects[1],MAP.G723A,MAP.W54FC,MAP.Pad5FE4,MAP.Pad5FE4[$3E],MAP.Pad5FE4[$42]);\nend.\n")
+                           "Proc23_3EEE(ProbeObj);\nProbeForm.NSScrollBildMouseUp(nil,mbLeft,[],0,0);\nProbeForm.FormKeyDown(nil,Key,[]);\nProbeForm.UmschaltbildMouseDown(nil,mbLeft,[],0,0);\nProbeForm.UmschaltbildMouseUp(nil,mbLeft,[],0,0);\nProc23_303E(16,ProbeObj);\nProc23_3363(nil,0,ProbeObj);\nProc23_4B29(ProbeObj);\nProc23_346A(ProbeObj.F180,0,ProbeObj.F1D2,ProbeObj);\nProc23_257F(-4,123,7,ProbeObj);\nProc23_3553(ProbeObj);\nif Proc23_02E9(0,0,1,ProbeObj)<>0 then ProbeObj.F19A:=1;\nProbeForm.MenubildMouseUp(nil,mbLeft,[],0,0);\nProbeForm.UeberschriftbildMouseDown(nil,mbLeft,[],0,0);\nProbeForm.NSScrollBildMouseDown(nil,mbLeft,[],0,0);\nInspectOwners(MAP.TileAnchorA,MAP.ShutdownObjects[1],MAP.OverviewMapFormPtr,\nMAP.W54FC,MAP.Pad5FE4,MAP.Pad5FE4[$3E],MAP.Pad5FE4[$42]);\nend.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=COMPILER_TIMEOUT, extra_args=("-$S-",))
         image = decompile.Image(result.exe_path)
         built = image.segments[0]

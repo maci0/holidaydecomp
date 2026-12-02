@@ -66,7 +66,7 @@ type
   PCheck7 = ^TListSelectionView;
 begin
   if HasValidListSelection(PCheck7(@Self)^) then
-    QueueSelectedMapLoad(PObs7(G6ED0)^);
+    QueueSelectedMapLoad(PObs7(LoadGameFormPtr)^);
 end;
 
 { ADDRESS: MAIN 0x000736a2 }
@@ -81,36 +81,36 @@ end;
 { ADDRESS: MAIN 0x000736d5 }
 procedure TLoaderUpButton.Activate;
 begin
-  with TLadenForm(G6ED0).Selector do
+  with TLadenForm(LoadGameFormPtr).Selector do
   begin
     if CanScrollBackward then
     begin
       Dec(FirstVisibleIndex);
-      Draw(Pointer(TLadenForm(G6ED0).Bild));
+      Draw(Pointer(TLadenForm(LoadGameFormPtr).Bild));
     end;
     if not CanScrollBackward then
-      Self.Disable(Pointer(TLadenForm(G6ED0).Bild), TLadenForm(G6ED0).BackgroundBitmap);
+      Self.Disable(Pointer(TLadenForm(LoadGameFormPtr).Bild), TLadenForm(LoadGameFormPtr).BackgroundBitmap);
     if CanScrollForward then
-      SEG24.PBitmapControlCallView(@TLadenForm(G6ED0).DownButton)^.Enable(
-        Pointer(TLadenForm(G6ED0).Bild));
+      SEG24.PBitmapControlCallView(@TLadenForm(LoadGameFormPtr).DownButton)^.Enable(
+        Pointer(TLadenForm(LoadGameFormPtr).Bild));
   end;
 end;
 
 { ADDRESS: MAIN 0x00073776 }
 procedure TLoaderDownButton.Activate;
 begin
-  with TLadenForm(G6ED0).Selector do
+  with TLadenForm(LoadGameFormPtr).Selector do
   begin
     if CanScrollForward then
     begin
       Inc(FirstVisibleIndex);
-      Draw(Pointer(TLadenForm(G6ED0).Bild));
+      Draw(Pointer(TLadenForm(LoadGameFormPtr).Bild));
     end;
     if not CanScrollForward then
-      Self.Disable(Pointer(TLadenForm(G6ED0).Bild), TLadenForm(G6ED0).BackgroundBitmap);
+      Self.Disable(Pointer(TLadenForm(LoadGameFormPtr).Bild), TLadenForm(LoadGameFormPtr).BackgroundBitmap);
     if CanScrollBackward then
-      SEG24.PBitmapControlCallView(@TLadenForm(G6ED0).UpButton)^.Enable(
-        Pointer(TLadenForm(G6ED0).Bild));
+      SEG24.PBitmapControlCallView(@TLadenForm(LoadGameFormPtr).UpButton)^.Enable(
+        Pointer(TLadenForm(LoadGameFormPtr).Bild));
   end;
 end;
 
@@ -120,7 +120,7 @@ type
   PControl7 = ^TControl;
 begin
   PControl7(@MAP.Pad66CA)^.Enabled := True;
-  CloseMapLoader(PObs7(G6ED0)^);
+  CloseMapLoader(PObs7(LoadGameFormPtr)^);
 end;
 
 { ADDRESS: MAIN 0x00073836 }
@@ -128,8 +128,8 @@ procedure TLoaderLoadButton.Activate;
 type
   PCheck7 = ^TListSelectionView;
 begin
-  if HasValidListSelection(PCheck7(@PObs7(G6ED0)^.Sub180)^) then
-    QueueSelectedMapLoad(PObs7(G6ED0)^);
+  if HasValidListSelection(PCheck7(@PObs7(LoadGameFormPtr)^.Sub180)^) then
+    QueueSelectedMapLoad(PObs7(LoadGameFormPtr)^);
 end;
 
 {$F-}
@@ -246,11 +246,11 @@ type
 begin
   DATEN.SelectedMapFileName := State.Sub180.Names^[State.Sub180.W1B] + '.map';
   TForm(PPointer7(@MAP.Pad66CA[0])^).Hide;
-  PLoadTimer7(P6456)^.Timer.Tag := 1000;
-  MAP.PTRec6456(P6456)^.B190 := 1;
-  MAP.PTRec6456(P6456)^.B191 := 0;
-  PLoadTimer7(P6456)^.Timer.Interval := 1;
-  PLoadTimer7(P6456)^.Timer.Enabled := True;
+  PLoadTimer7(BackgroundFormPtr)^.Timer.Tag := 1000;
+  MAP.PTRec6456(BackgroundFormPtr)^.B190 := 1;
+  MAP.PTRec6456(BackgroundFormPtr)^.B191 := 0;
+  PLoadTimer7(BackgroundFormPtr)^.Timer.Interval := 1;
+  PLoadTimer7(BackgroundFormPtr)^.Timer.Enabled := True;
   CloseMapLoader(State);
 end;
 

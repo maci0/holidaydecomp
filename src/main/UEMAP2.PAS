@@ -490,7 +490,7 @@ end;
 { ADDRESS: MAIN 0x0017045f }
 function Proc23_045F;
 begin
-  if (MapTileA^[A0, A1] = 1) and (MapTileMid^[A0, A1] in Set1358) then
+  if (TerrainBaseKindMap^[A0, A1] = 1) and (StructureTileKindMap^[A0, A1] in Set1358) then
     Proc23_045F := $32
   else
     Proc23_045F := $30;
@@ -501,28 +501,28 @@ function Proc23_04B1;
 var
   Bytes73: array[-3..8] of Byte absolute Pair0070;
 begin
-  if ((MapTileA^[A0, A1] >= $0A) and (MapTileA^[A0, A1] <= $3A)) or
-     ((MapTileA^[A0, A1] >= $5F) and (MapTileA^[A0, A1] <= $64)) then
+  if ((TerrainBaseKindMap^[A0, A1] >= $0A) and (TerrainBaseKindMap^[A0, A1] <= $3A)) or
+     ((TerrainBaseKindMap^[A0, A1] >= $5F) and (TerrainBaseKindMap^[A0, A1] <= $64)) then
     Proc23_04B1 := $18
-  else if (MapTileA^[A0, A1] > $3A) and (MapTileA^[A0, A1] <= $5E) then
+  else if (TerrainBaseKindMap^[A0, A1] > $3A) and (TerrainBaseKindMap^[A0, A1] <= $5E) then
     Proc23_04B1 := $1A
-  else if not (MapTileMid^[A0, A1] in Set1358) then
-    Proc23_04B1 := (Bytes73[G5514^[A0, A1]] - 1) * 2
+  else if not (StructureTileKindMap^[A0, A1] in Set1358) then
+    Proc23_04B1 := (Bytes73[TileOwnerIdMap^[A0, A1]] - 1) * 2
   else
-    if MapTileA^[A0, A1] = 1 then
-      Proc23_04B1 := MinInt32((Integer(Map0^[A0, A1]) - 3) * 2, $24)
+    if TerrainBaseKindMap^[A0, A1] = 1 then
+      Proc23_04B1 := MinInt32((Integer(TerrainHeightMap^[A0, A1]) - 3) * 2, $24)
     else
-      Proc23_04B1 := Map0^[A0, A1] * 2 + $1A;
+      Proc23_04B1 := TerrainHeightMap^[A0, A1] * 2 + $1A;
 end;
 
 { ADDRESS: MAIN 0x001705f8 }
 function Proc23_05F8;
 begin
-  if MapTileMid^[A0, A1] in Set1358 then
+  if StructureTileKindMap^[A0, A1] in Set1358 then
   begin
-    if MapTileA^[A0, A1] = 1 then
+    if TerrainBaseKindMap^[A0, A1] = 1 then
       Proc23_05F8 := $36
-    else if (MapTileA^[A0, A1] = 0) or (MapTileA^[A0, A1] = 4) then
+    else if (TerrainBaseKindMap^[A0, A1] = 0) or (TerrainBaseKindMap^[A0, A1] = 4) then
       Proc23_05F8 := $34
     else
       Proc23_05F8 := $30;
@@ -536,22 +536,22 @@ function Proc23_0684;
 var
   Bytes73: array[-3..8] of Byte absolute Pair0070;
 begin
-  if ((MapTileA^[A0, A1] >= $0A) and (MapTileA^[A0, A1] <= $3A)) or
-     ((MapTileA^[A0, A1] >= $5F) and (MapTileA^[A0, A1] <= $64)) then
+  if ((TerrainBaseKindMap^[A0, A1] >= $0A) and (TerrainBaseKindMap^[A0, A1] <= $3A)) or
+     ((TerrainBaseKindMap^[A0, A1] >= $5F) and (TerrainBaseKindMap^[A0, A1] <= $64)) then
     Proc23_0684 := $18
-  else if (MapTileA^[A0, A1] > $3A) and (MapTileA^[A0, A1] <= $5E) then
+  else if (TerrainBaseKindMap^[A0, A1] > $3A) and (TerrainBaseKindMap^[A0, A1] <= $5E) then
     Proc23_0684 := $1A
-  else if not (MapTileMid^[A0, A1] in Set1358) then
-    Proc23_0684 := (Bytes73[G5514^[A0, A1]] - 1) * 2
+  else if not (StructureTileKindMap^[A0, A1] in Set1358) then
+    Proc23_0684 := (Bytes73[TileOwnerIdMap^[A0, A1]] - 1) * 2
   else
-    Proc23_0684 := MapTileC^[A0, A1] * 2;
+    Proc23_0684 := TerrainSlopeKindMap^[A0, A1] * 2;
 end;
 
 { ADDRESS: MAIN 0x00170786 }
 function Proc23_0786;
 begin
-  if (MapTileA^[A0, A1] = 1) or
-     ((MapTileA^[A0, A1] >= $19) and (MapTileA^[A0, A1] <= $27)) then
+  if (TerrainBaseKindMap^[A0, A1] = 1) or
+     ((TerrainBaseKindMap^[A0, A1] >= $19) and (TerrainBaseKindMap^[A0, A1] <= $27)) then
     Proc23_0786 := $32
   else
     Proc23_0786 := $30;
@@ -560,22 +560,22 @@ end;
 { ADDRESS: MAIN 0x001707df }
 function Proc23_07DF;
 begin
-  if (MapTileA^[A0, A1] >= $37) and (MapTileA^[A0, A1] <= $5E) then
+  if (TerrainBaseKindMap^[A0, A1] >= $37) and (TerrainBaseKindMap^[A0, A1] <= $5E) then
     Proc23_07DF := $1A
-  else if (MapTileA^[A0, A1] = 1) or
-          ((MapTileA^[A0, A1] >= $19) and (MapTileA^[A0, A1] <= $27)) then
-    Proc23_07DF := MinInt32((Integer(Map0^[A0, A1]) - 3) * 2, $24)
+  else if (TerrainBaseKindMap^[A0, A1] = 1) or
+          ((TerrainBaseKindMap^[A0, A1] >= $19) and (TerrainBaseKindMap^[A0, A1] <= $27)) then
+    Proc23_07DF := MinInt32((Integer(TerrainHeightMap^[A0, A1]) - 3) * 2, $24)
   else
-    Proc23_07DF := Map0^[A0, A1] * 2 + $1A;
+    Proc23_07DF := TerrainHeightMap^[A0, A1] * 2 + $1A;
 end;
 
 { ADDRESS: MAIN 0x001708a8 }
 function Proc23_08A8;
 begin
-  if (MapTileA^[A0, A1] >= $37) and (MapTileA^[A0, A1] <= $5E) then
+  if (TerrainBaseKindMap^[A0, A1] >= $37) and (TerrainBaseKindMap^[A0, A1] <= $5E) then
     Proc23_08A8 := $30
-  else if (MapTileA^[A0, A1] = 1) or
-          ((MapTileA^[A0, A1] >= $19) and (MapTileA^[A0, A1] <= $27)) then
+  else if (TerrainBaseKindMap^[A0, A1] = 1) or
+          ((TerrainBaseKindMap^[A0, A1] >= $19) and (TerrainBaseKindMap^[A0, A1] <= $27)) then
     Proc23_08A8 := $36
   else
     Proc23_08A8 := $34;
@@ -584,18 +584,18 @@ end;
 { ADDRESS: MAIN 0x00170934 }
 function Proc23_0934;
 begin
-  if (MapTileA^[A0, A1] >= $37) and (MapTileA^[A0, A1] <= $5E) then
+  if (TerrainBaseKindMap^[A0, A1] >= $37) and (TerrainBaseKindMap^[A0, A1] <= $5E) then
     Proc23_0934 := $1A
   else
-    Proc23_0934 := MapTileC^[A0, A1] * 2;
+    Proc23_0934 := TerrainSlopeKindMap^[A0, A1] * 2;
 end;
 
 { ADDRESS: MAIN 0x0017098c }
 function Proc23_098C;
 begin
-  if not (MapTileMid^[A0, A1] in Set1378) then
+  if not (StructureTileKindMap^[A0, A1] in Set1378) then
     Proc23_098C := $38
-  else if (MapTileA^[A0, A1] = 1) and (MapTileMid^[A0, A1] in Set1358) then
+  else if (TerrainBaseKindMap^[A0, A1] = 1) and (StructureTileKindMap^[A0, A1] in Set1358) then
     Proc23_098C := $32
   else
     Proc23_098C := $30;
@@ -604,35 +604,35 @@ end;
 { ADDRESS: MAIN 0x00170a0a }
 function Proc23_0A0A(A0, A1: Word): Word;
 begin
-  if ((MapTileA^[A0, A1] >= $0A) and (MapTileA^[A0, A1] <= $3A)) or
-     ((MapTileA^[A0, A1] >= $5F) and (MapTileA^[A0, A1] <= $64)) then
+  if ((TerrainBaseKindMap^[A0, A1] >= $0A) and (TerrainBaseKindMap^[A0, A1] <= $3A)) or
+     ((TerrainBaseKindMap^[A0, A1] >= $5F) and (TerrainBaseKindMap^[A0, A1] <= $64)) then
   begin
     Proc23_0A0A := $18;
     Exit;
   end;
-  if (MapTileA^[A0, A1] > $3A) and (MapTileA^[A0, A1] <= $5E) then
+  if (TerrainBaseKindMap^[A0, A1] > $3A) and (TerrainBaseKindMap^[A0, A1] <= $5E) then
   begin
     Proc23_0A0A := $1A;
     Exit;
   end;
-  if not (MapTileMid^[A0, A1] in Set1358) then
-  Proc23_0A0A := (PArr7372N(G7372)^[MapTileMid^[A0, A1]].W0A shl 1) + 2
-  else if MapTileA^[A0, A1] = 1 then
-    Proc23_0A0A := MinInt32((Map0^[A0, A1] - 3) * 2, $24)
+  if not (StructureTileKindMap^[A0, A1] in Set1358) then
+  Proc23_0A0A := (PArr7372N(G7372)^[StructureTileKindMap^[A0, A1]].W0A shl 1) + 2
+  else if TerrainBaseKindMap^[A0, A1] = 1 then
+    Proc23_0A0A := MinInt32((TerrainHeightMap^[A0, A1] - 3) * 2, $24)
   else
-    Proc23_0A0A := Map0^[A0, A1] * 2 + $1A;
+    Proc23_0A0A := TerrainHeightMap^[A0, A1] * 2 + $1A;
 end;
 
 { ADDRESS: MAIN 0x00170b57 }
 function Proc23_0B57;
 begin
-  if not (MapTileMid^[A0, A1] in Set1378) then
+  if not (StructureTileKindMap^[A0, A1] in Set1378) then
     Proc23_0B57 := $38
-  else if MapTileMid^[A0, A1] in Set1358 then
+  else if StructureTileKindMap^[A0, A1] in Set1358 then
   begin
-    if MapTileA^[A0, A1] = 1 then
+    if TerrainBaseKindMap^[A0, A1] = 1 then
       Proc23_0B57 := $36
-    else if (MapTileA^[A0, A1] = 0) or (MapTileA^[A0, A1] = 4) then
+    else if (TerrainBaseKindMap^[A0, A1] = 0) or (TerrainBaseKindMap^[A0, A1] = 4) then
       Proc23_0B57 := $34
     else
       Proc23_0B57 := $30;
@@ -644,21 +644,21 @@ end;
 { ADDRESS: MAIN 0x00170c10 }
 function Proc23_0C10(A0, A1: Word): Word;
 begin
-  if ((MapTileA^[A0, A1] >= $0A) and (MapTileA^[A0, A1] <= $3A)) or
-     ((MapTileA^[A0, A1] >= $5F) and (MapTileA^[A0, A1] <= $64)) then
+  if ((TerrainBaseKindMap^[A0, A1] >= $0A) and (TerrainBaseKindMap^[A0, A1] <= $3A)) or
+     ((TerrainBaseKindMap^[A0, A1] >= $5F) and (TerrainBaseKindMap^[A0, A1] <= $64)) then
   begin
     Proc23_0C10 := $18;
     Exit;
   end;
-  if (MapTileA^[A0, A1] > $3A) and (MapTileA^[A0, A1] <= $5E) then
+  if (TerrainBaseKindMap^[A0, A1] > $3A) and (TerrainBaseKindMap^[A0, A1] <= $5E) then
   begin
     Proc23_0C10 := $1A;
     Exit;
   end;
-  if not (MapTileMid^[A0, A1] in Set1358) then
-  Proc23_0C10 := (PArr7372N(G7372)^[MapTileMid^[A0, A1]].W0A shl 1) + 2
+  if not (StructureTileKindMap^[A0, A1] in Set1358) then
+  Proc23_0C10 := (PArr7372N(G7372)^[StructureTileKindMap^[A0, A1]].W0A shl 1) + 2
   else
-    Proc23_0C10 := MapTileC^[A0, A1] * 2;
+    Proc23_0C10 := TerrainSlopeKindMap^[A0, A1] * 2;
 end;
 
 { ADDRESS: MAIN 0x00170d18 }
@@ -682,10 +682,10 @@ end;
 { ADDRESS: MAIN 0x00170d63 }
 function Proc23_0D63;
 begin
-  if MapTileMid^[A0, A1] in Set1378 then
+  if StructureTileKindMap^[A0, A1] in Set1378 then
     Proc23_0D63 := $24
   else
-    Proc23_0D63 := $20 - (Integer(G5518^[A0, A1]) shl 5) div 100;
+    Proc23_0D63 := $20 - (Integer(TileRatingMap^[A0, A1]) shl 5) div 100;
 end;
 
 { ADDRESS: MAIN 0x00170dc2 }
@@ -697,27 +697,27 @@ end;
 { ADDRESS: MAIN 0x00170dd2 }
 function Proc23_0DD2(A0, A1: Word): Word;
 begin
-  if MapTileMid^[A0, A1] = $0C then
+  if StructureTileKindMap^[A0, A1] = $0C then
   begin
     Proc23_0DD2 := $1E;
     Exit;
   end;
-  if not (MapTileMid^[A0, A1] in Set1378) then
+  if not (StructureTileKindMap^[A0, A1] in Set1378) then
   begin
-    if PArr7372N(G7372)^[MapTileMid^[A0, A1]].W0A = 6 then
+    if PArr7372N(G7372)^[StructureTileKindMap^[A0, A1]].W0A = 6 then
       Proc23_0DD2 := $20
     else
       Proc23_0DD2 := $22;
   end
   else
   begin
-    if ((MapTileA^[A0, A1] >= $0A) and (MapTileA^[A0, A1] <= $3A)) or
-       ((MapTileA^[A0, A1] >= $5F) and (MapTileA^[A0, A1] <= $64)) then
+    if ((TerrainBaseKindMap^[A0, A1] >= $0A) and (TerrainBaseKindMap^[A0, A1] <= $3A)) or
+       ((TerrainBaseKindMap^[A0, A1] >= $5F) and (TerrainBaseKindMap^[A0, A1] <= $64)) then
     begin
       Proc23_0DD2 := $22;
       Exit;
     end;
-    if (MapTileA^[A0, A1] >= $37) and (MapTileA^[A0, A1] <= $5E) then
+    if (TerrainBaseKindMap^[A0, A1] >= $37) and (TerrainBaseKindMap^[A0, A1] <= $5E) then
       Proc23_0DD2 := $20
     else
       Proc23_0DD2 := $24;
@@ -763,7 +763,7 @@ begin
     begin
       Proc23_038D(Col, Row, MapY, MapX, DX, DY, Obj);
       if GFX.IsValidPackedMapPoint(MAP.PLong22(@MapY)^) then
-        if MAP.MapTileA^[MapY, MapX] <> 2 then
+        if MAP.TerrainBaseKindMap^[MapY, MapX] <> 2 then
           WinProcs.BitBlt(Dest, Col - DX, Row - DY - 2,
             2, 2, Src, C0(MapY, MapX), C1(MapY, MapX), $00CC0020);
       Col := Col + 2;
@@ -835,13 +835,13 @@ begin
   Dest := TImage(Obj.F18C).Canvas.Handle;
   Src := TBitmap(Obj.F1D6).Canvas.Handle;
   WinProcs.BitBlt(Dest,
-    (PRec6532(P6532)^.W408 * 2 - 1) - Integer(Obj.F1B0) - View.Rows[ShortInt(Pred7c), 6],
-    PRec6532(P6532)^.W40A - Integer(Obj.F1B2) - View.Rows[ShortInt(Pred7c), 7],
+    (PRec6532(MainScreenFormPtr)^.W408 * 2 - 1) - Integer(Obj.F1B0) - View.Rows[ShortInt(Pred7c), 6],
+    PRec6532(MainScreenFormPtr)^.W40A - Integer(Obj.F1B2) - View.Rows[ShortInt(Pred7c), 7],
     View.Rows[ShortInt(Pred7c), 0], View.Rows[ShortInt(Pred7c), 1], Src,
     View.Rows[ShortInt(Pred7c), 2], View.Rows[ShortInt(Pred7c), 3], $008800C6);
   WinProcs.BitBlt(Dest,
-    (PRec6532(P6532)^.W408 * 2 - 1) - Integer(Obj.F1B0) - View.Rows[ShortInt(Pred7c), 6],
-    PRec6532(P6532)^.W40A - Integer(Obj.F1B2) - View.Rows[ShortInt(Pred7c), 7],
+    (PRec6532(MainScreenFormPtr)^.W408 * 2 - 1) - Integer(Obj.F1B0) - View.Rows[ShortInt(Pred7c), 6],
+    PRec6532(MainScreenFormPtr)^.W40A - Integer(Obj.F1B2) - View.Rows[ShortInt(Pred7c), 7],
     View.Rows[ShortInt(Pred7c), 0], View.Rows[ShortInt(Pred7c), 1], Src,
     View.Rows[ShortInt(Pred7c), 4], View.Rows[ShortInt(Pred7c), 5], $00660046);
 end;
@@ -852,8 +852,8 @@ var
   X, Y: Integer;
   View: TGeometry23 absolute UBERMENU.Data3C00;
 begin
-  X := (PRec6532(P6532)^.W408 * 2 - 1) - Integer(Obj.F1B0) - View.Rows[ShortInt(Pred7c), 6];
-  Y := PRec6532(P6532)^.W40A - Integer(Obj.F1B2) - View.Rows[ShortInt(Pred7c), 7];
+  X := (PRec6532(MainScreenFormPtr)^.W408 * 2 - 1) - Integer(Obj.F1B0) - View.Rows[ShortInt(Pred7c), 6];
+  Y := PRec6532(MainScreenFormPtr)^.W40A - Integer(Obj.F1B2) - View.Rows[ShortInt(Pred7c), 7];
   Proc23_16FA(X - 1, Y - 1,
     View.Rows[ShortInt(Pred7c), 0] + X, View.Rows[ShortInt(Pred7c), 1] + Y, Obj);
 end;
@@ -1207,16 +1207,16 @@ end;
 { ADDRESS: MAIN 0x001721c7 }
 procedure Proc23_21C7;
 begin
-  TUebersichtsmap2(G723A).NSScrolltimer.Tag := A0;
-  TUebersichtsmap2(G723A).NSScrolltimer.Enabled := True;
+  TUebersichtsmap2(OverviewMapFormPtr).NSScrolltimer.Tag := A0;
+  TUebersichtsmap2(OverviewMapFormPtr).NSScrolltimer.Enabled := True;
   G0056 := 0;
 end;
 
 { ADDRESS: MAIN 0x001721fa }
 procedure Proc23_21FA;
 begin
-  TUebersichtsmap2(G723A).NSScrolltimer.Tag := 0;
-  TUebersichtsmap2(G723A).NSScrolltimer.Enabled := False;
+  TUebersichtsmap2(OverviewMapFormPtr).NSScrolltimer.Tag := 0;
+  TUebersichtsmap2(OverviewMapFormPtr).NSScrolltimer.Enabled := False;
   G0056 := 1;
 end;
 
@@ -1444,16 +1444,16 @@ end;
 { ADDRESS: MAIN 0x0017293e }
 procedure StartOverviewHorizontalScroll;
 begin
-  TUebersichtsmap2(G723A).WOScrolltimer.Tag := Direction;
-  TUebersichtsmap2(G723A).WOScrolltimer.Enabled := True;
+  TUebersichtsmap2(OverviewMapFormPtr).WOScrolltimer.Tag := Direction;
+  TUebersichtsmap2(OverviewMapFormPtr).WOScrolltimer.Enabled := True;
   G0056 := 0;
 end;
 
 { ADDRESS: MAIN 0x00172971 }
 procedure Proc23_2971;
 begin
-  TUebersichtsmap2(G723A).WOScrolltimer.Tag := 0;
-  TUebersichtsmap2(G723A).WOScrolltimer.Enabled := False;
+  TUebersichtsmap2(OverviewMapFormPtr).WOScrolltimer.Tag := 0;
+  TUebersichtsmap2(OverviewMapFormPtr).WOScrolltimer.Enabled := False;
   G0056 := 1;
 end;
 
@@ -1791,20 +1791,20 @@ begin
     Proc23_1485(POver23(Self)^);
     X := X - Geometry.Rows[DATEN.Pred7c, 8];
     Y := Y - Geometry.Rows[DATEN.Pred7c, 9];
-    PRec6532(MAP.P6532)^.W408 := (X + Integer(POver23(Self)^.F1B0)) div 2;
-    PRec6532(MAP.P6532)^.W40A := Y + Integer(POver23(Self)^.F1B2);
+    PRec6532(MAP.MainScreenFormPtr)^.W408 := (X + Integer(POver23(Self)^.F1B0)) div 2;
+    PRec6532(MAP.MainScreenFormPtr)^.W40A := Y + Integer(POver23(Self)^.F1B2);
     X := Geometry.Rows[DATEN.Pred7c, 8] + X;
     Y := Geometry.Rows[DATEN.Pred7c, 9] + Y;
     Proc23_1349(POver23(Self)^);
     TImage(POver23(Self)^.F18C).Refresh;
-    Proc4_05A7(SCHIRM.TState4(MAP.P6532^));
-    RedrawMainMap(@MAP.P6532^);
+    Proc4_05A7(SCHIRM.TState4(MAP.MainScreenFormPtr^));
+    RedrawMainMap(@MAP.MainScreenFormPtr^);
   end
   else if Shift = [ssRight] then
   begin
-    PAnchor23(Self)^.X := TUebersichtsmap2(MAP.G723A).Left + TImage(POver23(Self)^.F18C).Left +
+    PAnchor23(Self)^.X := TUebersichtsmap2(MAP.OverviewMapFormPtr).Left + TImage(POver23(Self)^.F18C).Left +
       (Integer(State.F20E^[State.F213, 9].W2) - Integer(State.F20E^[State.F213, 9].W0)) div 2;
-    PAnchor23(Self)^.Y := TUebersichtsmap2(MAP.G723A).Top + TImage(POver23(Self)^.F18C).Top +
+    PAnchor23(Self)^.Y := TUebersichtsmap2(MAP.OverviewMapFormPtr).Top + TImage(POver23(Self)^.F18C).Top +
       (Integer(State.F20E^[State.F213, 9].W3) - Integer(State.F20E^[State.F213, 9].W1)) div 2;
     WinProcs.GetCursorPos(Cursor);
     Proc23_1A6E(-PAnchor23(Self)^.X + Cursor.X, -PAnchor23(Self)^.Y + Cursor.Y, POver23(Self)^);
@@ -1827,20 +1827,20 @@ begin
   Proc23_1485(POver23(Self)^);
   X := X - Geometry.Rows[DATEN.Pred7c, 8];
   Y := Y - Geometry.Rows[DATEN.Pred7c, 9];
-  PRec6532(MAP.P6532)^.W408 := (X + Integer(POver23(Self)^.F1B0)) div 2;
-  PRec6532(MAP.P6532)^.W40A := Y + Integer(POver23(Self)^.F1B2);
+  PRec6532(MAP.MainScreenFormPtr)^.W408 := (X + Integer(POver23(Self)^.F1B0)) div 2;
+  PRec6532(MAP.MainScreenFormPtr)^.W40A := Y + Integer(POver23(Self)^.F1B2);
   X := Geometry.Rows[DATEN.Pred7c, 8] + X;
   Y := Geometry.Rows[DATEN.Pred7c, 9] + Y;
   Proc23_1349(POver23(Self)^);
   TImage(POver23(Self)^.F18C).Refresh;
-  Proc4_05A7(SCHIRM.TState4(MAP.P6532^));
-  RedrawMainMap(@MAP.P6532^);
+  Proc4_05A7(SCHIRM.TState4(MAP.MainScreenFormPtr^));
+  RedrawMainMap(@MAP.MainScreenFormPtr^);
 end;
 
 { ADDRESS: MAIN 0x00173aab }
 procedure TUebersichtsmap2.MapBildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  if Button = mbLeft then RedrawMainMap(@MAP.P6532^);
+  if Button = mbLeft then RedrawMainMap(@MAP.MainScreenFormPtr^);
 end;
 
 { ADDRESS: MAIN 0x00173ac3 }
@@ -1879,9 +1879,9 @@ begin
   begin
     State.F19A := 1;
     WinProcs.GetCursorPos(PPoint(@State.Pad1B4)^);
-    PPoint(@State.Pad1B4)^.X := PPoint(@State.Pad1B4)^.X - TUebersichtsmap2(MAP.G723A).Left;
-    PPoint(@State.Pad1B4)^.Y := PPoint(@State.Pad1B4)^.Y - TUebersichtsmap2(MAP.G723A).Top;
-    TUebersichtsmap2(MAP.G723A).ClientHeight := 16;
+    PPoint(@State.Pad1B4)^.X := PPoint(@State.Pad1B4)^.X - TUebersichtsmap2(MAP.OverviewMapFormPtr).Left;
+    PPoint(@State.Pad1B4)^.Y := PPoint(@State.Pad1B4)^.Y - TUebersichtsmap2(MAP.OverviewMapFormPtr).Top;
+    TUebersichtsmap2(MAP.OverviewMapFormPtr).ClientHeight := 16;
     State.Pad212 := Byte(ssDouble in Shift);
   end;
 end;
@@ -1971,7 +1971,7 @@ begin
   PlaySoundEffect($E);
   TUebersichtsmap2(@Obj).Height := 0;
   DATEN.DeactivateModeButton(5);
-  TControl(@MAP.P6532^).BringToFront;
+  TControl(@MAP.MainScreenFormPtr^).BringToFront;
 end;
 
 { ADDRESS: MAIN 0x00173fab }
@@ -1999,8 +1999,9 @@ end;
 { ADDRESS: MAIN 0x00174079 }
 procedure ActivateOverviewWindow(var Window: TOver23);
 begin
-  Window.F1B0 := MaxInt32(MinInt32((PRec6532(P6532)^.W408 + 10) * 2 - Window.F19B div 2, $3EA - Window.F19B), 0);
-  Window.F1B2 := MaxInt32(MinInt32(PRec6532(P6532)^.W40A + $D - Window.F19D div 2, $1F6 - Window.F19D), 0);
+  Window.F1B0 := MaxInt32(MinInt32((PRec6532(MainScreenFormPtr)^.W408 + 10) * 2 - Window.F19B div 2, $3EA -
+    Window.F19B), 0);
+  Window.F1B2 := MaxInt32(MinInt32(PRec6532(MainScreenFormPtr)^.W40A + $D - Window.F19D div 2, $1F6 - Window.F19D), 0);
   Proc23_1E4A(0, $1F6 - Window.F19D, Window.F1B2, Window);
   Proc23_257F(0, $3EA - Window.F19B, Window.F1B0, Window);
   Proc23_303E($A, Window);
@@ -2121,8 +2122,8 @@ begin
   TForm(@A0).Width := A0.F20E^[A0.F213, 0].W2 + 1;
   TForm(@A0).Top := 0;
   TForm(@A0).Left := 0;
-  A0.F1B0 := MaxInt32(MinInt32((PRec6532(P6532)^.W408 + 10) * 2 - A0.F19B div 2, $3EA - A0.F19B), 0);
-  A0.F1B2 := MaxInt32(MinInt32(PRec6532(P6532)^.W40A + $D - A0.F19D div 2, $1F6 - A0.F19D), 0);
+  A0.F1B0 := MaxInt32(MinInt32((PRec6532(MainScreenFormPtr)^.W408 + 10) * 2 - A0.F19B div 2, $3EA - A0.F19B), 0);
+  A0.F1B2 := MaxInt32(MinInt32(PRec6532(MainScreenFormPtr)^.W40A + $D - A0.F19D div 2, $1F6 - A0.F19D), 0);
   Proc23_1E4A(0, $1F6 - A0.F19D, A0.F1B2, A0);
   Proc23_257F(0, $3EA - A0.F19B, A0.F1B0, A0);
   TForm(@A0).Show;
@@ -2180,9 +2181,9 @@ begin
       $26, $68: Proc23_4C59(0, -20);
       $21, $69: Proc23_4C59(20, -20);
       $0D, $1B: Proc23_3F7F(POver23(Self)^);
-      $20: TControl(@MAP.P6532^).BringToFront;
+      $20: TControl(@MAP.MainScreenFormPtr^).BringToFront;
     else
-      SCHIRM.THauptschirm(@MAP.P6532^).FormKeyDown(Sender, Key, Shift);
+      SCHIRM.THauptschirm(@MAP.MainScreenFormPtr^).FormKeyDown(Sender, Key, Shift);
     end
   else if Shift = [ssAlt] then
     if Key = $73 then begin

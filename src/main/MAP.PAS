@@ -320,24 +320,24 @@ var
   B54FB: Byte;
   W54FC: Word;
   W54FE: Word;
-  Map0: PGrid22;
-  MapTileA: PGrid22;
-  MapTileMid: PGrid22;
-  MapTileC: PGrid22;
-  G5510: PGrid22;
-  G5514: PGrid22;
-  G5518: PGrid22;
-  MapTile1: PGrid22;
-  MapTile2: PGrid22;
+  TerrainHeightMap: PGrid22;
+  TerrainBaseKindMap: PGrid22;
+  StructureTileKindMap: PGrid22;
+  TerrainSlopeKindMap: PGrid22;
+  TileVisualVariantMap: PGrid22;
+  TileOwnerIdMap: PGrid22;
+  TileRatingMap: PGrid22;
+  PrimaryActorTileStateMap: PGrid22;
+  SecondaryActorTileStateMap: PGrid22;
   CoarseMapValues: PCoarseMapValues;
-  HalfMap: PWords22;
+  TileRegionIdHalfMap: PWords22;
   W552C: Word;
   Pad552E: array[0..1] of Byte;
-  W5530: Word;
-  I5530: Integer absolute W5530;
-  W5532: Word;
-  I5532: Integer absolute W5532;
-  W5534: Word;
+  ViewportOriginX: Word;
+  ViewportOriginXSigned: Integer absolute ViewportOriginX;
+  ViewportOriginY: Word;
+  ViewportOriginYSigned: Integer absolute ViewportOriginY;
+  ViewportParityBias: Word;
   Pad5536: array[0..609] of Byte;
   Pad723E: array[0..2073] of Byte;
   W5FB2: Word;
@@ -353,7 +353,7 @@ var
   Pad5FC4: array[0..9] of Byte;
   W5FCE: Word;
   Pad5FD0: array[0..17] of Byte;
-  W5FE2: Word;
+  MainMapCanvasHandle: Word;
   Pad5FE4: array[0..69] of Byte;
   G602A: Pointer;
   G602E: Pointer;
@@ -365,10 +365,10 @@ var
   P6050: Pointer;
   B6054: Byte;
   B6055: Byte;
-  W6056: Word;
+  ActiveMapToolMode: Word;
   Pad6058: array[0..1] of Byte;
-  W605A: Word;
-  W605C: Word;
+  HoveredTileX: Word;
+  HoveredTileY: Word;
   W605E: Word;
   Pad6060: array[0..1] of Byte;
   W6062: Word;
@@ -397,17 +397,17 @@ var
   W608E: Word;
   G6090: array[0..670] of Byte;
   B632F: Byte;
-  P6330: Pointer;
-  P6334: LongInt;
+  MidiVolumeBits: Pointer;
+  WaveEffectsVolume: LongInt;
   NewsVolume: LongInt;
   NewsVolumePointerView: Pointer absolute NewsVolume;
   Pad633C: array[0..7] of Byte;
-  G6344: Word;
-  G6346: Word;
-  P6348: Pointer;
-  G634C: Byte;
+  DragPreviewStartX: Word;
+  DragPreviewStartY: Word;
+  DragPreviewEndCoordBits: Pointer;
+  DragPreviewActiveFlag: Byte;
   Pad634E: array[0..263] of Byte;
-  P6456: Pointer;
+  BackgroundFormPtr: Pointer;
   Pad645A: array[0..95] of Byte;
   W64BA: Word;
   W64BC: Word;
@@ -422,9 +422,9 @@ var
   Pad64EA: array[0..7] of Byte;
   L64F2: LongInt;
   Pad64F6: array[0..31] of Byte;
-  P6516: Pointer;
+  BuildMenuFormPtr: Pointer;
   Pad651A: array[0..23] of Byte;
-  P6532: Pointer;
+  MainScreenFormPtr: Pointer;
   Pad6536: array[0..3] of Byte;
   G653A: Pointer;
   Pair653A: TPair653A absolute G653A;
@@ -437,13 +437,13 @@ var
   FontBitmap: Pointer;
   FontCanvasHandle: Word;
   Pad65E8: array[0..19] of Byte;
-  P65FC: Pointer;
+  InfoBoxFormPtr: Pointer;
   Pad6600: array[0..17] of Byte;
-  P6612: Pointer;
+  EndFormPtr: Pointer;
   Pad6616: array[0..9] of Byte;
-  G6620: PLad22;
-  G6624: Pointer;
-  G6628: Pointer;
+  CompassFormPtr: PLad22;
+  DummyFormPtr: Pointer;
+  MonitorFormPtr: Pointer;
   B662C: Byte;
   B662D: Byte;
   B662E: Byte;
@@ -503,13 +503,13 @@ var
   G66C2: Pointer;
   G66C6: Pointer;
   Pad66CA: array[0..2053] of Byte;
-  G6ED0: Pointer;
+  LoadGameFormPtr: Pointer;
   Pad6ED4: array[0..11] of Byte;
-  G6EE0: Pointer;
+  HighscoreFormPtr: Pointer;
   Pad174C: array[0..3] of Byte;
   G6EE8: Byte;
   Pad1751: array[0..25] of Byte;
-  G6F04: PFar22L;
+  FinanceMenuFormPtr: PFar22L;
   W6F08: Word;
   W6F0A: Word;
   W6F0C: Word;
@@ -569,26 +569,26 @@ var
   G7060: array[0..7] of Word;
   G7070: array[0..7] of Word;
   Pad7080: array[0..69] of Byte;
-  G70C6: Pointer;
-  G70CA: Pointer;
-  G70CE: Pointer;
+  AIBuildStateTablePtr: Pointer;
+  AITaskStateTablePtr: Pointer;
+  AIChosenCategoryTablePtr: Pointer;
   G70D2: Pointer;
   G70D6: Pointer;
-  G70DA: Pointer;
-  G70DE: Pointer;
+  AIChosenBuildingTablePtr: Pointer;
+  AIBuildStepStateTablePtr: Pointer;
   Pad70E2: array[0..11] of Byte;
-  G70EE: Pointer;
-  G70F2: string[255];
+  AIBuildingRulesTablePtr: Pointer;
+  AIBuildStateText: string[255];
   G71F2: array[0..17] of Pointer;
-  G723A: Pointer;
+  OverviewMapFormPtr: Pointer;
   SwapP22A: TCell22;
   SwapP22B: TCell22;
   TileAnchorB: array[0..259] of Byte;
   G734A: Pointer;
   Pad734E: array[0..19] of Byte;
-  G7362: Pointer;
-  G7366: Pointer;
-  G736A: Pointer;
+  BuildingCategoryNamesPtr: Pointer;
+  BuildingShortNamesPtr: Pointer;
+  BuildingLongNamesPtr: Pointer;
   G736E: Pointer;
   G7372: Pointer;
   { ADDRESS: MAIN 0x00227376 }
@@ -1126,21 +1126,21 @@ function RaiseHeightWithinBounds(A0, A1: Integer): Word;
 { ADDRESS: MAIN 0x00160002 }
 procedure RaiseHeightRecursive(X, Y: Word);
 begin
-  Inc(Map0^[X, Y]);
-  if Map0^[X, Y] - Map0^[X + 1, Y] = 2 then
+  Inc(TerrainHeightMap^[X, Y]);
+  if TerrainHeightMap^[X, Y] - TerrainHeightMap^[X + 1, Y] = 2 then
     RaiseHeightRecursive(X + 1, Y);
-  if Map0^[X, Y] - Map0^[X, Y + 1] = 2 then
+  if TerrainHeightMap^[X, Y] - TerrainHeightMap^[X, Y + 1] = 2 then
     RaiseHeightRecursive(X, Y + 1);
-  if Map0^[X, Y] - Map0^[X - 1, Y] = 2 then
+  if TerrainHeightMap^[X, Y] - TerrainHeightMap^[X - 1, Y] = 2 then
     RaiseHeightRecursive(X - 1, Y);
-  if Map0^[X, Y] - Map0^[X, Y - 1] = 2 then
+  if TerrainHeightMap^[X, Y] - TerrainHeightMap^[X, Y - 1] = 2 then
     RaiseHeightRecursive(X, Y - 1);
 end;
 
 begin
-  if (Map0^[A0, A1] < $14) and (Map0^[A0, A1] <= $FA - A0 - 2) and
-     (Map0^[A0, A1] <= A1 - 2) and (Map0^[A0, A1] <= A0 - 2) and
-     (Map0^[A0, A1] <= $FA - A1 - 2) then
+  if (TerrainHeightMap^[A0, A1] < $14) and (TerrainHeightMap^[A0, A1] <= $FA - A0 - 2) and
+     (TerrainHeightMap^[A0, A1] <= A1 - 2) and (TerrainHeightMap^[A0, A1] <= A0 - 2) and
+     (TerrainHeightMap^[A0, A1] <= $FA - A1 - 2) then
   begin
     RaiseHeightRecursive(A0, A1);
     RaiseHeightWithinBounds := 0;
@@ -1219,14 +1219,14 @@ var
         Flag2 := 1;
     end;
     if Flag2 = 0 then
-      if MapTileA^[A0 + X, A1 + Y] >= $0a then
-        if MapTileA^[A0 + X, A1 + Y] < $37 then
+      if TerrainBaseKindMap^[A0 + X, A1 + Y] >= $0a then
+        if TerrainBaseKindMap^[A0 + X, A1 + Y] < $37 then
           Flag2 := 2;
     if Flag2 = 0 then
-      if MapTileA^[A0 + X, A1 + Y] >= $37 then
+      if TerrainBaseKindMap^[A0 + X, A1 + Y] >= $37 then
         Flag2 := $10;
     if Flag2 = 0 then
-      if MapTile1^[A0 + X, A1 + Y] <> $FF then
+      if PrimaryActorTileStateMap^[A0 + X, A1 + Y] <> $FF then
         Flag2 := $1c;
     if Flag2 <> 0 then
     begin
@@ -1282,11 +1282,11 @@ begin
   L := 0;
   if IsValidMapPoint(X, Y) then
   begin
-    if Map0^[X, Y] >= $14 then Flag := 4
-    else if Map0^[X, Y] > Pred(Pred(250 - X)) then Flag := 5
-    else if Map0^[X, Y] > Pred(Pred(Y)) then Flag := 6
-    else if Map0^[X, Y] > Pred(Pred(X)) then Flag := 7
-    else if Map0^[X, Y] > Pred(Pred(250 - Y)) then Flag := 8
+    if TerrainHeightMap^[X, Y] >= $14 then Flag := 4
+    else if TerrainHeightMap^[X, Y] > Pred(Pred(250 - X)) then Flag := 5
+    else if TerrainHeightMap^[X, Y] > Pred(Pred(Y)) then Flag := 6
+    else if TerrainHeightMap^[X, Y] > Pred(Pred(X)) then Flag := 7
+    else if TerrainHeightMap^[X, Y] > Pred(Pred(250 - Y)) then Flag := 8
     else
     begin
       GetMem(G71F2[11], $691);
@@ -1296,9 +1296,9 @@ begin
           if (X + o1 >= 0) and (X + o1 <= 250) and (Y + o2 >= 0)
              and (Y + o2 <= 250) then
           begin
-            PMask20(G71F2[11])^.Cells[o1, o2] := Map0^[X + o1, Y + o2];
+            PMask20(G71F2[11])^.Cells[o1, o2] := TerrainHeightMap^[X + o1, Y + o2];
             PMask20(G71F2[12])^.Cells[o1, o2] :=
-              MapTileMid^[X + o1, Y + o2];
+              StructureTileKindMap^[X + o1, Y + o2];
           end
           else
           begin
@@ -1311,24 +1311,24 @@ begin
       VC := Y;
       PropagateTerrainRaise(0, 0);
       if B = 1 then
-        if SEG15.Proc15_0191(B) < L then
+        if SEG15.GetActorBalance(B) < L then
           Flag := 14;
       if Flag = 0 then
       begin
         for o1 := Integer(MaxInt32(0, X - 20)) to Integer(MinInt32($FA, X + 20)) do
           for o2 := Integer(MaxInt32(0, Y - 20)) to Integer(MinInt32($FA, Y + 20)) do
           begin
-            Map0^[o1, o2] :=
+            TerrainHeightMap^[o1, o2] :=
               PMask20(G71F2[11])^.Cells[o1 - X, o2 - Y];
-            MapTileMid^[o1, o2] :=
+            StructureTileKindMap^[o1, o2] :=
               PMask20(G71F2[12])^.Cells[o1 - X, o2 - Y];
-            if Map0^[o1, o2] = 1 then
+            if TerrainHeightMap^[o1, o2] = 1 then
               if IsRaisedTerrainCellQueued(Byte(o1), Byte(o2)) <> 0 then
                 SEG15.UpdateCellRegionMembership(Byte(o1), Byte(o2));
           end;
         UpdateTerrainSlopesInRect(V9, VB, VA, VC);
         RedrawMapBetweenPoints(V9, VB, VA + 1, VC + 1);
-        RefreshOverviewMapArea(V9, VB, VA + 1, VC + 1, @UEMAP2.POver23(G723A)^);
+        RefreshOverviewMapArea(V9, VB, VA + 1, VC + 1, @UEMAP2.POver23(OverviewMapFormPtr)^);
       end;
       FreeMem(G71F2[11], $691);
       FreeMem(G71F2[12], $691);
@@ -1384,8 +1384,8 @@ var
     if PMask20(G71F2[12])^.Cells[P1, P2] = $C then
       PMask20(G71F2[12])^.Cells[P1, P2] := $FF;
     if Flag2 = 0 then
-      if (MapTileA^[P1 + A0, P2 + A1] >= $37) and
-         (MapTileA^[P1 + A0, P2 + A1] <= $5e) then
+      if (TerrainBaseKindMap^[P1 + A0, P2 + A1] >= $37) and
+         (TerrainBaseKindMap^[P1 + A0, P2 + A1] <= $5e) then
         Flag2 := $10;
     ValidateFreeRaiseTerrainCell := Flag2;
   end;
@@ -1427,11 +1427,11 @@ begin
   Flag := 0;
   if GFX.IsValidMapPoint(A0, A1) then
   begin
-    if Map0^[A0, A1] >= $14 then Flag := 4
-    else if Map0^[A0, A1] > Pred(Pred(250 - A0)) then Flag := 5
-    else if Map0^[A0, A1] > Pred(Pred(A1)) then Flag := 6
-    else if Map0^[A0, A1] > Pred(Pred(A0)) then Flag := 7
-    else if Map0^[A0, A1] > Pred(Pred(250 - A1)) then Flag := 8
+    if TerrainHeightMap^[A0, A1] >= $14 then Flag := 4
+    else if TerrainHeightMap^[A0, A1] > Pred(Pred(250 - A0)) then Flag := 5
+    else if TerrainHeightMap^[A0, A1] > Pred(Pred(A1)) then Flag := 6
+    else if TerrainHeightMap^[A0, A1] > Pred(Pred(A0)) then Flag := 7
+    else if TerrainHeightMap^[A0, A1] > Pred(Pred(250 - A1)) then Flag := 8
     else
     begin
       GetMem(G71F2[11], $691);
@@ -1441,9 +1441,9 @@ begin
           if (A0 + o1 >= 0) and (A0 + o1 <= 250) and (A1 + o2 >= 0)
              and (A1 + o2 <= 250) then
           begin
-            PMask20(G71F2[11])^.Cells[o1, o2] := Map0^[A0 + o1, A1 + o2];
+            PMask20(G71F2[11])^.Cells[o1, o2] := TerrainHeightMap^[A0 + o1, A1 + o2];
             PMask20(G71F2[12])^.Cells[o1, o2] :=
-              MapTileMid^[A0 + o1, A1 + o2];
+              StructureTileKindMap^[A0 + o1, A1 + o2];
           end
           else
           begin
@@ -1460,9 +1460,9 @@ begin
         for o1 := Integer(GFX.MaxInt32(0, A0 - 20)) to Integer(GFX.MinInt32($FA, A0 + 20)) do
           for o2 := Integer(GFX.MaxInt32(0, A1 - 20)) to Integer(GFX.MinInt32($FA, A1 + 20)) do
           begin
-            Map0^[o1, o2] :=
+            TerrainHeightMap^[o1, o2] :=
               PMask20(G71F2[11])^.Cells[o1 - A0, o2 - A1];
-            MapTileMid^[o1, o2] :=
+            StructureTileKindMap^[o1, o2] :=
               PMask20(G71F2[12])^.Cells[o1 - A0, o2 - A1];
           end;
         UpdateTerrainSlopesInRect(M1, M3, M2, M4);
@@ -1484,19 +1484,19 @@ function LowerHeightAboveZero(A0, A1: Word): Word;
 { ADDRESS: MAIN 0x00161162 }
 procedure LowerHeightRecursive(X, Y: Word);
 begin
-  Dec(Map0^[X, Y]);
-  if Map0^[X + 1, Y] - Map0^[X, Y] = 2 then
+  Dec(TerrainHeightMap^[X, Y]);
+  if TerrainHeightMap^[X + 1, Y] - TerrainHeightMap^[X, Y] = 2 then
     LowerHeightRecursive(X + 1, Y);
-  if Map0^[X, Y + 1] - Map0^[X, Y] = 2 then
+  if TerrainHeightMap^[X, Y + 1] - TerrainHeightMap^[X, Y] = 2 then
     LowerHeightRecursive(X, Y + 1);
-  if Map0^[X - 1, Y] - Map0^[X, Y] = 2 then
+  if TerrainHeightMap^[X - 1, Y] - TerrainHeightMap^[X, Y] = 2 then
     LowerHeightRecursive(X - 1, Y);
-  if Map0^[X, Y - 1] - Map0^[X, Y] = 2 then
+  if TerrainHeightMap^[X, Y - 1] - TerrainHeightMap^[X, Y] = 2 then
     LowerHeightRecursive(X, Y - 1);
 end;
 
 begin
-  if Map0^[A0, A1] > 0 then
+  if TerrainHeightMap^[A0, A1] > 0 then
   begin
     LowerHeightRecursive(A0, A1);
     LowerHeightAboveZero := 0;
@@ -1581,30 +1581,30 @@ var
     end;
     if Flag = 0 then
     begin
-      if MapTileA^[dx + X, dy + Y] >= 10 then
+      if TerrainBaseKindMap^[dx + X, dy + Y] >= 10 then
       begin
-        if MapTileA^[dx + X, dy + Y] >= 55 then Flag := 16
+        if TerrainBaseKindMap^[dx + X, dy + Y] >= 55 then Flag := 16
         else Flag := 2;
         PosX := dx + X;
         PosY := dy + Y;
       end
-      else if MapTileA^[dx + X + 1, dy + Y] >= 10 then
+      else if TerrainBaseKindMap^[dx + X + 1, dy + Y] >= 10 then
       begin
-        if MapTileA^[dx + X + 1, dy + Y] >= 55 then Flag := 16
+        if TerrainBaseKindMap^[dx + X + 1, dy + Y] >= 55 then Flag := 16
         else Flag := 2;
         PosX := dx + X + 1;
         PosY := dy + Y;
       end
-      else if MapTileA^[dx + X, dy + Y + 1] >= 10 then
+      else if TerrainBaseKindMap^[dx + X, dy + Y + 1] >= 10 then
       begin
-        if MapTileA^[dx + X, dy + Y + 1] >= 55 then Flag := 16
+        if TerrainBaseKindMap^[dx + X, dy + Y + 1] >= 55 then Flag := 16
         else Flag := 2;
         PosX := dx + X;
         PosY := dy + Y + 1;
       end
-      else if MapTileA^[dx + X + 1, dy + Y + 1] >= 10 then
+      else if TerrainBaseKindMap^[dx + X + 1, dy + Y + 1] >= 10 then
       begin
-        if MapTileA^[dx + X + 1, dy + Y + 1] >= 55 then Flag := 16
+        if TerrainBaseKindMap^[dx + X + 1, dy + Y + 1] >= 55 then Flag := 16
         else Flag := 2;
         PosX := dx + X + 1;
         PosY := dy + Y + 1;
@@ -1643,7 +1643,7 @@ begin
   L := 0;
   if (X >= 0) and (X <= 250) and (Y >= 0) and (Y <= 250) then
   begin
-    if Map0^[X, Y] <= 0 then
+    if TerrainHeightMap^[X, Y] <= 0 then
       Flag := 3
     else
     begin
@@ -1653,9 +1653,9 @@ begin
         for o2 := -20 to 20 do
           if GFX.IsValidMapPoint(X + o1, Y + o2) then
           begin
-            PMask20(G71F2[11])^.Cells[o1, o2] := Map0^[X + o1, Y + o2];
+            PMask20(G71F2[11])^.Cells[o1, o2] := TerrainHeightMap^[X + o1, Y + o2];
             PMask20(G71F2[12])^.Cells[o1, o2] :=
-              MapTileMid^[X + o1, Y + o2];
+              StructureTileKindMap^[X + o1, Y + o2];
           end
           else
           begin
@@ -1668,7 +1668,7 @@ begin
       LC := Y;
       PropagateTerrainLower(0, 0);
       if B = 1 then
-        if SEG15.Proc15_0191(B) < L then
+        if SEG15.GetActorBalance(B) < L then
           Flag := 14;
       if Flag = 0 then
       begin
@@ -1677,16 +1677,16 @@ begin
           for o2 := Integer(GFX.MaxInt32(0, Y - 20)) to
                     Integer(GFX.MinInt32($FA, Y + 20)) do
           begin
-            Map0^[o1, o2] :=
+            TerrainHeightMap^[o1, o2] :=
               PMask20(G71F2[11])^.Cells[o1 - X, o2 - Y];
-            MapTileMid^[o1, o2] :=
+            StructureTileKindMap^[o1, o2] :=
               PMask20(G71F2[12])^.Cells[o1 - X, o2 - Y];
           end;
         UpdateTerrainSlopesInRect(L9, LB, LA, LC);
         RedrawMapBetweenPoints(L9, LB, LA + 1, LC + 1);
-        RefreshOverviewMapArea(L9, LB, LA + 1, LC + 1, @UEMAP2.POver23(G723A)^);
-        if Map0^[X, Y] = 0 then
-          Proc15_0D00(Byte(X), Byte(Y));
+        RefreshOverviewMapArea(L9, LB, LA + 1, LC + 1, @UEMAP2.POver23(OverviewMapFormPtr)^);
+        if TerrainHeightMap^[X, Y] = 0 then
+          RemoveCellFromRegion(Byte(X), Byte(Y));
       end;
       FreeMem(G71F2[11], $691);
       FreeMem(G71F2[12], $691);
@@ -1725,20 +1725,20 @@ var
     if PMask20(G71F2[12])^.Cells[P1 + 1, P2 + 1] = $C then
       PMask20(G71F2[12])^.Cells[P1 + 1, P2 + 1] := $FF;
     if Flag = 0 then
-      if (MapTileA^[P1 + A0, P2 + A1] >= $37) and
-         (MapTileA^[P1 + A0, P2 + A1] <= $5e) then
+      if (TerrainBaseKindMap^[P1 + A0, P2 + A1] >= $37) and
+         (TerrainBaseKindMap^[P1 + A0, P2 + A1] <= $5e) then
         Flag := $10;
     if Flag = 0 then
-      if (MapTileA^[P1 + A0 + 1, P2 + A1] >= $37) and
-         (MapTileA^[P1 + A0 + 1, P2 + A1] <= $5e) then
+      if (TerrainBaseKindMap^[P1 + A0 + 1, P2 + A1] >= $37) and
+         (TerrainBaseKindMap^[P1 + A0 + 1, P2 + A1] <= $5e) then
         Flag := $10;
     if Flag = 0 then
-      if (MapTileA^[P1 + A0, P2 + A1 + 1] >= $37) and
-         (MapTileA^[P1 + A0, P2 + A1 + 1] <= $5e) then
+      if (TerrainBaseKindMap^[P1 + A0, P2 + A1 + 1] >= $37) and
+         (TerrainBaseKindMap^[P1 + A0, P2 + A1 + 1] <= $5e) then
         Flag := $10;
     if Flag = 0 then
-      if (MapTileA^[P1 + A0 + 1, P2 + A1 + 1] >= $37) and
-         (MapTileA^[P1 + A0 + 1, P2 + A1 + 1] <= $5e) then
+      if (TerrainBaseKindMap^[P1 + A0 + 1, P2 + A1 + 1] >= $37) and
+         (TerrainBaseKindMap^[P1 + A0 + 1, P2 + A1 + 1] <= $5e) then
         Flag := $10;
     if Flag = 0 then
     begin
@@ -1765,7 +1765,7 @@ begin
   Flag := 0;
   if (A0 >= 0) and (A0 <= 250) and (A1 >= 0) and (A1 <= 250) then
   begin
-    if Map0^[A0, A1] <= 0 then
+    if TerrainHeightMap^[A0, A1] <= 0 then
       Flag := 3
     else
     begin
@@ -1775,9 +1775,9 @@ begin
         for o2 := -20 to 20 do
           if GFX.IsValidMapPoint(A0 + o1, A1 + o2) then
           begin
-            PMask20(G71F2[11])^.Cells[o1, o2] := Map0^[A0 + o1, A1 + o2];
+            PMask20(G71F2[11])^.Cells[o1, o2] := TerrainHeightMap^[A0 + o1, A1 + o2];
             PMask20(G71F2[12])^.Cells[o1, o2] :=
-              MapTileMid^[A0 + o1, A1 + o2];
+              StructureTileKindMap^[A0 + o1, A1 + o2];
           end
           else
           begin
@@ -1794,9 +1794,9 @@ begin
         for o1 := Integer(GFX.MaxInt32(0, A0 - 20)) to Integer(GFX.MinInt32($FA, A0 + 20)) do
           for o2 := Integer(GFX.MaxInt32(0, A1 - 20)) to Integer(GFX.MinInt32($FA, A1 + 20)) do
           begin
-            Map0^[o1, o2] :=
+            TerrainHeightMap^[o1, o2] :=
               PMask20(G71F2[11])^.Cells[o1 - A0, o2 - A1];
-            MapTileMid^[o1, o2] :=
+            StructureTileKindMap^[o1, o2] :=
               PMask20(G71F2[12])^.Cells[o1 - A0, o2 - A1];
           end;
         UpdateTerrainSlopesInRect(N1, N3, N2, N4);
@@ -1870,19 +1870,19 @@ LoopTop:
   case Temp of
     0:
       begin
-        HalfMap^[Col div 2, Row] := Count;
+        TileRegionIdHalfMap^[Col div 2, Row] := Count;
         Code := 1;
       end;
     1:
       if Col mod 2 = 0 then
       begin
-        if (Map0^[Col, Row - 1] > 0) and (HalfMap^[Col div 2, Row - 1] = $FFFF) then
+        if (TerrainHeightMap^[Col, Row - 1] > 0) and (TileRegionIdHalfMap^[Col div 2, Row - 1] = $FFFF) then
         begin
           PushState(2);
           SetCell(Col, Row - 1);
         end
-        else if (Map0^[Col + 1, Row] > 0) and (Map0^[Col + 1, Row - 1] > 0)
-          and (HalfMap^[Col div 2, Row - 1] = $FFFF) then
+        else if (TerrainHeightMap^[Col + 1, Row] > 0) and (TerrainHeightMap^[Col + 1, Row - 1] > 0)
+          and (TileRegionIdHalfMap^[Col div 2, Row - 1] = $FFFF) then
         begin
           PushState(2);
           SetCell(Col + 1, Row - 1);
@@ -1892,13 +1892,13 @@ LoopTop:
       end
       else
       begin
-        if (Map0^[Col, Row - 1] > 0) and (HalfMap^[Col div 2, Row - 1] = $FFFF) then
+        if (TerrainHeightMap^[Col, Row - 1] > 0) and (TileRegionIdHalfMap^[Col div 2, Row - 1] = $FFFF) then
         begin
           PushState(2);
           SetCell(Col, Row - 1);
         end
-        else if (Map0^[Col - 1, Row] > 0) and (Map0^[Col - 1, Row - 1] > 0)
-          and (HalfMap^[Col div 2, Row - 1] = $FFFF) then
+        else if (TerrainHeightMap^[Col - 1, Row] > 0) and (TerrainHeightMap^[Col - 1, Row - 1] > 0)
+          and (TileRegionIdHalfMap^[Col div 2, Row - 1] = $FFFF) then
         begin
           PushState(2);
           SetCell(Col - 1, Row - 1);
@@ -1909,13 +1909,13 @@ LoopTop:
     2:
       if Col mod 2 = 0 then
       begin
-        if (Map0^[Col, Row + 1] > 0) and (HalfMap^[Col div 2, Row + 1] = $FFFF) then
+        if (TerrainHeightMap^[Col, Row + 1] > 0) and (TileRegionIdHalfMap^[Col div 2, Row + 1] = $FFFF) then
         begin
           PushState(3);
           SetCell(Col, Row + 1);
         end
-        else if (Map0^[Col + 1, Row] > 0) and (Map0^[Col + 1, Row + 1] > 0)
-          and (HalfMap^[Col div 2, Row + 1] = $FFFF) then
+        else if (TerrainHeightMap^[Col + 1, Row] > 0) and (TerrainHeightMap^[Col + 1, Row + 1] > 0)
+          and (TileRegionIdHalfMap^[Col div 2, Row + 1] = $FFFF) then
         begin
           PushState(3);
           SetCell(Col + 1, Row + 1);
@@ -1925,13 +1925,13 @@ LoopTop:
       end
       else
       begin
-        if (Map0^[Col, Row + 1] > 0) and (HalfMap^[Col div 2, Row + 1] = $FFFF) then
+        if (TerrainHeightMap^[Col, Row + 1] > 0) and (TileRegionIdHalfMap^[Col div 2, Row + 1] = $FFFF) then
         begin
           PushState(3);
           SetCell(Col, Row + 1);
         end
-        else if (Map0^[Col - 1, Row] > 0) and (Map0^[Col - 1, Row + 1] > 0)
-          and (HalfMap^[Col div 2, Row + 1] = $FFFF) then
+        else if (TerrainHeightMap^[Col - 1, Row] > 0) and (TerrainHeightMap^[Col - 1, Row + 1] > 0)
+          and (TileRegionIdHalfMap^[Col div 2, Row + 1] = $FFFF) then
         begin
           PushState(3);
           SetCell(Col - 1, Row + 1);
@@ -1942,7 +1942,7 @@ LoopTop:
     3:
       if Col mod 2 = 0 then
       begin
-        if (Map0^[Col - 1, Row] > 0) and (HalfMap^[Col div 2 - 1, Row] = $FFFF) then
+        if (TerrainHeightMap^[Col - 1, Row] > 0) and (TileRegionIdHalfMap^[Col div 2 - 1, Row] = $FFFF) then
         begin
           PushState(4);
           SetCell(Col - 1, Row);
@@ -1952,8 +1952,8 @@ LoopTop:
       end
       else
       begin
-        if (Map0^[Col - 1, Row] > 0) and (Map0^[Col - 2, Row] > 0)
-          and (HalfMap^[Col div 2 - 1, Row] = $FFFF) then
+        if (TerrainHeightMap^[Col - 1, Row] > 0) and (TerrainHeightMap^[Col - 2, Row] > 0)
+          and (TileRegionIdHalfMap^[Col div 2 - 1, Row] = $FFFF) then
         begin
           PushState(4);
           SetCell(Col - 2, Row);
@@ -1964,8 +1964,8 @@ LoopTop:
     4:
       if Col mod 2 = 0 then
       begin
-        if (Map0^[Col + 1, Row] > 0) and (Map0^[Col + 2, Row] > 0)
-          and (HalfMap^[Col div 2 + 1, Row] = $FFFF) then
+        if (TerrainHeightMap^[Col + 1, Row] > 0) and (TerrainHeightMap^[Col + 2, Row] > 0)
+          and (TileRegionIdHalfMap^[Col div 2 + 1, Row] = $FFFF) then
         begin
           PushState(5);
           SetCell(Col + 2, Row);
@@ -1975,7 +1975,7 @@ LoopTop:
       end
       else
       begin
-        if (Map0^[Col + 1, Row] > 0) and (HalfMap^[Col div 2 + 1, Row] = $FFFF) then
+        if (TerrainHeightMap^[Col + 1, Row] > 0) and (TileRegionIdHalfMap^[Col div 2 + 1, Row] = $FFFF) then
         begin
           PushState(5);
           SetCell(Col + 1, Row);
@@ -1998,20 +1998,20 @@ begin
   Count := 1;
   for I := 0 to 250 do
     for J := 0 to 125 do
-      HalfMap^[J, I] := $FFFF;
+      TileRegionIdHalfMap^[J, I] := $FFFF;
   for I := 0 to 250 do
     for J := 0 to 250 do
       if J mod 2 = 0 then
       begin
-        if (Map0^[J, I] = 0) and (HalfMap^[J div 2, I] = $FFFF) then
-          HalfMap^[J div 2, I] := 0;
-        if (Map0^[J, I] > 0) and (HalfMap^[J div 2, I] = $FFFF) then
+        if (TerrainHeightMap^[J, I] = 0) and (TileRegionIdHalfMap^[J div 2, I] = $FFFF) then
+          TileRegionIdHalfMap^[J div 2, I] := 0;
+        if (TerrainHeightMap^[J, I] > 0) and (TileRegionIdHalfMap^[J div 2, I] = $FFFF) then
         begin
           FloodFillLandRegion(J, I);
           Inc(Count);
         end;
       end
-      else if (Map0^[J, I] > 0) and (HalfMap^[J div 2, I] = 0) then
+      else if (TerrainHeightMap^[J, I] > 0) and (TileRegionIdHalfMap^[J div 2, I] = 0) then
       begin
         FloodFillLandRegion(J, I);
         Inc(Count);
@@ -2033,12 +2033,12 @@ begin
   if (X > 0) and (Y > 0) and (X < 250) and (Y < 250) then
   begin
     Flag := 0;
-    while (Map0^[X, Y] < W) and (Flag = 0) do
+    while (TerrainHeightMap^[X, Y] < W) and (Flag = 0) do
     begin
       Flag := RaiseTerrainVertexWithCost(X, Y, B, L);
       P := P + L;
     end;
-    while (Map0^[X, Y] > W) and (Flag = 0) do
+    while (TerrainHeightMap^[X, Y] > W) and (Flag = 0) do
     begin
       Flag := LowerTerrainVertexWithCost(X, Y, B, L);
       P := P + L;
@@ -2057,12 +2057,12 @@ begin
   if (X > 0) and (Y > 0) and (X < 250) and (Y < 250) then
   begin
     Flag := 0;
-    if (Map0^[X, Y] < W) and (Flag = 0) then
+    if (TerrainHeightMap^[X, Y] < W) and (Flag = 0) then
     begin
       Flag := RaiseTerrainVertexWithCost(X, Y, B, L);
       P := P + L;
     end
-    else if (Map0^[X, Y] > W) and (Flag = 0) then
+    else if (TerrainHeightMap^[X, Y] > W) and (Flag = 0) then
     begin
       Flag := LowerTerrainVertexWithCost(X, Y, B, L);
       P := P + L;
@@ -2082,9 +2082,9 @@ begin
   Flag := 0;
   if (X > 0) and (Y > 0) and (X < 250) and (Y < 250) then
   begin
-    while (Map0^[X, Y] < W) and (Flag = 0) do
+    while (TerrainHeightMap^[X, Y] < W) and (Flag = 0) do
       Flag := RaiseTerrainVertexFree(X, Y);
-    while (Map0^[X, Y] > W) and (Flag = 0) do
+    while (TerrainHeightMap^[X, Y] > W) and (Flag = 0) do
       Flag := LowerTerrainVertexFree(X, Y);
   end
   else
@@ -2174,18 +2174,18 @@ begin
   begin
     for Col := 0 to 250 do
     begin
-      Map0^[Col, Row] := 0;
-      MapTileC^[Col, Row] := $10;
-      MapTileMid^[Col, Row] := $ff;
-      MapTileA^[Col, Row] := 2;
-      G5510^[Col, Row] := 0;
-      G5514^[Col, Row] := 0;
-      G5518^[Col, Row] := 0;
+      TerrainHeightMap^[Col, Row] := 0;
+      TerrainSlopeKindMap^[Col, Row] := $10;
+      StructureTileKindMap^[Col, Row] := $ff;
+      TerrainBaseKindMap^[Col, Row] := 2;
+      TileVisualVariantMap^[Col, Row] := 0;
+      TileOwnerIdMap^[Col, Row] := 0;
+      TileRatingMap^[Col, Row] := 0;
     end;
   end;
   for Row := 0 to 250 do
     for Col := 0 to 125 do
-      HalfMap^[Col, Row] := 0;
+      TileRegionIdHalfMap^[Col, Row] := 0;
   W552C := 0;
   for Row := 0 to 125 do
     for Col := 0 to 125 do
@@ -2198,34 +2198,34 @@ procedure RefreshTerrainTile(X, Y: Byte);
 begin
   if GFX.IsValidMapPoint(X, Y) then
   begin
-    if MapTileMid^[X, Y] = $FF then
+    if StructureTileKindMap^[X, Y] = $FF then
     begin
       case GetMinCellHeight(X, Y) of
-        0: MapTileA^[X, Y] := 2;
+        0: TerrainBaseKindMap^[X, Y] := 2;
         1:
           if GetMaxCellHeight(X, Y) >= 3 then
           begin
-            MapTileA^[X, Y] := 4;
-            G5510^[X, Y] := 1;
+            TerrainBaseKindMap^[X, Y] := 4;
+            TileVisualVariantMap^[X, Y] := 1;
           end
           else
-            MapTileA^[X, Y] := 0;
+            TerrainBaseKindMap^[X, Y] := 0;
         2:
           if GetMaxCellHeight(X, Y) >= 3 then
           begin
-            MapTileA^[X, Y] := 4;
-            G5510^[X, Y] := 0;
+            TerrainBaseKindMap^[X, Y] := 4;
+            TileVisualVariantMap^[X, Y] := 0;
           end
           else
-            MapTileA^[X, Y] := 0;
+            TerrainBaseKindMap^[X, Y] := 0;
       else
-        MapTileA^[X, Y] := 1;
+        TerrainBaseKindMap^[X, Y] := 1;
       end;
-      if MapTileA^[X, Y] <> 4 then
+      if TerrainBaseKindMap^[X, Y] <> 4 then
       begin
-        if G5510^[X, Y] >=
-          Integer(PFar4Arr22(Tbl54E6)^[G1202[MapTileA^[X, Y]] + MapTileC^[X, Y]].Lo) then
-          G5510^[X, Y] := 0;
+        if TileVisualVariantMap^[X, Y] >=
+          Integer(PFar4Arr22(Tbl54E6)^[G1202[TerrainBaseKindMap^[X, Y]] + TerrainSlopeKindMap^[X, Y]].Lo) then
+          TileVisualVariantMap^[X, Y] := 0;
       end;
     end;
   end;
@@ -2243,15 +2243,15 @@ begin
         for v2 := A0 to A2 + 1 do
         begin
           N := 0;
-          while not ((Map0^[v2, v1] + G1226[N][0] = Map0^[v2, v1 - 1]) and
-            (Map0^[v2, v1] + G1226[N][1] = Map0^[v2 - 1, v1 - 1]) and
-            (Map0^[v2, v1] + G1226[N][2] = Map0^[v2 - 1, v1])) and (N <= $12) do
+          while not ((TerrainHeightMap^[v2, v1] + G1226[N][0] = TerrainHeightMap^[v2, v1 - 1]) and
+            (TerrainHeightMap^[v2, v1] + G1226[N][1] = TerrainHeightMap^[v2 - 1, v1 - 1]) and
+            (TerrainHeightMap^[v2, v1] + G1226[N][2] = TerrainHeightMap^[v2 - 1, v1])) and (N <= $12) do
             Inc(N);
           if N > $12 then
-            MapTileC^[v2, v1] := N
+            TerrainSlopeKindMap^[v2, v1] := N
           else
-            MapTileC^[v2, v1] := N;
-          if MapTileA^[v2, v1] < $0a then
+            TerrainSlopeKindMap^[v2, v1] := N;
+          if TerrainBaseKindMap^[v2, v1] < $0a then
             RefreshTerrainTile(Byte(v2), Byte(v1));
         end;
     end;
@@ -2269,20 +2269,20 @@ begin
     for v2 := 1 to $f9 do
       if GetMaxCellHeight(v2, v1) = 0 then
       begin
-        MapTileC^[v2, v1] := $10;
-        MapTileA^[v2, v1] := 2;
+        TerrainSlopeKindMap^[v2, v1] := $10;
+        TerrainBaseKindMap^[v2, v1] := 2;
       end
       else
       begin
         N := 0;
-          while not ((Map0^[v2, v1] + G1226[N][0] = Map0^[v2, v1 - 1]) and
-            (Map0^[v2, v1] + G1226[N][1] = Map0^[v2 - 1, v1 - 1]) and
-            (Map0^[v2, v1] + G1226[N][2] = Map0^[v2 - 1, v1])) and (N <= $12) do
+          while not ((TerrainHeightMap^[v2, v1] + G1226[N][0] = TerrainHeightMap^[v2, v1 - 1]) and
+            (TerrainHeightMap^[v2, v1] + G1226[N][1] = TerrainHeightMap^[v2 - 1, v1 - 1]) and
+            (TerrainHeightMap^[v2, v1] + G1226[N][2] = TerrainHeightMap^[v2 - 1, v1])) and (N <= $12) do
             Inc(N);
         if N > $12 then
-          MapTileC^[v2, v1] := N
+          TerrainSlopeKindMap^[v2, v1] := N
         else
-          MapTileC^[v2, v1] := N;
+          TerrainSlopeKindMap^[v2, v1] := N;
         RefreshTerrainTile(v2, v1);
       end;
 end;
@@ -2359,7 +2359,7 @@ begin
       for x := -A2 to A2 do
       begin
         PTGridM50W22(G71F2[13])^[v, x] := 0;
-        PTGridM50W22(G71F2[14])^[v, x] := Map0^[v + A0, x + A1];
+        PTGridM50W22(G71F2[14])^[v, x] := TerrainHeightMap^[v + A0, x + A1];
       end;
     C1.X := -(LongInt(Random(A2) + 1));
     C1.Y := -(LongInt(Random(A2) + 1));
@@ -2393,8 +2393,8 @@ begin
       for x := -A2 to A2 do
         repeat
         until (Integer(PTGridM50W22(G71F2[13])^[v, x] +
-                 PTGridM50W22(G71F2[14])^[v, x]) <= Map0^[v + A0, x + A1]) or
-              (Map0^[v + A0, x + A1] >= $14) or
+                 PTGridM50W22(G71F2[14])^[v, x]) <= TerrainHeightMap^[v + A0, x + A1]) or
+              (TerrainHeightMap^[v + A0, x + A1] >= $14) or
               (RaiseHeightWithinBounds(v + A0, x + A1) <> 0);
   end;
 end;
@@ -2512,8 +2512,8 @@ procedure AssignRiverTileGraphic(Col, Row: Word; P6, P4: Byte);
 var
   B1, B2, Result: Byte;
 begin
-  B1 := MapTileA^[Row, Col];
-  B2 := MapTileC^[Row, Col];
+  B1 := TerrainBaseKindMap^[Row, Col];
+  B2 := TerrainSlopeKindMap^[Row, Col];
     Result := $ff;
     case P6 of
       0:
@@ -2800,8 +2800,8 @@ begin
   { 40 leaves, 28 distinct values }
   if Result <> $ff then
   begin
-    MapTileMid^[Row, Col] := $ff;
-    MapTileA^[Row, Col] := Result + $37;
+    StructureTileKindMap^[Row, Col] := $ff;
+    TerrainBaseKindMap^[Row, Col] := Result + $37;
   end;
 end;
 {$F+}
@@ -2874,10 +2874,10 @@ begin
   StepCellInCardinalDirection(@Temp, A);
   if FlattenRiverSourcePair(B, Temp, A) = 0 then
   begin
-    MapTileMid^[B.X, B.Y] := $FF;
-    MapTileMid^[Temp.X, Temp.Y] := $FF;
-    MapTileA^[B.X, B.Y] := A * 2 + $57;
-    MapTileA^[Temp.X, Temp.Y] := A * 2 + $58;
+    StructureTileKindMap^[B.X, B.Y] := $FF;
+    StructureTileKindMap^[Temp.X, Temp.Y] := $FF;
+    TerrainBaseKindMap^[B.X, B.Y] := A * 2 + $57;
+    TerrainBaseKindMap^[Temp.X, Temp.Y] := A * 2 + $58;
     B := Temp;
     StepCellInCardinalDirection(@B, A);
     PlaceRiverSourcePair := 0;
@@ -2891,8 +2891,8 @@ end;
 { ADDRESS: MAIN 0x0016470c }
 function SumCellCornerHeights(X, Y: Integer): Word;
 begin
-  SumCellCornerHeights := Map0^[X, Y] + Map0^[X, Y - 1] + Map0^[X - 1, Y] +
-    Map0^[X - 1, Y - 1];
+  SumCellCornerHeights := TerrainHeightMap^[X, Y] + TerrainHeightMap^[X, Y - 1] + TerrainHeightMap^[X - 1, Y] +
+    TerrainHeightMap^[X - 1, Y - 1];
 end;
 {$F+}
 
@@ -2902,10 +2902,10 @@ function HasAdjacentRiverTile(Row, Col: Integer): Boolean;
 const
   AdjacentThreshold = $37;
 begin
-  if (MapTileA^[Row - 1][Col] >= AdjacentThreshold) or
-     (MapTileA^[Row + 1][Col] >= AdjacentThreshold) or
-     (MapTileA^[Row][Col - 1] >= AdjacentThreshold) or
-     (MapTileA^[Row][Col + 1] >= AdjacentThreshold) then
+  if (TerrainBaseKindMap^[Row - 1][Col] >= AdjacentThreshold) or
+     (TerrainBaseKindMap^[Row + 1][Col] >= AdjacentThreshold) or
+     (TerrainBaseKindMap^[Row][Col - 1] >= AdjacentThreshold) or
+     (TerrainBaseKindMap^[Row][Col + 1] >= AdjacentThreshold) then
     HasAdjacentRiverTile := True
   else
     HasAdjacentRiverTile := False;
@@ -2919,10 +2919,10 @@ var
   Count: Word;
 begin
   Count := 0;
-  if MapTileA^[Col - 1, Row] >= $37 then Inc(Count);
-  if MapTileA^[Col, Row - 1] >= $37 then Inc(Count);
-  if MapTileA^[Col + 1, Row] >= $37 then Inc(Count);
-  if MapTileA^[Col, Row + 1] >= $37 then Inc(Count);
+  if TerrainBaseKindMap^[Col - 1, Row] >= $37 then Inc(Count);
+  if TerrainBaseKindMap^[Col, Row - 1] >= $37 then Inc(Count);
+  if TerrainBaseKindMap^[Col + 1, Row] >= $37 then Inc(Count);
+  if TerrainBaseKindMap^[Col, Row + 1] >= $37 then Inc(Count);
   CountAdjacentRiverTiles := Count;
 end;
 {$F+}
@@ -3032,8 +3032,8 @@ var
   R: Word;
 begin
   case B of
-    0, 1: Cell := Map0^[C.X - 1, C.Y - 1];
-    2, 3: Cell := Map0^[C.X, C.Y];
+    0, 1: Cell := TerrainHeightMap^[C.X - 1, C.Y - 1];
+    2, 3: Cell := TerrainHeightMap^[C.X, C.Y];
   end;
   if GetMaxCellHeight(C.X, C.Y) > Cell then
     Alt := Cell
@@ -3088,20 +3088,20 @@ var
   function StepToAdjacentRiverTileForErasure(var P: TCell22): Word;
   begin
     StepToAdjacentRiverTileForErasure := 0;
-    if MapTileA^[P.X, P.Y - 1] >= $37 then
+    if TerrainBaseKindMap^[P.X, P.Y - 1] >= $37 then
       Dec(P.Y)
-    else if MapTileA^[P.X - 1, P.Y] >= $37 then
+    else if TerrainBaseKindMap^[P.X - 1, P.Y] >= $37 then
       Dec(P.X)
-    else if MapTileA^[P.X, P.Y + 1] >= $37 then
+    else if TerrainBaseKindMap^[P.X, P.Y + 1] >= $37 then
       Inc(P.Y)
-    else if MapTileA^[P.X + 1, P.Y] >= $37 then
+    else if TerrainBaseKindMap^[P.X + 1, P.Y] >= $37 then
       Inc(P.X)
     else
       StepToAdjacentRiverTileForErasure := 1;
   end;
 begin
   StepCellInCardinalDirection(@C, GetOppositeCardinalDirection(B));
-  if MapTileA^[C.X, C.Y] >= $37 then
+  if TerrainBaseKindMap^[C.X, C.Y] >= $37 then
     RefreshTerrainTile(Byte(C.X), Byte(C.Y));
   R := StepToAdjacentRiverTileForErasure(C);
   while R = 0 do
@@ -3155,26 +3155,26 @@ begin
   for Row := 1 to $F9 do
     for Col := 1 to $F9 do
     begin
-      if (MapTileA^[Col, Row] = 1) or (MapTileA^[Col, Row] = 0) or
-         (MapTileA^[Col, Row] = 4) then
+      if (TerrainBaseKindMap^[Col, Row] = 1) or (TerrainBaseKindMap^[Col, Row] = 0) or
+         (TerrainBaseKindMap^[Col, Row] = 4) then
       begin
-        if MapTileA^[Col, Row] <> 4 then
+        if TerrainBaseKindMap^[Col, Row] <> 4 then
         begin
-          if MapTileC^[Col, Row] = $10 then
+          if TerrainSlopeKindMap^[Col, Row] = $10 then
             case Random(6) of
-              0..2: G5510^[Col, Row] := 0;
-              3: G5510^[Col, Row] := 1;
-              4: G5510^[Col, Row] := 2;
-              5: G5510^[Col, Row] := 3;
+              0..2: TileVisualVariantMap^[Col, Row] := 0;
+              3: TileVisualVariantMap^[Col, Row] := 1;
+              4: TileVisualVariantMap^[Col, Row] := 2;
+              5: TileVisualVariantMap^[Col, Row] := 3;
             end
           else
-            G5510^[Col, Row] := Random(2);
+            TileVisualVariantMap^[Col, Row] := Random(2);
         end;
-      if MapTileMid^[Col, Row] = $FF then
+      if StructureTileKindMap^[Col, Row] = $FF then
         if Random(100) < DATEN.D0094 then
         begin
-          MapTileMid^[Col, Row] := $0C;
-          G5510^[Col, Row] := Byte(Integer(G5510^[Col, Row] *
+          StructureTileKindMap^[Col, Row] := $0C;
+          TileVisualVariantMap^[Col, Row] := Byte(Integer(TileVisualVariantMap^[Col, Row] *
             PSel16(Sel10Board)^[12].W0C) + Random(PW22(@PSel16(Sel10Board)^[12].F0)^));
         end;
       end;
@@ -3193,8 +3193,8 @@ begin
   for v1 := 1 to $f9 do
     for v2 := 1 to $f9 do
     begin
-      Val := Map0^[v1, v2] * 4 - Map0^[v1 - 1, v2] - Map0^[v1, v2 - 1] -
-             Map0^[v1 + 1, v2] - Map0^[v1, v2 + 1];
+      Val := TerrainHeightMap^[v1, v2] * 4 - TerrainHeightMap^[v1 - 1, v2] - TerrainHeightMap^[v1, v2 - 1] -
+             TerrainHeightMap^[v1 + 1, v2] - TerrainHeightMap^[v1, v2 + 1];
       if Val >= 3 then
         LowerHeightAboveZero(v1, v2)
       else if Val <= -3 then
@@ -3203,8 +3203,8 @@ begin
   for v1 := $f9 downto 1 do
     for v2 := $f9 downto 1 do
     begin
-      Val := Map0^[v1, v2] * 4 - Map0^[v1 - 1, v2] - Map0^[v1, v2 - 1] -
-             Map0^[v1 + 1, v2] - Map0^[v1, v2 + 1];
+      Val := TerrainHeightMap^[v1, v2] * 4 - TerrainHeightMap^[v1 - 1, v2] - TerrainHeightMap^[v1, v2 - 1] -
+             TerrainHeightMap^[v1 + 1, v2] - TerrainHeightMap^[v1, v2 + 1];
       if Val >= 3 then
         LowerHeightAboveZero(v1, v2)
       else if Val <= -3 then
@@ -3222,16 +3222,16 @@ var
 { ADDRESS: MAIN 0x0016517b }
   procedure ApplyInitialCoarseCellEffects(A0, A1: Byte);
   begin
-    if MapTileA^[A0, A1] >= $37 then
+    if TerrainBaseKindMap^[A0, A1] >= $37 then
       GFX.ScaleCoarseMapAtPoint(A0, A1, $70);
-    if MapTileA^[A0, A1] = 2 then
-      if MapTileC^[A0, A1] <> $10 then
+    if TerrainBaseKindMap^[A0, A1] = 2 then
+      if TerrainSlopeKindMap^[A0, A1] <> $10 then
         GFX.ScaleCoarseMapAtPoint(A0, A1, $6C);
-    if MapTileA^[A0, A1] = 0 then
-      if Map0^[A0, A1] <= 1 then
+    if TerrainBaseKindMap^[A0, A1] = 0 then
+      if TerrainHeightMap^[A0, A1] <= 1 then
         GFX.ScaleCoarseMapAtPoint(A0, A1, $65);
-    if MapTileMid^[A0, A1] <> $FF then
-      GFX.ApplyTileCoarseMapEffect(A0, A1, MapTileMid^[A0, A1], 0);
+    if StructureTileKindMap^[A0, A1] <> $FF then
+      GFX.ApplyTileCoarseMapEffect(A0, A1, StructureTileKindMap^[A0, A1], 0);
   end;
 begin
   for i1 := 0 to 250 do
@@ -3243,7 +3243,7 @@ end;
 { ADDRESS: MAIN 0x001652d4 }
 procedure InitializeMapTerrain;
 begin
-  if (PTRec6456(P6456)^.B190 <> 0) or (PTRec6456(P6456)^.B191 <> 0) then
+  if (PTRec6456(BackgroundFormPtr)^.B190 <> 0) or (PTRec6456(BackgroundFormPtr)^.B191 <> 0) then
   begin
     WASNUN.Proc8_3748(3, @DATMENU.PRec8(G71F2[15])^);
     ResetMapLayers;
@@ -3295,24 +3295,24 @@ begin
     case Direction of
       1:
         begin
-          BaseHeight := Map0^[X - 1, Y];
+          BaseHeight := TerrainHeightMap^[X - 1, Y];
           Dec(SecondPoint.Y);
         end;
       0:
         begin
-          BaseHeight := Map0^[X, Y - 1];
+          BaseHeight := TerrainHeightMap^[X, Y - 1];
           Dec(FirstPoint.X);
         end;
       2:
         begin
-          BaseHeight := Map0^[X, Y];
+          BaseHeight := TerrainHeightMap^[X, Y];
           Dec(FirstPoint.X);
           Dec(FirstPoint.Y);
           Dec(SecondPoint.Y);
         end;
       3:
         begin
-          BaseHeight := Map0^[X, Y];
+          BaseHeight := TerrainHeightMap^[X, Y];
           Dec(FirstPoint.X);
           Dec(SecondPoint.X);
           Dec(SecondPoint.Y);
@@ -3326,8 +3326,8 @@ begin
     begin
       LevelVertexToHeightWithCost(FirstPoint.X, FirstPoint.Y, BaseHeight - 1, Actor, Cost);
       LevelVertexToHeightWithCost(SecondPoint.X, SecondPoint.Y, BaseHeight - 1, Actor, Cost);
-      if (Map0^[FirstPoint.X, FirstPoint.Y] = BaseHeight - 1) and
-         (Map0^[SecondPoint.X, SecondPoint.Y] = BaseHeight - 1) then
+      if (TerrainHeightMap^[FirstPoint.X, FirstPoint.Y] = BaseHeight - 1) and
+         (TerrainHeightMap^[SecondPoint.X, SecondPoint.Y] = BaseHeight - 1) then
         Outcome := 1
       else
         Outcome := 0;
@@ -3336,8 +3336,8 @@ begin
     begin
       LevelVertexToHeightWithCost(FirstPoint.X, FirstPoint.Y, BaseHeight + 1, Actor, Cost);
       LevelVertexToHeightWithCost(SecondPoint.X, SecondPoint.Y, BaseHeight + 1, Actor, Cost);
-      if (Map0^[FirstPoint.X, FirstPoint.Y] = BaseHeight + 1) and
-         (Map0^[SecondPoint.X, SecondPoint.Y] = BaseHeight + 1) then
+      if (TerrainHeightMap^[FirstPoint.X, FirstPoint.Y] = BaseHeight + 1) and
+         (TerrainHeightMap^[SecondPoint.X, SecondPoint.Y] = BaseHeight + 1) then
         Outcome := 1
       else
         Outcome := 0;

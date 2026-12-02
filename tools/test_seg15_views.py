@@ -2,6 +2,7 @@
 import re
 import unittest
 from pathlib import Path
+from rebrew.metadata.functions import load_metadata
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -14,7 +15,8 @@ class Seg15ViewTest(unittest.TestCase):
         for name, address in (("014C", 0x6F8C), ("0172", 0x6F8C),
                               ("057A", 0x6F4C), ("05A0", 0x6F6C)):
             with self.subTest(name=name):
-                pattern = (rf"(?:function|procedure) Proc15_{name}[^\n]+;\ntype\s+"
+                symbol = load_metadata(ROOT)["MAIN", 0xF0000 + int(name, 16)]["symbol"]
+                pattern = (rf"(?:function|procedure) {re.escape(symbol)}[^\n]+;\ntype\s+"
                            r"TValues = packed record\s+"
                            r"Opaque: array\[0\.\.\$([0-9A-F]+)\] of Byte;\s+"
                            r"Values: array\[(\d+)\.\.(\d+)\] of LongInt;")
@@ -38,27 +40,27 @@ class Seg15ViewTest(unittest.TestCase):
     def test_tile_gate_uses_the_native_map_slot(self):
         import decompile
         source = (ROOT / "src/main/SEG15.PAS").read_text()
-        start = source.index("procedure Proc15_273A(")
+        start = source.index("procedure RemoveLinkedActorsForSelectedKinds(")
         used = re.search(r"case MAP\.(\w+)\^\[A1, A0\]", source[start:])[1]
         owner = (ROOT / "src/main/MAP.PAS").read_text()
-        block = owner[owner.index("  Map0: PGrid22;"):owner.index("  G5510: PGrid22;")]
+        block = owner[owner.index("  TerrainHeightMap: PGrid22;"):owner.index("  TileVisualVariantMap: PGrid22;")]
         names = re.findall(r"(\w+): PGrid22;", block)
         self.assertIn(used, names)
         native = decompile.Image(ROOT / "original/holiday.exe")
         anchor = next(decompile.engine().disasm(native.segments[6].at(0x1ED7, 4), 0x1ED7))
         self.assertEqual(anchor.mnemonic, "les")
         self.assertEqual(anchor.disp, 0x550C)
-        self.assertIn("case MapTileC^[Row, Col]", (ROOT / "src/main/GFX.PAS").read_text())
+        self.assertIn("case TerrainSlopeKindMap^[Row, Col]", (ROOT / "src/main/GFX.PAS").read_text())
         gate = list(decompile.engine().disasm(native.segments[15].at(0x273A, 53), 0x273A))
         slot = next(i.disp for i in gate if i.mnemonic == "les")
-        self.assertEqual(anchor.disp - 4 * (names.index("MapTileC") - names.index(used)), slot)
+        self.assertEqual(anchor.disp - 4 * (names.index("TerrainSlopeKindMap") - names.index(used)), slot)
 
     def test_generated_helpers_keep_the_native_near_scope(self):
         import gen_tree
         source = (ROOT / "src/main/SEG15.PAS").read_text()
         interface, implementation = source.split("\nimplementation\n", 1)
         for offset in (0x04CE, 0x075F, 0x08B2, 0x0903, 0x0918, 0x09E1, 0x15D9, 0x1A66, 0x1B5E, 0x267E, 0x273A, 0x276F):
-            symbol = f"Proc15_{offset:04X}"
+            symbol = load_metadata(ROOT)["MAIN", 0xF0000 + offset]["symbol"]
             row = next(r for r in gen_tree._RECOVERED_FREE_BODIES[15] if symbol + "(" in r[0] or symbol + ";" in r[0])
             with self.subTest(symbol=symbol):
                 self.assertTrue(gen_tree._near(row[2]))
@@ -97,7 +99,7 @@ class Seg15ViewTest(unittest.TestCase):
             self.assertEqual(instruction.disp, address)
             self.assertEqual(instruction.operands[-1 if address == 0x1479 else 0].size, 1)
         source = (ROOT / "src/main/SEG15.PAS").read_text()
-        start = source.index("function Proc15_0191(Actor: Byte): LongInt;", source.index("\nimplementation\n"))
+        start = source.index("function GetActorBalance(Actor: Byte): LongInt;", source.index("\nimplementation\n"))
         body = source[start:source.index("\nend;", start)]
         self.assertIn("DATEN.Pair0070[0]", body)
         self.assertIn("DATEN.Data1400[$79]", body)

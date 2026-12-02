@@ -84,11 +84,11 @@ begin
   for Player := 2 to DATEN.Data1400[$79] do
   begin
     PByte21(G70D6)^[Player] := 0;
-    PByte21(G70C6)^[Player] := 0;
+    PByte21(AIBuildStateTablePtr)^[Player] := 0;
     PByte21(G70D2)^[Player] := 0;
     for X := 1 to 250 do
       for Y := 1 to 250 do
-        if G5514^[X, Y] = Player then
+        if TileOwnerIdMap^[X, Y] = Player then
         begin
           { shortcut: one-row views retain native strides until allocation extents are recorded. }
           PCoords21(PPointer21(@MAP.Pad7080[$22])^)^[Player] := Coord;
@@ -100,9 +100,9 @@ begin
   for X := 1 to 250 do
     for Y := 1 to 250 do
     begin
-      Player := G5514^[X, Y];
+      Player := TileOwnerIdMap^[X, Y];
       if (Player >= 2) and (Player <= DATEN.Data1400[$79]) and
-        (MapTileA^[X, Y] >= 10) and (MapTileA^[X, Y] <= 58) and (Random(3) = 1) then
+        (TerrainBaseKindMap^[X, Y] >= 10) and (TerrainBaseKindMap^[X, Y] <= 58) and (Random(3) = 1) then
         AppendCoordinateQueueEntry(@PStreams21(PPointer21(@MAP.Pad70E2[4])^)^[Player], Y, X, Random(4));
     end;
 end;
@@ -131,7 +131,7 @@ function ComputeRandomizedBidBudget: LongInt;
 var
   Available: LongInt;
 begin
-  Available := Proc15_0191(Player) - SEG15.Proc15_057A(Player) +
+  Available := GetActorBalance(Player) - SEG15.GetActorLoanBalance(Player) +
     PLong21(@MAP.Pad64C2[12])^;
   if Budget > Available then
     ComputeRandomizedBidBudget := 0
@@ -149,7 +149,7 @@ begin
     begin
       if IsValidPackedMapPoint(MAP.PLong22(@Form^.W204)^) then
       begin
-        if G5514^[Form^.W204, Form^.W206] = Player then
+        if TileOwnerIdMap^[Form^.W204, Form^.W206] = Player then
           Value := 0
         else
           Value := ComputeRandomizedBidBudget;
@@ -169,10 +169,10 @@ begin
   end
   else if Player = 1 then
   begin
-    Value := Proc15_0191(1);
+    Value := GetActorBalance(1);
     if (PWord21(@MAP.Pad653E[$30])^ = $15) and
       IsValidPackedMapPoint(MAP.PLong22(@Form^.W204)^) and
-      (G5514^[Form^.W204, Form^.W206] = Player) then
+      (TileOwnerIdMap^[Form^.W204, Form^.W206] = Player) then
       Value := 0;
   end
   else
@@ -211,16 +211,16 @@ type
   PBuildings21 = ^TBuildings21;
 begin
   MatchesBuildingChoiceRule :=
-    ((PRules21(G70EE)^[Kind].B0 = $FF) or
-     (PRules21(G70EE)^[Kind].B0 = PBuildings21(G7372)^[Building].W8)) and
-    ((PRules21(G70EE)^[Kind].B1 = $FF) or
-     (PRules21(G70EE)^[Kind].B1 = PBuildings21(G7372)^[Building].W10) or
-     (PRules21(G70EE)^[Kind].B2 = $FF) or
-     (PRules21(G70EE)^[Kind].B2 = PBuildings21(G7372)^[Building].W10)) and
-    ((PRules21(G70EE)^[Kind].B3 = $FF) or (PRules21(G70EE)^[Kind].B3 = Building) or
-     (PRules21(G70EE)^[Kind].B4 = $FF) or (PRules21(G70EE)^[Kind].B4 = Building) or
-     (PRules21(G70EE)^[Kind].B5 = $FF) or (PRules21(G70EE)^[Kind].B5 = Building) or
-     (PRules21(G70EE)^[Kind].B6 = $FF) or (PRules21(G70EE)^[Kind].B6 = Building));
+    ((PRules21(AIBuildingRulesTablePtr)^[Kind].B0 = $FF) or
+     (PRules21(AIBuildingRulesTablePtr)^[Kind].B0 = PBuildings21(G7372)^[Building].W8)) and
+    ((PRules21(AIBuildingRulesTablePtr)^[Kind].B1 = $FF) or
+     (PRules21(AIBuildingRulesTablePtr)^[Kind].B1 = PBuildings21(G7372)^[Building].W10) or
+     (PRules21(AIBuildingRulesTablePtr)^[Kind].B2 = $FF) or
+     (PRules21(AIBuildingRulesTablePtr)^[Kind].B2 = PBuildings21(G7372)^[Building].W10)) and
+    ((PRules21(AIBuildingRulesTablePtr)^[Kind].B3 = $FF) or (PRules21(AIBuildingRulesTablePtr)^[Kind].B3 = Building) or
+     (PRules21(AIBuildingRulesTablePtr)^[Kind].B4 = $FF) or (PRules21(AIBuildingRulesTablePtr)^[Kind].B4 = Building) or
+     (PRules21(AIBuildingRulesTablePtr)^[Kind].B5 = $FF) or (PRules21(AIBuildingRulesTablePtr)^[Kind].B5 = Building) or
+     (PRules21(AIBuildingRulesTablePtr)^[Kind].B6 = $FF) or (PRules21(AIBuildingRulesTablePtr)^[Kind].B6 = Building));
 end;
 {$F+}
 
@@ -295,16 +295,16 @@ var
 begin
   if not IsValidPackedMapPoint(MAP.PLong22(@X)^) then
     Code := 6
-  else if not (MapTileMid^[X, Y] in DATEN.Set1358) then
+  else if not (StructureTileKindMap^[X, Y] in DATEN.Set1358) then
     Code := 3
-  else if MapTileA^[X, Y] = 2 then
+  else if TerrainBaseKindMap^[X, Y] = 2 then
     Code := 1
-  else if (MapTileA^[X, Y] >= 10) and (MapTileA^[X, Y] <= 58) then
+  else if (TerrainBaseKindMap^[X, Y] >= 10) and (TerrainBaseKindMap^[X, Y] <= 58) then
     Code := 4
-  else if (MapTileA^[X, Y] > 58) and (MapTileA^[X, Y] <= 94) and
-    not (MapTileA^[X, Y] in TileSets.Special) then
+  else if (TerrainBaseKindMap^[X, Y] > 58) and (TerrainBaseKindMap^[X, Y] <= 94) and
+    not (TerrainBaseKindMap^[X, Y] in TileSets.Special) then
     Code := 2
-  else if not (MapTileC^[X, Y] in TileSets.Occupied) then
+  else if not (TerrainSlopeKindMap^[X, Y] in TileSets.Occupied) then
     Code := 5
   else
     Code := 0;
@@ -324,7 +324,7 @@ var
   Done, Found: Boolean;
   Attempts: Integer;
 begin
-  Kind := PByte21(G70CE)^[Actor];
+  Kind := PByte21(AIChosenCategoryTablePtr)^[Actor];
   Done := False;
   case Kind of
     0:
@@ -333,7 +333,8 @@ begin
         Attempts := 1;
         while (not Found) and (Attempts <= 100) do
         begin
-          PByte21(G70DA)^[Actor] := PPChoices21(@MAP.Pad70E2[8])^^[Kind, Random(PPChoices21(@MAP.Pad70E2[8])^^[Kind, 0]) + 1];
+          PByte21(AIChosenBuildingTablePtr)^[Actor] := PPChoices21(@MAP.Pad70E2[8])^^[Kind,
+            Random(PPChoices21(@MAP.Pad70E2[8])^^[Kind, 0]) + 1];
           Found := True;
           Done := True;
           Inc(Attempts);
@@ -345,7 +346,8 @@ begin
         Attempts := 1;
         while (not Found) and (Attempts <= 100) do
         begin
-          PByte21(G70DA)^[Actor] := PPChoices21(@MAP.Pad70E2[8])^^[Kind, Random(PPChoices21(@MAP.Pad70E2[8])^^[Kind, 0]) + 1];
+          PByte21(AIChosenBuildingTablePtr)^[Actor] := PPChoices21(@MAP.Pad70E2[8])^^[Kind,
+            Random(PPChoices21(@MAP.Pad70E2[8])^^[Kind, 0]) + 1];
           Found := True;
           Done := True;
           Inc(Attempts);
@@ -357,7 +359,8 @@ begin
         Attempts := 1;
         while (not Found) and (Attempts <= 100) do
         begin
-          PByte21(G70DA)^[Actor] := PPChoices21(@MAP.Pad70E2[8])^^[Kind, Random(PPChoices21(@MAP.Pad70E2[8])^^[Kind, 0]) + 1];
+          PByte21(AIChosenBuildingTablePtr)^[Actor] := PPChoices21(@MAP.Pad70E2[8])^^[Kind,
+            Random(PPChoices21(@MAP.Pad70E2[8])^^[Kind, 0]) + 1];
           Found := True;
           Done := True;
           Inc(Attempts);
@@ -365,7 +368,8 @@ begin
       end;
     1, 2, 3:
       begin
-        PByte21(G70DA)^[Actor] := PPChoices21(@MAP.Pad70E2[8])^^[Kind, Random(PPChoices21(@MAP.Pad70E2[8])^^[Kind, 0]) + 1];
+        PByte21(AIChosenBuildingTablePtr)^[Actor] := PPChoices21(@MAP.Pad70E2[8])^^[Kind,
+          Random(PPChoices21(@MAP.Pad70E2[8])^^[Kind, 0]) + 1];
         Done := True;
       end;
   end;
@@ -414,7 +418,7 @@ var
     TrySelectActorBuildCategory := False;
     if PPPlayerCosts21(@MAP.Pad64F6[$1C])^^[Actor][Choice] + Extra <= Limit then
     begin
-      PByte21(G70CE)^[Actor] := Byte(Choice);
+      PByte21(AIChosenCategoryTablePtr)^[Actor] := Byte(Choice);
       TrySelectActorBuildCategory := True;
     end;
   end;
@@ -425,7 +429,7 @@ begin
     ChooseActorBuildCategory := False
   else if PByte21(G70D2)^[Actor] <> 0 then
   begin
-    PByte21(G70CE)^[Actor] := 0;
+    PByte21(AIChosenCategoryTablePtr)^[Actor] := 0;
     ChooseActorBuildCategory := True;
   end
   else
@@ -445,7 +449,7 @@ begin
       if TrySelectActorBuildCategory(LD2 + Random(40), L22 * 3 div 5, 7) then Exit;
       if not TrySelectActorBuildCategory(LA6 + Random(40), L22 * 3 div 5, 9) then
         if not TrySelectActorBuildCategory(L4E + Random(40), L22 * 3 div 5, 8) then
-          PByte21(G70CE)^[Actor] := 10;
+          PByte21(AIChosenCategoryTablePtr)^[Actor] := 10;
     end;
   end;
 end;
@@ -467,7 +471,8 @@ begin
     J := ColOrigin - 3;
     while (ColSpan + ColOrigin - 1 + 3 >= J) and not Ok do
     begin
-      if IsValidMapPoint(I, J) and (MapTileA^[I, J] >= 10) and (MapTileA^[I, J] <= 58) and (G5514^[I, J] = Value) then
+      if IsValidMapPoint(I, J) and (TerrainBaseKindMap^[I, J] >= 10) and (TerrainBaseKindMap^[I, J] <= 58)
+        and (TileOwnerIdMap^[I, J] = Value) then
         Ok := True;
       Inc(J);
     end;
@@ -485,7 +490,8 @@ begin
       I := RowOrigin - 3;
       while (RowSpan + RowOrigin - 1 + 3 >= I) and not Ok do
       begin
-        if IsValidMapPoint(I, J) and (MapTileA^[I, J] >= 10) and (MapTileA^[I, J] <= 58) and (G5514^[I, J] = Value) then
+        if IsValidMapPoint(I, J) and (TerrainBaseKindMap^[I, J] >= 10) and (TerrainBaseKindMap^[I, J] <= 58)
+          and (TileOwnerIdMap^[I, J] = Value) then
           Ok := True;
         Inc(I);
       end;
@@ -522,7 +528,7 @@ begin
         Coord.X := X;
         Coord.Y := Y;
       end
-      else if (MapTileA^[X, Y] >= 10) and (MapTileA^[X, Y] <= 58) then
+      else if (TerrainBaseKindMap^[X, Y] >= 10) and (TerrainBaseKindMap^[X, Y] <= 58) then
       begin
         Found := True;
         Coord.X := X;
@@ -582,9 +588,9 @@ begin
     for J := Y to PShapes21(Sel10Board)^[Kind].Height + Y - 1 do
       if not IsValidMapPoint(I, J) then
         IsBuildFootprintTerrainClear := False
-      else if not (MapTileMid^[I, J] in Set1358) then
+      else if not (StructureTileKindMap^[I, J] in Set1358) then
         IsBuildFootprintTerrainClear := False
-      else if MapTileA^[I, J] >= 10 then
+      else if TerrainBaseKindMap^[I, J] >= 10 then
         IsBuildFootprintTerrainClear := False
       else if (Kind >= $58) and (Kind <= $6B) then
       begin
@@ -620,10 +626,10 @@ begin
     J := Y - 1 - 1;
     while (PShapes21(Sel10Board)^[Kind].Height + Y - 1 + 2 >= J) and not Found do
     begin
-      if IsValidMapPoint(I, J) and not (MapTileMid^[I, J] in Set1358) and
-        (G5514^[I, J] = Actor) and
-        ((PRules21(G7372)^[MapTileMid^[I, J]].Tag = 0) or
-         (PRules21(G7372)^[MapTileMid^[I, J]].Tag = 1)) then
+      if IsValidMapPoint(I, J) and not (StructureTileKindMap^[I, J] in Set1358) and
+        (TileOwnerIdMap^[I, J] = Actor) and
+        ((PRules21(G7372)^[StructureTileKindMap^[I, J]].Tag = 0) or
+         (PRules21(G7372)^[StructureTileKindMap^[I, J]].Tag = 1)) then
       begin
         HasNearbyActorTag01Tile := True;
         Found := True;
@@ -636,7 +642,7 @@ end;
 
 begin
   MeetsActorBuildSiteRules := True;
-  case PByte21(G70CE)^[Actor] of
+  case PByte21(AIChosenCategoryTablePtr)^[Actor] of
     10:
       if GetCoarseMapValue(X, Y) < 180 then
         MeetsActorBuildSiteRules := False;
@@ -671,7 +677,7 @@ begin
 end;
 
 begin
-  Kind := PByte21(G70DA)^[Actor];
+  Kind := PByte21(AIChosenBuildingTablePtr)^[Actor];
   Attempts := 0;
   Found := False;
   X0 := Coord.X;
@@ -761,8 +767,8 @@ begin
   MaxY := PShapes21(Sel10Board)^[Kind].Height + Coord.Y - 1;
   for I := Coord.X - 2 to MaxX + 2 do
     for J := Coord.Y - 2 to MaxY + 2 do
-      if (MapTileMid^[I, J] in DATEN.Set1358) and
-        (MapTileC^[I, J] in TileSets.Occupied) and (GFX.GetMinCellHeight(I, J) > 0) then
+      if (StructureTileKindMap^[I, J] in DATEN.Set1358) and
+        (TerrainSlopeKindMap^[I, J] in TileSets.Occupied) and (GFX.GetMinCellHeight(I, J) > 0) then
       begin
         GFX.AppendCoordinateQueueEntry(GFX.PCoordinateQueue(@PPQueues21(@MAP.Pad70E2[0])^^[Actor]), J, I, 0);
         GFX.AppendCoordinateQueueEntry(GFX.PCoordinateQueue(@PPQueues21(@MAP.Pad70E2[0])^^[Actor]), J, I, 1);
@@ -784,15 +790,15 @@ var
   Code: Word;
 begin
   Code := GFX.ValidateTilePlacement(PPCoords21(@MAP.Pad7080[$22])^^[Actor].X,
-    PPCoords21(@MAP.Pad7080[$22])^^[Actor].Y, PByte21(G70DA)^[Actor], Actor, Cost);
+    PPCoords21(@MAP.Pad7080[$22])^^[Actor].Y, PByte21(AIChosenBuildingTablePtr)^[Actor], Actor, Cost);
   if Code = 14 then
     Code := 0;
   if Code = 0 then
   begin
     SEG15.PlaceConstruction(LongInt(PPCoords21(@MAP.Pad7080[$22])^^[Actor]),
-      PByte21(G70DA)^[Actor],Actor,PByte21(G70CE)^[Actor],Cost);
-    if (PByte21(G70D6)^[Actor] <> 0) and (PByte21(G70CE)^[Actor] = 0) then
-      QueueBuildRouteStartsAroundFootprint(PByte21(G70DA)^[Actor],
+      PByte21(AIChosenBuildingTablePtr)^[Actor],Actor,PByte21(AIChosenCategoryTablePtr)^[Actor],Cost);
+    if (PByte21(G70D6)^[Actor] <> 0) and (PByte21(AIChosenCategoryTablePtr)^[Actor] = 0) then
+      QueueBuildRouteStartsAroundFootprint(PByte21(AIChosenBuildingTablePtr)^[Actor],
         PPCoords21(@MAP.Pad7080[$22])^^[Actor], Actor);
   end;
   TryActorConstruction := Code;
@@ -839,14 +845,14 @@ begin
   if Fixed.W2[Actor] = 0 then
   begin
     Coord := PPCoords21(@MAP.Pad7080[$22])^^[Actor];
-    Kind := PByte21(G70DA)^[Actor];
+    Kind := PByte21(AIChosenBuildingTablePtr)^[Actor];
     Low := DATEN.Pair00A2[0];
     High := 0;
     for I := Coord.X - 1 to PShapes21(Sel10Board)^[Kind].Width + Coord.X - 1 do
       for J := Coord.Y - 1 to PShapes21(Sel10Board)^[Kind].Height + Coord.Y - 1 do
       begin
-        Low := GFX.MinInt32(Low, Map0^[I, J]);
-        High := GFX.MaxInt32(High, Map0^[I, J]);
+        Low := GFX.MinInt32(Low, TerrainHeightMap^[I, J]);
+        High := GFX.MaxInt32(High, TerrainHeightMap^[I, J]);
       end;
     Level := (High + Low) div 2;
     if (Level > 0) and (Level < 10) and
@@ -868,7 +874,7 @@ begin
   begin
     Cost := 0;
     Coord := PPCoords21(@MAP.Pad7080[$22])^^[Actor];
-    Kind := PByte21(G70DA)^[Actor];
+    Kind := PByte21(AIChosenBuildingTablePtr)^[Actor];
     Done := False;
     Code := 0;
     ColCount := 1;
@@ -881,14 +887,14 @@ begin
       J := Random(Rows);
       while (RowCount <= Rows) and (not Done) do
       begin
-        if (G5514^[I + Coord.X - 1, J + Coord.Y - 1] <> 0) and
-          (G5514^[I + Coord.X - 1, J + Coord.Y - 1] <> Actor) then
+        if (TileOwnerIdMap^[I + Coord.X - 1, J + Coord.Y - 1] <> 0) and
+          (TileOwnerIdMap^[I + Coord.X - 1, J + Coord.Y - 1] <> Actor) then
         begin
-          Fixed.B1[Actor] := G5514^[I + Coord.X - 1, J + Coord.Y - 1];
+          Fixed.B1[Actor] := TileOwnerIdMap^[I + Coord.X - 1, J + Coord.Y - 1];
           Done := True;
           Code := 1;
         end
-        else if Map0^[I + Coord.X - 1, J + Coord.Y - 1] <>
+        else if TerrainHeightMap^[I + Coord.X - 1, J + Coord.Y - 1] <>
           GFX.MinInt32(10, Fixed.B0[Actor]) then
         begin
           Code := MAP.StepVertexTowardHeightWithCost(I + Coord.X - 1, J + Coord.Y - 1,
@@ -1200,39 +1206,39 @@ var
   ConstructionResult: Integer;
 begin
   if PGuard21(G6F24)^[Actor] <> 0 then Exit;
-  case ShortInt(PByte21(G70C6)^[Actor]) of
+  case ShortInt(PByte21(AIBuildStateTablePtr)^[Actor]) of
     11:
-      G70F2 := M11;
+      AIBuildStateText := M11;
     9:
       begin
-        G70F2 := M9;
+        AIBuildStateText := M9;
         if FindActorStartingIsland(Actor) then
         begin
-          PByte21(G70C6)^[Actor] := 1;
-          PByte21(G70CE)^[Actor] := 0;
+          PByte21(AIBuildStateTablePtr)^[Actor] := 1;
+          PByte21(AIChosenCategoryTablePtr)^[Actor] := 0;
           PByte21(G70D2)^[Actor] := 1;
           PByte21(G70D6)^[Actor] := 1;
         end;
       end;
     8:
       begin
-        G70F2 := M8;
+        AIBuildStateText := M8;
         if FindDifferentIslandForActor(Actor) then
         begin
-          PCell12(G70DE)^[Actor].B8 := 0;
-          PByte21(G70C6)^[Actor] := 1;
-          PByte21(G70CE)^[Actor] := 0;
+          PCell12(AIBuildStepStateTablePtr)^[Actor].B8 := 0;
+          PByte21(AIBuildStateTablePtr)^[Actor] := 1;
+          PByte21(AIChosenCategoryTablePtr)^[Actor] := 0;
           PByte21(G70D2)^[Actor] := 1;
           PByte21(G70D6)^[Actor] := 1;
         end
         else
         begin
-          Inc(PCell12(G70DE)^[Actor].B8);
-          if PCell12(G70DE)^[Actor].B8 >= $64 then
+          Inc(PCell12(AIBuildStepStateTablePtr)^[Actor].B8);
+          if PCell12(AIBuildStepStateTablePtr)^[Actor].B8 >= $64 then
           begin
-            PCell12(G70DE)^[Actor].B8 := 0;
-            PByte21(G70C6)^[Actor] := 1;
-            PByte21(G70CE)^[Actor] := 0;
+            PCell12(AIBuildStepStateTablePtr)^[Actor].B8 := 0;
+            PByte21(AIBuildStateTablePtr)^[Actor] := 1;
+            PByte21(AIChosenCategoryTablePtr)^[Actor] := 0;
             PByte21(G70D2)^[Actor] := 1;
             PByte21(G70D6)^[Actor] := 1;
           end;
@@ -1240,128 +1246,128 @@ begin
       end;
     0:
       begin
-        G70F2 := M0;
+        AIBuildStateText := M0;
         ChooseActorBuildCategory(Actor);
-        PByte21(G70C6)^[Actor] := 1;
+        PByte21(AIBuildStateTablePtr)^[Actor] := 1;
       end;
     1:
       begin
-        G70F2 := M1;
+        AIBuildStateText := M1;
         if SelectActorBuildingChoice(Actor) then
         begin
-          PByte21(G70C6)^[Actor] := 2;
-          PCell12(G70DE)^[Actor].B2 := 0;
+          PByte21(AIBuildStateTablePtr)^[Actor] := 2;
+          PCell12(AIBuildStepStateTablePtr)^[Actor].B2 := 0;
         end
         else
         begin
-          PByte21(G70C6)^[Actor] := 0;
-          PByte21(G70CA)^[Actor] := 4;
+          PByte21(AIBuildStateTablePtr)^[Actor] := 0;
+          PByte21(AITaskStateTablePtr)^[Actor] := 4;
         end;
       end;
     2:
       begin
-        G70F2 := M2;
-        Inc(PCell12(G70DE)^[Actor].B2);
-        if PCell12(G70DE)^[Actor].B2 >
-          MinInt32(8, PSel21(Sel10Board)^[PByte21(G70DA)^[Actor]].W10) * 4 then
+        AIBuildStateText := M2;
+        Inc(PCell12(AIBuildStepStateTablePtr)^[Actor].B2);
+        if PCell12(AIBuildStepStateTablePtr)^[Actor].B2 >
+          MinInt32(8, PSel21(Sel10Board)^[PByte21(AIChosenBuildingTablePtr)^[Actor]].W10) * 4 then
         begin
-          PByte21(G70C6)^[Actor] := $a;
-          if PByte21(G70CA)^[Actor] <> 1 then
-            PByte21(G70CA)^[Actor] := 2;
+          PByte21(AIBuildStateTablePtr)^[Actor] := $a;
+          if PByte21(AITaskStateTablePtr)^[Actor] <> 1 then
+            PByte21(AITaskStateTablePtr)^[Actor] := 2;
         end
         else if PrepareActorBuildSearchSeed(Actor) then
-          PByte21(G70C6)^[Actor] := 3;
+          PByte21(AIBuildStateTablePtr)^[Actor] := 3;
       end;
     3:
       begin
-        G70F2 := M3;
+        AIBuildStateText := M3;
         if FindActorBuildingPlacement(Actor) then
         begin
-          PByte21(G70C6)^[Actor] := 4;
-          PCell12(G70DE)^[Actor].B4 := 0;
+          PByte21(AIBuildStateTablePtr)^[Actor] := 4;
+          PCell12(AIBuildStepStateTablePtr)^[Actor].B4 := 0;
         end
         else
-          PByte21(G70C6)^[Actor] := 2;
+          PByte21(AIBuildStateTablePtr)^[Actor] := 2;
       end;
     4:
       begin
-        G70F2 := M4;
-        Inc(PCell12(G70DE)^[Actor].B4);
+        AIBuildStateText := M4;
+        Inc(PCell12(AIBuildStepStateTablePtr)^[Actor].B4);
         ConstructionResult := TryActorConstruction(Actor);
         if ConstructionResult = 0 then
         begin
           if PByte21(G70D2)^[Actor] <> 0 then
           begin
-            PByte21(G70CA)^[Actor] := 2;
-            PByte21(G70C6)^[Actor] := $a;
+            PByte21(AITaskStateTablePtr)^[Actor] := 2;
+            PByte21(AIBuildStateTablePtr)^[Actor] := $a;
             PByte21(G70D2)^[Actor] := 0;
           end
           else
           begin
-            PByte21(G70C6)^[Actor] := 0;
-            PByte21(G70CA)^[Actor] := 2;
+            PByte21(AIBuildStateTablePtr)^[Actor] := 0;
+            PByte21(AITaskStateTablePtr)^[Actor] := 2;
           end;
         end
-        else if PCell12(G70DE)^[Actor].B4 > 1 then
-          PByte21(G70C6)^[Actor] := 2
+        else if PCell12(AIBuildStepStateTablePtr)^[Actor].B4 > 1 then
+          PByte21(AIBuildStateTablePtr)^[Actor] := 2
         else
           case ConstructionResult of
-            $14: PByte21(G70C6)^[Actor] := 5;
-            $c: PByte21(G70C6)^[Actor] := 6;
+            $14: PByte21(AIBuildStateTablePtr)^[Actor] := 5;
+            $c: PByte21(AIBuildStateTablePtr)^[Actor] := 6;
           else
-            PByte21(G70C6)^[Actor] := 2;
+            PByte21(AIBuildStateTablePtr)^[Actor] := 2;
           end;
       end;
     5:
       begin
-        G70F2 := M5;
+        AIBuildStateText := M5;
         if StepActorFootprintLeveling(Actor) then
-          PByte21(G70C6)^[Actor] := 4;
+          PByte21(AIBuildStateTablePtr)^[Actor] := 4;
       end;
     6:
       begin
-        G70F2 := M6;
+        AIBuildStateText := M6;
         if StepActorFootprintLeveling(Actor) then
-          PByte21(G70C6)^[Actor] := 4;
+          PByte21(AIBuildStateTablePtr)^[Actor] := 4;
       end;
     7:
       begin
-        G70F2 := M7;
-        if G634C = 0 then
+        AIBuildStateText := M7;
+        if DragPreviewActiveFlag = 0 then
         begin
           if ExtendActorBuildRoute(Actor) then
           begin
-            if PByte21(G70CA)^[Actor] <> 1 then
+            if PByte21(AITaskStateTablePtr)^[Actor] <> 1 then
             begin
-              PByte21(G70CA)^[Actor] := 2;
-              PByte21(G70C6)^[Actor] := 0;
+              PByte21(AITaskStateTablePtr)^[Actor] := 2;
+              PByte21(AIBuildStateTablePtr)^[Actor] := 0;
             end
             else
             begin
-              PByte21(G70C6)^[Actor] := 2;
-              PCell12(G70DE)^[Actor].B2 := 0;
+              PByte21(AIBuildStateTablePtr)^[Actor] := 2;
+              PCell12(AIBuildStepStateTablePtr)^[Actor].B2 := 0;
             end;
-            PCell12(G70DE)^[Actor].B10 := 0;
+            PCell12(AIBuildStepStateTablePtr)^[Actor].B10 := 0;
             if PByte21(G70D6)^[Actor] <> 0 then
               PByte21(G70D6)^[Actor] := 0;
           end
           else
-            PByte21(G70C6)^[Actor] := $a;
+            PByte21(AIBuildStateTablePtr)^[Actor] := $a;
         end;
       end;
     10:
       begin
-        G70F2 := M10;
-        Inc(PCell12(G70DE)^[Actor].B10);
-        if PCell12(G70DE)^[Actor].B10 <= $14 then
+        AIBuildStateText := M10;
+        Inc(PCell12(AIBuildStepStateTablePtr)^[Actor].B10);
+        if PCell12(AIBuildStepStateTablePtr)^[Actor].B10 <= $14 then
         begin
           if TryFindActorRoadBuildPoint(Actor) then
-            PByte21(G70C6)^[Actor] := 7;
+            PByte21(AIBuildStateTablePtr)^[Actor] := 7;
         end
         else
         begin
-          PCell12(G70DE)^[Actor].B10 := 0;
-          PByte21(G70C6)^[Actor] := 8;
+          PCell12(AIBuildStepStateTablePtr)^[Actor].B10 := 0;
+          PByte21(AIBuildStateTablePtr)^[Actor] := 8;
         end;
       end;
   end;
@@ -1383,11 +1389,11 @@ var
   Charge: TCharge21 absolute MAP.Pad64C2;
   Flags: TFlags21 absolute MAP.G6F28;
 begin
-  while (Proc15_0191(A0) < 0) and (Flags[A0] = 0) do
-    Proc15_05C6(Charge.Value, A0);
-  while (Proc15_0191(A0) > Charge.Value) and
-    (SEG15.Proc15_057A(A0) >= Charge.Value) do
-    Proc15_061B(Charge.Value, A0);
+  while (GetActorBalance(A0) < 0) and (Flags[A0] = 0) do
+    TryTakeActorLoan(Charge.Value, A0);
+  while (GetActorBalance(A0) > Charge.Value) and
+    (SEG15.GetActorLoanBalance(A0) >= Charge.Value) do
+    TryRepayActorLoan(Charge.Value, A0);
 end;
 {$F+}
 
@@ -1445,7 +1451,7 @@ begin
   while First <> nil do
   begin
     with First^ do
-      if G5514^[Coord.X, Coord.Y] = Actor then
+      if TileOwnerIdMap^[Coord.X, Coord.Y] = Actor then
         if PCosts21(G736E)^[Kind].Limit > Weight * Value then
           if Weight * 100 div PRules21(G7372)^[Kind].Capacity < Best then
           begin
@@ -1458,7 +1464,7 @@ begin
   while Second <> nil do
   begin
     with Second^ do
-      if G5514^[Coord.X, Coord.Y] = Actor then
+      if TileOwnerIdMap^[Coord.X, Coord.Y] = Actor then
         if PCosts21(G736E)^[Kind].Limit > Percent * Value div 100 then
           if Percent < Best then
             if PRules21(G7372)^[Kind].Mode <> 1 then
@@ -1475,9 +1481,9 @@ end;
 { ADDRESS: MAIN 0x00152cc1 }
 procedure AssignActorBuildingChoice(A0, A1: Byte);
 begin
-  PByte21(G70CA)^[A1] := 1;
-  PByte21(G70DA)^[A1] := A0;
-  PByte21(G70C6)^[A1] := 2;
+  PByte21(AITaskStateTablePtr)^[A1] := 1;
+  PByte21(AIChosenBuildingTablePtr)^[A1] := A0;
+  PByte21(AIBuildStateTablePtr)^[A1] := 2;
 end;
 
 {$F-}
@@ -1498,30 +1504,30 @@ var
   Tile: Byte;
 begin
   if PGuard21(G6F24)^[Actor] <> 0 then Exit;
-  case ShortInt(PByte21(G70CA)^[Actor]) of
+  case ShortInt(PByte21(AITaskStateTablePtr)^[Actor]) of
     0:
       AdvanceActorBuildingState(Actor);
     1:
       AdvanceActorBuildingState(Actor);
     2:
       begin
-        G70F2 := Msg2;
+        AIBuildStateText := Msg2;
         BalanceActorLoans(Actor);
-        if (Flags[Actor] <> 0) and (Proc15_0191(Actor) < 0) then
+        if (Flags[Actor] <> 0) and (GetActorBalance(Actor) < 0) then
         begin
           if Random(100) < 1 then
-            PByte21(G70CA)^[Actor] := 5
+            PByte21(AITaskStateTablePtr)^[Actor] := 5
           else
-            PByte21(G70CA)^[Actor] := 4;
+            PByte21(AITaskStateTablePtr)^[Actor] := 4;
         end
         else if Random(1000) >= 1 then
-          PByte21(G70CA)^[Actor] := 0
+          PByte21(AITaskStateTablePtr)^[Actor] := 0
         else
-          PByte21(G70CA)^[Actor] := 5;
+          PByte21(AITaskStateTablePtr)^[Actor] := 5;
       end;
     5:
       begin
-        G70F2 := Msg5;
+        AIBuildStateText := Msg5;
         Inc(G7070[Actor]);
         if G7070[Actor] > 1 then
         begin
@@ -1531,7 +1537,7 @@ begin
             if Random(100) < 20 then
             begin
               NormalizeMapPoint(MAP.PLong22(@V.W.X)^, Spot);
-              Tile := MapTileMid^[Spot.X, Spot.Y];
+              Tile := StructureTileKindMap^[Spot.X, Spot.Y];
               if Tile <> $FF then
               begin
                 if PRec736E(G736E)^[Tile].A <= 10 then
@@ -1543,27 +1549,27 @@ begin
             else
             begin
               ClearTileActorsAndSpawnKind37(V.W.Y, V.W.X);
-              Proc15_280B(V.Ptr, Actor);
+              DemolishTileOrBuilding(V.Ptr, Actor);
               ClearInitialObjectKinds(V.W.Y, V.W.X);
             end;
-            PByte21(G70CA)^[Actor] := 2;
+            PByte21(AITaskStateTablePtr)^[Actor] := 2;
           end
           else
-            PByte21(G70CA)^[Actor] := 4;
+            PByte21(AITaskStateTablePtr)^[Actor] := 4;
         end;
       end;
     4:
       begin
-        G70F2 := Msg4;
+        AIBuildStateText := Msg4;
         Inc(G7060[Actor]);
         if G7060[Actor] > 10 then
         begin
           G7060[Actor] := 0;
-          PByte21(G70CA)^[Actor] := 2;
+          PByte21(AITaskStateTablePtr)^[Actor] := 2;
         end;
       end;
     3:
-      G70F2 := Msg3;
+      AIBuildStateText := Msg3;
   end;
 end;
 {$F+}
@@ -1576,7 +1582,7 @@ var
   B: Word;
   LowB: Byte absolute B;
 begin
-  G70F2 := 'Gar nix';
+  AIBuildStateText := 'Gar nix';
   LowB := 0;
   Inc(PLong21(@MAP.Pad7080[$42])^);
   if DATEN.Data1400[$78] > 0 then
@@ -1614,21 +1620,21 @@ begin
   BlockWrite(F, PPointer21(@MAP.Pad7080[$3A])^^, 14);
   BlockWrite(F, PPointer21(@MAP.Pad7080[$3E])^^, 14);
   BlockWrite(F, MAP.Pad7080[$42], 4);
-  BlockWrite(F, G70C6^, 7);
-  BlockWrite(F, G70CA^, 7);
-  BlockWrite(F, G70CE^, 7);
+  BlockWrite(F, AIBuildStateTablePtr^, 7);
+  BlockWrite(F, AITaskStateTablePtr^, 7);
+  BlockWrite(F, AIChosenCategoryTablePtr^, 7);
   BlockWrite(F, G70D2^, 7);
   BlockWrite(F, G70D6^, 7);
-  BlockWrite(F, G70DA^, 7);
-  BlockWrite(F, G70DE^, 84);
+  BlockWrite(F, AIChosenBuildingTablePtr^, 7);
+  BlockWrite(F, AIBuildStepStateTablePtr^, 84);
   for Actor := 2 to DATEN.Data1400[$79] do
   begin
     GFX.WriteCoordinateQueue(F, PPPlayerCoordinateQueues(@MAP.Pad70E2[0])^^[Actor]);
     GFX.WriteCoordinateQueue(F, PPPlayerCoordinateQueues(@MAP.Pad70E2[4])^^[Actor]);
   end;
   BlockWrite(F, PPointer21(@MAP.Pad70E2[8])^^, 533);
-  BlockWrite(F, G70EE^, 91);
-  BlockWrite(F, G70F2, 256);
+  BlockWrite(F, AIBuildingRulesTablePtr^, 91);
+  BlockWrite(F, AIBuildStateText, 256);
 end;
 {$I+}
 
@@ -1663,21 +1669,21 @@ begin
   BlockRead(F, PPointer21(@MAP.Pad7080[$3A])^^, 14);
   BlockRead(F, PPointer21(@MAP.Pad7080[$3E])^^, 14);
   BlockRead(F, MAP.Pad7080[$42], 4);
-  BlockRead(F, G70C6^, 7);
-  BlockRead(F, G70CA^, 7);
-  BlockRead(F, G70CE^, 7);
+  BlockRead(F, AIBuildStateTablePtr^, 7);
+  BlockRead(F, AITaskStateTablePtr^, 7);
+  BlockRead(F, AIChosenCategoryTablePtr^, 7);
   BlockRead(F, G70D2^, 7);
   BlockRead(F, G70D6^, 7);
-  BlockRead(F, G70DA^, 7);
-  BlockRead(F, G70DE^, 84);
+  BlockRead(F, AIChosenBuildingTablePtr^, 7);
+  BlockRead(F, AIBuildStepStateTablePtr^, 84);
   for Actor := 2 to DATEN.Data1400[$79] do
   begin
     GFX.ReadCoordinateQueue(F, PPPlayerCoordinateQueues(@MAP.Pad70E2[0])^^[Actor]);
     GFX.ReadCoordinateQueue(F, PPPlayerCoordinateQueues(@MAP.Pad70E2[4])^^[Actor]);
   end;
   BlockRead(F, PPointer21(@MAP.Pad70E2[8])^^, 533);
-  BlockRead(F, G70EE^, 91);
-  BlockRead(F, G70F2, 256);
+  BlockRead(F, AIBuildingRulesTablePtr^, 91);
+  BlockRead(F, AIBuildStateText, 256);
 end;
 {$I+}
 
@@ -1726,10 +1732,10 @@ begin
     PPActorWords21(@MAP.Pad7080[$36])^^[Actor] := 1;
     PPActorWords21(@MAP.Pad7080[$3A])^^[Actor] := Random(2) + 7;
     PPActorWords21(@MAP.Pad7080[$3E])^^[Actor] := PPActorWords21(@MAP.Pad7080[$32])^^[Actor];
-    PActorBytes21(G70C6)^[Actor] := 9;
-    PActorBytes21(G70CA)^[Actor] := 2;
-    PActorBytes21(G70CE)^[Actor] := 0;
-    PActorBytes21(G70DA)^[Actor] := $FF;
+    PActorBytes21(AIBuildStateTablePtr)^[Actor] := 9;
+    PActorBytes21(AITaskStateTablePtr)^[Actor] := 2;
+    PActorBytes21(AIChosenCategoryTablePtr)^[Actor] := 0;
+    PActorBytes21(AIChosenBuildingTablePtr)^[Actor] := $FF;
     for J := 0 to 12 do
       PPActorValues21(@MAP.Pad64F6[$1C])^^[Actor, J] := 0;
     PActorBytes21(G70D2)^[Actor] := 0;
@@ -1739,7 +1745,7 @@ begin
     PPActorCoords21(@MAP.Pad7080[$2A])^^[Actor] := PPActorCoords21(@MAP.Pad7080[$22])^^[Actor];
     PPActorBytes21(@MAP.Pad7080[$2E])^^[Actor] := 0;
     for I := 4 to 11 do
-      PActorCells21(G70DE)^[Actor, I] := 0;
+      PActorCells21(AIBuildStepStateTablePtr)^[Actor, I] := 0;
   end;
   PLong21(@MAP.Pad7080[$42])^ := 0;
 end;
@@ -1765,9 +1771,9 @@ begin
     begin
       Read(F, Value);
       if Value < 0 then
-        PRules21(G70EE)^[I, J] := $FF
+        PRules21(AIBuildingRulesTablePtr)^[I, J] := $FF
       else
-        PRules21(G70EE)^[I, J] := Byte(Value);
+        PRules21(AIBuildingRulesTablePtr)^[I, J] := Byte(Value);
     end;
   CloseFile(F);
 end;
@@ -1799,18 +1805,18 @@ begin
   GetMem(PPointer21(@MAP.Pad7080[$22])^, 28);
   GetMem(PPointer21(@MAP.Pad7080[$2A])^, 28);
   GetMem(PPointer21(@MAP.Pad7080[$2E])^, 7);
-  GetMem(G70C6, 7);
-  GetMem(G70CA, 7);
-  GetMem(G70CE, 7);
+  GetMem(AIBuildStateTablePtr, 7);
+  GetMem(AITaskStateTablePtr, 7);
+  GetMem(AIChosenCategoryTablePtr, 7);
   GetMem(G70D2, 7);
   GetMem(G70D6, 7);
-  GetMem(G70DA, 7);
+  GetMem(AIChosenBuildingTablePtr, 7);
   GetMem(PPointer21(@MAP.Pad64F6[$1C])^, 364);
-  GetMem(G70DE, 84);
+  GetMem(AIBuildStepStateTablePtr, 84);
   GetMem(PPointer21(@MAP.Pad70E2[0])^, 84);
   GetMem(PPointer21(@MAP.Pad70E2[4])^, 84);
   GetMem(PPointer21(@MAP.Pad70E2[8])^, 533);
-  GetMem(G70EE, 91);
+  GetMem(AIBuildingRulesTablePtr, 91);
   for Actor := 2 to 8 do
   begin
     GFX.InitializeCoordinateQueue(PPPlayerCoordinateQueues(@MAP.Pad70E2[4])^^[Actor]);
@@ -1854,14 +1860,14 @@ begin
   FreeMem(PPointer21(@MAP.Pad7080[$22])^, 28);
   FreeMem(PPointer21(@MAP.Pad7080[$2A])^, 28);
   FreeMem(PPointer21(@MAP.Pad7080[$2E])^, 7);
-  FreeMem(G70C6, 7);
-  FreeMem(G70CA, 7);
-  FreeMem(G70CE, 7);
+  FreeMem(AIBuildStateTablePtr, 7);
+  FreeMem(AITaskStateTablePtr, 7);
+  FreeMem(AIChosenCategoryTablePtr, 7);
   FreeMem(PPointer21(@MAP.Pad64F6[$1C])^, 364);
   FreeMem(G70D2, 7);
   FreeMem(G70D6, 7);
-  FreeMem(G70DA, 7);
-  FreeMem(G70DE, 84);
+  FreeMem(AIChosenBuildingTablePtr, 7);
+  FreeMem(AIBuildStepStateTablePtr, 84);
   FreeMem(PPointer21(@MAP.Pad70E2[0])^, 84);
   FreeMem(PPointer21(@MAP.Pad70E2[4])^, 84);
   FreeMem(PPointer21(@MAP.Pad70E2[8])^, 533);
