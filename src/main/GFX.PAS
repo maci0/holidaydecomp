@@ -799,6 +799,7 @@ begin
   ReadByteBuffer(F, PPByte6(@Queue.YCoordinates)^);
 end;
 
+{ ADDRESS: ENGLISH 0x0006204f }
 { ADDRESS: MAIN 0x00060ee7 }
 function ClampNonNegative(Value: LongInt): LongInt;
 begin
@@ -808,6 +809,7 @@ begin
     ClampNonNegative := 0;
 end;
 
+{ ADDRESS: ENGLISH 0x00062081 }
 { ADDRESS: MAIN 0x00060f19 }
 function MaxInt32(Left, Right: LongInt): LongInt;
 begin
@@ -817,6 +819,7 @@ begin
     MaxInt32 := Right;
 end;
 
+{ ADDRESS: ENGLISH 0x000620bb }
 { ADDRESS: MAIN 0x00060f53 }
 function MinInt32(Left, Right: LongInt): LongInt;
 begin
@@ -826,12 +829,14 @@ begin
     MinInt32 := Right;
 end;
 
+{ ADDRESS: ENGLISH 0x000620f5 }
 { ADDRESS: MAIN 0x00060f8d }
 function SquareInt32;
 begin
   SquareInt32 := Value * Value;
 end;
 
+{ ADDRESS: ENGLISH 0x0006211a }
 { ADDRESS: MAIN 0x00060fb2 }
 function AbsDifference32(Left, Right: LongInt): LongInt;
 begin
@@ -932,6 +937,7 @@ begin
   PWord6(@MAP.Pad5FD0[$E])^ := Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$6])^).Canvas.Handle;
 end;
 
+{ ADDRESS: ENGLISH 0x0006267f }
 { ADDRESS: MAIN 0x00061517 }
 function PointWithinBounds(X, Y, MinX, MinY, MaxX, MaxY: Integer): Boolean;
 begin
@@ -1132,6 +1138,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x000630fb }
 { ADDRESS: MAIN 0x00061f93 }
 function IsValidMapPoint(X, Y: Integer): Boolean;
 begin
@@ -1141,6 +1148,7 @@ begin
     IsValidMapPoint := True;
 end;
 
+{ ADDRESS: ENGLISH 0x0006312a }
 { ADDRESS: MAIN 0x00061fc2 }
 function IsValidPackedMapPoint(Position: LongInt): Boolean;
 type TPackedMapPointView = packed record X, Y: Word; end;

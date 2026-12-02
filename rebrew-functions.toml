@@ -15281,3 +15281,83 @@ file = "src/main/SEG24.PAS"
 kind = "FUNCTION"
 updated_by = "intake"
 updated_at = "2026-12-02T19:44:56+00:00"
+
+["ENGLISH.0x00062081"]
+size = 58
+note = "Shared GFX source candidate. Complete native min/max body agrees with MAIN and the current German rebuild; no relocations, English build or byte-match verdict."
+kind = "FUNCTION"
+name = "MaxInt32"
+symbol = "MaxInt32"
+file = "src/main/GFX.PAS"
+updated_by = "intake"
+updated_at = "2026-12-02T19:58:49+00:00"
+
+["ENGLISH.0x000620bb"]
+size = 58
+note = "Shared GFX source candidate. Complete native min/max body agrees with MAIN and the current German rebuild; no relocations, English build or byte-match verdict."
+kind = "FUNCTION"
+name = "MinInt32"
+symbol = "MinInt32"
+file = "src/main/GFX.PAS"
+updated_by = "intake"
+updated_at = "2026-12-02T19:58:49+00:00"
+
+["ENGLISH.0x0006204f"]
+size = 50
+note = "Shared GFX numeric source candidate. Complete native body and resolved calls agree after linker operand mapping; no English build or byte-match verdict."
+kind = "FUNCTION"
+name = "ClampNonNegative"
+symbol = "ClampNonNegative"
+file = "src/main/GFX.PAS"
+updated_by = "intake"
+updated_at = "2026-12-02T20:10:00+00:00"
+
+["ENGLISH.0x000620f5"]
+size = 37
+note = "Shared GFX numeric source candidate. Complete native body and resolved calls agree after linker operand mapping; no English build or byte-match verdict."
+kind = "FUNCTION"
+name = "SquareInt32"
+symbol = "SquareInt32"
+file = "src/main/GFX.PAS"
+updated_by = "intake"
+updated_at = "2026-12-02T20:10:00+00:00"
+
+["ENGLISH.0x0006211a"]
+size = 43
+note = "Shared GFX numeric source candidate. Complete native body and resolved calls agree after linker operand mapping; no English build or byte-match verdict."
+kind = "FUNCTION"
+name = "AbsDifference32"
+symbol = "AbsDifference32"
+file = "src/main/GFX.PAS"
+updated_by = "intake"
+updated_at = "2026-12-02T20:10:00+00:00"
+
+["ENGLISH.0x0006267f"]
+size = 53
+note = "Shared GFX numeric source candidate. Complete native body and resolved calls agree after linker operand mapping; no English build or byte-match verdict."
+kind = "FUNCTION"
+name = "PointWithinBounds"
+symbol = "PointWithinBounds"
+file = "src/main/GFX.PAS"
+updated_by = "intake"
+updated_at = "2026-12-02T20:10:00+00:00"
+
+["ENGLISH.0x000630fb"]
+size = 47
+note = "Shared GFX numeric source candidate. Complete native body and resolved calls agree after linker operand mapping; no English build or byte-match verdict."
+kind = "FUNCTION"
+name = "IsValidMapPoint"
+symbol = "IsValidMapPoint"
+file = "src/main/GFX.PAS"
+updated_by = "intake"
+updated_at = "2026-12-02T20:10:00+00:00"
+
+["ENGLISH.0x0006312a"]
+size = 25
+note = "Shared GFX numeric source candidate. Complete native body and resolved calls agree after linker operand mapping; no English build or byte-match verdict."
+kind = "FUNCTION"
+name = "IsValidPackedMapPoint"
+symbol = "IsValidPackedMapPoint"
+file = "src/main/GFX.PAS"
+updated_by = "intake"
+updated_at = "2026-12-02T20:10:00+00:00"

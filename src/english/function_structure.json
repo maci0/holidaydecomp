@@ -2721,18 +2721,45 @@
   },
   {
     "va": 401487,
-    "size": 32,
-    "name": "sub_6204f"
+    "size": 50,
+    "name": "sub_6204f",
+    "extent_history": [
+      {
+        "old_size": 32,
+        "new_size": 50,
+        "reason": "Complete numeric helper bodies and resolved calls match MAIN; the final far return and next entry establish each reviewed extent.",
+        "binary_hash": "cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9",
+        "changed_at": "2026-12-02T20:10:00.181079+00:00"
+      }
+    ]
   },
   {
     "va": 401537,
-    "size": 36,
-    "name": "sub_62081"
+    "size": 58,
+    "name": "sub_62081",
+    "extent_history": [
+      {
+        "old_size": 36,
+        "new_size": 58,
+        "reason": "Complete min/max bodies match the MAIN reference and rebuild; branches and the final far return require all 58 bytes.",
+        "binary_hash": "cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9",
+        "changed_at": "2026-12-02T19:58:22.969786+00:00"
+      }
+    ]
   },
   {
     "va": 401595,
-    "size": 36,
-    "name": "sub_620bb"
+    "size": 58,
+    "name": "sub_620bb",
+    "extent_history": [
+      {
+        "old_size": 36,
+        "new_size": 58,
+        "reason": "Complete min/max bodies match the MAIN reference and rebuild; branches and the final far return require all 58 bytes.",
+        "binary_hash": "cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9",
+        "changed_at": "2026-12-02T19:58:22.969786+00:00"
+      }
+    ]
   },
   {
     "va": 401653,
@@ -2776,8 +2803,17 @@
   },
   {
     "va": 403071,
-    "size": 42,
-    "name": "sub_6267f"
+    "size": 53,
+    "name": "sub_6267f",
+    "extent_history": [
+      {
+        "old_size": 42,
+        "new_size": 53,
+        "reason": "Complete numeric helper bodies and resolved calls match MAIN; the final far return and next entry establish each reviewed extent.",
+        "binary_hash": "cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9",
+        "changed_at": "2026-12-02T20:10:00.181079+00:00"
+      }
+    ]
   },
   {
     "va": 403124,
@@ -2841,8 +2877,17 @@
   },
   {
     "va": 405755,
-    "size": 36,
-    "name": "sub_630fb"
+    "size": 47,
+    "name": "sub_630fb",
+    "extent_history": [
+      {
+        "old_size": 36,
+        "new_size": 47,
+        "reason": "Complete numeric helper bodies and resolved calls match MAIN; the final far return and next entry establish each reviewed extent.",
+        "binary_hash": "cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9",
+        "changed_at": "2026-12-02T20:10:00.181079+00:00"
+      }
+    ]
   },
   {
     "va": 405802,

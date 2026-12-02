@@ -1,0 +1,135 @@
+{
+  "checked_on": "2026-12-03",
+  "target": "english",
+  "reference": {
+    "path": "original/holiday_en.exe",
+    "sha256": "cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9"
+  },
+  "compiler_profile": "delphi-1.0",
+  "probe": {
+    "source_sha256": "17a37b9f0adb6d4392bf3e554edf33750c5477b252845ff9da9358b8cd2ed62d",
+    "exe_sha256": "fb971578e40fa903f7b59b76299345a38fcf6dc5e4e8100a63b094d420131eb2",
+    "map_sha256": "1ad4e05e61e07f65948c5e895f45dec586fa75e49458a002927f209597ef3196",
+    "args": [
+      "-B",
+      "-$S-",
+      "-GS",
+      "-GD",
+      "FILES.DPR"
+    ]
+  },
+  "provider_symbol": "SysUtils.DeleteFile",
+  "provider_map": "0002:058A DeleteFile; next symbol 0002:05AE RenameFile",
+  "native_segment_index": 33,
+  "provider_body_extent": [
+    1418,
+    1454
+  ],
+  "native_body_extent": [
+    2477,
+    2513
+  ],
+  "body_bytes": 36,
+  "literal_body_bytes_equal": 34,
+  "remaining_body_difference": "near relative-call displacement; probe target 0x04E4, native target 0x0836",
+  "helper": {
+    "shared_helper_bytes": 38,
+    "exact_after_normalizing_one_internal_far_operand": true,
+    "callee_identity": "StrPLCopy",
+    "callee_probe_map": "0002:0788 StrPLCopy; next 0002:07AD StrRScan",
+    "callee_native_extent": [
+      2821,
+      2858
+    ],
+    "complete_callee_bytes": 37,
+    "complete_callee_raw_exact": true,
+    "import_target_both": "KEYBOARD ordinal 5",
+    "provider_layout": [
+      {
+        "image": "probe",
+        "helper_extent": [
+          1252,
+          1290
+        ],
+        "helper_complete_bytes": 38,
+        "fixups": [
+          {
+            "relative_site": 17,
+            "source": 3,
+            "flags": 0,
+            "target1": 2,
+            "target2": 1928,
+            "additive": false
+          },
+          {
+            "relative_site": 30,
+            "source": 3,
+            "flags": 1,
+            "target1": 4,
+            "target2": 5,
+            "additive": false,
+            "import_module": "KEYBOARD"
+          }
+        ],
+        "internal_calls": [
+          {
+            "relative_site": 16,
+            "target": [
+              2,
+              1928
+            ]
+          }
+        ]
+      },
+      {
+        "image": "native",
+        "helper_extent": [
+          2102,
+          2140
+        ],
+        "helper_complete_bytes": 38,
+        "fixups": [
+          {
+            "relative_site": 19,
+            "source": 2,
+            "flags": 0,
+            "target1": 34,
+            "target2": 0,
+            "additive": false
+          },
+          {
+            "relative_site": 30,
+            "source": 3,
+            "flags": 1,
+            "target1": 9,
+            "target2": 5,
+            "additive": false,
+            "import_module": "KEYBOARD"
+          }
+        ],
+        "internal_calls": [
+          {
+            "relative_site": 16,
+            "target": [
+              34,
+              2821
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "game_callers": [
+    {
+      "segment_one_based": 9,
+      "segment_zero_based": 8,
+      "site": 4572,
+      "flattened_va": "0x000811DC",
+      "target_segment_one_based": 34,
+      "target": 2477,
+      "unit_group": "Datmenu, evidenced by English TDateimenue RTTI in segment index 8",
+      "enclosing_published_method": "unresolved; function discovery inventory does not cover this site"
+    }
+  ],
+  "scope": "Complete provider-body attribution with resolved helper and import targets. It explains the 36-byte SysUtils size increase, not whole English file or SDK segment equality. No SDK body was disassembled and no binary was patched."
+}

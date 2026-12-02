@@ -55,6 +55,27 @@ their native spans and relocation mapping. These are source candidates with
 no English build or match verdict. The inventory also contains SDK candidates;
 their enumeration is not SDK implementation recovery or reversing progress.
 
+Eight additional GFX arithmetic and coordinate helpers have complete reviewed
+English spans. Six leaf bodies agree literally; two wrappers agree after
+accounting for linker operands and resolving their calls to System:14A4 and
+IsValidMapPoint. Five automatic extents cut off branches or the final far return;
+guarded inventory repairs retain boundary evidence and the reference hash.
+The bindings cover complete bodies, without implying that the repacked GFX
+segment or English program matches.
+
+The [stock-provider comparison](evidence/english-sysutils-provider.json) attributes
+the English SysUtils segment's extra 36 bytes to retained DeleteFile code.
+An isolated SDK-only compilation supplies the same complete body after its
+near-call displacement is accounted for. The helper's internal call resolves
+to the raw-identical StrPLCopy body, and its import resolves to KEYBOARD ordinal
+5 in both images. This explains the size increase without establishing whole
+SDK segment or executable equality.
+
+The real English call comes from the Datmenu map-deletion helper at 0x0008110C.
+It confirms deletion, forms the selected filename with a .map suffix, calls
+DeleteFile and refreshes the file list. Its language, directory, selection and
+list-cache ownership still need English bindings before source integration.
+
 ## Stock library providers
 
 Microsoft WaveMix is a supplied multimedia library, outside the reversing
