@@ -1,7 +1,7 @@
 {
   "target": "main",
-  "source_sha256": "7332e07f350757f6acada260a5e6df6ab0b219633bdef680c60aeba6e4c863dd",
-  "source_files": 30,
+  "source_sha256": "2f175e586f167f5c74cdc1f7adac70deb4018a15da0689cdf4a7b5ffcd2e4400",
+  "source_files": 34,
   "procedures": {
     "candidate": 1240,
     "empty_stub": 31,
@@ -61,9 +61,29 @@
       "empty_stub": 0
     },
     {
-      "file": "src/main/HIGHSCOR.PAS",
-      "candidate": 70,
+      "file": "src/main/DATMENU.PAS",
+      "candidate": 29,
       "empty_stub": 2
+    },
+    {
+      "file": "src/main/HIGHSCOR.PAS",
+      "candidate": 24,
+      "empty_stub": 0
+    },
+    {
+      "file": "src/main/WASNUN.PAS",
+      "candidate": 8,
+      "empty_stub": 0
+    },
+    {
+      "file": "src/main/PAUSE.PAS",
+      "candidate": 5,
+      "empty_stub": 0
+    },
+    {
+      "file": "src/main/HELP.PAS",
+      "candidate": 4,
+      "empty_stub": 0
     },
     {
       "file": "src/main/MONITOR.PAS",
@@ -161,64 +181,64 @@
     "window": 16,
     "artifact": "dist/HOLIDAY.EXE",
     "stage": "stock W8LOSS output",
-    "raw_input_sha256": "cd5e50879d37a6a9f4592d084ce7dd4dece320dd02b209641a71b7cf66fa967d",
-    "covered_bytes": 616522,
+    "raw_input_sha256": "a65583fdb946bb568ae21f553f07d2976c9a3e69886b7ef9cdc9cdca88e9424c",
+    "covered_bytes": 621623,
     "reference_bytes": 672992,
-    "same_offset_bytes": 108089,
-    "rebuilt_bytes": 673056,
+    "same_offset_bytes": 155302,
+    "rebuilt_bytes": 673040,
     "raw_exact": false,
     "reference_sha256": "dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07",
-    "rebuilt_sha256": "81fd969148845b58007de7d42edb0ba3ef424f790fd4b3ee889d80af92c87583",
+    "rebuilt_sha256": "4a164d2432b6d64eb9ae0b3f612cb37d4a3394b2515d26e6061ed8e9144fc87e",
     "segments": [
       {
         "index": 0,
         "bytes": 16333,
-        "covered_bytes": 16030
+        "covered_bytes": 16115
       },
       {
         "index": 1,
         "bytes": 22644,
-        "covered_bytes": 21949
+        "covered_bytes": 21951
       },
       {
         "index": 2,
         "bytes": 16195,
-        "covered_bytes": 12858
+        "covered_bytes": 12878
       },
       {
         "index": 3,
         "bytes": 16053,
-        "covered_bytes": 13361
+        "covered_bytes": 13362
       },
       {
         "index": 4,
         "bytes": 16212,
-        "covered_bytes": 12259
+        "covered_bytes": 12268
       },
       {
         "index": 5,
         "bytes": 15943,
-        "covered_bytes": 11277
+        "covered_bytes": 11273
       },
       {
         "index": 6,
         "bytes": 16269,
-        "covered_bytes": 15710
+        "covered_bytes": 16110
       },
       {
         "index": 7,
         "bytes": 16296,
-        "covered_bytes": 12010
+        "covered_bytes": 12013
       },
       {
         "index": 8,
         "bytes": 16070,
-        "covered_bytes": 11630
+        "covered_bytes": 15887
       },
       {
         "index": 9,
         "bytes": 16016,
-        "covered_bytes": 15704
+        "covered_bytes": 15717
       },
       {
         "index": 10,
@@ -228,17 +248,17 @@
       {
         "index": 11,
         "bytes": 17387,
-        "covered_bytes": 15412
+        "covered_bytes": 15414
       },
       {
         "index": 12,
         "bytes": 13272,
-        "covered_bytes": 11661
+        "covered_bytes": 11678
       },
       {
         "index": 13,
         "bytes": 13061,
-        "covered_bytes": 11940
+        "covered_bytes": 11963
       },
       {
         "index": 14,
@@ -253,7 +273,7 @@
       {
         "index": 16,
         "bytes": 15517,
-        "covered_bytes": 12664
+        "covered_bytes": 12668
       },
       {
         "index": 17,
@@ -283,7 +303,7 @@
       {
         "index": 22,
         "bytes": 22740,
-        "covered_bytes": 21443
+        "covered_bytes": 21580
       },
       {
         "index": 23,
@@ -343,7 +363,7 @@
       {
         "index": 34,
         "bytes": 11641,
-        "covered_bytes": 8065
+        "covered_bytes": 8087
       },
       {
         "index": -1,

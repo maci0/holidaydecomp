@@ -78,10 +78,10 @@ COMPILER_CONTROL_TYPES = {
     0x3310: ('MENU.TMenuDecreaseButton', 'TNativeMenuDecreaseButton'),
     0x3334: ('MENU.TMenuIncreaseButton', 'TNativeMenuIncreaseButton'),
     0x3358: ('MENU.TMenuCloseButton', 'TNativeMenuCloseButton'),
-    0x178A: ('HIGHSCOR.TFileList', 'TNativeFileList'),
-    0x17AE: ('HIGHSCOR.TFileListUpButton', 'TNativeFileListUpButton'),
-    0x17D2: ('HIGHSCOR.TFileListDownButton', 'TNativeFileListDownButton'),
-    0x17F6: ('HIGHSCOR.TFileNameInput', 'TNativeFileNameInput'),
+    0x178A: ('DATMENU.TFileList', 'TNativeFileList'),
+    0x17AE: ('DATMENU.TFileListUpButton', 'TNativeFileListUpButton'),
+    0x17D2: ('DATMENU.TFileListDownButton', 'TNativeFileListDownButton'),
+    0x17F6: ('DATMENU.TFileNameInput', 'TNativeFileNameInput'),
     0x3E4E: ('SEG24.TBitmapPercentIndicator', 'TNativeProgressPercentIndicator'),
     0x1744: ('GFX.TCalendarState', 'TNativeCalendarState'),
     0x3D5C: ('CREDIT.TCreditCloseButton', 'TNativeCreditCloseButton'),
@@ -625,22 +625,22 @@ CONTROL_VMTS = {
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp')),
     0x178A: ('FileListVMT', 33, (
-        'HIGHSCOR.TFileList.Activate', 'SEG24.TBitmapControl.Enable',
+        'DATMENU.TFileList.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TListCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TListCallbacks.OnSelectionChange',
-        'HIGHSCOR.TFileList.HandlePointerEvent')),
+        'DATMENU.TFileList.HandlePointerEvent')),
     0x17AE: ('FileListUpButtonVMT', 278, (
-        'HIGHSCOR.TFileListUpButton.Activate', 'SEG24.TBitmapControl.Enable',
+        'DATMENU.TFileListUpButton.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp')),
     0x17D2: ('FileListDownButtonVMT', 278, (
-        'HIGHSCOR.TFileListDownButton.Activate', 'SEG24.TBitmapControl.Enable',
+        'DATMENU.TFileListDownButton.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp')),
     0x17F6: ('FileNameInputVMT', 275, (
-        'HIGHSCOR.TFileNameInput.Activate', 'SEG24.TBitmapControl.Enable',
+        'DATMENU.TFileNameInput.Activate', 'SEG24.TBitmapControl.Enable',
         'SEG24.TBitmapControl.Disable', 'DATEN.TTextInputCallbacks.Draw',
         'SEG24.TBitmapControl.RestoreBackground')),
     0x18FA: ('SouthVmt7', 280, (
@@ -1034,7 +1034,7 @@ def unit_source(image) -> tuple[str, int]:
         "  method pointers. Chunks 0 and 13 carry named pieces (PredPair/TblA/TblB)\n"
         "  plus zero-byte `absolute` aliases; typed-constant order is source order\n"
         "  with word alignment (round 660 probes). }\n\n"
-        "interface\n\nuses DUMMY, DATWIN, DATEN, SEG24, SCHLUSS, HIGHSCOR, KOMPASS, START, OPTION, MENU, GELD, GFX, CREDIT;\n\n"
+        "interface\n\nuses DUMMY, DATWIN, DATEN, SEG24, SCHLUSS, DATMENU, HIGHSCOR, WASNUN, PAUSE, HELP,\n  KOMPASS, START, OPTION, MENU, GELD, GFX, CREDIT;\n\n"
         "procedure LoadData;\n\n"
         "type\n"
         "  TByteSet = set of 0..255;\n  TOptionWords = packed record W0, W2: Word; end;\n"

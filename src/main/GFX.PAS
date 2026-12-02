@@ -263,9 +263,9 @@ var
 
 implementation
 
-uses KOMPASS, STATEIO, BACKGROU, DUMMY, ABRECHNE, BAUFEN, DATWIN, AUKTION, HIGHSCOR, MONITOR,
-  DARSTELL, GELD, SEG15, ANIM, SOUND, BAUEN, MAP, UEBERMAP, SEG24, DataVal, OPTION, WinProcs,
-  WinTypes;
+uses CREDIT, STATEIO, BACKGROU, DUMMY, ABRECHNE, BAUFEN, DATWIN, AUKTION, KOMPASS, DATMENU,
+  HIGHSCOR, WASNUN, PAUSE, HELP, MONITOR, DARSTELL, GELD, SEG15, ANIM, SOUND, BAUEN, MAP, UEBERMAP,
+  SEG24, DataVal, OPTION, WinProcs, WinTypes;
 
 {$I-}
 { ADDRESS: MAIN 0x0006000d }
@@ -1628,48 +1628,48 @@ begin
   PPtr6(@MAP.Pad5FE4[$12])^ := Pointer(Graphics.TBitmap.Create);
   PPtr6(@MAP.Pad5FE4[$16])^ := Pointer(Graphics.TBitmap.Create);
   PPtr6(@MAP.Pad5FE4[$1A])^ := Pointer(Graphics.TBitmap.Create);
-  HIGHSCOR.Proc8_376E(9, @PByte6(MAP.G71F2[15])^);
+  WASNUN.Proc8_376E(9, @PByte6(MAP.G71F2[15])^);
   Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$1E])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'second.bmp');
-  HIGHSCOR.Proc8_376E(11, @PByte6(MAP.G71F2[15])^);
+  WASNUN.Proc8_376E(11, @PByte6(MAP.G71F2[15])^);
   Graphics.TBitmap(PPtr6(@MAP.Pad6032[$C])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'auto.bmp');
-  HIGHSCOR.Proc8_376E(13, @PByte6(MAP.G71F2[15])^);
+  WASNUN.Proc8_376E(13, @PByte6(MAP.G71F2[15])^);
   Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$2A])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'statusle.bmp');
-  HIGHSCOR.Proc8_376E(15, @PByte6(MAP.G71F2[15])^);
+  WASNUN.Proc8_376E(15, @PByte6(MAP.G71F2[15])^);
   Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$2E])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'infolei.bmp');
-  HIGHSCOR.Proc8_376E(16, @PByte6(MAP.G71F2[15])^);
+  WASNUN.Proc8_376E(16, @PByte6(MAP.G71F2[15])^);
   Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$26])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'buttoff.bmp');
-  HIGHSCOR.Proc8_376E(18, @PByte6(MAP.G71F2[15])^);
+  WASNUN.Proc8_376E(18, @PByte6(MAP.G71F2[15])^);
   Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$22])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'button.bmp');
   Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$36])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'scronosu.BMP');
-  HIGHSCOR.Proc8_376E(20, @PByte6(MAP.G71F2[15])^);
+  WASNUN.Proc8_376E(20, @PByte6(MAP.G71F2[15])^);
   Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$3A])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'scroweos.BMP');
-  HIGHSCOR.Proc8_376E(22, @PByte6(MAP.G71F2[15])^);
+  WASNUN.Proc8_376E(22, @PByte6(MAP.G71F2[15])^);
   Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$32])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'scroll1.BMP');
-  HIGHSCOR.Proc8_376E(24, @PByte6(MAP.G71F2[15])^);
+  WASNUN.Proc8_376E(24, @PByte6(MAP.G71F2[15])^);
   Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$3E])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'scrbutno.BMP');
-  HIGHSCOR.Proc8_376E(25, @PByte6(MAP.G71F2[15])^);
+  WASNUN.Proc8_376E(25, @PByte6(MAP.G71F2[15])^);
   Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$42])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'scrbutsu.BMP');
-  HIGHSCOR.Proc8_376E(26, @PByte6(MAP.G71F2[15])^);
+  WASNUN.Proc8_376E(26, @PByte6(MAP.G71F2[15])^);
   Graphics.TBitmap(MAP.G602A).LoadFromFile(PString6(@MAP.G4F98)^ + 'scrbutwe.BMP');
-  HIGHSCOR.Proc8_376E(27, @PByte6(MAP.G71F2[15])^);
+  WASNUN.Proc8_376E(27, @PByte6(MAP.G71F2[15])^);
   Graphics.TBitmap(MAP.G602E).LoadFromFile(PString6(@MAP.G4F98)^ + 'scrbutos.BMP');
-  HIGHSCOR.Proc8_376E(28, @PByte6(MAP.G71F2[15])^);
+  WASNUN.Proc8_376E(28, @PByte6(MAP.G71F2[15])^);
   Graphics.TBitmap(PPtr6(@MAP.Pad6032[$4])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'groundan.BMP');
-  HIGHSCOR.Proc8_376E(30, @PByte6(MAP.G71F2[15])^);
+  WASNUN.Proc8_376E(30, @PByte6(MAP.G71F2[15])^);
   Graphics.TBitmap(PPtr6(@MAP.Pad6032[$8])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'granim2.BMP');
-  HIGHSCOR.Proc8_376E(33, @PByte6(MAP.G71F2[15])^);
+  WASNUN.Proc8_376E(33, @PByte6(MAP.G71F2[15])^);
   Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$2])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'gfxPalm2.BMP');
-  HIGHSCOR.Proc8_376E(35, @PByte6(MAP.G71F2[15])^);
+  WASNUN.Proc8_376E(35, @PByte6(MAP.G71F2[15])^);
   Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$6])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'gfxflug.BMP');
-  HIGHSCOR.Proc8_376E(37, @PByte6(MAP.G71F2[15])^);
+  WASNUN.Proc8_376E(37, @PByte6(MAP.G71F2[15])^);
   Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$A])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'gfxgroun.BMP');
-  HIGHSCOR.Proc8_376E(40, @PByte6(MAP.G71F2[15])^);
+  WASNUN.Proc8_376E(40, @PByte6(MAP.G71F2[15])^);
   Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$E])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'gfxhaus1.BMP');
-  HIGHSCOR.Proc8_376E(42, @PByte6(MAP.G71F2[15])^);
+  WASNUN.Proc8_376E(42, @PByte6(MAP.G71F2[15])^);
   Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$12])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'gfxhaus6.BMP');
-  HIGHSCOR.Proc8_376E(45, @PByte6(MAP.G71F2[15])^);
+  WASNUN.Proc8_376E(45, @PByte6(MAP.G71F2[15])^);
   Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$16])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'gfxhaus5.BMP');
-  HIGHSCOR.Proc8_376E(47, @PByte6(MAP.G71F2[15])^);
+  WASNUN.Proc8_376E(47, @PByte6(MAP.G71F2[15])^);
   Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$1A])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'gfxhaus9.BMP');
 end;
 {$F+}
@@ -1685,43 +1685,43 @@ begin
   MAP.W6056 := 22;
   DATEN.Proc2_2FA9;
   MAP.GameCalendar := New(DataVal.PNativeCalendarState, Initialize);
-  HIGHSCOR.Proc8_376E(55, @PByte6(MAP.G71F2[15])^);
+  WASNUN.Proc8_376E(55, @PByte6(MAP.G71F2[15])^);
   ABRECHNE.Proc1_57DC;
-  HIGHSCOR.Proc8_376E(57, @PByte6(MAP.G71F2[15])^);
+  WASNUN.Proc8_376E(57, @PByte6(MAP.G71F2[15])^);
   ANIM.Proc17_868C;
-  HIGHSCOR.Proc8_376E(60, @PByte6(MAP.G71F2[15])^);
+  WASNUN.Proc8_376E(60, @PByte6(MAP.G71F2[15])^);
   BAUEN.InitializeBuildState;
-  HIGHSCOR.Proc8_376E(62, @PByte6(MAP.G71F2[15])^);
+  WASNUN.Proc8_376E(62, @PByte6(MAP.G71F2[15])^);
   AUKTION.Proc5_361F;
-  HIGHSCOR.Proc8_376E(65, @PByte6(MAP.G71F2[15])^);
-  HIGHSCOR.Proc8_154D;
-  HIGHSCOR.Proc8_376E(67, @PByte6(MAP.G71F2[15])^);
+  WASNUN.Proc8_376E(65, @PByte6(MAP.G71F2[15])^);
+  DATMENU.Proc8_154D;
+  WASNUN.Proc8_376E(67, @PByte6(MAP.G71F2[15])^);
   SEG15.Proc15_3271;
-  HIGHSCOR.Proc8_376E(70, @PByte6(MAP.G71F2[15])^);
+  WASNUN.Proc8_376E(70, @PByte6(MAP.G71F2[15])^);
   MONITOR.Proc9_1FFD;
-  HIGHSCOR.Proc8_376E(72, @PByte6(MAP.G71F2[15])^);
+  WASNUN.Proc8_376E(72, @PByte6(MAP.G71F2[15])^);
   AUKTION.Proc5_2449;
-  HIGHSCOR.Proc8_376E(75, @PByte6(MAP.G71F2[15])^);
+  WASNUN.Proc8_376E(75, @PByte6(MAP.G71F2[15])^);
   BAUFEN.Proc3_2FA2(BAUFEN.TBuildHit3(MAP.P6516^));
-  HIGHSCOR.Proc8_376E(77, @PByte6(MAP.G71F2[15])^);
+  WASNUN.Proc8_376E(77, @PByte6(MAP.G71F2[15])^);
   UEBERMAP.Proc23_4538(UEBERMAP.POver23(@PByte6(MAP.G723A)^)^);
-  HIGHSCOR.Proc8_376E(80, @PByte6(MAP.G71F2[15])^);
+  WASNUN.Proc8_376E(80, @PByte6(MAP.G71F2[15])^);
   KOMPASS.InitializeInfoBox(PByte6(MAP.P65FC)^);
-  HIGHSCOR.Proc8_376E(82, @PByte6(MAP.G71F2[15])^);
+  WASNUN.Proc8_376E(82, @PByte6(MAP.G71F2[15])^);
   GELD.InitializeFinanceWindow(PByte6(PPtr6(@MAP.G6F04)^)^);
-  HIGHSCOR.Proc8_376E(85, @PByte6(MAP.G71F2[15])^);
+  WASNUN.Proc8_376E(85, @PByte6(MAP.G71F2[15])^);
   DATEN.Proc2_3AB4;
-  HIGHSCOR.Proc8_376E(90, @PByte6(MAP.G71F2[15])^);
+  WASNUN.Proc8_376E(90, @PByte6(MAP.G71F2[15])^);
   DARSTELL.Proc10_2D4C;
-  HIGHSCOR.Proc8_376E(92, @PByte6(MAP.G71F2[15])^);
+  WASNUN.Proc8_376E(92, @PByte6(MAP.G71F2[15])^);
   SOUND.Proc20_0F6C;
-  HIGHSCOR.Proc8_376E(94, @PByte6(MAP.G71F2[15])^);
+  WASNUN.Proc8_376E(94, @PByte6(MAP.G71F2[15])^);
   BAUFEN.Proc3_37DE;
-  HIGHSCOR.Proc8_376E(96, @PByte6(MAP.G71F2[15])^);
-  HIGHSCOR.Proc8_3D02(@HIGHSCOR.TBitmapForm8(PPtr6(@MAP.TileAnchorB[$FC])^^));
-  HIGHSCOR.Proc8_376E(98, @PByte6(MAP.G71F2[15])^);
+  WASNUN.Proc8_376E(96, @PByte6(MAP.G71F2[15])^);
+  HELP.Proc8_3D02(@DATMENU.TBitmapForm8(PPtr6(@MAP.TileAnchorB[$FC])^^));
+  WASNUN.Proc8_376E(98, @PByte6(MAP.G71F2[15])^);
   HIGHSCOR.Proc8_3183(@Byte(PPtr6(@MAP.G6EE0)^^));
-  HIGHSCOR.Proc8_376E(99, @PByte6(MAP.G71F2[15])^);
+  WASNUN.Proc8_376E(99, @PByte6(MAP.G71F2[15])^);
   KOMPASS.TKompassform(MAP.G6620).InitializeCompass;
   Screen.Cursor := crDefault;
 end;
@@ -1767,13 +1767,13 @@ end;
 { ADDRESS: MAIN 0x00063932 }
 procedure LoadGameResources;
 begin
-  HIGHSCOR.Proc8_376E(1, @PByte6(MAP.G71F2[15])^);
+  WASNUN.Proc8_376E(1, @PByte6(MAP.G71F2[15])^);
   LoadGameDataTables;
-  HIGHSCOR.Proc8_376E(7, @PByte6(MAP.G71F2[15])^);
+  WASNUN.Proc8_376E(7, @PByte6(MAP.G71F2[15])^);
   LoadGameBitmaps;
-  HIGHSCOR.Proc8_376E($32, @PByte6(MAP.G71F2[15])^);
+  WASNUN.Proc8_376E($32, @PByte6(MAP.G71F2[15])^);
   InitializeGameSubsystems;
-  HIGHSCOR.Proc8_376E($64, @PByte6(MAP.G71F2[15])^);
+  WASNUN.Proc8_376E($64, @PByte6(MAP.G71F2[15])^);
 end;
 
 { ADDRESS: MAIN 0x00063974 }
@@ -1797,7 +1797,7 @@ begin
   DATEN.Proc2_3E75;
   SOUND.Proc20_0FEC;
   DARSTELL.Proc10_2DF8;
-  HIGHSCOR.Proc8_3DB1(@HIGHSCOR.TBlk8(PPtr6(@MAP.TileAnchorB[$FC])^^));
+  HELP.Proc8_3DB1(@DATMENU.TBlk8(PPtr6(@MAP.TileAnchorB[$FC])^^));
   HIGHSCOR.Proc8_315C(@PByte6(MAP.G6EE0)^);
   KOMPASS.ReleaseCompassWindowResources(MAP.G6620^);
   FreeMem(MAP.GameCalendar, SizeOf(TCalendarState));

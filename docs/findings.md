@@ -24095,3 +24095,69 @@ shorter in total than five copies of HIGHSCOR. This arithmetic supports testing
 the five-unit split next; it neither attributes every byte outside the extents
 nor establishes equality between corresponding procedures. The receipt is
 .scratch/pause-help-collapse/callback-segment8-extent-accounting.json.
+
+
+## Five native form units in segment eight (2026-12-02)
+
+Native class RTTI supplies five distinct unit identifiers. Restore them as
+Datmenu (TDateimenue), highscor (Thighscoreform), Wasnun (TWasNunForm), Pause
+(TPauseform) and Help (THelpform). Native unit boundaries in segment eight are
+174C, 33C9, 392A and 3C24. The new files retain published callback names and
+signatures. The generator emits published methods and free procedures together
+in native address order, including the private name validator at 0D0F.
+
+File-only updates through the locked Rebrew metadata writer move 48 bindings
+out of HIGHSCOR. Native addresses, extents, kinds, symbols, verdicts and histories
+remain unchanged. The C/C++ organization review rejects Pascal explicitly;
+its failure is retained in .scratch/native-form-units/review.log. Existing
+Pascal generation and whole-program build APIs provide the actual experiment.
+Shared record views remain declared once in DATMENU and are imported by the
+other four units. This does not prove their original declaration owner. File
+menu control VMT declarations and methods now name DATMENU as their provider;
+high-score control providers remain HIGHSCOR.
+
+A first compiling split let the small Pause and Help units occupy the holes
+needed by Dummy and Credit. Select Dummy before the ordinary segment chain and
+Credit immediately after GFX through implementation dependencies. This restores
+native first-fit packing without introducing calls, storage or artificial
+runtime roots. Preserve the combined unit's import position when exposing its
+five replacements. Appending DATMENU after existing imports instead made two
+DATWIN calls resolve to its unrelated empty Far22C6 proxy. The corrected import
+precedence retains the prior MENU provider. That failed experiment is kept as
+probe-6; probe-7 has the corrected dependencies and bindings.
+
+The generator reproduces probe-7 exactly. Raw DCC SHA-256 is
+a65583fdb946bb568ae21f553f07d2976c9a3e69886b7ef9cdc9cdca88e9424c;
+stock W8LOSS output SHA-256 is
+4a164d2432b6d64eb9ae0b3f612cb37d4a3394b2515d26e6061ed8e9144fc87e.
+The packaged file is 673040 bytes against the reference's 672992. Matching
+16-byte-window coverage increases from 616522 to 621623 bytes (92.37%).
+Same-offset agreement increases from 108089 to 155302 bytes. Neither measure
+is whole-file equality or a percentage of code decompiled.
+
+Packaged segment eight has the native stored length of 16070 bytes. Its 165
+differing bytes are all internal far-call operand bytes. Segment six retains
+its native 16269-byte length and has 57 differences, also all internal far-call
+operands. Their other stored bytes agree at native offsets. Callee placements
+in other units remain a separate task; this does not prove those callees equal
+or the complete program correct. No Pascal per-function byte verdict is earned.
+The raw link preserves the extra final zero byte in the native loader-supplied
+allocation tail; the stored reference extent is not enlarged. Probe inputs,
+compiler maps, optimizer logs, binding moves and call-residue receipts remain
+in .scratch/native-form-units/. Live Windows behavior remains unchecked.
+
+The focused regression resolves all 1034 internal calls across segments six
+and eight through fresh compiler symbols and native identities. It checks
+28203 stored bytes outside those call operands, both complete entry-offset
+inventories, native unit spelling and the raw allocation-tail byte. Both pause
+regressions also pass. The first full run stops at the repository tracking
+check because the four new files were not yet staged. After staging them,
+all eight project checks pass and make check completes 456 tests in 408.928
+seconds with 455 passing and one existing skip. Ruff, metadata, status, forms
+and docs checks pass. Source and artifact hashes remain unchanged through
+both runs. Lint has zero errors and 153 warnings. Receipts are
+.scratch/native-form-units/layout-focused-2.log,
+.scratch/native-form-units/verification-scope.json,
+.scratch/native-form-units/full-check-staged.log and
+.scratch/native-form-units/lint.json. Other callee layouts and live behavior
+remain unchecked by this bounded proof.

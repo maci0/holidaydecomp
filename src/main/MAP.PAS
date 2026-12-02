@@ -601,7 +601,7 @@ var
 
 implementation
 
-uses UEBERMAP, GFX, HIGHSCOR, DARSTELL, SEG15, ANIM, DataVal, OBJEKT;
+uses UEBERMAP, GFX, DATMENU, HIGHSCOR, WASNUN, PAUSE, HELP, DARSTELL, SEG15, ANIM, DataVal, OBJEKT;
 
 function Div4_22(A: Byte): SmallInt;
 var
@@ -3196,15 +3196,15 @@ procedure Proc22_52D4;
 begin
   if (PTRec6456(P6456)^.B190 <> 0) or (PTRec6456(P6456)^.B191 <> 0) then
   begin
-    Proc8_3748(3, @HIGHSCOR.PRec8(G71F2[15])^);
+    WASNUN.Proc8_3748(3, @DATMENU.PRec8(G71F2[15])^);
     Proc22_3030;
-    Proc8_376E($64, @HIGHSCOR.PRec8(G71F2[15])^);
+    WASNUN.Proc8_376E($64, @DATMENU.PRec8(G71F2[15])^);
   end
   else
   begin
-    Proc8_3748(1, @HIGHSCOR.PRec8(G71F2[15])^);
+    WASNUN.Proc8_3748(1, @DATMENU.PRec8(G71F2[15])^);
     Proc22_3030;
-    Proc8_376E(5, @HIGHSCOR.PRec8(G71F2[15])^);
+    WASNUN.Proc8_376E(5, @DATMENU.PRec8(G71F2[15])^);
     GetMem(G71F2[13], $4FB2);
     GetMem(G71F2[14], $4FB2);
     case G008A of
@@ -3214,19 +3214,19 @@ begin
     end;
     FreeMem(G71F2[13], $4FB2);
     FreeMem(G71F2[14], $4FB2);
-    Proc8_376E($1a, @HIGHSCOR.PRec8(G71F2[15])^);
+    WASNUN.Proc8_376E($1a, @DATMENU.PRec8(G71F2[15])^);
     Proc22_4FD1;
-    Proc8_376E($20, @HIGHSCOR.PRec8(G71F2[15])^);
+    WASNUN.Proc8_376E($20, @DATMENU.PRec8(G71F2[15])^);
     Proc22_354C;
-    Proc8_376E($30, @HIGHSCOR.PRec8(G71F2[15])^);
+    WASNUN.Proc8_376E($30, @DATMENU.PRec8(G71F2[15])^);
     Proc22_4DAE;
-    Proc8_376E($33, @HIGHSCOR.PRec8(G71F2[15])^);
+    WASNUN.Proc8_376E($33, @DATMENU.PRec8(G71F2[15])^);
     Proc22_4D79(G0092);
-    Proc8_376E($46, @HIGHSCOR.PRec8(G71F2[15])^);
+    WASNUN.Proc8_376E($46, @DATMENU.PRec8(G71F2[15])^);
     Proc22_29C0;
-    Proc8_376E($4a, @HIGHSCOR.PRec8(G71F2[15])^);
+    WASNUN.Proc8_376E($4a, @DATMENU.PRec8(G71F2[15])^);
     Proc22_52A4;
-    Proc8_376E($64, @HIGHSCOR.PRec8(G71F2[15])^);
+    WASNUN.Proc8_376E($64, @DATMENU.PRec8(G71F2[15])^);
   end;
 end;
 

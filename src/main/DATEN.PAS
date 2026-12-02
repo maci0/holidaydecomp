@@ -115,8 +115,9 @@ procedure StubFFFF74;
 
 implementation
 
-uses BAUFEN, BACKGROU, DUMMY, ABRECHNE, DATWIN, AUKTION, GFX, KOMPASS, HIGHSCOR, MONITOR, DARSTELL,
-  START, OPTION, SCHLUSS, GELD, SEG15, MENU, ANIM, SOUND, MAP, UEBERMAP, DataVal;
+uses BAUFEN, BACKGROU, DUMMY, ABRECHNE, DATWIN, AUKTION, GFX, KOMPASS, DATMENU, HIGHSCOR, WASNUN,
+  PAUSE, HELP, MONITOR, DARSTELL, START, OPTION, SCHLUSS, GELD, SEG15, MENU, ANIM, SOUND, MAP,
+  UEBERMAP, DataVal;
 
 { ADDRESS: MAIN 0x00021d62 }
 function Proc2_1D62(N: LongInt): LongInt;
@@ -1507,7 +1508,7 @@ begin
    Proc2_2ADE(ShortInt(MAP.B5FBE));
    case ShortInt(MAP.B5FBE)of
     0:TForm(PPointer2(@MAP.Pad6600)^).Hide;
-    1:HIGHSCOR.ClosePauseWindow(@MAP.G71F2[17]^);
+    1:PAUSE.ClosePauseWindow(@MAP.G71F2[17]^);
     2:OPTION.TOptionenform(PPointer2(@MAP.Pad6ED4[8])^).CloseOptionsWindow;
     3:MONITOR.Proc9_077A;
     4:GELD.Proc14_2BB4(@GELD.PFinanceWindowStateView(MAP.G6F04)^);
@@ -1543,8 +1544,8 @@ end;
    if (ShortInt(MAP.B5FBE)>=6)and(ShortInt(MAP.B5FBE)<=22)then Proc2_2BE1(MAP.W6056);
    case ShortInt(MAP.B5FBE)of
     0:TForm(PPointer2(@MAP.Pad6600)^).Show;
-    1:begin MAP.G71F2[17]:=Pointer(HIGHSCOR.TPauseform.Create(Application));
-HIGHSCOR.ShowPauseWindow(@Byte(MAP.G71F2[17]^));
+    1:begin MAP.G71F2[17]:=Pointer(PAUSE.TPauseform.Create(Application));
+PAUSE.ShowPauseWindow(@Byte(MAP.G71F2[17]^));
 end;
     2:begin PPointer2(@MAP.Pad6ED4[8])^:=Pointer(OPTION.TOptionenform.Create(Application));
 OPTION.TOptionenform(PPointer2(@MAP.Pad6ED4[8])^).ShowOptionsWindow;

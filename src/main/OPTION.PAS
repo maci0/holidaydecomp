@@ -247,7 +247,8 @@ type
 
 implementation
 
-uses SCHLUSS, BAUFEN, DATWIN, GFX, CREDIT, HIGHSCOR, ANIM, SOUND, DataVal, MAP, WinProcs, WinTypes;
+uses SCHLUSS, BAUFEN, DATWIN, GFX, CREDIT, DATMENU, HIGHSCOR, WASNUN, PAUSE, HELP, ANIM, SOUND,
+  DataVal, MAP, WinProcs, WinTypes;
 
 procedure TDispatch.Slot1;
 begin
@@ -316,7 +317,7 @@ var
   SourceControl: TControl absolute MAP.G6EE0;
   Options: TOptionsControl12 absolute MAP.Pad6ED4;
 begin
-  Proc8_2579(HIGHSCOR.PBlk8(MAP.G6EE0)^);
+  HIGHSCOR.Proc8_2579(DATMENU.PBlk8(MAP.G6EE0)^);
   PChar(SourceControl)[$C8C] := #1;
   SourceControl.Enabled := True;
   Options.Root.Enabled := False;
@@ -737,7 +738,7 @@ var
 begin
   DATEN.Proc2_2970($A);
   { Preserve the native receiver load before passing the control. }
-  HIGHSCOR.CollapseControlHeight(TControl(@PControlByte(CollapsibleControl.Value)^));
+  HELP.CollapseControlHeight(TControl(@PControlByte(CollapsibleControl.Value)^));
   DATWIN.Proc4_24A0;
   InitializeOptionsWindow;
   MusicEnabledToggle.Selected := DataVal.Pair005A[1];

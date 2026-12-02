@@ -131,8 +131,8 @@ type
 implementation
 
 uses DARSTELL, STATEIO, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUFEN, DATWIN, AUKTION, GFX, KOMPASS,
-  HIGHSCOR, SCHLUSS, GELD, SEG15, MENU, ANIM, SOUND, BAUEN, MAP, UEBERMAP, DataVal, SEG24, OBJEKT,
-  WinProcs;
+  DATMENU, HIGHSCOR, WASNUN, PAUSE, HELP, SCHLUSS, GELD, SEG15, MENU, ANIM, SOUND, BAUEN, MAP,
+  UEBERMAP, DataVal, SEG24, OBJEKT, WinProcs;
 
 function FieldAddr9(P: PFar9): Pointer;
 begin
@@ -1411,7 +1411,7 @@ begin
   DATEN.Proc2_2FEA(F);
   BAUEN.ReadBuildState(F);
   DARSTELL.Proc10_313A(F);
-  HIGHSCOR.ReadStateHook(F);
+  DATMENU.ReadStateHook(F);
   DATEN.Proc2_3E8A(F);
   GELD.ReadFinanceWindowState(F, GELD.PFinanceWindowStateView(MAP.G6F04)^);
   GFX.ReadGameCalendar(F);
@@ -1452,7 +1452,7 @@ begin
   DATEN.Proc2_2FCE(F);
   BAUEN.WriteBuildState(F);
   DARSTELL.Proc10_2EAA(F);
-  HIGHSCOR.WriteStateHook(F);
+  DATMENU.WriteStateHook(F);
   Close(F);
   Reset(F, 1);
   Seek(F, FileSize(F));

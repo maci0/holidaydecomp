@@ -5570,17 +5570,17 @@ size = 18
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TFileList.Activate"
-file = "src/main/HIGHSCOR.PAS"
+file = "src/main/DATMENU.PAS"
 symbol = "TFileList.Activate"
-updated_by = "intake"
-updated_at = "2026-11-12T13:10:50+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T07:56:57+00:00"
 
 ["MAIN.0x00080192"]
 size = 178
 note = "Source body: candidate; not a byte-match verdict."
-updated_by = "rename"
-updated_at = "2026-12-01T07:46:05+00:00"
-file = "src/main/HIGHSCOR.PAS"
+updated_by = "rehome"
+updated_at = "2026-12-02T07:56:57+00:00"
+file = "src/main/DATMENU.PAS"
 symbol = "TFileList.HandlePointerEvent"
 name = "TFileList.HandlePointerEvent"
 kind = "FUNCTION"
@@ -5608,267 +5608,267 @@ size = 66
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TFileListUpButton.Activate"
-file = "src/main/HIGHSCOR.PAS"
+file = "src/main/DATMENU.PAS"
 symbol = "TFileListUpButton.Activate"
-updated_by = "intake"
-updated_at = "2026-11-12T16:03:00+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T07:56:57+00:00"
 
 ["MAIN.0x00080286"]
 size = 66
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TFileListDownButton.Activate"
-file = "src/main/HIGHSCOR.PAS"
+file = "src/main/DATMENU.PAS"
 symbol = "TFileListDownButton.Activate"
-updated_by = "intake"
-updated_at = "2026-11-12T16:03:24+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T07:56:57+00:00"
 
 ["MAIN.0x000802c8"]
 size = 18
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TFileNameInput.Activate"
-file = "src/main/HIGHSCOR.PAS"
+file = "src/main/DATMENU.PAS"
 symbol = "TFileNameInput.Activate"
-updated_by = "intake"
-updated_at = "2026-11-12T13:12:46+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T07:56:57+00:00"
 
 ["MAIN.0x000802da"]
 size = 77
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc8_02DA"
-file = "src/main/HIGHSCOR.PAS"
+file = "src/main/DATMENU.PAS"
 symbol = "Proc8_02DA"
-updated_by = "intake"
-updated_at = "2026-11-12T16:18:20+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T07:56:57+00:00"
 
 ["MAIN.0x00080327"]
 size = 190
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc8_0327"
-file = "src/main/HIGHSCOR.PAS"
+file = "src/main/DATMENU.PAS"
 symbol = "Proc8_0327"
-updated_by = "intake"
-updated_at = "2026-11-12T16:43:52+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T07:56:57+00:00"
 
 ["MAIN.0x000803e5"]
 size = 123
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc8_03E5"
-file = "src/main/HIGHSCOR.PAS"
+file = "src/main/DATMENU.PAS"
 symbol = "Proc8_03E5"
-updated_by = "intake"
-updated_at = "2026-11-12T16:38:49+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T07:56:57+00:00"
 
 ["MAIN.0x00080460"]
 size = 121
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc8_0460"
-file = "src/main/HIGHSCOR.PAS"
+file = "src/main/DATMENU.PAS"
 symbol = "Proc8_0460"
-updated_by = "intake"
-updated_at = "2026-11-12T16:37:07+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T07:56:57+00:00"
 
 ["MAIN.0x000804d9"]
 size = 203
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc8_04D9"
-file = "src/main/HIGHSCOR.PAS"
+file = "src/main/DATMENU.PAS"
 symbol = "Proc8_04D9"
-updated_by = "intake"
-updated_at = "2026-11-12T17:19:00+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T07:56:57+00:00"
 
 ["MAIN.0x000805a4"]
 size = 408
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc8_05A4"
-file = "src/main/HIGHSCOR.PAS"
+file = "src/main/DATMENU.PAS"
 symbol = "Proc8_05A4"
-updated_by = "intake"
-updated_at = "2026-11-12T18:13:47+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T07:56:57+00:00"
 
 ["MAIN.0x0008073c"]
 size = 654
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TDateimenue.DateimenuebildMouseDown"
-file = "src/main/HIGHSCOR.PAS"
+file = "src/main/DATMENU.PAS"
 symbol = "TDateimenue.DateimenuebildMouseDown"
-updated_by = "intake"
-updated_at = "2026-11-13T07:05:09+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T07:56:57+00:00"
 
 ["MAIN.0x000809ca"]
 size = 130
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TDateimenue.DateimenuebildMouseMove"
-file = "src/main/HIGHSCOR.PAS"
+file = "src/main/DATMENU.PAS"
 symbol = "TDateimenue.DateimenuebildMouseMove"
-updated_by = "intake"
-updated_at = "2026-11-30T18:29:45+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T07:56:57+00:00"
 
 ["MAIN.0x00080a4c"]
 size = 647
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TDateimenue.DateimenuebildMouseUp"
-file = "src/main/HIGHSCOR.PAS"
+file = "src/main/DATMENU.PAS"
 symbol = "TDateimenue.DateimenuebildMouseUp"
-updated_by = "intake"
-updated_at = "2026-11-13T07:05:09+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T07:56:57+00:00"
 
 ["MAIN.0x00080cd3"]
 size = 60
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TDateimenue.EditierfensterKeyDown"
-file = "src/main/HIGHSCOR.PAS"
+file = "src/main/DATMENU.PAS"
 symbol = "TDateimenue.EditierfensterKeyDown"
-updated_by = "intake"
-updated_at = "2026-11-12T12:45:28+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T07:56:57+00:00"
 
 ["MAIN.0x00080d0f"]
 size = 220
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc8_0D0F"
-file = "src/main/HIGHSCOR.PAS"
+file = "src/main/DATMENU.PAS"
 symbol = "Proc8_0D0F"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T07:56:57+00:00"
 
 ["MAIN.0x00080e03"]
 size = 287
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc8_0E03"
-file = "src/main/HIGHSCOR.PAS"
+file = "src/main/DATMENU.PAS"
 symbol = "Proc8_0E03"
-updated_by = "intake"
-updated_at = "2026-11-12T18:05:59+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T07:56:57+00:00"
 
 ["MAIN.0x00080f27"]
 size = 137
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc8_0F27"
-file = "src/main/HIGHSCOR.PAS"
+file = "src/main/DATMENU.PAS"
 symbol = "Proc8_0F27"
-updated_by = "intake"
-updated_at = "2026-11-12T17:31:46+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T07:56:57+00:00"
 
 ["MAIN.0x00080fb0"]
 size = 13
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc8_0FB0"
-file = "src/main/HIGHSCOR.PAS"
+file = "src/main/DATMENU.PAS"
 symbol = "Proc8_0FB0"
-updated_by = "intake"
-updated_at = "2026-11-12T11:42:49+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T07:56:57+00:00"
 
 ["MAIN.0x00080fbd"]
 size = 66
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc8_0FBD"
-file = "src/main/HIGHSCOR.PAS"
+file = "src/main/DATMENU.PAS"
 symbol = "Proc8_0FBD"
-updated_by = "intake"
-updated_at = "2026-11-12T12:18:30+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T07:56:57+00:00"
 
 ["MAIN.0x00080fff"]
 size = 103
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc8_0FFF"
-file = "src/main/HIGHSCOR.PAS"
+file = "src/main/DATMENU.PAS"
 symbol = "Proc8_0FFF"
-updated_by = "intake"
-updated_at = "2026-11-12T12:19:15+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T07:56:57+00:00"
 
 ["MAIN.0x0008106f"]
 size = 112
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc8_106F"
-file = "src/main/HIGHSCOR.PAS"
+file = "src/main/DATMENU.PAS"
 symbol = "Proc8_106F"
-updated_by = "intake"
-updated_at = "2026-11-12T12:19:56+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T07:56:57+00:00"
 
 ["MAIN.0x000810e5"]
 size = 144
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc8_10E5"
-file = "src/main/HIGHSCOR.PAS"
+file = "src/main/DATMENU.PAS"
 symbol = "Proc8_10E5"
-updated_by = "intake"
-updated_at = "2026-11-12T12:20:52+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T07:56:57+00:00"
 
 ["MAIN.0x00081175"]
 size = 125
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc8_1175"
-file = "src/main/HIGHSCOR.PAS"
+file = "src/main/DATMENU.PAS"
 symbol = "Proc8_1175"
-updated_by = "intake"
-updated_at = "2026-11-12T12:29:10+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T07:56:57+00:00"
 
 ["MAIN.0x000811f2"]
 size = 190
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc8_11F2"
-file = "src/main/HIGHSCOR.PAS"
+file = "src/main/DATMENU.PAS"
 symbol = "Proc8_11F2"
-updated_by = "intake"
-updated_at = "2026-11-12T17:17:52+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T07:56:57+00:00"
 
 ["MAIN.0x000812be"]
 size = 615
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TDateimenue.FormShow"
-file = "src/main/HIGHSCOR.PAS"
+file = "src/main/DATMENU.PAS"
 symbol = "TDateimenue.FormShow"
-updated_by = "intake"
-updated_at = "2026-11-12T18:54:57+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T07:56:57+00:00"
 
 ["MAIN.0x00081525"]
 size = 40
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TDateimenue.FormHide"
-file = "src/main/HIGHSCOR.PAS"
+file = "src/main/DATMENU.PAS"
 symbol = "TDateimenue.FormHide"
-updated_by = "intake"
-updated_at = "2026-11-12T15:58:23+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T07:56:57+00:00"
 
 ["MAIN.0x0008154d"]
 size = 23
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc8_154D"
-file = "src/main/HIGHSCOR.PAS"
+file = "src/main/DATMENU.PAS"
 symbol = "Proc8_154D"
-updated_by = "intake"
-updated_at = "2026-11-12T11:43:37+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T07:56:57+00:00"
 
 ["MAIN.0x00081564"]
 size = 7
 note = "Source body: empty stub; not a byte-match verdict."
 updated_by = "rehome"
-updated_at = "2026-12-02T04:58:08+00:00"
-file = "src/main/HIGHSCOR.PAS"
+updated_at = "2026-12-02T07:56:57+00:00"
+file = "src/main/DATMENU.PAS"
 kind = "FUNCTION"
 name = "ReadStateHook"
 symbol = "ReadStateHook"
@@ -5895,8 +5895,8 @@ symbol = "ReadStateHook"
 size = 7
 note = "Source body: empty stub; not a byte-match verdict."
 updated_by = "rehome"
-updated_at = "2026-12-02T04:58:08+00:00"
-file = "src/main/HIGHSCOR.PAS"
+updated_at = "2026-12-02T07:56:57+00:00"
+file = "src/main/DATMENU.PAS"
 kind = "FUNCTION"
 name = "WriteStateHook"
 symbol = "WriteStateHook"
@@ -5924,10 +5924,10 @@ size = 474
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TDateimenue.FormKeyDown"
-file = "src/main/HIGHSCOR.PAS"
+file = "src/main/DATMENU.PAS"
 symbol = "TDateimenue.FormKeyDown"
-updated_by = "intake"
-updated_at = "2026-11-13T06:50:11+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T07:56:57+00:00"
 
 ["MAIN.0x00081853"]
 size = 777
@@ -6174,87 +6174,87 @@ size = 140
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc8_34AF"
-file = "src/main/HIGHSCOR.PAS"
+file = "src/main/WASNUN.PAS"
 symbol = "Proc8_34AF"
-updated_by = "intake"
-updated_at = "2026-11-12T15:16:38+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T07:56:57+00:00"
 
 ["MAIN.0x0008355f"]
 size = 461
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc8_355F"
-file = "src/main/HIGHSCOR.PAS"
+file = "src/main/WASNUN.PAS"
 symbol = "Proc8_355F"
-updated_by = "intake"
-updated_at = "2026-11-12T18:47:37+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T07:56:57+00:00"
 
 ["MAIN.0x0008372c"]
 size = 28
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc8_372C"
-file = "src/main/HIGHSCOR.PAS"
+file = "src/main/WASNUN.PAS"
 symbol = "Proc8_372C"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T07:56:57+00:00"
 
 ["MAIN.0x00083748"]
 size = 38
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc8_3748"
-file = "src/main/HIGHSCOR.PAS"
+file = "src/main/WASNUN.PAS"
 symbol = "Proc8_3748"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T07:56:57+00:00"
 
 ["MAIN.0x0008376e"]
 size = 106
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc8_376E"
-file = "src/main/HIGHSCOR.PAS"
+file = "src/main/WASNUN.PAS"
 symbol = "Proc8_376E"
-updated_by = "intake"
-updated_at = "2026-11-30T15:35:06+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T07:56:57+00:00"
 
 ["MAIN.0x000837d8"]
 size = 200
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc8_37D8"
-file = "src/main/HIGHSCOR.PAS"
+file = "src/main/WASNUN.PAS"
 symbol = "Proc8_37D8"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T07:56:57+00:00"
 
 ["MAIN.0x000838a1"]
 size = 110
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc8_38A1"
-file = "src/main/HIGHSCOR.PAS"
+file = "src/main/WASNUN.PAS"
 symbol = "Proc8_38A1"
-updated_by = "intake"
-updated_at = "2026-11-12T17:15:29+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T07:56:57+00:00"
 
 ["MAIN.0x0008390f"]
 size = 27
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc8_390F"
-file = "src/main/HIGHSCOR.PAS"
+file = "src/main/WASNUN.PAS"
 symbol = "Proc8_390F"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T07:56:57+00:00"
 
 ["MAIN.0x00083a45"]
 size = 359
 note = "Source body: candidate; not a byte-match verdict."
 updated_by = "rehome"
-updated_at = "2026-12-02T07:24:22+00:00"
-file = "src/main/HIGHSCOR.PAS"
+updated_at = "2026-12-02T07:56:57+00:00"
+file = "src/main/PAUSE.PAS"
 kind = "FUNCTION"
 name = "ShowPauseWindow"
 symbol = "ShowPauseWindow"
@@ -6281,8 +6281,8 @@ symbol = "ShowPauseWindow"
 size = 72
 note = "Source body: candidate; not a byte-match verdict."
 updated_by = "rehome"
-updated_at = "2026-12-02T07:32:28+00:00"
-file = "src/main/HIGHSCOR.PAS"
+updated_at = "2026-12-02T07:56:57+00:00"
+file = "src/main/PAUSE.PAS"
 kind = "FUNCTION"
 name = "ClosePauseWindow"
 symbol = "ClosePauseWindow"
@@ -6310,69 +6310,69 @@ size = 17
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TPauseform.PausebildClick"
-file = "src/main/HIGHSCOR.PAS"
+file = "src/main/PAUSE.PAS"
 symbol = "TPauseform.PausebildClick"
-updated_by = "intake"
-updated_at = "2026-11-05T09:28:51+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T07:56:57+00:00"
 
 ["MAIN.0x00083c05"]
 size = 17
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TPauseform.FormKeyDown"
-file = "src/main/HIGHSCOR.PAS"
+file = "src/main/PAUSE.PAS"
 symbol = "TPauseform.FormKeyDown"
-updated_by = "intake"
-updated_at = "2026-11-05T09:55:29+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T07:56:57+00:00"
 
 ["MAIN.0x00083c16"]
 size = 14
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "TPauseform.FormClose"
-file = "src/main/HIGHSCOR.PAS"
+file = "src/main/PAUSE.PAS"
 symbol = "TPauseform.FormClose"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T07:56:57+00:00"
 
 ["MAIN.0x00083d02"]
 size = 175
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc8_3D02"
-file = "src/main/HIGHSCOR.PAS"
+file = "src/main/HELP.PAS"
 symbol = "Proc8_3D02"
-updated_by = "intake"
-updated_at = "2026-11-12T15:26:05+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T07:56:57+00:00"
 
 ["MAIN.0x00083db1"]
 size = 22
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc8_3DB1"
-file = "src/main/HIGHSCOR.PAS"
+file = "src/main/HELP.PAS"
 symbol = "Proc8_3DB1"
-updated_by = "intake"
-updated_at = "2026-11-12T12:16:55+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T07:56:57+00:00"
 
 ["MAIN.0x00083dc7"]
 size = 230
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "Proc8_3DC7"
-file = "src/main/HIGHSCOR.PAS"
+file = "src/main/HELP.PAS"
 symbol = "Proc8_3DC7"
-updated_by = "intake"
-updated_at = "2026-11-12T18:31:37+00:00"
+updated_by = "rehome"
+updated_at = "2026-12-02T07:56:57+00:00"
 
 ["MAIN.0x00083ead"]
 size = 25
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
 name = "CollapseControlHeight"
-updated_by = "intake"
-updated_at = "2026-11-30T12:01:26+00:00"
-file = "src/main/HIGHSCOR.PAS"
+updated_by = "rehome"
+updated_at = "2026-12-02T07:56:57+00:00"
+file = "src/main/HELP.PAS"
 symbol = "CollapseControlHeight"
 
 ["MAIN.0x000901bd"]

@@ -15,7 +15,7 @@ See [form reconstruction](../../../docs/forms.md) for the build and evidence bou
 | [TAuktionsform](TAuktionsform.DFM) | [AUKTION.PAS](../AUKTION.PAS) | 6 | 9 |
 | [TSabowin](TSabowin.DFM) | [AUKTION.PAS](../AUKTION.PAS) | 1 | 6 |
 | [TInfobox2](TInfobox2.DFM) | [KOMPASS.PAS](../KOMPASS.PAS) | 1 | 3 |
-| [TDateimenue](TDateimenue.DFM) | [HIGHSCOR.PAS](../HIGHSCOR.PAS) | 1 | 6 |
+| [TDateimenue](TDateimenue.DFM) | [DATMENU.PAS](../DATMENU.PAS) | 1 | 6 |
 | [TEndeform](TEndeform.DFM) | [DATWIN.PAS](../DATWIN.PAS) | 1 | 6 |
 | [TKompassform](TKompassform.DFM) | [KOMPASS.PAS](../KOMPASS.PAS) | 1 | 4 |
 | [TDummyForm](TDummyForm.DFM) | [DUMMY.PAS](../DUMMY.PAS) | 1 | 1 |
@@ -27,11 +27,11 @@ See [form reconstruction](../../../docs/forms.md) for the build and evidence bou
 | [TSchlussform](TSchlussform.DFM) | [SCHLUSS.PAS](../SCHLUSS.PAS) | 6 | 5 |
 | [TGeldmenuform](TGeldmenuform.DFM) | [GELD.PAS](../GELD.PAS) | 3 | 9 |
 | [Tumenuform](Tumenuform.DFM) | [MENU.PAS](../MENU.PAS) | 1 | 4 |
-| [TWasNunForm](TWasNunForm.DFM) | [HIGHSCOR.PAS](../HIGHSCOR.PAS) | 1 | 0 |
+| [TWasNunForm](TWasNunForm.DFM) | [WASNUN.PAS](../WASNUN.PAS) | 1 | 0 |
 | [TCreditform](TCreditform.DFM) | [CREDIT.PAS](../CREDIT.PAS) | 1 | 3 |
-| [TPauseform](TPauseform.DFM) | [HIGHSCOR.PAS](../HIGHSCOR.PAS) | 1 | 3 |
+| [TPauseform](TPauseform.DFM) | [PAUSE.PAS](../PAUSE.PAS) | 1 | 3 |
 | [TUebersichtsmap2](TUebersichtsmap2.DFM) | [UEBERMAP.PAS](../UEBERMAP.PAS) | 7 | 17 |
-| [THelpform](THelpform.DFM) | [HIGHSCOR.PAS](../HIGHSCOR.PAS) | 1 | 0 |
+| [THelpform](THelpform.DFM) | [HELP.PAS](../HELP.PAS) | 1 | 0 |
 
 ## THintergrund
 
@@ -122,12 +122,12 @@ See [form reconstruction](../../../docs/forms.md) for the build and evidence bou
 
 | Component | Event | Handler | Native address |
 | --- | --- | --- | --- |
-| `Dateimenue` | `OnHide` | [FormHide](../HIGHSCOR.PAS) | `8:0x1525` / `MAIN.0x00081525` |
-| `Dateimenue` | `OnKeyDown` | [FormKeyDown](../HIGHSCOR.PAS) | `8:0x1572` / `MAIN.0x00081572` |
-| `Dateimenue` | `OnShow` | [FormShow](../HIGHSCOR.PAS) | `8:0x12BE` / `MAIN.0x000812be` |
-| `Dateimenuebild` | `OnMouseDown` | [DateimenuebildMouseDown](../HIGHSCOR.PAS) | `8:0x073C` / `MAIN.0x0008073c` |
-| `Dateimenuebild` | `OnMouseMove` | [DateimenuebildMouseMove](../HIGHSCOR.PAS) | `8:0x09CA` / `MAIN.0x000809ca` |
-| `Dateimenuebild` | `OnMouseUp` | [DateimenuebildMouseUp](../HIGHSCOR.PAS) | `8:0x0A4C` / `MAIN.0x00080a4c` |
+| `Dateimenue` | `OnHide` | [FormHide](../DATMENU.PAS) | `8:0x1525` / `MAIN.0x00081525` |
+| `Dateimenue` | `OnKeyDown` | [FormKeyDown](../DATMENU.PAS) | `8:0x1572` / `MAIN.0x00081572` |
+| `Dateimenue` | `OnShow` | [FormShow](../DATMENU.PAS) | `8:0x12BE` / `MAIN.0x000812be` |
+| `Dateimenuebild` | `OnMouseDown` | [DateimenuebildMouseDown](../DATMENU.PAS) | `8:0x073C` / `MAIN.0x0008073c` |
+| `Dateimenuebild` | `OnMouseMove` | [DateimenuebildMouseMove](../DATMENU.PAS) | `8:0x09CA` / `MAIN.0x000809ca` |
+| `Dateimenuebild` | `OnMouseUp` | [DateimenuebildMouseUp](../DATMENU.PAS) | `8:0x0A4C` / `MAIN.0x00080a4c` |
 
 ## TEndeform
 
@@ -254,9 +254,9 @@ See [form reconstruction](../../../docs/forms.md) for the build and evidence bou
 
 | Component | Event | Handler | Native address |
 | --- | --- | --- | --- |
-| `Pauseform` | `OnClose` | [FormClose](../HIGHSCOR.PAS) | `8:0x3C16` / `MAIN.0x00083c16` |
-| `Pauseform` | `OnKeyDown` | [FormKeyDown](../HIGHSCOR.PAS) | `8:0x3C05` / `MAIN.0x00083c05` |
-| `Pausebild` | `OnClick` | [PausebildClick](../HIGHSCOR.PAS) | `8:0x3BF4` / `MAIN.0x00083bf4` |
+| `Pauseform` | `OnClose` | [FormClose](../PAUSE.PAS) | `8:0x3C16` / `MAIN.0x00083c16` |
+| `Pauseform` | `OnKeyDown` | [FormKeyDown](../PAUSE.PAS) | `8:0x3C05` / `MAIN.0x00083c05` |
+| `Pausebild` | `OnClick` | [PausebildClick](../PAUSE.PAS) | `8:0x3BF4` / `MAIN.0x00083bf4` |
 
 ## TUebersichtsmap2
 

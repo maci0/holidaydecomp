@@ -338,7 +338,7 @@ type
 
 implementation
 
-uses HIGHSCOR, DATWIN, GFX, MONITOR, SCHLUSS, SEG15, MENU, SOUND, MAP, DataVal, WinProcs, WinTypes;
+uses DATMENU, DATWIN, GFX, MONITOR, SCHLUSS, SEG15, MENU, SOUND, MAP, DataVal, WinProcs, WinTypes;
 
 procedure Far22C6(var A0);
 begin

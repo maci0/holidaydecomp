@@ -302,8 +302,9 @@ type
 
 implementation
 
-uses AUKTION, ABRECHNE, BAUFEN, GFX, KOMPASS, HIGHSCOR, MONITOR, DARSTELL, SCHLUSS, GELD, SEG15,
-  MENU, ANIM, EREIGN, SOUND, MAP, UEBERMAP, DataVal, WinProcs, WinTypes;
+uses AUKTION, ABRECHNE, BAUFEN, GFX, KOMPASS, DATMENU, HIGHSCOR, WASNUN, PAUSE, HELP, MONITOR,
+  DARSTELL, SCHLUSS, GELD, SEG15, MENU, ANIM, EREIGN, SOUND, MAP, UEBERMAP, DataVal, WinProcs,
+  WinTypes;
 
 { ADDRESS: MAIN 0x00040456 }
 procedure TMainCompassToggle.Activate;
@@ -2009,11 +2010,11 @@ begin
             Cursor.Y - (TControl(@Prefix[0]).Top + Image.Top),
             I, GELD.PRec0DEA(@Prefix[0])^) <> 0 then
         begin
-          HIGHSCOR.Proc8_3DC7(Rects^[I].Left + Image.Left
+          HELP.Proc8_3DC7(Rects^[I].Left + Image.Left
               + TControl(@Prefix[0]).Left,
             Rects^[I].Bottom + TControl(@Prefix[0]).Top
               + Image.Top,
-            Hints.Money[I], HIGHSCOR.PBitmapForm8(HintRoot.Window)^);
+            Hints.Money[I], DATMENU.PBitmapForm8(HintRoot.Window)^);
           TWinControl(@Prefix[0]).SetFocus;
           Found := True;
           Break;
@@ -2031,11 +2032,11 @@ begin
             Cursor.Y - (TControl(@Prefix[0]).Top + Image.Top),
             K, UEBERMAP.POver23(@Prefix[0])^) <> 0 then
         begin
-          HIGHSCOR.Proc8_3DC7(Integer(Rects^[Mode, K].W0)
+          HELP.Proc8_3DC7(Integer(Rects^[Mode, K].W0)
               + Image.Left + TControl(@Prefix[0]).Left,
             Integer(Rects^[Mode, K].W3)
               + TControl(@Prefix[0]).Top + Image.Top,
-            Hints.Overview[K], HIGHSCOR.PBitmapForm8(HintRoot.Window)^);
+            Hints.Overview[K], DATMENU.PBitmapForm8(HintRoot.Window)^);
           TWinControl(@Prefix[0]).SetFocus;
           Found := True;
           Break;
@@ -2051,15 +2052,15 @@ begin
         J := BAUFEN.Proc3_394E;
         if J <> 23 then
         begin
-          HIGHSCOR.Proc8_3DC7(MenuData.Bounds[J].Left + Left, Top + 59,
-            Hints.Main[J], HIGHSCOR.PBitmapForm8(HintRoot.Window)^);
+          HELP.Proc8_3DC7(MenuData.Bounds[J].Left + Left, Top + 59,
+            Hints.Main[J], DATMENU.PBitmapForm8(HintRoot.Window)^);
           SetFocus;
           Found := True;
         end;
       end;
     end;
     if not Found then
-      HIGHSCOR.CollapseControlHeight(TControl(@PTimerState(HintRoot.Window)^));
+      HELP.CollapseControlHeight(TControl(@PTimerState(HintRoot.Window)^));
   end;
   if DataVal.Pair0066[1] = 0 then
   begin

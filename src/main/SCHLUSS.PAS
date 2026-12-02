@@ -159,7 +159,8 @@ type
 
 implementation
 
-uses GELD, ABRECHNE, BAUFEN, DATWIN, GFX, HIGHSCOR, MONITOR, SOUND, MAP, SEG24, DataVal;
+uses GELD, ABRECHNE, BAUFEN, DATWIN, GFX, DATMENU, HIGHSCOR, WASNUN, PAUSE, HELP, MONITOR, SOUND,
+  MAP, SEG24, DataVal;
 
 { ADDRESS: MAIN 0x000d0180 }
 procedure TEndingResumeButton.Activate;
@@ -190,7 +191,7 @@ var
 begin
   TControl(MAP.G6EE0).Enabled := True;
   State.Form.Enabled := False;
-  HIGHSCOR.Proc8_2579(HIGHSCOR.PBlk8(MAP.G6EE0)^);
+  HIGHSCOR.Proc8_2579(DATMENU.PBlk8(MAP.G6EE0)^);
 end;
 
 { ADDRESS: MAIN 0x000d01df }
@@ -425,7 +426,7 @@ begin
  DATWIN.Proc4_24A0;
  R.FlagF8A:=DataVal.Pair005A[1];
  BAUFEN.StopMusicPlayback;
- HIGHSCOR.CollapseControlHeight(TControl(@HIGHSCOR.PByte8(PSlot13(@MAP.TileAnchorB[$FC])^)^));
+ HELP.CollapseControlHeight(TControl(@DATMENU.PByte8(PSlot13(@MAP.TileAnchorB[$FC])^)^));
  MONITOR.Proc9_077A;
  DATEN.Proc2_2970(14);
  InitializeEndingWindow(R);

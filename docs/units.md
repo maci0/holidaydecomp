@@ -17,7 +17,11 @@ Segment membership and form RTTI are evidence; filenames and subsystem labels re
 | 6 | [GFX.PAS](../src/main/GFX.PAS) | logic-only | the display's shared helpers, bitmaps and the map allocators |
 | 6 | [CREDIT.PAS](../src/main/CREDIT.PAS) | `TCreditform` | credits window; native Credit unit identifier from RTTI |
 | 7 | [KOMPASS.PAS](../src/main/KOMPASS.PAS) | `TKompassform`, `TLadenForm`, `TInfobox2` | the compass window |
-| 8 | [HIGHSCOR.PAS](../src/main/HIGHSCOR.PAS) | `TDateimenue`, `THelpform`, `TPauseform`, `TWasNunForm`, `Thighscoreform` | the high-score table |
+| 8 | [DATMENU.PAS](../src/main/DATMENU.PAS) | `TDateimenue` | file menu, high scores, progress, pause and help |
+| 8 | [HIGHSCOR.PAS](../src/main/HIGHSCOR.PAS) | `Thighscoreform` | shares segment 8's role with DATMENU.PAS |
+| 8 | [WASNUN.PAS](../src/main/WASNUN.PAS) | `TWasNunForm` | shares segment 8's role with DATMENU.PAS |
+| 8 | [PAUSE.PAS](../src/main/PAUSE.PAS) | `TPauseform` | shares segment 8's role with DATMENU.PAS |
+| 8 | [HELP.PAS](../src/main/HELP.PAS) | `THelpform` | shares segment 8's role with DATMENU.PAS |
 | 9 | [MONITOR.PAS](../src/main/MONITOR.PAS) | `TFernseher` | the TV window and its data files |
 | 10 | [DARSTELL.PAS](../src/main/DARSTELL.PAS) | logic-only | the map's rendering pass |
 | 11 | [START.PAS](../src/main/START.PAS) | `TStartform` | the start screen and the credits |

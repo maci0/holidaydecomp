@@ -21,6 +21,14 @@ order preserves Dummy and WinProcs in segment zero without additional runtime
 calls. The [Credit recovery finding](findings.md#2026-12-02-credit-unit-layout-and-native-memory-release)
 records the boundaries, managed file moves and remaining comparison limits.
 
+Segment eight now uses five source units in native order: DATMENU, HIGHSCOR,
+WASNUN, PAUSE and HELP. Their identifiers retain the observed spelling
+`Datmenu`, `highscor`, `Wasnun`, `Pause` and `Help`. Published callbacks and free
+procedures are emitted together in native address order. Shared record views
+remain declared once in DATMENU; that is a reconstruction choice, not proof of
+their original declaration owner. The [five-unit recovery finding](findings.md#five-native-form-units-in-segment-eight-2026-12-02)
+records file moves, import precedence and comparison limits.
+
 Implementation dependencies place each native successor first, reproducing game code segments 0 through 24 while preserving interface dependencies and existing runtime roots. The native-recovery test checks fresh compiler map scopes and the shared BSS addresses. This ordering constraint does not establish original unit ownership.
 
 ## Generator and snapshots

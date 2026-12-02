@@ -407,6 +407,7 @@ def _linked_symbols():
                          'TCompassCollapseButton.Activate', 'TLoaderMapList.Activate',
                          'TLoaderUpButton.Activate', 'TLoaderDownButton.Activate',
                          'TLoaderCancelButton.Activate', 'TLoaderLoadButton.Activate')),
+            ('SEG24', ('TBitmapList.Destroy',)),
             ('GELD', ('TFinanceMenuButton.Activate', 'TFinanceValueToggle.Activate',
                       'TFinanceBackgroundBitmapView.SelectBitmap')),
             ('DATEN', ('AreMapTileLayersClear', 'IsRegionTileClear', 'IsClearType2Tile',
@@ -418,10 +419,10 @@ def _linked_symbols():
                        'TAlternateToggleCallbacks.OnStateChange', 'TTextInputCallbacks.Draw',
                        'TListCallbacks.Draw', 'TListCallbacks.OnSelectionChange',
                        'TExtendedToggleCallbacks.Draw', 'TExtendedToggleCallbacks.OnStateChange')),
-            ('HIGHSCOR', ('Proc8_0D0F', 'TFileList.HandlePointerEvent',
+            ('DATMENU', ('Proc8_0D0F', 'TFileList.HandlePointerEvent',
                          'TFileList.Activate', 'TFileListUpButton.Activate',
-                         'TFileListDownButton.Activate', 'TFileNameInput.Activate',
-                         'THighScoreCloseButton.Activate',
+                         'TFileListDownButton.Activate', 'TFileNameInput.Activate')),
+            ('HIGHSCOR', ('THighScoreCloseButton.Activate',
                          'THighScoreBackButton.Activate',
                          'THighScoreClearButton.Activate',
                          'THighScoreCategory1Toggle.Activate',
@@ -444,7 +445,7 @@ def _linked_symbols():
         points = [(int(line), int(segment, 16) - 1, int(offset, 16))
                   for line, segment, offset in re.findall(r'(\d+) ([0-9A-F]{4}):([0-9A-F]{4})', section)]
         for name in names:
-            declaration = re.search(rf'^[ \t]*(?:procedure|function|constructor) {re.escape(name)}\b', source[implementation:], re.M)
+            declaration = re.search(rf'^[ \t]*(?:procedure|function|constructor|destructor) {re.escape(name)}\b', source[implementation:], re.M)
             assert declaration is not None
             prefix = '\nbegin\n  if (Player >=' if name == 'Proc21_0221' else '\nbegin\n'
             if name == 'DispatchAccountingTick':
@@ -805,6 +806,47 @@ def _rebuilt_data():
 @unittest.skipUnless(ORIGINAL.is_file() and REBUILT.is_file(), 'local original and rebuilt images required')
 class NativeRecoveryTest(unittest.TestCase):
 
+    def test_native_form_units_restore_complete_segment_layout_and_call_bindings(self) -> None:
+        import decompile
+        import gen_tree
+        from rebrew.metadata.functions import load_metadata
+        native, raw, packaged = _image(), decompile.Image(REBUILT), decompile.Image(ROOT / 'dist/HOLIDAY.EXE')
+        symbols, _ = _linked_symbols()
+        metadata = load_metadata(ROOT)
+        calls = [decompile.internal_call_address_targets(image) for image in (native, raw, packaged)]
+        sdk_units = {25: 'MPLAYER', 26: 'BUTTONS', 27: 'EXTCTRLS', 28: 'GRAPHICS',
+                     29: 'CONTROLS', 30: 'FORMS', 31: 'CLASSES', 32: 'SYSUTILS', 33: 'SYSTEM'}
+        checked_calls = 0
+        for segment in (6, 8):
+            with self.subTest(segment=segment):
+                reference, actual = native.segments[segment].data, packaged.segments[segment].data
+                self.assertEqual(len(actual), len(reference))
+                self.assertEqual([f.offset for f in decompile.discover(packaged.segments[segment])],
+                                 [f.offset for f in decompile.discover(native.segments[segment])])
+                fields = set()
+                for (owner, site), target in calls[0].items():
+                    if owner != segment:
+                        continue
+                    self.assertEqual(calls[1][owner, site], calls[2][owner, site])
+                    if target[0] >= 25:
+                        expected = (symbols[sdk_units[target[0]] + '.$CODE'][0], target[1])
+                    else:
+                        row = metadata['MAIN', target[0] * 65536 + target[1]]
+                        expected = symbols[Path(row['file']).stem.upper() + '.' + row['symbol']]
+                    self.assertEqual(calls[2][owner, site], expected, (segment, hex(site), target))
+                    fields.update(range(site + 1, site + 5))
+                    checked_calls += 1
+                self.assertEqual(bytes(v for at, v in enumerate(actual) if at not in fields),
+                                 bytes(v for at, v in enumerate(reference) if at not in fields))
+        self.assertGreater(checked_calls, 400)
+        self.assertEqual(len(raw.segments[8].data), len(native.segments[8].data) + 1)
+        self.assertEqual(raw.segments[8].data[-1], 0)
+        for unit, cls, identifier, _end in gen_tree.SEGMENT8_FORM_UNITS:
+            source = (ROOT / 'src/main' / (unit + '.PAS')).read_text()
+            self.assertTrue(source.startswith('unit ' + identifier + ';'))
+            self.assertIn(cls + ' = class(TForm)', source)
+        self.assertEqual(len(decompile.discover(native.segments[8])), 72)
+
     def test_monitor_class_prefix_and_procedure_entries_keep_native_layout(self) -> None:
         import decompile
         from rebrew.metadata.functions import load_metadata
@@ -1146,8 +1188,8 @@ class NativeRecoveryTest(unittest.TestCase):
         for segment, start, size, name in (
                 (7, 0x36D5, 161, 'KOMPASS.TLoaderUpButton.Activate'),
                 (7, 0x3776, 161, 'KOMPASS.TLoaderDownButton.Activate'),
-                (8, 0x0244, 66, 'HIGHSCOR.TFileListUpButton.Activate'),
-                (8, 0x0286, 66, 'HIGHSCOR.TFileListDownButton.Activate')):
+                (8, 0x0244, 66, 'DATMENU.TFileListUpButton.Activate'),
+                (8, 0x0286, 66, 'DATMENU.TFileListDownButton.Activate')):
             with self.subTest(name=name):
                 owner, entry = symbols[name]
                 self.assertEqual(next(f.size for f in decompile.discover(rebuilt.segments[owner])
@@ -5098,7 +5140,7 @@ class NativeRecoveryTest(unittest.TestCase):
         native_calls, calls = [decompile.internal_call_address_targets(image)
                                for image in (native, rebuilt)]
         for segment, start, length, site, name in (
-                (8, 0x3A45, 20, 15, 'HIGHSCOR.ShowPauseWindow'),
+                (8, 0x3A45, 20, 15, 'PAUSE.ShowPauseWindow'),
                 (13, 0x1016, 66, 61, 'SCHLUSS.Proc13_1016')):
             with self.subTest(caller=name):
                 owner, entry = symbols[name]
@@ -5122,14 +5164,14 @@ class NativeRecoveryTest(unittest.TestCase):
                     self.assertEqual(calls[owner, entry + ins.address], target)
                     fields.update(range(ins.address + 1, ins.address + 5))
                 self.assertEqual(native_calls[segment, start + site], (8, 0x3EAD))
-                self.assertEqual(calls[owner, entry + site], symbols['HIGHSCOR.CollapseControlHeight'])
+                self.assertEqual(calls[owner, entry + site], symbols['HELP.CollapseControlHeight'])
                 self.assertEqual(reference[site - 6:site], bytes.fromhex('c43e42730657'))
                 self.assertEqual(actual[site - 2:site], bytes.fromhex('0657'))
                 self.assertEqual(bytes(v for at, v in enumerate(actual) if at not in fields),
                                  bytes(v for at, v in enumerate(reference) if at not in fields))
         self.assertEqual(metadata['MAIN', 0x83A45]['symbol'], 'ShowPauseWindow')
         self.assertEqual(metadata['MAIN', 0x83A45]['size'], 359)
-        for unit in ('HIGHSCOR', 'SCHLUSS'):
+        for unit in ('PAUSE', 'SCHLUSS'):
             source = (ROOT / 'src/main' / (unit + '.PAS')).read_text()
             self.assertNotIn('TObj8', source)
             self.assertNotIn('.Probe', source)
@@ -5148,7 +5190,7 @@ class NativeRecoveryTest(unittest.TestCase):
                                     ('PausebildClick', 0x3BF4, 17),
                                     ('FormKeyDown', 0x3C05, 17)):
             with self.subTest(routine=name):
-                owner, entry = symbols['HIGHSCOR.' + name] if name == 'ClosePauseWindow' else (8, methods[name])
+                owner, entry = symbols['PAUSE.' + name] if name == 'ClosePauseWindow' else (8, methods[name])
                 self.assertEqual(next(f.size for f in decompile.discover(rebuilt.segments[owner])
                                       if f.offset == entry), length)
                 reference = native.segments[8].at(start, length)
@@ -5177,7 +5219,7 @@ class NativeRecoveryTest(unittest.TestCase):
                                  bytes(v for at, v in enumerate(reference) if at not in fields))
                 if name != 'ClosePauseWindow':
                     self.assertEqual(actual[3:8], bytes.fromhex('c47e060657'))
-                    self.assertEqual(calls[owner, entry + 8], symbols['HIGHSCOR.ClosePauseWindow'])
+                    self.assertEqual(calls[owner, entry + 8], symbols['PAUSE.ClosePauseWindow'])
         self.assertEqual(checked_calls, 8)
         row = metadata['MAIN', 0x83BAC]
         self.assertEqual((row['symbol'], row['size']), ('ClosePauseWindow', 72))
@@ -6401,8 +6443,8 @@ class NativeRecoveryTest(unittest.TestCase):
         symbols = dict(symbols)
         symbols.update({'OPTION.TOptionenform.' + name: (option_owner, entry)
                         for name, entry in decompile.published_methods(rebuilt.segments[option_owner], 'TOptionenform')})
-        file_owner = symbols['HIGHSCOR.TFileList.Activate'][0]
-        symbols.update({'HIGHSCOR.TDateimenue.' + name: (file_owner, entry)
+        file_owner = symbols['DATMENU.TFileList.Activate'][0]
+        symbols.update({'DATMENU.TDateimenue.' + name: (file_owner, entry)
                         for name, entry in decompile.published_methods(rebuilt.segments[file_owner], 'TDateimenue')})
         menu_owner = symbols['MENU.InitializeMenu'][0]
         symbols.update({'MENU.Tumenuform.' + name: (menu_owner, entry)
@@ -6551,9 +6593,9 @@ class NativeRecoveryTest(unittest.TestCase):
                    'menuscrl.bmp', 'menubu.bmp', 'menubupr.bmp', 'menuexit.bmp', 'menuexpr.bmp',
                    'menuaus.bmp', '', '', '']),
                  (6, 0x00EB, 77, 26, 'GFX.AdvanceCalendarDay', []),
-                 (8, 0x0180, 18, 8, 'HIGHSCOR.TFileList.Activate', []),
-                 (8, 0x02C8, 18, 8, 'HIGHSCOR.TFileNameInput.Activate', []),
-                 (8, 0x12BE, 615, 241, 'HIGHSCOR.TDateimenue.FormShow', ['datwin1c.BMP', '', '', '']),
+                 (8, 0x0180, 18, 8, 'DATMENU.TFileList.Activate', []),
+                 (8, 0x02C8, 18, 8, 'DATMENU.TFileNameInput.Activate', []),
+                 (8, 0x12BE, 615, 241, 'DATMENU.TDateimenue.FormShow', ['datwin1c.BMP', '', '', '']),
                  (6, 0x3C0F, 18, 8, 'CREDIT.TCreditCloseButton.Activate', []),
                  (6, 0x3C42, 557, 214, 'CREDIT.ShowCredits', ['credits.bmp', 'stkn.bmp', 'stknpr.bmp', '']),
                  (12, 0x0789, 1776, 525, 'OPTION.TOptionenform.ShowOptionsWindow', []),
@@ -6571,13 +6613,13 @@ class NativeRecoveryTest(unittest.TestCase):
                   + [''] * 5 + ['Anotrian', "Dub'o'What?", "Floatin'", 'Samba do...',
                                  'Ukanchi', 'Cuban Memories', 'Holiday Island'] + [''] * 29),
                  (2, 0x25DC, 270, 96, 'DATEN.Proc2_25DC', ['Last.map', 'holiday.mid']),
-                 (8, 0x0E03, 287, 102, 'HIGHSCOR.Proc8_0E03', ['.map', 'Dateiname ungültig']),
-                 (8, 0x0F27, 137, 46, 'HIGHSCOR.Proc8_0F27', ['.map']),
+                 (8, 0x0E03, 287, 102, 'DATMENU.Proc8_0E03', ['.map', 'Dateiname ungültig']),
+                 (8, 0x0F27, 137, 46, 'DATMENU.Proc8_0F27', ['.map']),
                  (4, 0x395F, 334, 118, 'EndeImageMouseUp', ['Last.map']),
                  (4, 0x3D30, 135, 47, 'FormKeyDown', ['Last.map']),
-                 (8, 0x0192, 178, 60, 'HIGHSCOR.TFileList.HandlePointerEvent', []),
+                 (8, 0x0192, 178, 60, 'DATMENU.TFileList.HandlePointerEvent', []),
                  (7, 0x36A2, 51, 19, 'KOMPASS.TLoaderMapList.HandlePointerEvent', []),
-                 (8, 0x3DC7, 230, 90, 'HIGHSCOR.Proc8_3DC7', []),
+                 (8, 0x3DC7, 230, 90, 'HELP.Proc8_3DC7', []),
                  (2, 0x1432, 143, 54, 'DATEN.TButtonCallbacks.Draw', []),
                  (2, 0x14C1, 54, 19, 'DATEN.TButtonCallbacks.HandleMouseDown', []),
                  (2, 0x14F7, 54, 19, 'DATEN.TButtonCallbacks.HandleMouseUp', []),
@@ -6673,7 +6715,7 @@ class NativeRecoveryTest(unittest.TestCase):
         totals = collections.Counter()
         for segment, offset, size, count, name, expected_literals in cases:
             with self.subTest(name=name):
-                bitmap_constructor = name in {'START.TStartScenarioModeButton.Activate', 'MENU.InitializeMenu', 'HIGHSCOR.TDateimenue.FormShow', 'CREDIT.ShowCredits', 'OPTION.TOptionenform.InitializeOptionsWindow',
+                bitmap_constructor = name in {'START.TStartScenarioModeButton.Activate', 'MENU.InitializeMenu', 'DATMENU.TDateimenue.FormShow', 'CREDIT.ShowCredits', 'OPTION.TOptionenform.InitializeOptionsWindow',
                                               'KOMPASS.TKompassform.InitializeCompass',
                                               'KOMPASS.TLadenForm.InitializeMapLoader', 'DATWIN.InitializeMainWindowControls', 'START.InitializeStartWindow', 'SCHLUSS.InitializeEndingWindow'}
                 owner, entry = symbols[name] if '.' in name else (form_owner, methods[name])
@@ -6895,7 +6937,7 @@ class NativeRecoveryTest(unittest.TestCase):
                          bytes(v for i, v in enumerate(packets[0]) if i not in fields))
         for obsolete in ('KOMPASS.Far56CE', 'KOMPASS.Far20C4', 'UEBERMAP.Far201C', 'UEBERMAP.Far17E1', 'ANIM.Far68B9', 'ANIM.Far68F9'):
             self.assertNotIn(obsolete, symbols)
-        highscor_owner = symbols['HIGHSCOR.Proc8_3DC7'][0]
+        highscor_owner = symbols['HELP.Proc8_3DC7'][0]
         date_methods = dict(decompile.published_methods(rebuilt.segments[highscor_owner], 'TDateimenue'))
         initializer = next(f for f in decompile.discover(rebuilt.segments[highscor_owner])
                            if f.offset == date_methods['FormShow'])
@@ -6917,12 +6959,12 @@ class NativeRecoveryTest(unittest.TestCase):
             row = metadata['MAIN', segment * 0x10000 + offset]
             providers.append(symbols[Path(row['file']).stem.upper() + '.' + row['symbol']])
         self.assertEqual(_table_targets(rebuilt, vmt, 7), providers)
-        self.assertEqual(providers[-1], symbols['HIGHSCOR.TFileList.HandlePointerEvent'])
+        self.assertEqual(providers[-1], symbols['DATMENU.TFileList.HandlePointerEvent'])
 
         for image, calls, targets, global_slot in (
                 (native, native_calls, {(8, 0x0E03): 'save', (8, 0x0F27): 'load'}, 0x6600),
-                (rebuilt, actual_calls, {symbols['HIGHSCOR.Proc8_0E03']: 'save',
-                                         symbols['HIGHSCOR.Proc8_0F27']: 'load'}, symbols['Pad6600'][1])):
+                (rebuilt, actual_calls, {symbols['DATMENU.Proc8_0E03']: 'save',
+                                         symbols['DATMENU.Proc8_0F27']: 'load'}, symbols['Pad6600'][1])):
             receivers = collections.Counter()
             for (owner, site), target in calls.items():
                 if target not in targets:
@@ -6953,14 +6995,14 @@ class NativeRecoveryTest(unittest.TestCase):
                           and target[0] == controls_owner and target[1] in setters]
         self.assertEqual(len(native_setters), 8)
         self.assertEqual(actual_setters, native_setters)
-        owner = symbols['HIGHSCOR.CollapseControlHeight'][0]
+        owner = symbols['HELP.CollapseControlHeight'][0]
         methods = dict(decompile.published_methods(rebuilt.segments[owner], 'TDateimenue'))
         entry = methods['FormShow']
         size = next(f.size for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
         actual = [target for (segment, site), target in sorted(calls[1].items())
                   if segment == owner and entry <= site < entry + size]
         self.assertEqual(calls[0][8, 0x12CD], (8, 0x3EAD))
-        self.assertEqual(actual[:2], [symbols['DATWIN.Proc4_24A0'], symbols['HIGHSCOR.CollapseControlHeight']])
+        self.assertEqual(actual[:2], [symbols['DATWIN.Proc4_24A0'], symbols['HELP.CollapseControlHeight']])
 
     def test_state_file_controllers_match_complete_bodies_and_named_hook_packets(self) -> None:
         import decompile
@@ -7411,7 +7453,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(targets[(12, 0x1a2)], (29, 0x1cb8))
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[12]
                     if decl.startswith('procedure TOptionsScoresButton.Activate;'))
-        self.assertIn('Proc8_2579(HIGHSCOR.PBlk8(MAP.G6EE0)^);', body)
+        self.assertIn('HIGHSCOR.Proc8_2579(DATMENU.PBlk8(MAP.G6EE0)^);', body)
         self.assertIn('PChar(SourceControl)[$C8C] := #1;', body)
         self.assertIn('SourceControl.Enabled := True;', body)
         self.assertIn('Options.Root.Enabled := False;', body)

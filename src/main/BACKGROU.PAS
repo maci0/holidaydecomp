@@ -65,8 +65,9 @@ const ShutdownObjectCount = 9;
 
 implementation
 
-uses ABRECHNE, STATEIO, DATEN, BAUFEN, DATWIN, AUKTION, GFX, KOMPASS, HIGHSCOR, MONITOR, DARSTELL,
-  START, SCHLUSS, GELD, SEG15, MENU, SOUND, BAUEN, MAP, UEBERMAP, DataVal;
+uses DUMMY, STATEIO, DATEN, BAUFEN, DATWIN, AUKTION, GFX, KOMPASS, DATMENU, HIGHSCOR, WASNUN,
+  PAUSE, HELP, MONITOR, DARSTELL, START, SCHLUSS, GELD, SEG15, MENU, SOUND, BAUEN, MAP, UEBERMAP,
+  DataVal;
 
 
 
@@ -334,8 +335,8 @@ begin
    Timer1.Tag:=1200;
   end;
   1200:begin
-   MAP.G71F2[15]:=Pointer(HIGHSCOR.TWasNunForm.Create(Self));
-   HIGHSCOR.Proc8_38A1(HIGHSCOR.TRec8(MAP.G71F2[15]^));
+   MAP.G71F2[15]:=Pointer(WASNUN.TWasNunForm.Create(Self));
+   WASNUN.Proc8_38A1(DATMENU.TRec8(MAP.G71F2[15]^));
    Enabled:=False;
    Timer1.Tag:=1210;
    Timer1.Interval:=10;
@@ -351,7 +352,7 @@ begin
    Timer1.Enabled:=False;
    Timer1.Tag:=1225;
    Timer1.Interval:=200;
-   HIGHSCOR.Proc8_3748(2,@HIGHSCOR.TRec8(MAP.G71F2[15]^));
+   WASNUN.Proc8_3748(2,@DATMENU.TRec8(MAP.G71F2[15]^));
    GFX.LoadGameResources;
    Timer1.Tag:=1500;
    Timer1.Interval:=2;
@@ -363,17 +364,17 @@ begin
    Timer1.Enabled:=False;
    if UnrecoveredState[0]<>0 then
    begin
-    HIGHSCOR.Proc8_3748(0,@HIGHSCOR.TRec8(MAP.G71F2[15]^));
-    HIGHSCOR.Proc8_376E(100,@HIGHSCOR.TRec8(MAP.G71F2[15]^));
+    WASNUN.Proc8_3748(0,@DATMENU.TRec8(MAP.G71F2[15]^));
+    WASNUN.Proc8_376E(100,@DATMENU.TRec8(MAP.G71F2[15]^));
     DATEN.Proc2_26EA;
-    HIGHSCOR.Proc8_376E(100,@HIGHSCOR.TRec8(MAP.G71F2[15]^));
+    WASNUN.Proc8_376E(100,@DATMENU.TRec8(MAP.G71F2[15]^));
     MONITOR.Proc9_2A19(PPath2(@MAP.TileAnchorA[$2C])^+DataVal.SelectedMapFileName);
     DATEN.Proc2_2820;
    end;
    if UnrecoveredState[1]<>0 then
    begin
-    HIGHSCOR.Proc8_3748(0,@HIGHSCOR.TRec8(MAP.G71F2[15]^));
-    HIGHSCOR.Proc8_376E(100,@HIGHSCOR.TRec8(MAP.G71F2[15]^));
+    WASNUN.Proc8_3748(0,@DATMENU.TRec8(MAP.G71F2[15]^));
+    WASNUN.Proc8_376E(100,@DATMENU.TRec8(MAP.G71F2[15]^));
     DATEN.Proc2_26EA;
     case ShortInt(DataVal.D0054[$1A])of
      1:MONITOR.Proc9_2A19(PPath2(@MAP.TileAnchorA[$BE])^+'Geld.his');
@@ -447,8 +448,8 @@ begin
     BAUEN.Proc21_0002;
     DATEN.Proc2_2820;
    end;
-   HIGHSCOR.Proc8_376E(100,@HIGHSCOR.TRec8(MAP.G71F2[15]^));
-   HIGHSCOR.Proc8_390F(@HIGHSCOR.TRec8(MAP.G71F2[15]^));
+   WASNUN.Proc8_376E(100,@DATMENU.TRec8(MAP.G71F2[15]^));
+   WASNUN.Proc8_390F(@DATMENU.TRec8(MAP.G71F2[15]^));
    TObject(MAP.G71F2[15]).Free;
    DATWIN.Proc4_283B(@DATWIN.TState4(MAP.P6532^));
   end;
