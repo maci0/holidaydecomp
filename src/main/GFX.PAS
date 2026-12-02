@@ -1260,7 +1260,7 @@ procedure DrawBitmapText(Image: Pointer; FontIndex: Word; Left, Top, Width: Inte
               RefreshAfterDraw: Byte; TextAlignment: Word; Text: string);
             label Finish, InitializeNextLine, CheckRemainingText, ScanLineText, CheckFirstLine, CheckCurrentSpace,
   CheckOverflow,
-                  WrapAtLastSpace, FinishLine, CheckCompleteText, AlignWrappedLine, ResetLineWidth,
+                  WrapAtLastSpace, FinishLine, AlignWrappedLine, ResetLineWidth,
   AlignSingleCharacter,
                   BeginRendering, RefreshImage, StoreLineCount;
             type TTextLine = packed record EndIndex, OffsetX: Integer; end;
@@ -1346,43 +1346,45 @@ procedure DrawBitmapText(Image: Pointer; FontIndex: Word; Left, Top, Width: Inte
                 CharacterIndex := Length(Text);
               Inc(LineIndex);
               Lines[LineIndex].EndIndex := CharacterIndex;
-              if NoWordBreak = 0 then
-                goto CheckCompleteText;
-              case TextAlignment of
-                1:
-                  Lines[LineIndex].OffsetX := (Width - WidthOrCursorX -
-  PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])]) div 2;
-                2:
-                  Lines[LineIndex].OffsetX := Width - WidthOrCursorX -
-  PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])];
-              else
-                Lines[LineIndex].OffsetX := 0;
-              end;
-              goto ResetLineWidth;
-            CheckCompleteText:
-              if FitsFirstLine <> 0 then
+              if NoWordBreak <> 0 then
               begin
                 case TextAlignment of
                   1:
                     Lines[LineIndex].OffsetX := (Width - WidthOrCursorX -
-  PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])]) div 2;
+    PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])]) div 2;
                   2:
                     Lines[LineIndex].OffsetX := Width - WidthOrCursorX -
-  PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])];
+    PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])];
                 else
                   Lines[LineIndex].OffsetX := 0;
                 end;
-                goto ResetLineWidth;
-              end;
-            AlignWrappedLine:
-              case TextAlignment of
-                1:
-                  Lines[LineIndex].OffsetX := (Width - WidthOrCursorX) div 2;
-                2:
-                  Lines[LineIndex].OffsetX := Width - WidthOrCursorX -
-  PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])];
+              end
               else
-                Lines[LineIndex].OffsetX := 0;
+              begin
+                if FitsFirstLine <> 0 then
+                begin
+                  case TextAlignment of
+                    1:
+                      Lines[LineIndex].OffsetX := (Width - WidthOrCursorX -
+    PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])]) div 2;
+                    2:
+                      Lines[LineIndex].OffsetX := Width - WidthOrCursorX -
+    PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])];
+                  else
+                    Lines[LineIndex].OffsetX := 0;
+                  end;
+                  goto ResetLineWidth;
+                end;
+              AlignWrappedLine:
+                case TextAlignment of
+                  1:
+                    Lines[LineIndex].OffsetX := (Width - WidthOrCursorX) div 2;
+                  2:
+                    Lines[LineIndex].OffsetX := Width - WidthOrCursorX -
+    PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])];
+                else
+                  Lines[LineIndex].OffsetX := 0;
+                end;
               end;
             ResetLineWidth:
               WidthOrCursorX := 0;

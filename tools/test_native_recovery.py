@@ -649,6 +649,8 @@ _LINKED_DATA = {
     0x1358: ('Set1358', 0), 0x1378: ('Set1378', 0),
     0x1418: ('Set1418', 0), 0x1438: ('Set1438', 0),
     0x1479: ('Data1400', 0x79), 0x1458: ('Data1400', 0x58),
+    0x65DA: ('FontGlyphColumns', 0), 0x65DE: ('FontGlyphAdvances', 0),
+    0x65E2: ('FontBitmap', 0), 0x65E6: ('FontCanvasHandle', 0),
     0x6FF4: ('HighMark17', 0), 0x6FD6: ('Slots', 0), 0x551C: ('MapTile1', 0),
     0x0061: ('Pair0060', 1), 0x0062: ('Pair0060', 2),
     0x6340: ('Pad633C', 4), 0x6342: ('Pad633C', 6),
@@ -6185,6 +6187,7 @@ class NativeRecoveryTest(unittest.TestCase):
         symbols.update({'UEBERMAP.TUebersichtsmap2.' + name: (overview_owner, entry)
                         for name, entry in decompile.published_methods(rebuilt.segments[overview_owner], 'TUebersichtsmap2')})
         cases = (
+                 (6, 0x23D3, 1413, 463, 'GFX.DrawBitmapText', []),
                  (23, 0x29A2, 1119, 398, 'UEBERMAP.TUebersichtsmap2.MenubildMouseDown', []),
                  (23, 0x1504, 48, 19, 'UEBERMAP.RefreshOverviewMapArea', []),
                  (23, 0x1534, 48, 19, 'UEBERMAP.RefreshOverviewMode4Area', []),
@@ -6430,6 +6433,7 @@ class NativeRecoveryTest(unittest.TestCase):
                    'kompno.bmp', 'kompnopr.bmp', 'kompwe.bmp', 'kompwepr.bmp'] + [''] * 5),
                  (7, 0x3B46, 692, 269, 'KOMPASS.TLadenForm.InitializeMapLoader', ['datwin2a.bmp'] + [''] * 3))
         checked_heads = {
+            'GFX.DrawBitmapText': 0x65DE,
             'EREIGN.RenderConstructionPreview': 0x6FD6,
             'SCHLUSS.RebuildRegionChildLists': 0X6F10,
             'SCHLUSS.ReadFirstRegionChildren': 0X6F10,
@@ -6624,7 +6628,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     with self.assertRaises(AssertionError):
                         _assert_data_operands(instructions, wrong)
                 totals['fixed'] += size - len(fields)
-        self.assertEqual(dict(totals), {'far': 1837, 'near': 74, 'data': 1503, 'literal': 219, 'class': 84, 'calendar': 1, 'fixed': 58134, 'import': 11, 'case_table': 133, 'mapped_tail': 3})
+        self.assertEqual(dict(totals), {'far': 1842, 'near': 74, 'data': 1520, 'literal': 219, 'class': 84, 'calendar': 1, 'fixed': 59485, 'import': 13, 'case_table': 133, 'mapped_tail': 3})
         for obsolete in ('DrawBitmapButtonBase', 'HandleButtonMouseDownBase', 'HandleButtonMouseUpBase',
                          'NotifySliderArrowPressBase', 'NotifySliderReleaseBase', 'NotifySliderPageStepBase', 'DrawControlBase',
                          'DrawBitmapToggleBase', 'NotifyToggleStateBase', 'DrawTextInputBase', 'DrawBitmapListBase', 'NotifyListSelectionBase',

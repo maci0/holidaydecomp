@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Restore the bitmap text renderer's native alignment branch layout and verify its complete body and font bindings.
+
 - Restore the overview menu's stock canvas getters and BitBlt imports, remove empty stand-ins and name its horizontal-scroll starter.
 
 - Restore native overview refresh packets and stock control refresh calls; name the eight area refresh entrypoints.

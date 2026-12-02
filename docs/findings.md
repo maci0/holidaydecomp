@@ -23472,3 +23472,37 @@ Receipts: .scratch/overview-canvas-final-build.log and
 Validation: make check ran 442 tests in 285.943 seconds, with 441 passing
 and one skipped. Ruff, metadata, status, forms and documentation checks pass.
 Receipt: .scratch/overview-canvas-full-check.log.
+
+## 2026-12-02: bitmap text alignment branch layout
+
+GFX DrawBitmapText at 6:23D3 now keeps its NoWordBreak alignment alternatives
+inside one if/else. The explicit jump to the second alternative had compiled
+to a two-byte short jump. The structured conditional produces the native
+three-byte near jump at relative offset 25B, including its 7D displacement
+and the preceding JNE 03. The body grows from 1412 to the native 1413 bytes.
+The retired CheckCompleteText label is removed.
+
+The complete-body regression checks all 463 instructions, five resolved stock
+calls, two GDI ordinal 34 imports, seventeen data operands and 1351 fixed
+bytes. Every branch displacement and return byte remains in the fixed-byte
+comparison. The value-String copy, 13A-byte frame, signed width arithmetic,
+line/glyph loop bounds and RETF 14 cleanup remain native. FontGlyphColumns,
+FontGlyphAdvances, FontBitmap and FontCanvasHandle are independently bound
+to their compiled declarations; a shifted glyph-advance binding is rejected.
+
+The complete-body and menu-repaint caller regressions pass in 30.984 seconds.
+Formatting, note and retired-label cleanup preserve the complete executable
+hash. No stored Pascal verdict is promoted. Receipts:
+.scratch/bitmap-text-current-diff.log, .scratch/bitmap-text-focused.log and
+.scratch/bitmap-text-final-build.log.
+
+The executable remains 830208 bytes, with SHA-256
+15f4209c42c2c888ef7ecd963d507d5479130521348b0f26c8ce747809bfdcd6.
+Matching-window coverage rises by thirty bytes to 529168/672992. Same-offset
+agreement remains 19099 bytes. Whole-file equality remains false. Lint reports
+zero errors and 159 warnings. Receipt: .scratch/bitmap-text-lint.json.
+Live text rendering remains unchecked.
+
+Validation: make check ran 442 tests in 283.410 seconds, with 441 passing
+and one skipped. Ruff, metadata, status, forms and documentation checks pass.
+Receipt: .scratch/bitmap-text-full-check.log.
