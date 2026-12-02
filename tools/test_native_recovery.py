@@ -474,11 +474,13 @@ def _linked_symbols():
                  'Proc22_0E0C', 'Proc22_2053', 'Proc22_2D70', 'Proc22_2B9B', 'Proc22_2C83',
                  'Proc22_3030', 'Proc22_354C', 'Proc22_371E', 'Proc22_3904',
                  'Proc22_3C5C', 'Proc22_404C', 'Proc22_412C', 'Proc22_41B5',
-                 'Proc22_4D79', 'Proc22_4DAE', 'Proc22_4FD1', 'Proc22_52A4'):
+                 'Proc22_4D79', 'Proc22_4DAE', 'Proc22_4FD1', 'Proc22_52A4',
+                 'LoadMapDataGrids', 'ReadMapDataGrid'):
         declaration = re.search(rf'^(?:function|procedure) {name}\b',
                                 source[implementation:], re.M)
         assert declaration is not None
-        begin = source.index('\nbegin\n', implementation + declaration.start()) + 1
+        prefix = '\nbegin\n  Assign(MapFile,' if name == 'LoadMapDataGrids' else '\nbegin\n'
+        begin = source.index(prefix, implementation + declaration.start()) + 1
         line = source[:begin].count('\n') + 1
         _, segment, offset = min(point for point in points if point[0] >= line)
         symbols[f'MAP.{name}'] = {(segment, offset)}
@@ -870,6 +872,36 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertNotIn('procedure Far190B', (ROOT / 'src/main/EREIGN.PAS').read_text())
         self.assertNotIn('procedure Far1A08', (ROOT / 'src/main/EREIGN.PAS').read_text())
 
+    def test_map_data_grids_use_native_text_io_and_nested_reader(self) -> None:
+        import decompile
+        from rebrew.metadata.functions import load_metadata
+        native = _image()
+        packaged = decompile.Image(ROOT / 'dist/HOLIDAY.EXE')
+        symbols, _ = _linked_symbols()
+        metadata = load_metadata(ROOT)
+        for offset, size, name in ((0x5653, 110, 'ReadMapDataGrid'),
+                                   (0x56CE, 186, 'LoadMapDataGrids'),
+                                   (0x5788, 162, 'InitializeMapDataGrids'),
+                                   (0x582A, 170, 'ReleaseMapDataGrids')):
+            self.assertEqual(symbols['MAP.' + name], (22, offset))
+            row = metadata['MAIN', 22 * 65536 + offset]
+            self.assertEqual((row['symbol'], row['size']), (name, size))
+        native_calls = decompile.internal_call_address_targets(native)
+        actual_calls = decompile.internal_call_address_targets(packaged)
+        checked = 0
+        for (owner, site), target in native_calls.items():
+            if owner == 22 and 0x5653 <= site < 0x5788:
+                self.assertEqual(target[0], 33)
+                self.assertEqual(actual_calls[owner, site], (symbols['SYSTEM.$CODE'][0], target[1]))
+                checked += 1
+        self.assertEqual(checked, 10)
+        for image in (native, packaged):
+            body = image.segments[22].at(0x56CE, 186)
+            readers = [instruction for instruction in decompile.engine().disasm(body, 0x56CE)
+                       if instruction.mnemonic == 'call']
+            self.assertEqual(len(readers), 11)
+            self.assertEqual({instruction.op_str for instruction in readers}, {'0x5653'})
+
     def test_start_key_handler_keeps_native_body_and_stock_sdk_providers(self) -> None:
         import decompile
         from rebrew.metadata.functions import load_metadata
@@ -935,7 +967,7 @@ class NativeRecoveryTest(unittest.TestCase):
         sdk_units = {25: 'MPLAYER', 26: 'BUTTONS', 27: 'EXTCTRLS', 28: 'GRAPHICS',
                      29: 'CONTROLS', 30: 'FORMS', 31: 'CLASSES', 32: 'SYSUTILS', 33: 'SYSTEM'}
         checked_calls = 0
-        for segment in (1, 2, 3, 6, 8, 10, 15, 16, 17, 18, 19, 20, 21):
+        for segment in (1, 2, 3, 6, 8, 10, 15, 16, 17, 18, 19, 20, 21, 22):
             with self.subTest(segment=segment):
                 reference, actual = native.segments[segment].data, packaged.segments[segment].data
                 self.assertEqual(len(actual), len(reference))
@@ -959,7 +991,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     checked_calls += 1
                 self.assertEqual(bytes(v for at, v in enumerate(actual) if at not in fields),
                                  bytes(v for at, v in enumerate(reference) if at not in fields))
-        self.assertEqual(checked_calls, 4885)
+        self.assertEqual(checked_calls, 5094)
         for segment, selector_count, import_count in ((3, 437, 23), (10, 331, 53), (16, 507, 13)):
             selectors = _internal_selector_sites(native, segment)
             self.assertEqual(len(selectors), selector_count)

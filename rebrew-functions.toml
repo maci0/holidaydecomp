@@ -12614,42 +12614,114 @@ updated_at = "2026-11-05T05:26:11+00:00"
 
 ["MAIN.0x00165653"]
 size = 110
-note = "No reconstructed definition bound."
+note = "Source body: candidate; not a byte-match verdict."
+updated_by = "intake"
+updated_at = "2026-12-02T12:17:48+00:00"
+file = "src/main/MAP.PAS"
+kind = "FUNCTION"
+name = "ReadMapDataGrid"
+symbol = "ReadMapDataGrid"
+
+[["MAIN.0x00165653".binding_history]]
+action = "rebind"
+reason = "native nested reader fills a five-by-five word grid from the enclosing text file"
+changed_at = "2026-12-02T12:16:28.247345+00:00"
+counterpart_va = 0
+
+["MAIN.0x00165653".binding_history.previous]
+size = 110
 kind = "FUNCTION"
 name = "func_00165653"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
 
+["MAIN.0x00165653".binding_history.replacement]
+file = "src/main/MAP.PAS"
+kind = "FUNCTION"
+name = "ReadMapDataGrid"
+symbol = "ReadMapDataGrid"
 ["MAIN.0x001656ce"]
 size = 186
 note = "Source body: candidate; not a byte-match verdict."
+updated_by = "rehome"
+updated_at = "2026-12-02T12:16:28+00:00"
+file = "src/main/MAP.PAS"
+kind = "FUNCTION"
+name = "LoadMapDataGrids"
+symbol = "LoadMapDataGrids"
+
+[["MAIN.0x001656ce".binding_history]]
+action = "rebind"
+reason = "native opens Maperste.dat and loads eleven grids using stock text I/O"
+changed_at = "2026-12-02T12:16:28.249003+00:00"
+counterpart_va = 0
+
+["MAIN.0x001656ce".binding_history.previous]
+size = 186
 kind = "FUNCTION"
 name = "Proc22_56CE"
 file = "src/main/MAP.PAS"
 symbol = "Proc22_56CE"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
 
+["MAIN.0x001656ce".binding_history.replacement]
+file = "src/main/MAP.PAS"
+kind = "FUNCTION"
+name = "LoadMapDataGrids"
+symbol = "LoadMapDataGrids"
 ["MAIN.0x00165788"]
 size = 162
 note = "Source body: candidate; not a byte-match verdict."
+updated_by = "rehome"
+updated_at = "2026-12-02T12:16:28+00:00"
+file = "src/main/MAP.PAS"
+kind = "FUNCTION"
+name = "InitializeMapDataGrids"
+symbol = "InitializeMapDataGrids"
+
+[["MAIN.0x00165788".binding_history]]
+action = "rebind"
+reason = "native allocates eleven fifty-byte grids and loads their text data"
+changed_at = "2026-12-02T12:16:28.250649+00:00"
+counterpart_va = 0
+
+["MAIN.0x00165788".binding_history.previous]
+size = 162
 kind = "FUNCTION"
 name = "Proc22_5788"
 file = "src/main/MAP.PAS"
 symbol = "Proc22_5788"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
 
+["MAIN.0x00165788".binding_history.replacement]
+file = "src/main/MAP.PAS"
+kind = "FUNCTION"
+name = "InitializeMapDataGrids"
+symbol = "InitializeMapDataGrids"
 ["MAIN.0x0016582a"]
 size = 170
 note = "Source body: candidate; not a byte-match verdict."
+updated_by = "rehome"
+updated_at = "2026-12-02T12:16:28+00:00"
+file = "src/main/MAP.PAS"
+kind = "FUNCTION"
+name = "ReleaseMapDataGrids"
+symbol = "ReleaseMapDataGrids"
+
+[["MAIN.0x0016582a".binding_history]]
+action = "rebind"
+reason = "native releases the eleven fifty-byte map-data grids"
+changed_at = "2026-12-02T12:16:28.252298+00:00"
+counterpart_va = 0
+
+["MAIN.0x0016582a".binding_history.previous]
+size = 170
 kind = "FUNCTION"
 name = "Proc22_582A"
 file = "src/main/MAP.PAS"
 symbol = "Proc22_582A"
-updated_by = "intake"
-updated_at = "2026-11-05T05:26:11+00:00"
 
+["MAIN.0x0016582a".binding_history.replacement]
+file = "src/main/MAP.PAS"
+kind = "FUNCTION"
+name = "ReleaseMapDataGrids"
+symbol = "ReleaseMapDataGrids"
 ["MAIN.0x001702e9"]
 size = 164
 note = "Source body: candidate; not a byte-match verdict."

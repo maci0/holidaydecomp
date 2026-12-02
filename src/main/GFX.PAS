@@ -1733,7 +1733,7 @@ begin
   Randomize;
   DUMMY.Proc0_3C01(G6624^);
   DATEN.Proc2_064A;
-  Proc22_5788;
+  InitializeMapDataGrids;
   AllocateMapLayers;
   InitializeGameDataTables;
   InitializeIsometricCoordinateGrid;
@@ -1746,7 +1746,7 @@ end;
 procedure ReleaseGameResources;
 begin
   ReleaseGameDataTables;
-  Proc22_582A;
+  ReleaseMapDataGrids;
   ReleaseMapLayers;
   DATEN.Proc2_0765;
   STATEIO.Proc0_1E9B;

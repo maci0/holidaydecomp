@@ -24668,3 +24668,63 @@ metadata, status, forms and documentation checks pass. Lint reports zero
 errors and 141 warnings. All 156 recorded verification inputs remain
 unchanged. Receipts are check-inputs.json, focused-fixed.log, full-check.log
 and lint.json under .scratch/construction-layout/.
+
+## Native map order and map-data loading (2026-12-02)
+
+The map segment's old 22714-byte payload had four empty runtime proxies and
+only the grid-call fragment of its file loader. Native 22:56C1 contains the
+short string Maperste.dat. The complete parent at 56CE has a 512-byte frame,
+not two independently meaningful raw buffers: one Text variable and the
+compiler's temporary for the root-plus-filename expression account for it.
+Assign, Reset, ReadLn and Close restore the original stock SYSTEM calls.
+Automatic I/O checking is disabled within this routine, matching the native
+absence of extra I/O-error calls. This preserves the original error behavior
+rather than adding new recovery paths.
+
+ReadMapDataGrid, formerly unbound 22:5653, is a nested 110-byte near routine.
+It reads five rows of five Word values, consumes each row's line ending and
+one final line, and returns with RET 6 for its far reference plus static link.
+Its parent LoadMapDataGrids is the complete 186-byte near procedure at 56CE.
+Passing each grid by reference restores LES and segment/offset pushes;
+passing a Pointer value instead adds two bytes to each of eleven calls.
+Row, Column, MapFile and the grid type names describe the recovered values.
+The first unsigned read is not an empty zero-returning wrapper. The four
+Far5693/Far56A7/Far56BB/Far56E6 names were relocation-chain words and their
+unbound stub definitions are removed.
+
+InitializeMapDataGrids at 5788 allocates eleven fifty-byte arrays and invokes
+the loader. ReleaseMapDataGrids at 582A releases the same arrays. These names,
+the nested reader and loader retain native addresses and extents through
+reviewed managed bindings. The metadata generator now recognizes the reader
+inside its parent. The candidate count increases to 1240 and unbound count
+falls to eleven, with no stored Pascal EXACT or RELOC promotion. The mixed
+pointer bank's other temporary workspace roles remain explicit.
+
+A fresh isolated control reproduces the corrected file-loader candidate
+before reordering. Native procedure order then moves the existing adjacency
+predicate back to 4786, restoring every discovered entry offset in the map
+segment. All 21904 bytes outside its 209 internal direct far-call operands
+agree at native offsets, including the nested near calls. The expanded
+regression checks fourteen complete segments, 238090 non-call bytes and 5094
+resolved direct far calls. A dedicated regression checks the four new names
+against fresh compiler map entries, all ten runtime calls in the reader and
+loader against stock SYSTEM, and all eleven near calls to the nested reader.
+The two focused tests pass in 20.832 seconds.
+
+The canonical build reproduces the unnamed ordered candidate's raw SHA-256
+78112a560827a49426103e9702769033003f127394a4f8f1324fa3a159e41cb0
+and stock W8LOSS SHA-256
+6281483f2a83fe153e362b58a5e723dcf09f5f1604d1c5e39ae28b98d4b7c62b.
+The packaged file now has the reference's 672992-byte size. Window overlap
+is 645169/672992 (95.87%), with 296866 same-position bytes. The files remain
+different. Sources, compiler maps, optimizer logs, comparison receipts and
+name-binding receipts remain under .scratch/map-unit-order/. Whole-file
+identity, other remaining units, DLL identity and Windows execution remain
+unproven.
+
+Final make check runs 464 tests in 268.237 seconds, with 463 passing and one
+existing skip. Ruff, metadata, status, forms and documentation checks pass.
+Lint reports zero errors and 113 warnings. All 156 recorded verification
+inputs remain unchanged through the gate. The passing log, lint report and
+input receipt are full-check.log, lint.json and check-inputs.json under
+.scratch/map-unit-order/.

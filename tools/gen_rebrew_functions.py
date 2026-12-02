@@ -128,7 +128,8 @@ def rows() -> list[dict]:
                               (0x160291, "Proc22_069F", "Proc22_0291"),
                               (0x1603FA, "Proc22_069F", "Proc22_03FA"),
                               (0x16375A, "Proc22_3904", "Proc22_375A"),
-                              (0x16517B, "Proc22_52A4", "Proc22_517B")):
+                              (0x16517B, "Proc22_52A4", "Proc22_517B"),
+                              (0x165653, "LoadMapDataGrids", "ReadMapDataGrid")):
         if any(re.match(rf"(?:function|procedure)\s+{parent}\b", declaration)
                and re.search(rf"\b(?:function|procedure)\s+{child}\b", body)
                for declaration, body, _ in gen_tree._RECOVERED_FREE_BODIES.get(22, [])):

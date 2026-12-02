@@ -76,8 +76,8 @@ type
   TSlotArrF17 = array[0..0] of TSlotF17;
   PSlotArrF17 = ^TSlotArrF17;
   PLong22 = ^LongInt;
-  TGrid5W22 = array[0..4, 0..4] of Word;
-  PGrid5W22 = ^TGrid5W22;
+  TMapDataGrid = array[0..4, 0..4] of Word;
+  PMapDataGrid = ^TMapDataGrid;
   PByte22 = ^Byte;
   TFar4Arr22 = array[0..63] of TFar4;
   PFar4Arr22 = ^TFar4Arr22;
@@ -134,7 +134,6 @@ function Stub4786(Y, X: Word): Boolean;
 function StubRand(N: Word): Word;
 procedure Fill22;
 procedure Loop22(N: Word);
-function Proc22_069F(X, Y: Integer; B: Byte; var L: LongInt): Word;
 function Far4CC(A0, A1: LongInt): Byte;
 function Far4EC(A0, A1: LongInt): Byte;
 function Far50C(A0, A1: LongInt): Byte;
@@ -154,7 +153,6 @@ function FarC75(A0, A1: LongInt): Byte;
 function FarC95(A0, A1: LongInt): Byte;
 function FarCB5(A0, A1: LongInt): Byte;
 function FarE34(A0, A1: LongInt): Byte;
-function Proc22_1907(X, Y: Integer; B: Byte; var L: LongInt): Word;
 function Far1AB3(A0, A1: Word): Boolean;
 function Far1AC8(A0, A1: Word; A2: LongInt): Word;
 function Far1AEB(A0, A1: Word; A2: LongInt): Word;
@@ -188,11 +186,7 @@ function Far2B7B(Arg: Word): Pointer;
 procedure Far2B89(Arg: Word; P: Pointer);
 procedure Far2B97(Arg: Word; P: Pointer);
 procedure Far37C1(Arg: Word; P: Pointer);
-function Proc22_2B9B(X, Y, W: Integer; B: Byte; var P: LongInt): Word;
-function Proc22_2C83(X, Y, W: Integer; B: Byte; var P: LongInt): Word;
-procedure RefreshTerrainTile(X, Y: Byte);
 function Far31E4(A0, A1: Byte): Byte;
-procedure Proc22_33BC(A0, A1, A2, A3: Byte);
 function Far4059(A0: LongInt; A1, A2: Word): Word;
 function Far39FF(A0: Word): Word;
 function Far3A14(A0: Word): Word;
@@ -220,23 +214,25 @@ function Far4EF8(Arg: Word): Word;
 function Far4F3D(Arg: Word): Word;
 function Far4F6D(Arg: Word): Word;
 function Far5332(Arg: Word): Word;
-procedure Proc22_52D4;
 function Far5341(A0: Word): Pointer;
 function Far5379(A0: Word): Pointer;
 procedure Far5389(A0: Pointer; A1: Word);
 procedure Far5677(A0: Pointer; A1: Word);
-function TryLevelTerrainEdge(Y, X: Integer; Direction, Actor: Byte): Byte;
-function Far5693(A0: Pointer): Word;
-procedure Far56A7;
-procedure Far56BB(A0: Pointer);
-procedure Far56E6(A0: Pointer);
-procedure Proc22_5788;
-procedure Proc22_582A;
 procedure Step22(Dir: Byte; P: PFar4);
 procedure Store3_22(var P: TThree22; B, C: Byte);
 procedure Stub4D19;
 procedure Stub517B(P: Word; J, I: Byte);
 procedure Swap22(P, Q: PFar4);
+function Proc22_069F(X, Y: Integer; B: Byte; var L: LongInt): Word;
+function Proc22_1907(X, Y: Integer; B: Byte; var L: LongInt): Word;
+function Proc22_2B9B(X, Y, W: Integer; B: Byte; var P: LongInt): Word;
+function Proc22_2C83(X, Y, W: Integer; B: Byte; var P: LongInt): Word;
+procedure RefreshTerrainTile(X, Y: Byte);
+procedure Proc22_33BC(A0, A1, A2, A3: Byte);
+procedure Proc22_52D4;
+function TryLevelTerrainEdge(Y, X: Integer; Direction, Actor: Byte): Byte;
+procedure InitializeMapDataGrids;
+procedure ReleaseMapDataGrids;
 var
   MapShift22: array[0..107] of Byte;
   G4AEE: Word;
@@ -649,22 +645,6 @@ Done:
   Lookup22 := R;
 end;
 
-{$F-}
-{ ADDRESS: MAIN 0x00164786 }
-function Proc22_4786(Row, Col: Integer): Boolean;
-const
-  AdjacentThreshold = $37;
-begin
-  if (MapTileA^[Row - 1][Col] >= AdjacentThreshold) or
-     (MapTileA^[Row + 1][Col] >= AdjacentThreshold) or
-     (MapTileA^[Row][Col - 1] >= AdjacentThreshold) or
-     (MapTileA^[Row][Col + 1] >= AdjacentThreshold) then
-    Proc22_4786 := True
-  else
-    Proc22_4786 := False;
-end;
-{$F+}
-
 function Stub45A7(Y, X: Word): Byte;
 begin
   Stub45A7 := 0;
@@ -699,6 +679,445 @@ var I: Word;
 begin
   for I := 1 to N do
     Stub4D19;
+end;
+
+function Far4CC(A0, A1: LongInt): Byte;
+begin
+  Far4CC := 0;
+end;
+
+function Far4EC(A0, A1: LongInt): Byte;
+begin
+  Far4EC := 0;
+end;
+
+function Far50C(A0, A1: LongInt): Byte;
+begin
+  Far50C := 0;
+end;
+
+function Far6DF(A0, A1: LongInt): Byte;
+begin
+  Far6DF := 0;
+end;
+
+function Far0F07(A0: Word): PW22;
+begin
+  Far0F07 := NIL;
+end;
+
+function Far0F16(A0: Word): Pointer;
+begin
+  Far0F16 := NIL;
+end;
+
+function Far112E(A0: Word): Pointer;
+begin
+  Far112E := NIL;
+end;
+
+function Far103A(A0, A1: Word): Byte;
+begin
+  Far103A := 0;
+end;
+
+function Far104F(A0, A1: Word; A2: LongInt): Word;
+begin
+  Far104F := 0;
+end;
+
+function Far1087(A0, A1: Word; A2: LongInt): Word;
+begin
+  Far1087 := 0;
+end;
+
+function Far1072(A0, A1: Word; A2: LongInt): Word;
+begin
+  Far1072 := 0;
+end;
+
+function Far172B(A0, A1: Word; A2: LongInt): Word;
+begin
+  Far172B := 0;
+end;
+
+procedure Far113E(A0: Pointer; A1: Word);
+begin
+end;
+
+procedure Far1159(A0: Pointer; A1: Word);
+begin
+end;
+
+procedure Far1972(A0: Pointer; A1: Word);
+begin
+end;
+
+function FarC75(A0, A1: LongInt): Byte;
+begin
+  FarC75 := 0;
+end;
+
+function FarC95(A0, A1: LongInt): Byte;
+begin
+  FarC95 := 0;
+end;
+
+function FarCB5(A0, A1: LongInt): Byte;
+begin
+  FarCB5 := 0;
+end;
+
+function FarE34(A0, A1: LongInt): Byte;
+begin
+  FarE34 := 0;
+end;
+
+function Far1AB3(A0, A1: Word): Boolean;
+begin
+  Far1AB3 := False;
+end;
+
+function Far1AC8(A0, A1: Word; A2: LongInt): Word;
+begin
+  Far1AC8 := 0;
+end;
+
+function Far1AEB(A0, A1: Word; A2: LongInt): Word;
+begin
+  Far1AEB := 0;
+end;
+
+function Far1B00(A0, A1: Word; A2: LongInt): Word;
+begin
+  Far1B00 := 0;
+end;
+
+function Far1ECA(A0, A1: Word; A2: LongInt): Word;
+begin
+  Far1ECA := 0;
+end;
+
+function Far1BFE(A0: Byte): LongInt;
+begin
+  Far1BFE := 0;
+end;
+
+function Far174B(A0, A1: LongInt): Byte;
+begin
+  Far174B := 0;
+end;
+
+function Far176B(A0, A1: LongInt): Byte;
+begin
+  Far176B := 0;
+end;
+
+function Far178B(A0, A1: LongInt): Byte;
+begin
+  Far178B := 0;
+end;
+
+function Far19AF(A0, A1: LongInt): Byte;
+begin
+  Far19AF := 0;
+end;
+
+function Far1981(A0: Word): Pointer;
+begin
+  Far1981 := NIL;
+end;
+
+function Far1C0E(A0: Word): Pointer;
+begin
+  Far1C0E := NIL;
+end;
+
+procedure Far1C1E(A0: Pointer; A1: Word);
+begin
+end;
+
+procedure Far20A6(A0: Pointer; A1: Word);
+begin
+end;
+
+function Far20B5(A0: Word): Pointer;
+begin
+  Far20B5 := NIL;
+end;
+
+function Far22B7(A0: Word): Pointer;
+begin
+  Far22B7 := NIL;
+end;
+
+function Far21C3(A0, A1: Word): Byte;
+begin
+  Far21C3 := 0;
+end;
+
+function Far21D8(A0, A1: Word; A2: LongInt): Word;
+begin
+  Far21D8 := 0;
+end;
+
+function Far2210(A0, A1: Word; A2: LongInt): Word;
+begin
+  Far2210 := 0;
+end;
+
+function Far21FB(A0, A1: Word; A2: LongInt): Word;
+begin
+  Far21FB := 0;
+end;
+
+function Far31AB(A0, A1: Word; A2: LongInt): Word;
+begin
+  Far31AB := 0;
+end;
+
+procedure Far22C7(A0: Pointer; A1: Word);
+begin
+end;
+
+procedure Far29CA(A0: Pointer; A1: Word);
+begin
+end;
+
+function Far1EEA(A0, A1: LongInt): Byte;
+begin
+  Far1EEA := 0;
+end;
+
+function Far1F0A(A0, A1: LongInt): Byte;
+begin
+  Far1F0A := 0;
+end;
+
+function Far1F2A(A0, A1: LongInt): Byte;
+begin
+  Far1F2A := 0;
+end;
+
+function Far20E3(A0, A1: LongInt): Byte;
+begin
+  Far20E3 := 0;
+end;
+
+function Far29D8(Arg: Word): Pointer;
+begin
+  Far29D8 := nil;
+end;
+
+function Far29E6(Arg: Word): Pointer;
+begin
+  Far29E6 := nil;
+end;
+
+function Far2B7B(Arg: Word): Pointer;
+begin
+  Far2B7B := nil;
+end;
+
+procedure Far2B89(Arg: Word; P: Pointer);
+begin
+end;
+
+procedure Far2B97(Arg: Word; P: Pointer);
+begin
+end;
+
+procedure Far37C1(Arg: Word; P: Pointer);
+begin
+end;
+
+function Far31E4(A0, A1: Byte): Byte;
+begin
+  Far31E4 := 0;
+end;
+
+function Far4059(A0: LongInt; A1, A2: Word): Word;
+begin
+  Far4059 := 0;
+end;
+
+function Far39FF(A0: Word): Word;
+begin
+  Far39FF := 0;
+end;
+
+function Far3A14(A0: Word): Word;
+begin
+  Far3A14 := 0;
+end;
+
+function Far3A20(A0: Word): Word;
+begin
+  Far3A20 := 0;
+end;
+
+function Far3A35(A0: Word): Word;
+begin
+  Far3A35 := 0;
+end;
+
+function Far3A4A(A0: Word): Word;
+begin
+  Far3A4A := 0;
+end;
+
+function Far3A56(A0: Word): Word;
+begin
+  Far3A56 := 0;
+end;
+
+function Far3A62(A0: Word): Word;
+begin
+  Far3A62 := 0;
+end;
+
+function Far3C82(A0: Word): Word;
+begin
+  Far3C82 := 0;
+end;
+
+function Far41E4(Arg: Word): Word;
+begin
+  Far41E4 := 0;
+end;
+
+function Far41EF(Arg: Word): Word;
+begin
+  Far41EF := 0;
+end;
+
+function Far4219(Arg: Word): Word;
+begin
+  Far4219 := 0;
+end;
+
+function Far4518(Arg: Word): Word;
+begin
+  Far4518 := 0;
+end;
+
+function Far4527(Arg: Word): Word;
+begin
+  Far4527 := 0;
+end;
+
+function Far4621(Arg: Word): Word;
+begin
+  Far4621 := 0;
+end;
+
+function Far49DC(A0, A1: LongInt): Byte;
+begin
+  Far49DC := 0;
+end;
+
+function Far4E68(Arg: Word): Byte;
+begin
+  Far4E68 := 0;
+end;
+
+function Far49E3(A0, A1, A2, A3: LongInt): LongInt;
+begin
+  Far49E3 := 0;
+end;
+
+function Far49EA(A0: LongInt): LongInt;
+begin
+  Far49EA := 0;
+end;
+
+function Far4AE0(A0: LongInt): LongInt;
+begin
+  Far4AE0 := 0;
+end;
+
+function Far4D58(A0, A1: Word; A2: LongInt): Byte;
+begin
+  Far4D58 := 0;
+end;
+
+procedure Far4D05(A0, A1: Byte);
+begin
+end;
+
+procedure Far54E7(A0, A1: Byte);
+begin
+end;
+
+function Far4EF8(Arg: Word): Word;
+begin
+  Far4EF8 := 0;
+end;
+
+function Far4F3D(Arg: Word): Word;
+begin
+  Far4F3D := 0;
+end;
+
+function Far4F6D(Arg: Word): Word;
+begin
+  Far4F6D := 0;
+end;
+
+function Far5332(Arg: Word): Word;
+begin
+  Far5332 := 0;
+end;
+
+function Far5341(A0: Word): Pointer;
+begin
+  Far5341 := NIL;
+end;
+
+function Far5379(A0: Word): Pointer;
+begin
+  Far5379 := NIL;
+end;
+
+procedure Far5389(A0: Pointer; A1: Word);
+begin
+end;
+
+procedure Far5677(A0: Pointer; A1: Word);
+begin
+end;
+
+procedure Step22(Dir: Byte; P: PFar4);
+begin
+  case Dir of
+    0: Inc(P^.Hi);
+    1: Inc(P^.Lo);
+    2: Dec(P^.Hi);
+    3: Dec(P^.Lo);
+  end;
+end;
+
+procedure Store3_22(var P: TThree22; B, C: Byte);
+begin
+  P.A := 0;
+  P.B := C;
+  P.C := B;
+end;
+
+procedure Stub4D19;
+begin
+end;
+
+procedure Stub517B(P: Word; J, I: Byte);
+begin
+end;
+
+procedure Swap22(P, Q: PFar4);
+var T: TFar4;
+begin
+  T := Q^;
+  Q^ := P^;
+  P^ := T;
 end;
 
 {$F-}
@@ -926,26 +1345,6 @@ begin
   FreeMem(Q, $A2);
 end;
 
-function Far4CC(A0, A1: LongInt): Byte;
-begin
-  Far4CC := 0;
-end;
-
-function Far4EC(A0, A1: LongInt): Byte;
-begin
-  Far4EC := 0;
-end;
-
-function Far50C(A0, A1: LongInt): Byte;
-begin
-  Far50C := 0;
-end;
-
-function Far6DF(A0, A1: LongInt): Byte;
-begin
-  Far6DF := 0;
-end;
-
 {$F-}
 { ADDRESS: MAIN 0x00160e0c }
 function Proc22_0E0C(A0, A1: Integer): Word;
@@ -1078,78 +1477,6 @@ begin
   FreeMem(Q, $A2);
 end;
 {$F+}
-
-function Far0F07(A0: Word): PW22;
-begin
-  Far0F07 := NIL;
-end;
-
-function Far0F16(A0: Word): Pointer;
-begin
-  Far0F16 := NIL;
-end;
-
-function Far112E(A0: Word): Pointer;
-begin
-  Far112E := NIL;
-end;
-
-function Far103A(A0, A1: Word): Byte;
-begin
-  Far103A := 0;
-end;
-
-function Far104F(A0, A1: Word; A2: LongInt): Word;
-begin
-  Far104F := 0;
-end;
-
-function Far1087(A0, A1: Word; A2: LongInt): Word;
-begin
-  Far1087 := 0;
-end;
-
-function Far1072(A0, A1: Word; A2: LongInt): Word;
-begin
-  Far1072 := 0;
-end;
-
-function Far172B(A0, A1: Word; A2: LongInt): Word;
-begin
-  Far172B := 0;
-end;
-
-procedure Far113E(A0: Pointer; A1: Word);
-begin
-end;
-
-procedure Far1159(A0: Pointer; A1: Word);
-begin
-end;
-
-procedure Far1972(A0: Pointer; A1: Word);
-begin
-end;
-
-function FarC75(A0, A1: LongInt): Byte;
-begin
-  FarC75 := 0;
-end;
-
-function FarC95(A0, A1: LongInt): Byte;
-begin
-  FarC95 := 0;
-end;
-
-function FarCB5(A0, A1: LongInt): Byte;
-begin
-  FarCB5 := 0;
-end;
-
-function FarE34(A0, A1: LongInt): Byte;
-begin
-  FarE34 := 0;
-end;
 
 {$F-}
 { ADDRESS: MAIN 0x00161290 }
@@ -1375,74 +1702,6 @@ begin
   Proc22_1907 := Flag;
 end;
 
-function Far1AB3(A0, A1: Word): Boolean;
-begin
-  Far1AB3 := False;
-end;
-
-function Far1AC8(A0, A1: Word; A2: LongInt): Word;
-begin
-  Far1AC8 := 0;
-end;
-
-function Far1AEB(A0, A1: Word; A2: LongInt): Word;
-begin
-  Far1AEB := 0;
-end;
-
-function Far1B00(A0, A1: Word; A2: LongInt): Word;
-begin
-  Far1B00 := 0;
-end;
-
-function Far1ECA(A0, A1: Word; A2: LongInt): Word;
-begin
-  Far1ECA := 0;
-end;
-
-function Far1BFE(A0: Byte): LongInt;
-begin
-  Far1BFE := 0;
-end;
-
-function Far174B(A0, A1: LongInt): Byte;
-begin
-  Far174B := 0;
-end;
-
-function Far176B(A0, A1: LongInt): Byte;
-begin
-  Far176B := 0;
-end;
-
-function Far178B(A0, A1: LongInt): Byte;
-begin
-  Far178B := 0;
-end;
-
-function Far19AF(A0, A1: LongInt): Byte;
-begin
-  Far19AF := 0;
-end;
-
-function Far1981(A0: Word): Pointer;
-begin
-  Far1981 := NIL;
-end;
-
-function Far1C0E(A0: Word): Pointer;
-begin
-  Far1C0E := NIL;
-end;
-
-procedure Far1C1E(A0: Pointer; A1: Word);
-begin
-end;
-
-procedure Far20A6(A0: Pointer; A1: Word);
-begin
-end;
-
 {$F-}
 { ADDRESS: MAIN 0x00162053 }
 function Proc22_2053(A0, A1: Integer): Word;
@@ -1551,69 +1810,6 @@ begin
   Proc22_2053 := Flag;
 end;
 {$F+}
-
-function Far20B5(A0: Word): Pointer;
-begin
-  Far20B5 := NIL;
-end;
-
-function Far22B7(A0: Word): Pointer;
-begin
-  Far22B7 := NIL;
-end;
-
-function Far21C3(A0, A1: Word): Byte;
-begin
-  Far21C3 := 0;
-end;
-
-function Far21D8(A0, A1: Word; A2: LongInt): Word;
-begin
-  Far21D8 := 0;
-end;
-
-function Far2210(A0, A1: Word; A2: LongInt): Word;
-begin
-  Far2210 := 0;
-end;
-
-function Far21FB(A0, A1: Word; A2: LongInt): Word;
-begin
-  Far21FB := 0;
-end;
-
-function Far31AB(A0, A1: Word; A2: LongInt): Word;
-begin
-  Far31AB := 0;
-end;
-
-procedure Far22C7(A0: Pointer; A1: Word);
-begin
-end;
-
-procedure Far29CA(A0: Pointer; A1: Word);
-begin
-end;
-
-function Far1EEA(A0, A1: LongInt): Byte;
-begin
-  Far1EEA := 0;
-end;
-
-function Far1F0A(A0, A1: LongInt): Byte;
-begin
-  Far1F0A := 0;
-end;
-
-function Far1F2A(A0, A1: LongInt): Byte;
-begin
-  Far1F2A := 0;
-end;
-
-function Far20E3(A0, A1: LongInt): Byte;
-begin
-  Far20E3 := 0;
-end;
 
 {$F-}
 { ADDRESS: MAIN 0x001629c0 }
@@ -1827,33 +2023,6 @@ begin
 end;
 {$F+}
 
-function Far29D8(Arg: Word): Pointer;
-begin
-  Far29D8 := nil;
-end;
-
-function Far29E6(Arg: Word): Pointer;
-begin
-  Far29E6 := nil;
-end;
-
-function Far2B7B(Arg: Word): Pointer;
-begin
-  Far2B7B := nil;
-end;
-
-procedure Far2B89(Arg: Word; P: Pointer);
-begin
-end;
-
-procedure Far2B97(Arg: Word; P: Pointer);
-begin
-end;
-
-procedure Far37C1(Arg: Word; P: Pointer);
-begin
-end;
-
 { ADDRESS: MAIN 0x00162b9b }
 function Proc22_2B9B(X, Y, W: Integer; B: Byte; var P: LongInt): Word;
 var
@@ -2062,11 +2231,6 @@ begin
   end;
 end;
 
-function Far31E4(A0, A1: Byte): Byte;
-begin
-  Far31E4 := 0;
-end;
-
 { ADDRESS: MAIN 0x001633bc }
 procedure Proc22_33BC(A0, A1, A2, A3: Byte);
 var
@@ -2236,51 +2400,6 @@ begin
 end;
 {$F+}
 
-function Far4059(A0: LongInt; A1, A2: Word): Word;
-begin
-  Far4059 := 0;
-end;
-
-function Far39FF(A0: Word): Word;
-begin
-  Far39FF := 0;
-end;
-
-function Far3A14(A0: Word): Word;
-begin
-  Far3A14 := 0;
-end;
-
-function Far3A20(A0: Word): Word;
-begin
-  Far3A20 := 0;
-end;
-
-function Far3A35(A0: Word): Word;
-begin
-  Far3A35 := 0;
-end;
-
-function Far3A4A(A0: Word): Word;
-begin
-  Far3A4A := 0;
-end;
-
-function Far3A56(A0: Word): Word;
-begin
-  Far3A56 := 0;
-end;
-
-function Far3A62(A0: Word): Word;
-begin
-  Far3A62 := 0;
-end;
-
-function Far3C82(A0: Word): Word;
-begin
-  Far3C82 := 0;
-end;
-
 {$F-}
 { ADDRESS: MAIN 0x00163c5c }
 procedure Proc22_3C5C;
@@ -2364,11 +2483,11 @@ end;
 procedure Proc22_412C;
 begin
   Proc22_404C(125, 125,
-    PGrid5W22(G71F2[2])^[G008E, G0090],
-    PGrid5W22(G71F2[3])^[G008E, G0090], 35);
+    PMapDataGrid(G71F2[2])^[G008E, G0090],
+    PMapDataGrid(G71F2[3])^[G008E, G0090], 35);
   Proc22_404C(Random(50) + 100, Random(50) + 100,
-    PGrid5W22(G71F2[2])^[G008E, G0090] - 30,
-    PGrid5W22(G71F2[4])^[G008E, G0090], 20);
+    PMapDataGrid(G71F2[2])^[G008E, G0090] - 30,
+    PMapDataGrid(G71F2[4])^[G008E, G0090], 20);
 end;
 {$F+}
 
@@ -2381,31 +2500,11 @@ begin
   for i := 1 to N do
   begin
     Proc22_404C(Random(200) + $19, Random(200) + $19,
-      Random(10) + Integer(PGrid5W22(G71F2[1])^[G008E, G0090]),
-      Random(15) + Integer(PGrid5W22(G71F2[0])^[G008E, G0090]), 15);
+      Random(10) + Integer(PMapDataGrid(G71F2[1])^[G008E, G0090]),
+      Random(15) + Integer(PMapDataGrid(G71F2[0])^[G008E, G0090]), 15);
   end;
 end;
 {$F+}
-
-function Far41E4(Arg: Word): Word;
-begin
-  Far41E4 := 0;
-end;
-
-function Far41EF(Arg: Word): Word;
-begin
-  Far41EF := 0;
-end;
-
-function Far4219(Arg: Word): Word;
-begin
-  Far4219 := 0;
-end;
-
-function Far4518(Arg: Word): Word;
-begin
-  Far4518 := 0;
-end;
 
 {$F-}
 { ADDRESS: MAIN 0x0016424f }
@@ -2724,16 +2823,6 @@ begin
 end;
 {$F+}
 
-function Far4527(Arg: Word): Word;
-begin
-  Far4527 := 0;
-end;
-
-function Far4621(Arg: Word): Word;
-begin
-  Far4621 := 0;
-end;
-
 {$F-}
 { ADDRESS: MAIN 0x00164560 }
 procedure Proc22_4560(Dest: PCell22; Mode: Byte);
@@ -2774,11 +2863,6 @@ begin
 end;
 {$F+}
 
-function Far49DC(A0, A1: LongInt): Byte;
-begin
-  Far49DC := 0;
-end;
-
 {$F-}
 { ADDRESS: MAIN 0x00164618 }
 function Proc22_4618(var B: TCell22; var A: Byte): Word;
@@ -2803,17 +2887,28 @@ begin
 end;
 {$F+}
 
-function Far4E68(Arg: Word): Byte;
-begin
-  Far4E68 := 0;
-end;
-
 {$F-}
 { ADDRESS: MAIN 0x0016470c }
 function Proc22_470C(X, Y: Integer): Word;
 begin
   Proc22_470C := Map0^[X, Y] + Map0^[X, Y - 1] + Map0^[X - 1, Y] +
     Map0^[X - 1, Y - 1];
+end;
+{$F+}
+
+{$F-}
+{ ADDRESS: MAIN 0x00164786 }
+function Proc22_4786(Row, Col: Integer): Boolean;
+const
+  AdjacentThreshold = $37;
+begin
+  if (MapTileA^[Row - 1][Col] >= AdjacentThreshold) or
+     (MapTileA^[Row + 1][Col] >= AdjacentThreshold) or
+     (MapTileA^[Row][Col - 1] >= AdjacentThreshold) or
+     (MapTileA^[Row][Col + 1] >= AdjacentThreshold) then
+    Proc22_4786 := True
+  else
+    Proc22_4786 := False;
 end;
 {$F+}
 
@@ -2927,21 +3022,6 @@ begin
 end;
 {$F+}
 
-function Far49E3(A0, A1, A2, A3: LongInt): LongInt;
-begin
-  Far49E3 := 0;
-end;
-
-function Far49EA(A0: LongInt): LongInt;
-begin
-  Far49EA := 0;
-end;
-
-function Far4AE0(A0: LongInt): LongInt;
-begin
-  Far4AE0 := 0;
-end;
-
 {$F-}
 { ADDRESS: MAIN 0x00164a7d }
 function Proc22_4A7D(var C: TCell22; var B: Byte): Word;
@@ -2990,11 +3070,6 @@ begin
   Proc22_4A7D := R;
 end;
 {$F+}
-
-function Far4D58(A0, A1: Word; A2: LongInt): Byte;
-begin
-  Far4D58 := 0;
-end;
 
 {$F-}
 { ADDRESS: MAIN 0x00164bea }
@@ -3060,14 +3135,6 @@ begin
 end;
 {$F+}
 
-procedure Far4D05(A0, A1: Byte);
-begin
-end;
-
-procedure Far54E7(A0, A1: Byte);
-begin
-end;
-
 {$F-}
 { ADDRESS: MAIN 0x00164d79 }
 procedure Proc22_4D79(N: Word);
@@ -3114,26 +3181,6 @@ begin
     end;
 end;
 {$F+}
-
-function Far4EF8(Arg: Word): Word;
-begin
-  Far4EF8 := 0;
-end;
-
-function Far4F3D(Arg: Word): Word;
-begin
-  Far4F3D := 0;
-end;
-
-function Far4F6D(Arg: Word): Word;
-begin
-  Far4F6D := 0;
-end;
-
-function Far5332(Arg: Word): Word;
-begin
-  Far5332 := 0;
-end;
 
 {$F-}
 { ADDRESS: MAIN 0x00164fd1 }
@@ -3232,24 +3279,6 @@ begin
   end;
 end;
 
-function Far5341(A0: Word): Pointer;
-begin
-  Far5341 := NIL;
-end;
-
-function Far5379(A0: Word): Pointer;
-begin
-  Far5379 := NIL;
-end;
-
-procedure Far5389(A0: Pointer; A1: Word);
-begin
-end;
-
-procedure Far5677(A0: Pointer; A1: Word);
-begin
-end;
-
 { ADDRESS: MAIN 0x001653fe }
 function TryLevelTerrainEdge(Y, X: Integer; Direction, Actor: Byte): Byte;
 var
@@ -3321,60 +3350,47 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x001656ce }
-procedure Proc22_56CE;
+procedure LoadMapDataGrids;
+{$I-}
+type
+  PMapDataRoot = ^string;
 var
-  EnclosingBuf: array[0..255] of Byte;
-  SecondBuf: array[0..255] of Byte;
-procedure Proc22_5653(A0: Pointer);
+  MapFile: Text;
+{ ADDRESS: MAIN 0x00165653 }
+procedure ReadMapDataGrid(var Grid: TMapDataGrid);
 var
-  I, J: Word;
+  Row, Column: Word;
 begin
-  for I := 0 to 4 do
+  for Row := 0 to 4 do
   begin
-    for J := 0 to 4 do
-    begin
-      PGrid5W22(A0)^[I, J] := Far5693(@EnclosingBuf);
-      Far56A7;
-    end;
-    Far56BB(@EnclosingBuf);
+    for Column := 0 to 4 do
+      Read(MapFile, Grid[Row, Column]);
+    ReadLn(MapFile);
   end;
-  Far56E6(@EnclosingBuf);
+  ReadLn(MapFile);
 end;
-
 begin
-  Proc22_5653(G71F2[0]);
-  Proc22_5653(G71F2[1]);
-  Proc22_5653(G71F2[2]);
-  Proc22_5653(G71F2[3]);
-  Proc22_5653(G71F2[4]);
-  Proc22_5653(G71F2[5]);
-  Proc22_5653(G71F2[6]);
-  Proc22_5653(G71F2[7]);
-  Proc22_5653(G71F2[8]);
-  Proc22_5653(G71F2[9]);
-  Proc22_5653(G71F2[10]);
+  Assign(MapFile, PMapDataRoot(@G4DE2)^ + 'Maperste.dat');
+  Reset(MapFile);
+  ReadLn(MapFile);
+  ReadMapDataGrid(PMapDataGrid(G71F2[0])^);
+  ReadMapDataGrid(PMapDataGrid(G71F2[1])^);
+  ReadMapDataGrid(PMapDataGrid(G71F2[2])^);
+  ReadMapDataGrid(PMapDataGrid(G71F2[3])^);
+  ReadMapDataGrid(PMapDataGrid(G71F2[4])^);
+  ReadMapDataGrid(PMapDataGrid(G71F2[5])^);
+  ReadMapDataGrid(PMapDataGrid(G71F2[6])^);
+  ReadMapDataGrid(PMapDataGrid(G71F2[7])^);
+  ReadMapDataGrid(PMapDataGrid(G71F2[8])^);
+  ReadMapDataGrid(PMapDataGrid(G71F2[9])^);
+  ReadMapDataGrid(PMapDataGrid(G71F2[10])^);
+  Close(MapFile);
 end;
+{$I+}
 {$F+}
 
-function Far5693(A0: Pointer): Word;
-begin
-  Far5693 := 0;
-end;
-
-procedure Far56A7;
-begin
-end;
-
-procedure Far56BB(A0: Pointer);
-begin
-end;
-
-procedure Far56E6(A0: Pointer);
-begin
-end;
-
 { ADDRESS: MAIN 0x00165788 }
-procedure Proc22_5788;
+procedure InitializeMapDataGrids;
 begin
   GetMem(G71F2[0], 50);
   GetMem(G71F2[1], 50);
@@ -3387,11 +3403,11 @@ begin
   GetMem(G71F2[8], 50);
   GetMem(G71F2[9], 50);
   GetMem(G71F2[10], 50);
-  Proc22_56CE;
+  LoadMapDataGrids;
 end;
 
 { ADDRESS: MAIN 0x0016582a }
-procedure Proc22_582A;
+procedure ReleaseMapDataGrids;
 begin
   FreeMem(G71F2[0], 50);
   FreeMem(G71F2[1], 50);
@@ -3404,39 +3420,6 @@ begin
   FreeMem(G71F2[8], 50);
   FreeMem(G71F2[9], 50);
   FreeMem(G71F2[10], 50);
-end;
-
-procedure Step22(Dir: Byte; P: PFar4);
-begin
-  case Dir of
-    0: Inc(P^.Hi);
-    1: Inc(P^.Lo);
-    2: Dec(P^.Hi);
-    3: Dec(P^.Lo);
-  end;
-end;
-
-procedure Store3_22(var P: TThree22; B, C: Byte);
-begin
-  P.A := 0;
-  P.B := C;
-  P.C := B;
-end;
-
-procedure Stub4D19;
-begin
-end;
-
-procedure Stub517B(P: Word; J, I: Byte);
-begin
-end;
-
-procedure Swap22(P, Q: PFar4);
-var T: TFar4;
-begin
-  T := Q^;
-  Q^ := P^;
-  P^ := T;
 end;
 { Synthetic CallersInit22 reachability fragment omitted:
   not executed at unit init. Recovered procedure bodies are kept;

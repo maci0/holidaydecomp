@@ -501,7 +501,7 @@ _MEASURED_TYPES: dict[int, str] = {
     8: 'type\n  THighScoreCategory1Toggle = object(DATEN.TExtendedToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  THighScoreCategory2Toggle = object(DATEN.TExtendedToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  THighScoreCategory3Toggle = object(DATEN.TExtendedToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  THighScoreCategory4Toggle = object(DATEN.TExtendedToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  THighScoreCategory5Toggle = object(DATEN.TExtendedToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  THighScoreCategory6Toggle = object(DATEN.TExtendedToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  THighScoreCategory0Toggle = object(DATEN.TExtendedToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  THighScoreCloseButton = object(DATEN.TButtonCallbacks)\n    procedure Activate;virtual;\n  end;\n  THighScoreBackButton = object(DATEN.TButtonCallbacks)\n    procedure Activate;virtual;\n  end;\n  THighScoreClearButton = object(DATEN.TButtonCallbacks)\n    procedure Activate;virtual;\n  end;\n  TBitmapForm8 = packed record\n    Pad17C: array[0..$17B] of Byte;\n    Image: TImage;\n    Bitmap: TBitmap;\n    Flag: ShortInt;\n  end;\n  PBitmapForm8 = ^TBitmapForm8;\n  TBlk8 = packed record\n    Pad180: array[0..$17F] of Byte;\n    F180: Pointer;\n    F184: Pointer;\n    F188: Pointer;\n    F18C: Pointer;\n    Pad190: array[0..$AF7] of Byte;\n    FC88: Pointer;\n    BC8C: Byte;\n  end;\n  PBlk8 = ^TBlk8;\n  TScoreBytes8 = array[0..$C8C] of Byte;\n  PScoreBytes8 = ^TScoreBytes8;\n  TBlob8 = packed record\n    Pad: array[0..0] of Byte;\n  end;\n  PBlob8 = ^TBlob8;\n  TDisp14 = packed record\n    Pad0: array[0..19] of Byte;\n    H14: procedure(A0, A1: Pointer);\n  end;\n  PDisp14 = ^TDisp14;\n  TSub292 = packed record\n    Pad0: array[0..8] of Byte;\n    Disp: PDisp14;\n    Rest: array[0..5] of Byte;\n  end;\n  TRec8 = packed record\n    Pad22: array[0..$21] of Byte;\n    W22: Word;\n    W24: Word;\n    Pad26: array[0..$155] of Byte;\n    F17C: PBlob8;\n    W180: Word;\n    F182: string;\n    Buf: Pointer;\n    P286: Pointer;\n    Bitmap28A, Bitmap28E: TBitmap;\n    Sub292: TSub292;\n    L2A5: LongInt;\n  end;\n  PRec8 = ^TRec8;\n  PByte8 = ^Byte;\n  PWord8 = ^Word;\n  PPointer8 = ^Pointer;\n  PNode8 = ^TNode8;\n  TNode8 = packed record\n    Text: string;\n    Next: PNode8;\n  end;\n  PHead8 = ^PNode8;\n  PString8 = ^string;\n  TTipRows8 = array[0..34] of string[30];\n  PTipRows8 = ^TTipRows8;\n  { shortcut: one-row native buffer view; bind its extent when the allocator is recovered. }\n  TStringRows8 = array[1..1] of string;\n  PStringRows8 = ^TStringRows8;\n  TScroll8 = packed record\n    Pad0: array[0..$16] of Byte;\n    Rows: PStringRows8;\n    Pad1B: Word;\n    Count, Position: Integer;\n  end;\n  TDate8 = packed record\n    Pad0: array[0..$292] of Byte;\n    Scroll: TScroll8;\n  end;\n  PDate8 = ^TDate8;\n  { Unconstructed native dispatch view; its reserved methods install no VMT. }\n  TScrollVmt8 = object\n    Pad: array[0..8] of Byte;\n    procedure Reserved08; virtual;\n    procedure Show(Image: Pointer); virtual;\n    procedure Reserved10; virtual;\n    procedure Draw(Image: Pointer); virtual;\n    procedure SetImage(Image, Bitmap: Pointer); virtual;\n  end;\n  PScrollVmt8 = ^TScrollVmt8;\n  TMenuBounds8 = packed record\n    F00, F02, F04, F06: Integer;\n  end;\n  { shortcut: twenty observed rows; bind the full native extent when its owner is resolved. }\n  TMenuBoundsRows8 = array[0..19] of TMenuBounds8;\n  PMenuBounds8 = ^TMenuBoundsRows8;\n  { shortcut: eleven observed text rows; bind the complete allocation at its loader. }\n  TMenuText8 = array[0..10] of string;\n  PMenuText8 = ^TMenuText8;\n  PScroll8=^TScroll8;\n  TDateText8=packed record Pad0:array[0..$190]of Byte;Text:string;end;\n  PDateText8=^TDateText8;\n  TFileList = object(DATEN.TListCallbacks)\n    procedure Activate;virtual;\n    function HandlePointerEvent(PointerX,PointerY:Word; ShiftState:Byte; C:Pointer):Boolean;virtual;\n  end;\n  TScoreEntry8 = packed record\n    F00, F15: string[20];\n    L2A: LongInt;\n    F2E: string[20];\n  end;\n  TScoreTable8 = array[0..9, 0..6] of TScoreEntry8;\n  PScoreTable8 = ^TScoreTable8;\n  TDisp8 = record\n    Pad: array[0..$1F] of Byte;\n    Handler: function(A0, A1: Word; A2, A3: Pointer): Byte;\n  end;\n  PDisp8 = ^TDisp8;\n  TItem8 = packed record\n    Pad: array[0..8] of Byte;\n    Disp: PDisp8;\n    Rest: array[0..266] of Byte;\n  end;\n  TOuter8 = packed record\n    Pad0: array[0..$17B] of Byte;\n    F17C: Pointer;\n    Pad180: array[0..15] of Byte;\n    Items: array[0..2] of TItem8;\n  end;\n  POuter8 = ^TOuter8;\n  TRow8 = string;\n  TGrid8 = array[0..3] of TRow8;\n  PGrid8 = ^TGrid8;\n  TFileRows8 = array[0..15] of string;\n  PFileRows8 = ^TFileRows8;\n  TRecLad8 = packed record\n    Pad: array[0..281] of Byte;\n  end;\n  THLad8 = packed record\n    Pad17C: array[0..$17B] of Byte;\n    L17C: LongInt;\n    Pad184: array[0..$351] of Byte;\n    Items: array[0..6] of TRecLad8;\n  end;\n  PHLad8 = ^THLad8;\n  TFileListUpButton = object(DATEN.TButtonCallbacks)\n    procedure Activate;virtual;\n  end;\n  TFileListDownButton = object(DATEN.TButtonCallbacks)\n    procedure Activate;virtual;\n  end;\n  TFileNameInput = object(DATEN.TTextInputCallbacks)\n    procedure Activate;virtual;\n  end;\n',
     20: 'type\n  TRec20Slot = packed record\n    Kind: Byte;\n    case Byte of\n      0: (Location: LongInt; W5: Word; Used: Byte);\n      1: (W1, W3: Word);\n  end;\n  TRec20Arr = array[1..3] of TRec20Slot;\n  PRec20Arr = ^TRec20Arr;\n  TSlot5 = packed record\n    B0, B1, Actor: Byte;\n    Location: LongInt;\n    W7: Word;\n    Used: Byte;\n  end;\n  TSlots5 = array[1..5] of TSlot5;\n  PSlots5 = ^TSlots5;\n  TFar4_20 = packed record\n    Lo: Word;\n    Hi: Word;\n  end;\n  TCell21 = packed record\n    F0, F1, F2, F3, F4, F5, F6: Byte;\n  end;\n  TCellArr21 = array[0..0] of TCell21;\n  PCell21 = ^TCellArr21;\n  TMap21 = packed record\n    W0, W1, W2, W3, W4: Word;\n    W5: Word;\n    W6, W7, W8, W9: Word;\n  end;\n  TMapArr21 = array[0..0] of TMap21;\n  PMap21 = ^TMapArr21;\n  TFlags20 = array[1..42] of Word;\n  PFlags20 = ^TFlags20;\n  TDelay20 = array[0..42] of Word;\n  PDelay20 = ^TDelay20;\n  TPlay20 = packed record\n    W0, W2, W4: Word;\n    L6: LongInt;\n    W10: Word;\n    Flags: LongInt;\n    W16: Word;\n  end;\n  PLong20 = ^LongInt;\n  TWaveState20 = packed record\n    Pad: array[0..71] of Byte;\n    Waves: array[0..42] of LongInt;\n    MixSession: Word;\n    Active: Boolean;\n    Pad733D: Byte;\n    StereoVolume: LongInt;\n  end;\n  PWaveState20 = ^TWaveState20;',
     21: 'type\n  TBuildCoordinate = packed record\n    X: Integer;\n    Y: Integer;\n  end;\n  TByte21 = array[2..384] of Byte;\n  PByte21 = ^TByte21;\n  TGuard21 = array[-127..255] of Byte;\n  PGuard21 = ^TGuard21;\n  TRec736E = packed record\n    A: LongInt;\n    Gap4: array[0..3] of Byte;\n    C: LongInt;\n    GapC: array[0..3] of Byte;\n  end;\n  TRec736ETab = array[0..255] of TRec736E;\n  PRec736E = ^TRec736ETab;\n  TVar21 = packed record\n    case Word of\n      0: (W: TBuildCoordinate);\n      1: (Ptr: Pointer);\n  end;\n  TCell12 = packed record\n    P0: array[0..1] of Byte;\n    B2: Byte;\n    P3: Byte;\n    B4: Byte;\n    P5: array[0..2] of Byte;\n    B8: Byte;\n    P9: Byte;\n    B10: Byte;\n    P11: Byte;\n  end;\n  TCell12Tab = array[2..257] of TCell12;\n  PCell12 = ^TCell12Tab;\n  TSel21 = packed record\n    P0: array[0..9] of Byte;\n    W10: Integer;\n    P12: array[0..3] of Byte;\n  end;\n  TSel21Tab = array[0..255] of TSel21;\n  PSel21 = ^TSel21Tab;',
-    22: 'type\n  TThree22 = packed record\n    A: Byte;\n    B: Byte;\n    C: Byte;\n  end;\n\n  PFar4 = ^TFar4;\n  TFar4 = packed record\n    Lo: Word;\n    Hi: Word;\n  end;\n  TCell22 = packed record\n    X: Word;\n    Y: Word;\n  end;\n  PCell22 = ^TCell22;\n  TBytes22 = array[0..0] of Byte;\n  PBytes22 = ^TBytes22;\n  TGrid22 = array[0..0, 0..250] of Byte;\n  PGrid22 = ^TGrid22;\n  THalfGrid22 = array[0..0, 0..250] of Word;\n  PWords22 = ^THalfGrid22;\n  TSlot22W = packed record\n    W0, W1: Word;\n    Pad: array[0..19] of Byte;\n    W18: Word;\n    Rest: array[0..13] of Byte;\n  end;\n  TSlotArr22W = array[0..0] of TSlot22W;\n  PSlotArr22W = ^TSlotArr22W;\n  TObjectSlotView = packed record\n    Coordinate0, Coordinate1: Word;\n    Prefix04: array[0..7] of Byte;\n    ScreenLeft, ScreenTop, ScreenWidth, ScreenHeight: Word;\n    Prefix14: array[0..2] of Byte;\n    Kind, LayerValue: Byte;\n    Tail: array[0..14] of Byte;\n  end;\n  TObjectSlotViews = array[0..0] of TObjectSlotView;\n  PObjectSlotViews = ^TObjectSlotViews;\n  TCoarseMapValues = array[0..0, 0..125] of Byte;\n  PCoarseMapValues = ^TCoarseMapValues;\n  TSlot22WA = packed record\n    W0, W1: Word;\n    Pad: array[0..19] of Byte;\n    W18, W1A: Word;\n    Rest: array[0..11] of Byte;\n  end;\n  PSlotArrWA22 = ^TSlotArr22WA;\n  TSlotArr22WA = array[0..0] of TSlot22WA;\n  TFour22 = packed record B0, B1, B2, B3: Byte; end;\n  TTableRow22 = array[0..46] of TFour22;\n  TTable22 = array[0..0] of TTableRow22;\n  PTable22 = ^TTable22;\n  TSlotF17 = packed record\n    W0, W1, W2, W3, W4, W5: Word;\n    Pad: array[0..7] of Byte;\n    B14, B15, B16, B17: Byte;\n    W18: Word;\n    L1A: LongInt;\n    W1E, W20, W22, W24, W26: Word;\n  end;\n  TSlotArrF17 = array[0..0] of TSlotF17;\n  PSlotArrF17 = ^TSlotArrF17;\n  PLong22 = ^LongInt;\n  TGrid5W22 = array[0..4, 0..4] of Word;\n  PGrid5W22 = ^TGrid5W22;\n  PByte22 = ^Byte;\n  TFar4Arr22 = array[0..63] of TFar4;\n  PFar4Arr22 = ^TFar4Arr22;\n  TGridM50W22 = array[-50..50, -50..50] of Word;\n  PTGridM50W22 = ^TGridM50W22;\n  TMask20 = record\n    Cells: array[-20..20, -20..20] of Byte;\n  end;\n  PMask20 = ^TMask20;\n  PW22 = ^Word;\n  TEnt2 = packed record\n    F0: Byte;\n    F1: Byte;\n  end;\n  TEntArr = array[0..0] of TEnt2;\n  PTEntArr = ^TEntArr;\n  TRec6456 = packed record\n    Pad: array[0..399] of Byte;\n    B190: Byte;\n    B191: Byte;\n  end;\n  PTRec6456 = ^TRec6456;\n  TRecLad22 = packed record\n    Pad: array[0..279] of Byte;\n  end;\n  TLad22 = packed record\n    Pad17C: array[0..$17B] of Byte;\n    L17C: LongInt;\n    Pad180: array[0..$23] of Byte;\n    Items: array[0..3] of TRecLad22;\n  end;\n  PLad22 = ^TLad22;\n  TCell17 = packed record\n    W0: Word;\n    Pad: Word;\n    Key: SmallInt;\n  end;\n  TCellArr17 = array[0..0] of TCell17;\n  PCell17 = ^TCellArr17;\n  TFar22L = packed record\n    Head: array[0..$23] of Byte;\n    W24: SmallInt;\n    Tail: array[0..34] of Byte;\n    Items: array[0..255] of LongInt;\n  end;\n  PFar22L = ^TFar22L;\n  TPair653A = array[0..1] of Word;',
+    22: 'type\n  TThree22 = packed record\n    A: Byte;\n    B: Byte;\n    C: Byte;\n  end;\n\n  PFar4 = ^TFar4;\n  TFar4 = packed record\n    Lo: Word;\n    Hi: Word;\n  end;\n  TCell22 = packed record\n    X: Word;\n    Y: Word;\n  end;\n  PCell22 = ^TCell22;\n  TBytes22 = array[0..0] of Byte;\n  PBytes22 = ^TBytes22;\n  TGrid22 = array[0..0, 0..250] of Byte;\n  PGrid22 = ^TGrid22;\n  THalfGrid22 = array[0..0, 0..250] of Word;\n  PWords22 = ^THalfGrid22;\n  TSlot22W = packed record\n    W0, W1: Word;\n    Pad: array[0..19] of Byte;\n    W18: Word;\n    Rest: array[0..13] of Byte;\n  end;\n  TSlotArr22W = array[0..0] of TSlot22W;\n  PSlotArr22W = ^TSlotArr22W;\n  TObjectSlotView = packed record\n    Coordinate0, Coordinate1: Word;\n    Prefix04: array[0..7] of Byte;\n    ScreenLeft, ScreenTop, ScreenWidth, ScreenHeight: Word;\n    Prefix14: array[0..2] of Byte;\n    Kind, LayerValue: Byte;\n    Tail: array[0..14] of Byte;\n  end;\n  TObjectSlotViews = array[0..0] of TObjectSlotView;\n  PObjectSlotViews = ^TObjectSlotViews;\n  TCoarseMapValues = array[0..0, 0..125] of Byte;\n  PCoarseMapValues = ^TCoarseMapValues;\n  TSlot22WA = packed record\n    W0, W1: Word;\n    Pad: array[0..19] of Byte;\n    W18, W1A: Word;\n    Rest: array[0..11] of Byte;\n  end;\n  PSlotArrWA22 = ^TSlotArr22WA;\n  TSlotArr22WA = array[0..0] of TSlot22WA;\n  TFour22 = packed record B0, B1, B2, B3: Byte; end;\n  TTableRow22 = array[0..46] of TFour22;\n  TTable22 = array[0..0] of TTableRow22;\n  PTable22 = ^TTable22;\n  TSlotF17 = packed record\n    W0, W1, W2, W3, W4, W5: Word;\n    Pad: array[0..7] of Byte;\n    B14, B15, B16, B17: Byte;\n    W18: Word;\n    L1A: LongInt;\n    W1E, W20, W22, W24, W26: Word;\n  end;\n  TSlotArrF17 = array[0..0] of TSlotF17;\n  PSlotArrF17 = ^TSlotArrF17;\n  PLong22 = ^LongInt;\n  TMapDataGrid = array[0..4, 0..4] of Word;\n  PMapDataGrid = ^TMapDataGrid;\n  PByte22 = ^Byte;\n  TFar4Arr22 = array[0..63] of TFar4;\n  PFar4Arr22 = ^TFar4Arr22;\n  TGridM50W22 = array[-50..50, -50..50] of Word;\n  PTGridM50W22 = ^TGridM50W22;\n  TMask20 = record\n    Cells: array[-20..20, -20..20] of Byte;\n  end;\n  PMask20 = ^TMask20;\n  PW22 = ^Word;\n  TEnt2 = packed record\n    F0: Byte;\n    F1: Byte;\n  end;\n  TEntArr = array[0..0] of TEnt2;\n  PTEntArr = ^TEntArr;\n  TRec6456 = packed record\n    Pad: array[0..399] of Byte;\n    B190: Byte;\n    B191: Byte;\n  end;\n  PTRec6456 = ^TRec6456;\n  TRecLad22 = packed record\n    Pad: array[0..279] of Byte;\n  end;\n  TLad22 = packed record\n    Pad17C: array[0..$17B] of Byte;\n    L17C: LongInt;\n    Pad180: array[0..$23] of Byte;\n    Items: array[0..3] of TRecLad22;\n  end;\n  PLad22 = ^TLad22;\n  TCell17 = packed record\n    W0: Word;\n    Pad: Word;\n    Key: SmallInt;\n  end;\n  TCellArr17 = array[0..0] of TCell17;\n  PCell17 = ^TCellArr17;\n  TFar22L = packed record\n    Head: array[0..$23] of Byte;\n    W24: SmallInt;\n    Tail: array[0..34] of Byte;\n    Items: array[0..255] of LongInt;\n  end;\n  PFar22L = ^TFar22L;\n  TPair653A = array[0..1] of Word;',
     23: 'type\n  TCell21 = packed record\n    F0, F1, F2, F3, F4, F5, F6: Byte;\n  end;\n  TCellArr21 = array[0..0] of TCell21;\n  PCell21 = ^TCellArr21;\n  TMap21 = packed record\n    W0, W1, W2, W3, W4: Word;\n    W5: Word;\n    W6, W7, W8, W9: Word;\n  end;\n  TMapArr21 = array[0..0] of TMap21;\n  PMap21 = ^TMapArr21;\n  TInner = packed record\n    Pad: array[0..11] of Byte;\n    Sel: Word;\n    More: Word;\n  end;\n  PInner = ^TInner;\n  TOuter = packed record\n    Pad: array[0..$18f] of Byte;\n    Inner: PInner;\n  end;\n  POuter = ^TOuter;\n  TOuter2 = packed record\n    Pad: array[0..$193] of Byte;\n    Inner: PInner;\n  end;\n  POuter2 = ^TOuter2;\n  TCell8 = packed record W0, W1, W2, W3: Word; end;\n  TGrid8 = array[0..1, 0..21] of TCell8;\n  PGrid8 = ^TGrid8;\n  TTab8 = array[16..21] of TCell8;\n  PTab8 = ^TTab8;\n  PPtr23 = ^Pointer;\n  TThing23 = class(TObject)\n    procedure Slot0; virtual;\n    procedure Slot1; virtual;\n    procedure Slot2; virtual;\n    procedure Slot3; virtual;\n    procedure Slot4; virtual;\n    procedure Slot5; virtual;\n    procedure Slot6; virtual;\n    procedure Slot7; virtual;\n    procedure Slot8; virtual;\n    procedure Slot9; virtual;\n    procedure Slot10; virtual;\n    procedure Slot11; virtual;\n    procedure Slot12; virtual;\n  end;\n  TRec18C = packed record\n    Pad: array[0..$21] of Byte;\n    W22: Integer;\n    W24: Integer;\n  end;\n  PRec18C = ^TRec18C;\n  TRec20N = packed record\n    W0, W2: Integer;\n    Pad: array[0..15] of Byte;\n  end;\n  TArr20N = array[0..255] of TRec20N;\n  TSet7 = set of 0..7;\n  TRec7372N = packed record\n    Pad: array[0..9] of Byte;\n    W0A: Word;\n    Rest: array[0..7] of Byte;\n  end;\n  TArr7372N = array[0..126] of TRec7372N;\n  PArr7372N = ^TArr7372N;\n  TOverState23 = packed record\n    F198: ShortInt;\n    F199: ShortInt;\n    F19A: Byte;\n    F19B: Integer;\n    F19D: Integer;\n    F19F: Byte;\n    F1A0: Word;\n    F1A2: Word;\n    F1A4: Byte;\n    F1A5: Byte;\n    F1A6: Byte;\n    F1A7: Byte;\n    F1A8: PTab8;\n    F1AC: Pointer;\n    F1B0: Word;\n    F1B2: Word;\n    Pad1B4: array[0..7] of Byte;\n    F1BC: Integer;\n    F1BE: Word;\n    F1C0, F1C2: Integer;\n    F1C4: Word;\n    F1C6: Integer;\n    F1C8: Integer;\n    F1CA: Integer;\n    Pad1CC: array[0..5] of Byte;\n    F1D2: TBitmap;\n    F1D6: TBitmap;\n    F1DA: TBitmap;\n    F1DE: TBitmap;\n    F1E2: TBitmap;\n    F1E6: TBitmap;\n    F1EA: TBitmap;\n    F1EE: TBitmap;\n    F1F2: TBitmap;\n    F1F6: TBitmap;\n    F1FA: TBitmap;\n    F1FE: TBitmap;\n    F202: TBitmap;\n    F206: TBitmap;\n    F20A: TBitmap;\n    F20E: PGrid8;\n    Pad212: Byte;\n    F213: ShortInt;\n  end;\n  TOver23 = packed record\n    Pad000: array[0..$23] of Byte;\n    F24: Integer;\n    Pad26: array[0..$155] of Byte;\n    F17C: TImage;\n    F180: Pointer;\n    F184: Pointer;\n    F188: Pointer;\n    F18C: PRec18C;\n    Pad190: array[0..7] of Byte;\n    F198: ShortInt;\n    F199: ShortInt;\n    F19A: Byte;\n    F19B: Integer;\n    F19D: Integer;\n    F19F: Byte;\n    F1A0: Word;\n    F1A2: Word;\n    F1A4: Byte;\n    F1A5: Byte;\n    F1A6: Byte;\n    F1A7: Byte;\n    F1A8: PTab8;\n    F1AC: Pointer;\n    F1B0: Word;\n    F1B2: Word;\n    Pad1B4: array[0..7] of Byte;\n    F1BC: Integer;\n    F1BE: Word;\n    F1C0, F1C2: Integer;\n    F1C4: Integer;\n    F1C6: Integer;\n    F1C8: Integer;\n    F1CA: Integer;\n    Pad1CC: array[0..5] of Byte;\n    F1D2: TBitmap;\n    F1D6: TBitmap;\n    F1DA: TBitmap;\n    F1DE: TBitmap;\n    F1E2: TBitmap;\n    F1E6: TBitmap;\n    F1EA: TBitmap;\n    F1EE: TBitmap;\n    F1F2: TBitmap;\n    F1F6: TBitmap;\n    F1FA: TBitmap;\n    F1FE: TBitmap;\n    F202: TBitmap;\n    F206: TBitmap;\n    F20A: TBitmap;\n    F20E: PGrid8;\n    Pad212: Byte;\n    F213: ShortInt;\n  end;\n  POver23 = ^TOver23;\n  TCallback23 = function(A0, A1: Word): Word;\n  TRec6532 = packed record\n    Pad: array[0..$407] of Byte;\n    W408: Integer;\n    W40A: Integer;\n  end;\n  PRec6532 = ^TRec6532;\n  { Non-owning view of logical DataVal.Data3C00 through 3DCF. }\n  TGeometry23 = packed record\n    Prefix: array[0..$17F] of Byte;\n    Rows: array[0..3, 0..9] of Integer;\n  end;\n',
     24: "type\n  { The far-procedure directive above makes procedure variables far, so a table entry can\n    hold a loader-assigned selector:offset pair and still be callable. Without it an entry\n    is a near pointer and the far indirect call cannot be expressed at all (round 246). }\n  TDispatchMethod = procedure(Second, First: Word; P: Pointer);\n  { Wrapped in a record so `^TDispatch` is a NEAR pointer: the target loads it with\n    `mov di, [es:di + 9]`, and a pointer to an array type compiles far (round 252). }\n  { A Turbo Pascal `object` with virtual methods: the instance carries a NEAR VMT offset\n    at its start, the VMT lives in the data segment, and a virtual call compiles to\n    `mov di, [es:di + 9]` then `lcall [di + slot]` â\x80\x94 exactly the target's pair (round 259). }\n  TDispatch = object\n    procedure Call(Second, First: Word; P: Pointer); virtual;\n    procedure Slot2(Second, First: Word; P: Pointer); virtual;\n    procedure Slot3(Second, First: Word; P: Pointer); virtual;\n    procedure Slot4(Second, First: Word; P: Pointer); virtual;\n    procedure Slot5(Second, First: Word; P: Pointer); virtual;\n    procedure Slot6(Second, First: Word; P: Pointer); virtual;\n  end;\n  PDispatch = ^TDispatch;\n\n  PControlProbeLayout = ^TControlProbeLayout;\n  TControlProbeLayout = packed record\n    Pad0: array[0..7] of Byte;\n    Flag: Byte;\n    Dispatch: TDispatch;   { an INLINE object: its first word at +0x09 is the VMT offset }\n    Top: SmallInt;\n    Left: SmallInt;\n    Width: SmallInt;\n    Height: SmallInt;\n    Word0F: Word;\n    Field15: SmallInt;\n    Field17: Word;\n    Field19: Word;\n    Field1B: SmallInt;\n    Field1D: SmallInt;\n    Field1F: SmallInt;\n    Pad21: array[0..$16] of Byte;   { 0x21 .. 0x37 }\n    Field38: Word;                  { 0x38 }\n    Pad3A: array[0..2] of Byte;     { 0x3a .. 0x3c }\n    Field3D: Word;                  { 0x3d }\n    Pad3F: Byte;                    { 0x3f }\n    Pad40: array[0..$CE] of Byte;   { through +0x10E }\n    Byte10F: Byte;                  { 0x10f }\n  end;\n  TControlBoundsObjectProbe = object\n    Top, Left, Width, Height: SmallInt;\n    Enabled: Byte;\n    constructor Init(E: Byte; W, H, T, L: SmallInt);\n  end;\n\ntype\n  { The record the flag setters write and RectContains reads: four SmallInt\n    fields and a Byte, the nine-byte layout the constructor allocates. }\n  PControlBoundsObjectProbe = ^TControlBoundsObjectProbe;\n  PByteArray = ^TByteArray;\n  TByteArray = array[0..32767] of Byte;\n  TBooleanControlBoundsView = packed record\n    Top: Integer;\n    Left: Integer;\n    Width: Integer;\n    Height: Integer;\n    Enabled: Boolean;\n  end;\n  PBooleanControlBoundsView = ^TBooleanControlBoundsView;\n  TControlBoundsView = packed record\n    Top, Left, Width, Height: SmallInt;\n    Enabled: Byte;\n  end;\n  TListSelectionView = packed record\n    Pad: array[0..$1A] of Byte;\n    SelectedIndex: Integer;\n    ItemCount: Integer;\n  end;\n  TCell21 = packed record\n    F0, F1, F2, F3, F4, F5, F6: Byte;\n  end;\n  TCellArr21 = array[0..0] of TCell21;\n  PCell21 = ^TCellArr21;\n  TMap21 = packed record\n    W0, W1, W2, W3, W4: Word;\n    W5: Word;\n    W6, W7, W8, W9: Word;\n  end;\n  TMapArr21 = array[0..0] of TMap21;\n  PMap21 = ^TMapArr21;\n  { Whole receiver view: VMT at +9; never instantiate this support type. }\n  PBitmapControlCallView = ^TBitmapControlCallView;\n  TBitmapControlCallView = object\n    Top, Left, Width, Height: Integer;\n    Enabled: Byte;\n    procedure Activate; virtual;\n    procedure Enable(C: Pointer); virtual;\n    procedure Disable(C: Pointer; var Back: TBitmap); virtual;\n    procedure Draw(C: Pointer); virtual;\n    procedure RestoreBackground(C: Pointer; var Back: TBitmap); virtual;\n  end;\n  PControlBoundsView = ^TControlBoundsView;\n  TBitmapToggleCallView = object(TBitmapControlCallView)\n    Pad0B: array[0..$103] of Byte;\n    Selected: Byte;\n    procedure OnStateChange; virtual;\n  end;\n  PBitmapToggleCallView = ^TBitmapToggleCallView;\n  TBitmapButtonCallView = object(TBitmapControlCallView)\n    Pressed: Byte;\n  end;\n  TTextInputStateView = object(TBitmapControlCallView)\n    Pad0B: array[0..3] of Byte;\n    Focused: Byte;\n  end;\n  TBitmapSliderCallView = object(TBitmapControlCallView)\n    Horizontal: Byte;\n    Images: array[0..5] of Pointer;\n    Minimum, Maximum, Value, Step, Page: LongInt;\n    InteractionState: Byte;\n    PointerX, PointerY: Integer;\n    Changed: Byte;\n    procedure OnArrowPress; virtual;\n    procedure OnRelease; virtual;\n    procedure OnPageStep; virtual;\n  end;\n  PBitmapListCallView = ^TBitmapListCallView;\n  TBitmapListCallView = object(TBitmapControlCallView)\n    BackgroundBitmap: Pointer;\n    NormalFontIndex, SelectedFontIndex, RowHeight, VisibleCapacity: Integer;\n    Items: Pointer;\n    SelectedIndex, ItemCount, FirstVisibleIndex: Integer;\n    procedure OnSelectionChange; virtual;\n    function HandlePointerEvent(PointerX,PointerY:Word;ShiftState:Byte;Control:Pointer):Boolean; virtual;\n  end;\n  TTextInputCallView = object(TBitmapControlCallView)\n    InactiveFontIndex, ActiveFontIndex: Word;\n    Focused, UnknownStateByte: Byte;\n    Text: string;\n    Cursor, MaxLength: Byte;\n  end;\n  PBitmapReference = ^TBitmap;\n  { Owning types: direct construction follows reviewed VMT providers per family. }\n  POwnedBitmapReference = ^TBitmap;\n  TBitmapControl = object\n   Top,Left,Width,Height:Integer;\n   Enabled:Byte;\n    procedure Activate; virtual;\n    procedure Enable(C:Pointer); virtual;\n    procedure Disable(C:Pointer;var Back:TBitmap); virtual;\n    procedure Draw(C:Pointer); virtual;\n    procedure RestoreBackground(C:Pointer;var Back:TBitmap); virtual;\n    destructor Destroy;\n    constructor Initialize(InitialLeft:Integer; InitialTop:Integer; InitialWidth:Integer; InitialHeight:Integer;\n      InitiallyEnabled:Byte);\n  end;\n  TTextLabel = object(TBitmapControl)\n   Text:string;\n   Mode,Color:Word;\n    constructor Initialize(Caption:string; InitialTextAlignment:Word; InitialFontIndex:Word; InitialLeft:Integer;\n      InitialTop:Integer; InitialWidth:Integer; InitialHeight:Integer);\n  end;\n  TBitmapPercentIndicator = object(TBitmapControl)\n   BitmapRef,OverlayRef:POwnedBitmapReference;\n   Percent:LongInt;\n    procedure Draw(C:Pointer); virtual;\n    constructor Initialize(BaseBitmapRef:POwnedBitmapReference; OverlayBitmapRef:POwnedBitmapReference;\n      InitialLeft:Integer; InitialTop:Integer; InitialWidth:Integer; InitialHeight:Integer);\n  end;\n  PBitmapToggle = ^TBitmapToggle;\n  TBitmapToggle = object(TTextLabel)\n   Selected:Byte;\n   NormalBitmap,SelectedBitmap:POwnedBitmapReference;\n    procedure Draw(C:Pointer); virtual;\n    procedure OnStateChange; virtual;\n    constructor Initialize(NormalBitmapRef:POwnedBitmapReference; SelectedBitmapRef:POwnedBitmapReference;\n      Caption:string; InitialTextAlignment:Word; InitialFontIndex:Word; InitialLeft:Integer; InitialTop:Integer;\n      InitialWidth:Integer; InitialHeight:Integer);\n    procedure ClearSelection(C:Pointer);\n  end;\n  TExtendedBitmapToggle = object(TBitmapToggle)\n   SelectedFontIndex:Word;\n    constructor Initialize(NormalBitmapRef:POwnedBitmapReference; SelectedBitmapRef:POwnedBitmapReference;\n      Caption:string; InitialTextAlignment:Word; InitialFontIndex:Word; InitialSelectedFontIndex:Word;\n      InitialLeft:Integer; InitialTop:Integer; InitialWidth:Integer; InitialHeight:Integer);\n  end;\n  TTextInput = object(TBitmapControl)\n   InactiveFontIndex,ActiveFontIndex:Word;\n   Focused,UnknownStateByte:Byte;\n   Text:string;\n   Cursor,MaxLength:Byte;\n    procedure Draw(C:Pointer); virtual;\n    constructor Initialize(MaximumLength:Byte; InitialText:string; InitialInactiveFontIndex:Word;\n      InitialActiveFontIndex:Word; InitialLeft:Integer; InitialTop:Integer; InitialWidth:Integer;\n      InitialHeight:Integer);\n  end;\n  PBitmapButton = ^TBitmapButton;\n  TBitmapButton = object(TBitmapControl)\n   Pressed:Byte;\n   NormalBitmap,PressedBitmap:POwnedBitmapReference;\n   Text:string;\n   FontIndex:Word;\n    procedure Draw(C:Pointer); virtual;\n    function HandleMouseDown(PointerX,PointerY:Word;C:Pointer):Boolean; virtual;\n    function HandleMouseUp(PointerX,PointerY:Word;C:Pointer):Boolean; virtual;\n    constructor Initialize(NormalBitmapRef:POwnedBitmapReference; PressedBitmapRef:POwnedBitmapReference;\n      Caption:string; InitialFontIndex:Word; InitialLeft:Integer; InitialTop:Integer; InitialWidth:Integer;\n      InitialHeight:Integer);\n  end;\n  TBitmapSlider = object(TBitmapControl)\n   Horizontal:Byte;\n   Images:array[0..5]of POwnedBitmapReference;\n   Minimum,Maximum,Value,Step,Page:LongInt;\n   InteractionState:Byte;\n   PointerX,PointerY:Integer;\n   Changed:Byte;\n    procedure Draw(C:Pointer); virtual;\n    procedure OnArrowPress; virtual;\n    procedure OnRelease; virtual;\n    procedure OnPageStep; virtual;\n    constructor Initialize(DecreaseBitmapRef:POwnedBitmapReference; IncreaseBitmapRef:POwnedBitmapReference;\n      DecreasePressedBitmapRef:POwnedBitmapReference; IncreasePressedBitmapRef:POwnedBitmapReference;\n      ThumbBitmapRef:POwnedBitmapReference; TrackBitmapRef:POwnedBitmapReference; InitialLeft:Integer;\n      InitialTop:Integer; InitialWidth:Integer; InitialHeight:Integer);\n  end;\n  PBitmapList = ^TBitmapList;\n  TBitmapList = object(TBitmapControl)\n   BackgroundBitmap:POwnedBitmapReference;\n   NormalFontIndex,SelectedFontIndex,RowHeight,VisibleCapacity:Integer;\n   Items:Pointer;\n   SelectedIndex,ItemCount,FirstVisibleIndex:Integer;\n    procedure Draw(C:Pointer); virtual;\n    procedure OnSelectionChange; virtual;\n    function HandlePointerEvent(PointerX,PointerY:Word;ShiftState:Byte;C:Pointer):Boolean; virtual;\n    destructor Destroy;\n    constructor Initialize(BackgroundBitmapRef:POwnedBitmapReference; InitialNormalFontIndex:Integer;\n      InitialSelectedFontIndex:Integer; InitialRowHeight:Integer; InitialLeft:Integer; InitialTop:Integer;\n      InitialWidth:Integer; InitialHeight:Integer);\n    function CanScrollBackward:Boolean;\n    function CanScrollForward:Boolean;\n  end;\n  TBitmapControlBaseMethods = object(TBitmapControl)\n    procedure CallBaseActivate;\n    procedure CallBaseEnable(C:Pointer);\n    procedure CallBaseDisable(C:Pointer;var Back:TBitmap);\n    procedure CallBaseDraw(C:Pointer);\n    procedure CallBaseRestoreBackground(C:Pointer;var Back:TBitmap);\n  end;\n  PBitmapControlBaseMethods = ^TBitmapControlBaseMethods;\n  TPercentIndicatorBaseMethods = object(TBitmapPercentIndicator)\n    procedure CallBaseDraw(C:Pointer);\n  end;\n  PPercentIndicatorBaseMethods = ^TPercentIndicatorBaseMethods;\n  TBitmapToggleBaseMethods = object(TBitmapToggle)\n    procedure CallBaseDraw(C:Pointer);\n    procedure CallBaseOnStateChange;\n  end;\n  PBitmapToggleBaseMethods = ^TBitmapToggleBaseMethods;\n  TTextInputBaseMethods = object(TTextInput)\n    procedure CallBaseDraw(C:Pointer);\n  end;\n  PTextInputBaseMethods = ^TTextInputBaseMethods;\n  TBitmapButtonBaseMethods = object(TBitmapButton)\n    procedure CallBaseDraw(C:Pointer);\n    function CallBaseHandleMouseDown(PointerX,PointerY:Word;C:Pointer):Boolean;\n    function CallBaseHandleMouseUp(PointerX,PointerY:Word;C:Pointer):Boolean;\n  end;\n  PBitmapButtonBaseMethods = ^TBitmapButtonBaseMethods;\n  TBitmapSliderBaseMethods = object(TBitmapSlider)\n    procedure CallBaseOnArrowPress;\n    procedure CallBaseOnRelease;\n    procedure CallBaseOnPageStep;\n  end;\n  PBitmapSliderBaseMethods = ^TBitmapSliderBaseMethods;\n  TBitmapListBaseMethods = object(TBitmapList)\n    procedure CallBaseDraw(C:Pointer);\n    procedure CallBaseOnSelectionChange;\n    function CallBaseHandlePointerEvent(PointerX,PointerY:Word;ShiftState:Byte;C:Pointer):Boolean;\n  end;\n  PBitmapListBaseMethods = ^TBitmapListBaseMethods;\n",
 }
@@ -5128,7 +5128,7 @@ begin
   Randomize;
   DUMMY.Proc0_3C01(G6624^);
   DATEN.Proc2_064A;
-  Proc22_5788;
+  InitializeMapDataGrids;
   AllocateMapLayers;
   InitializeGameDataTables;
   InitializeIsometricCoordinateGrid;
@@ -5136,14 +5136,14 @@ begin
   SOUND.Proc20_2F5E;
   DATWIN.Proc4_3EA6;
 end;""",
-            'hand-written: screen-half root, 55 bytes, push bp frame, retf, no parameters, pure call sequence. Far-call targets read from the relocation records at 6:0x38a6..0x38d3: System 0x1E21 (Randomize: DOS 2Ch into RandSeed), 0:0x3C01 with the G6624^ var argument (les/push es/push di), 2:0x064A, 22:0x5788, 6:0x2B19, 20:0x2F5E, 4:0x3EA6; the three near calls are AllocateMapLayers/InitializeGameDataTables/InitializeIsometricCoordinateGrid. Sole original caller of Proc22_5788.',
+            'hand-written: screen-half root, 55 bytes, push bp frame, retf, no parameters, pure call sequence. Far-call targets read from the relocation records at 6:0x38a6..0x38d3: System 0x1E21 (Randomize: DOS 2Ch into RandSeed), 0:0x3C01 with the G6624^ var argument (les/push es/push di), 2:0x064A, 22:0x5788, 6:0x2B19, 20:0x2F5E, 4:0x3EA6; the three near calls are AllocateMapLayers/InitializeGameDataTables/InitializeIsometricCoordinateGrid. Sole original caller of InitializeMapDataGrids.',
         ),
         (
             'procedure ReleaseGameResources;',
             """procedure ReleaseGameResources;
 begin
   ReleaseGameDataTables;
-  Proc22_582A;
+  ReleaseMapDataGrids;
   ReleaseMapLayers;
   DATEN.Proc2_0765;
   STATEIO.Proc0_1E9B;
@@ -5152,7 +5152,7 @@ begin
   DATWIN.Proc4_3F02;
   DUMMY.Proc0_3CEC(G6624^);
 end;""",
-            'hand-written: second screen root, 52 bytes, push bp frame, retf, no parameters, pure call sequence. Far-call targets read from the relocation records at 6:0x38e0..0x3907: 22:0x582A, 2:0x0765, 0:0x1E9B (selector names segment 0, not 4), 6:0x2B7E, 20:0x2577, 4:0x3F02, 0:0x3CEC with the G6624^ var argument; near calls ReleaseGameDataTables/ReleaseMapLayers. Sole original caller of Proc22_582A.',
+            'hand-written: second screen root, 52 bytes, push bp frame, retf, no parameters, pure call sequence. Far-call targets read from the relocation records at 6:0x38e0..0x3907: 22:0x582A, 2:0x0765, 0:0x1E9B (selector names segment 0, not 4), 6:0x2B7E, 20:0x2577, 4:0x3F02, 0:0x3CEC with the G6624^ var argument; near calls ReleaseGameDataTables/ReleaseMapLayers. Sole original caller of ReleaseMapDataGrids.',
         ),
         (
             'procedure GenerateMapWithBusyCursor;',
@@ -14558,17 +14558,17 @@ end;""",
             """procedure Proc22_412C;
 begin
   Proc22_404C(125, 125,
-    PGrid5W22(G71F2[2])^[G008E, G0090],
-    PGrid5W22(G71F2[3])^[G008E, G0090], 35);
+    PMapDataGrid(G71F2[2])^[G008E, G0090],
+    PMapDataGrid(G71F2[3])^[G008E, G0090], 35);
   Proc22_404C(Random(50) + 100, Random(50) + 100,
-    PGrid5W22(G71F2[2])^[G008E, G0090] - 30,
-    PGrid5W22(G71F2[4])^[G008E, G0090], 20);
+    PMapDataGrid(G71F2[2])^[G008E, G0090] - 30,
+    PMapDataGrid(G71F2[4])^[G008E, G0090], 20);
 end;""",
             'hand-written: 52 instructions, a near procedure with no parameters (push bp frame, leave, ret). Two calls to Proc22_404C with five Word arguments each, pushed left to right: 0x412f..0x4163 is 125, 125, the G71F2[2] cell (abs 0x71fa), the G71F2[3] cell (abs 0x71fe), 35; 0x4166..0x41b0 is Random(50)+100 twice, the G71F2[2] cell minus 30, the G71F2[4] cell (abs 0x7202), 20. Both Random sites are 0x1d8c with a literal 0x32 pushed before, so Random(50) covers them natively and no Far stub is needed; push 0x7d and push 0x23 and push 0x14 are the literal arguments. Cells use G008E as the first index (times 10 into ax) and G0090 as the second (times 2 into dx), the order Proc22_41B5 was corrected to, near',
         ),
         (
             'procedure Proc22_41B5(N: Integer);',
-            'procedure Proc22_41B5(N: Integer);\nvar\n  i: Integer;\nbegin\n  for i := 1 to N do\n  begin\n    Proc22_404C(Random(200) + $19, Random(200) + $19,\n      Random(10) + Integer(PGrid5W22(G71F2[1])^[G008E, G0090]),\n      Random(15) + Integer(PGrid5W22(G71F2[0])^[G008E, G0090]), 15);\n  end;\nend;',
+            'procedure Proc22_41B5(N: Integer);\nvar\n  i: Integer;\nbegin\n  for i := 1 to N do\n  begin\n    Proc22_404C(Random(200) + $19, Random(200) + $19,\n      Random(10) + Integer(PMapDataGrid(G71F2[1])^[G008E, G0090]),\n      Random(15) + Integer(PMapDataGrid(G71F2[0])^[G008E, G0090]), 15);\n  end;\nend;',
             'Native 154-byte random placement loop; real random calls, signed loop counter and signed configuration views preserve widened additions, near',
         ),
         (
@@ -15168,74 +15168,53 @@ end;""",
             'Native terrain-edge leveling: 597 bytes, 227 instructions, far retf 8. Signed packed points retain native stack slots; shared failure stores preserve 16-bit height arithmetic. Delphi evaluates the equality right operand first, so maximum = minimum emits the native minimum-then-maximum provider order.',
         ),
         (
-            'procedure Proc22_56CE;',
-            """procedure Proc22_56CE;
+            'procedure LoadMapDataGrids;',
+            """procedure LoadMapDataGrids;
+{$I-}
+type
+  PMapDataRoot = ^string;
 var
-  EnclosingBuf: array[0..255] of Byte;
-  SecondBuf: array[0..255] of Byte;
-procedure Proc22_5653(A0: Pointer);
+  MapFile: Text;
+{ ADDRESS: MAIN 0x00165653 }
+procedure ReadMapDataGrid(var Grid: TMapDataGrid);
 var
-  I, J: Word;
+  Row, Column: Word;
 begin
-  for I := 0 to 4 do
+  for Row := 0 to 4 do
   begin
-    for J := 0 to 4 do
-    begin
-      PGrid5W22(A0)^[I, J] := Far5693(@EnclosingBuf);
-      Far56A7;
-    end;
-    Far56BB(@EnclosingBuf);
+    for Column := 0 to 4 do
+      Read(MapFile, Grid[Row, Column]);
+    ReadLn(MapFile);
   end;
-  Far56E6(@EnclosingBuf);
+  ReadLn(MapFile);
 end;
+begin
+  Assign(MapFile, PMapDataRoot(@G4DE2)^ + 'Maperste.dat');
+  Reset(MapFile);
+  ReadLn(MapFile);
+  ReadMapDataGrid(PMapDataGrid(G71F2[0])^);
+  ReadMapDataGrid(PMapDataGrid(G71F2[1])^);
+  ReadMapDataGrid(PMapDataGrid(G71F2[2])^);
+  ReadMapDataGrid(PMapDataGrid(G71F2[3])^);
+  ReadMapDataGrid(PMapDataGrid(G71F2[4])^);
+  ReadMapDataGrid(PMapDataGrid(G71F2[5])^);
+  ReadMapDataGrid(PMapDataGrid(G71F2[6])^);
+  ReadMapDataGrid(PMapDataGrid(G71F2[7])^);
+  ReadMapDataGrid(PMapDataGrid(G71F2[8])^);
+  ReadMapDataGrid(PMapDataGrid(G71F2[9])^);
+  ReadMapDataGrid(PMapDataGrid(G71F2[10])^);
+  Close(MapFile);
+end;
+{$I+}""",
+            'Native map-data loader: stock text-file I/O, eleven nested 5x5 word-grid reads, compiler-owned path temporary and disabled automatic I/O checking, near',
+        ),
 
-begin
-  Proc22_5653(G71F2[0]);
-  Proc22_5653(G71F2[1]);
-  Proc22_5653(G71F2[2]);
-  Proc22_5653(G71F2[3]);
-  Proc22_5653(G71F2[4]);
-  Proc22_5653(G71F2[5]);
-  Proc22_5653(G71F2[6]);
-  Proc22_5653(G71F2[7]);
-  Proc22_5653(G71F2[8]);
-  Proc22_5653(G71F2[9]);
-  Proc22_5653(G71F2[10]);
-end;""",
-            'hand-written: fragment. 85 instructions, a near procedure that opens enter 0x200,0 over two 256-byte buffers at [bp-0x100] and [bp-0x200] and closes leave, ret. What is written is the nested block: Proc22_5653 sits inside it, and 0x570d..0x577a is les di,[0x71f2+4k] / push es / push di / push bp / call 0x5653 for k=0..10, the push order a nested call with one Pointer argument gives (static link last, which is why the callee reads [bp+4] as the link and [bp+6] as the pointer). The file-load half of the original (the 0x15cd and 0x164c pairs over the two buffers, 0x625, 0x6ac, 0x8ef and the closing 0x70b call) is still to come, so this body opens at the call block rather than at the enter, near',
-        ),
+
+
+
         (
-            'function Far5693(A0: Pointer): Word;',
-            """function Far5693(A0: Pointer): Word;
-begin
-  Far5693 := 0;
-end;""",
-            'hand-written: far stub for the original lcall target off 0xaa2 in segment word 0x5693 (word1 is the offset); Proc22_5653 stores its Word result into every grid cell',
-        ),
-        (
-            'procedure Far56A7;',
-            """procedure Far56A7;
-begin
-end;""",
-            'hand-written: far stub for the original lcall target off 0x95a in segment word 0x56a7 (word1 is the offset); Proc22_5653 calls it with no arguments right after each cell store',
-        ),
-        (
-            'procedure Far56BB(A0: Pointer);',
-            """procedure Far56BB(A0: Pointer);
-begin
-end;""",
-            'hand-written: far stub for the original lcall target off 0x8ef in segment word 0x56bb (word1 is the offset); Proc22_5653 calls it once per outer row with the enclosing buffer',
-        ),
-        (
-            'procedure Far56E6(A0: Pointer);',
-            """procedure Far56E6(A0: Pointer);
-begin
-end;""",
-            'hand-written: far stub for the original lcall target off 0x8ef in segment word 0x56e6 (word1 is the offset); Proc22_5653 calls it once after the outer loop with the enclosing buffer',
-        ),
-        (
-            'procedure Proc22_5788;',
-            """procedure Proc22_5788;
+            'procedure InitializeMapDataGrids;',
+            """procedure InitializeMapDataGrids;
 begin
   GetMem(G71F2[0], 50);
   GetMem(G71F2[1], 50);
@@ -15248,13 +15227,13 @@ begin
   GetMem(G71F2[8], 50);
   GetMem(G71F2[9], 50);
   GetMem(G71F2[10], 50);
-  Proc22_56CE;
+  LoadMapDataGrids;
 end;""",
-            'hand-written: 49 instructions, far with no parameters (push bp frame, leave, retf): eleven GetMem(G71F2[k], 50) calls whose returned far pointer lands in G71F2[0]..G71F2[10] at 0x71f2..0x721c step 4, then one argument-less call to Proc22_56CE. Probe .scratch/probe-getmem-global.pas compiled to build/bmatch-gmem-s1.exe under -$S- emits push 0x32, lcall, mov [abs],ax, mov [abs+2],dx for each GetMem, the original sequence',
+            'hand-written: 49 instructions, far with no parameters (push bp frame, leave, retf): eleven GetMem(G71F2[k], 50) calls whose returned far pointer lands in G71F2[0]..G71F2[10] at 0x71f2..0x721c step 4, then one argument-less call to LoadMapDataGrids. Probe .scratch/probe-getmem-global.pas compiled to build/bmatch-gmem-s1.exe under -$S- emits push 0x32, lcall, mov [abs],ax, mov [abs+2],dx for each GetMem, the original sequence',
         ),
         (
-            'procedure Proc22_582A;',
-            """procedure Proc22_582A;
+            'procedure ReleaseMapDataGrids;',
+            """procedure ReleaseMapDataGrids;
 begin
   FreeMem(G71F2[0], 50);
   FreeMem(G71F2[1], 50);
@@ -17623,7 +17602,7 @@ def unit_source(
         score_types, shared_views = measured.split('  TBitmapForm8 =', 1)
         measured = ('type\n  TBitmapForm8 =' + shared_views if name == 'DATMENU'
                     else score_types if name == 'HIGHSCOR' else '')
-    if index in (1, 2, 10, 17, 18, 24):
+    if index in (1, 2, 10, 17, 18, 22, 24):
         native_addresses = native_function_offsets(index)
         free.sort(key=lambda row: native_definition_order(pascal_definition_name(row[0]), native_addresses))
     # an object method (`TDispatch.Call`) belongs to its type block: naming it in the

@@ -1,12 +1,12 @@
 {
   "target": "main",
-  "source_sha256": "b683a36f624dc0eacb4e119a0481944549c26a1872e7c89371b5f6a2f5c2f115",
+  "source_sha256": "4c39fb578c1a91f9bebfa6e2834f1f8cdd436505084dd667e379918dfd00349e",
   "source_files": 34,
   "procedures": {
-    "candidate": 1239,
+    "candidate": 1240,
     "empty_stub": 31,
     "library": 22,
-    "unbound": 12
+    "unbound": 11
   },
   "form_layouts": 23,
   "units": [
@@ -152,7 +152,7 @@
     },
     {
       "file": "src/main/MAP.PAS",
-      "candidate": 63,
+      "candidate": 64,
       "empty_stub": 0
     },
     {
@@ -181,14 +181,14 @@
     "window": 16,
     "artifact": "dist/HOLIDAY.EXE",
     "stage": "stock W8LOSS output",
-    "raw_input_sha256": "ed94c26613281b4194d2cf7ab998e8508b51a5184cea86e61c6bc6b9a8433e5e",
-    "covered_bytes": 642738,
+    "raw_input_sha256": "78112a560827a49426103e9702769033003f127394a4f8f1324fa3a159e41cb0",
+    "covered_bytes": 645169,
     "reference_bytes": 672992,
-    "same_offset_bytes": 230158,
-    "rebuilt_bytes": 672960,
+    "same_offset_bytes": 296866,
+    "rebuilt_bytes": 672992,
     "raw_exact": false,
     "reference_sha256": "dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07",
-    "rebuilt_sha256": "a59d21395eeb3a85a8df90b8dec22cf7308ffa406bd914ba717e80a023ccbff8",
+    "rebuilt_sha256": "6281483f2a83fe153e362b58a5e723dcf09f5f1604d1c5e39ae28b98d4b7c62b",
     "segments": [
       {
         "index": 0,
@@ -218,12 +218,12 @@
       {
         "index": 5,
         "bytes": 15943,
-        "covered_bytes": 11336
+        "covered_bytes": 11350
       },
       {
         "index": 6,
         "bytes": 16269,
-        "covered_bytes": 16180
+        "covered_bytes": 16193
       },
       {
         "index": 7,
@@ -268,12 +268,12 @@
       {
         "index": 15,
         "bytes": 13684,
-        "covered_bytes": 13520
+        "covered_bytes": 13526
       },
       {
         "index": 16,
         "bytes": 15517,
-        "covered_bytes": 15513
+        "covered_bytes": 15515
       },
       {
         "index": 17,
@@ -298,12 +298,12 @@
       {
         "index": 21,
         "bytes": 15314,
-        "covered_bytes": 15305
+        "covered_bytes": 15306
       },
       {
         "index": 22,
         "bytes": 22740,
-        "covered_bytes": 21580
+        "covered_bytes": 22738
       },
       {
         "index": 23,

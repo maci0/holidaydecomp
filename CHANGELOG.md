@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Restore native map procedure order and Maperste.dat loading with stock text I/O; replace four empty runtime proxies and name the grid reader, loader, initialization and release routines.
+
 - Restore the construction state machines, diagnostic strings, rule indexing and tile-set backing; name the actor building/task transitions and verify the complete segment outside resolved calls.
 
 - Restore native accounting, animation and event order; clear object kinds without erasing layer values, correct the background restore count, and replace two empty drawing proxies with stock BitBlt calls.

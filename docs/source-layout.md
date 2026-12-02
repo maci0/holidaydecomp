@@ -67,6 +67,11 @@ the shared TObjectSlotView used by animation, events, sound and auction code;
 [data ownership](data-ownership.md#object-slot-view-and-background-rectangles)
 records its known fields and the limits of that view.
 
+MAP now emits free procedures in native definition order. Its map-data loader
+retains the nested reader's static link and uses stock text I/O. The
+[map recovery finding](findings.md#native-map-order-and-map-data-loading-2026-12-02)
+records complete segment and call-target checks.
+
 Implementation dependencies place each native successor first, reproducing game code segments 0 through 24 while preserving interface dependencies and existing runtime roots. The native-recovery test checks fresh compiler map scopes and the shared BSS addresses. This ordering constraint does not establish original unit ownership.
 
 ## Generator and snapshots

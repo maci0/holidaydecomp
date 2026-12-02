@@ -29,6 +29,15 @@ records the native byte, relocation and call-target checks.
 
 ## Storage versus views
 
+MAP.TMapDataGrid is a five-by-five array of Word, fifty bytes in total.
+InitializeMapDataGrids allocates eleven such grids into the existing G71F2
+pointer slots zero through ten, then LoadMapDataGrids fills them from
+Maperste.dat. ReleaseMapDataGrids frees those same eleven allocations.
+Later pointer slots also hold temporary map workspaces, so this work does
+not assign the entire pointer bank a grid-only type. The nested reader takes
+a grid by reference and shares its parent's Text variable; neither the type
+aliases nor its captured file reference allocate another grid.
+
 The construction classifier and area queue now read the sets at DS:13D8 and
 13F8 through the existing logical data backing at PadData1200_018A plus 4E
 and 6E. Their former PadData1200_00CA plus 40/60 expressions addressed 130A

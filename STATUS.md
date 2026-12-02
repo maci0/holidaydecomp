@@ -8,9 +8,9 @@ The repository tracks **34 Pascal/project files** and **1304 native procedures**
 
 | Source state | Procedures |
 | --- | ---: |
-| Non-empty source candidates | 1239 |
+| Non-empty source candidates | 1240 |
 | Empty scaffold stubs | 31 |
-| No source definition bound | 12 |
+| No source definition bound | 11 |
 | Library-derived procedures | 22 |
 | Recorded raw EXACT verdicts | 0 |
 | Recorded relocation-masked RELOC verdicts | 0 |
@@ -24,8 +24,8 @@ Historical probe results have not been promoted into per-function verified verdi
 
 Measured artifact: `dist/HOLIDAY.EXE` (stock W8LOSS output). Raw DCC output remains in `bin/main/HOLIDAY.EXE` for source checks.
 
-**642,738/672,992 bytes (95.50%)** overlap in exact 16-byte windows.
-Same-offset bytes: 230,158/672,992. Rebuild size: 672,960 bytes. Complete-file equality: **no**.
+**645,169/672,992 bytes (95.87%)** overlap in exact 16-byte windows.
+Same-offset bytes: 296,866/672,992. Rebuild size: 672,992 bytes. Complete-file equality: **no**.
 
 Matches can occur at different offsets. Source/input hashes and segment overlap are in [status.json](status.json).
 
@@ -63,7 +63,7 @@ Binary overlap includes library code, data and resources; it is **not a percenta
 | [OBJEKT.PAS](src/main/OBJEKT.PAS) | 15 | 0 |
 | [SOUND.PAS](src/main/SOUND.PAS) | 35 | 2 |
 | [BAUEN.PAS](src/main/BAUEN.PAS) | 41 | 0 |
-| [MAP.PAS](src/main/MAP.PAS) | 63 | 0 |
+| [MAP.PAS](src/main/MAP.PAS) | 64 | 0 |
 | [UEBERMAP.PAS](src/main/UEBERMAP.PAS) | 102 | 0 |
 | [SEG24.PAS](src/main/SEG24.PAS) | 42 | 7 |
 | [HOLIDAY.DPR](src/main/HOLIDAY.DPR) | 1 | 0 |
