@@ -209,3 +209,9 @@ loan-charge factors and class-zero counts. Actor-status arrays name only the
 class-specific totals and disabled flags established by their users; other
 score fields remain unresolved. Initial-finance names preserve the existing
 difficulty branches, absolute storage views and actor index ranges.
+
+Statistics views now distinguish transformation matrices, input and output
+indices, remainder carry, tile contributions and class-specific counters.
+Sine-wave state names its stored divisors without assigning a period in days.
+The unresolved First/Second statistics blocks and F354/F356 fields retain
+their explicit names and existing layouts.

@@ -9265,24 +9265,24 @@ end;""",
             'candidate: preserve native signed guards, money/debt call order and indexed flag update; all storage reuses bounded MAP owners',
         ),
         (
-            'function ComputeCompositeSineWave(A0: LongInt): Byte;',
-            """function ComputeCompositeSineWave(A0: LongInt): Byte;
+            'function ComputeCompositeSineWave(WaveInput: LongInt): Byte;',
+            """function ComputeCompositeSineWave(WaveInput: LongInt): Byte;
 type
-  TRanges = packed record
+  TSineDivisorView = packed record
     Opaque: array[0..$7F] of Byte;
-    A: Integer;
-    B: Integer;
+    PrimaryDivisor: Integer;
+    SecondaryDivisor: Integer;
   end;
 var
-  Ranges: TRanges absolute MAP.Pad6F30;
-  Period1, Period2, Input: Real;
-  Value: LongInt;
+  WaveDivisors: TSineDivisorView absolute MAP.Pad6F30;
+  PrimaryDivisor, SecondaryDivisor, InputValue: Real;
+  RoundedWaveValue: LongInt;
 begin
-  Input := A0;
-  Period1 := Ranges.A;
-  Period2 := Ranges.B;
-  Value := Round(Sin(Input / Period1) * 90 + 127 + Sin(Input / Period2) * 37);
-  ComputeCompositeSineWave := Value;
+  InputValue := WaveInput;
+  PrimaryDivisor := WaveDivisors.PrimaryDivisor;
+  SecondaryDivisor := WaveDivisors.SecondaryDivisor;
+  RoundedWaveValue := Round(Sin(InputValue / PrimaryDivisor) * 90 + 127 + Sin(InputValue / SecondaryDivisor) * 37);
+  ComputeCompositeSineWave := RoundedWaveValue;
 end;""",
             'candidate: Byte projection of Round(Sin(N/Real($6FB0))*90+127+Sin(N/Real($6FB2))*37); signed Integer periods, Real temporaries and LongInt rounded result preserve native precision and truncation',
         ),
@@ -9290,78 +9290,78 @@ end;""",
             'procedure RandomizeSineWaveDivisors;',
             """procedure RandomizeSineWaveDivisors;
 type
-  TRanges = packed record
+  TSineDivisorView = packed record
     Opaque: array[0..$7F] of Byte;
-    A: Integer;
-    B: Integer;
+    PrimaryDivisor: Integer;
+    SecondaryDivisor: Integer;
   end;
 var
-  Ranges: TRanges absolute MAP.Pad6F30;
+  WaveDivisors: TSineDivisorView absolute MAP.Pad6F30;
 begin
-  Ranges.A := Random($7D0) + $7D0;
-  Ranges.B := Random($C8) + $12C;
+  WaveDivisors.PrimaryDivisor := Random($7D0) + $7D0;
+  WaveDivisors.SecondaryDivisor := Random($C8) + $12C;
 end;""",
             'candidate: initializes signed words at $6FB0/$6FB2 from System.Random($7D0)+$7D0 and Random($C8)+$12C, near',
         ),
         (
-            'procedure TransformStatisticsVector(A0: Pointer);',
+            'procedure TransformStatisticsVector(Vector: Pointer);',
             """procedure TransformStatisticsVector;
 type
-  TMatrix = array[0..9, 0..9] of SmallInt;
-  PMatrix = ^TMatrix;
-  TInput = packed record
+  TStatisticsMatrix = array[0..9, 0..9] of SmallInt;
+  PStatisticsMatrix = ^TStatisticsMatrix;
+  TStatisticsVector = packed record
     Total: LongInt;
     Values: array[0..9] of LongInt;
   end;
-  PInput = ^TInput;
-  TParams = packed record
+  PStatisticsVector = ^TStatisticsVector;
+  TStatisticsTransformView = packed record
     Opaque: array[0..7] of Byte;
     Divisor: LongInt;
-    Matrix: PMatrix;
+    Matrix: PStatisticsMatrix;
   end;
 var
-  Params: TParams absolute MAP.Pad64F6;
-  Output:TInput;I,J:Word;Carry,Product:LongInt;
+  Transform: TStatisticsTransformView absolute MAP.Pad64F6;
+  TransformedVector:TStatisticsVector;OutputIndex,InputIndex:Word;RemainderCarry,Product:LongInt;
 begin
- Carry:=0;
- Output.Total:=0;
- for I:=0 to 9 do
+ RemainderCarry:=0;
+ TransformedVector.Total:=0;
+ for OutputIndex:=0 to 9 do
  begin
-  Output.Values[I]:=0;
-  for J:=0 to 9 do
+  TransformedVector.Values[OutputIndex]:=0;
+  for InputIndex:=0 to 9 do
   begin
-   Product:=PInput(A0)^.Values[J]*LongInt(Params.Matrix^[I,J]);
-   Output.Values[I]:=Output.Values[I]+Product div Params.Divisor;
-   Carry:=Carry+Product mod Params.Divisor;
-   if Carry>=Params.Divisor then
+   Product:=PStatisticsVector(Vector)^.Values[InputIndex]*LongInt(Transform.Matrix^[OutputIndex,InputIndex]);
+   TransformedVector.Values[OutputIndex]:=TransformedVector.Values[OutputIndex]+Product div Transform.Divisor;
+   RemainderCarry:=RemainderCarry+Product mod Transform.Divisor;
+   if RemainderCarry>=Transform.Divisor then
    begin
-    Inc(Output.Values[I]);
-    Carry:=Carry-Params.Divisor;
+    Inc(TransformedVector.Values[OutputIndex]);
+    RemainderCarry:=RemainderCarry-Transform.Divisor;
    end;
   end;
-  Output.Total:=Output.Total+Output.Values[I];
+  TransformedVector.Total:=TransformedVector.Total+TransformedVector.Values[OutputIndex];
  end;
- PInput(A0)^:=Output;
+ PStatisticsVector(Vector)^:=TransformedVector;
 end;""",
             'candidate: ten-category signed matrix projection with one carry across all cells, then one 44-byte record assignment through the verified forward-copy runtime; existing MAP storage only',
         ),
         (
             'procedure AllocateGlobalStatisticsState;',
-            'procedure AllocateGlobalStatisticsState;\ntype\n  PState = ^TState;\n  TState = packed record\n    Count: Word;\n    First, Second: array[0..$CB] of Byte;\n    Value: Byte;\n  end;\n  TStorage = packed record\n    Opaque: Word;\n    State: PState;\n  end;\nvar\n  Storage: TStorage absolute MAP.Pad1786;\n  I: Word;\nbegin\n  GetMem(Storage.State, $19B);\n  with Storage.State^ do\n  begin\n    DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@First));\n    DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@Second));\n    Count := 0;\n    Value := ComputeCompositeSineWave(0);\n  end;\nend;',
+            'procedure AllocateGlobalStatisticsState;\ntype\n  PGlobalStatisticsView = ^TGlobalStatisticsView;\n  TGlobalStatisticsView = packed record\n    ClassNineOrTenRegionCount: Word;\n    First, Second: array[0..$CB] of Byte;\n    WaveValue: Byte;\n  end;\n  TGlobalStatisticsSlot = packed record\n    Opaque: Word;\n    State: PGlobalStatisticsView;\n  end;\nvar\n  GlobalStatisticsSlot: TGlobalStatisticsSlot absolute MAP.Pad1786;\n  I: Word;\nbegin\n  GetMem(GlobalStatisticsSlot.State, $19B);\n  with GlobalStatisticsSlot.State^ do\n  begin\n    DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@First));\n    DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@Second));\n    ClassNineOrTenRegionCount := 0;\n    WaveValue := ComputeCompositeSineWave(0);\n  end;\nend;',
             'candidate: allocate 411-byte state, initialize two 204-byte boards and zero count, seed last byte through period function, near',
         ),
         (
             'procedure FreeGlobalStatisticsState;',
             """procedure FreeGlobalStatisticsState;
 type
-  TStorage = packed record
+  TGlobalStatisticsSlot = packed record
     Opaque: Word;
-    Value: Pointer;
+    Statistics: Pointer;
   end;
 var
-  Storage: TStorage absolute MAP.Pad1786;
+  GlobalStatisticsSlot: TGlobalStatisticsSlot absolute MAP.Pad1786;
 begin
-  FreeMem(Storage.Value, $19B);
+  FreeMem(GlobalStatisticsSlot.Statistics, $19B);
 end;""",
             'candidate: frees the native fixed-size state through System.FreeMem, preserving the dangling pointer just as native, near',
         ),
@@ -9419,13 +9419,13 @@ end;""",
             'candidate: remove an isolated parent or decrement its tile count, then clear the shared half-map identifier only when its paired tile is absent; four neighbor bounds and native signed parity preserved',
         ),
         (
-            'procedure AddTileToRegionStatistics(R, C, Kind: Byte);',
-            'procedure AddTileToRegionStatistics(R, C, Kind: Byte);\ntype\n TGroup=packed record Value:LongInt;Entries:array[0..9]of LongInt;end;\n TStats=packed record Groups:array[-1..2]of TGroup;Details:array[3..9]of LongInt;end;\n TParent=packed record\n  F0:SmallInt;F2:Byte;Opaque:array[0..30]of Byte;\n  Stats:TStats;Others:array[0..611]of Byte;\n  F352,F354,F356:Word;First,Second,Next:Pointer;\n end;\n PParent=^TParent;\n TState=packed record Count:Word;First,Second:TStats;Value:Byte;end;PState=^TState;\n TShape=packed record Count:SmallInt;Pad:array[0..7]of Byte;SA:SmallInt;Rest:array[0..3]of Byte;end;\n TShapes=array[0..0]of TShape;PShapes=^TShapes;\n TMeta=packed record Pad:array[0..5]of Byte;S6:SmallInt;Pad8:Word;ClassA:SmallInt;Rest:array[0..7]of Byte;end;\n TMetas=array[0..0]of TMeta;PMetas=^TMetas;\n TStorage=packed record Opaque:Word;State:PState;end;\n\nvar\n Storage:TStorage absolute MAP.Pad1786;\n Parent:PParent;Owner:Byte;ID:Word;\nbegin\n Owner:=MAP.TileOwnerIdMap^[R,C];\n ID:=GFX.GetRegionIdAtCell(R,C);\n if ID<>0 then\n begin\n  Parent:=PParent(SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(R,C)));\n  case PMetas(MAP.G7372)^[Kind].ClassA of\n   6:Parent^.F354:=Parent^.F354+LongInt(PShapes(MAP.Sel10Board)^[Kind].SA);\n   else Parent^.F356:=Parent^.F356+LongInt(PShapes(MAP.Sel10Board)^[Kind].SA);\n  end;\n  case DataVal.ClassCategories[PMetas(MAP.G7372)^[Kind].ClassA] of\n   0:begin\n    SCHLUSS.Proc13_1A08(R,C,Kind);\n    with Parent^ do Stats.Groups[-1].Value:=Stats.Groups[-1].Value+LongInt(PMetas(MAP.G7372)^[Kind].S6);\n    with Storage.State^ do First.Groups[-1].Value:=First.Groups[-1].Value+LongInt(PMetas(MAP.G7372)^[Kind].S6);\n   end;\n   1:begin\n    SCHLUSS.Proc13_1B3E(R,C,Kind);\n    with Parent^ do Stats.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Value:=\n      Stats.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Value+LongInt(PMetas(MAP.G7372)^[Kind].S6);\n    with Storage.State^ do First.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Value:=\n      First.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Value+LongInt(PMetas(MAP.G7372)^[Kind].S6);\n   end;\n   2:begin\n    SCHLUSS.Proc13_1B3E(R,C,Kind);\n    with Parent^ do Stats.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]:=\n      Stats.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]+LongInt(PMetas(MAP.G7372)^[Kind].S6);\n    with Storage.State^ do First.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]:=\n      First.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]+LongInt(PMetas(MAP.G7372)^[Kind].S6);\n   end;\n  end;\n  case PMetas(MAP.G7372)^[Kind].ClassA of\n   9:begin\n    Inc(Parent^.F2);\n    with Storage.State^ do if Parent^.F2=1 then Inc(Count);\n   end;\n   10:begin\n    Inc(Parent^.F2);\n    with Storage.State^ do if Parent^.F2=1 then Inc(Count);\n   end;\n  end;\n  GFX.ApplyTileCoarseMapEffect(R,C,Kind,0);\n end;\nend;',
+            'procedure AddTileToRegionStatistics(Row, Column, Kind: Byte);',
+            'procedure AddTileToRegionStatistics(Row, Column, Kind: Byte);\ntype\n TStatisticsGroupView=packed record Value:LongInt;Entries:array[0..9]of LongInt;end;\n TRegionStatisticsView=packed record Groups:array[-1..2]of TStatisticsGroupView;Details:array[3..9]of LongInt;end;\n TRegionContributionView=packed record\n  F0:SmallInt;ClassNineOrTenTileCount:Byte;Opaque:array[0..30]of Byte;\n  Stats:TRegionStatisticsView;Others:array[0..611]of Byte;\n  TerrainCellCount,F354,F356:Word;First,Second,Next:Pointer;\n end;\n PRegionContributionView=^TRegionContributionView;\n TGlobalStatisticsView=packed record Count:Word;First,\n   Second:TRegionStatisticsView;Value:Byte;end;PGlobalStatisticsView=^TGlobalStatisticsView;\n TTileFootprintContributionView=packed record Count:SmallInt;Pad:array[0..7]of\n   Byte;RegionCounterContribution:SmallInt;Rest:array[0..3]of Byte;end;\n TTileFootprintContributionTable=array[0..0]of\n   TTileFootprintContributionView;PTileFootprintContributionTable=^TTileFootprintContributionTable;\n TTileStatisticsRuleView=packed record Pad:array[0..5]of\n   Byte;StatisticsValue:SmallInt;Pad8:Word;ClassId:SmallInt;Rest:array[0..7]of Byte;end;\n TTileStatisticsRuleTable=array[0..0]of TTileStatisticsRuleView;PTileStatisticsRuleTable=^TTileStatisticsRuleTable;\n TGlobalStatisticsSlot=packed record Opaque:Word;State:PGlobalStatisticsView;end;\n\nvar\n GlobalStatisticsSlot:TGlobalStatisticsSlot absolute MAP.Pad1786;\n Region:PRegionContributionView;Owner:Byte;RegionId:Word;\nbegin\n Owner:=MAP.TileOwnerIdMap^[Row,Column];\n RegionId:=GFX.GetRegionIdAtCell(Row,Column);\n if RegionId<>0 then\n begin\n  Region:=PRegionContributionView(SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(Row,Column)));\n  case PTileStatisticsRuleTable(MAP.G7372)^[Kind].ClassId of\n   6:Region^.F354:=Region^.F354+LongInt(PTileFootprintContributionTable(MAP.Sel10Board)^[Kind].RegionCounterContribution);\n   else Region^.F356:=Region^.F356+LongInt(PTileFootprintContributionTable(MAP.Sel10Board)^[Kind].RegionCounterContribution);\n  end;\n  case DataVal.ClassCategories[PTileStatisticsRuleTable(MAP.G7372)^[Kind].ClassId] of\n   0:begin\n    SCHLUSS.Proc13_1A08(Row,Column,Kind);\n    with Region^ do Stats.Groups[-1].Value:=Stats.Groups[-1]\n      .Value+LongInt(PTileStatisticsRuleTable(MAP.G7372)^[Kind].StatisticsValue);\n    with GlobalStatisticsSlot.State^ do First.Groups[-1].Value:=First.Groups[-1]\n      .Value+LongInt(PTileStatisticsRuleTable(MAP.G7372)^[Kind].StatisticsValue);\n   end;\n   1:begin\n    SCHLUSS.Proc13_1B3E(Row,Column,Kind);\n    with Region^ do Stats.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Value:=\n      Stats.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]\n        .Value+LongInt(PTileStatisticsRuleTable(MAP.G7372)^[Kind].StatisticsValue);\n    with GlobalStatisticsSlot.State^ do First.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Value:=\n      First.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]\n        .Value+LongInt(PTileStatisticsRuleTable(MAP.G7372)^[Kind].StatisticsValue);\n   end;\n   2:begin\n    SCHLUSS.Proc13_1B3E(Row,Column,Kind);\n    with Region^ do Stats.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]:=\n      Stats.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]\n        +LongInt(PTileStatisticsRuleTable(MAP.G7372)^[Kind].StatisticsValue);\n    with GlobalStatisticsSlot.State^ do First.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]:=\n      First.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]\n        +LongInt(PTileStatisticsRuleTable(MAP.G7372)^[Kind].StatisticsValue);\n   end;\n  end;\n  case PTileStatisticsRuleTable(MAP.G7372)^[Kind].ClassId of\n   9:begin\n    Inc(Region^.ClassNineOrTenTileCount);\n    with GlobalStatisticsSlot.State^ do if Region^.ClassNineOrTenTileCount=1 then Inc(Count);\n   end;\n   10:begin\n    Inc(Region^.ClassNineOrTenTileCount);\n    with GlobalStatisticsSlot.State^ do if Region^.ClassNineOrTenTileCount=1 then Inc(Count);\n   end;\n  end;\n  GFX.ApplyTileCoarseMapEffect(Row,Column,Kind,0);\n end;\nend;',
             'candidate: register placement nodes and parent/global statistics, near, with complete 204-byte statistic views and a verified far Byte/ShortInt classifier call view; four-byte local callback frame gap remains until DATEN signature unification',
         ),
         (
-            'procedure SubtractTileFromRegionStatistics(R,C,Kind:Byte);',
-            'procedure SubtractTileFromRegionStatistics(R, C, Kind: Byte);\ntype\n TGroup=packed record Value:LongInt;Entries:array[0..9]of LongInt;end;\n TStats=packed record Groups:array[-1..2]of TGroup;Details:array[3..9]of LongInt;end;\n TParent=packed record\n  F0:SmallInt;F2:Byte;Opaque:array[0..30]of Byte;\n  Stats:TStats;Others:array[0..611]of Byte;\n  F352,F354,F356:Word;First,Second,Next:Pointer;\n end;\n PParent=^TParent;\n TState=packed record Count:Word;First,Second:TStats;Value:Byte;end;PState=^TState;\n TShape=packed record Count:SmallInt;Pad:array[0..7]of Byte;SA:SmallInt;Rest:array[0..3]of Byte;end;\n TShapes=array[0..0]of TShape;PShapes=^TShapes;\n TMeta=packed record Pad:array[0..5]of Byte;S6:SmallInt;Pad8:Word;ClassA:SmallInt;Rest:array[0..7]of Byte;end;\n TMetas=array[0..0]of TMeta;PMetas=^TMetas;\n TStorage=packed record Opaque:Word;State:PState;end;\n\nvar\n Storage:TStorage absolute MAP.Pad1786;\n Parent:PParent;Owner:Byte;ID:Word;\nbegin\n Owner:=MAP.TileOwnerIdMap^[R,C];\n ID:=GFX.GetRegionIdAtCell(R,C);\n if ID<>0 then\n begin\n  Parent:=PParent(SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(R,C)));\n  case PMetas(MAP.G7372)^[Kind].ClassA of\n   6:Parent^.F354:=Parent^.F354-LongInt(PShapes(MAP.Sel10Board)^[Kind].SA);\n   else Parent^.F356:=Parent^.F356-LongInt(PShapes(MAP.Sel10Board)^[Kind].SA);\n  end;\n  case DataVal.ClassCategories[PMetas(MAP.G7372)^[Kind].ClassA] of\n   0:begin\n    SCHLUSS.Proc13_1E6D(R,C);\n    with Parent^ do Stats.Groups[-1].Value:=Stats.Groups[-1].Value-LongInt(PMetas(MAP.G7372)^[Kind].S6);\n    with Storage.State^ do First.Groups[-1].Value:=First.Groups[-1].Value-LongInt(PMetas(MAP.G7372)^[Kind].S6);\n   end;\n   1:begin\n    SCHLUSS.Proc13_1FE0(R,C);\n    with Parent^ do Stats.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Value:=\n      Stats.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Value-LongInt(PMetas(MAP.G7372)^[Kind].S6);\n    with Storage.State^ do First.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Value:=\n      First.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Value-LongInt(PMetas(MAP.G7372)^[Kind].S6);\n   end;\n   2:begin\n    SCHLUSS.Proc13_1FE0(R,C);\n    with Parent^ do Stats.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]:=\n      Stats.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]-LongInt(PMetas(MAP.G7372)^[Kind].S6);\n    with Storage.State^ do First.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]:=\n      First.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]-LongInt(PMetas(MAP.G7372)^[Kind].S6);\n   end;\n  end;\n  case PMetas(MAP.G7372)^[Kind].ClassA of\n   9:begin\n    Dec(Parent^.F2);\n    with Storage.State^ do if Parent^.F2=0 then Dec(Count);\n   end;\n   10:begin\n    Dec(Parent^.F2);\n    with Storage.State^ do if Parent^.F2=0 then Dec(Count);\n   end;\n  end;\n  GFX.ApplyTileCoarseMapEffect(R,C,Kind,1);\n end;\nend;',
+            'procedure SubtractTileFromRegionStatistics(Row,Column,Kind:Byte);',
+            'procedure SubtractTileFromRegionStatistics(Row, Column, Kind: Byte);\ntype\n TStatisticsGroupView=packed record Value:LongInt;Entries:array[0..9]of LongInt;end;\n TRegionStatisticsView=packed record Groups:array[-1..2]of TStatisticsGroupView;Details:array[3..9]of LongInt;end;\n TRegionContributionView=packed record\n  F0:SmallInt;ClassNineOrTenTileCount:Byte;Opaque:array[0..30]of Byte;\n  Stats:TRegionStatisticsView;Others:array[0..611]of Byte;\n  TerrainCellCount,F354,F356:Word;First,Second,Next:Pointer;\n end;\n PRegionContributionView=^TRegionContributionView;\n TGlobalStatisticsView=packed record Count:Word;First,\n   Second:TRegionStatisticsView;Value:Byte;end;PGlobalStatisticsView=^TGlobalStatisticsView;\n TTileFootprintContributionView=packed record Count:SmallInt;Pad:array[0..7]of\n   Byte;RegionCounterContribution:SmallInt;Rest:array[0..3]of Byte;end;\n TTileFootprintContributionTable=array[0..0]of\n   TTileFootprintContributionView;PTileFootprintContributionTable=^TTileFootprintContributionTable;\n TTileStatisticsRuleView=packed record Pad:array[0..5]of\n   Byte;StatisticsValue:SmallInt;Pad8:Word;ClassId:SmallInt;Rest:array[0..7]of Byte;end;\n TTileStatisticsRuleTable=array[0..0]of TTileStatisticsRuleView;PTileStatisticsRuleTable=^TTileStatisticsRuleTable;\n TGlobalStatisticsSlot=packed record Opaque:Word;State:PGlobalStatisticsView;end;\n\nvar\n GlobalStatisticsSlot:TGlobalStatisticsSlot absolute MAP.Pad1786;\n Region:PRegionContributionView;Owner:Byte;RegionId:Word;\nbegin\n Owner:=MAP.TileOwnerIdMap^[Row,Column];\n RegionId:=GFX.GetRegionIdAtCell(Row,Column);\n if RegionId<>0 then\n begin\n  Region:=PRegionContributionView(SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(Row,Column)));\n  case PTileStatisticsRuleTable(MAP.G7372)^[Kind].ClassId of\n   6:Region^.F354:=Region^.F354-LongInt(PTileFootprintContributionTable(MAP.Sel10Board)^[Kind].RegionCounterContribution);\n   else Region^.F356:=Region^.F356-LongInt(PTileFootprintContributionTable(MAP.Sel10Board)^[Kind].RegionCounterContribution);\n  end;\n  case DataVal.ClassCategories[PTileStatisticsRuleTable(MAP.G7372)^[Kind].ClassId] of\n   0:begin\n    SCHLUSS.Proc13_1E6D(Row,Column);\n    with Region^ do Stats.Groups[-1].Value:=Stats.Groups[-1]\n      .Value-LongInt(PTileStatisticsRuleTable(MAP.G7372)^[Kind].StatisticsValue);\n    with GlobalStatisticsSlot.State^ do First.Groups[-1].Value:=First.Groups[-1]\n      .Value-LongInt(PTileStatisticsRuleTable(MAP.G7372)^[Kind].StatisticsValue);\n   end;\n   1:begin\n    SCHLUSS.Proc13_1FE0(Row,Column);\n    with Region^ do Stats.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Value:=\n      Stats.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]\n        .Value-LongInt(PTileStatisticsRuleTable(MAP.G7372)^[Kind].StatisticsValue);\n    with GlobalStatisticsSlot.State^ do First.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Value:=\n      First.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]\n        .Value-LongInt(PTileStatisticsRuleTable(MAP.G7372)^[Kind].StatisticsValue);\n   end;\n   2:begin\n    SCHLUSS.Proc13_1FE0(Row,Column);\n    with Region^ do Stats.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]:=\n      Stats.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]\n        -LongInt(PTileStatisticsRuleTable(MAP.G7372)^[Kind].StatisticsValue);\n    with GlobalStatisticsSlot.State^ do First.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]:=\n      First.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]\n        -LongInt(PTileStatisticsRuleTable(MAP.G7372)^[Kind].StatisticsValue);\n   end;\n  end;\n  case PTileStatisticsRuleTable(MAP.G7372)^[Kind].ClassId of\n   9:begin\n    Dec(Region^.ClassNineOrTenTileCount);\n    with GlobalStatisticsSlot.State^ do if Region^.ClassNineOrTenTileCount=0 then Dec(Count);\n   end;\n   10:begin\n    Dec(Region^.ClassNineOrTenTileCount);\n    with GlobalStatisticsSlot.State^ do if Region^.ClassNineOrTenTileCount=0 then Dec(Count);\n   end;\n  end;\n  GFX.ApplyTileCoarseMapEffect(Row,Column,Kind,1);\n end;\nend;',
             'candidate: remove the native placement list entry, subtract signed statistics and capacity contributions, update parent counts and redraw; verified Byte/ShortInt classifier call view, near',
         ),
         (
