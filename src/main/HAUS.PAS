@@ -9,7 +9,7 @@ unit HAUS;
 {$F+}
 interface
 
-uses MPlayer, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils;
+uses WinTypes, MPlayer, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils;
 
 type
   PFar9 = ^TFar9;
@@ -51,6 +51,17 @@ type
   PRec9 = ^TRec9;
   TRecArr9 = array[0..25] of TRec9;
   PRecArr9 = ^TRecArr9;
+  TTVDragStateView = packed record
+    UnknownPrefix: array[0..$1D] of Byte;
+    WindowLeft, WindowTop, WindowWidth, WindowHeight: Integer;
+    UnknownControlFields: array[0..$169] of Byte;
+    Dragging: Byte;
+    Anchor, Cursor: TPoint;
+    ExpandedHeight: Integer;
+    Collapsed: Byte;
+  end;
+  PTVDragStateView = ^TTVDragStateView;
+
 function FieldAddr9(P: PFar9): Pointer;
 function Proc9_3942(Root: PChar; N: Word): PChar;
 function Proc9_396E(Key: string; Root: PChar): LongInt;
@@ -73,14 +84,6 @@ procedure Proc9_1FFD;
 procedure Proc9_249D;
 procedure Proc9_2524(var F: file);
 procedure Proc9_25EA(var F: file);
-procedure Proc9_26B0(A0, A1, A2, A3: Word);
-procedure Proc9_26F6(A0, A1, A2, A3, A4, A5, A6: Word);
-procedure Proc9_286B(A0, A1, A2, A3, A4, A5, A6, A7: Word);
-procedure Proc9_287D(A0, A1, A2, A3, A4, A5, A6, A7: Word);
-procedure Proc9_288F(A0, A1, A2, A3, A4, A5, A6, A7: Word);
-procedure Proc9_2922(A0, A1, A2, A3, A4, A5, A6, A7: Word);
-procedure Proc9_2955(A0, A1, A2, A3, A4, A5, A6: Word);
-procedure Proc9_29E2(A0, A1, A2, A3: Word);
 procedure Proc9_2A05;
 procedure Proc9_2A19(FileName: string);
 procedure Proc9_2BAE(FileName: string);
@@ -129,7 +132,7 @@ implementation
 
 uses DARSTELL, STATEIO, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUFEN, DATWIN, AUKTION, GFX, KOMPASS,
   HIGHSCOR, SCHLUSS, GELD, SEG15, MENU, ANIM, SOUND, BAUEN, MAP, UEBERMAP, DataVal, SEG24, OBJEKT,
-  WinProcs, WinTypes;
+  WinProcs;
 
 function FieldAddr9(P: PFar9): Pointer;
 begin
@@ -1207,38 +1210,6 @@ begin
 end;
 {$I+}
 
-procedure Proc9_26B0;
-begin
-end;
-
-procedure Proc9_26F6;
-begin
-end;
-
-procedure Proc9_286B;
-begin
-end;
-
-procedure Proc9_287D;
-begin
-end;
-
-procedure Proc9_288F;
-begin
-end;
-
-procedure Proc9_2922;
-begin
-end;
-
-procedure Proc9_2955;
-begin
-end;
-
-procedure Proc9_29E2;
-begin
-end;
-
 { ADDRESS: MAIN 0x00092a05 }
 procedure Proc9_2A05;
 begin
@@ -1905,20 +1876,20 @@ end;
 
 { ADDRESS: MAIN 0x0009288f }
 procedure TFernseher.tvleiimageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-type
-  PPoint9 = ^TPoint;
 begin
-  PChar(Self)[$190] := #0;
-  if (X >= $10) and (X <= Integer(PWord9(PChar(Self) + $22)^)) and (Y >= 0) and (Y < $10) then begin
-    PChar(Self)[$190] := #1;
-    WinProcs.GetCursorPos(PPoint9(PChar(Self) + $191)^);
-    PWord9(PChar(Self) + $191)^ := PWord9(PChar(Self) + $191)^ - PWord9(PChar(Self) + $1E)^;
-    PWord9(PChar(Self) + $193)^ := PWord9(PChar(Self) + $193)^ - PWord9(PChar(Self) + $20)^;
-    if PChar(Self)[$19B] = #0 then begin
-      PWord9(PChar(Self) + $199)^ := PWord9(PChar(Self) + $24)^;
+  PTVDragStateView(Self)^.Dragging := 0;
+  if (X >= $10) and (X <= PTVDragStateView(Self)^.WindowWidth) and (Y >= 0) and (Y < $10) then
+  begin
+    PTVDragStateView(Self)^.Dragging := 1;
+    WinProcs.GetCursorPos(PTVDragStateView(Self)^.Anchor);
+    PTVDragStateView(Self)^.Anchor.X := PTVDragStateView(Self)^.Anchor.X - PTVDragStateView(Self)^.WindowLeft;
+    PTVDragStateView(Self)^.Anchor.Y := PTVDragStateView(Self)^.Anchor.Y - PTVDragStateView(Self)^.WindowTop;
+    if PTVDragStateView(Self)^.Collapsed = 0 then
+    begin
+      PTVDragStateView(Self)^.ExpandedHeight := PTVDragStateView(Self)^.WindowHeight;
       Height := 16;
     end;
-    if ssDouble in Shift then PChar(Self)[$19B] := #1 else PChar(Self)[$19B] := #0;
+    PTVDragStateView(Self)^.Collapsed := Byte(ssDouble in Shift);
   end
   else
     Proc9_1939(X, Y);
@@ -1927,9 +1898,10 @@ end;
 { ADDRESS: MAIN 0x00092922 }
 procedure TFernseher.tvleiimageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  if PChar(Self)[$190] <> #0 then begin
-    if PChar(Self)[$19B] = #0 then
-      Height := Integer(PWord9(PChar(Self) + $199)^);
+  if PTVDragStateView(Self)^.Dragging <> 0 then
+  begin
+    if PTVDragStateView(Self)^.Collapsed = 0 then
+      Height := PTVDragStateView(Self)^.ExpandedHeight;
   end
   else
     Proc9_1A4B(X, Y);
@@ -1937,22 +1909,15 @@ end;
 
 { ADDRESS: MAIN 0x00092955 }
 procedure TFernseher.tvleiimageMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
-type
-  TDrag9 = packed record
-    Pad: array[0..$18F] of Byte;
-    Dragging: Byte;
-    Anchor, Cursor: TPoint;
-  end;
-  PDrag9 = ^TDrag9;
 begin
-  if PDrag9(Self)^.Dragging <> 0 then
+  if PTVDragStateView(Self)^.Dragging <> 0 then
     if ssLeft in Shift then
     begin
-      WinProcs.GetCursorPos(PDrag9(Self)^.Cursor);
+      WinProcs.GetCursorPos(PTVDragStateView(Self)^.Cursor);
       Left := Integer(MinInt32(LongInt(Integer(MAP.W54FC) - Width),
-        MaxInt32(0, LongInt(PDrag9(Self)^.Cursor.X - PDrag9(Self)^.Anchor.X))));
+        MaxInt32(0, LongInt(PTVDragStateView(Self)^.Cursor.X - PTVDragStateView(Self)^.Anchor.X))));
       Top := Integer(MinInt32(LongInt(Integer(MAP.W54FE) - Height),
-        MaxInt32(0, LongInt(PDrag9(Self)^.Cursor.Y - PDrag9(Self)^.Anchor.Y))));
+        MaxInt32(0, LongInt(PTVDragStateView(Self)^.Cursor.Y - PTVDragStateView(Self)^.Anchor.Y))));
     end;
 end;
 

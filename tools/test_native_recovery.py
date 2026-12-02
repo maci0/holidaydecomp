@@ -6986,6 +6986,71 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('MAP.B662E := Ord(Flag);', body)
 
 
+    def test_tv_drag_and_keyboard_forwarding_match_complete_native_bodies(self) -> None:
+        import decompile
+        import gen_tree
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        owner = symbols['HAUS.$CODE'][0]
+        methods = dict(decompile.published_methods(rebuilt.segments[owner], 'TFernseher'))
+        info_owner = symbols['KOMPASS.$CODE'][0]
+        info_methods = dict(decompile.published_methods(rebuilt.segments[info_owner], 'TInfobox2'))
+        keyboard = methods['FormKeyDown']
+        self.assertEqual(next(f.size for f in decompile.discover(rebuilt.segments[owner])
+                              if f.offset == keyboard), 373)
+        native_calls, calls = [decompile.internal_call_address_targets(image)
+                               for image in (native, rebuilt)]
+        native_imports, imports = [_far_ordinal_import_sites(image) for image in (native, rebuilt)]
+        providers = {(9, 0x26F6): (owner, keyboard),
+                     (7, 0x1EE0): symbols['HideInfoBox'],
+                     (9, 0x1939): symbols['HAUS.Proc9_1939'],
+                     (9, 0x1A4B): symbols['HAUS.Proc9_1A4B'],
+                     (6, 0x0F19): symbols['MaxInt32'], (6, 0x0F53): symbols['MinInt32']}
+        for offset in (0x177B, 0x179D, 0x17E1):
+            provider = (symbols['CONTROLS.$CODE'][0], offset)
+            providers[29, offset] = provider
+            self.assertEqual(rebuilt.segments[provider[0]].at(provider[1], 34),
+                             native.segments[29].at(offset, 34))
+        for offset, name in ((0x0F19, 'MaxInt32'), (0x0F53, 'MinInt32')):
+            segment, entry = symbols[name]
+            self.assertEqual(rebuilt.segments[segment].at(entry, 58), native.segments[6].at(offset, 58))
+        checked_calls = checked_imports = fixed_bytes = 0
+        for cls, method, native_owner, start, size, count in (
+                ('TFernseher', 'tvleiimageMouseDown', 9, 0x288F, 147, 45),
+                ('TFernseher', 'tvleiimageMouseUp', 9, 0x2922, 51, 17),
+                ('TFernseher', 'tvleiimageMouseMove', 9, 0x2955, 141, 57),
+                ('TInfobox2', 'FormKeyDown', 7, 0x284B, 116, 44)):
+            with self.subTest(method=method):
+                owner = symbols['HAUS.$CODE'][0] if cls == 'TFernseher' else info_owner
+                entry = (methods if cls == 'TFernseher' else info_methods)[method]
+                self.assertEqual(next(f.size for f in decompile.discover(rebuilt.segments[owner])
+                                      if f.offset == entry), size)
+                reference = native.segments[native_owner].at(start, size)
+                actual = rebuilt.segments[owner].at(entry, size)
+                instructions = list(decompile.engine().disasm(reference, 0))
+                self.assertEqual((len(instructions), sum(ins.size for ins in instructions)), (count, size))
+                fields = _data_operand_bytes(instructions)
+                _assert_data_operands(instructions, actual)
+                for ins in instructions:
+                    if ins.mnemonic != 'lcall':
+                        continue
+                    imported = native_imports.get((native_owner, start + ins.address + 1))
+                    if imported:
+                        self.assertEqual(imported, ('USER', 17))
+                        self.assertEqual(imports[owner, entry + ins.address + 1], imported)
+                        checked_imports += 1
+                    else:
+                        target = native_calls[native_owner, start + ins.address]
+                        self.assertEqual(calls[owner, entry + ins.address], providers[target])
+                        checked_calls += 1
+                    fields.update(range(ins.address + 1, ins.address + 5))
+                self.assertEqual(bytes(v for at, v in enumerate(actual) if at not in fields),
+                                 bytes(v for at, v in enumerate(reference) if at not in fields))
+                fixed_bytes += size - len(fields)
+                self.assertNotRegex(gen_tree._RECOVERED_METHOD_BODIES[cls, method],
+                                    r'\basm\b|\binline\s*\(')
+        self.assertEqual((checked_calls, checked_imports, fixed_bytes), (13, 2, 387))
+
     def test_house_drag_keeps_cursor_fields_and_longint_clamps(self) -> None:
         import decompile
         import gen_tree
@@ -6996,14 +7061,16 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual((instructions[-1].mnemonic, instructions[-1].op_str), ('retf', '0xe'))
         body = gen_tree._RECOVERED_METHOD_BODIES[('TFernseher', 'tvleiimageMouseMove')]
         self.assertIn('ssLeft in Shift', body)
-        self.assertIn('WinProcs.GetCursorPos(PDrag9(Self)^.Cursor);', body)
+        self.assertIn('WinProcs.GetCursorPos(PTVDragStateView(Self)^.Cursor);', body)
         self.assertEqual(body.count('MaxInt32(0, LongInt('), 2)
         self.assertEqual(body.count('Integer(MinInt32(LongInt(Integer(MAP.W54F'), 2)
         self.assertNotIn('FarF19', body)
         self.assertNotIn('FarF53', body)
-        locals_ = gen_tree._RECOVERED_METHOD_LOCALS[('TFernseher', 'tvleiimageMouseMove')]
-        self.assertIn('Pad: array[0..$18F] of Byte;', locals_)
-        self.assertIn('Anchor, Cursor: TPoint;', locals_)
+        view = gen_tree._MEASURED_TYPES[9]
+        self.assertIn('UnknownControlFields: array[0..$169] of Byte;', view)
+        self.assertIn('Anchor, Cursor: TPoint;', view)
+        self.assertIn('ExpandedHeight: Integer;', view)
+        self.assertIn('Collapsed: Byte;', view)
         gfx = {f.offset: f for f in decompile.discover(image.segments[6])}
         for offset in (0xf19, 0xf53):
             callee = decompile.procedure_body(image.segments[6], gfx[offset])

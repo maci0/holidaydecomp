@@ -1847,18 +1847,12 @@ end;
 procedure TInfobox2.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 type
   PObject7 = ^TInfoBoxState;
-  TWords7 = packed record Lo, Hi: Word; end;
-  TPopup7 = packed record Pad: array[0..40] of Byte; B29: Byte; end;
-  PPopup7 = ^TPopup7;
 var
   RawShift: Byte absolute Shift;
-  SenderWords: TWords7 absolute Sender;
 begin
-  if PPopup7(G6628)^.B29 <> 0 then
+  if HAUS.TFernseher(MAP.G6628).Visible then
   begin
-    { shortcut: split the popup key-handler arguments until its shared declaration groups pointers. }
-    HAUS.Proc9_26F6(SenderWords.Hi, SenderWords.Lo, Seg(Key), Ofs(Key), RawShift,
-      Seg(G6628^), Ofs(G6628^));
+    HAUS.TFernseher(MAP.G6628).FormKeyDown(Sender, Key, Shift);
   end
   else if (RawShift = 0) or (RawShift = 1) then
   begin

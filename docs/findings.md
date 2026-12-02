@@ -23557,3 +23557,68 @@ passing and one skipped. Ruff, metadata, status, forms and documentation
 checks pass. The first run passed native recovery but detected a stale status
 fingerprint after a generator-note edit; the receipt was refreshed before
 this complete successful rerun. Receipt: .scratch/native-order-check-final.log.
+
+## 2026-12-02: TV title-bar drag state and keyboard forwarding
+
+TFernseher's title-bar handlers now share TTVDragStateView. Its named fields
+preserve the native signed window geometry at 1E..24, drag flag at 190,
+anchor at 191, cursor at 195, saved expanded height at 199 and collapsed
+flag at 19B. Unresolved control bytes remain opaque. This is a bounded view,
+not another allocation or a claim about the complete original class type.
+WinTypes supplies TPoint in the interface; its duplicate implementation
+import and the two private drag-view declarations are removed.
+
+Mouse-down shrinks from 294 to the native 147 bytes. The named record accesses
+retain ES:DI instead of repeatedly forming raw pointer expressions, and the
+Byte conversion of ssDouble reproduces the native TEST/MOV/INC sequence.
+Mouse-up shrinks from 65 to the native 51 bytes while preserving its outer
+else: inactive drag forwards X/Y, active expanded drag restores height, and
+active collapsed drag leaves height unchanged. Mouse-move remains 141 bytes,
+including its signed LongInt clamps and stock Left/Top setters. All native
+branches and return cleanup bytes remain in the fixed-byte comparison.
+
+TInfobox2.FormKeyDown previously forwarded seven split words to an empty
+Proc9_26F6 stand-in. It now calls the actual TFernseher.FormKeyDown method with
+Sender, var Key, Shift and the existing MAP.G6628 receiver. The complete
+caller shrinks from 122 to the native 116 bytes. The native target 9:26F6 is
+independently bound through TFernseher's published method table; the rebuilt
+callee retains its 373-byte body. Eight obsolete empty procedure shadows
+for the recovered TV callbacks are removed. The visibility gate, two hide
+calls, modifier checks and Alt+F4 key update are unchanged.
+
+The combined regression checks four complete bodies: 455 bytes and 163
+instructions, thirteen independently resolved internal calls, two USER
+ordinal 17 cursor imports, four global operands and 387 fixed bytes. It also
+checks complete 34-byte stock control setters and both 58-byte GFX signed
+clamp providers. The new layout and pointer ownership regressions remain
+active. Fifty-one source tests pass; the combined native test passes in
+19.616 seconds. No assembly or new runtime roots are introduced, and no
+stored Pascal verdict is promoted.
+
+Both isolated candidates equal their corresponding canonical builds. The
+final SHA-256 is
+2e76d0c1e85539c9968ffede3ffa7c665c6dc2b510df536f2fbf490fb2fe4222.
+Initialized DGROUP bytes are unchanged. HAUS loses 168 code bytes and KOMPASS
+loses six; alignment keeps the complete image at 830208 bytes. Window-16
+coverage increases by 143 bytes to 529673/672992 (78.70%), and same-offset
+agreement reaches 18859 bytes. Whole-file equality remains false. Lint has
+zero errors and 159 warnings. Live dragging and keyboard behavior remain
+unchecked. Receipts: .scratch/tv-drag/receipt.json,
+.scratch/tv-caller/receipt.json, .scratch/tv-caller-build.log,
+.scratch/tv-drag-focused-final.log and .scratch/tv-drag-lint.json.
+
+A separate isolated follow-up renames the form unit to its evidenced Monitor
+identifier and places its eight callback implementations before Proc9_2A05.
+It restores every discovered procedure entry to the native offset. This is
+not the canonical build. Sixty bytes still differ outside the union of actual
+NE fixup fields, in twelve five-byte save/load argument packets: native LEA
+DI precedes PUSH SS, while the current split Seg/Ofs calls push SS first.
+The candidate also ends in CA 0C 00 where the physical reference ends CA 0C.
+No missing native byte is appended and no physical function extent is enlarged.
+The remaining packets and terminal representation need separate verification.
+Receipts: .scratch/monitor-order/receipt.json and
+.scratch/monitor-order/nonfixup-receipt.json.
+
+Final validation: make check ran 444 tests in 407.253 seconds, with 443
+passing and one skipped. Ruff, metadata, status, forms and documentation
+checks pass. Receipt: .scratch/tv-drag-full-check.log.
