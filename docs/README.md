@@ -34,6 +34,7 @@ Each topic has one owner. Link to it instead of copying its rules, measurements 
 | Question | Canonical page |
 | --- | --- |
 | What is the target and what does an address mean? | [Native format and addresses](native-format.md) |
+| Which executables and stock DLLs shipped with the game? | [Game binary inventory](game-binaries.md) |
 | Which unit owns the code? | [Source unit map](units.md) |
 | Which ownership and naming claims are inferred? | [Source layout](source-layout.md) |
 | Where are the form layouts and event addresses? | [Forms](forms.md) |

@@ -1,0 +1,61 @@
+# Game binary inventory
+
+The supplied `HOLIDAY` directory contains ten EXE/DLL paths and eight unique
+binaries. Its `holiday.exe` exactly matches the German reference used by the
+main target. Reference copies live under ignored `original/game/`; the supplied
+directory was read without modification. None of these files is checked in.
+
+All eight unique binaries are Win16 NE images. Stock SDK components are
+dependencies to identify and reuse, outside the reversing scope. The main
+target's current measurements remain in [status](../STATUS.md).
+
+| Installed path | Bytes | SHA-256 |
+| --- | ---: | --- |
+| `holiday.exe` | 672992 | `dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07` |
+| `holiuvbe.exe` | 18750 | `0c193447355141d7f0cb5c5c4ca60acb5eac3c4403109b4539246b62a75847b7` |
+| `pmpro61.dll` | 18890 | `f36e35e9b2cae953b1e78a5f4ba53c56b72336a01614634e20d69096f668dae6` |
+| `uninst.exe` | 290592 | `b77aed7c41f8a97dd90dbfc1279dcab32e7080deb6ce75d47b6c1e0612e9d2dd` |
+| `vbe/wconfig.exe` | 302080 | `7845f996d38ba11839661ebe0f4108ec9e2a666465a447ad950eac4c5ad96bdf` |
+| `wavemix.dll` | 26112 | `bccd6ea5572138fc267899449f9dd6373a4d7768fe5f45ba075092ec24cc46c6` |
+| `wavmix16.dll` | 27136 | `1e40eee4846f65343bcfd18ba1b0644b7828666829fbcbeecbc8db8622b63985` |
+| `wdir61.dll` | 23696 | `a025593aa6885e65bcdfd7bf8d7d86e64d9697efb32a449e2ef6d60c14020dea` |
+
+`vbe/pmpro61.dll` duplicates the root copy; `vbe/wdir61.dll` duplicates the root
+copy. Both duplicate paths remain preserved. The separate English executable
+`original/holiday_en.exe` has SHA-256
+`cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9`;
+German measurements do not establish its reproduction.
+
+## Stock library providers
+
+Microsoft WaveMix is a supplied multimedia library, outside the reversing
+scope. Both installed versions have exact archived binary providers:
+
+- The [Microsoft WaveMix package](https://ftpmirror.your.org/pub/misc/ftp.microsoft.com/developr/drg/Multimedia/WAVEMIX.ZIP)
+  contains a `WAVEMIX.DLL` identical to the game's `wavemix.dll`. The archive is
+  303481 bytes with SHA-256
+  `30a5825bebe3cceef3a161b448ca93fa3c5e23dd784a98bf3ba6ca72373121e9`.
+- The [July 1994 WaveMix directory](https://github.com/templeblock/ArchiveGit/tree/f9cf965cb7946faa91b64e95fbcf8ad47f438e8b/Clients/Powerhouse/Wavemix)
+  contains a `WAVMIX16.DLL` identical to the game's `wavmix16.dll`. Its source
+  records version 2.00, and all 16 entry-table destinations agree exactly
+  with the supplied link map and definition file.
+
+Exact archived DLL identity establishes a reusable provider. It is not a
+source-rebuild verdict. Downloaded vendor source remains local; no stock-library
+reversing targets are configured.
+
+Compiler detection identifies Delphi for the game and uninstaller, Watcom
+C/C++ 16-bit for `holiuvbe.exe`, and Borland C++ for `pmpro61.dll`, `wdir61.dll`
+and `wconfig.exe`. These are family candidates, not proven compiler versions.
+SciTech-branded components require stock-provider identification before any
+reconstruction decision. The origins of the launcher and uninstaller remain
+under review; they are not automatically classified as game-specific code.
+
+The linked Delphi runtime follows the same rule: find the matching original
+SDK provider rather than reverse its stock implementation. Runtime and file
+layout differences still prevent whole-EXE equality; see
+[measurement](measurement.md) for comparison scope.
+
+Local receipts under `.scratch/game-intake/` preserve the supplied-file
+manifest, compiler detection, immutable download URLs and hashes, and the
+map comparison. References and research files stay local.
