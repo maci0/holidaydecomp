@@ -1260,7 +1260,7 @@ begin
   Reset(F, 1);
   BlockRead(F, Header, 6);
   STATEIO.Proc0_0C6A(F);
-  SCHLUSS.Proc13_32B5(@F);
+  SCHLUSS.ReadRegionState(F);
   DATEN.Proc2_0D4C(F);
   ABRECHNE.Proc1_539F(F);
   ANIM.Proc17_8A07(F);
@@ -1301,7 +1301,7 @@ begin
   Rewrite(F, 1);
   BlockWrite(F, DataVal.Data0000_004E[0], 6);
   STATEIO.Proc0_032E(F);
-  SCHLUSS.Proc13_32DF(@F);
+  SCHLUSS.WriteRegionState(F);
   DATEN.Proc2_0B02(F);
   ABRECHNE.Proc1_54C0(F);
   ANIM.Proc17_8950(F);

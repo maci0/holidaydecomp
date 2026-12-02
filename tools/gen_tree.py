@@ -513,7 +513,7 @@ _MEASURED_TYPES: dict[int, str] = {
     6: "type\n  TCreditCloseButton = object(DATEN.TButtonCallbacks)\n    procedure Activate;virtual;\n  end;\n  PByte6 = ^Byte;\n  PPByte6 = ^PByte6;\n  TFlag6 = packed record\n    Byte0: Byte;\n  end;\n  TCoordinateQueue = packed record\n    Values: PChar;\n    XCoordinates: PChar;\n    YCoordinates: PChar;\n  end;\n  PCoordinateQueue = ^TCoordinateQueue;\n  TMonthName = String[15];\n  TMonthNameTable = array[1..12] of TMonthName;\n  PMonthNameTable = ^TMonthNameTable;\n  TMessageSlots6 = array[1..31] of String;\n  PMessageSlots6 = ^TMessageSlots6;\n  { The cursor record the three field getters 0382/0397/03AC read: +4 and +5\n    are the two Byte counters 0x00EB advances, +6 the Word page they report. }\n  TCalendarFieldsView = packed record\n    MonthNamePointerByte0, MonthNamePointerByte1, MonthNamePointerByte2, MonthNamePointerByte3: Byte;\n    Day, Month: Byte;\n    Year: Word;\n  end;\n  PCalendarFieldsView = ^TCalendarFieldsView;\n  TCoordinateQueuePointers = packed record\n    Values, XCoordinates, YCoordinates: Pointer;\n  end;\n  PCoordinateQueuePointers = ^TCoordinateQueuePointers;\n  { NormalizeMapPoint indexes a 16-byte stride record whose +6 and +6+4 fields are\n    Words: neither DARSTELL's TRow16 (Bytes there) nor MAP's TCell22 fits, so\n    GFX keeps its own; the Words are Integer because the body divides by them\n    signed (cdq/idiv, not xor dx,dx/div). }\n  TSel6 = packed record\n    B0, B1, B2, B3, B4, B5: Byte;\n    W6: Integer;\n    B8, B9: Byte;\n    W0A: Integer;\n    BC, BD, BE, BF: Byte;\n  end;\n  TSelArr6 = array[0..255] of TSel6;\n  PSel6 = ^TSelArr6;\n  { The two-Word record NormalizeMapPoint writes through its var parameter: same shape\n    as MAP's TCell22, kept local so the interface needs no new uses edge. }\n  TMapPoint = packed record\n    X: Word;\n    Y: Word;\n  end;\n  { The cell GetEarlierCalendarMonthName walks: Ptr at +0 is loaded with les di, and B4/B5/W6\n    sit at +4/+5/+6 exactly as in TCalendarFieldsView. The grid is 16-byte stride: the\n    element size is what shl ax,4 scales by, TCalendarTextView fills the first 8 bytes,\n    and the second 8 are never touched by GetEarlierCalendarMonthName or Proc6_0000d. }\n  TCalendarTextView = packed record\n    MonthNames: Pointer;\n    Day, Month: Byte;\n    Year: Word;\n  end;\n  PCalendarTextView=^TCalendarTextView;\n  { What keeps a computed far pointer in es:di so it pushes es then di: an\n    index on a pointer-to-grid yields the address (les di, es:[di], add di,\n    ax), where PChar arithmetic over a Pointer field moved the value through\n    ax:dx and pushed dx then ax instead. }\n  TCell16 = array[0..15] of Byte;\n  TCell16Grid = array[0..0] of TCell16;\n  PCell16Grid = ^TCell16Grid;\n  { Byte-extent views for embedded credit controls. The published callbacks\n    use OPTION.PDispatch for the native near VMT pointer at +9. }\n  TDisp1C = packed record\n    Pad: array[0..$1B] of Byte;\n    Handler: function(A0, A1: Word; A2, A3: Pointer): Boolean;\n  end;\n  PDisp1C = ^TDisp1C;\n  TDisp20 = packed record\n    Pad: array[0..$1F] of Byte;\n    Handler: function(A0, A1: Word; A2, A3: Pointer): Boolean;\n  end;\n  PDisp20 = ^TDisp20;\n  TThing6 = packed record\n    Pad: array[0..1] of Byte;\n  end;\n  PThing6 = ^TThing6;\n  TItem1C = packed record\n    Pad: array[0..8] of Byte;\n    Disp: PDisp1C;\n    Rest: array[0..264] of Byte;\n  end;\n  TItem20 = packed record\n    Pad: array[0..8] of Byte;\n    Disp: PDisp20;\n    Rest: array[0..264] of Byte;\n  end;\n  TOut6A = packed record\n    Pad0: array[0..$17B] of Byte;\n    F17C: PThing6;\n    Pad180: array[0..$B] of Byte;\n    Sub1: TItem1C;\n    Sub2: TItem1C;\n  end;\n  POut6A = ^TOut6A;\n  TOut6B = packed record\n    Pad0: array[0..$17B] of Byte;\n    F17C: PThing6;\n    Pad180: array[0..$B] of Byte;\n    Sub1: TItem20;\n    Sub2: TItem20;\n  end;\n  POut6B = ^TOut6B;\n  PPtr6 = ^Pointer;\n  { The 16-byte tile shape record behind the 0x54f2 table Sel10Board\n    points at: W6 and W8 are Integers at +6 and +8, and Delphi 1 packs\n    without word alignment, so the six-byte pad in front lands the fields\n    (Pad[0..4] measured at +5/+7 with imul 0x12 stride, tag seg6dc6h). }\n  TTileTbl6 = packed record\n    Pad0: array[0..5] of Byte;\n    W6, W8: Integer;\n    Rest: array[0..5] of Byte;\n  end;\n  TTileTblArr6 = array[0..0] of TTileTbl6;\n  PTileTbl6 = ^TTileTblArr6;\n  { The 20-byte tile record behind MAP.G7372, TRec736E's shape:\n    127 records, WE at +0xe and W10 at +0x10 for the two\n    ValidateTilePlacement dispatches, W12 at +0x12 for the 1DC6/1D10 pair. }\n  TTileRec6 = packed record\n    Pad0: array[0..$d] of Byte;\n    WE, W10: Word;\n    W12: Integer;\n  end;\n  TTileRecArr6 = array[0..0] of TTileRec6;\n  PTileRec6 = ^TTileRecArr6;\n  { The 16-byte record behind MAP.G736E: ValidateTilePlacement reads and writes\n    the LongInt at +0 through its var parameter, shl ax,4 stride.\n    Layout copies key21 TRec736E (A, gap, C, gap). }\n  TRecE16 = packed record\n    A: LongInt;\n    Gap4: array[0..3] of Byte;\n    C: LongInt;\n    GapC: array[0..3] of Byte;\n  end;\n  TRecE16Arr = array[0..0] of TRecE16;\n  PRecE16 = ^TRecE16Arr;\n  { The native object has eight data bytes followed by its constructor VMT word. }\n  TCalendarState = object\n    MonthNames: PMonthNameTable;\n    Day, Month: Byte;\n    Year: Word;\n    constructor Initialize;\n  end;\n  PCalendarState = ^TCalendarState;\n  TPair2 = packed record\n    X, Y: Integer;\n  end;\n  TThingQ = packed record\n    Pad: array[0..3] of Byte;\n  end;\n  PThingQ = ^TThingQ;\n  TGlyphByteTable = array[0..0] of Byte;\n  PGlyphByteTable = ^TGlyphByteTable;\n  TClassSlotIndices = array[0..11] of ShortInt;",
     9: "type\n  PFar9 = ^TFar9;\n  TFar9 = packed record\n    Len: Byte;\n    Data: array[0..255] of Byte;\n  end;\n  PChar9 = ^Char;\n  PWord9 = ^Word;\n\n  PPointer9 = ^Pointer;\n  TArr9 = array[0..1023] of PChar;\n  PArr9 = ^TArr9;\n  { 9:0x0A54 and 9:0x1FFD share this record: 0x11c = 284 bytes, ten header Words at 0x00..0x12 with 0x00\n    and 0x02 the $FFFF empty sentinel, a 255-byte field at 0x14, one pad byte at 0x113, then the eight\n    tail bytes 0x114..0x11b, so 20 + 255 + 1 + 8 = 284. Initialisation is per caller and not per type.\n    1FFD clears only 0x00..0x12 and FillChars 0x14 for 255 bytes, and never reads the array at all:\n    every es:[di + ...] in that body is a store, and its four es:[di] reads are the VMT loads through\n    0x6650, 0x666c, 0x6666 and 0x6658, not through 0x663a. 0A54 writes the tail at rel 0x1a0, 0x1a5,\n    0x1cd, 0x1d2, 0x2e8, 0x2ed, 0x304 and 0x309 and reads it at rel 0x18b, 0x190, 0x1b8, 0x1bd, 0x344,\n    0x355, 0x469, 0x47a, 0x58e, 0x59f, 0x6b3 and 0x6c4, so the split is safe: 0x113 is touched by\n    neither body, and every tail read in 0A54 sees either loader zero or a value 0A54 itself stored on\n    an earlier call, which is the state the original also has. The one ordering that does matter is the\n    head: 0A54 tests 0x00 and 0x02 against $FFFF at rel 0x1e and 0x25, so 1FFD's clear must already have\n    run. It does, because 1FFD's only caller is GFX 6:0x36E5 while 0A54's 46 sites sit in DATEN, AUKTION\n    and SOUND. }\n  TPair9 = array[0..1] of Word;\n  TRec9 = packed record\n    H00: TPair9;\n    F04, F06: Integer;\n    P08: Pointer;\n    P0C: Pointer;\n    F10, F12: Integer;\n    Buf: array[0..254] of Byte;\n    Pad113: Byte;\n    P114: Pointer;\n    P118: Pointer;\n  end;\n  PRec9 = ^TRec9;\n  TRecArr9 = array[0..25] of TRec9;\n  PRecArr9 = ^TRecArr9;",
     10: 'type\n  PPChar10 = ^PChar;\n  TTileKindView = packed record\n    Kind: Byte;\n  end;\n  PTileKindView = ^TTileKindView;\n  TRow16 = packed record\n    F0, F1, F2, F3, F4, F5: Byte;\n    F6, F7, F8, F9: Byte;\n    FA, FB: Byte;\n    W0C: Integer;\n    Rest: array[0..1] of Byte;\n  end;\n  TArr16 = array[0..255] of TRow16;\n  PSel16 = ^TArr16;',
-    13: 'type\n  TEndingResumeButton = object(DATEN.TButtonCallbacks)\n    procedure Activate;virtual;\n  end;\n  TEndingScoresButton = object(DATEN.TButtonCallbacks)\n    procedure Activate;virtual;\n  end;\n  TEndingReplayButton = object(DATEN.TButtonCallbacks)\n    procedure Activate;virtual;\n  end;\n  TEndingStartMenuButton = object(DATEN.TButtonCallbacks)\n    procedure Activate;virtual;\n  end;\n  TEndingCloseButton = object(DATEN.TButtonCallbacks)\n    procedure Activate;virtual;\n  end;\n  PNode13 = ^TNode13;\n  TNode13 = packed record\n    Data: Pointer;\n    Next: Pointer;\n  end;\n  PChain8_13 = ^TChain8_13;\n  TChain8_13 = packed record\n    Opaque: array[0..7] of Byte;\n    Next: PChain8_13;\n  end;\n  PChain9_13 = ^TChain9_13;\n  TChain9_13 = packed record\n    Opaque: array[0..8] of Byte;\n    Next: PChain9_13;\n  end;\n  PChain364_13 = ^TChain364_13;\n  TChain364_13 = packed record\n    F0: Integer;\n    F2, F3, F4: Byte;\n    F5: array[0..9] of Byte;\n    FF: Byte;\n    F10: array[0..9] of Byte;\n    F1A, F1E: LongInt;\n    Board22: DATEN.TRegionStatistics;\n    BoardEE: DATEN.TRegionStatistics;\n    Board1BA: DATEN.TRegionStatistics;\n    Board286: DATEN.TRegionStatistics;\n    F352, F354, F356: Word;\n    First: PNode13;\n    Second: PNode13;\n    Next: PChain364_13;\n  end;\n  PSlot13 = ^Pointer;\n  TRec0E1A = packed record\n    Pad: array[0..$193] of Byte;\n    F194: TObject;\n    F198: TObject;\n    F19C: TObject;\n    F1A0: TObject;\n  end;\n  PRec0E1A = ^TRec0E1A;\n  TDispatchBlock13 = packed record\n    Dispatch: OPTION.TDispatch;\n    Flag: Byte;\n    BitmapA, BitmapB: Pointer;\n    Text: string;\n    Tail: Word;\n  end;\n  TDispatchSmallBlock13 = packed record\n    Dispatch: OPTION.TDispatch;\n    Text: string;\n    A, B: Word;\n  end;\n  TMovieState13 = packed record\n    Opaque: array[0..$17B] of Byte;\n    Bild: TImage;\n    Panel1: TPanel;\n    Filmplayer: TMediaPlayer;\n    Timer1: TTimer;\n    MusikPlayer: TMediaPlayer;\n    Image1: TImage;\n    Bitmaps: array[0..3] of TBitmap;\n    DispatchItems: array[1..5] of TDispatchBlock13;\n    OtherDispatchItems: array[1..8] of TDispatchSmallBlock13;\n    FlagF8A, Mode, Active, MusicActive: Byte;\n  end;\n  PMovieState13 = ^TMovieState13;',
+    13: 'type\n  TEndingResumeButton = object(DATEN.TButtonCallbacks)\n    procedure Activate;virtual;\n  end;\n  TEndingScoresButton = object(DATEN.TButtonCallbacks)\n    procedure Activate;virtual;\n  end;\n  TEndingReplayButton = object(DATEN.TButtonCallbacks)\n    procedure Activate;virtual;\n  end;\n  TEndingStartMenuButton = object(DATEN.TButtonCallbacks)\n    procedure Activate;virtual;\n  end;\n  TEndingCloseButton = object(DATEN.TButtonCallbacks)\n    procedure Activate;virtual;\n  end;\n  PRegionChildReference = ^TRegionChildReference;\n  TRegionChildReference = packed record\n    Data: Pointer;\n    Next: Pointer;\n  end;\n  PRegionChildLinkView = ^TRegionChildLinkView;\n  TRegionChildLinkView = packed record\n    Opaque: array[0..7] of Byte;\n    Next: PRegionChildLinkView;\n  end;\n  PPlacementLinkView = ^TPlacementLinkView;\n  TPlacementLinkView = packed record\n    Opaque: array[0..8] of Byte;\n    Next: PPlacementLinkView;\n  end;\n  PRegionState = ^TRegionState;\n  TRegionState = packed record\n    F0: Integer;\n    F2, F3, F4: Byte;\n    F5: array[0..9] of Byte;\n    FF: Byte;\n    F10: array[0..9] of Byte;\n    F1A, F1E: LongInt;\n    Board22: DATEN.TRegionStatistics;\n    BoardEE: DATEN.TRegionStatistics;\n    Board1BA: DATEN.TRegionStatistics;\n    Board286: DATEN.TRegionStatistics;\n    F352, F354, F356: Word;\n    First: PRegionChildReference;\n    Second: PRegionChildReference;\n    Next: PRegionState;\n  end;\n  PSlot13 = ^Pointer;\n  TRec0E1A = packed record\n    Pad: array[0..$193] of Byte;\n    F194: TObject;\n    F198: TObject;\n    F19C: TObject;\n    F1A0: TObject;\n  end;\n  PRec0E1A = ^TRec0E1A;\n  TDispatchBlock13 = packed record\n    Dispatch: OPTION.TDispatch;\n    Flag: Byte;\n    BitmapA, BitmapB: Pointer;\n    Text: string;\n    Tail: Word;\n  end;\n  TDispatchSmallBlock13 = packed record\n    Dispatch: OPTION.TDispatch;\n    Text: string;\n    A, B: Word;\n  end;\n  TMovieState13 = packed record\n    Opaque: array[0..$17B] of Byte;\n    Bild: TImage;\n    Panel1: TPanel;\n    Filmplayer: TMediaPlayer;\n    Timer1: TTimer;\n    MusikPlayer: TMediaPlayer;\n    Image1: TImage;\n    Bitmaps: array[0..3] of TBitmap;\n    DispatchItems: array[1..5] of TDispatchBlock13;\n    OtherDispatchItems: array[1..8] of TDispatchSmallBlock13;\n    FlagF8A, Mode, Active, MusicActive: Byte;\n  end;\n  PMovieState13 = ^TMovieState13;',
     14: 'type\n  TFinanceMenuButton = object(DATEN.TButtonCallbacks)\n    procedure Activate;virtual;\n  end;\n  TFinanceValueToggle = object(DATEN.TAlternateToggleCallbacks)\n    procedure Activate;virtual;\n  end;\n  TFinanceImageView = record\n    Filler: array[0..379] of Byte;\n    HeadingImage: Pointer;\n    Image: Pointer;\n    MenuImage: Pointer;\n  end;\n  PFinanceImageView = ^TFinanceImageView;\n  TFinanceItemBounds = packed record\n    Left: Word;\n    Top: Word;\n    Right: Word;\n    Bottom: Word;\n  end;\n  PFinanceItemBoundsTable = ^TFinanceItemBoundsTable;\n  TFinanceItemBoundsTable = array[0..255] of TFinanceItemBounds;\n  TInner0DEA = packed record\n    Pad: array[0..$3FF] of Byte;\n    Str400: String;\n    Str500: String;\n  end;\n  PInner0DEA = ^TInner0DEA;\n  TInner3 = packed record\n    Str0: String;\n  end;\n  PInner3 = ^TInner3;\n  TRec0DEA = packed record\n    Pad: array[0..$188] of Byte;\n    F189: PInner0DEA;\n    F18D: PInner3;\n    PadB: array[0..$500] of Byte;\n    Items: PFinanceItemBoundsTable;\n  end;\n  PRec0DEA = ^TRec0DEA;\n  TRec300 = packed record\n    Pad0: array[0..$17F] of Byte;\n    F180: TImage;\n    Pad1: array[0..3] of Byte;\n    F188: Byte;\n    Pad2: array[0..$7B] of Byte;\n    F205: Byte;\n    Pad3: array[0..$490] of Byte;\n    F697: Byte;\n  end;\n  PRec300 = ^TRec300;\n  TFinanceBackgroundBitmapView = object\n    Pad0: array[1..392] of Byte;\n    Mode: Byte;\n    Pad189: array[1..138] of Byte;\n    Mode0Bitmap, Mode1Bitmap, OtherModeBitmap, MenuBitmap, HeadingBitmap: Graphics.TBitmap;\n    function SelectBitmap(ItemIndex: ShortInt): Graphics.TBitmap;\n  end;\n  TFinanceCompanyNames = array[0..7] of String[20];\n  PFinanceCompanyNames = ^TFinanceCompanyNames;\n  TFinanceTaxNames = array[0..5] of String[20];\n  PFinanceTaxNames = ^TFinanceTaxNames;\n  TFinanceNameBanks = packed record\n    Pad: array[0..$55] of Byte;\n    Companies: PFinanceCompanyNames; Taxes: PFinanceTaxNames; Tail: Word;\n  end;\n  TFinanceTaxModeData = packed record\n    Pad: array[0..$69] of Byte; Current: Byte; Tail: array[0..20] of Byte;\n  end;\n  TFinanceAccountValues = array[$52..$6E] of LongInt;\n  TFinanceCurrentStats = packed record Pad: array[0..$190] of Byte; Values: TFinanceAccountValues; end;\n  PFinanceCurrentStats = ^TFinanceCurrentStats;\n\n  TFinanceHistory = packed record\n    Rows: array[0..119, 1..8] of LongInt;\n    MaxValue, MinValue: LongInt;\n    Count, First: Byte;\n  end;\n  TFinanceHistoryTable = array[2..5] of TFinanceHistory;\n  PFinanceHistoryTable = ^TFinanceHistoryTable;\n  TFinanceModeCycle = array[0..5] of Byte;\n  TFinanceModeByItem = array[9..14] of Byte;\n  TFinanceSelectedItems = array[0..5] of ShortInt;\n  TFinanceModeTables = packed record\n    Prefix: array[0..$31] of Byte;\n    PreviousMode, NextMode: TFinanceModeCycle;\n    ModeByItem: TFinanceModeByItem;\n    SelectedItem: TFinanceSelectedItems;\n  end;\nconst\n  FinanceModeTablesSizeCheck = 1 div Ord(SizeOf(TFinanceModeTables) = $4A);\n\ntype\n  TFinanceWindowStateView = packed record\n    Pad: array[0..$17B] of Byte;\n    Heading, Image, Menu: TImage;\n    ViewMode: Byte; WindowLabels, ShortLabel: Pointer;\n    AccountValues: TFinanceAccountValues;\n    PressedButton: Byte; DragOffset, DragPosition: WinTypes.TPoint; Dragging: Byte;\n    Bitmaps: array[0..14] of Graphics.TBitmap;\n    HistoryGraphs: PFinanceHistoryTable;\n    MenuButton: TFinanceMenuButton;\n    PrimaryCaption, SecondaryCaption, ValueCaption: DATEN.TLabelCallbacks;\n    ItemBounds: PFinanceItemBoundsTable; UnknownStateByte: Byte; ValueToggle: TFinanceValueToggle;\n  end;\n  PFinanceWindowStateView = ^TFinanceWindowStateView;\nconst\n  FinanceWindowStateSizeCheck = 1 div Ord(SizeOf(TFinanceWindowStateView) = $7AF);\n',
     15: "type\n  TConstructionPoint = packed record X,Y:SmallInt;end;",
     16: 'type\n  TMenuScrollBar = object(DATEN.TSliderCallbacks)\n    procedure Activate;virtual;\n  end;\n  TMenuPurchaseButton = object(DATEN.TButtonCallbacks)\n    procedure Activate;virtual;\n  end;\n  TMenuLocateButton = object(DATEN.TButtonCallbacks)\n    procedure Activate;virtual;\n  end;\n  TMenuDecreaseButton = object(DATEN.TButtonCallbacks)\n    procedure Activate;virtual;\n  end;\n  TMenuIncreaseButton = object(DATEN.TButtonCallbacks)\n    procedure Activate;virtual;\n  end;\n  TMenuCloseButton = object(DATEN.TButtonCallbacks)\n    procedure Activate;virtual;\n  end;\n  TMenuButtonState = packed record\n    Left, Top, Height, Width: Integer;\n    Enabled: Byte;\n    VmtOffset: Word;\n    UnknownData0B: array[0..266] of Byte;\n  end;\n  PMenuButtonState = ^TMenuButtonState;\n  TMenuImageView = packed record\n    Pad: array[0..1] of Byte;\n  end;\n  PMenuImageView = ^TMenuImageView;\n  TMenuScrollState=packed record\n    Pad0:array[0..$23]of Byte;\n    Minimum:LongInt;\n    Maximum:LongInt;\n    Value:LongInt;\n    Pad30:array[0..13]of Byte;\n  end;\n  TMenuWindowState = packed record\n    Pad0:array[0..$21]of Byte;\n    Width,Height:Integer;\n    Pad26:array[0..$155]of Byte;\n    Image: PMenuImageView;\n    ScrollUpBitmap: Graphics.TBitmap;\n    ScrollUpPressedBitmap: Graphics.TBitmap;\n    ScrollDownBitmap: Graphics.TBitmap;\n    ScrollDownPressedBitmap: Graphics.TBitmap;\n    DecreaseBitmap: Graphics.TBitmap;\n    DecreasePressedBitmap: Graphics.TBitmap;\n    IncreaseBitmap: Graphics.TBitmap;\n    IncreasePressedBitmap: Graphics.TBitmap;\n    ScrollLeftBitmap: Graphics.TBitmap;\n    ScrollRightBitmap: Graphics.TBitmap;\n    MenuButtonBitmap: Graphics.TBitmap;\n    MenuButtonPressedBitmap: Graphics.TBitmap;\n    CloseBitmap: Graphics.TBitmap;\n    ClosePressedBitmap: Graphics.TBitmap;\n    MenuOffBitmap: Graphics.TBitmap;\n    PurchaseButton, LocateButton, DecreaseButton, IncreaseButton, CloseButton: TMenuButtonState;\n    Dragging: Byte;\n    DragOffset,DragPosition:WinTypes.TPoint;\n    ExpandedHeight: Word;\n    Collapsed: Byte;\n    BackgroundBitmap:Graphics.TBitmap;\n    ScrollBar:TMenuScrollState;\n  end;\n  PMenuWindowState = ^TMenuWindowState;\n  { Call view only: no instance or VMT of this type is constructed. }\n  TMenuControlCalls=object\n    F0,F1,F2,F3,F4,F5,F6,F7,F8:Byte;\n    procedure Activate;virtual;\n    procedure Enable(Control:Pointer);virtual;\n    procedure Disable(Control,Bitmap:Pointer);virtual;\n    procedure Draw(Control:Pointer);virtual;\n    procedure RestoreBackground(Control,Bitmap:Pointer);virtual;\n    function MouseDown(X,Y:Integer;Control:Pointer):Boolean;virtual;\n    function MouseUp(X,Y:Integer;Control:Pointer):Boolean;virtual;\n  end;\n  PMenuControlCalls=^TMenuControlCalls;\n',
@@ -544,7 +544,7 @@ _MEASURED_CALLERS: dict[int, str] = {
     1: "\nvar\n  RowsBoard: TBoard1;\n  ProbeClampB: Byte;\nbegin\n  Proc1_09C8(@RowsBoard);\n\n  ProbeClampB := Proc1_06B6(1, 1);\n  ProbeClampB := Proc1_0776(1, 1, 1);\n  ProbeClampB := Proc1_0863(1, 1);\n",
     7: 'var\n  State7: TInfoBoxState;\n  Obs3329: TObs3329;\n  Obs34FC: TObs3329;\nbegin\n  ReleaseCompassWindowResources(G6620^);\n  State7.SetFlag;\n  CollapseCompass(State7);\n  Proc7_36D5(nil);\n  Proc7_3776(nil);\n  TCompassCollapseButton.Activate(nil);\n  Proc7_3329(0, 0, 0, 0, 0, 0, Obs3329);\n  Proc7_34FC(0, 0, 0, 0, 0, 0, Obs34FC);\n  Proc7_3E24(0, 0, 0, 0, 0, 0, nil);\n  Proc7_3F9B(0, 0, nil, 0, 0);\n  Proc7_3EF5(0, 0, 0, 0, 0, 0, nil);\n  TCompassSouthToggle.Activate(0, 0);\n  TCompassEastToggle.Activate(0, 0);\n  TCompassNorthToggle.Activate(0, 0);\n  TCompassWestToggle.Activate(0, 0);\n',
     8: "\nvar\n  CheckName: string;\n  State8: TObj8;\nbegin\n  CheckName := 'A';\n  if Proc8_0D0F(CheckName) then\n    CheckName := 'B';\n  Proc8_1564(0, 0);\n  Proc8_156B(0, 0);\n  Proc8_310A(nil);\n  Proc8_372C(nil);\n  Proc8_390F(nil);\n  Proc8_3BF4(0, 0, nil);\n  Proc8_3C05(0, 0, 0, 0, 0, nil);\n  Proc8_3C16(0, 0, nil, 0, 0);\n  State8.Probe;\n  Proc8_3748(0, nil);\n",
-    13: "\nvar\n  Slot13: PNode13;\n  Item13: Pointer;\n  Head13: PNode13;\n  Ptr13: PSlot13;\n  Box13E: TRec0E1A;\nbegin\n  Slot13 := nil;\n  Item13 := nil;\n  Proc13_1DA5(Slot13, Item13);\n  Proc13_1E09(Slot13, Item13);\n  Head13 := nil;\n  Ptr13 := @Head13;\n  Proc13_19E2(Ptr13);\n  Proc13_19F5(Ptr13);\n  Proc13_1D05(Slot13, Item13);\n  Proc13_1D55(Slot13, Item13);\n  Proc13_2501(Slot13);\n  Proc13_2549(Slot13);\n  Proc13_2243(Slot13, Item13);\n  Proc13_233C(Slot13, Item13);\n  Proc13_023A(Item13, 1, 0);\n  Proc13_32B5(Item13);\n  Proc13_32DF(Item13);\n  Proc13_199B(0, 0, Item13);\n  Proc13_198A(0, 0, 0, 0, 0, Item13);\n  Proc13_0E1A(Box13E);\n",
+    13: '\nvar\n  Slot13: PRegionChildReference;\n  Item13: Pointer;\n  Head13: PRegionChildReference;\n  Ptr13: PSlot13;\n  Box13E: TRec0E1A;\n  File13: File;\nbegin\n  Slot13 := nil;\n  Item13 := nil;\n  Proc13_1DA5(Slot13, Item13);\n  Proc13_1E09(Slot13, Item13);\n  Head13 := nil;\n  Ptr13 := @Head13;\n  Proc13_19E2(Ptr13);\n  Proc13_19F5(Ptr13);\n  Proc13_1D05(Slot13, Item13);\n  Proc13_1D55(Slot13, Item13);\n  Proc13_2501(Slot13);\n  Proc13_2549(Slot13);\n  Proc13_2243(Slot13, Item13);\n  Proc13_233C(Slot13, Item13);\n  Proc13_023A(Item13, 1, 0);\n  ReadRegionState(File13);\n  WriteRegionState(File13);\n  Proc13_199B(0, 0, Item13);\n  Proc13_198A(0, 0, 0, 0, 0, Item13);\n  Proc13_0E1A(Box13E);\n',
     17: 'var\n  Tick17: Word;\nbegin\n  Tick17 := 0;\n  Proc17_571E(0);\n  Proc17_5E73(0);\n  Proc17_5841(0);\n  Proc17_0025(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);\n  Proc17_3727;\n  Proc17_385D;\n  Proc17_7EE3;\n  Proc17_7F4A;\n  if Proc17_4B93(0, 0) then;\n  Proc17_6BAC(0, 0, 0);\n  if Proc17_4C27(0, 0) = 0 then;\n  if Proc17_4AE2(0, 0, 0, 0) then;\n  UpdateActorMotionForTerrain(0, 0, 0);\n  Proc17_7FB1;\n  if Proc17_2C3B(0, 0) then;\n  if Proc17_2D2A(0, 0) then;\n',
     21: '\nvar\n  ClampRec: TBuildCoordinate;\nbegin\n  ClampRec.X := 0;\n  ClampRec.Y := 0;\n  if TryOffsetBuildCoordinate(@ClampRec, 1, 0) then\n    ClampRec.X := 1;\n  if Proc21_0CB6(1, 1, 0, 0, 0) then\n    ClampRec.Y := 1;\n  Proc21_2D5A(1);\n',
     24: 'var\n  HitRect24: TControlBoundsView;\n  PredRec409: TListSelectionView;\n  CallerRecord: TControlProbeLayout;\nbegin\n  if Past1(@CallerRecord) then CallerRecord.Flag := 0;\n  if HitTest(@CallerRecord, 1, 2) then CallerRecord.Flag := 0;\n  if SpanAtLeast(@CallerRecord) then CallerRecord.Flag := 0;\n  if HasRoom(@CallerRecord) then CallerRecord.Flag := 0;\n  HitRect24.Valid := 0;\n  if ControlContainsPoint(0, 0, HitRect24) then HitRect24.Valid := 1;\n  if HasValidListSelection(PredRec409) then HitRect24.Valid := 1;\n  GuardedCall(0, 0, CallerRecord);\n  GuardedCallEx(0, 0, CallerRecord);\n  ResetAndCall(0, 0, CallerRecord);\n  InsertTextInputCharacter(0, CallerRecord);\n',
@@ -7795,12 +7795,12 @@ end;""",
         ),
         (
             'procedure Proc9_2A19(FileName: string);',
-            'procedure Proc9_2A19(FileName: string);\n{$I-}\ntype\n  PStateFile9 = ^TState4;\nvar\n  F: file;\n  Header: array[0..255] of Byte;\nbegin\n  Assign(F, FileName);\n  Reset(F, 1);\n  BlockRead(F, Header, 6);\n  STATEIO.Proc0_0C6A(F);\n  SCHLUSS.Proc13_32B5(@F);\n  DATEN.Proc2_0D4C(F);\n  ABRECHNE.Proc1_539F(F);\n  ANIM.Proc17_8A07(F);\n  AUKTION.Proc5_2506(F);\n  BAUFEN.Proc3_34A0(F, BAUFEN.TBuildHit3(MAP.P6516^));\n  AUKTION.Proc5_3E41(Seg(F), Ofs(F));\n  DATEN.Proc2_2FEA(F);\n  BAUEN.ReadBuildState(F);\n  DARSTELL.Proc10_313A(F);\n  HIGHSCOR.Proc8_1564(Seg(F), Ofs(F));\n  DATEN.Proc2_3E8A(F);\n  GELD.ReadFinanceWindowState(F, GELD.PFinanceWindowStateView(MAP.G6F04)^);\n  GFX.ReadGameCalendar(F);\n  BAUFEN.Proc3_3E46(F);\n  BAUFEN.Proc3_38FD(Seg(F), Ofs(F));\n  HAUS.Proc9_25EA(F);\n  BACKGROU.Proc0_3B06(Seg(F), Ofs(F));\n  DATWIN.ReadMainWindowState(F, PStateFile9(MAP.P6532)^);\n  SOUND.Proc20_314C(Seg(F), Ofs(F));\n  SEG15.Proc15_34AD(@F);\n  MENU.Proc16_3C6D(F);\n  DATWIN.Proc4_3F4E(Seg(F), Ofs(F));\n  UEBERMAP.ReadOverviewWindowState(F, UEBERMAP.TOver23(MAP.G723A^));\n  SOUND.Proc20_23C9(F);\n  Close(F);\nend;\n{$I+}',
+            'procedure Proc9_2A19(FileName: string);\n{$I-}\ntype\n  PStateFile9 = ^TState4;\nvar\n  F: file;\n  Header: array[0..255] of Byte;\nbegin\n  Assign(F, FileName);\n  Reset(F, 1);\n  BlockRead(F, Header, 6);\n  STATEIO.Proc0_0C6A(F);\n  SCHLUSS.ReadRegionState(F);\n  DATEN.Proc2_0D4C(F);\n  ABRECHNE.Proc1_539F(F);\n  ANIM.Proc17_8A07(F);\n  AUKTION.Proc5_2506(F);\n  BAUFEN.Proc3_34A0(F, BAUFEN.TBuildHit3(MAP.P6516^));\n  AUKTION.Proc5_3E41(Seg(F), Ofs(F));\n  DATEN.Proc2_2FEA(F);\n  BAUEN.ReadBuildState(F);\n  DARSTELL.Proc10_313A(F);\n  HIGHSCOR.Proc8_1564(Seg(F), Ofs(F));\n  DATEN.Proc2_3E8A(F);\n  GELD.ReadFinanceWindowState(F, GELD.PFinanceWindowStateView(MAP.G6F04)^);\n  GFX.ReadGameCalendar(F);\n  BAUFEN.Proc3_3E46(F);\n  BAUFEN.Proc3_38FD(Seg(F), Ofs(F));\n  HAUS.Proc9_25EA(F);\n  BACKGROU.Proc0_3B06(Seg(F), Ofs(F));\n  DATWIN.ReadMainWindowState(F, PStateFile9(MAP.P6532)^);\n  SOUND.Proc20_314C(Seg(F), Ofs(F));\n  SEG15.Proc15_34AD(@F);\n  MENU.Proc16_3C6D(F);\n  DATWIN.Proc4_3F4E(Seg(F), Ofs(F));\n  UEBERMAP.ReadOverviewWindowState(F, UEBERMAP.TOver23(MAP.G723A^));\n  SOUND.Proc20_23C9(F);\n  Close(F);\nend;\n{$I+}',
             'shape only: 158 instructions, 30 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
         (
             'procedure Proc9_2BAE(FileName: string);',
-            'procedure Proc9_2BAE(FileName: string);\n{$I-}\ntype\n  PStateFile9 = ^TState4;\nvar\n  F: file;\nbegin\n  Assign(F, FileName);\n  Rewrite(F, 1);\n  BlockWrite(F, DataVal.Data0000_004E[0], 6);\n  STATEIO.Proc0_032E(F);\n  SCHLUSS.Proc13_32DF(@F);\n  DATEN.Proc2_0B02(F);\n  ABRECHNE.Proc1_54C0(F);\n  ANIM.Proc17_8950(F);\n  AUKTION.Proc5_25F4(F);\n  BAUFEN.Proc3_3350(F, BAUFEN.TBuildHit3(MAP.P6516^));\n  AUKTION.Proc5_3E3A(Seg(F), Ofs(F));\n  DATEN.Proc2_2FCE(F);\n  BAUEN.WriteBuildState(F);\n  DARSTELL.Proc10_2EAA(F);\n  HIGHSCOR.Proc8_156B(Seg(F), Ofs(F));\n  Close(F);\n  Reset(F, 1);\n  Seek(F, FileSize(F));\n  DATEN.Proc2_3EE7(F);\n  GELD.WriteFinanceWindowState(F, GELD.PFinanceWindowStateView(MAP.G6F04)^);\n  GFX.WriteGameCalendar(F);\n  BAUFEN.Proc3_3DD6(F);\n  BAUFEN.Proc3_38F6(Seg(F), Ofs(F));\n  HAUS.Proc9_2524(F);\n  BACKGROU.Proc0_3AFF(Seg(F), Ofs(F));\n  DATWIN.WriteMainWindowState(F, PStateFile9(MAP.P6532)^);\n  SOUND.Proc20_3145(Seg(F), Ofs(F));\n  SEG15.Proc15_33E5(@F);\n  MENU.Proc16_3C3C(F);\n  DATWIN.Proc4_3F47(Seg(F), Ofs(F));\n  UEBERMAP.WriteOverviewWindowState(F, POver23(MAP.G723A)^);\n  SOUND.Proc20_232F(F);\n  Close(F);\nend;\n{$I+}',
+            'procedure Proc9_2BAE(FileName: string);\n{$I-}\ntype\n  PStateFile9 = ^TState4;\nvar\n  F: file;\nbegin\n  Assign(F, FileName);\n  Rewrite(F, 1);\n  BlockWrite(F, DataVal.Data0000_004E[0], 6);\n  STATEIO.Proc0_032E(F);\n  SCHLUSS.WriteRegionState(F);\n  DATEN.Proc2_0B02(F);\n  ABRECHNE.Proc1_54C0(F);\n  ANIM.Proc17_8950(F);\n  AUKTION.Proc5_25F4(F);\n  BAUFEN.Proc3_3350(F, BAUFEN.TBuildHit3(MAP.P6516^));\n  AUKTION.Proc5_3E3A(Seg(F), Ofs(F));\n  DATEN.Proc2_2FCE(F);\n  BAUEN.WriteBuildState(F);\n  DARSTELL.Proc10_2EAA(F);\n  HIGHSCOR.Proc8_156B(Seg(F), Ofs(F));\n  Close(F);\n  Reset(F, 1);\n  Seek(F, FileSize(F));\n  DATEN.Proc2_3EE7(F);\n  GELD.WriteFinanceWindowState(F, GELD.PFinanceWindowStateView(MAP.G6F04)^);\n  GFX.WriteGameCalendar(F);\n  BAUFEN.Proc3_3DD6(F);\n  BAUFEN.Proc3_38F6(Seg(F), Ofs(F));\n  HAUS.Proc9_2524(F);\n  BACKGROU.Proc0_3AFF(Seg(F), Ofs(F));\n  DATWIN.WriteMainWindowState(F, PStateFile9(MAP.P6532)^);\n  SOUND.Proc20_3145(Seg(F), Ofs(F));\n  SEG15.Proc15_33E5(@F);\n  MENU.Proc16_3C3C(F);\n  DATWIN.Proc4_3F47(Seg(F), Ofs(F));\n  UEBERMAP.WriteOverviewWindowState(F, POver23(MAP.G723A)^);\n  SOUND.Proc20_232F(F);\n  Close(F);\nend;\n{$I+}',
             'shape only: 177 instructions, 34 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
         (
@@ -9964,105 +9964,12 @@ end;""",
         ),
         (
             'procedure Proc13_1A08(A0, A1, A2: Byte);',
-            """procedure Proc13_1A08(A0, A1, A2: Byte);
-type
-  PItem = ^TItem;
-  TItem = packed record
-    F0, F1, F2: Byte;
-    F3, F5: SmallInt;
-    F7: Byte;
-    Next: PItem;
-    FC: LongInt;
-    F10: Word;
-    F12: LongInt;
-    F16: Byte;
-    F17: array[1..5] of GFX.TMapPoint;
-    F2B: Byte;
-  end;
-  TFlags = packed record
-    Opaque: array[0..$12] of Byte;
-    Values: array[0..8] of Byte;
-  end;
-var
-  Head: PItem absolute MAP.W6F10;
-  Flags: TFlags absolute MAP.Pad64F6;
-  Node: PItem;
-  Parent: PChain364_13;
-begin
-  GetMem(Node, $2C);
-  with Node^ do
-  begin
-    F3 := A0;
-    F5 := A1;
-    F7 := $7F;
-    F0 := A2;
-    F12 := GFX.PRecE16(MAP.G736E)^[F0].C;
-    F16 := $50;
-    F2B := 0;
-    F1 := GFX.PTileRec6(MAP.G7372)^[F0].Pad0[8];
-    F10 := 0;
-    FC := 0;
-    F2 := Flags.Values[GFX.FindEligibleRegionTileDistance(F3, F5,
-      GFX.PTileTbl6(MAP.Sel10Board)^[F0].W6 + F3 - 1,
-      GFX.PTileTbl6(MAP.Sel10Board)^[F0].W8 + F5 - 1)];
-    Next := Head;
-  end;
-  Head := Node;
-  Inc(MAP.W6F1A);
-  Parent := FindRegionById(GFX.GetRegionIdAtCell(Head^.F3, Head^.F5));
-  Proc13_1D05(Parent^.First, Head);
-end;""",
+            'procedure Proc13_1A08(A0, A1, A2: Byte);\ntype\n  PItem = ^TItem;\n  TItem = packed record\n    F0, F1, F2: Byte;\n    F3, F5: SmallInt;\n    F7: Byte;\n    Next: PItem;\n    FC: LongInt;\n    F10: Word;\n    F12: LongInt;\n    F16: Byte;\n    F17: array[1..5] of GFX.TMapPoint;\n    F2B: Byte;\n  end;\n  TFlags = packed record\n    Opaque: array[0..$12] of Byte;\n    Values: array[0..8] of Byte;\n  end;\nvar\n  Head: PItem absolute MAP.W6F10;\n  Flags: TFlags absolute MAP.Pad64F6;\n  Node: PItem;\n  Parent: PRegionState;\nbegin\n  GetMem(Node, $2C);\n  with Node^ do\n  begin\n    F3 := A0;\n    F5 := A1;\n    F7 := $7F;\n    F0 := A2;\n    F12 := GFX.PRecE16(MAP.G736E)^[F0].C;\n    F16 := $50;\n    F2B := 0;\n    F1 := GFX.PTileRec6(MAP.G7372)^[F0].Pad0[8];\n    F10 := 0;\n    FC := 0;\n    F2 := Flags.Values[GFX.FindEligibleRegionTileDistance(F3, F5,\n      GFX.PTileTbl6(MAP.Sel10Board)^[F0].W6 + F3 - 1,\n      GFX.PTileTbl6(MAP.Sel10Board)^[F0].W8 + F5 - 1)];\n    Next := Head;\n  end;\n  Head := Node;\n  Inc(MAP.W6F1A);\n  Parent := FindRegionById(GFX.GetRegionIdAtCell(Head^.F3, Head^.F5));\n  Proc13_1D05(Parent^.First, Head);\nend;',
             'candidate: allocate and initialize the packed coordinate node in native order, preserve radius lookup including $FFFF wrap, prepend then attach to its parent',
         ),
         (
             'procedure Proc13_1B3E(A0, A1, A2: Byte);',
-            """procedure Proc13_1B3E(A0, A1, A2: Byte);
-type
-  PItem = ^TItem;
-  TItem = packed record
-    F0, F1, F2: Byte;
-    F3, F5: SmallInt;
-    F7: Byte;
-    Next: PItem;
-    FC, F10: LongInt;
-    F14, F15: Byte;
-    F16: LongInt;
-    F1A: Byte;
-  end;
-  TFlags = packed record
-    Opaque: array[0..$12] of Byte;
-    Values: array[0..8] of Byte;
-  end;
-var
-  Head: PItem absolute MAP.W6F14;
-  Flags: TFlags absolute MAP.Pad64F6;
-  Node: PItem;
-  Parent: PChain364_13;
-begin
-  GetMem(Node, $1B);
-  with Node^ do
-  begin
-    F0 := A2;
-    F3 := A0;
-    F5 := A1;
-    F2 := Flags.Values[GFX.FindEligibleRegionTileDistance(F3, F5,
-      GFX.PTileTbl6(MAP.Sel10Board)^[F0].W6 + F3 - 1,
-      GFX.PTileTbl6(MAP.Sel10Board)^[F0].W8 + F5 - 1)];
-    F7 := $7F;
-    Next := Head;
-    F1 := GFX.PTileRec6(MAP.G7372)^[F0].Pad0[8];
-    FC := 0;
-    F10 := 0;
-    F14 := 0;
-    F15 := 0;
-    F16 := GFX.PRecE16(MAP.G736E)^[F0].C;
-    F1A := 0;
-  end;
-  Head := Node;
-  Inc(MAP.W6F1C);
-  Parent := FindRegionById(GFX.GetRegionIdAtCell(Head^.F3, Head^.F5));
-  Proc13_1D55(Parent^.Second, Head);
-end;""",
+            'procedure Proc13_1B3E(A0, A1, A2: Byte);\ntype\n  PItem = ^TItem;\n  TItem = packed record\n    F0, F1, F2: Byte;\n    F3, F5: SmallInt;\n    F7: Byte;\n    Next: PItem;\n    FC, F10: LongInt;\n    F14, F15: Byte;\n    F16: LongInt;\n    F1A: Byte;\n  end;\n  TFlags = packed record\n    Opaque: array[0..$12] of Byte;\n    Values: array[0..8] of Byte;\n  end;\nvar\n  Head: PItem absolute MAP.W6F14;\n  Flags: TFlags absolute MAP.Pad64F6;\n  Node: PItem;\n  Parent: PRegionState;\nbegin\n  GetMem(Node, $1B);\n  with Node^ do\n  begin\n    F0 := A2;\n    F3 := A0;\n    F5 := A1;\n    F2 := Flags.Values[GFX.FindEligibleRegionTileDistance(F3, F5,\n      GFX.PTileTbl6(MAP.Sel10Board)^[F0].W6 + F3 - 1,\n      GFX.PTileTbl6(MAP.Sel10Board)^[F0].W8 + F5 - 1)];\n    F7 := $7F;\n    Next := Head;\n    F1 := GFX.PTileRec6(MAP.G7372)^[F0].Pad0[8];\n    FC := 0;\n    F10 := 0;\n    F14 := 0;\n    F15 := 0;\n    F16 := GFX.PRecE16(MAP.G736E)^[F0].C;\n    F1A := 0;\n  end;\n  Head := Node;\n  Inc(MAP.W6F1C);\n  Parent := FindRegionById(GFX.GetRegionIdAtCell(Head^.F3, Head^.F5));\n  Proc13_1D55(Parent^.Second, Head);\nend;',
             'candidate: allocate and initialize the packed coordinate node in native order, preserve radius lookup including $FFFF wrap, prepend then attach to its parent',
         ),
         (
@@ -10106,35 +10013,13 @@ end;""",
             'candidate: allocate a packed 13-byte placement, preserve the uninitialized leading byte, select mode-dependent Word field, prepend and increment count',
         ),
         (
-            'procedure Proc13_1D05(var Head: PNode13; Item: Pointer);',
-            """procedure Proc13_1D05(var Head: PNode13; Item: Pointer);
-var
-  Node: PNode13;
-begin
-  GetMem(Node, 8);
-  with Node^ do
-  begin
-    Data := Item;
-    Next := Head;
-  end;
-  Head := Node;
-end;""",
+            'procedure Proc13_1D05(var Head: PRegionChildReference; Item: Pointer);',
+            'procedure Proc13_1D05(var Head: PRegionChildReference; Item: Pointer);\nvar\n  Node: PRegionChildReference;\nbegin\n  GetMem(Node, 8);\n  with Node^ do\n  begin\n    Data := Item;\n    Next := Head;\n  end;\n  Head := Node;\nend;',
             'candidate: prepend an eight-byte node using verified System.GetMem; preserve the native hidden with receiver and data/head ordering',
         ),
         (
-            'procedure Proc13_1D55(var Head: PNode13; Item: Pointer);',
-            """procedure Proc13_1D55(var Head: PNode13; Item: Pointer);
-var
-  Node: PNode13;
-begin
-  GetMem(Node, 8);
-  with Node^ do
-  begin
-    Data := Item;
-    Next := Head;
-  end;
-  Head := Node;
-end;""",
+            'procedure Proc13_1D55(var Head: PRegionChildReference; Item: Pointer);',
+            'procedure Proc13_1D55(var Head: PRegionChildReference; Item: Pointer);\nvar\n  Node: PRegionChildReference;\nbegin\n  GetMem(Node, 8);\n  with Node^ do\n  begin\n    Data := Item;\n    Next := Head;\n  end;\n  Head := Node;\nend;',
             'candidate: prepend an eight-byte node using verified System.GetMem; preserve the native hidden with receiver and data/head ordering',
         ),
 
@@ -10142,277 +10027,38 @@ end;""",
 
 
         (
-            'procedure Proc13_1DA5(var Head: PNode13; Item: Pointer);',
-            """procedure Proc13_1DA5(var Head: PNode13; Item: Pointer);
-var
-  Current: PNode13;
-begin
-  if Head = nil then
-    Head := Item
-  else
-  begin
-    Current := Head;
-    while Current^.Next <> nil do
-      Current := Current^.Next;
-    Current^.Next := Item;
-  end;
-end;""",
+            'procedure Proc13_1DA5(var Head: PRegionChildReference; Item: Pointer);',
+            'procedure Proc13_1DA5(var Head: PRegionChildReference; Item: Pointer);\nvar\n  Current: PRegionChildReference;\nbegin\n  if Head = nil then\n    Head := Item\n  else\n  begin\n    Current := Head;\n    while Current^.Next <> nil do\n      Current := Current^.Next;\n    Current^.Next := Item;\n  end;\nend;',
             'hand-written: intrusive far-pointer list append: empty slot takes the item, otherwise walk to the last node (Next at +4) and store; round 558',
         ),
         (
-            'procedure Proc13_1E09(var Head: PNode13; Item: Pointer);',
-            """procedure Proc13_1E09(var Head: PNode13; Item: Pointer);
-var
-  Current: PNode13;
-begin
-  if Head = nil then
-    Head := Item
-  else
-  begin
-    Current := Head;
-    while Current^.Next <> nil do
-      Current := Current^.Next;
-    Current^.Next := Item;
-  end;
-end;""",
+            'procedure Proc13_1E09(var Head: PRegionChildReference; Item: Pointer);',
+            'procedure Proc13_1E09(var Head: PRegionChildReference; Item: Pointer);\nvar\n  Current: PRegionChildReference;\nbegin\n  if Head = nil then\n    Head := Item\n  else\n  begin\n    Current := Head;\n    while Current^.Next <> nil do\n      Current := Current^.Next;\n    Current^.Next := Item;\n  end;\nend;',
             'hand-written: identical twin of Proc13_1DA5 -- the original compiles both to the same 32 instructions at 0x1da5 and 0x1e09; round 561',
         ),
         (
             'procedure Proc13_1E6D(A0, A1: Byte);',
-            """procedure Proc13_1E6D(A0, A1: Byte);
-type
-  PItem = ^TItem;
-  TItem = packed record
-    Opaque: array[0..2] of Byte;
-    X, Y: Word;
-    F7: Byte;
-    Next: PItem;
-  end;
-var
-  Head: PItem absolute MAP.W6F10;
-  Current, Prev: PItem;
-  Found: Boolean;
-  Parent: PChain364_13;
-begin
-  if Head = nil then Exit;
-  Current := Head;
-  Prev := Head;
-  Found := False;
-  if (A0 = Head^.X) and (A1 = Head^.Y) then
-  begin
-    Parent := FindRegionById(GFX.GetRegionIdAtCell(Head^.X, Head^.Y));
-    Proc13_2243(Parent^.First, Head);
-    Head := Head^.Next;
-    FreeMem(Current, $2C);
-    Found := True;
-    Dec(MAP.W6F1A);
-  end
-  else
-  begin
-    Current := Head^.Next;
-    while (Current <> nil) and not Found do
-    begin
-      if (A0 = Current^.X) and (A1 = Current^.Y) then
-        Found := True
-      else
-      begin
-        Prev := Current;
-        Current := Current^.Next;
-      end;
-    end;
-    if Found then
-    begin
-      Parent := FindRegionById(GFX.GetRegionIdAtCell(Current^.X, Current^.Y));
-      Proc13_2243(Parent^.First, Current);
-      Prev^.Next := Current^.Next;
-      FreeMem(Current, $2C);
-      Dec(MAP.W6F1A);
-    end;
-  end;
-end;""",
+            'procedure Proc13_1E6D(A0, A1: Byte);\ntype\n  PItem = ^TItem;\n  TItem = packed record\n    Opaque: array[0..2] of Byte;\n    X, Y: Word;\n    F7: Byte;\n    Next: PItem;\n  end;\nvar\n  Head: PItem absolute MAP.W6F10;\n  Current, Prev: PItem;\n  Found: Boolean;\n  Parent: PRegionState;\nbegin\n  if Head = nil then Exit;\n  Current := Head;\n  Prev := Head;\n  Found := False;\n  if (A0 = Head^.X) and (A1 = Head^.Y) then\n  begin\n    Parent := FindRegionById(GFX.GetRegionIdAtCell(Head^.X, Head^.Y));\n    Proc13_2243(Parent^.First, Head);\n    Head := Head^.Next;\n    FreeMem(Current, $2C);\n    Found := True;\n    Dec(MAP.W6F1A);\n  end\n  else\n  begin\n    Current := Head^.Next;\n    while (Current <> nil) and not Found do\n    begin\n      if (A0 = Current^.X) and (A1 = Current^.Y) then\n        Found := True\n      else\n      begin\n        Prev := Current;\n        Current := Current^.Next;\n      end;\n    end;\n    if Found then\n    begin\n      Parent := FindRegionById(GFX.GetRegionIdAtCell(Current^.X, Current^.Y));\n      Proc13_2243(Parent^.First, Current);\n      Prev^.Next := Current^.Next;\n      FreeMem(Current, $2C);\n      Dec(MAP.W6F1A);\n    end;\n  end;\nend;',
             'candidate: unlink by two Byte coordinates, remove the parent backreference, free the native allocation and decrement count exactly once',
         ),
         (
             'procedure Proc13_1FE0(A0, A1: Byte);',
-            """procedure Proc13_1FE0(A0, A1: Byte);
-type
-  PItem = ^TItem;
-  TItem = packed record
-    Opaque: array[0..2] of Byte;
-    X, Y: Word;
-    F7: Byte;
-    Next: PItem;
-  end;
-var
-  Head: PItem absolute MAP.W6F14;
-  Current, Prev: PItem;
-  Found: Boolean;
-  Parent: PChain364_13;
-begin
-  if Head = nil then Exit;
-  Current := Head;
-  Prev := Head;
-  Found := False;
-  if (A0 = Head^.X) and (A1 = Head^.Y) then
-  begin
-    Parent := FindRegionById(GFX.GetRegionIdAtCell(Head^.X, Head^.Y));
-    Proc13_233C(Parent^.Second, Head);
-    Head := Head^.Next;
-    FreeMem(Current, $1B);
-    Found := True;
-    Dec(MAP.W6F1C);
-  end
-  else
-  begin
-    Current := Head^.Next;
-    while (Current <> nil) and not Found do
-    begin
-      if (A0 = Current^.X) and (A1 = Current^.Y) then
-        Found := True
-      else
-      begin
-        Prev := Current;
-        Current := Current^.Next;
-      end;
-    end;
-    if Found then
-    begin
-      Parent := FindRegionById(GFX.GetRegionIdAtCell(Current^.X, Current^.Y));
-      Proc13_233C(Parent^.Second, Current);
-      Prev^.Next := Current^.Next;
-      FreeMem(Current, $1B);
-      Dec(MAP.W6F1C);
-    end;
-  end;
-end;""",
+            'procedure Proc13_1FE0(A0, A1: Byte);\ntype\n  PItem = ^TItem;\n  TItem = packed record\n    Opaque: array[0..2] of Byte;\n    X, Y: Word;\n    F7: Byte;\n    Next: PItem;\n  end;\nvar\n  Head: PItem absolute MAP.W6F14;\n  Current, Prev: PItem;\n  Found: Boolean;\n  Parent: PRegionState;\nbegin\n  if Head = nil then Exit;\n  Current := Head;\n  Prev := Head;\n  Found := False;\n  if (A0 = Head^.X) and (A1 = Head^.Y) then\n  begin\n    Parent := FindRegionById(GFX.GetRegionIdAtCell(Head^.X, Head^.Y));\n    Proc13_233C(Parent^.Second, Head);\n    Head := Head^.Next;\n    FreeMem(Current, $1B);\n    Found := True;\n    Dec(MAP.W6F1C);\n  end\n  else\n  begin\n    Current := Head^.Next;\n    while (Current <> nil) and not Found do\n    begin\n      if (A0 = Current^.X) and (A1 = Current^.Y) then\n        Found := True\n      else\n      begin\n        Prev := Current;\n        Current := Current^.Next;\n      end;\n    end;\n    if Found then\n    begin\n      Parent := FindRegionById(GFX.GetRegionIdAtCell(Current^.X, Current^.Y));\n      Proc13_233C(Parent^.Second, Current);\n      Prev^.Next := Current^.Next;\n      FreeMem(Current, $1B);\n      Dec(MAP.W6F1C);\n    end;\n  end;\nend;',
             'candidate: unlink by two Byte coordinates, remove the parent backreference, free the native allocation and decrement count exactly once',
         ),
         (
             'procedure Proc13_2153(P: Pointer);',
-            """procedure Proc13_2153(P: Pointer);
-var
-  Head: PChain9_13 absolute MAP.W6F08;
-  Current, Prev: PChain9_13;
-  Found: Boolean;
-begin
-  if Head <> nil then
-  begin
-    Current := Head;
-    Prev := Head;
-    Found := False;
-    if Head = PChain9_13(P) then
-    begin
-      Head := Head^.Next;
-      FreeMem(Current, $0D);
-      Found := True;
-      Dec(MAP.W6F18);
-    end
-    else
-    begin
-      Current := Head^.Next;
-      while (Current <> nil) and not Found do
-      begin
-        if Current = PChain9_13(P) then
-          Found := True
-        else
-        begin
-          Prev := Current;
-          Current := Current^.Next;
-        end;
-      end;
-      if Found then
-      begin
-        Prev^.Next := Current^.Next;
-        FreeMem(Current, $0D);
-        Dec(MAP.W6F18);
-      end;
-    end;
-  end;
-end;""",
+            'procedure Proc13_2153(P: Pointer);\nvar\n  Head: PPlacementLinkView absolute MAP.W6F08;\n  Current, Prev: PPlacementLinkView;\n  Found: Boolean;\nbegin\n  if Head <> nil then\n  begin\n    Current := Head;\n    Prev := Head;\n    Found := False;\n    if Head = PPlacementLinkView(P) then\n    begin\n      Head := Head^.Next;\n      FreeMem(Current, $0D);\n      Found := True;\n      Dec(MAP.W6F18);\n    end\n    else\n    begin\n      Current := Head^.Next;\n      while (Current <> nil) and not Found do\n      begin\n        if Current = PPlacementLinkView(P) then\n          Found := True\n        else\n        begin\n          Prev := Current;\n          Current := Current^.Next;\n        end;\n      end;\n      if Found then\n      begin\n        Prev^.Next := Current^.Next;\n        FreeMem(Current, $0D);\n        Dec(MAP.W6F18);\n      end;\n    end;\n  end;\nend;',
             'candidate: unlink the matching packed placement, preserving native head/non-head branches and Byte found slot, free 13 bytes and decrement count once',
         ),
         (
-            'procedure Proc13_2243(var Head: PNode13; Key: Pointer);',
-            """procedure Proc13_2243(var Head: PNode13; Key: Pointer);
-var
-  Node: PNode13;
-  Prev: PNode13;
-  Found: Boolean;
-begin
-  if Head <> nil then
-  begin
-    Node := Head;
-    Prev := Head;
-    Found := False;
-    if Head^.Data = Key then
-    begin
-      Head := Head^.Next;
-      FreeMem(Node, 8);
-      Found := True;
-    end
-    else
-    begin
-      Node := Head^.Next;
-      while (Node <> nil) and not Found do
-      begin
-        if Node^.Data = Key then
-          Found := True
-        else
-        begin
-          Prev := Node;
-          Node := Node^.Next;
-        end;
-      end;
-      if Found then
-      begin
-        Prev^.Next := Node^.Next;
-        FreeMem(Node, 8);
-      end;
-    end;
-  end;
-end;""",
+            'procedure Proc13_2243(var Head: PRegionChildReference; Key: Pointer);',
+            'procedure Proc13_2243(var Head: PRegionChildReference; Key: Pointer);\nvar\n  Node: PRegionChildReference;\n  Prev: PRegionChildReference;\n  Found: Boolean;\nbegin\n  if Head <> nil then\n  begin\n    Node := Head;\n    Prev := Head;\n    Found := False;\n    if Head^.Data = Key then\n    begin\n      Head := Head^.Next;\n      FreeMem(Node, 8);\n      Found := True;\n    end\n    else\n    begin\n      Node := Head^.Next;\n      while (Node <> nil) and not Found do\n      begin\n        if Node^.Data = Key then\n          Found := True\n        else\n        begin\n          Prev := Node;\n          Node := Node^.Next;\n        end;\n      end;\n      if Found then\n      begin\n        Prev^.Next := Node^.Next;\n        FreeMem(Node, 8);\n      end;\n    end;\n  end;\nend;',
             'candidate: remove the nested node by its Data key using verified System.FreeMem at both native call sites; preserve head and non-head branch structure',
         ),
         (
-            'procedure Proc13_233C(var Head: PNode13; Key: Pointer);',
-            """procedure Proc13_233C(var Head: PNode13; Key: Pointer);
-var
-  Node: PNode13;
-  Prev: PNode13;
-  Found: Boolean;
-begin
-  if Head <> nil then
-  begin
-    Node := Head;
-    Prev := Head;
-    Found := False;
-    if Head^.Data = Key then
-    begin
-      Head := Head^.Next;
-      FreeMem(Node, 8);
-      Found := True;
-    end
-    else
-    begin
-      Node := Head^.Next;
-      while (Node <> nil) and not Found do
-      begin
-        if Node^.Data = Key then
-          Found := True
-        else
-        begin
-          Prev := Node;
-          Node := Node^.Next;
-        end;
-      end;
-      if Found then
-      begin
-        Prev^.Next := Node^.Next;
-        FreeMem(Node, 8);
-      end;
-    end;
-  end;
-end;""",
+            'procedure Proc13_233C(var Head: PRegionChildReference; Key: Pointer);',
+            'procedure Proc13_233C(var Head: PRegionChildReference; Key: Pointer);\nvar\n  Node: PRegionChildReference;\n  Prev: PRegionChildReference;\n  Found: Boolean;\nbegin\n  if Head <> nil then\n  begin\n    Node := Head;\n    Prev := Head;\n    Found := False;\n    if Head^.Data = Key then\n    begin\n      Head := Head^.Next;\n      FreeMem(Node, 8);\n      Found := True;\n    end\n    else\n    begin\n      Node := Head^.Next;\n      while (Node <> nil) and not Found do\n      begin\n        if Node^.Data = Key then\n          Found := True\n        else\n        begin\n          Prev := Node;\n          Node := Node^.Next;\n        end;\n      end;\n      if Found then\n      begin\n        Prev^.Next := Node^.Next;\n        FreeMem(Node, 8);\n      end;\n    end;\n  end;\nend;',
             'candidate: remove the nested node by its Data key using verified System.FreeMem at both native call sites; preserve head and non-head branch structure',
         ),
 
@@ -10425,83 +10071,27 @@ end;""",
 
         (
             'procedure Proc13_2435;',
-            """procedure Proc13_2435;
-var
-  Head: PChain8_13 absolute MAP.W6F10;
-  Next: PChain8_13;
-begin
-  while Head <> nil do
-  begin
-    Next := Head^.Next;
-    FreeMem(Head, $2C);
-    Head := Next;
-  end;
-  MAP.W6F1A := 0;
-end;""",
+            'procedure Proc13_2435;\nvar\n  Head: PRegionChildLinkView absolute MAP.W6F10;\n  Next: PRegionChildLinkView;\nbegin\n  while Head <> nil do\n  begin\n    Next := Head^.Next;\n    FreeMem(Head, $2C);\n    Head := Next;\n  end;\n  MAP.W6F1A := 0;\nend;',
             'candidate: walks Next at +8, frees $2C-byte nodes through System.FreeMem (native 33:$019C), clears MAP.W6F1A',
         ),
         (
             'procedure Proc13_2479;',
-            """procedure Proc13_2479;
-var
-  Head: PChain8_13 absolute MAP.W6F14;
-  Next: PChain8_13;
-begin
-  while Head <> nil do
-  begin
-    Next := Head^.Next;
-    FreeMem(Head, $1B);
-    Head := Next;
-  end;
-  MAP.W6F1C := 0;
-end;""",
+            'procedure Proc13_2479;\nvar\n  Head: PRegionChildLinkView absolute MAP.W6F14;\n  Next: PRegionChildLinkView;\nbegin\n  while Head <> nil do\n  begin\n    Next := Head^.Next;\n    FreeMem(Head, $1B);\n    Head := Next;\n  end;\n  MAP.W6F1C := 0;\nend;',
             'candidate: walks Next at +8, frees $1B-byte nodes through System.FreeMem (native 33:$019C), clears MAP.W6F1C',
         ),
         (
             'procedure Proc13_24BD;',
-            """procedure Proc13_24BD;
-var
-  Head: PChain9_13 absolute MAP.W6F08;
-  Next: PChain9_13;
-begin
-  while Head <> nil do
-  begin
-    Next := Head^.Next;
-    FreeMem(Head, $0D);
-    Head := Next;
-  end;
-  MAP.W6F18 := 0;
-end;""",
+            'procedure Proc13_24BD;\nvar\n  Head: PPlacementLinkView absolute MAP.W6F08;\n  Next: PPlacementLinkView;\nbegin\n  while Head <> nil do\n  begin\n    Next := Head^.Next;\n    FreeMem(Head, $0D);\n    Head := Next;\n  end;\n  MAP.W6F18 := 0;\nend;',
             'candidate: walks packed Next at +9, frees $0D-byte nodes through System.FreeMem (native 33:$019C), clears MAP.W6F18',
         ),
         (
-            'procedure Proc13_2501(var Head: PNode13);',
-            """procedure Proc13_2501(var Head: PNode13);
-var
-  Next: PNode13;
-begin
-  while Head <> nil do
-  begin
-    Next := Head^.Next;
-    FreeMem(Head, 8);
-    Head := Next;
-  end;
-end;""",
+            'procedure Proc13_2501(var Head: PRegionChildReference);',
+            'procedure Proc13_2501(var Head: PRegionChildReference);\nvar\n  Next: PRegionChildReference;\nbegin\n  while Head <> nil do\n  begin\n    Next := Head^.Next;\n    FreeMem(Head, 8);\n    Head := Next;\n  end;\nend;',
             'hand-written: the 72-byte teardown (23 instructions, enter 4, retf 4, round-453 read closed round 770): a while loop over the var head at [bp+6], the node tested with or over +0/+2, Next taken from +4/+6 into the enter-4 slot, the verified System.FreeMem(Head, 8) call pushes head-hi, head-lo, 8, then the head written back from that slot; the test reloads [bp+6] first so the loop jmp lands on the reload',
         ),
         (
-            'procedure Proc13_2549(var Head: PNode13);',
-            """procedure Proc13_2549(var Head: PNode13);
-var
-  Next: PNode13;
-begin
-  while Head <> nil do
-  begin
-    Next := Head^.Next;
-    FreeMem(Head, 8);
-    Head := Next;
-  end;
-end;""",
+            'procedure Proc13_2549(var Head: PRegionChildReference);',
+            'procedure Proc13_2549(var Head: PRegionChildReference);\nvar\n  Next: PRegionChildReference;\nbegin\n  while Head <> nil do\n  begin\n    Next := Head^.Next;\n    FreeMem(Head, 8);\n    Head := Next;\n  end;\nend;',
             'hand-written: the identical twin of Proc13_2501 -- same 23 instructions and the same node size 8, only the free call site segment word differs (0x26a6 against 0x2579)',
         ),
 
@@ -10509,373 +10099,94 @@ end;""",
 
 
         (
-            'function FindRegionById(RegionId: Word): PChain364_13;',
-            'function FindRegionById(RegionId: Word): PChain364_13;\nvar\n  Head: PChain364_13 absolute MAP.W6F0C;\n  Current: PChain364_13;\n  Found: Boolean;\nbegin\n  Found := False;\n  Current := Head;\n  while (not Found) and (Current <> nil) do\n  begin\n    if LongInt(Current^.F0) = LongInt(RegionId) then\n      Found := True\n    else\n      Current := Current^.Next;\n  end;\n  FindRegionById := Current;\nend;',
+            'function FindRegionById(RegionId: Word): PRegionState;',
+            'function FindRegionById(RegionId: Word): PRegionState;\nvar\n  Head: PRegionState absolute MAP.W6F0C;\n  Current: PRegionState;\n  Found: Boolean;\nbegin\n  Found := False;\n  Current := Head;\n  while (not Found) and (Current <> nil) do\n  begin\n    if LongInt(Current^.F0) = LongInt(RegionId) then\n      Found := True\n    else\n      Current := Current^.Next;\n  end;\n  FindRegionById := Current;\nend;',
             'candidate: searches the $364-byte node chain; field zero is signed Integer, Word key zero-extends before the 32-bit comparison; returns the matching pointer or nil',
         ),
         (
             'procedure Proc13_25FD;',
-            """procedure Proc13_25FD;
-var
-  Y, X: Byte;
-  Code: Word;
-  Node: PChain364_13;
-begin
-  for X := 0 to 250 do
-    for Y := 0 to 250 do
-    begin
-      Code := GFX.GetRegionIdAtCell(Y, X);
-      if (Code > 0) and (MAP.Map0^[Y, X] > 0) then
-      begin
-        Node := FindRegionById(Code);
-        Inc(Node^.F352);
-        if MAP.MapTileMid^[Y, X] = $0C then
-          Inc(Node^.F354);
-      end;
-    end;
-end;""",
+            'procedure Proc13_25FD;\nvar\n  Y, X: Byte;\n  Code: Word;\n  Node: PRegionState;\nbegin\n  for X := 0 to 250 do\n    for Y := 0 to 250 do\n    begin\n      Code := GFX.GetRegionIdAtCell(Y, X);\n      if (Code > 0) and (MAP.Map0^[Y, X] > 0) then\n      begin\n        Node := FindRegionById(Code);\n        Inc(Node^.F352);\n        if MAP.MapTileMid^[Y, X] = $0C then\n          Inc(Node^.F354);\n      end;\n    end;\nend;',
             'candidate: scan all 251-square tiles, count nonzero map cells by parent code and subtype $0C through verified Map0/MapTileMid slots, near',
         ),
         (
             'function Proc13_2698: Word;',
-            'function Proc13_2698: Word;\nvar\n  Head: PChain364_13 absolute MAP.W6F0C;\n  I: Word;\n  Node: PChain364_13;\nbegin\n  Inc(MAP.W552C);\n  GetMem(Node, $364);\n  Node^.Next := Head;\n  Head := Node;\n  with Head^ do\n  begin\n    F0 := MAP.W552C;\n    F2 := 0;\n    F1A := 0;\n    F1E := 0;\n    DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@BoardEE));\n    DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@Board22));\n    DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@Board1BA));\n    DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@Board286));\n    F356 := 0;\n    F354 := 0;\n    F352 := 1;\n    Proc13_19E2(PSlot13(@First));\n    Proc13_19F5(PSlot13(@Second));\n    F3 := $32;\n    F4 := $32;\n    FF := $32;\n    for I := 0 to 9 do\n    begin\n      F5[I] := $32;\n      F10[I] := $32;\n    end;\n  end;\n  Proc13_2698 := MAP.W552C;\nend;',
+            'function Proc13_2698: Word;\nvar\n  Head: PRegionState absolute MAP.W6F0C;\n  I: Word;\n  Node: PRegionState;\nbegin\n  Inc(MAP.W552C);\n  GetMem(Node, $364);\n  Node^.Next := Head;\n  Head := Node;\n  with Head^ do\n  begin\n    F0 := MAP.W552C;\n    F2 := 0;\n    F1A := 0;\n    F1E := 0;\n    DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@BoardEE));\n    DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@Board22));\n    DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@Board1BA));\n    DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@Board286));\n    F356 := 0;\n    F354 := 0;\n    F352 := 1;\n    Proc13_19E2(PSlot13(@First));\n    Proc13_19F5(PSlot13(@Second));\n    F3 := $32;\n    F4 := $32;\n    FF := $32;\n    for I := 0 to 9 do\n    begin\n      F5[I] := $32;\n      F10[I] := $32;\n    end;\n  end;\n  Proc13_2698 := MAP.W552C;\nend;',
             'candidate: increments W552C, prepends a $364-byte node, initializes four $CC-byte boards and both nested heads; preserves the Word result and with-frame slots',
         ),
         (
             'function MergeRegions(TargetId, SourceId: Word): Word;',
-            'function MergeRegions(TargetId, SourceId: Word): Word;\nvar HalfX,MapY:Byte;SourceRegion,TargetRegion:PChain364_13;Index:Word;\nbegin\n if TargetId=0 then MergeRegions:=SourceId\n else if (SourceId=0) or (SourceId=TargetId) then MergeRegions:=TargetId\n else\n begin\n  SourceRegion:=FindRegionById(SourceId);TargetRegion:=FindRegionById(TargetId);\n  with TargetRegion^ do\n  begin\n   F2:=F2+SourceRegion^.F2;\n   F1A:=F1A+SourceRegion^.F1A;F1E:=F1E+SourceRegion^.F1E;\n   BoardEE:=DATEN.AddRegionStatistics(BoardEE,SourceRegion^.BoardEE);\n   Board22:=DATEN.AddRegionStatistics(Board22,SourceRegion^.Board22);\n   Board1BA:=DATEN.AddRegionStatistics(Board1BA,SourceRegion^.Board1BA);\n   Board286:=DATEN.AddRegionStatistics(Board286,SourceRegion^.Board286);\n   F356:=F356+SourceRegion^.F356;F354:=F354+SourceRegion^.F354;F352:=F352+SourceRegion^.F352;\n   Proc13_1DA5(First,SourceRegion^.First);\n   Proc13_1E09(Second,SourceRegion^.Second);\n   F3:=$32;F4:=$32;FF:=$32;\n   for Index:=0 to 9 do begin F5[Index]:=$32;F10[Index]:=$32;end;\n  end;\n  for HalfX:=0 to 125 do for MapY:=0 to 250 do\n   if MAP.HalfMap^[HalfX,MapY]=SourceId then MAP.HalfMap^[HalfX,MapY]:=TargetId;\n  Proc13_2A2B(SourceId);MergeRegions:=TargetRegion^.F0;\n end;\nend;',
+            'function MergeRegions(TargetId, SourceId: Word): Word;\nvar HalfX,MapY:Byte;SourceRegion,TargetRegion:PRegionState;Index:Word;\nbegin\n if TargetId=0 then MergeRegions:=SourceId\n else if (SourceId=0) or (SourceId=TargetId) then MergeRegions:=TargetId\n else\n begin\n  SourceRegion:=FindRegionById(SourceId);TargetRegion:=FindRegionById(TargetId);\n  with TargetRegion^ do\n  begin\n   F2:=F2+SourceRegion^.F2;\n   F1A:=F1A+SourceRegion^.F1A;F1E:=F1E+SourceRegion^.F1E;\n   BoardEE:=DATEN.AddRegionStatistics(BoardEE,SourceRegion^.BoardEE);\n   Board22:=DATEN.AddRegionStatistics(Board22,SourceRegion^.Board22);\n   Board1BA:=DATEN.AddRegionStatistics(Board1BA,SourceRegion^.Board1BA);\n   Board286:=DATEN.AddRegionStatistics(Board286,SourceRegion^.Board286);\n   F356:=F356+SourceRegion^.F356;F354:=F354+SourceRegion^.F354;F352:=F352+SourceRegion^.F352;\n   Proc13_1DA5(First,SourceRegion^.First);\n   Proc13_1E09(Second,SourceRegion^.Second);\n   F3:=$32;F4:=$32;FF:=$32;\n   for Index:=0 to 9 do begin F5[Index]:=$32;F10[Index]:=$32;end;\n  end;\n  for HalfX:=0 to 125 do for MapY:=0 to 250 do\n   if MAP.HalfMap^[HalfX,MapY]=SourceId then MAP.HalfMap^[HalfX,MapY]:=TargetId;\n  Proc13_2A2B(SourceId);MergeRegions:=TargetRegion^.F0;\n end;\nend;',
             'Native region merge: 646 bytes and 214 instructions, frame 222 and far retf 4; direct statistics sums preserve the hidden record-result buffer and following copy calls; early exits, counters, list joins, half-map rewrites and returned surviving id checked',
         ),
         (
             'procedure Proc13_2A2B(A0: Word);',
-            """procedure Proc13_2A2B(A0: Word);
-var
-  Head: PChain364_13 absolute MAP.W6F0C;
-  Node, Prev, Next, Held: PChain364_13;
-  I, J: Word;
-begin
-  if MAP.W552C = A0 then
-  begin
-    Node := Head^.Next;
-    FreeMem(Head, $364);
-    Head := Node;
-  end
-  else
-  begin
-    if A0 + 1 = MAP.W552C then
-    begin
-      Node := Head^.Next;
-      Head^.Next := Node^.Next;
-      FreeMem(Node, $364);
-      Head^.F0 := A0;
-    end
-    else
-    begin
-      Prev := FindRegionById(A0 + 1);
-      Node := Prev^.Next;
-      Next := Node^.Next;
-      Held := Head^.Next;
-      Prev^.Next := Head;
-      Head^.Next := Next;
-      Head := Held;
-      FreeMem(Node, $364);
-      Prev^.Next^.F0 := A0;
-    end;
-    for I := 0 to 125 do
-      for J := 0 to 250 do
-        if MAP.HalfMap^[I, J] = MAP.W552C then
-          MAP.HalfMap^[I, J] := A0;
-  end;
-  Dec(MAP.W552C);
-end;""",
+            'procedure Proc13_2A2B(A0: Word);\nvar\n  Head: PRegionState absolute MAP.W6F0C;\n  Node, Prev, Next, Held: PRegionState;\n  I, J: Word;\nbegin\n  if MAP.W552C = A0 then\n  begin\n    Node := Head^.Next;\n    FreeMem(Head, $364);\n    Head := Node;\n  end\n  else\n  begin\n    if A0 + 1 = MAP.W552C then\n    begin\n      Node := Head^.Next;\n      Head^.Next := Node^.Next;\n      FreeMem(Node, $364);\n      Head^.F0 := A0;\n    end\n    else\n    begin\n      Prev := FindRegionById(A0 + 1);\n      Node := Prev^.Next;\n      Next := Node^.Next;\n      Held := Head^.Next;\n      Prev^.Next := Head;\n      Head^.Next := Next;\n      Head := Held;\n      FreeMem(Node, $364);\n      Prev^.Next^.F0 := A0;\n    end;\n    for I := 0 to 125 do\n      for J := 0 to 250 do\n        if MAP.HalfMap^[I, J] = MAP.W552C then\n          MAP.HalfMap^[I, J] := A0;\n  end;\n  Dec(MAP.W552C);\nend;',
             'candidate: remove one parent node, splice the old head into the vacated ID when needed, relabel the 126-by-251 Word map, decrement count',
         ),
         (
             'procedure Proc13_2BBA;',
-            'procedure Proc13_2BBA;\nvar\n  Head: PChain364_13 absolute MAP.W6F0C;\n  I, J: Integer;\n  Node: PChain364_13;\nbegin\n  Head := nil;\n  for I := 1 to MAP.W552C do\n  begin\n    GetMem(Node, $364);\n    Node^.Next := Head;\n    Head := Node;\n    with Head^ do\n    begin\n      F0 := I;\n      F2 := 0;\n      F1A := 0;\n      F1E := 0;\n      DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@BoardEE));\n      DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@Board22));\n      DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@Board1BA));\n      DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@Board286));\n      F356 := 0;\n      F354 := 0;\n      F352 := 0;\n      Proc13_19E2(PSlot13(@First));\n      Proc13_19F5(PSlot13(@Second));\n      F3 := $32;\n      F4 := $32;\n      FF := $32;\n      for J := 0 to 9 do\n      begin\n        F5[J] := $32;\n        F10[J] := $32;\n      end;\n    end;\n  end;\n  Proc13_25FD;\nend;',
+            'procedure Proc13_2BBA;\nvar\n  Head: PRegionState absolute MAP.W6F0C;\n  I, J: Integer;\n  Node: PRegionState;\nbegin\n  Head := nil;\n  for I := 1 to MAP.W552C do\n  begin\n    GetMem(Node, $364);\n    Node^.Next := Head;\n    Head := Node;\n    with Head^ do\n    begin\n      F0 := I;\n      F2 := 0;\n      F1A := 0;\n      F1E := 0;\n      DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@BoardEE));\n      DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@Board22));\n      DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@Board1BA));\n      DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@Board286));\n      F356 := 0;\n      F354 := 0;\n      F352 := 0;\n      Proc13_19E2(PSlot13(@First));\n      Proc13_19F5(PSlot13(@Second));\n      F3 := $32;\n      F4 := $32;\n      FF := $32;\n      for J := 0 to 9 do\n      begin\n        F5[J] := $32;\n        F10[J] := $32;\n      end;\n    end;\n  end;\n  Proc13_25FD;\nend;',
             'candidate: rebuild the parent list for signed IDs 1 through the native Word count; initialize every field and board then recount tiles',
         ),
         (
             'procedure Proc13_2CE9;',
-            """procedure Proc13_2CE9;
-var
-  Head: PChain364_13 absolute MAP.W6F0C;
-  Next: PChain364_13;
-begin
-  while Head <> nil do
-  begin
-    Next := Head^.Next;
-    Proc13_2501(Head^.First);
-    Proc13_2549(Head^.Second);
-    FreeMem(Head, $364);
-    Head := Next;
-  end;
-end;""",
+            'procedure Proc13_2CE9;\nvar\n  Head: PRegionState absolute MAP.W6F0C;\n  Next: PRegionState;\nbegin\n  while Head <> nil do\n  begin\n    Next := Head^.Next;\n    Proc13_2501(Head^.First);\n    Proc13_2549(Head^.Second);\n    FreeMem(Head, $364);\n    Head := Next;\n  end;\nend;',
             'candidate: frees both nested lists at +$358/+$35C, then $364-byte nodes with Next at +$360; runtime callee 33:$019C',
         ),
         (
-            'procedure Proc13_2D49;',
-            """procedure Proc13_2D49;
-type
-  PTileChain = ^TTileChain;
-  TTileChain = packed record
-    Opaque: array[0..2] of Byte;
-    Row, Col: SmallInt;
-    Other: Byte;
-    Next: PTileChain;
-  end;
-var
-  Head1: PTileChain absolute MAP.W6F10;
-  Head2: PTileChain absolute MAP.W6F14;
-  First, Second: PTileChain;
-  Parent: PChain364_13;
-begin
-  First := Head1;
-  while First <> nil do
-  begin
-    Parent := FindRegionById(GFX.GetRegionIdAtCell(First^.Row, First^.Col));
-    Proc13_1D05(Parent^.First, First);
-    First := First^.Next;
-  end;
-  Second := Head2;
-  while Second <> nil do
-  begin
-    Parent := FindRegionById(GFX.GetRegionIdAtCell(Second^.Row, Second^.Col));
-    Proc13_1D55(Parent^.Second, Second);
-    Second := Second^.Next;
-  end;
-end;""",
-            'candidate: map each row/column pair to a parent and prepend it to the corresponding nested list, near',
+            'procedure RebuildRegionChildLists;',
+            'procedure RebuildRegionChildLists;\ntype\n  PRegionChildCoordinatesView = ^TRegionChildCoordinatesView;\n  TRegionChildCoordinatesView = packed record\n    Opaque: array[0..2] of Byte;\n    Row, Col: SmallInt;\n    Other: Byte;\n    Next: PRegionChildCoordinatesView;\n  end;\nvar\n  Head1: PRegionChildCoordinatesView absolute MAP.W6F10;\n  Head2: PRegionChildCoordinatesView absolute MAP.W6F14;\n  First, Second: PRegionChildCoordinatesView;\n  Parent: PRegionState;\nbegin\n  First := Head1;\n  while First <> nil do\n  begin\n    Parent := FindRegionById(GFX.GetRegionIdAtCell(First^.Row, First^.Col));\n    Proc13_1D05(Parent^.First, First);\n    First := First^.Next;\n  end;\n  Second := Head2;\n  while Second <> nil do\n  begin\n    Parent := FindRegionById(GFX.GetRegionIdAtCell(Second^.Row, Second^.Col));\n    Proc13_1D55(Parent^.Second, Second);\n    Second := Second^.Next;\n  end;\nend;',
+            'Native RebuildRegionChildLists: 188 bytes and 61 instructions; complete body, 6 far providers and 4 data operands checked; native allocation, traversal, unchecked I/O and link behavior preserved, near',
         ),
         (
-            'procedure Proc13_2E05(P: Pointer);',
-            """procedure Proc13_2E05(P: Pointer);
-type
-  PBinaryFile = ^File;
-var
-  Head: PChain8_13 absolute MAP.W6F10;
-  I: Word;
-  Node, Current: PChain8_13;
-{$I-}
-begin
-  Proc13_2435;
-  BlockRead(PBinaryFile(P)^, MAP.W6F1A, 2);
-  if MAP.W6F1A > 0 then
-  begin
-    GetMem(Head, $2C);
-    BlockRead(PBinaryFile(P)^, Head^, $2C);
-  end;
-  Current := Head;
-  for I := 2 to MAP.W6F1A do
-  begin
-    GetMem(Node, $2C);
-    BlockRead(PBinaryFile(P)^, Node^, $2C);
-    Current^.Next := Node;
-    Current := Node;
-  end;
-end;
-{$I+}""",
-            'candidate: clear, BlockRead the Word count and complete allocations, restore native links and nested head resets without adding I/O checks, near',
+            'procedure ReadFirstRegionChildren(var F: File);',
+            'procedure ReadFirstRegionChildren(var F: File);\nvar\n  Head: PRegionChildLinkView absolute MAP.W6F10;\n  I: Word;\n  Node, Current: PRegionChildLinkView;\n{$I-}\nbegin\n  Proc13_2435;\n  BlockRead(F, MAP.W6F1A, 2);\n  if MAP.W6F1A > 0 then\n  begin\n    GetMem(Head, $2C);\n    BlockRead(F, Head^, $2C);\n  end;\n  Current := Head;\n  for I := 2 to MAP.W6F1A do\n  begin\n    GetMem(Node, $2C);\n    BlockRead(F, Node^, $2C);\n    Current^.Next := Node;\n    Current := Node;\n  end;\nend;\n{$I+}',
+            'Native ReadFirstRegionChildren: 183 bytes and 71 instructions; complete body, 6 far providers and 8 data operands checked; native allocation, traversal, unchecked I/O and link behavior preserved, near',
         ),
         (
-            'procedure Proc13_2EBC(P: Pointer);',
-            """procedure Proc13_2EBC(P: Pointer);
-type
-  PBinaryFile = ^File;
-var
-  Head: PChain8_13 absolute MAP.W6F14;
-  I: Word;
-  Node, Current: PChain8_13;
-{$I-}
-begin
-  Proc13_2479;
-  BlockRead(PBinaryFile(P)^, MAP.W6F1C, 2);
-  if MAP.W6F1C > 0 then
-  begin
-    GetMem(Head, $1B);
-    BlockRead(PBinaryFile(P)^, Head^, $1B);
-  end;
-  Current := Head;
-  for I := 2 to MAP.W6F1C do
-  begin
-    GetMem(Node, $1B);
-    BlockRead(PBinaryFile(P)^, Node^, $1B);
-    Current^.Next := Node;
-    Current := Node;
-  end;
-end;
-{$I+}""",
-            'candidate: clear, BlockRead the Word count and complete allocations, restore native links and nested head resets without adding I/O checks, near',
+            'procedure ReadSecondRegionChildren(var F: File);',
+            'procedure ReadSecondRegionChildren(var F: File);\nvar\n  Head: PRegionChildLinkView absolute MAP.W6F14;\n  I: Word;\n  Node, Current: PRegionChildLinkView;\n{$I-}\nbegin\n  Proc13_2479;\n  BlockRead(F, MAP.W6F1C, 2);\n  if MAP.W6F1C > 0 then\n  begin\n    GetMem(Head, $1B);\n    BlockRead(F, Head^, $1B);\n  end;\n  Current := Head;\n  for I := 2 to MAP.W6F1C do\n  begin\n    GetMem(Node, $1B);\n    BlockRead(F, Node^, $1B);\n    Current^.Next := Node;\n    Current := Node;\n  end;\nend;\n{$I+}',
+            'Native ReadSecondRegionChildren: 183 bytes and 71 instructions; complete body, 6 far providers and 8 data operands checked; native allocation, traversal, unchecked I/O and link behavior preserved, near',
         ),
         (
-            'procedure Proc13_2F73(P: Pointer);',
-            """procedure Proc13_2F73(P: Pointer);
-type
-  PBinaryFile = ^File;
-var
-  Head: PChain8_13 absolute MAP.W6F10;
-  I: Word;
-  Current: PChain8_13;
-{$I-}
-begin
-  Current := Head;
-  BlockWrite(PBinaryFile(P)^, MAP.W6F1A, 2);
-  for I := 1 to MAP.W6F1A do
-  begin
-    BlockWrite(PBinaryFile(P)^, Current^, $2C);
-    Current := Current^.Next;
-  end;
-end;
-{$I+}""",
-            'candidate: BlockWrite the Word count and each complete native allocation; preserve unchecked I/O and traversal order, near',
+            'procedure WriteFirstRegionChildren(var F: File);',
+            'procedure WriteFirstRegionChildren(var F: File);\nvar\n  Head: PRegionChildLinkView absolute MAP.W6F10;\n  I: Word;\n  Current: PRegionChildLinkView;\n{$I-}\nbegin\n  Current := Head;\n  BlockWrite(F, MAP.W6F1A, 2);\n  for I := 1 to MAP.W6F1A do\n  begin\n    BlockWrite(F, Current^, $2C);\n    Current := Current^.Next;\n  end;\nend;\n{$I+}',
+            'Native WriteFirstRegionChildren: 110 bytes and 45 instructions; complete body, 2 far providers and 4 data operands checked; native allocation, traversal, unchecked I/O and link behavior preserved, near',
         ),
         (
-            'procedure Proc13_2FE1(P: Pointer);',
-            """procedure Proc13_2FE1(P: Pointer);
-type
-  PBinaryFile = ^File;
-var
-  Head: PChain8_13 absolute MAP.W6F14;
-  I: Word;
-  Current: PChain8_13;
-{$I-}
-begin
-  Current := Head;
-  BlockWrite(PBinaryFile(P)^, MAP.W6F1C, 2);
-  for I := 1 to MAP.W6F1C do
-  begin
-    BlockWrite(PBinaryFile(P)^, Current^, $1B);
-    Current := Current^.Next;
-  end;
-end;
-{$I+}""",
-            'candidate: BlockWrite the Word count and each complete native allocation; preserve unchecked I/O and traversal order, near',
+            'procedure WriteSecondRegionChildren(var F: File);',
+            'procedure WriteSecondRegionChildren(var F: File);\nvar\n  Head: PRegionChildLinkView absolute MAP.W6F14;\n  I: Word;\n  Current: PRegionChildLinkView;\n{$I-}\nbegin\n  Current := Head;\n  BlockWrite(F, MAP.W6F1C, 2);\n  for I := 1 to MAP.W6F1C do\n  begin\n    BlockWrite(F, Current^, $1B);\n    Current := Current^.Next;\n  end;\nend;\n{$I+}',
+            'Native WriteSecondRegionChildren: 110 bytes and 45 instructions; complete body, 2 far providers and 4 data operands checked; native allocation, traversal, unchecked I/O and link behavior preserved, near',
         ),
         (
-            'procedure Proc13_304F(P: Pointer);',
-            """procedure Proc13_304F(P: Pointer);
-type
-  PBinaryFile = ^File;
-var
-  Head: PChain9_13 absolute MAP.W6F08;
-  I: Word;
-  Node: PChain9_13;
-{$I-}
-begin
-  Proc13_24BD;
-  BlockRead(PBinaryFile(P)^, MAP.W6F18, 2);
-  for I := 1 to MAP.W6F18 do
-  begin
-    GetMem(Node, $0D);
-    BlockRead(PBinaryFile(P)^, Node^, $0D);
-    Node^.Next := Head;
-    Head := Node;
-  end;
-end;
-{$I+}""",
-            'candidate: clear the packed list, read the Word count, allocate/read each 13-byte node and prepend it with Next at +9, near',
+            'procedure ReadPlacementNodes(var F: File);',
+            'procedure ReadPlacementNodes(var F: File);\nvar\n  Head: PPlacementLinkView absolute MAP.W6F08;\n  I: Word;\n  Node: PPlacementLinkView;\n{$I-}\nbegin\n  Proc13_24BD;\n  BlockRead(F, MAP.W6F18, 2);\n  for I := 1 to MAP.W6F18 do\n  begin\n    GetMem(Node, $0D);\n    BlockRead(F, Node^, $0D);\n    Node^.Next := Head;\n    Head := Node;\n  end;\nend;\n{$I+}',
+            'Native ReadPlacementNodes: 129 bytes and 50 instructions; complete body, 4 far providers and 6 data operands checked; native allocation, traversal, unchecked I/O and link behavior preserved, near',
         ),
         (
-            'procedure Proc13_30D0(P: Pointer);',
-            """procedure Proc13_30D0(P: Pointer);
-type
-  PBinaryFile = ^File;
-var
-  Head: PChain9_13 absolute MAP.W6F08;
-  I: Word;
-  Current: PChain9_13;
-{$I-}
-begin
-  Current := Head;
-  BlockWrite(PBinaryFile(P)^, MAP.W6F18, 2);
-  for I := 1 to MAP.W6F18 do
-  begin
-    BlockWrite(PBinaryFile(P)^, Current^, $0D);
-    Current := Current^.Next;
-  end;
-end;
-{$I+}""",
-            'candidate: BlockWrite the Word count and each complete native allocation; preserve unchecked I/O and traversal order, near',
+            'procedure WritePlacementNodes(var F: File);',
+            'procedure WritePlacementNodes(var F: File);\nvar\n  Head: PPlacementLinkView absolute MAP.W6F08;\n  I: Word;\n  Current: PPlacementLinkView;\n{$I-}\nbegin\n  Current := Head;\n  BlockWrite(F, MAP.W6F18, 2);\n  for I := 1 to MAP.W6F18 do\n  begin\n    BlockWrite(F, Current^, $0D);\n    Current := Current^.Next;\n  end;\nend;\n{$I+}',
+            'Native WritePlacementNodes: 110 bytes and 45 instructions; complete body, 2 far providers and 4 data operands checked; native allocation, traversal, unchecked I/O and link behavior preserved, near',
         ),
         (
-            'procedure Proc13_313E(P: Pointer);',
-            """procedure Proc13_313E(P: Pointer);
-type
-  PBinaryFile = ^File;
-var
-  Head: PChain364_13 absolute MAP.W6F0C;
-  I: Word;
-  Node, Current: PChain364_13;
-{$I-}
-begin
-  Proc13_2CE9;
-  BlockRead(PBinaryFile(P)^, MAP.W552C, 2);
-  if MAP.W552C > 0 then
-  begin
-    GetMem(Head, $364);
-    BlockRead(PBinaryFile(P)^, Head^, $364);
-    Proc13_19E2(PSlot13(@Head^.First));
-    Proc13_19F5(PSlot13(@Head^.Second));
-  end;
-  Current := Head;
-  for I := 2 to MAP.W552C do
-  begin
-    GetMem(Node, $364);
-    BlockRead(PBinaryFile(P)^, Node^, $364);
-    Proc13_19E2(PSlot13(@Node^.First));
-    Proc13_19F5(PSlot13(@Node^.Second));
-    Current^.Next := Node;
-    Current := Node;
-  end;
-  Current^.Next := nil;
-end;
-{$I+}""",
-            'candidate: clear, BlockRead the Word count and complete allocations, restore native links and nested head resets without adding I/O checks, near',
+            'procedure ReadRegionNodes(var F: File);',
+            'procedure ReadRegionNodes(var F: File);\nvar\n  Head: PRegionState absolute MAP.W6F0C;\n  I: Word;\n  Node, Current: PRegionState;\n{$I-}\nbegin\n  Proc13_2CE9;\n  BlockRead(F, MAP.W552C, 2);\n  if MAP.W552C > 0 then\n  begin\n    GetMem(Head, $364);\n    BlockRead(F, Head^, $364);\n    Proc13_19E2(PSlot13(@Head^.First));\n    Proc13_19F5(PSlot13(@Head^.Second));\n  end;\n  Current := Head;\n  for I := 2 to MAP.W552C do\n  begin\n    GetMem(Node, $364);\n    BlockRead(F, Node^, $364);\n    Proc13_19E2(PSlot13(@Node^.First));\n    Proc13_19F5(PSlot13(@Node^.Second));\n    Current^.Next := Node;\n    Current := Node;\n  end;\n  Current^.Next := nil;\nend;\n{$I+}',
+            'Native ReadRegionNodes: 262 bytes and 95 instructions; complete body, 10 far providers and 10 data operands checked; native allocation, traversal, unchecked I/O and link behavior preserved, near',
         ),
         (
-            'procedure Proc13_3244(P: Pointer);',
-            """procedure Proc13_3244(P: Pointer);
-type
-  PBinaryFile = ^File;
-var
-  Head: PChain364_13 absolute MAP.W6F0C;
-  I: Word;
-  Current: PChain364_13;
-{$I-}
-begin
-  BlockWrite(PBinaryFile(P)^, MAP.W552C, 2);
-  Current := Head;
-  for I := 1 to MAP.W552C do
-  begin
-    BlockWrite(PBinaryFile(P)^, Current^, $364);
-    Current := Current^.Next;
-  end;
-end;
-{$I+}""",
-            'candidate: BlockWrite the Word count and each complete native allocation; preserve unchecked I/O and traversal order, near',
+            'procedure WriteRegionNodes(var F: File);',
+            'procedure WriteRegionNodes(var F: File);\nvar\n  Head: PRegionState absolute MAP.W6F0C;\n  I: Word;\n  Current: PRegionState;\n{$I-}\nbegin\n  BlockWrite(F, MAP.W552C, 2);\n  Current := Head;\n  for I := 1 to MAP.W552C do\n  begin\n    BlockWrite(F, Current^, $364);\n    Current := Current^.Next;\n  end;\nend;\n{$I+}',
+            'Native WriteRegionNodes: 113 bytes and 45 instructions; complete body, 2 far providers and 4 data operands checked; native allocation, traversal, unchecked I/O and link behavior preserved, near',
         ),
         (
-            'procedure Proc13_32B5(P: Pointer);',
-            """procedure Proc13_32B5(P: Pointer);
-begin
-  Proc13_313E(P);
-  Proc13_2E05(P);
-  Proc13_2EBC(P);
-  Proc13_304F(P);
-  Proc13_2D49;
-end;""",
-            'hand-written: the 42-byte near-call chain (21 instructions, push bp frame, retf 4, round-770 decode): one far-pointer parameter at [bp+6] reloaded with les before each of four near calls that take the same pointer, then a fifth near call with no arguments at all',
+            'procedure ReadRegionState(var F: File);',
+            'procedure ReadRegionState(var F: File);\nbegin\n  ReadRegionNodes(F);\n  ReadFirstRegionChildren(F);\n  ReadSecondRegionChildren(F);\n  ReadPlacementNodes(F);\n  RebuildRegionChildLists;\nend;',
+            'Native aggregate region reader: 42 bytes and 21 instructions; typed file reference is reloaded before four near reads, followed by child-list reconstruction and far retf 4; complete argument packets and private targets checked',
         ),
         (
-            'procedure Proc13_32DF(P: Pointer);',
-            """procedure Proc13_32DF(P: Pointer);
-begin
-  Proc13_3244(P);
-  Proc13_2F73(P);
-  Proc13_2FE1(P);
-  Proc13_30D0(P);
-end;""",
-            'hand-written: the four-call twin of Proc13_32B5 (20 instructions, push bp frame, retf 4, round-770 decode): the same pointer reloaded before each near call, without the argument-less tail call',
+            'procedure WriteRegionState(var F: File);',
+            'procedure WriteRegionState(var F: File);\nbegin\n  WriteRegionNodes(F);\n  WriteFirstRegionChildren(F);\n  WriteSecondRegionChildren(F);\n  WritePlacementNodes(F);\nend;',
+            'Native aggregate region writer: 39 mapped bytes, 38 file-backed bytes and 20 instructions; typed file reference is reloaded before four near calls, with far retf 4 completed by the mapped zero at the code-segment tail; physical catalog extent remains 38',
         ),
     ],
     14: [
@@ -11532,38 +10843,12 @@ end;""",
         ),
         (
             'procedure UpdateCellRegionMembership(R,C:Byte);',
-            'procedure UpdateCellRegionMembership(R,C:Byte);\nvar Up,Right,Left,Down:Byte;Parent:SCHLUSS.PChain364_13;ID:Word;\nbegin\n if R>=1 then Up:=MAP.Map0^[R-1,C] else Up:=0;\n if C>=1 then Left:=MAP.Map0^[R,C-1] else Left:=0;\n if R<=249 then Down:=MAP.Map0^[R+1,C] else Down:=0;\n if C<=249 then Right:=MAP.Map0^[R,C+1] else Right:=0;\n if Up+Right+Down+Left=0 then MAP.HalfMap^[R div 2,C]:=SCHLUSS.Proc13_2698\n else\n begin\n  if Up>0 then Up:=Byte(GFX.GetRegionIdAtCell(R-1,C));\n  if Right>0 then Right:=Byte(GFX.GetRegionIdAtCell(R,C+1));\n  if Left>0 then Left:=Byte(GFX.GetRegionIdAtCell(R,C-1));\n  if Down>0 then Down:=Byte(GFX.GetRegionIdAtCell(R+1,C));\n  ID:=Word(GFX.MaxInt32(GFX.MaxInt32(GFX.MaxInt32(Up,Down),Right),Left));\n  if ((Up=0) or (Up=ID)) and ((Down=0) or (Down=ID)) and\n     ((Right=0) or (Right=ID)) and ((Left=0) or (Left=ID)) then\n  begin\n   Parent:=SCHLUSS.FindRegionById(ID);Inc(Parent^.F352);MAP.HalfMap^[R div 2,C]:=ID;\n  end\n  else\n  begin\n   MAP.HalfMap^[R div 2,C]:=SCHLUSS.MergeRegions(Up,Down);\n   MAP.HalfMap^[R div 2,C]:=SCHLUSS.MergeRegions(GFX.GetRegionIdAtCell(R,C),GFX.GetRegionIdAtCell(R,C-1));\n   MAP.HalfMap^[R div 2,C]:=SCHLUSS.MergeRegions(GFX.GetRegionIdAtCell(R,C),GFX.GetRegionIdAtCell(R,C+1));\n   Inc(SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(R,C))^.F352);\n  end;\n end;\nend;',
+            'procedure UpdateCellRegionMembership(R,C:Byte);\nvar Up,Right,Left,Down:Byte;Parent:SCHLUSS.PRegionState;ID:Word;\nbegin\n if R>=1 then Up:=MAP.Map0^[R-1,C] else Up:=0;\n if C>=1 then Left:=MAP.Map0^[R,C-1] else Left:=0;\n if R<=249 then Down:=MAP.Map0^[R+1,C] else Down:=0;\n if C<=249 then Right:=MAP.Map0^[R,C+1] else Right:=0;\n if Up+Right+Down+Left=0 then MAP.HalfMap^[R div 2,C]:=SCHLUSS.Proc13_2698\n else\n begin\n  if Up>0 then Up:=Byte(GFX.GetRegionIdAtCell(R-1,C));\n  if Right>0 then Right:=Byte(GFX.GetRegionIdAtCell(R,C+1));\n  if Left>0 then Left:=Byte(GFX.GetRegionIdAtCell(R,C-1));\n  if Down>0 then Down:=Byte(GFX.GetRegionIdAtCell(R+1,C));\n  ID:=Word(GFX.MaxInt32(GFX.MaxInt32(GFX.MaxInt32(Up,Down),Right),Left));\n  if ((Up=0) or (Up=ID)) and ((Down=0) or (Down=ID)) and\n     ((Right=0) or (Right=ID)) and ((Left=0) or (Left=ID)) then\n  begin\n   Parent:=SCHLUSS.FindRegionById(ID);Inc(Parent^.F352);MAP.HalfMap^[R div 2,C]:=ID;\n  end\n  else\n  begin\n   MAP.HalfMap^[R div 2,C]:=SCHLUSS.MergeRegions(Up,Down);\n   MAP.HalfMap^[R div 2,C]:=SCHLUSS.MergeRegions(GFX.GetRegionIdAtCell(R,C),GFX.GetRegionIdAtCell(R,C-1));\n   MAP.HalfMap^[R div 2,C]:=SCHLUSS.MergeRegions(GFX.GetRegionIdAtCell(R,C),GFX.GetRegionIdAtCell(R,C+1));\n   Inc(SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(R,C))^.F352);\n  end;\n end;\nend;',
             'Native cell-region update: 778 bytes and 308 instructions; neighbor ids retain Byte truncation and native edge accesses, with creation, attachment and all three direct merge calls checked against the linked providers',
         ),
         (
             'procedure Proc15_0D00(Y, X: Byte);',
-            """procedure Proc15_0D00;
-var Up,Right,Left,Down:Byte;Parent:SCHLUSS.PChain364_13;ID:Word;
-begin
- if Y>=1 then Up:=MAP.Map0^[Y-1,X] else Up:=0;
- if X>=1 then Left:=MAP.Map0^[Y,X-1] else Left:=0;
- if Y<=249 then Down:=MAP.Map0^[Y+1,X] else Down:=0;
- if X<=249 then Right:=MAP.Map0^[Y,X+1] else Right:=0;
- ID:=GFX.GetRegionIdAtCell(Y,X);
- if ID<>0 then
- begin
-  Parent:=SCHLUSS.FindRegionById(ID);
-  if (Up+Right+Down+Left=0) and (Parent^.F352<=1) then
-  begin
-   SCHLUSS.Proc13_2A2B(ID);
-   MAP.HalfMap^[Y div 2,X]:=0;
-  end
-  else
-  begin
-   Dec(Parent^.F352);
-   if Integer(Y) mod 2=0 then
-   begin
-    if (Y<250) and (MAP.Map0^[Y+1,X]=0) then MAP.HalfMap^[Y div 2,X]:=0;
-   end
-   else if MAP.Map0^[Y-1,X]=0 then MAP.HalfMap^[Y div 2,X]:=0;
-  end;
- end;
-end;""",
+            'procedure Proc15_0D00;\nvar Up,Right,Left,Down:Byte;Parent:SCHLUSS.PRegionState;ID:Word;\nbegin\n if Y>=1 then Up:=MAP.Map0^[Y-1,X] else Up:=0;\n if X>=1 then Left:=MAP.Map0^[Y,X-1] else Left:=0;\n if Y<=249 then Down:=MAP.Map0^[Y+1,X] else Down:=0;\n if X<=249 then Right:=MAP.Map0^[Y,X+1] else Right:=0;\n ID:=GFX.GetRegionIdAtCell(Y,X);\n if ID<>0 then\n begin\n  Parent:=SCHLUSS.FindRegionById(ID);\n  if (Up+Right+Down+Left=0) and (Parent^.F352<=1) then\n  begin\n   SCHLUSS.Proc13_2A2B(ID);\n   MAP.HalfMap^[Y div 2,X]:=0;\n  end\n  else\n  begin\n   Dec(Parent^.F352);\n   if Integer(Y) mod 2=0 then\n   begin\n    if (Y<250) and (MAP.Map0^[Y+1,X]=0) then MAP.HalfMap^[Y div 2,X]:=0;\n   end\n   else if MAP.Map0^[Y-1,X]=0 then MAP.HalfMap^[Y div 2,X]:=0;\n  end;\n end;\nend;',
             'candidate: remove an isolated parent or decrement its tile count, then clear the shared half-map identifier only when its paired tile is absent; four neighbor bounds and native signed parity preserved',
         ),
         (
@@ -11638,41 +10923,7 @@ end;""",
         ),
         (
             'procedure Proc15_1B5E(Kind: Byte; X, Y: SmallInt; Actor: Byte; Code: ShortInt);',
-            """procedure Proc15_1B5E(Kind: Byte; X, Y: SmallInt; Actor: Byte; Code: ShortInt);
-type
-  TCount16 = packed record
-    Count: Word;
-    Opaque: array[0..13] of Byte;
-  end;
-  TCounts = array[0..126] of TCount16;
-  PCounts = ^TCounts;
-var
-  Parent: SCHLUSS.PChain364_13;
-  R, C: Byte;
-begin
-  Parent := SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(Y, X));
-  for R := Byte(Y) to Byte(GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W6 + Y - 1) do
-    for C := Byte(X) to Byte(GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W8 + X - 1) do
-    begin
-      if MAP.MapTileMid^[R, C] = $0C then
-      begin
-        Dec(Parent^.F354);
-        GFX.ApplyTileCoarseMapEffect(R, C, $0C, 1);
-      end;
-      MAP.MapTileMid^[R, C] := $1F;
-      GFX.ApplyTileCoarseMapEffect(R, C, $1F, 0);
-      MAP.G5510^[R, C] := Random(PCounts(MAP.Sel10Board)^[31].Count);
-      MAP.G5514^[R, C] := Actor;
-    end;
-  DARSTELL.Proc10_21F9(Y, X,
-    GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W6,
-    GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W8);
-  UEBERMAP.Proc23_1624(Y, X,
-    GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W6 + Y - 1,
-    GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W8 + X - 1,
-    @SCHLUSS.PSlot13(MAP.G723A)^);
-  Proc15_15D9(Byte(Y), Byte(X), Kind, Code);
-end;""",
+            'procedure Proc15_1B5E(Kind: Byte; X, Y: SmallInt; Actor: Byte; Code: ShortInt);\ntype\n  TCount16 = packed record\n    Count: Word;\n    Opaque: array[0..13] of Byte;\n  end;\n  TCounts = array[0..126] of TCount16;\n  PCounts = ^TCounts;\nvar\n  Parent: SCHLUSS.PRegionState;\n  R, C: Byte;\nbegin\n  Parent := SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(Y, X));\n  for R := Byte(Y) to Byte(GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W6 + Y - 1) do\n    for C := Byte(X) to Byte(GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W8 + X - 1) do\n    begin\n      if MAP.MapTileMid^[R, C] = $0C then\n      begin\n        Dec(Parent^.F354);\n        GFX.ApplyTileCoarseMapEffect(R, C, $0C, 1);\n      end;\n      MAP.MapTileMid^[R, C] := $1F;\n      GFX.ApplyTileCoarseMapEffect(R, C, $1F, 0);\n      MAP.G5510^[R, C] := Random(PCounts(MAP.Sel10Board)^[31].Count);\n      MAP.G5514^[R, C] := Actor;\n    end;\n  DARSTELL.Proc10_21F9(Y, X,\n    GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W6,\n    GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W8);\n  UEBERMAP.Proc23_1624(Y, X,\n    GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W6 + Y - 1,\n    GFX.PTileTbl6(MAP.Sel10Board)^[Kind].W8 + X - 1,\n    @SCHLUSS.PSlot13(MAP.G723A)^);\n  Proc15_15D9(Byte(Y), Byte(X), Kind, Code);\nend;',
             'candidate: mutate the truncated Byte footprint, preserve old subtype count and per-cell draws, randomize subtype $1F variants, set actor, redraw and insert placement, near',
         ),
         (
@@ -11756,29 +11007,7 @@ end;""",
         ),
         (
             'procedure Proc15_2178(R1,C1,R2,C2:SmallInt);',
-            """procedure Proc15_2178(R1,C1,R2,C2:SmallInt);
-type
- TShape=packed record
-  Pad:array[0..5]of Byte;W6,W8:SmallInt;Rest:array[0..5]of Byte;
- end;
- TShapes=array[0..126]of TShape;PShapes=^TShapes;
- TFlags=packed record Pad:array[0..$12]of Byte;Values:array[0..7]of Byte;end;
-var
- C,R:SmallInt;P:SCHLUSS.PChain364_13;
- Flags:TFlags absolute MAP.Pad64F6;
-begin
- P:=SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(R1,C1));
- if (MAP.Pad7044[$A]<>2) and (MAP.Pad7044[$A]<>3) then
-  P^.F356:=P^.F356+GFX.MaxInt32(Abs(R1-R2),Abs(C1-C2))+1;
- for R:=SmallInt(GFX.MinInt32(GFX.MaxInt32(0,GFX.MinInt32(R1,R2)-5+1-4),250)) to
-         SmallInt(GFX.MaxInt32(GFX.MinInt32(250,GFX.MaxInt32(R1,R2)+5-1),0)) do
-  for C:=SmallInt(GFX.MinInt32(GFX.MaxInt32(0,GFX.MinInt32(C1,C2)-5+1-4),250)) to
-          SmallInt(GFX.MaxInt32(GFX.MinInt32(250,GFX.MaxInt32(C1,C2)+5-1),0)) do
-   if (MAP.MapTileMid^[R,C]<$7F) and (MAP.G5510^[R,C]=0) then
-    Proc15_1A66(C,R,Flags.Values[GFX.FindEligibleRegionTileDistance(R,C,
-     PShapes(MAP.Sel10Board)^[MAP.MapTileMid^[R,C]].W6+R-1,
-     PShapes(MAP.Sel10Board)^[MAP.MapTileMid^[R,C]].W8+C-1)]);
-end;""",
+            'procedure Proc15_2178(R1,C1,R2,C2:SmallInt);\ntype\n TShape=packed record\n  Pad:array[0..5]of Byte;W6,W8:SmallInt;Rest:array[0..5]of Byte;\n end;\n TShapes=array[0..126]of TShape;PShapes=^TShapes;\n TFlags=packed record Pad:array[0..$12]of Byte;Values:array[0..7]of Byte;end;\nvar\n C,R:SmallInt;P:SCHLUSS.PRegionState;\n Flags:TFlags absolute MAP.Pad64F6;\nbegin\n P:=SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(R1,C1));\n if (MAP.Pad7044[$A]<>2) and (MAP.Pad7044[$A]<>3) then\n  P^.F356:=P^.F356+GFX.MaxInt32(Abs(R1-R2),Abs(C1-C2))+1;\n for R:=SmallInt(GFX.MinInt32(GFX.MaxInt32(0,GFX.MinInt32(R1,R2)-5+1-4),250)) to\n         SmallInt(GFX.MaxInt32(GFX.MinInt32(250,GFX.MaxInt32(R1,R2)+5-1),0)) do\n  for C:=SmallInt(GFX.MinInt32(GFX.MaxInt32(0,GFX.MinInt32(C1,C2)-5+1-4),250)) to\n          SmallInt(GFX.MaxInt32(GFX.MinInt32(250,GFX.MaxInt32(C1,C2)+5-1),0)) do\n   if (MAP.MapTileMid^[R,C]<$7F) and (MAP.G5510^[R,C]=0) then\n    Proc15_1A66(C,R,Flags.Values[GFX.FindEligibleRegionTileDistance(R,C,\n     PShapes(MAP.Sel10Board)^[MAP.MapTileMid^[R,C]].W6+R-1,\n     PShapes(MAP.Sel10Board)^[MAP.MapTileMid^[R,C]].W8+C-1)]);\nend;',
             'candidate: accumulate line length outside modes 2/3, scan the native clipped margins and refresh inactive tile placements through the verified actor flag view, near',
         ),
         (

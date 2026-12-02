@@ -23231,3 +23231,69 @@ Validation: make check ran 439 tests in 318.351 seconds, with 438 passing
 and one skipped. Ruff, metadata, status, forms and documentation checks pass.
 Receipt: .scratch/info-text-full-check.log. Complete-file equality and live
 info-panel rendering remain unverified.
+
+
+## 2026-12-02: typed region-state serialization
+
+SCHLUSS 13:32B5 and 13:32DF are now ReadRegionState and WriteRegionState.
+Their public interfaces and eight private readers/writers take var F: File.
+The compiler now reloads the file reference with LES and pushes ES:DI before
+each private call, restoring the native argument setup. The reader falls from
+46 bytes to 42 and the writer from 43 to 39 memory bytes. Four reads precede
+RebuildRegionChildLists; the writer retains its four-list order. The owning
+save/load routines pass their existing file variables directly.
+
+The complete-body regression covers eleven routines: both aggregates, the
+region-node reader/writer, first and second child readers/writers, placement
+reader/writer and child-list reconstruction. The compared memory extents total
+1469 bytes/569 instructions, with forty verified far calls, nine near calls,
+fifty-two data operands and 1187 fixed bytes. Every list helper and reconstruction
+routine rejects a shifted head binding. Native allocation sizes, count widths,
+traversal and prepend order, nested-head resets, unchecked I/O and existing
+zero-count/terminal-link behavior remain intact.
+
+Both incoming file-reference packets are checked independently against the
+native save/load callers. Each retains LEA DI,[BP-$180], PUSH SS, PUSH DI and
+the verified aggregate target. Both native and rebuilt incoming-call counts
+are one per aggregate. The packets cover 22 bytes, two resolved far operands
+and fourteen fixed bytes. Save reopen/append order, header transfers and file
+closure assertions still pass. The four focused checks pass in 33.499 seconds.
+
+TRegionState names the existing 868-byte region record. TRegionChildReference
+names the eight-byte reference node. TRegionChildLinkView retains the common
+Next-at-eight prefix of the 44- and 27-byte child allocations; it describes an
+access view. TPlacementLinkView preserves the 13-byte placement's Next-at-nine
+layout. Record naming leaves the complete executable byte-identical, as does
+the generator-note refresh. The existing unlinked measurement caller is adapted
+to the file-reference type; no runtime root is added. No Pascal verdict is promoted.
+
+The writer's final RETF 4 uses a mapped zero at code-segment offset $3305.
+The segment has $3305 physical bytes and minimum allocation $3306. Its body is
+38 physical bytes and 39 memory bytes. The comparison checks that exact physical
+length, allocation endpoint and complete return instruction through the existing
+NE loader. The raw reference image is unchanged. The catalog retains its
+38-byte physical extent: rebrew binary repair-extents rejected a 39-byte repair
+because it requires a complete file-backed executable span. The new mapped-tail
+case preserves the cleanup checks on the two existing mapped-return cases.
+Rebrew 6.100.0 retains the same file-backed-span restriction.
+Receipts: .scratch/region-io-extent-preview.json and
+.scratch/region-io-current-extent-preview.json.
+
+Initialized data remains 19074 bytes. Lint under Rebrew 6.100.0 reports zero errors and 160 warnings.
+The new W033 warning identifies three generated skill files that differ from
+the installed release; those local instructions have been preserved.
+The rebuilt file remains 830208 bytes with SHA-256
+ceb909b737d38ad77c726e59a9d0594a2ccdcda46768976c6cc5d550f4c830e9.
+Matching-window coverage rises by 77 bytes to 528810/672992; same-offset agreement
+is 19173 bytes. Complete-file equality is false. Live save/load behavior remains
+unchecked. Receipts: .scratch/region-io-focused.log,
+.scratch/region-io-build.log and .scratch/region-io-lint.json.
+
+The workspace pin is Rebrew 6.100.0, with matching README and lockfile.
+A fresh frozen sync and whole-program build under that released version
+preserve the recorded executable hash and comparison metrics.
+
+Validation: make check ran 440 tests in 279.438 seconds, with 439 passing
+and one skipped. Ruff, metadata, status, forms and documentation checks pass.
+Receipt: .scratch/region-io-full-check-current.log. Complete-file equality
+and live save/load behavior remain unchecked.

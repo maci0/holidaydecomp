@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Use the released Rebrew 6.100.0 pin.
+
+- Restore typed file-reference forwarding for region persistence, remove eight excess code bytes, and name the region, child and placement serialization routines and record views.
+
 - Restore native info-group header and footer code, name their group renderer and statistics-category lookup, and reuse the canonical info-state view.
 
 - Restore native timed-event redraw argument setup, remove four excess code bytes, name the scheduler and rendering chain, and describe its existing event table and tick counter through typed views.

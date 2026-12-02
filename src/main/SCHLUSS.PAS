@@ -27,23 +27,23 @@ type
   TEndingCloseButton = object(DATEN.TButtonCallbacks)
     procedure Activate;virtual;
   end;
-  PNode13 = ^TNode13;
-  TNode13 = packed record
+  PRegionChildReference = ^TRegionChildReference;
+  TRegionChildReference = packed record
     Data: Pointer;
     Next: Pointer;
   end;
-  PChain8_13 = ^TChain8_13;
-  TChain8_13 = packed record
+  PRegionChildLinkView = ^TRegionChildLinkView;
+  TRegionChildLinkView = packed record
     Opaque: array[0..7] of Byte;
-    Next: PChain8_13;
+    Next: PRegionChildLinkView;
   end;
-  PChain9_13 = ^TChain9_13;
-  TChain9_13 = packed record
+  PPlacementLinkView = ^TPlacementLinkView;
+  TPlacementLinkView = packed record
     Opaque: array[0..8] of Byte;
-    Next: PChain9_13;
+    Next: PPlacementLinkView;
   end;
-  PChain364_13 = ^TChain364_13;
-  TChain364_13 = packed record
+  PRegionState = ^TRegionState;
+  TRegionState = packed record
     F0: Integer;
     F2, F3, F4: Byte;
     F5: array[0..9] of Byte;
@@ -55,9 +55,9 @@ type
     Board1BA: DATEN.TRegionStatistics;
     Board286: DATEN.TRegionStatistics;
     F352, F354, F356: Word;
-    First: PNode13;
-    Second: PNode13;
-    Next: PChain364_13;
+    First: PRegionChildReference;
+    Second: PRegionChildReference;
+    Next: PRegionState;
   end;
   PSlot13 = ^Pointer;
   TRec0E1A = packed record
@@ -113,28 +113,28 @@ procedure Proc13_19F5(P: PSlot13);
 procedure Proc13_1A08(A0, A1, A2: Byte);
 procedure Proc13_1B3E(A0, A1, A2: Byte);
 procedure Proc13_1C7D(A0, A1, A2, A3: Byte);
-procedure Proc13_1D05(var Head: PNode13; Item: Pointer);
-procedure Proc13_1D55(var Head: PNode13; Item: Pointer);
-procedure Proc13_1DA5(var Head: PNode13; Item: Pointer);
-procedure Proc13_1E09(var Head: PNode13; Item: Pointer);
+procedure Proc13_1D05(var Head: PRegionChildReference; Item: Pointer);
+procedure Proc13_1D55(var Head: PRegionChildReference; Item: Pointer);
+procedure Proc13_1DA5(var Head: PRegionChildReference; Item: Pointer);
+procedure Proc13_1E09(var Head: PRegionChildReference; Item: Pointer);
 procedure Proc13_1E6D(A0, A1: Byte);
 procedure Proc13_1FE0(A0, A1: Byte);
 procedure Proc13_2153(P: Pointer);
-procedure Proc13_2243(var Head: PNode13; Key: Pointer);
-procedure Proc13_233C(var Head: PNode13; Key: Pointer);
+procedure Proc13_2243(var Head: PRegionChildReference; Key: Pointer);
+procedure Proc13_233C(var Head: PRegionChildReference; Key: Pointer);
 procedure Proc13_2435;
 procedure Proc13_2479;
 procedure Proc13_24BD;
-procedure Proc13_2501(var Head: PNode13);
-procedure Proc13_2549(var Head: PNode13);
-function FindRegionById(RegionId: Word): PChain364_13;
+procedure Proc13_2501(var Head: PRegionChildReference);
+procedure Proc13_2549(var Head: PRegionChildReference);
+function FindRegionById(RegionId: Word): PRegionState;
 function Proc13_2698: Word;
 function MergeRegions(TargetId, SourceId: Word): Word;
 procedure Proc13_2A2B(A0: Word);
 procedure Proc13_2BBA;
 procedure Proc13_2CE9;
-procedure Proc13_32B5(P: Pointer);
-procedure Proc13_32DF(P: Pointer);
+procedure ReadRegionState(var F: File);
+procedure WriteRegionState(var F: File);
 
 
 type
@@ -627,7 +627,7 @@ var
   Head: PItem absolute MAP.W6F10;
   Flags: TFlags absolute MAP.Pad64F6;
   Node: PItem;
-  Parent: PChain364_13;
+  Parent: PRegionState;
 begin
   GetMem(Node, $2C);
   with Node^ do
@@ -675,7 +675,7 @@ var
   Head: PItem absolute MAP.W6F14;
   Flags: TFlags absolute MAP.Pad64F6;
   Node: PItem;
-  Parent: PChain364_13;
+  Parent: PRegionState;
 begin
   GetMem(Node, $1B);
   with Node^ do
@@ -741,9 +741,9 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d1d05 }
-procedure Proc13_1D05(var Head: PNode13; Item: Pointer);
+procedure Proc13_1D05(var Head: PRegionChildReference; Item: Pointer);
 var
-  Node: PNode13;
+  Node: PRegionChildReference;
 begin
   GetMem(Node, 8);
   with Node^ do
@@ -755,9 +755,9 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d1d55 }
-procedure Proc13_1D55(var Head: PNode13; Item: Pointer);
+procedure Proc13_1D55(var Head: PRegionChildReference; Item: Pointer);
 var
-  Node: PNode13;
+  Node: PRegionChildReference;
 begin
   GetMem(Node, 8);
   with Node^ do
@@ -769,9 +769,9 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d1da5 }
-procedure Proc13_1DA5(var Head: PNode13; Item: Pointer);
+procedure Proc13_1DA5(var Head: PRegionChildReference; Item: Pointer);
 var
-  Current: PNode13;
+  Current: PRegionChildReference;
 begin
   if Head = nil then
     Head := Item
@@ -785,9 +785,9 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d1e09 }
-procedure Proc13_1E09(var Head: PNode13; Item: Pointer);
+procedure Proc13_1E09(var Head: PRegionChildReference; Item: Pointer);
 var
-  Current: PNode13;
+  Current: PRegionChildReference;
 begin
   if Head = nil then
     Head := Item
@@ -814,7 +814,7 @@ var
   Head: PItem absolute MAP.W6F10;
   Current, Prev: PItem;
   Found: Boolean;
-  Parent: PChain364_13;
+  Parent: PRegionState;
 begin
   if Head = nil then Exit;
   Current := Head;
@@ -867,7 +867,7 @@ var
   Head: PItem absolute MAP.W6F14;
   Current, Prev: PItem;
   Found: Boolean;
-  Parent: PChain364_13;
+  Parent: PRegionState;
 begin
   if Head = nil then Exit;
   Current := Head;
@@ -909,8 +909,8 @@ end;
 { ADDRESS: MAIN 0x000d2153 }
 procedure Proc13_2153(P: Pointer);
 var
-  Head: PChain9_13 absolute MAP.W6F08;
-  Current, Prev: PChain9_13;
+  Head: PPlacementLinkView absolute MAP.W6F08;
+  Current, Prev: PPlacementLinkView;
   Found: Boolean;
 begin
   if Head <> nil then
@@ -918,7 +918,7 @@ begin
     Current := Head;
     Prev := Head;
     Found := False;
-    if Head = PChain9_13(P) then
+    if Head = PPlacementLinkView(P) then
     begin
       Head := Head^.Next;
       FreeMem(Current, $0D);
@@ -930,7 +930,7 @@ begin
       Current := Head^.Next;
       while (Current <> nil) and not Found do
       begin
-        if Current = PChain9_13(P) then
+        if Current = PPlacementLinkView(P) then
           Found := True
         else
         begin
@@ -949,10 +949,10 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d2243 }
-procedure Proc13_2243(var Head: PNode13; Key: Pointer);
+procedure Proc13_2243(var Head: PRegionChildReference; Key: Pointer);
 var
-  Node: PNode13;
-  Prev: PNode13;
+  Node: PRegionChildReference;
+  Prev: PRegionChildReference;
   Found: Boolean;
 begin
   if Head <> nil then
@@ -989,10 +989,10 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d233c }
-procedure Proc13_233C(var Head: PNode13; Key: Pointer);
+procedure Proc13_233C(var Head: PRegionChildReference; Key: Pointer);
 var
-  Node: PNode13;
-  Prev: PNode13;
+  Node: PRegionChildReference;
+  Prev: PRegionChildReference;
   Found: Boolean;
 begin
   if Head <> nil then
@@ -1031,8 +1031,8 @@ end;
 { ADDRESS: MAIN 0x000d2435 }
 procedure Proc13_2435;
 var
-  Head: PChain8_13 absolute MAP.W6F10;
-  Next: PChain8_13;
+  Head: PRegionChildLinkView absolute MAP.W6F10;
+  Next: PRegionChildLinkView;
 begin
   while Head <> nil do
   begin
@@ -1046,8 +1046,8 @@ end;
 { ADDRESS: MAIN 0x000d2479 }
 procedure Proc13_2479;
 var
-  Head: PChain8_13 absolute MAP.W6F14;
-  Next: PChain8_13;
+  Head: PRegionChildLinkView absolute MAP.W6F14;
+  Next: PRegionChildLinkView;
 begin
   while Head <> nil do
   begin
@@ -1061,8 +1061,8 @@ end;
 { ADDRESS: MAIN 0x000d24bd }
 procedure Proc13_24BD;
 var
-  Head: PChain9_13 absolute MAP.W6F08;
-  Next: PChain9_13;
+  Head: PPlacementLinkView absolute MAP.W6F08;
+  Next: PPlacementLinkView;
 begin
   while Head <> nil do
   begin
@@ -1074,9 +1074,9 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d2501 }
-procedure Proc13_2501(var Head: PNode13);
+procedure Proc13_2501(var Head: PRegionChildReference);
 var
-  Next: PNode13;
+  Next: PRegionChildReference;
 begin
   while Head <> nil do
   begin
@@ -1087,9 +1087,9 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d2549 }
-procedure Proc13_2549(var Head: PNode13);
+procedure Proc13_2549(var Head: PRegionChildReference);
 var
-  Next: PNode13;
+  Next: PRegionChildReference;
 begin
   while Head <> nil do
   begin
@@ -1100,10 +1100,10 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d2591 }
-function FindRegionById(RegionId: Word): PChain364_13;
+function FindRegionById(RegionId: Word): PRegionState;
 var
-  Head: PChain364_13 absolute MAP.W6F0C;
-  Current: PChain364_13;
+  Head: PRegionState absolute MAP.W6F0C;
+  Current: PRegionState;
   Found: Boolean;
 begin
   Found := False;
@@ -1124,7 +1124,7 @@ procedure Proc13_25FD;
 var
   Y, X: Byte;
   Code: Word;
-  Node: PChain364_13;
+  Node: PRegionState;
 begin
   for X := 0 to 250 do
     for Y := 0 to 250 do
@@ -1144,9 +1144,9 @@ end;
 { ADDRESS: MAIN 0x000d2698 }
 function Proc13_2698: Word;
 var
-  Head: PChain364_13 absolute MAP.W6F0C;
+  Head: PRegionState absolute MAP.W6F0C;
   I: Word;
-  Node: PChain364_13;
+  Node: PRegionState;
 begin
   Inc(MAP.W552C);
   GetMem(Node, $364);
@@ -1181,7 +1181,7 @@ end;
 
 { ADDRESS: MAIN 0x000d27a5 }
 function MergeRegions(TargetId, SourceId: Word): Word;
-var HalfX,MapY:Byte;SourceRegion,TargetRegion:PChain364_13;Index:Word;
+var HalfX,MapY:Byte;SourceRegion,TargetRegion:PRegionState;Index:Word;
 begin
  if TargetId=0 then MergeRegions:=SourceId
  else if (SourceId=0) or (SourceId=TargetId) then MergeRegions:=TargetId
@@ -1211,8 +1211,8 @@ end;
 { ADDRESS: MAIN 0x000d2a2b }
 procedure Proc13_2A2B(A0: Word);
 var
-  Head: PChain364_13 absolute MAP.W6F0C;
-  Node, Prev, Next, Held: PChain364_13;
+  Head: PRegionState absolute MAP.W6F0C;
+  Node, Prev, Next, Held: PRegionState;
   I, J: Word;
 begin
   if MAP.W552C = A0 then
@@ -1253,9 +1253,9 @@ end;
 { ADDRESS: MAIN 0x000d2bba }
 procedure Proc13_2BBA;
 var
-  Head: PChain364_13 absolute MAP.W6F0C;
+  Head: PRegionState absolute MAP.W6F0C;
   I, J: Integer;
-  Node: PChain364_13;
+  Node: PRegionState;
 begin
   Head := nil;
   for I := 1 to MAP.W552C do
@@ -1294,8 +1294,8 @@ end;
 { ADDRESS: MAIN 0x000d2ce9 }
 procedure Proc13_2CE9;
 var
-  Head: PChain364_13 absolute MAP.W6F0C;
-  Next: PChain364_13;
+  Head: PRegionState absolute MAP.W6F0C;
+  Next: PRegionState;
 begin
   while Head <> nil do
   begin
@@ -1309,20 +1309,20 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000d2d49 }
-procedure Proc13_2D49;
+procedure RebuildRegionChildLists;
 type
-  PTileChain = ^TTileChain;
-  TTileChain = packed record
+  PRegionChildCoordinatesView = ^TRegionChildCoordinatesView;
+  TRegionChildCoordinatesView = packed record
     Opaque: array[0..2] of Byte;
     Row, Col: SmallInt;
     Other: Byte;
-    Next: PTileChain;
+    Next: PRegionChildCoordinatesView;
   end;
 var
-  Head1: PTileChain absolute MAP.W6F10;
-  Head2: PTileChain absolute MAP.W6F14;
-  First, Second: PTileChain;
-  Parent: PChain364_13;
+  Head1: PRegionChildCoordinatesView absolute MAP.W6F10;
+  Head2: PRegionChildCoordinatesView absolute MAP.W6F14;
+  First, Second: PRegionChildCoordinatesView;
+  Parent: PRegionState;
 begin
   First := Head1;
   while First <> nil do
@@ -1343,27 +1343,25 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000d2e05 }
-procedure Proc13_2E05(P: Pointer);
-type
-  PBinaryFile = ^File;
+procedure ReadFirstRegionChildren(var F: File);
 var
-  Head: PChain8_13 absolute MAP.W6F10;
+  Head: PRegionChildLinkView absolute MAP.W6F10;
   I: Word;
-  Node, Current: PChain8_13;
+  Node, Current: PRegionChildLinkView;
 {$I-}
 begin
   Proc13_2435;
-  BlockRead(PBinaryFile(P)^, MAP.W6F1A, 2);
+  BlockRead(F, MAP.W6F1A, 2);
   if MAP.W6F1A > 0 then
   begin
     GetMem(Head, $2C);
-    BlockRead(PBinaryFile(P)^, Head^, $2C);
+    BlockRead(F, Head^, $2C);
   end;
   Current := Head;
   for I := 2 to MAP.W6F1A do
   begin
     GetMem(Node, $2C);
-    BlockRead(PBinaryFile(P)^, Node^, $2C);
+    BlockRead(F, Node^, $2C);
     Current^.Next := Node;
     Current := Node;
   end;
@@ -1373,27 +1371,25 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000d2ebc }
-procedure Proc13_2EBC(P: Pointer);
-type
-  PBinaryFile = ^File;
+procedure ReadSecondRegionChildren(var F: File);
 var
-  Head: PChain8_13 absolute MAP.W6F14;
+  Head: PRegionChildLinkView absolute MAP.W6F14;
   I: Word;
-  Node, Current: PChain8_13;
+  Node, Current: PRegionChildLinkView;
 {$I-}
 begin
   Proc13_2479;
-  BlockRead(PBinaryFile(P)^, MAP.W6F1C, 2);
+  BlockRead(F, MAP.W6F1C, 2);
   if MAP.W6F1C > 0 then
   begin
     GetMem(Head, $1B);
-    BlockRead(PBinaryFile(P)^, Head^, $1B);
+    BlockRead(F, Head^, $1B);
   end;
   Current := Head;
   for I := 2 to MAP.W6F1C do
   begin
     GetMem(Node, $1B);
-    BlockRead(PBinaryFile(P)^, Node^, $1B);
+    BlockRead(F, Node^, $1B);
     Current^.Next := Node;
     Current := Node;
   end;
@@ -1403,20 +1399,18 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000d2f73 }
-procedure Proc13_2F73(P: Pointer);
-type
-  PBinaryFile = ^File;
+procedure WriteFirstRegionChildren(var F: File);
 var
-  Head: PChain8_13 absolute MAP.W6F10;
+  Head: PRegionChildLinkView absolute MAP.W6F10;
   I: Word;
-  Current: PChain8_13;
+  Current: PRegionChildLinkView;
 {$I-}
 begin
   Current := Head;
-  BlockWrite(PBinaryFile(P)^, MAP.W6F1A, 2);
+  BlockWrite(F, MAP.W6F1A, 2);
   for I := 1 to MAP.W6F1A do
   begin
-    BlockWrite(PBinaryFile(P)^, Current^, $2C);
+    BlockWrite(F, Current^, $2C);
     Current := Current^.Next;
   end;
 end;
@@ -1425,20 +1419,18 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000d2fe1 }
-procedure Proc13_2FE1(P: Pointer);
-type
-  PBinaryFile = ^File;
+procedure WriteSecondRegionChildren(var F: File);
 var
-  Head: PChain8_13 absolute MAP.W6F14;
+  Head: PRegionChildLinkView absolute MAP.W6F14;
   I: Word;
-  Current: PChain8_13;
+  Current: PRegionChildLinkView;
 {$I-}
 begin
   Current := Head;
-  BlockWrite(PBinaryFile(P)^, MAP.W6F1C, 2);
+  BlockWrite(F, MAP.W6F1C, 2);
   for I := 1 to MAP.W6F1C do
   begin
-    BlockWrite(PBinaryFile(P)^, Current^, $1B);
+    BlockWrite(F, Current^, $1B);
     Current := Current^.Next;
   end;
 end;
@@ -1447,21 +1439,19 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000d304f }
-procedure Proc13_304F(P: Pointer);
-type
-  PBinaryFile = ^File;
+procedure ReadPlacementNodes(var F: File);
 var
-  Head: PChain9_13 absolute MAP.W6F08;
+  Head: PPlacementLinkView absolute MAP.W6F08;
   I: Word;
-  Node: PChain9_13;
+  Node: PPlacementLinkView;
 {$I-}
 begin
   Proc13_24BD;
-  BlockRead(PBinaryFile(P)^, MAP.W6F18, 2);
+  BlockRead(F, MAP.W6F18, 2);
   for I := 1 to MAP.W6F18 do
   begin
     GetMem(Node, $0D);
-    BlockRead(PBinaryFile(P)^, Node^, $0D);
+    BlockRead(F, Node^, $0D);
     Node^.Next := Head;
     Head := Node;
   end;
@@ -1471,20 +1461,18 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000d30d0 }
-procedure Proc13_30D0(P: Pointer);
-type
-  PBinaryFile = ^File;
+procedure WritePlacementNodes(var F: File);
 var
-  Head: PChain9_13 absolute MAP.W6F08;
+  Head: PPlacementLinkView absolute MAP.W6F08;
   I: Word;
-  Current: PChain9_13;
+  Current: PPlacementLinkView;
 {$I-}
 begin
   Current := Head;
-  BlockWrite(PBinaryFile(P)^, MAP.W6F18, 2);
+  BlockWrite(F, MAP.W6F18, 2);
   for I := 1 to MAP.W6F18 do
   begin
-    BlockWrite(PBinaryFile(P)^, Current^, $0D);
+    BlockWrite(F, Current^, $0D);
     Current := Current^.Next;
   end;
 end;
@@ -1493,21 +1481,19 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000d313e }
-procedure Proc13_313E(P: Pointer);
-type
-  PBinaryFile = ^File;
+procedure ReadRegionNodes(var F: File);
 var
-  Head: PChain364_13 absolute MAP.W6F0C;
+  Head: PRegionState absolute MAP.W6F0C;
   I: Word;
-  Node, Current: PChain364_13;
+  Node, Current: PRegionState;
 {$I-}
 begin
   Proc13_2CE9;
-  BlockRead(PBinaryFile(P)^, MAP.W552C, 2);
+  BlockRead(F, MAP.W552C, 2);
   if MAP.W552C > 0 then
   begin
     GetMem(Head, $364);
-    BlockRead(PBinaryFile(P)^, Head^, $364);
+    BlockRead(F, Head^, $364);
     Proc13_19E2(PSlot13(@Head^.First));
     Proc13_19F5(PSlot13(@Head^.Second));
   end;
@@ -1515,7 +1501,7 @@ begin
   for I := 2 to MAP.W552C do
   begin
     GetMem(Node, $364);
-    BlockRead(PBinaryFile(P)^, Node^, $364);
+    BlockRead(F, Node^, $364);
     Proc13_19E2(PSlot13(@Node^.First));
     Proc13_19F5(PSlot13(@Node^.Second));
     Current^.Next := Node;
@@ -1528,20 +1514,18 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000d3244 }
-procedure Proc13_3244(P: Pointer);
-type
-  PBinaryFile = ^File;
+procedure WriteRegionNodes(var F: File);
 var
-  Head: PChain364_13 absolute MAP.W6F0C;
+  Head: PRegionState absolute MAP.W6F0C;
   I: Word;
-  Current: PChain364_13;
+  Current: PRegionState;
 {$I-}
 begin
-  BlockWrite(PBinaryFile(P)^, MAP.W552C, 2);
+  BlockWrite(F, MAP.W552C, 2);
   Current := Head;
   for I := 1 to MAP.W552C do
   begin
-    BlockWrite(PBinaryFile(P)^, Current^, $364);
+    BlockWrite(F, Current^, $364);
     Current := Current^.Next;
   end;
 end;
@@ -1549,22 +1533,22 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x000d32b5 }
-procedure Proc13_32B5(P: Pointer);
+procedure ReadRegionState(var F: File);
 begin
-  Proc13_313E(P);
-  Proc13_2E05(P);
-  Proc13_2EBC(P);
-  Proc13_304F(P);
-  Proc13_2D49;
+  ReadRegionNodes(F);
+  ReadFirstRegionChildren(F);
+  ReadSecondRegionChildren(F);
+  ReadPlacementNodes(F);
+  RebuildRegionChildLists;
 end;
 
 { ADDRESS: MAIN 0x000d32df }
-procedure Proc13_32DF(P: Pointer);
+procedure WriteRegionState(var F: File);
 begin
-  Proc13_3244(P);
-  Proc13_2F73(P);
-  Proc13_2FE1(P);
-  Proc13_30D0(P);
+  WriteRegionNodes(F);
+  WriteFirstRegionChildren(F);
+  WriteSecondRegionChildren(F);
+  WritePlacementNodes(F);
 end;
 
 { ADDRESS: MAIN 0x000d1613 }

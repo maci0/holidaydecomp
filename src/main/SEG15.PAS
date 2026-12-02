@@ -448,7 +448,7 @@ end;
 
 { ADDRESS: MAIN 0x000f09f6 }
 procedure UpdateCellRegionMembership(R,C:Byte);
-var Up,Right,Left,Down:Byte;Parent:SCHLUSS.PChain364_13;ID:Word;
+var Up,Right,Left,Down:Byte;Parent:SCHLUSS.PRegionState;ID:Word;
 begin
  if R>=1 then Up:=MAP.Map0^[R-1,C] else Up:=0;
  if C>=1 then Left:=MAP.Map0^[R,C-1] else Left:=0;
@@ -479,7 +479,7 @@ end;
 
 { ADDRESS: MAIN 0x000f0d00 }
 procedure Proc15_0D00;
-var Up,Right,Left,Down:Byte;Parent:SCHLUSS.PChain364_13;ID:Word;
+var Up,Right,Left,Down:Byte;Parent:SCHLUSS.PRegionState;ID:Word;
 begin
  if Y>=1 then Up:=MAP.Map0^[Y-1,X] else Up:=0;
  if X>=1 then Left:=MAP.Map0^[Y,X-1] else Left:=0;
@@ -924,7 +924,7 @@ type
   TCounts = array[0..126] of TCount16;
   PCounts = ^TCounts;
 var
-  Parent: SCHLUSS.PChain364_13;
+  Parent: SCHLUSS.PRegionState;
   R, C: Byte;
 begin
   Parent := SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(Y, X));
@@ -1066,7 +1066,7 @@ type
  TShapes=array[0..126]of TShape;PShapes=^TShapes;
  TFlags=packed record Pad:array[0..$12]of Byte;Values:array[0..7]of Byte;end;
 var
- C,R:SmallInt;P:SCHLUSS.PChain364_13;
+ C,R:SmallInt;P:SCHLUSS.PRegionState;
  Flags:TFlags absolute MAP.Pad64F6;
 begin
  P:=SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(R1,C1));

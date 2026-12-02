@@ -431,7 +431,7 @@ def _linked_symbols():
                          'THighScoreCategory6Toggle.Activate',
                          'THighScoreCategory0Toggle.Activate')),
             ('EREIGN', ('Proc18_2C1F',)),
-            ('SCHLUSS', ('SkipEndingTextLines', 'TEndingResumeButton.Activate', 'TEndingScoresButton.Activate', 'TEndingReplayButton.Activate', 'TEndingStartMenuButton.Activate', 'TEndingCloseButton.Activate')),
+            ('SCHLUSS', ('RebuildRegionChildLists', 'ReadFirstRegionChildren', 'ReadSecondRegionChildren', 'WriteFirstRegionChildren', 'WriteSecondRegionChildren', 'ReadPlacementNodes', 'WritePlacementNodes', 'ReadRegionNodes', 'WriteRegionNodes', 'SkipEndingTextLines', 'TEndingResumeButton.Activate', 'TEndingScoresButton.Activate', 'TEndingReplayButton.Activate', 'TEndingStartMenuButton.Activate', 'TEndingCloseButton.Activate')),
             ('BAUEN', ('Proc21_0167', 'Proc21_0221', 'Proc21_03A6', 'TryOffsetBuildCoordinate',
                        'Proc21_0927', 'Proc21_0987', 'Proc21_14B2', 'TryActorConstruction',
                        'ExtendActorBuildRoute', 'SelectQueuedBuildCandidate', 'TryPrepareQueuedBuildPosition', 'Proc21_064B',
@@ -632,6 +632,7 @@ _LINKED_DATA = {
     0x6006: ('Pad5FE4', 0x22), 0x600A: ('Pad5FE4', 0x26),
     0x6F10: ('W6F10', 0), 0x6F12: ('W6F12', 0),
     0x6F14: ('W6F14', 0), 0x6F16: ('W6F16', 0),
+    0x6F18: ('W6F18', 0), 0x6F1A: ('W6F1A', 0), 0x6F1C: ('W6F1C', 0),
     0x7366: ('G7366', 0), 0x736E: ('G736E', 0),
     0x337C: ('Data3200', 0x17C),
     0x3C2E: ('Data3C00', 0x2E), 0x3C30: ('Data3C00', 0x30),
@@ -6143,7 +6144,18 @@ class NativeRecoveryTest(unittest.TestCase):
         menu_owner = symbols['MENU.InitializeMenu'][0]
         symbols.update({'MENU.Tumenuform.' + name: (menu_owner, entry)
                         for name, entry in decompile.published_methods(rebuilt.segments[menu_owner], 'Tumenuform')})
-        cases = ((7, 0x0B40, 190, 63, 'KOMPASS.DrawInfoGroupHeader', []),
+        cases = ((13, 0X2D49, 188, 61, 'SCHLUSS.RebuildRegionChildLists', []),
+                 (13, 0X2E05, 183, 71, 'SCHLUSS.ReadFirstRegionChildren', []),
+                 (13, 0X2EBC, 183, 71, 'SCHLUSS.ReadSecondRegionChildren', []),
+                 (13, 0X2F73, 110, 45, 'SCHLUSS.WriteFirstRegionChildren', []),
+                 (13, 0X2FE1, 110, 45, 'SCHLUSS.WriteSecondRegionChildren', []),
+                 (13, 0X304F, 129, 50, 'SCHLUSS.ReadPlacementNodes', []),
+                 (13, 0X30D0, 110, 45, 'SCHLUSS.WritePlacementNodes', []),
+                 (13, 0X313E, 262, 95, 'SCHLUSS.ReadRegionNodes', []),
+                 (13, 0X3244, 113, 45, 'SCHLUSS.WriteRegionNodes', []),
+                 (13, 0X32B5, 42, 21, 'SCHLUSS.ReadRegionState', []),
+                 (13, 0X32DF, 39, 20, 'SCHLUSS.WriteRegionState', []),
+                 (7, 0x0B40, 190, 63, 'KOMPASS.DrawInfoGroupHeader', []),
                  (7, 0x0C00, 314, 106, 'KOMPASS.DrawInfoGroupFooter', [' ', ' ']),
                  (7, 0x0D3A, 181, 67, 'KOMPASS.DrawInfoGroup', []),
                  (2, 0x2493, 186, 65, 'DATEN.GetTileStatisticsCategory', []),
@@ -6363,6 +6375,17 @@ class NativeRecoveryTest(unittest.TestCase):
                   ['komp.bmp', 'kompsu.bmp', 'kompsupr.bmp', 'kompos.bmp', 'kompospr.bmp',
                    'kompno.bmp', 'kompnopr.bmp', 'kompwe.bmp', 'kompwepr.bmp'] + [''] * 5),
                  (7, 0x3B46, 692, 269, 'KOMPASS.TLadenForm.InitializeMapLoader', ['datwin2a.bmp'] + [''] * 3))
+        region_heads = {
+            'SCHLUSS.RebuildRegionChildLists': 0X6F10,
+            'SCHLUSS.ReadFirstRegionChildren': 0X6F10,
+            'SCHLUSS.WriteFirstRegionChildren': 0X6F10,
+            'SCHLUSS.ReadSecondRegionChildren': 0X6F14,
+            'SCHLUSS.WriteSecondRegionChildren': 0X6F14,
+            'SCHLUSS.ReadPlacementNodes': 0X6F08,
+            'SCHLUSS.WritePlacementNodes': 0X6F08,
+            'SCHLUSS.ReadRegionNodes': 0X6F0C,
+            'SCHLUSS.WriteRegionNodes': 0X6F0C,
+        }
         switch_tables = (decompile.jump_tables(native), decompile.jump_tables(rebuilt))
         totals = collections.Counter()
         for segment, offset, size, count, name, expected_literals in cases:
@@ -6375,14 +6398,15 @@ class NativeRecoveryTest(unittest.TestCase):
                                       if f.offset == entry), size)
                 reference = native.segments[segment].at(offset, size)
                 if len(reference) != size:
-                    self.assertIn(name, ('GELD.ReadFinanceWindowState', 'UEBERMAP.ReadOverviewWindowState'))
+                    self.assertIn(name, ('GELD.ReadFinanceWindowState', 'UEBERMAP.ReadOverviewWindowState', 'SCHLUSS.WriteRegionState'))
                     source = native.segments[segment]
                     self.assertEqual((len(reference), source.alloc - offset), (size - 1, size))
                     self.assertEqual(native.native.segment_records[segment].min_allocation, offset + size)
                     function = decompile.Function(segment, offset, end=len(source.data))
                     mapped = b''.join(bytes(ins.bytes) for ins in decompile.procedure_body(source, function))
                     self.assertEqual(mapped[:len(reference)], reference)
-                    self.assertEqual((len(mapped), mapped[-3:]), (size, bytes.fromhex('ca0800')))
+                    cleanup = 4 if name == 'SCHLUSS.WriteRegionState' else 8
+                    self.assertEqual((len(mapped), mapped[-3:]), (size, b'\xca' + cleanup.to_bytes(2, 'little')))
                     totals['mapped_tail'] += len(mapped) - len(reference)
                     reference = mapped
                 actual = rebuilt.segments[owner].at(entry, size)
@@ -6519,10 +6543,11 @@ class NativeRecoveryTest(unittest.TestCase):
                 totals['literal'] += len(literals)
                 self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
                                  bytes(v for i, v in enumerate(reference) if i not in fields))
-                if (name.startswith(('HIGHSCOR.THighScoreCategory', 'OBJEKT.UpdateActorNegative', 'SEG15.AdjustActorBalance', 'DATEN.AreMapTileLayersClear', 'ANIM.MatchesActorStepTerrain', 'SCHLUSS.TEnding', 'MAP.TryLevelTerrainEdge', 'SEG15.TryPlaceConstructionLine', 'DARSTELL.RotateTileKindAndFrame', 'SCHLUSS.MergeRegions', 'SEG15.UpdateCellRegionMembership', 'DATEN.AdvanceTimedEvents', 'KOMPASS.DrawInfoGroup', 'DATEN.GetTileStatisticsCategory'))
+                if (name in region_heads or name.startswith(('HIGHSCOR.THighScoreCategory', 'OBJEKT.UpdateActorNegative', 'SEG15.AdjustActorBalance', 'DATEN.AreMapTileLayersClear', 'ANIM.MatchesActorStepTerrain', 'SCHLUSS.TEnding', 'MAP.TryLevelTerrainEdge', 'SEG15.TryPlaceConstructionLine', 'DARSTELL.RotateTileKindAndFrame', 'SCHLUSS.MergeRegions', 'SEG15.UpdateCellRegionMembership', 'DATEN.AdvanceTimedEvents', 'KOMPASS.DrawInfoGroup', 'DATEN.GetTileStatisticsCategory'))
                         or (name.startswith('START.TStart') and any(ins.disp == 0x66CA for ins in instructions))
                         or name == 'OPTION.TOptionenform.InitializeOptionsWindow'):
-                    address = (0x65E8 if name.startswith('KOMPASS.DrawInfoGroup') else
+                    address = (region_heads[name] if name in region_heads else
+                               0x65E8 if name.startswith('KOMPASS.DrawInfoGroup') else
                                0x7372 if name == 'DATEN.GetTileStatisticsCategory' else
                                0x6536 if name == 'DATEN.AdvanceTimedEvents' else
                                0x5528 if name in ('SCHLUSS.MergeRegions', 'SEG15.UpdateCellRegionMembership') else
@@ -6544,7 +6569,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     with self.assertRaises(AssertionError):
                         _assert_data_operands(instructions, wrong)
                 totals['fixed'] += size - len(fields)
-        self.assertEqual(dict(totals), {'far': 1723, 'near': 65, 'data': 1363, 'literal': 219, 'class': 84, 'calendar': 1, 'fixed': 55079, 'import': 8, 'case_table': 133, 'mapped_tail': 2})
+        self.assertEqual(dict(totals), {'far': 1763, 'near': 74, 'data': 1415, 'literal': 219, 'class': 84, 'calendar': 1, 'fixed': 56266, 'import': 8, 'case_table': 133, 'mapped_tail': 3})
         for obsolete in ('DrawBitmapButtonBase', 'HandleButtonMouseDownBase', 'HandleButtonMouseUpBase',
                          'NotifySliderArrowPressBase', 'NotifySliderReleaseBase', 'NotifySliderPageStepBase', 'DrawControlBase',
                          'DrawBitmapToggleBase', 'NotifyToggleStateBase', 'DrawTextInputBase', 'DrawBitmapListBase', 'NotifyListSelectionBase',
@@ -6654,12 +6679,36 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(calls[0][8, 0x12CD], (8, 0x3EAD))
         self.assertEqual(actual[:2], [symbols['DATWIN.Proc4_24A0'], symbols['HIGHSCOR.CollapseControlHeight']])
 
+    def test_region_state_file_arguments_preserve_native_stack_packets(self) -> None:
+        import decompile
+        native, rebuilt = _image(), decompile.Image(REBUILT)
+        symbols, _ = _linked_symbols()
+        calls = [decompile.internal_call_address_targets(image) for image in (native, rebuilt)]
+        for name, native_entry, native_site, caller in (
+                ('ReadRegionState', 0x32B5, 0x2A7A, 'HAUS.Proc9_2A19'),
+                ('WriteRegionState', 0x32DF, 0x2C0E, 'HAUS.Proc9_2BAE')):
+            with self.subTest(name=name):
+                target = symbols['SCHLUSS.' + name]
+                self.assertEqual([site for site, value in calls[0].items() if value == (13, native_entry)],
+                                 [(9, native_site)])
+                sites = [site for site, value in calls[1].items() if value == target]
+                self.assertEqual(len(sites), 1)
+                owner, site = sites[0]
+                caller_owner, entry = symbols[caller]
+                self.assertEqual(owner, caller_owner)
+                function = next(f for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
+                self.assertTrue(entry <= site - 6 < site + 5 <= entry + function.size)
+                expected = native.segments[9].at(native_site - 6, 11)
+                actual = rebuilt.segments[owner].at(site - 6, 11)
+                self.assertEqual(expected[:7], bytes.fromhex('8dbe80fe16579a'))
+                self.assertEqual(actual[:7], expected[:7])
+
     def test_house_save_sequence_keeps_reopen_append_and_header_bytes(self) -> None:
         import gen_tree
         body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('procedure Proc9_2BAE('))
         self.assertIn('Rewrite(F, 1);\n  BlockWrite(F, DataVal.Data0000_004E[0], 6);', body)
         self.assertIn('STATEIO.Proc0_032E(F);', body)
-        self.assertIn('SCHLUSS.Proc13_32DF(@F);', body)
+        self.assertIn('SCHLUSS.WriteRegionState(F);', body)
         self.assertIn('Close(F);\n  Reset(F, 1);\n  Seek(F, FileSize(F));', body)
         self.assertIn('HAUS.Proc9_2524(F);', body)
         self.assertIn('DATWIN.WriteMainWindowState(F, PStateFile9(MAP.P6532)^);', body)
@@ -6673,7 +6722,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('FileName: string', body)
         self.assertIn('Assign(F, FileName);\n  Reset(F, 1);\n  BlockRead(F, Header, 6);', body)
         self.assertIn('STATEIO.Proc0_0C6A(F);', body)
-        self.assertIn('SCHLUSS.Proc13_32B5(@F);', body)
+        self.assertIn('SCHLUSS.ReadRegionState(F);', body)
         self.assertIn('HAUS.Proc9_25EA(F);', body)
         self.assertIn('DATWIN.ReadMainWindowState(F, PStateFile9(MAP.P6532)^);', body)
         self.assertEqual(body.count('Close(F);'), 1)
