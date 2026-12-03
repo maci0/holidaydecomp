@@ -261,63 +261,157 @@
   },
   {
     "va": 65538,
-    "size": 28,
-    "name": "sub_10002"
+    "size": 160,
+    "name": "sub_10002",
+    "extent_history": [
+      {
+        "old_size": 28,
+        "new_size": 160,
+        "reason": "complete English accounting control-flow boundaries and near returns reviewed; 0x1044a begins inside the instruction at 0x10448 and is an erroneous independent entry",
+        "binary_hash": "cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9",
+        "changed_at": "2026-12-03T01:50:44.297648+00:00"
+      }
+    ]
   },
   {
     "va": 65698,
-    "size": 123,
-    "name": "sub_100a2"
+    "size": 146,
+    "name": "sub_100a2",
+    "extent_history": [
+      {
+        "old_size": 123,
+        "new_size": 146,
+        "reason": "complete English accounting control-flow boundaries and near returns reviewed; 0x1044a begins inside the instruction at 0x10448 and is an erroneous independent entry",
+        "binary_hash": "cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9",
+        "changed_at": "2026-12-03T01:50:44.297648+00:00"
+      }
+    ]
   },
   {
     "va": 65844,
-    "size": 121,
-    "name": "sub_10134"
+    "size": 144,
+    "name": "sub_10134",
+    "extent_history": [
+      {
+        "old_size": 121,
+        "new_size": 144,
+        "reason": "complete English accounting control-flow boundaries and near returns reviewed; 0x1044a begins inside the instruction at 0x10448 and is an erroneous independent entry",
+        "binary_hash": "cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9",
+        "changed_at": "2026-12-03T01:50:44.297648+00:00"
+      }
+    ]
   },
   {
     "va": 65988,
-    "size": 135,
-    "name": "sub_101c4"
+    "size": 158,
+    "name": "sub_101c4",
+    "extent_history": [
+      {
+        "old_size": 135,
+        "new_size": 158,
+        "reason": "complete English accounting control-flow boundaries and near returns reviewed; 0x1044a begins inside the instruction at 0x10448 and is an erroneous independent entry",
+        "binary_hash": "cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9",
+        "changed_at": "2026-12-03T01:50:44.297648+00:00"
+      }
+    ]
   },
   {
     "va": 66146,
-    "size": 134,
-    "name": "sub_10262"
+    "size": 181,
+    "name": "sub_10262",
+    "extent_history": [
+      {
+        "old_size": 134,
+        "new_size": 181,
+        "reason": "complete English accounting control-flow boundaries and near returns reviewed; 0x1044a begins inside the instruction at 0x10448 and is an erroneous independent entry",
+        "binary_hash": "cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9",
+        "changed_at": "2026-12-03T01:50:44.297648+00:00"
+      }
+    ]
   },
   {
     "va": 66327,
-    "size": 70,
-    "name": "sub_10317"
+    "size": 87,
+    "name": "sub_10317",
+    "extent_history": [
+      {
+        "old_size": 70,
+        "new_size": 87,
+        "reason": "complete English accounting control-flow boundaries and near returns reviewed; 0x1044a begins inside the instruction at 0x10448 and is an erroneous independent entry",
+        "binary_hash": "cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9",
+        "changed_at": "2026-12-03T01:50:44.297648+00:00"
+      }
+    ]
   },
   {
     "va": 66414,
-    "size": 123,
-    "name": "sub_1036e"
+    "size": 142,
+    "name": "sub_1036e",
+    "extent_history": [
+      {
+        "old_size": 123,
+        "new_size": 142,
+        "reason": "complete English accounting control-flow boundaries and near returns reviewed; 0x1044a begins inside the instruction at 0x10448 and is an erroneous independent entry",
+        "binary_hash": "cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9",
+        "changed_at": "2026-12-03T01:50:44.297648+00:00"
+      }
+    ]
   },
   {
     "va": 66556,
-    "size": 12,
-    "name": "sub_103fc"
-  },
-  {
-    "va": 66634,
-    "size": 103,
-    "name": "sub_1044a"
+    "size": 317,
+    "name": "sub_103fc",
+    "extent_history": [
+      {
+        "old_size": 12,
+        "new_size": 317,
+        "reason": "complete English accounting control-flow boundaries and near returns reviewed; 0x1044a begins inside the instruction at 0x10448 and is an erroneous independent entry",
+        "binary_hash": "cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9",
+        "changed_at": "2026-12-03T01:50:44.297648+00:00"
+      }
+    ]
   },
   {
     "va": 66901,
-    "size": 14,
-    "name": "sub_10555"
+    "size": 494,
+    "name": "sub_10555",
+    "extent_history": [
+      {
+        "old_size": 14,
+        "new_size": 494,
+        "reason": "complete English accounting control-flow boundaries and near returns reviewed; 0x1044a begins inside the instruction at 0x10448 and is an erroneous independent entry",
+        "binary_hash": "cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9",
+        "changed_at": "2026-12-03T01:50:44.297648+00:00"
+      }
+    ]
   },
   {
     "va": 67423,
-    "size": 14,
-    "name": "sub_1075f"
+    "size": 385,
+    "name": "sub_1075f",
+    "extent_history": [
+      {
+        "old_size": 14,
+        "new_size": 385,
+        "reason": "complete English accounting control-flow boundaries and near returns reviewed; 0x1044a begins inside the instruction at 0x10448 and is an erroneous independent entry",
+        "binary_hash": "cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9",
+        "changed_at": "2026-12-03T01:50:44.297648+00:00"
+      }
+    ]
   },
   {
     "va": 67808,
-    "size": 14,
-    "name": "sub_108e0"
+    "size": 199,
+    "name": "sub_108e0",
+    "extent_history": [
+      {
+        "old_size": 14,
+        "new_size": 199,
+        "reason": "complete English accounting control-flow boundaries and near returns reviewed; 0x1044a begins inside the instruction at 0x10448 and is an erroneous independent entry",
+        "binary_hash": "cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9",
+        "changed_at": "2026-12-03T01:50:44.297648+00:00"
+      }
+    ]
   },
   {
     "va": 68007,

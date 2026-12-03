@@ -101,6 +101,37 @@ end;
 {$F+}
 
 {$F-}
+{$IFDEF ENGLISH}
+{ ADDRESS: ENGLISH 0x00010134 }
+function SumActorKind0Value(Actor: Byte): LongInt;
+type
+  PActorValueNode = ^TActorValueNode;
+  TActorValueNode = packed record
+    Kind, B1, B2: Byte;
+    X, Y: Integer;
+    B7: Byte;
+    Next: PActorValueNode;
+    Value0C: LongInt;
+    Value10: Integer;
+    Value12: LongInt;
+  end;
+var
+  ActorValueHead: PActorValueNode absolute W6F10;
+  ActorValueCursor: PActorValueNode absolute G4C8A;
+  ActorValueTotal: LongInt absolute G4C96;
+begin
+  ActorValueTotal := 0;
+  ActorValueCursor := ActorValueHead;
+  while ActorValueCursor <> nil do
+  begin
+    with ActorValueCursor^ do
+      if (Kind = 0) and (TileOwnerIdMap^[X, Y] = Actor) then
+        ActorValueTotal := LongInt(Value10) + ActorValueTotal;
+    ActorValueCursor := ActorValueCursor^.Next;
+  end;
+  SumActorKind0Value := ActorValueTotal;
+end;
+{$ENDIF}
 { ADDRESS: MAIN 0x00010134 }
 function Proc1_0134(A0: Byte): LongInt;
 type
@@ -167,6 +198,118 @@ end;
 {$F+}
 
 {$F-}
+{$IFDEF ENGLISH}
+{ ADDRESS: ENGLISH 0x00010317 }
+function HasSingleRegionAtThreshold42: Boolean;
+type
+  PRegionThresholdNode = ^TRegionThresholdNode;
+  TRegionThresholdNode = packed record
+    Pad0: array[0..$351] of Byte;
+    Value352: Word;
+    Pad354: array[$354..$35F] of Byte;
+    Next: PRegionThresholdNode;
+  end;
+var
+  Count: Integer;
+  Head: PRegionThresholdNode absolute W6F0C;
+  Cursor: PRegionThresholdNode absolute G4C7E;
+begin
+  Count := 0;
+  Cursor := Head;
+  while Cursor <> nil do
+  begin
+    with Cursor^ do
+      if Value352 >= 42 then Inc(Count);
+    Cursor := Cursor^.Next;
+  end;
+  HasSingleRegionAtThreshold42 := Count = 1;
+end;
+
+{ ADDRESS: ENGLISH 0x0001036e }
+function HasNineScenario11Objects(Actor: Byte): Boolean;
+type
+  PScenario11ObjectNode = ^TScenario11ObjectNode;
+  TScenario11ObjectNode = packed record
+    Kind, B1, B2: Byte;
+    X, Y: Integer;
+    B7: Byte;
+    Next: PScenario11ObjectNode;
+    Pad0C: array[$C..$14] of Byte;
+    Value15: Byte;
+  end;
+  TKindSet = set of Byte;
+  PKindSet = ^TKindSet;
+var
+  Count: Integer;
+  Head: PScenario11ObjectNode absolute W6F14;
+  Cursor: PScenario11ObjectNode absolute G4C8E;
+begin
+  Count := 0;
+  Cursor := Head;
+  while Cursor <> nil do
+  begin
+    with Cursor^ do
+      if (Kind in PKindSet(@DATEN.Data1400[$58])^) and (Value15 >= 80) and (TileOwnerIdMap^[X, Y] = Actor) then
+        Inc(Count);
+    Cursor := Cursor^.Next;
+  end;
+  HasNineScenario11Objects := Count >= 9;
+end;
+
+{ ADDRESS: ENGLISH 0x000103fc }
+function AllRegionsMeetScenario13Threshold: Boolean;
+type
+  PValueNode = ^TValueNode;
+  TValueNode = packed record
+    Kind, B1, B2: Byte;
+    X, Y: Integer;
+    B7: Byte;
+    Next: PValueNode;
+    Pad0C: array[$C..$F] of Byte;
+    Value10: Integer;
+  end;
+  PRegionNode = ^TRegionNode;
+  TRegionNode = packed record
+    RegionId: Word;
+    Pad02: array[$2..$ED] of Byte;
+    ValueEE: LongInt;
+    PadF2: array[$F2..$35F] of Byte;
+    Next: PRegionNode;
+  end;
+var
+  Totals: array[0..3000] of LongInt;
+  RegionId: Word;
+  I: Integer;
+  Passed: Boolean;
+  ValueHead: PValueNode absolute W6F10;
+  ValueCursor: PValueNode absolute G4C8A;
+  RegionHead: PRegionNode absolute W6F0C;
+  RegionCursor: PRegionNode absolute G4C7E;
+begin
+  for I := 0 to 3000 do Totals[I] := 0;
+  ValueCursor := ValueHead;
+  while ValueCursor <> nil do
+  begin
+    with ValueCursor^ do
+      if TileOwnerIdMap^[X, Y] = 1 then
+      begin
+        RegionId := GFX.GetRegionIdAtCell(X, Y);
+        Totals[RegionId] := LongInt(Value10) + Totals[RegionId];
+      end;
+    ValueCursor := ValueCursor^.Next;
+  end;
+  Passed := True;
+  RegionCursor := RegionHead;
+  while (RegionCursor <> nil) and Passed do
+  begin
+    with RegionCursor^ do
+      Passed := Totals[RegionId] > ValueEE div 2;
+    RegionCursor := RegionCursor^.Next;
+  end;
+  AllRegionsMeetScenario13Threshold := Passed;
+end;
+{$ENDIF}
+{ ADDRESS: ENGLISH 0x00010555 }
 { ADDRESS: MAIN 0x00010297 }
 function HasPlayerWonScenario: Boolean;
 type
@@ -196,6 +339,14 @@ begin
     5: B := SumActorKind109Value(1) >= 4000;
     6: B := (SumRecentFinanceHistory(1, PRecord1(@FinanceMenuFormPtr^)^) >= 12000)
          and (ComputeWeightedRegionScore > 70);
+{$IFDEF ENGLISH}
+    8: B := HasSingleRegionAtThreshold42;
+    9: B := SumActorKind0Value(1) >= 5000;
+    10: B := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2021;
+    11: B := HasNineScenario11Objects(1);
+    12: B := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2001;
+    13: B := AllRegionsMeetScenario13Threshold;
+{$ENDIF}
     7: B := (Integer(GetCalendarYear(@PCalendarFieldsView(GameCalendar)^)) >= 2001)
          or (ComputeActorNetWorth(1) >= 1000000);
   end;
@@ -204,6 +355,7 @@ end;
 {$F+}
 
 {$F-}
+{ ADDRESS: ENGLISH 0x0001075f }
 { ADDRESS: MAIN 0x0001042b }
 function HasPlayerLostScenario: Boolean;
 type
@@ -227,6 +379,20 @@ begin
     4: B := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2027;
     5: B := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2007;
     6: B := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2017;
+{$IFDEF ENGLISH}
+    8: B := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2016;
+    9: B := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2011;
+    10: begin
+          B := IsActorBankrupt(1);
+          if B then State^.Done := 1;
+        end;
+    11: B := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2026;
+    12: begin
+          B := IsActorBankrupt(1);
+          if B then State^.Done := 1;
+        end;
+    13: B := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2026;
+{$ENDIF}
     7: begin
          B := IsActorBankrupt(1);
          if B then State^.Done := 1;

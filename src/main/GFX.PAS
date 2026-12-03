@@ -1118,6 +1118,7 @@ begin
     A3);
 end;
 
+{ ADDRESS: ENGLISH 0x00062fca }
 { ADDRESS: MAIN 0x00061e62 }
 function GetRegionIdAtCell(Row, Col: SmallInt): Word;
 begin

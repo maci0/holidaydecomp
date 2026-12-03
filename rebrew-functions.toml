@@ -16071,3 +16071,73 @@ symbol = "SetScenario10BuildingChoiceCount"
 file = "src/main/BAUEN.PAS"
 updated_by = "intake"
 updated_at = "2026-12-03T00:31:05+00:00"
+
+["ENGLISH.0x00010134"]
+size = 144
+note = "English source candidate. Complete 144-byte actual-source compiler probe agrees after explicit named data, near/far provider and switch operand translation; no unexplained bytes. No raw linked or per-function byte verdict."
+symbol = "SumActorKind0Value"
+name = "SumActorKind0Value"
+file = "src/main/ABRECHNE.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-03T01:56:09+00:00"
+
+["ENGLISH.0x00010317"]
+size = 87
+note = "English source candidate. Complete 87-byte actual-source compiler probe agrees after explicit named data, near/far provider and switch operand translation; no unexplained bytes. No raw linked or per-function byte verdict."
+symbol = "HasSingleRegionAtThreshold42"
+name = "HasSingleRegionAtThreshold42"
+file = "src/main/ABRECHNE.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-03T01:56:09+00:00"
+
+["ENGLISH.0x0001036e"]
+size = 142
+note = "English source candidate. Complete 142-byte actual-source compiler probe agrees after explicit named data, near/far provider and switch operand translation; no unexplained bytes. No raw linked or per-function byte verdict."
+symbol = "HasNineScenario11Objects"
+name = "HasNineScenario11Objects"
+file = "src/main/ABRECHNE.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-03T01:56:09+00:00"
+
+["ENGLISH.0x000103fc"]
+size = 317
+note = "English source candidate. Complete 317-byte actual-source compiler probe agrees after explicit named data, near/far provider and switch operand translation; no unexplained bytes. No raw linked or per-function byte verdict."
+symbol = "AllRegionsMeetScenario13Threshold"
+name = "AllRegionsMeetScenario13Threshold"
+file = "src/main/ABRECHNE.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-03T01:56:09+00:00"
+
+["ENGLISH.0x00010555"]
+size = 494
+note = "English source candidate. Complete 494-byte actual-source compiler probe agrees after explicit named data, near/far provider and switch operand translation; no unexplained bytes. No raw linked or per-function byte verdict."
+symbol = "HasPlayerWonScenario"
+name = "HasPlayerWonScenario"
+file = "src/main/ABRECHNE.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-03T01:56:09+00:00"
+
+["ENGLISH.0x0001075f"]
+size = 385
+note = "English source candidate. Complete 385-byte actual-source compiler probe agrees after explicit named data, near/far provider and switch operand translation; no unexplained bytes. No raw linked or per-function byte verdict."
+symbol = "HasPlayerLostScenario"
+name = "HasPlayerLostScenario"
+file = "src/main/ABRECHNE.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-03T01:56:09+00:00"
+
+["ENGLISH.0x00062fca"]
+size = 305
+note = "English source candidate. Complete 305-byte actual-source compiler probe agrees after explicit named data, near/far provider and switch operand translation; no unexplained bytes. No raw linked or per-function byte verdict."
+symbol = "GetRegionIdAtCell"
+name = "GetRegionIdAtCell"
+file = "src/main/GFX.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-03T01:56:09+00:00"

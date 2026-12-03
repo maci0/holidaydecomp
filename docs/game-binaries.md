@@ -47,6 +47,16 @@ asset-name anchors. These are references, not proof that the named assets are
 available. Reusing the recovered German source does not establish an English
 rebuild or make this a resource-only translation.
 
+The binaries do not establish whether the original developers kept one source
+tree or separate edition trees. Shared units, language-specific form resources
+and compile-time edition branches can express the observed differences; our
+`ENGLISH` define is a reconstruction choice, not a recovered original symbol.
+Delphi 1's `LoadStr` and Windows string tables also support separating display
+text from code. The [resource API documentation](https://docwiki.embarcadero.com/Libraries/Alexandria/en/System.SysUtils.LoadStr)
+describes this localization pattern. Moving Holiday's existing inline strings
+into new resources would change its layout, so the primary German reproduction
+retains the observed string storage and resource order.
+
 The configured english target uses the ENGLISH metadata namespace and the
 pinned Delphi compiler. Its CLI-generated native inventory lives in
 src/english/function_structure.json. The shared source root includes src/main;
@@ -196,6 +206,22 @@ It checks 63 canonical data cells, all 52 literal references, eleven class
 references and all three thirteen-entry dispatch tables. This establishes
 bounded source agreement, not English production placement or whole-file
 equality.
+
+## English accounting scenarios
+
+The shared accounting source now includes the four additional English scenario
+predicates and the six extra cases in each outcome switch. The predicates retain
+the native signed totals, field widths, list traversal and 12,016-byte stack
+frame. The scenario 11 kind set views the existing 32-byte data owner at 1458;
+it adds no storage. Unknown field roles remain explicit in the source.
+
+The [actual-source accounting test](../tools/test_english_accounting.py) checks
+seven complete bodies covering 1,874 bytes, including the independently checked
+region lookup callee, with named data and call bindings. It checks all 14 targets
+in each outcome table. These are translated operand comparisons, with no raw
+linked verdict or whole-file equality claim. The English native inventory also
+retains reviewed extent history and retires an erroneous entry inside an
+instruction in the large region predicate.
 
 ## English high-score reconstruction
 

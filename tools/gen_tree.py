@@ -1182,7 +1182,37 @@ end;""",
         ),
         (
             'function Proc1_0134(A0: Byte): LongInt;',
-            """function Proc1_0134(A0: Byte): LongInt;
+            """{$IFDEF ENGLISH}
+function SumActorKind0Value(Actor: Byte): LongInt;
+type
+  PActorValueNode = ^TActorValueNode;
+  TActorValueNode = packed record
+    Kind, B1, B2: Byte;
+    X, Y: Integer;
+    B7: Byte;
+    Next: PActorValueNode;
+    Value0C: LongInt;
+    Value10: Integer;
+    Value12: LongInt;
+  end;
+var
+  ActorValueHead: PActorValueNode absolute W6F10;
+  ActorValueCursor: PActorValueNode absolute G4C8A;
+  ActorValueTotal: LongInt absolute G4C96;
+begin
+  ActorValueTotal := 0;
+  ActorValueCursor := ActorValueHead;
+  while ActorValueCursor <> nil do
+  begin
+    with ActorValueCursor^ do
+      if (Kind = 0) and (TileOwnerIdMap^[X, Y] = Actor) then
+        ActorValueTotal := LongInt(Value10) + ActorValueTotal;
+    ActorValueCursor := ActorValueCursor^.Next;
+  end;
+  SumActorKind0Value := ActorValueTotal;
+end;
+{$ENDIF}
+function Proc1_0134(A0: Byte): LongInt;
 type
   PNode1 = ^TNode1;
   TNode1 = packed record
@@ -1219,12 +1249,12 @@ end;""",
         ),
         (
             'function HasPlayerWonScenario: Boolean;',
-            'function HasPlayerWonScenario: Boolean;\ntype\n  TState1 = packed record\n    Pad: array[0..$7F]of Byte;\n    Flags: array[0..7]of Byte;\n  end;\n  PState1 = ^TState1;\n  PRecord1 = ^TFinanceWindowStateView;\nvar\n  B: Boolean;\n  State: PState1 absolute G6F24;\nbegin\n  case ShortInt(DataVal.Pair006E[0]) of\n    0: B := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2056;\n    1: B := ComputeActorNetWorth(1) >= 50000000;\n    2: B := SumRecentFinanceHistory(1, PRecord1(@FinanceMenuFormPtr^)^) >= 120000;\n    3: B := (State^.Flags[0] = 0)\n         and (State^.Flags[1] <> 0)\n         and (State^.Flags[2] <> 0)\n         and (State^.Flags[3] <> 0)\n         and (State^.Flags[4] <> 0)\n         and (State^.Flags[5] <> 0)\n         and (State^.Flags[6] <> 0)\n         and (State^.Flags[7] <> 0);\n    4: B := Proc1_0134(1) >= 4000;\n    5: B := SumActorKind109Value(1) >= 4000;\n    6: B := (SumRecentFinanceHistory(1, PRecord1(@FinanceMenuFormPtr^)^) >= 12000)\n         and (ComputeWeightedRegionScore > 70);\n    7: B := (Integer(GetCalendarYear(@PCalendarFieldsView(GameCalendar)^)) >= 2001)\n         or (ComputeActorNetWorth(1) >= 1000000);\n  end;\n  HasPlayerWonScenario := B;\nend;',
+            '{$IFDEF ENGLISH}\nfunction HasSingleRegionAtThreshold42: Boolean;\ntype\n  PRegionThresholdNode = ^TRegionThresholdNode;\n  TRegionThresholdNode = packed record\n    Pad0: array[0..$351] of Byte;\n    Value352: Word;\n    Pad354: array[$354..$35F] of Byte;\n    Next: PRegionThresholdNode;\n  end;\nvar\n  Count: Integer;\n  Head: PRegionThresholdNode absolute W6F0C;\n  Cursor: PRegionThresholdNode absolute G4C7E;\nbegin\n  Count := 0;\n  Cursor := Head;\n  while Cursor <> nil do\n  begin\n    with Cursor^ do\n      if Value352 >= 42 then Inc(Count);\n    Cursor := Cursor^.Next;\n  end;\n  HasSingleRegionAtThreshold42 := Count = 1;\nend;\n\nfunction HasNineScenario11Objects(Actor: Byte): Boolean;\ntype\n  PScenario11ObjectNode = ^TScenario11ObjectNode;\n  TScenario11ObjectNode = packed record\n    Kind, B1, B2: Byte;\n    X, Y: Integer;\n    B7: Byte;\n    Next: PScenario11ObjectNode;\n    Pad0C: array[$C..$14] of Byte;\n    Value15: Byte;\n  end;\n  TKindSet = set of Byte;\n  PKindSet = ^TKindSet;\nvar\n  Count: Integer;\n  Head: PScenario11ObjectNode absolute W6F14;\n  Cursor: PScenario11ObjectNode absolute G4C8E;\nbegin\n  Count := 0;\n  Cursor := Head;\n  while Cursor <> nil do\n  begin\n    with Cursor^ do\n      if (Kind in PKindSet(@DataVal.Data1400[$58])^) and (Value15 >= 80) and (TileOwnerIdMap^[X, Y] = Actor) then\n        Inc(Count);\n    Cursor := Cursor^.Next;\n  end;\n  HasNineScenario11Objects := Count >= 9;\nend;\n\nfunction AllRegionsMeetScenario13Threshold: Boolean;\ntype\n  PValueNode = ^TValueNode;\n  TValueNode = packed record\n    Kind, B1, B2: Byte;\n    X, Y: Integer;\n    B7: Byte;\n    Next: PValueNode;\n    Pad0C: array[$C..$F] of Byte;\n    Value10: Integer;\n  end;\n  PRegionNode = ^TRegionNode;\n  TRegionNode = packed record\n    RegionId: Word;\n    Pad02: array[$2..$ED] of Byte;\n    ValueEE: LongInt;\n    PadF2: array[$F2..$35F] of Byte;\n    Next: PRegionNode;\n  end;\nvar\n  Totals: array[0..3000] of LongInt;\n  RegionId: Word;\n  I: Integer;\n  Passed: Boolean;\n  ValueHead: PValueNode absolute W6F10;\n  ValueCursor: PValueNode absolute G4C8A;\n  RegionHead: PRegionNode absolute W6F0C;\n  RegionCursor: PRegionNode absolute G4C7E;\nbegin\n  for I := 0 to 3000 do Totals[I] := 0;\n  ValueCursor := ValueHead;\n  while ValueCursor <> nil do\n  begin\n    with ValueCursor^ do\n      if TileOwnerIdMap^[X, Y] = 1 then\n      begin\n        RegionId := GFX.GetRegionIdAtCell(X, Y);\n        Totals[RegionId] := LongInt(Value10) + Totals[RegionId];\n      end;\n    ValueCursor := ValueCursor^.Next;\n  end;\n  Passed := True;\n  RegionCursor := RegionHead;\n  while (RegionCursor <> nil) and Passed do\n  begin\n    with RegionCursor^ do\n      Passed := Totals[RegionId] > ValueEE div 2;\n    RegionCursor := RegionCursor^.Next;\n  end;\n  AllRegionsMeetScenario13Threshold := Passed;\nend;\n{$ENDIF}\nfunction HasPlayerWonScenario: Boolean;\ntype\n  TState1 = packed record\n    Pad: array[0..$7F]of Byte;\n    Flags: array[0..7]of Byte;\n  end;\n  PState1 = ^TState1;\n  PRecord1 = ^TFinanceWindowStateView;\nvar\n  B: Boolean;\n  State: PState1 absolute G6F24;\nbegin\n  case ShortInt(DataVal.Pair006E[0]) of\n    0: B := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2056;\n    1: B := ComputeActorNetWorth(1) >= 50000000;\n    2: B := SumRecentFinanceHistory(1, PRecord1(@FinanceMenuFormPtr^)^) >= 120000;\n    3: B := (State^.Flags[0] = 0)\n         and (State^.Flags[1] <> 0)\n         and (State^.Flags[2] <> 0)\n         and (State^.Flags[3] <> 0)\n         and (State^.Flags[4] <> 0)\n         and (State^.Flags[5] <> 0)\n         and (State^.Flags[6] <> 0)\n         and (State^.Flags[7] <> 0);\n    4: B := Proc1_0134(1) >= 4000;\n    5: B := SumActorKind109Value(1) >= 4000;\n    6: B := (SumRecentFinanceHistory(1, PRecord1(@FinanceMenuFormPtr^)^) >= 12000)\n         and (ComputeWeightedRegionScore > 70);\n{$IFDEF ENGLISH}\n    8: B := HasSingleRegionAtThreshold42;\n    9: B := SumActorKind0Value(1) >= 5000;\n    10: B := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2021;\n    11: B := HasNineScenario11Objects(1);\n    12: B := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2001;\n    13: B := AllRegionsMeetScenario13Threshold;\n{$ENDIF}\n    7: B := (Integer(GetCalendarYear(@PCalendarFieldsView(GameCalendar)^)) >= 2001)\n         or (ComputeActorNetWorth(1) >= 1000000);\n  end;\n  HasPlayerWonScenario := B;\nend;',
             'native 1:0297: eight mode conditions over calendar year, signed balances/totals, completion flags and weighted mean; all helpers retain actual return contracts; executable388 bytes plus following16-byte042b jump table in catalog extent404; complete388-byte probe142/142 shapes F1 1.00; all bytes outside thirteen DS operands and six far calls agree after checked rebases of three verified near providers and CS table; all four global cells and all helper operands anchoredG6f24; full eight-entry prefix checked, trailing table belongs042b, near',
         ),
         (
             'function HasPlayerLostScenario: Boolean;',
-            'function HasPlayerLostScenario: Boolean;\ntype\n  TState1 = packed record\n    Pad: array[0..$7F]of Byte;\n    Done: Byte;\n  end;\n  PState1 = ^TState1;\nvar\n  B: Boolean;\n  State: PState1 absolute G6F24;\nbegin\n  case ShortInt(DataVal.Pair006E[0]) of\n    0: begin\n         B := IsActorBankrupt(1);\n         if B then State^.Done := 1;\n       end;\n    1: B := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2017;\n    2: B := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2017;\n    3: B := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2017;\n    4: B := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2027;\n    5: B := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2007;\n    6: B := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2017;\n    7: begin\n         B := IsActorBankrupt(1);\n         if B then State^.Done := 1;\n       end;\n  end;\n  HasPlayerLostScenario := B;\nend;',
+            'function HasPlayerLostScenario: Boolean;\ntype\n  TState1 = packed record\n    Pad: array[0..$7F]of Byte;\n    Done: Byte;\n  end;\n  PState1 = ^TState1;\nvar\n  B: Boolean;\n  State: PState1 absolute G6F24;\nbegin\n  case ShortInt(DataVal.Pair006E[0]) of\n    0: begin\n         B := IsActorBankrupt(1);\n         if B then State^.Done := 1;\n       end;\n    1: B := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2017;\n    2: B := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2017;\n    3: B := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2017;\n    4: B := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2027;\n    5: B := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2007;\n    6: B := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2017;\n{$IFDEF ENGLISH}\n    8: B := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2016;\n    9: B := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2011;\n    10: begin\n          B := IsActorBankrupt(1);\n          if B then State^.Done := 1;\n        end;\n    11: B := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2026;\n    12: begin\n          B := IsActorBankrupt(1);\n          if B then State^.Done := 1;\n        end;\n    13: B := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2026;\n{$ENDIF}\n    7: begin\n         B := IsActorBankrupt(1);\n         if B then State^.Done := 1;\n       end;\n  end;\n  HasPlayerLostScenario := B;\nend;',
             'native 1:042b: eight mode branches; modes0/7 reuse0002 and mark state80, other modes test calendar year2017/2027/2007 via GFX03ac Word getter; outside0..7 retains native undefined local result; complete231-byte probe; all bytes outside nine DS operands and six far calls agree after checked near-target and CS-table rebases; three global cells anchoredG6f24, full eight-entry prefix table checked; both near calls bind verified160-byte0002, all six calendar targets match native21-byte getter, near',
         ),
         (
