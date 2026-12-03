@@ -16231,3 +16231,93 @@ file = "src/main/UBERMENU.PAS"
 kind = "FUNCTION"
 updated_by = "intake"
 updated_at = "2026-12-03T04:45:50+00:00"
+
+["ENGLISH.0x00023582"]
+size = 450
+note = "Source body: candidate; not a byte-match verdict."
+name = "ReturnToStartMenu"
+symbol = "ReturnToStartMenu"
+file = "src/main/DATEN.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-03T05:28:23+00:00"
+
+["ENGLISH.0x00023b21"]
+size = 142
+note = "Source body: candidate; not a byte-match verdict."
+name = "SetMidiOutputVolume"
+symbol = "SetMidiOutputVolume"
+file = "src/main/MIDIPLAY.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-03T05:35:20+00:00"
+
+["ENGLISH.0x00023baf"]
+size = 352
+note = "Source body: candidate; not a byte-match verdict."
+name = "Proc3_367E"
+symbol = "Proc3_367E"
+file = "src/main/MIDIPLAY.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-03T05:35:20+00:00"
+
+["ENGLISH.0x00023d0f"]
+size = 54
+note = "Source body: candidate; not a byte-match verdict."
+name = "Proc3_37DE"
+symbol = "Proc3_37DE"
+file = "src/main/MIDIPLAY.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-03T05:35:20+00:00"
+
+["ENGLISH.0x00023d45"]
+size = 60
+note = "Source body: candidate; not a byte-match verdict."
+name = "Proc3_3814"
+symbol = "Proc3_3814"
+file = "src/main/MIDIPLAY.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-03T05:35:20+00:00"
+
+["ENGLISH.0x00023d81"]
+size = 117
+note = "Source body: candidate; not a byte-match verdict."
+name = "StartMusicPlayback"
+symbol = "StartMusicPlayback"
+file = "src/main/MIDIPLAY.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-03T05:35:20+00:00"
+
+["ENGLISH.0x00023df6"]
+size = 49
+note = "Source body: candidate; not a byte-match verdict."
+name = "StopMusicPlayback"
+symbol = "StopMusicPlayback"
+file = "src/main/MIDIPLAY.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-03T05:35:20+00:00"
+
+["ENGLISH.0x00023e27"]
+size = 7
+note = "Source body: candidate; not a byte-match verdict."
+name = "WriteStateHook"
+symbol = "WriteStateHook"
+file = "src/main/MIDIPLAY.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-03T05:35:20+00:00"
+
+["ENGLISH.0x00023e2e"]
+size = 7
+note = "Source body: candidate; not a byte-match verdict."
+name = "ReadStateHook"
+symbol = "ReadStateHook"
+file = "src/main/MIDIPLAY.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-03T05:35:20+00:00"

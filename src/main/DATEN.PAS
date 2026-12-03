@@ -128,9 +128,15 @@ procedure WriteTimedEventsState(var A0: file);
 
 implementation
 
+{$IFDEF ENGLISH}
+uses Dialogs, BACKGROU, MIDIPLAY, DUMMY, ABRECHNE, BAUMENU, SCHIRM, ENDE, AUKTION, SABOTAGE, GFX,
+  INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL, START, LADEN, OPTIONEN, HIGHSCOR, SCHLUSS,
+  GELDMENU, SEG15, UBERMENU, WASNUN, PAUSE, HELP, ANIM, SOUND, MAP, UEMAP2;
+{$ELSE}
 uses BACKGROU, DUMMY, ABRECHNE, BAUMENU, SCHIRM, ENDE, AUKTION, SABOTAGE, GFX, INFOBOXU, DATMENU,
   KOMPASS, MONITOR, DARSTELL, START, LADEN, OPTIONEN, HIGHSCOR, SCHLUSS, GELDMENU, SEG15, UBERMENU,
   WASNUN, PAUSE, HELP, ANIM, SOUND, MAP, UEMAP2;
+{$ENDIF}
 
 procedure Kick2_2;
 begin
@@ -1222,6 +1228,7 @@ begin
     BAUMENU.Proc3_29F7(MAP.BuildMenuFormPtr^);
 end;
 
+{ ADDRESS: ENGLISH 0x00023582 }
 { ADDRESS: MAIN 0x000225dc }
 procedure ReturnToStartMenu;
 type
@@ -1232,19 +1239,43 @@ type
  PStartRec2=^TStartRec2;
  TControlTable2=array[0..16]of TForm;
  PControlTable2=^TControlTable2;
+{$IFDEF ENGLISH}
+var I:ShortInt;RequiredMediaPresent:Boolean;MessageText:string;
+{$ELSE}
 var I:ShortInt;
+{$ENDIF}
 begin
  MONITOR.Proc9_2BAE(PPath2(@MAP.TileAnchorA[$2C])^+'Last.map');
  for I:=0 to 16 do
   if(I<>11)and(I<>10)then PControlTable2(@MAP.Pad645A[$12])^[I].Hide;
  GFX.ReleaseGameSession;
  TControl(MAP.BackgroundFormPtr).Refresh;
+{$IFDEF ENGLISH}
+ repeat
+  RequiredMediaPresent:=True;
+  if not FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'surfwm.avi')then
+  begin
+   RequiredMediaPresent:=False;
+   case Byte(1) of
+    0:MessageText:='Bitte legen Sie die HOLIDAY ISLAND CD in das CD-Rom Laufwerk.';
+    3:MessageText:='Please put the HOLIDAY ISLAND CD in the CD-Rom Drive.';
+    1,2:MessageText:='Please put the HOLIDAY ISLAND CD in the CD-Rom Drive.';
+   end;
+   if Dialogs.MessageDlg(MessageText,Dialogs.mtInformation,[Dialogs.mbOK,Dialogs.mbCancel],0)=Controls.mrCancel then Halt(0);
+  end;
+ until RequiredMediaPresent;
+{$ENDIF}
  MONITOR.Proc9_2A05;
  GFX.InitializeGameResources;
  BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.FileName:=PPath2(@MAP.Pad4E8C[$7A])^+'holiday.mid';
  BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Open;
  BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Play;
+{$IFDEF ENGLISH}
+ TControl(MAP.BackgroundFormPtr).Enabled:=False;
+ BACKGROU.THintergrund(MAP.BackgroundFormPtr).backgroundimage.Enabled:=False;
+{$ELSE}
  TControl(MAP.BackgroundFormPtr).Enabled:=True;
+{$ENDIF}
  PPointer2(@MAP.StartFormPtr)^:=Pointer(START.TStartform.Create(Application));
  START.InitializeStartWindow(PStartRec2(PPointer2(@MAP.StartFormPtr)^)^);
  START.ShowStartWindow(START.PStartModeControlsView(PPointer2(@MAP.StartFormPtr)^)^);
@@ -1325,7 +1356,13 @@ type
  TBuild2=packed record Pad:array[0..$1FD]of Byte;Active:Byte;end;
  PBuild2=^TBuild2;
 begin
- BAUMENU.SetMidiOutputVolume(LongInt(MAP.MidiVolumeBits));
+
+{$IFDEF ENGLISH}
+MIDIPLAY.SetMidiOutputVolume
+{$ELSE}
+BAUMENU.SetMidiOutputVolume
+{$ENDIF}
+(LongInt(MAP.MidiVolumeBits));
  SOUND.SetWaveOutputVolume(MAP.WaveEffectsVolume);
  if D005A[1]=0 then
  begin

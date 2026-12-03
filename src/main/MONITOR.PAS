@@ -130,9 +130,15 @@ type
 
 implementation
 
+{$IFDEF ENGLISH}
+uses WinProcs, STATEIO, BACKGROU, MIDIPLAY, DUMMY, ABRECHNE, DATEN, BAUMENU, SCHIRM, ENDE, AUKTION,
+  SABOTAGE, GFX, INFOBOXU, DATMENU, KOMPASS, DARSTELL, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, SEG15,
+  UBERMENU, WASNUN, PAUSE, HELP, ANIM, OBJEKT, SOUND, BAUEN, MAP, UEMAP2, SEG24;
+{$ELSE}
 uses WinProcs, STATEIO, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUMENU, SCHIRM, ENDE, AUKTION, SABOTAGE,
   GFX, INFOBOXU, DATMENU, KOMPASS, DARSTELL, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, SEG15, UBERMENU,
   WASNUN, PAUSE, HELP, ANIM, OBJEKT, SOUND, BAUEN, MAP, UEMAP2, SEG24;
+{$ENDIF}
 
 function FieldAddr9(P: PFar9): Pointer;
 begin
@@ -1417,7 +1423,13 @@ begin
   GELDMENU.ReadFinanceWindowState(F, GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
   GFX.ReadGameCalendar(F);
   BAUMENU.Proc3_3E46(F);
-  BAUMENU.ReadStateHook(F);
+
+{$IFDEF ENGLISH}
+MIDIPLAY.ReadStateHook
+{$ELSE}
+BAUMENU.ReadStateHook
+{$ENDIF}
+(F);
   MONITOR.Proc9_25EA(F);
   BACKGROU.ReadStateHook(F);
   SCHIRM.ReadMainWindowState(F, PStateFile9(MAP.MainScreenFormPtr)^);
@@ -1461,7 +1473,13 @@ begin
   GELDMENU.WriteFinanceWindowState(F, GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
   GFX.WriteGameCalendar(F);
   BAUMENU.Proc3_3DD6(F);
-  BAUMENU.WriteStateHook(F);
+
+{$IFDEF ENGLISH}
+MIDIPLAY.WriteStateHook
+{$ELSE}
+BAUMENU.WriteStateHook
+{$ENDIF}
+(F);
   MONITOR.Proc9_2524(F);
   BACKGROU.WriteStateHook(F);
   SCHIRM.WriteMainWindowState(F, PStateFile9(MAP.MainScreenFormPtr)^);

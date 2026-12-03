@@ -88,6 +88,7 @@ procedure Proc3_2FA2(var Obj: TBuildHit3);
 procedure Proc3_3203(var Obj: TBuildHit3);
 procedure Proc3_3350(var F: file; var Obj: TBuildHit3);
 procedure Proc3_34A0(var F: file; var Obj: TBuildHit3);
+{$IFNDEF ENGLISH}
 procedure SetMidiOutputVolume(Value: LongInt);
 procedure Proc3_367E;
 procedure Proc3_37DE;
@@ -96,6 +97,7 @@ procedure StartMusicPlayback;
 procedure StopMusicPlayback;
 procedure WriteStateHook(var StateFile: file);
 procedure ReadStateHook(var StateFile: file);
+{$ENDIF}
 procedure Proc3_3904;
 function Proc3_394E: ShortInt;
 procedure Proc3_399A;
@@ -1170,6 +1172,7 @@ begin
   {$I+}
 end;
 
+{$IFNDEF ENGLISH}
 { ADDRESS: MAIN 0x000335f0 }
 procedure SetMidiOutputVolume(Value: LongInt);
 type
@@ -1324,6 +1327,7 @@ begin
   { Native body is empty; retain the four-byte far argument cleanup. }
 end;
 
+{$ENDIF}
 { ADDRESS: MAIN 0x00033904 }
 procedure Proc3_3904;
 type

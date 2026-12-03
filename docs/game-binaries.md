@@ -283,6 +283,30 @@ SDK calls, imports, public source callees and literal virtual slots. Other nearb
 helper implementations remain outside that complete-body claim. Native extent
 repairs preserve the evidence for four formerly truncated entries.
 
+## English return-to-menu and MIDI ownership
+
+`DATEN.ReturnToStartMenu` restores the English CD retry loop before session
+resources are rebuilt. It checks `surfwm.avi`, retries after confirmation and
+halts on cancellation. It then disables the background form and its image.
+The [return compiler test](../tools/test_english_return_menu.py) checks the full
+450-byte body, 148-byte local prefix, canonical globals, constructor class
+operand and all 27 far calls. The German branch retains its original sequence.
+
+The generator selects [MIDIPLAY.PAS](../src/main/MIDIPLAY.PAS) for the English
+MIDI playback family, with the original BAUMENU definitions retained for German.
+This is a reconstruction unit name, not a recovered historical filename.
+Qualified callers and OPTIONEN's unqualified music calls select the actual
+owner directly. There are no forwarding procedures or new data allocations.
+Existing owner includes and absolute views stay in their original units.
+
+The [MIDI compiler test](../tools/test_english_midi.py) checks all eight complete
+bodies, totaling 788 bytes, their order and 25 explicitly resolved calls. It also
+checks the complete linked MPLAYER and SYSTEM providers and their relocation
+records against the English reference. Source-partition trials preserve existing
+data placements and resource inputs. Native MIDI placement remains unfinished:
+matching bodies in a new unit do not establish the final segment or entry offsets.
+English executable equality remains unfinished; the normal German file is exact.
+
 ## English ending selection
 
 `SCHLUSS.LoadEndingText` reads `Schluss.txt` from the English upgrade directory,

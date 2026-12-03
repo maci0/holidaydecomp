@@ -161,8 +161,13 @@ type
 
 implementation
 
+{$IFDEF ENGLISH}
+uses MIDIPLAY, ABRECHNE, BAUMENU, SCHIRM, ENDE, GFX, DATMENU, MONITOR, HIGHSCOR, GELDMENU, WASNUN,
+  PAUSE, HELP, SOUND, MAP;
+{$ELSE}
 uses ABRECHNE, BAUMENU, SCHIRM, ENDE, GFX, DATMENU, MONITOR, HIGHSCOR, GELDMENU, WASNUN, PAUSE,
   HELP, SOUND, MAP;
+{$ENDIF}
 
 { ADDRESS: MAIN 0x000d0180 }
 procedure TEndingResumeButton.Activate;
@@ -178,7 +183,13 @@ begin
   TControl(MAP.MainScreenFormPtr).BringToFront;
   SCHIRM.Proc4_24B7;
   if State.Form.UnrecoveredState[$878] <> 0 then
-    BAUMENU.StartMusicPlayback;
+
+{$IFDEF ENGLISH}
+MIDIPLAY.StartMusicPlayback
+{$ELSE}
+BAUMENU.StartMusicPlayback
+{$ENDIF}
+;
 end;
 
 { ADDRESS: MAIN 0x000d01b3 }
@@ -534,7 +545,13 @@ begin
  R.Active:=0;R.Mode:=0;
  SCHIRM.Proc4_24A0;
  R.FlagF8A:=DATEN.Pair005A[1];
- BAUMENU.StopMusicPlayback;
+
+{$IFDEF ENGLISH}
+MIDIPLAY.StopMusicPlayback
+{$ELSE}
+BAUMENU.StopMusicPlayback
+{$ENDIF}
+;
  HELP.CollapseControlHeight(TControl(@DATMENU.PByte8(PSlot13(@MAP.TileAnchorB[$FC])^)^));
  MONITOR.Proc9_077A;
  DATEN.SaveAndDisableOtherWindows(14);

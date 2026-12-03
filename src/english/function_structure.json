@@ -1173,8 +1173,17 @@
   },
   {
     "va": 144770,
-    "size": 41,
-    "name": "sub_23582"
+    "size": 450,
+    "name": "sub_23582",
+    "extent_history": [
+      {
+        "old_size": 41,
+        "new_size": 450,
+        "reason": "ReturnToStartMenu at 2:3582..3744 is anchored by three fixup-backed callers and a complete 168-instruction source-corresponding body. Its 148-byte local string prefix, all operands, branch targets, frame and RETF were checked against an actual owning DATEN build.",
+        "binary_hash": "cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9",
+        "changed_at": "2026-12-03T05:28:22.985345+00:00"
+      }
+    ]
   },
   {
     "va": 145220,
@@ -1223,13 +1232,31 @@
   },
   {
     "va": 146351,
-    "size": 14,
-    "name": "sub_23baf"
+    "size": 352,
+    "name": "sub_23baf",
+    "extent_history": [
+      {
+        "old_size": 14,
+        "new_size": 352,
+        "reason": "Complete MIDI procedures have identical literal bodies outside explicitly resolved far-call operands in actual MIDIPLAY builds. Native entries 2:3BAF and 2:3D0F end at the next proven procedure entries 3D0F and 3D45; all instructions, frames, branches and returns are checked.",
+        "binary_hash": "cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9",
+        "changed_at": "2026-12-03T05:35:20.244581+00:00"
+      }
+    ]
   },
   {
     "va": 146703,
-    "size": 11,
-    "name": "sub_23d0f"
+    "size": 54,
+    "name": "sub_23d0f",
+    "extent_history": [
+      {
+        "old_size": 11,
+        "new_size": 54,
+        "reason": "Complete MIDI procedures have identical literal bodies outside explicitly resolved far-call operands in actual MIDIPLAY builds. Native entries 2:3BAF and 2:3D0F end at the next proven procedure entries 3D0F and 3D45; all instructions, frames, branches and returns are checked.",
+        "binary_hash": "cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9",
+        "changed_at": "2026-12-03T05:35:20.244581+00:00"
+      }
+    ]
   },
   {
     "va": 146757,

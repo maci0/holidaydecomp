@@ -241,8 +241,13 @@ type
 
 implementation
 
+{$IFDEF ENGLISH}
+uses WinProcs, WinTypes, MIDIPLAY, BAUMENU, SCHIRM, ENDE, GFX, DATMENU, HIGHSCOR, SCHLUSS, CREDIT,
+  WASNUN, PAUSE, HELP, ANIM, SOUND, MAP;
+{$ELSE}
 uses WinProcs, WinTypes, BAUMENU, SCHIRM, ENDE, GFX, DATMENU, HIGHSCOR, SCHLUSS, CREDIT, WASNUN,
   PAUSE, HELP, ANIM, SOUND, MAP;
+{$ENDIF}
 
 procedure TControlDispatchView.Activate;
 begin

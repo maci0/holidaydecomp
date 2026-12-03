@@ -2118,7 +2118,7 @@ end;""",
         ),
         (
             'procedure ReturnToStartMenu;',
-            "procedure ReturnToStartMenu;\ntype\n TPath2=string[144];\n PPath2=^TPath2;\n PPointer2=^Pointer;\n TStartRec2=START.TStartWindowStateView;\n PStartRec2=^TStartRec2;\n TControlTable2=array[0..16]of TForm;\n PControlTable2=^TControlTable2;\nvar I:ShortInt;\nbegin\n MONITOR.Proc9_2BAE(PPath2(@MAP.TileAnchorA[$2C])^+'Last.map');\n for I:=0 to 16 do\n  if(I<>11)and(I<>10)then PControlTable2(@MAP.Pad645A[$12])^[I].Hide;\n GFX.ReleaseGameSession;\n TControl(MAP.BackgroundFormPtr).Refresh;\n MONITOR.Proc9_2A05;\n GFX.InitializeGameResources;\n BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.FileName:=PPath2(@MAP.Pad4E8C[$7A])^+'holiday.mid';\n BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Open;\n BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Play;\n TControl(MAP.BackgroundFormPtr).Enabled:=True;\n PPointer2(@MAP.StartFormPtr)^:=Pointer(START.TStartform.Create(Application));\n START.InitializeStartWindow(PStartRec2(PPointer2(@MAP.StartFormPtr)^)^);\n START.ShowStartWindow(START.PStartModeControlsView(PPointer2(@MAP.StartFormPtr)^)^);\n TControl(PPointer2(@MAP.StartFormPtr)^).Enabled:=True;\nend;",
+            "procedure ReturnToStartMenu;\ntype\n TPath2=string[144];\n PPath2=^TPath2;\n PPointer2=^Pointer;\n TStartRec2=START.TStartWindowStateView;\n PStartRec2=^TStartRec2;\n TControlTable2=array[0..16]of TForm;\n PControlTable2=^TControlTable2;\n{$IFDEF ENGLISH}\nvar I:ShortInt;RequiredMediaPresent:Boolean;MessageText:string;\n{$ELSE}\nvar I:ShortInt;\n{$ENDIF}\nbegin\n MONITOR.Proc9_2BAE(PPath2(@MAP.TileAnchorA[$2C])^+'Last.map');\n for I:=0 to 16 do\n  if(I<>11)and(I<>10)then PControlTable2(@MAP.Pad645A[$12])^[I].Hide;\n GFX.ReleaseGameSession;\n TControl(MAP.BackgroundFormPtr).Refresh;\n{$IFDEF ENGLISH}\n repeat\n  RequiredMediaPresent:=True;\n  if not FileExists(PPath2(@MAP.Pad4F9C[$8E])^+'surfwm.avi')then\n  begin\n   RequiredMediaPresent:=False;\n   case Byte(1) of\n    0:MessageText:='Bitte legen Sie die HOLIDAY ISLAND CD in das CD-Rom Laufwerk.';\n    3:MessageText:='Please put the HOLIDAY ISLAND CD in the CD-Rom Drive.';\n    1,2:MessageText:='Please put the HOLIDAY ISLAND CD in the CD-Rom Drive.';\n   end;\n   if Dialogs.MessageDlg(MessageText,Dialogs.mtInformation,[Dialogs.mbOK,Dialogs.mbCancel],0)=Controls.mrCancel then Halt(0);\n  end;\n until RequiredMediaPresent;\n{$ENDIF}\n MONITOR.Proc9_2A05;\n GFX.InitializeGameResources;\n BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.FileName:=PPath2(@MAP.Pad4E8C[$7A])^+'holiday.mid';\n BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Open;\n BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Play;\n{$IFDEF ENGLISH}\n TControl(MAP.BackgroundFormPtr).Enabled:=False;\n BACKGROU.THintergrund(MAP.BackgroundFormPtr).backgroundimage.Enabled:=False;\n{$ELSE}\n TControl(MAP.BackgroundFormPtr).Enabled:=True;\n{$ENDIF}\n PPointer2(@MAP.StartFormPtr)^:=Pointer(START.TStartform.Create(Application));\n START.InitializeStartWindow(PStartRec2(PPointer2(@MAP.StartFormPtr)^)^);\n START.ShowStartWindow(START.PStartModeControlsView(PPointer2(@MAP.StartFormPtr)^)^);\n TControl(PPointer2(@MAP.StartFormPtr)^).Enabled:=True;\nend;",
             'shape only: 96 instructions, 18 call(s), indexed absolute means it is not expressible',
         ),
         (
@@ -15640,6 +15640,82 @@ begin
 end;
 """
 
+def compose_english_source_profiles(files: dict[str, str], main_order: tuple[str, ...]) -> None:
+    """Select English code owners and dependencies without moving storage."""
+    symbols = ('SetMidiOutputVolume', 'Proc3_367E', 'Proc3_37DE', 'Proc3_3814',
+               'StartMusicPlayback', 'StopMusicPlayback', 'WriteStateHook', 'ReadStateHook')
+    interface, separator, implementation = files['BAUMENU.PAS'].partition('\nimplementation\n')
+    assert separator
+    declarations = []
+    for symbol in symbols:
+        matches = re.findall(r'^procedure ' + re.escape(symbol) + r'[^\n]*;\n', interface, re.M)
+        assert len(matches) == 1, symbol
+        declarations.append(matches[0])
+    declaration_block = ''.join(declarations)
+    assert interface.count(declaration_block) == 1
+    interface = interface.replace(declaration_block,
+                                  '{$IFNDEF ENGLISH}\n' + declaration_block + '{$ENDIF}\n', 1)
+    start = implementation.index('procedure SetMidiOutputVolume(Value: LongInt);')
+    end = implementation.index('procedure Proc3_3904;', start)
+    bodies = implementation[start:end]
+    implementation = (implementation[:start] + '{$IFNDEF ENGLISH}\n' + bodies
+                      + '{$ENDIF}\n' + implementation[end:])
+    files['BAUMENU.PAS'] = interface + separator + implementation
+    files['MIDIPLAY.PAS'] = (
+        'unit MIDIPLAY;\n{ Reconstruction unit for the English MIDI playback family. }\n'
+        '{$F+}\ninterface\n{$IFDEF ENGLISH}\n' + declaration_block
+        + '{$ENDIF}\nimplementation\n'
+        + wrap_uses(['MMSystem', 'MPlayer', 'BACKGROU', 'MAP', 'DATEN', 'SCHLUSS'])
+        + '\n{$IFDEF ENGLISH}\n' + bodies + '{$ENDIF}\nend.\n')
+
+    pattern = re.compile(r'[ \t]*\bBAUMENU\.(' + '|'.join(map(re.escape, symbols)) + r')\b')
+    routed = {'OPTIONEN'}  # Its existing music-toggle calls are unqualified.
+    for filename, source in list(files.items()):
+        if not pattern.search(source):
+            continue
+        routed.add(Path(filename).stem.upper())
+        def select_owner(match):
+            return ('\n{$IFDEF ENGLISH}\nMIDIPLAY.' + match[1]
+                    + '\n{$ELSE}\n' + match[0].lstrip() + '\n{$ENDIF}\n')
+        files[filename] = pattern.sub(select_owner, source)
+
+    english_order = list(main_order)
+    english_order.insert(english_order.index('BACKGROU') + 1, 'MIDIPLAY')
+    rank = {unit: index for index, unit in enumerate(english_order)}
+    for index, unit in enumerate(english_order):
+        filename = unit + '.PAS'
+        front, separator, implementation = files[filename].partition('\nimplementation\n')
+        assert separator, unit
+        match = re.search(r'^uses\s+.*?;', implementation, re.M | re.S | re.I)
+        assert match, unit
+        front_uses = re.search(r'^uses\s+.*?;', front, re.M | re.S | re.I)
+        imported = ({name.strip().upper() for name in front_uses[0][5:-1].split(',')}
+                    if front_uses else set())
+        names = [name.strip() for name in match[0][5:-1].replace('\n', ' ').split(',')]
+        needed = english_order[index + 1:index + 2]
+        if unit in routed:
+            needed = [*needed, 'MIDIPLAY']
+        if unit == 'DATEN':
+            needed = [*needed, 'Dialogs']
+        for name in needed:
+            if name not in imported and name not in {item.upper() for item in names}:
+                names.append(name)
+        external = [name for name in names if name.upper() not in rank]
+        local = sorted((name for name in names if name.upper() in rank),
+                       key=lambda name: rank[name.upper()])
+        selected = wrap_uses([*external, *local]).rstrip('\n')
+        if selected == match[0]:
+            continue
+        block = '{$IFDEF ENGLISH}\n' + selected + '\n{$ELSE}\n' + match[0] + '\n{$ENDIF}'
+        files[filename] = front + separator + implementation[:match.start()] + block + implementation[match.end():]
+    program = files['HOLIDAY.DPR']
+    match = re.search(r'^uses\s+.*?;', program, re.M | re.S)
+    assert match
+    selected = wrap_uses(['Forms', 'WinProcs', *english_order]).rstrip('\n')
+    files['HOLIDAY.DPR'] = (program[:match.start()] + '{$IFDEF ENGLISH}\n' + selected
+                            + '\n{$ELSE}\n' + match[0] + '\n{$ENDIF}' + program[match.end():])
+
+
 def annotate_addresses(text: str, file: str, metadata: dict) -> str:
     """Reference managed native identities without inventing addresses for helpers."""
     interface, separator, implementation = text.partition("\nimplementation\n")
@@ -15952,6 +16028,7 @@ def main() -> int:
     assert files["HIGHSCOR.PAS"].count(score_anchor) == 1
     files["HIGHSCOR.PAS"] = files["HIGHSCOR.PAS"].replace(
         score_anchor, _ENGLISH_HIGH_SCORE_CALLBACK_BODIES + score_anchor, 1)
+    compose_english_source_profiles(files, gen_data.DATA_UNIT_ORDER)
     files = {name: annotate_addresses(text, f"src/main/{name}", metadata)
              for name, text in files.items()}
 

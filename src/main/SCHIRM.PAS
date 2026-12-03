@@ -273,9 +273,15 @@ type
 
 implementation
 
+{$IFDEF ENGLISH}
+uses WinProcs, WinTypes, MIDIPLAY, ABRECHNE, BAUMENU, ENDE, AUKTION, SABOTAGE, GFX, INFOBOXU,
+  DATMENU, KOMPASS, MONITOR, DARSTELL, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, SEG15, UBERMENU, WASNUN,
+  PAUSE, HELP, ANIM, EREIGN, SOUND, MAP, UEMAP2;
+{$ELSE}
 uses WinProcs, WinTypes, ABRECHNE, BAUMENU, ENDE, AUKTION, SABOTAGE, GFX, INFOBOXU, DATMENU,
   KOMPASS, MONITOR, DARSTELL, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, SEG15, UBERMENU, WASNUN, PAUSE,
   HELP, ANIM, EREIGN, SOUND, MAP, UEMAP2;
+{$ENDIF}
 
 procedure TBase32C0.InitBase32C0;
 begin
@@ -1423,7 +1429,13 @@ begin
       PTimerState(Self)^.W1D8 := 0;
       GFX.AdvanceCalendarDay(GFX.PCalendarFieldsView(MAP.GameCalendar)^);
       GFX.DrawRightInfoText(GFX.FormatCalendarDate(GFX.PCalendarTextView(MAP.GameCalendar)^));
-      BAUMENU.Proc3_367E;
+
+{$IFDEF ENGLISH}
+MIDIPLAY.Proc3_367E
+{$ELSE}
+BAUMENU.Proc3_367E
+{$ENDIF}
+;
     end;
     if LongInt(PTimerState(Self)^.W1D6) >= Period * 1 then
     begin
