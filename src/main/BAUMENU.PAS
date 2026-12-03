@@ -51,6 +51,9 @@ type
   PBuildHit3 = ^TBuildHit3;
 
 function Proc3_015F(A0, A1: Integer; A2: ShortInt; var Obj: TBuildHit3): Boolean;
+{$IFDEF ENGLISH}
+procedure ResetBuildMode14Value(var Menu: TBuildHit3);
+{$ENDIF}
 procedure Proc3_080F(var Obj: TBuildHit3);
 procedure Proc3_0E4D(var Obj: TBuildHit3);
 procedure Proc3_10A9(var Obj: TBuildHit3);
@@ -126,6 +129,13 @@ implementation
 uses WinProcs, WinTypes, MMSystem, BACKGROU, DATEN, SCHIRM, ENDE, GFX, DARSTELL, SCHLUSS, SOUND,
   MAP;
 
+{$IFDEF ENGLISH}
+{ ADDRESS: ENGLISH 0x0003015f }
+procedure ResetBuildMode14Value(var Menu: TBuildHit3);
+begin
+  Menu.F1ED^[14] := 0;
+end;
+{$ENDIF}
 { ADDRESS: MAIN 0x0003015f }
 function Proc3_015F(A0, A1: Integer; A2: ShortInt; var Obj: TBuildHit3): Boolean;
 begin

@@ -93,11 +93,11 @@ updated_at = "2026-12-02T17:10:08+00:00"
 size = 161
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc0_21A0"
+name = "RemoveScenarioBuildingChoices"
 file = "src/main/BACKGROU.PAS"
-symbol = "Proc0_21A0"
-updated_by = "intake"
-updated_at = "2026-11-30T20:44:35+00:00"
+symbol = "RemoveScenarioBuildingChoices"
+updated_by = "rename"
+updated_at = "2026-12-03T00:31:05+00:00"
 
 ["MAIN.0x00002241"]
 size = 19
@@ -16021,3 +16021,53 @@ symbol = "TStartScenario13Toggle.Activate"
 file = "src/main/START.PAS"
 updated_by = "intake"
 updated_at = "2026-12-03T00:06:45+00:00"
+
+["ENGLISH.0x00020591"]
+size = 5806
+note = "English source candidate; complete native extent and scenario operands reviewed; no byte-match verdict."
+kind = "FUNCTION"
+name = "THintergrund.Timer1Timer"
+symbol = "THintergrund.Timer1Timer"
+file = "src/main/BACKGROU.PAS"
+updated_by = "intake"
+updated_at = "2026-12-03T00:31:05+00:00"
+
+["ENGLISH.0x000201d5"]
+size = 44
+note = "English source candidate; complete native extent and scenario operands reviewed; no byte-match verdict."
+kind = "FUNCTION"
+name = "RemoveScenario11BuildingChoices"
+symbol = "RemoveScenario11BuildingChoices"
+file = "src/main/BACKGROU.PAS"
+updated_by = "intake"
+updated_at = "2026-12-03T00:31:05+00:00"
+
+["ENGLISH.0x00020201"]
+size = 161
+note = "English source candidate; complete native extent and scenario operands reviewed; no byte-match verdict."
+kind = "FUNCTION"
+name = "RemoveScenarioBuildingChoices"
+symbol = "RemoveScenarioBuildingChoices"
+file = "src/main/BACKGROU.PAS"
+updated_by = "intake"
+updated_at = "2026-12-03T00:31:05+00:00"
+
+["ENGLISH.0x0003015f"]
+size = 21
+note = "English source candidate; complete native extent and scenario operands reviewed; no byte-match verdict."
+kind = "FUNCTION"
+name = "ResetBuildMode14Value"
+symbol = "ResetBuildMode14Value"
+file = "src/main/BAUMENU.PAS"
+updated_by = "intake"
+updated_at = "2026-12-03T00:31:05+00:00"
+
+["ENGLISH.0x00160002"]
+size = 15
+note = "English source candidate; complete native extent and scenario operands reviewed; no byte-match verdict."
+kind = "FUNCTION"
+name = "SetScenario10BuildingChoiceCount"
+symbol = "SetScenario10BuildingChoiceCount"
+file = "src/main/BAUEN.PAS"
+updated_by = "intake"
+updated_at = "2026-12-03T00:31:05+00:00"

@@ -44,7 +44,7 @@ See [form reconstruction](../../../docs/forms.md) for the build and evidence bou
 | `Hintergrund` | `OnShow` | `FormShow` | not bound |
 | `backgroundimage` | `OnClick` | `backgroundimageClick` | not bound |
 | `FilmPanel` | `OnClick` | `FilmPanelClick` | not bound |
-| `Timer1` | `OnTimer` | `Timer1Timer` | not bound |
+| `Timer1` | `OnTimer` | [Timer1Timer](../../main/BACKGROU.PAS) | `2:0x0591` / `ENGLISH.0x00020591` |
 
 ## TBaumenue
 

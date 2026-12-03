@@ -73,6 +73,20 @@ control instances and expanded loader are described in the
 [start-screen reconstruction](game-binaries.md#english-start-screen-reconstruction).
 Complete English production placement remains unverified.
 
+## Scenario building-choice views
+
+SetScenario10BuildingChoiceCount uses the existing pointer in
+MAP.Pad70E2 at byte offset 8. InitializeBuildState allocates its 533-byte
+backing; native indexed accesses establish thirteen rows with a 41-byte
+stride. The helper writes seven to row 10's first byte. Its local
+TBuildingChoiceTable is a non-owning view, not another allocation or a claim
+that every byte in a row is a count.
+
+ResetBuildMode14Value receives the existing build-menu view. Its F1ED pointer
+uses the existing Integer array with lower bound 9, so index 14 is the native
+word at displacement 10. The reset's broader purpose remains unresolved.
+Neither helper changes pointer ownership, storage extents or field widths.
+
 ## Storage versus views
 
 MAP.TMapDataGrid is a five-by-five array of Word, fifty bytes in total.

@@ -76,8 +76,18 @@ uses STATEIO, DUMMY, DATEN, BAUMENU, SCHIRM, ENDE, AUKTION, SABOTAGE, GFX, INFOB
 
 
 {$F-}
+{$IFDEF ENGLISH}
+{ ADDRESS: ENGLISH 0x000201d5 }
+procedure RemoveScenario11BuildingChoices;
+begin
+  Proc3_26B9($6F, BuildMenuFormPtr^);
+  Proc3_26B9($71, BuildMenuFormPtr^);
+  Proc3_26B9($79, BuildMenuFormPtr^);
+end;
+{$ENDIF}
+{ ADDRESS: ENGLISH 0x00020201 }
 { ADDRESS: MAIN 0x000021a0 }
-procedure Proc0_21A0;
+procedure RemoveScenarioBuildingChoices;
 begin
   Proc3_26B9($6F, BuildMenuFormPtr^);
   Proc3_26B9($71, BuildMenuFormPtr^);
@@ -115,6 +125,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00020591 }
 { ADDRESS: MAIN 0x00002466 }
 procedure THintergrund.Timer1Timer(Sender: TObject);
 type
@@ -139,6 +150,366 @@ type
  PPlayerFlags2=^TPlayerFlags2;
 var I:Integer;
 begin
+{$IFDEF ENGLISH}
+ case Word(Timer1.Tag)of
+  100:begin
+   GFX.InitializeGameResources;
+   MAP.ShutdownObjects[0]:=TBitmap.Create;
+   MAP.ShutdownObjects[1]:=TBitmap.Create;
+   MAP.ShutdownObjects[2]:=TBitmap.Create;
+   MAP.ShutdownObjects[3]:=TBitmap.Create;
+   MAP.ShutdownObjects[4]:=TBitmap.Create;
+   MAP.ShutdownObjects[5]:=TBitmap.Create;
+   MAP.ShutdownObjects[6]:=TBitmap.Create;
+   MAP.ShutdownObjects[7]:=TBitmap.Create;
+   MAP.ShutdownObjects[8]:=TBitmap.Create;
+   TBitmap(MAP.ShutdownObjects[0]).LoadFromFile(PPath2(@MAP.G4F98)^+'close.bmp');
+   TBitmap(MAP.ShutdownObjects[1]).LoadFromFile(PPath2(@MAP.G4F98)^+'closepre.bmp');
+   TBitmap(MAP.ShutdownObjects[2]).LoadFromFile(PPath2(@MAP.G4F98)^+'datB1.bmp');
+   TBitmap(MAP.ShutdownObjects[3]).LoadFromFile(PPath2(@MAP.G4F98)^+'datB1pr.bmp');
+   TBitmap(MAP.ShutdownObjects[4]).LoadFromFile(PPath2(@MAP.G4F98)^+'datListe.bmp');
+   TBitmap(MAP.ShutdownObjects[5]).LoadFromFile(PPath2(@MAP.G4F98)^+'datDow.bmp');
+   TBitmap(MAP.ShutdownObjects[6]).LoadFromFile(PPath2(@MAP.G4F98)^+'datDowPr.bmp');
+   TBitmap(MAP.ShutdownObjects[7]).LoadFromFile(PPath2(@MAP.G4F98)^+'datUp.bmp');
+   TBitmap(MAP.ShutdownObjects[8]).LoadFromFile(PPath2(@MAP.G4F98)^+'datUpPr.bmp');
+   Timer1.Tag:=422;
+   Timer1.Interval:=1;
+  end;
+  110:begin
+   SOUND.DeactivateWaveMixer;
+   FilmPanel.Height:=320;
+   FilmPanel.Width:=432;
+   FilmPanel.Top:=(Height-FilmPanel.Height)div 2;
+   FilmPanel.Left:=(Width-FilmPanel.Width)div 2;
+   if(Height>=580)and(Width>=780)and(Height<=620)and(Width<=820)then
+   begin MAP.W54FC:=800;MAP.W54FE:=600;end
+   else if(Height>=460)and(Width>=620)and(Height<=500)and(Width<=660)then
+   begin MAP.W54FC:=640;MAP.W54FE:=480;end
+   else if(Width>=1004)and(Width<=1044)and(Height>=748)and(Height<=788)then
+   begin MAP.W54FC:=1024;MAP.W54FE:=768;end
+   else if(Width>=1132)and(Width<=1172)and(Height>=850)and(Height<=890)then
+   begin MAP.W54FC:=1152;MAP.W54FE:=870;end
+   else if(Width>=1260)and(Width<=1300)and(Height>=1004)and(Height<=1044)then
+   begin MAP.W54FC:=1280;MAP.W54FE:=1024;end
+   else begin MAP.W54FC:=Width;MAP.W54FE:=Height;end;
+   backgroundimage.Width:=MAP.W54FC;
+   backgroundimage.Height:=MAP.W54FE;
+   backgroundimage.Top:=0;
+   backgroundimage.Left:=0;
+   Timer1.Tag:=300;
+   Timer1.Interval:=1;
+  end;
+  300:begin
+   Timer1.Tag:=400;
+   Timer1.Interval:=1;
+  end;
+  400:begin
+   Timer1.Tag:=410;
+   Timer1.Interval:=200;
+   Enabled:=True;
+   backgroundimage.Enabled:=True;
+   FilmPanel.Enabled:=True;
+   FilmPanel.Show;
+   FilmPanel.BringToFront;
+   FilmMediaPlayer.FileName:=PPath2(@MAP.Pad4F9C[$8E])^+'sunflow.avi';
+   if FilmMediaPlayer.Error=0 then FilmMediaPlayer.Open;
+   if FilmMediaPlayer.Error=0 then FilmMediaPlayer.Play
+   else Timer1.Tag:=420;
+  end;
+  410:begin
+   if FilmMediaPlayer.Position=FilmMediaPlayer.Length then
+   begin Timer1.Tag:=420;Timer1.Interval:=1;end;
+  end;
+  420:begin
+   if FilmMediaPlayer.Error=0 then FilmMediaPlayer.Stop;
+   FilmMediaPlayer.Close;
+   FilmPanel.Hide;
+   Enabled:=False;
+   backgroundimage.Enabled:=False;
+   Timer1.Interval:=10;
+   Timer1.Tag:=100;
+  end;
+  422:begin
+   MusikMediaPlayer.FileName:=PPath2(@MAP.Pad4E8C[$7A])^+'holiday.mid';
+   MusikMediaPlayer.Open;
+   Timer1.Interval:=1;
+   Timer1.Tag:=424;
+  end;
+  424:begin
+   if MusikMediaPlayer.Error=0 then MusikMediaPlayer.Play;
+   Timer1.Interval:=1000;
+   Timer1.Tag:=430;
+  end;
+  430:begin
+   if (MAP.W54FC=800)and(MAP.W54FE=600)then
+    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'tit80x60.BMP')
+   else if (MAP.W54FC=640)and(MAP.W54FE=480)then
+    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'tit64x48.BMP')
+   else if (MAP.W54FC=1024)and(MAP.W54FE=768)then
+    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'tit10x76.BMP')
+   else if (MAP.W54FC=1152)and(MAP.W54FE=870)then
+    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'tit11x87.BMP')
+   else if (MAP.W54FC=1280)and(MAP.W54FE=1024)then
+    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'tit12x10.BMP');
+   Timer1.Interval:=1;
+   Timer1.Tag:=440;
+  end;
+  440:begin
+   backgroundimage.Show;
+   Timer1.Interval:=3000;
+   Timer1.Tag:=450;
+  end;
+  450:begin
+   if (MAP.W54FC=800)and(MAP.W54FE=600)then
+    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck80x60.BMP')
+   else if (MAP.W54FC=640)and(MAP.W54FE=480)then
+    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck64x48.BMP')
+   else if (MAP.W54FC=1024)and(MAP.W54FE=768)then
+    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck10x76.BMP')
+   else if (MAP.W54FC=1152)and(MAP.W54FE=870)then
+    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck11x87.BMP')
+   else if (MAP.W54FC=1280)and(MAP.W54FE=1024)then
+    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck12x10.BMP');
+   Timer1.Interval:=1;
+   Timer1.Tag:=500;
+  end;
+  500:begin
+   Timer1.Enabled:=False;
+   Enabled:=False;
+   PPointer2(@MAP.StartFormPtr)^:=Pointer(START.TStartform.Create(Application));
+   START.InitializeStartWindow(PStartInit2(PPointer2(@MAP.StartFormPtr)^)^);
+   SOUND.ActivateWaveMixer;
+   START.ShowStartWindow(START.PStartModeControlsView(PPointer2(@MAP.StartFormPtr)^)^);
+  end;
+  700:begin
+   Timer1.Enabled:=False;
+   Enabled:=False;
+   GFX.GenerateMapWithBusyCursor;
+   MONITOR.Proc9_2D72(PPath2(@MAP.PendingGeneratedMapFileName)^);
+   START.ShowStartWindow(START.PStartModeControlsView(PPointer2(@MAP.StartFormPtr)^)^);
+  end;
+  1000:begin
+   START.ReleaseStartWindowBitmaps(@START.TStartWindowStateView(PPointer2(@MAP.StartFormPtr)^^));
+   if UnrecoveredState[1]<>0 then
+   begin
+    PString2(@MAP.Pad634E[8])^:=PStartOptions2(PPointer2(@MAP.StartFormPtr)^)^.Name;
+    PCopy8(@MAP.Pad634E)^:=PCopy8(@DATEN.D0074)^;
+    DATEN.D1330:=PStartOptions2(PPointer2(@MAP.StartFormPtr)^)^.Options;
+   end;
+   TObject(PPointer2(@MAP.StartFormPtr)^).Free;
+   Timer1.Tag:=1111;
+   Timer1.Interval:=1;
+  end;
+  1111:begin
+   Timer1.Tag:=1113;
+   Timer1.Interval:=200;
+   Enabled:=True;
+   SOUND.DeactivateWaveMixer;
+   backgroundimage.Enabled:=True;
+   FilmPanel.Enabled:=True;
+   TForm(MAP.DummyFormPtr).SetFocus;
+   FilmMediaPlayer.FileName:=PPath2(@MAP.Pad4F9C[$8E])^+'titel.avi';
+   FilmMediaPlayer.Open;
+   if FilmMediaPlayer.Error=0 then FilmMediaPlayer.Play
+   else Timer1.Tag:=1120;
+   Application.ProcessMessages;
+   FilmPanel.Show;
+   FilmPanel.BringToFront;
+  end;
+  1113:begin
+   if FilmMediaPlayer.Position=FilmMediaPlayer.Length then
+   begin Timer1.Tag:=1120;Timer1.Interval:=1;end;
+  end;
+  1120:begin
+   if FilmMediaPlayer.Error=0 then FilmMediaPlayer.Stop;
+   FilmMediaPlayer.Close;
+   FilmPanel.Hide;
+   Enabled:=False;
+   backgroundimage.Enabled:=False;
+   SOUND.ActivateWaveMixer;
+   GFX.ReleaseFontResources;
+   GFX.InitializeFontResources;
+   Timer1.Interval:=10;
+   Timer1.Tag:=1200;
+  end;
+  1130:begin
+   if (MAP.W54FC=800)and(MAP.W54FE=600)then
+    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck80x60.BMP')
+   else if (MAP.W54FC=640)and(MAP.W54FE=480)then
+    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck64x48.BMP')
+   else if (MAP.W54FC=1024)and(MAP.W54FE=768)then
+    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck10x76.BMP')
+   else if (MAP.W54FC=1152)and(MAP.W54FE=870)then
+    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck11x87.BMP')
+   else if (MAP.W54FC=1280)and(MAP.W54FE=1024)then
+    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck12x10.BMP');
+   Timer1.Interval:=10;
+   Timer1.Tag:=1140;
+  end;
+  1140:begin
+   backgroundimage.Show;
+   Timer1.Interval:=10;
+   Timer1.Tag:=1200;
+  end;
+  1200:begin
+   MAP.G71F2[15]:=Pointer(WASNUN.TWasNunForm.Create(Self));
+   WASNUN.Proc8_38A1(DATMENU.TRec8(MAP.G71F2[15]^));
+   Enabled:=False;
+   Timer1.Tag:=1210;
+   Timer1.Interval:=10;
+  end;
+  1210:begin
+   Timer1.Enabled:=False;
+   Timer1.Tag:=1220;
+   Timer1.Interval:=10;
+   GFX.GenerateMapWithBusyCursor;
+   Timer1.Enabled:=True;
+  end;
+  1220:begin
+   Timer1.Enabled:=False;
+   Timer1.Tag:=1225;
+   Timer1.Interval:=200;
+   WASNUN.Proc8_3748(2,@DATMENU.TRec8(MAP.G71F2[15]^));
+   GFX.LoadGameResources;
+   Timer1.Tag:=1500;
+   Timer1.Interval:=2;
+   Timer1.Enabled:=True;
+  end;
+  1225:;
+  1500:begin
+   SCHIRM.InitializeMainWindowControls(SCHIRM.TState4(MAP.MainScreenFormPtr^));
+   Timer1.Enabled:=False;
+   if UnrecoveredState[0]<>0 then
+   begin
+    WASNUN.Proc8_3748(0,@DATMENU.TRec8(MAP.G71F2[15]^));
+    WASNUN.Proc8_376E(100,@DATMENU.TRec8(MAP.G71F2[15]^));
+    DATEN.RestoreMainMapScrollbarBackgrounds;
+    WASNUN.Proc8_376E(100,@DATMENU.TRec8(MAP.G71F2[15]^));
+    MONITOR.Proc9_2A19(PPath2(@MAP.TileAnchorA[$2C])^+DATEN.SelectedMapFileName);
+    DATEN.ApplyAudioAndRefreshWindows;
+   end;
+   if UnrecoveredState[1]<>0 then
+   begin
+    WASNUN.Proc8_3748(0,@DATMENU.TRec8(MAP.G71F2[15]^));
+    WASNUN.Proc8_376E(100,@DATMENU.TRec8(MAP.G71F2[15]^));
+    DATEN.RestoreMainMapScrollbarBackgrounds;
+    case ShortInt(DATEN.D0054[$1A])of
+     1:MONITOR.Proc9_2A19(PPath2(@MAP.TileAnchorA[$BE])^+'Geld.his');
+     2:MONITOR.Proc9_2A19(PPath2(@MAP.TileAnchorA[$BE])^+'Urlauber.his');
+     3:MONITOR.Proc9_2A19(PPath2(@MAP.TileAnchorA[$BE])^+'Koenig.his');
+     4:MONITOR.Proc9_2A19(PPath2(@MAP.TileAnchorA[$BE])^+'Luxus.his');
+     5:MONITOR.Proc9_2A19(PPath2(@MAP.TileAnchorA[$BE])^+'Surfer.his');
+     6:MONITOR.Proc9_2A19(PPath2(@MAP.TileAnchorA[$BE])^+'Oeko.his');
+     8:MONITOR.Proc9_2A19(PPath2(@MAP.UpgradeDirectoryPath)^+'Weltwund.his');
+     9:MONITOR.Proc9_2A19(PPath2(@MAP.UpgradeDirectoryPath)^+'Camper.his');
+     10:MONITOR.Proc9_2A19(PPath2(@MAP.UpgradeDirectoryPath)^+'BBonly.his');
+     11:MONITOR.Proc9_2A19(PPath2(@MAP.UpgradeDirectoryPath)^+'PRWunder.his');
+     12:MONITOR.Proc9_2A19(PPath2(@MAP.UpgradeDirectoryPath)^+'Hurryup.his');
+     13:MONITOR.Proc9_2A19(PPath2(@MAP.UpgradeDirectoryPath)^+'Challeng.his');
+    end;
+    DATEN.D0902[1]:=PString2(@MAP.Pad634E[8])^;
+    PCopy8(@DATEN.D0074)^:=PCopy8(@MAP.Pad634E)^;
+    DATEN.D008C:=DATEN.D1330.W0;
+    case DATEN.D008C of
+     0:begin
+      PLong2(@MAP.Pad64C2[$C])^:=PLong2(@MAP.Pad64C2[$C])^*2;
+      PLong2(@MAP.Pad64C2[$14])^:=PLong2(@MAP.Pad64C2[$C])^ div 2;
+      DATEN.D0054[$11]:=0;
+      DATEN.D133C:=1;
+     end;
+     1:begin
+      PLong2(@MAP.Pad64C2[$C])^:=PLong2(@MAP.Pad64C2[$C])^;
+      PLong2(@MAP.Pad64C2[$14])^:=PLong2(@MAP.Pad64C2[$C])^ div 2;
+      DATEN.D0054[$11]:=1;
+      DATEN.D133C:=0;
+     end;
+     2:begin
+      PLong2(@MAP.Pad64C2[$C])^:=PLong2(@MAP.Pad64C2[$C])^ div 2;
+      PLong2(@MAP.Pad64C2[$14])^:=PLong2(@MAP.Pad64C2[$C])^ div 2;
+      DATEN.D0054[$11]:=1;
+      DATEN.D133C:=0;
+     end;
+    end;
+    PLong2(@MAP.Pad64C2[$10])^:=6;
+    PLong2(@MAP.Pad6F30)^:=PLong2(@MAP.Pad64C2[$14])^;
+    SEG15.SetActorLoanBalance(PLong2(@MAP.Pad64C2[$14])^,1);
+    case ShortInt(DATEN.D0054[$1A])of
+     1:begin
+      DATEN.D1478[0]:=1;
+      DATEN.LoadTimedEventsFromFile(PPath2(@MAP.G4DE2)^+'ereign1.dat');
+      RemoveScenarioBuildingChoices;
+     end;
+     2:begin
+      DATEN.D1478[0]:=3;
+      DATEN.LoadTimedEventsFromFile(PPath2(@MAP.G4DE2)^+'ereign2.dat');
+     end;
+     3:begin
+      DATEN.D1478[0]:=7;
+      DATEN.LoadTimedEventsFromFile(PPath2(@MAP.G4DE2)^+'ereign3.dat');
+     end;
+     4:begin
+      DATEN.D1478[0]:=2;
+      DATEN.LoadTimedEventsFromFile(PPath2(@MAP.G4DE2)^+'ereign4.dat');
+      RemoveScenarioBuildingChoices;
+     end;
+     5:begin
+      DATEN.D1478[0]:=3;
+      DATEN.LoadTimedEventsFromFile(PPath2(@MAP.G4DE2)^+'ereign5.dat');
+     end;
+     6:begin
+      DATEN.D1478[0]:=0;
+      DATEN.LoadTimedEventsFromFile(PPath2(@MAP.G4DE2)^+'ereign6.dat');
+      RemoveScenarioBuildingChoices;
+     end;
+     8:begin
+      DATEN.D1478[0]:=4;
+      DATEN.LoadTimedEventsFromFile(PPath2(@MAP.UpgradeDirectoryPath)^+'ereign7.dat');
+      RemoveScenarioBuildingChoices;
+     end;
+     9:begin
+      DATEN.D1478[0]:=3;
+      DATEN.LoadTimedEventsFromFile(PPath2(@MAP.UpgradeDirectoryPath)^+'ereign8.dat');
+     end;
+     10:begin
+      DATEN.D1478[0]:=7;
+      DATEN.LoadTimedEventsFromFile(PPath2(@MAP.UpgradeDirectoryPath)^+'ereign9.dat');
+      BAUEN.SetScenario10BuildingChoiceCount;
+     end;
+     11:begin
+      DATEN.D1478[0]:=4;
+      DATEN.LoadTimedEventsFromFile(PPath2(@MAP.UpgradeDirectoryPath)^+'ereign10.dat');
+      RemoveScenario11BuildingChoices;
+     end;
+     12:begin
+      DATEN.D1478[0]:=0;
+      DATEN.LoadTimedEventsFromFile(PPath2(@MAP.UpgradeDirectoryPath)^+'ereign11.dat');
+      RemoveScenarioBuildingChoices;
+      BAUMENU.ResetBuildMode14Value(BAUMENU.PBuildHit3(MAP.BuildMenuFormPtr)^);
+     end;
+     13:begin
+      DATEN.D1478[0]:=5;
+      DATEN.LoadTimedEventsFromFile(PPath2(@MAP.UpgradeDirectoryPath)^+'ereign12.dat');
+      RemoveScenarioBuildingChoices;
+     end;
+    end;
+    DATEN.D1478[1]:=DATEN.D1478[0]+1;
+    for I:=1 to DATEN.D1478[1] do PPlayerFlags2(MAP.G6F24)^.Disabled[I]:=0;
+    for I:=DATEN.D1478[1]+1 to 8 do PPlayerFlags2(MAP.G6F24)^.Disabled[I]:=1;
+    GELDMENU.ClearFinanceAccountValues(@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
+    DATEN.D0054[$12]:=1;
+    DATEN.D0054[$7]:=1;
+    case ShortInt(DATEN.D0054[$1A])of
+     1,2,3,4,5,6,7,8,11,13:BAUEN.InitializeActorBuildSeeds;
+    end;
+    DATEN.ApplyAudioAndRefreshWindows;
+   end;
+   WASNUN.Proc8_376E(100,@DATMENU.TRec8(MAP.G71F2[15]^));
+   WASNUN.Proc8_390F(@DATMENU.TRec8(MAP.G71F2[15]^));
+   TObject(MAP.G71F2[15]).Free;
+   SCHIRM.Proc4_283B(@SCHIRM.TState4(MAP.MainScreenFormPtr^));
+  end;
+ end;
+{$ELSE}
  case Word(Timer1.Tag)of
   100:begin
    GFX.InitializeGameResources;
@@ -421,7 +792,7 @@ begin
      1:begin
       DATEN.D1478[0]:=1;
       DATEN.LoadTimedEventsFromFile(PPath2(@MAP.G4DE2)^+'ereign1.dat');
-      Proc0_21A0;
+      RemoveScenarioBuildingChoices;
      end;
      2:begin
       DATEN.D1478[0]:=3;
@@ -434,7 +805,7 @@ begin
      4:begin
       DATEN.D1478[0]:=2;
       DATEN.LoadTimedEventsFromFile(PPath2(@MAP.G4DE2)^+'ereign4.dat');
-      Proc0_21A0;
+      RemoveScenarioBuildingChoices;
      end;
      5:begin
       DATEN.D1478[0]:=3;
@@ -443,7 +814,7 @@ begin
      6:begin
       DATEN.D1478[0]:=0;
       DATEN.LoadTimedEventsFromFile(PPath2(@MAP.G4DE2)^+'ereign6.dat');
-      Proc0_21A0;
+      RemoveScenarioBuildingChoices;
      end;
     end;
     DATEN.D1478[1]:=DATEN.D1478[0]+1;
@@ -461,6 +832,7 @@ begin
    SCHIRM.Proc4_283B(@SCHIRM.TState4(MAP.MainScreenFormPtr^));
   end;
  end;
+{$ENDIF}
 end;
 
 { ADDRESS: MAIN 0x00003938 }

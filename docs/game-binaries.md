@@ -164,8 +164,38 @@ results, not stored raw EXACT verdicts or complete segment equality.
 The actual English program compiles with the native initialized-data extent
 of 19474 bytes and minimum-allocation field of 32690. These extents and bounded routine checks
 do not establish complete data-byte equality, production grouping or whole
-executable equality. English background scenario handling remains separate
-reconstruction work.
+executable equality.
+
+## English background scenario setup
+
+The background timer now selects all twelve native scenario setups. IDs 1
+through 6 retain the existing scenario/event directories; IDs 8 through 13
+read their map and event files from Upgrade. Literal filenames and actor
+counters follow the native cases, including Challeng.his and ereign12.dat for
+ID 13. No map or event arm is invented for ID 7.
+
+Final actor seed initialization uses the separate native set 1 through 8,
+11 and 13. It includes ID 7 and skips 9, 10 and 12. Scenario 10 sets an
+existing building-choice count to seven; scenario 11 removes precisely three
+building choices; scenario 12 resets the existing build-mode 14 value after
+the shared removal helper. The [storage views](data-ownership.md#scenario-building-choice-views)
+add no allocation and keep unresolved value meanings explicit.
+
+The English timer also preserves its distinct lifecycle: state 100 advances
+to 422, mixer shutdown begins state 110, and state 420 omits the German font
+release/reload pair and returns to state 100. The later font pair remains.
+Individual seed-case labels preserve the native jump table; a range label
+causes Delphi to emit a different branch structure. The shared twelve-choice
+helper is named RemoveScenarioBuildingChoices; its German instructions remain
+unchanged.
+
+The compiler fixture compares the complete 5806-byte timer and four helpers,
+6047 bytes in total, with explicit bindings for 276 direct far calls and
+seven near calls. Ten virtual calls remain literal receiver/slot instructions.
+It checks 63 canonical data cells, all 52 literal references, eleven class
+references and all three thirteen-entry dispatch tables. This establishes
+bounded source agreement, not English production placement or whole-file
+equality.
 
 ## English high-score reconstruction
 

@@ -850,14 +850,23 @@
     "name": "sub_202b5"
   },
   {
-    "va": 131954,
-    "size": 567,
-    "name": "sub_20372"
-  },
-  {
     "va": 138303,
     "size": 127,
     "name": "sub_21c3f"
+  },
+  {
+    "va": 132497,
+    "size": 5806,
+    "name": "fcn.00020591",
+    "extent_history": [
+      {
+        "old_size": null,
+        "new_size": 5806,
+        "reason": "complete published Timer1Timer at 2:0591 and 21-byte helper at 3:015F; false heads 2:0372 and 3:00F4 are U bytes inside referenced datUp.bmp and published BaumenuebildMouseUp strings",
+        "binary_hash": "cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9",
+        "changed_at": "2026-12-03T00:31:05.106660+00:00"
+      }
+    ]
   },
   {
     "va": 138430,
@@ -1194,11 +1203,6 @@
     "name": "sub_23fc5"
   },
   {
-    "va": 196852,
-    "size": 128,
-    "name": "sub_300f4"
-  },
-  {
     "va": 196980,
     "size": 169,
     "name": "sub_30174"
@@ -1207,6 +1211,20 @@
     "va": 197149,
     "size": 12,
     "name": "sub_3021d"
+  },
+  {
+    "va": 196959,
+    "size": 21,
+    "name": "fcn.0003015f",
+    "extent_history": [
+      {
+        "old_size": null,
+        "new_size": 21,
+        "reason": "complete published Timer1Timer at 2:0591 and 21-byte helper at 3:015F; false heads 2:0372 and 3:00F4 are U bytes inside referenced datUp.bmp and published BaumenuebildMouseUp strings",
+        "binary_hash": "cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9",
+        "changed_at": "2026-12-03T00:31:05.106660+00:00"
+      }
+    ]
   },
   {
     "va": 197750,

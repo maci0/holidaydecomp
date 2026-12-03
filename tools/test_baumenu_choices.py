@@ -95,5 +95,7 @@ class BaumenuChoicesTest(unittest.TestCase):
             self.assertEqual(int.from_bytes(matches[0][site:site + 2], "little"), expected[i.disp])
         self.assertTrue(remove_decl.endswith("(A0: Byte; var A1);"))
         callers = (ROOT / "src/main/BACKGROU.PAS").read_text()
+        start = callers.index("procedure RemoveScenarioBuildingChoices;")
+        callers = callers[start:callers.index("\nend;", start) + 5]
         self.assertEqual(len(re.findall(r"Proc3_26B9\(\$[0-9A-F]+, BuildMenuFormPtr\^\);", callers)), 12)
         self.assertNotIn("Proc3_26B9(", (ROOT / "src/main/DUMMY.PAS").read_text())

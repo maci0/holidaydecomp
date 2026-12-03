@@ -399,7 +399,7 @@ def _linked_symbols():
             ('BAUMENU', ('TBaumenue.M2C71',)),
             ('SABOTAGE', ('TryConstructionAtCursor',)),
             ('OPTIONEN', ('TOptionenform.ShowOptionsWindow', 'TOptionenform.CloseOptionsWindow', 'TOptionenform.LoadOptionsText', 'TOptionenform.InitializeOptionsWindow', 'TOptionenform.ReleaseOptionsBitmaps', 'UpdateMusicTrackEnabled', 'SelectMusicTrack', 'TOptionsSoundEffectsEnabledToggle.Activate', 'TOptionsNewsAudioEnabledToggle.Activate', 'TOptionsNewsCategory0EnabledToggle.Activate', 'TOptionsNewsCategory1EnabledToggle.Activate', 'TOptionsNewsCategory2EnabledToggle.Activate', 'TOptionsNewsCategory3EnabledToggle.Activate', 'TOptionsAutoFinanceDisplayToggle.Activate', 'TOptionsAuctionStartPromptToggle.Activate', 'TOptionsContextHintsEnabledToggle.Activate', 'TOptionsAnimationsEnabledToggle.Activate', 'TOptionsDifficultyLinkedToggle.Activate', 'TOptionsOwnershipOverlayToggle.Activate', 'TOptionsDamageOverlayToggle.Activate', 'TOptionsNoOverlayToggle.Activate', 'TOptionsMusicEnabledToggle.Activate', 'TOptionsTrack1EnabledToggle.Activate', 'TOptionsTrack2EnabledToggle.Activate', 'TOptionsTrack3EnabledToggle.Activate', 'TOptionsTrack4EnabledToggle.Activate', 'TOptionsTrack5EnabledToggle.Activate', 'TOptionsTrack6EnabledToggle.Activate', 'TOptionsTrack7EnabledToggle.Activate', 'TOptionsTrack1SelectionToggle.Activate', 'TOptionsTrack2SelectionToggle.Activate', 'TOptionsTrack3SelectionToggle.Activate', 'TOptionsTrack4SelectionToggle.Activate', 'TOptionsTrack5SelectionToggle.Activate', 'TOptionsTrack6SelectionToggle.Activate', 'TOptionsTrack7SelectionToggle.Activate', 'TOptionsMidiVolumeSlider.Activate', 'TOptionsWaveVolumeSlider.Activate', 'TOptionsNewsVolumeSlider.Activate', 'TOptionsGameSpeedSlider.Activate', 'TOptionsCloseButton.Activate', 'TOptionsDoneButton.Activate', 'TOptionsScoresButton.Activate', 'TOptionsCreditsButton.Activate')),
-            ('BACKGROU', ('Proc0_21A0',)),
+            ('BACKGROU', ('RemoveScenarioBuildingChoices',)),
             ('START', ('TStartYellowToggle.Activate', 'TStartOrangeToggle.Activate', 'TStartRedToggle.Activate', 'TStartPurpleToggle.Activate', 'TStartPinkToggle.Activate', 'TStartCyanToggle.Activate', 'TStartBlueToggle.Activate', 'TStartGreenToggle.Activate', 'SelectStartColor', 'TStartTerrainSetting1Slider.Activate', 'TStartTerrainSetting2Slider.Activate', 'TStartOpponentCountSlider.Activate', 'TStartTerrainIterationsSlider.Activate', 'TStartEconomyLevelSlider.Activate', 'TStartGameButton.Activate', 'TStartAuxiliaryButton.Activate', 'TStartScenarioModeButton.Activate', 'TStartLoadButton.Activate', 'TStartExitButton.Activate', 'TStartMode0Toggle.Activate', 'TStartMode1Toggle.Activate', 'TStartMode2Toggle.Activate', 'TStartScenario1Toggle.Activate', 'TStartScenario2Toggle.Activate', 'TStartScenario3Toggle.Activate', 'TStartScenario4Toggle.Activate', 'TStartScenario5Toggle.Activate', 'TStartScenario6Toggle.Activate')),
             ('ENDE', ('Proc4_347D',)),
             ('SCHIRM', ('TMainCompassToggle.Activate',
@@ -4007,7 +4007,7 @@ class NativeRecoveryTest(unittest.TestCase):
         instructions = list(decompile.engine().disasm(reference, 0))
         self.assertEqual(len(instructions), 64)
         self.assertEqual(instructions[-1].mnemonic, 'ret')
-        self.assertNotIn('procedure Proc0_21A0;', (ROOT / 'src/main/BACKGROU.PAS').read_text().split('\nimplementation\n')[0])
+        self.assertNotIn('procedure RemoveScenarioBuildingChoices;', (ROOT / 'src/main/BACKGROU.PAS').read_text().split('\nimplementation\n')[0])
         fields = _data_operand_bytes(instructions)
         _assert_data_operands(instructions, actual)
         native_calls = decompile.internal_call_address_targets(native)
@@ -4067,7 +4067,7 @@ class NativeRecoveryTest(unittest.TestCase):
                 fields.update(range(ins.address + 1, ins.address + 5))
             if ins.mnemonic == 'call':
                 self.assertEqual((0x2466 + ins.operands[0].imm) & 0xFFFF, 0x21A0)
-                self.assertEqual(symbols['BACKGROU.Proc0_21A0'], (0, 0x21A0))
+                self.assertEqual(symbols['BACKGROU.RemoveScenarioBuildingChoices'], (0, 0x21A0))
                 counts['near'] += 1
             if (ins.mnemonic == 'mov' and ins.reg_name(ins.operands[0].reg) == 'dx'
                     and site + ins.imm_offset in selectors[0]):

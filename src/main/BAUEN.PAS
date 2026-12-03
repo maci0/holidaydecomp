@@ -53,6 +53,9 @@ type
   TSel21Tab = array[0..255] of TSel21;
   PSel21 = ^TSel21Tab;
 procedure InitializeActorBuildSeeds;
+{$IFDEF ENGLISH}
+procedure SetScenario10BuildingChoiceCount;
+{$ENDIF}
 procedure InitializeAuctionBidLimits(Amount: LongInt);
 procedure AddBuildingToMatchingChoices(Building: Byte);
 procedure AssignActorBuildingChoice(A0, A1: Byte);
@@ -68,6 +71,17 @@ implementation
 
 uses DATEN, GFX, SCHLUSS, SEG15, ANIM, MAP, SEG24;
 
+{$IFDEF ENGLISH}
+{ ADDRESS: ENGLISH 0x00160002 }
+procedure SetScenario10BuildingChoiceCount;
+type
+  TBuildingChoiceTable = array[0..12, 0..40] of Byte;
+  PBuildingChoiceTable = ^TBuildingChoiceTable;
+  PPBuildingChoiceTable = ^PBuildingChoiceTable;
+begin
+  PPBuildingChoiceTable(@MAP.Pad70E2[8])^^[10, 0] := 7;
+end;
+{$ENDIF}
 { ADDRESS: MAIN 0x00150002 }
 procedure InitializeActorBuildSeeds;
 type
