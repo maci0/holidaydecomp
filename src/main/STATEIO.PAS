@@ -263,6 +263,7 @@ begin
  BlockRead(StateFile,DATEN.D0054[$1E],1);
  {$I+}
 end;
+{ ADDRESS: ENGLISH 0x0000196d }
 { ADDRESS: MAIN 0x000017bc }
 procedure LoadAndValidateInstallationPaths;
 type PWord2=^Word;
@@ -270,12 +271,25 @@ type PWord2=^Word;
 const
  MissingSetupMessage='Bitte starten Sie zun'#228'chst SETUP.EXE von der HOLIDAY ISLAND CD.';
  MissingMediaMessage='Bitte legen Sie die HOLIDAY ISLAND CD in das CD-Rom Laufwerk und starten Sie HOLIDAY ISLAND neu.';
+{$IFDEF ENGLISH}
+var SetupFile:Text;SetupLine,MessageText:string;AdditionalEndingMoviesAvailable:Boolean;
+{$ELSE}
 var SetupFile:Text;SetupLine:string;
+{$ENDIF}
 begin
  if not FileExists('setup.dat')then
  begin
   THintergrund(MAP.BackgroundFormPtr).Timer1.Enabled:=False;
+{$IFDEF ENGLISH}
+  case Byte(1) of
+   0:MessageText:=MissingSetupMessage;
+   3:MessageText:='D''abord commencez SETUP.EXE de la CD HOLIDAY ISLAND s''il vous pla'#238't.';
+   1,2:MessageText:='Please start first SETUP.EXE on the HOLIDAY ISLAND CD.';
+  end;
+  if MessageDlg(MessageText,mtInformation,[mbOK],0)=mrOK then Halt(0) else Halt(0);
+{$ELSE}
   if MessageDlg(MissingSetupMessage,mtInformation,[mbOK],0)=mrOK then Halt(0) else Halt(0);
+{$ENDIF}
  end;
  {$I-}
  AssignFile(SetupFile,'setup.dat');
@@ -292,6 +306,9 @@ begin
  PInstallationPath(@MAP.TileAnchorA[$150])^:='Sound\';
  PInstallationPath(@MAP.Pad4E8C[$7A])^:='Musik\';
  ReadLn(SetupFile,SetupLine);
+{$IFDEF ENGLISH}
+ case Byte(1) of
+  0:begin
  if SetupLine='0' then
  begin
   MAP.SpeechDirectoryPaths[0]:='spradeu1\';
@@ -304,6 +321,36 @@ begin
   MAP.SpeechDirectoryPaths[1]:=PInstallationPath(@MAP.Pad4D50)^+'spradeu2\';
   MAP.SpeechDirectoryPaths[2]:=PInstallationPath(@MAP.Pad4D50)^+'spradeu3\';
  end;
+  end;
+ else begin
+ if SetupLine='0' then
+ begin
+  MAP.SpeechDirectoryPaths[0]:='sprache1\';
+  MAP.SpeechDirectoryPaths[1]:='sprache2\';
+  MAP.SpeechDirectoryPaths[2]:='sprache3\';
+ end
+ else
+ begin
+  MAP.SpeechDirectoryPaths[0]:=PInstallationPath(@MAP.Pad4D50)^+'sprache1\';
+  MAP.SpeechDirectoryPaths[1]:=PInstallationPath(@MAP.Pad4D50)^+'sprache2\';
+  MAP.SpeechDirectoryPaths[2]:=PInstallationPath(@MAP.Pad4D50)^+'sprache3\';
+ end;
+ end;
+ end;
+{$ELSE}
+ if SetupLine='0' then
+ begin
+  MAP.SpeechDirectoryPaths[0]:='spradeu1\';
+  MAP.SpeechDirectoryPaths[1]:='spradeu2\';
+  MAP.SpeechDirectoryPaths[2]:='spradeu3\';
+ end
+ else
+ begin
+  MAP.SpeechDirectoryPaths[0]:=PInstallationPath(@MAP.Pad4D50)^+'spradeu1\';
+  MAP.SpeechDirectoryPaths[1]:=PInstallationPath(@MAP.Pad4D50)^+'spradeu2\';
+  MAP.SpeechDirectoryPaths[2]:=PInstallationPath(@MAP.Pad4D50)^+'spradeu3\';
+ end;
+{$ENDIF}
  ReadLn(SetupFile,SetupLine);
  if SetupLine='0' then PInstallationPath(@MAP.G4F98)^:='Grafik\'
  else PInstallationPath(@MAP.G4F98)^:=PInstallationPath(@MAP.Pad4D50)^+'Grafik\';
@@ -321,7 +368,19 @@ begin
   end;
  CloseFile(SetupFile);
  {$I+}
+{$IFDEF ENGLISH}
+ AdditionalEndingMoviesAvailable:=True;
+ AdditionalEndingMoviesAvailable:=
+  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'ABFries.avi') and
+  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'ABCamper.avi') and
+  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'ABBBonly.avi') and
+  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'ABPRWund.avi') and
+  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'ABHurry.avi') and
+  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'ABChalle.avi');
+ if not(AdditionalEndingMoviesAvailable and
+{$ELSE}
  if not(
+{$ENDIF}
   FileExists(PInstallationPath(@MAP.G4DE2)^+'Modatyp.dat') and
   FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'abende.avi') and
   FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'abgeld.avi') and
@@ -346,7 +405,17 @@ begin
   FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'abrente.avi'))then
  begin
   THintergrund(MAP.BackgroundFormPtr).Timer1.Enabled:=False;
+{$IFDEF ENGLISH}
+  case Byte(1) of
+   0:MessageText:=MissingMediaMessage;
+   3:MessageText:='Mettre le CDROM HOLIDAY ISLAND dans le lecteur de CD et relancer le jeu s''il vous pla'#238't.';
+   1,2:MessageText:='Please put the HOLIDAY ISLAND CD in the CD-Rom Drive and start HOLIDAY ISLAND again.';
+  end;
+  MessageDlg(MessageText,mtInformation,[mbOK],0);
+  Halt(0);
+{$ELSE}
   if MessageDlg(MissingMediaMessage,mtInformation,[mbOK],0)=mrOK then Halt(0) else Halt(0);
+{$ENDIF}
  end;
  PWord2(@MAP.Pad6058)^:=0;
 end;

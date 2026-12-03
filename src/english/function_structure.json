@@ -20,34 +20,23 @@
     "name": "sub_00c7e"
   },
   {
-    "va": 5603,
-    "size": 927,
-    "name": "sub_015e3"
-  },
-  {
-    "va": 6986,
-    "size": 49,
-    "name": "sub_01b4a"
-  },
-  {
-    "va": 7063,
-    "size": 92,
-    "name": "sub_01b97"
-  },
-  {
-    "va": 7180,
-    "size": 49,
-    "name": "sub_01c0c"
-  },
-  {
-    "va": 7243,
-    "size": 166,
-    "name": "sub_01c4b"
-  },
-  {
     "va": 8879,
     "size": 5,
     "name": "sub_022af"
+  },
+  {
+    "va": 6509,
+    "size": 2370,
+    "name": "fcn.0000196d",
+    "extent_history": [
+      {
+        "old_size": null,
+        "new_size": 2370,
+        "reason": "Complete native routine at 0:196D..22AF and its 947-byte local string prefix at 15BA..196D match an actual owning STATEIO source build. All 959 instructions and independently resolved operands are checked. The five retired discovery heads are inside literal strings or internal statement paths, with no existing metadata bindings.",
+        "binary_hash": "cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9",
+        "changed_at": "2026-12-03T04:37:35.993145+00:00"
+      }
+    ]
   },
   {
     "va": 8884,
@@ -6432,8 +6421,17 @@
   },
   {
     "va": 1121339,
-    "size": 22,
-    "name": "sub_111c3b"
+    "size": 558,
+    "name": "sub_111c3b",
+    "extent_history": [
+      {
+        "old_size": 22,
+        "new_size": 558,
+        "reason": "Published English UBERMENU handlers are bounded by RTTI entries, complete decoded control flow and terminal returns. The changed mouse/key handlers and unchanged mouse handlers plus the 76-byte private helper match actual owning source compiler bodies with explicit operands. Both complete helper case tables are checked.",
+        "binary_hash": "cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9",
+        "changed_at": "2026-12-03T04:45:50.870883+00:00"
+      }
+    ]
   },
   {
     "va": 1121897,
@@ -6442,18 +6440,45 @@
   },
   {
     "va": 1122093,
-    "size": 40,
-    "name": "sub_111f2d"
+    "size": 275,
+    "name": "sub_111f2d",
+    "extent_history": [
+      {
+        "old_size": 40,
+        "new_size": 275,
+        "reason": "Published English UBERMENU handlers are bounded by RTTI entries, complete decoded control flow and terminal returns. The changed mouse/key handlers and unchanged mouse handlers plus the 76-byte private helper match actual owning source compiler bodies with explicit operands. Both complete helper case tables are checked.",
+        "binary_hash": "cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9",
+        "changed_at": "2026-12-03T04:45:50.870883+00:00"
+      }
+    ]
   },
   {
     "va": 1122368,
-    "size": 18,
-    "name": "sub_112040"
+    "size": 714,
+    "name": "sub_112040",
+    "extent_history": [
+      {
+        "old_size": 18,
+        "new_size": 714,
+        "reason": "Published English UBERMENU handlers are bounded by RTTI entries, complete decoded control flow and terminal returns. The changed mouse/key handlers and unchanged mouse handlers plus the 76-byte private helper match actual owning source compiler bodies with explicit operands. Both complete helper case tables are checked.",
+        "binary_hash": "cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9",
+        "changed_at": "2026-12-03T04:45:50.870883+00:00"
+      }
+    ]
   },
   {
     "va": 1123094,
-    "size": 29,
-    "name": "sub_112316"
+    "size": 76,
+    "name": "sub_112316",
+    "extent_history": [
+      {
+        "old_size": 29,
+        "new_size": 76,
+        "reason": "Published English UBERMENU handlers are bounded by RTTI entries, complete decoded control flow and terminal returns. The changed mouse/key handlers and unchanged mouse handlers plus the 76-byte private helper match actual owning source compiler bodies with explicit operands. Both complete helper case tables are checked.",
+        "binary_hash": "cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9",
+        "changed_at": "2026-12-03T04:45:50.870883+00:00"
+      }
+    ]
   },
   {
     "va": 1123202,

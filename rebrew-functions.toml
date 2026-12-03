@@ -16171,3 +16171,63 @@ file = "src/main/SCHLUSS.PAS"
 kind = "FUNCTION"
 updated_by = "intake"
 updated_at = "2026-12-03T04:20:17+00:00"
+
+["ENGLISH.0x0000196d"]
+size = 2370
+note = "Source body: candidate; not a byte-match verdict."
+name = "LoadAndValidateInstallationPaths"
+symbol = "LoadAndValidateInstallationPaths"
+file = "src/main/STATEIO.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-03T04:37:36+00:00"
+
+["ENGLISH.0x00111c3b"]
+size = 558
+note = "Source body: candidate; not a byte-match verdict."
+name = "Tumenuform.BildMouseDown"
+symbol = "Tumenuform.BildMouseDown"
+file = "src/main/UBERMENU.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-03T04:45:50+00:00"
+
+["ENGLISH.0x00111e69"]
+size = 196
+note = "Source body: candidate; not a byte-match verdict."
+name = "Tumenuform.BildMouseMove"
+symbol = "Tumenuform.BildMouseMove"
+file = "src/main/UBERMENU.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-03T04:45:50+00:00"
+
+["ENGLISH.0x00111f2d"]
+size = 275
+note = "Source body: candidate; not a byte-match verdict."
+name = "Tumenuform.BildMouseUp"
+symbol = "Tumenuform.BildMouseUp"
+file = "src/main/UBERMENU.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-03T04:45:50+00:00"
+
+["ENGLISH.0x00112040"]
+size = 714
+note = "Source body: candidate; not a byte-match verdict."
+name = "Tumenuform.FormKeyDown"
+symbol = "Tumenuform.FormKeyDown"
+file = "src/main/UBERMENU.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-03T04:45:50+00:00"
+
+["ENGLISH.0x00112316"]
+size = 76
+note = "Source body: candidate; not a byte-match verdict."
+name = "Proc16_22BE"
+symbol = "Proc16_22BE"
+file = "src/main/UBERMENU.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-03T04:45:50+00:00"

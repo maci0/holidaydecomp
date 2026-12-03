@@ -732,19 +732,29 @@ begin
   PMenuResourceView(Window)^.BackgroundBitmap.Free;
 end;
 
+{ ADDRESS: ENGLISH 0x00111c3b }
 { ADDRESS: MAIN 0x00101c3b }
 procedure Tumenuform.BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var
   Mode:Integer absolute MenuMode;
   Index:Integer absolute MenuSelectedIndex;
+{$IFDEF ENGLISH}
+  PreviousMode:Integer;
+{$ENDIF}
 begin
   PMenuWindowState(Self)^.Dragging := 0;
   if ssLeft in Shift then
   begin
-    if (X >= 8) and (X <= 283) and (Y >= 287) and (Y <= 312) then
+    if (X >= 8) and (X <= {$IFDEF ENGLISH}282{$ELSE}283{$ENDIF}) and (Y >= 287) and (Y <= 312) then
     begin
+{$IFDEF ENGLISH}
+      PreviousMode:=Mode;
+{$ENDIF}
       Mode := (X-8) div 25;
       if Mode >= 7 then Inc(Mode);
+{$IFDEF ENGLISH}
+      if PreviousMode<>Mode then Index:=0;
+{$ENDIF}
       DrawMenuModeHeader(Mode);
       TControl(PMenuWindowState(Self)^.Image).Refresh;
     end;
@@ -782,6 +792,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00111e69 }
 { ADDRESS: MAIN 0x00101e54 }
 procedure Tumenuform.BildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 begin
@@ -798,6 +809,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00111f2d }
 { ADDRESS: MAIN 0x00101f18 }
 procedure Tumenuform.BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
@@ -817,6 +829,7 @@ begin
     Height := PMenuWindowState(Self)^.ExpandedHeight;
 end;
 
+{ ADDRESS: ENGLISH 0x00112040 }
 { ADDRESS: MAIN 0x0010202b }
 procedure Tumenuform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 var
@@ -835,12 +848,20 @@ begin
       $25: begin
         if Mode=0 then Mode:=11 else Dec(Mode);
         if Mode=7 then Mode:=6;
+{$IFDEF ENGLISH}
+        PMenuWindowState(Menu)^.ScrollBar.Value:=0;
+        Index:=0;
+{$ENDIF}
         DrawMenuModeHeader(Mode);
         TControl(PMenuWindowState(Self)^.Image).Refresh;
       end;
       $27: begin
         if Mode=11 then Mode:=0 else Inc(Mode);
         if Mode=7 then Mode:=8;
+{$IFDEF ENGLISH}
+        PMenuWindowState(Menu)^.ScrollBar.Value:=0;
+        Index:=0;
+{$ENDIF}
         DrawMenuModeHeader(Mode);
         TControl(PMenuWindowState(Self)^.Image).Refresh;
       end;
@@ -849,7 +870,11 @@ begin
         DrawMenuModeHeader(Mode);
         if LongInt(Index)>PMenuWindowState(Menu)^.ScrollBar.Value then
         begin
+{$IFDEF ENGLISH}
+          PMenuWindowState(Menu)^.ScrollBar.Value:=MaxInt32(0,MinInt32(LongInt(Index),LongInt(Limit-11)));
+{$ELSE}
           PMenuWindowState(Menu)^.ScrollBar.Value:=MinInt32(LongInt(Index),LongInt(Limit-11));
+{$ENDIF}
           TMenuScrollBar(PMenuWindowState(Menu)^.ScrollBar).Draw(PMenuWindowState(Menu)^.Image);
         end;
         DrawMenuRows(Index);
@@ -860,7 +885,11 @@ begin
         DrawMenuModeHeader(Mode);
         if Index>=11 then
         begin
+{$IFDEF ENGLISH}
+          PMenuWindowState(Menu)^.ScrollBar.Value:=MaxInt32(0,MinInt32(LongInt(Index-11),LongInt(Limit)));
+{$ELSE}
           PMenuWindowState(Menu)^.ScrollBar.Value:=MinInt32(LongInt(Index-11),LongInt(Limit));
+{$ENDIF}
           TMenuScrollBar(PMenuWindowState(Menu)^.ScrollBar).Draw(PMenuWindowState(Menu)^.Image);
         end;
         DrawMenuRows(Index);
@@ -889,6 +918,7 @@ begin
 end;
 
 {$F-}
+{ ADDRESS: ENGLISH 0x00112316 }
 { ADDRESS: MAIN 0x001022be }
 function Proc16_22BE(A0, A1: Word): Word;
 begin

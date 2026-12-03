@@ -232,10 +232,10 @@ See [form reconstruction](../../../docs/forms.md) for the build and evidence bou
 
 | Component | Event | Handler | Native address |
 | --- | --- | --- | --- |
-| `umenuform` | `OnKeyDown` | `FormKeyDown` | not bound |
-| `bild` | `OnMouseDown` | `bildMouseDown` | not bound |
-| `bild` | `OnMouseMove` | `bildMouseMove` | not bound |
-| `bild` | `OnMouseUp` | `bildMouseUp` | not bound |
+| `umenuform` | `OnKeyDown` | [FormKeyDown](../../main/UBERMENU.PAS) | `17:0x2040` / `ENGLISH.0x00112040` |
+| `bild` | `OnMouseDown` | [bildMouseDown](../../main/UBERMENU.PAS) | `17:0x1C3B` / `ENGLISH.0x00111c3b` |
+| `bild` | `OnMouseMove` | [bildMouseMove](../../main/UBERMENU.PAS) | `17:0x1E69` / `ENGLISH.0x00111e69` |
+| `bild` | `OnMouseUp` | [bildMouseUp](../../main/UBERMENU.PAS) | `17:0x1F2D` / `ENGLISH.0x00111f2d` |
 
 ## TWasNunForm
 

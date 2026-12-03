@@ -253,6 +253,36 @@ allocation, completing its return instruction. Stored-byte agreement and this
 allocation-tail check remain separate. These results do not establish complete
 English segment layout, SDK provider-body equality or whole executable equality.
 
+## English installation checks
+
+`STATEIO.LoadAndValidateInstallationPaths` retains the native language-code
+selection for German, French and English error messages and speech paths.
+`AdditionalEndingMoviesAvailable` records six additional ending-movie checks
+before the existing twenty-two required assets. The separate `setup.dat` guard,
+setup-line choices, path owners and native dialog/Halt behavior remain intact.
+
+The [installation compiler test](../tools/test_english_setup.py) checks the
+complete 2,370-byte body and literal 947-byte local constant prefix, every branch,
+all 166 SDK calls and independently captured canonical globals. A missing native
+entry is admitted with boundary evidence; five discovery heads inside strings or
+internal statement paths are retired through the guarded inventory tool. These
+source bindings remain candidates without stored raw byte verdicts.
+
+## English main-window input
+
+`Tumenuform.BildMouseDown` preserves the English coordinate bound and clears the
+selected index when the menu mode changes. `FormKeyDown` resets selection and
+scroll position on left/right mode changes, and clamps both keyboard scroll
+calculations to nonnegative values. The German statements remain under the
+existing edition conditional; published method names are preserved.
+
+The [menu compiler test](../tools/test_english_ubermenu.py) checks four complete
+published handlers and one complete private helper, totaling 1,819 body bytes,
+plus both complete switch tables, totaling 44 bytes. It checks canonical globals,
+SDK calls, imports, public source callees and literal virtual slots. Other nearby
+helper implementations remain outside that complete-body claim. Native extent
+repairs preserve the evidence for four formerly truncated entries.
+
 ## English ending selection
 
 `SCHLUSS.LoadEndingText` reads `Schluss.txt` from the English upgrade directory,
