@@ -16141,3 +16141,33 @@ file = "src/main/GFX.PAS"
 kind = "FUNCTION"
 updated_by = "intake"
 updated_at = "2026-12-03T01:56:09+00:00"
+
+["ENGLISH.0x000e023a"]
+size = 48
+note = "Source body: candidate; not a byte-match verdict."
+name = "SkipEndingTextLines"
+symbol = "SkipEndingTextLines"
+file = "src/main/SCHLUSS.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-03T04:20:17+00:00"
+
+["ENGLISH.0x000e0294"]
+size = 2233
+note = "Source body: candidate; not a byte-match verdict."
+name = "LoadEndingText"
+symbol = "LoadEndingText"
+file = "src/main/SCHLUSS.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-03T04:20:17+00:00"
+
+["ENGLISH.0x000e128d"]
+size = 1121
+note = "Source body: candidate; not a byte-match verdict."
+name = "Proc13_1016"
+symbol = "Proc13_1016"
+file = "src/main/SCHLUSS.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-03T04:20:17+00:00"

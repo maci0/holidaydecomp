@@ -253,6 +253,33 @@ allocation, completing its return instruction. Stored-byte agreement and this
 allocation-tail check remain separate. These results do not establish complete
 English segment layout, SDK provider-body equality or whole executable equality.
 
+## English ending selection
+
+`SCHLUSS.LoadEndingText` reads `Schluss.txt` from the English upgrade directory,
+selects among all fourteen native scenario IDs and preserves the distinct ID 7
+read path. The ending activation routine retains the original seven movie cases
+and adds a second case statement for English scenarios 8 through 13. German
+text selection, filenames and control flow remain behind the existing edition
+conditional.
+
+The [ending compiler tests](../tools/test_english_endings.py) check the complete
+2,233-byte text loader, its 48-byte lexical helper and 42-byte local prefix,
+plus the complete 1,121-byte activation body, referenced strings and both movie
+case tables. Canonical global captures, separate SDK source-operation probes and
+same-invocation public symbols resolve linker operands. Published virtual slots
+remain literal. These are bounded compiler comparisons, not stored raw byte
+verdicts or English executable equality.
+
+Native extent repairs retain boundary evidence and the reference hash. Sixteen
+false internal discovery heads belong to the loader's case and statement paths;
+they are retired through the native inventory tool rather than counted as
+independent recovered functions. The ending unit retains an 81-byte local
+constant gap: six duplicate legacy movie filenames and a twelve-byte region.
+A Pascal case disabled at compile time retains that structure in a control build;
+the original declaration and table contents remain unresolved. Complete English
+ending-unit and executable placement remain unfinished. The German packaged
+executable remains identical.
+
 ## Stock library providers
 
 Microsoft WaveMix is a supplied multimedia library, outside the reversing

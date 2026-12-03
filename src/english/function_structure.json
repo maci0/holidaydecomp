@@ -5230,93 +5230,31 @@
   },
   {
     "va": 918074,
-    "size": 23,
-    "name": "sub_e023a"
+    "size": 48,
+    "name": "sub_e023a",
+    "extent_history": [
+      {
+        "old_size": 23,
+        "new_size": 48,
+        "reason": "Complete native source-corresponding bodies: loader14:0294..0B4D, nestedhelper14:023A..026A, activation14:128D..16EE. Full instruction/control-flow and independently bound operands, local strings and case tables checked in actual SCHLUSS builds. Retired loader interior heads are case/statement entries in one complete source procedure, with no existing metadata claims.",
+        "binary_hash": "cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9",
+        "changed_at": "2026-12-03T04:20:09.066838+00:00"
+      }
+    ]
   },
   {
     "va": 918164,
-    "size": 223,
-    "name": "sub_e0294"
-  },
-  {
-    "va": 918509,
-    "size": 7,
-    "name": "sub_e03ed"
-  },
-  {
-    "va": 918542,
-    "size": 14,
-    "name": "sub_e040e"
-  },
-  {
-    "va": 918622,
-    "size": 7,
-    "name": "sub_e045e"
-  },
-  {
-    "va": 918696,
-    "size": 7,
-    "name": "sub_e04a8"
-  },
-  {
-    "va": 918711,
-    "size": 67,
-    "name": "sub_e04b7"
-  },
-  {
-    "va": 918786,
-    "size": 67,
-    "name": "sub_e0502"
-  },
-  {
-    "va": 918861,
-    "size": 67,
-    "name": "sub_e054d"
-  },
-  {
-    "va": 918936,
-    "size": 67,
-    "name": "sub_e0598"
-  },
-  {
-    "va": 919011,
-    "size": 67,
-    "name": "sub_e05e3"
-  },
-  {
-    "va": 919086,
-    "size": 67,
-    "name": "sub_e062e"
-  },
-  {
-    "va": 919161,
-    "size": 67,
-    "name": "sub_e0679"
-  },
-  {
-    "va": 919236,
-    "size": 67,
-    "name": "sub_e06c4"
-  },
-  {
-    "va": 919311,
-    "size": 67,
-    "name": "sub_e070f"
-  },
-  {
-    "va": 919386,
-    "size": 67,
-    "name": "sub_e075a"
-  },
-  {
-    "va": 919461,
-    "size": 66,
-    "name": "sub_e07a5"
-  },
-  {
-    "va": 919535,
-    "size": 862,
-    "name": "sub_e07ef"
+    "size": 2233,
+    "name": "sub_e0294",
+    "extent_history": [
+      {
+        "old_size": 223,
+        "new_size": 2233,
+        "reason": "Complete native source-corresponding bodies: loader14:0294..0B4D, nestedhelper14:023A..026A, activation14:128D..16EE. Full instruction/control-flow and independently bound operands, local strings and case tables checked in actual SCHLUSS builds. Retired loader interior heads are case/statement entries in one complete source procedure, with no existing metadata claims.",
+        "binary_hash": "cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9",
+        "changed_at": "2026-12-03T04:20:09.066838+00:00"
+      }
+    ]
   },
   {
     "va": 920435,
@@ -5340,8 +5278,17 @@
   },
   {
     "va": 922253,
-    "size": 145,
-    "name": "sub_e128d"
+    "size": 1121,
+    "name": "sub_e128d",
+    "extent_history": [
+      {
+        "old_size": 145,
+        "new_size": 1121,
+        "reason": "Complete native source-corresponding bodies: loader14:0294..0B4D, nestedhelper14:023A..026A, activation14:128D..16EE. Full instruction/control-flow and independently bound operands, local strings and case tables checked in actual SCHLUSS builds. Retired loader interior heads are case/statement entries in one complete source procedure, with no existing metadata claims.",
+        "binary_hash": "cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9",
+        "changed_at": "2026-12-03T04:20:09.066838+00:00"
+      }
+    ]
   },
   {
     "va": 923386,

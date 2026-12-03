@@ -242,6 +242,7 @@ end;
 { SkipEndingTextLines is defined in LoadEndingText below. }
 {$F+}
 
+{ ADDRESS: ENGLISH 0x000e0294 }
 { ADDRESS: MAIN 0x000d0288 }
 procedure LoadEndingText(var Window:TMovieState13);
 type
@@ -250,6 +251,7 @@ type
 var TextFile:Text;TextLine:string;
 {$F-}
 { ADDRESS: MAIN 0x000d023a }
+{ ADDRESS: ENGLISH 0x000e023a }
 procedure SkipEndingTextLines(Stream:Pointer;LineCount:Word);
 type PText=^Text;
 var LineIndex:Word;
@@ -258,18 +260,112 @@ begin for LineIndex:=1 to LineCount do ReadLn(PText(Stream)^);end;
 {$F+}
 {$I-}
 begin
- Assign(TextFile,PEndingTextPath(@MAP.AuktionTxt)^+'Schluss.txt');Reset(TextFile);
+ Assign(TextFile,
+{$IFDEF ENGLISH}
+PEndingTextPath(@MAP.UpgradeDirectoryPath)^
+{$ELSE}
+PEndingTextPath(@MAP.AuktionTxt)^
+{$ENDIF}
++'Schluss.txt');Reset(TextFile);
  ReadLn(TextFile,TextLine);Window.OtherDispatchItems[1].Text:=TextLine;
  ReadLn(TextFile,TextLine);Window.OtherDispatchItems[2].Text:=TextLine;
  if (DATEN.Pair0070[1]<>0) and (DATEN.Pair006E[1]=0) then
  begin ReadLn(TextFile,TextLine);Window.OtherDispatchItems[3].Text:=TextLine;ReadLn(TextFile);end
  else begin ReadLn(TextFile);ReadLn(TextFile,TextLine);Window.OtherDispatchItems[3].Text:=TextLine;end;
  if DATEN.Pair006E[1]<>0 then
- begin ReadLn(TextFile,TextLine);Window.OtherDispatchItems[4].Text:=TextLine;SkipEndingTextLines(@TextFile,16);end
+ begin ReadLn(TextFile,TextLine);Window.OtherDispatchItems[4].Text:=TextLine;SkipEndingTextLines(@TextFile,
+{$IFDEF ENGLISH}
+28
+{$ELSE}
+16
+{$ENDIF}
+);end
  else
  begin
   ReadLn(TextFile);
-  if DATEN.Pair0070[1]=0 then SkipEndingTextLines(@TextFile,8);
+  if DATEN.Pair0070[1]=0 then SkipEndingTextLines(@TextFile,
+{$IFDEF ENGLISH}
+14
+{$ELSE}
+8
+{$ENDIF}
+);
+
+{$IFDEF ENGLISH}
+
+  case ShortInt(DATEN.Pair006E[0]) of
+   0:begin
+    ReadLn(TextFile,TextLine);Window.OtherDispatchItems[4].Text:=TextLine;
+    SkipEndingTextLines(@TextFile,13);
+   end;
+   7:begin
+    ReadLn(TextFile);
+    ReadLn(TextFile,TextLine);Window.OtherDispatchItems[4].Text:=TextLine;
+    SkipEndingTextLines(@TextFile,12);
+   end;
+   1:begin
+    SkipEndingTextLines(@TextFile,2);
+    ReadLn(TextFile,TextLine);Window.OtherDispatchItems[4].Text:=TextLine;
+    SkipEndingTextLines(@TextFile,11);
+   end;
+   2:begin
+    SkipEndingTextLines(@TextFile,3);
+    ReadLn(TextFile,TextLine);Window.OtherDispatchItems[4].Text:=TextLine;
+    SkipEndingTextLines(@TextFile,10);
+   end;
+   3:begin
+    SkipEndingTextLines(@TextFile,4);
+    ReadLn(TextFile,TextLine);Window.OtherDispatchItems[4].Text:=TextLine;
+    SkipEndingTextLines(@TextFile,9);
+   end;
+   4:begin
+    SkipEndingTextLines(@TextFile,5);
+    ReadLn(TextFile,TextLine);Window.OtherDispatchItems[4].Text:=TextLine;
+    SkipEndingTextLines(@TextFile,8);
+   end;
+   5:begin
+    SkipEndingTextLines(@TextFile,6);
+    ReadLn(TextFile,TextLine);Window.OtherDispatchItems[4].Text:=TextLine;
+    SkipEndingTextLines(@TextFile,7);
+   end;
+   6:begin
+    SkipEndingTextLines(@TextFile,7);
+    ReadLn(TextFile,TextLine);Window.OtherDispatchItems[4].Text:=TextLine;
+    SkipEndingTextLines(@TextFile,6);
+   end;
+   8:begin
+    SkipEndingTextLines(@TextFile,8);
+    ReadLn(TextFile,TextLine);Window.OtherDispatchItems[4].Text:=TextLine;
+    SkipEndingTextLines(@TextFile,5);
+   end;
+   9:begin
+    SkipEndingTextLines(@TextFile,9);
+    ReadLn(TextFile,TextLine);Window.OtherDispatchItems[4].Text:=TextLine;
+    SkipEndingTextLines(@TextFile,4);
+   end;
+   10:begin
+    SkipEndingTextLines(@TextFile,10);
+    ReadLn(TextFile,TextLine);Window.OtherDispatchItems[4].Text:=TextLine;
+    SkipEndingTextLines(@TextFile,3);
+   end;
+   11:begin
+    SkipEndingTextLines(@TextFile,11);
+    ReadLn(TextFile,TextLine);Window.OtherDispatchItems[4].Text:=TextLine;
+    SkipEndingTextLines(@TextFile,2);
+   end;
+   12:begin
+    SkipEndingTextLines(@TextFile,12);
+    ReadLn(TextFile,TextLine);Window.OtherDispatchItems[4].Text:=TextLine;
+    SkipEndingTextLines(@TextFile,1);
+   end;
+   13:begin
+    SkipEndingTextLines(@TextFile,13);
+    ReadLn(TextFile,TextLine);Window.OtherDispatchItems[4].Text:=TextLine;
+   end;
+  end;
+
+{$ELSE}
+
   case ShortInt(DATEN.Pair006E[0]) of
    0:begin
     ReadLn(TextFile,TextLine);Window.OtherDispatchItems[4].Text:=TextLine;
@@ -310,7 +406,16 @@ begin
     ReadLn(TextFile,TextLine);Window.OtherDispatchItems[4].Text:=TextLine;
    end;
   end;
-  if DATEN.Pair0070[1]<>0 then SkipEndingTextLines(@TextFile,8);
+
+{$ENDIF}
+
+  if DATEN.Pair0070[1]<>0 then SkipEndingTextLines(@TextFile,
+{$IFDEF ENGLISH}
+14
+{$ELSE}
+8
+{$ENDIF}
+);
  end;
  ReadLn(TextFile,TextLine);Window.OtherDispatchItems[5]
    .Text:=TextLine+' '+GFX.FormatScaledInteger(ABRECHNE.ComputeActorNetWorth(1));
@@ -419,6 +524,7 @@ begin
   Proc13_0E68(PMovieState13(P)^);
 end;
 
+{ ADDRESS: ENGLISH 0x000e128d }
 { ADDRESS: MAIN 0x000d1016 }
 procedure Proc13_1016;
 type
@@ -449,6 +555,16 @@ begin
    5:R.Filmplayer.FileName:=PPath144(@MAP.Pad4F9C[$8E])^+'ABsurfer.avi';
    4:R.Filmplayer.FileName:=PPath144(@MAP.Pad4F9C[$8E])^+'ABluxus.avi';
   end;
+{$IFDEF ENGLISH}
+  case ShortInt(DATEN.Pair006E[0]) of
+   8:R.Filmplayer.FileName:=PPath144(@MAP.Pad4F9C[$8E])^+'ABFries.avi';
+   9:R.Filmplayer.FileName:=PPath144(@MAP.Pad4F9C[$8E])^+'ABCamper.avi';
+   10:R.Filmplayer.FileName:=PPath144(@MAP.Pad4F9C[$8E])^+'ABBBonly.avi';
+   11:R.Filmplayer.FileName:=PPath144(@MAP.Pad4F9C[$8E])^+'ABPRWund.avi';
+   12:R.Filmplayer.FileName:=PPath144(@MAP.Pad4F9C[$8E])^+'ABHurry.avi';
+   13:R.Filmplayer.FileName:=PPath144(@MAP.Pad4F9C[$8E])^+'ABChalle.avi';
+  end;
+{$ENDIF}
  end
  else
  begin
