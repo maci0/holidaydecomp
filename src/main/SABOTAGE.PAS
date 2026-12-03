@@ -22,10 +22,10 @@ procedure Proc5_3079(A0, A1: Word);
 procedure Proc5_33D0(A0, A1, A2: Word);
 procedure Proc5_34A2(A0, A1, A2, A3: Word);
 procedure Proc5_35EE(A0, A1, A2, A3: Word);
-procedure Proc5_361F;
-procedure Proc5_38F8;
+procedure LoadSabotageData;
+procedure FreeSabotageData;
 procedure Proc5_394C(A0, A1, A2, A3, A4, A5, A6: Word);
-procedure Proc5_3DD0;
+procedure ApplySelectedMapTool;
 procedure WriteStateHook(var StateFile: file);
 procedure ReadStateHook(var StateFile: file);
 
@@ -55,9 +55,9 @@ uses WinProcs, DATEN, BAUMENU, SCHIRM, ENDE, GFX, INFOBOXU, KOMPASS, MONITOR, LA
 
 {$F-}
 { ADDRESS: MAIN 0x00052ad7 }
-function Proc5_2AD7(X,Y:Integer;I:ShortInt):Boolean;
+function PointInSabotageControl(X,Y:Integer;I:ShortInt):Boolean;
 begin
- Proc5_2AD7:=GFX.PointWithinBounds(X,Y,
+ PointInSabotageControl:=GFX.PointWithinBounds(X,Y,
  PBoundsArray5(@SCHIRM.Data1600[$B8])^[I].Left,
  PBoundsArray5(@SCHIRM.Data1600[$B8])^[I].Top,
  PBoundsArray5(@SCHIRM.Data1600[$B8])^[I].Right,
@@ -142,19 +142,19 @@ DragOrigin:TPoint absolute MAP.P6046;
 begin
 C.Pressed := 0;
 if Button <> mbLeft then Exit;
-if Proc5_2AD7(X,Y,2) then begin
+if PointInSabotageControl(X,Y,2) then begin
  C.Pressed := 2; Malbuttonpressed(2); Saboimage.Refresh; SOUND.PlaySoundEffect(8);
-end else if Proc5_2AD7(X,Y,4) then begin
+end else if PointInSabotageControl(X,Y,4) then begin
  C.Pressed := 4; Malbuttonpressed(4); Saboimage.Refresh; SOUND.PlaySoundEffect(8);
-end else if Proc5_2AD7(X,Y,6) then begin
+end else if PointInSabotageControl(X,Y,6) then begin
  C.Pressed := 6; Malbuttonpressed(6); Saboimage.Refresh; SOUND.PlaySoundEffect(8);
-end else if Proc5_2AD7(X,Y,1) then begin
+end else if PointInSabotageControl(X,Y,1) then begin
  C.Pressed := 1;
  GetCursorPos(DragOrigin);
  DragOrigin.X := DragOrigin.X - TSabowin(C.Form).Left;
  DragOrigin.Y := DragOrigin.Y - TSabowin(C.Form).Top;
  TSabowin(C.Form).ClientHeight := 16;
-end else if Proc5_2AD7(X,Y,12) then begin
+end else if PointInSabotageControl(X,Y,12) then begin
  C.Pressed := 12;
  if (Y - Tables.R16B8[12].Top) div 14 <= 8 then begin
   A.B65BA := Tables.Order173A[(Y - Tables.R16B8[12].Top) div 14];
@@ -198,13 +198,13 @@ begin
 if Button <> mbLeft then Exit;
 if C.Pressed = 2 then begin
  Malbuttonunpressed(2); Saboimage.Refresh; SOUND.PlaySoundEffect(10);
- if Proc5_2AD7(X,Y,2) then begin TSabowin(C.Form).Hide;
+ if PointInSabotageControl(X,Y,2) then begin TSabowin(C.Form).Hide;
 DATEN.DeactivateModeButton(21);
 DATEN.ActivateModeButton(22);
 MAP.ActiveMapToolMode := 22; end;
 end else if C.Pressed = 4 then begin
  Malbuttonunpressed(4); Saboimage.Refresh; SOUND.PlaySoundEffect(10);
- if Proc5_2AD7(X,Y,4) then begin TSabowin(C.Form).Hide;
+ if PointInSabotageControl(X,Y,4) then begin TSabowin(C.Form).Hide;
 DATEN.DeactivateModeButton(21);
 DATEN.ActivateModeButton(22);
 MAP.ActiveMapToolMode := 22; end;
@@ -212,7 +212,7 @@ end else if C.Pressed = 6 then begin
  Malbuttonunpressed(6); Saboimage.Refresh; SOUND.PlaySoundEffect(10);
  MAP.ActiveMapToolMode := 21;
  MAP.B54FA := 1;
- if Proc5_2AD7(X,Y,6) then TSabowin(C.Form).Hide;
+ if PointInSabotageControl(X,Y,6) then TSabowin(C.Form).Hide;
 end else if C.Pressed = 1 then TSabowin(C.Form).ClientHeight := Tables.R16B8[0].Bottom;
 end;
 
@@ -338,7 +338,7 @@ end;
 
 {$I-}
 { ADDRESS: MAIN 0x0005361f }
-procedure Proc5_361F;
+procedure LoadSabotageData;
 var C: TSaboState5 absolute MAP.Pad65C0;
 A:TAuctionState5 absolute MAP.Pad653E;
 R: TR7352 absolute MAP.Pad734E;
@@ -374,14 +374,14 @@ for I := 0 to 8 do begin
  end else Halt(0);
 end;
 Close(F);
-MONITOR.Proc9_375E;
+MONITOR.LoadSabotageText;
 for J := 0 to 0 do Flags[J] := 0;
 A.B65BA := 0;
 end;
 {$I+}
 
 { ADDRESS: MAIN 0x000538f8 }
-procedure Proc5_38F8;
+procedure FreeSabotageData;
 var C5:TStateC5 absolute MAP.Pad65C0;
  R735:TState735 absolute MAP.Pad734E;
 begin
@@ -430,12 +430,12 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00053a68 }
-procedure Proc5_3A68(Actor:Byte);
+procedure TryLowerTerrainAtCursor(Actor:Byte);
 var Cost:LongInt;
 Flag:Word;
 P:TPoint;
 begin
-BAUMENU.Proc3_3DAD(P);
+BAUMENU.ReadCursorMapCellAbovePointer(P);
 case Byte(DATEN.Pred7c) of
  0: Flag := MAP.LowerTerrainVertexWithCost(P.X,P.Y,Actor,Cost);
  1: Flag := MAP.LowerTerrainVertexWithCost(P.X - 1,P.Y,Actor,Cost);
@@ -456,12 +456,12 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00053b7c }
-procedure Proc5_3B7C(Actor:Byte);
+procedure TryRaiseTerrainAtCursor(Actor:Byte);
 var Cost:LongInt;
 Flag:Word;
 P:TPoint;
 begin
-BAUMENU.Proc3_3DAD(P);
+BAUMENU.ReadCursorMapCellAbovePointer(P);
 case Byte(DATEN.Pred7c) of
  0: Flag := MAP.RaiseTerrainVertexWithCost(P.X,P.Y,Actor,Cost);
  1: Flag := MAP.RaiseTerrainVertexWithCost(P.X - 1,P.Y,Actor,Cost);
@@ -482,10 +482,10 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00053c90 }
-procedure Proc5_3C90(Actor:Byte);
+procedure DemolishAtCursor(Actor:Byte);
 var P:TPointValue5;
 begin
-BAUMENU.Proc3_3D8D(P);
+BAUMENU.ReadCursorMapCell(P);
 SEG15.DemolishTileOrBuilding(P.Value,Actor);
 end;
 {$F+}
@@ -498,7 +498,7 @@ Flag:Word;
 Cost:LongInt;
 Mode6058:Byte absolute MAP.Pad6058;
 begin
-BAUMENU.Proc3_3D8D(P);
+BAUMENU.ReadCursorMapCell(P);
 Flag := GFX.ValidateTilePlacement(P.X,P.Y,Mode6058,Actor,Cost);
 if Flag = 0 then begin
  SOUND.PlaySoundEffect(31);
@@ -510,7 +510,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00053d25 }
-procedure Proc5_3D25;
+procedure TryConstructionForMapTool9;
 begin
   TryConstructionAtCursor(1);
 end;
@@ -518,7 +518,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00053d2f }
-procedure Proc5_3D2F;
+procedure TryConstructionForMapTool10;
 begin
   TryConstructionAtCursor(1);
 end;
@@ -526,7 +526,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00053d39 }
-procedure Proc5_3D39;
+procedure TryConstructionForMapTool11;
 begin
   TryConstructionAtCursor(1);
 end;
@@ -534,7 +534,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00053d43 }
-procedure Proc5_3D43;
+procedure TryConstructionForMapTool12;
 begin
   TryConstructionAtCursor(1);
 end;
@@ -542,7 +542,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00053d4d }
-procedure Proc5_3D4D;
+procedure TryConstructionForMapTool13;
 begin
   TryConstructionAtCursor(1);
 end;
@@ -550,7 +550,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00053d57 }
-procedure Proc5_3D57;
+procedure TryConstructionForMapTool14;
 begin
   TryConstructionAtCursor(1);
 end;
@@ -558,7 +558,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00053d61 }
-procedure Proc5_3D61;
+procedure TryConstructionForMapTool15;
 begin
   TryConstructionAtCursor(1);
 end;
@@ -566,7 +566,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00053d6b }
-procedure Proc5_3D6B;
+procedure TryConstructionForMapTool17;
 begin
   TryConstructionAtCursor(1);
 end;
@@ -574,7 +574,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00053d75 }
-procedure Proc5_3D75;
+procedure TryConstructionForMapTool18;
 begin
   TryConstructionAtCursor(1);
 end;
@@ -582,7 +582,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00053d7f }
-procedure Proc5_3D7F;
+procedure TryConstructionForMapTool19;
 begin
   TryConstructionAtCursor(1);
 end;
@@ -590,7 +590,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00053d89 }
-procedure Proc5_3D89;
+procedure TryConstructionForMapTool20;
 begin
   TryConstructionAtCursor(1);
 end;
@@ -598,34 +598,34 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00053d93 }
-procedure Proc5_3D93;
+procedure RequestSelectedSabotageAtCursor;
 var A: TAuctionState5 absolute MAP.Pad653E;
 begin
-BAUMENU.Proc3_39B3;
+BAUMENU.UpdateHoveredMapTile;
 SOUND.RequestSabotageAtTile(1,A.B65BA,MAP.HoveredTileY,MAP.HoveredTileX);
 end;
 {$F+}
 
 { ADDRESS: MAIN 0x00053dd0 }
-procedure Proc5_3DD0;
+procedure ApplySelectedMapTool;
 begin
 case MAP.ActiveMapToolMode of
- 6: Proc5_3B7C(1);
- 7: Proc5_3A68(1);
- 8: Proc5_3C90(1);
- 9: Proc5_3D25;
- 10: Proc5_3D2F;
- 11: Proc5_3D39;
- 12: Proc5_3D43;
- 13: Proc5_3D4D;
- 14: Proc5_3D57;
- 15: Proc5_3D61;
+ 6: TryRaiseTerrainAtCursor(1);
+ 7: TryLowerTerrainAtCursor(1);
+ 8: DemolishAtCursor(1);
+ 9: TryConstructionForMapTool9;
+ 10: TryConstructionForMapTool10;
+ 11: TryConstructionForMapTool11;
+ 12: TryConstructionForMapTool12;
+ 13: TryConstructionForMapTool13;
+ 14: TryConstructionForMapTool14;
+ 15: TryConstructionForMapTool15;
  16: begin end;
- 17: Proc5_3D6B;
- 18: Proc5_3D75;
- 19: Proc5_3D7F;
- 20: Proc5_3D89;
- 21: Proc5_3D93;
+ 17: TryConstructionForMapTool17;
+ 18: TryConstructionForMapTool18;
+ 19: TryConstructionForMapTool19;
+ 20: TryConstructionForMapTool20;
+ 21: RequestSelectedSabotageAtCursor;
 end;
 end;
 

@@ -11,15 +11,15 @@ interface
 
 uses ExtCtrls, Graphics, Controls, Forms, Classes, DATEN, SEG24, SCHIRM;
 
-procedure Proc4_34CA(A0: ShortInt; A1: Pointer);
-procedure Proc4_3588(A0: ShortInt; A1: string; A2: Pointer);
-procedure Proc4_3603(A0: ShortInt; A1: string; A2: Pointer);
-procedure Proc4_367C(A0: ShortInt; A1: Pointer);
-procedure Proc4_36CE(A0: ShortInt; A1: Pointer);
+procedure RestoreEndMenuButtonBackground(A0: ShortInt; A1: Pointer);
+procedure DrawPressedEndMenuButtonCaption(A0: ShortInt; A1: string; A2: Pointer);
+procedure DrawReleasedEndMenuButtonCaption(A0: ShortInt; A1: string; A2: Pointer);
+procedure RestoreReleasedEndMenuButton(A0: ShortInt; A1: Pointer);
+procedure DrawPressedEndMenuButton(A0: ShortInt; A1: Pointer);
 procedure Proc4_37DD(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc4_38D4(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc4_395F(A0, A1, A2, A3, A4, A5, A6, A7: Word);
-procedure Proc4_3AAD(A0: Pointer);
+procedure DrawEndMenuCaptions(A0: Pointer);
 procedure Proc4_3B5F(A0, A1, A2, A3: Word);
 procedure Proc4_3D05(A0, A1, A2, A3: Word);
 procedure Proc4_3D30(A0, A1, A2, A3, A4, A5, A6: Word);
@@ -52,7 +52,7 @@ uses WinProcs, WinTypes, ABRECHNE, BAUMENU, AUKTION, SABOTAGE, GFX, INFOBOXU, DA
 
 {$F-}
 { ADDRESS: MAIN 0x0004347d }
-function Proc4_347D(A0, A1: Integer; A2: ShortInt): Boolean;
+function PointInEndMenuRegion(A0, A1: Integer; A2: ShortInt): Boolean;
 type
   TBounds347D = packed record
     AMin, BMin, AMax, BMax: Integer;
@@ -60,7 +60,7 @@ type
   TBoundsRows347D = array[0..7] of TBounds347D;
   PBoundsRows347D = ^TBoundsRows347D;
 begin
-  Proc4_347D := GFX.PointWithinBounds(A0, A1,
+  PointInEndMenuRegion := GFX.PointWithinBounds(A0, A1,
     PBoundsRows347D(@Data1812[DATEN.EndMenuBoundsOffset])^[A2].AMin,
     PBoundsRows347D(@Data1812[DATEN.EndMenuBoundsOffset])^[A2].BMin,
     PBoundsRows347D(@Data1812[DATEN.EndMenuBoundsOffset])^[A2].AMax,
@@ -69,7 +69,7 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x000434ca }
-procedure Proc4_34CA(A0: ShortInt; A1: Pointer);
+procedure RestoreEndMenuButtonBackground(A0: ShortInt; A1: Pointer);
 type
   TView34CA = packed record
     Pad: array[0..$17B] of Byte;
@@ -99,7 +99,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00043588 }
-procedure Proc4_3588(A0: ShortInt; A1: string; A2: Pointer);
+procedure DrawPressedEndMenuButtonCaption(A0: ShortInt; A1: string; A2: Pointer);
 type
   TView3588 = packed record
     Pad: array[0..$17B] of Byte;
@@ -121,7 +121,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00043603 }
-procedure Proc4_3603(A0: ShortInt; A1: string; A2: Pointer);
+procedure DrawReleasedEndMenuButtonCaption(A0: ShortInt; A1: string; A2: Pointer);
 type
   TView3603 = packed record
     Pad: array[0..$17B] of Byte;
@@ -143,23 +143,23 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0004367c }
-procedure Proc4_367C(A0: ShortInt; A1: Pointer);
+procedure RestoreReleasedEndMenuButton(A0: ShortInt; A1: Pointer);
 type
   PPointer367C = ^Pointer;
   TTexts367C = DATEN.TCommonMenuCaptions;
   PTexts367C = DATEN.PCommonMenuCaptions;
 begin
-  Proc4_34CA(A0, @A1^);
+  RestoreEndMenuButtonBackground(A0, @A1^);
   case A0 of
   6:
-    Proc4_3603(A0, PTexts367C(PPointer367C(@MAP.Pad734E[0])^)^[3], @A1^);
+    DrawReleasedEndMenuButtonCaption(A0, PTexts367C(PPointer367C(@MAP.Pad734E[0])^)^[3], @A1^);
   4:
-    Proc4_3603(A0, PTexts367C(PPointer367C(@MAP.Pad734E[0])^)^[4], @A1^);
+    DrawReleasedEndMenuButtonCaption(A0, PTexts367C(PPointer367C(@MAP.Pad734E[0])^)^[4], @A1^);
   end;
 end;
 
 { ADDRESS: MAIN 0x000436ce }
-procedure Proc4_36CE(A0: ShortInt; A1: Pointer);
+procedure DrawPressedEndMenuButton(A0: ShortInt; A1: Pointer);
 type
   TView36CE = packed record
     Pad: array[0..$17B] of Byte;
@@ -191,8 +191,8 @@ begin
       PBoundsRows36CE(@Data1812[DATEN.EndMenuBoundsOffset])^[A0].BMin + 1,
     Src, 0, 0, $00CC0020);
   case A0 of
-  6: Proc4_3588(A0, PTexts36CE(PPointer36CE(@MAP.Pad734E[0])^)^[3], @A1^);
-  4: Proc4_3588(A0, PTexts36CE(PPointer36CE(@MAP.Pad734E[0])^)^[4], @A1^);
+  6: DrawPressedEndMenuButtonCaption(A0, PTexts36CE(PPointer36CE(@MAP.Pad734E[0])^)^[3], @A1^);
+  4: DrawPressedEndMenuButtonCaption(A0, PTexts36CE(PPointer36CE(@MAP.Pad734E[0])^)^[4], @A1^);
   end;
 end;
 
@@ -208,28 +208,28 @@ type
 begin
   if Button = mbLeft then
   begin
-    if Proc4_347D(X, Y, 1) then
+    if PointInEndMenuRegion(X, Y, 1) then
     begin
       MAP.Pad6616[8] := 1;
-      Proc4_36CE(1, @PReceiver37DD(Self)^);
+      DrawPressedEndMenuButton(1, @PReceiver37DD(Self)^);
       EndeImage.Refresh;
       SOUND.PlaySoundEffect(8);
     end
-    else if Proc4_347D(X, Y, 5) then
+    else if PointInEndMenuRegion(X, Y, 5) then
     begin
       MAP.Pad6616[8] := 5;
-      Proc4_36CE(4, @PReceiver37DD(Self)^);
+      DrawPressedEndMenuButton(4, @PReceiver37DD(Self)^);
       EndeImage.Refresh;
       SOUND.PlaySoundEffect(8);
     end
-    else if Proc4_347D(X, Y, 7) then
+    else if PointInEndMenuRegion(X, Y, 7) then
     begin
       MAP.Pad6616[8] := 7;
-      Proc4_36CE(6, @PReceiver37DD(Self)^);
+      DrawPressedEndMenuButton(6, @PReceiver37DD(Self)^);
       EndeImage.Refresh;
       SOUND.PlaySoundEffect(8);
     end
-    else if Proc4_347D(X, Y, 2) then
+    else if PointInEndMenuRegion(X, Y, 2) then
     begin
       MAP.Pad6616[8] := 2;
       WinProcs.GetCursorPos(PPoint37DD(@MAP.P6046)^);
@@ -278,38 +278,38 @@ begin
   begin
     if MAP.Pad6616[8] = 1 then
     begin
-      Proc4_367C(1, @PReceiver395F(Self)^);
+      RestoreReleasedEndMenuButton(1, @PReceiver395F(Self)^);
       EndeImage.Refresh;
       SOUND.PlaySoundEffect(10);
-      if Proc4_347D(X, Y, 1) then
+      if PointInEndMenuRegion(X, Y, 1) then
       begin
         Hide;
-        Proc4_24B7;
+        ResumeMainAnimationTimer;
       end;
     end
     else if MAP.Pad6616[8] = 5 then
     begin
-      Proc4_367C(4, @PReceiver395F(Self)^);
+      RestoreReleasedEndMenuButton(4, @PReceiver395F(Self)^);
       EndeImage.Refresh;
       SOUND.PlaySoundEffect(10);
-      if Proc4_347D(X, Y, 5) then
+      if PointInEndMenuRegion(X, Y, 5) then
       begin
         Hide;
-        Proc4_24B7;
+        ResumeMainAnimationTimer;
       end;
     end
     else if MAP.Pad6616[8] = 7 then
     begin
-      Proc4_367C(6, @PReceiver395F(Self)^);
+      RestoreReleasedEndMenuButton(6, @PReceiver395F(Self)^);
       EndeImage.Refresh;
       SOUND.PlaySoundEffect(10);
-      if Proc4_347D(X, Y, 7) then
+      if PointInEndMenuRegion(X, Y, 7) then
       begin
         Hide;
         PRec6612(Self)^.B180 := 1;
         Application.ProcessMessages;
-        MONITOR.Proc9_2BAE(PRoot395F(@MAP.TileAnchorA[$2C])^ + 'Last.map');
-        SCHLUSS.Proc13_0F52(@Byte(PPointer395F(@MAP.EndingMusicStateView[4])^^));
+        MONITOR.SaveGameToFile(PRoot395F(@MAP.TileAnchorA[$2C])^ + 'Last.map');
+        SCHLUSS.ShowQuitMovie(@Byte(PPointer395F(@MAP.EndingMusicStateView[4])^^));
         PRec6612(Self)^.B180 := 0;
       end;
     end
@@ -320,7 +320,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00043aad }
-procedure Proc4_3AAD(A0: Pointer);
+procedure DrawEndMenuCaptions(A0: Pointer);
 type
   TView3AAD = packed record
     Pad: array[0..$17B] of Byte;
@@ -336,8 +336,8 @@ type
   PTexts3AAD = DATEN.PCommonMenuCaptions;
   PPointer3AAD = ^Pointer;
 begin
-  Proc4_3603(6, PTexts3AAD(PPointer3AAD(@MAP.Pad734E[0])^)^[3], @A0^);
-  Proc4_3603(4, PTexts3AAD(PPointer3AAD(@MAP.Pad734E[0])^)^[4], @A0^);
+  DrawReleasedEndMenuButtonCaption(6, PTexts3AAD(PPointer3AAD(@MAP.Pad734E[0])^)^[3], @A0^);
+  DrawReleasedEndMenuButtonCaption(4, PTexts3AAD(PPointer3AAD(@MAP.Pad734E[0])^)^[4], @A0^);
   GFX.DrawBitmapText(PView3AAD(A0)^.Image, 1,
     PBoundsRows3AAD(@Data1812[DATEN.EndMenuBoundsOffset])^[2].AMin,
     PBoundsRows3AAD(@Data1812[DATEN.EndMenuBoundsOffset])^[2].BMin + 1,
@@ -367,7 +367,7 @@ type
   PReceiver3B5F = ^Byte;
 var Src, Dest: Word;
 begin
-  Proc4_24A0;
+  PauseMainAnimationTimer;
   DATEN.SaveAndDisableOtherWindows(3);
   Enabled := True;
   Top := (Integer(MAP.W54FE) - PSize3B5F(@Data1812[DATEN.EndMenuBoundsOffset + 6])^) div 2;
@@ -385,7 +385,7 @@ begin
   Src := PBitmap3B5F(@MAP.Pad6616[0])^.Canvas.Handle;
   Dest := EndeImage.Canvas.Handle;
   WinProcs.BitBlt(Dest, 0, 0, Width, Height, Src, 0, 0, $00CC0020);
-  Proc4_3AAD(@PReceiver3B5F(Self)^);
+  DrawEndMenuCaptions(@PReceiver3B5F(Self)^);
   EndeImage.Refresh;
 end;
 
@@ -419,15 +419,15 @@ begin
     if PRec6612(Self)^.B180 = 0 then
     begin
       Hide;
-      Proc4_24B7;
+      ResumeMainAnimationTimer;
     end;
   $0D:
     begin
       Hide;
       PRec6612(Self)^.B180 := 1;
       Application.ProcessMessages;
-      MONITOR.Proc9_2BAE(PRoot3D30(@MAP.TileAnchorA[$2C])^ + 'Last.map');
-      SCHLUSS.Proc13_0F52(@Byte(PPointer3D30(@MAP.EndingMusicStateView[4])^^));
+      MONITOR.SaveGameToFile(PRoot3D30(@MAP.TileAnchorA[$2C])^ + 'Last.map');
+      SCHLUSS.ShowQuitMovie(@Byte(PPointer3D30(@MAP.EndingMusicStateView[4])^^));
       PRec6612(Self)^.B180 := 0;
     end;
   end;

@@ -16,15 +16,15 @@ TIMEOUT = tomllib.loads((ROOT / "rebrew-project.toml").read_text())["compiler"][
 @unittest.skipUnless(ORIGINAL.is_file() and shutil.which("docker"), "native image and Docker required")
 class OverviewFilesTest(unittest.TestCase):
     def test_complete_loader_and_paths(self):
-        self._check_loader("UEMAP2", "Proc23_41AD", "TOver23", 23, 0x41AD, 715, 41, 13, b"Uebermap")
+        self._check_loader("UEMAP2", "LoadOverviewCaptionsAndBounds", "TOver23", 23, 0x41AD, 715, 41, 13, b"Uebermap")
 
     def test_build_menu_loader_and_paths(self):
-        self._check_loader("BAUMENU", "Proc3_080F", "TBuildHit3", 3, 0x080F, 907, 46, 15, b"Baumenu")
+        self._check_loader("BAUMENU", "LoadBuildMenuCaptionsAndBounds", "TBuildHit3", 3, 0x080F, 907, 46, 15, b"Baumenu")
 
     def _check_loader(self, unit, procedure, record_name, native_segment, native_entry, size, call_count, provider_count, stem):
         source = (ROOT / "src/main" / (unit + ".PAS")).read_text()
         if unit == "BAUMENU":
-            record = source[source.index("\ntype\n") + 6:source.index("function Proc3_015F(")]
+            record = source[source.index("\ntype\n") + 6:source.index("function HitTestBuildMenuControl(")]
         else:
             start = source.index("  TOver23 = packed record")
             record = source[start:source.index("\n  end;", start) + 7]

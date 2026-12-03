@@ -98,9 +98,10 @@ begin
         if StartX < Endpoint.X then
         begin
           I := StartX;
-          while (UBERMENU.Proc16_2831(I, StartY) = True) and (I <= Endpoint.X) do
+          while (UBERMENU.CanExtendConstructionDragLine(I, StartY) = True) and (I <= Endpoint.X) do
           begin
-            if (DUMMY.Proc0_3DC9(I, StartY) = $FF) or (DUMMY.Proc0_3DC9(I, StartY) = $C) then
+            if (DUMMY.ReadBoundedStructureTileKind(I, StartY) = $FF) or (DUMMY.ReadBoundedStructureTileKind(I, StartY) =
+  $C) then
             begin
               N := Preview.Count + 1;
               PActors0014(MAP.Slots)^[N].W0 := I;
@@ -123,9 +124,10 @@ begin
         else
         begin
           I := StartX;
-          while (UBERMENU.Proc16_2831(I, StartY) = True) and (I >= Endpoint.X) do
+          while (UBERMENU.CanExtendConstructionDragLine(I, StartY) = True) and (I >= Endpoint.X) do
           begin
-            if (DUMMY.Proc0_3DC9(I, StartY) = $FF) or (DUMMY.Proc0_3DC9(I, StartY) = $C) then
+            if (DUMMY.ReadBoundedStructureTileKind(I, StartY) = $FF) or (DUMMY.ReadBoundedStructureTileKind(I, StartY) =
+  $C) then
             begin
               N := Preview.Count + 1;
               PActors0014(MAP.Slots)^[N].W0 := I;
@@ -151,9 +153,10 @@ begin
         if StartY < Endpoint.Y then
         begin
           J := StartY;
-          while (UBERMENU.Proc16_2831(StartX, J) = True) and (J <= Endpoint.Y) do
+          while (UBERMENU.CanExtendConstructionDragLine(StartX, J) = True) and (J <= Endpoint.Y) do
           begin
-            if (DUMMY.Proc0_3DC9(StartX, J) = $FF) or (DUMMY.Proc0_3DC9(StartX, J) = $C) then
+            if (DUMMY.ReadBoundedStructureTileKind(StartX, J) = $FF) or (DUMMY.ReadBoundedStructureTileKind(StartX, J) =
+  $C) then
             begin
               N := Preview.Count + 1;
               PActors0014(MAP.Slots)^[N].W0 := StartX;
@@ -176,9 +179,10 @@ begin
         else
         begin
           J := StartY;
-          while (UBERMENU.Proc16_2831(StartX, J) = True) and (J >= Endpoint.Y) do
+          while (UBERMENU.CanExtendConstructionDragLine(StartX, J) = True) and (J >= Endpoint.Y) do
           begin
-            if (DUMMY.Proc0_3DC9(StartX, J) = $FF) or (DUMMY.Proc0_3DC9(StartX, J) = $C) then
+            if (DUMMY.ReadBoundedStructureTileKind(StartX, J) = $FF) or (DUMMY.ReadBoundedStructureTileKind(StartX, J) =
+  $C) then
             begin
               N := Preview.Count + 1;
               PActors0014(MAP.Slots)^[N].W0 := StartX;
@@ -207,7 +211,7 @@ begin
         if StartX < Endpoint.X then
         begin
           I := StartX;
-          while (UBERMENU.Proc16_2A82(I, StartY) = True) and (I <= Endpoint.X) do
+          while (UBERMENU.CanPlaceConstructionCrossingTile(I, StartY) = True) and (I <= Endpoint.X) do
           begin
             N := Preview.Count + 1;
             PActors0014(MAP.Slots)^[N].W0 := I;
@@ -229,7 +233,7 @@ begin
         else
         begin
           I := StartX;
-          while (UBERMENU.Proc16_2A82(I, StartY) = True) and (I >= Endpoint.X) do
+          while (UBERMENU.CanPlaceConstructionCrossingTile(I, StartY) = True) and (I >= Endpoint.X) do
           begin
             N := Preview.Count + 1;
             PActors0014(MAP.Slots)^[N].W0 := I;
@@ -254,7 +258,7 @@ begin
         if StartY < Endpoint.Y then
         begin
           J := StartY;
-          while (UBERMENU.Proc16_2A82(StartX, J) = True) and (J <= Endpoint.Y) do
+          while (UBERMENU.CanPlaceConstructionCrossingTile(StartX, J) = True) and (J <= Endpoint.Y) do
           begin
             N := Preview.Count + 1;
             PActors0014(MAP.Slots)^[N].W0 := StartX;
@@ -276,7 +280,7 @@ begin
         else
         begin
           J := StartY;
-          while (UBERMENU.Proc16_2A82(StartX, J) = True) and (J >= Endpoint.Y) do
+          while (UBERMENU.CanPlaceConstructionCrossingTile(StartX, J) = True) and (J >= Endpoint.Y) do
           begin
             N := Preview.Count + 1;
             PActors0014(MAP.Slots)^[N].W0 := StartX;
@@ -307,11 +311,11 @@ begin
     if Origin.X > 250 then Origin.X := 250;
     if Origin.Y > 250 then Origin.Y := 250;
     if (MAP.ActiveMapToolMode = 8) or (MAP.ActiveMapToolMode = $15) then
-      if (DUMMY.Proc0_3DC9(MAP.HoveredTileX, MAP.HoveredTileY) < $FF) and
-         (DUMMY.Proc0_3DC9(MAP.HoveredTileX, MAP.HoveredTileY) <> $C) then
+      if (DUMMY.ReadBoundedStructureTileKind(MAP.HoveredTileX, MAP.HoveredTileY) < $FF) and
+         (DUMMY.ReadBoundedStructureTileKind(MAP.HoveredTileX, MAP.HoveredTileY) <> $C) then
       begin
         GFX.NormalizeMapPoint(MAP.PLong22(@MAP.HoveredTileX)^, PMapPointStorage(@Origin)^);
-        PreviewKind := DUMMY.Proc0_3DC9(Origin.X, Origin.Y);
+        PreviewKind := DUMMY.ReadBoundedStructureTileKind(Origin.X, Origin.Y);
       end;
     Preview.Count := 0;
     Invalid := False;
@@ -328,7 +332,8 @@ begin
       PreviewKind := 0;
       if GFX.IsValidPackedMapPoint(MAP.PLong22(@Origin.X)^) then
       begin
-        if (UBERMENU.Proc16_2A82(Origin.X, Origin.Y) or UBERMENU.Proc16_29D8(Origin.X, Origin.Y)) and
+        if (UBERMENU.CanPlaceConstructionCrossingTile(Origin.X, Origin.Y) or
+  UBERMENU.CanPlaceConstructionGroundTile(Origin.X, Origin.Y)) and
            not (SEG15.GetActorBalance(1) < Money.Amount) then
         begin
           if (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] >= $37) and
@@ -495,7 +500,7 @@ begin
   case Integer(ActiveMapToolMode) of
     6, 7:
     begin
-      Proc3_3DAD(HoveredTileX);
+      ReadCursorMapCellAbovePointer(HoveredTileX);
       PCellArr124(Slots)^[0].B17 := 0;
       PWord124(@Pad6FCE[0])^ := 0;
       PCellArr124(Slots)^[0].W0 := HoveredTileX;
@@ -530,7 +535,7 @@ begin
     end;
     8..$15:
     begin
-      Proc3_3D8D(HoveredTileX);
+      ReadCursorMapCell(HoveredTileX);
       PCellArr124(Slots)^[0].B17 := 0;
       PWord124(@Pad6FCE[0])^ := 0;
       UpdateConstructionPreview;
@@ -721,7 +726,7 @@ type
 var Reserved0, P, Q, Reserved1: LongInt; Reserved2: Word;
 begin
   P := Coord;
-  case DUMMY.Proc0_3DC9(TCoordPair18(Coord).X, TCoordPair18(Coord).Y) of
+  case DUMMY.ReadBoundedStructureTileKind(TCoordPair18(Coord).X, TCoordPair18(Coord).Y) of
     $7:
       if not ANIM.HasActorSpawnConflict(TCoordPair18(P).Y, TCoordPair18(P).X, $4, 0) then
         ANIM.SpawnActorAtPosition(P, $4);
@@ -732,7 +737,7 @@ begin
       if not ANIM.HasActorSpawnConflict(TCoordPair18(P).Y, TCoordPair18(P).X, $43, 0) then
         ANIM.SpawnActorAtPosition(P, $43);
     $49:
-      if DUMMY.Proc0_3ED1(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
+      if DUMMY.ReadBoundedTileVisualVariant(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
       begin
         TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].X1 + TCoordPair18(P).X;
         TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].Y1 + TCoordPair18(P).Y;
@@ -751,7 +756,7 @@ begin
       if not ANIM.HasActorSpawnConflict(TCoordPair18(P).Y, TCoordPair18(P).X, $30, 0) then
         ANIM.SpawnActorAtPosition(P, $30);
     $4E:
-      if DUMMY.Proc0_3ED1(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
+      if DUMMY.ReadBoundedTileVisualVariant(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
       begin
         TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].X1 + TCoordPair18(P).X;
         TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].Y1 + TCoordPair18(P).Y;
@@ -759,7 +764,7 @@ begin
           ANIM.SpawnActorAtPosition(P, $31);
       end;
     $50:
-      if DUMMY.Proc0_3ED1(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
+      if DUMMY.ReadBoundedTileVisualVariant(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
       begin
         TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].X2 + TCoordPair18(P).X;
         TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].Y2 + TCoordPair18(P).Y;
@@ -767,7 +772,7 @@ begin
           ANIM.SpawnActorAtPosition(P, $32);
       end;
     $46:
-      if DUMMY.Proc0_3ED1(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
+      if DUMMY.ReadBoundedTileVisualVariant(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
       begin
         TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].X2 + TCoordPair18(P).X;
         TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].Y2 + TCoordPair18(P).Y;
@@ -775,7 +780,7 @@ begin
           ANIM.SpawnActorAtPosition(P, $34);
       end;
     $41:
-      if DUMMY.Proc0_3ED1(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
+      if DUMMY.ReadBoundedTileVisualVariant(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
       begin
         TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].X1 + TCoordPair18(P).X;
         TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].Y1 + TCoordPair18(P).Y;
@@ -801,7 +806,7 @@ begin
         end;
       end;
     $4A:
-      if DUMMY.Proc0_3ED1(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
+      if DUMMY.ReadBoundedTileVisualVariant(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
       begin
         TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].X1 + TCoordPair18(P).X;
         TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].Y1 + TCoordPair18(P).Y;
@@ -809,7 +814,7 @@ begin
           ANIM.SpawnActorAtPosition(P, $3B);
       end;
     $37:
-      if DUMMY.Proc0_3ED1(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
+      if DUMMY.ReadBoundedTileVisualVariant(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
       begin
         TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].X2 + TCoordPair18(P).X;
         TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].Y2 + TCoordPair18(P).Y;
@@ -817,7 +822,7 @@ begin
           ANIM.SpawnActorAtPosition(P, $3C);
       end;
     $26:
-      if DUMMY.Proc0_3ED1(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
+      if DUMMY.ReadBoundedTileVisualVariant(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
       begin
         TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].X2 + TCoordPair18(P).X;
         TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].Y2 + TCoordPair18(P).Y;
@@ -825,7 +830,7 @@ begin
           ANIM.SpawnActorAtPosition(P, $3D);
       end;
     $38:
-      if DUMMY.Proc0_3ED1(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
+      if DUMMY.ReadBoundedTileVisualVariant(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
       begin
         TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].X3 + TCoordPair18(P).X;
         TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].Y3 + TCoordPair18(P).Y;
@@ -833,7 +838,7 @@ begin
           ANIM.SpawnActorAtPosition(P, $3E);
       end;
     $27:
-      if DUMMY.Proc0_3ED1(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
+      if DUMMY.ReadBoundedTileVisualVariant(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
       begin
         TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].X2 + TCoordPair18(P).X;
         TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].Y2 + TCoordPair18(P).Y;
@@ -841,7 +846,7 @@ begin
           ANIM.SpawnActorAtPosition(P, $40);
       end;
     $40:
-      if DUMMY.Proc0_3ED1(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
+      if DUMMY.ReadBoundedTileVisualVariant(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
       begin
         TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].X1 + TCoordPair18(P).X;
         TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].Y1 + TCoordPair18(P).Y;
@@ -849,7 +854,7 @@ begin
           ANIM.SpawnActorAtPosition(P, $3F);
       end;
     $20:
-      if DUMMY.Proc0_3ED1(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
+      if DUMMY.ReadBoundedTileVisualVariant(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
       begin
         TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].X1 + TCoordPair18(P).X;
         TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].Y1 + TCoordPair18(P).Y;
@@ -857,7 +862,7 @@ begin
           ANIM.SpawnActorAtPosition(P, $1A);
       end;
     $21:
-      if DUMMY.Proc0_3ED1(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
+      if DUMMY.ReadBoundedTileVisualVariant(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
       begin
         TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].X1 + TCoordPair18(P).X;
         TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].Y1 + TCoordPair18(P).Y;
@@ -868,10 +873,10 @@ begin
       if not ANIM.HasActorSpawnConflict(TCoordPair18(P).Y, TCoordPair18(P).X, $27, 0) then
         ANIM.SpawnActorAtPosition(P, $27);
     $17:
-      if DUMMY.Proc0_3D54(0, TCoordPair18(P).Y, TCoordPair18(P).X) = $FF then
+      if DUMMY.ReadBoundedActorTileState(0, TCoordPair18(P).Y, TCoordPair18(P).X) = $FF then
         ANIM.SpawnActorAtPosition(P, $2E);
     $48:
-      if DUMMY.Proc0_3ED1(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
+      if DUMMY.ReadBoundedTileVisualVariant(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
       begin
         TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].X1 + TCoordPair18(P).X;
         TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].Y1 + TCoordPair18(P).Y;
@@ -882,7 +887,7 @@ begin
       if not ANIM.HasActorSpawnConflict(TCoordPair18(P).Y, TCoordPair18(P).X, $29, 0) then
         ANIM.SpawnActorAtPosition(P, $29);
     $45:
-      if DUMMY.Proc0_3ED1(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
+      if DUMMY.ReadBoundedTileVisualVariant(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
       begin
         TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].X2 + TCoordPair18(P).X;
         TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].Y2 + TCoordPair18(P).Y;
@@ -903,7 +908,7 @@ begin
       end;
     $28..$33:
       if Random($23) = 12 then
-        if DUMMY.Proc0_3ED1(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
+        if DUMMY.ReadBoundedTileVisualVariant(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
           case Random(3) of
             0:
               if not ANIM.HasActorSpawnConflict(TCoordPair18(P).Y, TCoordPair18(P).X, $7, 0) then
@@ -917,7 +922,7 @@ begin
           end;
     $58..$6B:
       if Random($1E) < 1 then
-        if DUMMY.Proc0_3ED1(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
+        if DUMMY.ReadBoundedTileVisualVariant(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
           case Random(3) of
             0:
               if not ANIM.HasAnyActorAtTile(TCoordPair18(P).Y, TCoordPair18(P).X) then
@@ -959,22 +964,22 @@ begin
   begin
     X := Random(250);
     Y := Random(250);
-    if (DUMMY.Proc0_3E8D(X, Y) = $10) and
-       (DUMMY.Proc0_3E0D(X, Y) = 2) and (Integer(MAP.G6FF0) < 10) and
+    if (DUMMY.ReadBoundedTerrainSlopeKind(X, Y) = $10) and
+       (DUMMY.ReadBoundedTerrainBaseKind(X, Y) = 2) and (Integer(MAP.G6FF0) < 10) and
        not ANIM.HasActorSpawnConflict(Y, X, 3, 0) then
     begin
       ANIM.SpawnActorAtPosition(MAP.PLong22(@X)^, 3);
       Inc(MAP.G6FF0);
-      if ((DUMMY.Proc0_3E0D(X + 2, Y) = 0) or
-          (DUMMY.Proc0_3E0D(X - 2, Y) = 0) or
-          (DUMMY.Proc0_3E0D(X, Y + 2) = 0) or
-          (DUMMY.Proc0_3E0D(X, Y - 2) = 0)) and (X > 3) then
+      if ((DUMMY.ReadBoundedTerrainBaseKind(X + 2, Y) = 0) or
+          (DUMMY.ReadBoundedTerrainBaseKind(X - 2, Y) = 0) or
+          (DUMMY.ReadBoundedTerrainBaseKind(X, Y + 2) = 0) or
+          (DUMMY.ReadBoundedTerrainBaseKind(X, Y - 2) = 0)) and (X > 3) then
         X := X - 3;
     end;
     X := Random(250);
     Y := Random(250);
-    if (DUMMY.Proc0_3E8D(X, Y) = $10) and
-       (DUMMY.Proc0_3E0D(X, Y) = 2) and (Integer(MAP.G6FEE) < 10) and
+    if (DUMMY.ReadBoundedTerrainSlopeKind(X, Y) = $10) and
+       (DUMMY.ReadBoundedTerrainBaseKind(X, Y) = 2) and (Integer(MAP.G6FEE) < 10) and
        not ANIM.HasActorSpawnConflict(Y, X, 2, 0) then
     begin
       ANIM.SpawnActorAtPosition(MAP.PLong22(@X)^, 2);
@@ -986,9 +991,9 @@ begin
         X := PVisibleGrid2373(@MAP.Pad5536)^[J, I].X + Integer(MAP.ViewportOriginX);
         Y := PVisibleGrid2373(@MAP.Pad5536)^[J, I].Y + Integer(MAP.ViewportOriginY);
         if (X < 250) and (X > 0) and (Y < 250) and (Y > 0) then
-          case DUMMY.Proc0_3DC9(X, Y) of
+          case DUMMY.ReadBoundedStructureTileKind(X, Y) of
             $70:
-              if DUMMY.Proc0_3ED1(X, Y) = 0 then
+              if DUMMY.ReadBoundedTileVisualVariant(X, Y) = 0 then
               begin
                 X2 := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].X2 + X;
                 Y2 := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].Y2 + Y;
@@ -1002,29 +1007,29 @@ begin
                   ANIM.SpawnActorAtPosition(MAP.PLong22(@X)^, $50);
               end;
             $7C, $7B:
-              if DUMMY.Proc0_3ED1(X, Y) = 0 then
+              if DUMMY.ReadBoundedTileVisualVariant(X, Y) = 0 then
               begin
-                X2 := Pairs.Directions[ShortInt(DATEN.PredPair[0]), DUMMY.Proc0_3DC9(X, Y)].X + X;
-                Y2 := Pairs.Directions[ShortInt(DATEN.PredPair[0]), DUMMY.Proc0_3DC9(X, Y)].Y + Y;
+                X2 := Pairs.Directions[ShortInt(DATEN.PredPair[0]), DUMMY.ReadBoundedStructureTileKind(X, Y)].X + X;
+                Y2 := Pairs.Directions[ShortInt(DATEN.PredPair[0]), DUMMY.ReadBoundedStructureTileKind(X, Y)].Y + Y;
                 if not ANIM.HasActorSpawnConflict(Y, X, $41, 0) then
                   ANIM.SpawnActorAtPosition(MAP.PLong22(@X)^, $41);
               end;
             $1F:
-              if (DUMMY.Proc0_3ED1(X, Y) = 0) and (Random(50) = 1) then
+              if (DUMMY.ReadBoundedTileVisualVariant(X, Y) = 0) and (Random(50) = 1) then
                 if not ANIM.HasActorSpawnConflict(Y, X, $26, 0) then
                   ANIM.SpawnActorAtPosition(MAP.PLong22(@X)^, $26);
             $28..$33:
               if Random(100) = 1 then
-                case DUMMY.Proc0_3DC9(X, Y) of
+                case DUMMY.ReadBoundedStructureTileKind(X, Y) of
                   $28:
-                    if DUMMY.Proc0_3ED1(X, Y) = $5 then
+                    if DUMMY.ReadBoundedTileVisualVariant(X, Y) = $5 then
                     begin
                       MAP.W6FCC := 3;
                       if not ANIM.HasActorSpawnConflict(Y, X, $3A, 0) then
                         ANIM.SpawnActorAtPosition(MAP.PLong22(@X)^, $3A);
                     end;
                   $29:
-                    if DUMMY.Proc0_3ED1(X, Y) = $5 then
+                    if DUMMY.ReadBoundedTileVisualVariant(X, Y) = $5 then
                     begin
                       MAP.W6FCC := 3;
                       if not ANIM.HasActorSpawnConflict(Y, X, $39, 0) then
@@ -1033,7 +1038,7 @@ begin
                   $2A:
                     if Random(2) = 1 then
                     begin
-                      if DUMMY.Proc0_3ED1(X, Y) = $3 then
+                      if DUMMY.ReadBoundedTileVisualVariant(X, Y) = $3 then
                       begin
                         MAP.W6FCC := 4;
                         if not ANIM.HasActorSpawnConflict(Y, X, $3A, 0) then
@@ -1042,7 +1047,7 @@ begin
                     end
                     else
                     begin
-                      if DUMMY.Proc0_3ED1(X, Y) = $B then
+                      if DUMMY.ReadBoundedTileVisualVariant(X, Y) = $B then
                       begin
                         MAP.W6FCC := 4;
                         if not ANIM.HasActorSpawnConflict(Y, X, $3A, 0) then
@@ -1052,7 +1057,7 @@ begin
                   $2B:
                     if Random(2) = 1 then
                     begin
-                      if DUMMY.Proc0_3ED1(X, Y) = $9 then
+                      if DUMMY.ReadBoundedTileVisualVariant(X, Y) = $9 then
                       begin
                         MAP.W6FCC := 4;
                         if not ANIM.HasActorSpawnConflict(Y, X, $39, 0) then
@@ -1061,7 +1066,7 @@ begin
                     end
                     else
                     begin
-                      if DUMMY.Proc0_3ED1(X, Y) = $B then
+                      if DUMMY.ReadBoundedTileVisualVariant(X, Y) = $B then
                       begin
                         MAP.W6FCC := 4;
                         if not ANIM.HasActorSpawnConflict(Y, X, $39, 0) then
@@ -1069,14 +1074,14 @@ begin
                       end;
                     end;
                   $2C:
-                    if DUMMY.Proc0_3ED1(X, Y) = $7 then
+                    if DUMMY.ReadBoundedTileVisualVariant(X, Y) = $7 then
                     begin
                       MAP.W6FCC := 4;
                       if not ANIM.HasActorSpawnConflict(Y, X, $38, 0) then
                         ANIM.SpawnActorAtPosition(MAP.PLong22(@X)^, $38);
                     end;
                   $2D:
-                    if DUMMY.Proc0_3ED1(X, Y) = $7 then
+                    if DUMMY.ReadBoundedTileVisualVariant(X, Y) = $7 then
                     begin
                       MAP.W6FCC := 4;
                       if not ANIM.HasActorSpawnConflict(Y, X, $37, 0) then
@@ -1085,7 +1090,7 @@ begin
                   $2E:
                     if Random(2) = 1 then
                     begin
-                      if DUMMY.Proc0_3ED1(X, Y) = $5 then
+                      if DUMMY.ReadBoundedTileVisualVariant(X, Y) = $5 then
                       begin
                         MAP.W6FCC := 6;
                         if not ANIM.HasActorSpawnConflict(Y, X, $38, 0) then
@@ -1094,7 +1099,7 @@ begin
                     end
                     else
                     begin
-                      if DUMMY.Proc0_3ED1(X, Y) = $11 then
+                      if DUMMY.ReadBoundedTileVisualVariant(X, Y) = $11 then
                       begin
                         MAP.W6FCC := 6;
                         if not ANIM.HasActorSpawnConflict(Y, X, $38, 0) then
@@ -1104,7 +1109,7 @@ begin
                   $2F:
                     if Random(2) = 1 then
                     begin
-                      if DUMMY.Proc0_3ED1(X, Y) = $F then
+                      if DUMMY.ReadBoundedTileVisualVariant(X, Y) = $F then
                       begin
                         MAP.W6FCC := 6;
                         if not ANIM.HasActorSpawnConflict(Y, X, $37, 0) then
@@ -1113,7 +1118,7 @@ begin
                     end
                     else
                     begin
-                      if DUMMY.Proc0_3ED1(X, Y) = $11 then
+                      if DUMMY.ReadBoundedTileVisualVariant(X, Y) = $11 then
                       begin
                         MAP.W6FCC := 6;
                         if not ANIM.HasActorSpawnConflict(Y, X, $37, 0) then
@@ -1121,14 +1126,14 @@ begin
                       end;
                     end;
                   $30:
-                    if DUMMY.Proc0_3ED1(X, Y) = $E then
+                    if DUMMY.ReadBoundedTileVisualVariant(X, Y) = $E then
                     begin
                       MAP.W6FCC := 5;
                       if not ANIM.HasActorSpawnConflict(Y, X, $36, 0) then
                         ANIM.SpawnActorAtPosition(MAP.PLong22(@X)^, $36);
                     end;
                   $31:
-                    if DUMMY.Proc0_3ED1(X, Y) = $E then
+                    if DUMMY.ReadBoundedTileVisualVariant(X, Y) = $E then
                     begin
                       MAP.W6FCC := 5;
                       if not ANIM.HasActorSpawnConflict(Y, X, $35, 0) then
@@ -1137,7 +1142,7 @@ begin
                   $32:
                     if Random(2) = 1 then
                     begin
-                      if DUMMY.Proc0_3ED1(X, Y) = $6 then
+                      if DUMMY.ReadBoundedTileVisualVariant(X, Y) = $6 then
                       begin
                         MAP.W6FCC := 7;
                         if not ANIM.HasActorSpawnConflict(Y, X, $36, 0) then
@@ -1146,7 +1151,7 @@ begin
                     end
                     else
                     begin
-                      if DUMMY.Proc0_3ED1(X, Y) = $22 then
+                      if DUMMY.ReadBoundedTileVisualVariant(X, Y) = $22 then
                       begin
                         MAP.W6FCC := 7;
                         if not ANIM.HasActorSpawnConflict(Y, X, $36, 0) then
@@ -1156,7 +1161,7 @@ begin
                   $33:
                     if Random(2) = 1 then
                     begin
-                      if DUMMY.Proc0_3ED1(X, Y) = $1E then
+                      if DUMMY.ReadBoundedTileVisualVariant(X, Y) = $1E then
                       begin
                         MAP.W6FCC := 7;
                         if not ANIM.HasActorSpawnConflict(Y, X, $35, 0) then
@@ -1165,7 +1170,7 @@ begin
                     end
                     else
                     begin
-                      if DUMMY.Proc0_3ED1(X, Y) = $22 then
+                      if DUMMY.ReadBoundedTileVisualVariant(X, Y) = $22 then
                       begin
                         MAP.W6FCC := 7;
                         if not ANIM.HasActorSpawnConflict(Y, X, $35, 0) then
@@ -1180,12 +1185,12 @@ begin
                   0: SOUND.PlaySoundEffect($22);
                   1: SOUND.PlaySoundEffect($10);
                 end;
-              case DUMMY.Proc0_3DC9(X, Y) of
+              case DUMMY.ReadBoundedStructureTileKind(X, Y) of
                 $68..$6B:
-                  if DUMMY.Proc0_3ED1(X, Y) = 0 then
+                  if DUMMY.ReadBoundedTileVisualVariant(X, Y) = 0 then
                   begin
-                    X2 := Fours.Directions[ShortInt(DATEN.PredPair[0]), DUMMY.Proc0_3DC9(X, Y)].X + X;
-                    Y2 := Fours.Directions[ShortInt(DATEN.PredPair[0]), DUMMY.Proc0_3DC9(X, Y)].Y + Y;
+                    X2 := Fours.Directions[ShortInt(DATEN.PredPair[0]), DUMMY.ReadBoundedStructureTileKind(X, Y)].X + X;
+                    Y2 := Fours.Directions[ShortInt(DATEN.PredPair[0]), DUMMY.ReadBoundedStructureTileKind(X, Y)].Y + Y;
                     if Random(10) = 1 then
                       if not ANIM.HasActorSpawnConflict(Y2, X2, $33, 0) then
                         ANIM.SpawnActorAtPosition(MAP.PLong22(@X)^, $33);
@@ -1204,7 +1209,7 @@ var Kind: Integer; Base: GFX.TMapPoint;
 begin
   with MAP.PSlotArrF17(MAP.Slots)^[N] do
   begin
-    Kind := DUMMY.Proc0_3DC9(W22, W24);
+    Kind := DUMMY.ReadBoundedStructureTileKind(W22, W24);
     if (Kind >= 40) and (Kind <= 51) then
     begin
       GFX.NormalizeMapPoint(MAP.PLong22(@W22)^, Base);
@@ -1508,9 +1513,10 @@ begin
                     end;
               end;
               $1A, $20:
-                if PA18(MAP.Slots)^[ActorIndex].Counter - 3 > (Integer(DUMMY.Proc0_3E51(PA18(MAP.Slots)^[ActorIndex].Pos.X,
+                if PA18(MAP.Slots)^[ActorIndex].Counter - 3 >
+  (Integer(DUMMY.ReadBoundedMaxCellHeight(PA18(MAP.Slots)^[ActorIndex].Pos.X,
                   PA18(MAP.Slots)^[ActorIndex].Pos.Y)) - 1) * 9 +
-                    Heights.Values[DUMMY.Proc0_3E8D(PA18(MAP.Slots)^[ActorIndex].Pos.X,
+                    Heights.Values[DUMMY.ReadBoundedTerrainSlopeKind(PA18(MAP.Slots)^[ActorIndex].Pos.X,
                   PA18(MAP.Slots)^[ActorIndex].Pos.Y)] then
                   PA18(MAP.Slots)^[ActorIndex].Counter := PA18(MAP.Slots)^[ActorIndex].Counter - 3
                 else
@@ -1519,26 +1525,31 @@ begin
                     SOUND.PlaySoundEffect($12);
                   PA18(MAP.Slots)^[ActorIndex].B15 := 0;
                   PA18(MAP.Slots)^[ActorIndex + $64].B15 := 0;
-                  PA18(MAP.Slots)^[ActorIndex].Counter := (Integer(DUMMY.Proc0_3E51(PA18(MAP.Slots)^[ActorIndex].Pos.X,
+                  PA18(MAP.Slots)^[ActorIndex].Counter :=
+  (Integer(DUMMY.ReadBoundedMaxCellHeight(PA18(MAP.Slots)^[ActorIndex].Pos.X,
                     PA18(MAP.Slots)^[ActorIndex].Pos.Y))
-                    - 1) * 9 + Heights.Values[DUMMY.Proc0_3E8D(PA18(MAP.Slots)^[ActorIndex].Pos.X,
+                    - 1) * 9 + Heights.Values[DUMMY.ReadBoundedTerrainSlopeKind(PA18(MAP.Slots)^[ActorIndex].Pos.X,
                     PA18(MAP.Slots)^[ActorIndex].Pos.Y)];
                 end;
               $1D, $22:
-                if PA18(MAP.Slots)^[ActorIndex].Counter - 3 <= (Integer(DUMMY.Proc0_3E51(PA18(MAP.Slots)^[ActorIndex].Pos.X,
+                if PA18(MAP.Slots)^[ActorIndex].Counter - 3 <=
+  (Integer(DUMMY.ReadBoundedMaxCellHeight(PA18(MAP.Slots)^[ActorIndex].Pos.X,
                   PA18(MAP.Slots)^[ActorIndex].Pos.Y)) - 1) * 9 +
-                    Heights.Values[DUMMY.Proc0_3E8D(PA18(MAP.Slots)^[ActorIndex].Pos.X,
+                    Heights.Values[DUMMY.ReadBoundedTerrainSlopeKind(PA18(MAP.Slots)^[ActorIndex].Pos.X,
                   PA18(MAP.Slots)^[ActorIndex].Pos.Y)] then
                 begin
-                  if (DUMMY.Proc0_3DC9(PA18(MAP.Slots)^[ActorIndex].Pos.X, PA18(MAP.Slots)^[ActorIndex].Pos.Y) >= $28) and
-                    (DUMMY.Proc0_3DC9(PA18(MAP.Slots)^[ActorIndex].Pos.X, PA18(MAP.Slots)^[ActorIndex].Pos.Y) <= $33) then
+                  if (DUMMY.ReadBoundedStructureTileKind(PA18(MAP.Slots)^[ActorIndex].Pos.X,
+  PA18(MAP.Slots)^[ActorIndex].Pos.Y) >= $28) and
+                    (DUMMY.ReadBoundedStructureTileKind(PA18(MAP.Slots)^[ActorIndex].Pos.X,
+  PA18(MAP.Slots)^[ActorIndex].Pos.Y) <= $33) then
                   begin
-                    if (DUMMY.Proc0_3ED1(PA18(MAP.Slots)^[ActorIndex].Pos.X, PA18(MAP.Slots)^[ActorIndex].Pos.Y) =
-                      Integer(EventSites18[DUMMY.Proc0_3DC9(PA18(MAP.Slots)^[ActorIndex].Pos.X,
+                    if (DUMMY.ReadBoundedTileVisualVariant(PA18(MAP.Slots)^[ActorIndex].Pos.X,
+  PA18(MAP.Slots)^[ActorIndex].Pos.Y) =
+                      Integer(EventSites18[DUMMY.ReadBoundedStructureTileKind(PA18(MAP.Slots)^[ActorIndex].Pos.X,
                         PA18(MAP.Slots)^[ActorIndex].Pos.Y) -
-                      40].Field6)) or (DUMMY.Proc0_3ED1(PA18(MAP.Slots)^[ActorIndex].Pos.X,
+                      40].Field6)) or (DUMMY.ReadBoundedTileVisualVariant(PA18(MAP.Slots)^[ActorIndex].Pos.X,
                         PA18(MAP.Slots)^[ActorIndex].Pos.Y) =
-                      Integer(EventSites18[DUMMY.Proc0_3DC9(PA18(MAP.Slots)^[ActorIndex].Pos.X,
+                      Integer(EventSites18[DUMMY.ReadBoundedStructureTileKind(PA18(MAP.Slots)^[ActorIndex].Pos.X,
                         PA18(MAP.Slots)^[ActorIndex].Pos.Y) -
                       40].Field10)) then
                     begin
@@ -1582,29 +1593,34 @@ begin
           else
             case PA18(MAP.Slots)^[ActorIndex].State of
               $1A, $20:
-                if PA18(MAP.Slots)^[ActorIndex].Counter - 3 > (Integer(DUMMY.Proc0_3E51(PA18(MAP.Slots)^[ActorIndex].Pos.X,
+                if PA18(MAP.Slots)^[ActorIndex].Counter - 3 >
+  (Integer(DUMMY.ReadBoundedMaxCellHeight(PA18(MAP.Slots)^[ActorIndex].Pos.X,
                   PA18(MAP.Slots)^[ActorIndex].Pos.Y)) - 1) * 9 +
-                    Heights.Values[DUMMY.Proc0_3E8D(PA18(MAP.Slots)^[ActorIndex].Pos.X,
+                    Heights.Values[DUMMY.ReadBoundedTerrainSlopeKind(PA18(MAP.Slots)^[ActorIndex].Pos.X,
                   PA18(MAP.Slots)^[ActorIndex].Pos.Y)] then
                   PA18(MAP.Slots)^[ActorIndex].Counter := PA18(MAP.Slots)^[ActorIndex].Counter - 3
                 else
-                  if (DUMMY.Proc0_3DC9(PA18(MAP.Slots)^[ActorIndex].Pos.X, PA18(MAP.Slots)^[ActorIndex].Pos.Y) >= $28) and
-                    (DUMMY.Proc0_3DC9(PA18(MAP.Slots)^[ActorIndex].Pos.X, PA18(MAP.Slots)^[ActorIndex].Pos.Y) <= $33) then
+                  if (DUMMY.ReadBoundedStructureTileKind(PA18(MAP.Slots)^[ActorIndex].Pos.X,
+  PA18(MAP.Slots)^[ActorIndex].Pos.Y) >= $28) and
+                    (DUMMY.ReadBoundedStructureTileKind(PA18(MAP.Slots)^[ActorIndex].Pos.X,
+  PA18(MAP.Slots)^[ActorIndex].Pos.Y) <= $33) then
                   begin
                     if ANIM.IsPackedPositionVisible(MAP.PLong22(@PA18(MAP.Slots)^[ActorIndex].Pos.X)^) <> 0 then
                       SOUND.PlaySoundEffect($12);
                     PA18(MAP.Slots)^[ActorIndex].B15 := 0;
                     PA18(MAP.Slots)^[ActorIndex + $64].B15 := 0;
-                    PA18(MAP.Slots)^[ActorIndex].Counter := (Integer(DUMMY.Proc0_3E51(PA18(MAP.Slots)^[ActorIndex].Pos.X,
+                    PA18(MAP.Slots)^[ActorIndex].Counter :=
+  (Integer(DUMMY.ReadBoundedMaxCellHeight(PA18(MAP.Slots)^[ActorIndex].Pos.X,
                       PA18(MAP.Slots)^[ActorIndex].Pos.Y)) - 1) * 9 +
-                      Heights.Values[DUMMY.Proc0_3E8D(PA18(MAP.Slots)^[ActorIndex].Pos.X,
+                      Heights.Values[DUMMY.ReadBoundedTerrainSlopeKind(PA18(MAP.Slots)^[ActorIndex].Pos.X,
                         PA18(MAP.Slots)^[ActorIndex].Pos.Y)];
-                    if (DUMMY.Proc0_3ED1(PA18(MAP.Slots)^[ActorIndex].Pos.X, PA18(MAP.Slots)^[ActorIndex].Pos.Y) =
-                      Integer(EventSites18[DUMMY.Proc0_3DC9(PA18(MAP.Slots)^[ActorIndex].Pos.X,
+                    if (DUMMY.ReadBoundedTileVisualVariant(PA18(MAP.Slots)^[ActorIndex].Pos.X,
+  PA18(MAP.Slots)^[ActorIndex].Pos.Y) =
+                      Integer(EventSites18[DUMMY.ReadBoundedStructureTileKind(PA18(MAP.Slots)^[ActorIndex].Pos.X,
                         PA18(MAP.Slots)^[ActorIndex].Pos.Y) -
-                      40].Field4)) or (DUMMY.Proc0_3ED1(PA18(MAP.Slots)^[ActorIndex].Pos.X,
+                      40].Field4)) or (DUMMY.ReadBoundedTileVisualVariant(PA18(MAP.Slots)^[ActorIndex].Pos.X,
                         PA18(MAP.Slots)^[ActorIndex].Pos.Y) =
-                      Integer(EventSites18[DUMMY.Proc0_3DC9(PA18(MAP.Slots)^[ActorIndex].Pos.X,
+                      Integer(EventSites18[DUMMY.ReadBoundedStructureTileKind(PA18(MAP.Slots)^[ActorIndex].Pos.X,
                         PA18(MAP.Slots)^[ActorIndex].Pos.Y) -
                       40].FieldE)) then
                       case PA18(MAP.Slots)^[ActorIndex].State of
@@ -1679,17 +1695,19 @@ begin
                   Word(PA18(MAP.Slots)^[ActorIndex].Age)].F4];
               end;
               $1D, $22:
-                if PA18(MAP.Slots)^[ActorIndex].Counter - 3 <= (Integer(DUMMY.Proc0_3E51(PA18(MAP.Slots)^[ActorIndex].Pos.X,
+                if PA18(MAP.Slots)^[ActorIndex].Counter - 3 <=
+  (Integer(DUMMY.ReadBoundedMaxCellHeight(PA18(MAP.Slots)^[ActorIndex].Pos.X,
                   PA18(MAP.Slots)^[ActorIndex].Pos.Y)) - 1) * 9 +
-                    Heights.Values[DUMMY.Proc0_3E8D(PA18(MAP.Slots)^[ActorIndex].Pos.X,
+                    Heights.Values[DUMMY.ReadBoundedTerrainSlopeKind(PA18(MAP.Slots)^[ActorIndex].Pos.X,
                   PA18(MAP.Slots)^[ActorIndex].Pos.Y)] then
                 begin
-                  if (DUMMY.Proc0_3ED1(PA18(MAP.Slots)^[ActorIndex].Pos.X, PA18(MAP.Slots)^[ActorIndex].Pos.Y) =
-                    Integer(EventSites18[DUMMY.Proc0_3DC9(PA18(MAP.Slots)^[ActorIndex].Pos.X,
+                  if (DUMMY.ReadBoundedTileVisualVariant(PA18(MAP.Slots)^[ActorIndex].Pos.X,
+  PA18(MAP.Slots)^[ActorIndex].Pos.Y) =
+                    Integer(EventSites18[DUMMY.ReadBoundedStructureTileKind(PA18(MAP.Slots)^[ActorIndex].Pos.X,
                       PA18(MAP.Slots)^[ActorIndex].Pos.Y) -
-                    40].Field6)) or (DUMMY.Proc0_3ED1(PA18(MAP.Slots)^[ActorIndex].Pos.X,
+                    40].Field6)) or (DUMMY.ReadBoundedTileVisualVariant(PA18(MAP.Slots)^[ActorIndex].Pos.X,
                       PA18(MAP.Slots)^[ActorIndex].Pos.Y) =
-                    Integer(EventSites18[DUMMY.Proc0_3DC9(PA18(MAP.Slots)^[ActorIndex].Pos.X,
+                    Integer(EventSites18[DUMMY.ReadBoundedStructureTileKind(PA18(MAP.Slots)^[ActorIndex].Pos.X,
                       PA18(MAP.Slots)^[ActorIndex].Pos.Y) -
                     40].Field10)) then
                   begin
@@ -1825,7 +1843,7 @@ begin
         17, 18, 19, 20, 21, 22:
         begin
           Inc(PActors5293(MAP.Slots)^[Index].L1A);
-          Kind := DUMMY.Proc0_3E0D(PActors5293(MAP.Slots)^[Index].W0, PActors5293(MAP.Slots)^[Index].W1) - 10;
+          Kind := DUMMY.ReadBoundedTerrainBaseKind(PActors5293(MAP.Slots)^[Index].W0, PActors5293(MAP.Slots)^[Index].W1) - 10;
           case PPaths5293(MAP.Table)^[PActors5293(MAP.Slots)^[Index].W18, Word(PActors5293(MAP.Slots)^[Index].L1A)].B3 of
             0: ANIM.UpdateKind17To22SpriteOffsets(Index);
             1:
@@ -2059,7 +2077,7 @@ begin
                   if ANIM.MatchesActorStepTerrain(0, Index) = True then
                   begin
                     PActors5293(MAP.Slots)^[Index].W18 :=
-                      PTransitions5293(TransitionPtr)^[(DUMMY.Proc0_3E0D(
+                      PTransitions5293(TransitionPtr)^[(DUMMY.ReadBoundedTerrainBaseKind(
                         PActors5293(MAP.Slots)^[Index].W0 + 1, PActors5293(MAP.Slots)^[Index].W1) - 10)].B0;
                     PActors5293(MAP.Slots)^[Index].W0 := PActors5293(MAP.Slots)^[Index].W0 + 1;
                   end
@@ -2075,7 +2093,7 @@ begin
                   if ANIM.MatchesActorStepTerrain(1, Index) = True then
                   begin
                     PActors5293(MAP.Slots)^[Index].W18 :=
-                      PTransitions5293(TransitionPtr)^[(DUMMY.Proc0_3E0D(
+                      PTransitions5293(TransitionPtr)^[(DUMMY.ReadBoundedTerrainBaseKind(
                         PActors5293(MAP.Slots)^[Index].W0 - 1, PActors5293(MAP.Slots)^[Index].W1) - 10)].B1;
                     PActors5293(MAP.Slots)^[Index].W0 := PActors5293(MAP.Slots)^[Index].W0 - 1;
                   end
@@ -2091,7 +2109,7 @@ begin
                   if ANIM.MatchesActorStepTerrain(2, Index) = True then
                   begin
                     PActors5293(MAP.Slots)^[Index].W18 :=
-                      PTransitions5293(TransitionPtr)^[(DUMMY.Proc0_3E0D(
+                      PTransitions5293(TransitionPtr)^[(DUMMY.ReadBoundedTerrainBaseKind(
                         PActors5293(MAP.Slots)^[Index].W0, PActors5293(MAP.Slots)^[Index].W1 - 1) - 10)].B2;
                     PActors5293(MAP.Slots)^[Index].W1 := PActors5293(MAP.Slots)^[Index].W1 - 1;
                   end
@@ -2107,7 +2125,7 @@ begin
                   if ANIM.MatchesActorStepTerrain(3, Index) = True then
                   begin
                     PActors5293(MAP.Slots)^[Index].W18 :=
-                      PTransitions5293(TransitionPtr)^[(DUMMY.Proc0_3E0D(
+                      PTransitions5293(TransitionPtr)^[(DUMMY.ReadBoundedTerrainBaseKind(
                         PActors5293(MAP.Slots)^[Index].W0, PActors5293(MAP.Slots)^[Index].W1 + 1) - 10)].B3;
                     PActors5293(MAP.Slots)^[Index].W1 := PActors5293(MAP.Slots)^[Index].W1 + 1;
                   end

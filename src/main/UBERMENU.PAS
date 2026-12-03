@@ -101,16 +101,16 @@ procedure InitializeMenu(var State:TMenuWindowState);
 procedure ReleaseMenuResources(Window: Pointer);
 function Far15F7(A0, A1: Word; A2, A3: Pointer): Boolean;
 procedure Far17E1(A0: Word; A1: Pointer);
-function Proc16_2831(A0,A1:Word):Boolean;
-function Proc16_29D8(A0, A1: Word): Boolean;
-function Proc16_2A82(A0, A1: Word): Boolean;
-procedure Proc16_2B0C(A0, A1: Word);
+function CanExtendConstructionDragLine(A0,A1:Word):Boolean;
+function CanPlaceConstructionGroundTile(A0, A1: Word): Boolean;
+function CanPlaceConstructionCrossingTile(A0, A1: Word): Boolean;
+procedure PlaceConstructionGroundTile(A0, A1: Word);
 procedure RefreshAdjacentConstructionTiles(A0, A1: Word);
-procedure Proc16_3195;
+procedure BeginConstructionLineDrag;
 procedure PlaceSelectedConstructionLine;
 function TryPlaceOwnedTileLine(Owner,SX,SY,EX,EY:Byte; var LastX,LastY:Byte;var NewCount:LongInt):Boolean;
-procedure Proc16_3C3C(var A0: File);
-procedure Proc16_3C6D(var A0: File);
+procedure WriteConstructionDragState(var A0: File);
+procedure ReadConstructionDragState(var A0: File);
 
 
 type
@@ -234,7 +234,7 @@ var
 begin
   if Index <= Limit then
     with Entries^[Index]^ do
-      Proc4_0787(X3, Y5, @SCHIRM.TState4(MainScreenFormPtr^));
+      RecenterMainMapViewport(X3, Y5, @SCHIRM.TState4(MainScreenFormPtr^));
 end;
 
 { ADDRESS: MAIN 0x001001b2 }
@@ -920,32 +920,32 @@ end;
 {$F-}
 { ADDRESS: ENGLISH 0x00112316 }
 { ADDRESS: MAIN 0x001022be }
-function Proc16_22BE(A0, A1: Word): Word;
+function GetConstructionBankOffset(A0, A1: Word): Word;
 begin
-  case Proc0_3E0D(A0, A1) of
-    0: Proc16_22BE := 0;
-    1: Proc16_22BE := $0F;
-    2: Proc16_22BE := $5F;
-    3: Proc16_22BE := $5F;
-    4, 5: Proc16_22BE := $1E;
+  case ReadBoundedTerrainBaseKind(A0, A1) of
+    0: GetConstructionBankOffset := 0;
+    1: GetConstructionBankOffset := $0F;
+    2: GetConstructionBankOffset := $5F;
+    3: GetConstructionBankOffset := $5F;
+    4, 5: GetConstructionBankOffset := $1E;
   else
-    Proc16_22BE := 0;
+    GetConstructionBankOffset := 0;
   end;
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x0010232a }
-function Proc16_232A(A0, A1: Word): Word;
+function SelectConnectedConstructionTile(A0, A1: Word): Word;
 var
   N: Word;
   M: Word;
 begin
   N := 0;
-  if Proc0_3E0D(A0, A1) >= $37 then
+  if ReadBoundedTerrainBaseKind(A0, A1) >= $37 then
   begin
-    M := Proc0_3E0D(A0, A1);
-    case Proc0_3E0D(A0, A1) of
+    M := ReadBoundedTerrainBaseKind(A0, A1);
+    case ReadBoundedTerrainBaseKind(A0, A1) of
       $3B:
       begin
         M := $37;
@@ -971,22 +971,22 @@ begin
         TileVisualVariantMap^[A0, A1] := 3;
       end;
     end;
-    Proc16_232A := M;
+    SelectConnectedConstructionTile := M;
   end
   else
   begin
     MAP.RefreshTerrainTile(Lo(A0), Lo(A1));
-    if ((Proc0_3E0D(A0 + 1, A1) >= $0A) and (Proc0_3E0D(A0 + 1, A1) <= $3A)) or
-       ((Proc0_3E0D(A0 + 1, A1) >= $5F) and (Proc0_3E0D(A0 + 1, A1) <= $64)) then
+    if ((ReadBoundedTerrainBaseKind(A0 + 1, A1) >= $0A) and (ReadBoundedTerrainBaseKind(A0 + 1, A1) <= $3A)) or
+       ((ReadBoundedTerrainBaseKind(A0 + 1, A1) >= $5F) and (ReadBoundedTerrainBaseKind(A0 + 1, A1) <= $64)) then
       N := N + 1;
-    if ((Proc0_3E0D(A0, A1 + 1) >= $0A) and (Proc0_3E0D(A0, A1 + 1) <= $3A)) or
-       ((Proc0_3E0D(A0, A1 + 1) >= $5F) and (Proc0_3E0D(A0, A1 + 1) <= $64)) then
+    if ((ReadBoundedTerrainBaseKind(A0, A1 + 1) >= $0A) and (ReadBoundedTerrainBaseKind(A0, A1 + 1) <= $3A)) or
+       ((ReadBoundedTerrainBaseKind(A0, A1 + 1) >= $5F) and (ReadBoundedTerrainBaseKind(A0, A1 + 1) <= $64)) then
       N := N + 2;
-    if ((Proc0_3E0D(A0 - 1, A1) >= $0A) and (Proc0_3E0D(A0 - 1, A1) <= $3A)) or
-       ((Proc0_3E0D(A0 - 1, A1) >= $5F) and (Proc0_3E0D(A0 - 1, A1) <= $64)) then
+    if ((ReadBoundedTerrainBaseKind(A0 - 1, A1) >= $0A) and (ReadBoundedTerrainBaseKind(A0 - 1, A1) <= $3A)) or
+       ((ReadBoundedTerrainBaseKind(A0 - 1, A1) >= $5F) and (ReadBoundedTerrainBaseKind(A0 - 1, A1) <= $64)) then
       N := N + 4;
-    if ((Proc0_3E0D(A0, A1 - 1) >= $0A) and (Proc0_3E0D(A0, A1 - 1) <= $3A)) or
-       ((Proc0_3E0D(A0, A1 - 1) >= $5F) and (Proc0_3E0D(A0, A1 - 1) <= $64)) then
+    if ((ReadBoundedTerrainBaseKind(A0, A1 - 1) >= $0A) and (ReadBoundedTerrainBaseKind(A0, A1 - 1) <= $3A)) or
+       ((ReadBoundedTerrainBaseKind(A0, A1 - 1) >= $5F) and (ReadBoundedTerrainBaseKind(A0, A1 - 1) <= $64)) then
       N := N + 8;
     case N of
       0: M := $0A;
@@ -1006,30 +1006,30 @@ begin
       14: M := $0C;
       15: M := $10;
     end;
-    Proc16_232A := Proc16_22BE(A0, A1) + M;
+    SelectConnectedConstructionTile := GetConstructionBankOffset(A0, A1) + M;
   end;
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x0010261a }
-function Proc16_261A(A0, A1: Word): Word;
+function SelectConstructionCrossingTile(A0, A1: Word): Word;
 var
   N: Word;
   M: Word;
 begin
   N := 0;
-  M := Proc0_3E0D(A0, A1);
-  case Proc0_3E8D(A0, A1) of
+  M := ReadBoundedTerrainBaseKind(A0, A1);
+  case ReadBoundedTerrainSlopeKind(A0, A1) of
     $10:
-      if (((Proc0_3ED1(A0 + 1, A1) = 4) or (Proc0_3ED1(A0 + 1, A1) = 0) or
-           (Proc0_3ED1(A0 + 1, A1) = 2)) and
-          (Proc0_3E0D(A0 + 1, A1) >= $5F) and
-          (Proc0_3E0D(A0 + 1, A1) <= $64)) or
-         (((Proc0_3ED1(A0 - 1, A1) = 4) or (Proc0_3ED1(A0 - 1, A1) = 0) or
-           (Proc0_3ED1(A0 - 1, A1) = 2)) and
-          (Proc0_3E0D(A0 - 1, A1) >= $5F) and
-          (Proc0_3E0D(A0 - 1, A1) <= $64)) then
+      if (((ReadBoundedTileVisualVariant(A0 + 1, A1) = 4) or (ReadBoundedTileVisualVariant(A0 + 1, A1) = 0) or
+           (ReadBoundedTileVisualVariant(A0 + 1, A1) = 2)) and
+          (ReadBoundedTerrainBaseKind(A0 + 1, A1) >= $5F) and
+          (ReadBoundedTerrainBaseKind(A0 + 1, A1) <= $64)) or
+         (((ReadBoundedTileVisualVariant(A0 - 1, A1) = 4) or (ReadBoundedTileVisualVariant(A0 - 1, A1) = 0) or
+           (ReadBoundedTileVisualVariant(A0 - 1, A1) = 2)) and
+          (ReadBoundedTerrainBaseKind(A0 - 1, A1) >= $5F) and
+          (ReadBoundedTerrainBaseKind(A0 - 1, A1) <= $64)) then
       begin
         M := $63;
         StructureTileKindMap^[A0, A1] := $34;
@@ -1066,115 +1066,115 @@ begin
       TileVisualVariantMap^[A0, A1] := 3;
     end;
   end;
-  Proc16_261A := M;
+  SelectConstructionCrossingTile := M;
 end;
 {$F+}
 
 { ADDRESS: MAIN 0x00102831 }
-function Proc16_2831(A0,A1:Word):Boolean;
+function CanExtendConstructionDragLine(A0,A1:Word):Boolean;
 begin
-  if ((Proc0_3DC9(A0,A1)=$FF) or (Proc0_3DC9(A0,A1)=$C)) and
-    (Proc0_3E0D(A0,A1)<>3) and (Proc0_3E0D(A0,A1)<>2) and
+  if ((ReadBoundedStructureTileKind(A0,A1)=$FF) or (ReadBoundedStructureTileKind(A0,A1)=$C)) and
+    (ReadBoundedTerrainBaseKind(A0,A1)<>3) and (ReadBoundedTerrainBaseKind(A0,A1)<>2) and
     ((Pad7044[10]=0) or (Pad7044[10]=1) or (Pad7044[10]=4) or (Pad7044[10]=5) or
      ((Pad7044[10]>=$A) and (Pad7044[10]<=$3A)) or ((Pad7044[10]>=$3B) and (Pad7044[10]<=$3E))) then
   begin
-    if Proc0_3E8D(A0,A1)<>$10 then
-      case Proc0_3E8D(A0,A1) of
-        0:if DragPreviewStartY=A1 then Proc16_2831:=True else Proc16_2831:=False;
-        1:if DragPreviewStartX=A0 then Proc16_2831:=True else Proc16_2831:=False;
-        2:if DragPreviewStartY=A1 then Proc16_2831:=True else Proc16_2831:=False;
-        3:if DragPreviewStartX=A0 then Proc16_2831:=True else Proc16_2831:=False;
-      else Proc16_2831:=False;
+    if ReadBoundedTerrainSlopeKind(A0,A1)<>$10 then
+      case ReadBoundedTerrainSlopeKind(A0,A1) of
+        0:if DragPreviewStartY=A1 then CanExtendConstructionDragLine:=True else CanExtendConstructionDragLine:=False;
+        1:if DragPreviewStartX=A0 then CanExtendConstructionDragLine:=True else CanExtendConstructionDragLine:=False;
+        2:if DragPreviewStartY=A1 then CanExtendConstructionDragLine:=True else CanExtendConstructionDragLine:=False;
+        3:if DragPreviewStartX=A0 then CanExtendConstructionDragLine:=True else CanExtendConstructionDragLine:=False;
+      else CanExtendConstructionDragLine:=False;
       end
-    else if Proc0_3E0D(A0,A1)>=$3A then
-      case Proc0_3E0D(A0,A1) of
-        $3B:if DragPreviewStartY=A1 then Proc16_2831:=True else Proc16_2831:=False;
-        $3C:if DragPreviewStartY=A1 then Proc16_2831:=True else Proc16_2831:=False;
-        $3D:if DragPreviewStartX=A0 then Proc16_2831:=True else Proc16_2831:=False;
-        $3E:if DragPreviewStartX=A0 then Proc16_2831:=True else Proc16_2831:=False;
-      else Proc16_2831:=False;
+    else if ReadBoundedTerrainBaseKind(A0,A1)>=$3A then
+      case ReadBoundedTerrainBaseKind(A0,A1) of
+        $3B:if DragPreviewStartY=A1 then CanExtendConstructionDragLine:=True else CanExtendConstructionDragLine:=False;
+        $3C:if DragPreviewStartY=A1 then CanExtendConstructionDragLine:=True else CanExtendConstructionDragLine:=False;
+        $3D:if DragPreviewStartX=A0 then CanExtendConstructionDragLine:=True else CanExtendConstructionDragLine:=False;
+        $3E:if DragPreviewStartX=A0 then CanExtendConstructionDragLine:=True else CanExtendConstructionDragLine:=False;
+      else CanExtendConstructionDragLine:=False;
       end
-    else Proc16_2831:=True;
+    else CanExtendConstructionDragLine:=True;
   end
-  else Proc16_2831:=False;
+  else CanExtendConstructionDragLine:=False;
 end;
 
 { ADDRESS: MAIN 0x001029d8 }
-function Proc16_29D8(A0, A1: Word): Boolean;
+function CanPlaceConstructionGroundTile(A0, A1: Word): Boolean;
 begin
-  if ((Proc0_3DC9(A0, A1) = $FF) or (Proc0_3DC9(A0, A1) = $C)) and
-     ((Proc0_3E0D(A0, A1) <> 3) and (Proc0_3E0D(A0, A1) <> 2)) then
-    if (Proc0_3E8D(A0, A1) = $10) or (Proc0_3E8D(A0, A1) = 0) or
-       (Proc0_3E8D(A0, A1) = 1) or (Proc0_3E8D(A0, A1) = 2) or
-       (Proc0_3E8D(A0, A1) = 3) then
-      Proc16_29D8 := True
+  if ((ReadBoundedStructureTileKind(A0, A1) = $FF) or (ReadBoundedStructureTileKind(A0, A1) = $C)) and
+     ((ReadBoundedTerrainBaseKind(A0, A1) <> 3) and (ReadBoundedTerrainBaseKind(A0, A1) <> 2)) then
+    if (ReadBoundedTerrainSlopeKind(A0, A1) = $10) or (ReadBoundedTerrainSlopeKind(A0, A1) = 0) or
+       (ReadBoundedTerrainSlopeKind(A0, A1) = 1) or (ReadBoundedTerrainSlopeKind(A0, A1) = 2) or
+       (ReadBoundedTerrainSlopeKind(A0, A1) = 3) then
+      CanPlaceConstructionGroundTile := True
     else
-      Proc16_29D8 := False
+      CanPlaceConstructionGroundTile := False
   else
-    Proc16_29D8 := False;
+    CanPlaceConstructionGroundTile := False;
 end;
 
 { ADDRESS: MAIN 0x00102a82 }
-function Proc16_2A82(A0, A1: Word): Boolean;
+function CanPlaceConstructionCrossingTile(A0, A1: Word): Boolean;
 begin
-  if (Proc0_3E0D(A0, A1) = 3) or (Proc0_3E0D(A0, A1) = 2) then
-    if (Proc0_3E8D(A0, A1) = $10) or (Proc0_3E8D(A0, A1) = 0) or
-       (Proc0_3E8D(A0, A1) = 1) or (Proc0_3E8D(A0, A1) = 2) or
-       (Proc0_3E8D(A0, A1) = 3) then
-      Proc16_2A82 := True
+  if (ReadBoundedTerrainBaseKind(A0, A1) = 3) or (ReadBoundedTerrainBaseKind(A0, A1) = 2) then
+    if (ReadBoundedTerrainSlopeKind(A0, A1) = $10) or (ReadBoundedTerrainSlopeKind(A0, A1) = 0) or
+       (ReadBoundedTerrainSlopeKind(A0, A1) = 1) or (ReadBoundedTerrainSlopeKind(A0, A1) = 2) or
+       (ReadBoundedTerrainSlopeKind(A0, A1) = 3) then
+      CanPlaceConstructionCrossingTile := True
     else
-      Proc16_2A82 := False
+      CanPlaceConstructionCrossingTile := False
   else
-    Proc16_2A82 := False;
+    CanPlaceConstructionCrossingTile := False;
 end;
 
 { ADDRESS: MAIN 0x00102b0c }
-procedure Proc16_2B0C(A0, A1: Word);
+procedure PlaceConstructionGroundTile(A0, A1: Word);
 begin
-  if Proc16_29D8(A0, A1) then
+  if CanPlaceConstructionGroundTile(A0, A1) then
   begin
-    if Proc0_3E8D(A0, A1) = $10 then
+    if ReadBoundedTerrainSlopeKind(A0, A1) = $10 then
     begin
       TileVisualVariantMap^[A0, A1] := 0;
       StructureTileKindMap^[A0, A1] := $FF;
-      TerrainBaseKindMap^[A0, A1] := Proc16_232A(A0, A1);
+      TerrainBaseKindMap^[A0, A1] := SelectConnectedConstructionTile(A0, A1);
     end;
-    if Proc0_3E8D(A0, A1) = 0 then
+    if ReadBoundedTerrainSlopeKind(A0, A1) = 0 then
     begin
       TileVisualVariantMap^[A0, A1] := 0;
       StructureTileKindMap^[A0, A1] := $FF;
-      TerrainBaseKindMap^[A0, A1] := Proc16_22BE(A0, A1) + $15;
+      TerrainBaseKindMap^[A0, A1] := GetConstructionBankOffset(A0, A1) + $15;
     end;
-    if Proc0_3E8D(A0, A1) = 1 then
+    if ReadBoundedTerrainSlopeKind(A0, A1) = 1 then
     begin
       TileVisualVariantMap^[A0, A1] := 0;
       StructureTileKindMap^[A0, A1] := $FF;
-      TerrainBaseKindMap^[A0, A1] := Proc16_22BE(A0, A1) + $16;
+      TerrainBaseKindMap^[A0, A1] := GetConstructionBankOffset(A0, A1) + $16;
     end;
-    if Proc0_3E8D(A0, A1) = 2 then
+    if ReadBoundedTerrainSlopeKind(A0, A1) = 2 then
     begin
       TileVisualVariantMap^[A0, A1] := 0;
       StructureTileKindMap^[A0, A1] := $FF;
-      TerrainBaseKindMap^[A0, A1] := Proc16_22BE(A0, A1) + $17;
+      TerrainBaseKindMap^[A0, A1] := GetConstructionBankOffset(A0, A1) + $17;
     end;
-    if Proc0_3E8D(A0, A1) = 3 then
+    if ReadBoundedTerrainSlopeKind(A0, A1) = 3 then
     begin
       TileVisualVariantMap^[A0, A1] := 0;
       StructureTileKindMap^[A0, A1] := $FF;
-      TerrainBaseKindMap^[A0, A1] := Proc16_22BE(A0, A1) + $18;
+      TerrainBaseKindMap^[A0, A1] := GetConstructionBankOffset(A0, A1) + $18;
     end;
-    if (Proc0_3E8D(A0 + 1, A1) = $10) and (Proc0_3E0D(A0 + 1, A1) >= $0A) and
-       (Proc0_3E0D(A0 + 1, A1) <= $3A) then
-      TerrainBaseKindMap^[A0 + 1, A1] := Proc16_232A(A0 + 1, A1);
-    if (Proc0_3E8D(A0 - 1, A1) = $10) and (Proc0_3E0D(A0 - 1, A1) >= $0A) and
-       (Proc0_3E0D(A0 - 1, A1) <= $3A) then
-      TerrainBaseKindMap^[A0 - 1, A1] := Proc16_232A(A0 - 1, A1);
-    if (Proc0_3E8D(A0, A1 + 1) = $10) and (Proc0_3E0D(A0, A1 + 1) >= $0A) and
-       (Proc0_3E0D(A0, A1 + 1) <= $3A) then
-      TerrainBaseKindMap^[A0, A1 + 1] := Proc16_232A(A0, A1 + 1);
-    if (Proc0_3E8D(A0, A1 - 1) = $10) and (Proc0_3E0D(A0, A1 - 1) >= $0A) and
-       (Proc0_3E0D(A0, A1 - 1) <= $3A) then
-      TerrainBaseKindMap^[A0, A1 - 1] := Proc16_232A(A0, A1 - 1);
+    if (ReadBoundedTerrainSlopeKind(A0 + 1, A1) = $10) and (ReadBoundedTerrainBaseKind(A0 + 1, A1) >= $0A) and
+       (ReadBoundedTerrainBaseKind(A0 + 1, A1) <= $3A) then
+      TerrainBaseKindMap^[A0 + 1, A1] := SelectConnectedConstructionTile(A0 + 1, A1);
+    if (ReadBoundedTerrainSlopeKind(A0 - 1, A1) = $10) and (ReadBoundedTerrainBaseKind(A0 - 1, A1) >= $0A) and
+       (ReadBoundedTerrainBaseKind(A0 - 1, A1) <= $3A) then
+      TerrainBaseKindMap^[A0 - 1, A1] := SelectConnectedConstructionTile(A0 - 1, A1);
+    if (ReadBoundedTerrainSlopeKind(A0, A1 + 1) = $10) and (ReadBoundedTerrainBaseKind(A0, A1 + 1) >= $0A) and
+       (ReadBoundedTerrainBaseKind(A0, A1 + 1) <= $3A) then
+      TerrainBaseKindMap^[A0, A1 + 1] := SelectConnectedConstructionTile(A0, A1 + 1);
+    if (ReadBoundedTerrainSlopeKind(A0, A1 - 1) = $10) and (ReadBoundedTerrainBaseKind(A0, A1 - 1) >= $0A) and
+       (ReadBoundedTerrainBaseKind(A0, A1 - 1) <= $3A) then
+      TerrainBaseKindMap^[A0, A1 - 1] := SelectConnectedConstructionTile(A0, A1 - 1);
     PrimaryActorTileStateMap^[A0, A1] := $FF;
     SecondaryActorTileStateMap^[A0, A1] := $FF;
   end;
@@ -1184,46 +1184,46 @@ end;
 { ADDRESS: MAIN 0x00102e6a }
 procedure RefreshConstructionTileAndNeighbors(A0, A1: Word);
 begin
-  if Proc16_2A82(A0, A1) then
+  if CanPlaceConstructionCrossingTile(A0, A1) then
   begin
-    TerrainBaseKindMap^[A0, A1] := Proc16_261A(A0, A1);
+    TerrainBaseKindMap^[A0, A1] := SelectConstructionCrossingTile(A0, A1);
     PrimaryActorTileStateMap^[A0, A1] := $FF;
     SecondaryActorTileStateMap^[A0, A1] := $FF;
   end;
-  if (Proc0_3E8D(A0 + 1, A1) = $10) and (Proc0_3E0D(A0 + 1, A1) >= $0A) and
-     (Proc0_3E0D(A0 + 1, A1) <= $3A) then
-    TerrainBaseKindMap^[A0 + 1, A1] := Proc16_232A(A0 + 1, A1);
-  if (Proc0_3E8D(A0 - 1, A1) = $10) and (Proc0_3E0D(A0 - 1, A1) >= $0A) and
-     (Proc0_3E0D(A0 - 1, A1) <= $3A) then
-    TerrainBaseKindMap^[A0 - 1, A1] := Proc16_232A(A0 - 1, A1);
-  if (Proc0_3E8D(A0, A1 + 1) = $10) and (Proc0_3E0D(A0, A1 + 1) >= $0A) and
-     (Proc0_3E0D(A0, A1 + 1) <= $3A) then
-    TerrainBaseKindMap^[A0, A1 + 1] := Proc16_232A(A0, A1 + 1);
-  if (Proc0_3E8D(A0, A1 - 1) = $10) and (Proc0_3E0D(A0, A1 - 1) >= $0A) and
-     (Proc0_3E0D(A0, A1 - 1) <= $3A) then
-    TerrainBaseKindMap^[A0, A1 - 1] := Proc16_232A(A0, A1 - 1);
+  if (ReadBoundedTerrainSlopeKind(A0 + 1, A1) = $10) and (ReadBoundedTerrainBaseKind(A0 + 1, A1) >= $0A) and
+     (ReadBoundedTerrainBaseKind(A0 + 1, A1) <= $3A) then
+    TerrainBaseKindMap^[A0 + 1, A1] := SelectConnectedConstructionTile(A0 + 1, A1);
+  if (ReadBoundedTerrainSlopeKind(A0 - 1, A1) = $10) and (ReadBoundedTerrainBaseKind(A0 - 1, A1) >= $0A) and
+     (ReadBoundedTerrainBaseKind(A0 - 1, A1) <= $3A) then
+    TerrainBaseKindMap^[A0 - 1, A1] := SelectConnectedConstructionTile(A0 - 1, A1);
+  if (ReadBoundedTerrainSlopeKind(A0, A1 + 1) = $10) and (ReadBoundedTerrainBaseKind(A0, A1 + 1) >= $0A) and
+     (ReadBoundedTerrainBaseKind(A0, A1 + 1) <= $3A) then
+    TerrainBaseKindMap^[A0, A1 + 1] := SelectConnectedConstructionTile(A0, A1 + 1);
+  if (ReadBoundedTerrainSlopeKind(A0, A1 - 1) = $10) and (ReadBoundedTerrainBaseKind(A0, A1 - 1) >= $0A) and
+     (ReadBoundedTerrainBaseKind(A0, A1 - 1) <= $3A) then
+    TerrainBaseKindMap^[A0, A1 - 1] := SelectConnectedConstructionTile(A0, A1 - 1);
 end;
 {$F+}
 
 { ADDRESS: MAIN 0x0010302a }
 procedure RefreshAdjacentConstructionTiles(A0, A1: Word);
 begin
-  if (Proc0_3E8D(A0 + 1, A1) = $10) and (Proc0_3E0D(A0 + 1, A1) >= $0A) and
-     (Proc0_3E0D(A0 + 1, A1) <= $3A) then
-    TerrainBaseKindMap^[A0 + 1, A1] := Proc16_232A(A0 + 1, A1);
-  if (Proc0_3E8D(A0 - 1, A1) = $10) and (Proc0_3E0D(A0 - 1, A1) >= $0A) and
-     (Proc0_3E0D(A0 - 1, A1) <= $3A) then
-    TerrainBaseKindMap^[A0 - 1, A1] := Proc16_232A(A0 - 1, A1);
-  if (Proc0_3E8D(A0, A1 + 1) = $10) and (Proc0_3E0D(A0, A1 + 1) >= $0A) and
-     (Proc0_3E0D(A0, A1 + 1) <= $3A) then
-    TerrainBaseKindMap^[A0, A1 + 1] := Proc16_232A(A0, A1 + 1);
-  if (Proc0_3E8D(A0, A1 - 1) = $10) and (Proc0_3E0D(A0, A1 - 1) >= $0A) and
-     (Proc0_3E0D(A0, A1 - 1) <= $3A) then
-    TerrainBaseKindMap^[A0, A1 - 1] := Proc16_232A(A0, A1 - 1);
+  if (ReadBoundedTerrainSlopeKind(A0 + 1, A1) = $10) and (ReadBoundedTerrainBaseKind(A0 + 1, A1) >= $0A) and
+     (ReadBoundedTerrainBaseKind(A0 + 1, A1) <= $3A) then
+    TerrainBaseKindMap^[A0 + 1, A1] := SelectConnectedConstructionTile(A0 + 1, A1);
+  if (ReadBoundedTerrainSlopeKind(A0 - 1, A1) = $10) and (ReadBoundedTerrainBaseKind(A0 - 1, A1) >= $0A) and
+     (ReadBoundedTerrainBaseKind(A0 - 1, A1) <= $3A) then
+    TerrainBaseKindMap^[A0 - 1, A1] := SelectConnectedConstructionTile(A0 - 1, A1);
+  if (ReadBoundedTerrainSlopeKind(A0, A1 + 1) = $10) and (ReadBoundedTerrainBaseKind(A0, A1 + 1) >= $0A) and
+     (ReadBoundedTerrainBaseKind(A0, A1 + 1) <= $3A) then
+    TerrainBaseKindMap^[A0, A1 + 1] := SelectConnectedConstructionTile(A0, A1 + 1);
+  if (ReadBoundedTerrainSlopeKind(A0, A1 - 1) = $10) and (ReadBoundedTerrainBaseKind(A0, A1 - 1) >= $0A) and
+     (ReadBoundedTerrainBaseKind(A0, A1 - 1) <= $3A) then
+    TerrainBaseKindMap^[A0, A1 - 1] := SelectConnectedConstructionTile(A0, A1 - 1);
 end;
 
 { ADDRESS: MAIN 0x00103195 }
-procedure Proc16_3195;
+procedure BeginConstructionLineDrag;
 type
   TPair16 = packed record LowWord, HighWord: Word; end;
   TFlags16 = packed record
@@ -1234,7 +1234,7 @@ var
   SavedPoint: TPair16 absolute DragPreviewEndCoordBits;
   Flags: TFlags16 absolute Pad7044;
 begin
-  Proc3_39B3;
+  UpdateHoveredMapTile;
   if IsValidPackedMapPoint(MAP.PLong22(@HoveredTileX)^) then
   begin
     DragPreviewStartX := HoveredTileX;
@@ -1242,8 +1242,8 @@ begin
     SavedPoint.LowWord := HoveredTileX;
     SavedPoint.HighWord := HoveredTileY;
     DragPreviewActiveFlag := 1;
-    Flags.First := Proc0_3E0D(HoveredTileX, HoveredTileY);
-    Flags.Second := Proc0_3E8D(HoveredTileX, HoveredTileY);
+    Flags.First := ReadBoundedTerrainBaseKind(HoveredTileX, HoveredTileY);
+    Flags.Second := ReadBoundedTerrainSlopeKind(HoveredTileX, HoveredTileY);
   end;
 end;
 
@@ -1280,7 +1280,7 @@ begin
   DragPreviewStartY:=SY;
   if (Mode.Value<>2) and (Mode.Value<>3) then
   begin
-    if Proc16_2831(SX,SY) then
+    if CanExtendConstructionDragLine(SX,SY) then
     begin
       X:=SX;
       Y:=SY;
@@ -1289,13 +1289,13 @@ begin
         LastY:=SY;
         if SX<EX then
         begin
-          while Proc16_2831(X,Y) and (X<=EX) do
+          while CanExtendConstructionDragLine(X,Y) and (X<=EX) do
           begin
-            if ((Proc0_3E0D(X,Y)<10) or (Proc0_3E0D(X,Y)>58)) and
-              ((Proc0_3F15(X,Y)=0) or (Owner=Proc0_3F15(X,Y))) then
+            if ((ReadBoundedTerrainBaseKind(X,Y)<10) or (ReadBoundedTerrainBaseKind(X,Y)>58)) and
+              ((ReadBoundedTileOwnerId(X,Y)=0) or (Owner=ReadBoundedTileOwnerId(X,Y))) then
             begin
               if TileOwnerIdMap^[X,Y]=0 then Inc(NewCount);
-              Proc16_2B0C(X,Y);
+              PlaceConstructionGroundTile(X,Y);
               TileOwnerIdMap^[X,Y]:=Owner;
               Changed:=True;
             end;
@@ -1305,13 +1305,13 @@ begin
         end
         else
         begin
-          while Proc16_2831(X,Y) and (X>=EX) do
+          while CanExtendConstructionDragLine(X,Y) and (X>=EX) do
           begin
-            if ((Proc0_3E0D(X,Y)<10) or (Proc0_3E0D(X,Y)>58)) and
-              ((Proc0_3F15(X,Y)=0) or (Owner=Proc0_3F15(X,Y))) then
+            if ((ReadBoundedTerrainBaseKind(X,Y)<10) or (ReadBoundedTerrainBaseKind(X,Y)>58)) and
+              ((ReadBoundedTileOwnerId(X,Y)=0) or (Owner=ReadBoundedTileOwnerId(X,Y))) then
             begin
               if TileOwnerIdMap^[X,Y]=0 then Inc(NewCount);
-              Proc16_2B0C(X,Y);
+              PlaceConstructionGroundTile(X,Y);
               TileOwnerIdMap^[X,Y]:=Owner;
               Changed:=True;
             end;
@@ -1325,13 +1325,13 @@ begin
         LastX:=SX;
         if SY<EY then
         begin
-          while Proc16_2831(X,Y) and (Y<=EY) do
+          while CanExtendConstructionDragLine(X,Y) and (Y<=EY) do
           begin
-            if ((Proc0_3E0D(X,Y)<10) or (Proc0_3E0D(X,Y)>58)) and
-              ((Proc0_3F15(X,Y)=0) or (Owner=Proc0_3F15(X,Y))) then
+            if ((ReadBoundedTerrainBaseKind(X,Y)<10) or (ReadBoundedTerrainBaseKind(X,Y)>58)) and
+              ((ReadBoundedTileOwnerId(X,Y)=0) or (Owner=ReadBoundedTileOwnerId(X,Y))) then
             begin
               if TileOwnerIdMap^[X,Y]=0 then Inc(NewCount);
-              Proc16_2B0C(X,Y);
+              PlaceConstructionGroundTile(X,Y);
               TileOwnerIdMap^[X,Y]:=Owner;
               Changed:=True;
             end;
@@ -1341,13 +1341,13 @@ begin
         end
         else
         begin
-          while Proc16_2831(X,Y) and (Y>=EY) do
+          while CanExtendConstructionDragLine(X,Y) and (Y>=EY) do
           begin
-            if ((Proc0_3E0D(X,Y)<10) or (Proc0_3E0D(X,Y)>58)) and
-              ((Proc0_3F15(X,Y)=0) or (Owner=Proc0_3F15(X,Y))) then
+            if ((ReadBoundedTerrainBaseKind(X,Y)<10) or (ReadBoundedTerrainBaseKind(X,Y)>58)) and
+              ((ReadBoundedTileOwnerId(X,Y)=0) or (Owner=ReadBoundedTileOwnerId(X,Y))) then
             begin
               if TileOwnerIdMap^[X,Y]=0 then Inc(NewCount);
-              Proc16_2B0C(X,Y);
+              PlaceConstructionGroundTile(X,Y);
               TileOwnerIdMap^[X,Y]:=Owner;
               Changed:=True;
             end;
@@ -1366,12 +1366,12 @@ begin
     begin
       if SX<EX then
       begin
-        while Proc16_2A82(X,Y) and (X<=EX) do Inc(X);
+        while CanPlaceConstructionCrossingTile(X,Y) and (X<=EX) do Inc(X);
         Dec(X);
       end
       else
       begin
-        while Proc16_2A82(X,Y) and (X>=EX) do Dec(X);
+        while CanPlaceConstructionCrossingTile(X,Y) and (X>=EX) do Dec(X);
         Inc(X);
       end;
     end
@@ -1379,23 +1379,23 @@ begin
     begin
       if SY<EY then
       begin
-        while Proc16_2A82(X,Y) and (Y<=EY) do Inc(Y);
+        while CanPlaceConstructionCrossingTile(X,Y) and (Y<=EY) do Inc(Y);
         Dec(Y);
       end
       else
       begin
-        while Proc16_2A82(X,Y) and (Y>=EY) do Dec(Y);
+        while CanPlaceConstructionCrossingTile(X,Y) and (Y>=EY) do Dec(Y);
         Inc(Y);
       end;
     end;
-    StartDirection:=Proc0_3E8D(SX,SY);
-    EndDirection:=Proc0_3E8D(X,Y);
+    StartDirection:=ReadBoundedTerrainSlopeKind(SX,SY);
+    EndDirection:=ReadBoundedTerrainSlopeKind(X,Y);
     Changed:=False;
     if ((StartDirection=0) and (EndDirection=2)) or
       ((StartDirection=2) and (EndDirection=0)) or
       ((StartDirection=1) and (EndDirection=3)) or
       ((StartDirection=3) and (EndDirection=1)) then
-      if Proc16_2A82(SX,SY) then
+      if CanPlaceConstructionCrossingTile(SX,SY) then
       begin
         X:=SX;
         Y:=SY;
@@ -1404,10 +1404,10 @@ begin
           LastY:=SY;
           if SX<EX then
           begin
-            while Proc16_2A82(X,Y) and (X<=EX) do
+            while CanPlaceConstructionCrossingTile(X,Y) and (X<=EX) do
             begin
-              if ((Proc0_3E0D(X,Y)<10) or (Proc0_3E0D(X,Y)>58)) and
-                ((Proc0_3F15(X,Y)=0) or (Owner=Proc0_3F15(X,Y))) then
+              if ((ReadBoundedTerrainBaseKind(X,Y)<10) or (ReadBoundedTerrainBaseKind(X,Y)>58)) and
+                ((ReadBoundedTileOwnerId(X,Y)=0) or (Owner=ReadBoundedTileOwnerId(X,Y))) then
               begin
                 if TileOwnerIdMap^[X,Y]=0 then Inc(NewCount);
                 RefreshConstructionTileAndNeighbors(X,Y);
@@ -1420,10 +1420,10 @@ begin
           end
           else
           begin
-            while Proc16_2A82(X,Y) and (X>=EX) do
+            while CanPlaceConstructionCrossingTile(X,Y) and (X>=EX) do
             begin
-              if ((Proc0_3E0D(X,Y)<10) or (Proc0_3E0D(X,Y)>58)) and
-                ((Proc0_3F15(X,Y)=0) or (Owner=Proc0_3F15(X,Y))) then
+              if ((ReadBoundedTerrainBaseKind(X,Y)<10) or (ReadBoundedTerrainBaseKind(X,Y)>58)) and
+                ((ReadBoundedTileOwnerId(X,Y)=0) or (Owner=ReadBoundedTileOwnerId(X,Y))) then
               begin
                 if TileOwnerIdMap^[X,Y]=0 then Inc(NewCount);
                 RefreshConstructionTileAndNeighbors(X,Y);
@@ -1440,10 +1440,10 @@ begin
           LastX:=SX;
           if SY<EY then
           begin
-            while Proc16_2A82(X,Y) and (Y<=EY) do
+            while CanPlaceConstructionCrossingTile(X,Y) and (Y<=EY) do
             begin
-              if ((Proc0_3E0D(X,Y)<10) or (Proc0_3E0D(X,Y)>58)) and
-                ((Proc0_3F15(X,Y)=0) or (Owner=Proc0_3F15(X,Y))) then
+              if ((ReadBoundedTerrainBaseKind(X,Y)<10) or (ReadBoundedTerrainBaseKind(X,Y)>58)) and
+                ((ReadBoundedTileOwnerId(X,Y)=0) or (Owner=ReadBoundedTileOwnerId(X,Y))) then
               begin
                 if TileOwnerIdMap^[X,Y]=0 then Inc(NewCount);
                 RefreshConstructionTileAndNeighbors(X,Y);
@@ -1456,10 +1456,10 @@ begin
           end
           else
           begin
-            while Proc16_2A82(X,Y) and (Y>=EY) do
+            while CanPlaceConstructionCrossingTile(X,Y) and (Y>=EY) do
             begin
-              if ((Proc0_3E0D(X,Y)<10) or (Proc0_3E0D(X,Y)>58)) and
-                ((Proc0_3F15(X,Y)=0) or (Owner=Proc0_3F15(X,Y))) then
+              if ((ReadBoundedTerrainBaseKind(X,Y)<10) or (ReadBoundedTerrainBaseKind(X,Y)>58)) and
+                ((ReadBoundedTileOwnerId(X,Y)=0) or (Owner=ReadBoundedTileOwnerId(X,Y))) then
               begin
                 if TileOwnerIdMap^[X,Y]=0 then Inc(NewCount);
                 RefreshConstructionTileAndNeighbors(X,Y);
@@ -1481,7 +1481,7 @@ end;
 
 
 { ADDRESS: MAIN 0x00103c3c }
-procedure Proc16_3C3C(var A0: File);
+procedure WriteConstructionDragState(var A0: File);
 type
   TFlags16 = packed record
     Pad: array[0..9] of Byte;
@@ -1497,7 +1497,7 @@ end;
 {$I+}
 
 { ADDRESS: MAIN 0x00103c6d }
-procedure Proc16_3C6D(var A0: File);
+procedure ReadConstructionDragState(var A0: File);
 type
   TFlags16 = packed record
     Pad: array[0..9] of Byte;

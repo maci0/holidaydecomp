@@ -352,7 +352,7 @@ begin
   case Actor of
     0:
       begin
-        Proc3_23F8(Code, BAUMENU.TBuildHit3(BuildMenuFormPtr^));
+        AddBuildMenuChoice(Code, BAUMENU.TBuildHit3(BuildMenuFormPtr^));
         case Code of
           $60, $64, $68:
             begin
@@ -371,7 +371,7 @@ begin
         end;
       end;
     1:
-      Proc3_23F8(Code, BAUMENU.TBuildHit3(BuildMenuFormPtr^));
+      AddBuildMenuChoice(Code, BAUMENU.TBuildHit3(BuildMenuFormPtr^));
     2, 3, 4, 5, 6, 7:
       AssignActorBuildingChoice(Code, Actor);
   end;
@@ -392,20 +392,20 @@ begin
   begin
     Coord.X := Random(250);
     Coord.Y := Random(250);
-    if (DUMMY.Proc0_3E0D(Coord.X, Coord.Y) = 2) and
-      (DUMMY.Proc0_3E8D(Coord.X, Coord.Y) = 16) and
-      ((DUMMY.Proc0_3E0D(Coord.X + 2, Coord.Y) = 0) or
-       (DUMMY.Proc0_3E0D(Coord.X - 2, Coord.Y) = 0) or
-       (DUMMY.Proc0_3E0D(Coord.X, Coord.Y + 2) = 0) or
-       (DUMMY.Proc0_3E0D(Coord.X, Coord.Y - 2) = 0)) then
+    if (DUMMY.ReadBoundedTerrainBaseKind(Coord.X, Coord.Y) = 2) and
+      (DUMMY.ReadBoundedTerrainSlopeKind(Coord.X, Coord.Y) = 16) and
+      ((DUMMY.ReadBoundedTerrainBaseKind(Coord.X + 2, Coord.Y) = 0) or
+       (DUMMY.ReadBoundedTerrainBaseKind(Coord.X - 2, Coord.Y) = 0) or
+       (DUMMY.ReadBoundedTerrainBaseKind(Coord.X, Coord.Y + 2) = 0) or
+       (DUMMY.ReadBoundedTerrainBaseKind(Coord.X, Coord.Y - 2) = 0)) then
     begin
       I := 1000;
       for J := 0 to 50 do
       begin
         Next.X := Coord.X + Random(3) - 1;
         Next.Y := Coord.Y + Random(3) - 1;
-        if (DUMMY.Proc0_3E0D(Next.X, Next.Y) = 2) and
-          (DUMMY.Proc0_3E8D(Next.X, Next.Y) = 16) then
+        if (DUMMY.ReadBoundedTerrainBaseKind(Next.X, Next.Y) = 2) and
+          (DUMMY.ReadBoundedTerrainSlopeKind(Next.X, Next.Y) = 16) then
         begin
           Coord := Next;
           if not ANIM.HasAnyActorAtTile(Coord.Y, Coord.X) then
@@ -744,13 +744,13 @@ begin
             end;
           3:
             case Delay of
-              119: MONITOR.Proc9_0A54(4, Actor, 0, 0, 0, XY, False);
+              119: MONITOR.QueueNewsMessage(4, Actor, 0, 0, 0, XY, False);
               118: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 60, 10, 0);
               0: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 60, 10, 1);
             end;
           1:
             case Delay of
-              9: MONITOR.Proc9_0A54(23, Actor, Owner, 0, 0, XY, False);
+              9: MONITOR.QueueNewsMessage(23, Actor, Owner, 0, 0, XY, False);
             end;
           2:
             case Delay of
@@ -765,7 +765,7 @@ begin
           5:
             case Delay of
               2: Delay := 1;
-              1: MONITOR.Proc9_0A54(66, Actor, 0, 0, 0, XY, False);
+              1: MONITOR.QueueNewsMessage(66, Actor, 0, 0, 0, XY, False);
             end;
           6:
             case Delay of
@@ -798,7 +798,7 @@ begin
                 54: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 160, 1, 0);
                 53: PActorRates20(G6F24)^.Rates[TileOwnerIdMap^[X, Y]] :=
                   GFX.MinInt32(100, PActorRates20(G6F24)^.Rates[TileOwnerIdMap^[X, Y]] + 50);
-                52: MONITOR.Proc9_0A54(88, TileOwnerIdMap^[X, Y], 0, 0, 0, XY, True);
+                52: MONITOR.QueueNewsMessage(88, TileOwnerIdMap^[X, Y], 0, 0, 0, XY, True);
                 2: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 160, 1, 1);
                 1: ReplaceBuildingFootprintKind(Y, X, 111);
               end;
@@ -816,7 +816,7 @@ begin
                 49: SpawnOriginLinkedKind32To33Actors(Y, X);
                 43: PActorRates20(G6F24)^.Rates[TileOwnerIdMap^[X, Y]] :=
                   GFX.MinInt32(100, PActorRates20(G6F24)^.Rates[TileOwnerIdMap^[X, Y]] + 50);
-                42: MONITOR.Proc9_0A54(87, TileOwnerIdMap^[X, Y], 0, 0, 0, XY, True);
+                42: MONITOR.QueueNewsMessage(87, TileOwnerIdMap^[X, Y], 0, 0, 0, XY, True);
                 36: SpawnOriginLinkedKind32To33Actors(Y, X);
                 30: SpawnOriginLinkedKind32To33Actors(Y, X);
                 20: SpawnOriginLinkedKind32To33Actors(Y, X);
@@ -832,7 +832,7 @@ begin
                 24: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 160, 1, 0);
                 23: PActorRates20(G6F24)^.Rates[TileOwnerIdMap^[X, Y]] :=
                   GFX.MinInt32(100, PActorRates20(G6F24)^.Rates[TileOwnerIdMap^[X, Y]] + 30);
-                20: MONITOR.Proc9_0A54(89, TileOwnerIdMap^[X, Y], 0, 0, 0, XY, True);
+                20: MONITOR.QueueNewsMessage(89, TileOwnerIdMap^[X, Y], 0, 0, 0, XY, True);
                 2: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 160, 1, 1);
                 1: ReplaceBuildingFootprintKind(Y, X, StructureTileKindMap^[X, Y] - 2);
               end;
@@ -849,14 +849,14 @@ var
   XY: LongInt absolute X;
 begin
   case Kind of
-    0: MONITOR.Proc9_0A54($21, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    0: MONITOR.QueueNewsMessage($21, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
     3: SpawnActorAtPosition(MAP.PLong22(@X)^, 3);
     1: ClearSabotageTargetAtTile(Y, X);
-    2: MONITOR.Proc9_0A54($2F, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
-    4: MONITOR.Proc9_0A54($30, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    2: MONITOR.QueueNewsMessage($2F, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    4: MONITOR.QueueNewsMessage($30, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
     5: begin end;
-    6: MONITOR.Proc9_0A54($18, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
-    7: MONITOR.Proc9_0A54($19, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    6: MONITOR.QueueNewsMessage($18, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    7: MONITOR.QueueNewsMessage($19, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
     8: ClearSabotageTargetAtTile(Y, X);
   end;
 end;
@@ -878,15 +878,15 @@ begin
   PActorValues20(G6F24)^.Rates[Actor] :=
     GFX.MaxInt32(0, PActorValues20(G6F24)^.Rates[Actor] - 50);
   case Kind of
-    0: MONITOR.Proc9_0A54($1B, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
-    3: MONITOR.Proc9_0A54($20, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
-    1: MONITOR.Proc9_0A54($1D, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
-    2: MONITOR.Proc9_0A54($3E, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
-    4: MONITOR.Proc9_0A54($3F, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
-    5: MONITOR.Proc9_0A54($40, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
-    6: MONITOR.Proc9_0A54($1E, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
-    7: MONITOR.Proc9_0A54($1F, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
-    8: MONITOR.Proc9_0A54($41, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    0: MONITOR.QueueNewsMessage($1B, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    3: MONITOR.QueueNewsMessage($20, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    1: MONITOR.QueueNewsMessage($1D, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    2: MONITOR.QueueNewsMessage($3E, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    4: MONITOR.QueueNewsMessage($3F, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    5: MONITOR.QueueNewsMessage($40, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    6: MONITOR.QueueNewsMessage($1E, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    7: MONITOR.QueueNewsMessage($1F, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    8: MONITOR.QueueNewsMessage($41, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
   end;
 end;
 {$F+}
@@ -921,7 +921,7 @@ begin
   if Random(100) < 30 then
   begin
     if Random(100) < 50 then
-      MONITOR.Proc9_0A54(28, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False)
+      MONITOR.QueueNewsMessage(28, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False)
     else
       ApplyDetectedSabotagePenalty(Actor, Kind, Y, X);
   end
@@ -944,7 +944,7 @@ begin
       Inc(I);
     end;
     if not Done then
-      MONITOR.Proc9_0A54(28, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False)
+      MONITOR.QueueNewsMessage(28, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False)
     else
       ApplySuccessfulSabotageEffects(Actor, Kind, Y, X);
   end;

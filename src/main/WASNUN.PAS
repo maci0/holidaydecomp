@@ -12,17 +12,17 @@ interface
 uses DATMENU, WinTypes, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN,
   SEG24;
 
-procedure Proc8_34AF(P: PRec8);
-procedure Proc8_355F(var P: TRec8);
-procedure Proc8_372C(P: PRec8);
-procedure Proc8_3748(A0: ShortInt; A1: PRec8);
-procedure Proc8_376E(A0: Word; A1: Pointer);
-procedure Proc8_37D8(A0: string; A1: Word; var A2: TRec8);
+procedure LoadProgressMessages(P: PRec8);
+procedure InitializeProgressWindow(var P: TRec8);
+procedure FreeProgressMessageBuffer(P: PRec8);
+procedure ShowProgressMessage(A0: ShortInt; A1: PRec8);
+procedure UpdateProgressPercent(A0: Word; A1: Pointer);
+procedure DrawProgressWindow(A0: string; A1: Word; var A2: TRec8);
 procedure Far15E7(A0, A1: Pointer; A2: Word);
 function Far0E60(A0, A1: Word; A2: Pointer; var A3): Pointer;
 procedure Far1B39(A0: Pointer);
-procedure Proc8_38A1(var P: TRec8);
-procedure Proc8_390F(P: PRec8);
+procedure ShowProgressWindow(var P: TRec8);
+procedure HideProgressWindow(P: PRec8);
 
 
 type
@@ -50,7 +50,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000834af }
-procedure Proc8_34AF(P: PRec8);
+procedure LoadProgressMessages(P: PRec8);
 var
   I: ShortInt;
   F: Text;
@@ -68,10 +68,10 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0008355f }
-procedure Proc8_355F(var P: TRec8);
+procedure InitializeProgressWindow(var P: TRec8);
 begin
  GetMem(P.Buf,$400);
- Proc8_34AF(@P);
+ LoadProgressMessages(@P);
  P.P286:=TBitmap.Create;
  P.Bitmap28A:=TBitmap.Create;
  P.Bitmap28E:=TBitmap.Create;
@@ -89,23 +89,23 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0008372c }
-procedure Proc8_372C(P: PRec8);
+procedure FreeProgressMessageBuffer(P: PRec8);
 begin
   FreeMem(P^.Buf, $400);
 end;
 
 { ADDRESS: MAIN 0x00083748 }
-procedure Proc8_3748(A0: ShortInt; A1: PRec8);
+procedure ShowProgressMessage(A0: ShortInt; A1: PRec8);
 begin
-  Proc8_37D8(PGrid8(A1^.Buf)^[A0], 0, A1^);
+  DrawProgressWindow(PGrid8(A1^.Buf)^[A0], 0, A1^);
 end;
 
 { ADDRESS: MAIN 0x0008376e }
-procedure Proc8_376E(A0: Word; A1: Pointer);
+procedure UpdateProgressPercent(A0: Word; A1: Pointer);
 var
   Saved: LongInt;
 begin
-  Proc8_37D8(PRec8(A1)^.F182, A0, PRec8(A1)^);
+  DrawProgressWindow(PRec8(A1)^.F182, A0, PRec8(A1)^);
   Saved := BACKGROU.THintergrund(MAP.BackgroundFormPtr).Timer1.Tag;
   BACKGROU.THintergrund(MAP.BackgroundFormPtr).Timer1.Tag := 0;
   Application.ProcessMessages;
@@ -113,7 +113,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000837d8 }
-procedure Proc8_37D8(A0: string; A1: Word; var A2: TRec8);
+procedure DrawProgressWindow(A0: string; A1: Word; var A2: TRec8);
 begin
   A2.W180 := A1;
   A2.F182 := A0;
@@ -125,19 +125,19 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000838a1 }
-procedure Proc8_38A1(var P: TRec8);
+procedure ShowProgressWindow(var P: TRec8);
 begin
- Proc8_355F(P);
+ InitializeProgressWindow(P);
  TImage(P.F17C).Canvas.Draw(0,0,TBitmap(P.P286));
  PScrollVmt8(@P.Sub292)^.Show(Pointer(P.F17C));
- Proc8_37D8('',0,P);
+ DrawProgressWindow('',0,P);
  TForm(@P).Show;
 end;
 
 { ADDRESS: MAIN 0x0008390f }
-procedure Proc8_390F(P: PRec8);
+procedure HideProgressWindow(P: PRec8);
 begin
   TForm(P).Hide;
-  Proc8_372C(@P^);
+  FreeProgressMessageBuffer(@P^);
 end;
 end.

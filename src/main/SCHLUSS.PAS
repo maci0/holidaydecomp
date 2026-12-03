@@ -96,43 +96,43 @@ type
   PMovieState13 = ^TMovieState13;
 procedure LoadEndingText(var Window:TMovieState13);
 procedure InitializeEndingWindow(var Window:TMovieState13);
-procedure Proc13_0E1A(var P: TRec0E1A);
-procedure Proc13_0E68(var R: TMovieState13);
-procedure Proc13_0F52(P: Pointer);
-procedure Proc13_1016(var R: TMovieState13);
-procedure Proc13_1340(var R: TMovieState13);
-procedure Proc13_1593(var P:TMovieState13);
-procedure Proc13_17AD(var R: TMovieState13);
+procedure FreeEndingWindowBitmaps(var P: TRec0E1A);
+procedure PlayQuitMovie(var R: TMovieState13);
+procedure ShowQuitMovie(P: Pointer);
+procedure ShowGameOutcomeMovie(var R: TMovieState13);
+procedure ShowEndingSummary(var R: TMovieState13);
+procedure CloseEndingWindow(var P:TMovieState13);
+procedure FinishEndingMovie(var R: TMovieState13);
 procedure Proc13_198A(A0, A1, A2, A3, A4: Word; P: Pointer);
 procedure Proc13_199B(A0, A1: Word; P: Pointer);
-procedure Proc13_19AC;
-procedure Proc13_19BE;
-procedure Proc13_19D0;
-procedure Proc13_19E2(P: PSlot13);
-procedure Proc13_19F5(P: PSlot13);
-procedure Proc13_1A08(A0, A1, A2: Byte);
-procedure Proc13_1B3E(A0, A1, A2: Byte);
-procedure Proc13_1C7D(A0, A1, A2, A3: Byte);
-procedure Proc13_1D05(var Head: PRegionChildReference; Item: Pointer);
-procedure Proc13_1D55(var Head: PRegionChildReference; Item: Pointer);
-procedure Proc13_1DA5(var Head: PRegionChildReference; Item: Pointer);
-procedure Proc13_1E09(var Head: PRegionChildReference; Item: Pointer);
-procedure Proc13_1E6D(A0, A1: Byte);
-procedure Proc13_1FE0(A0, A1: Byte);
-procedure Proc13_2153(P: Pointer);
-procedure Proc13_2243(var Head: PRegionChildReference; Key: Pointer);
-procedure Proc13_233C(var Head: PRegionChildReference; Key: Pointer);
-procedure Proc13_2435;
-procedure Proc13_2479;
-procedure Proc13_24BD;
-procedure Proc13_2501(var Head: PRegionChildReference);
-procedure Proc13_2549(var Head: PRegionChildReference);
+procedure ResetFirstRegionChildList;
+procedure ResetSecondRegionChildList;
+procedure ResetPlacementList;
+procedure ResetFirstRegionChildReferences(P: PSlot13);
+procedure ResetSecondRegionChildReferences(P: PSlot13);
+procedure AddFirstRegionChild(A0, A1, A2: Byte);
+procedure AddSecondRegionChild(A0, A1, A2: Byte);
+procedure AddPlacementNode(A0, A1, A2, A3: Byte);
+procedure PrependFirstRegionChildReference(var Head: PRegionChildReference; Item: Pointer);
+procedure PrependSecondRegionChildReference(var Head: PRegionChildReference; Item: Pointer);
+procedure AppendFirstRegionChildReferences(var Head: PRegionChildReference; Item: Pointer);
+procedure AppendSecondRegionChildReferences(var Head: PRegionChildReference; Item: Pointer);
+procedure RemoveFirstRegionChildAtTile(A0, A1: Byte);
+procedure RemoveSecondRegionChildAtTile(A0, A1: Byte);
+procedure RemovePlacementNode(P: Pointer);
+procedure RemoveFirstRegionChildReference(var Head: PRegionChildReference; Key: Pointer);
+procedure RemoveSecondRegionChildReference(var Head: PRegionChildReference; Key: Pointer);
+procedure FreeFirstRegionChildList;
+procedure FreeSecondRegionChildList;
+procedure FreePlacementList;
+procedure FreeFirstRegionChildReferences(var Head: PRegionChildReference);
+procedure FreeSecondRegionChildReferences(var Head: PRegionChildReference);
 function FindRegionById(RegionId: Word): PRegionState;
-function Proc13_2698: Word;
+function CreateRegion: Word;
 function MergeRegions(TargetId, SourceId: Word): Word;
-procedure Proc13_2A2B(A0: Word);
-procedure Proc13_2BBA;
-procedure Proc13_2CE9;
+procedure RemoveRegionAndCompactIds(A0: Word);
+procedure InitializeRegionList;
+procedure FreeRegionList;
 procedure ReadRegionState(var F: File);
 procedure WriteRegionState(var F: File);
 
@@ -179,9 +179,9 @@ type
 var
   State: TState absolute MAP.EndingMusicStateView;
 begin
-  Proc13_1593(PMovieState13(State.Form)^);
+  CloseEndingWindow(PMovieState13(State.Form)^);
   TControl(MAP.MainScreenFormPtr).BringToFront;
-  SCHIRM.Proc4_24B7;
+  SCHIRM.ResumeMainAnimationTimer;
   if State.Form.UnrecoveredState[$878] <> 0 then
 
 {$IFDEF ENGLISH}
@@ -218,7 +218,7 @@ var
   State: TState absolute MAP.EndingMusicStateView;
 begin
   State.Form.Bild.Hide;
-  Proc13_0E68(PMovieState13(State.Form)^);
+  PlayQuitMovie(PMovieState13(State.Form)^);
 end;
 
 { ADDRESS: MAIN 0x000d0201 }
@@ -231,7 +231,7 @@ type
 var
   State: TState absolute MAP.EndingMusicStateView;
 begin
-  Proc13_1593(PMovieState13(State.Form)^);
+  CloseEndingWindow(PMovieState13(State.Form)^);
   DATEN.ReturnToStartMenu;
 end;
 
@@ -246,7 +246,7 @@ var
   State: TState absolute MAP.EndingMusicStateView;
 begin
   State.Form.Bild.Hide;
-  Proc13_0E68(PMovieState13(State.Form)^);
+  PlayQuitMovie(PMovieState13(State.Form)^);
 end;
 
 {$F-}
@@ -491,7 +491,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d0e1a }
-procedure Proc13_0E1A(var P: TRec0E1A);
+procedure FreeEndingWindowBitmaps(var P: TRec0E1A);
 begin
   P.F19C.Free;
   P.F1A0.Free;
@@ -500,7 +500,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d0e68 }
-procedure Proc13_0E68;
+procedure PlayQuitMovie;
 type
   TPath144 = string[144];
   PPath144 = ^TPath144;
@@ -524,26 +524,26 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d0f52 }
-procedure Proc13_0F52;
+procedure ShowQuitMovie;
 begin
-  SCHIRM.Proc4_24A0;
-  MONITOR.Proc9_077A;
+  SCHIRM.PauseMainAnimationTimer;
+  MONITOR.CloseNewsMonitor;
   DATEN.SaveAndDisableOtherWindows(14);
   Application.ProcessMessages;
   InitializeEndingWindow(PMovieState13(P)^);
   TSchlussform(P).Show;
-  Proc13_0E68(PMovieState13(P)^);
+  PlayQuitMovie(PMovieState13(P)^);
 end;
 
 { ADDRESS: ENGLISH 0x000e128d }
 { ADDRESS: MAIN 0x000d1016 }
-procedure Proc13_1016;
+procedure ShowGameOutcomeMovie;
 type
  TPath144=string[144];PPath144=^TPath144;
 begin
  R.Image1.Show;
  R.Active:=0;R.Mode:=0;
- SCHIRM.Proc4_24A0;
+ SCHIRM.PauseMainAnimationTimer;
  R.FlagF8A:=DATEN.Pair005A[1];
 
 {$IFDEF ENGLISH}
@@ -553,7 +553,7 @@ BAUMENU.StopMusicPlayback
 {$ENDIF}
 ;
  HELP.CollapseControlHeight(TControl(@DATMENU.PByte8(PSlot13(@MAP.TileAnchorB[$FC])^)^));
- MONITOR.Proc9_077A;
+ MONITOR.CloseNewsMonitor;
  DATEN.SaveAndDisableOtherWindows(14);
  InitializeEndingWindow(R);
  TSchlussform(@R).Show;
@@ -598,7 +598,7 @@ BAUMENU.StopMusicPlayback
 end;
 
 { ADDRESS: MAIN 0x000d1340 }
-procedure Proc13_1340;
+procedure ShowEndingSummary;
 type
   TPath144 = string[144];
   PPath144 = ^TPath144;
@@ -632,7 +632,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d1593 }
-procedure Proc13_1593(var P:TMovieState13);
+procedure CloseEndingWindow(var P:TMovieState13);
 type
   TState = packed record
     Opaque: array[0..3] of Byte;
@@ -652,7 +652,7 @@ begin
   end;
   DATEN.RestoreWindowEnabledStates;
   State.Form.Bild.Hide;
-  Proc13_0E1A(PRec0E1A(State.Form)^);
+  FreeEndingWindowBitmaps(PRec0E1A(State.Form)^);
 end;
 
 { ADDRESS: MAIN 0x000d1613 }
@@ -678,7 +678,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d17ad }
-procedure Proc13_17AD;
+procedure FinishEndingMovie;
 type
   TCurrent = packed record
     Opaque: array[0..3] of Byte;
@@ -696,14 +696,14 @@ begin
     R.Filmplayer.Eject;
     R.Filmplayer.Close;
     R.Panel1.Hide;
-    Proc13_1340(R);
+    ShowEndingSummary(R);
    end;
    1:begin
     R.Filmplayer.Stop;
     R.Filmplayer.Eject;
     R.Filmplayer.Close;
     R.Panel1.Hide;
-    Proc13_1593(PMovieState13(Current.Form)^);
+    CloseEndingWindow(PMovieState13(Current.Form)^);
     GFX.ReleaseGameSession;
     Halt(0);
    end;
@@ -719,7 +719,7 @@ type
   PPath144 = ^TPath144;
 begin
  if (UnrecoveredState[$87A]<>0) and (Filmplayer.Length=Filmplayer.Position) then
-  Proc13_17AD(PMovieState13(Self)^);
+  FinishEndingMovie(PMovieState13(Self)^);
  if (UnrecoveredState[$87B]<>0) and (MusikPlayer.Length=MusikPlayer.Position) then
  begin
   if MusikPlayer.FileName<>PPath144(@MAP.Pad4E8C[$7A])^ + 'endeloop.mid' then
@@ -734,28 +734,28 @@ end;
 
 procedure Proc13_198A(A0, A1, A2, A3, A4: Word; P: Pointer);
 begin
-  Proc13_17AD(PMovieState13(P)^);
+  FinishEndingMovie(PMovieState13(P)^);
 end;
 
 { ADDRESS: MAIN 0x000d198a }
 procedure TSchlussform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
-  Proc13_17AD(PMovieState13(Self)^);
+  FinishEndingMovie(PMovieState13(Self)^);
 end;
 
 procedure Proc13_199B(A0, A1: Word; P: Pointer);
 begin
-  Proc13_17AD(PMovieState13(P)^);
+  FinishEndingMovie(PMovieState13(P)^);
 end;
 
 { ADDRESS: MAIN 0x000d199b }
 procedure TSchlussform.Panel1Click(Sender: TObject);
 begin
-  Proc13_17AD(PMovieState13(Self)^);
+  FinishEndingMovie(PMovieState13(Self)^);
 end;
 
 { ADDRESS: MAIN 0x000d19ac }
-procedure Proc13_19AC;
+procedure ResetFirstRegionChildList;
 var
   Head: Pointer absolute MAP.W6F10;
 begin
@@ -764,7 +764,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d19be }
-procedure Proc13_19BE;
+procedure ResetSecondRegionChildList;
 var
   Head: Pointer absolute MAP.W6F14;
 begin
@@ -773,7 +773,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d19d0 }
-procedure Proc13_19D0;
+procedure ResetPlacementList;
 var
   Head: Pointer absolute MAP.W6F08;
 begin
@@ -782,19 +782,19 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d19e2 }
-procedure Proc13_19E2(P: PSlot13);
+procedure ResetFirstRegionChildReferences(P: PSlot13);
 begin
   P^ := nil;
 end;
 
 { ADDRESS: MAIN 0x000d19f5 }
-procedure Proc13_19F5(P: PSlot13);
+procedure ResetSecondRegionChildReferences(P: PSlot13);
 begin
   P^ := nil;
 end;
 
 { ADDRESS: MAIN 0x000d1a08 }
-procedure Proc13_1A08(A0, A1, A2: Byte);
+procedure AddFirstRegionChild(A0, A1, A2: Byte);
 type
   PItem = ^TItem;
   TItem = packed record
@@ -840,11 +840,11 @@ begin
   Head := Node;
   Inc(MAP.W6F1A);
   Parent := FindRegionById(GFX.GetRegionIdAtCell(Head^.F3, Head^.F5));
-  Proc13_1D05(Parent^.First, Head);
+  PrependFirstRegionChildReference(Parent^.First, Head);
 end;
 
 { ADDRESS: MAIN 0x000d1b3e }
-procedure Proc13_1B3E(A0, A1, A2: Byte);
+procedure AddSecondRegionChild(A0, A1, A2: Byte);
 type
   PItem = ^TItem;
   TItem = packed record
@@ -889,11 +889,11 @@ begin
   Head := Node;
   Inc(MAP.W6F1C);
   Parent := FindRegionById(GFX.GetRegionIdAtCell(Head^.F3, Head^.F5));
-  Proc13_1D55(Parent^.Second, Head);
+  PrependSecondRegionChildReference(Parent^.Second, Head);
 end;
 
 { ADDRESS: MAIN 0x000d1c7d }
-procedure Proc13_1C7D(A0, A1, A2, A3: Byte);
+procedure AddPlacementNode(A0, A1, A2, A3: Byte);
 type
   PPlacement = ^TPlacement;
   TPlacement = packed record
@@ -931,7 +931,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d1d05 }
-procedure Proc13_1D05(var Head: PRegionChildReference; Item: Pointer);
+procedure PrependFirstRegionChildReference(var Head: PRegionChildReference; Item: Pointer);
 var
   Node: PRegionChildReference;
 begin
@@ -945,7 +945,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d1d55 }
-procedure Proc13_1D55(var Head: PRegionChildReference; Item: Pointer);
+procedure PrependSecondRegionChildReference(var Head: PRegionChildReference; Item: Pointer);
 var
   Node: PRegionChildReference;
 begin
@@ -959,7 +959,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d1da5 }
-procedure Proc13_1DA5(var Head: PRegionChildReference; Item: Pointer);
+procedure AppendFirstRegionChildReferences(var Head: PRegionChildReference; Item: Pointer);
 var
   Current: PRegionChildReference;
 begin
@@ -975,7 +975,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d1e09 }
-procedure Proc13_1E09(var Head: PRegionChildReference; Item: Pointer);
+procedure AppendSecondRegionChildReferences(var Head: PRegionChildReference; Item: Pointer);
 var
   Current: PRegionChildReference;
 begin
@@ -991,7 +991,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d1e6d }
-procedure Proc13_1E6D(A0, A1: Byte);
+procedure RemoveFirstRegionChildAtTile(A0, A1: Byte);
 type
   PItem = ^TItem;
   TItem = packed record
@@ -1013,7 +1013,7 @@ begin
   if (A0 = Head^.X) and (A1 = Head^.Y) then
   begin
     Parent := FindRegionById(GFX.GetRegionIdAtCell(Head^.X, Head^.Y));
-    Proc13_2243(Parent^.First, Head);
+    RemoveFirstRegionChildReference(Parent^.First, Head);
     Head := Head^.Next;
     FreeMem(Current, $2C);
     Found := True;
@@ -1035,7 +1035,7 @@ begin
     if Found then
     begin
       Parent := FindRegionById(GFX.GetRegionIdAtCell(Current^.X, Current^.Y));
-      Proc13_2243(Parent^.First, Current);
+      RemoveFirstRegionChildReference(Parent^.First, Current);
       Prev^.Next := Current^.Next;
       FreeMem(Current, $2C);
       Dec(MAP.W6F1A);
@@ -1044,7 +1044,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d1fe0 }
-procedure Proc13_1FE0(A0, A1: Byte);
+procedure RemoveSecondRegionChildAtTile(A0, A1: Byte);
 type
   PItem = ^TItem;
   TItem = packed record
@@ -1066,7 +1066,7 @@ begin
   if (A0 = Head^.X) and (A1 = Head^.Y) then
   begin
     Parent := FindRegionById(GFX.GetRegionIdAtCell(Head^.X, Head^.Y));
-    Proc13_233C(Parent^.Second, Head);
+    RemoveSecondRegionChildReference(Parent^.Second, Head);
     Head := Head^.Next;
     FreeMem(Current, $1B);
     Found := True;
@@ -1088,7 +1088,7 @@ begin
     if Found then
     begin
       Parent := FindRegionById(GFX.GetRegionIdAtCell(Current^.X, Current^.Y));
-      Proc13_233C(Parent^.Second, Current);
+      RemoveSecondRegionChildReference(Parent^.Second, Current);
       Prev^.Next := Current^.Next;
       FreeMem(Current, $1B);
       Dec(MAP.W6F1C);
@@ -1097,7 +1097,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d2153 }
-procedure Proc13_2153(P: Pointer);
+procedure RemovePlacementNode(P: Pointer);
 var
   Head: PPlacementLinkView absolute MAP.W6F08;
   Current, Prev: PPlacementLinkView;
@@ -1139,7 +1139,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d2243 }
-procedure Proc13_2243(var Head: PRegionChildReference; Key: Pointer);
+procedure RemoveFirstRegionChildReference(var Head: PRegionChildReference; Key: Pointer);
 var
   Node: PRegionChildReference;
   Prev: PRegionChildReference;
@@ -1179,7 +1179,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d233c }
-procedure Proc13_233C(var Head: PRegionChildReference; Key: Pointer);
+procedure RemoveSecondRegionChildReference(var Head: PRegionChildReference; Key: Pointer);
 var
   Node: PRegionChildReference;
   Prev: PRegionChildReference;
@@ -1219,7 +1219,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d2435 }
-procedure Proc13_2435;
+procedure FreeFirstRegionChildList;
 var
   Head: PRegionChildLinkView absolute MAP.W6F10;
   Next: PRegionChildLinkView;
@@ -1234,7 +1234,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d2479 }
-procedure Proc13_2479;
+procedure FreeSecondRegionChildList;
 var
   Head: PRegionChildLinkView absolute MAP.W6F14;
   Next: PRegionChildLinkView;
@@ -1249,7 +1249,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d24bd }
-procedure Proc13_24BD;
+procedure FreePlacementList;
 var
   Head: PPlacementLinkView absolute MAP.W6F08;
   Next: PPlacementLinkView;
@@ -1264,7 +1264,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d2501 }
-procedure Proc13_2501(var Head: PRegionChildReference);
+procedure FreeFirstRegionChildReferences(var Head: PRegionChildReference);
 var
   Next: PRegionChildReference;
 begin
@@ -1277,7 +1277,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d2549 }
-procedure Proc13_2549(var Head: PRegionChildReference);
+procedure FreeSecondRegionChildReferences(var Head: PRegionChildReference);
 var
   Next: PRegionChildReference;
 begin
@@ -1310,7 +1310,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000d25fd }
-procedure Proc13_25FD;
+procedure CountRegionLandAndKind12Tiles;
 var
   Y, X: Byte;
   Code: Word;
@@ -1332,7 +1332,7 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x000d2698 }
-function Proc13_2698: Word;
+function CreateRegion: Word;
 var
   Head: PRegionState absolute MAP.W6F0C;
   I: Word;
@@ -1355,8 +1355,8 @@ begin
     F356 := 0;
     F354 := 0;
     F352 := 1;
-    Proc13_19E2(PSlot13(@First));
-    Proc13_19F5(PSlot13(@Second));
+    ResetFirstRegionChildReferences(PSlot13(@First));
+    ResetSecondRegionChildReferences(PSlot13(@Second));
     F3 := $32;
     F4 := $32;
     FF := $32;
@@ -1366,7 +1366,7 @@ begin
       F10[I] := $32;
     end;
   end;
-  Proc13_2698 := MAP.W552C;
+  CreateRegion := MAP.W552C;
 end;
 
 { ADDRESS: MAIN 0x000d27a5 }
@@ -1387,19 +1387,19 @@ begin
    Board1BA:=DATEN.AddRegionStatistics(Board1BA,SourceRegion^.Board1BA);
    Board286:=DATEN.AddRegionStatistics(Board286,SourceRegion^.Board286);
    F356:=F356+SourceRegion^.F356;F354:=F354+SourceRegion^.F354;F352:=F352+SourceRegion^.F352;
-   Proc13_1DA5(First,SourceRegion^.First);
-   Proc13_1E09(Second,SourceRegion^.Second);
+   AppendFirstRegionChildReferences(First,SourceRegion^.First);
+   AppendSecondRegionChildReferences(Second,SourceRegion^.Second);
    F3:=$32;F4:=$32;FF:=$32;
    for Index:=0 to 9 do begin F5[Index]:=$32;F10[Index]:=$32;end;
   end;
   for HalfX:=0 to 125 do for MapY:=0 to 250 do
    if MAP.TileRegionIdHalfMap^[HalfX,MapY]=SourceId then MAP.TileRegionIdHalfMap^[HalfX,MapY]:=TargetId;
-  Proc13_2A2B(SourceId);MergeRegions:=TargetRegion^.F0;
+  RemoveRegionAndCompactIds(SourceId);MergeRegions:=TargetRegion^.F0;
  end;
 end;
 
 { ADDRESS: MAIN 0x000d2a2b }
-procedure Proc13_2A2B(A0: Word);
+procedure RemoveRegionAndCompactIds(A0: Word);
 var
   Head: PRegionState absolute MAP.W6F0C;
   Node, Prev, Next, Held: PRegionState;
@@ -1441,7 +1441,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d2bba }
-procedure Proc13_2BBA;
+procedure InitializeRegionList;
 var
   Head: PRegionState absolute MAP.W6F0C;
   I, J: Integer;
@@ -1466,8 +1466,8 @@ begin
       F356 := 0;
       F354 := 0;
       F352 := 0;
-      Proc13_19E2(PSlot13(@First));
-      Proc13_19F5(PSlot13(@Second));
+      ResetFirstRegionChildReferences(PSlot13(@First));
+      ResetSecondRegionChildReferences(PSlot13(@Second));
       F3 := $32;
       F4 := $32;
       FF := $32;
@@ -1478,11 +1478,11 @@ begin
       end;
     end;
   end;
-  Proc13_25FD;
+  CountRegionLandAndKind12Tiles;
 end;
 
 { ADDRESS: MAIN 0x000d2ce9 }
-procedure Proc13_2CE9;
+procedure FreeRegionList;
 var
   Head: PRegionState absolute MAP.W6F0C;
   Next: PRegionState;
@@ -1490,8 +1490,8 @@ begin
   while Head <> nil do
   begin
     Next := Head^.Next;
-    Proc13_2501(Head^.First);
-    Proc13_2549(Head^.Second);
+    FreeFirstRegionChildReferences(Head^.First);
+    FreeSecondRegionChildReferences(Head^.Second);
     FreeMem(Head, $364);
     Head := Next;
   end;
@@ -1518,14 +1518,14 @@ begin
   while First <> nil do
   begin
     Parent := FindRegionById(GFX.GetRegionIdAtCell(First^.Row, First^.Col));
-    Proc13_1D05(Parent^.First, First);
+    PrependFirstRegionChildReference(Parent^.First, First);
     First := First^.Next;
   end;
   Second := Head2;
   while Second <> nil do
   begin
     Parent := FindRegionById(GFX.GetRegionIdAtCell(Second^.Row, Second^.Col));
-    Proc13_1D55(Parent^.Second, Second);
+    PrependSecondRegionChildReference(Parent^.Second, Second);
     Second := Second^.Next;
   end;
 end;
@@ -1540,7 +1540,7 @@ var
   Node, Current: PRegionChildLinkView;
 {$I-}
 begin
-  Proc13_2435;
+  FreeFirstRegionChildList;
   BlockRead(F, MAP.W6F1A, 2);
   if MAP.W6F1A > 0 then
   begin
@@ -1568,7 +1568,7 @@ var
   Node, Current: PRegionChildLinkView;
 {$I-}
 begin
-  Proc13_2479;
+  FreeSecondRegionChildList;
   BlockRead(F, MAP.W6F1C, 2);
   if MAP.W6F1C > 0 then
   begin
@@ -1636,7 +1636,7 @@ var
   Node: PPlacementLinkView;
 {$I-}
 begin
-  Proc13_24BD;
+  FreePlacementList;
   BlockRead(F, MAP.W6F18, 2);
   for I := 1 to MAP.W6F18 do
   begin
@@ -1678,22 +1678,22 @@ var
   Node, Current: PRegionState;
 {$I-}
 begin
-  Proc13_2CE9;
+  FreeRegionList;
   BlockRead(F, MAP.W552C, 2);
   if MAP.W552C > 0 then
   begin
     GetMem(Head, $364);
     BlockRead(F, Head^, $364);
-    Proc13_19E2(PSlot13(@Head^.First));
-    Proc13_19F5(PSlot13(@Head^.Second));
+    ResetFirstRegionChildReferences(PSlot13(@Head^.First));
+    ResetSecondRegionChildReferences(PSlot13(@Head^.Second));
   end;
   Current := Head;
   for I := 2 to MAP.W552C do
   begin
     GetMem(Node, $364);
     BlockRead(F, Node^, $364);
-    Proc13_19E2(PSlot13(@Node^.First));
-    Proc13_19F5(PSlot13(@Node^.Second));
+    ResetFirstRegionChildReferences(PSlot13(@Node^.First));
+    ResetSecondRegionChildReferences(PSlot13(@Node^.Second));
     Current^.Next := Node;
     Current := Node;
   end;

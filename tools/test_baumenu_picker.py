@@ -19,14 +19,14 @@ TIMEOUT = tomllib.loads((ROOT / "rebrew-project.toml").read_text())["compiler"][
 class BaumenuPickerTest(unittest.TestCase):
     def test_complete_picker_with_direct_byte_result(self):
         source = flat_data_references((ROOT / "src/main/BAUMENU.PAS").read_text())
-        start = source.index("procedure Proc3_39C2(", source.index("\nimplementation\n"))
+        start = source.index("procedure ScreenPointToMapCell(", source.index("\nimplementation\n"))
         body = source[start:source.index("\nend;", start) + 5]
         work = ROOT / ".scratch/baumenu-picker-test"
         work.mkdir(parents=True, exist_ok=True)
         (work / "BMATCHU.PAS").write_text(
             "unit BMATCHU;interface\nprocedure KeepPicker;\nimplementation\n"
             "uses Controls,ExtCtrls,WinProcs,WinTypes,MAP,DataVal,GFX,DARSTELL;\n{$F-}\n" + body
-            + "\n{$F+}\nprocedure KeepPicker;var P:TPoint;begin Proc3_39C2(0,0,P);end;\nend.\n")
+            + "\n{$F+}\nprocedure KeepPicker;var P:TPoint;begin ScreenPointToMapCell(0,0,P);end;\nend.\n")
         maps = (ROOT / "src/main/MAP.PAS").read_text()
         names = ("MainScreenFormPtr", "ViewportOriginX", "ViewportOriginY", "ViewportParityBias", "G6696", "G6692", "G669E", "G669A",
                  "TerrainSlopeKindMap", "G667E", "G668A", "G668E", "W5FCE", "Pad54DC")

@@ -12,9 +12,9 @@ interface
 uses DATMENU, WinTypes, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN,
   SEG24;
 
-procedure Proc8_3D02(P: PBitmapForm8);
-procedure Proc8_3DB1(P: PBlk8);
-procedure Proc8_3DC7(X, Y: Integer; Kind: ShortInt; var P: TBitmapForm8);
+procedure InitializeContextHintWindow(P: PBitmapForm8);
+procedure ReleaseContextHintBitmap(P: PBlk8);
+procedure ShowContextHint(X, Y: Integer; Kind: ShortInt; var P: TBitmapForm8);
 procedure CollapseControlHeight(const Control:TControl);
 
 
@@ -31,7 +31,7 @@ implementation
 uses WinProcs, Dialogs, BACKGROU, SCHIRM, ENDE, GFX, MONITOR, ANIM, SOUND, MAP;
 
 { ADDRESS: MAIN 0x00083d02 }
-procedure Proc8_3D02(P: PBitmapForm8);
+procedure InitializeContextHintWindow(P: PBitmapForm8);
 begin
  P^.Bitmap:=TBitmap.Create;
  P^.Bitmap.LoadFromFile(PString8(@MAP.G4F98)^ + 'Help.bmp');
@@ -47,13 +47,13 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00083db1 }
-procedure Proc8_3DB1(P: PBlk8);
+procedure ReleaseContextHintBitmap(P: PBlk8);
 begin
   TObject(P^.F180).Free;
 end;
 
 { ADDRESS: MAIN 0x00083dc7 }
-procedure Proc8_3DC7(X,Y:Integer;Kind:ShortInt;var P:TBitmapForm8);
+procedure ShowContextHint(X,Y:Integer;Kind:ShortInt;var P:TBitmapForm8);
 begin
  if (TForm(@P).Height=0) or (P.Flag<>Kind) then begin
  P.Flag:=Kind;

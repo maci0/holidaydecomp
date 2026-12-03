@@ -21,17 +21,17 @@ COMPILER_TIMEOUT = tomllib.loads((ROOT / "rebrew-project.toml").read_text())["co
 class BaumenuHitTest(unittest.TestCase):
     def test_complete_hit_gate_and_table_extent(self):
         source = flat_data_references((ROOT / "src/main/BAUMENU.PAS").read_text())
-        start = source.index("function Proc3_015F(")
+        start = source.index("function HitTestBuildMenuControl(")
         types = source[source.index("\ntype\n") + 1:start]
-        start = source.index("function Proc3_015F(", source.index("\nimplementation\n"))
+        start = source.index("function HitTestBuildMenuControl(", source.index("\nimplementation\n"))
         body = source[start:source.index("\nend;", start) + 5]
-        start = source.index("procedure Proc3_399A;", source.index("\nimplementation\n"))
+        start = source.index("procedure ClearMouseHistoryHold;", source.index("\nimplementation\n"))
         reset = source[start:source.index("\nend;", start) + 5]
         start = source.index("procedure ResetMidiPlaylist;", source.index("\nimplementation\n"))
         state_reset = source[start:source.index("\nend;", start) + 5]
-        start = source.index("procedure Proc3_237F", source.index("\nimplementation\n"))
+        start = source.index("procedure SelectBuildChoiceAtListY", source.index("\nimplementation\n"))
         selection = source[start:source.index("\nend;", start) + 5]
-        start = source.index("procedure Proc3_3203", source.index("\nimplementation\n"))
+        start = source.index("procedure ReleaseBuildMenuTables", source.index("\nimplementation\n"))
         release = source[start:source.index("\nend;", start) + 5]
         start = source.index("procedure SetMidiOutputVolume", source.index("\nimplementation\n"))
         volume = source[start:source.index("\nend;", start) + 5]
@@ -43,18 +43,18 @@ class BaumenuHitTest(unittest.TestCase):
             click_methods.append(source[start:source.index("\nend;", start) + 5])
         start = source.index("procedure TBaumenue.FormDestroy", source.index("\nimplementation\n"))
         destroy = source[start:source.index("\nend;", start) + 5]
-        start = source.index("procedure Proc3_1468", source.index("\nimplementation\n"))
+        start = source.index("procedure FillBuildMenuRect", source.index("\nimplementation\n"))
         rectangle = source[start:source.index("\nend;", start) + 5]
-        rectangle_decl = next(line for line in source.splitlines() if line.startswith("procedure Proc3_1468("))
+        rectangle_decl = next(line for line in source.splitlines() if line.startswith("procedure FillBuildMenuRect("))
         mode_rect_bodies = []
         mode_rect_decls = []
-        for name in ("Proc3_11CE", "Proc3_10A9", "Proc3_1B5E", "Proc3_2A17", "Proc3_2B01", "Proc3_2FA2", "Proc3_1502", "Proc3_1917", "Proc3_1D7D", "Proc3_1374", "Proc3_1E6D", "Proc3_2171", "Proc3_2278", "Proc3_1F61", "Proc3_2069", "Proc3_1D12", "Proc3_1CFF", "Proc3_2265", "Proc3_236C", "Proc3_1A43"):
+        for name in ("RestoreBuildMenuControlBitmap", "DrawBuildingPreviewBackground", "DrawBuildMenuModeLabels", "RefreshBuildMenuForActiveTool", "ShowBuildMenuForActiveTool", "InitializeBuildMenu", "DrawBuildMenuControlText", "DrawBuildChoiceRow", "DrawPressedBuildMenuCloseButton", "RestoreBuildRotationButton", "DrawPressedBuildRotationButton", "DrawPressedBuildScrollUpButton", "DrawPressedBuildScrollDownButton", "DrawPressedBuildMenuKeepToolButton", "DrawPressedBuildMenuCancelButton", "ReleaseBuildRotationButton", "RestoreBuildMenuCloseButton", "RestoreBuildScrollUpButton", "RestoreBuildScrollDownButton", "DrawBuildMenuChoiceList"):
             mode_rect_decls.append(next(line for line in source.splitlines() if line.startswith("procedure " + name + "(")))
             start = source.index("procedure " + name, source.index("\nimplementation\n"))
             mode_rect_bodies.append(source[start:source.index("\nend;", start) + 5])
         file_bodies = []
         file_decls = []
-        for name in ("Proc3_3DD6", "Proc3_3E46", "Proc3_3350", "Proc3_34A0"):
+        for name in ("WriteCursorState", "ReadCursorState", "WriteBuildMenuState", "ReadBuildMenuState"):
             file_decls.append(next(line for line in source.splitlines() if line.startswith("procedure " + name + "(")))
             start = source.index("procedure " + name, source.index("\nimplementation\n"))
             file_bodies.append(source[start:source.index("\nend;", start) + 5])
@@ -63,20 +63,20 @@ class BaumenuHitTest(unittest.TestCase):
             start = source.index("procedure " + name + ";", source.index("\nimplementation\n"))
             music_bodies.append(source[start:source.index("\nend;", start) + 5])
         text_forwards = []
-        for name in ("Proc3_1D23", "Proc3_1D50"):
+        for name in ("RestoreBuildMenuKeepToolButton", "RestoreBuildMenuCancelButton"):
             start = source.index("procedure " + name, source.index("\nimplementation\n"))
             text_forwards.append(source[start:source.index("\nend;", start) + 5])
         helpers = [next(line for line in source.splitlines() if line.startswith("procedure " + name + "("))
-                   for name in ("Proc3_080F",)]
-        start = source.index("procedure Proc3_15E1", source.index("\nimplementation\n"))
+                   for name in ("LoadBuildMenuCaptionsAndBounds",)]
+        start = source.index("procedure DrawBuildMenuButtonLabel", source.index("\nimplementation\n"))
         text_draw = source[start:source.index("\nend;", start) + 5]
-        start = source.index("procedure Proc3_29F7", source.index("\nimplementation\n"))
+        start = source.index("procedure RefreshSelectedBuildingPreview", source.index("\nimplementation\n"))
         refresh = source[start:source.index("\nend;", start) + 5]
         cursors = []
-        for name in ("Proc3_3D8D", "Proc3_3DAD"):
+        for name in ("ReadCursorMapCell", "ReadCursorMapCellAbovePointer"):
             start = source.index("procedure " + name, source.index("\nimplementation\n"))
             cursors.append(source[start:source.index("\nend;", start) + 5])
-        near_decl = next(line for line in source.splitlines() if line.startswith("procedure Proc3_39C2("))
+        near_decl = next(line for line in source.splitlines() if line.startswith("procedure ScreenPointToMapCell("))
         start = source.index("  TBaumenue = class(TForm)")
         # Cut before the first visibility section; the probe re-adds the members it needs.
         form = source[start:start + re.search(r"\n  (?:public|private)\n", source[start:]).start()]
@@ -97,7 +97,7 @@ class BaumenuHitTest(unittest.TestCase):
         work.mkdir(parents=True, exist_ok=True)
         (work / "BMATCHU.PAS").write_text(
             "unit BMATCHU;\n{$F+}\ninterface\nuses Forms,Graphics,ExtCtrls,Classes,Controls;\n" + types + form + body.splitlines()[0]
-            + "\nprocedure Proc3_399A;\nprocedure ResetMidiPlaylist;\nprocedure StopMusicPlayback;\nprocedure CloseMidiPlayer;\n" + refresh.splitlines()[0]
+            + "\nprocedure ClearMouseHistoryHold;\nprocedure ResetMidiPlaylist;\nprocedure StopMusicPlayback;\nprocedure CloseMidiPlayer;\n" + refresh.splitlines()[0]
             + "\n" + selection.splitlines()[0]
             + "\n" + release.splitlines()[0]
             + "\n" + volume.splitlines()[0] + "\n" + rectangle_decl + "\n" + "\n".join(mode_rect_decls)
@@ -105,10 +105,10 @@ class BaumenuHitTest(unittest.TestCase):
             + "\n" + "\n".join(body.splitlines()[0] for body in text_forwards) + "\n" + "\n".join(helpers)
             + "\n" + text_draw.splitlines()[0]
             + "\n" + "\n".join(cursor.splitlines()[0] for cursor in cursors)
-            + "\nprocedure Proc3_16C8(var A0);\nprocedure InspectLayout(var A,B,C);\nprocedure InspectBitmapStorage(var A,B,C,D,E,F);\nprocedure InspectBank(var A,B);\nprocedure InspectControl(var A,B,C,D,E,F,G);\nprocedure InspectForms(var A,B,C,D);\nprocedure InspectListOwners(var A,B,C,D,E,F,G,H,I,J);\n"
+            + "\nprocedure DrawSelectedBuildingDetails(var A0);\nprocedure InspectLayout(var A,B,C);\nprocedure InspectBitmapStorage(var A,B,C,D,E,F);\nprocedure InspectBank(var A,B);\nprocedure InspectControl(var A,B,C,D,E,F,G);\nprocedure InspectForms(var A,B,C,D);\nprocedure InspectListOwners(var A,B,C,D,E,F,G,H,I,J);\n"
             + "var ProbeObj:TBuildHit3;ProbeForm:TBaumenue;\n"
             + "implementation\nuses GFX,MAP,DataVal,WinProcs,WinTypes,BACKGROU,MMSystem,SOUND,DATEN;\n"
-            + "procedure Proc3_16C8(var A0);begin end;\n"
+            + "procedure DrawSelectedBuildingDetails(var A0);begin end;\n"
             + "procedure InspectLayout(var A,B,C);begin end;\n"
             + "procedure InspectBitmapStorage(var A,B,C,D,E,F);begin end;\n"
             + "procedure InspectBank(var A,B);begin end;\nprocedure InspectControl(var A,B,C,D,E,F,G);begin end;\nprocedure InspectForms(var A,B,C,D);begin end;\nprocedure InspectListOwners(var A,B,C,D,E,F,G,H,I,J);begin end;\n"
@@ -164,20 +164,20 @@ class BaumenuHitTest(unittest.TestCase):
                            "InspectListOwners(DataVal.Data1400,DataVal.Data1400[$CA],DataVal.Data1400[$CC],\nMAP.BuildingShortNamesPtr,MAP.Pad734E,MAP.Pad734E[4],MAP.W5FBE,MAP.ActiveMapToolMode,\nMAP.BuildMenuFormPtr,MAP.MainScreenFormPtr);\n"
                            "InspectBank(MAP.G7372,MAP.Pad6058);\nInspectForms(MAP.BuildMenuFormPtr,MAP.MainScreenFormPtr,MAP.P6046,MAP.P6042);\nInspectControl(MAP.W5FBE,MAP.B5FBE,MAP.ActiveMapToolMode,MAP.B6054,MAP.B6055,MAP.W54FC,MAP.W54FE);\n"
                            "GetMem(P,SizeOf(THitTable3));\nProbeObj.F1FA:=P;\nProbeObj.F1EC:=2;\n"
-                           "Proc3_015F(0,0,1,ProbeObj);\nFreeMem(P,SizeOf(THitTable3));\n"
-                           "GetMem(P,SizeOf(TBuildStrings3));\nProbeObj.F1F1:=P;\nProc3_1D23(ProbeObj);\n"
-                           "Proc3_1D50(ProbeObj);\n"
+                           "HitTestBuildMenuControl(0,0,1,ProbeObj);\nFreeMem(P,SizeOf(THitTable3));\n"
+                           "GetMem(P,SizeOf(TBuildStrings3));\nProbeObj.F1F1:=P;\nRestoreBuildMenuKeepToolButton(ProbeObj);\n"
+                           "RestoreBuildMenuCancelButton(ProbeObj);\n"
                            "FreeMem(P,SizeOf(TBuildStrings3));\n"
                            "GetMem(P,SizeOf(TModeWords3));\nProbeObj.F1ED:=P;\nProbeObj.F1AC:=9;\n"
-                           "Proc3_237F(0,ProbeObj);\nFreeMem(P,SizeOf(TModeWords3));\n"
-                           "Proc3_1468(0,0,1,1,ProbeObj);\n"
-                           "Proc3_1CFF(@ProbeObj);Proc3_2265(ProbeObj);Proc3_236C(ProbeObj);\n"
-                           "Proc3_1502(1,0,9,'x',ProbeObj);\nProc3_1917(0,1,'x',ProbeObj);\nProc3_1D7D(ProbeObj);\nProc3_1D12(@ProbeObj);\nProc3_1E6D(ProbeObj);\nProc3_2171(ProbeObj);\nProc3_2278(ProbeObj);\nProc3_1F61(ProbeObj);\nProc3_2069(ProbeObj);\nProc3_10A9(ProbeObj);\nProc3_1B5E(ProbeObj);\nProc3_2A17(ProbeObj);\nProc3_2B01(ProbeObj);\nProc3_2FA2(ProbeObj);\n"
+                           "SelectBuildChoiceAtListY(0,ProbeObj);\nFreeMem(P,SizeOf(TModeWords3));\n"
+                           "FillBuildMenuRect(0,0,1,1,ProbeObj);\n"
+                           "RestoreBuildMenuCloseButton(@ProbeObj);RestoreBuildScrollUpButton(ProbeObj);RestoreBuildScrollDownButton(ProbeObj);\n"
+                           "DrawBuildMenuControlText(1,0,9,'x',ProbeObj);\nDrawBuildChoiceRow(0,1,'x',ProbeObj);\nDrawPressedBuildMenuCloseButton(ProbeObj);\nReleaseBuildRotationButton(@ProbeObj);\nDrawPressedBuildRotationButton(ProbeObj);\nDrawPressedBuildScrollUpButton(ProbeObj);\nDrawPressedBuildScrollDownButton(ProbeObj);\nDrawPressedBuildMenuKeepToolButton(ProbeObj);\nDrawPressedBuildMenuCancelButton(ProbeObj);\nDrawBuildingPreviewBackground(ProbeObj);\nDrawBuildMenuModeLabels(ProbeObj);\nRefreshBuildMenuForActiveTool(ProbeObj);\nShowBuildMenuForActiveTool(ProbeObj);\nInitializeBuildMenu(ProbeObj);\n"
                            "GetMem(P,SizeOf(TModeBytes3));\nProbeObj.F180:=P;\nFreeMem(P,SizeOf(TModeBytes3));\n"
-                           "Proc3_399A;\nProc3_29F7(ProbeObj);\nProc3_3D8D(ProbeObj);\n"
-                           "Proc3_3DAD(ProbeObj);\nResetMidiPlaylist;\nStopMusicPlayback;\nCloseMidiPlayer;\n"
-                           "Proc3_3DD6(F);\nProc3_3E46(F);\nProc3_3350(F,ProbeObj);\nProc3_34A0(F,ProbeObj);\nProbeForm.BaumenuebildMouseMove(nil,[],0,0);\nProbeForm.BaumenuebildMouseDown(nil,mbLeft,[],0,0);\n"
-                           "ProbeForm.BaumenuebildMouseUp(nil,mbLeft,[],0,0);\nProc3_3203(ProbeObj);\nProbeForm.FormDestroy(nil);\nSetMidiOutputVolume(50);\nend.\n")
+                           "ClearMouseHistoryHold;\nRefreshSelectedBuildingPreview(ProbeObj);\nReadCursorMapCell(ProbeObj);\n"
+                           "ReadCursorMapCellAbovePointer(ProbeObj);\nResetMidiPlaylist;\nStopMusicPlayback;\nCloseMidiPlayer;\n"
+                           "WriteCursorState(F);\nReadCursorState(F);\nWriteBuildMenuState(F,ProbeObj);\nReadBuildMenuState(F,ProbeObj);\nProbeForm.BaumenuebildMouseMove(nil,[],0,0);\nProbeForm.BaumenuebildMouseDown(nil,mbLeft,[],0,0);\n"
+                           "ProbeForm.BaumenuebildMouseUp(nil,mbLeft,[],0,0);\nReleaseBuildMenuTables(ProbeObj);\nProbeForm.FormDestroy(nil);\nSetMidiOutputVolume(50);\nend.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=COMPILER_TIMEOUT, extra_args=("-$S-",))
         image, original = decompile.Image(result.exe_path), decompile.Image(ORIGINAL)
         segment = image.segments[0]

@@ -19,20 +19,20 @@ COMPILER_TIMEOUT = tomllib.loads((ROOT / "rebrew-project.toml").read_text())["co
 class OverviewInterpolationTest(unittest.TestCase):
     def test_complete_vertical_scroll_bodies(self):
         source = (ROOT / "src/main/UEMAP2.PAS").read_text()
-        cases = (("Proc23_02E9", 0x02E9, 164), ("Proc23_1E96", 0x1E96, 188), ("Proc23_1F52", 0x1F52, 188),
-                 ("Proc23_26A8", 0x26A8, 221),
-                 ("Proc23_25CB", 0x25CB, 221),
+        cases = (("HitTestOverviewControl", 0x02E9, 164), ("GetOverviewVerticalThumbY", 0x1E96, 188), ("OverviewVerticalThumbYToScrollValue", 0x1F52, 188),
+                 ("OverviewHorizontalThumbXToScrollValue", 0x26A8, 221),
+                 ("GetOverviewHorizontalThumbX", 0x25CB, 221),
                  ("TUebersichtsmap2.NSScrollbildMouseMove", 0x2421, 128),
                  ("TUebersichtsmap2.UmschaltbildMouseDown", 0x1C74, 173),
                  ("TUebersichtsmap2.UmschaltbildMouseUp", 0x1D21, 260),
                  ("TUebersichtsmap2.UeberschriftbildMouseMove", 0x3C9B, 144),
                  ("TUebersichtsmap2.MenubildMouseMove", 0x2E01, 152),
-                 ("Proc23_2869", 0x2869, 114), ("Proc23_3EEE", 0x3EEE, 145),
-                 ("Proc23_31F8", 0x31F8, 363), ("Proc23_346A", 0x346A, 233),
-                 ("Proc23_303E", 0x303E, 442), ("Proc23_3363", 0x3363, 263), ("Proc23_4B29", 0x4B29, 304), ("Proc23_3F7F", 0x3F7F, 44),
-                 ("Proc23_1A6E", 0x1A6E, 518), ("Proc23_257F", 0x257F, 41), ("Proc23_1E4A", 0x1E4A, 41), ("Proc23_1E25", 0x1E25, 37),
-                 ("TUebersichtsmap2.NSScrollBildMouseUp", 0x24A1, 222), ("Proc23_3553", 0x3553, 674), ("TUebersichtsmap2.MenubildMouseUp", 0x2E99, 411), ("TUebersichtsmap2.UeberschriftbildMouseDown", 0x3AC3, 472),
-                 ("Proc23_200E", 0x200E, 151), ("Proc23_20A5", 0x20A5, 77), ("Proc23_20F2", 0x20F2, 114),
+                 ("StepOverviewHorizontalScroll", 0x2869, 114), ("DrawOverviewCloseCaption", 0x3EEE, 145),
+                 ("RestoreOverviewControlBitmap", 0x31F8, 363), ("CopyOverviewImageBackground", 0x346A, 233),
+                 ("SelectOverviewLayer", 0x303E, 442), ("SetOverviewImageBounds", 0x3363, 263), ("ReleaseOverviewWindowAssets", 0x4B29, 304), ("CloseOverviewWindow", 0x3F7F, 44),
+                 ("PanOverviewMap", 0x1A6E, 518), ("InitializeOverviewHorizontalScroll", 0x257F, 41), ("InitializeOverviewVerticalScroll", 0x1E4A, 41), ("SyncOverviewScrollThumbs", 0x1E25, 37),
+                 ("TUebersichtsmap2.NSScrollBildMouseUp", 0x24A1, 222), ("LayoutOverviewControls", 0x3553, 674), ("TUebersichtsmap2.MenubildMouseUp", 0x2E99, 411), ("TUebersichtsmap2.UeberschriftbildMouseDown", 0x3AC3, 472),
+                 ("DrawOverviewVerticalThumb", 0x200E, 151), ("EraseOverviewVerticalThumb", 0x20A5, 77), ("StepOverviewVerticalScroll", 0x20F2, 114),
                  ("TUebersichtsmap2.NSScrollBildMouseDown", 0x222B, 502))
         bodies = []
         for name, _, _ in cases:
@@ -42,7 +42,7 @@ class OverviewInterpolationTest(unittest.TestCase):
         start = source.index("procedure TUebersichtsmap2.FormKeyDown", source.index("\nimplementation\n"))
         parent_end = source.index("\nend;", source.index("\n{$F+}", start)) + 5
         bodies.append(source[start:parent_end])
-        cases += (("Proc23_4C59", 0x4C59, 60), ("TUebersichtsmap2.FormKeyDown", 0x4C95, 415))
+        cases += (("PanOverviewFromKeyboard", 0x4C59, 60), ("TUebersichtsmap2.FormKeyDown", 0x4C95, 415))
         records = []
         for name in ("TOverState23", "TOver23"):
             start = source.index("  " + name + " = packed record")
@@ -54,9 +54,9 @@ class OverviewInterpolationTest(unittest.TestCase):
         grid = [next(line for line in source.splitlines() if line.startswith("  " + name + " ="))
                 for name in ("TCell8", "TGrid8", "PGrid8", "TTab8", "PTab8", "PPtr23")]
         free_decls = [next(line for line in source.splitlines() if line.startswith("procedure " + name + "("))
-                      for name in ("Proc23_2869", "Proc23_3EEE", "Proc23_31F8", "Proc23_1A6E", "Proc23_1E25", "Proc23_303E", "Proc23_3F7F", "Proc23_3363", "Proc23_4B29", "Proc23_346A", "Proc23_257F", "Proc23_1E4A", "Proc23_3553", "Proc23_200E", "Proc23_20A5", "Proc23_20F2")]
+                      for name in ("StepOverviewHorizontalScroll", "DrawOverviewCloseCaption", "RestoreOverviewControlBitmap", "PanOverviewMap", "SyncOverviewScrollThumbs", "SelectOverviewLayer", "CloseOverviewWindow", "SetOverviewImageBounds", "ReleaseOverviewWindowAssets", "CopyOverviewImageBackground", "InitializeOverviewHorizontalScroll", "InitializeOverviewVerticalScroll", "LayoutOverviewControls", "DrawOverviewVerticalThumb", "EraseOverviewVerticalThumb", "StepOverviewVerticalScroll")]
         helper_decls = [next(line for line in source.splitlines() if line.startswith("procedure " + name + "("))
-                        for name in ("Proc23_281C", "Proc23_2785", "Proc23_21FA", "Proc23_171B", "Proc23_1E73", "Proc23_25A8", "Proc23_1A49", "Proc23_2971", "Proc23_21C7")]
+                        for name in ("EraseOverviewHorizontalThumb", "DrawOverviewHorizontalThumb", "StopOverviewVerticalScroll", "DrawOverviewExposedPixels", "SetOverviewVerticalThumb", "SetOverviewHorizontalThumb", "RedrawWholeOverview", "StopOverviewHorizontalScroll", "StartOverviewVerticalScroll")]
         work = ROOT / ".scratch/overview-interpolation-test"
         work.mkdir(parents=True, exist_ok=True)
         (work / "BMATCHU.PAS").write_text(
@@ -99,11 +99,11 @@ class OverviewInterpolationTest(unittest.TestCase):
             (work / (unit + ".PAS")).write_text("unit " + unit + ";interface\nuses Classes,Controls;\n"
                                                  + declaration + "\nimplementation\n" + declaration + "begin end;\nend.\n")
         program = work / "PROBE.DPR"
-        program.write_text("program PROBE; uses BMATCHU,Controls,MAP; var Key:Word; begin\nProc23_1E96(ProbeObj);\n"
-                           "Proc23_1F52(0,ProbeObj);\nProbeForm.NSScrollbildMouseMove(nil,[],0,0);\n"
-                           "ProbeForm.UeberschriftbildMouseMove(nil,[],0,0);\nProc23_26A8(0,ProbeObj);\n"
-                           "Proc23_25CB(ProbeObj);\nProbeForm.MenubildMouseMove(nil,[],0,0);\n"
-                           "Proc23_3EEE(ProbeObj);\nProbeForm.NSScrollBildMouseUp(nil,mbLeft,[],0,0);\nProbeForm.FormKeyDown(nil,Key,[]);\nProbeForm.UmschaltbildMouseDown(nil,mbLeft,[],0,0);\nProbeForm.UmschaltbildMouseUp(nil,mbLeft,[],0,0);\nProc23_303E(16,ProbeObj);\nProc23_3363(nil,0,ProbeObj);\nProc23_4B29(ProbeObj);\nProc23_346A(ProbeObj.F180,0,ProbeObj.F1D2,ProbeObj);\nProc23_257F(-4,123,7,ProbeObj);\nProc23_3553(ProbeObj);\nif Proc23_02E9(0,0,1,ProbeObj)<>0 then ProbeObj.F19A:=1;\nProbeForm.MenubildMouseUp(nil,mbLeft,[],0,0);\nProbeForm.UeberschriftbildMouseDown(nil,mbLeft,[],0,0);\nProbeForm.NSScrollBildMouseDown(nil,mbLeft,[],0,0);\nInspectOwners(MAP.TileAnchorA,MAP.ShutdownObjects[1],MAP.OverviewMapFormPtr,\nMAP.W54FC,MAP.Pad5FE4,MAP.Pad5FE4[$3E],MAP.Pad5FE4[$42]);\nend.\n")
+        program.write_text("program PROBE; uses BMATCHU,Controls,MAP; var Key:Word; begin\nGetOverviewVerticalThumbY(ProbeObj);\n"
+                           "OverviewVerticalThumbYToScrollValue(0,ProbeObj);\nProbeForm.NSScrollbildMouseMove(nil,[],0,0);\n"
+                           "ProbeForm.UeberschriftbildMouseMove(nil,[],0,0);\nOverviewHorizontalThumbXToScrollValue(0,ProbeObj);\n"
+                           "GetOverviewHorizontalThumbX(ProbeObj);\nProbeForm.MenubildMouseMove(nil,[],0,0);\n"
+                           "DrawOverviewCloseCaption(ProbeObj);\nProbeForm.NSScrollBildMouseUp(nil,mbLeft,[],0,0);\nProbeForm.FormKeyDown(nil,Key,[]);\nProbeForm.UmschaltbildMouseDown(nil,mbLeft,[],0,0);\nProbeForm.UmschaltbildMouseUp(nil,mbLeft,[],0,0);\nSelectOverviewLayer(16,ProbeObj);\nSetOverviewImageBounds(nil,0,ProbeObj);\nReleaseOverviewWindowAssets(ProbeObj);\nCopyOverviewImageBackground(ProbeObj.F180,0,ProbeObj.F1D2,ProbeObj);\nInitializeOverviewHorizontalScroll(-4,123,7,ProbeObj);\nLayoutOverviewControls(ProbeObj);\nif HitTestOverviewControl(0,0,1,ProbeObj)<>0 then ProbeObj.F19A:=1;\nProbeForm.MenubildMouseUp(nil,mbLeft,[],0,0);\nProbeForm.UeberschriftbildMouseDown(nil,mbLeft,[],0,0);\nProbeForm.NSScrollBildMouseDown(nil,mbLeft,[],0,0);\nInspectOwners(MAP.TileAnchorA,MAP.ShutdownObjects[1],MAP.OverviewMapFormPtr,\nMAP.W54FC,MAP.Pad5FE4,MAP.Pad5FE4[$3E],MAP.Pad5FE4[$42]);\nend.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=COMPILER_TIMEOUT, extra_args=("-$S-",))
         image = decompile.Image(result.exe_path)
         built = image.segments[0]

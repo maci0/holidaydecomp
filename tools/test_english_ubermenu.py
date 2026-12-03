@@ -139,12 +139,12 @@ class EnglishUbermenuTest(unittest.TestCase):
         providers = {(18, 0x2D9): "UBERMENU.DrawMenuRows", (18, 0xE92): "UBERMENU.HideMenu",
                      (26, 0xFE3): "SEG24.HandleSliderMouseDown", (26, 0x13B0): "SEG24.HandleSliderMouseMove",
                      (26, 0x15F7): "SEG24.HandleSliderMouseUp", (7, 0x2081): "GFX.MaxInt32",
-                     (7, 0x20BB): "GFX.MinInt32", (1, 0x3BD6): "DUMMY.Proc0_3E0D"}
+                     (7, 0x20BB): "GFX.MinInt32", (1, 0x3BD6): "DUMMY.ReadBoundedTerrainBaseKind"}
         sdk.update({identity: unique(name) for identity, name in providers.items()})
         native_imports, actual_imports = _far_ordinal_import_sites(native), _far_ordinal_import_sites(image)
         cases = (("Tumenuform.BildMouseDown", 0x1C3B, 558), ("Tumenuform.BildMouseMove", 0x1E69, 196),
                  ("Tumenuform.BildMouseUp", 0x1F2D, 275), ("Tumenuform.FormKeyDown", 0x2040, 714),
-                 ("Proc16_22BE", 0x2316, 76))
+                 ("GetConstructionBankOffset", 0x2316, 76))
         published_native = dict(decompile.published_methods(native.segments[17], "Tumenuform"))
         menu_owner, _, _ = source_method(cases[0][0])
         published_actual = dict(decompile.published_methods(image.segments[menu_owner - 1], "Tumenuform"))
@@ -152,7 +152,7 @@ class EnglishUbermenuTest(unittest.TestCase):
         self.assertEqual(set(published_native), {"BildMouseDown", "BildMouseMove", "BildMouseUp", "FormKeyDown"})
         native_tables, actual_tables = decompile.jump_tables(native), decompile.jump_tables(image)
         tables, table_bytes = {}, 0
-        for name, native_start, count in (("Proc16_22BE", 0x2316, 6), ("Proc16_232A", 0x2382, 16)):
+        for name, native_start, count in (("GetConstructionBankOffset", 0x2316, 6), ("SelectConnectedConstructionTile", 0x2382, 16)):
             seg, entry, function = source_method(name)
             nr = [r for r in native_tables if r["segment"] == 17 and r["procedure"] == native_start]
             ar = [r for r in actual_tables if r["segment"] == seg - 1 and r["procedure"] == entry]

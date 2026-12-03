@@ -413,7 +413,7 @@ begin
      end;
     end
     else if WindowIndex=9 then
-     if Visible then MONITOR.Proc9_077A;
+     if Visible then MONITOR.CloseNewsMonitor;
    {$I-} BlockRead(StateFile,SavedFlag,1); {$I+}
    if(WindowIndex<>11)and(WindowIndex<>10)then Enabled:=Boolean(SavedFlag);
    end;
@@ -1260,17 +1260,17 @@ type
  PImage2=^TImage2;
 begin
   ANIM.ClearInitialActorSlotKinds;
-  UEMAP2.Proc23_1485(UEMAP2.POver23(MAP.OverviewMapFormPtr)^);
+  UEMAP2.EraseOverviewViewportOutline(UEMAP2.POver23(MAP.OverviewMapFormPtr)^);
   D007C := ShortInt(Orientation);
-  SCHIRM.Proc4_074D(PMapState2(MAP.MainScreenFormPtr)^);
+  SCHIRM.SetScrollCoordinatesFromViewportOrigin(PMapState2(MAP.MainScreenFormPtr)^);
   D133E := 1;
-  SCHIRM.Proc4_05A7(PMapState2(MAP.MainScreenFormPtr)^);
+  SCHIRM.RefreshMainMapScrollbars(PMapState2(MAP.MainScreenFormPtr)^);
   SCHIRM.RedrawMainMap(@PMapState2(MAP.MainScreenFormPtr)^);
   ANIM.RenderAnimationFrame;
-  UEMAP2.Proc23_1349(UEMAP2.POver23(MAP.OverviewMapFormPtr)^);
+  UEMAP2.DrawOverviewViewportOutline(UEMAP2.POver23(MAP.OverviewMapFormPtr)^);
   PImage2(MAP.OverviewMapFormPtr)^.Image.Refresh;
   if PState2(MAP.BuildMenuFormPtr)^.B1FE <> 0 then
-    BAUMENU.Proc3_29F7(MAP.BuildMenuFormPtr^);
+    BAUMENU.RefreshSelectedBuildingPreview(MAP.BuildMenuFormPtr^);
 end;
 
 { ADDRESS: ENGLISH 0x00023582 }
@@ -1290,7 +1290,7 @@ var I:ShortInt;RequiredMediaPresent:Boolean;MessageText:string;
 var I:ShortInt;
 {$ENDIF}
 begin
- MONITOR.Proc9_2BAE(PPath2(@MAP.TileAnchorA[$2C])^+'Last.map');
+ MONITOR.SaveGameToFile(PPath2(@MAP.TileAnchorA[$2C])^+'Last.map');
  for I:=0 to 16 do
   if(I<>11)and(I<>10)then PControlTable2(@MAP.Pad645A[$12])^[I].Hide;
  GFX.ReleaseGameSession;
@@ -1310,7 +1310,7 @@ begin
   end;
  until RequiredMediaPresent;
 {$ENDIF}
- MONITOR.Proc9_2A05;
+ MONITOR.InitializeSessionOptions;
  GFX.InitializeGameResources;
  BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.FileName:=PPath2(@MAP.Pad4E8C[$7A])^+'holiday.mid';
  BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Open;
@@ -1358,16 +1358,16 @@ begin
  if D005A[1]=0 then
   BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Close
  else BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Open;
- UEMAP2.Proc23_3FAB(UEMAP2.POver23(MAP.OverviewMapFormPtr)^);
+ UEMAP2.ResetOverviewToLargeLayout(UEMAP2.POver23(MAP.OverviewMapFormPtr)^);
  if PBuild2(MAP.BuildMenuFormPtr)^.Active<>0 then
-  BAUMENU.Proc3_2A17(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
+  BAUMENU.RefreshBuildMenuForActiveTool(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
  if TControl(MAP.CompassFormPtr).Height>0 then
   KOMPASS.RefreshCompassModeSelection(INFOBOXU.TCompassStateView(MAP.CompassFormPtr^));
  if PMoney2(MAP.FinanceMenuFormPtr)^.Flag<>D0072 then
   SEG24.ToggleBitmapSelection(PMoney2(MAP.FinanceMenuFormPtr)^.DC,PMoney2(MAP.FinanceMenuFormPtr)^.ToggleObj);
  GELDMENU.RefreshFinanceSelection(PMoneyState2(MAP.FinanceMenuFormPtr)^);
- SCHIRM.Proc4_074D(PMainState2(MAP.MainScreenFormPtr)^);
- SCHIRM.Proc4_05A7(PMainState2(MAP.MainScreenFormPtr)^);
+ SCHIRM.SetScrollCoordinatesFromViewportOrigin(PMainState2(MAP.MainScreenFormPtr)^);
+ SCHIRM.RefreshMainMapScrollbars(PMainState2(MAP.MainScreenFormPtr)^);
  SCHIRM.RedrawMainMap(@PMain2(MAP.MainScreenFormPtr)^);
  SEG15.AdjustActorBalance(0,1);
  GFX.DrawRightInfoText(GFX.FormatCalendarDate(GFX.PCalendarTextView(MAP.GameCalendar)^));
@@ -1414,16 +1414,16 @@ BAUMENU.SetMidiOutputVolume
   BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Stop;
   BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Close;
  end;
- UEMAP2.Proc23_3FAB(UEMAP2.POver23(MAP.OverviewMapFormPtr)^);
+ UEMAP2.ResetOverviewToLargeLayout(UEMAP2.POver23(MAP.OverviewMapFormPtr)^);
  if PBuild2(MAP.BuildMenuFormPtr)^.Active<>0 then
-  BAUMENU.Proc3_2A17(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
+  BAUMENU.RefreshBuildMenuForActiveTool(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
  if TControl(MAP.CompassFormPtr).Height>0 then
   KOMPASS.RefreshCompassModeSelection(INFOBOXU.TCompassStateView(MAP.CompassFormPtr^));
  if PMoney2(MAP.FinanceMenuFormPtr)^.Flag<>D0072 then
   SEG24.ToggleBitmapSelection(PMoney2(MAP.FinanceMenuFormPtr)^.DC,PMoney2(MAP.FinanceMenuFormPtr)^.ToggleObj);
  GELDMENU.RefreshFinanceSelection(PMoneyState2(MAP.FinanceMenuFormPtr)^);
- SCHIRM.Proc4_074D(PMainState2(MAP.MainScreenFormPtr)^);
- SCHIRM.Proc4_05A7(PMainState2(MAP.MainScreenFormPtr)^);
+ SCHIRM.SetScrollCoordinatesFromViewportOrigin(PMainState2(MAP.MainScreenFormPtr)^);
+ SCHIRM.RefreshMainMapScrollbars(PMainState2(MAP.MainScreenFormPtr)^);
  SCHIRM.RedrawMainMap(@PMain2(MAP.MainScreenFormPtr)^);
  SEG15.AdjustActorBalance(0,1);
  GFX.DrawRightInfoText(GFX.FormatCalendarDate(GFX.PCalendarTextView(MAP.GameCalendar)^));
@@ -1568,7 +1568,7 @@ begin
    end
    else
    begin
-    BAUMENU.Proc3_2B01(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
+    BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
     SetMappedModeFlag(MAP.ActiveMapToolMode);
    end;
  end
@@ -1605,7 +1605,7 @@ end;
 { ADDRESS: MAIN 0x00022c20 }
 procedure HandleModeButtonClick;
 begin
-  BAUMENU.Proc3_3904;
+  BAUMENU.UpdateHoveredMainMenuItem;
   ToggleSelectedModeButton;
 end;
 
@@ -1629,9 +1629,9 @@ begin
     0:TForm(PPointer2(@MAP.Pad6600)^).Hide;
     1:PAUSE.ClosePauseWindow(@MAP.G71F2[17]^);
     2:OPTIONEN.TOptionenform(PPointer2(@MAP.Pad6ED4[8])^).CloseOptionsWindow;
-    3:MONITOR.Proc9_077A;
-    4:GELDMENU.Proc14_2BB4(@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
-    5:UEMAP2.Proc23_3F7F(UEMAP2.POver23(MAP.OverviewMapFormPtr)^);
+    3:MONITOR.CloseNewsMonitor;
+    4:GELDMENU.CloseFinanceWindow(@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
+    5:UEMAP2.CloseOverviewWindow(UEMAP2.POver23(MAP.OverviewMapFormPtr)^);
     6:RestoreBuildOrDefaultMode;
     7:RestoreBuildOrDefaultMode;
     8:RestoreBuildOrDefaultMode;
@@ -1670,33 +1670,33 @@ end;
 OPTIONEN.TOptionenform(PPointer2(@MAP.Pad6ED4[8])^).ShowOptionsWindow;
 end;
     3:begin MAP.B662E:=0;
-MONITOR.Proc9_12E9(MAP.W6638);
+MONITOR.ShowNewsEntry(MAP.W6638);
 end;
-    4:GELDMENU.Proc14_2B11(0,GELDMENU.PRec300(MAP.FinanceMenuFormPtr)^);
+    4:GELDMENU.OpenFinanceView(0,GELDMENU.PRec300(MAP.FinanceMenuFormPtr)^);
     5:UEMAP2.ActivateOverviewWindow(UEMAP2.POver23(MAP.OverviewMapFormPtr)^);
     6:MAP.ActiveMapToolMode:=6;
     7:MAP.ActiveMapToolMode:=7;
     8:MAP.ActiveMapToolMode:=8;
     9:begin MAP.ActiveMapToolMode:=9;
-BAUMENU.Proc3_2B01(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
+BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
 end;
     10:begin MAP.ActiveMapToolMode:=10;
-BAUMENU.Proc3_2B01(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
+BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
 end;
     11:begin MAP.ActiveMapToolMode:=11;
-BAUMENU.Proc3_2B01(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
+BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
 end;
     12:begin MAP.ActiveMapToolMode:=12;
-BAUMENU.Proc3_2B01(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
+BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
 end;
     13:begin MAP.ActiveMapToolMode:=13;
-BAUMENU.Proc3_2B01(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
+BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
 end;
     14:begin MAP.ActiveMapToolMode:=14;
-BAUMENU.Proc3_2B01(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
+BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
 end;
     15:begin MAP.ActiveMapToolMode:=15;
-BAUMENU.Proc3_2B01(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
+BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
 end;
     16:begin MAP.ActiveMapToolMode:=16;
 MAP.DragPreviewStartX:=MAP.HoveredTileX;
@@ -1706,16 +1706,16 @@ PWordPair2(@MAP.DragPreviewEndCoordBits)^.Hi:=MAP.HoveredTileY;
 PWord2(@MAP.Pad6058)^:=1;
 end;
     17:begin MAP.ActiveMapToolMode:=17;
-BAUMENU.Proc3_2B01(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
+BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
 end;
     18:begin MAP.ActiveMapToolMode:=18;
-BAUMENU.Proc3_2B01(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
+BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
 end;
     19:begin MAP.ActiveMapToolMode:=19;
-BAUMENU.Proc3_2B01(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
+BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
 end;
     20:begin MAP.ActiveMapToolMode:=20;
-BAUMENU.Proc3_2B01(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
+BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
 end;
     21:begin MAP.ActiveMapToolMode:=21;
 TForm(PPointer2(@MAP.Pad65C0)^).Show;
@@ -1794,20 +1794,20 @@ begin
   begin
    if (Events^[Index].StartTime <= CurrentTick) and
       (Events^[Index].EndTime >= CurrentTick)then
-    if DUMMY.Proc0_3D9E(Events^[Index].Token) = True then
+    if DUMMY.RandomRollBelowThreshold(Events^[Index].Token) = True then
     begin
      Events^[Index].Token := 0;
      PLongValue(@Position)^ := PLongValue(@MAP.ViewportOriginX)^;
      case Events^[Index].Kind of
       0:begin
-       MONITOR.Proc9_0A54(Events^[Index].StartMessage.Lo ,
+       MONITOR.QueueNewsMessage(Events^[Index].StartMessage.Lo ,
    Events^[Index].W2C , 0 , LongInt(Events^[Index].Data) ,
    0 , LongInt(Position) , False);
-       AUKTION.Proc5_08AC(LongInt(Events^[Index].StartMessage),
+       AUKTION.ScheduleAuction(LongInt(Events^[Index].StartMessage),
    LongInt(Events^[Index].Data));
       end;
       1:begin
-       MONITOR.Proc9_0A54(Events^[Index].StartMessage.Lo ,
+       MONITOR.QueueNewsMessage(Events^[Index].StartMessage.Lo ,
    Events^[Index].W2C , 0 , LongInt(Events^[Index].Data) ,
    0 , LongInt(Position) , False);
        Events^[Index].State := 1;
@@ -1832,31 +1832,31 @@ begin
           SOUND.BeginKind43To45AreaEffect(Position);
          end;
         end;
-        MONITOR.Proc9_0A54(Events^[Index].StartMessage.Lo ,
+        MONITOR.QueueNewsMessage(Events^[Index].StartMessage.Lo ,
    Events^[Index].W2C , 0 , LongInt(Events^[Index].Data) ,
    0 , LongInt(Position) , False);
        end;
       3:begin
        Position := Events^[Index].Position;
-       MONITOR.Proc9_0A54(Events^[Index].StartMessage.Lo ,
+       MONITOR.QueueNewsMessage(Events^[Index].StartMessage.Lo ,
    Events^[Index].W2C , 0 , LongInt(Events^[Index].Data) ,
    0 , LongInt(Position) , False);
        Events^[Index].State := 1;
       end;
       4:begin
-       MONITOR.Proc9_0A54(Events^[Index].StartMessage.Lo ,
+       MONITOR.QueueNewsMessage(Events^[Index].StartMessage.Lo ,
    Events^[Index].W2C , 0 , LongInt(Events^[Index].Data) ,
    0 , LongInt(Position) , False);
       end;
       5:begin
        Position := Events^[Index].Position;
-       MONITOR.Proc9_0A54(Events^[Index].StartMessage.Lo ,
+       MONITOR.QueueNewsMessage(Events^[Index].StartMessage.Lo ,
    Events^[Index].W2C , 0 , LongInt(Events^[Index].Data) ,
    0 , LongInt(Position) , True);
        Events^[Index].State := 1;
       end;
       6:begin
-       MONITOR.Proc9_0A54(Events^[Index].StartMessage.Lo , 0 , 0 , 0 ,
+       MONITOR.QueueNewsMessage(Events^[Index].StartMessage.Lo , 0 , 0 , 0 ,
    0 , LongInt(Position) , False);
        SOUND.DispatchBuildingChoiceForActor(Events^[Index].Sound , 0);
       end;
@@ -1869,14 +1869,14 @@ begin
    if Events^[Index].State = Events^[Index].Limit then
     case Events^[Index].Kind of
      1:begin
-      MONITOR.Proc9_0A54(Events^[Index].EndMessage.Lo , 0 , 0 , 0 ,
+      MONITOR.QueueNewsMessage(Events^[Index].EndMessage.Lo , 0 , 0 , 0 ,
    0 , PLongValue(@MAP.ViewportOriginX)^ , False);
-      AUKTION.Proc5_08AC(LongInt(Events^[Index].EndMessage),
+      AUKTION.ScheduleAuction(LongInt(Events^[Index].EndMessage),
    LongInt(Events^[Index].Data));
      end;
      2:if(D0086[0] <> 0) or(D0086[1] <> 0) or(D0086[2] <> 0)then
       begin
-       MONITOR.Proc9_0A54(Events^[Index].EndMessage.Lo , 0 , 0 , 0 ,
+       MONITOR.QueueNewsMessage(Events^[Index].EndMessage.Lo , 0 , 0 , 0 ,
    0 , PLongValue(@MAP.ViewportOriginX)^ , False);
        case Events^[Index].StartMessage.Lo of
         $2B:begin
@@ -1899,12 +1899,12 @@ begin
        end;
       end;
      3:begin
-      AUKTION.Proc5_08AC(LongInt(Events^[Index].StartMessage),
+      AUKTION.ScheduleAuction(LongInt(Events^[Index].StartMessage),
    LongInt(Events^[Index].Data));
       Events^[Index].State := 0;
      end;
      5:begin
-      AUKTION.Proc5_08AC(LongInt(Events^[Index].StartMessage),
+      AUKTION.ScheduleAuction(LongInt(Events^[Index].StartMessage),
    LongInt(Events^[Index].Data));
       Events^[Index].State := 0;
      end;

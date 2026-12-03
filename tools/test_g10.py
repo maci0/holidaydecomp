@@ -372,7 +372,7 @@ class LaneBodiesTest(unittest.TestCase):
         for prefix in ('DataVal.','MAP.','DATEN.','GFX.','HIGHSCOR.','SCHLUSS.'):
             fixture = fixture.replace(prefix,'')
         source = ROOT/'.scratch/g10-score-submission-test.pas'
-        source.write_text("unit BMATCHU;\n{$F+}\ninterface\nuses SysUtils;\nprocedure Run;\nimplementation\ntype TMovieState13=record B:Byte;end;PMovieState13=^TMovieState13;\nvar Pair0068:array[0..5]of Byte;\nPair006E:array[0..1]of Byte;Pair0070:array[0..11]of Byte;\nGap007C:array[0..$983]of Byte;\nData0A00:array[0..511]of Byte;\nGap0C00:array[0..$62DF]of Byte;\nHighscoreFormPtr:Pointer;Gap6EE4:array[0..3]of Byte;SelectedHighScoreCategory:Byte;\nEndingMusicStateView:array[0..25]of Byte;\nAnchor,Marker,FormatAnchor:Word;\nfunction ComputePlayerRatingScore(A:Byte):LongInt;begin Marker:=$FAA;ComputePlayerRatingScore:=0;end;\nfunction FormatScaledInteger(N:LongInt):string;begin Marker:=$11A0;FormatScaledInteger:='';end;\nprocedure RecordCurrentHighScore(A,B,C:string;N:LongInt;P:Pointer);begin Marker:=$1BDF;end;\nprocedure Proc13_1016(var P:TMovieState13);begin Marker:=$1016;end;\nfunction ComputeActorNetWorth(A:Byte):LongInt;begin Marker:=$C6E;ComputeActorNetWorth:=0;end;\n{$F-}\nfunction HasPlayerWonScenario:Boolean;begin Marker:=$297;HasPlayerWonScenario:=False;end;\nfunction HasPlayerLostScenario:Boolean;begin Marker:=$42B;HasPlayerLostScenario:=False;end;\n"+fixture+'\n{$F+}\nprocedure Run;begin CheckScenarioOutcome;Anchor:=Ofs(HighscoreFormPtr);FormatAnchor:=Ofs(SysUtils.ShortDateFormat);end;\nend.\n')
+        source.write_text("unit BMATCHU;\n{$F+}\ninterface\nuses SysUtils;\nprocedure Run;\nimplementation\ntype TMovieState13=record B:Byte;end;PMovieState13=^TMovieState13;\nvar Pair0068:array[0..5]of Byte;\nPair006E:array[0..1]of Byte;Pair0070:array[0..11]of Byte;\nGap007C:array[0..$983]of Byte;\nData0A00:array[0..511]of Byte;\nGap0C00:array[0..$62DF]of Byte;\nHighscoreFormPtr:Pointer;Gap6EE4:array[0..3]of Byte;SelectedHighScoreCategory:Byte;\nEndingMusicStateView:array[0..25]of Byte;\nAnchor,Marker,FormatAnchor:Word;\nfunction ComputePlayerRatingScore(A:Byte):LongInt;begin Marker:=$FAA;ComputePlayerRatingScore:=0;end;\nfunction FormatScaledInteger(N:LongInt):string;begin Marker:=$11A0;FormatScaledInteger:='';end;\nprocedure RecordCurrentHighScore(A,B,C:string;N:LongInt;P:Pointer);begin Marker:=$1BDF;end;\nprocedure ShowGameOutcomeMovie(var P:TMovieState13);begin Marker:=$1016;end;\nfunction ComputeActorNetWorth(A:Byte):LongInt;begin Marker:=$C6E;ComputeActorNetWorth:=0;end;\n{$F-}\nfunction HasPlayerWonScenario:Boolean;begin Marker:=$297;HasPlayerWonScenario:=False;end;\nfunction HasPlayerLostScenario:Boolean;begin Marker:=$42B;HasPlayerLostScenario:=False;end;\n"+fixture+'\n{$F+}\nprocedure Run;begin CheckScenarioOutcome;Anchor:=Ofs(HighscoreFormPtr);FormatAnchor:=Ofs(SysUtils.ShortDateFormat);end;\nend.\n')
         probes = byte_match.compile_probe(source,'g10-score-submission-test','Run;','-$S-')
         self.assertEqual(len(probes),2)
         native_records = read_segment_fixups(native.data,native.native.segment_records[1],native.segments[1].data)
@@ -557,7 +557,7 @@ class LaneBodiesTest(unittest.TestCase):
         for prefix in ('DataVal.','DATEN.','SEG15.','GELDMENU.','UEMAP2.','DARSTELL.','UBERMENU.','BAUEN.'):
             fixture = fixture.replace(prefix,'')
         source = ROOT/'.scratch/g10-accounting-phases-test.pas'
-        source.write_text('unit BMATCHU;\n{$F+}\ninterface\ntype\n  TRow1 = packed record\n    Pair: LongInt;\n    Cells: array[0..9] of LongInt;\n  end;\n  TBoard1 = packed record\n    Head: LongInt;\n    Mid: array[0..9] of LongInt;\n    Rows: array[0..2] of TRow1;\n    Tail: array[3..9] of LongInt;\n  end;\n  PBoard1 = ^TBoard1;\nprocedure Run;\nimplementation\ntype TGrid22=array[0..0,0..250]of Byte;PGrid22=^TGrid22;\nTFinanceWindowStateView=packed record Value:LongInt;end;PFinanceWindowStateView=^TFinanceWindowStateView;\nvar\nGap0000:array[0..75]of Byte;\nPair004C:array[0..1]of Byte;\nGap004E:array[0..7]of Byte;\nPair0056:array[0..1]of Byte;\nPair0058:array[0..3]of Byte;\nGap005C:array[0..17]of Byte;\nPair006E:array[0..1]of Byte;\nPair0070:array[0..11]of Byte;\nGap007C:array[0..4685]of Byte;\nPadData1200_00CA:array[0..127]of Byte;\nClassCategoryView:packed record Prefix:array[0..$75]of Byte;\n Categories:array[-1..11]of Byte;end absolute PadData1200_00CA;\nGap134A:array[0..181]of Byte;\nData1400:array[0..511]of Byte;\nGap1600:array[0..13441]of Byte;\nMapShift22:array[0..717]of Byte;\nGap4D50:array[0..1953]of Byte;\nSel10Board:Pointer;\nGap54F6:array[0..29]of Byte;\nTileOwnerIdMap:PGrid22;\nTileRatingMap:PGrid22;\nGap551C:array[0..19]of Byte;\nViewportOriginX:Word;\nViewportOriginY:Word;\nGap5534:array[0..4033]of Byte;\nPad64F6:array[0..31]of Byte;\nGap6516:array[0..31]of Byte;\nPad6536:array[0..3]of Byte;\nGap653A:array[0..2505]of Byte;\nFinanceMenuFormPtr:PFinanceWindowStateView;\nGap6F08:array[0..3]of Byte;\nW6F0C:array[0..3]of Byte;\nW6F10:array[0..3]of Byte;\nW6F14:array[0..3]of Byte;\nGap6F18:array[0..5]of Byte;\nPad1786:array[0..5]of Byte;\nG6F24:Pointer;\nGap6F28:array[0..785]of Byte;\nOverviewMapFormPtr:Pointer;\nGap723E:array[0..303]of Byte;\nG736E:Pointer;\nG7372:Pointer;\nAnchor,Marker:Word;G004C:ShortInt absolute Pair004C;\nfunction Proc1_05D9(A0: Byte): LongInt;\nbegin Marker:=$05D9;Proc1_05D9:=0;end;\nfunction Proc1_062C: LongInt;\nbegin Marker:=$062C;Proc1_062C:=0;end;\nfunction GetActorLoanInterestCharge(Actor: Byte): LongInt;\nbegin Marker:=$05A0;GetActorLoanInterestCharge:=0;end;\nprocedure AdjustActorBalance(A0: LongInt; A1: Byte);\nbegin Marker:=$01E7;end;\nprocedure AddFinanceAccountValue(I: ShortInt; N: LongInt; G: PFinanceWindowStateView);\nbegin Marker:=$1419;end;\nprocedure RefreshFinanceTotalsIfVisible(var P: TFinanceWindowStateView);\nbegin Marker:=$2617;end;\nfunction GetCoarseMapValue(Row, Col: Integer): Byte;\nbegin Marker:=$180D;GetCoarseMapValue:=0;end;\nfunction MinInt32(A, B: LongInt): LongInt;\nbegin Marker:=$0F53;MinInt32:=0;end;\nprocedure RefreshMenu;\nbegin Marker:=$0123;end;\nprocedure RefreshOverviewMode4Area(A0, A1, A2, A3: Word; A4: Pointer);\nbegin Marker:=$1534;end;\nprocedure RedrawMapBetweenPoints(A0, A1, A2, A3: Integer);\nbegin Marker:=$264D;end;\nprocedure SetActorClassZeroCount(Count: LongInt; Actor: Byte);\nbegin Marker:=$0172;end;\nfunction GetActorClassZeroCount(Actor: Byte): LongInt;\nbegin Marker:=$014C;GetActorClassZeroCount:=0;end;\nprocedure TransformStatisticsVector(Vector: Pointer);\nbegin Marker:=$0780;end;\nfunction GetTileStatisticsCategory(A0: Byte): Byte;\nbegin Marker:=$2493;GetTileStatisticsCategory:=0;end;\nfunction MaxInt32(A, B: LongInt): LongInt;\nbegin Marker:=$0F19;MaxInt32:=0;end;\nfunction ComputeActorPropertyValue(A0: Byte): LongInt;\nbegin Marker:=$0B0B;ComputeActorPropertyValue:=0;end;\nprocedure ArmTimedEvent(A0: Word; A1, A2, A3, A4: LongInt; A5, A6: Word);\nbegin Marker:=$3006;end;\nfunction ComputeActorNetWorth(A0: Byte): LongInt;\nbegin Marker:=$0C6E;ComputeActorNetWorth:=0;end;\nfunction StepFeeUp(N: LongInt): LongInt;\nbegin Marker:=$1D62;StepFeeUp:=0;end;\nfunction StepFeeDown(N: LongInt): LongInt;\nbegin Marker:=$1E05;StepFeeDown:=0;end;\nfunction StepPriceUp(A0: LongInt; A1: Byte): LongInt;\nbegin Marker:=$1AE2;StepPriceUp:=0;end;\nfunction StepPriceDown(A0: LongInt): LongInt;\nbegin Marker:=$1C86;StepPriceDown:=0;end;\nprocedure Proc14_210A(A0: Pointer);\nbegin Marker:=$210A;end;\nprocedure StepNextActorTask;\nbegin Marker:=$302E;end;\n{$F-}\nfunction QuantizeBaseValueBand(A0: LongInt): Byte;\nbegin Marker:=$097F;QuantizeBaseValueBand:=0;end;\nprocedure UpdateRegionCompositeScores(A0:Pointer);\nbegin Marker:=$0F37;end;\nfunction NormalizeScorePercent(A0: LongInt; A1: ShortInt): LongInt;\nbegin Marker:=$0D10;NormalizeScorePercent:=0;end;\nfunction ApplyWeightedScoreFactor(A0, A1: LongInt; A2: ShortInt): LongInt;\nbegin Marker:=$0DE9;ApplyWeightedScoreFactor:=0;end;\nfunction ComputeBaseValueRatioScore(N: LongInt; B: Byte): Byte;\nbegin Marker:=$0863;ComputeBaseValueRatioScore:=0;end;\nfunction ComputeCategoryValueRatioScore(N: LongInt; A0, A1: Byte): Byte;\nbegin Marker:=$0776;ComputeCategoryValueRatioScore:=0;end;\nfunction QuantizeCategoryValueBand(A0: LongInt; A1: ShortInt): Byte;\nbegin Marker:=$0907;QuantizeCategoryValueBand:=0;end;\nprocedure ClearAccountingBoardTail(P: PBoard1);\nbegin Marker:=$09C8;end;\nfunction ComputeClampedHalfPercentRatio(A0, A1: LongInt): Byte;\nbegin Marker:=$06B6;ComputeClampedHalfPercentRatio:=0;end;\nfunction BlendTowardTargetScore(A0, A1: LongInt; A2: ShortInt): LongInt;\nbegin Marker:=$0EA1;BlendTowardTargetScore:=0;end;\nfunction IsActorBankrupt(A0: Byte): Boolean;\nbegin Marker:=$0002;IsActorBankrupt:=False;end;\nprocedure Proc1_15DD(A0: Word);\nbegin Marker:=$15DD;end;\nprocedure Proc1_16BE(A0: Word);\nbegin Marker:=$16BE;end;\n'+fixture+'\n{$F+}\nprocedure Run;begin RunAccountingPhase(2);Anchor:=Ofs(TileOwnerIdMap);end;\nend.\n')
+        source.write_text('unit BMATCHU;\n{$F+}\ninterface\ntype\n  TRow1 = packed record\n    Pair: LongInt;\n    Cells: array[0..9] of LongInt;\n  end;\n  TBoard1 = packed record\n    Head: LongInt;\n    Mid: array[0..9] of LongInt;\n    Rows: array[0..2] of TRow1;\n    Tail: array[3..9] of LongInt;\n  end;\n  PBoard1 = ^TBoard1;\nprocedure Run;\nimplementation\ntype TGrid22=array[0..0,0..250]of Byte;PGrid22=^TGrid22;\nTFinanceWindowStateView=packed record Value:LongInt;end;PFinanceWindowStateView=^TFinanceWindowStateView;\nvar\nGap0000:array[0..75]of Byte;\nPair004C:array[0..1]of Byte;\nGap004E:array[0..7]of Byte;\nPair0056:array[0..1]of Byte;\nPair0058:array[0..3]of Byte;\nGap005C:array[0..17]of Byte;\nPair006E:array[0..1]of Byte;\nPair0070:array[0..11]of Byte;\nGap007C:array[0..4685]of Byte;\nPadData1200_00CA:array[0..127]of Byte;\nClassCategoryView:packed record Prefix:array[0..$75]of Byte;\n Categories:array[-1..11]of Byte;end absolute PadData1200_00CA;\nGap134A:array[0..181]of Byte;\nData1400:array[0..511]of Byte;\nGap1600:array[0..13441]of Byte;\nMapShift22:array[0..717]of Byte;\nGap4D50:array[0..1953]of Byte;\nSel10Board:Pointer;\nGap54F6:array[0..29]of Byte;\nTileOwnerIdMap:PGrid22;\nTileRatingMap:PGrid22;\nGap551C:array[0..19]of Byte;\nViewportOriginX:Word;\nViewportOriginY:Word;\nGap5534:array[0..4033]of Byte;\nPad64F6:array[0..31]of Byte;\nGap6516:array[0..31]of Byte;\nPad6536:array[0..3]of Byte;\nGap653A:array[0..2505]of Byte;\nFinanceMenuFormPtr:PFinanceWindowStateView;\nGap6F08:array[0..3]of Byte;\nW6F0C:array[0..3]of Byte;\nW6F10:array[0..3]of Byte;\nW6F14:array[0..3]of Byte;\nGap6F18:array[0..5]of Byte;\nPad1786:array[0..5]of Byte;\nG6F24:Pointer;\nGap6F28:array[0..785]of Byte;\nOverviewMapFormPtr:Pointer;\nGap723E:array[0..303]of Byte;\nG736E:Pointer;\nG7372:Pointer;\nAnchor,Marker:Word;G004C:ShortInt absolute Pair004C;\nfunction ComputeActorCompanyCharge(A0: Byte): LongInt;\nbegin Marker:=$05D9;ComputeActorCompanyCharge:=0;end;\nfunction ComputeSelectedPropertyValueCharge: LongInt;\nbegin Marker:=$062C;ComputeSelectedPropertyValueCharge:=0;end;\nfunction GetActorLoanInterestCharge(Actor: Byte): LongInt;\nbegin Marker:=$05A0;GetActorLoanInterestCharge:=0;end;\nprocedure AdjustActorBalance(A0: LongInt; A1: Byte);\nbegin Marker:=$01E7;end;\nprocedure AddFinanceAccountValue(I: ShortInt; N: LongInt; G: PFinanceWindowStateView);\nbegin Marker:=$1419;end;\nprocedure RefreshFinanceTotalsIfVisible(var P: TFinanceWindowStateView);\nbegin Marker:=$2617;end;\nfunction GetCoarseMapValue(Row, Col: Integer): Byte;\nbegin Marker:=$180D;GetCoarseMapValue:=0;end;\nfunction MinInt32(A, B: LongInt): LongInt;\nbegin Marker:=$0F53;MinInt32:=0;end;\nprocedure RefreshMenu;\nbegin Marker:=$0123;end;\nprocedure RefreshOverviewMode4Area(A0, A1, A2, A3: Word; A4: Pointer);\nbegin Marker:=$1534;end;\nprocedure RedrawMapBetweenPoints(A0, A1, A2, A3: Integer);\nbegin Marker:=$264D;end;\nprocedure SetActorClassZeroCount(Count: LongInt; Actor: Byte);\nbegin Marker:=$0172;end;\nfunction GetActorClassZeroCount(Actor: Byte): LongInt;\nbegin Marker:=$014C;GetActorClassZeroCount:=0;end;\nprocedure TransformStatisticsVector(Vector: Pointer);\nbegin Marker:=$0780;end;\nfunction GetTileStatisticsCategory(A0: Byte): Byte;\nbegin Marker:=$2493;GetTileStatisticsCategory:=0;end;\nfunction MaxInt32(A, B: LongInt): LongInt;\nbegin Marker:=$0F19;MaxInt32:=0;end;\nfunction ComputeActorPropertyValue(A0: Byte): LongInt;\nbegin Marker:=$0B0B;ComputeActorPropertyValue:=0;end;\nprocedure ArmTimedEvent(A0: Word; A1, A2, A3, A4: LongInt; A5, A6: Word);\nbegin Marker:=$3006;end;\nfunction ComputeActorNetWorth(A0: Byte): LongInt;\nbegin Marker:=$0C6E;ComputeActorNetWorth:=0;end;\nfunction StepFeeUp(N: LongInt): LongInt;\nbegin Marker:=$1D62;StepFeeUp:=0;end;\nfunction StepFeeDown(N: LongInt): LongInt;\nbegin Marker:=$1E05;StepFeeDown:=0;end;\nfunction StepPriceUp(A0: LongInt; A1: Byte): LongInt;\nbegin Marker:=$1AE2;StepPriceUp:=0;end;\nfunction StepPriceDown(A0: LongInt): LongInt;\nbegin Marker:=$1C86;StepPriceDown:=0;end;\nprocedure RecordFinanceHistorySample(A0: Pointer);\nbegin Marker:=$210A;end;\nprocedure StepNextActorTask;\nbegin Marker:=$302E;end;\n{$F-}\nfunction QuantizeBaseValueBand(A0: LongInt): Byte;\nbegin Marker:=$097F;QuantizeBaseValueBand:=0;end;\nprocedure UpdateRegionCompositeScores(A0:Pointer);\nbegin Marker:=$0F37;end;\nfunction NormalizeScorePercent(A0: LongInt; A1: ShortInt): LongInt;\nbegin Marker:=$0D10;NormalizeScorePercent:=0;end;\nfunction ApplyWeightedScoreFactor(A0, A1: LongInt; A2: ShortInt): LongInt;\nbegin Marker:=$0DE9;ApplyWeightedScoreFactor:=0;end;\nfunction ComputeBaseValueRatioScore(N: LongInt; B: Byte): Byte;\nbegin Marker:=$0863;ComputeBaseValueRatioScore:=0;end;\nfunction ComputeCategoryValueRatioScore(N: LongInt; A0, A1: Byte): Byte;\nbegin Marker:=$0776;ComputeCategoryValueRatioScore:=0;end;\nfunction QuantizeCategoryValueBand(A0: LongInt; A1: ShortInt): Byte;\nbegin Marker:=$0907;QuantizeCategoryValueBand:=0;end;\nprocedure ClearAccountingBoardTail(P: PBoard1);\nbegin Marker:=$09C8;end;\nfunction ComputeClampedHalfPercentRatio(A0, A1: LongInt): Byte;\nbegin Marker:=$06B6;ComputeClampedHalfPercentRatio:=0;end;\nfunction BlendTowardTargetScore(A0, A1: LongInt; A2: ShortInt): LongInt;\nbegin Marker:=$0EA1;BlendTowardTargetScore:=0;end;\nfunction IsActorBankrupt(A0: Byte): Boolean;\nbegin Marker:=$0002;IsActorBankrupt:=False;end;\nprocedure AdjustOriginActorsNearClearRegionTile(A0: Word);\nbegin Marker:=$15DD;end;\nprocedure AdjustOriginActorsNearClearType2Tile(A0: Word);\nbegin Marker:=$16BE;end;\n'+fixture+'\n{$F+}\nprocedure Run;begin RunAccountingPhase(2);Anchor:=Ofs(TileOwnerIdMap);end;\nend.\n')
         probes = byte_match.compile_probe(source,'g10-accounting-phases-test','Run;','-$S-')
         self.assertEqual(len(probes),2)
         bridge_targets = {(15,0x5A0),(15,0x14C),(15,0x172),(15,0x1E7),(2,0x2493),(2,0x1AE2)}
@@ -728,7 +728,7 @@ class LaneBodiesTest(unittest.TestCase):
         native_records = read_segment_fixups(native.data,native.native.segment_records[16],native.segments[16].data)
         body = next(b for d,b,_ in gen_tree._RECOVERED_FREE_BODIES[16] if d.startswith('function TryPlaceOwnedTileLine('))
         source = ROOT/'.scratch/g10-owner-line-test.pas'
-        source.write_text('unit BMATCHU;\n{$F+}\ninterface\nprocedure Run;\nimplementation\ntype TGrid22=array[0..0,0..250]of Byte;PGrid22=^TGrid22;\nvar Pair0056:array[0..1]of Byte;Gap0058:array[0..$54BB]of Byte;TileOwnerIdMap:PGrid22;\n Gap5518:array[0..$E2B]of Byte;DragPreviewStartX,DragPreviewStartY:Word;Pad6348:array[0..3]of Byte;\n Pair634C:array[0..1]of Byte;Gap634E:array[0..$CF5]of Byte;Pad7044:array[0..11]of Byte;\n Anchor,Marker:Word;G0056:ShortInt absolute Pair0056;DragPreviewActiveFlag:Byte absolute Pair634C;\nfunction Proc16_2831(A,B:Word):Boolean;begin Marker:=$2831;Proc16_2831:=False;end;\nfunction Proc16_2A82(A,B:Word):Boolean;begin Marker:=$2A82;Proc16_2A82:=False;end;\nprocedure Proc16_2B0C(A,B:Word);begin Marker:=$2B0C;end;\nfunction Proc0_3E0D(A,B:Integer):Integer;begin Marker:=$3E0D;Proc0_3E0D:=0;end;\nfunction Proc0_3E8D(A,B:Integer):Integer;begin Marker:=$3E8D;Proc0_3E8D:=0;end;\nfunction Proc0_3F15(A,B:Integer):Integer;begin Marker:=$3F15;Proc0_3F15:=0;end;\nprocedure PlaySoundEffect(A:Word);begin Marker:=$30B6;end;\n{$F-}\nprocedure RefreshConstructionTileAndNeighbors(A,B:Word);begin Marker:=$2E6A;end;\n{$F+}\n'+body.replace('DataVal.','').replace('SOUND.','')+
+        source.write_text('unit BMATCHU;\n{$F+}\ninterface\nprocedure Run;\nimplementation\ntype TGrid22=array[0..0,0..250]of Byte;PGrid22=^TGrid22;\nvar Pair0056:array[0..1]of Byte;Gap0058:array[0..$54BB]of Byte;TileOwnerIdMap:PGrid22;\n Gap5518:array[0..$E2B]of Byte;DragPreviewStartX,DragPreviewStartY:Word;Pad6348:array[0..3]of Byte;\n Pair634C:array[0..1]of Byte;Gap634E:array[0..$CF5]of Byte;Pad7044:array[0..11]of Byte;\n Anchor,Marker:Word;G0056:ShortInt absolute Pair0056;DragPreviewActiveFlag:Byte absolute Pair634C;\nfunction CanExtendConstructionDragLine(A,B:Word):Boolean;begin Marker:=$2831;CanExtendConstructionDragLine:=False;end;\nfunction CanPlaceConstructionCrossingTile(A,B:Word):Boolean;begin Marker:=$2A82;CanPlaceConstructionCrossingTile:=False;end;\nprocedure PlaceConstructionGroundTile(A,B:Word);begin Marker:=$2B0C;end;\nfunction ReadBoundedTerrainBaseKind(A,B:Integer):Integer;begin Marker:=$3E0D;ReadBoundedTerrainBaseKind:=0;end;\nfunction ReadBoundedTerrainSlopeKind(A,B:Integer):Integer;begin Marker:=$3E8D;ReadBoundedTerrainSlopeKind:=0;end;\nfunction ReadBoundedTileOwnerId(A,B:Integer):Integer;begin Marker:=$3F15;ReadBoundedTileOwnerId:=0;end;\nprocedure PlaySoundEffect(A:Word);begin Marker:=$30B6;end;\n{$F-}\nprocedure RefreshConstructionTileAndNeighbors(A,B:Word);begin Marker:=$2E6A;end;\n{$F+}\n'+body.replace('DataVal.','').replace('SOUND.','')+
                           '\nprocedure Run;var X,Y:Byte;N:LongInt;B:Boolean;begin B:=TryPlaceOwnedTileLine(1,2,3,4,5,X,Y,N);Anchor:=Ofs(TileOwnerIdMap);end;\nend.\n')
         probes = byte_match.compile_probe(source,'g10-owner-line-test','Run;','-$S-')
         self.assertTrue(probes)
@@ -1106,7 +1106,7 @@ class LaneBodiesTest(unittest.TestCase):
             self.assertEqual(native.segments[segment].data[callee+size-3:callee+size],b'\xca'+pop.to_bytes(2,'little'))
         body = next(b for d,b,_ in gen_tree._RECOVERED_FREE_BODIES[1] if d=='procedure RunAnnualAccountingRollover;')
         source = ROOT/'.scratch/g10-accounting-expiry-test.pas'
-        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\nimplementation\ntype TRec300=packed record B:Byte;end;\n TFinanceWindowStateView=packed record B:Byte;end; PFinanceWindowStateView=^TFinanceWindowStateView;\n TGrid22=array[0..0,0..250]of Byte;PGrid22=^TGrid22;\n TCalendarFieldsView=record B:Byte;end;PCalendarFieldsView=^TCalendarFieldsView;\nvar Pair0060:array[0..5]of Byte;\n Gap0066:array[0..$25]of Byte;Data0000_008C:Word;\n Gap008E:array[0..$123B]of Byte;PadData1200_00CA:array[0..127]of Byte;\n Gap134A:array[0..$393F]of Byte;G4C8A,G4C8C,G4C8E,G4C90:Word;\n Gap4C92:array[0..$881]of Byte;TileOwnerIdMap:PGrid22;\n Gap5518:array[0..$FA9]of Byte;Pad64C2:array[0..23]of Byte;\n Gap64DA:array[0..$FB]of Byte;GameCalendar:PCalendarFieldsView;\n Gap65DA:array[0..$929]of Byte;FinanceMenuFormPtr:Pointer;\n Gap6F08:array[0..7]of Byte;W6F10,W6F12,W6F14,W6F16,Anchor,Marker:Word;\n{$F+}\nprocedure RollFinanceAccountValues(P:PFinanceWindowStateView);begin Marker:=9885;end;\nprocedure Proc14_2B11(A:Byte;var P:TRec300);begin Marker:=11025;end;\nprocedure AddFinanceAccountValue(I:ShortInt;N:LongInt;P:PFinanceWindowStateView);begin Marker:=5145;end;\nprocedure AdjustActorBalance(A:LongInt;B:Byte);begin Marker:=487;end;\nfunction GetCalendarYear(P:Pointer):Word;begin Marker:=$3AC;GetCalendarYear:=0;end;\nfunction ComputeBuildingRepairCost(A,B:Byte):LongInt;begin Marker:=$660;ComputeBuildingRepairCost:=0;end;\n{$F-}\n'+body.replace('GELDMENU.','').replace('SEG15.','').replace('DataVal.','')+
+        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\nimplementation\ntype TRec300=packed record B:Byte;end;\n TFinanceWindowStateView=packed record B:Byte;end; PFinanceWindowStateView=^TFinanceWindowStateView;\n TGrid22=array[0..0,0..250]of Byte;PGrid22=^TGrid22;\n TCalendarFieldsView=record B:Byte;end;PCalendarFieldsView=^TCalendarFieldsView;\nvar Pair0060:array[0..5]of Byte;\n Gap0066:array[0..$25]of Byte;Data0000_008C:Word;\n Gap008E:array[0..$123B]of Byte;PadData1200_00CA:array[0..127]of Byte;\n Gap134A:array[0..$393F]of Byte;G4C8A,G4C8C,G4C8E,G4C90:Word;\n Gap4C92:array[0..$881]of Byte;TileOwnerIdMap:PGrid22;\n Gap5518:array[0..$FA9]of Byte;Pad64C2:array[0..23]of Byte;\n Gap64DA:array[0..$FB]of Byte;GameCalendar:PCalendarFieldsView;\n Gap65DA:array[0..$929]of Byte;FinanceMenuFormPtr:Pointer;\n Gap6F08:array[0..7]of Byte;W6F10,W6F12,W6F14,W6F16,Anchor,Marker:Word;\n{$F+}\nprocedure RollFinanceAccountValues(P:PFinanceWindowStateView);begin Marker:=9885;end;\nprocedure OpenFinanceView(A:Byte;var P:TRec300);begin Marker:=11025;end;\nprocedure AddFinanceAccountValue(I:ShortInt;N:LongInt;P:PFinanceWindowStateView);begin Marker:=5145;end;\nprocedure AdjustActorBalance(A:LongInt;B:Byte);begin Marker:=487;end;\nfunction GetCalendarYear(P:Pointer):Word;begin Marker:=$3AC;GetCalendarYear:=0;end;\nfunction ComputeBuildingRepairCost(A,B:Byte):LongInt;begin Marker:=$660;ComputeBuildingRepairCost:=0;end;\n{$F-}\n'+body.replace('GELDMENU.','').replace('SEG15.','').replace('DataVal.','')+
                           '\n{$F+}\nprocedure Run;begin RunAnnualAccountingRollover;Anchor:=Ofs(Pair0060);end;\nend.\n')
         probes = byte_match.compile_probe(source,'g10-accounting-expiry-test','Run;','-$S-')
         self.assertTrue(probes)
@@ -1192,10 +1192,10 @@ class LaneBodiesTest(unittest.TestCase):
 
     def test_menu_axis_gate_preserves_boolean_cases_and_all_global_operands(self):
         native = decompile.Image(ROOT/'original/holiday.exe')
-        declaration = 'function Proc16_2831(A0,A1:Word):Boolean;'
+        declaration = 'function CanExtendConstructionDragLine(A0,A1:Word):Boolean;'
         body = next(body for decl,body,_ in gen_tree._RECOVERED_FREE_BODIES[16] if decl==declaration)
         source = ROOT/'.scratch/g10-menu-axis-test.pas'
-        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n'+declaration+'\n'+'function Proc0_3DC9(A0,A1:Integer):Integer;\nfunction Proc0_3E0D(A0,A1:Integer):Integer;\nfunction Proc0_3E8D(A0,A1:Integer):Integer;\nimplementation\nvar DragPreviewStartX,DragPreviewStartY:Word;Gap6348:array[0..$CFB]of Byte;Pad7044:array[0..11]of Byte;Anchor:Word;\nfunction Proc0_3DC9(A0,A1:Integer):Integer;begin Proc0_3DC9:=0;end;\nfunction Proc0_3E0D(A0,A1:Integer):Integer;begin Proc0_3E0D:=0;end;\nfunction Proc0_3E8D(A0,A1:Integer):Integer;begin Proc0_3E8D:=0;end;\n'+body+'\n'+'procedure Run;var B:Boolean;begin B:=Proc16_2831(1,2);Anchor:=Ofs(DragPreviewStartX);end;\nend.\n')
+        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n'+declaration+'\n'+'function ReadBoundedStructureTileKind(A0,A1:Integer):Integer;\nfunction ReadBoundedTerrainBaseKind(A0,A1:Integer):Integer;\nfunction ReadBoundedTerrainSlopeKind(A0,A1:Integer):Integer;\nimplementation\nvar DragPreviewStartX,DragPreviewStartY:Word;Gap6348:array[0..$CFB]of Byte;Pad7044:array[0..11]of Byte;Anchor:Word;\nfunction ReadBoundedStructureTileKind(A0,A1:Integer):Integer;begin ReadBoundedStructureTileKind:=0;end;\nfunction ReadBoundedTerrainBaseKind(A0,A1:Integer):Integer;begin ReadBoundedTerrainBaseKind:=0;end;\nfunction ReadBoundedTerrainSlopeKind(A0,A1:Integer):Integer;begin ReadBoundedTerrainSlopeKind:=0;end;\n'+body+'\n'+'procedure Run;var B:Boolean;begin B:=CanExtendConstructionDragLine(1,2);Anchor:=Ofs(DragPreviewStartX);end;\nend.\n')
         probes = byte_match.compile_probe(source,'g10-menu-axis-test','Run;','-$S-')
         self.assertTrue(probes)
         self.assert_anchor_fields(native,probes,0x2831,423,(0x6344,0x6346,0x704E),0x6344,16)
@@ -1891,7 +1891,7 @@ class LaneBodiesTest(unittest.TestCase):
 
     def test_indexed_long_product_preserves_fields_and_global_offsets(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
-        declaration = 'function Proc1_05D9(A0: Byte): LongInt;'
+        declaration = 'function ComputeActorCompanyCharge(A0: Byte): LongInt;'
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
                     if decl == declaration)
         source = ROOT / '.scratch/g10-indexed-product-test.pas'
@@ -1900,7 +1900,7 @@ class LaneBodiesTest(unittest.TestCase):
                           '\nimplementation\nvar Pad64C2: array[0..23] of Byte;\n'
                           'Gap64DA: array[0..$A49] of Byte; G6F24: Pointer; Anchor: Word;\n' + body +
                           '\nprocedure Run;\nvar N: LongInt;\n'
-                          'begin N := Proc1_05D9(1); Anchor := Ofs(G6F24); end;\nend.\n')
+                          'begin N := ComputeActorCompanyCharge(1); Anchor := Ofs(G6F24); end;\nend.\n')
         probes = byte_match.compile_probe(source, 'g10-indexed-product-test', 'Run;', '-$S-')
         self.assertTrue(probes)
         self.assert_anchor_fields(native, probes, 0x5D9, 83, (0x64C6, 0x64C8, 0x6F24), 0x6F24)
@@ -1951,8 +1951,8 @@ class LaneBodiesTest(unittest.TestCase):
 
     def test_thresholded_sum_preserves_signed_fields_and_globals(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
-        probes = self.near_list_probes('function Proc1_0134(A0: Byte): LongInt;',
-                                       'Proc1_0134(1)', 'g10-thresholded-sum-test')
+        probes = self.near_list_probes('function SumActorClassZeroCountsAboveFee320(A0: Byte): LongInt;',
+                                       'SumActorClassZeroCountsAboveFee320(1)', 'g10-thresholded-sum-test')
         self.assert_anchor_fields(native, probes, 0x134, 158,
                                   (0x4C8A, 0x4C8C, 0x4C96, 0x4C98, 0x5514, 0x6F10, 0x6F12),
                                   0x4C96)
@@ -2064,7 +2064,8 @@ class LaneBodiesTest(unittest.TestCase):
 
     def copy_handler_probes(self, offset, search, tag):
         native = decompile.Image(ROOT / 'original/holiday.exe')
-        declaration = f'procedure Proc1_{offset:04X}(A0: Word);'
+        symbol = load_metadata(ROOT)['MAIN', 0x10000 + offset]['symbol']
+        declaration = f'procedure {symbol}(A0: Word);'
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
                     if decl == declaration)
         source = ROOT / f'.scratch/g10-copy-{tag}-test.pas'
@@ -2078,7 +2079,7 @@ class LaneBodiesTest(unittest.TestCase):
                           f'begin {search}:=0;end;\n' +
                           'function TrySpawnOriginLinkedActor(A0:LongInt;A1,A2,A3:Word):Boolean;begin Marker:=$2C04;TrySpawnOriginLinkedActor:=False;end;\n'
                           'function RemoveFirstOriginLinkedActor(A0,A1:Word):Boolean;begin RemoveFirstOriginLinkedActor:=False;end;\n{$F-}\n' +
-                          body.replace('ANIM.','') + f'\n{{$F+}}\nprocedure Run;begin Proc1_{offset:04X}(1);'
+                          body.replace('ANIM.','') + f'\n{{$F+}}\nprocedure Run;begin {symbol}(1);'
                           'Anchor:=Ofs(G4C8E);end;\nend.\n')
         probes = byte_match.compile_probe(source, f'g10-copy-{tag}-test', 'Run;', '-$S-')
         self.assertTrue(probes)
@@ -2162,8 +2163,8 @@ class LaneBodiesTest(unittest.TestCase):
     def test_pair_insertion_preserves_search_output_and_byte_argument(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
-                    if decl == 'procedure Proc1_19EA;')
-        probes = self.pair_chain_probes(body, 'Proc1_19EA', 'g10-pair-insertion-test', 0x19EA)
+                    if decl == 'procedure AddKind36TileNearNode;')
+        probes = self.pair_chain_probes(body, 'AddKind36TileNearNode', 'g10-pair-insertion-test', 0x19EA)
         raw = native.segments[1].data[0x19EA:0x1A52]
         self.assertEqual(raw[0x20:0x22], bytes.fromhex('7444'))
         self.assertEqual(raw[0x40], 0x50)
@@ -2172,23 +2173,25 @@ class LaneBodiesTest(unittest.TestCase):
     def test_pair_count_reconciliation_preserves_actions_and_near_targets(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
-                    if decl == 'procedure Proc1_1AEA(A0: Byte);')
-        probes = self.pair_chain_probes(body, 'Proc1_1AEA(1)', 'g10-pair-count-test', 0x1AEA)
+                    if decl == 'procedure AdjustStoredKind36TileCount(A0: Byte);')
+        probes = self.pair_chain_probes(body, 'AdjustStoredKind36TileCount(1)', 'g10-pair-count-test', 0x1AEA)
         self.assert_anchor_fields(native, probes, 0x1AEA, 97, (0x4C8A,), 0x5500)
 
     def test_pair_list_maintenance_preserves_signed_ranges_and_callback_targets(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
-                    if decl == 'procedure Proc1_1B4B;')
-        probes = self.pair_chain_probes(body, 'Proc1_1B4B', 'g10-pair-list-test', 0x1B4B)
+                    if decl == 'procedure UpdateClassZeroNodeKind36Tiles;')
+        probes = self.pair_chain_probes(body, 'UpdateClassZeroNodeKind36Tiles', 'g10-pair-list-test', 0x1B4B)
         self.assert_anchor_fields(native, probes, 0x1B4B, 172,
                                   (0x4C8A,0x4C8C,0x6F10,0x6F12), 0x5500)
 
     def pair_chain_probes(self, body, call, tag, offset):
-        helpers = [r[1] for r in gen_tree._RECOVERED_FREE_BODIES[1]
-                   if (match := re.search(r'Proc1_([0-9A-F]{4})', r[0]))
-                   and int(match[1],16) in {0x179F,0x1848,0x19EA,0x1A52,0x1A81,0x1AEA}
-                   and int(match[1],16) < offset]
+        metadata = load_metadata(ROOT)
+        helper_names = {metadata['MAIN', 0x10000 + address]['symbol']
+                        for address in (0x179F, 0x1848, 0x19EA, 0x1A52, 0x1A81, 0x1AEA)
+                        if address < offset}
+        helpers = [body for declaration, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
+                   if gen_tree.pascal_definition_name(declaration) in helper_names]
         source = ROOT / f'.scratch/{tag}.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' +
                           (body.splitlines()[0] + '\n' if offset == 0x1B4B else '') +
@@ -2217,7 +2220,7 @@ class LaneBodiesTest(unittest.TestCase):
     def test_random_pair_update_preserves_selection_board_and_redraw(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
-                    if decl == 'procedure Proc1_1A81;')
+                    if decl == 'procedure RandomizeStoredKind36TileVariant;')
         source = ROOT / '.scratch/g10-random-pair-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n'
                           'procedure RedrawMapRect(A0,A1,A2,A3:Word);\nimplementation\n'
@@ -2225,7 +2228,7 @@ class LaneBodiesTest(unittest.TestCase):
                           'var G4C8A,G4C8C:Word;Gap4C8E:array[0..$863]of Byte;\n'
                           'Sel10Board:Pointer;Gap54F6:array[0..$19]of Byte;TileVisualVariantMap:PGrid22;Anchor:Word;\n'
                           'procedure RedrawMapRect(A0,A1,A2,A3:Word);begin end;\n{$F-}\n' + body +
-                          '\n{$F+}\nprocedure Run;begin Proc1_1A81;Anchor:=Ofs(G4C8A);end;\nend.\n')
+                          '\n{$F+}\nprocedure Run;begin RandomizeStoredKind36TileVariant;Anchor:=Ofs(G4C8A);end;\nend.\n')
         probes = byte_match.compile_probe(source, 'g10-random-pair-test', 'Run;', '-$S-')
         self.assertTrue(probes)
         self.assert_anchor_fields(native, probes, 0x1A81, 105,
@@ -2322,14 +2325,15 @@ class LaneBodiesTest(unittest.TestCase):
 
     def menu_flag_stream_probes(self, offset, tag):
         native = decompile.Image(ROOT / 'original/holiday.exe')
-        declaration = f'procedure Proc16_{offset:04X}(var A0: File);'
+        symbol = load_metadata(ROOT)['MAIN', 0x100000 + offset]['symbol']
+        declaration = f'procedure {symbol}(var A0: File);'
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[16]
                     if decl == declaration)
         source = ROOT / f'.scratch/g10-menu-flag-{tag}-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
                           '\nimplementation\nvar Pad7044: array[0..11]of Byte; Anchor: Word;\n' +
                           body + '\nprocedure Run; var F: File;\n'
-                          f'begin Proc16_{offset:04X}(F); Anchor:=Ofs(Pad7044); end;\nend.\n')
+                          f'begin {symbol}(F); Anchor:=Ofs(Pad7044); end;\nend.\n')
         probes = byte_match.compile_probe(source, f'g10-menu-flag-{tag}-test', 'Run;', '-$S-')
         self.assertTrue(probes)
         if offset == 0x3C6D:
@@ -2400,7 +2404,7 @@ class LaneBodiesTest(unittest.TestCase):
 
     def test_gated_total_preserves_flag_and_signed_division(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
-        declaration = 'function Proc1_062C: LongInt;'
+        declaration = 'function ComputeSelectedPropertyValueCharge: LongInt;'
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
                     if decl == declaration).replace('DataVal.', '')
         source = ROOT / '.scratch/g10-gated-total-test.pas'
@@ -2409,29 +2413,29 @@ class LaneBodiesTest(unittest.TestCase):
                           'var Pair0070: array[0..11]of Byte; Anchor: Word;\n'
                           'function ComputeActorPropertyValue(A0: Byte): LongInt; begin ComputeActorPropertyValue:=0; end;\n' +
                           body + '\nprocedure Run;\nvar N:LongInt;\n'
-                          'begin N:=Proc1_062C; Anchor:=Ofs(Pair0070); end;\nend.\n')
+                          'begin N:=ComputeSelectedPropertyValueCharge; Anchor:=Ofs(Pair0070); end;\nend.\n')
         probes = byte_match.compile_probe(source, 'g10-gated-total-test', 'Run;', '-$S-')
         self.assertTrue(probes)
         self.assert_anchor_fields(native, probes, 0x62C, 52, (0x72,), 0x70)
 
     def test_selection_snapshot_preserves_word_order_flags_and_callees(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
-        declaration = 'procedure Proc16_3195;'
+        declaration = 'procedure BeginConstructionLineDrag;'
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[16]
                     if decl == declaration)
         source = ROOT / '.scratch/g10-selection-snapshot-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
-                          '\nprocedure Proc3_39B3;\nfunction IsValidPackedMapPoint(Position:LongInt):Boolean;\n'
-                          'function Proc0_3E0D(A0,A1:Integer):Integer;\n'
-                          'function Proc0_3E8D(A0,A1:Integer):Integer;\nimplementation\n'
+                          '\nprocedure UpdateHoveredMapTile;\nfunction IsValidPackedMapPoint(Position:LongInt):Boolean;\n'
+                          'function ReadBoundedTerrainBaseKind(A0,A1:Integer):Integer;\n'
+                          'function ReadBoundedTerrainSlopeKind(A0,A1:Integer):Integer;\nimplementation\n'
                           'type PLong22=^LongInt;\nvar HoveredTileX,HoveredTileY:Word;Gap605E:array[0..$2E5]of Byte;\n'
                           'DragPreviewStartX,DragPreviewStartY:Word;DragPreviewEndCoordBits:Pointer;DragPreviewActiveFlag:Byte;\nGap634E:array[0..$67A]of Word;\n'
                           'Pad7044:array[0..11]of Byte;Anchor:Word;\n'
-                          'procedure Proc3_39B3;begin end;\n'
+                          'procedure UpdateHoveredMapTile;begin end;\n'
                           'function IsValidPackedMapPoint(Position:LongInt):Boolean;begin IsValidPackedMapPoint:=True;end;\n'
-                          'function Proc0_3E0D(A0,A1:Integer):Integer;begin Proc0_3E0D:=0;end;\n'
-                          'function Proc0_3E8D(A0,A1:Integer):Integer;begin Proc0_3E8D:=0;end;\n' +
-                          body.replace('MAP.PLong22', 'PLong22') + '\nprocedure Run;begin Proc16_3195;Anchor:=Ofs(HoveredTileX);end;\nend.\n')
+                          'function ReadBoundedTerrainBaseKind(A0,A1:Integer):Integer;begin ReadBoundedTerrainBaseKind:=0;end;\n'
+                          'function ReadBoundedTerrainSlopeKind(A0,A1:Integer):Integer;begin ReadBoundedTerrainSlopeKind:=0;end;\n' +
+                          body.replace('MAP.PLong22', 'PLong22') + '\nprocedure Run;begin BeginConstructionLineDrag;Anchor:=Ofs(HoveredTileX);end;\nend.\n')
         probes = byte_match.compile_probe(source, 'g10-selection-snapshot-test', 'Run;', '-$S-')
         self.assertTrue(probes)
         self.assert_anchor_fields(native, probes, 0x3195, 88,
@@ -2467,10 +2471,10 @@ class LaneBodiesTest(unittest.TestCase):
         body = body.replace(body.splitlines()[0], declaration, 1)
         source = ROOT / '.scratch/g10-menu-navigation-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
-                          '\nprocedure Proc4_0787(A0,A1:Integer;A2:Pointer);\nimplementation\n'
+                          '\nprocedure RecenterMainMapViewport(A0,A1:Integer;A2:Pointer);\nimplementation\n'
                           'var MainScreenFormPtr:Pointer;Gap6536:array[0..$A87]of Byte;\n'
                           'MenuSelectedIndex,MenuEntriesOffset,Gap6FC2,MenuLastEntryIndex,Anchor:Word;\n'
-                          'procedure Proc4_0787(A0,A1:Integer;A2:Pointer);begin end;\n' + body.replace('SCHIRM.TState4', 'Byte') +
+                          'procedure RecenterMainMapViewport(A0,A1:Integer;A2:Pointer);begin end;\n' + body.replace('SCHIRM.TState4', 'Byte') +
                           '\nprocedure Run;begin LocateSelectedMenuEntry(0,0);Anchor:=Ofs(MainScreenFormPtr);end;\nend.\n')
         probes = byte_match.compile_probe(source, 'g10-menu-navigation-test', 'Run;', '-$S-')
         self.assertTrue(probes)
@@ -2512,7 +2516,7 @@ class LaneBodiesTest(unittest.TestCase):
     def test_pair_forwarding_preserves_index_and_byte_decrement(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
-                    if decl == 'procedure Proc1_1A52;')
+                    if decl == 'procedure RemoveLastStoredKind36Tile;')
         source = ROOT / '.scratch/g10-pair-forward-test.pas'
         source.parent.mkdir(exist_ok=True)
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n'
@@ -2520,20 +2524,20 @@ class LaneBodiesTest(unittest.TestCase):
                           'var G4C8A,G4C8C,Anchor: Word;\n'
                           'procedure ClearMiddleTileAtPosition(Position:LongInt); begin end;\n{$F-}\n' + body +
                           '\n{$F+}\nprocedure Run;\n'
-                          'begin Proc1_1A52; Anchor := Ofs(G4C8A); end;\nend.\n')
+                          'begin RemoveLastStoredKind36Tile; Anchor := Ofs(G4C8A); end;\nend.\n')
         probes = byte_match.compile_probe(source, 'g10-pair-forward-test', 'Run;', '-$S-')
         self.assertTrue(probes)
         self.assert_anchor_fields(native, probes, 0x1A52, 47, (0x4C8A,), 0x4C8A)
 
     def test_board_predicate_preserves_signed_gates_and_all_board_values(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
-        declaration = 'function Proc1_179F(A0: Word; A1, A2: Integer): Boolean;'
+        declaration = 'function IsClearGroundTileInRegion(A0: Word; A1, A2: Integer): Boolean;'
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
                     if decl == declaration)
         source = ROOT / '.scratch/g10-board-predicate-test.pas'
         source.parent.mkdir(exist_ok=True)
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\nfunction IsValidMapPoint(A,B: Integer): Boolean;\nfunction GetRegionIdAtCell(A,B: Integer): Word;\nimplementation\ntype TGrid22=array[0..0,0..250] of Byte; PGrid22=^TGrid22;\nvar TerrainHeightMap,TerrainBaseKindMap,StructureTileKindMap,\n  TerrainSlopeKindMap,TileVisualVariantMap,TileOwnerIdMap: PGrid22; Anchor: Word;\nfunction IsValidMapPoint(A,B: Integer): Boolean; begin IsValidMapPoint:=True; end;\nfunction GetRegionIdAtCell(A,B: Integer): Word; begin GetRegionIdAtCell:=0; end;\n{$F-}\n' + body + '\n{$F+}\nprocedure Run;\nvar B: Boolean;\n'
-                          'begin B:=Proc1_179F(1,2,3); Anchor:=Ofs(TerrainHeightMap); end;\nend.\n')
+                          'begin B:=IsClearGroundTileInRegion(1,2,3); Anchor:=Ofs(TerrainHeightMap); end;\nend.\n')
         probes = byte_match.compile_probe(source, 'g10-board-predicate-test', 'Run;', '-$S-')
         self.assertTrue(probes)
         self.assert_anchor_fields(native, probes, 0x179F, 169,
@@ -2542,14 +2546,14 @@ class LaneBodiesTest(unittest.TestCase):
     def test_perimeter_search_preserves_frame_and_output_protocol(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
-                    if decl == 'function Proc1_1848(A0, A1: Integer; var A2: LongInt): Boolean;')
+                    if decl == 'function FindClearGroundAroundFootprint(A0, A1: Integer; var A2: LongInt): Boolean;')
         helper = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
-                      if decl == 'function Proc1_179F(A0: Word; A1, A2: Integer): Boolean;')
+                      if decl == 'function IsClearGroundTileInRegion(A0: Word; A1, A2: Integer): Boolean;')
         source = ROOT / '.scratch/g10-perimeter-test.pas'
         source.parent.mkdir(exist_ok=True)
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\nfunction IsValidMapPoint(A,B: Integer): Boolean;\nfunction GetRegionIdAtCell(A,B: Integer): Word;\nimplementation\ntype TGrid22=array[0..0,0..250] of Byte; PGrid22=^TGrid22;\nvar Sel10Board: Pointer; Gap54F6: array[0..9] of Byte;\nTerrainHeightMap,TerrainBaseKindMap,StructureTileKindMap,\n  TerrainSlopeKindMap,TileVisualVariantMap,TileOwnerIdMap: PGrid22; Anchor: Word;\nfunction IsValidMapPoint(A,B: Integer): Boolean; begin IsValidMapPoint:=True; end;\nfunction GetRegionIdAtCell(A,B: Integer): Word; begin GetRegionIdAtCell:=0; end;\n{$F-}\n' + helper + '\n' + body +
                           '\n{$F+}\nprocedure Run;\nvar B: Boolean; P: LongInt;\n'
-                          'begin B:=Proc1_1848(1,2,P); Anchor:=Ofs(TerrainHeightMap); end;\nend.\n')
+                          'begin B:=FindClearGroundAroundFootprint(1,2,P); Anchor:=Ofs(TerrainHeightMap); end;\nend.\n')
         probes = byte_match.compile_probe(source, 'g10-perimeter-test', 'Run;', '-$S-')
         self.assertTrue(probes)
         self.assert_anchor_fields(native, probes, 0x1848, 418, (0x54F2, 0x5508), 0x5500)

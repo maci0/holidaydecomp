@@ -66,41 +66,41 @@ function FieldAddr9(P: PFar9): Pointer;
 function Proc9_3942(Root: PChar; N: Word): PChar;
 function Proc9_396E(Key: string; Root: PChar): LongInt;
 function Proc9_39C2(Key: string; Root: PChar): LongInt;
-procedure Proc9_077A;
-procedure Proc9_0A54(A0, A1, A2: Word; A3, A4, A5: LongInt; Flag: Boolean);
-procedure Proc9_12E9(Index: Word);
-procedure Proc9_15E6(X, Y: Integer);
-procedure Proc9_1794(X, Y: Integer);
-procedure Proc9_1939(X, Y: Integer);
-procedure Proc9_1A4B(X, Y: Integer);
-procedure Proc9_1B3E;
+procedure CloseNewsMonitor;
+procedure QueueNewsMessage(A0, A1, A2: Word; A3, A4, A5: LongInt; Flag: Boolean);
+procedure ShowNewsEntry(Index: Word);
+procedure HandleMonitorImageMouseDown(X, Y: Integer);
+procedure HandleMonitorImageMouseUp(X, Y: Integer);
+procedure HandleMonitorTitleMouseDown(X, Y: Integer);
+procedure HandleMonitorTitleMouseUp(X, Y: Integer);
+procedure UpdateNewsMonitorPlayback;
 procedure Stub15CD(var A);
 procedure Stub625(var A, B);
 procedure Stub6AC(var A);
 procedure Stub70B(var A);
 procedure StubA31(var A, B; N: Word);
 procedure Stub8EF;
-procedure Proc9_1FFD;
-procedure Proc9_249D;
-procedure Proc9_2524(var F: file);
-procedure Proc9_25EA(var F: file);
-procedure Proc9_2A05;
-procedure Proc9_2A19(FileName: string);
-procedure Proc9_2BAE(FileName: string);
-procedure Proc9_2D72(FileName: string);
-procedure Proc9_2DFF;
-procedure Proc9_2ED8;
-procedure Proc9_2FBD;
-procedure Proc9_3098;
-procedure Proc9_3172;
-procedure Proc9_3256;
-procedure Proc9_3339;
-procedure Proc9_341C;
-procedure Proc9_34EE;
-procedure Proc9_358F;
-procedure Proc9_36B2;
-procedure Proc9_375E;
-procedure Proc9_387C;
+procedure LoadNewsMonitorResources;
+procedure FreeNewsMonitorResources;
+procedure WriteNewsMonitorState(var F: file);
+procedure ReadNewsMonitorState(var F: file);
+procedure InitializeSessionOptions;
+procedure LoadSavedGame(FileName: string);
+procedure SaveGameToFile(FileName: string);
+procedure SaveTerrainMapToFile(FileName: string);
+procedure LoadBuildingPositions;
+procedure LoadBuildingNumbers;
+procedure LoadGroupPositions;
+procedure LoadGroundNumbers;
+procedure LoadGraphicPositions;
+procedure LoadRoadPositions;
+procedure LoadRiverPositions;
+procedure LoadBuildingPrices;
+procedure LoadBuildingData;
+procedure LoadBuildingNames;
+procedure LoadBuildingCategoryNames;
+procedure LoadSabotageText;
+procedure LoadErrorMessages;
 procedure Proc9_3A30(Bucket: PArr9; Root: PChar);
 var
   W3D94: Word;
@@ -231,7 +231,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000901bd }
-procedure Proc9_01BD(FileName: string);
+procedure PlayMonitorVideo(FileName: string);
 type
   TWords6670 = packed record Pad: Word; Value: LongInt; end;
   PPath9 = ^string;
@@ -273,7 +273,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x0009034f }
-procedure Proc9_034F;
+procedure StopMonitorVideo;
 type
   TWords6670 = packed record
     Pad: Word;
@@ -300,7 +300,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000903c5 }
-function Proc9_03C5(Index: Word): string;
+function FormatNewsMessage(Index: Word): string;
 type
   TQueueEntry9 = packed record
     Stamp: LongInt;
@@ -371,12 +371,12 @@ begin
     end;
     Inc(I);
   until Texts[Queue^[Index].Code mod 3]^[Queue^[Index].Code div 3, I] = '*';
-  Proc9_03C5 := S;
+  FormatNewsMessage := S;
 end;
 {$F+}
 
 { ADDRESS: MAIN 0x0009077a }
-procedure Proc9_077A;
+procedure CloseNewsMonitor;
 var
   TV: TFernseher absolute MAP.MonitorFormPtr;
   Main: TForm absolute MAP.MainScreenFormPtr;
@@ -393,7 +393,7 @@ begin
     TV.tvimage.Width := 0;
     DATEN.DeactivateModeButton(3);
     if MAP.B662C <> 0 then
-      Proc9_034F;
+      StopMonitorVideo;
     if MAP.B662D = 1 then
     begin
       TV.MediaPlayer2.Close;
@@ -415,7 +415,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x0009087f }
-procedure Proc9_087F(Index: Word);
+procedure DrawNewsEntry(Index: Word);
 type
   TQueueEntry9 = packed record
     Stamp: LongInt;
@@ -461,13 +461,13 @@ begin
     WinProcs.BitBlt(Handles.Dest, MarkerPos.X, MarkerPos.Y, $20, $20, MarkerHandle, 0, 0, $00CC0020);
   end;
   GFX.DrawBitmapText(Pointer(TV.tvimage), 9, $C0, $26, $87, 0, 1, Queue^[Index].Text);
-  GFX.DrawBitmapText(Pointer(TV.tvimage), $A, $18, $D6, $131, 0, 1, Proc9_03C5(Index));
+  GFX.DrawBitmapText(Pointer(TV.tvimage), $A, $18, $D6, $131, 0, 1, FormatNewsMessage(Index));
   TV.tvimage.Refresh;
 end;
 {$F+}
 
 { ADDRESS: MAIN 0x00090a54 }
-procedure Proc9_0A54(A0, A1, A2: Word; A3, A4, A5: LongInt; Flag: Boolean);
+procedure QueueNewsMessage(A0, A1, A2: Word; A3, A4, A5: LongInt; Flag: Boolean);
 type
   TQueueEntry9 = packed record
     Stamp: LongInt; N0, N1: Word; V0, V1: LongInt;
@@ -532,11 +532,11 @@ begin
       begin
         if Flag then
         begin
-          SCHIRM.Proc4_0787(TCoord9(Queue^[MAP.W6638].CoordA).X,
+          SCHIRM.RecenterMainMapViewport(TCoord9(Queue^[MAP.W6638].CoordA).X,
             TCoord9(Queue^[MAP.W6638].CoordA).Y, @SCHIRM.TState4(MAP.MainScreenFormPtr^));
           Main.Hauptbild.Refresh;
         end;
-        Proc9_12E9(MAP.W6638);
+        ShowNewsEntry(MAP.W6638);
         MAP.B667D := 1;
         if (DATEN.Pair0066[0] <> 0) and (Names^[Queue^[MAP.W6638].Kind].Sound <> 'kein') then
         begin
@@ -555,11 +555,11 @@ begin
       begin
         if Flag then
         begin
-          SCHIRM.Proc4_0787(TCoord9(Queue^[MAP.W6638].CoordA).X,
+          SCHIRM.RecenterMainMapViewport(TCoord9(Queue^[MAP.W6638].CoordA).X,
             TCoord9(Queue^[MAP.W6638].CoordA).Y, @SCHIRM.TState4(MAP.MainScreenFormPtr^));
           Main.Hauptbild.Refresh;
         end;
-        Proc9_12E9(MAP.W6638);
+        ShowNewsEntry(MAP.W6638);
         MAP.B667D := 1;
         if (DATEN.Pair0066[0] <> 0) and (Names^[Queue^[MAP.W6638].Kind].Sound <> 'kein') then
         begin
@@ -578,11 +578,11 @@ begin
       begin
         if Flag then
         begin
-          SCHIRM.Proc4_0787(TCoord9(Queue^[MAP.W6638].CoordA).X,
+          SCHIRM.RecenterMainMapViewport(TCoord9(Queue^[MAP.W6638].CoordA).X,
             TCoord9(Queue^[MAP.W6638].CoordA).Y, @SCHIRM.TState4(MAP.MainScreenFormPtr^));
           Main.Hauptbild.Refresh;
         end;
-        Proc9_12E9(MAP.W6638);
+        ShowNewsEntry(MAP.W6638);
         MAP.B667D := 1;
         if (DATEN.Pair0066[0] <> 0) and (Names^[Queue^[MAP.W6638].Kind].Sound <> 'kein') then
         begin
@@ -601,11 +601,11 @@ begin
       begin
         if Flag then
         begin
-          SCHIRM.Proc4_0787(TCoord9(Queue^[MAP.W6638].CoordA).X,
+          SCHIRM.RecenterMainMapViewport(TCoord9(Queue^[MAP.W6638].CoordA).X,
             TCoord9(Queue^[MAP.W6638].CoordA).Y, @SCHIRM.TState4(MAP.MainScreenFormPtr^));
           Main.Hauptbild.Refresh;
         end;
-        Proc9_12E9(MAP.W6638);
+        ShowNewsEntry(MAP.W6638);
         MAP.B667D := 1;
         if (DATEN.Pair0066[0] <> 0) and (Names^[Queue^[MAP.W6638].Kind].Sound <> 'kein') then
         begin
@@ -621,7 +621,7 @@ begin
       end;
     4:
       begin
-        Proc9_12E9(MAP.W6638);
+        ShowNewsEntry(MAP.W6638);
         MAP.B667D := 1;
         if (DATEN.Pair0066[0] <> 0) and (Names^[Queue^[MAP.W6638].Kind].Sound <> 'kein') then
         begin
@@ -640,7 +640,7 @@ end;
 
 
 { ADDRESS: MAIN 0x000912e9 }
-procedure Proc9_12E9(Index: Word);
+procedure ShowNewsEntry(Index: Word);
 type
   TQueueEntry9 = packed record
     Pad0: array[0..$11] of Byte;
@@ -682,7 +682,7 @@ begin
     if Queue^[Index].Kind = $15 then
     begin
       GFX.NormalizeMapPoint(MAP.PLong22(@Queue^[Index].AX)^, Base);
-      Kind := DUMMY.Proc0_3DC9(Integer(Base.X), Integer(Base.Y));
+      Kind := DUMMY.ReadBoundedStructureTileKind(Integer(Base.X), Integer(Base.Y));
       for I := 0 to GFX.PSel6(MAP.Sel10Board)^[Kind].W6 - 1 do
         for J := 0 to PIntegerTile9(@GFX.PSel6(MAP.Sel10Board)^[Kind].B8)^ - 1 do
         begin
@@ -702,7 +702,7 @@ begin
     TV.tvleiimage.Left := 0;
     TV.tvimage.Width := $160;
     TV.tvimage.Height := $13F;
-    Proc9_087F(Index);
+    DrawNewsEntry(Index);
     Handles.Source := Back.Canvas.Handle;
     Handles.Dest := TV.tvleiimage.Canvas.Handle;
     WinProcs.BitBlt(Handles.Dest, 0, 0, $160, $10, Handles.Source, 0, 0, $00CC0020);
@@ -721,7 +721,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00091599 }
-function Proc9_1599(X, Y: Integer; Region: ShortInt): Boolean;
+function IsMonitorControlHit(X, Y: Integer; Region: ShortInt): Boolean;
 type
   TBounds9 = packed record
     AMin, BMin, AMax, BMax: Integer;
@@ -733,14 +733,14 @@ type
 var
   Bounds: TBoundsView9 absolute KOMPASS.Data1A00_0000;
 begin
-  Proc9_1599 := PointWithinBounds(X, Y,
+  IsMonitorControlHit := PointWithinBounds(X, Y,
     Bounds.Rows[Region].AMin, Bounds.Rows[Region].BMin,
     Bounds.Rows[Region].AMax, Bounds.Rows[Region].BMax);
 end;
 {$F+}
 
 { ADDRESS: MAIN 0x000915e6 }
-procedure Proc9_15E6(X, Y: Integer);
+procedure HandleMonitorImageMouseDown(X, Y: Integer);
 type
   TBoundsEntry9 = packed record AX, AY, BX, BY: Integer; end;
   TBounds9 = packed record
@@ -757,7 +757,7 @@ var
   Region: Byte absolute MAP.Pad664E;
 begin
   if MAP.B662C = 1 then
-    Proc9_034F;
+    StopMonitorVideo;
   if MAP.B662D = 1 then
   begin
     TV.MediaPlayer2.Close;
@@ -768,7 +768,7 @@ begin
   MarkerHandle := Marker.Canvas.Handle;
   Handles.Dest := TV.tvimage.Canvas.Handle;
   MAP.B6662 := 0;
-  if Proc9_1599(X, Y, 2) and (MAP.B6663 = 1) then
+  if IsMonitorControlHit(X, Y, 2) and (MAP.B6663 = 1) then
   begin
     Region := 2;
     WinProcs.BitBlt(Handles.Dest, Bounds.Rows[2].AX, Bounds.Rows[2].AY,
@@ -776,7 +776,7 @@ begin
     TV.tvimage.Refresh;
     SOUND.PlaySoundEffect(8);
   end;
-  if Proc9_1599(X, Y, 3) and (MAP.B6663 = 1) then
+  if IsMonitorControlHit(X, Y, 3) and (MAP.B6663 = 1) then
   begin
     Region := 3;
     WinProcs.BitBlt(Handles.Dest, Bounds.Rows[3].AX, Bounds.Rows[3].AY,
@@ -784,13 +784,13 @@ begin
     TV.tvimage.Refresh;
     SOUND.PlaySoundEffect(8);
   end;
-  if Proc9_1599(X, Y, 1) and (MAP.B6663 = 1) then
+  if IsMonitorControlHit(X, Y, 1) and (MAP.B6663 = 1) then
   begin
     Region := 1;
     TV.tvimage.Refresh;
     SOUND.PlaySoundEffect(8);
   end;
-  if Proc9_1599(X, Y, 4) and (MAP.B6663 = 1) then
+  if IsMonitorControlHit(X, Y, 4) and (MAP.B6663 = 1) then
   begin
     Region := 4;
     WinProcs.BitBlt(Handles.Dest, Bounds.Rows[4].AX, Bounds.Rows[4].AY,
@@ -802,7 +802,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00091794 }
-procedure Proc9_1794(X, Y: Integer);
+procedure HandleMonitorImageMouseUp(X, Y: Integer);
 type
   TQueueEntry9 = packed record Pad: array[0..$113] of Byte; AX, AY, BX, BY: Word; end;
   TQueue9 = array[0..25] of TQueueEntry9;
@@ -815,32 +815,32 @@ var
   Words: TWords6670 absolute MAP.Pad6670;
   Region: Byte absolute MAP.Pad664E;
 begin
-  if Proc9_1599(X, Y, 2) and (MAP.B6663 = 0) and (Region = 2) then
+  if IsMonitorControlHit(X, Y, 2) and (MAP.B6663 = 0) and (Region = 2) then
   begin
     if Integer(MAP.W6638) > 0 then
       Dec(MAP.W6638)
     else
       MAP.W6638 := 0;
     Words.Value := 3;
-    Proc9_087F(MAP.W6638);
+    DrawNewsEntry(MAP.W6638);
     SOUND.PlaySoundEffect($A);
   end;
-  if Proc9_1599(X, Y, 3) and (MAP.B6663 = 0) and (Region = 3) then
+  if IsMonitorControlHit(X, Y, 3) and (MAP.B6663 = 0) and (Region = 3) then
   begin
     if Integer(MAP.W6638) < Integer(MAP.W6664) then
       Inc(MAP.W6638)
     else
       MAP.W6638 := MAP.W6664;
     Words.Value := 3;
-    Proc9_087F(MAP.W6638);
+    DrawNewsEntry(MAP.W6638);
     SOUND.PlaySoundEffect($A);
   end;
-  if Proc9_1599(X, Y, 1) and (MAP.B6663 = 0) and (Region = 1) then
+  if IsMonitorControlHit(X, Y, 1) and (MAP.B6663 = 0) and (Region = 1) then
   begin
     if MAP.B662E = 1 then
     begin
       MAP.B662E := 0;
-      SCHIRM.Proc4_0787(Queue^[MAP.W6638].BX, Queue^[MAP.W6638].BY,
+      SCHIRM.RecenterMainMapViewport(Queue^[MAP.W6638].BX, Queue^[MAP.W6638].BY,
         @SCHIRM.TState4(MAP.MainScreenFormPtr^));
       PMain9(MAP.MainScreenFormPtr)^.Image.Refresh;
       SOUND.PlaySoundEffect($A);
@@ -848,26 +848,26 @@ begin
     else
     begin
       MAP.B662E := 1;
-      SCHIRM.Proc4_0787(Queue^[MAP.W6638].AX, Queue^[MAP.W6638].AY,
+      SCHIRM.RecenterMainMapViewport(Queue^[MAP.W6638].AX, Queue^[MAP.W6638].AY,
         @SCHIRM.TState4(MAP.MainScreenFormPtr^));
       PMain9(MAP.MainScreenFormPtr)^.Image.Refresh;
       SOUND.PlaySoundEffect($A);
     end;
   end;
-  if Proc9_1599(X, Y, 4) and (MAP.B6663 = 0) and (Region = 4) then
+  if IsMonitorControlHit(X, Y, 4) and (MAP.B6663 = 0) and (Region = 4) then
   begin
     MAP.B6662 := 1;
     SOUND.PlaySoundEffect($A);
   end;
   MAP.B6663 := 1;
   if MAP.B6662 = 1 then
-    Proc9_077A;
+    CloseNewsMonitor;
   if MAP.B6662 = 0 then
-    Proc9_087F(MAP.W6638);
+    DrawNewsEntry(MAP.W6638);
 end;
 
 { ADDRESS: MAIN 0x00091939 }
-procedure Proc9_1939(X, Y: Integer);
+procedure HandleMonitorTitleMouseDown(X, Y: Integer);
 type
   TCanvasHandles9 = packed record
     Source, Dest: Word;
@@ -881,7 +881,7 @@ var
   Cursor: TPoint absolute MAP.P6046;
 begin
   if MAP.B662C = 1 then
-    Proc9_034F;
+    StopMonitorVideo;
   if MAP.B662D = 1 then
   begin
     TV.MediaPlayer2.Close;
@@ -889,7 +889,7 @@ begin
     SOUND.SetWaveOutputVolume(MAP.WaveEffectsVolume);
     MAP.B662D := 0;
   end;
-  if Proc9_1599(X, Y, 5) and (MAP.B6663 = 1) then
+  if IsMonitorControlHit(X, Y, 5) and (MAP.B6663 = 1) then
   begin
     Region := 5;
     Handles.Source := Pictures[1].Canvas.Handle;
@@ -897,7 +897,7 @@ begin
     WinProcs.BitBlt(Handles.Dest, 0, 0, $10, $10, Handles.Source, 0, 0, $00CC0020);
     TV.tvleiimage.Refresh;
   end;
-  if Proc9_1599(X, Y, 6) and (MAP.B6663 = 1) then
+  if IsMonitorControlHit(X, Y, 6) and (MAP.B6663 = 1) then
   begin
     Region := 6;
     WinProcs.GetCursorPos(Cursor);
@@ -909,7 +909,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00091a4b }
-procedure Proc9_1A4B(X, Y: Integer);
+procedure HandleMonitorTitleMouseUp(X, Y: Integer);
 type
   THandles9 = packed record Source, Dest, Back: Word; end;
   TLabelBounds9 = packed record
@@ -925,12 +925,12 @@ var
   Bounds: TLabelBounds9 absolute KOMPASS.Data1A00_0000;
   Region: Byte absolute MAP.Pad664E;
 begin
-  if Proc9_1599(X, Y, 5) and (MAP.B6663 = 0) and (Region = 5) then
+  if IsMonitorControlHit(X, Y, 5) and (MAP.B6663 = 0) and (Region = 5) then
     MAP.B6662 := 1;
   if Region = 6 then
     TV.ClientHeight := $14F;
   if MAP.B6662 = 1 then
-    Proc9_077A;
+    CloseNewsMonitor;
   Handles.Source := Back.Canvas.Handle;
   Handles.Dest := TV.tvleiimage.Canvas.Handle;
   WinProcs.BitBlt(Handles.Dest, 0, 0, $160, $10, Handles.Source, 0, 0, $00CC0020);
@@ -938,12 +938,12 @@ begin
     0, 1, PLabelText9(MAP.G6634)^);
   TV.tvleiimage.Refresh;
   if MAP.B6662 = 0 then
-    Proc9_087F(MAP.W6638);
+    DrawNewsEntry(MAP.W6638);
   MAP.B6663 := 1;
 end;
 
 { ADDRESS: MAIN 0x00091b3e }
-procedure Proc9_1B3E;
+procedure UpdateNewsMonitorPlayback;
 type
   TQueueEntry9 = packed record
     Pad0: array[0..$11] of Byte; Kind: Word; Text: string;
@@ -1018,16 +1018,16 @@ begin
         if Names^[Queue^[MAP.W6638].Kind].Video <> 'kein' then
         begin
           if Words.Value = 0 then
-            Proc9_01BD(Names^[Queue^[MAP.W6638].Kind].Video);
+            PlayMonitorVideo(Names^[Queue^[MAP.W6638].Kind].Video);
           if (Words.Value <> 2) and (Words.Value <> 3) and (MAP.B662C = 1) then
             if (TV.MediaPlayer1.Length = TV.MediaPlayer1.Position) and (MAP.B662C = 1) then
             begin
-              Proc9_034F;
-              Proc9_077A;
+              StopMonitorVideo;
+              CloseNewsMonitor;
             end;
         end
         else
-          Proc9_077A;
+          CloseNewsMonitor;
       end;
     end
     else if WinProcs.GetTickCount - Ticks >= 6000 then
@@ -1035,16 +1035,16 @@ begin
       if Names^[Queue^[MAP.W6638].Kind].Video <> 'kein' then
       begin
         if Words.Value = 0 then
-          Proc9_01BD(Names^[Queue^[MAP.W6638].Kind].Video);
+          PlayMonitorVideo(Names^[Queue^[MAP.W6638].Kind].Video);
         if (Words.Value <> 2) and (Words.Value <> 3) and (MAP.B662C = 1) then
           if (TV.MediaPlayer1.Length = TV.MediaPlayer1.Position) and (MAP.B662C = 1) then
           begin
-            Proc9_034F;
-            Proc9_077A;
+            StopMonitorVideo;
+            CloseNewsMonitor;
           end;
       end
       else
-        Proc9_077A;
+        CloseNewsMonitor;
     end;
   end;
 end;
@@ -1074,7 +1074,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00091ffd }
-procedure Proc9_1FFD;
+procedure LoadNewsMonitorResources;
 {$I-}
 type
   PString9 = ^string;
@@ -1170,7 +1170,7 @@ end;
 {$I+}
 
 { ADDRESS: MAIN 0x0009249d }
-procedure Proc9_249D;
+procedure FreeNewsMonitorResources;
 var
   I: Word;
 begin
@@ -1186,7 +1186,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00092524 }
-procedure Proc9_2524(var F: file);
+procedure WriteNewsMonitorState(var F: file);
 {$I-}
 begin
   BlockWrite(F, MAP.W6664, $2);
@@ -1202,7 +1202,7 @@ end;
 {$I+}
 
 { ADDRESS: MAIN 0x000925ea }
-procedure Proc9_25EA(var F: file);
+procedure ReadNewsMonitorState(var F: file);
 {$I-}
 begin
   BlockRead(F, MAP.W6664, $2);
@@ -1246,7 +1246,7 @@ var
 begin
   if MAP.B662C = 1 then
   begin
-    Proc9_034F;
+    StopMonitorVideo;
     if MAP.B662D = 1 then
     begin
       TV.MediaPlayer2.Close;
@@ -1264,7 +1264,7 @@ begin
       $1B, $20:
         begin
           StopTV;
-          Proc9_077A;
+          CloseNewsMonitor;
         end;
       $25:
         begin
@@ -1274,7 +1274,7 @@ begin
           else
             MAP.W6638 := 0;
           Words.Value := 3;
-          Proc9_087F(MAP.W6638);
+          DrawNewsEntry(MAP.W6638);
           SOUND.PlaySoundEffect(9);
         end;
       $27:
@@ -1285,7 +1285,7 @@ begin
           else
             MAP.W6638 := MAP.W6664;
           Words.Value := 3;
-          Proc9_087F(MAP.W6638);
+          DrawNewsEntry(MAP.W6638);
           SOUND.PlaySoundEffect(9);
         end;
       $D:
@@ -1294,8 +1294,8 @@ begin
           if MAP.B662E = 1 then
           begin
             MAP.B662E := 0;
-            Proc9_087F(MAP.W6638);
-            SCHIRM.Proc4_0787(Queue^[MAP.W6638].BX, Queue^[MAP.W6638].BY,
+            DrawNewsEntry(MAP.W6638);
+            SCHIRM.RecenterMainMapViewport(Queue^[MAP.W6638].BX, Queue^[MAP.W6638].BY,
               @SCHIRM.TState4(MAP.MainScreenFormPtr^));
             PMainKey9(MAP.MainScreenFormPtr)^.Image.Refresh;
             SOUND.PlaySoundEffect(9);
@@ -1303,8 +1303,8 @@ begin
           else
           begin
             MAP.B662E := 1;
-            Proc9_087F(MAP.W6638);
-            SCHIRM.Proc4_0787(Queue^[MAP.W6638].AX, Queue^[MAP.W6638].AY,
+            DrawNewsEntry(MAP.W6638);
+            SCHIRM.RecenterMainMapViewport(Queue^[MAP.W6638].AX, Queue^[MAP.W6638].AY,
               @SCHIRM.TState4(MAP.MainScreenFormPtr^));
             PMainKey9(MAP.MainScreenFormPtr)^.Image.Refresh;
             SOUND.PlaySoundEffect(9);
@@ -1316,20 +1316,20 @@ begin
     if Key = $73 then
     begin
       Key := $FF;
-      Proc9_077A;
+      CloseNewsMonitor;
     end;
 end;
 
 { ADDRESS: MAIN 0x0009286b }
 procedure TFernseher.tvimageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  Proc9_15E6(X, Y);
+  HandleMonitorImageMouseDown(X, Y);
 end;
 
 { ADDRESS: MAIN 0x0009287d }
 procedure TFernseher.tvimageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  Proc9_1794(X, Y);
+  HandleMonitorImageMouseUp(X, Y);
 end;
 
 { ADDRESS: MAIN 0x0009288f }
@@ -1350,7 +1350,7 @@ begin
     PTVDragStateView(Self)^.Collapsed := Byte(ssDouble in Shift);
   end
   else
-    Proc9_1939(X, Y);
+    HandleMonitorTitleMouseDown(X, Y);
 end;
 
 { ADDRESS: MAIN 0x00092922 }
@@ -1362,7 +1362,7 @@ begin
       Height := PTVDragStateView(Self)^.ExpandedHeight;
   end
   else
-    Proc9_1A4B(X, Y);
+    HandleMonitorTitleMouseUp(X, Y);
 end;
 
 { ADDRESS: MAIN 0x00092955 }
@@ -1382,13 +1382,13 @@ end;
 { ADDRESS: MAIN 0x000929e2 }
 procedure TFernseher.FormHide;
 begin
-  if MAP.B662C <> 0 then Proc9_034F;
+  if MAP.B662C <> 0 then StopMonitorVideo;
   ActivateWaveMixer;
   SetWaveOutputVolume(MAP.WaveEffectsVolume);
 end;
 
 { ADDRESS: MAIN 0x00092a05 }
-procedure Proc9_2A05;
+procedure InitializeSessionOptions;
 begin
   STATEIO.InitializeGameOptions;
   DATEN.ResetSessionFlags;
@@ -1396,7 +1396,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00092a19 }
-procedure Proc9_2A19(FileName: string);
+procedure LoadSavedGame(FileName: string);
 {$I-}
 type
   PStateFile9 = ^TState4;
@@ -1412,8 +1412,8 @@ begin
   DATEN.ReadEconomyAndWindowStates(F);
   ABRECHNE.ReadAccountingStateFromFile(F);
   ANIM.ReadAnimationState(F);
-  AUKTION.Proc5_2506(F);
-  BAUMENU.Proc3_34A0(F, BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
+  AUKTION.ReadAuctionState(F);
+  BAUMENU.ReadBuildMenuState(F, BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
   SABOTAGE.ReadStateHook(F);
   DATEN.ReadModeButtonStates(F);
   BAUEN.ReadBuildState(F);
@@ -1422,7 +1422,7 @@ begin
   DATEN.ReadTimedEventsState(F);
   GELDMENU.ReadFinanceWindowState(F, GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
   GFX.ReadGameCalendar(F);
-  BAUMENU.Proc3_3E46(F);
+  BAUMENU.ReadCursorState(F);
 
 {$IFDEF ENGLISH}
 MIDIPLAY.ReadStateHook
@@ -1430,12 +1430,12 @@ MIDIPLAY.ReadStateHook
 BAUMENU.ReadStateHook
 {$ENDIF}
 (F);
-  MONITOR.Proc9_25EA(F);
+  MONITOR.ReadNewsMonitorState(F);
   BACKGROU.ReadStateHook(F);
   SCHIRM.ReadMainWindowState(F, PStateFile9(MAP.MainScreenFormPtr)^);
   SOUND.ReadStateHook(F);
   SEG15.ReadFinanceAndStatisticsState(@F);
-  UBERMENU.Proc16_3C6D(F);
+  UBERMENU.ReadConstructionDragState(F);
   ENDE.ReadStateHook(F);
   UEMAP2.ReadOverviewWindowState(F, UEMAP2.TOver23(MAP.OverviewMapFormPtr^));
   SOUND.ReadSoundEventState(F);
@@ -1444,7 +1444,7 @@ end;
 {$I+}
 
 { ADDRESS: MAIN 0x00092bae }
-procedure Proc9_2BAE(FileName: string);
+procedure SaveGameToFile(FileName: string);
 {$I-}
 type
   PStateFile9 = ^TState4;
@@ -1459,8 +1459,8 @@ begin
   DATEN.WriteEconomyAndWindowStates(F);
   ABRECHNE.WriteAccountingStateToFile(F);
   ANIM.WriteAnimationState(F);
-  AUKTION.Proc5_25F4(F);
-  BAUMENU.Proc3_3350(F, BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
+  AUKTION.WriteAuctionState(F);
+  BAUMENU.WriteBuildMenuState(F, BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
   SABOTAGE.WriteStateHook(F);
   DATEN.WriteModeButtonStates(F);
   BAUEN.WriteBuildState(F);
@@ -1472,7 +1472,7 @@ begin
   DATEN.WriteTimedEventsState(F);
   GELDMENU.WriteFinanceWindowState(F, GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
   GFX.WriteGameCalendar(F);
-  BAUMENU.Proc3_3DD6(F);
+  BAUMENU.WriteCursorState(F);
 
 {$IFDEF ENGLISH}
 MIDIPLAY.WriteStateHook
@@ -1480,12 +1480,12 @@ MIDIPLAY.WriteStateHook
 BAUMENU.WriteStateHook
 {$ENDIF}
 (F);
-  MONITOR.Proc9_2524(F);
+  MONITOR.WriteNewsMonitorState(F);
   BACKGROU.WriteStateHook(F);
   SCHIRM.WriteMainWindowState(F, PStateFile9(MAP.MainScreenFormPtr)^);
   SOUND.WriteStateHook(F);
   SEG15.WriteFinanceAndStatisticsState(@F);
-  UBERMENU.Proc16_3C3C(F);
+  UBERMENU.WriteConstructionDragState(F);
   ENDE.WriteStateHook(F);
   UEMAP2.WriteOverviewWindowState(F, POver23(MAP.OverviewMapFormPtr)^);
   SOUND.WriteSoundEventState(F);
@@ -1494,7 +1494,7 @@ end;
 {$I+}
 
 { ADDRESS: MAIN 0x00092d72 }
-procedure Proc9_2D72(FileName: string);
+procedure SaveTerrainMapToFile(FileName: string);
 {$I-}
 type
   TMapHeader9 = packed array[0..$FF] of Byte;
@@ -1517,7 +1517,7 @@ end;
 {$I+}
 
 { ADDRESS: MAIN 0x00092dff }
-procedure Proc9_2DFF;
+procedure LoadBuildingPositions;
 {$I-}
 type
   PString9 = ^string;
@@ -1547,7 +1547,7 @@ end;
 {$I+}
 
 { ADDRESS: MAIN 0x00092ed8 }
-procedure Proc9_2ED8;
+procedure LoadBuildingNumbers;
 {$I-}
 type
   PString9 = ^string;
@@ -1579,7 +1579,7 @@ end;
 {$I+}
 
 { ADDRESS: MAIN 0x00092fbd }
-procedure Proc9_2FBD;
+procedure LoadGroupPositions;
 {$I-}
 type
   PString9 = ^string;
@@ -1613,7 +1613,7 @@ end;
 {$I+}
 
 { ADDRESS: MAIN 0x00093098 }
-procedure Proc9_3098;
+procedure LoadGroundNumbers;
 {$I-}
 type
   PString9 = ^string;
@@ -1643,7 +1643,7 @@ end;
 {$I+}
 
 { ADDRESS: MAIN 0x00093172 }
-procedure Proc9_3172;
+procedure LoadGraphicPositions;
 {$I-}
 type
   PString9 = ^string;
@@ -1679,7 +1679,7 @@ end;
 {$I+}
 
 { ADDRESS: MAIN 0x00093256 }
-procedure Proc9_3256;
+procedure LoadRoadPositions;
 {$I-}
 type
   PString9 = ^string;
@@ -1711,7 +1711,7 @@ end;
 {$I+}
 
 { ADDRESS: MAIN 0x00093339 }
-procedure Proc9_3339;
+procedure LoadRiverPositions;
 {$I-}
 type
   PString9 = ^string;
@@ -1747,7 +1747,7 @@ end;
 {$I+}
 
 { ADDRESS: MAIN 0x0009341c }
-procedure Proc9_341C;
+procedure LoadBuildingPrices;
 {$I-}
 type
   PString9 = ^string;
@@ -1774,7 +1774,7 @@ end;
 {$I+}
 
 { ADDRESS: MAIN 0x000934ee }
-procedure Proc9_34EE;
+procedure LoadBuildingData;
 {$I-}
 type
   PString9 = ^string;
@@ -1800,7 +1800,7 @@ end;
 {$I+}
 
 { ADDRESS: MAIN 0x0009358f }
-procedure Proc9_358F;
+procedure LoadBuildingNames;
 {$I-}
 type
   PString9 = ^string;
@@ -1845,7 +1845,7 @@ end;
 {$I+}
 
 { ADDRESS: MAIN 0x000936b2 }
-procedure Proc9_36B2;
+procedure LoadBuildingCategoryNames;
 {$I-}
 type
   PString9 = ^string;
@@ -1870,7 +1870,7 @@ end;
 {$I+}
 
 { ADDRESS: MAIN 0x0009375e }
-procedure Proc9_375E;
+procedure LoadSabotageText;
 {$I-}
 type
   PString9 = ^string;
@@ -1899,7 +1899,7 @@ end;
 {$I+}
 
 { ADDRESS: MAIN 0x0009387c }
-procedure Proc9_387C;
+procedure LoadErrorMessages;
 {$I-}
 type
   PString9 = ^string;

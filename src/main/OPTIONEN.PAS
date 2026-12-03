@@ -743,7 +743,7 @@ begin
   DATEN.SaveAndDisableOtherWindows($A);
   { Preserve the native receiver load before passing the control. }
   HELP.CollapseControlHeight(TControl(@PControlByte(CollapsibleControl.Value)^));
-  SCHIRM.Proc4_24A0;
+  SCHIRM.PauseMainAnimationTimer;
   InitializeOptionsWindow;
   MusicEnabledToggle.Selected := DATEN.Pair005A[1];
   Track1EnabledToggle.Selected := Tracks.Enabled[0];
@@ -854,7 +854,7 @@ begin
   DATEN.RestoreWindowEnabledStates;
   DATEN.DeactivateModeButton(2);
   ReleaseOptionsBitmaps;
-  SCHIRM.Proc4_24B7;
+  SCHIRM.ResumeMainAnimationTimer;
   TForm(MAP.MainScreenFormPtr).SetFocus;
   Close;
 end;

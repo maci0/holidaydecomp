@@ -17,12 +17,12 @@ TIMEOUT = tomllib.loads((ROOT / "rebrew-project.toml").read_text())["compiler"][
 class BaumenuDetailsTest(unittest.TestCase):
     def test_complete_labels_with_direct_formatter(self):
         source = (ROOT / "src/main/BAUMENU.PAS").read_text()
-        types = source[source.index("\ntype\n") + 1:source.index("function Proc3_015F(")]
-        start = source.index("procedure Proc3_16C8;", source.index("\nimplementation\n"))
+        types = source[source.index("\ntype\n") + 1:source.index("function HitTestBuildMenuControl(")]
+        start = source.index("procedure DrawSelectedBuildingDetails;", source.index("\nimplementation\n"))
         body = source[start:source.index("\nend;", start) + 5]
-        names = ("Proc3_1502", "Proc3_10A9", "Proc3_0E4D", "Proc3_1374")
+        names = ("DrawBuildMenuControlText", "DrawBuildingPreviewBackground", "DrawBuildingPreview", "RestoreBuildRotationButton")
         helpers = [next(line for line in source.splitlines() if line.startswith("procedure " + name + "(")) for name in names]
-        declaration = next(line for line in source.splitlines() if line.startswith("procedure Proc3_16C8("))
+        declaration = next(line for line in source.splitlines() if line.startswith("procedure DrawSelectedBuildingDetails("))
         work = ROOT / ".scratch/baumenu-details-test"
         work.mkdir(parents=True, exist_ok=True)
         (work / "BMATCHU.PAS").write_text(
@@ -44,7 +44,7 @@ class BaumenuDetailsTest(unittest.TestCase):
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU,MAP,GFX;begin\n"
                            "Inspect(MAP.Pad6058,MAP.Pad6058[1],MAP.BuildingLongNamesPtr,MAP.G736E,MAP.G7372,MAP.BuildingCategoryNamesPtr);\n"
-                           "Proc3_16C8(ProbeObj);KeepFormat;end.\n")
+                           "DrawSelectedBuildingDetails(ProbeObj);KeepFormat;end.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=TIMEOUT, extra_args=("-$S-",))
         image, original = decompile.Image(result.exe_path), decompile.Image(ORIGINAL)
         segment = image.segments[0]

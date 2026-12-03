@@ -464,9 +464,9 @@ class EnglishBindingTest(unittest.TestCase):
         game_names = {(9, 0x327): "RestoreFileMenuRegionBackground", (9, 0x3E5): "DrawPressedFileMenuButtonCaption", (9, 0x460): "DrawFileMenuButtonCaption",
                       (9, 0x4D9): "RestoreFileMenuButton", (9, 0x5C3): "DrawPressedFileMenuButton", (9, 0x3D8B): "PlaySoundEffect",
                       (7, 0x353B): "DrawBitmapText", (26, 0x1C1B): "HandleTextInputPointer",
-                      (26, 0x19D7): "HandleTextInputKeyDown", (5, 0x24B7): "Proc4_24B7",
-                      (3, 0x3582): "ReturnToStartMenu", (9, 0xEEF): "Proc8_0E03",
-                      (9, 0x104E): "Proc8_0F27", (9, 0x110C): "DeleteSelectedMapFile"}
+                      (26, 0x19D7): "HandleTextInputKeyDown", (5, 0x24B7): "ResumeMainAnimationTimer",
+                      (3, 0x3582): "ReturnToStartMenu", (9, 0xEEF): "ActivateFileMenuSave",
+                      (9, 0x104E): "LoadSelectedFileMenuGame", (9, 0x110C): "DeleteSelectedMapFile"}
         game_targets = {target: unique(name) for target, name in game_names.items()}
         background_segment, background_entry = unique("RestoreFileMenuRegionBackground")
         hit_target = (background_segment, background_entry - 77)

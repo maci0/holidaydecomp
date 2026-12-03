@@ -64,7 +64,7 @@ begin
 end;
 begin
  CaptureBindings;RetainSdkOperations;ProbeWindowOperations;
- LoadEndingText(Window);Proc13_1016(Window);
+ LoadEndingText(Window);ShowGameOutcomeMovie(Window);
 end.
 """)
         result = compile_ne(work / "ENDPROBE.DPR", workdir=work / "compiler",
@@ -230,7 +230,7 @@ class EnglishEndingsTest(unittest.TestCase):
 
     def test_complete_english_activation_strings_tables_and_virtual_slot(self):
         owner, entry, old, new, ni, ai = self.complete(
-            "Proc13_1016", 0x128D, 1121, 406, "\nbegin\n R.Image1.Show;")
+            "ShowGameOutcomeMovie", 0x128D, 1121, 406, "\nbegin\n R.Image1.Show;")
         self.assertEqual(ai[0].op_str, "0x100, 0")
         c, sdk, excluded = self.bindings(), self.sdk(), set()
         bindings = {0x5B: c["DATEN.Pair005A"] + 1, 0x7B6E: c["MAP.TileAnchorB[$FC]"],
@@ -238,8 +238,8 @@ class EnglishEndingsTest(unittest.TestCase):
                     0x71: c["DATEN.Pair0070"] + 1, 0x6F: c["DATEN.Pair006E"] + 1,
                     0x6E: c["DATEN.Pair006E"], 0x5098: c["MAP.Pad4E8C[$7A]"],
                     0x51BC: c["MAP.Pad4F9C[$8E]"]}
-        named = {(5, 0x24A0): "Proc4_24A0", (3, 0x3DF6): "StopMusicPlayback",
-                 (1, 0x3FAB): "CollapseControlHeight", (10, 0x77A): "Proc9_077A",
+        named = {(5, 0x24A0): "PauseMainAnimationTimer", (3, 0x3DF6): "StopMusicPlayback",
+                 (1, 0x3FAB): "CollapseControlHeight", (10, 0x77A): "CloseNewsMonitor",
                  (3, 0x39CA): "SaveAndDisableOtherWindows", (15, 0xB73): "InitializeEndingWindow",
                  (9, 0x31ED): "DeactivateWaveMixer"}
         native, code = self.native.seg_bytes(14), self.image.seg_bytes(owner - 1)

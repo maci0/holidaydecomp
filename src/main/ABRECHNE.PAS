@@ -22,12 +22,12 @@ type
     Tail: array[3..9] of LongInt;
   end;
   PBoard1 = ^TBoard1;
-function Proc1_05D9(A0: Byte): LongInt;
-function Proc1_062C: LongInt;
+function ComputeActorCompanyCharge(A0: Byte): LongInt;
+function ComputeSelectedPropertyValueCharge: LongInt;
 function ComputeBuildingRepairCost(A0, A1: Byte): LongInt;
 function ComputeActorPropertyValue(A0: Byte): LongInt;
 function ComputeActorNetWorth(A0: Byte): LongInt;
-procedure Proc1_1B4B;
+procedure UpdateClassZeroNodeKind36Tiles;
 procedure DispatchAccountingTick;
 procedure ReadAccountingStateFromFile(var A0: File);
 procedure WriteAccountingStateToFile(var A0: File);
@@ -133,7 +133,7 @@ begin
 end;
 {$ENDIF}
 { ADDRESS: MAIN 0x00010134 }
-function Proc1_0134(A0: Byte): LongInt;
+function SumActorClassZeroCountsAboveFee320(A0: Byte): LongInt;
 type
   PNode1 = ^TNode1;
   TNode1 = packed record
@@ -159,7 +159,7 @@ begin
         Total := LongInt(Value10) + Total;
     Cursor := Cursor^.Next;
   end;
-  Proc1_0134 := Total;
+  SumActorClassZeroCountsAboveFee320 := Total;
 end;
 {$F+}
 
@@ -335,7 +335,7 @@ begin
          and (State^.Flags[5] <> 0)
          and (State^.Flags[6] <> 0)
          and (State^.Flags[7] <> 0);
-    4: B := Proc1_0134(1) >= 4000;
+    4: B := SumActorClassZeroCountsAboveFee320(1) >= 4000;
     5: B := SumActorKind109Value(1) >= 4000;
     6: B := (SumRecentFinanceHistory(1, PRecord1(@FinanceMenuFormPtr^)^) >= 12000)
          and (ComputeWeightedRegionScore > 70);
@@ -427,21 +427,21 @@ begin
         DATEN.Pair0068[4]:=0;
         PLong1(@DATEN.Pair0068[0])^:=0;
       end;
-      SCHLUSS.Proc13_1016(SCHLUSS.PMovieState13(PPointer1(@MAP.EndingMusicStateView[4])^)^);
+      SCHLUSS.ShowGameOutcomeMovie(SCHLUSS.PMovieState13(PPointer1(@MAP.EndingMusicStateView[4])^)^);
     end
     else if HasPlayerLostScenario then
     begin
       DATEN.Pair0070[1]:=0;
       PLong1(@DATEN.Pair0068[0])^:=0;
       DATEN.Pair0068[4]:=0;
-      SCHLUSS.Proc13_1016(SCHLUSS.PMovieState13(PPointer1(@MAP.EndingMusicStateView[4])^)^);
+      SCHLUSS.ShowGameOutcomeMovie(SCHLUSS.PMovieState13(PPointer1(@MAP.EndingMusicStateView[4])^)^);
     end;
 end;
 
 {$F+}
 
 { ADDRESS: MAIN 0x000105d9 }
-function Proc1_05D9(A0: Byte): LongInt;
+function ComputeActorCompanyCharge(A0: Byte): LongInt;
 type
   TStats1 = packed record
     Counts: array[1..60] of Byte;
@@ -455,17 +455,17 @@ type
 var
   Multiplier: TMultiplier1 absolute Pad64C2;
 begin
-  Proc1_05D9 := PStats1(G6F24)^.Amounts[A0] * PStats1(G6F24)^.Counts[A0]
+  ComputeActorCompanyCharge := PStats1(G6F24)^.Amounts[A0] * PStats1(G6F24)^.Counts[A0]
     * Multiplier.Value;
 end;
 
 { ADDRESS: MAIN 0x0001062c }
-function Proc1_062C: LongInt;
+function ComputeSelectedPropertyValueCharge: LongInt;
 begin
   if DATEN.Pair0070[2] <> 0 then
-    Proc1_062C := ComputeActorPropertyValue(1) div 120
+    ComputeSelectedPropertyValueCharge := ComputeActorPropertyValue(1) div 120
   else
-    Proc1_062C := 0;
+    ComputeSelectedPropertyValueCharge := 0;
 end;
 
 { ADDRESS: MAIN 0x00010660 }
@@ -921,7 +921,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000115dd }
-procedure Proc1_15DD(A0: Word);
+procedure AdjustOriginActorsNearClearRegionTile(A0: Word);
 type
   TState1 = packed record
     Pad0: array[0..2]of Byte;
@@ -953,7 +953,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000116be }
-procedure Proc1_16BE(A0: Word);
+procedure AdjustOriginActorsNearClearType2Tile(A0: Word);
 type
   TState1 = packed record
     Pad0: array[0..2]of Byte;
@@ -985,7 +985,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x0001179f }
-function Proc1_179F(A0: Word; A1, A2: Integer): Boolean;
+function IsClearGroundTileInRegion(A0: Word; A1, A2: Integer): Boolean;
 var
   Flag: Boolean;
 begin
@@ -995,14 +995,14 @@ begin
     and (StructureTileKindMap^[A1, A2] = $FF) and (TileOwnerIdMap^[A1, A2] = 0)
     and (TerrainHeightMap^[A1, A2] = 1) then
     Flag := True;
-  Proc1_179F := Flag;
+  IsClearGroundTileInRegion := Flag;
 end;
 
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x00011848 }
-function Proc1_1848(A0, A1: Integer; var A2: LongInt): Boolean;
+function FindClearGroundAroundFootprint(A0, A1: Integer; var A2: LongInt): Boolean;
 type
   TDesc1 = packed record
     Pad0: array[0..5] of Byte;
@@ -1035,19 +1035,19 @@ begin
       if not Found then
       begin
         Y := StartY - Radius;
-        if Proc1_179F(Key, X, Y) then
+        if IsClearGroundTileInRegion(Key, X, Y) then
         begin
           Found := True;
-          Proc1_1848 := True;
+          FindClearGroundAroundFootprint := True;
         end;
       end;
       if not Found then
       begin
         Y := EndY + Radius;
-        if Proc1_179F(Key, X, Y) then
+        if IsClearGroundTileInRegion(Key, X, Y) then
         begin
           Found := True;
-          Proc1_1848 := True;
+          FindClearGroundAroundFootprint := True;
         end;
       end;
       if not Found then
@@ -1060,19 +1060,19 @@ begin
       if not Found then
       begin
         X := StartX - Radius;
-        if Proc1_179F(Key, X, Y) then
+        if IsClearGroundTileInRegion(Key, X, Y) then
         begin
           Found := True;
-          Proc1_1848 := True;
+          FindClearGroundAroundFootprint := True;
         end;
       end;
       if not Found then
       begin
         X := EndX + Radius;
-        if Proc1_179F(Key, X, Y) then
+        if IsClearGroundTileInRegion(Key, X, Y) then
         begin
           Found := True;
-          Proc1_1848 := True;
+          FindClearGroundAroundFootprint := True;
         end;
       end;
       if not Found then
@@ -1081,7 +1081,7 @@ begin
     Inc(Radius);
   end;
   if not Found then
-    Proc1_1848 := False
+    FindClearGroundAroundFootprint := False
   else
   begin
     TPair1(A2).LowWord := X;
@@ -1093,7 +1093,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000119ea }
-procedure Proc1_19EA;
+procedure AddKind36TileNearNode;
 type
   TPair1 = packed record LowWord, HighWord: Integer; end;
   TState1 = packed record
@@ -1109,7 +1109,7 @@ var
   State: PState1 absolute G4C8A;
 begin
   with State^ do
-    if Proc1_1848(Y5, X3, Point) then
+    if FindClearGroundAroundFootprint(Y5, X3, Point) then
     begin
       SetTileKind36(TPair1(Point).HighWord, TPair1(Point).LowWord, TileOwnerIdMap^[X3,Y5]);
       Inc(Count);
@@ -1120,7 +1120,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00011a52 }
-procedure Proc1_1A52;
+procedure RemoveLastStoredKind36Tile;
 type
   TState1 = packed record
     Pad: array[0..$12] of Byte;
@@ -1141,7 +1141,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00011a81 }
-procedure Proc1_1A81;
+procedure RandomizeStoredKind36TileVariant;
 type
   TPair1 = packed record LowWord, HighWord: Integer; end;
   TState1 = packed record
@@ -1169,7 +1169,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00011aea }
-procedure Proc1_1AEA(A0: Byte);
+procedure AdjustStoredKind36TileCount(A0: Byte);
 type
   TState1 = packed record
     Pad: array[0..$2A]of Byte;
@@ -1181,21 +1181,21 @@ var
 begin
   with State^ do
     if Count < A0 then
-      Proc1_19EA
+      AddKind36TileNearNode
     else if Count > A0 then
-      Proc1_1A52
+      RemoveLastStoredKind36Tile
     else
       case Random(5) of
-        0: if A0 < 5 then Proc1_19EA;
-        1: if A0 > 0 then Proc1_1A52;
+        0: if A0 < 5 then AddKind36TileNearNode;
+        1: if A0 > 0 then RemoveLastStoredKind36Tile;
       else
-        if A0 > 0 then Proc1_1A81;
+        if A0 > 0 then RandomizeStoredKind36TileVariant;
       end;
 end;
 {$F+}
 
 { ADDRESS: MAIN 0x00011b4b }
-procedure Proc1_1B4B;
+procedure UpdateClassZeroNodeKind36Tiles;
 type
   PState1 = ^TState1;
   TState1 = packed record
@@ -1214,13 +1214,13 @@ begin
     with Cursor^ do
       if Random(30) = 0 then
         case Value10 of
-          0..2: Proc1_1AEA(0);
-          3..10: Proc1_1AEA(1);
-          11..30: Proc1_1AEA(2);
-          31..60: Proc1_1AEA(3);
-          61..110: Proc1_1AEA(4);
+          0..2: AdjustStoredKind36TileCount(0);
+          3..10: AdjustStoredKind36TileCount(1);
+          11..30: AdjustStoredKind36TileCount(2);
+          31..60: AdjustStoredKind36TileCount(3);
+          61..110: AdjustStoredKind36TileCount(4);
         else
-          Proc1_1AEA(5);
+          AdjustStoredKind36TileCount(5);
         end;
     Cursor := Cursor^.Next;
   end;
@@ -1316,8 +1316,8 @@ begin
       end;
     end;
     4:begin
-      G.Rows[8,1]:=Proc1_05D9(1);
-      G.Rows[9,1]:=-Proc1_062C;
+      G.Rows[8,1]:=ComputeActorCompanyCharge(1);
+      G.Rows[9,1]:=-ComputeSelectedPropertyValueCharge;
       G.Rows[10,1]:=SEG15.GetActorLoanInterestCharge(1);
       for G.I:=2 to Init.Owners do G.Rows[10,G.I]:=SEG15.GetActorLoanInterestCharge(Byte(G.I)) div 6;
       G.Rows[9,1]:=G.Rows[9,1]-Financial.Fixed;
@@ -2010,10 +2010,10 @@ begin
       while G.CurrentB<>nil do
       begin
         case G.CurrentB^.N00 of
-          26:case Random(2) of 0:Proc1_15DD(17);1:Proc1_15DD(18);end;
-          10:case Random(2) of 0:Proc1_15DD(21);1:Proc1_15DD(22);end;
-          27:case Random(2) of 0:Proc1_15DD(19);1:Proc1_15DD(20);end;
-          109:case Random(2) of 0:Proc1_16BE(32);1:Proc1_16BE(33);end;
+          26:case Random(2) of 0:AdjustOriginActorsNearClearRegionTile(17);1:AdjustOriginActorsNearClearRegionTile(18);end;
+          10:case Random(2) of 0:AdjustOriginActorsNearClearRegionTile(21);1:AdjustOriginActorsNearClearRegionTile(22);end;
+          27:case Random(2) of 0:AdjustOriginActorsNearClearRegionTile(19);1:AdjustOriginActorsNearClearRegionTile(20);end;
+          109:case Random(2) of 0:AdjustOriginActorsNearClearType2Tile(32);1:AdjustOriginActorsNearClearType2Tile(33);end;
         end;
         G.CurrentB:=G.CurrentB^.Next;
       end;
@@ -2041,7 +2041,7 @@ begin
       end;
     end;
     139:begin
-      GELDMENU.Proc14_210A(@GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
+      GELDMENU.RecordFinanceHistorySample(@GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
       GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
     end;
   else
@@ -2088,7 +2088,7 @@ begin
   with PAccount1(FinanceMenuFormPtr)^ do
   begin
     GELDMENU.RollFinanceAccountValues(GELDMENU.PFinanceWindowStateView(@Data));
-    if DATEN.Pair0060[4]<>0 then GELDMENU.Proc14_2B11(1,Data);
+    if DATEN.Pair0060[4]<>0 then GELDMENU.OpenFinanceView(1,Data);
   end;
   CursorA:=RootA;
   while CursorA<>nil do

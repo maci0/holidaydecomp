@@ -62,7 +62,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
 
     def test_form_restore_enables_timer_before_restoring_height(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
-                    if decl == "procedure Proc4_283B(A0: Pointer);")
+                    if decl == "procedure ActivateMainWindowAfterStartup(A0: Pointer);")
         self.assertIn("Data0000_00A0[0] := 1;", body)
         self.assertIn("TTimer(PTRec6532(A0)^.F190).Enabled := True;", body)
         self.assertIn("TControl(A0).Height := PHeight283B(@Data1400[$17A])^;", body)
@@ -153,7 +153,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
             return int(value[1:], 16) if value.startswith("$") else int(value)
         down, main_down = variants(gen_tree._RECOVERED_METHOD_BODIES[("TDateimenue", "DateimenuebildMouseDown")])
         def hits(text):
-            return [number(v) for v in re.findall(r"Proc8_02DA\(X, Y, (\$[0-9A-F]+|\d+)\)", text)]
+            return [number(v) for v in re.findall(r"IsFileMenuRegionHit\(X, Y, (\$[0-9A-F]+|\d+)\)", text)]
         self.assertEqual(hits(down), [1, 20, 22, 18, 9, 11, 14, 16, 2])
         self.assertEqual(hits(main_down), [1, 18, 20, 16, 9, 11, 14, 2])
         up, main_up = variants(gen_tree._RECOVERED_METHOD_BODIES[("TDateimenue", "DateimenuebildMouseUp")])
@@ -165,11 +165,11 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
             return [number(v) for v in re.findall(r"RestoreFileMenuButton\((\$[0-9A-F]+|\d+),", text)]
         self.assertEqual(redraws(up), [1, 19, 21, 17, 8, 10, 13, 15])
         self.assertEqual(redraws(main_up), [1, 17, 19, 15, 8, 10, 13])
-        self.assertIn("if Proc8_02DA(X, Y, $E) then DeleteSelectedMapFile(PDate8(Pointer(Self))^);", up)
+        self.assertIn("if IsFileMenuRegionHit(X, Y, $E) then DeleteSelectedMapFile(PDate8(Pointer(Self))^);", up)
         delete = up[up.index("else if MAP.Pad6600[9] = $E"):up.index("else if MAP.Pad6600[9] = $10")]
         self.assertNotIn("MAP.Pad6600[8]", delete)
         self.assertNotIn("DeleteSelectedMapFile", main_up)
-        self.assertIn("if Proc8_02DA(X, Y, $10) then DATEN.ReturnToStartMenu;", up)
+        self.assertIn("if IsFileMenuRegionHit(X, Y, $10) then DATEN.ReturnToStartMenu;", up)
         key, main_key = variants(gen_tree._RECOVERED_METHOD_BODIES[("TDateimenue", "FormKeyDown")])
         self.assertIn("$44: DeleteSelectedMapFile(PDate8(Pointer(Self))^);", key)
         self.assertLess(key.index("$51:"), key.index("$44:"))
@@ -192,12 +192,12 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
 
     def test_cursor_compass_wrapper_initializes_four_slots_before_dispatch(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
-                    if decl == "procedure Proc4_04BC(A0: Pointer);")
-        self.assertIn("BAUMENU.Proc3_3D8D(R);", body)
+                    if decl == "procedure ShowInfoBoxAtCursor(A0: Pointer);")
+        self.assertIn("BAUMENU.ReadCursorMapCell(R);", body)
         self.assertIn("R[3] := Cursor.X - TControl(MAP.MainScreenFormPtr).Left;", body)
         self.assertIn("R[2] := Cursor.Y - TControl(MAP.MainScreenFormPtr).Top;", body)
         self.assertIn("R01: LongInt absolute R;", body)
-        self.assertIn("INFOBOXU.Proc7_1EAC(R[3], R[2], R01, INFOBOXU.TInfoBoxState(MAP.InfoBoxFormPtr^));", body)
+        self.assertIn("INFOBOXU.ShowInfoBoxByCursor(R[3], R[2], R01, INFOBOXU.TInfoBoxState(MAP.InfoBoxFormPtr^));", body)
 
     def test_ending_drag_requires_mode_two_and_uses_its_own_geometry(self) -> None:
         body = gen_tree._RECOVERED_METHOD_BODIES[("TEndeform", "EndeImageMouseMove")]
@@ -209,33 +209,33 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
 
     def test_private_bounds_test_returns_boolean_with_signed_byte_index(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
-                    if decl == "function Proc4_347D(A0, A1: Integer; A2: ShortInt): Boolean;")
+                    if decl == "function PointInEndMenuRegion(A0, A1: Integer; A2: ShortInt): Boolean;")
         self.assertIn("TBoundsRows347D = array[0..7] of TBounds347D;", body)
         self.assertEqual(body.count("PBoundsRows347D(@Data1812[DATEN.EndMenuBoundsOffset])^[A2]."), 4)
-        self.assertIn("Proc4_347D := GFX.PointWithinBounds(A0, A1,", body)
+        self.assertIn("PointInEndMenuRegion := GFX.PointWithinBounds(A0, A1,", body)
 
     def test_button_restore_draws_only_the_two_native_text_rows(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
-                    if decl == "procedure Proc4_367C(A0: ShortInt; A1: Pointer);")
-        self.assertIn("Proc4_34CA(A0, @A1^);", body)
+                    if decl == "procedure RestoreReleasedEndMenuButton(A0: ShortInt; A1: Pointer);")
+        self.assertIn("RestoreEndMenuButtonBackground(A0, @A1^);", body)
         self.assertIn("case A0 of", body)
         self.assertIn("^[3], @A1^);", body)
         self.assertIn("^[4], @A1^);", body)
         self.assertIn("  6:", body)
         self.assertIn("  4:", body)
-        self.assertIn("procedure Proc4_3603(A0: ShortInt; A1: string; A2: Pointer);",
+        self.assertIn("procedure DrawReleasedEndMenuButtonCaption(A0: ShortInt; A1: string; A2: Pointer);",
                       [decl for decl, _, _ in gen_tree._RECOVERED_FREE_BODIES[4]])
 
     def test_heading_text_uses_main_image_and_borrowed_first_string(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
-                    if decl == "procedure Proc4_1E4F(A0: Pointer);")
+                    if decl == "procedure DrawMainWindowHeading(A0: Pointer);")
         self.assertIn("GFX.DrawBitmapText(PView1E4F(MAP.MainScreenFormPtr)^.Image, 1, 0, 1,", body)
         self.assertIn("PWidth1E4F(@Data1400[$18C])^, 1, 1, PText1E4F(PPointer1E4F(@MAP.Pad734E[0])^)^);", body)
         self.assertNotIn("PView1E4F(A0)", body)
 
     def test_heading_reload_keeps_compiler_managed_string_expression(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
-                    if decl == "procedure Proc4_1DF3(A0: Pointer);")
+                    if decl == "procedure RestoreMainWindowImageStrips(A0: Pointer);")
         self.assertIn("GFX.RestoreInfoImageStrip(0, PScreen1DF3(A0)^.Ref194.Width);", body)
         self.assertIn("GFX.RestoreStatusImageStrip(0, PScreen1DF3(A0)^.Ref198.Width);", body)
         self.assertIn(".Heading.Picture.LoadFromFile(PRoot1DF3(@MAP.G4F98[0])^ + 'menulei3.bmp');", body)
@@ -244,7 +244,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
 
     def test_message_helper_restores_only_the_saved_pointer_field(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
-                    if decl == "procedure Proc4_2DAA(A0: Byte);")
+                    if decl == "procedure ToggleModeButtonFromKeyboard(A0: Byte);")
         self.assertIn("MAP.B5FBE := Byte(A0);", body)
         self.assertIn("var Saved: Pointer;", body)
         self.assertLess(body.index("^.F0C := nil;"), body.index("Application.ProcessMessages;"))
@@ -252,12 +252,12 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertLess(body.index("^.F0C := Saved;"), body.index("DATEN.ToggleSelectedModeButton;"))
 
     def test_keyboard_helper_uses_compiler_static_link(self) -> None:
-        declaration = "procedure Proc4_2D4C(A0, A1: Integer);"
+        declaration = "procedure ScrollMapFromKeyboard(A0, A1: Integer);"
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
                     if decl == declaration)
         self.assertIn(declaration, gen_tree._NESTED_FREE_DECLARATIONS[("THauptschirm", "FormKeyDown")])
         self.assertIn("Self.UnrecoveredState[$24F] = 0", body)
-        self.assertIn("Proc4_07DC(A0, A1, PState2D4C(Self)^);", body)
+        self.assertIn("ScrollMainMapViewport(A0, A1, PState2D4C(Self)^);", body)
         self.assertNotIn("SSeg", body)
         self.assertNotIn("MAP.MainScreenFormPtr", body)
         source = gen_tree.unit_source('SCHIRM', 4, 16212, ("THauptschirm",), "static-link ownership",
@@ -283,7 +283,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
 
     def test_player_update_preserves_pointer_word_order(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
-                    if decl == "procedure Proc4_2D31(A0: Byte);")
+                    if decl == "procedure RotateMapAndRefreshCompass(A0: Byte);")
         self.assertIn("DATEN.SetMapOrientation(Byte(A0));", body)
         self.assertIn("KOMPASS.RefreshCompassModeSelection(INFOBOXU.TCompassStateView(MAP.CompassFormPtr^));", body)
 
@@ -294,7 +294,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("PMain1AE6(Self)^.B407 := 0", body)
         self.assertIn("PMain1AE6(Self)^.B407 := 1", body)
         self.assertIn("PMouseHistory4(@MAP.Pad7044[0])^.Shift := Byte(Shift);", body)
-        self.assertIn("BAUMENU.Proc3_399A;", body)
+        self.assertIn("BAUMENU.ClearMouseHistoryHold;", body)
 
     def test_button_move_keeps_history_gate_and_full_shift_byte(self) -> None:
         _, body = gen_tree.class_block(("THauptschirm",), {},
@@ -302,7 +302,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn(".Shift := Byte(Shift);", body)
         self.assertIn("if MAP.B6054 = 0 then", body)
         self.assertLess(body.index(".PrevY :="), body.index(".Y := Y;"))
-        self.assertIn("BAUMENU.Proc3_399A;", body)
+        self.assertIn("BAUMENU.ClearMouseHistoryHold;", body)
 
     def test_corner_press_borrows_existing_inline_record(self) -> None:
         _, body = gen_tree.class_block(("THauptschirm",), {},
@@ -332,7 +332,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]
                     if decl == "function GetRotatedTileVariant(A0, A1: Word): Byte;")
         self.assertIn("array[0..0, 0..18] of Byte", body)
-        self.assertIn("PKind4BFA(G667E)^[Pred7c, DUMMY.Proc0_3E8D(A0, A1)]", body)
+        self.assertIn("PKind4BFA(G667E)^[Pred7c, DUMMY.ReadBoundedTerrainSlopeKind(A0, A1)]", body)
 
     def test_heading_release_restores_client_height_from_existing_span(self) -> None:
         _, body = gen_tree.class_block(("THauptschirm",), {},
@@ -430,11 +430,11 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
                 self.assertNotIn("  Action :=", bodies)
 
     def test_fernseher_mouse_forwards_xy_to_callees(self) -> None:
-        self.assertEqual(gen_tree._RECOVERED_METHOD_BODIES[("TFernseher", "tvimageMouseDown")], "  Proc9_15E6(X, Y);")
-        self.assertEqual(gen_tree._RECOVERED_METHOD_BODIES[("TFernseher", "tvimageMouseUp")], "  Proc9_1794(X, Y);")
+        self.assertEqual(gen_tree._RECOVERED_METHOD_BODIES[("TFernseher", "tvimageMouseDown")], "  HandleMonitorImageMouseDown(X, Y);")
+        self.assertEqual(gen_tree._RECOVERED_METHOD_BODIES[("TFernseher", "tvimageMouseUp")], "  HandleMonitorImageMouseUp(X, Y);")
         _, bodies = gen_tree.class_block(("TFernseher",), {}, {"TFernseher": ("tvimageMouseDown", "tvimageMouseUp")}, {})
-        self.assertIn("  Proc9_15E6(X, Y);", bodies)
-        self.assertIn("  Proc9_1794(X, Y);", bodies)
+        self.assertIn("  HandleMonitorImageMouseDown(X, Y);", bodies)
+        self.assertIn("  HandleMonitorImageMouseUp(X, Y);", bodies)
 
     def test_tvleiimage_mouse_up_outer_else_truth_table(self) -> None:
         # Native 9:2922: cmp Self+0x190, je XY; cmp Self+0x19B, jne done; SetHeight(saved word); jmp done; XY. OUTER false => XY, OUTER true + INNER false => Height restore, OUTER true + INNER true => nothing. else must bind outer, so generator emits outer begin/end. Height:= is TControl.SetHeight proven lane03 (34B13, virtual, retf 6), replacing old Far17E1 proxy.
@@ -443,15 +443,15 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("if PTVDragStateView(Self)^.Collapsed = 0 then", bodies)
         self.assertIn("Height := PTVDragStateView(Self)^.ExpandedHeight;", bodies)
         self.assertNotIn("Far17E1", bodies)
-        self.assertIn("end\n  else\n    Proc9_1A4B(X, Y);", bodies)
+        self.assertIn("end\n  else\n    HandleMonitorTitleMouseUp(X, Y);", bodies)
 
     def test_tvleiimage_mouse_down_getcursorpos_and_bounds(self) -> None:
-        # Native 9:288F: Self+190:=0; signed X>=16, X<=Self+22, Y>=0, Y<$10 then Self+190:=1, GetCursorPos(Self+191), subtract Self+1E/+20, guarded save Self+24 to Self+199 then Height:=16, Shift 0x40 (ssDouble) sets Self+19B; else Proc9_1939(X,Y). USER ordinal 17 proven GetCursorPos via Wine user.exe16.spec + winuser.h.
+        # Native 9:288F: Self+190:=0; signed X>=16, X<=Self+22, Y>=0, Y<$10 then Self+190:=1, GetCursorPos(Self+191), subtract Self+1E/+20, guarded save Self+24 to Self+199 then Height:=16, Shift 0x40 (ssDouble) sets Self+19B; else HandleMonitorTitleMouseDown(X,Y). USER ordinal 17 proven GetCursorPos via Wine user.exe16.spec + winuser.h.
         _, bodies = gen_tree.class_block(("TFernseher",), {}, {"TFernseher": ("tvleiimageMouseDown",)}, {})
         self.assertIn("if (X >= $10) and (X <= PTVDragStateView(Self)^.WindowWidth) and (Y >= 0) and (Y < $10) then", bodies)
         self.assertIn("WinProcs.GetCursorPos(PTVDragStateView(Self)^.Anchor);", bodies)
         self.assertIn("PTVDragStateView(Self)^.Collapsed := Byte(ssDouble in Shift);", bodies)
-        self.assertIn("end\n  else\n    Proc9_1939(X, Y);", bodies)
+        self.assertIn("end\n  else\n    HandleMonitorTitleMouseDown(X, Y);", bodies)
         self.assertIn("Height := 16;", bodies)
         self.assertIn("PTVDragStateView(Self)^.ExpandedHeight := PTVDragStateView(Self)^.WindowHeight;", bodies)
 
@@ -460,7 +460,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
                                                    {"THauptschirm": ("InfoboxGlobalbuttonClick",)}, {})
         self.assertNotIn("procedure GlobalInfo;", declarations)
         self.assertIn("procedure InfoboxGlobalbuttonClick(Sender: TObject);", declarations)
-        self.assertIn("  Proc4_055F(Pointer(Self)^);", bodies)
+        self.assertIn("  GlobalInfoButtonHook(Pointer(Self)^);", bodies)
         self.assertNotIn("procedure THauptschirm.GlobalInfo;", bodies)
 
     def test_money_mousemove_preserves_unused_two_byte_frame(self) -> None:
@@ -489,10 +489,10 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         source = gen_tree.unit_source("BACKGROU", 0, 16333, ("THintergrund",), "verified methods", ["Forms", "Classes"], ["MAP"],
                                       fields={}, methods={"THintergrund": ("FormCreate",)},
                                       handlers={"THintergrund": {"FormCreate": "OnCreate"}})
-        self.assertIn("function Proc0_3ED1(A0, A1: Integer): Integer;", source)
-        self.assertIn("Proc0_3ED1 := TileVisualVariantMap^[A0, A1]", source)
-        self.assertIn("function Proc0_3F15(A0, A1: Integer): Integer;", source)
-        self.assertIn("Proc0_3F15 := TileOwnerIdMap^[A0, A1]", source)
+        self.assertIn("function ReadBoundedTileVisualVariant(A0, A1: Integer): Integer;", source)
+        self.assertIn("ReadBoundedTileVisualVariant := TileVisualVariantMap^[A0, A1]", source)
+        self.assertIn("function ReadBoundedTileOwnerId(A0, A1: Integer): Integer;", source)
+        self.assertIn("ReadBoundedTileOwnerId := TileOwnerIdMap^[A0, A1]", source)
 
     def test_unrecovered_body_stays_a_stub(self) -> None:
         _, bodies = gen_tree.class_block(("TOther",), {}, {"TOther": ("FormCreate",)}, {})

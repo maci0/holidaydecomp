@@ -223,23 +223,23 @@ type
     B725: Byte;
   end;
 procedure Far17E1(A0: Word; var A1);
-procedure Proc7_014B(A0: ShortInt; var A1: TInfoBoxState);
-procedure Proc7_098D(A0: ShortInt; var A1: TInfoBoxState);
-procedure Proc7_0A44(A0: ShortInt; var A1: TInfoBoxState);
-procedure Proc7_0AFE(A0: ShortInt; var A1: TInfoBoxState);
+procedure DrawInfoBoxTextRow(A0: ShortInt; var A1: TInfoBoxState);
+procedure DrawInfoBoxReleasedButton(A0: ShortInt; var A1: TInfoBoxState);
+procedure DrawInfoBoxPressedButton(A0: ShortInt; var A1: TInfoBoxState);
+procedure PlaceInfoBoxButton(A0: ShortInt; var A1: TInfoBoxState);
 procedure DrawInfoGroupHeader(Group: ShortInt; var Info: TInfoBoxState);
 procedure DrawInfoGroupFooter(Group: ShortInt; var Info: TInfoBoxState);
 procedure DrawInfoGroup(Group: ShortInt; var Info: TInfoBoxState);
 procedure LoadInfoBoxData(var Info: TInfoBoxState);
 procedure InitializeInfoBoxEntryBitmaps(Window: Pointer);
 procedure UpdateInfoBoxDescriptor(var State: TInfoBoxState);
-procedure Proc7_1A75(var A0: TInfoBoxState);
-procedure Proc7_1B92(var A0: TInfoBoxState);
-procedure Proc7_1CCF(A0, A1: Integer; A2: LongInt; var A3: TInfoBoxState);
-procedure Proc7_1EAC(A0, A1: Integer; A2: LongInt; var A3: TInfoBoxState);
+procedure DrawVisibleInfoBoxSections(var A0: TInfoBoxState);
+procedure RedrawInfoBox(var A0: TInfoBoxState);
+procedure PositionAndShowInfoBox(A0, A1: Integer; A2: LongInt; var A3: TInfoBoxState);
+procedure ShowInfoBoxByCursor(A0, A1: Integer; A2: LongInt; var A3: TInfoBoxState);
 procedure HideInfoBox(A0: Pointer);
 procedure InitializeInfoBox(var Window);
-procedure Proc7_2302(A0: TForm);
+procedure FreeInfoBoxResources(A0: TForm);
 procedure DispatchInfoBoxAction(Action: ShortInt; var State: TInfoBoxState);
 procedure Proc7_2742(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc7_27B4(A0, A1, A2, A3, A4, A5, A6, A7: Word);
@@ -272,7 +272,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0007014b }
-procedure Proc7_014B(A0: ShortInt; var A1: TInfoBoxState);
+procedure DrawInfoBoxTextRow(A0: ShortInt; var A1: TInfoBoxState);
 type
   TRule7 = packed record
     Pad0: array[0..5] of Byte;
@@ -360,7 +360,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0007098d }
-procedure Proc7_098D(A0: ShortInt; var A1: TInfoBoxState);
+procedure DrawInfoBoxReleasedButton(A0: ShortInt; var A1: TInfoBoxState);
 var
   DestDC, SourceDC: HDC;
 begin
@@ -374,7 +374,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00070a44 }
-procedure Proc7_0A44(A0: ShortInt; var A1: TInfoBoxState);
+procedure DrawInfoBoxPressedButton(A0: ShortInt; var A1: TInfoBoxState);
 var
   DestDC, SourceDC: HDC;
 begin
@@ -388,7 +388,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00070afe }
-procedure Proc7_0AFE(A0: ShortInt; var A1: TInfoBoxState);
+procedure PlaceInfoBoxButton(A0: ShortInt; var A1: TInfoBoxState);
 begin
   with PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[A0] do
   begin
@@ -396,7 +396,7 @@ begin
     B27 := 1;
     B28 := 0;
   end;
-  Proc7_098D(A0, A1);
+  DrawInfoBoxReleasedButton(A0, A1);
 end;
 
 { ADDRESS: MAIN 0x00070b40 }
@@ -458,7 +458,7 @@ var
 begin
   for Entry := 0 to 8 do
     if PInfoGroupEntryMasks(PPointer7(@MAP.Pad65E8[8])^)^[Group, Entry] <> 0 then
-      Proc7_0AFE(Entry, Info);
+      PlaceInfoBoxButton(Entry, Info);
   with PInfoGroupLayouts(PPointer7(@MAP.Pad65E8[0])^)^[Group] do
   begin
     if B4 <> 0 then
@@ -806,7 +806,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00071a75 }
-procedure Proc7_1A75(var A0: TInfoBoxState);
+procedure DrawVisibleInfoBoxSections(var A0: TInfoBoxState);
 type
   { shortcut: mask row counts are unresolved, size these views when their initializer is recovered. }
   TLabels7 = array[0..0, 0..16] of Byte;
@@ -829,7 +829,7 @@ begin
     PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[K].B27 := 0;
   for I := 0 to 16 do
     if View.Labels^[View.Mode, I] <> 0 then
-      Proc7_014B(I, A0);
+      DrawInfoBoxTextRow(I, A0);
   if MAP.Pad645A[$5E] <> 0 then
   begin
     if IsValidPackedMapPoint(MAP.PLong22(@View.X)^) then
@@ -849,7 +849,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00071b92 }
-procedure Proc7_1B92(var A0: TInfoBoxState);
+procedure RedrawInfoBox(var A0: TInfoBoxState);
 var
   DestDC, SourceDC: HDC;
 begin
@@ -859,7 +859,7 @@ begin
   UpdateInfoBoxDescriptor(A0);
   A0.StoredWidth := 0;
   A0.StoredHeight := 3;
-  Proc7_1A75(A0);
+  DrawVisibleInfoBoxSections(A0);
   A0.StoredHeight := A0.StoredHeight + 2;
   DestDC := A0.Image.Canvas.Handle;
   SourceDC := A0.Bitmaps[8].Canvas.Handle;
@@ -869,7 +869,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00071ccf }
-procedure Proc7_1CCF(A0, A1: Integer; A2: LongInt; var A3: TInfoBoxState);
+procedure PositionAndShowInfoBox(A0, A1: Integer; A2: LongInt; var A3: TInfoBoxState);
 begin
   A3.InfoBoxActive := 1;
   A3.PackedMapPoint := A2;
@@ -878,7 +878,7 @@ begin
   A3.Image.Left := 0;
   A3.Image.Width := A3.WidthRef^;
   A3.Image.Height := A3.HeightRef^;
-  Proc7_1B92(A3);
+  RedrawInfoBox(A3);
   TForm(@A3).Width := A3.StoredWidth;
   A3.Image.Width := A3.StoredWidth;
   A3.Image.Height := A3.StoredHeight;
@@ -906,16 +906,16 @@ end;
 procedure TInfoBoxState.SetFlag;
 begin
   B180 := 1;
-  Proc7_1CCF(W1E, W20, PackedMapPoint, Self);
+  PositionAndShowInfoBox(W1E, W20, PackedMapPoint, Self);
 end;
 
 { ADDRESS: MAIN 0x00071eac }
-procedure Proc7_1EAC(A0, A1: Integer; A2: LongInt; var A3: TInfoBoxState);
+procedure ShowInfoBoxByCursor(A0, A1: Integer; A2: LongInt; var A3: TInfoBoxState);
 begin
   A3.B180 := 0;
   if MAP.Pad645A[$5E] <> 0 then
     SaveAndDisableOtherWindows(7);
-  Proc7_1CCF(A0, A1, A2, A3);
+  PositionAndShowInfoBox(A0, A1, A2, A3);
 end;
 
 { ADDRESS: MAIN 0x00071ee0 }
@@ -979,7 +979,7 @@ end;
 
 
 { ADDRESS: MAIN 0x00072302 }
-procedure Proc7_2302(A0: TForm);
+procedure FreeInfoBoxResources(A0: TForm);
 type
   PFreeView7 = ^TFreeView7;
   TFreeView7 = packed record
@@ -1017,13 +1017,13 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00072478 }
-function Proc7_2478(X, Y: Integer; Entry: ShortInt): Boolean;
+function PointInInfoBoxButton(X, Y: Integer; Entry: ShortInt): Boolean;
 begin
   with PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[Entry] do
     if (W0 <= X) and (W29 <= Y) and (W0 + W2 >= X) and (W29 + W4 >= Y) then
-      Proc7_2478 := True
+      PointInInfoBoxButton := True
     else
-      Proc7_2478 := False;
+      PointInInfoBoxButton := False;
 end;
 {$F+}
 
@@ -1070,7 +1070,7 @@ begin
     0:
       begin
         DATEN.PurchaseItem(View.Node.Ptr, 1);
-        Proc7_1B92(State);
+        RedrawInfoBox(State);
       end;
     1:
       begin
@@ -1078,7 +1078,7 @@ begin
           with View.Node.Ptr^ do ValueA := DATEN.StepFeeDown(ValueA)
         else
           with View.Node.Ptr^ do ValueB := DATEN.StepPriceDown(ValueB);
-        Proc7_1B92(State);
+        RedrawInfoBox(State);
       end;
     2:
       begin
@@ -1089,7 +1089,7 @@ begin
           begin
             ValueB := DATEN.StepPriceUp(ValueB, Kind);
           end;
-        Proc7_1B92(State);
+        RedrawInfoBox(State);
       end;
     4:
       begin
@@ -1100,13 +1100,13 @@ begin
               DATEN.ArmTimedEvent(9, 1, 0, GFX.PRecE16(G736E)^[View.Kind].C * 2, 0, Y, X)
             else
               DATEN.ArmTimedEvent(9, 1, 0, GFX.PRecE16(G736E)^[View.Kind].A div 4, 0, Y, X);
-            Proc7_1B92(State);
+            RedrawInfoBox(State);
           end;
       end;
     3:
       begin
         DATEN.PayForConstructionSpeedup(View.Other.Ptr, 1);
-        Proc7_1B92(State);
+        RedrawInfoBox(State);
       end;
     5: HideInfoBox(@State);
     6: HideInfoBox(@State);
@@ -1131,9 +1131,9 @@ var
   I: ShortInt;
 begin
   for I := 0 to 8 do
-    if (PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[I].B27 <> 0) and Proc7_2478(X, Y, I) then
+    if (PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[I].B27 <> 0) and PointInInfoBoxButton(X, Y, I) then
     begin
-      Proc7_0A44(I, PObject7(Self)^);
+      DrawInfoBoxPressedButton(I, PObject7(Self)^);
       Infoimage.Refresh;
       PlaySoundEffect(8);
       PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[I].B28 := 1;
@@ -1156,10 +1156,10 @@ begin
     if (PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[I].B27 <> 0) and
       (PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[I].B28 <> 0) then
     begin
-      Proc7_098D(I, PObject7(Self)^);
+      DrawInfoBoxReleasedButton(I, PObject7(Self)^);
       Infoimage.Refresh;
       PlaySoundEffect(10);
-      if Proc7_2478(X, Y, I) then
+      if PointInInfoBoxButton(X, Y, I) then
         DispatchInfoBoxAction(I, PObject7(Self)^);
       PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[I].B28 := 0;
     end;

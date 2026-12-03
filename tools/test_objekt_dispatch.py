@@ -37,8 +37,8 @@ class ObjektDispatchTest(unittest.TestCase):
                              if line.startswith(prefix + " " + animation_symbols["MAIN", 0x110000 + offset]["symbol"] + "("))
                         for prefix, offset in (("function", 0x000C), ("procedure", 0x2DF2),
                                                ("procedure", 0x6CBA), ("procedure", 0x6EE7), ("procedure", 0x75DE))]
-        far_headers += ["function Proc0_3E0D(A0,A1:Integer):Integer;", "function Proc0_3E8D(A0,A1:Integer):Integer;",
-                        "function Proc0_3D54(A0,A1,A2:Word):Word;"]
+        far_headers += ["function ReadBoundedTerrainBaseKind(A0,A1:Integer):Integer;", "function ReadBoundedTerrainSlopeKind(A0,A1:Integer):Integer;",
+                        "function ReadBoundedActorTileState(A0,A1,A2:Word):Word;"]
         far_bodies = [header + ("begin Result:=0;end;" if header.startswith("function") else "begin end;")
                       for header in far_headers]
         (work / "BMATCHU.PAS").write_text(
@@ -49,7 +49,7 @@ class ObjektDispatchTest(unittest.TestCase):
             '  ;UpdateActorTwoStepNegativeYOffsets(0);UpdateActorTwoStepNegativeXOffsets(0);\n'
             'IsPackedPositionVisible(0);RemoveActorSlot(0);UpdateKind34To36SpriteOffsets(0);UpdateKind32To33SpriteOffsets(0)\n'
             '  ;UpdateKind46PairedSpritesAndOffsets(0);\n'
-            'Proc0_3E0D(0,0);Proc0_3E8D(0,0);Proc0_3D54(0,0,0);\n'
+            'ReadBoundedTerrainBaseKind(0,0);ReadBoundedTerrainSlopeKind(0,0);ReadBoundedActorTileState(0,0,0);\n'
             'ResolveAdjacentKind88To107Heading(0);\n'
             'IsActorDirectionBlocked(0,0);IsActorDirectionTerrainBlocked(0,0);CanActorStepToClearTile(0,0)\n'
             '  ;ChooseActorDetourOrRemove(0);AdjustOctantDirectionOnce(0);\n'

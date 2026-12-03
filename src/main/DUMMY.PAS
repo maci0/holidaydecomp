@@ -13,16 +13,16 @@ uses MPlayer, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, D
 
 
 
-procedure Proc0_3C01(var A0);
-procedure Proc0_3CEC(var A0);
-function Proc0_3D54(A0: Word; A1, A2: Integer): Word;
-function Proc0_3D9E(A0: LongInt): Boolean;
-function Proc0_3DC9(A0, A1: Integer): Integer;
-function Proc0_3E0D(A0, A1: Integer): Integer;
-function Proc0_3E51(A0, A1: Integer): Word;
-function Proc0_3E8D(A0, A1: Integer): Integer;
-function Proc0_3ED1(A0, A1: Integer): Integer;
-function Proc0_3F15(A0, A1: Integer): Integer;
+procedure InitializeDummyCloseImage(var A0);
+procedure ReleaseDummyCloseImage(var A0);
+function ReadBoundedActorTileState(A0: Word; A1, A2: Integer): Word;
+function RandomRollBelowThreshold(A0: LongInt): Boolean;
+function ReadBoundedStructureTileKind(A0, A1: Integer): Integer;
+function ReadBoundedTerrainBaseKind(A0, A1: Integer): Integer;
+function ReadBoundedMaxCellHeight(A0, A1: Integer): Word;
+function ReadBoundedTerrainSlopeKind(A0, A1: Integer): Integer;
+function ReadBoundedTileVisualVariant(A0, A1: Integer): Integer;
+function ReadBoundedTileOwnerId(A0, A1: Integer): Integer;
 type
   TDummyForm = class(TForm)
     Bild: TImage;
@@ -40,7 +40,7 @@ uses BACKGROU, ABRECHNE, DATEN, BAUMENU, SCHIRM, ENDE, AUKTION, SABOTAGE, GFX, I
   PAUSE, HELP, SOUND, BAUEN, MAP, UEMAP2;
 
 { ADDRESS: MAIN 0x00003c01 }
-procedure Proc0_3C01(var A0);
+procedure InitializeDummyCloseImage(var A0);
 type
   PC3 = ^TC3;
   TC3 = packed record
@@ -66,7 +66,7 @@ begin
   TForm(@A0).Show;
 end;
 { ADDRESS: MAIN 0x00003cec }
-procedure Proc0_3CEC(var A0);
+procedure ReleaseDummyCloseImage(var A0);
 type
   TFreeView0 = packed record
     Pad: array[0..$17F] of Byte;
@@ -91,62 +91,62 @@ end;
   native startup is HOLIDAY.DPR module guard/CreateForm/Run.
   Dummy nil arguments must never run. }
 { ADDRESS: MAIN 0x00003d54 }
-function Proc0_3D54(A0: Word; A1, A2: Integer): Word;
+function ReadBoundedActorTileState(A0: Word; A1, A2: Integer): Word;
 type
   TGridPointers0 = array[0..0] of MAP.PGrid22;
   PGridPointers0 = ^TGridPointers0;
 begin
   if (A2 > 0) and (A2 < 250) and (A1 > 0) and (A1 < 250) then
-    Proc0_3D54 := PGridPointers0(@MAP.PrimaryActorTileStateMap)^[A0]^[A2, A1]
-  else Proc0_3D54 := 0;
+    ReadBoundedActorTileState := PGridPointers0(@MAP.PrimaryActorTileStateMap)^[A0]^[A2, A1]
+  else ReadBoundedActorTileState := 0;
 end;
 { ADDRESS: MAIN 0x00003d9e }
-function Proc0_3D9E(A0: LongInt): Boolean;
+function RandomRollBelowThreshold(A0: LongInt): Boolean;
 var
   Reserved: array[0..7] of Byte;
 begin
-  Proc0_3D9E := LongInt(Random(65000) + 1) < A0;
+  RandomRollBelowThreshold := LongInt(Random(65000) + 1) < A0;
 end;
 { ADDRESS: MAIN 0x00003dc9 }
-function Proc0_3DC9(A0, A1: Integer): Integer;
+function ReadBoundedStructureTileKind(A0, A1: Integer): Integer;
 begin
   if (A0 > 0) and (A0 < 250) and (A1 > 0) and (A1 < 250) then
-    Proc0_3DC9 := StructureTileKindMap^[A0, A1]
-  else Proc0_3DC9 := 255;
+    ReadBoundedStructureTileKind := StructureTileKindMap^[A0, A1]
+  else ReadBoundedStructureTileKind := 255;
 end;
 { ADDRESS: MAIN 0x00003e0d }
-function Proc0_3E0D(A0, A1: Integer): Integer;
+function ReadBoundedTerrainBaseKind(A0, A1: Integer): Integer;
 begin
   if (A0 > 0) and (A0 < 250) and (A1 > 0) and (A1 < 250) then
-    Proc0_3E0D := TerrainBaseKindMap^[A0, A1]
-  else Proc0_3E0D := 2;
+    ReadBoundedTerrainBaseKind := TerrainBaseKindMap^[A0, A1]
+  else ReadBoundedTerrainBaseKind := 2;
 end;
 { ADDRESS: MAIN 0x00003e51 }
-function Proc0_3E51(A0, A1: Integer): Word;
+function ReadBoundedMaxCellHeight(A0, A1: Integer): Word;
 begin
   if (A0 > 0) and (A0 < 250) and (A1 > 0) and (A1 < 250) then
-    Proc0_3E51 := GFX.GetMaxCellHeight(A0, A1)
-  else Proc0_3E51 := 0;
+    ReadBoundedMaxCellHeight := GFX.GetMaxCellHeight(A0, A1)
+  else ReadBoundedMaxCellHeight := 0;
 end;
 { ADDRESS: MAIN 0x00003e8d }
-function Proc0_3E8D(A0, A1: Integer): Integer;
+function ReadBoundedTerrainSlopeKind(A0, A1: Integer): Integer;
 begin
   if (A0 > 0) and (A0 < 250) and (A1 > 0) and (A1 < 250) then
-    Proc0_3E8D := TerrainSlopeKindMap^[A0, A1]
-  else Proc0_3E8D := 16;
+    ReadBoundedTerrainSlopeKind := TerrainSlopeKindMap^[A0, A1]
+  else ReadBoundedTerrainSlopeKind := 16;
 end;
 { ADDRESS: MAIN 0x00003ed1 }
-function Proc0_3ED1(A0, A1: Integer): Integer;
+function ReadBoundedTileVisualVariant(A0, A1: Integer): Integer;
 begin
   if (A0 > 0) and (A0 < 250) and (A1 > 0) and (A1 < 250) then
-    Proc0_3ED1 := TileVisualVariantMap^[A0, A1]
-  else Proc0_3ED1 := 0;
+    ReadBoundedTileVisualVariant := TileVisualVariantMap^[A0, A1]
+  else ReadBoundedTileVisualVariant := 0;
 end;
 { ADDRESS: MAIN 0x00003f15 }
-function Proc0_3F15(A0, A1: Integer): Integer;
+function ReadBoundedTileOwnerId(A0, A1: Integer): Integer;
 begin
   if (A0 > 0) and (A0 < 250) and (A1 > 0) and (A1 < 250) then
-    Proc0_3F15 := TileOwnerIdMap^[A0, A1]
-  else Proc0_3F15 := 0;
+    ReadBoundedTileOwnerId := TileOwnerIdMap^[A0, A1]
+  else ReadBoundedTileOwnerId := 0;
 end;
 end.

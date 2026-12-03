@@ -455,7 +455,7 @@ begin
  if C>=1 then Left:=MAP.TerrainHeightMap^[R,C-1] else Left:=0;
  if R<=249 then Down:=MAP.TerrainHeightMap^[R+1,C] else Down:=0;
  if C<=249 then Right:=MAP.TerrainHeightMap^[R,C+1] else Right:=0;
- if Up+Right+Down+Left=0 then MAP.TileRegionIdHalfMap^[R div 2,C]:=SCHLUSS.Proc13_2698
+ if Up+Right+Down+Left=0 then MAP.TileRegionIdHalfMap^[R div 2,C]:=SCHLUSS.CreateRegion
  else
  begin
   if Up>0 then Up:=Byte(GFX.GetRegionIdAtCell(R-1,C));
@@ -492,7 +492,7 @@ begin
   Parent:=SCHLUSS.FindRegionById(ID);
   if (Up+Right+Down+Left=0) and (Parent^.F352<=1) then
   begin
-   SCHLUSS.Proc13_2A2B(ID);
+   SCHLUSS.RemoveRegionAndCompactIds(ID);
    MAP.TileRegionIdHalfMap^[Y div 2,X]:=0;
   end
   else
@@ -545,14 +545,14 @@ begin
   end;
   case DATEN.ClassCategories[PTileStatisticsRuleTable(MAP.G7372)^[Kind].ClassId] of
    0:begin
-    SCHLUSS.Proc13_1A08(Row,Column,Kind);
+    SCHLUSS.AddFirstRegionChild(Row,Column,Kind);
     with Region^ do Stats.Groups[-1].Value:=Stats.Groups[-1]
       .Value+LongInt(PTileStatisticsRuleTable(MAP.G7372)^[Kind].StatisticsValue);
     with GlobalStatisticsSlot.State^ do First.Groups[-1].Value:=First.Groups[-1]
       .Value+LongInt(PTileStatisticsRuleTable(MAP.G7372)^[Kind].StatisticsValue);
    end;
    1:begin
-    SCHLUSS.Proc13_1B3E(Row,Column,Kind);
+    SCHLUSS.AddSecondRegionChild(Row,Column,Kind);
     with Region^ do Stats.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Value:=
       Stats.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]
         .Value+LongInt(PTileStatisticsRuleTable(MAP.G7372)^[Kind].StatisticsValue);
@@ -561,7 +561,7 @@ begin
         .Value+LongInt(PTileStatisticsRuleTable(MAP.G7372)^[Kind].StatisticsValue);
    end;
    2:begin
-    SCHLUSS.Proc13_1B3E(Row,Column,Kind);
+    SCHLUSS.AddSecondRegionChild(Row,Column,Kind);
     with Region^ do Stats.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]:=
       Stats.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]
         +LongInt(PTileStatisticsRuleTable(MAP.G7372)^[Kind].StatisticsValue);
@@ -623,14 +623,14 @@ begin
   end;
   case DATEN.ClassCategories[PTileStatisticsRuleTable(MAP.G7372)^[Kind].ClassId] of
    0:begin
-    SCHLUSS.Proc13_1E6D(Row,Column);
+    SCHLUSS.RemoveFirstRegionChildAtTile(Row,Column);
     with Region^ do Stats.Groups[-1].Value:=Stats.Groups[-1]
       .Value-LongInt(PTileStatisticsRuleTable(MAP.G7372)^[Kind].StatisticsValue);
     with GlobalStatisticsSlot.State^ do First.Groups[-1].Value:=First.Groups[-1]
       .Value-LongInt(PTileStatisticsRuleTable(MAP.G7372)^[Kind].StatisticsValue);
    end;
    1:begin
-    SCHLUSS.Proc13_1FE0(Row,Column);
+    SCHLUSS.RemoveSecondRegionChildAtTile(Row,Column);
     with Region^ do Stats.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Value:=
       Stats.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]
         .Value-LongInt(PTileStatisticsRuleTable(MAP.G7372)^[Kind].StatisticsValue);
@@ -639,7 +639,7 @@ begin
         .Value-LongInt(PTileStatisticsRuleTable(MAP.G7372)^[Kind].StatisticsValue);
    end;
    2:begin
-    SCHLUSS.Proc13_1FE0(Row,Column);
+    SCHLUSS.RemoveSecondRegionChildAtTile(Row,Column);
     with Region^ do Stats.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]:=
       Stats.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]
         -LongInt(PTileStatisticsRuleTable(MAP.G7372)^[Kind].StatisticsValue);
@@ -688,7 +688,7 @@ var
   Owner: Byte;
 begin
   Owner := MAP.TileOwnerIdMap^[A0, A1];
-  SCHLUSS.Proc13_1C7D(A0, A1, A2, Byte(A3));
+  SCHLUSS.AddPlacementNode(A0, A1, A2, Byte(A3));
   if (Owner >= 2) and (Owner <= DATEN.Data1400[$79]) then
     Storage.Players^[Owner].Values[A3] := Storage.Players^[Owner].Values[A3] +
       PTiles(MAP.G7372)^[A2].Value;
@@ -999,7 +999,7 @@ begin
  end;
  if (PInfos(MAP.G7372)^[Kind].FC=1) and (Actor=1) then
  begin
-  BAUMENU.Proc3_26B9(Kind,PByte(MAP.BuildMenuFormPtr)^);
+  BAUMENU.RemoveBuildMenuChoice(Kind,PByte(MAP.BuildMenuFormPtr)^);
   MAP.B5FBE:=$16;
   DATEN.ToggleSelectedModeButton;
  end;
@@ -1075,7 +1075,7 @@ begin
   else if Kind in KindFlags.Values then
    PState(MAP.G6F24)^.C[Owner]:=Byte(GFX.MinInt32(100,LongInt(PState(MAP.G6F24)^.C[Owner]+30)));
  end;
- SCHLUSS.Proc13_2153(P);
+ SCHLUSS.RemovePlacementNode(P);
 end;
 
 {$F-}
@@ -1343,7 +1343,7 @@ begin
        @PByte(MAP.OverviewMapFormPtr)^);
        
      end;
-     SCHLUSS.Proc13_2153(Node);
+     SCHLUSS.RemovePlacementNode(Node);
     end;
   end
   else
@@ -1477,10 +1477,10 @@ begin
   LoanRequestFlags[ActorIndex]:=0;
  end;
  RandomizeSineWaveDivisors;
- SCHLUSS.Proc13_19D0;
- SCHLUSS.Proc13_19AC;
- SCHLUSS.Proc13_19BE;
- SCHLUSS.Proc13_2BBA;
+ SCHLUSS.ResetPlacementList;
+ SCHLUSS.ResetFirstRegionChildList;
+ SCHLUSS.ResetSecondRegionChildList;
+ SCHLUSS.InitializeRegionList;
  AllocateGlobalStatisticsState;
  AllocateActorStatusTable;
 end;
@@ -1490,10 +1490,10 @@ procedure ReleaseRegionAndActorState;
 begin
   FreeActorStatusTable;
   FreeGlobalStatisticsState;
-  Proc13_2CE9;
-  Proc13_24BD;
-  Proc13_2435;
-  Proc13_2479;
+  FreeRegionList;
+  FreePlacementList;
+  FreeFirstRegionChildList;
+  FreeSecondRegionChildList;
 end;
 
 { ADDRESS: MAIN 0x000f33e5 }

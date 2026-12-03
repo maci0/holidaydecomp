@@ -19,9 +19,9 @@ TIMEOUT = tomllib.loads((ROOT / "rebrew-project.toml").read_text())["compiler"][
 class BaumenuRangesTest(unittest.TestCase):
     def test_signed_selector_and_existing_backing(self):
         source = flat_data_references((ROOT / "src/main/BAUMENU.PAS").read_text())
-        start = source.index("procedure Proc3_3904;", source.index("\nimplementation\n"))
+        start = source.index("procedure UpdateHoveredMainMenuItem;", source.index("\nimplementation\n"))
         body = source[start:source.index("\nend;", start) + 5]
-        start = source.index("function Proc3_394E: ShortInt;", source.index("\nimplementation\n"))
+        start = source.index("function GetMainMenuItemUnderCursor: ShortInt;", source.index("\nimplementation\n"))
         body += "\n" + source[start:source.index("\nend;", start) + 5]
         work = ROOT / ".scratch/baumenu-ranges-test"
         work.mkdir(parents=True, exist_ok=True)
@@ -34,13 +34,13 @@ class BaumenuRangesTest(unittest.TestCase):
                                           + "\nvar\n" + "\n".join(aliases) + "\nimplementation\nend.\n")
         (work / "MAP.PAS").write_text("unit MAP;interface\nvar W5FBE:Word;B5FBE:Byte absolute W5FBE;\n"
                                      "Pad7044:array[0..11]of Byte;\nimplementation\nend.\n")
-        (work / "BMATCHU.PAS").write_text("unit BMATCHU;{$F+}interface\nprocedure Proc3_3904;function Proc3_394E:ShortInt;\n"
+        (work / "BMATCHU.PAS").write_text("unit BMATCHU;{$F+}interface\nprocedure UpdateHoveredMainMenuItem;function GetMainMenuItemUnderCursor:ShortInt;\n"
                                           "procedure Inspect(var A,B,C,D);\nimplementation\nuses DataVal,MAP;\n"
                                           "procedure Inspect(var A,B,C,D);begin end;\n" + body + "\nend.\n")
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU,DataVal,MAP;begin\n"
                            "Inspect(DataVal.Pair12AA,DataVal.PadData1200_00CA,MAP.B5FBE,MAP.Pad7044);\n"
-                           "Proc3_3904;if Proc3_394E<>23 then Proc3_3904;end.\n")
+                           "UpdateHoveredMainMenuItem;if GetMainMenuItemUnderCursor<>23 then UpdateHoveredMainMenuItem;end.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=TIMEOUT, extra_args=("-$S-",))
         image, original = decompile.Image(result.exe_path), decompile.Image(ORIGINAL)
         segment = image.segments[0]

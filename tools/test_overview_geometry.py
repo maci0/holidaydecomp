@@ -32,13 +32,13 @@ class OverviewGeometryTest(unittest.TestCase):
         start = source.index("procedure TUebersichtsmap2.MapBildMouseDown(", source.index("\nimplementation\n"))
         press = source[start:source.index("\nend;", start) + 5]
         bodies, declarations = [], []
-        for name in ("Proc23_1349", "Proc23_1485", "Proc23_1E25"):
+        for name in ("DrawOverviewViewportOutline", "EraseOverviewViewportOutline", "SyncOverviewScrollThumbs"):
             declarations.append(next(line for line in source.splitlines() if line.startswith("procedure " + name + "(")))
             start = source.index("procedure " + name + ";", source.index("\nimplementation\n"))
             bodies.append(source[start:source.index("\nend;", start) + 5])
-        helper = next(line for line in source.splitlines() if line.startswith("procedure Proc23_16FA("))
+        helper = next(line for line in source.splitlines() if line.startswith("procedure DrawOverviewPixels("))
         other_helpers = [next(line for line in source.splitlines() if line.startswith("procedure " + name + "("))
-                         for name in ("Proc23_1A6E", "Proc23_1E73", "Proc23_25A8")]
+                         for name in ("PanOverviewMap", "SetOverviewVerticalThumb", "SetOverviewHorizontalThumb")]
         method_decl = callback[:callback.index(");") + 2].replace("TUebersichtsmap2.", "")
         method_decl += "\n" + press[:press.index(");") + 2].replace("TUebersichtsmap2.", "")
         grid = "\n".join(next(line for line in source.splitlines() if line.startswith("  " + name + " ="))
@@ -76,9 +76,9 @@ class OverviewGeometryTest(unittest.TestCase):
             if name != "TState4":
                 state_types.append("P" + name[1:] + "=^" + name + ";")
         (work / 'SCHIRM.PAS').write_text("unit SCHIRM;interface\ntype\n" + "\n".join(state_types)
-                                         + "\nprocedure Proc4_05A7(var A0:TState4);"
+                                         + "\nprocedure RefreshMainMapScrollbars(var A0:TState4);"
                                          "procedure RedrawMainMap(A0:Pointer);\nimplementation\n"
-                                         "procedure Proc4_05A7;begin end;procedure RedrawMainMap;begin end;end.\n")
+                                         "procedure RefreshMainMapScrollbars;begin end;procedure RedrawMainMap;begin end;end.\n")
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU,DataVal,MAP,Controls;begin\n"
                            "Inspect(DataVal.Data3C00,DataVal.Pred7c,MAP.MainScreenFormPtr,DataVal.Data3C00[$180],MAP.OverviewMapFormPtr);\n"

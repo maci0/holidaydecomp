@@ -39,7 +39,7 @@ uses WinProcs, Dialogs, BACKGROU, SCHIRM, ENDE, GFX, MONITOR, HELP, SOUND, MAP;
 procedure ShowPauseWindow(PauseWindow:Pointer);
 var SourceDC,DestDC:HDC;
 begin
- SCHIRM.Proc4_24A0;
+ SCHIRM.PauseMainAnimationTimer;
  HELP.CollapseControlHeight(TControl(@PByte8(PPointer8(@MAP.TileAnchorB[$FC])^)^));
  DATEN.SaveAndDisableOtherWindows(11);
  TForm(PauseWindow).ClientHeight:=210;
@@ -66,7 +66,7 @@ begin
   DATEN.RestoreWindowEnabledStates;
   TObject(PBlk8(PauseWindow)^.F180).Free;
   TWinControl(MAP.MainScreenFormPtr).SetFocus;
-  SCHIRM.Proc4_24B7;
+  SCHIRM.ResumeMainAnimationTimer;
   TForm(PauseWindow).Close;
 end;
 

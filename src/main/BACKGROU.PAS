@@ -86,27 +86,27 @@ uses STATEIO, DUMMY, DATEN, BAUMENU, SCHIRM, ENDE, AUKTION, SABOTAGE, GFX, INFOB
 { ADDRESS: ENGLISH 0x000201d5 }
 procedure RemoveScenario11BuildingChoices;
 begin
-  Proc3_26B9($6F, BuildMenuFormPtr^);
-  Proc3_26B9($71, BuildMenuFormPtr^);
-  Proc3_26B9($79, BuildMenuFormPtr^);
+  RemoveBuildMenuChoice($6F, BuildMenuFormPtr^);
+  RemoveBuildMenuChoice($71, BuildMenuFormPtr^);
+  RemoveBuildMenuChoice($79, BuildMenuFormPtr^);
 end;
 {$ENDIF}
 { ADDRESS: ENGLISH 0x00020201 }
 { ADDRESS: MAIN 0x000021a0 }
 procedure RemoveScenarioBuildingChoices;
 begin
-  Proc3_26B9($6F, BuildMenuFormPtr^);
-  Proc3_26B9($71, BuildMenuFormPtr^);
-  Proc3_26B9($79, BuildMenuFormPtr^);
-  Proc3_26B9($7E, BuildMenuFormPtr^);
-  Proc3_26B9($25, BuildMenuFormPtr^);
-  Proc3_26B9($3C, BuildMenuFormPtr^);
-  Proc3_26B9($1E, BuildMenuFormPtr^);
-  Proc3_26B9($1D, BuildMenuFormPtr^);
-  Proc3_26B9($7D, BuildMenuFormPtr^);
-  Proc3_26B9($23, BuildMenuFormPtr^);
-  Proc3_26B9($6C, BuildMenuFormPtr^);
-  Proc3_26B9($6E, BuildMenuFormPtr^);
+  RemoveBuildMenuChoice($6F, BuildMenuFormPtr^);
+  RemoveBuildMenuChoice($71, BuildMenuFormPtr^);
+  RemoveBuildMenuChoice($79, BuildMenuFormPtr^);
+  RemoveBuildMenuChoice($7E, BuildMenuFormPtr^);
+  RemoveBuildMenuChoice($25, BuildMenuFormPtr^);
+  RemoveBuildMenuChoice($3C, BuildMenuFormPtr^);
+  RemoveBuildMenuChoice($1E, BuildMenuFormPtr^);
+  RemoveBuildMenuChoice($1D, BuildMenuFormPtr^);
+  RemoveBuildMenuChoice($7D, BuildMenuFormPtr^);
+  RemoveBuildMenuChoice($23, BuildMenuFormPtr^);
+  RemoveBuildMenuChoice($6C, BuildMenuFormPtr^);
+  RemoveBuildMenuChoice($6E, BuildMenuFormPtr^);
 end;
 {$F+}
 
@@ -291,7 +291,7 @@ begin
    Timer1.Enabled:=False;
    Enabled:=False;
    GFX.GenerateMapWithBusyCursor;
-   MONITOR.Proc9_2D72(PPath2(@MAP.PendingGeneratedMapFileName)^);
+   MONITOR.SaveTerrainMapToFile(PPath2(@MAP.PendingGeneratedMapFileName)^);
    START.ShowStartWindow(START.PStartModeControlsView(PPointer2(@MAP.StartFormPtr)^)^);
   end;
   1000:begin
@@ -359,7 +359,7 @@ begin
   end;
   1200:begin
    MAP.G71F2[15]:=Pointer(WASNUN.TWasNunForm.Create(Self));
-   WASNUN.Proc8_38A1(DATMENU.TRec8(MAP.G71F2[15]^));
+   WASNUN.ShowProgressWindow(DATMENU.TRec8(MAP.G71F2[15]^));
    Enabled:=False;
    Timer1.Tag:=1210;
    Timer1.Interval:=10;
@@ -375,7 +375,7 @@ begin
    Timer1.Enabled:=False;
    Timer1.Tag:=1225;
    Timer1.Interval:=200;
-   WASNUN.Proc8_3748(2,@DATMENU.TRec8(MAP.G71F2[15]^));
+   WASNUN.ShowProgressMessage(2,@DATMENU.TRec8(MAP.G71F2[15]^));
    GFX.LoadGameResources;
    Timer1.Tag:=1500;
    Timer1.Interval:=2;
@@ -387,31 +387,31 @@ begin
    Timer1.Enabled:=False;
    if UnrecoveredState[0]<>0 then
    begin
-    WASNUN.Proc8_3748(0,@DATMENU.TRec8(MAP.G71F2[15]^));
-    WASNUN.Proc8_376E(100,@DATMENU.TRec8(MAP.G71F2[15]^));
+    WASNUN.ShowProgressMessage(0,@DATMENU.TRec8(MAP.G71F2[15]^));
+    WASNUN.UpdateProgressPercent(100,@DATMENU.TRec8(MAP.G71F2[15]^));
     DATEN.RestoreMainMapScrollbarBackgrounds;
-    WASNUN.Proc8_376E(100,@DATMENU.TRec8(MAP.G71F2[15]^));
-    MONITOR.Proc9_2A19(PPath2(@MAP.TileAnchorA[$2C])^+DATEN.SelectedMapFileName);
+    WASNUN.UpdateProgressPercent(100,@DATMENU.TRec8(MAP.G71F2[15]^));
+    MONITOR.LoadSavedGame(PPath2(@MAP.TileAnchorA[$2C])^+DATEN.SelectedMapFileName);
     DATEN.ApplyAudioAndRefreshWindows;
    end;
    if UnrecoveredState[1]<>0 then
    begin
-    WASNUN.Proc8_3748(0,@DATMENU.TRec8(MAP.G71F2[15]^));
-    WASNUN.Proc8_376E(100,@DATMENU.TRec8(MAP.G71F2[15]^));
+    WASNUN.ShowProgressMessage(0,@DATMENU.TRec8(MAP.G71F2[15]^));
+    WASNUN.UpdateProgressPercent(100,@DATMENU.TRec8(MAP.G71F2[15]^));
     DATEN.RestoreMainMapScrollbarBackgrounds;
     case ShortInt(DATEN.D0054[$1A])of
-     1:MONITOR.Proc9_2A19(PPath2(@MAP.TileAnchorA[$BE])^+'Geld.his');
-     2:MONITOR.Proc9_2A19(PPath2(@MAP.TileAnchorA[$BE])^+'Urlauber.his');
-     3:MONITOR.Proc9_2A19(PPath2(@MAP.TileAnchorA[$BE])^+'Koenig.his');
-     4:MONITOR.Proc9_2A19(PPath2(@MAP.TileAnchorA[$BE])^+'Luxus.his');
-     5:MONITOR.Proc9_2A19(PPath2(@MAP.TileAnchorA[$BE])^+'Surfer.his');
-     6:MONITOR.Proc9_2A19(PPath2(@MAP.TileAnchorA[$BE])^+'Oeko.his');
-     8:MONITOR.Proc9_2A19(PPath2(@MAP.UpgradeDirectoryPath)^+'Weltwund.his');
-     9:MONITOR.Proc9_2A19(PPath2(@MAP.UpgradeDirectoryPath)^+'Camper.his');
-     10:MONITOR.Proc9_2A19(PPath2(@MAP.UpgradeDirectoryPath)^+'BBonly.his');
-     11:MONITOR.Proc9_2A19(PPath2(@MAP.UpgradeDirectoryPath)^+'PRWunder.his');
-     12:MONITOR.Proc9_2A19(PPath2(@MAP.UpgradeDirectoryPath)^+'Hurryup.his');
-     13:MONITOR.Proc9_2A19(PPath2(@MAP.UpgradeDirectoryPath)^+'Challeng.his');
+     1:MONITOR.LoadSavedGame(PPath2(@MAP.TileAnchorA[$BE])^+'Geld.his');
+     2:MONITOR.LoadSavedGame(PPath2(@MAP.TileAnchorA[$BE])^+'Urlauber.his');
+     3:MONITOR.LoadSavedGame(PPath2(@MAP.TileAnchorA[$BE])^+'Koenig.his');
+     4:MONITOR.LoadSavedGame(PPath2(@MAP.TileAnchorA[$BE])^+'Luxus.his');
+     5:MONITOR.LoadSavedGame(PPath2(@MAP.TileAnchorA[$BE])^+'Surfer.his');
+     6:MONITOR.LoadSavedGame(PPath2(@MAP.TileAnchorA[$BE])^+'Oeko.his');
+     8:MONITOR.LoadSavedGame(PPath2(@MAP.UpgradeDirectoryPath)^+'Weltwund.his');
+     9:MONITOR.LoadSavedGame(PPath2(@MAP.UpgradeDirectoryPath)^+'Camper.his');
+     10:MONITOR.LoadSavedGame(PPath2(@MAP.UpgradeDirectoryPath)^+'BBonly.his');
+     11:MONITOR.LoadSavedGame(PPath2(@MAP.UpgradeDirectoryPath)^+'PRWunder.his');
+     12:MONITOR.LoadSavedGame(PPath2(@MAP.UpgradeDirectoryPath)^+'Hurryup.his');
+     13:MONITOR.LoadSavedGame(PPath2(@MAP.UpgradeDirectoryPath)^+'Challeng.his');
     end;
     DATEN.D0902[1]:=PString2(@MAP.Pad634E[8])^;
     PCopy8(@DATEN.D0074)^:=PCopy8(@MAP.Pad634E)^;
@@ -509,10 +509,10 @@ begin
     end;
     DATEN.ApplyAudioAndRefreshWindows;
    end;
-   WASNUN.Proc8_376E(100,@DATMENU.TRec8(MAP.G71F2[15]^));
-   WASNUN.Proc8_390F(@DATMENU.TRec8(MAP.G71F2[15]^));
+   WASNUN.UpdateProgressPercent(100,@DATMENU.TRec8(MAP.G71F2[15]^));
+   WASNUN.HideProgressWindow(@DATMENU.TRec8(MAP.G71F2[15]^));
    TObject(MAP.G71F2[15]).Free;
-   SCHIRM.Proc4_283B(@SCHIRM.TState4(MAP.MainScreenFormPtr^));
+   SCHIRM.ActivateMainWindowAfterStartup(@SCHIRM.TState4(MAP.MainScreenFormPtr^));
   end;
  end;
 {$ELSE}
@@ -652,7 +652,7 @@ begin
    Timer1.Enabled:=False;
    Enabled:=False;
    GFX.GenerateMapWithBusyCursor;
-   MONITOR.Proc9_2D72(PPath2(@MAP.PendingGeneratedMapFileName)^);
+   MONITOR.SaveTerrainMapToFile(PPath2(@MAP.PendingGeneratedMapFileName)^);
    START.ShowStartWindow(START.PStartModeControlsView(PPointer2(@MAP.StartFormPtr)^)^);
   end;
   1000:begin
@@ -720,7 +720,7 @@ begin
   end;
   1200:begin
    MAP.G71F2[15]:=Pointer(WASNUN.TWasNunForm.Create(Self));
-   WASNUN.Proc8_38A1(DATMENU.TRec8(MAP.G71F2[15]^));
+   WASNUN.ShowProgressWindow(DATMENU.TRec8(MAP.G71F2[15]^));
    Enabled:=False;
    Timer1.Tag:=1210;
    Timer1.Interval:=10;
@@ -736,7 +736,7 @@ begin
    Timer1.Enabled:=False;
    Timer1.Tag:=1225;
    Timer1.Interval:=200;
-   WASNUN.Proc8_3748(2,@DATMENU.TRec8(MAP.G71F2[15]^));
+   WASNUN.ShowProgressMessage(2,@DATMENU.TRec8(MAP.G71F2[15]^));
    GFX.LoadGameResources;
    Timer1.Tag:=1500;
    Timer1.Interval:=2;
@@ -748,25 +748,25 @@ begin
    Timer1.Enabled:=False;
    if UnrecoveredState[0]<>0 then
    begin
-    WASNUN.Proc8_3748(0,@DATMENU.TRec8(MAP.G71F2[15]^));
-    WASNUN.Proc8_376E(100,@DATMENU.TRec8(MAP.G71F2[15]^));
+    WASNUN.ShowProgressMessage(0,@DATMENU.TRec8(MAP.G71F2[15]^));
+    WASNUN.UpdateProgressPercent(100,@DATMENU.TRec8(MAP.G71F2[15]^));
     DATEN.RestoreMainMapScrollbarBackgrounds;
-    WASNUN.Proc8_376E(100,@DATMENU.TRec8(MAP.G71F2[15]^));
-    MONITOR.Proc9_2A19(PPath2(@MAP.TileAnchorA[$2C])^+DATEN.SelectedMapFileName);
+    WASNUN.UpdateProgressPercent(100,@DATMENU.TRec8(MAP.G71F2[15]^));
+    MONITOR.LoadSavedGame(PPath2(@MAP.TileAnchorA[$2C])^+DATEN.SelectedMapFileName);
     DATEN.ApplyAudioAndRefreshWindows;
    end;
    if UnrecoveredState[1]<>0 then
    begin
-    WASNUN.Proc8_3748(0,@DATMENU.TRec8(MAP.G71F2[15]^));
-    WASNUN.Proc8_376E(100,@DATMENU.TRec8(MAP.G71F2[15]^));
+    WASNUN.ShowProgressMessage(0,@DATMENU.TRec8(MAP.G71F2[15]^));
+    WASNUN.UpdateProgressPercent(100,@DATMENU.TRec8(MAP.G71F2[15]^));
     DATEN.RestoreMainMapScrollbarBackgrounds;
     case ShortInt(DATEN.D0054[$1A])of
-     1:MONITOR.Proc9_2A19(PPath2(@MAP.TileAnchorA[$BE])^+'Geld.his');
-     2:MONITOR.Proc9_2A19(PPath2(@MAP.TileAnchorA[$BE])^+'Urlauber.his');
-     3:MONITOR.Proc9_2A19(PPath2(@MAP.TileAnchorA[$BE])^+'Koenig.his');
-     4:MONITOR.Proc9_2A19(PPath2(@MAP.TileAnchorA[$BE])^+'Luxus.his');
-     5:MONITOR.Proc9_2A19(PPath2(@MAP.TileAnchorA[$BE])^+'Surfer.his');
-     6:MONITOR.Proc9_2A19(PPath2(@MAP.TileAnchorA[$BE])^+'Oeko.his');
+     1:MONITOR.LoadSavedGame(PPath2(@MAP.TileAnchorA[$BE])^+'Geld.his');
+     2:MONITOR.LoadSavedGame(PPath2(@MAP.TileAnchorA[$BE])^+'Urlauber.his');
+     3:MONITOR.LoadSavedGame(PPath2(@MAP.TileAnchorA[$BE])^+'Koenig.his');
+     4:MONITOR.LoadSavedGame(PPath2(@MAP.TileAnchorA[$BE])^+'Luxus.his');
+     5:MONITOR.LoadSavedGame(PPath2(@MAP.TileAnchorA[$BE])^+'Surfer.his');
+     6:MONITOR.LoadSavedGame(PPath2(@MAP.TileAnchorA[$BE])^+'Oeko.his');
     end;
     DATEN.D0902[1]:=PString2(@MAP.Pad634E[8])^;
     PCopy8(@DATEN.D0074)^:=PCopy8(@MAP.Pad634E)^;
@@ -832,10 +832,10 @@ begin
     BAUEN.InitializeActorBuildSeeds;
     DATEN.ApplyAudioAndRefreshWindows;
    end;
-   WASNUN.Proc8_376E(100,@DATMENU.TRec8(MAP.G71F2[15]^));
-   WASNUN.Proc8_390F(@DATMENU.TRec8(MAP.G71F2[15]^));
+   WASNUN.UpdateProgressPercent(100,@DATMENU.TRec8(MAP.G71F2[15]^));
+   WASNUN.HideProgressWindow(@DATMENU.TRec8(MAP.G71F2[15]^));
    TObject(MAP.G71F2[15]).Free;
-   SCHIRM.Proc4_283B(@SCHIRM.TState4(MAP.MainScreenFormPtr^));
+   SCHIRM.ActivateMainWindowAfterStartup(@SCHIRM.TState4(MAP.MainScreenFormPtr^));
   end;
  end;
 {$ENDIF}

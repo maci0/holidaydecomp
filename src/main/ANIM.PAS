@@ -272,7 +272,7 @@ begin
                   PByteFrameGrid17(Table)^[PSlotWArr17(Slots)^[I].W18, Word(PSlotWArr17(Slots)^[I].L1A), 0];
                 PSlotWArr17(Slots)^[I].W3 :=
                   PByteFrameGrid17(Table)^[PSlotWArr17(Slots)^[I].W18, Word(PSlotWArr17(Slots)^[I].L1A), 1];
-                case DUMMY.Proc0_3E0D(Point.X, Point.Y) of
+                case DUMMY.ReadBoundedTerrainBaseKind(Point.X, Point.Y) of
                   10, 12, 14, 16, 25, 27, 29, 31: PSlotWArr17(Slots)^[I].W18 := 2;
                   11, 13, 15, 26, 28, 30: PSlotWArr17(Slots)^[I].W18 := 0;
                   17, 32: PSlotWArr17(Slots)^[I].W18 := 4;
@@ -477,7 +477,7 @@ begin
             34, 35, 36:
             begin
               PPositionSlots17(Slots)^[I].Position := OBJEKT.GetNearestMapCorner(Position);
-              Terrain := DUMMY.Proc0_3DC9(Point.X, Point.Y);
+              Terrain := DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y);
               PSlotWArr17(Slots)^[I].W1E := Integer(Point.X) + Data3A.TerrainDelta[Terrain].X;
               PSlotWArr17(Slots)^[I].W20 := Integer(Point.Y) + Data3A.TerrainDelta[Terrain].Y;
               PSpawnTracks(Slots)^[I].Position := PPositionSlots17(Slots)^[I].Position;
@@ -667,8 +667,8 @@ begin
               GFX.NormalizeMapPoint(Position, Origin);
               AssignActorSlotFields(
                 I,
-                Maps.Terrain51[DATEN.Pred7c, DUMMY.Proc0_3DC9(Point.X, Point.Y)].X + Integer(Origin.X),
-                Maps.Terrain51[DATEN.Pred7c, DUMMY.Proc0_3DC9(Point.X, Point.Y)].Y + Integer(Origin.Y),
+                Maps.Terrain51[DATEN.Pred7c, DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y)].X + Integer(Origin.X),
+                Maps.Terrain51[DATEN.Pred7c, DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y)].Y + Integer(Origin.Y),
                 26,
                 $FFF9,
                 0,
@@ -989,8 +989,10 @@ begin
               GFX.NormalizeMapPoint(Position, Origin);
               AssignActorSlotFields(
                 I,
-                Coordinates65.Cells[DATEN.Pred7c, DUMMY.Proc0_3DC9(Point.X, Point.Y)].X + Integer(Origin.X),
-                Coordinates65.Cells[DATEN.Pred7c, DUMMY.Proc0_3DC9(Point.X, Point.Y)].Y + Integer(Origin.Y),
+                Coordinates65.Cells[DATEN.Pred7c, DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y)].X +
+  Integer(Origin.X),
+                Coordinates65.Cells[DATEN.Pred7c, DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y)].Y +
+  Integer(Origin.Y),
                 18,
                 12,
                 0,
@@ -1402,47 +1404,59 @@ begin
       begin
         if Kind <> 46 then
         begin
-          PSlotWArr17(Slots)^[I].W4 := Vehicles.Rows[DUMMY.Proc0_3DC9(Point.X, Point.Y) - 40].Kind;
+          PSlotWArr17(Slots)^[I].W4 := Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) - 40].Kind;
           case PSlotWArr17(Slots)^[I].W4 of
             25: if Word(Random(2)) = 1 then
               begin
                 PSlotWArr17(Slots)^[I].W1E :=
-                  (220 - (Integer(DUMMY.Proc0_3E51(Integer(Point.X), Integer(Point.Y)))
-                   - 1) * 9) div 24 + Integer(Point.X) + Vehicles.Rows[DUMMY.Proc0_3DC9(Point.X, Point.Y) -
+                  (220 - (Integer(DUMMY.ReadBoundedMaxCellHeight(Integer(Point.X), Integer(Point.Y)))
+                   - 1) * 9) div 24 + Integer(Point.X) + Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
                     40].X0;
-                PSlotWArr17(Slots)^[I].W20 := Vehicles.Rows[DUMMY.Proc0_3DC9(Point.X, Point.Y) - 40].Y0 + Integer(Point.Y);
-                PSlotWArr17(Slots)^[I].W22 := Vehicles.Rows[DUMMY.Proc0_3DC9(Point.X, Point.Y) - 40].X0 + Integer(Point.X);
-                PSlotWArr17(Slots)^[I].W24 := Vehicles.Rows[DUMMY.Proc0_3DC9(Point.X, Point.Y) - 40].Y0 + Integer(Point.Y);
+                PSlotWArr17(Slots)^[I].W20 := Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
+  40].Y0 + Integer(Point.Y);
+                PSlotWArr17(Slots)^[I].W22 := Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
+  40].X0 + Integer(Point.X);
+                PSlotWArr17(Slots)^[I].W24 := Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
+  40].Y0 + Integer(Point.Y);
               end
               else
               begin
                 PSlotWArr17(Slots)^[I].W1E :=
-                  (220 - (Integer(DUMMY.Proc0_3E51(Integer(Point.X), Integer(Point.Y)))
-                   - 1) * 9) div 24 + Integer(Point.X) + Vehicles.Rows[DUMMY.Proc0_3DC9(Point.X, Point.Y) -
+                  (220 - (Integer(DUMMY.ReadBoundedMaxCellHeight(Integer(Point.X), Integer(Point.Y)))
+                   - 1) * 9) div 24 + Integer(Point.X) + Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
                     40].X1;
-                PSlotWArr17(Slots)^[I].W20 := Vehicles.Rows[DUMMY.Proc0_3DC9(Point.X, Point.Y) - 40].Y1 + Integer(Point.Y);
-                PSlotWArr17(Slots)^[I].W22 := Vehicles.Rows[DUMMY.Proc0_3DC9(Point.X, Point.Y) - 40].X1 + Integer(Point.X);
-                PSlotWArr17(Slots)^[I].W24 := Vehicles.Rows[DUMMY.Proc0_3DC9(Point.X, Point.Y) - 40].Y1 + Integer(Point.Y);
+                PSlotWArr17(Slots)^[I].W20 := Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
+  40].Y1 + Integer(Point.Y);
+                PSlotWArr17(Slots)^[I].W22 := Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
+  40].X1 + Integer(Point.X);
+                PSlotWArr17(Slots)^[I].W24 := Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
+  40].Y1 + Integer(Point.Y);
               end;
             31: if Word(Random(2)) = 1 then
               begin
-                PSlotWArr17(Slots)^[I].W1E := Vehicles.Rows[DUMMY.Proc0_3DC9(Point.X, Point.Y) - 40].X0 + Integer(Point.X);
+                PSlotWArr17(Slots)^[I].W1E := Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
+  40].X0 + Integer(Point.X);
                 PSlotWArr17(Slots)^[I].W20 :=
-                  (220 - (Integer(DUMMY.Proc0_3E51(Integer(Point.X), Integer(Point.Y)))
-                   - 1) * 9) div 24 + Integer(Point.Y) + Vehicles.Rows[DUMMY.Proc0_3DC9(Point.X, Point.Y) -
+                  (220 - (Integer(DUMMY.ReadBoundedMaxCellHeight(Integer(Point.X), Integer(Point.Y)))
+                   - 1) * 9) div 24 + Integer(Point.Y) + Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
                     40].Y0;
-                PSlotWArr17(Slots)^[I].W22 := Vehicles.Rows[DUMMY.Proc0_3DC9(Point.X, Point.Y) - 40].X0 + Integer(Point.X);
-                PSlotWArr17(Slots)^[I].W24 := Vehicles.Rows[DUMMY.Proc0_3DC9(Point.X, Point.Y) - 40].Y0 + Integer(Point.Y);
+                PSlotWArr17(Slots)^[I].W22 := Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
+  40].X0 + Integer(Point.X);
+                PSlotWArr17(Slots)^[I].W24 := Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
+  40].Y0 + Integer(Point.Y);
               end
               else
               begin
-                PSlotWArr17(Slots)^[I].W1E := Vehicles.Rows[DUMMY.Proc0_3DC9(Point.X, Point.Y) - 40].X1 + Integer(Point.X);
+                PSlotWArr17(Slots)^[I].W1E := Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
+  40].X1 + Integer(Point.X);
                 PSlotWArr17(Slots)^[I].W20 :=
-                  (220 - (Integer(DUMMY.Proc0_3E51(Integer(Point.X), Integer(Point.Y)))
-                   - 1) * 9) div 24 + Integer(Point.Y) + Vehicles.Rows[DUMMY.Proc0_3DC9(Point.X, Point.Y) -
+                  (220 - (Integer(DUMMY.ReadBoundedMaxCellHeight(Integer(Point.X), Integer(Point.Y)))
+                   - 1) * 9) div 24 + Integer(Point.Y) + Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
                     40].Y1;
-                PSlotWArr17(Slots)^[I].W22 := Vehicles.Rows[DUMMY.Proc0_3DC9(Point.X, Point.Y) - 40].X1 + Integer(Point.X);
-                PSlotWArr17(Slots)^[I].W24 := Vehicles.Rows[DUMMY.Proc0_3DC9(Point.X, Point.Y) - 40].Y1 + Integer(Point.Y);
+                PSlotWArr17(Slots)^[I].W22 := Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
+  40].X1 + Integer(Point.X);
+                PSlotWArr17(Slots)^[I].W24 := Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
+  40].Y1 + Integer(Point.Y);
               end;
           end;
           J := I + 100;
@@ -1943,11 +1957,12 @@ begin
       0: begin
         if A0 = 9 then
           A0 := PRenderIndices(MAP.Tbl54E6)^[TileData.SpriteBase[A0] + GetRotatedTileVariant(A1, A2)].Hi
-        else if DUMMY.Proc0_3DC9(A1, A2) <> $FF then
+        else if DUMMY.ReadBoundedStructureTileKind(A1, A2) <> $FF then
           A0 := PRenderIndices(MAP.Tbl54E6)^[TileData.SpriteBase[A0] + GetRotatedTileVariant(A1, A2)].Hi
-            + DUMMY.Proc0_3ED1(A1, A2) div DARSTELL.PSel16(Sel10Board)^[DUMMY.Proc0_3DC9(A1, A2)].W0C
+            + DUMMY.ReadBoundedTileVisualVariant(A1, A2) div
+  DARSTELL.PSel16(Sel10Board)^[DUMMY.ReadBoundedStructureTileKind(A1, A2)].W0C
         else A0 := PRenderIndices(MAP.Tbl54E6)^[TileData.SpriteBase[A0] + GetRotatedTileVariant(A1, A2)].Hi
-            + DUMMY.Proc0_3ED1(A1, A2);
+            + DUMMY.ReadBoundedTileVisualVariant(A1, A2);
         MAP.W6076 := A0;
         Draw.ClipHeight := Root0.Sprites^[MAP.W6076].Height;
         Draw.ClipWidth := Root0.Sprites^[MAP.W6076].Width;
@@ -2012,13 +2027,14 @@ begin
           Y := Rows.Rows[DATEN.Pred7c, I].Y + A2;
           if (X > 0) and (X < 250) and (Y > 0) and (Y < 250) then
           begin
-            Draw.Kind := DUMMY.Proc0_3DC9(X, Y);
+            Draw.Kind := DUMMY.ReadBoundedStructureTileKind(X, Y);
             if Draw.Kind < $FE then
             begin
-              Frame := DARSTELL.RotateTileKindAndFrame(DARSTELL.PTileKindView(@Draw.Kind)^, DUMMY.Proc0_3ED1(X, Y));
+              Frame := DARSTELL.RotateTileKindAndFrame(DARSTELL.PTileKindView(@Draw.Kind)^,
+  DUMMY.ReadBoundedTileVisualVariant(X, Y));
               Draw.Pattern := PRenderTileTypes(Sel10Board)^[Draw.Kind].FirstPattern
                 + Frame mod DARSTELL.PSel16(Sel10Board)^[Draw.Kind].W0C;
-              if (DUMMY.Proc0_3E8D(X, Y) <> 16) and (Patterns^[Draw.Pattern].Behind = 1) then
+              if (DUMMY.ReadBoundedTerrainSlopeKind(X, Y) <> 16) and (Patterns^[Draw.Pattern].Behind = 1) then
               begin
                 Draw.Height := GFX.GetMaxCellHeight(X, Y);
                 Draw.DrawHeight := TileData.Height;
@@ -2102,10 +2118,11 @@ begin
           Y := Rows.Rows[DATEN.Pred7c, I].Y + A2;
           if (X > 0) and (X < 250) and (Y > 0) and (Y < 250) then
           begin
-            Draw.Kind := DUMMY.Proc0_3DC9(X, Y);
+            Draw.Kind := DUMMY.ReadBoundedStructureTileKind(X, Y);
             if Draw.Kind < $FE then
             begin
-              Frame := DARSTELL.RotateTileKindAndFrame(DARSTELL.PTileKindView(@Draw.Kind)^, DUMMY.Proc0_3ED1(X, Y));
+              Frame := DARSTELL.RotateTileKindAndFrame(DARSTELL.PTileKindView(@Draw.Kind)^,
+  DUMMY.ReadBoundedTileVisualVariant(X, Y));
               Draw.Pattern := PRenderTileTypes(Sel10Board)^[Draw.Kind].FirstPattern
                 + Frame mod DARSTELL.PSel16(Sel10Board)^[Draw.Kind].W0C;
               if (Patterns^[Draw.Pattern].Occlusion <> 1) and not ((PRenderSlots(Slots)^[A0].Kind >= 17)
@@ -2245,7 +2262,7 @@ type
   TKind4BFA = array[0..0, 0..18] of Byte;
   PKind4BFA = ^TKind4BFA;
 begin
-  GetRotatedTileVariant := PKind4BFA(G667E)^[Pred7c, DUMMY.Proc0_3E8D(A0, A1)];
+  GetRotatedTileVariant := PKind4BFA(G667E)^[Pred7c, DUMMY.ReadBoundedTerrainSlopeKind(A0, A1)];
 end;
 
 { ADDRESS: MAIN 0x00114c27 }
@@ -2275,7 +2292,7 @@ begin
     PSlotWArr17(Slots)^[A0].W18], Word(PSlotWArr17(Slots)^[A0].L1A), 0]) - Integer(G6FE6);
   PSlotWArr17(Slots)^[A0].W3 := Integer(PByteFrameGrid17(Table)^[Maps.Frame40[DATEN.Pred7c,
     PSlotWArr17(Slots)^[A0].W18], Word(PSlotWArr17(Slots)^[A0].L1A), 1]) - HalfHeight;
-  Terrain := Proc0_3E0D(PSlotWArr17(Slots)^[A0].W0, PSlotWArr17(Slots)^[A0].W1);
+  Terrain := ReadBoundedTerrainBaseKind(PSlotWArr17(Slots)^[A0].W0, PSlotWArr17(Slots)^[A0].W1);
   if (Terrain = $60) or (Terrain = $61) or (Terrain = $63) or (Terrain = $64) then
     PSlotWArr17(Slots)^[A0].W3 := PSlotWArr17(Slots)^[A0].W3 - 9;
 end;
@@ -2284,13 +2301,13 @@ end;
 function MatchesActorStepTerrain(Direction: Byte; ActorIndex: Word): Boolean;
 var ControlData: TControlData17 absolute UBERMENU.Data3C00;
 begin
-  if (DUMMY.Proc0_3E0D(PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
+  if (DUMMY.ReadBoundedTerrainBaseKind(PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
       PSlotWArr17(Slots)^[ActorIndex].W1 + ControlData.Deltas[Direction].Y) < $0A) or
-     ((DUMMY.Proc0_3E0D(PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
+     ((DUMMY.ReadBoundedTerrainBaseKind(PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
       PSlotWArr17(Slots)^[ActorIndex].W1 + ControlData.Deltas[Direction].Y) > $3A) and
-      (DUMMY.Proc0_3DC9(PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
+      (DUMMY.ReadBoundedStructureTileKind(PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
       PSlotWArr17(Slots)^[ActorIndex].W1 + ControlData.Deltas[Direction].Y) <> $0B) and
-      (DUMMY.Proc0_3DC9(PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
+      (DUMMY.ReadBoundedStructureTileKind(PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
       PSlotWArr17(Slots)^[ActorIndex].W1 + ControlData.Deltas[Direction].Y) <> $34)) then
     MatchesActorStepTerrain := False
   else
@@ -2350,9 +2367,9 @@ begin
     case PSlotWArr17(Slots)^[A1].W18 of
       0, 9, 10, 12, 16, 22:
         begin
-          if (Proc0_3E0D(PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,
+          if (ReadBoundedTerrainBaseKind(PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,
               PSlotWArr17(Slots)^[A1].W1 + ControlData.Deltas[A0].Y) = $12) or
-             (Proc0_3E0D(PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,
+             (ReadBoundedTerrainBaseKind(PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,
               PSlotWArr17(Slots)^[A1].W1 + ControlData.Deltas[A0].Y) = $21) then
           begin
             if not NextTileMatchesAnyLayerState(A0, A1, 1, 5, 11, 6, 17, 23) then Result := True;
@@ -2364,9 +2381,9 @@ begin
         end;
       1, 5, 6, 13, 17, 23:
         begin
-          if (Proc0_3E0D(PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,
+          if (ReadBoundedTerrainBaseKind(PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,
               PSlotWArr17(Slots)^[A1].W1 + ControlData.Deltas[A0].Y) = $14) or
-             (Proc0_3E0D(PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,
+             (ReadBoundedTerrainBaseKind(PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,
               PSlotWArr17(Slots)^[A1].W1 + ControlData.Deltas[A0].Y) = $23) then
           begin
             if not NextTileMatchesAnyLayerState(A0, A1, 0, 7, 9, 10, 16, 22) then Result := True;
@@ -2378,9 +2395,9 @@ begin
         end;
       2, 4, 11, 14, 19, 21:
         begin
-          if (Proc0_3E0D(PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,
+          if (ReadBoundedTerrainBaseKind(PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,
               PSlotWArr17(Slots)^[A1].W1 + ControlData.Deltas[A0].Y) = $13) or
-             (Proc0_3E0D(PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,
+             (ReadBoundedTerrainBaseKind(PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,
               PSlotWArr17(Slots)^[A1].W1 + ControlData.Deltas[A0].Y) = $22) then
           begin
             if not NextTileMatchesAnyLayerState(A0, A1, 3, 5, 7, 8, 18, 20) then Result := True;
@@ -2392,9 +2409,9 @@ begin
         end;
       3, 7, 8, 15, 18, 20:
         begin
-          if (Proc0_3E0D(PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,
+          if (ReadBoundedTerrainBaseKind(PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,
               PSlotWArr17(Slots)^[A1].W1 + ControlData.Deltas[A0].Y) = $11) or
-             (Proc0_3E0D(PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,
+             (ReadBoundedTerrainBaseKind(PSlotWArr17(Slots)^[A1].W0 + ControlData.Deltas[A0].X,
               PSlotWArr17(Slots)^[A1].W1 + ControlData.Deltas[A0].Y) = $20) then
           begin
             if not NextTileMatchesAnyLayerState(A0, A1, 2, 9, 11, 4, 19, 21) then Result := True;
@@ -2502,28 +2519,28 @@ begin
       PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y] = $FF then
   begin
     case A1 of
-      0: if DUMMY.Proc0_3E0D(PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,
+      0: if DUMMY.ReadBoundedTerrainBaseKind(PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,
           PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y) >= 10 then
         PrimaryActorTileStateMap^[PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,
-            PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y] := ByteRows^[DUMMY.Proc0_3E0D(
+            PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y] := ByteRows^[DUMMY.ReadBoundedTerrainBaseKind(
               PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,
               PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y) - 10, 0];
-      1: if DUMMY.Proc0_3E0D(PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,
+      1: if DUMMY.ReadBoundedTerrainBaseKind(PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,
           PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y) >= 10 then
         PrimaryActorTileStateMap^[PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,
-            PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y] := ByteRows^[DUMMY.Proc0_3E0D(
+            PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y] := ByteRows^[DUMMY.ReadBoundedTerrainBaseKind(
               PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,
               PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y) - 10, 1];
-      2: if DUMMY.Proc0_3E0D(PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,
+      2: if DUMMY.ReadBoundedTerrainBaseKind(PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,
           PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y) >= 10 then
         PrimaryActorTileStateMap^[PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,
-            PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y] := ByteRows^[DUMMY.Proc0_3E0D(
+            PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y] := ByteRows^[DUMMY.ReadBoundedTerrainBaseKind(
               PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,
               PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y) - 10, 2];
-      3: if DUMMY.Proc0_3E0D(PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,
+      3: if DUMMY.ReadBoundedTerrainBaseKind(PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,
           PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y) >= 10 then
         PrimaryActorTileStateMap^[PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,
-            PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y] := ByteRows^[DUMMY.Proc0_3E0D(
+            PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y] := ByteRows^[DUMMY.ReadBoundedTerrainBaseKind(
               PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,
               PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y) - 10, 3];
     end;
@@ -2532,28 +2549,28 @@ begin
       PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y] = $FF then
   begin
     case A1 of
-      0: if DUMMY.Proc0_3E0D(PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,
+      0: if DUMMY.ReadBoundedTerrainBaseKind(PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,
           PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y) >= 10 then
         SecondaryActorTileStateMap^[PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,
-            PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y] := ByteRows^[DUMMY.Proc0_3E0D(
+            PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y] := ByteRows^[DUMMY.ReadBoundedTerrainBaseKind(
               PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,
               PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y) - 10, 0];
-      1: if DUMMY.Proc0_3E0D(PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,
+      1: if DUMMY.ReadBoundedTerrainBaseKind(PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,
           PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y) >= 10 then
         SecondaryActorTileStateMap^[PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,
-            PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y] := ByteRows^[DUMMY.Proc0_3E0D(
+            PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y] := ByteRows^[DUMMY.ReadBoundedTerrainBaseKind(
               PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,
               PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y) - 10, 1];
-      2: if DUMMY.Proc0_3E0D(PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,
+      2: if DUMMY.ReadBoundedTerrainBaseKind(PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,
           PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y) >= 10 then
         SecondaryActorTileStateMap^[PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,
-            PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y] := ByteRows^[DUMMY.Proc0_3E0D(
+            PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y] := ByteRows^[DUMMY.ReadBoundedTerrainBaseKind(
               PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,
               PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y) - 10, 2];
-      3: if DUMMY.Proc0_3E0D(PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,
+      3: if DUMMY.ReadBoundedTerrainBaseKind(PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,
           PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y) >= 10 then
         SecondaryActorTileStateMap^[PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,
-            PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y] := ByteRows^[DUMMY.Proc0_3E0D(
+            PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y] := ByteRows^[DUMMY.ReadBoundedTerrainBaseKind(
               PSlotWArr17(Slots)^[A0].W0 + ControlData.Deltas[A1].X,
               PSlotWArr17(Slots)^[A0].W1 + ControlData.Deltas[A1].Y) - 10, 3];
     end;
@@ -2637,10 +2654,10 @@ begin
     if (PSlotWArr17(Slots)^[I].W0 = A1) and
        (PSlotWArr17(Slots)^[I].W1 = A0) then
       RemoveActorSlot(I);
-  if (Proc0_3DC9(A1, A0) < $FF) and (Proc0_3DC9(A1, A0) <> $C) then
+  if (ReadBoundedStructureTileKind(A1, A0) < $FF) and (ReadBoundedStructureTileKind(A1, A0) <> $C) then
   begin
     GFX.NormalizeMapPoint(MAP.PLong22(@A1)^, Spot);
-    PWord6975(@Pad6FF2[0])^ := Proc0_3DC9(Spot.X, Spot.Y);
+    PWord6975(@Pad6FF2[0])^ := ReadBoundedStructureTileKind(Spot.X, Spot.Y);
     for J := 0 to GFX.PFootprintViews(Sel10Board)^[PWord6975(@Pad6FF2[0])^].Width - 1 do
       for K := 0 to GFX.PFootprintViews(Sel10Board)^[PWord6975(@Pad6FF2[0])^].Height - 1 do
       begin
@@ -2980,9 +2997,9 @@ begin
         begin
           GFX.NormalizeMapPoint(PPositionSlots17(Slots)^[I].Position, Origin);
           X := Maps.Terrain51[DATEN.Pred7c,
-            Proc0_3DC9(PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1)].X + Integer(Origin.X);
+            ReadBoundedStructureTileKind(PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1)].X + Integer(Origin.X);
           Y := Maps.Terrain51[DATEN.Pred7c,
-            Proc0_3DC9(PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1)].Y + Integer(Origin.Y);
+            ReadBoundedStructureTileKind(PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1)].Y + Integer(Origin.Y);
           PSlotWArr17(Slots)^[I].W0 := X;
           PSlotWArr17(Slots)^[I].W1 := Y;
         end;
@@ -2990,9 +3007,9 @@ begin
         begin
           GFX.NormalizeMapPoint(PPositionSlots17(Slots)^[I].Position, Origin);
           X := Coordinates65.Cells[DATEN.Pred7c,
-            Proc0_3DC9(PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1)].X + Integer(Origin.X);
+            ReadBoundedStructureTileKind(PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1)].X + Integer(Origin.X);
           Y := Coordinates65.Cells[DATEN.Pred7c,
-            Proc0_3DC9(PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1)].Y + Integer(Origin.Y);
+            ReadBoundedStructureTileKind(PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1)].Y + Integer(Origin.Y);
           PSlotWArr17(Slots)^[I].W0 := X;
           PSlotWArr17(Slots)^[I].W1 := Y;
         end;

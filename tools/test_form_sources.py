@@ -192,7 +192,7 @@ class FormSourcesTest(unittest.TestCase):
                 self.assertEqual(definitions, [unit + ".PAS"])
         self.assertIn("procedure TDummyForm.FormKeyDown(", files["DUMMY.PAS"])
         self.assertIn("BACKGROU.THintergrund(MAP.BackgroundFormPtr).FormKeyDown(Sender, Key, Shift);", files["DUMMY.PAS"])
-        self.assertLess(files["DUMMY.PAS"].index("procedure Proc0_3C01", files["DUMMY.PAS"].index("implementation")),
+        self.assertLess(files["DUMMY.PAS"].index("procedure InitializeDummyCloseImage", files["DUMMY.PAS"].index("implementation")),
                         files["DUMMY.PAS"].index("procedure TDummyForm.FormKeyDown"))
 
 

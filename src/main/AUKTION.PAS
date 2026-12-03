@@ -128,8 +128,8 @@ type
   TWordPair5 = array[0..1] of Word;
   PWordPair5 = ^TWordPair5;
 
-procedure Proc5_0476;
-procedure Proc5_08AC(Selector,Amount:LongInt);
+procedure CloseAuctionWindow;
+procedure ScheduleAuction(Selector,Amount:LongInt);
 procedure Proc5_190D(A0, A1, A2, A3: Word);
 procedure Proc5_1940(A0, A1, A2, A3: Word);
 procedure Proc5_1973(A0, A1, A2, A3: Word);
@@ -138,10 +138,10 @@ procedure Proc5_1C4D(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure Proc5_1CE0(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc5_1E23(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure Proc5_2208(A0, A1, A2, A3, A4, A5, A6, A7: Word);
-procedure Proc5_2449;
-procedure Proc5_24F1;
-procedure Proc5_2506(var F: file);
-procedure Proc5_25F4(var F: file);
+procedure LoadAuctionTextResources;
+procedure FreeAuctionTextResources;
+procedure ReadAuctionState(var F: file);
+procedure WriteAuctionState(var F: file);
 procedure Proc5_26E4(A0, A1, A2, A3, A4, A5, A6: Word);
 var
   Pad3D9E: array[0..17] of Byte;
@@ -175,9 +175,9 @@ uses WinProcs, DATEN, BAUMENU, SCHIRM, ENDE, SABOTAGE, GFX, INFOBOXU, KOMPASS, M
 
 {$F-}
 { ADDRESS: MAIN 0x000501d4 }
-function Proc5_01D4(X,Y:Integer;I:ShortInt):Boolean;
+function PointInAuctionRegion(X,Y:Integer;I:ShortInt):Boolean;
 begin
- Proc5_01D4:=GFX.PointWithinBounds(X,Y,
+ PointInAuctionRegion:=GFX.PointWithinBounds(X,Y,
  PAuctionBounds5(@SCHIRM.Data1600[$54])^[I].Left,
  PAuctionBounds5(@SCHIRM.Data1600[$54])^[I].Top,
  PAuctionBounds5(@SCHIRM.Data1600[$54])^[I].Right,
@@ -187,7 +187,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00050221 }
-procedure Proc5_0221;
+procedure DrawAuctionAnimationFrame;
 var Tables:TTableViews5 absolute SCHIRM.Data1600;
 A: TAuctionState5 absolute MAP.Pad653E;
 begin
@@ -223,7 +223,7 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x00050476 }
-procedure Proc5_0476;
+procedure CloseAuctionWindow;
 var A: TAuctionState5 absolute MAP.Pad653E;
 begin
 TAuktionsform(A.Form).Timer1.Tag := 1;
@@ -244,13 +244,13 @@ TForm(MAP.MainScreenFormPtr).Show;
 A.B6574.Free;
 A.B6570.Free;
 A.B6590.Free;
-SCHIRM.Proc4_24B7;
+SCHIRM.ResumeMainAnimationTimer;
 DATEN.RestoreWindowEnabledStates;
 end;
 
 {$F-}
 { ADDRESS: MAIN 0x000505a3 }
-procedure Proc5_05A3(Bidder: Integer);
+procedure DrawAuctionBidPanel(Bidder: Integer);
 var Tables:TTableViews5 absolute SCHIRM.Data1600;
 Names:TPlayerNames5 absolute DATEN.Buf0902;
 A: TAuctionState5 absolute MAP.Pad653E;
@@ -285,7 +285,7 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x000508ac }
-procedure Proc5_08AC(Selector,Amount:LongInt);
+procedure ScheduleAuction(Selector,Amount:LongInt);
 var S5:TState5 absolute MAP.Pad653E;
  Unused:Word;
 begin
@@ -297,7 +297,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000508e7 }
-procedure Proc5_08E7;
+procedure SettleWinningAuctionBid;
 var A: TAuctionState5 absolute MAP.Pad653E;
 DateValue: LongInt;
 Long5530:LongInt absolute MAP.ViewportOriginX;
@@ -311,77 +311,77 @@ end;
 DateValue := Long5530;
 case A.Selector of
 7: begin
- MONITOR.Proc9_0A54(37,A.Bidder,0,A.Amounts[0],0,
+ MONITOR.QueueNewsMessage(37,A.Bidder,0,A.Amounts[0],0,
   DateValue,False);
 SOUND.DispatchBuildingChoiceForActor(113, Byte(A.Bidder));
 end;
 85: begin
- MONITOR.Proc9_0A54(86,A.Bidder,0,A.Amounts[0],0,
+ MONITOR.QueueNewsMessage(86,A.Bidder,0,A.Amounts[0],0,
   DateValue,False);
 SOUND.DispatchBuildingChoiceForActor(121, Byte(A.Bidder));
 end;
 10: begin
- MONITOR.Proc9_0A54(11,A.Bidder,0,A.Amounts[0],0,
+ MONITOR.QueueNewsMessage(11,A.Bidder,0,A.Amounts[0],0,
   DateValue,False);
 SOUND.DispatchBuildingChoiceForActor(30, Byte(A.Bidder));
 end;
 1: begin
- MONITOR.Proc9_0A54(2,A.Bidder,0,A.Amounts[0],0,
+ MONITOR.QueueNewsMessage(2,A.Bidder,0,A.Amounts[0],0,
   DateValue,False);
 SOUND.DispatchBuildingChoiceForActor(29, Byte(A.Bidder));
 end;
 6: begin
- MONITOR.Proc9_0A54(39,A.Bidder,0,A.Amounts[0],0,
+ MONITOR.QueueNewsMessage(39,A.Bidder,0,A.Amounts[0],0,
   DateValue,False);
 end;
 8: begin
- MONITOR.Proc9_0A54(40,A.Bidder,0,A.Amounts[0],0,
+ MONITOR.QueueNewsMessage(40,A.Bidder,0,A.Amounts[0],0,
   DateValue,False);
 SOUND.DispatchBuildingChoiceForActor(111, Byte(A.Bidder));
 end;
 13: begin
- MONITOR.Proc9_0A54(14,A.Bidder,0,A.Amounts[0],0,
+ MONITOR.QueueNewsMessage(14,A.Bidder,0,A.Amounts[0],0,
   DateValue,False);
 SOUND.DispatchBuildingChoiceForActor(60, Byte(A.Bidder));
 end;
 16: begin
- MONITOR.Proc9_0A54(17,A.Bidder,0,A.Amounts[0],0,
+ MONITOR.QueueNewsMessage(17,A.Bidder,0,A.Amounts[0],0,
   DateValue,False);
 SOUND.DispatchBuildingChoiceForActor(35, Byte(A.Bidder));
 end;
 21: begin
- MONITOR.Proc9_0A54(41,Record6536^.W200,A.Bidder,A.Amounts[0],0,
+ MONITOR.QueueNewsMessage(41,Record6536^.W200,A.Bidder,A.Amounts[0],0,
   Record6536^.L204,True);
  SOUND.SetBuildingFootprintOwner(Record6536^.L204,Byte(A.Bidder));
  SEG15.AdjustActorBalance(A.Amounts[0],Byte(Record6536^.W200));
 end;
 22: begin
- MONITOR.Proc9_0A54(42,Record6536^.W234,A.Bidder,A.Amounts[0],0,
+ MONITOR.QueueNewsMessage(42,Record6536^.W234,A.Bidder,A.Amounts[0],0,
   DateValue,False);
  SOUND.ReplaceActorOwnershipGridValue(Byte(Record6536^.W234),Byte(A.Bidder));
 end;
 60: begin
- MONITOR.Proc9_0A54(61,A.Bidder,0,A.Amounts[0],0,
+ MONITOR.QueueNewsMessage(61,A.Bidder,0,A.Amounts[0],0,
   DateValue,False);
 SOUND.DispatchBuildingChoiceForActor(110, Byte(A.Bidder));
 end;
 51: begin
- MONITOR.Proc9_0A54(52,A.Bidder,0,A.Amounts[0],0,
+ MONITOR.QueueNewsMessage(52,A.Bidder,0,A.Amounts[0],0,
   DateValue,False);
 SOUND.DispatchBuildingChoiceForActor(108, Byte(A.Bidder));
 end;
 19: begin
- MONITOR.Proc9_0A54(20,A.Bidder,0,A.Amounts[0],0,
+ MONITOR.QueueNewsMessage(20,A.Bidder,0,A.Amounts[0],0,
   DateValue,False);
 SOUND.DispatchBuildingChoiceForActor(37, Byte(A.Bidder));
 end;
 57: begin
- MONITOR.Proc9_0A54(58,A.Bidder,0,A.Amounts[0],0,
+ MONITOR.QueueNewsMessage(58,A.Bidder,0,A.Amounts[0],0,
   DateValue,False);
 SOUND.DispatchBuildingChoiceForActor(126, Byte(A.Bidder));
 end;
 54: begin
- MONITOR.Proc9_0A54(55,A.Bidder,0,A.Amounts[0],0,
+ MONITOR.QueueNewsMessage(55,A.Bidder,0,A.Amounts[0],0,
   DateValue,False);
 SOUND.DispatchBuildingChoiceForActor(125, Byte(A.Bidder));
 end;
@@ -391,7 +391,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00050c82 }
-procedure Proc5_0C82;
+procedure ResolveAuctionWithComputerBid;
 var A: TAuctionState5 absolute MAP.Pad653E;
 Record6536: PRecord6536 absolute MAP.Pad6536;
 N: Integer;
@@ -407,7 +407,7 @@ if GFX.MaxInt32(A.Amounts[2], GFX.MaxInt32(A.Amounts[3], GFX.MaxInt32(A.Amounts[
    N := 100;
    A.Bidder := Integer(Bidder);
    A.Amounts[0] := Offer;
-   Proc5_08E7;
+   SettleWinningAuctionBid;
   end;
  end;
 end else if A.Selector = 22 then
@@ -417,7 +417,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00050dde }
-procedure Proc5_0DDE(Selector, Amount: LongInt);
+procedure BeginAuction(Selector, Amount: LongInt);
 var Tables:TTableViews5 absolute SCHIRM.Data1600;
 A: TAuctionState5 absolute MAP.Pad653E;
 R: TR7352 absolute MAP.Pad734E;
@@ -426,7 +426,7 @@ BuildingNames: PBuildingNames5 absolute MAP.G6630;
 begin
 BAUEN.InitializeAuctionBidLimits(Amount);
 if (Selector = 21) and (Record6536^.L200 = 1) then begin
- Proc5_0C82;
+ ResolveAuctionWithComputerBid;
 end else begin
 TAuktionsform(A.Form).Timer1.Tag := 0;
 TAuktionsform(A.Form).Top := (Integer(MAP.W54FE) - 235) div 2;
@@ -490,7 +490,7 @@ end;
 GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 200, 35, 100, 0, 1, A.Texts^[0]);
 GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 200, 46, 100, 0, 1, A.Texts^[1]);
 INFOBOXU.HideInfoBox(@MAP.InfoBoxFormPtr^);
-MONITOR.Proc9_077A;
+MONITOR.CloseNewsMonitor;
 TAuktionsform(A.Form).AuktionsImage.Enabled := True;
 TAuktionsform(A.Form).knopfimage.Enabled := True;
 TAuktionsform(A.Form).leiste.Enabled := True;
@@ -514,7 +514,7 @@ A.B657C.LoadFromFile(PString5(@MAP.G4F98)^ + 'auktfens.BMP');
 A.W6596 := 1;
 A.Bidder := 0;
 A.Phase := $FF;
-SCHIRM.Proc4_24A0;
+SCHIRM.PauseMainAnimationTimer;
 DATEN.SaveAndDisableOtherWindows(0);
 A.B6599 := 0;
 TAuktionsform(A.Form).Timer3.Enabled := True;
@@ -527,7 +527,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000515ef }
-procedure Proc5_15EF(Bidder: Integer);
+procedure RaiseAuctionBid(Bidder: Integer);
 var ActorMap:TActorMap5 absolute DATEN.Pair0070;
 A: TAuctionState5 absolute MAP.Pad653E;
 Stamp: LongInt;
@@ -539,7 +539,7 @@ A.Phase := 0;
 A.Amounts[0] := A.Amounts[0] div 20 + A.Amounts[0];
 A.Snapshot := A.Amounts[0];
 A.Bidder := Bidder;
-Proc5_05A3(Bidder);
+DrawAuctionBidPanel(Bidder);
 A.H6584 := A.B6570.Canvas.Handle;
 A.H6586 := A.B6574.Canvas.Handle;
 A.H6588 := TAuktionsform(A.Form).AuktionsImage.Canvas.Handle;
@@ -570,7 +570,7 @@ repeat until Stamp + 25 <= LongInt(GetTickCount);
 Stamp := GetTickCount;
 Y := Y + 4;
 end;
-Proc5_05A3(Bidder);
+DrawAuctionBidPanel(Bidder);
 TAuktionsform(A.Form).Timer3.Enabled := True;
 end;
 {$F+}
@@ -584,8 +584,8 @@ procedure TAuktionsform.Timer1Timer(Sender: TObject);
 var S5:TState5 absolute MAP.Pad653E;
 begin
  TAuktionsform(S5.Form).Timer1.Enabled:=False;
- if Timer1.Tag=0 then Proc5_0476;
- Proc5_08E7;
+ if Timer1.Tag=0 then CloseAuctionWindow;
+ SettleWinningAuctionBid;
 end;
 
 procedure Proc5_1940;
@@ -598,7 +598,7 @@ var S5:TState5 absolute MAP.Pad653E;
 begin
  if MAP.B662D=0 then begin
   TAuktionsform(S5.Form).Timer2.Enabled:=False;
-  Proc5_0DDE(LongInt(S5.Selector),S5.Amounts[0]);
+  BeginAuction(LongInt(S5.Selector),S5.Amounts[0]);
  end;
 end;
 
@@ -626,7 +626,7 @@ begin
             3: SOUND.PlaySoundEffect($1C);
           end;
           A.B65B8 := True;
-          Proc5_05A3(A.Bidder);
+          DrawAuctionBidPanel(A.Bidder);
           A.Limit := 0;
           A.Ticks := 0;
           if A.Phase = 3 then begin
@@ -651,9 +651,9 @@ begin
         if A.B6599 = 0 then
           if Random(30) = 1 then
             if A.Amounts[Integer(N)] > A.Amounts[0] then
-              Proc5_15EF(Integer(N));
+              RaiseAuctionBid(Integer(N));
     end;
-    if TAuktionsform(A.Form).AuktionsImage.Visible = True then Proc5_0221;
+    if TAuktionsform(A.Form).AuktionsImage.Visible = True then DrawAuctionAnimationFrame;
   end;
 end;
 
@@ -666,15 +666,15 @@ procedure TAuktionsform.leisteMouseDown(Sender: TObject; Button: TMouseButton; S
 var A: TAuctionState5 absolute MAP.Pad653E;
 DragOrigin:TPoint absolute MAP.P6046;
 begin
-if Proc5_01D4(X,Y,6) then begin
+if PointInAuctionRegion(X,Y,6) then begin
  A.B6599 := 6;
  A.H658E := Graphics.TBitmap(MAP.ShutdownObjects[1]).Canvas.Handle;
  A.H658A := TAuktionsform(A.Form).leiste.Canvas.Handle;
  WinProcs.BitBlt(A.H658A, 0, 0, 16, 16, A.H658E, 0, 0, $00CC0020);
  TAuktionsform(A.Form).leiste.Refresh;
- Proc5_0C82;
+ ResolveAuctionWithComputerBid;
 end;
-if Proc5_01D4(X,Y,5) then begin
+if PointInAuctionRegion(X,Y,5) then begin
  A.B6599 := 5;
  GetCursorPos(DragOrigin);
  DragOrigin.X := DragOrigin.X - TAuktionsform(A.Form).Left;
@@ -715,7 +715,7 @@ var Tables:TTableViews5 absolute SCHIRM.Data1600;
 A: TAuctionState5 absolute MAP.Pad653E;
 begin
 if (A.B6599 = 5) and (A.B659A = 0) then TAuktionsform(A.Form).ClientHeight := 316;
-if Proc5_01D4(X,Y,6) and (A.B6599 = 6) and (Timer1.Tag = 0) then Proc5_0476;
+if PointInAuctionRegion(X,Y,6) and (A.B6599 = 6) and (Timer1.Tag = 0) then CloseAuctionWindow;
 A.B6578 := Graphics.TBitmap.Create;
 A.B6578.LoadFromFile(PString5(@MAP.G4F98)^ + 'auktleis.BMP');
 A.H658A := A.B6578.Canvas.Handle;
@@ -740,7 +740,7 @@ R: TR7352 absolute MAP.Pad734E;
 begin
 if TAuktionsform(A.Form).Timer1.Enabled then Exit;
 if (DATEN.Pair0060[3] <> 0) and not A.Active then begin
- if Proc5_01D4(X,Y,3) then begin
+ if PointInAuctionRegion(X,Y,3) then begin
  A.B6599 := 3;
 A.B6580 := Graphics.TBitmap.Create;
 A.B6580.LoadFromFile(PString5(@MAP.G4F98)^ + 'auktknop.BMP');
@@ -752,7 +752,7 @@ GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 201, 6, 100, 0, 1, A.Te
 GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 201, 18, 100, 0, 1, A.Texts^[11]);
 TAuktionsform(A.Form).knopfimage.Refresh;
 end;
-end else if Proc5_01D4(X,Y,3) then begin
+end else if PointInAuctionRegion(X,Y,3) then begin
 if A.Amounts[0] div 20 + A.Amounts[0] <= A.Amounts[1] then begin
  A.B6599 := 3;
 A.B6580 := Graphics.TBitmap.Create;
@@ -768,7 +768,7 @@ GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 201, 18, 100, 0, 1, A.T
 TAuktionsform(A.Form).knopfimage.Refresh;
 end else GFX.ShowStatusMessage(14);
 end;
-if Proc5_01D4(X,Y,4) then begin
+if PointInAuctionRegion(X,Y,4) then begin
  A.B6599 := 4;
 A.B6580 := Graphics.TBitmap.Create;
 A.B6580.LoadFromFile(PString5(@MAP.G4F98)^ + 'auktknop.BMP');
@@ -779,7 +779,7 @@ A.B6580.Free;
 GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 201, 35, 100, 0, 1, A.Texts^[0]);
 GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 201, 46, 100, 0, 1, A.Texts^[1]);
 TAuktionsform(A.Form).knopfimage.Refresh;
-Proc5_0C82;
+ResolveAuctionWithComputerBid;
 end;
 end;
 
@@ -794,7 +794,7 @@ A: TAuctionState5 absolute MAP.Pad653E;
 R: TR7352 absolute MAP.Pad734E;
 begin
 if (DATEN.Pair0060[3] <> 0) and not A.Active then begin
- if Proc5_01D4(X,Y,3) and (A.B6599 = 3) then begin
+ if PointInAuctionRegion(X,Y,3) and (A.B6599 = 3) then begin
  A.Active := True;
 A.H658C := A.B657C.Canvas.Handle;
 A.H658A := TAuktionsform(A.Form).knopfimage.Canvas.Handle;
@@ -810,14 +810,14 @@ GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 200, 35, 100, 0, 1, A.T
 GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 200, 46, 100, 0, 1, A.Texts^[1]);
 TAuktionsform(A.Form).knopfimage.Refresh;
  end;
-end else if Proc5_01D4(X,Y,3) and (A.B6599 = 3) then Proc5_15EF(1);
-if Proc5_01D4(X,Y,4) and (A.B6599 = 4) and (Timer1.Tag = 0) then Proc5_0476;
+end else if PointInAuctionRegion(X,Y,3) and (A.B6599 = 3) then RaiseAuctionBid(1);
+if PointInAuctionRegion(X,Y,4) and (A.B6599 = 4) and (Timer1.Tag = 0) then CloseAuctionWindow;
 A.B6599 := 0;
 end;
 
 {$I-}
 { ADDRESS: MAIN 0x00052449 }
-procedure Proc5_2449;
+procedure LoadAuctionTextResources;
 var A: TAuctionState5 absolute MAP.Pad653E;
 I: ShortInt;
 Temp: string;
@@ -839,7 +839,7 @@ end;
 {$I+}
 
 { ADDRESS: MAIN 0x000524f1 }
-procedure Proc5_24F1;
+procedure FreeAuctionTextResources;
 var S5:TState5 absolute MAP.Pad653E;
 begin
  FreeMem(S5.Texts, $174);
@@ -847,7 +847,7 @@ end;
 
 {$I-}
 { ADDRESS: MAIN 0x00052506 }
-procedure Proc5_2506(var F: file);
+procedure ReadAuctionState(var F: file);
 var A: TAuctionState5 absolute MAP.Pad653E;
 begin
 BlockRead(F, A.Bidder, 2);
@@ -866,7 +866,7 @@ end;
 
 {$I-}
 { ADDRESS: MAIN 0x000525f4 }
-procedure Proc5_25F4(var F: file);
+procedure WriteAuctionState(var F: file);
 var A: TAuctionState5 absolute MAP.Pad653E;
 begin
 BlockWrite(F, A.Bidder, 2);
@@ -895,7 +895,7 @@ R: TR7352 absolute MAP.Pad734E;
 begin
 if (Shift = []) or (Shift = [ssShift]) then begin
  case Key of
- $1B,$20: begin Proc5_0476; Proc5_0C82; end;
+ $1B,$20: begin CloseAuctionWindow; ResolveAuctionWithComputerBid; end;
  $0D: if (DATEN.Pair0060[3] <> 0) and not A.Active then begin
   A.Active := True;
 A.H658C := A.B657C.Canvas.Handle;
@@ -911,10 +911,10 @@ GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 200, 17, 100, 0, 1, A.T
 GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 200, 35, 100, 0, 1, A.Texts^[0]);
 GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 200, 46, 100, 0, 1, A.Texts^[1]);
 TAuktionsform(A.Form).knopfimage.Refresh;
- end else Proc5_15EF(1);
+ end else RaiseAuctionBid(1);
  end;
 end else if (Shift = [ssAlt]) and (Key = $73) then begin
- Proc5_0476; Proc5_0C82;
+ CloseAuctionWindow; ResolveAuctionWithComputerBid;
 end;
 end;
 { Synthetic CallersInit5 reachability fragment omitted:

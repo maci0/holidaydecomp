@@ -18,11 +18,11 @@ TIMEOUT = tomllib.loads((ROOT / "rebrew-project.toml").read_text())["compiler"][
 class BaumenuPreviewTest(unittest.TestCase):
     def test_nested_clipper_and_storage_views(self):
         source = (ROOT / "src/main/BAUMENU.PAS").read_text()
-        types = source[source.index("\ntype\n") + 1:source.index("function Proc3_015F(")]
-        start = source.index("procedure Proc3_0E4D;", source.index("\nimplementation\n"))
+        types = source[source.index("\ntype\n") + 1:source.index("function HitTestBuildMenuControl(")]
+        start = source.index("procedure DrawBuildingPreview;", source.index("\nimplementation\n"))
         end = source.index("\n{ ADDRESS: MAIN 0x000310a9 }", start)
         parent = source[start:end].rstrip()
-        declaration = next(line for line in source.splitlines() if line.startswith("procedure Proc3_0E4D("))
+        declaration = next(line for line in source.splitlines() if line.startswith("procedure DrawBuildingPreview("))
         work = ROOT / ".scratch/baumenu-preview-test"
         work.mkdir(parents=True, exist_ok=True)
         (work / "BMATCHU.PAS").write_text(
@@ -49,7 +49,7 @@ class BaumenuPreviewTest(unittest.TestCase):
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU,MAP;begin\n"
                            "InspectViews(W5FC0,W5FC2,Pad5FC4,W5FCE,Pad5FD0,MainMapCanvasHandle,Pad54F6,Sel10Board,Pad6058);\n"
-                           "Proc3_0E4D(ProbeObj);\nend.\n")
+                           "DrawBuildingPreview(ProbeObj);\nend.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=TIMEOUT, extra_args=("-$S-",))
         image, original = decompile.Image(result.exe_path), decompile.Image(ORIGINAL)
         segment = image.segments[0]

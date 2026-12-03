@@ -6,7 +6,7 @@ procedure WriteTerrainSnapshot(var StateFile: file);
 procedure WriteCoreGameState(var StateFile: file);
 procedure ReadCoreGameState(var StateFile:file);
 procedure LoadAndValidateInstallationPaths;
-procedure Proc0_1E9B;
+procedure GameResourceShutdownHook;
 procedure InitializeGameOptions;
 implementation
 uses MPlayer, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, Dialogs, BACKGROU,
@@ -420,7 +420,7 @@ begin
  PWord2(@MAP.Pad6058)^:=0;
 end;
 { ADDRESS: MAIN 0x00001e9b }
-procedure Proc0_1E9B;
+procedure GameResourceShutdownHook;
 begin
 end;
 { ADDRESS: MAIN 0x00001ea0 }

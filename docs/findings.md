@@ -43,12 +43,12 @@ The original reference sites and Action contract do not prove an original array 
 **Candidate:** 0:0x3ED1 reads G5510 else 0, 0:0x3F15 reads G5514 else 0, Integer params and result. Shape F1 1.00 via byte_match probe; byte prefix 40 of 68. Same pattern as 3DC9 and 3E0D. Full byte identity needs data layout match.
 ## Baufen forwarders 1cff and 1d12
 
-**Reproduced (shape):** Proc3_1CFF (3:0x1cff, 19 bytes) pushes 1, loads its far-pointer parameter at [bp+6] and forwards it to Proc3_11CE(1, A0); Proc3_1D12 (3:0x1d12, 17 bytes) forwards its far-pointer parameter to Proc3_1374(A0). Both byte_match probes reach shape F1 1.00 with all instructions agreeing; byte prefixes are 11/19 and 9/17 because the far-call operands differ between probe and original. Declarations use a single Pointer parameter, evidenced by les di,[bp+6] and retf 4; stack size is unchanged from the prior two-Word declarations. See src/main/BAUFEN.PAS and the generator rows in tools/gen_tree.py.
+**Reproduced (shape):** RestoreBuildMenuCloseButton (3:0x1cff, 19 bytes) pushes 1, loads its far-pointer parameter at [bp+6] and forwards it to RestoreBuildMenuControlBitmap(1, A0); ReleaseBuildRotationButton (3:0x1d12, 17 bytes) forwards its far-pointer parameter to RestoreBuildRotationButton(A0). Both byte_match probes reach shape F1 1.00 with all instructions agreeing; byte prefixes are 11/19 and 9/17 because the far-call operands differ between probe and original. Declarations use a single Pointer parameter, evidenced by les di,[bp+6] and retf 4; stack size is unchanged from the prior two-Word declarations. See src/main/BAUFEN.PAS and the generator rows in tools/gen_tree.py.
 
 No raw byte verdict is claimed. Whole-build ne-compare and the native recovery suite still show the same pre-existing failures as the clean tree.
 ## Overview gate index
 
-**Candidate:** 23:0x02e9 (Proc23_02E9) is the overview-map hit gate. Its body is the single Far1517(A0, A1, W0, W1, W2, W3) call over F20E at F213, A2 in UEBERMAP.PAS. A2 is signed: the original sign-extends it with cwde before shl ax, 3, and F213 takes the same cwde before imul ax, ax, 0xb0. The 0xb0 row stride and 8-byte cell stride fix the grid index as [F213, A2]. DCC pushes call arguments in source order, so the source spelling reproduces the original push run. The residual four-instruction difference is the les-reload class. This does not establish that the gate is byte-matched in the linked image.
+**Candidate:** 23:0x02e9 (HitTestOverviewControl) is the overview-map hit gate. Its body is the single Far1517(A0, A1, W0, W1, W2, W3) call over F20E at F213, A2 in UEBERMAP.PAS. A2 is signed: the original sign-extends it with cwde before shl ax, 3, and F213 takes the same cwde before imul ax, ax, 0xb0. The 0xb0 row stride and 8-byte cell stride fix the grid index as [F213, A2]. DCC pushes call arguments in source order, so the source spelling reproduces the original push run. The residual four-instruction difference is the les-reload class. This does not establish that the gate is byte-matched in the linked image.
 
 ## 2026-11-12 - segment 24 rectangle flag setter
 
@@ -284,7 +284,7 @@ Reference hash/profile as above. `uv run --frozen python tools/byte_match.py --t
 
 ## DATEN selection refresh (2026-11-12)
 
-**Candidate:** `MAIN.0x00022C20`, complete 15 bytes, calls `BAUFEN.Proc3_3904` then `Proc2_2C8B`, with no arguments. Both complete callee bodies were inspected: segment 3's `3904` has no parameters and returns far; segment 22's same-offset candidate reads three parameters and returns near popping six bytes, so it is rejected. `2:2C8B` returns far without cleanup and reads no parameter slots.
+**Candidate:** `MAIN.0x00022C20`, complete 15 bytes, calls `BAUFEN.UpdateHoveredMainMenuItem` then `Proc2_2C8B`, with no arguments. Both complete callee bodies were inspected: segment 3's `3904` has no parameters and returns far; segment 22's same-offset candidate reads three parameters and returns near popping six bytes, so it is rejected. `2:2C8B` returns far without cleanup and reads no parameter slots.
 
 `uv run --frozen python tools/byte_match.py --target 2:0x2c20 --source .scratch/REFRESH.PAS --tag g01refresh`: 6/6 instructions, F1 1.00, prefix 4/15. Complete bytes agree outside far-call operands 4–7 and 9–12. Same reference/profile as above; whole build succeeds. Next: verify linked callees and reachability; no raw byte verdict.
 
@@ -786,7 +786,7 @@ no independently bound native body and must not acquire an invented identity.
 | `14:210A` | 1293 | Needs LongInt returns from SEG15.Proc15_057A/014C and ABRECHNE.Proc1_0C6E; their current declarations are procedures. |
 | `14:28D3` | 485 | Needs the shared mutable DATWIN-owned pointer at DS737A, allocated/fed as35 String[30] slots. A private GELD copy would disconnect its writer. |
 | `14:2E6C` | 2662 | At31A7, consumes the LongInt returned by SEG15.Proc15_057A, currently declared as a procedure. |
-| `18:0014` | 4667 | At008B and three other sites, consumes Boolean AL from MENU.Proc16_2831, currently a procedure. |
+| `18:0014` | 4667 | At008B and three other sites, consumes Boolean AL from MENU.CanExtendConstructionDragLine, currently a procedure. |
 | `18:2373` | 2220 | At2B41, consumes Boolean AL from DARSTELL.Proc10_245B, currently a procedure. |
 | `18:2CE5` | 9498 | At3203 and five other sites, consumes packed coordinate AX:DX from OBJEKT.Proc19_00EF, currently a procedure. |
 | `18:5293` | 3851 | At578F and eleven other sites, consumes Boolean AL from ANIM.Proc17_5386, currently a procedure. |
@@ -5328,12 +5328,12 @@ to their current physical Word ABI. Complete native return-frame evidence
 supports these final declarations, recorded in the reviewable local patch
 `.scratch/g05-shared-declarations.json` (not applied):
 
-- `function Proc1_062C: LongInt;`
-- `function Proc1_05D9(A0: Byte): LongInt;`
+- `function ComputeSelectedPropertyValueCharge: LongInt;`
+- `function ComputeActorCompanyCharge(A0: Byte): LongInt;`
 - `function Proc1_0C6E(A0: Byte): LongInt;`
 - `function Proc15_057A(A0: Byte): LongInt;`
 - `function Proc15_014C(A0: Byte): LongInt;`
-- `function Proc16_2831(A0, A1: Integer): Boolean;`
+- `function CanExtendConstructionDragLine(A0, A1: Integer): Boolean;`
 - `function Proc10_245B(A0, A1: Integer): Boolean;`
 - `function Proc19_00EF(A0, A1: Integer): LongInt;`
 - `function Proc17_5386(A0, A1: Word): Boolean;`
@@ -5734,7 +5734,7 @@ records distinguish aliases from composite layout spans; all complete table
 contents and view offsets are checked separately from code agreement.
 
 An additional shared declaration is required at integration:
-`function Proc0_3E51(A0, A1: Integer): Integer;`. Its complete60-byte native
+`function ReadBoundedMaxCellHeight(A0, A1: Integer): Integer;`. Its complete60-byte native
 body tests signed coordinates1..249, zero-extends the byte getter intoAX,
 returns the BP-2 Word and RETF4. Its six current callers use a typed result
 view of the existing Word-slot procedure, leaving THINTERG untouched. The
@@ -5806,11 +5806,11 @@ Native baseline control: rebuilding unchanged `af155c0` and running `uv run --fr
 
 ### 8:0x0FB0, 13 bytes
 
-Candidate `HIGHSCOR.Proc8_0FB0` clears words at DGROUP `660A` and `660C`, using word views at offsets 10 and 12 in existing `MAP.Pad6600`. This preserves the native near return and adds no allocation. The complete native body has seven instructions. `uv run --frozen python tools/byte_match.py --target 8:0x0fb0 --source .scratch/0fb0.pas --tag g07-0fb0` measured shape F1 0.93, an extra zeroing instruction, six common prefix bytes and no exact occurrence; the candidate is 15 bytes. Absolute data operands are wildcarded by this tool. `uv run --frozen python tools/regen_build_compare.py` builds successfully; whole files differ. The helper is private and has no new reachability root, so emitted linkage is unverified. Next: test an identifier-based word alias to retain AX between stores, then verify the eventual caller's emitted body.
+Candidate `HIGHSCOR.ClearFileMenuListHead` clears words at DGROUP `660A` and `660C`, using word views at offsets 10 and 12 in existing `MAP.Pad6600`. This preserves the native near return and adds no allocation. The complete native body has seven instructions. `uv run --frozen python tools/byte_match.py --target 8:0x0fb0 --source .scratch/0fb0.pas --tag g07-0fb0` measured shape F1 0.93, an extra zeroing instruction, six common prefix bytes and no exact occurrence; the candidate is 15 bytes. Absolute data operands are wildcarded by this tool. `uv run --frozen python tools/regen_build_compare.py` builds successfully; whole files differ. The helper is private and has no new reachability root, so emitted linkage is unverified. Next: test an identifier-based word alias to retain AX between stores, then verify the eventual caller's emitted body.
 
 ### 8:0x154D, 23 bytes
 
-Candidate `HIGHSCOR.Proc8_154D` writes bytes `6609 := 0`, `6608 := 2`, `6610 := 0` and calls the existing near `Proc8_0FB0`. Existing MAP storage is reused. `uv run --frozen python tools/byte_match.py --target 8:0x154d --source .scratch/154d.pas --tag g07-154d` measured eight of eight instructions agreeing, shape F1 1.00 and a 23-byte candidate; five common prefix bytes, zero exact occurrences. The tool excludes absolute data and call operands from shape. Full frozen rebuild succeeds and differs from the reference. The private callee's extra zeroing remains as recorded above. Next: establish retained caller linkage and check all three global displacements in the linked image.
+Candidate `HIGHSCOR.ResetFileMenuState` writes bytes `6609 := 0`, `6608 := 2`, `6610 := 0` and calls the existing near `ClearFileMenuListHead`. Existing MAP storage is reused. `uv run --frozen python tools/byte_match.py --target 8:0x154d --source .scratch/154d.pas --tag g07-154d` measured eight of eight instructions agreeing, shape F1 1.00 and a 23-byte candidate; five common prefix bytes, zero exact occurrences. The tool excludes absolute data and call operands from shape. Full frozen rebuild succeeds and differs from the reference. The private callee's extra zeroing remains as recorded above. Next: establish retained caller linkage and check all three global displacements in the linked image.
 
 ### 11:0x0DB1, 60 bytes
 
@@ -7217,7 +7217,7 @@ shape results, not raw linked byte identity.
 blocker is two complete initialized blocks missing from this checkout's
 DATAVAL owner. Native extent is 9:$2d72..$2df3 (129 bytes), reference
 SHA-256 dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07.
-Source remains the empty Proc9_2D72 in tools/gen_tree.py/src/main/HAUS.PAS
+Source remains the empty SaveTerrainMapToFile in tools/gen_tree.py/src/main/HAUS.PAS
 at 98935f3; no body or byte-match verdict is claimed. Delphi profile is
 the pinned delphi-1.0 Win16 Docker compiler and project switches.
 
@@ -7324,11 +7324,11 @@ managed-metadata freshness, forms freshness and documentation checks pass;
 **Reproduced (shape):** native `3:0x2265`, complete 19-byte extent, forwards
 mode 4 and the far address at `[bp+6]` to `3:0x11ce`, then `retf 4`.
 Reference SHA-256: `dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07`.
-The generator now declares `Proc3_2265(var A0)` and calls
-`Proc3_11CE(4, @A0)`. No generated callers required changes.
+The generator now declares `RestoreBuildScrollUpButton(var A0)` and calls
+`RestoreBuildMenuControlBitmap(4, @A0)`. No generated callers required changes.
 
 `uv run --frozen python tools/byte_match.py --target 3:0x2265 --source
-.scratch/FWD.PAS --tag g02-2265-var --call 'Proc3_2265(Ptr(0,0)^);'`
+.scratch/FWD.PAS --tag g02-2265-var --call 'RestoreBuildScrollUpButton(Ptr(0,0)^);'`
 measured 9/9 instruction shapes, F1 1.00, 11/19 common prefix under Delphi 1
 `-$S-`. The four far-call operand bytes differ; this is neither raw equality
 nor proof of final linked placement. A by-value Pointer control emitted two
@@ -7350,10 +7350,10 @@ raw-image experiments would need independently established segment mapping.
 ## Baufen six-mode forwarder, 2026-11-12
 
 **Reproduced (shape):** native `3:0x236c`, complete 19 bytes, same reference
-hash and toolchain as the four-mode forwarder above. `Proc3_236C(var A0)`
-forwards `6, @A0` to `Proc3_11CE`; no generated callers required changes.
+hash and toolchain as the four-mode forwarder above. `RestoreBuildScrollDownButton(var A0)`
+forwards `6, @A0` to `RestoreBuildMenuControlBitmap`; no generated callers required changes.
 `uv run --frozen python tools/byte_match.py --target 3:0x236c --source
-.scratch/FWD6.PAS --tag g02-236c --call 'Proc3_236C(Ptr(0,0)^);'` gives
+.scratch/FWD6.PAS --tag g02-236c --call 'RestoreBuildScrollDownButton(Ptr(0,0)^);'` gives
 9/9 shapes, F1 1.00, prefix 11/19, zero exact occurrences (`-$S-`).
 The far-call operands differ; final provider and linked placement remain to
 be checked. Full build/compare: file equality false, overlap unchanged at
@@ -7366,11 +7366,11 @@ Source tests pass. Next: verify the call's relocation target in the full link.
 `[bp+0xe]`, `[bp+0xc]`, `[bp+0xa]` and receiver `[bp+6]`. It stores
 `F1C2`, `F1C0`, `F1C4` in that order and calls `23:200e`, then `retf 10`.
 Reference hash and compiler match the four-mode receipt above.
-`Proc23_1E4A` now implements those stores through the existing TOver23 view.
+`InitializeOverviewVerticalScroll` now implements those stores through the existing TOver23 view.
 Its declaration and three existing callers remain compatible.
 
 `uv run --frozen python tools/byte_match.py --target 23:0x1e4a --source
-.scratch/RANGE.PAS --tag g02-1e4a --call 'Proc23_1E4A(0,0,0,nil);'`
+.scratch/RANGE.PAS --tag g02-1e4a --call 'InitializeOverviewVerticalScroll(0,0,0,nil);'`
 reports zero exact occurrences, F1 0.90 and prefix 17/41 (`-$S-`). The probe
 emits three extra `les` receiver loads, giving a 50-byte body. The native
 reuses ES:DI; no masks were broadened. This is a behavioral translation,
@@ -7388,7 +7388,7 @@ retains its Pointer ABI and existing callers. Reference hash matches the
 four-mode receipt above.
 
 `uv run --frozen python tools/byte_match.py --target 23:0x1a49 --source
-.scratch/DISPATCH.PAS --tag g02-1a49 --call 'Proc23_1A49(nil);'` measures
+.scratch/DISPATCH.PAS --tag g02-1a49 --call 'RedrawWholeOverview(nil);'` measures
 zero exact occurrences and prefix 17/37. The candidate reloads the receiver
 before the second field and the var argument; native ES:DI reuse remains a
 codegen gap. Full build succeeds; comparison reports 198,486/672,992 content
@@ -7436,7 +7436,7 @@ The initial probe's untyped Ptr dereference did not satisfy the typed var
 parameter, so it failed compilation; the full project built successfully.
 The corrected command is `uv run --frozen python tools/byte_match.py --target
 23:0x1e73 --source .scratch/VALUE.PAS --tag g02-1e73-fixed --call
-'Proc23_1E73(0,ProbeObj);'`. Its result is retained in
+'SetOverviewVerticalThumb(0,ProbeObj);'`. Its result is retained in
 `.scratch/1e73-fixed-match.log`; raw call operands and final placement remain
 unverified. Source tests pass. Next: preserve receiver reuse at the final call.
 
@@ -7449,7 +7449,7 @@ redraw twin. The existing Pointer ABI and all generated callers are retained.
 Reference hash matches the four-mode receipt above.
 
 `uv run --frozen python tools/byte_match.py --target 23:0x1e25 --source
-.scratch/POSITION.PAS --tag g02-1e25 --call 'Proc23_1E25(nil);'` reports zero
+.scratch/POSITION.PAS --tag g02-1e25 --call 'SyncOverviewScrollThumbs(nil);'` reports zero
 exact occurrences, F1 0.93, prefix 11/37, with a 43-byte candidate (`-$S-`).
 The two extra receiver loads are the remaining codegen gap. Full build and
 source checks pass; no raw-byte verdict is claimed. Receipts:
@@ -7475,7 +7475,7 @@ The Pointer control emitted three extra receiver loads (197 bytes). The
 var-receiver probe measured 66/66 shapes, F1 1.00, prefix 108/188 and zero
 raw occurrences: `uv run --frozen python tools/byte_match.py --target
 23:0x1e96 --source .scratch/VAR96.PAS --tag g02-1e96-var --call
-'Proc23_1E96(ProbeObj);'`. A complete comparison verifies all 176 bytes
+'GetOverviewVerticalThumbY(ProbeObj);'`. A complete comparison verifies all 176 bytes
 outside exactly three four-byte runtime call operands. The regression
 `test_overview_interpolation.py` compiles the generated body with the actual
 TOver23 record and repeats this check. It passes, as does the full build.
@@ -7496,7 +7496,7 @@ The Pointer control emitted two extra receiver loads (194 bytes). The typed
 var version measures 66/66 shapes, F1 1.00, prefix 108/188 and zero exact
 occurrences under `-$S-`: `uv run --frozen python tools/byte_match.py
 --target 23:0x1f52 --source .scratch/VAR52.PAS --tag g02-1f52-var --call
-'Proc23_1F52(0,ProbeObj);'`. `test_overview_interpolation.py` checks both
+'OverviewVerticalThumbYToScrollValue(0,ProbeObj);'`. `test_overview_interpolation.py` checks both
 actual generated mapper bodies and actual TOver23 layout. Both complete
 188-byte comparisons pass outside the three runtime call operands (176
 bytes each). Full build succeeds. Receipts: `.scratch/1f52-var-match.log`,
@@ -9985,7 +9985,7 @@ Final `make check`: lint passes; 135 tests, eight failures and one skip. Exact f
 
 The authorized logical-DGROUP commits provide both formerly absent header
 blocks. The DATAVAL storage owner now emits Data2E00/Data3000 contiguously.
-A zero-storage packed view in Proc9_2D72 covers logical $2e00..$31d6,
+A zero-storage packed view in SaveTerrainMapToFile covers logical $2e00..$31d6,
 with a 470-byte prefix and two 256-byte Byte arrays at $2fd6/$30d6. The
 complete 982-byte span occurs exactly once in the rebuilt DGROUP, proving
 that the header views cross the emitted chunk seam without a gap. The
@@ -10042,7 +10042,7 @@ no-action sentinel 255. The prior deferred table-content limitation is
 therefore resolved by correcting this consumer, not by changing that
 shared generator or its other users.
 
-Proc9_0A54 now has a nonallocating packed view over Data1800_0184: 26
+QueueNewsMessage now has a nonallocating packed view over Data1800_0184: 26
 prefix bytes followed by 90 Words, covering $1984..$1a52. The complete
 206-byte span occurs exactly once in the rebuilt DGROUP across its
 constant-piece seams. The regression rejects the old $18d0 payload and
@@ -10114,7 +10114,7 @@ another global. The source remains a candidate, with no stored EXACT verdict.
 
 `uv run --frozen python tools/regen_build_compare.py` built the whole program;
 NE file comparison still differs. A scratch copy of the whole source with only
-`SCHLUSS.Proc13_19AC;` added to the program's entry retained the body under
+`SCHLUSS.ResetFirstRegionChildList;` added to the program's entry retained the body under
 Delphi 1.0 `-$S-`: one complete 18-byte match at rebuilt segment 1 offset
 `$3A16`, excluding only address bytes 6,7,9,10,14,15. Emitted words are
 `$69AC,$69AE,$69B6`, each the native cell minus `$564`. The normal program's
@@ -12240,7 +12240,7 @@ Reference hash matches the four-mode receipt above. No raw DGROUP contents
 were used to infer the bitmap object.
 
 `uv run --frozen python tools/byte_match.py --target 23:0x200e --source
-.scratch/RENDER.PAS --tag g02-200e --call 'Proc23_200E(ProbeObj);'` gives
+.scratch/RENDER.PAS --tag g02-200e --call 'DrawOverviewVerticalThumb(ProbeObj);'` gives
 59/59 shapes, F1 1.00, prefix 6/151 and zero exact occurrences (`-$S-`).
 A complete assert-based comparison checks all 113 bytes outside exactly nine
 far-call operands and the one DS:6016 displacement. It passes; full build
@@ -12255,7 +12255,7 @@ The typed-var control resolves the 1e4a reload gap recorded above. The complete
 41-byte candidate now has 14/14 shapes, F1 1.00 and prefix 33/41; only the
 four-byte call operand differs. Command: `uv run --frozen python
 tools/byte_match.py --target 23:0x1e4a --source .scratch/RANGEVAR.PAS --tag
-g02-1e4a-var --call 'Proc23_1E4A(0,0,0,ProbeObj);'`. The generator uses
+g02-1e4a-var --call 'InitializeOverviewVerticalScroll(0,0,0,ProbeObj);'`. The generator uses
 `var Obj: TOver23`, and both local POver23 callers now pass `A0^`. The ABI
 remains ten argument bytes. Full build/source checks pass; no raw linked
 verdict is assigned. Receipts: `.scratch/1e4a-var-match.log`,
@@ -12268,7 +12268,7 @@ The typed-var control resolves the 1e25 reload gap. Its complete 37-byte
 probe now measures 14/14 shapes, F1 1.00, prefix 14/37 and zero raw matches.
 Command: `uv run --frozen python tools/byte_match.py --target 23:0x1e25
 --source .scratch/POSVAR.PAS --tag g02-1e25-var --call
-'Proc23_1E25(ProbeObj);'`. All four local callers pass their existing record
+'SyncOverviewScrollThumbs(ProbeObj);'`. All four local callers pass their existing record
 view instead of its Pointer value; no other unit calls this routine. The
 four-byte receiver ABI is retained. Full build and source checks pass;
 individual caller bodies and final linked call bindings remain unverified.
@@ -12281,7 +12281,7 @@ The typed-var control resolves the 1a49 reload gap. Its complete 37-byte
 probe measures 15/15 shapes, F1 1.00, prefix 29/37 and zero raw occurrences.
 Command: `uv run --frozen python tools/byte_match.py --target 23:0x1a49
 --source .scratch/DISPVAR.PAS --tag g02-1a49-var --call
-'Proc23_1A49(ProbeObj);'`. Both local POver23 callers now pass the existing
+'RedrawWholeOverview(ProbeObj);'`. Both local POver23 callers now pass the existing
 record view. Full build/source checks pass. Receipts:
 `.scratch/1a49-var-match.log`, `.scratch/1a49-var-build.log`.
 
@@ -12303,7 +12303,7 @@ uses the existing TUebersichtsmap2 fields and real TTimer.Tag/Enabled APIs.
 Reference hash matches the four-mode receipt above.
 
 `uv run --frozen python tools/byte_match.py --target 23:0x21c7 --source
-.scratch/TIMER.PAS --tag g02-21c7 --call 'Proc23_21C7(1,nil);'` gives 17/17
+.scratch/TIMER.PAS --tag g02-21c7 --call 'StartOverviewVerticalScroll(1,nil);'` gives 17/17
 shapes, F1 1.00 and prefix 9/51 (`-$S-`). A full comparison checks all 41
 bytes outside the one call operand and three named global displacements;
 the repeated G723A binding has one consistent rebase. The actual compiled
@@ -12323,7 +12323,7 @@ and G0056 placement against the expanded DGROUP model and raw link.
 Its unused Pointer parameter and four-byte cleanup are retained. The real
 Enabled setter was independently checked in the preceding receipt.
 `uv run --frozen python tools/byte_match.py --target 23:0x21fa --source
-.scratch/TIMERSTOP.PAS --tag g02-21fa --call 'Proc23_21FA(nil);'` measures
+.scratch/TIMERSTOP.PAS --tag g02-21fa --call 'StopOverviewVerticalScroll(nil);'` measures
 16/16 shapes, F1 1.00, prefix 5/49 and zero raw matches (`-$S-`). All 39
 bytes outside the call operand and three named global displacements agree;
 repeated G723A rebases consistently. Full build/source checks pass. Receipts:
@@ -12382,7 +12382,7 @@ external data-model dependency, not an unresolved callee-signature claim.
 49 bytes, clears WOScrolltimer.Tag, disables that timer and sets G0056 to 1.
 Its unused Pointer parameter and four-byte cleanup are retained. Command:
 `uv run --frozen python tools/byte_match.py --target 23:0x2971 --source
-.scratch/WTIMSTOP.PAS --tag g02-2971 --call 'Proc23_2971(nil);'`.
+.scratch/WTIMSTOP.PAS --tag g02-2971 --call 'StopOverviewHorizontalScroll(nil);'`.
 It measures 16/16 shapes, F1 1.00, prefix 5/49 and zero raw occurrences
 (`-$S-`). All 39 bytes outside the call operand and three named global
 displacements agree, with a consistent repeated G723A binding.
@@ -12402,14 +12402,14 @@ integration. Isolated probes establish no application linkage by themselves.
 
 **Reproduced (complete body outside bindings):** native `3:0x39b3`, complete
 15 bytes, passes DS:605a by far address to `3:3d8d`, then returns far without
-arguments. The generator now calls the existing `Proc3_3D8D(MAP.W605A)`;
+arguments. The generator now calls the existing `ReadCursorMapCell(MAP.W605A)`;
 no allocation or replacement global was added. The complete 32-byte callee
 was read: its caller parameter is a far address at `[bp+6]` and cleanup is
 four bytes, matching the existing untyped-var declaration. No extra extent
 or semantic meaning is claimed for the backing global.
 
 `uv run --frozen python tools/byte_match.py --target 3:0x39b3 --source
-.scratch/WRAPB3.PAS --tag g02-39b3 --call 'Proc3_39B3;'` gives 8/8 shapes,
+.scratch/WRAPB3.PAS --tag g02-39b3 --call 'UpdateHoveredMapTile;'` gives 8/8 shapes,
 F1 1.00, prefix 4/15 and zero raw occurrences (`-$S-`). A complete assert
 checks all nine bytes outside the two-byte named global displacement and
 four-byte call operand. Full project build and source checks pass. Receipts:
@@ -13226,7 +13226,7 @@ Self. Read the complete parent body and both game callees before changing
 the declaration. The helper pans the map, updates both scroll positions,
 and refreshes MapBild. It now lives in the method's local declarations,
 with one canonical source body and no standalone duplicate or interface
-export. The address anchor and managed identity still name Proc23_4C59.
+export. The address anchor and managed identity still name PanOverviewFromKeyboard.
 
 All 48 non-call bytes agree, including parent-frame loads and near ret 6;
 the three native callee identities are asserted and compiled Refresh matches
@@ -13398,7 +13398,7 @@ unknown signature or receiver layout.
 ### Inputs
 
 - Reference SHA-256: `dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07`.
-- Source: `src/main/BAUFEN.PAS`, `Proc3_1A43`, empty at revision `28362d5`.
+- Source: `src/main/BAUFEN.PAS`, `DrawBuildMenuChoiceList`, empty at revision `28362d5`.
 - Delphi 1 Win16 Docker profile; probe switch `-$S-`; no new build or byte verdict for this empty body.
 - Complete callee `3:1917`, 276 bytes, is now recovered with all 264 non-call bytes checked.
 
@@ -17718,7 +17718,7 @@ Remaining roots (frontier walk over code references and VMT slot to constructing
 - TCreditform methods (3): 6:0x3ec4, 6:0x3f22, 6:0x3f80
 - 4:0x0566 binding (1): 4:0x055f
 
-The three initializers, START `11:0x27E6`, OPTION `12:0x14F1` and SCHLUSS `13:0x09A5`, construct old-style objects whose VMTs sit in DGROUP (`0x1492..0x3E4E`: 8-byte header Size/-Size/0/0, then far slot pointers, one descendant type per button overriding slot 08h; base slots are SEG24 `TControl24`/`TButton24` methods and DATEN `2:0x1432/14C1/14F7`, `2:0x17F0/1808/1820`). In the rebuild those initializers pass bare VMT offsets to empty local stubs (START `Far72C`/`Far83B`/..., the constructors `24:0x072C`, `24:0x083B`, `24:0x0559`, `24:0x02A2`, `24:0x09EB`, `24:0x1930`), and DATAVAL carries the original VMT bytes without relocations, so no slot method is referenced. The TCreditform methods are reached through the class created by `6:0x3C42`, itself an OPTION VMT slot. Expressing these as Delphi does (object types with virtual overrides and direct constructor calls) makes DCC emit the VMTs in DGROUP; the SEG24 source already defers construction "until all native VMT providers are migrated". Blocker: DGROUP VMT ownership (DATAVAL must stop copying `0x1492..0x3E4E` so compiler-emitted VMTs can take those offsets), owned by the DGROUP layout lane. `4:0x055F` is already linked as the empty `THauptschirm.GlobalInfo` (its caller `4:0x0566` links exact modulo fixups); its managed binding still names the unused free stub `Proc4_055F`, which `gen_rebrew_functions.py` cannot move to a non-published method without a free-body row.
+The three initializers, START `11:0x27E6`, OPTION `12:0x14F1` and SCHLUSS `13:0x09A5`, construct old-style objects whose VMTs sit in DGROUP (`0x1492..0x3E4E`: 8-byte header Size/-Size/0/0, then far slot pointers, one descendant type per button overriding slot 08h; base slots are SEG24 `TControl24`/`TButton24` methods and DATEN `2:0x1432/14C1/14F7`, `2:0x17F0/1808/1820`). In the rebuild those initializers pass bare VMT offsets to empty local stubs (START `Far72C`/`Far83B`/..., the constructors `24:0x072C`, `24:0x083B`, `24:0x0559`, `24:0x02A2`, `24:0x09EB`, `24:0x1930`), and DATAVAL carries the original VMT bytes without relocations, so no slot method is referenced. The TCreditform methods are reached through the class created by `6:0x3C42`, itself an OPTION VMT slot. Expressing these as Delphi does (object types with virtual overrides and direct constructor calls) makes DCC emit the VMTs in DGROUP; the SEG24 source already defers construction "until all native VMT providers are migrated". Blocker: DGROUP VMT ownership (DATAVAL must stop copying `0x1492..0x3E4E` so compiler-emitted VMTs can take those offsets), owned by the DGROUP layout lane. `4:0x055F` is already linked as the empty `THauptschirm.GlobalInfo` (its caller `4:0x0566` links exact modulo fixups); its managed binding still names the unused free stub `GlobalInfoButtonHook`, which `gen_rebrew_functions.py` cannot move to a non-published method without a free-body row.
 
 Next action: after DGROUP VMT ownership lands, declare the SCHLUSS family (five VMTs at `0x2522..0x25B2`, size 278, base `TButton24` with DATEN slots) as object types, call `TButton24.Proc24_083B` directly from `13:0x09A5`, and remeasure DGROUP placement before repeating for OPTION and START.
 
@@ -18613,7 +18613,7 @@ records. Its grouped-coordinate contract is exactly compatible with this
 adapter and allows all fifteen calls to name Proc17_000C directly.
 
 Removed the Audible type, local pointer and address binding. Also replaced
-four calls through TSpawnHeight with direct THINTERG.Proc0_3E51 calls. The
+four calls through TSpawnHeight with direct THINTERG.ReadBoundedMaxCellHeight calls. The
 public provider returns Word; explicit Integer conversion preserves the old
 adapter's signed sixteen-bit arithmetic before subtracting one, multiplying
 by nine and dividing by 24. Integer coordinate casts preserve the same two
@@ -23608,7 +23608,7 @@ unchecked. Receipts: .scratch/tv-drag/receipt.json,
 .scratch/tv-drag-focused-final.log and .scratch/tv-drag-lint.json.
 
 A separate isolated follow-up renames the form unit to its evidenced Monitor
-identifier and places its eight callback implementations before Proc9_2A05.
+identifier and places its eight callback implementations before InitializeSessionOptions.
 It restores every discovered procedure entry to the native offset. This is
 not the canonical build. Sixty bytes still differ outside the union of actual
 NE fixup fields, in twelve five-byte save/load argument packets: native LEA
@@ -23633,7 +23633,7 @@ form-documentation links and the current unit map use MONITOR. Historical
 findings and binding-history paths retain their original names.
 
 The generator places all eight TFernseher callback implementations between
-Proc9_25EA and Proc9_2A05. Their published names, bodies and parameter widths
+ReadNewsMonitorState and InitializeSessionOptions. Their published names, bodies and parameter widths
 remain unchanged. StopTV remains nested in FormKeyDown. The existing managed
 writer moves all 47 active function bindings to MONITOR.PAS while retaining
 native identities, native extents and historical evidence. No stored byte
@@ -24981,10 +24981,10 @@ all other fields apart from update provenance. No Pascal verdict is promoted.
 Three published callbacks had omitted their Sender argument: InfoboxOKButtonClick,
 InfoboxInselbuttonClick and CloseButtonDblClick. Their native returns pop eight
 bytes, including Self and Sender. The declarations now retain both slots.
-The unused receiver arguments of HideMainInfoBox, Proc4_0550 and Proc4_055F use
+The unused receiver arguments of HideMainInfoBox, IslandInfoButtonHook and GlobalInfoButtonHook use
 untyped var parameters, preserving the native LES and ES:DI forwarding packet
-and four-byte callee slot. The global-info button calls native Proc4_055F directly;
-the extra empty GlobalInfo method is removed. Native Proc4_055F remains empty.
+and four-byte callee slot. The global-info button calls native GlobalInfoButtonHook directly;
+the extra empty GlobalInfo method is removed. Native GlobalInfoButtonHook remains empty.
 
 CloseButtonDblClick now calls stock TForm.Show after the existing state guard.
 Its former local Far56E1 stand-in was not that provider. The orientation setter
@@ -25034,9 +25034,9 @@ calibration, form links and 34 function file bindings follow SABOTAGE. The locke
 metadata API preserves all other fields apart from update provenance. No Pascal
 EXACT or RELOC verdict is promoted.
 
-Three bodies had ten extra bytes each: Proc5_08E7, Proc5_3A68 and Proc5_3B7C
+Three bodies had ten extra bytes each: SettleWinningAuctionBid, TryLowerTerrainAtCursor and TryRaiseTerrainAtCursor
 stored and reloaded a negated LongInt before calling AdjustActorBalance.
-The native bodies push the negated value directly. Proc5_08E7 keeps its local
+The native bodies push the negated value directly. SettleWinningAuctionBid keeps its local
 DateValue for the later timestamp read. The other two lose the unused Delta
 local, restoring their ten-byte frames. These changes remove thirty linked
 bytes without artificial roots, padding, inline assembly or binary patching.

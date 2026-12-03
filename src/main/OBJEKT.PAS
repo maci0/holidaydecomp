@@ -51,13 +51,13 @@ end;
 function ResolveAdjacentKind88To107Heading(A0: Word): Word;
 begin
   with PSlotArrF17(Slots)^[A0] do
-    if (Proc0_3DC9(W0 + 1, W1) >= $58) and (Proc0_3DC9(W0 + 1, W1) <= $6B) then
+    if (ReadBoundedStructureTileKind(W0 + 1, W1) >= $58) and (ReadBoundedStructureTileKind(W0 + 1, W1) <= $6B) then
       ResolveAdjacentKind88To107Heading := 2
-    else if (Proc0_3DC9(W0 - 1, W1) >= $58) and (Proc0_3DC9(W0 - 1, W1) <= $6B) then
+    else if (ReadBoundedStructureTileKind(W0 - 1, W1) >= $58) and (ReadBoundedStructureTileKind(W0 - 1, W1) <= $6B) then
       ResolveAdjacentKind88To107Heading := 2
-    else if (Proc0_3DC9(W0, W1 - 1) >= $58) and (Proc0_3DC9(W0, W1 - 1) <= $6B) then
+    else if (ReadBoundedStructureTileKind(W0, W1 - 1) >= $58) and (ReadBoundedStructureTileKind(W0, W1 - 1) <= $6B) then
       ResolveAdjacentKind88To107Heading := 0
-    else if (Proc0_3DC9(W0, W1 + 1) >= $58) and (Proc0_3DC9(W0, W1 + 1) <= $6B) then
+    else if (ReadBoundedStructureTileKind(W0, W1 + 1) >= $58) and (ReadBoundedStructureTileKind(W0, W1 + 1) <= $6B) then
       ResolveAdjacentKind88To107Heading := 0
     else
       RemoveActorSlot(A0);
@@ -98,8 +98,8 @@ end;
 { ADDRESS: MAIN 0x001301c0 }
 function IsActorNavigationTileClear(A1, A2, A3: Word): Boolean;
 begin
-  if (Proc0_3E0D(A2, A1) = 2) and (Proc0_3E8D(A2, A1) = $10) and
-     (Proc0_3D54(0, A1, A2) = $FF) and (Proc0_3DC9(A2, A1) = $FF) then
+  if (ReadBoundedTerrainBaseKind(A2, A1) = 2) and (ReadBoundedTerrainSlopeKind(A2, A1) = $10) and
+     (ReadBoundedActorTileState(0, A1, A2) = $FF) and (ReadBoundedStructureTileKind(A2, A1) = $FF) then
     IsActorNavigationTileClear := True
   else
     IsActorNavigationTileClear := False;
@@ -121,8 +121,8 @@ begin
   begin
     Y := Integer(PSlotArrF17(Slots)^[A1].W0) + Directions.Steps[A0, 0];
     X := Integer(PSlotArrF17(Slots)^[A1].W1) + Directions.Steps[A0, 1];
-    if (Proc0_3E0D(Y, X) = 2) and (Proc0_3E8D(Y, X) = $10) and
-       (Proc0_3DC9(Y, X) = $FF) and (Proc0_3D54(0, X, Y) = $FF) then
+    if (ReadBoundedTerrainBaseKind(Y, X) = 2) and (ReadBoundedTerrainSlopeKind(Y, X) = $10) and
+       (ReadBoundedStructureTileKind(Y, X) = $FF) and (ReadBoundedActorTileState(0, X, Y) = $FF) then
       IsActorDirectionBlocked := 0
     else
       IsActorDirectionBlocked := 1;
@@ -151,8 +151,8 @@ begin
   begin
     Y := Integer(PSlotArrF17(Slots)^[A1].W0) + Directions.Steps[A0, 0];
     X := Integer(PSlotArrF17(Slots)^[A1].W1) + Directions.Steps[A0, 1];
-    if (Proc0_3E0D(Y, X) = 2) and (Proc0_3E8D(Y, X) = $10) and
-       (Proc0_3DC9(Y, X) = $FF) then
+    if (ReadBoundedTerrainBaseKind(Y, X) = 2) and (ReadBoundedTerrainSlopeKind(Y, X) = $10) and
+       (ReadBoundedStructureTileKind(Y, X) = $FF) then
       IsActorDirectionTerrainBlocked := 0
     else
       IsActorDirectionTerrainBlocked := 1;
@@ -269,7 +269,7 @@ begin
     begin
       Coords.A := PSlotArrF17(Slots)^[A0].W0 + Word(Word(Directions.Steps[Direction, 0]) * I);
       Coords.B := PSlotArrF17(Slots)^[A0].W1 + Word(Word(Directions.Steps[Direction, 1]) * I);
-      if (Proc0_3E0D(Coords.A, Coords.B) <> 2) or (Proc0_3E8D(Coords.A, Coords.B) <> $10) or
+      if (ReadBoundedTerrainBaseKind(Coords.A, Coords.B) <> 2) or (ReadBoundedTerrainSlopeKind(Coords.A, Coords.B) <> $10) or
          IsOutsideInnerMapBounds(A0, Coords.A, Coords.B) then
       begin
         Clear := False;
@@ -295,7 +295,8 @@ begin
       Direction := AdjustOctantDirectionOnce(Integer(PSlotArrF17(Slots)^[A0].W4) + Permutations.Rows[RandomRow, J]);
       for I := 0 to 4 do
       begin
-        if (Proc0_3E0D(Coords.A, Coords.B) <> 2) or (Proc0_3E8D(Coords.A, Coords.B) <> $10) or
+        if (ReadBoundedTerrainBaseKind(Coords.A, Coords.B) <> 2) or (ReadBoundedTerrainSlopeKind(Coords.A, Coords.B) <>
+  $10) or
            IsOutsideInnerMapBounds(A0, Coords.A, Coords.B) then
         begin
           Clear := False;
@@ -733,8 +734,8 @@ begin
           Frame.X := PSlots19(Slots)^[A0].W1 + Rotations.Steps[DATEN.Pred7c, 1];
           if (Frame.Y > 0) and (Frame.Y < 250) and (Frame.X > 0) and (Frame.X < 250) then
           begin
-            if (Proc0_3E0D(Frame.Y, Frame.X) = 2) and (Proc0_3E8D(Frame.Y, Frame.X) = 16) and
-               (Proc0_3D54(0, Frame.X, Frame.Y) = 255) then
+            if (ReadBoundedTerrainBaseKind(Frame.Y, Frame.X) = 2) and (ReadBoundedTerrainSlopeKind(Frame.Y, Frame.X) = 16) and
+               (ReadBoundedActorTileState(0, Frame.X, Frame.Y) = 255) then
             begin
               if IsPackedPositionVisible(PCoordinateSlots19(Slots)^[A0].Coordinate) <> 0 then
                 SOUND.PlaySoundEffect(1);

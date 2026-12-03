@@ -3278,15 +3278,15 @@ procedure InitializeMapTerrain;
 begin
   if (PTRec6456(BackgroundFormPtr)^.B190 <> 0) or (PTRec6456(BackgroundFormPtr)^.B191 <> 0) then
   begin
-    WASNUN.Proc8_3748(3, @DATMENU.PRec8(G71F2[15])^);
+    WASNUN.ShowProgressMessage(3, @DATMENU.PRec8(G71F2[15])^);
     ResetMapLayers;
-    WASNUN.Proc8_376E($64, @DATMENU.PRec8(G71F2[15])^);
+    WASNUN.UpdateProgressPercent($64, @DATMENU.PRec8(G71F2[15])^);
   end
   else
   begin
-    WASNUN.Proc8_3748(1, @DATMENU.PRec8(G71F2[15])^);
+    WASNUN.ShowProgressMessage(1, @DATMENU.PRec8(G71F2[15])^);
     ResetMapLayers;
-    WASNUN.Proc8_376E(5, @DATMENU.PRec8(G71F2[15])^);
+    WASNUN.UpdateProgressPercent(5, @DATMENU.PRec8(G71F2[15])^);
     GetMem(G71F2[13], $4FB2);
     GetMem(G71F2[14], $4FB2);
     case G008A of
@@ -3296,19 +3296,19 @@ begin
     end;
     FreeMem(G71F2[13], $4FB2);
     FreeMem(G71F2[14], $4FB2);
-    WASNUN.Proc8_376E($1a, @DATMENU.PRec8(G71F2[15])^);
+    WASNUN.UpdateProgressPercent($1a, @DATMENU.PRec8(G71F2[15])^);
     SmoothTerrainHeights;
-    WASNUN.Proc8_376E($20, @DATMENU.PRec8(G71F2[15])^);
+    WASNUN.UpdateProgressPercent($20, @DATMENU.PRec8(G71F2[15])^);
     UpdateAllTerrainSlopes;
-    WASNUN.Proc8_376E($30, @DATMENU.PRec8(G71F2[15])^);
+    WASNUN.UpdateProgressPercent($30, @DATMENU.PRec8(G71F2[15])^);
     PopulateTerrainVariantsAndKind12;
-    WASNUN.Proc8_376E($33, @DATMENU.PRec8(G71F2[15])^);
+    WASNUN.UpdateProgressPercent($33, @DATMENU.PRec8(G71F2[15])^);
     GenerateRivers(G0092);
-    WASNUN.Proc8_376E($46, @DATMENU.PRec8(G71F2[15])^);
+    WASNUN.UpdateProgressPercent($46, @DATMENU.PRec8(G71F2[15])^);
     RebuildLandRegions;
-    WASNUN.Proc8_376E($4a, @DATMENU.PRec8(G71F2[15])^);
+    WASNUN.UpdateProgressPercent($4a, @DATMENU.PRec8(G71F2[15])^);
     ApplyInitialCoarseMapEffects;
-    WASNUN.Proc8_376E($64, @DATMENU.PRec8(G71F2[15])^);
+    WASNUN.UpdateProgressPercent($64, @DATMENU.PRec8(G71F2[15])^);
   end;
 end;
 

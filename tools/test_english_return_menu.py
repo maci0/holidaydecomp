@@ -117,8 +117,8 @@ class EnglishReturnMenuTest(unittest.TestCase):
         for identity, (seg, entry) in sdk.items():
             owners = [unit for owner, at, size, unit in scopes if owner == seg and at <= entry < at + size]
             self.assertEqual(owners, [{35: "SYSTEM", 32: "FORMS", 31: "CONTROLS", 27: "MPLAYER"}[identity[0]]])
-        named = {(10, 0x2BAE): "Proc9_2BAE", (8, 0x3657): "ReleaseGameSession",
-                 (10, 0x2A05): "Proc9_2A05", (8, 0x3586): "InitializeGameResources",
+        named = {(10, 0x2BAE): "SaveGameToFile", (8, 0x3657): "ReleaseGameSession",
+                 (10, 0x2A05): "InitializeSessionOptions", (8, 0x3586): "InitializeGameResources",
                  (12, 0x378F): "InitializeStartWindow", (12, 0x2798): "ShowStartWindow",
                  (34, 0x8E1): "FileExists", (28, 0x7BF): "MessageDlg"}
         owner, rows = probe("CaptureBindings")
@@ -148,7 +148,7 @@ class EnglishReturnMenuTest(unittest.TestCase):
                           if owner == class_segment and at <= class_offset < at + size], ["START"])
         owner, entry = unique("ReturnToStartMenu")
         begin = source.index("procedure ReturnToStartMenu;", source.index("\nimplementation\n"))
-        begin = source.index("\nbegin\n MONITOR.Proc9_2BAE", begin) + 1
+        begin = source.index("\nbegin\n MONITOR.SaveGameToFile", begin) + 1
         line = source[:begin].count("\n") + 1
         sections = re.findall(r"Line numbers for DATEN\(DATEN\.PAS\) segment DATEN\s*\n"
                               r"(.*?)(?=\nLine numbers for |\Z)", mapping, re.S | re.I)

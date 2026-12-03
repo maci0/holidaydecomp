@@ -29,7 +29,7 @@ DATA_VIEWS = {
 POINTER_HIGH_WORDS = (0x4E10, 0x4E1C, 0x4E20, 0x4E28, 0x7738, 0x773C, 0x7740)
 PRIVATE_SYMBOLS = {
     0x0002: "IsActorBankrupt", 0x00A2: "SumActorKind109Value",
-    0x0134: "SumActorKind0Value", 0x01C4: "Proc1_0134",
+    0x0134: "SumActorKind0Value", 0x01C4: "SumActorClassZeroCountsAboveFee320",
     0x0262: "ComputeWeightedRegionScore", 0x0317: "HasSingleRegionAtThreshold42",
     0x036E: "HasNineScenario11Objects", 0x03FC: "AllRegionsMeetScenario13Threshold",
     0x0555: "HasPlayerWonScenario", 0x075F: "HasPlayerLostScenario",
@@ -87,7 +87,7 @@ begin Matched:=Kind in Kinds;end;
 begin
  CaptureBindings;ProbeArithmetic;ProbeMembership;
  ABRECHNE.DispatchAccountingTick;
- LeftValue:=ABRECHNE.Proc1_05D9(1);
+ LeftValue:=ABRECHNE.ComputeActorCompanyCharge(1);
  LeftValue:=GFX.GetRegionIdAtCell(1,1);
 end.
 """)

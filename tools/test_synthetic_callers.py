@@ -42,7 +42,7 @@ class SyntheticCallersNotExecutedTest(unittest.TestCase):
 
     def test_segment_23_nil_deref_calls_removed(self) -> None:
         out = gen_tree.wrap_callers(23, gen_tree._MEASURED_CALLERS[23])
-        for call in ("ActivateOverviewWindow(OverviewMapFormPtr^)", "Proc23_4538(nil)", "Proc23_346A(nil",
+        for call in ("ActivateOverviewWindow(OverviewMapFormPtr^)", "InitializeOverviewWindow(nil)", "CopyOverviewImageBackground(nil",
                      "Proc23_39B1(nil"):
             self.assertNotIn(call, out)
 

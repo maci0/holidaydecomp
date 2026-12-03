@@ -19,12 +19,12 @@ TIMEOUT = tomllib.loads((ROOT / "rebrew-project.toml").read_text())["compiler"][
 class BaumenuChoicesTest(unittest.TestCase):
     def test_complete_insert_and_mode_map(self):
         source = flat_data_references((ROOT / "src/main/BAUMENU.PAS").read_text())
-        types = source[source.index("\ntype\n") + 1:source.index("function Proc3_015F(")]
-        declaration = next(line for line in source.splitlines() if line.startswith("procedure Proc3_23F8("))
-        start = source.index("procedure Proc3_23F8;", source.index("\nimplementation\n"))
+        types = source[source.index("\ntype\n") + 1:source.index("function HitTestBuildMenuControl(")]
+        declaration = next(line for line in source.splitlines() if line.startswith("procedure AddBuildMenuChoice("))
+        start = source.index("procedure AddBuildMenuChoice;", source.index("\nimplementation\n"))
         body = source[start:source.index("\nend;", start) + 5]
-        remove_decl = next(line for line in source.splitlines() if line.startswith("procedure Proc3_26B9("))
-        start = source.index("procedure Proc3_26B9;", source.index("\nimplementation\n"))
+        remove_decl = next(line for line in source.splitlines() if line.startswith("procedure RemoveBuildMenuChoice("))
+        start = source.index("procedure RemoveBuildMenuChoice;", source.index("\nimplementation\n"))
         remove = source[start:source.index("\nend;", start) + 5]
         work = ROOT / ".scratch/baumenu-choices-test"
         work.mkdir(parents=True, exist_ok=True)
@@ -42,7 +42,7 @@ class BaumenuChoicesTest(unittest.TestCase):
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU,MAP,DataVal;begin\n"
                            "Inspect(DataVal.Pair00A4,DataVal.Pair00A4[$46],MAP.G7372,MAP.Sel10Board,DataVal.Pair00A4[93]);\n"
-                           "Proc3_23F8(1,ProbeObj);Proc3_26B9(1,ProbeObj);end.\n")
+                           "AddBuildMenuChoice(1,ProbeObj);RemoveBuildMenuChoice(1,ProbeObj);end.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=TIMEOUT, extra_args=("-$S-",))
         image, original = decompile.Image(result.exe_path), decompile.Image(ORIGINAL)
         segment = image.segments[0]
@@ -97,5 +97,5 @@ class BaumenuChoicesTest(unittest.TestCase):
         callers = (ROOT / "src/main/BACKGROU.PAS").read_text()
         start = callers.index("procedure RemoveScenarioBuildingChoices;")
         callers = callers[start:callers.index("\nend;", start) + 5]
-        self.assertEqual(len(re.findall(r"Proc3_26B9\(\$[0-9A-F]+, BuildMenuFormPtr\^\);", callers)), 12)
-        self.assertNotIn("Proc3_26B9(", (ROOT / "src/main/DUMMY.PAS").read_text())
+        self.assertEqual(len(re.findall(r"RemoveBuildMenuChoice\(\$[0-9A-F]+, BuildMenuFormPtr\^\);", callers)), 12)
+        self.assertNotIn("RemoveBuildMenuChoice(", (ROOT / "src/main/DUMMY.PAS").read_text())
