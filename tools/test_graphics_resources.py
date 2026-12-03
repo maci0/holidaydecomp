@@ -26,9 +26,9 @@ begin
  Captured[1]:=Ofs(GRAPHRSC.CanvasList);
  Captured[2]:=Ofs(GRAPHRSC.PenManager);
  Captured[3]:=Ofs(GRAPHRSC.BrushManager);
- Captured[4]:=Ofs(GRAPHRSC.DefaultFont);
- Captured[5]:=Ofs(GRAPHRSC.DefaultPen);
- Captured[6]:=Ofs(GRAPHRSC.DefaultBrush);
+ Captured[4]:=Ofs(GRAPHRSC.StockPen);
+ Captured[5]:=Ofs(GRAPHRSC.StockBrush);
+ Captured[6]:=Ofs(GRAPHRSC.StockFont);
  Captured[7]:=Ofs(HeapAllocFlags);
 end;
 procedure ProbeSDK;
@@ -157,6 +157,18 @@ class GraphicsResourcesTest(unittest.TestCase):
 
         ni = imports(native)
         ai = imports(actual)
+        # Bind handle names to the native GetStockObject arguments and stores.
+        initialization = list(decompile.engine().disasm(
+            native.segments[28].data[0x6C92:0x6E45], 0x6C92))
+        stock_handles = []
+        for index, instruction in enumerate(initialization):
+            if ni.get((29, instruction.address + 1)) != ("GDI", 87):
+                continue
+            argument, store = initialization[index - 1], initialization[index + 1]
+            assert argument.mnemonic == "push" and argument.operands[0].type == 2
+            assert store.mnemonic == "mov" and store.op_str.endswith(", ax")
+            stock_handles.append((argument.operands[0].imm, store.operands[0].mem.disp))
+        assert stock_handles == [(7, 0x73B8), (5, 0x73BA), (13, 0x73BC)]
         native_bodies = [
             ("TCanvas.DeselectHandles", 0x1F5B, 87),
             ("ColorToRGB", 0xCA5, 71),

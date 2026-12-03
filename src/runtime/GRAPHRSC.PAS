@@ -64,7 +64,9 @@ type
 var
   CanvasList:TList;
   PenManager,BrushManager:TResourceManagerView;
-  DefaultFont,DefaultPen,DefaultBrush:Word;
+  StockPen:HPen;
+  StockBrush:HBrush;
+  StockFont:HFont;
 function ColorToRGB(Color:TColor):LongInt;
 procedure PaletteChanged;
 function ColorToIdent(Color:LongInt;var Ident:string):Boolean;
@@ -77,9 +79,9 @@ begin
   if (PCanvasStateView(Self)^.Handle<>0) and
     (PCanvasStateView(Self)^.State-[csFontValid,csPenValid,csBrushValid]<>PCanvasStateView(Self)^.State) then
   begin
-    SelectObject(PCanvasStateView(Self)^.Handle,DefaultFont);
-    SelectObject(PCanvasStateView(Self)^.Handle,DefaultPen);
-    SelectObject(PCanvasStateView(Self)^.Handle,DefaultBrush);
+    SelectObject(PCanvasStateView(Self)^.Handle,StockPen);
+    SelectObject(PCanvasStateView(Self)^.Handle,StockBrush);
+    SelectObject(PCanvasStateView(Self)^.Handle,StockFont);
     PCanvasStateView(Self)^.State:=PCanvasStateView(Self)^.State-[csFontValid,csPenValid,csBrushValid];
   end;
 end;
