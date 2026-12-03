@@ -45,6 +45,13 @@ type
     procedure Draw(C:Pointer);virtual;
     procedure OnStateChange;virtual;
   end;
+{$IFDEF ENGLISH}
+  { Scenario selectors use the native narrow caption inset; no fields added. }
+  TScenarioToggleCallbacks = object(SEG24.TExtendedBitmapToggle)
+    procedure Draw(C:Pointer);virtual;
+    procedure OnStateChange;virtual;
+  end;
+{$ENDIF}
   TSliderCallbacks = object(SEG24.TBitmapSlider)
     procedure OnArrowPress;virtual;
     procedure OnRelease;virtual;
@@ -689,6 +696,7 @@ begin
   SOUND.PlaySoundEffect(9);
 end;
 
+{ ADDRESS: ENGLISH 0x00022446 }
 { ADDRESS: MAIN 0x000215ea }
 procedure TExtendedToggleCallbacks.Draw;
 type
@@ -714,12 +722,49 @@ begin
       R.Width-R.Height-3,0,R.TextAlignment,R.Text);
 end;
 
+{ ADDRESS: ENGLISH 0x000224f9 }
 { ADDRESS: MAIN 0x0002169d }
 procedure TExtendedToggleCallbacks.OnStateChange;
 begin
   inherited OnStateChange;
   SOUND.PlaySoundEffect(9);
 end;
+
+{$IFDEF ENGLISH}
+{ ADDRESS: ENGLISH 0x00022511 }
+procedure TScenarioToggleCallbacks.Draw;
+type
+ TCaptionControlView=packed record
+  Top,Left,Width,Height:Integer;
+  Pad:array[0..2]of Byte;
+  Text:string;
+  TextAlignment,FontIndex:Word;
+  Selected:Byte;
+  NormalBitmap,SelectedBitmap:Pointer;
+  SelectedFontIndex:Word;
+ end;
+var R:TCaptionControlView absolute Self;
+begin
+ inherited Draw(C);
+ if R.Selected<>0 then
+ GFX.DrawBitmapText(C,R.SelectedFontIndex,R.Left+R.Height+5,
+      (R.Height-$C) div 2+R.Top,
+      R.Width-R.Height-3,0,R.TextAlignment,R.Text)
+ else
+ GFX.DrawBitmapText(C,R.FontIndex,R.Left+R.Height+5,
+      (R.Height-$C) div 2+R.Top,
+      R.Width-R.Height-3,0,R.TextAlignment,R.Text);
+end;
+{$ENDIF}
+
+{$IFDEF ENGLISH}
+{ ADDRESS: ENGLISH 0x000225c4 }
+procedure TScenarioToggleCallbacks.OnStateChange;
+begin
+  inherited OnStateChange;
+  SOUND.PlaySoundEffect(9);
+end;
+{$ENDIF}
 
 { ADDRESS: MAIN 0x000216b5 }
 procedure TAlternateToggleCallbacks.Draw;

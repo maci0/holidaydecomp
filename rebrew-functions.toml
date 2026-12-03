@@ -16321,3 +16321,43 @@ file = "src/main/MIDIPLAY.PAS"
 kind = "FUNCTION"
 updated_by = "intake"
 updated_at = "2026-12-03T05:35:20+00:00"
+
+["ENGLISH.0x00022446"]
+size = 179
+note = "Source body: candidate; not a byte-match verdict."
+name = "TExtendedToggleCallbacks.Draw"
+symbol = "TExtendedToggleCallbacks.Draw"
+file = "src/main/DATEN.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-03T05:53:25+00:00"
+
+["ENGLISH.0x000224f9"]
+size = 24
+note = "Source body: candidate; not a byte-match verdict."
+name = "TExtendedToggleCallbacks.OnStateChange"
+symbol = "TExtendedToggleCallbacks.OnStateChange"
+file = "src/main/DATEN.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-03T05:53:25+00:00"
+
+["ENGLISH.0x00022511"]
+size = 179
+note = "Source body: candidate; not a byte-match verdict."
+name = "TScenarioToggleCallbacks.Draw"
+symbol = "TScenarioToggleCallbacks.Draw"
+file = "src/main/DATEN.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-03T05:53:25+00:00"
+
+["ENGLISH.0x000225c4"]
+size = 24
+note = "Source body: candidate; not a byte-match verdict."
+name = "TScenarioToggleCallbacks.OnStateChange"
+symbol = "TScenarioToggleCallbacks.OnStateChange"
+file = "src/main/DATEN.PAS"
+kind = "FUNCTION"
+updated_by = "intake"
+updated_at = "2026-12-03T05:53:25+00:00"

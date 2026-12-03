@@ -124,8 +124,8 @@ class EnglishStartControlsTest(unittest.TestCase):
             return providers[native]
         explicit = {(12, 0x2C38): "START.LoadStartWindowText",
                     (8, 0x35BD): "GFX.ReleaseGameResources",
-                    (3, 0x2511): "DATEN.TExtendedToggleCallbacks.Draw",
-                    (3, 0x25C4): "DATEN.TExtendedToggleCallbacks.OnStateChange"}
+                    (3, 0x2511): "DATEN.TScenarioToggleCallbacks.Draw",
+                    (3, 0x25C4): "DATEN.TScenarioToggleCallbacks.OnStateChange"}
         if native in explicit:
             return self.unique(explicit[native])
         row = self.metadata.get(("ENGLISH", (native[0] - 1) * 65536 + native[1]))

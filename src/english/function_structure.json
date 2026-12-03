@@ -1033,8 +1033,17 @@
   },
   {
     "va": 140358,
-    "size": 102,
-    "name": "sub_22446"
+    "size": 179,
+    "name": "sub_22446",
+    "extent_history": [
+      {
+        "old_size": 102,
+        "new_size": 179,
+        "reason": "Two complete extended-toggle Draw methods have distinct typed VMT families and unmasked caption insets 16 versus 5. Both 179-byte bodies are decoded and compared with explicit call bindings; the following 24-byte state methods and all 56 DATA pointer references confirm independent entries and boundaries.",
+        "binary_hash": "cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9",
+        "changed_at": "2026-12-03T05:53:25.378618+00:00"
+      }
+    ]
   },
   {
     "va": 140537,
@@ -1043,8 +1052,17 @@
   },
   {
     "va": 140561,
-    "size": 102,
-    "name": "sub_22511"
+    "size": 179,
+    "name": "sub_22511",
+    "extent_history": [
+      {
+        "old_size": 102,
+        "new_size": 179,
+        "reason": "Two complete extended-toggle Draw methods have distinct typed VMT families and unmasked caption insets 16 versus 5. Both 179-byte bodies are decoded and compared with explicit call bindings; the following 24-byte state methods and all 56 DATA pointer references confirm independent entries and boundaries.",
+        "binary_hash": "cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9",
+        "changed_at": "2026-12-03T05:53:25.378618+00:00"
+      }
+    ]
   },
   {
     "va": 140740,

@@ -51,41 +51,65 @@ type
   TStartMode2Toggle = object(DATEN.TExtendedToggleCallbacks)
     procedure Activate;virtual;
   end;
+{$IFDEF ENGLISH}
+  TStartScenario1Toggle = object(DATEN.TScenarioToggleCallbacks)
+{$ELSE}
   TStartScenario1Toggle = object(DATEN.TExtendedToggleCallbacks)
-    procedure Activate;virtual;
-  end;
-  TStartScenario2Toggle = object(DATEN.TExtendedToggleCallbacks)
-    procedure Activate;virtual;
-  end;
-  TStartScenario3Toggle = object(DATEN.TExtendedToggleCallbacks)
-    procedure Activate;virtual;
-  end;
-  TStartScenario4Toggle = object(DATEN.TExtendedToggleCallbacks)
-    procedure Activate;virtual;
-  end;
-  TStartScenario5Toggle = object(DATEN.TExtendedToggleCallbacks)
-    procedure Activate;virtual;
-  end;
-  TStartScenario6Toggle = object(DATEN.TExtendedToggleCallbacks)
+{$ENDIF}
     procedure Activate;virtual;
   end;
 {$IFDEF ENGLISH}
-  TStartScenario8Toggle=object(DATEN.TExtendedToggleCallbacks)
+  TStartScenario2Toggle = object(DATEN.TScenarioToggleCallbacks)
+{$ELSE}
+  TStartScenario2Toggle = object(DATEN.TExtendedToggleCallbacks)
+{$ENDIF}
     procedure Activate;virtual;
   end;
-  TStartScenario9Toggle=object(DATEN.TExtendedToggleCallbacks)
+{$IFDEF ENGLISH}
+  TStartScenario3Toggle = object(DATEN.TScenarioToggleCallbacks)
+{$ELSE}
+  TStartScenario3Toggle = object(DATEN.TExtendedToggleCallbacks)
+{$ENDIF}
     procedure Activate;virtual;
   end;
-  TStartScenario10Toggle=object(DATEN.TExtendedToggleCallbacks)
+{$IFDEF ENGLISH}
+  TStartScenario4Toggle = object(DATEN.TScenarioToggleCallbacks)
+{$ELSE}
+  TStartScenario4Toggle = object(DATEN.TExtendedToggleCallbacks)
+{$ENDIF}
     procedure Activate;virtual;
   end;
-  TStartScenario11Toggle=object(DATEN.TExtendedToggleCallbacks)
+{$IFDEF ENGLISH}
+  TStartScenario5Toggle = object(DATEN.TScenarioToggleCallbacks)
+{$ELSE}
+  TStartScenario5Toggle = object(DATEN.TExtendedToggleCallbacks)
+{$ENDIF}
     procedure Activate;virtual;
   end;
-  TStartScenario12Toggle=object(DATEN.TExtendedToggleCallbacks)
+{$IFDEF ENGLISH}
+  TStartScenario6Toggle = object(DATEN.TScenarioToggleCallbacks)
+{$ELSE}
+  TStartScenario6Toggle = object(DATEN.TExtendedToggleCallbacks)
+{$ENDIF}
     procedure Activate;virtual;
   end;
-  TStartScenario13Toggle=object(DATEN.TExtendedToggleCallbacks)
+{$IFDEF ENGLISH}
+  TStartScenario8Toggle=object(DATEN.TScenarioToggleCallbacks)
+    procedure Activate;virtual;
+  end;
+  TStartScenario9Toggle=object(DATEN.TScenarioToggleCallbacks)
+    procedure Activate;virtual;
+  end;
+  TStartScenario10Toggle=object(DATEN.TScenarioToggleCallbacks)
+    procedure Activate;virtual;
+  end;
+  TStartScenario11Toggle=object(DATEN.TScenarioToggleCallbacks)
+    procedure Activate;virtual;
+  end;
+  TStartScenario12Toggle=object(DATEN.TScenarioToggleCallbacks)
+    procedure Activate;virtual;
+  end;
+  TStartScenario13Toggle=object(DATEN.TScenarioToggleCallbacks)
     procedure Activate;virtual;
   end;
 {$ENDIF}

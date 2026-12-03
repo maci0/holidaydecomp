@@ -176,6 +176,24 @@ of 19474 bytes and minimum-allocation field of 32690. These extents and bounded 
 do not establish complete data-byte equality, production grouping or whole
 executable equality.
 
+## English scenario callback family
+
+The twelve START scenario selectors use `DATEN.TScenarioToggleCallbacks`, a
+reconstruction name for the independently evidenced English family. Its Draw
+method uses a five-pixel caption inset. The existing extended-toggle family
+retains its sixteen-pixel inset for the three START mode selectors and thirteen
+HIGHSCOR categories. Both families remain siblings of the same SEG24 base type,
+with no added object fields or new storage owner.
+
+The [callback compiler test](../tools/test_english_scenario_callbacks.py) checks
+all four complete methods, totaling 406 bytes, and their native source order.
+It also checks all 28 typed VMTs and 56 Draw/state method references, including
+all six slots and the 282-byte instance headers. Natural actual-program linkage
+establishes reachability; a separate typed capture build establishes aliases and
+layout sizes. Existing initialized-data extents, owner includes and public data
+placements remain unchanged. The added scenario pair supplies 203 code bytes.
+These bounded checks do not establish final English executable placement.
+
 ## English background scenario setup
 
 The background timer now selects all twelve native scenario setups. IDs 1

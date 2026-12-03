@@ -63,7 +63,7 @@ def _fixture():
         assert copied_names == ALL_START_VMTS, "START VMT declarations changed after test import"
         program = work / "STARTIO.DPR"
         program.write_text("program StartIO; {$F+}\nuses Forms,START,MAP,DATEN,SEG24,Graphics,ExtCtrls,SysUtils;\n"
-                           "type TStartCallbackParentProbe=object(DATEN.TExtendedToggleCallbacks)\n"
+                           "type TStartCallbackParentProbe=object(DATEN.TScenarioToggleCallbacks)\n"
                            " procedure CallAncestorDraw; procedure CallAncestorStateChange; end;\n"
                            f"var Captured:array[0..{len(expressions)-1}]of Word;\n"
                            " ControlCaptured:array[0..21]of Word; InitCaptured:array[0..9]of Word;\n"
