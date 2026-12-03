@@ -69,8 +69,9 @@ descriptions, not control instances or a separate snapshot bank.
 The dual-target compiler probe checks the full owner extents, all description
 addresses and strides, string assignment capacities and the following pointer.
 Existing German caller checks retain their native addresses. The English
-control instances, expanded loader and complete production placement remain
-separate reconstruction work.
+control instances and expanded loader are described in the
+[start-screen reconstruction](game-binaries.md#english-start-screen-reconstruction).
+Complete English production placement remains unverified.
 
 ## Storage versus views
 

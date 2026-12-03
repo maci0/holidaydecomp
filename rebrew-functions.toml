@@ -15811,3 +15811,213 @@ symbol = "THighScoreCategory0Toggle.Activate"
 file = "src/main/HIGHSCOR.PAS"
 updated_by = "intake"
 updated_at = "2026-12-02T22:58:42+00:00"
+
+["ENGLISH.0x000b02cf"]
+size = 2844
+note = "English source candidate; complete native extent reviewed; no byte-match verdict."
+kind = "FUNCTION"
+name = "TStartScenarioModeButton.Activate"
+symbol = "TStartScenarioModeButton.Activate"
+file = "src/main/START.PAS"
+updated_by = "intake"
+updated_at = "2026-12-03T00:06:45+00:00"
+
+["ENGLISH.0x000b2798"]
+size = 1161
+note = "English source candidate; complete native extent reviewed; no byte-match verdict."
+kind = "FUNCTION"
+name = "ShowStartWindow"
+symbol = "ShowStartWindow"
+file = "src/main/START.PAS"
+updated_by = "intake"
+updated_at = "2026-12-03T00:06:45+00:00"
+
+["ENGLISH.0x000b2c38"]
+size = 2520
+note = "English source candidate; complete native extent reviewed; no byte-match verdict."
+kind = "FUNCTION"
+name = "LoadStartWindowText"
+symbol = "LoadStartWindowText"
+file = "src/main/START.PAS"
+updated_by = "intake"
+updated_at = "2026-12-03T00:06:45+00:00"
+
+["ENGLISH.0x000b378f"]
+size = 5466
+note = "English source candidate; complete native extent reviewed; no byte-match verdict."
+kind = "FUNCTION"
+name = "InitializeStartWindow"
+symbol = "InitializeStartWindow"
+file = "src/main/START.PAS"
+updated_by = "intake"
+updated_at = "2026-12-03T00:06:45+00:00"
+
+["ENGLISH.0x000b4ce9"]
+size = 442
+note = "English source candidate; complete native extent reviewed; no byte-match verdict."
+kind = "FUNCTION"
+name = "ReleaseStartWindowBitmaps"
+symbol = "ReleaseStartWindowBitmaps"
+file = "src/main/START.PAS"
+updated_by = "intake"
+updated_at = "2026-12-03T00:06:45+00:00"
+
+["ENGLISH.0x000b4ea3"]
+size = 1296
+note = "English source candidate; complete native extent reviewed; no byte-match verdict."
+kind = "FUNCTION"
+name = "TStartform.BildMouseDown"
+symbol = "TStartform.BildMouseDown"
+file = "src/main/START.PAS"
+updated_by = "intake"
+updated_at = "2026-12-03T00:06:45+00:00"
+
+["ENGLISH.0x000b53b3"]
+size = 204
+note = "English source candidate; complete native extent reviewed; no byte-match verdict."
+kind = "FUNCTION"
+name = "TStartform.BildMouseMove"
+symbol = "TStartform.BildMouseMove"
+file = "src/main/START.PAS"
+updated_by = "intake"
+updated_at = "2026-12-03T00:06:45+00:00"
+
+["ENGLISH.0x000b547f"]
+size = 390
+note = "English source candidate; complete native extent reviewed; no byte-match verdict."
+kind = "FUNCTION"
+name = "TStartform.BildMouseUp"
+symbol = "TStartform.BildMouseUp"
+file = "src/main/START.PAS"
+updated_by = "intake"
+updated_at = "2026-12-03T00:06:45+00:00"
+
+["ENGLISH.0x000b5605"]
+size = 106
+note = "English source candidate; complete native extent reviewed; no byte-match verdict. Native file stores 106 bytes; one declared allocated zero byte completes the 107-byte logical body and far return."
+kind = "FUNCTION"
+name = "TStartform.FormKeyDown"
+symbol = "TStartform.FormKeyDown"
+file = "src/main/START.PAS"
+updated_by = "intake"
+updated_at = "2026-12-03T00:06:45+00:00"
+
+["ENGLISH.0x000b1613"]
+size = 367
+note = "English source candidate; complete native extent reviewed; no byte-match verdict."
+kind = "FUNCTION"
+name = "TStartScenario1Toggle.Activate"
+symbol = "TStartScenario1Toggle.Activate"
+file = "src/main/START.PAS"
+updated_by = "intake"
+updated_at = "2026-12-03T00:06:45+00:00"
+
+["ENGLISH.0x000b1782"]
+size = 367
+note = "English source candidate; complete native extent reviewed; no byte-match verdict."
+kind = "FUNCTION"
+name = "TStartScenario2Toggle.Activate"
+symbol = "TStartScenario2Toggle.Activate"
+file = "src/main/START.PAS"
+updated_by = "intake"
+updated_at = "2026-12-03T00:06:45+00:00"
+
+["ENGLISH.0x000b18f1"]
+size = 367
+note = "English source candidate; complete native extent reviewed; no byte-match verdict."
+kind = "FUNCTION"
+name = "TStartScenario3Toggle.Activate"
+symbol = "TStartScenario3Toggle.Activate"
+file = "src/main/START.PAS"
+updated_by = "intake"
+updated_at = "2026-12-03T00:06:45+00:00"
+
+["ENGLISH.0x000b1a60"]
+size = 367
+note = "English source candidate; complete native extent reviewed; no byte-match verdict."
+kind = "FUNCTION"
+name = "TStartScenario4Toggle.Activate"
+symbol = "TStartScenario4Toggle.Activate"
+file = "src/main/START.PAS"
+updated_by = "intake"
+updated_at = "2026-12-03T00:06:45+00:00"
+
+["ENGLISH.0x000b1bcf"]
+size = 367
+note = "English source candidate; complete native extent reviewed; no byte-match verdict."
+kind = "FUNCTION"
+name = "TStartScenario5Toggle.Activate"
+symbol = "TStartScenario5Toggle.Activate"
+file = "src/main/START.PAS"
+updated_by = "intake"
+updated_at = "2026-12-03T00:06:45+00:00"
+
+["ENGLISH.0x000b1d3e"]
+size = 367
+note = "English source candidate; complete native extent reviewed; no byte-match verdict."
+kind = "FUNCTION"
+name = "TStartScenario6Toggle.Activate"
+symbol = "TStartScenario6Toggle.Activate"
+file = "src/main/START.PAS"
+updated_by = "intake"
+updated_at = "2026-12-03T00:06:45+00:00"
+
+["ENGLISH.0x000b1ead"]
+size = 367
+note = "English source candidate; complete native extent reviewed; no byte-match verdict."
+kind = "FUNCTION"
+name = "TStartScenario8Toggle.Activate"
+symbol = "TStartScenario8Toggle.Activate"
+file = "src/main/START.PAS"
+updated_by = "intake"
+updated_at = "2026-12-03T00:06:45+00:00"
+
+["ENGLISH.0x000b201c"]
+size = 367
+note = "English source candidate; complete native extent reviewed; no byte-match verdict."
+kind = "FUNCTION"
+name = "TStartScenario9Toggle.Activate"
+symbol = "TStartScenario9Toggle.Activate"
+file = "src/main/START.PAS"
+updated_by = "intake"
+updated_at = "2026-12-03T00:06:45+00:00"
+
+["ENGLISH.0x000b218b"]
+size = 367
+note = "English source candidate; complete native extent reviewed; no byte-match verdict."
+kind = "FUNCTION"
+name = "TStartScenario10Toggle.Activate"
+symbol = "TStartScenario10Toggle.Activate"
+file = "src/main/START.PAS"
+updated_by = "intake"
+updated_at = "2026-12-03T00:06:45+00:00"
+
+["ENGLISH.0x000b22fa"]
+size = 367
+note = "English source candidate; complete native extent reviewed; no byte-match verdict."
+kind = "FUNCTION"
+name = "TStartScenario11Toggle.Activate"
+symbol = "TStartScenario11Toggle.Activate"
+file = "src/main/START.PAS"
+updated_by = "intake"
+updated_at = "2026-12-03T00:06:45+00:00"
+
+["ENGLISH.0x000b2469"]
+size = 367
+note = "English source candidate; complete native extent reviewed; no byte-match verdict."
+kind = "FUNCTION"
+name = "TStartScenario12Toggle.Activate"
+symbol = "TStartScenario12Toggle.Activate"
+file = "src/main/START.PAS"
+updated_by = "intake"
+updated_at = "2026-12-03T00:06:45+00:00"
+
+["ENGLISH.0x000b25d8"]
+size = 367
+note = "English source candidate; complete native extent reviewed; no byte-match verdict."
+kind = "FUNCTION"
+name = "TStartScenario13Toggle.Activate"
+symbol = "TStartScenario13Toggle.Activate"
+file = "src/main/START.PAS"
+updated_by = "intake"
+updated_at = "2026-12-03T00:06:45+00:00"

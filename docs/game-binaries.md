@@ -133,10 +133,39 @@ the saved mode sharing the existing accounting prefix. The compiler check
 uses the actual program's map and import sites for these two bounded fragments;
 it does not verify the complete startup body or English production placement.
 
-The start-screen caption bank now has named owners and twelve English
-description slots, versus six in German. Its [storage contract](data-ownership.md#start-screen-caption-owners)
-preserves full string extents and the following load-game pointer. The expanded
-English control and text-loader bodies are not yet established by this change.
+## English start-screen reconstruction
+
+The shared Pascal source now selects twelve English scenario controls with
+IDs 1 through 6 and 8 through 13. Each activation clears the other eleven
+controls in native order and copies its description from the dense twelve-slot
+bank. The [storage contract](data-ownership.md#start-screen-caption-owners)
+keeps description storage separate from inline controls.
+
+Two additional bitmap references and six 282-byte controls enlarge the actual
+form instance from 0x35B5 to native English 0x3C59. Published Bild stays at
+0x17C. The packed state, mode and text views follow that layout; BACKGROU's
+name/options reader uses native offsets 0x3B19 and 0x3C47. Six additional
+compiler-owned VMTs follow scenario six, without copied table bytes.
+
+The complete 2520-byte text loader reads Start.txt from the ordinary text
+directory and szenario.txt from Upgrade. It preserves 52 reads, including two
+discarded lines, and all 50 string destinations. The scenario-mode caption
+appears between the first six scenario pairs and the six additions. The
+compiler fixture checks every receiver offset, directory, literal and direct
+callee operand; the actual form's RTTI size is checked separately.
+
+The joint fixture compares all 21 reconstructed English start-screen bodies:
+18833 stored bytes plus one allocated zero byte completing the final key
+handler's return. Callback peer order, all twelve typed VMTs, constructor
+arguments and event fields remain unmasked. Relocated calls and globals are
+checked against independent probes and captures. These are bounded compiler
+results, not stored raw EXACT verdicts or complete segment equality.
+
+The actual English program compiles with the native initialized-data extent
+of 19474 bytes and minimum-allocation field of 32690. These extents and bounded routine checks
+do not establish complete data-byte equality, production grouping or whole
+executable equality. English background scenario handling remains separate
+reconstruction work.
 
 ## English high-score reconstruction
 

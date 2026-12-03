@@ -172,10 +172,10 @@ See [form reconstruction](../../../docs/forms.md) for the build and evidence bou
 
 | Component | Event | Handler | Native address |
 | --- | --- | --- | --- |
-| `Startform` | `OnKeyDown` | `FormKeyDown` | not bound |
-| `Bild` | `OnMouseDown` | `BildMouseDown` | not bound |
-| `Bild` | `OnMouseMove` | `BildMouseMove` | not bound |
-| `Bild` | `OnMouseUp` | `BildMouseUp` | not bound |
+| `Startform` | `OnKeyDown` | [FormKeyDown](../../main/START.PAS) | `11:0x5605` / `ENGLISH.0x000b5605` |
+| `Bild` | `OnMouseDown` | [BildMouseDown](../../main/START.PAS) | `11:0x4EA3` / `ENGLISH.0x000b4ea3` |
+| `Bild` | `OnMouseMove` | [BildMouseMove](../../main/START.PAS) | `11:0x53B3` / `ENGLISH.0x000b53b3` |
+| `Bild` | `OnMouseUp` | [BildMouseUp](../../main/START.PAS) | `11:0x547F` / `ENGLISH.0x000b547f` |
 
 ## TLadenForm
 

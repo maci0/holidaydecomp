@@ -1240,6 +1240,21 @@ def data_includes(blocks, support, aliases) -> dict[str, str]:
         if unit == 'SEG24':
             text += '\n' + support + '\n'
         views = [declaration for _, declaration in aliases.get(unit, [])]
+        if unit == 'START':
+            # The six English additions follow scenario six in native VMT order.
+            declarations = []
+            extra_views = []
+            for scenario in range(8, 14):
+                native = f'TNativeStartScenario{scenario}Toggle'
+                backing = f'StartScenario{scenario}ToggleVMTAnchor'
+                declarations.append(
+                    f'const\n  {backing}: packed record end = ();\ntype\n'
+                    f'  PNativeStartScenario{scenario}Toggle = ^{native};\n'
+                    f'  {native} = object(TStartScenario{scenario}Toggle) end;')
+                extra_views.append(
+                    f'  StartScenario{scenario}ToggleVMT: SEG24.TControlVMT6 absolute {backing};')
+            text += '\n{$IFDEF ENGLISH}\n' + '\n'.join(declarations) + '\n{$ENDIF}\n'
+            views.extend(['{$IFDEF ENGLISH}', *extra_views, '{$ENDIF}'])
         if unit == 'HIGHSCOR':
             # These English-only classes have no MAIN address or byte owner.
             # DCC emits their VMTs in this source order before category zero.

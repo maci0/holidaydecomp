@@ -587,6 +587,12 @@ class EnglishBindingTest(unittest.TestCase):
             compiled = result.exe_path.read_bytes()
             image = decompile.Image(result.exe_path)
             mapping = result.map_path.read_text()
+            native_image = decompile.Image(REFERENCES[1])
+            native_data, actual_data = native_image.data_segment(), image.data_segment()
+            native_extent = (len(native_data.data), native_image.native.segment_records[native_data.index].min_allocation)
+            actual_extent = (len(actual_data.data), image.native.segment_records[actual_data.index].min_allocation)
+            self.assertEqual(native_extent, (19474, 32690))
+            self.assertEqual(actual_extent, native_extent)
             with locked(ROOT, quiet=True):
                 self.assertEqual({source: hashlib.sha256(source.read_bytes()).hexdigest() for source in protected}, before)
         def mapped(name):

@@ -4360,8 +4360,17 @@
   },
   {
     "va": 721615,
-    "size": 24,
-    "name": "sub_b02cf"
+    "size": 2844,
+    "name": "sub_b02cf",
+    "extent_history": [
+      {
+        "old_size": 24,
+        "new_size": 2844,
+        "reason": "complete English start-screen bodies and published method boundaries; key handler has 106 stored bytes plus one allocated zero byte completing its return",
+        "binary_hash": "cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9",
+        "changed_at": "2026-12-03T00:02:55.721215+00:00"
+      }
+    ]
   },
   {
     "va": 724459,
@@ -4515,8 +4524,17 @@
   },
   {
     "va": 735119,
-    "size": 5395,
-    "name": "sub_b378f"
+    "size": 5466,
+    "name": "sub_b378f",
+    "extent_history": [
+      {
+        "old_size": 5395,
+        "new_size": 5466,
+        "reason": "complete English start-screen bodies and published method boundaries; key handler has 106 stored bytes plus one allocated zero byte completing its return",
+        "binary_hash": "cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9",
+        "changed_at": "2026-12-03T00:02:55.721215+00:00"
+      }
+    ]
   },
   {
     "va": 740585,
@@ -4525,38 +4543,59 @@
   },
   {
     "va": 741027,
-    "size": 12,
-    "name": "sub_b4ea3"
+    "size": 1296,
+    "name": "sub_b4ea3",
+    "extent_history": [
+      {
+        "old_size": 12,
+        "new_size": 1296,
+        "reason": "complete English start-screen bodies and published method boundaries; key handler has 106 stored bytes plus one allocated zero byte completing its return",
+        "binary_hash": "cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9",
+        "changed_at": "2026-12-03T00:02:55.721215+00:00"
+      }
+    ]
   },
   {
     "va": 742323,
-    "size": 12,
-    "name": "sub_b53b3"
-  },
-  {
-    "va": 742522,
-    "size": 5,
-    "name": "sub_b547a"
+    "size": 204,
+    "name": "sub_b53b3",
+    "extent_history": [
+      {
+        "old_size": 12,
+        "new_size": 204,
+        "reason": "complete English start-screen bodies and published method boundaries; key handler has 106 stored bytes plus one allocated zero byte completing its return",
+        "binary_hash": "cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9",
+        "changed_at": "2026-12-03T00:02:55.721215+00:00"
+      }
+    ]
   },
   {
     "va": 742527,
-    "size": 40,
-    "name": "sub_b547f"
-  },
-  {
-    "va": 742633,
-    "size": 8,
-    "name": "sub_b54e9"
-  },
-  {
-    "va": 742670,
-    "size": 8,
-    "name": "sub_b550e"
+    "size": 390,
+    "name": "sub_b547f",
+    "extent_history": [
+      {
+        "old_size": 40,
+        "new_size": 390,
+        "reason": "complete English start-screen bodies and published method boundaries; key handler has 106 stored bytes plus one allocated zero byte completing its return",
+        "binary_hash": "cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9",
+        "changed_at": "2026-12-03T00:02:55.721215+00:00"
+      }
+    ]
   },
   {
     "va": 742917,
-    "size": 41,
-    "name": "sub_b5605"
+    "size": 106,
+    "name": "sub_b5605",
+    "extent_history": [
+      {
+        "old_size": 41,
+        "new_size": 106,
+        "reason": "complete English start-screen bodies and published method boundaries; key handler has 106 stored bytes plus one allocated zero byte completing its return",
+        "binary_hash": "cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9",
+        "changed_at": "2026-12-03T00:02:55.721215+00:00"
+      }
+    ]
   },
   {
     "va": 786682,

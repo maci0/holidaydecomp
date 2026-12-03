@@ -123,10 +123,17 @@ type
  TStartInit2=START.TStartWindowStateView;PStartInit2=^TStartInit2;
  TCopy8=packed record Bytes:array[0..7]of Byte;end;PCopy8=^TCopy8;
  TOptionWords2=SEG24.TOptionWords;
+{$IFDEF ENGLISH}
+ TStartOptions2=packed record
+  Pad:array[0..$3B18]of Byte;Name:string[255];
+  Gap:array[0..$2D]of Byte;Options:TOptionWords2;
+ end;
+{$ELSE}
  TStartOptions2=packed record
   Pad:array[0..$3474]of Byte;Name:string[255];
   Gap:array[0..$2D]of Byte;Options:TOptionWords2;
  end;
+{$ENDIF}
  PStartOptions2=^TStartOptions2;
  TPlayerFlags2=packed record Pad:array[0..$7E]of Byte;Disabled:array[0..8]of Byte;end;
  PPlayerFlags2=^TPlayerFlags2;
