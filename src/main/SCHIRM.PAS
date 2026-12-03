@@ -1431,9 +1431,9 @@ begin
       GFX.DrawRightInfoText(GFX.FormatCalendarDate(GFX.PCalendarTextView(MAP.GameCalendar)^));
 
 {$IFDEF ENGLISH}
-MIDIPLAY.Proc3_367E
+MIDIPLAY.UpdateMidiPlayback
 {$ELSE}
-BAUMENU.Proc3_367E
+BAUMENU.UpdateMidiPlayback
 {$ENDIF}
 ;
     end;

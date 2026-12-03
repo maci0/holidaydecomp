@@ -30,7 +30,7 @@ make docs-check
 
 Read the installed command's `--help` before combining flags. The [packaged workflow skill](../.agents/skills/rebrew-workflow/SKILL.md) and [tool selection](../.agents/skills/rebrew-workflow/references/tool-selection.md) describe public CLI/API ownership.
 
-[Build](build.md#whole-program-reconstruction) owns the whole-program convention; the C/COFF per-function skeleton and linking recipes do not apply, and [build prerequisites](build.md#prerequisites) cover the PE-only `rebrew build layout`, which rejects this NE executable.
+[Build](build.md#source-only-german-build) owns the whole-program convention; the C/COFF per-function skeleton and linking recipes do not apply, and [build prerequisites](build.md#prerequisites) cover the PE-only `rebrew build layout`, which rejects this NE executable.
 
 ## Edits and locking
 

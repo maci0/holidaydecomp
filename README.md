@@ -4,64 +4,83 @@
 
 # holidaydecomp
 
-Reconstructed Delphi 1 / Win16 source and analysis tools for **Holiday Island**.
-The Pascal units and project file are checked into [src/main](src/main).
-The reconstruction is incomplete; many routines are empty stubs or unverified candidates.
+Reconstructed Object Pascal source for the German Win16 **Holiday Island**.
+The German build reproduces the original executable byte for byte from the
+source in this repository. No original game EXE is needed to build it.
+Readable names and source annotations are still being improved.
 
-**[Knowledge base](docs/README.md)** · [Decompilation status](STATUS.md) · [Form sources](src/main/forms/README.md)
+[Knowledge base](docs/README.md) · [Status](STATUS.md) · [Form sources](src/main/forms/README.md)
 
-Original game executables, media, extracted strings/data, form resources and compiler files are not included. Supply your own local inputs to build.
+## Build the German EXE from a fresh checkout
 
-## Project layout
-
-- `src/main/HOLIDAY.DPR` and `src/main/*.PAS`: reconstructed program, code units and compiler-reach support.
-- `src/main/forms/`: editable asset-free form model, generated DFM layouts and native callback index.
-- `docs/`: linked knowledge base; open the repository root as an [Obsidian vault](docs/obsidian.md).
-- `src/main/function_structure.json`: native procedure inventory.
-- `rebrew-project.toml`: target `main`, module `MAIN`, NE / x86_16, Delphi 1 toolchain.
-- `rebrew-functions.toml`: native addresses, sizes, source bindings and notes, maintained through Rebrew's managed API.
-- `rebrew-data.toml`: data metadata registry; reviewed global ownership still needs migration.
-- `layout/main`: NE segment metadata and the whole-program build convention.
-- `STATUS.md` / `status.json`: candidates, empty stubs, unbound procedures and the latest source-hashed build measurement.
-- `original/`: your local reference input, ignored except for its README.
-- `tools/`: source generators, native analysis and checks.
-
-## Setup and checks
-
-Use Python **3.15.2**, uv **0.13.10** and the pinned Rebrew **6.101.0**.
-This project is independent of the Python/web clones in [openholiday](https://github.com/maci0/openholiday).
+These commands are tested on Linux x86-64. Install Git, GNU Make, Docker and
+uv 0.13.10 first. Docker must be running and accessible to your user.
 
 ```sh
+git clone https://github.com/maci0/holidaydecomp.git
+cd holidaydecomp
+
+uv python install 3.15.2
 uv sync --frozen
-make check
-make vault
-uv run --frozen rebrew status --json
+docker info
+uv run --frozen rebrew toolchain pull delphi-1.0
+
+make build
+sha256sum dist/HOLIDAY.EXE
 ```
 
-Source checks run without the game; native integration checks skip when the reference or rebuilt executable is absent. [Measurement](docs/measurement.md) defines what coverage and overlap numbers establish.
+Expected result:
 
-## Build and update progress
+```text
+dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07  dist/HOLIDAY.EXE
+```
 
-Place your reference at `original/holiday.exe` and set up the stock Delphi 1 toolchain as the [build prerequisites](docs/build.md#prerequisites) describe.
+The finished German executable is **672,992 bytes**. Raw compiler output remains
+at `bin/main/HOLIDAY.EXE`; it is not the packaged game executable.
+
+The build stages the owner-specific Pascal initializers from [src/data](src/data),
+encodes the tracked form model and text icon into a local resource file, compiles
+the committed Pascal units with the pinned Delphi 1 toolchain, then runs the
+checksum-pinned W8LOSS optimizer. The first build needs network access for the
+Python packages, compiler image and optimizer. Later builds can reuse those caches.
+Compiler files, compiled resources and executables are not checked in.
+
+Python, Rebrew and supporting package versions are pinned in
+[.python-version](.python-version), [pyproject.toml](pyproject.toml) and [uv.lock](uv.lock).
+Do not update those pins to troubleshoot a different output hash.
+
+Building does not require the original EXEs. Running the game still requires
+its external media and data files; they are not included here. Gameplay has not
+been independently validated.
+
+## Source and development
+
+- [src/main](src/main): Pascal program and units, including their generated source snapshots.
+- [src/data](src/data): editable initial-data declarations and the text icon model.
+- [src/main/forms](src/main/forms): editable form model and generated DFM snapshots.
+- [src/runtime](src/runtime): reconstructed runtime provider and original SDK assembly helpers.
+- [tools](tools): generation, verification and analysis tools.
+- [rebrew-functions.toml](rebrew-functions.toml): managed native function bindings.
+- [rebrew-data.toml](rebrew-data.toml): managed data bindings.
 
 ```sh
-make generate       # rewrite the inventory, regenerate code, pack tracked forms and derive local data
-make metadata       # refresh native-to-source bindings through Rebrew
-make build          # compile the complete Delphi project with -$S-
-make compare        # report NE file agreement and content overlap
-make status-measure # save the current build measurement and refresh the tracker
 make check
+make docs-check
 ```
 
-`tools/gen_tree.py` owns reconstructed code generation; the [edit flow](docs/source-layout.md#generator-and-snapshots) covers anchored edits with `tools/patch_gen_tree.py`, and `tools/regen_build_compare.py` serializes generation, build and comparison under the project lock.
+Native comparison checks use optional local references and skip when those
+references are absent. Source-only building does not run reference extraction.
 
-The tracked form model excludes binary artwork; `make forms` refreshes its DFM snapshots and the resource build encodes the same model. Extracted data includes, `DATAVAL.PAS`, `POOLS.PAS`, `TABLES.PAS`, raw reference form streams, `HOLIDAY.RES` and compiled executables stay local and ignored; [cleanup](docs/build.md#cleanup) lists what `make clean` keeps.
+`tools/gen_tree.py` owns Pascal code generation. Editing that generator and
+regenerating source is a research workflow that still uses the optional reference
+at `original/holiday.exe`; see [source editing](docs/source-layout.md#generator-and-snapshots).
+The ordinary `make build` command compiles the committed source and needs no
+reference. Keep initializer edits in `src/data`, not the ignored staging includes.
 
-The current build does not execute synthetic reach/initialization fragments and is not a validated playable game. See the [build and runtime scope](docs/build.md#runtime-scope), [evidence rules](docs/evidence.md) and [current work](docs/TODO.md).
-
-`make status` refreshes source counts without building. The stored measurement is content overlap, **not a percentage decompiled**; [freshness](docs/measurement.md#freshness) says when it is retained. Per-function EXACT/RELOC verdicts remain unset until verified through the matching workflow.
+The English reconstruction remains unfinished. See [binary variants](docs/game-binaries.md)
+and [measurement](docs/measurement.md) for the limits of its current comparisons.
 
 ## Release
 
 Current release: **v0.15.0**. See [CHANGELOG.md](CHANGELOG.md).
-Full gameplay parity remains unverified. There is no production service to deploy.
+There is no production service to deploy.

@@ -246,3 +246,12 @@ formatted net worth without changing their widths. The English variant keeps
 its four heap owners, thirteen controls and two-file compatibility conversion;
 [game binaries](game-binaries.md#english-high-score-reconstruction) owns the
 behavioral evidence and remaining production limits.
+
+The MIDI playback names follow the observed operations: `UpdateMidiPlayback`
+polls the saved position and advances the enabled-track selection when it stops
+changing, `ResetMidiPlaylist` enables all seven tracks and resets selection,
+and `CloseMidiPlayer` releases the player without clearing the playback flag.
+Local view types name the playlist filenames, sampled position, directory and
+stereo-volume fields. Padding, field widths, declaration order and published
+control names remain intact. The German raw link and packaged file are compared
+after these source-only naming edits.

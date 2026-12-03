@@ -16,8 +16,8 @@ from rebrew.formats.ne_analysis import NeImage
 
 ROOT = Path(__file__).resolve().parent.parent
 REFERENCE = ROOT / "original/holiday_en.exe"
-FUNCTIONS = (("SetMidiOutputVolume", 0x3B21, 142), ("Proc3_367E", 0x3BAF, 352),
-             ("Proc3_37DE", 0x3D0F, 54), ("Proc3_3814", 0x3D45, 60),
+FUNCTIONS = (("SetMidiOutputVolume", 0x3B21, 142), ("UpdateMidiPlayback", 0x3BAF, 352),
+             ("ResetMidiPlaylist", 0x3D0F, 54), ("CloseMidiPlayer", 0x3D45, 60),
              ("StartMusicPlayback", 0x3D81, 117), ("StopMusicPlayback", 0x3DF6, 49),
              ("WriteStateHook", 0x3E27, 7), ("ReadStateHook", 0x3E2E, 7))
 

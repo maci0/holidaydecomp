@@ -30,8 +30,11 @@ def source_hash() -> str:
         "templates/REACH.PAS", "build.sh", "rebrew-project.toml", "uv.lock",
         "src/main/library/WINPROCS.INC",
         "tools/optimize_executable.py",
+        "tools/prepare_build_inputs.py",
         "src/runtime/GRAPHICS.PAS", "src/runtime/SDKPRIM.INC",
     )]
+    paths += sorted((ROOT / "src/data").glob("*.INC"))
+    paths.append(ROOT / "src/data/icon.json")
     for path in sorted(paths):
         digest.update(path.relative_to(ROOT).as_posix().encode() + b"\0" + path.read_bytes())
     return digest.hexdigest()

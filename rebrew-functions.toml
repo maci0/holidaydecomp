@@ -2449,31 +2449,31 @@ updated_at = "2026-12-02T10:21:02+00:00"
 size = 352
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc3_367E"
+name = "UpdateMidiPlayback"
 file = "src/main/BAUMENU.PAS"
-symbol = "Proc3_367E"
-updated_by = "rehome"
-updated_at = "2026-12-02T10:21:02+00:00"
+symbol = "UpdateMidiPlayback"
+updated_by = "intake"
+updated_at = "2026-12-03T06:18:21+00:00"
 
 ["MAIN.0x000337de"]
 size = 54
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc3_37DE"
+name = "ResetMidiPlaylist"
 file = "src/main/BAUMENU.PAS"
-symbol = "Proc3_37DE"
-updated_by = "rehome"
-updated_at = "2026-12-02T10:21:02+00:00"
+symbol = "ResetMidiPlaylist"
+updated_by = "intake"
+updated_at = "2026-12-03T06:18:21+00:00"
 
 ["MAIN.0x00033814"]
 size = 60
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "Proc3_3814"
+name = "CloseMidiPlayer"
 file = "src/main/BAUMENU.PAS"
-symbol = "Proc3_3814"
-updated_by = "rehome"
-updated_at = "2026-12-02T10:21:02+00:00"
+symbol = "CloseMidiPlayer"
+updated_by = "intake"
+updated_at = "2026-12-03T06:18:21+00:00"
 
 ["MAIN.0x00033850"]
 size = 117
@@ -16255,32 +16255,32 @@ updated_at = "2026-12-03T05:35:20+00:00"
 ["ENGLISH.0x00023baf"]
 size = 352
 note = "Source body: candidate; not a byte-match verdict."
-name = "Proc3_367E"
-symbol = "Proc3_367E"
+name = "UpdateMidiPlayback"
+symbol = "UpdateMidiPlayback"
 file = "src/main/MIDIPLAY.PAS"
 kind = "FUNCTION"
 updated_by = "intake"
-updated_at = "2026-12-03T05:35:20+00:00"
+updated_at = "2026-12-03T06:18:21+00:00"
 
 ["ENGLISH.0x00023d0f"]
 size = 54
 note = "Source body: candidate; not a byte-match verdict."
-name = "Proc3_37DE"
-symbol = "Proc3_37DE"
+name = "ResetMidiPlaylist"
+symbol = "ResetMidiPlaylist"
 file = "src/main/MIDIPLAY.PAS"
 kind = "FUNCTION"
 updated_by = "intake"
-updated_at = "2026-12-03T05:35:20+00:00"
+updated_at = "2026-12-03T06:18:21+00:00"
 
 ["ENGLISH.0x00023d45"]
 size = 60
 note = "Source body: candidate; not a byte-match verdict."
-name = "Proc3_3814"
-symbol = "Proc3_3814"
+name = "CloseMidiPlayer"
+symbol = "CloseMidiPlayer"
 file = "src/main/MIDIPLAY.PAS"
 kind = "FUNCTION"
 updated_by = "intake"
-updated_at = "2026-12-03T05:35:20+00:00"
+updated_at = "2026-12-03T06:18:21+00:00"
 
 ["ENGLISH.0x00023d81"]
 size = 117

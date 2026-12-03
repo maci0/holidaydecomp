@@ -3,10 +3,10 @@ unit MIDIPLAY;
 {$F+}
 interface
 {$IFDEF ENGLISH}
-procedure SetMidiOutputVolume(Value: LongInt);
-procedure Proc3_367E;
-procedure Proc3_37DE;
-procedure Proc3_3814;
+procedure SetMidiOutputVolume(VolumePercent: LongInt);
+procedure UpdateMidiPlayback;
+procedure ResetMidiPlaylist;
+procedure CloseMidiPlayer;
 procedure StartMusicPlayback;
 procedure StopMusicPlayback;
 procedure WriteStateHook(var StateFile: file);
@@ -20,98 +20,102 @@ uses MMSystem, MPlayer, BACKGROU, MAP, DATEN, SCHLUSS;
 {$ENDIF}
 {$IFDEF ENGLISH}
 { ADDRESS: ENGLISH 0x00023b21 }
-procedure SetMidiOutputVolume(Value: LongInt);
+procedure SetMidiOutputVolume(VolumePercent: LongInt);
 type
-  TScaleView3 = packed record
+  TMidiVolumeStateView = packed record
     Pad00: array[0..21] of Byte;
-    Value: LongInt;
+    StereoVolume: LongInt;
   end;
 var
-  Status: Word;
-  Volume: LongInt absolute MAP.MidiVolumeBits;
-  Scale: TScaleView3 absolute MAP.EndingMusicStateView;
+  MidiResultCode: Word;
+  MidiVolumePercent: LongInt absolute MAP.MidiVolumeBits;
+  VolumeState: TMidiVolumeStateView absolute MAP.EndingMusicStateView;
 begin
-  Volume := Value;
-  Scale.Value := Volume * $028F + (Volume * $028F) * $10000;
-  Status := MMSystem.midiOutSetVolume(THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.DeviceID, Scale.Value);
-  Status := MMSystem.midiOutSetVolume(THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.DeviceID + 1, Scale.Value);
+  MidiVolumePercent := VolumePercent;
+  VolumeState.StereoVolume := MidiVolumePercent * $028F + (MidiVolumePercent * $028F) * $10000;
+  MidiResultCode := MMSystem.midiOutSetVolume(THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.DeviceID,
+    VolumeState.StereoVolume);
+  MidiResultCode := MMSystem.midiOutSetVolume(THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.DeviceID + 1,
+    VolumeState.StereoVolume);
 end;
 
 { ADDRESS: ENGLISH 0x00023baf }
-procedure Proc3_367E;
+procedure UpdateMidiPlayback;
 type
-  TSongView3 = packed record
+  TMidiPlaylistNamesView = packed record
     Prefix: array[0..$1D5] of Byte;
-    Names: array[0..6] of string[12];
+    TrackFileNames: array[0..6] of string[12];
   end;
-  TMusicState3 = packed record
+  TMidiPlaybackStateView = packed record
     Prefix: array[0..7] of Byte;
-    Flags: array[0..6] of Byte;
+    TrackEnabledFlags: array[0..6] of Byte;
     Pad0F: Byte;
-    Index: Integer;
-    Position: LongInt;
+    SelectedTrackIndex: Integer;
+    LastPlaybackPosition: LongInt;
   end;
-  TMusicPath3 = packed record
+  TMidiDirectoryView = packed record
     Prefix: array[0..$79] of Byte;
-    Root: string[144];
+    Directory: string[144];
   end;
 var
-  Initial: Integer;
-  Songs: TSongView3 absolute SCHLUSS.Data3000;
-  State: TMusicState3 absolute MAP.EndingMusicStateView;
-  Path: TMusicPath3 absolute MAP.Pad4E8C;
+  PreviousTrackIndex: Integer;
+  Playlist: TMidiPlaylistNamesView absolute SCHLUSS.Data3000;
+  PlaybackState: TMidiPlaybackStateView absolute MAP.EndingMusicStateView;
+  MusicPath: TMidiDirectoryView absolute MAP.Pad4E8C;
 begin
   if DATEN.Pair005A[1] <> 0 then
   begin
-    if THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Position = State.Position then
+    if THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Position = PlaybackState.LastPlaybackPosition then
     begin
-      Initial := State.Index;
-      Inc(State.Index);
-      if State.Index > 6 then State.Index := 0;
-      while (State.Flags[State.Index] = 0) and (Initial <> State.Index) do
+      PreviousTrackIndex := PlaybackState.SelectedTrackIndex;
+      Inc(PlaybackState.SelectedTrackIndex);
+      if PlaybackState.SelectedTrackIndex > 6 then PlaybackState.SelectedTrackIndex := 0;
+      while (PlaybackState.TrackEnabledFlags[PlaybackState.SelectedTrackIndex] = 0) and (PreviousTrackIndex <>
+        PlaybackState.SelectedTrackIndex) do
       begin
-        Inc(State.Index);
-        if State.Index > 6 then State.Index := 0;
+        Inc(PlaybackState.SelectedTrackIndex);
+        if PlaybackState.SelectedTrackIndex > 6 then PlaybackState.SelectedTrackIndex := 0;
       end;
       if THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Error = 0 then
         THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Stop;
       if THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Error = 0 then
         THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Eject;
       THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Close;
-      THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.FileName := Path.Root + Songs.Names[State.Index];
+      THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.FileName := MusicPath.Directory +
+        Playlist.TrackFileNames[PlaybackState.SelectedTrackIndex];
       if THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Error = 0 then
         THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Open;
       if THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Error = 0 then
         THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Play;
     end;
-    State.Position := THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Position;
+    PlaybackState.LastPlaybackPosition := THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Position;
   end;
 end;
 
 { ADDRESS: ENGLISH 0x00023d0f }
-procedure Proc3_37DE;
+procedure ResetMidiPlaylist;
 type
-  TReset3 = packed record
+  TMidiPlaylistResetView = packed record
     Pad00: array[0..7] of Byte;
-    Flags: array[0..6] of Byte;
+    TrackEnabledFlags: array[0..6] of Byte;
     Pad0F: Byte;
-    W10: Integer;
-    L12: LongInt;
+    SelectedTrackIndex: Integer;
+    LastPlaybackPosition: LongInt;
     Pad16: array[0..3] of Byte;
   end;
 var
-  I: Integer;
+  TrackIndex: Integer;
   { EndingMusicStateView begins two bytes after SelectedHighScoreCategory because of word alignment. }
-  State: TReset3 absolute MAP.EndingMusicStateView;
+  PlaylistState: TMidiPlaylistResetView absolute MAP.EndingMusicStateView;
 begin
-  for I := 0 to 6 do State.Flags[I] := 1;
-  State.W10 := 0;
-  State.L12 := 12345;
+  for TrackIndex := 0 to 6 do PlaylistState.TrackEnabledFlags[TrackIndex] := 1;
+  PlaylistState.SelectedTrackIndex := 0;
+  PlaylistState.LastPlaybackPosition := 12345;
   if DATEN.Pair005A[1] <> 0 then begin end;
 end;
 
 { ADDRESS: ENGLISH 0x00023d45 }
-procedure Proc3_3814;
+procedure CloseMidiPlayer;
 begin
   if DATEN.Pair005A[1] <> 0 then begin
     THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Stop;
@@ -123,28 +127,29 @@ end;
 { ADDRESS: ENGLISH 0x00023d81 }
 procedure StartMusicPlayback;
 type
-  TSongView3 = packed record
+  TMidiPlaylistNamesView = packed record
     Prefix: array[0..$1D5] of Byte;
-    Names: array[0..6] of string[12];
+    TrackFileNames: array[0..6] of string[12];
   end;
-  TMusicState3 = packed record
+  TMidiPlaybackPositionView = packed record
     Prefix: array[0..15] of Byte;
-    Index: Integer;
-    Position: LongInt;
+    SelectedTrackIndex: Integer;
+    LastPlaybackPosition: LongInt;
   end;
-  TMusicPath3 = packed record
+  TMidiDirectoryView = packed record
     Prefix: array[0..$79] of Byte;
-    Root: string[144];
+    Directory: string[144];
   end;
 var
-  Songs: TSongView3 absolute SCHLUSS.Data3000;
-  State: TMusicState3 absolute MAP.EndingMusicStateView;
-  Path: TMusicPath3 absolute MAP.Pad4E8C;
+  Playlist: TMidiPlaylistNamesView absolute SCHLUSS.Data3000;
+  PlaybackPosition: TMidiPlaybackPositionView absolute MAP.EndingMusicStateView;
+  MusicPath: TMidiDirectoryView absolute MAP.Pad4E8C;
 begin
   if DATEN.Pair005A[1] = 0 then
   begin
-    State.Position := 12345;
-    THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.FileName := Path.Root + Songs.Names[State.Index];
+    PlaybackPosition.LastPlaybackPosition := 12345;
+    THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.FileName := MusicPath.Directory +
+      Playlist.TrackFileNames[PlaybackPosition.SelectedTrackIndex];
     THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Open;
     THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Play;
     DATEN.Pair005A[1] := 1;

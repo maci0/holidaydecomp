@@ -1739,9 +1739,9 @@ begin
   WASNUN.Proc8_376E(94, @PByte6(MAP.G71F2[15])^);
 
 {$IFDEF ENGLISH}
-MIDIPLAY.Proc3_37DE
+MIDIPLAY.ResetMidiPlaylist
 {$ELSE}
-BAUMENU.Proc3_37DE
+BAUMENU.ResetMidiPlaylist
 {$ENDIF}
 ;
   WASNUN.Proc8_376E(96, @PByte6(MAP.G71F2[15])^);
@@ -1820,9 +1820,9 @@ begin
   INFOBOXU.Proc7_2302(TForm(@PByte6(MAP.InfoBoxFormPtr)^));
 
 {$IFDEF ENGLISH}
-MIDIPLAY.Proc3_3814
+MIDIPLAY.CloseMidiPlayer
 {$ELSE}
-BAUMENU.Proc3_3814
+BAUMENU.CloseMidiPlayer
 {$ENDIF}
 ;
   GELDMENU.ReleaseFinanceWindowResources(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);

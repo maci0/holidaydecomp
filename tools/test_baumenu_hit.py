@@ -27,7 +27,7 @@ class BaumenuHitTest(unittest.TestCase):
         body = source[start:source.index("\nend;", start) + 5]
         start = source.index("procedure Proc3_399A;", source.index("\nimplementation\n"))
         reset = source[start:source.index("\nend;", start) + 5]
-        start = source.index("procedure Proc3_37DE;", source.index("\nimplementation\n"))
+        start = source.index("procedure ResetMidiPlaylist;", source.index("\nimplementation\n"))
         state_reset = source[start:source.index("\nend;", start) + 5]
         start = source.index("procedure Proc3_237F", source.index("\nimplementation\n"))
         selection = source[start:source.index("\nend;", start) + 5]
@@ -59,7 +59,7 @@ class BaumenuHitTest(unittest.TestCase):
             start = source.index("procedure " + name, source.index("\nimplementation\n"))
             file_bodies.append(source[start:source.index("\nend;", start) + 5])
         music_bodies = []
-        for name in ("Proc3_3814", "StopMusicPlayback"):
+        for name in ("CloseMidiPlayer", "StopMusicPlayback"):
             start = source.index("procedure " + name + ";", source.index("\nimplementation\n"))
             music_bodies.append(source[start:source.index("\nend;", start) + 5])
         text_forwards = []
@@ -97,7 +97,7 @@ class BaumenuHitTest(unittest.TestCase):
         work.mkdir(parents=True, exist_ok=True)
         (work / "BMATCHU.PAS").write_text(
             "unit BMATCHU;\n{$F+}\ninterface\nuses Forms,Graphics,ExtCtrls,Classes,Controls;\n" + types + form + body.splitlines()[0]
-            + "\nprocedure Proc3_399A;\nprocedure Proc3_37DE;\nprocedure StopMusicPlayback;\nprocedure Proc3_3814;\n" + refresh.splitlines()[0]
+            + "\nprocedure Proc3_399A;\nprocedure ResetMidiPlaylist;\nprocedure StopMusicPlayback;\nprocedure CloseMidiPlayer;\n" + refresh.splitlines()[0]
             + "\n" + selection.splitlines()[0]
             + "\n" + release.splitlines()[0]
             + "\n" + volume.splitlines()[0] + "\n" + rectangle_decl + "\n" + "\n".join(mode_rect_decls)
@@ -175,7 +175,7 @@ class BaumenuHitTest(unittest.TestCase):
                            "Proc3_1502(1,0,9,'x',ProbeObj);\nProc3_1917(0,1,'x',ProbeObj);\nProc3_1D7D(ProbeObj);\nProc3_1D12(@ProbeObj);\nProc3_1E6D(ProbeObj);\nProc3_2171(ProbeObj);\nProc3_2278(ProbeObj);\nProc3_1F61(ProbeObj);\nProc3_2069(ProbeObj);\nProc3_10A9(ProbeObj);\nProc3_1B5E(ProbeObj);\nProc3_2A17(ProbeObj);\nProc3_2B01(ProbeObj);\nProc3_2FA2(ProbeObj);\n"
                            "GetMem(P,SizeOf(TModeBytes3));\nProbeObj.F180:=P;\nFreeMem(P,SizeOf(TModeBytes3));\n"
                            "Proc3_399A;\nProc3_29F7(ProbeObj);\nProc3_3D8D(ProbeObj);\n"
-                           "Proc3_3DAD(ProbeObj);\nProc3_37DE;\nStopMusicPlayback;\nProc3_3814;\n"
+                           "Proc3_3DAD(ProbeObj);\nResetMidiPlaylist;\nStopMusicPlayback;\nCloseMidiPlayer;\n"
                            "Proc3_3DD6(F);\nProc3_3E46(F);\nProc3_3350(F,ProbeObj);\nProc3_34A0(F,ProbeObj);\nProbeForm.BaumenuebildMouseMove(nil,[],0,0);\nProbeForm.BaumenuebildMouseDown(nil,mbLeft,[],0,0);\n"
                            "ProbeForm.BaumenuebildMouseUp(nil,mbLeft,[],0,0);\nProc3_3203(ProbeObj);\nProbeForm.FormDestroy(nil);\nSetMidiOutputVolume(50);\nend.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=COMPILER_TIMEOUT, extra_args=("-$S-",))

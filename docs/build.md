@@ -15,43 +15,35 @@ uv run --frozen rebrew doctor --json
 
 Existing toolchain installations can be reused: skip the pull when `uv run --frozen rebrew toolchain status delphi-1.0` reports the image is present. Rebrew's optional analysis-tool warnings, and its warning about the absent PE layout package (`rebrew build layout` is PE-only; see [layout notes](../layout/main/README.md)), do not mean those tools are required for the Delphi build.
 
-## Local inputs
+## Source-only German build
 
-Supply your own German reference at `original/holiday.exe`. The reference SHA-256 and rebuilt SHA-256 for the last measurement are recorded in [status.json](../status.json); [native format](native-format.md) covers other editions.
+Follow the [fresh-checkout commands](../README.md#build-the-german-exe-from-a-fresh-checkout).
+`make build` needs no original game executable. It stages the canonical
+[initial-data source](../src/data/README.md), encodes the form model and text icon,
+compiles the committed `HOLIDAY.DPR` with `-$S-`, and runs stock W8LOSS.
+Raw output remains in `bin/main/HOLIDAY.EXE`; the final file is `dist/HOLIDAY.EXE`.
+The expected complete-file hash is in the README.
 
-The reference is needed to regenerate the inventory, the tracked Pascal units (`tools/gen_tree.py` reads it) and the local data-only units. Original executables, media, compiler files, raw reference extracts and compiled resources stay ignored. The [tracked form model](forms.md) contains no binary artwork.
+## Optional reference-based research
 
-## Source checks
-
-```sh
-make check
-uv run --frozen rebrew init --check
-```
-
-These run on an asset-free checkout. Native integration checks skip if their reference/build inputs are absent. A green source-only run does not establish native execution or byte equality.
-
-## Whole-program reconstruction
+To regenerate reconstructed source or compare against a local game copy, place
+your German reference at `original/holiday.exe`. This is separate from building
+the committed source. Original executables and generated compatibility units
+remain local.
 
 ```sh
 make generate
 make metadata
-make build
-make compare
+uv run --frozen python tools/regen_build_compare.py
 make status-measure
 make check
 ```
 
-`make generate` rewrites the tracked [function_structure.json](../src/main/function_structure.json) inventory, reapplying the reviewed [extent merges](../src/main/function_merges.toml), renders the tracked form model and packs local `HOLIDAY.RES`, generates local `POOLS.PAS`, `TABLES.PAS`, zero-storage `DATAVAL.PAS` views and per-unit data includes, regenerates the tracked Pascal units and copies [templates/REACH.PAS](../templates/REACH.PAS) to `src/main/REACH.PAS`. [Forms](forms.md#edit-and-rebuild) owns the form edit flow. `make build` runs [build.sh](../build.sh), which repeats `make generate` before compiling; the separate first step refreshes sources for `make metadata`.
-
-`build.sh` passes the compiler switch `-$S-` (stack checking off), retains raw DCC output at `bin/main/HOLIDAY.EXE` and packages it as `dist/HOLIDAY.EXE` using stock W8LOSS. `make compare` reads the packaged image. Native source regressions and compiler maps continue to use the raw image. Retain the switch during comparisons. Compile the complete [HOLIDAY.DPR](../src/main/HOLIDAY.DPR); PE/COFF per-function linking is not the target's build convention.
-
-For serialized generation/build/comparison:
-
-```sh
-uv run --frozen python tools/regen_build_compare.py
-```
-
-The wrapper treats a differing image as a comparison result; read its output. A successful wrapper exit does not mean the images are equal. `make compare` itself reports a differing image with exit 1.
+`tools/gen_tree.py` owns Pascal generation. Keep initializer changes in the
+canonical `src/data` files, with the corresponding ownership/generator definitions
+kept consistent. `tools/regen_build_compare.py` serializes code regeneration,
+build and comparison under the project lock. A differing image is a comparison
+result, not proof that the files match. `make compare` exits 1 for inequality.
 
 ## Stock executable optimizer
 

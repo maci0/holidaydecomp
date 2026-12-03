@@ -21,7 +21,7 @@ class BaumenuMusicTest(unittest.TestCase):
         source = flat_data_references((ROOT / "src/main/BAUMENU.PAS").read_text())
         start = source.index("procedure StartMusicPlayback;", source.index("\nimplementation\n"))
         body = source[start:source.index("\nend;", start) + 5]
-        start = source.index("procedure Proc3_367E;", source.index("\nimplementation\n"))
+        start = source.index("procedure UpdateMidiPlayback;", source.index("\nimplementation\n"))
         body += "\n" + source[start:source.index("\nend;", start) + 5]
         work = ROOT / ".scratch/baumenu-music-test"
         work.mkdir(parents=True, exist_ok=True)
@@ -44,13 +44,13 @@ class BaumenuMusicTest(unittest.TestCase):
         form = background[start:background.index("\n  private", start)] + "\nend;\n"
         (work / "BACKGROU.PAS").write_text("unit BACKGROU;interface\nuses Forms,ExtCtrls,MPlayer;\ntype\n"
                                            + form + "implementation\nend.\n")
-        (work / "BMATCHU.PAS").write_text("unit BMATCHU;{$F+}interface\nprocedure StartMusicPlayback;procedure Proc3_367E;\n"
+        (work / "BMATCHU.PAS").write_text("unit BMATCHU;{$F+}interface\nprocedure StartMusicPlayback;procedure UpdateMidiPlayback;\n"
                                           "procedure Inspect(var A,B,C,D,E,F);\nimplementation\nuses DataVal,MAP,BACKGROU;\n"
                                           "procedure Inspect(var A,B,C,D,E,F);begin end;\n" + body + "\nend.\n")
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU,DataVal,MAP;begin\n"
                            "Inspect(DataVal.Data3000,DataVal.Data3200,DataVal.Pair005A,MAP.EndingMusicStateView,MAP.Pad4E8C,MAP.BackgroundFormPtr);\n"
-                           "StartMusicPlayback;Proc3_367E;end.\n")
+                           "StartMusicPlayback;UpdateMidiPlayback;end.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=TIMEOUT, extra_args=("-$S-",))
         image, original = decompile.Image(result.exe_path), decompile.Image(ORIGINAL)
         segment = image.segments[0]

@@ -1,0 +1,40 @@
+"""Verify deterministic German resources can be prepared without game binaries."""
+from pathlib import Path
+import hashlib
+import json
+import shutil
+import tempfile
+import unittest
+
+from prepare_build_inputs import ROOT, icon_resources, prepare
+
+
+class SourceBuildInputsTest(unittest.TestCase):
+    def test_resources_and_data_without_original_executables(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / '.scratch') as temporary:
+            root = Path(temporary)
+            source = root / 'src/main'
+            source.mkdir(parents=True)
+            shutil.copytree(ROOT / 'src/data', root / 'src/data')
+            shutil.copytree(ROOT / 'src/main/forms', source / 'forms')
+            (root / 'src/runtime').mkdir()
+            shutil.copyfile(ROOT / 'src/runtime/SDKPRIM.INC', root / 'src/runtime/SDKPRIM.INC')
+            for include in (root / 'src/data').glob('*.INC'):
+                (source / (include.stem + '.PAS')).write_text('')
+            self.assertFalse((root / 'original').exists())
+            prepare(root)
+            self.assertEqual(hashlib.sha256((source / 'HOLIDAY.RES').read_bytes()).hexdigest(),
+                             'a95826c40a851402e0cca116a71ed41f12ba2a169d4c836e0e9f43fe1c3e4b72')
+            for include in (root / 'src/data').glob('*.INC'):
+                self.assertEqual((source / include.name).read_bytes(), include.read_bytes())
+            self.assertFalse(list(root.rglob('*.EXE')))
+
+    def test_malformed_icon_is_rejected(self):
+        model = json.loads((ROOT / 'src/data/icon.json').read_text())
+        model['color_index_rows'][0] = 'not a scanline'
+        with self.assertRaises(ValueError):
+            icon_resources(model)
+
+
+if __name__ == '__main__':
+    unittest.main()
