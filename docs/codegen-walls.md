@@ -17,20 +17,28 @@ Before broad sweeps, fix one compiler input at a time and preserve a successful 
 
 `2:0x2225` is now explained by a 204-byte aggregate return with two value-record parameters. The complete 433-byte probe agrees outside its one closed copy-helper operand; the source is still a candidate, not a raw linked verdict. See [the record-return finding](findings.md#recover-aggregate-record-addition-2026-11-12).
 
-The modified Graphics bitmap stream family now has a separate Object Pascal
+The modified Graphics bitmap stream family has a separate Object Pascal
 reconstruction probe in [READBMP.PAS](../src/runtime/READBMP.PAS).
 [Its native compiler test](../tools/test_graphics_recovery.py) compares ten complete
 bodies covering 1,118 bytes, including the 501-byte `TBitmap.ReadStream`, against
 the German reference. It binds direct calls, public API providers, canvas-list
 storage, class references and exception tables explicitly, leaving virtual slots
-unchanged. The private signatures and shared-image field layouts come from the
+unchanged. The private signatures and internal-image field layouts come from the
 pristine Delphi 1 interface metadata; bitmap-canvas implementation field roles
-come from their native constructor and users. No placeholder body or inline
-assembly remains in this isolated family.
+come from their native constructor and users.
 
-This probe is outside the production build and records no managed byte verdict.
-Its partial class model and canvas-list allocation do not establish the complete
-Graphics unit's source or lifecycle. The remaining Graphics declarations, bodies,
-class layout and initialization/finalization must be reproduced before it can
-replace the linked provider. A successful isolated comparison does not change the
+[GRAPHRSC.PAS](../src/runtime/GRAPHRSC.PAS) and its
+[resource compiler test](../tools/test_graphics_resources.py) add five complete
+global functions and two helpers covering 624 bytes: color conversion and naming,
+palette invalidation, canvas handle deselection and memory allocation. Their
+explicit operands bind stock SDK operations and non-owning resource views; all
+37 semantic color-table entries and their far string references are checked.
+Together the isolated probes cover 17 complete functions totaling 1,742 native
+bytes without placeholder bodies or inline assembly.
+
+These probes are outside the production build and record no managed byte verdict.
+Their partial class models and local global allocations do not establish the
+complete Graphics unit's source or lifecycle. The remaining Graphics declarations,
+bodies, class layout and initialization/finalization must be reproduced before
+replacing the linked provider. Successful isolated comparisons do not change the
 whole-executable similarity or establish raw file equality.
