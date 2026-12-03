@@ -13,7 +13,7 @@ A failed spelling rejects that spelling under those inputs. It does not prove th
 
 The old signature notebook (`docs/signature-recovery-codegen.md` in the [private archive](research-history.md#private-archive-lookup)) explains why cleanup-size arity guesses and far-pointer guesses failed. Its current lessons are in [calling convention](calling-convention.md); its entire historical count table is not a present-day verdict.
 
-Before broad sweeps, fix one compiler input at a time and preserve a successful control. Do not introduce assembly, postlink rewriting, copied function bytes, guessed types or changed masks to turn an unresolved candidate into an exact claim.
+Before broad sweeps, fix one compiler input at a time and preserve a successful control. For recovered game bodies, do not introduce assembly, postlink rewriting, copied function bytes, guessed types or changed masks to turn an unresolved candidate into an exact claim. Original SDK assembly and unchanged pinned SDK members follow the separate provider rules in [AGENTS.md](../AGENTS.md#project-rules); they do not count as recovered game code.
 
 `2:0x2225` is now explained by a 204-byte aggregate return with two value-record parameters. The complete 433-byte probe agrees outside its one closed copy-helper operand; the source is still a candidate, not a raw linked verdict. See [the record-return finding](findings.md#recover-aggregate-record-addition-2026-11-12).
 
@@ -42,3 +42,14 @@ complete Graphics unit's source or lifecycle. The remaining Graphics declaration
 bodies, class layout and initialization/finalization must be reproduced before
 replacing the linked provider. Successful isolated comparisons do not change the
 whole-executable similarity or establish raw file equality.
+
+[SDKPRIM.INC](../src/runtime/SDKPRIM.INC) reconstructs the original SDK's two
+assembler primitives, `GetHashCode` and `BlockCompare`, using symbolic
+instructions and compiler-generated frames and returns. Their complete 24-byte
+and 26-byte outputs match members 392 and 400 of checksum-pinned Delphi 1
+`GRAPHICS.DCU`; this is not a claim of verbatim original source text. The
+[SDK primitive test](../tools/test_sdk_primitives.py) checks both complete member
+hashes, independently links the normal stock Graphics provider, checks near-call
+cleanup and verifies that the primitives precede their Pascal caller. This SDK
+assembly is separate from recovered game code. Absolute placement in the complete
+replacement Graphics unit and whole-file equality remain to be verified.

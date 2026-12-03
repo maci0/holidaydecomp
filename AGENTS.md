@@ -419,4 +419,8 @@ for `rebrew source organize review` and `rebrew source organize check`.
 - Preserve native stack slots, field widths, signedness, branches and near/far
   returns. Masked matches are not raw byte equality. Unknown semantics stay
   explicit; do not invent roots or callees to improve a score.
+- Recovered game code stays Object Pascal. Original SDK assembly may be retained
+  with verified provenance. Complete, unchanged members of a checksum-pinned SDK
+  may be reused as library providers; keep their identity and linker evidence
+  separate from source recovery. Never substitute extracted game code.
 - Keep all task and commit text free of attribution to automated assistants.
