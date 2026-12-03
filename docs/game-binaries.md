@@ -301,8 +301,9 @@ archive does not yet supply a complete historical build path for HOLIUVBE.
 
 The linked Delphi runtime follows the same rule: find the matching original
 SDK provider rather than reverse its stock implementation. Runtime and file
-layout differences still prevent whole-EXE equality; see
-[measurement](measurement.md) for comparison scope.
+layout are now reproduced for the complete German EXE; the normal packaged
+build is byte-identical. See [status](../STATUS.md) for its measurement and
+[the SDK provider](codegen-walls.md) for the source and checks.
 
 Local receipts under `.scratch/game-intake/` preserve the supplied-file
 manifest, compiler detection, immutable download URLs and hashes, and the

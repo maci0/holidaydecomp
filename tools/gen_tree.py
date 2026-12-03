@@ -15934,6 +15934,8 @@ def main() -> int:
         )
 
     files["HOLIDAY.DPR"] = program_source(units)
+    for name in ("GRAPHICS.PAS", "SDKPRIM.INC"):
+        files[name] = (REPO / "src/runtime" / name).read_text(encoding="utf-8")
     split_startup_units(files)
     import gen_data
     gen_data.distribute_sources(files, gen_data.decompile.Image(gen_data.decompile.ORIGINAL), wrap_uses)

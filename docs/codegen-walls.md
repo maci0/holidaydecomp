@@ -36,20 +36,29 @@ explicit operands bind stock SDK operations and non-owning resource views; all
 Together the isolated probes cover 17 complete functions totaling 1,742 native
 bytes without placeholder bodies or inline assembly.
 
-These probes are outside the production build and record no managed byte verdict.
-Their partial class models and local global allocations do not establish the
-complete Graphics unit's source or lifecycle. The remaining Graphics declarations,
-bodies, class layout and initialization/finalization must be reproduced before
-replacing the linked provider. Successful isolated comparisons do not change the
-whole-executable similarity or establish raw file equality.
+The isolated probes remain evidence for their individual contracts. The normal
+build now uses the complete reconstructed [GRAPHICS.PAS](../src/runtime/GRAPHICS.PAS),
+which the tree generator stages alongside the game units. Its retained code,
+constants, class layouts and source order reproduce the German reference.
+Unlinked SDK declarations can retain empty bodies; they do not enter that image.
 
 [SDKPRIM.INC](../src/runtime/SDKPRIM.INC) reconstructs the original SDK's two
 assembler primitives, `GetHashCode` and `BlockCompare`, using symbolic
 instructions and compiler-generated frames and returns. Their complete 24-byte
 and 26-byte outputs match members 392 and 400 of checksum-pinned Delphi 1
 `GRAPHICS.DCU`; this is not a claim of verbatim original source text. The
-[SDK primitive test](../tools/test_sdk_primitives.py) checks both complete member
-hashes, independently links the normal stock Graphics provider, checks near-call
-cleanup and verifies that the primitives precede their Pascal caller. This SDK
-assembly is separate from recovered game code. Absolute placement in the complete
-replacement Graphics unit and whole-file equality remain to be verified.
+[SDK primitive test](../tools/test_sdk_primitives.py) checks complete member
+hashes, independently links the stock provider, and checks near-call cleanup
+and source placement. This SDK assembly is separate from recovered game code.
+
+The [provider checks](../tools/test_graphics_provider.py) compile against pristine
+Controls and Forms DCUs. They check the retained bodies, native empty canvas hook,
+file-sharing mode and complete segment flags, then package the actual German
+program with the checksum-pinned W8LOSS optimizer and compare every file byte.
+The packaged German EXE matches all 672,992 reference bytes and SHA-256
+`dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07`.
+The raw linker output remains separate from the packaged image.
+
+Two edition-specific routine variants preserve the current English build's stock
+SDK behavior. This compatibility does not establish English reference equality.
+Compilation and file equality do not constitute runtime testing.

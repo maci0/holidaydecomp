@@ -18,7 +18,7 @@ DOC = ROOT / "STATUS.md"
 
 def source_paths() -> list[Path]:
     names = [f"{unit}.PAS" for _, unit, _, _ in gen_tree.generated_units()]
-    return [ROOT / "src/main" / name for name in [*names, "STATEIO.PAS", "HOLIDAY.DPR", "REACH.PAS"]]
+    return [ROOT / "src/main" / name for name in [*names, "STATEIO.PAS", "HOLIDAY.DPR", "REACH.PAS", "GRAPHICS.PAS"]]
 
 
 def source_hash() -> str:
@@ -30,6 +30,7 @@ def source_hash() -> str:
         "templates/REACH.PAS", "build.sh", "rebrew-project.toml", "uv.lock",
         "src/main/library/WINPROCS.INC",
         "tools/optimize_executable.py",
+        "src/runtime/GRAPHICS.PAS", "src/runtime/SDKPRIM.INC",
     )]
     for path in sorted(paths):
         digest.update(path.relative_to(ROOT).as_posix().encode() + b"\0" + path.read_bytes())
