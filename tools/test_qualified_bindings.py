@@ -27,7 +27,7 @@ class QualifiedBindingsTests(unittest.TestCase):
         self.retired = 1572926
         inventory.write_text(json.dumps([{'va': va, 'size': 7, 'name': f'native_{va:x}'} for va in (self.mouse, self.ctor, self.retired)]))
         self.definitions = [('function TBitmapList.Mouse: Boolean;', 'function TBitmapList.Mouse; begin Result:=True end;', 'native'), ('function Proc24_0431: Boolean;', 'function Proc24_0431; begin Result:=False end;', 'addressless compatibility'), ('constructor TBitmapControl.Initialize;', 'constructor TBitmapControl.Initialize; begin Left:=0 end;', 'native'), ('procedure Proc24_003E;', 'procedure Proc24_003E; begin end;', 'retired wrapper')]
-        fake = SimpleNamespace(ORIGINAL=root / 'missing.exe', generated_units=lambda: [(24, 'SEG24', (), 'test')], _RECOVERED_FREE_BODIES={24: self.definitions}, _RECOVERED_METHOD_LOCALS={})
+        fake = SimpleNamespace(ORIGINAL=root / 'missing.exe', generated_units=lambda: [(24, 'SEG24', (), 'test')], _RECOVERED_FREE_BODIES={24: self.definitions}, _RECOVERED_METHOD_BODIES={}, _RECOVERED_METHOD_LOCALS={})
         self.state = {('MAIN', self.mouse): {'file': 'src/main/SEG24.PAS', 'name': 'Proc24_0431', 'symbol': 'TBitmapList.Mouse'}, ('MAIN', self.ctor): {'file': 'src/main/SEG24.PAS', 'name': 'Initialize', 'symbol': 'TBitmapControl.Initialize'}, ('MAIN', self.retired): {'name': 'Proc24_003E', 'binding_history': [_event('retire')]}}
         for p in (patch.object(bindings, 'ROOT', root), patch.object(bindings, 'gen_tree', fake), patch.object(bindings, 'load_metadata', return_value=self.state)):
             p.start()
