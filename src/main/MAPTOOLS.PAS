@@ -42,7 +42,7 @@ WAVEFX.PlaySoundEffect
 SOUND.PlaySoundEffect
 {$ENDIF}
 (31);
-end else if Flag = 1 then GFX.ShowTileStatusMessage(MAP.W64BC,MAP.W64BA)
+end else if Flag = 1 then GFX.ShowTileStatusMessage(MAP.BlockedTileY,MAP.BlockedTileX)
 else GFX.ShowStatusMessage(Flag);
 end;
 {$F+}
@@ -73,7 +73,7 @@ WAVEFX.PlaySoundEffect
 SOUND.PlaySoundEffect
 {$ENDIF}
 (31);
-end else if Flag = 1 then GFX.ShowTileStatusMessage(MAP.W64BC,MAP.W64BA)
+end else if Flag = 1 then GFX.ShowTileStatusMessage(MAP.BlockedTileY,MAP.BlockedTileX)
 else GFX.ShowStatusMessage(Flag);
 end;
 {$F+}
@@ -105,7 +105,7 @@ SOUND.PlaySoundEffect
 {$ENDIF}
 (31);
  SEG15.PlaceConstruction(LongInt(P),SelectedConstructionKind,Actor,11,Cost);
-end else if PlacementResult = 1 then GFX.ShowTileStatusMessage(MAP.W64BC,MAP.W64BA)
+end else if PlacementResult = 1 then GFX.ShowTileStatusMessage(MAP.BlockedTileY,MAP.BlockedTileX)
 else GFX.ShowStatusMessage(PlacementResult);
 end;
 {$F+}

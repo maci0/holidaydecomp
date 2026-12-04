@@ -132,9 +132,9 @@ DataVal provides a matching absolute view with no allocation.
 The file-menu table occupies the first 168 or 184 bytes, with 21 or 23 rows.
 DATEN.EndMenuBoundsOffset derives the adjacent end-menu base from that row
 count. Its eight rows span the final 22 bytes of Data1812 and all 42 bytes of
-the following Tbl199E_L0000 owner. ENDE readers use the variant base and its
+the following EndMenuBoundsContinuationBytes owner. ENDE readers use the variant base and its
 width/height offsets. The complete 64-byte end-menu table is unchanged between
-references. The wider Tbl199E view continues across its existing backing
+references. The wider EndMenuBoundsContinuation view continues across its existing backing
 pieces; it does not become another allocation.
 
 Generator checks compare the complete producer and adjacent table with both

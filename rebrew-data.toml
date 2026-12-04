@@ -107,10 +107,10 @@ size = 12
 section = ".data"
 file = "src/main/GFX.PAS"
 kind = "DATA"
-note = "Twelve-byte signed class-to-slot index view at native DS:134C, backed by DATEN.Cell134C. The canonical typed alias lives in GFX; DATEN and other callers reference that declaration. Generated data includes own storage once, and DATAVAL provides zero-storage compatibility views. No stored byte verdict."
+note = "Twelve-byte signed class-to-slot index view at native DS:134C, backed by DATEN.ClassSlotIndexBytes. The canonical typed alias lives in GFX; DATEN and other callers reference that declaration. Generated data includes own storage once, and DATAVAL provides zero-storage compatibility views. No stored byte verdict."
 updated_by = "data"
-updated_at = "2026-12-02T17:18:09+00:00"
-backing = "Cell134C"
+updated_at = "2026-12-04T07:06:49+00:00"
+backing = "ClassSlotIndexBytes"
 
 ["MAIN.0x002236a0"]
 storage_kind = "literal"
@@ -296,9 +296,9 @@ size = 32
 section = ".data"
 file = "src/main/EREIGN.PAS"
 kind = "DATA"
-note = "Zero-storage layout view Existing.Kinds, full32-byte native set. Backing is existing DATEN Pair134A[14..31] followed by Pair136A[0..13]; complete64-byte adjoining chunk layout is checked in the current linked image. No new allocation, private set copy or storage-owner claim."
+note = "Zero-storage layout view Existing.Kinds, full 32-byte native set. Backing is existing DATEN ClassSlotsAndTerrainKindStorage[14..31] followed by AdjacentTerrainKindSetStorage[0..13]; complete 64-byte adjoining chunk layout is checked in the current linked image. No new allocation, private set copy or storage-owner claim."
 updated_by = "data"
-updated_at = "2026-12-02T17:18:09+00:00"
+updated_at = "2026-12-04T07:06:49+00:00"
 
 ["MAIN.0x002213f8"]
 storage_kind = "span"

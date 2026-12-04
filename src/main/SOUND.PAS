@@ -88,8 +88,8 @@ procedure ReadStateHook(var StateFile: file);
 {$ENDIF}
 
 var
-  W3DCE: Word absolute CREDIT.Cell3DCE;
-  Pad3E24: array[0..41] of Byte absolute CREDIT.Cell3E24;
+  W3DCE: Word absolute CREDIT.SoundReplayDelayHeadBytes;
+  Pad3E24: array[0..41] of Byte absolute CREDIT.SoundLoadedFlagBytes;
 
 implementation
 
@@ -191,7 +191,7 @@ begin
     for J := Byte(Y) to Byte(PShapes20(Sel10Board)^[Kind].Height + Y - 1) do
       StructureTileKindMap^[I, J] := Kind;
   Node^.Kind := Kind;
-  if Kind in DATEN.Set1418 then
+  if Kind in DATEN.StockInitializedBuildingKinds then
   begin
     with Node^ do
     begin
@@ -200,7 +200,7 @@ begin
       Percent := Amount * 100 div PRules20(BuildingAttributesPtr)^[Kind].Capacity;
     end;
   end
-  else if Kind in DATEN.Set1438 then
+  else if Kind in DATEN.ResetAmountBuildingKinds then
   begin
     with Node^ do
     begin
@@ -392,7 +392,7 @@ begin
   end;
   OutCoord := Coord;
   LastCoord := OutCoord;
-  EventCompensationEnabled := DATEN.Pair0070[2];
+  EventCompensationEnabled := DATEN.EndingFinanceColorState[2];
   CompensationAmount := ABRECHNE.ComputeActorPropertyValue(1) div 100;
   GFX.ScaleCoarseMapDiamondAndRedraw(OutCoord.X, OutCoord.Y, 50, 30, 0);
 end;
@@ -430,7 +430,7 @@ begin
   DATEN.GameFeatureFlags[1] := 0;
   for I := 0 to 250 do
     for J := 0 to 250 do
-      if (not (StructureTileKindMap^[I, J] in DATEN.Set1358) or
+      if (not (StructureTileKindMap^[I, J] in DATEN.TerrainLikeStructureKinds) or
         ((TerrainBaseKindMap^[I, J] >= 10) and (TerrainBaseKindMap^[I, J] <= 58))) and
         (TileOwnerIdMap^[I, J] = Actor) then
       begin
@@ -454,16 +454,17 @@ var
   Coord: Pointer absolute I;
   CompensationAmount: LongInt absolute MAP.EventCompensationLowWord;
 begin
-  EventCompensationEnabled := DATEN.Pair0070[2];
+  EventCompensationEnabled := DATEN.EndingFinanceColorState[2];
   CompensationAmount := 0;
   for I := 0 to 250 do
     for J := 0 to 250 do
-      if not (StructureTileKindMap^[I, J] in DATEN.Set1358) then
+      if not (StructureTileKindMap^[I, J] in DATEN.TerrainLikeStructureKinds) then
       begin
         if GFX.GetMinCellHeight(I, J) <= 1 then
         begin
           if TileOwnerIdMap^[I, J] = 1 then
-            CompensationAmount := CompensationAmount + GFX.PRecE16(BuildingPricesPtr)^[StructureTileKindMap^[I, J]].A div 2;
+            CompensationAmount := CompensationAmount + GFX.PBuildingPriceTable(BuildingPricesPtr)
+              ^[StructureTileKindMap^[I, J]].BasePrice div 2;
           SEG15.DemolishTileOrBuilding(Coord, 0);
         end;
         if (GFX.GetMinCellHeight(I, J) <= 1) and
@@ -496,7 +497,7 @@ var
   CompensationAmount: LongInt absolute EventCompensationLowWord;
 begin
   CompensationAmount := 0;
-  EventCompensationEnabled := DATEN.Pair0070[2];
+  EventCompensationEnabled := DATEN.EndingFinanceColorState[2];
 end;
 
 { ADDRESS: MAIN 0x00140d1c }
@@ -512,10 +513,11 @@ begin
   begin
     V1 := Random(250);
     V2 := Random(250);
-    if not (StructureTileKindMap^[V1, V2] in Set1358) then
+    if not (StructureTileKindMap^[V1, V2] in TerrainLikeStructureKinds) then
     begin
       if TileOwnerIdMap^[V1, V2] = 1 then
-        CompensationAmount := CompensationAmount + PRecE16(BuildingPricesPtr)^[StructureTileKindMap^[V1, V2]].A div 2;
+        CompensationAmount := CompensationAmount + PBuildingPriceTable(BuildingPricesPtr)
+          ^[StructureTileKindMap^[V1, V2]].BasePrice div 2;
       ClearTileActorsAndSpawnKind37(V2, V1);
       DemolishTileOrBuilding(P, 0);
     end;
@@ -544,7 +546,7 @@ var
   Input: TFar4_20 absolute Location;
   SabotageEvents: PSabotageEventSlots absolute MAP.SabotageEventSlotsOffset;
 begin
-  if not (StructureTileKindMap^[Input.Lo, Input.Hi] in Set1358) then
+  if not (StructureTileKindMap^[Input.Lo, Input.Hi] in TerrainLikeStructureKinds) then
     NormalizeMapPoint(Location, Coord)
   else
     CoordValue := Location;
@@ -570,7 +572,7 @@ var
   Input: TFar4_20 absolute Location;
   SabotageEvents: PSabotageEventSlots absolute MAP.SabotageEventSlotsOffset;
 begin
-  if not (StructureTileKindMap^[Input.Lo, Input.Hi] in Set1358) then
+  if not (StructureTileKindMap^[Input.Lo, Input.Hi] in TerrainLikeStructureKinds) then
     NormalizeMapPoint(Location, Coord)
   else
     CoordValue := Location;
@@ -631,7 +633,7 @@ begin
   ClearTileActorsAndSpawnKind37(Y, X);
   DemolishTileOrBuilding(Coord, 0);
   ClearInitialObjectKinds(Y, X);
-  if not (Kind in Set1358) then
+  if not (Kind in TerrainLikeStructureKinds) then
     for J := X to PShapes20(Sel10Board)^[Kind].Width + X - 1 do
       for I := Y to PShapes20(Sel10Board)^[Kind].Height + Y - 1 do
         SpawnActorAtPosition(MAP.PLong22(@J)^, $DB);
@@ -954,7 +956,7 @@ begin
   else
     case Kind of
       0:
-        if not (StructureTileKindMap^[X, Y] in DATEN.Set1358) then
+        if not (StructureTileKindMap^[X, Y] in DATEN.TerrainLikeStructureKinds) then
         begin
           I := 0;
           while I <= 5 do
@@ -975,28 +977,28 @@ begin
           ChargeAndAttemptSabotage(Actor, Kind, Y, X, 120)
         else GFX.ShowStatusMessage(26);
       1:
-        if not (StructureTileKindMap^[X, Y] in DATEN.Set1358) then
+        if not (StructureTileKindMap^[X, Y] in DATEN.TerrainLikeStructureKinds) then
         begin
           GFX.NormalizeMapPoint(MAP.PLong22(@X)^, Coord);
           ChargeAndAttemptSabotage(Actor, Kind, Coord.Y, Coord.X, 10);
         end
         else GFX.ShowStatusMessage(26);
       2:
-        if not (StructureTileKindMap^[X, Y] in DATEN.Set1358) then
+        if not (StructureTileKindMap^[X, Y] in DATEN.TerrainLikeStructureKinds) then
         begin
           GFX.NormalizeMapPoint(MAP.PLong22(@X)^, Coord);
           ChargeAndAttemptSabotage(Actor, Kind, Coord.Y, Coord.X, 90);
         end
         else GFX.ShowStatusMessage(26);
       4:
-        if not (StructureTileKindMap^[X, Y] in DATEN.Set1358) then
+        if not (StructureTileKindMap^[X, Y] in DATEN.TerrainLikeStructureKinds) then
         begin
           GFX.NormalizeMapPoint(MAP.PLong22(@X)^, Coord);
           ChargeAndAttemptSabotage(Actor, Kind, Coord.Y, Coord.X, 90);
         end
         else GFX.ShowStatusMessage(26);
       5:
-        if not (StructureTileKindMap^[X, Y] in DATEN.Set1358) then
+        if not (StructureTileKindMap^[X, Y] in DATEN.TerrainLikeStructureKinds) then
         begin
           if PRequestRules20(BuildingAttributesPtr)^[StructureTileKindMap^[X, Y]].WA = 9 then
           begin
@@ -1011,7 +1013,7 @@ begin
           ChargeAndAttemptSabotage(Actor, Kind, Y, X, 10)
         else GFX.ShowStatusMessage(26);
       7:
-        if not (StructureTileKindMap^[X, Y] in DATEN.Set1358) then
+        if not (StructureTileKindMap^[X, Y] in DATEN.TerrainLikeStructureKinds) then
           ChargeAndAttemptSabotage(Actor, Kind, Y, X, 10)
         else GFX.ShowStatusMessage(26);
       8:

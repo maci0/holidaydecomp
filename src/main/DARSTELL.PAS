@@ -66,8 +66,8 @@ type
 begin
   PCanvasHandle(@MAP.Pad604A[0])^:=TBitmap(PBitmapReference(@MAP.Pad5FE4[$22])^).Canvas.Handle;
   MAP.MainMapCanvasHandle:=PMainModeImageView(MAP.MainScreenFormPtr)^.ButtonImage.Canvas.Handle;
-  BitBlt(MAP.MainMapCanvasHandle,PModeButtonBoundsTable(@DATEN.Pair12AA[$16])^[Index].Left,0,25,25,
-    PCanvasHandle(@MAP.Pad604A[0])^,PModeButtonBoundsTable(@DATEN.Pair12AA[$16])^[Index].Left,0,$00CC0020);
+  BitBlt(MAP.MainMapCanvasHandle,PModeButtonBoundsTable(@DATEN.SlopeAndDisplayStorage[$16])^[Index].Left,0,25,25,
+    PCanvasHandle(@MAP.Pad604A[0])^,PModeButtonBoundsTable(@DATEN.SlopeAndDisplayStorage[$16])^[Index].Left,0,$00CC0020);
 end;
 
 
@@ -93,8 +93,8 @@ begin
   begin
     PCanvasHandle(@MAP.Pad604A[0])^:=TBitmap(PBitmapReference(@MAP.Pad5FE4[$26])^).Canvas.Handle;
     MAP.MainMapCanvasHandle:=PMainModeImageView(MAP.MainScreenFormPtr)^.ButtonImage.Canvas.Handle;
-    BitBlt(MAP.MainMapCanvasHandle,PModeButtonBoundsTable(@DATEN.Pair12AA[$16])^[Index].Left,0,25,25,
-      PCanvasHandle(@MAP.Pad604A[0])^,PModeButtonBoundsTable(@DATEN.Pair12AA[$16])^[Index].Left,0,$00CC0020);
+    BitBlt(MAP.MainMapCanvasHandle,PModeButtonBoundsTable(@DATEN.SlopeAndDisplayStorage[$16])^[Index].Left,0,25,25,
+      PCanvasHandle(@MAP.Pad604A[0])^,PModeButtonBoundsTable(@DATEN.SlopeAndDisplayStorage[$16])^[Index].Left,0,$00CC0020);
   end;
 end;
 
@@ -116,7 +116,7 @@ type
     Value:Byte;
   end;
 var
-  Dimensions:TDimensions10 absolute DATEN.Pair12AA;
+  Dimensions:TDimensions10 absolute DATEN.SlopeAndDisplayStorage;
   Dirty:TDirty10 absolute DATEN.PadData1200_00CA;
 begin
   if Dirty.Value<>0 then
@@ -545,17 +545,17 @@ var
   Roots:TRoots10 absolute Pad54DC;
   Extra:TExtra10 absolute Pad54EA;
   Objects:PRectsArray10 absolute Pad54F6;
-  Heights:THeights10 absolute DATEN.Pair00A4;
-  Size:TSize10 absolute DATEN.Pair12AA;
+  Heights:THeights10 absolute DATEN.RenderOptionStorage;
+  Size:TSize10 absolute DATEN.SlopeAndDisplayStorage;
   Background:TBackground10 absolute DATEN.PadData1200_0000;
   HalfWidths:THalfWidths10 absolute KOMPASS.Data1A00_0000;
-  Palettes:TPalette10 absolute DATEN.Pair0070;
-  Dcs:TDcs10 absolute W5FC0;
-  Painted:Byte absolute W608A;
-  ObjectSheet:Word absolute W6088;
+  Palettes:TPalette10 absolute DATEN.EndingFinanceColorState;
+  Dcs:TDcs10 absolute PalmAtlasDC;
+  Painted:Byte absolute RenderedTilePaintedStorage;
+  ObjectSheet:Word absolute RenderedObjectSheet;
   TileIndex:Integer absolute SpriteDescriptorIndex;
   ImageTop:Integer absolute ElevationPixelOffset;
-  ImageHeight:Integer absolute W6086;
+  ImageHeight:Integer absolute RenderedTileImageHeightStorage;
 begin
   DATEN.ActorFrameEnabled:=0;
   CacheBitmapCanvasHandles;
@@ -697,9 +697,9 @@ if R.BaseMask then
             R.DestY:=R.ScreenY-ImageTop;
             if R.DestY<=R.LimitY then
             begin
-BitBlt(MainMapCanvasHandle,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],MinInt32(R.LimitY-R.DestY,ImageHeight),W5FC2,
+BitBlt(MainMapCanvasHandle,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],MinInt32(R.LimitY-R.DestY,ImageHeight),HouseAtlasDC,
     Integer(R.Parity)*32+Background.MaskX,Background.MaskY,$008800C6);
-BitBlt(MainMapCanvasHandle,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],MinInt32(R.LimitY-R.DestY,ImageHeight),W5FC2,
+BitBlt(MainMapCanvasHandle,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],MinInt32(R.LimitY-R.DestY,ImageHeight),HouseAtlasDC,
     Integer(R.Parity)*32+Background.SourceX,Background.SourceY,$00EE0086);
               R.BaseMask:=True;
               Painted:=1;

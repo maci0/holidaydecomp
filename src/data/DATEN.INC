@@ -3,7 +3,7 @@
 const
   GameModuleNameBytes: array[0..11] of Byte = (
     $48, $4F, $4C, $49, $44, $41, $59, $2E, $45, $58, $45, $00);
-  Pair004C: array[0..1] of Byte = (
+  AccountingScoreBytes: array[0..1] of Byte = (
     $50, $00);
   Data0000_004E_L0000: array[0..5] of Byte = (
     $05, $31, $2E,
@@ -19,7 +19,7 @@ const
     $01, $01);
   MapOverlayFlags: array[0..1] of Byte = (
     $00, $01);
-  Pair005A: array[0..1] of Byte = (
+  MusicOptionBytes: array[0..1] of Byte = (
     $00, $01);
   NewsCategoryFlags01: array[0..1] of Byte = (
     $01, $01);
@@ -31,21 +31,21 @@ const
     $01, $01, $01, $01);
   NewsAudioAndPauseFlags: array[0..1] of Byte = (
     $01, $00);
-  Pair0068: array[0..5] of Byte = (
+  EndingScoreState: array[0..5] of Byte = (
     $00, $00, $00, $00, $00, $00);
   ScenarioStateFlags: array[0..1] of Byte = (
     $00, $00);
-  Pair0070_L0000: array[0..1] of Byte = (
+  EndingAndBalanceFlagBytes: array[0..1] of Byte = (
     $00, $00);
-  Pair0070_L0002: array[0..1] of Byte = (
+  FinanceSelectionFlagBytes: array[0..1] of Byte = (
     $00, $00);
-  Pair0070_L0004: array[0..7] of Byte = (
+  PlayerColorOrderBytes: array[0..7] of Byte = (
     $01, $02, $03, $04, $05, $06, $07, $08);
   PredPair: array[0..1] of Byte = (
     $00, $00);
-  Pair007E: array[0..7] of Byte = (
+  FacingRotationKeyBytes: array[0..7] of Byte = (
     $01, $02, $03, $00, $03, $00, $01, $02);
-  Pair0086: array[0..1] of Byte = (
+  TerrainEventFlagBytes: array[0..1] of Byte = (
     $00, $00);
   Data0000_0088: array[0..1] of Byte = (
     $00, $00);
@@ -53,11 +53,11 @@ const
     $01, $00);
   EconomyDifficultyBytes: array[0..1] of Byte = (
     $00, $00);
-  Pair008E: array[0..1] of Byte = (
+  TerrainPresetRowBytes: array[0..1] of Byte = (
     $02, $00);
-  Pair0090: array[0..1] of Byte = (
+  TerrainPresetColumnBytes: array[0..1] of Byte = (
     $02, $00);
-  Pair0092: array[0..1] of Byte = (
+  GeneratedRiverCountBytes: array[0..1] of Byte = (
     $05, $00);
   InitialKind12ChanceBytes: array[0..1] of Byte = (
     $14, $00);
@@ -67,15 +67,15 @@ const
     $00, $00);
   StatusMessageTicksBytes: array[0..1] of Byte = (
     $00, $00);
-  Pair009C: array[0..1] of Byte = (
+  UnresolvedHelpSettingBytes: array[0..1] of Byte = (
     $00, $00);
   ScheduledEventPhaseBytes: array[0..1] of Byte = (
     $00, $00);
   Data0000_00A0: array[0..1] of Byte = (
     $00, $00);
-  Pair00A2: array[0..1] of Byte = (
+  LevelingMinHeightSeedBytes: array[0..1] of Byte = (
     $14, $00);
-  Pair00A4: array[0..93] of Byte = (
+  RenderOptionStorage: array[0..93] of Byte = (
     $01, $00, $00, $00, $08, $00, $00, $00, $09, $00, $F7, $FF, $F7, $FF, $09, $00, $09, $00,
     $00, $00, $F7, $FF, $00, $00, $12, $00, $00, $00, $EE, $FF, $00, $00, $09, $00, $00, $00,
     $F7, $FF, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $01, $00, $02, $00, $03, $00,
@@ -329,10 +329,10 @@ const
     $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00,
     $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00,
     $00, $00);
-  Arr1134: array[0..35] of Byte = (
+  LastOwnerNameMiddleBytes: array[0..35] of Byte = (
     $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00,
     $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00);
-  Arr1158: array[0..151] of Byte = (
+  LastOwnerNameLaterBytes: array[0..151] of Byte = (
     $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00,
     $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00,
     $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00,
@@ -342,7 +342,7 @@ const
     $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00,
     $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00,
     $00, $00, $00, $00, $00, $00, $00, $00);
-  Pair11F0: array[0..1] of Byte = (
+  LastOwnerNameTailBytes: array[0..1] of Byte = (
     $00, $00);
   PadData1000_01F2: array[0..13] of Byte = (
     $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00);
@@ -358,14 +358,14 @@ const
     $00, $00, $01, $00, $00, $00, $00, $00, $00, $00, $01, $00, $02, $00, $01, $00, $00, $00,
     $FF, $FF, $00, $00, $01, $00, $00, $00, $FF, $FF, $FE, $FF, $FF, $FF, $00, $00, $01, $00,
     $00, $00, $FF, $FF, $00, $00, $01, $00, $01, $00);
-  Pair128A: array[0..31] of Byte = (
+  SlopeCornerDeltaMiddleBytes: array[0..31] of Byte = (
     $01, $00, $00, $00, $FF, $FF, $00, $00, $00, $00, $00, $00, $00, $00, $FF, $FF, $00, $00,
     $00, $00, $00, $00, $00, $00, $FF, $FF, $00, $00, $00, $00, $00, $00);
-  Pair12AA_L0000: array[0..17] of Byte = (
+  SlopeCornerDeltaTailBytes: array[0..17] of Byte = (
     $00, $00, $00, $00, $FF, $FF, $00, $00, $FF, $FF, $00, $00, $01, $00, $00, $00, $01, $00);
-  Pair12AA_L0012: array[0..1] of Byte = (
+  MapImageWidthBytes: array[0..1] of Byte = (
     $70, $02);
-  Pair12AA_L0014: array[0..11] of Byte = (
+  MapImageHeightAndMenuBytes: array[0..11] of Byte = (
     $95, $01, $00, $00, $18, $00, $19, $00, $31, $00, $32, $00);
   PadData1200_00CA_L0000: array[0..85] of Byte = (
     $4A, $00, $58, $00, $70, $00, $71, $00, $89, $00, $8A, $00, $A2, $00, $B0, $00, $C8, $00,
@@ -387,15 +387,15 @@ const
     $00, $00);
   PadData1200_00CA_L0076: array[0..9] of Byte = (
     $03, $00, $00, $01, $01, $02, $02, $02, $03, $01);
-  Pair134A_L0000: array[0..1] of Byte = (
+  ClassCategoryTailBytes: array[0..1] of Byte = (
     $02, $02);
-  Cell134C: array[0..11] of Byte = (
+  ClassSlotIndexBytes: array[0..11] of Byte = (
     $02, $00, $00, $01, $03, $04, $05, $0A, $02, $06, $06, $00);
-  Pair134A_L000E: array[0..17] of Byte = (
+  TerrainLikeKindSetHeadBytes: array[0..17] of Byte = (
     $00, $10, $00, $00, $10, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00);
-  Pair136A_L0000: array[0..13] of Byte = (
+  TerrainLikeKindSetTailBytes: array[0..13] of Byte = (
     $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $80);
-  Pair136A_L000E: array[0..17] of Byte = (
+  TerrainDisplayKindSetHeadBytes: array[0..17] of Byte = (
     $00, $18, $00, $00, $10, $00, $10, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00);
   PadData1200_018A_L0000: array[0..45] of Byte = (
     $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $80, $13, $00, $00, $00,
@@ -447,7 +447,7 @@ const
   LastConfiguredActorIndex = 1;
 
 var
-  G004C: ShortInt absolute Pair004C;
+  AccountingScoreInput: ShortInt absolute AccountingScoreBytes;
   Data0000_004E: array[0..7] of Byte absolute Data0000_004E_L0000;
   ActorFrameEnabled: ShortInt absolute ActorUpdateFlags;
   OwnershipOverlayFlag: ShortInt absolute MapOverlayFlags;
@@ -456,22 +456,22 @@ var
   GameFeatureFlags: array[0..5] of Byte absolute GameFeatureFlags_L0000;
   NewsAudioFlag: ShortInt absolute NewsAudioAndPauseFlags;
   ScenarioIndex: ShortInt absolute ScenarioStateFlags;
-  Pair0070: array[0..11] of Byte absolute Pair0070_L0000;
+  EndingFinanceColorState: array[0..11] of Byte absolute EndingAndBalanceFlagBytes;
   MapFacing: ShortInt absolute PredPair;
-  LowTerrainDamageActive: ShortInt absolute Pair0086;
+  LowTerrainDamageActive: ShortInt absolute TerrainEventFlagBytes;
   TerrainGeneratorMode: Word absolute TerrainGeneratorBytes;
-  TerrainPresetRow: Word absolute Pair008E;
-  TerrainPresetColumn: Word absolute Pair0090;
-  GeneratedRiverCount: Word absolute Pair0092;
+  TerrainPresetRow: Word absolute TerrainPresetRowBytes;
+  TerrainPresetColumn: Word absolute TerrainPresetColumnBytes;
+  GeneratedRiverCount: Word absolute GeneratedRiverCountBytes;
   GameSpeedPeriodWord: Word absolute GameSpeedPeriodLowBytes;
   StatusMessageTicks: Word absolute StatusMessageTicksBytes;
   ScheduledEventPhase: Word absolute ScheduledEventPhaseBytes;
-  G00A2: ShortInt absolute Pair00A2;
+  LevelingMinHeightSeedByte: ShortInt absolute LevelingMinHeightSeedBytes;
   PadData1200_0000: array[0..137] of Byte absolute PadData1200_0000_L0000;
-  Pair12AA: array[0..31] of Byte absolute Pair12AA_L0000;
+  SlopeAndDisplayStorage: array[0..31] of Byte absolute SlopeCornerDeltaTailBytes;
   PadData1200_00CA: array[0..127] of Byte absolute PadData1200_00CA_L0000;
-  Pair134A: array[0..31] of Byte absolute Pair134A_L0000;
-  Pair136A: array[0..31] of Byte absolute Pair136A_L0000;
+  ClassSlotsAndTerrainKindStorage: array[0..31] of Byte absolute ClassCategoryTailBytes;
+  AdjacentTerrainKindSetStorage: array[0..31] of Byte absolute TerrainLikeKindSetTailBytes;
   PadData1200_018A: array[0..117] of Byte absolute PadData1200_018A_L0000;
   LabelVMT2: SEG24.TControlVMT5 absolute LabelVMT2Anchor;
   BytesLabelVMT2: array[0..27] of Byte absolute LabelVMT2Anchor;
@@ -480,25 +480,25 @@ var
   Data1400: array[0..511] of Byte absolute Data1400_L0000;
   GameModuleNameChars: array[0..11] of Char absolute GameModuleNameBytes;
   ScheduledEventPhaseSaveView: Word absolute ScheduledEventPhaseBytes;
-  PlayerColorOrder: array[0..7] of Byte absolute Pair0070_L0004;
+  PlayerColorOrder: array[0..7] of Byte absolute PlayerColorOrderBytes;
   TerrainGeneratorSaveView: Word absolute TerrainGeneratorBytes;
-  D008E: Word absolute Pair008E;
-  D0090: Word absolute Pair0090;
-  D0092: Word absolute Pair0092;
+  TerrainPresetRowSaveWord: Word absolute TerrainPresetRowBytes;
+  TerrainPresetColumnSaveWord: Word absolute TerrainPresetColumnBytes;
+  GeneratedRiverCountSaveWord: Word absolute GeneratedRiverCountBytes;
   InitialKind12Chance: Word absolute InitialKind12ChanceBytes;
   GameSpeedPeriodBytes: array[0..3] of Byte absolute GameSpeedPeriodLowBytes;
   StatusMessageTicksSaveView: Word absolute StatusMessageTicksBytes;
-  D00A2: Word absolute Pair00A2;
-  D00A4: array[0..3] of Byte absolute Pair00A4;
-  D12BC: Word absolute Pair12AA_L0012;
-  D12BE: Word absolute Pair12AA_L0014;
+  LevelingMinHeightSeedSaveWord: Word absolute LevelingMinHeightSeedBytes;
+  RenderOptionsSavePrefix: array[0..3] of Byte absolute RenderOptionStorage;
+  MapImageWidthWord: Word absolute MapImageWidthBytes;
+  MapImageHeightWord: Word absolute MapImageHeightAndMenuBytes;
   TerrainSlopeTableOffsets: array[0..35] of Byte absolute PadData1200_0000_L0002;
   SlopeCornerHeightDeltas: array[0..18] of array[0..3] of Word absolute PadData1200_0000_L0026;
-  D0054: array[0..31] of Byte absolute Data0000_004E_L0006;
-  D0086: array[0..2] of Byte absolute Pair0086;
+  GameOptionSaveBytes: array[0..31] of Byte absolute Data0000_004E_L0006;
+  TerrainEventFlags: array[0..2] of Byte absolute TerrainEventFlagBytes;
   WaveAudioInstalled: Byte absolute GameFeatureFlags_L0002;
-  D005A: array[0..1] of Byte absolute Pair005A;
-  D0072: Byte absolute Pair0070_L0002;
+  MusicOptionsView: array[0..1] of Byte absolute MusicOptionBytes;
+  FinanceToggleSelection: Byte absolute FinanceSelectionFlagBytes;
   MapFacingStateView: ShortInt absolute PredPair;
   EconomyDifficulty: Word absolute EconomyDifficultyBytes;
   RestoreGameWindowsOnActivate: Byte absolute Data0000_00A0;
@@ -509,17 +509,17 @@ var
   SelectedMapFileName: string[12] absolute PadData1200_00CA_L0058;
   StartMenuEconomyLevelSnapshot: SEG24.TOptionWords absolute PadData1200_00CA_L0066;
   DeferBackgroundShowToTimer: Byte absolute PadData1200_00CA_L0056;
-  D1334: array[0..7] of Byte absolute PadData1200_00CA_L006A;
-  D133C: Byte absolute PadData1200_00CA_L0072;
+  UnresolvedEconomySaveBytes: array[0..7] of Byte absolute PadData1200_00CA_L006A;
+  PlayerRatingPenaltyFlag: Byte absolute PadData1200_00CA_L0072;
   MapOrientationSetFlag: Byte absolute PadData1200_00CA_L0074;
   ClassCategories: array[-1..11] of Byte absolute PadData1200_00CA_L0076;
   CoarseEffectTerrainKinds: SEG24.TByteSet absolute PadData1200_018A_L002E;
-  Set1358: SEG24.TByteSet absolute Pair134A_L000E;
-  Set1378: SEG24.TByteSet absolute Pair136A_L000E;
-  Set1438: SEG24.TByteSet absolute Data1400_L0038;
-  D1418: SEG24.TByteSet absolute Data1400_L0018;
+  TerrainLikeStructureKinds: SEG24.TByteSet absolute TerrainLikeKindSetHeadBytes;
+  TerrainDisplayStructureKinds: SEG24.TByteSet absolute TerrainDisplayKindSetHeadBytes;
+  ResetAmountBuildingKinds: SEG24.TByteSet absolute Data1400_L0038;
+  BasePriceCappedBuildingKinds: SEG24.TByteSet absolute Data1400_L0018;
   WindowGeometryRestoreExclusions: set of 0..16 absolute Data1400_L008E;
   ModeActivationButtonIndices: array[6..22] of ShortInt absolute Data1400_L00E6;
   ModeDeactivationButtonIndices: array[6..22] of ShortInt absolute Data1400_L00F8;
-  Set1418: SEG24.TByteSet absolute D1418;
-  G12BE: Word absolute D12BE;
+  StockInitializedBuildingKinds: SEG24.TByteSet absolute BasePriceCappedBuildingKinds;
+  MapImageHeightSaveWord: Word absolute MapImageHeightWord;

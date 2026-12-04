@@ -76,7 +76,7 @@ begin
  TForm(@P).Height:=16;
  TControl(@P).BringToFront;
  end;
- PWord8(@DATEN.Pair009C)^:=10;
+ PWord8(@DATEN.UnresolvedHelpSettingBytes)^:=10;
 end;
 
 { ADDRESS: MAIN 0x00083ead }

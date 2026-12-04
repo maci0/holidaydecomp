@@ -17,14 +17,14 @@ uses DATMENU, WinTypes, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, S
 {$ENDIF}
 
 
-procedure LoadProgressMessages(P: PRec8);
-procedure InitializeProgressWindow(var P: TRec8);
-procedure FreeProgressMessageBuffer(P: PRec8);
-procedure ShowProgressMessage(A0: ShortInt; A1: PRec8);
-procedure UpdateProgressPercent(A0: Word; A1: Pointer);
-procedure DrawProgressWindow(A0: string; A1: Word; var A2: TRec8);
-procedure ShowProgressWindow(var P: TRec8);
-procedure HideProgressWindow(P: PRec8);
+procedure LoadProgressMessages(Window: PProgressWindowView);
+procedure InitializeProgressWindow(var Window: TProgressWindowView);
+procedure FreeProgressMessageBuffer(Window: PProgressWindowView);
+procedure ShowProgressMessage(MessageIndex: ShortInt; Window: PProgressWindowView);
+procedure UpdateProgressPercent(Percent: Word; Window: Pointer);
+procedure DrawProgressWindow(MessageText: string; Percent: Word; var Window: TProgressWindowView);
+procedure ShowProgressWindow(var Window: TProgressWindowView);
+procedure HideProgressWindow(Window: PProgressWindowView);
 
 
 type
@@ -46,94 +46,95 @@ uses WinProcs, Dialogs, BACKGROU, SCHIRM, ENDE, GFX, MONITOR, PAUSE, SOUND, MAP;
 
 
 { ADDRESS: MAIN 0x000834af }
-procedure LoadProgressMessages(P: PRec8);
+procedure LoadProgressMessages(Window: PProgressWindowView);
 var
-  I: ShortInt;
-  F: Text;
-  S: string;
+  MessageIndex: ShortInt;
+  MessageFile: Text;
+  MessageText: string;
 begin
   {$I-}
-  Assign(F, PString8(@MAP.AuktionTxt)^ + 'WasNun.txt');
-  Reset(F);
-  for I := 0 to 3 do begin
-    ReadLn(F, S);
-    PGrid8(P^.Buf)^[I] := S;
+  Assign(MessageFile, PString8(@MAP.AuktionTxt)^ + 'WasNun.txt');
+  Reset(MessageFile);
+  for MessageIndex := 0 to 3 do begin
+    ReadLn(MessageFile, MessageText);
+    PProgressMessageTable(Window^.MessageBuffer)^[MessageIndex] := MessageText;
   end;
-  Close(F);
+  Close(MessageFile);
   {$I+}
 end;
 
 { ADDRESS: MAIN 0x0008355f }
-procedure InitializeProgressWindow(var P: TRec8);
+procedure InitializeProgressWindow(var Window: TProgressWindowView);
 begin
- GetMem(P.Buf,$400);
- LoadProgressMessages(@P);
- P.P286:=TBitmap.Create;
- P.Bitmap28A:=TBitmap.Create;
- P.Bitmap28E:=TBitmap.Create;
- TBitmap(P.P286).LoadFromFile(MAP.BitmapDirectory+'WasNun.bmp');
- TBitmap(P.Bitmap28A).LoadFromFile(MAP.BitmapDirectory+'Prozent.bmp');
- TBitmap(P.Bitmap28E).LoadFromFile(MAP.BitmapDirectory+'Prozentp.bmp');
- SEG24.PNativeProgressPercentIndicator(@P.Sub292)^.Initialize(@P.Bitmap28A,@P.Bitmap28E,50,60,100,20);
- P.F182:='';
- P.W180:=0;
- with TImage(P.F17C) do begin Height:=100;Width:=200;Top:=0;Left:=0;end;
- TForm(@P).Height:=TImage(P.F17C).Height;
- TForm(@P).Width:=TImage(P.F17C).Width;
- TForm(@P).Top:=(Integer(MAP.DisplayHeight)-TForm(@P).Height) div 2;
- TForm(@P).Left:=(Integer(MAP.DisplayWidth)-TForm(@P).Width) div 2;
+ GetMem(Window.MessageBuffer,SizeOf(TProgressMessageTable));
+ LoadProgressMessages(@Window);
+ Window.BackgroundBitmap:=TBitmap.Create;
+ Window.PercentBaseBitmap:=TBitmap.Create;
+ Window.PercentOverlayBitmap:=TBitmap.Create;
+ TBitmap(Window.BackgroundBitmap).LoadFromFile(MAP.BitmapDirectory+'WasNun.bmp');
+ TBitmap(Window.PercentBaseBitmap).LoadFromFile(MAP.BitmapDirectory+'Prozent.bmp');
+ TBitmap(Window.PercentOverlayBitmap).LoadFromFile(MAP.BitmapDirectory+'Prozentp.bmp');
+ SEG24.PNativeProgressPercentIndicator(@Window.PercentIndicator)^.Initialize(@Window.PercentBaseBitmap,
+    @Window.PercentOverlayBitmap,50,60,100,20);
+ Window.MessageText:='';
+ Window.Percent:=0;
+ with TImage(Window.Image) do begin Height:=100;Width:=200;Top:=0;Left:=0;end;
+ TForm(@Window).Height:=TImage(Window.Image).Height;
+ TForm(@Window).Width:=TImage(Window.Image).Width;
+ TForm(@Window).Top:=(Integer(MAP.DisplayHeight)-TForm(@Window).Height) div 2;
+ TForm(@Window).Left:=(Integer(MAP.DisplayWidth)-TForm(@Window).Width) div 2;
 end;
 
 { ADDRESS: MAIN 0x0008372c }
-procedure FreeProgressMessageBuffer(P: PRec8);
+procedure FreeProgressMessageBuffer(Window: PProgressWindowView);
 begin
-  FreeMem(P^.Buf, $400);
+  FreeMem(Window^.MessageBuffer, SizeOf(TProgressMessageTable));
 end;
 
 { ADDRESS: MAIN 0x00083748 }
-procedure ShowProgressMessage(A0: ShortInt; A1: PRec8);
+procedure ShowProgressMessage(MessageIndex: ShortInt; Window: PProgressWindowView);
 begin
-  DrawProgressWindow(PGrid8(A1^.Buf)^[A0], 0, A1^);
+  DrawProgressWindow(PProgressMessageTable(Window^.MessageBuffer)^[MessageIndex], 0, Window^);
 end;
 
 { ADDRESS: MAIN 0x0008376e }
-procedure UpdateProgressPercent(A0: Word; A1: Pointer);
+procedure UpdateProgressPercent(Percent: Word; Window: Pointer);
 var
-  Saved: LongInt;
+  SavedTimerTag: LongInt;
 begin
-  DrawProgressWindow(PRec8(A1)^.F182, A0, PRec8(A1)^);
-  Saved := BACKGROU.THintergrund(MAP.BackgroundFormPtr).Timer1.Tag;
+  DrawProgressWindow(PProgressWindowView(Window)^.MessageText, Percent, PProgressWindowView(Window)^);
+  SavedTimerTag := BACKGROU.THintergrund(MAP.BackgroundFormPtr).Timer1.Tag;
   BACKGROU.THintergrund(MAP.BackgroundFormPtr).Timer1.Tag := 0;
   Application.ProcessMessages;
-  BACKGROU.THintergrund(MAP.BackgroundFormPtr).Timer1.Tag := Saved;
+  BACKGROU.THintergrund(MAP.BackgroundFormPtr).Timer1.Tag := SavedTimerTag;
 end;
 
 { ADDRESS: MAIN 0x000837d8 }
-procedure DrawProgressWindow(A0: string; A1: Word; var A2: TRec8);
+procedure DrawProgressWindow(MessageText: string; Percent: Word; var Window: TProgressWindowView);
 begin
-  A2.W180 := A1;
-  A2.F182 := A0;
-  TImage(A2.F17C).Canvas.Draw(0, 0, TBitmap(A2.P286));
-  A2.L2A5 := Integer(A2.W180);
-  PMenuControlDispatchView(@A2.Sub292)^.Draw(A2.F17C);
-  DrawBitmapText(A2.F17C, 9, 0, $15, A2.W22, 1, 1, A2.F182);
-  TImage(A2.F17C).Refresh;
+  Window.Percent := Percent;
+  Window.MessageText := MessageText;
+  TImage(Window.Image).Canvas.Draw(0, 0, TBitmap(Window.BackgroundBitmap));
+  Window.IndicatorPercent := Integer(Window.Percent);
+  PMenuControlDispatchView(@Window.PercentIndicator)^.Draw(Window.Image);
+  DrawBitmapText(Window.Image, 9, 0, $15, Window.MessageDrawWidth, 1, 1, Window.MessageText);
+  TImage(Window.Image).Refresh;
 end;
 
 { ADDRESS: MAIN 0x000838a1 }
-procedure ShowProgressWindow(var P: TRec8);
+procedure ShowProgressWindow(var Window: TProgressWindowView);
 begin
- InitializeProgressWindow(P);
- TImage(P.F17C).Canvas.Draw(0,0,TBitmap(P.P286));
- PMenuControlDispatchView(@P.Sub292)^.Enable(Pointer(P.F17C));
- DrawProgressWindow('',0,P);
- TForm(@P).Show;
+ InitializeProgressWindow(Window);
+ TImage(Window.Image).Canvas.Draw(0,0,TBitmap(Window.BackgroundBitmap));
+ PMenuControlDispatchView(@Window.PercentIndicator)^.Enable(Pointer(Window.Image));
+ DrawProgressWindow('',0,Window);
+ TForm(@Window).Show;
 end;
 
 { ADDRESS: MAIN 0x0008390f }
-procedure HideProgressWindow(P: PRec8);
+procedure HideProgressWindow(Window: PProgressWindowView);
 begin
-  TForm(P).Hide;
-  FreeProgressMessageBuffer(@P^);
+  TForm(Window).Hide;
+  FreeProgressMessageBuffer(@Window^);
 end;
 end.

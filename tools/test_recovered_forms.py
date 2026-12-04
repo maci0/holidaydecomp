@@ -78,9 +78,10 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
     def test_heading_mouse_down_records_double_click_and_relative_cursor(self) -> None:
         body = gen_tree._RECOVERED_METHOD_BODIES[("THauptschirm", "UeberschriftbildMouseDown")]
         self.assertIn(".TitleDoubleClick := Byte(ssDouble in Shift);", body)
-        self.assertIn("WinProcs.GetCursorPos(PPoint1B8E(@MAP.WindowDragOffset)^);", body)
-        self.assertIn("^.X - TControl(MAP.MainScreenFormPtr).Left;", body)
-        self.assertIn("^.Y - TControl(MAP.MainScreenFormPtr).Top;", body)
+        self.assertIn("WinProcs.GetCursorPos(PDragOffsetPoint(@MAP.WindowDragOffset)^);", body)
+        normalized = " ".join(body.split())
+        self.assertIn("^.X - TControl(MAP.MainScreenFormPtr).Left;", normalized)
+        self.assertIn("^.Y - TControl(MAP.MainScreenFormPtr).Top;", normalized)
         self.assertIn("TForm(MAP.MainScreenFormPtr).ClientHeight := $10;", body)
 
     def test_heading_mouse_move_keeps_signed_subtraction_before_clamping(self) -> None:
@@ -230,7 +231,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
                     if decl == "procedure DrawMainWindowHeading(Window: Pointer);")
         self.assertIn("GFX.DrawBitmapText(PMainHeadingImageView(MAP.MainScreenFormPtr)^.Image, 1, 0, 1,", body)
-        self.assertIn("PMainHeadingWidth(@Data1400[$18C])^, 1, 1, PMainHeadingText(PPointer1E4F(@MAP.Pad734E[0])^)^);", body)
+        self.assertIn("PMainHeadingWidth(@Data1400[$18C])^, 1, 1, PMainHeadingText(PHeadingCaptionSlot(@MAP.Pad734E[0])^)^);", body)
         self.assertNotIn("PMainHeadingImageView(Window)", body)
 
     def test_heading_reload_keeps_compiler_managed_string_expression(self) -> None:
@@ -309,7 +310,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
     def test_corner_press_borrows_existing_inline_record(self) -> None:
         _, body = gen_tree.class_block(("THauptschirm",), {},
                                      {"THauptschirm": ("eckimageMouseDown",)}, {})
-        self.assertIn("ToggleSelectionAtPoint(X, Y, PWindowState(Self)^.CompassButtonImage, PWindowState(Self)^.Pad40C) <> 0", body)
+        self.assertIn("ToggleSelectionAtPoint(X, Y, PWindowState(Self)^.CompassButtonImage, PWindowState(Self)^.CompassToggleStorage) <> 0", body)
         self.assertIn("TControl(PWindowState(Self)^.CompassButtonImage).Refresh;", body)
 
     def test_close_button_release_reuses_press_receiver(self) -> None:
@@ -340,7 +341,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         _, body = gen_tree.class_block(("THauptschirm",), {},
                                      {"THauptschirm": ("UeberschriftbildMouseUp",)}, {})
         self.assertIn("if PWindowState(Self)^.TitleDoubleClick = 0 then", body)
-        self.assertIn("TForm(MAP.MainScreenFormPtr).ClientHeight := PHeight1C58(@Data1400[$17A])^;", body)
+        self.assertIn("TForm(MAP.MainScreenFormPtr).ClientHeight := PMainWindowClientHeight(@Data1400[$17A])^;", body)
 
     def test_animation_sound_dispatch_keeps_removal_before_kind_read(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]
@@ -362,7 +363,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("for I := 1 to LastReservedActorSlot do\n    PActorSlotInitViews(Slots)^[I].Kind := 6;", body)
         self.assertIn("for I := 0 to LastActorSlotIndex do", body)
         self.assertIn("ActorSlotHighWater := $2F;", body)
-        self.assertLess(body.index("G6FEE := 0;"), body.index("LoadAnimationDataTables;"))
+        self.assertLess(body.index("SpawnedKind2Count := 0;"), body.index("LoadAnimationDataTables;"))
 
     def test_animation_release_preserves_all_sizes_and_order(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]
@@ -378,8 +379,8 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
     def test_end_window_hide_releases_both_existing_references(self) -> None:
         _, bodies = gen_tree.class_block(("TEndeform",), {},
                                         {"TEndeform": ("FormHide",)}, {})
-        self.assertIn("PObject3D05(@MAP.Pad6616[0])^.Free;", bodies)
-        self.assertIn("PObject3D05(@MAP.Pad6616[4])^.Free;", bodies)
+        self.assertIn("PEndMenuBitmapObjectSlot(@MAP.Pad6616[0])^.Free;", bodies)
+        self.assertIn("PEndMenuBitmapObjectSlot(@MAP.Pad6616[4])^.Free;", bodies)
         self.assertIn("DATEN.RestoreWindowEnabledStates;", bodies)
         self.assertNotIn("var\n", bodies)
 
@@ -391,15 +392,15 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
     def test_data_window_guard_uses_existing_receiver_and_form_show(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
                     if decl == "procedure TMainCloseButton.Activate;")
-        self.assertIn("if PEndMenuQuitStateView(MAP.EndFormPtr)^.B180 = 0 then", body)
+        self.assertIn("if PEndMenuQuitStateView(MAP.EndFormPtr)^.QuitInProgress = 0 then", body)
         self.assertIn("TForm(MAP.EndFormPtr).Show;", body)
 
     def test_animation_dispatch_wrapper_preserves_state_pair_and_result(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]
                     if decl == "function TrySpawnOriginLinkedActor(OriginPosition: LongInt; SpawnY, SpawnX, ActorKind: Word): Boolean;")
-        self.assertIn("PPair2C04(@W7040)^ := OriginPosition;", body)
+        self.assertIn("PPair2C04(@SpawnOriginLowWord)^ := OriginPosition;", body)
         self.assertIn("SpawnActorAtPosition(MAP.PLong22(@SpawnX)^, ActorKind);", body)
-        self.assertIn("if W7040 = $FFFF then", body)
+        self.assertIn("if SpawnOriginLowWord = $FFFF then", body)
         self.assertIn("TrySpawnOriginLinkedActor := True", body)
         self.assertIn("TrySpawnOriginLinkedActor := False", body)
 

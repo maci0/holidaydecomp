@@ -133,7 +133,7 @@ class BaumenuHitTest(unittest.TestCase):
                                       + state + "\nvar\n" + "\n".join(declarations)
                                       + "\nimplementation\nend.\n")
         data = flat_data_source()
-        data_names = ("Pair005A",)
+        data_names = ("MusicOptionBytes",)
         # Logical views split a blob into _Lxxxx pieces; the full name is then a var alias over the first piece.
         constants = [p for name in data_names for p in re.findall(r"^  " + name + r"(?:_L[0-9A-F]{4})?: [^=\n]*= \(.*?\);", data, re.M | re.S)]
         aliases = [a for name in data_names for a in re.findall(r"^  " + name + r": [^\n]* absolute " + name + "_L0000;", data, re.M)]

@@ -199,37 +199,37 @@ var
 {$ENDIF}
   ProgramAndAccountingStorage: array[0..107] of Byte;
   AccountingSaveBlockHead: Word;
-  G4AF0: Word;
+  OwnerLedgerRow0Actor1HighWord: Word;
   Pad0C54: array[0..27] of Byte;
-  G4B0E: Word;
-  G4B10: Word;
+  OwnerLedgerRow1Actor1LowWord: Word;
+  OwnerLedgerRow1Actor1HighWord: Word;
   Pad0C74: array[0..27] of Byte;
-  G4B2E: Word;
-  G4B30: Word;
+  OwnerLedgerRow2Actor1LowWord: Word;
+  OwnerLedgerRow2Actor1HighWord: Word;
   Pad0C94: array[0..27] of Byte;
-  G4B4E: Word;
-  G4B50: Word;
+  OwnerLedgerRow3Actor1LowWord: Word;
+  OwnerLedgerRow3Actor1HighWord: Word;
   Pad0CB4: array[0..27] of Byte;
-  G4B6E: Word;
-  G4B70: Word;
+  OwnerLedgerRow4Actor1LowWord: Word;
+  OwnerLedgerRow4Actor1HighWord: Word;
   Pad0CD4: array[0..27] of Byte;
-  G4B8E: Word;
-  G4B90: Word;
+  OwnerLedgerRow5Actor1LowWord: Word;
+  OwnerLedgerRow5Actor1HighWord: Word;
   Pad0CF4: array[0..27] of Byte;
-  G4BAE: Word;
-  G4BB0: Word;
+  OwnerLedgerRow6Actor1LowWord: Word;
+  OwnerLedgerRow6Actor1HighWord: Word;
   Pad0D14: array[0..27] of Byte;
-  G4BCE: Word;
-  G4BD0: Word;
+  OwnerLedgerRow7Actor1LowWord: Word;
+  OwnerLedgerRow7Actor1HighWord: Word;
   Pad0D34: array[0..27] of Byte;
-  G4BEE: Word;
-  G4BF0: Word;
+  OwnerLedgerRow8Actor1LowWord: Word;
+  OwnerLedgerRow8Actor1HighWord: Word;
   Pad0D54: array[0..27] of Byte;
-  G4C0E: Word;
-  G4C10: Word;
+  OwnerLedgerRow9Actor1LowWord: Word;
+  OwnerLedgerRow9Actor1HighWord: Word;
   Pad0D74: array[0..27] of Byte;
-  G4C2E: Word;
-  G4C30: Word;
+  OwnerLedgerRow10Actor1LowWord: Word;
+  OwnerLedgerRow10Actor1HighWord: Word;
   AccountingSaveTailAndBoundStorage: array[0..75] of Byte;
   RegionAccountingCursorOffset: Word;
   RegionAccountingCursorSelector: Word;
@@ -250,9 +250,9 @@ var
   Pad0E04: array[0..3] of Byte;
   AccountingValueBandStorage: Byte;
   Pad0E09: Byte;
-  G4CA8: Word;
-  G4CAA: Word;
-  G4CAC: Word;
+  AccountingLoopIndexStorage: Word;
+  AccountingFootprintXStorage: Word;
+  AccountingFootprintYStorage: Word;
   AccountingCategoryIndexStorage: Byte;
   CategoryBandRemaindersStorage: array[0..2, 0..9] of LongInt;
   CategoryRemaindersStorage: array[3..9] of LongInt;
@@ -288,7 +288,7 @@ var
   Pad54EA: array[0..7] of Byte;
   Sel10Board: Pointer;
   Pad54F6: array[0..3] of Byte;
-  B54FA: Byte;
+  SabotageTargetSelectionFlag: Byte;
   B54FB: Byte;
   DisplayWidth: Word;
   DisplayHeight: Word;
@@ -312,16 +312,16 @@ var
   ViewportParityBias: Word;
   Pad5536: array[0..609] of Byte;
   Pad723E: array[0..2073] of Byte;
-  W5FB2: Word;
-  W5FB4: Word;
-  W5FB6: Word;
-  W5FB8: Word;
-  W5FBA: Word;
-  W5FBC: Word;
+  UnknownMapSaveWord5FB2: Word;
+  UnknownMapSaveWord5FB4: Word;
+  UnknownMapSaveWord5FB6: Word;
+  UnknownMapSaveWord5FB8: Word;
+  UnknownMapSaveWord5FBA: Word;
+  UnknownMapSaveWord5FBC: Word;
   MainMenuItemWord: Word;
   MainMenuItemIndex: Byte absolute MainMenuItemWord;
-  W5FC0: Word;
-  W5FC2: Word;
+  PalmAtlasDC: Word;
+  HouseAtlasDC: Word;
   Pad5FC4: array[0..9] of Byte;
   GroundAtlasDC: Word;
   Pad5FD0: array[0..17] of Byte;
@@ -333,8 +333,8 @@ var
   WindowDragCursor: Pointer;
   WindowDragOffset: Pointer;
   Pad604A: array[0..1] of Byte;
-  P604C: Pointer;
-  P6050: Pointer;
+  SavedMapPointBits: Pointer;
+  UnknownMapSaveCell6050: Pointer;
   HoldMouseHistory: Byte;
   B6055: Byte;
   ActiveMapToolMode: Word;
@@ -342,33 +342,33 @@ var
   SelectedConstructionKindWord: Word absolute SelectedConstructionKindStorage;
   HoveredTileX: Word;
   HoveredTileY: Word;
-  W605E: Word;
+  UnknownMapSaveWord605E: Word;
   Pad6060: array[0..1] of Byte;
   ProjectedPixelX: Word;
   ProjectedPixelY: Word;
-  W6066: Word;
-  W6068: Word;
-  W606A: Word;
-  W606C: Word;
-  W606E: Word;
-  W6070: Word;
-  W6072: Word;
-  W6074: Word;
+  UnknownMapSaveWord6066: Word;
+  UnknownMapSaveWord6068: Word;
+  UnknownMapSaveWord606A: Word;
+  UnknownMapSaveWord606C: Word;
+  UnknownMapSaveWord606E: Word;
+  UnknownMapSaveWord6070: Word;
+  UnknownMapSaveWord6072: Word;
+  UnknownMapSaveWord6074: Word;
   SpriteDescriptorIndex: Word;
   Pad6078: array[0..1] of Byte;
-  W607A: Word;
-  W607C: Word;
-  W607E: Word;
-  B6080: Byte;
-  B6081: Byte;
+  UnknownMapSaveWord607A: Word;
+  UnknownMapSaveWord607C: Word;
+  UnknownMapSaveWord607E: Word;
+  ProjectedCornerHeight: Byte;
+  ProjectedTileVariant: Byte;
   Pad6082: array[0..1] of Byte;
   ElevationPixelOffset: Word;
-  W6086: Word;
-  W6088: Word;
-  W608A: Word;
+  RenderedTileImageHeightStorage: Word;
+  RenderedObjectSheet: Word;
+  RenderedTilePaintedStorage: Word;
   Pad608C: array[0..1] of Byte;
-  W608E: Word;
-  G6090: array[0..670] of Byte;
+  UnknownMapSaveWord608E: Word;
+  UnknownMapSaveSpan6090: array[0..670] of Byte;
   B632F: Byte;
   MidiVolumeBits: Pointer;
   WaveEffectsVolume: LongInt;
@@ -382,11 +382,11 @@ var
   Pad634E: array[0..263] of Byte;
   BackgroundFormPtr: Pointer;
   Pad645A: array[0..95] of Byte;
-  W64BA: Word;
-  W64BC: Word;
+  BlockedTileX: Word;
+  BlockedTileY: Word;
   Pad64BE: array[0..0] of Byte;
-  G64BF: Byte;
-  G64C0: Word;
+  CoarseMapEffectExtent: Byte;
+  StructureOverviewPadding: Word;
   FinanceParametersStorage: array[0..23] of Byte;
   FinanceTerms: TFinanceTerms absolute FinanceParametersStorage;
   TerrainRaiseToOneCost: LongInt;
@@ -438,15 +438,15 @@ var
   NewsEntryPhotoPtrStorage: array[0..3] of Byte;
   NewsTitleBackgroundBitmap: Pointer;
   NewsCanvasHandleBytes: array[0..5] of Byte;
-  B6662: Byte;
-  B6663: Byte;
-  W6664: Word;
+  NewsMonitorCloseRequested: Byte;
+  NewsMonitorInputReady: Byte;
+  LatestNewsSlotIndex: Word;
   NewsButtonStripBitmap: Pointer;
   NewsButtonStripCanvasHandleStorage: array[0..1] of Byte;
   NewsAnimationBitmap: Pointer;
   NewsPlaybackStateBytes: array[0..5] of Byte;
   NewsPlaybackStartTickLowWord: Word;
-  W6678: Word;
+  NewsPlaybackStartTickHighWord: Word;
   NewsSpeechStartStateBytes: array[0..1] of Byte;
   NewsQueueEmptyFlag: Byte;
   NewsAutoPlaybackActive: Byte;
@@ -537,8 +537,8 @@ var
   Pad182E: array[0..1] of Byte;
   MenuLastEntryIndex: Word;
   CompactActorFrameTablePtr: Pointer;
-  W6FCA: Word;
-  W6FCC: Word;
+  ActorRouteMask: Word;
+  InitialEffectTileTravelCount: Word;
   ToolPreviewStorage: array[0..7] of Byte;
   Slots: PObjectSlotViews;
   Table: PTable22;
@@ -547,8 +547,8 @@ var
   ActorSpriteHalfWidth: Word;
   SpriteHalfHeightStorage: array[0..1] of Byte;
   ActorSpriteMetricsTablePtr: Pointer;
-  G6FEE: Word;
-  G6FF0: Word;
+  SpawnedKind2Count: Word;
+  SpawnedKind3Count: Word;
   PreviewKindStorage: array[0..1] of Byte;
   ActorSlotHighWater: Word;
   PreviewOriginStorage: array[0..3] of Byte;
@@ -557,8 +557,8 @@ var
   VisibleActorCount: SmallInt;
   VisibleActorsPtr: PCell17;
   Pad7004: array[0..59] of Byte;
-  W7040: Word;
-  W7042: Word;
+  SpawnOriginLowWord: Word;
+  SpawnOriginHighWord: Word;
   PointerInputStorage: array[0..11] of Byte;
   PointerInput: TPointerInputState absolute PointerInputStorage;
   EventCompensationLowWord: Word;
@@ -657,7 +657,7 @@ var
   ScanY: Integer;
 {$F-}
 { ADDRESS: MAIN 0x001601f0 }
-  function IsRaisedTerrainCellQueued(A0, A1: Byte): Byte;
+  function IsRaisedTerrainCellQueued(CellX, CellY: Byte): Byte;
   var
     i: Word;
     Stopped: Byte;
@@ -666,7 +666,7 @@ var
     Stopped := 0;
     while (i <= RaisedCells^) and (Stopped = 0) do
     begin
-      if (PTEntArr(RaisedCells)^[i].F0 = A0) and (PTEntArr(RaisedCells)^[i].F1 = A1) then
+      if (PTEntArr(RaisedCells)^[i].F0 = CellX) and (PTEntArr(RaisedCells)^[i].F1 = CellY) then
       begin
         IsRaisedTerrainCellQueued := 1;
         Stopped := 1;
@@ -677,7 +677,7 @@ var
     IsRaisedTerrainCellQueued := Stopped;
   end;
 { ADDRESS: MAIN 0x0016025b }
-  procedure EnqueueRaisedTerrainCell(A0, A1: Word);
+  procedure EnqueueRaisedTerrainCell(CellX, CellY: Word);
   type
     TQueue = packed record
       Count: Word;
@@ -688,80 +688,80 @@ var
     with PQueue(RaisedCells)^ do
     begin
       Inc(Count);
-      Entries[Count].F0 := A0;
-      Entries[Count].F1 := A1;
+      Entries[Count].F0 := CellX;
+      Entries[Count].F1 := CellY;
     end;
   end;
 { ADDRESS: MAIN 0x001603fa }
-  procedure PropagateTerrainRaise(A0, A1: Integer);
+  procedure PropagateTerrainRaise(OffsetX, OffsetY: Integer);
 { ADDRESS: MAIN 0x00160291 }
-  function ValidateRaiseTerrainCell(A0, A1: Integer): Word;
+  function ValidateRaiseTerrainCell(OffsetX, OffsetY: Integer): Word;
   var
     Flag2: Word;
   begin
     Flag2 := 0;
-    if PMask20(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[A0, A1] <> $FF then
+    if PMask20(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] <> $FF then
     begin
-      if PMask20(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[A0, A1] = $C then
+      if PMask20(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] = $C then
       begin
-        PMask20(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[A0, A1] := $FF;
+        PMask20(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] := $FF;
         EditCost := EditCost + TerrainEditKind12RemovalCost;
       end
       else
         Flag2 := 1;
     end;
     if Flag2 = 0 then
-      if TerrainBaseKindMap^[A0 + X, A1 + Y] >= $0a then
-        if TerrainBaseKindMap^[A0 + X, A1 + Y] < $37 then
+      if TerrainBaseKindMap^[OffsetX + X, OffsetY + Y] >= $0a then
+        if TerrainBaseKindMap^[OffsetX + X, OffsetY + Y] < $37 then
           Flag2 := 2;
     if Flag2 = 0 then
-      if TerrainBaseKindMap^[A0 + X, A1 + Y] >= $37 then
+      if TerrainBaseKindMap^[OffsetX + X, OffsetY + Y] >= $37 then
         Flag2 := $10;
     if Flag2 = 0 then
-      if PrimaryActorTileStateMap^[A0 + X, A1 + Y] <> $FF then
+      if PrimaryActorTileStateMap^[OffsetX + X, OffsetY + Y] <> $FF then
         Flag2 := $1c;
     if Flag2 <> 0 then
     begin
-      PosX := A0 + X;
-      PosY := A1 + Y;
+      PosX := OffsetX + X;
+      PosY := OffsetY + Y;
     end;
     ValidateRaiseTerrainCell := Flag2;
   end;
   begin
     if EditResult = 0 then
-      EditResult := ValidateRaiseTerrainCell(A0, A1);
+      EditResult := ValidateRaiseTerrainCell(OffsetX, OffsetY);
     if EditResult = 0 then
-      EditResult := ValidateRaiseTerrainCell(A0 + 1, A1);
+      EditResult := ValidateRaiseTerrainCell(OffsetX + 1, OffsetY);
     if EditResult = 0 then
-      EditResult := ValidateRaiseTerrainCell(A0, A1 + 1);
+      EditResult := ValidateRaiseTerrainCell(OffsetX, OffsetY + 1);
     if EditResult = 0 then
-      EditResult := ValidateRaiseTerrainCell(A0 + 1, A1 + 1);
+      EditResult := ValidateRaiseTerrainCell(OffsetX + 1, OffsetY + 1);
     if EditResult = 0 then
     begin
-      Inc(PMask20(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[A0, A1]);
-      DirtyMinX := GFX.MinInt32(DirtyMinX, X + A0);
-      DirtyMinY := GFX.MinInt32(DirtyMinY, Y + A1);
-      DirtyMaxX := GFX.MaxInt32(DirtyMaxX, X + A0);
-      DirtyMaxY := GFX.MaxInt32(DirtyMaxY, Y + A1);
-      if PMask20(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[A0, A1] = 1 then
+      Inc(PMask20(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY]);
+      DirtyMinX := GFX.MinInt32(DirtyMinX, X + OffsetX);
+      DirtyMinY := GFX.MinInt32(DirtyMinY, Y + OffsetY);
+      DirtyMaxX := GFX.MaxInt32(DirtyMaxX, X + OffsetX);
+      DirtyMaxY := GFX.MaxInt32(DirtyMaxY, Y + OffsetY);
+      if PMask20(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY] = 1 then
       begin
         EditCost := EditCost + TerrainRaiseToOneCost;
-        EnqueueRaisedTerrainCell(A0 + X, A1 + Y);
+        EnqueueRaisedTerrainCell(OffsetX + X, OffsetY + Y);
       end
       else
         EditCost := EditCost + TerrainRaiseAboveOneCost;
-      if PMask20(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[A0, A1] -
-         PMask20(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[A0 + 1, A1] = 2 then
-        PropagateTerrainRaise(A0 + 1, A1);
-      if PMask20(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[A0, A1] -
-         PMask20(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[A0, A1 + 1] = 2 then
-        PropagateTerrainRaise(A0, A1 + 1);
-      if PMask20(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[A0, A1] -
-         PMask20(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[A0 - 1, A1] = 2 then
-        PropagateTerrainRaise(A0 - 1, A1);
-      if PMask20(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[A0, A1] -
-         PMask20(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[A0, A1 - 1] = 2 then
-        PropagateTerrainRaise(A0, A1 - 1);
+      if PMask20(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY] -
+         PMask20(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX + 1, OffsetY] = 2 then
+        PropagateTerrainRaise(OffsetX + 1, OffsetY);
+      if PMask20(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY] -
+         PMask20(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY + 1] = 2 then
+        PropagateTerrainRaise(OffsetX, OffsetY + 1);
+      if PMask20(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY] -
+         PMask20(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX - 1, OffsetY] = 2 then
+        PropagateTerrainRaise(OffsetX - 1, OffsetY);
+      if PMask20(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY] -
+         PMask20(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY - 1] = 2 then
+        PropagateTerrainRaise(OffsetX, OffsetY - 1);
     end;
   end;
 {$F+}
@@ -833,7 +833,7 @@ begin
   if EditResult <> 0 then
   begin
     SpawnActorAtPosition(PLong22(@PosX)^, $2a);
-    PLong22(@W64BA)^ := PLong22(@PosX)^;
+    PLong22(@BlockedTileX)^ := PLong22(@PosX)^;
   end;
   RaiseTerrainVertexWithCost := EditResult;
   FreeMem(RaisedCells, $A2);
@@ -1197,7 +1197,7 @@ begin
   if EditResult <> 0 then
   begin
     SpawnActorAtPosition(PLong22(@PosX)^, $2a);
-    PLong22(@W64BA)^ := PLong22(@PosX)^;
+    PLong22(@BlockedTileX)^ := PLong22(@PosX)^;
   end;
   LowerTerrainVertexWithCost := EditResult;
 end;
@@ -2824,15 +2824,15 @@ procedure InitializeMapTerrain;
 begin
   if (PTRec6456(BackgroundFormPtr)^.B190 <> 0) or (PTRec6456(BackgroundFormPtr)^.B191 <> 0) then
   begin
-    WASNUN.ShowProgressMessage(3, @DATMENU.PRec8(MapWorkspacePointers[TerrainProgressSlot])^);
+    WASNUN.ShowProgressMessage(3, @DATMENU.PProgressWindowView(MapWorkspacePointers[TerrainProgressSlot])^);
     ResetMapLayers;
-    WASNUN.UpdateProgressPercent($64, @DATMENU.PRec8(MapWorkspacePointers[TerrainProgressSlot])^);
+    WASNUN.UpdateProgressPercent($64, @DATMENU.PProgressWindowView(MapWorkspacePointers[TerrainProgressSlot])^);
   end
   else
   begin
-    WASNUN.ShowProgressMessage(1, @DATMENU.PRec8(MapWorkspacePointers[TerrainProgressSlot])^);
+    WASNUN.ShowProgressMessage(1, @DATMENU.PProgressWindowView(MapWorkspacePointers[TerrainProgressSlot])^);
     ResetMapLayers;
-    WASNUN.UpdateProgressPercent(5, @DATMENU.PRec8(MapWorkspacePointers[TerrainProgressSlot])^);
+    WASNUN.UpdateProgressPercent(5, @DATMENU.PProgressWindowView(MapWorkspacePointers[TerrainProgressSlot])^);
     GetMem(MapWorkspacePointers[TerrainPolygonMaskSlot], $4FB2);
     GetMem(MapWorkspacePointers[TerrainPolygonBackupSlot], $4FB2);
     case TerrainGeneratorMode of
@@ -2842,19 +2842,19 @@ begin
     end;
     FreeMem(MapWorkspacePointers[TerrainPolygonMaskSlot], $4FB2);
     FreeMem(MapWorkspacePointers[TerrainPolygonBackupSlot], $4FB2);
-    WASNUN.UpdateProgressPercent($1a, @DATMENU.PRec8(MapWorkspacePointers[TerrainProgressSlot])^);
+    WASNUN.UpdateProgressPercent($1a, @DATMENU.PProgressWindowView(MapWorkspacePointers[TerrainProgressSlot])^);
     SmoothTerrainHeights;
-    WASNUN.UpdateProgressPercent($20, @DATMENU.PRec8(MapWorkspacePointers[TerrainProgressSlot])^);
+    WASNUN.UpdateProgressPercent($20, @DATMENU.PProgressWindowView(MapWorkspacePointers[TerrainProgressSlot])^);
     UpdateAllTerrainSlopes;
-    WASNUN.UpdateProgressPercent($30, @DATMENU.PRec8(MapWorkspacePointers[TerrainProgressSlot])^);
+    WASNUN.UpdateProgressPercent($30, @DATMENU.PProgressWindowView(MapWorkspacePointers[TerrainProgressSlot])^);
     PopulateTerrainVariantsAndKind12;
-    WASNUN.UpdateProgressPercent($33, @DATMENU.PRec8(MapWorkspacePointers[TerrainProgressSlot])^);
+    WASNUN.UpdateProgressPercent($33, @DATMENU.PProgressWindowView(MapWorkspacePointers[TerrainProgressSlot])^);
     GenerateRivers(GeneratedRiverCount);
-    WASNUN.UpdateProgressPercent($46, @DATMENU.PRec8(MapWorkspacePointers[TerrainProgressSlot])^);
+    WASNUN.UpdateProgressPercent($46, @DATMENU.PProgressWindowView(MapWorkspacePointers[TerrainProgressSlot])^);
     RebuildLandRegions;
-    WASNUN.UpdateProgressPercent($4a, @DATMENU.PRec8(MapWorkspacePointers[TerrainProgressSlot])^);
+    WASNUN.UpdateProgressPercent($4a, @DATMENU.PProgressWindowView(MapWorkspacePointers[TerrainProgressSlot])^);
     ApplyInitialCoarseMapEffects;
-    WASNUN.UpdateProgressPercent($64, @DATMENU.PRec8(MapWorkspacePointers[TerrainProgressSlot])^);
+    WASNUN.UpdateProgressPercent($64, @DATMENU.PProgressWindowView(MapWorkspacePointers[TerrainProgressSlot])^);
   end;
 end;
 

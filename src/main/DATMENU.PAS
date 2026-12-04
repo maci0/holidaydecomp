@@ -50,43 +50,43 @@ type
 {$ENDIF}
   PScoreWindowBytes = ^TScoreWindowBytes;
 {$IFDEF ENGLISH}
-  TBlob8 = DATVIEWS.TBlob8;
-  PBlob8 = DATVIEWS.PBlob8;
-  TDisp14 = DATVIEWS.TDisp14;
-  PDisp14 = DATVIEWS.PDisp14;
-  TSub292 = DATVIEWS.TSub292;
-  TRec8 = DATVIEWS.TRec8;
-  PRec8 = DATVIEWS.PRec8;
+  TProgressImageAnchor = DATVIEWS.TProgressImageAnchor;
+  PProgressImageAnchor = DATVIEWS.PProgressImageAnchor;
+  TProgressIndicatorDispatchView = DATVIEWS.TProgressIndicatorDispatchView;
+  PProgressIndicatorDispatchView = DATVIEWS.PProgressIndicatorDispatchView;
+  TProgressIndicatorPrefix = DATVIEWS.TProgressIndicatorPrefix;
+  TProgressWindowView = DATVIEWS.TProgressWindowView;
+  PProgressWindowView = DATVIEWS.PProgressWindowView;
 {$ELSE}
-  TBlob8 = packed record
+  TProgressImageAnchor = packed record
     Pad: array[0..0] of Byte;
   end;
-  PBlob8 = ^TBlob8;
-  TDisp14 = packed record
+  PProgressImageAnchor = ^TProgressImageAnchor;
+  TProgressIndicatorDispatchView = packed record
     Pad0: array[0..19] of Byte;
-    H14: procedure(A0, A1: Pointer);
+    Draw: procedure(Receiver, Image: Pointer);
   end;
-  PDisp14 = ^TDisp14;
-  TSub292 = packed record
+  PProgressIndicatorDispatchView = ^TProgressIndicatorDispatchView;
+  TProgressIndicatorPrefix = packed record
     Pad0: array[0..8] of Byte;
-    Disp: PDisp14;
+    DispatchStorage: PProgressIndicatorDispatchView;
     Rest: array[0..5] of Byte;
   end;
-  TRec8 = packed record
+  TProgressWindowView = packed record
     Pad22: array[0..$21] of Byte;
-    W22: Word;
+    MessageDrawWidth: Word;
     W24: Word;
     Pad26: array[0..$155] of Byte;
-    F17C: PBlob8;
-    W180: Word;
-    F182: string;
-    Buf: Pointer;
-    P286: Pointer;
-    Bitmap28A, Bitmap28E: TBitmap;
-    Sub292: TSub292;
-    L2A5: LongInt;
+    Image: PProgressImageAnchor;
+    Percent: Word;
+    MessageText: string;
+    MessageBuffer: Pointer;
+    BackgroundBitmap: Pointer;
+    PercentBaseBitmap, PercentOverlayBitmap: TBitmap;
+    PercentIndicator: TProgressIndicatorPrefix;
+    IndicatorPercent: LongInt;
   end;
-  PRec8 = ^TRec8;
+  PProgressWindowView = ^TProgressWindowView;
 {$ENDIF}
   PByte8 = ^Byte;
   PWord8 = ^Word;
@@ -172,9 +172,9 @@ type
     Items: array[0..2] of TItem8;
   end;
   PMenuImageView = ^TMenuImageView;
-  TRow8 = string;
-  TGrid8 = array[0..3] of TRow8;
-  PGrid8 = ^TGrid8;
+  TProgressMessage = string;
+  TProgressMessageTable = array[0..3] of TProgressMessage;
+  PProgressMessageTable = ^TProgressMessageTable;
   TScoreCaptionRows = array[0..15] of string;
   PScoreCaptionRows = ^TScoreCaptionRows;
   TScoreCategoryToggleStorage = packed record

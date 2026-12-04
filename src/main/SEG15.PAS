@@ -130,7 +130,7 @@ function GetActorBalance(Actor: Byte): LongInt;
 var
   Balances: array[1..8] of LongInt absolute MAP.Pad6F30;
 begin
-  if DATEN.Pair0070[0] = 0 then
+  if DATEN.EndingFinanceColorState[0] = 0 then
   begin
     if (Actor >= 1) and (Actor <= DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) then
       GetActorBalance := Balances[Actor]
@@ -156,7 +156,8 @@ var
  Currency: TCurrencyView absolute MAP.Pad734E;
  Level: Word absolute DATEN.EconomyDifficultyBytes;
 begin
- if (DATEN.Pair0070[0]=0) and (Actor>=1) and (Actor<=DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) then
+ if (DATEN.EndingFinanceColorState[0]=0) and (Actor>=1) and (
+    Actor<=DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) then
  begin
   if (Amount>0) and (Balance[Actor]>0) then
   begin
@@ -1004,7 +1005,7 @@ begin
  AdjustActorBalance(-Amount,Actor);
  if Actor=1 then
  begin
-  GELDMENU.AddFinanceAccountValue($67,-GFX.PRecE16(MAP.BuildingPricesPtr)^[Kind].A,
+  GELDMENU.AddFinanceAccountValue($67,-GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].BasePrice,
     @GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
   GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
   ANIM.SpawnFloatingValueIndicator(Position,Amount);
@@ -1272,7 +1273,7 @@ var
  Kind,I,J:Byte;Cost:LongInt;At:TPoint;C0,R0:SmallInt;First:TPoint;Node:PNode;Accum:LongInt;
  Pos:TPoint absolute PackedPoint;Here:TPoint absolute R0;
  Rate:LongInt absolute MAP.DemolitionAndLineCostStorage;
- SetA:TKindA absolute DATEN.Pair136A;
+ SetA:TKindA absolute DATEN.AdjacentTerrainKindSetStorage;
  SetB:TKindB absolute DATEN.Data1400;
 {$F-}
 { ADDRESS: MAIN 0x000f276f }
@@ -1301,7 +1302,7 @@ begin
      begin if Actor=1 then GFX.ShowStatusMessage($1D);end
      else
      begin
-      Cost:=GFX.PRecE16(MAP.BuildingPricesPtr)^[Kind].A div 20;
+      Cost:=GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].BasePrice div 20;
       if (GetActorBalance(Actor)<Cost) and (Actor=1) then
       begin GFX.ShowStatusMessage($E);end
       else
@@ -1350,7 +1351,7 @@ begin
         MAP.RefreshTerrainTile(Byte(R0),Byte(C0));MAP.TileOwnerIdMap^[R0,C0]:=0;MAP.TileRatingMap^[R0,C0]:=0;
       ANIM.ClearInitialObjectKinds(C0,R0);
        end;
-      Cost:=(-GFX.PRecE16(MAP.BuildingPricesPtr)^[Kind].A*LongInt(Remaining)) div
+      Cost:=(-GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].BasePrice*LongInt(Remaining)) div
     LongInt(PMetas(MAP.BuildingAttributesPtr)^[Kind].Count);
       AdjustActorBalance(-Cost,Actor);
       if Actor=1 then

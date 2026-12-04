@@ -63,7 +63,7 @@ var
   PlaybackState: TMidiPlaybackStateView absolute MAP.EndingMusicStateView;
   MusicPath: TMidiDirectoryView absolute MAP.Pad4E8C;
 begin
-  if DATEN.Pair005A[1] <> 0 then
+  if DATEN.MusicOptionBytes[1] <> 0 then
   begin
     if THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Position = PlaybackState.LastPlaybackPosition then
     begin
@@ -111,13 +111,13 @@ begin
   for TrackIndex := 0 to 6 do PlaylistState.TrackEnabledFlags[TrackIndex] := 1;
   PlaylistState.SelectedTrackIndex := 0;
   PlaylistState.LastPlaybackPosition := 12345;
-  if DATEN.Pair005A[1] <> 0 then begin end;
+  if DATEN.MusicOptionBytes[1] <> 0 then begin end;
 end;
 
 { ADDRESS: ENGLISH 0x00023d45 }
 procedure CloseMidiPlayer;
 begin
-  if DATEN.Pair005A[1] <> 0 then begin
+  if DATEN.MusicOptionBytes[1] <> 0 then begin
     THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Stop;
     THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Eject;
     THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Close;
@@ -145,24 +145,24 @@ var
   PlaybackPosition: TMidiPlaybackPositionView absolute MAP.EndingMusicStateView;
   MusicPath: TMidiDirectoryView absolute MAP.Pad4E8C;
 begin
-  if DATEN.Pair005A[1] = 0 then
+  if DATEN.MusicOptionBytes[1] = 0 then
   begin
     PlaybackPosition.LastPlaybackPosition := 12345;
     THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.FileName := MusicPath.Directory +
       Playlist.TrackFileNames[PlaybackPosition.SelectedTrackIndex];
     THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Open;
     THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Play;
-    DATEN.Pair005A[1] := 1;
+    DATEN.MusicOptionBytes[1] := 1;
   end;
 end;
 
 { ADDRESS: ENGLISH 0x00023df6 }
 procedure StopMusicPlayback;
 begin
-  if DATEN.Pair005A[1] <> 0 then begin
+  if DATEN.MusicOptionBytes[1] <> 0 then begin
     THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Stop;
     THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Close;
-    DATEN.Pair005A[1] := 0;
+    DATEN.MusicOptionBytes[1] := 0;
   end;
 end;
 

@@ -16,11 +16,11 @@ asm
   INC DI
   LOOP @@Next
 end;
-function BlockCompare(const Buf1, Buf2; Count: Integer): Boolean; assembler;
+function BlockCompare(const LeftBuffer, RightBuffer; Count: Integer): Boolean; assembler;
 asm
   PUSH DS
-  LDS SI, Buf1
-  LES DI, Buf2
+  LDS SI, LeftBuffer
+  LES DI, RightBuffer
   MOV CX, Count
   XOR AX, AX
   CLD

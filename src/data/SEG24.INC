@@ -8,7 +8,7 @@ type
 
 type
   TByteSet = set of 0..255;
-  TOptionWords = packed record W0, W2: Word; end;
+  TOptionWords = packed record EconomyDifficulty, UnresolvedOptionWord: Word; end;
   TControlVMT0 = packed record Size, NegativeSize: Word; Parent: LongInt; end;
   TControlVMT5 = packed record
     Size, NegativeSize: Word; Parent: LongInt;

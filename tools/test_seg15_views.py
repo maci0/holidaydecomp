@@ -104,7 +104,7 @@ class Seg15ViewTest(unittest.TestCase):
         source = (ROOT / "src/main/SEG15.PAS").read_text()
         start = source.index("function GetActorBalance(Actor: Byte): LongInt;", source.index("\nimplementation\n"))
         body = source[start:source.index("\nend;", start)]
-        self.assertIn("DATEN.Pair0070[0]", body)
+        self.assertIn("DATEN.EndingFinanceColorState[0]", body)
         self.assertIn("DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]", body)
         self.assertIn("array[1..8] of LongInt absolute MAP.Pad6F30", body)
         balance = next(decompile.engine().disasm(native.segments[15].at(0x01B5, 4), 0x01B5))

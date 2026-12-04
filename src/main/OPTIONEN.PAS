@@ -439,7 +439,7 @@ begin
       if TrackNumber <> 6 then SEG24.PBitmapToggle(@TrackToggles[5])^.ClearSelection(Pointer(OptionsImagePtr));
       if TrackNumber <> 7 then SEG24.PBitmapToggle(@TrackToggles[6])^.ClearSelection(Pointer(OptionsImagePtr));
     end;
-    if DATEN.Pair005A[1] <> 0 then
+    if DATEN.MusicOptionBytes[1] <> 0 then
     begin
       Music^.Player.Stop;
       Music^.Player.Eject;
@@ -447,7 +447,7 @@ begin
     end;
     Tracks.SelectedTrackIndex := TrackNumber - 1;
     Music^.Player.FileName := PMusicPath(@MAP.Pad4E8C[$7A])^ + TrackData.Names[TrackNumber - 1];
-    if DATEN.Pair005A[1] <> 0 then
+    if DATEN.MusicOptionBytes[1] <> 0 then
     begin
       Music^.Player.Open;
       Music^.Player.Play;
@@ -734,7 +734,7 @@ begin
   HELP.CollapseControlHeight(TControl(@PControlByte(CollapsibleControl.Value)^));
   SCHIRM.PauseMainAnimationTimer;
   InitializeOptionsWindow;
-  MusicEnabledToggle.Selected := DATEN.Pair005A[1];
+  MusicEnabledToggle.Selected := DATEN.MusicOptionBytes[1];
   Track1EnabledToggle.Selected := Tracks.Enabled[0];
   Track2EnabledToggle.Selected := Tracks.Enabled[1];
   Track3EnabledToggle.Selected := Tracks.Enabled[2];

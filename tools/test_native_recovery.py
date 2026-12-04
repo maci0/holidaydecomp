@@ -586,7 +586,7 @@ _LINKED_DATA = {
     0x5518: ('TileRatingMap', 0), 0x5524: ('CoarseMapValues', 0),
     0x1202: ('TerrainSlopeTableOffsets', 0), 0x1226: ('SlopeCornerHeightDeltas', 0),
     0x1228: ('SlopeCornerHeightDeltas', 2), 0x122A: ('SlopeCornerHeightDeltas', 4),
-    0x5500: ('TerrainHeightMap', 0), 0x64BA: ('W64BA', 0), 0x64BC: ('W64BC', 0),
+    0x5500: ('TerrainHeightMap', 0), 0x64BA: ('BlockedTileX', 0), 0x64BC: ('BlockedTileY', 0),
     0x64E2: ('TerrainLowerToZeroCost', 0), 0x64E4: ('TerrainLowerToZeroCost', 2),
     0x64E6: ('TerrainLowerAboveZeroCost', 0), 0x64E8: ('TerrainLowerAboveZeroCost', 2),
     0x64F2: ('TerrainEditKind12RemovalCost', 0), 0x64F4: ('TerrainEditKind12RemovalCost', 2),
@@ -607,7 +607,7 @@ _LINKED_DATA = {
     0x664A: ('NewsWindowLeft', 0), 0x664C: ('NewsWindowTop', 0),
     0x6650: ('NewsWindowBackgroundBitmap', 0), 0x6652: ('NewsWindowBackgroundBitmap', 2),
     0x6658: ('NewsTitleBackgroundBitmap', 0), 0x665A: ('NewsTitleBackgroundBitmap', 2),
-    0x6662: ('B6662', 0), 0x6663: ('B6663', 0),
+    0x6662: ('NewsMonitorCloseRequested', 0), 0x6663: ('NewsMonitorInputReady', 0),
     0x6666: ('NewsButtonStripBitmap', 0), 0x6668: ('NewsButtonStripBitmap', 2),
     0x666C: ('NewsAnimationBitmap', 0), 0x666E: ('NewsAnimationBitmap', 2),
     0x007C: ('MapFacing', 0),
@@ -615,25 +615,25 @@ _LINKED_DATA = {
     0x6456: ('BackgroundFormPtr', 0), 0x6516: ('BuildMenuFormPtr', 0), 0x65D6: ('GameCalendar', 0),
     0x6620: ('CompassFormPtr', 0), 0x653A: ('EventClockStorage', 0), 0x653C: ('EventClockStorage', 2),
     0x6628: ('MonitorFormPtr', 0), 0x662D: ('NewsSpeechOpen', 0), 0x662E: ('NewsCenterOnEvent', 0),
-    0x6630: ('NewsMediaNamesPtr', 0), 0x6638: ('SelectedNewsIndex', 0), 0x6664: ('W6664', 0),
-    0x6676: ('NewsPlaybackStartTickLowWord', 0), 0x6678: ('W6678', 0),
+    0x6630: ('NewsMediaNamesPtr', 0), 0x6638: ('SelectedNewsIndex', 0), 0x6664: ('LatestNewsSlotIndex', 0),
+    0x6676: ('NewsPlaybackStartTickLowWord', 0), 0x6678: ('NewsPlaybackStartTickHighWord', 0),
     0x667C: ('NewsQueueEmptyFlag', 0), 0x667D: ('NewsAutoPlaybackActive', 0),
     0x6056: ('ActiveMapToolMode', 0), 0x7342: ('TileAnchorB', 252),
     0x663A: ('NewsQueuePtr', 0), 0x663E: ('NewsTemplateTablePtrs', 0),
     0x6058: ('SelectedConstructionKindStorage', 0), 0x736A: ('BuildingLongNamesPtr', 0), 0x7362: ('BuildingCategoryNamesPtr', 0),
     0x54E2: ('Pad54DC', 6), 0x54E6: ('GroundNumberTablePtr', 0),
     0x54EA: ('Pad54EA', 0), 0x54EE: ('Pad54EA', 4), 0x54F6: ('Pad54F6', 0),
-    0x5FC0: ('W5FC0', 0), 0x5FC2: ('W5FC2', 0), 0x5FE2: ('MainMapCanvasHandle', 0),
-    0x6076: ('SpriteDescriptorIndex', 0), 0x6080: ('B6080', 0), 0x6081: ('B6081', 0),
+    0x5FC0: ('PalmAtlasDC', 0), 0x5FC2: ('HouseAtlasDC', 0), 0x5FE2: ('MainMapCanvasHandle', 0),
+    0x6076: ('SpriteDescriptorIndex', 0), 0x6080: ('ProjectedCornerHeight', 0), 0x6081: ('ProjectedTileVariant', 0),
     0x6084: ('ElevationPixelOffset', 0), 0x6FEA: ('ActorSpriteMetricsTablePtr', 0),
     0x6FFA: ('ProjectedTileRow', 0), 0x6FFC: ('ProjectedTileColumn', 0),
     **{address: ('Pad7004', address - 0x7004) for address in range(0x7004, 0x7040, 2)},
-    0x00AC: ('Pair00A4', 8), 0x54DE: ('Pad54DC', 2),
+    0x00AC: ('RenderOptionStorage', 8), 0x54DE: ('Pad54DC', 2),
     0x5530: ('ViewportOriginX', 0), 0x5532: ('ViewportOriginY', 0), 0x5534: ('ViewportParityBias', 0),
     0x5FCE: ('GroundAtlasDC', 0), 0x667E: ('SlopeRotationTablePtr', 0), 0x668A: ('RowStepXTablePtr', 0),
     0x668E: ('RowStepYTablePtr', 0), 0x6692: ('ColumnTileXOffsetsPtr', 0), 0x6696: ('RowTileXOffsetsPtr', 0),
     0x669A: ('ColumnTileYOffsetsPtr', 0), 0x669E: ('RowTileYOffsetsPtr', 0),
-    0x0072: ('Pair0070', 2),
+    0x0072: ('EndingFinanceColorState', 2),
     0x5514: ('TileOwnerIdMap', 0), 0x723A: ('OverviewMapFormPtr', 0),
     0x6F04: ('FinanceMenuFormPtr', 0),
     0x7050: ('EventCompensationLowWord', 0), 0x7052: ('EventCompensationHighWord', 0), 0x7054: ('EventCompensationEnabled', 0),
@@ -673,8 +673,8 @@ _LINKED_DATA = {
     0x734E: ('Pad734E', 0),
     0x65E8: ('InfoBoxTablesStorage', 0), 0x65F8: ('InfoBoxTablesStorage', 16),
     0x65F0: ('InfoBoxTablesStorage', 8),
-    0x1358: ('Set1358', 0), 0x1378: ('Set1378', 0),
-    0x1418: ('Set1418', 0), 0x1438: ('Set1438', 0),
+    0x1358: ('TerrainLikeStructureKinds', 0), 0x1378: ('TerrainDisplayStructureKinds', 0),
+    0x1418: ('StockInitializedBuildingKinds', 0), 0x1438: ('ResetAmountBuildingKinds', 0),
     0x1479: ('Data1400', 0x79), 0x1458: ('Data1400', 0x58),
     0x65DA: ('FontGlyphColumns', 0), 0x65DE: ('FontGlyphAdvances', 0),
     0x65E2: ('FontBitmap', 0), 0x65E6: ('FontCanvasHandle', 0),
@@ -692,7 +692,7 @@ _LINKED_DATA = {
     0x6FDA: ('Table', 0), 0x6FDC: ('Table', 2),
     0x6FDE: ('TransitionRowsStorage', 0), 0x6FE0: ('TransitionRowsStorage', 2),
     0x6FE2: ('ActorCoordinateFrameTablePtr', 0), 0x6FE4: ('ActorCoordinateFrameTablePtr', 2), 0x6FEC: ('ActorSpriteMetricsTablePtr', 2),
-    0x6FEE: ('G6FEE', 0), 0x6FF0: ('G6FF0', 0),
+    0x6FEE: ('SpawnedKind2Count', 0), 0x6FF0: ('SpawnedKind3Count', 0),
     0x7000: ('VisibleActorsPtr', 0), 0x7002: ('VisibleActorsPtr', 2),
     0x6600: ('Pad6600', 0), 0x65FC: ('InfoBoxFormPtr', 0), 0x6EE0: ('HighscoreFormPtr', 0),
     0x6EE8: ('SelectedHighScoreCategory', 0), 0x6EE2: ('HighscoreFormPtr', 2),
@@ -704,7 +704,7 @@ _LINKED_DATA = {
        (0x5FE6, 0x5FEA, 0x5FEE, 0x5FF2, 0x5FF6, 0x5FFA, 0x5FFE,
         0x6002, 0x600E, 0x6016, 0x601A, 0x601E, 0x6022, 0x6026)},
     0x6FFE: ('VisibleActorCount', 0),
-    0x6FCC: ('W6FCC', 0), 0x7040: ('W7040', 0), 0x7042: ('W7042', 0),
+    0x6FCC: ('InitialEffectTileTravelCount', 0), 0x7040: ('SpawnOriginLowWord', 0), 0x7042: ('SpawnOriginHighWord', 0),
     0x605A: ('HoveredTileX', 0), 0x605C: ('HoveredTileY', 0),
     0x728E: ('TileAnchorB', 72), 0x7290: ('TileAnchorB', 74),
     0x733A: ('TileAnchorB', 244), 0x733C: ('TileAnchorB', 246),
@@ -2152,7 +2152,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(_game_pool_base(actual), 0x40)
         symbols, data_segment = _linked_symbols()
         for address, size, name in ((0x1202, 36, 'TerrainSlopeTableOffsets'), (0x1226, 152, 'SlopeCornerHeightDeltas'),
-                                    (0x12BE, 2, 'G12BE'), (0x199E, 180, 'NewsCategoryByMessageKind')):
+                                    (0x12BE, 2, 'MapImageHeightSaveWord'), (0x199E, 180, 'NewsCategoryByMessageKind')):
             with self.subTest(view=name):
                 self.assertEqual(symbols[name], (data_segment, address))
                 self.assertEqual(actual[address:address + size], native.at(address, size))
@@ -2291,9 +2291,15 @@ class NativeRecoveryTest(unittest.TestCase):
         native, actual = _image().data_segment(), _rebuilt_data()
         symbols, data_segment = _linked_symbols()
         base = symbols['MapFacing'][1] - 0x7C
-        for address in (0x1358, 0x1378, 0x1418, 0x1438):
-            with self.subTest(address=hex(address)):
-                segment, start = symbols[f'Set{address:04X}']
+        views = {
+            0x1358: 'TerrainLikeStructureKinds',
+            0x1378: 'TerrainDisplayStructureKinds',
+            0x1418: 'StockInitializedBuildingKinds',
+            0x1438: 'ResetAmountBuildingKinds',
+        }
+        for address, name in views.items():
+            with self.subTest(address=hex(address), name=name):
+                segment, start = symbols[name]
                 self.assertEqual(segment, data_segment)
                 self.assertEqual(start, base + address)
                 self.assertEqual(actual[start:start + 32], native.at(address, 32))
@@ -4123,18 +4129,18 @@ class NativeRecoveryTest(unittest.TestCase):
         symbols, data_owner = _linked_symbols()
         bindings = dict(_LINKED_DATA)
         bindings.update({address: (name, 0) for address, name in (
-            (0x6338, 'NewsVolumePointerView'), (0x54FA, 'B54FA'), (0x552E, 'Pad552E'),
-            (0x5536, 'Pad5536'), (0x5FB2, 'W5FB2'), (0x5FB4, 'W5FB4'),
-            (0x5FB6, 'W5FB6'), (0x5FB8, 'W5FB8'), (0x5FBA, 'W5FBA'), (0x5FBC, 'W5FBC'),
-            (0x604C, 'P604C'), (0x6050, 'P6050'), (0x6054, 'HoldMouseHistory'),
-            (0x605E, 'W605E'), (0x6062, 'ProjectedPixelX'), (0x6064, 'ProjectedPixelY'),
-            (0x6066, 'W6066'), (0x6068, 'W6068'), (0x606A, 'W606A'),
-            (0x606C, 'W606C'), (0x606E, 'W606E'), (0x6070, 'W6070'),
-            (0x6072, 'W6072'), (0x6074, 'W6074'), (0x6078, 'Pad6078'),
-            (0x607A, 'W607A'), (0x607C, 'W607C'), (0x607E, 'W607E'),
-            (0x6082, 'Pad6082'), (0x6086, 'W6086'), (0x6088, 'W6088'),
-            (0x608A, 'W608A'), (0x608C, 'Pad608C'), (0x608E, 'W608E'),
-            (0x6090, 'G6090'), (0x6344, 'DragPreviewStartX'), (0x6348, 'DragPreviewEndCoordBits'), (0x634C, 'DragPreviewActiveFlag'))})
+            (0x6338, 'NewsVolumePointerView'), (0x54FA, 'SabotageTargetSelectionFlag'), (0x552E, 'Pad552E'),
+            (0x5536, 'Pad5536'), (0x5FB2, 'UnknownMapSaveWord5FB2'), (0x5FB4, 'UnknownMapSaveWord5FB4'),
+            (0x5FB6, 'UnknownMapSaveWord5FB6'), (0x5FB8, 'UnknownMapSaveWord5FB8'), (0x5FBA, 'UnknownMapSaveWord5FBA'), (0x5FBC, 'UnknownMapSaveWord5FBC'),
+            (0x604C, 'SavedMapPointBits'), (0x6050, 'UnknownMapSaveCell6050'), (0x6054, 'HoldMouseHistory'),
+            (0x605E, 'UnknownMapSaveWord605E'), (0x6062, 'ProjectedPixelX'), (0x6064, 'ProjectedPixelY'),
+            (0x6066, 'UnknownMapSaveWord6066'), (0x6068, 'UnknownMapSaveWord6068'), (0x606A, 'UnknownMapSaveWord606A'),
+            (0x606C, 'UnknownMapSaveWord606C'), (0x606E, 'UnknownMapSaveWord606E'), (0x6070, 'UnknownMapSaveWord6070'),
+            (0x6072, 'UnknownMapSaveWord6072'), (0x6074, 'UnknownMapSaveWord6074'), (0x6078, 'Pad6078'),
+            (0x607A, 'UnknownMapSaveWord607A'), (0x607C, 'UnknownMapSaveWord607C'), (0x607E, 'UnknownMapSaveWord607E'),
+            (0x6082, 'Pad6082'), (0x6086, 'RenderedTileImageHeightStorage'), (0x6088, 'RenderedObjectSheet'),
+            (0x608A, 'RenderedTilePaintedStorage'), (0x608C, 'Pad608C'), (0x608E, 'UnknownMapSaveWord608E'),
+            (0x6090, 'UnknownMapSaveSpan6090'), (0x6344, 'DragPreviewStartX'), (0x6348, 'DragPreviewEndCoordBits'), (0x634C, 'DragPreviewActiveFlag'))})
         native_targets = decompile.internal_call_address_targets(native)
         actual_targets = decompile.internal_call_address_targets(rebuilt)
         for name, offset, runtime in (('WriteCoreGameState', 0x032E, 0x0CBE),
@@ -6644,36 +6650,36 @@ class NativeRecoveryTest(unittest.TestCase):
         import gen_tree
         body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('procedure HandleMonitorImageMouseUp('))
         self.assertEqual(re.findall(r'if IsMonitorControlHit\(X, Y, ([0-9]+)\)', body), ['2', '3', '1', '4'])
-        self.assertEqual(body.count('(MAP.B6663 = 0)'), 4)
+        self.assertEqual(body.count('(MAP.NewsMonitorInputReady = 0)'), 4)
         self.assertEqual(body.count('SOUND.PlaySoundEffect($A);'), 5)
         self.assertIn('Integer(MAP.SelectedNewsIndex) > 0', body)
-        self.assertIn('Integer(MAP.SelectedNewsIndex) < Integer(MAP.W6664)', body)
+        self.assertIn('Integer(MAP.SelectedNewsIndex) < Integer(MAP.LatestNewsSlotIndex)', body)
         self.assertIn('Queue^[MAP.SelectedNewsIndex].PreviousViewportX, Queue^[MAP.SelectedNewsIndex].PreviousViewportY', ' '.join(body.split()).replace('] .', '].'))
         self.assertIn('Queue^[MAP.SelectedNewsIndex].EventX, Queue^[MAP.SelectedNewsIndex].EventY', ' '.join(body.split()).replace('] .', '].'))
-        self.assertIn('MAP.B6663 := 1;\n  if MAP.B6662 = 1 then\n    CloseNewsMonitor;\n  if MAP.B6662 = 0 then', body)
+        self.assertIn('MAP.NewsMonitorInputReady := 1;\n  if MAP.NewsMonitorCloseRequested = 1 then\n    CloseNewsMonitor;\n  if MAP.NewsMonitorCloseRequested = 0 then', body)
 
     def test_house_button_press_keeps_independent_regions_and_sprite_columns(self) -> None:
         import gen_tree
         body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('procedure HandleMonitorImageMouseDown('))
         self.assertEqual(re.findall(r'if IsMonitorControlHit\(X, Y, ([0-9]+)\)', body), ['2', '3', '1', '4'])
-        self.assertEqual(body.count('(MAP.B6663 = 1)'), 4)
+        self.assertEqual(body.count('(MAP.NewsMonitorInputReady = 1)'), 4)
         self.assertEqual(body.count('WinProcs.BitBlt('), 3)
         self.assertEqual(body.count('SOUND.PlaySoundEffect(8);'), 4)
         for column in ('$24', '$48', '$6C'):
             self.assertIn(f'MarkerHandle, {column}, 0, $00CC0020', body)
         self.assertNotIn('else if', body)
-        self.assertTrue(body.endswith('  MAP.B6663 := 0;\nend;'))
+        self.assertTrue(body.endswith('  MAP.NewsMonitorInputReady := 0;\nend;'))
 
     def test_house_title_release_keeps_close_gate_and_latch(self) -> None:
         import gen_tree
         body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('procedure HandleMonitorTitleMouseUp('))
-        self.assertIn('IsMonitorControlHit(X, Y, 5) and (MAP.B6663 = 0) and (Region = 5)', body)
+        self.assertIn('IsMonitorControlHit(X, Y, 5) and (MAP.NewsMonitorInputReady = 0) and (Region = 5)', body)
         self.assertIn('if Region = 6 then\n    TV.ClientHeight := $14F;', body)
         self.assertIn('Bounds.Right - Bounds.Left,', body)
         self.assertIn('TLabelText9 = string[30];', body)
         self.assertIn('PLabelText9(MAP.NewsTitleTextPtr)^', body)
-        self.assertIn('if MAP.B6662 = 0 then\n    DrawNewsEntry(MAP.SelectedNewsIndex);', body)
-        self.assertTrue(body.endswith('  MAP.B6663 := 1;\nend;'))
+        self.assertIn('if MAP.NewsMonitorCloseRequested = 0 then\n    DrawNewsEntry(MAP.SelectedNewsIndex);', body)
+        self.assertTrue(body.endswith('  MAP.NewsMonitorInputReady := 1;\nend;'))
 
     def test_house_queue_renderer_keeps_bitmap_lifetime_and_text_calls(self) -> None:
         import gen_tree
@@ -6810,8 +6816,8 @@ class NativeRecoveryTest(unittest.TestCase):
         bindings[0x13F8] = ('PadData1200_018A', 0x6E)
         bindings.update({0x65E8: ('InfoBoxTablesStorage', 0), 0x65F8: ('InfoBoxTablesStorage', 16),
                          0x65F0: ('InfoBoxTablesStorage', 8), 0x134C: ('ClassSlotIndices', 0)})
-        bindings.update({0x65: ('D0054', 0x11), 0x86: ('D0086', 0),
-                         0x87: ('D0086', 1), 0x88: ('D0086', 2),
+        bindings.update({0x65: ('GameOptionSaveBytes', 0x11), 0x86: ('TerrainEventFlags', 0),
+                         0x87: ('TerrainEventFlags', 1), 0x88: ('TerrainEventFlags', 2),
                          0x6540: ('Pad653E', 2), 0x6542: ('Pad653E', 4)})
         bindings.update({0x7C: ('MapFacing', 0), 0x1A8E: ('FourColumnFrameRotationBytes', 0), 0x1A9E: ('SixColumnFrameRotationBytes', 0)})
         bindings.update({0x6344: ('DragPreviewStartX', 0), 0x6346: ('DragPreviewStartY', 0),
@@ -7516,15 +7522,15 @@ class NativeRecoveryTest(unittest.TestCase):
         import gen_tree
         body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('procedure HandleMonitorTitleMouseDown('))
         self.assertIn('if MAP.NewsVideoPlaying = 1 then', body)
-        self.assertIn('IsMonitorControlHit(X, Y, 5) and (MAP.B6663 = 1)', body)
-        self.assertIn('IsMonitorControlHit(X, Y, 6) and (MAP.B6663 = 1)', body)
+        self.assertIn('IsMonitorControlHit(X, Y, 5) and (MAP.NewsMonitorInputReady = 1)', body)
+        self.assertIn('IsMonitorControlHit(X, Y, 6) and (MAP.NewsMonitorInputReady = 1)', body)
         self.assertIn('Pictures[1].Canvas.Handle;', body)
         self.assertIn('TV.tvleiimage.Canvas.Handle;', body)
         self.assertIn('WinProcs.GetCursorPos(Cursor);', body)
         self.assertIn('Cursor.X := Cursor.X - TV.Left;', body)
         self.assertIn('Cursor.Y := Cursor.Y - TV.Top;', body)
         self.assertIn('TV.ClientHeight := $10;', body)
-        self.assertTrue(body.endswith('  MAP.B6663 := 0;\nend;'))
+        self.assertTrue(body.endswith('  MAP.NewsMonitorInputReady := 0;\nend;'))
 
     def test_stock_typinfo_source_claims_stay_retired(self) -> None:
         import gen_rebrew_functions

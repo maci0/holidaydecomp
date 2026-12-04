@@ -16,8 +16,8 @@ from rebrew.formats.ne_analysis import NeImage, internal_far_calls
 ROOT = Path(__file__).resolve().parent.parent
 REFERENCE = ROOT / "original/holiday_en.exe"
 CAPTURES = (
-    "MAP.UpgradeDirectoryPath", "DATEN.ScenarioStateFlags", "DATEN.Pair0070", "DATEN.Pair0068",
-    "MAP.FinanceMenuFormPtr", "DATEN.Pair005A", "MAP.TileAnchorB[$FC]",
+    "MAP.UpgradeDirectoryPath", "DATEN.ScenarioStateFlags", "DATEN.EndingFinanceColorState", "DATEN.EndingScoreState",
+    "MAP.FinanceMenuFormPtr", "DATEN.MusicOptionBytes", "MAP.TileAnchorB[$FC]",
     "Forms.Application", "MAP.DummyFormPtr", "MAP.Pad4E8C[$7A]", "MAP.Pad4F9C[$8E]",
 )
 
@@ -183,14 +183,14 @@ class EnglishEndingsTest(unittest.TestCase):
         word(1679, 2, 0x7730, capture["MAP.FinanceMenuFormPtr"])
         for ins in ni:
             if ins.mnemonic == "cmp" and ins.op_str.startswith("byte ptr [0x71]"):
-                word(ins.address, 2, 0x71, capture["DATEN.Pair0070"] + 1)
+                word(ins.address, 2, 0x71, capture["DATEN.EndingFinanceColorState"] + 1)
             if ins.mnemonic == "cmp" and ins.op_str.startswith("byte ptr [0x6f]"):
                 word(ins.address, 2, 0x6F, capture["DATEN.ScenarioStateFlags"] + 1)
             if ins.mnemonic == "mov" and ins.op_str == "al, byte ptr [0x6e]":
                 word(ins.address, 1, 0x6E, capture["DATEN.ScenarioStateFlags"])
             if ins.mnemonic == "push" and ins.op_str in {"word ptr [0x68]", "word ptr [0x6a]"}:
                 address = ins.operands[0].mem.disp
-                word(ins.address, 2, address, capture["DATEN.Pair0068"] + address - 0x68)
+                word(ins.address, 2, address, capture["DATEN.EndingScoreState"] + address - 0x68)
         for site, address in [(26, 0x26A), *((i, 0x292) for i in (1484, 1581, 1661, 1764, 1844, 1940))]:
             word(site, 1, address, address + delta)
         word(397, 3, 0x276, 0x276 + delta)
@@ -233,9 +233,9 @@ class EnglishEndingsTest(unittest.TestCase):
             "ShowGameOutcomeMovie", 0x128D, 1121, 406, "\nbegin\n R.Image1.Show;")
         self.assertEqual(ai[0].op_str, "0x100, 0")
         c, sdk, excluded = self.bindings(), self.sdk(), set()
-        bindings = {0x5B: c["DATEN.Pair005A"] + 1, 0x7B6E: c["MAP.TileAnchorB[$FC]"],
+        bindings = {0x5B: c["DATEN.MusicOptionBytes"] + 1, 0x7B6E: c["MAP.TileAnchorB[$FC]"],
                     0x7CF6: c["Forms.Application"], 0x6848: c["MAP.DummyFormPtr"],
-                    0x71: c["DATEN.Pair0070"] + 1, 0x6F: c["DATEN.ScenarioStateFlags"] + 1,
+                    0x71: c["DATEN.EndingFinanceColorState"] + 1, 0x6F: c["DATEN.ScenarioStateFlags"] + 1,
                     0x6E: c["DATEN.ScenarioStateFlags"], 0x5098: c["MAP.Pad4E8C[$7A]"],
                     0x51BC: c["MAP.Pad4F9C[$8E]"]}
         named = {(5, 0x24A0): "PauseMainAnimationTimer", (3, 0x3DF6): "StopMusicPlayback",

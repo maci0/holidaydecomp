@@ -61,6 +61,19 @@ Building does not require the original EXEs. Running the game still requires
 its external media and data files; they are not included here. Gameplay has not
 been independently validated.
 
+## Assemble the German game directory
+
+With an extracted German asset bundle and the vendor runtime, assemble a new
+game directory on the build host.
+
+```sh
+uv run --frozen --no-sync python tools/install_game.py output/holiday \
+  --manifest output/german-assets/manifest.json
+```
+
+See [installation instructions](docs/install.md) for asset extraction and
+runtime inputs.
+
 ## Build the English EXE
 
 Run `./build.sh english` after the same setup to build the English edition from
@@ -69,6 +82,18 @@ with SHA-256
 `cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9`.
 The build uses the English form model and enables the `ENGLISH` conditional.
 See [binary variants](docs/game-binaries.md) for the edition differences.
+
+## Extract game assets
+
+Use your own game CD image or installation. ISO input requires `bsdtar`.
+
+```sh
+python tools/extract_assets.py "/path/to/Holiday Island.iso"
+```
+
+The extractor copies native assets into ignored `output/assets` and records
+their hashes in a manifest. See [asset extraction](docs/assets.md) for folder
+input, companions, and bundling the reviewed WAVEMIX runtime.
 
 ## Source and development
 

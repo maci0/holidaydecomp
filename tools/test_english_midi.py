@@ -123,7 +123,7 @@ class EnglishMidiTest(unittest.TestCase):
             byte_count += size
         self.assertEqual((byte_count, edge_count, ordinal_count), (788, 25, 2))
         for name, expected in (("MidiVolumeBits", 0x6554), ("EndingMusicStateView", 0x7716),
-                               ("BackgroundFormPtr", 0x667A), ("Pair005A", 0x5A),
+                               ("BackgroundFormPtr", 0x667A), ("MusicOptionBytes", 0x5A),
                                ("Pad4E8C", 0x501E), ("Data3000", 0x3190)):
             self.assertEqual([(seg, at) for seg, at, symbol in publics if symbol == name], [(35, expected)], name)
         native_data, actual_data = native.data_segment(), raw.data_segment()

@@ -17,6 +17,8 @@ Each topic has one owner. Link to it instead of copying its rules, measurements 
 
 ## Workflow
 
+- [Game asset extraction](assets.md) covers CD and folder inputs, manifests, and optional companions.
+
 | Topic | Canonical page |
 | --- | --- |
 | Open the repository as a linked notebook | [Obsidian vault](obsidian.md) |

@@ -36,7 +36,7 @@ const
     $08, $00, $BA, $00, $55, $00, $CC, $00, $08, $00, $BA, $00, $55, $00, $CC, $00, $6A, $00,
     $BA, $00, $B7, $00, $CC, $00, $6A, $00, $BA, $00, $B7, $00, $CC, $00, $00, $00, $00, $00,
     $B8, $00, $54, $00, $00, $00, $00, $00, $0F, $00, $0F, $00, $10, $00, $00, $00, $B8, $00);
-  Tbl199E_L0000: array[0..41] of Byte = (
+  EndMenuBoundsContinuationBytes: array[0..41] of Byte = (
     $0F, $00, $08, $00, $18, $00, $B0, $00, $32, $00, $0A, $00, $3D, $00, $58, $00, $4C, $00,
     $0A, $00, $3D, $00, $57, $00, $4B, $00, $62, $00, $3D, $00, $B0, $00, $4C, $00, $62, $00,
     $3D, $00, $AF, $00, $4B, $00);
@@ -50,4 +50,4 @@ var
   BytesFileListDownButtonVMT: array[0..35] of Byte absolute FileListDownButtonVMTAnchor;
   FileNameInputVMT: SEG24.TControlVMT5 absolute FileNameInputVMTAnchor;
   BytesFileNameInputVMT: array[0..27] of Byte absolute FileNameInputVMTAnchor;
-  Tbl199E: array[0..169] of Byte absolute Tbl199E_L0000;
+  EndMenuBoundsContinuation: array[0..169] of Byte absolute EndMenuBoundsContinuationBytes;

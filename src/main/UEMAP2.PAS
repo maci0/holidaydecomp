@@ -331,7 +331,7 @@ end;
 { ADDRESS: MAIN 0x0017045f }
 function GetOwnershipReliefAtlasX;
 begin
-  if (TerrainBaseKindMap^[CellX, CellY] = 1) and (StructureTileKindMap^[CellX, CellY] in Set1358) then
+  if (TerrainBaseKindMap^[CellX, CellY] = 1) and (StructureTileKindMap^[CellX, CellY] in TerrainLikeStructureKinds) then
     GetOwnershipReliefAtlasX := $32
   else
     GetOwnershipReliefAtlasX := $30;
@@ -340,14 +340,14 @@ end;
 { ADDRESS: MAIN 0x001704b1 }
 function GetOwnershipReliefAtlasY;
 var
-  OwnerPaletteIndices: array[-3..8] of Byte absolute Pair0070;
+  OwnerPaletteIndices: array[-3..8] of Byte absolute EndingFinanceColorState;
 begin
   if ((TerrainBaseKindMap^[CellX, CellY] >= $0A) and (TerrainBaseKindMap^[CellX, CellY] <= $3A)) or
      ((TerrainBaseKindMap^[CellX, CellY] >= $5F) and (TerrainBaseKindMap^[CellX, CellY] <= $64)) then
     GetOwnershipReliefAtlasY := $18
   else if (TerrainBaseKindMap^[CellX, CellY] > $3A) and (TerrainBaseKindMap^[CellX, CellY] <= $5E) then
     GetOwnershipReliefAtlasY := $1A
-  else if not (StructureTileKindMap^[CellX, CellY] in Set1358) then
+  else if not (StructureTileKindMap^[CellX, CellY] in TerrainLikeStructureKinds) then
     GetOwnershipReliefAtlasY := (OwnerPaletteIndices[TileOwnerIdMap^[CellX, CellY]] - 1) * 2
   else
     if TerrainBaseKindMap^[CellX, CellY] = 1 then
@@ -359,7 +359,7 @@ end;
 { ADDRESS: MAIN 0x001705f8 }
 function GetOwnershipSlopeAtlasX;
 begin
-  if StructureTileKindMap^[CellX, CellY] in Set1358 then
+  if StructureTileKindMap^[CellX, CellY] in TerrainLikeStructureKinds then
   begin
     if TerrainBaseKindMap^[CellX, CellY] = 1 then
       GetOwnershipSlopeAtlasX := $36
@@ -375,14 +375,14 @@ end;
 { ADDRESS: MAIN 0x00170684 }
 function GetOwnershipSlopeAtlasY;
 var
-  OwnerPaletteIndices: array[-3..8] of Byte absolute Pair0070;
+  OwnerPaletteIndices: array[-3..8] of Byte absolute EndingFinanceColorState;
 begin
   if ((TerrainBaseKindMap^[CellX, CellY] >= $0A) and (TerrainBaseKindMap^[CellX, CellY] <= $3A)) or
      ((TerrainBaseKindMap^[CellX, CellY] >= $5F) and (TerrainBaseKindMap^[CellX, CellY] <= $64)) then
     GetOwnershipSlopeAtlasY := $18
   else if (TerrainBaseKindMap^[CellX, CellY] > $3A) and (TerrainBaseKindMap^[CellX, CellY] <= $5E) then
     GetOwnershipSlopeAtlasY := $1A
-  else if not (StructureTileKindMap^[CellX, CellY] in Set1358) then
+  else if not (StructureTileKindMap^[CellX, CellY] in TerrainLikeStructureKinds) then
     GetOwnershipSlopeAtlasY := (OwnerPaletteIndices[TileOwnerIdMap^[CellX, CellY]] - 1) * 2
   else
     GetOwnershipSlopeAtlasY := TerrainSlopeKindMap^[CellX, CellY] * 2;
@@ -434,9 +434,9 @@ end;
 { ADDRESS: MAIN 0x0017098c }
 function GetStructureReliefAtlasX;
 begin
-  if not (StructureTileKindMap^[CellX, CellY] in Set1378) then
+  if not (StructureTileKindMap^[CellX, CellY] in TerrainDisplayStructureKinds) then
     GetStructureReliefAtlasX := $38
-  else if (TerrainBaseKindMap^[CellX, CellY] = 1) and (StructureTileKindMap^[CellX, CellY] in Set1358) then
+  else if (TerrainBaseKindMap^[CellX, CellY] = 1) and (StructureTileKindMap^[CellX, CellY] in TerrainLikeStructureKinds) then
     GetStructureReliefAtlasX := $32
   else
     GetStructureReliefAtlasX := $30;
@@ -456,7 +456,7 @@ begin
     GetStructureReliefAtlasY := $1A;
     Exit;
   end;
-  if not (StructureTileKindMap^[CellX, CellY] in Set1358) then
+  if not (StructureTileKindMap^[CellX, CellY] in TerrainLikeStructureKinds) then
   GetStructureReliefAtlasY := (POverviewBuildingClassTable(BuildingAttributesPtr)^[StructureTileKindMap^[CellX,
     CellY]].StructureClass shl 1) + 2
   else if TerrainBaseKindMap^[CellX, CellY] = 1 then
@@ -468,9 +468,9 @@ end;
 { ADDRESS: MAIN 0x00170b57 }
 function GetStructureSlopeAtlasX;
 begin
-  if not (StructureTileKindMap^[CellX, CellY] in Set1378) then
+  if not (StructureTileKindMap^[CellX, CellY] in TerrainDisplayStructureKinds) then
     GetStructureSlopeAtlasX := $38
-  else if StructureTileKindMap^[CellX, CellY] in Set1358 then
+  else if StructureTileKindMap^[CellX, CellY] in TerrainLikeStructureKinds then
   begin
     if TerrainBaseKindMap^[CellX, CellY] = 1 then
       GetStructureSlopeAtlasX := $36
@@ -497,7 +497,7 @@ begin
     GetStructureSlopeAtlasY := $1A;
     Exit;
   end;
-  if not (StructureTileKindMap^[CellX, CellY] in Set1358) then
+  if not (StructureTileKindMap^[CellX, CellY] in TerrainLikeStructureKinds) then
   GetStructureSlopeAtlasY := (POverviewBuildingClassTable(BuildingAttributesPtr)^[StructureTileKindMap^[CellX,
     CellY]].StructureClass shl 1) + 2
   else
@@ -525,7 +525,7 @@ end;
 { ADDRESS: MAIN 0x00170d63 }
 function GetTileRatingAtlasY;
 begin
-  if StructureTileKindMap^[CellX, CellY] in Set1378 then
+  if StructureTileKindMap^[CellX, CellY] in TerrainDisplayStructureKinds then
     GetTileRatingAtlasY := $24
   else
     GetTileRatingAtlasY := $20 - (Integer(TileRatingMap^[CellX, CellY]) shl 5) div 100;
@@ -545,7 +545,7 @@ begin
     GetStructureClassesAtlasY := $1E;
     Exit;
   end;
-  if not (StructureTileKindMap^[CellX, CellY] in Set1378) then
+  if not (StructureTileKindMap^[CellX, CellY] in TerrainDisplayStructureKinds) then
   begin
     if POverviewBuildingClassTable(BuildingAttributesPtr)^[StructureTileKindMap^[CellX, CellY]].StructureClass = 6 then
       GetStructureClassesAtlasY := $20
@@ -834,12 +834,14 @@ begin
       case Window.LayerIndex of
         0: DrawOverviewOwnershipRelief(LeftPixel, TopPixel, RightPixel, BottomPixel, @Window);
         1: DrawOverviewStructureRelief(LeftPixel, TopPixel, RightPixel, BottomPixel, @Window);
-        2: if ExpandLayerBounds <> 0 then DrawOverviewCoarseValues(LeftPixel - G64BF, TopPixel - G64BF, G64BF
-    + RightPixel, G64BF + BottomPixel, @Window)
+        2: if ExpandLayerBounds <> 0 then DrawOverviewCoarseValues(LeftPixel - CoarseMapEffectExtent, TopPixel -
+          CoarseMapEffectExtent, CoarseMapEffectExtent
+    + RightPixel, CoarseMapEffectExtent + BottomPixel, @Window)
            else DrawOverviewCoarseValues(LeftPixel, TopPixel, RightPixel, BottomPixel, @Window);
-        3: if ExpandLayerBounds <> 0 then DrawOverviewStructureClasses(LeftPixel - Byte(G64C0), TopPixel -
-    Byte(G64C0), Byte(G64C0) + RightPixel,
-  Byte(G64C0) + BottomPixel, @Window)
+        3: if ExpandLayerBounds <> 0 then DrawOverviewStructureClasses(LeftPixel - Byte(StructureOverviewPadding), TopPixel
+          -
+    Byte(StructureOverviewPadding), Byte(StructureOverviewPadding) + RightPixel,
+  Byte(StructureOverviewPadding) + BottomPixel, @Window)
            else DrawOverviewStructureClasses(LeftPixel, TopPixel, RightPixel, BottomPixel, @Window);
         4: DrawOverviewTileRatings(LeftPixel, TopPixel, RightPixel, BottomPixel, @Window);
         5: DrawOverviewTerrainRelief(LeftPixel, TopPixel, RightPixel, BottomPixel, @Window);
@@ -850,12 +852,14 @@ begin
       case Window.LayerIndex of
         0: DrawOverviewOwnershipSlopes(LeftPixel, TopPixel, RightPixel, BottomPixel, @Window);
         1: DrawOverviewStructureSlopes(LeftPixel, TopPixel, RightPixel, BottomPixel, @Window);
-        2: if ExpandLayerBounds <> 0 then DrawOverviewCoarseValues(LeftPixel - G64BF, TopPixel - G64BF, G64BF
-    + RightPixel, G64BF + BottomPixel, @Window)
+        2: if ExpandLayerBounds <> 0 then DrawOverviewCoarseValues(LeftPixel - CoarseMapEffectExtent, TopPixel -
+          CoarseMapEffectExtent, CoarseMapEffectExtent
+    + RightPixel, CoarseMapEffectExtent + BottomPixel, @Window)
            else DrawOverviewCoarseValues(LeftPixel, TopPixel, RightPixel, BottomPixel, @Window);
-        3: if ExpandLayerBounds <> 0 then DrawOverviewStructureClasses(LeftPixel - Byte(G64C0), TopPixel -
-    Byte(G64C0), Byte(G64C0) + RightPixel,
-  Byte(G64C0) + BottomPixel, @Window)
+        3: if ExpandLayerBounds <> 0 then DrawOverviewStructureClasses(LeftPixel - Byte(StructureOverviewPadding), TopPixel
+          -
+    Byte(StructureOverviewPadding), Byte(StructureOverviewPadding) + RightPixel,
+  Byte(StructureOverviewPadding) + BottomPixel, @Window)
            else DrawOverviewStructureClasses(LeftPixel, TopPixel, RightPixel, BottomPixel, @Window);
         4: DrawOverviewTileRatings(LeftPixel, TopPixel, RightPixel, BottomPixel, @Window);
         5: DrawOverviewTerrainSlopes(LeftPixel, TopPixel, RightPixel, BottomPixel, @Window);

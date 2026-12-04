@@ -33,7 +33,7 @@ class BaumenuChoicesTest(unittest.TestCase):
                                           "implementation\nuses MAP,DataVal;\nprocedure Inspect(var A,B,C,D,E);begin end;\n"
                                           + body + "\n" + remove + "\nend.\n")
         data = flat_data_source()
-        constant = re.search(r"^  Pair00A4:.*?\);", data, re.M | re.S)[0]
+        constant = re.search(r"^  RenderOptionStorage:.*?\);", data, re.M | re.S)[0]
         (work / "DATAVAL.PAS").write_text("unit DataVal;interface\nconst\n" + constant + "\nimplementation\nend.\n")
         maps = (ROOT / "src/main/MAP.PAS").read_text()
         globals_ = [next(line for line in maps.splitlines() if line.startswith("  " + name + ":"))
@@ -41,7 +41,7 @@ class BaumenuChoicesTest(unittest.TestCase):
         (work / "MAP.PAS").write_text("unit MAP;interface\nvar\n" + "\n".join(globals_) + "\nimplementation\nend.\n")
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU,MAP,DataVal;begin\n"
-                           "Inspect(DataVal.Pair00A4,DataVal.Pair00A4[$46],MAP.BuildingAttributesPtr,MAP.Sel10Board,DataVal.Pair00A4[93]);\n"
+                           "Inspect(DataVal.RenderOptionStorage,DataVal.RenderOptionStorage[$46],MAP.BuildingAttributesPtr,\n  MAP.Sel10Board,DataVal.RenderOptionStorage[93]);\n"
                            "AddBuildMenuChoice(1,ProbeObj);RemoveBuildMenuChoice(1,ProbeObj);end.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=TIMEOUT, extra_args=("-$S-",))
         image, original = decompile.Image(result.exe_path), decompile.Image(ORIGINAL)

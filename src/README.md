@@ -52,17 +52,17 @@ including SDK declarations and standalone probes.
 
 | Category | Combined | German define pass | English define pass |
 | --- | ---: | ---: | ---: |
-| Address or positional placeholders | 542 | 529 | 524 |
-| Unknown or layout names | 1,256 | 1,085 | 1,083 |
-| Conventional loop or coordinate names | 1,141 | 1,135 | 1,127 |
-| Descriptive candidates | 17,761 | 17,281 | 17,111 |
-| Total | 20,700 | 20,030 | 19,845 |
+| Address or positional placeholders | 193 | 191 | 186 |
+| Unknown or layout names | 1,281 | 1,101 | 1,108 |
+| Conventional loop or coordinate names | 1,138 | 1,132 | 1,124 |
+| Descriptive candidates | 18,080 | 17,598 | 17,419 |
+| Total | 20,692 | 20,022 | 19,837 |
 
 The snapshot uses the current spelling rules. Changes to those rules can move
 sites between categories without a Pascal rename. The classifier now recognizes
 more address-encoded type and member names and avoids the `Head1`/`Head2` false
 positives. With these same rules, `v0.17.0` has 2,248 placeholders; this snapshot
-has 542. Rerun the census after edits to obtain current counts.
+has 193. Rerun the census after edits to obtain current counts.
 
 ## Opening the project in Delphi 1
 

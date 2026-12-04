@@ -60,9 +60,9 @@ begin
  else MAP.Pad64BE[0]:=0;
  end;
  ReadLn(F);
- ReadLn(F,MAP.G64BF);
+ ReadLn(F,MAP.CoarseMapEffectExtent);
  ReadLn(F);
- ReadLn(F,PByte2(@MAP.G64C0)^);
+ ReadLn(F,PByte2(@MAP.StructureOverviewPadding)^);
  ReadLn(F);
  ReadLn(F,MAP.FinanceTerms.RepairCostFactor);
  ReadLn(F);
@@ -279,12 +279,12 @@ procedure WriteEconomyAndWindowStates(var StateFile:file);
 type PPointer2=^Pointer;
 begin
  {$I-}
- BlockWrite(StateFile,D133C,1);
+ BlockWrite(StateFile,PlayerRatingPenaltyFlag,1);
  BlockWrite(StateFile,DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex],1);
  BlockWrite(StateFile,DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex],1);
- BlockWrite(StateFile,D1334,8);
- BlockWrite(StateFile,MAP.G64BF,1);
- BlockWrite(StateFile,MAP.G64C0,1);
+ BlockWrite(StateFile,UnresolvedEconomySaveBytes,8);
+ BlockWrite(StateFile,MAP.CoarseMapEffectExtent,1);
+ BlockWrite(StateFile,MAP.StructureOverviewPadding,1);
  BlockWrite(StateFile,MAP.FinanceTerms.RepairCostFactor,4);
  BlockWrite(StateFile,MAP.FinanceTerms.CompanyChargeMultiplier,4);
  BlockWrite(StateFile,MAP.FinanceTerms.AILoanStep,4);
@@ -314,12 +314,12 @@ procedure ReadEconomyAndWindowStates(var StateFile:file);
 type PPointer2=^Pointer;
 begin
  {$I-}
- BlockRead(StateFile,D133C,1);
+ BlockRead(StateFile,PlayerRatingPenaltyFlag,1);
  BlockRead(StateFile,DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex],1);
  BlockRead(StateFile,DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex],1);
- BlockRead(StateFile,D1334,8);
- BlockRead(StateFile,MAP.G64BF,1);
- BlockRead(StateFile,MAP.G64C0,1);
+ BlockRead(StateFile,UnresolvedEconomySaveBytes,8);
+ BlockRead(StateFile,MAP.CoarseMapEffectExtent,1);
+ BlockRead(StateFile,MAP.StructureOverviewPadding,1);
  BlockRead(StateFile,MAP.FinanceTerms.RepairCostFactor,4);
  BlockRead(StateFile,MAP.FinanceTerms.CompanyChargeMultiplier,4);
  BlockRead(StateFile,MAP.FinanceTerms.AILoanStep,4);
@@ -347,8 +347,8 @@ end;
 
 procedure ResetSessionFlags;
 begin
-  D1334[0] := 0;
-  D133C := 0;
+  UnresolvedEconomySaveBytes[0] := 0;
+  PlayerRatingPenaltyFlag := 0;
   MapOrientationSetFlag := 0;
 end;
 
@@ -506,7 +506,7 @@ end;
     3:begin MAP.NewsCenterOnEvent:=0;
 MONITOR.ShowNewsEntry(MAP.SelectedNewsIndex);
 end;
-    4:GELDMENU.OpenFinanceView(0,GELDMENU.PRec300(MAP.FinanceMenuFormPtr)^);
+    4:GELDMENU.OpenFinanceView(0,GELDMENU.PFinanceInteractionView(MAP.FinanceMenuFormPtr)^);
     5:UEMAP2.ActivateOverviewWindow(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
     6:MAP.ActiveMapToolMode:=6;
     7:MAP.ActiveMapToolMode:=7;

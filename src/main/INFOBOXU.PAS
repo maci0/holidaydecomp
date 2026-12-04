@@ -744,7 +744,7 @@ begin
       View.StructureKind := StructureTileKindMap^[View.X, View.Y];
       View.BaseTerrainKind := TerrainBaseKindMap^[View.X, View.Y];
       View.MaxTerrainCornerHeight := GetMaxCellHeight(View.X, View.Y);
-      if View.StructureKind in Set1378 then
+      if View.StructureKind in TerrainDisplayStructureKinds then
       begin
         if ((View.BaseTerrainKind >= 10) and (View.BaseTerrainKind <= 58)) or
           ((View.BaseTerrainKind >= 95) and (View.BaseTerrainKind <= 100)) then
@@ -1071,14 +1071,15 @@ begin
         with View.ClassifiedNode.Ptr^ do
           if PPGate7(@MAP.TimedEventTableStorage)^^.Pending = 0 then
           begin
-            if GFX.PRecE16(BuildingPricesPtr)^[View.Kind].A <= 10 then
+            if GFX.PBuildingPriceTable(BuildingPricesPtr)^[View.Kind].BasePrice <= 10 then
 
 {$IFDEF ENGLISH}
 TIMEEVNT.ArmTimedEvent
 {$ELSE}
 DATEN.ArmTimedEvent
 {$ENDIF}
-(9, 1, 0, GFX.PRecE16(BuildingPricesPtr)^[View.Kind].C * 2, 0, Y, X)
+(9, 1, 0, GFX.PBuildingPriceTable(BuildingPricesPtr)
+                ^[View.Kind].InitialRecordedPrice * 2, 0, Y, X)
             else
 
 {$IFDEF ENGLISH}
@@ -1086,7 +1087,7 @@ TIMEEVNT.ArmTimedEvent
 {$ELSE}
 DATEN.ArmTimedEvent
 {$ENDIF}
-(9, 1, 0, GFX.PRecE16(BuildingPricesPtr)^[View.Kind].A div 4, 0, Y, X);
+(9, 1, 0, GFX.PBuildingPriceTable(BuildingPricesPtr)^[View.Kind].BasePrice div 4, 0, Y, X);
             RedrawInfoBox(State);
           end;
       end;

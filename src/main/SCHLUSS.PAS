@@ -278,7 +278,7 @@ PEndingTextPath(@MAP.AuktionTxt)^
 +'Schluss.txt');Reset(TextFile);
  ReadLn(TextFile,TextLine);Window.SummaryLabels[1].Text:=TextLine;
  ReadLn(TextFile,TextLine);Window.SummaryLabels[2].Text:=TextLine;
- if (DATEN.Pair0070[1]<>0) and (DATEN.ScenarioStateFlags[1]=0) then
+ if (DATEN.EndingFinanceColorState[1]<>0) and (DATEN.ScenarioStateFlags[1]=0) then
  begin ReadLn(TextFile,TextLine);Window.SummaryLabels[3].Text:=TextLine;ReadLn(TextFile);end
  else begin ReadLn(TextFile);ReadLn(TextFile,TextLine);Window.SummaryLabels[3].Text:=TextLine;end;
  if DATEN.ScenarioStateFlags[1]<>0 then
@@ -292,7 +292,7 @@ PEndingTextPath(@MAP.AuktionTxt)^
  else
  begin
   ReadLn(TextFile);
-  if DATEN.Pair0070[1]=0 then SkipEndingTextLines(@TextFile,
+  if DATEN.EndingFinanceColorState[1]=0 then SkipEndingTextLines(@TextFile,
 {$IFDEF ENGLISH}
 14
 {$ELSE}
@@ -418,7 +418,7 @@ PEndingTextPath(@MAP.AuktionTxt)^
 
 {$ENDIF}
 
-  if DATEN.Pair0070[1]<>0 then SkipEndingTextLines(@TextFile,
+  if DATEN.EndingFinanceColorState[1]<>0 then SkipEndingTextLines(@TextFile,
 {$IFDEF ENGLISH}
 14
 {$ELSE}
@@ -432,7 +432,7 @@ PEndingTextPath(@MAP.AuktionTxt)^
  ReadLn(TextFile,TextLine);Window.SummaryLabels[6].Text:=TextLine+' '+IntToStr(GELDMENU.SumRecentFinanceHistory(1,
   GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^));
  ReadLn(TextFile,TextLine);Window.SummaryLabels[6].Text:=Window.SummaryLabels[6].Text+' '+TextLine;
- ReadLn(TextFile,TextLine);Window.SummaryLabels[7].Text:=TextLine+' '+IntToStr(PLongInt(@DATEN.Pair0068)^);
+ ReadLn(TextFile,TextLine);Window.SummaryLabels[7].Text:=TextLine+' '+IntToStr(PLongInt(@DATEN.EndingScoreState)^);
  ReadLn(TextFile,TextLine);Window.SummaryLabels[7].Text:=Window.SummaryLabels[7].Text+' '+TextLine;
  ReadLn(TextFile,TextLine);Window.SummaryLabels[8].Text:=TextLine;
  ReadLn(TextFile,TextLine);Window.SummaryButtons[1].Text:=TextLine;
@@ -555,7 +555,7 @@ begin
  R.Image1.Show;
  R.FilmPlaying:=0;R.MovieExitMode:=0;
  SCHIRM.PauseMainAnimationTimer;
- R.MusicWasEnabled:=DATEN.Pair005A[1];
+ R.MusicWasEnabled:=DATEN.MusicOptionBytes[1];
 
 {$IFDEF ENGLISH}
 MIDIPLAY.StopMusicPlayback
@@ -571,7 +571,7 @@ BAUMENU.StopMusicPlayback
  Application.ProcessMessages;
  TForm(MAP.DummyFormPtr).SetFocus;
  TControl(MAP.DummyFormPtr).Enabled:=True;
- if (DATEN.Pair0070[1]<>0) and (DATEN.ScenarioStateFlags[1]=0) then
+ if (DATEN.EndingFinanceColorState[1]<>0) and (DATEN.ScenarioStateFlags[1]=0) then
  begin
   R.MusikPlayer.FileName:=PPath144(@MAP.Pad4E8C[$7A])^+'gewonn.mid';
   case ShortInt(DATEN.ScenarioStateFlags[0]) of
@@ -641,7 +641,7 @@ begin
  TControl(@R).Left:=(Integer(MAP.DisplayWidth)-TControl(@R).Width) div 2;
  R.Bitmaps[SummaryBitmapSlot].LoadFromFile(MAP.BitmapDirectory + 'schluss.bmp');
  R.Bild.Canvas.Draw(0,0,R.Bitmaps[SummaryBitmapSlot]);
- if (DATEN.Pair0070[1]<>0) and (DATEN.ScenarioStateFlags[1]=0) then
+ if (DATEN.EndingFinanceColorState[1]<>0) and (DATEN.ScenarioStateFlags[1]=0) then
   R.SummaryButtons[1].Dispatch.Enable(R.Bild);
  R.SummaryButtons[2].Dispatch.Enable(R.Bild);
  R.SummaryButtons[3].Dispatch.Enable(R.Bild);
@@ -654,7 +654,7 @@ begin
  R.SummaryLabels[5].Dispatch.Enable(R.Bild);
  R.SummaryLabels[6].Dispatch.Enable(R.Bild);
  R.SummaryLabels[7].Dispatch.Enable(R.Bild);
- if DATEN.Pair0068[4]<>0 then
+ if DATEN.EndingScoreState[4]<>0 then
   R.SummaryLabels[8].Dispatch.Enable(R.Bild);
  R.Bild.Show;
  R.Bild.Enabled:=True;
@@ -859,10 +859,10 @@ begin
     CellY := TileY;
     F7 := $7F;
     Kind := StructureKind;
-    BuildingPrice := GFX.PRecE16(MAP.BuildingPricesPtr)^[Kind].C;
+    BuildingPrice := GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].InitialRecordedPrice;
     F16 := $50;
     F2B := 0;
-    F1 := GFX.PTileRec6(MAP.BuildingAttributesPtr)^[Kind].Pad0[8];
+    F1 := GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Pad0[8];
     F10 := 0;
     FC := 0;
     F2 := Flags.Values[GFX.FindEligibleRegionTileDistance(CellX, CellY,
@@ -911,12 +911,12 @@ begin
       GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Height + CellY - 1)];
     F7 := $7F;
     Next := Head;
-    F1 := GFX.PTileRec6(MAP.BuildingAttributesPtr)^[Kind].Pad0[8];
+    F1 := GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Pad0[8];
     FC := 0;
     F10 := 0;
     F14 := 0;
     F15 := 0;
-    BuildingPrice := GFX.PRecE16(MAP.BuildingPricesPtr)^[Kind].C;
+    BuildingPrice := GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].InitialRecordedPrice;
     F1A := 0;
   end;
   Head := Node;
@@ -951,7 +951,7 @@ begin
   begin
     CellX := TileX;
     CellY := TileY;
-    if DATEN.Pair0070[0] <> 0 then
+    if DATEN.EndingFinanceColorState[0] <> 0 then
       TicksRemaining := 1
     else
       TicksRemaining := PTiles(MAP.BuildingAttributesPtr)^[StructureKind].InitialCountdown;

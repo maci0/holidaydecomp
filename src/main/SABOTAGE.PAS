@@ -263,7 +263,7 @@ SOUND.PlaySoundEffect
 {$ENDIF}
 (10);
  MAP.ActiveMapToolMode := 21;
- MAP.B54FA := 1;
+ MAP.SabotageTargetSelectionFlag := 1;
  if PointInSabotageControl(X,Y,SabotageApplyRegion) then TSabowin(WindowState.Form).Hide;
 end else if WindowState.PressedControlIndex = SabotageTitleRegion then
   TSabowin(WindowState.Form).ClientHeight := Tables.SabotageControlBounds[0].Bottom;
@@ -413,7 +413,7 @@ F:Text;
 I:ShortInt;
 Temp:string;
 K:Integer;
-TargetSelectionFlags:array[0..0] of Byte absolute MAP.B54FA;
+TargetSelectionFlags:array[0..0] of Byte absolute MAP.SabotageTargetSelectionFlag;
 begin
 GetMem(R.SabotageHeadingText,$100);
 GetMem(R.SabotageCancelButtonText,$100);
@@ -495,7 +495,7 @@ WAVEFX.PlaySoundEffect
 SOUND.PlaySoundEffect
 {$ENDIF}
 (10);
-   MAP.ActiveMapToolMode := 21; MAP.B54FA := 1; TSabowin(C.Form).Hide;
+   MAP.ActiveMapToolMode := 21; MAP.SabotageTargetSelectionFlag := 1; TSabowin(C.Form).Hide;
   end;
  end;
 end else if (Shift = [ssAlt]) and (Key = $73) then begin
@@ -543,7 +543,7 @@ if Flag = 0 then begin
 
 SOUND.PlaySoundEffect
 (31);
-end else if Flag = 1 then GFX.ShowTileStatusMessage(MAP.W64BC,MAP.W64BA)
+end else if Flag = 1 then GFX.ShowTileStatusMessage(MAP.BlockedTileY,MAP.BlockedTileX)
 else GFX.ShowStatusMessage(Flag);
 end;
 {$F+}
@@ -571,7 +571,7 @@ if Flag = 0 then begin
 
 SOUND.PlaySoundEffect
 (31);
-end else if Flag = 1 then GFX.ShowTileStatusMessage(MAP.W64BC,MAP.W64BA)
+end else if Flag = 1 then GFX.ShowTileStatusMessage(MAP.BlockedTileY,MAP.BlockedTileX)
 else GFX.ShowStatusMessage(Flag);
 end;
 {$F+}
@@ -601,7 +601,7 @@ if PlacementResult = 0 then begin
 SOUND.PlaySoundEffect
 (31);
  SEG15.PlaceConstruction(LongInt(P),SelectedConstructionKind,Actor,11,Cost);
-end else if PlacementResult = 1 then GFX.ShowTileStatusMessage(MAP.W64BC,MAP.W64BA)
+end else if PlacementResult = 1 then GFX.ShowTileStatusMessage(MAP.BlockedTileY,MAP.BlockedTileX)
 else GFX.ShowStatusMessage(PlacementResult);
 end;
 {$F+}

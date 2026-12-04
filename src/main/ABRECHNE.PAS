@@ -79,9 +79,9 @@ function SumActorKind109Value(ActorIndex: Byte): LongInt;
 type
   PKind109ValueNode = ^TKind109ValueNode;
   TKind109ValueNode = packed record
-    Kind, B1, B2: Byte;
+    Kind, UnusedByteAfterKind, UnusedByteBeforeTileX: Byte;
     TileX, TileY: Integer;
-    B7: Byte;
+    UnusedByteBeforeLink: Byte;
     Next: PKind109ValueNode;
     SummedValue: LongInt;
     Value10: Integer;
@@ -112,9 +112,9 @@ function SumActorKind0Value(Actor: Byte): LongInt;
 type
   PActorValueNode = ^TActorValueNode;
   TActorValueNode = packed record
-    Kind, B1, B2: Byte;
+    Kind, UnusedByteAfterKind, UnusedByteBeforeTileX: Byte;
     TileX, TileY: Integer;
-    B7: Byte;
+    UnusedByteBeforeLink: Byte;
     Next: PActorValueNode;
     Value0C: LongInt;
     Count: Integer;
@@ -142,9 +142,9 @@ function SumActorClassZeroCountsAboveFee320(ActorIndex: Byte): LongInt;
 type
   PClassZeroCountNode = ^TClassZeroCountNode;
   TClassZeroCountNode = packed record
-    K, B1, B2: Byte;
+    UnusedKindByte, UnusedByteAfterKind, UnusedByteBeforeTileX: Byte;
     TileX, TileY: Integer;
-    B7: Byte;
+    UnusedByteBeforeLink: Byte;
     Next: PClassZeroCountNode;
     Value0C: LongInt;
     Count: Integer;
@@ -235,9 +235,9 @@ function HasNineScenario11Objects(Actor: Byte): Boolean;
 type
   PScenario11ObjectNode = ^TScenario11ObjectNode;
   TScenario11ObjectNode = packed record
-    Kind, B1, B2: Byte;
+    Kind, UnusedByteAfterKind, UnusedByteBeforeTileX: Byte;
     X, Y: Integer;
-    B7: Byte;
+    UnusedByteBeforeLink: Byte;
     Next: PScenario11ObjectNode;
     Pad0C: array[$C..$14] of Byte;
     Value15: Byte;
@@ -266,9 +266,9 @@ function AllRegionsMeetScenario13Threshold: Boolean;
 type
   PValueNode = ^TValueNode;
   TValueNode = packed record
-    Kind, B1, B2: Byte;
+    Kind, UnusedByteAfterKind, UnusedByteBeforeTileX: Byte;
     X, Y: Integer;
-    B7: Byte;
+    UnusedByteBeforeLink: Byte;
     Next: PValueNode;
     Pad0C: array[$C..$F] of Byte;
     Value10: Integer;
@@ -415,30 +415,30 @@ type
   PPointer1=^Pointer;
   TTitle1=string[7];PTitle1=^TTitle1;
 begin
-  if DATEN.Pair0070[1]=0 then
+  if DATEN.EndingFinanceColorState[1]=0 then
     if HasPlayerWonScenario then
     begin
-      DATEN.Pair0070[1]:=1;
-      if (DATEN.ScenarioStateFlags[1]=0) and (DATEN.Pair0070[0]=0) then
+      DATEN.EndingFinanceColorState[1]:=1;
+      if (DATEN.ScenarioStateFlags[1]=0) and (DATEN.EndingFinanceColorState[0]=0) then
       begin
-        PLong1(@DATEN.Pair0068[0])^:=DATEN.ComputePlayerRatingScore(1);
+        PLong1(@DATEN.EndingScoreState[0])^:=DATEN.ComputePlayerRatingScore(1);
         HIGHSCOR.RecordCurrentHighScore(PTitle1(@DATEN.Data0A00[2])^,DateToStr(Date),
           GFX.FormatScaledInteger(ComputeActorNetWorth(1)),
-          PLong1(@DATEN.Pair0068[0])^,@MAP.HighscoreFormPtr^);
-        DATEN.Pair0068[4]:=1;
+          PLong1(@DATEN.EndingScoreState[0])^,@MAP.HighscoreFormPtr^);
+        DATEN.EndingScoreState[4]:=1;
       end
       else
       begin
-        DATEN.Pair0068[4]:=0;
-        PLong1(@DATEN.Pair0068[0])^:=0;
+        DATEN.EndingScoreState[4]:=0;
+        PLong1(@DATEN.EndingScoreState[0])^:=0;
       end;
       SCHLUSS.ShowGameOutcomeMovie(SCHLUSS.PEndingWindowView(PPointer1(@MAP.EndingMusicStateView[4])^)^);
     end
     else if HasPlayerLostScenario then
     begin
-      DATEN.Pair0070[1]:=0;
-      PLong1(@DATEN.Pair0068[0])^:=0;
-      DATEN.Pair0068[4]:=0;
+      DATEN.EndingFinanceColorState[1]:=0;
+      PLong1(@DATEN.EndingScoreState[0])^:=0;
+      DATEN.EndingScoreState[4]:=0;
       SCHLUSS.ShowGameOutcomeMovie(SCHLUSS.PEndingWindowView(PPointer1(@MAP.EndingMusicStateView[4])^)^);
     end;
 end;
@@ -467,7 +467,7 @@ end;
 { ADDRESS: MAIN 0x0001062c }
 function ComputeSelectedPropertyValueCharge: LongInt;
 begin
-  if DATEN.Pair0070[2] <> 0 then
+  if DATEN.EndingFinanceColorState[2] <> 0 then
     ComputeSelectedPropertyValueCharge := ComputeActorPropertyValue(1) div 120
   else
     ComputeSelectedPropertyValueCharge := 0;
@@ -679,17 +679,17 @@ function ComputeActorPropertyValue(ActorIndex: Byte): LongInt;
 type
   PLinkedBuildingValueNode = ^TLinkedBuildingValueNode;
   TLinkedBuildingValueNode = packed record
-    K, B1, B2: Byte;
+    Kind, PositiveDivisorMultiplier, UnusedByteBeforeTileX: Byte;
     TileX, TileY: Integer;
-    B7: Byte;
+    FallbackMultiplier: Byte;
     Next: PLinkedBuildingValueNode;
   end;
   PLinkedTilePriceNode = ^TLinkedTilePriceNode;
   TLinkedTilePriceNode = packed record
-    B0: Byte;
+    UnusedPrefixByte: Byte;
     TileX, TileY: Integer;
     Pad5: array[0..1] of Byte;
-    Kind, B8: Byte;
+    Kind, UnusedByteBeforeLink: Byte;
     Next: PLinkedTilePriceNode;
   end;
   TBuildingBasePriceView = packed record
@@ -823,36 +823,37 @@ end;
 { ADDRESS: MAIN 0x00010f37 }
 procedure UpdateRegionCompositeScores(RegionState:Pointer);
 type
-  TStructure1=packed record
+  TRegionScoredChildView=packed record
     Kind:Byte;
     Pad1:array[1..$13]of Byte;
     Group:Byte;
     Pad15:array[$15..$19]of Byte;
     Units:Byte;
   end;
-  PStructure1=^TStructure1;
-  PLink1=^TLink1;
-  TLink1=packed record
-    Data:PStructure1;
-    Next:PLink1;
+  PRegionScoredChildView=^TRegionScoredChildView;
+  PRegionScoredChildLink=^TRegionScoredChildLink;
+  TRegionScoredChildLink=packed record
+    Data:PRegionScoredChildView;
+    Next:PRegionScoredChildLink;
   end;
-  TState1=packed record
+  TRegionCompositeScoreView=packed record
     Pad0:array[0..2]of Byte;
-    Percent3,Percent4:Byte;
-    Percents5:array[0..9]of Byte;
-    PercentF:Byte;
-    Percents10:array[0..9]of Byte;
+    TileCountBalancePercent,CompositePercent:Byte;
+    BandCompositePercents:array[0..9]of Byte;
+    WeightedMeanPercent:Byte;
+    BandScoreInputs:array[0..9]of Byte;
     Pad1A:array[$1A..$21]of Byte;
     Amount22:LongInt;
     Amounts26:array[0..9]of LongInt;
     Rows:array[0..2]of TAccountingBandRow;
-    D2,D6,DA,DE,E2,E6,EA:LongInt;
+    Weight27InputTotal,Weight26InputTotal,Weight28InputTotal,UnusedInputTotal,Weight29InputTotal,
+      Weight30InputTotal,Weight31InputTotal:LongInt;
     PadEE:array[$EE..$351]of Byte;
-    Count352,First354,Second356:Word;
+    LandTileCount,Kind12AndFootprintCount,SecondaryRegionCount:Word;
     Pad358:array[$358..$35B]of Byte;
-    List:PLink1;
+    List:PRegionScoredChildLink;
   end;
-  PState1=^TState1;
+  PRegionCompositeScoreView=^TRegionCompositeScoreView;
   TKind1=packed record
     Pad0:array[0..5]of Byte;
     Weight:Integer;
@@ -868,18 +869,18 @@ var
   J:ShortInt;
   Numerator,Denominator:TAccountingBandRow;
   I:Integer;
-  Cursor:PLink1 absolute RegionScoreLinkCursorOffset;
+  Cursor:PRegionScoredChildLink absolute RegionScoreLinkCursorOffset;
 begin
   if RegionState<>nil then
-    with PState1(RegionState)^ do
+    with PRegionCompositeScoreView(RegionState)^ do
     begin
-      if Count352>0 then
+      if LandTileCount>0 then
       begin
-        Temp:=LongInt(First354)-LongInt(Second356);
-        Temp:=50+(Temp*50) div Count352;
-        Percent3:=MaxInt32(MinInt32(Temp,100),0);
+        Temp:=LongInt(Kind12AndFootprintCount)-LongInt(SecondaryRegionCount);
+        Temp:=50+(Temp*50) div LandTileCount;
+        TileCountBalancePercent:=MaxInt32(MinInt32(Temp,100),0);
       end
-      else Percent3:=50;
+      else TileCountBalancePercent:=50;
       Numerator.Total:=0;
       Denominator.Total:=0;
       for I:=0 to 9 do
@@ -903,26 +904,27 @@ begin
           end;
         Cursor:=Cursor^.Next;
       end;
-      if Denominator.Total>0 then PercentF:=Numerator.Total div Denominator.Total
-      else PercentF:=50;
+      if Denominator.Total>0 then WeightedMeanPercent:=Numerator.Total div Denominator.Total
+      else WeightedMeanPercent:=50;
       for I:=0 to 9 do
-        if Denominator.Bands[I]>0 then PercentF:=Numerator.Bands[I] div Denominator.Bands[I]
-        else PercentF:=50;
+        if Denominator.Bands[I]>0 then WeightedMeanPercent:=Numerator.Bands[I] div Denominator.Bands[I]
+        else WeightedMeanPercent:=50;
       if Amount22>0 then
-        Percent4:=ApplyWeightedScoreFactor(
+        CompositePercent:=ApplyWeightedScoreFactor(
 ApplyWeightedScoreFactor(
 ApplyWeightedScoreFactor(
 ApplyWeightedScoreFactor(
 ApplyWeightedScoreFactor(
 ApplyWeightedScoreFactor(
-ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(50,Percent3,24),NormalizeScorePercent(PercentF,25),25),
- NormalizeScorePercent((D6*50) div Amount22,26),26),
- NormalizeScorePercent((D2*50) div Amount22,27),27),
- NormalizeScorePercent((DA*50) div Amount22,28),28),
- NormalizeScorePercent((E2*50) div Amount22,29),29),
- NormalizeScorePercent((E6*50) div Amount22,30),30),
- NormalizeScorePercent((EA*50) div Amount22,31),31)
-      else Percent4:=Percent3;
+ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(50,TileCountBalancePercent,24),NormalizeScorePercent(
+  WeightedMeanPercent,25),25),
+ NormalizeScorePercent((Weight26InputTotal*50) div Amount22,26),26),
+ NormalizeScorePercent((Weight27InputTotal*50) div Amount22,27),27),
+ NormalizeScorePercent((Weight28InputTotal*50) div Amount22,28),28),
+ NormalizeScorePercent((Weight29InputTotal*50) div Amount22,29),29),
+ NormalizeScorePercent((Weight30InputTotal*50) div Amount22,30),30),
+ NormalizeScorePercent((Weight31InputTotal*50) div Amount22,31),31)
+      else CompositePercent:=TileCountBalancePercent;
       if Amount22>0 then
       begin
         for J:=0 to 2 do
@@ -932,17 +934,17 @@ ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(50,Percent3,24),NormalizeScore
         end;
         for I:=0 to 9 do
           if Amounts26[I]>0 then
-            Percents5[I]:=ApplyWeightedScoreFactor(
+            BandCompositePercents[I]:=ApplyWeightedScoreFactor(
 ApplyWeightedScoreFactor(
 ApplyWeightedScoreFactor(
-ApplyWeightedScoreFactor(50,NormalizeScorePercent(Percents10[I],32),32),
+ApplyWeightedScoreFactor(50,NormalizeScorePercent(BandScoreInputs[I],32),32),
  NormalizeScorePercent((Rows[0].Bands[I]*50) div Amounts26[I],33),33),
  NormalizeScorePercent((Rows[1].Bands[I]*50) div Amounts26[I],34),34),
  NormalizeScorePercent((Rows[2].Bands[I]*50) div Amounts26[I],35),35)
-          else Percents5[I]:=50;
+          else BandCompositePercents[I]:=50;
       end
       else
-        for I:=0 to 9 do Percents5[I]:=50;
+        for I:=0 to 9 do BandCompositePercents[I]:=50;
     end;
 end;
 
@@ -952,30 +954,30 @@ end;
 { ADDRESS: MAIN 0x000115dd }
 procedure AdjustOriginActorsNearClearRegionTile(ActorKind: Word);
 type
-  TState1 = packed record
+  TOriginActorAllocationView = packed record
     Pad0: array[0..2]of Byte;
     case Byte of
-      0: (X3, Y5: Integer; Pad7: array[$7..$14]of Byte; B15: Byte);
-      1: (Coord: LongInt);
+      0: (OriginTileX, OriginTileY: Integer; Pad7: array[$7..$14]of Byte; ActorThresholdInput: Byte);
+      1: (PackedOrigin: LongInt);
   end;
-  PState1 = ^TState1;
+  POriginActorAllocationView = ^TOriginActorAllocationView;
 var
-  X, Y, Level: Integer;
-  Root: PState1 absolute SecondChildAccountingCursorOffset;
+  X, Y, ActiveActorCount: Integer;
+  Root: POriginActorAllocationView absolute SecondChildAccountingCursorOffset;
 begin
   with Root^ do
   begin
-  Level := PrimaryActorTileStateMap^[X3, Y5];
-  if Level = $FF then
-    Level := 0;
-  if (Integer(B15) - 1) div 20 >= Level then
+  ActiveActorCount := PrimaryActorTileStateMap^[OriginTileX, OriginTileY];
+  if ActiveActorCount = $FF then
+    ActiveActorCount := 0;
+  if (Integer(ActorThresholdInput) - 1) div 20 >= ActiveActorCount then
   begin
-    if FindClearRegionTileDistance(10, X3, Y5, X3 + 1, Y5 + 1, @Y, @X) <> $FFFF then
-      if ANIM.TrySpawnOriginLinkedActor(Coord, X, Y, ActorKind) then
-        PrimaryActorTileStateMap^[X3, Y5] := Level + 1;
+    if FindClearRegionTileDistance(10, OriginTileX, OriginTileY, OriginTileX + 1, OriginTileY + 1, @Y, @X) <> $FFFF then
+      if ANIM.TrySpawnOriginLinkedActor(PackedOrigin, X, Y, ActorKind) then
+        PrimaryActorTileStateMap^[OriginTileX, OriginTileY] := ActiveActorCount + 1;
   end
-  else if ((Integer(B15) - 1) div 20 < Level - 1) and (Level <> 0) then
-    RemoveFirstOriginLinkedActor(Y5, X3);
+  else if ((Integer(ActorThresholdInput) - 1) div 20 < ActiveActorCount - 1) and (ActiveActorCount <> 0) then
+    RemoveFirstOriginLinkedActor(OriginTileY, OriginTileX);
   end;
 end;
 {$F+}
@@ -984,30 +986,30 @@ end;
 { ADDRESS: MAIN 0x000116be }
 procedure AdjustOriginActorsNearClearType2Tile(ActorKind: Word);
 type
-  TState1 = packed record
+  TOriginActorAllocationView = packed record
     Pad0: array[0..2]of Byte;
     case Byte of
-      0: (X3, Y5: Integer; Pad7: array[$7..$14]of Byte; B15: Byte);
-      1: (Coord: LongInt);
+      0: (OriginTileX, OriginTileY: Integer; Pad7: array[$7..$14]of Byte; ActorThresholdInput: Byte);
+      1: (PackedOrigin: LongInt);
   end;
-  PState1 = ^TState1;
+  POriginActorAllocationView = ^TOriginActorAllocationView;
 var
-  X, Y, Level: Integer;
-  Root: PState1 absolute SecondChildAccountingCursorOffset;
+  X, Y, ActiveActorCount: Integer;
+  Root: POriginActorAllocationView absolute SecondChildAccountingCursorOffset;
 begin
   with Root^ do
   begin
-  Level := PrimaryActorTileStateMap^[X3, Y5];
-  if Level = $FF then
-    Level := 0;
-  if (Integer(B15) - 1) div 20 >= Level then
+  ActiveActorCount := PrimaryActorTileStateMap^[OriginTileX, OriginTileY];
+  if ActiveActorCount = $FF then
+    ActiveActorCount := 0;
+  if (Integer(ActorThresholdInput) - 1) div 20 >= ActiveActorCount then
   begin
-    if FindClearType2TileDistance(10, X3, Y5, X3 + 1, Y5 + 1, @Y, @X) <> $FFFF then
-      if ANIM.TrySpawnOriginLinkedActor(Coord, X, Y, ActorKind) then
-        PrimaryActorTileStateMap^[X3, Y5] := Level + 1;
+    if FindClearType2TileDistance(10, OriginTileX, OriginTileY, OriginTileX + 1, OriginTileY + 1, @Y, @X) <> $FFFF then
+      if ANIM.TrySpawnOriginLinkedActor(PackedOrigin, X, Y, ActorKind) then
+        PrimaryActorTileStateMap^[OriginTileX, OriginTileY] := ActiveActorCount + 1;
   end
-  else if ((Integer(B15) - 1) div 20 < Level - 1) and (Level <> 0) then
-    RemoveFirstOriginLinkedActor(Y5, X3);
+  else if ((Integer(ActorThresholdInput) - 1) div 20 < ActiveActorCount - 1) and (ActiveActorCount <> 0) then
+    RemoveFirstOriginLinkedActor(OriginTileY, OriginTileX);
   end;
 end;
 {$F+}
@@ -1268,10 +1270,10 @@ type
     case Boolean of False:(Full:TAccountingBoard);True:(FirstBandRow:TAccountingBandRow);
   end;
   TRegionAccountingState=packed record
-    S00:Byte;Pad1:array[0..1]of Byte;S03,S04:Byte;
-    S05:array[0..9]of Byte;S0F:Byte;S10:array[0..9]of Byte;
+    UnusedLeadingByte:Byte;Pad1:array[0..1]of Byte;TileCountBalancePercent,CompositePercent:Byte;
+    BandCompositePercents:array[0..9]of Byte;WeightedMeanPercent:Byte;BandScoreInputs:array[0..9]of Byte;
     RequestedTotal,AllowedTotal:LongInt;Boards:array[0..3]of TAccountingBoardView;
-    LandTileCount,Kind12AndFootprintCount,S356:Word;
+    LandTileCount,Kind12AndFootprintCount,SecondaryRegionCount:Word;
     FirstChildReferences:PRefA1;SecondChildReferences:PRefB1;Next:PRegionAccountingState;
   end;
   TNodeA1=packed record
@@ -1310,7 +1312,7 @@ type
   TGlobalAccountingView = packed record
     Prefix: array[0..$CD] of Byte;
     SecondBoard: TAccountingBoardView;
-    V19A: Byte;
+    UnresolvedScoreInputByte: Byte;
   end;
   PGlobalAccountingView=^TGlobalAccountingView;
   TCoeff1=packed record V0,V4,V8,VC:LongInt;end;
@@ -1440,11 +1442,13 @@ begin
               G.FirstWeightedScore:=ApplyWeightedScoreFactor(
       ApplyWeightedScoreFactor(
       ApplyWeightedScoreFactor(
-      ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(50,LongInt(S04),3),LongInt(S05[QuantizeBaseValueBand(Fee)]),4),
+      ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(50,LongInt(CompositePercent),3),LongInt(
+        BandCompositePercents[QuantizeBaseValueBand(Fee)]),4),
        NormalizeScorePercent(LongInt(PPlayerStats1(ActorStatusPtr)^.Rates[TileOwnerIdMap^[TileX,TileY]]),5),5),
        NormalizeScorePercent(LongInt(PPlayerStats1(ActorStatusPtr)^.Counts[TileOwnerIdMap^[TileX,TileY]]),6),6),
-       NormalizeScorePercent(LongInt(PGlobalAccountingView(GlobalAccountingSlot.State)^.V19A),7),7);
-              G.SecondWeightedScore:=ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(LongInt(Byte(DATEN.G004C)),
+       NormalizeScorePercent(LongInt(PGlobalAccountingView(GlobalAccountingSlot.State)^.UnresolvedScoreInputByte),7),7);
+              G.SecondWeightedScore:=ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(LongInt(Byte(
+    DATEN.AccountingScoreInput)),
     G.FirstWeightedScore,9),
                 LongInt(N16),8);
               N0C:=MinInt32(PKinds1(BuildingAttributesPtr)^[Kind].V6,
@@ -1748,7 +1752,7 @@ begin
         Boards[0].Full.CategoryRows[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Bands[ValueBand])),14),14),
        NormalizeScorePercent(LongInt(PPlayerStats1(ActorStatusPtr)^.Rates[TileOwnerIdMap^[TileX,TileY]]),15),15),
        NormalizeScorePercent(LongInt(PPlayerStats1(ActorStatusPtr)^.Counts[TileOwnerIdMap^[TileX,TileY]]),16),16),
-       NormalizeScorePercent(LongInt(PGlobalAccountingView(GlobalAccountingSlot.State)^.V19A),17),17)
+       NormalizeScorePercent(LongInt(PGlobalAccountingView(GlobalAccountingSlot.State)^.UnresolvedScoreInputByte),17),17)
               else G.FirstWeightedScore:=ApplyWeightedScoreFactor(
       ApplyWeightedScoreFactor(
       ApplyWeightedScoreFactor(
@@ -1756,8 +1760,9 @@ begin
         Boards[0].Full.CategoryValues[ShortInt(DATEN.GetTileStatisticsCategory(Kind))])),18),18),
        NormalizeScorePercent(LongInt(PPlayerStats1(ActorStatusPtr)^.Rates[TileOwnerIdMap^[TileX,TileY]]),19),19),
        NormalizeScorePercent(LongInt(PPlayerStats1(ActorStatusPtr)^.Counts[TileOwnerIdMap^[TileX,TileY]]),20),20),
-       NormalizeScorePercent(LongInt(PGlobalAccountingView(GlobalAccountingSlot.State)^.V19A),21),21);
-              G.SecondWeightedScore:=ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(LongInt(Byte(DATEN.G004C)),
+       NormalizeScorePercent(LongInt(PGlobalAccountingView(GlobalAccountingSlot.State)^.UnresolvedScoreInputByte),21),21);
+              G.SecondWeightedScore:=ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(LongInt(Byte(
+    DATEN.AccountingScoreInput)),
                 LongInt(ValueRatioScore),22),G.FirstWeightedScore,23);
               N10:=MinInt32(PKinds1(BuildingAttributesPtr)^[Kind].V6,
                 (PKinds1(BuildingAttributesPtr)^[Kind].V6*G.SecondWeightedScore+50) div 100);
@@ -2067,7 +2072,7 @@ DATEN.ArmTimedEvent
             ViewportOriginX);
           PPlayerStats1(ActorStatusPtr)^.Issued[G.I]:=1;
         end;
-      if (DATEN.ScenarioStateFlags[1]=0) and (DATEN.Pair0070[0]=0) then
+      if (DATEN.ScenarioStateFlags[1]=0) and (DATEN.EndingFinanceColorState[0]=0) then
       begin
         G.Temp:=ComputeActorNetWorth(1);
         if G.Temp>100000 then
@@ -2149,7 +2154,7 @@ end;
 procedure RunAnnualAccountingRollover;
 type
   TAccount1=packed record
-    Data:GELDMENU.TRec300;
+    Data:GELDMENU.TFinanceInteractionView;
   end;
   PAccount1=^TAccount1;
   PExpiry1=^TExpiry1;
@@ -2332,7 +2337,7 @@ var
   Bounds: TAccountingBoundStorageView absolute AccountingSaveTailAndBoundStorage;
 {$I-}
 begin
-  BlockRead(StateFile, DATEN.Pair004C[0], 1);
+  BlockRead(StateFile, DATEN.AccountingScoreBytes[0], 1);
   BlockRead(StateFile, Stream.DayMark, 2);
   BlockRead(StateFile, Stream.Tick, 4);
   BlockRead(StateFile, Stream.BaseLower, 4);
@@ -2371,7 +2376,7 @@ var
   Bounds: TAccountingBoundStorageView absolute AccountingSaveTailAndBoundStorage;
 {$I-}
 begin
-  BlockWrite(StateFile, DATEN.Pair004C[0], 1);
+  BlockWrite(StateFile, DATEN.AccountingScoreBytes[0], 1);
   BlockWrite(StateFile, Stream.DayMark, 2);
   BlockWrite(StateFile, Stream.Tick, 4);
   BlockWrite(StateFile, Stream.BaseLower, 4);

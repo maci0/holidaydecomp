@@ -27,7 +27,7 @@ class BaumenuMusicTest(unittest.TestCase):
         work.mkdir(parents=True, exist_ok=True)
         data = flat_data_source()
         pieces = [re.search(r"^  " + name + r":.*?\);", data, re.M | re.S)[0]
-                  for name in ("Pair005A", "Data3000", "Data3200_L0000")]
+                  for name in ("MusicOptionBytes", "Data3000", "Data3200_L0000")]
         # Only the raw prefix holds the tail of the seven music filenames.
         pieces[-1] = pieces[-1].replace("Data3200_L0000:", "Data3200:")
         (work / "DATAVAL.PAS").write_text("unit DataVal;interface\nconst\n" + "\n".join(pieces) + "\nimplementation\nend.\n")
@@ -49,7 +49,7 @@ class BaumenuMusicTest(unittest.TestCase):
                                           "procedure Inspect(var A,B,C,D,E,F);begin end;\n" + body + "\nend.\n")
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU,DataVal,MAP;begin\n"
-                           "Inspect(DataVal.Data3000,DataVal.Data3200,DataVal.Pair005A,MAP.EndingMusicStateView,MAP.Pad4E8C,MAP.BackgroundFormPtr);\n"
+                           "Inspect(DataVal.Data3000,DataVal.Data3200,DataVal.MusicOptionBytes,MAP.EndingMusicStateView,\n  MAP.Pad4E8C,MAP.BackgroundFormPtr);\n"
                            "StartMusicPlayback;UpdateMidiPlayback;end.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=TIMEOUT, extra_args=("-$S-",))
         image, original = decompile.Image(result.exe_path), decompile.Image(ORIGINAL)

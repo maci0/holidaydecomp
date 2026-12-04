@@ -19,36 +19,36 @@ type
   PByte21 = ^TByte21;
   TGuard21 = array[-127..255] of Byte;
   PGuard21 = ^TGuard21;
-  TRec736E = packed record
-    A: LongInt;
+  TBuildingEventPriceView = packed record
+    BasePrice: LongInt;
     Gap4: array[0..3] of Byte;
-    C: LongInt;
+    InitialRecordedPrice: LongInt;
     GapC: array[0..3] of Byte;
   end;
-  TRec736ETab = array[0..255] of TRec736E;
-  PRec736E = ^TRec736ETab;
+  TBuildingEventPriceTable = array[0..255] of TBuildingEventPriceView;
+  PBuildingEventPriceTable = ^TBuildingEventPriceTable;
   TDemolitionCoordinateView = packed record
     case Word of
       0: (Coordinate: TBuildCoordinate);
       1: (PackedCoordinate: Pointer);
   end;
   TBuildStepCounters = packed record
-    P0: array[0..1] of Byte;
+    UnreadPrefix: array[0..1] of Byte;
     SeedAttempts: Byte;
-    P3: Byte;
+    UnreadAfterSeedAttempts: Byte;
     ConstructionAttempts: Byte;
-    P5: array[0..2] of Byte;
+    UnreadBeforeIslandFailures: array[0..2] of Byte;
     IslandSearchFailures: Byte;
-    P9: Byte;
+    UnreadBeforeRoadSearchAttempts: Byte;
     RoadPointSearchAttempts: Byte;
-    P11: Byte;
+    UnreadSuffix: Byte;
   end;
   TActorBuildStepCounters = array[2..257] of TBuildStepCounters;
   PActorBuildStepCounters = ^TActorBuildStepCounters;
   TBuildSearchBudgetView = packed record
-    P0: array[0..9] of Byte;
+    UnreadPrefix: array[0..9] of Byte;
     SearchBudgetFactor: Integer;
-    P12: array[0..3] of Byte;
+    UnreadSuffix: array[0..3] of Byte;
   end;
   TBuildSearchBudgetTable = array[0..255] of TBuildSearchBudgetView;
   PBuildSearchBudgetTable = ^TBuildSearchBudgetTable;
@@ -135,14 +135,14 @@ function ComputeActorAuctionBidLimit(Player: Byte; Budget: LongInt): LongInt;
 type
   PLong21 = ^LongInt;
   PWord21 = ^Word;
-  TForm21 = packed record
+  TAuctionBidTileView = packed record
     Pad: array[0..$203] of Byte;
-    W204, W206: Word;
+    TileX, TileY: Word;
   end;
-  PForm21 = ^TForm21;
+  PAuctionBidTileView = ^TAuctionBidTileView;
 var
   Value: LongInt;
-  Form: PForm21 absolute MAP.TimedEventTableStorage;
+  AuctionTile: PAuctionBidTileView absolute MAP.TimedEventTableStorage;
 
 { ADDRESS: MAIN 0x00150167 }
 function ComputeRandomizedBidBudget: LongInt;
@@ -165,9 +165,9 @@ begin
       Value := 0
     else if PWord21(@MAP.Pad653E[$30])^ = $15 then
     begin
-      if IsValidPackedMapPoint(MAP.PLong22(@Form^.W204)^) then
+      if IsValidPackedMapPoint(MAP.PLong22(@AuctionTile^.TileX)^) then
       begin
-        if TileOwnerIdMap^[Form^.W204, Form^.W206] = Player then
+        if TileOwnerIdMap^[AuctionTile^.TileX, AuctionTile^.TileY] = Player then
           Value := 0
         else
           Value := ComputeRandomizedBidBudget;
@@ -189,8 +189,8 @@ begin
   begin
     Value := GetActorBalance(1);
     if (PWord21(@MAP.Pad653E[$30])^ = $15) and
-      IsValidPackedMapPoint(MAP.PLong22(@Form^.W204)^) and
-      (TileOwnerIdMap^[Form^.W204, Form^.W206] = Player) then
+      IsValidPackedMapPoint(MAP.PLong22(@AuctionTile^.TileX)^) and
+      (TileOwnerIdMap^[AuctionTile^.TileX, AuctionTile^.TileY] = Player) then
       Value := 0;
   end
   else
@@ -215,30 +215,38 @@ end;
 { ADDRESS: MAIN 0x001503a6 }
 function MatchesBuildingChoiceRule(Building: Byte; Kind: ShortInt): Boolean;
 type
-  TRule21 = packed record
-    B0, B1, B2, B3, B4, B5, B6: Byte;
+  TBuildingChoiceRuleView = packed record
+    RequiredFirstAttribute, SecondAttributeOption1, SecondAttributeOption2, AllowedBuilding1, AllowedBuilding2,
+      AllowedBuilding3, AllowedBuilding4: Byte;
   end;
-  TRules21 = array[0..12] of TRule21;
-  PRules21 = ^TRules21;
-  TBuilding21 = packed record
+  TBuildingChoiceRuleTable = array[0..12] of TBuildingChoiceRuleView;
+  PBuildingChoiceRuleTable = ^TBuildingChoiceRuleTable;
+  TBuildingChoiceAttributes = packed record
     Pad0: array[0..7] of Byte;
-    W8, W10: Word;
+    FirstMatchedAttribute, SecondMatchedAttribute: Word;
     Pad12: array[0..7] of Byte;
   end;
-  TBuildings21 = array[0..255] of TBuilding21;
-  PBuildings21 = ^TBuildings21;
+  TBuildingChoiceAttributeTable = array[0..255] of TBuildingChoiceAttributes;
+  PBuildingChoiceAttributeTable = ^TBuildingChoiceAttributeTable;
 begin
   MatchesBuildingChoiceRule :=
-    ((PRules21(AIBuildingRulesTablePtr)^[Kind].B0 = $FF) or
-     (PRules21(AIBuildingRulesTablePtr)^[Kind].B0 = PBuildings21(BuildingAttributesPtr)^[Building].W8)) and
-    ((PRules21(AIBuildingRulesTablePtr)^[Kind].B1 = $FF) or
-     (PRules21(AIBuildingRulesTablePtr)^[Kind].B1 = PBuildings21(BuildingAttributesPtr)^[Building].W10) or
-     (PRules21(AIBuildingRulesTablePtr)^[Kind].B2 = $FF) or
-     (PRules21(AIBuildingRulesTablePtr)^[Kind].B2 = PBuildings21(BuildingAttributesPtr)^[Building].W10)) and
-    ((PRules21(AIBuildingRulesTablePtr)^[Kind].B3 = $FF) or (PRules21(AIBuildingRulesTablePtr)^[Kind].B3 = Building) or
-     (PRules21(AIBuildingRulesTablePtr)^[Kind].B4 = $FF) or (PRules21(AIBuildingRulesTablePtr)^[Kind].B4 = Building) or
-     (PRules21(AIBuildingRulesTablePtr)^[Kind].B5 = $FF) or (PRules21(AIBuildingRulesTablePtr)^[Kind].B5 = Building) or
-     (PRules21(AIBuildingRulesTablePtr)^[Kind].B6 = $FF) or (PRules21(AIBuildingRulesTablePtr)^[Kind].B6 = Building));
+    ((PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[Kind].RequiredFirstAttribute = $FF) or
+     (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[Kind].RequiredFirstAttribute =
+       PBuildingChoiceAttributeTable(BuildingAttributesPtr)^[Building].FirstMatchedAttribute)) and
+    ((PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[Kind].SecondAttributeOption1 = $FF) or
+     (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[Kind].SecondAttributeOption1 =
+       PBuildingChoiceAttributeTable(BuildingAttributesPtr)^[Building].SecondMatchedAttribute) or
+     (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[Kind].SecondAttributeOption2 = $FF) or
+     (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[Kind].SecondAttributeOption2 =
+       PBuildingChoiceAttributeTable(BuildingAttributesPtr)^[Building].SecondMatchedAttribute)) and
+    ((PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[Kind].AllowedBuilding1 = $FF) or (
+      PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[Kind].AllowedBuilding1 = Building) or
+     (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[Kind].AllowedBuilding2 = $FF) or (
+       PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[Kind].AllowedBuilding2 = Building) or
+     (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[Kind].AllowedBuilding3 = $FF) or (
+       PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[Kind].AllowedBuilding3 = Building) or
+     (PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[Kind].AllowedBuilding4 = $FF) or (
+       PBuildingChoiceRuleTable(AIBuildingRulesTablePtr)^[Kind].AllowedBuilding4 = Building));
 end;
 {$F+}
 
@@ -313,7 +321,7 @@ var
 begin
   if not IsValidPackedMapPoint(MAP.PLong22(@X)^) then
     Code := 6
-  else if not (StructureTileKindMap^[X, Y] in DATEN.Set1358) then
+  else if not (StructureTileKindMap^[X, Y] in DATEN.TerrainLikeStructureKinds) then
     Code := 3
   else if TerrainBaseKindMap^[X, Y] = 2 then
     Code := 1
@@ -406,25 +414,26 @@ type
   TCoords21 = array[2..8] of TBuildCoordinate;
   PCoords21 = ^TCoords21;
   PPCoords21 = ^PCoords21;
-  TDecisionRegion21 = packed record
+  TBuildCategoryDecisionRegionView = packed record
     Pad0: array[0..2] of Byte;
-    B3: Byte;
+    TileCountBalancePercent: Byte;
     Pad4: array[0..$1D] of Byte;
-    L22: LongInt;
+    CategoryDecisionLimit: LongInt;
     Pad26: array[0..$27] of Byte;
-    L4E: LongInt;
+    Category8Adjustment: LongInt;
     Pad52: array[0..$27] of Byte;
-    L7A: LongInt;
+    Category6Adjustment: LongInt;
     Pad7E: array[0..$27] of Byte;
-    LA6: LongInt;
+    Category9Adjustment: LongInt;
     PadAA: array[0..$27] of Byte;
-    LD2, LD6, LDA, LDE, LE2, LE6, LEA: LongInt;
+    Category7Adjustment, Category5Adjustment, Category4Adjustment, Category0Adjustment, Category1Adjustment,
+      Category2Adjustment, Category3Adjustment: LongInt;
   end;
-  PDecisionRegion21 = ^TDecisionRegion21;
+  PBuildCategoryDecisionRegionView = ^TBuildCategoryDecisionRegionView;
 var
   Coord: TBuildCoordinate;
   Region: Word;
-  Info: PDecisionRegion21;
+  Info: PBuildCategoryDecisionRegionView;
 { ADDRESS: MAIN 0x00150927 }
   function TrySelectActorBuildCategory(Extra, Limit: LongInt; Choice: ShortInt): Boolean;
   type
@@ -453,20 +462,20 @@ begin
   else
   begin
     ChooseActorBuildCategory := True;
-    Info := PDecisionRegion21(SCHLUSS.FindRegionById(Region));
+    Info := PBuildCategoryDecisionRegionView(SCHLUSS.FindRegionById(Region));
     with Info^ do
     begin
-      if TrySelectActorBuildCategory(LDE, L22, 0) then Exit;
-      if TrySelectActorBuildCategory(LE2 + Random(50), L22 * 3 div 5, 1) then Exit;
-      if TrySelectActorBuildCategory(LE6 + Random(50), L22 * 3 div 5, 2) then Exit;
-      if TrySelectActorBuildCategory(LEA + Random(50), L22 * 3 div 5, 3) then Exit;
-      if TrySelectActorBuildCategory(B3 + Random(20), 51, 4) then Exit;
-      if TrySelectActorBuildCategory(LDA + Random(40), L22 * 3 div 5, 4) then Exit;
-      if TrySelectActorBuildCategory(LD6 + Random(40), L22 * 3 div 5, 5) then Exit;
-      if TrySelectActorBuildCategory(L7A + Random(40), L22 * 3 div 5, 6) then Exit;
-      if TrySelectActorBuildCategory(LD2 + Random(40), L22 * 3 div 5, 7) then Exit;
-      if not TrySelectActorBuildCategory(LA6 + Random(40), L22 * 3 div 5, 9) then
-        if not TrySelectActorBuildCategory(L4E + Random(40), L22 * 3 div 5, 8) then
+      if TrySelectActorBuildCategory(Category0Adjustment, CategoryDecisionLimit, 0) then Exit;
+      if TrySelectActorBuildCategory(Category1Adjustment + Random(50), CategoryDecisionLimit * 3 div 5, 1) then Exit;
+      if TrySelectActorBuildCategory(Category2Adjustment + Random(50), CategoryDecisionLimit * 3 div 5, 2) then Exit;
+      if TrySelectActorBuildCategory(Category3Adjustment + Random(50), CategoryDecisionLimit * 3 div 5, 3) then Exit;
+      if TrySelectActorBuildCategory(TileCountBalancePercent + Random(20), 51, 4) then Exit;
+      if TrySelectActorBuildCategory(Category4Adjustment + Random(40), CategoryDecisionLimit * 3 div 5, 4) then Exit;
+      if TrySelectActorBuildCategory(Category5Adjustment + Random(40), CategoryDecisionLimit * 3 div 5, 5) then Exit;
+      if TrySelectActorBuildCategory(Category6Adjustment + Random(40), CategoryDecisionLimit * 3 div 5, 6) then Exit;
+      if TrySelectActorBuildCategory(Category7Adjustment + Random(40), CategoryDecisionLimit * 3 div 5, 7) then Exit;
+      if not TrySelectActorBuildCategory(Category9Adjustment + Random(40), CategoryDecisionLimit * 3 div 5, 9) then
+        if not TrySelectActorBuildCategory(Category8Adjustment + Random(40), CategoryDecisionLimit * 3 div 5, 8) then
           PByte21(AIChosenCategoryTablePtr)^[Actor] := 10;
     end;
   end;
@@ -609,7 +618,7 @@ begin
     for J := Y to PBuildFootprintTable(Sel10Board)^[Kind].Height + Y - 1 do
       if not IsValidMapPoint(I, J) then
         IsBuildFootprintTerrainClear := False
-      else if not (StructureTileKindMap^[I, J] in Set1358) then
+      else if not (StructureTileKindMap^[I, J] in TerrainLikeStructureKinds) then
         IsBuildFootprintTerrainClear := False
       else if TerrainBaseKindMap^[I, J] >= 10 then
         IsBuildFootprintTerrainClear := False
@@ -647,7 +656,7 @@ begin
     J := Y - 1 - 1;
     while (PBuildFootprintTable(Sel10Board)^[Kind].Height + Y - 1 + 2 >= J) and not Found do
     begin
-      if IsValidMapPoint(I, J) and not (StructureTileKindMap^[I, J] in Set1358) and
+      if IsValidMapPoint(I, J) and not (StructureTileKindMap^[I, J] in TerrainLikeStructureKinds) and
         (TileOwnerIdMap^[I, J] = Actor) and
         ((PRules21(BuildingAttributesPtr)^[StructureTileKindMap^[I, J]].Tag = 0) or
          (PRules21(BuildingAttributesPtr)^[StructureTileKindMap^[I, J]].Tag = 1)) then
@@ -788,7 +797,7 @@ begin
   MaxY := PBuildFootprintTable(Sel10Board)^[Kind].Height + Coord.Y - 1;
   for TileX := Coord.X - 2 to MaxX + 2 do
     for TileY := Coord.Y - 2 to MaxY + 2 do
-      if (StructureTileKindMap^[TileX, TileY] in DATEN.Set1358) and
+      if (StructureTileKindMap^[TileX, TileY] in DATEN.TerrainLikeStructureKinds) and
         (TerrainSlopeKindMap^[TileX, TileY] in TileSets.Occupied) and (GFX.GetMinCellHeight(TileX, TileY) > 0) then
       begin
         GFX.AppendCoordinateQueueEntry(GFX.PCoordinateQueue(@PPFootprintRouteQueueRows(
@@ -840,7 +849,7 @@ function StepActorFootprintLeveling(Actor: Byte): Boolean;
 type
   TActorFootprintLevelingState = packed record
     Pad0: array[0..1] of Byte;
-    W0, W1, LevelingPhases: array[1..8] of Word;
+    WaitTicks, RedevelopmentTicks, LevelingPhases: array[1..8] of Word;
     TargetHeights, SampledTileOwners: array[1..8] of Byte;
   end;
   TCoords21 = array[2..8] of TBuildCoordinate;
@@ -878,7 +887,7 @@ begin
   begin
     FootprintOrigin := PPCoords21(@MAP.AIConstruction.CandidatePoints)^^[Actor];
     Kind := PByte21(AIChosenBuildingTablePtr)^[Actor];
-    LowestHeight := DATEN.Pair00A2[0];
+    LowestHeight := DATEN.LevelingMinHeightSeedBytes[0];
     HighestHeight := 0;
     for TileX := FootprintOrigin.X - 1 to PBuildFootprintTable(Sel10Board)^[Kind].Width + FootprintOrigin.X - 1 do
       for TileY := FootprintOrigin.Y - 1 to PBuildFootprintTable(Sel10Board)^[Kind].Height + FootprintOrigin.Y - 1 do
@@ -1582,11 +1591,12 @@ begin
               BuildingKind := StructureTileKindMap^[BuildingOrigin.X, BuildingOrigin.Y];
               if BuildingKind <> $FF then
               begin
-                if PRec736E(BuildingPricesPtr)^[BuildingKind].A <= 10 then
-                  ArmTimedEvent(9, Actor, 0, PRec736E(BuildingPricesPtr)^[BuildingKind].C * 2, 0, BuildingOrigin.Y,
+                if PBuildingEventPriceTable(BuildingPricesPtr)^[BuildingKind].BasePrice <= 10 then
+                  ArmTimedEvent(9, Actor, 0, PBuildingEventPriceTable(BuildingPricesPtr)
+                    ^[BuildingKind].InitialRecordedPrice * 2, 0, BuildingOrigin.Y,
                     BuildingOrigin.X)
                 else
-                  ArmTimedEvent(9, Actor, 0, PRec736E(BuildingPricesPtr)^[BuildingKind].A div 4, 0,
+                  ArmTimedEvent(9, Actor, 0, PBuildingEventPriceTable(BuildingPricesPtr)^[BuildingKind].BasePrice div 4, 0,
                     BuildingOrigin.Y, BuildingOrigin.X);
               end;
             end
@@ -1641,20 +1651,20 @@ type
   PPlayerCoordinateQueues = ^TPlayerCoordinateQueues;
   PPPlayerCoordinateQueues = ^PPlayerCoordinateQueues;
   PPointer21 = ^Pointer;
-  TSaveFixed21 = packed record
+  TActorBuildSaveView = packed record
     Pad0: array[0..1] of Byte;
-    A, B, C: array[0..15] of Byte;
-    D, E: array[0..7] of Byte;
+    WaitTickBytes, RedevelopmentTickBytes, LevelingPhaseBytes: array[0..15] of Byte;
+    TargetHeightBytes, SampledTileOwnerBytes: array[0..7] of Byte;
   end;
 var
   Actor: Byte;
-  Fixed: TSaveFixed21 absolute MAP.AIWaitTicks;
+  Fixed: TActorBuildSaveView absolute MAP.AIWaitTicks;
 begin
-  BlockWrite(StateFile, Fixed.A, 16);
-  BlockWrite(StateFile, Fixed.B, 16);
-  BlockWrite(StateFile, Fixed.C, 16);
-  BlockWrite(StateFile, Fixed.D, 8);
-  BlockWrite(StateFile, Fixed.E, 8);
+  BlockWrite(StateFile, Fixed.WaitTickBytes, 16);
+  BlockWrite(StateFile, Fixed.RedevelopmentTickBytes, 16);
+  BlockWrite(StateFile, Fixed.LevelingPhaseBytes, 16);
+  BlockWrite(StateFile, Fixed.TargetHeightBytes, 8);
+  BlockWrite(StateFile, Fixed.SampledTileOwnerBytes, 8);
   BlockWrite(StateFile, PPointer21(@MAP.AIConstruction.CandidatePoints)^^, 28);
   BlockWrite(StateFile, PPointer21(@MAP.AIConstruction.SearchSeedPoints)^^, 28);
   BlockWrite(StateFile, PPointer21(@MAP.AIConstruction.RouteStartPoints)^^, 28);
@@ -1690,20 +1700,20 @@ type
   PPlayerCoordinateQueues = ^TPlayerCoordinateQueues;
   PPPlayerCoordinateQueues = ^PPlayerCoordinateQueues;
   PPointer21 = ^Pointer;
-  TSaveFixed21 = packed record
+  TActorBuildSaveView = packed record
     Pad0: array[0..1] of Byte;
-    A, B, C: array[0..15] of Byte;
-    D, E: array[0..7] of Byte;
+    WaitTickBytes, RedevelopmentTickBytes, LevelingPhaseBytes: array[0..15] of Byte;
+    TargetHeightBytes, SampledTileOwnerBytes: array[0..7] of Byte;
   end;
 var
   Actor: Byte;
-  Fixed: TSaveFixed21 absolute MAP.AIWaitTicks;
+  Fixed: TActorBuildSaveView absolute MAP.AIWaitTicks;
 begin
-  BlockRead(StateFile, Fixed.A, 16);
-  BlockRead(StateFile, Fixed.B, 16);
-  BlockRead(StateFile, Fixed.C, 16);
-  BlockRead(StateFile, Fixed.D, 8);
-  BlockRead(StateFile, Fixed.E, 8);
+  BlockRead(StateFile, Fixed.WaitTickBytes, 16);
+  BlockRead(StateFile, Fixed.RedevelopmentTickBytes, 16);
+  BlockRead(StateFile, Fixed.LevelingPhaseBytes, 16);
+  BlockRead(StateFile, Fixed.TargetHeightBytes, 8);
+  BlockRead(StateFile, Fixed.SampledTileOwnerBytes, 8);
   BlockRead(StateFile, PPointer21(@MAP.AIConstruction.CandidatePoints)^^, 28);
   BlockRead(StateFile, PPointer21(@MAP.AIConstruction.SearchSeedPoints)^^, 28);
   BlockRead(StateFile, PPointer21(@MAP.AIConstruction.RouteStartPoints)^^, 28);
@@ -1734,10 +1744,10 @@ end;
 { ADDRESS: MAIN 0x00153558 }
 procedure ResetActorBuildStates;
 type
-  TFixed21 = packed record
+  TActorBuildResetView = packed record
     Pad0: array[0..1] of Byte;
-    W0, W1, W2: array[1..8] of Word;
-    B0, B1: array[1..8] of Byte;
+    WaitTicks, RedevelopmentTicks, LevelingPhases: array[1..8] of Word;
+    TargetHeights, SampledTileOwners: array[1..8] of Byte;
   end;
   TActorWords21 = array[2..8] of Word;
   PActorWords21 = ^TActorWords21;
@@ -1760,15 +1770,15 @@ type
 var
   Actor: Byte;
   I, J: ShortInt;
-  Fixed: TFixed21 absolute MAP.AIWaitTicks;
+  Fixed: TActorBuildResetView absolute MAP.AIWaitTicks;
 begin
   for Actor := 2 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
   begin
-    Fixed.W0[Actor] := 0;
-    Fixed.W1[Actor] := 0;
-    Fixed.W2[Actor] := 0;
-    Fixed.B0[Actor] := 0;
-    Fixed.B1[Actor] := 0;
+    Fixed.WaitTicks[Actor] := 0;
+    Fixed.RedevelopmentTicks[Actor] := 0;
+    Fixed.LevelingPhases[Actor] := 0;
+    Fixed.TargetHeights[Actor] := 0;
+    Fixed.SampledTileOwners[Actor] := 0;
     PPActorCoords21(@MAP.AIConstruction.CandidatePoints)^^[Actor].X := Random(200) + 25;
     PPActorCoords21(@MAP.AIConstruction.CandidatePoints)^^[Actor].Y := Random(200) + 25;
     PPActorCoords21(@MAP.AIConstruction.SearchSeedPoints)^^[Actor] := PPActorCoords21(
@@ -1837,7 +1847,7 @@ type
   TChoices21 = array[0..12, 0..40] of Byte;
   PChoices21 = ^TChoices21;
   PPChoices21 = ^PChoices21;
-  TRule21 = packed record Pad: array[0..11] of Byte; W12: Word; Tail: array[0..5] of Byte; end;
+  TRule21 = packed record Pad: array[0..11] of Byte; BuildChoiceExclusionCode: Word; Tail: array[0..5] of Byte; end;
   TRules21 = array[0..126] of TRule21;
   PRules21 = ^TRules21;
 var
@@ -1874,7 +1884,8 @@ begin
   begin
     Count := 0;
     for Building := 0 to 126 do
-      if MatchesBuildingChoiceRule(Building, Mode) and (PRules21(BuildingAttributesPtr)^[Building].W12 = 0) then
+      if MatchesBuildingChoiceRule(Building, Mode) and (PRules21(BuildingAttributesPtr)
+        ^[Building].BuildChoiceExclusionCode = 0) then
       begin
         Inc(Count);
         PPChoices21(@MAP.AIQueues.BuildingChoiceBuckets)^^[Mode, Count] := Building;

@@ -74,7 +74,7 @@ end;
 procedure RestoreEndMenuButtonBackground(ButtonIndex: ShortInt; Window: Pointer);
 type
   TEndMenuImageView = packed record
-    Pad: array[0..$17B] of Byte;
+    SkippedBeforeImage: array[0..$17B] of Byte;
     Image: TImage;
   end;
   PEndMenuImageView = ^TEndMenuImageView;
@@ -83,10 +83,10 @@ type
   end;
   TEndMenuBoundsRows = array[0..7] of TEndMenuBounds;
   PEndMenuBoundsRows = ^TEndMenuBoundsRows;
-  PPointer34CA = ^Pointer;
+  PEndMenuBitmapSlot = ^Pointer;
 var Src, Dest: Word;
 begin
-  Src := Graphics.TBitmap(PPointer34CA(@MAP.Pad6616[0])^).Canvas.Handle;
+  Src := Graphics.TBitmap(PEndMenuBitmapSlot(@MAP.Pad6616[0])^).Canvas.Handle;
   Dest := PEndMenuImageView(Window)^.Image.Canvas.Handle;
   WinProcs.BitBlt(Dest,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Left,
@@ -104,7 +104,7 @@ end;
 procedure DrawPressedEndMenuButtonCaption(ButtonIndex: ShortInt; Caption: string; Window: Pointer);
 type
   TEndMenuImageView = packed record
-    Pad: array[0..$17B] of Byte;
+    SkippedBeforeImage: array[0..$17B] of Byte;
     Image: Pointer;
   end;
   PEndMenuImageView = ^TEndMenuImageView;
@@ -126,7 +126,7 @@ end;
 procedure DrawReleasedEndMenuButtonCaption(ButtonIndex: ShortInt; Caption: string; Window: Pointer);
 type
   TEndMenuImageView = packed record
-    Pad: array[0..$17B] of Byte;
+    SkippedBeforeImage: array[0..$17B] of Byte;
     Image: Pointer;
   end;
   PEndMenuImageView = ^TEndMenuImageView;
@@ -147,16 +147,16 @@ end;
 { ADDRESS: MAIN 0x0004367c }
 procedure RestoreReleasedEndMenuButton(ButtonIndex: ShortInt; Window: Pointer);
 type
-  PPointer367C = ^Pointer;
+  PEndMenuCaptionTableSlot = ^Pointer;
   TEndMenuCaptions = DATEN.TCommonMenuCaptions;
   PEndMenuCaptions = DATEN.PCommonMenuCaptions;
 begin
   RestoreEndMenuButtonBackground(ButtonIndex, @Window^);
   case ButtonIndex of
   6:
-    DrawReleasedEndMenuButtonCaption(ButtonIndex, PEndMenuCaptions(PPointer367C(@MAP.Pad734E[0])^)^[3], @Window^);
+    DrawReleasedEndMenuButtonCaption(ButtonIndex, PEndMenuCaptions(PEndMenuCaptionTableSlot(@MAP.Pad734E[0])^)^[3], @Window^);
   4:
-    DrawReleasedEndMenuButtonCaption(ButtonIndex, PEndMenuCaptions(PPointer367C(@MAP.Pad734E[0])^)^[4], @Window^);
+    DrawReleasedEndMenuButtonCaption(ButtonIndex, PEndMenuCaptions(PEndMenuCaptionTableSlot(@MAP.Pad734E[0])^)^[4], @Window^);
   end;
 end;
 
@@ -164,7 +164,7 @@ end;
 procedure DrawPressedEndMenuButton(ButtonIndex: ShortInt; Window: Pointer);
 type
   TEndMenuImageView = packed record
-    Pad: array[0..$17B] of Byte;
+    SkippedBeforeImage: array[0..$17B] of Byte;
     Image: TImage;
   end;
   PEndMenuImageView = ^TEndMenuImageView;
@@ -175,14 +175,14 @@ type
   PEndMenuBoundsRows = ^TEndMenuBoundsRows;
   TEndMenuCaptions = DATEN.TCommonMenuCaptions;
   PEndMenuCaptions = DATEN.PCommonMenuCaptions;
-  PPointer36CE = ^Pointer;
+  PEndMenuPointerSlot = ^Pointer;
 var Src, Dest: Word;
 begin
   Dest := PEndMenuImageView(Window)^.Image.Canvas.Handle;
   { Native callers supply 1/4/6; other source handles are undefined. }
   case ButtonIndex of
   1: Src := Graphics.TBitmap(MAP.ShutdownObjects[1]).Canvas.Handle;
-  6, 4: Src := Graphics.TBitmap(PPointer36CE(@MAP.Pad6616[4])^).Canvas.Handle;
+  6, 4: Src := Graphics.TBitmap(PEndMenuPointerSlot(@MAP.Pad6616[4])^).Canvas.Handle;
   end;
   WinProcs.BitBlt(Dest,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Left,
@@ -193,8 +193,8 @@ begin
       PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Top + 1,
     Src, 0, 0, $00CC0020);
   case ButtonIndex of
-  6: DrawPressedEndMenuButtonCaption(ButtonIndex, PEndMenuCaptions(PPointer36CE(@MAP.Pad734E[0])^)^[3], @Window^);
-  4: DrawPressedEndMenuButtonCaption(ButtonIndex, PEndMenuCaptions(PPointer36CE(@MAP.Pad734E[0])^)^[4], @Window^);
+  6: DrawPressedEndMenuButtonCaption(ButtonIndex, PEndMenuCaptions(PEndMenuPointerSlot(@MAP.Pad734E[0])^)^[3], @Window^);
+  4: DrawPressedEndMenuButtonCaption(ButtonIndex, PEndMenuCaptions(PEndMenuPointerSlot(@MAP.Pad734E[0])^)^[4], @Window^);
   end;
 end;
 
@@ -276,7 +276,7 @@ end;
 { ADDRESS: MAIN 0x0004395f }
 procedure TEndeform.EndeImageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 type
-  PPointer395F = ^Pointer;
+  PEndingFormSlot = ^Pointer;
   TSaveDirectory = string;
   PSaveDirectory = ^TSaveDirectory;
   PEndMenuReceiver = ^Byte;
@@ -332,11 +332,11 @@ SOUND.PlaySoundEffect
       if PointInEndMenuRegion(X, Y, 7) then
       begin
         Hide;
-        PEndMenuQuitStateView(Self)^.B180 := 1;
+        PEndMenuQuitStateView(Self)^.QuitInProgress := 1;
         Application.ProcessMessages;
         MONITOR.SaveGameToFile(PSaveDirectory(@MAP.TileAnchorA[$2C])^ + 'Last.map');
-        SCHLUSS.ShowQuitMovie(@Byte(PPointer395F(@MAP.EndingMusicStateView[4])^^));
-        PEndMenuQuitStateView(Self)^.B180 := 0;
+        SCHLUSS.ShowQuitMovie(@Byte(PEndingFormSlot(@MAP.EndingMusicStateView[4])^^));
+        PEndMenuQuitStateView(Self)^.QuitInProgress := 0;
       end;
     end
     else if MAP.Pad6616[8] = 2 then
@@ -349,7 +349,7 @@ end;
 procedure DrawEndMenuCaptions(Window: Pointer);
 type
   TEndMenuImageView = packed record
-    Pad: array[0..$17B] of Byte;
+    SkippedBeforeImage: array[0..$17B] of Byte;
     Image: Pointer;
   end;
   PEndMenuImageView = ^TEndMenuImageView;
@@ -360,22 +360,22 @@ type
   PEndMenuBoundsRows = ^TEndMenuBoundsRows;
   TEndMenuCaptions = DATEN.TCommonMenuCaptions;
   PEndMenuCaptions = DATEN.PCommonMenuCaptions;
-  PPointer3AAD = ^Pointer;
+  PEndMenuCaptionTableSlot = ^Pointer;
 begin
-  DrawReleasedEndMenuButtonCaption(6, PEndMenuCaptions(PPointer3AAD(@MAP.Pad734E[0])^)^[3], @Window^);
-  DrawReleasedEndMenuButtonCaption(4, PEndMenuCaptions(PPointer3AAD(@MAP.Pad734E[0])^)^[4], @Window^);
+  DrawReleasedEndMenuButtonCaption(6, PEndMenuCaptions(PEndMenuCaptionTableSlot(@MAP.Pad734E[0])^)^[3], @Window^);
+  DrawReleasedEndMenuButtonCaption(4, PEndMenuCaptions(PEndMenuCaptionTableSlot(@MAP.Pad734E[0])^)^[4], @Window^);
   GFX.DrawBitmapText(PEndMenuImageView(Window)^.Image, 1,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[2].Left,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[2].Top + 1,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[2].Right -
       PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[2].Left,
-    1, 1, PEndMenuCaptions(PPointer3AAD(@MAP.Pad734E[0])^)^[1]);
+    1, 1, PEndMenuCaptions(PEndMenuCaptionTableSlot(@MAP.Pad734E[0])^)^[1]);
   GFX.DrawBitmapText(PEndMenuImageView(Window)^.Image, 7,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[3].Left,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[3].Top,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[3].Right -
       PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[3].Left,
-    1, 1, PEndMenuCaptions(PPointer3AAD(@MAP.Pad734E[0])^)^[2]);
+    1, 1, PEndMenuCaptions(PEndMenuCaptionTableSlot(@MAP.Pad734E[0])^)^[2]);
 end;
 
 { ADDRESS: MAIN 0x00043b5f }
@@ -414,23 +414,23 @@ end;
 { ADDRESS: MAIN 0x00043d05 }
 procedure TEndeform.FormHide;
 type
-  PObject3D05 = ^TObject;
+  PEndMenuBitmapObjectSlot = ^TObject;
 begin
-  PObject3D05(@MAP.Pad6616[0])^.Free;
-  PObject3D05(@MAP.Pad6616[4])^.Free;
+  PEndMenuBitmapObjectSlot(@MAP.Pad6616[0])^.Free;
+  PEndMenuBitmapObjectSlot(@MAP.Pad6616[4])^.Free;
   DATEN.RestoreWindowEnabledStates;
 end;
 
 { ADDRESS: MAIN 0x00043d30 }
 procedure TEndeform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 type
-  PPointer3D30 = ^Pointer;
-  TRoot3D30 = string;
-  PRoot3D30 = ^TRoot3D30;
+  PEndingFormSlot = ^Pointer;
+  TSaveDirectory = string;
+  PSaveDirectory = ^TSaveDirectory;
 begin
   case Key of
   $20, $1B:
-    if PEndMenuQuitStateView(Self)^.B180 = 0 then
+    if PEndMenuQuitStateView(Self)^.QuitInProgress = 0 then
     begin
       Hide;
       ResumeMainAnimationTimer;
@@ -438,11 +438,11 @@ begin
   $0D:
     begin
       Hide;
-      PEndMenuQuitStateView(Self)^.B180 := 1;
+      PEndMenuQuitStateView(Self)^.QuitInProgress := 1;
       Application.ProcessMessages;
-      MONITOR.SaveGameToFile(PRoot3D30(@MAP.TileAnchorA[$2C])^ + 'Last.map');
-      SCHLUSS.ShowQuitMovie(@Byte(PPointer3D30(@MAP.EndingMusicStateView[4])^^));
-      PEndMenuQuitStateView(Self)^.B180 := 0;
+      MONITOR.SaveGameToFile(PSaveDirectory(@MAP.TileAnchorA[$2C])^ + 'Last.map');
+      SCHLUSS.ShowQuitMovie(@Byte(PEndingFormSlot(@MAP.EndingMusicStateView[4])^^));
+      PEndMenuQuitStateView(Self)^.QuitInProgress := 0;
     end;
   end;
 end;

@@ -81,23 +81,23 @@ begin
    0 , LongInt(Position) , False);
        Events^[Index].ElapsedTicks := 1;
       end;
-      2:if D0054[$11] <> 0 then
+      2:if GameOptionSaveBytes[$11] <> 0 then
        begin
         Events^[Index].ElapsedTicks := 1;
         case Events^[Index].StartMessage.Lo of
          $2B:begin
-          D0086[0] := 1;
+          TerrainEventFlags[0] := 1;
           SOUND.ApplyLowTerrainDamage;
           SCHIRM.RedrawMainMap(@MAP.MainScreenFormPtr^);
          end;
          6:begin
-          D0086[1] := 1;
+          TerrainEventFlags[1] := 1;
           SOUND.InitializeRandomTileDamageEvent;
           PIntegerValue(@MAP.Pad653E[2])^ := TForm(MAP.MainScreenFormPtr).Left;
           PIntegerValue(@MAP.Pad653E[4])^ := TForm(MAP.MainScreenFormPtr).Top;
          end;
          5:begin
-          D0086[2] := 1;
+          TerrainEventFlags[2] := 1;
           SOUND.BeginKind43To45AreaEffect(Position);
          end;
         end;
@@ -143,18 +143,18 @@ begin
       AUKTION.ScheduleAuction(LongInt(Events^[Index].EndMessage),
    LongInt(Events^[Index].Data));
      end;
-     2:if(D0086[0] <> 0) or(D0086[1] <> 0) or(D0086[2] <> 0)then
+     2:if(TerrainEventFlags[0] <> 0) or(TerrainEventFlags[1] <> 0) or(TerrainEventFlags[2] <> 0)then
       begin
        MONITOR.QueueNewsMessage(Events^[Index].EndMessage.Lo , 0 , 0 , 0 ,
    0 , PLongValue(@MAP.ViewportOriginX)^ , False);
        case Events^[Index].StartMessage.Lo of
         $2B:begin
-         D0086[0] := 0;
+         TerrainEventFlags[0] := 0;
          SOUND.CreditLowTerrainDamageCompensation;
          SCHIRM.RedrawMainMap(@MAP.MainScreenFormPtr^);
         end;
         6:begin
-         D0086[1] := 0;
+         TerrainEventFlags[1] := 0;
          SOUND.CreditRandomTileDamageCompensation;
          TForm(MAP.MainScreenFormPtr).Left := PIntegerValue(@MAP.Pad653E[2])^;
          TForm(MAP.MainScreenFormPtr).Top := PIntegerValue(@MAP.Pad653E[4])^;
@@ -162,7 +162,7 @@ begin
          TForm(MAP.MonitorFormPtr).Left := Integer(MAP.NewsWindowLeft);
         end;
         5:begin
-         D0086[2] := 0;
+         TerrainEventFlags[2] := 0;
          SOUND.FinishKind43To45AreaEffect;
         end;
        end;

@@ -24,34 +24,34 @@ type
     ReturnToOptions: Byte;
   end;
   PScoreBitmapView = ^TScoreBitmapView;
-  TBlob8 = packed record
+  TProgressImageAnchor = packed record
     Pad: array[0..0] of Byte;
   end;
-  PBlob8 = ^TBlob8;
-  TDisp14 = packed record
+  PProgressImageAnchor = ^TProgressImageAnchor;
+  TProgressIndicatorDispatchView = packed record
     Pad0: array[0..19] of Byte;
-    H14: procedure(A0, A1: Pointer);
+    Draw: procedure(Receiver, Image: Pointer);
   end;
-  PDisp14 = ^TDisp14;
-  TSub292 = packed record
+  PProgressIndicatorDispatchView = ^TProgressIndicatorDispatchView;
+  TProgressIndicatorPrefix = packed record
     Pad0: array[0..8] of Byte;
-    Disp: PDisp14;
+    DispatchStorage: PProgressIndicatorDispatchView;
     Rest: array[0..5] of Byte;
   end;
-  TRec8 = packed record
+  TProgressWindowView = packed record
     Pad22: array[0..$21] of Byte;
-    W22: Word;
+    MessageDrawWidth: Word;
     W24: Word;
     Pad26: array[0..$155] of Byte;
-    F17C: PBlob8;
-    W180: Word;
-    F182: string;
-    Buf: Pointer;
-    P286: Pointer;
-    Bitmap28A, Bitmap28E: TBitmap;
-    Sub292: TSub292;
-    L2A5: LongInt;
+    Image: PProgressImageAnchor;
+    Percent: Word;
+    MessageText: string;
+    MessageBuffer: Pointer;
+    BackgroundBitmap: Pointer;
+    PercentBaseBitmap, PercentOverlayBitmap: TBitmap;
+    PercentIndicator: TProgressIndicatorPrefix;
+    IndicatorPercent: LongInt;
   end;
-  PRec8 = ^TRec8;
+  PProgressWindowView = ^TProgressWindowView;
 implementation
 end.

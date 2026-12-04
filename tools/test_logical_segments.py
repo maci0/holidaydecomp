@@ -84,7 +84,7 @@ class LogicalSegmentsTest(unittest.TestCase):
         self.assertEqual(pool(untyped), game)
         self.assertIn("RestoreGameWindowsOnActivate: Byte absolute Data0000_00A0;", source)
         self.assertIn("PadData1200_00CA: array[0..127] of Byte absolute PadData1200_00CA_L0000;", source)
-        self.assertIn("D1334: array[0..7] of Byte absolute PadData1200_00CA_L006A;", source)
+        self.assertIn("UnresolvedEconomySaveBytes: array[0..7] of Byte absolute PadData1200_00CA_L006A;", source)
         with mock.patch.object(gen_data, "LOGICAL_VIEWS", {19074: ("Bad", "Word", 2)}):
             with self.assertRaises(AssertionError):
                 gen_data.unit_source(image)
@@ -133,7 +133,7 @@ class LogicalSegmentsTest(unittest.TestCase):
             return matches[0]
 
         initial = declaration('FileEndMenuBoundsBytes')
-        following = _constant_bytes(declaration('Tbl199E_L0000'))
+        following = _constant_bytes(declaration('EndMenuBoundsContinuationBytes'))
         expected = decompile.logical_segment_bytes(main.native, 34)
         variant = decompile.logical_segment_bytes(english.native, 35)
         ordinary, extended = _constant_bytes(initial), _constant_bytes(initial, english=True)
@@ -146,14 +146,14 @@ class LogicalSegmentsTest(unittest.TestCase):
         self.assertEqual(extended[184:] + following, variant[0x18CA:0x190A])
         self.assertEqual(len(extended[184:] + following), 64)
         self.assertEqual(mapping['FileEndMenuBoundsBytes'], 'DATMENU')
-        self.assertEqual(mapping['Tbl199E_L0000'], 'DATMENU')
+        self.assertEqual(mapping['EndMenuBoundsContinuationBytes'], 'DATMENU')
         bound = '{$IFDEF ENGLISH}205{$ELSE}189{$ENDIF}'
         self.assertIn('FileEndMenuBoundsBytes: array[0..' + bound + '] of Byte absolute DATMENU.FileEndMenuBoundsBytes;', compatibility)
         self.assertIn('b := FileEndMenuBoundsBytes[' + bound + '];', compatibility)
         self.assertEqual(total, gen_data.GAME_DATA_END - gen_data.GAME_DATA_START)
         owners = gen_data._data_layout(main)[2]
         self.assertIn((0x1812, 190, 'FileEndMenuBoundsBytes'), owners)
-        self.assertIn((0x18D0, 42, 'Tbl199E_L0000'), owners)
+        self.assertIn((0x18D0, 42, 'EndMenuBoundsContinuationBytes'), owners)
 
     @unittest.skipUnless(ORIGINAL.is_file(), "local reference required")
     def test_english_highscore_vmts_extend_local_types_without_main_owners(self):

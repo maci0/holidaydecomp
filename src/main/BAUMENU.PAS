@@ -516,7 +516,7 @@ procedure BlitBuildPreviewTile(Tile, Bank: Word; X, Y: Integer);
 var
   LeftClip, RightClip, TopClip, BottomClip, W, H: Integer;
   Frames: PFrames24_3 absolute MAP.Pad54F6;
-  Sources: TSourceDCs3 absolute MAP.W5FC0;
+  Sources: TSourceDCs3 absolute MAP.PalmAtlasDC;
 begin
   LeftClip := GFX.ClampNonNegative(-X);
   TopClip := GFX.ClampNonNegative(-Y);
@@ -979,7 +979,7 @@ type
   PChoices3 = ^TChoices3;
 var
   Mode: Integer;
-  ModeMap: TModeMap3 absolute DATEN.Pair00A4;
+  ModeMap: TModeMap3 absolute DATEN.RenderOptionStorage;
 begin
   Mode := ModeMap.Modes[PKindBank3(MAP.BuildingAttributesPtr)^[BuildingKind].Kind];
   if Obj.ChoiceCounts^[Mode] < 20 then
@@ -1031,7 +1031,7 @@ type
 var
   Mode, Found, I: Integer;
   Obj: TBuildHit3 absolute MenuState;
-  ModeMap: TModeMap3 absolute DATEN.Pair00A4;
+  ModeMap: TModeMap3 absolute DATEN.RenderOptionStorage;
 begin
   Found := 255;
   Mode := ModeMap.Modes[PKindBank3(MAP.BuildingAttributesPtr)^[BuildingKind].Kind];
@@ -1359,7 +1359,7 @@ var
   PlaybackState: TMidiPlaybackStateView absolute MAP.EndingMusicStateView;
   MusicPath: TMidiDirectoryView absolute MAP.Pad4E8C;
 begin
-  if DATEN.Pair005A[1] <> 0 then
+  if DATEN.MusicOptionBytes[1] <> 0 then
   begin
     if THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Position = PlaybackState.LastPlaybackPosition then
     begin
@@ -1407,13 +1407,13 @@ begin
   for TrackIndex := 0 to 6 do PlaylistState.TrackEnabledFlags[TrackIndex] := 1;
   PlaylistState.SelectedTrackIndex := 0;
   PlaylistState.LastPlaybackPosition := 12345;
-  if DATEN.Pair005A[1] <> 0 then begin end;
+  if DATEN.MusicOptionBytes[1] <> 0 then begin end;
 end;
 
 { ADDRESS: MAIN 0x00033814 }
 procedure CloseMidiPlayer;
 begin
-  if DATEN.Pair005A[1] <> 0 then begin
+  if DATEN.MusicOptionBytes[1] <> 0 then begin
     THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Stop;
     THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Eject;
     THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Close;
@@ -1441,24 +1441,24 @@ var
   PlaybackPosition: TMidiPlaybackPositionView absolute MAP.EndingMusicStateView;
   MusicPath: TMidiDirectoryView absolute MAP.Pad4E8C;
 begin
-  if DATEN.Pair005A[1] = 0 then
+  if DATEN.MusicOptionBytes[1] = 0 then
   begin
     PlaybackPosition.LastPlaybackPosition := 12345;
     THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.FileName := MusicPath.Directory +
       Playlist.TrackFileNames[PlaybackPosition.SelectedTrackIndex];
     THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Open;
     THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Play;
-    DATEN.Pair005A[1] := 1;
+    DATEN.MusicOptionBytes[1] := 1;
   end;
 end;
 
 { ADDRESS: MAIN 0x000338c5 }
 procedure StopMusicPlayback;
 begin
-  if DATEN.Pair005A[1] <> 0 then begin
+  if DATEN.MusicOptionBytes[1] <> 0 then begin
     THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Stop;
     THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Close;
-    DATEN.Pair005A[1] := 0;
+    DATEN.MusicOptionBytes[1] := 0;
   end;
 end;
 
@@ -1484,7 +1484,7 @@ type
   end;
 var
   Index: ShortInt;
-  Ranges: TMainMenuBoundsView absolute DATEN.Pair12AA;
+  Ranges: TMainMenuBoundsView absolute DATEN.SlopeAndDisplayStorage;
 begin
 {$IFDEF ENGLISH}
   MAP.MainMenuItemIndex := GetMainMenuItemUnderCursor;
@@ -1512,7 +1512,7 @@ var
 {$IFDEF ENGLISH}
   MenuItem: ShortInt;
 {$ENDIF}
-  Ranges: TMainMenuBoundsView absolute DATEN.Pair12AA;
+  Ranges: TMainMenuBoundsView absolute DATEN.SlopeAndDisplayStorage;
 begin
 {$IFDEF ENGLISH}
   MenuItem := 23;
@@ -1584,7 +1584,7 @@ var
   WorldX, WorldY, Height, Terrain, HeightPixels: Integer;
   Found: Boolean;
   ResultPoint: TPoint absolute OutputPoint;
-  Heights: THeightOffsets3 absolute DATEN.Pair00A4;
+  Heights: THeightOffsets3 absolute DATEN.RenderOptionStorage;
 begin
   X := X - TControl(MAP.MainScreenFormPtr).Left - PMapForm3(MAP.MainScreenFormPtr)^.Image.Left;
   X := GFX.MaxInt32(0, X);

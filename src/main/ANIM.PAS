@@ -252,7 +252,7 @@ var
   Counts: TAnimationCountData17 absolute UBERMENU.Data3600;
   Coordinates65: TCoordinate65Span17 absolute UBERMENU.Data3600;
   ControlData: TControlData17 absolute UBERMENU.Data3C00;
-  SavedTrack: LongInt absolute MAP.W7040;
+  SavedTrack: LongInt absolute MAP.SpawnOriginLowWord;
 begin
   if (Kind <> 7) and (Kind <> 8) and (Kind <> 9) and (Kind <> 46) then
   begin
@@ -297,7 +297,7 @@ begin
                   Byte(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificState);
                 UpdateKind17To22SpriteOffsets(ActorIndex);
                 PSpawnTracks(Slots)^[ActorIndex].Position := SavedTrack;
-                MAP.W7040 := $FFFF;
+                MAP.SpawnOriginLowWord := $FFFF;
               end;
             end;
             2:
@@ -507,7 +507,7 @@ SOUND.PlaySoundEffect
                 PSignedActorSlots(Slots)^[ActorIndex].TileY] :=
                 Byte(Kind);
               PSpawnTracks(Slots)^[ActorIndex].Position := SavedTrack;
-              MAP.W7040 := $FFFF;
+              MAP.SpawnOriginLowWord := $FFFF;
             end;
             33:
             begin
@@ -533,7 +533,7 @@ SOUND.PlaySoundEffect
                 PSignedActorSlots(Slots)^[ActorIndex].TileY] :=
                 Byte(Kind);
               PSpawnTracks(Slots)^[ActorIndex].Position := SavedTrack;
-              MAP.W7040 := $FFFF;
+              MAP.SpawnOriginLowWord := $FFFF;
             end;
             34, 35, 36:
             begin
@@ -819,7 +819,7 @@ SOUND.PlaySoundEffect
                 Byte(Kind),
                 0,
                 4,
-                MAP.W6FCC,
+                MAP.InitialEffectTileTravelCount,
                 4,
                 0,
                 0,
@@ -842,7 +842,7 @@ SOUND.PlaySoundEffect
                 Byte(Kind),
                 0,
                 4,
-                MAP.W6FCC,
+                MAP.InitialEffectTileTravelCount,
                 4,
                 0,
                 0,
@@ -865,7 +865,7 @@ SOUND.PlaySoundEffect
                 Byte(Kind),
                 0,
                 4,
-                MAP.W6FCC,
+                MAP.InitialEffectTileTravelCount,
                 2,
                 0,
                 0,
@@ -888,7 +888,7 @@ SOUND.PlaySoundEffect
                 Byte(Kind),
                 0,
                 4,
-                MAP.W6FCC,
+                MAP.InitialEffectTileTravelCount,
                 2,
                 0,
                 0,
@@ -911,7 +911,7 @@ SOUND.PlaySoundEffect
                 Byte(Kind),
                 0,
                 4,
-                MAP.W6FCC,
+                MAP.InitialEffectTileTravelCount,
                 0,
                 0,
                 0,
@@ -933,7 +933,7 @@ SOUND.PlaySoundEffect
                 Byte(Kind),
                 0,
                 4,
-                MAP.W6FCC,
+                MAP.InitialEffectTileTravelCount,
                 0,
                 0,
                 0,
@@ -1718,9 +1718,9 @@ function TrySpawnOriginLinkedActor(OriginPosition: LongInt; SpawnY, SpawnX, Acto
 type
   PPair2C04 = ^LongInt;
 begin
-  PPair2C04(@W7040)^ := OriginPosition;
+  PPair2C04(@SpawnOriginLowWord)^ := OriginPosition;
   SpawnActorAtPosition(MAP.PLong22(@SpawnX)^, ActorKind);
-  if W7040 = $FFFF then
+  if SpawnOriginLowWord = $FFFF then
     TrySpawnOriginLinkedActor := True
   else
     TrySpawnOriginLinkedActor := False;
@@ -1965,16 +1965,17 @@ begin
   $1A, $1B, $1C, $1D, $1E, $1F, $26, $27, $28, $29, $2E, $2F, $30, $31, $32, $33, $34, $3B, $3C,
     $3D, $3E, $3F, $40, $41, $42, $43, $44, $45, $47, $48, $49, $4A, $4B, $4C, $4D, $4E, $4F, $50:
     begin
-      MAP.B6081 := GetRotatedTileVariant(X, Y);
+      MAP.ProjectedTileVariant := GetRotatedTileVariant(X, Y);
       MAP.ElevationPixelOffset := Integer(GFX.GetMaxCellHeight(X, Y)) * 9;
     end;
   else
     begin
-      MAP.B6080 := GetViewCornerHeightOrZero(X, Y);
-      MAP.B6081 := GetRotatedTileVariant(X, Y);
-      MAP.ElevationPixelOffset := (Integer(MAP.B6080) - 1) * 9 + PHeights3496(@DATEN.Pair00A4[8])^[MAP.B6081];
+      MAP.ProjectedCornerHeight := GetViewCornerHeightOrZero(X, Y);
+      MAP.ProjectedTileVariant := GetRotatedTileVariant(X, Y);
+      MAP.ElevationPixelOffset := (Integer(MAP.ProjectedCornerHeight) - 1) * 9 +
+        PHeights3496(@DATEN.RenderOptionStorage[8])^[MAP.ProjectedTileVariant];
       if ActorIndex = 0 then
-        MAP.ElevationPixelOffset := (Integer(MAP.B6080) - 1) * 9;
+        MAP.ElevationPixelOffset := (Integer(MAP.ProjectedCornerHeight) - 1) * 9;
     end;
   end;
   ProjectActorToScreenCoords(PScreenCoordinate(@MAP.Pad7004[$36])^, PScreenCoordinate(@MAP.Pad7004[$38])^, ActorIndex);
@@ -2131,8 +2132,8 @@ var
   Roots: TRenderRoots absolute MAP.Pad54EA;
   Patterns: PRenderPatterns absolute MAP.Pad54F6;
   TileData: TRender1200 absolute DATEN.PadData1200_0000;
-  HeightOffsets: TRenderHeightOffsets absolute DATEN.Pair00A4;
-  Handles: TRenderHandles absolute MAP.W5FC0;
+  HeightOffsets: TRenderHeightOffsets absolute DATEN.RenderOptionStorage;
+  Handles: TRenderHandles absolute MAP.PalmAtlasDC;
   Suffix: TRenderSuffix absolute MAP.Pad734E;
 begin
   X := TileX;
@@ -2164,14 +2165,14 @@ begin
     26, 27, 28, 29, 30, 31, 38, 39, 40, 41, 46, 47, 48, 49, 50, 51, 52,
     59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80:
       begin
-        MAP.B6081 := GetRotatedTileVariant(X, Y);
+        MAP.ProjectedTileVariant := GetRotatedTileVariant(X, Y);
         MAP.ElevationPixelOffset := GFX.GetMaxCellHeight(X, Y) * 9;
       end;
   else
-    MAP.B6080 := GetViewCornerHeightOrZero(X, Y);
-    MAP.B6081 := GetRotatedTileVariant(X, Y);
-    MAP.ElevationPixelOffset := (MAP.B6080 - 1) * 9 + HeightOffsets.Values[MAP.B6081];
-    if SpriteOrActorIndex = 0 then MAP.ElevationPixelOffset := (MAP.B6080 - 1) * 9;
+    MAP.ProjectedCornerHeight := GetViewCornerHeightOrZero(X, Y);
+    MAP.ProjectedTileVariant := GetRotatedTileVariant(X, Y);
+    MAP.ElevationPixelOffset := (MAP.ProjectedCornerHeight - 1) * 9 + HeightOffsets.Values[MAP.ProjectedTileVariant];
+    if SpriteOrActorIndex = 0 then MAP.ElevationPixelOffset := (MAP.ProjectedCornerHeight - 1) * 9;
   end;
   Draw.ClipX := PRenderSlots(Slots)^[SpriteOrActorIndex].ScreenLeft;
   Draw.ClipY := PRenderSlots(Slots)^[SpriteOrActorIndex].ScreenTop;
@@ -2345,9 +2346,9 @@ begin
                     Draw.Top := Draw.ClipY;
                   end;
                   WinProcs.BitBlt(MAP.MainMapCanvasHandle, Draw.Left, Draw.Top, Draw.Width, Draw.DrawHeight,
-                    MAP.W5FC2, Draw.SourceX, Draw.SourceY, $008800C6);
+                    MAP.HouseAtlasDC, Draw.SourceX, Draw.SourceY, $008800C6);
                   WinProcs.BitBlt(MAP.MainMapCanvasHandle, Draw.Left, Draw.Top, Draw.Width, Draw.DrawHeight,
-                    MAP.W5FC2, Draw.MaskX, Draw.MaskY, $00660046);
+                    MAP.HouseAtlasDC, Draw.MaskX, Draw.MaskY, $00660046);
                 end;
               end;
             end;
@@ -3525,8 +3526,8 @@ begin
     PActorSlotInitViews(Slots)^[I].SkipOcclusionAndTileCleanup := 0;
   end;
   ActorSlotHighWater := $2F;
-  G6FF0 := 0;
-  G6FEE := 0;
+  SpawnedKind3Count := 0;
+  SpawnedKind2Count := 0;
   LoadAnimationDataTables;
 end;
 
@@ -3558,8 +3559,8 @@ begin
   BlockWrite(StateFile, PPointerSerial17(@TransitionRowsStorage[0])^^, $194);
   BlockWrite(StateFile, ActorCoordinateFrameTablePtr^, $BA0);
   BlockWrite(StateFile, ActorSlotHighWater, 2);
-  BlockWrite(StateFile, G6FEE, 2);
-  BlockWrite(StateFile, G6FF0, 2);
+  BlockWrite(StateFile, SpawnedKind2Count, 2);
+  BlockWrite(StateFile, SpawnedKind3Count, 2);
 end;
 {$I+}
 
@@ -3575,8 +3576,8 @@ begin
   BlockRead(StateFile, PPointerSerial17(@TransitionRowsStorage[0])^^, $194);
   BlockRead(StateFile, ActorCoordinateFrameTablePtr^, $BA0);
   BlockRead(StateFile, ActorSlotHighWater, 2);
-  BlockRead(StateFile, G6FEE, 2);
-  BlockRead(StateFile, G6FF0, 2);
+  BlockRead(StateFile, SpawnedKind2Count, 2);
+  BlockRead(StateFile, SpawnedKind3Count, 2);
 end;
 {$I+}
 end.

@@ -356,7 +356,7 @@ WAVEFX.ActivateWaveMixer
   end;
   1200:begin
    MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]:=Pointer(WASNUN.TWasNunForm.Create(Self));
-   WASNUN.ShowProgressWindow(DATMENU.TRec8(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
+   WASNUN.ShowProgressWindow(DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
    Enabled:=False;
    Timer1.Tag:=1210;
    Timer1.Interval:=10;
@@ -374,7 +374,7 @@ GAMELOAD.GenerateMapWithBusyCursor
    Timer1.Enabled:=False;
    Timer1.Tag:=1225;
    Timer1.Interval:=200;
-   WASNUN.ShowProgressMessage(2,@DATMENU.TRec8(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
+   WASNUN.ShowProgressMessage(2,@DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
 
 GAMELOAD.LoadGameResources
 ;
@@ -388,19 +388,19 @@ GAMELOAD.LoadGameResources
    Timer1.Enabled:=False;
    if UnrecoveredState[0]<>0 then
    begin
-    WASNUN.ShowProgressMessage(0,@DATMENU.TRec8(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
-    WASNUN.UpdateProgressPercent(100,@DATMENU.TRec8(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
+    WASNUN.ShowProgressMessage(0,@DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
+    WASNUN.UpdateProgressPercent(100,@DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
     DATEN.RestoreMainMapScrollbarBackgrounds;
-    WASNUN.UpdateProgressPercent(100,@DATMENU.TRec8(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
+    WASNUN.UpdateProgressPercent(100,@DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
     MONITOR.LoadSavedGame(PPath2(@MAP.TileAnchorA[$2C])^+DATEN.SelectedMapFileName);
     DATEN.ApplyAudioAndRefreshWindows;
    end;
    if UnrecoveredState[1]<>0 then
    begin
-    WASNUN.ShowProgressMessage(0,@DATMENU.TRec8(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
-    WASNUN.UpdateProgressPercent(100,@DATMENU.TRec8(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
+    WASNUN.ShowProgressMessage(0,@DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
+    WASNUN.UpdateProgressPercent(100,@DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
     DATEN.RestoreMainMapScrollbarBackgrounds;
-    case ShortInt(DATEN.D0054[$1A])of
+    case ShortInt(DATEN.GameOptionSaveBytes[$1A])of
      1:MONITOR.LoadSavedGame(PPath2(@MAP.TileAnchorA[$BE])^+'Geld.his');
      2:MONITOR.LoadSavedGame(PPath2(@MAP.TileAnchorA[$BE])^+'Urlauber.his');
      3:MONITOR.LoadSavedGame(PPath2(@MAP.TileAnchorA[$BE])^+'Koenig.his');
@@ -416,31 +416,31 @@ GAMELOAD.LoadGameResources
     end;
     DATEN.TileOwnerDisplayNames[1]:=PString2(@MAP.Pad634E[8])^;
     PCopy8(@DATEN.PlayerColorOrder)^:=PCopy8(@MAP.Pad634E)^;
-    DATEN.EconomyDifficulty:=DATEN.StartMenuEconomyLevelSnapshot.W0;
+    DATEN.EconomyDifficulty:=DATEN.StartMenuEconomyLevelSnapshot.EconomyDifficulty;
     case DATEN.EconomyDifficulty of
      0:begin
       MAP.FinanceTerms.LoanLimit:=MAP.FinanceTerms.LoanLimit*2;
       MAP.FinanceTerms.InitialFunds:=MAP.FinanceTerms.LoanLimit div 2;
-      DATEN.D0054[$11]:=0;
-      DATEN.D133C:=1;
+      DATEN.GameOptionSaveBytes[$11]:=0;
+      DATEN.PlayerRatingPenaltyFlag:=1;
      end;
      1:begin
       MAP.FinanceTerms.LoanLimit:=MAP.FinanceTerms.LoanLimit;
       MAP.FinanceTerms.InitialFunds:=MAP.FinanceTerms.LoanLimit div 2;
-      DATEN.D0054[$11]:=1;
-      DATEN.D133C:=0;
+      DATEN.GameOptionSaveBytes[$11]:=1;
+      DATEN.PlayerRatingPenaltyFlag:=0;
      end;
      2:begin
       MAP.FinanceTerms.LoanLimit:=MAP.FinanceTerms.LoanLimit div 2;
       MAP.FinanceTerms.InitialFunds:=MAP.FinanceTerms.LoanLimit div 2;
-      DATEN.D0054[$11]:=1;
-      DATEN.D133C:=0;
+      DATEN.GameOptionSaveBytes[$11]:=1;
+      DATEN.PlayerRatingPenaltyFlag:=0;
      end;
     end;
     MAP.FinanceTerms.LoanChargeFactor:=6;
     PLong2(@MAP.Pad6F30)^:=MAP.FinanceTerms.InitialFunds;
     SEG15.SetActorLoanBalance(MAP.FinanceTerms.InitialFunds,1);
-    case ShortInt(DATEN.D0054[$1A])of
+    case ShortInt(DATEN.GameOptionSaveBytes[$1A])of
      1:begin
       DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=1;
 
@@ -527,15 +527,15 @@ TIMEEVNT.LoadTimedEventsFromFile
     for I:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do PPlayerFlags2(MAP.ActorStatusPtr)^.Disabled[I]:=0;
     for I:=DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]+1 to 8 do PPlayerFlags2(MAP.ActorStatusPtr)^.Disabled[I]:=1;
     GELDMENU.ClearFinanceAccountValues(@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
-    DATEN.D0054[$12]:=1;
-    DATEN.D0054[$7]:=1;
-    case ShortInt(DATEN.D0054[$1A])of
+    DATEN.GameOptionSaveBytes[$12]:=1;
+    DATEN.GameOptionSaveBytes[$7]:=1;
+    case ShortInt(DATEN.GameOptionSaveBytes[$1A])of
      1,2,3,4,5,6,7,8,11,13:BAUEN.InitializeActorBuildSeeds;
     end;
     DATEN.ApplyAudioAndRefreshWindows;
    end;
-   WASNUN.UpdateProgressPercent(100,@DATMENU.TRec8(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
-   WASNUN.HideProgressWindow(@DATMENU.TRec8(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
+   WASNUN.UpdateProgressPercent(100,@DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
+   WASNUN.HideProgressWindow(@DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
    TObject(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).Free;
    SCHIRM.ActivateMainWindowAfterStartup(@SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
   end;
@@ -757,7 +757,7 @@ SOUND.ActivateWaveMixer
   end;
   1200:begin
    MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]:=Pointer(WASNUN.TWasNunForm.Create(Self));
-   WASNUN.ShowProgressWindow(DATMENU.TRec8(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
+   WASNUN.ShowProgressWindow(DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
    Enabled:=False;
    Timer1.Tag:=1210;
    Timer1.Interval:=10;
@@ -775,7 +775,7 @@ GFX.GenerateMapWithBusyCursor
    Timer1.Enabled:=False;
    Timer1.Tag:=1225;
    Timer1.Interval:=200;
-   WASNUN.ShowProgressMessage(2,@DATMENU.TRec8(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
+   WASNUN.ShowProgressMessage(2,@DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
 
 GFX.LoadGameResources
 ;
@@ -789,19 +789,19 @@ GFX.LoadGameResources
    Timer1.Enabled:=False;
    if UnrecoveredState[0]<>0 then
    begin
-    WASNUN.ShowProgressMessage(0,@DATMENU.TRec8(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
-    WASNUN.UpdateProgressPercent(100,@DATMENU.TRec8(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
+    WASNUN.ShowProgressMessage(0,@DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
+    WASNUN.UpdateProgressPercent(100,@DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
     DATEN.RestoreMainMapScrollbarBackgrounds;
-    WASNUN.UpdateProgressPercent(100,@DATMENU.TRec8(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
+    WASNUN.UpdateProgressPercent(100,@DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
     MONITOR.LoadSavedGame(PPath2(@MAP.TileAnchorA[$2C])^+DATEN.SelectedMapFileName);
     DATEN.ApplyAudioAndRefreshWindows;
    end;
    if UnrecoveredState[1]<>0 then
    begin
-    WASNUN.ShowProgressMessage(0,@DATMENU.TRec8(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
-    WASNUN.UpdateProgressPercent(100,@DATMENU.TRec8(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
+    WASNUN.ShowProgressMessage(0,@DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
+    WASNUN.UpdateProgressPercent(100,@DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
     DATEN.RestoreMainMapScrollbarBackgrounds;
-    case ShortInt(DATEN.D0054[$1A])of
+    case ShortInt(DATEN.GameOptionSaveBytes[$1A])of
      1:MONITOR.LoadSavedGame(PPath2(@MAP.TileAnchorA[$BE])^+'Geld.his');
      2:MONITOR.LoadSavedGame(PPath2(@MAP.TileAnchorA[$BE])^+'Urlauber.his');
      3:MONITOR.LoadSavedGame(PPath2(@MAP.TileAnchorA[$BE])^+'Koenig.his');
@@ -811,31 +811,31 @@ GFX.LoadGameResources
     end;
     DATEN.TileOwnerDisplayNames[1]:=PString2(@MAP.Pad634E[8])^;
     PCopy8(@DATEN.PlayerColorOrder)^:=PCopy8(@MAP.Pad634E)^;
-    DATEN.EconomyDifficulty:=DATEN.StartMenuEconomyLevelSnapshot.W0;
+    DATEN.EconomyDifficulty:=DATEN.StartMenuEconomyLevelSnapshot.EconomyDifficulty;
     case DATEN.EconomyDifficulty of
      0:begin
       MAP.FinanceTerms.LoanLimit:=MAP.FinanceTerms.LoanLimit*2;
       MAP.FinanceTerms.InitialFunds:=MAP.FinanceTerms.LoanLimit div 2;
-      DATEN.D0054[$11]:=0;
-      DATEN.D133C:=1;
+      DATEN.GameOptionSaveBytes[$11]:=0;
+      DATEN.PlayerRatingPenaltyFlag:=1;
      end;
      1:begin
       MAP.FinanceTerms.LoanLimit:=MAP.FinanceTerms.LoanLimit;
       MAP.FinanceTerms.InitialFunds:=MAP.FinanceTerms.LoanLimit div 2;
-      DATEN.D0054[$11]:=1;
-      DATEN.D133C:=0;
+      DATEN.GameOptionSaveBytes[$11]:=1;
+      DATEN.PlayerRatingPenaltyFlag:=0;
      end;
      2:begin
       MAP.FinanceTerms.LoanLimit:=MAP.FinanceTerms.LoanLimit div 2;
       MAP.FinanceTerms.InitialFunds:=MAP.FinanceTerms.LoanLimit div 2;
-      DATEN.D0054[$11]:=1;
-      DATEN.D133C:=0;
+      DATEN.GameOptionSaveBytes[$11]:=1;
+      DATEN.PlayerRatingPenaltyFlag:=0;
      end;
     end;
     MAP.FinanceTerms.LoanChargeFactor:=6;
     PLong2(@MAP.Pad6F30)^:=MAP.FinanceTerms.InitialFunds;
     SEG15.SetActorLoanBalance(MAP.FinanceTerms.InitialFunds,1);
-    case ShortInt(DATEN.D0054[$1A])of
+    case ShortInt(DATEN.GameOptionSaveBytes[$1A])of
      1:begin
       DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=1;
 
@@ -880,13 +880,13 @@ DATEN.LoadTimedEventsFromFile
     for I:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do PPlayerFlags2(MAP.ActorStatusPtr)^.Disabled[I]:=0;
     for I:=DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]+1 to 8 do PPlayerFlags2(MAP.ActorStatusPtr)^.Disabled[I]:=1;
     GELDMENU.ClearFinanceAccountValues(@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
-    DATEN.D0054[$12]:=1;
-    DATEN.D0054[$7]:=1;
+    DATEN.GameOptionSaveBytes[$12]:=1;
+    DATEN.GameOptionSaveBytes[$7]:=1;
     BAUEN.InitializeActorBuildSeeds;
     DATEN.ApplyAudioAndRefreshWindows;
    end;
-   WASNUN.UpdateProgressPercent(100,@DATMENU.TRec8(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
-   WASNUN.HideProgressWindow(@DATMENU.TRec8(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
+   WASNUN.UpdateProgressPercent(100,@DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
+   WASNUN.HideProgressWindow(@DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
    TObject(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).Free;
    SCHIRM.ActivateMainWindowAfterStartup(@SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
   end;

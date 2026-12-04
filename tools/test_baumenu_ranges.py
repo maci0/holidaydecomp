@@ -26,10 +26,11 @@ class BaumenuRangesTest(unittest.TestCase):
         work = ROOT / ".scratch/baumenu-ranges-test"
         work.mkdir(parents=True, exist_ok=True)
         data = flat_data_source()
-        data_names = ("Pair12AA", "PadData1200_00CA")
+        data_names = ("SlopeCornerDeltaTailBytes", "MapImageWidthBytes",
+                      "MapImageHeightAndMenuBytes", "PadData1200_00CA")
         # Logical views split a blob into _Lxxxx pieces; the full name is then a var alias over the first piece.
         pieces = [p for name in data_names for p in re.findall(r"^  " + name + r"(?:_L[0-9A-F]{4})?: [^=\n]*= \(.*?\);", data, re.M | re.S)]
-        aliases = [a for name in data_names for a in re.findall(r"^  " + name + r": [^\n]* absolute " + name + "_L0000;", data, re.M)]
+        aliases = re.findall(r"^  (?:SlopeAndDisplayStorage|PadData1200_00CA): [^\n]* absolute \w+;", data, re.M)
         (work / "DATAVAL.PAS").write_text("unit DataVal;interface\nconst\n" + "\n".join(pieces)
                                           + "\nvar\n" + "\n".join(aliases) + "\nimplementation\nend.\n")
         (work / "MAP.PAS").write_text("unit MAP;interface\nvar MainMenuItemWord:Word;MainMenuItemIndex:Byte absolute MainMenuItemWord;\n"
@@ -39,7 +40,7 @@ class BaumenuRangesTest(unittest.TestCase):
                                           "procedure Inspect(var A,B,C,D);begin end;\n" + body + "\nend.\n")
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU,DataVal,MAP;begin\n"
-                           "Inspect(DataVal.Pair12AA,DataVal.PadData1200_00CA,MAP.MainMenuItemIndex,MAP.PointerInput);\n"
+                           "Inspect(DataVal.SlopeAndDisplayStorage,DataVal.PadData1200_00CA,MAP.MainMenuItemIndex,MAP.PointerInput);\n"
                            "UpdateHoveredMainMenuItem;if GetMainMenuItemUnderCursor<>23 then UpdateHoveredMainMenuItem;end.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=TIMEOUT, extra_args=("-$S-",))
         image, original = decompile.Image(result.exe_path), decompile.Image(ORIGINAL)

@@ -34,8 +34,8 @@ var
 begin
   MAP.ViewportOriginX := $14;
   MAP.ViewportOriginY := $14;
-  PPair2_6(@MAP.P604C)^.X := $14;
-  PPair2_6(@MAP.P604C)^.Y := $14;
+  PPair2_6(@MAP.SavedMapPointBits)^.X := $14;
+  PPair2_6(@MAP.SavedMapPointBits)^.Y := $14;
   for Row := 0 to 60 do
     for Col := 0 to 10 do
     begin

@@ -217,9 +217,9 @@ begin
  else MAP.Pad64BE[0]:=0;
  end;
  ReadLn(F);
- ReadLn(F,MAP.G64BF);
+ ReadLn(F,MAP.CoarseMapEffectExtent);
  ReadLn(F);
- ReadLn(F,PByte2(@MAP.G64C0)^);
+ ReadLn(F,PByte2(@MAP.StructureOverviewPadding)^);
  ReadLn(F);
  ReadLn(F,MAP.FinanceTerms.RepairCostFactor);
  ReadLn(F);
@@ -442,12 +442,12 @@ procedure WriteEconomyAndWindowStates(var StateFile:file);
 type PPointer2=^Pointer;
 begin
  {$I-}
- BlockWrite(StateFile,D133C,1);
+ BlockWrite(StateFile,PlayerRatingPenaltyFlag,1);
  BlockWrite(StateFile,DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex],1);
  BlockWrite(StateFile,DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex],1);
- BlockWrite(StateFile,D1334,8);
- BlockWrite(StateFile,MAP.G64BF,1);
- BlockWrite(StateFile,MAP.G64C0,1);
+ BlockWrite(StateFile,UnresolvedEconomySaveBytes,8);
+ BlockWrite(StateFile,MAP.CoarseMapEffectExtent,1);
+ BlockWrite(StateFile,MAP.StructureOverviewPadding,1);
  BlockWrite(StateFile,MAP.FinanceTerms.RepairCostFactor,4);
  BlockWrite(StateFile,MAP.FinanceTerms.CompanyChargeMultiplier,4);
  BlockWrite(StateFile,MAP.FinanceTerms.AILoanStep,4);
@@ -478,12 +478,12 @@ procedure ReadEconomyAndWindowStates(var StateFile:file);
 type PPointer2=^Pointer;
 begin
  {$I-}
- BlockRead(StateFile,D133C,1);
+ BlockRead(StateFile,PlayerRatingPenaltyFlag,1);
  BlockRead(StateFile,DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex],1);
  BlockRead(StateFile,DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex],1);
- BlockRead(StateFile,D1334,8);
- BlockRead(StateFile,MAP.G64BF,1);
- BlockRead(StateFile,MAP.G64C0,1);
+ BlockRead(StateFile,UnresolvedEconomySaveBytes,8);
+ BlockRead(StateFile,MAP.CoarseMapEffectExtent,1);
+ BlockRead(StateFile,MAP.StructureOverviewPadding,1);
  BlockRead(StateFile,MAP.FinanceTerms.RepairCostFactor,4);
  BlockRead(StateFile,MAP.FinanceTerms.CompanyChargeMultiplier,4);
  BlockRead(StateFile,MAP.FinanceTerms.AILoanStep,4);
@@ -512,8 +512,8 @@ end;
 { ADDRESS: MAIN 0x00020f96 }
 procedure ResetSessionFlags;
 begin
-  D1334[0] := 0;
-  D133C := 0;
+  UnresolvedEconomySaveBytes[0] := 0;
+  PlayerRatingPenaltyFlag := 0;
   MapOrientationSetFlag := 0;
 end;
 
@@ -532,7 +532,7 @@ begin
     GFX.MinInt32(100,GFX.MaxInt32(0,
       GELDMENU.SumRecentFinanceHistory(1,PMoney2(MAP.FinanceMenuFormPtr)^) div 1800))+
     GFX.MinInt32(100,GFX.MaxInt32(0,ABRECHNE.ComputeActorNetWorth(1) div 90000)))div 3));
- if D133C<>0 then
+ if PlayerRatingPenaltyFlag<>0 then
   Score:=GFX.MaxInt32(Score div 2,GFX.MaxInt32(0,Score-10));
  case EconomyDifficulty of
   0:Score:=GFX.MaxInt32(Score div 2,GFX.MaxInt32(0,Score-20));
@@ -1030,7 +1030,7 @@ begin
  case PItems2(MAP.BuildingAttributesPtr)^[Kind].Kind of
   9,10,11:R:=GFX.MinInt32(R,PValues2(MAP.BuildingPricesPtr)^[Kind].Value);
  else
-  if Kind in D1418 then
+  if Kind in BasePriceCappedBuildingKinds then
    R:=GFX.MinInt32(R,PValues2(MAP.BuildingPricesPtr)^[Kind].Value)
   else R:=GFX.MinInt32(R,PValues2(MAP.BuildingPricesPtr)^[Kind].Value*3);
  end;
@@ -1441,7 +1441,7 @@ type
  TBuild2=packed record Pad:array[0..$1FD]of Byte;Active:Byte;end;
  PBuild2=^TBuild2;
 begin
- if D005A[1]=0 then
+ if MusicOptionsView[1]=0 then
   BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Close
  else BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Open;
  UEMAP2.ResetOverviewToLargeLayout(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
@@ -1449,7 +1449,7 @@ begin
   BAUMENU.RefreshBuildMenuForActiveTool(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
  if TControl(MAP.CompassFormPtr).Height>0 then
   KOMPASS.RefreshCompassModeSelection(INFOBOXU.TCompassStateView(MAP.CompassFormPtr^));
- if PMoney2(MAP.FinanceMenuFormPtr)^.Flag<>D0072 then
+ if PMoney2(MAP.FinanceMenuFormPtr)^.Flag<>FinanceToggleSelection then
   SEG24.ToggleBitmapSelection(PMoney2(MAP.FinanceMenuFormPtr)^.DC,PMoney2(MAP.FinanceMenuFormPtr)^.ToggleObj);
  GELDMENU.RefreshFinanceSelection(PMoneyState2(MAP.FinanceMenuFormPtr)^);
  SCHIRM.SetScrollCoordinatesFromViewportOrigin(PMainState2(MAP.MainScreenFormPtr)^);
@@ -1501,7 +1501,7 @@ WAVEFX.SetWaveOutputVolume
 SOUND.SetWaveOutputVolume
 {$ENDIF}
 (MAP.WaveEffectsVolume);
- if D005A[1]=0 then
+ if MusicOptionsView[1]=0 then
  begin
   BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Stop;
   BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Close;
@@ -1511,7 +1511,7 @@ SOUND.SetWaveOutputVolume
   BAUMENU.RefreshBuildMenuForActiveTool(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
  if TControl(MAP.CompassFormPtr).Height>0 then
   KOMPASS.RefreshCompassModeSelection(INFOBOXU.TCompassStateView(MAP.CompassFormPtr^));
- if PMoney2(MAP.FinanceMenuFormPtr)^.Flag<>D0072 then
+ if PMoney2(MAP.FinanceMenuFormPtr)^.Flag<>FinanceToggleSelection then
   SEG24.ToggleBitmapSelection(PMoney2(MAP.FinanceMenuFormPtr)^.DC,PMoney2(MAP.FinanceMenuFormPtr)^.ToggleObj);
  GELDMENU.RefreshFinanceSelection(PMoneyState2(MAP.FinanceMenuFormPtr)^);
  SCHIRM.SetScrollCoordinatesFromViewportOrigin(PMainState2(MAP.MainScreenFormPtr)^);
@@ -1767,7 +1767,7 @@ end;
     3:begin MAP.NewsCenterOnEvent:=0;
 MONITOR.ShowNewsEntry(MAP.SelectedNewsIndex);
 end;
-    4:GELDMENU.OpenFinanceView(0,GELDMENU.PRec300(MAP.FinanceMenuFormPtr)^);
+    4:GELDMENU.OpenFinanceView(0,GELDMENU.PFinanceInteractionView(MAP.FinanceMenuFormPtr)^);
     5:UEMAP2.ActivateOverviewWindow(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
     6:MAP.ActiveMapToolMode:=6;
     7:MAP.ActiveMapToolMode:=7;
@@ -1910,23 +1910,23 @@ begin
    0 , LongInt(Position) , False);
        Events^[Index].ElapsedTicks := 1;
       end;
-      2:if D0054[$11] <> 0 then
+      2:if GameOptionSaveBytes[$11] <> 0 then
        begin
         Events^[Index].ElapsedTicks := 1;
         case Events^[Index].StartMessage.Lo of
          $2B:begin
-          D0086[0] := 1;
+          TerrainEventFlags[0] := 1;
           SOUND.ApplyLowTerrainDamage;
           SCHIRM.RedrawMainMap(@MAP.MainScreenFormPtr^);
          end;
          6:begin
-          D0086[1] := 1;
+          TerrainEventFlags[1] := 1;
           SOUND.InitializeRandomTileDamageEvent;
           PIntegerValue(@MAP.Pad653E[2])^ := TForm(MAP.MainScreenFormPtr).Left;
           PIntegerValue(@MAP.Pad653E[4])^ := TForm(MAP.MainScreenFormPtr).Top;
          end;
          5:begin
-          D0086[2] := 1;
+          TerrainEventFlags[2] := 1;
           SOUND.BeginKind43To45AreaEffect(Position);
          end;
         end;
@@ -1972,18 +1972,18 @@ begin
       AUKTION.ScheduleAuction(LongInt(Events^[Index].EndMessage),
    LongInt(Events^[Index].Data));
      end;
-     2:if(D0086[0] <> 0) or(D0086[1] <> 0) or(D0086[2] <> 0)then
+     2:if(TerrainEventFlags[0] <> 0) or(TerrainEventFlags[1] <> 0) or(TerrainEventFlags[2] <> 0)then
       begin
        MONITOR.QueueNewsMessage(Events^[Index].EndMessage.Lo , 0 , 0 , 0 ,
    0 , PLongValue(@MAP.ViewportOriginX)^ , False);
        case Events^[Index].StartMessage.Lo of
         $2B:begin
-         D0086[0] := 0;
+         TerrainEventFlags[0] := 0;
          SOUND.CreditLowTerrainDamageCompensation;
          SCHIRM.RedrawMainMap(@MAP.MainScreenFormPtr^);
         end;
         6:begin
-         D0086[1] := 0;
+         TerrainEventFlags[1] := 0;
          SOUND.CreditRandomTileDamageCompensation;
          TForm(MAP.MainScreenFormPtr).Left := PIntegerValue(@MAP.Pad653E[2])^;
          TForm(MAP.MainScreenFormPtr).Top := PIntegerValue(@MAP.Pad653E[4])^;
@@ -1991,7 +1991,7 @@ begin
          TForm(MAP.MonitorFormPtr).Left := Integer(MAP.NewsWindowLeft);
         end;
         5:begin
-         D0086[2] := 0;
+         TerrainEventFlags[2] := 0;
          SOUND.FinishKind43To45AreaEffect;
         end;
        end;

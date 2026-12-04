@@ -156,24 +156,24 @@ LOGICAL_VIEWS = {
     0x009E: ('ScheduledEventPhaseSaveView', 'Word', 2),
     0x0074: ('PlayerColorOrder', 'array[0..7] of Byte', 8),
     0x008A: ('TerrainGeneratorSaveView', 'Word', 2),
-    0x008E: ('D008E', 'Word', 2),
-    0x0090: ('D0090', 'Word', 2),
-    0x0092: ('D0092', 'Word', 2),
+    0x008E: ('TerrainPresetRowSaveWord', 'Word', 2),
+    0x0090: ('TerrainPresetColumnSaveWord', 'Word', 2),
+    0x0092: ('GeneratedRiverCountSaveWord', 'Word', 2),
     0x0094: ('InitialKind12Chance', 'Word', 2),
     0x0096: ('GameSpeedPeriodBytes', 'array[0..3] of Byte', 4),
     0x009A: ('StatusMessageTicksSaveView', 'Word', 2),
-    0x00A2: ('D00A2', 'Word', 2),
-    0x00A4: ('D00A4', 'array[0..3] of Byte', 4),
-    0x12BC: ('D12BC', 'Word', 2),
-    0x12BE: ('D12BE', 'Word', 2),
+    0x00A2: ('LevelingMinHeightSeedSaveWord', 'Word', 2),
+    0x00A4: ('RenderOptionsSavePrefix', 'array[0..3] of Byte', 4),
+    0x12BC: ('MapImageWidthWord', 'Word', 2),
+    0x12BE: ('MapImageHeightWord', 'Word', 2),
     0x1202: ('TerrainSlopeTableOffsets', 'array[0..35] of Byte', 36),
     0x1226: ('SlopeCornerHeightDeltas', 'array[0..18] of array[0..3] of Word', 152),
     0x199E: ('NewsCategoryByMessageKind', 'array[0..89] of Word', 180),
-    0x0054: ("D0054", "array[0..31] of Byte", 32),
-    0x0086: ("D0086", "array[0..2] of Byte", 3),
+    0x0054: ("GameOptionSaveBytes", "array[0..31] of Byte", 32),
+    0x0086: ("TerrainEventFlags", "array[0..2] of Byte", 3),
     0x0062: ("WaveAudioInstalled", "Byte", 1),
-    0x005A: ("D005A", "array[0..1] of Byte", 2),
-    0x0072: ("D0072", "Byte", 1),
+    0x005A: ("MusicOptionsView", "array[0..1] of Byte", 2),
+    0x0072: ("FinanceToggleSelection", "Byte", 1),
     0x007C: ("MapFacingStateView", "ShortInt", 1),
     0x008C: ("EconomyDifficulty", "Word", 2),
     0x00A0: ("RestoreGameWindowsOnActivate", "Byte", 1),
@@ -184,21 +184,21 @@ LOGICAL_VIEWS = {
     0x1322: ("SelectedMapFileName", "string[12]", 13),
     0x1330: ("StartMenuEconomyLevelSnapshot", "TOptionWords", 4),
     0x1320: ("DeferBackgroundShowToTimer", "Byte", 1),
-    0x1334: ("D1334", "array[0..7] of Byte", 8),
-    0x133C: ("D133C", "Byte", 1),
+    0x1334: ("UnresolvedEconomySaveBytes", "array[0..7] of Byte", 8),
+    0x133C: ("PlayerRatingPenaltyFlag", "Byte", 1),
     0x133E: ("MapOrientationSetFlag", "Byte", 1),
     0x1340: ("ClassCategories", "array[-1..11] of Byte", 13),
     0x13B8: ("CoarseEffectTerrainKinds", "TByteSet", 32),
-    0x1358: ("Set1358", "TByteSet", 32),
-    0x1378: ("Set1378", "TByteSet", 32),
-    0x1438: ("Set1438", "TByteSet", 32),
-    0x1418: ("D1418", "TByteSet", 32),
+    0x1358: ("TerrainLikeStructureKinds", "TByteSet", 32),
+    0x1378: ("TerrainDisplayStructureKinds", "TByteSet", 32),
+    0x1438: ("ResetAmountBuildingKinds", "TByteSet", 32),
+    0x1418: ("BasePriceCappedBuildingKinds", "TByteSet", 32),
     0x148E: ("WindowGeometryRestoreExclusions", "set of 0..16", 3),
     0x14E6: ("ModeActivationButtonIndices", "array[6..22] of ShortInt", 17),
     0x14F8: ("ModeDeactivationButtonIndices", "array[6..22] of ShortInt", 17),
 }
 
-#: Cells whose typed view the reading game unit declares `absolute Cell<offset>`.
+#: Cells whose typed view the reading game unit declares as an `absolute` view.
 #: DataVal only starts a piece at the native offset; the bytes stay in this pool.
 #: Offsets are unique byte-search hits in the original's logical DGROUP.
 UNIT_VIEWS = {
@@ -846,7 +846,7 @@ def _decl(name, blob) -> str:
 #: absolute data-segment offset: (start, length, name, scalar-alias, type),
 #: the fifth element naming the alias's type (default ShortInt). Round 713:
 #: TerrainGeneratorMode/TerrainPresetRow/TerrainPresetColumn/GeneratedRiverCount land at the index the original occupied, so the
-#: identifier pays the +0xCE class like 0x00A2; G00A2 is its byte view;
+#: identifier pays the +0xCE class like 0x00A2; LevelingMinHeightSeedByte is its byte view;
 #: chunk 0x1200's odd start (0x1273) puts G1341 on 0x1341 exactly.
 #: Round 718 scope: the class is the whole early DATAVAL block, not only the
 #: named views. seg0-24's landing check (107-immediate census) shows every
@@ -860,36 +860,36 @@ def _decl(name, blob) -> str:
 #: above; linker displacement must not change which bytes back a view.
 SPLITS = {
     0x0000: [(0x0040, 12, "GameModuleNameBytes", None),
-             (0x004C, 2, "Pair004C", "G004C"),
+             (0x004C, 2, "AccountingScoreBytes", "AccountingScoreInput"),
              (0x004E, 8, "Data0000_004E", None),
              (0x0056, 2, "ActorUpdateFlags", "ActorFrameEnabled"),
              (0x0058, 2, "MapOverlayFlags", "OwnershipOverlayFlag"),
-             (0x005A, 2, "Pair005A", None),
+             (0x005A, 2, "MusicOptionBytes", None),
              (0x005C, 2, "NewsCategoryFlags01", "NewsCategory0Flag"),
              (0x005E, 2, "NewsCategoryFlags23", "NewsCategory2Flag"),
              (0x0060, 6, "GameFeatureFlags", None),
              (0x0066, 2, "NewsAudioAndPauseFlags", "NewsAudioFlag"),
-             (0x0068, 6, "Pair0068", None),
+             (0x0068, 6, "EndingScoreState", None),
              (0x006E, 2, "ScenarioStateFlags", "ScenarioIndex"),
-             (0x0070, 12, "Pair0070", None),
+             (0x0070, 12, "EndingFinanceColorState", None),
              (0x007C, 2, "PredPair", "MapFacing"),
-             (0x007E, 8, "Pair007E", None),
-             (0x0086, 2, "Pair0086", "LowTerrainDamageActive"),
+             (0x007E, 8, "FacingRotationKeyBytes", None),
+             (0x0086, 2, "TerrainEventFlagBytes", "LowTerrainDamageActive"),
              (0x0088, 2, None, None),
              (0x008A, 2, "TerrainGeneratorBytes", "TerrainGeneratorMode", "Word"),
              (0x008C, 2, "EconomyDifficultyBytes", None),
-             (0x008E, 2, "Pair008E", "TerrainPresetRow", "Word"),
-             (0x0090, 2, "Pair0090", "TerrainPresetColumn", "Word"),
-             (0x0092, 2, "Pair0092", "GeneratedRiverCount", "Word"),
+             (0x008E, 2, "TerrainPresetRowBytes", "TerrainPresetRow", "Word"),
+             (0x0090, 2, "TerrainPresetColumnBytes", "TerrainPresetColumn", "Word"),
+             (0x0092, 2, "GeneratedRiverCountBytes", "GeneratedRiverCount", "Word"),
              (0x0094, 2, "InitialKind12ChanceBytes", None),
              (0x0096, 2, "GameSpeedPeriodLowBytes", "GameSpeedPeriodWord", "Word"),
              (0x0098, 2, None, None),
              (0x009A, 2, "StatusMessageTicksBytes", "StatusMessageTicks", "Word"),
-             (0x009C, 2, "Pair009C", None),
+             (0x009C, 2, "UnresolvedHelpSettingBytes", None),
              (0x009E, 2, "ScheduledEventPhaseBytes", "ScheduledEventPhase", "Word"),
              (0x00A0, 2, None, None),
-             (0x00A2, 2, "Pair00A2", "G00A2"),
-             (0x00A4, 94, "Pair00A4", None),
+             (0x00A2, 2, "LevelingMinHeightSeedBytes", "LevelingMinHeightSeedByte"),
+             (0x00A4, 94, "RenderOptionStorage", None),
              (0x0102, 254, "PlayerNamesFirstBytes", None)],
     # G1341's odd-index piece pair is removed: it made DCC insert two zero
     # bytes at constants index 0x1277, shifting every DGROUP address past it
@@ -898,24 +898,24 @@ SPLITS = {
     # start and pads around it; the cell stays held.
     # Prefix cells 0x59/0x5d/0x5f sit at odd indices, so they keep no alias
     # of their own: read them as MapOverlayFlags[1], NewsCategoryFlags01[1], NewsCategoryFlags23[1]
-    # (piece base + 1, same +0xCE class as G00A2). Piece starts stay even.
+    # (piece base + 1, same +0xCE class as LevelingMinHeightSeedByte). Piece starts stay even.
     # Round 732: the 032E cells spell by element pass on the piece names
     # (0x0054/0x0055 = Data0000_004E[6..7], 0x0057..0x0087 from the pair
     # bases, 0x0096/0x009A/0x009E = InitialKind12ChanceBytes[2]/[6]/[10], 0x00A6 =
-    # Pair00A4[2], 0x12BC = Pair12AA[18]). PlayerNamesFirstBytes and TileOwnerNamesFirstBytes name the two
+    # RenderOptionStorage[2], 0x12BC = SlopeAndDisplayStorage[18]). PlayerNamesFirstBytes and TileOwnerNamesFirstBytes name the two
     # BlockWrite buffers that cross chunk seams: 0x0102 spans five pieces
     # (0x102..0x902), 0x902 spans six (0x902..0x1202), the head is the
     # spelling target, element pass pending seg0-24's probe.
     0x0800: [(0x0902, 254, "TileOwnerNamesFirstBytes", None)],
-    0x1000: [(0x1134, 36, "Arr1134", None),
-             (0x1158, 152, "Arr1158", None),
-             (0x11F0, 2, "Pair11F0", None)],
-     0x1200: [(0x128A, 32, "Pair128A", None),
-              (0x12AA, 32, "Pair12AA", None),
-              (0x134A, 32, "Pair134A", None),
-              (0x136A, 32, "Pair136A", None)],
+    0x1000: [(0x1134, 36, "LastOwnerNameMiddleBytes", None),
+             (0x1158, 152, "LastOwnerNameLaterBytes", None),
+             (0x11F0, 2, "LastOwnerNameTailBytes", None)],
+     0x1200: [(0x128A, 32, "SlopeCornerDeltaMiddleBytes", None),
+              (0x12AA, 32, "SlopeAndDisplayStorage", None),
+              (0x134A, 32, "ClassSlotsAndTerrainKindStorage", None),
+              (0x136A, 32, "AdjacentTerrainKindSetStorage", None)],
     0x1600: [(0x1812, 190, "FileEndMenuBoundsBytes", None),
-             (0x18D0, 170, "Tbl199E", None),
+             (0x18D0, 170, "EndMenuBoundsContinuation", None),
              (0x197A, 36, "MouseTable7", None),
              (0x199E, 30, "NewsCategoryTableStartBytes", None),
              (0x19BC, 4, "NewsCategoryWords15And16Bytes", "NewsCategoryWords15And16", "array[0..1] of Word"),
@@ -923,6 +923,27 @@ SPLITS = {
     0x1A00: [(0x1A00, 142, None, None),
              (0x1A8E, 16, "FourColumnFrameRotationBytes", None),
              (0x1A9E, 24, "SixColumnFrameRotationBytes", None)],
+}
+
+
+NAMED_DATA_PIECES = {
+    0x0070: "EndingAndBalanceFlagBytes",
+    0x0072: "FinanceSelectionFlagBytes",
+    0x0074: "PlayerColorOrderBytes",
+    0x12AA: "SlopeCornerDeltaTailBytes",
+    0x12BC: "MapImageWidthBytes",
+    0x12BE: "MapImageHeightAndMenuBytes",
+    0x134A: "ClassCategoryTailBytes",
+    0x134C: "ClassSlotIndexBytes",
+    0x1358: "TerrainLikeKindSetHeadBytes",
+    0x136A: "TerrainLikeKindSetTailBytes",
+    0x1378: "TerrainDisplayKindSetHeadBytes",
+    0x18D0: "EndMenuBoundsContinuationBytes",
+    0x34B0: "SpawnOffsetBackingBytes",
+    0x36A0: "EventSiteBackingBytes",
+    0x3CF4: "TerrainPathPointBoundsBytes",
+    0x3DCE: "SoundReplayDelayHeadBytes",
+    0x3E24: "SoundLoadedFlagBytes",
 }
 
 
@@ -947,7 +968,7 @@ def _data_layout(image):
             if address + first in UNIT_VIEWS:
                 # A piece start keeps its own name: its aliases point at it.
                 assert first > 0, (name, hex(address))
-                part = f"Cell{address + first:04X}"
+            part = NAMED_DATA_PIECES.get(address + first, part)
             if address + first in CONTROL_VMTS:
                 view, instance_size, slots = CONTROL_VMTS[address + first]
                 part = view + "Storage"
@@ -1042,12 +1063,12 @@ def _data_layout(image):
         aliases.append(f"  {name}: {view_type} absolute {owner};")
     owner1600 = next(owner for start, _, owner in owners if start == 0x1600)
     aliases.append(f"  Data1600: array[0..511] of Byte absolute {owner1600};")
-    aliases.append("  ClassSlotIndices: GFX.TClassSlotIndices absolute Cell134C;")
-    aliases.append("  Set1418: TByteSet absolute D1418;")
-    aliases.append("  G12BE: Word absolute D12BE;")
+    aliases.append("  ClassSlotIndices: GFX.TClassSlotIndices absolute ClassSlotIndexBytes;")
+    aliases.append("  StockInitializedBuildingKinds: TByteSet absolute BasePriceCappedBuildingKinds;")
+    aliases.append("  MapImageHeightSaveWord: Word absolute MapImageHeightWord;")
     cells = {owner for _, _, owner in owners}
     for address, (view, size) in UNIT_VIEWS.items():
-        assert f"Cell{address:04X}" in cells and address + size <= GAME_DATA_END, (view, address)
+        assert NAMED_DATA_PIECES[address] in cells and address + size <= GAME_DATA_END, (view, address)
     var_block = ("\n".join(aliases) + "\n") if aliases else ""
     text = (
         "unit DataVal;\n"
@@ -1060,7 +1081,7 @@ def _data_layout(image):
         'interface\n\nuses DUMMY, SCHIRM, ENDE, DATEN, SEG24, SCHLUSS, DATMENU, HIGHSCOR, WASNUN, PAUSE, HELP,\n  INFOBOXU, KOMPASS, LADEN, START, OPTIONEN, UBERMENU, GELDMENU, GFX, CREDIT;\n\n'
         "procedure LoadData;\n\n"
         "type\n"
-        "  TByteSet = set of 0..255;\n  TOptionWords = packed record W0, W2: Word; end;\n"
+        "  TByteSet = set of 0..255;\n  TOptionWords = packed record EconomyDifficulty, UnresolvedOptionWord: Word; end;\n"
         "  TControlVMT0 = packed record Size, NegativeSize: Word; Parent: LongInt; end;\n"
         "  TControlVMT5 = packed record\n    Size, NegativeSize: Word; Parent: LongInt;\n"
         "    Slots: array[0..4] of Pointer;\n  end;\n"

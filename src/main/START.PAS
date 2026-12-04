@@ -1368,9 +1368,9 @@ var
   Index: Byte;
 begin
   for Index := 2 to 8 do
-    if PPlayerColorOrder(@DATEN.Pair0070[3])^[Index] = SelectedColor then begin
-      PPlayerColorOrder(@DATEN.Pair0070[3])^[Index] := DATEN.Pair0070[4];
-      DATEN.Pair0070[4] := SelectedColor;
+    if PPlayerColorOrder(@DATEN.EndingFinanceColorState[3])^[Index] = SelectedColor then begin
+      PPlayerColorOrder(@DATEN.EndingFinanceColorState[3])^[Index] := DATEN.EndingFinanceColorState[4];
+      DATEN.EndingFinanceColorState[4] := SelectedColor;
     end;
 end;
 {$F+}

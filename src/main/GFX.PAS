@@ -42,11 +42,11 @@ type
     GFX keeps its own; the Words are Integer because the body divides by them
     signed (cdq/idiv, not xor dx,dx/div). }
   TMultiTileFootprintView = packed record
-    B0, B1, B2, B3, B4, B5: Byte;
+    UnreadPrefix: array[0..5] of Byte;
     Width: Integer;
     HeightLowByte, HeightHighByte: Byte;
     VariantSpan: Integer;
-    BC, BD, BE, BF: Byte;
+    UnreadSuffix: array[0..3] of Byte;
   end;
   TMultiTileFootprintTable = array[0..255] of TMultiTileFootprintView;
   PMultiTileFootprintTable = ^TMultiTileFootprintTable;
@@ -77,12 +77,12 @@ type
     The callbacks use OPTIONEN.PControlDispatchView for the dispatch calls. }
   TCreditPressDispatchView = packed record
     Pad: array[0..$1B] of Byte;
-    Handler: function(A0, A1: Word; A2, A3: Pointer): Boolean;
+    Handler: function(PointerX, PointerY: Word; PointerArgument1, PointerArgument2: Pointer): Boolean;
   end;
   PCreditPressDispatchView = ^TCreditPressDispatchView;
   TCreditReleaseDispatchView = packed record
     Pad: array[0..$1F] of Byte;
-    Handler: function(A0, A1: Word; A2, A3: Pointer): Boolean;
+    Handler: function(PointerX, PointerY: Word; PointerArgument1, PointerArgument2: Pointer): Boolean;
   end;
   PCreditReleaseDispatchView = ^TCreditReleaseDispatchView;
   TCreditImageOpaqueView = packed record
@@ -124,27 +124,27 @@ type
   end;
   TFootprintViews = array[0..0] of TFootprintView;
   PFootprintViews = ^TFootprintViews;
-  { The 20-byte tile record behind MAP.BuildingAttributesPtr, TRec736E's shape:
-    127 records, WE at +0xe and W10 at +0x10 for the two
-    ValidateTilePlacement dispatches, W12 at +0x12 for the 1DC6/1D10 pair. }
-  TTileRec6 = packed record
+  { The 20-byte tile rule record behind MAP.BuildingAttributesPtr:
+    127 records, terrain rule at +$E and slope rule at +$10 for the two
+    placement checks, and coarse-map scale at +$12. }
+  TPlacementTileRuleView = packed record
     Pad0: array[0..$d] of Byte;
-    WE, W10: Word;
-    W12: Integer;
+    TerrainPlacementRule, SlopePlacementRule: Word;
+    CoarseMapScalePercent: Integer;
   end;
-  TTileRecArr6 = array[0..0] of TTileRec6;
-  PTileRec6 = ^TTileRecArr6;
+  TPlacementTileRuleTable = array[0..0] of TPlacementTileRuleView;
+  PPlacementTileRuleTable = ^TPlacementTileRuleTable;
   { The 16-byte record behind MAP.BuildingPricesPtr: ValidateTilePlacement reads and writes
     the LongInt at +0 through its var parameter, shl ax,4 stride.
-    Layout copies key21 TRec736E (A, gap, C, gap). }
-  TRecE16 = packed record
-    A: LongInt;
+    BAUEN uses a separate view of the same 16-byte record. }
+  TBuildingPriceView = packed record
+    BasePrice: LongInt;
     Gap4: array[0..3] of Byte;
-    C: LongInt;
+    InitialRecordedPrice: LongInt;
     GapC: array[0..3] of Byte;
   end;
-  TRecE16Arr = array[0..0] of TRecE16;
-  PRecE16 = ^TRecE16Arr;
+  TBuildingPriceTable = array[0..0] of TBuildingPriceView;
+  PBuildingPriceTable = ^TBuildingPriceTable;
   { The native object has eight data bytes followed by its constructor VMT word. }
   TCalendarState = object
     MonthNames: PMonthNameTable;
@@ -296,22 +296,27 @@ end;
 { ADDRESS: MAIN 0x00060148 }
 function FormatCalendarDate(var Calendar:TCalendarTextView):string;
 const
-  C138='st';C13B='nd';C13E='rd';C141='th';C144='.';C146=' ';
+  FirstOrdinalSuffix = 'st';
+  SecondOrdinalSuffix = 'nd';
+  ThirdOrdinalSuffix = 'rd';
+  DefaultOrdinalSuffix = 'th';
+  DayPeriod = '.';
+  DateSpace = ' ';
 var Suffix:string[3];
 begin
   case MAP.Pad64BE[0] of
     1,2:
       case Calendar.Day of
-        1,21,31:Suffix:=C138;
-        2,22:Suffix:=C13B;
-        3,23:Suffix:=C13E;
-      else Suffix:=C141;
+        1,21,31:Suffix:=FirstOrdinalSuffix;
+        2,22:Suffix:=SecondOrdinalSuffix;
+        3,23:Suffix:=ThirdOrdinalSuffix;
+      else Suffix:=DefaultOrdinalSuffix;
       end;
-    0:Suffix:=C144;
+    0:Suffix:=DayPeriod;
     3:Suffix:='';
   end;
-  FormatCalendarDate:=IntToStr(Calendar.Day)+Suffix+C146+
-    PMonthNameTable(Calendar.MonthNames)^[Calendar.Month]+C146+IntToStr(Calendar.Year);
+  FormatCalendarDate:=IntToStr(Calendar.Day)+Suffix+DateSpace+
+    PMonthNameTable(Calendar.MonthNames)^[Calendar.Month]+DateSpace+IntToStr(Calendar.Year);
 end;
 
 
@@ -415,7 +420,7 @@ begin
     ResultCode := $16;
     goto Done;
   end;
-  Cost := PRecE16(MAP.BuildingPricesPtr)^[BuildingKind].A;
+  Cost := PBuildingPriceTable(MAP.BuildingPricesPtr)^[BuildingKind].BasePrice;
   if GetActorBalance(Actor) < Cost then
     if Actor = 1 then
     begin
@@ -434,7 +439,8 @@ ScanColumns:
   if ResultCode <> 0 then goto NextRow;
   if GetMaxCellHeight(ScanColumn, ScanRow) > GetMinCellHeight(ScanColumn, ScanRow) then
   begin
-    if (PTileRec6(MAP.BuildingAttributesPtr)^[BuildingKind].WE = 2) and (BuildingKind <> $C) then
+    if (PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].TerrainPlacementRule = 2) and (
+      BuildingKind <> $C) then
     begin
       Cost := Cost + MAP.EconomyStatistics.UnevenGroundCost;
       if GetActorBalance(Actor) < Cost then
@@ -465,8 +471,8 @@ ScanColumns:
               then
             begin
               ResultCode := $1;
-              MAP.W64BA := ScanColumn;
-              MAP.W64BC := ScanRow;
+              MAP.BlockedTileX := ScanColumn;
+              MAP.BlockedTileY := ScanRow;
               goto AfterBaseChecks;
             end;
   if GetMaxCellHeight(ScanColumn, ScanRow) <> BaseHeight then
@@ -474,7 +480,7 @@ ScanColumns:
     ResultCode := $C;
     goto AfterBaseChecks;
   end;
-  case PTileRec6(MAP.BuildingAttributesPtr)^[BuildingKind].WE of
+  case PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].TerrainPlacementRule of
               0: if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] <> 0 then ResultCode := $11;
               1: if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] <> 1 then ResultCode := $12;
               2: if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] = 2 then ResultCode := $0B;
@@ -502,7 +508,7 @@ ScanColumns:
             end;
   AfterBaseChecks:
   if ResultCode <> 0 then goto NextColumn;
-  case PTileRec6(MAP.BuildingAttributesPtr)^[BuildingKind].W10 of
+  case PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].SlopePlacementRule of
                 0: if MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <> $10 then ResultCode := $14;
                 1: if (MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] >= 8) and
                   (MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <= $B)
@@ -837,8 +843,8 @@ end;
 procedure CacheBitmapCanvasHandles;
 type PWord6 = ^Word;
 begin
-  MAP.W5FC0 := Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$2])^).Canvas.Handle;
-  MAP.W5FC2 := Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$E])^).Canvas.Handle;
+  MAP.PalmAtlasDC := Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$2])^).Canvas.Handle;
+  MAP.HouseAtlasDC := Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$E])^).Canvas.Handle;
   PWord6(@MAP.Pad5FC4[$0])^ := Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$12])^).Canvas.Handle;
   PWord6(@MAP.Pad5FC4[$2])^ := Graphics.TBitmap(PPtr6(@MAP.Pad6032[$8])^).Canvas.Handle;
   PWord6(@MAP.Pad5FC4[$4])^ := Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$16])^).Canvas.Handle;
@@ -1013,9 +1019,9 @@ begin
   ScaleCoarseMapDiamond(
     PFootprintViews(MAP.Sel10Board)^[BuildingKind].Width div 2 + TileX,
     PFootprintViews(MAP.Sel10Board)^[BuildingKind].Height div 2 + TileY,
-    PTileRec6(MAP.BuildingAttributesPtr)^[BuildingKind].W12,
-    MaxInt32(1, MinInt32(MAP.G64BF shr 1,
-      Abs(PTileRec6(MAP.BuildingAttributesPtr)^[BuildingKind].W12 - $64) div 6)),
+    PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].CoarseMapScalePercent,
+    MaxInt32(1, MinInt32(MAP.CoarseMapEffectExtent shr 1,
+      Abs(PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].CoarseMapScalePercent - $64) div 6)),
     ReverseScale);
 end;
 
@@ -1034,9 +1040,9 @@ begin
   ScaleCoarseMapDiamondAndRedraw(
     PFootprintViews(MAP.Sel10Board)^[BuildingKind].Width div 2 + TileX,
     PFootprintViews(MAP.Sel10Board)^[BuildingKind].Height div 2 + TileY,
-    PTileRec6(MAP.BuildingAttributesPtr)^[BuildingKind].W12,
-    MaxInt32(1, MinInt32(MAP.G64BF shr 1,
-      Abs(PTileRec6(MAP.BuildingAttributesPtr)^[BuildingKind].W12 - $64) div 6)),
+    PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].CoarseMapScalePercent,
+    MaxInt32(1, MinInt32(MAP.CoarseMapEffectExtent shr 1,
+      Abs(PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].CoarseMapScalePercent - $64) div 6)),
     ReverseScale);
 end;
 
@@ -1448,8 +1454,8 @@ var
 begin
   MAP.ViewportOriginX := $14;
   MAP.ViewportOriginY := $14;
-  PPair2_6(@MAP.P604C)^.X := $14;
-  PPair2_6(@MAP.P604C)^.Y := $14;
+  PPair2_6(@MAP.SavedMapPointBits)^.X := $14;
+  PPair2_6(@MAP.SavedMapPointBits)^.Y := $14;
   for Row := 0 to 60 do
     for Col := 0 to 10 do
     begin

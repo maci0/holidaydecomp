@@ -448,7 +448,7 @@ begin
     if (Queue^[SlotIndex].Stamp = -1) or (SlotIndex = 25) then
     begin
       MAP.SelectedNewsIndex := SlotIndex;
-      MAP.W6664 := SlotIndex;
+      MAP.LatestNewsSlotIndex := SlotIndex;
       if SlotIndex = 25 then
         for ShiftIndex := 0 to 24 do
         begin
@@ -777,8 +777,8 @@ SOUND.SetWaveOutputVolume
   end;
   MarkerHandle := Marker.Canvas.Handle;
   Handles.Dest := TV.tvimage.Canvas.Handle;
-  MAP.B6662 := 0;
-  if IsMonitorControlHit(X, Y, 2) and (MAP.B6663 = 1) then
+  MAP.NewsMonitorCloseRequested := 0;
+  if IsMonitorControlHit(X, Y, 2) and (MAP.NewsMonitorInputReady = 1) then
   begin
     Region := 2;
     WinProcs.BitBlt(Handles.Dest, Bounds.Rows[2].AX, Bounds.Rows[2].AY,
@@ -792,7 +792,7 @@ SOUND.PlaySoundEffect
 {$ENDIF}
 (8);
   end;
-  if IsMonitorControlHit(X, Y, 3) and (MAP.B6663 = 1) then
+  if IsMonitorControlHit(X, Y, 3) and (MAP.NewsMonitorInputReady = 1) then
   begin
     Region := 3;
     WinProcs.BitBlt(Handles.Dest, Bounds.Rows[3].AX, Bounds.Rows[3].AY,
@@ -806,7 +806,7 @@ SOUND.PlaySoundEffect
 {$ENDIF}
 (8);
   end;
-  if IsMonitorControlHit(X, Y, 1) and (MAP.B6663 = 1) then
+  if IsMonitorControlHit(X, Y, 1) and (MAP.NewsMonitorInputReady = 1) then
   begin
     Region := 1;
     TV.tvimage.Refresh;
@@ -818,7 +818,7 @@ SOUND.PlaySoundEffect
 {$ENDIF}
 (8);
   end;
-  if IsMonitorControlHit(X, Y, 4) and (MAP.B6663 = 1) then
+  if IsMonitorControlHit(X, Y, 4) and (MAP.NewsMonitorInputReady = 1) then
   begin
     Region := 4;
     WinProcs.BitBlt(Handles.Dest, Bounds.Rows[4].AX, Bounds.Rows[4].AY,
@@ -832,7 +832,7 @@ SOUND.PlaySoundEffect
 {$ENDIF}
 (8);
   end;
-  MAP.B6663 := 0;
+  MAP.NewsMonitorInputReady := 0;
 end;
 
 { ADDRESS: MAIN 0x00091794 }
@@ -849,7 +849,7 @@ var
   Playback: TNewsPlaybackView absolute MAP.NewsPlaybackStateBytes;
   Region: Byte absolute MAP.NewsPressedRegionStorage;
 begin
-  if IsMonitorControlHit(X, Y, 2) and (MAP.B6663 = 0) and (Region = 2) then
+  if IsMonitorControlHit(X, Y, 2) and (MAP.NewsMonitorInputReady = 0) and (Region = 2) then
   begin
     if Integer(MAP.SelectedNewsIndex) > 0 then
       Dec(MAP.SelectedNewsIndex)
@@ -865,12 +865,12 @@ SOUND.PlaySoundEffect
 {$ENDIF}
 ($A);
   end;
-  if IsMonitorControlHit(X, Y, 3) and (MAP.B6663 = 0) and (Region = 3) then
+  if IsMonitorControlHit(X, Y, 3) and (MAP.NewsMonitorInputReady = 0) and (Region = 3) then
   begin
-    if Integer(MAP.SelectedNewsIndex) < Integer(MAP.W6664) then
+    if Integer(MAP.SelectedNewsIndex) < Integer(MAP.LatestNewsSlotIndex) then
       Inc(MAP.SelectedNewsIndex)
     else
-      MAP.SelectedNewsIndex := MAP.W6664;
+      MAP.SelectedNewsIndex := MAP.LatestNewsSlotIndex;
     Playback.Phase := 3;
     DrawNewsEntry(MAP.SelectedNewsIndex);
 
@@ -881,7 +881,7 @@ SOUND.PlaySoundEffect
 {$ENDIF}
 ($A);
   end;
-  if IsMonitorControlHit(X, Y, 1) and (MAP.B6663 = 0) and (Region = 1) then
+  if IsMonitorControlHit(X, Y, 1) and (MAP.NewsMonitorInputReady = 0) and (Region = 1) then
   begin
     if MAP.NewsCenterOnEvent = 1 then
     begin
@@ -913,9 +913,9 @@ SOUND.PlaySoundEffect
 ($A);
     end;
   end;
-  if IsMonitorControlHit(X, Y, 4) and (MAP.B6663 = 0) and (Region = 4) then
+  if IsMonitorControlHit(X, Y, 4) and (MAP.NewsMonitorInputReady = 0) and (Region = 4) then
   begin
-    MAP.B6662 := 1;
+    MAP.NewsMonitorCloseRequested := 1;
 
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
@@ -924,10 +924,10 @@ SOUND.PlaySoundEffect
 {$ENDIF}
 ($A);
   end;
-  MAP.B6663 := 1;
-  if MAP.B6662 = 1 then
+  MAP.NewsMonitorInputReady := 1;
+  if MAP.NewsMonitorCloseRequested = 1 then
     CloseNewsMonitor;
-  if MAP.B6662 = 0 then
+  if MAP.NewsMonitorCloseRequested = 0 then
     DrawNewsEntry(MAP.SelectedNewsIndex);
 end;
 
@@ -966,7 +966,7 @@ SOUND.SetWaveOutputVolume
 (MAP.WaveEffectsVolume);
     MAP.NewsSpeechOpen := 0;
   end;
-  if IsMonitorControlHit(X, Y, 5) and (MAP.B6663 = 1) then
+  if IsMonitorControlHit(X, Y, 5) and (MAP.NewsMonitorInputReady = 1) then
   begin
     Region := 5;
     Handles.Source := Pictures[1].Canvas.Handle;
@@ -974,7 +974,7 @@ SOUND.SetWaveOutputVolume
     WinProcs.BitBlt(Handles.Dest, 0, 0, $10, $10, Handles.Source, 0, 0, $00CC0020);
     TV.tvleiimage.Refresh;
   end;
-  if IsMonitorControlHit(X, Y, 6) and (MAP.B6663 = 1) then
+  if IsMonitorControlHit(X, Y, 6) and (MAP.NewsMonitorInputReady = 1) then
   begin
     Region := 6;
     WinProcs.GetCursorPos(Cursor);
@@ -982,7 +982,7 @@ SOUND.SetWaveOutputVolume
     Cursor.Y := Cursor.Y - TV.Top;
     TV.ClientHeight := $10;
   end;
-  MAP.B6663 := 0;
+  MAP.NewsMonitorInputReady := 0;
 end;
 
 { ADDRESS: MAIN 0x00091a4b }
@@ -1002,11 +1002,11 @@ var
   Bounds: TLabelBounds9 absolute KOMPASS.Data1A00_0000;
   Region: Byte absolute MAP.NewsPressedRegionStorage;
 begin
-  if IsMonitorControlHit(X, Y, 5) and (MAP.B6663 = 0) and (Region = 5) then
-    MAP.B6662 := 1;
+  if IsMonitorControlHit(X, Y, 5) and (MAP.NewsMonitorInputReady = 0) and (Region = 5) then
+    MAP.NewsMonitorCloseRequested := 1;
   if Region = 6 then
     TV.ClientHeight := $14F;
-  if MAP.B6662 = 1 then
+  if MAP.NewsMonitorCloseRequested = 1 then
     CloseNewsMonitor;
   Handles.Source := Back.Canvas.Handle;
   Handles.Dest := TV.tvleiimage.Canvas.Handle;
@@ -1014,9 +1014,9 @@ begin
   GFX.DrawBitmapText(Pointer(TV.tvleiimage), $A, 0, 0, Bounds.Right - Bounds.Left,
     0, 1, PLabelText9(MAP.NewsTitleTextPtr)^);
   TV.tvleiimage.Refresh;
-  if MAP.B6662 = 0 then
+  if MAP.NewsMonitorCloseRequested = 0 then
     DrawNewsEntry(MAP.SelectedNewsIndex);
-  MAP.B6663 := 1;
+  MAP.NewsMonitorInputReady := 1;
 end;
 
 { ADDRESS: MAIN 0x00091b3e }
@@ -1220,9 +1220,9 @@ begin
   MAP.NewsWindowTop := (ScreenHeight - $14E) div 2;
   MAP.NewsWindowLeft := (ScreenWidth - $160) div 2;
   MAP.NewsQueueEmptyFlag := 1;
-  MAP.B6663 := 1;
-  MAP.B6662 := 0;
-  MAP.W6664 := 0;
+  MAP.NewsMonitorInputReady := 1;
+  MAP.NewsMonitorCloseRequested := 0;
+  MAP.LatestNewsSlotIndex := 0;
   MAP.SelectedNewsIndex := 0;
   MonitorBackground := Graphics.TBitmap.Create;
   MonitorBackground.LoadFromFile(MAP.BitmapDirectory + 'tvbild.BMP');
@@ -1255,15 +1255,15 @@ end;
 procedure WriteNewsMonitorState(var F: file);
 {$I-}
 begin
-  BlockWrite(F, MAP.W6664, $2);
+  BlockWrite(F, MAP.LatestNewsSlotIndex, $2);
   BlockWrite(F, MAP.NewsQueueEmptyFlag, $1);
   BlockWrite(F, MAP.SelectedNewsIndex, $2);
   BlockWrite(F, PNewsQueueStorage(MAP.NewsQueuePtr)^, $1CD8);
   BlockWrite(F, MAP.NewsWindowLeft, $4);
   BlockWrite(F, MAP.NewsCenterOnEvent, $1);
   BlockWrite(F, MAP.NewsPressedRegionStorage[0], $1);
-  BlockWrite(F, MAP.B6662, $1);
-  BlockWrite(F, MAP.B6663, $1);
+  BlockWrite(F, MAP.NewsMonitorCloseRequested, $1);
+  BlockWrite(F, MAP.NewsMonitorInputReady, $1);
 end;
 {$I+}
 
@@ -1271,15 +1271,15 @@ end;
 procedure ReadNewsMonitorState(var F: file);
 {$I-}
 begin
-  BlockRead(F, MAP.W6664, $2);
+  BlockRead(F, MAP.LatestNewsSlotIndex, $2);
   BlockRead(F, MAP.NewsQueueEmptyFlag, $1);
   BlockRead(F, MAP.SelectedNewsIndex, $2);
   BlockRead(F, PNewsQueueStorage(MAP.NewsQueuePtr)^, $1CD8);
   BlockRead(F, MAP.NewsWindowLeft, $4);
   BlockRead(F, MAP.NewsCenterOnEvent, $1);
   BlockRead(F, MAP.NewsPressedRegionStorage[0], $1);
-  BlockRead(F, MAP.B6662, $1);
-  BlockRead(F, MAP.B6663, $1);
+  BlockRead(F, MAP.NewsMonitorCloseRequested, $1);
+  BlockRead(F, MAP.NewsMonitorInputReady, $1);
 end;
 {$I+}
 
@@ -1352,10 +1352,10 @@ SOUND.PlaySoundEffect
       $27:
         begin
           StopTV;
-          if Integer(MAP.SelectedNewsIndex) < Integer(MAP.W6664) then
+          if Integer(MAP.SelectedNewsIndex) < Integer(MAP.LatestNewsSlotIndex) then
             Inc(MAP.SelectedNewsIndex)
           else
-            MAP.SelectedNewsIndex := MAP.W6664;
+            MAP.SelectedNewsIndex := MAP.LatestNewsSlotIndex;
           Playback.Phase := 3;
           DrawNewsEntry(MAP.SelectedNewsIndex);
 
