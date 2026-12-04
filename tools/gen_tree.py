@@ -1910,6 +1910,13 @@ type
   TCreditCloseButton = object(DATEN.TButtonCallbacks)
     procedure Activate;virtual;
   end;
+  TCreditWindowStateView = packed record
+    Pad0: array[0..$17B] of Byte;
+    Image: TImage;
+    BackgroundBitmap, ButtonBitmap, PressedButtonBitmap: Graphics.TBitmap;
+    CloseButton, CornerCloseButton: TCreditCloseButton;
+  end;
+  PCreditWindowStateView = ^TCreditWindowStateView;
   PByteValue = ^Byte;
   PBytePointerSlot = ^PByteValue;
 
@@ -2291,7 +2298,7 @@ type
     HistoryGraphs: PFinanceHistoryTable;
     MenuButton: TFinanceMenuButton;
     PrimaryCaption, SecondaryCaption, ValueCaption: DATEN.TLabelCallbacks;
-    ItemBounds: PFinanceItemBoundsTable; UnknownStateByte: Byte; ValueToggle: TFinanceValueToggle;
+    ItemBounds: PFinanceItemBoundsTable; TitleDoubleClick: Byte; ValueToggle: TFinanceValueToggle;
   end;
   PFinanceWindowStateView = ^TFinanceWindowStateView;
 const
@@ -10693,9 +10700,6 @@ begin
   ANIM.RenderAnimationFrame;
 end;""", 'hand-written: four signed orientation transforms and clamps, origin recalculation, actual map shift and reserved-animation reset/redraw; var state keeps eight physical argument bytes; isolated 633B, 234/234 shapes, 527/633 raw bytes, only mode DS and direct-call operands differ; no raw match claimed'),
         ('procedure InitializeVerticalMapScrollbar(Left, Top, Width, Height: Integer; Window: Pointer);', r"""procedure InitializeVerticalMapScrollbar(Left, Top, Width, Height: Integer; Window: Pointer);
-type
-
-  PBitmapSlot = ^Pointer;
 var
   Src, Dest: Word;
 begin
@@ -10738,8 +10742,6 @@ end;""",
             'hand-written: the LongInt ratio (66 instructions, FAR retf 4 = var TMainWindowStateView A0@bp+6, function result in DX:AX, round 45 decode): seven LongInt slots fill the enter 0x1c frame exactly - result at bp-4, then V1 bp-8, V2 bp-0xc, V3 bp-0x10, C16 bp-0x14, T bp-0x18, R bp-0x1c - declared in that order; V1/V2/V3 are VerticalMinimum/VerticalMaximum/VerticalPosition widened with cdq, T is VerticalScrollbarImage^.W24 - $10 - $13 computed in 16 bits (two sub, no sbb) then widened, C16 := 16 is a real local the multiply reads back from bp-0x14 rather than an immediate, and R := ((V3 - V1) * (T - C16) + (V2 - V1) * C16) div (V2 - V1). The operand order is settled by tools/byte_match.py: this ordering agrees on all 66 instructions and byte-identical bytes 0..107, where the first divergence is the _LMUL offset word no probe can reproduce, while the other ordering agrees on 49 of 66 and 10 bytes; helpers are _LMUL 0x14a4 and _LDIV 0x14e1',
         ),
         ('procedure DrawVerticalMapScrollbarThumb(var Window: TMainWindowStateView);', r"""procedure DrawVerticalMapScrollbarThumb(var Window: TMainWindowStateView);
-type
-  PBitmapSlot = ^Pointer;
 var
   Src, Dest: Word;
 begin
@@ -10752,9 +10754,6 @@ begin
   TImage(Window.VerticalScrollbarImage).Refresh;
 end;""", 'hand-written: vertical thumb AND/XOR passes and image Refresh; established bitmap 6016 and real VCL/GDI calls; isolated 151B, 59/59 shapes, 117/151 raw bytes, DS/call operands only; no raw match claimed'),
         ('procedure RestoreVerticalMapScrollbarBackground(Window: Pointer);', r"""procedure RestoreVerticalMapScrollbarBackground(Window: Pointer);
-type
-
-  PBitmapSlot = ^Pointer;
 var
   Src, Dest: Word;
 begin
@@ -13983,12 +13982,6 @@ end;""",
         ),
         ('procedure ShowCredits(var Window);', r"""procedure ShowCredits(var Window);
 type
-  TCreditWindowStateView = packed record
-    Pad0: array[0..$17B] of Byte;
-    Image: TImage;
-    BackgroundBitmap, ButtonBitmap, PressedButtonBitmap: Graphics.TBitmap;
-    CloseButton, CornerCloseButton: TCreditCloseButton;
-  end;
   PCreditCaptionView = ^TCreditCaptionView;
   TCreditCaptionView = packed record Pad0: array[0..$CFF] of Byte; Caption: String; end;
 const
@@ -14030,9 +14023,9 @@ end;""", 'hand-written: native 6:3C42 has 557 bytes and 214 instructions. Two di
 begin
   TCreditform(P).Hide;
   TControl(PPointerSlot(@MAP.OptionsFormSlot.FormPtr)^).Enabled := True;
-  TObject(PPointerSlot(@TCreditform(P).UnrecoveredState[0])^).Free;
-  TObject(PPointerSlot(@TCreditform(P).UnrecoveredState[4])^).Free;
-  TObject(PPointerSlot(@TCreditform(P).UnrecoveredState[8])^).Free;
+  TObject(PCreditWindowStateView(P)^.BackgroundBitmap).Free;
+  TObject(PCreditWindowStateView(P)^.ButtonBitmap).Free;
+  TObject(PCreditWindowStateView(P)^.PressedButtonBitmap).Free;
   TCreditform(P).Close;
 end;""",
             'hand-written: native credit close path and field offsets; measured in docs/findings.md',
@@ -22475,7 +22468,7 @@ begin
   CloseEndingWindow(PEndingWindowView(State.Form)^);
   TControl(MAP.MainScreenFormPtr).BringToFront;
   SCHIRM.ResumeMainAnimationTimer;
-  if State.Form.UnrecoveredState[$878] <> 0 then
+  if PEndingWindowView(State.Form)^.MusicWasEnabled <> 0 then
     BAUMENU.StartMusicPlayback;
 end;""", 'native ending button callback: owning family, receiver and complete body reviewed; no stored verdict'),
         ('procedure TEndingScoresButton.Activate;', r"""procedure TEndingScoresButton.Activate;
@@ -25101,7 +25094,7 @@ begin
   BlockWrite(Stream, Window.DragOffset, 4);
   BlockWrite(Stream, Window.DragPosition, 4);
   BlockWrite(Stream, Window.Dragging, 1);
-  BlockWrite(Stream, Window.UnknownStateByte, 1);
+  BlockWrite(Stream, Window.TitleDoubleClick, 1);
   BlockWrite(Stream, Window.HistoryGraphs^, $3C28);
   {$I+}
 end;""",
@@ -25126,7 +25119,7 @@ begin
   BlockRead(Stream, Window.DragOffset, 4);
   BlockRead(Stream, Window.DragPosition, 4);
   BlockRead(Stream, Window.Dragging, 1);
-  BlockRead(Stream, Window.UnknownStateByte, 1);
+  BlockRead(Stream, Window.TitleDoubleClick, 1);
   BlockRead(Stream, Window.HistoryGraphs^, $3C28);
   {$I+}
 end;""",
@@ -43826,7 +43819,6 @@ var Src, Dest: Word;
   PDragPoint = ^TPoint;
 """,
     ("THauptschirm", "UeberschriftbildMouseDown"): r"""type
-
   PDragOffsetPoint = ^TPoint;
 """,
     ("THauptschirm", "FormShow"): r"""type
@@ -43884,7 +43876,7 @@ var
   PFinanceDrag = ^TFinanceDrag;
   PPoint = ^TPoint;
 """,
-    ("TDateimenue", "FormKeyDown"): 'type\n TFileMenuWindowBytes=array[0..$4DF]of Byte;PFileMenuWindowBytes=^TFileMenuWindowBytes;PIntegerValue=^Integer;',
+    ("TDateimenue", "FormKeyDown"): 'type\n TFileMenuWindowBytes=array[0..$4DF]of Byte;PFileMenuWindowBytes=^TFileMenuWindowBytes;',
     ("TDateimenue", "DateimenuebildMouseDown"): r"""type
  TFileMenuWindowBytes=array[0..$4DF]of Byte;PFileMenuWindowBytes=^TFileMenuWindowBytes;TFileMenuWords=array[0..1]of
    Word;PFileMenuWords=^TFileMenuWords;
@@ -44595,7 +44587,7 @@ end;""",
   end;
   1000:begin
    START.ReleaseStartWindowBitmaps(@START.TStartWindowStateView(PPointerSlot(@MAP.StartFormPtr)^^));
-   if UnrecoveredState[1]<>0 then
+   if Byte(ScenarioModeFlag)<>0 then
    begin
     MAP.PlayerSetupSnapshot.PlayerDisplayName:=PSessionStartOptions(PPointerSlot(@MAP.StartFormPtr)^)^.Name;
     PPlayerColorOrderCopy(@MAP.PlayerSetupSnapshot.PlayerColorOrder)^ :=
@@ -44685,7 +44677,7 @@ end;""",
   1500:begin
    SCHIRM.InitializeMainWindowControls(SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
    Timer1.Enabled:=False;
-   if UnrecoveredState[0]<>0 then
+   if LoadMapFlag<>0 then
    begin
     WASNUN.ShowProgressMessage(0,@DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
     WASNUN.UpdateProgressPercent(100,@DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
@@ -44694,7 +44686,7 @@ end;""",
     MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.MapDirectory+DataVal.SelectedMapFileName);
     DATEN.ApplyAudioAndRefreshWindows;
    end;
-   if UnrecoveredState[1]<>0 then
+   if Byte(ScenarioModeFlag)<>0 then
    begin
     WASNUN.ShowProgressMessage(0,@DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
     WASNUN.UpdateProgressPercent(100,@DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
@@ -44960,7 +44952,7 @@ end;""",
   end;
   1000:begin
    START.ReleaseStartWindowBitmaps(@START.TStartWindowStateView(PPointerSlot(@MAP.StartFormPtr)^^));
-   if UnrecoveredState[1]<>0 then
+   if Byte(ScenarioModeFlag)<>0 then
    begin
     MAP.PlayerSetupSnapshot.PlayerDisplayName:=PSessionStartOptions(PPointerSlot(@MAP.StartFormPtr)^)^.Name;
     PPlayerColorOrderCopy(@MAP.PlayerSetupSnapshot.PlayerColorOrder)^ :=
@@ -45050,7 +45042,7 @@ end;""",
   1500:begin
    SCHIRM.InitializeMainWindowControls(SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
    Timer1.Enabled:=False;
-   if UnrecoveredState[0]<>0 then
+   if LoadMapFlag<>0 then
    begin
     WASNUN.ShowProgressMessage(0,@DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
     WASNUN.UpdateProgressPercent(100,@DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
@@ -45059,7 +45051,7 @@ end;""",
     MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.MapDirectory+DataVal.SelectedMapFileName);
     DATEN.ApplyAudioAndRefreshWindows;
    end;
-   if UnrecoveredState[1]<>0 then
+   if Byte(ScenarioModeFlag)<>0 then
    begin
     WASNUN.ShowProgressMessage(0,@DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
     WASNUN.UpdateProgressPercent(100,@DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
@@ -45953,7 +45945,7 @@ end;""",
     PFinanceDrag(Self)^.X0 := PFinanceDrag(Self)^.X0 - TControl(@GFX.PByteValue(MAP.FinanceMenuFormPtr)^).Left;
     PFinanceDrag(Self)^.Y0 := PFinanceDrag(Self)^.Y0 - TControl(@GFX.PByteValue(MAP.FinanceMenuFormPtr)^).Top;
     TControl(@GFX.PByteValue(MAP.FinanceMenuFormPtr)^).Height := $10;
-    UnrecoveredState[$50E] := Ord(ssDouble in Shift);
+    PFinanceWindowStateView(Self)^.TitleDoubleClick := Ord(ssDouble in Shift);
   end;""",
     ("TGeldmenuform", "UeberschriftImageMouseMove"): r"""  if (PFinanceInteractionView(Self)^.PressedButton = 6) and (ssLeft in Shift) then
   begin
@@ -45985,7 +45977,7 @@ end;""",
     if HitTestFinanceItem(Word(X), Word(Y), 5, PFinanceItemTableView(Self)^) <> 0 then
       CloseFinanceWindow(@GFX.PByteValue(MAP.FinanceMenuFormPtr)^);
   end;
-  if (PFinanceInteractionView(Self)^.PressedButton = 6) and (UnrecoveredState[$50E] = 0) then
+  if (PFinanceInteractionView(Self)^.PressedButton = 6) and (PFinanceWindowStateView(Self)^.TitleDoubleClick = 0) then
     TControl(@GFX.PByteValue(MAP.FinanceMenuFormPtr)^).Height :=
       PFinanceItemTableView(Self)^.Items^[0].Bottom + 1;
   PFinanceInteractionView(Self)^.PressedButton := 0;""",
@@ -46024,9 +46016,9 @@ end;""",
   PMenuControlDispatchView(@PFileMenuWindowBytes(Self)^[FileListDownButtonOffset])^.Enable(PMenuImageView(Self)^.Image);
   DATEN.DeactivateModeButton(0);
   TImage(PMenuImageView(Self)^.Image).Refresh;""",
-    ('TSchlussform', 'Timer1Timer'): r""" if (UnrecoveredState[$87A]<>0) and (Filmplayer.Length=Filmplayer.Position) then
+    ('TSchlussform', 'Timer1Timer'): r""" if (PEndingWindowView(Self)^.FilmPlaying<>0) and (Filmplayer.Length=Filmplayer.Position) then
   FinishEndingMovie(PEndingWindowView(Self)^);
- if (UnrecoveredState[$87B]<>0) and (MusikPlayer.Length=MusikPlayer.Position) then
+ if (PEndingWindowView(Self)^.MusicActive<>0) and (MusikPlayer.Length=MusikPlayer.Position) then
  begin
   if MusikPlayer.FileName<>MAP.MusicDirectoryView.Directory + 'endeloop.mid' then
   begin
@@ -46896,7 +46888,8 @@ end;""",
           if Integer(SelectedRowIndex) < RowCount then
           begin
             Inc(SelectedRowIndex);
-            if FirstVisibleRow + PIntegerValue(@Pad0[$15])^ <= Integer(SelectedRowIndex) then Inc(FirstVisibleRow);
+            if FirstVisibleRow + UIBASE.PBitmapList(@Pad0[0])^.VisibleCapacity <=
+              Integer(SelectedRowIndex) then Inc(FirstVisibleRow);
             PMenuControlDispatchView(@Pad0[0])^.Draw(PMenuImageView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Image);
           end;
     end
@@ -46946,7 +46939,8 @@ end;""",
           if Integer(SelectedRowIndex) < RowCount then
           begin
             Inc(SelectedRowIndex);
-            if FirstVisibleRow + PIntegerValue(@Pad0[$15])^ <= Integer(SelectedRowIndex) then Inc(FirstVisibleRow);
+            if FirstVisibleRow + UIBASE.PBitmapList(@Pad0[0])^.VisibleCapacity <=
+              Integer(SelectedRowIndex) then Inc(FirstVisibleRow);
             PMenuControlDispatchView(@Pad0[0])^.Draw(PMenuImageView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Image);
           end;
     end
@@ -48036,6 +48030,9 @@ def class_block(
             decls.extend(("  private",
                           "    { TBuildMenuHit exposes the named fields over this same storage. }",
                           f"    PrivateStateStorage: array[0..{tail - 1}] of Byte;"))
+            published_open = False
+        elif cls == "THintergrund":
+            decls.extend(("  private", "    LoadMapFlag: Byte;", "    ScenarioModeFlag: Boolean;"))
             published_open = False
         elif tail:
             if cls == "TSchlussform":

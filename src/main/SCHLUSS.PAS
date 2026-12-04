@@ -177,7 +177,7 @@ begin
   CloseEndingWindow(PEndingWindowView(State.Form)^);
   TControl(MAP.MainScreenFormPtr).BringToFront;
   SCHIRM.ResumeMainAnimationTimer;
-  if State.Form.UnrecoveredState[$878] <> 0 then
+  if PEndingWindowView(State.Form)^.MusicWasEnabled <> 0 then
 
 {$IFDEF ENGLISH}
 MIDIPLAY.StartMusicPlayback
@@ -745,9 +745,9 @@ end;
 { ADDRESS: MAIN 0x000d187f }
 procedure TSchlussform.Timer1Timer(Sender: TObject);
 begin
- if (UnrecoveredState[$87A]<>0) and (Filmplayer.Length=Filmplayer.Position) then
+ if (PEndingWindowView(Self)^.FilmPlaying<>0) and (Filmplayer.Length=Filmplayer.Position) then
   FinishEndingMovie(PEndingWindowView(Self)^);
- if (UnrecoveredState[$87B]<>0) and (MusikPlayer.Length=MusikPlayer.Position) then
+ if (PEndingWindowView(Self)^.MusicActive<>0) and (MusikPlayer.Length=MusikPlayer.Position) then
  begin
   if MusikPlayer.FileName<>MAP.MusicDirectoryView.Directory + 'endeloop.mid' then
   begin

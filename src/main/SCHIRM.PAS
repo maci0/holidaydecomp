@@ -510,9 +510,6 @@ end;
 
 { ADDRESS: MAIN 0x00040a55 }
 procedure InitializeVerticalMapScrollbar(Left, Top, Width, Height: Integer; Window: Pointer);
-type
-
-  PBitmapSlot = ^Pointer;
 var
   Src, Dest: Word;
 begin
@@ -553,8 +550,6 @@ end;
 
 { ADDRESS: MAIN 0x00040bf4 }
 procedure DrawVerticalMapScrollbarThumb(var Window: TMainWindowStateView);
-type
-  PBitmapSlot = ^Pointer;
 var
   Src, Dest: Word;
 begin
@@ -569,9 +564,6 @@ end;
 
 { ADDRESS: MAIN 0x00040c8b }
 procedure RestoreVerticalMapScrollbarBackground(Window: Pointer);
-type
-
-  PBitmapSlot = ^Pointer;
 var
   Src, Dest: Word;
 begin
@@ -974,7 +966,6 @@ end;
 procedure THauptschirm.UeberschriftbildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState;
   X, Y: Integer);
 type
-
   PDragOffsetPoint = ^TPoint;
 begin
   PMainWindowStateView(Self)^.TitleDoubleClick := Byte(ssDouble in Shift);

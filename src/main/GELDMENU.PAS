@@ -111,7 +111,7 @@ type
     HistoryGraphs: PFinanceHistoryTable;
     MenuButton: TFinanceMenuButton;
     PrimaryCaption, SecondaryCaption, ValueCaption: DATEN.TLabelCallbacks;
-    ItemBounds: PFinanceItemBoundsTable; UnknownStateByte: Byte; ValueToggle: TFinanceValueToggle;
+    ItemBounds: PFinanceItemBoundsTable; TitleDoubleClick: Byte; ValueToggle: TFinanceValueToggle;
   end;
   PFinanceWindowStateView = ^TFinanceWindowStateView;
 const
@@ -497,7 +497,7 @@ SOUND.PlaySoundEffect
     PFinanceDrag(Self)^.X0 := PFinanceDrag(Self)^.X0 - TControl(@GFX.PByteValue(MAP.FinanceMenuFormPtr)^).Left;
     PFinanceDrag(Self)^.Y0 := PFinanceDrag(Self)^.Y0 - TControl(@GFX.PByteValue(MAP.FinanceMenuFormPtr)^).Top;
     TControl(@GFX.PByteValue(MAP.FinanceMenuFormPtr)^).Height := $10;
-    UnrecoveredState[$50E] := Ord(ssDouble in Shift);
+    PFinanceWindowStateView(Self)^.TitleDoubleClick := Ord(ssDouble in Shift);
   end;
 end;
 
@@ -539,7 +539,7 @@ SOUND.PlaySoundEffect
     if HitTestFinanceItem(Word(X), Word(Y), 5, PFinanceItemTableView(Self)^) <> 0 then
       CloseFinanceWindow(@GFX.PByteValue(MAP.FinanceMenuFormPtr)^);
   end;
-  if (PFinanceInteractionView(Self)^.PressedButton = 6) and (UnrecoveredState[$50E] = 0) then
+  if (PFinanceInteractionView(Self)^.PressedButton = 6) and (PFinanceWindowStateView(Self)^.TitleDoubleClick = 0) then
     TControl(@GFX.PByteValue(MAP.FinanceMenuFormPtr)^).Height :=
       PFinanceItemTableView(Self)^.Items^[0].Bottom + 1;
   PFinanceInteractionView(Self)^.PressedButton := 0;
@@ -1534,7 +1534,7 @@ begin
   BlockWrite(Stream, Window.DragOffset, 4);
   BlockWrite(Stream, Window.DragPosition, 4);
   BlockWrite(Stream, Window.Dragging, 1);
-  BlockWrite(Stream, Window.UnknownStateByte, 1);
+  BlockWrite(Stream, Window.TitleDoubleClick, 1);
   BlockWrite(Stream, Window.HistoryGraphs^, $3C28);
   {$I+}
 end;
@@ -1549,7 +1549,7 @@ begin
   BlockRead(Stream, Window.DragOffset, 4);
   BlockRead(Stream, Window.DragPosition, 4);
   BlockRead(Stream, Window.Dragging, 1);
-  BlockRead(Stream, Window.UnknownStateByte, 1);
+  BlockRead(Stream, Window.TitleDoubleClick, 1);
   BlockRead(Stream, Window.HistoryGraphs^, $3C28);
   {$I+}
 end;

@@ -24,8 +24,8 @@ type
     MusikMediaPlayer: TMediaPlayer;
     FilmPanel: TPanel;
   private
-    { shortcut: opaque private storage; name fields as accesses are recovered. }
-    UnrecoveredState: array[0..1] of Byte;
+    LoadMapFlag: Byte;
+    ScenarioModeFlag: Boolean;
   published
     procedure AppOnActivate(Sender: TObject);
     procedure FormShow(Sender: TObject);
@@ -287,7 +287,7 @@ GAMELOAD.GenerateMapWithBusyCursor
   end;
   1000:begin
    START.ReleaseStartWindowBitmaps(@START.TStartWindowStateView(PPointerSlot(@MAP.StartFormPtr)^^));
-   if UnrecoveredState[1]<>0 then
+   if Byte(ScenarioModeFlag)<>0 then
    begin
     MAP.PlayerSetupSnapshot.PlayerDisplayName:=PSessionStartOptions(PPointerSlot(@MAP.StartFormPtr)^)^.Name;
     PPlayerColorOrderCopy(@MAP.PlayerSetupSnapshot.PlayerColorOrder)^ :=
@@ -385,7 +385,7 @@ GAMELOAD.LoadGameResources
   1500:begin
    SCHIRM.InitializeMainWindowControls(SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
    Timer1.Enabled:=False;
-   if UnrecoveredState[0]<>0 then
+   if LoadMapFlag<>0 then
    begin
     WASNUN.ShowProgressMessage(0,@DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
     WASNUN.UpdateProgressPercent(100,@DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
@@ -394,7 +394,7 @@ GAMELOAD.LoadGameResources
     MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.MapDirectory+DATEN.SelectedMapFileName);
     DATEN.ApplyAudioAndRefreshWindows;
    end;
-   if UnrecoveredState[1]<>0 then
+   if Byte(ScenarioModeFlag)<>0 then
    begin
     WASNUN.ShowProgressMessage(0,@DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
     WASNUN.UpdateProgressPercent(100,@DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
@@ -692,7 +692,7 @@ GFX.GenerateMapWithBusyCursor
   end;
   1000:begin
    START.ReleaseStartWindowBitmaps(@START.TStartWindowStateView(PPointerSlot(@MAP.StartFormPtr)^^));
-   if UnrecoveredState[1]<>0 then
+   if Byte(ScenarioModeFlag)<>0 then
    begin
     MAP.PlayerSetupSnapshot.PlayerDisplayName:=PSessionStartOptions(PPointerSlot(@MAP.StartFormPtr)^)^.Name;
     PPlayerColorOrderCopy(@MAP.PlayerSetupSnapshot.PlayerColorOrder)^ :=
@@ -790,7 +790,7 @@ GFX.LoadGameResources
   1500:begin
    SCHIRM.InitializeMainWindowControls(SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
    Timer1.Enabled:=False;
-   if UnrecoveredState[0]<>0 then
+   if LoadMapFlag<>0 then
    begin
     WASNUN.ShowProgressMessage(0,@DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
     WASNUN.UpdateProgressPercent(100,@DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
@@ -799,7 +799,7 @@ GFX.LoadGameResources
     MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.MapDirectory+DATEN.SelectedMapFileName);
     DATEN.ApplyAudioAndRefreshWindows;
    end;
-   if UnrecoveredState[1]<>0 then
+   if Byte(ScenarioModeFlag)<>0 then
    begin
     WASNUN.ShowProgressMessage(0,@DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
     WASNUN.UpdateProgressPercent(100,@DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));

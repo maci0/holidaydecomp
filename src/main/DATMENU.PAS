@@ -1188,7 +1188,7 @@ end;
 { ADDRESS: MAIN 0x00081572 }
 procedure TDateimenue.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 type
- TFileMenuWindowBytes=array[0..$4DF]of Byte;PFileMenuWindowBytes=^TFileMenuWindowBytes;PIntegerValue=^Integer;begin
+ TFileMenuWindowBytes=array[0..$4DF]of Byte;PFileMenuWindowBytes=^TFileMenuWindowBytes;begin
 {$IFDEF ENGLISH}
   if UIBASE.HandleTextInputKeyDown(Key, Byte(Shift), PMenuImageView(Self)^.Image, MAP.FileMenuState.BackgroundBitmapPtr,
     PFileMenuWindowBytes(Self)^[FileNameInputOffset]) then
@@ -1229,7 +1229,8 @@ type
           if Integer(SelectedRowIndex) < RowCount then
           begin
             Inc(SelectedRowIndex);
-            if FirstVisibleRow + PIntegerValue(@Pad0[$15])^ <= Integer(SelectedRowIndex) then Inc(FirstVisibleRow);
+            if FirstVisibleRow + UIBASE.PBitmapList(@Pad0[0])^.VisibleCapacity <=
+              Integer(SelectedRowIndex) then Inc(FirstVisibleRow);
             PMenuControlDispatchView(@Pad0[0])^.Draw(PMenuImageView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Image);
           end;
     end
@@ -1279,7 +1280,8 @@ type
           if Integer(SelectedRowIndex) < RowCount then
           begin
             Inc(SelectedRowIndex);
-            if FirstVisibleRow + PIntegerValue(@Pad0[$15])^ <= Integer(SelectedRowIndex) then Inc(FirstVisibleRow);
+            if FirstVisibleRow + UIBASE.PBitmapList(@Pad0[0])^.VisibleCapacity <=
+              Integer(SelectedRowIndex) then Inc(FirstVisibleRow);
             PMenuControlDispatchView(@Pad0[0])^.Draw(PMenuImageView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Image);
           end;
     end

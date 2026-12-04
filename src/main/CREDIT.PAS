@@ -12,6 +12,13 @@ type
   TCreditCloseButton = object(DATEN.TButtonCallbacks)
     procedure Activate;virtual;
   end;
+  TCreditWindowStateView = packed record
+    Pad0: array[0..$17B] of Byte;
+    Image: TImage;
+    BackgroundBitmap, ButtonBitmap, PressedButtonBitmap: Graphics.TBitmap;
+    CloseButton, CornerCloseButton: TCreditCloseButton;
+  end;
+  PCreditWindowStateView = ^TCreditWindowStateView;
 
 procedure ShowCredits(var Window);
 procedure CloseCredits(P: Pointer);
@@ -49,12 +56,6 @@ end;
 { ADDRESS: MAIN 0x00063c42 }
 procedure ShowCredits(var Window);
 type
-  TCreditWindowStateView = packed record
-    Pad0: array[0..$17B] of Byte;
-    Image: TImage;
-    BackgroundBitmap, ButtonBitmap, PressedButtonBitmap: Graphics.TBitmap;
-    CloseButton, CornerCloseButton: TCreditCloseButton;
-  end;
   PCreditCaptionView = ^TCreditCaptionView;
   TCreditCaptionView = packed record Pad0: array[0..$CFF] of Byte; Caption: String; end;
 const
@@ -96,9 +97,9 @@ procedure CloseCredits;
 begin
   TCreditform(P).Hide;
   TControl(PPointerSlot(@MAP.OptionsFormSlot.FormPtr)^).Enabled := True;
-  TObject(PPointerSlot(@TCreditform(P).UnrecoveredState[0])^).Free;
-  TObject(PPointerSlot(@TCreditform(P).UnrecoveredState[4])^).Free;
-  TObject(PPointerSlot(@TCreditform(P).UnrecoveredState[8])^).Free;
+  TObject(PCreditWindowStateView(P)^.BackgroundBitmap).Free;
+  TObject(PCreditWindowStateView(P)^.ButtonBitmap).Free;
+  TObject(PCreditWindowStateView(P)^.PressedButtonBitmap).Free;
   TCreditform(P).Close;
 end;
 
