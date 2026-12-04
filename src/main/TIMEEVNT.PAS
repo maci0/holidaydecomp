@@ -54,7 +54,7 @@ type
  TTimedEventTable = array[0..40]of TTimedEventRecord;PTimedEventTable = ^TTimedEventTable;
 var Index:ShortInt;Position:TEventWordPair;
  Events: PTimedEventTable absolute MAP.Pad6536;
- CurrentTick: LongInt absolute MAP.G653A;
+ CurrentTick: LongInt absolute MAP.EventClockStorage;
 begin
  Inc(CurrentTick);
  for Index := 0 to 40 do
@@ -233,7 +233,7 @@ type
 var F:Text;I:ShortInt;S:string;
 begin
  {$I-}
- MAP.G653A:=nil;
+ MAP.EventClockStorage:=nil;
  GetMem(PPointer2(@MAP.Pad6536)^,$854);
  AssignFile(F,MAP.GameDataDirectory+'ereignis.dat');
  Reset(F);
@@ -282,7 +282,7 @@ type
 begin
   {$I-}
   BlockRead(A0, PPointer2(@MAP.Pad6536)^^, $854);
-  BlockRead(A0, MAP.G653A, 4);
+  BlockRead(A0, MAP.EventClockStorage, 4);
   BlockRead(A0, MAP.Pad653E[0], 2);
   BlockRead(A0, MAP.Pad653E[2], 4);
   {$I+}
@@ -294,7 +294,7 @@ type
 begin
   {$I-}
   BlockWrite(A0, PPointer2(@MAP.Pad6536)^^, $854);
-  BlockWrite(A0, MAP.G653A, 4);
+  BlockWrite(A0, MAP.EventClockStorage, 4);
   BlockWrite(A0, MAP.Pad653E[0], 2);
   BlockWrite(A0, MAP.Pad653E[2], 4);
   {$I+}

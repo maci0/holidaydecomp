@@ -464,7 +464,7 @@ SOUND.PlaySoundEffect
     2:OPTIONEN.TOptionenform(PPointer2(@MAP.Pad6ED4[8])^).CloseOptionsWindow;
     3:MONITOR.CloseNewsMonitor;
     4:GELDMENU.CloseFinanceWindow(@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
-    5:UEMAP2.CloseOverviewWindow(UEMAP2.POver23(MAP.OverviewMapFormPtr)^);
+    5:UEMAP2.CloseOverviewWindow(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
     6:RestoreBuildOrDefaultMode;
     7:RestoreBuildOrDefaultMode;
     8:RestoreBuildOrDefaultMode;
@@ -507,7 +507,7 @@ end;
 MONITOR.ShowNewsEntry(MAP.SelectedNewsIndex);
 end;
     4:GELDMENU.OpenFinanceView(0,GELDMENU.PRec300(MAP.FinanceMenuFormPtr)^);
-    5:UEMAP2.ActivateOverviewWindow(UEMAP2.POver23(MAP.OverviewMapFormPtr)^);
+    5:UEMAP2.ActivateOverviewWindow(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
     6:MAP.ActiveMapToolMode:=6;
     7:MAP.ActiveMapToolMode:=7;
     8:MAP.ActiveMapToolMode:=8;

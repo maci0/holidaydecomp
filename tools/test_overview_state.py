@@ -17,15 +17,15 @@ TIMEOUT = tomllib.loads((ROOT / "rebrew-project.toml").read_text())["compiler"][
 class OverviewStateTest(unittest.TestCase):
     def test_complete_reader_and_runtime(self):
         source = (ROOT / "src/main/UEMAP2.PAS").read_text()
-        start = source.index("  TOver23 = packed record")
+        start = source.index("  TOverviewWindowView = packed record")
         record = source[start:source.index("\n  end;", start) + 7]
         start = source.index("procedure ReadOverviewWindowState(", source.index("\nimplementation\n"))
         body = source[start:source.index("\nend;", start) + 5]
         work = ROOT / ".scratch/overview-state-test"
         work.mkdir(parents=True, exist_ok=True)
         unit = ("unit BMATCHU;{$F+}interface\nuses ExtCtrls,Graphics;\ntype\n"
-                "TThing23=Pointer;PRec18C=Pointer;PTab8=Pointer;PGrid8=Pointer;\n" + record + "\n"
-                + body.splitlines()[0] + "\nvar ProbeFile:file;ProbeObj:TOver23;\nimplementation\n" + body + "\nend.\n")
+                "TThing23=Pointer;POverviewMapImageBounds=Pointer;POverviewLayerAtlasBounds=Pointer;POverviewLayoutBounds=Pointer;\n" + record + "\n"
+                + body.splitlines()[0] + "\nvar ProbeFile:file;ProbeObj:TOverviewWindowView;\nimplementation\n" + body + "\nend.\n")
         (work / "BMATCHU.PAS").write_text(unit)
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU;begin ReadOverviewWindowState(ProbeFile,ProbeObj);end.\n")

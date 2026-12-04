@@ -639,27 +639,27 @@ type
   TCoordinateSlots19 = array[0..1600] of TCoordinateSlot19;
   PCoordinateSlots19 = ^TCoordinateSlots19;
   { Native reserves BP-6 without reading or writing it. }
-  TDispatchFrame19 = packed record Reserved: Word; Y, X: Integer; end;
+  TActorStepProbeFrame = packed record Reserved: Word; ProbeTileX, ProbeTileY: Integer; end;
   TPair19 = packed record X, Y: Integer; end;
-  TDispatchSlot19 = packed record
-    W0, W1, W2, W3, W4, W5: Integer;
+  TActorStateDispatchSlot = packed record
+    TileX, TileY, W2, W3, W4, SpriteIndex: Integer;
     Pad: array[0..7] of Byte;
-    B14, B15, B16, B17: Byte;
+    B14, B15, B16, Kind: Byte;
     W18: Integer;
     L1A: LongInt;
     case Byte of
       0: (W1E, W20, W22, W24, W26: Integer);
       1: (Target, Finish: TPair19; Tail: Integer);
   end;
-  TSlots19 = array[0..1600] of TDispatchSlot19;
-  PSlots19 = ^TSlots19;
+  TActorStateDispatchSlots = array[0..1600] of TActorStateDispatchSlot;
+  PActorStateDispatchSlots = ^TActorStateDispatchSlots;
   TMotion19 = array[0..7, 0..15, 0..2] of Integer;
   PMotion19 = ^TMotion19;
   TWideMotion19 = array[0..7, 0..30, 0..2] of Integer;
   PWideMotion19 = ^TWideMotion19;
-  TLookup19 = packed record
+  TActorSpriteCycleView = packed record
     Prefix: array[0..$1B1] of Byte;
-    Values: array[0..61] of Word;
+    SpriteOffsets: array[0..61] of Word;
   end;
   TDirections19 = packed record
     Prefix: array[0..$5F] of Byte;
@@ -686,9 +686,9 @@ type
     Values: array[0..3, 53..58] of Integer;
   end;
 var
-  Frame: TDispatchFrame19;
+  Frame: TActorStepProbeFrame;
   Routing: Integer absolute MAP.W6FCA;
-  Lookup: TLookup19 absolute UBERMENU.Data3A00;
+  SpriteCycle: TActorSpriteCycleView absolute UBERMENU.Data3A00;
   Directions: TDirections19 absolute UBERMENU.Data3600;
   Rotations: TRotations19 absolute UBERMENU.Data3C00;
   Routes: TRoutes19 absolute UBERMENU.Data3600;
@@ -697,40 +697,45 @@ var
   Sprites: TSprites19 absolute SCHLUSS.Data3200;
 begin
   if DATEN.Data0000_004E[7] <> 0 then
-    case PSlots19(Slots)^[ActorIndex].B17 of
+    case PActorStateDispatchSlots(Slots)^[ActorIndex].Kind of
     4:
     begin
-      Inc(PSlots19(Slots)^[ActorIndex].W18);
+      Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].W18);
 
-      if PSlots19(Slots)^[ActorIndex].W18 >= PSlots19(Slots)^[ActorIndex].L1A then
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].W18 >= PActorStateDispatchSlots(Slots)^[ActorIndex].L1A then
         RemoveActorSlot(ActorIndex)
       else
       begin
-        PSlots19(Slots)^[ActorIndex].W5 := Lookup.Values[(PSlots19(Slots)^[ActorIndex].W18 + PSlots19(Slots)^[ActorIndex].W0
-        + PSlots19(Slots)^[ActorIndex].W1) mod 10] + 24;
+        PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex :=
+    SpriteCycle.SpriteOffsets[(PActorStateDispatchSlots(Slots)^[ActorIndex].W18 +
+    PActorStateDispatchSlots(Slots)^[ActorIndex].TileX
+        + PActorStateDispatchSlots(Slots)^[ActorIndex].TileY) mod 10] + 24;
 
       end;
     end;
     2:
     begin
-      Inc(PSlots19(Slots)^[ActorIndex].W18);
-      if PSlots19(Slots)^[ActorIndex].W18 >= PSlots19(Slots)^[ActorIndex].L1A then
+      Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].W18);
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].W18 >= PActorStateDispatchSlots(Slots)^[ActorIndex].L1A then
       begin
         RemoveActorSlot(ActorIndex);
         Dec(G6FEE);
-        PrimaryActorTileStateMap^[PSlots19(Slots)^[ActorIndex].W0, PSlots19(Slots)^[ActorIndex].W1] := 255;
+        PrimaryActorTileStateMap^[PActorStateDispatchSlots(Slots)^[ActorIndex].TileX,
+    PActorStateDispatchSlots(Slots)^[ActorIndex].TileY] := 255;
       end
       else
       begin
-        PSlots19(Slots)^[ActorIndex].W5 := Lookup.Values[PSlots19(Slots)^[ActorIndex].W18 mod 28 + 22] + 24;
-        if PSlots19(Slots)^[ActorIndex].W18 mod 28 = 0 then
+        PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex :=
+    SpriteCycle.SpriteOffsets[PActorStateDispatchSlots(Slots)^[ActorIndex].W18 mod 28 + 22] + 24;
+        if PActorStateDispatchSlots(Slots)^[ActorIndex].W18 mod 28 = 0 then
         begin
-          Frame.Y := PSlots19(Slots)^[ActorIndex].W0 + Rotations.Steps[DATEN.MapFacing, 0];
-          Frame.X := PSlots19(Slots)^[ActorIndex].W1 + Rotations.Steps[DATEN.MapFacing, 1];
-          if (Frame.Y > 0) and (Frame.Y < 250) and (Frame.X > 0) and (Frame.X < 250) then
+          Frame.ProbeTileX := PActorStateDispatchSlots(Slots)^[ActorIndex].TileX + Rotations.Steps[DATEN.MapFacing, 0];
+          Frame.ProbeTileY := PActorStateDispatchSlots(Slots)^[ActorIndex].TileY + Rotations.Steps[DATEN.MapFacing, 1];
+          if (Frame.ProbeTileX > 0) and (Frame.ProbeTileX < 250) and (Frame.ProbeTileY > 0) and (Frame.ProbeTileY < 250) then
           begin
-            if (ReadBoundedTerrainBaseKind(Frame.Y, Frame.X) = 2) and (ReadBoundedTerrainSlopeKind(Frame.Y, Frame.X) = 16) and
-               (ReadBoundedActorTileState(0, Frame.X, Frame.Y) = 255) then
+            if (ReadBoundedTerrainBaseKind(Frame.ProbeTileX, Frame.ProbeTileY) = 2) and
+    (ReadBoundedTerrainSlopeKind(Frame.ProbeTileX, Frame.ProbeTileY) = 16) and
+               (ReadBoundedActorTileState(0, Frame.ProbeTileY, Frame.ProbeTileX) = 255) then
             begin
               if IsPackedPositionVisible(PCoordinateSlots19(Slots)^[ActorIndex].Coordinate) <> 0 then
 
@@ -740,83 +745,92 @@ WAVEFX.PlaySoundEffect
 SOUND.PlaySoundEffect
 {$ENDIF}
 (1);
-              PrimaryActorTileStateMap^[PSlots19(Slots)^[ActorIndex].W0, PSlots19(Slots)^[ActorIndex].W1] := 255;
-              PSlots19(Slots)^[ActorIndex].W1 := Frame.X;
-              PSlots19(Slots)^[ActorIndex].W0 := Frame.Y;
-              PrimaryActorTileStateMap^[PSlots19(Slots)^[ActorIndex].W0, PSlots19(Slots)^[ActorIndex].W1] := 2;
+              PrimaryActorTileStateMap^[PActorStateDispatchSlots(Slots)^[ActorIndex].TileX,
+    PActorStateDispatchSlots(Slots)^[ActorIndex].TileY] := 255;
+              PActorStateDispatchSlots(Slots)^[ActorIndex].TileY := Frame.ProbeTileY;
+              PActorStateDispatchSlots(Slots)^[ActorIndex].TileX := Frame.ProbeTileX;
+              PrimaryActorTileStateMap^[PActorStateDispatchSlots(Slots)^[ActorIndex].TileX,
+    PActorStateDispatchSlots(Slots)^[ActorIndex].TileY] := 2;
             end
             else
             begin
               Dec(G6FEE);
               RemoveActorSlot(ActorIndex);
-              PrimaryActorTileStateMap^[PSlots19(Slots)^[ActorIndex].W0, PSlots19(Slots)^[ActorIndex].W1] := 255;
+              PrimaryActorTileStateMap^[PActorStateDispatchSlots(Slots)^[ActorIndex].TileX,
+    PActorStateDispatchSlots(Slots)^[ActorIndex].TileY] := 255;
             end;
           end
           else
           begin
             Dec(G6FEE);
             RemoveActorSlot(ActorIndex);
-            PrimaryActorTileStateMap^[PSlots19(Slots)^[ActorIndex].W0, PSlots19(Slots)^[ActorIndex].W1] := 255;
+            PrimaryActorTileStateMap^[PActorStateDispatchSlots(Slots)^[ActorIndex].TileX,
+    PActorStateDispatchSlots(Slots)^[ActorIndex].TileY] := 255;
           end;
         end;
       end;
     end;
     26:
     begin
-      Inc(PSlots19(Slots)^[ActorIndex].W18);
+      Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].W18);
 
-      if PSlots19(Slots)^[ActorIndex].W18 >= PSlots19(Slots)^[ActorIndex].L1A then
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].W18 >= PActorStateDispatchSlots(Slots)^[ActorIndex].L1A then
         RemoveActorSlot(ActorIndex)
       else
       begin
-        PSlots19(Slots)^[ActorIndex].W5 := PSlots19(Slots)^[ActorIndex].W18 + 227;
-        if PSlots19(Slots)^[ActorIndex].W18 = 7 then
+        PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex := PActorStateDispatchSlots(Slots)^[ActorIndex].W18 + 227;
+        if PActorStateDispatchSlots(Slots)^[ActorIndex].W18 = 7 then
         begin
-          PSlots19(Slots)^[ActorIndex].W2 := -11;
-          PSlots19(Slots)^[ActorIndex].W3 := -13;
+          PActorStateDispatchSlots(Slots)^[ActorIndex].W2 := -11;
+          PActorStateDispatchSlots(Slots)^[ActorIndex].W3 := -13;
         end;
       end;
     end;
     27:
     begin
-      Inc(PSlots19(Slots)^[ActorIndex].W18);
+      Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].W18);
 
-      if PSlots19(Slots)^[ActorIndex].W18 >= PSlots19(Slots)^[ActorIndex].L1A then
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].W18 >= PActorStateDispatchSlots(Slots)^[ActorIndex].L1A then
         RemoveActorSlot(ActorIndex)
       else
       begin
-        PSlots19(Slots)^[ActorIndex].W5 := PSlots19(Slots)^[ActorIndex].W18 div 2 + 239;
+        PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex := PActorStateDispatchSlots(Slots)^[ActorIndex].W18 div 2 +
+    239;
 
       end;
     end;
     3:
     begin
-      Inc(PSlots19(Slots)^[ActorIndex].W18);
-      if PSlots19(Slots)^[ActorIndex].W18 >= PSlots19(Slots)^[ActorIndex].L1A then
+      Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].W18);
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].W18 >= PActorStateDispatchSlots(Slots)^[ActorIndex].L1A then
       begin
         RemoveActorSlot(ActorIndex);
         Dec(G6FF0);
-        PrimaryActorTileStateMap^[PSlots19(Slots)^[ActorIndex].W0, PSlots19(Slots)^[ActorIndex].W1] := 255;
+        PrimaryActorTileStateMap^[PActorStateDispatchSlots(Slots)^[ActorIndex].TileX,
+    PActorStateDispatchSlots(Slots)^[ActorIndex].TileY] := 255;
       end
       else
-        PSlots19(Slots)^[ActorIndex].W5 := Lookup.Values[(PSlots19(Slots)^[ActorIndex].W18 + PSlots19(Slots)^[ActorIndex].W0
-        + PSlots19(Slots)^[ActorIndex].W1) mod 12 + 10] + 24;
+        PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex :=
+    SpriteCycle.SpriteOffsets[(PActorStateDispatchSlots(Slots)^[ActorIndex].W18 +
+    PActorStateDispatchSlots(Slots)^[ActorIndex].TileX
+        + PActorStateDispatchSlots(Slots)^[ActorIndex].TileY) mod 12 + 10] + 24;
     end;
     28:
     begin
-      Inc(PSlots19(Slots)^[ActorIndex].W18);
+      Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].W18);
 
-      if PSlots19(Slots)^[ActorIndex].W18 >= PSlots19(Slots)^[ActorIndex].L1A then
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].W18 >= PActorStateDispatchSlots(Slots)^[ActorIndex].L1A then
         RemoveActorSlot(ActorIndex)
       else
       begin
-        PSlots19(Slots)^[ActorIndex].W5 := PSlots19(Slots)^[ActorIndex].W18 + 259;
+        PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex := PActorStateDispatchSlots(Slots)^[ActorIndex].W18 + 259;
 
       end;
     end;
     29:
     begin
-        if (IsPackedPositionVisible(PCoordinateSlots19(Slots)^[ActorIndex].Coordinate) <> 0) and (PSlots19(Slots)^[ActorIndex]
+        if (IsPackedPositionVisible(PCoordinateSlots19(Slots)^[ActorIndex].Coordinate) <> 0) and
+    (PActorStateDispatchSlots(Slots)^[ActorIndex]
           .W18 = 0) then
 
 {$IFDEF ENGLISH}
@@ -825,133 +839,147 @@ WAVEFX.PlaySoundEffect
 SOUND.PlaySoundEffect
 {$ENDIF}
 (7);
-      Inc(PSlots19(Slots)^[ActorIndex].W18);
+      Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].W18);
 
-      if PSlots19(Slots)^[ActorIndex].W18 >= PSlots19(Slots)^[ActorIndex].L1A then
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].W18 >= PActorStateDispatchSlots(Slots)^[ActorIndex].L1A then
         RemoveActorSlot(ActorIndex)
       else
       begin
-        PSlots19(Slots)^[ActorIndex].W5 := PSlots19(Slots)^[ActorIndex].W18 + 267;
+        PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex := PActorStateDispatchSlots(Slots)^[ActorIndex].W18 + 267;
 
       end;
     end;
     30:
     begin
-      Inc(PSlots19(Slots)^[ActorIndex].W18);
+      Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].W18);
 
-      if PSlots19(Slots)^[ActorIndex].W18 >= PSlots19(Slots)^[ActorIndex].L1A then
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].W18 >= PActorStateDispatchSlots(Slots)^[ActorIndex].L1A then
         RemoveActorSlot(ActorIndex)
       else
       begin
-        PSlots19(Slots)^[ActorIndex].W5 := PSlots19(Slots)^[ActorIndex].W18 + 275;
+        PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex := PActorStateDispatchSlots(Slots)^[ActorIndex].W18 + 275;
 
       end;
     end;
     31:
     begin
-      Inc(PSlots19(Slots)^[ActorIndex].W18);
+      Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].W18);
 
-      if PSlots19(Slots)^[ActorIndex].W18 >= PSlots19(Slots)^[ActorIndex].L1A then
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].W18 >= PActorStateDispatchSlots(Slots)^[ActorIndex].L1A then
         RemoveActorSlot(ActorIndex)
       else
       begin
-        PSlots19(Slots)^[ActorIndex].W5 := PSlots19(Slots)^[ActorIndex].W18 + 283;
+        PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex := PActorStateDispatchSlots(Slots)^[ActorIndex].W18 + 283;
 
       end;
     end;
     38:
     begin
-      Inc(PSlots19(Slots)^[ActorIndex].W18);
+      Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].W18);
 
-      if PSlots19(Slots)^[ActorIndex].W18 >= PSlots19(Slots)^[ActorIndex].L1A then
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].W18 >= PActorStateDispatchSlots(Slots)^[ActorIndex].L1A then
         RemoveActorSlot(ActorIndex)
       else
       begin
-        PSlots19(Slots)^[ActorIndex].W5 := PSlots19(Slots)^[ActorIndex].W18 + 339;
+        PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex := PActorStateDispatchSlots(Slots)^[ActorIndex].W18 + 339;
 
       end;
     end;
     39:
     begin
-      Inc(PSlots19(Slots)^[ActorIndex].W18);
+      Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].W18);
 
-      if PSlots19(Slots)^[ActorIndex].W18 >= PSlots19(Slots)^[ActorIndex].L1A then
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].W18 >= PActorStateDispatchSlots(Slots)^[ActorIndex].L1A then
         RemoveActorSlot(ActorIndex)
       else
       begin
-        PSlots19(Slots)^[ActorIndex].W5 := PSlots19(Slots)^[ActorIndex].W18 div 2 + 359;
+        PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex := PActorStateDispatchSlots(Slots)^[ActorIndex].W18 div 2 +
+    359;
 
       end;
     end;
     40:
     begin
-      Inc(PSlots19(Slots)^[ActorIndex].W18);
+      Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].W18);
 
-      if PSlots19(Slots)^[ActorIndex].W18 >= PSlots19(Slots)^[ActorIndex].L1A then
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].W18 >= PActorStateDispatchSlots(Slots)^[ActorIndex].L1A then
         RemoveActorSlot(ActorIndex)
       else
       begin
-        PSlots19(Slots)^[ActorIndex].W5 := PSlots19(Slots)^[ActorIndex].W18 mod 8 + 364;
+        PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex := PActorStateDispatchSlots(Slots)^[ActorIndex].W18 mod 8 +
+    364;
 
       end;
     end;
     41:
     begin
-      Inc(PSlots19(Slots)^[ActorIndex].W18);
+      Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].W18);
 
-      if PSlots19(Slots)^[ActorIndex].W18 >= PSlots19(Slots)^[ActorIndex].L1A then
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].W18 >= PActorStateDispatchSlots(Slots)^[ActorIndex].L1A then
         RemoveActorSlot(ActorIndex)
       else
       begin
-        PSlots19(Slots)^[ActorIndex].W5 := PSlots19(Slots)^[ActorIndex].W18 + 372;
+        PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex := PActorStateDispatchSlots(Slots)^[ActorIndex].W18 + 372;
 
       end;
     end;
     32, 33:
     begin
-      Inc(PSlots19(Slots)^[ActorIndex].L1A);
-      if PSlots19(Slots)^[ActorIndex].L1A > 15 then
+      Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].L1A);
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].L1A > 15 then
       begin
-        PSlots19(Slots)^[ActorIndex].L1A := 0;
-      PrimaryActorTileStateMap^[PSlots19(Slots)^[ActorIndex].W0, PSlots19(Slots)^[ActorIndex].W1] := 255;
-      PSlots19(Slots)^[ActorIndex].W0 := PSlots19(Slots)^[ActorIndex].W0 +
-        Directions.Steps[PSlots19(Slots)^[ActorIndex].W4, 0];
-      PSlots19(Slots)^[ActorIndex].W1 := PSlots19(Slots)^[ActorIndex].W1 +
-        Directions.Steps[PSlots19(Slots)^[ActorIndex].W4, 1];
-      PrimaryActorTileStateMap^[PSlots19(Slots)^[ActorIndex].W0, PSlots19(Slots)^[ActorIndex].W1] :=
-        PSlots19(Slots)^[ActorIndex].B17;
+        PActorStateDispatchSlots(Slots)^[ActorIndex].L1A := 0;
+      PrimaryActorTileStateMap^[PActorStateDispatchSlots(Slots)^[ActorIndex].TileX,
+    PActorStateDispatchSlots(Slots)^[ActorIndex].TileY] := 255;
+      PActorStateDispatchSlots(Slots)^[ActorIndex].TileX := PActorStateDispatchSlots(Slots)^[ActorIndex].TileX +
+        Directions.Steps[PActorStateDispatchSlots(Slots)^[ActorIndex].W4, 0];
+      PActorStateDispatchSlots(Slots)^[ActorIndex].TileY := PActorStateDispatchSlots(Slots)^[ActorIndex].TileY +
+        Directions.Steps[PActorStateDispatchSlots(Slots)^[ActorIndex].W4, 1];
+      PrimaryActorTileStateMap^[PActorStateDispatchSlots(Slots)^[ActorIndex].TileX,
+    PActorStateDispatchSlots(Slots)^[ActorIndex].TileY] :=
+        PActorStateDispatchSlots(Slots)^[ActorIndex].Kind;
       end;
-      if (PMotion19(G6FC6)^[PSlots19(Slots)^[ActorIndex].W4, Integer(PSlots19(Slots)^[ActorIndex].L1A), 0] = 31) and
-         (PMotion19(G6FC6)^[PSlots19(Slots)^[ActorIndex].W4, Integer(PSlots19(Slots)^[ActorIndex].L1A), 1] = 15) then
+      if (PMotion19(G6FC6)^[PActorStateDispatchSlots(Slots)^[ActorIndex].W4,
+    Integer(PActorStateDispatchSlots(Slots)^[ActorIndex].L1A), 0] = 31) and
+         (PMotion19(G6FC6)^[PActorStateDispatchSlots(Slots)^[ActorIndex].W4,
+    Integer(PActorStateDispatchSlots(Slots)^[ActorIndex].L1A), 1] = 15) then
       begin
       Routing := 0;
-      if PSlots19(Slots)^[ActorIndex].W0 > PSlots19(Slots)^[ActorIndex].W1E then Routing := Routing + 1;
-      if PSlots19(Slots)^[ActorIndex].W0 < PSlots19(Slots)^[ActorIndex].W1E then Routing := Routing + 2;
-      if PSlots19(Slots)^[ActorIndex].W1 > PSlots19(Slots)^[ActorIndex].W20 then Routing := Routing + 4;
-      if PSlots19(Slots)^[ActorIndex].W1 < PSlots19(Slots)^[ActorIndex].W20 then Routing := Routing + 8;
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].TileX > PActorStateDispatchSlots(Slots)^[ActorIndex].W1E then Routing
+    := Routing + 1;
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].TileX < PActorStateDispatchSlots(Slots)^[ActorIndex].W1E then Routing
+    := Routing + 2;
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].TileY > PActorStateDispatchSlots(Slots)^[ActorIndex].W20 then Routing
+    := Routing + 4;
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].TileY < PActorStateDispatchSlots(Slots)^[ActorIndex].W20 then Routing
+    := Routing + 8;
       if Routes.Values[Routing] = 255 then
         ChooseRandomActorTargetOrRemove(5, ActorIndex, 20)
       else
       begin
-      PSlots19(Slots)^[ActorIndex].W4 := Routes.Values[Routing];
-      PSlots19(Slots)^[ActorIndex].L1A := Timings.Values[PSlots19(Slots)^[ActorIndex].W4];
+      PActorStateDispatchSlots(Slots)^[ActorIndex].W4 := Routes.Values[Routing];
+      PActorStateDispatchSlots(Slots)^[ActorIndex].L1A := Timings.Values[PActorStateDispatchSlots(Slots)^[ActorIndex].W4];
       end;
-        if CanActorStepToClearTile(PSlots19(Slots)^[ActorIndex].W4, ActorIndex) = 0 then
+        if CanActorStepToClearTile(PActorStateDispatchSlots(Slots)^[ActorIndex].W4, ActorIndex) = 0 then
         begin
           ChooseRandomActorTargetOrRemove(5, ActorIndex, 20);
       Routing := 0;
-      if PSlots19(Slots)^[ActorIndex].W0 > PSlots19(Slots)^[ActorIndex].W1E then Routing := Routing + 1;
-      if PSlots19(Slots)^[ActorIndex].W0 < PSlots19(Slots)^[ActorIndex].W1E then Routing := Routing + 2;
-      if PSlots19(Slots)^[ActorIndex].W1 > PSlots19(Slots)^[ActorIndex].W20 then Routing := Routing + 4;
-      if PSlots19(Slots)^[ActorIndex].W1 < PSlots19(Slots)^[ActorIndex].W20 then Routing := Routing + 8;
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].TileX > PActorStateDispatchSlots(Slots)^[ActorIndex].W1E then Routing
+    := Routing + 1;
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].TileX < PActorStateDispatchSlots(Slots)^[ActorIndex].W1E then Routing
+    := Routing + 2;
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].TileY > PActorStateDispatchSlots(Slots)^[ActorIndex].W20 then Routing
+    := Routing + 4;
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].TileY < PActorStateDispatchSlots(Slots)^[ActorIndex].W20 then Routing
+    := Routing + 8;
       if Routes.Values[Routing] = 255 then
         ChooseRandomActorTargetOrRemove(5, ActorIndex, 20)
       else
       begin
-      PSlots19(Slots)^[ActorIndex].W4 := Routes.Values[Routing];
-      PSlots19(Slots)^[ActorIndex].L1A := Timings.Values[PSlots19(Slots)^[ActorIndex].W4];
+      PActorStateDispatchSlots(Slots)^[ActorIndex].W4 := Routes.Values[Routing];
+      PActorStateDispatchSlots(Slots)^[ActorIndex].L1A := Timings.Values[PActorStateDispatchSlots(Slots)^[ActorIndex].W4];
       end;
-          if CanActorStepToClearTile(PSlots19(Slots)^[ActorIndex].W4, ActorIndex) = 0 then
+          if CanActorStepToClearTile(PActorStateDispatchSlots(Slots)^[ActorIndex].W4, ActorIndex) = 0 then
             RemoveActorSlot(ActorIndex);
         end;
       end;
@@ -959,38 +987,46 @@ SOUND.PlaySoundEffect
     end;
     34, 35, 36:
     begin
-      if PSlots19(Slots)^[ActorIndex].W18 = 0 then
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].W18 = 0 then
       begin
-        Inc(PSlots19(Slots)^[ActorIndex].L1A);
-        if PSlots19(Slots)^[ActorIndex].L1A > 15 then
+        Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].L1A);
+        if PActorStateDispatchSlots(Slots)^[ActorIndex].L1A > 15 then
         begin
-          PSlots19(Slots)^[ActorIndex].L1A := 0;
-      PrimaryActorTileStateMap^[PSlots19(Slots)^[ActorIndex].W0, PSlots19(Slots)^[ActorIndex].W1] := 255;
-      PSlots19(Slots)^[ActorIndex].W0 := PSlots19(Slots)^[ActorIndex].W0 +
-        Directions.Steps[PSlots19(Slots)^[ActorIndex].W4, 0];
-      PSlots19(Slots)^[ActorIndex].W1 := PSlots19(Slots)^[ActorIndex].W1 +
-        Directions.Steps[PSlots19(Slots)^[ActorIndex].W4, 1];
-      PrimaryActorTileStateMap^[PSlots19(Slots)^[ActorIndex].W0, PSlots19(Slots)^[ActorIndex].W1] :=
-        PSlots19(Slots)^[ActorIndex].B17;
+          PActorStateDispatchSlots(Slots)^[ActorIndex].L1A := 0;
+      PrimaryActorTileStateMap^[PActorStateDispatchSlots(Slots)^[ActorIndex].TileX,
+    PActorStateDispatchSlots(Slots)^[ActorIndex].TileY] := 255;
+      PActorStateDispatchSlots(Slots)^[ActorIndex].TileX := PActorStateDispatchSlots(Slots)^[ActorIndex].TileX +
+        Directions.Steps[PActorStateDispatchSlots(Slots)^[ActorIndex].W4, 0];
+      PActorStateDispatchSlots(Slots)^[ActorIndex].TileY := PActorStateDispatchSlots(Slots)^[ActorIndex].TileY +
+        Directions.Steps[PActorStateDispatchSlots(Slots)^[ActorIndex].W4, 1];
+      PrimaryActorTileStateMap^[PActorStateDispatchSlots(Slots)^[ActorIndex].TileX,
+    PActorStateDispatchSlots(Slots)^[ActorIndex].TileY] :=
+        PActorStateDispatchSlots(Slots)^[ActorIndex].Kind;
         end;
-        if (PMotion19(G6FC6)^[PSlots19(Slots)^[ActorIndex].W4, Integer(PSlots19(Slots)^[ActorIndex].L1A), 0] = 31) and
-         (PMotion19(G6FC6)^[PSlots19(Slots)^[ActorIndex].W4, Integer(PSlots19(Slots)^[ActorIndex].L1A), 1] = 15) then
+        if (PMotion19(G6FC6)^[PActorStateDispatchSlots(Slots)^[ActorIndex].W4,
+    Integer(PActorStateDispatchSlots(Slots)^[ActorIndex].L1A), 0] = 31) and
+         (PMotion19(G6FC6)^[PActorStateDispatchSlots(Slots)^[ActorIndex].W4,
+    Integer(PActorStateDispatchSlots(Slots)^[ActorIndex].L1A), 1] = 15) then
         begin
-          if PSlots19(Slots)^[ActorIndex].W26 = 0 then
+          if PActorStateDispatchSlots(Slots)^[ActorIndex].W26 = 0 then
           begin
       Routing := 0;
-      if PSlots19(Slots)^[ActorIndex].W0 > PSlots19(Slots)^[ActorIndex].W1E then Routing := Routing + 1;
-      if PSlots19(Slots)^[ActorIndex].W0 < PSlots19(Slots)^[ActorIndex].W1E then Routing := Routing + 2;
-      if PSlots19(Slots)^[ActorIndex].W1 > PSlots19(Slots)^[ActorIndex].W20 then Routing := Routing + 4;
-      if PSlots19(Slots)^[ActorIndex].W1 < PSlots19(Slots)^[ActorIndex].W20 then Routing := Routing + 8;
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].TileX > PActorStateDispatchSlots(Slots)^[ActorIndex].W1E then Routing
+    := Routing + 1;
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].TileX < PActorStateDispatchSlots(Slots)^[ActorIndex].W1E then Routing
+    := Routing + 2;
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].TileY > PActorStateDispatchSlots(Slots)^[ActorIndex].W20 then Routing
+    := Routing + 4;
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].TileY < PActorStateDispatchSlots(Slots)^[ActorIndex].W20 then Routing
+    := Routing + 8;
             if Routes.Values[Routing] = 255 then
             begin
-              if (PSlots19(Slots)^[ActorIndex].W0 = PSlots19(Slots)^[ActorIndex].W1E)
-        and (PSlots19(Slots)^[ActorIndex].W1 = PSlots19(Slots)^[ActorIndex].W20) then
+              if (PActorStateDispatchSlots(Slots)^[ActorIndex].TileX = PActorStateDispatchSlots(Slots)^[ActorIndex].W1E)
+        and (PActorStateDispatchSlots(Slots)^[ActorIndex].TileY = PActorStateDispatchSlots(Slots)^[ActorIndex].W20) then
               begin
-                PSlots19(Slots)^[ActorIndex].Target := PSlots19(Slots)^[ActorIndex].Finish;
-                PSlots19(Slots)^[ActorIndex].W18 := 100;
-                PSlots19(Slots)^[ActorIndex].W4 := ResolveAdjacentKind88To107Heading(ActorIndex);
+                PActorStateDispatchSlots(Slots)^[ActorIndex].Target := PActorStateDispatchSlots(Slots)^[ActorIndex].Finish;
+                PActorStateDispatchSlots(Slots)^[ActorIndex].W18 := 100;
+                PActorStateDispatchSlots(Slots)^[ActorIndex].W4 := ResolveAdjacentKind88To107Heading(ActorIndex);
               if IsPackedPositionVisible(PCoordinateSlots19(Slots)^[ActorIndex].Coordinate) <> 0 then
 
 {$IFDEF ENGLISH}
@@ -1000,35 +1036,41 @@ SOUND.PlaySoundEffect
 {$ENDIF}
 (35);
               end;
-              if (PSlots19(Slots)^[ActorIndex].W0 = PSlots19(Slots)^[ActorIndex].W22)
-        and (PSlots19(Slots)^[ActorIndex].W1 = PSlots19(Slots)^[ActorIndex].W24) then
+              if (PActorStateDispatchSlots(Slots)^[ActorIndex].TileX = PActorStateDispatchSlots(Slots)^[ActorIndex].W22)
+        and (PActorStateDispatchSlots(Slots)^[ActorIndex].TileY = PActorStateDispatchSlots(Slots)^[ActorIndex].W24) then
                 RemoveActorSlot(ActorIndex);
             end
             else
             begin
-      PSlots19(Slots)^[ActorIndex].W4 := Routes.Values[Routing];
-      PSlots19(Slots)^[ActorIndex].L1A := Timings.Values[PSlots19(Slots)^[ActorIndex].W4];
+      PActorStateDispatchSlots(Slots)^[ActorIndex].W4 := Routes.Values[Routing];
+      PActorStateDispatchSlots(Slots)^[ActorIndex].L1A := Timings.Values[PActorStateDispatchSlots(Slots)^[ActorIndex].W4];
             end;
-            if IsActorDirectionBlocked(PSlots19(Slots)^[ActorIndex].W4, ActorIndex) = 1 then
+            if IsActorDirectionBlocked(PActorStateDispatchSlots(Slots)^[ActorIndex].W4, ActorIndex) = 1 then
               ChooseActorDetourOrRemove(ActorIndex);
           end
           else
           begin
-            if IsActorDirectionTerrainBlocked(PSlots19(Slots)^[ActorIndex].W4, ActorIndex) = 1 then
+            if IsActorDirectionTerrainBlocked(PActorStateDispatchSlots(Slots)^[ActorIndex].W4, ActorIndex) = 1 then
               RemoveActorSlot(ActorIndex)
             else
             begin
-              if (PSlots19(Slots)^[ActorIndex].W0 + Directions.Steps[PSlots19(Slots)^[ActorIndex].W4, 0] > 0) and
-                 (PSlots19(Slots)^[ActorIndex].W0 + Directions.Steps[PSlots19(Slots)^[ActorIndex].W4, 0] < 250) and
-                 (PSlots19(Slots)^[ActorIndex].W1 + Directions.Steps[PSlots19(Slots)^[ActorIndex].W4, 1] > 0) and
-                 (PSlots19(Slots)^[ActorIndex].W1 + Directions.Steps[PSlots19(Slots)^[ActorIndex].W4, 1] < 250) then
+              if (PActorStateDispatchSlots(Slots)^[ActorIndex].TileX +
+    Directions.Steps[PActorStateDispatchSlots(Slots)^[ActorIndex].W4, 0] > 0) and
+                 (PActorStateDispatchSlots(Slots)^[ActorIndex].TileX +
+    Directions.Steps[PActorStateDispatchSlots(Slots)^[ActorIndex].W4, 0] < 250) and
+                 (PActorStateDispatchSlots(Slots)^[ActorIndex].TileY +
+    Directions.Steps[PActorStateDispatchSlots(Slots)^[ActorIndex].W4, 1] > 0) and
+                 (PActorStateDispatchSlots(Slots)^[ActorIndex].TileY +
+    Directions.Steps[PActorStateDispatchSlots(Slots)^[ActorIndex].W4, 1] < 250) then
               begin
-                PrimaryActorTileStateMap^[PSlots19(Slots)^[ActorIndex].W0, PSlots19(Slots)^[ActorIndex].W1] := 255;
-                PrimaryActorTileStateMap^[PSlots19(Slots)^[ActorIndex].W0 +
-                  Directions.Steps[PSlots19(Slots)^[ActorIndex].W4, 0],
-                  PSlots19(Slots)^[ActorIndex].W1 + Directions.Steps[PSlots19(Slots)^[ActorIndex].W4, 1]] :=
-                    PSlots19(Slots)^[ActorIndex].B17;
-                Dec(PSlots19(Slots)^[ActorIndex].W26);
+                PrimaryActorTileStateMap^[PActorStateDispatchSlots(Slots)^[ActorIndex].TileX,
+    PActorStateDispatchSlots(Slots)^[ActorIndex].TileY] := 255;
+                PrimaryActorTileStateMap^[PActorStateDispatchSlots(Slots)^[ActorIndex].TileX +
+                  Directions.Steps[PActorStateDispatchSlots(Slots)^[ActorIndex].W4, 0],
+                  PActorStateDispatchSlots(Slots)^[ActorIndex].TileY +
+    Directions.Steps[PActorStateDispatchSlots(Slots)^[ActorIndex].W4, 1]] :=
+                    PActorStateDispatchSlots(Slots)^[ActorIndex].Kind;
+                Dec(PActorStateDispatchSlots(Slots)^[ActorIndex].W26);
               end
               else
                 RemoveActorSlot(ActorIndex);
@@ -1038,24 +1080,25 @@ SOUND.PlaySoundEffect
       end
       else
       begin
-        Dec(PSlots19(Slots)^[ActorIndex].W18);
-        if PSlots19(Slots)^[ActorIndex].B17 in [34..36] then UpdateKind34To36SpriteOffsets(ActorIndex);
+        Dec(PActorStateDispatchSlots(Slots)^[ActorIndex].W18);
+        if PActorStateDispatchSlots(Slots)^[ActorIndex].Kind in [34..36] then UpdateKind34To36SpriteOffsets(ActorIndex);
       end;
-      if PSlots19(Slots)^[ActorIndex].B17 in [34..36] then UpdateKind34To36SpriteOffsets(ActorIndex);
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].Kind in [34..36] then UpdateKind34To36SpriteOffsets(ActorIndex);
     end;
     46:
     begin
-      case PSlots19(Slots)^[ActorIndex].W1E of
+      case PActorStateDispatchSlots(Slots)^[ActorIndex].W1E of
       3: begin
-        Dec(PSlots19(Slots)^[ActorIndex].W18);
-        if PSlots19(Slots)^[ActorIndex].W18 = 0 then PSlots19(Slots)^[ActorIndex].W1E := 0;
+        Dec(PActorStateDispatchSlots(Slots)^[ActorIndex].W18);
+        if PActorStateDispatchSlots(Slots)^[ActorIndex].W18 = 0 then PActorStateDispatchSlots(Slots)^[ActorIndex].W1E := 0;
       end;
       4: begin
-        Dec(PSlots19(Slots)^[ActorIndex].W18);
-        if PSlots19(Slots)^[ActorIndex].W18 = 0 then
+        Dec(PActorStateDispatchSlots(Slots)^[ActorIndex].W18);
+        if PActorStateDispatchSlots(Slots)^[ActorIndex].W18 = 0 then
         begin
           RemoveActorSlot(ActorIndex);
-          PrimaryActorTileStateMap^[PSlots19(Slots)^[ActorIndex].W0, PSlots19(Slots)^[ActorIndex].W1] := 255;
+          PrimaryActorTileStateMap^[PActorStateDispatchSlots(Slots)^[ActorIndex].TileX,
+    PActorStateDispatchSlots(Slots)^[ActorIndex].TileY] := 255;
         end;
       end;
       0: begin
@@ -1067,53 +1110,58 @@ WAVEFX.PlaySoundEffect
 SOUND.PlaySoundEffect
 {$ENDIF}
 (29);
-        if PSlots19(Slots)^[ActorIndex].W26 < 220 then
-          PSlots19(Slots)^[ActorIndex].W26 := PSlots19(Slots)^[ActorIndex].W26 + 3
+        if PActorStateDispatchSlots(Slots)^[ActorIndex].W26 < 220 then
+          PActorStateDispatchSlots(Slots)^[ActorIndex].W26 := PActorStateDispatchSlots(Slots)^[ActorIndex].W26 + 3
         else
         begin
-          PSlots19(Slots)^[ActorIndex].W1E := 2;
-          PSlots19(Slots)^[ActorIndex].W20 := 8;
-          PSlots19(Slots)^[ActorIndex].W24 := 0;
-          PSlots19(Slots)^[ActorIndex].W18 := Random(5) + 3;
-          PSlots19(Slots)^[ActorIndex].W22 := PSlots19(Slots)^[ActorIndex].W18;
+          PActorStateDispatchSlots(Slots)^[ActorIndex].W1E := 2;
+          PActorStateDispatchSlots(Slots)^[ActorIndex].W20 := 8;
+          PActorStateDispatchSlots(Slots)^[ActorIndex].W24 := 0;
+          PActorStateDispatchSlots(Slots)^[ActorIndex].W18 := Random(5) + 3;
+          PActorStateDispatchSlots(Slots)^[ActorIndex].W22 := PActorStateDispatchSlots(Slots)^[ActorIndex].W18;
         end;
       end;
       1: begin
-        if PSlots19(Slots)^[ActorIndex].W26 > 0 then
+        if PActorStateDispatchSlots(Slots)^[ActorIndex].W26 > 0 then
         begin
-          PSlots19(Slots)^[ActorIndex].W26 := PSlots19(Slots)^[ActorIndex].W26 - 3;
-          if PSlots19(Slots)^[ActorIndex].W26 <= 0 then
+          PActorStateDispatchSlots(Slots)^[ActorIndex].W26 := PActorStateDispatchSlots(Slots)^[ActorIndex].W26 - 3;
+          if PActorStateDispatchSlots(Slots)^[ActorIndex].W26 <= 0 then
           begin
-            PSlots19(Slots)^[ActorIndex].W26 := 0;
-            PSlots19(Slots)^[ActorIndex].W1E := 4;
-            PSlots19(Slots)^[ActorIndex].W18 := 20;
+            PActorStateDispatchSlots(Slots)^[ActorIndex].W26 := 0;
+            PActorStateDispatchSlots(Slots)^[ActorIndex].W1E := 4;
+            PActorStateDispatchSlots(Slots)^[ActorIndex].W18 := 20;
           end;
         end;
       end;
       2: begin
-        Inc(PSlots19(Slots)^[ActorIndex].L1A);
-        if PSlots19(Slots)^[ActorIndex].L1A > Counts.Values[PSlots19(Slots)^[ActorIndex].W4, 0] then
+        Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].L1A);
+        if PActorStateDispatchSlots(Slots)^[ActorIndex].L1A > Counts.Values[PActorStateDispatchSlots(Slots)^[ActorIndex].W4,
+    0] then
         begin
-          PSlots19(Slots)^[ActorIndex].L1A := 0;
-          PSlots19(Slots)^[ActorIndex].W0 := PSlots19(Slots)^[ActorIndex].W0 +
-            Directions.Steps[PSlots19(Slots)^[ActorIndex].W4, 0];
-          PSlots19(Slots)^[ActorIndex].W1 := PSlots19(Slots)^[ActorIndex].W1 +
-            Directions.Steps[PSlots19(Slots)^[ActorIndex].W4, 1];
-          PSlots19(Slots)^[ActorIndex + 100].W0 := PSlots19(Slots)^[ActorIndex].W0;
-          PSlots19(Slots)^[ActorIndex + 100].W1 := PSlots19(Slots)^[ActorIndex].W1;
+          PActorStateDispatchSlots(Slots)^[ActorIndex].L1A := 0;
+          PActorStateDispatchSlots(Slots)^[ActorIndex].TileX := PActorStateDispatchSlots(Slots)^[ActorIndex].TileX +
+            Directions.Steps[PActorStateDispatchSlots(Slots)^[ActorIndex].W4, 0];
+          PActorStateDispatchSlots(Slots)^[ActorIndex].TileY := PActorStateDispatchSlots(Slots)^[ActorIndex].TileY +
+            Directions.Steps[PActorStateDispatchSlots(Slots)^[ActorIndex].W4, 1];
+          PActorStateDispatchSlots(Slots)^[ActorIndex + 100].TileX := PActorStateDispatchSlots(Slots)^[ActorIndex].TileX;
+          PActorStateDispatchSlots(Slots)^[ActorIndex + 100].TileY := PActorStateDispatchSlots(Slots)^[ActorIndex].TileY;
         end;
-        if (PWideMotion19(G6FE2)^[PSlots19(Slots)^[ActorIndex].W4, Integer(PSlots19(Slots)^[ActorIndex].L1A), 0] = 31) and
-           (PWideMotion19(G6FE2)^[PSlots19(Slots)^[ActorIndex].W4, Integer(PSlots19(Slots)^[ActorIndex].L1A), 1] = 15) then
+        if (PWideMotion19(G6FE2)^[PActorStateDispatchSlots(Slots)^[ActorIndex].W4,
+    Integer(PActorStateDispatchSlots(Slots)^[ActorIndex].L1A), 0] = 31) and
+           (PWideMotion19(G6FE2)^[PActorStateDispatchSlots(Slots)^[ActorIndex].W4,
+    Integer(PActorStateDispatchSlots(Slots)^[ActorIndex].L1A), 1] = 15) then
         begin
-          Inc(PSlots19(Slots)^[ActorIndex].W24);
-          if PSlots19(Slots)^[ActorIndex].W24 = PSlots19(Slots)^[ActorIndex].W22 then
+          Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].W24);
+          if PActorStateDispatchSlots(Slots)^[ActorIndex].W24 = PActorStateDispatchSlots(Slots)^[ActorIndex].W22 then
           begin
-            PSlots19(Slots)^[ActorIndex].W24 := 0;
-            PSlots19(Slots)^[ActorIndex].W4 := AdjustOctantDirectionOnce(PSlots19(Slots)^[ActorIndex].W4 + 1);
-            Dec(PSlots19(Slots)^[ActorIndex].W20);
-            if PSlots19(Slots)^[ActorIndex].W20 = 0 then PSlots19(Slots)^[ActorIndex].W1E := 1;
+            PActorStateDispatchSlots(Slots)^[ActorIndex].W24 := 0;
+            PActorStateDispatchSlots(Slots)^[ActorIndex].W4 :=
+    AdjustOctantDirectionOnce(PActorStateDispatchSlots(Slots)^[ActorIndex].W4 + 1);
+            Dec(PActorStateDispatchSlots(Slots)^[ActorIndex].W20);
+            if PActorStateDispatchSlots(Slots)^[ActorIndex].W20 = 0 then PActorStateDispatchSlots(Slots)^[ActorIndex].W1E := 1;
           end;
-          PSlots19(Slots)^[ActorIndex].L1A := Counts.Values[PSlots19(Slots)^[ActorIndex].W4, 1];
+          PActorStateDispatchSlots(Slots)^[ActorIndex].L1A := Counts.Values[PActorStateDispatchSlots(Slots)^[ActorIndex].W4,
+    1];
         end;
       end;
       end;
@@ -1121,300 +1169,316 @@ SOUND.PlaySoundEffect
     end;
     48:
     begin
-      Inc(PSlots19(Slots)^[ActorIndex].W18);
+      Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].W18);
 
-      if PSlots19(Slots)^[ActorIndex].W18 >= PSlots19(Slots)^[ActorIndex].L1A then
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].W18 >= PActorStateDispatchSlots(Slots)^[ActorIndex].L1A then
         RemoveActorSlot(ActorIndex)
       else
       begin
-        PSlots19(Slots)^[ActorIndex].W5 := PSlots19(Slots)^[ActorIndex].W18 + 432;
+        PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex := PActorStateDispatchSlots(Slots)^[ActorIndex].W18 + 432;
 
       end;
     end;
     49:
     begin
-      Inc(PSlots19(Slots)^[ActorIndex].W18);
+      Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].W18);
 
-      if PSlots19(Slots)^[ActorIndex].W18 >= PSlots19(Slots)^[ActorIndex].L1A then
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].W18 >= PActorStateDispatchSlots(Slots)^[ActorIndex].L1A then
         RemoveActorSlot(ActorIndex)
       else
       begin
-        PSlots19(Slots)^[ActorIndex].W5 := PSlots19(Slots)^[ActorIndex].W18 + 438;
+        PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex := PActorStateDispatchSlots(Slots)^[ActorIndex].W18 + 438;
 
       end;
     end;
     50:
     begin
-      Inc(PSlots19(Slots)^[ActorIndex].W18);
+      Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].W18);
 
-      if PSlots19(Slots)^[ActorIndex].W18 >= PSlots19(Slots)^[ActorIndex].L1A then
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].W18 >= PActorStateDispatchSlots(Slots)^[ActorIndex].L1A then
         RemoveActorSlot(ActorIndex)
       else
       begin
-        PSlots19(Slots)^[ActorIndex].W5 := PSlots19(Slots)^[ActorIndex].W18 + 447;
+        PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex := PActorStateDispatchSlots(Slots)^[ActorIndex].W18 + 447;
 
       end;
     end;
     51:
     begin
-      Inc(PSlots19(Slots)^[ActorIndex].W18);
+      Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].W18);
 
-      if PSlots19(Slots)^[ActorIndex].W18 >= PSlots19(Slots)^[ActorIndex].L1A then
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].W18 >= PActorStateDispatchSlots(Slots)^[ActorIndex].L1A then
         RemoveActorSlot(ActorIndex)
       else
       begin
-        PSlots19(Slots)^[ActorIndex].W5 := PSlots19(Slots)^[ActorIndex].W18 + 454;
+        PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex := PActorStateDispatchSlots(Slots)^[ActorIndex].W18 + 454;
 
       end;
     end;
     52:
     begin
-      Inc(PSlots19(Slots)^[ActorIndex].W18);
+      Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].W18);
 
-      if PSlots19(Slots)^[ActorIndex].W18 >= PSlots19(Slots)^[ActorIndex].L1A then
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].W18 >= PActorStateDispatchSlots(Slots)^[ActorIndex].L1A then
         RemoveActorSlot(ActorIndex)
       else
       begin
-        PSlots19(Slots)^[ActorIndex].W5 := PSlots19(Slots)^[ActorIndex].W18 + 461;
-        if PSlots19(Slots)^[ActorIndex].W18 = 6 then
+        PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex := PActorStateDispatchSlots(Slots)^[ActorIndex].W18 + 461;
+        if PActorStateDispatchSlots(Slots)^[ActorIndex].W18 = 6 then
         begin
-          PSlots19(Slots)^[ActorIndex].W2 := 8;
-          PSlots19(Slots)^[ActorIndex].W3 := 3;
+          PActorStateDispatchSlots(Slots)^[ActorIndex].W2 := 8;
+          PActorStateDispatchSlots(Slots)^[ActorIndex].W3 := 3;
         end;
       end;
     end;
     53:
     begin
-      Inc(PSlots19(Slots)^[ActorIndex].W18);
-      if PSlots19(Slots)^[ActorIndex].W18 >= PSlots19(Slots)^[ActorIndex].L1A then
+      Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].W18);
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].W18 >= PActorStateDispatchSlots(Slots)^[ActorIndex].L1A then
       begin
-        Dec(PSlots19(Slots)^[ActorIndex].W20);
+        Dec(PActorStateDispatchSlots(Slots)^[ActorIndex].W20);
         UpdateActorNegativeYOffsets(ActorIndex);
-        if PSlots19(Slots)^[ActorIndex].W20 = 0 then
+        if PActorStateDispatchSlots(Slots)^[ActorIndex].W20 = 0 then
         begin
-          Dec(PSlots19(Slots)^[ActorIndex].W1);
-          Dec(PSlots19(Slots)^[ActorIndex].W1E);
-          PSlots19(Slots)^[ActorIndex].W20 := 4;
+          Dec(PActorStateDispatchSlots(Slots)^[ActorIndex].TileY);
+          Dec(PActorStateDispatchSlots(Slots)^[ActorIndex].W1E);
+          PActorStateDispatchSlots(Slots)^[ActorIndex].W20 := 4;
         end;
-        if PSlots19(Slots)^[ActorIndex].W1E = 0 then RemoveActorSlot(ActorIndex);
-        PSlots19(Slots)^[ActorIndex].W18 := 1;
+        if PActorStateDispatchSlots(Slots)^[ActorIndex].W1E = 0 then RemoveActorSlot(ActorIndex);
+        PActorStateDispatchSlots(Slots)^[ActorIndex].W18 := 1;
       end;
-      PSlots19(Slots)^[ActorIndex].W5 := Sprites.Values[DATEN.MapFacing, 53] + PSlots19(Slots)^[ActorIndex].W18;
+      PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex := Sprites.Values[DATEN.MapFacing, 53] +
+    PActorStateDispatchSlots(Slots)^[ActorIndex].W18;
     end;
     54:
     begin
-      Inc(PSlots19(Slots)^[ActorIndex].W18);
-      if PSlots19(Slots)^[ActorIndex].W18 >= PSlots19(Slots)^[ActorIndex].L1A then
+      Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].W18);
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].W18 >= PActorStateDispatchSlots(Slots)^[ActorIndex].L1A then
       begin
-        Dec(PSlots19(Slots)^[ActorIndex].W20);
+        Dec(PActorStateDispatchSlots(Slots)^[ActorIndex].W20);
         UpdateActorNegativeXOffsets(ActorIndex);
-        if PSlots19(Slots)^[ActorIndex].W20 = 0 then
+        if PActorStateDispatchSlots(Slots)^[ActorIndex].W20 = 0 then
         begin
-          Dec(PSlots19(Slots)^[ActorIndex].W0);
-          Dec(PSlots19(Slots)^[ActorIndex].W1E);
-          PSlots19(Slots)^[ActorIndex].W20 := 4;
+          Dec(PActorStateDispatchSlots(Slots)^[ActorIndex].TileX);
+          Dec(PActorStateDispatchSlots(Slots)^[ActorIndex].W1E);
+          PActorStateDispatchSlots(Slots)^[ActorIndex].W20 := 4;
         end;
-        if PSlots19(Slots)^[ActorIndex].W1E = 0 then RemoveActorSlot(ActorIndex);
-        PSlots19(Slots)^[ActorIndex].W18 := 1;
+        if PActorStateDispatchSlots(Slots)^[ActorIndex].W1E = 0 then RemoveActorSlot(ActorIndex);
+        PActorStateDispatchSlots(Slots)^[ActorIndex].W18 := 1;
       end;
-      PSlots19(Slots)^[ActorIndex].W5 := Sprites.Values[DATEN.MapFacing, 54] + PSlots19(Slots)^[ActorIndex].W18;
+      PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex := Sprites.Values[DATEN.MapFacing, 54] +
+    PActorStateDispatchSlots(Slots)^[ActorIndex].W18;
     end;
     55:
     begin
-      Inc(PSlots19(Slots)^[ActorIndex].W18);
-      if PSlots19(Slots)^[ActorIndex].W18 >= PSlots19(Slots)^[ActorIndex].L1A then
+      Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].W18);
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].W18 >= PActorStateDispatchSlots(Slots)^[ActorIndex].L1A then
       begin
-        Dec(PSlots19(Slots)^[ActorIndex].W20);
+        Dec(PActorStateDispatchSlots(Slots)^[ActorIndex].W20);
         UpdateActorTwoStepNegativeYOffsets(ActorIndex);
-        if PSlots19(Slots)^[ActorIndex].W20 = 0 then
+        if PActorStateDispatchSlots(Slots)^[ActorIndex].W20 = 0 then
         begin
-          Dec(PSlots19(Slots)^[ActorIndex].W1);
-          Dec(PSlots19(Slots)^[ActorIndex].W1E);
-          PSlots19(Slots)^[ActorIndex].W20 := 2;
+          Dec(PActorStateDispatchSlots(Slots)^[ActorIndex].TileY);
+          Dec(PActorStateDispatchSlots(Slots)^[ActorIndex].W1E);
+          PActorStateDispatchSlots(Slots)^[ActorIndex].W20 := 2;
         end;
-        if PSlots19(Slots)^[ActorIndex].W1E = 0 then RemoveActorSlot(ActorIndex);
-        PSlots19(Slots)^[ActorIndex].W18 := 1;
+        if PActorStateDispatchSlots(Slots)^[ActorIndex].W1E = 0 then RemoveActorSlot(ActorIndex);
+        PActorStateDispatchSlots(Slots)^[ActorIndex].W18 := 1;
       end;
-      PSlots19(Slots)^[ActorIndex].W5 := Sprites.Values[DATEN.MapFacing, 55] + PSlots19(Slots)^[ActorIndex].W18;
+      PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex := Sprites.Values[DATEN.MapFacing, 55] +
+    PActorStateDispatchSlots(Slots)^[ActorIndex].W18;
     end;
     56:
     begin
-      Inc(PSlots19(Slots)^[ActorIndex].W18);
-      if PSlots19(Slots)^[ActorIndex].W18 >= PSlots19(Slots)^[ActorIndex].L1A then
+      Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].W18);
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].W18 >= PActorStateDispatchSlots(Slots)^[ActorIndex].L1A then
       begin
-        Dec(PSlots19(Slots)^[ActorIndex].W20);
+        Dec(PActorStateDispatchSlots(Slots)^[ActorIndex].W20);
         UpdateActorTwoStepNegativeXOffsets(ActorIndex);
-        if PSlots19(Slots)^[ActorIndex].W20 = 0 then
+        if PActorStateDispatchSlots(Slots)^[ActorIndex].W20 = 0 then
         begin
-          Dec(PSlots19(Slots)^[ActorIndex].W0);
-          Dec(PSlots19(Slots)^[ActorIndex].W1E);
-          PSlots19(Slots)^[ActorIndex].W20 := 2;
+          Dec(PActorStateDispatchSlots(Slots)^[ActorIndex].TileX);
+          Dec(PActorStateDispatchSlots(Slots)^[ActorIndex].W1E);
+          PActorStateDispatchSlots(Slots)^[ActorIndex].W20 := 2;
         end;
-        if PSlots19(Slots)^[ActorIndex].W1E = 0 then RemoveActorSlot(ActorIndex);
-        PSlots19(Slots)^[ActorIndex].W18 := 1;
+        if PActorStateDispatchSlots(Slots)^[ActorIndex].W1E = 0 then RemoveActorSlot(ActorIndex);
+        PActorStateDispatchSlots(Slots)^[ActorIndex].W18 := 1;
       end;
-      PSlots19(Slots)^[ActorIndex].W5 := Sprites.Values[DATEN.MapFacing, 56] + PSlots19(Slots)^[ActorIndex].W18;
+      PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex := Sprites.Values[DATEN.MapFacing, 56] +
+    PActorStateDispatchSlots(Slots)^[ActorIndex].W18;
     end;
     57:
     begin
-      Inc(PSlots19(Slots)^[ActorIndex].W18);
-      if PSlots19(Slots)^[ActorIndex].W18 >= PSlots19(Slots)^[ActorIndex].L1A then
+      Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].W18);
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].W18 >= PActorStateDispatchSlots(Slots)^[ActorIndex].L1A then
       begin
-        Dec(PSlots19(Slots)^[ActorIndex].W1);
-        Dec(PSlots19(Slots)^[ActorIndex].W1E);
-        if PSlots19(Slots)^[ActorIndex].W1E = 0 then RemoveActorSlot(ActorIndex);
-        PSlots19(Slots)^[ActorIndex].W18 := 1;
+        Dec(PActorStateDispatchSlots(Slots)^[ActorIndex].TileY);
+        Dec(PActorStateDispatchSlots(Slots)^[ActorIndex].W1E);
+        if PActorStateDispatchSlots(Slots)^[ActorIndex].W1E = 0 then RemoveActorSlot(ActorIndex);
+        PActorStateDispatchSlots(Slots)^[ActorIndex].W18 := 1;
       end;
-      PSlots19(Slots)^[ActorIndex].W5 := Sprites.Values[DATEN.MapFacing, 57] + PSlots19(Slots)^[ActorIndex].W18;
+      PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex := Sprites.Values[DATEN.MapFacing, 57] +
+    PActorStateDispatchSlots(Slots)^[ActorIndex].W18;
     end;
     58:
     begin
-      Inc(PSlots19(Slots)^[ActorIndex].W18);
-      if PSlots19(Slots)^[ActorIndex].W18 >= PSlots19(Slots)^[ActorIndex].L1A then
+      Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].W18);
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].W18 >= PActorStateDispatchSlots(Slots)^[ActorIndex].L1A then
       begin
-        Dec(PSlots19(Slots)^[ActorIndex].W0);
-        Dec(PSlots19(Slots)^[ActorIndex].W1E);
-        if PSlots19(Slots)^[ActorIndex].W1E = 0 then RemoveActorSlot(ActorIndex);
-        PSlots19(Slots)^[ActorIndex].W18 := 1;
+        Dec(PActorStateDispatchSlots(Slots)^[ActorIndex].TileX);
+        Dec(PActorStateDispatchSlots(Slots)^[ActorIndex].W1E);
+        if PActorStateDispatchSlots(Slots)^[ActorIndex].W1E = 0 then RemoveActorSlot(ActorIndex);
+        PActorStateDispatchSlots(Slots)^[ActorIndex].W18 := 1;
       end;
-      PSlots19(Slots)^[ActorIndex].W5 := Sprites.Values[DATEN.MapFacing, 58] + PSlots19(Slots)^[ActorIndex].W18;
+      PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex := Sprites.Values[DATEN.MapFacing, 58] +
+    PActorStateDispatchSlots(Slots)^[ActorIndex].W18;
     end;
     59:
     begin
-      Inc(PSlots19(Slots)^[ActorIndex].W18);
+      Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].W18);
 
-      if PSlots19(Slots)^[ActorIndex].W18 >= PSlots19(Slots)^[ActorIndex].L1A then
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].W18 >= PActorStateDispatchSlots(Slots)^[ActorIndex].L1A then
         RemoveActorSlot(ActorIndex)
       else
       begin
-        PSlots19(Slots)^[ActorIndex].W5 := PSlots19(Slots)^[ActorIndex].W18 mod 2 + 502;
+        PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex := PActorStateDispatchSlots(Slots)^[ActorIndex].W18 mod 2 +
+    502;
 
       end;
     end;
     60:
     begin
-      Inc(PSlots19(Slots)^[ActorIndex].W18);
+      Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].W18);
 
-      if PSlots19(Slots)^[ActorIndex].W18 >= PSlots19(Slots)^[ActorIndex].L1A then
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].W18 >= PActorStateDispatchSlots(Slots)^[ActorIndex].L1A then
         RemoveActorSlot(ActorIndex)
       else
       begin
-        PSlots19(Slots)^[ActorIndex].W5 := PSlots19(Slots)^[ActorIndex].W18 div 2 + 504;
+        PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex := PActorStateDispatchSlots(Slots)^[ActorIndex].W18 div 2 +
+    504;
 
       end;
     end;
     61:
     begin
-      Inc(PSlots19(Slots)^[ActorIndex].W18);
+      Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].W18);
 
-      if PSlots19(Slots)^[ActorIndex].W18 >= PSlots19(Slots)^[ActorIndex].L1A then
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].W18 >= PActorStateDispatchSlots(Slots)^[ActorIndex].L1A then
         RemoveActorSlot(ActorIndex)
       else
       begin
-        PSlots19(Slots)^[ActorIndex].W5 := PSlots19(Slots)^[ActorIndex].W18 div 2 + 514;
+        PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex := PActorStateDispatchSlots(Slots)^[ActorIndex].W18 div 2 +
+    514;
 
       end;
     end;
     62:
     begin
-      Inc(PSlots19(Slots)^[ActorIndex].W18);
+      Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].W18);
 
-      if PSlots19(Slots)^[ActorIndex].W18 >= PSlots19(Slots)^[ActorIndex].L1A then
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].W18 >= PActorStateDispatchSlots(Slots)^[ActorIndex].L1A then
         RemoveActorSlot(ActorIndex)
       else
       begin
-        PSlots19(Slots)^[ActorIndex].W5 := PSlots19(Slots)^[ActorIndex].W18 div 2 + 524;
+        PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex := PActorStateDispatchSlots(Slots)^[ActorIndex].W18 div 2 +
+    524;
 
       end;
     end;
     63:
     begin
-      Inc(PSlots19(Slots)^[ActorIndex].W18);
+      Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].W18);
 
-      if PSlots19(Slots)^[ActorIndex].W18 >= PSlots19(Slots)^[ActorIndex].L1A then
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].W18 >= PActorStateDispatchSlots(Slots)^[ActorIndex].L1A then
         RemoveActorSlot(ActorIndex)
       else
       begin
-        PSlots19(Slots)^[ActorIndex].W5 := PSlots19(Slots)^[ActorIndex].W18 mod 10 + 533;
+        PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex := PActorStateDispatchSlots(Slots)^[ActorIndex].W18 mod 10 +
+    533;
 
       end;
     end;
     64:
     begin
-      Inc(PSlots19(Slots)^[ActorIndex].W18);
+      Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].W18);
 
-      if PSlots19(Slots)^[ActorIndex].W18 >= PSlots19(Slots)^[ActorIndex].L1A then
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].W18 >= PActorStateDispatchSlots(Slots)^[ActorIndex].L1A then
         RemoveActorSlot(ActorIndex)
       else
       begin
-        PSlots19(Slots)^[ActorIndex].W5 := PSlots19(Slots)^[ActorIndex].W18 div 2 + 543;
+        PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex := PActorStateDispatchSlots(Slots)^[ActorIndex].W18 div 2 +
+    543;
 
       end;
     end;
     65:
     begin
-      Inc(PSlots19(Slots)^[ActorIndex].W18);
+      Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].W18);
 
-      if PSlots19(Slots)^[ActorIndex].W18 >= PSlots19(Slots)^[ActorIndex].L1A then
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].W18 >= PActorStateDispatchSlots(Slots)^[ActorIndex].L1A then
         RemoveActorSlot(ActorIndex)
       else
       begin
-        PSlots19(Slots)^[ActorIndex].W5 := PSlots19(Slots)^[ActorIndex].W18 mod 10 + 553;
+        PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex := PActorStateDispatchSlots(Slots)^[ActorIndex].W18 mod 10 +
+    553;
 
       end;
     end;
     66:
     begin
-      Inc(PSlots19(Slots)^[ActorIndex].W18);
+      Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].W18);
 
-      if PSlots19(Slots)^[ActorIndex].W18 >= PSlots19(Slots)^[ActorIndex].L1A then
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].W18 >= PActorStateDispatchSlots(Slots)^[ActorIndex].L1A then
         RemoveActorSlot(ActorIndex)
       else
       begin
-        PSlots19(Slots)^[ActorIndex].W5 := PSlots19(Slots)^[ActorIndex].W18 mod 10 + 563;
+        PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex := PActorStateDispatchSlots(Slots)^[ActorIndex].W18 mod 10 +
+    563;
 
       end;
     end;
     67:
     begin
-      Inc(PSlots19(Slots)^[ActorIndex].W18);
+      Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].W18);
 
-      if PSlots19(Slots)^[ActorIndex].W18 >= PSlots19(Slots)^[ActorIndex].L1A then
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].W18 >= PActorStateDispatchSlots(Slots)^[ActorIndex].L1A then
         RemoveActorSlot(ActorIndex)
       else
       begin
-        PSlots19(Slots)^[ActorIndex].W5 := PSlots19(Slots)^[ActorIndex].W18 mod 10 + 573;
+        PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex := PActorStateDispatchSlots(Slots)^[ActorIndex].W18 mod 10 +
+    573;
 
       end;
     end;
     68:
     begin
-      Inc(PSlots19(Slots)^[ActorIndex].W18);
+      Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].W18);
 
-      if PSlots19(Slots)^[ActorIndex].W18 >= PSlots19(Slots)^[ActorIndex].L1A then
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].W18 >= PActorStateDispatchSlots(Slots)^[ActorIndex].L1A then
         RemoveActorSlot(ActorIndex)
       else
       begin
-        PSlots19(Slots)^[ActorIndex].W5 := PSlots19(Slots)^[ActorIndex].W18 mod 10 + 583;
+        PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex := PActorStateDispatchSlots(Slots)^[ActorIndex].W18 mod 10 +
+    583;
 
       end;
     end;
     69:
     begin
-      Inc(PSlots19(Slots)^[ActorIndex].W18);
+      Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].W18);
 
-      if PSlots19(Slots)^[ActorIndex].W18 >= PSlots19(Slots)^[ActorIndex].L1A then
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].W18 >= PActorStateDispatchSlots(Slots)^[ActorIndex].L1A then
         RemoveActorSlot(ActorIndex)
       else
       begin
-        PSlots19(Slots)^[ActorIndex].W5 := PSlots19(Slots)^[ActorIndex].W18 + 593;
+        PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex := PActorStateDispatchSlots(Slots)^[ActorIndex].W18 + 593;
 
       end;
     end;
     71:
     begin
-      Inc(PSlots19(Slots)^[ActorIndex].W18);
-      if PSlots19(Slots)^[ActorIndex].W18 = 9 then
+      Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].W18);
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].W18 = 9 then
           if IsPackedPositionVisible(PCoordinateSlots19(Slots)^[ActorIndex].Coordinate) <> 0 then
 
 {$IFDEF ENGLISH}
@@ -1423,18 +1487,18 @@ WAVEFX.PlaySoundEffect
 SOUND.PlaySoundEffect
 {$ENDIF}
 (41);
-      if PSlots19(Slots)^[ActorIndex].W18 >= PSlots19(Slots)^[ActorIndex].L1A then
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].W18 >= PActorStateDispatchSlots(Slots)^[ActorIndex].L1A then
         RemoveActorSlot(ActorIndex)
       else
       begin
-        PSlots19(Slots)^[ActorIndex].W5 := PSlots19(Slots)^[ActorIndex].W18 + 603;
+        PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex := PActorStateDispatchSlots(Slots)^[ActorIndex].W18 + 603;
 
       end;
     end;
     72:
     begin
-      Inc(PSlots19(Slots)^[ActorIndex].W18);
-      if PSlots19(Slots)^[ActorIndex].W18 = 9 then
+      Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].W18);
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].W18 = 9 then
           if IsPackedPositionVisible(PCoordinateSlots19(Slots)^[ActorIndex].Coordinate) <> 0 then
 
 {$IFDEF ENGLISH}
@@ -1443,18 +1507,18 @@ WAVEFX.PlaySoundEffect
 SOUND.PlaySoundEffect
 {$ENDIF}
 (41);
-      if PSlots19(Slots)^[ActorIndex].W18 >= PSlots19(Slots)^[ActorIndex].L1A then
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].W18 >= PActorStateDispatchSlots(Slots)^[ActorIndex].L1A then
         RemoveActorSlot(ActorIndex)
       else
       begin
-        PSlots19(Slots)^[ActorIndex].W5 := PSlots19(Slots)^[ActorIndex].W18 + 613;
+        PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex := PActorStateDispatchSlots(Slots)^[ActorIndex].W18 + 613;
 
       end;
     end;
     73:
     begin
-      Inc(PSlots19(Slots)^[ActorIndex].W18);
-      if PSlots19(Slots)^[ActorIndex].W18 = 9 then
+      Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].W18);
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].W18 = 9 then
           if IsPackedPositionVisible(PCoordinateSlots19(Slots)^[ActorIndex].Coordinate) <> 0 then
 
 {$IFDEF ENGLISH}
@@ -1463,18 +1527,18 @@ WAVEFX.PlaySoundEffect
 SOUND.PlaySoundEffect
 {$ENDIF}
 (41);
-      if PSlots19(Slots)^[ActorIndex].W18 >= PSlots19(Slots)^[ActorIndex].L1A then
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].W18 >= PActorStateDispatchSlots(Slots)^[ActorIndex].L1A then
         RemoveActorSlot(ActorIndex)
       else
       begin
-        PSlots19(Slots)^[ActorIndex].W5 := PSlots19(Slots)^[ActorIndex].W18 + 623;
+        PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex := PActorStateDispatchSlots(Slots)^[ActorIndex].W18 + 623;
 
       end;
     end;
     74:
     begin
-      Inc(PSlots19(Slots)^[ActorIndex].W18);
-      if PSlots19(Slots)^[ActorIndex].W18 = 9 then
+      Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].W18);
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].W18 = 9 then
           if IsPackedPositionVisible(PCoordinateSlots19(Slots)^[ActorIndex].Coordinate) <> 0 then
 
 {$IFDEF ENGLISH}
@@ -1483,18 +1547,18 @@ WAVEFX.PlaySoundEffect
 SOUND.PlaySoundEffect
 {$ENDIF}
 (41);
-      if PSlots19(Slots)^[ActorIndex].W18 >= PSlots19(Slots)^[ActorIndex].L1A then
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].W18 >= PActorStateDispatchSlots(Slots)^[ActorIndex].L1A then
         RemoveActorSlot(ActorIndex)
       else
       begin
-        PSlots19(Slots)^[ActorIndex].W5 := PSlots19(Slots)^[ActorIndex].W18 + 633;
+        PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex := PActorStateDispatchSlots(Slots)^[ActorIndex].W18 + 633;
 
       end;
     end;
     75:
     begin
-      Inc(PSlots19(Slots)^[ActorIndex].W18);
-      if PSlots19(Slots)^[ActorIndex].W18 = 9 then
+      Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].W18);
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].W18 = 9 then
           if IsPackedPositionVisible(PCoordinateSlots19(Slots)^[ActorIndex].Coordinate) <> 0 then
 
 {$IFDEF ENGLISH}
@@ -1503,18 +1567,18 @@ WAVEFX.PlaySoundEffect
 SOUND.PlaySoundEffect
 {$ENDIF}
 (41);
-      if PSlots19(Slots)^[ActorIndex].W18 >= PSlots19(Slots)^[ActorIndex].L1A then
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].W18 >= PActorStateDispatchSlots(Slots)^[ActorIndex].L1A then
         RemoveActorSlot(ActorIndex)
       else
       begin
-        PSlots19(Slots)^[ActorIndex].W5 := PSlots19(Slots)^[ActorIndex].W18 + 643;
+        PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex := PActorStateDispatchSlots(Slots)^[ActorIndex].W18 + 643;
 
       end;
     end;
     76:
     begin
-      Inc(PSlots19(Slots)^[ActorIndex].W18);
-      if PSlots19(Slots)^[ActorIndex].W18 = 9 then
+      Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].W18);
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].W18 = 9 then
           if IsPackedPositionVisible(PCoordinateSlots19(Slots)^[ActorIndex].Coordinate) <> 0 then
 
 {$IFDEF ENGLISH}
@@ -1523,105 +1587,113 @@ WAVEFX.PlaySoundEffect
 SOUND.PlaySoundEffect
 {$ENDIF}
 (41);
-      if PSlots19(Slots)^[ActorIndex].W18 >= PSlots19(Slots)^[ActorIndex].L1A then
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].W18 >= PActorStateDispatchSlots(Slots)^[ActorIndex].L1A then
         RemoveActorSlot(ActorIndex)
       else
       begin
-        PSlots19(Slots)^[ActorIndex].W5 := PSlots19(Slots)^[ActorIndex].W18 + 653;
+        PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex := PActorStateDispatchSlots(Slots)^[ActorIndex].W18 + 653;
 
       end;
     end;
     77:
     begin
-      Inc(PSlots19(Slots)^[ActorIndex].W18);
+      Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].W18);
 
-      if PSlots19(Slots)^[ActorIndex].W18 >= PSlots19(Slots)^[ActorIndex].L1A then
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].W18 >= PActorStateDispatchSlots(Slots)^[ActorIndex].L1A then
         RemoveActorSlot(ActorIndex)
       else
       begin
-        PSlots19(Slots)^[ActorIndex].W5 := PSlots19(Slots)^[ActorIndex].W18 mod 10 + 663;
+        PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex := PActorStateDispatchSlots(Slots)^[ActorIndex].W18 mod 10 +
+    663;
 
       end;
     end;
     78:
     begin
-      Inc(PSlots19(Slots)^[ActorIndex].W18);
+      Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].W18);
 
-      if PSlots19(Slots)^[ActorIndex].W18 >= PSlots19(Slots)^[ActorIndex].L1A then
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].W18 >= PActorStateDispatchSlots(Slots)^[ActorIndex].L1A then
         RemoveActorSlot(ActorIndex)
       else
       begin
-        PSlots19(Slots)^[ActorIndex].W5 := PSlots19(Slots)^[ActorIndex].W18 mod 10 + 673;
+        PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex := PActorStateDispatchSlots(Slots)^[ActorIndex].W18 mod 10 +
+    673;
 
       end;
     end;
     79:
     begin
-      Inc(PSlots19(Slots)^[ActorIndex].W18);
+      Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].W18);
 
-      if PSlots19(Slots)^[ActorIndex].W18 >= PSlots19(Slots)^[ActorIndex].L1A then
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].W18 >= PActorStateDispatchSlots(Slots)^[ActorIndex].L1A then
         RemoveActorSlot(ActorIndex)
       else
       begin
-        PSlots19(Slots)^[ActorIndex].W5 := PSlots19(Slots)^[ActorIndex].W18 mod 10 + 663;
+        PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex := PActorStateDispatchSlots(Slots)^[ActorIndex].W18 mod 10 +
+    663;
 
       end;
     end;
     80:
     begin
-      Inc(PSlots19(Slots)^[ActorIndex].W18);
+      Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].W18);
 
-      if PSlots19(Slots)^[ActorIndex].W18 >= PSlots19(Slots)^[ActorIndex].L1A then
+      if PActorStateDispatchSlots(Slots)^[ActorIndex].W18 >= PActorStateDispatchSlots(Slots)^[ActorIndex].L1A then
         RemoveActorSlot(ActorIndex)
       else
       begin
-        PSlots19(Slots)^[ActorIndex].W5 := PSlots19(Slots)^[ActorIndex].W18 mod 10 + 663;
+        PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex := PActorStateDispatchSlots(Slots)^[ActorIndex].W18 mod 10 +
+    663;
 
       end;
     end;
     end;
-  case PSlots19(Slots)^[ActorIndex].B17 of
+  case PActorStateDispatchSlots(Slots)^[ActorIndex].Kind of
   42: begin
-    Inc(PSlots19(Slots)^[ActorIndex].W18);
-    if PSlots19(Slots)^[ActorIndex].W18 >= PSlots19(Slots)^[ActorIndex].L1A then RemoveActorSlot(ActorIndex);
+    Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].W18);
+    if PActorStateDispatchSlots(Slots)^[ActorIndex].W18 >= PActorStateDispatchSlots(Slots)^[ActorIndex].L1A then
+    RemoveActorSlot(ActorIndex);
   end;
   70: begin
-    Inc(PSlots19(Slots)^[ActorIndex].W18);
-    if PSlots19(Slots)^[ActorIndex].W18 >= PSlots19(Slots)^[ActorIndex].L1A then RemoveActorSlot(ActorIndex);
+    Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].W18);
+    if PActorStateDispatchSlots(Slots)^[ActorIndex].W18 >= PActorStateDispatchSlots(Slots)^[ActorIndex].L1A then
+    RemoveActorSlot(ActorIndex);
   end;
   25: begin
 
-    Inc(PSlots19(Slots)^[ActorIndex].W18);
+    Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].W18);
 
-    if PSlots19(Slots)^[ActorIndex].W18 >= PSlots19(Slots)^[ActorIndex].L1A then
+    if PActorStateDispatchSlots(Slots)^[ActorIndex].W18 >= PActorStateDispatchSlots(Slots)^[ActorIndex].L1A then
       RemoveActorSlot(ActorIndex)
     else
     begin
-      PSlots19(Slots)^[ActorIndex].W5 := PSlots19(Slots)^[ActorIndex].W18 + 219;
+      PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex := PActorStateDispatchSlots(Slots)^[ActorIndex].W18 + 219;
 
     end;
   end;
   37: begin
 
-    Inc(PSlots19(Slots)^[ActorIndex].W18);
+    Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].W18);
 
-    if PSlots19(Slots)^[ActorIndex].W18 >= PSlots19(Slots)^[ActorIndex].L1A then
+    if PActorStateDispatchSlots(Slots)^[ActorIndex].W18 >= PActorStateDispatchSlots(Slots)^[ActorIndex].L1A then
       RemoveActorSlot(ActorIndex)
     else
     begin
-      PSlots19(Slots)^[ActorIndex].W5 := PSlots19(Slots)^[ActorIndex].W18 + 331;
+      PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex := PActorStateDispatchSlots(Slots)^[ActorIndex].W18 + 331;
 
     end;
   end;
   1: begin
-    Dec(PSlots19(Slots)^[ActorIndex].W3);
-    if PSlots19(Slots)^[ActorIndex].W3 = 0 then RemoveActorSlot(ActorIndex);
+    Dec(PActorStateDispatchSlots(Slots)^[ActorIndex].W3);
+    if PActorStateDispatchSlots(Slots)^[ActorIndex].W3 = 0 then RemoveActorSlot(ActorIndex);
   end;
   43, 44, 45: begin
-    Inc(PSlots19(Slots)^[ActorIndex].W18);
-    if PSlots19(Slots)^[ActorIndex].W18 >= PSlots19(Slots)^[ActorIndex].L1A then PSlots19(Slots)^[ActorIndex].W18 := 0;
-    PSlots19(Slots)^[ActorIndex].W5 := (PSlots19(Slots)^[ActorIndex].B17 - 43) * 3 + 399 +
-      PSlots19(Slots)^[ActorIndex].W18 div 10;
+    Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].W18);
+    if PActorStateDispatchSlots(Slots)^[ActorIndex].W18 >= PActorStateDispatchSlots(Slots)^[ActorIndex].L1A then
+    PActorStateDispatchSlots(Slots)^[ActorIndex].W18 := 0;
+    PActorStateDispatchSlots(Slots)^[ActorIndex].SpriteIndex := (PActorStateDispatchSlots(Slots)^[ActorIndex].Kind - 43) * 3
+    + 399 +
+      PActorStateDispatchSlots(Slots)^[ActorIndex].W18 div 10;
   end;
   end;
 end;

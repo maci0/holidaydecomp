@@ -45,13 +45,13 @@ type
   end;
   TCell12Tab = array[2..257] of TCell12;
   PCell12 = ^TCell12Tab;
-  TSel21 = packed record
+  TBuildSearchBudgetView = packed record
     P0: array[0..9] of Byte;
-    W10: Integer;
+    SearchBudgetFactor: Integer;
     P12: array[0..3] of Byte;
   end;
-  TSel21Tab = array[0..255] of TSel21;
-  PSel21 = ^TSel21Tab;
+  TBuildSearchBudgetTable = array[0..255] of TBuildSearchBudgetView;
+  PBuildSearchBudgetTable = ^TBuildSearchBudgetTable;
 procedure InitializeActorBuildSeeds;
 {$IFDEF ENGLISH}
 procedure SetScenario10BuildingChoiceCount;
@@ -1296,7 +1296,8 @@ begin
         AIBuildStateText := M2;
         Inc(PCell12(AIBuildStepStateTablePtr)^[Actor].B2);
         if PCell12(AIBuildStepStateTablePtr)^[Actor].B2 >
-          MinInt32(8, PSel21(Sel10Board)^[PByte21(AIChosenBuildingTablePtr)^[Actor]].W10) * 4 then
+          MinInt32(8, PBuildSearchBudgetTable(Sel10Board)^[PByte21(AIChosenBuildingTablePtr)^[Actor]].SearchBudgetFactor) * 4
+    then
         begin
           PByte21(AIBuildStateTablePtr)^[Actor] := $a;
           if PByte21(AITaskStateTablePtr)^[Actor] <> 1 then

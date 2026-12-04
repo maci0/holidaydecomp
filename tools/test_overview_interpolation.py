@@ -44,7 +44,7 @@ class OverviewInterpolationTest(unittest.TestCase):
         bodies.append(source[start:parent_end])
         cases += (("PanOverviewFromKeyboard", 0x4C59, 60), ("TUebersichtsmap2.FormKeyDown", 0x4C95, 415))
         records = []
-        for name in ("TOverState23", "TOver23"):
+        for name in ("TOverviewFormState", "TOverviewWindowView"):
             start = source.index("  " + name + " = packed record")
             records.append(source[start:source.index("\n  end;", start) + 7])
         start = source.index("  TUebersichtsmap2 = class(TForm)")
@@ -52,7 +52,7 @@ class OverviewInterpolationTest(unittest.TestCase):
         declarations = "\n".join(body[:body.index(");") + 2].replace("TUebersichtsmap2.", "") for body in bodies
                                   if body.startswith("procedure TUebersichtsmap2."))
         grid = [next(line for line in source.splitlines() if line.startswith("  " + name + " ="))
-                for name in ("TCell8", "TGrid8", "PGrid8", "TTab8", "PTab8", "PPtr23")]
+                for name in ("TOverviewControlBounds", "TOverviewLayoutBounds", "POverviewLayoutBounds", "TOverviewLayerAtlasBounds", "POverviewLayerAtlasBounds", "POverviewPointerSlot")]
         def procedure_declaration(name):
             return re.search(rf"(?m)^procedure {name}\([^)]*\);", source)[0]
 
@@ -64,14 +64,14 @@ class OverviewInterpolationTest(unittest.TestCase):
         work.mkdir(parents=True, exist_ok=True)
         (work / "BMATCHU.PAS").write_text(
             "unit BMATCHU;\n{$F+}\ninterface\nuses WinTypes,Graphics,ExtCtrls,Controls,Forms,Classes;\ntype\n"
-            "TThing23=TObject; PRec18C=Pointer;\n"
-            + "\n".join(grid + records) + "\nPOver23=^TOver23;\n" + form
-            + "\n  private State:TOverState23;\n  public " + declarations + "\n  end;\n"
+            "TThing23=TObject; POverviewMapImageBounds=Pointer;\n"
+            + "\n".join(grid + records) + "\nPOverviewWindowView=^TOverviewWindowView;\n" + form
+            + "\n  private State:TOverviewFormState;\n  public " + declarations + "\n  end;\n"
             + "\n".join(body.splitlines()[0] for body in bodies if body.startswith("function "))
             + "\n" + "\n".join(free_decls + helper_decls)
-            + "procedure InspectOwners(var A,B,C,D,E,F,G);\nvar ProbeObj:TOver23;ProbeForm:TUebersichtsmap2;\nimplementation\nuses MAP,GFX,WinProcs,SCHIRM,DATEN,SOUND;\n"
+            + "procedure InspectOwners(var A,B,C,D,E,F,G);\nvar ProbeObj:TOverviewWindowView;ProbeForm:TUebersichtsmap2;\nimplementation\nuses MAP,GFX,WinProcs,SCHIRM,DATEN,SOUND;\n"
             + "procedure InspectOwners(var A,B,C,D,E,F,G);begin end;\n"
-            + "\n".join(header + "begin end;" for header in helper_decls) + "\n"
+            + "\n".join(header + "\nbegin end;" for header in helper_decls) + "\n"
             + "\n".join(bodies) + "\nend.\n")
         graphics = (ROOT / "src/main/GFX.PAS").read_text()
         draw_decl = re.search(r"(?m)^procedure DrawBitmapText\([^)]*\);", graphics)[0]

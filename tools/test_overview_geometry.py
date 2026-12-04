@@ -21,7 +21,7 @@ class OverviewGeometryTest(unittest.TestCase):
     def test_map_drag_and_logical_geometry(self):
         source = flat_data_references((ROOT / "src/main/UEMAP2.PAS").read_text())
         records = []
-        for name in ("TRec18C", "TOver23", "TOverState23", "TMainViewportProjectionView", "TGeometry23"):
+        for name in ("TOverviewMapImageBounds", "TOverviewWindowView", "TOverviewFormState", "TMainViewportProjectionView", "TOverviewOutlineGeometry"):
             start = source.index("  " + name + " = packed record")
             records.append(source[start:source.index("\n  end;", start) + 7])
         start = source.index("  TUebersichtsmap2 = class(TForm)")
@@ -42,24 +42,24 @@ class OverviewGeometryTest(unittest.TestCase):
         method_decl = callback[:callback.index(");") + 2].replace("TUebersichtsmap2.", "")
         method_decl += "\n" + press[:press.index(");") + 2].replace("TUebersichtsmap2.", "")
         grid = "\n".join(next(line for line in source.splitlines() if line.startswith("  " + name + " ="))
-                         for name in ("TCell8", "TGrid8", "PGrid8"))
+                         for name in ("TOverviewControlBounds", "TOverviewLayoutBounds", "POverviewLayoutBounds"))
         work = ROOT / ".scratch/overview-geometry-test"
         work.mkdir(parents=True, exist_ok=True)
         (work / "BMATCHU.PAS").write_text(
             "unit BMATCHU;{$F+}interface\nuses WinTypes,Forms,Graphics,ExtCtrls,Controls,Classes;\ntype\n"
-            "TThing23=TObject;PTab8=Pointer;\n" + grid + "\n" + "\n".join(records)
-            + "\nPRec18C=^TRec18C;PMainViewportProjectionView=^TMainViewportProjectionView;POver23=^TOver23;\n" + form
-            + "\nprivate State:TOverState23;\npublic " + method_decl + "\nend;\n"
+            "TThing23=TObject;POverviewLayerAtlasBounds=Pointer;\n" + grid + "\n" + "\n".join(records)
+            + "\nPOverviewMapImageBounds=^TOverviewMapImageBounds;PMainViewportProjectionView=^TMainViewportProjectionView;\nPOverviewWindowView=^TOverviewWindowView;\n" + form
+            + "\nprivate State:TOverviewFormState;\npublic " + method_decl + "\nend;\n"
             + "\n".join(declarations + [helper] + other_helpers)
             + "\nprocedure Inspect(var A,B,C,D,E);\nvar ProbeForm:TUebersichtsmap2;\nimplementation\nuses DataVal,MAP,WinProcs,SCHIRM;\n"
             "procedure Inspect(var A,B,C,D,E);begin end;\n" + helper + "begin end;\n"
             + "\n".join(h + "begin end;" for h in other_helpers) + "\n"
             + "\n".join(bodies + [callback, press]) + "\nend.\n")
-        # PRec18C is needed before TOver23; preserve its declaration order.
+        # POverviewMapImageBounds is needed before TOverviewWindowView; preserve its declaration order.
         p = work / "BMATCHU.PAS"
-        text = p.read_text().replace("\nPRec18C=^TRec18C;PMainViewportProjectionView", "\nPMainViewportProjectionView")
-        first_end = text.index("\n  end;", text.index("  TRec18C =")) + 7
-        p.write_text(text[:first_end] + "\nPRec18C=^TRec18C;" + text[first_end:])
+        text = p.read_text().replace("\nPOverviewMapImageBounds=^TOverviewMapImageBounds;PMainViewportProjectionView", "\nPMainViewportProjectionView")
+        first_end = text.index("\n  end;", text.index("  TOverviewMapImageBounds =")) + 7
+        p.write_text(text[:first_end] + "\nPOverviewMapImageBounds=^TOverviewMapImageBounds;" + text[first_end:])
         # This isolated probe reads only these byte views, not the VMTs.
         native_data = decompile.Image(ORIGINAL).data_segment()
         constants = gen_data._decl("Data3C00", native_data.at(0x3C00, 512))

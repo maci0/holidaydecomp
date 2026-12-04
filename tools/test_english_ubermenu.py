@@ -29,7 +29,7 @@ def _fixture():
         work = Path(temporary)
         with locked(ROOT, quiet=True):
             for path in (ROOT / "src/main").iterdir():
-                if path.suffix.upper() in {".PAS", ".INC", ".RES"}:
+                if path.suffix.upper() in {".PAS", ".INC", ".RES"} and path.name.upper() != "DATAVAL.PAS":
                     shutil.copyfile(path, work / path.name)
         source = (work / "UBERMENU.PAS").read_text()
         (work / "MENUPROB.DPR").write_text("""program MenuProbe;
@@ -72,8 +72,8 @@ end.
 
 
 @unittest.skipUnless(
-    REFERENCE.is_file() and (ROOT / "src/main/DATAVAL.PAS").is_file() and shutil.which("docker"),
-    "local English reference, generated game data and Docker required",
+    REFERENCE.is_file() and shutil.which("docker"),
+    "local English reference and Docker required",
 )
 class EnglishUbermenuTest(unittest.TestCase):
     def test_complete_callbacks_shared_helper_tables_and_operand_bindings(self):

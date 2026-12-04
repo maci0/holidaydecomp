@@ -613,7 +613,7 @@ _LINKED_DATA = {
     0x007C: ('MapFacing', 0),
     0x64BE: ('Pad64BE', 0), 0x6330: ('MidiVolumeBits', 0), 0x6332: ('MidiVolumeBits', 2),
     0x6456: ('BackgroundFormPtr', 0), 0x6516: ('BuildMenuFormPtr', 0), 0x65D6: ('GameCalendar', 0),
-    0x6620: ('CompassFormPtr', 0), 0x653A: ('G653A', 0), 0x653C: ('G653A', 2),
+    0x6620: ('CompassFormPtr', 0), 0x653A: ('EventClockStorage', 0), 0x653C: ('EventClockStorage', 2),
     0x6628: ('MonitorFormPtr', 0), 0x662D: ('NewsSpeechOpen', 0), 0x662E: ('NewsCenterOnEvent', 0),
     0x6630: ('NewsMediaNamesPtr', 0), 0x6638: ('SelectedNewsIndex', 0), 0x6664: ('W6664', 0),
     0x6676: ('NewsPlaybackStartTickLowWord', 0), 0x6678: ('W6678', 0),
@@ -6634,8 +6634,8 @@ class NativeRecoveryTest(unittest.TestCase):
         body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('procedure ShowNewsEntry('))
         self.assertIn('if MAP.NewsQueueEmptyFlag = 0 then', body)
         self.assertIn('GFX.NormalizeMapPoint(MAP.PLong22(@Queue^[Index].EventX)^, Base);', ' '.join(body.split()).replace('] .', '].'))
-        self.assertIn('GFX.PSel6(MAP.Sel10Board)^[Kind].W6 - 1', body)
-        self.assertIn('PIntegerTile9(@GFX.PSel6(MAP.Sel10Board)^[Kind].B8)^ - 1', body)
+        self.assertIn('GFX.PMultiTileFootprintTable(MAP.Sel10Board)^[Kind].Width - 1', body)
+        self.assertIn('PIntegerTile9(@GFX.PMultiTileFootprintTable(MAP.Sel10Board)^[Kind].HeightLowByte)^ - 1', body)
         self.assertIn('ANIM.SpawnActorAtPosition(MAP.PLong22(@Pos)^, $46);', body)
         self.assertLess(body.index('TV.Show;'), body.index('Ticks := WinProcs.GetTickCount;'))
         self.assertTrue(body.endswith('  else\n    DATEN.DeactivateModeButton(3);\nend;'))

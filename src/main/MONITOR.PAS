@@ -438,7 +438,7 @@ var
   Names: PMediaNames9 absolute MAP.NewsMediaNamesPtr;
   TV: TFernseher absolute MAP.MonitorFormPtr;
   Main: THauptschirm absolute MAP.MainScreenFormPtr;
-  Stamp: LongInt absolute MAP.G653A;
+  Stamp: LongInt absolute MAP.EventClockStorage;
   Coord: LongInt absolute MAP.ViewportOriginX;
   Ticks: LongInt absolute MAP.NewsPlaybackStartTickLowWord;
   Categories: TCategories9 absolute KOMPASS.NewsCategoryByMessageKind;
@@ -669,8 +669,8 @@ DATEN.ActivateModeButton
     begin
       GFX.NormalizeMapPoint(MAP.PLong22(@Queue^[Index].EventX)^, Base);
       Kind := DUMMY.ReadBoundedStructureTileKind(Integer(Base.X), Integer(Base.Y));
-      for I := 0 to GFX.PSel6(MAP.Sel10Board)^[Kind].W6 - 1 do
-        for J := 0 to PIntegerTile9(@GFX.PSel6(MAP.Sel10Board)^[Kind].B8)^ - 1 do
+      for I := 0 to GFX.PMultiTileFootprintTable(MAP.Sel10Board)^[Kind].Width - 1 do
+        for J := 0 to PIntegerTile9(@GFX.PMultiTileFootprintTable(MAP.Sel10Board)^[Kind].HeightLowByte)^ - 1 do
         begin
           Pos.X := Integer(Base.X) + I;
           Pos.Y := Integer(Base.Y) + J;
@@ -1576,7 +1576,7 @@ COMMONTX.ReadStateHook
 ENDE.ReadStateHook
 {$ENDIF}
 (F);
-  UEMAP2.ReadOverviewWindowState(F, UEMAP2.TOver23(MAP.OverviewMapFormPtr^));
+  UEMAP2.ReadOverviewWindowState(F, UEMAP2.TOverviewWindowView(MAP.OverviewMapFormPtr^));
   SOUND.ReadSoundEventState(F);
   Close(F);
 end;
@@ -1668,7 +1668,7 @@ COMMONTX.WriteStateHook
 ENDE.WriteStateHook
 {$ENDIF}
 (F);
-  UEMAP2.WriteOverviewWindowState(F, POver23(MAP.OverviewMapFormPtr)^);
+  UEMAP2.WriteOverviewWindowState(F, POverviewWindowView(MAP.OverviewMapFormPtr)^);
   SOUND.WriteSoundEventState(F);
   Close(F);
 end;

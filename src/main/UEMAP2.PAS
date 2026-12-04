@@ -24,35 +24,35 @@ type
   end;
   TMapArr21 = array[0..0] of TMap21;
   PMap21 = ^TMapArr21;
-  TInner = packed record
+  TOverviewScrollTimerTag = packed record
     Pad: array[0..11] of Byte;
-    Sel: Word;
+    Direction: Word;
     More: Word;
   end;
-  PInner = ^TInner;
-  TOuter = packed record
+  POverviewScrollTimerTag = ^TOverviewScrollTimerTag;
+  TOverviewVerticalTimerView = packed record
     Pad: array[0..$18f] of Byte;
-    Inner: PInner;
+    Timer: POverviewScrollTimerTag;
   end;
-  POuter = ^TOuter;
-  TOuter2 = packed record
+  POverviewVerticalTimerView = ^TOverviewVerticalTimerView;
+  TOverviewHorizontalTimerView = packed record
     Pad: array[0..$193] of Byte;
-    Inner: PInner;
+    Timer: POverviewScrollTimerTag;
   end;
-  POuter2 = ^TOuter2;
-  TCell8 = packed record W0, W1, W2, W3: Word; end;
-  TGrid8 = array[0..1, 0..21] of TCell8;
-  PGrid8 = ^TGrid8;
-  TTab8 = array[16..21] of TCell8;
-  PTab8 = ^TTab8;
-  PPtr23 = ^Pointer;
+  POverviewHorizontalTimerView = ^TOverviewHorizontalTimerView;
+  TOverviewControlBounds = packed record W0, W1, W2, W3: Word; end;
+  TOverviewLayoutBounds = array[0..1, 0..21] of TOverviewControlBounds;
+  POverviewLayoutBounds = ^TOverviewLayoutBounds;
+  TOverviewLayerAtlasBounds = array[16..21] of TOverviewControlBounds;
+  POverviewLayerAtlasBounds = ^TOverviewLayerAtlasBounds;
+  POverviewPointerSlot = ^Pointer;
 
-  TRec18C = packed record
+  TOverviewMapImageBounds = packed record
     Pad: array[0..$21] of Byte;
-    W22: Integer;
-    W24: Integer;
+    Width: Integer;
+    Height: Integer;
   end;
-  PRec18C = ^TRec18C;
+  POverviewMapImageBounds = ^TOverviewMapImageBounds;
   TRec20N = packed record
     W0, W2: Integer;
     Pad: array[0..15] of Byte;
@@ -66,7 +66,7 @@ type
   end;
   TArr7372N = array[0..126] of TRec7372N;
   PArr7372N = ^TArr7372N;
-  TOverState23 = packed record
+  TOverviewFormState = packed record
     SelectedLayerControl: ShortInt;
     LayerIndex: ShortInt;
     ActiveControl: Byte;
@@ -79,7 +79,7 @@ type
     DraggingVerticalThumb: Byte;
     ScrollUpPressed: Byte;
     ScrollDownPressed: Byte;
-    PressedLayerAtlasBounds: PTab8;
+    PressedLayerAtlasBounds: POverviewLayerAtlasBounds;
     HeadingCaption: Pointer;
     MapScrollPixelX: Word;
     MapScrollPixelY: Word;
@@ -107,11 +107,11 @@ type
     PressedMenuAtlas: TBitmap;
     LargeVerticalScrollBitmap: TBitmap;
     SmallVerticalScrollBitmap: TBitmap;
-    LayoutControlBounds: PGrid8;
+    LayoutControlBounds: POverviewLayoutBounds;
     Pad212: Byte;
     LayoutIndex: ShortInt;
   end;
-  TOver23 = packed record
+  TOverviewWindowView = packed record
     Pad000: array[0..$23] of Byte;
     F24: Integer;
     Pad26: array[0..$155] of Byte;
@@ -119,7 +119,7 @@ type
     ReliefToggleImage: Pointer;
     VerticalScrollImage: Pointer;
     MenuImage: Pointer;
-    MapImage: PRec18C;
+    MapImage: POverviewMapImageBounds;
     Pad190: array[0..7] of Byte;
     SelectedLayerControl: ShortInt;
     LayerIndex: ShortInt;
@@ -133,7 +133,7 @@ type
     DraggingVerticalThumb: Byte;
     ScrollUpPressed: Byte;
     ScrollDownPressed: Byte;
-    PressedLayerAtlasBounds: PTab8;
+    PressedLayerAtlasBounds: POverviewLayerAtlasBounds;
     HeadingCaption: Pointer;
     MapScrollPixelX: Word;
     MapScrollPixelY: Word;
@@ -161,11 +161,11 @@ type
     PressedMenuAtlas: TBitmap;
     LargeVerticalScrollBitmap: TBitmap;
     SmallVerticalScrollBitmap: TBitmap;
-    LayoutControlBounds: PGrid8;
+    LayoutControlBounds: POverviewLayoutBounds;
     Pad212: Byte;
     LayoutIndex: ShortInt;
   end;
-  POver23 = ^TOver23;
+  POverviewWindowView = ^TOverviewWindowView;
   TOverviewAtlasLookup = function(CellX, CellY: Word): Word;
   TMainViewportProjectionView = packed record
     Pad: array[0..$407] of Byte;
@@ -174,14 +174,14 @@ type
   end;
   PMainViewportProjectionView = ^TMainViewportProjectionView;
   { Non-owning view of logical UBERMENU.Data3C00 through 3DCF. }
-  TGeometry23 = packed record
+  TOverviewOutlineGeometry = packed record
     Prefix: array[0..$17F] of Byte;
     Rows: array[0..3, 0..9] of Integer;
   end;
 
-function HitTestOverviewControl(PixelX, PixelY: Word; ControlIndex: ShortInt; var Window: TOver23): Byte;
+function HitTestOverviewControl(PixelX, PixelY: Word; ControlIndex: ShortInt; var Window: TOverviewWindowView): Byte;
 procedure OverviewPixelsToMapCell(PixelX, PixelY: Integer; var CellX, CellY, PixelRemainderX,
-    PixelRemainderY: Integer; var Window: TOver23);
+    PixelRemainderY: Integer; var Window: TOverviewWindowView);
 function ProjectOverviewPixelX(CellX, CellY: Word; Window: Pointer): Word;
 function ProjectOverviewPixelY(CellX, CellY: Word; Window: Pointer): Word;
 function GetOwnershipReliefAtlasX(CellX, CellY: Word): Word;
@@ -203,7 +203,7 @@ function GetTileRatingAtlasY(CellX, CellY: Word): Word;
 function GetStructureClassesAtlasX(CellX, CellY: Word): Word;
 function GetStructureClassesAtlasY(CellX, CellY: Word): Word;
 procedure BlitOverviewTiles(LeftPixel, TopPixel, RightPixel, BottomPixel: Word; AtlasX, AtlasY:
-    TOverviewAtlasLookup; var Window: TOver23);
+    TOverviewAtlasLookup; var Window: TOverviewWindowView);
 procedure DrawOverviewOwnershipRelief(LeftPixel, TopPixel, RightPixel, BottomPixel: Word; Window: Pointer);
 procedure DrawOverviewStructureRelief(LeftPixel, TopPixel, RightPixel, BottomPixel: Word; Window: Pointer);
 procedure DrawOverviewCoarseValues(LeftPixel, TopPixel, RightPixel, BottomPixel: Word; Window: Pointer);
@@ -213,8 +213,8 @@ procedure DrawOverviewTerrainRelief(LeftPixel, TopPixel, RightPixel, BottomPixel
 procedure DrawOverviewStructureSlopes(LeftPixel, TopPixel, RightPixel, BottomPixel: Word; Window: Pointer);
 procedure DrawOverviewOwnershipSlopes(LeftPixel, TopPixel, RightPixel, BottomPixel: Word; Window: Pointer);
 procedure DrawOverviewTerrainSlopes(LeftPixel, TopPixel, RightPixel, BottomPixel: Word; Window: Pointer);
-procedure DrawOverviewViewportOutline(var Window: TOver23);
-procedure EraseOverviewViewportOutline(var Window: TOver23);
+procedure DrawOverviewViewportOutline(var Window: TOverviewWindowView);
+procedure EraseOverviewViewportOutline(var Window: TOverviewWindowView);
 procedure RefreshOverviewMapArea(X1, Y1, X2, Y2: Word; Window: Pointer);
 procedure RefreshOverviewMode4Area(X1, Y1, X2, Y2: Word; Window: Pointer);
 procedure RefreshOverviewPlacementArea(X1, Y1, X2, Y2: Word; Window: Pointer);
@@ -225,51 +225,52 @@ procedure RefreshOverviewChangedArea(X1, Y1, X2, Y2: Word; Window: Pointer);
 procedure RefreshOverviewModes1To4Area(X1, Y1, X2, Y2: Word; Window: Pointer);
 procedure RedrawOverviewMapCellRect(LayerMask: Byte; FirstCellX, FirstCellY, LastCellX, LastCellY: Word;
     ExpandLayerBounds: Byte; Window: Pointer);
-procedure DrawOverviewPixels(LeftPixel, TopPixel, RightPixel, BottomPixel: Word; var Window: TOver23);
-procedure DrawOverviewExposedPixels(LeftPixel, TopPixel, RightPixel, BottomPixel: Word; var Window: TOver23);
+procedure DrawOverviewPixels(LeftPixel, TopPixel, RightPixel, BottomPixel: Word; var Window: TOverviewWindowView);
+procedure DrawOverviewExposedPixels(LeftPixel, TopPixel, RightPixel, BottomPixel: Word; var Window: TOverviewWindowView);
 procedure RedrawOverviewPixelRect(LayerMask: Byte; LeftPixel, TopPixel, RightPixel, BottomPixel: Word;
-    ExpandLayerBounds: Byte; var Window: TOver23);
+    ExpandLayerBounds: Byte; var Window: TOverviewWindowView);
 procedure RedrawOverviewPixelsWithOutline(Layers: TSet7; LeftPixel, TopPixel, RightPixel, BottomPixel: Word;
-    ExpandLayerBounds, EraseOldOutline: Byte; var Window: TOver23);
+    ExpandLayerBounds, EraseOldOutline: Byte; var Window: TOverviewWindowView);
 procedure DrawOverviewPixelsForActiveLayer(Layers: TSet7; LeftPixel, TopPixel, RightPixel, BottomPixel: Word;
-    ExpandLayerBounds: Byte; var Window: TOver23);
-procedure RedrawWholeOverview(var Window: TOver23);
-procedure PanOverviewMap(DeltaX, DeltaY: Integer; var Window: TOver23);
-procedure SyncOverviewScrollThumbs(var Window: TOver23);
-procedure InitializeOverviewVerticalScroll(MinimumScrollValue, MaximumScrollValue, ScrollValue: Word; var Window: TOver23);
-procedure SetOverviewVerticalThumb(Value: Word; var Window: TOver23);
-function GetOverviewVerticalThumbY(var Window: TOver23): LongInt;
-function OverviewVerticalThumbYToScrollValue(ThumbY: LongInt; var Window: TOver23): LongInt;
-procedure DrawOverviewVerticalThumb(var Window: TOver23);
-procedure EraseOverviewVerticalThumb(var Window: TOver23);
-procedure StepOverviewVerticalScroll(ScrollDelta: Integer; var Window: TOver23);
+    ExpandLayerBounds: Byte; var Window: TOverviewWindowView);
+procedure RedrawWholeOverview(var Window: TOverviewWindowView);
+procedure PanOverviewMap(DeltaX, DeltaY: Integer; var Window: TOverviewWindowView);
+procedure SyncOverviewScrollThumbs(var Window: TOverviewWindowView);
+procedure InitializeOverviewVerticalScroll(MinimumScrollValue, MaximumScrollValue, ScrollValue: Word; var Window:
+  TOverviewWindowView);
+procedure SetOverviewVerticalThumb(Value: Word; var Window: TOverviewWindowView);
+function GetOverviewVerticalThumbY(var Window: TOverviewWindowView): LongInt;
+function OverviewVerticalThumbYToScrollValue(ThumbY: LongInt; var Window: TOverviewWindowView): LongInt;
+procedure DrawOverviewVerticalThumb(var Window: TOverviewWindowView);
+procedure EraseOverviewVerticalThumb(var Window: TOverviewWindowView);
+procedure StepOverviewVerticalScroll(ScrollDelta: Integer; var Window: TOverviewWindowView);
 procedure StartOverviewVerticalScroll(Direction: Integer; UnusedWindow: Pointer);
 procedure StopOverviewVerticalScroll(UnusedWindow: Pointer);
 procedure InitializeOverviewHorizontalScroll(MinimumScrollValue, MaximumScrollValue, ScrollValue: Integer;
-    var Window: TOver23);
-procedure SetOverviewHorizontalThumb(Value: Integer; var Window: TOver23);
-function GetOverviewHorizontalThumbX(var Window: TOver23): LongInt;
-function OverviewHorizontalThumbXToScrollValue(ThumbX: LongInt; var Window: TOver23): LongInt;
-procedure DrawOverviewHorizontalThumb(var Window: TOver23);
-procedure EraseOverviewHorizontalThumb(var Window: TOver23);
-procedure StepOverviewHorizontalScroll(ScrollDelta: Integer; var Window: TOver23);
+    var Window: TOverviewWindowView);
+procedure SetOverviewHorizontalThumb(Value: Integer; var Window: TOverviewWindowView);
+function GetOverviewHorizontalThumbX(var Window: TOverviewWindowView): LongInt;
+function OverviewHorizontalThumbXToScrollValue(ThumbX: LongInt; var Window: TOverviewWindowView): LongInt;
+procedure DrawOverviewHorizontalThumb(var Window: TOverviewWindowView);
+procedure EraseOverviewHorizontalThumb(var Window: TOverviewWindowView);
+procedure StepOverviewHorizontalScroll(ScrollDelta: Integer; var Window: TOverviewWindowView);
 procedure StartOverviewHorizontalScroll(Direction: Integer; UnusedWindow: Pointer);
 procedure StopOverviewHorizontalScroll(UnusedWindow: Pointer);
-procedure SelectOverviewLayer(ControlIndex: ShortInt; var Window: TOver23);
-procedure RestoreOverviewControlBitmap(var Image; ControlIndex: ShortInt; var Bitmap; var Window: TOver23);
-procedure SetOverviewImageBounds(Image: TImage; ControlIndex: ShortInt; var Window: TOver23);
-procedure CopyOverviewImageBackground(var Image; ControlIndex: ShortInt; var Bitmap; var Window: TOver23);
-procedure LayoutOverviewControls(var Window: TOver23);
-procedure ResizeOverviewForLayout(var Window: TOver23);
-procedure DrawOverviewCloseCaption(var Window: TOver23);
-procedure CloseOverviewWindow(var Window: TOver23);
-procedure ResetOverviewToLargeLayout(var Window: TOver23);
-procedure ActivateOverviewWindow(var Window: TOver23);
-procedure LoadOverviewCaptionsAndBounds(var Window: TOver23);
-procedure InitializeOverviewWindow(var Window: TOver23);
-procedure ReleaseOverviewWindowAssets(var Window: TOver23);
-procedure WriteOverviewWindowState(var Stream: File; var Window: TOver23);
-procedure ReadOverviewWindowState(var Stream: File; var Window: TOver23);
+procedure SelectOverviewLayer(ControlIndex: ShortInt; var Window: TOverviewWindowView);
+procedure RestoreOverviewControlBitmap(var Image; ControlIndex: ShortInt; var Bitmap; var Window: TOverviewWindowView);
+procedure SetOverviewImageBounds(Image: TImage; ControlIndex: ShortInt; var Window: TOverviewWindowView);
+procedure CopyOverviewImageBackground(var Image; ControlIndex: ShortInt; var Bitmap; var Window: TOverviewWindowView);
+procedure LayoutOverviewControls(var Window: TOverviewWindowView);
+procedure ResizeOverviewForLayout(var Window: TOverviewWindowView);
+procedure DrawOverviewCloseCaption(var Window: TOverviewWindowView);
+procedure CloseOverviewWindow(var Window: TOverviewWindowView);
+procedure ResetOverviewToLargeLayout(var Window: TOverviewWindowView);
+procedure ActivateOverviewWindow(var Window: TOverviewWindowView);
+procedure LoadOverviewCaptionsAndBounds(var Window: TOverviewWindowView);
+procedure InitializeOverviewWindow(var Window: TOverviewWindowView);
+procedure ReleaseOverviewWindowAssets(var Window: TOverviewWindowView);
+procedure WriteOverviewWindowState(var Stream: File; var Window: TOverviewWindowView);
+procedure ReadOverviewWindowState(var Stream: File; var Window: TOverviewWindowView);
 
 
 type
@@ -282,7 +283,7 @@ type
     NSScrolltimer: TTimer;
     WOScrolltimer: TTimer;
   private
-    State: TOverState23;
+    State: TOverviewFormState;
   published
     procedure MapBildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
     procedure MapBildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
@@ -312,7 +313,7 @@ uses WinProcs, DATEN, SCHIRM, ENDE, GFX, SOUND, MAP, SEG24;
 {$ENDIF}
 
 { ADDRESS: MAIN 0x001702e9 }
-function HitTestOverviewControl(PixelX, PixelY: Word; ControlIndex: ShortInt; var Window: TOver23): Byte;
+function HitTestOverviewControl(PixelX, PixelY: Word; ControlIndex: ShortInt; var Window: TOverviewWindowView): Byte;
 begin
   HitTestOverviewControl := Byte(GFX.PointWithinBounds(PixelX, PixelY,
     Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].W0,
@@ -335,13 +336,13 @@ end;
 { ADDRESS: MAIN 0x00170422 }
 function ProjectOverviewPixelX(CellX, CellY: Word; Window: Pointer): Word;
 begin
-  ProjectOverviewPixelX := ((CellX - CellY + 250) * 2) - POver23(Window)^.MapScrollPixelX;
+  ProjectOverviewPixelX := ((CellX - CellY + 250) * 2) - POverviewWindowView(Window)^.MapScrollPixelX;
 end;
 
 { ADDRESS: MAIN 0x00170443 }
 function ProjectOverviewPixelY(CellX, CellY: Word; Window: Pointer): Word;
 begin
-  ProjectOverviewPixelY := (CellX + CellY) - POver23(Window)^.MapScrollPixelY;
+  ProjectOverviewPixelY := (CellX + CellY) - POverviewWindowView(Window)^.MapScrollPixelY;
 end;
 
 { ADDRESS: MAIN 0x0017045f }
@@ -641,69 +642,70 @@ end;
 procedure DrawOverviewOwnershipRelief;
 begin
   BlitOverviewTiles(LeftPixel, TopPixel, RightPixel, BottomPixel, GetOwnershipReliefAtlasX,
-    GetOwnershipReliefAtlasY, POver23(Window)^);
+    GetOwnershipReliefAtlasY, POverviewWindowView(Window)^);
 end;
 
 { ADDRESS: MAIN 0x001711e1 }
 procedure DrawOverviewStructureRelief;
 begin
   BlitOverviewTiles(LeftPixel, TopPixel, RightPixel, BottomPixel, GetStructureReliefAtlasX,
-    GetStructureReliefAtlasY, POver23(Window)^);
+    GetStructureReliefAtlasY, POverviewWindowView(Window)^);
 end;
 
 { ADDRESS: MAIN 0x0017120e }
 procedure DrawOverviewCoarseValues;
 begin
   BlitOverviewTiles(LeftPixel, TopPixel, RightPixel, BottomPixel, GetCoarseValuesAtlasX,
-    GetCoarseValuesAtlasY, POver23(Window)^);
+    GetCoarseValuesAtlasY, POverviewWindowView(Window)^);
 end;
 
 { ADDRESS: MAIN 0x0017123b }
 procedure DrawOverviewStructureClasses;
 begin
   BlitOverviewTiles(LeftPixel, TopPixel, RightPixel, BottomPixel, GetStructureClassesAtlasX,
-    GetStructureClassesAtlasY, POver23(Window)^);
+    GetStructureClassesAtlasY, POverviewWindowView(Window)^);
 end;
 
 { ADDRESS: MAIN 0x00171268 }
 procedure DrawOverviewTileRatings;
 begin
-  BlitOverviewTiles(LeftPixel, TopPixel, RightPixel, BottomPixel, GetTileRatingAtlasX, GetTileRatingAtlasY, POver23(Window)^);
+  BlitOverviewTiles(LeftPixel, TopPixel, RightPixel, BottomPixel, GetTileRatingAtlasX, GetTileRatingAtlasY,
+    POverviewWindowView(Window)^);
 end;
 
 { ADDRESS: MAIN 0x00171295 }
 procedure DrawOverviewTerrainRelief;
 begin
   BlitOverviewTiles(LeftPixel, TopPixel, RightPixel, BottomPixel, GetTerrainReliefAtlasX,
-    GetTerrainReliefAtlasY, POver23(Window)^);
+    GetTerrainReliefAtlasY, POverviewWindowView(Window)^);
 end;
 
 { ADDRESS: MAIN 0x001712c2 }
 procedure DrawOverviewStructureSlopes;
 begin
   BlitOverviewTiles(LeftPixel, TopPixel, RightPixel, BottomPixel, GetStructureSlopeAtlasX,
-    GetStructureSlopeAtlasY, POver23(Window)^);
+    GetStructureSlopeAtlasY, POverviewWindowView(Window)^);
 end;
 
 { ADDRESS: MAIN 0x001712ef }
 procedure DrawOverviewOwnershipSlopes;
 begin
   BlitOverviewTiles(LeftPixel, TopPixel, RightPixel, BottomPixel, GetOwnershipSlopeAtlasX,
-    GetOwnershipSlopeAtlasY, POver23(Window)^);
+    GetOwnershipSlopeAtlasY, POverviewWindowView(Window)^);
 end;
 
 { ADDRESS: MAIN 0x0017131c }
 procedure DrawOverviewTerrainSlopes;
 begin
   BlitOverviewTiles(LeftPixel, TopPixel, RightPixel, BottomPixel, GetTerrainSlopeAtlasX,
-    GetTerrainSlopeAtlasY, POver23(Window)^);
+    GetTerrainSlopeAtlasY, POverviewWindowView(Window)^);
 end;
 
 { ADDRESS: MAIN 0x00171349 }
 procedure DrawOverviewViewportOutline;
 var
   SourceHandle, DestinationHandle: Word;
-  OutlineGeometry: TGeometry23 absolute UBERMENU.Data3C00;
+  OutlineGeometry: TOverviewOutlineGeometry absolute UBERMENU.Data3C00;
 begin
   DestinationHandle := TImage(Window.MapImage).Canvas.Handle;
   SourceHandle := TBitmap(Window.ViewportOutlineBitmap).Canvas.Handle;
@@ -727,7 +729,7 @@ end;
 procedure EraseOverviewViewportOutline;
 var
   OutlineX, OutlineY: Integer;
-  OutlineGeometry: TGeometry23 absolute UBERMENU.Data3C00;
+  OutlineGeometry: TOverviewOutlineGeometry absolute UBERMENU.Data3C00;
 begin
   OutlineX := (PMainViewportProjectionView(MainScreenFormPtr)^.ScrollCoordinateX * 2 - 1) -
     Integer(Window.MapScrollPixelX) - OutlineGeometry.Rows[ShortInt(MapFacing), 6];
@@ -740,57 +742,57 @@ end;
 { ADDRESS: MAIN 0x00171504 }
 procedure RefreshOverviewMapArea(X1, Y1, X2, Y2: Word; Window: Pointer);
 begin
-  RedrawOverviewMapCellRect($3F, X1, Y1, X2, Y2, 0, @POver23(Window)^);
-  TControl(POver23(Window)^.MapImage).Refresh;
+  RedrawOverviewMapCellRect($3F, X1, Y1, X2, Y2, 0, @POverviewWindowView(Window)^);
+  TControl(POverviewWindowView(Window)^.MapImage).Refresh;
 end;
 
 { ADDRESS: MAIN 0x00171534 }
 procedure RefreshOverviewMode4Area(X1, Y1, X2, Y2: Word; Window: Pointer);
 begin
-  RedrawOverviewMapCellRect($10, X1, Y1, X2, Y2, 0, @POver23(Window)^);
-  TControl(POver23(Window)^.MapImage).Refresh;
+  RedrawOverviewMapCellRect($10, X1, Y1, X2, Y2, 0, @POverviewWindowView(Window)^);
+  TControl(POverviewWindowView(Window)^.MapImage).Refresh;
 end;
 
 { ADDRESS: MAIN 0x00171564 }
 procedure RefreshOverviewPlacementArea(X1, Y1, X2, Y2: Word; Window: Pointer);
 begin
-  RedrawOverviewMapCellRect($1F, X1, Y1, X2, Y2, 1, @POver23(Window)^);
-  TControl(POver23(Window)^.MapImage).Refresh;
+  RedrawOverviewMapCellRect($1F, X1, Y1, X2, Y2, 1, @POverviewWindowView(Window)^);
+  TControl(POverviewWindowView(Window)^.MapImage).Refresh;
 end;
 
 { ADDRESS: MAIN 0x00171594 }
 procedure RefreshOverviewRemovalArea(X1, Y1, X2, Y2: Word; Window: Pointer);
 begin
-  RedrawOverviewMapCellRect($1F, X1, Y1, X2, Y2, 1, @POver23(Window)^);
-  TControl(POver23(Window)^.MapImage).Refresh;
+  RedrawOverviewMapCellRect($1F, X1, Y1, X2, Y2, 1, @POverviewWindowView(Window)^);
+  TControl(POverviewWindowView(Window)^.MapImage).Refresh;
 end;
 
 { ADDRESS: MAIN 0x001715c4 }
 procedure RefreshOverviewMode2Area(X1, Y1, X2, Y2: Word; Window: Pointer);
 begin
-  RedrawOverviewMapCellRect(4, X1, Y1, X2, Y2, 1, @POver23(Window)^);
-  TControl(POver23(Window)^.MapImage).Refresh;
+  RedrawOverviewMapCellRect(4, X1, Y1, X2, Y2, 1, @POverviewWindowView(Window)^);
+  TControl(POverviewWindowView(Window)^.MapImage).Refresh;
 end;
 
 { ADDRESS: MAIN 0x001715f4 }
 procedure RefreshOverviewRouteArea(X1, Y1, X2, Y2: Word; Window: Pointer);
 begin
-  RedrawOverviewMapCellRect($1F, X1, Y1, X2, Y2, 1, @POver23(Window)^);
-  TControl(POver23(Window)^.MapImage).Refresh;
+  RedrawOverviewMapCellRect($1F, X1, Y1, X2, Y2, 1, @POverviewWindowView(Window)^);
+  TControl(POverviewWindowView(Window)^.MapImage).Refresh;
 end;
 
 { ADDRESS: MAIN 0x00171624 }
 procedure RefreshOverviewChangedArea(X1, Y1, X2, Y2: Word; Window: Pointer);
 begin
-  RedrawOverviewMapCellRect($1F, X1, Y1, X2, Y2, 1, @POver23(Window)^);
-  TControl(POver23(Window)^.MapImage).Refresh;
+  RedrawOverviewMapCellRect($1F, X1, Y1, X2, Y2, 1, @POverviewWindowView(Window)^);
+  TControl(POverviewWindowView(Window)^.MapImage).Refresh;
 end;
 
 { ADDRESS: MAIN 0x00171654 }
 procedure RefreshOverviewModes1To4Area(X1, Y1, X2, Y2: Word; Window: Pointer);
 begin
-  RedrawOverviewMapCellRect($1E, X1, Y1, X2, Y2, 1, @POver23(Window)^);
-  TControl(POver23(Window)^.MapImage).Refresh;
+  RedrawOverviewMapCellRect($1E, X1, Y1, X2, Y2, 1, @POverviewWindowView(Window)^);
+  TControl(POverviewWindowView(Window)^.MapImage).Refresh;
 end;
 
 { ADDRESS: MAIN 0x00171684 }
@@ -798,11 +800,11 @@ procedure RedrawOverviewMapCellRect(LayerMask: Byte; FirstCellX, FirstCellY, Las
     ExpandLayerBounds: Byte; Window: Pointer);
 begin
   RedrawOverviewPixelRect(LayerMask,
-    ProjectOverviewPixelX(FirstCellX, FirstCellY, @POver23(Window)^) - (LastCellY - FirstCellY) * 2,
-    ProjectOverviewPixelY(FirstCellX, FirstCellY, @POver23(Window)^),
-    (LastCellY - FirstCellY) * 2 + ProjectOverviewPixelX(LastCellX, LastCellY, @POver23(Window)^),
-    ProjectOverviewPixelY(LastCellX, LastCellY, @POver23(Window)^) + 1,
-    ExpandLayerBounds, POver23(Window)^);
+    ProjectOverviewPixelX(FirstCellX, FirstCellY, @POverviewWindowView(Window)^) - (LastCellY - FirstCellY) * 2,
+    ProjectOverviewPixelY(FirstCellX, FirstCellY, @POverviewWindowView(Window)^),
+    (LastCellY - FirstCellY) * 2 + ProjectOverviewPixelX(LastCellX, LastCellY, @POverviewWindowView(Window)^),
+    ProjectOverviewPixelY(LastCellX, LastCellY, @POverviewWindowView(Window)^) + 1,
+    ExpandLayerBounds, POverviewWindowView(Window)^);
 end;
 
 { ADDRESS: MAIN 0x001716fa }
@@ -819,7 +821,7 @@ end;
 
 { ADDRESS: MAIN 0x0017173e }
 procedure RedrawOverviewPixelRect(LayerMask: Byte; LeftPixel, TopPixel, RightPixel, BottomPixel: Word;
-    ExpandLayerBounds: Byte; var Window: TOver23);
+    ExpandLayerBounds: Byte; var Window: TOverviewWindowView);
 begin
   RedrawOverviewPixelsWithOutline(TSet7(LayerMask), LeftPixel, TopPixel, RightPixel, BottomPixel,
     ExpandLayerBounds, 1, Window);
@@ -839,7 +841,7 @@ end;
 
 { ADDRESS: MAIN 0x001717cf }
 procedure DrawOverviewPixelsForActiveLayer(Layers: TSet7; LeftPixel, TopPixel, RightPixel, BottomPixel: Word;
-    ExpandLayerBounds: Byte; var Window: TOver23);
+    ExpandLayerBounds: Byte; var Window: TOverviewWindowView);
 begin
   if Window.LayerIndex in Layers then
     if Window.ReliefEnabled = 1 then
@@ -877,7 +879,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00171a49 }
-procedure RedrawWholeOverview(var Window: TOver23);
+procedure RedrawWholeOverview(var Window: TOverviewWindowView);
 begin
   RedrawOverviewPixelsWithOutline([$0..$5], 0, 0, Window.MapImageWidth, Window.MapImageHeight,
               0, 0, Window);
@@ -943,7 +945,7 @@ begin
     if State.ActiveControl = 4 then
       if GFX.PointWithinBounds(X, Y, 0, 0, $10, $10) then begin
         if State.ReliefEnabled = 1 then State.ReliefEnabled := 0 else State.ReliefEnabled := 1;
-        RedrawWholeOverview(POver23(Self)^);
+        RedrawWholeOverview(POverviewWindowView(Self)^);
         MapBild.Refresh;
       end;
     if State.ReliefEnabled = 1 then
@@ -983,7 +985,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00171e96 }
-function GetOverviewVerticalThumbY(var Window: TOver23): LongInt;
+function GetOverviewVerticalThumbY(var Window: TOverviewWindowView): LongInt;
 var
   MinimumScrollValue, MaximumScrollValue, ScrollValue, TrackStartY, TrackEndY, ThumbY: LongInt;
 begin
@@ -998,7 +1000,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00171f52 }
-function OverviewVerticalThumbYToScrollValue(ThumbY: LongInt; var Window: TOver23): LongInt;
+function OverviewVerticalThumbYToScrollValue(ThumbY: LongInt; var Window: TOverviewWindowView): LongInt;
 var
   MinimumScrollValue, MaximumScrollValue, ScrollValue, TrackStartY, TrackEndY, ThumbPixelY: LongInt;
 begin
@@ -1016,7 +1018,7 @@ end;
 procedure DrawOverviewVerticalThumb;
 var SourceHandle, DestinationHandle: Word;
 begin
-  SourceHandle := TBitmap(PPtr23(@MAP.Pad5FE4[$32])^).Canvas.Handle;
+  SourceHandle := TBitmap(POverviewPointerSlot(@MAP.Pad5FE4[$32])^).Canvas.Handle;
   DestinationHandle := TImage(Window.VerticalScrollImage).Canvas.Handle;
   WinProcs.BitBlt(DestinationHandle, 0, Word(GetOverviewVerticalThumbY(Window)), $10, $13, SourceHandle, 0, $10, $008800C6);
   WinProcs.BitBlt(DestinationHandle, 0, Word(GetOverviewVerticalThumbY(Window)), $10, $13, SourceHandle, $10, $10, $00660046);
@@ -1050,12 +1052,12 @@ end;
 { ADDRESS: MAIN 0x0017216e }
 procedure TUebersichtsmap2.NSScrolltimerTimer(Sender: TObject);
 begin
-  case POuter(Self)^.Inner^.Sel of
+  case POverviewVerticalTimerView(Self)^.Timer^.Direction of
     0: ;
-    1: StepOverviewVerticalScroll(-5, POver23(Self)^);
-    2: StepOverviewVerticalScroll(-30, POver23(Self)^);
-    3: StepOverviewVerticalScroll(30, POver23(Self)^);
-    4: StepOverviewVerticalScroll(5, POver23(Self)^);
+    1: StepOverviewVerticalScroll(-5, POverviewWindowView(Self)^);
+    2: StepOverviewVerticalScroll(-30, POverviewWindowView(Self)^);
+    3: StepOverviewVerticalScroll(30, POverviewWindowView(Self)^);
+    4: StepOverviewVerticalScroll(5, POverviewWindowView(Self)^);
   end;
 end;
 
@@ -1082,7 +1084,7 @@ var Src, Dest: Word;
 begin
   if Y < 16 then
   begin
-    Src := Graphics.TBitmap(PPtr23(@MAP.Pad5FE4[$3E])^).Canvas.Handle;
+    Src := Graphics.TBitmap(POverviewPointerSlot(@MAP.Pad5FE4[$3E])^).Canvas.Handle;
     Dest := NSScrollbild.Canvas.Handle;
     WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, $00CC0020);
     State.ScrollUpPressed := 1;
@@ -1094,12 +1096,12 @@ WAVEFX.PlaySoundEffect
 SOUND.PlaySoundEffect
 {$ENDIF}
 (9);
-    StepOverviewVerticalScroll(-5, POver23(Self)^);
-    StartOverviewVerticalScroll(1, @POver23(Self)^);
+    StepOverviewVerticalScroll(-5, POverviewWindowView(Self)^);
+    StartOverviewVerticalScroll(1, @POverviewWindowView(Self)^);
   end
   else if NSScrollbild.Height - 16 <= Y then
   begin
-    Src := Graphics.TBitmap(PPtr23(@MAP.Pad5FE4[$42])^).Canvas.Handle;
+    Src := Graphics.TBitmap(POverviewPointerSlot(@MAP.Pad5FE4[$42])^).Canvas.Handle;
     Dest := NSScrollbild.Canvas.Handle;
     WinProcs.BitBlt(Dest, 0, NSScrollbild.Height - 16, 16, 16, Src, 0, 0, $00CC0020);
     State.ScrollDownPressed := 1;
@@ -1111,12 +1113,12 @@ WAVEFX.PlaySoundEffect
 SOUND.PlaySoundEffect
 {$ENDIF}
 (9);
-    StepOverviewVerticalScroll(5, POver23(Self)^);
-    StartOverviewVerticalScroll(4, @POver23(Self)^);
+    StepOverviewVerticalScroll(5, POverviewWindowView(Self)^);
+    StartOverviewVerticalScroll(4, @POverviewWindowView(Self)^);
   end
-  else if Y < GetOverviewVerticalThumbY(POver23(Self)^) then
+  else if Y < GetOverviewVerticalThumbY(POverviewWindowView(Self)^) then
   begin
-    StepOverviewVerticalScroll(-30, POver23(Self)^);
+    StepOverviewVerticalScroll(-30, POverviewWindowView(Self)^);
 
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
@@ -1124,11 +1126,11 @@ WAVEFX.PlaySoundEffect
 SOUND.PlaySoundEffect
 {$ENDIF}
 (9);
-    StartOverviewVerticalScroll(2, @POver23(Self)^);
+    StartOverviewVerticalScroll(2, @POverviewWindowView(Self)^);
   end
-  else if Y > GetOverviewVerticalThumbY(POver23(Self)^) + 15 then
+  else if Y > GetOverviewVerticalThumbY(POverviewWindowView(Self)^) + 15 then
   begin
-    StepOverviewVerticalScroll(30, POver23(Self)^);
+    StepOverviewVerticalScroll(30, POverviewWindowView(Self)^);
 
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
@@ -1136,11 +1138,11 @@ WAVEFX.PlaySoundEffect
 SOUND.PlaySoundEffect
 {$ENDIF}
 (9);
-    StartOverviewVerticalScroll(3, @POver23(Self)^);
+    StartOverviewVerticalScroll(3, @POverviewWindowView(Self)^);
   end
   else
   begin
-    State.VerticalThumbGrabY := Y - GetOverviewVerticalThumbY(POver23(Self)^);
+    State.VerticalThumbGrabY := Y - GetOverviewVerticalThumbY(POverviewWindowView(Self)^);
 
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
@@ -1165,9 +1167,9 @@ begin
         ThumbPixelY := 0
       else if NSScrollbild.Height - 14 < ThumbPixelY then
         ThumbPixelY := NSScrollbild.Height - 14;
-      StepOverviewVerticalScroll(Integer(OverviewVerticalThumbYToScrollValue(ThumbPixelY, POver23(Self)^) -
+      StepOverviewVerticalScroll(Integer(OverviewVerticalThumbYToScrollValue(ThumbPixelY, POverviewWindowView(Self)^) -
     Integer(State.MapScrollPixelY)),
-                  POver23(Self)^);
+                  POverviewWindowView(Self)^);
     end;
 end;
 
@@ -1180,27 +1182,27 @@ var
 begin
   if State.ScrollDownPressed <> 0 then begin
     if State.LayoutIndex = 0 then
-      RestoreOverviewControlBitmap(NSScrollbild, 8, State.LargeVerticalScrollBitmap, POver23(Self)^)
+      RestoreOverviewControlBitmap(NSScrollbild, 8, State.LargeVerticalScrollBitmap, POverviewWindowView(Self)^)
     else
-      RestoreOverviewControlBitmap(NSScrollbild, 8, State.SmallVerticalScrollBitmap, POver23(Self)^);
+      RestoreOverviewControlBitmap(NSScrollbild, 8, State.SmallVerticalScrollBitmap, POverviewWindowView(Self)^);
     State.ScrollDownPressed := 0;
     NSScrollbild.Refresh;
   end;
   if State.ScrollUpPressed <> 0 then begin
     if State.LayoutIndex = 0 then
-      RestoreOverviewControlBitmap(NSScrollbild, 6, State.LargeVerticalScrollBitmap, POver23(Self)^)
+      RestoreOverviewControlBitmap(NSScrollbild, 6, State.LargeVerticalScrollBitmap, POverviewWindowView(Self)^)
     else
-      RestoreOverviewControlBitmap(NSScrollbild, 6, State.SmallVerticalScrollBitmap, POver23(Self)^);
+      RestoreOverviewControlBitmap(NSScrollbild, 6, State.SmallVerticalScrollBitmap, POverviewWindowView(Self)^);
     State.ScrollUpPressed := 0;
     NSScrollbild.Refresh;
   end;
   State.DraggingVerticalThumb := 0;
-  StopOverviewVerticalScroll(@POver23(Self)^);
+  StopOverviewVerticalScroll(@POverviewWindowView(Self)^);
 end;
 
 { ADDRESS: MAIN 0x0017257f }
 procedure InitializeOverviewHorizontalScroll(MinimumScrollValue, MaximumScrollValue, ScrollValue: Integer;
-    var Window: TOver23);
+    var Window: TOverviewWindowView);
 begin
   Window.HorizontalScrollMinimum := MinimumScrollValue;
   Window.HorizontalScrollMaximum := MaximumScrollValue;
@@ -1209,7 +1211,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x001725a8 }
-procedure SetOverviewHorizontalThumb(Value: Integer; var Window: TOver23);
+procedure SetOverviewHorizontalThumb(Value: Integer; var Window: TOverviewWindowView);
 begin
   EraseOverviewHorizontalThumb(Window);
   Window.HorizontalScrollValue := Value;
@@ -1217,7 +1219,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x001725cb }
-function GetOverviewHorizontalThumbX(var Window: TOver23): LongInt;
+function GetOverviewHorizontalThumbX(var Window: TOverviewWindowView): LongInt;
 var
   MinimumScrollValue, MaximumScrollValue, ScrollValue, TrackStartX, TrackEndX, ThumbX: LongInt;
 begin
@@ -1233,7 +1235,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x001726a8 }
-function OverviewHorizontalThumbXToScrollValue(ThumbX: LongInt; var Window: TOver23): LongInt;
+function OverviewHorizontalThumbXToScrollValue(ThumbX: LongInt; var Window: TOverviewWindowView): LongInt;
 var
   MinimumScrollValue, MaximumScrollValue, ScrollValue, TrackStartX, TrackEndX, ThumbPixelX: LongInt;
 begin
@@ -1252,7 +1254,7 @@ end;
 procedure DrawOverviewHorizontalThumb;
 var SourceHandle, DestinationHandle: Word;
 begin
-  SourceHandle := TBitmap(PPtr23(@MAP.Pad5FE4[$32])^).Canvas.Handle;
+  SourceHandle := TBitmap(POverviewPointerSlot(@MAP.Pad5FE4[$32])^).Canvas.Handle;
   DestinationHandle := TImage(Window.MenuImage).Canvas.Handle;
   WinProcs.BitBlt(DestinationHandle, Word(GetOverviewHorizontalThumbX(Window)), 0, $14, $10, SourceHandle, 0, 0, $008800C6);
   WinProcs.BitBlt(DestinationHandle, Word(GetOverviewHorizontalThumbX(Window)), 0, $14, $10, SourceHandle, $14, 0, $00660046);
@@ -1286,12 +1288,12 @@ end;
 { ADDRESS: MAIN 0x001728e5 }
 procedure TUebersichtsmap2.WOScrolltimerTimer(Sender: TObject);
 begin
-  case POuter2(Self)^.Inner^.Sel of
+  case POverviewHorizontalTimerView(Self)^.Timer^.Direction of
     0: ;
-    1: StepOverviewHorizontalScroll(-5, POver23(Self)^);
-    2: StepOverviewHorizontalScroll(-30, POver23(Self)^);
-    3: StepOverviewHorizontalScroll(30, POver23(Self)^);
-    4: StepOverviewHorizontalScroll(5, POver23(Self)^);
+    1: StepOverviewHorizontalScroll(-5, POverviewWindowView(Self)^);
+    2: StepOverviewHorizontalScroll(-30, POverviewWindowView(Self)^);
+    3: StepOverviewHorizontalScroll(30, POverviewWindowView(Self)^);
+    4: StepOverviewHorizontalScroll(5, POverviewWindowView(Self)^);
   end;
 end;
 
@@ -1316,93 +1318,94 @@ procedure TUebersichtsmap2.MenubildMouseDown(Sender: TObject; Button: TMouseButt
 var SourceHandle, DestinationHandle: Word;
 begin
   if Button <> mbLeft then Exit;
-  if HitTestOverviewControl(X, Y, $0C, POver23(Self)^) <> 0 then
+  if HitTestOverviewControl(X, Y, $0C, POverviewWindowView(Self)^) <> 0 then
   begin
     SourceHandle := TBitmap(LeftScrollPressedBitmap).Canvas.Handle;
-    DestinationHandle := TImage(POver23(Self)^.MenuImage).Canvas.Handle;
+    DestinationHandle := TImage(POverviewWindowView(Self)^.MenuImage).Canvas.Handle;
     WinProcs.BitBlt(DestinationHandle, 0, 0, $10, $10, SourceHandle, 0, 0, $00CC0020);
-    POver23(Self)^.ActiveControl := $0C;
-    TControl(POver23(Self)^.MenuImage).Refresh;
+    POverviewWindowView(Self)^.ActiveControl := $0C;
+    TControl(POverviewWindowView(Self)^.MenuImage).Refresh;
     PlaySoundEffect(9);
-    StepOverviewHorizontalScroll(-5, POver23(Self)^);
-    StartOverviewHorizontalScroll(1, @POver23(Self)^);
+    StepOverviewHorizontalScroll(-5, POverviewWindowView(Self)^);
+    StartOverviewHorizontalScroll(1, @POverviewWindowView(Self)^);
   end
-  else if HitTestOverviewControl(X, Y, $0E, POver23(Self)^) <> 0 then
+  else if HitTestOverviewControl(X, Y, $0E, POverviewWindowView(Self)^) <> 0 then
   begin
     SourceHandle := TBitmap(RightScrollPressedBitmap).Canvas.Handle;
-    DestinationHandle := TImage(POver23(Self)^.MenuImage).Canvas.Handle;
+    DestinationHandle := TImage(POverviewWindowView(Self)^.MenuImage).Canvas.Handle;
     WinProcs.BitBlt(DestinationHandle,
-      POver23(Self)^.LayoutControlBounds^[POver23(Self)^.LayoutIndex, 14].W0, 0, $10, $10, SourceHandle, 0, 0, $00CC0020);
-    POver23(Self)^.ActiveControl := $0E;
-    TControl(POver23(Self)^.MenuImage).Refresh;
+      POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 14].W0, 0, $10, $10,
+        SourceHandle, 0, 0, $00CC0020);
+    POverviewWindowView(Self)^.ActiveControl := $0E;
+    TControl(POverviewWindowView(Self)^.MenuImage).Refresh;
     PlaySoundEffect(9);
-    StepOverviewHorizontalScroll(5, POver23(Self)^);
-    StartOverviewHorizontalScroll(4, @POver23(Self)^);
+    StepOverviewHorizontalScroll(5, POverviewWindowView(Self)^);
+    StartOverviewHorizontalScroll(4, @POverviewWindowView(Self)^);
   end
-  else if HitTestOverviewControl(X, Y, $0D, POver23(Self)^) <> 0 then
+  else if HitTestOverviewControl(X, Y, $0D, POverviewWindowView(Self)^) <> 0 then
   begin
-    if X < GetOverviewHorizontalThumbX(POver23(Self)^) then
+    if X < GetOverviewHorizontalThumbX(POverviewWindowView(Self)^) then
     begin
-      StepOverviewHorizontalScroll(-$1E, POver23(Self)^);
+      StepOverviewHorizontalScroll(-$1E, POverviewWindowView(Self)^);
       PlaySoundEffect(9);
-      StartOverviewHorizontalScroll(2, @POver23(Self)^);
+      StartOverviewHorizontalScroll(2, @POverviewWindowView(Self)^);
     end
-    else if X > GetOverviewHorizontalThumbX(POver23(Self)^) + 15 then
+    else if X > GetOverviewHorizontalThumbX(POverviewWindowView(Self)^) + 15 then
     begin
-      StepOverviewHorizontalScroll($1E, POver23(Self)^);
+      StepOverviewHorizontalScroll($1E, POverviewWindowView(Self)^);
       PlaySoundEffect(9);
-      StartOverviewHorizontalScroll(3, @POver23(Self)^);
+      StartOverviewHorizontalScroll(3, @POverviewWindowView(Self)^);
     end
     else
     begin
-      POver23(Self)^.HorizontalThumbGrabX := X - GetOverviewHorizontalThumbX(POver23(Self)^);
+      POverviewWindowView(Self)^.HorizontalThumbGrabX := X - GetOverviewHorizontalThumbX(POverviewWindowView(Self)^);
       PlaySoundEffect(9);
-      POver23(Self)^.ActiveControl := $0D;
+      POverviewWindowView(Self)^.ActiveControl := $0D;
     end;
   end
-  else if HitTestOverviewControl(X, Y, $10, POver23(Self)^) <> 0 then
+  else if HitTestOverviewControl(X, Y, $10, POverviewWindowView(Self)^) <> 0 then
   begin
-    POver23(Self)^.ActiveControl := $10;
+    POverviewWindowView(Self)^.ActiveControl := $10;
     PlaySoundEffect(9);
   end
-  else if HitTestOverviewControl(X, Y, $11, POver23(Self)^) <> 0 then
+  else if HitTestOverviewControl(X, Y, $11, POverviewWindowView(Self)^) <> 0 then
   begin
-    POver23(Self)^.ActiveControl := $11;
+    POverviewWindowView(Self)^.ActiveControl := $11;
     PlaySoundEffect(9);
   end
-  else if HitTestOverviewControl(X, Y, $12, POver23(Self)^) <> 0 then
+  else if HitTestOverviewControl(X, Y, $12, POverviewWindowView(Self)^) <> 0 then
   begin
-    POver23(Self)^.ActiveControl := $12;
+    POverviewWindowView(Self)^.ActiveControl := $12;
     PlaySoundEffect(9);
   end
-  else if HitTestOverviewControl(X, Y, $13, POver23(Self)^) <> 0 then
+  else if HitTestOverviewControl(X, Y, $13, POverviewWindowView(Self)^) <> 0 then
   begin
-    POver23(Self)^.ActiveControl := $13;
+    POverviewWindowView(Self)^.ActiveControl := $13;
     PlaySoundEffect(9);
   end
-  else if HitTestOverviewControl(X, Y, $14, POver23(Self)^) <> 0 then
+  else if HitTestOverviewControl(X, Y, $14, POverviewWindowView(Self)^) <> 0 then
   begin
-    POver23(Self)^.ActiveControl := $14;
+    POverviewWindowView(Self)^.ActiveControl := $14;
     PlaySoundEffect(9);
   end
-  else if HitTestOverviewControl(X, Y, $15, POver23(Self)^) <> 0 then
+  else if HitTestOverviewControl(X, Y, $15, POverviewWindowView(Self)^) <> 0 then
   begin
-    SourceHandle := TBitmap(POver23(Self)^.PressedMenuAtlas).Canvas.Handle;
-    DestinationHandle := TImage(POver23(Self)^.MenuImage).Canvas.Handle;
+    SourceHandle := TBitmap(POverviewWindowView(Self)^.PressedMenuAtlas).Canvas.Handle;
+    DestinationHandle := TImage(POverviewWindowView(Self)^.MenuImage).Canvas.Handle;
     WinProcs.BitBlt(DestinationHandle,
-            POver23(Self)^.LayoutControlBounds^[POver23(Self)^.LayoutIndex, 21].W0,
-            POver23(Self)^.LayoutControlBounds^[POver23(Self)^.LayoutIndex, 21].W1,
-            POver23(Self)^.LayoutControlBounds^[POver23(Self)^.LayoutIndex, 21].W2 -
-    POver23(Self)^.LayoutControlBounds^[POver23(Self)^.LayoutIndex, 21].W0,
-            POver23(Self)^.LayoutControlBounds^[POver23(Self)^.LayoutIndex, 21].W3 -
-    POver23(Self)^.LayoutControlBounds^[POver23(Self)^.LayoutIndex, 21].W1 + 1,
+            POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 21].W0,
+            POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 21].W1,
+            POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 21].W2 -
+    POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 21].W0,
+            POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 21].W3 -
+    POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 21].W1 + 1,
             SourceHandle,
-            POver23(Self)^.LayoutControlBounds^[POver23(Self)^.LayoutIndex, 21].W0 -
-    POver23(Self)^.LayoutControlBounds^[POver23(Self)^.LayoutIndex, 16].W0,
+            POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 21].W0 -
+    POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 16].W0,
             0, $00CC0020);
-    DrawOverviewCloseCaption(POver23(Self)^);
-    POver23(Self)^.ActiveControl := $15;
-    TControl(POver23(Self)^.MenuImage).Refresh;
+    DrawOverviewCloseCaption(POverviewWindowView(Self)^);
+    POverviewWindowView(Self)^.ActiveControl := $15;
+    TControl(POverviewWindowView(Self)^.MenuImage).Refresh;
     PlaySoundEffect(8);
   end;
 end;
@@ -1420,8 +1423,8 @@ begin
       if ThumbPixelX < 0 then ThumbPixelX := 0
       else if Integer(State.LayoutControlBounds^[State.LayoutIndex, 13].W2) - $0E < ThumbPixelX then
         ThumbPixelX := Integer(State.LayoutControlBounds^[State.LayoutIndex, 13].W2) - $0E;
-      NewScrollValue := Integer(OverviewHorizontalThumbXToScrollValue(ThumbPixelX, POver23(Self)^));
-      StepOverviewHorizontalScroll(NewScrollValue - Integer(State.MapScrollPixelX), POver23(Self)^);
+      NewScrollValue := Integer(OverviewHorizontalThumbXToScrollValue(ThumbPixelX, POverviewWindowView(Self)^));
+      StepOverviewHorizontalScroll(NewScrollValue - Integer(State.MapScrollPixelX), POverviewWindowView(Self)^);
     end;
 end;
 
@@ -1433,29 +1436,29 @@ begin
     12:
     begin
       if State.LayoutIndex = 0 then
-        RestoreOverviewControlBitmap(Menubild, 12, State.LargeMenuBitmap, POver23(Self)^)
+        RestoreOverviewControlBitmap(Menubild, 12, State.LargeMenuBitmap, POverviewWindowView(Self)^)
       else
-        RestoreOverviewControlBitmap(Menubild, 12, State.SmallMenuBitmap, POver23(Self)^);
+        RestoreOverviewControlBitmap(Menubild, 12, State.SmallMenuBitmap, POverviewWindowView(Self)^);
       Menubild.Refresh;
     end;
     14:
     begin
       if State.LayoutIndex = 0 then
-        RestoreOverviewControlBitmap(Menubild, 14, State.LargeMenuBitmap, POver23(Self)^)
+        RestoreOverviewControlBitmap(Menubild, 14, State.LargeMenuBitmap, POverviewWindowView(Self)^)
       else
-        RestoreOverviewControlBitmap(Menubild, 14, State.SmallMenuBitmap, POver23(Self)^);
+        RestoreOverviewControlBitmap(Menubild, 14, State.SmallMenuBitmap, POverviewWindowView(Self)^);
       Menubild.Refresh;
     end;
     16..20:
-      if HitTestOverviewControl(X, Y, State.ActiveControl, POver23(Self)^) <> 0 then
-        SelectOverviewLayer(State.ActiveControl, POver23(Self)^);
+      if HitTestOverviewControl(X, Y, State.ActiveControl, POverviewWindowView(Self)^) <> 0 then
+        SelectOverviewLayer(State.ActiveControl, POverviewWindowView(Self)^);
     21:
     begin
       if State.LayoutIndex = 0 then
-        RestoreOverviewControlBitmap(Menubild, 21, State.LargeMenuBitmap, POver23(Self)^)
+        RestoreOverviewControlBitmap(Menubild, 21, State.LargeMenuBitmap, POverviewWindowView(Self)^)
       else
-        RestoreOverviewControlBitmap(Menubild, 21, State.SmallMenuBitmap, POver23(Self)^);
-      DrawOverviewCloseCaption(POver23(Self)^);
+        RestoreOverviewControlBitmap(Menubild, 21, State.SmallMenuBitmap, POverviewWindowView(Self)^);
+      DrawOverviewCloseCaption(POverviewWindowView(Self)^);
       Menubild.Refresh;
 
 {$IFDEF ENGLISH}
@@ -1464,16 +1467,16 @@ WAVEFX.PlaySoundEffect
 SOUND.PlaySoundEffect
 {$ENDIF}
 (10);
-      if HitTestOverviewControl(X, Y, State.ActiveControl, POver23(Self)^) <> 0 then
-        CloseOverviewWindow(POver23(Self)^);
+      if HitTestOverviewControl(X, Y, State.ActiveControl, POverviewWindowView(Self)^) <> 0 then
+        CloseOverviewWindow(POverviewWindowView(Self)^);
     end;
   end;
   State.ActiveControl := 0;
-  StopOverviewHorizontalScroll(@POver23(Self)^);
+  StopOverviewHorizontalScroll(@POverviewWindowView(Self)^);
 end;
 
 { ADDRESS: MAIN 0x0017303e }
-procedure SelectOverviewLayer(ControlIndex: ShortInt; var Window: TOver23);
+procedure SelectOverviewLayer(ControlIndex: ShortInt; var Window: TOverviewWindowView);
 var
   DestinationHandle, SourceHandle: Word;
 begin
@@ -1521,8 +1524,8 @@ end;
 procedure RestoreOverviewControlBitmap;
 var DestinationHandle, SourceHandle: Word;
 begin
-  DestinationHandle := TImage(PPtr23(@Image)^).Canvas.Handle;
-  SourceHandle := TBitmap(PPtr23(@Bitmap)^).Canvas.Handle;
+  DestinationHandle := TImage(POverviewPointerSlot(@Image)^).Canvas.Handle;
+  SourceHandle := TBitmap(POverviewPointerSlot(@Bitmap)^).Canvas.Handle;
   WinProcs.BitBlt(DestinationHandle,
     Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].W0,
     Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].W1,
@@ -1551,8 +1554,8 @@ procedure CopyOverviewImageBackground;
 var
   DestinationHandle, SourceHandle: Word;
 begin
-  DestinationHandle := TImage(PPtr23(@Image)^).Canvas.Handle;
-  SourceHandle := TBitmap(PPtr23(@Bitmap)^).Canvas.Handle;
+  DestinationHandle := TImage(POverviewPointerSlot(@Image)^).Canvas.Handle;
+  SourceHandle := TBitmap(POverviewPointerSlot(@Bitmap)^).Canvas.Handle;
   WinProcs.BitBlt(DestinationHandle, 0, 0,
     Integer(Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].W2) -
     Integer(Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].W0) + 1,
@@ -1564,8 +1567,8 @@ end;
 { ADDRESS: MAIN 0x00173553 }
 procedure LayoutOverviewControls;
 type
-  TText23 = string[255];
-  PText23 = ^TText23;
+  TOverviewHeadingText = string[255];
+  POverviewHeadingText = ^TOverviewHeadingText;
 begin
   SetOverviewImageBounds(TImage(Window.MapImage), 9, Window);
   SetOverviewImageBounds(Window.HeadingImage, 1, Window);
@@ -1598,49 +1601,53 @@ begin
     CopyOverviewImageBackground(Window.ReliefToggleImage, 4, Window.SlopeToggleBitmap, Window);
   DrawOverviewCloseCaption(Window);
   GFX.DrawBitmapText(Pointer(Window.HeadingImage), 9, 0, 2,
-    Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 1].W2), 1, 1, PText23(Window.HeadingCaption)^);
+    Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 1].W2), 1, 1, POverviewHeadingText(Window.HeadingCaption)^);
 end;
 
 { ADDRESS: MAIN 0x001737f5 }
 procedure TUebersichtsmap2.MapBildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 type
-  TAnchor23 = packed record
+  TOverviewPanAnchorView = packed record
     Prefix: array[0..$1CB] of Byte;
     X, Y: Integer;
   end;
-  PAnchor23 = ^TAnchor23;
+  POverviewPanAnchorView = ^TOverviewPanAnchorView;
 var
   FramePad: LongInt;
   Cursor: TPoint;
-  Geometry: TGeometry23 absolute UBERMENU.Data3C00;
+  Geometry: TOverviewOutlineGeometry absolute UBERMENU.Data3C00;
 begin
   if Shift = [ssLeft] then
   begin
-    EraseOverviewViewportOutline(POver23(Self)^);
+    EraseOverviewViewportOutline(POverviewWindowView(Self)^);
     X := X - Geometry.Rows[DATEN.MapFacing, 8];
     Y := Y - Geometry.Rows[DATEN.MapFacing, 9];
     PMainViewportProjectionView(MAP.MainScreenFormPtr)^.ScrollCoordinateX := (X +
-    Integer(POver23(Self)^.MapScrollPixelX)) div 2;
-    PMainViewportProjectionView(MAP.MainScreenFormPtr)^.ScrollCoordinateY := Y + Integer(POver23(Self)^.MapScrollPixelY);
+    Integer(POverviewWindowView(Self)^.MapScrollPixelX)) div 2;
+    PMainViewportProjectionView(MAP.MainScreenFormPtr)^.ScrollCoordinateY := Y +
+      Integer(POverviewWindowView(Self)^.MapScrollPixelY);
     X := Geometry.Rows[DATEN.MapFacing, 8] + X;
     Y := Geometry.Rows[DATEN.MapFacing, 9] + Y;
-    DrawOverviewViewportOutline(POver23(Self)^);
-    TImage(POver23(Self)^.MapImage).Refresh;
+    DrawOverviewViewportOutline(POverviewWindowView(Self)^);
+    TImage(POverviewWindowView(Self)^.MapImage).Refresh;
     RefreshMainMapScrollbars(SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
     RedrawMainMap(@MAP.MainScreenFormPtr^);
   end
   else if Shift = [ssRight] then
   begin
-    PAnchor23(Self)^.X := TUebersichtsmap2(MAP.OverviewMapFormPtr).Left + TImage(POver23(Self)^.MapImage).Left +
+    POverviewPanAnchorView(Self)^.X := TUebersichtsmap2(MAP.OverviewMapFormPtr).Left +
+      TImage(POverviewWindowView(Self)^.MapImage).Left +
       (Integer(State.LayoutControlBounds^[State.LayoutIndex, 9].W2) -
     Integer(State.LayoutControlBounds^[State.LayoutIndex, 9].W0)) div 2;
-    PAnchor23(Self)^.Y := TUebersichtsmap2(MAP.OverviewMapFormPtr).Top + TImage(POver23(Self)^.MapImage).Top +
+    POverviewPanAnchorView(Self)^.Y := TUebersichtsmap2(MAP.OverviewMapFormPtr).Top +
+      TImage(POverviewWindowView(Self)^.MapImage).Top +
       (Integer(State.LayoutControlBounds^[State.LayoutIndex, 9].W3) -
     Integer(State.LayoutControlBounds^[State.LayoutIndex, 9].W1)) div 2;
     WinProcs.GetCursorPos(Cursor);
-    PanOverviewMap(-PAnchor23(Self)^.X + Cursor.X, -PAnchor23(Self)^.Y + Cursor.Y, POver23(Self)^);
-    SyncOverviewScrollThumbs(POver23(Self)^);
-    TImage(POver23(Self)^.MapImage).Refresh;
+    PanOverviewMap(-POverviewPanAnchorView(Self)^.X + Cursor.X, -POverviewPanAnchorView(Self)^.Y + Cursor.Y,
+      POverviewWindowView(Self)^);
+    SyncOverviewScrollThumbs(POverviewWindowView(Self)^);
+    TImage(POverviewWindowView(Self)^.MapImage).Refresh;
   end;
 end;
 
@@ -1648,22 +1655,24 @@ end;
 procedure TUebersichtsmap2.MapBildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 var
   FramePadA, FramePadB: LongInt;
-  Geometry: TGeometry23 absolute UBERMENU.Data3C00;
+  Geometry: TOverviewOutlineGeometry absolute UBERMENU.Data3C00;
 begin
   if X < 0 then Exit;
-  if X > POver23(Self)^.MapImage^.W22 then Exit;
+  if X > POverviewWindowView(Self)^.MapImage^.Width then Exit;
   if Y < 0 then Exit;
-  if Y > POver23(Self)^.MapImage^.W24 then Exit;
+  if Y > POverviewWindowView(Self)^.MapImage^.Height then Exit;
   if Shift <> [ssLeft] then Exit;
-  EraseOverviewViewportOutline(POver23(Self)^);
+  EraseOverviewViewportOutline(POverviewWindowView(Self)^);
   X := X - Geometry.Rows[DATEN.MapFacing, 8];
   Y := Y - Geometry.Rows[DATEN.MapFacing, 9];
-  PMainViewportProjectionView(MAP.MainScreenFormPtr)^.ScrollCoordinateX := (X + Integer(POver23(Self)^.MapScrollPixelX)) div 2;
-  PMainViewportProjectionView(MAP.MainScreenFormPtr)^.ScrollCoordinateY := Y + Integer(POver23(Self)^.MapScrollPixelY);
+  PMainViewportProjectionView(MAP.MainScreenFormPtr)^.ScrollCoordinateX := (X +
+    Integer(POverviewWindowView(Self)^.MapScrollPixelX)) div 2;
+  PMainViewportProjectionView(MAP.MainScreenFormPtr)^.ScrollCoordinateY := Y +
+    Integer(POverviewWindowView(Self)^.MapScrollPixelY);
   X := Geometry.Rows[DATEN.MapFacing, 8] + X;
   Y := Geometry.Rows[DATEN.MapFacing, 9] + Y;
-  DrawOverviewViewportOutline(POver23(Self)^);
-  TImage(POver23(Self)^.MapImage).Refresh;
+  DrawOverviewViewportOutline(POverviewWindowView(Self)^);
+  TImage(POverviewWindowView(Self)^.MapImage).Refresh;
   RefreshMainMapScrollbars(SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
   RedrawMainMap(@MAP.MainScreenFormPtr^);
 end;
@@ -1732,19 +1741,19 @@ end;
 { ADDRESS: MAIN 0x00173c9b }
 procedure TUebersichtsmap2.UeberschriftbildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 type
-  TDrag23 = packed record
+  TOverviewHeadingDragView = packed record
     Pad00: array[0..$1B3] of Byte;
     Origin, Cursor: TPoint;
   end;
-  PDrag23 = ^TDrag23;
+  POverviewHeadingDragView = ^TOverviewHeadingDragView;
 begin
   if ssLeft in Shift then
     if State.ActiveControl = 1 then begin
-      WinProcs.GetCursorPos(PDrag23(Self)^.Cursor);
+      WinProcs.GetCursorPos(POverviewHeadingDragView(Self)^.Cursor);
       Left := Integer(GFX.MinInt32(LongInt(Integer(MAP.DisplayWidth) - Width),
-        GFX.MaxInt32(0, LongInt(PDrag23(Self)^.Cursor.X - PDrag23(Self)^.Origin.X))));
+        GFX.MaxInt32(0, LongInt(POverviewHeadingDragView(Self)^.Cursor.X - POverviewHeadingDragView(Self)^.Origin.X))));
       Top := Integer(GFX.MinInt32(LongInt(Integer(MAP.DisplayHeight) - Height),
-        GFX.MaxInt32(0, LongInt(PDrag23(Self)^.Cursor.Y - PDrag23(Self)^.Origin.Y))));
+        GFX.MaxInt32(0, LongInt(POverviewHeadingDragView(Self)^.Cursor.Y - POverviewHeadingDragView(Self)^.Origin.Y))));
     end;
 end;
 
@@ -1754,24 +1763,24 @@ procedure TUebersichtsmap2.UeberschriftbildMouseUp(Sender: TObject; Button: TMou
 begin
   if State.ActiveControl = 2 then
   begin
-    RestoreOverviewControlBitmap(Ueberschriftbild, 2, State.SmallHeadingBitmap, POver23(Self)^);
+    RestoreOverviewControlBitmap(Ueberschriftbild, 2, State.SmallHeadingBitmap, POverviewWindowView(Self)^);
     Ueberschriftbild.Refresh;
     PlaySoundEffect($A);
-    if HitTestOverviewControl(X, Y, 2, POver23(Self)^) <> 0 then
-      CloseOverviewWindow(POver23(Self)^);
+    if HitTestOverviewControl(X, Y, 2, POverviewWindowView(Self)^) <> 0 then
+      CloseOverviewWindow(POverviewWindowView(Self)^);
   end
   else if State.ActiveControl = 3 then
   begin
     if State.LayoutIndex = 0 then
-      RestoreOverviewControlBitmap(Ueberschriftbild, 3, State.LargeHeadingBitmap, POver23(Self)^)
+      RestoreOverviewControlBitmap(Ueberschriftbild, 3, State.LargeHeadingBitmap, POverviewWindowView(Self)^)
     else
-      RestoreOverviewControlBitmap(Ueberschriftbild, 3, State.SmallHeadingBitmap, POver23(Self)^);
+      RestoreOverviewControlBitmap(Ueberschriftbild, 3, State.SmallHeadingBitmap, POverviewWindowView(Self)^);
     Ueberschriftbild.Refresh;
     PlaySoundEffect($A);
-    if HitTestOverviewControl(X, Y, 3, POver23(Self)^) <> 0 then
+    if HitTestOverviewControl(X, Y, 3, POverviewWindowView(Self)^) <> 0 then
     begin
       if State.LayoutIndex = 0 then State.LayoutIndex := 1 else State.LayoutIndex := 0;
-      ResizeOverviewForLayout(POver23(Self)^);
+      ResizeOverviewForLayout(POverviewWindowView(Self)^);
     end;
   end
   else if State.ActiveControl = 1 then
@@ -1792,21 +1801,21 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00173eee }
-procedure DrawOverviewCloseCaption(var Window: TOver23);
+procedure DrawOverviewCloseCaption(var Window: TOverviewWindowView);
 type
   { shortcut: prefix through the referenced caption; expand after bank extent verification. }
-  TCaptionPrefix23 = packed record
+  TOverviewCloseCaptionView = packed record
     Pad00: array[0..$CFF] of Byte;
     Text: string[255];
   end;
-  PCaptionPrefix23 = ^TCaptionPrefix23;
+  POverviewCloseCaptionView = ^TOverviewCloseCaptionView;
 begin
   GFX.DrawBitmapText(Window.MenuImage, 9,
     Window.LayoutControlBounds^[Window.LayoutIndex, 21].W0,
     Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 21].W1) + 8,
     Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 21].W2) -
     Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 21].W0),
-    0, 1, PCaptionPrefix23(PPtr23(@MAP.Pad734E[0])^)^.Text);
+    0, 1, POverviewCloseCaptionView(POverviewPointerSlot(@MAP.Pad734E[0])^)^.Text);
 end;
 
 { ADDRESS: MAIN 0x00173f7f }
@@ -1847,7 +1856,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00174079 }
-procedure ActivateOverviewWindow(var Window: TOver23);
+procedure ActivateOverviewWindow(var Window: TOverviewWindowView);
 begin
   Window.MapScrollPixelX :=
     MaxInt32(MinInt32((PMainViewportProjectionView(MainScreenFormPtr)^.ScrollCoordinateX + 10) * 2 -
@@ -1925,7 +1934,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00174538 }
-procedure InitializeOverviewWindow(var Window: TOver23);
+procedure InitializeOverviewWindow(var Window: TOverviewWindowView);
 type PPath23 = ^string;
 begin
   Window.MapTileAtlas := TBitmap.Create;
@@ -2010,8 +2019,8 @@ begin
   Window.PressedMenuAtlas.Free;
   Window.LargeVerticalScrollBitmap.Free;
   Window.SmallVerticalScrollBitmap.Free;
-  FreeMem(Window.PressedLayerAtlasBounds, SizeOf(TTab8));
-  FreeMem(Window.LayoutControlBounds, SizeOf(TGrid8));
+  FreeMem(Window.PressedLayerAtlasBounds, SizeOf(TOverviewLayerAtlasBounds));
+  FreeMem(Window.LayoutControlBounds, SizeOf(TOverviewLayoutBounds));
   FreeMem(Window.HeadingCaption, $100);
 end;
 
@@ -2021,19 +2030,19 @@ procedure TUebersichtsmap2.FormKeyDown(Sender: TObject; var Key: Word; Shift: TS
 { ADDRESS: MAIN 0x00174c59 }
 procedure PanOverviewFromKeyboard(DX, DY: Integer);
 begin
-  PanOverviewMap(DX, DY, POver23(Self)^);
-  SyncOverviewScrollThumbs(POver23(Self)^);
+  PanOverviewMap(DX, DY, POverviewWindowView(Self)^);
+  SyncOverviewScrollThumbs(POverviewWindowView(Self)^);
   MapBild.Refresh;
 end;
 {$F+}
 begin
   if (Shift = []) or (Shift = [ssShift]) then
     case Key of
-      $31, $70: SelectOverviewLayer($10, POver23(Self)^);
-      $32, $71: SelectOverviewLayer($11, POver23(Self)^);
-      $33, $72: SelectOverviewLayer($12, POver23(Self)^);
-      $34, $73: SelectOverviewLayer($13, POver23(Self)^);
-      $35, $74: SelectOverviewLayer($14, POver23(Self)^);
+      $31, $70: SelectOverviewLayer($10, POverviewWindowView(Self)^);
+      $32, $71: SelectOverviewLayer($11, POverviewWindowView(Self)^);
+      $33, $72: SelectOverviewLayer($12, POverviewWindowView(Self)^);
+      $34, $73: SelectOverviewLayer($13, POverviewWindowView(Self)^);
+      $35, $74: SelectOverviewLayer($14, POverviewWindowView(Self)^);
       $23, $61: PanOverviewFromKeyboard(-20, 20);
       $28, $62: PanOverviewFromKeyboard(0, 20);
       $22, $63: PanOverviewFromKeyboard(20, 20);
@@ -2042,7 +2051,7 @@ begin
       $24, $67: PanOverviewFromKeyboard(-20, -20);
       $26, $68: PanOverviewFromKeyboard(0, -20);
       $21, $69: PanOverviewFromKeyboard(20, -20);
-      $0D, $1B: CloseOverviewWindow(POver23(Self)^);
+      $0D, $1B: CloseOverviewWindow(POverviewWindowView(Self)^);
       $20: TControl(@MAP.MainScreenFormPtr^).BringToFront;
     else
       SCHIRM.THauptschirm(@MAP.MainScreenFormPtr^).FormKeyDown(Sender, Key, Shift);
@@ -2050,12 +2059,12 @@ begin
   else if Shift = [ssAlt] then
     if Key = $73 then begin
       Key := $FF;
-      CloseOverviewWindow(POver23(Self)^);
+      CloseOverviewWindow(POverviewWindowView(Self)^);
     end;
 end;
 
 { ADDRESS: MAIN 0x00174e34 }
-procedure WriteOverviewWindowState(var Stream: File; var Window: TOver23);
+procedure WriteOverviewWindowState(var Stream: File; var Window: TOverviewWindowView);
 begin
   {$I-}
   BlockWrite(Stream, Window.SelectedLayerControl, 1);
@@ -2089,7 +2098,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x001750de }
-procedure ReadOverviewWindowState(var Stream: File; var Window: TOver23);
+procedure ReadOverviewWindowState(var Stream: File; var Window: TOverviewWindowView);
 begin
   {$I-}
   BlockRead(Stream, Window.SelectedLayerControl, 1);

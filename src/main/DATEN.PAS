@@ -1333,14 +1333,14 @@ type
  PImage2=^TImage2;
 begin
   ANIM.ClearInitialActorSlotKinds;
-  UEMAP2.EraseOverviewViewportOutline(UEMAP2.POver23(MAP.OverviewMapFormPtr)^);
+  UEMAP2.EraseOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
   MapFacingStateView := ShortInt(Orientation);
   SCHIRM.SetScrollCoordinatesFromViewportOrigin(PMapState2(MAP.MainScreenFormPtr)^);
   MapOrientationSetFlag := 1;
   SCHIRM.RefreshMainMapScrollbars(PMapState2(MAP.MainScreenFormPtr)^);
   SCHIRM.RedrawMainMap(@PMapState2(MAP.MainScreenFormPtr)^);
   ANIM.RenderAnimationFrame;
-  UEMAP2.DrawOverviewViewportOutline(UEMAP2.POver23(MAP.OverviewMapFormPtr)^);
+  UEMAP2.DrawOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
   PImage2(MAP.OverviewMapFormPtr)^.Image.Refresh;
   if PState2(MAP.BuildMenuFormPtr)^.B1FE <> 0 then
     BAUMENU.RefreshSelectedBuildingPreview(MAP.BuildMenuFormPtr^);
@@ -1443,7 +1443,7 @@ begin
  if D005A[1]=0 then
   BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Close
  else BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Open;
- UEMAP2.ResetOverviewToLargeLayout(UEMAP2.POver23(MAP.OverviewMapFormPtr)^);
+ UEMAP2.ResetOverviewToLargeLayout(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
  if PBuild2(MAP.BuildMenuFormPtr)^.Active<>0 then
   BAUMENU.RefreshBuildMenuForActiveTool(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
  if TControl(MAP.CompassFormPtr).Height>0 then
@@ -1505,7 +1505,7 @@ SOUND.SetWaveOutputVolume
   BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Stop;
   BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Close;
  end;
- UEMAP2.ResetOverviewToLargeLayout(UEMAP2.POver23(MAP.OverviewMapFormPtr)^);
+ UEMAP2.ResetOverviewToLargeLayout(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
  if PBuild2(MAP.BuildMenuFormPtr)^.Active<>0 then
   BAUMENU.RefreshBuildMenuForActiveTool(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
  if TControl(MAP.CompassFormPtr).Height>0 then
@@ -1724,7 +1724,7 @@ SOUND.PlaySoundEffect
     2:OPTIONEN.TOptionenform(PPointer2(@MAP.Pad6ED4[8])^).CloseOptionsWindow;
     3:MONITOR.CloseNewsMonitor;
     4:GELDMENU.CloseFinanceWindow(@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
-    5:UEMAP2.CloseOverviewWindow(UEMAP2.POver23(MAP.OverviewMapFormPtr)^);
+    5:UEMAP2.CloseOverviewWindow(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
     6:RestoreBuildOrDefaultMode;
     7:RestoreBuildOrDefaultMode;
     8:RestoreBuildOrDefaultMode;
@@ -1767,7 +1767,7 @@ end;
 MONITOR.ShowNewsEntry(MAP.SelectedNewsIndex);
 end;
     4:GELDMENU.OpenFinanceView(0,GELDMENU.PRec300(MAP.FinanceMenuFormPtr)^);
-    5:UEMAP2.ActivateOverviewWindow(UEMAP2.POver23(MAP.OverviewMapFormPtr)^);
+    5:UEMAP2.ActivateOverviewWindow(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
     6:MAP.ActiveMapToolMode:=6;
     7:MAP.ActiveMapToolMode:=7;
     8:MAP.ActiveMapToolMode:=8;
@@ -1882,7 +1882,7 @@ type
  TTimedEventTable = array[0..40]of TTimedEventRecord;PTimedEventTable = ^TTimedEventTable;
 var Index:ShortInt;Position:TEventWordPair;
  Events: PTimedEventTable absolute MAP.Pad6536;
- CurrentTick: LongInt absolute MAP.G653A;
+ CurrentTick: LongInt absolute MAP.EventClockStorage;
 begin
  Inc(CurrentTick);
  for Index := 0 to 40 do
@@ -2063,7 +2063,7 @@ type
 var F:Text;I:ShortInt;S:string;
 begin
  {$I-}
- MAP.G653A:=nil;
+ MAP.EventClockStorage:=nil;
  GetMem(PPointer2(@MAP.Pad6536)^,$854);
  AssignFile(F,MAP.GameDataDirectory+'ereignis.dat');
  Reset(F);
@@ -2114,7 +2114,7 @@ type
 begin
   {$I-}
   BlockRead(A0, PPointer2(@MAP.Pad6536)^^, $854);
-  BlockRead(A0, MAP.G653A, 4);
+  BlockRead(A0, MAP.EventClockStorage, 4);
   BlockRead(A0, MAP.Pad653E[0], 2);
   BlockRead(A0, MAP.Pad653E[2], 4);
   {$I+}
@@ -2127,7 +2127,7 @@ type
 begin
   {$I-}
   BlockWrite(A0, PPointer2(@MAP.Pad6536)^^, $854);
-  BlockWrite(A0, MAP.G653A, 4);
+  BlockWrite(A0, MAP.EventClockStorage, 4);
   BlockWrite(A0, MAP.Pad653E[0], 2);
   BlockWrite(A0, MAP.Pad653E[2], 4);
   {$I+}

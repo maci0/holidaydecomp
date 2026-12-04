@@ -246,7 +246,7 @@ DATEN.ResetModeButtonStates
   WASNUN.UpdateProgressPercent(75, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   BAUMENU.InitializeBuildMenu(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
   WASNUN.UpdateProgressPercent(77, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  UEMAP2.InitializeOverviewWindow(UEMAP2.POver23(@PByte6(MAP.OverviewMapFormPtr)^)^);
+  UEMAP2.InitializeOverviewWindow(UEMAP2.POverviewWindowView(@PByte6(MAP.OverviewMapFormPtr)^)^);
   WASNUN.UpdateProgressPercent(80, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   INFOBOXU.InitializeInfoBox(PByte6(MAP.InfoBoxFormPtr)^);
   WASNUN.UpdateProgressPercent(82, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
@@ -374,7 +374,7 @@ begin
   BAUEN.ReleaseBuildState;
   MONITOR.FreeNewsMonitorResources;
   AUKTION.FreeAuctionTextResources;
-  UEMAP2.ReleaseOverviewWindowAssets(UEMAP2.TOver23(MAP.OverviewMapFormPtr^));
+  UEMAP2.ReleaseOverviewWindowAssets(UEMAP2.TOverviewWindowView(MAP.OverviewMapFormPtr^));
   INFOBOXU.FreeInfoBoxResources(TForm(@PByte6(MAP.InfoBoxFormPtr)^));
 
 {$IFDEF ENGLISH}

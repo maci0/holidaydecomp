@@ -168,15 +168,15 @@ end;
 { ADDRESS: MAIN 0x00100123 }
 procedure RefreshMenu;
 type
-  TMenuState16 = packed record
+  TMenuRefreshView = packed record
     Pad: array[0..$28] of Byte;
     F29: Byte;
     Pad2A: array[$2A..$17B] of Byte;
     Image: TControl;
   end;
-  PMenuState16 = ^TMenuState16;
+  PMenuRefreshView = ^TMenuRefreshView;
 var
-  State: PMenuState16 absolute MenuWindowOffset;
+  State: PMenuRefreshView absolute MenuWindowOffset;
 begin
   if State^.F29 <> 0 then
   begin

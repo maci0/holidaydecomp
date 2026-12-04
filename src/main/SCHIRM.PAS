@@ -448,13 +448,13 @@ procedure RecenterMainMapViewport(MapX, MapY: Integer; Window: Pointer);
 type
   PWindowState = ^TMainWindowStateView;
 begin
-  UEMAP2.EraseOverviewViewportOutline(UEMAP2.POver23(MAP.OverviewMapFormPtr)^);
+  UEMAP2.EraseOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
   MAP.ViewportOriginXSigned := MapX - 10;
   MAP.ViewportOriginYSigned := MapY;
   SetScrollCoordinatesFromViewportOrigin(PWindowState(Window)^);
   RefreshMainMapScrollbars(PWindowState(Window)^);
   DARSTELL.RenderFullMapView;
-  UEMAP2.DrawOverviewViewportOutline(UEMAP2.POver23(MAP.OverviewMapFormPtr)^);
+  UEMAP2.DrawOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
   TControl(POverviewRefreshTargetView(MAP.OverviewMapFormPtr)^.F18C).Refresh;
 end;
 
@@ -593,9 +593,9 @@ begin
   RestoreVerticalMapScrollbarBackground(@Window);
   Window.VerticalPosition := T;
   DrawVerticalMapScrollbarThumb(Window);
-  EraseOverviewViewportOutline(UEMAP2.POver23(MAP.OverviewMapFormPtr)^);
+  EraseOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
   ScrollMainMapViewport(0, Diff, Window);
-  DrawOverviewViewportOutline(UEMAP2.POver23(MAP.OverviewMapFormPtr)^);
+  DrawOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
   TControl(@Byte(POverviewRefreshTargetView(MAP.OverviewMapFormPtr)^.F18C^)).Refresh;
 end;
 
@@ -785,9 +785,9 @@ begin
   RestoreHorizontalMapScrollbarBackground(@Window);
   Window.HorizontalPosition := T;
   DrawHorizontalMapScrollbarThumb(Window);
-  EraseOverviewViewportOutline(UEMAP2.POver23(MAP.OverviewMapFormPtr)^);
+  EraseOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
   ScrollMainMapViewport(Diff, 0, Window);
-  DrawOverviewViewportOutline(UEMAP2.POver23(MAP.OverviewMapFormPtr)^);
+  DrawOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
   TControl(@Byte(POverviewRefreshTargetView(MAP.OverviewMapFormPtr)^.F18C^)).Refresh;
 end;
 
@@ -955,10 +955,10 @@ SABOTAGE.ApplySelectedMapTool
     PInteger1984(@UnrecoveredState[$1C])^ := TControl(MAP.MainScreenFormPtr).Top + Hauptbild.Top +
       Hauptbild.Height div 2;
     WinProcs.GetCursorPos(Cursor);
-    UEMAP2.EraseOverviewViewportOutline(UEMAP2.POver23(MAP.OverviewMapFormPtr)^);
+    UEMAP2.EraseOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
     ScrollMainMapViewport((-PInteger1984(@UnrecoveredState[$1A])^ + Cursor.X) div 32,
       (-PInteger1984(@UnrecoveredState[$1C])^ + Cursor.Y) div 18, PWindowState(Self)^);
-    UEMAP2.DrawOverviewViewportOutline(UEMAP2.POver23(MAP.OverviewMapFormPtr)^);
+    UEMAP2.DrawOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
     TControl(POverviewRefreshTargetView(MAP.OverviewMapFormPtr)^.F18C).Refresh;
     RefreshMainMapScrollbars(PWindowState(Self)^);
   end
@@ -1160,7 +1160,7 @@ type
     Prefix: array[0..$187] of Byte;
     Image: TImage;
     Gap: array[0..$81] of Byte;
-    Rects: UEMAP2.PGrid8;
+    Rects: UEMAP2.POverviewLayoutBounds;
     Busy: Byte;
     Mode: ShortInt;
   end;
@@ -1227,7 +1227,7 @@ begin
       for K := 16 to 20 do
         if UEMAP2.HitTestOverviewControl(Cursor.X - (Image.Left + TControl(@Prefix[0]).Left),
             Cursor.Y - (TControl(@Prefix[0]).Top + Image.Top),
-            K, UEMAP2.POver23(@Prefix[0])^) <> 0 then
+            K, UEMAP2.POverviewWindowView(@Prefix[0])^) <> 0 then
         begin
           HELP.ShowContextHint(Integer(Rects^[Mode, K].W0)
               + Image.Left + TControl(@Prefix[0]).Left,
@@ -1536,9 +1536,9 @@ type
 begin
   if Self.UnrecoveredState[$24F] = 0 then
   begin
-    UEMAP2.EraseOverviewViewportOutline(UEMAP2.POver23(MAP.OverviewMapFormPtr)^);
+    UEMAP2.EraseOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
     ScrollMainMapViewport(DeltaX, DeltaY, PWindowState(Self)^);
-    UEMAP2.DrawOverviewViewportOutline(UEMAP2.POver23(MAP.OverviewMapFormPtr)^);
+    UEMAP2.DrawOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
     TControl(POverviewRefreshTargetView(MAP.OverviewMapFormPtr)^.F18C).Refresh;
     RefreshMainMapScrollbars(PWindowState(Self)^);
   end;

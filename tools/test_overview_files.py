@@ -16,7 +16,7 @@ TIMEOUT = tomllib.loads((ROOT / "rebrew-project.toml").read_text())["compiler"][
 @unittest.skipUnless(ORIGINAL.is_file() and shutil.which("docker"), "native image and Docker required")
 class OverviewFilesTest(unittest.TestCase):
     def test_complete_loader_and_paths(self):
-        self._check_loader("UEMAP2", "LoadOverviewCaptionsAndBounds", "TOver23", 23, 0x41AD, 715, 41, 13, b"Uebermap")
+        self._check_loader("UEMAP2", "LoadOverviewCaptionsAndBounds", "TOverviewWindowView", 23, 0x41AD, 715, 41, 13, b"Uebermap")
 
     def test_build_menu_loader_and_paths(self):
         self._check_loader("BAUMENU", "LoadBuildMenuCaptionsAndBounds", "TBuildHit3", 3, 0x080F, 907, 46, 15, b"Baumenu")
@@ -26,7 +26,7 @@ class OverviewFilesTest(unittest.TestCase):
         if unit == "BAUMENU":
             record = source[source.index("\ntype\n") + 6:source.index("function HitTestBuildMenuControl(")]
         else:
-            start = source.index("  TOver23 = packed record")
+            start = source.index("  TOverviewWindowView = packed record")
             record = source[start:source.index("\n  end;", start) + 7]
         start = source.index("procedure " + procedure + ";", source.index("\nimplementation\n"))
         body = source[start:source.index("\nend;", start) + 5]
@@ -35,7 +35,7 @@ class OverviewFilesTest(unittest.TestCase):
         work.mkdir(parents=True, exist_ok=True)
         (work / "BMATCHU.PAS").write_text(
             "unit BMATCHU;{$F+}interface\nuses ExtCtrls,SysUtils,Classes,Graphics;\ntype\n"
-            "TThing23=Pointer;PRec18C=Pointer;PTab8=Pointer;PGrid8=Pointer;\n" + record + "\n" + declaration
+            "TThing23=Pointer;POverviewMapImageBounds=Pointer;POverviewLayerAtlasBounds=Pointer;POverviewLayoutBounds=Pointer;\n" + record + "\n" + declaration
             + "\nprocedure InspectPaths(var A,B,C,D,E,F);\nvar ProbeObj:" + record_name + ";\nimplementation\nuses MAP;\n"
             + "procedure InspectPaths(var A,B,C,D,E,F);begin end;\n" + body + "\nend.\n")
         map_source = (ROOT / "src/main/MAP.PAS").read_text()

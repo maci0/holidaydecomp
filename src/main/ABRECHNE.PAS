@@ -11,17 +11,17 @@ interface
 uses SysUtils;
 
 type
-  TRow1 = packed record
-    Pair: LongInt;
-    Cells: array[0..9] of LongInt;
+  TAccountingBandRow = packed record
+    Total: LongInt;
+    Bands: array[0..9] of LongInt;
   end;
-  TBoard1 = packed record
-    Head: LongInt;
-    Mid: array[0..9] of LongInt;
-    Rows: array[0..2] of TRow1;
-    Tail: array[3..9] of LongInt;
+  TAccountingBoard = packed record
+    Total: LongInt;
+    Bands: array[0..9] of LongInt;
+    CategoryRows: array[0..2] of TAccountingBandRow;
+    CategoryValues: array[3..9] of LongInt;
   end;
-  PBoard1 = ^TBoard1;
+  PAccountingBoard = ^TAccountingBoard;
 function ComputeActorCompanyCharge(ActorIndex: Byte): LongInt;
 function ComputeSelectedPropertyValueCharge: LongInt;
 function ComputeBuildingRepairCost(TileKind, Condition: Byte): LongInt;
@@ -617,7 +617,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000109c8 }
-procedure ClearAccountingBoardTail(P: PBoard1);
+procedure ClearAccountingBoardTail(P: PAccountingBoard);
 var
   I: Byte;
   J: ShortInt;
@@ -626,12 +626,12 @@ begin
   begin
     for J := 0 to 2 do
     begin
-      Rows[J].Pair := 0;
+      CategoryRows[J].Total := 0;
       for I := 0 to 9 do
-        Rows[J].Cells[I] := 0;
+        CategoryRows[J].Bands[I] := 0;
     end;
     for J := 3 to 9 do
-      Tail[J] := 0;
+      CategoryValues[J] := 0;
   end;
 end;
 {$F+}
@@ -840,7 +840,7 @@ type
     Pad1A:array[$1A..$21]of Byte;
     Amount22:LongInt;
     Amounts26:array[0..9]of LongInt;
-    Rows:array[0..2]of TRow1;
+    Rows:array[0..2]of TAccountingBandRow;
     D2,D6,DA,DE,E2,E6,EA:LongInt;
     PadEE:array[$EE..$351]of Byte;
     Count352,First354,Second356:Word;
@@ -859,9 +859,9 @@ type
   PKinds1=^TKinds1;
 var
   Temp:LongInt;
-  LocalRows:array[0..2]of TRow1;
+  LocalRows:array[0..2]of TAccountingBandRow;
   J:ShortInt;
-  Numerator,Denominator:TRow1;
+  Numerator,Denominator:TAccountingBandRow;
   I:Integer;
   Cursor:PLink1 absolute G4C86;
 begin
@@ -875,12 +875,12 @@ begin
         Percent3:=MaxInt32(MinInt32(Temp,100),0);
       end
       else Percent3:=50;
-      Numerator.Pair:=0;
-      Denominator.Pair:=0;
+      Numerator.Total:=0;
+      Denominator.Total:=0;
       for I:=0 to 9 do
       begin
-        Numerator.Cells[I]:=0;
-        Denominator.Cells[I]:=0;
+        Numerator.Bands[I]:=0;
+        Denominator.Bands[I]:=0;
       end;
       Cursor:=List;
       while Cursor<>nil do
@@ -888,20 +888,20 @@ begin
         with Cursor^.Data^ do
           case DATEN.ClassCategories[PKinds1(BuildingAttributesPtr)^[Kind].Category] of
             1:begin
-                Numerator.Cells[Group]:=Numerator.Cells[Group]+LongInt(Group)*PKinds1(BuildingAttributesPtr)^[Kind].Weight;
-                Denominator.Cells[Group]:=Denominator.Cells[Group]+PKinds1(BuildingAttributesPtr)^[Kind].Weight;
+                Numerator.Bands[Group]:=Numerator.Bands[Group]+LongInt(Group)*PKinds1(BuildingAttributesPtr)^[Kind].Weight;
+                Denominator.Bands[Group]:=Denominator.Bands[Group]+PKinds1(BuildingAttributesPtr)^[Kind].Weight;
               end;
             2:begin
-                Numerator.Pair:=Numerator.Pair+LongInt(Units)*PKinds1(BuildingAttributesPtr)^[Kind].Weight;
-                Denominator.Pair:=Denominator.Pair+PKinds1(BuildingAttributesPtr)^[Kind].Weight;
+                Numerator.Total:=Numerator.Total+LongInt(Units)*PKinds1(BuildingAttributesPtr)^[Kind].Weight;
+                Denominator.Total:=Denominator.Total+PKinds1(BuildingAttributesPtr)^[Kind].Weight;
               end;
           end;
         Cursor:=Cursor^.Next;
       end;
-      if Denominator.Pair>0 then PercentF:=Numerator.Pair div Denominator.Pair
+      if Denominator.Total>0 then PercentF:=Numerator.Total div Denominator.Total
       else PercentF:=50;
       for I:=0 to 9 do
-        if Denominator.Cells[I]>0 then PercentF:=Numerator.Cells[I] div Denominator.Cells[I]
+        if Denominator.Bands[I]>0 then PercentF:=Numerator.Bands[I] div Denominator.Bands[I]
         else PercentF:=50;
       if Amount22>0 then
         Percent4:=ApplyWeightedScoreFactor(
@@ -931,9 +931,9 @@ ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(50,Percent3,24),NormalizeScore
 ApplyWeightedScoreFactor(
 ApplyWeightedScoreFactor(
 ApplyWeightedScoreFactor(50,NormalizeScorePercent(Percents10[I],32),32),
- NormalizeScorePercent((Rows[0].Cells[I]*50) div Amounts26[I],33),33),
- NormalizeScorePercent((Rows[1].Cells[I]*50) div Amounts26[I],34),34),
- NormalizeScorePercent((Rows[2].Cells[I]*50) div Amounts26[I],35),35)
+ NormalizeScorePercent((Rows[0].Bands[I]*50) div Amounts26[I],33),33),
+ NormalizeScorePercent((Rows[1].Bands[I]*50) div Amounts26[I],34),34),
+ NormalizeScorePercent((Rows[2].Bands[I]*50) div Amounts26[I],35),35)
           else Percents5[I]:=50;
       end
       else
@@ -1258,13 +1258,13 @@ procedure RunAccountingPhase(Phase:Word);
 type
   PState1=^TState1;PNodeA1=^TNodeA1;PNodeB1=^TNodeB1;
   PRefA1=^TRefA1;PRefB1=^TRefB1;
-  TBoardView1=packed record
-    case Boolean of False:(Full:TBoard1);True:(Row:TRow1);
+  TAccountingBoardView=packed record
+    case Boolean of False:(Full:TAccountingBoard);True:(FirstBandRow:TAccountingBandRow);
   end;
   TState1=packed record
     S00:Byte;Pad1:array[0..1]of Byte;S03,S04:Byte;
     S05:array[0..9]of Byte;S0F:Byte;S10:array[0..9]of Byte;
-    S1A,S1E:LongInt;Boards:array[0..3]of TBoardView1;
+    S1A,S1E:LongInt;Boards:array[0..3]of TAccountingBoardView;
     S352,S354,S356:Word;S358:PRefA1;S35C:PRefB1;Next:PState1;
   end;
   TNodeA1=packed record
@@ -1300,8 +1300,12 @@ type
     Issued:array[1..8]of Byte;
   end;
   PPlayerStats1=^TPlayerStats1;
-  TPolicy1=packed record Pad0:array[0..$CD]of Byte;Board:TBoardView1;V19A:Byte;end;
-  PPolicy1=^TPolicy1;
+  TGlobalAccountingView = packed record
+    Prefix: array[0..$CD] of Byte;
+    SecondBoard: TAccountingBoardView;
+    V19A: Byte;
+  end;
+  PGlobalAccountingView=^TGlobalAccountingView;
   TCoeff1=packed record V0,V4,V8,VC:LongInt;end;
   TCoeffs1=array[0..0]of TCoeff1;PCoeffs1=^TCoeffs1;
   TKind1=packed record Pad0:array[0..5]of Byte;V6,V8:Integer;Category:Word;
@@ -1313,14 +1317,14 @@ type
   TViewport1=packed record Value:Byte;end;PViewport1=^TViewport1;
   TNotice1=packed record Status:LongInt;Pad4:array[0..47]of Byte;end;
   TNotices1=array[0..18]of TNotice1;PNotices1=^TNotices1;
-  TPolicyRoot1=packed record Pad0:array[0..1]of Byte;Value:Pointer;end;
+  TGlobalAccountingSlotView=packed record Pad0:array[0..1]of Byte;State:Pointer;end;
 var
   G:TGlobals1 absolute MapShift22;
   Init:TInit1 absolute DATEN.Data1400;
   Financial:TFinancial1 absolute Pad64F6;
   RootState:PState1 absolute W6F0C;
   RootA:PNodeA1 absolute W6F10;RootB:PNodeB1 absolute W6F14;
-  PolicyRoot:TPolicyRoot1 absolute Pad1786;
+  GlobalAccountingSlot:TGlobalAccountingSlotView absolute Pad1786;
   Notices:Pointer absolute Pad6536;
 begin
   case Phase of
@@ -1364,17 +1368,17 @@ begin
       begin
         with G.CurrentState^ do
         begin
-          Boards[0].Full.Head:=0;
-          for G.I:=0 to 9 do Boards[0].Full.Mid[G.I]:=0;
+          Boards[0].Full.Total:=0;
+          for G.I:=0 to 9 do Boards[0].Full.Bands[G.I]:=0;
           G.RefA:=S358;
           while G.RefA<>nil do
           begin
             with G.RefA^.Data^ do
-              Boards[0].Full.Mid[QuantizeBaseValueBand(N12)]:=Boards[0].Full.Mid[QuantizeBaseValueBand(N12)]
+              Boards[0].Full.Bands[QuantizeBaseValueBand(N12)]:=Boards[0].Full.Bands[QuantizeBaseValueBand(N12)]
                 +PKinds1(BuildingAttributesPtr)^[N00].V6;
             G.RefA:=G.RefA^.Next;
           end;
-          for G.I:=0 to 9 do Boards[0].Full.Head:=Boards[0].Full.Head+Boards[0].Full.Mid[G.I];
+          for G.I:=0 to 9 do Boards[0].Full.Total:=Boards[0].Full.Total+Boards[0].Full.Bands[G.I];
         end;
         G.CurrentState:=G.CurrentState^.Next;
       end;
@@ -1432,7 +1436,7 @@ begin
       ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(50,LongInt(S04),3),LongInt(S05[QuantizeBaseValueBand(N12)]),4),
        NormalizeScorePercent(LongInt(PPlayerStats1(ActorStatusPtr)^.Rates[TileOwnerIdMap^[NX,NY]]),5),5),
        NormalizeScorePercent(LongInt(PPlayerStats1(ActorStatusPtr)^.Counts[TileOwnerIdMap^[NX,NY]]),6),6),
-       NormalizeScorePercent(LongInt(PPolicy1(PolicyRoot.Value)^.V19A),7),7);
+       NormalizeScorePercent(LongInt(PGlobalAccountingView(GlobalAccountingSlot.State)^.V19A),7),7);
               G.AccB:=ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(LongInt(Byte(DATEN.G004C)),G.AccA,9),
                 LongInt(N16),8);
               N0C:=MinInt32(PKinds1(BuildingAttributesPtr)^[N00].V6,
@@ -1464,7 +1468,7 @@ begin
       G.CurrentState:=RootState;
       while G.CurrentState<>nil do
       begin
-        with G.CurrentState^ do S1E:=MinInt32(Boards[0].Full.Tail[6],S1A);
+        with G.CurrentState^ do S1E:=MinInt32(Boards[0].Full.CategoryValues[6],S1A);
         G.CurrentState:=G.CurrentState^.Next;
       end;
     end;
@@ -1578,14 +1582,14 @@ begin
       begin
         with G.CurrentState^ do
         begin
-          for G.I:=0 to 9 do Boards[1].Full.Mid[G.I]:=0;
+          for G.I:=0 to 9 do Boards[1].Full.Bands[G.I]:=0;
           G.RefA:=S358;
           while G.RefA<>nil do
           begin
             with G.RefA^.Data^ do
             begin
               G.Group:=QuantizeBaseValueBand(N12);
-              G.CurrentState^.Boards[1].Full.Mid[G.Group]:=G.CurrentState^.Boards[1].Full.Mid[G.Group]+N10;
+              G.CurrentState^.Boards[1].Full.Bands[G.Group]:=G.CurrentState^.Boards[1].Full.Bands[G.Group]+N10;
             end;
             G.RefA:=G.RefA^.Next;
           end;
@@ -1597,30 +1601,31 @@ begin
       G.CurrentState:=RootState;
       while G.CurrentState<>nil do
       begin
-        with G.CurrentState^.Boards[1].Row do
+        with G.CurrentState^.Boards[1].FirstBandRow do
         begin
-          Pair:=0;
-          for G.I:=0 to 9 do Pair:=Pair+Cells[G.I];
+          Total:=0;
+          for G.I:=0 to 9 do Total:=Total+Bands[G.I];
         end;
         G.CurrentState:=G.CurrentState^.Next;
       end;
     end;
     38:begin
-      with PPolicy1(PolicyRoot.Value)^.Board.Row do
+      with PGlobalAccountingView(GlobalAccountingSlot.State)^.SecondBoard.FirstBandRow do
       begin
-        Pair:=0;
-        for G.I:=0 to 9 do Cells[G.I]:=0;
+        Total:=0;
+        for G.I:=0 to 9 do Bands[G.I]:=0;
       end;
       G.CurrentState:=RootState;
       while G.CurrentState<>nil do
       begin
         with G.CurrentState^ do
         begin
-          PPolicy1(PolicyRoot.Value)^.Board.Full.Head:=PPolicy1(PolicyRoot.Value)^.Board.Full.Head+
-        Boards[1].Full.Head;
+          PGlobalAccountingView(GlobalAccountingSlot.State)^.SecondBoard.Full.Total :=
+            PGlobalAccountingView(GlobalAccountingSlot.State)^.SecondBoard.Full.Total+
+        Boards[1].Full.Total;
           for G.I:=0 to 9 do
-            PPolicy1(PolicyRoot.Value)^.Board.Full.Mid[G.I]:=
-        PPolicy1(PolicyRoot.Value)^.Board.Full.Mid[G.I]+Boards[1].Full.Mid[G.I];
+            PGlobalAccountingView(GlobalAccountingSlot.State)^.SecondBoard.Full.Bands[G.I] :=
+              PGlobalAccountingView(GlobalAccountingSlot.State)^.SecondBoard.Full.Bands[G.I]+Boards[1].Full.Bands[G.I];
         end;
         G.CurrentState:=G.CurrentState^.Next;
       end;
@@ -1639,7 +1644,7 @@ begin
       G.CurrentState:=RootState;
       while G.CurrentState<>nil do
       begin
-        with G.CurrentState^ do Boards[2].Row:=Boards[1].Row;
+        with G.CurrentState^ do Boards[2].FirstBandRow:=Boards[1].FirstBandRow;
         G.CurrentState:=G.CurrentState^.Next;
       end;
     end;
@@ -1689,18 +1694,19 @@ begin
           begin
             with G.RefB^.Data^ do
               if DATEN.ClassCategories[PKinds1(BuildingAttributesPtr)^[N00].Category]=1 then
-                Boards[0].Full.Rows[ShortInt(DATEN.GetTileStatisticsCategory(N00))].Cells[N14]:=
-                  Boards[0].Full.Rows[ShortInt(DATEN.GetTileStatisticsCategory(N00))].Cells[N14]+
+                Boards[0].Full.CategoryRows[ShortInt(DATEN.GetTileStatisticsCategory(N00))].Bands[N14]:=
+                  Boards[0].Full.CategoryRows[ShortInt(DATEN.GetTileStatisticsCategory(N00))].Bands[N14]+
                   PKinds1(BuildingAttributesPtr)^[N00].V6
               else if DATEN.ClassCategories[PKinds1(BuildingAttributesPtr)^[N00].Category]=2 then
-                Boards[0].Full.Tail[ShortInt(DATEN.GetTileStatisticsCategory(N00))]:=
-                  Boards[0].Full.Tail[ShortInt(DATEN.GetTileStatisticsCategory(N00))]+PKinds1(BuildingAttributesPtr)^[N00].V6;
+                Boards[0].Full.CategoryValues[ShortInt(DATEN.GetTileStatisticsCategory(N00))]:=
+                  Boards[0].Full.CategoryValues[ShortInt(DATEN.GetTileStatisticsCategory(N00))]+PKinds1(
+    BuildingAttributesPtr)^[N00].V6;
             G.RefB:=G.RefB^.Next;
           end;
           for G.Choice:=0 to 2 do
             for G.I:=0 to 9 do
-              Boards[0].Full.Rows[G.Choice].Pair:=Boards[0].Full.Rows[G.Choice].Pair+
-                Boards[0].Full.Rows[G.Choice].Cells[G.I];
+              Boards[0].Full.CategoryRows[G.Choice].Total:=Boards[0].Full.CategoryRows[G.Choice].Total+
+                Boards[0].Full.CategoryRows[G.Choice].Bands[G.I];
         end;
         G.CurrentState:=G.CurrentState^.Next;
       end;
@@ -1721,21 +1727,21 @@ begin
       ApplyWeightedScoreFactor(
       ApplyWeightedScoreFactor(
       ApplyWeightedScoreFactor(
-      ApplyWeightedScoreFactor(50,NormalizeScorePercent(LongInt(ComputeClampedHalfPercentRatio(Boards[2].Full.Head,
-        Boards[0].Full.Rows[ShortInt(DATEN.GetTileStatisticsCategory(N00))].Pair)),13),13),
-       NormalizeScorePercent(LongInt(ComputeClampedHalfPercentRatio(Boards[2].Full.Mid[N14],
-        Boards[0].Full.Rows[ShortInt(DATEN.GetTileStatisticsCategory(N00))].Cells[N14])),14),14),
+      ApplyWeightedScoreFactor(50,NormalizeScorePercent(LongInt(ComputeClampedHalfPercentRatio(Boards[2].Full.Total,
+        Boards[0].Full.CategoryRows[ShortInt(DATEN.GetTileStatisticsCategory(N00))].Total)),13),13),
+       NormalizeScorePercent(LongInt(ComputeClampedHalfPercentRatio(Boards[2].Full.Bands[N14],
+        Boards[0].Full.CategoryRows[ShortInt(DATEN.GetTileStatisticsCategory(N00))].Bands[N14])),14),14),
        NormalizeScorePercent(LongInt(PPlayerStats1(ActorStatusPtr)^.Rates[TileOwnerIdMap^[NX,NY]]),15),15),
        NormalizeScorePercent(LongInt(PPlayerStats1(ActorStatusPtr)^.Counts[TileOwnerIdMap^[NX,NY]]),16),16),
-       NormalizeScorePercent(LongInt(PPolicy1(PolicyRoot.Value)^.V19A),17),17)
+       NormalizeScorePercent(LongInt(PGlobalAccountingView(GlobalAccountingSlot.State)^.V19A),17),17)
               else G.AccA:=ApplyWeightedScoreFactor(
       ApplyWeightedScoreFactor(
       ApplyWeightedScoreFactor(
-      ApplyWeightedScoreFactor(50,NormalizeScorePercent(LongInt(ComputeClampedHalfPercentRatio(Boards[2].Full.Head,
-        Boards[0].Full.Tail[ShortInt(DATEN.GetTileStatisticsCategory(N00))])),18),18),
+      ApplyWeightedScoreFactor(50,NormalizeScorePercent(LongInt(ComputeClampedHalfPercentRatio(Boards[2].Full.Total,
+        Boards[0].Full.CategoryValues[ShortInt(DATEN.GetTileStatisticsCategory(N00))])),18),18),
        NormalizeScorePercent(LongInt(PPlayerStats1(ActorStatusPtr)^.Rates[TileOwnerIdMap^[NX,NY]]),19),19),
        NormalizeScorePercent(LongInt(PPlayerStats1(ActorStatusPtr)^.Counts[TileOwnerIdMap^[NX,NY]]),20),20),
-       NormalizeScorePercent(LongInt(PPolicy1(PolicyRoot.Value)^.V19A),21),21);
+       NormalizeScorePercent(LongInt(PGlobalAccountingView(GlobalAccountingSlot.State)^.V19A),21),21);
               G.AccB:=ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(LongInt(Byte(DATEN.G004C)),
                 LongInt(N1A),22),G.AccA,23);
               N10:=MinInt32(PKinds1(BuildingAttributesPtr)^[N00].V6,
@@ -1773,10 +1779,10 @@ begin
               G.Choice:=ShortInt(DATEN.GetTileStatisticsCategory(N00));
               case DATEN.ClassCategories[PKinds1(BuildingAttributesPtr)^[N00].Category] of
                 1:begin
-                  Boards[2].Full.Rows[G.Choice].Pair:=Boards[2].Full.Rows[G.Choice].Pair+N10;
-                  Boards[2].Full.Rows[G.Choice].Cells[N14]:=Boards[2].Full.Rows[G.Choice].Cells[N14]+N10;
+                  Boards[2].Full.CategoryRows[G.Choice].Total:=Boards[2].Full.CategoryRows[G.Choice].Total+N10;
+                  Boards[2].Full.CategoryRows[G.Choice].Bands[N14]:=Boards[2].Full.CategoryRows[G.Choice].Bands[N14]+N10;
                 end;
-                2:Boards[2].Full.Tail[G.Choice]:=Boards[2].Full.Tail[G.Choice]+N10;
+                2:Boards[2].Full.CategoryValues[G.Choice]:=Boards[2].Full.CategoryValues[G.Choice]+N10;
               end;
             end;
             G.RefB:=G.RefB^.Next;
@@ -1796,9 +1802,9 @@ begin
             G.Remainder:=0;
             for G.I:=9 downto 0 do
             begin
-              Boards[3].Full.Rows[G.Choice].Cells[G.I]:=MinInt32(
-                Boards[2].Full.Rows[G.Choice].Cells[G.I],Boards[2].Full.Mid[G.I]+G.Remainder);
-              G.Remainder:=Boards[2].Full.Mid[G.I]+G.Remainder-Boards[3].Full.Rows[G.Choice].Cells[G.I];
+              Boards[3].Full.CategoryRows[G.Choice].Bands[G.I]:=MinInt32(
+                Boards[2].Full.CategoryRows[G.Choice].Bands[G.I],Boards[2].Full.Bands[G.I]+G.Remainder);
+              G.Remainder:=Boards[2].Full.Bands[G.I]+G.Remainder-Boards[3].Full.CategoryRows[G.Choice].Bands[G.I];
             end;
           end;
         end;
@@ -1812,9 +1818,10 @@ begin
         with G.CurrentState^ do
           for G.Choice:=3 to 9 do
             case G.Choice of
-              7,9,8,6:Boards[3].Full.Tail[G.Choice]:=MinInt32(Boards[0].Full.Tail[G.Choice],Boards[2].Full.Head);
+              7,9,8,6:Boards[3].Full.CategoryValues[G.Choice]:=MinInt32(Boards[0].Full.CategoryValues[G.Choice],
+    Boards[2].Full.Total);
             else
-              Boards[3].Full.Tail[G.Choice]:=MinInt32(Boards[2].Full.Tail[G.Choice],Boards[2].Full.Head);
+              Boards[3].Full.CategoryValues[G.Choice]:=MinInt32(Boards[2].Full.CategoryValues[G.Choice],Boards[2].Full.Total);
             end;
         G.CurrentState:=G.CurrentState^.Next;
       end;
@@ -1837,33 +1844,33 @@ begin
                 G.Choice:=ShortInt(DATEN.GetTileStatisticsCategory(N00));
                 case DATEN.ClassCategories[PKinds1(BuildingAttributesPtr)^[N00].Category] of
                   1:begin
-                    if Boards[2].Full.Rows[G.Choice].Cells[N14]=Boards[3].Full.Rows[G.Choice].Cells[N14] then
+                    if Boards[2].Full.CategoryRows[G.Choice].Bands[N14]=Boards[3].Full.CategoryRows[G.Choice].Bands[N14] then
                       N0C:=N10
-                    else if Boards[2].Full.Rows[G.Choice].Cells[N14]>0 then
+                    else if Boards[2].Full.CategoryRows[G.Choice].Bands[N14]>0 then
                     begin
-                      G.Temp:=Boards[3].Full.Rows[G.Choice].Cells[N14]*N10;
+                      G.Temp:=Boards[3].Full.CategoryRows[G.Choice].Bands[N14]*N10;
                       G.CB0[G.Choice,N14]:=G.CB0[G.Choice,N14]+
-                        G.Temp mod Boards[2].Full.Rows[G.Choice].Cells[N14];
-                      N0C:=G.Temp div Boards[2].Full.Rows[G.Choice].Cells[N14];
-                      if G.CB0[G.Choice,N14]>=Boards[2].Full.Rows[G.Choice].Cells[N14] then
+                        G.Temp mod Boards[2].Full.CategoryRows[G.Choice].Bands[N14];
+                      N0C:=G.Temp div Boards[2].Full.CategoryRows[G.Choice].Bands[N14];
+                      if G.CB0[G.Choice,N14]>=Boards[2].Full.CategoryRows[G.Choice].Bands[N14] then
                       begin
                         Inc(N0C);
-                        G.CB0[G.Choice,N14]:=G.CB0[G.Choice,N14]-Boards[2].Full.Rows[G.Choice].Cells[N14];
+                        G.CB0[G.Choice,N14]:=G.CB0[G.Choice,N14]-Boards[2].Full.CategoryRows[G.Choice].Bands[N14];
                       end;
                       N0C:=MinInt32(N0C,PKinds1(BuildingAttributesPtr)^[N00].V6);
                     end;
                   end;
                   2:begin
-                    if Boards[2].Full.Tail[G.Choice]=Boards[3].Full.Tail[G.Choice] then N0C:=N10
-                    else if Boards[2].Full.Tail[G.Choice]>0 then
+                    if Boards[2].Full.CategoryValues[G.Choice]=Boards[3].Full.CategoryValues[G.Choice] then N0C:=N10
+                    else if Boards[2].Full.CategoryValues[G.Choice]>0 then
                     begin
-                      G.Temp:=Boards[3].Full.Tail[G.Choice]*N10;
-                      G.Tail[G.Choice]:=G.Tail[G.Choice]+G.Temp mod Boards[2].Full.Tail[G.Choice];
-                      N0C:=G.Temp div Boards[2].Full.Tail[G.Choice];
-                      if G.Tail[G.Choice]>=Boards[2].Full.Tail[G.Choice] then
+                      G.Temp:=Boards[3].Full.CategoryValues[G.Choice]*N10;
+                      G.Tail[G.Choice]:=G.Tail[G.Choice]+G.Temp mod Boards[2].Full.CategoryValues[G.Choice];
+                      N0C:=G.Temp div Boards[2].Full.CategoryValues[G.Choice];
+                      if G.Tail[G.Choice]>=Boards[2].Full.CategoryValues[G.Choice] then
                       begin
                         Inc(N0C);
-                        G.Tail[G.Choice]:=G.Tail[G.Choice]-Boards[2].Full.Tail[G.Choice];
+                        G.Tail[G.Choice]:=G.Tail[G.Choice]-Boards[2].Full.CategoryValues[G.Choice];
                       end;
                       N0C:=MinInt32(N0C,PKinds1(BuildingAttributesPtr)^[N00].V6);
                     end;

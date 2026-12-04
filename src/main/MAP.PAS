@@ -124,7 +124,7 @@ type
     Items: array[0..255] of LongInt;
   end;
   PFar22L = ^TFar22L;
-  TPair653A = array[0..1] of Word;
+  TEventClockWordPair = array[0..1] of Word;
 function RaiseTerrainVertexWithCost(X, Y: Integer; B: Byte; var L: LongInt): Word;
 function LowerTerrainVertexWithCost(X, Y: Integer; B: Byte; var L: LongInt): Word;
 function LevelVertexToHeightWithCost(X, Y, TargetHeight: Integer; ActorIndex: Byte; var TotalCost: LongInt): Word;
@@ -392,8 +392,8 @@ var
   Pad651A: array[0..23] of Byte;
   MainScreenFormPtr: Pointer;
   Pad6536: array[0..3] of Byte;
-  G653A: Pointer;
-  Pair653A: TPair653A absolute G653A;
+  EventClockStorage: Pointer;
+  EventClockWords: TEventClockWordPair absolute EventClockStorage;
   Pad653E: array[0..125] of Byte;
   SabotageActionsPtr: Pointer;
   Pad65C0: array[0..21] of Byte;
@@ -809,7 +809,7 @@ begin
           end;
         UpdateTerrainSlopesInRect(V9, VB, VA, VC);
         RedrawMapBetweenPoints(V9, VB, VA + 1, VC + 1);
-        RefreshOverviewMapArea(V9, VB, VA + 1, VC + 1, @UEMAP2.POver23(OverviewMapFormPtr)^);
+        RefreshOverviewMapArea(V9, VB, VA + 1, VC + 1, @UEMAP2.POverviewWindowView(OverviewMapFormPtr)^);
       end;
       FreeMem(MapWorkspacePointers[TerrainEditHeightSlot], $691);
       FreeMem(MapWorkspacePointers[TerrainEditStructureSlot], $691);
@@ -1165,7 +1165,7 @@ begin
           end;
         UpdateTerrainSlopesInRect(L9, LB, LA, LC);
         RedrawMapBetweenPoints(L9, LB, LA + 1, LC + 1);
-        RefreshOverviewMapArea(L9, LB, LA + 1, LC + 1, @UEMAP2.POver23(OverviewMapFormPtr)^);
+        RefreshOverviewMapArea(L9, LB, LA + 1, LC + 1, @UEMAP2.POverviewWindowView(OverviewMapFormPtr)^);
         if TerrainHeightMap^[X, Y] = 0 then
           RemoveCellFromRegion(Byte(X), Byte(Y));
       end;

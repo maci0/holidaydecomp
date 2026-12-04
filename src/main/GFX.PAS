@@ -41,15 +41,15 @@ type
     Words: neither DARSTELL's TRow16 (Bytes there) nor MAP's TCell22 fits, so
     GFX keeps its own; the Words are Integer because the body divides by them
     signed (cdq/idiv, not xor dx,dx/div). }
-  TSel6 = packed record
+  TMultiTileFootprintView = packed record
     B0, B1, B2, B3, B4, B5: Byte;
-    W6: Integer;
-    B8, B9: Byte;
-    W0A: Integer;
+    Width: Integer;
+    HeightLowByte, HeightHighByte: Byte;
+    VariantSpan: Integer;
     BC, BD, BE, BF: Byte;
   end;
-  TSelArr6 = array[0..255] of TSel6;
-  PSel6 = ^TSelArr6;
+  TMultiTileFootprintTable = array[0..255] of TMultiTileFootprintView;
+  PMultiTileFootprintTable = ^TMultiTileFootprintTable;
   { The two-Word record NormalizeMapPoint writes through its var parameter: same shape
     as MAP's TCell22, kept local so the interface needs no new uses edge. }
   TMapPoint = packed record
@@ -73,48 +73,48 @@ type
   TCell16 = array[0..15] of Byte;
   TCell16Grid = array[0..0] of TCell16;
   PCell16Grid = ^TCell16Grid;
-  { Byte-extent views for embedded credit controls. The published callbacks
-    use OPTION.PDispatch for the native near VMT pointer at +9. }
-  TDisp1C = packed record
+  { The embedded credit controls have a native near VMT pointer at +9.
+    The callbacks use OPTIONEN.PControlDispatchView for the dispatch calls. }
+  TCreditPressDispatchView = packed record
     Pad: array[0..$1B] of Byte;
     Handler: function(A0, A1: Word; A2, A3: Pointer): Boolean;
   end;
-  PDisp1C = ^TDisp1C;
-  TDisp20 = packed record
+  PCreditPressDispatchView = ^TCreditPressDispatchView;
+  TCreditReleaseDispatchView = packed record
     Pad: array[0..$1F] of Byte;
     Handler: function(A0, A1: Word; A2, A3: Pointer): Boolean;
   end;
-  PDisp20 = ^TDisp20;
-  TThing6 = packed record
+  PCreditReleaseDispatchView = ^TCreditReleaseDispatchView;
+  TCreditImageOpaqueView = packed record
     Pad: array[0..1] of Byte;
   end;
-  PThing6 = ^TThing6;
-  TItem1C = packed record
+  PCreditImageOpaqueView = ^TCreditImageOpaqueView;
+  TCreditPressButtonView = packed record
     Pad: array[0..8] of Byte;
-    Disp: PDisp1C;
+    Dispatch: PCreditPressDispatchView;
     Rest: array[0..264] of Byte;
   end;
-  TItem20 = packed record
+  TCreditReleaseButtonView = packed record
     Pad: array[0..8] of Byte;
-    Disp: PDisp20;
+    Dispatch: PCreditReleaseDispatchView;
     Rest: array[0..264] of Byte;
   end;
-  TOut6A = packed record
+  TCreditMouseDownView = packed record
     Pad0: array[0..$17B] of Byte;
-    F17C: PThing6;
+    Image: PCreditImageOpaqueView;
     Pad180: array[0..$B] of Byte;
-    Sub1: TItem1C;
-    Sub2: TItem1C;
+    CloseButton: TCreditPressButtonView;
+    CornerCloseButton: TCreditPressButtonView;
   end;
-  POut6A = ^TOut6A;
-  TOut6B = packed record
+  PCreditMouseDownView = ^TCreditMouseDownView;
+  TCreditMouseUpView = packed record
     Pad0: array[0..$17B] of Byte;
-    F17C: PThing6;
+    Image: PCreditImageOpaqueView;
     Pad180: array[0..$B] of Byte;
-    Sub1: TItem20;
-    Sub2: TItem20;
+    CloseButton: TCreditReleaseButtonView;
+    CornerCloseButton: TCreditReleaseButtonView;
   end;
-  POut6B = ^TOut6B;
+  PCreditMouseUpView = ^TCreditMouseUpView;
   PPtr6 = ^Pointer;
   { Native 16-byte footprint view; signed dimensions at +6 and +8. }
   TFootprintView = packed record
@@ -874,8 +874,9 @@ var
   UnusedStackWord: Word;
 begin
   Kind := StructureTileKindMap^[Coordinates.X, Coordinates.Y];
-  CellOffset := TileVisualVariantMap^[Coordinates.X, Coordinates.Y] mod PSel6(Sel10Board)^[Kind].W0A;
-  FootprintWidth := PSel6(Sel10Board)^[Kind].W6;
+  CellOffset := TileVisualVariantMap^[Coordinates.X, Coordinates.Y] mod
+    PMultiTileFootprintTable(Sel10Board)^[Kind].VariantSpan;
+  FootprintWidth := PMultiTileFootprintTable(Sel10Board)^[Kind].Width;
   Point.X := Coordinates.X - (CellOffset mod FootprintWidth);
   Point.Y := Coordinates.Y - (CellOffset div FootprintWidth);
 end;
@@ -1665,7 +1666,7 @@ DATEN.ResetModeButtonStates
   WASNUN.UpdateProgressPercent(75, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   BAUMENU.InitializeBuildMenu(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
   WASNUN.UpdateProgressPercent(77, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  UEMAP2.InitializeOverviewWindow(UEMAP2.POver23(@PByte6(MAP.OverviewMapFormPtr)^)^);
+  UEMAP2.InitializeOverviewWindow(UEMAP2.POverviewWindowView(@PByte6(MAP.OverviewMapFormPtr)^)^);
   WASNUN.UpdateProgressPercent(80, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   INFOBOXU.InitializeInfoBox(PByte6(MAP.InfoBoxFormPtr)^);
   WASNUN.UpdateProgressPercent(82, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
@@ -1766,7 +1767,7 @@ begin
   BAUEN.ReleaseBuildState;
   MONITOR.FreeNewsMonitorResources;
   AUKTION.FreeAuctionTextResources;
-  UEMAP2.ReleaseOverviewWindowAssets(UEMAP2.TOver23(MAP.OverviewMapFormPtr^));
+  UEMAP2.ReleaseOverviewWindowAssets(UEMAP2.TOverviewWindowView(MAP.OverviewMapFormPtr^));
   INFOBOXU.FreeInfoBoxResources(TForm(@PByte6(MAP.InfoBoxFormPtr)^));
 
 BAUMENU.CloseMidiPlayer
