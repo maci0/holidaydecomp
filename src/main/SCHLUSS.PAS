@@ -44,7 +44,7 @@ type
   end;
   PRegionState = ^TRegionState;
   TRegionState = packed record
-    F0: Integer;
+    RegionId: Integer;
     F2, F3, F4: Byte;
     F5: array[0..9] of Byte;
     FF: Byte;
@@ -54,7 +54,7 @@ type
     BoardEE: DATEN.TRegionStatistics;
     Board1BA: DATEN.TRegionStatistics;
     Board286: DATEN.TRegionStatistics;
-    F352, F354, F356: Word;
+    LandTileCount, Kind12AndFootprintCount, F356: Word;
     First: PRegionChildReference;
     Second: PRegionChildReference;
     Next: PRegionState;
@@ -70,15 +70,15 @@ type
   PEndingBitmapView = ^TEndingBitmapView;
   TEndingSummaryButtonView = packed record
     Dispatch: OPTIONEN.TControlDispatchView;
-    Flag: Byte;
-    BitmapA, BitmapB: Pointer;
+    Pressed: Byte;
+    NormalBitmap, PressedBitmap: Pointer;
     Text: string;
-    Tail: Word;
+    FontIndex: Word;
   end;
   TEndingSummaryLabelView = packed record
     Dispatch: OPTIONEN.TControlDispatchView;
     Text: string;
-    A, B: Word;
+    TextAlignment, FontIndex: Word;
   end;
   TEndingWindowView = packed record
     Opaque: array[0..$17B] of Byte;
@@ -110,7 +110,7 @@ procedure ResetFirstRegionChildReferences(P: PSlot13);
 procedure ResetSecondRegionChildReferences(P: PSlot13);
 procedure AddFirstRegionChild(TileX, TileY, StructureKind: Byte);
 procedure AddSecondRegionChild(TileX, TileY, StructureKind: Byte);
-procedure AddPlacementNode(TileX, TileY, StructureKind, A3: Byte);
+procedure AddPlacementNode(TileX, TileY, StructureKind, PlacementByte: Byte);
 procedure PrependFirstRegionChildReference(var Head: PRegionChildReference; Item: Pointer);
 procedure PrependSecondRegionChildReference(var Head: PRegionChildReference; Item: Pointer);
 procedure AppendFirstRegionChildReferences(var Head: PRegionChildReference; Item: Pointer);
@@ -445,24 +445,31 @@ end;
 
 { ADDRESS: MAIN 0x000d09a5 }
 procedure InitializeEndingWindow(var Window:TEndingWindowView);
+const
+  SummaryBitmapSlot = 0;
+  MovieFrameBitmapSlot = 1;
+  SummaryButtonBitmapSlot = 2;
+  PressedSummaryButtonBitmapSlot = 3;
 type
  TPath144=string[144];PPath144=^TPath144;
 
 begin
  Window.MusicActive:=0;
- Window.Bitmaps[0]:=TBitmap.Create;Window.Bitmaps[1]:=TBitmap.Create;
- Window.Bitmaps[2]:=TBitmap.Create;Window.Bitmaps[3]:=TBitmap.Create;
- Window.Bitmaps[1].LoadFromFile(MAP.BitmapDirectory+'schlrahm.bmp');
- Window.Bitmaps[2].LoadFromFile(MAP.BitmapDirectory+'schlkn.bmp');
- Window.Bitmaps[3].LoadFromFile(MAP.BitmapDirectory+'schlknpr.bmp');
+ Window.Bitmaps[SummaryBitmapSlot]:=TBitmap.Create;
+ Window.Bitmaps[MovieFrameBitmapSlot]:=TBitmap.Create;
+ Window.Bitmaps[SummaryButtonBitmapSlot]:=TBitmap.Create;
+ Window.Bitmaps[PressedSummaryButtonBitmapSlot]:=TBitmap.Create;
+ Window.Bitmaps[MovieFrameBitmapSlot].LoadFromFile(MAP.BitmapDirectory+'schlrahm.bmp');
+ Window.Bitmaps[SummaryButtonBitmapSlot].LoadFromFile(MAP.BitmapDirectory+'schlkn.bmp');
+ Window.Bitmaps[PressedSummaryButtonBitmapSlot].LoadFromFile(MAP.BitmapDirectory+'schlknpr.bmp');
  PNativeEndingResumeButton(@Window.SummaryButtons[1])^.Initialize(
-  @Window.Bitmaps[2],@Window.Bitmaps[3],'',9,15,294,90,22);
+  @Window.Bitmaps[SummaryButtonBitmapSlot],@Window.Bitmaps[PressedSummaryButtonBitmapSlot],'',9,15,294,90,22);
  PNativeEndingScoresButton(@Window.SummaryButtons[2])^.Initialize(
-  @Window.Bitmaps[2],@Window.Bitmaps[3],'',9,119,294,90,22);
+  @Window.Bitmaps[SummaryButtonBitmapSlot],@Window.Bitmaps[PressedSummaryButtonBitmapSlot],'',9,119,294,90,22);
  PNativeEndingReplayButton(@Window.SummaryButtons[3])^.Initialize(
-  @Window.Bitmaps[2],@Window.Bitmaps[3],'',9,223,294,90,22);
+  @Window.Bitmaps[SummaryButtonBitmapSlot],@Window.Bitmaps[PressedSummaryButtonBitmapSlot],'',9,223,294,90,22);
  PNativeEndingStartMenuButton(@Window.SummaryButtons[4])^.Initialize(
-  @Window.Bitmaps[2],@Window.Bitmaps[3],'',9,327,294,90,22);
+  @Window.Bitmaps[SummaryButtonBitmapSlot],@Window.Bitmaps[PressedSummaryButtonBitmapSlot],'',9,327,294,90,22);
  PNativeEndingCloseButton(@Window.SummaryButtons[5])^.Initialize(
   @MAP.ShutdownObjects[0],@MAP.ShutdownObjects[1],'',9,0,0,16,16);
  DATEN.PNativeTextLabel(@Window.SummaryLabels[1])^.Initialize('',1,1,16,0,416,16);
@@ -478,7 +485,7 @@ begin
  with Window.Image1 do
  begin
   Height:=330;Width:=442;Left:=0;Top:=0;
-  Canvas.Draw(0,0,Window.Bitmaps[1]);
+  Canvas.Draw(0,0,Window.Bitmaps[MovieFrameBitmapSlot]);
  end;
  with Window.Panel1 do begin Height:=320;Width:=432;Left:=5;Top:=5;end;
  TControl(@Window).Top:=(SmallInt(MAP.DisplayHeight)-TControl(@Window).Height) div 2;
@@ -621,6 +628,8 @@ end;
 
 { ADDRESS: MAIN 0x000d1340 }
 procedure ShowEndingSummary;
+const
+  SummaryBitmapSlot = 0;
 type
   TPath144 = string[144];
   PPath144 = ^TPath144;
@@ -630,8 +639,8 @@ begin
  TControl(@R).Width:=432;
  TControl(@R).Top:=(Integer(MAP.DisplayHeight)-TControl(@R).Height) div 2;
  TControl(@R).Left:=(Integer(MAP.DisplayWidth)-TControl(@R).Width) div 2;
- R.Bitmaps[0].LoadFromFile(MAP.BitmapDirectory + 'schluss.bmp');
- R.Bild.Canvas.Draw(0,0,R.Bitmaps[0]);
+ R.Bitmaps[SummaryBitmapSlot].LoadFromFile(MAP.BitmapDirectory + 'schluss.bmp');
+ R.Bild.Canvas.Draw(0,0,R.Bitmaps[SummaryBitmapSlot]);
  if (DATEN.Pair0070[1]<>0) and (DATEN.ScenarioStateFlags[1]=0) then
   R.SummaryButtons[1].Dispatch.Enable(R.Bild);
  R.SummaryButtons[2].Dispatch.Enable(R.Bild);
@@ -822,13 +831,13 @@ procedure AddFirstRegionChild(TileX, TileY, StructureKind: Byte);
 type
   PItem = ^TItem;
   TItem = packed record
-    F0, F1, F2: Byte;
-    F3, F5: SmallInt;
+    Kind, F1, F2: Byte;
+    CellX, CellY: SmallInt;
     F7: Byte;
     Next: PItem;
     FC: LongInt;
     F10: Word;
-    F12: LongInt;
+    BuildingPrice: LongInt;
     F16: Byte;
     F17: array[1..5] of GFX.TMapPoint;
     F2B: Byte;
@@ -846,24 +855,24 @@ begin
   GetMem(Node, $2C);
   with Node^ do
   begin
-    F3 := TileX;
-    F5 := TileY;
+    CellX := TileX;
+    CellY := TileY;
     F7 := $7F;
-    F0 := StructureKind;
-    F12 := GFX.PRecE16(MAP.BuildingPricesPtr)^[F0].C;
+    Kind := StructureKind;
+    BuildingPrice := GFX.PRecE16(MAP.BuildingPricesPtr)^[Kind].C;
     F16 := $50;
     F2B := 0;
-    F1 := GFX.PTileRec6(MAP.BuildingAttributesPtr)^[F0].Pad0[8];
+    F1 := GFX.PTileRec6(MAP.BuildingAttributesPtr)^[Kind].Pad0[8];
     F10 := 0;
     FC := 0;
-    F2 := Flags.Values[GFX.FindEligibleRegionTileDistance(F3, F5,
-      GFX.PFootprintViews(MAP.Sel10Board)^[F0].Width + F3 - 1,
-      GFX.PFootprintViews(MAP.Sel10Board)^[F0].Height + F5 - 1)];
+    F2 := Flags.Values[GFX.FindEligibleRegionTileDistance(CellX, CellY,
+      GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Width + CellX - 1,
+      GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Height + CellY - 1)];
     Next := Head;
   end;
   Head := Node;
   Inc(MAP.FirstRegionChildCount);
-  Parent := FindRegionById(GFX.GetRegionIdAtCell(Head^.F3, Head^.F5));
+  Parent := FindRegionById(GFX.GetRegionIdAtCell(Head^.CellX, Head^.CellY));
   PrependFirstRegionChildReference(Parent^.First, Head);
 end;
 
@@ -872,13 +881,13 @@ procedure AddSecondRegionChild(TileX, TileY, StructureKind: Byte);
 type
   PItem = ^TItem;
   TItem = packed record
-    F0, F1, F2: Byte;
-    F3, F5: SmallInt;
+    Kind, F1, F2: Byte;
+    CellX, CellY: SmallInt;
     F7: Byte;
     Next: PItem;
     FC, F10: LongInt;
     F14, F15: Byte;
-    F16: LongInt;
+    BuildingPrice: LongInt;
     F1A: Byte;
   end;
   TFlags = packed record
@@ -894,37 +903,37 @@ begin
   GetMem(Node, $1B);
   with Node^ do
   begin
-    F0 := StructureKind;
-    F3 := TileX;
-    F5 := TileY;
-    F2 := Flags.Values[GFX.FindEligibleRegionTileDistance(F3, F5,
-      GFX.PFootprintViews(MAP.Sel10Board)^[F0].Width + F3 - 1,
-      GFX.PFootprintViews(MAP.Sel10Board)^[F0].Height + F5 - 1)];
+    Kind := StructureKind;
+    CellX := TileX;
+    CellY := TileY;
+    F2 := Flags.Values[GFX.FindEligibleRegionTileDistance(CellX, CellY,
+      GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Width + CellX - 1,
+      GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Height + CellY - 1)];
     F7 := $7F;
     Next := Head;
-    F1 := GFX.PTileRec6(MAP.BuildingAttributesPtr)^[F0].Pad0[8];
+    F1 := GFX.PTileRec6(MAP.BuildingAttributesPtr)^[Kind].Pad0[8];
     FC := 0;
     F10 := 0;
     F14 := 0;
     F15 := 0;
-    F16 := GFX.PRecE16(MAP.BuildingPricesPtr)^[F0].C;
+    BuildingPrice := GFX.PRecE16(MAP.BuildingPricesPtr)^[Kind].C;
     F1A := 0;
   end;
   Head := Node;
   Inc(MAP.SecondRegionChildCount);
-  Parent := FindRegionById(GFX.GetRegionIdAtCell(Head^.F3, Head^.F5));
+  Parent := FindRegionById(GFX.GetRegionIdAtCell(Head^.CellX, Head^.CellY));
   PrependSecondRegionChildReference(Parent^.Second, Head);
 end;
 
 { ADDRESS: MAIN 0x000d1c7d }
-procedure AddPlacementNode(TileX, TileY, StructureKind, A3: Byte);
+procedure AddPlacementNode(TileX, TileY, StructureKind, PlacementByte: Byte);
 type
   PPlacement = ^TPlacement;
   TPlacement = packed record
     F0: Byte;
-    F1, F3: SmallInt;
+    CellX, CellY: SmallInt;
     F5: Word;
-    F7, F8: Byte;
+    Kind, PlacementDataByte: Byte;
     Next: PPlacement;
   end;
   TTile = packed record
@@ -940,14 +949,14 @@ begin
   GetMem(Node, $0D);
   with Node^ do
   begin
-    F1 := TileX;
-    F3 := TileY;
+    CellX := TileX;
+    CellY := TileY;
     if DATEN.Pair0070[0] <> 0 then
       F5 := 1
     else
       F5 := PTiles(MAP.BuildingAttributesPtr)^[StructureKind].F0;
-    F7 := StructureKind;
-    F8 := A3;
+    Kind := StructureKind;
+    PlacementDataByte := PlacementByte;
     Next := Head;
   end;
   Head := Node;
@@ -1324,7 +1333,7 @@ begin
   Current := Head;
   while (not Found) and (Current <> nil) do
   begin
-    if LongInt(Current^.F0) = LongInt(RegionId) then
+    if LongInt(Current^.RegionId) = LongInt(RegionId) then
       Found := True
     else
       Current := Current^.Next;
@@ -1347,9 +1356,9 @@ begin
       if (Code > 0) and (MAP.TerrainHeightMap^[Y, X] > 0) then
       begin
         Node := FindRegionById(Code);
-        Inc(Node^.F352);
+        Inc(Node^.LandTileCount);
         if MAP.StructureTileKindMap^[Y, X] = $0C then
-          Inc(Node^.F354);
+          Inc(Node^.Kind12AndFootprintCount);
       end;
     end;
 end;
@@ -1368,7 +1377,7 @@ begin
   Head := Node;
   with Head^ do
   begin
-    F0 := MAP.HighestRegionId;
+    RegionId := MAP.HighestRegionId;
     F2 := 0;
     F1A := 0;
     F1E := 0;
@@ -1377,8 +1386,8 @@ begin
     DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@Board1BA));
     DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@Board286));
     F356 := 0;
-    F354 := 0;
-    F352 := 1;
+    Kind12AndFootprintCount := 0;
+    LandTileCount := 1;
     ResetFirstRegionChildReferences(PSlot13(@First));
     ResetSecondRegionChildReferences(PSlot13(@Second));
     F3 := $32;
@@ -1410,7 +1419,8 @@ begin
    Board22:=DATEN.AddRegionStatistics(Board22,SourceRegion^.Board22);
    Board1BA:=DATEN.AddRegionStatistics(Board1BA,SourceRegion^.Board1BA);
    Board286:=DATEN.AddRegionStatistics(Board286,SourceRegion^.Board286);
-   F356:=F356+SourceRegion^.F356;F354:=F354+SourceRegion^.F354;F352:=F352+SourceRegion^.F352;
+   F356:=F356+SourceRegion^.F356;Kind12AndFootprintCount:=Kind12AndFootprintCount+SourceRegion^.Kind12AndFootprintCount;
+    LandTileCount:=LandTileCount+SourceRegion^.LandTileCount;
    AppendFirstRegionChildReferences(First,SourceRegion^.First);
    AppendSecondRegionChildReferences(Second,SourceRegion^.Second);
    F3:=$32;F4:=$32;FF:=$32;
@@ -1418,7 +1428,7 @@ begin
   end;
   for HalfX:=0 to 125 do for MapY:=0 to 250 do
    if MAP.TileRegionIdHalfMap^[HalfX,MapY]=SourceId then MAP.TileRegionIdHalfMap^[HalfX,MapY]:=TargetId;
-  RemoveRegionAndCompactIds(SourceId);MergeRegions:=TargetRegion^.F0;
+  RemoveRegionAndCompactIds(SourceId);MergeRegions:=TargetRegion^.RegionId;
  end;
 end;
 
@@ -1442,7 +1452,7 @@ begin
       Node := Head^.Next;
       Head^.Next := Node^.Next;
       FreeMem(Node, $364);
-      Head^.F0 := RegionId;
+      Head^.RegionId := RegionId;
     end
     else
     begin
@@ -1454,7 +1464,7 @@ begin
       Head^.Next := Next;
       Head := Held;
       FreeMem(Node, $364);
-      Prev^.Next^.F0 := RegionId;
+      Prev^.Next^.RegionId := RegionId;
     end;
     for I := 0 to 125 do
       for J := 0 to 250 do
@@ -1479,7 +1489,7 @@ begin
     Head := Node;
     with Head^ do
     begin
-      F0 := I;
+      RegionId := I;
       F2 := 0;
       F1A := 0;
       F1E := 0;
@@ -1488,8 +1498,8 @@ begin
       DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@Board1BA));
       DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@Board286));
       F356 := 0;
-      F354 := 0;
-      F352 := 0;
+      Kind12AndFootprintCount := 0;
+      LandTileCount := 0;
       ResetFirstRegionChildReferences(PSlot13(@First));
       ResetSecondRegionChildReferences(PSlot13(@Second));
       F3 := $32;

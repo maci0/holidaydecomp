@@ -13,16 +13,16 @@ uses MPlayer, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, D
 
 
 
-procedure InitializeDummyCloseImage(var A0);
-procedure ReleaseDummyCloseImage(var A0);
-function ReadBoundedActorTileState(A0: Word; A1, A2: Integer): Word;
-function RandomRollBelowThreshold(A0: LongInt): Boolean;
-function ReadBoundedStructureTileKind(A0, A1: Integer): Integer;
-function ReadBoundedTerrainBaseKind(A0, A1: Integer): Integer;
-function ReadBoundedMaxCellHeight(A0, A1: Integer): Word;
-function ReadBoundedTerrainSlopeKind(A0, A1: Integer): Integer;
-function ReadBoundedTileVisualVariant(A0, A1: Integer): Integer;
-function ReadBoundedTileOwnerId(A0, A1: Integer): Integer;
+procedure InitializeDummyCloseImage(var FormStorage);
+procedure ReleaseDummyCloseImage(var FormStorage);
+function ReadBoundedActorTileState(LayerIndex: Word; TileY, TileX: Integer): Word;
+function RandomRollBelowThreshold(Threshold: LongInt): Boolean;
+function ReadBoundedStructureTileKind(TileX, TileY: Integer): Integer;
+function ReadBoundedTerrainBaseKind(TileX, TileY: Integer): Integer;
+function ReadBoundedMaxCellHeight(TileX, TileY: Integer): Word;
+function ReadBoundedTerrainSlopeKind(TileX, TileY: Integer): Integer;
+function ReadBoundedTileVisualVariant(TileX, TileY: Integer): Integer;
+function ReadBoundedTileOwnerId(TileX, TileY: Integer): Integer;
 type
   TDummyForm = class(TForm)
     Bild: TImage;
@@ -47,42 +47,42 @@ uses BACKGROU, ABRECHNE, DATEN, BAUMENU, SCHIRM, ENDE, AUKTION, SABOTAGE, GFX, I
 
 
 { ADDRESS: MAIN 0x00003c01 }
-procedure InitializeDummyCloseImage(var A0);
+procedure InitializeDummyCloseImage(var FormStorage);
 type
-  PC3 = ^TC3;
-  TC3 = packed record
+  PCloseImageSetupView = ^TCloseImageSetupView;
+  TCloseImageSetupView = packed record
     Pad: array[0..$17B] of Byte;   { 0x00 .. 0x17b }
-    P17C: Pointer;                   { 0x17c .. 0x17f }
-    F180: TBitmap;                  { 0x180 .. 0x183 }
+    Image: Pointer;                   { 0x17c .. 0x17f }
+    CloseBitmap: TBitmap;                  { 0x180 .. 0x183 }
   end;
 type PClosePath0 = ^string;
 begin
-  PC3(@A0)^.F180 := TBitmap.Create;
-  PC3(@A0)^.F180.LoadFromFile(MAP.BitmapDirectory + 'close.bmp');
-  with TImage(PC3(@A0)^.P17C) do begin
+  PCloseImageSetupView(@FormStorage)^.CloseBitmap := TBitmap.Create;
+  PCloseImageSetupView(@FormStorage)^.CloseBitmap.LoadFromFile(MAP.BitmapDirectory + 'close.bmp');
+  with TImage(PCloseImageSetupView(@FormStorage)^.Image) do begin
     Height := 16;
     Width := 16;
     Top := 0;
     Left := 0;
-    Canvas.Draw(0, 0, PC3(@A0)^.F180);
+    Canvas.Draw(0, 0, PCloseImageSetupView(@FormStorage)^.CloseBitmap);
   end;
-  TForm(@A0).Height := 0;
-  TForm(@A0).Width := 16;
-  TForm(@A0).Top := 0;
-  TForm(@A0).Left := 0;
-  TForm(@A0).Show;
+  TForm(@FormStorage).Height := 0;
+  TForm(@FormStorage).Width := 16;
+  TForm(@FormStorage).Top := 0;
+  TForm(@FormStorage).Left := 0;
+  TForm(@FormStorage).Show;
 end;
 { ADDRESS: MAIN 0x00003cec }
-procedure ReleaseDummyCloseImage(var A0);
+procedure ReleaseDummyCloseImage(var FormStorage);
 type
-  TFreeView0 = packed record
+  TCloseBitmapReleaseView = packed record
     Pad: array[0..$17F] of Byte;
-    F180: TObject;
+    CloseBitmap: TObject;
   end;
-  PFreeView0 = ^TFreeView0;
+  PCloseBitmapReleaseView = ^TCloseBitmapReleaseView;
 begin
-  PFreeView0(@A0)^.F180.Free;
-  TForm(@A0).Hide;
+  PCloseBitmapReleaseView(@FormStorage)^.CloseBitmap.Free;
+  TForm(@FormStorage).Hide;
 end;
 { ADDRESS: MAIN 0x00003d0c }
 procedure TDummyForm.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
@@ -94,62 +94,78 @@ begin
     BACKGROU.THintergrund(MAP.BackgroundFormPtr).FormKeyDown(Sender, Key, Shift);
 end;
 { ADDRESS: MAIN 0x00003d54 }
-function ReadBoundedActorTileState(A0: Word; A1, A2: Integer): Word;
+function ReadBoundedActorTileState(LayerIndex: Word; TileY, TileX: Integer): Word;
+const
+  MapEdgeIndex = 250;
 type
-  TGridPointers0 = array[0..0] of MAP.PGrid22;
-  PGridPointers0 = ^TGridPointers0;
+  TActorTileStateLayers = array[0..0] of MAP.PGrid22;
+  PActorTileStateLayers = ^TActorTileStateLayers;
 begin
-  if (A2 > 0) and (A2 < 250) and (A1 > 0) and (A1 < 250) then
-    ReadBoundedActorTileState := PGridPointers0(@MAP.PrimaryActorTileStateMap)^[A0]^[A2, A1]
+  if (TileX > 0) and (TileX < MapEdgeIndex) and (TileY > 0) and (TileY < MapEdgeIndex) then
+    ReadBoundedActorTileState := PActorTileStateLayers(@MAP.PrimaryActorTileStateMap)^[LayerIndex]^[TileX, TileY]
   else ReadBoundedActorTileState := 0;
 end;
 { ADDRESS: MAIN 0x00003d9e }
-function RandomRollBelowThreshold(A0: LongInt): Boolean;
+function RandomRollBelowThreshold(Threshold: LongInt): Boolean;
+const
+  RollRange = 65000;
 var
-  Reserved: array[0..7] of Byte;
+  UnusedStackBytes: array[0..7] of Byte;
 begin
-  RandomRollBelowThreshold := LongInt(Random(65000) + 1) < A0;
+  RandomRollBelowThreshold := LongInt(Random(RollRange) + 1) < Threshold;
 end;
 { ADDRESS: MAIN 0x00003dc9 }
-function ReadBoundedStructureTileKind(A0, A1: Integer): Integer;
+function ReadBoundedStructureTileKind(TileX, TileY: Integer): Integer;
+const
+  MapEdgeIndex = 250;
 begin
-  if (A0 > 0) and (A0 < 250) and (A1 > 0) and (A1 < 250) then
-    ReadBoundedStructureTileKind := StructureTileKindMap^[A0, A1]
+  if (TileX > 0) and (TileX < MapEdgeIndex) and (TileY > 0) and (TileY < MapEdgeIndex) then
+    ReadBoundedStructureTileKind := StructureTileKindMap^[TileX, TileY]
   else ReadBoundedStructureTileKind := 255;
 end;
 { ADDRESS: MAIN 0x00003e0d }
-function ReadBoundedTerrainBaseKind(A0, A1: Integer): Integer;
+function ReadBoundedTerrainBaseKind(TileX, TileY: Integer): Integer;
+const
+  MapEdgeIndex = 250;
 begin
-  if (A0 > 0) and (A0 < 250) and (A1 > 0) and (A1 < 250) then
-    ReadBoundedTerrainBaseKind := TerrainBaseKindMap^[A0, A1]
+  if (TileX > 0) and (TileX < MapEdgeIndex) and (TileY > 0) and (TileY < MapEdgeIndex) then
+    ReadBoundedTerrainBaseKind := TerrainBaseKindMap^[TileX, TileY]
   else ReadBoundedTerrainBaseKind := 2;
 end;
 { ADDRESS: MAIN 0x00003e51 }
-function ReadBoundedMaxCellHeight(A0, A1: Integer): Word;
+function ReadBoundedMaxCellHeight(TileX, TileY: Integer): Word;
+const
+  MapEdgeIndex = 250;
 begin
-  if (A0 > 0) and (A0 < 250) and (A1 > 0) and (A1 < 250) then
-    ReadBoundedMaxCellHeight := GFX.GetMaxCellHeight(A0, A1)
+  if (TileX > 0) and (TileX < MapEdgeIndex) and (TileY > 0) and (TileY < MapEdgeIndex) then
+    ReadBoundedMaxCellHeight := GFX.GetMaxCellHeight(TileX, TileY)
   else ReadBoundedMaxCellHeight := 0;
 end;
 { ADDRESS: MAIN 0x00003e8d }
-function ReadBoundedTerrainSlopeKind(A0, A1: Integer): Integer;
+function ReadBoundedTerrainSlopeKind(TileX, TileY: Integer): Integer;
+const
+  MapEdgeIndex = 250;
 begin
-  if (A0 > 0) and (A0 < 250) and (A1 > 0) and (A1 < 250) then
-    ReadBoundedTerrainSlopeKind := TerrainSlopeKindMap^[A0, A1]
+  if (TileX > 0) and (TileX < MapEdgeIndex) and (TileY > 0) and (TileY < MapEdgeIndex) then
+    ReadBoundedTerrainSlopeKind := TerrainSlopeKindMap^[TileX, TileY]
   else ReadBoundedTerrainSlopeKind := 16;
 end;
 { ADDRESS: MAIN 0x00003ed1 }
-function ReadBoundedTileVisualVariant(A0, A1: Integer): Integer;
+function ReadBoundedTileVisualVariant(TileX, TileY: Integer): Integer;
+const
+  MapEdgeIndex = 250;
 begin
-  if (A0 > 0) and (A0 < 250) and (A1 > 0) and (A1 < 250) then
-    ReadBoundedTileVisualVariant := TileVisualVariantMap^[A0, A1]
+  if (TileX > 0) and (TileX < MapEdgeIndex) and (TileY > 0) and (TileY < MapEdgeIndex) then
+    ReadBoundedTileVisualVariant := TileVisualVariantMap^[TileX, TileY]
   else ReadBoundedTileVisualVariant := 0;
 end;
 { ADDRESS: MAIN 0x00003f15 }
-function ReadBoundedTileOwnerId(A0, A1: Integer): Integer;
+function ReadBoundedTileOwnerId(TileX, TileY: Integer): Integer;
+const
+  MapEdgeIndex = 250;
 begin
-  if (A0 > 0) and (A0 < 250) and (A1 > 0) and (A1 < 250) then
-    ReadBoundedTileOwnerId := TileOwnerIdMap^[A0, A1]
+  if (TileX > 0) and (TileX < MapEdgeIndex) and (TileY > 0) and (TileY < MapEdgeIndex) then
+    ReadBoundedTileOwnerId := TileOwnerIdMap^[TileX, TileY]
   else ReadBoundedTileOwnerId := 0;
 end;
 end.

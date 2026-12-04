@@ -475,14 +475,14 @@ begin
   if ((Up=0) or (Up=ID)) and ((Down=0) or (Down=ID)) and
      ((Right=0) or (Right=ID)) and ((Left=0) or (Left=ID)) then
   begin
-   Parent:=SCHLUSS.FindRegionById(ID);Inc(Parent^.F352);MAP.TileRegionIdHalfMap^[R div 2,C]:=ID;
+   Parent:=SCHLUSS.FindRegionById(ID);Inc(Parent^.LandTileCount);MAP.TileRegionIdHalfMap^[R div 2,C]:=ID;
   end
   else
   begin
    MAP.TileRegionIdHalfMap^[R div 2,C]:=SCHLUSS.MergeRegions(Up,Down);
    MAP.TileRegionIdHalfMap^[R div 2,C]:=SCHLUSS.MergeRegions(GFX.GetRegionIdAtCell(R,C),GFX.GetRegionIdAtCell(R,C-1));
    MAP.TileRegionIdHalfMap^[R div 2,C]:=SCHLUSS.MergeRegions(GFX.GetRegionIdAtCell(R,C),GFX.GetRegionIdAtCell(R,C+1));
-   Inc(SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(R,C))^.F352);
+   Inc(SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(R,C))^.LandTileCount);
   end;
  end;
 end;
@@ -499,14 +499,14 @@ begin
  if ID<>0 then
  begin
   Parent:=SCHLUSS.FindRegionById(ID);
-  if (Up+Right+Down+Left=0) and (Parent^.F352<=1) then
+  if (Up+Right+Down+Left=0) and (Parent^.LandTileCount<=1) then
   begin
    SCHLUSS.RemoveRegionAndCompactIds(ID);
    MAP.TileRegionIdHalfMap^[Y div 2,X]:=0;
   end
   else
   begin
-   Dec(Parent^.F352);
+   Dec(Parent^.LandTileCount);
    if Integer(Y) mod 2=0 then
    begin
     if (Y<250) and (MAP.TerrainHeightMap^[Y+1,X]=0) then MAP.TileRegionIdHalfMap^[Y div 2,X]:=0;
@@ -964,7 +964,7 @@ begin
     begin
       if MAP.StructureTileKindMap^[R, C] = $0C then
       begin
-        Dec(Parent^.F354);
+        Dec(Parent^.Kind12AndFootprintCount);
         GFX.ApplyTileCoarseMapEffect(R, C, $0C, 1);
       end;
       MAP.StructureTileKindMap^[R, C] := $1F;

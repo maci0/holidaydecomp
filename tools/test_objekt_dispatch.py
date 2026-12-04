@@ -37,8 +37,8 @@ class ObjektDispatchTest(unittest.TestCase):
                              if line.startswith(prefix + " " + animation_symbols["MAIN", 0x110000 + offset]["symbol"] + "("))
                         for prefix, offset in (("function", 0x000C), ("procedure", 0x2DF2),
                                                ("procedure", 0x6CBA), ("procedure", 0x6EE7), ("procedure", 0x75DE))]
-        far_headers += ["function ReadBoundedTerrainBaseKind(A0,A1:Integer):Integer;", "function ReadBoundedTerrainSlopeKind(A0,A1:Integer):Integer;",
-                        "function ReadBoundedActorTileState(A0,A1,A2:Word):Word;"]
+        far_headers += ["function ReadBoundedTerrainBaseKind(TileX,TileY:Integer):Integer;", "function ReadBoundedTerrainSlopeKind(TileX,TileY:Integer):Integer;",
+                        "function ReadBoundedActorTileState(LayerIndex,TileY,TileX:Word):Word;"]
         far_bodies = [header + ("begin Result:=0;end;" if header.startswith("function") else "begin end;")
                       for header in far_headers]
         (work / "BMATCHU.PAS").write_text(

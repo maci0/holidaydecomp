@@ -4,20 +4,20 @@ interface
 procedure LoadEconomyLabelsAndPlayerNames;
 procedure InitializeEconomyAndWindowTable;
 procedure FreeEconomyModelBuffers;
-procedure WriteEconomyAndWindowStates(var A0:file);
-procedure ReadEconomyAndWindowStates(var A0:file);
+procedure WriteEconomyAndWindowStates(var StateFile:file);
+procedure ReadEconomyAndWindowStates(var StateFile:file);
 procedure ResetSessionFlags;
-procedure ActivateModeButton(A0: ShortInt);
-procedure DeactivateModeButton(A0: ShortInt);
+procedure ActivateModeButton(ButtonIndex: ShortInt);
+procedure DeactivateModeButton(ButtonIndex: ShortInt);
 procedure RefreshModeButtonBar;
 procedure RedrawModeButtons;
 procedure RestoreBuildOrDefaultMode;
-procedure DeactivateModeAndSelectDefault(A0: Byte);
+procedure DeactivateModeAndSelectDefault(PreviousButtonIndex: Byte);
 procedure HandleModeButtonClick;
 procedure ToggleSelectedModeButton;
 procedure ResetModeButtonStates;
-procedure WriteModeButtonStates(var A0: file);
-procedure ReadModeButtonStates(var A0: file);
+procedure WriteModeButtonStates(var StateFile: file);
+procedure ReadModeButtonStates(var StateFile: file);
 procedure WriteStateHook(var StateFile: file);
 procedure ReadStateHook(var StateFile: file);
 
@@ -275,74 +275,74 @@ begin
 end;
 {$F+}
 
-procedure WriteEconomyAndWindowStates(var A0:file);
+procedure WriteEconomyAndWindowStates(var StateFile:file);
 type PPointer2=^Pointer;
 begin
  {$I-}
- BlockWrite(A0,D133C,1);
- BlockWrite(A0,DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex],1);
- BlockWrite(A0,DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex],1);
- BlockWrite(A0,D1334,8);
- BlockWrite(A0,MAP.G64BF,1);
- BlockWrite(A0,MAP.G64C0,1);
- BlockWrite(A0,MAP.Pad64C2[$0],4);
- BlockWrite(A0,MAP.Pad64C2[$4],4);
- BlockWrite(A0,MAP.Pad64C2[$8],4);
- BlockWrite(A0,MAP.Pad64C2[$C],4);
- BlockWrite(A0,MAP.Pad64C2[$10],4);
- BlockWrite(A0,MAP.Pad64C2[$14],4);
- BlockWrite(A0,MAP.L64DA,4);
- BlockWrite(A0,MAP.L64DE,4);
- BlockWrite(A0,MAP.L64E2,4);
- BlockWrite(A0,MAP.L64E6,4);
- BlockWrite(A0,MAP.Pad64EA[0],4);
- BlockWrite(A0,MAP.L64F2,4);
- BlockWrite(A0,MAP.Pad64F6[0],4);
- BlockWrite(A0,MAP.Pad64F6[4],4);
- BlockWrite(A0,MAP.Pad64F6[8],4);
- BlockWrite(A0,PPointer2(@MAP.Pad64F6[$C])^^,200);
- BlockWrite(A0,MAP.Pad64F6[$10],1);
- BlockWrite(A0,MAP.Pad64F6[$12],6);
- BlockWrite(A0,MAP.Pad64F6[$18],3);
- BlockWrite(A0,PPointer2(@MAP.AICategoryCosts.Table)^^,364);
- BlockWrite(A0,MAP.Pad645A,17);
+ BlockWrite(StateFile,D133C,1);
+ BlockWrite(StateFile,DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex],1);
+ BlockWrite(StateFile,DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex],1);
+ BlockWrite(StateFile,D1334,8);
+ BlockWrite(StateFile,MAP.G64BF,1);
+ BlockWrite(StateFile,MAP.G64C0,1);
+ BlockWrite(StateFile,MAP.Pad64C2[$0],4);
+ BlockWrite(StateFile,MAP.Pad64C2[$4],4);
+ BlockWrite(StateFile,MAP.Pad64C2[$8],4);
+ BlockWrite(StateFile,MAP.Pad64C2[$C],4);
+ BlockWrite(StateFile,MAP.Pad64C2[$10],4);
+ BlockWrite(StateFile,MAP.Pad64C2[$14],4);
+ BlockWrite(StateFile,MAP.L64DA,4);
+ BlockWrite(StateFile,MAP.L64DE,4);
+ BlockWrite(StateFile,MAP.L64E2,4);
+ BlockWrite(StateFile,MAP.L64E6,4);
+ BlockWrite(StateFile,MAP.Pad64EA[0],4);
+ BlockWrite(StateFile,MAP.L64F2,4);
+ BlockWrite(StateFile,MAP.Pad64F6[0],4);
+ BlockWrite(StateFile,MAP.Pad64F6[4],4);
+ BlockWrite(StateFile,MAP.Pad64F6[8],4);
+ BlockWrite(StateFile,PPointer2(@MAP.Pad64F6[$C])^^,200);
+ BlockWrite(StateFile,MAP.Pad64F6[$10],1);
+ BlockWrite(StateFile,MAP.Pad64F6[$12],6);
+ BlockWrite(StateFile,MAP.Pad64F6[$18],3);
+ BlockWrite(StateFile,PPointer2(@MAP.AICategoryCosts.Table)^^,364);
+ BlockWrite(StateFile,MAP.Pad645A,17);
  {$I+}
- WriteWindowStates(A0);
+ WriteWindowStates(StateFile);
 end;
 
-procedure ReadEconomyAndWindowStates(var A0:file);
+procedure ReadEconomyAndWindowStates(var StateFile:file);
 type PPointer2=^Pointer;
 begin
  {$I-}
- BlockRead(A0,D133C,1);
- BlockRead(A0,DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex],1);
- BlockRead(A0,DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex],1);
- BlockRead(A0,D1334,8);
- BlockRead(A0,MAP.G64BF,1);
- BlockRead(A0,MAP.G64C0,1);
- BlockRead(A0,MAP.Pad64C2[$0],4);
- BlockRead(A0,MAP.Pad64C2[$4],4);
- BlockRead(A0,MAP.Pad64C2[$8],4);
- BlockRead(A0,MAP.Pad64C2[$C],4);
- BlockRead(A0,MAP.Pad64C2[$10],4);
- BlockRead(A0,MAP.Pad64C2[$14],4);
- BlockRead(A0,MAP.L64DA,4);
- BlockRead(A0,MAP.L64DE,4);
- BlockRead(A0,MAP.L64E2,4);
- BlockRead(A0,MAP.L64E6,4);
- BlockRead(A0,MAP.Pad64EA[0],4);
- BlockRead(A0,MAP.L64F2,4);
- BlockRead(A0,MAP.Pad64F6[0],4);
- BlockRead(A0,MAP.Pad64F6[4],4);
- BlockRead(A0,MAP.Pad64F6[8],4);
- BlockRead(A0,PPointer2(@MAP.Pad64F6[$C])^^,200);
- BlockRead(A0,MAP.Pad64F6[$10],1);
- BlockRead(A0,MAP.Pad64F6[$12],6);
- BlockRead(A0,MAP.Pad64F6[$18],3);
- BlockRead(A0,PPointer2(@MAP.AICategoryCosts.Table)^^,364);
- BlockRead(A0,MAP.Pad645A,17);
+ BlockRead(StateFile,D133C,1);
+ BlockRead(StateFile,DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex],1);
+ BlockRead(StateFile,DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex],1);
+ BlockRead(StateFile,D1334,8);
+ BlockRead(StateFile,MAP.G64BF,1);
+ BlockRead(StateFile,MAP.G64C0,1);
+ BlockRead(StateFile,MAP.Pad64C2[$0],4);
+ BlockRead(StateFile,MAP.Pad64C2[$4],4);
+ BlockRead(StateFile,MAP.Pad64C2[$8],4);
+ BlockRead(StateFile,MAP.Pad64C2[$C],4);
+ BlockRead(StateFile,MAP.Pad64C2[$10],4);
+ BlockRead(StateFile,MAP.Pad64C2[$14],4);
+ BlockRead(StateFile,MAP.L64DA,4);
+ BlockRead(StateFile,MAP.L64DE,4);
+ BlockRead(StateFile,MAP.L64E2,4);
+ BlockRead(StateFile,MAP.L64E6,4);
+ BlockRead(StateFile,MAP.Pad64EA[0],4);
+ BlockRead(StateFile,MAP.L64F2,4);
+ BlockRead(StateFile,MAP.Pad64F6[0],4);
+ BlockRead(StateFile,MAP.Pad64F6[4],4);
+ BlockRead(StateFile,MAP.Pad64F6[8],4);
+ BlockRead(StateFile,PPointer2(@MAP.Pad64F6[$C])^^,200);
+ BlockRead(StateFile,MAP.Pad64F6[$10],1);
+ BlockRead(StateFile,MAP.Pad64F6[$12],6);
+ BlockRead(StateFile,MAP.Pad64F6[$18],3);
+ BlockRead(StateFile,PPointer2(@MAP.AICategoryCosts.Table)^^,364);
+ BlockRead(StateFile,MAP.Pad645A,17);
  {$I+}
- RestoreWindowStates(A0);
+ RestoreWindowStates(StateFile);
 end;
 
 procedure ResetSessionFlags;
@@ -354,13 +354,13 @@ end;
 
 procedure ActivateModeButton;
 begin
-  MAP.Pad651A[A0] := 1;
+  MAP.Pad651A[ButtonIndex] := 1;
   RefreshModeButtonBar;
 end;
 
 procedure DeactivateModeButton;
 begin
-  MAP.Pad651A[A0] := 0;
+  MAP.Pad651A[ButtonIndex] := 0;
   RefreshModeButtonBar;
 end;
 
@@ -387,12 +387,12 @@ end;
 
 procedure RestoreBuildOrDefaultMode;
 type
- TState=packed record Pad:array[0..$1FD]of Byte;B1FE:Byte;end;
- PState=^TState;
+ TBuildMenuStatusByteView=packed record Pad:array[0..$1FD]of Byte;B1FE:Byte;end;
+ PBuildMenuStatusByteView=^TBuildMenuStatusByteView;
 begin
  if Byte(MAP.ActiveMapToolMode) in [9..15,17..20] then
  begin
-   if PState(MAP.BuildMenuFormPtr)^.B1FE<>0 then
+   if PBuildMenuStatusByteView(MAP.BuildMenuFormPtr)^.B1FE<>0 then
    begin
     MAP.ActiveMapToolMode:=22;
     ActivateModeButton(22);
@@ -415,17 +415,17 @@ end;
 procedure DeactivateModeAndSelectDefault;
 begin
   MAP.ActiveMapToolMode := $16;
-  DeactivateModeButton(ShortInt(A0));
+  DeactivateModeButton(ShortInt(PreviousButtonIndex));
   ActivateModeButton($16);
 end;
 
 {$F-}
-procedure DeactivateMappedModeButton(A0: Word);
+procedure DeactivateMappedModeButton(ModeIndex: Word);
 type
  PPointer2=^Pointer;
 begin
-  DeactivateModeButton(ModeDeactivationButtonIndices[A0]);
-  if ModeDeactivationButtonIndices[A0] = $15 then
+  DeactivateModeButton(ModeDeactivationButtonIndices[ModeIndex]);
+  if ModeDeactivationButtonIndices[ModeIndex] = $15 then
     TForm(PPointer2(@MAP.Pad65C0)^).Hide;
   if TControl(MAP.BuildMenuFormPtr).Visible then
     BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).CollapseBuildMenu;
@@ -568,17 +568,17 @@ begin
   MAP.Pad651A[$16] := 1;
 end;
 
-procedure WriteModeButtonStates(var A0: file);
+procedure WriteModeButtonStates(var StateFile: file);
 begin
   {$I-}
-  BlockWrite(A0, MAP.Pad651A, $18);
+  BlockWrite(StateFile, MAP.Pad651A, $18);
   {$I+}
 end;
 
-procedure ReadModeButtonStates(var A0: file);
+procedure ReadModeButtonStates(var StateFile: file);
 begin
   {$I-}
-  BlockRead(A0, MAP.Pad651A, $18);
+  BlockRead(StateFile, MAP.Pad651A, $18);
   {$I+}
 end;
 

@@ -30,9 +30,9 @@ type
 { The module word and accounting prefix retain their target-specific storage views. }
 {$IFDEF ENGLISH}
 var ModuleState:TModuleState absolute MAP.ModuleHandleWord;
-    SavedErrorMode:Word absolute MAP.MapShift22;
+    SavedErrorMode:Word absolute MAP.ProgramAndAccountingStorage;
 {$ELSE}
-var ModuleState:TModuleState absolute MAP.MapShift22;
+var ModuleState:TModuleState absolute MAP.ProgramAndAccountingStorage;
 {$ENDIF}
 
 begin

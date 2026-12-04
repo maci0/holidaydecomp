@@ -84,23 +84,23 @@ procedure InitializeEconomyAndWindowTable;
 procedure FreeEconomyModelBuffers;
 {$ENDIF}
 {$IFNDEF ENGLISH}
-procedure WriteEconomyAndWindowStates(var A0:file);
+procedure WriteEconomyAndWindowStates(var StateFile:file);
 {$ENDIF}
 {$IFNDEF ENGLISH}
-procedure ReadEconomyAndWindowStates(var A0:file);
+procedure ReadEconomyAndWindowStates(var StateFile:file);
 {$ENDIF}
 {$IFNDEF ENGLISH}
 procedure ResetSessionFlags;
 {$ENDIF}
-function ComputePlayerRatingScore(A0: Word): LongInt;
+function ComputePlayerRatingScore(ReservedInput: Word): LongInt;
 procedure SetTileKind12(X, Y: Word);
-procedure SetTileKind36(A0, A1: Word; A2: Byte);
+procedure SetTileKind36(X, Y: Word; UnusedOwner: Byte);
 procedure ClearMiddleTileAtPosition(Position: LongInt);
 procedure UpdateRandomType12Tiles;
 procedure PurchaseItem(Item: Pointer; Actor: Byte);
-procedure PayForConstructionSpeedup(A0: Pointer; A1: Byte);
+procedure PayForConstructionSpeedup(ConstructionItem: Pointer; Actor: Byte);
 function StepPriceUp(N: LongInt;Kind: Byte): LongInt;
-function StepPriceDown(A0: LongInt): LongInt;
+function StepPriceDown(Price: LongInt): LongInt;
 function StepFeeUp(N: LongInt): LongInt;
 function StepFeeDown(N: LongInt): LongInt;
 function FindClearRegionTileDistance(MaxRadius, Top, Left, Bottom, Right: SmallInt; FoundRow, FoundColumn: PWord2): Word;
@@ -113,15 +113,15 @@ procedure ReturnToStartMenu;
 procedure RestoreMainMapScrollbarBackgrounds;
 procedure RefreshGameWindowState;
 procedure ApplyAudioAndRefreshWindows;
-procedure SaveAndDisableOtherWindows(A0: Word);
+procedure SaveAndDisableOtherWindows(KeepEnabledIndex: Word);
 procedure RestoreWindowEnabledStates;
 procedure EnableGameWindowsIfUnblocked;
 procedure RestoreAndFocusGameWindows;
 {$IFNDEF ENGLISH}
-procedure ActivateModeButton(A0: ShortInt);
+procedure ActivateModeButton(ButtonIndex: ShortInt);
 {$ENDIF}
 {$IFNDEF ENGLISH}
-procedure DeactivateModeButton(A0: ShortInt);
+procedure DeactivateModeButton(ButtonIndex: ShortInt);
 {$ENDIF}
 {$IFNDEF ENGLISH}
 procedure RefreshModeButtonBar;
@@ -133,7 +133,7 @@ procedure RedrawModeButtons;
 procedure RestoreBuildOrDefaultMode;
 {$ENDIF}
 {$IFNDEF ENGLISH}
-procedure DeactivateModeAndSelectDefault(A0: Byte);
+procedure DeactivateModeAndSelectDefault(PreviousButtonIndex: Byte);
 {$ENDIF}
 {$IFNDEF ENGLISH}
 procedure HandleModeButtonClick;
@@ -145,19 +145,19 @@ procedure ToggleSelectedModeButton;
 procedure ResetModeButtonStates;
 {$ENDIF}
 {$IFNDEF ENGLISH}
-procedure WriteModeButtonStates(var A0: file);
+procedure WriteModeButtonStates(var StateFile: file);
 {$ENDIF}
 {$IFNDEF ENGLISH}
-procedure ReadModeButtonStates(var A0: file);
+procedure ReadModeButtonStates(var StateFile: file);
 {$ENDIF}
 {$IFNDEF ENGLISH}
-procedure ArmTimedEvent(A0: Word; A1, A2, A3, A4: LongInt; A5, A6: Word);
+procedure ArmTimedEvent(EventIndex: Word; FirstNamePair, Unused2, EventData, Unused4: LongInt; PositionY, PositionX: Word);
 {$ENDIF}
 {$IFNDEF ENGLISH}
 procedure AdvanceTimedEvents;
 {$ENDIF}
 {$IFNDEF ENGLISH}
-procedure LoadTimedEventsFromFile(A0: string);
+procedure LoadTimedEventsFromFile(FilePath: string);
 {$ENDIF}
 {$IFNDEF ENGLISH}
 procedure AllocateAndLoadTimedEvents;
@@ -166,10 +166,10 @@ procedure AllocateAndLoadTimedEvents;
 procedure FreeTimedEventsTable;
 {$ENDIF}
 {$IFNDEF ENGLISH}
-procedure ReadTimedEventsState(var A0: file);
+procedure ReadTimedEventsState(var StateFile: file);
 {$ENDIF}
 {$IFNDEF ENGLISH}
-procedure WriteTimedEventsState(var A0: file);
+procedure WriteTimedEventsState(var StateFile: file);
 {$ENDIF}
 
 
@@ -438,75 +438,75 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x00020b02 }
-procedure WriteEconomyAndWindowStates(var A0:file);
+procedure WriteEconomyAndWindowStates(var StateFile:file);
 type PPointer2=^Pointer;
 begin
  {$I-}
- BlockWrite(A0,D133C,1);
- BlockWrite(A0,DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex],1);
- BlockWrite(A0,DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex],1);
- BlockWrite(A0,D1334,8);
- BlockWrite(A0,MAP.G64BF,1);
- BlockWrite(A0,MAP.G64C0,1);
- BlockWrite(A0,MAP.Pad64C2[$0],4);
- BlockWrite(A0,MAP.Pad64C2[$4],4);
- BlockWrite(A0,MAP.Pad64C2[$8],4);
- BlockWrite(A0,MAP.Pad64C2[$C],4);
- BlockWrite(A0,MAP.Pad64C2[$10],4);
- BlockWrite(A0,MAP.Pad64C2[$14],4);
- BlockWrite(A0,MAP.L64DA,4);
- BlockWrite(A0,MAP.L64DE,4);
- BlockWrite(A0,MAP.L64E2,4);
- BlockWrite(A0,MAP.L64E6,4);
- BlockWrite(A0,MAP.Pad64EA[0],4);
- BlockWrite(A0,MAP.L64F2,4);
- BlockWrite(A0,MAP.Pad64F6[0],4);
- BlockWrite(A0,MAP.Pad64F6[4],4);
- BlockWrite(A0,MAP.Pad64F6[8],4);
- BlockWrite(A0,PPointer2(@MAP.Pad64F6[$C])^^,200);
- BlockWrite(A0,MAP.Pad64F6[$10],1);
- BlockWrite(A0,MAP.Pad64F6[$12],6);
- BlockWrite(A0,MAP.Pad64F6[$18],3);
- BlockWrite(A0,PPointer2(@MAP.AICategoryCosts.Table)^^,364);
- BlockWrite(A0,MAP.Pad645A,17);
+ BlockWrite(StateFile,D133C,1);
+ BlockWrite(StateFile,DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex],1);
+ BlockWrite(StateFile,DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex],1);
+ BlockWrite(StateFile,D1334,8);
+ BlockWrite(StateFile,MAP.G64BF,1);
+ BlockWrite(StateFile,MAP.G64C0,1);
+ BlockWrite(StateFile,MAP.Pad64C2[$0],4);
+ BlockWrite(StateFile,MAP.Pad64C2[$4],4);
+ BlockWrite(StateFile,MAP.Pad64C2[$8],4);
+ BlockWrite(StateFile,MAP.Pad64C2[$C],4);
+ BlockWrite(StateFile,MAP.Pad64C2[$10],4);
+ BlockWrite(StateFile,MAP.Pad64C2[$14],4);
+ BlockWrite(StateFile,MAP.L64DA,4);
+ BlockWrite(StateFile,MAP.L64DE,4);
+ BlockWrite(StateFile,MAP.L64E2,4);
+ BlockWrite(StateFile,MAP.L64E6,4);
+ BlockWrite(StateFile,MAP.Pad64EA[0],4);
+ BlockWrite(StateFile,MAP.L64F2,4);
+ BlockWrite(StateFile,MAP.Pad64F6[0],4);
+ BlockWrite(StateFile,MAP.Pad64F6[4],4);
+ BlockWrite(StateFile,MAP.Pad64F6[8],4);
+ BlockWrite(StateFile,PPointer2(@MAP.Pad64F6[$C])^^,200);
+ BlockWrite(StateFile,MAP.Pad64F6[$10],1);
+ BlockWrite(StateFile,MAP.Pad64F6[$12],6);
+ BlockWrite(StateFile,MAP.Pad64F6[$18],3);
+ BlockWrite(StateFile,PPointer2(@MAP.AICategoryCosts.Table)^^,364);
+ BlockWrite(StateFile,MAP.Pad645A,17);
  {$I+}
- WriteWindowStates(A0);
+ WriteWindowStates(StateFile);
 end;
 
 { ADDRESS: MAIN 0x00020d4c }
-procedure ReadEconomyAndWindowStates(var A0:file);
+procedure ReadEconomyAndWindowStates(var StateFile:file);
 type PPointer2=^Pointer;
 begin
  {$I-}
- BlockRead(A0,D133C,1);
- BlockRead(A0,DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex],1);
- BlockRead(A0,DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex],1);
- BlockRead(A0,D1334,8);
- BlockRead(A0,MAP.G64BF,1);
- BlockRead(A0,MAP.G64C0,1);
- BlockRead(A0,MAP.Pad64C2[$0],4);
- BlockRead(A0,MAP.Pad64C2[$4],4);
- BlockRead(A0,MAP.Pad64C2[$8],4);
- BlockRead(A0,MAP.Pad64C2[$C],4);
- BlockRead(A0,MAP.Pad64C2[$10],4);
- BlockRead(A0,MAP.Pad64C2[$14],4);
- BlockRead(A0,MAP.L64DA,4);
- BlockRead(A0,MAP.L64DE,4);
- BlockRead(A0,MAP.L64E2,4);
- BlockRead(A0,MAP.L64E6,4);
- BlockRead(A0,MAP.Pad64EA[0],4);
- BlockRead(A0,MAP.L64F2,4);
- BlockRead(A0,MAP.Pad64F6[0],4);
- BlockRead(A0,MAP.Pad64F6[4],4);
- BlockRead(A0,MAP.Pad64F6[8],4);
- BlockRead(A0,PPointer2(@MAP.Pad64F6[$C])^^,200);
- BlockRead(A0,MAP.Pad64F6[$10],1);
- BlockRead(A0,MAP.Pad64F6[$12],6);
- BlockRead(A0,MAP.Pad64F6[$18],3);
- BlockRead(A0,PPointer2(@MAP.AICategoryCosts.Table)^^,364);
- BlockRead(A0,MAP.Pad645A,17);
+ BlockRead(StateFile,D133C,1);
+ BlockRead(StateFile,DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex],1);
+ BlockRead(StateFile,DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex],1);
+ BlockRead(StateFile,D1334,8);
+ BlockRead(StateFile,MAP.G64BF,1);
+ BlockRead(StateFile,MAP.G64C0,1);
+ BlockRead(StateFile,MAP.Pad64C2[$0],4);
+ BlockRead(StateFile,MAP.Pad64C2[$4],4);
+ BlockRead(StateFile,MAP.Pad64C2[$8],4);
+ BlockRead(StateFile,MAP.Pad64C2[$C],4);
+ BlockRead(StateFile,MAP.Pad64C2[$10],4);
+ BlockRead(StateFile,MAP.Pad64C2[$14],4);
+ BlockRead(StateFile,MAP.L64DA,4);
+ BlockRead(StateFile,MAP.L64DE,4);
+ BlockRead(StateFile,MAP.L64E2,4);
+ BlockRead(StateFile,MAP.L64E6,4);
+ BlockRead(StateFile,MAP.Pad64EA[0],4);
+ BlockRead(StateFile,MAP.L64F2,4);
+ BlockRead(StateFile,MAP.Pad64F6[0],4);
+ BlockRead(StateFile,MAP.Pad64F6[4],4);
+ BlockRead(StateFile,MAP.Pad64F6[8],4);
+ BlockRead(StateFile,PPointer2(@MAP.Pad64F6[$C])^^,200);
+ BlockRead(StateFile,MAP.Pad64F6[$10],1);
+ BlockRead(StateFile,MAP.Pad64F6[$12],6);
+ BlockRead(StateFile,MAP.Pad64F6[$18],3);
+ BlockRead(StateFile,PPointer2(@MAP.AICategoryCosts.Table)^^,364);
+ BlockRead(StateFile,MAP.Pad645A,17);
  {$I+}
- RestoreWindowStates(A0);
+ RestoreWindowStates(StateFile);
 end;
 
 { ADDRESS: MAIN 0x00020f96 }
@@ -519,26 +519,26 @@ end;
 
 {$ENDIF}
 { ADDRESS: MAIN 0x00020faa }
-function ComputePlayerRatingScore(A0: Word): LongInt;
+function ComputePlayerRatingScore(ReservedInput: Word): LongInt;
 type
  TMoney2=GELDMENU.TFinanceWindowStateView;
  PMoney2=^TMoney2;
- TState2=packed record Pad:array[0..$2F]of Byte;Value:Byte;end;
- PState2=^TState2;
-var R:LongInt;
+ TRatingStatusView=packed record Pad:array[0..$2F]of Byte;Value:Byte;end;
+ PRatingStatusView=^TRatingStatusView;
+var Score:LongInt;
 begin
- R:=GFX.MinInt32(100,GFX.MaxInt32(0,
-   (GFX.MinInt32(100,GFX.MaxInt32(0,LongInt(PState2(MAP.ActorStatusPtr)^.Value)))+
+ Score:=GFX.MinInt32(100,GFX.MaxInt32(0,
+   (GFX.MinInt32(100,GFX.MaxInt32(0,LongInt(PRatingStatusView(MAP.ActorStatusPtr)^.Value)))+
     GFX.MinInt32(100,GFX.MaxInt32(0,
       GELDMENU.SumRecentFinanceHistory(1,PMoney2(MAP.FinanceMenuFormPtr)^) div 1800))+
     GFX.MinInt32(100,GFX.MaxInt32(0,ABRECHNE.ComputeActorNetWorth(1) div 90000)))div 3));
  if D133C<>0 then
-  R:=GFX.MaxInt32(R div 2,GFX.MaxInt32(0,R-10));
+  Score:=GFX.MaxInt32(Score div 2,GFX.MaxInt32(0,Score-10));
  case EconomyDifficulty of
-  0:R:=GFX.MaxInt32(R div 2,GFX.MaxInt32(0,R-20));
-  1:R:=GFX.MaxInt32(R div 2,GFX.MaxInt32(0,R-10));
+  0:Score:=GFX.MaxInt32(Score div 2,GFX.MaxInt32(0,Score-20));
+  1:Score:=GFX.MaxInt32(Score div 2,GFX.MaxInt32(0,Score-10));
  end;
- ComputePlayerRatingScore:=R;
+ ComputePlayerRatingScore:=Score;
 end;
 
 { ADDRESS: MAIN 0x00021129 }
@@ -563,16 +563,16 @@ end;
 { ADDRESS: MAIN 0x000211cd }
 procedure SetTileKind36;
 type
-  TUpper2 = packed record
+  TKind36VariantsView = packed record
     Pad: array[0..$23F] of Byte;
-    W240: Word;
+    VariantCount: Word;
   end;
-  PUpper2 = ^TUpper2;
+  PKind36VariantsView = ^TKind36VariantsView;
 begin
-  MAP.StructureTileKindMap^[A1, A0] := $24;
-  MAP.TileVisualVariantMap^[A1, A0] := Random(PUpper2(MAP.Sel10Board)^.W240);
-  DARSTELL.RedrawMapRect(A1, A0, 1, 1);
-  UEMAP2.RefreshOverviewChangedArea(A1, A0, 1, 1, @MAP.OverviewMapFormPtr^);
+  MAP.StructureTileKindMap^[Y, X] := $24;
+  MAP.TileVisualVariantMap^[Y, X] := Random(PKind36VariantsView(MAP.Sel10Board)^.VariantCount);
+  DARSTELL.RedrawMapRect(Y, X, 1, 1);
+  UEMAP2.RefreshOverviewChangedArea(Y, X, 1, 1, @MAP.OverviewMapFormPtr^);
 end;
 
 { ADDRESS: MAIN 0x0002122f }
@@ -987,28 +987,29 @@ end;
 { ADDRESS: MAIN 0x000219f1 }
 procedure PayForConstructionSpeedup;
 type
- TItem=packed record B0:Byte;Position:LongInt;Speed:SmallInt;Kind:Byte;end;
- PItem=^TItem;
+ TConstructionItemView=packed record B0:Byte;Position:LongInt;Speed:SmallInt;Kind:Byte;end;
+ PConstructionItemView=^TConstructionItemView;
  TTemplate=packed record Base:SmallInt;Pad:array[0..17]of Byte;end;
  TTemplates=array[0..0]of TTemplate;
  PTemplates=^TTemplates;
+const SpeedupPrice = 5000;
 begin
- if SEG15.GetActorBalance(A1)>=5000 then
+ if SEG15.GetActorBalance(Actor)>=SpeedupPrice then
  begin
-  with PItem(A0)^ do
+  with PConstructionItemView(ConstructionItem)^ do
   begin
   Speed:=GFX.MinInt32(LongInt(Speed),GFX.MaxInt32(LongInt(Speed-10),
     GFX.ClampNonNegative(LongInt((Speed-PTemplates(MAP.BuildingAttributesPtr)^[Kind].Base div 4)div 2))+
     LongInt(PTemplates(MAP.BuildingAttributesPtr)^[Kind].Base div 4)));
-  SEG15.AdjustActorBalance(-5000,A1);
-  if A1=1 then
+  SEG15.AdjustActorBalance(-SpeedupPrice,Actor);
+  if Actor=1 then
   begin
-   GELDMENU.AddFinanceAccountValue($6A,-5000,@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
-   ANIM.SpawnFloatingValueIndicator(Position,5000);
+   GELDMENU.AddFinanceAccountValue($6A,-SpeedupPrice,@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
+   ANIM.SpawnFloatingValueIndicator(Position,SpeedupPrice);
   end;
   end;
  end
- else if A1=1 then GFX.ShowStatusMessage($E);
+ else if Actor=1 then GFX.ShowStatusMessage($E);
 end;
 
 { ADDRESS: MAIN 0x00021ae2 }
@@ -1037,20 +1038,20 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00021c86 }
-function StepPriceDown(A0: LongInt): LongInt;
+function StepPriceDown(Price: LongInt): LongInt;
 begin
-  if A0 > 163840 then
-    StepPriceDown := A0 - 40960
-  else if A0 > 40960 then
-    StepPriceDown := A0 - 10240
-  else if A0 > 10240 then
-    StepPriceDown := A0 - 2560
-  else if A0 > 2560 then
-    StepPriceDown := A0 - 640
-  else if A0 > 640 then
-    StepPriceDown := A0 - 160
+  if Price > 163840 then
+    StepPriceDown := Price - 40960
+  else if Price > 40960 then
+    StepPriceDown := Price - 10240
+  else if Price > 10240 then
+    StepPriceDown := Price - 2560
+  else if Price > 2560 then
+    StepPriceDown := Price - 640
+  else if Price > 640 then
+    StepPriceDown := Price - 160
   else
-    StepPriceDown := MaxInt32(0, A0 - 40);
+    StepPriceDown := MaxInt32(0, Price - 40);
 end;
 
 { ADDRESS: MAIN 0x00021d62 }
@@ -1327,8 +1328,8 @@ procedure SetMapOrientation;
 type
  TMapState2=SCHIRM.TMainWindowStateView;
  PMapState2=^TMapState2;
- TState2=packed record Pad:array[0..$1FD]of Byte;B1FE:Byte;end;
- PState2=^TState2;
+ TBuildMenuStatusByteView=packed record Pad:array[0..$1FD]of Byte;B1FE:Byte;end;
+ PBuildMenuStatusByteView=^TBuildMenuStatusByteView;
  TImage2=packed record Pad:array[0..$18B]of Byte;Image:TControl;end;
  PImage2=^TImage2;
 begin
@@ -1342,7 +1343,7 @@ begin
   ANIM.RenderAnimationFrame;
   UEMAP2.DrawOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
   PImage2(MAP.OverviewMapFormPtr)^.Image.Refresh;
-  if PState2(MAP.BuildMenuFormPtr)^.B1FE <> 0 then
+  if PBuildMenuStatusByteView(MAP.BuildMenuFormPtr)^.B1FE <> 0 then
     BAUMENU.RefreshSelectedBuildingPreview(MAP.BuildMenuFormPtr^);
 end;
 
@@ -1534,14 +1535,14 @@ type
   TControlTable2 = array[0..16] of TControl;
   PControlTable2 = ^TControlTable2;
 var
-  I: ShortInt;
+  WindowIndex: ShortInt;
 begin
-  for I := 0 to $10 do
-    if (I <> $B) and (I <> $A) then
+  for WindowIndex := 0 to $10 do
+    if (WindowIndex <> $B) and (WindowIndex <> $A) then
     begin
-      MAP.Pad645A[I] := Byte(PControlTable2(@MAP.Pad645A[$12])^[I].Enabled);
-      if I <> ShortInt(A0) then
-        PControlTable2(@MAP.Pad645A[$12])^[I].Enabled := False;
+      MAP.Pad645A[WindowIndex] := Byte(PControlTable2(@MAP.Pad645A[$12])^[WindowIndex].Enabled);
+      if WindowIndex <> ShortInt(KeepEnabledIndex) then
+        PControlTable2(@MAP.Pad645A[$12])^[WindowIndex].Enabled := False;
     end;
 end;
 
@@ -1609,14 +1610,14 @@ end;
 { ADDRESS: MAIN 0x00022ac7 }
 procedure ActivateModeButton;
 begin
-  MAP.Pad651A[A0] := 1;
+  MAP.Pad651A[ButtonIndex] := 1;
   RefreshModeButtonBar;
 end;
 
 { ADDRESS: MAIN 0x00022ade }
 procedure DeactivateModeButton;
 begin
-  MAP.Pad651A[A0] := 0;
+  MAP.Pad651A[ButtonIndex] := 0;
   RefreshModeButtonBar;
 end;
 
@@ -1647,12 +1648,12 @@ end;
 { ADDRESS: MAIN 0x00022b60 }
 procedure RestoreBuildOrDefaultMode;
 type
- TState=packed record Pad:array[0..$1FD]of Byte;B1FE:Byte;end;
- PState=^TState;
+ TBuildMenuStatusByteView=packed record Pad:array[0..$1FD]of Byte;B1FE:Byte;end;
+ PBuildMenuStatusByteView=^TBuildMenuStatusByteView;
 begin
  if Byte(MAP.ActiveMapToolMode) in [9..15,17..20] then
  begin
-   if PState(MAP.BuildMenuFormPtr)^.B1FE<>0 then
+   if PBuildMenuStatusByteView(MAP.BuildMenuFormPtr)^.B1FE<>0 then
    begin
     MAP.ActiveMapToolMode:=22;
     ActivateModeButton(22);
@@ -1676,18 +1677,18 @@ end;
 procedure DeactivateModeAndSelectDefault;
 begin
   MAP.ActiveMapToolMode := $16;
-  DeactivateModeButton(ShortInt(A0));
+  DeactivateModeButton(ShortInt(PreviousButtonIndex));
   ActivateModeButton($16);
 end;
 
 {$F-}
 { ADDRESS: MAIN 0x00022be1 }
-procedure DeactivateMappedModeButton(A0: Word);
+procedure DeactivateMappedModeButton(ModeIndex: Word);
 type
  PPointer2=^Pointer;
 begin
-  DeactivateModeButton(ModeDeactivationButtonIndices[A0]);
-  if ModeDeactivationButtonIndices[A0] = $15 then
+  DeactivateModeButton(ModeDeactivationButtonIndices[ModeIndex]);
+  if ModeDeactivationButtonIndices[ModeIndex] = $15 then
     TForm(PPointer2(@MAP.Pad65C0)^).Hide;
   if TControl(MAP.BuildMenuFormPtr).Visible then
     BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).CollapseBuildMenu;
@@ -1830,42 +1831,44 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00022fce }
-procedure WriteModeButtonStates(var A0: file);
+procedure WriteModeButtonStates(var StateFile: file);
 begin
   {$I-}
-  BlockWrite(A0, MAP.Pad651A, $18);
+  BlockWrite(StateFile, MAP.Pad651A, $18);
   {$I+}
 end;
 
 { ADDRESS: MAIN 0x00022fea }
-procedure ReadModeButtonStates(var A0: file);
+procedure ReadModeButtonStates(var StateFile: file);
 begin
   {$I-}
-  BlockRead(A0, MAP.Pad651A, $18);
+  BlockRead(StateFile, MAP.Pad651A, $18);
   {$I+}
 end;
 
 {$ENDIF}
 {$IFNDEF ENGLISH}
 { ADDRESS: MAIN 0x00023006 }
-procedure ArmTimedEvent(A0: Word; A1, A2, A3, A4: LongInt; A5, A6: Word);
+procedure ArmTimedEvent(EventIndex: Word; FirstNamePair, Unused2, EventData, Unused4: LongInt; PositionY, PositionX:
+  Word);
 type
-  TRecord2 = packed record
-    State: LongInt;
+  TArmedEventView = packed record
+    ElapsedTicks: LongInt;
     Pad04: array[0..15] of Byte;
-    Value14: LongInt;
+    Data: LongInt;
     Pad18: array[0..19] of Byte;
-    Value2C, Value30: LongInt;
+    NameWordPair, PackedPosition: LongInt;
   end;
-  TRecordTable2 = array[0..40] of TRecord2;
-  PRecordTable2 = ^TRecordTable2;
-  PPointer2 = ^Pointer;
-  PLong2 = ^LongInt;
+  TArmedEventTable = array[0..40] of TArmedEventView;
+  PArmedEventTable = ^TArmedEventTable;
+  PEventTableSlot = ^Pointer;
+  PPackedPosition = ^LongInt;
+const ArmedElapsedTicks = $3FFFC;
 begin
-  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[ShortInt(A0)].State := $3FFFC;
-  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[ShortInt(A0)].Value14 := A3;
-  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[ShortInt(A0)].Value2C := A1;
-  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[ShortInt(A0)].Value30 := PLong2(@A6)^;
+  PArmedEventTable(PEventTableSlot(@MAP.Pad6536)^)^[ShortInt(EventIndex)].ElapsedTicks := ArmedElapsedTicks;
+  PArmedEventTable(PEventTableSlot(@MAP.Pad6536)^)^[ShortInt(EventIndex)].Data := EventData;
+  PArmedEventTable(PEventTableSlot(@MAP.Pad6536)^)^[ShortInt(EventIndex)].NameWordPair := FirstNamePair;
+  PArmedEventTable(PEventTableSlot(@MAP.Pad6536)^)^[ShortInt(EventIndex)].PackedPosition := PPackedPosition(@PositionX)^;
 end;
 
 { ADDRESS: MAIN 0x00023084 }
@@ -1874,9 +1877,9 @@ type
  PLongValue = ^LongInt;PIntegerValue = ^Integer;
  TEventWordPair = packed record Lo , Hi:Word;end;
  TTimedEventRecord = packed record
-  Token , StartTime , EndTime , State , Limit:LongInt;
+  StartThreshold , FirstStartTick , LastStartTick , ElapsedTicks , CompletionTick:LongInt;
   Data , StartMessage , EndMessage , Unknown20:TEventWordPair;
-  Sound:Byte;Pad25:array[0..2]of Byte;Kind , Unknown2A , W2C , Unknown2E:Word;
+  Sound:Byte;Pad25:array[0..2]of Byte;Kind , Unknown2A , FirstNameIndex , Unknown2E:Word;
   Position:TEventWordPair;
  end;
  TTimedEventTable = array[0..40]of TTimedEventRecord;PTimedEventTable = ^TTimedEventTable;
@@ -1886,31 +1889,31 @@ var Index:ShortInt;Position:TEventWordPair;
 begin
  Inc(CurrentTick);
  for Index := 0 to 40 do
-  if Events^[Index].State = 0 then
+  if Events^[Index].ElapsedTicks = 0 then
   begin
-   if (Events^[Index].StartTime <= CurrentTick) and
-      (Events^[Index].EndTime >= CurrentTick)then
-    if DUMMY.RandomRollBelowThreshold(Events^[Index].Token) = True then
+   if (Events^[Index].FirstStartTick <= CurrentTick) and
+      (Events^[Index].LastStartTick >= CurrentTick)then
+    if DUMMY.RandomRollBelowThreshold(Events^[Index].StartThreshold) = True then
     begin
-     Events^[Index].Token := 0;
+     Events^[Index].StartThreshold := 0;
      PLongValue(@Position)^ := PLongValue(@MAP.ViewportOriginX)^;
      case Events^[Index].Kind of
       0:begin
        MONITOR.QueueNewsMessage(Events^[Index].StartMessage.Lo ,
-   Events^[Index].W2C , 0 , LongInt(Events^[Index].Data) ,
+   Events^[Index].FirstNameIndex , 0 , LongInt(Events^[Index].Data) ,
    0 , LongInt(Position) , False);
        AUKTION.ScheduleAuction(LongInt(Events^[Index].StartMessage),
    LongInt(Events^[Index].Data));
       end;
       1:begin
        MONITOR.QueueNewsMessage(Events^[Index].StartMessage.Lo ,
-   Events^[Index].W2C , 0 , LongInt(Events^[Index].Data) ,
+   Events^[Index].FirstNameIndex , 0 , LongInt(Events^[Index].Data) ,
    0 , LongInt(Position) , False);
-       Events^[Index].State := 1;
+       Events^[Index].ElapsedTicks := 1;
       end;
       2:if D0054[$11] <> 0 then
        begin
-        Events^[Index].State := 1;
+        Events^[Index].ElapsedTicks := 1;
         case Events^[Index].StartMessage.Lo of
          $2B:begin
           D0086[0] := 1;
@@ -1929,27 +1932,27 @@ begin
          end;
         end;
         MONITOR.QueueNewsMessage(Events^[Index].StartMessage.Lo ,
-   Events^[Index].W2C , 0 , LongInt(Events^[Index].Data) ,
+   Events^[Index].FirstNameIndex , 0 , LongInt(Events^[Index].Data) ,
    0 , LongInt(Position) , False);
        end;
       3:begin
        Position := Events^[Index].Position;
        MONITOR.QueueNewsMessage(Events^[Index].StartMessage.Lo ,
-   Events^[Index].W2C , 0 , LongInt(Events^[Index].Data) ,
+   Events^[Index].FirstNameIndex , 0 , LongInt(Events^[Index].Data) ,
    0 , LongInt(Position) , False);
-       Events^[Index].State := 1;
+       Events^[Index].ElapsedTicks := 1;
       end;
       4:begin
        MONITOR.QueueNewsMessage(Events^[Index].StartMessage.Lo ,
-   Events^[Index].W2C , 0 , LongInt(Events^[Index].Data) ,
+   Events^[Index].FirstNameIndex , 0 , LongInt(Events^[Index].Data) ,
    0 , LongInt(Position) , False);
       end;
       5:begin
        Position := Events^[Index].Position;
        MONITOR.QueueNewsMessage(Events^[Index].StartMessage.Lo ,
-   Events^[Index].W2C , 0 , LongInt(Events^[Index].Data) ,
+   Events^[Index].FirstNameIndex , 0 , LongInt(Events^[Index].Data) ,
    0 , LongInt(Position) , True);
-       Events^[Index].State := 1;
+       Events^[Index].ElapsedTicks := 1;
       end;
       6:begin
        MONITOR.QueueNewsMessage(Events^[Index].StartMessage.Lo , 0 , 0 , 0 ,
@@ -1961,8 +1964,8 @@ begin
   end
   else
   begin
-   Inc(Events^[Index].State);
-   if Events^[Index].State = Events^[Index].Limit then
+   Inc(Events^[Index].ElapsedTicks);
+   if Events^[Index].ElapsedTicks = Events^[Index].CompletionTick then
     case Events^[Index].Kind of
      1:begin
       MONITOR.QueueNewsMessage(Events^[Index].EndMessage.Lo , 0 , 0 , 0 ,
@@ -1997,12 +2000,12 @@ begin
      3:begin
       AUKTION.ScheduleAuction(LongInt(Events^[Index].StartMessage),
    LongInt(Events^[Index].Data));
-      Events^[Index].State := 0;
+      Events^[Index].ElapsedTicks := 0;
      end;
      5:begin
       AUKTION.ScheduleAuction(LongInt(Events^[Index].StartMessage),
    LongInt(Events^[Index].Data));
-      Events^[Index].State := 0;
+      Events^[Index].ElapsedTicks := 0;
      end;
     end;
   end;
@@ -2011,125 +2014,130 @@ end;
 { ADDRESS: MAIN 0x000236f8 }
 procedure LoadTimedEventsFromFile;
 type
- TRecord2=packed record Values:array[0..12]of LongInt;end;
- TRecordTable2=array[0..40]of TRecord2;
- PRecordTable2=^TRecordTable2;
- PPointer2=^Pointer;
-var F:Text;I:ShortInt;S:string;
+ TEventTextRow=packed record Values:array[0..12]of LongInt;end;
+ TEventTextRows=array[0..40]of TEventTextRow;
+ PEventTextRows=^TEventTextRows;
+ PEventTableSlot=^Pointer;
+const EventTextFieldWidth = 10;
+var EventFile:Text;EventIndex:ShortInt;RowText:string;
 begin
  {$I-}
- AssignFile(F,A0);
- Reset(F);
- for I:=0 to 40 do
+ AssignFile(EventFile,FilePath);
+ Reset(EventFile);
+ for EventIndex:=0 to 40 do
  begin
-  if not Eof(F) then ReadLn(F,S) else Halt(0);
-  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[0]:=StrToInt(Copy(S,1,10));
-  Delete(S,1,10);
-  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[1]:=StrToInt(Copy(S,1,10));
-  Delete(S,1,10);
-  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[2]:=StrToInt(Copy(S,1,10));
-  Delete(S,1,10);
-  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[3]:=StrToInt(Copy(S,1,10));
-  Delete(S,1,10);
-  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[4]:=StrToInt(Copy(S,1,10));
-  Delete(S,1,10);
-  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[5]:=StrToInt(Copy(S,1,10));
-  Delete(S,1,10);
-  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[6]:=StrToInt(Copy(S,1,10));
-  Delete(S,1,10);
-  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[7]:=StrToInt(Copy(S,1,10));
-  Delete(S,1,10);
-  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[8]:=StrToInt(Copy(S,1,10));
-  Delete(S,1,10);
-  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[9]:=StrToInt(Copy(S,1,10));
-  Delete(S,1,10);
-  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[10]:=StrToInt(Copy(S,1,10));
-  Delete(S,1,10);
-  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[11]:=StrToInt(Copy(S,1,10));
-  Delete(S,1,10);
+  if not Eof(EventFile) then ReadLn(EventFile,RowText) else Halt(0);
+  PEventTextRows(PEventTableSlot(@MAP.Pad6536)^)^[EventIndex].Values[0]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  Delete(RowText,1,EventTextFieldWidth);
+  PEventTextRows(PEventTableSlot(@MAP.Pad6536)^)^[EventIndex].Values[1]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  Delete(RowText,1,EventTextFieldWidth);
+  PEventTextRows(PEventTableSlot(@MAP.Pad6536)^)^[EventIndex].Values[2]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  Delete(RowText,1,EventTextFieldWidth);
+  PEventTextRows(PEventTableSlot(@MAP.Pad6536)^)^[EventIndex].Values[3]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  Delete(RowText,1,EventTextFieldWidth);
+  PEventTextRows(PEventTableSlot(@MAP.Pad6536)^)^[EventIndex].Values[4]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  Delete(RowText,1,EventTextFieldWidth);
+  PEventTextRows(PEventTableSlot(@MAP.Pad6536)^)^[EventIndex].Values[5]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  Delete(RowText,1,EventTextFieldWidth);
+  PEventTextRows(PEventTableSlot(@MAP.Pad6536)^)^[EventIndex].Values[6]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  Delete(RowText,1,EventTextFieldWidth);
+  PEventTextRows(PEventTableSlot(@MAP.Pad6536)^)^[EventIndex].Values[7]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  Delete(RowText,1,EventTextFieldWidth);
+  PEventTextRows(PEventTableSlot(@MAP.Pad6536)^)^[EventIndex].Values[8]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  Delete(RowText,1,EventTextFieldWidth);
+  PEventTextRows(PEventTableSlot(@MAP.Pad6536)^)^[EventIndex].Values[9]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  Delete(RowText,1,EventTextFieldWidth);
+  PEventTextRows(PEventTableSlot(@MAP.Pad6536)^)^[EventIndex].Values[10]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  Delete(RowText,1,EventTextFieldWidth);
+  PEventTextRows(PEventTableSlot(@MAP.Pad6536)^)^[EventIndex].Values[11]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  Delete(RowText,1,EventTextFieldWidth);
  end;
- CloseFile(F);
+ CloseFile(EventFile);
  {$I+}
 end;
 
 { ADDRESS: MAIN 0x00023ab4 }
 procedure AllocateAndLoadTimedEvents;
 type
- TRecord2=packed record Values:array[0..12]of LongInt;end;
- TRecordTable2=array[0..40]of TRecord2;
- PRecordTable2=^TRecordTable2;
- PPointer2=^Pointer;
+ TEventTextRow=packed record Values:array[0..12]of LongInt;end;
+ TEventTextRows=array[0..40]of TEventTextRow;
+ PEventTextRows=^TEventTextRows;
+ PEventTableSlot=^Pointer;
  PString2=^string;
-var F:Text;I:ShortInt;S:string;
+const EventTextFieldWidth = 10; TimedEventTableBytes = $854;
+var EventFile:Text;EventIndex:ShortInt;RowText:string;
 begin
  {$I-}
  MAP.EventClockStorage:=nil;
- GetMem(PPointer2(@MAP.Pad6536)^,$854);
- AssignFile(F,MAP.GameDataDirectory+'ereignis.dat');
- Reset(F);
- for I:=0 to 40 do
+ GetMem(PEventTableSlot(@MAP.Pad6536)^,TimedEventTableBytes);
+ AssignFile(EventFile,MAP.GameDataDirectory+'ereignis.dat');
+ Reset(EventFile);
+ for EventIndex:=0 to 40 do
  begin
-  if not Eof(F) then ReadLn(F,S) else Halt(0);
-  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[0]:=StrToInt(Copy(S,1,10));
-  Delete(S,1,10);
-  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[1]:=StrToInt(Copy(S,1,10));
-  Delete(S,1,10);
-  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[2]:=StrToInt(Copy(S,1,10));
-  Delete(S,1,10);
-  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[3]:=StrToInt(Copy(S,1,10));
-  Delete(S,1,10);
-  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[4]:=StrToInt(Copy(S,1,10));
-  Delete(S,1,10);
-  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[5]:=StrToInt(Copy(S,1,10));
-  Delete(S,1,10);
-  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[6]:=StrToInt(Copy(S,1,10));
-  Delete(S,1,10);
-  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[7]:=StrToInt(Copy(S,1,10));
-  Delete(S,1,10);
-  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[8]:=StrToInt(Copy(S,1,10));
-  Delete(S,1,10);
-  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[9]:=StrToInt(Copy(S,1,10));
-  Delete(S,1,10);
-  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[10]:=StrToInt(Copy(S,1,10));
-  Delete(S,1,10);
-  PRecordTable2(PPointer2(@MAP.Pad6536)^)^[I].Values[11]:=StrToInt(Copy(S,1,10));
-  Delete(S,1,10);
+  if not Eof(EventFile) then ReadLn(EventFile,RowText) else Halt(0);
+  PEventTextRows(PEventTableSlot(@MAP.Pad6536)^)^[EventIndex].Values[0]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  Delete(RowText,1,EventTextFieldWidth);
+  PEventTextRows(PEventTableSlot(@MAP.Pad6536)^)^[EventIndex].Values[1]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  Delete(RowText,1,EventTextFieldWidth);
+  PEventTextRows(PEventTableSlot(@MAP.Pad6536)^)^[EventIndex].Values[2]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  Delete(RowText,1,EventTextFieldWidth);
+  PEventTextRows(PEventTableSlot(@MAP.Pad6536)^)^[EventIndex].Values[3]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  Delete(RowText,1,EventTextFieldWidth);
+  PEventTextRows(PEventTableSlot(@MAP.Pad6536)^)^[EventIndex].Values[4]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  Delete(RowText,1,EventTextFieldWidth);
+  PEventTextRows(PEventTableSlot(@MAP.Pad6536)^)^[EventIndex].Values[5]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  Delete(RowText,1,EventTextFieldWidth);
+  PEventTextRows(PEventTableSlot(@MAP.Pad6536)^)^[EventIndex].Values[6]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  Delete(RowText,1,EventTextFieldWidth);
+  PEventTextRows(PEventTableSlot(@MAP.Pad6536)^)^[EventIndex].Values[7]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  Delete(RowText,1,EventTextFieldWidth);
+  PEventTextRows(PEventTableSlot(@MAP.Pad6536)^)^[EventIndex].Values[8]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  Delete(RowText,1,EventTextFieldWidth);
+  PEventTextRows(PEventTableSlot(@MAP.Pad6536)^)^[EventIndex].Values[9]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  Delete(RowText,1,EventTextFieldWidth);
+  PEventTextRows(PEventTableSlot(@MAP.Pad6536)^)^[EventIndex].Values[10]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  Delete(RowText,1,EventTextFieldWidth);
+  PEventTextRows(PEventTableSlot(@MAP.Pad6536)^)^[EventIndex].Values[11]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  Delete(RowText,1,EventTextFieldWidth);
  end;
- CloseFile(F);
+ CloseFile(EventFile);
  {$I+}
 end;
 
 { ADDRESS: MAIN 0x00023e75 }
 procedure FreeTimedEventsTable;
 type
-  PPointer2 = ^Pointer;
+  PEventTableSlot = ^Pointer;
+const TimedEventTableBytes = $854;
 begin
-  FreeMem(PPointer2(@MAP.Pad6536)^, $854);
+  FreeMem(PEventTableSlot(@MAP.Pad6536)^, TimedEventTableBytes);
 end;
 
 { ADDRESS: MAIN 0x00023e8a }
-procedure ReadTimedEventsState(var A0: file);
+procedure ReadTimedEventsState(var StateFile: file);
 type
-  PPointer2 = ^Pointer;
+  PEventTableSlot = ^Pointer;
+const TimedEventTableBytes = $854;
 begin
   {$I-}
-  BlockRead(A0, PPointer2(@MAP.Pad6536)^^, $854);
-  BlockRead(A0, MAP.EventClockStorage, 4);
-  BlockRead(A0, MAP.Pad653E[0], 2);
-  BlockRead(A0, MAP.Pad653E[2], 4);
+  BlockRead(StateFile, PEventTableSlot(@MAP.Pad6536)^^, TimedEventTableBytes);
+  BlockRead(StateFile, MAP.EventClockStorage, 4);
+  BlockRead(StateFile, MAP.Pad653E[0], 2);
+  BlockRead(StateFile, MAP.Pad653E[2], 4);
   {$I+}
 end;
 
 { ADDRESS: MAIN 0x00023ee7 }
-procedure WriteTimedEventsState(var A0: file);
+procedure WriteTimedEventsState(var StateFile: file);
 type
-  PPointer2 = ^Pointer;
+  PEventTableSlot = ^Pointer;
+const TimedEventTableBytes = $854;
 begin
   {$I-}
-  BlockWrite(A0, PPointer2(@MAP.Pad6536)^^, $854);
-  BlockWrite(A0, MAP.EventClockStorage, 4);
-  BlockWrite(A0, MAP.Pad653E[0], 2);
-  BlockWrite(A0, MAP.Pad653E[2], 4);
+  BlockWrite(StateFile, PEventTableSlot(@MAP.Pad6536)^^, TimedEventTableBytes);
+  BlockWrite(StateFile, MAP.EventClockStorage, 4);
+  BlockWrite(StateFile, MAP.Pad653E[0], 2);
+  BlockWrite(StateFile, MAP.Pad653E[2], 4);
   {$I+}
 end;
 {$ENDIF}

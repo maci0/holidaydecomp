@@ -43,10 +43,17 @@ all owner addresses relatively, every full string extent and assignment capacity
 144; they do not establish complete English production placement.
 
 English also allocates ModuleHandleWord immediately before the unchanged
-108-byte MapShift22 bank. SavedErrorMode is a non-owning Word alias over that
+108-byte ProgramAndAccountingStorage bank. SavedErrorMode is a non-owning Word alias over that
 bank's first two bytes. Startup saves SetErrorMode($8001) and restores it after
 Application.Run inside the existing module guard. Rejection skips restoration,
-as in the native body. Accounting views retain their offsets within MapShift22.
+as in the native body. Accounting views retain their offsets within ProgramAndAccountingStorage.
+
+ABRECHNE reads and writes 384 bytes at German DGROUP `$4AEE` through its
+`AccountingSaveBlockHead` view. The span ends at `$4C6E`. Its last 60 bytes
+overlap the start of the existing 76-byte `AccountingSaveTailAndBoundStorage`
+array at `$4C32`. That array ends with four far pointers at offsets 60, 64, 68
+and 72. Each points to a separate 152-byte bounds table allocated by ABRECHNE.
+The bulk view preserves the existing backing declarations and overlaps.
 
 The existing six-byte game save header is language-specific: 1.000 in German
 and 1.100 in English. Conditional generation changes only its fourth byte and
@@ -162,7 +169,7 @@ A cell that DataVal already holds is therefore declared by its reader as a view,
 
 Initialized procedure-pointer adapters also shift DataVal. GELD's obsolete query adapters now use the exported functions directly, following the native calls and argument bytes. Its price-caption callback uses SEG24's existing whole-receiver view for the native near-VMT calls; constructing a far pointer to that VMT emits different instructions.
 
-Uninitialized variables follow in the same unit order from 0x4A82, the end of the initialized image. MAP's block is the first: `MapShift22` holds the 108 native bytes [0x4A82, 0x4AEE) before `G4AEE`, and the records overlaid on it (ABRECHNE's accounting and stream views, the DPR's `ModuleState`) count their pads from 0x4A82. The stock units' BSS begins at 0x737E, right after MAP's `ContextHints` (library segment 26 reads 0x737E natively). Game code reads the library's `Application` (DS 0x74CA) directly; no game unit declares a slot over it.
+Uninitialized variables follow in the same unit order from 0x4A82, the end of the initialized image. MAP's block is the first: `ProgramAndAccountingStorage` holds the 108 native bytes [0x4A82, 0x4AEE) before `AccountingSaveBlockHead`, and the records overlaid on it (ABRECHNE's accounting and stream views, the DPR's `ModuleState`) count their pads from 0x4A82. The stock units' BSS begins at 0x737E, right after MAP's `ContextHints` (library segment 26 reads 0x737E natively). Game code reads the library's `Application` (DS 0x74CA) directly; no game unit declares a slot over it.
 
 MAP owns the four-byte pointer slots `UnresolvedBuffer` at DS:7376 and `ContextHints` at DS:737A, immediately after `G7372`. DATWIN allocates and frees their 1224-byte and 1085-byte heap buffers. The latter holds 35 short strings used by context tips and finance captions; the former's content role remains unresolved. Keeping both slots in MAP preserves the native BSS addresses when game code units follow native segment order. GELD reads `MAP.ContextHints` directly instead of extending a view beyond `G7372`. These source owners are reconstruction choices, not recovered original declarations.
 

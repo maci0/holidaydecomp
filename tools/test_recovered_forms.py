@@ -494,10 +494,10 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         source = gen_tree.unit_source("BACKGROU", 0, 16333, ("THintergrund",), "verified methods", ["Forms", "Classes"], ["MAP"],
                                       fields={}, methods={"THintergrund": ("FormCreate",)},
                                       handlers={"THintergrund": {"FormCreate": "OnCreate"}})
-        self.assertIn("function ReadBoundedTileVisualVariant(A0, A1: Integer): Integer;", source)
-        self.assertIn("ReadBoundedTileVisualVariant := TileVisualVariantMap^[A0, A1]", source)
-        self.assertIn("function ReadBoundedTileOwnerId(A0, A1: Integer): Integer;", source)
-        self.assertIn("ReadBoundedTileOwnerId := TileOwnerIdMap^[A0, A1]", source)
+        self.assertIn("function ReadBoundedTileVisualVariant(TileX, TileY: Integer): Integer;", source)
+        self.assertIn("ReadBoundedTileVisualVariant := TileVisualVariantMap^[TileX, TileY]", source)
+        self.assertIn("function ReadBoundedTileOwnerId(TileX, TileY: Integer): Integer;", source)
+        self.assertIn("ReadBoundedTileOwnerId := TileOwnerIdMap^[TileX, TileY]", source)
 
     def test_unrecovered_body_stays_a_stub(self) -> None:
         _, bodies = gen_tree.class_block(("TOther",), {}, {"TOther": ("FormCreate",)}, {})

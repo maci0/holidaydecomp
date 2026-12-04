@@ -19,8 +19,8 @@ ROOT = next(path for path in Path(__file__).resolve().parents
 REFERENCE = ROOT / "original/holiday_en.exe"
 DATA_VIEWS = {
     0x006E: "DATEN.ScenarioStateFlags", 0x1458: "DATEN.Data1400[$58]",
-    0x4E10: "MAP.G4C7E", 0x4E1C: "MAP.G4C8A", 0x4E20: "MAP.G4C8E",
-    0x4E28: "MAP.G4C96", 0x5730: "MAP.TerrainSlopeKindMap",
+    0x4E10: "MAP.RegionAccountingCursorOffset", 0x4E1C: "MAP.FirstChildAccountingCursorOffset", 0x4E20: "MAP.SecondChildAccountingCursorOffset",
+    0x4E28: "MAP.AccountingTotalLowWord", 0x5730: "MAP.TerrainSlopeKindMap",
     0x5738: "MAP.TileOwnerIdMap", 0x574C: "MAP.TileRegionIdHalfMap",
     0x67FA: "MAP.GameCalendar", 0x7730: "MAP.FinanceMenuFormPtr",
     0x7738: "MAP.RegionHeadOffset", 0x773C: "MAP.FirstRegionChildHeadOffset", 0x7740: "MAP.SecondRegionChildHeadOffset",
