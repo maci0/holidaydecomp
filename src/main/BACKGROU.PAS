@@ -277,7 +277,7 @@ begin
    begin
     PString2(@MAP.Pad634E[8])^:=PStartOptions2(PPointer2(@MAP.StartFormPtr)^)^.Name;
     PCopy8(@MAP.Pad634E)^:=PCopy8(@DATEN.D0074)^;
-    DATEN.D1330:=PStartOptions2(PPointer2(@MAP.StartFormPtr)^)^.Options;
+    DATEN.StartMenuEconomyLevelSnapshot:=PStartOptions2(PPointer2(@MAP.StartFormPtr)^)^.Options;
    end;
    TObject(PPointer2(@MAP.StartFormPtr)^).Free;
    Timer1.Tag:=1111;
@@ -392,7 +392,7 @@ begin
     end;
     DATEN.D0902[1]:=PString2(@MAP.Pad634E[8])^;
     PCopy8(@DATEN.D0074)^:=PCopy8(@MAP.Pad634E)^;
-    DATEN.D008C:=DATEN.D1330.W0;
+    DATEN.D008C:=DATEN.StartMenuEconomyLevelSnapshot.W0;
     case DATEN.D008C of
      0:begin
       PLong2(@MAP.Pad64C2[$C])^:=PLong2(@MAP.Pad64C2[$C])^*2;
@@ -638,7 +638,7 @@ begin
    begin
     PString2(@MAP.Pad634E[8])^:=PStartOptions2(PPointer2(@MAP.StartFormPtr)^)^.Name;
     PCopy8(@MAP.Pad634E)^:=PCopy8(@DATEN.D0074)^;
-    DATEN.D1330:=PStartOptions2(PPointer2(@MAP.StartFormPtr)^)^.Options;
+    DATEN.StartMenuEconomyLevelSnapshot:=PStartOptions2(PPointer2(@MAP.StartFormPtr)^)^.Options;
    end;
    TObject(PPointer2(@MAP.StartFormPtr)^).Free;
    Timer1.Tag:=1111;
@@ -747,7 +747,7 @@ begin
     end;
     DATEN.D0902[1]:=PString2(@MAP.Pad634E[8])^;
     PCopy8(@DATEN.D0074)^:=PCopy8(@MAP.Pad634E)^;
-    DATEN.D008C:=DATEN.D1330.W0;
+    DATEN.D008C:=DATEN.StartMenuEconomyLevelSnapshot.W0;
     case DATEN.D008C of
      0:begin
       PLong2(@MAP.Pad64C2[$C])^:=PLong2(@MAP.Pad64C2[$C])^*2;

@@ -253,7 +253,7 @@ begin
  until Line='';
  N:=I-1;
  CloseFile(F);
- Step:=D147A[Random(10)];
+ Step:=PlayerNameSelectionStrides[Random(10)];
  I:=Random(N);
  for J:=2 to 8 do
  begin
@@ -354,13 +354,13 @@ begin
    with PStateWindows(@MAP.Pad645A[$12])^[WindowIndex] do
    begin
    {$I-} BlockRead(StateFile,GeometryValue,2); {$I+}
-   if not(WindowIndex in D148E) then Top:=GeometryValue;
+   if not(WindowIndex in WindowGeometryRestoreExclusions) then Top:=GeometryValue;
    {$I-} BlockRead(StateFile,GeometryValue,2); {$I+}
-   if not(WindowIndex in D148E) then Left:=GeometryValue;
+   if not(WindowIndex in WindowGeometryRestoreExclusions) then Left:=GeometryValue;
    {$I-} BlockRead(StateFile,GeometryValue,2); {$I+}
-   if not(WindowIndex in D148E) then Width:=GeometryValue;
+   if not(WindowIndex in WindowGeometryRestoreExclusions) then Width:=GeometryValue;
    {$I-} BlockRead(StateFile,GeometryValue,2); {$I+}
-   if not(WindowIndex in D148E) then Height:=GeometryValue;
+   if not(WindowIndex in WindowGeometryRestoreExclusions) then Height:=GeometryValue;
    if(WindowIndex<>11)and(WindowIndex<>10)then
    begin
     Top:=GFX.MinInt32(LongInt(Top),LongInt(Integer(MAP.W54FE))-
@@ -464,7 +464,7 @@ procedure ResetSessionFlags;
 begin
   D1334[0] := 0;
   D133C := 0;
-  D133E := 0;
+  MapOrientationSetFlag := 0;
 end;
 
 { ADDRESS: MAIN 0x00020faa }
@@ -1229,7 +1229,7 @@ begin
   UEMAP2.EraseOverviewViewportOutline(UEMAP2.POver23(MAP.OverviewMapFormPtr)^);
   D007C := ShortInt(Orientation);
   SCHIRM.SetScrollCoordinatesFromViewportOrigin(PMapState2(MAP.MainScreenFormPtr)^);
-  D133E := 1;
+  MapOrientationSetFlag := 1;
   SCHIRM.RefreshMainMapScrollbars(PMapState2(MAP.MainScreenFormPtr)^);
   SCHIRM.RedrawMainMap(@PMapState2(MAP.MainScreenFormPtr)^);
   ANIM.RenderAnimationFrame;
@@ -1514,7 +1514,7 @@ end;
 { ADDRESS: MAIN 0x00022b4c }
 procedure SetMappedModeFlag(ModeIndex: Word);
 begin
-  ActivateModeButton(D14E6[ModeIndex]);
+  ActivateModeButton(ModeActivationButtonIndices[ModeIndex]);
 end;
 {$F+}
 
@@ -1560,8 +1560,8 @@ procedure DeactivateMappedModeButton(A0: Word);
 type
  PPointer2=^Pointer;
 begin
-  DeactivateModeButton(D14F8[A0]);
-  if D14F8[A0] = $15 then
+  DeactivateModeButton(ModeDeactivationButtonIndices[A0]);
+  if ModeDeactivationButtonIndices[A0] = $15 then
     TForm(PPointer2(@MAP.Pad65C0)^).Hide;
   if TControl(MAP.BuildMenuFormPtr).Visible then
     BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).M2C71;
