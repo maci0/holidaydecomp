@@ -74,12 +74,24 @@ type
   end;
   PRegionStatistics = ^TRegionStatistics;
   PWord2 = ^Word;
+{$IFNDEF ENGLISH}
 procedure LoadEconomyLabelsAndPlayerNames;
+{$ENDIF}
+{$IFNDEF ENGLISH}
 procedure InitializeEconomyAndWindowTable;
+{$ENDIF}
+{$IFNDEF ENGLISH}
 procedure FreeEconomyModelBuffers;
+{$ENDIF}
+{$IFNDEF ENGLISH}
 procedure WriteEconomyAndWindowStates(var A0:file);
+{$ENDIF}
+{$IFNDEF ENGLISH}
 procedure ReadEconomyAndWindowStates(var A0:file);
+{$ENDIF}
+{$IFNDEF ENGLISH}
 procedure ResetSessionFlags;
+{$ENDIF}
 function ComputePlayerRatingScore(A0: Word): LongInt;
 procedure SetTileKind12(X, Y: Word);
 procedure SetTileKind36(A0, A1: Word; A2: Byte);
@@ -105,24 +117,60 @@ procedure SaveAndDisableOtherWindows(A0: Word);
 procedure RestoreWindowEnabledStates;
 procedure EnableGameWindowsIfUnblocked;
 procedure RestoreAndFocusGameWindows;
+{$IFNDEF ENGLISH}
 procedure ActivateModeButton(A0: ShortInt);
+{$ENDIF}
+{$IFNDEF ENGLISH}
 procedure DeactivateModeButton(A0: ShortInt);
+{$ENDIF}
+{$IFNDEF ENGLISH}
 procedure RefreshModeButtonBar;
+{$ENDIF}
+{$IFNDEF ENGLISH}
 procedure RedrawModeButtons;
+{$ENDIF}
+{$IFNDEF ENGLISH}
 procedure RestoreBuildOrDefaultMode;
+{$ENDIF}
+{$IFNDEF ENGLISH}
 procedure DeactivateModeAndSelectDefault(A0: Byte);
+{$ENDIF}
+{$IFNDEF ENGLISH}
 procedure HandleModeButtonClick;
+{$ENDIF}
+{$IFNDEF ENGLISH}
 procedure ToggleSelectedModeButton;
+{$ENDIF}
+{$IFNDEF ENGLISH}
 procedure ResetModeButtonStates;
+{$ENDIF}
+{$IFNDEF ENGLISH}
 procedure WriteModeButtonStates(var A0: file);
+{$ENDIF}
+{$IFNDEF ENGLISH}
 procedure ReadModeButtonStates(var A0: file);
+{$ENDIF}
+{$IFNDEF ENGLISH}
 procedure ArmTimedEvent(A0: Word; A1, A2, A3, A4: LongInt; A5, A6: Word);
+{$ENDIF}
+{$IFNDEF ENGLISH}
 procedure AdvanceTimedEvents;
+{$ENDIF}
+{$IFNDEF ENGLISH}
 procedure LoadTimedEventsFromFile(A0: string);
+{$ENDIF}
+{$IFNDEF ENGLISH}
 procedure AllocateAndLoadTimedEvents;
+{$ENDIF}
+{$IFNDEF ENGLISH}
 procedure FreeTimedEventsTable;
+{$ENDIF}
+{$IFNDEF ENGLISH}
 procedure ReadTimedEventsState(var A0: file);
+{$ENDIF}
+{$IFNDEF ENGLISH}
 procedure WriteTimedEventsState(var A0: file);
+{$ENDIF}
 
 
 {$I DATEN.INC}
@@ -130,15 +178,24 @@ procedure WriteTimedEventsState(var A0: file);
 implementation
 
 {$IFDEF ENGLISH}
-uses Dialogs, BACKGROU, MIDIPLAY, DUMMY, ABRECHNE, BAUMENU, SCHIRM, ENDE, AUKTION, SABOTAGE, GFX,
-  INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL, START, LADEN, OPTIONEN, HIGHSCOR, SCHLUSS,
-  GELDMENU, SEG15, UBERMENU, WASNUN, PAUSE, HELP, ANIM, SOUND, MAP, UEMAP2;
+{$IFDEF ENGLISH}
+uses DIALOGS, SESSION, DUMMY, HELP, ABRECHNE, BACKGROU, MIDIPLAY, BAUMENU, SCHIRM, ENDE, TIMEEVNT,
+  AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU, GAMELOAD, DATMENU, KOMPASS, MONITOR, DARSTELL,
+  START, LADEN, WAVEFX, OPTIONEN, HIGHSCOR, SCHLUSS, GELDMENU, SEG15, UBERMENU, ANIM, SOUND, MAP,
+  UEMAP2;
+{$ELSE}
+uses Dialogs, SESSION, BACKGROU, MIDIPLAY, DUMMY, ABRECHNE, BAUMENU, SCHIRM, ENDE, TIMEEVNT,
+  AUKTION, SABOTAGE, GFX, INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL, START, LADEN, OPTIONEN,
+  HIGHSCOR, SCHLUSS, GELDMENU, SEG15, UBERMENU, WASNUN, PAUSE, HELP, ANIM, SOUND, MAP, UEMAP2;
+{$ENDIF}
+
 {$ELSE}
 uses BACKGROU, DUMMY, ABRECHNE, BAUMENU, SCHIRM, ENDE, AUKTION, SABOTAGE, GFX, INFOBOXU, DATMENU,
   KOMPASS, MONITOR, DARSTELL, START, LADEN, OPTIONEN, HIGHSCOR, SCHLUSS, GELDMENU, SEG15, UBERMENU,
   WASNUN, PAUSE, HELP, ANIM, SOUND, MAP, UEMAP2;
 {$ENDIF}
 
+{$IFNDEF ENGLISH}
 {$F-}
 { ADDRESS: MAIN 0x0002000e }
 procedure LoadEconomyModelData;
@@ -467,6 +524,7 @@ begin
   MapOrientationSetFlag := 0;
 end;
 
+{$ENDIF}
 { ADDRESS: MAIN 0x00020faa }
 function ComputePlayerRatingScore(A0: Word): LongInt;
 type
@@ -602,7 +660,13 @@ function TButtonCallbacks.HandleMouseDown;
 begin
  if inherited HandleMouseDown(PointerX,PointerY,C)then
  begin
-  SOUND.PlaySoundEffect(8);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(8);
   HandleMouseDown:=True;
  end
  else HandleMouseDown:=False;
@@ -613,7 +677,13 @@ function TButtonCallbacks.HandleMouseUp;
 begin
  if inherited HandleMouseUp(PointerX,PointerY,C)then
  begin
-  SOUND.PlaySoundEffect(10);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(10);
   HandleMouseUp:=True;
  end
  else HandleMouseUp:=False;
@@ -659,7 +729,13 @@ end;
 procedure TToggleCallbacks.OnStateChange;
 begin
   inherited OnStateChange;
-  SOUND.PlaySoundEffect(9);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(9);
 end;
 
 { ADDRESS: ENGLISH 0x00022446 }
@@ -693,7 +769,13 @@ end;
 procedure TExtendedToggleCallbacks.OnStateChange;
 begin
   inherited OnStateChange;
-  SOUND.PlaySoundEffect(9);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(9);
 end;
 
 {$IFDEF ENGLISH}
@@ -728,7 +810,13 @@ end;
 procedure TScenarioToggleCallbacks.OnStateChange;
 begin
   inherited OnStateChange;
-  SOUND.PlaySoundEffect(9);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(9);
 end;
 {$ENDIF}
 
@@ -756,7 +844,13 @@ end;
 procedure TAlternateToggleCallbacks.OnStateChange;
 begin
   inherited OnStateChange;
-  SOUND.PlaySoundEffect(9);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(9);
 end;
 
 { ADDRESS: MAIN 0x0002172f }
@@ -789,21 +883,39 @@ end;
 procedure TSliderCallbacks.OnArrowPress;
 begin
   inherited OnArrowPress;
-  SOUND.PlaySoundEffect(8);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(8);
 end;
 
 { ADDRESS: MAIN 0x00021808 }
 procedure TSliderCallbacks.OnRelease;
 begin
   inherited OnRelease;
-  SOUND.PlaySoundEffect(10);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(10);
 end;
 
 { ADDRESS: MAIN 0x00021820 }
 procedure TSliderCallbacks.OnPageStep;
 begin
   inherited OnPageStep;
-  SOUND.PlaySoundEffect(9);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(9);
 end;
 
 { ADDRESS: MAIN 0x00021838 }
@@ -851,7 +963,13 @@ end;
 procedure TListCallbacks.OnSelectionChange;
 begin
   inherited OnSelectionChange;
-  SOUND.PlaySoundEffect(9);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(9);
 end;
 
 { ADDRESS: MAIN 0x00021931 }
@@ -891,8 +1009,8 @@ begin
   with PItem(A0)^ do
   begin
   Speed:=GFX.MinInt32(LongInt(Speed),GFX.MaxInt32(LongInt(Speed-10),
-    GFX.ClampNonNegative(LongInt((Speed-PTemplates(MAP.G7372)^[Kind].Base div 4)div 2))+
-    LongInt(PTemplates(MAP.G7372)^[Kind].Base div 4)));
+    GFX.ClampNonNegative(LongInt((Speed-PTemplates(MAP.BuildingAttributesPtr)^[Kind].Base div 4)div 2))+
+    LongInt(PTemplates(MAP.BuildingAttributesPtr)^[Kind].Base div 4)));
   SEG15.AdjustActorBalance(-5000,A1);
   if A1=1 then
   begin
@@ -919,12 +1037,12 @@ begin
  else if N<40960 then R:=N+2560
  else if N<163840 then R:=N+10240
  else R:=GFX.MinInt32(1000000,N+40960);
- case PItems2(MAP.G7372)^[Kind].Kind of
-  9,10,11:R:=GFX.MinInt32(R,PValues2(MAP.G736E)^[Kind].Value);
+ case PItems2(MAP.BuildingAttributesPtr)^[Kind].Kind of
+  9,10,11:R:=GFX.MinInt32(R,PValues2(MAP.BuildingPricesPtr)^[Kind].Value);
  else
   if Kind in D1418 then
-   R:=GFX.MinInt32(R,PValues2(MAP.G736E)^[Kind].Value)
-  else R:=GFX.MinInt32(R,PValues2(MAP.G736E)^[Kind].Value*3);
+   R:=GFX.MinInt32(R,PValues2(MAP.BuildingPricesPtr)^[Kind].Value)
+  else R:=GFX.MinInt32(R,PValues2(MAP.BuildingPricesPtr)^[Kind].Value*3);
  end;
  StepPriceUp:=R;
 end;
@@ -1198,12 +1316,12 @@ type
  TTileClassViews=array[0..255]of TTileClassView;
  PTileClassViews=^TTileClassViews;
 begin
- case ClassCategories[PTileClassViews(MAP.G7372)^[Byte(TileKind)].ClassIndex] of
+ case ClassCategories[PTileClassViews(MAP.BuildingAttributesPtr)^[Byte(TileKind)].ClassIndex] of
   1..2:
-   if (PTileClassViews(MAP.G7372)^[Byte(TileKind)].ClassIndex >= 2) and
-      (PTileClassViews(MAP.G7372)^[Byte(TileKind)].ClassIndex <= 10) then
-     GetTileStatisticsCategory:=GFX.ClassSlotIndices[PTileClassViews(MAP.G7372)^[Byte(TileKind)].ClassIndex]
-   else if PTileClassViews(MAP.G7372)^[Byte(TileKind)].ClassIndex = 11 then
+   if (PTileClassViews(MAP.BuildingAttributesPtr)^[Byte(TileKind)].ClassIndex >= 2) and
+      (PTileClassViews(MAP.BuildingAttributesPtr)^[Byte(TileKind)].ClassIndex <= 10) then
+     GetTileStatisticsCategory:=GFX.ClassSlotIndices[PTileClassViews(MAP.BuildingAttributesPtr)^[Byte(TileKind)].ClassIndex]
+   else if PTileClassViews(MAP.BuildingAttributesPtr)^[Byte(TileKind)].ClassIndex = 11 then
      case Byte(TileKind) of
       28:GetTileStatisticsCategory:=9;
       32:GetTileStatisticsCategory:=7;
@@ -1259,7 +1377,13 @@ begin
  MONITOR.SaveGameToFile(PPath2(@MAP.TileAnchorA[$2C])^+'Last.map');
  for I:=0 to 16 do
   if(I<>11)and(I<>10)then PControlTable2(@MAP.Pad645A[$12])^[I].Hide;
- GFX.ReleaseGameSession;
+
+{$IFDEF ENGLISH}
+GAMELOAD.ReleaseGameSession
+{$ELSE}
+GFX.ReleaseGameSession
+{$ENDIF}
+;
  TControl(MAP.BackgroundFormPtr).Refresh;
 {$IFDEF ENGLISH}
  repeat
@@ -1277,7 +1401,13 @@ begin
  until RequiredMediaPresent;
 {$ENDIF}
  MONITOR.InitializeSessionOptions;
- GFX.InitializeGameResources;
+
+{$IFDEF ENGLISH}
+GAMELOAD.InitializeGameResources
+{$ELSE}
+GFX.InitializeGameResources
+{$ENDIF}
+;
  BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.FileName:=PPath2(@MAP.Pad4E8C[$7A])^+'holiday.mid';
  BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Open;
  BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Play;
@@ -1374,7 +1504,13 @@ MIDIPLAY.SetMidiOutputVolume
 BAUMENU.SetMidiOutputVolume
 {$ENDIF}
 (LongInt(MAP.MidiVolumeBits));
- SOUND.SetWaveOutputVolume(MAP.WaveEffectsVolume);
+
+{$IFDEF ENGLISH}
+WAVEFX.SetWaveOutputVolume
+{$ELSE}
+SOUND.SetWaveOutputVolume
+{$ENDIF}
+(MAP.WaveEffectsVolume);
  if D005A[1]=0 then
  begin
   BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Stop;
@@ -1480,6 +1616,7 @@ begin
   end;
 end;
 
+{$IFNDEF ENGLISH}
 { ADDRESS: MAIN 0x00022ac7 }
 procedure ActivateModeButton;
 begin
@@ -1579,7 +1716,6 @@ end;
 procedure ToggleSelectedModeButton;
 type
  PPointer2=^Pointer;
- PWord2=^Word;
  TBytes2=array[0..0]of Byte;
  PBytes2=^TBytes2;
  TWordPair2=packed record Lo,Hi:Word;end;
@@ -1587,7 +1723,13 @@ type
 begin
  if MAP.B5FBE<>23 then
  begin
-  SOUND.PlaySoundEffect(9);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(9);
   if PBytes2(@MAP.Pad651A)^[ShortInt(MAP.B5FBE)]=1 then
   begin
    DeactivateModeButton(ShortInt(MAP.B5FBE));
@@ -1669,7 +1811,7 @@ MAP.DragPreviewStartX:=MAP.HoveredTileX;
 MAP.DragPreviewStartY:=MAP.HoveredTileY;
 PWordPair2(@MAP.DragPreviewEndCoordBits)^.Lo:=MAP.HoveredTileX;
 PWordPair2(@MAP.DragPreviewEndCoordBits)^.Hi:=MAP.HoveredTileY;
-PWord2(@MAP.Pad6058)^:=1;
+MAP.SelectedConstructionKindWord:=1;
 end;
     17:begin MAP.ActiveMapToolMode:=17;
 BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
@@ -1717,6 +1859,8 @@ begin
   {$I+}
 end;
 
+{$ENDIF}
+{$IFNDEF ENGLISH}
 { ADDRESS: MAIN 0x00023006 }
 procedure ArmTimedEvent(A0: Word; A1, A2, A3, A4: LongInt; A5, A6: Word);
 type
@@ -2002,4 +2146,5 @@ begin
   BlockWrite(A0, MAP.Pad653E[2], 4);
   {$I+}
 end;
+{$ENDIF}
 end.

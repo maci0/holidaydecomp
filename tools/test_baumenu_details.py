@@ -33,7 +33,7 @@ class BaumenuDetailsTest(unittest.TestCase):
             + "\n".join(h + "begin end;" for h in helpers) + "\n" + body + "\nend.\n")
         maps = (ROOT / "src/main/MAP.PAS").read_text()
         globals_ = [next(line for line in maps.splitlines() if line.startswith("  " + name + ":"))
-                    for name in ("Pad6058", "BuildingLongNamesPtr", "G736E", "G7372", "BuildingCategoryNamesPtr")]
+                    for name in ("SelectedConstructionKindStorage", "BuildingLongNamesPtr", "BuildingPricesPtr", "BuildingAttributesPtr", "BuildingCategoryNamesPtr")]
         (work / "MAP.PAS").write_text("unit MAP;interface\nvar\n" + "\n".join(globals_) + "\nimplementation\nend.\n")
         gfx = (ROOT / "src/main/GFX.PAS").read_text()
         self.assertIn("\nfunction FormatScaledInteger(Value: LongInt): string;\n", gfx)
@@ -43,7 +43,8 @@ class BaumenuDetailsTest(unittest.TestCase):
                                       "procedure KeepFormat;begin FormatScaledInteger($12345678);end;\nend.\n")
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU,MAP,GFX;begin\n"
-                           "Inspect(MAP.Pad6058,MAP.Pad6058[1],MAP.BuildingLongNamesPtr,MAP.G736E,MAP.G7372,MAP.BuildingCategoryNamesPtr);\n"
+                           "Inspect(MAP.SelectedConstructionKindStorage,MAP.SelectedConstructionKindStorage[1],\n"
+                           "  MAP.BuildingLongNamesPtr,MAP.BuildingPricesPtr,MAP.BuildingAttributesPtr,MAP.BuildingCategoryNamesPtr);\n"
                            "DrawSelectedBuildingDetails(ProbeObj);KeepFormat;end.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=TIMEOUT, extra_args=("-$S-",))
         image, original = decompile.Image(result.exe_path), decompile.Image(ORIGINAL)

@@ -17,8 +17,11 @@ DOC = ROOT / "STATUS.md"
 
 
 def source_paths() -> list[Path]:
-    names = [f"{unit}.PAS" for _, unit, _, _ in gen_tree.generated_units()]
-    return [ROOT / "src/main" / name for name in [*names, "STATEIO.PAS", "HOLIDAY.DPR", "REACH.PAS", "GRAPHICS.PAS"]]
+    names = {f"{unit}.PAS" for _, unit, _, _ in gen_tree.generated_units()}
+    names.update(("STATEIO.PAS", "HOLIDAY.DPR", "REACH.PAS", "GRAPHICS.PAS",
+                  "MIDIPLAY.PAS", "SESSION.PAS", "TIMEEVNT.PAS", "COMMONTX.PAS",
+                  "DATVIEWS.PAS", "GAMELOAD.PAS", "MAPTOOLS.PAS", "WAVEFX.PAS"))
+    return [ROOT / "src/main" / name for name in sorted(names)]
 
 
 def source_hash() -> str:
@@ -26,7 +29,7 @@ def source_hash() -> str:
     paths = source_paths() + [ROOT / p for p in (
         "tools/gen_tree.py", "tools/gen_data.py", "tools/gen_pools.py",
         "tools/gen_tables.py", "tools/dfm_extract.py",
-        "tools/gen_forms.py", "src/main/forms/layouts.json",
+        "tools/gen_forms.py", "src/main/forms/layouts.json", "src/english/forms/layouts.json",
         "templates/REACH.PAS", "build.sh", "rebrew-project.toml", "uv.lock",
         "src/main/library/WINPROCS.INC",
         "tools/optimize_executable.py",
@@ -59,19 +62,21 @@ def report(measure: bool = False) -> dict:
         if entry.get("status") in {"EXACT", "RELOC"}:
             totals[entry["status"].lower()] += 1
     measurement = None
+    english_measurement = None
     if JSON_PATH.exists():
         previous = json.loads(JSON_PATH.read_text())
         if previous.get("source_sha256") == fingerprint:
             measurement = previous.get("measurement")
-    if measure:
+            english_measurement = previous.get("english_measurement")
+    def measure_image(reference, artifact, raw):
         from rebrew.formats import ne_analysis
-        original = ne_analysis.NeImage(ROOT / "original/holiday.exe")
-        rebuilt = ne_analysis.NeImage(ROOT / "dist/HOLIDAY.EXE")
+        original = ne_analysis.NeImage(ROOT / reference)
+        rebuilt = ne_analysis.NeImage(ROOT / artifact)
         covered, total, segments = ne_analysis.comparison_content(original, rebuilt, 16)
-        measurement = {
+        return {
             "metric": "whole-file matching-window union", "window": 16,
-            "artifact": "dist/HOLIDAY.EXE", "stage": "stock W8LOSS output",
-            "raw_input_sha256": hashlib.sha256((ROOT / "bin/main/HOLIDAY.EXE").read_bytes()).hexdigest(),
+            "artifact": artifact, "stage": "stock W8LOSS output",
+            "raw_input_sha256": hashlib.sha256((ROOT / raw).read_bytes()).hexdigest(),
             "covered_bytes": covered, "reference_bytes": total,
             "same_offset_bytes": sum(a == b for a, b in zip(original.data, rebuilt.data)),
             "rebuilt_bytes": len(rebuilt.data), "raw_exact": original.data == rebuilt.data,
@@ -80,13 +85,18 @@ def report(measure: bool = False) -> dict:
             "segments": [{"index": index, "bytes": size, "covered_bytes": count}
                          for index, size, count in segments],
         }
+
+    if measure:
+        measurement = measure_image("original/holiday.exe", "dist/HOLIDAY.EXE", "bin/main/HOLIDAY.EXE")
+        if (ROOT / "original/holiday_en.exe").is_file() and (ROOT / "dist/HOLIDAYE.EXE").is_file():
+            english_measurement = measure_image("original/holiday_en.exe", "dist/HOLIDAYE.EXE", "bin/english/HOLIDAY.EXE")
     return {
         "target": "main", "source_sha256": fingerprint,
         "source_files": len(source_paths()), "procedures": dict(sorted(totals.items())),
         "form_layouts": len(json.loads((ROOT / "src/main/forms/layouts.json").read_text())["forms"]),
         "units": [{"file": file, "candidate": counts["candidate"], "empty_stub": counts["empty_stub"]}
                   for file, counts in units.items()],
-        "measurement": measurement,
+        "measurement": measurement, "english_measurement": english_measurement,
     }
 
 
@@ -99,7 +109,7 @@ def render(data: dict) -> str:
         f"**{data['form_layouts']} asset-free form layouts** are tracked in [src/main/forms](src/main/forms/README.md).", "",
         "| Source state | Procedures |", "| --- | ---: |",
         f"| Non-empty source candidates | {counts.get('candidate', 0)} |",
-        f"| Empty scaffold stubs | {counts.get('empty_stub', 0)} |",
+        f"| Empty source bodies | {counts.get('empty_stub', 0)} |",
         f"| No source definition bound | {counts.get('unbound', 0)} |",
         f"| Library-derived procedures | {counts.get('library', 0)} |",
         f"| Recorded raw EXACT verdicts | {counts.get('exact', 0)} |",
@@ -125,6 +135,12 @@ def render(data: dict) -> str:
         ]
     else:
         lines += ["No build measurement for these sources. Build locally, then run `make status-measure`.", ""]
+    english = data.get("english_measurement")
+    if english:
+        lines += ["## English packaged image", "",
+                  f"Same-offset bytes: {english['same_offset_bytes']:,}/{english['reference_bytes']:,}. "
+                  f"Complete-file equality: **{'yes' if english['raw_exact'] else 'no'}**.", "",
+                  f"SHA-256: `{english['rebuilt_sha256']}`.", ""]
     lines += [
         "Binary overlap includes library code, data and resources; it is **not a percentage decompiled**.", "",
         "## By source unit", "", "| Unit | Non-empty candidates | Empty stubs |",
@@ -135,8 +151,8 @@ def render(data: dict) -> str:
         lines.append(f"| [{Path(path).name}]({path}) | {row['candidate']} | {row['empty_stub']} |")
     lines += [
         "", "## Remaining work", "",
-        "- Recover empty and unbound procedures; review incomplete candidate bodies and callees.",
-        "- Verify native behavior and per-procedure bytes before recording matched verdicts.",
+        "- Review native source bindings, genuine empty routines and declaration-only dispatch views.",
+        "- Verify native behavior and per-procedure bindings before recording function verdicts.",
         "- Resolve original field types, object ownership, near/far calls and compiler layout differences.",
         "- Migrate reviewed global ownership into `rebrew-data.toml`; it currently has no verified data rows.",
         "", "Use `rebrew status --json` and `rebrew todo --json` for the managed function inventory.",

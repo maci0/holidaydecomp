@@ -24,7 +24,12 @@ var
 
 implementation
 
+{$IFDEF ENGLISH}
+uses DUMMY, BACKGROU, DATEN, WAVEFX, SCHLUSS, ANIM, SOUND, MAP;
+{$ELSE}
 uses BACKGROU, DUMMY, DATEN, SCHLUSS, ANIM, SOUND, MAP;
+{$ENDIF}
+
 
 {$F-}
 { ADDRESS: MAIN 0x00130002 }
@@ -718,7 +723,13 @@ begin
                (ReadBoundedActorTileState(0, Frame.X, Frame.Y) = 255) then
             begin
               if IsPackedPositionVisible(PCoordinateSlots19(Slots)^[A0].Coordinate) <> 0 then
-                SOUND.PlaySoundEffect(1);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(1);
               PrimaryActorTileStateMap^[PSlots19(Slots)^[A0].W0, PSlots19(Slots)^[A0].W1] := 255;
               PSlots19(Slots)^[A0].W1 := Frame.X;
               PSlots19(Slots)^[A0].W0 := Frame.Y;
@@ -797,7 +808,13 @@ begin
     begin
         if (IsPackedPositionVisible(PCoordinateSlots19(Slots)^[A0].Coordinate) <> 0) and (PSlots19(Slots)^[A0]
           .W18 = 0) then
-        SOUND.PlaySoundEffect(7);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(7);
       Inc(PSlots19(Slots)^[A0].W18);
 
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
@@ -959,7 +976,13 @@ begin
                 PSlots19(Slots)^[A0].W18 := 100;
                 PSlots19(Slots)^[A0].W4 := ResolveAdjacentKind88To107Heading(A0);
               if IsPackedPositionVisible(PCoordinateSlots19(Slots)^[A0].Coordinate) <> 0 then
-                  SOUND.PlaySoundEffect(35);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(35);
               end;
               if (PSlots19(Slots)^[A0].W0 = PSlots19(Slots)^[A0].W22)
         and (PSlots19(Slots)^[A0].W1 = PSlots19(Slots)^[A0].W24) then
@@ -1018,7 +1041,13 @@ begin
         end;
       end;
       0: begin
-              if IsPackedPositionVisible(PCoordinateSlots19(Slots)^[A0].Coordinate) <> 0 then SOUND.PlaySoundEffect(29);
+              if IsPackedPositionVisible(PCoordinateSlots19(Slots)^[A0].Coordinate) <> 0 then
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(29);
         if PSlots19(Slots)^[A0].W26 < 220 then
           PSlots19(Slots)^[A0].W26 := PSlots19(Slots)^[A0].W26 + 3
         else
@@ -1366,7 +1395,13 @@ begin
       Inc(PSlots19(Slots)^[A0].W18);
       if PSlots19(Slots)^[A0].W18 = 9 then
           if IsPackedPositionVisible(PCoordinateSlots19(Slots)^[A0].Coordinate) <> 0 then
-        SOUND.PlaySoundEffect(41);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(41);
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
         RemoveActorSlot(A0)
       else
@@ -1380,7 +1415,13 @@ begin
       Inc(PSlots19(Slots)^[A0].W18);
       if PSlots19(Slots)^[A0].W18 = 9 then
           if IsPackedPositionVisible(PCoordinateSlots19(Slots)^[A0].Coordinate) <> 0 then
-        SOUND.PlaySoundEffect(41);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(41);
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
         RemoveActorSlot(A0)
       else
@@ -1394,7 +1435,13 @@ begin
       Inc(PSlots19(Slots)^[A0].W18);
       if PSlots19(Slots)^[A0].W18 = 9 then
           if IsPackedPositionVisible(PCoordinateSlots19(Slots)^[A0].Coordinate) <> 0 then
-        SOUND.PlaySoundEffect(41);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(41);
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
         RemoveActorSlot(A0)
       else
@@ -1408,7 +1455,13 @@ begin
       Inc(PSlots19(Slots)^[A0].W18);
       if PSlots19(Slots)^[A0].W18 = 9 then
           if IsPackedPositionVisible(PCoordinateSlots19(Slots)^[A0].Coordinate) <> 0 then
-        SOUND.PlaySoundEffect(41);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(41);
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
         RemoveActorSlot(A0)
       else
@@ -1422,7 +1475,13 @@ begin
       Inc(PSlots19(Slots)^[A0].W18);
       if PSlots19(Slots)^[A0].W18 = 9 then
           if IsPackedPositionVisible(PCoordinateSlots19(Slots)^[A0].Coordinate) <> 0 then
-        SOUND.PlaySoundEffect(41);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(41);
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
         RemoveActorSlot(A0)
       else
@@ -1436,7 +1495,13 @@ begin
       Inc(PSlots19(Slots)^[A0].W18);
       if PSlots19(Slots)^[A0].W18 = 9 then
           if IsPackedPositionVisible(PCoordinateSlots19(Slots)^[A0].Coordinate) <> 0 then
-        SOUND.PlaySoundEffect(41);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(41);
       if PSlots19(Slots)^[A0].W18 >= PSlots19(Slots)^[A0].L1A then
         RemoveActorSlot(A0)
       else

@@ -235,8 +235,14 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses WinProcs, WinTypes, MIDIPLAY, BAUMENU, SCHIRM, ENDE, GFX, DATMENU, HIGHSCOR, SCHLUSS, CREDIT,
-  WASNUN, PAUSE, HELP, ANIM, SOUND, MAP;
+{$IFDEF ENGLISH}
+uses WINPROCS, WINTYPES, SESSION, HELP, MIDIPLAY, BAUMENU, SCHIRM, ENDE, WASNUN, PAUSE, GFX,
+  DATMENU, WAVEFX, HIGHSCOR, SCHLUSS, CREDIT, ANIM, SOUND, MAP;
+{$ELSE}
+uses WinProcs, WinTypes, SESSION, MIDIPLAY, BAUMENU, SCHIRM, ENDE, GFX, DATMENU, HIGHSCOR, SCHLUSS,
+  CREDIT, WASNUN, PAUSE, HELP, ANIM, SOUND, MAP;
+{$ENDIF}
+
 {$ELSE}
 uses WinProcs, WinTypes, BAUMENU, SCHIRM, ENDE, GFX, DATMENU, HIGHSCOR, SCHLUSS, CREDIT, WASNUN,
   PAUSE, HELP, ANIM, SOUND, MAP;
@@ -310,7 +316,7 @@ var
   Options: TOptionsControl12 absolute MAP.Pad6ED4;
 begin
   HIGHSCOR.ShowHighScoreWindow(DATMENU.PBlk8(MAP.HighscoreFormPtr)^);
-  PChar(SourceControl)[$C8C] := #1;
+  DATMENU.PBlk8(MAP.HighscoreFormPtr)^.BC8C := 1;
   SourceControl.Enabled := True;
   Options.Root.Enabled := False;
 end;
@@ -837,7 +843,13 @@ procedure TOptionenform.CloseOptionsWindow;
 begin
   Hide;
   DATEN.RestoreWindowEnabledStates;
-  DATEN.DeactivateModeButton(2);
+
+{$IFDEF ENGLISH}
+SESSION.DeactivateModeButton
+{$ELSE}
+DATEN.DeactivateModeButton
+{$ENDIF}
+(2);
   ReleaseOptionsBitmaps;
   SCHIRM.ResumeMainAnimationTimer;
   TForm(MAP.MainScreenFormPtr).SetFocus;

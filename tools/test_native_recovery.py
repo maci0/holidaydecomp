@@ -620,7 +620,7 @@ _LINKED_DATA = {
     0x667C: ('NewsQueueEmptyFlag', 0), 0x667D: ('NewsAutoPlaybackActive', 0),
     0x6056: ('ActiveMapToolMode', 0), 0x7342: ('TileAnchorB', 252),
     0x663A: ('NewsQueuePtr', 0), 0x663E: ('NewsTemplateTablePtrs', 0),
-    0x6058: ('Pad6058', 0), 0x736A: ('BuildingLongNamesPtr', 0), 0x7362: ('BuildingCategoryNamesPtr', 0),
+    0x6058: ('SelectedConstructionKindStorage', 0), 0x736A: ('BuildingLongNamesPtr', 0), 0x7362: ('BuildingCategoryNamesPtr', 0),
     0x54E2: ('Pad54DC', 6), 0x54E6: ('Tbl54E6', 0),
     0x54EA: ('Pad54EA', 0), 0x54EE: ('Pad54EA', 4), 0x54F6: ('Pad54F6', 0),
     0x5FC0: ('W5FC0', 0), 0x5FC2: ('W5FC2', 0), 0x5FE2: ('MainMapCanvasHandle', 0),
@@ -640,7 +640,7 @@ _LINKED_DATA = {
     0x705A: ('G705A', 0), 0x705C: ('G705C', 0),
     0x7056: ('G7056', 0), 0x7058: ('G7058', 0),
     0x705E: ('G705E', 0), 0x6512: ('Pad64F6', 0x1C),
-    0x7372: ('G7372', 0), 0x6F24: ('G6F24', 0),
+    0x7372: ('BuildingAttributesPtr', 0), 0x6F24: ('G6F24', 0),
     0x6042: ('P6042', 0), 0x6044: ('P6042', 2),
     0x6046: ('P6046', 0), 0x6048: ('P6046', 2),
     0x6609: ('Pad6600', 9),
@@ -660,7 +660,7 @@ _LINKED_DATA = {
     0x6F10: ('W6F10', 0), 0x6F12: ('W6F12', 0),
     0x6F14: ('W6F14', 0), 0x6F16: ('W6F16', 0),
     0x6F18: ('W6F18', 0), 0x6F1A: ('W6F1A', 0), 0x6F1C: ('W6F1C', 0),
-    0x7366: ('BuildingShortNamesPtr', 0), 0x736E: ('G736E', 0),
+    0x7366: ('BuildingShortNamesPtr', 0), 0x736E: ('BuildingPricesPtr', 0),
     0x337C: ('Data3200', 0x17C),
     0x3C2E: ('Data3C00', 0x2E), 0x3C30: ('Data3C00', 0x30),
     0x6F2C: ('Pad6F30', -4), 0x6F2E: ('Pad6F30', -2),
@@ -671,8 +671,8 @@ _LINKED_DATA = {
     0x6536: ('Pad6536', 0), 0x6548: ('Pad653E', 0xA),
     0x65BC: ('G65BC', 0), 0x550C: ('TerrainSlopeKindMap', 0),
     0x734E: ('Pad734E', 0),
-    0x65E8: ('Pad65E8', 0), 0x65F8: ('Pad65E8', 16),
-    0x65F0: ('Pad65E8', 8),
+    0x65E8: ('InfoBoxTablesStorage', 0), 0x65F8: ('InfoBoxTablesStorage', 16),
+    0x65F0: ('InfoBoxTablesStorage', 8),
     0x1358: ('Set1358', 0), 0x1378: ('Set1378', 0),
     0x1418: ('Set1418', 0), 0x1438: ('Set1438', 0),
     0x1479: ('Data1400', 0x79), 0x1458: ('Data1400', 0x58),
@@ -1256,7 +1256,7 @@ class NativeRecoveryTest(unittest.TestCase):
             with self.subTest(unit=unit):
                 self.assertEqual(symbols[unit.upper() + '.$CODE'][0], index)
         self.assertEqual(symbols['STATEIO.$CODE'][0], 0)
-        for name, address in (('MapShift22', 0x4A82), ('G7372', 0x7372),
+        for name, address in (('MapShift22', 0x4A82), ('BuildingAttributesPtr', 0x7372),
                               ('UnresolvedBuffer', 0x7376), ('ContextHints', 0x737A)):
             with self.subTest(storage=name):
                 self.assertEqual(symbols[name], (data_segment, address))
@@ -1614,7 +1614,7 @@ class NativeRecoveryTest(unittest.TestCase):
         game = {0x0E13: 'LoadInfoBoxData', 0x17F3: 'InitializeInfoBoxEntryBitmaps'}
         units = {29: 'CONTROLS', 30: 'FORMS', 33: 'SYSTEM'}
         excluded, data_addresses, direct_calls = set(), set(), 0
-        self.assertEqual(symbols['Pad65E8'][0], data_owner)
+        self.assertEqual(symbols['InfoBoxTablesStorage'][0], data_owner)
         for ins in instructions:
             if ins.address < 0x28C:
                 continue
@@ -1630,7 +1630,7 @@ class NativeRecoveryTest(unittest.TestCase):
                 self.assertIn(ins.disp, range(0x65E8, 0x65FC, 2))
                 position = ins.address + ins.disp_offset
                 self.assertEqual(int.from_bytes(actual[position:position + 2], 'little'),
-                                 symbols['Pad65E8'][1] + ins.disp - 0x65E8)
+                                 symbols['InfoBoxTablesStorage'][1] + ins.disp - 0x65E8)
                 excluded.update((position, position + 1))
                 data_addresses.add(ins.disp)
         self.assertEqual(direct_calls, 16)
@@ -2413,7 +2413,7 @@ class NativeRecoveryTest(unittest.TestCase):
         original_targets = decompile.internal_call_address_targets(native)
         targets = decompile.internal_call_address_targets(rebuilt)
         data = {0x54F2: ('Sel10Board', 0), 0x5514: ('TileOwnerIdMap', 0),
-                0x6F20: ('Pad1786', 2), 0x7372: ('G7372', 0)}
+                0x6F20: ('Pad1786', 2), 0x7372: ('BuildingAttributesPtr', 0)}
         for start, size in ((0x0EDA, 884), (0x124E, 907)):
             with self.subTest(start=hex(start)):
                 reference = native.segments[15].at(start, size)
@@ -6807,8 +6807,8 @@ class NativeRecoveryTest(unittest.TestCase):
         bindings.update({0x6056: ('ActiveMapToolMode', 0), 0x65D6: ('GameCalendar', 0),
                          0x65D8: ('GameCalendar', 2), 0x722E: ('MapWorkspacePointers', 60)})
         bindings[0x13F8] = ('PadData1200_018A', 0x6E)
-        bindings.update({0x65E8: ('Pad65E8', 0), 0x65F8: ('Pad65E8', 16),
-                         0x65F0: ('Pad65E8', 8), 0x134C: ('ClassSlotIndices', 0)})
+        bindings.update({0x65E8: ('InfoBoxTablesStorage', 0), 0x65F8: ('InfoBoxTablesStorage', 16),
+                         0x65F0: ('InfoBoxTablesStorage', 8), 0x134C: ('ClassSlotIndices', 0)})
         bindings.update({0x65: ('D0054', 0x11), 0x86: ('D0086', 0),
                          0x87: ('D0086', 1), 0x88: ('D0086', 2),
                          0x6540: ('Pad653E', 2), 0x6542: ('Pad653E', 4)})
@@ -7839,7 +7839,7 @@ class NativeRecoveryTest(unittest.TestCase):
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[12]
                     if decl.startswith('procedure TOptionsScoresButton.Activate;'))
         self.assertIn('HIGHSCOR.ShowHighScoreWindow(DATMENU.PBlk8(MAP.HighscoreFormPtr)^);', body)
-        self.assertIn('PChar(SourceControl)[$C8C] := #1;', body)
+        self.assertIn('DATMENU.PBlk8(MAP.HighscoreFormPtr)^.BC8C := 1;', body)
         self.assertIn('SourceControl.Enabled := True;', body)
         self.assertIn('Options.Root.Enabled := False;', body)
 

@@ -9,8 +9,13 @@ unit Help;
 {$F+}
 interface
 
+{$IFDEF ENGLISH}
+uses DATVIEWS, WinTypes, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils;
+{$ELSE}
 uses DATMENU, WinTypes, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN,
   SEG24;
+{$ENDIF}
+
 
 procedure InitializeContextHintWindow(P: PBitmapForm8);
 procedure ReleaseContextHintBitmap(P: PBlk8);
@@ -28,7 +33,13 @@ type
 
 implementation
 
+{$IFDEF ENGLISH}
+uses WINPROCS, DIALOGS, ABRECHNE, BACKGROU, DATEN, SCHIRM, ENDE, GFX, DATMENU, MONITOR, ANIM,
+  SOUND, MAP, SEG24;
+{$ELSE}
 uses WinProcs, Dialogs, BACKGROU, SCHIRM, ENDE, GFX, MONITOR, ANIM, SOUND, MAP;
+{$ENDIF}
+
 
 { ADDRESS: MAIN 0x00083d02 }
 procedure InitializeContextHintWindow(P: PBitmapForm8);

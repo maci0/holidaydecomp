@@ -161,8 +161,14 @@ type
 
 implementation
 
+{$IFDEF ENGLISH}
+uses WINPROCS, DATEN, BAUMENU, SCHIRM, ENDE, WASNUN, SABOTAGE, GFX, INFOBOXU, KOMPASS, MONITOR,
+  LADEN, WAVEFX, GELDMENU, SEG15, ANIM, SOUND, BAUEN, MAP;
+{$ELSE}
 uses WinProcs, DATEN, BAUMENU, SCHIRM, ENDE, SABOTAGE, GFX, INFOBOXU, KOMPASS, MONITOR, LADEN,
   GELDMENU, SEG15, ANIM, SOUND, BAUEN, MAP;
+{$ENDIF}
+
 
 {$F-}
 { ADDRESS: MAIN 0x000501d4 }
@@ -199,7 +205,13 @@ else
 if A.B65B8 = True then begin
  WinProcs.BitBlt(A.H6588, 194, 124, 54, 34, A.H6594, Tables.P168C[A.W65B4].X, Tables.P168C[A.W65B4].Y, $00CC0020);
  Inc(A.W65B4);
-if A.W65B4 = 5 then SOUND.PlaySoundEffect(20);
+if A.W65B4 = 5 then
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(20);
 if A.W65B4 = 7 then begin A.W65B4 := 0; A.B65B8 := False; end;
 end else
  WinProcs.BitBlt(A.H6588, 194, 124, 54, 34, A.H6594, Tables.P168C[0].X, Tables.P168C[0].Y, $00CC0020);
@@ -600,9 +612,27 @@ begin
           Inc(A.Phase);
           A.TickStamp := GetTickCount;
           case A.Phase of
-            1: SOUND.PlaySoundEffect($1A);
-            2: SOUND.PlaySoundEffect($1B);
-            3: SOUND.PlaySoundEffect($1C);
+            1:
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+($1A);
+            2:
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+($1B);
+            3:
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+($1C);
           end;
           A.B65B8 := True;
           DrawAuctionBidPanel(A.Bidder);
@@ -851,6 +881,7 @@ begin
 if (Shift = []) or (Shift = [ssShift]) then begin
  case Key of
  $1B,$20: begin CloseAuctionWindow; ResolveAuctionWithComputerBid; end;
+{$IFNDEF ENGLISH}
  $0D: if (DATEN.Pair0060[3] <> 0) and not A.Active then begin
   A.Active := True;
 A.H658C := A.B657C.Canvas.Handle;
@@ -867,6 +898,7 @@ GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 200, 35, 100, 0, 1, A.T
 GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 200, 46, 100, 0, 1, A.Texts^[1]);
 TAuktionsform(A.Form).knopfimage.Refresh;
  end else RaiseAuctionBid(1);
+{$ENDIF}
  end;
 end else if (Shift = [ssAlt]) and (Key = $73) then begin
  CloseAuctionWindow; ResolveAuctionWithComputerBid;

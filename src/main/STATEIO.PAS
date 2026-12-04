@@ -9,10 +9,25 @@ procedure LoadAndValidateInstallationPaths;
 procedure GameResourceShutdownHook;
 procedure InitializeGameOptions;
 implementation
+{$IFDEF ENGLISH}
+{$IFDEF ENGLISH}
+uses MPLAYER, BUTTONS, EXTCTRLS, GRAPHICS, CONTROLS, FORMS, CLASSES, SYSUTILS, DIALOGS, SESSION,
+  HELP, BACKGROU, DATEN, BAUMENU, SCHIRM, ENDE, AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU,
+  DATMENU, KOMPASS, MONITOR, DARSTELL, START, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, SEG15, UBERMENU,
+  SOUND, BAUEN, MAP, UEMAP2;
+{$ELSE}
+uses MPlayer, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, Dialogs, SESSION,
+  BACKGROU, DATEN, BAUMENU, SCHIRM, ENDE, AUKTION, SABOTAGE, GFX, INFOBOXU, DATMENU, KOMPASS,
+  MONITOR, DARSTELL, START, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, SEG15, UBERMENU, WASNUN, PAUSE,
+  HELP, SOUND, BAUEN, MAP, UEMAP2;
+{$ENDIF}
+
+{$ELSE}
 uses MPlayer, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, Dialogs, BACKGROU,
   DATEN, BAUMENU, SCHIRM, ENDE, AUKTION, SABOTAGE, GFX, INFOBOXU, DATMENU, KOMPASS, MONITOR,
   DARSTELL, START, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, SEG15, UBERMENU, WASNUN, PAUSE, HELP, SOUND,
   BAUEN, MAP, UEMAP2;
+{$ENDIF}
 { ADDRESS: MAIN 0x00000243 }
 procedure WriteTerrainSnapshot;
 const
@@ -109,7 +124,7 @@ begin
   BlockWrite(StateFile, P6050, 4);
   BlockWrite(StateFile, B6054, 1);
   BlockWrite(StateFile, ActiveMapToolMode, 2);
-  BlockWrite(StateFile, Pad6058, 2);
+  BlockWrite(StateFile, SelectedConstructionKindStorage, 2);
   BlockWrite(StateFile, HoveredTileX, 4);
   BlockWrite(StateFile, W605E, 2);
   BlockWrite(StateFile, W6062, 2);
@@ -230,7 +245,7 @@ begin
  BlockRead(StateFile,MAP.P6050,4);
  BlockRead(StateFile,MAP.B6054,1);
  BlockRead(StateFile,MAP.ActiveMapToolMode,2);
- BlockRead(StateFile,MAP.Pad6058,2);
+ BlockRead(StateFile,MAP.SelectedConstructionKindStorage,2);
  BlockRead(StateFile,MAP.HoveredTileX,4);
  BlockRead(StateFile,MAP.W605E,2);
  BlockRead(StateFile,MAP.W6062,2);
@@ -278,8 +293,7 @@ end;
 { ADDRESS: ENGLISH 0x0000196d }
 { ADDRESS: MAIN 0x000017bc }
 procedure LoadAndValidateInstallationPaths;
-type PWordValue=^Word;
- TInstallationPath=string[144];PInstallationPath=^TInstallationPath;
+type TInstallationPath=string[144];PInstallationPath=^TInstallationPath;
 const
  MissingSetupMessage='Bitte starten Sie zun'#228'chst SETUP.EXE von der HOLIDAY ISLAND CD.';
  MissingMediaMessage='Bitte legen Sie die HOLIDAY ISLAND CD in das CD-Rom Laufwerk und starten Sie HOLIDAY ISLAND neu.';
@@ -429,7 +443,7 @@ begin
   if MessageDlg(MissingMediaMessage,mtInformation,[mbOK],0)=mrOK then Halt(0) else Halt(0);
 {$ENDIF}
  end;
- PWordValue(@MAP.Pad6058)^:=0;
+ MAP.SelectedConstructionKindWord:=0;
 end;
 { ADDRESS: MAIN 0x00001e9b }
 procedure GameResourceShutdownHook;

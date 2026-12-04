@@ -127,7 +127,13 @@ type
 
 implementation
 
+{$IFDEF ENGLISH}
+uses WINPROCS, DUMMY, BACKGROU, BAUMENU, SCHIRM, ENDE, GFX, WAVEFX, SCHLUSS, SEG15, CREDIT, SOUND,
+  MAP;
+{$ELSE}
 uses WinProcs, BACKGROU, DUMMY, BAUMENU, SCHIRM, ENDE, GFX, SCHLUSS, SEG15, CREDIT, SOUND, MAP;
+{$ENDIF}
+
 
 procedure TMenuControlCalls.Activate;
 begin
@@ -366,7 +372,7 @@ begin
       begin
         with A^ do
           if (Count<=500) and (TileOwnerIdMap^[X,Y]=1) and
-            (PKinds16(G7372)^[Kind].Category=Mode) then
+            (PKinds16(BuildingAttributesPtr)^[Kind].Category=Mode) then
           begin
             Entries^[Count]:=A;
             Inc(Count);
@@ -381,7 +387,7 @@ begin
     begin
       with B^ do
         if (Count<=500) and (TileOwnerIdMap^[X,Y]=1) and
-          (PKinds16(G7372)^[Kind].Category=Mode) then
+          (PKinds16(BuildingAttributesPtr)^[Kind].Category=Mode) then
         begin
           Entries^[Count]:=B;
           Inc(Count);
@@ -403,16 +409,16 @@ begin
             PNames16(BuildingShortNamesPtr)^[Kind]);
           BitBlt(TImage(Menu^.Image).Canvas.Handle,108,Count*16+47,32,16,
             Menu^.MenuOffBitmap.Canvas.Handle,
-            (9-(((LongInt(Value10)*100 div PKinds16(G7372)^[Kind].Weight)-1) div 10))*32,0,$00CC0020);
+            (9-(((LongInt(Value10)*100 div PKinds16(BuildingAttributesPtr)^[Kind].Weight)-1) div 10))*32,0,$00CC0020);
           DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],108,Count*16+48,32,0,1,
-            IntToStr(LongInt(Value10)*100 div PKinds16(G7372)^[Kind].Weight));
+            IntToStr(LongInt(Value10)*100 div PKinds16(BuildingAttributesPtr)^[Kind].Weight));
           BitBlt(TImage(Menu^.Image).Canvas.Handle,180,Count*16+47,32,16,
             Menu^.MenuOffBitmap.Canvas.Handle,
             (9-(((LongInt(State)*100 div 127)-1) div 10))*32,0,$00CC0020);
           DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],180,Count*16+48,32,0,1,
             IntToStr(LongInt(State)*100 div 127));
           DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],190,Count*16+48,100,0,2,
-            GFX.FormatScaledInteger(LongInt(Value10)*Cost12-PFactors16(G736E)^[Kind].Value));
+            GFX.FormatScaledInteger(LongInt(Value10)*Cost12-PFactors16(BuildingPricesPtr)^[Kind].Value));
         end;
       else
         with PNodeB16(Entries^[Index])^ do
@@ -430,7 +436,7 @@ begin
           DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],180,Count*16+48,32,0,1,
             IntToStr(LongInt(State)*100 div 127));
           DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],190,Count*16+48,100,0,2,
-            GFX.FormatScaledInteger(LongInt(Percent15)*Cost16 div 100-PFactors16(G736E)^[Kind].Value));
+            GFX.FormatScaledInteger(LongInt(Percent15)*Cost16 div 100-PFactors16(BuildingPricesPtr)^[Kind].Value));
         end;
       end;
   end;
@@ -441,7 +447,7 @@ begin
     else
       with PNodeB16(Entries^[Selected])^ do
         DrawBitmapText(Menu^.Image,9,200,265,67,0,1,
-          GFX.FormatScaledHundredths(((Cost16*100) div 30) div PKinds16(G7372)^[Kind].Weight));
+          GFX.FormatScaledHundredths(((Cost16*100) div 30) div PKinds16(BuildingAttributesPtr)^[Kind].Weight));
     end;
 end;
 
@@ -1457,7 +1463,13 @@ begin
         end;
       end;
   end;
-  if (Owner=1) and Changed then SOUND.PlaySoundEffect(17);
+  if (Owner=1) and Changed then
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(17);
   DragPreviewActiveFlag:=0;
   DATEN.G0056:=1;
   TryPlaceOwnedTileLine:=Changed;

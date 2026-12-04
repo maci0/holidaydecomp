@@ -1240,6 +1240,14 @@ def data_includes(blocks, support, aliases) -> dict[str, str]:
         if unit == 'SEG24':
             text += '\n' + support + '\n'
         views = [declaration for _, declaration in aliases.get(unit, [])]
+        if unit == 'SCHIRM':
+            text += (
+                '\ntype\n  TInfoBoxModeLookup = packed record\n'
+                '    Prefix: array[0..$17C] of Byte;\n'
+                '    ByBuildingClass: array[0..0] of ShortInt;\n'
+                '  end;\n'
+            )
+            views.append('  InfoBoxModeLookup: TInfoBoxModeLookup absolute Data1600;')
         if unit == 'START':
             # The six English additions follow scenario six in native VMT order.
             declarations = []

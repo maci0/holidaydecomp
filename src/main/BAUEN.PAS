@@ -69,7 +69,16 @@ procedure ReleaseBuildState;
 
 implementation
 
+{$IFDEF ENGLISH}
+{$IFDEF ENGLISH}
+uses DATEN, TIMEEVNT, GFX, SCHLUSS, SEG15, ANIM, MAP, SEG24;
+{$ELSE}
+uses DATEN, TIMEEVNT, GFX, SCHLUSS, SEG15, ANIM, MAP, SEG24;
+{$ENDIF}
+
+{$ELSE}
 uses DATEN, GFX, SCHLUSS, SEG15, ANIM, MAP, SEG24;
+{$ENDIF}
 
 {$IFDEF ENGLISH}
 { ADDRESS: ENGLISH 0x00160002 }
@@ -226,11 +235,11 @@ type
 begin
   MatchesBuildingChoiceRule :=
     ((PRules21(AIBuildingRulesTablePtr)^[Kind].B0 = $FF) or
-     (PRules21(AIBuildingRulesTablePtr)^[Kind].B0 = PBuildings21(G7372)^[Building].W8)) and
+     (PRules21(AIBuildingRulesTablePtr)^[Kind].B0 = PBuildings21(BuildingAttributesPtr)^[Building].W8)) and
     ((PRules21(AIBuildingRulesTablePtr)^[Kind].B1 = $FF) or
-     (PRules21(AIBuildingRulesTablePtr)^[Kind].B1 = PBuildings21(G7372)^[Building].W10) or
+     (PRules21(AIBuildingRulesTablePtr)^[Kind].B1 = PBuildings21(BuildingAttributesPtr)^[Building].W10) or
      (PRules21(AIBuildingRulesTablePtr)^[Kind].B2 = $FF) or
-     (PRules21(AIBuildingRulesTablePtr)^[Kind].B2 = PBuildings21(G7372)^[Building].W10)) and
+     (PRules21(AIBuildingRulesTablePtr)^[Kind].B2 = PBuildings21(BuildingAttributesPtr)^[Building].W10)) and
     ((PRules21(AIBuildingRulesTablePtr)^[Kind].B3 = $FF) or (PRules21(AIBuildingRulesTablePtr)^[Kind].B3 = Building) or
      (PRules21(AIBuildingRulesTablePtr)^[Kind].B4 = $FF) or (PRules21(AIBuildingRulesTablePtr)^[Kind].B4 = Building) or
      (PRules21(AIBuildingRulesTablePtr)^[Kind].B5 = $FF) or (PRules21(AIBuildingRulesTablePtr)^[Kind].B5 = Building) or
@@ -642,8 +651,8 @@ begin
     begin
       if IsValidMapPoint(I, J) and not (StructureTileKindMap^[I, J] in Set1358) and
         (TileOwnerIdMap^[I, J] = Actor) and
-        ((PRules21(G7372)^[StructureTileKindMap^[I, J]].Tag = 0) or
-         (PRules21(G7372)^[StructureTileKindMap^[I, J]].Tag = 1)) then
+        ((PRules21(BuildingAttributesPtr)^[StructureTileKindMap^[I, J]].Tag = 0) or
+         (PRules21(BuildingAttributesPtr)^[StructureTileKindMap^[I, J]].Tag = 1)) then
       begin
         HasNearbyActorTag01Tile := True;
         Found := True;
@@ -661,7 +670,7 @@ begin
       if GetCoarseMapValue(X, Y) < 180 then
         MeetsActorBuildSiteRules := False;
   end;
-  case PRules21(G7372)^[Kind].Tag of
+  case PRules21(BuildingAttributesPtr)^[Kind].Tag of
     11, 9:
       begin
         if HasNearbyActorTag01Tile then
@@ -870,9 +879,9 @@ begin
       end;
     Level := (High + Low) div 2;
     if (Level > 0) and (Level < 10) and
-      (((PRules21(G7372)^[Kind].LevelMode = 0) and (Level <= 2)) or
-       ((PRules21(G7372)^[Kind].LevelMode = 1) and (Level >= 3)) or
-       (PRules21(G7372)^[Kind].LevelMode = 2)) then
+      (((PRules21(BuildingAttributesPtr)^[Kind].LevelMode = 0) and (Level <= 2)) or
+       ((PRules21(BuildingAttributesPtr)^[Kind].LevelMode = 1) and (Level >= 3)) or
+       (PRules21(BuildingAttributesPtr)^[Kind].LevelMode = 2)) then
     begin
       Fixed.B0[Actor] := Level;
       Fixed.W2[Actor] := 1;
@@ -1466,11 +1475,11 @@ begin
   begin
     with First^ do
       if TileOwnerIdMap^[Coord.X, Coord.Y] = Actor then
-        if PCosts21(G736E)^[Kind].Limit > Weight * Value then
-          if Weight * 100 div PRules21(G7372)^[Kind].Capacity < Best then
+        if PCosts21(BuildingPricesPtr)^[Kind].Limit > Weight * Value then
+          if Weight * 100 div PRules21(BuildingAttributesPtr)^[Kind].Capacity < Best then
           begin
             X := Coord;
-            Best := Weight * 100 div PRules21(G7372)^[Kind].Capacity;
+            Best := Weight * 100 div PRules21(BuildingAttributesPtr)^[Kind].Capacity;
           end;
     First := First^.Next;
   end;
@@ -1479,9 +1488,9 @@ begin
   begin
     with Second^ do
       if TileOwnerIdMap^[Coord.X, Coord.Y] = Actor then
-        if PCosts21(G736E)^[Kind].Limit > Percent * Value div 100 then
+        if PCosts21(BuildingPricesPtr)^[Kind].Limit > Percent * Value div 100 then
           if Percent < Best then
-            if PRules21(G7372)^[Kind].Mode <> 1 then
+            if PRules21(BuildingAttributesPtr)^[Kind].Mode <> 1 then
             begin
               X := Coord;
               Best := Percent;
@@ -1554,10 +1563,10 @@ begin
               Tile := StructureTileKindMap^[Spot.X, Spot.Y];
               if Tile <> $FF then
               begin
-                if PRec736E(G736E)^[Tile].A <= 10 then
-                  ArmTimedEvent(9, Actor, 0, PRec736E(G736E)^[Tile].C * 2, 0, Spot.Y, Spot.X)
+                if PRec736E(BuildingPricesPtr)^[Tile].A <= 10 then
+                  ArmTimedEvent(9, Actor, 0, PRec736E(BuildingPricesPtr)^[Tile].C * 2, 0, Spot.Y, Spot.X)
                 else
-                  ArmTimedEvent(9, Actor, 0, PRec736E(G736E)^[Tile].A div 4, 0, Spot.Y, Spot.X);
+                  ArmTimedEvent(9, Actor, 0, PRec736E(BuildingPricesPtr)^[Tile].A div 4, 0, Spot.Y, Spot.X);
               end;
             end
             else
@@ -1841,7 +1850,7 @@ begin
   begin
     Count := 0;
     for Building := 0 to 126 do
-      if MatchesBuildingChoiceRule(Building, Mode) and (PRules21(G7372)^[Building].W12 = 0) then
+      if MatchesBuildingChoiceRule(Building, Mode) and (PRules21(BuildingAttributesPtr)^[Building].W12 = 0) then
       begin
         Inc(Count);
         PPChoices21(@MAP.AIQueueAndChoiceStorage[8])^^[Mode, Count] := Building;

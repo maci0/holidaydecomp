@@ -36,7 +36,12 @@ type
 
 implementation
 
+{$IFDEF ENGLISH}
+uses WINPROCS, WINTYPES, WASNUN, INFOBOXU, KOMPASS, LADEN, OPTIONEN, ANIM, OBJEKT, MAP;
+{$ELSE}
 uses WinProcs, WinTypes, INFOBOXU, KOMPASS, LADEN, OPTIONEN, WASNUN, OBJEKT, MAP;
+{$ENDIF}
+
 
 { ADDRESS: MAIN 0x00063c0f }
 procedure TCreditCloseButton.Activate;
@@ -64,7 +69,11 @@ begin
   Credit.BackgroundBitmap := Graphics.TBitmap.Create;
   Credit.ButtonBitmap := Graphics.TBitmap.Create;
   Credit.PressedButtonBitmap := Graphics.TBitmap.Create;
+{$IFDEF ENGLISH}
+  Credit.BackgroundBitmap.LoadFromFile(MAP.UpgradeDirectoryPath + 'credits.bmp');
+{$ELSE}
   Credit.BackgroundBitmap.LoadFromFile(PAssetPathString(@MAP.G4F98)^ + 'credits.bmp');
+{$ENDIF}
   Credit.ButtonBitmap.LoadFromFile(PAssetPathString(@MAP.G4F98)^ + 'stkn.bmp');
   Credit.PressedButtonBitmap.LoadFromFile(PAssetPathString(@MAP.G4F98)^ + 'stknpr.bmp');
   PNativeCreditCloseButton(@Credit.CloseButton)^.Initialize(

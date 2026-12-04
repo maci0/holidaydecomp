@@ -9,8 +9,13 @@ unit Pause;
 {$F+}
 interface
 
+{$IFDEF ENGLISH}
+uses DATVIEWS, WinTypes, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils;
+{$ELSE}
 uses DATMENU, WinTypes, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN,
   SEG24;
+{$ENDIF}
+
 
 procedure ShowPauseWindow(PauseWindow: Pointer);
 procedure ClosePauseWindow(PauseWindow: Pointer);
@@ -30,7 +35,17 @@ type
 
 implementation
 
+{$IFDEF ENGLISH}
+{$IFDEF ENGLISH}
+uses WINPROCS, DIALOGS, SESSION, HELP, BACKGROU, DATEN, SCHIRM, ENDE, SABOTAGE, GFX, DATMENU,
+  MONITOR, SOUND, MAP, SEG24;
+{$ELSE}
+uses WinProcs, Dialogs, SESSION, BACKGROU, SCHIRM, ENDE, GFX, MONITOR, HELP, SOUND, MAP;
+{$ENDIF}
+
+{$ELSE}
 uses WinProcs, Dialogs, BACKGROU, SCHIRM, ENDE, GFX, MONITOR, HELP, SOUND, MAP;
+{$ENDIF}
 
 { ADDRESS: MAIN 0x00083a45 }
 procedure ShowPauseWindow(PauseWindow:Pointer);
@@ -59,7 +74,13 @@ end;
 procedure ClosePauseWindow(PauseWindow: Pointer);
 begin
   TForm(PauseWindow).Hide;
-  DATEN.DeactivateModeButton(1);
+
+{$IFDEF ENGLISH}
+SESSION.DeactivateModeButton
+{$ELSE}
+DATEN.DeactivateModeButton
+{$ENDIF}
+(1);
   DATEN.RestoreWindowEnabledStates;
   TObject(PBlk8(PauseWindow)^.F180).Free;
   TWinControl(MAP.MainScreenFormPtr).SetFocus;

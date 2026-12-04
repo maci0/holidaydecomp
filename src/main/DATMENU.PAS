@@ -9,9 +9,21 @@ unit Datmenu;
 {$F+}
 interface
 
+{$IFDEF ENGLISH}
+uses DATVIEWS, WinTypes, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN,
+  SEG24;
+{$ELSE}
 uses WinTypes, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN, SEG24;
+{$ENDIF}
+
 
 type
+{$IFDEF ENGLISH}
+  TBitmapForm8 = DATVIEWS.TBitmapForm8;
+  PBitmapForm8 = DATVIEWS.PBitmapForm8;
+  TBlk8 = DATVIEWS.TBlk8;
+  PBlk8 = DATVIEWS.PBlk8;
+{$ELSE}
   TBitmapForm8 = packed record
     Pad17C: array[0..$17B] of Byte;
     Image: TImage;
@@ -34,12 +46,22 @@ type
     BC8C: Byte;
   end;
   PBlk8 = ^TBlk8;
+{$ENDIF}
 {$IFDEF ENGLISH}
   TScoreBytes8 = array[0..$1328] of Byte;
 {$ELSE}
   TScoreBytes8 = array[0..$C8C] of Byte;
 {$ENDIF}
   PScoreBytes8 = ^TScoreBytes8;
+{$IFDEF ENGLISH}
+  TBlob8 = DATVIEWS.TBlob8;
+  PBlob8 = DATVIEWS.PBlob8;
+  TDisp14 = DATVIEWS.TDisp14;
+  PDisp14 = DATVIEWS.PDisp14;
+  TSub292 = DATVIEWS.TSub292;
+  TRec8 = DATVIEWS.TRec8;
+  PRec8 = DATVIEWS.PRec8;
+{$ELSE}
   TBlob8 = packed record
     Pad: array[0..0] of Byte;
   end;
@@ -69,6 +91,7 @@ type
     L2A5: LongInt;
   end;
   PRec8 = ^TRec8;
+{$ENDIF}
   PByte8 = ^Byte;
   PWord8 = ^Word;
   PPointer8 = ^Pointer;
@@ -220,7 +243,17 @@ procedure DeleteSelectedMapFile(var MenuState: TDate8);
 
 implementation
 
+{$IFDEF ENGLISH}
+{$IFDEF ENGLISH}
+uses WINPROCS, DIALOGS, SESSION, HELP, BACKGROU, SCHIRM, ENDE, GFX, KOMPASS, MONITOR, WAVEFX,
+  SOUND, MAP;
+{$ELSE}
+uses WinProcs, Dialogs, SESSION, BACKGROU, SCHIRM, ENDE, GFX, KOMPASS, MONITOR, HELP, SOUND, MAP;
+{$ENDIF}
+
+{$ELSE}
 uses WinProcs, Dialogs, BACKGROU, SCHIRM, ENDE, GFX, KOMPASS, MONITOR, HELP, SOUND, MAP;
+{$ENDIF}
 
 procedure TScrollVmt8.Activate;
 begin
@@ -426,56 +459,104 @@ type
       MAP.Pad6600[9] := $1;
       DrawPressedFileMenuButton($1, @PByte8(Pointer(Self))^);
       TImage(POuter8(Self)^.F17C).Refresh;
-      SOUND.PlaySoundEffect(8);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(8);
     end
     else if IsFileMenuRegionHit(X, Y, $14) then
     begin
       MAP.Pad6600[9] := $14;
       DrawPressedFileMenuButton($13, @PByte8(Pointer(Self))^);
       TImage(POuter8(Self)^.F17C).Refresh;
-      SOUND.PlaySoundEffect(8);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(8);
     end
     else if IsFileMenuRegionHit(X, Y, $16) then
     begin
       MAP.Pad6600[9] := $16;
       DrawPressedFileMenuButton($15, @PByte8(Pointer(Self))^);
       TImage(POuter8(Self)^.F17C).Refresh;
-      SOUND.PlaySoundEffect(8);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(8);
     end
     else if IsFileMenuRegionHit(X, Y, $12) then
     begin
       MAP.Pad6600[9] := $12;
       DrawPressedFileMenuButton($11, @PByte8(Pointer(Self))^);
       TImage(POuter8(Self)^.F17C).Refresh;
-      SOUND.PlaySoundEffect(8);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(8);
     end
     else if IsFileMenuRegionHit(X, Y, $9) then
     begin
       MAP.Pad6600[9] := $9;
       DrawPressedFileMenuButton($8, @PByte8(Pointer(Self))^);
       TImage(POuter8(Self)^.F17C).Refresh;
-      SOUND.PlaySoundEffect(8);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(8);
     end
     else if IsFileMenuRegionHit(X, Y, $B) then
     begin
       MAP.Pad6600[9] := $B;
       DrawPressedFileMenuButton($A, @PByte8(Pointer(Self))^);
       TImage(POuter8(Self)^.F17C).Refresh;
-      SOUND.PlaySoundEffect(8);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(8);
     end
     else if IsFileMenuRegionHit(X, Y, $E) then
     begin
       MAP.Pad6600[9] := $E;
       DrawPressedFileMenuButton($D, @PByte8(Pointer(Self))^);
       TImage(POuter8(Self)^.F17C).Refresh;
-      SOUND.PlaySoundEffect(8);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(8);
     end
     else if IsFileMenuRegionHit(X, Y, $10) then
     begin
       MAP.Pad6600[9] := $10;
       DrawPressedFileMenuButton($F, @PByte8(Pointer(Self))^);
       TImage(POuter8(Self)^.F17C).Refresh;
-      SOUND.PlaySoundEffect(8);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(8);
     end
     else if IsFileMenuRegionHit(X, Y, 2) then
     begin
@@ -497,49 +578,91 @@ type
       MAP.Pad6600[9] := $1;
       DrawPressedFileMenuButton($1, @PByte8(Pointer(Self))^);
       TImage(POuter8(Self)^.F17C).Refresh;
-      SOUND.PlaySoundEffect(8);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(8);
     end
     else if IsFileMenuRegionHit(X, Y, $12) then
     begin
       MAP.Pad6600[9] := $12;
       DrawPressedFileMenuButton($11, @PByte8(Pointer(Self))^);
       TImage(POuter8(Self)^.F17C).Refresh;
-      SOUND.PlaySoundEffect(8);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(8);
     end
     else if IsFileMenuRegionHit(X, Y, $14) then
     begin
       MAP.Pad6600[9] := $14;
       DrawPressedFileMenuButton($13, @PByte8(Pointer(Self))^);
       TImage(POuter8(Self)^.F17C).Refresh;
-      SOUND.PlaySoundEffect(8);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(8);
     end
     else if IsFileMenuRegionHit(X, Y, $10) then
     begin
       MAP.Pad6600[9] := $10;
       DrawPressedFileMenuButton($F, @PByte8(Pointer(Self))^);
       TImage(POuter8(Self)^.F17C).Refresh;
-      SOUND.PlaySoundEffect(8);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(8);
     end
     else if IsFileMenuRegionHit(X, Y, $9) then
     begin
       MAP.Pad6600[9] := $9;
       DrawPressedFileMenuButton($8, @PByte8(Pointer(Self))^);
       TImage(POuter8(Self)^.F17C).Refresh;
-      SOUND.PlaySoundEffect(8);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(8);
     end
     else if IsFileMenuRegionHit(X, Y, $B) then
     begin
       MAP.Pad6600[9] := $B;
       DrawPressedFileMenuButton($A, @PByte8(Pointer(Self))^);
       TImage(POuter8(Self)^.F17C).Refresh;
-      SOUND.PlaySoundEffect(8);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(8);
     end
     else if IsFileMenuRegionHit(X, Y, $E) then
     begin
       MAP.Pad6600[9] := $E;
       DrawPressedFileMenuButton($D, @PByte8(Pointer(Self))^);
       TImage(POuter8(Self)^.F17C).Refresh;
-      SOUND.PlaySoundEffect(8);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(8);
     end
     else if IsFileMenuRegionHit(X, Y, 2) then
     begin
@@ -587,7 +710,13 @@ type
     begin
       RestoreFileMenuButton($1, @PByte8(Pointer(Self))^);
       TImage(POuter8(Self)^.F17C).Refresh;
-      SOUND.PlaySoundEffect($A);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+($A);
       if IsFileMenuRegionHit(X, Y, $1) then
       begin
         TForm(PPointer8(@MAP.Pad6600)^).Hide;
@@ -598,7 +727,13 @@ type
     begin
       RestoreFileMenuButton($13, @PByte8(Pointer(Self))^);
       TImage(POuter8(Self)^.F17C).Refresh;
-      SOUND.PlaySoundEffect($A);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+($A);
       if IsFileMenuRegionHit(X, Y, $14) then
       begin
         TForm(PPointer8(@MAP.Pad6600)^).Hide;
@@ -609,7 +744,13 @@ type
     begin
       RestoreFileMenuButton($15, @PByte8(Pointer(Self))^);
       TImage(POuter8(Self)^.F17C).Refresh;
-      SOUND.PlaySoundEffect($A);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+($A);
       if IsFileMenuRegionHit(X, Y, $16) then
       begin
         TForm(PPointer8(@MAP.Pad6600)^).Hide;
@@ -620,7 +761,13 @@ type
     begin
       RestoreFileMenuButton($11, @PByte8(Pointer(Self))^);
       TImage(POuter8(Self)^.F17C).Refresh;
-      SOUND.PlaySoundEffect($A);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+($A);
       if IsFileMenuRegionHit(X, Y, $12) then
       begin
         TForm(PPointer8(@MAP.Pad6600)^).Hide;
@@ -631,7 +778,13 @@ type
     begin
       RestoreFileMenuButton($8, @PByte8(Pointer(Self))^);
       TImage(POuter8(Self)^.F17C).Refresh;
-      SOUND.PlaySoundEffect($A);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+($A);
       if IsFileMenuRegionHit(X, Y, $9) then LoadSelectedFileMenuGame(PDate8(Pointer(Self))^);
       MAP.Pad6600[8] := 0;
     end
@@ -639,7 +792,13 @@ type
     begin
       RestoreFileMenuButton($A, @PByte8(Pointer(Self))^);
       TImage(POuter8(Self)^.F17C).Refresh;
-      SOUND.PlaySoundEffect($A);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+($A);
       if IsFileMenuRegionHit(X, Y, $B) then ActivateFileMenuSave(PDateText8(Pointer(Self))^);
       MAP.Pad6600[8] := 1;
     end
@@ -647,14 +806,26 @@ type
     begin
       RestoreFileMenuButton($D, @PByte8(Pointer(Self))^);
       TImage(POuter8(Self)^.F17C).Refresh;
-      SOUND.PlaySoundEffect($A);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+($A);
       if IsFileMenuRegionHit(X, Y, $E) then DeleteSelectedMapFile(PDate8(Pointer(Self))^);
     end
     else if MAP.Pad6600[9] = $10 then
     begin
       RestoreFileMenuButton($F, @PByte8(Pointer(Self))^);
       TImage(POuter8(Self)^.F17C).Refresh;
-      SOUND.PlaySoundEffect($A);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+($A);
       if IsFileMenuRegionHit(X, Y, $10) then DATEN.ReturnToStartMenu;
     end
     else if MAP.Pad6600[9] = 2 then
@@ -672,7 +843,13 @@ type
     begin
       RestoreFileMenuButton($1, @PByte8(Pointer(Self))^);
       TImage(POuter8(Self)^.F17C).Refresh;
-      SOUND.PlaySoundEffect($A);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+($A);
       if IsFileMenuRegionHit(X, Y, $1) then
       begin
         TForm(PPointer8(@MAP.Pad6600)^).Hide;
@@ -683,7 +860,13 @@ type
     begin
       RestoreFileMenuButton($11, @PByte8(Pointer(Self))^);
       TImage(POuter8(Self)^.F17C).Refresh;
-      SOUND.PlaySoundEffect($A);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+($A);
       if IsFileMenuRegionHit(X, Y, $12) then
       begin
         TForm(PPointer8(@MAP.Pad6600)^).Hide;
@@ -694,7 +877,13 @@ type
     begin
       RestoreFileMenuButton($13, @PByte8(Pointer(Self))^);
       TImage(POuter8(Self)^.F17C).Refresh;
-      SOUND.PlaySoundEffect($A);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+($A);
       if IsFileMenuRegionHit(X, Y, $14) then
       begin
         TForm(PPointer8(@MAP.Pad6600)^).Hide;
@@ -705,7 +894,13 @@ type
     begin
       RestoreFileMenuButton($F, @PByte8(Pointer(Self))^);
       TImage(POuter8(Self)^.F17C).Refresh;
-      SOUND.PlaySoundEffect($A);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+($A);
       if IsFileMenuRegionHit(X, Y, $10) then
       begin
         TForm(PPointer8(@MAP.Pad6600)^).Hide;
@@ -716,7 +911,13 @@ type
     begin
       RestoreFileMenuButton($8, @PByte8(Pointer(Self))^);
       TImage(POuter8(Self)^.F17C).Refresh;
-      SOUND.PlaySoundEffect($A);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+($A);
       if IsFileMenuRegionHit(X, Y, $9) then LoadSelectedFileMenuGame(PDate8(Pointer(Self))^);
       MAP.Pad6600[8] := 0;
     end
@@ -724,7 +925,13 @@ type
     begin
       RestoreFileMenuButton($A, @PByte8(Pointer(Self))^);
       TImage(POuter8(Self)^.F17C).Refresh;
-      SOUND.PlaySoundEffect($A);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+($A);
       if IsFileMenuRegionHit(X, Y, $B) then ActivateFileMenuSave(PDateText8(Pointer(Self))^);
       MAP.Pad6600[8] := 1;
     end
@@ -732,7 +939,13 @@ type
     begin
       RestoreFileMenuButton($D, @PByte8(Pointer(Self))^);
       TImage(POuter8(Self)^.F17C).Refresh;
-      SOUND.PlaySoundEffect($A);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+($A);
       if IsFileMenuRegionHit(X, Y, $E) then DATEN.ReturnToStartMenu;
     end
     else if MAP.Pad6600[9] = 2 then
@@ -1021,7 +1234,13 @@ begin
   PScrollVmt8(@PDate8(Self)^.Scroll)^.Enable(POuter8(Self)^.F17C);
   PScrollVmt8(@PBytes(Self)^[$2B4])^.Enable(POuter8(Self)^.F17C);
   PScrollVmt8(@PBytes(Self)^[$3CA])^.Enable(POuter8(Self)^.F17C);
-  DATEN.DeactivateModeButton(0);
+
+{$IFDEF ENGLISH}
+SESSION.DeactivateModeButton
+{$ELSE}
+DATEN.DeactivateModeButton
+{$ENDIF}
+(0);
   TImage(POuter8(Self)^.F17C).Refresh;
 end;
 

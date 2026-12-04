@@ -1004,7 +1004,12 @@ type
 
 implementation
 
+{$IFDEF ENGLISH}
+uses GFX, INFOBOXU, GAMELOAD, KOMPASS, LADEN, MAP;
+{$ELSE}
 uses GFX, INFOBOXU, KOMPASS, LADEN, MAP;
+{$ENDIF}
+
 
 procedure TStartControlDispatchView.Activate;
 begin
@@ -1311,7 +1316,13 @@ end;
 procedure TStartExitButton.Activate;
 begin
   TForm(PPtr02(@MAP.StartFormPtr)^).Hide;
-  GFX.ReleaseGameResources;
+
+{$IFDEF ENGLISH}
+GAMELOAD.ReleaseGameResources
+{$ELSE}
+GFX.ReleaseGameResources
+{$ENDIF}
+;
   Application.Terminate;
 end;
 
@@ -2673,7 +2684,13 @@ begin
 begin
   if (Shift = [ssAlt]) and (Key = $73) then begin
     Key := $00FF;
-    GFX.ReleaseGameResources;
+
+{$IFDEF ENGLISH}
+GAMELOAD.ReleaseGameResources
+{$ELSE}
+GFX.ReleaseGameResources
+{$ENDIF}
+;
     Application.Terminate;
   end
   else if SEG24.HandleTextInputKeyDown(Key, Byte(Shift), PThing412F(Bild), Item3460, Item3464) then

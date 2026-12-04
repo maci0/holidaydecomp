@@ -32,7 +32,7 @@ def _english_datmenu_fixture():
                     shutil.copyfile(source, work / source.name)
         program = work / "ENGLISH.DPR"
         program.write_text(
-            "program English; {$F+}\nuses Forms, Controls, ExtCtrls, Graphics, DATMENU, MAP, DATEN, ENDE, DataVal;\n"
+            "program English; {$F+}\nuses Forms, Controls, ExtCtrls, Graphics, DATMENU, MAP, DATEN, ENDE, COMMONTX, DataVal;\n"
             "var Menu: TDate8; Captured: array[0..3] of Word;\n"
             " CommonSlots: array[0..8] of Word;\n"
             " BoundsSlots: array[0..8] of Word;\n"
@@ -324,11 +324,11 @@ class EnglishBindingTest(unittest.TestCase):
         for name, start, size, instruction_count, expected_calls in cases:
             with self.subTest(procedure=name):
                 row = metadata["ENGLISH", 0x20000 + start]
-                self.assertEqual((row["file"], row["symbol"], row["size"]), ("src/main/ENDE.PAS", name, size))
+                self.assertEqual((row["file"], row["symbol"], row["size"]), ("src/main/COMMONTX.PAS", name, size))
                 self.assertEqual(inventory[0x20000 + start]["size"], size)
                 segment, entry = unique(name)
                 self.assertEqual([unit for seg, first, length, unit in scopes
-                                  if seg == segment and first <= entry < first + length], ["ENDE"])
+                                  if seg == segment and first <= entry < first + length], ["COMMONTX"])
                 native = native_image.seg_bytes(2)[start:start + size]
                 actual = image.segments[segment - 1].data[entry:entry + size]
                 instructions = list(decompile.engine().disasm(native, 0))

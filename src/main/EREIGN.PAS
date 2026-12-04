@@ -39,8 +39,14 @@ procedure AdvanceEventActors;
 
 implementation
 
+{$IFDEF ENGLISH}
+uses WINPROCS, WINTYPES, DUMMY, BACKGROU, DATEN, BAUMENU, GFX, DARSTELL, WAVEFX, SCHLUSS, SEG15,
+  ANIM, OBJEKT, SOUND, MAP;
+{$ELSE}
 uses WinProcs, WinTypes, BACKGROU, DUMMY, DATEN, BAUMENU, GFX, DARSTELL, SCHLUSS, SEG15, ANIM,
   OBJEKT, SOUND, MAP;
+{$ENDIF}
+
 
 { ADDRESS: MAIN 0x00120014 }
 procedure UpdateConstructionPreview;
@@ -79,7 +85,7 @@ var
   StartY: Integer absolute MAP.DragPreviewStartY;
   Endpoint: TConstructionPreviewPoint absolute MAP.DragPreviewEndCoordBits;
   Origin: TConstructionPreviewPoint absolute MAP.SortPad17;
-  SelectedKind: Word absolute MAP.Pad6058;
+  SelectedKind: Word absolute MAP.SelectedConstructionKindStorage;
   PreviewKind: Word absolute MAP.Pad6FF2;
   Preview: TPreview0014 absolute MAP.Pad6FCE;
   Money: TMoney0014 absolute MAP.Pad64EA;
@@ -382,7 +388,7 @@ begin
               if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in Existing.Kinds) then Invalid := False;
             5:
               if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in Existing.Kinds) and
-                 (PProperties0014(MAP.G7372)^[MAP.StructureTileKindMap^[Origin.X, Origin.Y]].Kind = 9) then
+                 (PProperties0014(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Origin.X, Origin.Y]].Kind = 9) then
                    Invalid := False;
             6:
               if MAP.StructureTileKindMap^[Origin.X, Origin.Y] = $1F then Invalid := False;
@@ -1182,8 +1188,20 @@ begin
             begin
               if (Random(500) = 1) and DARSTELL.IsMapTileVisible(X, Y) then
                 case Random(2) of
-                  0: SOUND.PlaySoundEffect($22);
-                  1: SOUND.PlaySoundEffect($10);
+                  0:
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+($22);
+                  1:
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+($10);
                 end;
               case DUMMY.ReadBoundedStructureTileKind(X, Y) of
                 $68..$6B:
@@ -1522,7 +1540,13 @@ begin
                 else
                 begin
                   if ANIM.IsPackedPositionVisible(MAP.PLong22(@PA18(MAP.Slots)^[ActorIndex].Pos.X)^) <> 0 then
-                    SOUND.PlaySoundEffect($12);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+($12);
                   PA18(MAP.Slots)^[ActorIndex].B15 := 0;
                   PA18(MAP.Slots)^[ActorIndex + $64].B15 := 0;
                   PA18(MAP.Slots)^[ActorIndex].Counter :=
@@ -1561,7 +1585,13 @@ begin
                       PA18(MAP.Slots)^[ActorIndex + $64].B15 := 1;
                       PA18(MAP.Slots)^[ActorIndex].Counter := PA18(MAP.Slots)^[ActorIndex].Counter + 3;
                       if ANIM.IsPackedPositionVisible(MAP.PLong22(@PA18(MAP.Slots)^[ActorIndex].Pos.X)^) <> 0 then
-                        SOUND.PlaySoundEffect($18);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+($18);
                     end;
                   end
                   else
@@ -1606,7 +1636,13 @@ begin
   PA18(MAP.Slots)^[ActorIndex].Pos.Y) <= $33) then
                   begin
                     if ANIM.IsPackedPositionVisible(MAP.PLong22(@PA18(MAP.Slots)^[ActorIndex].Pos.X)^) <> 0 then
-                      SOUND.PlaySoundEffect($12);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+($12);
                     PA18(MAP.Slots)^[ActorIndex].B15 := 0;
                     PA18(MAP.Slots)^[ActorIndex + $64].B15 := 0;
                     PA18(MAP.Slots)^[ActorIndex].Counter :=
@@ -1719,7 +1755,13 @@ begin
                     PA18(MAP.Slots)^[ActorIndex + $64].B15 := 1;
                     PA18(MAP.Slots)^[ActorIndex].Counter := PA18(MAP.Slots)^[ActorIndex].Counter + 3;
                     if ANIM.IsPackedPositionVisible(MAP.PLong22(@PA18(MAP.Slots)^[ActorIndex].Pos.X)^) <> 0 then
-                      SOUND.PlaySoundEffect($18);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+($18);
                   end;
                 end
                 else

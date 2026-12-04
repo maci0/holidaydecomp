@@ -28,12 +28,14 @@ Run `./build.sh english` to build the same Pascal program using the English
 target's `-DENGLISH` switch. It stages the English form model with the same
 textual icon. English raw output remains in `bin/english/HOLIDAY.EXE` and the
 packaged output is `dist/HOLIDAYE.EXE`. Each build writes a map beside its
-raw executable. The English executable currently differs from the reference.
+raw executable. Both packaged builds are byte-identical to their references.
 
-To measure English file agreement, put the reference at
-`original/holiday_en.exe` and run:
+To compare against local references, place the German EXE at
+`original/holiday.exe` and the English EXE at `original/holiday_en.exe`.
+Use the command for the edition you built.
 
 ```sh
+make compare
 uv run --frozen rebrew binary ne-compare dist/HOLIDAYE.EXE --target english --window 16
 ```
 
@@ -96,4 +98,4 @@ not evidence that this application build has run successfully.
 
 ## Cleanup
 
-`make clean` removes compiled output (`build`, `bin`, `output`, `dist`), caches (`.rebrew`, `.ruff_cache`, `.pytest_cache`, `__pycache__` under `tools/`), ignored `.scratch/` experiments, extracted data units, `HOLIDAY.RES` and the generator manifest `src/main/.gen_tree_files`. It preserves reconstructed Pascal, tracked form layouts, metadata, the knowledge base and the last measured status receipt. [test_project.py](../tools/test_project.py) checks that it keeps Pascal, form sources, `rebrew-functions.toml` and `STATUS.md` and removes `DATAVAL.PAS`, `build/` and `.scratch/`.
+`make clean` removes compiled output (`build`, `bin`, `output`, `dist`), caches (`.rebrew`, `.ruff_cache`, `.pytest_cache`, `__pycache__` under `tools/`), ignored `.scratch/` experiments, extracted data units, `HOLIDAY.RES`, `HOLIDAYE.RES` and the generator manifest `src/main/.gen_tree_files`. It preserves reconstructed Pascal, tracked form layouts, metadata, the knowledge base and the last measured status receipt. [test_project.py](../tools/test_project.py) checks that it keeps Pascal, form sources, `rebrew-functions.toml` and `STATUS.md` and removes `DATAVAL.PAS`, `build/` and `.scratch/`.

@@ -56,7 +56,12 @@ type
 
 implementation
 
+{$IFDEF ENGLISH}
+uses WINPROCS, WINTYPES, SCHIRM, ENDE, GFX, MONITOR, SCHLUSS, SEG15, UBERMENU, SOUND, MAP;
+{$ELSE}
 uses WinProcs, WinTypes, SCHIRM, ENDE, GFX, MONITOR, SCHLUSS, SEG15, UBERMENU, SOUND, MAP;
+{$ENDIF}
+
 
 { ADDRESS: MAIN 0x000729e3 }
 procedure TCompassSouthToggle.Activate;

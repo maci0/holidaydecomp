@@ -17,10 +17,12 @@ procedure DrawReleasedEndMenuButtonCaption(A0: ShortInt; A1: string; A2: Pointer
 procedure RestoreReleasedEndMenuButton(A0: ShortInt; A1: Pointer);
 procedure DrawPressedEndMenuButton(A0: ShortInt; A1: Pointer);
 procedure DrawEndMenuCaptions(A0: Pointer);
+{$IFNDEF ENGLISH}
 procedure InitializeCommonTextResources;
 procedure ReleaseCommonTextResources;
 procedure WriteStateHook(var StateFile: file);
 procedure ReadStateHook(var StateFile: file);
+{$ENDIF}
 
 
 type
@@ -40,9 +42,22 @@ type
 
 implementation
 
+{$IFDEF ENGLISH}
+{$IFDEF ENGLISH}
+uses WINPROCS, WINTYPES, HELP, ABRECHNE, BAUMENU, TIMEEVNT, AUKTION, WASNUN, PAUSE, SABOTAGE, GFX,
+  INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL, LADEN, WAVEFX, HIGHSCOR, SCHLUSS, GELDMENU, SEG15,
+  UBERMENU, ANIM, EREIGN, SOUND, MAP, UEMAP2;
+{$ELSE}
+uses WinProcs, WinTypes, ABRECHNE, BAUMENU, TIMEEVNT, AUKTION, SABOTAGE, GFX, INFOBOXU, DATMENU,
+  KOMPASS, MONITOR, DARSTELL, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, SEG15, UBERMENU, WASNUN, PAUSE,
+  HELP, ANIM, EREIGN, SOUND, MAP, UEMAP2;
+{$ENDIF}
+
+{$ELSE}
 uses WinProcs, WinTypes, ABRECHNE, BAUMENU, AUKTION, SABOTAGE, GFX, INFOBOXU, DATMENU, KOMPASS,
   MONITOR, DARSTELL, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, SEG15, UBERMENU, WASNUN, PAUSE, HELP,
   ANIM, EREIGN, SOUND, MAP, UEMAP2;
+{$ENDIF}
 
 {$F-}
 { ADDRESS: MAIN 0x0004347d }
@@ -203,21 +218,39 @@ begin
       MAP.Pad6616[8] := 1;
       DrawPressedEndMenuButton(1, @PReceiver37DD(Self)^);
       EndeImage.Refresh;
-      SOUND.PlaySoundEffect(8);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(8);
     end
     else if PointInEndMenuRegion(X, Y, 5) then
     begin
       MAP.Pad6616[8] := 5;
       DrawPressedEndMenuButton(4, @PReceiver37DD(Self)^);
       EndeImage.Refresh;
-      SOUND.PlaySoundEffect(8);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(8);
     end
     else if PointInEndMenuRegion(X, Y, 7) then
     begin
       MAP.Pad6616[8] := 7;
       DrawPressedEndMenuButton(6, @PReceiver37DD(Self)^);
       EndeImage.Refresh;
-      SOUND.PlaySoundEffect(8);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(8);
     end
     else if PointInEndMenuRegion(X, Y, 2) then
     begin
@@ -262,7 +295,13 @@ begin
     begin
       RestoreReleasedEndMenuButton(1, @PReceiver395F(Self)^);
       EndeImage.Refresh;
-      SOUND.PlaySoundEffect(10);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(10);
       if PointInEndMenuRegion(X, Y, 1) then
       begin
         Hide;
@@ -273,7 +312,13 @@ begin
     begin
       RestoreReleasedEndMenuButton(4, @PReceiver395F(Self)^);
       EndeImage.Refresh;
-      SOUND.PlaySoundEffect(10);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(10);
       if PointInEndMenuRegion(X, Y, 5) then
       begin
         Hide;
@@ -284,7 +329,13 @@ begin
     begin
       RestoreReleasedEndMenuButton(6, @PReceiver395F(Self)^);
       EndeImage.Refresh;
-      SOUND.PlaySoundEffect(10);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(10);
       if PointInEndMenuRegion(X, Y, 7) then
       begin
         Hide;
@@ -403,8 +454,8 @@ begin
   end;
 end;
 
+{$IFNDEF ENGLISH}
 {$F-}
-{ ADDRESS: ENGLISH 0x00023e42 }
 { ADDRESS: MAIN 0x00043dc4 }
 procedure LoadCommonTextResources;
 {$I-}
@@ -444,7 +495,6 @@ end;
 {$I+}
 {$F+}
 
-{ ADDRESS: ENGLISH 0x00023f24 }
 { ADDRESS: MAIN 0x00043ea6 }
 procedure InitializeCommonTextResources;
 type
@@ -463,7 +513,6 @@ begin
     PTextTable3EA6(PPointer3EA6(@MAP.Pad734E[0])^)^[5];
 end;
 
-{ ADDRESS: ENGLISH 0x00023f80 }
 { ADDRESS: MAIN 0x00043f02 }
 procedure ReleaseCommonTextResources;
 type PPointer3F02 = ^Pointer;
@@ -483,4 +532,6 @@ end;
 procedure ReadStateHook;
 begin
 end;
+{$ENDIF}
+
 end.

@@ -135,7 +135,16 @@ procedure InitializeMapTerrain;
 function TryLevelTerrainEdge(Y, X: Integer; Direction, Actor: Byte): Byte;
 procedure InitializeMapDataGrids;
 procedure ReleaseMapDataGrids;
+type
+  TInfoBoxTablePointers = packed record
+    GroupLayouts: Pointer;
+    Buttons: Pointer;
+    GroupButtonMasks: Pointer;
+    ModeGroupMasks: Pointer;
+    CategoryNames: Pointer;
+  end;
 const
+  InfoBoxTablePointersSize = 1 div Ord(SizeOf(TInfoBoxTablePointers) = 20);
   ScatterOddsSlot = 0;
   ScatterRadiusSlot = 1;
   CentralRadiusSlot = 2;
@@ -295,7 +304,8 @@ var
   B6054: Byte;
   B6055: Byte;
   ActiveMapToolMode: Word;
-  Pad6058: array[0..1] of Byte;
+  SelectedConstructionKindStorage: array[0..1] of Byte;
+  SelectedConstructionKindWord: Word absolute SelectedConstructionKindStorage;
   HoveredTileX: Word;
   HoveredTileY: Word;
   W605E: Word;
@@ -365,7 +375,8 @@ var
   FontGlyphAdvances: Pointer;
   FontBitmap: Pointer;
   FontCanvasHandle: Word;
-  Pad65E8: array[0..19] of Byte;
+  InfoBoxTablesStorage: array[0..19] of Byte;
+  InfoBoxTables: TInfoBoxTablePointers absolute InfoBoxTablesStorage;
   InfoBoxFormPtr: Pointer;
   Pad6600: array[0..17] of Byte;
   EndFormPtr: Pointer;
@@ -543,8 +554,8 @@ var
   BuildingCategoryNamesPtr: Pointer;
   BuildingShortNamesPtr: Pointer;
   BuildingLongNamesPtr: Pointer;
-  G736E: Pointer;
-  G7372: Pointer;
+  BuildingPricesPtr: Pointer;
+  BuildingAttributesPtr: Pointer;
   { ADDRESS: MAIN 0x00227376 }
   UnresolvedBuffer: Pointer;
   { ADDRESS: MAIN 0x0022737A }
@@ -553,7 +564,12 @@ var
 
 implementation
 
+{$IFDEF ENGLISH}
+uses HELP, DATEN, WASNUN, PAUSE, GFX, DATMENU, DARSTELL, HIGHSCOR, SEG15, ANIM, OBJEKT, UEMAP2;
+{$ELSE}
 uses DATEN, GFX, DATMENU, DARSTELL, HIGHSCOR, SEG15, WASNUN, PAUSE, HELP, ANIM, OBJEKT, UEMAP2;
+{$ENDIF}
+
 
 {$F-}
 { ADDRESS: MAIN 0x00160130 }

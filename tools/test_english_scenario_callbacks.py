@@ -55,7 +55,7 @@ def _fixture():
                             extra_args=flags, map_file=True)
         image, mapping = decompile.Image(actual.exe_path), actual.map_path.read_text()
         sources = {unit: (work / (unit + ".PAS")).read_text(encoding="latin1")
-                   for unit in ("DATEN", "SEG24", "START", "HIGHSCOR", "GFX", "SOUND")}
+                   for unit in ("DATEN", "SEG24", "START", "HIGHSCOR", "GFX", "WAVEFX")}
         expressions = [f"Ofs({unit}.{alias})" for unit, _, alias, _, _, _ in CONTROLS]
         expressions += ["SizeOf(DATEN.TExtendedToggleCallbacks)", "SizeOf(DATEN.TScenarioToggleCallbacks)",
                         "SizeOf(SEG24.TExtendedBitmapToggle)"]
@@ -187,7 +187,7 @@ class EnglishScenarioCallbacksTest(unittest.TestCase):
         self.assertFalse(any(target in actual_targets for target in ac.values()))
         providers = {(26, 0x5D6): ("SEG24", "TBitmapToggle.Draw"),
                      (26, 0x725): ("SEG24", "TBitmapToggle.OnStateChange"),
-                     (7, 0x353B): ("GFX", "DrawBitmapText"), (9, 0x3D8B): ("SOUND", "PlaySoundEffect")}
+                     (7, 0x353B): ("GFX", "DrawBitmapText"), (9, 0x3D8B): ("WAVEFX", "PlaySoundEffect")}
         targets = {identity: method(unit, name) for identity, (unit, name) in providers.items()}
         for identity, (unit, _) in providers.items():
             seg, entry = targets[identity]

@@ -13,9 +13,11 @@ uses WinTypes, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, AUKTION;
 
 procedure LoadSabotageData;
 procedure FreeSabotageData;
+{$IFNDEF ENGLISH}
 procedure ApplySelectedMapTool;
 procedure WriteStateHook(var StateFile: file);
 procedure ReadStateHook(var StateFile: file);
+{$ENDIF}
 
 
 type
@@ -38,8 +40,19 @@ type
 
 implementation
 
+{$IFDEF ENGLISH}
+{$IFDEF ENGLISH}
+uses WINPROCS, SESSION, DATEN, BAUMENU, SCHIRM, ENDE, GFX, INFOBOXU, KOMPASS, MONITOR, LADEN,
+  WAVEFX, GELDMENU, SEG15, ANIM, SOUND, BAUEN, MAP;
+{$ELSE}
+uses WinProcs, SESSION, DATEN, BAUMENU, SCHIRM, ENDE, GFX, INFOBOXU, KOMPASS, MONITOR, LADEN,
+  GELDMENU, SEG15, ANIM, SOUND, BAUEN, MAP;
+{$ENDIF}
+
+{$ELSE}
 uses WinProcs, DATEN, BAUMENU, SCHIRM, ENDE, GFX, INFOBOXU, KOMPASS, MONITOR, LADEN, GELDMENU,
   SEG15, ANIM, SOUND, BAUEN, MAP;
+{$ENDIF}
 
 {$F-}
 { ADDRESS: MAIN 0x00052ad7 }
@@ -117,11 +130,29 @@ begin
 C.PressedControlIndex := 0;
 if Button <> mbLeft then Exit;
 if PointInSabotageControl(X,Y,2) then begin
- C.PressedControlIndex := 2; Malbuttonpressed(2); Saboimage.Refresh; SOUND.PlaySoundEffect(8);
+ C.PressedControlIndex := 2; Malbuttonpressed(2); Saboimage.Refresh;
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(8);
 end else if PointInSabotageControl(X,Y,4) then begin
- C.PressedControlIndex := 4; Malbuttonpressed(4); Saboimage.Refresh; SOUND.PlaySoundEffect(8);
+ C.PressedControlIndex := 4; Malbuttonpressed(4); Saboimage.Refresh;
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(8);
 end else if PointInSabotageControl(X,Y,6) then begin
- C.PressedControlIndex := 6; Malbuttonpressed(6); Saboimage.Refresh; SOUND.PlaySoundEffect(8);
+ C.PressedControlIndex := 6; Malbuttonpressed(6); Saboimage.Refresh;
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(8);
 end else if PointInSabotageControl(X,Y,1) then begin
  C.PressedControlIndex := 1;
  GetCursorPos(DragOrigin);
@@ -135,7 +166,13 @@ end else if PointInSabotageControl(X,Y,12) then begin
   Textefestlegen;
   Saboimage.Refresh;
  end;
- SOUND.PlaySoundEffect(9);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(9);
 end;
 end;
 
@@ -163,19 +200,61 @@ C: TSaboState5 absolute MAP.Pad65C0;
 begin
 if Button <> mbLeft then Exit;
 if C.PressedControlIndex = 2 then begin
- Malbuttonunpressed(2); Saboimage.Refresh; SOUND.PlaySoundEffect(10);
+ Malbuttonunpressed(2); Saboimage.Refresh;
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(10);
  if PointInSabotageControl(X,Y,2) then begin TSabowin(C.Form).Hide;
-DATEN.DeactivateModeButton(21);
-DATEN.ActivateModeButton(22);
+
+{$IFDEF ENGLISH}
+SESSION.DeactivateModeButton
+{$ELSE}
+DATEN.DeactivateModeButton
+{$ENDIF}
+(21);
+
+{$IFDEF ENGLISH}
+SESSION.ActivateModeButton
+{$ELSE}
+DATEN.ActivateModeButton
+{$ENDIF}
+(22);
 MAP.ActiveMapToolMode := 22; end;
 end else if C.PressedControlIndex = 4 then begin
- Malbuttonunpressed(4); Saboimage.Refresh; SOUND.PlaySoundEffect(10);
+ Malbuttonunpressed(4); Saboimage.Refresh;
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(10);
  if PointInSabotageControl(X,Y,4) then begin TSabowin(C.Form).Hide;
-DATEN.DeactivateModeButton(21);
-DATEN.ActivateModeButton(22);
+
+{$IFDEF ENGLISH}
+SESSION.DeactivateModeButton
+{$ELSE}
+DATEN.DeactivateModeButton
+{$ENDIF}
+(21);
+
+{$IFDEF ENGLISH}
+SESSION.ActivateModeButton
+{$ELSE}
+DATEN.ActivateModeButton
+{$ENDIF}
+(22);
 MAP.ActiveMapToolMode := 22; end;
 end else if C.PressedControlIndex = 6 then begin
- Malbuttonunpressed(6); Saboimage.Refresh; SOUND.PlaySoundEffect(10);
+ Malbuttonunpressed(6); Saboimage.Refresh;
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(10);
  MAP.ActiveMapToolMode := 21;
  MAP.B54FA := 1;
  if PointInSabotageControl(X,Y,6) then TSabowin(C.Form).Hide;
@@ -289,14 +368,26 @@ WinProcs.BitBlt(Dest, Tables.SabotageControlBounds[0].Left, Tables.SabotageContr
   Tables.SabotageControlBounds[0].Top, Src, 0, 0, $00CC0020);
 Textefestlegen;
 Saboimage.Refresh;
-SOUND.PlaySoundEffect(13);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(13);
 end;
 
 { ADDRESS: MAIN 0x000535ee }
 procedure TSabowin.FormHide;
 var SabotageWindowState: TStateC5 absolute MAP.Pad65C0;
 begin
-  SOUND.PlaySoundEffect($E);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+($E);
   SabotageWindowState.BackgroundBitmap.Free;
   SabotageWindowState.PressedButtonBitmap.Free;
 end;
@@ -366,8 +457,20 @@ begin
 if (Shift = []) or (Shift = [ssShift]) then begin
  case Key of
   $1B,$20: begin TSabowin(C.Form).Hide;
-DATEN.DeactivateModeButton(21);
-DATEN.ActivateModeButton(22);
+
+{$IFDEF ENGLISH}
+SESSION.DeactivateModeButton
+{$ELSE}
+DATEN.DeactivateModeButton
+{$ENDIF}
+(21);
+
+{$IFDEF ENGLISH}
+SESSION.ActivateModeButton
+{$ELSE}
+DATEN.ActivateModeButton
+{$ENDIF}
+(22);
 MAP.ActiveMapToolMode := 22; end;
   $26: if Tables.SabotageKeyboardOrder[A.SelectedSabotageItem] > 0 then begin
    Dec(A.SelectedSabotageItem); Textefestlegen; Saboimage.Refresh;
@@ -376,19 +479,38 @@ MAP.ActiveMapToolMode := 22; end;
    Inc(A.SelectedSabotageItem); Textefestlegen; Saboimage.Refresh;
   end;
   $0D: begin
-   Malbuttonunpressed(6); Saboimage.Refresh; SOUND.PlaySoundEffect(10);
+   Malbuttonunpressed(6); Saboimage.Refresh;
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(10);
    MAP.ActiveMapToolMode := 21; MAP.B54FA := 1; TSabowin(C.Form).Hide;
   end;
  end;
 end else if (Shift = [ssAlt]) and (Key = $73) then begin
  Key := $FF;
  TSabowin(C.Form).Hide;
-DATEN.DeactivateModeButton(21);
-DATEN.ActivateModeButton(22);
+
+{$IFDEF ENGLISH}
+SESSION.DeactivateModeButton
+{$ELSE}
+DATEN.DeactivateModeButton
+{$ENDIF}
+(21);
+
+{$IFDEF ENGLISH}
+SESSION.ActivateModeButton
+{$ELSE}
+DATEN.ActivateModeButton
+{$ENDIF}
+(22);
 MAP.ActiveMapToolMode := 22;
 end;
 end;
 
+{$IFNDEF ENGLISH}
 {$F-}
 { ADDRESS: MAIN 0x00053a68 }
 procedure TryLowerTerrainAtCursor(Actor:Byte);
@@ -409,7 +531,13 @@ if Flag = 0 then begin
  GELDMENU.AddFinanceAccountValue($6A,-Cost,@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
  GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
  ANIM.SpawnFloatingValueIndicator(LongInt(P),Cost);
- SOUND.PlaySoundEffect(31);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(31);
 end else if Flag = 1 then GFX.ShowTileStatusMessage(MAP.W64BC,MAP.W64BA)
 else GFX.ShowStatusMessage(Flag);
 end;
@@ -435,7 +563,13 @@ if Flag = 0 then begin
  GELDMENU.AddFinanceAccountValue($6A,-Cost,@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
  GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
  ANIM.SpawnFloatingValueIndicator(LongInt(P),Cost);
- SOUND.PlaySoundEffect(31);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(31);
 end else if Flag = 1 then GFX.ShowTileStatusMessage(MAP.W64BC,MAP.W64BA)
 else GFX.ShowStatusMessage(Flag);
 end;
@@ -457,12 +591,18 @@ procedure TryConstructionAtCursor(Actor:Byte);
 var P:TPoint;
 PlacementResult:Word;
 Cost:LongInt;
-SelectedConstructionKind:Byte absolute MAP.Pad6058;
+SelectedConstructionKind:Byte absolute MAP.SelectedConstructionKindStorage;
 begin
 BAUMENU.ReadCursorMapCell(P);
 PlacementResult := GFX.ValidateTilePlacement(P.X,P.Y,SelectedConstructionKind,Actor,Cost);
 if PlacementResult = 0 then begin
- SOUND.PlaySoundEffect(31);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(31);
  SEG15.PlaceConstruction(LongInt(P),SelectedConstructionKind,Actor,11,Cost);
 end else if PlacementResult = 1 then GFX.ShowTileStatusMessage(MAP.W64BC,MAP.W64BA)
 else GFX.ShowStatusMessage(PlacementResult);
@@ -599,4 +739,6 @@ end;
 procedure ReadStateHook(var StateFile: file);
 begin
 end;
+{$ENDIF}
+
 end.

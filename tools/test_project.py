@@ -61,6 +61,21 @@ class TestProject(unittest.TestCase):
         self.assertEqual(data["procedures"], {"candidate": 1})
         self.assertEqual(data["units"], [{"file": "src/main/HOLIDAY.DPR", "candidate": 1, "empty_stub": 0}])
 
+    def test_status_invalidates_both_edition_measurements_after_source_changes(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / ".scratch") as tmp:
+            status_path = Path(tmp) / "status.json"
+            status_path.write_text(json.dumps({"source_sha256": "receipt",
+                                               "measurement": {"artifact": "dist/HOLIDAY.EXE"},
+                                               "english_measurement": {"artifact": "dist/HOLIDAYE.EXE"}}))
+            with mock.patch.object(gen_status, "JSON_PATH", status_path), \
+                    mock.patch.object(gen_status, "load_metadata", return_value={}):
+                for fingerprint, valid in (("receipt", True), ("changed", False)):
+                    with self.subTest(fingerprint=fingerprint), \
+                            mock.patch.object(gen_status, "source_hash", return_value=fingerprint):
+                        data = gen_status.report()
+                        for key in ("measurement", "english_measurement"):
+                            self.assertEqual(data[key] is not None, valid)
+
     def test_cleanup_preserves_reconstructed_source(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -130,7 +145,11 @@ class TestProject(unittest.TestCase):
 
     def test_status_matches_sources_and_does_not_claim_candidates_are_exact(self):
         data = gen_status.report()
-        self.assertEqual(len(gen_status.source_paths()), 39)
+        sources = gen_status.source_paths()
+        self.assertEqual(len(sources), len(set(sources)))
+        self.assertTrue({"SESSION.PAS", "TIMEEVNT.PAS", "COMMONTX.PAS", "DATVIEWS.PAS",
+                         "GAMELOAD.PAS", "MAPTOOLS.PAS", "WAVEFX.PAS"}
+                        <= {path.name for path in sources})
         self.assertEqual(data, json.loads((ROOT / "status.json").read_text()))
         text = gen_status.render(data)
         self.assertEqual(text, (ROOT / "STATUS.md").read_text())

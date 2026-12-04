@@ -37,11 +37,11 @@ class BaumenuChoicesTest(unittest.TestCase):
         (work / "DATAVAL.PAS").write_text("unit DataVal;interface\nconst\n" + constant + "\nimplementation\nend.\n")
         maps = (ROOT / "src/main/MAP.PAS").read_text()
         globals_ = [next(line for line in maps.splitlines() if line.startswith("  " + name + ":"))
-                    for name in ("G7372", "Sel10Board")]
+                    for name in ("BuildingAttributesPtr", "Sel10Board")]
         (work / "MAP.PAS").write_text("unit MAP;interface\nvar\n" + "\n".join(globals_) + "\nimplementation\nend.\n")
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU,MAP,DataVal;begin\n"
-                           "Inspect(DataVal.Pair00A4,DataVal.Pair00A4[$46],MAP.G7372,MAP.Sel10Board,DataVal.Pair00A4[93]);\n"
+                           "Inspect(DataVal.Pair00A4,DataVal.Pair00A4[$46],MAP.BuildingAttributesPtr,MAP.Sel10Board,DataVal.Pair00A4[93]);\n"
                            "AddBuildMenuChoice(1,ProbeObj);RemoveBuildMenuChoice(1,ProbeObj);end.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=TIMEOUT, extra_args=("-$S-",))
         image, original = decompile.Image(result.exe_path), decompile.Image(ORIGINAL)

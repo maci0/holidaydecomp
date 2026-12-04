@@ -1,0 +1,251 @@
+unit WAVEFX;
+{$F+}
+interface
+procedure SetWaveOutputVolume(Volume: LongInt);
+procedure ApplyNewsVolume(UnusedFirstWord, UnusedSecondWord: Word);
+procedure DeactivateWaveMixer;
+procedure ActivateWaveMixer;
+procedure ShutdownWaveMixer;
+procedure InitializeWaveMixer;
+procedure PlaySoundEffect(EffectIndex: Word);
+procedure WriteStateHook(var StateFile: file);
+procedure ReadStateHook(var StateFile: file);
+
+implementation
+{$IFDEF ENGLISH}
+uses SYSUTILS, MMSYSTEM, WINPROCS, DUMMY, ABRECHNE, BACKGROU, DATEN, BAUMENU, SCHIRM, ENDE, GFX,
+  MONITOR, DARSTELL, OPTIONEN, SCHLUSS, GELDMENU, SEG15, CREDIT, ANIM, SOUND, BAUEN, MAP, UEMAP2;
+{$ELSE}
+uses SOUND, MAP, SysUtils, MMSystem, CREDIT, WinProcs, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUMENU,
+  SCHIRM, ENDE, GFX, MONITOR, DARSTELL, SCHLUSS, GELDMENU, SEG15, ANIM, BAUEN, UEMAP2;
+{$ENDIF}
+
+{ Native WAVEMIX imports; function names are descriptive. }
+function WaveMixActivate(Session, Active: Word): Word; far;
+  external 'WAVEMIX' index 4;
+function WaveMixPlay(var P: TWaveMixPlayParams): Word; far;
+  external 'WAVEMIX' index 7;
+function WaveMixFreeWave(Session: Word; Wave: LongInt): Word; far;
+  external 'WAVEMIX' index 10;
+function WaveMixCloseSession(Session: Word): Word; far;
+  external 'WAVEMIX' index 11;
+function WaveMixFlushChannel(A, B, C, D: Word): Word; far;
+  external 'WAVEMIX' index 8;
+function WaveMixCloseChannel(A, B, C, D: Word): Word; far;
+  external 'WAVEMIX' index 9;
+function WaveMixGetInfo(Info: Pointer): Word; far;
+  external 'WAVEMIX' index 14;
+function WaveMixConfigureInit(Config: Pointer): Word; far;
+  external 'WAVEMIX' index 15;
+function WaveMixOpenWave(Session: Word; Name: PChar; A, B, C: Word): LongInt; far;
+  external 'WAVEMIX' index 5;
+function WaveMixOpenChannel(A, B, C, D: Word): Word; far;
+  external 'WAVEMIX' index 6;
+
+procedure SetWaveOutputVolume;
+var R: Word;
+begin
+  if DATEN.Pair0060[2] <> 0 then
+  begin
+    MAP.WaveEffectsVolume := Volume;
+    PWaveState20(@MAP.TileAnchorB)^.StereoVolume :=
+      MAP.WaveEffectsVolume * $28F + (MAP.WaveEffectsVolume * $28F) * $10000;
+    R := waveOutSetVolume(0, PWaveState20(@MAP.TileAnchorB)^.StereoVolume);
+  end;
+end;
+
+procedure ApplyNewsVolume;
+var R: Word;
+    X: LongInt;
+begin
+  if DATEN.Pair0060[2] <> 0 then
+  begin
+    PWaveState20(@MAP.TileAnchorB)^.StereoVolume :=
+      MAP.NewsVolume * $28F + (MAP.NewsVolume * $28F) * $10000;
+    R := waveOutSetVolume(0, PWaveState20(@MAP.TileAnchorB)^.StereoVolume);
+  end;
+end;
+
+procedure DeactivateWaveMixer;
+begin
+  if (DATEN.Pair0060[2] <> 0) and PWaveState20(@MAP.TileAnchorB)^.Active then
+  begin
+    WaveMixFlushChannel(PWaveState20(@MAP.TileAnchorB)^.MixSession, 0, 0, 1);
+    PWaveState20(@MAP.TileAnchorB)^.Active :=
+      WaveMixActivate(PWaveState20(@MAP.TileAnchorB)^.MixSession, 0) <> 0;
+  end;
+end;
+
+procedure ActivateWaveMixer;
+begin
+  if (DATEN.Pair0060[2] <> 0) and not PWaveState20(@MAP.TileAnchorB)^.Active then
+    PWaveState20(@MAP.TileAnchorB)^.Active :=
+      WaveMixActivate(PWaveState20(@MAP.TileAnchorB)^.MixSession, 1) = 0;
+end;
+
+procedure ShutdownWaveMixer;
+label Done;
+var
+  I: Integer;
+  { Saved volume is the LongInt at native 6340, inside MAP.Pad633C. }
+begin
+  if DATEN.Pair0060[2] <> 0 then
+  begin
+    SetWaveOutputVolume(PLong20(@MAP.Pad633C[4])^);
+    if PWaveState20(@MAP.TileAnchorB)^.MixSession = 0 then goto Done;
+      WaveMixCloseChannel(PWaveState20(@MAP.TileAnchorB)^.MixSession, 0, 0, 1);
+      for I := 1 to 42 do
+        if PWaveState20(@MAP.TileAnchorB)^.Waves[I] <> 0 then
+          WaveMixFreeWave(PWaveState20(@MAP.TileAnchorB)^.MixSession,
+            PWaveState20(@MAP.TileAnchorB)^.Waves[I]);
+      WaveMixCloseSession(PWaveState20(@MAP.TileAnchorB)^.MixSession);
+Done:
+  end;
+end;
+
+{$F-}
+function GetSoundEffectFilePath(Index: Byte): string;
+type
+  { shortcut: read-only directory views; name fields when startup is recovered. }
+  PDirectory20 = ^string;
+var
+  Name: string;
+begin
+  case Index of
+    1: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'waal.wav';
+    2: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'chikli8b.wav';
+    3: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'hupe.wav';
+    4: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'hupe3.wav';
+    5: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'abris18b.wav';
+    6: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'elektriz.wav';
+    7: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'loewe8b.wav';
+    8: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'butthi8b.wav';
+    9: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'buttmi8b.wav';
+    10: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'buttlo8b.wav';
+    11: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'clicla8b.wav';
+    12: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'duck8b.wav';
+    13: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'auf8b.wav';
+    14: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'zu8b.wav';
+    15: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'bike38b.wav';
+    16: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'brandung.wav';
+    17: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'strasb8b.wav';
+    18: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'brems8b.wav';
+    19: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'hammer.wav';
+    20: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'aukha8b.wav';
+    21: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'crashku1.wav';
+    22: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'exploku1.wav';
+    23: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'exploku2.wav';
+    24: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'fliegst2.wav';
+    25: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'elefant.wav';
+    26: Name := PDirectory20(@MAP.SpeechDirectoryPaths[0])^ + 'zum1.wav';
+    27: Name := PDirectory20(@MAP.SpeechDirectoryPaths[0])^ + 'zum2.wav';
+    28: Name := PDirectory20(@MAP.SpeechDirectoryPaths[0])^ + 'zum3.wav';
+    29: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'hublop8b.wav';
+    30: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'klaerku.wav';
+    31: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'klonga8b.wav';
+    32: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'kranku.wav';
+    33: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'kreisse.wav';
+    34: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'moew2.wav';
+    35: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'nebel48b.wav';
+    36: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'newskurz.wav';
+    37: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'payedit2.wav';
+    38: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'pressl.wav';
+    39: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'saege.wav';
+    40: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'putt.wav';
+    41: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'hole-in.wav';
+    42: Name := PDirectory20(@MAP.TileAnchorA[$150])^ + 'disco.wav';
+  end;
+  GetSoundEffectFilePath := Name;
+end;
+{$F+}
+
+procedure InitializeWaveMixer;
+type
+  TInfo20 = packed record
+    Size: Word;
+    Data: array[0..17] of Byte;
+  end;
+  TConfig20 = packed record
+    Size: Word;
+    L2: LongInt;
+    W6, W8: Word;
+  end;
+  TLoaded20 = array[1..42] of Boolean;
+var
+  Info: TInfo20;
+  Config: TConfig20;
+  Error, I: Word;
+  { Native unused frame region; original declaration is unresolved. }
+  Reserved: array[0..513] of Byte;
+  Result: Word;
+  FileName: array[0..101] of Char;
+  Wave: TWaveState20 absolute MAP.TileAnchorB;
+  LoadedEffects: TLoaded20 absolute Pad3E24;
+begin
+  if DATEN.Pair0060[2] <> 0 then
+  begin
+    Result := waveOutGetVolume(0, @Wave.StereoVolume);
+    MAP.WaveEffectsVolume := (Wave.StereoVolume and $FFFF) div $28F;
+    MAP.NewsVolume := MAP.WaveEffectsVolume;
+    PLong20(@MAP.Pad633C[4])^ := MAP.WaveEffectsVolume;
+    PLong20(@MAP.MidiVolumeBits)^ := MAP.WaveEffectsVolume;
+    FillChar(Wave.Waves[1], 168, 0);
+    Wave.MixSession := 0;
+    Info.Size := 20;
+    if WaveMixGetInfo(@Info) <> 0 then
+      MessageBeep($FFFF);
+    Config.Size := 10;
+    Config.L2 := 1;
+    Config.W6 := 1;
+    Wave.MixSession := WaveMixConfigureInit(@Config);
+    for I := 1 to 42 do
+    begin
+      StrPCopy(@FileName[0], GetSoundEffectFilePath(Byte(I)));
+      Wave.Waves[I] := WaveMixOpenWave(Wave.MixSession, @FileName[0], 0, 0, 1);
+      LoadedEffects[I] := Wave.Waves[I] <> 0;
+      PFlags20(@MAP.SwapP22A)^[I] := 0;
+    end;
+    Error := WaveMixOpenChannel(Wave.MixSession, 0, 0, 1);
+    if Error <> 0 then
+    begin
+      MessageBeep($FFFF);
+      MessageBeep($FFFF);
+    end;
+    Wave.Active := False;
+    ActivateWaveMixer;
+  end;
+end;
+
+procedure PlaySoundEffect;
+var
+  Playback: TWaveMixPlayParams;
+begin
+  if (DATEN.Pair0060[2] <> 0) and (DATEN.Pair0060[1] <> 0) then
+  begin
+    if EffectIndex = $2B then EffectIndex := 3;
+    if EffectIndex = $2C then EffectIndex := 2;
+    if PFlags20(@MAP.SwapP22A)^[EffectIndex] = 0 then
+    begin
+      Playback.Size := SizeOf(TWaveMixPlayParams);
+      Playback.MixSession := PWaveState20(@MAP.TileAnchorB)^.MixSession;
+      Playback.NotifyWindow := 0;
+      Playback.Flags := 2;
+      Playback.Loops := 0;
+      Playback.Channel := 0;
+      Playback.Wave := PWaveState20(@MAP.TileAnchorB)^.Waves[EffectIndex];
+      WaveMixPlay(Playback);
+      PFlags20(@MAP.SwapP22A)^[EffectIndex] := PDelay20(@W3DCE)^[EffectIndex];
+    end;
+  end;
+end;
+
+procedure WriteStateHook;
+begin
+  { Native callback intentionally has no operations. }
+end;
+
+procedure ReadStateHook;
+begin
+  { Native callback intentionally has no operations. }
+end;
+end.

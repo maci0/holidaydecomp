@@ -244,6 +244,12 @@ def census():
         'interpretation': 'Spelling categories are heuristic. Descriptive candidates require semantic review.',
         'counts': dict(sorted(all_counts.items())),
         'by_kind': {kind: dict(sorted(kinds[kind].items())) for kind in sorted(kinds)},
+        'by_language_scope': (
+            'File-local conditional scans of every tracked Pascal file. '
+            'German starts without ENGLISH and English starts with it. '
+            'Each include is scanned independently. Unit dependencies, compiler reachability, '
+            'and linked output are outside this measurement.'
+        ),
         'by_language': {language: dict(sorted(counts.items())) for language, counts in language_counts.items()},
         'files': files,
         'input_sha256': input_sha256,

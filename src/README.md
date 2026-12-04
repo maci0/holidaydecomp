@@ -1,8 +1,9 @@
 # Source tree
 
 Both language builds compile the shared program in `main/HOLIDAY.DPR`.
-The English configuration selects `ENGLISH`. Language-dependent code belongs
-behind conditional compilation in those shared units.
+The English configuration selects `ENGLISH`. The DPR and unit dependencies
+select the edition's Pascal units, and conditional blocks handle differences
+within shared units.
 
 | Directory | Ownership |
 | --- | --- |
@@ -30,11 +31,12 @@ class members. An array contributes its declared name just like any other
 type, variable, constant, or field. A routine declaration and its definition
 are separate sites.
 
-The scanner reads each file for German and English, with `ENGLISH` defined
-for the English pass. The combined total counts a shared declaration once
-and distinct declarations in both branches separately. Tracked includes
-are scanned as standalone files. The report includes per-language,
-per-kind, and per-file counts, plus the source hashes for the snapshot.
+The scanner makes two file-local passes over every tracked Pascal file,
+starting with `ENGLISH` defined only for the English pass. It reads tracked
+includes independently and ignores the unit dependency graph. A unit selected
+only in the English build can therefore contribute to both passes. The combined
+total counts each declaration site once across the two passes. The report
+includes per-pass, per-kind, and per-file counts, plus the source hashes.
 
 The four categories describe spelling patterns: address or positional
 placeholders, explicit unknown or layout names, conventional loop or
@@ -44,18 +46,17 @@ their meaning as established.
 
 ## Naming snapshot
 
-The integrated 4 December 2026 source has the following declaration-site counts.
-The spelling rules identify candidates for review and carry no semantic verdict.
+The 4 December 2026 scan covered 66 tracked Pascal files,
+including SDK declarations and standalone probes.
 
-| Category | Earlier census | Current source |
-| --- | ---: | ---: |
-| Address or positional placeholders | 2,654 | 2,385 |
-| Unknown or layout names | 1,050 | 1,044 |
-| Conventional loop or coordinate names | 1,274 | 1,270 |
-| Descriptive candidates | 15,127 | 15,440 |
+| Category | Combined | German define pass | English define pass |
+| --- | ---: | ---: | ---: |
+| Address or positional placeholders | 2,452 | 2,250 | 2,198 |
+| Unknown or layout names | 1,066 | 972 | 954 |
+| Conventional loop or coordinate names | 1,287 | 1,277 | 1,269 |
+| Descriptive candidates | 15,807 | 15,443 | 15,333 |
+| Total | 20,612 | 19,942 | 19,754 |
 
-Shared source counts once in the combined census. The current German pass has
-2,187 placeholders and the English pass has 2,196. Both include SDK declarations.
 Rerun the census after edits to obtain current counts.
 
 ## Opening the project in Delphi 1
@@ -65,9 +66,9 @@ source staging directory. Run `uv run --frozen python tools/prepare_build_inputs
 from its root to place the canonical owner includes, `SDKPRIM.INC` and the
 German `HOLIDAY.RES` beside the DPR. For English, run
 `uv run --frozen python tools/prepare_build_inputs.py english`
-there to encode the English form model and text icon into its resource
-properties and icon. Keep either staged resource alongside the DPR when
-opening it in Windows. The checked-in form snapshots document the resource
+there to stage the English form model and text icon as `HOLIDAYE.RES`.
+Keep the selected edition's resource alongside the DPR when opening it in
+Windows. The checked-in form snapshots document the resource
 model. The project loads compiled form streams from the selected RES.
 
 1. In Delphi 1, choose **File > Open Project** and open the staged
@@ -76,17 +77,15 @@ model. The project loads compiled form streams from the selected RES.
    In **Directories/Conditionals**, add `ENGLISH` to **Conditional Defines**
    for English and omit it for German. Delphi 1 saves project-specific
    settings in `HOLIDAY.OPT` when the project is saved.
-3. Use **Compile > Build All** when switching languages or settings. The DPR
-   starts with the stock `Forms` and `WinProcs` units, then `STATEIO` and
-   `BACKGROU`. English adds `MIDIPLAY` immediately after `BACKGROU`; the
-   remaining unit order is in the DPR and ends with `SEG24`. Keep that order,
-   the application form creation order, and the published RTTI names intact.
+3. Use **Compile > Build All** when switching languages or settings. Keep
+   the selected `uses` order from the DPR, the application form creation order,
+   and the published RTTI names intact.
 4. Use the Delphi 1 Win16 RTL and VCL from the matching compiler installation.
    The staged `GRAPHICS.PAS` and `SDKPRIM.INC` supply the project's Graphics
    provider. Resolve it from the staged source before the stock Graphics DCU.
    Keep the stock SDK search paths for other dependencies and leave
    `main/library` out of the unit search path. Apply packaging with the pinned
-   W8LOSS tool when checking complete German executable equality.
+   W8LOSS tool when checking complete executable equality for either edition.
 
 The project file format and option names come from chapter 4 of
 [Borland's 1995 Delphi User's Guide](https://electronicsandbooks.com/edt/manual/Software/Borland/Delphi/Delphi%20-%20Delphi%20User%27s%20Guide%20-%20Delphi%20for%20Windows%20c19950123%20%5B466%5D.pdf#page=116).

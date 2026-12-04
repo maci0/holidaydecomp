@@ -46,7 +46,12 @@ procedure ReadRenderState(var A0:File);
 
 implementation
 
+{$IFDEF ENGLISH}
+uses WINPROCS, DATEN, GFX, KOMPASS, START, MAP;
+{$ELSE}
 uses WinProcs, DATEN, GFX, KOMPASS, START, MAP;
+{$ENDIF}
+
 
 { ADDRESS: MAIN 0x000a0002 }
 procedure DrawActiveModeButton(Index: ShortInt);

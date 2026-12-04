@@ -9,8 +9,14 @@ unit highscor;
 {$F+}
 interface
 
+{$IFDEF ENGLISH}
+uses DATVIEWS, DATMENU, WinTypes, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils,
+  DATEN, SEG24;
+{$ELSE}
 uses DATMENU, WinTypes, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN,
   SEG24;
+{$ENDIF}
+
 
 type
   THighScoreCategory1Toggle = object(DATEN.TExtendedToggleCallbacks)
@@ -97,7 +103,12 @@ type
 
 implementation
 
+{$IFDEF ENGLISH}
+uses WINPROCS, DIALOGS, BACKGROU, SCHIRM, ENDE, GFX, MONITOR, SCHLUSS, SOUND, MAP;
+{$ELSE}
 uses WinProcs, Dialogs, BACKGROU, SCHIRM, ENDE, GFX, MONITOR, SCHLUSS, SOUND, MAP;
+{$ENDIF}
+
 
 { ADDRESS: ENGLISH 0x000d0109 }
 { ADDRESS: MAIN 0x00081853 }
@@ -583,13 +594,13 @@ begin
   IoStatus := IOResult;
   Close(F);
   for I := 0 to 9 do begin
-    Move(PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[I,0], PHighScoreTable(MAP.HighScoreTablePtr)^[I,0], $43);
-    Move(PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[I,1], PHighScoreTable(MAP.HighScoreTablePtr)^[I,1], $43);
-    Move(PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[I,2], PHighScoreTable(MAP.HighScoreTablePtr)^[I,2], $43);
-    Move(PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[I,3], PHighScoreTable(MAP.HighScoreTablePtr)^[I,3], $43);
-    Move(PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[I,4], PHighScoreTable(MAP.HighScoreTablePtr)^[I,4], $43);
-    Move(PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[I,5], PHighScoreTable(MAP.HighScoreTablePtr)^[I,5], $43);
-    Move(PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[I,6], PHighScoreTable(MAP.HighScoreTablePtr)^[I,6], $43);
+    PHighScoreTable(MAP.HighScoreTablePtr)^[I,0] := PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[I,0];
+    PHighScoreTable(MAP.HighScoreTablePtr)^[I,1] := PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[I,1];
+    PHighScoreTable(MAP.HighScoreTablePtr)^[I,2] := PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[I,2];
+    PHighScoreTable(MAP.HighScoreTablePtr)^[I,3] := PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[I,3];
+    PHighScoreTable(MAP.HighScoreTablePtr)^[I,4] := PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[I,4];
+    PHighScoreTable(MAP.HighScoreTablePtr)^[I,5] := PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[I,5];
+    PHighScoreTable(MAP.HighScoreTablePtr)^[I,6] := PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[I,6];
   end;
   Assign(F, PString8(@MAP.UpgradeDirectoryPath)^ + 'highsco2.wav');
   Reset(F, 1);
@@ -597,12 +608,12 @@ begin
   IoStatus := IOResult;
   Close(F);
   for I := 0 to 9 do begin
-    Move(PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[I,1], PHighScoreTable(MAP.HighScoreTablePtr)^[I,8], $43);
-    Move(PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[I,2], PHighScoreTable(MAP.HighScoreTablePtr)^[I,9], $43);
-    Move(PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[I,3], PHighScoreTable(MAP.HighScoreTablePtr)^[I,10], $43);
-    Move(PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[I,4], PHighScoreTable(MAP.HighScoreTablePtr)^[I,11], $43);
-    Move(PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[I,5], PHighScoreTable(MAP.HighScoreTablePtr)^[I,12], $43);
-    Move(PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[I,6], PHighScoreTable(MAP.HighScoreTablePtr)^[I,13], $43);
+    PHighScoreTable(MAP.HighScoreTablePtr)^[I,8] := PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[I,1];
+    PHighScoreTable(MAP.HighScoreTablePtr)^[I,9] := PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[I,2];
+    PHighScoreTable(MAP.HighScoreTablePtr)^[I,10] := PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[I,3];
+    PHighScoreTable(MAP.HighScoreTablePtr)^[I,11] := PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[I,4];
+    PHighScoreTable(MAP.HighScoreTablePtr)^[I,12] := PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[I,5];
+    PHighScoreTable(MAP.HighScoreTablePtr)^[I,13] := PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[I,6];
   end;
   {$I+}
 {$ELSE}
@@ -628,13 +639,13 @@ begin
 {$IFDEF ENGLISH}
   {$I-}
   for I := 0 to 9 do begin
-    Move(PHighScoreTable(MAP.HighScoreTablePtr)^[I,0], PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[I,0], $43);
-    Move(PHighScoreTable(MAP.HighScoreTablePtr)^[I,1], PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[I,1], $43);
-    Move(PHighScoreTable(MAP.HighScoreTablePtr)^[I,2], PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[I,2], $43);
-    Move(PHighScoreTable(MAP.HighScoreTablePtr)^[I,3], PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[I,3], $43);
-    Move(PHighScoreTable(MAP.HighScoreTablePtr)^[I,4], PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[I,4], $43);
-    Move(PHighScoreTable(MAP.HighScoreTablePtr)^[I,5], PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[I,5], $43);
-    Move(PHighScoreTable(MAP.HighScoreTablePtr)^[I,6], PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[I,6], $43);
+    PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[I,0] := PHighScoreTable(MAP.HighScoreTablePtr)^[I,0];
+    PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[I,1] := PHighScoreTable(MAP.HighScoreTablePtr)^[I,1];
+    PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[I,2] := PHighScoreTable(MAP.HighScoreTablePtr)^[I,2];
+    PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[I,3] := PHighScoreTable(MAP.HighScoreTablePtr)^[I,3];
+    PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[I,4] := PHighScoreTable(MAP.HighScoreTablePtr)^[I,4];
+    PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[I,5] := PHighScoreTable(MAP.HighScoreTablePtr)^[I,5];
+    PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[I,6] := PHighScoreTable(MAP.HighScoreTablePtr)^[I,6];
   end;
   Assign(F, PString8(@MAP.TileAnchorA[$150])^ + 'highscor.wav');
   Rewrite(F, 1);
@@ -642,12 +653,12 @@ begin
   IoStatus := IOResult;
   Close(F);
   for I := 0 to 9 do begin
-    Move(PHighScoreTable(MAP.HighScoreTablePtr)^[I,8], PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[I,1], $43);
-    Move(PHighScoreTable(MAP.HighScoreTablePtr)^[I,9], PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[I,2], $43);
-    Move(PHighScoreTable(MAP.HighScoreTablePtr)^[I,10], PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[I,3], $43);
-    Move(PHighScoreTable(MAP.HighScoreTablePtr)^[I,11], PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[I,4], $43);
-    Move(PHighScoreTable(MAP.HighScoreTablePtr)^[I,12], PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[I,5], $43);
-    Move(PHighScoreTable(MAP.HighScoreTablePtr)^[I,13], PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[I,6], $43);
+    PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[I,1] := PHighScoreTable(MAP.HighScoreTablePtr)^[I,8];
+    PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[I,2] := PHighScoreTable(MAP.HighScoreTablePtr)^[I,9];
+    PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[I,3] := PHighScoreTable(MAP.HighScoreTablePtr)^[I,10];
+    PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[I,4] := PHighScoreTable(MAP.HighScoreTablePtr)^[I,11];
+    PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[I,5] := PHighScoreTable(MAP.HighScoreTablePtr)^[I,12];
+    PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[I,6] := PHighScoreTable(MAP.HighScoreTablePtr)^[I,13];
   end;
   Assign(F, PString8(@MAP.UpgradeDirectoryPath)^ + 'highsco2.wav');
   Rewrite(F, 1);

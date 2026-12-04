@@ -14,7 +14,12 @@ procedure ReadStateHook(var StateFile: file);
 {$ENDIF}
 implementation
 {$IFDEF ENGLISH}
+{$IFDEF ENGLISH}
+uses MMSYSTEM, MPLAYER, DUMMY, BACKGROU, DATEN, COMMONTX, SCHLUSS, MAP;
+{$ELSE}
 uses MMSystem, MPlayer, BACKGROU, DUMMY, DATEN, SCHLUSS, MAP;
+{$ENDIF}
+
 {$ELSE}
 uses MMSystem, MPlayer, BACKGROU, MAP, DATEN, SCHLUSS;
 {$ENDIF}

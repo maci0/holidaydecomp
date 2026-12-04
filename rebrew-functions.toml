@@ -15843,33 +15843,87 @@ updated_at = "2026-12-02T20:41:11+00:00"
 ["ENGLISH.0x00023e42"]
 size = 226
 note = "Shared source candidate corresponding to MAIN.0x00043dc4. English uses 25 captions, 6400-byte allocation and paired free, and Upgrade directory view. Full native extent reviewed; production English layout and byte verdict remain unverified."
+updated_by = "rehome"
+updated_at = "2026-12-04T03:26:40+00:00"
+file = "src/main/COMMONTX.PAS"
+name = "LoadCommonTextResources"
+symbol = "LoadCommonTextResources"
+kind = "FUNCTION"
+
+[["ENGLISH.0x00023e42".binding_history]]
+action = "rebind"
+reason = "Preserve the shared body while moving its English code provider to the native common-text partition. German ownership remains ENDE."
+changed_at = "2026-12-04T03:26:40.671750+00:00"
+counterpart_va = 0
+
+["ENGLISH.0x00023e42".binding_history.previous]
+size = 226
 kind = "FUNCTION"
 name = "LoadCommonTextResources"
 symbol = "LoadCommonTextResources"
 file = "src/main/ENDE.PAS"
-updated_by = "intake"
-updated_at = "2026-12-02T21:41:47+00:00"
 
+["ENGLISH.0x00023e42".binding_history.replacement]
+file = "src/main/COMMONTX.PAS"
+name = "LoadCommonTextResources"
+symbol = "LoadCommonTextResources"
+kind = "FUNCTION"
 ["ENGLISH.0x00023f24"]
 size = 92
 note = "Shared source candidate corresponding to MAIN.0x00043ea6. English uses 25 captions, 6400-byte allocation and paired free, and Upgrade directory view. Full native extent reviewed; production English layout and byte verdict remain unverified."
+updated_by = "rehome"
+updated_at = "2026-12-04T03:26:40+00:00"
+file = "src/main/COMMONTX.PAS"
+name = "InitializeCommonTextResources"
+symbol = "InitializeCommonTextResources"
+kind = "FUNCTION"
+
+[["ENGLISH.0x00023f24".binding_history]]
+action = "rebind"
+reason = "Preserve the shared body while moving its English code provider to the native common-text partition. German ownership remains ENDE."
+changed_at = "2026-12-04T03:26:40.673158+00:00"
+counterpart_va = 0
+
+["ENGLISH.0x00023f24".binding_history.previous]
+size = 92
 kind = "FUNCTION"
 name = "InitializeCommonTextResources"
 symbol = "InitializeCommonTextResources"
 file = "src/main/ENDE.PAS"
-updated_by = "intake"
-updated_at = "2026-12-02T21:41:47+00:00"
 
+["ENGLISH.0x00023f24".binding_history.replacement]
+file = "src/main/COMMONTX.PAS"
+name = "InitializeCommonTextResources"
+symbol = "InitializeCommonTextResources"
+kind = "FUNCTION"
 ["ENGLISH.0x00023f80"]
 size = 69
 note = "Shared source candidate corresponding to MAIN.0x00043f02. English uses 25 captions, 6400-byte allocation and paired free, and Upgrade directory view. Full native extent reviewed; production English layout and byte verdict remain unverified."
+updated_by = "rehome"
+updated_at = "2026-12-04T03:26:40+00:00"
+file = "src/main/COMMONTX.PAS"
+name = "ReleaseCommonTextResources"
+symbol = "ReleaseCommonTextResources"
+kind = "FUNCTION"
+
+[["ENGLISH.0x00023f80".binding_history]]
+action = "rebind"
+reason = "Preserve the shared body while moving its English code provider to the native common-text partition. German ownership remains ENDE."
+changed_at = "2026-12-04T03:26:40.674531+00:00"
+counterpart_va = 0
+
+["ENGLISH.0x00023f80".binding_history.previous]
+size = 69
 kind = "FUNCTION"
 name = "ReleaseCommonTextResources"
 symbol = "ReleaseCommonTextResources"
 file = "src/main/ENDE.PAS"
-updated_by = "intake"
-updated_at = "2026-12-02T21:41:47+00:00"
 
+["ENGLISH.0x00023f80".binding_history.replacement]
+file = "src/main/COMMONTX.PAS"
+name = "ReleaseCommonTextResources"
+symbol = "ReleaseCommonTextResources"
+kind = "FUNCTION"
 ["ENGLISH.0x000804d9"]
 size = 234
 note = "English source candidate with reviewed complete native extent. Variant caption and event control flow reconstructed together; production English layout and byte verdict remain unverified."

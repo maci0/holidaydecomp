@@ -87,6 +87,7 @@ procedure AdvanceSabotageAndBuildingEvents;
 procedure RequestSabotageAtTile(Actor: Byte; Kind: ShortInt; Y, X: Integer);
 procedure WriteSoundEventState(var StateFile: File);
 procedure ReadSoundEventState(var StateFile: File);
+{$IFNDEF ENGLISH}
 procedure SetWaveOutputVolume(Volume: LongInt);
 procedure ApplyNewsVolume(UnusedFirstWord, UnusedSecondWord: Word);
 procedure DeactivateWaveMixer;
@@ -96,15 +97,24 @@ procedure InitializeWaveMixer;
 procedure PlaySoundEffect(EffectIndex: Word);
 procedure WriteStateHook(var StateFile: file);
 procedure ReadStateHook(var StateFile: file);
+{$ENDIF}
+
 var
   W3DCE: Word absolute CREDIT.Cell3DCE;
   Pad3E24: array[0..41] of Byte absolute CREDIT.Cell3E24;
 
 implementation
 
+{$IFDEF ENGLISH}
+uses WINPROCS, DUMMY, ABRECHNE, BACKGROU, DATEN, BAUMENU, SCHIRM, ENDE, GFX, MONITOR, DARSTELL,
+  SCHLUSS, GELDMENU, SEG15, ANIM, BAUEN, MAP, UEMAP2;
+{$ELSE}
 uses WinProcs, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUMENU, SCHIRM, ENDE, GFX, MONITOR, DARSTELL,
   SCHLUSS, GELDMENU, SEG15, ANIM, BAUEN, MAP, UEMAP2;
+{$ENDIF}
 
+
+{$IFNDEF ENGLISH}
 { Native WAVEMIX imports; function names are descriptive. }
 function WaveMixActivate(Session, Active: Word): Word; far;
   external 'WAVEMIX' index 4;
@@ -127,6 +137,7 @@ function WaveMixOpenWave(Session: Word; Name: PChar; A, B, C: Word): LongInt; fa
 function WaveMixOpenChannel(A, B, C, D: Word): Word; far;
   external 'WAVEMIX' index 6;
 
+{$ENDIF}
 {$F-}
 { ADDRESS: MAIN 0x00140002 }
 function PackedMapPositionsEqual(A, B: LongInt): Boolean;
@@ -197,8 +208,8 @@ begin
     with Node^ do
     begin
       Region := PRegion20(SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(X, Y)));
-      Amount := GFX.MinInt32(PRules20(G7372)^[Kind].Capacity, Region^.Available);
-      Percent := Amount * 100 div PRules20(G7372)^[Kind].Capacity;
+      Amount := GFX.MinInt32(PRules20(BuildingAttributesPtr)^[Kind].Capacity, Region^.Available);
+      Percent := Amount * 100 div PRules20(BuildingAttributesPtr)^[Kind].Capacity;
     end;
   end
   else if Kind in DATEN.Set1438 then
@@ -464,7 +475,7 @@ begin
         if GFX.GetMinCellHeight(I, J) <= 1 then
         begin
           if TileOwnerIdMap^[I, J] = 1 then
-            CompensationAmount := CompensationAmount + GFX.PRecE16(G736E)^[StructureTileKindMap^[I, J]].A div 2;
+            CompensationAmount := CompensationAmount + GFX.PRecE16(BuildingPricesPtr)^[StructureTileKindMap^[I, J]].A div 2;
           SEG15.DemolishTileOrBuilding(Coord, 0);
         end;
         if (GFX.GetMinCellHeight(I, J) <= 1) and
@@ -516,7 +527,7 @@ begin
     if not (StructureTileKindMap^[V1, V2] in Set1358) then
     begin
       if TileOwnerIdMap^[V1, V2] = 1 then
-        CompensationAmount := CompensationAmount + PRecE16(G736E)^[StructureTileKindMap^[V1, V2]].A div 2;
+        CompensationAmount := CompensationAmount + PRecE16(BuildingPricesPtr)^[StructureTileKindMap^[V1, V2]].A div 2;
       ClearTileActorsAndSpawnKind37(V2, V1);
       DemolishTileOrBuilding(P, 0);
     end;
@@ -747,7 +758,7 @@ begin
                 begin
                   Node := PEventNode20(SEG15.FindPlacementContainingPoint(Y, X));
                   with Node^ do
-                    W5 := W5 + PEventRules20(G7372)^[Kind].W0;
+                    W5 := W5 + PEventRules20(BuildingAttributesPtr)^[Kind].W0;
                 end
                 else Delay := 0;
             end;
@@ -999,7 +1010,7 @@ begin
       5:
         if not (StructureTileKindMap^[X, Y] in DATEN.Set1358) then
         begin
-          if PRequestRules20(G7372)^[StructureTileKindMap^[X, Y]].WA = 9 then
+          if PRequestRules20(BuildingAttributesPtr)^[StructureTileKindMap^[X, Y]].WA = 9 then
           begin
             GFX.NormalizeMapPoint(MAP.PLong22(@X)^, Coord);
             ChargeAndAttemptSabotage(Actor, Kind, Coord.Y, Coord.X, 90);
@@ -1057,6 +1068,7 @@ begin
 end;
 {$I+}
 
+{$IFNDEF ENGLISH}
 { ADDRESS: MAIN 0x00142453 }
 procedure SetWaveOutputVolume;
 var R: Word;
@@ -1273,4 +1285,6 @@ procedure ReadStateHook;
 begin
   { Native callback intentionally has no operations. }
 end;
+{$ENDIF}
+
 end.

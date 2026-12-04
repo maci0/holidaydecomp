@@ -42,8 +42,19 @@ procedure ReadFinanceAndStatisticsState(P: Pointer);
 
 implementation
 
+{$IFDEF ENGLISH}
+{$IFDEF ENGLISH}
+uses SESSION, DATEN, BAUMENU, GFX, DARSTELL, SCHLUSS, GELDMENU, UBERMENU, ANIM, EREIGN, SOUND, MAP,
+  UEMAP2, SEG24;
+{$ELSE}
+uses SESSION, DATEN, BAUMENU, GFX, DARSTELL, SCHLUSS, GELDMENU, UBERMENU, ANIM, EREIGN, SOUND, MAP,
+  UEMAP2, SEG24;
+{$ENDIF}
+
+{$ELSE}
 uses DATEN, BAUMENU, GFX, DARSTELL, SCHLUSS, GELDMENU, UBERMENU, ANIM, EREIGN, SOUND, MAP, UEMAP2,
   SEG24;
+{$ENDIF}
 
 { ADDRESS: MAIN 0x000f0002 }
 procedure TriggerPhaseScheduledNodeEvents;
@@ -79,7 +90,8 @@ begin
  begin
   with First^ do
    if LongInt(FramePhase)=(LongInt(X)+LongInt(Y)) mod SpawnPhaseCount then
-    if Random(ChancePercentRange)<(LongInt(Count)*ChancePercentRange) div LongInt(PShapes(MAP.G7372)^[Kind].Capacity) then
+    if Random(ChancePercentRange)<(LongInt(Count)*ChancePercentRange) div
+    LongInt(PShapes(MAP.BuildingAttributesPtr)^[Kind].Capacity) then
      EREIGN.SpawnActorsForTileKind(XY);
   First:=First^.Next;
  end;
@@ -542,38 +554,38 @@ begin
  if RegionId<>0 then
  begin
   Region:=PRegionContributionView(SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(Row,Column)));
-  case PTileStatisticsRuleTable(MAP.G7372)^[Kind].ClassId of
+  case PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassId of
    6:Region^.F354:=Region^.F354+LongInt(PTileFootprintContributionTable(MAP.Sel10Board)^[Kind].RegionCounterContribution);
    else Region^.F356:=Region^.F356+LongInt(PTileFootprintContributionTable(MAP.Sel10Board)^[Kind].RegionCounterContribution);
   end;
-  case DATEN.ClassCategories[PTileStatisticsRuleTable(MAP.G7372)^[Kind].ClassId] of
+  case DATEN.ClassCategories[PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassId] of
    0:begin
     SCHLUSS.AddFirstRegionChild(Row,Column,Kind);
     with Region^ do Stats.Groups[-1].Value:=Stats.Groups[-1]
-      .Value+LongInt(PTileStatisticsRuleTable(MAP.G7372)^[Kind].StatisticsValue);
+      .Value+LongInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].StatisticsValue);
     with GlobalStatisticsSlot.State^ do First.Groups[-1].Value:=First.Groups[-1]
-      .Value+LongInt(PTileStatisticsRuleTable(MAP.G7372)^[Kind].StatisticsValue);
+      .Value+LongInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].StatisticsValue);
    end;
    1:begin
     SCHLUSS.AddSecondRegionChild(Row,Column,Kind);
     with Region^ do Stats.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Value:=
       Stats.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]
-        .Value+LongInt(PTileStatisticsRuleTable(MAP.G7372)^[Kind].StatisticsValue);
+        .Value+LongInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].StatisticsValue);
     with GlobalStatisticsSlot.State^ do First.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Value:=
       First.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]
-        .Value+LongInt(PTileStatisticsRuleTable(MAP.G7372)^[Kind].StatisticsValue);
+        .Value+LongInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].StatisticsValue);
    end;
    2:begin
     SCHLUSS.AddSecondRegionChild(Row,Column,Kind);
     with Region^ do Stats.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]:=
       Stats.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]
-        +LongInt(PTileStatisticsRuleTable(MAP.G7372)^[Kind].StatisticsValue);
+        +LongInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].StatisticsValue);
     with GlobalStatisticsSlot.State^ do First.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]:=
       First.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]
-        +LongInt(PTileStatisticsRuleTable(MAP.G7372)^[Kind].StatisticsValue);
+        +LongInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].StatisticsValue);
    end;
   end;
-  case PTileStatisticsRuleTable(MAP.G7372)^[Kind].ClassId of
+  case PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassId of
    9:begin
     Inc(Region^.ClassNineOrTenTileCount);
     with GlobalStatisticsSlot.State^ do if Region^.ClassNineOrTenTileCount=1 then Inc(Count);
@@ -620,38 +632,38 @@ begin
  if RegionId<>0 then
  begin
   Region:=PRegionContributionView(SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(Row,Column)));
-  case PTileStatisticsRuleTable(MAP.G7372)^[Kind].ClassId of
+  case PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassId of
    6:Region^.F354:=Region^.F354-LongInt(PTileFootprintContributionTable(MAP.Sel10Board)^[Kind].RegionCounterContribution);
    else Region^.F356:=Region^.F356-LongInt(PTileFootprintContributionTable(MAP.Sel10Board)^[Kind].RegionCounterContribution);
   end;
-  case DATEN.ClassCategories[PTileStatisticsRuleTable(MAP.G7372)^[Kind].ClassId] of
+  case DATEN.ClassCategories[PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassId] of
    0:begin
     SCHLUSS.RemoveFirstRegionChildAtTile(Row,Column);
     with Region^ do Stats.Groups[-1].Value:=Stats.Groups[-1]
-      .Value-LongInt(PTileStatisticsRuleTable(MAP.G7372)^[Kind].StatisticsValue);
+      .Value-LongInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].StatisticsValue);
     with GlobalStatisticsSlot.State^ do First.Groups[-1].Value:=First.Groups[-1]
-      .Value-LongInt(PTileStatisticsRuleTable(MAP.G7372)^[Kind].StatisticsValue);
+      .Value-LongInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].StatisticsValue);
    end;
    1:begin
     SCHLUSS.RemoveSecondRegionChildAtTile(Row,Column);
     with Region^ do Stats.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Value:=
       Stats.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]
-        .Value-LongInt(PTileStatisticsRuleTable(MAP.G7372)^[Kind].StatisticsValue);
+        .Value-LongInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].StatisticsValue);
     with GlobalStatisticsSlot.State^ do First.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Value:=
       First.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]
-        .Value-LongInt(PTileStatisticsRuleTable(MAP.G7372)^[Kind].StatisticsValue);
+        .Value-LongInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].StatisticsValue);
    end;
    2:begin
     SCHLUSS.RemoveSecondRegionChildAtTile(Row,Column);
     with Region^ do Stats.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]:=
       Stats.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]
-        -LongInt(PTileStatisticsRuleTable(MAP.G7372)^[Kind].StatisticsValue);
+        -LongInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].StatisticsValue);
     with GlobalStatisticsSlot.State^ do First.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]:=
       First.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]
-        -LongInt(PTileStatisticsRuleTable(MAP.G7372)^[Kind].StatisticsValue);
+        -LongInt(PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].StatisticsValue);
    end;
   end;
-  case PTileStatisticsRuleTable(MAP.G7372)^[Kind].ClassId of
+  case PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassId of
    9:begin
     Dec(Region^.ClassNineOrTenTileCount);
     with GlobalStatisticsSlot.State^ do if Region^.ClassNineOrTenTileCount=0 then Dec(Count);
@@ -695,7 +707,7 @@ begin
   if (Owner >= 2) and (Owner <= DATEN.Data1400[$79]) then
     Storage.Players^[Owner].CategoryPlacementTotals[CategoryIndex] :=
       Storage.Players^[Owner].CategoryPlacementTotals[CategoryIndex] +
-      PTiles(MAP.G7372)^[TileKind].Capacity;
+      PTiles(MAP.BuildingAttributesPtr)^[TileKind].Capacity;
 end;
 {$F+}
 
@@ -734,7 +746,7 @@ begin
   { Native leaves the result undefined when no matching class/node is found. }
   Found := False;
   GFX.NormalizeMapPoint(MAP.PLong22(@XCoord)^, Point);
-  case DATEN.ClassCategories[PKindRules(MAP.G7372)^[MAP.StructureTileKindMap^[Point.X, Point.Y]].ClassID] of
+  case DATEN.ClassCategories[PKindRules(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Point.X, Point.Y]].ClassID] of
     0:
       begin
         Current := ClassZeroHead;
@@ -805,7 +817,7 @@ begin
  Found:=False;
  GFX.NormalizeMapPoint(MAP.PLong22(@Y)^,Point);
  Count:=0;
- case DATEN.ClassCategories[PTiles(MAP.G7372)^[MAP.StructureTileKindMap^[Point.X,Point.Y]].ClassID] of
+ case DATEN.ClassCategories[PTiles(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Point.X,Point.Y]].ClassID] of
   0:begin
    A:=First;
    while (A<>nil) and not Found do
@@ -907,7 +919,7 @@ var
 begin
   Found := False;
   GFX.NormalizeMapPoint(MAP.PLong22(@TileX)^, Point);
-  case DATEN.ClassCategories[PTiles(MAP.G7372)^[MAP.StructureTileKindMap^[Point.X, Point.Y]].ClassID] of
+  case DATEN.ClassCategories[PTiles(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Point.X, Point.Y]].ClassID] of
     0:
       begin
         First := Head1;
@@ -996,16 +1008,22 @@ begin
  AdjustActorBalance(-Amount,Actor);
  if Actor=1 then
  begin
-  GELDMENU.AddFinanceAccountValue($67,-GFX.PRecE16(MAP.G736E)^[Kind].A,
+  GELDMENU.AddFinanceAccountValue($67,-GFX.PRecE16(MAP.BuildingPricesPtr)^[Kind].A,
     @GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
   GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
   ANIM.SpawnFloatingValueIndicator(Position,Amount);
  end;
- if (PInfos(MAP.G7372)^[Kind].FC=1) and (Actor=1) then
+ if (PInfos(MAP.BuildingAttributesPtr)^[Kind].FC=1) and (Actor=1) then
  begin
   BAUMENU.RemoveBuildMenuChoice(Kind,PByte(MAP.BuildMenuFormPtr)^);
   MAP.B5FBE:=$16;
-  DATEN.ToggleSelectedModeButton;
+
+{$IFDEF ENGLISH}
+SESSION.ToggleSelectedModeButton
+{$ELSE}
+DATEN.ToggleSelectedModeButton
+{$ENDIF}
+;
  end;
 end;
 
@@ -1072,7 +1090,7 @@ begin
   Owner:=MAP.TileOwnerIdMap^[X,Y];
   if (Owner>=2) and (Owner<=DATEN.Data1400[$79]) then
    PlayerStorage.Data^[Owner].Values[Code]:=
-      PlayerStorage.Data^[Owner].Values[Code]-LongInt(PMetas(MAP.G7372)^[Kind].S6);
+      PlayerStorage.Data^[Owner].Values[Code]-LongInt(PMetas(MAP.BuildingAttributesPtr)^[Kind].S6);
   ANIM.RemoveKind38ActorsInFootprint(Y,X,Kind);
   if Kind in[$6F..$7C] then
    SOUND.QueueBuildingSpecialEvent(Location,Kind)
@@ -1195,7 +1213,7 @@ var
   Current: PItem;
   I: Byte;
 begin
-  case PTiles(MAP.G7372)^[MAP.StructureTileKindMap^[TileX, TileY]].ClassID of
+  case PTiles(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[TileX, TileY]].ClassID of
     0, 1:
       begin
         Current := Head;
@@ -1280,7 +1298,7 @@ begin
      begin if Actor=1 then GFX.ShowStatusMessage($1D);end
      else
      begin
-      Cost:=GFX.PRecE16(MAP.G736E)^[Kind].A div 20;
+      Cost:=GFX.PRecE16(MAP.BuildingPricesPtr)^[Kind].A div 20;
       if (GetActorBalance(Actor)<Cost) and (Actor=1) then
       begin GFX.ShowStatusMessage($E);end
       else
@@ -1329,7 +1347,8 @@ begin
         MAP.RefreshTerrainTile(Byte(R0),Byte(C0));MAP.TileOwnerIdMap^[R0,C0]:=0;MAP.TileRatingMap^[R0,C0]:=0;
       ANIM.ClearInitialObjectKinds(C0,R0);
        end;
-      Cost:=(-GFX.PRecE16(MAP.G736E)^[Kind].A*LongInt(Remaining)) div LongInt(PMetas(MAP.G7372)^[Kind].Count);
+      Cost:=(-GFX.PRecE16(MAP.BuildingPricesPtr)^[Kind].A*LongInt(Remaining)) div
+    LongInt(PMetas(MAP.BuildingAttributesPtr)^[Kind].Count);
       AdjustActorBalance(-Cost,Actor);
       if Actor=1 then
       begin

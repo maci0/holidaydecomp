@@ -134,7 +134,12 @@ var
 
 implementation
 
+{$IFDEF ENGLISH}
+uses WINPROCS, DUMMY, BACKGROU, DATEN, GFX, DARSTELL, WAVEFX, SCHLUSS, EREIGN, OBJEKT, SOUND, MAP;
+{$ELSE}
 uses WinProcs, BACKGROU, DUMMY, DATEN, GFX, DARSTELL, SCHLUSS, EREIGN, OBJEKT, SOUND, MAP;
+{$ENDIF}
+
 
 { ADDRESS: MAIN 0x00110002 }
 procedure ClearAnimationControlFlag;
@@ -303,7 +308,13 @@ begin
               PSlotWArr17(Slots)^[I].W5 :=
                 Data3A.Lookup[(Integer(PSlotWArr17(Slots)^[I].W18) + PSlotWArr17(Slots)^[I].W0 +
                   PSlotWArr17(Slots)^[I].W1) mod 28 + 22] + 24;
-              if IsPackedPositionVisible(PPositionSlots17(Slots)^[I].Position) <> 0 then SOUND.PlaySoundEffect(1);
+              if IsPackedPositionVisible(PPositionSlots17(Slots)^[I].Position) <> 0 then
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(1);
               PrimaryActorTileStateMap^[PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1] := Byte(Kind);
             end;
             3:
@@ -351,7 +362,13 @@ begin
               PSlotWArr17(Slots)^[I].W18 := 0;
               PSlotWArr17(Slots)^[I].L1A := 12;
               PSlotWArr17(Slots)^[I].W5 := 227;
-              if IsPackedPositionVisible(PPositionSlots17(Slots)^[I].Position) <> 0 then SOUND.PlaySoundEffect(6);
+              if IsPackedPositionVisible(PPositionSlots17(Slots)^[I].Position) <> 0 then
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(6);
             end;
             27:
             begin
@@ -367,7 +384,13 @@ begin
               PSlotWArr17(Slots)^[I].W18 := 0;
               PSlotWArr17(Slots)^[I].L1A := 40;
               PSlotWArr17(Slots)^[I].W5 := 239;
-              if IsPackedPositionVisible(PPositionSlots17(Slots)^[I].Position) <> 0 then SOUND.PlaySoundEffect(30);
+              if IsPackedPositionVisible(PPositionSlots17(Slots)^[I].Position) <> 0 then
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(30);
             end;
             28:
             begin
@@ -383,7 +406,13 @@ begin
               PSlotWArr17(Slots)^[I].W18 := 0;
               PSlotWArr17(Slots)^[I].L1A := 8;
               PSlotWArr17(Slots)^[I].W5 := 259;
-              if IsPackedPositionVisible(PPositionSlots17(Slots)^[I].Position) <> 0 then SOUND.PlaySoundEffect(25);
+              if IsPackedPositionVisible(PPositionSlots17(Slots)^[I].Position) <> 0 then
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(25);
             end;
             29:
             begin
@@ -399,7 +428,13 @@ begin
               PSlotWArr17(Slots)^[I].W18 := 0;
               PSlotWArr17(Slots)^[I].L1A := 8;
               PSlotWArr17(Slots)^[I].W5 := 267;
-              if IsPackedPositionVisible(PPositionSlots17(Slots)^[I].Position) <> 0 then SOUND.PlaySoundEffect(7);
+              if IsPackedPositionVisible(PPositionSlots17(Slots)^[I].Position) <> 0 then
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(7);
             end;
             30:
             begin
@@ -516,11 +551,41 @@ begin
                 0);
               if IsPackedPositionVisible(PPositionSlots17(Slots)^[I].Position) <> 0 then
                 case Word(Random(5)) of
-                  0: SOUND.PlaySoundEffect($13);
-                  1: SOUND.PlaySoundEffect($21);
-                  2: SOUND.PlaySoundEffect($26);
-                  3: SOUND.PlaySoundEffect($27);
-                  4: SOUND.PlaySoundEffect($20);
+                  0:
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+($13);
+                  1:
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+($21);
+                  2:
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+($26);
+                  3:
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+($27);
+                  4:
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+($20);
                 end;
             end;
             39:
@@ -862,7 +927,13 @@ begin
                 0,
                 0,
                 0);
-              if IsPackedPositionVisible(PPositionSlots17(Slots)^[I].Position) <> 0 then SOUND.PlaySoundEffect(42);
+              if IsPackedPositionVisible(PPositionSlots17(Slots)^[I].Position) <> 0 then
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(42);
             end;
             60:
             begin
@@ -1117,7 +1188,13 @@ begin
                 0,
                 0,
                 0);
-              if IsPackedPositionVisible(PPositionSlots17(Slots)^[I].Position) <> 0 then SOUND.PlaySoundEffect(40);
+              if IsPackedPositionVisible(PPositionSlots17(Slots)^[I].Position) <> 0 then
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(40);
             end;
             72:
             begin
@@ -1141,7 +1218,13 @@ begin
                 0,
                 0,
                 0);
-              if IsPackedPositionVisible(PPositionSlots17(Slots)^[I].Position) <> 0 then SOUND.PlaySoundEffect(40);
+              if IsPackedPositionVisible(PPositionSlots17(Slots)^[I].Position) <> 0 then
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(40);
             end;
             73:
             begin
@@ -1165,7 +1248,13 @@ begin
                 0,
                 0,
                 0);
-              if IsPackedPositionVisible(PPositionSlots17(Slots)^[I].Position) <> 0 then SOUND.PlaySoundEffect(40);
+              if IsPackedPositionVisible(PPositionSlots17(Slots)^[I].Position) <> 0 then
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(40);
             end;
             74:
             begin
@@ -1189,7 +1278,13 @@ begin
                 0,
                 0,
                 0);
-              if IsPackedPositionVisible(PPositionSlots17(Slots)^[I].Position) <> 0 then SOUND.PlaySoundEffect(40);
+              if IsPackedPositionVisible(PPositionSlots17(Slots)^[I].Position) <> 0 then
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(40);
             end;
             75:
             begin
@@ -1213,7 +1308,13 @@ begin
                 0,
                 0,
                 0);
-              if IsPackedPositionVisible(PPositionSlots17(Slots)^[I].Position) <> 0 then SOUND.PlaySoundEffect(40);
+              if IsPackedPositionVisible(PPositionSlots17(Slots)^[I].Position) <> 0 then
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(40);
             end;
             76:
             begin
@@ -1237,7 +1338,13 @@ begin
                 0,
                 0,
                 0);
-              if IsPackedPositionVisible(PPositionSlots17(Slots)^[I].Position) <> 0 then SOUND.PlaySoundEffect(40);
+              if IsPackedPositionVisible(PPositionSlots17(Slots)^[I].Position) <> 0 then
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(40);
             end;
             77:
             begin
@@ -1348,8 +1455,20 @@ begin
             PSlotWArr17(Slots)^[I].W3 := 16 - PAnimationSpriteWords17(G6FEA)^[PSlotWArr17(Slots)^[I].W5, 0] div 2;
             if IsPackedPositionVisible(PPositionSlots17(Slots)^[I].Position) <> 0 then
               case Word(Random(2)) of
-                0: SOUND.PlaySoundEffect(22);
-                1: SOUND.PlaySoundEffect(23);
+                0:
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(22);
+                1:
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(23);
               end;
           end;
           37:
@@ -1366,8 +1485,20 @@ begin
             PSlotWArr17(Slots)^[I].W3 := 16 - PAnimationSpriteWords17(G6FEA)^[PSlotWArr17(Slots)^[I].W5, 0] div 2;
             if IsPackedPositionVisible(PPositionSlots17(Slots)^[I].Position) <> 0 then
               case Word(Random(2)) of
-                0: SOUND.PlaySoundEffect(21);
-                1: SOUND.PlaySoundEffect(5);
+                0:
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(21);
+                1:
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(5);
               end;
           end;
           42:

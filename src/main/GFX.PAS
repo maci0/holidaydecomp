@@ -124,7 +124,7 @@ type
   end;
   TFootprintViews = array[0..0] of TFootprintView;
   PFootprintViews = ^TFootprintViews;
-  { The 20-byte tile record behind MAP.G7372, TRec736E's shape:
+  { The 20-byte tile record behind MAP.BuildingAttributesPtr, TRec736E's shape:
     127 records, WE at +0xe and W10 at +0x10 for the two
     ValidateTilePlacement dispatches, W12 at +0x12 for the 1DC6/1D10 pair. }
   TTileRec6 = packed record
@@ -134,7 +134,7 @@ type
   end;
   TTileRecArr6 = array[0..0] of TTileRec6;
   PTileRec6 = ^TTileRecArr6;
-  { The 16-byte record behind MAP.G736E: ValidateTilePlacement reads and writes
+  { The 16-byte record behind MAP.BuildingPricesPtr: ValidateTilePlacement reads and writes
     the LongInt at +0 through its var parameter, shl ax,4 stride.
     Layout copies key21 TRec736E (A, gap, C, gap). }
   TRecE16 = packed record
@@ -232,11 +232,14 @@ procedure InitializeFontResources;
 procedure ReleaseFontResources;
 procedure WriteGameCalendar(var Stream: File);
 procedure ReadGameCalendar(var Stream: File);
+{$IFNDEF ENGLISH}
 procedure InitializeGameResources;
 procedure ReleaseGameResources;
 procedure GenerateMapWithBusyCursor;
 procedure LoadGameResources;
 procedure ReleaseGameSession;
+{$ENDIF}
+
 var
   MonateText6: string;
 
@@ -246,9 +249,17 @@ var
 implementation
 
 {$IFDEF ENGLISH}
-uses WinProcs, WinTypes, STATEIO, BACKGROU, MIDIPLAY, DUMMY, ABRECHNE, BAUMENU, SCHIRM, ENDE,
-  AUKTION, SABOTAGE, INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL, LADEN, OPTIONEN, HIGHSCOR,
-  GELDMENU, SEG15, WASNUN, PAUSE, HELP, ANIM, SOUND, BAUEN, MAP, UEMAP2;
+{$IFDEF ENGLISH}
+uses WINPROCS, WINTYPES, STATEIO, SESSION, DUMMY, HELP, ABRECHNE, BACKGROU, MIDIPLAY, COMMONTX,
+  BAUMENU, SCHIRM, ENDE, TIMEEVNT, AUKTION, WASNUN, PAUSE, SABOTAGE, INFOBOXU, DATMENU, KOMPASS,
+  MONITOR, DARSTELL, LADEN, WAVEFX, OPTIONEN, HIGHSCOR, GELDMENU, SEG15, ANIM, SOUND, BAUEN, MAP,
+  UEMAP2;
+{$ELSE}
+uses WinProcs, WinTypes, STATEIO, SESSION, BACKGROU, MIDIPLAY, DUMMY, ABRECHNE, BAUMENU, SCHIRM,
+  ENDE, TIMEEVNT, AUKTION, SABOTAGE, INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL, LADEN,
+  OPTIONEN, HIGHSCOR, GELDMENU, SEG15, WASNUN, PAUSE, HELP, ANIM, SOUND, BAUEN, MAP, UEMAP2;
+{$ENDIF}
+
 {$ELSE}
 uses WinProcs, WinTypes, STATEIO, BACKGROU, DUMMY, ABRECHNE, BAUMENU, SCHIRM, ENDE, AUKTION,
   SABOTAGE, INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL, LADEN, OPTIONEN, HIGHSCOR, GELDMENU,
@@ -393,9 +404,9 @@ type
 begin
   if (Category >= 2) and (Category <> 7) and (Category <= 11) then
     if Category <= 10 then
-      GetMappedCategoryName := PNameSlots6(PPtr6(@MAP.Pad65E8[16])^)^[ClassSlotIndices[Category]]
+      GetMappedCategoryName := PNameSlots6(MAP.InfoBoxTables.CategoryNames)^[ClassSlotIndices[Category]]
     else
-      GetMappedCategoryName := PNameSlots6(PPtr6(@MAP.Pad65E8[16])^)^[7];
+      GetMappedCategoryName := PNameSlots6(MAP.InfoBoxTables.CategoryNames)^[7];
 end;
 
 { ADDRESS: MAIN 0x000604e3 }
@@ -415,7 +426,7 @@ begin
     ResultCode := $16;
     goto Done;
   end;
-  Cost := PRecE16(MAP.G736E)^[BuildingKind].A;
+  Cost := PRecE16(MAP.BuildingPricesPtr)^[BuildingKind].A;
   if GetActorBalance(Actor) < Cost then
     if Actor = 1 then
     begin
@@ -434,7 +445,7 @@ ScanColumns:
   if ResultCode <> 0 then goto NextRow;
   if GetMaxCellHeight(ScanColumn, ScanRow) > GetMinCellHeight(ScanColumn, ScanRow) then
   begin
-    if (PTileRec6(MAP.G7372)^[BuildingKind].WE = 2) and (BuildingKind <> $C) then
+    if (PTileRec6(MAP.BuildingAttributesPtr)^[BuildingKind].WE = 2) and (BuildingKind <> $C) then
     begin
       Cost := Cost + PLong22(@MAP.Pad64F6)^;
       if GetActorBalance(Actor) < Cost then
@@ -474,7 +485,7 @@ ScanColumns:
     ResultCode := $C;
     goto AfterBaseChecks;
   end;
-  case PTileRec6(MAP.G7372)^[BuildingKind].WE of
+  case PTileRec6(MAP.BuildingAttributesPtr)^[BuildingKind].WE of
               0: if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] <> 0 then ResultCode := $11;
               1: if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] <> 1 then ResultCode := $12;
               2: if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] = 2 then ResultCode := $0B;
@@ -502,7 +513,7 @@ ScanColumns:
             end;
   AfterBaseChecks:
   if ResultCode <> 0 then goto NextColumn;
-  case PTileRec6(MAP.G7372)^[BuildingKind].W10 of
+  case PTileRec6(MAP.BuildingAttributesPtr)^[BuildingKind].W10 of
                 0: if MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <> $10 then ResultCode := $14;
                 1: if (MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] >= 8) and
                   (MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <= $B)
@@ -895,8 +906,8 @@ begin
     if (MAP.TerrainBaseKindMap^[Row, Column] >= $A) and (MAP.TerrainBaseKindMap^[Row, Column] <= $3A) then
       Eligible := True
     else if (MAP.StructureTileKindMap^[Row, Column] <= $7F) and
-      ((PMapTileKindViews(MAP.G7372)^[MAP.StructureTileKindMap^[Row, Column]].ClassID = 9) or
-       (PMapTileKindViews(MAP.G7372)^[MAP.StructureTileKindMap^[Row, Column]].ClassID = $A)) then
+      ((PMapTileKindViews(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Row, Column]].ClassID = 9) or
+       (PMapTileKindViews(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Row, Column]].ClassID = $A)) then
       Eligible := True;
   IsRegionTileEligible := Eligible;
 end;
@@ -1006,9 +1017,9 @@ begin
   ScaleCoarseMapDiamond(
     PFootprintViews(MAP.Sel10Board)^[A2].Width div 2 + A0,
     PFootprintViews(MAP.Sel10Board)^[A2].Height div 2 + A1,
-    PTileRec6(MAP.G7372)^[A2].W12,
+    PTileRec6(MAP.BuildingAttributesPtr)^[A2].W12,
     MaxInt32(1, MinInt32(MAP.G64BF shr 1,
-      Abs(PTileRec6(MAP.G7372)^[A2].W12 - $64) div 6)),
+      Abs(PTileRec6(MAP.BuildingAttributesPtr)^[A2].W12 - $64) div 6)),
     A3);
 end;
 
@@ -1024,9 +1035,9 @@ begin
   ScaleCoarseMapDiamondAndRedraw(
     PFootprintViews(MAP.Sel10Board)^[A2].Width div 2 + A0,
     PFootprintViews(MAP.Sel10Board)^[A2].Height div 2 + A1,
-    PTileRec6(MAP.G7372)^[A2].W12,
+    PTileRec6(MAP.BuildingAttributesPtr)^[A2].W12,
     MaxInt32(1, MinInt32(MAP.G64BF shr 1,
-      Abs(PTileRec6(MAP.G7372)^[A2].W12 - $64) div 6)),
+      Abs(PTileRec6(MAP.BuildingAttributesPtr)^[A2].W12 - $64) div 6)),
     A3);
 end;
 
@@ -1141,7 +1152,13 @@ procedure ShowStatusMessage;
 begin
   DATEN.G009A := $14;
   DrawStatusText(PMessageSlots6(MAP.G734A)^[MessageIndex]);
-  SOUND.PlaySoundEffect($C);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+($C);
 end;
 
 { ADDRESS: MAIN 0x0006235a }
@@ -1159,7 +1176,13 @@ begin
       DATEN.G009A := $14;
       DrawStatusText(PTileMessages6(MAP.BuildingShortNamesPtr)^[Kind] + ' ' +
         PMessageSlots6(MAP.G734A)^[30]);
-      SOUND.PlaySoundEffect($C);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+($C);
     end;
   end
   else
@@ -1402,6 +1425,7 @@ begin
   ReadCalendarDate(Stream, PCalendarFieldsView(MAP.GameCalendar)^);
 end;
 
+{$IFNDEF ENGLISH}
 {$F-}
 { ADDRESS: MAIN 0x00062bdc }
 procedure InitializeIsometricCoordinateGrid;
@@ -1471,8 +1495,8 @@ begin
   GetMem(PPtr6(@MAP.Pad54DC[2])^, $63C);
   GetMem(PPtr6(@MAP.Pad54EA)^, $21C);
   GetMem(PPtr6(@MAP.Pad54EA[4])^, $1E0);
-  GetMem(MAP.G736E, $7F0);
-  GetMem(MAP.G7372, $9EC);
+  GetMem(MAP.BuildingPricesPtr, $7F0);
+  GetMem(MAP.BuildingAttributesPtr, $9EC);
   GetMem(MAP.G734A, $1F00);
   GetMem(MAP.BuildingShortNamesPtr, $7F00);
   GetMem(MAP.BuildingLongNamesPtr, $7F00);
@@ -1522,8 +1546,8 @@ begin
   FreeMem(MAP.BuildingShortNamesPtr, $7F00);
   FreeMem(MAP.BuildingLongNamesPtr, $7F00);
   FreeMem(MAP.BuildingCategoryNamesPtr, $800);
-  FreeMem(MAP.G736E, $7F0);
-  FreeMem(MAP.G7372, $9EC);
+  FreeMem(MAP.BuildingPricesPtr, $7F0);
+  FreeMem(MAP.BuildingAttributesPtr, $9EC);
   FreeMem(MAP.G734A, $1F00);
 end;
 {$F+}
@@ -1610,7 +1634,13 @@ type
 begin
   Screen.Cursor := -13;
   MAP.ActiveMapToolMode := 22;
-  DATEN.ResetModeButtonStates;
+
+{$IFDEF ENGLISH}
+SESSION.ResetModeButtonStates
+{$ELSE}
+DATEN.ResetModeButtonStates
+{$ENDIF}
+;
   MAP.GameCalendar := New(PNativeCalendarState, Initialize);
   WASNUN.UpdateProgressPercent(55, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   ABRECHNE.InitializeAccountingTables;
@@ -1637,7 +1667,13 @@ begin
   WASNUN.UpdateProgressPercent(82, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   GELDMENU.InitializeFinanceWindow(PByte6(PPtr6(@MAP.FinanceMenuFormPtr)^)^);
   WASNUN.UpdateProgressPercent(85, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  DATEN.AllocateAndLoadTimedEvents;
+
+{$IFDEF ENGLISH}
+TIMEEVNT.AllocateAndLoadTimedEvents
+{$ELSE}
+DATEN.AllocateAndLoadTimedEvents
+{$ENDIF}
+;
   WASNUN.UpdateProgressPercent(90, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   DARSTELL.AllocateAndLoadRenderTables;
   WASNUN.UpdateProgressPercent(92, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
@@ -1665,14 +1701,32 @@ procedure InitializeGameResources;
 begin
   Randomize;
   DUMMY.InitializeDummyCloseImage(DummyFormPtr^);
-  DATEN.InitializeEconomyAndWindowTable;
+
+{$IFDEF ENGLISH}
+SESSION.InitializeEconomyAndWindowTable
+{$ELSE}
+DATEN.InitializeEconomyAndWindowTable
+{$ENDIF}
+;
   InitializeMapDataGrids;
   AllocateMapLayers;
   InitializeGameDataTables;
   InitializeIsometricCoordinateGrid;
   InitializeFontResources;
-  SOUND.InitializeWaveMixer;
-  ENDE.InitializeCommonTextResources;
+
+{$IFDEF ENGLISH}
+WAVEFX.InitializeWaveMixer
+{$ELSE}
+SOUND.InitializeWaveMixer
+{$ENDIF}
+;
+
+{$IFDEF ENGLISH}
+COMMONTX.InitializeCommonTextResources
+{$ELSE}
+ENDE.InitializeCommonTextResources
+{$ENDIF}
+;
 end;
 
 { ADDRESS: MAIN 0x000638da }
@@ -1681,11 +1735,29 @@ begin
   ReleaseGameDataTables;
   ReleaseMapDataGrids;
   ReleaseMapLayers;
-  DATEN.FreeEconomyModelBuffers;
+
+{$IFDEF ENGLISH}
+SESSION.FreeEconomyModelBuffers
+{$ELSE}
+DATEN.FreeEconomyModelBuffers
+{$ENDIF}
+;
   STATEIO.GameResourceShutdownHook;
   ReleaseFontResources;
-  SOUND.ShutdownWaveMixer;
-  ENDE.ReleaseCommonTextResources;
+
+{$IFDEF ENGLISH}
+WAVEFX.ShutdownWaveMixer
+{$ELSE}
+SOUND.ShutdownWaveMixer
+{$ENDIF}
+;
+
+{$IFDEF ENGLISH}
+COMMONTX.ReleaseCommonTextResources
+{$ELSE}
+ENDE.ReleaseCommonTextResources
+{$ENDIF}
+;
   DUMMY.ReleaseDummyCloseImage(DummyFormPtr^);
 end;
 
@@ -1733,7 +1805,13 @@ BAUMENU.CloseMidiPlayer
 ;
   GELDMENU.ReleaseFinanceWindowResources(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
   ABRECHNE.FreeAccountingTables;
-  DATEN.FreeTimedEventsTable;
+
+{$IFDEF ENGLISH}
+TIMEEVNT.FreeTimedEventsTable
+{$ELSE}
+DATEN.FreeTimedEventsTable
+{$ENDIF}
+;
   SOUND.FreeSabotageBuffer;
   DARSTELL.FreeRenderTables;
   HELP.ReleaseContextHintBitmap(@DATMENU.TBlk8(PPtr6(@MAP.TileAnchorB[$FC])^^));
@@ -1762,4 +1840,6 @@ BAUMENU.CloseMidiPlayer
   TObject(PPtr6(@MAP.Pad6032[$4])^).Free;
   ReleaseGameResources;
 end;
+{$ENDIF}
+
 end.

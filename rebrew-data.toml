@@ -1875,3 +1875,42 @@ file = "src/main/MAP.PAS"
 note = "Native DS:6338 four-byte news playback volume, saved and restored with core state. The options news slider writes it; SOUND scales it for waveOutSetVolume before news playback. MAP owns storage once; NewsVolumePointerView is a zero-storage serialization view. No stored data verdict."
 updated_by = "data"
 updated_at = "2026-12-02T17:30:54+00:00"
+
+["MAIN.0x002265e8"]
+storage_kind = "alias"
+backing = "InfoBoxTablesStorage"
+type = "TInfoBoxTablePointers"
+name = "InfoBoxTables"
+size = 20
+section = ".bss"
+file = "src/main/MAP.PAS"
+kind = "GLOBAL"
+note = "Packed view of five existing four-byte InfoBox heap pointer slots for group layouts, buttons, group button masks, mode group masks and category names. The byte-array backing retains ownership."
+updated_by = "data"
+updated_at = "2026-12-04T03:23:15+00:00"
+
+["MAIN.0x00221600"]
+storage_kind = "alias"
+backing = "Data1600"
+type = "TInfoBoxModeLookup"
+name = "InfoBoxModeLookup"
+size = 382
+section = ".data"
+file = "src/main/SCHIRM.PAS"
+kind = "DATA"
+note = "Packed view rooted at Data1600. Its prefix overlays existing pool pieces, and its signed unchecked class lookup starts at native DS:177D. The one-element declaration preserves the observed access representation without inferring a table extent."
+updated_by = "data"
+updated_at = "2026-12-04T03:23:15+00:00"
+
+["MAIN.0x00226058"]
+storage_kind = "alias"
+backing = "SelectedConstructionKindStorage"
+type = "Word"
+name = "SelectedConstructionKindWord"
+size = 2
+section = ".bss"
+file = "src/main/MAP.PAS"
+kind = "GLOBAL"
+note = "Unsigned Word initialization view over the existing two-byte serialized selection. Existing Byte and Integer consumers retain their declared widths and signedness."
+updated_by = "data"
+updated_at = "2026-12-04T03:23:15+00:00"

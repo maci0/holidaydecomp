@@ -44,8 +44,8 @@ def _fixture():
                     shutil.copyfile(source, work / source.name)
         program = work / "SCORES.DPR"
         program.write_text("""program Scores; {$F+}
-uses HIGHSCOR, DATMENU, MAP, DATEN, SEG24, Forms, ExtCtrls, Graphics, Controls, SysUtils;
-var Captured: array[0..39] of Word; Window: DATMENU.TBlk8;
+uses DATVIEWS, HIGHSCOR, DATMENU, MAP, DATEN, SEG24, Forms, ExtCtrls, Graphics, Controls, SysUtils;
+var Captured: array[0..39] of Word; Window: DATVIEWS.TBlk8;
  F:file; T:Text; S,Other:string; Buffer,OtherBuffer:array[0..66]of Byte;
  P:Pointer; IoStatus:Integer; Toggle:SEG24.TBitmapToggle;
  ExtendedToggle:SEG24.TExtendedBitmapToggle; Button:SEG24.TBitmapButton;
@@ -67,7 +67,7 @@ procedure ProbeTextRead;
 begin Assign(T,S+'x'); Reset(T); ReadLn(T,S); IoStatus:=IOResult; Close(T); end;
 {$I+}
 procedure ProbeMove;
-begin Move(Buffer,OtherBuffer,67); end;
+begin OtherBuffer := Buffer; end;
 procedure ProbeHeap;
 begin GetMem(P,67); FreeMem(P,67); end;
 procedure ProbeString;

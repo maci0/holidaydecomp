@@ -123,7 +123,7 @@ class EnglishStartControlsTest(unittest.TestCase):
         if native in providers:
             return providers[native]
         explicit = {(12, 0x2C38): "START.LoadStartWindowText",
-                    (8, 0x35BD): "GFX.ReleaseGameResources",
+                    (8, 0x35BD): "GAMELOAD.ReleaseGameResources",
                     (3, 0x2511): "DATEN.TScenarioToggleCallbacks.Draw",
                     (3, 0x25C4): "DATEN.TScenarioToggleCallbacks.OnStateChange"}
         if native in explicit:

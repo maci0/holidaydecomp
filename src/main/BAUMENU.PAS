@@ -128,8 +128,19 @@ type
 
 implementation
 
+{$IFDEF ENGLISH}
+{$IFDEF ENGLISH}
+uses WINPROCS, WINTYPES, MMSYSTEM, SESSION, BACKGROU, DATEN, MAPTOOLS, SCHIRM, ENDE, GFX, DARSTELL,
+  WAVEFX, SCHLUSS, SOUND, MAP;
+{$ELSE}
+uses WinProcs, WinTypes, MMSystem, SESSION, BACKGROU, DATEN, SCHIRM, ENDE, GFX, DARSTELL, SCHLUSS,
+  SOUND, MAP;
+{$ENDIF}
+
+{$ELSE}
 uses WinProcs, WinTypes, MMSystem, BACKGROU, DATEN, SCHIRM, ENDE, GFX, DARSTELL, SCHLUSS, SOUND,
   MAP;
+{$ENDIF}
 
 {$IFDEF ENGLISH}
 { ADDRESS: ENGLISH 0x0003015f }
@@ -158,35 +169,65 @@ begin
       UnrecoveredState[$6B] := 1;
       DrawPressedBuildMenuCloseButton(PBuildHit3(Self)^);
       Baumenuebild.Refresh;
-      SOUND.PlaySoundEffect(8);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(8);
     end
     else if (UnrecoveredState[$6A] <> 0) and HitTestBuildMenuControl(X, Y, 10, PBuildHit3(Self)^) then
     begin
       UnrecoveredState[$6B] := 10;
       DrawPressedBuildRotationButton(PBuildHit3(Self)^);
       Baumenuebild.Refresh;
-      SOUND.PlaySoundEffect(8);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(8);
     end
     else if HitTestBuildMenuControl(X, Y, 5, PBuildHit3(Self)^) then
     begin
       UnrecoveredState[$6B] := 5;
       DrawPressedBuildScrollUpButton(PBuildHit3(Self)^);
       Baumenuebild.Refresh;
-      SOUND.PlaySoundEffect(8);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(8);
     end
     else if HitTestBuildMenuControl(X, Y, 7, PBuildHit3(Self)^) then
     begin
       UnrecoveredState[$6B] := 7;
       DrawPressedBuildScrollDownButton(PBuildHit3(Self)^);
       Baumenuebild.Refresh;
-      SOUND.PlaySoundEffect(8);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(8);
     end
     else if HitTestBuildMenuControl(X, Y, 8, PBuildHit3(Self)^) then
     begin
       SelectBuildChoiceAtListY(Y - PHitTable3(PPtr3(@UnrecoveredState[$7A])^)^[UnrecoveredState[$6C], 8].W2,
         PBuildHit3(Self)^);
       Baumenuebild.Refresh;
-      SOUND.PlaySoundEffect(8);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(8);
       if ssDouble in Shift then
         TBaumenue(MAP.BuildMenuFormPtr).M2C71;
     end
@@ -195,14 +236,26 @@ begin
       UnrecoveredState[$6B] := 31;
       DrawPressedBuildMenuKeepToolButton(PBuildHit3(Self)^);
       Baumenuebild.Refresh;
-      SOUND.PlaySoundEffect(8);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(8);
     end
     else if HitTestBuildMenuControl(X, Y, 29, PBuildHit3(Self)^) then
     begin
       UnrecoveredState[$6B] := 29;
       DrawPressedBuildMenuCancelButton(PBuildHit3(Self)^);
       Baumenuebild.Refresh;
-      SOUND.PlaySoundEffect(8);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(8);
     end;
   end;
   if HitTestBuildMenuControl(X, Y, 2, PBuildHit3(Self)^) then
@@ -247,10 +300,22 @@ begin
     begin
       RestoreBuildMenuCloseButton(@PBuildHit3(Self)^);
       Baumenuebild.Refresh;
-      SOUND.PlaySoundEffect(10);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(10);
       if HitTestBuildMenuControl(X, Y, 1, PBuildHit3(Self)^) then
       begin
-        DATEN.DeactivateModeAndSelectDefault(UnrecoveredState[$2D]);
+
+{$IFDEF ENGLISH}
+SESSION.DeactivateModeAndSelectDefault
+{$ELSE}
+DATEN.DeactivateModeAndSelectDefault
+{$ENDIF}
+(UnrecoveredState[$2D]);
         TBaumenue(MAP.BuildMenuFormPtr).M2C71;
       end;
     end
@@ -258,10 +323,22 @@ begin
     begin
       RestoreBuildMenuCancelButton(PBuildHit3(Self)^);
       Baumenuebild.Refresh;
-      SOUND.PlaySoundEffect(10);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(10);
       if HitTestBuildMenuControl(X, Y, 29, PBuildHit3(Self)^) then
       begin
-        DATEN.DeactivateModeAndSelectDefault(UnrecoveredState[$2D]);
+
+{$IFDEF ENGLISH}
+SESSION.DeactivateModeAndSelectDefault
+{$ELSE}
+DATEN.DeactivateModeAndSelectDefault
+{$ENDIF}
+(UnrecoveredState[$2D]);
         TBaumenue(MAP.BuildMenuFormPtr).M2C71;
       end;
     end
@@ -269,7 +346,13 @@ begin
     begin
       RestoreBuildMenuKeepToolButton(PBuildHit3(Self)^);
       Baumenuebild.Refresh;
-      SOUND.PlaySoundEffect(10);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(10);
       if HitTestBuildMenuControl(X, Y, 31, PBuildHit3(Self)^) then
       begin
         TBaumenue(MAP.BuildMenuFormPtr).M2C71;
@@ -278,7 +361,13 @@ begin
     else if UnrecoveredState[$6B] = 10 then
     begin
       ReleaseBuildRotationButton(@PBuildHit3(Self)^);
-      SOUND.PlaySoundEffect(10);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(10);
       if HitTestBuildMenuControl(X, Y, 10, PBuildHit3(Self)^) then
       begin
         PBuildHit3(Self)^.F1DE[PBuildHit3(Self)^.F1AC] :=
@@ -290,7 +379,13 @@ begin
     else if UnrecoveredState[$6B] = 5 then
     begin
       RestoreBuildScrollUpButton(PBuildHit3(Self)^);
-      SOUND.PlaySoundEffect(10);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(10);
       if HitTestBuildMenuControl(X, Y, 5, PBuildHit3(Self)^) then
       begin
         PBuildHit3(Self)^.F1ED^[PBuildHit3(Self)^.F1AC] :=
@@ -302,7 +397,13 @@ begin
     else if UnrecoveredState[$6B] = 7 then
     begin
       RestoreBuildScrollDownButton(PBuildHit3(Self)^);
-      SOUND.PlaySoundEffect(10);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(10);
       if HitTestBuildMenuControl(X, Y, 7, PBuildHit3(Self)^) then
       begin
         PBuildHit3(Self)^.F1ED^[PBuildHit3(Self)^.F1AC] :=
@@ -414,7 +515,7 @@ var
   Kind: Byte;
   Defs: PDefs16_3 absolute MAP.Sel10Board;
   Frames: PFrames24_3 absolute MAP.Pad54F6;
-  Selection: Byte absolute MAP.Pad6058;
+  Selection: Byte absolute MAP.SelectedConstructionKindStorage;
 {$F-}
 { ADDRESS: MAIN 0x00030b9a }
 procedure BlitBuildPreviewTile(Tile, Bank: Word; X, Y: Integer);
@@ -494,8 +595,8 @@ type
   PRows20_3 = ^TRows20_3;
 var
   Src, Dest: Word;
-  Selected: Integer absolute MAP.Pad6058;
-  Bank: PRows20_3 absolute MAP.G7372;
+  Selected: Integer absolute MAP.SelectedConstructionKindStorage;
+  Bank: PRows20_3 absolute MAP.BuildingAttributesPtr;
 begin
   if Bank^[Selected].W0E = 0 then
     Src := Graphics.TBitmap(Obj.F188[1]).Canvas.Handle
@@ -600,7 +701,7 @@ type
   TStats3 = array[0..126] of TStats20_3;
   PStats3 = ^TStats3;
 var
-  Selection: Word absolute MAP.Pad6058;
+  Selection: Word absolute MAP.SelectedConstructionKindStorage;
 begin
   Obj.F1EA := 0;
   case Obj.F1AC of
@@ -614,13 +715,13 @@ begin
       end;
   end;
   DrawBuildMenuControlText(11, 1, 10, PNames127_3(MAP.BuildingLongNamesPtr)^[Selection], Obj);
-  DrawBuildMenuControlText(14, 2, 9, GFX.FormatScaledInteger(PValues16_3(MAP.G736E)^[Selection].Value0), Obj);
-  DrawBuildMenuControlText(17, 2, 9, IntToStr(PStats3(MAP.G7372)^[Selection].Value2), Obj);
+  DrawBuildMenuControlText(14, 2, 9, GFX.FormatScaledInteger(PValues16_3(MAP.BuildingPricesPtr)^[Selection].Value0), Obj);
+  DrawBuildMenuControlText(17, 2, 9, IntToStr(PStats3(MAP.BuildingAttributesPtr)^[Selection].Value2), Obj);
   DrawBuildMenuControlText(18, 0, 9,
-  PCategories3(MAP.BuildingCategoryNamesPtr)^[PStats3(MAP.G7372)^[Selection].Category], Obj);
-  DrawBuildMenuControlText(20, 2, 9, GFX.FormatScaledInteger(PValues16_3(MAP.G736E)^[Selection].Value4), Obj);
-  DrawBuildMenuControlText(26, 2, 9, GFX.FormatScaledInteger(PValues16_3(MAP.G736E)^[Selection].Value8), Obj);
-  DrawBuildMenuControlText(23, 2, 9, IntToStr(PStats3(MAP.G7372)^[Selection].Value6), Obj);
+  PCategories3(MAP.BuildingCategoryNamesPtr)^[PStats3(MAP.BuildingAttributesPtr)^[Selection].Category], Obj);
+  DrawBuildMenuControlText(20, 2, 9, GFX.FormatScaledInteger(PValues16_3(MAP.BuildingPricesPtr)^[Selection].Value4), Obj);
+  DrawBuildMenuControlText(26, 2, 9, GFX.FormatScaledInteger(PValues16_3(MAP.BuildingPricesPtr)^[Selection].Value8), Obj);
+  DrawBuildMenuControlText(23, 2, 9, IntToStr(PStats3(MAP.BuildingAttributesPtr)^[Selection].Value6), Obj);
   DrawBuildingPreviewBackground(Obj);
   DrawBuildingPreview(Obj);
   if Obj.F1EA <> 0 then RestoreBuildRotationButton(Obj);
@@ -880,7 +981,7 @@ var
   Mode: Integer;
   ModeMap: TModeMap3 absolute DATEN.Pair00A4;
 begin
-  Mode := ModeMap.Modes[PKindBank3(MAP.G7372)^[A0].Kind];
+  Mode := ModeMap.Modes[PKindBank3(MAP.BuildingAttributesPtr)^[A0].Kind];
   if Obj.F180^[Mode] < 20 then
   begin
     PChoices3(Obj.F184)^[Mode, Obj.F180^[Mode], 0] := A0;
@@ -931,7 +1032,7 @@ var
   ModeMap: TModeMap3 absolute DATEN.Pair00A4;
 begin
   Found := 255;
-  Mode := ModeMap.Modes[PKindBank3(MAP.G7372)^[A0].Kind];
+  Mode := ModeMap.Modes[PKindBank3(MAP.BuildingAttributesPtr)^[A0].Kind];
   for I := 0 to Integer(Obj.F180^[Mode]) - 1 do
     if (A0 = PChoices3(Obj.F184)^[Mode, I, 0]) or
        (A0 = PChoices3(Obj.F184)^[Mode, I, 1]) or
@@ -1013,13 +1114,25 @@ begin
   TBaumenue(@Obj).Left := GFX.MinInt32(TBaumenue(@Obj).Left,
     Integer(MAP.W54FC) - TBaumenue(@Obj).Width - 1);
   TBaumenue(@Obj).Height := Obj.F1FA^[Obj.F1EC, 0].W6 + 1;
-  SOUND.PlaySoundEffect(13);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(13);
 end;
 
 { ADDRESS: MAIN 0x00032c71 }
 procedure TBaumenue.M2C71;
 begin
-  SOUND.PlaySoundEffect($E);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+($E);
   Height := 0;
   UnrecoveredState[$7E] := 0;
   TControl(MAP.MainScreenFormPtr).BringToFront;
@@ -1118,14 +1231,40 @@ begin
       SCHIRM.THauptschirm(@MAP.MainScreenFormPtr^).FormKeyDown(Sender, Key, Shift);
     $27: begin
       MAP.B5FBE := PKeyTable3(@DATEN.Data1400[$DA])^[UnrecoveredState[$2C]];
-      DATEN.ToggleSelectedModeButton;
+{$IFDEF ENGLISH}
+      if (DATEN.G006E = 10) and (MAP.B5FBE = 10) then
+        MAP.B5FBE := PKeyTable3(@DATEN.Data1400[$DA])^[10];
+{$ENDIF}
+
+{$IFDEF ENGLISH}
+SESSION.ToggleSelectedModeButton
+{$ELSE}
+DATEN.ToggleSelectedModeButton
+{$ENDIF}
+;
     end;
     $25: begin
       MAP.B5FBE := PKeyTable3(@DATEN.Data1400[$CE])^[UnrecoveredState[$2C]];
-      DATEN.ToggleSelectedModeButton;
+{$IFDEF ENGLISH}
+      if (DATEN.G006E = 10) and (MAP.B5FBE = 10) then
+        MAP.B5FBE := PKeyTable3(@DATEN.Data1400[$CE])^[10];
+{$ENDIF}
+
+{$IFDEF ENGLISH}
+SESSION.ToggleSelectedModeButton
+{$ELSE}
+DATEN.ToggleSelectedModeButton
+{$ENDIF}
+;
     end;
     $1B: begin
-      DATEN.DeactivateModeAndSelectDefault(UnrecoveredState[$2D]);
+
+{$IFDEF ENGLISH}
+SESSION.DeactivateModeAndSelectDefault
+{$ELSE}
+DATEN.DeactivateModeAndSelectDefault
+{$ENDIF}
+(UnrecoveredState[$2D]);
       M2C71;
     end;
     $0D: M2C71;
@@ -1346,6 +1485,9 @@ var
   Ranges: TRangeView3 absolute DATEN.Pair12AA;
   Position: Integer absolute MAP.Pad7044;
 begin
+{$IFDEF ENGLISH}
+  MAP.B5FBE := GetMainMenuItemUnderCursor;
+{$ELSE}
   MAP.B5FBE := 23;
   for Index := 0 to 22 do
     if (Ranges.Rows[Index, 0] <= Position) and
@@ -1354,6 +1496,7 @@ begin
       MAP.B5FBE := Index;
       Index := 22;
     end;
+{$ENDIF}
 end;
 
 { ADDRESS: MAIN 0x0003394e }
@@ -1365,17 +1508,33 @@ type
   end;
 var
   Index: ShortInt;
+{$IFDEF ENGLISH}
+  MenuItem: ShortInt;
+{$ENDIF}
   Ranges: TRangeView3 absolute DATEN.Pair12AA;
   Position: Integer absolute MAP.Pad7044;
 begin
+{$IFDEF ENGLISH}
+  MenuItem := 23;
+{$ELSE}
   GetMainMenuItemUnderCursor := 23;
+{$ENDIF}
   for Index := 0 to 22 do
     if (Ranges.Rows[Index, 0] <= Position) and
        (Ranges.Rows[Index, 1] >= Position) then
     begin
+{$IFDEF ENGLISH}
+      MenuItem := Index;
+{$ELSE}
       GetMainMenuItemUnderCursor := Index;
+{$ENDIF}
       Index := 22;
     end;
+{$IFDEF ENGLISH}
+  if (DATEN.G006E = 10) and (MenuItem = 10) then
+    MenuItem := 23;
+  GetMainMenuItemUnderCursor := MenuItem;
+{$ENDIF}
 end;
 
 { ADDRESS: MAIN 0x0003399a }

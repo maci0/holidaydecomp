@@ -244,9 +244,16 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses WinProcs, WinTypes, MIDIPLAY, ABRECHNE, BAUMENU, ENDE, AUKTION, SABOTAGE, GFX, INFOBOXU,
-  DATMENU, KOMPASS, MONITOR, DARSTELL, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, SEG15, UBERMENU, WASNUN,
-  PAUSE, HELP, ANIM, EREIGN, SOUND, MAP, UEMAP2;
+{$IFDEF ENGLISH}
+uses WINPROCS, WINTYPES, SESSION, HELP, ABRECHNE, MIDIPLAY, BAUMENU, MAPTOOLS, ENDE, TIMEEVNT,
+  AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL, LADEN,
+  HIGHSCOR, SCHLUSS, GELDMENU, SEG15, UBERMENU, ANIM, EREIGN, SOUND, MAP, UEMAP2;
+{$ELSE}
+uses WinProcs, WinTypes, SESSION, MIDIPLAY, ABRECHNE, BAUMENU, ENDE, TIMEEVNT, AUKTION, SABOTAGE,
+  GFX, INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, SEG15,
+  UBERMENU, WASNUN, PAUSE, HELP, ANIM, EREIGN, SOUND, MAP, UEMAP2;
+{$ENDIF}
+
 {$ELSE}
 uses WinProcs, WinTypes, ABRECHNE, BAUMENU, ENDE, AUKTION, SABOTAGE, GFX, INFOBOXU, DATMENU,
   KOMPASS, MONITOR, DARSTELL, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, SEG15, UBERMENU, WASNUN, PAUSE,
@@ -918,7 +925,13 @@ begin
   PMouseHistory4(@MAP.Pad7044[0])^.Y := Y;
   if Shift = [ssLeft] then
   begin
-    SABOTAGE.ApplySelectedMapTool;
+
+{$IFDEF ENGLISH}
+MAPTOOLS.ApplySelectedMapTool
+{$ELSE}
+SABOTAGE.ApplySelectedMapTool
+{$ENDIF}
+;
     case MAP.ActiveMapToolMode of
       $10: BeginConstructionLineDrag;
       $16: begin
@@ -1250,7 +1263,13 @@ begin
     Inc(PTimerState(Self)^.W1D6);
     Inc(PTimerState(Self)^.W1D8);
     case PTimerState(Self)^.W1D8 of
-      1: DATEN.AdvanceTimedEvents;
+      1:
+{$IFDEF ENGLISH}
+TIMEEVNT.AdvanceTimedEvents
+{$ELSE}
+DATEN.AdvanceTimedEvents
+{$ENDIF}
+;
       2: SOUND.AdvanceSabotageAndBuildingEvents;
       3, 5: DATEN.UpdateRandomType12Tiles;
       4: ABRECHNE.UpdateClassZeroNodeKind36Tiles;
@@ -1352,7 +1371,13 @@ begin
   SetViewportOriginFromScrollCoordinates(Window);
   SetVerticalMapScrollbarRange(0, $1DC, Window.W40A, Window);
   SetHorizontalMapScrollbarRange(0, $1E1, Window.W408, Window);
-  DATEN.RedrawModeButtons;
+
+{$IFDEF ENGLISH}
+SESSION.RedrawModeButtons
+{$ELSE}
+DATEN.RedrawModeButtons
+{$ENDIF}
+;
   PMainWindowBitmaps(@Window)^.Obj1A8 := Graphics.TBitmap.Create;
   PMainWindowBitmaps(@Window)^.Obj1AC := Graphics.TBitmap.Create;
   Graphics.TBitmap(PMainWindowBitmaps(@Window)^.Obj1A8).LoadFromFile(PAssetRoot(@MAP.G4F98[0])^ + 'kompkn.bmp');
@@ -1540,7 +1565,13 @@ begin
   PInner2DAA(POuter2DAA(MAP.BackgroundFormPtr)^.F184)^.F0C := nil;
   Application.ProcessMessages;
   PInner2DAA(POuter2DAA(MAP.BackgroundFormPtr)^.F184)^.F0C := Saved;
-  DATEN.ToggleSelectedModeButton;
+
+{$IFDEF ENGLISH}
+SESSION.ToggleSelectedModeButton
+{$ELSE}
+DATEN.ToggleSelectedModeButton
+{$ENDIF}
+;
 end;
 {$F+}
 begin

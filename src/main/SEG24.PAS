@@ -269,7 +269,12 @@ procedure InsertTextInputCharacter(A0: ShortInt; var A1);
 
 implementation
 
+{$IFDEF ENGLISH}
+uses WINPROCS;
+{$ELSE}
 uses WinProcs;
+{$ENDIF}
+
 
 function TBitmapListBaseMethods.CallBaseHandlePointerEvent(PointerX,PointerY:Word;ShiftState:Byte;C:Pointer):Boolean;
 begin

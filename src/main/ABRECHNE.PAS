@@ -38,8 +38,19 @@ procedure FreeAccountingTables;
 
 implementation
 
+{$IFDEF ENGLISH}
+{$IFDEF ENGLISH}
+uses HELP, BACKGROU, DATEN, TIMEEVNT, WASNUN, PAUSE, GFX, INFOBOXU, DATMENU, KOMPASS, DARSTELL,
+  LADEN, HIGHSCOR, SCHLUSS, GELDMENU, SEG15, UBERMENU, ANIM, BAUEN, MAP, UEMAP2;
+{$ELSE}
+uses DATEN, TIMEEVNT, GFX, INFOBOXU, DATMENU, KOMPASS, DARSTELL, LADEN, HIGHSCOR, SCHLUSS,
+  GELDMENU, SEG15, UBERMENU, WASNUN, PAUSE, HELP, ANIM, BAUEN, MAP, UEMAP2;
+{$ENDIF}
+
+{$ELSE}
 uses DATEN, GFX, INFOBOXU, DATMENU, KOMPASS, DARSTELL, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, SEG15,
   UBERMENU, WASNUN, PAUSE, HELP, ANIM, BAUEN, MAP, UEMAP2;
+{$ENDIF}
 
 {$F-}
 { ADDRESS: MAIN 0x00010002 }
@@ -480,7 +491,7 @@ type
 var
   Rate: LongInt absolute Pad64C2;
 begin
-  ComputeBuildingRepairCost := (PFactors1(G736E)^[A0].Value * ((127 - Integer(A1)) * Rate)) div 1000;
+  ComputeBuildingRepairCost := (PFactors1(BuildingPricesPtr)^[A0].Value * ((127 - Integer(A1)) * Rate)) div 1000;
 end;
 
 {$F-}
@@ -644,10 +655,11 @@ type
   PDivisors1 = ^TDivisors1;
 begin
   with PInput1(A0)^ do
-    if PDivisors1(G7372)^[K].Value > 0 then
-      ComputeBuildingCurrentValue := (PFactors1(G736E)^[K].Value * B1) div PDivisors1(G7372)^[K].Value
+    if PDivisors1(BuildingAttributesPtr)^[K].Value > 0 then
+      ComputeBuildingCurrentValue := (PFactors1(BuildingPricesPtr)^[K].Value * B1) div
+    PDivisors1(BuildingAttributesPtr)^[K].Value
     else
-      ComputeBuildingCurrentValue := (PFactors1(G736E)^[K].Value * B7) div 127;
+      ComputeBuildingCurrentValue := (PFactors1(BuildingPricesPtr)^[K].Value * B7) div 127;
 end;
 {$F+}
 
@@ -706,7 +718,7 @@ begin
   begin
     with CursorC^ do
       if TileOwnerIdMap^[X, Y] = A0 then
-        Total := PFactors1(G736E)^[K7].Value + Total;
+        Total := PFactors1(BuildingPricesPtr)^[K7].Value + Total;
     CursorC := CursorC^.Next;
   end;
   ComputeActorPropertyValue := Total;
@@ -862,14 +874,14 @@ begin
       while Cursor<>nil do
       begin
         with Cursor^.Data^ do
-          case DATEN.ClassCategories[PKinds1(G7372)^[Kind].Category] of
+          case DATEN.ClassCategories[PKinds1(BuildingAttributesPtr)^[Kind].Category] of
             1:begin
-                Numerator.Cells[Group]:=Numerator.Cells[Group]+LongInt(Group)*PKinds1(G7372)^[Kind].Weight;
-                Denominator.Cells[Group]:=Denominator.Cells[Group]+PKinds1(G7372)^[Kind].Weight;
+                Numerator.Cells[Group]:=Numerator.Cells[Group]+LongInt(Group)*PKinds1(BuildingAttributesPtr)^[Kind].Weight;
+                Denominator.Cells[Group]:=Denominator.Cells[Group]+PKinds1(BuildingAttributesPtr)^[Kind].Weight;
               end;
             2:begin
-                Numerator.Pair:=Numerator.Pair+LongInt(Units)*PKinds1(G7372)^[Kind].Weight;
-                Denominator.Pair:=Denominator.Pair+PKinds1(G7372)^[Kind].Weight;
+                Numerator.Pair:=Numerator.Pair+LongInt(Units)*PKinds1(BuildingAttributesPtr)^[Kind].Weight;
+                Denominator.Pair:=Denominator.Pair+PKinds1(BuildingAttributesPtr)^[Kind].Weight;
               end;
           end;
         Cursor:=Cursor^.Next;
@@ -1345,7 +1357,7 @@ begin
           begin
             with G.RefA^.Data^ do
               Boards[0].Full.Mid[QuantizeBaseValueBand(N12)]:=Boards[0].Full.Mid[QuantizeBaseValueBand(N12)]
-                +PKinds1(G7372)^[N00].V6;
+                +PKinds1(BuildingAttributesPtr)^[N00].V6;
             G.RefA:=G.RefA^.Next;
           end;
           for G.I:=0 to 9 do Boards[0].Full.Head:=Boards[0].Full.Head+Boards[0].Full.Mid[G.I];
@@ -1374,7 +1386,8 @@ begin
       while G.CurrentA<>nil do
       begin
         with G.CurrentA^ do
-          N01:=ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(PKinds1(G7372)^[N00].V8,
+          N01:=ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(
+            PKinds1(BuildingAttributesPtr)^[N00].V8,
             NormalizeScorePercent(LongInt(N07),0),0),NormalizeScorePercent(LongInt(N02),1),1),
             NormalizeScorePercent(LongInt(GetCoarseMapValue(NX,NY)),2),2);
         G.CurrentA:=G.CurrentA^.Next;
@@ -1408,8 +1421,8 @@ begin
        NormalizeScorePercent(LongInt(PPolicy1(PolicyRoot.Value)^.V19A),7),7);
               G.AccB:=ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(LongInt(Byte(DATEN.G004C)),G.AccA,9),
                 LongInt(N16),8);
-              N0C:=MinInt32(PKinds1(G7372)^[N00].V6,
-                (PKinds1(G7372)^[N00].V6*G.AccB+50) div 100);
+              N0C:=MinInt32(PKinds1(BuildingAttributesPtr)^[N00].V6,
+                (PKinds1(BuildingAttributesPtr)^[N00].V6*G.AccB+50) div 100);
             end;
             G.RefA:=G.RefA^.Next;
           end;
@@ -1464,7 +1477,7 @@ begin
                     Inc(N10);
                     G.Remainder:=G.Remainder-G.CurrentState^.S1A;
                   end;
-                  N10:=MinInt32(N10,PKinds1(G7372)^[N00].V6);
+                  N10:=MinInt32(N10,PKinds1(BuildingAttributesPtr)^[N00].V6);
                 end
                 else N10:=0;
               end
@@ -1488,7 +1501,7 @@ begin
       while G.CurrentA<>nil do
       begin
         with G.CurrentA^ do
-          if PKinds1(G7372)^[N00].Category=0 then
+          if PKinds1(BuildingAttributesPtr)^[N00].Category=0 then
             G.Rows[0,TileOwnerIdMap^[NX,NY]]:=G.Rows[0,TileOwnerIdMap^[NX,NY]]+LongInt(N10)*N12
           else G.Rows[1,TileOwnerIdMap^[NX,NY]]:=G.Rows[1,TileOwnerIdMap^[NX,NY]]+LongInt(N10)*N12;
         G.CurrentA:=G.CurrentA^.Next;
@@ -1499,9 +1512,9 @@ begin
       while G.CurrentA<>nil do
       begin
         with G.CurrentA^ do
-          if PKinds1(G7372)^[N00].Category=0 then
-            G.Rows[4,TileOwnerIdMap^[NX,NY]]:=G.Rows[4,TileOwnerIdMap^[NX,NY]]+PCoeffs1(G736E)^[N00].V4
-          else G.Rows[5,TileOwnerIdMap^[NX,NY]]:=G.Rows[5,TileOwnerIdMap^[NX,NY]]+PCoeffs1(G736E)^[N00].V4;
+          if PKinds1(BuildingAttributesPtr)^[N00].Category=0 then
+            G.Rows[4,TileOwnerIdMap^[NX,NY]]:=G.Rows[4,TileOwnerIdMap^[NX,NY]]+PCoeffs1(BuildingPricesPtr)^[N00].V4
+          else G.Rows[5,TileOwnerIdMap^[NX,NY]]:=G.Rows[5,TileOwnerIdMap^[NX,NY]]+PCoeffs1(BuildingPricesPtr)^[N00].V4;
         G.CurrentA:=G.CurrentA^.Next;
       end;
     end;
@@ -1514,7 +1527,7 @@ begin
       begin
         with G.CurrentA^ do
         begin
-          G.CountA:=(N10*100) div PKinds1(G7372)^[N00].V6;
+          G.CountA:=(N10*100) div PKinds1(BuildingAttributesPtr)^[N00].V6;
           if G.CountA div 10<>Integer(TileRatingMap^[NX,NY]) div 10 then G.Changed:=True
           else G.Changed:=False;
           for G.J:=NX to PDescs1(Sel10Board)^[N00].Width+NX-1 do
@@ -1629,7 +1642,8 @@ begin
       while G.CurrentB<>nil do
       begin
         with G.CurrentB^ do
-          N01:=ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(PKinds1(G7372)^[N00].V8,
+          N01:=ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(
+            PKinds1(BuildingAttributesPtr)^[N00].V8,
             NormalizeScorePercent(LongInt(N07),10),10),NormalizeScorePercent(LongInt(N02),11),11),
             NormalizeScorePercent(LongInt(GetCoarseMapValue(NX,NY)),12),12);
         G.CurrentB:=G.CurrentB^.Next;
@@ -1641,9 +1655,9 @@ begin
       begin
         with G.CurrentB^ do
         begin
-          N1A:=ComputeCategoryValueRatioScore((N16*100) div (LongInt(PKinds1(G7372)^[N00].V6)*30),N01,
+          N1A:=ComputeCategoryValueRatioScore((N16*100) div (LongInt(PKinds1(BuildingAttributesPtr)^[N00].V6)*30),N01,
             ShortInt(DATEN.GetTileStatisticsCategory(N00)));
-          N14:=QuantizeCategoryValueBand((N16*100) div (LongInt(PKinds1(G7372)^[N00].V6)*30),
+          N14:=QuantizeCategoryValueBand((N16*100) div (LongInt(PKinds1(BuildingAttributesPtr)^[N00].V6)*30),
             ShortInt(DATEN.GetTileStatisticsCategory(N00)));
         end;
         G.CurrentB:=G.CurrentB^.Next;
@@ -1660,12 +1674,13 @@ begin
           while G.RefB<>nil do
           begin
             with G.RefB^.Data^ do
-              if DATEN.ClassCategories[PKinds1(G7372)^[N00].Category]=1 then
+              if DATEN.ClassCategories[PKinds1(BuildingAttributesPtr)^[N00].Category]=1 then
                 Boards[0].Full.Rows[ShortInt(DATEN.GetTileStatisticsCategory(N00))].Cells[N14]:=
-                  Boards[0].Full.Rows[ShortInt(DATEN.GetTileStatisticsCategory(N00))].Cells[N14]+PKinds1(G7372)^[N00].V6
-              else if DATEN.ClassCategories[PKinds1(G7372)^[N00].Category]=2 then
+                  Boards[0].Full.Rows[ShortInt(DATEN.GetTileStatisticsCategory(N00))].Cells[N14]+
+                  PKinds1(BuildingAttributesPtr)^[N00].V6
+              else if DATEN.ClassCategories[PKinds1(BuildingAttributesPtr)^[N00].Category]=2 then
                 Boards[0].Full.Tail[ShortInt(DATEN.GetTileStatisticsCategory(N00))]:=
-                  Boards[0].Full.Tail[ShortInt(DATEN.GetTileStatisticsCategory(N00))]+PKinds1(G7372)^[N00].V6;
+                  Boards[0].Full.Tail[ShortInt(DATEN.GetTileStatisticsCategory(N00))]+PKinds1(BuildingAttributesPtr)^[N00].V6;
             G.RefB:=G.RefB^.Next;
           end;
           for G.Choice:=0 to 2 do
@@ -1687,7 +1702,8 @@ begin
           begin
             with G.RefB^.Data^ do
             begin
-              if DATEN.ClassCategories[PKinds1(G7372)^[N00].Category]=1 then G.AccA:=ApplyWeightedScoreFactor(
+              if DATEN.ClassCategories[PKinds1(BuildingAttributesPtr)^[N00].Category]=1 then
+    G.AccA:=ApplyWeightedScoreFactor(
       ApplyWeightedScoreFactor(
       ApplyWeightedScoreFactor(
       ApplyWeightedScoreFactor(
@@ -1708,8 +1724,8 @@ begin
        NormalizeScorePercent(LongInt(PPolicy1(PolicyRoot.Value)^.V19A),21),21);
               G.AccB:=ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(LongInt(Byte(DATEN.G004C)),
                 LongInt(N1A),22),G.AccA,23);
-              N10:=MinInt32(PKinds1(G7372)^[N00].V6,
-                (PKinds1(G7372)^[N00].V6*G.AccB+50) div 100);
+              N10:=MinInt32(PKinds1(BuildingAttributesPtr)^[N00].V6,
+                (PKinds1(BuildingAttributesPtr)^[N00].V6*G.AccB+50) div 100);
             end;
             G.RefB:=G.RefB^.Next;
           end;
@@ -1741,7 +1757,7 @@ begin
             with G.RefB^.Data^ do
             begin
               G.Choice:=ShortInt(DATEN.GetTileStatisticsCategory(N00));
-              case DATEN.ClassCategories[PKinds1(G7372)^[N00].Category] of
+              case DATEN.ClassCategories[PKinds1(BuildingAttributesPtr)^[N00].Category] of
                 1:begin
                   Boards[2].Full.Rows[G.Choice].Pair:=Boards[2].Full.Rows[G.Choice].Pair+N10;
                   Boards[2].Full.Rows[G.Choice].Cells[N14]:=Boards[2].Full.Rows[G.Choice].Cells[N14]+N10;
@@ -1805,7 +1821,7 @@ begin
               if not (N00 in Init.Blocked2) and not (N00 in Init.Blocked1) then
               begin
                 G.Choice:=ShortInt(DATEN.GetTileStatisticsCategory(N00));
-                case DATEN.ClassCategories[PKinds1(G7372)^[N00].Category] of
+                case DATEN.ClassCategories[PKinds1(BuildingAttributesPtr)^[N00].Category] of
                   1:begin
                     if Boards[2].Full.Rows[G.Choice].Cells[N14]=Boards[3].Full.Rows[G.Choice].Cells[N14] then
                       N0C:=N10
@@ -1820,7 +1836,7 @@ begin
                         Inc(N0C);
                         G.CB0[G.Choice,N14]:=G.CB0[G.Choice,N14]-Boards[2].Full.Rows[G.Choice].Cells[N14];
                       end;
-                      N0C:=MinInt32(N0C,PKinds1(G7372)^[N00].V6);
+                      N0C:=MinInt32(N0C,PKinds1(BuildingAttributesPtr)^[N00].V6);
                     end;
                   end;
                   2:begin
@@ -1835,7 +1851,7 @@ begin
                         Inc(N0C);
                         G.Tail[G.Choice]:=G.Tail[G.Choice]-Boards[2].Full.Tail[G.Choice];
                       end;
-                      N0C:=MinInt32(N0C,PKinds1(G7372)^[N00].V6);
+                      N0C:=MinInt32(N0C,PKinds1(BuildingAttributesPtr)^[N00].V6);
                     end;
                   end;
                 end;
@@ -1850,7 +1866,7 @@ begin
       G.CurrentB:=RootB;
       while G.CurrentB<>nil do
       begin
-        with G.CurrentB^ do N15:=(N0C*100) div PKinds1(G7372)^[N00].V6;
+        with G.CurrentB^ do N15:=(N0C*100) div PKinds1(BuildingAttributesPtr)^[N00].V6;
         G.CurrentB:=G.CurrentB^.Next;
       end;
     end;
@@ -1887,7 +1903,7 @@ begin
       while G.CurrentB<>nil do
       begin
         with G.CurrentB^ do
-          if PKinds1(G7372)^[N00].Category=2 then
+          if PKinds1(BuildingAttributesPtr)^[N00].Category=2 then
             G.Rows[2,TileOwnerIdMap^[NX,NY]]:=G.Rows[2,TileOwnerIdMap^[NX,NY]]+(LongInt(N15)*N16+50) div 100
           else G.Rows[3,TileOwnerIdMap^[NX,NY]]:=G.Rows[3,TileOwnerIdMap^[NX,NY]]+(LongInt(N15)*N16+50) div 100;
         G.CurrentB:=G.CurrentB^.Next;
@@ -1898,9 +1914,9 @@ begin
       while G.CurrentB<>nil do
       begin
         with G.CurrentB^ do
-          if PKinds1(G7372)^[N00].Category=2 then
-            G.Rows[6,TileOwnerIdMap^[NX,NY]]:=G.Rows[6,TileOwnerIdMap^[NX,NY]]+PCoeffs1(G736E)^[N00].V4
-          else G.Rows[7,TileOwnerIdMap^[NX,NY]]:=G.Rows[7,TileOwnerIdMap^[NX,NY]]+PCoeffs1(G736E)^[N00].V4;
+          if PKinds1(BuildingAttributesPtr)^[N00].Category=2 then
+            G.Rows[6,TileOwnerIdMap^[NX,NY]]:=G.Rows[6,TileOwnerIdMap^[NX,NY]]+PCoeffs1(BuildingPricesPtr)^[N00].V4
+          else G.Rows[7,TileOwnerIdMap^[NX,NY]]:=G.Rows[7,TileOwnerIdMap^[NX,NY]]+PCoeffs1(BuildingPricesPtr)^[N00].V4;
         G.CurrentB:=G.CurrentB^.Next;
       end;
     end;
@@ -1933,7 +1949,7 @@ begin
       begin
         with G.CurrentB^ do
           if (N07>0) and
-            (Financial.Wear[ShortInt(DATEN.ClassCategories[PKinds1(G7372)^[N00].Category])]>Word(Random(100)))
+            (Financial.Wear[ShortInt(DATEN.ClassCategories[PKinds1(BuildingAttributesPtr)^[N00].Category])]>Word(Random(100)))
         then Dec(N07);
         G.CurrentB:=G.CurrentB^.Next;
       end;
@@ -1945,13 +1961,15 @@ begin
         G.CurrentA:=RootA;
         while G.CurrentA<>nil do
         begin
-          with G.CurrentA^ do CountA[TileOwnerIdMap^[NX,NY]]:=CountA[TileOwnerIdMap^[NX,NY]]+PKinds1(G7372)^[N00].V6;
+          with G.CurrentA^ do CountA[TileOwnerIdMap^[NX,NY]]:=CountA[TileOwnerIdMap^[NX,
+    NY]]+PKinds1(BuildingAttributesPtr)^[N00].V6;
           G.CurrentA:=G.CurrentA^.Next;
         end;
         G.CurrentB:=RootB;
         while G.CurrentB<>nil do
         begin
-          with G.CurrentB^ do CountB[TileOwnerIdMap^[NX,NY]]:=CountB[TileOwnerIdMap^[NX,NY]]+PKinds1(G7372)^[N00].V6;
+          with G.CurrentB^ do CountB[TileOwnerIdMap^[NX,NY]]:=CountB[TileOwnerIdMap^[NX,
+    NY]]+PKinds1(BuildingAttributesPtr)^[N00].V6;
           G.CurrentB:=G.CurrentB^.Next;
         end;
       end;
@@ -1964,7 +1982,7 @@ begin
         with G.CurrentB^ do
           PPlayerStats1(G6F24)^.Averages[TileOwnerIdMap^[NX,NY]]:=PPlayerStats1(G6F24)
             ^.Averages[TileOwnerIdMap^[NX,NY]]+
-        LongInt(N1A)*PKinds1(G7372)^[N00].V6;
+        LongInt(N1A)*PKinds1(BuildingAttributesPtr)^[N00].V6;
         G.CurrentB:=G.CurrentB^.Next;
       end;
       for G.I:=1 to Init.Owners do
@@ -1988,7 +2006,13 @@ begin
       for G.I:=2 to Init.Owners do
         if IsActorBankrupt(Byte(G.I)) and (PPlayerStats1(G6F24)^.Issued[G.I]=0) then
         begin
-          DATEN.ArmTimedEvent(10,G.I,0,(ComputeActorPropertyValue(Byte(G.I)) div 5)*3+1000,0,ViewportOriginY,
+
+{$IFDEF ENGLISH}
+TIMEEVNT.ArmTimedEvent
+{$ELSE}
+DATEN.ArmTimedEvent
+{$ENDIF}
+(10,G.I,0,(ComputeActorPropertyValue(Byte(G.I)) div 5)*3+1000,0,ViewportOriginY,
             ViewportOriginX);
           PPlayerStats1(G6F24)^.Issued[G.I]:=1;
         end;
@@ -1996,12 +2020,30 @@ begin
       begin
         G.Temp:=ComputeActorNetWorth(1);
         if G.Temp>100000 then
-          if PNotices1(Notices)^[12].Status=1 then DATEN.ArmTimedEvent(12,1,0,100000,0,ViewportOriginY,ViewportOriginX)
+          if PNotices1(Notices)^[12].Status=1 then
+{$IFDEF ENGLISH}
+TIMEEVNT.ArmTimedEvent
+{$ELSE}
+DATEN.ArmTimedEvent
+{$ENDIF}
+(12,1,0,100000,0,ViewportOriginY,ViewportOriginX)
           else if G.Temp>1000000 then
-            if PNotices1(Notices)^[16].Status=1 then DATEN.ArmTimedEvent(16,1,0,1000000,0,ViewportOriginY,
+            if PNotices1(Notices)^[16].Status=1 then
+{$IFDEF ENGLISH}
+TIMEEVNT.ArmTimedEvent
+{$ELSE}
+DATEN.ArmTimedEvent
+{$ENDIF}
+(16,1,0,1000000,0,ViewportOriginY,
               ViewportOriginX)
             else if G.Temp>10000000 then
-              if PNotices1(Notices)^[18].Status=1 then DATEN.ArmTimedEvent(18,1,0,10000000,0,ViewportOriginY,
+              if PNotices1(Notices)^[18].Status=1 then
+{$IFDEF ENGLISH}
+TIMEEVNT.ArmTimedEvent
+{$ELSE}
+DATEN.ArmTimedEvent
+{$ENDIF}
+(18,1,0,10000000,0,ViewportOriginY,
                 ViewportOriginX);
       end;
     end;
@@ -2024,7 +2066,7 @@ begin
       begin
         with G.CurrentA^ do
           if TileOwnerIdMap^[NX,NY]<>1 then
-            if PKinds1(G7372)^[N00].V6=N10 then N12:=DATEN.StepFeeUp(N12)
+            if PKinds1(BuildingAttributesPtr)^[N00].V6=N10 then N12:=DATEN.StepFeeUp(N12)
             else if N16<100 then N12:=DATEN.StepFeeDown(N12);
         G.CurrentA:=G.CurrentA^.Next;
       end;

@@ -22,7 +22,7 @@ CAPTURES = (
     (0x52E0, "MAP.TileAnchorA[$BE]"), (0x5372, "MAP.TileAnchorA[$150]"),
     (0x5098, "MAP.Pad4E8C[$7A]"), (0x5528, "MAP.SpeechDirectoryPaths[0]"),
     (0x512A, "MAP.G4F98"), (0x51BC, "MAP.Pad4F9C[$8E]"),
-    (0x62, "DATEN.D0062"), (0x5700, "MAP.Pad54DC[0]"), (0x627C, "MAP.Pad6058"),
+    (0x62, "DATEN.D0062"), (0x5700, "MAP.Pad54DC[0]"), (0x627C, "MAP.SelectedConstructionKindStorage"),
 )
 
 

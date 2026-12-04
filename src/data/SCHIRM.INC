@@ -45,6 +45,12 @@ const
     $73, $00, $AC, $00, $EF, $00, $BA, $00, $F5, $00, $2E, $00, $8F, $01, $BA, $00, $00, $01,
     $02, $03, $04, $05, $06, $07, $08, $00, $00, $01, $02, $03, $04, $05, $06, $07, $08, $00);
 
+type
+  TInfoBoxModeLookup = packed record
+    Prefix: array[0..$17C] of Byte;
+    ByBuildingClass: array[0..0] of ShortInt;
+  end;
+
 var
   CompassVMT4: SEG24.TControlVMT6 absolute CompassVMT4Anchor;
   BytesCompassVMT4: array[0..31] of Byte absolute CompassVMT4Anchor;
@@ -54,3 +60,4 @@ var
   BytesMiniVMT4: array[0..35] of Byte absolute MiniVMT4Anchor;
   PadData1600_0000: array[0..529] of Byte absolute PadData1600_0000_L0000;
   Data1600: array[0..511] of Byte absolute PadData1600_0000_L0000;
+  InfoBoxModeLookup: TInfoBoxModeLookup absolute Data1600;

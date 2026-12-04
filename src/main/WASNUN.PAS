@@ -9,8 +9,13 @@ unit Wasnun;
 {$F+}
 interface
 
+{$IFDEF ENGLISH}
+uses DATVIEWS, WinTypes, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils;
+{$ELSE}
 uses DATMENU, WinTypes, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN,
   SEG24;
+{$ENDIF}
+
 
 procedure LoadProgressMessages(P: PRec8);
 procedure InitializeProgressWindow(var P: TRec8);
@@ -32,7 +37,13 @@ type
 
 implementation
 
+{$IFDEF ENGLISH}
+uses WINPROCS, DIALOGS, BACKGROU, DATEN, SCHIRM, ENDE, PAUSE, GFX, DATMENU, MONITOR, SOUND, MAP,
+  SEG24;
+{$ELSE}
 uses WinProcs, Dialogs, BACKGROU, SCHIRM, ENDE, GFX, MONITOR, PAUSE, SOUND, MAP;
+{$ENDIF}
+
 
 { ADDRESS: MAIN 0x000834af }
 procedure LoadProgressMessages(P: PRec8);

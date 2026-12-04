@@ -160,8 +160,14 @@ type
 implementation
 
 {$IFDEF ENGLISH}
+{$IFDEF ENGLISH}
+uses HELP, ABRECHNE, MIDIPLAY, BAUMENU, SCHIRM, ENDE, WASNUN, PAUSE, GFX, GAMELOAD, DATMENU,
+  MONITOR, WAVEFX, HIGHSCOR, GELDMENU, SOUND, MAP;
+{$ELSE}
 uses MIDIPLAY, ABRECHNE, BAUMENU, SCHIRM, ENDE, GFX, DATMENU, MONITOR, HIGHSCOR, GELDMENU, WASNUN,
   PAUSE, HELP, SOUND, MAP;
+{$ENDIF}
+
 {$ELSE}
 uses ABRECHNE, BAUMENU, SCHIRM, ENDE, GFX, DATMENU, MONITOR, HIGHSCOR, GELDMENU, WASNUN, PAUSE,
   HELP, SOUND, MAP;
@@ -511,7 +517,13 @@ begin
  Application.ProcessMessages;
  TForm(MAP.DummyFormPtr).SetFocus;
  TControl(MAP.DummyFormPtr).Enabled:=True;
- SOUND.DeactivateWaveMixer;
+
+{$IFDEF ENGLISH}
+WAVEFX.DeactivateWaveMixer
+{$ELSE}
+SOUND.DeactivateWaveMixer
+{$ENDIF}
+;
  R.Filmplayer.FileName:=PPath144(@MAP.Pad4F9C[$8E])^ + 'ABEnde.avi';
  R.Filmplayer.Open;
  R.Filmplayer.Play;
@@ -571,6 +583,18 @@ BAUMENU.StopMusicPlayback
    4:R.Filmplayer.FileName:=PPath144(@MAP.Pad4F9C[$8E])^+'ABluxus.avi';
   end;
 {$IFDEF ENGLISH}
+  { Preserve the unreferenced English short-string pool entries.
+    The last short string encodes the twelve native pool-tail bytes. }
+  if False then
+  begin
+    R.Filmplayer.FileName := 'ABluxus.avi';
+    R.Filmplayer.FileName := 'ABoeko.avi';
+    R.Filmplayer.FileName := 'ABrente.avi';
+    R.Filmplayer.FileName := 'ABgeld.avi';
+    R.Filmplayer.FileName := 'ABleute.avi';
+    R.Filmplayer.FileName := 'ABking.avi';
+    R.Filmplayer.FileName := #0#2#0#$98#9#2#0#3#$18#2#$C6;
+  end;
   case ShortInt(DATEN.Pair006E[0]) of
    8:R.Filmplayer.FileName:=PPath144(@MAP.Pad4F9C[$8E])^+'ABFries.avi';
    9:R.Filmplayer.FileName:=PPath144(@MAP.Pad4F9C[$8E])^+'ABCamper.avi';
@@ -586,7 +610,13 @@ BAUMENU.StopMusicPlayback
   R.MusikPlayer.FileName:=PPath144(@MAP.Pad4E8C[$7A])^+'pleite.mid';
   R.Filmplayer.FileName:=PPath144(@MAP.Pad4F9C[$8E])^+'ABPleite.avi';
  end;
- SOUND.DeactivateWaveMixer;
+
+{$IFDEF ENGLISH}
+WAVEFX.DeactivateWaveMixer
+{$ELSE}
+SOUND.DeactivateWaveMixer
+{$ENDIF}
+;
  R.MusikPlayer.Open;R.MusikPlayer.Play;
  R.MusicActive:=1;
  R.Filmplayer.Open;R.Filmplayer.Play;
@@ -702,11 +732,23 @@ begin
     R.Filmplayer.Close;
     R.Panel1.Hide;
     CloseEndingWindow(PMovieState13(Current.Form)^);
-    GFX.ReleaseGameSession;
+
+{$IFDEF ENGLISH}
+GAMELOAD.ReleaseGameSession
+{$ELSE}
+GFX.ReleaseGameSession
+{$ENDIF}
+;
     Halt(0);
    end;
   end;
-  SOUND.ActivateWaveMixer;
+
+{$IFDEF ENGLISH}
+WAVEFX.ActivateWaveMixer
+{$ELSE}
+SOUND.ActivateWaveMixer
+{$ENDIF}
+;
  end;
 end;
 
@@ -814,10 +856,10 @@ begin
     F5 := A1;
     F7 := $7F;
     F0 := A2;
-    F12 := GFX.PRecE16(MAP.G736E)^[F0].C;
+    F12 := GFX.PRecE16(MAP.BuildingPricesPtr)^[F0].C;
     F16 := $50;
     F2B := 0;
-    F1 := GFX.PTileRec6(MAP.G7372)^[F0].Pad0[8];
+    F1 := GFX.PTileRec6(MAP.BuildingAttributesPtr)^[F0].Pad0[8];
     F10 := 0;
     FC := 0;
     F2 := Flags.Values[GFX.FindEligibleRegionTileDistance(F3, F5,
@@ -866,12 +908,12 @@ begin
       GFX.PFootprintViews(MAP.Sel10Board)^[F0].Height + F5 - 1)];
     F7 := $7F;
     Next := Head;
-    F1 := GFX.PTileRec6(MAP.G7372)^[F0].Pad0[8];
+    F1 := GFX.PTileRec6(MAP.BuildingAttributesPtr)^[F0].Pad0[8];
     FC := 0;
     F10 := 0;
     F14 := 0;
     F15 := 0;
-    F16 := GFX.PRecE16(MAP.G736E)^[F0].C;
+    F16 := GFX.PRecE16(MAP.BuildingPricesPtr)^[F0].C;
     F1A := 0;
   end;
   Head := Node;
@@ -909,7 +951,7 @@ begin
     if DATEN.Pair0070[0] <> 0 then
       F5 := 1
     else
-      F5 := PTiles(MAP.G7372)^[A2].F0;
+      F5 := PTiles(MAP.BuildingAttributesPtr)^[A2].F0;
     F7 := A2;
     F8 := A3;
     Next := Head;

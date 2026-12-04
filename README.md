@@ -4,20 +4,20 @@
 
 # holidaydecomp
 
-Reconstructed Object Pascal source for the German Win16 **Holiday Island**.
-The German build reproduces the original executable byte for byte from the
-source in this repository. No original game EXE is needed to build it.
+Reconstructed Object Pascal source for the German and English editions of
+Win16 **Holiday Island**. Both builds reproduce their original executables byte
+for byte from the source in this repository. Building requires no original game EXE.
 Readable names and source annotations are still being improved.
 
 [Knowledge base](docs/README.md) · [Status](STATUS.md) · [Form sources](src/main/forms/README.md)
 
 ## Reconstruction status
 
-![German executable equality and English reconstruction status](assets/status.svg)
+![German and English executable equality](assets/status.svg)
 
-The German packaged executable matches its reference byte for byte. English
-whole-file equality remains unfinished. Stored function verdicts and file equality
-measure different properties.
+Both packaged executables match their references byte for byte. German and
+English compile from the same Pascal source using the `ENGLISH` conditional.
+Stored function verdicts and complete-file equality measure different properties.
 
 ## Build the German EXE from a fresh checkout
 
@@ -61,6 +61,15 @@ Building does not require the original EXEs. Running the game still requires
 its external media and data files; they are not included here. Gameplay has not
 been independently validated.
 
+## Build the English EXE
+
+Run `./build.sh english` after the same setup to build the English edition from
+the shared Pascal source. It produces `dist/HOLIDAYE.EXE`, 689,392 bytes,
+with SHA-256
+`cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9`.
+The build uses the English form model and enables the `ENGLISH` conditional.
+See [binary variants](docs/game-binaries.md) for the edition differences.
+
 ## Source and development
 
 - [src/main](src/main): Pascal program and units, including their generated source snapshots.
@@ -84,9 +93,6 @@ regenerating source is a research workflow that still uses the optional referenc
 at `original/holiday.exe`; see [source editing](docs/source-layout.md#generator-and-snapshots).
 The ordinary `make build` command compiles the committed source and needs no
 reference. Keep initializer edits in `src/data`, not the ignored staging includes.
-
-The English reconstruction remains unfinished. See [binary variants](docs/game-binaries.md)
-and [measurement](docs/measurement.md) for the limits of its current comparisons.
 
 ## Release
 

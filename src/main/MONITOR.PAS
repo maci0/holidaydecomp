@@ -120,9 +120,17 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses WinProcs, STATEIO, BACKGROU, MIDIPLAY, DUMMY, ABRECHNE, DATEN, BAUMENU, SCHIRM, ENDE, AUKTION,
-  SABOTAGE, GFX, INFOBOXU, DATMENU, KOMPASS, DARSTELL, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, SEG15,
-  UBERMENU, WASNUN, PAUSE, HELP, ANIM, OBJEKT, SOUND, BAUEN, MAP, UEMAP2, SEG24;
+{$IFDEF ENGLISH}
+uses WINPROCS, STATEIO, SESSION, DUMMY, HELP, ABRECHNE, BACKGROU, DATEN, MIDIPLAY, COMMONTX,
+  BAUMENU, MAPTOOLS, SCHIRM, ENDE, TIMEEVNT, AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU,
+  DATMENU, KOMPASS, DARSTELL, LADEN, WAVEFX, HIGHSCOR, SCHLUSS, GELDMENU, SEG15, UBERMENU, ANIM,
+  OBJEKT, SOUND, BAUEN, MAP, UEMAP2, SEG24;
+{$ELSE}
+uses WinProcs, STATEIO, SESSION, BACKGROU, MIDIPLAY, DUMMY, ABRECHNE, DATEN, BAUMENU, SCHIRM, ENDE,
+  TIMEEVNT, AUKTION, SABOTAGE, GFX, INFOBOXU, DATMENU, KOMPASS, DARSTELL, LADEN, HIGHSCOR, SCHLUSS,
+  GELDMENU, SEG15, UBERMENU, WASNUN, PAUSE, HELP, ANIM, OBJEKT, SOUND, BAUEN, MAP, UEMAP2, SEG24;
+{$ENDIF}
+
 {$ELSE}
 uses WinProcs, STATEIO, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUMENU, SCHIRM, ENDE, AUKTION, SABOTAGE,
   GFX, INFOBOXU, DATMENU, KOMPASS, DARSTELL, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, SEG15, UBERMENU,
@@ -145,7 +153,13 @@ var
 begin
   if TV.Visible then
   begin
-    SOUND.DeactivateWaveMixer;
+
+{$IFDEF ENGLISH}
+WAVEFX.DeactivateWaveMixer
+{$ELSE}
+SOUND.DeactivateWaveMixer
+{$ENDIF}
+;
     SavedTimer := Main.AnimationsTimer.Enabled;
     Main.AnimationsTimer.Enabled := False;
     SavedEnabled := Main.Enabled;
@@ -291,25 +305,61 @@ begin
     TV.tvleiimage.Width := 0;
     TV.tvimage.Height := 0;
     TV.tvimage.Width := 0;
-    DATEN.DeactivateModeButton(3);
+
+{$IFDEF ENGLISH}
+SESSION.DeactivateModeButton
+{$ELSE}
+DATEN.DeactivateModeButton
+{$ENDIF}
+(3);
     if MAP.NewsVideoPlaying <> 0 then
       StopMonitorVideo;
     if MAP.NewsSpeechOpen = 1 then
     begin
       TV.MediaPlayer2.Close;
-      SOUND.ActivateWaveMixer;
-      SOUND.SetWaveOutputVolume(MAP.WaveEffectsVolume);
+
+{$IFDEF ENGLISH}
+WAVEFX.ActivateWaveMixer
+{$ELSE}
+SOUND.ActivateWaveMixer
+{$ENDIF}
+;
+
+{$IFDEF ENGLISH}
+WAVEFX.SetWaveOutputVolume
+{$ELSE}
+SOUND.SetWaveOutputVolume
+{$ENDIF}
+(MAP.WaveEffectsVolume);
       MAP.NewsSpeechOpen := 0;
     end;
     TV.Hide;
-    SOUND.PlaySoundEffect($E);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+($E);
     Main.Show;
   end;
   DATEN.Pair0066[1] := 0;
   if DATEN.Pair0060[1] <> 0 then
   begin
-    SOUND.ActivateWaveMixer;
-    SOUND.SetWaveOutputVolume(MAP.WaveEffectsVolume);
+
+{$IFDEF ENGLISH}
+WAVEFX.ActivateWaveMixer
+{$ELSE}
+SOUND.ActivateWaveMixer
+{$ENDIF}
+;
+
+{$IFDEF ENGLISH}
+WAVEFX.SetWaveOutputVolume
+{$ELSE}
+SOUND.SetWaveOutputVolume
+{$ENDIF}
+(MAP.WaveEffectsVolume);
   end;
 end;
 
@@ -447,7 +497,13 @@ begin
         end
         else
           MAP.NewsSpeechOpen := 0;
-        SOUND.PlaySoundEffect($24);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+($24);
         Ticks := WinProcs.GetTickCount;
       end;
     1:
@@ -470,7 +526,13 @@ begin
         end
         else
           MAP.NewsSpeechOpen := 0;
-        SOUND.PlaySoundEffect($24);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+($24);
         Ticks := WinProcs.GetTickCount;
       end;
     2:
@@ -493,7 +555,13 @@ begin
         end
         else
           MAP.NewsSpeechOpen := 0;
-        SOUND.PlaySoundEffect($24);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+($24);
         Ticks := WinProcs.GetTickCount;
       end;
     3:
@@ -516,7 +584,13 @@ begin
         end
         else
           MAP.NewsSpeechOpen := 0;
-        SOUND.PlaySoundEffect($24);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+($24);
         Ticks := WinProcs.GetTickCount;
       end;
     4:
@@ -532,7 +606,13 @@ begin
         end
         else
           MAP.NewsSpeechOpen := 0;
-        SOUND.PlaySoundEffect($24);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+($24);
         Ticks := WinProcs.GetTickCount;
       end;
   end;
@@ -574,7 +654,13 @@ begin
     TV.Panel1.Hide;
     DATEN.Pair0066[1] := 1;
     MAP.NewsAutoPlaybackActive := 0;
-    DATEN.ActivateModeButton(3);
+
+{$IFDEF ENGLISH}
+SESSION.ActivateModeButton
+{$ELSE}
+DATEN.ActivateModeButton
+{$ENDIF}
+(3);
     MAP.NewsSpeechStartStateBytes[0] := 0;
     Words.Value := 0;
     TV.Top := Integer(MAP.NewsWindowTop);
@@ -612,11 +698,23 @@ begin
     INFOBOXU.HideInfoBox(@PChar(MAP.InfoBoxFormPtr)^);
     TV.Enabled := True;
     TV.Show;
-    SOUND.PlaySoundEffect($D);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+($D);
     Ticks := WinProcs.GetTickCount;
   end
   else
-    DATEN.DeactivateModeButton(3);
+
+{$IFDEF ENGLISH}
+SESSION.DeactivateModeButton
+{$ELSE}
+DATEN.DeactivateModeButton
+{$ENDIF}
+(3);
 end;
 
 {$F-}
@@ -661,8 +759,20 @@ begin
   if MAP.NewsSpeechOpen = 1 then
   begin
     TV.MediaPlayer2.Close;
-    SOUND.ActivateWaveMixer;
-    SOUND.SetWaveOutputVolume(MAP.WaveEffectsVolume);
+
+{$IFDEF ENGLISH}
+WAVEFX.ActivateWaveMixer
+{$ELSE}
+SOUND.ActivateWaveMixer
+{$ENDIF}
+;
+
+{$IFDEF ENGLISH}
+WAVEFX.SetWaveOutputVolume
+{$ELSE}
+SOUND.SetWaveOutputVolume
+{$ENDIF}
+(MAP.WaveEffectsVolume);
     MAP.NewsSpeechOpen := 0;
   end;
   MarkerHandle := Marker.Canvas.Handle;
@@ -674,7 +784,13 @@ begin
     WinProcs.BitBlt(Handles.Dest, Bounds.Rows[2].AX, Bounds.Rows[2].AY,
       $20, $20, MarkerHandle, $24, 0, $00CC0020);
     TV.tvimage.Refresh;
-    SOUND.PlaySoundEffect(8);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(8);
   end;
   if IsMonitorControlHit(X, Y, 3) and (MAP.B6663 = 1) then
   begin
@@ -682,13 +798,25 @@ begin
     WinProcs.BitBlt(Handles.Dest, Bounds.Rows[3].AX, Bounds.Rows[3].AY,
       $20, $20, MarkerHandle, $48, 0, $00CC0020);
     TV.tvimage.Refresh;
-    SOUND.PlaySoundEffect(8);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(8);
   end;
   if IsMonitorControlHit(X, Y, 1) and (MAP.B6663 = 1) then
   begin
     Region := 1;
     TV.tvimage.Refresh;
-    SOUND.PlaySoundEffect(8);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(8);
   end;
   if IsMonitorControlHit(X, Y, 4) and (MAP.B6663 = 1) then
   begin
@@ -696,7 +824,13 @@ begin
     WinProcs.BitBlt(Handles.Dest, Bounds.Rows[4].AX, Bounds.Rows[4].AY,
       $20, $20, MarkerHandle, $6C, 0, $00CC0020);
     TV.tvimage.Refresh;
-    SOUND.PlaySoundEffect(8);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(8);
   end;
   MAP.B6663 := 0;
 end;
@@ -723,7 +857,13 @@ begin
       MAP.SelectedNewsIndex := 0;
     Words.Value := 3;
     DrawNewsEntry(MAP.SelectedNewsIndex);
-    SOUND.PlaySoundEffect($A);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+($A);
   end;
   if IsMonitorControlHit(X, Y, 3) and (MAP.B6663 = 0) and (Region = 3) then
   begin
@@ -733,7 +873,13 @@ begin
       MAP.SelectedNewsIndex := MAP.W6664;
     Words.Value := 3;
     DrawNewsEntry(MAP.SelectedNewsIndex);
-    SOUND.PlaySoundEffect($A);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+($A);
   end;
   if IsMonitorControlHit(X, Y, 1) and (MAP.B6663 = 0) and (Region = 1) then
   begin
@@ -743,7 +889,13 @@ begin
       SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].BX, Queue^[MAP.SelectedNewsIndex].BY,
         @SCHIRM.TState4(MAP.MainScreenFormPtr^));
       PMain9(MAP.MainScreenFormPtr)^.Image.Refresh;
-      SOUND.PlaySoundEffect($A);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+($A);
     end
     else
     begin
@@ -751,13 +903,25 @@ begin
       SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].AX, Queue^[MAP.SelectedNewsIndex].AY,
         @SCHIRM.TState4(MAP.MainScreenFormPtr^));
       PMain9(MAP.MainScreenFormPtr)^.Image.Refresh;
-      SOUND.PlaySoundEffect($A);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+($A);
     end;
   end;
   if IsMonitorControlHit(X, Y, 4) and (MAP.B6663 = 0) and (Region = 4) then
   begin
     MAP.B6662 := 1;
-    SOUND.PlaySoundEffect($A);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+($A);
   end;
   MAP.B6663 := 1;
   if MAP.B6662 = 1 then
@@ -785,8 +949,20 @@ begin
   if MAP.NewsSpeechOpen = 1 then
   begin
     TV.MediaPlayer2.Close;
-    SOUND.ActivateWaveMixer;
-    SOUND.SetWaveOutputVolume(MAP.WaveEffectsVolume);
+
+{$IFDEF ENGLISH}
+WAVEFX.ActivateWaveMixer
+{$ELSE}
+SOUND.ActivateWaveMixer
+{$ENDIF}
+;
+
+{$IFDEF ENGLISH}
+WAVEFX.SetWaveOutputVolume
+{$ELSE}
+SOUND.SetWaveOutputVolume
+{$ENDIF}
+(MAP.WaveEffectsVolume);
     MAP.NewsSpeechOpen := 0;
   end;
   if IsMonitorControlHit(X, Y, 5) and (MAP.B6663 = 1) then
@@ -874,8 +1050,20 @@ begin
       begin
         if MAP.NewsSpeechOpen = 1 then
         begin
-          SOUND.DeactivateWaveMixer;
-          SOUND.ApplyNewsVolume(Mixer.Selector, Mixer.Offset);
+
+{$IFDEF ENGLISH}
+WAVEFX.DeactivateWaveMixer
+{$ELSE}
+SOUND.DeactivateWaveMixer
+{$ENDIF}
+;
+
+{$IFDEF ENGLISH}
+WAVEFX.ApplyNewsVolume
+{$ELSE}
+SOUND.ApplyNewsVolume
+{$ENDIF}
+(Mixer.Selector, Mixer.Offset);
           TV.MediaPlayer2.Play;
         end;
         MAP.NewsSpeechStartStateBytes[0] := 1;
@@ -1151,7 +1339,13 @@ begin
             MAP.SelectedNewsIndex := 0;
           Words.Value := 3;
           DrawNewsEntry(MAP.SelectedNewsIndex);
-          SOUND.PlaySoundEffect(9);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(9);
         end;
       $27:
         begin
@@ -1162,7 +1356,13 @@ begin
             MAP.SelectedNewsIndex := MAP.W6664;
           Words.Value := 3;
           DrawNewsEntry(MAP.SelectedNewsIndex);
-          SOUND.PlaySoundEffect(9);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(9);
         end;
       $D:
         begin
@@ -1174,7 +1374,13 @@ begin
             SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].BX, Queue^[MAP.SelectedNewsIndex].BY,
               @SCHIRM.TState4(MAP.MainScreenFormPtr^));
             PMainKey9(MAP.MainScreenFormPtr)^.Image.Refresh;
-            SOUND.PlaySoundEffect(9);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(9);
           end
           else
           begin
@@ -1183,7 +1389,13 @@ begin
             SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].AX, Queue^[MAP.SelectedNewsIndex].AY,
               @SCHIRM.TState4(MAP.MainScreenFormPtr^));
             PMainKey9(MAP.MainScreenFormPtr)^.Image.Refresh;
-            SOUND.PlaySoundEffect(9);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(9);
           end;
         end;
     end;
@@ -1267,7 +1479,13 @@ end;
 procedure InitializeSessionOptions;
 begin
   STATEIO.InitializeGameOptions;
-  DATEN.ResetSessionFlags;
+
+{$IFDEF ENGLISH}
+SESSION.ResetSessionFlags
+{$ELSE}
+DATEN.ResetSessionFlags
+{$ENDIF}
+;
   ANIM.ClearAnimationControlFlag;
 end;
 
@@ -1285,17 +1503,41 @@ begin
   BlockRead(F, Header, 6);
   STATEIO.ReadCoreGameState(F);
   SCHLUSS.ReadRegionState(F);
-  DATEN.ReadEconomyAndWindowStates(F);
+
+{$IFDEF ENGLISH}
+SESSION.ReadEconomyAndWindowStates
+{$ELSE}
+DATEN.ReadEconomyAndWindowStates
+{$ENDIF}
+(F);
   ABRECHNE.ReadAccountingStateFromFile(F);
   ANIM.ReadAnimationState(F);
   AUKTION.ReadAuctionState(F);
   BAUMENU.ReadBuildMenuState(F, BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
-  SABOTAGE.ReadStateHook(F);
-  DATEN.ReadModeButtonStates(F);
+
+{$IFDEF ENGLISH}
+MAPTOOLS.ReadStateHook
+{$ELSE}
+SABOTAGE.ReadStateHook
+{$ENDIF}
+(F);
+
+{$IFDEF ENGLISH}
+SESSION.ReadModeButtonStates
+{$ELSE}
+DATEN.ReadModeButtonStates
+{$ENDIF}
+(F);
   BAUEN.ReadBuildState(F);
   DARSTELL.ReadRenderState(F);
   DATMENU.ReadStateHook(F);
-  DATEN.ReadTimedEventsState(F);
+
+{$IFDEF ENGLISH}
+TIMEEVNT.ReadTimedEventsState
+{$ELSE}
+DATEN.ReadTimedEventsState
+{$ENDIF}
+(F);
   GELDMENU.ReadFinanceWindowState(F, GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
   GFX.ReadGameCalendar(F);
   BAUMENU.ReadCursorState(F);
@@ -1307,12 +1549,30 @@ BAUMENU.ReadStateHook
 {$ENDIF}
 (F);
   MONITOR.ReadNewsMonitorState(F);
-  BACKGROU.ReadStateHook(F);
+
+{$IFDEF ENGLISH}
+SESSION.ReadStateHook
+{$ELSE}
+BACKGROU.ReadStateHook
+{$ENDIF}
+(F);
   SCHIRM.ReadMainWindowState(F, PStateFile9(MAP.MainScreenFormPtr)^);
-  SOUND.ReadStateHook(F);
+
+{$IFDEF ENGLISH}
+WAVEFX.ReadStateHook
+{$ELSE}
+SOUND.ReadStateHook
+{$ENDIF}
+(F);
   SEG15.ReadFinanceAndStatisticsState(@F);
   UBERMENU.ReadConstructionDragState(F);
-  ENDE.ReadStateHook(F);
+
+{$IFDEF ENGLISH}
+COMMONTX.ReadStateHook
+{$ELSE}
+ENDE.ReadStateHook
+{$ENDIF}
+(F);
   UEMAP2.ReadOverviewWindowState(F, UEMAP2.TOver23(MAP.OverviewMapFormPtr^));
   SOUND.ReadSoundEventState(F);
   Close(F);
@@ -1332,20 +1592,44 @@ begin
   BlockWrite(F, DATEN.Data0000_004E[0], 6);
   STATEIO.WriteCoreGameState(F);
   SCHLUSS.WriteRegionState(F);
-  DATEN.WriteEconomyAndWindowStates(F);
+
+{$IFDEF ENGLISH}
+SESSION.WriteEconomyAndWindowStates
+{$ELSE}
+DATEN.WriteEconomyAndWindowStates
+{$ENDIF}
+(F);
   ABRECHNE.WriteAccountingStateToFile(F);
   ANIM.WriteAnimationState(F);
   AUKTION.WriteAuctionState(F);
   BAUMENU.WriteBuildMenuState(F, BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
-  SABOTAGE.WriteStateHook(F);
-  DATEN.WriteModeButtonStates(F);
+
+{$IFDEF ENGLISH}
+MAPTOOLS.WriteStateHook
+{$ELSE}
+SABOTAGE.WriteStateHook
+{$ENDIF}
+(F);
+
+{$IFDEF ENGLISH}
+SESSION.WriteModeButtonStates
+{$ELSE}
+DATEN.WriteModeButtonStates
+{$ENDIF}
+(F);
   BAUEN.WriteBuildState(F);
   DARSTELL.WriteRenderState(F);
   DATMENU.WriteStateHook(F);
   Close(F);
   Reset(F, 1);
   Seek(F, FileSize(F));
-  DATEN.WriteTimedEventsState(F);
+
+{$IFDEF ENGLISH}
+TIMEEVNT.WriteTimedEventsState
+{$ELSE}
+DATEN.WriteTimedEventsState
+{$ENDIF}
+(F);
   GELDMENU.WriteFinanceWindowState(F, GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
   GFX.WriteGameCalendar(F);
   BAUMENU.WriteCursorState(F);
@@ -1357,12 +1641,30 @@ BAUMENU.WriteStateHook
 {$ENDIF}
 (F);
   MONITOR.WriteNewsMonitorState(F);
-  BACKGROU.WriteStateHook(F);
+
+{$IFDEF ENGLISH}
+SESSION.WriteStateHook
+{$ELSE}
+BACKGROU.WriteStateHook
+{$ENDIF}
+(F);
   SCHIRM.WriteMainWindowState(F, PStateFile9(MAP.MainScreenFormPtr)^);
-  SOUND.WriteStateHook(F);
+
+{$IFDEF ENGLISH}
+WAVEFX.WriteStateHook
+{$ELSE}
+SOUND.WriteStateHook
+{$ENDIF}
+(F);
   SEG15.WriteFinanceAndStatisticsState(@F);
   UBERMENU.WriteConstructionDragState(F);
-  ENDE.WriteStateHook(F);
+
+{$IFDEF ENGLISH}
+COMMONTX.WriteStateHook
+{$ELSE}
+ENDE.WriteStateHook
+{$ENDIF}
+(F);
   UEMAP2.WriteOverviewWindowState(F, POver23(MAP.OverviewMapFormPtr)^);
   SOUND.WriteSoundEventState(F);
   Close(F);
@@ -1634,9 +1936,13 @@ var
   J: ShortInt;
   F: Text;
   UnusedLine: string;
-  Rows: PRows9 absolute MAP.G736E;
+  Rows: PRows9 absolute MAP.BuildingPricesPtr;
 begin
+{$IFDEF ENGLISH}
+  Assign(F, MAP.UpgradeDirectoryPath + 'Hausprei.dat');
+{$ELSE}
   Assign(F, PString9(@MAP.G4DE2)^ + 'Hausprei.dat');
+{$ENDIF}
   Reset(F);
   for I := 0 to 126 do
   begin
@@ -1661,7 +1967,7 @@ var
   J: ShortInt;
   F: Text;
   UnusedLine: string;
-  Rows: PRows9 absolute MAP.G7372;
+  Rows: PRows9 absolute MAP.BuildingAttributesPtr;
 begin
   Assign(F, PString9(@MAP.G4DE2)^ + 'Hausdata.dat');
   Reset(F);

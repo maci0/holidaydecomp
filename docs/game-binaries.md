@@ -23,8 +23,28 @@ target's current measurements remain in [status](../STATUS.md).
 `vbe/pmpro61.dll` duplicates the root copy; `vbe/wdir61.dll` duplicates the root
 copy. Both duplicate paths remain preserved. The separate English executable
 `original/holiday_en.exe` has SHA-256
-`cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9`;
-German measurements do not establish its reproduction.
+`cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9`.
+The shared conditional source now reproduces both reference executables exactly.
+
+## Exact shared language builds
+
+The normal source-only builds produce byte-identical German and English
+executables. Run `make build` for German and `./build.sh english` for English.
+Both use `src/main/HOLIDAY.DPR`, the tracked language form models, canonical
+owner includes, the pinned Delphi compiler and stock W8LOSS. Complete-file
+measurements and hashes are recorded in [status.json](../status.json).
+
+English source partitions preserve the native code order through type-only
+`DATVIEWS` and the `SESSION`, `TIMEEVNT`, `MAPTOOLS`, `COMMONTX`, `GAMELOAD`,
+and `WAVEFX` units. These are reconstruction names. Bodies originate in the
+same generator definitions as the German units and are selected conditionally.
+
+The English ending routine retains 81 bytes of unreachable constant-pool data.
+A compiler-eliminated Pascal branch interns six filename strings and an opaque
+eleven-byte string. The latter's length byte and payload reproduce twelve pool
+tail bytes whose original source meaning is unknown. The branch emits no
+runtime instructions. The build reproduces the entire file from these source
+constants without changing executable bytes after stock packaging.
 
 ## English reference variant
 
@@ -383,19 +403,18 @@ configuration binaries remains unresolved.
 | --- | --- | --- |
 | German and English HOLIDAY | `main`, `english` | Two references for one shared Pascal program |
 | HOLIUVBE | `holiuvbe`, reference inventory | Embedded `holiday.exe` and relative VBE directory personalize the launcher. It imports PMPRO61 and embeds SciTech UVBELib Build 52 from September 4, 1996. The boundary between publisher changes and stock code remains unresolved. |
-| UNINST | `uninst`, reference inventory | SUNFLOWERS GmbH's 1995 De-Installation resources identify a publisher utility. Delphi runtime strings and standard Win16 imports identify dependencies. |
+| UNINST | Excluded by project scope | SUNFLOWERS GmbH's 1995 De-Installation resources identify a publisher utility. Delphi runtime strings and standard Win16 imports identify dependencies. |
 | WCONFIG | SciTech utility | SciTech copyright and UVBELib Graphics Configuration strings. Imports WDIR61 and PMPRO61. |
 | WDIR61 | SciTech runtime | Identifies itself as the 16-bit WinDirect DLL and names `WDIRECT.INI`. The copy beside WCONFIG has the same hash. |
 | PMPRO61 | SciTech runtime | Exposes PM and DPMI selector APIs and is imported by both the personalized launcher and SciTech WCONFIG. The copy beside WCONFIG has the same hash. |
 | WAVEMIX and WAVMIX16 | Microsoft SDK | Exact archived providers identified above. |
 
-The auxiliary targets contain discovery inventories only: 113 candidates for
-HOLIUVBE and 1,810 for UNINST. These include possible runtime code and
-unreviewed function boundaries. Neither target has recovered source, verified
-functions or a reproduction measurement. The launcher config selects a
-compatible Win16 Watcom profile for inspection. The uninstaller config uses
-the Delphi family candidate. Exact historical tools and switches for both
-remain open.
+The launcher target contains a discovery inventory of 113 candidates, including
+possible runtime code and unreviewed boundaries. It has no recovered source,
+verified functions or reproduction measurement. Its config selects a compatible
+Win16 Watcom profile for inspection. Exact historical tools and switches remain
+open. The uninstaller is excluded from reconstruction. Its older inventory
+is retained as reference material.
 
 The [preserved Watcom 10.6 archive](https://github.com/archaic-toolchains/watcom1x/releases/tag/2026-11-10)
 was downloaded and verified against SHA-256

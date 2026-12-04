@@ -183,8 +183,19 @@ type
 
 implementation
 
+{$IFDEF ENGLISH}
+{$IFDEF ENGLISH}
+uses WINPROCS, SESSION, ABRECHNE, SCHIRM, ENDE, GFX, INFOBOXU, KOMPASS, LADEN, WAVEFX, OPTIONEN,
+  SCHLUSS, SEG15, UBERMENU, SOUND, MAP;
+{$ELSE}
+uses WinProcs, SESSION, ABRECHNE, SCHIRM, ENDE, GFX, INFOBOXU, KOMPASS, LADEN, OPTIONEN, SCHLUSS,
+  SEG15, UBERMENU, SOUND, MAP;
+{$ENDIF}
+
+{$ELSE}
 uses WinProcs, ABRECHNE, SCHIRM, ENDE, GFX, INFOBOXU, KOMPASS, LADEN, OPTIONEN, SCHLUSS, SEG15,
   UBERMENU, SOUND, MAP;
+{$ENDIF}
 
 var
   FinanceModeTables: TFinanceModeTables absolute SCHLUSS.Data3200;
@@ -248,42 +259,78 @@ begin
             PRec300(Self)^.F205 := $17;
             DrawFinancePressedItem($17, PRec0DEA(Self)^);
             TImage(PRec300(Self)^.F180).Refresh;
-            SOUND.PlaySoundEffect(8);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(8);
           end
           else if HitTestFinanceItem(Word(X), Word(Y), $18, PRec0DEA(Self)^) <> 0 then
           begin
             PRec300(Self)^.F205 := $18;
             DrawFinancePressedItem($18, PRec0DEA(Self)^);
             TImage(PRec300(Self)^.F180).Refresh;
-            SOUND.PlaySoundEffect(8);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(8);
           end
           else if HitTestFinanceItem(Word(X), Word(Y), $12, PRec0DEA(Self)^) <> 0 then
           begin
             PRec300(Self)^.F205 := $12;
             DrawFinancePressedItem($12, PRec0DEA(Self)^);
             TImage(PRec300(Self)^.F180).Refresh;
-            SOUND.PlaySoundEffect(8);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(8);
           end
           else if HitTestFinanceItem(Word(X), Word(Y), $13, PRec0DEA(Self)^) <> 0 then
           begin
             PRec300(Self)^.F205 := $13;
             DrawFinancePressedItem($13, PRec0DEA(Self)^);
             TImage(PRec300(Self)^.F180).Refresh;
-            SOUND.PlaySoundEffect(8);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(8);
           end
           else if HitTestFinanceItem(Word(X), Word(Y), $14, PRec0DEA(Self)^) <> 0 then
           begin
             PRec300(Self)^.F205 := $14;
             DrawFinancePressedItem($14, PRec0DEA(Self)^);
             TImage(PRec300(Self)^.F180).Refresh;
-            SOUND.PlaySoundEffect(8);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(8);
           end
           else if HitTestFinanceItem(Word(X), Word(Y), $15, PRec0DEA(Self)^) <> 0 then
           begin
             PRec300(Self)^.F205 := $15;
             DrawFinancePressedItem($15, PRec0DEA(Self)^);
             TImage(PRec300(Self)^.F180).Refresh;
-            SOUND.PlaySoundEffect(8);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(8);
           end;
       end;
 end;
@@ -320,7 +367,13 @@ begin
             DrawFinanceAccountValues(PRec300(Self)^);
           end;
           TImage(PRec300(Self)^.F180).Refresh;
-          SOUND.PlaySoundEffect(10);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(10);
         end
         else if PRec300(Self)^.F205 = $18 then
         begin
@@ -332,7 +385,13 @@ begin
             DrawFinanceAccountValues(PRec300(Self)^);
           end;
           TImage(PRec300(Self)^.F180).Refresh;
-          SOUND.PlaySoundEffect(10);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(10);
         end
         else if PRec300(Self)^.F205 = $12 then
         begin
@@ -343,7 +402,13 @@ begin
             DrawFinanceText($1B, 5, Names.Taxes^[TaxMode.Current], PRec0DEA(Self)^);
           end;
           TImage(PRec300(Self)^.F180).Refresh;
-          SOUND.PlaySoundEffect(10);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(10);
         end
         else if PRec300(Self)^.F205 = $13 then
         begin
@@ -354,7 +419,13 @@ begin
             DrawFinanceText($1B, 5, Names.Taxes^[TaxMode.Current], PRec0DEA(Self)^);
           end;
           TImage(PRec300(Self)^.F180).Refresh;
-          SOUND.PlaySoundEffect(10);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(10);
         end
         else if PRec300(Self)^.F205 = $14 then
         begin
@@ -367,7 +438,13 @@ begin
               PGlobalLabels14(GFX.PPtr6(@MAP.Pad734E)^)^[5], PRec0DEA(Self)^);
           end;
           TImage(PRec300(Self)^.F180).Refresh;
-          SOUND.PlaySoundEffect(10);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(10);
         end
         else if PRec300(Self)^.F205 = $15 then
         begin
@@ -380,7 +457,13 @@ begin
               PGlobalLabels14(GFX.PPtr6(@MAP.Pad734E)^)^[5], PRec0DEA(Self)^);
           end;
           TImage(PRec300(Self)^.F180).Refresh;
-          SOUND.PlaySoundEffect(10);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(10);
         end;
     end;
     PRec300(Self)^.F205 := 0;
@@ -404,7 +487,13 @@ begin
     PRec300(Self)^.F205 := 5;
     DrawFinancePressedItem(5, PRec0DEA(Self)^);
     UeberschriftImage.Refresh;
-    SOUND.PlaySoundEffect(8);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(8);
   end;
   if HitTestFinanceItem(Word(X), Word(Y), 6, PRec0DEA(Self)^) <> 0 then
   begin
@@ -445,7 +534,13 @@ begin
   begin
     RestoreFinanceReleasedItem(5, PRec0DEA(Self)^);
     UeberschriftImage.Refresh;
-    SOUND.PlaySoundEffect($A);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+($A);
     if HitTestFinanceItem(Word(X), Word(Y), 5, PRec0DEA(Self)^) <> 0 then
       CloseFinanceWindow(@GFX.PByte6(MAP.FinanceMenuFormPtr)^);
   end;
@@ -467,7 +562,13 @@ begin
       PRec300(Self)^.F205 := $F;
       DrawFinancePressedItem($F, PRec0DEA(Self)^);
       MenuImage.Refresh;
-      SOUND.PlaySoundEffect(8);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(8);
     end
     else
       for I := 9 to $E do
@@ -475,7 +576,13 @@ begin
           if FinanceModeTables.ModeByItem[I] <> PRec300(Self)^.F188 then
           begin
             SetFinanceViewMode(FinanceModeTables.ModeByItem[I], PRec300(Self)^);
-            SOUND.PlaySoundEffect(9);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(9);
           end;
 end;
 
@@ -497,7 +604,13 @@ begin
     begin
       RestoreFinanceReleasedItem($F, PRec0DEA(Self)^);
       MenuImage.Refresh;
-      SOUND.PlaySoundEffect($A);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+($A);
       if HitTestFinanceItem(Word(X), Word(Y), $F, PRec0DEA(Self)^) <> 0 then
         CloseFinanceWindow(@GFX.PByte6(MAP.FinanceMenuFormPtr)^);
     end;
@@ -1134,16 +1247,46 @@ begin
   RefreshFinanceAccountTotals(PFinanceWindowStateView(@P)^);
   TControl(@P).BringToFront;
   TControl(@P).Height := PRec0DEA(@P)^.Items^[0].Bottom - 1;
-  SOUND.PlaySoundEffect($D);
-  if P.F188 = 1 then SOUND.PlaySoundEffect($25)
-  else SOUND.PlaySoundEffect($D);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+($D);
+  if P.F188 = 1 then
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+($25)
+  else
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+($D);
 end;
 
 { ADDRESS: MAIN 0x000e2bb4 }
 procedure CloseFinanceWindow;
 begin
-  SOUND.PlaySoundEffect($E);
-  DATEN.DeactivateModeButton(4);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+($E);
+
+{$IFDEF ENGLISH}
+SESSION.DeactivateModeButton
+{$ELSE}
+DATEN.DeactivateModeButton
+{$ENDIF}
+(4);
   TControl(P).Height := 0;
   TControl(MAP.MainScreenFormPtr).BringToFront;
 end;

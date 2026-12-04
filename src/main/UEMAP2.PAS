@@ -298,7 +298,16 @@ type
 
 implementation
 
+{$IFDEF ENGLISH}
+{$IFDEF ENGLISH}
+uses WINPROCS, SESSION, DATEN, SCHIRM, ENDE, GFX, WAVEFX, SOUND, MAP, SEG24;
+{$ELSE}
+uses WinProcs, SESSION, DATEN, SCHIRM, ENDE, GFX, SOUND, MAP, SEG24;
+{$ENDIF}
+
+{$ELSE}
 uses WinProcs, DATEN, SCHIRM, ENDE, GFX, SOUND, MAP, SEG24;
+{$ENDIF}
 
 { ADDRESS: MAIN 0x001702e9 }
 function HitTestOverviewControl(A0, A1: Word; A2: ShortInt; var A3: TOver23): Byte;
@@ -462,7 +471,7 @@ begin
     Exit;
   end;
   if not (StructureTileKindMap^[A0, A1] in Set1358) then
-  GetStructureReliefAtlasY := (PArr7372N(G7372)^[StructureTileKindMap^[A0, A1]].W0A shl 1) + 2
+  GetStructureReliefAtlasY := (PArr7372N(BuildingAttributesPtr)^[StructureTileKindMap^[A0, A1]].W0A shl 1) + 2
   else if TerrainBaseKindMap^[A0, A1] = 1 then
     GetStructureReliefAtlasY := MinInt32((TerrainHeightMap^[A0, A1] - 3) * 2, $24)
   else
@@ -502,7 +511,7 @@ begin
     Exit;
   end;
   if not (StructureTileKindMap^[A0, A1] in Set1358) then
-  GetStructureSlopeAtlasY := (PArr7372N(G7372)^[StructureTileKindMap^[A0, A1]].W0A shl 1) + 2
+  GetStructureSlopeAtlasY := (PArr7372N(BuildingAttributesPtr)^[StructureTileKindMap^[A0, A1]].W0A shl 1) + 2
   else
     GetStructureSlopeAtlasY := TerrainSlopeKindMap^[A0, A1] * 2;
 end;
@@ -550,7 +559,7 @@ begin
   end;
   if not (StructureTileKindMap^[A0, A1] in Set1378) then
   begin
-    if PArr7372N(G7372)^[StructureTileKindMap^[A0, A1]].W0A = 6 then
+    if PArr7372N(BuildingAttributesPtr)^[StructureTileKindMap^[A0, A1]].W0A = 6 then
       GetStructureClassesAtlasY := $20
     else
       GetStructureClassesAtlasY := $22;
@@ -1044,7 +1053,13 @@ begin
     WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, $00CC0020);
     State.F1A6 := 1;
     NSScrollbild.Refresh;
-    SOUND.PlaySoundEffect(9);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(9);
     StepOverviewVerticalScroll(-5, POver23(Self)^);
     StartOverviewVerticalScroll(1, @POver23(Self)^);
   end
@@ -1055,26 +1070,50 @@ begin
     WinProcs.BitBlt(Dest, 0, NSScrollbild.Height - 16, 16, 16, Src, 0, 0, $00CC0020);
     State.F1A7 := 1;
     NSScrollbild.Refresh;
-    SOUND.PlaySoundEffect(9);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(9);
     StepOverviewVerticalScroll(5, POver23(Self)^);
     StartOverviewVerticalScroll(4, @POver23(Self)^);
   end
   else if Y < GetOverviewVerticalThumbY(POver23(Self)^) then
   begin
     StepOverviewVerticalScroll(-30, POver23(Self)^);
-    SOUND.PlaySoundEffect(9);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(9);
     StartOverviewVerticalScroll(2, @POver23(Self)^);
   end
   else if Y > GetOverviewVerticalThumbY(POver23(Self)^) + 15 then
   begin
     StepOverviewVerticalScroll(30, POver23(Self)^);
-    SOUND.PlaySoundEffect(9);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(9);
     StartOverviewVerticalScroll(3, @POver23(Self)^);
   end
   else
   begin
     State.F1BE := Y - GetOverviewVerticalThumbY(POver23(Self)^);
-    SOUND.PlaySoundEffect(9);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(9);
     State.F1A5 := 1;
   end;
 end;
@@ -1375,7 +1414,13 @@ begin
         RestoreOverviewControlBitmap(Menubild, 21, State.F1FE, POver23(Self)^);
       DrawOverviewCloseCaption(POver23(Self)^);
       Menubild.Refresh;
-      SOUND.PlaySoundEffect(10);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(10);
       if HitTestOverviewControl(X, Y, State.F19A, POver23(Self)^) <> 0 then
         CloseOverviewWindow(POver23(Self)^);
     end;
@@ -1591,7 +1636,13 @@ begin
       Dest := Ueberschriftbild.Canvas.Handle;
       WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, $00CC0020);
       Ueberschriftbild.Refresh;
-      SOUND.PlaySoundEffect(8);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(8);
     end;
   end
   else if Integer(State.F20E^[State.F213, 3].W0) <= X then
@@ -1606,7 +1657,13 @@ begin
       Dest := Ueberschriftbild.Canvas.Handle;
       WinProcs.BitBlt(Dest, State.F20E^[State.F213, 3].W0, 0, 16, 16, Src, 0, 0, $00CC0020);
       Ueberschriftbild.Refresh;
-      SOUND.PlaySoundEffect(8);
+
+{$IFDEF ENGLISH}
+WAVEFX.PlaySoundEffect
+{$ELSE}
+SOUND.PlaySoundEffect
+{$ENDIF}
+(8);
     end;
   end
   else
@@ -1704,7 +1761,13 @@ procedure CloseOverviewWindow;
 begin
   PlaySoundEffect($E);
   TUebersichtsmap2(@Obj).Height := 0;
-  DATEN.DeactivateModeButton(5);
+
+{$IFDEF ENGLISH}
+SESSION.DeactivateModeButton
+{$ELSE}
+DATEN.DeactivateModeButton
+{$ENDIF}
+(5);
   TControl(@MAP.MainScreenFormPtr^).BringToFront;
 end;
 
