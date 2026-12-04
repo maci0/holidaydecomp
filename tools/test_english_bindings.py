@@ -20,6 +20,7 @@ REFERENCES = [ROOT / "original/holiday.exe", ROOT / "original/holiday_en.exe"]
 def _english_datmenu_fixture():
     """Compile the actual units, with a separate address-capture program."""
     import decompile
+    from gen_data import distributed_data
     from proj_lock import locked
     from rebrew.compiler.delphi16 import compile_ne
     from rebrew.config import load_config
@@ -28,8 +29,10 @@ def _english_datmenu_fixture():
         work = Path(temporary)
         with locked(ROOT, quiet=True):
             for source in (ROOT / "src/main").iterdir():
-                if source.suffix.upper() in {".PAS", ".INC", ".RES"}:
+                if source.suffix.upper() in {".PAS", ".INC", ".RES"} and source.name.upper() != "DATAVAL.PAS":
                     shutil.copyfile(source, work / source.name)
+        compatibility = distributed_data(decompile.Image(REFERENCES[0]))[5]
+        (work / "DATAVAL.PAS").write_text(compatibility, encoding="cp1252")
         program = work / "ENGLISH.DPR"
         program.write_text(
             "program English; {$F+}\nuses Forms, Controls, ExtCtrls, Graphics, DATMENU, MAP, DATEN, ENDE, COMMONTX, DataVal;\n"
