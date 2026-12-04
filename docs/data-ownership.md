@@ -299,6 +299,10 @@ uses the existing Integer array with lower bound 9, so index 14 is the native
 word at displacement 10. The reset's broader purpose remains unresolved.
 Neither helper changes pointer ownership, storage extents or field widths.
 
+Build-menu mouse, keyboard and collapse handlers share TBuildMenuHit with the
+menu helpers. The class retains its 127-byte private backing, including the
+original unaligned pointer positions exposed by the packed view.
+
 ## Storage versus views
 
 MAP.TMapDataGrid is a five-by-five array of Word, fifty bytes in total.

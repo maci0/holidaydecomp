@@ -80,7 +80,7 @@ class BaumenuHitTest(unittest.TestCase):
         start = source.index("  TBaumenue = class(TForm)")
         # Cut before the first visibility section; the probe re-adds the members it needs.
         form = source[start:start + re.search(r"\n  (?:public|private)\n", source[start:]).start()]
-        state = next(line for line in source.splitlines() if line.strip().startswith("UnrecoveredState:"))
+        state = next(line for line in source.splitlines() if line.strip().startswith("PrivateStateStorage:"))
         form += "\n  private\n" + state + "\n    procedure CollapseBuildMenu;\n  public "
         declarations = [next(line.strip() for line in source.splitlines() if line.strip().startswith("procedure " + name + "("))
                         for name in ("BaumenuebildMouseMove", "FormDestroy", "BaumenuebildMouseDown", "BaumenuebildMouseUp")]

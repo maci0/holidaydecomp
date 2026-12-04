@@ -25,7 +25,7 @@ class BaumenuCreateTest(unittest.TestCase):
         start = source.index("  TBaumenue = class(TForm)")
         # Cut before the first visibility section; the probe re-adds the members it needs.
         form = source[start:start + re.search(r"\n  (?:public|private)\n", source[start:]).start()]
-        state = next(line for line in source.splitlines() if "UnrecoveredState:" in line)
+        state = next(line for line in source.splitlines() if "PrivateStateStorage:" in line)
         form += "\n  private\n" + state + "\n  public " + declaration + "\n  end;\n"
         work = ROOT / ".scratch/baumenu-create-test"
         work.mkdir(parents=True, exist_ok=True)

@@ -110,8 +110,8 @@ type
     { Called by menu handlers and other units when the build menu must collapse. }
     procedure CollapseBuildMenu;
   private
-    { shortcut: opaque private storage; name fields as accesses are recovered. }
-    UnrecoveredState: array[0..126] of Byte;
+    { TBuildMenuHit exposes the named fields over this same storage. }
+    PrivateStateStorage: array[0..126] of Byte;
   published
     procedure BaumenuebildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
     procedure BaumenuebildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
@@ -148,14 +148,13 @@ end;
 
 { ADDRESS: MAIN 0x00030208 }
 procedure TBaumenue.BaumenuebildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-type PPointerSlot = ^Pointer;
 var Base: TPoint absolute MAP.WindowDragOffset;
 begin
   if Button = mbLeft then
   begin
     if HitTestBuildMenuControl(X, Y, 1, PBuildMenuHit(Self)^) then
     begin
-      UnrecoveredState[$6B] := 1;
+      PBuildMenuHit(Self)^.PressedControl := 1;
       DrawPressedBuildMenuCloseButton(PBuildMenuHit(Self)^);
       Baumenuebild.Refresh;
 
@@ -166,9 +165,9 @@ SOUND.PlaySoundEffect
 {$ENDIF}
 (8);
     end
-    else if (UnrecoveredState[$6A] <> 0) and HitTestBuildMenuControl(X, Y, 10, PBuildMenuHit(Self)^) then
+    else if (PBuildMenuHit(Self)^.CanRotateChoice <> 0) and HitTestBuildMenuControl(X, Y, 10, PBuildMenuHit(Self)^) then
     begin
-      UnrecoveredState[$6B] := 10;
+      PBuildMenuHit(Self)^.PressedControl := 10;
       DrawPressedBuildRotationButton(PBuildMenuHit(Self)^);
       Baumenuebild.Refresh;
 
@@ -181,7 +180,7 @@ SOUND.PlaySoundEffect
     end
     else if HitTestBuildMenuControl(X, Y, 5, PBuildMenuHit(Self)^) then
     begin
-      UnrecoveredState[$6B] := 5;
+      PBuildMenuHit(Self)^.PressedControl := 5;
       DrawPressedBuildScrollUpButton(PBuildMenuHit(Self)^);
       Baumenuebild.Refresh;
 
@@ -194,7 +193,7 @@ SOUND.PlaySoundEffect
     end
     else if HitTestBuildMenuControl(X, Y, 7, PBuildMenuHit(Self)^) then
     begin
-      UnrecoveredState[$6B] := 7;
+      PBuildMenuHit(Self)^.PressedControl := 7;
       DrawPressedBuildScrollDownButton(PBuildMenuHit(Self)^);
       Baumenuebild.Refresh;
 
@@ -207,7 +206,7 @@ SOUND.PlaySoundEffect
     end
     else if HitTestBuildMenuControl(X, Y, 8, PBuildMenuHit(Self)^) then
     begin
-      SelectBuildChoiceAtListY(Y - PBuildMenuHitTable(PPointerSlot(@UnrecoveredState[$7A])^)^[UnrecoveredState[$6C], 8].Top,
+      SelectBuildChoiceAtListY(Y - PBuildMenuHit(Self)^.ControlBounds^[PBuildMenuHit(Self)^.LayoutIndex, 8].Top,
         PBuildMenuHit(Self)^);
       Baumenuebild.Refresh;
 
@@ -222,7 +221,7 @@ SOUND.PlaySoundEffect
     end
     else if HitTestBuildMenuControl(X, Y, 31, PBuildMenuHit(Self)^) then
     begin
-      UnrecoveredState[$6B] := 31;
+      PBuildMenuHit(Self)^.PressedControl := 31;
       DrawPressedBuildMenuKeepToolButton(PBuildMenuHit(Self)^);
       Baumenuebild.Refresh;
 
@@ -235,7 +234,7 @@ SOUND.PlaySoundEffect
     end
     else if HitTestBuildMenuControl(X, Y, 29, PBuildMenuHit(Self)^) then
     begin
-      UnrecoveredState[$6B] := 29;
+      PBuildMenuHit(Self)^.PressedControl := 29;
       DrawPressedBuildMenuCancelButton(PBuildMenuHit(Self)^);
       Baumenuebild.Refresh;
 
@@ -249,12 +248,12 @@ SOUND.PlaySoundEffect
   end;
   if HitTestBuildMenuControl(X, Y, 2, PBuildMenuHit(Self)^) then
   begin
-    UnrecoveredState[$6B] := 2;
+    PBuildMenuHit(Self)^.PressedControl := 2;
     WinProcs.GetCursorPos(Base);
     Base.X := Base.X - TBaumenue(MAP.BuildMenuFormPtr).Left;
     Base.Y := Base.Y - TBaumenue(MAP.BuildMenuFormPtr).Top;
     TBaumenue(MAP.BuildMenuFormPtr).ClientHeight := 16;
-    UnrecoveredState[$79] := Byte(ssDouble in Shift);
+    PBuildMenuHit(Self)^.TitleDoubleClick := Byte(ssDouble in Shift);
   end;
 end;
 
@@ -285,7 +284,7 @@ var Limits: TBuildMenuRowLimits absolute DATEN.Data1400;
 begin
   if Button = mbLeft then
   begin
-    if UnrecoveredState[$6B] = 1 then
+    if PBuildMenuHit(Self)^.PressedControl = 1 then
     begin
       RestoreBuildMenuCloseButton(@PBuildMenuHit(Self)^);
       Baumenuebild.Refresh;
@@ -304,11 +303,11 @@ SESSION.DeactivateModeAndSelectDefault
 {$ELSE}
 DATEN.DeactivateModeAndSelectDefault
 {$ENDIF}
-(UnrecoveredState[$2D]);
+(PBuildMenuHit(Self)^.MainMenuItem);
         TBaumenue(MAP.BuildMenuFormPtr).CollapseBuildMenu;
       end;
     end
-    else if UnrecoveredState[$6B] = 29 then
+    else if PBuildMenuHit(Self)^.PressedControl = 29 then
     begin
       RestoreBuildMenuCancelButton(PBuildMenuHit(Self)^);
       Baumenuebild.Refresh;
@@ -327,11 +326,11 @@ SESSION.DeactivateModeAndSelectDefault
 {$ELSE}
 DATEN.DeactivateModeAndSelectDefault
 {$ENDIF}
-(UnrecoveredState[$2D]);
+(PBuildMenuHit(Self)^.MainMenuItem);
         TBaumenue(MAP.BuildMenuFormPtr).CollapseBuildMenu;
       end;
     end
-    else if UnrecoveredState[$6B] = 31 then
+    else if PBuildMenuHit(Self)^.PressedControl = 31 then
     begin
       RestoreBuildMenuKeepToolButton(PBuildMenuHit(Self)^);
       Baumenuebild.Refresh;
@@ -347,7 +346,7 @@ SOUND.PlaySoundEffect
         TBaumenue(MAP.BuildMenuFormPtr).CollapseBuildMenu;
       end;
     end
-    else if UnrecoveredState[$6B] = 10 then
+    else if PBuildMenuHit(Self)^.PressedControl = 10 then
     begin
       ReleaseBuildRotationButton(@PBuildMenuHit(Self)^);
 
@@ -365,7 +364,7 @@ SOUND.PlaySoundEffect
       end;
       Baumenuebild.Refresh;
     end
-    else if UnrecoveredState[$6B] = 5 then
+    else if PBuildMenuHit(Self)^.PressedControl = 5 then
     begin
       RestoreBuildScrollUpButton(PBuildMenuHit(Self)^);
 
@@ -383,7 +382,7 @@ SOUND.PlaySoundEffect
       end;
       Baumenuebild.Refresh;
     end
-    else if UnrecoveredState[$6B] = 7 then
+    else if PBuildMenuHit(Self)^.PressedControl = 7 then
     begin
       RestoreBuildScrollDownButton(PBuildMenuHit(Self)^);
 
@@ -398,17 +397,18 @@ SOUND.PlaySoundEffect
         PBuildMenuHit(Self)^.FirstVisibleChoice^[PBuildMenuHit(Self)^.BuildMode] :=
           GFX.MinInt32(GFX.MaxInt32(0,
             Integer(PBuildMenuHit(Self)^.ChoiceCounts^[PBuildMenuHit(Self)^.BuildMode]) - Limits.Rows[
-            UnrecoveredState[$6C]]),
+            PBuildMenuHit(Self)^.LayoutIndex]),
             PBuildMenuHit(Self)^.FirstVisibleChoice^[PBuildMenuHit(Self)^.BuildMode] + 1);
         DrawBuildMenuChoiceList(PBuildMenuHit(Self)^);
       end;
       Baumenuebild.Refresh;
     end;
   end;
-  if (UnrecoveredState[$6B] = 2) and (UnrecoveredState[$79] = 0) then
-    TBaumenue(MAP.BuildMenuFormPtr).ClientHeight := PBuildMenuHit(Self)^.ControlBounds^[UnrecoveredState[$6C], 0]
+  if (PBuildMenuHit(Self)^.PressedControl = 2) and (PBuildMenuHit(Self)^.TitleDoubleClick = 0) then
+    TBaumenue(MAP.BuildMenuFormPtr).ClientHeight := PBuildMenuHit(Self)^.ControlBounds^[PBuildMenuHit(
+      Self)^.LayoutIndex, 0]
       .Bottom + 1;
-  UnrecoveredState[$6B] := 0;
+  PBuildMenuHit(Self)^.PressedControl := 0;
 end;
 
 { ADDRESS: MAIN 0x0003080f }
@@ -1145,7 +1145,7 @@ SOUND.PlaySoundEffect
 {$ENDIF}
 ($E);
   Height := 0;
-  UnrecoveredState[$7E] := 0;
+  PBuildMenuHit(Self)^.ActiveToolLayoutShown := 0;
   TControl(MAP.MainScreenFormPtr).BringToFront;
 end;
 
@@ -1241,7 +1241,7 @@ begin
     $70..$7B, $31..$39, $13:
       SCHIRM.THauptschirm(@MAP.MainScreenFormPtr^).FormKeyDown(Sender, Key, Shift);
     $27: begin
-      MAP.MainMenuItemIndex := DATEN.BuildMenuCycleKeys.NextMode[UnrecoveredState[$2C]];
+      MAP.MainMenuItemIndex := DATEN.BuildMenuCycleKeys.NextMode[PBuildMenuHit(Self)^.BuildMode];
 {$IFDEF ENGLISH}
       if (DATEN.ScenarioIndex = 10) and (MAP.MainMenuItemIndex = 10) then
         MAP.MainMenuItemIndex := DATEN.BuildMenuCycleKeys.NextMode[10];
@@ -1255,7 +1255,7 @@ DATEN.ToggleSelectedModeButton
 ;
     end;
     $25: begin
-      MAP.MainMenuItemIndex := DATEN.BuildMenuCycleKeys.PreviousMode[UnrecoveredState[$2C]];
+      MAP.MainMenuItemIndex := DATEN.BuildMenuCycleKeys.PreviousMode[PBuildMenuHit(Self)^.BuildMode];
 {$IFDEF ENGLISH}
       if (DATEN.ScenarioIndex = 10) and (MAP.MainMenuItemIndex = 10) then
         MAP.MainMenuItemIndex := DATEN.BuildMenuCycleKeys.PreviousMode[10];
@@ -1275,7 +1275,7 @@ SESSION.DeactivateModeAndSelectDefault
 {$ELSE}
 DATEN.DeactivateModeAndSelectDefault
 {$ENDIF}
-(UnrecoveredState[$2D]);
+(PBuildMenuHit(Self)^.MainMenuItem);
       CollapseBuildMenu;
     end;
     $0D: CollapseBuildMenu;
