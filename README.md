@@ -90,5 +90,5 @@ and [measurement](docs/measurement.md) for the limits of its current comparisons
 
 ## Release
 
-Current release: **v0.15.0**. See [CHANGELOG.md](CHANGELOG.md).
+Current release: **v0.16.0**. See [CHANGELOG.md](CHANGELOG.md).
 There is no production service to deploy.

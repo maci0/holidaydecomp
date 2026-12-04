@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.16.0
+
+- Name recovered game procedures and remove obsolete source scaffolds.
+- Build the German executable from tracked source and show reconstruction metrics in the README.
+
 - Restore the native Uemap2 identifier, overview procedure order and idle horizontal-scroll timer case.
 
 - Restore native Auktion and Sabotage unit layout, direct balance arguments, news short-string copies and media getter order.
