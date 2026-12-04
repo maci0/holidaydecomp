@@ -365,9 +365,10 @@ begin
         if MAP.TileOwnerIdMap^[Origin.X, Origin.Y] <> 1 then
         begin
           if Boolean(1) and
-             (PSabotageActions(MAP.SabotageActionsPtr)^[ShortInt(MAP.Pad653E[$7C])].Cost > WORLDOBJ.GetActorBalance(1)) then
+             (PSabotageActions(MAP.SabotageActionsPtr)^[
+             MAP.AuctionDecisions.SelectedSabotageItem].Cost > WORLDOBJ.GetActorBalance(1)) then
             goto CheckFootprint;
-          case ShortInt(MAP.Pad653E[$7C]) of
+          case MAP.AuctionDecisions.SelectedSabotageItem of
             0:
               if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in Existing.Kinds) then
               begin
@@ -375,7 +376,8 @@ begin
                 while K <= 5 do
                 begin
                   if MAP.StructureTileKindMap^[Origin.X, Origin.Y] =
-                     PSabotageActions(MAP.SabotageActionsPtr)^[ShortInt(MAP.Pad653E[$7C])].Allowed[K] then
+                     PSabotageActions(MAP.SabotageActionsPtr)^[
+             MAP.AuctionDecisions.SelectedSabotageItem].Allowed[K] then
                   begin
                     K := 5;
                     Invalid := False;

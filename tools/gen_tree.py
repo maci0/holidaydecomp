@@ -206,7 +206,7 @@ end.
 
 DPR_STARTUP_FORMS = (
     ('THintergrund', 0x6456, 'MAP.BackgroundFormPtr'),
-    ('TAuktionsform', 0x6544, 'PPointerSlot(@MAP.Pad653E[6])^'),
+    ('TAuktionsform', 0x6544, 'PPointerSlot(@MAP.AuctionStateStorage[6])^'),
     ('TBaumenue', 0x6516, 'MAP.BuildMenuFormPtr'),
     ('TDateimenue', 0x6600, 'PPointerSlot(@MAP.FileMenuState.FormPtr)^'),
     ('TDummyForm', 0x6624, 'MAP.DummyFormPtr'),
@@ -218,7 +218,7 @@ DPR_STARTUP_FORMS = (
     ('TKompassform', 0x6620, 'MAP.CompassFormPtr'),
     ('TLadenForm', 0x6ED0, 'MAP.LoadGameFormPtr'),
     ('TFernseher', 0x6628, 'MAP.MonitorFormPtr'),
-    ('TSabowin', 0x65C0, 'PPointerSlot(@MAP.Pad65C0)^'),
+    ('TSabowin', 0x65C0, 'PPointerSlot(@MAP.SabotageWindowStorage)^'),
     ('THauptschirm', 0x6532, 'MAP.MainScreenFormPtr'),
     ('TSchlussform', 0x6EEE, 'PPointerSlot(@MAP.EndingMusicStateView[4])^'),
     ('Tumenuform', 0x6FB4, 'PPointerSlot(@MAP.MenuWindowOffset)^'),
@@ -3550,6 +3550,14 @@ type
     BackgroundBitmapPtr, PressedButtonsBitmapPtr: Pointer;
     PressedControlId, UnresolvedTail: Byte;
   end;
+  TAuctionDecisionView = packed record
+    SkippedBeforeBidLimits: array[0..15] of Byte;
+    BidLimits: array[1..8] of LongInt;
+    SelectorBits: Word;
+    SkippedBeforeSabotageItem: array[0..73] of Byte;
+    SelectedSabotageItem: ShortInt;
+    SkippedTailByte: Byte;
+  end;
   TSharedTextPointerView = packed record
     CommonCaptionsPtr, CurrencyTextPtr: Pointer;
     SabotageHeadingPtr, SabotageCancelPtr, SabotageApplyPtr: Pointer;
@@ -3591,6 +3599,7 @@ type
     FormPtr: Pointer;
   end;
 const
+  AuctionDecisionViewSizeCheck = 1 div Ord(SizeOf(TAuctionDecisionView) = 126);
   FileMenuStorageSizeCheck = 1 div Ord(SizeOf(TFileMenuStorageView) = 18);
   SharedBitmapStorageSizeCheck = 1 div Ord(SizeOf(TSharedBitmapSlots) = 70);
   SpriteRenderStateSizeCheck = 1 div Ord(SizeOf(TSpriteRenderStateView) = 58);
@@ -3817,15 +3826,16 @@ var
   EconomyStatistics: TEconomyStatisticsView absolute EconomyModelStorage;
   AICategoryCosts: TAICategoryCostView absolute EconomyModelStorage;
   BuildMenuFormPtr: Pointer;
-  Pad651A: array[0..23] of Byte;
+  ModeButtonStates: array[0..23] of Byte;
   MainScreenFormPtr: Pointer;
   TimedEventTableStorage: array[0..3] of Byte;
   TimedEventTablePtr: Pointer absolute TimedEventTableStorage;
   EventClockStorage: Pointer;
   EventClockWords: TEventClockWordPair absolute EventClockStorage;
-  Pad653E: array[0..125] of Byte;
+  AuctionStateStorage: array[0..125] of Byte;
+  AuctionDecisions: TAuctionDecisionView absolute AuctionStateStorage;
   SabotageActionsPtr: Pointer;
-  Pad65C0: array[0..21] of Byte;
+  SabotageWindowStorage: array[0..21] of Byte;
   GameCalendar: Pointer;
   FontGlyphColumns: Pointer;
   FontGlyphAdvances: Pointer;
@@ -7354,7 +7364,7 @@ begin
  GetMem(MAP.WindowUiState.RenovationCaptionsPtr,$7E);
  LoadEconomyModelData;
  LoadEconomyLabelsAndPlayerNames;
- MAP.WindowUiState.References[0] := PPointerSlot(@MAP.Pad653E[6])^;
+ MAP.WindowUiState.References[0] := PPointerSlot(@MAP.AuctionStateStorage[6])^;
  MAP.WindowUiState.References[1] := PPointerSlot(@MAP.BuildMenuFormPtr)^;
  MAP.WindowUiState.References[2] := PPointerSlot(@MAP.FileMenuState.FormPtr)^;
  MAP.WindowUiState.References[3] := PPointerSlot(@MAP.EndFormPtr)^;
@@ -7366,7 +7376,7 @@ begin
  MAP.WindowUiState.References[9] := PPointerSlot(@MAP.MonitorFormPtr)^;
  MAP.WindowUiState.References[10] := nil;
  MAP.WindowUiState.References[11] := nil;
- MAP.WindowUiState.References[12] := PPointerSlot(@MAP.Pad65C0[0])^;
+ MAP.WindowUiState.References[12] := PPointerSlot(@MAP.SabotageWindowStorage[0])^;
  MAP.WindowUiState.References[13] := PPointerSlot(@MAP.MainScreenFormPtr)^;
  MAP.WindowUiState.References[14] := PPointerSlot(@MAP.EndingMusicStateView[4])^;
  MAP.WindowUiState.References[15] := PPointerSlot(@MAP.MenuWindowOffset)^;
@@ -8585,7 +8595,7 @@ end;""",
             'procedure ActivateModeButton(ButtonIndex: ShortInt);',
             """procedure ActivateModeButton;
 begin
-  MAP.Pad651A[ButtonIndex] := 1;
+  MAP.ModeButtonStates[ButtonIndex] := 1;
   RefreshModeButtonBar;
 end;""",
             'hand-written: 23 bytes, 9 instructions, push bp frame retf 2, mov al,[bp+6] cbw mov di,ax mov [di+0x651a],1 lcall 2AF5; probe shape F1 1.00',
@@ -8594,21 +8604,23 @@ end;""",
             'procedure DeactivateModeButton(ButtonIndex: ShortInt);',
             """procedure DeactivateModeButton;
 begin
-  MAP.Pad651A[ButtonIndex] := 0;
+  MAP.ModeButtonStates[ButtonIndex] := 0;
   RefreshModeButtonBar;
 end;""",
             'hand-written: 23 bytes, 9 instructions, push bp frame retf 2, mov al,[bp+6] cbw mov di,ax mov [di+0x651a],0 lcall 2AF5; probe shape F1 1.00',
         ),
         (
             'procedure RefreshModeButtonBar;',
-            """procedure RefreshModeButtonBar;
+            r"""procedure RefreshModeButtonBar;
 var I: ShortInt;
 begin
   for I := 0 to $16 do
-    if MAP.Pad651A[I] <> 0 then DARSTELL.DrawActiveModeButton(I) else DARSTELL.DrawInactiveModeButtons(I);
+    if MAP.ModeButtonStates[I] <> 0 then
+      DARSTELL.DrawActiveModeButton(I)
+    else DARSTELL.DrawInactiveModeButtons(I);
   SCHIRM.THauptschirm(MAP.MainScreenFormPtr).ButtonImage.Refresh;
 end;""",
-            'hand-written: 70 bytes, enter 2, for I 0..22 if Pad651A[I] then DrawActiveModeButton(I) else DrawInactiveModeButtons(I), THauptschirm.ButtonImage at MainScreenFormPtr+0x180 Refresh stock 22C6; probe shape F1 1.00 with ShortInt DARSTELL prototypes',
+            'hand-written: 70 bytes, enter 2, for I 0..22 if ModeButtonStates[I] then DrawActiveModeButton(I) else DrawInactiveModeButtons(I), THauptschirm.ButtonImage at MainScreenFormPtr+0x180 Refresh stock 22C6; probe shape F1 1.00 with ShortInt DARSTELL prototypes',
         ),
         (
             'procedure RedrawModeButtons;',
@@ -8675,7 +8687,7 @@ type
 begin
   DeactivateModeButton(DataVal.ModeDeactivationButtonIndices[ModeIndex]);
   if DataVal.ModeDeactivationButtonIndices[ModeIndex] = $15 then
-    TForm(PPointerSlot(@MAP.Pad65C0)^).Hide;
+    TForm(PPointerSlot(@MAP.SabotageWindowStorage)^).Hide;
   if TControl(MAP.BuildMenuFormPtr).Visible then
     BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).CollapseBuildMenu;
 end;""",
@@ -8703,7 +8715,7 @@ begin
  if MAP.MainMenuItemIndex<>23 then
  begin
   SOUND.PlaySoundEffect(9);
-  if PSessionBytes(@MAP.Pad651A)^[ShortInt(MAP.MainMenuItemIndex)]=1 then
+  if MAP.ModeButtonStates[ShortInt(MAP.MainMenuItemIndex)]=1 then
   begin
    DeactivateModeButton(ShortInt(MAP.MainMenuItemIndex));
    case ShortInt(MAP.MainMenuItemIndex)of
@@ -8730,7 +8742,7 @@ end;
     18:RestoreBuildOrDefaultMode;
     19:RestoreBuildOrDefaultMode;
     20:RestoreBuildOrDefaultMode;
-    21:begin TForm(PPointerSlot(@MAP.Pad65C0)^).Hide;
+    21:begin TForm(PPointerSlot(@MAP.SabotageWindowStorage)^).Hide;
 RestoreBuildOrDefaultMode;
 end;
     22:begin ActivateModeButton(22);
@@ -8800,7 +8812,7 @@ end;
 BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuHit(MAP.BuildMenuFormPtr^));
 end;
     21:begin MAP.ActiveMapToolMode:=21;
-TForm(PPointerSlot(@MAP.Pad65C0)^).Show;
+TForm(PPointerSlot(@MAP.SabotageWindowStorage)^).Show;
 end;
     22:MAP.ActiveMapToolMode:=22;
    end;
@@ -8815,17 +8827,17 @@ end;""",
 var
   I: ShortInt;
 begin
-  for I := 0 to $17 do MAP.Pad651A[I] := 0;
-  MAP.Pad651A[$16] := 1;
+  for I := 0 to $17 do MAP.ModeButtonStates[I] := 0;
+  MAP.ModeButtonStates[$16] := 1;
 end;""",
-            'native 2:2fa9 clears Pad651A[0..23] then sets index 22; ShortInt loop; probe g01init: 37 bytes, 13/13 instructions, F1 1.00, prefix 21/37; unlinked in whole build, no raw byte verdict',
+            'native 2:2fa9 clears ModeButtonStates[0..23] then sets index 22; ShortInt loop; probe g01init: 37 bytes, 13/13 instructions, F1 1.00, prefix 21/37; unlinked in whole build, no raw byte verdict',
         ),
         (
             'procedure WriteModeButtonStates(var StateFile: file);',
             """procedure WriteModeButtonStates(var StateFile: file);
 begin
   {$I-}
-  BlockWrite(StateFile, MAP.Pad651A, $18);
+  BlockWrite(StateFile, MAP.ModeButtonStates, $18);
   {$I+}
 end;""",
             'shape only: 15 instructions, 1 call(s), pops 2 word(s)',
@@ -8835,7 +8847,7 @@ end;""",
             """procedure ReadModeButtonStates(var StateFile: file);
 begin
   {$I-}
-  BlockRead(StateFile, MAP.Pad651A, $18);
+  BlockRead(StateFile, MAP.ModeButtonStates, $18);
   {$I+}
 end;""",
             'shape only: 15 instructions, 1 call(s), pops 2 word(s)',
@@ -8917,8 +8929,8 @@ begin
          6:begin
           DataVal.TerrainEventFlags[1] := 1;
           SOUND.InitializeRandomTileDamageEvent;
-          PIntegerValue(@MAP.Pad653E[2])^ := TForm(MAP.MainScreenFormPtr).Left;
-          PIntegerValue(@MAP.Pad653E[4])^ := TForm(MAP.MainScreenFormPtr).Top;
+          PIntegerValue(@MAP.AuctionStateStorage[2])^ := TForm(MAP.MainScreenFormPtr).Left;
+          PIntegerValue(@MAP.AuctionStateStorage[4])^ := TForm(MAP.MainScreenFormPtr).Top;
          end;
          5:begin
           DataVal.TerrainEventFlags[2] := 1;
@@ -8980,8 +8992,8 @@ begin
         6:begin
          DataVal.TerrainEventFlags[1] := 0;
          SOUND.CreditRandomTileDamageCompensation;
-         TForm(MAP.MainScreenFormPtr).Left := PIntegerValue(@MAP.Pad653E[2])^;
-         TForm(MAP.MainScreenFormPtr).Top := PIntegerValue(@MAP.Pad653E[4])^;
+         TForm(MAP.MainScreenFormPtr).Left := PIntegerValue(@MAP.AuctionStateStorage[2])^;
+         TForm(MAP.MainScreenFormPtr).Top := PIntegerValue(@MAP.AuctionStateStorage[4])^;
          TForm(MAP.MonitorFormPtr).Top := Integer(MAP.NewsWindowTop);
          TForm(MAP.MonitorFormPtr).Left := Integer(MAP.NewsWindowLeft);
         end;
@@ -9118,8 +9130,8 @@ begin
   {$I-}
   BlockRead(StateFile, MAP.TimedEventTablePtr^, TimedEventTableBytes);
   BlockRead(StateFile, MAP.EventClockStorage, 4);
-  BlockRead(StateFile, MAP.Pad653E[0], 2);
-  BlockRead(StateFile, MAP.Pad653E[2], 4);
+  BlockRead(StateFile, MAP.AuctionStateStorage[0], 2);
+  BlockRead(StateFile, MAP.AuctionStateStorage[2], 4);
   {$I+}
 end;""",
             'shape only: 48 instructions, 4 call(s), absolute address means it is not expressible, pops 2 word(s)',
@@ -9132,8 +9144,8 @@ begin
   {$I-}
   BlockWrite(StateFile, MAP.TimedEventTablePtr^, TimedEventTableBytes);
   BlockWrite(StateFile, MAP.EventClockStorage, 4);
-  BlockWrite(StateFile, MAP.Pad653E[0], 2);
-  BlockWrite(StateFile, MAP.Pad653E[2], 4);
+  BlockWrite(StateFile, MAP.AuctionStateStorage[0], 2);
+  BlockWrite(StateFile, MAP.AuctionStateStorage[2], 4);
   {$I+}
 end;""",
             'shape only: 48 instructions, 4 call(s), absolute address means it is not expressible, pops 2 word(s)',
@@ -9572,17 +9584,17 @@ type
   PBuildMenuText = ^TBuildMenuText;
   TBuildMenuModeTexts = array[9..20] of TBuildMenuText;
   PBuildMenuModeTexts = ^TBuildMenuModeTexts;
-  TBuildMenuLabelView = packed record
+  TBuildMenuCurrencyView = packed record
     Pad00: array[0..3] of Byte;
-    Title: PBuildMenuText;
+    Text: PBuildMenuText;
     Pad08: array[0..11] of Byte;
   end;
 var
-  Labels: TBuildMenuLabelView absolute MAP.SharedTextPointerStorage;
+  Currency: TBuildMenuCurrencyView absolute MAP.SharedTextPointerStorage;
 begin
   DrawBuildMenuControlText(3, 1, 1, PBuildMenuModeTexts(Obj.ModeCaptions)^[Obj.BuildMode], Obj);
   DrawBuildMenuControlText(13, 0, 9, Obj.ControlCaptions^[0], Obj);
-  DrawBuildMenuControlText(15, 0, 9, Labels.Title^, Obj);
+  DrawBuildMenuControlText(15, 0, 9, Currency.Text^, Obj);
   DrawBuildMenuControlText(16, 0, 9, Obj.ControlCaptions^[1], Obj);
   DrawBuildMenuControlText(19, 0, 9, Obj.ControlCaptions^[2], Obj);
   DrawBuildMenuControlText(21, 0, 9, Obj.ControlCaptions^[3], Obj);
@@ -11461,7 +11473,7 @@ end;""",
             'procedure DrawAuctionAnimationFrame;',
             r"""procedure DrawAuctionAnimationFrame;
 var Tables:TAuctionSabotageTablesView absolute DATAVAL.Data1600;
-Auction: TAuctionStateView absolute MAP.Pad653E;
+Auction: TAuctionStateView absolute MAP.AuctionStateStorage;
 begin
 Auction.AnimationBitmapDC := Auction.AuctionAnimationBitmap.Canvas.Handle;
 Auction.AuctionImageDC := TAuktionsform(Auction.Form).AuktionsImage.Canvas.Handle;
@@ -11503,7 +11515,7 @@ end;""",
         (
             'procedure CloseAuctionWindow;',
             r"""procedure CloseAuctionWindow;
-var Auction: TAuctionStateView absolute MAP.Pad653E;
+var Auction: TAuctionStateView absolute MAP.AuctionStateStorage;
 begin
 TAuktionsform(Auction.Form).Timer1.Tag := 1;
 TAuktionsform(Auction.Form).Timer3.Enabled := False;
@@ -11533,7 +11545,7 @@ end;""",
             r"""procedure DrawAuctionBidPanel(Bidder: Integer);
 var Tables:TAuctionSabotageTablesView absolute DATAVAL.Data1600;
 Names:TAuctionBidderNames absolute DATAVAL.TileOwnerNamesFirstBytes;
-Auction: TAuctionStateView absolute MAP.Pad653E;
+Auction: TAuctionStateView absolute MAP.AuctionStateStorage;
 R: TAuctionSabotageCaptionView absolute MAP.SharedTextPointerStorage;
 begin
 if TAuktionsform(Auction.Form).Timer1.Enabled then Exit;
@@ -11569,7 +11581,7 @@ end;""",
         (
             'procedure ScheduleAuction(Selector,Amount:LongInt);',
             r"""procedure ScheduleAuction(Selector,Amount:LongInt);
-var Auction:TAuctionSchedulingView absolute MAP.Pad653E;
+var Auction:TAuctionSchedulingView absolute MAP.AuctionStateStorage;
  Unused:Word;
 begin
  Auction.Amounts[0]:=Amount;
@@ -11582,7 +11594,7 @@ end;""",
         (
             'procedure SettleWinningAuctionBid;',
             r"""procedure SettleWinningAuctionBid;
-var Auction: TAuctionStateView absolute MAP.Pad653E;
+var Auction: TAuctionStateView absolute MAP.AuctionStateStorage;
 DateValue: LongInt;
 Long5530:LongInt absolute MAP.ViewportOriginX;
 SettlementEvent: PAuctionSettlementEventView absolute MAP.TimedEventTableStorage;
@@ -11676,7 +11688,7 @@ end;""",
         (
             'procedure ResolveAuctionWithComputerBid;',
             r"""procedure ResolveAuctionWithComputerBid;
-var Auction: TAuctionStateView absolute MAP.Pad653E;
+var Auction: TAuctionStateView absolute MAP.AuctionStateStorage;
 SettlementEvent: PAuctionSettlementEventView absolute MAP.TimedEventTableStorage;
 N: Integer;
 Offer,Bidder: LongInt;
@@ -11704,7 +11716,7 @@ end;""",
             'procedure BeginAuction(Selector, Amount: LongInt);',
             r"""procedure BeginAuction(Selector, Amount: LongInt);
 var Tables:TAuctionSabotageTablesView absolute DATAVAL.Data1600;
-Auction: TAuctionStateView absolute MAP.Pad653E;
+Auction: TAuctionStateView absolute MAP.AuctionStateStorage;
 R: TAuctionSabotageCaptionView absolute MAP.SharedTextPointerStorage;
 SettlementEvent: PAuctionSettlementEventView absolute MAP.TimedEventTableStorage;
 BuildingNames: PAuctionItemBitmapNames absolute MAP.NewsMediaNamesPtr;
@@ -11816,7 +11828,7 @@ end;""",
             'procedure RaiseAuctionBid(Bidder: Integer);',
             r"""procedure RaiseAuctionBid(Bidder: Integer);
 var ActorMap:TAuctionBidderSeatMap absolute DATAVAL.EndingFinanceColorState;
-Auction: TAuctionStateView absolute MAP.Pad653E;
+Auction: TAuctionStateView absolute MAP.AuctionStateStorage;
 Stamp: LongInt;
 Y: Integer;
 begin
@@ -11878,7 +11890,7 @@ end;""",
             'procedure LoadAuctionTextResources;',
             r"""{$I-}
 procedure LoadAuctionTextResources;
-var Auction: TAuctionStateView absolute MAP.Pad653E;
+var Auction: TAuctionStateView absolute MAP.AuctionStateStorage;
 I: ShortInt;
 Temp: string;
 F: Text;
@@ -11902,7 +11914,7 @@ end;
         (
             'procedure FreeAuctionTextResources;',
             r"""procedure FreeAuctionTextResources;
-var Auction:TAuctionSchedulingView absolute MAP.Pad653E;
+var Auction:TAuctionSchedulingView absolute MAP.AuctionStateStorage;
 begin
  FreeMem(Auction.Texts, $174);
 end;""",
@@ -11912,7 +11924,7 @@ end;""",
             'procedure ReadAuctionState(var F: file);',
             r"""{$I-}
 procedure ReadAuctionState(var F: file);
-var A: TAuctionStateView absolute MAP.Pad653E;
+var A: TAuctionStateView absolute MAP.AuctionStateStorage;
 begin
 BlockRead(F, A.Bidder, 2);
 BlockRead(F, A.Amounts[0], 4);
@@ -11933,7 +11945,7 @@ end;
             'procedure WriteAuctionState(var F: file);',
             r"""{$I-}
 procedure WriteAuctionState(var F: file);
-var A: TAuctionStateView absolute MAP.Pad653E;
+var A: TAuctionStateView absolute MAP.AuctionStateStorage;
 begin
 BlockWrite(F, A.Bidder, 2);
 BlockWrite(F, A.Amounts[0], 4);
@@ -11979,8 +11991,8 @@ end;""",
             'procedure LoadSabotageData;',
             r"""{$I-}
 procedure LoadSabotageData;
-var C: TSabotageWindowView absolute MAP.Pad65C0;
-A:TAuctionStateView absolute MAP.Pad653E;
+var C: TSabotageWindowView absolute MAP.SabotageWindowStorage;
+A:TAuctionStateView absolute MAP.AuctionStateStorage;
 R: TAuctionSabotageCaptionView absolute MAP.SharedTextPointerStorage;
 Items:PSabotageListEntries absolute MAP.SabotageActionsPtr;
 J:Integer;
@@ -12024,7 +12036,7 @@ end;
         (
             'procedure FreeSabotageData;',
             r"""procedure FreeSabotageData;
-var SabotageWindowState:TSabotageCleanupView absolute MAP.Pad65C0;
+var SabotageWindowState:TSabotageCleanupView absolute MAP.SabotageWindowStorage;
  SabotageCaptionPointers:TSabotageCaptionCleanupView absolute MAP.SharedTextPointerStorage;
 begin
  FreeMem(SabotageCaptionPointers.SabotageHeadingText,$100);
@@ -12207,7 +12219,7 @@ end;""",
         (
             'procedure RequestSelectedSabotageAtCursor;',
             r"""procedure RequestSelectedSabotageAtCursor;
-var A: TAuctionStateView absolute MAP.Pad653E;
+var A: TAuctionStateView absolute MAP.AuctionStateStorage;
 begin
 BAUMENU.UpdateHoveredMapTile;
 SOUND.RequestSabotageAtTile(1,A.SelectedSabotageItem,MAP.HoveredTileY,MAP.HoveredTileX);
@@ -17206,7 +17218,7 @@ type
   PMonitorText = ^TMonitorText;
   TMonitorNames = array[0..8] of string;
   PShortString = ^string;
-  TMonitorNameCell = packed record Pad: array[0..3] of Byte; Value: PShortString; end;
+  TMonitorCurrencyView = packed record Pad: array[0..3] of Byte; Text: PShortString; end;
   TMonitorUnused = packed record
     Pad0: array[0..3] of Byte;
     UnusedFirstWord: Word;
@@ -17223,7 +17235,7 @@ var
   Queue: PNewsQueueView absolute MAP.NewsQueuePtr;
   Texts: array[0..2] of PMonitorText absolute MAP.NewsTemplateTablePtrs;
   Names: TMonitorNames absolute DataVal.TileOwnerNamesFirstBytes;
-  NameCell: TMonitorNameCell absolute MAP.SharedTextPointerStorage;
+  Currency: TMonitorCurrencyView absolute MAP.SharedTextPointerStorage;
 begin
   TemplateCharIndex := 1;
   Unused.UnusedTrailingByte := 0;
@@ -17257,7 +17269,7 @@ begin
       '$':
         begin
           Inc(TemplateCharIndex);
-          FormattedMessage := FormattedMessage + NameCell.Value^;
+          FormattedMessage := FormattedMessage + Currency.Text^;
           FormattedMessage := FormattedMessage + ' ';
         end;
     else
@@ -18636,26 +18648,21 @@ end;
 {$I-}
 type
   PShortString = ^string;
-  TMonitorTextSlots = packed record
-    Pad: array[0..7] of Byte;
-    First, Second, Third: Pointer;
-  end;
 var
   F: Text;
   S: string;
-  Slots: TMonitorTextSlots absolute MAP.SharedTextPointerStorage;
 begin
   Assign(F, PShortString(@MAP.AuktionTxt)^ + 'Sabotext.txt');
   Reset(F);
   ReadLn(F, S);
   ReadLn(F, S);
-  PShortString(Slots.First)^ := S;
+  PShortString(MAP.SharedTextPointers.SabotageHeadingPtr)^ := S;
   ReadLn(F, S);
   ReadLn(F, S);
-  PShortString(Slots.Second)^ := S;
+  PShortString(MAP.SharedTextPointers.SabotageCancelPtr)^ := S;
   ReadLn(F, S);
   ReadLn(F, S);
-  PShortString(Slots.Third)^ := S;
+  PShortString(MAP.SharedTextPointers.SabotageApplyPtr)^ := S;
   Close(F);
 end;
 {$I+}""",
@@ -26796,7 +26803,7 @@ end;
         (
             'procedure TMenuLocateButton.Activate;',
             r"""procedure TMenuLocateButton.Activate;
-{ shortcut: legacy Word pair reloads the receiver; revisit DATWIN pointer typing. }
+{ shortcut: legacy Word pair reloads the receiver; revisit main-window pointer typing. }
 type
   PMenuEntryLocationView = ^TMenuEntryLocationView;
   TMenuEntryLocationView = packed record
@@ -27071,25 +27078,20 @@ type
     ScrollValue: LongInt;
   end;
   PMenuHeaderView = ^TMenuHeaderView;
-  TUpperMenuBitmaps = packed record
-    Pad: array[0..$21]of Byte;
-    Bitmap6006,Bitmap600A:Graphics.TBitmap;
-  end;
   TMenuTextLines = array[0..10]of String[255];
   PMenuTextLines = ^TMenuTextLines;
-  TUpperMenuPlayer = packed record
+  TUpperMenuCurrencyView = packed record
     Pad: array[0..3]of Byte;
-    Name: PString;
+    Text: PString;
   end;
 var
   I: Integer;
   SourceDC: Word;
   Menu: PMenuHeaderView absolute MenuWindowOffset;
-  Bitmaps: TUpperMenuBitmaps absolute SharedBitmapStorage;
   Texts: PMenuTextLines absolute MenuTextTablePointer;
-  Player: TUpperMenuPlayer absolute SharedTextPointerStorage;
+  Currency: TUpperMenuCurrencyView absolute SharedTextPointerStorage;
 begin
-  SourceDC := Bitmaps.Bitmap600A.Canvas.Handle;
+  SourceDC := Graphics.TBitmap(SharedBitmapSlots.DisabledButtonBitmap).Canvas.Handle;
   for I := 0 to 10 do
     if I < 7 then
       BitBlt(Menu^.Image.Canvas.Handle,I*25+8,286,25,25,
@@ -27097,7 +27099,7 @@ begin
     else
       BitBlt(Menu^.Image.Canvas.Handle,I*25+8,286,25,25,
         SourceDC,(I+1)*25+264,0,$00CC0020);
-  SourceDC := Bitmaps.Bitmap6006.Canvas.Handle;
+  SourceDC := Graphics.TBitmap(SharedBitmapSlots.ButtonBitmap).Canvas.Handle;
   BitBlt(Menu^.Image.Canvas.Handle,184,249,99,16,
     Menu^.Bitmap.Canvas.Handle,184,249,$00CC0020);
   case SelectedMode of
@@ -27107,7 +27109,7 @@ begin
          end;
   else
     DrawBitmapText(Menu^.Image,9,180,249,103,0,1,
-      GFX.GetMappedCategoryName(Byte(SelectedMode))+'_'+Player.Name^);
+      GFX.GetMappedCategoryName(Byte(SelectedMode))+'_'+Currency.Text^);
   end;
   if SelectedMode < 7 then
   begin
@@ -27148,13 +27150,13 @@ end;""",
 type
   TMenuTextLines=array[0..10]of String[255];
   PMenuTextLines=^TMenuTextLines;
-  TUpperMenuPlayer=packed record
+  TUpperMenuCurrencyView=packed record
     Pad:array[0..3]of Byte;
-    Name:^String;
+    Text:^String;
   end;
 var
   Texts:PMenuTextLines absolute MenuTextTablePointer;
-  Player:TUpperMenuPlayer absolute SharedTextPointerStorage;
+  Currency:TUpperMenuCurrencyView absolute SharedTextPointerStorage;
   Mode:Word absolute MenuMode;
   Menu:Pointer absolute MenuWindowOffset;
 begin
@@ -27173,7 +27175,7 @@ begin
   DrawBitmapText(State.Image,9,8,32,100,0,0,Texts^[1]);
   DrawBitmapText(State.Image,9,80,32,70,0,0,Texts^[2]+'_%');
   DrawBitmapText(State.Image,9,170,32,60,0,0,Texts^[3]+'_%');
-  DrawBitmapText(State.Image,9,205,32,100,0,2,Texts^[4]+'_'+Player.Name^);
+  DrawBitmapText(State.Image,9,205,32,100,0,2,Texts^[4]+'_'+Currency.Text^);
   DrawBitmapText(State.Image,9,180,249,103,0,1,Texts^[6]+'_'+Texts^[7]);
   DrawMenuRows(Mode);
   TControl(State.Image).Refresh;
@@ -29808,7 +29810,7 @@ type
   TRenderHandles = array[0..8] of Word;
   TRenderString = string;
   PRenderString = ^TRenderString;
-  TRenderSuffix = packed record Prefix: array[0..3] of Byte; Text: PRenderString; end;
+  TRenderCurrencyView = packed record Prefix: array[0..3] of Byte; Text: PRenderString; end;
 var
   I, Reserved, X, Y: Integer;
   Source: Word;
@@ -29822,7 +29824,7 @@ var
   Patterns: PRenderPatterns absolute MAP.Pad54F6;
   TileData: TTileDrawParametersView absolute DataVal.PadData1200_0000;
   Handles: TRenderHandles absolute MAP.PalmAtlasDC;
-  Suffix: TRenderSuffix absolute MAP.SharedTextPointerStorage;
+  Currency: TRenderCurrencyView absolute MAP.SharedTextPointerStorage;
 begin
   X := TileX;
   Y := TileY;
@@ -30155,7 +30157,7 @@ begin
     end;
   end
   else GFX.DrawBitmapText(PAnimationMapWindowView(MAP.MainScreenFormPtr)^.MapImage, 1, Draw.ClipX, Draw.ClipY,
-    100, 0, 0, GFX.FormatScaledInteger(PRenderSlots(Slots)^[SpriteOrActorIndex].Value) + ' ' + Suffix.Text^);
+    100, 0, 0, GFX.FormatScaledInteger(PRenderSlots(Slots)^[SpriteOrActorIndex].Value) + ' ' + Currency.Text^);
 end;""", 'native 17:3A19: direct GFX11A0 LongInt/string result; complete4285-byte body checked outside validated data/call operands, both case tables (60 words), space literal, Draw.Kind address and game providers checked against fresh-map owners; native frame and branches preserved'),
         (
             'function HasAnyActorAtTile(Col, Row: Word): Boolean;',
@@ -31600,9 +31602,10 @@ begin
         if MAP.TileOwnerIdMap^[Origin.X, Origin.Y] <> 1 then
         begin
           if Boolean(1) and
-             (PSabotageActions(MAP.SabotageActionsPtr)^[ShortInt(MAP.Pad653E[$7C])].Cost > WORLDOBJ.GetActorBalance(1)) then
+             (PSabotageActions(MAP.SabotageActionsPtr)^[
+             MAP.AuctionDecisions.SelectedSabotageItem].Cost > WORLDOBJ.GetActorBalance(1)) then
             goto CheckFootprint;
-          case ShortInt(MAP.Pad653E[$7C]) of
+          case MAP.AuctionDecisions.SelectedSabotageItem of
             0:
               if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in Existing.Kinds) then
               begin
@@ -31610,7 +31613,8 @@ begin
                 while K <= 5 do
                 begin
                   if MAP.StructureTileKindMap^[Origin.X, Origin.Y] =
-                     PSabotageActions(MAP.SabotageActionsPtr)^[ShortInt(MAP.Pad653E[$7C])].Allowed[K] then
+                     PSabotageActions(MAP.SabotageActionsPtr)^[
+             MAP.AuctionDecisions.SelectedSabotageItem].Allowed[K] then
                   begin
                     K := 5;
                     Invalid := False;
@@ -36623,7 +36627,6 @@ end;""",
             r"""function ComputeActorAuctionBidLimit(Player: Byte; Budget: LongInt): LongInt;
 type
   PLongIntValue = ^LongInt;
-  PWordValue = ^Word;
   TAuctionBidTileView = packed record
     Pad: array[0..$203] of Byte;
     TileX, TileY: Word;
@@ -36651,7 +36654,7 @@ begin
   begin
     if PConstructionGuard(ActorStatusPtr)^[Player] <> 0 then
       Value := 0
-    else if PWordValue(@MAP.Pad653E[$30])^ = $15 then
+    else if MAP.AuctionDecisions.SelectorBits = $15 then
     begin
       if IsValidPackedMapPoint(MAP.PLongIntValue(@AuctionTile^.TileX)^) then
       begin
@@ -36663,7 +36666,7 @@ begin
       else
         Value := ComputeRandomizedBidBudget;
     end
-    else if PWordValue(@MAP.Pad653E[$30])^ <> $16 then
+    else if MAP.AuctionDecisions.SelectorBits <> $16 then
     begin
       if PActorByteTable(AIInitialRouteFlags)^[Player] <> 0 then
         Value := 0
@@ -36676,7 +36679,7 @@ begin
   else if Player = 1 then
   begin
     Value := GetActorBalance(1);
-    if (PWordValue(@MAP.Pad653E[$30])^ = $15) and
+    if (MAP.AuctionDecisions.SelectorBits = $15) and
       IsValidPackedMapPoint(MAP.PLongIntValue(@AuctionTile^.TileX)^) and
       (TileOwnerIdMap^[AuctionTile^.TileX, AuctionTile^.TileY] = Player) then
       Value := 0;
@@ -36690,14 +36693,12 @@ end;""",
         (
             'procedure InitializeAuctionBidLimits(Amount: LongInt);',
             r"""procedure InitializeAuctionBidLimits(Amount: LongInt);
-type
-  TConstructionValues = array[1..8] of LongInt;
-  PConstructionValues = ^TConstructionValues;
 var
   Player: Integer;
 begin
   for Player := 1 to 8 do
-    PConstructionValues(@MAP.Pad653E[$10])^[Player] := ComputeActorAuctionBidLimit(Byte(Player), Amount);
+    MAP.AuctionDecisions.BidLimits[Player] :=
+      ComputeActorAuctionBidLimit(Byte(Player), Amount);
 end;""",
             'shape only: 17 instructions, 1 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
         ),
@@ -43620,41 +43621,41 @@ _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
   DragOffset: TPoint absolute MAP.WindowDragOffset;
 """,
     ('TAuktionsform', 'knopfimageMouseDown'): r"""var Tables:TAuctionSabotageTablesView absolute DATAVAL.Data1600;
-A: TAuctionStateView absolute MAP.Pad653E;
+A: TAuctionStateView absolute MAP.AuctionStateStorage;
 R: TAuctionSabotageCaptionView absolute MAP.SharedTextPointerStorage;
 """,
     ('TAuktionsform', 'FormKeyDown'): r"""var Tables:TAuctionSabotageTablesView absolute DATAVAL.Data1600;
-A: TAuctionStateView absolute MAP.Pad653E;
+A: TAuctionStateView absolute MAP.AuctionStateStorage;
 R: TAuctionSabotageCaptionView absolute MAP.SharedTextPointerStorage;
 """,
-    ('TAuktionsform', 'leisteMouseDown'): r"""var A: TAuctionStateView absolute MAP.Pad653E;
+    ('TAuktionsform', 'leisteMouseDown'): r"""var A: TAuctionStateView absolute MAP.AuctionStateStorage;
 DragOrigin:TPoint absolute MAP.WindowDragOffset;
 """,
-    ('TAuktionsform', 'Timer2Timer'): 'var Auction:TAuctionSchedulingView absolute MAP.Pad653E;\n',
-    ('TAuktionsform', 'Timer1Timer'): 'var Auction:TAuctionSchedulingView absolute MAP.Pad653E;\n',
+    ('TAuktionsform', 'Timer2Timer'): 'var Auction:TAuctionSchedulingView absolute MAP.AuctionStateStorage;\n',
+    ('TAuktionsform', 'Timer1Timer'): 'var Auction:TAuctionSchedulingView absolute MAP.AuctionStateStorage;\n',
     ('TSabowin', 'FormKeyDown'): r"""var Tables:TAuctionSabotageTablesView absolute DATAVAL.Data1600;
-C: TSabotageWindowView absolute MAP.Pad65C0;
-A:TAuctionStateView absolute MAP.Pad653E;
+C: TSabotageWindowView absolute MAP.SabotageWindowStorage;
+A:TAuctionStateView absolute MAP.AuctionStateStorage;
 """,
     ('TSabowin', 'SaboimageMouseUp'): r"""var Tables:TAuctionSabotageTablesView absolute DATAVAL.Data1600;
-WindowState: TSabotageWindowView absolute MAP.Pad65C0;
+WindowState: TSabotageWindowView absolute MAP.SabotageWindowStorage;
 """,
     ('TSabowin', 'SaboimageMouseDown'): r"""const
   SabotageListRowHeight = 14;
 var Tables:TAuctionSabotageTablesView absolute DATAVAL.Data1600;
-WindowState: TSabotageWindowView absolute MAP.Pad65C0;
-SelectionState:TAuctionStateView absolute MAP.Pad653E;
+WindowState: TSabotageWindowView absolute MAP.SabotageWindowStorage;
+SelectionState:TAuctionStateView absolute MAP.AuctionStateStorage;
 DragOrigin:TPoint absolute MAP.WindowDragOffset;
 """,
     ('TSabowin', 'FormShow'): r"""var Tables:TAuctionSabotageTablesView absolute DATAVAL.Data1600;
-C: TSabotageWindowView absolute MAP.Pad65C0;
+C: TSabotageWindowView absolute MAP.SabotageWindowStorage;
 Src,Dest:Word;
 """,
     ('TSabowin', 'Textefestlegen'): r"""const
   SabotageListRowHeight = 14;
 var Tables:TAuctionSabotageTablesView absolute DATAVAL.Data1600;
-WindowState: TSabotageWindowView absolute MAP.Pad65C0;
-SelectionState:TAuctionStateView absolute MAP.Pad653E;
+WindowState: TSabotageWindowView absolute MAP.SabotageWindowStorage;
+SelectionState:TAuctionStateView absolute MAP.AuctionStateStorage;
 Captions: TAuctionSabotageCaptionView absolute MAP.SharedTextPointerStorage;
 Items:PSabotageListEntries absolute MAP.SabotageActionsPtr;
 ItemIndex:ShortInt;
@@ -43662,7 +43663,7 @@ Row:Integer;
 Src,Dest:Word;
 """,
     ('TSabowin', 'Malbuttonpressed'): r"""var Tables:TAuctionSabotageTablesView absolute DATAVAL.Data1600;
-WindowState: TSabotageWindowView absolute MAP.Pad65C0;
+WindowState: TSabotageWindowView absolute MAP.SabotageWindowStorage;
 Captions: TAuctionSabotageCaptionView absolute MAP.SharedTextPointerStorage;
 SourceDC,DestinationDC: Word;
 """,
@@ -43671,30 +43672,30 @@ SourceDC,DestinationDC: Word;
     ('TSabowin', 'Schreibaufpressedbutton'): 'var Tables:TAuctionSabotageTablesView absolute DATAVAL.Data1600;\n',
     ('TSabowin', 'Schreibaufunpressedbutton'): 'var Tables:TAuctionSabotageTablesView absolute DATAVAL.Data1600;\n',
     ('TSabowin', 'ErneuerFenster'): r"""var Tables:TAuctionSabotageTablesView absolute DATAVAL.Data1600;
-WindowState: TSabotageWindowView absolute MAP.Pad65C0;
+WindowState: TSabotageWindowView absolute MAP.SabotageWindowStorage;
 SourceDC,DestinationDC: Word;
 """,
     ('TAuktionsform', 'knopfimageMouseUp'): r"""var Tables:TAuctionSabotageTablesView absolute DATAVAL.Data1600;
-A: TAuctionStateView absolute MAP.Pad653E;
+A: TAuctionStateView absolute MAP.AuctionStateStorage;
 R: TAuctionSabotageCaptionView absolute MAP.SharedTextPointerStorage;
 """,
     ('TAuktionsform', 'leisteMouseUp'): r"""var Tables:TAuctionSabotageTablesView absolute DATAVAL.Data1600;
-A: TAuctionStateView absolute MAP.Pad653E;
+A: TAuctionStateView absolute MAP.AuctionStateStorage;
 """,
-    ('TSabowin', 'SaboimageMouseMove'): r"""var WindowState: TSabotageWindowView absolute MAP.Pad65C0;
+    ('TSabowin', 'SaboimageMouseMove'): r"""var WindowState: TSabotageWindowView absolute MAP.SabotageWindowStorage;
 CursorPoint: TPoint absolute MAP.WindowDragCursor;
 DragOrigin: TPoint absolute MAP.WindowDragOffset;
 """,
-    ('TAuktionsform', 'leisteMouseMove'): r"""var A: TAuctionStateView absolute MAP.Pad653E;
+    ('TAuktionsform', 'leisteMouseMove'): r"""var A: TAuctionStateView absolute MAP.AuctionStateStorage;
 CursorPoint: TPoint absolute MAP.WindowDragCursor;
 DragOrigin: TPoint absolute MAP.WindowDragOffset;
 """,
     ('TAuktionsform', 'Timer3Timer'): r"""var Tables:TAuctionSabotageTablesView absolute DATAVAL.Data1600;
 Names:TAuctionBidderNames absolute DATAVAL.TileOwnerNamesFirstBytes;
-A:TAuctionStateView absolute MAP.Pad653E;
+A:TAuctionStateView absolute MAP.AuctionStateStorage;
   N, Unused: LongInt;
 """,
-    ('TSabowin', 'FormHide'): 'var SabotageWindowState: TSabotageCleanupView absolute MAP.Pad65C0;\n',
+    ('TSabowin', 'FormHide'): 'var SabotageWindowState: TSabotageCleanupView absolute MAP.SabotageWindowStorage;\n',
     ("THintergrund", "Timer1Timer"): r"""type
  PPointerSlot=^Pointer;PLongIntValue=^LongInt;PShortString=^string;
  TSessionPath=string[144];PSessionPath=^TSessionPath;
@@ -49372,7 +49373,7 @@ def main() -> int:
         # do not create a relocation-derived sibling edge.
         if index in (1, 10):
             targets = sorted(set(targets) | {22})
-        # DATEN (index 2) reads MAP Pad651A/MainScreenFormPtr in 2:2AC7/2ADE/2AF5; data
+        # DATEN (index 2) reads MAP ModeButtonStates/MainScreenFormPtr in 2:2AC7/2ADE/2AF5; data
         # references never create a sibling edge, so state it (round 627 rule).
         if index == 2:
             targets = sorted(set(targets) | {22})

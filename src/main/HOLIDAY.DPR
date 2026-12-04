@@ -45,7 +45,7 @@ begin
     Application.Title := 'Holiday Island';
     Application.CreateForm(THintergrund, MAP.BackgroundFormPtr);
     STATEIO.LoadAndValidateInstallationPaths;
-    Application.CreateForm(TAuktionsform, PPointerSlot(@MAP.Pad653E[6])^);
+    Application.CreateForm(TAuktionsform, PPointerSlot(@MAP.AuctionStateStorage[6])^);
     Application.CreateForm(TBaumenue, MAP.BuildMenuFormPtr);
     Application.CreateForm(TDateimenue, PPointerSlot(@MAP.FileMenuState.FormPtr)^);
     Application.CreateForm(TDummyForm, MAP.DummyFormPtr);
@@ -57,7 +57,7 @@ begin
     Application.CreateForm(TKompassform, MAP.CompassFormPtr);
     Application.CreateForm(TLadenForm, MAP.LoadGameFormPtr);
     Application.CreateForm(TFernseher, MAP.MonitorFormPtr);
-    Application.CreateForm(TSabowin, PPointerSlot(@MAP.Pad65C0)^);
+    Application.CreateForm(TSabowin, PPointerSlot(@MAP.SabotageWindowStorage)^);
     Application.CreateForm(THauptschirm, MAP.MainScreenFormPtr);
     Application.CreateForm(TSchlussform, PPointerSlot(@MAP.EndingMusicStateView[4])^);
     Application.CreateForm(Tumenuform, PPointerSlot(@MAP.MenuWindowOffset)^);

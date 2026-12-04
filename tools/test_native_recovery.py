@@ -649,7 +649,7 @@ _LINKED_DATA = {
     0x4A84: ('ProgramAndAccountingStorage', 2), 0x4A86: ('ProgramAndAccountingStorage', 4), 0x4A88: ('ProgramAndAccountingStorage', 6),
     0x6EDC: ('Pad6ED4', 8),
     0x4C8A: ('FirstChildAccountingCursorOffset', 0),
-    0x656E: ('Pad653E', 0x30), 0x70D6: ('AIInitialRouteFlags', 0),
+    0x656E: ('AuctionStateStorage', 0x30), 0x70D6: ('AIInitialRouteFlags', 0),
     0x64CA: ('FinanceParametersStorage', 8), 0x64CC: ('FinanceParametersStorage', 10),
     0x64CE: ('FinanceParametersStorage', 12), 0x64D0: ('FinanceParametersStorage', 14),
     0x6F27: ('ActorLoanRequestFlags', -1),
@@ -668,7 +668,7 @@ _LINKED_DATA = {
     0x6FBA: ('MenuTextTablePointer', 0), 0x6FBC: ('MenuTextTablePointer', 2), 0x7352: ('SharedTextPointerStorage', 4),
     0x54F2: ('TileRenderDefinitionsPtr', 0),
     0x5504: ('TerrainBaseKindMap', 0), 0x5508: ('StructureTileKindMap', 0), 0x5510: ('TileVisualVariantMap', 0),
-    0x6536: ('TimedEventTableStorage', 0), 0x6548: ('Pad653E', 0xA),
+    0x6536: ('TimedEventTableStorage', 0), 0x6548: ('AuctionStateStorage', 0xA),
     0x65BC: ('SabotageActionsPtr', 0), 0x550C: ('TerrainSlopeKindMap', 0),
     0x734E: ('SharedTextPointerStorage', 0),
     0x65E8: ('InfoBoxTablesStorage', 0), 0x65F8: ('InfoBoxTablesStorage', 16),
@@ -684,7 +684,7 @@ _LINKED_DATA = {
     0x3DCE: ('ReplayDelayTableBase', 0),
     0x14C5: ('Data1400', 0xC5), 0x14D1: ('Data1400', 0xD1),
     0x5FBE: ('MainMenuItemIndex', 0), 0x6334: ('WaveEffectsVolume', 0), 0x6336: ('WaveEffectsVolume', 2),
-    0x651A: ('Pad651A', 0), 0x6532: ('MainScreenFormPtr', 0), 0x662C: ('NewsVideoPlaying', 0),
+    0x651A: ('ModeButtonStates', 0), 0x6532: ('MainScreenFormPtr', 0), 0x662C: ('NewsVideoPlaying', 0),
     0x723C: ('SwapP22A', -2),
     0x551E: ('PrimaryActorTileStateMap', 2), 0x5520: ('SecondaryActorTileStateMap', 0), 0x5522: ('SecondaryActorTileStateMap', 2),
     0x6FC6: ('CompactActorFrameTablePtr', 0), 0x6FC8: ('CompactActorFrameTablePtr', 2), 0x6FD8: ('Slots', 2),
@@ -4195,11 +4195,11 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(sum(ins.size for ins in instructions), 512)
         self.assertEqual(rebuilt.segments[0].at(2, 15), native.segments[0].at(2, 15))
         bindings = {0x0040: ('GameModuleNameBytes', 0), 0x6456: ('BackgroundFormPtr', 0),
-                    0x6544: ('Pad653E', 6), 0x6516: ('BuildMenuFormPtr', 0), 0x6600: ('FileMenuStorage', 0),
+                    0x6544: ('AuctionStateStorage', 6), 0x6516: ('BuildMenuFormPtr', 0), 0x6600: ('FileMenuStorage', 0),
                     0x6624: ('DummyFormPtr', 0), 0x6612: ('EndFormPtr', 0), 0x6F04: ('FinanceMenuFormPtr', 0),
                     0x7342: ('TileAnchorB', 0xFC), 0x6EE0: ('HighscoreFormPtr', 0), 0x65FC: ('InfoBoxFormPtr', 0),
                     0x6620: ('CompassFormPtr', 0), 0x6ED0: ('LoadGameFormPtr', 0), 0x6628: ('MonitorFormPtr', 0),
-                    0x65C0: ('Pad65C0', 0), 0x6532: ('MainScreenFormPtr', 0), 0x6EEE: ('EndingMusicStateView', 4),
+                    0x65C0: ('SabotageWindowStorage', 0), 0x6532: ('MainScreenFormPtr', 0), 0x6EEE: ('EndingMusicStateView', 4),
                     0x6FB4: ('MenuWindowOffset', 0), 0x723A: ('OverviewMapFormPtr', 0)}
         selectors = [_internal_selector_sites(image) for image in (native, rebuilt)]
         native_calls = decompile.internal_call_address_targets(native)
@@ -6819,12 +6819,12 @@ class NativeRecoveryTest(unittest.TestCase):
                          0x65F0: ('InfoBoxTablesStorage', 8), 0x134C: ('ClassSlotIndices', 0)})
         bindings.update({0x65: ('GameOptionSaveBytes', 0x11), 0x86: ('TerrainEventFlags', 0),
                          0x87: ('TerrainEventFlags', 1), 0x88: ('TerrainEventFlags', 2),
-                         0x6540: ('Pad653E', 2), 0x6542: ('Pad653E', 4)})
+                         0x6540: ('AuctionStateStorage', 2), 0x6542: ('AuctionStateStorage', 4)})
         bindings.update({0x7C: ('MapFacing', 0), 0x1A8E: ('FourColumnFrameRotationBytes', 0), 0x1A9E: ('SixColumnFrameRotationBytes', 0)})
         bindings.update({0x6344: ('DragPreviewStartX', 0), 0x6346: ('DragPreviewStartY', 0),
                          0x6348: ('DragPreviewEndCoordBits', 0), 0x634A: ('DragPreviewEndCoordBits', 2), 0x634C: ('DragPreviewActiveFlag', 0),
                          0x64EE: ('DemolitionAndLineCostStorage', 4), 0x64F0: ('DemolitionAndLineCostStorage', 6),
-                         0x65BA: ('Pad653E', 0x7C), 0x6FCE: ('ToolPreviewStorage', 0),
+                         0x65BA: ('AuctionStateStorage', 0x7C), 0x6FCE: ('ToolPreviewStorage', 0),
                          0x6FD0: ('ToolPreviewStorage', 2), 0x6FD2: ('ToolPreviewStorage', 4), 0x6FD4: ('ToolPreviewStorage', 6),
                          0x6FF2: ('PreviewKindStorage', 0), 0x6FF6: ('PreviewOriginStorage', 0),
                          0x6FF8: ('PreviewOriginStorage', 2), 0x704E: ('PointerInputStorage', 10)})

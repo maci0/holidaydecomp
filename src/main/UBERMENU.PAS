@@ -205,7 +205,7 @@ end;
 
 { ADDRESS: MAIN 0x0010017f }
 procedure TMenuLocateButton.Activate;
-{ shortcut: legacy Word pair reloads the receiver; revisit DATWIN pointer typing. }
+{ shortcut: legacy Word pair reloads the receiver; revisit main-window pointer typing. }
 type
   PMenuEntryLocationView = ^TMenuEntryLocationView;
   TMenuEntryLocationView = packed record
@@ -469,25 +469,20 @@ type
     ScrollValue: LongInt;
   end;
   PMenuHeaderView = ^TMenuHeaderView;
-  TUpperMenuBitmaps = packed record
-    Pad: array[0..$21]of Byte;
-    Bitmap6006,Bitmap600A:Graphics.TBitmap;
-  end;
   TMenuTextLines = array[0..10]of String[255];
   PMenuTextLines = ^TMenuTextLines;
-  TUpperMenuPlayer = packed record
+  TUpperMenuCurrencyView = packed record
     Pad: array[0..3]of Byte;
-    Name: PString;
+    Text: PString;
   end;
 var
   I: Integer;
   SourceDC: Word;
   Menu: PMenuHeaderView absolute MenuWindowOffset;
-  Bitmaps: TUpperMenuBitmaps absolute SharedBitmapStorage;
   Texts: PMenuTextLines absolute MenuTextTablePointer;
-  Player: TUpperMenuPlayer absolute SharedTextPointerStorage;
+  Currency: TUpperMenuCurrencyView absolute SharedTextPointerStorage;
 begin
-  SourceDC := Bitmaps.Bitmap600A.Canvas.Handle;
+  SourceDC := Graphics.TBitmap(SharedBitmapSlots.DisabledButtonBitmap).Canvas.Handle;
   for I := 0 to 10 do
     if I < 7 then
       BitBlt(Menu^.Image.Canvas.Handle,I*25+8,286,25,25,
@@ -495,7 +490,7 @@ begin
     else
       BitBlt(Menu^.Image.Canvas.Handle,I*25+8,286,25,25,
         SourceDC,(I+1)*25+264,0,$00CC0020);
-  SourceDC := Bitmaps.Bitmap6006.Canvas.Handle;
+  SourceDC := Graphics.TBitmap(SharedBitmapSlots.ButtonBitmap).Canvas.Handle;
   BitBlt(Menu^.Image.Canvas.Handle,184,249,99,16,
     Menu^.Bitmap.Canvas.Handle,184,249,$00CC0020);
   case SelectedMode of
@@ -505,7 +500,7 @@ begin
          end;
   else
     DrawBitmapText(Menu^.Image,9,180,249,103,0,1,
-      GFX.GetMappedCategoryName(Byte(SelectedMode))+'_'+Player.Name^);
+      GFX.GetMappedCategoryName(Byte(SelectedMode))+'_'+Currency.Text^);
   end;
   if SelectedMode < 7 then
   begin
@@ -540,13 +535,13 @@ procedure ShowMenu(var State:TMenuWindowState);
 type
   TMenuTextLines=array[0..10]of String[255];
   PMenuTextLines=^TMenuTextLines;
-  TUpperMenuPlayer=packed record
+  TUpperMenuCurrencyView=packed record
     Pad:array[0..3]of Byte;
-    Name:^String;
+    Text:^String;
   end;
 var
   Texts:PMenuTextLines absolute MenuTextTablePointer;
-  Player:TUpperMenuPlayer absolute SharedTextPointerStorage;
+  Currency:TUpperMenuCurrencyView absolute SharedTextPointerStorage;
   Mode:Word absolute MenuMode;
   Menu:Pointer absolute MenuWindowOffset;
 begin
@@ -565,7 +560,7 @@ begin
   DrawBitmapText(State.Image,9,8,32,100,0,0,Texts^[1]);
   DrawBitmapText(State.Image,9,80,32,70,0,0,Texts^[2]+'_%');
   DrawBitmapText(State.Image,9,170,32,60,0,0,Texts^[3]+'_%');
-  DrawBitmapText(State.Image,9,205,32,100,0,2,Texts^[4]+'_'+Player.Name^);
+  DrawBitmapText(State.Image,9,205,32,100,0,2,Texts^[4]+'_'+Currency.Text^);
   DrawBitmapText(State.Image,9,180,249,103,0,1,Texts^[6]+'_'+Texts^[7]);
   DrawMenuRows(Mode);
   TControl(State.Image).Refresh;

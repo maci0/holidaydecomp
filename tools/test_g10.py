@@ -1397,11 +1397,15 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         body = next(body for decl,body,_ in gen_tree._RECOVERED_FREE_BODIES[16] if decl==declaration)
         painter = next(decl for decl,_,_ in gen_tree._RECOVERED_FREE_BODIES[6]
                        if decl.startswith('procedure DrawBitmapText('))
+        bitmap_type = re.search(r"(?ms)^  TSharedBitmapSlots = packed record\n.*?^  end;",
+                                (ROOT / "src/main/MAP.PAS").read_text())
+        self.assertIsNotNone(bitmap_type)
         source = ROOT/'.scratch/g10-menu-repaint-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nuses Graphics,ExtCtrls,WinTypes,WinProcs;\n'
                           'procedure Run;\nfunction GetMappedCategoryName(A0:Byte):String;\n'+painter+
                           '\nprocedure DrawMenuRows(SelectedMode:Word);\nimplementation\n'
-                          'var SharedBitmapStorage:array[0..$FCF]of Byte;\n'
+                          'type '+bitmap_type[0]+'\nvar SharedBitmapStorage:array[0..$FCF]of Byte;\n'
+                          'SharedBitmapSlots:TSharedBitmapSlots absolute SharedBitmapStorage;\n'
                           'MenuWindowOffset:Word;Pad6FB6:array[0..3]of Byte;MenuTextTablePointer:array[0..3]of Byte;\n'
                           'Gap6FBE:array[0..$38F]of Byte;SharedTextPointerStorage:array[0..19]of Byte;Anchor,Marker:Word;\n'
                           'function GetMappedCategoryName(A0:Byte):String;begin Marker:=$465;GetMappedCategoryName:=\'\';end;\n'+painter+'begin end;\n'

@@ -2111,7 +2111,7 @@ type
   TRenderHandles = array[0..8] of Word;
   TRenderString = string;
   PRenderString = ^TRenderString;
-  TRenderSuffix = packed record Prefix: array[0..3] of Byte; Text: PRenderString; end;
+  TRenderCurrencyView = packed record Prefix: array[0..3] of Byte; Text: PRenderString; end;
 var
   I, Reserved, X, Y: Integer;
   Source: Word;
@@ -2125,7 +2125,7 @@ var
   Patterns: PRenderPatterns absolute MAP.Pad54F6;
   TileData: TTileDrawParametersView absolute DATEN.PadData1200_0000;
   Handles: TRenderHandles absolute MAP.PalmAtlasDC;
-  Suffix: TRenderSuffix absolute MAP.SharedTextPointerStorage;
+  Currency: TRenderCurrencyView absolute MAP.SharedTextPointerStorage;
 begin
   X := TileX;
   Y := TileY;
@@ -2458,7 +2458,7 @@ begin
     end;
   end
   else GFX.DrawBitmapText(PAnimationMapWindowView(MAP.MainScreenFormPtr)^.MapImage, 1, Draw.ClipX, Draw.ClipY,
-    100, 0, 0, GFX.FormatScaledInteger(PRenderSlots(Slots)^[SpriteOrActorIndex].Value) + ' ' + Suffix.Text^);
+    100, 0, 0, GFX.FormatScaledInteger(PRenderSlots(Slots)^[SpriteOrActorIndex].Value) + ' ' + Currency.Text^);
 end;
 
 { ADDRESS: MAIN 0x00114ae2 }

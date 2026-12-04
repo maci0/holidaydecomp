@@ -318,7 +318,7 @@ begin
  GetMem(MAP.WindowUiState.RenovationCaptionsPtr,$7E);
  LoadEconomyModelData;
  LoadEconomyLabelsAndPlayerNames;
- MAP.WindowUiState.References[0] := PPointerSlot(@MAP.Pad653E[6])^;
+ MAP.WindowUiState.References[0] := PPointerSlot(@MAP.AuctionStateStorage[6])^;
  MAP.WindowUiState.References[1] := PPointerSlot(@MAP.BuildMenuFormPtr)^;
  MAP.WindowUiState.References[2] := PPointerSlot(@MAP.FileMenuState.FormPtr)^;
  MAP.WindowUiState.References[3] := PPointerSlot(@MAP.EndFormPtr)^;
@@ -330,7 +330,7 @@ begin
  MAP.WindowUiState.References[9] := PPointerSlot(@MAP.MonitorFormPtr)^;
  MAP.WindowUiState.References[10] := nil;
  MAP.WindowUiState.References[11] := nil;
- MAP.WindowUiState.References[12] := PPointerSlot(@MAP.Pad65C0[0])^;
+ MAP.WindowUiState.References[12] := PPointerSlot(@MAP.SabotageWindowStorage[0])^;
  MAP.WindowUiState.References[13] := PPointerSlot(@MAP.MainScreenFormPtr)^;
  MAP.WindowUiState.References[14] := PPointerSlot(@MAP.EndingMusicStateView[4])^;
  MAP.WindowUiState.References[15] := PPointerSlot(@MAP.MenuWindowOffset)^;
@@ -1604,14 +1604,14 @@ end;
 { ADDRESS: MAIN 0x00022ac7 }
 procedure ActivateModeButton;
 begin
-  MAP.Pad651A[ButtonIndex] := 1;
+  MAP.ModeButtonStates[ButtonIndex] := 1;
   RefreshModeButtonBar;
 end;
 
 { ADDRESS: MAIN 0x00022ade }
 procedure DeactivateModeButton;
 begin
-  MAP.Pad651A[ButtonIndex] := 0;
+  MAP.ModeButtonStates[ButtonIndex] := 0;
   RefreshModeButtonBar;
 end;
 
@@ -1620,7 +1620,9 @@ procedure RefreshModeButtonBar;
 var I: ShortInt;
 begin
   for I := 0 to $16 do
-    if MAP.Pad651A[I] <> 0 then DARSTELL.DrawActiveModeButton(I) else DARSTELL.DrawInactiveModeButtons(I);
+    if MAP.ModeButtonStates[I] <> 0 then
+      DARSTELL.DrawActiveModeButton(I)
+    else DARSTELL.DrawInactiveModeButtons(I);
   SCHIRM.THauptschirm(MAP.MainScreenFormPtr).ButtonImage.Refresh;
 end;
 
@@ -1683,7 +1685,7 @@ type
 begin
   DeactivateModeButton(ModeDeactivationButtonIndices[ModeIndex]);
   if ModeDeactivationButtonIndices[ModeIndex] = $15 then
-    TForm(PPointerSlot(@MAP.Pad65C0)^).Hide;
+    TForm(PPointerSlot(@MAP.SabotageWindowStorage)^).Hide;
   if TControl(MAP.BuildMenuFormPtr).Visible then
     BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).CollapseBuildMenu;
 end;
@@ -1710,7 +1712,7 @@ begin
 
 SOUND.PlaySoundEffect
 (9);
-  if PSessionBytes(@MAP.Pad651A)^[ShortInt(MAP.MainMenuItemIndex)]=1 then
+  if MAP.ModeButtonStates[ShortInt(MAP.MainMenuItemIndex)]=1 then
   begin
    DeactivateModeButton(ShortInt(MAP.MainMenuItemIndex));
    case ShortInt(MAP.MainMenuItemIndex)of
@@ -1737,7 +1739,7 @@ end;
     18:RestoreBuildOrDefaultMode;
     19:RestoreBuildOrDefaultMode;
     20:RestoreBuildOrDefaultMode;
-    21:begin TForm(PPointerSlot(@MAP.Pad65C0)^).Hide;
+    21:begin TForm(PPointerSlot(@MAP.SabotageWindowStorage)^).Hide;
 RestoreBuildOrDefaultMode;
 end;
     22:begin ActivateModeButton(22);
@@ -1807,7 +1809,7 @@ end;
 BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuHit(MAP.BuildMenuFormPtr^));
 end;
     21:begin MAP.ActiveMapToolMode:=21;
-TForm(PPointerSlot(@MAP.Pad65C0)^).Show;
+TForm(PPointerSlot(@MAP.SabotageWindowStorage)^).Show;
 end;
     22:MAP.ActiveMapToolMode:=22;
    end;
@@ -1820,15 +1822,15 @@ procedure ResetModeButtonStates;
 var
   I: ShortInt;
 begin
-  for I := 0 to $17 do MAP.Pad651A[I] := 0;
-  MAP.Pad651A[$16] := 1;
+  for I := 0 to $17 do MAP.ModeButtonStates[I] := 0;
+  MAP.ModeButtonStates[$16] := 1;
 end;
 
 { ADDRESS: MAIN 0x00022fce }
 procedure WriteModeButtonStates(var StateFile: file);
 begin
   {$I-}
-  BlockWrite(StateFile, MAP.Pad651A, $18);
+  BlockWrite(StateFile, MAP.ModeButtonStates, $18);
   {$I+}
 end;
 
@@ -1836,7 +1838,7 @@ end;
 procedure ReadModeButtonStates(var StateFile: file);
 begin
   {$I-}
-  BlockRead(StateFile, MAP.Pad651A, $18);
+  BlockRead(StateFile, MAP.ModeButtonStates, $18);
   {$I+}
 end;
 
@@ -1916,8 +1918,8 @@ begin
          6:begin
           TerrainEventFlags[1] := 1;
           SOUND.InitializeRandomTileDamageEvent;
-          PIntegerValue(@MAP.Pad653E[2])^ := TForm(MAP.MainScreenFormPtr).Left;
-          PIntegerValue(@MAP.Pad653E[4])^ := TForm(MAP.MainScreenFormPtr).Top;
+          PIntegerValue(@MAP.AuctionStateStorage[2])^ := TForm(MAP.MainScreenFormPtr).Left;
+          PIntegerValue(@MAP.AuctionStateStorage[4])^ := TForm(MAP.MainScreenFormPtr).Top;
          end;
          5:begin
           TerrainEventFlags[2] := 1;
@@ -1979,8 +1981,8 @@ begin
         6:begin
          TerrainEventFlags[1] := 0;
          SOUND.CreditRandomTileDamageCompensation;
-         TForm(MAP.MainScreenFormPtr).Left := PIntegerValue(@MAP.Pad653E[2])^;
-         TForm(MAP.MainScreenFormPtr).Top := PIntegerValue(@MAP.Pad653E[4])^;
+         TForm(MAP.MainScreenFormPtr).Left := PIntegerValue(@MAP.AuctionStateStorage[2])^;
+         TForm(MAP.MainScreenFormPtr).Top := PIntegerValue(@MAP.AuctionStateStorage[4])^;
          TForm(MAP.MonitorFormPtr).Top := Integer(MAP.NewsWindowTop);
          TForm(MAP.MonitorFormPtr).Left := Integer(MAP.NewsWindowLeft);
         end;
@@ -2109,8 +2111,8 @@ begin
   {$I-}
   BlockRead(StateFile, MAP.TimedEventTablePtr^, TimedEventTableBytes);
   BlockRead(StateFile, MAP.EventClockStorage, 4);
-  BlockRead(StateFile, MAP.Pad653E[0], 2);
-  BlockRead(StateFile, MAP.Pad653E[2], 4);
+  BlockRead(StateFile, MAP.AuctionStateStorage[0], 2);
+  BlockRead(StateFile, MAP.AuctionStateStorage[2], 4);
   {$I+}
 end;
 
@@ -2121,8 +2123,8 @@ begin
   {$I-}
   BlockWrite(StateFile, MAP.TimedEventTablePtr^, TimedEventTableBytes);
   BlockWrite(StateFile, MAP.EventClockStorage, 4);
-  BlockWrite(StateFile, MAP.Pad653E[0], 2);
-  BlockWrite(StateFile, MAP.Pad653E[2], 4);
+  BlockWrite(StateFile, MAP.AuctionStateStorage[0], 2);
+  BlockWrite(StateFile, MAP.AuctionStateStorage[2], 4);
   {$I+}
 end;
 {$ENDIF}

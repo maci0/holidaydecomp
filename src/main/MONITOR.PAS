@@ -212,7 +212,7 @@ type
   PMonitorText = ^TMonitorText;
   TMonitorNames = array[0..8] of string;
   PShortString = ^string;
-  TMonitorNameCell = packed record Pad: array[0..3] of Byte; Value: PShortString; end;
+  TMonitorCurrencyView = packed record Pad: array[0..3] of Byte; Text: PShortString; end;
   TMonitorUnused = packed record
     Pad0: array[0..3] of Byte;
     UnusedFirstWord: Word;
@@ -229,7 +229,7 @@ var
   Queue: PNewsQueueView absolute MAP.NewsQueuePtr;
   Texts: array[0..2] of PMonitorText absolute MAP.NewsTemplateTablePtrs;
   Names: TMonitorNames absolute DATEN.TileOwnerNamesFirstBytes;
-  NameCell: TMonitorNameCell absolute MAP.SharedTextPointerStorage;
+  Currency: TMonitorCurrencyView absolute MAP.SharedTextPointerStorage;
 begin
   TemplateCharIndex := 1;
   Unused.UnusedTrailingByte := 0;
@@ -263,7 +263,7 @@ begin
       '$':
         begin
           Inc(TemplateCharIndex);
-          FormattedMessage := FormattedMessage + NameCell.Value^;
+          FormattedMessage := FormattedMessage + Currency.Text^;
           FormattedMessage := FormattedMessage + ' ';
         end;
     else
@@ -2052,26 +2052,21 @@ procedure LoadSabotageText;
 {$I-}
 type
   PShortString = ^string;
-  TMonitorTextSlots = packed record
-    Pad: array[0..7] of Byte;
-    First, Second, Third: Pointer;
-  end;
 var
   F: Text;
   S: string;
-  Slots: TMonitorTextSlots absolute MAP.SharedTextPointerStorage;
 begin
   Assign(F, PShortString(@MAP.AuktionTxt)^ + 'Sabotext.txt');
   Reset(F);
   ReadLn(F, S);
   ReadLn(F, S);
-  PShortString(Slots.First)^ := S;
+  PShortString(MAP.SharedTextPointers.SabotageHeadingPtr)^ := S;
   ReadLn(F, S);
   ReadLn(F, S);
-  PShortString(Slots.Second)^ := S;
+  PShortString(MAP.SharedTextPointers.SabotageCancelPtr)^ := S;
   ReadLn(F, S);
   ReadLn(F, S);
-  PShortString(Slots.Third)^ := S;
+  PShortString(MAP.SharedTextPointers.SabotageApplyPtr)^ := S;
   Close(F);
 end;
 {$I+}

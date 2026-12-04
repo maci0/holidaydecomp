@@ -129,7 +129,6 @@ end;
 function ComputeActorAuctionBidLimit(Player: Byte; Budget: LongInt): LongInt;
 type
   PLongIntValue = ^LongInt;
-  PWordValue = ^Word;
   TAuctionBidTileView = packed record
     Pad: array[0..$203] of Byte;
     TileX, TileY: Word;
@@ -158,7 +157,7 @@ begin
   begin
     if PConstructionGuard(ActorStatusPtr)^[Player] <> 0 then
       Value := 0
-    else if PWordValue(@MAP.Pad653E[$30])^ = $15 then
+    else if MAP.AuctionDecisions.SelectorBits = $15 then
     begin
       if IsValidPackedMapPoint(MAP.PLongIntValue(@AuctionTile^.TileX)^) then
       begin
@@ -170,7 +169,7 @@ begin
       else
         Value := ComputeRandomizedBidBudget;
     end
-    else if PWordValue(@MAP.Pad653E[$30])^ <> $16 then
+    else if MAP.AuctionDecisions.SelectorBits <> $16 then
     begin
       if PActorByteTable(AIInitialRouteFlags)^[Player] <> 0 then
         Value := 0
@@ -183,7 +182,7 @@ begin
   else if Player = 1 then
   begin
     Value := GetActorBalance(1);
-    if (PWordValue(@MAP.Pad653E[$30])^ = $15) and
+    if (MAP.AuctionDecisions.SelectorBits = $15) and
       IsValidPackedMapPoint(MAP.PLongIntValue(@AuctionTile^.TileX)^) and
       (TileOwnerIdMap^[AuctionTile^.TileX, AuctionTile^.TileY] = Player) then
       Value := 0;
@@ -196,14 +195,12 @@ end;
 
 { ADDRESS: MAIN 0x00150373 }
 procedure InitializeAuctionBidLimits(Amount: LongInt);
-type
-  TConstructionValues = array[1..8] of LongInt;
-  PConstructionValues = ^TConstructionValues;
 var
   Player: Integer;
 begin
   for Player := 1 to 8 do
-    PConstructionValues(@MAP.Pad653E[$10])^[Player] := ComputeActorAuctionBidLimit(Byte(Player), Amount);
+    MAP.AuctionDecisions.BidLimits[Player] :=
+      ComputeActorAuctionBidLimit(Byte(Player), Amount);
 end;
 
 {$F-}

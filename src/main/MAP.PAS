@@ -250,6 +250,14 @@ type
     BackgroundBitmapPtr, PressedButtonsBitmapPtr: Pointer;
     PressedControlId, UnresolvedTail: Byte;
   end;
+  TAuctionDecisionView = packed record
+    SkippedBeforeBidLimits: array[0..15] of Byte;
+    BidLimits: array[1..8] of LongInt;
+    SelectorBits: Word;
+    SkippedBeforeSabotageItem: array[0..73] of Byte;
+    SelectedSabotageItem: ShortInt;
+    SkippedTailByte: Byte;
+  end;
   TSharedTextPointerView = packed record
     CommonCaptionsPtr, CurrencyTextPtr: Pointer;
     SabotageHeadingPtr, SabotageCancelPtr, SabotageApplyPtr: Pointer;
@@ -291,6 +299,7 @@ type
     FormPtr: Pointer;
   end;
 const
+  AuctionDecisionViewSizeCheck = 1 div Ord(SizeOf(TAuctionDecisionView) = 126);
   FileMenuStorageSizeCheck = 1 div Ord(SizeOf(TFileMenuStorageView) = 18);
   SharedBitmapStorageSizeCheck = 1 div Ord(SizeOf(TSharedBitmapSlots) = 70);
   SpriteRenderStateSizeCheck = 1 div Ord(SizeOf(TSpriteRenderStateView) = 58);
@@ -517,15 +526,16 @@ var
   EconomyStatistics: TEconomyStatisticsView absolute EconomyModelStorage;
   AICategoryCosts: TAICategoryCostView absolute EconomyModelStorage;
   BuildMenuFormPtr: Pointer;
-  Pad651A: array[0..23] of Byte;
+  ModeButtonStates: array[0..23] of Byte;
   MainScreenFormPtr: Pointer;
   TimedEventTableStorage: array[0..3] of Byte;
   TimedEventTablePtr: Pointer absolute TimedEventTableStorage;
   EventClockStorage: Pointer;
   EventClockWords: TEventClockWordPair absolute EventClockStorage;
-  Pad653E: array[0..125] of Byte;
+  AuctionStateStorage: array[0..125] of Byte;
+  AuctionDecisions: TAuctionDecisionView absolute AuctionStateStorage;
   SabotageActionsPtr: Pointer;
-  Pad65C0: array[0..21] of Byte;
+  SabotageWindowStorage: array[0..21] of Byte;
   GameCalendar: Pointer;
   FontGlyphColumns: Pointer;
   FontGlyphAdvances: Pointer;

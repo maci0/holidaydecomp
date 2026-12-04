@@ -106,6 +106,18 @@ the frame period remain an explicit opaque span. Other consumers keep their
 separate signed or Word-width footprint views; these interpretations are not
 merged.
 
+## Menu state storage
+
+ModeButtonStates retains the existing twenty-four bytes used by mode-button
+activation, redraw and state-file transfers. AuctionStateStorage and
+SabotageWindowStorage retain their 126-byte and 22-byte allocations and the
+independent scheduling, selection, window and cleanup views over those bytes.
+AuctionDecisions exposes the existing actor-indexed LongInt bid limits, the
+Word selector bits and the signed sabotage-selection byte. Construction and
+event previews use these fields in place of numeric interior projections.
+The independent auction window view and all surrounding fields retain their
+original allocation, width and order.
+
 ## Shared caption pointers
 
 SharedTextPointerStorage is the existing twenty-byte allocation. Its packed
@@ -113,7 +125,9 @@ view holds five far pointers: the common caption table, editable currency text,
 and the sabotage heading, cancel caption and apply caption. Common-text startup
 allocates the first two; sabotage startup allocates the final three. The loaders
 and corresponding release routines retain their original capacities and order.
-Local views with typed string pointers still refer to these same slots.
+Local views with typed string pointers still refer to these same slots. Currency
+text in the build menu, upper menu, monitor messages and rendered values is named
+for its use in monetary labels and suffixes.
 
 ## Bitmap banks
 

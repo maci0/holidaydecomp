@@ -179,7 +179,7 @@ end;
 { ADDRESS: MAIN 0x00050221 }
 procedure DrawAuctionAnimationFrame;
 var Tables:TAuctionSabotageTablesView absolute SCHIRM.Data1600;
-Auction: TAuctionStateView absolute MAP.Pad653E;
+Auction: TAuctionStateView absolute MAP.AuctionStateStorage;
 begin
 Auction.AnimationBitmapDC := Auction.AuctionAnimationBitmap.Canvas.Handle;
 Auction.AuctionImageDC := TAuktionsform(Auction.Form).AuktionsImage.Canvas.Handle;
@@ -226,7 +226,7 @@ end;
 
 { ADDRESS: MAIN 0x00050476 }
 procedure CloseAuctionWindow;
-var Auction: TAuctionStateView absolute MAP.Pad653E;
+var Auction: TAuctionStateView absolute MAP.AuctionStateStorage;
 begin
 TAuktionsform(Auction.Form).Timer1.Tag := 1;
 TAuktionsform(Auction.Form).Timer3.Enabled := False;
@@ -255,7 +255,7 @@ end;
 procedure DrawAuctionBidPanel(Bidder: Integer);
 var Tables:TAuctionSabotageTablesView absolute SCHIRM.Data1600;
 Names:TAuctionBidderNames absolute DATEN.TileOwnerNamesFirstBytes;
-Auction: TAuctionStateView absolute MAP.Pad653E;
+Auction: TAuctionStateView absolute MAP.AuctionStateStorage;
 R: TAuctionSabotageCaptionView absolute MAP.SharedTextPointerStorage;
 begin
 if TAuktionsform(Auction.Form).Timer1.Enabled then Exit;
@@ -290,7 +290,7 @@ end;
 
 { ADDRESS: MAIN 0x000508ac }
 procedure ScheduleAuction(Selector,Amount:LongInt);
-var Auction:TAuctionSchedulingView absolute MAP.Pad653E;
+var Auction:TAuctionSchedulingView absolute MAP.AuctionStateStorage;
  Unused:Word;
 begin
  Auction.Amounts[0]:=Amount;
@@ -302,7 +302,7 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x000508e7 }
 procedure SettleWinningAuctionBid;
-var Auction: TAuctionStateView absolute MAP.Pad653E;
+var Auction: TAuctionStateView absolute MAP.AuctionStateStorage;
 DateValue: LongInt;
 Long5530:LongInt absolute MAP.ViewportOriginX;
 SettlementEvent: PAuctionSettlementEventView absolute MAP.TimedEventTableStorage;
@@ -396,7 +396,7 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00050c82 }
 procedure ResolveAuctionWithComputerBid;
-var Auction: TAuctionStateView absolute MAP.Pad653E;
+var Auction: TAuctionStateView absolute MAP.AuctionStateStorage;
 SettlementEvent: PAuctionSettlementEventView absolute MAP.TimedEventTableStorage;
 N: Integer;
 Offer,Bidder: LongInt;
@@ -424,7 +424,7 @@ end;
 { ADDRESS: MAIN 0x00050dde }
 procedure BeginAuction(Selector, Amount: LongInt);
 var Tables:TAuctionSabotageTablesView absolute SCHIRM.Data1600;
-Auction: TAuctionStateView absolute MAP.Pad653E;
+Auction: TAuctionStateView absolute MAP.AuctionStateStorage;
 R: TAuctionSabotageCaptionView absolute MAP.SharedTextPointerStorage;
 SettlementEvent: PAuctionSettlementEventView absolute MAP.TimedEventTableStorage;
 BuildingNames: PAuctionItemBitmapNames absolute MAP.NewsMediaNamesPtr;
@@ -536,7 +536,7 @@ end;
 { ADDRESS: MAIN 0x000515ef }
 procedure RaiseAuctionBid(Bidder: Integer);
 var ActorMap:TAuctionBidderSeatMap absolute DATEN.EndingFinanceColorState;
-Auction: TAuctionStateView absolute MAP.Pad653E;
+Auction: TAuctionStateView absolute MAP.AuctionStateStorage;
 Stamp: LongInt;
 Y: Integer;
 begin
@@ -588,7 +588,7 @@ end;
 
 { ADDRESS: MAIN 0x0005190d }
 procedure TAuktionsform.Timer1Timer(Sender: TObject);
-var Auction:TAuctionSchedulingView absolute MAP.Pad653E;
+var Auction:TAuctionSchedulingView absolute MAP.AuctionStateStorage;
 begin
  TAuktionsform(Auction.Form).Timer1.Enabled:=False;
  if Timer1.Tag=0 then CloseAuctionWindow;
@@ -597,7 +597,7 @@ end;
 
 { ADDRESS: MAIN 0x00051940 }
 procedure TAuktionsform.Timer2Timer(Sender: TObject);
-var Auction:TAuctionSchedulingView absolute MAP.Pad653E;
+var Auction:TAuctionSchedulingView absolute MAP.AuctionStateStorage;
 begin
  if MAP.NewsSpeechOpen=0 then begin
   TAuktionsform(Auction.Form).Timer2.Enabled:=False;
@@ -609,7 +609,7 @@ end;
 procedure TAuktionsform.Timer3Timer(Sender: TObject);
 var Tables:TAuctionSabotageTablesView absolute SCHIRM.Data1600;
 Names:TAuctionBidderNames absolute DATEN.TileOwnerNamesFirstBytes;
-A:TAuctionStateView absolute MAP.Pad653E;
+A:TAuctionStateView absolute MAP.AuctionStateStorage;
   N, Unused: LongInt;
 begin
   if A.Active then begin
@@ -676,7 +676,7 @@ end;
 
 { ADDRESS: MAIN 0x00051b77 }
 procedure TAuktionsform.leisteMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-var A: TAuctionStateView absolute MAP.Pad653E;
+var A: TAuctionStateView absolute MAP.AuctionStateStorage;
 DragOrigin:TPoint absolute MAP.WindowDragOffset;
 begin
 if PointInAuctionRegion(X,Y,6) then begin
@@ -699,7 +699,7 @@ end;
 
 { ADDRESS: MAIN 0x00051c4d }
 procedure TAuktionsform.leisteMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
-var A: TAuctionStateView absolute MAP.Pad653E;
+var A: TAuctionStateView absolute MAP.AuctionStateStorage;
 CursorPoint: TPoint absolute MAP.WindowDragCursor;
 DragOrigin: TPoint absolute MAP.WindowDragOffset;
 begin
@@ -717,7 +717,7 @@ end;
 { ADDRESS: MAIN 0x00051ce0 }
 procedure TAuktionsform.leisteMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var Tables:TAuctionSabotageTablesView absolute SCHIRM.Data1600;
-A: TAuctionStateView absolute MAP.Pad653E;
+A: TAuctionStateView absolute MAP.AuctionStateStorage;
 begin
 if (A.PressedRegion = 5) and (A.DoubleClickFlag = 0) then TAuktionsform(A.Form).ClientHeight := 316;
 if PointInAuctionRegion(X,Y,6) and (A.PressedRegion = 6) and (Timer1.Tag = 0) then CloseAuctionWindow;
@@ -737,7 +737,7 @@ end;
 { ADDRESS: MAIN 0x00051e23 }
 procedure TAuktionsform.knopfimageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var Tables:TAuctionSabotageTablesView absolute SCHIRM.Data1600;
-A: TAuctionStateView absolute MAP.Pad653E;
+A: TAuctionStateView absolute MAP.AuctionStateStorage;
 R: TAuctionSabotageCaptionView absolute MAP.SharedTextPointerStorage;
 begin
 if TAuktionsform(A.Form).Timer1.Enabled then Exit;
@@ -791,7 +791,7 @@ end;
 { ADDRESS: MAIN 0x00052208 }
 procedure TAuktionsform.knopfimageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var Tables:TAuctionSabotageTablesView absolute SCHIRM.Data1600;
-A: TAuctionStateView absolute MAP.Pad653E;
+A: TAuctionStateView absolute MAP.AuctionStateStorage;
 R: TAuctionSabotageCaptionView absolute MAP.SharedTextPointerStorage;
 begin
 if (DATEN.GameFeatureFlags[3] <> 0) and not A.Active then begin
@@ -820,7 +820,7 @@ end;
 {$I-}
 { ADDRESS: MAIN 0x00052449 }
 procedure LoadAuctionTextResources;
-var Auction: TAuctionStateView absolute MAP.Pad653E;
+var Auction: TAuctionStateView absolute MAP.AuctionStateStorage;
 I: ShortInt;
 Temp: string;
 F: Text;
@@ -842,7 +842,7 @@ end;
 
 { ADDRESS: MAIN 0x000524f1 }
 procedure FreeAuctionTextResources;
-var Auction:TAuctionSchedulingView absolute MAP.Pad653E;
+var Auction:TAuctionSchedulingView absolute MAP.AuctionStateStorage;
 begin
  FreeMem(Auction.Texts, $174);
 end;
@@ -850,7 +850,7 @@ end;
 {$I-}
 { ADDRESS: MAIN 0x00052506 }
 procedure ReadAuctionState(var F: file);
-var A: TAuctionStateView absolute MAP.Pad653E;
+var A: TAuctionStateView absolute MAP.AuctionStateStorage;
 begin
 BlockRead(F, A.Bidder, 2);
 BlockRead(F, A.Amounts[0], 4);
@@ -869,7 +869,7 @@ end;
 {$I-}
 { ADDRESS: MAIN 0x000525f4 }
 procedure WriteAuctionState(var F: file);
-var A: TAuctionStateView absolute MAP.Pad653E;
+var A: TAuctionStateView absolute MAP.AuctionStateStorage;
 begin
 BlockWrite(F, A.Bidder, 2);
 BlockWrite(F, A.Amounts[0], 4);
@@ -888,7 +888,7 @@ end;
 { ADDRESS: MAIN 0x000526e4 }
 procedure TAuktionsform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 var Tables:TAuctionSabotageTablesView absolute SCHIRM.Data1600;
-A: TAuctionStateView absolute MAP.Pad653E;
+A: TAuctionStateView absolute MAP.AuctionStateStorage;
 R: TAuctionSabotageCaptionView absolute MAP.SharedTextPointerStorage;
 begin
 if (Shift = []) or (Shift = [ssShift]) then begin

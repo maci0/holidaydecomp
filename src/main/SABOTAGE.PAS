@@ -98,7 +98,7 @@ end;
 { ADDRESS: MAIN 0x00052c62 }
 procedure TSabowin.Malbuttonpressed(ControlIndex: ShortInt);
 var Tables:TAuctionSabotageTablesView absolute SCHIRM.Data1600;
-WindowState: TSabotageWindowView absolute MAP.Pad65C0;
+WindowState: TSabotageWindowView absolute MAP.SabotageWindowStorage;
 Captions: TAuctionSabotageCaptionView absolute MAP.SharedTextPointerStorage;
 SourceDC,DestinationDC: Word;
 begin
@@ -123,8 +123,8 @@ procedure TSabowin.SaboimageMouseDown(Sender: TObject; Button: TMouseButton; Shi
 const
   SabotageListRowHeight = 14;
 var Tables:TAuctionSabotageTablesView absolute SCHIRM.Data1600;
-WindowState: TSabotageWindowView absolute MAP.Pad65C0;
-SelectionState:TAuctionStateView absolute MAP.Pad653E;
+WindowState: TSabotageWindowView absolute MAP.SabotageWindowStorage;
+SelectionState:TAuctionStateView absolute MAP.AuctionStateStorage;
 DragOrigin:TPoint absolute MAP.WindowDragOffset;
 begin
 WindowState.PressedControlIndex := SabotageNoPressedControl;
@@ -182,7 +182,7 @@ end;
 
 { ADDRESS: MAIN 0x00052ecc }
 procedure TSabowin.SaboimageMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
-var WindowState: TSabotageWindowView absolute MAP.Pad65C0;
+var WindowState: TSabotageWindowView absolute MAP.SabotageWindowStorage;
 CursorPoint: TPoint absolute MAP.WindowDragCursor;
 DragOrigin: TPoint absolute MAP.WindowDragOffset;
 begin
@@ -200,7 +200,7 @@ end;
 { ADDRESS: MAIN 0x00052f4e }
 procedure TSabowin.SaboimageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var Tables:TAuctionSabotageTablesView absolute SCHIRM.Data1600;
-WindowState: TSabotageWindowView absolute MAP.Pad65C0;
+WindowState: TSabotageWindowView absolute MAP.SabotageWindowStorage;
 begin
 if Button <> mbLeft then Exit;
 if WindowState.PressedControlIndex = SabotageCloseRegion then begin
@@ -271,8 +271,8 @@ procedure TSabowin.Textefestlegen;
 const
   SabotageListRowHeight = 14;
 var Tables:TAuctionSabotageTablesView absolute SCHIRM.Data1600;
-WindowState: TSabotageWindowView absolute MAP.Pad65C0;
-SelectionState:TAuctionStateView absolute MAP.Pad653E;
+WindowState: TSabotageWindowView absolute MAP.SabotageWindowStorage;
+SelectionState:TAuctionStateView absolute MAP.AuctionStateStorage;
 Captions: TAuctionSabotageCaptionView absolute MAP.SharedTextPointerStorage;
 Items:PSabotageListEntries absolute MAP.SabotageActionsPtr;
 ItemIndex:ShortInt;
@@ -339,7 +339,7 @@ end;
 { ADDRESS: MAIN 0x000533d0 }
 procedure TSabowin.ErneuerFenster(ControlIndex: ShortInt);
 var Tables:TAuctionSabotageTablesView absolute SCHIRM.Data1600;
-WindowState: TSabotageWindowView absolute MAP.Pad65C0;
+WindowState: TSabotageWindowView absolute MAP.SabotageWindowStorage;
 SourceDC,DestinationDC: Word;
 begin
 SourceDC := WindowState.BackgroundBitmap.Canvas.Handle;
@@ -355,7 +355,7 @@ end;
 { ADDRESS: MAIN 0x000534a2 }
 procedure TSabowin.FormShow;
 var Tables:TAuctionSabotageTablesView absolute SCHIRM.Data1600;
-C: TSabotageWindowView absolute MAP.Pad65C0;
+C: TSabotageWindowView absolute MAP.SabotageWindowStorage;
 Src,Dest:Word;
 begin
 TSabowin(C.Form).Saboimage.ClientWidth := Tables.SabotageControlBounds[0].Right;
@@ -385,7 +385,7 @@ end;
 
 { ADDRESS: MAIN 0x000535ee }
 procedure TSabowin.FormHide;
-var SabotageWindowState: TSabotageCleanupView absolute MAP.Pad65C0;
+var SabotageWindowState: TSabotageCleanupView absolute MAP.SabotageWindowStorage;
 begin
 
 {$IFDEF ENGLISH}
@@ -401,8 +401,8 @@ end;
 {$I-}
 { ADDRESS: MAIN 0x0005361f }
 procedure LoadSabotageData;
-var C: TSabotageWindowView absolute MAP.Pad65C0;
-A:TAuctionStateView absolute MAP.Pad653E;
+var C: TSabotageWindowView absolute MAP.SabotageWindowStorage;
+A:TAuctionStateView absolute MAP.AuctionStateStorage;
 R: TAuctionSabotageCaptionView absolute MAP.SharedTextPointerStorage;
 Items:PSabotageListEntries absolute MAP.SabotageActionsPtr;
 J:Integer;
@@ -444,7 +444,7 @@ end;
 
 { ADDRESS: MAIN 0x000538f8 }
 procedure FreeSabotageData;
-var SabotageWindowState:TSabotageCleanupView absolute MAP.Pad65C0;
+var SabotageWindowState:TSabotageCleanupView absolute MAP.SabotageWindowStorage;
  SabotageCaptionPointers:TSabotageCaptionCleanupView absolute MAP.SharedTextPointerStorage;
 begin
  FreeMem(SabotageCaptionPointers.SabotageHeadingText,$100);
@@ -457,8 +457,8 @@ end;
 { ADDRESS: MAIN 0x0005394c }
 procedure TSabowin.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 var Tables:TAuctionSabotageTablesView absolute SCHIRM.Data1600;
-C: TSabotageWindowView absolute MAP.Pad65C0;
-A:TAuctionStateView absolute MAP.Pad653E;
+C: TSabotageWindowView absolute MAP.SabotageWindowStorage;
+A:TAuctionStateView absolute MAP.AuctionStateStorage;
 begin
 if (Shift = []) or (Shift = [ssShift]) then begin
  case Key of
@@ -694,7 +694,7 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00053d93 }
 procedure RequestSelectedSabotageAtCursor;
-var A: TAuctionStateView absolute MAP.Pad653E;
+var A: TAuctionStateView absolute MAP.AuctionStateStorage;
 begin
 BAUMENU.UpdateHoveredMapTile;
 SOUND.RequestSabotageAtTile(1,A.SelectedSabotageItem,MAP.HoveredTileY,MAP.HoveredTileX);

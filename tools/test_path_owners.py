@@ -35,6 +35,28 @@ var Captured:array[0..19]of Word; StartCaptured:array[0..24]of Word; PathText:st
  BitmapCaptured:array[0..19]of Word;
  CompleteBitmapCaptured:array[0..71]of Word;
  TextCaptured:array[0..13]of Word;
+ AuctionCaptured:array[0..17]of Word;
+procedure CaptureAuctionSlots;
+begin
+ AuctionCaptured[0]:=Ofs(MAP.ModeButtonStates);
+ AuctionCaptured[1]:=SizeOf(MAP.ModeButtonStates);
+ AuctionCaptured[2]:=Ofs(MAP.AuctionStateStorage);
+ AuctionCaptured[3]:=SizeOf(MAP.AuctionStateStorage);
+ AuctionCaptured[4]:=Ofs(MAP.AuctionDecisions);
+ AuctionCaptured[5]:=SizeOf(MAP.AuctionDecisions);
+ AuctionCaptured[6]:=Ofs(MAP.AuctionDecisions.BidLimits[1]);
+ AuctionCaptured[7]:=SizeOf(MAP.AuctionDecisions.BidLimits[1]);
+ AuctionCaptured[8]:=Ofs(MAP.AuctionDecisions.BidLimits[8]);
+ AuctionCaptured[9]:=SizeOf(MAP.AuctionDecisions.BidLimits[8]);
+ AuctionCaptured[10]:=Ofs(MAP.AuctionDecisions.SelectorBits);
+ AuctionCaptured[11]:=SizeOf(MAP.AuctionDecisions.SelectorBits);
+ AuctionCaptured[12]:=Ofs(MAP.AuctionDecisions.SelectedSabotageItem);
+ AuctionCaptured[13]:=SizeOf(MAP.AuctionDecisions.SelectedSabotageItem);
+ AuctionCaptured[14]:=Ofs(MAP.SabotageWindowStorage);
+ AuctionCaptured[15]:=SizeOf(MAP.SabotageWindowStorage);
+ AuctionCaptured[16]:=Ofs(MAP.GameCalendar);
+ AuctionCaptured[17]:=SizeOf(MAP.GameCalendar);
+end;
 procedure CaptureBitmapSlots;
 begin
  BitmapCaptured[0]:=Ofs(MAP.SharedBitmapStorage);
@@ -253,7 +275,7 @@ begin
  MAP.SpeechDirectoryPaths[2]:=PathText;
 end;
 begin
- CaptureBitmapSlots; CaptureCompleteBitmapSlots; CaptureBindings;
+ CaptureAuctionSlots; CaptureBitmapSlots; CaptureCompleteBitmapSlots; CaptureBindings;
  CaptureProjectedViews; CaptureSharedTextSlots; CaptureStartBindings; WritePaths; WriteStartCaptions;
 end.
 """)
@@ -410,6 +432,25 @@ class PathOwnerTest(unittest.TestCase):
                 owner = values[0]
                 self.assertEqual(values[::2], [owner, owner, *[owner + offset for offset in (0, 4, 8, 12, 16)]])
                 self.assertEqual(values[1::2], [20, 20, 4, 4, 4, 4, 4])
+
+    def test_auction_decisions_keep_native_offsets_and_signed_selection(self):
+        from capstone.x86 import X86_OP_IMM
+        import decompile
+
+        for target in ("main", "english"):
+            with self.subTest(target=target):
+                image, symbols = _fixture(target)
+                (segment, entry), = symbols["CaptureAuctionSlots"]
+                (next_segment, end), = symbols["CaptureBitmapSlots"]
+                self.assertEqual(segment, next_segment)
+                instructions = decompile.engine().disasm(image.segments[segment - 1].data[entry:end], entry)
+                values = [i.operands[-1].imm for i in instructions
+                          if i.mnemonic == "mov" and len(i.operands) == 2 and i.operands[-1].type == X86_OP_IMM]
+                self.assertEqual(len(values), 18)
+                mode, auction, sabotage = values[0], values[2], values[14]
+                self.assertEqual(values[::2], [mode, auction, auction, auction + 16, auction + 44,
+                                               auction + 48, auction + 124, sabotage, sabotage + 22])
+                self.assertEqual(values[1::2], [24, 126, 126, 4, 4, 2, 1, 22, 4])
 
     def test_start_caption_owners_keep_native_extents_and_byte_mode(self):
         import decompile
