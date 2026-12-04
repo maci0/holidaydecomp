@@ -18,7 +18,7 @@ ROOT = next(path for path in Path(__file__).resolve().parents
             if (path / "rebrew-project.toml").is_file())
 REFERENCE = ROOT / "original/holiday_en.exe"
 DATA_VIEWS = {
-    0x006E: "DATEN.Pair006E", 0x1458: "DATEN.Data1400[$58]",
+    0x006E: "DATEN.ScenarioStateFlags", 0x1458: "DATEN.Data1400[$58]",
     0x4E10: "MAP.G4C7E", 0x4E1C: "MAP.G4C8A", 0x4E20: "MAP.G4C8E",
     0x4E28: "MAP.G4C96", 0x5730: "MAP.TerrainSlopeKindMap",
     0x5738: "MAP.TileOwnerIdMap", 0x574C: "MAP.TileRegionIdHalfMap",

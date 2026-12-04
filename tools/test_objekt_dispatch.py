@@ -75,7 +75,7 @@ class ObjektDispatchTest(unittest.TestCase):
         constants.append("Data3200:array[0..511]of Byte=(\n" + ",\n".join(
             ",".join(str(b) for b in pool[start:start + 16]) for start in range(0, 512, 16)) + ");")
         (work / "DATAVAL.PAS").write_text("unit DataVal;interface\nconst\n" + "\n".join(constants)
-                                          + "\nvar Pred7c:ShortInt absolute PredPair;\n" + "\n".join(aliases)
+                                          + "\nvar MapFacing:ShortInt absolute PredPair;\n" + "\n".join(aliases)
                                           + "\nimplementation\nend.\n")
         sound = (ROOT / "src/main/SOUND.PAS").read_text()
         declaration = next(line for line in sound.splitlines() if line.startswith("procedure PlaySoundEffect("))

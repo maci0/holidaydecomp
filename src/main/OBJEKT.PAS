@@ -316,7 +316,7 @@ end;
 { ADDRESS: MAIN 0x00130745 }
 procedure UpdateActorNegativeYOffsets(ActorIndex: Word);
 begin
-  case Pred7c of
+  case MapFacing of
     0:
       case PSlotArrF17(Slots)^[ActorIndex].W20 of
         3:
@@ -415,7 +415,7 @@ end;
 { ADDRESS: MAIN 0x00130a14 }
 procedure UpdateActorNegativeXOffsets(ActorIndex: Word);
 begin
-  case Pred7c of
+  case MapFacing of
     3:
       case PSlotArrF17(Slots)^[ActorIndex].W20 of
         3:
@@ -514,7 +514,7 @@ end;
 { ADDRESS: MAIN 0x00130ce3 }
 procedure UpdateActorTwoStepNegativeYOffsets;
 begin
-  case Pred7c of
+  case MapFacing of
     3:
       case PSlotArrF17(Slots)^[ActorIndex].W20 of
         0:
@@ -573,7 +573,7 @@ end;
 { ADDRESS: MAIN 0x00130e6d }
 procedure UpdateActorTwoStepNegativeXOffsets;
 begin
-  case Pred7c of
+  case MapFacing of
     3:
       case PSlotArrF17(Slots)^[ActorIndex].W20 of
         1:
@@ -725,8 +725,8 @@ begin
         PSlots19(Slots)^[ActorIndex].W5 := Lookup.Values[PSlots19(Slots)^[ActorIndex].W18 mod 28 + 22] + 24;
         if PSlots19(Slots)^[ActorIndex].W18 mod 28 = 0 then
         begin
-          Frame.Y := PSlots19(Slots)^[ActorIndex].W0 + Rotations.Steps[DATEN.Pred7c, 0];
-          Frame.X := PSlots19(Slots)^[ActorIndex].W1 + Rotations.Steps[DATEN.Pred7c, 1];
+          Frame.Y := PSlots19(Slots)^[ActorIndex].W0 + Rotations.Steps[DATEN.MapFacing, 0];
+          Frame.X := PSlots19(Slots)^[ActorIndex].W1 + Rotations.Steps[DATEN.MapFacing, 1];
           if (Frame.Y > 0) and (Frame.Y < 250) and (Frame.X > 0) and (Frame.X < 250) then
           begin
             if (ReadBoundedTerrainBaseKind(Frame.Y, Frame.X) = 2) and (ReadBoundedTerrainSlopeKind(Frame.Y, Frame.X) = 16) and
@@ -1199,7 +1199,7 @@ SOUND.PlaySoundEffect
         if PSlots19(Slots)^[ActorIndex].W1E = 0 then RemoveActorSlot(ActorIndex);
         PSlots19(Slots)^[ActorIndex].W18 := 1;
       end;
-      PSlots19(Slots)^[ActorIndex].W5 := Sprites.Values[DATEN.Pred7c, 53] + PSlots19(Slots)^[ActorIndex].W18;
+      PSlots19(Slots)^[ActorIndex].W5 := Sprites.Values[DATEN.MapFacing, 53] + PSlots19(Slots)^[ActorIndex].W18;
     end;
     54:
     begin
@@ -1217,7 +1217,7 @@ SOUND.PlaySoundEffect
         if PSlots19(Slots)^[ActorIndex].W1E = 0 then RemoveActorSlot(ActorIndex);
         PSlots19(Slots)^[ActorIndex].W18 := 1;
       end;
-      PSlots19(Slots)^[ActorIndex].W5 := Sprites.Values[DATEN.Pred7c, 54] + PSlots19(Slots)^[ActorIndex].W18;
+      PSlots19(Slots)^[ActorIndex].W5 := Sprites.Values[DATEN.MapFacing, 54] + PSlots19(Slots)^[ActorIndex].W18;
     end;
     55:
     begin
@@ -1235,7 +1235,7 @@ SOUND.PlaySoundEffect
         if PSlots19(Slots)^[ActorIndex].W1E = 0 then RemoveActorSlot(ActorIndex);
         PSlots19(Slots)^[ActorIndex].W18 := 1;
       end;
-      PSlots19(Slots)^[ActorIndex].W5 := Sprites.Values[DATEN.Pred7c, 55] + PSlots19(Slots)^[ActorIndex].W18;
+      PSlots19(Slots)^[ActorIndex].W5 := Sprites.Values[DATEN.MapFacing, 55] + PSlots19(Slots)^[ActorIndex].W18;
     end;
     56:
     begin
@@ -1253,7 +1253,7 @@ SOUND.PlaySoundEffect
         if PSlots19(Slots)^[ActorIndex].W1E = 0 then RemoveActorSlot(ActorIndex);
         PSlots19(Slots)^[ActorIndex].W18 := 1;
       end;
-      PSlots19(Slots)^[ActorIndex].W5 := Sprites.Values[DATEN.Pred7c, 56] + PSlots19(Slots)^[ActorIndex].W18;
+      PSlots19(Slots)^[ActorIndex].W5 := Sprites.Values[DATEN.MapFacing, 56] + PSlots19(Slots)^[ActorIndex].W18;
     end;
     57:
     begin
@@ -1265,7 +1265,7 @@ SOUND.PlaySoundEffect
         if PSlots19(Slots)^[ActorIndex].W1E = 0 then RemoveActorSlot(ActorIndex);
         PSlots19(Slots)^[ActorIndex].W18 := 1;
       end;
-      PSlots19(Slots)^[ActorIndex].W5 := Sprites.Values[DATEN.Pred7c, 57] + PSlots19(Slots)^[ActorIndex].W18;
+      PSlots19(Slots)^[ActorIndex].W5 := Sprites.Values[DATEN.MapFacing, 57] + PSlots19(Slots)^[ActorIndex].W18;
     end;
     58:
     begin
@@ -1277,7 +1277,7 @@ SOUND.PlaySoundEffect
         if PSlots19(Slots)^[ActorIndex].W1E = 0 then RemoveActorSlot(ActorIndex);
         PSlots19(Slots)^[ActorIndex].W18 := 1;
       end;
-      PSlots19(Slots)^[ActorIndex].W5 := Sprites.Values[DATEN.Pred7c, 58] + PSlots19(Slots)^[ActorIndex].W18;
+      PSlots19(Slots)^[ActorIndex].W5 := Sprites.Values[DATEN.MapFacing, 58] + PSlots19(Slots)^[ActorIndex].W18;
     end;
     59:
     begin

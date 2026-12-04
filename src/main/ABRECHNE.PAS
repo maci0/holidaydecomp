@@ -328,7 +328,7 @@ var
   B: Boolean;
   State: PState1 absolute ActorStatusPtr;
 begin
-  case ShortInt(DATEN.Pair006E[0]) of
+  case ShortInt(DATEN.ScenarioStateFlags[0]) of
     0: B := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2056;
     1: B := ComputeActorNetWorth(1) >= 50000000;
     2: B := SumRecentFinanceHistory(1, PRecord1(@FinanceMenuFormPtr^)^) >= 120000;
@@ -373,7 +373,7 @@ var
   B: Boolean;
   State: PState1 absolute ActorStatusPtr;
 begin
-  case ShortInt(DATEN.Pair006E[0]) of
+  case ShortInt(DATEN.ScenarioStateFlags[0]) of
     0: begin
          B := IsActorBankrupt(1);
          if B then State^.Done := 1;
@@ -419,7 +419,7 @@ begin
     if HasPlayerWonScenario then
     begin
       DATEN.Pair0070[1]:=1;
-      if (DATEN.Pair006E[1]=0) and (DATEN.Pair0070[0]=0) then
+      if (DATEN.ScenarioStateFlags[1]=0) and (DATEN.Pair0070[0]=0) then
       begin
         PLong1(@DATEN.Pair0068[0])^:=DATEN.ComputePlayerRatingScore(1);
         HIGHSCOR.RecordCurrentHighScore(PTitle1(@DATEN.Data0A00[2])^,DateToStr(Date),
@@ -1551,7 +1551,7 @@ begin
           begin
             UEMAP2.RefreshOverviewMode4Area(NX,NY,PDescs1(Sel10Board)^[N00].Width+NX-1,
               PDescs1(Sel10Board)^[N00].Height+NY-1,@PViewport1(OverviewMapFormPtr)^);
-            if DATEN.Pair0058[1]<>0 then
+            if DATEN.MapOverlayFlags[1]<>0 then
               DARSTELL.RedrawMapBetweenPoints(NX,NY,PDescs1(Sel10Board)^[N00].Width+NX-1,
                 PDescs1(Sel10Board)^[N00].Height+NY-1);
           end;
@@ -1903,7 +1903,7 @@ begin
           begin
             UEMAP2.RefreshOverviewMode4Area(NX,NY,PDescs1(Sel10Board)^[N00].Width+NX-1,
               PDescs1(Sel10Board)^[N00].Height+NY-1,@PViewport1(OverviewMapFormPtr)^);
-            if DATEN.Pair0058[1]<>0 then
+            if DATEN.MapOverlayFlags[1]<>0 then
               DARSTELL.RedrawMapBetweenPoints(NX,NY,PDescs1(Sel10Board)^[N00].Width+NX-1,
                 PDescs1(Sel10Board)^[N00].Height+NY-1);
           end;
@@ -2030,7 +2030,7 @@ DATEN.ArmTimedEvent
             ViewportOriginX);
           PPlayerStats1(ActorStatusPtr)^.Issued[G.I]:=1;
         end;
-      if (DATEN.Pair006E[1]=0) and (DATEN.Pair0070[0]=0) then
+      if (DATEN.ScenarioStateFlags[1]=0) and (DATEN.Pair0070[0]=0) then
       begin
         G.Temp:=ComputeActorNetWorth(1);
         if G.Temp>100000 then
@@ -2101,7 +2101,7 @@ DATEN.ArmTimedEvent
       GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
     end;
   else
-    if DATEN.Pair0056[1]<>0 then BAUEN.StepNextActorTask;
+    if DATEN.ActorUpdateFlags[1]<>0 then BAUEN.StepNextActorTask;
   end;
 end;
 
@@ -2134,7 +2134,7 @@ type
 var
   Reserved:Word;
   Periods:TPeriods1 absolute DATEN.PadData1200_00CA;
-  OPTIONEN:Word absolute DATEN.Data0000_008C;
+  OPTIONEN:Word absolute DATEN.EconomyDifficultyBytes;
   Balance:TBalance1 absolute Pad64C2;
   CursorA:PExpiry1 absolute G4C8A;
   CursorB:PExpiry1 absolute G4C8E;
@@ -2144,7 +2144,7 @@ begin
   with PAccount1(FinanceMenuFormPtr)^ do
   begin
     GELDMENU.RollFinanceAccountValues(GELDMENU.PFinanceWindowStateView(@Data));
-    if DATEN.Pair0060[4]<>0 then GELDMENU.OpenFinanceView(1,Data);
+    if DATEN.GameFeatureFlags[4]<>0 then GELDMENU.OpenFinanceView(1,Data);
   end;
   CursorA:=RootA;
   while CursorA<>nil do

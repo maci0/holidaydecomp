@@ -18,27 +18,28 @@ type
   end;
   TCellArr17 = array[0..0] of TCell17;
   PCell17 = ^TCellArr17;
-  THold17 = packed record
+  TMapImageReceiver = packed record
     Pad: array[0..0] of Byte;
   end;
-  PHold17 = ^THold17;
-  TRec6532 = packed record
+  PMapImageReceiver = ^TMapImageReceiver;
+  TAnimationMapWindowView = packed record
     Pad: array[0..$183] of Byte;
-    P184: PHold17;
+    MapImage: PMapImageReceiver;
   end;
-  PRec6532 = ^TRec6532;
-  TSlotW17 = packed record
-    W0, W1: SmallInt;
-    W2, W3, W4, W5: Word;
+  PAnimationMapWindowView = ^TAnimationMapWindowView;
+  TSignedActorSlotView = packed record
+    TileX, TileY: SmallInt;
+    OffsetX, OffsetY, W4, SpriteIndex: Word;
     Pad: array[0..7] of Byte;
-    B14, B15, B16, B17: Byte;
+    B14, B15, Visible, Kind: Byte;
     W18: Word;
-    L1A: LongInt;
+    KindSpecificValue: LongInt;
     W1E, W20, W22, W24, W26: Word;
   end;
-  TSlotWArr17 = array[0..0] of TSlotW17;
-  PSlotWArr17 = ^TSlotWArr17;  { Non-owning typed view of logical UBERMENU.Data3C00, bytes 0..66. }
+  TSignedActorSlots = array[0..0] of TSignedActorSlotView;
+  PSignedActorSlots = ^TSignedActorSlots;  { Non-owning typed view of logical UBERMENU.Data3C00, bytes 0..66. }
   TDirectionDelta17 = packed record X, Y: Integer; end;
+  { Non-owning typed view of logical UBERMENU.Data3C00, bytes 0..66. }
   TControlData17 = packed record
     Prefix: array[0..$2D] of Byte;
     Deltas: array[0..4] of TDirectionDelta17;
@@ -161,7 +162,7 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00110025 }
 procedure AssignActorSlotFields(ActorIndex: Word; TileX, TileY, PixelOffsetX, PixelOffsetY, P1E, SpriteIndex: Word;
-               P1A, P18, Visible, ActorKind: Byte; P12: Word; L10: LongInt;
+               P1A, P18, Visible, ActorKind: Byte; P12: Word; KindSpecificValue: LongInt;
                PC, PA, P8, P6, P4: Word);
 begin
   PSlotArrF17(Slots)^[ActorIndex].W0 := TileX;
@@ -175,7 +176,7 @@ begin
   PSlotArrF17(Slots)^[ActorIndex].B16 := Visible;
   PSlotArrF17(Slots)^[ActorIndex].B17 := ActorKind;
   PSlotArrF17(Slots)^[ActorIndex].W18 := P12;
-  PSlotArrF17(Slots)^[ActorIndex].L1A := L10;
+  PSlotArrF17(Slots)^[ActorIndex].L1A := KindSpecificValue;
   PSlotArrF17(Slots)^[ActorIndex].W1E := PC;
   PSlotArrF17(Slots)^[ActorIndex].W20 := PA;
   PSlotArrF17(Slots)^[ActorIndex].W22 := P8;
@@ -255,7 +256,7 @@ begin
   begin
     Grew := False;
     for I := $2F to Integer(ActorSlotHighWater) do
-      if (PSlotWArr17(Slots)^[I].B17 = 0) and (I < $578) then
+      if (PSignedActorSlots(Slots)^[I].Kind = 0) and (I < $578) then
       begin
         if DATEN.Data0000_004E[7] <> 0 then
           case Kind of
@@ -263,32 +264,34 @@ begin
             begin
               if not HasActorSpawnConflict(Point.Y, Point.X, Kind, I) then
               begin
-                PSlotWArr17(Slots)^[I].B17 := Byte(Kind);
+                PSignedActorSlots(Slots)^[I].Kind := Byte(Kind);
                 PPositionSlots17(Slots)^[I].Position := Position;
-                PSlotWArr17(Slots)^[I].W5 := ((Kind - 17) shl 3) + $9D;
-                PSlotWArr17(Slots)^[I].W4 := 2;
-                PSlotWArr17(Slots)^[I].W18 := 2;
-                PSlotWArr17(Slots)^[I].L1A := 0;
-                PSlotWArr17(Slots)^[I].W2 :=
-                  PByteFrameGrid17(Table)^[PSlotWArr17(Slots)^[I].W18, Word(PSlotWArr17(Slots)^[I].L1A), 0];
-                PSlotWArr17(Slots)^[I].W3 :=
-                  PByteFrameGrid17(Table)^[PSlotWArr17(Slots)^[I].W18, Word(PSlotWArr17(Slots)^[I].L1A), 1];
+                PSignedActorSlots(Slots)^[I].SpriteIndex := ((Kind - 17) shl 3) + $9D;
+                PSignedActorSlots(Slots)^[I].W4 := 2;
+                PSignedActorSlots(Slots)^[I].W18 := 2;
+                PSignedActorSlots(Slots)^[I].KindSpecificValue := 0;
+                PSignedActorSlots(Slots)^[I].OffsetX :=
+                  PByteFrameGrid17(Table)^[PSignedActorSlots(Slots)^[I].W18,
+                    Word(PSignedActorSlots(Slots)^[I].KindSpecificValue), 0];
+                PSignedActorSlots(Slots)^[I].OffsetY :=
+                  PByteFrameGrid17(Table)^[PSignedActorSlots(Slots)^[I].W18,
+                    Word(PSignedActorSlots(Slots)^[I].KindSpecificValue), 1];
                 case DUMMY.ReadBoundedTerrainBaseKind(Point.X, Point.Y) of
-                  10, 12, 14, 16, 25, 27, 29, 31: PSlotWArr17(Slots)^[I].W18 := 2;
-                  11, 13, 15, 26, 28, 30: PSlotWArr17(Slots)^[I].W18 := 0;
-                  17, 32: PSlotWArr17(Slots)^[I].W18 := 4;
-                  18, 33: PSlotWArr17(Slots)^[I].W18 := 6;
-                  19, 34: PSlotWArr17(Slots)^[I].W18 := 8;
-                  20, 35: PSlotWArr17(Slots)^[I].W18 := 10;
-                  21, 36, 51: PSlotWArr17(Slots)^[I].W18 := 12;
-                  22, 37, 52: PSlotWArr17(Slots)^[I].W18 := 14;
-                  23, 38, 53: PSlotWArr17(Slots)^[I].W18 := 17;
-                  24, 39, 54: PSlotWArr17(Slots)^[I].W18 := 18;
+                  10, 12, 14, 16, 25, 27, 29, 31: PSignedActorSlots(Slots)^[I].W18 := 2;
+                  11, 13, 15, 26, 28, 30: PSignedActorSlots(Slots)^[I].W18 := 0;
+                  17, 32: PSignedActorSlots(Slots)^[I].W18 := 4;
+                  18, 33: PSignedActorSlots(Slots)^[I].W18 := 6;
+                  19, 34: PSignedActorSlots(Slots)^[I].W18 := 8;
+                  20, 35: PSignedActorSlots(Slots)^[I].W18 := 10;
+                  21, 36, 51: PSignedActorSlots(Slots)^[I].W18 := 12;
+                  22, 37, 52: PSignedActorSlots(Slots)^[I].W18 := 14;
+                  23, 38, 53: PSignedActorSlots(Slots)^[I].W18 := 17;
+                  24, 39, 54: PSignedActorSlots(Slots)^[I].W18 := 18;
                 end;
-                PSlotWArr17(Slots)^[I].B14 := 1;
-                PSlotWArr17(Slots)^[I].B15 := 0;
-                PSlotWArr17(Slots)^[I].B16 := 1;
-                PrimaryActorTileStateMap^[Integer(Point.X), Integer(Point.Y)] := Byte(PSlotWArr17(Slots)^[I].W18);
+                PSignedActorSlots(Slots)^[I].B14 := 1;
+                PSignedActorSlots(Slots)^[I].B15 := 0;
+                PSignedActorSlots(Slots)^[I].Visible := 1;
+                PrimaryActorTileStateMap^[Integer(Point.X), Integer(Point.Y)] := Byte(PSignedActorSlots(Slots)^[I].W18);
                 UpdateKind17To22SpriteOffsets(I);
                 PSpawnTracks(Slots)^[I].Position := SavedTrack;
                 MAP.W7040 := $FFFF;
@@ -296,18 +299,19 @@ begin
             end;
             2:
             begin
-              PSlotWArr17(Slots)^[I].W2 := 0;
-              PSlotWArr17(Slots)^[I].W3 := 0;
-              PSlotWArr17(Slots)^[I].B17 := Byte(Kind);
+              PSignedActorSlots(Slots)^[I].OffsetX := 0;
+              PSignedActorSlots(Slots)^[I].OffsetY := 0;
+              PSignedActorSlots(Slots)^[I].Kind := Byte(Kind);
               PPositionSlots17(Slots)^[I].Position := Position;
-              PSlotWArr17(Slots)^[I].B14 := 1;
-              PSlotWArr17(Slots)^[I].B15 := 0;
-              PSlotWArr17(Slots)^[I].B16 := 1;
-              PSlotWArr17(Slots)^[I].W18 := 28 - ((PSlotWArr17(Slots)^[I].W0 + PSlotWArr17(Slots)^[I].W1) mod 28);
-              PSlotWArr17(Slots)^[I].L1A := Integer(PSlotWArr17(Slots)^[I].W18) + 700;
-              PSlotWArr17(Slots)^[I].W5 :=
-                Data3A.Lookup[(Integer(PSlotWArr17(Slots)^[I].W18) + PSlotWArr17(Slots)^[I].W0 +
-                  PSlotWArr17(Slots)^[I].W1) mod 28 + 22] + 24;
+              PSignedActorSlots(Slots)^[I].B14 := 1;
+              PSignedActorSlots(Slots)^[I].B15 := 0;
+              PSignedActorSlots(Slots)^[I].Visible := 1;
+              PSignedActorSlots(Slots)^[I].W18 := 28 - ((PSignedActorSlots(Slots)^[I].TileX +
+                PSignedActorSlots(Slots)^[I].TileY) mod 28);
+              PSignedActorSlots(Slots)^[I].KindSpecificValue := Integer(PSignedActorSlots(Slots)^[I].W18) + 700;
+              PSignedActorSlots(Slots)^[I].SpriteIndex :=
+                Data3A.Lookup[(Integer(PSignedActorSlots(Slots)^[I].W18) + PSignedActorSlots(Slots)^[I].TileX +
+                  PSignedActorSlots(Slots)^[I].TileY) mod 28 + 22] + 24;
               if IsPackedPositionVisible(PPositionSlots17(Slots)^[I].Position) <> 0 then
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
@@ -315,53 +319,55 @@ WAVEFX.PlaySoundEffect
 SOUND.PlaySoundEffect
 {$ENDIF}
 (1);
-              PrimaryActorTileStateMap^[PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1] := Byte(Kind);
+              PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[I].TileX, PSignedActorSlots(Slots)^[I].TileY] :=
+                Byte(Kind);
             end;
             3:
             begin
-              PSlotWArr17(Slots)^[I].W2 := 0;
-              PSlotWArr17(Slots)^[I].W3 := 0;
-              PSlotWArr17(Slots)^[I].B17 := Byte(Kind);
+              PSignedActorSlots(Slots)^[I].OffsetX := 0;
+              PSignedActorSlots(Slots)^[I].OffsetY := 0;
+              PSignedActorSlots(Slots)^[I].Kind := Byte(Kind);
               PPositionSlots17(Slots)^[I].Position := Position;
-              PSlotWArr17(Slots)^[I].B14 := 1;
-              PSlotWArr17(Slots)^[I].B15 := 0;
-              PSlotWArr17(Slots)^[I].B16 := 1;
-              PSlotWArr17(Slots)^[I].W18 := 0;
-              PSlotWArr17(Slots)^[I].L1A := 255;
-              PSlotWArr17(Slots)^[I].W5 :=
-                Data3A.Lookup[(Integer(PSlotWArr17(Slots)^[I].W18) + PSlotWArr17(Slots)^[I].W0 +
-                  PSlotWArr17(Slots)^[I].W1) mod 12 + 10] + 24;
-              PrimaryActorTileStateMap^[PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1] := Byte(Kind);
+              PSignedActorSlots(Slots)^[I].B14 := 1;
+              PSignedActorSlots(Slots)^[I].B15 := 0;
+              PSignedActorSlots(Slots)^[I].Visible := 1;
+              PSignedActorSlots(Slots)^[I].W18 := 0;
+              PSignedActorSlots(Slots)^[I].KindSpecificValue := 255;
+              PSignedActorSlots(Slots)^[I].SpriteIndex :=
+                Data3A.Lookup[(Integer(PSignedActorSlots(Slots)^[I].W18) + PSignedActorSlots(Slots)^[I].TileX +
+                  PSignedActorSlots(Slots)^[I].TileY) mod 12 + 10] + 24;
+              PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[I].TileX, PSignedActorSlots(Slots)^[I].TileY] :=
+                Byte(Kind);
             end;
             4:
             begin
-              PSlotWArr17(Slots)^[I].W2 := 0;
-              PSlotWArr17(Slots)^[I].W3 := 0;
-              PSlotWArr17(Slots)^[I].B17 := Byte(Kind);
+              PSignedActorSlots(Slots)^[I].OffsetX := 0;
+              PSignedActorSlots(Slots)^[I].OffsetY := 0;
+              PSignedActorSlots(Slots)^[I].Kind := Byte(Kind);
               PPositionSlots17(Slots)^[I].Position := Position;
-              PSlotWArr17(Slots)^[I].B14 := 1;
-              PSlotWArr17(Slots)^[I].B15 := 0;
-              PSlotWArr17(Slots)^[I].B16 := 1;
-              PSlotWArr17(Slots)^[I].W18 := 0;
-              PSlotWArr17(Slots)^[I].L1A := 255;
-              PSlotWArr17(Slots)^[I].W5 :=
-                Data3A.Lookup[(Integer(PSlotWArr17(Slots)^[I].W18) + PSlotWArr17(Slots)^[I].W0 +
-                  PSlotWArr17(Slots)^[I].W1) mod 10] + 24;
+              PSignedActorSlots(Slots)^[I].B14 := 1;
+              PSignedActorSlots(Slots)^[I].B15 := 0;
+              PSignedActorSlots(Slots)^[I].Visible := 1;
+              PSignedActorSlots(Slots)^[I].W18 := 0;
+              PSignedActorSlots(Slots)^[I].KindSpecificValue := 255;
+              PSignedActorSlots(Slots)^[I].SpriteIndex :=
+                Data3A.Lookup[(Integer(PSignedActorSlots(Slots)^[I].W18) + PSignedActorSlots(Slots)^[I].TileX +
+                  PSignedActorSlots(Slots)^[I].TileY) mod 10] + 24;
             end;
             26:
             begin
               GFX.NormalizeMapPoint(Position, Origin);
-              PSlotWArr17(Slots)^[I].B17 := Byte(Kind);
-              PSlotWArr17(Slots)^[I].W0 := Maps.Coordinate3[DATEN.Pred7c, 0].X + Integer(Origin.X);
-              PSlotWArr17(Slots)^[I].W1 := Maps.Coordinate3[DATEN.Pred7c, 0].Y + Integer(Origin.Y);
-              PSlotWArr17(Slots)^[I].W2 := 34;
-              PSlotWArr17(Slots)^[I].W3 := $FFF3;
-              PSlotWArr17(Slots)^[I].B14 := 1;
-              PSlotWArr17(Slots)^[I].B15 := 0;
-              PSlotWArr17(Slots)^[I].B16 := 1;
-              PSlotWArr17(Slots)^[I].W18 := 0;
-              PSlotWArr17(Slots)^[I].L1A := 12;
-              PSlotWArr17(Slots)^[I].W5 := 227;
+              PSignedActorSlots(Slots)^[I].Kind := Byte(Kind);
+              PSignedActorSlots(Slots)^[I].TileX := Maps.Coordinate3[DATEN.MapFacing, 0].X + Integer(Origin.X);
+              PSignedActorSlots(Slots)^[I].TileY := Maps.Coordinate3[DATEN.MapFacing, 0].Y + Integer(Origin.Y);
+              PSignedActorSlots(Slots)^[I].OffsetX := 34;
+              PSignedActorSlots(Slots)^[I].OffsetY := $FFF3;
+              PSignedActorSlots(Slots)^[I].B14 := 1;
+              PSignedActorSlots(Slots)^[I].B15 := 0;
+              PSignedActorSlots(Slots)^[I].Visible := 1;
+              PSignedActorSlots(Slots)^[I].W18 := 0;
+              PSignedActorSlots(Slots)^[I].KindSpecificValue := 12;
+              PSignedActorSlots(Slots)^[I].SpriteIndex := 227;
               if IsPackedPositionVisible(PPositionSlots17(Slots)^[I].Position) <> 0 then
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
@@ -373,17 +379,17 @@ SOUND.PlaySoundEffect
             27:
             begin
               GFX.NormalizeMapPoint(Position, Origin);
-              PSlotWArr17(Slots)^[I].B17 := Byte(Kind);
-              PSlotWArr17(Slots)^[I].W0 := Maps.Coordinate3[DATEN.Pred7c, 0].X + Integer(Origin.X);
-              PSlotWArr17(Slots)^[I].W1 := Maps.Coordinate3[DATEN.Pred7c, 0].Y + Integer(Origin.Y);
-              PSlotWArr17(Slots)^[I].W2 := 6;
-              PSlotWArr17(Slots)^[I].W3 := $FFF5;
-              PSlotWArr17(Slots)^[I].B14 := 1;
-              PSlotWArr17(Slots)^[I].B15 := 0;
-              PSlotWArr17(Slots)^[I].B16 := 1;
-              PSlotWArr17(Slots)^[I].W18 := 0;
-              PSlotWArr17(Slots)^[I].L1A := 40;
-              PSlotWArr17(Slots)^[I].W5 := 239;
+              PSignedActorSlots(Slots)^[I].Kind := Byte(Kind);
+              PSignedActorSlots(Slots)^[I].TileX := Maps.Coordinate3[DATEN.MapFacing, 0].X + Integer(Origin.X);
+              PSignedActorSlots(Slots)^[I].TileY := Maps.Coordinate3[DATEN.MapFacing, 0].Y + Integer(Origin.Y);
+              PSignedActorSlots(Slots)^[I].OffsetX := 6;
+              PSignedActorSlots(Slots)^[I].OffsetY := $FFF5;
+              PSignedActorSlots(Slots)^[I].B14 := 1;
+              PSignedActorSlots(Slots)^[I].B15 := 0;
+              PSignedActorSlots(Slots)^[I].Visible := 1;
+              PSignedActorSlots(Slots)^[I].W18 := 0;
+              PSignedActorSlots(Slots)^[I].KindSpecificValue := 40;
+              PSignedActorSlots(Slots)^[I].SpriteIndex := 239;
               if IsPackedPositionVisible(PPositionSlots17(Slots)^[I].Position) <> 0 then
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
@@ -395,17 +401,17 @@ SOUND.PlaySoundEffect
             28:
             begin
               GFX.NormalizeMapPoint(Position, Origin);
-              PSlotWArr17(Slots)^[I].B17 := Byte(Kind);
-              PSlotWArr17(Slots)^[I].W0 := Maps.Coordinate3[DATEN.Pred7c, 1].X + Integer(Origin.X);
-              PSlotWArr17(Slots)^[I].W1 := Maps.Coordinate3[DATEN.Pred7c, 1].Y + Integer(Origin.Y);
-              PSlotWArr17(Slots)^[I].W2 := 50;
-              PSlotWArr17(Slots)^[I].W3 := $FFF9;
-              PSlotWArr17(Slots)^[I].B14 := 1;
-              PSlotWArr17(Slots)^[I].B15 := 0;
-              PSlotWArr17(Slots)^[I].B16 := 1;
-              PSlotWArr17(Slots)^[I].W18 := 0;
-              PSlotWArr17(Slots)^[I].L1A := 8;
-              PSlotWArr17(Slots)^[I].W5 := 259;
+              PSignedActorSlots(Slots)^[I].Kind := Byte(Kind);
+              PSignedActorSlots(Slots)^[I].TileX := Maps.Coordinate3[DATEN.MapFacing, 1].X + Integer(Origin.X);
+              PSignedActorSlots(Slots)^[I].TileY := Maps.Coordinate3[DATEN.MapFacing, 1].Y + Integer(Origin.Y);
+              PSignedActorSlots(Slots)^[I].OffsetX := 50;
+              PSignedActorSlots(Slots)^[I].OffsetY := $FFF9;
+              PSignedActorSlots(Slots)^[I].B14 := 1;
+              PSignedActorSlots(Slots)^[I].B15 := 0;
+              PSignedActorSlots(Slots)^[I].Visible := 1;
+              PSignedActorSlots(Slots)^[I].W18 := 0;
+              PSignedActorSlots(Slots)^[I].KindSpecificValue := 8;
+              PSignedActorSlots(Slots)^[I].SpriteIndex := 259;
               if IsPackedPositionVisible(PPositionSlots17(Slots)^[I].Position) <> 0 then
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
@@ -417,17 +423,17 @@ SOUND.PlaySoundEffect
             29:
             begin
               GFX.NormalizeMapPoint(Position, Origin);
-              PSlotWArr17(Slots)^[I].B17 := Byte(Kind);
-              PSlotWArr17(Slots)^[I].W0 := Maps.Coordinate3[DATEN.Pred7c, 1].X + Integer(Origin.X);
-              PSlotWArr17(Slots)^[I].W1 := Maps.Coordinate3[DATEN.Pred7c, 1].Y + Integer(Origin.Y);
-              PSlotWArr17(Slots)^[I].W2 := 55;
-              PSlotWArr17(Slots)^[I].W3 := $FFD9;
-              PSlotWArr17(Slots)^[I].B14 := 1;
-              PSlotWArr17(Slots)^[I].B15 := 0;
-              PSlotWArr17(Slots)^[I].B16 := 1;
-              PSlotWArr17(Slots)^[I].W18 := 0;
-              PSlotWArr17(Slots)^[I].L1A := 8;
-              PSlotWArr17(Slots)^[I].W5 := 267;
+              PSignedActorSlots(Slots)^[I].Kind := Byte(Kind);
+              PSignedActorSlots(Slots)^[I].TileX := Maps.Coordinate3[DATEN.MapFacing, 1].X + Integer(Origin.X);
+              PSignedActorSlots(Slots)^[I].TileY := Maps.Coordinate3[DATEN.MapFacing, 1].Y + Integer(Origin.Y);
+              PSignedActorSlots(Slots)^[I].OffsetX := 55;
+              PSignedActorSlots(Slots)^[I].OffsetY := $FFD9;
+              PSignedActorSlots(Slots)^[I].B14 := 1;
+              PSignedActorSlots(Slots)^[I].B15 := 0;
+              PSignedActorSlots(Slots)^[I].Visible := 1;
+              PSignedActorSlots(Slots)^[I].W18 := 0;
+              PSignedActorSlots(Slots)^[I].KindSpecificValue := 8;
+              PSignedActorSlots(Slots)^[I].SpriteIndex := 267;
               if IsPackedPositionVisible(PPositionSlots17(Slots)^[I].Position) <> 0 then
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
@@ -439,69 +445,75 @@ SOUND.PlaySoundEffect
             30:
             begin
               GFX.NormalizeMapPoint(Position, Origin);
-              PSlotWArr17(Slots)^[I].B17 := Byte(Kind);
-              PSlotWArr17(Slots)^[I].W0 := Maps.Coordinate3[DATEN.Pred7c, 1].X + Integer(Origin.X);
-              PSlotWArr17(Slots)^[I].W1 := Maps.Coordinate3[DATEN.Pred7c, 1].Y + Integer(Origin.Y);
-              PSlotWArr17(Slots)^[I].W2 := $FFDC;
-              PSlotWArr17(Slots)^[I].W3 := $FFDF;
-              PSlotWArr17(Slots)^[I].B14 := 1;
-              PSlotWArr17(Slots)^[I].B15 := 0;
-              PSlotWArr17(Slots)^[I].B16 := 1;
-              PSlotWArr17(Slots)^[I].W18 := 0;
-              PSlotWArr17(Slots)^[I].L1A := 8;
-              PSlotWArr17(Slots)^[I].W5 := 275;
+              PSignedActorSlots(Slots)^[I].Kind := Byte(Kind);
+              PSignedActorSlots(Slots)^[I].TileX := Maps.Coordinate3[DATEN.MapFacing, 1].X + Integer(Origin.X);
+              PSignedActorSlots(Slots)^[I].TileY := Maps.Coordinate3[DATEN.MapFacing, 1].Y + Integer(Origin.Y);
+              PSignedActorSlots(Slots)^[I].OffsetX := $FFDC;
+              PSignedActorSlots(Slots)^[I].OffsetY := $FFDF;
+              PSignedActorSlots(Slots)^[I].B14 := 1;
+              PSignedActorSlots(Slots)^[I].B15 := 0;
+              PSignedActorSlots(Slots)^[I].Visible := 1;
+              PSignedActorSlots(Slots)^[I].W18 := 0;
+              PSignedActorSlots(Slots)^[I].KindSpecificValue := 8;
+              PSignedActorSlots(Slots)^[I].SpriteIndex := 275;
             end;
             31:
             begin
               GFX.NormalizeMapPoint(Position, Origin);
-              PSlotWArr17(Slots)^[I].B17 := Byte(Kind);
-              PSlotWArr17(Slots)^[I].W0 := Maps.Coordinate3[DATEN.Pred7c, 1].X + Integer(Origin.X);
-              PSlotWArr17(Slots)^[I].W1 := Maps.Coordinate3[DATEN.Pred7c, 1].Y + Integer(Origin.Y);
-              PSlotWArr17(Slots)^[I].W2 := 9;
-              PSlotWArr17(Slots)^[I].W3 := $FFF8;
-              PSlotWArr17(Slots)^[I].B14 := 1;
-              PSlotWArr17(Slots)^[I].B15 := 0;
-              PSlotWArr17(Slots)^[I].B16 := 1;
-              PSlotWArr17(Slots)^[I].W18 := 0;
-              PSlotWArr17(Slots)^[I].L1A := 8;
-              PSlotWArr17(Slots)^[I].W5 := 283;
+              PSignedActorSlots(Slots)^[I].Kind := Byte(Kind);
+              PSignedActorSlots(Slots)^[I].TileX := Maps.Coordinate3[DATEN.MapFacing, 1].X + Integer(Origin.X);
+              PSignedActorSlots(Slots)^[I].TileY := Maps.Coordinate3[DATEN.MapFacing, 1].Y + Integer(Origin.Y);
+              PSignedActorSlots(Slots)^[I].OffsetX := 9;
+              PSignedActorSlots(Slots)^[I].OffsetY := $FFF8;
+              PSignedActorSlots(Slots)^[I].B14 := 1;
+              PSignedActorSlots(Slots)^[I].B15 := 0;
+              PSignedActorSlots(Slots)^[I].Visible := 1;
+              PSignedActorSlots(Slots)^[I].W18 := 0;
+              PSignedActorSlots(Slots)^[I].KindSpecificValue := 8;
+              PSignedActorSlots(Slots)^[I].SpriteIndex := 283;
             end;
             32:
             begin
-              PSlotWArr17(Slots)^[I].W2 := 0;
-              PSlotWArr17(Slots)^[I].W3 := 0;
-              PSlotWArr17(Slots)^[I].B17 := Byte(Kind);
+              PSignedActorSlots(Slots)^[I].OffsetX := 0;
+              PSignedActorSlots(Slots)^[I].OffsetY := 0;
+              PSignedActorSlots(Slots)^[I].Kind := Byte(Kind);
               PPositionSlots17(Slots)^[I].Position := Position;
-              PSlotWArr17(Slots)^[I].B14 := 1;
-              PSlotWArr17(Slots)^[I].B15 := 0;
-              PSlotWArr17(Slots)^[I].B16 := 1;
-              PSlotWArr17(Slots)^[I].W18 := 0;
-              PSlotWArr17(Slots)^[I].L1A := 0;
-              PSlotWArr17(Slots)^[I].W5 := 291;
+              PSignedActorSlots(Slots)^[I].B14 := 1;
+              PSignedActorSlots(Slots)^[I].B15 := 0;
+              PSignedActorSlots(Slots)^[I].Visible := 1;
+              PSignedActorSlots(Slots)^[I].W18 := 0;
+              PSignedActorSlots(Slots)^[I].KindSpecificValue := 0;
+              PSignedActorSlots(Slots)^[I].SpriteIndex := 291;
               PSpawnTracks(Slots)^[I].Position := Position;
-              PSlotWArr17(Slots)^[I].W1E := LongInt(PSlotWArr17(Slots)^[I].W0) + LongInt(Word(Random(5))) - 2;
-              PSlotWArr17(Slots)^[I].W20 := LongInt(PSlotWArr17(Slots)^[I].W1) + LongInt(Word(Random(5))) - 2;
-              PrimaryActorTileStateMap^[PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1] := Byte(Kind);
+              PSignedActorSlots(Slots)^[I].W1E := LongInt(PSignedActorSlots(Slots)^[I].TileX) + LongInt(Word(Random(5))) -
+                2;
+              PSignedActorSlots(Slots)^[I].W20 := LongInt(PSignedActorSlots(Slots)^[I].TileY) + LongInt(Word(Random(5))) -
+                2;
+              PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[I].TileX, PSignedActorSlots(Slots)^[I].TileY] :=
+                Byte(Kind);
               PSpawnTracks(Slots)^[I].Position := SavedTrack;
               MAP.W7040 := $FFFF;
             end;
             33:
             begin
-              PSlotWArr17(Slots)^[I].W2 := 0;
-              PSlotWArr17(Slots)^[I].W3 := 0;
-              PSlotWArr17(Slots)^[I].B17 := Byte(Kind);
+              PSignedActorSlots(Slots)^[I].OffsetX := 0;
+              PSignedActorSlots(Slots)^[I].OffsetY := 0;
+              PSignedActorSlots(Slots)^[I].Kind := Byte(Kind);
               PPositionSlots17(Slots)^[I].Position := Position;
-              PSlotWArr17(Slots)^[I].B14 := 1;
-              PSlotWArr17(Slots)^[I].B15 := 0;
-              PSlotWArr17(Slots)^[I].B16 := 1;
-              PSlotWArr17(Slots)^[I].W18 := 0;
-              PSlotWArr17(Slots)^[I].L1A := 0;
-              PSlotWArr17(Slots)^[I].W5 := 299;
+              PSignedActorSlots(Slots)^[I].B14 := 1;
+              PSignedActorSlots(Slots)^[I].B15 := 0;
+              PSignedActorSlots(Slots)^[I].Visible := 1;
+              PSignedActorSlots(Slots)^[I].W18 := 0;
+              PSignedActorSlots(Slots)^[I].KindSpecificValue := 0;
+              PSignedActorSlots(Slots)^[I].SpriteIndex := 299;
               PSpawnTracks(Slots)^[I].Position := Position;
               PSpawnTracks(Slots)^[I].Position := Position;
-              PSlotWArr17(Slots)^[I].W1E := LongInt(PSlotWArr17(Slots)^[I].W0) + LongInt(Word(Random(5))) - 2;
-              PSlotWArr17(Slots)^[I].W20 := LongInt(PSlotWArr17(Slots)^[I].W1) + LongInt(Word(Random(5))) - 2;
-              PrimaryActorTileStateMap^[PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1] := Byte(Kind);
+              PSignedActorSlots(Slots)^[I].W1E := LongInt(PSignedActorSlots(Slots)^[I].TileX) + LongInt(Word(Random(5))) -
+                2;
+              PSignedActorSlots(Slots)^[I].W20 := LongInt(PSignedActorSlots(Slots)^[I].TileY) + LongInt(Word(Random(5))) -
+                2;
+              PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[I].TileX, PSignedActorSlots(Slots)^[I].TileY] :=
+                Byte(Kind);
               PSpawnTracks(Slots)^[I].Position := SavedTrack;
               MAP.W7040 := $FFFF;
             end;
@@ -509,24 +521,25 @@ SOUND.PlaySoundEffect
             begin
               PPositionSlots17(Slots)^[I].Position := OBJEKT.GetNearestMapCorner(Position);
               Terrain := DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y);
-              PSlotWArr17(Slots)^[I].W1E := Integer(Point.X) + Data3A.TerrainDelta[Terrain].X;
-              PSlotWArr17(Slots)^[I].W20 := Integer(Point.Y) + Data3A.TerrainDelta[Terrain].Y;
+              PSignedActorSlots(Slots)^[I].W1E := Integer(Point.X) + Data3A.TerrainDelta[Terrain].X;
+              PSignedActorSlots(Slots)^[I].W20 := Integer(Point.Y) + Data3A.TerrainDelta[Terrain].Y;
               PSpawnTracks(Slots)^[I].Position := PPositionSlots17(Slots)^[I].Position;
-              PSlotWArr17(Slots)^[I].B17 := Byte(Kind);
-              PSlotWArr17(Slots)^[I].B14 := 1;
-              PSlotWArr17(Slots)^[I].B15 := 0;
-              PSlotWArr17(Slots)^[I].B16 := 1;
-              PSlotWArr17(Slots)^[I].W18 := 0;
-              PSlotWArr17(Slots)^[I].L1A := 0;
-              PSlotWArr17(Slots)^[I].W26 := 0;
+              PSignedActorSlots(Slots)^[I].Kind := Byte(Kind);
+              PSignedActorSlots(Slots)^[I].B14 := 1;
+              PSignedActorSlots(Slots)^[I].B15 := 0;
+              PSignedActorSlots(Slots)^[I].Visible := 1;
+              PSignedActorSlots(Slots)^[I].W18 := 0;
+              PSignedActorSlots(Slots)^[I].KindSpecificValue := 0;
+              PSignedActorSlots(Slots)^[I].W26 := 0;
               case Kind of
-                34: PSlotWArr17(Slots)^[I].W5 := $133;
-                35: PSlotWArr17(Slots)^[I].W5 := $13B;
-                36: PSlotWArr17(Slots)^[I].W5 := $143;
+                34: PSignedActorSlots(Slots)^[I].SpriteIndex := $133;
+                35: PSignedActorSlots(Slots)^[I].SpriteIndex := $13B;
+                36: PSignedActorSlots(Slots)^[I].SpriteIndex := $143;
               end;
-              PSlotWArr17(Slots)^[I].W2 := 0;
-              PSlotWArr17(Slots)^[I].W3 := 0;
-              PrimaryActorTileStateMap^[PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1] := Byte(Kind);
+              PSignedActorSlots(Slots)^[I].OffsetX := 0;
+              PSignedActorSlots(Slots)^[I].OffsetY := 0;
+              PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[I].TileX, PSignedActorSlots(Slots)^[I].TileY] :=
+                Byte(Kind);
             end;
             38:
             begin
@@ -615,8 +628,8 @@ SOUND.PlaySoundEffect
               GFX.NormalizeMapPoint(Position, Origin);
               AssignActorSlotFields(
                 I,
-                (Maps.Coordinate3[DATEN.Pred7c, 0].X + Integer(Origin.X)),
-                (Maps.Coordinate3[DATEN.Pred7c, 0].Y + Integer(Origin.Y)),
+                (Maps.Coordinate3[DATEN.MapFacing, 0].X + Integer(Origin.X)),
+                (Maps.Coordinate3[DATEN.MapFacing, 0].Y + Integer(Origin.Y)),
                 33,
                 5,
                 0,
@@ -682,8 +695,8 @@ SOUND.PlaySoundEffect
               GFX.NormalizeMapPoint(Position, Origin);
               AssignActorSlotFields(
                 I,
-                (Maps.Coordinate3[DATEN.Pred7c, 0].X + Integer(Origin.X)),
-                (Maps.Coordinate3[DATEN.Pred7c, 0].Y + Integer(Origin.Y)),
+                (Maps.Coordinate3[DATEN.MapFacing, 0].X + Integer(Origin.X)),
+                (Maps.Coordinate3[DATEN.MapFacing, 0].Y + Integer(Origin.Y)),
                 19,
                 $FFFE,
                 0,
@@ -705,8 +718,8 @@ SOUND.PlaySoundEffect
               GFX.NormalizeMapPoint(Position, Origin);
               AssignActorSlotFields(
                 I,
-                (Maps.Coordinate3[DATEN.Pred7c, 1].X + Integer(Origin.X)),
-                (Maps.Coordinate3[DATEN.Pred7c, 1].Y + Integer(Origin.Y)),
+                (Maps.Coordinate3[DATEN.MapFacing, 1].X + Integer(Origin.X)),
+                (Maps.Coordinate3[DATEN.MapFacing, 1].Y + Integer(Origin.Y)),
                 24,
                 $FFEA,
                 0,
@@ -728,8 +741,8 @@ SOUND.PlaySoundEffect
               GFX.NormalizeMapPoint(Position, Origin);
               AssignActorSlotFields(
                 I,
-                Maps.Terrain51[DATEN.Pred7c, DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y)].X + Integer(Origin.X),
-                Maps.Terrain51[DATEN.Pred7c, DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y)].Y + Integer(Origin.Y),
+                Maps.Terrain51[DATEN.MapFacing, DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y)].X + Integer(Origin.X),
+                Maps.Terrain51[DATEN.MapFacing, DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y)].Y + Integer(Origin.Y),
                 26,
                 $FFF9,
                 0,
@@ -751,8 +764,8 @@ SOUND.PlaySoundEffect
               GFX.NormalizeMapPoint(Position, Origin);
               AssignActorSlotFields(
                 I,
-                (Maps.Coordinate3[DATEN.Pred7c, 1].X + Integer(Origin.X)),
-                (Maps.Coordinate3[DATEN.Pred7c, 1].Y + Integer(Origin.Y)),
+                (Maps.Coordinate3[DATEN.MapFacing, 1].X + Integer(Origin.X)),
+                (Maps.Coordinate3[DATEN.MapFacing, 1].Y + Integer(Origin.Y)),
                 $FFE3,
                 $FFDE,
                 0,
@@ -778,7 +791,7 @@ SOUND.PlaySoundEffect
                 $FFFF,
                 12,
                 0,
-                Maps.Sprite53[DATEN.Pred7c, Kind],
+                Maps.Sprite53[DATEN.MapFacing, Kind],
                 1,
                 0,
                 1,
@@ -801,7 +814,7 @@ SOUND.PlaySoundEffect
                 27,
                 12,
                 0,
-                Maps.Sprite53[DATEN.Pred7c, Kind],
+                Maps.Sprite53[DATEN.MapFacing, Kind],
                 1,
                 0,
                 1,
@@ -824,7 +837,7 @@ SOUND.PlaySoundEffect
                 7,
                 11,
                 0,
-                Maps.Sprite53[DATEN.Pred7c, Kind],
+                Maps.Sprite53[DATEN.MapFacing, Kind],
                 1,
                 0,
                 1,
@@ -847,7 +860,7 @@ SOUND.PlaySoundEffect
                 25,
                 11,
                 0,
-                Maps.Sprite53[DATEN.Pred7c, Kind],
+                Maps.Sprite53[DATEN.MapFacing, Kind],
                 1,
                 0,
                 1,
@@ -870,7 +883,7 @@ SOUND.PlaySoundEffect
                 16,
                 7,
                 0,
-                Maps.Sprite53[DATEN.Pred7c, Kind],
+                Maps.Sprite53[DATEN.MapFacing, Kind],
                 1,
                 0,
                 1,
@@ -892,7 +905,7 @@ SOUND.PlaySoundEffect
                 16,
                 7,
                 0,
-                Maps.Sprite53[DATEN.Pred7c, Kind],
+                Maps.Sprite53[DATEN.MapFacing, Kind],
                 1,
                 0,
                 1,
@@ -910,8 +923,8 @@ SOUND.PlaySoundEffect
               GFX.NormalizeMapPoint(Position, Origin);
               AssignActorSlotFields(
                 I,
-                (Maps.Coordinate3[DATEN.Pred7c, 0].X + Integer(Origin.X)),
-                (Maps.Coordinate3[DATEN.Pred7c, 0].Y + Integer(Origin.Y)),
+                (Maps.Coordinate3[DATEN.MapFacing, 0].X + Integer(Origin.X)),
+                (Maps.Coordinate3[DATEN.MapFacing, 0].Y + Integer(Origin.Y)),
                 $FFF0,
                 $FFE3,
                 0,
@@ -940,8 +953,8 @@ SOUND.PlaySoundEffect
               GFX.NormalizeMapPoint(Position, Origin);
               AssignActorSlotFields(
                 I,
-                (Maps.Coordinate3[DATEN.Pred7c, 1].X + Integer(Origin.X)),
-                (Maps.Coordinate3[DATEN.Pred7c, 1].Y + Integer(Origin.Y)),
+                (Maps.Coordinate3[DATEN.MapFacing, 1].X + Integer(Origin.X)),
+                (Maps.Coordinate3[DATEN.MapFacing, 1].Y + Integer(Origin.Y)),
                 8,
                 $FFA7,
                 0,
@@ -963,8 +976,8 @@ SOUND.PlaySoundEffect
               GFX.NormalizeMapPoint(Position, Origin);
               AssignActorSlotFields(
                 I,
-                (Maps.Coordinate3[DATEN.Pred7c, 1].X + Integer(Origin.X)),
-                (Maps.Coordinate3[DATEN.Pred7c, 1].Y + Integer(Origin.Y)),
+                (Maps.Coordinate3[DATEN.MapFacing, 1].X + Integer(Origin.X)),
+                (Maps.Coordinate3[DATEN.MapFacing, 1].Y + Integer(Origin.Y)),
                 7,
                 $FFF1,
                 0,
@@ -986,8 +999,8 @@ SOUND.PlaySoundEffect
               GFX.NormalizeMapPoint(Position, Origin);
               AssignActorSlotFields(
                 I,
-                (Maps.Coordinate3[DATEN.Pred7c, 2].X + Integer(Origin.X)),
-                (Maps.Coordinate3[DATEN.Pred7c, 2].Y + Integer(Origin.Y)),
+                (Maps.Coordinate3[DATEN.MapFacing, 2].X + Integer(Origin.X)),
+                (Maps.Coordinate3[DATEN.MapFacing, 2].Y + Integer(Origin.Y)),
                 54,
                 $FFDF,
                 0,
@@ -1009,8 +1022,8 @@ SOUND.PlaySoundEffect
               GFX.NormalizeMapPoint(Position, Origin);
               AssignActorSlotFields(
                 I,
-                (Maps.Coordinate3[DATEN.Pred7c, 0].X + Integer(Origin.X)),
-                (Maps.Coordinate3[DATEN.Pred7c, 0].Y + Integer(Origin.Y)),
+                (Maps.Coordinate3[DATEN.MapFacing, 0].X + Integer(Origin.X)),
+                (Maps.Coordinate3[DATEN.MapFacing, 0].Y + Integer(Origin.Y)),
                 0,
                 2,
                 0,
@@ -1032,8 +1045,8 @@ SOUND.PlaySoundEffect
               GFX.NormalizeMapPoint(Position, Origin);
               AssignActorSlotFields(
                 I,
-                (Maps.Coordinate3[DATEN.Pred7c, 1].X + Integer(Origin.X)),
-                (Maps.Coordinate3[DATEN.Pred7c, 1].Y + Integer(Origin.Y)),
+                (Maps.Coordinate3[DATEN.MapFacing, 1].X + Integer(Origin.X)),
+                (Maps.Coordinate3[DATEN.MapFacing, 1].Y + Integer(Origin.Y)),
                 10,
                 2,
                 0,
@@ -1056,9 +1069,9 @@ SOUND.PlaySoundEffect
               GFX.NormalizeMapPoint(Position, Origin);
               AssignActorSlotFields(
                 I,
-                Coordinates65.Cells[DATEN.Pred7c, DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y)].X +
+                Coordinates65.Cells[DATEN.MapFacing, DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y)].X +
   Integer(Origin.X),
-                Coordinates65.Cells[DATEN.Pred7c, DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y)].Y +
+                Coordinates65.Cells[DATEN.MapFacing, DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y)].Y +
   Integer(Origin.Y),
                 18,
                 12,
@@ -1125,8 +1138,8 @@ SOUND.PlaySoundEffect
               GFX.NormalizeMapPoint(Position, Origin);
               AssignActorSlotFields(
                 I,
-                (Maps.Coordinate3[DATEN.Pred7c, 0].X + Integer(Origin.X)),
-                (Maps.Coordinate3[DATEN.Pred7c, 0].Y + Integer(Origin.Y)),
+                (Maps.Coordinate3[DATEN.MapFacing, 0].X + Integer(Origin.X)),
+                (Maps.Coordinate3[DATEN.MapFacing, 0].Y + Integer(Origin.Y)),
                 2,
                 $FFDD,
                 0,
@@ -1148,8 +1161,8 @@ SOUND.PlaySoundEffect
               GFX.NormalizeMapPoint(Position, Origin);
               AssignActorSlotFields(
                 I,
-                (Maps.Coordinate3[DATEN.Pred7c, 0].X + Integer(Origin.X)),
-                (Maps.Coordinate3[DATEN.Pred7c, 0].Y + Integer(Origin.Y)),
+                (Maps.Coordinate3[DATEN.MapFacing, 0].X + Integer(Origin.X)),
+                (Maps.Coordinate3[DATEN.MapFacing, 0].Y + Integer(Origin.Y)),
                 16,
                 $FFF9,
                 0,
@@ -1171,8 +1184,8 @@ SOUND.PlaySoundEffect
               GFX.NormalizeMapPoint(Position, Origin);
               AssignActorSlotFields(
                 I,
-                (Maps.Coordinate3[DATEN.Pred7c, 0].X + Integer(Origin.X)),
-                (Maps.Coordinate3[DATEN.Pred7c, 0].Y + Integer(Origin.Y)),
+                (Maps.Coordinate3[DATEN.MapFacing, 0].X + Integer(Origin.X)),
+                (Maps.Coordinate3[DATEN.MapFacing, 0].Y + Integer(Origin.Y)),
                 59,
                 2,
                 0,
@@ -1201,8 +1214,8 @@ SOUND.PlaySoundEffect
               GFX.NormalizeMapPoint(Position, Origin);
               AssignActorSlotFields(
                 I,
-                (Maps.Coordinate3[DATEN.Pred7c, 0].X + Integer(Origin.X)),
-                (Maps.Coordinate3[DATEN.Pred7c, 0].Y + Integer(Origin.Y)),
+                (Maps.Coordinate3[DATEN.MapFacing, 0].X + Integer(Origin.X)),
+                (Maps.Coordinate3[DATEN.MapFacing, 0].Y + Integer(Origin.Y)),
                 $FFF8,
                 $FFFC,
                 0,
@@ -1231,8 +1244,8 @@ SOUND.PlaySoundEffect
               GFX.NormalizeMapPoint(Position, Origin);
               AssignActorSlotFields(
                 I,
-                (Maps.Coordinate3[DATEN.Pred7c, 0].X + Integer(Origin.X)),
-                (Maps.Coordinate3[DATEN.Pred7c, 0].Y + Integer(Origin.Y)),
+                (Maps.Coordinate3[DATEN.MapFacing, 0].X + Integer(Origin.X)),
+                (Maps.Coordinate3[DATEN.MapFacing, 0].Y + Integer(Origin.Y)),
                 49,
                 $FFF7,
                 0,
@@ -1261,8 +1274,8 @@ SOUND.PlaySoundEffect
               GFX.NormalizeMapPoint(Position, Origin);
               AssignActorSlotFields(
                 I,
-                (Maps.Coordinate3[DATEN.Pred7c, 0].X + Integer(Origin.X)),
-                (Maps.Coordinate3[DATEN.Pred7c, 0].Y + Integer(Origin.Y)),
+                (Maps.Coordinate3[DATEN.MapFacing, 0].X + Integer(Origin.X)),
+                (Maps.Coordinate3[DATEN.MapFacing, 0].Y + Integer(Origin.Y)),
                 22,
                 0,
                 0,
@@ -1291,8 +1304,8 @@ SOUND.PlaySoundEffect
               GFX.NormalizeMapPoint(Position, Origin);
               AssignActorSlotFields(
                 I,
-                (Maps.Coordinate3[DATEN.Pred7c, 0].X + Integer(Origin.X)),
-                (Maps.Coordinate3[DATEN.Pred7c, 0].Y + Integer(Origin.Y)),
+                (Maps.Coordinate3[DATEN.MapFacing, 0].X + Integer(Origin.X)),
+                (Maps.Coordinate3[DATEN.MapFacing, 0].Y + Integer(Origin.Y)),
                 27,
                 11,
                 0,
@@ -1321,8 +1334,8 @@ SOUND.PlaySoundEffect
               GFX.NormalizeMapPoint(Position, Origin);
               AssignActorSlotFields(
                 I,
-                (Maps.Coordinate3[DATEN.Pred7c, 0].X + Integer(Origin.X)),
-                (Maps.Coordinate3[DATEN.Pred7c, 0].Y + Integer(Origin.Y)),
+                (Maps.Coordinate3[DATEN.MapFacing, 0].X + Integer(Origin.X)),
+                (Maps.Coordinate3[DATEN.MapFacing, 0].Y + Integer(Origin.Y)),
                 10,
                 $FFF4,
                 0,
@@ -1351,8 +1364,8 @@ SOUND.PlaySoundEffect
               GFX.NormalizeMapPoint(Position, Origin);
               AssignActorSlotFields(
                 I,
-                (Maps.Coordinate3[DATEN.Pred7c, 1].X + Integer(Origin.X)),
-                (Maps.Coordinate3[DATEN.Pred7c, 1].Y + Integer(Origin.Y)),
+                (Maps.Coordinate3[DATEN.MapFacing, 1].X + Integer(Origin.X)),
+                (Maps.Coordinate3[DATEN.MapFacing, 1].Y + Integer(Origin.Y)),
                 0,
                 $FFC9,
                 0,
@@ -1374,8 +1387,8 @@ SOUND.PlaySoundEffect
               GFX.NormalizeMapPoint(Position, Origin);
               AssignActorSlotFields(
                 I,
-                (Maps.Coordinate3[DATEN.Pred7c, 1].X + Integer(Origin.X)),
-                (Maps.Coordinate3[DATEN.Pred7c, 1].Y + Integer(Origin.Y)),
+                (Maps.Coordinate3[DATEN.MapFacing, 1].X + Integer(Origin.X)),
+                (Maps.Coordinate3[DATEN.MapFacing, 1].Y + Integer(Origin.Y)),
                 64,
                 $FFE9,
                 0,
@@ -1397,8 +1410,8 @@ SOUND.PlaySoundEffect
               GFX.NormalizeMapPoint(Position, Origin);
               AssignActorSlotFields(
                 I,
-                (Maps.Coordinate3[DATEN.Pred7c, 1].X + Integer(Origin.X)),
-                (Maps.Coordinate3[DATEN.Pred7c, 1].Y + Integer(Origin.Y)),
+                (Maps.Coordinate3[DATEN.MapFacing, 1].X + Integer(Origin.X)),
+                (Maps.Coordinate3[DATEN.MapFacing, 1].Y + Integer(Origin.Y)),
                 0,
                 9,
                 0,
@@ -1420,8 +1433,8 @@ SOUND.PlaySoundEffect
               GFX.NormalizeMapPoint(Position, Origin);
               AssignActorSlotFields(
                 I,
-                (Maps.Coordinate3[DATEN.Pred7c, 1].X + Integer(Origin.X)),
-                (Maps.Coordinate3[DATEN.Pred7c, 1].Y + Integer(Origin.Y)),
+                (Maps.Coordinate3[DATEN.MapFacing, 1].X + Integer(Origin.X)),
+                (Maps.Coordinate3[DATEN.MapFacing, 1].Y + Integer(Origin.Y)),
                 0,
                 $FFE9,
                 0,
@@ -1443,16 +1456,18 @@ SOUND.PlaySoundEffect
           6: ;
           25:
           begin
-            PSlotWArr17(Slots)^[I].B17 := Byte(Kind);
+            PSignedActorSlots(Slots)^[I].Kind := Byte(Kind);
             PPositionSlots17(Slots)^[I].Position := Position;
-            PSlotWArr17(Slots)^[I].B14 := 1;
-            PSlotWArr17(Slots)^[I].B15 := 0;
-            PSlotWArr17(Slots)^[I].B16 := 1;
-            PSlotWArr17(Slots)^[I].W18 := 0;
-            PSlotWArr17(Slots)^[I].L1A := 8;
-            PSlotWArr17(Slots)^[I].W5 := 219;
-            PSlotWArr17(Slots)^[I].W2 := 31 - PAnimationSpriteWords17(G6FEA)^[PSlotWArr17(Slots)^[I].W5, 1] div 2;
-            PSlotWArr17(Slots)^[I].W3 := 16 - PAnimationSpriteWords17(G6FEA)^[PSlotWArr17(Slots)^[I].W5, 0] div 2;
+            PSignedActorSlots(Slots)^[I].B14 := 1;
+            PSignedActorSlots(Slots)^[I].B15 := 0;
+            PSignedActorSlots(Slots)^[I].Visible := 1;
+            PSignedActorSlots(Slots)^[I].W18 := 0;
+            PSignedActorSlots(Slots)^[I].KindSpecificValue := 8;
+            PSignedActorSlots(Slots)^[I].SpriteIndex := 219;
+            PSignedActorSlots(Slots)^[I].OffsetX := 31 -
+              PAnimationSpriteWords17(G6FEA)^[PSignedActorSlots(Slots)^[I].SpriteIndex, 1] div 2;
+            PSignedActorSlots(Slots)^[I].OffsetY := 16 -
+              PAnimationSpriteWords17(G6FEA)^[PSignedActorSlots(Slots)^[I].SpriteIndex, 0] div 2;
             if IsPackedPositionVisible(PPositionSlots17(Slots)^[I].Position) <> 0 then
               case Word(Random(2)) of
                 0:
@@ -1473,16 +1488,18 @@ SOUND.PlaySoundEffect
           end;
           37:
           begin
-            PSlotWArr17(Slots)^[I].B17 := Byte(Kind);
+            PSignedActorSlots(Slots)^[I].Kind := Byte(Kind);
             PPositionSlots17(Slots)^[I].Position := Position;
-            PSlotWArr17(Slots)^[I].B14 := 1;
-            PSlotWArr17(Slots)^[I].B15 := 0;
-            PSlotWArr17(Slots)^[I].B16 := 1;
-            PSlotWArr17(Slots)^[I].W18 := 0;
-            PSlotWArr17(Slots)^[I].L1A := 8;
-            PSlotWArr17(Slots)^[I].W5 := 331;
-            PSlotWArr17(Slots)^[I].W2 := 31 - PAnimationSpriteWords17(G6FEA)^[PSlotWArr17(Slots)^[I].W5, 1] div 2;
-            PSlotWArr17(Slots)^[I].W3 := 16 - PAnimationSpriteWords17(G6FEA)^[PSlotWArr17(Slots)^[I].W5, 0] div 2;
+            PSignedActorSlots(Slots)^[I].B14 := 1;
+            PSignedActorSlots(Slots)^[I].B15 := 0;
+            PSignedActorSlots(Slots)^[I].Visible := 1;
+            PSignedActorSlots(Slots)^[I].W18 := 0;
+            PSignedActorSlots(Slots)^[I].KindSpecificValue := 8;
+            PSignedActorSlots(Slots)^[I].SpriteIndex := 331;
+            PSignedActorSlots(Slots)^[I].OffsetX := 31 -
+              PAnimationSpriteWords17(G6FEA)^[PSignedActorSlots(Slots)^[I].SpriteIndex, 1] div 2;
+            PSignedActorSlots(Slots)^[I].OffsetY := 16 -
+              PAnimationSpriteWords17(G6FEA)^[PSignedActorSlots(Slots)^[I].SpriteIndex, 0] div 2;
             if IsPackedPositionVisible(PPositionSlots17(Slots)^[I].Position) <> 0 then
               case Word(Random(2)) of
                 0:
@@ -1517,7 +1534,8 @@ SOUND.PlaySoundEffect
           begin
             AssignActorSlotFields(I, Point.X, Point.Y, 0, 0, 0, (Kind - 43) * 3 + $18F, 1, 0, 1, Byte(Kind), 0,
               30, 0, 0, 0, 0, 0);
-            PrimaryActorTileStateMap^[PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1] := Byte(Kind);
+            PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[I].TileX, PSignedActorSlots(Slots)^[I].TileY] :=
+              Byte(Kind);
           end;
         end;
         if I = Integer(ActorSlotHighWater) then Grew := True;
@@ -1527,114 +1545,116 @@ SOUND.PlaySoundEffect
   end
   else if DATEN.Data0000_004E[7] <> 0 then
     for I := $578 to $5DC do
-      if PSlotWArr17(Slots)^[I].B17 = 0 then
+      if PSignedActorSlots(Slots)^[I].Kind = 0 then
       begin
         if Kind <> 46 then
         begin
-          PSlotWArr17(Slots)^[I].W4 := Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) - 40].Kind;
-          case PSlotWArr17(Slots)^[I].W4 of
+          PSignedActorSlots(Slots)^[I].W4 := Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) - 40].Kind;
+          case PSignedActorSlots(Slots)^[I].W4 of
             25: if Word(Random(2)) = 1 then
               begin
-                PSlotWArr17(Slots)^[I].W1E :=
+                PSignedActorSlots(Slots)^[I].W1E :=
                   (220 - (Integer(DUMMY.ReadBoundedMaxCellHeight(Integer(Point.X), Integer(Point.Y)))
                    - 1) * 9) div 24 + Integer(Point.X) + Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
                     40].X0;
-                PSlotWArr17(Slots)^[I].W20 := Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
+                PSignedActorSlots(Slots)^[I].W20 := Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
   40].Y0 + Integer(Point.Y);
-                PSlotWArr17(Slots)^[I].W22 := Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
+                PSignedActorSlots(Slots)^[I].W22 := Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
   40].X0 + Integer(Point.X);
-                PSlotWArr17(Slots)^[I].W24 := Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
+                PSignedActorSlots(Slots)^[I].W24 := Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
   40].Y0 + Integer(Point.Y);
               end
               else
               begin
-                PSlotWArr17(Slots)^[I].W1E :=
+                PSignedActorSlots(Slots)^[I].W1E :=
                   (220 - (Integer(DUMMY.ReadBoundedMaxCellHeight(Integer(Point.X), Integer(Point.Y)))
                    - 1) * 9) div 24 + Integer(Point.X) + Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
                     40].X1;
-                PSlotWArr17(Slots)^[I].W20 := Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
+                PSignedActorSlots(Slots)^[I].W20 := Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
   40].Y1 + Integer(Point.Y);
-                PSlotWArr17(Slots)^[I].W22 := Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
+                PSignedActorSlots(Slots)^[I].W22 := Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
   40].X1 + Integer(Point.X);
-                PSlotWArr17(Slots)^[I].W24 := Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
+                PSignedActorSlots(Slots)^[I].W24 := Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
   40].Y1 + Integer(Point.Y);
               end;
             31: if Word(Random(2)) = 1 then
               begin
-                PSlotWArr17(Slots)^[I].W1E := Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
+                PSignedActorSlots(Slots)^[I].W1E := Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
   40].X0 + Integer(Point.X);
-                PSlotWArr17(Slots)^[I].W20 :=
+                PSignedActorSlots(Slots)^[I].W20 :=
                   (220 - (Integer(DUMMY.ReadBoundedMaxCellHeight(Integer(Point.X), Integer(Point.Y)))
                    - 1) * 9) div 24 + Integer(Point.Y) + Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
                     40].Y0;
-                PSlotWArr17(Slots)^[I].W22 := Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
+                PSignedActorSlots(Slots)^[I].W22 := Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
   40].X0 + Integer(Point.X);
-                PSlotWArr17(Slots)^[I].W24 := Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
+                PSignedActorSlots(Slots)^[I].W24 := Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
   40].Y0 + Integer(Point.Y);
               end
               else
               begin
-                PSlotWArr17(Slots)^[I].W1E := Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
+                PSignedActorSlots(Slots)^[I].W1E := Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
   40].X1 + Integer(Point.X);
-                PSlotWArr17(Slots)^[I].W20 :=
+                PSignedActorSlots(Slots)^[I].W20 :=
                   (220 - (Integer(DUMMY.ReadBoundedMaxCellHeight(Integer(Point.X), Integer(Point.Y)))
                    - 1) * 9) div 24 + Integer(Point.Y) + Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
                     40].Y1;
-                PSlotWArr17(Slots)^[I].W22 := Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
+                PSignedActorSlots(Slots)^[I].W22 := Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
   40].X1 + Integer(Point.X);
-                PSlotWArr17(Slots)^[I].W24 := Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
+                PSignedActorSlots(Slots)^[I].W24 := Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
   40].Y1 + Integer(Point.Y);
               end;
           end;
           J := I + 100;
-          PSlotWArr17(Slots)^[I].B17 := Byte(Kind);
+          PSignedActorSlots(Slots)^[I].Kind := Byte(Kind);
           PPositionSlots17(Slots)^[I].Position := OBJEKT.GetNearestMapCorner(PSpawnTargets(Slots)^[I].Position);
-          PSlotWArr17(Slots)^[I].W2 := 0;
-          PSlotWArr17(Slots)^[I].W3 := $FFFB;
-          PSlotWArr17(Slots)^[I].B14 := 1;
-          PSlotWArr17(Slots)^[I].B15 := 1;
-          PSlotWArr17(Slots)^[I].B16 := 1;
-          PSlotWArr17(Slots)^[I].W18 := 0;
-          PSlotWArr17(Slots)^[I].L1A := 0;
-          PSlotWArr17(Slots)^[I].W5 := (PSlotWArr17(Slots)^[I].B17 - 7) * 8 + $6B + Integer(PSlotWArr17(Slots)^[I].W18);
-          PSlotWArr17(Slots)^[I].W26 := 220;
-          PSlotWArr17(Slots)^[J].B17 := Byte(Kind + 3);
+          PSignedActorSlots(Slots)^[I].OffsetX := 0;
+          PSignedActorSlots(Slots)^[I].OffsetY := $FFFB;
+          PSignedActorSlots(Slots)^[I].B14 := 1;
+          PSignedActorSlots(Slots)^[I].B15 := 1;
+          PSignedActorSlots(Slots)^[I].Visible := 1;
+          PSignedActorSlots(Slots)^[I].W18 := 0;
+          PSignedActorSlots(Slots)^[I].KindSpecificValue := 0;
+          PSignedActorSlots(Slots)^[I].SpriteIndex := (PSignedActorSlots(Slots)^[I].Kind - 7) * 8 + $6B +
+            Integer(PSignedActorSlots(Slots)^[I].W18);
+          PSignedActorSlots(Slots)^[I].W26 := 220;
+          PSignedActorSlots(Slots)^[J].Kind := Byte(Kind + 3);
           PPositionSlots17(Slots)^[J].Position := PPositionSlots17(Slots)^[I].Position;
-          PSlotWArr17(Slots)^[J].W4 := PSlotWArr17(Slots)^[I].W4;
-          PSlotWArr17(Slots)^[J].W2 := 0;
-          PSlotWArr17(Slots)^[J].W18 := 0;
-          PSlotWArr17(Slots)^[J].W5 := (PSlotWArr17(Slots)^[I].B17 - 7) * 8 + $83 + Integer(PSlotWArr17(Slots)^[I].W18);
-          PSlotWArr17(Slots)^[J].L1A := 0;
-          PSlotWArr17(Slots)^[J].W3 := 0;
-          PSlotWArr17(Slots)^[J].B14 := 1;
-          PSlotWArr17(Slots)^[J].B15 := 1;
-          PSlotWArr17(Slots)^[J].B16 := 1;
+          PSignedActorSlots(Slots)^[J].W4 := PSignedActorSlots(Slots)^[I].W4;
+          PSignedActorSlots(Slots)^[J].OffsetX := 0;
+          PSignedActorSlots(Slots)^[J].W18 := 0;
+          PSignedActorSlots(Slots)^[J].SpriteIndex := (PSignedActorSlots(Slots)^[I].Kind - 7) * 8 + $83 +
+            Integer(PSignedActorSlots(Slots)^[I].W18);
+          PSignedActorSlots(Slots)^[J].KindSpecificValue := 0;
+          PSignedActorSlots(Slots)^[J].OffsetY := 0;
+          PSignedActorSlots(Slots)^[J].B14 := 1;
+          PSignedActorSlots(Slots)^[J].B15 := 1;
+          PSignedActorSlots(Slots)^[J].Visible := 1;
           I := $5DC;
         end
         else
         begin
           J := I + 100;
-          PSlotWArr17(Slots)^[I].W1E := 3;
-          PSlotWArr17(Slots)^[I].B17 := Byte(Kind);
+          PSignedActorSlots(Slots)^[I].W1E := 3;
+          PSignedActorSlots(Slots)^[I].Kind := Byte(Kind);
           PPositionSlots17(Slots)^[I].Position := Position;
-          PSlotWArr17(Slots)^[I].B14 := 1;
-          PSlotWArr17(Slots)^[I].B15 := 1;
-          PSlotWArr17(Slots)^[I].B16 := 1;
-          PSlotWArr17(Slots)^[I].W4 := Word(Random(8));
-          PSlotWArr17(Slots)^[I].W18 := 20;
-          PSlotWArr17(Slots)^[I].L1A := Counts.Rows[PSlotWArr17(Slots)^[I].W4].W2;
-          PSlotWArr17(Slots)^[I].W5 := $198;
-          PSlotWArr17(Slots)^[I].W26 := 0;
-          PSlotWArr17(Slots)^[J].B17 := Byte(Kind + 1);
+          PSignedActorSlots(Slots)^[I].B14 := 1;
+          PSignedActorSlots(Slots)^[I].B15 := 1;
+          PSignedActorSlots(Slots)^[I].Visible := 1;
+          PSignedActorSlots(Slots)^[I].W4 := Word(Random(8));
+          PSignedActorSlots(Slots)^[I].W18 := 20;
+          PSignedActorSlots(Slots)^[I].KindSpecificValue := Counts.Rows[PSignedActorSlots(Slots)^[I].W4].W2;
+          PSignedActorSlots(Slots)^[I].SpriteIndex := $198;
+          PSignedActorSlots(Slots)^[I].W26 := 0;
+          PSignedActorSlots(Slots)^[J].Kind := Byte(Kind + 1);
           PPositionSlots17(Slots)^[J].Position := PPositionSlots17(Slots)^[I].Position;
-          PSlotWArr17(Slots)^[J].W4 := PSlotWArr17(Slots)^[I].W4;
-          PSlotWArr17(Slots)^[J].W2 := 0;
-          PSlotWArr17(Slots)^[J].W18 := 0;
-          PSlotWArr17(Slots)^[J].L1A := 0;
-          PSlotWArr17(Slots)^[J].W3 := 0;
-          PSlotWArr17(Slots)^[J].B14 := 1;
-          PSlotWArr17(Slots)^[J].B15 := 1;
-          PSlotWArr17(Slots)^[J].B16 := 1;
+          PSignedActorSlots(Slots)^[J].W4 := PSignedActorSlots(Slots)^[I].W4;
+          PSignedActorSlots(Slots)^[J].OffsetX := 0;
+          PSignedActorSlots(Slots)^[J].W18 := 0;
+          PSignedActorSlots(Slots)^[J].KindSpecificValue := 0;
+          PSignedActorSlots(Slots)^[J].OffsetY := 0;
+          PSignedActorSlots(Slots)^[J].B14 := 1;
+          PSignedActorSlots(Slots)^[J].B15 := 1;
+          PSignedActorSlots(Slots)^[J].Visible := 1;
           UpdateKind46PairedSpritesAndOffsets(I);
           I := $5DC;
           PrimaryActorTileStateMap^[Integer(Point.X), Integer(Point.Y)] := 1;
@@ -1662,15 +1682,15 @@ var
 begin
   RemoveFirstOriginLinkedActor := False;
   for I := $2F to ActorSlotHighWater do
-    with PSlotWArr17(Slots)^[I] do
-      case B17 of
+    with PSignedActorSlots(Slots)^[I] do
+      case Kind of
         $11, $12, $13, $14, $15, $16:
           if (OriginX = W22) and (OriginY = W24) then
           begin
             ClearActorTransitionTileLayers(I);
             RemoveActorSlot(I);
             RemoveFirstOriginLinkedActor := True;
-            PrimaryActorTileStateMap^[W0, W1] := $FF;
+            PrimaryActorTileStateMap^[TileX, TileY] := $FF;
             I := ActorSlotHighWater;
           end;
         $20, $21:
@@ -1678,7 +1698,7 @@ begin
           begin
             RemoveActorSlot(I);
             RemoveFirstOriginLinkedActor := True;
-            PrimaryActorTileStateMap^[W0, W1] := $FF;
+            PrimaryActorTileStateMap^[TileX, TileY] := $FF;
             I := ActorSlotHighWater;
           end;
       end;
@@ -1691,8 +1711,8 @@ var
 begin
   RemoveOriginLinkedActors := False;
   for I := $2F to ActorSlotHighWater do
-    with PSlotWArr17(Slots)^[I] do
-      case B17 of
+    with PSignedActorSlots(Slots)^[I] do
+      case Kind of
         $11, $12, $13, $14, $15, $16:
           if (OriginX = W22) and (OriginY = W24) then
           begin
@@ -1703,7 +1723,7 @@ begin
         $20, $21:
           if (OriginX = W22) and (OriginY = W24) then
           begin
-            PrimaryActorTileStateMap^[W0, W1] := $FF;
+            PrimaryActorTileStateMap^[TileX, TileY] := $FF;
             RemoveActorSlot(I);
             RemoveOriginLinkedActors := True;
           end;
@@ -1713,49 +1733,59 @@ end;
 { ADDRESS: MAIN 0x00112df2 }
 procedure RemoveActorSlot(ActorIndex: Word);
 type
-  TSlotF2 = packed record
-    W0, W1: SmallInt;
-    W2, W3, W4, W5: Word;
+  TActorRemovalSlot = packed record
+    TileX, TileY: SmallInt;
+    OffsetX, OffsetY, W4, SpriteIndex: Word;
     Pad: array[0..7] of Byte;
-    B14, B15, B16, B17: Byte;
+    B14, B15, Visible, Kind: Byte;
     W18: Word;
-    L1A: LongInt;
-    W1E, W20, W22, W24, W26: Word;
+    KindSpecificValue: LongInt;
+    W1E, W20, OriginTileX, OriginTileY, W26: Word;
   end;
-  TSlotF2Arr = array[0..0] of TSlotF2;
-  PSlotF2Arr = ^TSlotF2Arr;
+  TActorRemovalSlots = array[0..0] of TActorRemovalSlot;
+  PActorRemovalSlots = ^TActorRemovalSlots;
 begin
-  case PSlotF2Arr(Slots)^[ActorIndex].B17 of
+  case PActorRemovalSlots(Slots)^[ActorIndex].Kind of
     7, 8, 9, $2E:
       begin
-        PSlotF2Arr(Slots)^[ActorIndex].B17 := 0;
-        PSlotF2Arr(Slots)^[ActorIndex + 100].B17 := 0;
+        PActorRemovalSlots(Slots)^[ActorIndex].Kind := 0;
+        PActorRemovalSlots(Slots)^[ActorIndex + 100].Kind := 0;
       end;
     $11, $12, $13, $14, $15, $16:
       begin
-        if PrimaryActorTileStateMap^[PSlotF2Arr(Slots)^[ActorIndex].W22, PSlotF2Arr(Slots)^[ActorIndex].W24] > 0 then
-          Dec(PrimaryActorTileStateMap^[PSlotF2Arr(Slots)^[ActorIndex].W22, PSlotF2Arr(Slots)^[ActorIndex].W24]);
-        if PrimaryActorTileStateMap^[PSlotF2Arr(Slots)^[ActorIndex].W22, PSlotF2Arr(Slots)^[ActorIndex].W24] = 0 then
-          PrimaryActorTileStateMap^[PSlotF2Arr(Slots)^[ActorIndex].W22, PSlotF2Arr(Slots)^[ActorIndex].W24] := $FF;
+        if PrimaryActorTileStateMap^[PActorRemovalSlots(Slots)^[ActorIndex].OriginTileX,
+          PActorRemovalSlots(Slots)^[ActorIndex].OriginTileY] > 0 then
+          Dec(PrimaryActorTileStateMap^[PActorRemovalSlots(Slots)^[ActorIndex].OriginTileX,
+            PActorRemovalSlots(Slots)^[ActorIndex].OriginTileY]);
+        if PrimaryActorTileStateMap^[PActorRemovalSlots(Slots)^[ActorIndex].OriginTileX,
+          PActorRemovalSlots(Slots)^[ActorIndex].OriginTileY] = 0 then
+          PrimaryActorTileStateMap^[PActorRemovalSlots(Slots)^[ActorIndex].OriginTileX,
+            PActorRemovalSlots(Slots)^[ActorIndex].OriginTileY] := $FF;
         ClearActorTransitionTileLayers(ActorIndex);
       end;
     $20, $21:
       begin
-        if PrimaryActorTileStateMap^[PSlotF2Arr(Slots)^[ActorIndex].W22, PSlotF2Arr(Slots)^[ActorIndex].W24] > 0 then
-          Dec(PrimaryActorTileStateMap^[PSlotF2Arr(Slots)^[ActorIndex].W22, PSlotF2Arr(Slots)^[ActorIndex].W24]);
-        if PrimaryActorTileStateMap^[PSlotF2Arr(Slots)^[ActorIndex].W22, PSlotF2Arr(Slots)^[ActorIndex].W24] = 0 then
-          PrimaryActorTileStateMap^[PSlotF2Arr(Slots)^[ActorIndex].W22, PSlotF2Arr(Slots)^[ActorIndex].W24] := $FF;
+        if PrimaryActorTileStateMap^[PActorRemovalSlots(Slots)^[ActorIndex].OriginTileX,
+          PActorRemovalSlots(Slots)^[ActorIndex].OriginTileY] > 0 then
+          Dec(PrimaryActorTileStateMap^[PActorRemovalSlots(Slots)^[ActorIndex].OriginTileX,
+            PActorRemovalSlots(Slots)^[ActorIndex].OriginTileY]);
+        if PrimaryActorTileStateMap^[PActorRemovalSlots(Slots)^[ActorIndex].OriginTileX,
+          PActorRemovalSlots(Slots)^[ActorIndex].OriginTileY] = 0 then
+          PrimaryActorTileStateMap^[PActorRemovalSlots(Slots)^[ActorIndex].OriginTileX,
+            PActorRemovalSlots(Slots)^[ActorIndex].OriginTileY] := $FF;
       end;
     else
-      if (PSlotF2Arr(Slots)^[ActorIndex].B17 <> 0) and (PSlotF2Arr(Slots)^[ActorIndex].W0 > 0) and
-         (PSlotF2Arr(Slots)^[ActorIndex].W0 < $FA) and (PSlotF2Arr(Slots)^[ActorIndex].W1 > 0) and
-         (PSlotF2Arr(Slots)^[ActorIndex].W1 < $FA) then
+      if (PActorRemovalSlots(Slots)^[ActorIndex].Kind <> 0) and (PActorRemovalSlots(Slots)^[ActorIndex].TileX > 0) and
+         (PActorRemovalSlots(Slots)^[ActorIndex].TileX < $FA) and (PActorRemovalSlots(Slots)^[ActorIndex].TileY > 0) and
+         (PActorRemovalSlots(Slots)^[ActorIndex].TileY < $FA) then
       begin
-        PrimaryActorTileStateMap^[PSlotF2Arr(Slots)^[ActorIndex].W0, PSlotF2Arr(Slots)^[ActorIndex].W1] := $FF;
-        SecondaryActorTileStateMap^[PSlotF2Arr(Slots)^[ActorIndex].W0, PSlotF2Arr(Slots)^[ActorIndex].W1] := $FF;
+        PrimaryActorTileStateMap^[PActorRemovalSlots(Slots)^[ActorIndex].TileX,
+          PActorRemovalSlots(Slots)^[ActorIndex].TileY] := $FF;
+        SecondaryActorTileStateMap^[PActorRemovalSlots(Slots)^[ActorIndex].TileX,
+          PActorRemovalSlots(Slots)^[ActorIndex].TileY] := $FF;
       end;
   end;
-  PSlotF2Arr(Slots)^[ActorIndex].B17 := 0;
+  PActorRemovalSlots(Slots)^[ActorIndex].Kind := 0;
 end;
 
 {$F-}
@@ -1773,7 +1803,7 @@ end;
 { ADDRESS: MAIN 0x001130ba }
 procedure ProjectActorToScreenCoords(var X, Y: Integer; Index: Word);
 begin
-  case Pred7c of
+  case MapFacing of
   0:
     begin
       ProjectedTileColumn := Integer((Integer(PSlotArrF17(Slots)^[Index].W0) - ViewportOriginXSigned) -
@@ -1837,22 +1867,22 @@ end;
 procedure SaveActorBackgroundForDrawing(ActorIndex: Word);
 type
   TActorBackgroundSlot = packed record
-    TileX, TileY, W2, W3, W4, SpriteIndex, ScreenLeft, ScreenTop, ScreenWidth, ScreenHeight: Word;
-    B14, B15, B16, Kind: Byte;
+    TileX, TileY, OffsetX, OffsetY, W4, SpriteIndex, ScreenLeft, ScreenTop, ScreenWidth, ScreenHeight: Word;
+    B14, B15, Visible, Kind: Byte;
     Tail: array[0..15] of Byte;
   end;
   TActorBackgroundSlots = array[0..1600] of TActorBackgroundSlot;
   PActorBackgroundSlots = ^TActorBackgroundSlots;
   PWord3496 = ^Word;
-  PInteger3496 = ^Integer;
-  PPointer3496 = ^Pointer;
+  PScreenCoordinate = ^Integer;
+  PBackgroundBitmapSlot = ^Pointer;
   TMapImageWindowView = packed record
     Pad: array[0..$183] of Byte;
     Image: TImage;
   end;
   PMapImageWindowView = ^TMapImageWindowView;
   TBackgroundSpriteMetrics = packed record
-    Height, Width, F4, F6: Word;
+    Height, Width, MaskX, MaskY: Word;
     Pad: array[0..13] of Byte;
   end;
   TBackgroundSpriteMetricTable = array[0..682] of TBackgroundSpriteMetrics;
@@ -1863,7 +1893,7 @@ var
   Reserved: array[0..1] of Word;
   X, Y: Integer;
 begin
-  PWord3496(@MAP.Pad5FE4[0])^ := Graphics.TBitmap(PPointer3496(@MAP.Pad5FE4[$1E])^).Canvas.Handle;
+  PWord3496(@MAP.Pad5FE4[0])^ := Graphics.TBitmap(PBackgroundBitmapSlot(@MAP.Pad5FE4[$1E])^).Canvas.Handle;
   MAP.MainMapCanvasHandle := PMapImageWindowView(MAP.MainScreenFormPtr)^.Image.Canvas.Handle;
   X := PActorBackgroundSlots(MAP.Slots)^[ActorIndex].TileX;
   Y := PActorBackgroundSlots(MAP.Slots)^[ActorIndex].TileY;
@@ -1872,9 +1902,9 @@ begin
   PWord3496(@MAP.Pad7004[$2A])^ :=
     PBackgroundSpriteMetricTable(MAP.G6FEA)^[PActorBackgroundSlots(MAP.Slots)^[ActorIndex].SpriteIndex].Width;
   PWord3496(@MAP.Pad7004[$2C])^ :=
-    PBackgroundSpriteMetricTable(MAP.G6FEA)^[PActorBackgroundSlots(MAP.Slots)^[ActorIndex].SpriteIndex].F4;
+    PBackgroundSpriteMetricTable(MAP.G6FEA)^[PActorBackgroundSlots(MAP.Slots)^[ActorIndex].SpriteIndex].MaskX;
   PWord3496(@MAP.Pad7004[$2E])^ :=
-    PBackgroundSpriteMetricTable(MAP.G6FEA)^[PActorBackgroundSlots(MAP.Slots)^[ActorIndex].SpriteIndex].F6;
+    PBackgroundSpriteMetricTable(MAP.G6FEA)^[PActorBackgroundSlots(MAP.Slots)^[ActorIndex].SpriteIndex].MaskY;
   case PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind of
   $1A, $1B, $1C, $1D, $1E, $1F, $26, $27, $28, $29, $2E, $2F, $30, $31, $32, $33, $34, $3B, $3C,
     $3D, $3E, $3F, $40, $41, $42, $43, $44, $45, $47, $48, $49, $4A, $4B, $4C, $4D, $4E, $4F, $50:
@@ -1891,25 +1921,25 @@ begin
         MAP.ElevationPixelOffset := (Integer(MAP.B6080) - 1) * 9;
     end;
   end;
-  ProjectActorToScreenCoords(PInteger3496(@MAP.Pad7004[$36])^, PInteger3496(@MAP.Pad7004[$38])^, ActorIndex);
+  ProjectActorToScreenCoords(PScreenCoordinate(@MAP.Pad7004[$36])^, PScreenCoordinate(@MAP.Pad7004[$38])^, ActorIndex);
   PActorBackgroundSlots(MAP.Slots)^[ActorIndex].B14 := 0;
-  PActorBackgroundSlots(MAP.Slots)^[ActorIndex].ScreenLeft := PInteger3496(@MAP.Pad7004[$36])^;
-  PActorBackgroundSlots(MAP.Slots)^[ActorIndex].ScreenTop := PInteger3496(@MAP.Pad7004[$38])^;
+  PActorBackgroundSlots(MAP.Slots)^[ActorIndex].ScreenLeft := PScreenCoordinate(@MAP.Pad7004[$36])^;
+  PActorBackgroundSlots(MAP.Slots)^[ActorIndex].ScreenTop := PScreenCoordinate(@MAP.Pad7004[$38])^;
   PActorBackgroundSlots(MAP.Slots)^[ActorIndex].ScreenWidth := PWord3496(@MAP.Pad7004[$2A])^;
   PActorBackgroundSlots(MAP.Slots)^[ActorIndex].ScreenHeight := PWord3496(@MAP.Pad7004[$28])^;
-  WinProcs.BitBlt(PWord3496(@MAP.Pad5FE4[0])^, PInteger3496(@MAP.Pad7004[$36])^,
-        PInteger3496(@MAP.Pad7004[$38])^, PWord3496(@MAP.Pad7004[$2A])^, PWord3496(@MAP.Pad7004[$28])^,
-        MAP.MainMapCanvasHandle, PInteger3496(@MAP.Pad7004[$36])^, PInteger3496(@MAP.Pad7004[$38])^, $00CC0020);
+  WinProcs.BitBlt(PWord3496(@MAP.Pad5FE4[0])^, PScreenCoordinate(@MAP.Pad7004[$36])^,
+        PScreenCoordinate(@MAP.Pad7004[$38])^, PWord3496(@MAP.Pad7004[$2A])^, PWord3496(@MAP.Pad7004[$28])^,
+        MAP.MainMapCanvasHandle, PScreenCoordinate(@MAP.Pad7004[$36])^, PScreenCoordinate(@MAP.Pad7004[$38])^, $00CC0020);
   if (PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind = 7) or
      (PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind = 8) or
      (PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind = 9) or
      (PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind = $2E) then
-    PInteger3496(@MAP.Pad7004[$38])^ := PInteger3496(@MAP.Pad7004[$38])^ + 2000;
+    PScreenCoordinate(@MAP.Pad7004[$38])^ := PScreenCoordinate(@MAP.Pad7004[$38])^ + 2000;
   if (PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind = 10) or
      (PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind = 11) or
      (PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind = 12) or
      (PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind = $2F) then
-    PInteger3496(@MAP.Pad7004[$38])^ := PInteger3496(@MAP.Pad7004[$38])^ + 1000;
+    PScreenCoordinate(@MAP.Pad7004[$38])^ := PScreenCoordinate(@MAP.Pad7004[$38])^ + 1000;
   if Integer(ActorIndex) > $23 then
     RecordActorSortEntry(ActorIndex);
 end;
@@ -1976,8 +2006,8 @@ procedure DrawSceneSprite(SpriteOrActorIndex: Word; TileX, TileY: Integer; DrawT
   UnusedSpriteWord: Word; SpriteSourceMode, FirstOcclusionIndex: Byte);
 type
   TRenderSlot = packed record
-    W0, W1, W2, W3, W4, W5: Word;
-    X, Y: Integer;
+    TileX, TileY, OffsetX, OffsetY, W4, SpriteIndex: Word;
+    ScreenLeft, ScreenTop: Integer;
     Tail10: array[0..6] of Byte;
     Kind: Byte;
     W18: Word;
@@ -2049,8 +2079,8 @@ begin
   X := TileX;
   Y := TileY;
   GFX.CacheBitmapCanvasHandles;
-  MAP.MainMapCanvasHandle := TImage(PRec6532(MAP.MainScreenFormPtr)^.P184).Canvas.Handle;
-  case DATEN.Pred7c of
+  MAP.MainMapCanvasHandle := TImage(PAnimationMapWindowView(MAP.MainScreenFormPtr)^.MapImage).Canvas.Handle;
+  case DATEN.MapFacing of
     0: begin
       OriginX := (Integer(TileX - MAP.ViewportOriginXSigned) - Integer(TileY - MAP.ViewportOriginYSigned) + 1000) div 2 - 500;
       OriginY := Integer(TileY - MAP.ViewportOriginYSigned) + Integer(TileX - MAP.ViewportOriginXSigned);
@@ -2084,8 +2114,8 @@ begin
     MAP.ElevationPixelOffset := (MAP.B6080 - 1) * 9 + HeightOffsets.Values[MAP.B6081];
     if SpriteOrActorIndex = 0 then MAP.ElevationPixelOffset := (MAP.B6080 - 1) * 9;
   end;
-  Draw.ClipX := PRenderSlots(Slots)^[SpriteOrActorIndex].X;
-  Draw.ClipY := PRenderSlots(Slots)^[SpriteOrActorIndex].Y;
+  Draw.ClipX := PRenderSlots(Slots)^[SpriteOrActorIndex].ScreenLeft;
+  Draw.ClipY := PRenderSlots(Slots)^[SpriteOrActorIndex].ScreenTop;
   if PRenderSlots(Slots)^[SpriteOrActorIndex].Kind <> 1 then
   begin
     case SpriteSourceMode of
@@ -2122,14 +2152,14 @@ begin
       end;
       2: begin
         MAP.SpriteDescriptorIndex := SpriteOrActorIndex;
-        Draw.ClipHeight := PAnimationSpriteWords17(G6FEA)^[PRenderSlots(Slots)^[SpriteOrActorIndex].W5, 0];
-        Draw.ClipWidth := PAnimationSpriteWords17(G6FEA)^[PRenderSlots(Slots)^[SpriteOrActorIndex].W5, 1];
-        Draw.ClipMaskX := PAnimationSpriteWords17(G6FEA)^[PRenderSlots(Slots)^[SpriteOrActorIndex].W5, 2];
-        Draw.ClipMaskY := PAnimationSpriteWords17(G6FEA)^[PRenderSlots(Slots)^[SpriteOrActorIndex].W5, 3];
-        Draw.ClipSourceX := PAnimationSpriteWords17(G6FEA)^[PRenderSlots(Slots)^[SpriteOrActorIndex].W5, 4];
-        Draw.ClipSourceY := PAnimationSpriteWords17(G6FEA)^[PRenderSlots(Slots)^[SpriteOrActorIndex].W5, 5];
-        PSlotWArr17(Slots)^[SpriteOrActorIndex].B14 := 0;
-        Source := Handles[PAnimationSpriteWords17(G6FEA)^[PRenderSlots(Slots)^[SpriteOrActorIndex].W5, 10]];
+        Draw.ClipHeight := PAnimationSpriteWords17(G6FEA)^[PRenderSlots(Slots)^[SpriteOrActorIndex].SpriteIndex, 0];
+        Draw.ClipWidth := PAnimationSpriteWords17(G6FEA)^[PRenderSlots(Slots)^[SpriteOrActorIndex].SpriteIndex, 1];
+        Draw.ClipMaskX := PAnimationSpriteWords17(G6FEA)^[PRenderSlots(Slots)^[SpriteOrActorIndex].SpriteIndex, 2];
+        Draw.ClipMaskY := PAnimationSpriteWords17(G6FEA)^[PRenderSlots(Slots)^[SpriteOrActorIndex].SpriteIndex, 3];
+        Draw.ClipSourceX := PAnimationSpriteWords17(G6FEA)^[PRenderSlots(Slots)^[SpriteOrActorIndex].SpriteIndex, 4];
+        Draw.ClipSourceY := PAnimationSpriteWords17(G6FEA)^[PRenderSlots(Slots)^[SpriteOrActorIndex].SpriteIndex, 5];
+        PSignedActorSlots(Slots)^[SpriteOrActorIndex].B14 := 0;
+        Source := Handles[PAnimationSpriteWords17(G6FEA)^[PRenderSlots(Slots)^[SpriteOrActorIndex].SpriteIndex, 10]];
       end;
       3: begin
         MAP.SpriteDescriptorIndex := SpriteOrActorIndex;
@@ -2143,13 +2173,13 @@ begin
       end;
       4: begin
         MAP.SpriteDescriptorIndex := SpriteOrActorIndex;
-        Draw.ClipHeight := PAnimationSpriteWords17(G6FEA)^[PRenderSlots(Slots)^[SpriteOrActorIndex].W5, 0];
-        Draw.ClipWidth := PAnimationSpriteWords17(G6FEA)^[PRenderSlots(Slots)^[SpriteOrActorIndex].W5, 1];
-        Draw.ClipMaskX := PAnimationSpriteWords17(G6FEA)^[PRenderSlots(Slots)^[SpriteOrActorIndex].W5, 2];
-        Draw.ClipMaskY := PAnimationSpriteWords17(G6FEA)^[PRenderSlots(Slots)^[SpriteOrActorIndex].W5, 3];
-        Draw.ClipSourceX := PAnimationSpriteWords17(G6FEA)^[PRenderSlots(Slots)^[SpriteOrActorIndex].W5, 4];
-        Draw.ClipSourceY := PAnimationSpriteWords17(G6FEA)^[PRenderSlots(Slots)^[SpriteOrActorIndex].W5, 5];
-        Source := Handles[PAnimationSpriteWords17(G6FEA)^[PRenderSlots(Slots)^[SpriteOrActorIndex].W5, 10]];
+        Draw.ClipHeight := PAnimationSpriteWords17(G6FEA)^[PRenderSlots(Slots)^[SpriteOrActorIndex].SpriteIndex, 0];
+        Draw.ClipWidth := PAnimationSpriteWords17(G6FEA)^[PRenderSlots(Slots)^[SpriteOrActorIndex].SpriteIndex, 1];
+        Draw.ClipMaskX := PAnimationSpriteWords17(G6FEA)^[PRenderSlots(Slots)^[SpriteOrActorIndex].SpriteIndex, 2];
+        Draw.ClipMaskY := PAnimationSpriteWords17(G6FEA)^[PRenderSlots(Slots)^[SpriteOrActorIndex].SpriteIndex, 3];
+        Draw.ClipSourceX := PAnimationSpriteWords17(G6FEA)^[PRenderSlots(Slots)^[SpriteOrActorIndex].SpriteIndex, 4];
+        Draw.ClipSourceY := PAnimationSpriteWords17(G6FEA)^[PRenderSlots(Slots)^[SpriteOrActorIndex].SpriteIndex, 5];
+        Source := Handles[PAnimationSpriteWords17(G6FEA)^[PRenderSlots(Slots)^[SpriteOrActorIndex].SpriteIndex, 10]];
       end;
     end;
     WinProcs.BitBlt(MAP.MainMapCanvasHandle, Draw.ClipX, Draw.ClipY, Draw.ClipWidth, Draw.ClipHeight,
@@ -2161,8 +2191,8 @@ begin
       if PRenderSlots(Slots)^[SpriteOrActorIndex].Kind <> 59 then
         for I := 0 to 2 do
         begin
-          X := Rows.Rows[DATEN.Pred7c, I].X + TileX;
-          Y := Rows.Rows[DATEN.Pred7c, I].Y + TileY;
+          X := Rows.Rows[DATEN.MapFacing, I].X + TileX;
+          Y := Rows.Rows[DATEN.MapFacing, I].Y + TileY;
           if (X > 0) and (X < 250) and (Y > 0) and (Y < 250) then
           begin
             Draw.Kind := DUMMY.ReadBoundedStructureTileKind(X, Y);
@@ -2182,30 +2212,30 @@ begin
                 Draw.MaskY := TileData.MaskY;
                 Draw.Width := TileData.OffsetX;
                 Draw.OffsetX := TileData.Left;
-                case DATEN.Pred7c of
+                case DATEN.MapFacing of
                   0: begin
                     Draw.Left := OriginX * 64
-                      + (Rows.Rows[DATEN.Pred7c, I].OffsetX + (OriginY and 1)) * 32;
-                    Draw.BaseY := (Rows.Rows[DATEN.Pred7c, I].OffsetY + OriginY) * 16;
+                      + (Rows.Rows[DATEN.MapFacing, I].OffsetX + (OriginY and 1)) * 32;
+                    Draw.BaseY := (Rows.Rows[DATEN.MapFacing, I].OffsetY + OriginY) * 16;
                     Draw.Left := Draw.Left + Draw.OffsetX + Integer(MAP.ViewportParityBias) * 32;
                   end;
                   2: begin
                     Draw.Left := OriginX * 64
-                      + (Rows.Rows[DATEN.Pred7c, I].OffsetX - (OriginY and 1)) * 32;
-                    Draw.BaseY := (Rows.Rows[DATEN.Pred7c, I].OffsetY + OriginY) * 16;
+                      + (Rows.Rows[DATEN.MapFacing, I].OffsetX - (OriginY and 1)) * 32;
+                    Draw.BaseY := (Rows.Rows[DATEN.MapFacing, I].OffsetY + OriginY) * 16;
                     Draw.Left := Draw.Left + Draw.OffsetX - Integer(MAP.ViewportParityBias) * 32;
                   end;
                   3: begin
                     Draw.Left := OriginX * 64
-                      + (Rows.Rows[DATEN.Pred7c, I].OffsetX - (OriginY and 1)) * 32;
-                    Draw.BaseY := (Rows.Rows[DATEN.Pred7c, I].OffsetY + OriginY) * 16;
+                      + (Rows.Rows[DATEN.MapFacing, I].OffsetX - (OriginY and 1)) * 32;
+                    Draw.BaseY := (Rows.Rows[DATEN.MapFacing, I].OffsetY + OriginY) * 16;
                     Draw.Left := Draw.Left + Draw.OffsetX;
                     Draw.BaseY := Integer(MAP.ViewportParityBias) * 16 + Draw.BaseY;
                   end;
                   1: begin
                     Draw.Left := OriginX * 64
-                      + (Rows.Rows[DATEN.Pred7c, I].OffsetX + (1 - (OriginY and 1))) * 32;
-                    Draw.BaseY := (Rows.Rows[DATEN.Pred7c, I].OffsetY + OriginY) * 16;
+                      + (Rows.Rows[DATEN.MapFacing, I].OffsetX + (1 - (OriginY and 1))) * 32;
+                    Draw.BaseY := (Rows.Rows[DATEN.MapFacing, I].OffsetY + OriginY) * 16;
                     Draw.Left := Draw.Left + Draw.OffsetX;
                     Draw.BaseY := (1 - Integer(MAP.ViewportParityBias)) * 16 + Draw.BaseY;
                   end;
@@ -2252,8 +2282,8 @@ begin
         end;
       for I := FirstOcclusionIndex to 29 do
         begin
-          X := Rows.Rows[DATEN.Pred7c, I].X + TileX;
-          Y := Rows.Rows[DATEN.Pred7c, I].Y + TileY;
+          X := Rows.Rows[DATEN.MapFacing, I].X + TileX;
+          Y := Rows.Rows[DATEN.MapFacing, I].Y + TileY;
           if (X > 0) and (X < 250) and (Y > 0) and (Y < 250) then
           begin
             Draw.Kind := DUMMY.ReadBoundedStructureTileKind(X, Y);
@@ -2275,30 +2305,30 @@ begin
                 Draw.MaskY := Patterns^[Draw.Pattern].MaskY;
                 Draw.Width := Patterns^[Draw.Pattern].Width;
                 Draw.OffsetX := Patterns^[Draw.Pattern].OffsetX;
-                case DATEN.Pred7c of
+                case DATEN.MapFacing of
                   0: begin
                     Draw.Left := OriginX * 64
-                      + (Rows.Rows[DATEN.Pred7c, I].OffsetX + (OriginY and 1)) * 32;
-                    Draw.BaseY := (Rows.Rows[DATEN.Pred7c, I].OffsetY + OriginY) * 16;
+                      + (Rows.Rows[DATEN.MapFacing, I].OffsetX + (OriginY and 1)) * 32;
+                    Draw.BaseY := (Rows.Rows[DATEN.MapFacing, I].OffsetY + OriginY) * 16;
                     Draw.Left := Draw.Left + Draw.OffsetX + Integer(MAP.ViewportParityBias) * 32;
                   end;
                   2: begin
                     Draw.Left := OriginX * 64
-                      + (Rows.Rows[DATEN.Pred7c, I].OffsetX - (OriginY and 1)) * 32;
-                    Draw.BaseY := (Rows.Rows[DATEN.Pred7c, I].OffsetY + OriginY) * 16;
+                      + (Rows.Rows[DATEN.MapFacing, I].OffsetX - (OriginY and 1)) * 32;
+                    Draw.BaseY := (Rows.Rows[DATEN.MapFacing, I].OffsetY + OriginY) * 16;
                     Draw.Left := Draw.Left + Draw.OffsetX - Integer(MAP.ViewportParityBias) * 32;
                   end;
                   3: begin
                     Draw.Left := OriginX * 64
-                      + (Rows.Rows[DATEN.Pred7c, I].OffsetX - (OriginY and 1)) * 32;
-                    Draw.BaseY := (Rows.Rows[DATEN.Pred7c, I].OffsetY + OriginY) * 16;
+                      + (Rows.Rows[DATEN.MapFacing, I].OffsetX - (OriginY and 1)) * 32;
+                    Draw.BaseY := (Rows.Rows[DATEN.MapFacing, I].OffsetY + OriginY) * 16;
                     Draw.Left := Draw.Left + Draw.OffsetX;
                     Draw.BaseY := Integer(MAP.ViewportParityBias) * 16 + Draw.BaseY;
                   end;
                   1: begin
                     Draw.Left := OriginX * 64
-                      + (Rows.Rows[DATEN.Pred7c, I].OffsetX + (1 - (OriginY and 1))) * 32;
-                    Draw.BaseY := (Rows.Rows[DATEN.Pred7c, I].OffsetY + OriginY) * 16;
+                      + (Rows.Rows[DATEN.MapFacing, I].OffsetX + (1 - (OriginY and 1))) * 32;
+                    Draw.BaseY := (Rows.Rows[DATEN.MapFacing, I].OffsetY + OriginY) * 16;
                     Draw.Left := Draw.Left + Draw.OffsetX;
                     Draw.BaseY := (1 - Integer(MAP.ViewportParityBias)) * 16 + Draw.BaseY;
                   end;
@@ -2358,7 +2388,7 @@ begin
         end;
     end;
   end
-  else GFX.DrawBitmapText(PRec6532(MAP.MainScreenFormPtr)^.P184, 1, Draw.ClipX, Draw.ClipY,
+  else GFX.DrawBitmapText(PAnimationMapWindowView(MAP.MainScreenFormPtr)^.MapImage, 1, Draw.ClipX, Draw.ClipY,
     100, 0, 0, GFX.FormatScaledInteger(PRenderSlots(Slots)^[SpriteOrActorIndex].Value) + ' ' + Suffix.Text^);
 end;
 
@@ -2400,7 +2430,7 @@ type
   TKind4BFA = array[0..0, 0..18] of Byte;
   PKind4BFA = ^TKind4BFA;
 begin
-  GetRotatedTileVariant := PKind4BFA(SlopeRotationTablePtr)^[Pred7c, DUMMY.ReadBoundedTerrainSlopeKind(TileX, TileY)];
+  GetRotatedTileVariant := PKind4BFA(SlopeRotationTablePtr)^[MapFacing, DUMMY.ReadBoundedTerrainSlopeKind(TileX, TileY)];
 end;
 
 { ADDRESS: MAIN 0x00114c27 }
@@ -2421,32 +2451,36 @@ var
   Maps: TAnimationMaps17 absolute SCHLUSS.Data3200;
   HalfHeight: Integer absolute MAP.SpriteHalfHeightStorage;
 begin
-  PSlotWArr17(Slots)^[ActorIndex].W5 := Maps.Direction8[DATEN.Pred7c,
-    PByteFrameGrid17(Table)^[PSlotWArr17(Slots)^[ActorIndex].W18, Word(PSlotWArr17(Slots)^[ActorIndex].L1A), 2]] +
-    $9B + (Integer(PSlotWArr17(Slots)^[ActorIndex].B17) - $11) * 8;
-  G6FE6 := PSpriteDimensions17(G6FEA)^[PSlotWArr17(Slots)^[ActorIndex].W5].Width div 2;
-  HalfHeight := PSpriteDimensions17(G6FEA)^[PSlotWArr17(Slots)^[ActorIndex].W5].Height div 2;
-  PSlotWArr17(Slots)^[ActorIndex].W2 := Integer(PByteFrameGrid17(Table)^[Maps.Frame40[DATEN.Pred7c,
-    PSlotWArr17(Slots)^[ActorIndex].W18], Word(PSlotWArr17(Slots)^[ActorIndex].L1A), 0]) - Integer(G6FE6);
-  PSlotWArr17(Slots)^[ActorIndex].W3 := Integer(PByteFrameGrid17(Table)^[Maps.Frame40[DATEN.Pred7c,
-    PSlotWArr17(Slots)^[ActorIndex].W18], Word(PSlotWArr17(Slots)^[ActorIndex].L1A), 1]) - HalfHeight;
-  Terrain := ReadBoundedTerrainBaseKind(PSlotWArr17(Slots)^[ActorIndex].W0, PSlotWArr17(Slots)^[ActorIndex].W1);
+  PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.Direction8[DATEN.MapFacing,
+    PByteFrameGrid17(Table)^[PSignedActorSlots(Slots)^[ActorIndex].W18,
+      Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue), 2]] +
+    $9B + (Integer(PSignedActorSlots(Slots)^[ActorIndex].Kind) - $11) * 8;
+  G6FE6 := PSpriteDimensions17(G6FEA)^[PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex].Width div 2;
+  HalfHeight := PSpriteDimensions17(G6FEA)^[PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex].Height div 2;
+  PSignedActorSlots(Slots)^[ActorIndex].OffsetX := Integer(PByteFrameGrid17(Table)^[Maps.Frame40[DATEN.MapFacing,
+    PSignedActorSlots(Slots)^[ActorIndex].W18], Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue), 0]) -
+      Integer(G6FE6);
+  PSignedActorSlots(Slots)^[ActorIndex].OffsetY := Integer(PByteFrameGrid17(Table)^[Maps.Frame40[DATEN.MapFacing,
+    PSignedActorSlots(Slots)^[ActorIndex].W18], Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue), 1]) -
+      HalfHeight;
+  Terrain := ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX,
+    PSignedActorSlots(Slots)^[ActorIndex].TileY);
   if (Terrain = $60) or (Terrain = $61) or (Terrain = $63) or (Terrain = $64) then
-    PSlotWArr17(Slots)^[ActorIndex].W3 := PSlotWArr17(Slots)^[ActorIndex].W3 - 9;
+    PSignedActorSlots(Slots)^[ActorIndex].OffsetY := PSignedActorSlots(Slots)^[ActorIndex].OffsetY - 9;
 end;
 
 { ADDRESS: MAIN 0x00114e18 }
 function MatchesActorStepTerrain(Direction: Byte; ActorIndex: Word): Boolean;
 var ControlData: TControlData17 absolute UBERMENU.Data3C00;
 begin
-  if (DUMMY.ReadBoundedTerrainBaseKind(PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
-      PSlotWArr17(Slots)^[ActorIndex].W1 + ControlData.Deltas[Direction].Y) < $0A) or
-     ((DUMMY.ReadBoundedTerrainBaseKind(PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
-      PSlotWArr17(Slots)^[ActorIndex].W1 + ControlData.Deltas[Direction].Y) > $3A) and
-      (DUMMY.ReadBoundedStructureTileKind(PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
-      PSlotWArr17(Slots)^[ActorIndex].W1 + ControlData.Deltas[Direction].Y) <> $0B) and
-      (DUMMY.ReadBoundedStructureTileKind(PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
-      PSlotWArr17(Slots)^[ActorIndex].W1 + ControlData.Deltas[Direction].Y) <> $34)) then
+  if (DUMMY.ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
+      PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) < $0A) or
+     ((DUMMY.ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
+      PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) > $3A) and
+      (DUMMY.ReadBoundedStructureTileKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
+      PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) <> $0B) and
+      (DUMMY.ReadBoundedStructureTileKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
+      PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) <> $34)) then
     MatchesActorStepTerrain := False
   else
     MatchesActorStepTerrain := True;
@@ -2458,37 +2492,37 @@ function NextTileMatchesAnyLayerState(Direction, ActorIndex: Word; State1, State
 var ControlData: TControlData17 absolute UBERMENU.Data3C00;
 begin
   Result := False;
-  if SecondaryActorTileStateMap^[PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
-      PSlotWArr17(Slots)^[ActorIndex].W1 + ControlData.Deltas[Direction].Y] = $FF then
+  if SecondaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
+      PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] = $FF then
   begin
-    if PrimaryActorTileStateMap^[PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
-        PSlotWArr17(Slots)^[ActorIndex].W1 + ControlData.Deltas[Direction].Y] = State1 then Result := True;
-    if PrimaryActorTileStateMap^[PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
-        PSlotWArr17(Slots)^[ActorIndex].W1 + ControlData.Deltas[Direction].Y] = State2 then Result := True;
-    if PrimaryActorTileStateMap^[PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
-        PSlotWArr17(Slots)^[ActorIndex].W1 + ControlData.Deltas[Direction].Y] = State3 then Result := True;
-    if PrimaryActorTileStateMap^[PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
-        PSlotWArr17(Slots)^[ActorIndex].W1 + ControlData.Deltas[Direction].Y] = State4 then Result := True;
-    if PrimaryActorTileStateMap^[PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
-        PSlotWArr17(Slots)^[ActorIndex].W1 + ControlData.Deltas[Direction].Y] = State5 then Result := True;
-    if PrimaryActorTileStateMap^[PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
-        PSlotWArr17(Slots)^[ActorIndex].W1 + ControlData.Deltas[Direction].Y] = State6 then Result := True;
+    if PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
+        PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] = State1 then Result := True;
+    if PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
+        PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] = State2 then Result := True;
+    if PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
+        PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] = State3 then Result := True;
+    if PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
+        PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] = State4 then Result := True;
+    if PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
+        PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] = State5 then Result := True;
+    if PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
+        PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] = State6 then Result := True;
   end;
-  if PrimaryActorTileStateMap^[PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
-      PSlotWArr17(Slots)^[ActorIndex].W1 + ControlData.Deltas[Direction].Y] = $FF then
+  if PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
+      PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] = $FF then
   begin
-    if SecondaryActorTileStateMap^[PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
-        PSlotWArr17(Slots)^[ActorIndex].W1 + ControlData.Deltas[Direction].Y] = State1 then Result := True;
-    if SecondaryActorTileStateMap^[PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
-        PSlotWArr17(Slots)^[ActorIndex].W1 + ControlData.Deltas[Direction].Y] = State2 then Result := True;
-    if SecondaryActorTileStateMap^[PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
-        PSlotWArr17(Slots)^[ActorIndex].W1 + ControlData.Deltas[Direction].Y] = State3 then Result := True;
-    if SecondaryActorTileStateMap^[PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
-        PSlotWArr17(Slots)^[ActorIndex].W1 + ControlData.Deltas[Direction].Y] = State4 then Result := True;
-    if SecondaryActorTileStateMap^[PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
-        PSlotWArr17(Slots)^[ActorIndex].W1 + ControlData.Deltas[Direction].Y] = State5 then Result := True;
-    if SecondaryActorTileStateMap^[PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
-        PSlotWArr17(Slots)^[ActorIndex].W1 + ControlData.Deltas[Direction].Y] = State6 then Result := True;
+    if SecondaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
+        PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] = State1 then Result := True;
+    if SecondaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
+        PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] = State2 then Result := True;
+    if SecondaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
+        PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] = State3 then Result := True;
+    if SecondaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
+        PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] = State4 then Result := True;
+    if SecondaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
+        PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] = State5 then Result := True;
+    if SecondaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
+        PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] = State6 then Result := True;
   end;
 end;
 
@@ -2499,17 +2533,17 @@ var
   ControlData: TControlData17 absolute UBERMENU.Data3C00;
 begin
   Result := False;
-  if (PrimaryActorTileStateMap^[PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
-      PSlotWArr17(Slots)^[ActorIndex].W1 + ControlData.Deltas[Direction].Y] <> $FF) or
-     (SecondaryActorTileStateMap^[PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
-      PSlotWArr17(Slots)^[ActorIndex].W1 + ControlData.Deltas[Direction].Y] <> $FF) then
-    case PSlotWArr17(Slots)^[ActorIndex].W18 of
+  if (PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
+      PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] <> $FF) or
+     (SecondaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
+      PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] <> $FF) then
+    case PSignedActorSlots(Slots)^[ActorIndex].W18 of
       0, 9, 10, 12, 16, 22:
         begin
-          if (ReadBoundedTerrainBaseKind(PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
-              PSlotWArr17(Slots)^[ActorIndex].W1 + ControlData.Deltas[Direction].Y) = $12) or
-             (ReadBoundedTerrainBaseKind(PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
-              PSlotWArr17(Slots)^[ActorIndex].W1 + ControlData.Deltas[Direction].Y) = $21) then
+          if (ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
+              PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) = $12) or
+             (ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
+              PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) = $21) then
           begin
             if not NextTileMatchesAnyLayerState(Direction, ActorIndex, 1, 5, 11, 6, 17, 23) then Result := True;
           end
@@ -2520,10 +2554,10 @@ begin
         end;
       1, 5, 6, 13, 17, 23:
         begin
-          if (ReadBoundedTerrainBaseKind(PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
-              PSlotWArr17(Slots)^[ActorIndex].W1 + ControlData.Deltas[Direction].Y) = $14) or
-             (ReadBoundedTerrainBaseKind(PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
-              PSlotWArr17(Slots)^[ActorIndex].W1 + ControlData.Deltas[Direction].Y) = $23) then
+          if (ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
+              PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) = $14) or
+             (ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
+              PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) = $23) then
           begin
             if not NextTileMatchesAnyLayerState(Direction, ActorIndex, 0, 7, 9, 10, 16, 22) then Result := True;
           end
@@ -2534,10 +2568,10 @@ begin
         end;
       2, 4, 11, 14, 19, 21:
         begin
-          if (ReadBoundedTerrainBaseKind(PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
-              PSlotWArr17(Slots)^[ActorIndex].W1 + ControlData.Deltas[Direction].Y) = $13) or
-             (ReadBoundedTerrainBaseKind(PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
-              PSlotWArr17(Slots)^[ActorIndex].W1 + ControlData.Deltas[Direction].Y) = $22) then
+          if (ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
+              PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) = $13) or
+             (ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
+              PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) = $22) then
           begin
             if not NextTileMatchesAnyLayerState(Direction, ActorIndex, 3, 5, 7, 8, 18, 20) then Result := True;
           end
@@ -2548,10 +2582,10 @@ begin
         end;
       3, 7, 8, 15, 18, 20:
         begin
-          if (ReadBoundedTerrainBaseKind(PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
-              PSlotWArr17(Slots)^[ActorIndex].W1 + ControlData.Deltas[Direction].Y) = $11) or
-             (ReadBoundedTerrainBaseKind(PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
-              PSlotWArr17(Slots)^[ActorIndex].W1 + ControlData.Deltas[Direction].Y) = $20) then
+          if (ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
+              PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) = $11) or
+             (ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
+              PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) = $20) then
           begin
             if not NextTileMatchesAnyLayerState(Direction, ActorIndex, 2, 9, 11, 4, 19, 21) then Result := True;
           end
@@ -2654,82 +2688,88 @@ var
   ControlData: TControlData17 absolute UBERMENU.Data3C00;
   ByteRows: PAnimationByteRows17 absolute MAP.TransitionRowsStorage;
 begin
-  if PrimaryActorTileStateMap^[PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
-      PSlotWArr17(Slots)^[ActorIndex].W1 + ControlData.Deltas[Direction].Y] = $FF then
+  if PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
+      PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] = $FF then
   begin
     case Direction of
-      0: if DUMMY.ReadBoundedTerrainBaseKind(PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
-          PSlotWArr17(Slots)^[ActorIndex].W1 + ControlData.Deltas[Direction].Y) >= 10 then
-        PrimaryActorTileStateMap^[PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
-            PSlotWArr17(Slots)^[ActorIndex].W1 + ControlData.Deltas[Direction].Y] :=
+      0: if DUMMY.ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
+          PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) >= 10 then
+        PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
+            PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] :=
               ByteRows^[DUMMY.ReadBoundedTerrainBaseKind(
-              PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
-              PSlotWArr17(Slots)^[ActorIndex].W1 + ControlData.Deltas[Direction].Y) - 10, 0];
-      1: if DUMMY.ReadBoundedTerrainBaseKind(PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
-          PSlotWArr17(Slots)^[ActorIndex].W1 + ControlData.Deltas[Direction].Y) >= 10 then
-        PrimaryActorTileStateMap^[PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
-            PSlotWArr17(Slots)^[ActorIndex].W1 + ControlData.Deltas[Direction].Y] :=
+              PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
+              PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) - 10, 0];
+      1: if DUMMY.ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
+          PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) >= 10 then
+        PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
+            PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] :=
               ByteRows^[DUMMY.ReadBoundedTerrainBaseKind(
-              PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
-              PSlotWArr17(Slots)^[ActorIndex].W1 + ControlData.Deltas[Direction].Y) - 10, 1];
-      2: if DUMMY.ReadBoundedTerrainBaseKind(PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
-          PSlotWArr17(Slots)^[ActorIndex].W1 + ControlData.Deltas[Direction].Y) >= 10 then
-        PrimaryActorTileStateMap^[PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
-            PSlotWArr17(Slots)^[ActorIndex].W1 + ControlData.Deltas[Direction].Y] :=
+              PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
+              PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) - 10, 1];
+      2: if DUMMY.ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
+          PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) >= 10 then
+        PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
+            PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] :=
               ByteRows^[DUMMY.ReadBoundedTerrainBaseKind(
-              PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
-              PSlotWArr17(Slots)^[ActorIndex].W1 + ControlData.Deltas[Direction].Y) - 10, 2];
-      3: if DUMMY.ReadBoundedTerrainBaseKind(PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
-          PSlotWArr17(Slots)^[ActorIndex].W1 + ControlData.Deltas[Direction].Y) >= 10 then
-        PrimaryActorTileStateMap^[PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
-            PSlotWArr17(Slots)^[ActorIndex].W1 + ControlData.Deltas[Direction].Y] :=
+              PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
+              PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) - 10, 2];
+      3: if DUMMY.ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
+          PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) >= 10 then
+        PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
+            PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] :=
               ByteRows^[DUMMY.ReadBoundedTerrainBaseKind(
-              PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
-              PSlotWArr17(Slots)^[ActorIndex].W1 + ControlData.Deltas[Direction].Y) - 10, 3];
+              PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
+              PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) - 10, 3];
     end;
   end
-  else if SecondaryActorTileStateMap^[PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
-      PSlotWArr17(Slots)^[ActorIndex].W1 + ControlData.Deltas[Direction].Y] = $FF then
+  else if SecondaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
+      PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] = $FF then
   begin
     case Direction of
-      0: if DUMMY.ReadBoundedTerrainBaseKind(PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
-          PSlotWArr17(Slots)^[ActorIndex].W1 + ControlData.Deltas[Direction].Y) >= 10 then
-        SecondaryActorTileStateMap^[PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
-            PSlotWArr17(Slots)^[ActorIndex].W1 + ControlData.Deltas[Direction].Y] :=
+      0: if DUMMY.ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
+          PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) >= 10 then
+        SecondaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
+            PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] :=
               ByteRows^[DUMMY.ReadBoundedTerrainBaseKind(
-              PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
-              PSlotWArr17(Slots)^[ActorIndex].W1 + ControlData.Deltas[Direction].Y) - 10, 0];
-      1: if DUMMY.ReadBoundedTerrainBaseKind(PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
-          PSlotWArr17(Slots)^[ActorIndex].W1 + ControlData.Deltas[Direction].Y) >= 10 then
-        SecondaryActorTileStateMap^[PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
-            PSlotWArr17(Slots)^[ActorIndex].W1 + ControlData.Deltas[Direction].Y] :=
+              PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
+              PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) - 10, 0];
+      1: if DUMMY.ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
+          PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) >= 10 then
+        SecondaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
+            PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] :=
               ByteRows^[DUMMY.ReadBoundedTerrainBaseKind(
-              PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
-              PSlotWArr17(Slots)^[ActorIndex].W1 + ControlData.Deltas[Direction].Y) - 10, 1];
-      2: if DUMMY.ReadBoundedTerrainBaseKind(PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
-          PSlotWArr17(Slots)^[ActorIndex].W1 + ControlData.Deltas[Direction].Y) >= 10 then
-        SecondaryActorTileStateMap^[PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
-            PSlotWArr17(Slots)^[ActorIndex].W1 + ControlData.Deltas[Direction].Y] :=
+              PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
+              PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) - 10, 1];
+      2: if DUMMY.ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
+          PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) >= 10 then
+        SecondaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
+            PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] :=
               ByteRows^[DUMMY.ReadBoundedTerrainBaseKind(
-              PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
-              PSlotWArr17(Slots)^[ActorIndex].W1 + ControlData.Deltas[Direction].Y) - 10, 2];
-      3: if DUMMY.ReadBoundedTerrainBaseKind(PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
-          PSlotWArr17(Slots)^[ActorIndex].W1 + ControlData.Deltas[Direction].Y) >= 10 then
-        SecondaryActorTileStateMap^[PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
-            PSlotWArr17(Slots)^[ActorIndex].W1 + ControlData.Deltas[Direction].Y] :=
+              PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
+              PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) - 10, 2];
+      3: if DUMMY.ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
+          PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) >= 10 then
+        SecondaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
+            PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] :=
               ByteRows^[DUMMY.ReadBoundedTerrainBaseKind(
-              PSlotWArr17(Slots)^[ActorIndex].W0 + ControlData.Deltas[Direction].X,
-              PSlotWArr17(Slots)^[ActorIndex].W1 + ControlData.Deltas[Direction].Y) - 10, 3];
+              PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
+              PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) - 10, 3];
     end;
   end;
-  PrimaryActorTileStateMap^[PSlotWArr17(Slots)^[ActorIndex].W0, PSlotWArr17(Slots)^[ActorIndex].W1] := $FF;
-  SecondaryActorTileStateMap^[PSlotWArr17(Slots)^[ActorIndex].W0, PSlotWArr17(Slots)^[ActorIndex].W1] := $FF;
-  if PrimaryActorTileStateMap^[PSlotWArr17(Slots)^[ActorIndex].W0, PSlotWArr17(Slots)^[ActorIndex].W1] = PSlotWArr17(Slots)
+  PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX, PSignedActorSlots(Slots)^[ActorIndex].TileY] :=
+    $FF;
+  SecondaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX, PSignedActorSlots(Slots)^[ActorIndex].TileY] :=
+    $FF;
+  if PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX, PSignedActorSlots(Slots)^[ActorIndex].TileY] =
+    PSignedActorSlots(Slots)
     ^[ActorIndex].W18 then
-    PrimaryActorTileStateMap^[PSlotWArr17(Slots)^[ActorIndex].W0, PSlotWArr17(Slots)^[ActorIndex].W1] := $FF
-  else if SecondaryActorTileStateMap^[PSlotWArr17(Slots)^[ActorIndex].W0, PSlotWArr17(Slots)^[ActorIndex].W1] =
-    PSlotWArr17(Slots)^[ActorIndex].W18 then
-    SecondaryActorTileStateMap^[PSlotWArr17(Slots)^[ActorIndex].W0, PSlotWArr17(Slots)^[ActorIndex].W1] := $FF;
+    PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX, PSignedActorSlots(Slots)^[ActorIndex].TileY] :=
+      $FF
+  else if SecondaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX,
+    PSignedActorSlots(Slots)^[ActorIndex].TileY] =
+    PSignedActorSlots(Slots)^[ActorIndex].W18 then
+    SecondaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX, PSignedActorSlots(Slots)^[ActorIndex].TileY]
+      := $FF;
 end;
 
 { ADDRESS: MAIN 0x00116769 }
@@ -2798,8 +2838,8 @@ var
   J, K: Integer;
 begin
   for I := $24 to $640 do
-    if (PSlotWArr17(Slots)^[I].W0 = TileX) and
-       (PSlotWArr17(Slots)^[I].W1 = TileY) then
+    if (PSignedActorSlots(Slots)^[I].TileX = TileX) and
+       (PSignedActorSlots(Slots)^[I].TileY = TileY) then
       RemoveActorSlot(I);
   if (ReadBoundedStructureTileKind(TileX, TileY) < $FF) and (ReadBoundedStructureTileKind(TileX, TileY) <> $C) then
   begin
@@ -2814,18 +2854,19 @@ begin
         PrimaryActorTileStateMap^[X, Y] := $FF;
         SecondaryActorTileStateMap^[X, Y] := $FF;
         for I := $24 to $640 do
-          if (PSlotWArr17(Slots)^[I].W0 = Integer(Spot.X) + J) and
-             (PSlotWArr17(Slots)^[I].W1 = Integer(Spot.Y) + K) then
-            case PSlotWArr17(Slots)^[I].B17 of
+          if (PSignedActorSlots(Slots)^[I].TileX = Integer(Spot.X) + J) and
+             (PSignedActorSlots(Slots)^[I].TileY = Integer(Spot.Y) + K) then
+            case PSignedActorSlots(Slots)^[I].Kind of
               7, $A, 8, $B, 9, $C:
-                if PSlotWArr17(Slots)^[I].B15 = 0 then
+                if PSignedActorSlots(Slots)^[I].B15 = 0 then
                 begin
-                  PSlotWArr17(Slots)^[I].B17 := 0;
-                  PrimaryActorTileStateMap^[PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1] := $FF;
-                  SecondaryActorTileStateMap^[PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1] := $FF;
+                  PSignedActorSlots(Slots)^[I].Kind := 0;
+                  PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[I].TileX, PSignedActorSlots(Slots)^[I].TileY] := $FF;
+                  SecondaryActorTileStateMap^[PSignedActorSlots(Slots)^[I].TileX, PSignedActorSlots(Slots)^[I].TileY] :=
+                    $FF;
                 end;
               $19, $25, 1: ;
-              else PSlotWArr17(Slots)^[I].B17 := 0;
+              else PSignedActorSlots(Slots)^[I].Kind := 0;
             end;
       end;
   end;
@@ -2884,7 +2925,7 @@ var
   I: Word;
 begin
   for I := 0 to $23 do
-    PSlotWArr17(Slots)^[I].B17 := 0;
+    PSignedActorSlots(Slots)^[I].Kind := 0;
   PWord6C(@ToolPreviewStorage[0])^ := 0;
   PWord6C(@PreviewKindStorage[0])^ := 0;
 end;
@@ -2895,47 +2936,47 @@ var
   Maps: TAnimationMaps17 absolute SCHLUSS.Data3200;
   HalfHeight: Integer absolute MAP.SpriteHalfHeightStorage;
 begin
-  case PSlotWArr17(Slots)^[ActorIndex].B17 of
-    $22: PSlotWArr17(Slots)^[ActorIndex].W5 := Maps.Direction8[DATEN.Pred7c,
-      PAnimationFrames17(G6FC6)^[PSlotWArr17(Slots)^[ActorIndex].W4,
-        Word(PSlotWArr17(Slots)^[ActorIndex].L1A)].Direction] + $133;
-    $23: PSlotWArr17(Slots)^[ActorIndex].W5 := Maps.Direction8[DATEN.Pred7c,
-      PAnimationFrames17(G6FC6)^[PSlotWArr17(Slots)^[ActorIndex].W4,
-        Word(PSlotWArr17(Slots)^[ActorIndex].L1A)].Direction] + $133 + 8;
-    $24: PSlotWArr17(Slots)^[ActorIndex].W5 := Maps.Direction8[DATEN.Pred7c,
-      PAnimationFrames17(G6FC6)^[PSlotWArr17(Slots)^[ActorIndex].W4,
-        Word(PSlotWArr17(Slots)^[ActorIndex].L1A)].Direction] + $133 + $10;
+  case PSignedActorSlots(Slots)^[ActorIndex].Kind of
+    $22: PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.Direction8[DATEN.MapFacing,
+      PAnimationFrames17(G6FC6)^[PSignedActorSlots(Slots)^[ActorIndex].W4,
+        Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].Direction] + $133;
+    $23: PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.Direction8[DATEN.MapFacing,
+      PAnimationFrames17(G6FC6)^[PSignedActorSlots(Slots)^[ActorIndex].W4,
+        Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].Direction] + $133 + 8;
+    $24: PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.Direction8[DATEN.MapFacing,
+      PAnimationFrames17(G6FC6)^[PSignedActorSlots(Slots)^[ActorIndex].W4,
+        Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].Direction] + $133 + $10;
   end;
-  G6FE6 := PSpriteDimensions17(G6FEA)^[PSlotWArr17(Slots)^[ActorIndex].W5].Width div 2;
-  HalfHeight := PSpriteDimensions17(G6FEA)^[PSlotWArr17(Slots)^[ActorIndex].W5].Height div 2;
-  PSlotWArr17(Slots)^[ActorIndex].W2 := PAnimationFrames17(G6FC6)^[
-    Maps.Direction8[DATEN.Pred7c, PSlotWArr17(Slots)^[ActorIndex].W4],
-    Word(PSlotWArr17(Slots)^[ActorIndex].L1A)].X - Integer(G6FE6);
-  PSlotWArr17(Slots)^[ActorIndex].W3 := PAnimationFrames17(G6FC6)^[
-    Maps.Direction8[DATEN.Pred7c, PSlotWArr17(Slots)^[ActorIndex].W4],
-    Word(PSlotWArr17(Slots)^[ActorIndex].L1A)].Y - HalfHeight;
+  G6FE6 := PSpriteDimensions17(G6FEA)^[PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex].Width div 2;
+  HalfHeight := PSpriteDimensions17(G6FEA)^[PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex].Height div 2;
+  PSignedActorSlots(Slots)^[ActorIndex].OffsetX := PAnimationFrames17(G6FC6)^[
+    Maps.Direction8[DATEN.MapFacing, PSignedActorSlots(Slots)^[ActorIndex].W4],
+    Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].X - Integer(G6FE6);
+  PSignedActorSlots(Slots)^[ActorIndex].OffsetY := PAnimationFrames17(G6FC6)^[
+    Maps.Direction8[DATEN.MapFacing, PSignedActorSlots(Slots)^[ActorIndex].W4],
+    Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].Y - HalfHeight;
 end;
 
 { ADDRESS: MAIN 0x00116ee7 }
 procedure UpdateKind32To33SpriteOffsets(ActorIndex: Word);
 var Maps: TAnimationMaps17 absolute SCHLUSS.Data3200;
 begin
-  case PSlotWArr17(Slots)^[ActorIndex].B17 of
-    $20: PSlotWArr17(Slots)^[ActorIndex].W5 := Maps.Direction8[DATEN.Pred7c,
-      PAnimationFrames17(G6FC6)^[PSlotWArr17(Slots)^[ActorIndex].W4,
-        Word(PSlotWArr17(Slots)^[ActorIndex].L1A)].Direction] + $123;
-    $21: PSlotWArr17(Slots)^[ActorIndex].W5 := Maps.Direction8[DATEN.Pred7c,
-      PAnimationFrames17(G6FC6)^[PSlotWArr17(Slots)^[ActorIndex].W4,
-        Word(PSlotWArr17(Slots)^[ActorIndex].L1A)].Direction] + $123 + 8;
+  case PSignedActorSlots(Slots)^[ActorIndex].Kind of
+    $20: PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.Direction8[DATEN.MapFacing,
+      PAnimationFrames17(G6FC6)^[PSignedActorSlots(Slots)^[ActorIndex].W4,
+        Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].Direction] + $123;
+    $21: PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.Direction8[DATEN.MapFacing,
+      PAnimationFrames17(G6FC6)^[PSignedActorSlots(Slots)^[ActorIndex].W4,
+        Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].Direction] + $123 + 8;
   end;
-  PSlotWArr17(Slots)^[ActorIndex].W2 := PAnimationFrames17(G6FC6)^[
-    Maps.Direction8[DATEN.Pred7c, PSlotWArr17(Slots)^[ActorIndex].W4],
-    Word(PSlotWArr17(Slots)^[ActorIndex].L1A)].X -
-    PSpriteDimensions17(G6FEA)^[PSlotWArr17(Slots)^[ActorIndex].W5].Width div 2;
-  PSlotWArr17(Slots)^[ActorIndex].W3 := PAnimationFrames17(G6FC6)^[
-    Maps.Direction8[DATEN.Pred7c, PSlotWArr17(Slots)^[ActorIndex].W4],
-    Word(PSlotWArr17(Slots)^[ActorIndex].L1A)].Y -
-    PSpriteDimensions17(G6FEA)^[PSlotWArr17(Slots)^[ActorIndex].W5].Height div 2;
+  PSignedActorSlots(Slots)^[ActorIndex].OffsetX := PAnimationFrames17(G6FC6)^[
+    Maps.Direction8[DATEN.MapFacing, PSignedActorSlots(Slots)^[ActorIndex].W4],
+    Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].X -
+    PSpriteDimensions17(G6FEA)^[PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex].Width div 2;
+  PSignedActorSlots(Slots)^[ActorIndex].OffsetY := PAnimationFrames17(G6FC6)^[
+    Maps.Direction8[DATEN.MapFacing, PSignedActorSlots(Slots)^[ActorIndex].W4],
+    Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].Y -
+    PSpriteDimensions17(G6FEA)^[PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex].Height div 2;
 end;
 
 {$F-}
@@ -2943,88 +2984,88 @@ end;
 procedure UpdateKind7To9PairedSprites(ActorIndex: Word);
 var Maps: TAnimationMaps17 absolute SCHLUSS.Data3200;
 begin
-  case PSlotWArr17(Slots)^[ActorIndex].W4 of
+  case PSignedActorSlots(Slots)^[ActorIndex].W4 of
     $1B:
       begin
-        case PSlotWArr17(Slots)^[ActorIndex].B17 of
+        case PSignedActorSlots(Slots)^[ActorIndex].Kind of
           7:
             begin
-              PSlotWArr17(Slots)^[ActorIndex].W5 := Maps.Direction8[DATEN.Pred7c,
+              PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.Direction8[DATEN.MapFacing,
                 PCoordinateFrameBanks17(G6FE2)^[10, 0].Direction] + $6B;
-              PSlotWArr17(Slots)^[ActorIndex + 100].W5 := Maps.Direction8[DATEN.Pred7c,
+              PSignedActorSlots(Slots)^[ActorIndex + 100].SpriteIndex := Maps.Direction8[DATEN.MapFacing,
                 PCoordinateFrameBanks17(G6FE2)^[10, 0].Direction] + $83;
             end;
           8:
             begin
-              PSlotWArr17(Slots)^[ActorIndex].W5 := Maps.Direction8[DATEN.Pred7c,
+              PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.Direction8[DATEN.MapFacing,
                 PCoordinateFrameBanks17(G6FE2)^[10, 0].Direction] + $6B + 8;
-              PSlotWArr17(Slots)^[ActorIndex + 100].W5 := Maps.Direction8[DATEN.Pred7c,
+              PSignedActorSlots(Slots)^[ActorIndex + 100].SpriteIndex := Maps.Direction8[DATEN.MapFacing,
                 PCoordinateFrameBanks17(G6FE2)^[10, 0].Direction] + $83 + 8;
             end;
           9:
             begin
-              PSlotWArr17(Slots)^[ActorIndex].W5 := Maps.Direction8[DATEN.Pred7c,
+              PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.Direction8[DATEN.MapFacing,
                 PCoordinateFrameBanks17(G6FE2)^[10, 0].Direction] + $6B + $10;
-              PSlotWArr17(Slots)^[ActorIndex + 100].W5 := Maps.Direction8[DATEN.Pred7c,
+              PSignedActorSlots(Slots)^[ActorIndex + 100].SpriteIndex := Maps.Direction8[DATEN.MapFacing,
                 PCoordinateFrameBanks17(G6FE2)^[10, 0].Direction] + $83 + $10;
             end;
         end;
       end;
     $23:
       begin
-        case PSlotWArr17(Slots)^[ActorIndex].B17 of
+        case PSignedActorSlots(Slots)^[ActorIndex].Kind of
           7:
             begin
-              PSlotWArr17(Slots)^[ActorIndex].W5 := Maps.Direction8[DATEN.Pred7c,
+              PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.Direction8[DATEN.MapFacing,
                 PCoordinateFrameBanks17(G6FE2)^[13, 0].Direction] + $6B;
-              PSlotWArr17(Slots)^[ActorIndex + 100].W5 := Maps.Direction8[DATEN.Pred7c,
+              PSignedActorSlots(Slots)^[ActorIndex + 100].SpriteIndex := Maps.Direction8[DATEN.MapFacing,
                 PCoordinateFrameBanks17(G6FE2)^[13, 0].Direction] + $83;
             end;
           8:
             begin
-              PSlotWArr17(Slots)^[ActorIndex].W5 := Maps.Direction8[DATEN.Pred7c,
+              PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.Direction8[DATEN.MapFacing,
                 PCoordinateFrameBanks17(G6FE2)^[13, 0].Direction] + $6B + 8;
-              PSlotWArr17(Slots)^[ActorIndex + 100].W5 := Maps.Direction8[DATEN.Pred7c,
+              PSignedActorSlots(Slots)^[ActorIndex + 100].SpriteIndex := Maps.Direction8[DATEN.MapFacing,
                 PCoordinateFrameBanks17(G6FE2)^[13, 0].Direction] + $83 + 8;
             end;
           9:
             begin
-              PSlotWArr17(Slots)^[ActorIndex].W5 := Maps.Direction8[DATEN.Pred7c,
+              PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.Direction8[DATEN.MapFacing,
                 PCoordinateFrameBanks17(G6FE2)^[13, 0].Direction] + $6B + $10;
-              PSlotWArr17(Slots)^[ActorIndex + 100].W5 := Maps.Direction8[DATEN.Pred7c,
+              PSignedActorSlots(Slots)^[ActorIndex + 100].SpriteIndex := Maps.Direction8[DATEN.MapFacing,
                 PCoordinateFrameBanks17(G6FE2)^[13, 0].Direction] + $83 + $10;
             end;
         end;
       end;
     else
       begin
-        case PSlotWArr17(Slots)^[ActorIndex].B17 of
+        case PSignedActorSlots(Slots)^[ActorIndex].Kind of
           7:
             begin
-              PSlotWArr17(Slots)^[ActorIndex].W5 := Maps.Direction8[DATEN.Pred7c,
-                PCoordinateFrameBanks17(G6FE2)^[PSlotWArr17(Slots)^[ActorIndex].W18,
-            Word(PSlotWArr17(Slots)^[ActorIndex].L1A)].Direction] + $6B;
-              PSlotWArr17(Slots)^[ActorIndex + 100].W5 := Maps.Direction8[DATEN.Pred7c,
-                PCoordinateFrameBanks17(G6FE2)^[PSlotWArr17(Slots)^[ActorIndex].W18,
-            Word(PSlotWArr17(Slots)^[ActorIndex].L1A)].Direction] + $83;
+              PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.Direction8[DATEN.MapFacing,
+                PCoordinateFrameBanks17(G6FE2)^[PSignedActorSlots(Slots)^[ActorIndex].W18,
+            Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].Direction] + $6B;
+              PSignedActorSlots(Slots)^[ActorIndex + 100].SpriteIndex := Maps.Direction8[DATEN.MapFacing,
+                PCoordinateFrameBanks17(G6FE2)^[PSignedActorSlots(Slots)^[ActorIndex].W18,
+            Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].Direction] + $83;
             end;
           8:
             begin
-              PSlotWArr17(Slots)^[ActorIndex].W5 := Maps.Direction8[DATEN.Pred7c,
-                PCoordinateFrameBanks17(G6FE2)^[PSlotWArr17(Slots)^[ActorIndex].W18,
-            Word(PSlotWArr17(Slots)^[ActorIndex].L1A)].Direction] + $6B + 8;
-              PSlotWArr17(Slots)^[ActorIndex + 100].W5 := Maps.Direction8[DATEN.Pred7c,
-                PCoordinateFrameBanks17(G6FE2)^[PSlotWArr17(Slots)^[ActorIndex].W18,
-            Word(PSlotWArr17(Slots)^[ActorIndex].L1A)].Direction] + $83 + 8;
+              PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.Direction8[DATEN.MapFacing,
+                PCoordinateFrameBanks17(G6FE2)^[PSignedActorSlots(Slots)^[ActorIndex].W18,
+            Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].Direction] + $6B + 8;
+              PSignedActorSlots(Slots)^[ActorIndex + 100].SpriteIndex := Maps.Direction8[DATEN.MapFacing,
+                PCoordinateFrameBanks17(G6FE2)^[PSignedActorSlots(Slots)^[ActorIndex].W18,
+            Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].Direction] + $83 + 8;
             end;
           9:
             begin
-              PSlotWArr17(Slots)^[ActorIndex].W5 := Maps.Direction8[DATEN.Pred7c,
-                PCoordinateFrameBanks17(G6FE2)^[PSlotWArr17(Slots)^[ActorIndex].W18,
-            Word(PSlotWArr17(Slots)^[ActorIndex].L1A)].Direction] + $6B + $10;
-              PSlotWArr17(Slots)^[ActorIndex + 100].W5 := Maps.Direction8[DATEN.Pred7c,
-                PCoordinateFrameBanks17(G6FE2)^[PSlotWArr17(Slots)^[ActorIndex].W18,
-            Word(PSlotWArr17(Slots)^[ActorIndex].L1A)].Direction] + $83 + $10;
+              PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.Direction8[DATEN.MapFacing,
+                PCoordinateFrameBanks17(G6FE2)^[PSignedActorSlots(Slots)^[ActorIndex].W18,
+            Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].Direction] + $6B + $10;
+              PSignedActorSlots(Slots)^[ActorIndex + 100].SpriteIndex := Maps.Direction8[DATEN.MapFacing,
+                PCoordinateFrameBanks17(G6FE2)^[PSignedActorSlots(Slots)^[ActorIndex].W18,
+            Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].Direction] + $83 + $10;
             end;
         end;
       end;
@@ -3038,35 +3079,40 @@ var
   Maps: TAnimationMaps17 absolute SCHLUSS.Data3200;
   HalfHeight: Integer absolute MAP.SpriteHalfHeightStorage;
 begin
-  PSlotWArr17(Slots)^[ActorIndex].W5 :=
-    Maps.Direction8[DATEN.Pred7c, PAnimationFrames17(G6FC6)^[PSlotWArr17(Slots)^[ActorIndex].W4,
-      Word(PSlotWArr17(Slots)^[ActorIndex].L1A)].Direction] +
-    $198 + ((PSlotWArr17(Slots)^[ActorIndex].L1A + LongInt(Integer(PSlotWArr17(Slots)^[ActorIndex].W26))) and 1) * 8;
-  G6FE6 := PSpriteDimensions17(G6FEA)^[PSlotWArr17(Slots)^[ActorIndex].W5].Width div 2;
-  HalfHeight := PSpriteDimensions17(G6FEA)^[PSlotWArr17(Slots)^[ActorIndex].W5].Height div 2;
-  PSlotWArr17(Slots)^[ActorIndex].W2 :=
-    PCoordinateFrameBanks17(G6FE2)^[Maps.Direction16[DATEN.Pred7c, PSlotWArr17(Slots)^[ActorIndex].W4],
-    Word(PSlotWArr17(Slots)^[ActorIndex].L1A)].X - Integer(G6FE6);
+  PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex :=
+    Maps.Direction8[DATEN.MapFacing, PAnimationFrames17(G6FC6)^[PSignedActorSlots(Slots)^[ActorIndex].W4,
+      Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].Direction] +
+    $198 + ((PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue +
+      LongInt(Integer(PSignedActorSlots(Slots)^[ActorIndex].W26))) and 1) * 8;
+  G6FE6 := PSpriteDimensions17(G6FEA)^[PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex].Width div 2;
+  HalfHeight := PSpriteDimensions17(G6FEA)^[PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex].Height div 2;
+  PSignedActorSlots(Slots)^[ActorIndex].OffsetX :=
+    PCoordinateFrameBanks17(G6FE2)^[Maps.Direction16[DATEN.MapFacing, PSignedActorSlots(Slots)^[ActorIndex].W4],
+    Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].X - Integer(G6FE6);
   { Both identical arms retain the native branch layout. }
-  if PSlotWArr17(Slots)^[ActorIndex].W1E = 1 then
-    PSlotWArr17(Slots)^[ActorIndex].W3 :=
-    PCoordinateFrameBanks17(G6FE2)^[Maps.Direction16[DATEN.Pred7c, PSlotWArr17(Slots)^[ActorIndex].W4],
-    Word(PSlotWArr17(Slots)^[ActorIndex].L1A)].Y - Integer(PSlotWArr17(Slots)^[ActorIndex].W26) - 5 +
-      Integer(GFX.GetMaxCellHeight(PSlotWArr17(Slots)^[ActorIndex].W0, PSlotWArr17(Slots)^[ActorIndex].W1)) - HalfHeight
+  if PSignedActorSlots(Slots)^[ActorIndex].W1E = 1 then
+    PSignedActorSlots(Slots)^[ActorIndex].OffsetY :=
+    PCoordinateFrameBanks17(G6FE2)^[Maps.Direction16[DATEN.MapFacing, PSignedActorSlots(Slots)^[ActorIndex].W4],
+    Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].Y - Integer(PSignedActorSlots(Slots)^[ActorIndex].W26) -
+      5 +
+      Integer(GFX.GetMaxCellHeight(PSignedActorSlots(Slots)^[ActorIndex].TileX,
+        PSignedActorSlots(Slots)^[ActorIndex].TileY)) - HalfHeight
   else
-    PSlotWArr17(Slots)^[ActorIndex].W3 :=
-    PCoordinateFrameBanks17(G6FE2)^[Maps.Direction16[DATEN.Pred7c, PSlotWArr17(Slots)^[ActorIndex].W4],
-    Word(PSlotWArr17(Slots)^[ActorIndex].L1A)].Y - Integer(PSlotWArr17(Slots)^[ActorIndex].W26) - 5 +
-      Integer(GFX.GetMaxCellHeight(PSlotWArr17(Slots)^[ActorIndex].W0, PSlotWArr17(Slots)^[ActorIndex].W1)) - HalfHeight;
-  PSlotWArr17(Slots)^[ActorIndex + 100].W5 :=
-    Maps.Direction8[DATEN.Pred7c, PAnimationFrames17(G6FC6)^[PSlotWArr17(Slots)^[ActorIndex].W4,
-      Word(PSlotWArr17(Slots)^[ActorIndex].L1A)].Direction] + $198 + $10;
-  PSlotWArr17(Slots)^[ActorIndex + 100].W2 :=
-    PCoordinateFrameBanks17(G6FE2)^[Maps.Direction16[DATEN.Pred7c, PSlotWArr17(Slots)^[ActorIndex].W4],
-    Word(PSlotWArr17(Slots)^[ActorIndex].L1A)].X - Integer(G6FE6);
-  PSlotWArr17(Slots)^[ActorIndex + 100].W3 :=
-    PCoordinateFrameBanks17(G6FE2)^[Maps.Direction16[DATEN.Pred7c, PSlotWArr17(Slots)^[ActorIndex].W4],
-    Word(PSlotWArr17(Slots)^[ActorIndex].L1A)].Y - HalfHeight + 5;
+    PSignedActorSlots(Slots)^[ActorIndex].OffsetY :=
+    PCoordinateFrameBanks17(G6FE2)^[Maps.Direction16[DATEN.MapFacing, PSignedActorSlots(Slots)^[ActorIndex].W4],
+    Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].Y - Integer(PSignedActorSlots(Slots)^[ActorIndex].W26) -
+      5 +
+      Integer(GFX.GetMaxCellHeight(PSignedActorSlots(Slots)^[ActorIndex].TileX,
+        PSignedActorSlots(Slots)^[ActorIndex].TileY)) - HalfHeight;
+  PSignedActorSlots(Slots)^[ActorIndex + 100].SpriteIndex :=
+    Maps.Direction8[DATEN.MapFacing, PAnimationFrames17(G6FC6)^[PSignedActorSlots(Slots)^[ActorIndex].W4,
+      Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].Direction] + $198 + $10;
+  PSignedActorSlots(Slots)^[ActorIndex + 100].OffsetX :=
+    PCoordinateFrameBanks17(G6FE2)^[Maps.Direction16[DATEN.MapFacing, PSignedActorSlots(Slots)^[ActorIndex].W4],
+    Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].X - Integer(G6FE6);
+  PSignedActorSlots(Slots)^[ActorIndex + 100].OffsetY :=
+    PCoordinateFrameBanks17(G6FE2)^[Maps.Direction16[DATEN.MapFacing, PSignedActorSlots(Slots)^[ActorIndex].W4],
+    Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].Y - HalfHeight + 5;
 end;
 
 {$F-}
@@ -3080,27 +3126,28 @@ var
   Coordinates65: TCoordinate65Span17 absolute UBERMENU.Data3600;
 begin
   for I := 0 to $640 do
-    case PSlotWArr17(Slots)^[I].B17 of
+    case PSignedActorSlots(Slots)^[I].Kind of
       26, 27, 40, 49, 59, 63, 68, 69, 71, 72, 73, 74, 75, 76:
         begin
           GFX.NormalizeMapPoint(PPositionSlots17(Slots)^[I].Position, Origin);
-          PSlotWArr17(Slots)^[I].W0 := Maps.Coordinate3[DATEN.Pred7c, 0].X + Integer(Origin.X);
-          PSlotWArr17(Slots)^[I].W1 := Maps.Coordinate3[DATEN.Pred7c, 0].Y + Integer(Origin.Y);
+          PSignedActorSlots(Slots)^[I].TileX := Maps.Coordinate3[DATEN.MapFacing, 0].X + Integer(Origin.X);
+          PSignedActorSlots(Slots)^[I].TileY := Maps.Coordinate3[DATEN.MapFacing, 0].Y + Integer(Origin.Y);
         end;
       28, 29, 30, 31, 50, 52, 60, 61, 64, 77, 78, 79, 80:
         begin
           GFX.NormalizeMapPoint(PPositionSlots17(Slots)^[I].Position, Origin);
-          PSlotWArr17(Slots)^[I].W0 := Maps.Coordinate3[DATEN.Pred7c, 1].X + Integer(Origin.X);
-          PSlotWArr17(Slots)^[I].W1 := Maps.Coordinate3[DATEN.Pred7c, 1].Y + Integer(Origin.Y);
+          PSignedActorSlots(Slots)^[I].TileX := Maps.Coordinate3[DATEN.MapFacing, 1].X + Integer(Origin.X);
+          PSignedActorSlots(Slots)^[I].TileY := Maps.Coordinate3[DATEN.MapFacing, 1].Y + Integer(Origin.Y);
         end;
       62:
         begin
           GFX.NormalizeMapPoint(PPositionSlots17(Slots)^[I].Position, Origin);
-          PSlotWArr17(Slots)^[I].W0 := Maps.Coordinate3[DATEN.Pred7c, 2].X + Integer(Origin.X);
-          PSlotWArr17(Slots)^[I].W1 := Maps.Coordinate3[DATEN.Pred7c, 2].Y + Integer(Origin.Y);
+          PSignedActorSlots(Slots)^[I].TileX := Maps.Coordinate3[DATEN.MapFacing, 2].X + Integer(Origin.X);
+          PSignedActorSlots(Slots)^[I].TileY := Maps.Coordinate3[DATEN.MapFacing, 2].Y + Integer(Origin.Y);
         end;
-      42, 70: PSlotWArr17(Slots)^[I].W5 := GetRotatedTileVariant(PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)
-        ^[I].W1) + $17C;
+      42, 70: PSignedActorSlots(Slots)^[I].SpriteIndex := GetRotatedTileVariant(PSignedActorSlots(Slots)^[I].TileX,
+        PSignedActorSlots(Slots)
+        ^[I].TileY) + $17C;
       17, 18, 19, 20, 21, 22: UpdateKind17To22SpriteOffsets(I);
       32, 33: UpdateKind32To33SpriteOffsets(I);
       34, 35, 36: UpdateKind34To36SpriteOffsets(I);
@@ -3109,56 +3156,60 @@ begin
       53:
         begin
           OBJEKT.UpdateActorNegativeYOffsets(I);
-          PSlotWArr17(Slots)^[I].W5 := Maps.Sprite53[DATEN.Pred7c,
-            PSlotWArr17(Slots)^[I].B17] + Integer(PSlotWArr17(Slots)^[I].W18);
+          PSignedActorSlots(Slots)^[I].SpriteIndex := Maps.Sprite53[DATEN.MapFacing,
+            PSignedActorSlots(Slots)^[I].Kind] + Integer(PSignedActorSlots(Slots)^[I].W18);
         end;
       54:
         begin
           OBJEKT.UpdateActorNegativeXOffsets(I);
-          PSlotWArr17(Slots)^[I].W5 := Maps.Sprite53[DATEN.Pred7c,
-            PSlotWArr17(Slots)^[I].B17] + Integer(PSlotWArr17(Slots)^[I].W18);
+          PSignedActorSlots(Slots)^[I].SpriteIndex := Maps.Sprite53[DATEN.MapFacing,
+            PSignedActorSlots(Slots)^[I].Kind] + Integer(PSignedActorSlots(Slots)^[I].W18);
         end;
       55:
         begin
           OBJEKT.UpdateActorTwoStepNegativeYOffsets(I);
-          PSlotWArr17(Slots)^[I].W5 := Maps.Sprite53[DATEN.Pred7c,
-            PSlotWArr17(Slots)^[I].B17] + Integer(PSlotWArr17(Slots)^[I].W18);
+          PSignedActorSlots(Slots)^[I].SpriteIndex := Maps.Sprite53[DATEN.MapFacing,
+            PSignedActorSlots(Slots)^[I].Kind] + Integer(PSignedActorSlots(Slots)^[I].W18);
         end;
       56:
         begin
           OBJEKT.UpdateActorTwoStepNegativeXOffsets(I);
-          PSlotWArr17(Slots)^[I].W5 := Maps.Sprite53[DATEN.Pred7c,
-            PSlotWArr17(Slots)^[I].B17] + Integer(PSlotWArr17(Slots)^[I].W18);
+          PSignedActorSlots(Slots)^[I].SpriteIndex := Maps.Sprite53[DATEN.MapFacing,
+            PSignedActorSlots(Slots)^[I].Kind] + Integer(PSignedActorSlots(Slots)^[I].W18);
         end;
       57:
         begin
-          PSlotWArr17(Slots)^[I].W5 := Maps.Sprite53[DATEN.Pred7c,
-            PSlotWArr17(Slots)^[I].B17] + Integer(PSlotWArr17(Slots)^[I].W18);
+          PSignedActorSlots(Slots)^[I].SpriteIndex := Maps.Sprite53[DATEN.MapFacing,
+            PSignedActorSlots(Slots)^[I].Kind] + Integer(PSignedActorSlots(Slots)^[I].W18);
         end;
       58:
         begin
-          PSlotWArr17(Slots)^[I].W5 := Maps.Sprite53[DATEN.Pred7c,
-            PSlotWArr17(Slots)^[I].B17] + Integer(PSlotWArr17(Slots)^[I].W18);
+          PSignedActorSlots(Slots)^[I].SpriteIndex := Maps.Sprite53[DATEN.MapFacing,
+            PSignedActorSlots(Slots)^[I].Kind] + Integer(PSignedActorSlots(Slots)^[I].W18);
         end;
       51:
         begin
           GFX.NormalizeMapPoint(PPositionSlots17(Slots)^[I].Position, Origin);
-          X := Maps.Terrain51[DATEN.Pred7c,
-            ReadBoundedStructureTileKind(PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1)].X + Integer(Origin.X);
-          Y := Maps.Terrain51[DATEN.Pred7c,
-            ReadBoundedStructureTileKind(PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1)].Y + Integer(Origin.Y);
-          PSlotWArr17(Slots)^[I].W0 := X;
-          PSlotWArr17(Slots)^[I].W1 := Y;
+          X := Maps.Terrain51[DATEN.MapFacing,
+            ReadBoundedStructureTileKind(PSignedActorSlots(Slots)^[I].TileX, PSignedActorSlots(Slots)^[I].TileY)].X +
+              Integer(Origin.X);
+          Y := Maps.Terrain51[DATEN.MapFacing,
+            ReadBoundedStructureTileKind(PSignedActorSlots(Slots)^[I].TileX, PSignedActorSlots(Slots)^[I].TileY)].Y +
+              Integer(Origin.Y);
+          PSignedActorSlots(Slots)^[I].TileX := X;
+          PSignedActorSlots(Slots)^[I].TileY := Y;
         end;
       65:
         begin
           GFX.NormalizeMapPoint(PPositionSlots17(Slots)^[I].Position, Origin);
-          X := Coordinates65.Cells[DATEN.Pred7c,
-            ReadBoundedStructureTileKind(PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1)].X + Integer(Origin.X);
-          Y := Coordinates65.Cells[DATEN.Pred7c,
-            ReadBoundedStructureTileKind(PSlotWArr17(Slots)^[I].W0, PSlotWArr17(Slots)^[I].W1)].Y + Integer(Origin.Y);
-          PSlotWArr17(Slots)^[I].W0 := X;
-          PSlotWArr17(Slots)^[I].W1 := Y;
+          X := Coordinates65.Cells[DATEN.MapFacing,
+            ReadBoundedStructureTileKind(PSignedActorSlots(Slots)^[I].TileX, PSignedActorSlots(Slots)^[I].TileY)].X +
+              Integer(Origin.X);
+          Y := Coordinates65.Cells[DATEN.MapFacing,
+            ReadBoundedStructureTileKind(PSignedActorSlots(Slots)^[I].TileX, PSignedActorSlots(Slots)^[I].TileY)].Y +
+              Integer(Origin.Y);
+          PSignedActorSlots(Slots)^[I].TileX := X;
+          PSignedActorSlots(Slots)^[I].TileY := Y;
         end;
     end;
 end;
@@ -3198,7 +3249,7 @@ begin
   RefreshActorsForViewRotation;
   if Data0000_004E[$6] <> 0 then
   begin
-    if G0056 = 1 then
+    if ActorFrameEnabled = 1 then
     begin
       SpawnWorldAndViewportActors;
       CollectAndSortVisibleActors;
@@ -3209,7 +3260,7 @@ begin
       if (SmallInt(ActiveMapToolMode) <= $15) and (SmallInt(ActiveMapToolMode) >= 8) or (ActiveMapToolMode =
         6) or (ActiveMapToolMode = 7) then
         RenderConstructionPreview;
-      TImage(PRec6532(MainScreenFormPtr)^.P184).Refresh;
+      TImage(PAnimationMapWindowView(MainScreenFormPtr)^.MapImage).Refresh;
       if (SmallInt(ActiveMapToolMode) <= $15) and (SmallInt(ActiveMapToolMode) >= 8) or (ActiveMapToolMode =
         6) or (ActiveMapToolMode = 7) then
         RestoreObjectBackgroundRects;
@@ -3217,7 +3268,7 @@ begin
     end;
   end
   else
-    TImage(PRec6532(MainScreenFormPtr)^.P184).Refresh;
+    TImage(PAnimationMapWindowView(MainScreenFormPtr)^.MapImage).Refresh;
 end;
 
 {$F-}
@@ -3322,10 +3373,10 @@ procedure InitializeAnimationSubsystem;
 type
   PTransitionStorage = ^Pointer;
   TActorSlotInitView = packed record
-    TileX, TileY, PixelOffsetX, PixelOffsetY, W4, SpriteIndex, W6, W7, W8, W9: Word;
+    TileX, TileY, PixelOffsetX, PixelOffsetY, W4, SpriteIndex, ScreenLeft, ScreenTop, ScreenWidth, ScreenHeight: Word;
     B14, B15, Visible, Kind: Byte;
     W18: Word;
-    L1A: LongInt;
+    KindSpecificValue: LongInt;
     Tail: array[0..9] of Byte;
   end;
   TActorSlotInitViews = array[0..0] of TActorSlotInitView;
@@ -3359,14 +3410,14 @@ begin
     PActorSlotInitViews(Slots)^[I].PixelOffsetY := 0;
     PActorSlotInitViews(Slots)^[I].W4 := 0;
     PActorSlotInitViews(Slots)^[I].SpriteIndex := 0;
-    PActorSlotInitViews(Slots)^[I].W6 := 0;
-    PActorSlotInitViews(Slots)^[I].W7 := 0;
-    PActorSlotInitViews(Slots)^[I].W8 := 0;
-    PActorSlotInitViews(Slots)^[I].W9 := 0;
+    PActorSlotInitViews(Slots)^[I].ScreenLeft := 0;
+    PActorSlotInitViews(Slots)^[I].ScreenTop := 0;
+    PActorSlotInitViews(Slots)^[I].ScreenWidth := 0;
+    PActorSlotInitViews(Slots)^[I].ScreenHeight := 0;
     PActorSlotInitViews(Slots)^[I].Visible := 0;
     PActorSlotInitViews(Slots)^[I].Kind := 0;
     PActorSlotInitViews(Slots)^[I].W18 := 0;
-    PActorSlotInitViews(Slots)^[I].L1A := 100;
+    PActorSlotInitViews(Slots)^[I].KindSpecificValue := 100;
   end;
   for I := 1 to LastReservedActorSlot do
     PActorSlotInitViews(Slots)^[I].Kind := 6;
@@ -3384,14 +3435,14 @@ end;
 { ADDRESS: MAIN 0x001188bb }
 procedure ReleaseAnimationSubsystem;
 type
-  PPointer88BB = ^Pointer;
+  PTransitionRowsSlot = ^Pointer;
 begin
   FreeMem(Slots, $FA28);
   FreeMem(G6FEA, $3AB2);
   FreeMem(Table, $1D60);
   FreeMem(PrimaryActorTileStateMap, $F619);
   FreeMem(SecondaryActorTileStateMap, $F619);
-  FreeMem(PPointer88BB(@TransitionRowsStorage[0])^, $194);
+  FreeMem(PTransitionRowsSlot(@TransitionRowsStorage[0])^, $194);
   FreeMem(G6FE2, $BA0);
   FreeMem(VisibleActorsPtr, $258C);
   FreeMem(G6FC6, $300);

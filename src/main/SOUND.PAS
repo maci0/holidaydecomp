@@ -438,8 +438,8 @@ var
   SavedFlag: Byte;
   Coord: Pointer absolute I;
 begin
-  SavedFlag := DATEN.Pair0060[1];
-  DATEN.Pair0060[1] := 0;
+  SavedFlag := DATEN.GameFeatureFlags[1];
+  DATEN.GameFeatureFlags[1] := 0;
   for I := 0 to 250 do
     for J := 0 to 250 do
       if (not (StructureTileKindMap^[I, J] in DATEN.Set1358) or
@@ -456,7 +456,7 @@ begin
               SecondaryActorTileStateMap^[I, J] := $FF;
             end;
       end;
-  DATEN.Pair0060[1] := SavedFlag;
+  DATEN.GameFeatureFlags[1] := SavedFlag;
 end;
 
 { ADDRESS: MAIN 0x00140b49 }
@@ -1073,7 +1073,7 @@ end;
 procedure SetWaveOutputVolume;
 var R: Word;
 begin
-  if DATEN.Pair0060[2] <> 0 then
+  if DATEN.GameFeatureFlags[2] <> 0 then
   begin
     MAP.WaveEffectsVolume := Volume;
     PWaveState20(@MAP.TileAnchorB)^.StereoVolume :=
@@ -1087,7 +1087,7 @@ procedure ApplyNewsVolume;
 var R: Word;
     X: LongInt;
 begin
-  if DATEN.Pair0060[2] <> 0 then
+  if DATEN.GameFeatureFlags[2] <> 0 then
   begin
     PWaveState20(@MAP.TileAnchorB)^.StereoVolume :=
       MAP.NewsVolume * $28F + (MAP.NewsVolume * $28F) * $10000;
@@ -1098,7 +1098,7 @@ end;
 { ADDRESS: MAIN 0x00142518 }
 procedure DeactivateWaveMixer;
 begin
-  if (DATEN.Pair0060[2] <> 0) and PWaveState20(@MAP.TileAnchorB)^.Active then
+  if (DATEN.GameFeatureFlags[2] <> 0) and PWaveState20(@MAP.TileAnchorB)^.Active then
   begin
     WaveMixFlushChannel(PWaveState20(@MAP.TileAnchorB)^.MixSession, 0, 0, 1);
     PWaveState20(@MAP.TileAnchorB)^.Active :=
@@ -1109,7 +1109,7 @@ end;
 { ADDRESS: MAIN 0x0014254f }
 procedure ActivateWaveMixer;
 begin
-  if (DATEN.Pair0060[2] <> 0) and not PWaveState20(@MAP.TileAnchorB)^.Active then
+  if (DATEN.GameFeatureFlags[2] <> 0) and not PWaveState20(@MAP.TileAnchorB)^.Active then
     PWaveState20(@MAP.TileAnchorB)^.Active :=
       WaveMixActivate(PWaveState20(@MAP.TileAnchorB)^.MixSession, 1) = 0;
 end;
@@ -1121,7 +1121,7 @@ var
   I: Integer;
   { Saved volume is the LongInt at native 6340, inside MAP.Pad633C. }
 begin
-  if DATEN.Pair0060[2] <> 0 then
+  if DATEN.GameFeatureFlags[2] <> 0 then
   begin
     SetWaveOutputVolume(PLong20(@MAP.Pad633C[4])^);
     if PWaveState20(@MAP.TileAnchorB)^.MixSession = 0 then goto Done;
@@ -1216,7 +1216,7 @@ var
   Wave: TWaveState20 absolute MAP.TileAnchorB;
   LoadedEffects: TLoaded20 absolute Pad3E24;
 begin
-  if DATEN.Pair0060[2] <> 0 then
+  if DATEN.GameFeatureFlags[2] <> 0 then
   begin
     Result := waveOutGetVolume(0, @Wave.StereoVolume);
     MAP.WaveEffectsVolume := (Wave.StereoVolume and $FFFF) div $28F;
@@ -1255,7 +1255,7 @@ procedure PlaySoundEffect;
 var
   Playback: TWaveMixPlayParams;
 begin
-  if (DATEN.Pair0060[2] <> 0) and (DATEN.Pair0060[1] <> 0) then
+  if (DATEN.GameFeatureFlags[2] <> 0) and (DATEN.GameFeatureFlags[1] <> 0) then
   begin
     if EffectIndex = $2B then EffectIndex := 3;
     if EffectIndex = $2C then EffectIndex := 2;

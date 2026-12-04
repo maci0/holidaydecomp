@@ -84,7 +84,7 @@ def _linked_symbols():
             if address[0] == owner and start <= address[1] < start + length:
                 symbols.setdefault(f'{unit}.{name}', set()).add(address)
     if any(name not in symbols for name in (
-            'Pred7c', 'CalendarStateVMT', 'CreditCloseButtonVMT',
+            'MapFacing', 'CalendarStateVMT', 'CreditCloseButtonVMT',
             'ProgressPercentIndicatorVMT')):
         # A unit with no linked code loses its data publics in DCC's map. Bind
         # its views through a fresh compiler map of the checked backing.
@@ -388,7 +388,7 @@ def _linked_symbols():
                 if (owner == probe_header.autodata_segment - 1
                         and probe_base <= address < probe_base + GAME_DATA_END - GAME_DATA_START and name not in symbols):
                     symbols[name] = {(header.autodata_segment - 1, actual_base + address - probe_base)}
-        assert 'Pred7c' in symbols, 'compiler calibration did not expose DataVal views'
+        assert 'MapFacing' in symbols, 'compiler calibration did not expose DataVal views'
     # Pair-chain helpers and the slot clearer are private near definitions.
     for unit, names in (
             ('ABRECHNE', ('FindClearGroundAroundFootprint', 'AddKind36TileNearNode', 'RemoveLastStoredKind36Tile', 'RandomizeStoredKind36TileVariant', 'AdjustStoredKind36TileCount',
@@ -597,7 +597,7 @@ _LINKED_DATA = {
     0x7226: ('MapWorkspacePointers', 52), 0x722A: ('MapWorkspacePointers', 56),
     0x7228: ('MapWorkspacePointers', 54), 0x722C: ('MapWorkspacePointers', 58), 0x722E: ('MapWorkspacePointers', 60),
     0x7232: ('MapWorkspacePointers', 64), 0x7234: ('MapWorkspacePointers', 66),
-    0x008A: ('G008A', 0), 0x0092: ('GeneratedRiverCount', 0), 0x0094: ('D0094', 0),
+    0x008A: ('TerrainGeneratorMode', 0), 0x0092: ('GeneratedRiverCount', 0), 0x0094: ('InitialKind12Chance', 0),
     0x74CA: ('Application', 0),
     0x74CC: ('Application', 2),
     0x4DE2: ('GameDataPathHead', 0), 0x4E74: ('AuktionTxt', 0), 0x4F98: ('BitmapPathHead', 0),
@@ -610,7 +610,7 @@ _LINKED_DATA = {
     0x6662: ('B6662', 0), 0x6663: ('B6663', 0),
     0x6666: ('NewsButtonStripBitmap', 0), 0x6668: ('NewsButtonStripBitmap', 2),
     0x666C: ('NewsAnimationBitmap', 0), 0x666E: ('NewsAnimationBitmap', 2),
-    0x007C: ('Pred7c', 0),
+    0x007C: ('MapFacing', 0),
     0x64BE: ('Pad64BE', 0), 0x6330: ('MidiVolumeBits', 0), 0x6332: ('MidiVolumeBits', 2),
     0x6456: ('BackgroundFormPtr', 0), 0x6516: ('BuildMenuFormPtr', 0), 0x65D6: ('GameCalendar', 0),
     0x6620: ('CompassFormPtr', 0), 0x653A: ('G653A', 0), 0x653C: ('G653A', 2),
@@ -679,7 +679,7 @@ _LINKED_DATA = {
     0x65DA: ('FontGlyphColumns', 0), 0x65DE: ('FontGlyphAdvances', 0),
     0x65E2: ('FontBitmap', 0), 0x65E6: ('FontCanvasHandle', 0),
     0x6FF4: ('ActorSlotHighWater', 0), 0x6FD6: ('Slots', 0), 0x551C: ('PrimaryActorTileStateMap', 0),
-    0x0061: ('Pair0060', 1), 0x0062: ('Pair0060', 2),
+    0x0061: ('GameFeatureFlags', 1), 0x0062: ('GameFeatureFlags', 2),
     0x6340: ('Pad633C', 4), 0x6342: ('Pad633C', 6),
     0x3DCE: ('W3DCE', 0),
     0x14C5: ('Data1400', 0xC5), 0x14D1: ('Data1400', 0xD1),
@@ -2290,7 +2290,7 @@ class NativeRecoveryTest(unittest.TestCase):
     def test_set_views_use_logical_dgroup_bytes(self) -> None:
         native, actual = _image().data_segment(), _rebuilt_data()
         symbols, data_segment = _linked_symbols()
-        base = symbols['Pred7c'][1] - 0x7C
+        base = symbols['MapFacing'][1] - 0x7C
         for address in (0x1358, 0x1378, 0x1418, 0x1438):
             with self.subTest(address=hex(address)):
                 segment, start = symbols[f'Set{address:04X}']
@@ -2812,9 +2812,9 @@ class NativeRecoveryTest(unittest.TestCase):
         calls = decompile.internal_call_address_targets(rebuilt)
         bindings = {0x54FC: ('DisplayWidth', 0), 0x54FE: ('DisplayHeight', 0),
                     0x6ECE: ('StartScenarioModeActive', 0), 0x66CE: ('StartNormalModeCaption', 0),
-                    0x68CE: ('StartScenarioDescriptions', 0), 0x8C: ('Data0000_008C', 0),
+                    0x68CE: ('StartScenarioDescriptions', 0), 0x8C: ('EconomyDifficultyBytes', 0),
                     0x8E: ('TerrainPresetRow', 0), 0x90: ('TerrainPresetColumn', 0), 0x92: ('GeneratedRiverCount', 0),
-                    0x1478: ('Data1400', 120), 0x8A: ('G008A', 0)}
+                    0x1478: ('Data1400', 120), 0x8A: ('TerrainGeneratorMode', 0)}
         fields, data_fields, providers = set(), [], []
         for ins in instructions:
             position, address = None, None
@@ -4188,7 +4188,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(len(instructions), 227)
         self.assertEqual(sum(ins.size for ins in instructions), 512)
         self.assertEqual(rebuilt.segments[0].at(2, 15), native.segments[0].at(2, 15))
-        bindings = {0x0040: ('Data0000_0040', 0), 0x6456: ('BackgroundFormPtr', 0),
+        bindings = {0x0040: ('GameModuleNameBytes', 0), 0x6456: ('BackgroundFormPtr', 0),
                     0x6544: ('Pad653E', 6), 0x6516: ('BuildMenuFormPtr', 0), 0x6600: ('Pad6600', 0),
                     0x6624: ('DummyFormPtr', 0), 0x6612: ('EndFormPtr', 0), 0x6F04: ('FinanceMenuFormPtr', 0),
                     0x7342: ('TileAnchorB', 0xFC), 0x6EE0: ('HighscoreFormPtr', 0), 0x65FC: ('InfoBoxFormPtr', 0),
@@ -4838,7 +4838,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(len(instructions), 67)
         self.assertEqual(actual[:3], bytes.fromhex('5589e5'))
         self.assertEqual(actual[-4:], bytes.fromhex('c9ca0400'))
-        self.assertEqual(symbols['Pred7c'], (data_owner, 0x007C))
+        self.assertEqual(symbols['MapFacing'], (data_owner, 0x007C))
         self.assertEqual(symbols['PadData1200_00CA_L0074'], (data_owner, 0x133E))
         providers = {(4, offset): _native_symbols()[4, offset]
                      for offset in (0x06F1, 0x0697, 0x0C8B, 0x1413, 0x0BF4, 0x137C)}
@@ -6813,7 +6813,7 @@ class NativeRecoveryTest(unittest.TestCase):
         bindings.update({0x65: ('D0054', 0x11), 0x86: ('D0086', 0),
                          0x87: ('D0086', 1), 0x88: ('D0086', 2),
                          0x6540: ('Pad653E', 2), 0x6542: ('Pad653E', 4)})
-        bindings.update({0x7C: ('Pred7c', 0), 0x1A8E: ('FourColumnFrameRotationBytes', 0), 0x1A9E: ('SixColumnFrameRotationBytes', 0)})
+        bindings.update({0x7C: ('MapFacing', 0), 0x1A8E: ('FourColumnFrameRotationBytes', 0), 0x1A9E: ('SixColumnFrameRotationBytes', 0)})
         bindings.update({0x6344: ('DragPreviewStartX', 0), 0x6346: ('DragPreviewStartY', 0),
                          0x6348: ('DragPreviewEndCoordBits', 0), 0x634A: ('DragPreviewEndCoordBits', 2), 0x634C: ('DragPreviewActiveFlag', 0),
                          0x64EE: ('Pad64EA', 4), 0x64F0: ('Pad64EA', 6),
@@ -7591,7 +7591,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('TV.ClientWidth := 0;\n    TV.ClientHeight := 0;', body)
         self.assertIn('if MAP.NewsVideoPlaying <> 0 then', body)
         self.assertIn('SOUND.PlaySoundEffect($E);', body)
-        self.assertIn('end;\n  DataVal.Pair0066[1] := 0;\n  if DataVal.Pair0060[1] <> 0 then', body)
+        self.assertIn('end;\n  DataVal.NewsAudioAndPauseFlags[1] := 0;\n  if DataVal.GameFeatureFlags[1] <> 0 then', body)
         self.assertEqual(body.count('SOUND.SetWaveOutputVolume(MAP.WaveEffectsVolume);'), 2)
 
     def test_option_close_keeps_native_sequence_and_both_pointer_callers(self) -> None:
@@ -7826,7 +7826,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('byte ptr es:[di + 0x10f], 0', operands)
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[12]
                     if decl.startswith('procedure TOptionsDifficultyLinkedToggle.Activate;'))
-        self.assertIn('Pair0060[5] := Selected;', body)
+        self.assertIn('GameFeatureFlags[5] := Selected;', body)
         self.assertIn('if Selected = 0 then', body)
         self.assertIn('PadData1200_00CA[$72] := 1;', body)
         self.assertEqual(0x12ca + 0x72, 0x133c)
@@ -7845,8 +7845,8 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(targets[(12, 0x1a2)], (29, 0x1cb8))
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[12]
                     if decl.startswith('procedure TOptionsScoresButton.Activate;'))
-        self.assertIn('HIGHSCOR.ShowHighScoreWindow(DATMENU.PBlk8(MAP.HighscoreFormPtr)^);', body)
-        self.assertIn('DATMENU.PBlk8(MAP.HighscoreFormPtr)^.ReturnToOptions := 1;', body)
+        self.assertIn('HIGHSCOR.ShowHighScoreWindow(DATMENU.PScoreBitmapView(MAP.HighscoreFormPtr)^);', body)
+        self.assertIn('DATMENU.PScoreBitmapView(MAP.HighscoreFormPtr)^.ReturnToOptions := 1;', body)
         self.assertIn('SourceControl.Enabled := True;', body)
         self.assertIn('Options.Root.Enabled := False;', body)
 

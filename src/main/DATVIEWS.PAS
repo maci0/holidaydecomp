@@ -9,9 +9,9 @@ type
     Flag: ShortInt;
   end;
   PBitmapForm8 = ^TBitmapForm8;
-  TBlk8 = packed record
+  TScoreBitmapView = packed record
     Pad180: array[0..$17F] of Byte;
-    F180: Pointer;
+    PrimaryBitmap: Pointer;
     PressedActionButtonBitmap: Pointer;
     CategoryToggleBitmap: Pointer;
     SelectedCategoryToggleBitmap: Pointer;
@@ -23,7 +23,7 @@ type
     HighScoreBackgroundBitmap: Pointer;
     ReturnToOptions: Byte;
   end;
-  PBlk8 = ^TBlk8;
+  PScoreBitmapView = ^TScoreBitmapView;
   TBlob8 = packed record
     Pad: array[0..0] of Byte;
   end;

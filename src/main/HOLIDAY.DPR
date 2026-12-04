@@ -39,7 +39,7 @@ begin
 {$IFDEF ENGLISH}
   SavedErrorMode:=SetErrorMode($8001);
 {$ENDIF}
-  ModuleState.Module:=GetModuleHandle(PChar(@DATEN.D0040));
+  ModuleState.Module:=GetModuleHandle(PChar(@DATEN.GameModuleNameChars));
   if(ModuleState.Module=0)or(GetModuleUsage(ModuleState.Module)<=1)then
   begin
     Application.Title := 'Holiday Island';

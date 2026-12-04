@@ -140,7 +140,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("PCommonMenuCaptions = ^TCommonMenuCaptions;", types)
         self.assertIn("TMenuText8 = DATEN.TCommonMenuCaptions;", gen_tree._MEASURED_TYPES[8])
         self.assertIn("PMenuText8 = DATEN.PCommonMenuCaptions;", gen_tree._MEASURED_TYPES[8])
-        self.assertIn("TMenuBoundsRows8 = array[0..DATEN.FileMenuBoundsCount - 1] of TMenuBounds8;",
+        self.assertIn("TFileMenuBoundsRows = array[0..DATEN.FileMenuBoundsCount - 1] of TFileMenuBounds;",
                       gen_tree._MEASURED_TYPES[8])
 
     def test_english_file_menu_consumers_use_coherent_native_regions(self) -> None:
@@ -334,7 +334,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]
                     if decl == "function GetRotatedTileVariant(TileX, TileY: Word): Byte;")
         self.assertIn("array[0..0, 0..18] of Byte", body)
-        self.assertIn("PKind4BFA(SlopeRotationTablePtr)^[Pred7c, DUMMY.ReadBoundedTerrainSlopeKind(TileX, TileY)]", body)
+        self.assertIn("PKind4BFA(SlopeRotationTablePtr)^[MapFacing, DUMMY.ReadBoundedTerrainSlopeKind(TileX, TileY)]", body)
 
     def test_heading_release_restores_client_height_from_existing_span(self) -> None:
         _, body = gen_tree.class_block(("THauptschirm",), {},
@@ -370,7 +370,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         expected = ["FreeMem(Slots, $FA28);", "FreeMem(G6FEA, $3AB2);",
                     "FreeMem(Table, $1D60);", "FreeMem(PrimaryActorTileStateMap, $F619);",
                     "FreeMem(SecondaryActorTileStateMap, $F619);",
-                    "FreeMem(PPointer88BB(@TransitionRowsStorage[0])^, $194);",
+                    "FreeMem(PTransitionRowsSlot(@TransitionRowsStorage[0])^, $194);",
                     "FreeMem(G6FE2, $BA0);", "FreeMem(VisibleActorsPtr, $258C);",
                     "FreeMem(G6FC6, $300);"]
         self.assertEqual([line.strip() for line in body.splitlines() if "FreeMem(" in line], expected)

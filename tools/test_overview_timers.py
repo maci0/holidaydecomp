@@ -36,7 +36,7 @@ class OverviewTimerTest(unittest.TestCase):
         work.mkdir(parents=True, exist_ok=True)
         (work / "BMATCHU.PAS").write_text(
             "unit BMATCHU;\n{$F+}\ninterface\nuses ExtCtrls,Forms;\ntype\n"
-            + form + "\nvar OverviewMapFormPtr:Pointer;G0056:ShortInt;\n"
+            + form + "\nvar OverviewMapFormPtr:Pointer;ActorFrameEnabled:ShortInt;\n"
             + "\n".join(declarations) + "\nimplementation\n" + "\n".join(bodies) + "\nend.\n")
         program = work / "PROBE.DPR"
         calls = "\n".join(name + "(" + args + ");" for name, _, _, args in cases)

@@ -16,7 +16,7 @@ from rebrew.formats.ne_analysis import NeImage, internal_far_calls
 ROOT = Path(__file__).resolve().parent.parent
 REFERENCE = ROOT / "original/holiday_en.exe"
 CAPTURES = (
-    "MAP.UpgradeDirectoryPath", "DATEN.Pair006E", "DATEN.Pair0070", "DATEN.Pair0068",
+    "MAP.UpgradeDirectoryPath", "DATEN.ScenarioStateFlags", "DATEN.Pair0070", "DATEN.Pair0068",
     "MAP.FinanceMenuFormPtr", "DATEN.Pair005A", "MAP.TileAnchorB[$FC]",
     "Forms.Application", "MAP.DummyFormPtr", "MAP.Pad4E8C[$7A]", "MAP.Pad4F9C[$8E]",
 )
@@ -185,9 +185,9 @@ class EnglishEndingsTest(unittest.TestCase):
             if ins.mnemonic == "cmp" and ins.op_str.startswith("byte ptr [0x71]"):
                 word(ins.address, 2, 0x71, capture["DATEN.Pair0070"] + 1)
             if ins.mnemonic == "cmp" and ins.op_str.startswith("byte ptr [0x6f]"):
-                word(ins.address, 2, 0x6F, capture["DATEN.Pair006E"] + 1)
+                word(ins.address, 2, 0x6F, capture["DATEN.ScenarioStateFlags"] + 1)
             if ins.mnemonic == "mov" and ins.op_str == "al, byte ptr [0x6e]":
-                word(ins.address, 1, 0x6E, capture["DATEN.Pair006E"])
+                word(ins.address, 1, 0x6E, capture["DATEN.ScenarioStateFlags"])
             if ins.mnemonic == "push" and ins.op_str in {"word ptr [0x68]", "word ptr [0x6a]"}:
                 address = ins.operands[0].mem.disp
                 word(ins.address, 2, address, capture["DATEN.Pair0068"] + address - 0x68)
@@ -235,8 +235,8 @@ class EnglishEndingsTest(unittest.TestCase):
         c, sdk, excluded = self.bindings(), self.sdk(), set()
         bindings = {0x5B: c["DATEN.Pair005A"] + 1, 0x7B6E: c["MAP.TileAnchorB[$FC]"],
                     0x7CF6: c["Forms.Application"], 0x6848: c["MAP.DummyFormPtr"],
-                    0x71: c["DATEN.Pair0070"] + 1, 0x6F: c["DATEN.Pair006E"] + 1,
-                    0x6E: c["DATEN.Pair006E"], 0x5098: c["MAP.Pad4E8C[$7A]"],
+                    0x71: c["DATEN.Pair0070"] + 1, 0x6F: c["DATEN.ScenarioStateFlags"] + 1,
+                    0x6E: c["DATEN.ScenarioStateFlags"], 0x5098: c["MAP.Pad4E8C[$7A]"],
                     0x51BC: c["MAP.Pad4F9C[$8E]"]}
         named = {(5, 0x24A0): "PauseMainAnimationTimer", (3, 0x3DF6): "StopMusicPlayback",
                  (1, 0x3FAB): "CollapseControlHeight", (10, 0x77A): "CloseNewsMonitor",

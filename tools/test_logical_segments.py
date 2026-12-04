@@ -115,7 +115,7 @@ class LogicalSegmentsTest(unittest.TestCase):
         for _, _, name in gen_data._data_layout(decompile.Image(ORIGINAL))[2]:
             self.assertEqual(definitions.count(name), 1, name)
             self.assertIn(name + ':', includes[mapping[name] + '.INC'])
-        self.assertEqual(mapping['D0040'], 'DATEN')
+        self.assertEqual(mapping['GameModuleNameChars'], 'DATEN')
         self.assertEqual(mapping['ClassSlotIndices'], 'GFX')
         self.assertEqual(mapping['TByteSet'], 'SEG24')
 

@@ -309,8 +309,8 @@ var
   SourceControl: TControl absolute MAP.HighscoreFormPtr;
   Options: TOptionsControlSlotView absolute MAP.Pad6ED4;
 begin
-  HIGHSCOR.ShowHighScoreWindow(DATMENU.PBlk8(MAP.HighscoreFormPtr)^);
-  DATMENU.PBlk8(MAP.HighscoreFormPtr)^.ReturnToOptions := 1;
+  HIGHSCOR.ShowHighScoreWindow(DATMENU.PScoreBitmapView(MAP.HighscoreFormPtr)^);
+  DATMENU.PScoreBitmapView(MAP.HighscoreFormPtr)^.ReturnToOptions := 1;
   SourceControl.Enabled := True;
   Options.Root.Enabled := False;
 end;
@@ -509,7 +509,7 @@ end;
 { ADDRESS: MAIN 0x000c04f9 }
 procedure TOptionsSoundEffectsEnabledToggle.Activate;
 begin
-  Pair0060[1] := Selected;
+  GameFeatureFlags[1] := Selected;
 end;
 
 { ADDRESS: MAIN 0x000c050b }
@@ -521,7 +521,7 @@ end;
 { ADDRESS: MAIN 0x000c0522 }
 procedure TOptionsNewsAudioEnabledToggle.Activate;
 begin
-  Pair0066[0] := Selected;
+  NewsAudioAndPauseFlags[0] := Selected;
 end;
 
 { ADDRESS: MAIN 0x000c0534 }
@@ -533,43 +533,43 @@ end;
 { ADDRESS: MAIN 0x000c054d }
 procedure TOptionsNewsCategory0EnabledToggle.Activate;
 begin
-  Pair005C[0] := Selected;
+  NewsCategoryFlags01[0] := Selected;
 end;
 
 { ADDRESS: MAIN 0x000c055f }
 procedure TOptionsNewsCategory1EnabledToggle.Activate;
 begin
-  Pair005C[1] := Selected;
+  NewsCategoryFlags01[1] := Selected;
 end;
 
 { ADDRESS: MAIN 0x000c0571 }
 procedure TOptionsNewsCategory2EnabledToggle.Activate;
 begin
-  Pair005E[0] := Selected;
+  NewsCategoryFlags23[0] := Selected;
 end;
 
 { ADDRESS: MAIN 0x000c0583 }
 procedure TOptionsNewsCategory3EnabledToggle.Activate;
 begin
-  Pair005E[1] := Selected;
+  NewsCategoryFlags23[1] := Selected;
 end;
 
 { ADDRESS: MAIN 0x000c0595 }
 procedure TOptionsAutoFinanceDisplayToggle.Activate;
 begin
-  Pair0060[4] := Selected;
+  GameFeatureFlags[4] := Selected;
 end;
 
 { ADDRESS: MAIN 0x000c05a7 }
 procedure TOptionsAuctionStartPromptToggle.Activate;
 begin
-  Pair0060[3] := Selected;
+  GameFeatureFlags[3] := Selected;
 end;
 
 { ADDRESS: MAIN 0x000c05b9 }
 procedure TOptionsContextHintsEnabledToggle.Activate;
 begin
-  Pair0060[0] := Selected;
+  GameFeatureFlags[0] := Selected;
 end;
 
 { ADDRESS: MAIN 0x000c05cb }
@@ -600,13 +600,13 @@ procedure TOptionsGameSpeedSlider.Activate;
 type
   PLong12 = ^LongInt;
 begin
-  PLong12(@Pair0096)^ := 100 - Value;
+  PLong12(@GameSpeedPeriodLowBytes)^ := 100 - Value;
 end;
 
 { ADDRESS: MAIN 0x000c0637 }
 procedure TOptionsDifficultyLinkedToggle.Activate;
 begin
-  Pair0060[5] := Selected;
+  GameFeatureFlags[5] := Selected;
   if Selected = 0 then
     PadData1200_00CA[$72] := 1;
 end;
@@ -633,8 +633,8 @@ type
 var
   Cell: TOptionsFormSlotView absolute MAP.Pad6ED4;
 begin
-  DATEN.Pair0058[0] := 1;
-  DATEN.Pair0058[1] := 0;
+  DATEN.MapOverlayFlags[0] := 1;
+  DATEN.MapOverlayFlags[1] := 0;
   with Cell.Value^ do
   begin
     SEG24.PBitmapToggle(@MapOverlayToggles[1])^.ClearSelection(Pointer(OptionsImagePtr));
@@ -666,8 +666,8 @@ type
 var
   Cell: TOptionsFormSlotView absolute MAP.Pad6ED4;
 begin
-  DATEN.Pair0058[0] := 0;
-  DATEN.Pair0058[1] := 1;
+  DATEN.MapOverlayFlags[0] := 0;
+  DATEN.MapOverlayFlags[1] := 1;
   with Cell.Value^ do
   begin
     SEG24.PBitmapToggle(@MapOverlayToggles[0])^.ClearSelection(Pointer(OptionsImagePtr));
@@ -699,8 +699,8 @@ type
 var
   Cell: TOptionsFormSlotView absolute MAP.Pad6ED4;
 begin
-  DATEN.Pair0058[0] := 0;
-  DATEN.Pair0058[1] := 0;
+  DATEN.MapOverlayFlags[0] := 0;
+  DATEN.MapOverlayFlags[1] := 0;
   with Cell.Value^ do
   begin
     SEG24.PBitmapToggle(@MapOverlayToggles[0])^.ClearSelection(Pointer(OptionsImagePtr));
@@ -727,7 +727,7 @@ var
   Tracks: TMusicTrackStateView absolute MAP.EndingMusicStateView;
   CollapsibleControl: TCollapsibleControlCell absolute MAP.TileAnchorB;
   MidiVolume: LongInt absolute MAP.MidiVolumeBits;
-  GameSpeed: LongInt absolute DATEN.Pair0096;
+  GameSpeed: LongInt absolute DATEN.GameSpeedPeriodLowBytes;
 begin
   DATEN.SaveAndDisableOtherWindows($A);
   { Preserve the native receiver load before passing the control. }
@@ -752,32 +752,32 @@ begin
   MidiVolumeSlider.Minimum := 0;
   MidiVolumeSlider.Maximum := $64;
   MidiVolumeSlider.Value := MidiVolume;
-  SoundEffectsEnabledToggle.Selected := DATEN.Pair0060[1];
+  SoundEffectsEnabledToggle.Selected := DATEN.GameFeatureFlags[1];
   WaveVolumeSlider.Minimum := 0;
   WaveVolumeSlider.Maximum := $64;
-  if DATEN.Pair0060[2] <> 0 then
+  if DATEN.GameFeatureFlags[2] <> 0 then
     WaveVolumeSlider.Value := MAP.WaveEffectsVolume
   else
     WaveVolumeSlider.Value := WaveVolumeSlider.Minimum;
-  NewsAudioEnabledToggle.Selected := DATEN.Pair0066[0];
+  NewsAudioEnabledToggle.Selected := DATEN.NewsAudioAndPauseFlags[0];
   NewsVolumeSlider.Minimum := 0;
   NewsVolumeSlider.Maximum := $64;
   NewsVolumeSlider.Value := MAP.NewsVolume;
-  NewsCategory0EnabledToggle.Selected := DATEN.Pair005C[0];
-  NewsCategory1EnabledToggle.Selected := DATEN.Pair005C[1];
-  NewsCategory2EnabledToggle.Selected := DATEN.Pair005E[0];
-  NewsCategory3EnabledToggle.Selected := DATEN.Pair005E[1];
-  AutoFinanceDisplayToggle.Selected := DATEN.Pair0060[4];
-  AuctionStartPromptToggle.Selected := DATEN.Pair0060[3];
-  ContextHintsEnabledToggle.Selected := DATEN.Pair0060[0];
+  NewsCategory0EnabledToggle.Selected := DATEN.NewsCategoryFlags01[0];
+  NewsCategory1EnabledToggle.Selected := DATEN.NewsCategoryFlags01[1];
+  NewsCategory2EnabledToggle.Selected := DATEN.NewsCategoryFlags23[0];
+  NewsCategory3EnabledToggle.Selected := DATEN.NewsCategoryFlags23[1];
+  AutoFinanceDisplayToggle.Selected := DATEN.GameFeatureFlags[4];
+  AuctionStartPromptToggle.Selected := DATEN.GameFeatureFlags[3];
+  ContextHintsEnabledToggle.Selected := DATEN.GameFeatureFlags[0];
   AnimationsEnabledToggle.Selected := DATEN.Data0000_004E[7];
   GameSpeedSlider.Value := 100 - GameSpeed;
   GameSpeedSlider.Minimum := $50;
   GameSpeedSlider.Maximum := $63;
-  DifficultyLinkedToggle.Selected := DATEN.Pair0060[5];
-  OwnershipOverlayToggle.Selected := DATEN.Pair0058[0];
-  DamageOverlayToggle.Selected := DATEN.Pair0058[1];
-  NoOverlayToggle.Selected := Ord((DATEN.Pair0058[0] = 0) and (DATEN.Pair0058[1] = 0));
+  DifficultyLinkedToggle.Selected := DATEN.GameFeatureFlags[5];
+  OwnershipOverlayToggle.Selected := DATEN.MapOverlayFlags[0];
+  DamageOverlayToggle.Selected := DATEN.MapOverlayFlags[1];
+  NoOverlayToggle.Selected := Ord((DATEN.MapOverlayFlags[0] = 0) and (DATEN.MapOverlayFlags[1] = 0));
   bild.Canvas.Draw(0, 0, BackgroundBitmap);
   CloseButton.Enable(Pointer(bild));
   DoneButton.Enable(Pointer(bild));

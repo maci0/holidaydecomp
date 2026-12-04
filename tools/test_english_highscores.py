@@ -27,12 +27,12 @@ def _fixture():
                    "Ofs(MAP.TileAnchorA[$150])", "Ofs(MAP.UpgradeDirectoryPath)", "Ofs(MAP.AuktionTxt)",
                    "SizeOf(DATMENU.THighScoreEntry)", "SizeOf(DATMENU.TLegacyHighScoreTable) div 10",
                    "SizeOf(DATMENU.THighScoreTable) div 10", "SizeOf(DATMENU.TLegacyHighScoreTable)",
-                   "SizeOf(DATMENU.THighScoreTable)", "SizeOf(DATMENU.TScoreBytes8)"]
+                   "SizeOf(DATMENU.THighScoreTable)", "SizeOf(DATMENU.TScoreWindowBytes)"]
     categories = (1, 2, 3, 4, 5, 6, 0, 8, 9, 10, 11, 12, 13)
     expressions += [f"Ofs(HIGHSCOR.ScoreCategory{category}VMT)" for category in categories]
     expressions += ["SizeOf(HIGHSCOR.TNativeHighScoreCategory1Toggle)", "Ofs(MAP.DisplayWidth)", "Ofs(MAP.DisplayHeight)",
                     "Ofs(MAP.BitmapDirectory)", "Ofs(MAP.ShutdownObjects[0])", "Ofs(MAP.ShutdownObjects[1])",
-                    "Ofs(DATEN.Pair006E)", "Ofs(HIGHSCOR.ScoreCloseButtonVMT)",
+                    "Ofs(DATEN.ScenarioStateFlags)", "Ofs(HIGHSCOR.ScoreCloseButtonVMT)",
                     "Ofs(HIGHSCOR.ScoreBackButtonVMT)", "Ofs(HIGHSCOR.ScoreClearButtonVMT)",
                     "Ofs(MAP.EndingMusicStateView[4])", "Ofs(MAP.Pad6ED4[8])"]
     capture = "\n".join(f" Captured[{i}] := {expression};" for i, expression in enumerate(expressions))
@@ -45,7 +45,7 @@ def _fixture():
         program = work / "SCORES.DPR"
         program.write_text("""program Scores; {$F+}
 uses DATVIEWS, HIGHSCOR, DATMENU, MAP, DATEN, SEG24, Forms, ExtCtrls, Graphics, Controls, SysUtils;
-var Captured: array[0..39] of Word; Window: DATVIEWS.TBlk8;
+var Captured: array[0..39] of Word; Window: DATVIEWS.TScoreBitmapView;
  F:file; T:Text; S,Other:string; Buffer,OtherBuffer:array[0..66]of Byte;
  P:Pointer; IoStatus:Integer; Toggle:SEG24.TBitmapToggle;
  ExtendedToggle:SEG24.TExtendedBitmapToggle; Button:SEG24.TBitmapButton;

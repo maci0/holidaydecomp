@@ -202,7 +202,7 @@ var
 begin
   TControl(MAP.HighscoreFormPtr).Enabled := True;
   State.Form.Enabled := False;
-  HIGHSCOR.ShowHighScoreWindow(DATMENU.PBlk8(MAP.HighscoreFormPtr)^);
+  HIGHSCOR.ShowHighScoreWindow(DATMENU.PScoreBitmapView(MAP.HighscoreFormPtr)^);
 end;
 
 { ADDRESS: MAIN 0x000d01df }
@@ -278,10 +278,10 @@ PEndingTextPath(@MAP.AuktionTxt)^
 +'Schluss.txt');Reset(TextFile);
  ReadLn(TextFile,TextLine);Window.SummaryLabels[1].Text:=TextLine;
  ReadLn(TextFile,TextLine);Window.SummaryLabels[2].Text:=TextLine;
- if (DATEN.Pair0070[1]<>0) and (DATEN.Pair006E[1]=0) then
+ if (DATEN.Pair0070[1]<>0) and (DATEN.ScenarioStateFlags[1]=0) then
  begin ReadLn(TextFile,TextLine);Window.SummaryLabels[3].Text:=TextLine;ReadLn(TextFile);end
  else begin ReadLn(TextFile);ReadLn(TextFile,TextLine);Window.SummaryLabels[3].Text:=TextLine;end;
- if DATEN.Pair006E[1]<>0 then
+ if DATEN.ScenarioStateFlags[1]<>0 then
  begin ReadLn(TextFile,TextLine);Window.SummaryLabels[4].Text:=TextLine;SkipEndingTextLines(@TextFile,
 {$IFDEF ENGLISH}
 28
@@ -302,7 +302,7 @@ PEndingTextPath(@MAP.AuktionTxt)^
 
 {$IFDEF ENGLISH}
 
-  case ShortInt(DATEN.Pair006E[0]) of
+  case ShortInt(DATEN.ScenarioStateFlags[0]) of
    0:begin
     ReadLn(TextFile,TextLine);Window.SummaryLabels[4].Text:=TextLine;
     SkipEndingTextLines(@TextFile,13);
@@ -375,7 +375,7 @@ PEndingTextPath(@MAP.AuktionTxt)^
 
 {$ELSE}
 
-  case ShortInt(DATEN.Pair006E[0]) of
+  case ShortInt(DATEN.ScenarioStateFlags[0]) of
    0:begin
     ReadLn(TextFile,TextLine);Window.SummaryLabels[4].Text:=TextLine;
     SkipEndingTextLines(@TextFile,7);
@@ -564,10 +564,10 @@ BAUMENU.StopMusicPlayback
  Application.ProcessMessages;
  TForm(MAP.DummyFormPtr).SetFocus;
  TControl(MAP.DummyFormPtr).Enabled:=True;
- if (DATEN.Pair0070[1]<>0) and (DATEN.Pair006E[1]=0) then
+ if (DATEN.Pair0070[1]<>0) and (DATEN.ScenarioStateFlags[1]=0) then
  begin
   R.MusikPlayer.FileName:=PPath144(@MAP.Pad4E8C[$7A])^+'gewonn.mid';
-  case ShortInt(DATEN.Pair006E[0]) of
+  case ShortInt(DATEN.ScenarioStateFlags[0]) of
    0:R.Filmplayer.FileName:=PPath144(@MAP.Pad4F9C[$8E])^+'ABrente.avi';
    1:R.Filmplayer.FileName:=PPath144(@MAP.Pad4F9C[$8E])^+'ABgeld.avi';
    3:R.Filmplayer.FileName:=PPath144(@MAP.Pad4F9C[$8E])^+'ABking.avi';
@@ -589,7 +589,7 @@ BAUMENU.StopMusicPlayback
     R.Filmplayer.FileName := 'ABking.avi';
     R.Filmplayer.FileName := #0#2#0#$98#9#2#0#3#$18#2#$C6;
   end;
-  case ShortInt(DATEN.Pair006E[0]) of
+  case ShortInt(DATEN.ScenarioStateFlags[0]) of
    8:R.Filmplayer.FileName:=PPath144(@MAP.Pad4F9C[$8E])^+'ABFries.avi';
    9:R.Filmplayer.FileName:=PPath144(@MAP.Pad4F9C[$8E])^+'ABCamper.avi';
    10:R.Filmplayer.FileName:=PPath144(@MAP.Pad4F9C[$8E])^+'ABBBonly.avi';
@@ -632,7 +632,7 @@ begin
  TControl(@R).Left:=(Integer(MAP.DisplayWidth)-TControl(@R).Width) div 2;
  R.Bitmaps[0].LoadFromFile(MAP.BitmapDirectory + 'schluss.bmp');
  R.Bild.Canvas.Draw(0,0,R.Bitmaps[0]);
- if (DATEN.Pair0070[1]<>0) and (DATEN.Pair006E[1]=0) then
+ if (DATEN.Pair0070[1]<>0) and (DATEN.ScenarioStateFlags[1]=0) then
   R.SummaryButtons[1].Dispatch.Enable(R.Bild);
  R.SummaryButtons[2].Dispatch.Enable(R.Bild);
  R.SummaryButtons[3].Dispatch.Enable(R.Bild);

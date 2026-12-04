@@ -45,7 +45,7 @@ function WaveMixOpenChannel(A, B, C, D: Word): Word; far;
 procedure SetWaveOutputVolume;
 var R: Word;
 begin
-  if DATEN.Pair0060[2] <> 0 then
+  if DATEN.GameFeatureFlags[2] <> 0 then
   begin
     MAP.WaveEffectsVolume := Volume;
     PWaveState20(@MAP.TileAnchorB)^.StereoVolume :=
@@ -58,7 +58,7 @@ procedure ApplyNewsVolume;
 var R: Word;
     X: LongInt;
 begin
-  if DATEN.Pair0060[2] <> 0 then
+  if DATEN.GameFeatureFlags[2] <> 0 then
   begin
     PWaveState20(@MAP.TileAnchorB)^.StereoVolume :=
       MAP.NewsVolume * $28F + (MAP.NewsVolume * $28F) * $10000;
@@ -68,7 +68,7 @@ end;
 
 procedure DeactivateWaveMixer;
 begin
-  if (DATEN.Pair0060[2] <> 0) and PWaveState20(@MAP.TileAnchorB)^.Active then
+  if (DATEN.GameFeatureFlags[2] <> 0) and PWaveState20(@MAP.TileAnchorB)^.Active then
   begin
     WaveMixFlushChannel(PWaveState20(@MAP.TileAnchorB)^.MixSession, 0, 0, 1);
     PWaveState20(@MAP.TileAnchorB)^.Active :=
@@ -78,7 +78,7 @@ end;
 
 procedure ActivateWaveMixer;
 begin
-  if (DATEN.Pair0060[2] <> 0) and not PWaveState20(@MAP.TileAnchorB)^.Active then
+  if (DATEN.GameFeatureFlags[2] <> 0) and not PWaveState20(@MAP.TileAnchorB)^.Active then
     PWaveState20(@MAP.TileAnchorB)^.Active :=
       WaveMixActivate(PWaveState20(@MAP.TileAnchorB)^.MixSession, 1) = 0;
 end;
@@ -89,7 +89,7 @@ var
   I: Integer;
   { Saved volume is the LongInt at native 6340, inside MAP.Pad633C. }
 begin
-  if DATEN.Pair0060[2] <> 0 then
+  if DATEN.GameFeatureFlags[2] <> 0 then
   begin
     SetWaveOutputVolume(PLong20(@MAP.Pad633C[4])^);
     if PWaveState20(@MAP.TileAnchorB)^.MixSession = 0 then goto Done;
@@ -182,7 +182,7 @@ var
   Wave: TWaveState20 absolute MAP.TileAnchorB;
   LoadedEffects: TLoaded20 absolute Pad3E24;
 begin
-  if DATEN.Pair0060[2] <> 0 then
+  if DATEN.GameFeatureFlags[2] <> 0 then
   begin
     Result := waveOutGetVolume(0, @Wave.StereoVolume);
     MAP.WaveEffectsVolume := (Wave.StereoVolume and $FFFF) div $28F;
@@ -220,7 +220,7 @@ procedure PlaySoundEffect;
 var
   Playback: TWaveMixPlayParams;
 begin
-  if (DATEN.Pair0060[2] <> 0) and (DATEN.Pair0060[1] <> 0) then
+  if (DATEN.GameFeatureFlags[2] <> 0) and (DATEN.GameFeatureFlags[1] <> 0) then
   begin
     if EffectIndex = $2B then EffectIndex := 3;
     if EffectIndex = $2C then EffectIndex := 2;

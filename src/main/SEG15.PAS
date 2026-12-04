@@ -154,7 +154,7 @@ const MaxBalance=$7FFFFFFF;MinBalance=-2147483647-1;
 var
  Balance: TBalances absolute MAP.Pad6F30;
  Currency: TCurrencyView absolute MAP.Pad734E;
- Level: Word absolute DATEN.Data0000_008C;
+ Level: Word absolute DATEN.EconomyDifficultyBytes;
 begin
  if (DATEN.Pair0070[0]=0) and (Actor>=1) and (Actor<=DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) then
  begin
@@ -1458,7 +1458,7 @@ var
   FinanceParameters: TInitialFinanceView absolute MAP.Pad64C2;
   Balances: TBalances absolute MAP.Pad6F30;
   LoanRequestFlags: TLoanRequestFlagArray absolute MAP.ActorLoanRequestFlags;
-  Difficulty: Word absolute DATEN.Data0000_008C;
+  Difficulty: Word absolute DATEN.EconomyDifficultyBytes;
   ActorIndex:Word;
 begin
  for ActorIndex:=2 to 8 do
@@ -1470,19 +1470,19 @@ begin
   0:begin
    FinanceParameters.LoanLimit:=FinanceParameters.LoanLimit*2;
    FinanceParameters.InitialFunds:=FinanceParameters.LoanLimit div 2;
-   DATEN.Pair0060[5]:=0;
+   DATEN.GameFeatureFlags[5]:=0;
    DATEN.PadData1200_00CA[$72]:=1;
   end;
   1:begin
    FinanceParameters.LoanLimit:=FinanceParameters.LoanLimit;
    FinanceParameters.InitialFunds:=FinanceParameters.LoanLimit div 2;
-   DATEN.Pair0060[5]:=1;
+   DATEN.GameFeatureFlags[5]:=1;
    DATEN.PadData1200_00CA[$72]:=0;
   end;
   2:begin
    FinanceParameters.LoanLimit:=FinanceParameters.LoanLimit div 2;
    FinanceParameters.InitialFunds:=FinanceParameters.LoanLimit div 2;
-   DATEN.Pair0060[5]:=1;
+   DATEN.GameFeatureFlags[5]:=1;
    DATEN.PadData1200_00CA[$72]:=0;
   end;
  end;

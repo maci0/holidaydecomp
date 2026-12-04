@@ -261,7 +261,7 @@ end;
 { ADDRESS: MAIN 0x000505a3 }
 procedure DrawAuctionBidPanel(Bidder: Integer);
 var Tables:TAuctionSabotageTablesView absolute SCHIRM.Data1600;
-Names:TAuctionBidderNames absolute DATEN.Buf0902;
+Names:TAuctionBidderNames absolute DATEN.TileOwnerNamesFirstBytes;
 Auction: TAuctionStateView absolute MAP.Pad653E;
 R: TAuctionSabotageCaptionView absolute MAP.Pad734E;
 begin
@@ -272,7 +272,7 @@ WinProcs.BitBlt(Auction.H658A, Tables.AuctionRegions[2].Left, Tables.AuctionRegi
   Auction.PanelBitmapDC, 0, 0, $00CC0020);
 GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 200, 35, 100, 0, 1, Auction.Texts^[0]);
 GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 200, 46, 100, 0, 1, Auction.Texts^[1]);
-if (DATEN.Pair0060[3] <> 0) and not Auction.Active then begin
+if (DATEN.GameFeatureFlags[3] <> 0) and not Auction.Active then begin
 GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 200, 6, 100, 0, 1, Auction.Texts^[0]);
 GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 200, 17, 100, 0, 1, Auction.Texts^[11]);
 end else begin
@@ -490,7 +490,7 @@ GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 46, 8, 128, 0, 1,
 GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 46, 22, 128, 0, 1,
   GFX.FormatScaledInteger(Auction.Amounts[0]) + ' ' +
   R.Currency^);
-if DATEN.Pair0060[3] <> 0 then begin
+if DATEN.GameFeatureFlags[3] <> 0 then begin
 GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 200, 6, 100, 0, 1, Auction.Texts^[0]);
 GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 200, 17, 100, 0, 1, Auction.Texts^[11]);
 Auction.Active := False;
@@ -615,7 +615,7 @@ end;
 { ADDRESS: MAIN 0x00051973 }
 procedure TAuktionsform.Timer3Timer(Sender: TObject);
 var Tables:TAuctionSabotageTablesView absolute SCHIRM.Data1600;
-Names:TAuctionBidderNames absolute DATEN.Buf0902;
+Names:TAuctionBidderNames absolute DATEN.TileOwnerNamesFirstBytes;
 A:TAuctionStateView absolute MAP.Pad653E;
   N, Unused: LongInt;
 begin
@@ -748,7 +748,7 @@ A: TAuctionStateView absolute MAP.Pad653E;
 R: TAuctionSabotageCaptionView absolute MAP.Pad734E;
 begin
 if TAuktionsform(A.Form).Timer1.Enabled then Exit;
-if (DATEN.Pair0060[3] <> 0) and not A.Active then begin
+if (DATEN.GameFeatureFlags[3] <> 0) and not A.Active then begin
  if PointInAuctionRegion(X,Y,3) then begin
  A.PressedRegion := 3;
 A.ButtonStripWorkBitmap := Graphics.TBitmap.Create;
@@ -798,7 +798,7 @@ var Tables:TAuctionSabotageTablesView absolute SCHIRM.Data1600;
 A: TAuctionStateView absolute MAP.Pad653E;
 R: TAuctionSabotageCaptionView absolute MAP.Pad734E;
 begin
-if (DATEN.Pair0060[3] <> 0) and not A.Active then begin
+if (DATEN.GameFeatureFlags[3] <> 0) and not A.Active then begin
  if PointInAuctionRegion(X,Y,3) and (A.PressedRegion = 3) then begin
  A.Active := True;
 A.PanelBitmapDC := A.AuctionPanelBitmap.Canvas.Handle;
@@ -899,7 +899,7 @@ if (Shift = []) or (Shift = [ssShift]) then begin
  case Key of
  $1B,$20: begin CloseAuctionWindow; ResolveAuctionWithComputerBid; end;
 {$IFNDEF ENGLISH}
- $0D: if (DATEN.Pair0060[3] <> 0) and not A.Active then begin
+ $0D: if (DATEN.GameFeatureFlags[3] <> 0) and not A.Active then begin
   A.Active := True;
 A.PanelBitmapDC := A.AuctionPanelBitmap.Canvas.Handle;
 A.H658A := TAuktionsform(A.Form).knopfimage.Canvas.Handle;

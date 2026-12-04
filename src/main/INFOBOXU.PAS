@@ -284,7 +284,8 @@ begin
           59..94: Text := Info.Labels^[9];
         end;
     2: ;
-    3: Text := PTileOwnerNameRows(@DATEN.Buf0902)^ [TileOwnerIdMap^[PInfoBoxMapPoint(@Info.PackedMapPoint)^.TileX,
+    3: Text := PTileOwnerNameRows(@DATEN.TileOwnerNamesFirstBytes)^ [TileOwnerIdMap^[PInfoBoxMapPoint(
+    @Info.PackedMapPoint)^.TileX,
       PInfoBoxMapPoint(@Info.PackedMapPoint)^.TileY]];
     4: Text := GFX.FormatScaledInteger(Info.Money);
     5: Text := GFX.FormatScaledInteger(PInfoBoxPriceTable(BuildingPricesPtr)^[Info.Kind].Price);

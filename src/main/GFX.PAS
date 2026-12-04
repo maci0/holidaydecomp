@@ -1152,7 +1152,7 @@ end;
 { ADDRESS: MAIN 0x0006232d }
 procedure ShowStatusMessage;
 begin
-  DATEN.G009A := $14;
+  DATEN.StatusMessageTicks := $14;
   DrawStatusText(PMessageSlots6(MAP.StatusMessagesPtr)^[MessageIndex]);
 
 {$IFDEF ENGLISH}
@@ -1175,7 +1175,7 @@ begin
   begin
     if Kind <> $C then
     begin
-      DATEN.G009A := $14;
+      DATEN.StatusMessageTicks := $14;
       DrawStatusText(PTileMessages6(MAP.BuildingShortNamesPtr)^[Kind] + ' ' +
         PMessageSlots6(MAP.StatusMessagesPtr)^[30]);
 
@@ -1756,7 +1756,7 @@ end;
 { ADDRESS: MAIN 0x00063974 }
 procedure ReleaseGameSession;
 begin
-  DATEN.G0056 := 0;
+  DATEN.ActorFrameEnabled := 0;
   SCHIRM.PauseMainAnimationTimer;
   TForm(PPtr6(@MAP.Pad6600[0])^).Hide;
   SABOTAGE.FreeSabotageData;
@@ -1778,7 +1778,7 @@ DATEN.FreeTimedEventsTable
 ;
   SOUND.FreeSabotageBuffer;
   DARSTELL.FreeRenderTables;
-  HELP.ReleaseContextHintBitmap(@DATMENU.TBlk8(PPtr6(@MAP.TileAnchorB[$FC])^^));
+  HELP.ReleaseContextHintBitmap(@DATMENU.TScoreBitmapView(PPtr6(@MAP.TileAnchorB[$FC])^^));
   HIGHSCOR.ReleaseHighScoreResources(@PByte6(MAP.HighscoreFormPtr)^);
   KOMPASS.ReleaseCompassWindowResources(MAP.CompassFormPtr^);
   FreeMem(MAP.GameCalendar, SizeOf(TCalendarState));

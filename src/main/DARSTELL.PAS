@@ -125,7 +125,7 @@ begin
     RenderFullMapView;
   end
   else
-    case Pred7c of
+    case MapFacing of
       0:begin
         if (Y=0) and (X<>0) and (Abs(X)<18) then
         begin
@@ -288,7 +288,7 @@ function RotateTileFrameIndex(Width, Height, Frame: Byte): Byte;
 var
   RotatedFrame: Word;
 begin
-  case Pred7c of
+  case MapFacing of
     0: RotatedFrame := Frame;
     1: RotatedFrame := (Frame div Width) + Height * ((Width - 1) - (Frame mod Width));
     2: RotatedFrame := Width * Height - 1 - Frame;
@@ -308,17 +308,17 @@ var
   SixColumnFrames: TSixColumnFrameTable absolute KOMPASS.SixColumnFrameRotationBytes;
 begin
   case Tile.Kind of
-    $b: RotateTileKindAndFrame := FourColumnFrames[Pred7c, Frame];
-    $34: RotateTileKindAndFrame := SixColumnFrames[Pred7c, Frame];
+    $b: RotateTileKindAndFrame := FourColumnFrames[MapFacing, Frame];
+    $34: RotateTileKindAndFrame := SixColumnFrames[MapFacing, Frame];
     0, $15, $0c, $1f, $24: RotateTileKindAndFrame := Frame;
   else
     begin
     RotateTileKindAndFrame := RotateTileFrameIndex(PSel16(Sel10Board)^[Tile.Kind].F6,
       PSel16(Sel10Board)^[Tile.Kind].F8, Frame mod PSel16(Sel10Board)^[Tile.Kind].W0C);
-    case Pred7c of
+    case MapFacing of
       1, 3: Tile.Kind := PSel16(Sel10Board)^[Tile.Kind].F2;
     end;
-    case Pred7c of
+    case MapFacing of
       2, 1:
         case Tile.Kind of
           $28: Tile.Kind := $51;
@@ -326,7 +326,7 @@ begin
           $30: Tile.Kind := $55;
         end;
     end;
-    case Pred7c of
+    case MapFacing of
       2, 3:
         case Tile.Kind of
           $29: Tile.Kind := $52;
@@ -334,7 +334,7 @@ begin
           $31: Tile.Kind := $56;
         end;
     end;
-    case Pred7c of
+    case MapFacing of
       2:
       case Tile.Kind of
       $58: Tile.Kind := $5a;
@@ -557,7 +557,7 @@ var
   ImageTop:Integer absolute ElevationPixelOffset;
   ImageHeight:Integer absolute W6086;
 begin
-  DATEN.G0056:=0;
+  DATEN.ActorFrameEnabled:=0;
   CacheBitmapCanvasHandles;
   MainMapCanvasHandle:=PImage10(MainScreenFormPtr)^.Image.Canvas.Handle;
   if Shift<0 then R.LimitY:=(-Shift)*16 else R.LimitY:=Size.Height;
@@ -573,10 +573,10 @@ begin
   for R.Column:=First to Last do
   begin
     R.ScreenY:=StartRow*16+(-16);
-    R.WorldX:=PCoords20x10(R.Tables[5])^[Pred7c,R.ColumnParity,R.Column]+ViewportOriginXSigned+
-      PCoords27x10(R.Tables[6])^[Pred7c,R.ColumnParity,StartRow];
-    R.WorldY:=PCoords20x10(R.Tables[7])^[Pred7c,R.ColumnParity,R.Column]+ViewportOriginYSigned+
-      PCoords27x10(R.Tables[8])^[Pred7c,R.ColumnParity,StartRow];
+    R.WorldX:=PCoords20x10(R.Tables[5])^[MapFacing,R.ColumnParity,R.Column]+ViewportOriginXSigned+
+      PCoords27x10(R.Tables[6])^[MapFacing,R.ColumnParity,StartRow];
+    R.WorldY:=PCoords20x10(R.Tables[7])^[MapFacing,R.ColumnParity,R.Column]+ViewportOriginYSigned+
+      PCoords27x10(R.Tables[8])^[MapFacing,R.ColumnParity,StartRow];
     R.Parity:=(1-R.ColumnParity+StartRow) mod 2;
     R.BaseMask:=False;
     repeat
@@ -584,7 +584,7 @@ begin
       if (R.WorldX>=0) and (R.WorldY>=0) and (R.WorldX<=250) and (R.WorldY<=250) then
       begin
         R.LandHeight:=GetViewCornerHeight(R.WorldX,R.WorldY);
-        R.LandKind:=PBytes19x10(R.Tables[0])^[Pred7c,TerrainSlopeKindMap^[R.WorldX,R.WorldY]];
+        R.LandKind:=PBytes19x10(R.Tables[0])^[MapFacing,TerrainSlopeKindMap^[R.WorldX,R.WorldY]];
         R.Tile:=TerrainBaseKindMap^[R.WorldX,R.WorldY];
         R.Kind:=StructureTileKindMap^[R.WorldX,R.WorldY];
         R.Phase:=TileVisualVariantMap^[R.WorldX,R.WorldY];
@@ -626,7 +626,7 @@ begin
           begin
             if R.Tile<55 then
             begin
-              TileIndex:=PBytes45x10(R.Tables[2])^[Pred7c,R.Tile-10+0];
+              TileIndex:=PBytes45x10(R.Tables[2])^[MapFacing,R.Tile-10+0];
               R.DestY:=R.ScreenY-Integer(R.LandHeight)*9-Heights.Values[R.LandKind];
               if R.DestY<=R.LimitY then
               begin
@@ -645,7 +645,7 @@ if R.BaseMask then
             end
             else if R.Tile<=94 then
             begin
-              TileIndex:=PBytes40x10(R.Tables[1])^[Pred7c,R.Tile-55];
+              TileIndex:=PBytes40x10(R.Tables[1])^[MapFacing,R.Tile-55];
               R.DestY:=R.ScreenY-Integer(R.LandHeight)*9-Heights.Values[R.LandKind];
               if R.DestY<=R.LimitY then
               begin
@@ -722,7 +722,7 @@ BitBlt(MainMapCanvasHandle,(1-R.Parity)*R.HalfWidth+R.ScreenX,R.DestY,R.Span,Min
             Painted:=1;
           end;
           if Objects^[TileIndex].Overlay>=1 then
-            if DATEN.G0058<>0 then
+            if DATEN.OwnershipOverlayFlag<>0 then
             begin
               Palette:=Palettes.Values[TileOwnerIdMap^[R.WorldX,R.WorldY]];
               ImageTop:=R.Height*9+POwnerRects10(R.OwnerMarks)^[Objects^[TileIndex].Overlay,Palette].Top;
@@ -743,7 +743,7 @@ BitBlt(MainMapCanvasHandle,(1-R.Parity)*R.HalfWidth+R.ScreenX,R.DestY,R.Span,Min
                 Painted:=1;
               end;
             end
-            else if DATEN.Pair0058[1]<>0 then
+            else if DATEN.MapOverlayFlags[1]<>0 then
             begin
               Level:=MinInt32(10,Integer(TileRatingMap^[R.WorldX,R.WorldY]) div 10);
               ImageTop:=R.Height*9+PDamageRects10(R.Damage)^[Objects^[TileIndex].Overlay,Level].Top;
@@ -777,8 +777,8 @@ BitBlt(MainMapCanvasHandle,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],MinInt3
         end;
       end;
       R.ScreenY:=R.ScreenY+16;
-      R.WorldX:=R.WorldX+PSteps10(R.Tables[3])^[Pred7c,R.Parity];
-      R.WorldY:=R.WorldY+PSteps10(R.Tables[4])^[Pred7c,R.Parity];
+      R.WorldX:=R.WorldX+PSteps10(R.Tables[3])^[MapFacing,R.Parity];
+      R.WorldY:=R.WorldY+PSteps10(R.Tables[4])^[MapFacing,R.Parity];
       R.Parity:=1-R.Parity;
     until Painted=0;
     for R.Step:=1 to 15 do
@@ -808,14 +808,14 @@ BitBlt(MainMapCanvasHandle,(1-R.Parity)*R.HalfWidth+R.ScreenX,R.DestY,R.Span,R.L
         end;
       end;
       R.ScreenY:=R.ScreenY+16;
-      R.WorldX:=R.WorldX+PSteps10(R.Tables[3])^[Pred7c,R.Parity];
-      R.WorldY:=R.WorldY+PSteps10(R.Tables[4])^[Pred7c,R.Parity];
+      R.WorldX:=R.WorldX+PSteps10(R.Tables[3])^[MapFacing,R.Parity];
+      R.WorldY:=R.WorldY+PSteps10(R.Tables[4])^[MapFacing,R.Parity];
       R.Parity:=1-R.Parity;
     end;
     R.ScreenX:=R.ScreenX+32;
     R.ColumnParity:=1-R.ColumnParity;
   end;
-  DATEN.G0056:=1;
+  DATEN.ActorFrameEnabled:=1;
 end;
 
 {$F+}

@@ -115,7 +115,7 @@ begin
   A2.F182 := A0;
   TImage(A2.F17C).Canvas.Draw(0, 0, TBitmap(A2.P286));
   A2.L2A5 := Integer(A2.W180);
-  PScrollVmt8(@A2.Sub292)^.Draw(A2.F17C);
+  PMenuControlDispatchView(@A2.Sub292)^.Draw(A2.F17C);
   DrawBitmapText(A2.F17C, 9, 0, $15, A2.W22, 1, 1, A2.F182);
   TImage(A2.F17C).Refresh;
 end;
@@ -125,7 +125,7 @@ procedure ShowProgressWindow(var P: TRec8);
 begin
  InitializeProgressWindow(P);
  TImage(P.F17C).Canvas.Draw(0,0,TBitmap(P.P286));
- PScrollVmt8(@P.Sub292)^.Enable(Pointer(P.F17C));
+ PMenuControlDispatchView(@P.Sub292)^.Enable(Pointer(P.F17C));
  DrawProgressWindow('',0,P);
  TForm(@P).Show;
 end;

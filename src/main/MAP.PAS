@@ -127,10 +127,10 @@ type
   TPair653A = array[0..1] of Word;
 function RaiseTerrainVertexWithCost(X, Y: Integer; B: Byte; var L: LongInt): Word;
 function LowerTerrainVertexWithCost(X, Y: Integer; B: Byte; var L: LongInt): Word;
-function LevelVertexToHeightWithCost(X, Y, W: Integer; B: Byte; var P: LongInt): Word;
-function StepVertexTowardHeightWithCost(X, Y, W: Integer; B: Byte; var P: LongInt): Word;
+function LevelVertexToHeightWithCost(X, Y, TargetHeight: Integer; ActorIndex: Byte; var TotalCost: LongInt): Word;
+function StepVertexTowardHeightWithCost(X, Y, TargetHeight: Integer; ActorIndex: Byte; var TotalCost: LongInt): Word;
 procedure RefreshTerrainTile(X, Y: Byte);
-procedure UpdateTerrainSlopesInRect(A0, A1, A2, A3: Byte);
+procedure UpdateTerrainSlopesInRect(FirstTileX, FirstTileY, LastTileX, LastTileY: Byte);
 procedure InitializeMapTerrain;
 function TryLevelTerrainEdge(Y, X: Integer; Direction, Actor: Byte): Byte;
 procedure InitializeMapDataGrids;
@@ -603,7 +603,7 @@ uses DATEN, GFX, DATMENU, DARSTELL, HIGHSCOR, SEG15, WASNUN, PAUSE, HELP, ANIM, 
 
 {$F-}
 { ADDRESS: MAIN 0x00160130 }
-function RaiseHeightWithinBounds(A0, A1: Integer): Word;
+function RaiseHeightWithinBounds(VertexX, VertexY: Integer): Word;
 { ADDRESS: MAIN 0x00160002 }
 procedure RaiseHeightRecursive(X, Y: Word);
 begin
@@ -619,11 +619,11 @@ begin
 end;
 
 begin
-  if (TerrainHeightMap^[A0, A1] < $14) and (TerrainHeightMap^[A0, A1] <= $FA - A0 - 2) and
-     (TerrainHeightMap^[A0, A1] <= A1 - 2) and (TerrainHeightMap^[A0, A1] <= A0 - 2) and
-     (TerrainHeightMap^[A0, A1] <= $FA - A1 - 2) then
+  if (TerrainHeightMap^[VertexX, VertexY] < $14) and (TerrainHeightMap^[VertexX, VertexY] <= $FA - VertexX - 2) and
+     (TerrainHeightMap^[VertexX, VertexY] <= VertexY - 2) and (TerrainHeightMap^[VertexX, VertexY] <= VertexX - 2) and
+     (TerrainHeightMap^[VertexX, VertexY] <= $FA - VertexY - 2) then
   begin
-    RaiseHeightRecursive(A0, A1);
+    RaiseHeightRecursive(VertexX, VertexY);
     RaiseHeightWithinBounds := 0;
   end
   else
@@ -961,7 +961,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00161290 }
-function LowerHeightAboveZero(A0, A1: Word): Word;
+function LowerHeightAboveZero(VertexX, VertexY: Word): Word;
 { ADDRESS: MAIN 0x00161162 }
 procedure LowerHeightRecursive(X, Y: Word);
 begin
@@ -977,9 +977,9 @@ begin
 end;
 
 begin
-  if TerrainHeightMap^[A0, A1] > 0 then
+  if TerrainHeightMap^[VertexX, VertexY] > 0 then
   begin
-    LowerHeightRecursive(A0, A1);
+    LowerHeightRecursive(VertexX, VertexY);
     LowerHeightAboveZero := 0;
   end
   else
@@ -1296,352 +1296,352 @@ end;
 { ADDRESS: MAIN 0x001629c0 }
 procedure RebuildLandRegions;
 var
-  Count: Word;
-  S1: Pointer;
-  S2: Pointer;
-  S3: Pointer;
-  J: Byte;
-  I: Byte;
+  NextRegionId: Word;
+  PendingTileXs: Pointer;
+  PendingTileYs: Pointer;
+  PendingSteps: Pointer;
+  ScanColumn: Byte;
+  ScanRow: Byte;
 { ADDRESS: MAIN 0x001623c3 }
-procedure FloodFillLandRegion(A1, A2: Byte);
+procedure FloodFillLandRegion(StartTileX, StartTileY: Byte);
 label LoopTop;
 var
-  Flag: Byte;
-  Code: Byte;
-  Row: Byte;
-  Col: Byte;
-  Counter: Word;
-  Temp: Byte;
+  FillFinished: Byte;
+  ResumeStep: Byte;
+  TileY: Byte;
+  TileX: Byte;
+  PendingCount: Word;
+  CurrentStep: Byte;
   { Nested helpers: discovery entries 22:0x239A / 22DD / 233B,
     pushed-BP static-link protocol (round 675). This whole procedure is the
     middle frame of RebuildLandRegions (round 680): Count and S1..S3 resolve through
     the static link instead of a parameter. }
 { ADDRESS: MAIN 0x001622dd }
-  procedure PushState(N: Byte);
+  procedure PushState(NextStep: Byte);
   begin
-    PBytes22(S1)^[Counter] := Col;
-    PBytes22(S2)^[Counter] := Row;
-    PBytes22(S3)^[Counter] := N;
-    Inc(Counter);
+    PBytes22(PendingTileXs)^[PendingCount] := TileX;
+    PBytes22(PendingTileYs)^[PendingCount] := TileY;
+    PBytes22(PendingSteps)^[PendingCount] := NextStep;
+    Inc(PendingCount);
   end;
 { ADDRESS: MAIN 0x0016233b }
   procedure PopState;
   begin
-    Dec(Counter);
-    Col := PBytes22(S1)^[Counter];
-    Row := PBytes22(S2)^[Counter];
-    Code := PBytes22(S3)^[Counter];
+    Dec(PendingCount);
+    TileX := PBytes22(PendingTileXs)^[PendingCount];
+    TileY := PBytes22(PendingTileYs)^[PendingCount];
+    ResumeStep := PBytes22(PendingSteps)^[PendingCount];
   end;
 { ADDRESS: MAIN 0x0016239a }
-  procedure SetCell(First, Second: Byte);
+  procedure SetCell(NextTileX, NextTileY: Byte);
   begin
-    Col := First;
-    Row := Second;
-    Code := 0;
+    TileX := NextTileX;
+    TileY := NextTileY;
+    ResumeStep := 0;
   end;
 
 begin
-  Counter := 0;
-  Flag := 0;
-  SetCell(Byte(A1), Byte(A2));
+  PendingCount := 0;
+  FillFinished := 0;
+  SetCell(Byte(StartTileX), Byte(StartTileY));
 LoopTop:
-  if Flag <> 0 then
+  if FillFinished <> 0 then
     Exit;
-  Temp := Code;
-  case Temp of
+  CurrentStep := ResumeStep;
+  case CurrentStep of
     0:
       begin
-        TileRegionIdHalfMap^[Col div 2, Row] := Count;
-        Code := 1;
+        TileRegionIdHalfMap^[TileX div 2, TileY] := NextRegionId;
+        ResumeStep := 1;
       end;
     1:
-      if Col mod 2 = 0 then
+      if TileX mod 2 = 0 then
       begin
-        if (TerrainHeightMap^[Col, Row - 1] > 0) and (TileRegionIdHalfMap^[Col div 2, Row - 1] = $FFFF) then
+        if (TerrainHeightMap^[TileX, TileY - 1] > 0) and (TileRegionIdHalfMap^[TileX div 2, TileY - 1] = $FFFF) then
         begin
           PushState(2);
-          SetCell(Col, Row - 1);
+          SetCell(TileX, TileY - 1);
         end
-        else if (TerrainHeightMap^[Col + 1, Row] > 0) and (TerrainHeightMap^[Col + 1, Row - 1] > 0)
-          and (TileRegionIdHalfMap^[Col div 2, Row - 1] = $FFFF) then
+        else if (TerrainHeightMap^[TileX + 1, TileY] > 0) and (TerrainHeightMap^[TileX + 1, TileY - 1] > 0)
+          and (TileRegionIdHalfMap^[TileX div 2, TileY - 1] = $FFFF) then
         begin
           PushState(2);
-          SetCell(Col + 1, Row - 1);
+          SetCell(TileX + 1, TileY - 1);
         end
         else
-          Code := 2;
+          ResumeStep := 2;
       end
       else
       begin
-        if (TerrainHeightMap^[Col, Row - 1] > 0) and (TileRegionIdHalfMap^[Col div 2, Row - 1] = $FFFF) then
+        if (TerrainHeightMap^[TileX, TileY - 1] > 0) and (TileRegionIdHalfMap^[TileX div 2, TileY - 1] = $FFFF) then
         begin
           PushState(2);
-          SetCell(Col, Row - 1);
+          SetCell(TileX, TileY - 1);
         end
-        else if (TerrainHeightMap^[Col - 1, Row] > 0) and (TerrainHeightMap^[Col - 1, Row - 1] > 0)
-          and (TileRegionIdHalfMap^[Col div 2, Row - 1] = $FFFF) then
+        else if (TerrainHeightMap^[TileX - 1, TileY] > 0) and (TerrainHeightMap^[TileX - 1, TileY - 1] > 0)
+          and (TileRegionIdHalfMap^[TileX div 2, TileY - 1] = $FFFF) then
         begin
           PushState(2);
-          SetCell(Col - 1, Row - 1);
+          SetCell(TileX - 1, TileY - 1);
         end
         else
-          Code := 2;
+          ResumeStep := 2;
       end;
     2:
-      if Col mod 2 = 0 then
+      if TileX mod 2 = 0 then
       begin
-        if (TerrainHeightMap^[Col, Row + 1] > 0) and (TileRegionIdHalfMap^[Col div 2, Row + 1] = $FFFF) then
+        if (TerrainHeightMap^[TileX, TileY + 1] > 0) and (TileRegionIdHalfMap^[TileX div 2, TileY + 1] = $FFFF) then
         begin
           PushState(3);
-          SetCell(Col, Row + 1);
+          SetCell(TileX, TileY + 1);
         end
-        else if (TerrainHeightMap^[Col + 1, Row] > 0) and (TerrainHeightMap^[Col + 1, Row + 1] > 0)
-          and (TileRegionIdHalfMap^[Col div 2, Row + 1] = $FFFF) then
+        else if (TerrainHeightMap^[TileX + 1, TileY] > 0) and (TerrainHeightMap^[TileX + 1, TileY + 1] > 0)
+          and (TileRegionIdHalfMap^[TileX div 2, TileY + 1] = $FFFF) then
         begin
           PushState(3);
-          SetCell(Col + 1, Row + 1);
+          SetCell(TileX + 1, TileY + 1);
         end
         else
-          Code := 3;
+          ResumeStep := 3;
       end
       else
       begin
-        if (TerrainHeightMap^[Col, Row + 1] > 0) and (TileRegionIdHalfMap^[Col div 2, Row + 1] = $FFFF) then
+        if (TerrainHeightMap^[TileX, TileY + 1] > 0) and (TileRegionIdHalfMap^[TileX div 2, TileY + 1] = $FFFF) then
         begin
           PushState(3);
-          SetCell(Col, Row + 1);
+          SetCell(TileX, TileY + 1);
         end
-        else if (TerrainHeightMap^[Col - 1, Row] > 0) and (TerrainHeightMap^[Col - 1, Row + 1] > 0)
-          and (TileRegionIdHalfMap^[Col div 2, Row + 1] = $FFFF) then
+        else if (TerrainHeightMap^[TileX - 1, TileY] > 0) and (TerrainHeightMap^[TileX - 1, TileY + 1] > 0)
+          and (TileRegionIdHalfMap^[TileX div 2, TileY + 1] = $FFFF) then
         begin
           PushState(3);
-          SetCell(Col - 1, Row + 1);
+          SetCell(TileX - 1, TileY + 1);
         end
         else
-          Code := 3;
+          ResumeStep := 3;
       end;
     3:
-      if Col mod 2 = 0 then
+      if TileX mod 2 = 0 then
       begin
-        if (TerrainHeightMap^[Col - 1, Row] > 0) and (TileRegionIdHalfMap^[Col div 2 - 1, Row] = $FFFF) then
+        if (TerrainHeightMap^[TileX - 1, TileY] > 0) and (TileRegionIdHalfMap^[TileX div 2 - 1, TileY] = $FFFF) then
         begin
           PushState(4);
-          SetCell(Col - 1, Row);
+          SetCell(TileX - 1, TileY);
         end
         else
-          Code := 4;
+          ResumeStep := 4;
       end
       else
       begin
-        if (TerrainHeightMap^[Col - 1, Row] > 0) and (TerrainHeightMap^[Col - 2, Row] > 0)
-          and (TileRegionIdHalfMap^[Col div 2 - 1, Row] = $FFFF) then
+        if (TerrainHeightMap^[TileX - 1, TileY] > 0) and (TerrainHeightMap^[TileX - 2, TileY] > 0)
+          and (TileRegionIdHalfMap^[TileX div 2 - 1, TileY] = $FFFF) then
         begin
           PushState(4);
-          SetCell(Col - 2, Row);
+          SetCell(TileX - 2, TileY);
         end
         else
-          Code := 4;
+          ResumeStep := 4;
       end;
     4:
-      if Col mod 2 = 0 then
+      if TileX mod 2 = 0 then
       begin
-        if (TerrainHeightMap^[Col + 1, Row] > 0) and (TerrainHeightMap^[Col + 2, Row] > 0)
-          and (TileRegionIdHalfMap^[Col div 2 + 1, Row] = $FFFF) then
+        if (TerrainHeightMap^[TileX + 1, TileY] > 0) and (TerrainHeightMap^[TileX + 2, TileY] > 0)
+          and (TileRegionIdHalfMap^[TileX div 2 + 1, TileY] = $FFFF) then
         begin
           PushState(5);
-          SetCell(Col + 2, Row);
+          SetCell(TileX + 2, TileY);
         end
         else
-          Code := 5;
+          ResumeStep := 5;
       end
       else
       begin
-        if (TerrainHeightMap^[Col + 1, Row] > 0) and (TileRegionIdHalfMap^[Col div 2 + 1, Row] = $FFFF) then
+        if (TerrainHeightMap^[TileX + 1, TileY] > 0) and (TileRegionIdHalfMap^[TileX div 2 + 1, TileY] = $FFFF) then
         begin
           PushState(5);
-          SetCell(Col + 1, Row);
+          SetCell(TileX + 1, TileY);
         end
         else
-          Code := 5;
+          ResumeStep := 5;
       end;
     5:
-      if Counter = 0 then
-        Flag := 1
+      if PendingCount = 0 then
+        FillFinished := 1
       else
         PopState;
   end;
   goto LoopTop;
 end;
 begin
-  GetMem(S1, $88B9);
-  GetMem(S2, $88B9);
-  GetMem(S3, $88B9);
-  Count := 1;
-  for I := 0 to 250 do
-    for J := 0 to 125 do
-      TileRegionIdHalfMap^[J, I] := $FFFF;
-  for I := 0 to 250 do
-    for J := 0 to 250 do
-      if J mod 2 = 0 then
+  GetMem(PendingTileXs, $88B9);
+  GetMem(PendingTileYs, $88B9);
+  GetMem(PendingSteps, $88B9);
+  NextRegionId := 1;
+  for ScanRow := 0 to 250 do
+    for ScanColumn := 0 to 125 do
+      TileRegionIdHalfMap^[ScanColumn, ScanRow] := $FFFF;
+  for ScanRow := 0 to 250 do
+    for ScanColumn := 0 to 250 do
+      if ScanColumn mod 2 = 0 then
       begin
-        if (TerrainHeightMap^[J, I] = 0) and (TileRegionIdHalfMap^[J div 2, I] = $FFFF) then
-          TileRegionIdHalfMap^[J div 2, I] := 0;
-        if (TerrainHeightMap^[J, I] > 0) and (TileRegionIdHalfMap^[J div 2, I] = $FFFF) then
+        if (TerrainHeightMap^[ScanColumn, ScanRow] = 0) and (TileRegionIdHalfMap^[ScanColumn div 2, ScanRow] = $FFFF) then
+          TileRegionIdHalfMap^[ScanColumn div 2, ScanRow] := 0;
+        if (TerrainHeightMap^[ScanColumn, ScanRow] > 0) and (TileRegionIdHalfMap^[ScanColumn div 2, ScanRow] = $FFFF) then
         begin
-          FloodFillLandRegion(J, I);
-          Inc(Count);
+          FloodFillLandRegion(ScanColumn, ScanRow);
+          Inc(NextRegionId);
         end;
       end
-      else if (TerrainHeightMap^[J, I] > 0) and (TileRegionIdHalfMap^[J div 2, I] = 0) then
+      else if (TerrainHeightMap^[ScanColumn, ScanRow] > 0) and (TileRegionIdHalfMap^[ScanColumn div 2, ScanRow] = 0) then
       begin
-        FloodFillLandRegion(J, I);
-        Inc(Count);
+        FloodFillLandRegion(ScanColumn, ScanRow);
+        Inc(NextRegionId);
       end;
-  W552C := Count - 1;
-  FreeMem(S1, $88B9);
-  FreeMem(S2, $88B9);
-  FreeMem(S3, $88B9);
+  W552C := NextRegionId - 1;
+  FreeMem(PendingTileXs, $88B9);
+  FreeMem(PendingTileYs, $88B9);
+  FreeMem(PendingSteps, $88B9);
 end;
 {$F+}
 
 { ADDRESS: MAIN 0x00162b9b }
-function LevelVertexToHeightWithCost(X, Y, W: Integer; B: Byte; var P: LongInt): Word;
+function LevelVertexToHeightWithCost(X, Y, TargetHeight: Integer; ActorIndex: Byte; var TotalCost: LongInt): Word;
 var
-  Flag: Word;
-  L: LongInt;
+  EditResult: Word;
+  StepCost: LongInt;
 begin
-  P := 0;
+  TotalCost := 0;
   if (X > 0) and (Y > 0) and (X < 250) and (Y < 250) then
   begin
-    Flag := 0;
-    while (TerrainHeightMap^[X, Y] < W) and (Flag = 0) do
+    EditResult := 0;
+    while (TerrainHeightMap^[X, Y] < TargetHeight) and (EditResult = 0) do
     begin
-      Flag := RaiseTerrainVertexWithCost(X, Y, B, L);
-      P := P + L;
+      EditResult := RaiseTerrainVertexWithCost(X, Y, ActorIndex, StepCost);
+      TotalCost := TotalCost + StepCost;
     end;
-    while (TerrainHeightMap^[X, Y] > W) and (Flag = 0) do
+    while (TerrainHeightMap^[X, Y] > TargetHeight) and (EditResult = 0) do
     begin
-      Flag := LowerTerrainVertexWithCost(X, Y, B, L);
-      P := P + L;
+      EditResult := LowerTerrainVertexWithCost(X, Y, ActorIndex, StepCost);
+      TotalCost := TotalCost + StepCost;
     end;
   end;
-  LevelVertexToHeightWithCost := Flag;
+  LevelVertexToHeightWithCost := EditResult;
 end;
 
 { ADDRESS: MAIN 0x00162c83 }
-function StepVertexTowardHeightWithCost(X, Y, W: Integer; B: Byte; var P: LongInt): Word;
+function StepVertexTowardHeightWithCost(X, Y, TargetHeight: Integer; ActorIndex: Byte; var TotalCost: LongInt): Word;
 var
-  Flag: Word;
-  L: LongInt;
+  EditResult: Word;
+  StepCost: LongInt;
 begin
-  P := 0;
+  TotalCost := 0;
   if (X > 0) and (Y > 0) and (X < 250) and (Y < 250) then
   begin
-    Flag := 0;
-    if (TerrainHeightMap^[X, Y] < W) and (Flag = 0) then
+    EditResult := 0;
+    if (TerrainHeightMap^[X, Y] < TargetHeight) and (EditResult = 0) then
     begin
-      Flag := RaiseTerrainVertexWithCost(X, Y, B, L);
-      P := P + L;
+      EditResult := RaiseTerrainVertexWithCost(X, Y, ActorIndex, StepCost);
+      TotalCost := TotalCost + StepCost;
     end
-    else if (TerrainHeightMap^[X, Y] > W) and (Flag = 0) then
+    else if (TerrainHeightMap^[X, Y] > TargetHeight) and (EditResult = 0) then
     begin
-      Flag := LowerTerrainVertexWithCost(X, Y, B, L);
-      P := P + L;
+      EditResult := LowerTerrainVertexWithCost(X, Y, ActorIndex, StepCost);
+      TotalCost := TotalCost + StepCost;
     end;
   end
   else
-    Flag := 22;
-  StepVertexTowardHeightWithCost := Flag;
+    EditResult := 22;
+  StepVertexTowardHeightWithCost := EditResult;
 end;
 
 {$F-}
 { ADDRESS: MAIN 0x00162d70 }
-function LevelVertexToHeightFree(X, Y, W: Integer): Word;
+function LevelVertexToHeightFree(VertexX, VertexY, TargetHeight: Integer): Word;
 var
-  Flag: Word;
+  EditResult: Word;
 begin
-  Flag := 0;
-  if (X > 0) and (Y > 0) and (X < 250) and (Y < 250) then
+  EditResult := 0;
+  if (VertexX > 0) and (VertexY > 0) and (VertexX < 250) and (VertexY < 250) then
   begin
-    while (TerrainHeightMap^[X, Y] < W) and (Flag = 0) do
-      Flag := RaiseTerrainVertexFree(X, Y);
-    while (TerrainHeightMap^[X, Y] > W) and (Flag = 0) do
-      Flag := LowerTerrainVertexFree(X, Y);
+    while (TerrainHeightMap^[VertexX, VertexY] < TargetHeight) and (EditResult = 0) do
+      EditResult := RaiseTerrainVertexFree(VertexX, VertexY);
+    while (TerrainHeightMap^[VertexX, VertexY] > TargetHeight) and (EditResult = 0) do
+      EditResult := LowerTerrainVertexFree(VertexX, VertexY);
   end
   else
-    Flag := 22;
-  LevelVertexToHeightFree := Flag;
+    EditResult := 22;
+  LevelVertexToHeightFree := EditResult;
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x00162e03 }
-function LevelCellCornersToHeight(Y, X, W: Integer): Word;
+function LevelCellCornersToHeight(CellY, CellX, TargetHeight: Integer): Word;
 var
-  Flag: Word;
+  EditResult: Word;
 begin
-  Flag := 0;
-  Flag := LevelVertexToHeightFree(X, Y, W);
-  if Flag = 0 then
-    Flag := LevelVertexToHeightFree(X - 1, Y, W);
-  if Flag = 0 then
-    Flag := LevelVertexToHeightFree(X, Y - 1, W);
-  if Flag = 0 then
-    Flag := LevelVertexToHeightFree(X - 1, Y - 1, W);
-  LevelCellCornersToHeight := Flag;
+  EditResult := 0;
+  EditResult := LevelVertexToHeightFree(CellX, CellY, TargetHeight);
+  if EditResult = 0 then
+    EditResult := LevelVertexToHeightFree(CellX - 1, CellY, TargetHeight);
+  if EditResult = 0 then
+    EditResult := LevelVertexToHeightFree(CellX, CellY - 1, TargetHeight);
+  if EditResult = 0 then
+    EditResult := LevelVertexToHeightFree(CellX - 1, CellY - 1, TargetHeight);
+  LevelCellCornersToHeight := EditResult;
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x00162e6f }
-function SetDirectionalCellSlope(Y, X: Integer; Cell, B: Byte): Word;
+function SetDirectionalCellSlope(CellY, CellX: Integer; UpperHeight, Direction: Byte): Word;
 var
-  R: Word;
+  EditResult: Word;
 begin
-  R := 0;
-  case B of
+  EditResult := 0;
+  case Direction of
     0:
       begin
-        R := LevelVertexToHeightFree(X, Y, Cell - 1);
-        if R = 0 then
-          R := LevelVertexToHeightFree(X - 1, Y, Cell - 1);
-        if R = 0 then
-          R := LevelVertexToHeightFree(X, Y - 1, Cell);
-        if R = 0 then
-          R := LevelVertexToHeightFree(X - 1, Y - 1, Cell);
+        EditResult := LevelVertexToHeightFree(CellX, CellY, UpperHeight - 1);
+        if EditResult = 0 then
+          EditResult := LevelVertexToHeightFree(CellX - 1, CellY, UpperHeight - 1);
+        if EditResult = 0 then
+          EditResult := LevelVertexToHeightFree(CellX, CellY - 1, UpperHeight);
+        if EditResult = 0 then
+          EditResult := LevelVertexToHeightFree(CellX - 1, CellY - 1, UpperHeight);
       end;
     1:
       begin
-        R := LevelVertexToHeightFree(X, Y, Cell - 1);
-        if R = 0 then
-          R := LevelVertexToHeightFree(X - 1, Y, Cell);
-        if R = 0 then
-          R := LevelVertexToHeightFree(X, Y - 1, Cell - 1);
-        if R = 0 then
-          R := LevelVertexToHeightFree(X - 1, Y - 1, Cell);
+        EditResult := LevelVertexToHeightFree(CellX, CellY, UpperHeight - 1);
+        if EditResult = 0 then
+          EditResult := LevelVertexToHeightFree(CellX - 1, CellY, UpperHeight);
+        if EditResult = 0 then
+          EditResult := LevelVertexToHeightFree(CellX, CellY - 1, UpperHeight - 1);
+        if EditResult = 0 then
+          EditResult := LevelVertexToHeightFree(CellX - 1, CellY - 1, UpperHeight);
       end;
     2:
       begin
-        R := LevelVertexToHeightFree(X, Y, Cell);
-        if R = 0 then
-          R := LevelVertexToHeightFree(X - 1, Y, Cell);
-        if R = 0 then
-          R := LevelVertexToHeightFree(X, Y - 1, Cell - 1);
-        if R = 0 then
-          R := LevelVertexToHeightFree(X - 1, Y - 1, Cell - 1);
+        EditResult := LevelVertexToHeightFree(CellX, CellY, UpperHeight);
+        if EditResult = 0 then
+          EditResult := LevelVertexToHeightFree(CellX - 1, CellY, UpperHeight);
+        if EditResult = 0 then
+          EditResult := LevelVertexToHeightFree(CellX, CellY - 1, UpperHeight - 1);
+        if EditResult = 0 then
+          EditResult := LevelVertexToHeightFree(CellX - 1, CellY - 1, UpperHeight - 1);
       end;
     3:
       begin
-        R := LevelVertexToHeightFree(X, Y, Cell);
-        if R = 0 then
-          R := LevelVertexToHeightFree(X - 1, Y, Cell - 1);
-        if R = 0 then
-          R := LevelVertexToHeightFree(X, Y - 1, Cell);
-        if R = 0 then
-          R := LevelVertexToHeightFree(X - 1, Y - 1, Cell - 1);
+        EditResult := LevelVertexToHeightFree(CellX, CellY, UpperHeight);
+        if EditResult = 0 then
+          EditResult := LevelVertexToHeightFree(CellX - 1, CellY, UpperHeight - 1);
+        if EditResult = 0 then
+          EditResult := LevelVertexToHeightFree(CellX, CellY - 1, UpperHeight);
+        if EditResult = 0 then
+          EditResult := LevelVertexToHeightFree(CellX - 1, CellY - 1, UpperHeight - 1);
       end;
   end;
-  SetDirectionalCellSlope := R;
+  SetDirectionalCellSlope := EditResult;
 end;
 {$F+}
 
@@ -1714,27 +1714,32 @@ begin
 end;
 
 { ADDRESS: MAIN 0x001633bc }
-procedure UpdateTerrainSlopesInRect(A0, A1, A2, A3: Byte);
+procedure UpdateTerrainSlopesInRect(FirstTileX, FirstTileY, LastTileX, LastTileY: Byte);
+const
+  LastSupportedSlopeKind = 18;
 var
-  N: Byte;
-  v2: Integer;
-  v1: Integer;
+  SlopeKind: Byte;
+  TileX: Integer;
+  TileY: Integer;
 begin
-    for v1 := A1 to A3 + 1 do
+    for TileY := FirstTileY to LastTileY + 1 do
     begin
-        for v2 := A0 to A2 + 1 do
+        for TileX := FirstTileX to LastTileX + 1 do
         begin
-          N := 0;
-          while not ((TerrainHeightMap^[v2, v1] + SlopeCornerHeightDeltas[N][0] = TerrainHeightMap^[v2, v1 - 1]) and
-            (TerrainHeightMap^[v2, v1] + SlopeCornerHeightDeltas[N][1] = TerrainHeightMap^[v2 - 1, v1 - 1]) and
-            (TerrainHeightMap^[v2, v1] + SlopeCornerHeightDeltas[N][2] = TerrainHeightMap^[v2 - 1, v1])) and (N <= $12) do
-            Inc(N);
-          if N > $12 then
-            TerrainSlopeKindMap^[v2, v1] := N
+          SlopeKind := 0;
+          while not ((TerrainHeightMap^[TileX, TileY] + SlopeCornerHeightDeltas[SlopeKind][0] = TerrainHeightMap^[TileX,
+    TileY - 1]) and
+            (TerrainHeightMap^[TileX, TileY] + SlopeCornerHeightDeltas[SlopeKind][1] = TerrainHeightMap^[TileX - 1, TileY -
+    1]) and
+            (TerrainHeightMap^[TileX, TileY] + SlopeCornerHeightDeltas[SlopeKind][2] = TerrainHeightMap^[TileX - 1, TileY]))
+    and (SlopeKind <= LastSupportedSlopeKind) do
+            Inc(SlopeKind);
+          if SlopeKind > LastSupportedSlopeKind then
+            TerrainSlopeKindMap^[TileX, TileY] := SlopeKind
           else
-            TerrainSlopeKindMap^[v2, v1] := N;
-          if TerrainBaseKindMap^[v2, v1] < $0a then
-            RefreshTerrainTile(Byte(v2), Byte(v1));
+            TerrainSlopeKindMap^[TileX, TileY] := SlopeKind;
+          if TerrainBaseKindMap^[TileX, TileY] < $0a then
+            RefreshTerrainTile(Byte(TileX), Byte(TileY));
         end;
     end;
 end;
@@ -1742,142 +1747,155 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x0016354c }
 procedure UpdateAllTerrainSlopes;
+const
+  LastSupportedSlopeKind = 18;
+  LastInteriorTileIndex = 249;
 var
-  N: Byte;
-  v2: Byte;
-  v1: Byte;
+  SlopeKind: Byte;
+  TileX: Byte;
+  TileY: Byte;
 begin
-  for v1 := 1 to $f9 do
-    for v2 := 1 to $f9 do
-      if GetMaxCellHeight(v2, v1) = 0 then
+  for TileY := 1 to LastInteriorTileIndex do
+    for TileX := 1 to LastInteriorTileIndex do
+      if GetMaxCellHeight(TileX, TileY) = 0 then
       begin
-        TerrainSlopeKindMap^[v2, v1] := $10;
-        TerrainBaseKindMap^[v2, v1] := 2;
+        TerrainSlopeKindMap^[TileX, TileY] := $10;
+        TerrainBaseKindMap^[TileX, TileY] := 2;
       end
       else
       begin
-        N := 0;
-          while not ((TerrainHeightMap^[v2, v1] + SlopeCornerHeightDeltas[N][0] = TerrainHeightMap^[v2, v1 - 1]) and
-            (TerrainHeightMap^[v2, v1] + SlopeCornerHeightDeltas[N][1] = TerrainHeightMap^[v2 - 1, v1 - 1]) and
-            (TerrainHeightMap^[v2, v1] + SlopeCornerHeightDeltas[N][2] = TerrainHeightMap^[v2 - 1, v1])) and (N <= $12) do
-            Inc(N);
-        if N > $12 then
-          TerrainSlopeKindMap^[v2, v1] := N
+        SlopeKind := 0;
+          while not ((TerrainHeightMap^[TileX, TileY] + SlopeCornerHeightDeltas[SlopeKind][0] = TerrainHeightMap^[TileX,
+    TileY - 1]) and
+            (TerrainHeightMap^[TileX, TileY] + SlopeCornerHeightDeltas[SlopeKind][1] = TerrainHeightMap^[TileX - 1, TileY -
+    1]) and
+            (TerrainHeightMap^[TileX, TileY] + SlopeCornerHeightDeltas[SlopeKind][2] = TerrainHeightMap^[TileX - 1, TileY]))
+    and (SlopeKind <= LastSupportedSlopeKind) do
+            Inc(SlopeKind);
+        if SlopeKind > LastSupportedSlopeKind then
+          TerrainSlopeKindMap^[TileX, TileY] := SlopeKind
         else
-          TerrainSlopeKindMap^[v2, v1] := N;
-        RefreshTerrainTile(v2, v1);
+          TerrainSlopeKindMap^[TileX, TileY] := SlopeKind;
+        RefreshTerrainTile(TileX, TileY);
       end;
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x0016371e }
-procedure SwapMapCells(var A, B: TCell22);
+procedure SwapMapCells(var FirstCell, SecondCell: TCell22);
 var
-  Temp: TCell22;
+  SavedCell: TCell22;
 begin
-  Temp := A;
-  A := B;
-  B := Temp;
+  SavedCell := FirstCell;
+  FirstCell := SecondCell;
+  SecondCell := SavedCell;
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x00163904 }
-procedure RaiseRandomTerrainPolygon(A0, A1, A2: Integer);
+procedure RaiseRandomTerrainPolygon(CenterX, CenterY, Radius: Integer);
 type
-  TPointI = packed record X, Y: Integer; end;
+  TTerrainPolygonPoint = packed record X, Y: Integer; end;
+const
+  PolygonRadiusLimit = 50;
+  LastTerrainIndex = 250;
+  PolygonRaiseHeightLimit = 20;
 var
-  C1: TPointI;
-  C2: TPointI;
-  C3: TPointI;
-  C4: TPointI;
-  Min: Integer;
-  Bottom: Integer;
-  v: Integer;
-  x: Integer;
+  CornerMinusXMinusY: TTerrainPolygonPoint;
+  CornerPlusXMinusY: TTerrainPolygonPoint;
+  CornerMinusXPlusY: TTerrainPolygonPoint;
+  CornerPlusXPlusY: TTerrainPolygonPoint;
+  FirstEdgeX: Integer;
+  LastEdgeX: Integer;
+  OffsetX: Integer;
+  OffsetY: Integer;
 { ADDRESS: MAIN 0x0016375a }
-  procedure RasterizeTerrainPolygonEdge(P1, P2: TPointI);
+  procedure RasterizeTerrainPolygonEdge(EdgeStart, EdgeEnd: TTerrainPolygonPoint);
   var
-    i: Integer;
+    AxisIndex: Integer;
     Slope: Double;
-    Acc: Double;
+    CrossAxis: Double;
     Numerator: Double;
   begin
-    if Abs(P2.Y - P1.Y) > Abs(P2.X - P1.X) then
+    if Abs(EdgeEnd.Y - EdgeStart.Y) > Abs(EdgeEnd.X - EdgeStart.X) then
     begin
-      if P1.Y > P2.Y then
-        SwapMapCells(TCell22(P1), TCell22(P2));
-      Numerator := P2.X - P1.X;
-      Slope := Numerator / (P2.Y - P1.Y);
-      Acc := P1.X;
-      PTGridM50W22(MapWorkspacePointers[TerrainPolygonMaskSlot])^[P1.X, P1.Y] := 1;
-      for i := P1.Y + 1 to P2.Y do
+      if EdgeStart.Y > EdgeEnd.Y then
+        SwapMapCells(TCell22(EdgeStart), TCell22(EdgeEnd));
+      Numerator := EdgeEnd.X - EdgeStart.X;
+      Slope := Numerator / (EdgeEnd.Y - EdgeStart.Y);
+      CrossAxis := EdgeStart.X;
+      PTGridM50W22(MapWorkspacePointers[TerrainPolygonMaskSlot])^[EdgeStart.X, EdgeStart.Y] := 1;
+      for AxisIndex := EdgeStart.Y + 1 to EdgeEnd.Y do
       begin
-        Acc := Acc + Slope;
-        PTGridM50W22(MapWorkspacePointers[TerrainPolygonMaskSlot])^[Round(Acc), i] := 1;
+        CrossAxis := CrossAxis + Slope;
+        PTGridM50W22(MapWorkspacePointers[TerrainPolygonMaskSlot])^[Round(CrossAxis), AxisIndex] := 1;
       end;
     end
     else
     begin
-      if P1.X > P2.X then
-        SwapMapCells(TCell22(P1), TCell22(P2));
-      Numerator := P2.Y - P1.Y;
-      Slope := Numerator / (P2.X - P1.X);
-      Acc := P1.Y;
-      PTGridM50W22(MapWorkspacePointers[TerrainPolygonMaskSlot])^[P1.X, P1.Y] := 1;
-      for i := P1.X + 1 to P2.X do
+      if EdgeStart.X > EdgeEnd.X then
+        SwapMapCells(TCell22(EdgeStart), TCell22(EdgeEnd));
+      Numerator := EdgeEnd.Y - EdgeStart.Y;
+      Slope := Numerator / (EdgeEnd.X - EdgeStart.X);
+      CrossAxis := EdgeStart.Y;
+      PTGridM50W22(MapWorkspacePointers[TerrainPolygonMaskSlot])^[EdgeStart.X, EdgeStart.Y] := 1;
+      for AxisIndex := EdgeStart.X + 1 to EdgeEnd.X do
       begin
-        Acc := Acc + Slope;
-        PTGridM50W22(MapWorkspacePointers[TerrainPolygonMaskSlot])^[i, Round(Acc)] := 1;
+        CrossAxis := CrossAxis + Slope;
+        PTGridM50W22(MapWorkspacePointers[TerrainPolygonMaskSlot])^[AxisIndex, Round(CrossAxis)] := 1;
       end;
     end;
   end;
 begin
-  A2 := GFX.MinInt32(A2, 50);
-  if (A0 > A2) and (A1 > A2) and (250 - A2 > A0) and (250 - A2 > A1) then
+  Radius := GFX.MinInt32(Radius, PolygonRadiusLimit);
+  if (CenterX > Radius) and (CenterY > Radius) and (LastTerrainIndex - Radius > CenterX) and (LastTerrainIndex - Radius >
+    CenterY) then
   begin
-    for v := -A2 to A2 do
-      for x := -A2 to A2 do
+    for OffsetX := -Radius to Radius do
+      for OffsetY := -Radius to Radius do
       begin
-        PTGridM50W22(MapWorkspacePointers[TerrainPolygonMaskSlot])^[v, x] := 0;
-        PTGridM50W22(MapWorkspacePointers[TerrainPolygonBackupSlot])^[v, x] := TerrainHeightMap^[v + A0, x + A1];
+        PTGridM50W22(MapWorkspacePointers[TerrainPolygonMaskSlot])^[OffsetX, OffsetY] := 0;
+        PTGridM50W22(MapWorkspacePointers[TerrainPolygonBackupSlot])^[OffsetX, OffsetY] := TerrainHeightMap^[OffsetX +
+    CenterX, OffsetY + CenterY];
       end;
-    C1.X := -(LongInt(Random(A2) + 1));
-    C1.Y := -(LongInt(Random(A2) + 1));
-    C2.X := Random(A2) + 1;
-    C2.Y := -(LongInt(Random(A2) + 1));
-    C3.X := -(LongInt(Random(A2) + 1));
-    C3.Y := Random(A2) + 1;
-    C4.X := Random(A2) + 1;
-    C4.Y := Random(A2) + 1;
-    RasterizeTerrainPolygonEdge(C1, C3);
-    RasterizeTerrainPolygonEdge(C2, C4);
-    RasterizeTerrainPolygonEdge(C1, C2);
-    RasterizeTerrainPolygonEdge(C3, C4);
-    for x := -A2 to A2 do
+    CornerMinusXMinusY.X := -(LongInt(Random(Radius) + 1));
+    CornerMinusXMinusY.Y := -(LongInt(Random(Radius) + 1));
+    CornerPlusXMinusY.X := Random(Radius) + 1;
+    CornerPlusXMinusY.Y := -(LongInt(Random(Radius) + 1));
+    CornerMinusXPlusY.X := -(LongInt(Random(Radius) + 1));
+    CornerMinusXPlusY.Y := Random(Radius) + 1;
+    CornerPlusXPlusY.X := Random(Radius) + 1;
+    CornerPlusXPlusY.Y := Random(Radius) + 1;
+    RasterizeTerrainPolygonEdge(CornerMinusXMinusY, CornerMinusXPlusY);
+    RasterizeTerrainPolygonEdge(CornerPlusXMinusY, CornerPlusXPlusY);
+    RasterizeTerrainPolygonEdge(CornerMinusXMinusY, CornerPlusXMinusY);
+    RasterizeTerrainPolygonEdge(CornerMinusXPlusY, CornerPlusXPlusY);
+    for OffsetY := -Radius to Radius do
     begin
-      v := -A2;
-      while (PTGridM50W22(MapWorkspacePointers[TerrainPolygonMaskSlot])^[v, x] = 0) and (v <= A2) do
-        Inc(v);
-      if v < A2 then
+      OffsetX := -Radius;
+      while (PTGridM50W22(MapWorkspacePointers[TerrainPolygonMaskSlot])^[OffsetX, OffsetY] = 0) and (OffsetX <= Radius) do
+        Inc(OffsetX);
+      if OffsetX < Radius then
       begin
-        Min := v;
-        v := A2;
-        while (PTGridM50W22(MapWorkspacePointers[TerrainPolygonMaskSlot])^[v, x] = 0) and (v > Min) do
-          Dec(v);
-        Bottom := v;
-        for v := Min to Bottom do
-            PTGridM50W22(MapWorkspacePointers[TerrainPolygonMaskSlot])^[v, x] := 1;
+        FirstEdgeX := OffsetX;
+        OffsetX := Radius;
+        while (PTGridM50W22(MapWorkspacePointers[TerrainPolygonMaskSlot])^[OffsetX, OffsetY] = 0) and (OffsetX > FirstEdgeX) do
+          Dec(OffsetX);
+        LastEdgeX := OffsetX;
+        for OffsetX := FirstEdgeX to LastEdgeX do
+            PTGridM50W22(MapWorkspacePointers[TerrainPolygonMaskSlot])^[OffsetX, OffsetY] := 1;
       end;
     end;
-    for v := -A2 to A2 do
-      for x := -A2 to A2 do
+    for OffsetX := -Radius to Radius do
+      for OffsetY := -Radius to Radius do
         repeat
-        until (Integer(PTGridM50W22(MapWorkspacePointers[TerrainPolygonMaskSlot])^[v, x] +
-                 PTGridM50W22(MapWorkspacePointers[TerrainPolygonBackupSlot])^[v, x]) <= TerrainHeightMap^[v + A0, x + A1]) or
-              (TerrainHeightMap^[v + A0, x + A1] >= $14) or
-              (RaiseHeightWithinBounds(v + A0, x + A1) <> 0);
+        until (Integer(PTGridM50W22(MapWorkspacePointers[TerrainPolygonMaskSlot])^[OffsetX, OffsetY] +
+                 PTGridM50W22(MapWorkspacePointers[TerrainPolygonBackupSlot])^[OffsetX, OffsetY]) <=
+    TerrainHeightMap^[OffsetX + CenterX, OffsetY + CenterY]) or
+              (TerrainHeightMap^[OffsetX + CenterX, OffsetY + CenterY] >= PolygonRaiseHeightLimit) or
+              (RaiseHeightWithinBounds(OffsetX + CenterX, OffsetY + CenterY) <> 0);
   end;
 end;
 {$F+}
@@ -1885,80 +1903,103 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00163c5c }
 procedure GenerateClosedPathTerrain;
+const
+  PathSegmentCount = 12;
+  PercentScale = 100;
 type
-  TRange4 = packed record
-    lo, hi: Integer;
+  TTerrainPathPoint = packed record
+    X, Y: Integer;
   end;
-  PGridI = ^TGridI;
-  TGridI = array[0..4, 0..4] of Integer;
+  PTerrainPresetSignedGrid = ^TTerrainPresetSignedGrid;
+  TTerrainPresetSignedGrid = array[0..4, 0..4] of Integer;
 var
-  A: array[0..12] of TRange4;
-  R: Integer;
-  S, P, Q: Word;
-  I: Integer;
-  K: Integer;
+  PathPoints: array[0..PathSegmentCount] of TTerrainPathPoint;
+  SegmentPercent: Integer;
+  ExtraPolygonCount, PolygonX, PolygonY: Word;
+  PathIndex: Integer;
+  PolygonIndex: Integer;
 begin
-  for I := 0 to 11 do
+  for PathIndex := 0 to PathSegmentCount - 1 do
   begin
-    A[I].lo := TerrainPathPointBounds[I, 0] + Random(TerrainPathPointBounds[I, 2] - TerrainPathPointBounds[I, 0]);
-    A[I].hi := TerrainPathPointBounds[I, 1] + Random(TerrainPathPointBounds[I, 3] - TerrainPathPointBounds[I, 1]);
+    PathPoints[PathIndex].X := TerrainPathPointBounds[PathIndex, 0] + Random(TerrainPathPointBounds[PathIndex, 2] -
+    TerrainPathPointBounds[PathIndex, 0]);
+    PathPoints[PathIndex].Y := TerrainPathPointBounds[PathIndex, 1] + Random(TerrainPathPointBounds[PathIndex, 3] -
+    TerrainPathPointBounds[PathIndex, 1]);
   end;
-  A[12] := A[0];
-  for I := 0 to 11 do
+  PathPoints[PathSegmentCount] := PathPoints[0];
+  for PathIndex := 0 to PathSegmentCount - 1 do
   begin
-    for K := 1 to PGridI(MapWorkspacePointers[PrimaryPolygonCountSlot])^[TerrainPresetRow, TerrainPresetColumn] do
+    for PolygonIndex := 1 to PTerrainPresetSignedGrid(MapWorkspacePointers[PrimaryPolygonCountSlot])^[TerrainPresetRow,
+    TerrainPresetColumn] do
     begin
-      R := Random(101);
-      P := (A[I + 1].lo - A[I].lo) * R div 100 + A[I].lo
-           + LongInt(Random(PGridI(MapWorkspacePointers[PrimaryPolygonJitterSlot])^[TerrainPresetRow, TerrainPresetColumn]))
-           - LongInt(PGridI(MapWorkspacePointers[PrimaryPolygonJitterSlot])^[TerrainPresetRow, TerrainPresetColumn] div 2);
-      Q := (A[I + 1].hi - A[I].hi) * R div 100 + A[I].hi
-           + LongInt(Random(PGridI(MapWorkspacePointers[PrimaryPolygonJitterSlot])^[TerrainPresetRow, TerrainPresetColumn]))
-           - LongInt(PGridI(MapWorkspacePointers[PrimaryPolygonJitterSlot])^[TerrainPresetRow, TerrainPresetColumn] div 2);
-      RaiseRandomTerrainPolygon(P, Q, Random(PGridI(MapWorkspacePointers[PrimaryPolygonRadiusSlot])^[TerrainPresetRow,
+      SegmentPercent := Random(PercentScale + 1);
+      PolygonX := (PathPoints[PathIndex + 1].X - PathPoints[PathIndex].X) * SegmentPercent div PercentScale +
+    PathPoints[PathIndex].X
+           + LongInt(Random(PTerrainPresetSignedGrid(MapWorkspacePointers[PrimaryPolygonJitterSlot])^[TerrainPresetRow,
+    TerrainPresetColumn]))
+           - LongInt(PTerrainPresetSignedGrid(MapWorkspacePointers[PrimaryPolygonJitterSlot])^[TerrainPresetRow,
+    TerrainPresetColumn] div 2);
+      PolygonY := (PathPoints[PathIndex + 1].Y - PathPoints[PathIndex].Y) * SegmentPercent div PercentScale +
+    PathPoints[PathIndex].Y
+           + LongInt(Random(PTerrainPresetSignedGrid(MapWorkspacePointers[PrimaryPolygonJitterSlot])^[TerrainPresetRow,
+    TerrainPresetColumn]))
+           - LongInt(PTerrainPresetSignedGrid(MapWorkspacePointers[PrimaryPolygonJitterSlot])^[TerrainPresetRow,
+    TerrainPresetColumn] div 2);
+      RaiseRandomTerrainPolygon(PolygonX, PolygonY,
+    Random(PTerrainPresetSignedGrid(MapWorkspacePointers[PrimaryPolygonRadiusSlot])^[TerrainPresetRow,
     TerrainPresetColumn]) + 1);
     end;
-    for K := 1 to PGridI(MapWorkspacePointers[SecondaryPolygonCountSlot])^[TerrainPresetRow, TerrainPresetColumn] do
+    for PolygonIndex := 1 to PTerrainPresetSignedGrid(MapWorkspacePointers[SecondaryPolygonCountSlot])^[TerrainPresetRow,
+    TerrainPresetColumn] do
     begin
-      R := Random(101);
-      P := (A[I + 1].lo - A[I].lo) * R div 100 + A[I].lo
-           + LongInt(Random(PGridI(MapWorkspacePointers[SecondaryPolygonJitterSlot])^[TerrainPresetRow, TerrainPresetColumn]))
-           - LongInt(PGridI(MapWorkspacePointers[PrimaryPolygonJitterSlot])^[TerrainPresetRow, TerrainPresetColumn] div 2);
-      Q := (A[I + 1].hi - A[I].hi) * R div 100 + A[I].hi
-           + LongInt(Random(PGridI(MapWorkspacePointers[SecondaryPolygonJitterSlot])^[TerrainPresetRow, TerrainPresetColumn]))
-           - LongInt(PGridI(MapWorkspacePointers[PrimaryPolygonJitterSlot])^[TerrainPresetRow, TerrainPresetColumn] div 2);
-      RaiseRandomTerrainPolygon(P, Q, Random(PGridI(MapWorkspacePointers[SecondaryPolygonRadiusSlot])^[TerrainPresetRow,
+      SegmentPercent := Random(PercentScale + 1);
+      PolygonX := (PathPoints[PathIndex + 1].X - PathPoints[PathIndex].X) * SegmentPercent div PercentScale +
+    PathPoints[PathIndex].X
+           + LongInt(Random(PTerrainPresetSignedGrid(MapWorkspacePointers[SecondaryPolygonJitterSlot])^[TerrainPresetRow,
+    TerrainPresetColumn]))
+           - LongInt(PTerrainPresetSignedGrid(MapWorkspacePointers[PrimaryPolygonJitterSlot])^[TerrainPresetRow,
+    TerrainPresetColumn] div 2);
+      PolygonY := (PathPoints[PathIndex + 1].Y - PathPoints[PathIndex].Y) * SegmentPercent div PercentScale +
+    PathPoints[PathIndex].Y
+           + LongInt(Random(PTerrainPresetSignedGrid(MapWorkspacePointers[SecondaryPolygonJitterSlot])^[TerrainPresetRow,
+    TerrainPresetColumn]))
+           - LongInt(PTerrainPresetSignedGrid(MapWorkspacePointers[PrimaryPolygonJitterSlot])^[TerrainPresetRow,
+    TerrainPresetColumn] div 2);
+      RaiseRandomTerrainPolygon(PolygonX, PolygonY,
+    Random(PTerrainPresetSignedGrid(MapWorkspacePointers[SecondaryPolygonRadiusSlot])^[TerrainPresetRow,
     TerrainPresetColumn]) + 1);
     end;
   end;
-  S := Random(30) + 20;
-  for I := 1 to S do
-    RaiseRandomTerrainPolygon(LongInt(TerrainPathPointBounds[12, 2] - TerrainPathPointBounds[12, 0]) * Random(101) div
-    100 + TerrainPathPointBounds[12, 0],
-                LongInt(TerrainPathPointBounds[12, 3] - TerrainPathPointBounds[12, 1]) * Random(101) div 100 +
-    TerrainPathPointBounds[12, 1],
+  ExtraPolygonCount := Random(30) + 20;
+  for PathIndex := 1 to ExtraPolygonCount do
+    RaiseRandomTerrainPolygon(LongInt(TerrainPathPointBounds[PathSegmentCount, 2] - TerrainPathPointBounds[PathSegmentCount,
+    0]) * Random(PercentScale + 1) div
+    PercentScale + TerrainPathPointBounds[PathSegmentCount, 0],
+                LongInt(TerrainPathPointBounds[PathSegmentCount, 3] - TerrainPathPointBounds[PathSegmentCount, 1]) *
+    Random(PercentScale + 1) div PercentScale +
+    TerrainPathPointBounds[PathSegmentCount, 1],
                 Random(3) + 2);
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x0016404c }
-procedure ScatterTerrainPolygonsInCircle(A0, A1, A2, A3, A4: Integer);
+procedure ScatterTerrainPolygonsInCircle(CenterX, CenterY, CircleRadius, ScatterOdds, PolygonRadiusLimit: Integer);
 var
-  Ext: LongInt;
-  v1: Integer;
-  v2: Integer;
-  T: Integer;
+  RadiusSquared: LongInt;
+  TileX: Integer;
+  TileY: Integer;
+  PolygonRadius: Integer;
 begin
-  Ext := SquareInt32(A2);
-  A4 := MinInt32($27, A4);
-  for v1 := A0 - A2 to A0 + A2 do
-    for v2 := A1 - A2 to A1 + A2 do
-      if (SquareInt32(v1 - A0) + SquareInt32(v2 - A1) <= Ext) and (Random(A3) = 0) then
+  RadiusSquared := SquareInt32(CircleRadius);
+  PolygonRadiusLimit := MinInt32($27, PolygonRadiusLimit);
+  for TileX := CenterX - CircleRadius to CenterX + CircleRadius do
+    for TileY := CenterY - CircleRadius to CenterY + CircleRadius do
+      if (SquareInt32(TileX - CenterX) + SquareInt32(TileY - CenterY) <= RadiusSquared) and (Random(ScatterOdds) = 0) then
       begin
-        T := Random(A4 - 4) + 4;
-        case T of
-          1..49: RaiseRandomTerrainPolygon(v1, v2, T);
+        PolygonRadius := Random(PolygonRadiusLimit - 4) + 4;
+        case PolygonRadius of
+          1..49: RaiseRandomTerrainPolygon(TileX, TileY, PolygonRadius);
         end;
       end;
 end;
@@ -1979,11 +2020,11 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x001641b5 }
-procedure GenerateScatteredTerrain(N: Integer);
+procedure GenerateScatteredTerrain(CircleCount: Integer);
 var
-  i: Integer;
+  CircleIndex: Integer;
 begin
-  for i := 1 to N do
+  for CircleIndex := 1 to CircleCount do
   begin
     ScatterTerrainPolygonsInCircle(Random(200) + $19, Random(200) + $19,
       Random(10) + Integer(PMapDataGrid(MapWorkspacePointers[ScatterRadiusSlot])^[TerrainPresetRow, TerrainPresetColumn]),
@@ -1994,51 +2035,51 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x0016424f }
-procedure AssignRiverTileGraphic(Col, Row: Word; P6, P4: Byte);
+procedure AssignRiverTileGraphic(TileY, TileX: Word; IncomingDirection, OutgoingDirection: Byte);
 var
-  B1, B2, Result: Byte;
+  BaseKind, SlopeKind, GraphicIndex: Byte;
 begin
-  B1 := TerrainBaseKindMap^[Row, Col];
-  B2 := TerrainSlopeKindMap^[Row, Col];
-    Result := $ff;
-    case P6 of
+  BaseKind := TerrainBaseKindMap^[TileX, TileY];
+  SlopeKind := TerrainSlopeKindMap^[TileX, TileY];
+    GraphicIndex := $ff;
+    case IncomingDirection of
       0:
         begin
-          case P4 of
+          case OutgoingDirection of
             0:
               begin
-                case B2 of
+                case SlopeKind of
                   $10:
                     begin
-                      case B1 of
+                      case BaseKind of
                         0:
                           begin
-                            Result := 4;
+                            GraphicIndex := 4;
                           end;
                         1:
                           begin
-                            Result := 5;
+                            GraphicIndex := 5;
                           end;
                       end;
                     end;
                   3:
                     begin
-                      case B1 of
+                      case BaseKind of
                         0:
                           begin
-                            Result := $19;
+                            GraphicIndex := $19;
                           end;
                         1:
                           begin
-                            Result := $1a;
+                            GraphicIndex := $1a;
                           end;
                         4:
                           begin
-                            Result := $1b;
+                            GraphicIndex := $1b;
                           end;
                         2:
                           begin
-                            Result := $1f;
+                            GraphicIndex := $1f;
                           end;
                       end;
                     end;
@@ -2046,27 +2087,27 @@ begin
               end;
             1:
               begin
-                case B1 of
+                case BaseKind of
                   0:
                     begin
-                      Result := $c;
+                      GraphicIndex := $c;
                     end;
                   1:
                     begin
-                      Result := $d;
+                      GraphicIndex := $d;
                     end;
                 end;
               end;
             3:
               begin
-                case B1 of
+                case BaseKind of
                   0:
                     begin
-                      Result := $a;
+                      GraphicIndex := $a;
                     end;
                   1:
                     begin
-                      Result := $b;
+                      GraphicIndex := $b;
                     end;
                 end;
               end;
@@ -2074,54 +2115,54 @@ begin
         end;
       1:
         begin
-          case P4 of
+          case OutgoingDirection of
             0:
               begin
-                case B1 of
+                case BaseKind of
                   0:
                     begin
-                      Result := 8;
+                      GraphicIndex := 8;
                     end;
                   1:
                     begin
-                      Result := 9;
+                      GraphicIndex := 9;
                     end;
                 end;
               end;
             1:
               begin
-                case B2 of
+                case SlopeKind of
                   $10:
                     begin
-                      case B1 of
+                      case BaseKind of
                         0:
                           begin
-                            Result := 6;
+                            GraphicIndex := 6;
                           end;
                         1:
                           begin
-                            Result := 7;
+                            GraphicIndex := 7;
                           end;
                       end;
                     end;
                   0:
                     begin
-                      case B1 of
+                      case BaseKind of
                         0:
                           begin
-                            Result := $10;
+                            GraphicIndex := $10;
                           end;
                         1:
                           begin
-                            Result := $11;
+                            GraphicIndex := $11;
                           end;
                         4:
                           begin
-                            Result := $12;
+                            GraphicIndex := $12;
                           end;
                         2:
                           begin
-                            Result := $1c;
+                            GraphicIndex := $1c;
                           end;
                       end;
                     end;
@@ -2129,14 +2170,14 @@ begin
               end;
             2:
               begin
-                case B1 of
+                case BaseKind of
                   0:
                     begin
-                      Result := $a;
+                      GraphicIndex := $a;
                     end;
                   1:
                     begin
-                      Result := $b;
+                      GraphicIndex := $b;
                     end;
                 end;
               end;
@@ -2144,54 +2185,54 @@ begin
         end;
       2:
         begin
-          case P4 of
+          case OutgoingDirection of
             1:
               begin
-                case B1 of
+                case BaseKind of
                   0:
                     begin
-                      Result := $e;
+                      GraphicIndex := $e;
                     end;
                   1:
                     begin
-                      Result := $f;
+                      GraphicIndex := $f;
                     end;
                 end;
               end;
             2:
               begin
-                case B2 of
+                case SlopeKind of
                   $10:
                     begin
-                      case B1 of
+                      case BaseKind of
                         0:
                           begin
-                            Result := 4;
+                            GraphicIndex := 4;
                           end;
                         1:
                           begin
-                            Result := 5;
+                            GraphicIndex := 5;
                           end;
                       end;
                     end;
                   1:
                     begin
-                      case B1 of
+                      case BaseKind of
                         0:
                           begin
-                            Result := $13;
+                            GraphicIndex := $13;
                           end;
                         1:
                           begin
-                            Result := $14;
+                            GraphicIndex := $14;
                           end;
                         4:
                           begin
-                            Result := $15;
+                            GraphicIndex := $15;
                           end;
                         2:
                           begin
-                            Result := $1d;
+                            GraphicIndex := $1d;
                           end;
                       end;
                     end;
@@ -2199,14 +2240,14 @@ begin
               end;
             3:
               begin
-                case B1 of
+                case BaseKind of
                   0:
                     begin
-                      Result := 8;
+                      GraphicIndex := 8;
                     end;
                   1:
                     begin
-                      Result := 9;
+                      GraphicIndex := 9;
                     end;
                 end;
               end;
@@ -2214,67 +2255,67 @@ begin
         end;
       3:
         begin
-          case P4 of
+          case OutgoingDirection of
             0:
               begin
-                case B1 of
+                case BaseKind of
                   0:
                     begin
-                      Result := $e;
+                      GraphicIndex := $e;
                     end;
                   1:
                     begin
-                      Result := $f;
+                      GraphicIndex := $f;
                     end;
                 end;
               end;
             2:
               begin
-                case B1 of
+                case BaseKind of
                   0:
                     begin
-                      Result := $c;
+                      GraphicIndex := $c;
                     end;
                   1:
                     begin
-                      Result := $d;
+                      GraphicIndex := $d;
                     end;
                 end;
               end;
             3:
               begin
-                case B2 of
+                case SlopeKind of
                   $10:
                     begin
-                      case B1 of
+                      case BaseKind of
                         0:
                           begin
-                            Result := 6;
+                            GraphicIndex := 6;
                           end;
                         1:
                           begin
-                            Result := 7;
+                            GraphicIndex := 7;
                           end;
                       end;
                     end;
                   2:
                     begin
-                      case B1 of
+                      case BaseKind of
                         0:
                           begin
-                            Result := $16;
+                            GraphicIndex := $16;
                           end;
                         1:
                           begin
-                            Result := $17;
+                            GraphicIndex := $17;
                           end;
                         4:
                           begin
-                            Result := $18;
+                            GraphicIndex := $18;
                           end;
                         2:
                           begin
-                            Result := $1e;
+                            GraphicIndex := $1e;
                           end;
                       end;
                     end;
@@ -2284,62 +2325,65 @@ begin
         end;
     end;
   { 40 leaves, 28 distinct values }
-  if Result <> $ff then
+  if GraphicIndex <> $ff then
   begin
-    StructureTileKindMap^[Row, Col] := $ff;
-    TerrainBaseKindMap^[Row, Col] := Result + $37;
+    StructureTileKindMap^[TileX, TileY] := $ff;
+    TerrainBaseKindMap^[TileX, TileY] := GraphicIndex + $37;
   end;
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x00164506 }
-function ChooseRiverSourceCandidate(var P: TCell22): Boolean;
+function ChooseRiverSourceCandidate(var SourceCell: TCell22): Boolean;
+const
+  SourceSearchLimit = 1500;
+  LastInteriorTileIndex = 249;
 var
-  Counter: Word;
+  AttemptCount: Word;
 begin
-  Counter := 0;
+  AttemptCount := 0;
   repeat
-    Inc(Counter);
-    P.X := Random($F9) + 1;
-    P.Y := Random($F9) + 1;
-  until (Counter >= 1500) or (GetMinCellHeight(P.X, P.Y) >= 4);
-  if Counter > 1500 then ChooseRiverSourceCandidate := False
+    Inc(AttemptCount);
+    SourceCell.X := Random(LastInteriorTileIndex) + 1;
+    SourceCell.Y := Random(LastInteriorTileIndex) + 1;
+  until (AttemptCount >= SourceSearchLimit) or (GetMinCellHeight(SourceCell.X, SourceCell.Y) >= 4);
+  if AttemptCount > SourceSearchLimit then ChooseRiverSourceCandidate := False
   else ChooseRiverSourceCandidate := True;
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x00164560 }
-procedure StepCellInCardinalDirection(Dest: PCell22; Mode: Byte);
+procedure StepCellInCardinalDirection(Cell: PCell22; Direction: Byte);
 begin
-  case Mode of
+  case Direction of
     0:
-      Inc(Dest^.Y);
+      Inc(Cell^.Y);
     1:
-      Inc(Dest^.X);
+      Inc(Cell^.X);
     2:
-      Dec(Dest^.Y);
+      Dec(Cell^.Y);
     3:
-      Dec(Dest^.X);
+      Dec(Cell^.X);
   end;
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x0016459a }
-function FlattenRiverSourcePair(A0, A1: TCell22; A2: Byte): Word;
+function FlattenRiverSourcePair(SourceCell, AdjacentCell: TCell22; UnusedDirection: Byte): Word;
 var
-  T: Byte;
-  R: Word;
+  SharedHeight: Byte;
+  EditResult: Word;
 begin
-  T := GFX.MinInt32(GetMinCellHeight(A0.X, A0.Y), GetMinCellHeight(A1.X, A1.Y));
-  if T >= 3 then
+  SharedHeight := GFX.MinInt32(GetMinCellHeight(SourceCell.X, SourceCell.Y), GetMinCellHeight(AdjacentCell.X, AdjacentCell.Y));
+  if SharedHeight >= 3 then
   begin
-    R := LevelCellCornersToHeight(A0.Y, A0.X, T);
-    if R = 0 then
-      R := LevelCellCornersToHeight(A1.Y, A1.X, T);
-    if R = 0 then
+    EditResult := LevelCellCornersToHeight(SourceCell.Y, SourceCell.X, SharedHeight);
+    if EditResult = 0 then
+      EditResult := LevelCellCornersToHeight(AdjacentCell.Y, AdjacentCell.X, SharedHeight);
+    if EditResult = 0 then
       FlattenRiverSourcePair := 0
     else
       FlattenRiverSourcePair := 1;
@@ -2351,21 +2395,21 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00164618 }
-function PlaceRiverSourcePair(var B: TCell22; var A: Byte): Word;
+function PlaceRiverSourcePair(var RiverCell: TCell22; var Direction: Byte): Word;
 var
-  Temp: TCell22;
+  AdjacentCell: TCell22;
 begin
-  A := Random(4);
-  Temp := B;
-  StepCellInCardinalDirection(@Temp, A);
-  if FlattenRiverSourcePair(B, Temp, A) = 0 then
+  Direction := Random(4);
+  AdjacentCell := RiverCell;
+  StepCellInCardinalDirection(@AdjacentCell, Direction);
+  if FlattenRiverSourcePair(RiverCell, AdjacentCell, Direction) = 0 then
   begin
-    StructureTileKindMap^[B.X, B.Y] := $FF;
-    StructureTileKindMap^[Temp.X, Temp.Y] := $FF;
-    TerrainBaseKindMap^[B.X, B.Y] := A * 2 + $57;
-    TerrainBaseKindMap^[Temp.X, Temp.Y] := A * 2 + $58;
-    B := Temp;
-    StepCellInCardinalDirection(@B, A);
+    StructureTileKindMap^[RiverCell.X, RiverCell.Y] := $FF;
+    StructureTileKindMap^[AdjacentCell.X, AdjacentCell.Y] := $FF;
+    TerrainBaseKindMap^[RiverCell.X, RiverCell.Y] := Direction * 2 + $57;
+    TerrainBaseKindMap^[AdjacentCell.X, AdjacentCell.Y] := Direction * 2 + $58;
+    RiverCell := AdjacentCell;
+    StepCellInCardinalDirection(@RiverCell, Direction);
     PlaceRiverSourcePair := 0;
   end
   else
@@ -2384,14 +2428,14 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00164786 }
-function HasAdjacentRiverTile(Row, Col: Integer): Boolean;
+function HasAdjacentRiverTile(TileX, TileY: Integer): Boolean;
 const
   AdjacentThreshold = $37;
 begin
-  if (TerrainBaseKindMap^[Row - 1][Col] >= AdjacentThreshold) or
-     (TerrainBaseKindMap^[Row + 1][Col] >= AdjacentThreshold) or
-     (TerrainBaseKindMap^[Row][Col - 1] >= AdjacentThreshold) or
-     (TerrainBaseKindMap^[Row][Col + 1] >= AdjacentThreshold) then
+  if (TerrainBaseKindMap^[TileX - 1][TileY] >= AdjacentThreshold) or
+     (TerrainBaseKindMap^[TileX + 1][TileY] >= AdjacentThreshold) or
+     (TerrainBaseKindMap^[TileX][TileY - 1] >= AdjacentThreshold) or
+     (TerrainBaseKindMap^[TileX][TileY + 1] >= AdjacentThreshold) then
     HasAdjacentRiverTile := True
   else
     HasAdjacentRiverTile := False;
@@ -2400,200 +2444,204 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x001647ff }
-function CountAdjacentRiverTiles(Row, Col: Integer): Integer;
+function CountAdjacentRiverTiles(TileY, TileX: Integer): Integer;
 var
-  Count: Word;
+  AdjacentCount: Word;
 begin
-  Count := 0;
-  if TerrainBaseKindMap^[Col - 1, Row] >= $37 then Inc(Count);
-  if TerrainBaseKindMap^[Col, Row - 1] >= $37 then Inc(Count);
-  if TerrainBaseKindMap^[Col + 1, Row] >= $37 then Inc(Count);
-  if TerrainBaseKindMap^[Col, Row + 1] >= $37 then Inc(Count);
-  CountAdjacentRiverTiles := Count;
+  AdjacentCount := 0;
+  if TerrainBaseKindMap^[TileX - 1, TileY] >= $37 then Inc(AdjacentCount);
+  if TerrainBaseKindMap^[TileX, TileY - 1] >= $37 then Inc(AdjacentCount);
+  if TerrainBaseKindMap^[TileX + 1, TileY] >= $37 then Inc(AdjacentCount);
+  if TerrainBaseKindMap^[TileX, TileY + 1] >= $37 then Inc(AdjacentCount);
+  CountAdjacentRiverTiles := AdjacentCount;
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x001648d7 }
-function ChooseRiverDirectionByHeight(Y, X: Integer; Mode: Byte): Byte;
+function ChooseRiverDirectionByHeight(TileY, TileX: Integer; IncomingDirection: Byte): Byte;
+const
+  LastInteriorTileIndex = 249;
+  BlockedHeightScore = $FFFF;
 var
-  R0, R1, R2, R3: Word;
-  M0, M1, M2, M3: Word;
-  Best: Word;
-  K: Word;
+  MinusYScore, MinusXScore, PlusYScore, PlusXScore: Word;
+  TryMinusY, TryMinusX, TryPlusY, TryPlusX: Word;
+  BestScore: Word;
+  SampleDistance: Word;
 { ADDRESS: MAIN 0x00164885 }
-  function GetRiverCandidateHeightScore(A, B: Integer): Word;
+  function GetRiverCandidateHeightScore(CandidateX, CandidateY: Integer): Word;
   var
-    Tmp: Word;
+    HeightScore: Word;
   begin
-    if (A >= 1) and (B >= 1) and (A <= 249) and (B <= 249) then
+    if (CandidateX >= 1) and (CandidateY >= 1) and (CandidateX <= LastInteriorTileIndex) and (CandidateY <=
+    LastInteriorTileIndex) then
     begin
-      if HasAdjacentRiverTile(A, B) then
-        Tmp := $FFFF
+      if HasAdjacentRiverTile(CandidateX, CandidateY) then
+        HeightScore := BlockedHeightScore
       else
-        Tmp := SumCellCornerHeights(A, B);
+        HeightScore := SumCellCornerHeights(CandidateX, CandidateY);
     end
     else
-      Tmp := $FFFF;
-    GetRiverCandidateHeightScore := Tmp;
+      HeightScore := BlockedHeightScore;
+    GetRiverCandidateHeightScore := HeightScore;
   end;
 begin
-  M0 := 1;
-  M1 := 1;
-  M2 := 1;
-  M3 := 1;
-  case Mode of
+  TryMinusY := 1;
+  TryMinusX := 1;
+  TryPlusY := 1;
+  TryPlusX := 1;
+  case IncomingDirection of
     0:
       begin
-        M0 := 0;
-        R0 := $FFFF;
+        TryMinusY := 0;
+        MinusYScore := BlockedHeightScore;
       end;
     1:
       begin
-        M1 := 0;
-        R1 := $FFFF;
+        TryMinusX := 0;
+        MinusXScore := BlockedHeightScore;
       end;
     2:
       begin
-        M2 := 0;
-        R2 := $FFFF;
+        TryPlusY := 0;
+        PlusYScore := BlockedHeightScore;
       end;
     3:
       begin
-        M3 := 0;
-        R3 := $FFFF;
+        TryPlusX := 0;
+        PlusXScore := BlockedHeightScore;
       end;
   end;
-  K := 1;
+  SampleDistance := 1;
   repeat
-    if M0 = 1 then
-      R0 := GetRiverCandidateHeightScore(X, Y - K);
-    if M1 = 1 then
-      R1 := GetRiverCandidateHeightScore(X - K, Y);
-    if M2 = 1 then
-      R2 := GetRiverCandidateHeightScore(X, Y + K);
-    if M3 = 1 then
-      R3 := GetRiverCandidateHeightScore(X + K, Y);
-    Best := GFX.MinInt32(R0, GFX.MinInt32(R1, GFX.MinInt32(R2, R3)));
-    if R0 > Best then
+    if TryMinusY = 1 then
+      MinusYScore := GetRiverCandidateHeightScore(TileX, TileY - SampleDistance);
+    if TryMinusX = 1 then
+      MinusXScore := GetRiverCandidateHeightScore(TileX - SampleDistance, TileY);
+    if TryPlusY = 1 then
+      PlusYScore := GetRiverCandidateHeightScore(TileX, TileY + SampleDistance);
+    if TryPlusX = 1 then
+      PlusXScore := GetRiverCandidateHeightScore(TileX + SampleDistance, TileY);
+    BestScore := GFX.MinInt32(MinusYScore, GFX.MinInt32(MinusXScore, GFX.MinInt32(PlusYScore, PlusXScore)));
+    if MinusYScore > BestScore then
     begin
-      M0 := 0;
-      R0 := $FFFF;
+      TryMinusY := 0;
+      MinusYScore := BlockedHeightScore;
     end;
-    if R1 > Best then
+    if MinusXScore > BestScore then
     begin
-      M1 := 0;
-      R1 := $FFFF;
+      TryMinusX := 0;
+      MinusXScore := BlockedHeightScore;
     end;
-    if R3 > Best then
+    if PlusXScore > BestScore then
     begin
-      M3 := 0;
-      R3 := $FFFF;
+      TryPlusX := 0;
+      PlusXScore := BlockedHeightScore;
     end;
-    if R2 > Best then
+    if PlusYScore > BestScore then
     begin
-      M2 := 0;
-      R2 := $FFFF;
+      TryPlusY := 0;
+      PlusYScore := BlockedHeightScore;
     end;
-    Inc(K);
-  until (M1 + M0 + M2 + M3) <= 1;
-  if M1 = 1 then
+    Inc(SampleDistance);
+  until (TryMinusX + TryMinusY + TryPlusY + TryPlusX) <= 1;
+  if TryMinusX = 1 then
     ChooseRiverDirectionByHeight := 3;
-  if M0 = 1 then
+  if TryMinusY = 1 then
     ChooseRiverDirectionByHeight := 2;
-  if M2 = 1 then
+  if TryPlusY = 1 then
     ChooseRiverDirectionByHeight := 0;
-  if M3 = 1 then
+  if TryPlusX = 1 then
     ChooseRiverDirectionByHeight := 1;
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x00164a7d }
-function AdvanceRiverOneTile(var C: TCell22; var B: Byte): Word;
+function AdvanceRiverOneTile(var RiverCell: TCell22; var IncomingDirection: Byte): Word;
 var
-  Cell: Byte;
-  Alt: Byte;
-  Dir: Byte;
-  R: Word;
+  EntryHeight: Byte;
+  CandidateHeight: Byte;
+  NextDirection: Byte;
+  EditResult: Word;
 begin
-  case B of
-    0, 1: Cell := TerrainHeightMap^[C.X - 1, C.Y - 1];
-    2, 3: Cell := TerrainHeightMap^[C.X, C.Y];
+  case IncomingDirection of
+    0, 1: EntryHeight := TerrainHeightMap^[RiverCell.X - 1, RiverCell.Y - 1];
+    2, 3: EntryHeight := TerrainHeightMap^[RiverCell.X, RiverCell.Y];
   end;
-  if GetMaxCellHeight(C.X, C.Y) > Cell then
-    Alt := Cell
+  if GetMaxCellHeight(RiverCell.X, RiverCell.Y) > EntryHeight then
+    CandidateHeight := EntryHeight
   else
-    Alt := GFX.MaxInt32(0, Cell - 1);
-  R := 0;
-  if Alt = Cell then
+    CandidateHeight := GFX.MaxInt32(0, EntryHeight - 1);
+  EditResult := 0;
+  if CandidateHeight = EntryHeight then
   begin
-    R := LevelCellCornersToHeight(C.Y, C.X, Cell);
-    if R = 0 then
-      Dir := ChooseRiverDirectionByHeight(C.Y, C.X, B);
+    EditResult := LevelCellCornersToHeight(RiverCell.Y, RiverCell.X, EntryHeight);
+    if EditResult = 0 then
+      NextDirection := ChooseRiverDirectionByHeight(RiverCell.Y, RiverCell.X, IncomingDirection);
   end
   else
   begin
-    R := SetDirectionalCellSlope(C.Y, C.X, Cell, B);
-    Dir := B;
+    EditResult := SetDirectionalCellSlope(RiverCell.Y, RiverCell.X, EntryHeight, IncomingDirection);
+    NextDirection := IncomingDirection;
   end;
-  if R = 0 then
+  if EditResult = 0 then
   begin
-    if CountAdjacentRiverTiles(C.Y, C.X) > 1 then
-      R := 1
+    if CountAdjacentRiverTiles(RiverCell.Y, RiverCell.X) > 1 then
+      EditResult := 1
     else
     begin
-      AssignRiverTileGraphic(C.Y, C.X, B, Dir);
-      case Dir of
-        0: Inc(C.Y);
-        1: Inc(C.X);
-        2: Dec(C.Y);
-        3: Dec(C.X);
+      AssignRiverTileGraphic(RiverCell.Y, RiverCell.X, IncomingDirection, NextDirection);
+      case NextDirection of
+        0: Inc(RiverCell.Y);
+        1: Inc(RiverCell.X);
+        2: Dec(RiverCell.Y);
+        3: Dec(RiverCell.X);
       end;
-      B := Dir;
+      IncomingDirection := NextDirection;
     end;
   end;
-  AdvanceRiverOneTile := R;
+  AdvanceRiverOneTile := EditResult;
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x00164bea }
-function GetOppositeCardinalDirection(A: Byte): ShortInt;
+function GetOppositeCardinalDirection(Direction: Byte): ShortInt;
 begin
-  GetOppositeCardinalDirection := (A + 2) mod 4;
+  GetOppositeCardinalDirection := (Direction + 2) mod 4;
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x00164cb1 }
-procedure EraseFailedRiver(C: TCell22; B: Byte);
+procedure EraseFailedRiver(RiverCell: TCell22; Direction: Byte);
 var
-  R: Word;
+  EraseResult: Word;
 { ADDRESS: MAIN 0x00164c06 }
-  function StepToAdjacentRiverTileForErasure(var P: TCell22): Word;
+  function StepToAdjacentRiverTileForErasure(var CurrentCell: TCell22): Word;
   begin
     StepToAdjacentRiverTileForErasure := 0;
-    if TerrainBaseKindMap^[P.X, P.Y - 1] >= $37 then
-      Dec(P.Y)
-    else if TerrainBaseKindMap^[P.X - 1, P.Y] >= $37 then
-      Dec(P.X)
-    else if TerrainBaseKindMap^[P.X, P.Y + 1] >= $37 then
-      Inc(P.Y)
-    else if TerrainBaseKindMap^[P.X + 1, P.Y] >= $37 then
-      Inc(P.X)
+    if TerrainBaseKindMap^[CurrentCell.X, CurrentCell.Y - 1] >= $37 then
+      Dec(CurrentCell.Y)
+    else if TerrainBaseKindMap^[CurrentCell.X - 1, CurrentCell.Y] >= $37 then
+      Dec(CurrentCell.X)
+    else if TerrainBaseKindMap^[CurrentCell.X, CurrentCell.Y + 1] >= $37 then
+      Inc(CurrentCell.Y)
+    else if TerrainBaseKindMap^[CurrentCell.X + 1, CurrentCell.Y] >= $37 then
+      Inc(CurrentCell.X)
     else
       StepToAdjacentRiverTileForErasure := 1;
   end;
 begin
-  StepCellInCardinalDirection(@C, GetOppositeCardinalDirection(B));
-  if TerrainBaseKindMap^[C.X, C.Y] >= $37 then
-    RefreshTerrainTile(Byte(C.X), Byte(C.Y));
-  R := StepToAdjacentRiverTileForErasure(C);
-  while R = 0 do
+  StepCellInCardinalDirection(@RiverCell, GetOppositeCardinalDirection(Direction));
+  if TerrainBaseKindMap^[RiverCell.X, RiverCell.Y] >= $37 then
+    RefreshTerrainTile(Byte(RiverCell.X), Byte(RiverCell.Y));
+  EraseResult := StepToAdjacentRiverTileForErasure(RiverCell);
+  while EraseResult = 0 do
   begin
-    RefreshTerrainTile(Byte(C.X), Byte(C.Y));
-    R := StepToAdjacentRiverTileForErasure(C);
+    RefreshTerrainTile(Byte(RiverCell.X), Byte(RiverCell.Y));
+    EraseResult := StepToAdjacentRiverTileForErasure(RiverCell);
   end;
 end;
 {$F+}
@@ -2602,20 +2650,20 @@ end;
 { ADDRESS: MAIN 0x00164d19 }
 procedure GenerateSingleRiver;
 var
-  C: TCell22;
-  B: Byte;
-  R: Word;
+  RiverCell: TCell22;
+  Direction: Byte;
+  RiverResult: Word;
 begin
-  if ChooseRiverSourceCandidate(C) then
+  if ChooseRiverSourceCandidate(RiverCell) then
   begin
-    R := PlaceRiverSourcePair(C, B);
-    if R = 0 then
+    RiverResult := PlaceRiverSourcePair(RiverCell, Direction);
+    if RiverResult = 0 then
     begin
       repeat
-        R := AdvanceRiverOneTile(C, B);
-      until (GetMaxCellHeight(C.X, C.Y) = 0) or (R <> 0);
-      if R <> 0 then
-        EraseFailedRiver(C, B);
+        RiverResult := AdvanceRiverOneTile(RiverCell, Direction);
+      until (GetMaxCellHeight(RiverCell.X, RiverCell.Y) = 0) or (RiverResult <> 0);
+      if RiverResult <> 0 then
+        EraseFailedRiver(RiverCell, Direction);
     end;
   end;
 end;
@@ -2623,11 +2671,11 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00164d79 }
-procedure GenerateRivers(N: Word);
+procedure GenerateRivers(RiverCount: Word);
 var
-  i: Word;
+  RiverIndex: Word;
 begin
-  for i := 1 to N do
+  for RiverIndex := 1 to RiverCount do
     GenerateSingleRiver;
 end;
 {$F+}
@@ -2657,7 +2705,7 @@ begin
             TileVisualVariantMap^[Col, Row] := Random(2);
         end;
       if StructureTileKindMap^[Col, Row] = $FF then
-        if Random(100) < DATEN.D0094 then
+        if Random(100) < DATEN.InitialKind12Chance then
         begin
           StructureTileKindMap^[Col, Row] := $0C;
           TileVisualVariantMap^[Col, Row] := Byte(Integer(TileVisualVariantMap^[Col, Row] *
@@ -2671,30 +2719,34 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00164fd1 }
 procedure SmoothTerrainHeights;
+const
+  LastInteriorTileIndex = 249;
 var
-  Val: Integer;
-  v1: Word;
-  v2: Word;
+  HeightDifferenceFromNeighbors: Integer;
+  TileX: Word;
+  TileY: Word;
 begin
-  for v1 := 1 to $f9 do
-    for v2 := 1 to $f9 do
+  for TileX := 1 to LastInteriorTileIndex do
+    for TileY := 1 to LastInteriorTileIndex do
     begin
-      Val := TerrainHeightMap^[v1, v2] * 4 - TerrainHeightMap^[v1 - 1, v2] - TerrainHeightMap^[v1, v2 - 1] -
-             TerrainHeightMap^[v1 + 1, v2] - TerrainHeightMap^[v1, v2 + 1];
-      if Val >= 3 then
-        LowerHeightAboveZero(v1, v2)
-      else if Val <= -3 then
-        RaiseHeightWithinBounds(v1, v2);
+      HeightDifferenceFromNeighbors := TerrainHeightMap^[TileX, TileY] * 4 - TerrainHeightMap^[TileX - 1, TileY] -
+    TerrainHeightMap^[TileX, TileY - 1] -
+             TerrainHeightMap^[TileX + 1, TileY] - TerrainHeightMap^[TileX, TileY + 1];
+      if HeightDifferenceFromNeighbors >= 3 then
+        LowerHeightAboveZero(TileX, TileY)
+      else if HeightDifferenceFromNeighbors <= -3 then
+        RaiseHeightWithinBounds(TileX, TileY);
     end;
-  for v1 := $f9 downto 1 do
-    for v2 := $f9 downto 1 do
+  for TileX := LastInteriorTileIndex downto 1 do
+    for TileY := LastInteriorTileIndex downto 1 do
     begin
-      Val := TerrainHeightMap^[v1, v2] * 4 - TerrainHeightMap^[v1 - 1, v2] - TerrainHeightMap^[v1, v2 - 1] -
-             TerrainHeightMap^[v1 + 1, v2] - TerrainHeightMap^[v1, v2 + 1];
-      if Val >= 3 then
-        LowerHeightAboveZero(v1, v2)
-      else if Val <= -3 then
-        RaiseHeightWithinBounds(v1, v2);
+      HeightDifferenceFromNeighbors := TerrainHeightMap^[TileX, TileY] * 4 - TerrainHeightMap^[TileX - 1, TileY] -
+    TerrainHeightMap^[TileX, TileY - 1] -
+             TerrainHeightMap^[TileX + 1, TileY] - TerrainHeightMap^[TileX, TileY + 1];
+      if HeightDifferenceFromNeighbors >= 3 then
+        LowerHeightAboveZero(TileX, TileY)
+      else if HeightDifferenceFromNeighbors <= -3 then
+        RaiseHeightWithinBounds(TileX, TileY);
     end;
 end;
 {$F+}
@@ -2742,7 +2794,7 @@ begin
     WASNUN.UpdateProgressPercent(5, @DATMENU.PRec8(MapWorkspacePointers[TerrainProgressSlot])^);
     GetMem(MapWorkspacePointers[TerrainPolygonMaskSlot], $4FB2);
     GetMem(MapWorkspacePointers[TerrainPolygonBackupSlot], $4FB2);
-    case G008A of
+    case TerrainGeneratorMode of
       0: GenerateClosedPathTerrain;
       1: GenerateScatteredTerrain($14);
       2: GenerateCentralTerrain;

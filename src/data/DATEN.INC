@@ -1,7 +1,7 @@
 { Canonical initializers and views for the owning game unit. }
 
 const
-  Data0000_0040: array[0..11] of Byte = (
+  GameModuleNameBytes: array[0..11] of Byte = (
     $48, $4F, $4C, $49, $44, $41, $59, $2E, $45, $58, $45, $00);
   Pair004C: array[0..1] of Byte = (
     $50, $00);
@@ -15,25 +15,25 @@ const
     $30, $30);
   Data0000_004E_L0006: array[0..1] of Byte = (
     $01, $01);
-  Pair0056: array[0..1] of Byte = (
+  ActorUpdateFlags: array[0..1] of Byte = (
     $01, $01);
-  Pair0058: array[0..1] of Byte = (
+  MapOverlayFlags: array[0..1] of Byte = (
     $00, $01);
   Pair005A: array[0..1] of Byte = (
     $00, $01);
-  Pair005C: array[0..1] of Byte = (
+  NewsCategoryFlags01: array[0..1] of Byte = (
     $01, $01);
-  Pair005E: array[0..1] of Byte = (
+  NewsCategoryFlags23: array[0..1] of Byte = (
     $01, $01);
-  Pair0060_L0000: array[0..1] of Byte = (
+  GameFeatureFlags_L0000: array[0..1] of Byte = (
     $01, $01);
-  Pair0060_L0002: array[0..3] of Byte = (
+  GameFeatureFlags_L0002: array[0..3] of Byte = (
     $01, $01, $01, $01);
-  Pair0066: array[0..1] of Byte = (
+  NewsAudioAndPauseFlags: array[0..1] of Byte = (
     $01, $00);
   Pair0068: array[0..5] of Byte = (
     $00, $00, $00, $00, $00, $00);
-  Pair006E: array[0..1] of Byte = (
+  ScenarioStateFlags: array[0..1] of Byte = (
     $00, $00);
   Pair0070_L0000: array[0..1] of Byte = (
     $00, $00);
@@ -49,9 +49,9 @@ const
     $00, $00);
   Data0000_0088: array[0..1] of Byte = (
     $00, $00);
-  Pair008A: array[0..1] of Byte = (
+  TerrainGeneratorBytes: array[0..1] of Byte = (
     $01, $00);
-  Data0000_008C: array[0..1] of Byte = (
+  EconomyDifficultyBytes: array[0..1] of Byte = (
     $00, $00);
   Pair008E: array[0..1] of Byte = (
     $02, $00);
@@ -59,17 +59,17 @@ const
     $02, $00);
   Pair0092: array[0..1] of Byte = (
     $05, $00);
-  Pair0094: array[0..1] of Byte = (
+  InitialKind12ChanceBytes: array[0..1] of Byte = (
     $14, $00);
-  Pair0096: array[0..1] of Byte = (
+  GameSpeedPeriodLowBytes: array[0..1] of Byte = (
     $04, $00);
   Data0000_0098: array[0..1] of Byte = (
     $00, $00);
-  Pair009A: array[0..1] of Byte = (
+  StatusMessageTicksBytes: array[0..1] of Byte = (
     $00, $00);
   Pair009C: array[0..1] of Byte = (
     $00, $00);
-  Pair009E: array[0..1] of Byte = (
+  ScheduledEventPhaseBytes: array[0..1] of Byte = (
     $00, $00);
   Data0000_00A0: array[0..1] of Byte = (
     $00, $00);
@@ -82,7 +82,7 @@ const
     $04, $00, $05, $00, $06, $00, $FF, $FF, $08, $00, $09, $00, $0A, $00, $0B, $00, $09, $00,
     $0A, $00, $0B, $00, $0C, $00, $0D, $00, $0E, $00, $0F, $00, $FF, $FF, $11, $00, $12, $00,
     $13, $00, $14, $00);
-  Buf0102: array[0..253] of Byte = (
+  PlayerNamesFirstBytes: array[0..253] of Byte = (
     $07, $48, $6F, $6C, $69, $64, $61, $79, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00,
     $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00,
     $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00,
@@ -204,7 +204,7 @@ const
     $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00,
     $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00,
     $00, $00, $00, $00, $00, $00);
-  Buf0902: array[0..253] of Byte = (
+  TileOwnerNamesFirstBytes: array[0..253] of Byte = (
     $06, $6B, $65, $69, $6E, $65, $72, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00,
     $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00,
     $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00,
@@ -449,23 +449,23 @@ const
 var
   G004C: ShortInt absolute Pair004C;
   Data0000_004E: array[0..7] of Byte absolute Data0000_004E_L0000;
-  G0056: ShortInt absolute Pair0056;
-  G0058: ShortInt absolute Pair0058;
-  G005C: ShortInt absolute Pair005C;
-  G005E: ShortInt absolute Pair005E;
-  Pair0060: array[0..5] of Byte absolute Pair0060_L0000;
-  G0066: ShortInt absolute Pair0066;
-  G006E: ShortInt absolute Pair006E;
+  ActorFrameEnabled: ShortInt absolute ActorUpdateFlags;
+  OwnershipOverlayFlag: ShortInt absolute MapOverlayFlags;
+  NewsCategory0Flag: ShortInt absolute NewsCategoryFlags01;
+  NewsCategory2Flag: ShortInt absolute NewsCategoryFlags23;
+  GameFeatureFlags: array[0..5] of Byte absolute GameFeatureFlags_L0000;
+  NewsAudioFlag: ShortInt absolute NewsAudioAndPauseFlags;
+  ScenarioIndex: ShortInt absolute ScenarioStateFlags;
   Pair0070: array[0..11] of Byte absolute Pair0070_L0000;
-  Pred7c: ShortInt absolute PredPair;
+  MapFacing: ShortInt absolute PredPair;
   G0086: ShortInt absolute Pair0086;
-  G008A: Word absolute Pair008A;
+  TerrainGeneratorMode: Word absolute TerrainGeneratorBytes;
   TerrainPresetRow: Word absolute Pair008E;
   TerrainPresetColumn: Word absolute Pair0090;
   GeneratedRiverCount: Word absolute Pair0092;
-  G0096: Word absolute Pair0096;
-  G009A: Word absolute Pair009A;
-  G009E: Word absolute Pair009E;
+  GameSpeedPeriodWord: Word absolute GameSpeedPeriodLowBytes;
+  StatusMessageTicks: Word absolute StatusMessageTicksBytes;
+  ScheduledEventPhase: Word absolute ScheduledEventPhaseBytes;
   G00A2: ShortInt absolute Pair00A2;
   PadData1200_0000: array[0..137] of Byte absolute PadData1200_0000_L0000;
   Pair12AA: array[0..31] of Byte absolute Pair12AA_L0000;
@@ -478,16 +478,16 @@ var
   StartTextInputVMT: SEG24.TControlVMT5 absolute StartTextInputVMTAnchor;
   BytesStartTextInputVMT: array[0..27] of Byte absolute StartTextInputVMTAnchor;
   Data1400: array[0..511] of Byte absolute Data1400_L0000;
-  D0040: array[0..11] of Char absolute Data0000_0040;
-  D009E: Word absolute Pair009E;
-  D0074: array[0..7] of Byte absolute Pair0070_L0004;
-  D008A: Word absolute Pair008A;
+  GameModuleNameChars: array[0..11] of Char absolute GameModuleNameBytes;
+  ScheduledEventPhaseSaveView: Word absolute ScheduledEventPhaseBytes;
+  PlayerColorOrder: array[0..7] of Byte absolute Pair0070_L0004;
+  TerrainGeneratorSaveView: Word absolute TerrainGeneratorBytes;
   D008E: Word absolute Pair008E;
   D0090: Word absolute Pair0090;
   D0092: Word absolute Pair0092;
-  D0094: Word absolute Pair0094;
-  D0096: array[0..3] of Byte absolute Pair0096;
-  D009A: Word absolute Pair009A;
+  InitialKind12Chance: Word absolute InitialKind12ChanceBytes;
+  GameSpeedPeriodBytes: array[0..3] of Byte absolute GameSpeedPeriodLowBytes;
+  StatusMessageTicksSaveView: Word absolute StatusMessageTicksBytes;
   D00A2: Word absolute Pair00A2;
   D00A4: array[0..3] of Byte absolute Pair00A4;
   D12BC: Word absolute Pair12AA_L0012;
@@ -496,14 +496,14 @@ var
   SlopeCornerHeightDeltas: array[0..18] of array[0..3] of Word absolute PadData1200_0000_L0026;
   D0054: array[0..31] of Byte absolute Data0000_004E_L0006;
   D0086: array[0..2] of Byte absolute Pair0086;
-  D0062: Byte absolute Pair0060_L0002;
+  WaveAudioInstalled: Byte absolute GameFeatureFlags_L0002;
   D005A: array[0..1] of Byte absolute Pair005A;
   D0072: Byte absolute Pair0070_L0002;
-  D007C: ShortInt absolute PredPair;
-  D008C: Word absolute Data0000_008C;
+  MapFacingStateView: ShortInt absolute PredPair;
+  EconomyDifficulty: Word absolute EconomyDifficultyBytes;
   D00A0: Byte absolute Data0000_00A0;
-  PlayerNames: array[0..7] of string[255] absolute Buf0102;
-  TileOwnerDisplayNames: array[0..8] of string[255] absolute Buf0902;
+  PlayerNames: array[0..7] of string[255] absolute PlayerNamesFirstBytes;
+  TileOwnerDisplayNames: array[0..8] of string[255] absolute TileOwnerNamesFirstBytes;
   ActorCountBytes: array[0..1] of Byte absolute Data1400_L0078;
   PlayerNameSelectionStrides: array[0..9] of Integer absolute Data1400_L007A;
   SelectedMapFileName: string[12] absolute PadData1200_00CA_L0058;
@@ -513,7 +513,7 @@ var
   D133C: Byte absolute PadData1200_00CA_L0072;
   MapOrientationSetFlag: Byte absolute PadData1200_00CA_L0074;
   ClassCategories: array[-1..11] of Byte absolute PadData1200_00CA_L0076;
-  D13B8: SEG24.TByteSet absolute PadData1200_018A_L002E;
+  CoarseEffectTerrainKinds: SEG24.TByteSet absolute PadData1200_018A_L002E;
   Set1358: SEG24.TByteSet absolute Pair134A_L000E;
   Set1378: SEG24.TByteSet absolute Pair136A_L000E;
   Set1438: SEG24.TByteSet absolute Data1400_L0038;

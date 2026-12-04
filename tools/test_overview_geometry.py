@@ -64,7 +64,7 @@ class OverviewGeometryTest(unittest.TestCase):
         native_data = decompile.Image(ORIGINAL).data_segment()
         constants = gen_data._decl("Data3C00", native_data.at(0x3C00, 512))
         predicate = int.from_bytes(native_data.at(0x7C, 1), 'little', signed=True)
-        constants += f"\nPred7c: ShortInt = {predicate};"
+        constants += f"\nMapFacing: ShortInt = {predicate};"
         (work / "DATAVAL.PAS").write_text("unit DataVal;interface\nconst\n" + constants
                                           + "\nimplementation\nend.\n")
         (work / "MAP.PAS").write_text("unit MAP;interface\nvar MainScreenFormPtr,OverviewMapFormPtr:Pointer;\nimplementation\nend.\n")
@@ -81,7 +81,7 @@ class OverviewGeometryTest(unittest.TestCase):
                                          "procedure RefreshMainMapScrollbars;begin end;procedure RedrawMainMap;begin end;end.\n")
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU,DataVal,MAP,Controls;begin\n"
-                           "Inspect(DataVal.Data3C00,DataVal.Pred7c,MAP.MainScreenFormPtr,DataVal.Data3C00[$180],MAP.OverviewMapFormPtr);\n"
+                           "Inspect(DataVal.Data3C00,DataVal.MapFacing,MAP.MainScreenFormPtr,DataVal.Data3C00[$180],MAP.OverviewMapFormPtr);\n"
                            "ProbeForm.MapBildMouseMove(nil,[],0,0);\nProbeForm.MapBildMouseDown(nil,mbLeft,[],0,0);end.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=TIMEOUT, extra_args=("-$S-",))
         image, original = decompile.Image(result.exe_path), decompile.Image(ORIGINAL)

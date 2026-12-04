@@ -364,7 +364,7 @@ end;
 
 procedure ReleaseGameSession;
 begin
-  DATEN.G0056 := 0;
+  DATEN.ActorFrameEnabled := 0;
   SCHIRM.PauseMainAnimationTimer;
   TForm(PPtr6(@MAP.Pad6600[0])^).Hide;
   SABOTAGE.FreeSabotageData;
@@ -394,7 +394,7 @@ DATEN.FreeTimedEventsTable
 ;
   SOUND.FreeSabotageBuffer;
   DARSTELL.FreeRenderTables;
-  HELP.ReleaseContextHintBitmap(@DATMENU.TBlk8(PPtr6(@MAP.TileAnchorB[$FC])^^));
+  HELP.ReleaseContextHintBitmap(@DATMENU.TScoreBitmapView(PPtr6(@MAP.TileAnchorB[$FC])^^));
   HIGHSCOR.ReleaseHighScoreResources(@PByte6(MAP.HighscoreFormPtr)^);
   KOMPASS.ReleaseCompassWindowResources(MAP.CompassFormPtr^);
   FreeMem(MAP.GameCalendar, SizeOf(TCalendarState));

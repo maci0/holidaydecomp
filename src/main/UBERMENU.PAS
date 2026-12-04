@@ -1259,7 +1259,7 @@ var
   StartDirection,EndDirection:Integer;
 begin
   NewCount:=0;
-  DATEN.G0056:=0;
+  DATEN.ActorFrameEnabled:=0;
   Changed:=False;
   DragPreviewStartX:=SX;
   DragPreviewStartY:=SY;
@@ -1466,7 +1466,7 @@ SOUND.PlaySoundEffect
 {$ENDIF}
 (17);
   DragPreviewActiveFlag:=0;
-  DATEN.G0056:=1;
+  DATEN.ActorFrameEnabled:=1;
   TryPlaceOwnedTileLine:=Changed;
 end;
 

@@ -77,7 +77,7 @@ DATEN.DeactivateModeButton
 {$ENDIF}
 (1);
   DATEN.RestoreWindowEnabledStates;
-  TObject(PBlk8(PauseWindow)^.F180).Free;
+  TObject(PScoreBitmapView(PauseWindow)^.PrimaryBitmap).Free;
   TWinControl(MAP.MainScreenFormPtr).SetFocus;
   SCHIRM.ResumeMainAnimationTimer;
   TForm(PauseWindow).Close;

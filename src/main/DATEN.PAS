@@ -534,7 +534,7 @@ begin
     GFX.MinInt32(100,GFX.MaxInt32(0,ABRECHNE.ComputeActorNetWorth(1) div 90000)))div 3));
  if D133C<>0 then
   R:=GFX.MaxInt32(R div 2,GFX.MaxInt32(0,R-10));
- case D008C of
+ case EconomyDifficulty of
   0:R:=GFX.MaxInt32(R div 2,GFX.MaxInt32(0,R-20));
   1:R:=GFX.MaxInt32(R div 2,GFX.MaxInt32(0,R-10));
  end;
@@ -615,7 +615,7 @@ begin
    DARSTELL.RedrawMapRect(Row,Col,1,1);
   end
   else if MAP.StructureTileKindMap^[Row,Col]=$FF then
-   if MAP.TerrainBaseKindMap^[Row,Col] in D13B8 then
+   if MAP.TerrainBaseKindMap^[Row,Col] in CoarseEffectTerrainKinds then
     if Random(100)<30 then
     begin
      P.X:=Row;P.Y:=Col;
@@ -1334,7 +1334,7 @@ type
 begin
   ANIM.ClearInitialActorSlotKinds;
   UEMAP2.EraseOverviewViewportOutline(UEMAP2.POver23(MAP.OverviewMapFormPtr)^);
-  D007C := ShortInt(Orientation);
+  MapFacingStateView := ShortInt(Orientation);
   SCHIRM.SetScrollCoordinatesFromViewportOrigin(PMapState2(MAP.MainScreenFormPtr)^);
   MapOrientationSetFlag := 1;
   SCHIRM.RefreshMainMapScrollbars(PMapState2(MAP.MainScreenFormPtr)^);

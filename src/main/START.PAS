@@ -1076,13 +1076,13 @@ end;
 { ADDRESS: MAIN 0x000b0209 }
 procedure TStartEconomyLevelSlider.Activate;
 begin
-  PWord11(@DATEN.Data0000_008C)^ := Word(Value);
+  PWord11(@DATEN.EconomyDifficultyBytes)^ := Word(Value);
 end;
 
 { ADDRESS: MAIN 0x000b021a }
 procedure TStartGameButton.Activate;
 begin
- PString11(@DATEN.Buf0102)^:=PString11(@PStartModeControlsView(PStartFormSlot(@MAP.StartFormPtr)^)
+ PString11(@DATEN.PlayerNamesFirstBytes)^:=PString11(@PStartModeControlsView(PStartFormSlot(@MAP.StartFormPtr)^)
    ^.GameTitleInputBytes[6])^;
  PString11(@DATEN.Data0A00[2])^:=PString11(@PStartModeControlsView(PStartFormSlot(@MAP.StartFormPtr)^)
    ^.GameTitleInputBytes[6])^;
@@ -1110,7 +1110,7 @@ begin
   begin
     if MAP.StartScenarioModeActive = 0 then begin
     MAP.StartScenarioModeActive := 1;
-    DATEN.G006E := 1;
+    DATEN.ScenarioIndex := 1;
     OpponentCountRowMiddleLabel.Disable(StartImage, @BackgroundBitmap);
     OpponentCountLabel.Disable(StartImage, @BackgroundBitmap);
     TerrainPresetRowLeftLabel.Disable(StartImage, @BackgroundBitmap);
@@ -1150,7 +1150,7 @@ begin
     Scenario13Toggle.Enable(StartImage);
   end else begin
     MAP.StartScenarioModeActive := 0;
-    DATEN.G006E := 0;
+    DATEN.ScenarioIndex := 0;
     ScenarioDescriptionLabel.Disable(StartImage, @BackgroundBitmap);
     Scenario1Toggle.Disable(StartImage, @BackgroundBitmap);
     Scenario2Toggle.Disable(StartImage, @BackgroundBitmap);
@@ -1216,7 +1216,7 @@ begin
   begin
     if MAP.StartScenarioModeActive = 0 then begin
     MAP.StartScenarioModeActive := 1;
-    DATEN.G006E := 1;
+    DATEN.ScenarioIndex := 1;
     OpponentCountRowMiddleLabel.Disable(StartImage, @BackgroundBitmap);
     OpponentCountLabel.Disable(StartImage, @BackgroundBitmap);
     TerrainPresetRowLeftLabel.Disable(StartImage, @BackgroundBitmap);
@@ -1250,7 +1250,7 @@ begin
     Scenario6Toggle.Enable(StartImage);
   end else begin
     MAP.StartScenarioModeActive := 0;
-    DATEN.G006E := 0;
+    DATEN.ScenarioIndex := 0;
     ScenarioDescriptionLabel.Disable(StartImage, @BackgroundBitmap);
     Scenario1Toggle.Disable(StartImage, @BackgroundBitmap);
     Scenario2Toggle.Disable(StartImage, @BackgroundBitmap);
@@ -1333,7 +1333,7 @@ end;
 { ADDRESS: MAIN 0x000b0cdd }
 procedure TStartMode0Toggle.Activate;
 begin
-  DATEN.G008A := 0;
+  DATEN.TerrainGeneratorMode := 0;
   SEG24.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.Mode1Toggle)^.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
   SEG24.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.Mode2Toggle)^.ClearSelection(
@@ -1343,7 +1343,7 @@ end;
 { ADDRESS: MAIN 0x000b0d23 }
 procedure TStartMode1Toggle.Activate;
 begin
-  DATEN.G008A := 1;
+  DATEN.TerrainGeneratorMode := 1;
   SEG24.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.Mode0Toggle)^.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
   SEG24.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.Mode2Toggle)^.ClearSelection(
@@ -1353,7 +1353,7 @@ end;
 { ADDRESS: MAIN 0x000b0d6a }
 procedure TStartMode2Toggle.Activate;
 begin
-  DATEN.G008A := 2;
+  DATEN.TerrainGeneratorMode := 2;
   SEG24.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.Mode1Toggle)^.ClearSelection(
     Pointer(PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage));
   SEG24.PBitmapToggle(@PStartWindowStateView(PStartFormSlot(@MAP.StartFormPtr)^)^.Mode0Toggle)^.ClearSelection(
@@ -1539,7 +1539,7 @@ end;
 procedure TStartScenario1Toggle.Activate;
 begin
 {$IFDEF ENGLISH}
-  DATEN.G006E := 1;
+  DATEN.ScenarioIndex := 1;
   with PStartModeControlsView(MAP.StartFormPtr)^ do begin
     SEG24.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(StartImage));
     SEG24.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(Pointer(StartImage));
@@ -1557,7 +1557,7 @@ begin
     ScenarioDescriptionLabel.Draw(StartImage);
   end;
 {$ELSE}
-  DATEN.G006E := 1;
+  DATEN.ScenarioIndex := 1;
   with PStartModeControlsView(PStartFormSlot(@MAP.StartFormPtr)^)^ do begin
     SEG24.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(StartImage));
     SEG24.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(Pointer(StartImage));
@@ -1576,7 +1576,7 @@ end;
 procedure TStartScenario2Toggle.Activate;
 begin
 {$IFDEF ENGLISH}
-  DATEN.G006E := 2;
+  DATEN.ScenarioIndex := 2;
   with PStartModeControlsView(MAP.StartFormPtr)^ do begin
     SEG24.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(StartImage));
     SEG24.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(Pointer(StartImage));
@@ -1594,7 +1594,7 @@ begin
     ScenarioDescriptionLabel.Draw(StartImage);
   end;
 {$ELSE}
-  DATEN.G006E := 2;
+  DATEN.ScenarioIndex := 2;
   with PStartModeControlsView(PStartFormSlot(@MAP.StartFormPtr)^)^ do begin
     SEG24.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(StartImage));
     SEG24.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(Pointer(StartImage));
@@ -1613,7 +1613,7 @@ end;
 procedure TStartScenario3Toggle.Activate;
 begin
 {$IFDEF ENGLISH}
-  DATEN.G006E := 3;
+  DATEN.ScenarioIndex := 3;
   with PStartModeControlsView(MAP.StartFormPtr)^ do begin
     SEG24.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(StartImage));
     SEG24.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(StartImage));
@@ -1631,7 +1631,7 @@ begin
     ScenarioDescriptionLabel.Draw(StartImage);
   end;
 {$ELSE}
-  DATEN.G006E := 3;
+  DATEN.ScenarioIndex := 3;
   with PStartModeControlsView(PStartFormSlot(@MAP.StartFormPtr)^)^ do begin
     SEG24.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(StartImage));
     SEG24.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(StartImage));
@@ -1650,7 +1650,7 @@ end;
 procedure TStartScenario4Toggle.Activate;
 begin
 {$IFDEF ENGLISH}
-  DATEN.G006E := 4;
+  DATEN.ScenarioIndex := 4;
   with PStartModeControlsView(MAP.StartFormPtr)^ do begin
     SEG24.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(StartImage));
     SEG24.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(StartImage));
@@ -1668,7 +1668,7 @@ begin
     ScenarioDescriptionLabel.Draw(StartImage);
   end;
 {$ELSE}
-  DATEN.G006E := 4;
+  DATEN.ScenarioIndex := 4;
   with PStartModeControlsView(PStartFormSlot(@MAP.StartFormPtr)^)^ do begin
     SEG24.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(StartImage));
     SEG24.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(StartImage));
@@ -1687,7 +1687,7 @@ end;
 procedure TStartScenario5Toggle.Activate;
 begin
 {$IFDEF ENGLISH}
-  DATEN.G006E := 5;
+  DATEN.ScenarioIndex := 5;
   with PStartModeControlsView(MAP.StartFormPtr)^ do begin
     SEG24.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(StartImage));
     SEG24.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(StartImage));
@@ -1705,7 +1705,7 @@ begin
     ScenarioDescriptionLabel.Draw(StartImage);
   end;
 {$ELSE}
-  DATEN.G006E := 5;
+  DATEN.ScenarioIndex := 5;
   with PStartModeControlsView(PStartFormSlot(@MAP.StartFormPtr)^)^ do begin
     SEG24.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(StartImage));
     SEG24.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(StartImage));
@@ -1724,7 +1724,7 @@ end;
 procedure TStartScenario6Toggle.Activate;
 begin
 {$IFDEF ENGLISH}
-  DATEN.G006E := 6;
+  DATEN.ScenarioIndex := 6;
   with PStartModeControlsView(MAP.StartFormPtr)^ do begin
     SEG24.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(StartImage));
     SEG24.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(StartImage));
@@ -1742,7 +1742,7 @@ begin
     ScenarioDescriptionLabel.Draw(StartImage);
   end;
 {$ELSE}
-  DATEN.G006E := 6;
+  DATEN.ScenarioIndex := 6;
   with PStartModeControlsView(PStartFormSlot(@MAP.StartFormPtr)^)^ do begin
     SEG24.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(StartImage));
     SEG24.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(StartImage));
@@ -1759,7 +1759,7 @@ end;
 { ADDRESS: ENGLISH 0x000b1ead }
 procedure TStartScenario8Toggle.Activate;
 begin
-  DATEN.G006E := 8;
+  DATEN.ScenarioIndex := 8;
   with PStartModeControlsView(MAP.StartFormPtr)^ do begin
     SEG24.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(StartImage));
     SEG24.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(StartImage));
@@ -1781,7 +1781,7 @@ end;
 { ADDRESS: ENGLISH 0x000b201c }
 procedure TStartScenario9Toggle.Activate;
 begin
-  DATEN.G006E := 9;
+  DATEN.ScenarioIndex := 9;
   with PStartModeControlsView(MAP.StartFormPtr)^ do begin
     SEG24.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(StartImage));
     SEG24.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(StartImage));
@@ -1803,7 +1803,7 @@ end;
 { ADDRESS: ENGLISH 0x000b218b }
 procedure TStartScenario10Toggle.Activate;
 begin
-  DATEN.G006E := 10;
+  DATEN.ScenarioIndex := 10;
   with PStartModeControlsView(MAP.StartFormPtr)^ do begin
     SEG24.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(StartImage));
     SEG24.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(StartImage));
@@ -1825,7 +1825,7 @@ end;
 { ADDRESS: ENGLISH 0x000b22fa }
 procedure TStartScenario11Toggle.Activate;
 begin
-  DATEN.G006E := 11;
+  DATEN.ScenarioIndex := 11;
   with PStartModeControlsView(MAP.StartFormPtr)^ do begin
     SEG24.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(StartImage));
     SEG24.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(StartImage));
@@ -1847,7 +1847,7 @@ end;
 { ADDRESS: ENGLISH 0x000b2469 }
 procedure TStartScenario12Toggle.Activate;
 begin
-  DATEN.G006E := 12;
+  DATEN.ScenarioIndex := 12;
   with PStartModeControlsView(MAP.StartFormPtr)^ do begin
     SEG24.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(StartImage));
     SEG24.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(StartImage));
@@ -1869,7 +1869,7 @@ end;
 { ADDRESS: ENGLISH 0x000b25d8 }
 procedure TStartScenario13Toggle.Activate;
 begin
-  DATEN.G006E := 13;
+  DATEN.ScenarioIndex := 13;
   with PStartModeControlsView(MAP.StartFormPtr)^ do begin
     SEG24.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(StartImage));
     SEG24.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(StartImage));
@@ -2275,7 +2275,7 @@ begin
   begin
     Minimum := 0;
     Maximum := 2;
-    Value := PWord11(@DATEN.Data0000_008C)^;
+    Value := PWord11(@DATEN.EconomyDifficultyBytes)^;
   end;
   with PStartSlider(@Window.TerrainIterationsSlider)^ do
   begin
@@ -2301,7 +2301,7 @@ begin
     Maximum := 7;
     Value := DATEN.Data1400[120];
   end;
-  case DATEN.G008A of
+  case DATEN.TerrainGeneratorMode of
     0: Window.Mode0ToggleSelected := 1;
     1: Window.Mode1ToggleSelected := 1;
     2: Window.Mode2ToggleSelected := 1;
@@ -2470,7 +2470,7 @@ begin
   begin
     Minimum := 0;
     Maximum := 2;
-    Value := PWord11(@DATEN.Data0000_008C)^;
+    Value := PWord11(@DATEN.EconomyDifficultyBytes)^;
   end;
   with PStartSlider(@Window.TerrainIterationsSlider)^ do
   begin
@@ -2496,7 +2496,7 @@ begin
     Maximum := 7;
     Value := DATEN.Data1400[120];
   end;
-  case DATEN.G008A of
+  case DATEN.TerrainGeneratorMode of
     0: Window.Mode0ToggleSelected := 1;
     1: Window.Mode1ToggleSelected := 1;
     2: Window.Mode2ToggleSelected := 1;

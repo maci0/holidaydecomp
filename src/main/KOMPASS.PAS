@@ -195,7 +195,7 @@ begin
   View.Buttons[1].Selected := 0;
   View.Buttons[2].Selected := 0;
   View.Buttons[3].Selected := 0;
-  case DATEN.Pred7c of
+  case DATEN.MapFacing of
     0: View.Buttons[0].Selected := 1;
     3: View.Buttons[1].Selected := 1;
     2: View.Buttons[2].Selected := 1;
@@ -222,7 +222,7 @@ begin
   Compass.Buttons[1].Selected := 0;
   Compass.Buttons[2].Selected := 0;
   Compass.Buttons[3].Selected := 0;
-  case DATEN.Pred7c of
+  case DATEN.MapFacing of
     0: Compass.Buttons[0].Selected := 1;
     3: Compass.Buttons[1].Selected := 1;
     2: Compass.Buttons[2].Selected := 1;

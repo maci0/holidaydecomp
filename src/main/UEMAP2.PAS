@@ -709,18 +709,18 @@ begin
   SourceHandle := TBitmap(Window.ViewportOutlineBitmap).Canvas.Handle;
   WinProcs.BitBlt(DestinationHandle,
     (PMainViewportProjectionView(MainScreenFormPtr)^.ScrollCoordinateX * 2 - 1) -
-    Integer(Window.MapScrollPixelX) - OutlineGeometry.Rows[ShortInt(Pred7c), 6],
+    Integer(Window.MapScrollPixelX) - OutlineGeometry.Rows[ShortInt(MapFacing), 6],
     PMainViewportProjectionView(MainScreenFormPtr)^.ScrollCoordinateY - Integer(Window.MapScrollPixelY) -
-    OutlineGeometry.Rows[ShortInt(Pred7c), 7],
-    OutlineGeometry.Rows[ShortInt(Pred7c), 0], OutlineGeometry.Rows[ShortInt(Pred7c), 1], SourceHandle,
-    OutlineGeometry.Rows[ShortInt(Pred7c), 2], OutlineGeometry.Rows[ShortInt(Pred7c), 3], $008800C6);
+    OutlineGeometry.Rows[ShortInt(MapFacing), 7],
+    OutlineGeometry.Rows[ShortInt(MapFacing), 0], OutlineGeometry.Rows[ShortInt(MapFacing), 1], SourceHandle,
+    OutlineGeometry.Rows[ShortInt(MapFacing), 2], OutlineGeometry.Rows[ShortInt(MapFacing), 3], $008800C6);
   WinProcs.BitBlt(DestinationHandle,
     (PMainViewportProjectionView(MainScreenFormPtr)^.ScrollCoordinateX * 2 - 1) -
-    Integer(Window.MapScrollPixelX) - OutlineGeometry.Rows[ShortInt(Pred7c), 6],
+    Integer(Window.MapScrollPixelX) - OutlineGeometry.Rows[ShortInt(MapFacing), 6],
     PMainViewportProjectionView(MainScreenFormPtr)^.ScrollCoordinateY - Integer(Window.MapScrollPixelY) -
-    OutlineGeometry.Rows[ShortInt(Pred7c), 7],
-    OutlineGeometry.Rows[ShortInt(Pred7c), 0], OutlineGeometry.Rows[ShortInt(Pred7c), 1], SourceHandle,
-    OutlineGeometry.Rows[ShortInt(Pred7c), 4], OutlineGeometry.Rows[ShortInt(Pred7c), 5], $00660046);
+    OutlineGeometry.Rows[ShortInt(MapFacing), 7],
+    OutlineGeometry.Rows[ShortInt(MapFacing), 0], OutlineGeometry.Rows[ShortInt(MapFacing), 1], SourceHandle,
+    OutlineGeometry.Rows[ShortInt(MapFacing), 4], OutlineGeometry.Rows[ShortInt(MapFacing), 5], $00660046);
 end;
 
 { ADDRESS: MAIN 0x00171485 }
@@ -730,11 +730,11 @@ var
   OutlineGeometry: TGeometry23 absolute UBERMENU.Data3C00;
 begin
   OutlineX := (PMainViewportProjectionView(MainScreenFormPtr)^.ScrollCoordinateX * 2 - 1) -
-    Integer(Window.MapScrollPixelX) - OutlineGeometry.Rows[ShortInt(Pred7c), 6];
+    Integer(Window.MapScrollPixelX) - OutlineGeometry.Rows[ShortInt(MapFacing), 6];
   OutlineY := PMainViewportProjectionView(MainScreenFormPtr)^.ScrollCoordinateY -
-    Integer(Window.MapScrollPixelY) - OutlineGeometry.Rows[ShortInt(Pred7c), 7];
+    Integer(Window.MapScrollPixelY) - OutlineGeometry.Rows[ShortInt(MapFacing), 7];
   DrawOverviewPixels(OutlineX - 1, OutlineY - 1,
-    OutlineGeometry.Rows[ShortInt(Pred7c), 0] + OutlineX, OutlineGeometry.Rows[ShortInt(Pred7c), 1] + OutlineY, Window);
+    OutlineGeometry.Rows[ShortInt(MapFacing), 0] + OutlineX, OutlineGeometry.Rows[ShortInt(MapFacing), 1] + OutlineY, Window);
 end;
 
 { ADDRESS: MAIN 0x00171504 }
@@ -1064,7 +1064,7 @@ procedure StartOverviewVerticalScroll;
 begin
   TUebersichtsmap2(OverviewMapFormPtr).NSScrolltimer.Tag := Direction;
   TUebersichtsmap2(OverviewMapFormPtr).NSScrolltimer.Enabled := True;
-  G0056 := 0;
+  ActorFrameEnabled := 0;
 end;
 
 { ADDRESS: MAIN 0x001721fa }
@@ -1072,7 +1072,7 @@ procedure StopOverviewVerticalScroll;
 begin
   TUebersichtsmap2(OverviewMapFormPtr).NSScrolltimer.Tag := 0;
   TUebersichtsmap2(OverviewMapFormPtr).NSScrolltimer.Enabled := False;
-  G0056 := 1;
+  ActorFrameEnabled := 1;
 end;
 
 { ADDRESS: MAIN 0x0017222b }
@@ -1300,7 +1300,7 @@ procedure StartOverviewHorizontalScroll;
 begin
   TUebersichtsmap2(OverviewMapFormPtr).WOScrolltimer.Tag := Direction;
   TUebersichtsmap2(OverviewMapFormPtr).WOScrolltimer.Enabled := True;
-  G0056 := 0;
+  ActorFrameEnabled := 0;
 end;
 
 { ADDRESS: MAIN 0x00172971 }
@@ -1308,7 +1308,7 @@ procedure StopOverviewHorizontalScroll;
 begin
   TUebersichtsmap2(OverviewMapFormPtr).WOScrolltimer.Tag := 0;
   TUebersichtsmap2(OverviewMapFormPtr).WOScrolltimer.Enabled := False;
-  G0056 := 1;
+  ActorFrameEnabled := 1;
 end;
 
 { ADDRESS: MAIN 0x001729a2 }
@@ -1617,13 +1617,13 @@ begin
   if Shift = [ssLeft] then
   begin
     EraseOverviewViewportOutline(POver23(Self)^);
-    X := X - Geometry.Rows[DATEN.Pred7c, 8];
-    Y := Y - Geometry.Rows[DATEN.Pred7c, 9];
+    X := X - Geometry.Rows[DATEN.MapFacing, 8];
+    Y := Y - Geometry.Rows[DATEN.MapFacing, 9];
     PMainViewportProjectionView(MAP.MainScreenFormPtr)^.ScrollCoordinateX := (X +
     Integer(POver23(Self)^.MapScrollPixelX)) div 2;
     PMainViewportProjectionView(MAP.MainScreenFormPtr)^.ScrollCoordinateY := Y + Integer(POver23(Self)^.MapScrollPixelY);
-    X := Geometry.Rows[DATEN.Pred7c, 8] + X;
-    Y := Geometry.Rows[DATEN.Pred7c, 9] + Y;
+    X := Geometry.Rows[DATEN.MapFacing, 8] + X;
+    Y := Geometry.Rows[DATEN.MapFacing, 9] + Y;
     DrawOverviewViewportOutline(POver23(Self)^);
     TImage(POver23(Self)^.MapImage).Refresh;
     RefreshMainMapScrollbars(SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
@@ -1656,12 +1656,12 @@ begin
   if Y > POver23(Self)^.MapImage^.W24 then Exit;
   if Shift <> [ssLeft] then Exit;
   EraseOverviewViewportOutline(POver23(Self)^);
-  X := X - Geometry.Rows[DATEN.Pred7c, 8];
-  Y := Y - Geometry.Rows[DATEN.Pred7c, 9];
+  X := X - Geometry.Rows[DATEN.MapFacing, 8];
+  Y := Y - Geometry.Rows[DATEN.MapFacing, 9];
   PMainViewportProjectionView(MAP.MainScreenFormPtr)^.ScrollCoordinateX := (X + Integer(POver23(Self)^.MapScrollPixelX)) div 2;
   PMainViewportProjectionView(MAP.MainScreenFormPtr)^.ScrollCoordinateY := Y + Integer(POver23(Self)^.MapScrollPixelY);
-  X := Geometry.Rows[DATEN.Pred7c, 8] + X;
-  Y := Geometry.Rows[DATEN.Pred7c, 9] + Y;
+  X := Geometry.Rows[DATEN.MapFacing, 8] + X;
+  Y := Geometry.Rows[DATEN.MapFacing, 9] + Y;
   DrawOverviewViewportOutline(POver23(Self)^);
   TImage(POver23(Self)^.MapImage).Refresh;
   RefreshMainMapScrollbars(SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));

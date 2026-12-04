@@ -39,12 +39,12 @@ def _fixture():
     expressions += [f"Ofs(Receiver.{field})" for field in RECEIVER_FIELDS]
     expressions += ["Ofs(MAP.UpgradeDirectoryPath)"]
     control_expressions = [f"Ofs(START.StartScenario{index}ToggleVMT)" for index in (1,2,3,4,5,6,8,9,10,11,12,13)]
-    control_expressions += ["Ofs(DATEN.G006E)", "Ofs(MAP.StartFormPtr)", "Ofs(MAP.StartScenarioDescriptions)",
+    control_expressions += ["Ofs(DATEN.ScenarioIndex)", "Ofs(MAP.StartFormPtr)", "Ofs(MAP.StartScenarioDescriptions)",
                             "Ofs(MAP.StartScenarioModeActive)", "Ofs(MAP.DisplayWidth)", "Ofs(MAP.DisplayHeight)",
                             "Ofs(MAP.BitmapDirectory)", "Ofs(MAP.UpgradeDirectoryPath)", "Ofs(MAP.StartNormalModeCaption)",
                             "Ofs(MAP.StartScenarioModeCaption)"]
-    init_expressions = ["Ofs(DATEN.Data0000_008C)", "Ofs(DATEN.GeneratedRiverCount)", "Ofs(DATEN.TerrainPresetColumn)",
-                        "Ofs(DATEN.TerrainPresetRow)", "Ofs(DATEN.Data1400[120])", "Ofs(DATEN.G008A)",
+    init_expressions = ["Ofs(DATEN.EconomyDifficultyBytes)", "Ofs(DATEN.GeneratedRiverCount)", "Ofs(DATEN.TerrainPresetColumn)",
+                        "Ofs(DATEN.TerrainPresetRow)", "Ofs(DATEN.Data1400[120])", "Ofs(DATEN.TerrainGeneratorMode)",
                         "Ofs(MAP.ShutdownObjects[0])", "Ofs(MAP.ShutdownObjects[1])", "Ofs(Application)",
                         "Ofs(DATEN.Data0A00[2])"]
     init_captures = "\n".join(f" InitCaptured[{index}]:={expression};" for index, expression in enumerate(init_expressions))

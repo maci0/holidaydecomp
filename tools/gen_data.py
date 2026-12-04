@@ -152,16 +152,16 @@ COMPILER_CONTROL_TYPES = {
 LOGICAL_VIEWS = {
     0x328E: ('FinanceModeNameIndices', 'array[0..5] of ShortInt', 6),
     0x174C: ('CalendarMonthLengths', 'array[0..3,1..12] of Byte', 48),
-    0x0040: ("D0040", "array[0..11] of Char", 12),
-    0x009E: ('D009E', 'Word', 2),
-    0x0074: ('D0074', 'array[0..7] of Byte', 8),
-    0x008A: ('D008A', 'Word', 2),
+    0x0040: ("GameModuleNameChars", "array[0..11] of Char", 12),
+    0x009E: ('ScheduledEventPhaseSaveView', 'Word', 2),
+    0x0074: ('PlayerColorOrder', 'array[0..7] of Byte', 8),
+    0x008A: ('TerrainGeneratorSaveView', 'Word', 2),
     0x008E: ('D008E', 'Word', 2),
     0x0090: ('D0090', 'Word', 2),
     0x0092: ('D0092', 'Word', 2),
-    0x0094: ('D0094', 'Word', 2),
-    0x0096: ('D0096', 'array[0..3] of Byte', 4),
-    0x009A: ('D009A', 'Word', 2),
+    0x0094: ('InitialKind12Chance', 'Word', 2),
+    0x0096: ('GameSpeedPeriodBytes', 'array[0..3] of Byte', 4),
+    0x009A: ('StatusMessageTicksSaveView', 'Word', 2),
     0x00A2: ('D00A2', 'Word', 2),
     0x00A4: ('D00A4', 'array[0..3] of Byte', 4),
     0x12BC: ('D12BC', 'Word', 2),
@@ -171,11 +171,11 @@ LOGICAL_VIEWS = {
     0x199E: ('NewsCategoryByMessageKind', 'array[0..89] of Word', 180),
     0x0054: ("D0054", "array[0..31] of Byte", 32),
     0x0086: ("D0086", "array[0..2] of Byte", 3),
-    0x0062: ("D0062", "Byte", 1),
+    0x0062: ("WaveAudioInstalled", "Byte", 1),
     0x005A: ("D005A", "array[0..1] of Byte", 2),
     0x0072: ("D0072", "Byte", 1),
-    0x007C: ("D007C", "ShortInt", 1),
-    0x008C: ("D008C", "Word", 2),
+    0x007C: ("MapFacingStateView", "ShortInt", 1),
+    0x008C: ("EconomyDifficulty", "Word", 2),
     0x00A0: ("D00A0", "Byte", 1),
     0x0102: ("PlayerNames", "array[0..7] of string[255]", 2048),
     0x0902: ("TileOwnerDisplayNames", "array[0..8] of string[255]", 2304),
@@ -188,7 +188,7 @@ LOGICAL_VIEWS = {
     0x133C: ("D133C", "Byte", 1),
     0x133E: ("MapOrientationSetFlag", "Byte", 1),
     0x1340: ("ClassCategories", "array[-1..11] of Byte", 13),
-    0x13B8: ("D13B8", "TByteSet", 32),
+    0x13B8: ("CoarseEffectTerrainKinds", "TByteSet", 32),
     0x1358: ("Set1358", "TByteSet", 32),
     0x1378: ("Set1378", "TByteSet", 32),
     0x1438: ("Set1438", "TByteSet", 32),
@@ -845,68 +845,68 @@ def _decl(name, blob) -> str:
 #: no data).
 #: absolute data-segment offset: (start, length, name, scalar-alias, type),
 #: the fifth element naming the alias's type (default ShortInt). Round 713:
-#: G008A/TerrainPresetRow/TerrainPresetColumn/GeneratedRiverCount land at the index the original occupied, so the
+#: TerrainGeneratorMode/TerrainPresetRow/TerrainPresetColumn/GeneratedRiverCount land at the index the original occupied, so the
 #: identifier pays the +0xCE class like 0x00A2; G00A2 is its byte view;
 #: chunk 0x1200's odd start (0x1273) puts G1341 on 0x1341 exactly.
 #: Round 718 scope: the class is the whole early DATAVAL block, not only the
 #: named views. seg0-24's landing check (107-immediate census) shows every
 #: copy-resident spelling paying reference + 0xCE: 27 cells whose reference
 #: addresses run from 0x54 (operand 0x122) through the early block, the two
-#: buffer heads Buf0102 and Buf0902 with counts 2048 and 2304, 0x12bc, plus
-#: the element spellings, chunk-array views (Data0000_004E[n], Data0000_008C,
-#: Data0A00[2], Data1400[120]) and pair aliases over the same bytes, Pred7c
+#: buffer heads PlayerNamesFirstBytes and TileOwnerNamesFirstBytes with counts 2048 and 2304, 0x12bc, plus
+#: the element spellings, chunk-array views (Data0000_004E[n], EconomyDifficultyBytes,
+#: Data0A00[2], Data1400[120]) and pair aliases over the same bytes, MapFacing
 #: included. 0x54fa stays out of the class: MAP BSS, exact at the reference.
 #: Historical piece names remain, but set views use the logical DS offsets
 #: above; linker displacement must not change which bytes back a view.
 SPLITS = {
-    0x0000: [(0x0040, 12, None, None),
+    0x0000: [(0x0040, 12, "GameModuleNameBytes", None),
              (0x004C, 2, "Pair004C", "G004C"),
              (0x004E, 8, "Data0000_004E", None),
-             (0x0056, 2, "Pair0056", "G0056"),
-             (0x0058, 2, "Pair0058", "G0058"),
+             (0x0056, 2, "ActorUpdateFlags", "ActorFrameEnabled"),
+             (0x0058, 2, "MapOverlayFlags", "OwnershipOverlayFlag"),
              (0x005A, 2, "Pair005A", None),
-             (0x005C, 2, "Pair005C", "G005C"),
-             (0x005E, 2, "Pair005E", "G005E"),
-             (0x0060, 6, "Pair0060", None),
-             (0x0066, 2, "Pair0066", "G0066"),
+             (0x005C, 2, "NewsCategoryFlags01", "NewsCategory0Flag"),
+             (0x005E, 2, "NewsCategoryFlags23", "NewsCategory2Flag"),
+             (0x0060, 6, "GameFeatureFlags", None),
+             (0x0066, 2, "NewsAudioAndPauseFlags", "NewsAudioFlag"),
              (0x0068, 6, "Pair0068", None),
-             (0x006E, 2, "Pair006E", "G006E"),
+             (0x006E, 2, "ScenarioStateFlags", "ScenarioIndex"),
              (0x0070, 12, "Pair0070", None),
-             (0x007C, 2, "PredPair", "Pred7c"),
+             (0x007C, 2, "PredPair", "MapFacing"),
              (0x007E, 8, "Pair007E", None),
              (0x0086, 2, "Pair0086", "G0086"),
              (0x0088, 2, None, None),
-             (0x008A, 2, "Pair008A", "G008A", "Word"),
-             (0x008C, 2, None, None),
+             (0x008A, 2, "TerrainGeneratorBytes", "TerrainGeneratorMode", "Word"),
+             (0x008C, 2, "EconomyDifficultyBytes", None),
              (0x008E, 2, "Pair008E", "TerrainPresetRow", "Word"),
              (0x0090, 2, "Pair0090", "TerrainPresetColumn", "Word"),
              (0x0092, 2, "Pair0092", "GeneratedRiverCount", "Word"),
-             (0x0094, 2, "Pair0094", None),
-             (0x0096, 2, "Pair0096", "G0096", "Word"),
+             (0x0094, 2, "InitialKind12ChanceBytes", None),
+             (0x0096, 2, "GameSpeedPeriodLowBytes", "GameSpeedPeriodWord", "Word"),
              (0x0098, 2, None, None),
-             (0x009A, 2, "Pair009A", "G009A", "Word"),
+             (0x009A, 2, "StatusMessageTicksBytes", "StatusMessageTicks", "Word"),
              (0x009C, 2, "Pair009C", None),
-             (0x009E, 2, "Pair009E", "G009E", "Word"),
+             (0x009E, 2, "ScheduledEventPhaseBytes", "ScheduledEventPhase", "Word"),
              (0x00A0, 2, None, None),
              (0x00A2, 2, "Pair00A2", "G00A2"),
              (0x00A4, 94, "Pair00A4", None),
-             (0x0102, 254, "Buf0102", None)],
+             (0x0102, 254, "PlayerNamesFirstBytes", None)],
     # G1341's odd-index piece pair is removed: it made DCC insert two zero
     # bytes at constants index 0x1277, shifting every DGROUP address past it
     # (measured on the 01:20 image, built[i+2] == ref[i] for 6912/6912 after
     # that index). An exact landing on odd address 0x1341 needs an odd piece
     # start and pads around it; the cell stays held.
     # Prefix cells 0x59/0x5d/0x5f sit at odd indices, so they keep no alias
-    # of their own: read them as Pair0058[1], Pair005C[1], Pair005E[1]
+    # of their own: read them as MapOverlayFlags[1], NewsCategoryFlags01[1], NewsCategoryFlags23[1]
     # (piece base + 1, same +0xCE class as G00A2). Piece starts stay even.
     # Round 732: the 032E cells spell by element pass on the piece names
     # (0x0054/0x0055 = Data0000_004E[6..7], 0x0057..0x0087 from the pair
-    # bases, 0x0096/0x009A/0x009E = Pair0094[2]/[6]/[10], 0x00A6 =
-    # Pair00A4[2], 0x12BC = Pair12AA[18]). Buf0102 and Buf0902 name the two
+    # bases, 0x0096/0x009A/0x009E = InitialKind12ChanceBytes[2]/[6]/[10], 0x00A6 =
+    # Pair00A4[2], 0x12BC = Pair12AA[18]). PlayerNamesFirstBytes and TileOwnerNamesFirstBytes name the two
     # BlockWrite buffers that cross chunk seams: 0x0102 spans five pieces
     # (0x102..0x902), 0x902 spans six (0x902..0x1202), the head is the
     # spelling target, element pass pending seg0-24's probe.
-    0x0800: [(0x0902, 254, "Buf0902", None)],
+    0x0800: [(0x0902, 254, "TileOwnerNamesFirstBytes", None)],
     0x1000: [(0x1134, 36, "Arr1134", None),
              (0x1158, 152, "Arr1158", None),
              (0x11F0, 2, "Pair11F0", None)],

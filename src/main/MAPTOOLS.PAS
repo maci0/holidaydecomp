@@ -23,7 +23,7 @@ Flag:Word;
 P:TPoint;
 begin
 BAUMENU.ReadCursorMapCellAbovePointer(P);
-case Byte(DATEN.Pred7c) of
+case Byte(DATEN.MapFacing) of
  0: Flag := MAP.LowerTerrainVertexWithCost(P.X,P.Y,Actor,Cost);
  1: Flag := MAP.LowerTerrainVertexWithCost(P.X - 1,P.Y,Actor,Cost);
  2: Flag := MAP.LowerTerrainVertexWithCost(P.X - 1,P.Y - 1,Actor,Cost);
@@ -54,7 +54,7 @@ Flag:Word;
 P:TPoint;
 begin
 BAUMENU.ReadCursorMapCellAbovePointer(P);
-case Byte(DATEN.Pred7c) of
+case Byte(DATEN.MapFacing) of
  0: Flag := MAP.RaiseTerrainVertexWithCost(P.X,P.Y,Actor,Cost);
  1: Flag := MAP.RaiseTerrainVertexWithCost(P.X - 1,P.Y,Actor,Cost);
  2: Flag := MAP.RaiseTerrainVertexWithCost(P.X - 1,P.Y - 1,Actor,Cost);

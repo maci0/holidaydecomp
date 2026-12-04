@@ -391,7 +391,7 @@ begin
     SetViewportOriginFromScrollCoordinates(Window);
   RestoreVerticalMapScrollbarBackground(@Window);
   RestoreHorizontalMapScrollbarBackground(@Window);
-  case DATEN.Pred7c of
+  case DATEN.MapFacing of
       0: begin
         Window.VerticalPosition := Window.ScrollCoordinateY;
         Window.HorizontalPosition := Window.ScrollCoordinateX;
@@ -462,7 +462,7 @@ end;
 procedure ScrollMainMapViewport(DeltaX, DeltaY: Integer; var Window: TMainWindowStateView);
 begin
   ANIM.ClearInitialActorSlotKinds;
-  case DATEN.Pred7c of
+  case DATEN.MapFacing of
     0: begin
       Window.ScrollCoordinateX := Window.ScrollCoordinateX + DeltaX;
       Window.ScrollCoordinateY := Window.ScrollCoordinateY + DeltaY;
@@ -1183,9 +1183,9 @@ var
   HintRoot: TTimerHintRoot absolute MAP.TileAnchorB;
   MenuData: TTimerMenuData absolute DATEN.Pair12AA;
   Hints: TTimerHints absolute Data1600;
-  Period: LongInt absolute DATEN.Pair0096;
-  StatusTicks: Integer absolute DATEN.Pair009A;
-  FrameTick: Integer absolute DATEN.Pair009E;
+  Period: LongInt absolute DATEN.GameSpeedPeriodLowBytes;
+  StatusTicks: Integer absolute DATEN.StatusMessageTicksBytes;
+  FrameTick: Integer absolute DATEN.ScheduledEventPhaseBytes;
 begin
   DATEN.EnableGameWindowsIfUnblocked;
   if StatusTicks > 0 then
@@ -1193,7 +1193,7 @@ begin
     Dec(StatusTicks);
     if StatusTicks = 0 then GFX.DrawStatusText(' ');
   end;
-  if DATEN.Pair0060[0] <> 0 then
+  if DATEN.GameFeatureFlags[0] <> 0 then
   begin
     Found := False;
     with PTimerMoney(MAP.FinanceMenuFormPtr)^ do
@@ -1259,7 +1259,7 @@ begin
     if not Found then
       HELP.CollapseControlHeight(TControl(@PTimerState(HintRoot.Window)^));
   end;
-  if DATEN.Pair0066[1] = 0 then
+  if DATEN.NewsAudioAndPauseFlags[1] = 0 then
   begin
     Inc(PTimerState(Self)^.W1D6);
     Inc(PTimerState(Self)^.W1D8);
@@ -1319,7 +1319,7 @@ BAUMENU.UpdateMidiPlayback
   if DATEN.Data0000_004E[6] <> 0 then
   begin
     EREIGN.AdvanceEventActors;
-    if DATEN.G0056 = 1 then
+    if DATEN.ActorFrameEnabled = 1 then
     begin
       EREIGN.SpawnWorldAndViewportActors;
       ANIM.CollectAndSortVisibleActors;
@@ -1594,7 +1594,7 @@ begin
       $70: ToggleModeButtonFromKeyboard(9);
       $71:
 {$IFDEF ENGLISH}
-        if DATEN.Pair006E[0] <> 10 then
+        if DATEN.ScenarioStateFlags[0] <> 10 then
 {$ENDIF}
           ToggleModeButtonFromKeyboard(10);
       $72: ToggleModeButtonFromKeyboard(11);
@@ -1615,8 +1615,8 @@ begin
       $24, $67: ScrollMapFromKeyboard(-2, -2);
       $26, $68: ScrollMapFromKeyboard(0, -2);
       $21, $69: ScrollMapFromKeyboard(2, -2);
-      $2D, $60: RotateMapAndRefreshCompass(PDirectionKeys2E09(@DATEN.Pair007E[0])^[DATEN.Pred7c]);
-      $2E, $6E: RotateMapAndRefreshCompass(PDirectionKeys2E09(@DATEN.Pair007E[4])^[DATEN.Pred7c]);
+      $2D, $60: RotateMapAndRefreshCompass(PDirectionKeys2E09(@DATEN.Pair007E[0])^[DATEN.MapFacing]);
+      $2E, $6E: RotateMapAndRefreshCompass(PDirectionKeys2E09(@DATEN.Pair007E[4])^[DATEN.MapFacing]);
     end
   else if Shift = [ssCtrl] then
     case Key of
@@ -1642,7 +1642,7 @@ begin
     case Key of
       $47: begin
         SEG15.AdjustActorBalance(1000000000, 1);
-        DATEN.Pair006E[1] := 1;
+        DATEN.ScenarioStateFlags[1] := 1;
       end;
 {$IFNDEF ENGLISH}
       $4E: AnimationsTimer.Interval := Word(GFX.MaxInt32(10, LongInt(Word(AnimationsTimer.Interval - 10))));

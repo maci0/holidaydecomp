@@ -292,7 +292,7 @@ GAMELOAD.GenerateMapWithBusyCursor
    if UnrecoveredState[1]<>0 then
    begin
     PString2(@MAP.Pad634E[8])^:=PStartOptions2(PPointer2(@MAP.StartFormPtr)^)^.Name;
-    PCopy8(@MAP.Pad634E)^:=PCopy8(@DATEN.D0074)^;
+    PCopy8(@MAP.Pad634E)^:=PCopy8(@DATEN.PlayerColorOrder)^;
     DATEN.StartMenuEconomyLevelSnapshot:=PStartOptions2(PPointer2(@MAP.StartFormPtr)^)^.Options;
    end;
    TObject(PPointer2(@MAP.StartFormPtr)^).Free;
@@ -415,9 +415,9 @@ GAMELOAD.LoadGameResources
      13:MONITOR.LoadSavedGame(PPath2(@MAP.UpgradeDirectoryPath)^+'Challeng.his');
     end;
     DATEN.TileOwnerDisplayNames[1]:=PString2(@MAP.Pad634E[8])^;
-    PCopy8(@DATEN.D0074)^:=PCopy8(@MAP.Pad634E)^;
-    DATEN.D008C:=DATEN.StartMenuEconomyLevelSnapshot.W0;
-    case DATEN.D008C of
+    PCopy8(@DATEN.PlayerColorOrder)^:=PCopy8(@MAP.Pad634E)^;
+    DATEN.EconomyDifficulty:=DATEN.StartMenuEconomyLevelSnapshot.W0;
+    case DATEN.EconomyDifficulty of
      0:begin
       PLong2(@MAP.Pad64C2[$C])^:=PLong2(@MAP.Pad64C2[$C])^*2;
       PLong2(@MAP.Pad64C2[$14])^:=PLong2(@MAP.Pad64C2[$C])^ div 2;
@@ -693,7 +693,7 @@ GFX.GenerateMapWithBusyCursor
    if UnrecoveredState[1]<>0 then
    begin
     PString2(@MAP.Pad634E[8])^:=PStartOptions2(PPointer2(@MAP.StartFormPtr)^)^.Name;
-    PCopy8(@MAP.Pad634E)^:=PCopy8(@DATEN.D0074)^;
+    PCopy8(@MAP.Pad634E)^:=PCopy8(@DATEN.PlayerColorOrder)^;
     DATEN.StartMenuEconomyLevelSnapshot:=PStartOptions2(PPointer2(@MAP.StartFormPtr)^)^.Options;
    end;
    TObject(PPointer2(@MAP.StartFormPtr)^).Free;
@@ -810,9 +810,9 @@ GFX.LoadGameResources
      6:MONITOR.LoadSavedGame(PPath2(@MAP.TileAnchorA[$BE])^+'Oeko.his');
     end;
     DATEN.TileOwnerDisplayNames[1]:=PString2(@MAP.Pad634E[8])^;
-    PCopy8(@DATEN.D0074)^:=PCopy8(@MAP.Pad634E)^;
-    DATEN.D008C:=DATEN.StartMenuEconomyLevelSnapshot.W0;
-    case DATEN.D008C of
+    PCopy8(@DATEN.PlayerColorOrder)^:=PCopy8(@MAP.Pad634E)^;
+    DATEN.EconomyDifficulty:=DATEN.StartMenuEconomyLevelSnapshot.W0;
+    case DATEN.EconomyDifficulty of
      0:begin
       PLong2(@MAP.Pad64C2[$C])^:=PLong2(@MAP.Pad64C2[$C])^*2;
       PLong2(@MAP.Pad64C2[$14])^:=PLong2(@MAP.Pad64C2[$C])^ div 2;

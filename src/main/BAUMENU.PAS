@@ -1226,7 +1226,7 @@ begin
     $27: begin
       MAP.MainMenuItemIndex := PKeyTable3(@DATEN.Data1400[$DA])^[UnrecoveredState[$2C]];
 {$IFDEF ENGLISH}
-      if (DATEN.G006E = 10) and (MAP.MainMenuItemIndex = 10) then
+      if (DATEN.ScenarioIndex = 10) and (MAP.MainMenuItemIndex = 10) then
         MAP.MainMenuItemIndex := PKeyTable3(@DATEN.Data1400[$DA])^[10];
 {$ENDIF}
 
@@ -1240,7 +1240,7 @@ DATEN.ToggleSelectedModeButton
     $25: begin
       MAP.MainMenuItemIndex := PKeyTable3(@DATEN.Data1400[$CE])^[UnrecoveredState[$2C]];
 {$IFDEF ENGLISH}
-      if (DATEN.G006E = 10) and (MAP.MainMenuItemIndex = 10) then
+      if (DATEN.ScenarioIndex = 10) and (MAP.MainMenuItemIndex = 10) then
         MAP.MainMenuItemIndex := PKeyTable3(@DATEN.Data1400[$CE])^[10];
 {$ENDIF}
 
@@ -1523,7 +1523,7 @@ begin
       Index := 22;
     end;
 {$IFDEF ENGLISH}
-  if (DATEN.G006E = 10) and (MenuItem = 10) then
+  if (DATEN.ScenarioIndex = 10) and (MenuItem = 10) then
     MenuItem := 23;
   GetMainMenuItemUnderCursor := MenuItem;
 {$ENDIF}
@@ -1590,16 +1590,16 @@ begin
   Parity := (Column mod 2 + Integer(MAP.ViewportParityBias)) mod 2;
   Found := False;
   YOffset := -16;
-  WorldX := PColumnOffsets3(MAP.ColumnTileXOffsetsPtr)^[DATEN.Pred7c, Parity, Column] + MAP.ViewportOriginXSigned +
-    PRowOffsets3(MAP.RowTileXOffsetsPtr)^[DATEN.Pred7c, Parity, 0];
-  WorldY := PColumnOffsets3(MAP.ColumnTileYOffsetsPtr)^[DATEN.Pred7c, Parity, Column] + MAP.ViewportOriginYSigned +
-    PRowOffsets3(MAP.RowTileYOffsetsPtr)^[DATEN.Pred7c, Parity, 0];
+  WorldX := PColumnOffsets3(MAP.ColumnTileXOffsetsPtr)^[DATEN.MapFacing, Parity, Column] + MAP.ViewportOriginXSigned +
+    PRowOffsets3(MAP.RowTileXOffsetsPtr)^[DATEN.MapFacing, Parity, 0];
+  WorldY := PColumnOffsets3(MAP.ColumnTileYOffsetsPtr)^[DATEN.MapFacing, Parity, Column] + MAP.ViewportOriginYSigned +
+    PRowOffsets3(MAP.RowTileYOffsetsPtr)^[DATEN.MapFacing, Parity, 0];
   NextParity := 1 - Parity;
   repeat
     if (WorldX >= 0) and (WorldY >= 0) and (WorldX <= 250) and (WorldY <= 250) then
     begin
       Height := DARSTELL.GetViewCornerHeight(WorldX, WorldY);
-      Terrain := PTerrainMap3(MAP.SlopeRotationTablePtr)^[DATEN.Pred7c, MAP.TerrainSlopeKindMap^[WorldX, WorldY]];
+      Terrain := PTerrainMap3(MAP.SlopeRotationTablePtr)^[DATEN.MapFacing, MAP.TerrainSlopeKindMap^[WorldX, WorldY]];
     end
     else
     begin
@@ -1613,12 +1613,12 @@ begin
       Found := True;
       YOffset := YOffset - 16;
       NextParity := 1 - NextParity;
-      WorldX := WorldX - PStepOffsets3(MAP.RowStepXTablePtr)^[DATEN.Pred7c, NextParity];
-      WorldY := WorldY - PStepOffsets3(MAP.RowStepYTablePtr)^[DATEN.Pred7c, NextParity];
+      WorldX := WorldX - PStepOffsets3(MAP.RowStepXTablePtr)^[DATEN.MapFacing, NextParity];
+      WorldY := WorldY - PStepOffsets3(MAP.RowStepYTablePtr)^[DATEN.MapFacing, NextParity];
       if (WorldX >= 0) and (WorldY >= 0) and (WorldX <= 250) and (WorldY <= 250) then
       begin
         Height := DARSTELL.GetViewCornerHeight(WorldX, WorldY);
-        Terrain := PTerrainMap3(MAP.SlopeRotationTablePtr)^[DATEN.Pred7c, MAP.TerrainSlopeKindMap^[WorldX, WorldY]];
+        Terrain := PTerrainMap3(MAP.SlopeRotationTablePtr)^[DATEN.MapFacing, MAP.TerrainSlopeKindMap^[WorldX, WorldY]];
       end
       else
       begin
@@ -1633,8 +1633,8 @@ begin
         PFramePointer3(@MAP.Pad54DC[2])^^[Terrain, 1] + PixelX,
         PFramePointer3(@MAP.Pad54DC[2])^^[Terrain, 2] + PixelY) = 0 then
       begin
-        ResultPoint.X := WorldX - PStepOffsets3(MAP.RowStepXTablePtr)^[DATEN.Pred7c, 1 - NextParity];
-        ResultPoint.Y := WorldY - PStepOffsets3(MAP.RowStepYTablePtr)^[DATEN.Pred7c, 1 - NextParity];
+        ResultPoint.X := WorldX - PStepOffsets3(MAP.RowStepXTablePtr)^[DATEN.MapFacing, 1 - NextParity];
+        ResultPoint.Y := WorldY - PStepOffsets3(MAP.RowStepYTablePtr)^[DATEN.MapFacing, 1 - NextParity];
       end
       else
       begin
@@ -1643,8 +1643,8 @@ begin
       end;
     end;
     YOffset := YOffset + 16;
-    WorldX := WorldX + PStepOffsets3(MAP.RowStepXTablePtr)^[DATEN.Pred7c, NextParity];
-    WorldY := WorldY + PStepOffsets3(MAP.RowStepYTablePtr)^[DATEN.Pred7c, NextParity];
+    WorldX := WorldX + PStepOffsets3(MAP.RowStepXTablePtr)^[DATEN.MapFacing, NextParity];
+    WorldY := WorldY + PStepOffsets3(MAP.RowStepYTablePtr)^[DATEN.MapFacing, NextParity];
     NextParity := 1 - NextParity;
   until Found;
 end;

@@ -40,7 +40,7 @@ class BaumenuPickerTest(unittest.TestCase):
         data = flat_data_source()
         constants = [re.search(r"^  " + name + r":.*?\);", data, re.M | re.S)[0] for name in ("Pair00A4", "PredPair")]
         (work / "DATAVAL.PAS").write_text("unit DataVal;interface\nconst\n" + "\n".join(constants)
-                                          + "\nvar Pred7c:ShortInt absolute PredPair;\nimplementation\nend.\n")
+                                          + "\nvar MapFacing:ShortInt absolute PredPair;\nimplementation\nend.\n")
         gfx = (ROOT / "src/main/GFX.PAS").read_text()
         math = []
         for name in ("MaxInt32", "MinInt32"):

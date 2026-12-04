@@ -62,7 +62,7 @@ def _english_datmenu_fixture():
             " BoundsSlots[5] := Ofs(DataVal.Tbl199E);\n"
             " BoundsSlots[6] := Ofs(DATMENU.FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset]);\n"
             " BoundsSlots[7] := DATEN.FileMenuBoundsCount;\n"
-            " BoundsSlots[8] := SizeOf(DATMENU.TMenuBoundsRows8);\nend;\n"
+            " BoundsSlots[8] := SizeOf(DATMENU.TFileMenuBoundsRows);\nend;\n"
             "procedure CaptureConsumerBindings;\nbegin\n"
             " ConsumerSlots[0] := Ofs(MAP.Pad734E);\n"
             " ConsumerSlots[1] := Ofs(MAP.ShutdownObjects[1]);\n"
