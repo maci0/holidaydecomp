@@ -9,11 +9,11 @@ implementation
 {$IFDEF ENGLISH}
 uses WINTYPES, EXTCTRLS, GRAPHICS, CONTROLS, FORMS, CLASSES, SYSUTILS, WINPROCS, SESSION, DATEN,
   BAUMENU, SCHIRM, ENDE, AUKTION, SABOTAGE, GFX, INFOBOXU, KOMPASS, MONITOR, LADEN, WAVEFX,
-  GELDMENU, SEG15, ANIM, SOUND, BAUEN, MAP;
+  GELDMENU, WORLDOBJ, ANIM, SOUND, BAUEN, MAP;
 {$ELSE}
 uses SABOTAGE, WinTypes, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, AUKTION, WinProcs,
-  SESSION, DATEN, BAUMENU, SCHIRM, ENDE, GFX, INFOBOXU, KOMPASS, MONITOR, LADEN, GELDMENU, SEG15,
-  ANIM, SOUND, BAUEN, MAP;
+  SESSION, DATEN, BAUMENU, SCHIRM, ENDE, GFX, INFOBOXU, KOMPASS, MONITOR, LADEN, GELDMENU,
+  WORLDOBJ, ANIM, SOUND, BAUEN, MAP;
 {$ENDIF}
 
 {$F-}
@@ -31,7 +31,7 @@ case Byte(DATEN.MapFacing) of
 end;
 MAP.Slots^[0].Kind := 0;
 if Flag = 0 then begin
- SEG15.AdjustActorBalance(-Cost,Actor);
+ WORLDOBJ.AdjustActorBalance(-Cost,Actor);
  GELDMENU.AddFinanceAccountValue($6A,-Cost,@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
  GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
  ANIM.SpawnFloatingValueIndicator(LongInt(P),Cost);
@@ -62,7 +62,7 @@ case Byte(DATEN.MapFacing) of
 end;
 MAP.Slots^[0].Kind := 0;
 if Flag = 0 then begin
- SEG15.AdjustActorBalance(-Cost,Actor);
+ WORLDOBJ.AdjustActorBalance(-Cost,Actor);
  GELDMENU.AddFinanceAccountValue($6A,-Cost,@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
  GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
  ANIM.SpawnFloatingValueIndicator(LongInt(P),Cost);
@@ -80,10 +80,10 @@ end;
 
 {$F-}
 procedure DemolishAtCursor(Actor:Byte);
-var P:TPointValue5;
+var P:TPackedMapPointArgument;
 begin
 BAUMENU.ReadCursorMapCell(P);
-SEG15.DemolishTileOrBuilding(P.Value,Actor);
+WORLDOBJ.DemolishTileOrBuilding(P.Value,Actor);
 end;
 {$F+}
 
@@ -104,7 +104,7 @@ WAVEFX.PlaySoundEffect
 SOUND.PlaySoundEffect
 {$ENDIF}
 (31);
- SEG15.PlaceConstruction(LongInt(P),SelectedConstructionKind,Actor,11,Cost);
+ WORLDOBJ.PlaceConstruction(LongInt(P),SelectedConstructionKind,Actor,11,Cost);
 end else if PlacementResult = 1 then GFX.ShowTileStatusMessage(MAP.BlockedTileY,MAP.BlockedTileX)
 else GFX.ShowStatusMessage(PlacementResult);
 end;

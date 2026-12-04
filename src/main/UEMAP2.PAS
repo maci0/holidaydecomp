@@ -56,9 +56,9 @@ type
     MapImageWidth: Integer;
     MapImageHeight: Integer;
     ReliefEnabled: Byte;
-    F1A0: Word;
-    F1A2: Word;
-    F1A4: Byte;
+    UnresolvedFirstSavedWord: Word;
+    UnresolvedSecondSavedWord: Word;
+    UnresolvedSavedByte: Byte;
     DraggingVerticalThumb: Byte;
     ScrollUpPressed: Byte;
     ScrollDownPressed: Byte;
@@ -96,7 +96,7 @@ type
   end;
   TOverviewWindowView = packed record
     Pad000: array[0..$23] of Byte;
-    F24: Integer;
+    WindowHeight: Integer;
     Pad26: array[0..$155] of Byte;
     HeadingImage: TImage;
     ReliefToggleImage: Pointer;
@@ -110,9 +110,9 @@ type
     MapImageWidth: Integer;
     MapImageHeight: Integer;
     ReliefEnabled: Byte;
-    F1A0: Word;
-    F1A2: Word;
-    F1A4: Byte;
+    UnresolvedFirstSavedWord: Word;
+    UnresolvedSecondSavedWord: Word;
+    UnresolvedSavedByte: Byte;
     DraggingVerticalThumb: Byte;
     ScrollUpPressed: Byte;
     ScrollDownPressed: Byte;
@@ -290,9 +290,9 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses WINPROCS, SESSION, DATEN, SCHIRM, ENDE, GFX, WAVEFX, SOUND, MAP, SEG24;
+uses WINPROCS, SESSION, DATEN, SCHIRM, ENDE, GFX, WAVEFX, SOUND, MAP, UIBASE;
 {$ELSE}
-uses WinProcs, DATEN, SCHIRM, ENDE, GFX, SOUND, MAP, SEG24;
+uses WinProcs, DATEN, SCHIRM, ENDE, GFX, SOUND, MAP, UIBASE;
 {$ENDIF}
 
 { ADDRESS: MAIN 0x001702e9 }
@@ -613,7 +613,7 @@ begin
     while PixelX <= Integer(RightPixel) + 1 do
     begin
       OverviewPixelsToMapCell(PixelX, PixelY, CellX, CellY, PixelRemainderX, PixelRemainderY, Window);
-      if GFX.IsValidPackedMapPoint(MAP.PLong22(@CellX)^) then
+      if GFX.IsValidPackedMapPoint(MAP.PLongIntValue(@CellX)^) then
         if MAP.TerrainBaseKindMap^[CellX, CellY] <> 2 then
           WinProcs.BitBlt(DestinationHandle, PixelX - PixelRemainderX, PixelY - PixelRemainderY - 2,
             2, 2, SourceHandle, AtlasX(CellX, CellY), AtlasY(CellX, CellY), $00CC0020);
@@ -1007,7 +1007,7 @@ end;
 procedure DrawOverviewVerticalThumb;
 var SourceHandle, DestinationHandle: Word;
 begin
-  SourceHandle := TBitmap(POverviewPointerSlot(@MAP.Pad5FE4[$32])^).Canvas.Handle;
+  SourceHandle := TBitmap(MAP.ScrollBitmapSlots.ThumbBitmap).Canvas.Handle;
   DestinationHandle := TImage(Window.VerticalScrollImage).Canvas.Handle;
   WinProcs.BitBlt(DestinationHandle, 0, Word(GetOverviewVerticalThumbY(Window)), $10, $13, SourceHandle, 0, $10, $008800C6);
   WinProcs.BitBlt(DestinationHandle, 0, Word(GetOverviewVerticalThumbY(Window)), $10, $13, SourceHandle, $10, $10, $00660046);
@@ -1073,7 +1073,7 @@ var Src, Dest: Word;
 begin
   if Y < 16 then
   begin
-    Src := Graphics.TBitmap(POverviewPointerSlot(@MAP.Pad5FE4[$3E])^).Canvas.Handle;
+    Src := Graphics.TBitmap(MAP.ScrollBitmapSlots.UpPressedBitmap).Canvas.Handle;
     Dest := NSScrollbild.Canvas.Handle;
     WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, $00CC0020);
     State.ScrollUpPressed := 1;
@@ -1090,7 +1090,7 @@ SOUND.PlaySoundEffect
   end
   else if NSScrollbild.Height - 16 <= Y then
   begin
-    Src := Graphics.TBitmap(POverviewPointerSlot(@MAP.Pad5FE4[$42])^).Canvas.Handle;
+    Src := Graphics.TBitmap(MAP.ScrollBitmapSlots.DownPressedBitmap).Canvas.Handle;
     Dest := NSScrollbild.Canvas.Handle;
     WinProcs.BitBlt(Dest, 0, NSScrollbild.Height - 16, 16, 16, Src, 0, 0, $00CC0020);
     State.ScrollDownPressed := 1;
@@ -1243,7 +1243,7 @@ end;
 procedure DrawOverviewHorizontalThumb;
 var SourceHandle, DestinationHandle: Word;
 begin
-  SourceHandle := TBitmap(POverviewPointerSlot(@MAP.Pad5FE4[$32])^).Canvas.Handle;
+  SourceHandle := TBitmap(MAP.ScrollBitmapSlots.ThumbBitmap).Canvas.Handle;
   DestinationHandle := TImage(Window.MenuImage).Canvas.Handle;
   WinProcs.BitBlt(DestinationHandle, Word(GetOverviewHorizontalThumbX(Window)), 0, $14, $10, SourceHandle, 0, 0, $008800C6);
   WinProcs.BitBlt(DestinationHandle, Word(GetOverviewHorizontalThumbX(Window)), 0, $14, $10, SourceHandle, $14, 0, $00660046);
@@ -1828,7 +1828,7 @@ end;
 procedure ResetOverviewToLargeLayout;
 begin
   Window.LayoutIndex := 0;
-  if Window.F24 > 0 then
+  if Window.WindowHeight > 0 then
   begin
     TUebersichtsmap2(@Window).Height := 0;
     TUebersichtsmap2(@Window).Width := Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 0].Right) + 1;
@@ -1926,7 +1926,7 @@ end;
 
 { ADDRESS: MAIN 0x00174538 }
 procedure InitializeOverviewWindow(var Window: TOverviewWindowView);
-type PPath23 = ^string;
+type PUnusedOverviewPath = ^string;
 begin
   Window.MapTileAtlas := TBitmap.Create;
   Window.ViewportOutlineBitmap := TBitmap.Create;
@@ -1964,10 +1964,10 @@ begin
   LoadOverviewCaptionsAndBounds(Window);
   Window.MapImageWidth := 0;
   Window.MapImageHeight := 0;
-  Window.F1A0 := 0;
-  Window.F1A2 := 0;
+  Window.UnresolvedFirstSavedWord := 0;
+  Window.UnresolvedSecondSavedWord := 0;
   Window.LayoutIndex := 0;
-  Window.F1A4 := 0;
+  Window.UnresolvedSavedByte := 0;
   Window.DraggingVerticalThumb := 0;
   Window.ScrollUpPressed := 0;
   Window.ScrollDownPressed := 0;
@@ -2064,10 +2064,10 @@ begin
   BlockWrite(Stream, Window.MapImageWidth, 2);
   BlockWrite(Stream, Window.MapImageHeight, 2);
   BlockWrite(Stream, Window.ReliefEnabled, 1);
-  BlockWrite(Stream, Window.F1A0, 2);
-  BlockWrite(Stream, Window.F1A2, 2);
+  BlockWrite(Stream, Window.UnresolvedFirstSavedWord, 2);
+  BlockWrite(Stream, Window.UnresolvedSecondSavedWord, 2);
   BlockWrite(Stream, Window.LayoutIndex, 1);
-  BlockWrite(Stream, Window.F1A4, 1);
+  BlockWrite(Stream, Window.UnresolvedSavedByte, 1);
   BlockWrite(Stream, Window.DraggingVerticalThumb, 1);
   BlockWrite(Stream, Window.ScrollUpPressed, 1);
   BlockWrite(Stream, Window.ScrollDownPressed, 1);
@@ -2098,10 +2098,10 @@ begin
   BlockRead(Stream, Window.MapImageWidth, 2);
   BlockRead(Stream, Window.MapImageHeight, 2);
   BlockRead(Stream, Window.ReliefEnabled, 1);
-  BlockRead(Stream, Window.F1A0, 2);
-  BlockRead(Stream, Window.F1A2, 2);
+  BlockRead(Stream, Window.UnresolvedFirstSavedWord, 2);
+  BlockRead(Stream, Window.UnresolvedSecondSavedWord, 2);
   BlockRead(Stream, Window.LayoutIndex, 1);
-  BlockRead(Stream, Window.F1A4, 1);
+  BlockRead(Stream, Window.UnresolvedSavedByte, 1);
   BlockRead(Stream, Window.DraggingVerticalThumb, 1);
   BlockRead(Stream, Window.ScrollUpPressed, 1);
   BlockRead(Stream, Window.ScrollDownPressed, 1);

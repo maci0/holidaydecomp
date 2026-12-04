@@ -52,15 +52,15 @@ const
     $03, $00, $01, $02, $05, $04);
 
 var
-  SouthVmt7: SEG24.TControlVMT6 absolute SouthVmt7Anchor;
+  SouthVmt7: UIBASE.TControlVMT6 absolute SouthVmt7Anchor;
   BytesSouthVmt7: array[0..31] of Byte absolute SouthVmt7Anchor;
-  EastVmt7: SEG24.TControlVMT6 absolute EastVmt7Anchor;
+  EastVmt7: UIBASE.TControlVMT6 absolute EastVmt7Anchor;
   BytesEastVmt7: array[0..31] of Byte absolute EastVmt7Anchor;
-  NorthVmt7: SEG24.TControlVMT6 absolute NorthVmt7Anchor;
+  NorthVmt7: UIBASE.TControlVMT6 absolute NorthVmt7Anchor;
   BytesNorthVmt7: array[0..31] of Byte absolute NorthVmt7Anchor;
-  WestVmt7: SEG24.TControlVMT6 absolute WestVmt7Anchor;
+  WestVmt7: UIBASE.TControlVMT6 absolute WestVmt7Anchor;
   BytesWestVmt7: array[0..31] of Byte absolute WestVmt7Anchor;
-  MouseVmt7: SEG24.TControlVMT7 absolute MouseVmt7Anchor;
+  MouseVmt7: UIBASE.TControlVMT7 absolute MouseVmt7Anchor;
   BytesMouseVmt7: array[0..35] of Byte absolute MouseVmt7Anchor;
   NewsCategoryWords15And16: array[0..1] of Word absolute NewsCategoryWords15And16Bytes;
   NewsCategoryByMessageKind: array[0..89] of Word absolute NewsCategoryTableStartBytes;

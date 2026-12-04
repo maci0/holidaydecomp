@@ -66,7 +66,7 @@ Binary overlap includes library code, data and resources; it is **not a percenta
 | [OPTIONEN.PAS](src/main/OPTIONEN.PAS) | 49 | 2 |
 | [SCHLUSS.PAS](src/main/SCHLUSS.PAS) | 60 | 0 |
 | [GELDMENU.PAS](src/main/GELDMENU.PAS) | 48 | 1 |
-| [SEG15.PAS](src/main/SEG15.PAS) | 42 | 0 |
+| [WORLDOBJ.PAS](src/main/WORLDOBJ.PAS) | 42 | 0 |
 | [UBERMENU.PAS](src/main/UBERMENU.PAS) | 32 | 1 |
 | [ANIM.PAS](src/main/ANIM.PAS) | 47 | 0 |
 | [EREIGN.PAS](src/main/EREIGN.PAS) | 10 | 0 |
@@ -75,7 +75,7 @@ Binary overlap includes library code, data and resources; it is **not a percenta
 | [BAUEN.PAS](src/main/BAUEN.PAS) | 41 | 0 |
 | [MAP.PAS](src/main/MAP.PAS) | 64 | 0 |
 | [UEMAP2.PAS](src/main/UEMAP2.PAS) | 102 | 0 |
-| [SEG24.PAS](src/main/SEG24.PAS) | 42 | 7 |
+| [UIBASE.PAS](src/main/UIBASE.PAS) | 42 | 7 |
 | [HOLIDAY.DPR](src/main/HOLIDAY.DPR) | 1 | 0 |
 | [STATEIO.PAS](src/main/STATEIO.PAS) | 5 | 1 |
 

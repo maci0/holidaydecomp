@@ -80,9 +80,10 @@ retains the observed string storage and resource order.
 The configured english target uses the ENGLISH metadata namespace and the
 pinned Delphi compiler. Its CLI-generated native inventory lives in
 src/english/function_structure.json. The shared source root includes src/main;
-49 control procedures bind to the existing SEG24.PAS definitions after checking
-their native spans and relocation mapping. These are source candidates with
-no production English build or match verdict. The inventory also contains SDK candidates;
+49 control procedures bind to the existing UIBASE.PAS definitions after checking
+their native spans and relocation mapping. Whole-file equality is verified above;
+historical fixture results have not been promoted into per-function verdicts.
+The inventory also contains SDK candidates;
 their enumeration is not SDK implementation recovery or reversing progress.
 
 Eight additional GFX arithmetic and coordinate helpers have complete reviewed
@@ -341,9 +342,9 @@ The [MIDI compiler test](../tools/test_english_midi.py) checks all eight complet
 bodies, totaling 788 bytes, their order and 25 explicitly resolved calls. It also
 checks the complete linked MPLAYER and SYSTEM providers and their relocation
 records against the English reference. Source-partition trials preserve existing
-data placements and resource inputs. Native MIDI placement remains unfinished:
-matching bodies in a new unit do not establish the final segment or entry offsets.
-English executable equality remains unfinished; the normal German file is exact.
+data placements and resource inputs. These bounded tests are separate from the
+complete raw-link and packaged-file comparisons. Both complete language builds
+now match their references, as recorded above.
 
 ## English ending selection
 

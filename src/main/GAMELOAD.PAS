@@ -12,12 +12,12 @@ implementation
 uses EXTCTRLS, GRAPHICS, CONTROLS, FORMS, CLASSES, SYSUTILS, WINPROCS, WINTYPES, STATEIO, SESSION,
   DUMMY, HELP, ABRECHNE, BACKGROU, DATEN, MIDIPLAY, COMMONTX, BAUMENU, SCHIRM, ENDE, TIMEEVNT,
   AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL, LADEN,
-  WAVEFX, OPTIONEN, HIGHSCOR, GELDMENU, SEG15, ANIM, SOUND, BAUEN, MAP, UEMAP2, SEG24;
+  WAVEFX, OPTIONEN, HIGHSCOR, GELDMENU, WORLDOBJ, ANIM, SOUND, BAUEN, MAP, UEMAP2, UIBASE;
 {$ELSE}
-uses GFX, MAP, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN, SEG24, WinProcs,
+uses GFX, MAP, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN, UIBASE, WinProcs,
   WinTypes, STATEIO, SESSION, BACKGROU, MIDIPLAY, DUMMY, ABRECHNE, BAUMENU, SCHIRM, ENDE, TIMEEVNT,
   AUKTION, SABOTAGE, INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL, LADEN, OPTIONEN, HIGHSCOR,
-  GELDMENU, SEG15, WASNUN, PAUSE, HELP, ANIM, SOUND, BAUEN, UEMAP2;
+  GELDMENU, WORLDOBJ, WASNUN, PAUSE, HELP, ANIM, SOUND, BAUEN, UEMAP2;
 {$ENDIF}
 
 {$F-}
@@ -78,13 +78,13 @@ end;
 {$F-}
 procedure AllocateGameDataTables;
 begin
-  GetMem(PPtr6(@MAP.Pad54F6)^, $3F18);
+  GetMem(PPointerSlot(@MAP.Pad54F6)^, $3F18);
   GetMem(MAP.Sel10Board, $7F0);
-  GetMem(PPtr6(@MAP.Pad54DC[6])^, $69C);
+  GetMem(PPointerSlot(@MAP.Pad54DC[6])^, $69C);
   GetMem(MAP.GroundNumberTablePtr, $17C);
-  GetMem(PPtr6(@MAP.Pad54DC[2])^, $63C);
-  GetMem(PPtr6(@MAP.Pad54EA)^, $21C);
-  GetMem(PPtr6(@MAP.Pad54EA[4])^, $1E0);
+  GetMem(PPointerSlot(@MAP.Pad54DC[2])^, $63C);
+  GetMem(PPointerSlot(@MAP.Pad54EA)^, $21C);
+  GetMem(PPointerSlot(@MAP.Pad54EA[4])^, $1E0);
   GetMem(MAP.BuildingPricesPtr, $7F0);
   GetMem(MAP.BuildingAttributesPtr, $9EC);
   GetMem(MAP.StatusMessagesPtr, $1F00);
@@ -123,13 +123,13 @@ end;
 {$F-}
 procedure ReleaseGameDataTables;
 begin
-  FreeMem(PPtr6(@MAP.Pad54F6)^, $3F18);
-  FreeMem(PPtr6(@MAP.Sel10Board)^, $7F0);
-  FreeMem(PPtr6(@MAP.Pad54DC[6])^, $69C);
-  FreeMem(PPtr6(@MAP.GroundNumberTablePtr)^, $17C);
-  FreeMem(PPtr6(@MAP.Pad54DC[2])^, $63C);
-  FreeMem(PPtr6(@MAP.Pad54EA)^, $21C);
-  FreeMem(PPtr6(@MAP.Pad54EA[4])^, $1E0);
+  FreeMem(PPointerSlot(@MAP.Pad54F6)^, $3F18);
+  FreeMem(PPointerSlot(@MAP.Sel10Board)^, $7F0);
+  FreeMem(PPointerSlot(@MAP.Pad54DC[6])^, $69C);
+  FreeMem(PPointerSlot(@MAP.GroundNumberTablePtr)^, $17C);
+  FreeMem(PPointerSlot(@MAP.Pad54DC[2])^, $63C);
+  FreeMem(PPointerSlot(@MAP.Pad54EA)^, $21C);
+  FreeMem(PPointerSlot(@MAP.Pad54EA[4])^, $1E0);
   FreeMem(MAP.BuildingShortNamesPtr, $7F00);
   FreeMem(MAP.BuildingLongNamesPtr, $7F00);
   FreeMem(MAP.BuildingCategoryNamesPtr, $800);
@@ -141,73 +141,73 @@ end;
 
 {$F-}
 procedure LoadGameBitmaps;
-type PString6 = ^String;
+type PShortString = ^String;
 begin
-  PPtr6(@MAP.Pad5FE4[$1E])^ := Pointer(Graphics.TBitmap.Create);
-  PPtr6(@MAP.Pad6032[$C])^ := Pointer(Graphics.TBitmap.Create);
-  PPtr6(@MAP.Pad5FE4[$2A])^ := Pointer(Graphics.TBitmap.Create);
-  PPtr6(@MAP.Pad5FE4[$2E])^ := Pointer(Graphics.TBitmap.Create);
-  PPtr6(@MAP.Pad5FE4[$26])^ := Pointer(Graphics.TBitmap.Create);
-  PPtr6(@MAP.Pad5FE4[$22])^ := Pointer(Graphics.TBitmap.Create);
-  PPtr6(@MAP.Pad5FE4[$36])^ := Pointer(Graphics.TBitmap.Create);
-  PPtr6(@MAP.Pad5FE4[$3A])^ := Pointer(Graphics.TBitmap.Create);
-  PPtr6(@MAP.Pad5FE4[$32])^ := Pointer(Graphics.TBitmap.Create);
-  PPtr6(@MAP.Pad5FE4[$3E])^ := Pointer(Graphics.TBitmap.Create);
-  PPtr6(@MAP.Pad5FE4[$42])^ := Pointer(Graphics.TBitmap.Create);
+  PPointerSlot(@MAP.Pad5FE4[$1E])^ := Pointer(Graphics.TBitmap.Create);
+  PPointerSlot(@MAP.Pad6032[$C])^ := Pointer(Graphics.TBitmap.Create);
+  PPointerSlot(@MAP.Pad5FE4[$2A])^ := Pointer(Graphics.TBitmap.Create);
+  PPointerSlot(@MAP.Pad5FE4[$2E])^ := Pointer(Graphics.TBitmap.Create);
+  PPointerSlot(@MAP.Pad5FE4[$26])^ := Pointer(Graphics.TBitmap.Create);
+  PPointerSlot(@MAP.Pad5FE4[$22])^ := Pointer(Graphics.TBitmap.Create);
+  MAP.ScrollBitmapSlots.VerticalTrackBitmap := Pointer(Graphics.TBitmap.Create);
+  MAP.ScrollBitmapSlots.HorizontalTrackBitmap := Pointer(Graphics.TBitmap.Create);
+  MAP.ScrollBitmapSlots.ThumbBitmap := Pointer(Graphics.TBitmap.Create);
+  MAP.ScrollBitmapSlots.UpPressedBitmap := Pointer(Graphics.TBitmap.Create);
+  MAP.ScrollBitmapSlots.DownPressedBitmap := Pointer(Graphics.TBitmap.Create);
   MAP.LeftScrollPressedBitmap := Pointer(Graphics.TBitmap.Create);
   MAP.RightScrollPressedBitmap := Pointer(Graphics.TBitmap.Create);
-  PPtr6(@MAP.Pad6032[$4])^ := Pointer(Graphics.TBitmap.Create);
-  PPtr6(@MAP.Pad6032[$8])^ := Pointer(Graphics.TBitmap.Create);
-  PPtr6(@MAP.Pad5FE4[$2])^ := Pointer(Graphics.TBitmap.Create);
-  PPtr6(@MAP.Pad5FE4[$6])^ := Pointer(Graphics.TBitmap.Create);
-  PPtr6(@MAP.Pad5FE4[$A])^ := Pointer(Graphics.TBitmap.Create);
-  PPtr6(@MAP.Pad5FE4[$E])^ := Pointer(Graphics.TBitmap.Create);
-  PPtr6(@MAP.Pad5FE4[$12])^ := Pointer(Graphics.TBitmap.Create);
-  PPtr6(@MAP.Pad5FE4[$16])^ := Pointer(Graphics.TBitmap.Create);
-  PPtr6(@MAP.Pad5FE4[$1A])^ := Pointer(Graphics.TBitmap.Create);
-  WASNUN.UpdateProgressPercent(9, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$1E])^).LoadFromFile(MAP.BitmapDirectory + 'second.bmp');
-  WASNUN.UpdateProgressPercent(11, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  Graphics.TBitmap(PPtr6(@MAP.Pad6032[$C])^).LoadFromFile(MAP.BitmapDirectory + 'auto.bmp');
-  WASNUN.UpdateProgressPercent(13, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$2A])^).LoadFromFile(MAP.BitmapDirectory + 'statusle.bmp');
-  WASNUN.UpdateProgressPercent(15, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$2E])^).LoadFromFile(MAP.BitmapDirectory + 'infolei.bmp');
-  WASNUN.UpdateProgressPercent(16, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$26])^).LoadFromFile(MAP.BitmapDirectory + 'buttoff.bmp');
-  WASNUN.UpdateProgressPercent(18, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$22])^).LoadFromFile(MAP.BitmapDirectory + 'button.bmp');
-  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$36])^).LoadFromFile(MAP.BitmapDirectory + 'scronosu.BMP');
-  WASNUN.UpdateProgressPercent(20, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$3A])^).LoadFromFile(MAP.BitmapDirectory + 'scroweos.BMP');
-  WASNUN.UpdateProgressPercent(22, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$32])^).LoadFromFile(MAP.BitmapDirectory + 'scroll1.BMP');
-  WASNUN.UpdateProgressPercent(24, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$3E])^).LoadFromFile(MAP.BitmapDirectory + 'scrbutno.BMP');
-  WASNUN.UpdateProgressPercent(25, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$42])^).LoadFromFile(MAP.BitmapDirectory + 'scrbutsu.BMP');
-  WASNUN.UpdateProgressPercent(26, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  PPointerSlot(@MAP.Pad6032[$4])^ := Pointer(Graphics.TBitmap.Create);
+  PPointerSlot(@MAP.Pad6032[$8])^ := Pointer(Graphics.TBitmap.Create);
+  PPointerSlot(@MAP.Pad5FE4[$2])^ := Pointer(Graphics.TBitmap.Create);
+  PPointerSlot(@MAP.Pad5FE4[$6])^ := Pointer(Graphics.TBitmap.Create);
+  PPointerSlot(@MAP.Pad5FE4[$A])^ := Pointer(Graphics.TBitmap.Create);
+  PPointerSlot(@MAP.Pad5FE4[$E])^ := Pointer(Graphics.TBitmap.Create);
+  PPointerSlot(@MAP.Pad5FE4[$12])^ := Pointer(Graphics.TBitmap.Create);
+  PPointerSlot(@MAP.Pad5FE4[$16])^ := Pointer(Graphics.TBitmap.Create);
+  PPointerSlot(@MAP.Pad5FE4[$1A])^ := Pointer(Graphics.TBitmap.Create);
+  WASNUN.UpdateProgressPercent(9, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  Graphics.TBitmap(PPointerSlot(@MAP.Pad5FE4[$1E])^).LoadFromFile(MAP.BitmapDirectory + 'second.bmp');
+  WASNUN.UpdateProgressPercent(11, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  Graphics.TBitmap(PPointerSlot(@MAP.Pad6032[$C])^).LoadFromFile(MAP.BitmapDirectory + 'auto.bmp');
+  WASNUN.UpdateProgressPercent(13, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  Graphics.TBitmap(PPointerSlot(@MAP.Pad5FE4[$2A])^).LoadFromFile(MAP.BitmapDirectory + 'statusle.bmp');
+  WASNUN.UpdateProgressPercent(15, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  Graphics.TBitmap(PPointerSlot(@MAP.Pad5FE4[$2E])^).LoadFromFile(MAP.BitmapDirectory + 'infolei.bmp');
+  WASNUN.UpdateProgressPercent(16, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  Graphics.TBitmap(PPointerSlot(@MAP.Pad5FE4[$26])^).LoadFromFile(MAP.BitmapDirectory + 'buttoff.bmp');
+  WASNUN.UpdateProgressPercent(18, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  Graphics.TBitmap(PPointerSlot(@MAP.Pad5FE4[$22])^).LoadFromFile(MAP.BitmapDirectory + 'button.bmp');
+  Graphics.TBitmap(MAP.ScrollBitmapSlots.VerticalTrackBitmap).LoadFromFile(MAP.BitmapDirectory + 'scronosu.BMP');
+  WASNUN.UpdateProgressPercent(20, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  Graphics.TBitmap(MAP.ScrollBitmapSlots.HorizontalTrackBitmap).LoadFromFile(MAP.BitmapDirectory + 'scroweos.BMP');
+  WASNUN.UpdateProgressPercent(22, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  Graphics.TBitmap(MAP.ScrollBitmapSlots.ThumbBitmap).LoadFromFile(MAP.BitmapDirectory + 'scroll1.BMP');
+  WASNUN.UpdateProgressPercent(24, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  Graphics.TBitmap(MAP.ScrollBitmapSlots.UpPressedBitmap).LoadFromFile(MAP.BitmapDirectory + 'scrbutno.BMP');
+  WASNUN.UpdateProgressPercent(25, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  Graphics.TBitmap(MAP.ScrollBitmapSlots.DownPressedBitmap).LoadFromFile(MAP.BitmapDirectory + 'scrbutsu.BMP');
+  WASNUN.UpdateProgressPercent(26, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   Graphics.TBitmap(MAP.LeftScrollPressedBitmap).LoadFromFile(MAP.BitmapDirectory + 'scrbutwe.BMP');
-  WASNUN.UpdateProgressPercent(27, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  WASNUN.UpdateProgressPercent(27, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   Graphics.TBitmap(MAP.RightScrollPressedBitmap).LoadFromFile(MAP.BitmapDirectory + 'scrbutos.BMP');
-  WASNUN.UpdateProgressPercent(28, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  Graphics.TBitmap(PPtr6(@MAP.Pad6032[$4])^).LoadFromFile(MAP.BitmapDirectory + 'groundan.BMP');
-  WASNUN.UpdateProgressPercent(30, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  Graphics.TBitmap(PPtr6(@MAP.Pad6032[$8])^).LoadFromFile(MAP.BitmapDirectory + 'granim2.BMP');
-  WASNUN.UpdateProgressPercent(33, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$2])^).LoadFromFile(MAP.BitmapDirectory + 'gfxPalm2.BMP');
-  WASNUN.UpdateProgressPercent(35, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$6])^).LoadFromFile(MAP.BitmapDirectory + 'gfxflug.BMP');
-  WASNUN.UpdateProgressPercent(37, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$A])^).LoadFromFile(MAP.BitmapDirectory + 'gfxgroun.BMP');
-  WASNUN.UpdateProgressPercent(40, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$E])^).LoadFromFile(MAP.BitmapDirectory + 'gfxhaus1.BMP');
-  WASNUN.UpdateProgressPercent(42, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$12])^).LoadFromFile(MAP.BitmapDirectory + 'gfxhaus6.BMP');
-  WASNUN.UpdateProgressPercent(45, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$16])^).LoadFromFile(MAP.BitmapDirectory + 'gfxhaus5.BMP');
-  WASNUN.UpdateProgressPercent(47, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$1A])^).LoadFromFile(MAP.BitmapDirectory + 'gfxhaus9.BMP');
+  WASNUN.UpdateProgressPercent(28, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  Graphics.TBitmap(PPointerSlot(@MAP.Pad6032[$4])^).LoadFromFile(MAP.BitmapDirectory + 'groundan.BMP');
+  WASNUN.UpdateProgressPercent(30, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  Graphics.TBitmap(PPointerSlot(@MAP.Pad6032[$8])^).LoadFromFile(MAP.BitmapDirectory + 'granim2.BMP');
+  WASNUN.UpdateProgressPercent(33, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  Graphics.TBitmap(PPointerSlot(@MAP.Pad5FE4[$2])^).LoadFromFile(MAP.BitmapDirectory + 'gfxPalm2.BMP');
+  WASNUN.UpdateProgressPercent(35, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  Graphics.TBitmap(PPointerSlot(@MAP.Pad5FE4[$6])^).LoadFromFile(MAP.BitmapDirectory + 'gfxflug.BMP');
+  WASNUN.UpdateProgressPercent(37, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  Graphics.TBitmap(PPointerSlot(@MAP.Pad5FE4[$A])^).LoadFromFile(MAP.BitmapDirectory + 'gfxgroun.BMP');
+  WASNUN.UpdateProgressPercent(40, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  Graphics.TBitmap(PPointerSlot(@MAP.Pad5FE4[$E])^).LoadFromFile(MAP.BitmapDirectory + 'gfxhaus1.BMP');
+  WASNUN.UpdateProgressPercent(42, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  Graphics.TBitmap(PPointerSlot(@MAP.Pad5FE4[$12])^).LoadFromFile(MAP.BitmapDirectory + 'gfxhaus6.BMP');
+  WASNUN.UpdateProgressPercent(45, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  Graphics.TBitmap(PPointerSlot(@MAP.Pad5FE4[$16])^).LoadFromFile(MAP.BitmapDirectory + 'gfxhaus5.BMP');
+  WASNUN.UpdateProgressPercent(47, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  Graphics.TBitmap(PPointerSlot(@MAP.Pad5FE4[$1A])^).LoadFromFile(MAP.BitmapDirectory + 'gfxhaus9.BMP');
 end;
 {$F+}
 
@@ -224,31 +224,31 @@ DATEN.ResetModeButtonStates
 {$ENDIF}
 ;
   MAP.GameCalendar := New(PNativeCalendarState, Initialize);
-  WASNUN.UpdateProgressPercent(55, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  WASNUN.UpdateProgressPercent(55, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   ABRECHNE.InitializeAccountingTables;
-  WASNUN.UpdateProgressPercent(57, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  WASNUN.UpdateProgressPercent(57, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   ANIM.InitializeAnimationSubsystem;
-  WASNUN.UpdateProgressPercent(60, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  WASNUN.UpdateProgressPercent(60, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   BAUEN.InitializeBuildState;
-  WASNUN.UpdateProgressPercent(62, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  WASNUN.UpdateProgressPercent(62, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   SABOTAGE.LoadSabotageData;
-  WASNUN.UpdateProgressPercent(65, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  WASNUN.UpdateProgressPercent(65, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   DATMENU.ResetFileMenuState;
-  WASNUN.UpdateProgressPercent(67, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  SEG15.InitializeFinanceAndRegionState;
-  WASNUN.UpdateProgressPercent(70, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  WASNUN.UpdateProgressPercent(67, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  WORLDOBJ.InitializeFinanceAndRegionState;
+  WASNUN.UpdateProgressPercent(70, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   MONITOR.LoadNewsMonitorResources;
-  WASNUN.UpdateProgressPercent(72, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  WASNUN.UpdateProgressPercent(72, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   AUKTION.LoadAuctionTextResources;
-  WASNUN.UpdateProgressPercent(75, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  WASNUN.UpdateProgressPercent(75, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   BAUMENU.InitializeBuildMenu(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
-  WASNUN.UpdateProgressPercent(77, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  UEMAP2.InitializeOverviewWindow(UEMAP2.POverviewWindowView(@PByte6(MAP.OverviewMapFormPtr)^)^);
-  WASNUN.UpdateProgressPercent(80, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  INFOBOXU.InitializeInfoBox(PByte6(MAP.InfoBoxFormPtr)^);
-  WASNUN.UpdateProgressPercent(82, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  GELDMENU.InitializeFinanceWindow(PByte6(PPtr6(@MAP.FinanceMenuFormPtr)^)^);
-  WASNUN.UpdateProgressPercent(85, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  WASNUN.UpdateProgressPercent(77, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  UEMAP2.InitializeOverviewWindow(UEMAP2.POverviewWindowView(@PByteValue(MAP.OverviewMapFormPtr)^)^);
+  WASNUN.UpdateProgressPercent(80, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  INFOBOXU.InitializeInfoBox(PByteValue(MAP.InfoBoxFormPtr)^);
+  WASNUN.UpdateProgressPercent(82, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  GELDMENU.InitializeFinanceWindow(PByteValue(PPointerSlot(@MAP.FinanceMenuFormPtr)^)^);
+  WASNUN.UpdateProgressPercent(85, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
 
 {$IFDEF ENGLISH}
 TIMEEVNT.AllocateAndLoadTimedEvents
@@ -256,11 +256,11 @@ TIMEEVNT.AllocateAndLoadTimedEvents
 DATEN.AllocateAndLoadTimedEvents
 {$ENDIF}
 ;
-  WASNUN.UpdateProgressPercent(90, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  WASNUN.UpdateProgressPercent(90, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   DARSTELL.AllocateAndLoadRenderTables;
-  WASNUN.UpdateProgressPercent(92, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  WASNUN.UpdateProgressPercent(92, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   SOUND.AllocateSabotageAndBuildingEventBuffers;
-  WASNUN.UpdateProgressPercent(94, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  WASNUN.UpdateProgressPercent(94, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
 
 {$IFDEF ENGLISH}
 MIDIPLAY.ResetMidiPlaylist
@@ -268,11 +268,11 @@ MIDIPLAY.ResetMidiPlaylist
 BAUMENU.ResetMidiPlaylist
 {$ENDIF}
 ;
-  WASNUN.UpdateProgressPercent(96, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  HELP.InitializeContextHintWindow(@DATMENU.TBitmapForm8(PPtr6(@MAP.TileAnchorB[$FC])^^));
-  WASNUN.UpdateProgressPercent(98, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  HIGHSCOR.InitializeHighScoreResources(@Byte(PPtr6(@MAP.HighscoreFormPtr)^^));
-  WASNUN.UpdateProgressPercent(99, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  WASNUN.UpdateProgressPercent(96, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  HELP.InitializeContextHintWindow(@DATMENU.TBitmapForm8(MAP.ContextHintFormSlot.FormPointer^));
+  WASNUN.UpdateProgressPercent(98, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  HIGHSCOR.InitializeHighScoreResources(@Byte(PPointerSlot(@MAP.HighscoreFormPtr)^^));
+  WASNUN.UpdateProgressPercent(99, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   KOMPASS.TKompassform(MAP.CompassFormPtr).InitializeCompass;
   Screen.Cursor := crDefault;
 end;
@@ -350,29 +350,29 @@ end;
 
 procedure LoadGameResources;
 begin
-  WASNUN.UpdateProgressPercent(1, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  WASNUN.UpdateProgressPercent(1, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   LoadGameDataTables;
-  WASNUN.UpdateProgressPercent(7, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  WASNUN.UpdateProgressPercent(7, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   LoadGameBitmaps;
-  WASNUN.UpdateProgressPercent($32, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  WASNUN.UpdateProgressPercent($32, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   InitializeGameSubsystems;
-  WASNUN.UpdateProgressPercent($64, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  WASNUN.UpdateProgressPercent($64, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
 end;
 
 procedure ReleaseGameSession;
 begin
   DATEN.ActorFrameEnabled := 0;
   SCHIRM.PauseMainAnimationTimer;
-  TForm(PPtr6(@MAP.Pad6600[0])^).Hide;
+  TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Hide;
   SABOTAGE.FreeSabotageData;
   BAUMENU.ReleaseBuildMenuTables(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
-  SEG15.ReleaseRegionAndActorState;
+  WORLDOBJ.ReleaseRegionAndActorState;
   ANIM.ReleaseAnimationSubsystem;
   BAUEN.ReleaseBuildState;
   MONITOR.FreeNewsMonitorResources;
   AUKTION.FreeAuctionTextResources;
   UEMAP2.ReleaseOverviewWindowAssets(UEMAP2.TOverviewWindowView(MAP.OverviewMapFormPtr^));
-  INFOBOXU.FreeInfoBoxResources(TForm(@PByte6(MAP.InfoBoxFormPtr)^));
+  INFOBOXU.FreeInfoBoxResources(TForm(@PByteValue(MAP.InfoBoxFormPtr)^));
 
 {$IFDEF ENGLISH}
 MIDIPLAY.CloseMidiPlayer
@@ -391,30 +391,30 @@ DATEN.FreeTimedEventsTable
 ;
   SOUND.FreeSabotageBuffer;
   DARSTELL.FreeRenderTables;
-  HELP.ReleaseContextHintBitmap(@DATMENU.TScoreBitmapView(PPtr6(@MAP.TileAnchorB[$FC])^^));
-  HIGHSCOR.ReleaseHighScoreResources(@PByte6(MAP.HighscoreFormPtr)^);
+  HELP.ReleaseContextHintBitmap(@DATMENU.TScoreBitmapView(MAP.ContextHintFormSlot.FormPointer^));
+  HIGHSCOR.ReleaseHighScoreResources(@PByteValue(MAP.HighscoreFormPtr)^);
   KOMPASS.ReleaseCompassWindowResources(MAP.CompassFormPtr^);
   FreeMem(MAP.GameCalendar, SizeOf(TCalendarState));
-  TObject(PPtr6(@MAP.Pad5FE4[$2])^).Free;
-  TObject(PPtr6(@MAP.Pad5FE4[$6])^).Free;
-  TObject(PPtr6(@MAP.Pad5FE4[$A])^).Free;
-  TObject(PPtr6(@MAP.Pad5FE4[$E])^).Free;
-  TObject(PPtr6(@MAP.Pad5FE4[$12])^).Free;
-  TObject(PPtr6(@MAP.Pad5FE4[$16])^).Free;
-  TObject(PPtr6(@MAP.Pad5FE4[$1A])^).Free;
-  TObject(PPtr6(@MAP.Pad5FE4[$3E])^).Free;
-  TObject(PPtr6(@MAP.Pad5FE4[$42])^).Free;
+  TObject(PPointerSlot(@MAP.Pad5FE4[$2])^).Free;
+  TObject(PPointerSlot(@MAP.Pad5FE4[$6])^).Free;
+  TObject(PPointerSlot(@MAP.Pad5FE4[$A])^).Free;
+  TObject(PPointerSlot(@MAP.Pad5FE4[$E])^).Free;
+  TObject(PPointerSlot(@MAP.Pad5FE4[$12])^).Free;
+  TObject(PPointerSlot(@MAP.Pad5FE4[$16])^).Free;
+  TObject(PPointerSlot(@MAP.Pad5FE4[$1A])^).Free;
+  TObject(MAP.ScrollBitmapSlots.UpPressedBitmap).Free;
+  TObject(MAP.ScrollBitmapSlots.DownPressedBitmap).Free;
   TObject(MAP.LeftScrollPressedBitmap).Free;
   TObject(MAP.RightScrollPressedBitmap).Free;
-  TObject(PPtr6(@MAP.Pad5FE4[$1E])^).Free;
-  TObject(PPtr6(@MAP.Pad5FE4[$2A])^).Free;
-  TObject(PPtr6(@MAP.Pad5FE4[$26])^).Free;
-  TObject(PPtr6(@MAP.Pad5FE4[$22])^).Free;
-  TObject(PPtr6(@MAP.Pad5FE4[$36])^).Free;
-  TObject(PPtr6(@MAP.Pad5FE4[$3A])^).Free;
-  TObject(PPtr6(@MAP.Pad5FE4[$32])^).Free;
-  TObject(PPtr6(@MAP.Pad6032[$C])^).Free;
-  TObject(PPtr6(@MAP.Pad6032[$4])^).Free;
+  TObject(PPointerSlot(@MAP.Pad5FE4[$1E])^).Free;
+  TObject(PPointerSlot(@MAP.Pad5FE4[$2A])^).Free;
+  TObject(PPointerSlot(@MAP.Pad5FE4[$26])^).Free;
+  TObject(PPointerSlot(@MAP.Pad5FE4[$22])^).Free;
+  TObject(MAP.ScrollBitmapSlots.VerticalTrackBitmap).Free;
+  TObject(MAP.ScrollBitmapSlots.HorizontalTrackBitmap).Free;
+  TObject(MAP.ScrollBitmapSlots.ThumbBitmap).Free;
+  TObject(PPointerSlot(@MAP.Pad6032[$C])^).Free;
+  TObject(PPointerSlot(@MAP.Pad6032[$4])^).Free;
   ReleaseGameResources;
 end;
 end.

@@ -25,6 +25,6 @@ const
     $01, $01, $01, $01, $01, $01);
 
 var
-  CreditCloseButtonVMT: SEG24.TControlVMT7 absolute CreditCloseButtonVMTAnchor;
+  CreditCloseButtonVMT: UIBASE.TControlVMT7 absolute CreditCloseButtonVMTAnchor;
   BytesCreditCloseButtonVMT: array[0..35] of Byte absolute CreditCloseButtonVMTAnchor;
   Data3E00: array[0..105] of Byte absolute Data3E00_L0000;

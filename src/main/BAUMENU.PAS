@@ -46,7 +46,7 @@ type
     ModeCaptions: Pointer;
     TitleDoubleClick: Byte;
     ControlBounds: PHitTable3;
-    F1FE: Byte;
+    ActiveToolLayoutShown: Byte;
   end;
   PBuildHit3 = ^TBuildHit3;
 
@@ -153,7 +153,7 @@ end;
 
 { ADDRESS: MAIN 0x00030208 }
 procedure TBaumenue.BaumenuebildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-type PPtr3 = ^Pointer;
+type PPointerSlot = ^Pointer;
 var Base: TPoint absolute MAP.WindowDragOffset;
 begin
   if Button = mbLeft then
@@ -212,7 +212,7 @@ SOUND.PlaySoundEffect
     end
     else if HitTestBuildMenuControl(X, Y, 8, PBuildHit3(Self)^) then
     begin
-      SelectBuildChoiceAtListY(Y - PHitTable3(PPtr3(@UnrecoveredState[$7A])^)^[UnrecoveredState[$6C], 8].Top,
+      SelectBuildChoiceAtListY(Y - PHitTable3(PPointerSlot(@UnrecoveredState[$7A])^)^[UnrecoveredState[$6C], 8].Top,
         PBuildHit3(Self)^);
       Baumenuebild.Refresh;
 
@@ -579,20 +579,20 @@ end;
 { ADDRESS: MAIN 0x000310a9 }
 procedure DrawBuildingPreviewBackground;
 type
-  TRow20_3 = packed record
+  TBuildPreviewBackgroundRule = packed record
     Pad00: array[0..13] of Byte;
-    W0E: Word;
+    PreviewBackgroundSelector: Word;
     Pad10: array[0..3] of Byte;
   end;
   { Native allocator and release both use 2540 bytes for these 127 records. }
-  TRows20_3 = array[0..126] of TRow20_3;
-  PRows20_3 = ^TRows20_3;
+  TBuildPreviewBackgroundRules = array[0..126] of TBuildPreviewBackgroundRule;
+  PBuildPreviewBackgroundRules = ^TBuildPreviewBackgroundRules;
 var
   Src, Dest: Word;
   Selected: Integer absolute MAP.SelectedConstructionKindStorage;
-  Bank: PRows20_3 absolute MAP.BuildingAttributesPtr;
+  Bank: PBuildPreviewBackgroundRules absolute MAP.BuildingAttributesPtr;
 begin
-  if Bank^[Selected].W0E = 0 then
+  if Bank^[Selected].PreviewBackgroundSelector = 0 then
     Src := Graphics.TBitmap(Obj.MenuBitmaps[1]).Canvas.Handle
   else
     Src := Graphics.TBitmap(Obj.MenuBitmaps[0]).Canvas.Handle;
@@ -1112,7 +1112,7 @@ begin
   DrawSelectedBuildingDetails(Obj);
   Obj.MenuImage.Refresh;
   TBaumenue(@Obj).BringToFront;
-  Obj.F1FE := 1;
+  Obj.ActiveToolLayoutShown := 1;
   TBaumenue(@Obj).Left := GFX.MinInt32(TBaumenue(@Obj).Left,
     Integer(MAP.DisplayWidth) - TBaumenue(@Obj).Width - 1);
   TBaumenue(@Obj).Height := Obj.ControlBounds^[Obj.LayoutIndex, 0].Bottom + 1;
@@ -1194,7 +1194,7 @@ begin
   Obj.MenuImage.Left := 0;
   Obj.MenuImage.Top := 0;
   RestoreBuildMenuControlBitmap(0, Obj);
-  Obj.F1FE := 0;
+  Obj.ActiveToolLayoutShown := 0;
   TBaumenue(@Obj).Top := (Integer(MAP.DisplayHeight) - 480) div 2 + 59;
   TBaumenue(@Obj).Left := Integer(MAP.DisplayWidth) - TBaumenue(@Obj).Width - 1;
 end;
@@ -1290,7 +1290,7 @@ begin
   BlockWrite(F, Obj.LayoutIndex, 1);
   BlockWrite(F, Obj.FirstVisibleChoice^, 24);
   BlockWrite(F, Obj.TitleDoubleClick, 1);
-  BlockWrite(F, Obj.F1FE, 1);
+  BlockWrite(F, Obj.ActiveToolLayoutShown, 1);
   {$I+}
 end;
 
@@ -1310,7 +1310,7 @@ begin
   BlockRead(F, Obj.LayoutIndex, 1);
   BlockRead(F, Obj.FirstVisibleChoice^, 24);
   BlockRead(F, Obj.TitleDoubleClick, 1);
-  BlockRead(F, Obj.F1FE, 1);
+  BlockRead(F, Obj.ActiveToolLayoutShown, 1);
   {$I+}
 end;
 
@@ -1349,15 +1349,10 @@ type
     SelectedTrackIndex: Integer;
     LastPlaybackPosition: LongInt;
   end;
-  TMidiDirectoryView = packed record
-    Prefix: array[0..$79] of Byte;
-    Directory: string[144];
-  end;
 var
   PreviousTrackIndex: Integer;
   Playlist: TMidiPlaylistNamesView absolute SCHLUSS.Data3000;
   PlaybackState: TMidiPlaybackStateView absolute MAP.EndingMusicStateView;
-  MusicPath: TMidiDirectoryView absolute MAP.Pad4E8C;
 begin
   if DATEN.MusicOptionBytes[1] <> 0 then
   begin
@@ -1377,7 +1372,7 @@ begin
       if THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Error = 0 then
         THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Eject;
       THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Close;
-      THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.FileName := MusicPath.Directory +
+      THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.FileName := MAP.MusicDirectoryView.Directory +
         Playlist.TrackFileNames[PlaybackState.SelectedTrackIndex];
       if THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Error = 0 then
         THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Open;
@@ -1432,19 +1427,14 @@ type
     SelectedTrackIndex: Integer;
     LastPlaybackPosition: LongInt;
   end;
-  TMidiDirectoryView = packed record
-    Prefix: array[0..$79] of Byte;
-    Directory: string[144];
-  end;
 var
   Playlist: TMidiPlaylistNamesView absolute SCHLUSS.Data3000;
   PlaybackPosition: TMidiPlaybackPositionView absolute MAP.EndingMusicStateView;
-  MusicPath: TMidiDirectoryView absolute MAP.Pad4E8C;
 begin
   if DATEN.MusicOptionBytes[1] = 0 then
   begin
     PlaybackPosition.LastPlaybackPosition := 12345;
-    THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.FileName := MusicPath.Directory +
+    THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.FileName := MAP.MusicDirectoryView.Directory +
       Playlist.TrackFileNames[PlaybackPosition.SelectedTrackIndex];
     THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Open;
     THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Play;

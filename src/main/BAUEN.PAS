@@ -15,8 +15,8 @@ type
     X: Integer;
     Y: Integer;
   end;
-  TByte21 = array[2..384] of Byte;
-  PByte21 = ^TByte21;
+  TActorByteTable = array[2..384] of Byte;
+  PActorByteTable = ^TActorByteTable;
   TGuard21 = array[-127..255] of Byte;
   PGuard21 = ^TGuard21;
   TBuildingEventPriceView = packed record
@@ -70,9 +70,9 @@ procedure ReleaseBuildState;
 implementation
 
 {$IFDEF ENGLISH}
-uses DATEN, TIMEEVNT, GFX, SCHLUSS, SEG15, ANIM, MAP, SEG24;
+uses DATEN, TIMEEVNT, GFX, SCHLUSS, WORLDOBJ, ANIM, MAP, UIBASE;
 {$ELSE}
-uses DATEN, GFX, SCHLUSS, SEG15, ANIM, MAP, SEG24;
+uses DATEN, GFX, SCHLUSS, WORLDOBJ, ANIM, MAP, UIBASE;
 {$ENDIF}
 
 {$IFDEF ENGLISH}
@@ -89,7 +89,7 @@ end;
 { ADDRESS: MAIN 0x00150002 }
 procedure InitializeActorBuildSeeds;
 type
-  PPointer21 = ^Pointer;
+  PPointerSlot = ^Pointer;
   TCoords21 = array[2..2] of TBuildCoordinate;
   PCoords21 = ^TCoords21;
   TStreams21 = array[2..2] of GFX.TCoordinateQueue;
@@ -101,9 +101,9 @@ var
 begin
   for Player := 2 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
   begin
-    PByte21(AIInitialRouteFlags)^[Player] := 0;
-    PByte21(AIBuildStateTablePtr)^[Player] := 0;
-    PByte21(AIBuildBeforeCoverageFlags)^[Player] := 0;
+    PActorByteTable(AIInitialRouteFlags)^[Player] := 0;
+    PActorByteTable(AIBuildStateTablePtr)^[Player] := 0;
+    PActorByteTable(AIBuildBeforeCoverageFlags)^[Player] := 0;
     for X := 1 to 250 do
       for Y := 1 to 250 do
         if TileOwnerIdMap^[X, Y] = Player then
@@ -133,8 +133,8 @@ end;
 { ADDRESS: MAIN 0x00150221 }
 function ComputeActorAuctionBidLimit(Player: Byte; Budget: LongInt): LongInt;
 type
-  PLong21 = ^LongInt;
-  PWord21 = ^Word;
+  PLongIntValue = ^LongInt;
+  PWordValue = ^Word;
   TAuctionBidTileView = packed record
     Pad: array[0..$203] of Byte;
     TileX, TileY: Word;
@@ -149,7 +149,7 @@ function ComputeRandomizedBidBudget: LongInt;
 var
   Available: LongInt;
 begin
-  Available := GetActorBalance(Player) - SEG15.GetActorLoanBalance(Player) +
+  Available := GetActorBalance(Player) - WORLDOBJ.GetActorLoanBalance(Player) +
     MAP.FinanceTerms.LoanLimit;
   if Budget > Available then
     ComputeRandomizedBidBudget := 0
@@ -163,9 +163,9 @@ begin
   begin
     if PGuard21(ActorStatusPtr)^[Player] <> 0 then
       Value := 0
-    else if PWord21(@MAP.Pad653E[$30])^ = $15 then
+    else if PWordValue(@MAP.Pad653E[$30])^ = $15 then
     begin
-      if IsValidPackedMapPoint(MAP.PLong22(@AuctionTile^.TileX)^) then
+      if IsValidPackedMapPoint(MAP.PLongIntValue(@AuctionTile^.TileX)^) then
       begin
         if TileOwnerIdMap^[AuctionTile^.TileX, AuctionTile^.TileY] = Player then
           Value := 0
@@ -175,9 +175,9 @@ begin
       else
         Value := ComputeRandomizedBidBudget;
     end
-    else if PWord21(@MAP.Pad653E[$30])^ <> $16 then
+    else if PWordValue(@MAP.Pad653E[$30])^ <> $16 then
     begin
-      if PByte21(AIInitialRouteFlags)^[Player] <> 0 then
+      if PActorByteTable(AIInitialRouteFlags)^[Player] <> 0 then
         Value := 0
       else
         Value := ComputeRandomizedBidBudget;
@@ -188,8 +188,8 @@ begin
   else if Player = 1 then
   begin
     Value := GetActorBalance(1);
-    if (PWord21(@MAP.Pad653E[$30])^ = $15) and
-      IsValidPackedMapPoint(MAP.PLong22(@AuctionTile^.TileX)^) and
+    if (PWordValue(@MAP.Pad653E[$30])^ = $15) and
+      IsValidPackedMapPoint(MAP.PLongIntValue(@AuctionTile^.TileX)^) and
       (TileOwnerIdMap^[AuctionTile^.TileX, AuctionTile^.TileY] = Player) then
       Value := 0;
   end
@@ -313,13 +313,13 @@ function ClassifyBuildRouteTile(Y, X: Word): Byte;
 type
   TTileSets21 = packed record
     Pad: array[0..$4D] of Byte;
-    Occupied, Special: SEG24.TByteSet;
+    Occupied, Special: UIBASE.TByteSet;
   end;
 var
   Code: Byte;
   TileSets: TTileSets21 absolute DATEN.PadData1200_018A;
 begin
-  if not IsValidPackedMapPoint(MAP.PLong22(@X)^) then
+  if not IsValidPackedMapPoint(MAP.PLongIntValue(@X)^) then
     Code := 6
   else if not (StructureTileKindMap^[X, Y] in DATEN.TerrainLikeStructureKinds) then
     Code := 3
@@ -350,7 +350,7 @@ var
   Done, Found: Boolean;
   Attempts: Integer;
 begin
-  Kind := PByte21(AIChosenCategoryTablePtr)^[Actor];
+  Kind := PActorByteTable(AIChosenCategoryTablePtr)^[Actor];
   Done := False;
   case Kind of
     0:
@@ -359,7 +359,7 @@ begin
         Attempts := 1;
         while (not Found) and (Attempts <= 100) do
         begin
-          PByte21(AIChosenBuildingTablePtr)^[Actor] := PPChoices21(@MAP.AIQueues.BuildingChoiceBuckets)^^[Kind,
+          PActorByteTable(AIChosenBuildingTablePtr)^[Actor] := PPChoices21(@MAP.AIQueues.BuildingChoiceBuckets)^^[Kind,
             Random(PPChoices21(@MAP.AIQueues.BuildingChoiceBuckets)^^[Kind, 0]) + 1];
           Found := True;
           Done := True;
@@ -372,7 +372,7 @@ begin
         Attempts := 1;
         while (not Found) and (Attempts <= 100) do
         begin
-          PByte21(AIChosenBuildingTablePtr)^[Actor] := PPChoices21(@MAP.AIQueues.BuildingChoiceBuckets)^^[Kind,
+          PActorByteTable(AIChosenBuildingTablePtr)^[Actor] := PPChoices21(@MAP.AIQueues.BuildingChoiceBuckets)^^[Kind,
             Random(PPChoices21(@MAP.AIQueues.BuildingChoiceBuckets)^^[Kind, 0]) + 1];
           Found := True;
           Done := True;
@@ -385,7 +385,7 @@ begin
         Attempts := 1;
         while (not Found) and (Attempts <= 100) do
         begin
-          PByte21(AIChosenBuildingTablePtr)^[Actor] := PPChoices21(@MAP.AIQueues.BuildingChoiceBuckets)^^[Kind,
+          PActorByteTable(AIChosenBuildingTablePtr)^[Actor] := PPChoices21(@MAP.AIQueues.BuildingChoiceBuckets)^^[Kind,
             Random(PPChoices21(@MAP.AIQueues.BuildingChoiceBuckets)^^[Kind, 0]) + 1];
           Found := True;
           Done := True;
@@ -394,7 +394,7 @@ begin
       end;
     1, 2, 3:
       begin
-        PByte21(AIChosenBuildingTablePtr)^[Actor] := PPChoices21(@MAP.AIQueues.BuildingChoiceBuckets)^^[Kind,
+        PActorByteTable(AIChosenBuildingTablePtr)^[Actor] := PPChoices21(@MAP.AIQueues.BuildingChoiceBuckets)^^[Kind,
           Random(PPChoices21(@MAP.AIQueues.BuildingChoiceBuckets)^^[Kind, 0]) + 1];
         Done := True;
       end;
@@ -445,7 +445,7 @@ var
     TrySelectActorBuildCategory := False;
     if PPPlayerCosts21(@MAP.AICategoryCosts.Table)^^[Actor][Choice] + Extra <= Limit then
     begin
-      PByte21(AIChosenCategoryTablePtr)^[Actor] := Byte(Choice);
+      PActorByteTable(AIChosenCategoryTablePtr)^[Actor] := Byte(Choice);
       TrySelectActorBuildCategory := True;
     end;
   end;
@@ -454,9 +454,9 @@ begin
   Region := GFX.GetRegionIdAtCell(Coord.X, Coord.Y);
   if Region = 0 then
     ChooseActorBuildCategory := False
-  else if PByte21(AIBuildBeforeCoverageFlags)^[Actor] <> 0 then
+  else if PActorByteTable(AIBuildBeforeCoverageFlags)^[Actor] <> 0 then
   begin
-    PByte21(AIChosenCategoryTablePtr)^[Actor] := 0;
+    PActorByteTable(AIChosenCategoryTablePtr)^[Actor] := 0;
     ChooseActorBuildCategory := True;
   end
   else
@@ -476,7 +476,7 @@ begin
       if TrySelectActorBuildCategory(Category7Adjustment + Random(40), CategoryDecisionLimit * 3 div 5, 7) then Exit;
       if not TrySelectActorBuildCategory(Category9Adjustment + Random(40), CategoryDecisionLimit * 3 div 5, 9) then
         if not TrySelectActorBuildCategory(Category8Adjustment + Random(40), CategoryDecisionLimit * 3 div 5, 8) then
-          PByte21(AIChosenCategoryTablePtr)^[Actor] := 10;
+          PActorByteTable(AIChosenCategoryTablePtr)^[Actor] := 10;
     end;
   end;
 end;
@@ -549,7 +549,7 @@ begin
     Y := MinInt32(250, MaxInt32(0, Random(5) + (Y - 1 - 1)));
     if LongInt(SmallInt(GetRegionIdAtCell(X, Y))) = LongInt(Region) then
     begin
-      if PByte21(AIBuildBeforeCoverageFlags)^[Actor] <> 0 then
+      if PActorByteTable(AIBuildBeforeCoverageFlags)^[Actor] <> 0 then
       begin
         Found := True;
         Coord.X := X;
@@ -672,7 +672,7 @@ end;
 
 begin
   MeetsActorBuildSiteRules := True;
-  case PByte21(AIChosenCategoryTablePtr)^[Actor] of
+  case PActorByteTable(AIChosenCategoryTablePtr)^[Actor] of
     10:
       if GetCoarseMapValue(X, Y) < 180 then
         MeetsActorBuildSiteRules := False;
@@ -693,7 +693,7 @@ begin
   begin
     if IsBuildFootprintTerrainClear then
     begin
-      if PByte21(AIBuildBeforeCoverageFlags)^[Actor] <> 0 then
+      if PActorByteTable(AIBuildBeforeCoverageFlags)^[Actor] <> 0 then
         IsValidActorBuildSite := True
       else if HasActorRoadCoverage(Actor, X, Y,
         Byte(PBuildFootprintTable(Sel10Board)^[Kind].Width),
@@ -707,7 +707,7 @@ begin
 end;
 
 begin
-  Kind := PByte21(AIChosenBuildingTablePtr)^[Actor];
+  Kind := PActorByteTable(AIChosenBuildingTablePtr)^[Actor];
   Attempts := 0;
   Found := False;
   SeedX := Coord.X;
@@ -786,7 +786,7 @@ type
   PPFootprintRouteQueueRows = ^PFootprintRouteQueueRows;
   TTileSets21 = packed record
     Pad: array[0..$4D] of Byte;
-    Occupied: SEG24.TByteSet;
+    Occupied: UIBASE.TByteSet;
   end;
 var
   MaxY, MaxX, TileY, TileX: Integer;
@@ -828,15 +828,16 @@ var
   Code: Word;
 begin
   Code := GFX.ValidateTilePlacement(PPCoords21(@MAP.AIConstruction.CandidatePoints)^^[Actor].X,
-    PPCoords21(@MAP.AIConstruction.CandidatePoints)^^[Actor].Y, PByte21(AIChosenBuildingTablePtr)^[Actor], Actor, Cost);
+    PPCoords21(@MAP.AIConstruction.CandidatePoints)^^[Actor].Y, PActorByteTable(AIChosenBuildingTablePtr)^[Actor], Actor,
+      Cost);
   if Code = 14 then
     Code := 0;
   if Code = 0 then
   begin
-    SEG15.PlaceConstruction(LongInt(PPCoords21(@MAP.AIConstruction.CandidatePoints)^^[Actor]),
-      PByte21(AIChosenBuildingTablePtr)^[Actor],Actor,PByte21(AIChosenCategoryTablePtr)^[Actor],Cost);
-    if (PByte21(AIInitialRouteFlags)^[Actor] <> 0) and (PByte21(AIChosenCategoryTablePtr)^[Actor] = 0) then
-      QueueBuildRouteStartsAroundFootprint(PByte21(AIChosenBuildingTablePtr)^[Actor],
+    WORLDOBJ.PlaceConstruction(LongInt(PPCoords21(@MAP.AIConstruction.CandidatePoints)^^[Actor]),
+      PActorByteTable(AIChosenBuildingTablePtr)^[Actor],Actor,PActorByteTable(AIChosenCategoryTablePtr)^[Actor],Cost);
+    if (PActorByteTable(AIInitialRouteFlags)^[Actor] <> 0) and (PActorByteTable(AIChosenCategoryTablePtr)^[Actor] = 0) then
+      QueueBuildRouteStartsAroundFootprint(PActorByteTable(AIChosenBuildingTablePtr)^[Actor],
         PPCoords21(@MAP.AIConstruction.CandidatePoints)^^[Actor], Actor);
   end;
   TryActorConstruction := Code;
@@ -886,7 +887,7 @@ begin
   if LevelingState.LevelingPhases[Actor] = SelectLevelHeight then
   begin
     FootprintOrigin := PPCoords21(@MAP.AIConstruction.CandidatePoints)^^[Actor];
-    Kind := PByte21(AIChosenBuildingTablePtr)^[Actor];
+    Kind := PActorByteTable(AIChosenBuildingTablePtr)^[Actor];
     LowestHeight := DATEN.LevelingMinHeightSeedBytes[0];
     HighestHeight := 0;
     for TileX := FootprintOrigin.X - 1 to PBuildFootprintTable(Sel10Board)^[Kind].Width + FootprintOrigin.X - 1 do
@@ -915,7 +916,7 @@ begin
   begin
     Cost := 0;
     FootprintOrigin := PPCoords21(@MAP.AIConstruction.CandidatePoints)^^[Actor];
-    Kind := PByte21(AIChosenBuildingTablePtr)^[Actor];
+    Kind := PActorByteTable(AIChosenBuildingTablePtr)^[Actor];
     Done := False;
     Code := 0;
     ColCount := 1;
@@ -969,27 +970,27 @@ type
   TQueues21 = array[2..8] of GFX.TCoordinateQueue;
   PQueues21 = ^TQueues21;
   PPQueues21 = ^PQueues21;
-  PPointer21 = ^Pointer;
+  PPointerSlot = ^Pointer;
 var
   Ok: Boolean;
   OldCoord, Trial, OutputCoord: TBuildCoordinate;
   Direction: Byte;
 begin
   OldCoord := PPCoords21(@MAP.AIConstruction.RouteStartPoints)^^[Actor];
-  Direction := PByte21(MAP.AIConstruction.RouteStartDirections)^[Actor];
+  Direction := PActorByteTable(MAP.AIConstruction.RouteStartDirections)^[Actor];
   Trial := OldCoord;
   if not TryOffsetBuildCoordinate(Trial, 5, Direction) then
     Ok := False
   else
   begin
-    Ok := SEG15.TryPlaceConstructionLine(OldCoord.Y,OldCoord.X,Trial.Y,Trial.X,
-      SEG15.TConstructionPoint(OutputCoord),Actor);
+    Ok := WORLDOBJ.TryPlaceConstructionLine(OldCoord.Y,OldCoord.X,Trial.Y,Trial.X,
+      WORLDOBJ.TConstructionPoint(OutputCoord),Actor);
     if Ok then
     begin
       Trial.X := OutputCoord.X;
       Trial.Y := OutputCoord.Y;
       PPCoords21(@MAP.AIConstruction.CandidatePoints)^^[Actor] := Trial;
-      if PByte21(AIInitialRouteFlags)^[Actor] <> 0 then
+      if PActorByteTable(AIInitialRouteFlags)^[Actor] <> 0 then
       begin
         GFX.AppendCoordinateQueueEntry(@PPQueues21(@MAP.AIQueues.RouteCandidateQueues)^^[Actor],
           OldCoord.Y, OldCoord.X, (Integer(Direction) + 2) mod 4);
@@ -1041,14 +1042,14 @@ type
 var
   Count, Choice: Byte;
 begin
-  if PByte21(AIInitialRouteFlags)^[Actor] <> 0 then
+  if PActorByteTable(AIInitialRouteFlags)^[Actor] <> 0 then
   begin
     Count := GFX.GetCoordinateQueueCount(GFX.PCoordinateQueuePointers(@PPQueues21(
     @MAP.AIQueues.FootprintRouteQueues)^^[Actor]));
     if Count > 0 then
     begin
       Choice := Random(Count) + 1;
-      PByte21(MAP.AIConstruction.RouteStartDirections)^[Actor] :=
+      PActorByteTable(MAP.AIConstruction.RouteStartDirections)^[Actor] :=
         GFX.GetCoordinateQueueEntry(PPQueues21(@MAP.AIQueues.FootprintRouteQueues)^^[Actor],Choice,
           PPCoords21(@MAP.AIConstruction.RouteStartPoints)^^[Actor]);
       GFX.RemoveCoordinateQueueEntry(PPQueues21(@MAP.AIQueues.FootprintRouteQueues)^^[Actor],Choice);
@@ -1064,7 +1065,7 @@ begin
     if Count > 0 then
     begin
       Choice := Random(Count) + 1;
-      PByte21(MAP.AIConstruction.RouteStartDirections)^[Actor] :=
+      PActorByteTable(MAP.AIConstruction.RouteStartDirections)^[Actor] :=
         GFX.GetCoordinateQueueEntry(PPQueues21(@MAP.AIQueues.RouteCandidateQueues)^^[Actor],Choice,
           PPCoords21(@MAP.AIConstruction.RouteStartPoints)^^[Actor]);
       GFX.RemoveCoordinateQueueEntry(PPQueues21(@MAP.AIQueues.RouteCandidateQueues)^^[Actor],Choice);
@@ -1083,7 +1084,7 @@ type
   TCoords21 = array[2..2] of TBuildCoordinate;
   PCoords21 = ^TCoords21;
   PPCoords21 = ^PCoords21;
-  PPByte21 = ^PByte21;
+  PActorByteTableSlot = ^PActorByteTable;
 var
   Found, Empty: Boolean;
   Attempts: LongInt;
@@ -1098,8 +1099,8 @@ begin
     if SelectQueuedBuildCandidate(Actor) then
     begin
       Coord := PPCoords21(@MAP.AIConstruction.RouteStartPoints)^^[Actor];
-      Direction := PPByte21(@MAP.AIConstruction.RouteStartDirections)^^[Actor];
-      if PByte21(AIInitialRouteFlags)^[Actor] <> 0 then
+      Direction := PActorByteTableSlot(@MAP.AIConstruction.RouteStartDirections)^^[Actor];
+      if PActorByteTable(AIInitialRouteFlags)^[Actor] <> 0 then
         MAP.TryLevelTerrainEdge(Coord.Y, Coord.X, Direction, Actor);
       if TryOffsetBuildCoordinate(Coord, 1, Direction) then
       begin
@@ -1256,7 +1257,7 @@ var
   ConstructionResult: Integer;
 begin
   if PGuard21(ActorStatusPtr)^[Actor] <> 0 then Exit;
-  case ShortInt(PByte21(AIBuildStateTablePtr)^[Actor]) of
+  case ShortInt(PActorByteTable(AIBuildStateTablePtr)^[Actor]) of
     11:
       AIBuildStateText := M11;
     9:
@@ -1264,10 +1265,10 @@ begin
         AIBuildStateText := M9;
         if FindActorStartingIsland(Actor) then
         begin
-          PByte21(AIBuildStateTablePtr)^[Actor] := 1;
-          PByte21(AIChosenCategoryTablePtr)^[Actor] := 0;
-          PByte21(AIBuildBeforeCoverageFlags)^[Actor] := 1;
-          PByte21(AIInitialRouteFlags)^[Actor] := 1;
+          PActorByteTable(AIBuildStateTablePtr)^[Actor] := 1;
+          PActorByteTable(AIChosenCategoryTablePtr)^[Actor] := 0;
+          PActorByteTable(AIBuildBeforeCoverageFlags)^[Actor] := 1;
+          PActorByteTable(AIInitialRouteFlags)^[Actor] := 1;
         end;
       end;
     8:
@@ -1276,10 +1277,10 @@ begin
         if FindDifferentIslandForActor(Actor) then
         begin
           PActorBuildStepCounters(AIBuildStepStateTablePtr)^[Actor].IslandSearchFailures := 0;
-          PByte21(AIBuildStateTablePtr)^[Actor] := 1;
-          PByte21(AIChosenCategoryTablePtr)^[Actor] := 0;
-          PByte21(AIBuildBeforeCoverageFlags)^[Actor] := 1;
-          PByte21(AIInitialRouteFlags)^[Actor] := 1;
+          PActorByteTable(AIBuildStateTablePtr)^[Actor] := 1;
+          PActorByteTable(AIChosenCategoryTablePtr)^[Actor] := 0;
+          PActorByteTable(AIBuildBeforeCoverageFlags)^[Actor] := 1;
+          PActorByteTable(AIInitialRouteFlags)^[Actor] := 1;
         end
         else
         begin
@@ -1287,10 +1288,10 @@ begin
           if PActorBuildStepCounters(AIBuildStepStateTablePtr)^[Actor].IslandSearchFailures >= $64 then
           begin
             PActorBuildStepCounters(AIBuildStepStateTablePtr)^[Actor].IslandSearchFailures := 0;
-            PByte21(AIBuildStateTablePtr)^[Actor] := 1;
-            PByte21(AIChosenCategoryTablePtr)^[Actor] := 0;
-            PByte21(AIBuildBeforeCoverageFlags)^[Actor] := 1;
-            PByte21(AIInitialRouteFlags)^[Actor] := 1;
+            PActorByteTable(AIBuildStateTablePtr)^[Actor] := 1;
+            PActorByteTable(AIChosenCategoryTablePtr)^[Actor] := 0;
+            PActorByteTable(AIBuildBeforeCoverageFlags)^[Actor] := 1;
+            PActorByteTable(AIInitialRouteFlags)^[Actor] := 1;
           end;
         end;
       end;
@@ -1298,20 +1299,20 @@ begin
       begin
         AIBuildStateText := M0;
         ChooseActorBuildCategory(Actor);
-        PByte21(AIBuildStateTablePtr)^[Actor] := 1;
+        PActorByteTable(AIBuildStateTablePtr)^[Actor] := 1;
       end;
     1:
       begin
         AIBuildStateText := M1;
         if SelectActorBuildingChoice(Actor) then
         begin
-          PByte21(AIBuildStateTablePtr)^[Actor] := 2;
+          PActorByteTable(AIBuildStateTablePtr)^[Actor] := 2;
           PActorBuildStepCounters(AIBuildStepStateTablePtr)^[Actor].SeedAttempts := 0;
         end
         else
         begin
-          PByte21(AIBuildStateTablePtr)^[Actor] := 0;
-          PByte21(AITaskStateTablePtr)^[Actor] := 4;
+          PActorByteTable(AIBuildStateTablePtr)^[Actor] := 0;
+          PActorByteTable(AITaskStateTablePtr)^[Actor] := 4;
         end;
       end;
     2:
@@ -1319,26 +1320,27 @@ begin
         AIBuildStateText := M2;
         Inc(PActorBuildStepCounters(AIBuildStepStateTablePtr)^[Actor].SeedAttempts);
         if PActorBuildStepCounters(AIBuildStepStateTablePtr)^[Actor].SeedAttempts >
-          MinInt32(8, PBuildSearchBudgetTable(Sel10Board)^[PByte21(AIChosenBuildingTablePtr)^[Actor]].SearchBudgetFactor) * 4
+          MinInt32(8,
+            PBuildSearchBudgetTable(Sel10Board)^[PActorByteTable(AIChosenBuildingTablePtr)^[Actor]].SearchBudgetFactor) * 4
     then
         begin
-          PByte21(AIBuildStateTablePtr)^[Actor] := $a;
-          if PByte21(AITaskStateTablePtr)^[Actor] <> 1 then
-            PByte21(AITaskStateTablePtr)^[Actor] := 2;
+          PActorByteTable(AIBuildStateTablePtr)^[Actor] := $a;
+          if PActorByteTable(AITaskStateTablePtr)^[Actor] <> 1 then
+            PActorByteTable(AITaskStateTablePtr)^[Actor] := 2;
         end
         else if PrepareActorBuildSearchSeed(Actor) then
-          PByte21(AIBuildStateTablePtr)^[Actor] := 3;
+          PActorByteTable(AIBuildStateTablePtr)^[Actor] := 3;
       end;
     3:
       begin
         AIBuildStateText := M3;
         if FindActorBuildingPlacement(Actor) then
         begin
-          PByte21(AIBuildStateTablePtr)^[Actor] := 4;
+          PActorByteTable(AIBuildStateTablePtr)^[Actor] := 4;
           PActorBuildStepCounters(AIBuildStepStateTablePtr)^[Actor].ConstructionAttempts := 0;
         end
         else
-          PByte21(AIBuildStateTablePtr)^[Actor] := 2;
+          PActorByteTable(AIBuildStateTablePtr)^[Actor] := 2;
       end;
     4:
       begin
@@ -1347,39 +1349,39 @@ begin
         ConstructionResult := TryActorConstruction(Actor);
         if ConstructionResult = 0 then
         begin
-          if PByte21(AIBuildBeforeCoverageFlags)^[Actor] <> 0 then
+          if PActorByteTable(AIBuildBeforeCoverageFlags)^[Actor] <> 0 then
           begin
-            PByte21(AITaskStateTablePtr)^[Actor] := 2;
-            PByte21(AIBuildStateTablePtr)^[Actor] := $a;
-            PByte21(AIBuildBeforeCoverageFlags)^[Actor] := 0;
+            PActorByteTable(AITaskStateTablePtr)^[Actor] := 2;
+            PActorByteTable(AIBuildStateTablePtr)^[Actor] := $a;
+            PActorByteTable(AIBuildBeforeCoverageFlags)^[Actor] := 0;
           end
           else
           begin
-            PByte21(AIBuildStateTablePtr)^[Actor] := 0;
-            PByte21(AITaskStateTablePtr)^[Actor] := 2;
+            PActorByteTable(AIBuildStateTablePtr)^[Actor] := 0;
+            PActorByteTable(AITaskStateTablePtr)^[Actor] := 2;
           end;
         end
         else if PActorBuildStepCounters(AIBuildStepStateTablePtr)^[Actor].ConstructionAttempts > 1 then
-          PByte21(AIBuildStateTablePtr)^[Actor] := 2
+          PActorByteTable(AIBuildStateTablePtr)^[Actor] := 2
         else
           case ConstructionResult of
-            $14: PByte21(AIBuildStateTablePtr)^[Actor] := 5;
-            $c: PByte21(AIBuildStateTablePtr)^[Actor] := 6;
+            $14: PActorByteTable(AIBuildStateTablePtr)^[Actor] := 5;
+            $c: PActorByteTable(AIBuildStateTablePtr)^[Actor] := 6;
           else
-            PByte21(AIBuildStateTablePtr)^[Actor] := 2;
+            PActorByteTable(AIBuildStateTablePtr)^[Actor] := 2;
           end;
       end;
     5:
       begin
         AIBuildStateText := M5;
         if StepActorFootprintLeveling(Actor) then
-          PByte21(AIBuildStateTablePtr)^[Actor] := 4;
+          PActorByteTable(AIBuildStateTablePtr)^[Actor] := 4;
       end;
     6:
       begin
         AIBuildStateText := M6;
         if StepActorFootprintLeveling(Actor) then
-          PByte21(AIBuildStateTablePtr)^[Actor] := 4;
+          PActorByteTable(AIBuildStateTablePtr)^[Actor] := 4;
       end;
     7:
       begin
@@ -1388,22 +1390,22 @@ begin
         begin
           if ExtendActorBuildRoute(Actor) then
           begin
-            if PByte21(AITaskStateTablePtr)^[Actor] <> 1 then
+            if PActorByteTable(AITaskStateTablePtr)^[Actor] <> 1 then
             begin
-              PByte21(AITaskStateTablePtr)^[Actor] := 2;
-              PByte21(AIBuildStateTablePtr)^[Actor] := 0;
+              PActorByteTable(AITaskStateTablePtr)^[Actor] := 2;
+              PActorByteTable(AIBuildStateTablePtr)^[Actor] := 0;
             end
             else
             begin
-              PByte21(AIBuildStateTablePtr)^[Actor] := 2;
+              PActorByteTable(AIBuildStateTablePtr)^[Actor] := 2;
               PActorBuildStepCounters(AIBuildStepStateTablePtr)^[Actor].SeedAttempts := 0;
             end;
             PActorBuildStepCounters(AIBuildStepStateTablePtr)^[Actor].RoadPointSearchAttempts := 0;
-            if PByte21(AIInitialRouteFlags)^[Actor] <> 0 then
-              PByte21(AIInitialRouteFlags)^[Actor] := 0;
+            if PActorByteTable(AIInitialRouteFlags)^[Actor] <> 0 then
+              PActorByteTable(AIInitialRouteFlags)^[Actor] := 0;
           end
           else
-            PByte21(AIBuildStateTablePtr)^[Actor] := $a;
+            PActorByteTable(AIBuildStateTablePtr)^[Actor] := $a;
         end;
       end;
     10:
@@ -1413,12 +1415,12 @@ begin
         if PActorBuildStepCounters(AIBuildStepStateTablePtr)^[Actor].RoadPointSearchAttempts <= $14 then
         begin
           if TryFindActorRoadBuildPoint(Actor) then
-            PByte21(AIBuildStateTablePtr)^[Actor] := 7;
+            PActorByteTable(AIBuildStateTablePtr)^[Actor] := 7;
         end
         else
         begin
           PActorBuildStepCounters(AIBuildStepStateTablePtr)^[Actor].RoadPointSearchAttempts := 0;
-          PByte21(AIBuildStateTablePtr)^[Actor] := 8;
+          PActorByteTable(AIBuildStateTablePtr)^[Actor] := 8;
         end;
       end;
   end;
@@ -1443,7 +1445,7 @@ begin
   while (GetActorBalance(ActorIndex) < 0) and (LoanRequestFlags[ActorIndex] = 0) do
     TryTakeActorLoan(Charge.Value, ActorIndex);
   while (GetActorBalance(ActorIndex) > Charge.Value) and
-    (SEG15.GetActorLoanBalance(ActorIndex) >= Charge.Value) do
+    (WORLDOBJ.GetActorLoanBalance(ActorIndex) >= Charge.Value) do
     TryRepayActorLoan(Charge.Value, ActorIndex);
 end;
 {$F+}
@@ -1532,9 +1534,9 @@ end;
 { ADDRESS: MAIN 0x00152cc1 }
 procedure AssignActorBuildingChoice(BuildingKind, ActorIndex: Byte);
 begin
-  PByte21(AITaskStateTablePtr)^[ActorIndex] := 1;
-  PByte21(AIChosenBuildingTablePtr)^[ActorIndex] := BuildingKind;
-  PByte21(AIBuildStateTablePtr)^[ActorIndex] := 2;
+  PActorByteTable(AITaskStateTablePtr)^[ActorIndex] := 1;
+  PActorByteTable(AIChosenBuildingTablePtr)^[ActorIndex] := BuildingKind;
+  PActorByteTable(AIBuildStateTablePtr)^[ActorIndex] := 2;
 end;
 
 {$F-}
@@ -1555,7 +1557,7 @@ var
   BuildingKind: Byte;
 begin
   if PGuard21(ActorStatusPtr)^[Actor] <> 0 then Exit;
-  case ShortInt(PByte21(AITaskStateTablePtr)^[Actor]) of
+  case ShortInt(PActorByteTable(AITaskStateTablePtr)^[Actor]) of
     0:
       AdvanceActorBuildingState(Actor);
     1:
@@ -1567,14 +1569,14 @@ begin
         if (LoanRequestFlags[Actor] <> 0) and (GetActorBalance(Actor) < 0) then
         begin
           if Random(100) < 1 then
-            PByte21(AITaskStateTablePtr)^[Actor] := 5
+            PActorByteTable(AITaskStateTablePtr)^[Actor] := 5
           else
-            PByte21(AITaskStateTablePtr)^[Actor] := 4;
+            PActorByteTable(AITaskStateTablePtr)^[Actor] := 4;
         end
         else if Random(1000) >= 1 then
-          PByte21(AITaskStateTablePtr)^[Actor] := 0
+          PActorByteTable(AITaskStateTablePtr)^[Actor] := 0
         else
-          PByte21(AITaskStateTablePtr)^[Actor] := 5;
+          PActorByteTable(AITaskStateTablePtr)^[Actor] := 5;
       end;
     5:
       begin
@@ -1587,7 +1589,7 @@ begin
           begin
             if Random(100) < 20 then
             begin
-              NormalizeMapPoint(MAP.PLong22(@DemolitionTarget.Coordinate.X)^, BuildingOrigin);
+              NormalizeMapPoint(MAP.PLongIntValue(@DemolitionTarget.Coordinate.X)^, BuildingOrigin);
               BuildingKind := StructureTileKindMap^[BuildingOrigin.X, BuildingOrigin.Y];
               if BuildingKind <> $FF then
               begin
@@ -1606,10 +1608,10 @@ begin
               DemolishTileOrBuilding(DemolitionTarget.PackedCoordinate, Actor);
               ClearInitialObjectKinds(DemolitionTarget.Coordinate.Y, DemolitionTarget.Coordinate.X);
             end;
-            PByte21(AITaskStateTablePtr)^[Actor] := 2;
+            PActorByteTable(AITaskStateTablePtr)^[Actor] := 2;
           end
           else
-            PByte21(AITaskStateTablePtr)^[Actor] := 4;
+            PActorByteTable(AITaskStateTablePtr)^[Actor] := 4;
         end;
       end;
     4:
@@ -1619,7 +1621,7 @@ begin
         if AIWaitTicks[Actor] > 10 then
         begin
           AIWaitTicks[Actor] := 0;
-          PByte21(AITaskStateTablePtr)^[Actor] := 2;
+          PActorByteTable(AITaskStateTablePtr)^[Actor] := 2;
         end;
       end;
     3:
@@ -1631,7 +1633,7 @@ end;
 { ADDRESS: MAIN 0x0015302e }
 procedure StepNextActorTask;
 type
-  PLong21 = ^LongInt;
+  PLongIntValue = ^LongInt;
 var
   B: Word;
   LowB: Byte absolute B;
@@ -1650,7 +1652,7 @@ type
   TPlayerCoordinateQueues = array[2..8] of GFX.TCoordinateQueue;
   PPlayerCoordinateQueues = ^TPlayerCoordinateQueues;
   PPPlayerCoordinateQueues = ^PPlayerCoordinateQueues;
-  PPointer21 = ^Pointer;
+  PPointerSlot = ^Pointer;
   TActorBuildSaveView = packed record
     Pad0: array[0..1] of Byte;
     WaitTickBytes, RedevelopmentTickBytes, LevelingPhaseBytes: array[0..15] of Byte;
@@ -1665,14 +1667,14 @@ begin
   BlockWrite(StateFile, Fixed.LevelingPhaseBytes, 16);
   BlockWrite(StateFile, Fixed.TargetHeightBytes, 8);
   BlockWrite(StateFile, Fixed.SampledTileOwnerBytes, 8);
-  BlockWrite(StateFile, PPointer21(@MAP.AIConstruction.CandidatePoints)^^, 28);
-  BlockWrite(StateFile, PPointer21(@MAP.AIConstruction.SearchSeedPoints)^^, 28);
-  BlockWrite(StateFile, PPointer21(@MAP.AIConstruction.RouteStartPoints)^^, 28);
-  BlockWrite(StateFile, PPointer21(@MAP.AIConstruction.RouteStartDirections)^^, 7);
-  BlockWrite(StateFile, PPointer21(@MAP.AIConstruction.UnresolvedActorWordTables[0])^^, 14);
-  BlockWrite(StateFile, PPointer21(@MAP.AIConstruction.UnresolvedActorWordTables[1])^^, 14);
-  BlockWrite(StateFile, PPointer21(@MAP.AIConstruction.UnresolvedActorWordTables[2])^^, 14);
-  BlockWrite(StateFile, PPointer21(@MAP.AIConstruction.UnresolvedActorWordTables[3])^^, 14);
+  BlockWrite(StateFile, PPointerSlot(@MAP.AIConstruction.CandidatePoints)^^, 28);
+  BlockWrite(StateFile, PPointerSlot(@MAP.AIConstruction.SearchSeedPoints)^^, 28);
+  BlockWrite(StateFile, PPointerSlot(@MAP.AIConstruction.RouteStartPoints)^^, 28);
+  BlockWrite(StateFile, PPointerSlot(@MAP.AIConstruction.RouteStartDirections)^^, 7);
+  BlockWrite(StateFile, PPointerSlot(@MAP.AIConstruction.UnresolvedActorWordTables[0])^^, 14);
+  BlockWrite(StateFile, PPointerSlot(@MAP.AIConstruction.UnresolvedActorWordTables[1])^^, 14);
+  BlockWrite(StateFile, PPointerSlot(@MAP.AIConstruction.UnresolvedActorWordTables[2])^^, 14);
+  BlockWrite(StateFile, PPointerSlot(@MAP.AIConstruction.UnresolvedActorWordTables[3])^^, 14);
   BlockWrite(StateFile, MAP.AIConstruction.TaskIteration, 4);
   BlockWrite(StateFile, AIBuildStateTablePtr^, 7);
   BlockWrite(StateFile, AITaskStateTablePtr^, 7);
@@ -1686,7 +1688,7 @@ begin
     GFX.WriteCoordinateQueue(StateFile, PPPlayerCoordinateQueues(@MAP.AIQueues.FootprintRouteQueues)^^[Actor]);
     GFX.WriteCoordinateQueue(StateFile, PPPlayerCoordinateQueues(@MAP.AIQueues.RouteCandidateQueues)^^[Actor]);
   end;
-  BlockWrite(StateFile, PPointer21(@MAP.AIQueues.BuildingChoiceBuckets)^^, 533);
+  BlockWrite(StateFile, PPointerSlot(@MAP.AIQueues.BuildingChoiceBuckets)^^, 533);
   BlockWrite(StateFile, AIBuildingRulesTablePtr^, 91);
   BlockWrite(StateFile, AIBuildStateText, 256);
 end;
@@ -1699,7 +1701,7 @@ type
   TPlayerCoordinateQueues = array[2..8] of GFX.TCoordinateQueue;
   PPlayerCoordinateQueues = ^TPlayerCoordinateQueues;
   PPPlayerCoordinateQueues = ^PPlayerCoordinateQueues;
-  PPointer21 = ^Pointer;
+  PPointerSlot = ^Pointer;
   TActorBuildSaveView = packed record
     Pad0: array[0..1] of Byte;
     WaitTickBytes, RedevelopmentTickBytes, LevelingPhaseBytes: array[0..15] of Byte;
@@ -1714,14 +1716,14 @@ begin
   BlockRead(StateFile, Fixed.LevelingPhaseBytes, 16);
   BlockRead(StateFile, Fixed.TargetHeightBytes, 8);
   BlockRead(StateFile, Fixed.SampledTileOwnerBytes, 8);
-  BlockRead(StateFile, PPointer21(@MAP.AIConstruction.CandidatePoints)^^, 28);
-  BlockRead(StateFile, PPointer21(@MAP.AIConstruction.SearchSeedPoints)^^, 28);
-  BlockRead(StateFile, PPointer21(@MAP.AIConstruction.RouteStartPoints)^^, 28);
-  BlockRead(StateFile, PPointer21(@MAP.AIConstruction.RouteStartDirections)^^, 7);
-  BlockRead(StateFile, PPointer21(@MAP.AIConstruction.UnresolvedActorWordTables[0])^^, 14);
-  BlockRead(StateFile, PPointer21(@MAP.AIConstruction.UnresolvedActorWordTables[1])^^, 14);
-  BlockRead(StateFile, PPointer21(@MAP.AIConstruction.UnresolvedActorWordTables[2])^^, 14);
-  BlockRead(StateFile, PPointer21(@MAP.AIConstruction.UnresolvedActorWordTables[3])^^, 14);
+  BlockRead(StateFile, PPointerSlot(@MAP.AIConstruction.CandidatePoints)^^, 28);
+  BlockRead(StateFile, PPointerSlot(@MAP.AIConstruction.SearchSeedPoints)^^, 28);
+  BlockRead(StateFile, PPointerSlot(@MAP.AIConstruction.RouteStartPoints)^^, 28);
+  BlockRead(StateFile, PPointerSlot(@MAP.AIConstruction.RouteStartDirections)^^, 7);
+  BlockRead(StateFile, PPointerSlot(@MAP.AIConstruction.UnresolvedActorWordTables[0])^^, 14);
+  BlockRead(StateFile, PPointerSlot(@MAP.AIConstruction.UnresolvedActorWordTables[1])^^, 14);
+  BlockRead(StateFile, PPointerSlot(@MAP.AIConstruction.UnresolvedActorWordTables[2])^^, 14);
+  BlockRead(StateFile, PPointerSlot(@MAP.AIConstruction.UnresolvedActorWordTables[3])^^, 14);
   BlockRead(StateFile, MAP.AIConstruction.TaskIteration, 4);
   BlockRead(StateFile, AIBuildStateTablePtr^, 7);
   BlockRead(StateFile, AITaskStateTablePtr^, 7);
@@ -1735,7 +1737,7 @@ begin
     GFX.ReadCoordinateQueue(StateFile, PPPlayerCoordinateQueues(@MAP.AIQueues.FootprintRouteQueues)^^[Actor]);
     GFX.ReadCoordinateQueue(StateFile, PPPlayerCoordinateQueues(@MAP.AIQueues.RouteCandidateQueues)^^[Actor]);
   end;
-  BlockRead(StateFile, PPointer21(@MAP.AIQueues.BuildingChoiceBuckets)^^, 533);
+  BlockRead(StateFile, PPointerSlot(@MAP.AIQueues.BuildingChoiceBuckets)^^, 533);
   BlockRead(StateFile, AIBuildingRulesTablePtr^, 91);
   BlockRead(StateFile, AIBuildStateText, 256);
 end;
@@ -1766,7 +1768,7 @@ type
   PPQueues21 = ^PQueues21;
   TActorCells21 = array[2..8, 0..11] of Byte;
   PActorCells21 = ^TActorCells21;
-  PLong21 = ^LongInt;
+  PLongIntValue = ^LongInt;
 var
   Actor: Byte;
   I, J: ShortInt;
@@ -1843,7 +1845,7 @@ type
   TPlayerCoordinateQueues = array[2..8] of GFX.TCoordinateQueue;
   PPlayerCoordinateQueues = ^TPlayerCoordinateQueues;
   PPPlayerCoordinateQueues = ^PPlayerCoordinateQueues;
-  PPointer21 = ^Pointer;
+  PPointerSlot = ^Pointer;
   TChoices21 = array[0..12, 0..40] of Byte;
   PChoices21 = ^TChoices21;
   PPChoices21 = ^PChoices21;
@@ -1901,7 +1903,7 @@ type
   TPlayerCoordinateQueues = array[2..8] of GFX.TCoordinateQueue;
   PPlayerCoordinateQueues = ^TPlayerCoordinateQueues;
   PPPlayerCoordinateQueues = ^PPlayerCoordinateQueues;
-  PPointer21 = ^Pointer;
+  PPointerSlot = ^Pointer;
 var
   Actor: Byte;
 begin

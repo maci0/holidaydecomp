@@ -217,7 +217,9 @@ class EnglishBindingTest(unittest.TestCase):
         native = native_image.seg_bytes(8)[0x110C:0x127A]
         capacity = next(decompile.engine().disasm(native_image.seg_bytes(0)[0x1AAA:0x1AAD], 0x1AAA))
         self.assertEqual(capacity.mnemonic, "push")
-        path_type = re.search(r"TMapDirectoryPath\s*=\s*string\[(\d+)\]", (ROOT / "src/main/DATMENU.PAS").read_text())
+        map_source = (ROOT / "src/main/MAP.PAS").read_text()
+        self.assertIn("MapDirectory: TPath144;", map_source)
+        path_type = re.search(r"TPath144\s*=\s*string\[(\d+)\]", map_source)
         self.assertIsNotNone(path_type)
         self.assertEqual(int(path_type[1]), capacity.operands[0].imm)
         self.assertEqual(len(actual), 366)
@@ -720,7 +722,7 @@ class EnglishBindingTest(unittest.TestCase):
                 original = originals[offset]
                 for field in ("file", "symbol", "size"):
                     self.assertEqual(row[field], original[field])
-                self.assertEqual(row["file"], "src/main/SEG24.PAS")
+                self.assertEqual(row["file"], "src/main/UIBASE.PAS")
                 end = offset + row["size"]
                 self.assertGreater(row["size"], 0)
                 self.assertLessEqual(end, len(english.seg_bytes(25)))

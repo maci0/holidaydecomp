@@ -16,7 +16,7 @@ from rebrew.formats.ne_analysis import NeImage, internal_far_calls
 ROOT = next(path for path in Path(__file__).resolve().parents if (path / "rebrew-project.toml").is_file())
 REFERENCE = ROOT / "original/holiday_en.exe"
 ALL_START_VMTS = tuple(sorted(set(re.findall(
-    r"^\s*(\w+): SEG24\.TControlVMT\d+ absolute", (ROOT / "src/main/START.INC").read_text(), re.M)))) \
+    r"^\s*(\w+): UIBASE\.TControlVMT\d+ absolute", (ROOT / "src/main/START.INC").read_text(), re.M)))) \
     if (ROOT / "src/main/START.INC").is_file() else ()
 
 RECEIVER_FIELDS = {'FullWidthText': 1867, 'UpperLeftText': 2138, 'StartGameButtonText': 764, 'ColorRowLeftText': 6745, 'OpponentCountRowMiddleText': 3493, 'OpponentCountLeftText': 6474, 'Mode0ToggleText': 8100, 'Mode1ToggleText': 8664, 'Mode2ToggleText': 8382, 'TerrainPresetRowLeftText': 4035, 'TerrainPresetRowCenterText': 4306, 'TerrainPresetRowRightText': 4577, 'TerrainPresetColumnLeftText': 4848, 'TerrainPresetColumnCenterText': 5119, 'TerrainPresetColumnRightText': 5390, 'RiverCountLeftText': 5661, 'RiverCountCenterText': 5932, 'RiverCountRightText': 6203, 'GameTitleRowLeftText': 7016, 'AuxiliaryButtonText': 14850, 'LoadGameButtonText': 1320, 'GameTitleRowRightText': 7287, 'ColorRowCenterText': 7558, 'ColorRowRightText': 7829, 'Scenario1ToggleText': 11457, 'Scenario2ToggleText': 11739, 'Scenario3ToggleText': 12021, 'Scenario4ToggleText': 12303, 'Scenario5ToggleText': 12585, 'Scenario6ToggleText': 12867, 'Scenario8ToggleText': 13149, 'Scenario9ToggleText': 13431, 'Scenario10ToggleText': 13713, 'Scenario11ToggleText': 13995, 'Scenario12ToggleText': 14277, 'Scenario13ToggleText': 14559}
@@ -58,11 +58,11 @@ def _fixture():
             for source in (ROOT / "src/main").iterdir():
                 if source.suffix.upper() in {".PAS", ".INC", ".RES"}:
                     shutil.copyfile(source, work / source.name)
-        copied_names = tuple(sorted(set(re.findall(r"^\s*(\w+): SEG24\.TControlVMT\d+ absolute",
+        copied_names = tuple(sorted(set(re.findall(r"^\s*(\w+): UIBASE\.TControlVMT\d+ absolute",
                                                   (work / "START.INC").read_text(), re.M))))
         assert copied_names == ALL_START_VMTS, "START VMT declarations changed after test import"
         program = work / "STARTIO.DPR"
-        program.write_text("program StartIO; {$F+}\nuses Forms,START,MAP,DATEN,SEG24,Graphics,ExtCtrls,SysUtils;\n"
+        program.write_text("program StartIO; {$F+}\nuses Forms,START,MAP,DATEN,UIBASE,Graphics,ExtCtrls,SysUtils;\n"
                            "type TStartCallbackParentProbe=object(DATEN.TScenarioToggleCallbacks)\n"
                            " procedure CallAncestorDraw; procedure CallAncestorStateChange; end;\n"
                            f"var Captured:array[0..{len(expressions)-1}]of Word;\n"
@@ -72,14 +72,14 @@ def _fixture():
                            " Receiver:TStartWindowTextView absolute WindowBytes;\n"
                            " StartState:TStartWindowStateView absolute WindowBytes;\n"
                            " ModeState:TStartModeControlsView absolute WindowBytes;\n"
-                           " F:Text; S,Other:string; Toggle:SEG24.TBitmapToggle absolute WindowBytes;\n"
-                           " Parent:SEG24.TBitmapControlBaseMethods absolute WindowBytes;\n"
+                           " F:Text; S,Other:string; Toggle:UIBASE.TBitmapToggle absolute WindowBytes;\n"
+                           " Parent:UIBASE.TBitmapControlBaseMethods absolute WindowBytes;\n"
                            " CallbackParent:TStartCallbackParentProbe absolute WindowBytes;\n"
-                           " LabelControl:SEG24.TTextLabel absolute WindowBytes;\n"
-                           " Extended:SEG24.TExtendedBitmapToggle absolute WindowBytes;\n"
-                           " Button:SEG24.TBitmapButton absolute WindowBytes;\n"
-                           " Slider:SEG24.TBitmapSlider absolute WindowBytes;\n"
-                           " InputControl:SEG24.TTextInput absolute WindowBytes;\n"
+                           " LabelControl:UIBASE.TTextLabel absolute WindowBytes;\n"
+                           " Extended:UIBASE.TExtendedBitmapToggle absolute WindowBytes;\n"
+                           " Button:UIBASE.TBitmapButton absolute WindowBytes;\n"
+                           " Slider:UIBASE.TBitmapSlider absolute WindowBytes;\n"
+                           " InputControl:UIBASE.TTextInput absolute WindowBytes;\n"
                            " Bitmap:TBitmap; Image:TImage; FormRef:TForm;\n"
                            "procedure CaptureBindings;\nbegin\n" + captures + "\nend;\n"
                            "procedure CaptureControlBindings;\nbegin\n" + control_captures + "\nend;\n"

@@ -32,7 +32,7 @@ Segment membership and form RTTI are evidence; filenames and subsystem labels re
 | 12 | [OPTIONEN.PAS](../src/main/OPTIONEN.PAS) | `TOptionenform` | the options screen |
 | 13 | [SCHLUSS.PAS](../src/main/SCHLUSS.PAS) | `TSchlussform` | the end-of-game form and the linked lists |
 | 14 | [GELDMENU.PAS](../src/main/GELDMENU.PAS) | `TGeldmenuform` | the money screen |
-| 15 | [SEG15.PAS](../src/main/SEG15.PAS) | logic-only | the shared rules unit (name unrecoverable) |
+| 15 | [WORLDOBJ.PAS](../src/main/WORLDOBJ.PAS) | logic-only | world-object placement, demolition and region membership; reconstruction name |
 | 16 | [UBERMENU.PAS](../src/main/UBERMENU.PAS) | `Tumenuform` | the upper menu |
 | 17 | [ANIM.PAS](../src/main/ANIM.PAS) | logic-only | the animation tables: animdat1-4.dat and neintrag.dat |
 | 18 | [EREIGN.PAS](../src/main/EREIGN.PAS) | logic-only | events and construction |
@@ -41,7 +41,7 @@ Segment membership and form RTTI are evidence; filenames and subsystem labels re
 | 21 | [BAUEN.PAS](../src/main/BAUEN.PAS) | logic-only | the building unit: placement, roads and the eleven kinds |
 | 22 | [MAP.PAS](../src/main/MAP.PAS) | logic-only | the map unit: six maps, the board and the search |
 | 23 | [UEMAP2.PAS](../src/main/UEMAP2.PAS) | `TUebersichtsmap2` | the overview map |
-| 24 | [SEG24.PAS](../src/main/SEG24.PAS) | logic-only | the shared formatting unit (name unrecoverable) |
+| 24 | [UIBASE.PAS](../src/main/UIBASE.PAS) | logic-only | shared bitmap controls and their input dispatch; reconstruction name |
 
 ## Build support
 

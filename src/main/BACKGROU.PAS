@@ -49,11 +49,11 @@ implementation
 {$IFDEF ENGLISH}
 uses STATEIO, DUMMY, HELP, DATEN, MIDIPLAY, BAUMENU, SCHIRM, ENDE, TIMEEVNT, AUKTION, WASNUN,
   PAUSE, SABOTAGE, GFX, INFOBOXU, GAMELOAD, DATMENU, KOMPASS, MONITOR, DARSTELL, START, LADEN,
-  WAVEFX, HIGHSCOR, SCHLUSS, GELDMENU, SEG15, UBERMENU, SOUND, BAUEN, MAP, UEMAP2, SEG24;
+  WAVEFX, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, SOUND, BAUEN, MAP, UEMAP2, UIBASE;
 {$ELSE}
 uses STATEIO, DUMMY, DATEN, BAUMENU, SCHIRM, ENDE, AUKTION, SABOTAGE, GFX, INFOBOXU, DATMENU,
-  KOMPASS, MONITOR, DARSTELL, START, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, SEG15, UBERMENU, WASNUN,
-  PAUSE, HELP, SOUND, BAUEN, MAP, UEMAP2, SEG24;
+  KOMPASS, MONITOR, DARSTELL, START, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU,
+  WASNUN, PAUSE, HELP, SOUND, BAUEN, MAP, UEMAP2, UIBASE;
 {$ENDIF}
 
 
@@ -120,11 +120,11 @@ end;
 { ADDRESS: MAIN 0x00002466 }
 procedure THintergrund.Timer1Timer(Sender: TObject);
 type
- PPointer2=^Pointer;PLong2=^LongInt;PString2=^string;
+ PPointerSlot=^Pointer;PLongIntValue=^LongInt;PShortString=^string;
  TPath2=string[144];PPath2=^TPath2;
  TStartInit2=START.TStartWindowStateView;PStartInit2=^TStartInit2;
  TCopy8=packed record Bytes:array[0..7]of Byte;end;PCopy8=^TCopy8;
- TOptionWords2=SEG24.TOptionWords;
+ TOptionWords2=UIBASE.TOptionWords;
 {$IFDEF ENGLISH}
  TStartOptions2=packed record
   Pad:array[0..$3B18]of Byte;Name:string[255];
@@ -206,7 +206,7 @@ WAVEFX.DeactivateWaveMixer
    FilmPanel.Enabled:=True;
    FilmPanel.Show;
    FilmPanel.BringToFront;
-   FilmMediaPlayer.FileName:=PPath2(@MAP.Pad4F9C[$8E])^+'sunflow.avi';
+   FilmMediaPlayer.FileName:=MAP.MovieDirectoryView.Directory+'sunflow.avi';
    if FilmMediaPlayer.Error=0 then FilmMediaPlayer.Open;
    if FilmMediaPlayer.Error=0 then FilmMediaPlayer.Play
    else Timer1.Tag:=420;
@@ -225,7 +225,7 @@ WAVEFX.DeactivateWaveMixer
    Timer1.Tag:=100;
   end;
   422:begin
-   MusikMediaPlayer.FileName:=PPath2(@MAP.Pad4E8C[$7A])^+'holiday.mid';
+   MusikMediaPlayer.FileName:=MAP.MusicDirectoryView.Directory+'holiday.mid';
    MusikMediaPlayer.Open;
    Timer1.Interval:=1;
    Timer1.Tag:=424;
@@ -271,12 +271,12 @@ WAVEFX.DeactivateWaveMixer
   500:begin
    Timer1.Enabled:=False;
    Enabled:=False;
-   PPointer2(@MAP.StartFormPtr)^:=Pointer(START.TStartform.Create(Application));
-   START.InitializeStartWindow(PStartInit2(PPointer2(@MAP.StartFormPtr)^)^);
+   PPointerSlot(@MAP.StartFormPtr)^:=Pointer(START.TStartform.Create(Application));
+   START.InitializeStartWindow(PStartInit2(PPointerSlot(@MAP.StartFormPtr)^)^);
 
 WAVEFX.ActivateWaveMixer
 ;
-   START.ShowStartWindow(START.PStartModeControlsView(PPointer2(@MAP.StartFormPtr)^)^);
+   START.ShowStartWindow(START.PStartModeControlsView(PPointerSlot(@MAP.StartFormPtr)^)^);
   end;
   700:begin
    Timer1.Enabled:=False;
@@ -285,17 +285,17 @@ WAVEFX.ActivateWaveMixer
 GAMELOAD.GenerateMapWithBusyCursor
 ;
    MONITOR.SaveTerrainMapToFile(PPath2(@MAP.PendingGeneratedMapFileName)^);
-   START.ShowStartWindow(START.PStartModeControlsView(PPointer2(@MAP.StartFormPtr)^)^);
+   START.ShowStartWindow(START.PStartModeControlsView(PPointerSlot(@MAP.StartFormPtr)^)^);
   end;
   1000:begin
-   START.ReleaseStartWindowBitmaps(@START.TStartWindowStateView(PPointer2(@MAP.StartFormPtr)^^));
+   START.ReleaseStartWindowBitmaps(@START.TStartWindowStateView(PPointerSlot(@MAP.StartFormPtr)^^));
    if UnrecoveredState[1]<>0 then
    begin
-    PString2(@MAP.Pad634E[8])^:=PStartOptions2(PPointer2(@MAP.StartFormPtr)^)^.Name;
+    PShortString(@MAP.Pad634E[8])^:=PStartOptions2(PPointerSlot(@MAP.StartFormPtr)^)^.Name;
     PCopy8(@MAP.Pad634E)^:=PCopy8(@DATEN.PlayerColorOrder)^;
-    DATEN.StartMenuEconomyLevelSnapshot:=PStartOptions2(PPointer2(@MAP.StartFormPtr)^)^.Options;
+    DATEN.StartMenuEconomyLevelSnapshot:=PStartOptions2(PPointerSlot(@MAP.StartFormPtr)^)^.Options;
    end;
-   TObject(PPointer2(@MAP.StartFormPtr)^).Free;
+   TObject(PPointerSlot(@MAP.StartFormPtr)^).Free;
    Timer1.Tag:=1111;
    Timer1.Interval:=1;
   end;
@@ -309,7 +309,7 @@ WAVEFX.DeactivateWaveMixer
    backgroundimage.Enabled:=True;
    FilmPanel.Enabled:=True;
    TForm(MAP.DummyFormPtr).SetFocus;
-   FilmMediaPlayer.FileName:=PPath2(@MAP.Pad4F9C[$8E])^+'titel.avi';
+   FilmMediaPlayer.FileName:=MAP.MovieDirectoryView.Directory+'titel.avi';
    FilmMediaPlayer.Open;
    if FilmMediaPlayer.Error=0 then FilmMediaPlayer.Play
    else Timer1.Tag:=1120;
@@ -392,7 +392,7 @@ GAMELOAD.LoadGameResources
     WASNUN.UpdateProgressPercent(100,@DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
     DATEN.RestoreMainMapScrollbarBackgrounds;
     WASNUN.UpdateProgressPercent(100,@DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
-    MONITOR.LoadSavedGame(PPath2(@MAP.TileAnchorA[$2C])^+DATEN.SelectedMapFileName);
+    MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.MapDirectory+DATEN.SelectedMapFileName);
     DATEN.ApplyAudioAndRefreshWindows;
    end;
    if UnrecoveredState[1]<>0 then
@@ -401,12 +401,12 @@ GAMELOAD.LoadGameResources
     WASNUN.UpdateProgressPercent(100,@DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
     DATEN.RestoreMainMapScrollbarBackgrounds;
     case ShortInt(DATEN.GameOptionSaveBytes[$1A])of
-     1:MONITOR.LoadSavedGame(PPath2(@MAP.TileAnchorA[$BE])^+'Geld.his');
-     2:MONITOR.LoadSavedGame(PPath2(@MAP.TileAnchorA[$BE])^+'Urlauber.his');
-     3:MONITOR.LoadSavedGame(PPath2(@MAP.TileAnchorA[$BE])^+'Koenig.his');
-     4:MONITOR.LoadSavedGame(PPath2(@MAP.TileAnchorA[$BE])^+'Luxus.his');
-     5:MONITOR.LoadSavedGame(PPath2(@MAP.TileAnchorA[$BE])^+'Surfer.his');
-     6:MONITOR.LoadSavedGame(PPath2(@MAP.TileAnchorA[$BE])^+'Oeko.his');
+     1:MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Geld.his');
+     2:MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Urlauber.his');
+     3:MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Koenig.his');
+     4:MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Luxus.his');
+     5:MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Surfer.his');
+     6:MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Oeko.his');
      8:MONITOR.LoadSavedGame(PPath2(@MAP.UpgradeDirectoryPath)^+'Weltwund.his');
      9:MONITOR.LoadSavedGame(PPath2(@MAP.UpgradeDirectoryPath)^+'Camper.his');
      10:MONITOR.LoadSavedGame(PPath2(@MAP.UpgradeDirectoryPath)^+'BBonly.his');
@@ -414,7 +414,7 @@ GAMELOAD.LoadGameResources
      12:MONITOR.LoadSavedGame(PPath2(@MAP.UpgradeDirectoryPath)^+'Hurryup.his');
      13:MONITOR.LoadSavedGame(PPath2(@MAP.UpgradeDirectoryPath)^+'Challeng.his');
     end;
-    DATEN.TileOwnerDisplayNames[1]:=PString2(@MAP.Pad634E[8])^;
+    DATEN.TileOwnerDisplayNames[1]:=PShortString(@MAP.Pad634E[8])^;
     PCopy8(@DATEN.PlayerColorOrder)^:=PCopy8(@MAP.Pad634E)^;
     DATEN.EconomyDifficulty:=DATEN.StartMenuEconomyLevelSnapshot.EconomyDifficulty;
     case DATEN.EconomyDifficulty of
@@ -438,8 +438,8 @@ GAMELOAD.LoadGameResources
      end;
     end;
     MAP.FinanceTerms.LoanChargeFactor:=6;
-    PLong2(@MAP.Pad6F30)^:=MAP.FinanceTerms.InitialFunds;
-    SEG15.SetActorLoanBalance(MAP.FinanceTerms.InitialFunds,1);
+    PLongIntValue(@MAP.Pad6F30)^:=MAP.FinanceTerms.InitialFunds;
+    WORLDOBJ.SetActorLoanBalance(MAP.FinanceTerms.InitialFunds,1);
     case ShortInt(DATEN.GameOptionSaveBytes[$1A])of
      1:begin
       DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=1;
@@ -605,7 +605,7 @@ SOUND.DeactivateWaveMixer
    FilmPanel.Enabled:=True;
    FilmPanel.Show;
    FilmPanel.BringToFront;
-   FilmMediaPlayer.FileName:=PPath2(@MAP.Pad4F9C[$8E])^+'sunflow.avi';
+   FilmMediaPlayer.FileName:=MAP.MovieDirectoryView.Directory+'sunflow.avi';
    if FilmMediaPlayer.Error=0 then FilmMediaPlayer.Open;
    if FilmMediaPlayer.Error=0 then FilmMediaPlayer.Play
    else Timer1.Tag:=420;
@@ -626,7 +626,7 @@ SOUND.DeactivateWaveMixer
    Timer1.Tag:=422;
   end;
   422:begin
-   MusikMediaPlayer.FileName:=PPath2(@MAP.Pad4E8C[$7A])^+'holiday.mid';
+   MusikMediaPlayer.FileName:=MAP.MusicDirectoryView.Directory+'holiday.mid';
    MusikMediaPlayer.Open;
    Timer1.Interval:=1;
    Timer1.Tag:=424;
@@ -672,12 +672,12 @@ SOUND.DeactivateWaveMixer
   500:begin
    Timer1.Enabled:=False;
    Enabled:=False;
-   PPointer2(@MAP.StartFormPtr)^:=Pointer(START.TStartform.Create(Application));
-   START.InitializeStartWindow(PStartInit2(PPointer2(@MAP.StartFormPtr)^)^);
+   PPointerSlot(@MAP.StartFormPtr)^:=Pointer(START.TStartform.Create(Application));
+   START.InitializeStartWindow(PStartInit2(PPointerSlot(@MAP.StartFormPtr)^)^);
 
 SOUND.ActivateWaveMixer
 ;
-   START.ShowStartWindow(START.PStartModeControlsView(PPointer2(@MAP.StartFormPtr)^)^);
+   START.ShowStartWindow(START.PStartModeControlsView(PPointerSlot(@MAP.StartFormPtr)^)^);
   end;
   700:begin
    Timer1.Enabled:=False;
@@ -686,17 +686,17 @@ SOUND.ActivateWaveMixer
 GFX.GenerateMapWithBusyCursor
 ;
    MONITOR.SaveTerrainMapToFile(PPath2(@MAP.PendingGeneratedMapFileName)^);
-   START.ShowStartWindow(START.PStartModeControlsView(PPointer2(@MAP.StartFormPtr)^)^);
+   START.ShowStartWindow(START.PStartModeControlsView(PPointerSlot(@MAP.StartFormPtr)^)^);
   end;
   1000:begin
-   START.ReleaseStartWindowBitmaps(@START.TStartWindowStateView(PPointer2(@MAP.StartFormPtr)^^));
+   START.ReleaseStartWindowBitmaps(@START.TStartWindowStateView(PPointerSlot(@MAP.StartFormPtr)^^));
    if UnrecoveredState[1]<>0 then
    begin
-    PString2(@MAP.Pad634E[8])^:=PStartOptions2(PPointer2(@MAP.StartFormPtr)^)^.Name;
+    PShortString(@MAP.Pad634E[8])^:=PStartOptions2(PPointerSlot(@MAP.StartFormPtr)^)^.Name;
     PCopy8(@MAP.Pad634E)^:=PCopy8(@DATEN.PlayerColorOrder)^;
-    DATEN.StartMenuEconomyLevelSnapshot:=PStartOptions2(PPointer2(@MAP.StartFormPtr)^)^.Options;
+    DATEN.StartMenuEconomyLevelSnapshot:=PStartOptions2(PPointerSlot(@MAP.StartFormPtr)^)^.Options;
    end;
-   TObject(PPointer2(@MAP.StartFormPtr)^).Free;
+   TObject(PPointerSlot(@MAP.StartFormPtr)^).Free;
    Timer1.Tag:=1111;
    Timer1.Interval:=1;
   end;
@@ -710,7 +710,7 @@ SOUND.DeactivateWaveMixer
    backgroundimage.Enabled:=True;
    FilmPanel.Enabled:=True;
    TForm(MAP.DummyFormPtr).SetFocus;
-   FilmMediaPlayer.FileName:=PPath2(@MAP.Pad4F9C[$8E])^+'titel.avi';
+   FilmMediaPlayer.FileName:=MAP.MovieDirectoryView.Directory+'titel.avi';
    FilmMediaPlayer.Open;
    if FilmMediaPlayer.Error=0 then FilmMediaPlayer.Play
    else Timer1.Tag:=1120;
@@ -793,7 +793,7 @@ GFX.LoadGameResources
     WASNUN.UpdateProgressPercent(100,@DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
     DATEN.RestoreMainMapScrollbarBackgrounds;
     WASNUN.UpdateProgressPercent(100,@DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
-    MONITOR.LoadSavedGame(PPath2(@MAP.TileAnchorA[$2C])^+DATEN.SelectedMapFileName);
+    MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.MapDirectory+DATEN.SelectedMapFileName);
     DATEN.ApplyAudioAndRefreshWindows;
    end;
    if UnrecoveredState[1]<>0 then
@@ -802,14 +802,14 @@ GFX.LoadGameResources
     WASNUN.UpdateProgressPercent(100,@DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
     DATEN.RestoreMainMapScrollbarBackgrounds;
     case ShortInt(DATEN.GameOptionSaveBytes[$1A])of
-     1:MONITOR.LoadSavedGame(PPath2(@MAP.TileAnchorA[$BE])^+'Geld.his');
-     2:MONITOR.LoadSavedGame(PPath2(@MAP.TileAnchorA[$BE])^+'Urlauber.his');
-     3:MONITOR.LoadSavedGame(PPath2(@MAP.TileAnchorA[$BE])^+'Koenig.his');
-     4:MONITOR.LoadSavedGame(PPath2(@MAP.TileAnchorA[$BE])^+'Luxus.his');
-     5:MONITOR.LoadSavedGame(PPath2(@MAP.TileAnchorA[$BE])^+'Surfer.his');
-     6:MONITOR.LoadSavedGame(PPath2(@MAP.TileAnchorA[$BE])^+'Oeko.his');
+     1:MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Geld.his');
+     2:MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Urlauber.his');
+     3:MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Koenig.his');
+     4:MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Luxus.his');
+     5:MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Surfer.his');
+     6:MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Oeko.his');
     end;
-    DATEN.TileOwnerDisplayNames[1]:=PString2(@MAP.Pad634E[8])^;
+    DATEN.TileOwnerDisplayNames[1]:=PShortString(@MAP.Pad634E[8])^;
     PCopy8(@DATEN.PlayerColorOrder)^:=PCopy8(@MAP.Pad634E)^;
     DATEN.EconomyDifficulty:=DATEN.StartMenuEconomyLevelSnapshot.EconomyDifficulty;
     case DATEN.EconomyDifficulty of
@@ -833,8 +833,8 @@ GFX.LoadGameResources
      end;
     end;
     MAP.FinanceTerms.LoanChargeFactor:=6;
-    PLong2(@MAP.Pad6F30)^:=MAP.FinanceTerms.InitialFunds;
-    SEG15.SetActorLoanBalance(MAP.FinanceTerms.InitialFunds,1);
+    PLongIntValue(@MAP.Pad6F30)^:=MAP.FinanceTerms.InitialFunds;
+    WORLDOBJ.SetActorLoanBalance(MAP.FinanceTerms.InitialFunds,1);
     case ShortInt(DATEN.GameOptionSaveBytes[$1A])of
      1:begin
       DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=1;

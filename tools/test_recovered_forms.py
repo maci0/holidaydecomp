@@ -65,7 +65,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
                     if decl == "procedure ActivateMainWindowAfterStartup(Window: Pointer);")
         self.assertIn("Data0000_00A0[0] := 1;", body)
         self.assertIn("TTimer(PMainWindowTimerView(Window)^.AnimationTimer).Enabled := True;", body)
-        self.assertIn("TControl(Window).Height := PMainWindowHeight(@Data1400[$17A])^;", body)
+        self.assertIn("TControl(Window).Height := MainControlLayoutRows[0].Height;", body)
         self.assertLess(body.index(".Enabled := True"), body.index(".Height :="))
 
     def test_main_form_show_restores_field_then_redraws(self) -> None:
@@ -159,7 +159,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertEqual(hits(main_down), [1, 18, 20, 16, 9, 11, 14, 2])
         up, main_up = variants(gen_tree._RECOVERED_METHOD_BODIES[("TDateimenue", "DateimenuebildMouseUp")])
         def regions(text):
-            return [number(v) for v in re.findall(r"MAP.Pad6600\[9\] = (\$[0-9A-F]+|\d+)", text)]
+            return [number(v) for v in re.findall(r"MAP\.FileMenuState\.PressedRegion = (\$[0-9A-F]+|\d+)", text)]
         self.assertEqual(regions(up), [1, 20, 22, 18, 9, 11, 14, 16, 2])
         self.assertEqual(regions(main_up), [1, 18, 20, 16, 9, 11, 14, 2])
         def redraws(text):
@@ -167,8 +167,8 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertEqual(redraws(up), [1, 19, 21, 17, 8, 10, 13, 15])
         self.assertEqual(redraws(main_up), [1, 17, 19, 15, 8, 10, 13])
         self.assertIn("if IsFileMenuRegionHit(X, Y, $E) then DeleteSelectedMapFile(PFileMenuListView(Pointer(Self))^);", up)
-        delete = up[up.index("else if MAP.Pad6600[9] = $E"):up.index("else if MAP.Pad6600[9] = $10")]
-        self.assertNotIn("MAP.Pad6600[8]", delete)
+        delete = up[up.index("else if MAP.FileMenuState.PressedRegion = $E"):up.index("else if MAP.FileMenuState.PressedRegion = $10")]
+        self.assertNotIn("MAP.FileMenuState.NameEntryAction", delete)
         self.assertNotIn("DeleteSelectedMapFile", main_up)
         self.assertIn("if IsFileMenuRegionHit(X, Y, $10) then DATEN.ReturnToStartMenu;", up)
         key, main_key = variants(gen_tree._RECOVERED_METHOD_BODIES[("TDateimenue", "FormKeyDown")])
@@ -231,7 +231,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
                     if decl == "procedure DrawMainWindowHeading(Window: Pointer);")
         self.assertIn("GFX.DrawBitmapText(PMainHeadingImageView(MAP.MainScreenFormPtr)^.Image, 1, 0, 1,", body)
-        self.assertIn("PMainHeadingWidth(@Data1400[$18C])^, 1, 1, PMainHeadingText(PHeadingCaptionSlot(@MAP.Pad734E[0])^)^);", body)
+        self.assertIn("MainControlLayoutRows[2].Width, 1, 1, PMainHeadingText(PHeadingCaptionSlot(@MAP.Pad734E[0])^)^);", body)
         self.assertNotIn("PMainHeadingImageView(Window)", body)
 
     def test_heading_reload_keeps_compiler_managed_string_expression(self) -> None:
@@ -276,8 +276,8 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
                     if decl == "procedure RenderSortedVisibleActors;")
         self.assertIn("if VisibleActorCount > 0 then", body)
         self.assertIn("for SortedIndex := 1 to VisibleActorCount do", body)
-        self.assertIn(".B16 <> 0 then", body)
-        self.assertIn("Byte(PSlotArrF17(Slots)^[PSortedActorEntries(VisibleActorsPtr)^[SortedIndex].ActorIndex].B15 = 0), 5, 2, 1)", body)
+        self.assertIn(".Visible <> 0 then", body)
+        self.assertIn("Byte(PSlotArrF17(Slots)^[PSortedActorEntries(VisibleActorsPtr)^[SortedIndex].ActorIndex].SkipOcclusionAndTileCleanup = 0), 5, 2, 1)", "".join(body.splitlines()).replace("    ^", "^"))
         self.assertIn("Reserved: Word;", body)
         self.assertTrue(any(decl == ("procedure DrawSceneSprite(SpriteOrActorIndex: Word; TileX, TileY: Integer; "
                                      "DrawTerrainOcclusion: Byte;\n  UnusedSpriteWord: Word; "
@@ -335,19 +335,20 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]
                     if decl == "function GetRotatedTileVariant(TileX, TileY: Word): Byte;")
         self.assertIn("array[0..0, 0..18] of Byte", body)
-        self.assertIn("PKind4BFA(SlopeRotationTablePtr)^[MapFacing, DUMMY.ReadBoundedTerrainSlopeKind(TileX, TileY)]", body)
+        self.assertIn("PRotatedSlopeKindRows(SlopeRotationTablePtr)^[MapFacing, DUMMY.ReadBoundedTerrainSlopeKind(TileX, TileY)]",
+                      " ".join(body.split()))
 
     def test_heading_release_restores_client_height_from_existing_span(self) -> None:
         _, body = gen_tree.class_block(("THauptschirm",), {},
                                      {"THauptschirm": ("UeberschriftbildMouseUp",)}, {})
         self.assertIn("if PWindowState(Self)^.TitleDoubleClick = 0 then", body)
-        self.assertIn("TForm(MAP.MainScreenFormPtr).ClientHeight := PMainWindowClientHeight(@Data1400[$17A])^;", body)
+        self.assertIn("TForm(MAP.MainScreenFormPtr).ClientHeight := MainControlLayoutRows[0].Height;", body)
 
     def test_animation_sound_dispatch_keeps_removal_before_kind_read(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]
                     if decl == "procedure PlayActorSoundWithRemovalChance(ActorIndex: Word);")
         self.assertIn("if Random($64) = 1 then", body)
-        self.assertLess(body.index("RemoveActorSlot(ActorIndex);"), body.index("case PSlotArrF17(Slots)^[ActorIndex].B17 of"))
+        self.assertLess(body.index("RemoveActorSlot(ActorIndex);"), body.index("case PSlotArrF17(Slots)^[ActorIndex].Kind of"))
         for arm in ("$15, $16:", "$11: PlaySoundEffect(4);", "$12: PlaySoundEffect($2B);", "$13, $14: PlaySoundEffect(3);"):
             self.assertIn(arm, body)
 
@@ -398,8 +399,8 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
     def test_animation_dispatch_wrapper_preserves_state_pair_and_result(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]
                     if decl == "function TrySpawnOriginLinkedActor(OriginPosition: LongInt; SpawnY, SpawnX, ActorKind: Word): Boolean;")
-        self.assertIn("PPair2C04(@SpawnOriginLowWord)^ := OriginPosition;", body)
-        self.assertIn("SpawnActorAtPosition(MAP.PLong22(@SpawnX)^, ActorKind);", body)
+        self.assertIn("PLongIntValue(@SpawnOriginLowWord)^ := OriginPosition;", body)
+        self.assertIn("SpawnActorAtPosition(MAP.PLongIntValue(@SpawnX)^, ActorKind);", body)
         self.assertIn("if SpawnOriginLowWord = $FFFF then", body)
         self.assertIn("TrySpawnOriginLinkedActor := True", body)
         self.assertIn("TrySpawnOriginLinkedActor := False", body)

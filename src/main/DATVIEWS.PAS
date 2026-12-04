@@ -41,7 +41,7 @@ type
   TProgressWindowView = packed record
     Pad22: array[0..$21] of Byte;
     MessageDrawWidth: Word;
-    W24: Word;
+    UnresolvedWordAfterMessageWidth: Word;
     Pad26: array[0..$155] of Byte;
     Image: PProgressImageAnchor;
     Percent: Word;

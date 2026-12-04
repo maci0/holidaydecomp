@@ -52,12 +52,22 @@ type
   end;
 
 var
-  CompassVMT4: SEG24.TControlVMT6 absolute CompassVMT4Anchor;
+  CompassVMT4: UIBASE.TControlVMT6 absolute CompassVMT4Anchor;
   BytesCompassVMT4: array[0..31] of Byte absolute CompassVMT4Anchor;
-  CloseVMT4: SEG24.TControlVMT7 absolute CloseVMT4Anchor;
+  CloseVMT4: UIBASE.TControlVMT7 absolute CloseVMT4Anchor;
   BytesCloseVMT4: array[0..35] of Byte absolute CloseVMT4Anchor;
-  MiniVMT4: SEG24.TControlVMT7 absolute MiniVMT4Anchor;
+  MiniVMT4: UIBASE.TControlVMT7 absolute MiniVMT4Anchor;
   BytesMiniVMT4: array[0..35] of Byte absolute MiniVMT4Anchor;
   PadData1600_0000: array[0..529] of Byte absolute PadData1600_0000_L0000;
   Data1600: array[0..511] of Byte absolute PadData1600_0000_L0000;
   InfoBoxModeLookup: TInfoBoxModeLookup absolute Data1600;
+
+type
+  TMainControlLayoutRow = packed record
+    HideControl, Left, Top, Width, Height: Integer;
+  end;
+  TMainControlLayoutRows = array[0..10] of TMainControlLayoutRow;
+const
+  MainControlLayoutSizeCheck = 1 div Ord(SizeOf(TMainControlLayoutRows) = 110);
+var
+  MainControlLayoutRows: TMainControlLayoutRows absolute Data1400_L0172;

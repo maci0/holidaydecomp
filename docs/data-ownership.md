@@ -29,8 +29,8 @@ records the native byte, relocation and call-target checks.
 
 ## Directory path owners
 
-TileAnchorA retains its low 482 bytes, including the existing Maps, scenario
-and sound path views at offsets 2C, BE and 150 hex. English inserts a separate
+TileAnchorA retains its low 482 bytes. MapScenarioSoundPaths names the existing
+Maps, scenario and sound strings at offsets 2C, BE and 150 hex. English inserts a separate
 145-byte UpgradeDirectoryPath after this region. PendingGeneratedMapFileName
 is a distinct string[144] in both targets, followed by SpeechDirectoryPaths,
 a three-element string[144] array. The background timer reads the pending
@@ -40,7 +40,17 @@ The speech elements have a packed 145-byte stride. Delphi aligns the separate
 strings and the following ShutdownObjects naturally. The complete region is
 1064 bytes in German and 1210 in English. Actual-source compiler probes check
 all owner addresses relatively, every full string extent and assignment capacity
-144; they do not establish complete English production placement.
+144. Complete build equality is measured separately in [status](../STATUS.md).
+
+MusicDirectoryView names the string at offset 7A hex in Pad4E8C.
+MovieDirectoryView starts at BitmapPathHead plus 146 bytes: its 145-byte
+shortstring spans the final 102 bytes of Pad4F9C and the first 43 bytes of
+TileAnchorA. Existing wider string reads retain their original casts at the
+named field. Neither view allocates storage.
+
+SavedWindowReferences overlays seventeen four-byte references starting at
+Pad645A plus 18 bytes. The array ends at byte 86, before the existing company
+name pointer. Its nil entries and save-stream order are preserved.
 
 English also allocates ModuleHandleWord immediately before the unchanged
 108-byte ProgramAndAccountingStorage bank. SavedErrorMode is a non-owning Word alias over that
@@ -58,6 +68,20 @@ The bulk view preserves the existing backing declarations and overlaps.
 The existing six-byte game save header is language-specific: 1.000 in German
 and 1.100 in English. Conditional generation changes only its fourth byte and
 does not change its extent. These are game-format strings, not release versions.
+
+## Main layout and file menu views
+
+SCHIRM.MainControlLayoutRows views eleven packed rows of five signed Integers
+inside the existing Data1400_L0172 initializer. It covers 110 of the backing's
+142 bytes; the final 32 bytes remain outside the view. The original initializer
+and its Data1400 owner are unchanged.
+
+MAP.FileMenuState views all 18 bytes of Pad6600: two far pointers, two action
+bytes, a map-name list pointer, a Word count, a cache byte and an unresolved
+final byte. ToolPreviewState views the existing eight-byte preview allocation
+as three Words and two Bytes. OptionsFormSlot names the far pointer at byte
+eight of Pad6ED4. These absolute aliases retain the original field widths and
+allocate no storage.
 
 ## Start-screen caption owners
 
@@ -78,7 +102,8 @@ addresses and strides, string assignment capacities and the following pointer.
 Existing German caller checks retain their native addresses. The English
 control instances and expanded loader are described in the
 [start-screen reconstruction](game-binaries.md#english-start-screen-reconstruction).
-Complete English production placement remains unverified.
+The complete English build also matches its reference; see the
+[shared build evidence](game-binaries.md#exact-shared-language-builds).
 
 ## Scenario building-choice views
 

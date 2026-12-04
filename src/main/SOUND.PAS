@@ -18,7 +18,7 @@ type
     Kind: Byte;
     case Byte of
       0: (Location: LongInt; Delay: Word; Used: Byte);
-      1: (W1, W3: Word);
+      1: (LocationLowWord, LocationHighWord: Word);
   end;
   TBuildingEventSlots = array[1..BuildingEventSlotCount] of TBuildingEventSlot;
   PBuildingEventSlots = ^TBuildingEventSlots;
@@ -45,7 +45,7 @@ type
     Flags: LongInt;
     Loops: Word;
   end;
-  PLong20 = ^LongInt;
+  PLongIntValue = ^LongInt;
   TWaveMixerPlaybackView = packed record
     Pad: array[0..71] of Byte;
     Waves: array[0..42] of LongInt;
@@ -88,17 +88,17 @@ procedure ReadStateHook(var StateFile: file);
 {$ENDIF}
 
 var
-  W3DCE: Word absolute CREDIT.SoundReplayDelayHeadBytes;
+  ReplayDelayTableBase: Word absolute CREDIT.SoundReplayDelayHeadBytes;
   Pad3E24: array[0..41] of Byte absolute CREDIT.SoundLoadedFlagBytes;
 
 implementation
 
 {$IFDEF ENGLISH}
 uses WINPROCS, DUMMY, ABRECHNE, BACKGROU, DATEN, BAUMENU, SCHIRM, ENDE, GFX, MONITOR, DARSTELL,
-  SCHLUSS, GELDMENU, SEG15, ANIM, BAUEN, MAP, UEMAP2;
+  SCHLUSS, GELDMENU, WORLDOBJ, ANIM, BAUEN, MAP, UEMAP2;
 {$ELSE}
 uses WinProcs, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUMENU, SCHIRM, ENDE, GFX, MONITOR, DARSTELL,
-  SCHLUSS, GELDMENU, SEG15, ANIM, BAUEN, MAP, UEMAP2;
+  SCHLUSS, GELDMENU, WORLDOBJ, ANIM, BAUEN, MAP, UEMAP2;
 {$ENDIF}
 
 
@@ -141,7 +141,7 @@ end;
 { ADDRESS: MAIN 0x00140026 }
 procedure ReplaceBuildingFootprintKind(Y, X: Word; Kind: Byte);
 type
-  TNode20 = packed record
+  TClassifiedBuildingNodeView = packed record
     Kind: Byte;
     Pad1: array[0..1] of Byte;
     X, Y: Word;
@@ -150,7 +150,7 @@ type
     Pad10: array[0..4] of Byte;
     Percent: Byte;
   end;
-  PNode20 = ^TNode20;
+  PClassifiedBuildingNodeView = ^TClassifiedBuildingNodeView;
   TRegion20 = packed record
     Pad0: array[0..$ED] of Byte;
     Available: LongInt;
@@ -163,15 +163,15 @@ type
   end;
   TRules20 = array[0..255] of TRule20;
   PRules20 = ^TRules20;
-  TShape20 = packed record
+  TUnsignedFootprintRow = packed record
     Pad0: array[0..5] of Byte;
     Width, Height: Word;
     PadA: array[0..5] of Byte;
   end;
-  TShapes20 = array[0..255] of TShape20;
-  PShapes20 = ^TShapes20;
+  TUnsignedFootprintTable = array[0..255] of TUnsignedFootprintRow;
+  PUnsignedFootprintTable = ^TUnsignedFootprintTable;
 var
-  Node: PNode20;
+  Node: PClassifiedBuildingNodeView;
   I, J: Byte;
   Region: PRegion20;
   K: Integer;
@@ -179,16 +179,16 @@ begin
   case Kind of
     111:
       for K := 47 to Integer(ActorSlotHighWater) do
-        if MAP.PSlotArrF17(Slots)^[K].B17 in [77..80] then
+        if MAP.PSlotArrF17(Slots)^[K].Kind in [77..80] then
           ANIM.RemoveActorSlot(K);
     122, 121:
       for K := 47 to Integer(ActorSlotHighWater) do
-        if MAP.PSlotArrF17(Slots)^[K].B17 in [65] then
+        if MAP.PSlotArrF17(Slots)^[K].Kind in [65] then
           ANIM.RemoveActorSlot(K);
   end;
-  Node := PNode20(SEG15.FindClassifiedNodeAtPoint(Y, X));
-  for I := Byte(X) to Byte(PShapes20(Sel10Board)^[Kind].Width + X - 1) do
-    for J := Byte(Y) to Byte(PShapes20(Sel10Board)^[Kind].Height + Y - 1) do
+  Node := PClassifiedBuildingNodeView(WORLDOBJ.FindClassifiedNodeAtPoint(Y, X));
+  for I := Byte(X) to Byte(PUnsignedFootprintTable(Sel10Board)^[Kind].Width + X - 1) do
+    for J := Byte(Y) to Byte(PUnsignedFootprintTable(Sel10Board)^[Kind].Height + Y - 1) do
       StructureTileKindMap^[I, J] := Kind;
   Node^.Kind := Kind;
   if Kind in DATEN.StockInitializedBuildingKinds then
@@ -208,10 +208,10 @@ begin
       Percent := 0;
     end;
   end;
-  DARSTELL.RedrawMapRect(X, Y, PShapes20(Sel10Board)^[Kind].Width + X - 1,
-    PShapes20(Sel10Board)^[Kind].Height + Y - 1);
-  UEMAP2.RefreshOverviewChangedArea(X, Y, PShapes20(Sel10Board)^[Kind].Width + X - 1,
-    PShapes20(Sel10Board)^[Kind].Height + Y - 1, @PChar(OverviewMapFormPtr)^);
+  DARSTELL.RedrawMapRect(X, Y, PUnsignedFootprintTable(Sel10Board)^[Kind].Width + X - 1,
+    PUnsignedFootprintTable(Sel10Board)^[Kind].Height + Y - 1);
+  UEMAP2.RefreshOverviewChangedArea(X, Y, PUnsignedFootprintTable(Sel10Board)^[Kind].Width + X - 1,
+    PUnsignedFootprintTable(Sel10Board)^[Kind].Height + Y - 1, @PChar(OverviewMapFormPtr)^);
 end;
 {$F+}
 
@@ -270,50 +270,50 @@ end;
 { ADDRESS: MAIN 0x001403ca }
 procedure SetBuildingFootprintOwner(Position: LongInt; Actor: Byte);
 type
-  TNode20 = packed record
+  TPlacementKindView = packed record
     Pad0: array[0..6] of Byte;
     Kind: Byte;
   end;
-  PNode20 = ^TNode20;
-  TShape20 = packed record
+  PPlacementKindView = ^TPlacementKindView;
+  TUnsignedFootprintRow = packed record
     Pad0: array[0..5] of Byte;
     Width, Height: Word;
     PadA: array[0..5] of Byte;
   end;
-  TShapes20 = array[0..255] of TShape20;
-  PShapes20 = ^TShapes20;
+  TUnsignedFootprintTable = array[0..255] of TUnsignedFootprintRow;
+  PUnsignedFootprintTable = ^TUnsignedFootprintTable;
 var
   I, J: Byte;
   Coord: TFar4_20 absolute Position;
 begin
   if StructureTileKindMap^[Coord.Lo, Coord.Hi] = 31 then
   begin
-    with PNode20(SEG15.FindPlacementContainingPoint(Coord.Hi, Coord.Lo))^ do
+    with PPlacementKindView(WORLDOBJ.FindPlacementContainingPoint(Coord.Hi, Coord.Lo))^ do
     begin
-      for I := Byte(Coord.Lo) to Byte(PShapes20(Sel10Board)^[Kind].Width + Coord.Lo - 1) do
-        for J := Byte(Coord.Hi) to Byte(PShapes20(Sel10Board)^[Kind].Height + Coord.Hi - 1) do
+      for I := Byte(Coord.Lo) to Byte(PUnsignedFootprintTable(Sel10Board)^[Kind].Width + Coord.Lo - 1) do
+        for J := Byte(Coord.Hi) to Byte(PUnsignedFootprintTable(Sel10Board)^[Kind].Height + Coord.Hi - 1) do
           TileOwnerIdMap^[I, J] := Actor;
       DARSTELL.RedrawMapRect(Coord.Lo, Coord.Hi,
-        PShapes20(Sel10Board)^[Kind].Width + Coord.Lo - 1,
-        PShapes20(Sel10Board)^[Kind].Height + Coord.Hi - 1);
+        PUnsignedFootprintTable(Sel10Board)^[Kind].Width + Coord.Lo - 1,
+        PUnsignedFootprintTable(Sel10Board)^[Kind].Height + Coord.Hi - 1);
       UEMAP2.RefreshOverviewChangedArea(Coord.Lo, Coord.Hi,
-        PShapes20(Sel10Board)^[Kind].Width + Coord.Lo - 1,
-        PShapes20(Sel10Board)^[Kind].Height + Coord.Hi - 1, @PChar(OverviewMapFormPtr)^);
+        PUnsignedFootprintTable(Sel10Board)^[Kind].Width + Coord.Lo - 1,
+        PUnsignedFootprintTable(Sel10Board)^[Kind].Height + Coord.Hi - 1, @PChar(OverviewMapFormPtr)^);
     end;
   end
   else if StructureTileKindMap^[Coord.Lo, Coord.Hi] <> $FF then
   begin
-    for I := Byte(Coord.Lo) to Byte(PShapes20(Sel10Board)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]].Width
+    for I := Byte(Coord.Lo) to Byte(PUnsignedFootprintTable(Sel10Board)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]].Width
       + Coord.Lo - 1) do
-      for J := Byte(Coord.Hi) to Byte(PShapes20(Sel10Board)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]]
+      for J := Byte(Coord.Hi) to Byte(PUnsignedFootprintTable(Sel10Board)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]]
         .Height + Coord.Hi - 1) do
         TileOwnerIdMap^[I, J] := Actor;
     DARSTELL.RedrawMapRect(Coord.Lo, Coord.Hi,
-      PShapes20(Sel10Board)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]].Width + Coord.Lo - 1,
-      PShapes20(Sel10Board)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]].Height + Coord.Hi - 1);
+      PUnsignedFootprintTable(Sel10Board)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]].Width + Coord.Lo - 1,
+      PUnsignedFootprintTable(Sel10Board)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]].Height + Coord.Hi - 1);
     UEMAP2.RefreshOverviewChangedArea(Coord.Lo, Coord.Hi,
-      PShapes20(Sel10Board)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]].Width + Coord.Lo - 1,
-      PShapes20(Sel10Board)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]].Height + Coord.Hi - 1,
+      PUnsignedFootprintTable(Sel10Board)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]].Width + Coord.Lo - 1,
+      PUnsignedFootprintTable(Sel10Board)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]].Height + Coord.Hi - 1,
         @PChar(OverviewMapFormPtr)^);
   end;
 end;
@@ -382,9 +382,9 @@ begin
           Coord := Next;
           if not ANIM.HasAnyActorAtTile(Coord.Y, Coord.X) then
             case Random(3) of
-              0: ANIM.SpawnActorAtPosition(MAP.PLong22(@Coord)^, 43);
-              1: ANIM.SpawnActorAtPosition(MAP.PLong22(@Coord)^, 44);
-              2: ANIM.SpawnActorAtPosition(MAP.PLong22(@Coord)^, 45);
+              0: ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@Coord)^, 43);
+              1: ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@Coord)^, 44);
+              2: ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@Coord)^, 45);
             end;
         end;
       end;
@@ -405,8 +405,8 @@ begin
   GFX.ScaleCoarseMapDiamondAndRedraw(AreaEffectCenterX, AreaEffectCenterY, 50, 30, 1);
   if EventCompensationEnabled <> 0 then
   begin
-    SEG15.AdjustActorBalance(PLong20(@MAP.EventCompensationLowWord)^, 1);
-    GELDMENU.AddFinanceAccountValue($6A, PLong20(@MAP.EventCompensationLowWord)^,
+    WORLDOBJ.AdjustActorBalance(PLongIntValue(@MAP.EventCompensationLowWord)^, 1);
+    GELDMENU.AddFinanceAccountValue($6A, PLongIntValue(@MAP.EventCompensationLowWord)^,
       GELDMENU.PFinanceWindowStateView(@PChar(MAP.FinanceMenuFormPtr)^));
     GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
   end;
@@ -434,7 +434,7 @@ begin
         ((TerrainBaseKindMap^[I, J] >= 10) and (TerrainBaseKindMap^[I, J] <= 58))) and
         (TileOwnerIdMap^[I, J] = Actor) then
       begin
-        SEG15.DemolishTileOrBuilding(Coord, 0);
+        WORLDOBJ.DemolishTileOrBuilding(Coord, 0);
         if (PrimaryActorTileStateMap^[I, J] <> $FF) or (SecondaryActorTileStateMap^[I, J] <> $FF) then
           for K := 47 to Integer(ActorSlotHighWater) do
             if (Slots^[K].Coordinate0 = Word(I)) and (Slots^[K].Coordinate1 = Word(J)) then
@@ -465,7 +465,7 @@ begin
           if TileOwnerIdMap^[I, J] = 1 then
             CompensationAmount := CompensationAmount + GFX.PBuildingPriceTable(BuildingPricesPtr)
               ^[StructureTileKindMap^[I, J]].BasePrice div 2;
-          SEG15.DemolishTileOrBuilding(Coord, 0);
+          WORLDOBJ.DemolishTileOrBuilding(Coord, 0);
         end;
         if (GFX.GetMinCellHeight(I, J) <= 1) and
           ((PrimaryActorTileStateMap^[I, J] <> $FF) or (SecondaryActorTileStateMap^[I, J] <> $FF)) then
@@ -484,8 +484,8 @@ procedure CreditLowTerrainDamageCompensation;
 begin
   if EventCompensationEnabled <> 0 then
   begin
-    SEG15.AdjustActorBalance(PLong20(@MAP.EventCompensationLowWord)^, 1);
-    GELDMENU.AddFinanceAccountValue($6A, PLong20(@MAP.EventCompensationLowWord)^,
+    WORLDOBJ.AdjustActorBalance(PLongIntValue(@MAP.EventCompensationLowWord)^, 1);
+    GELDMENU.AddFinanceAccountValue($6A, PLongIntValue(@MAP.EventCompensationLowWord)^,
       GELDMENU.PFinanceWindowStateView(@PChar(MAP.FinanceMenuFormPtr)^));
     GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
   end;
@@ -529,8 +529,8 @@ procedure CreditRandomTileDamageCompensation;
 begin
   if EventCompensationEnabled <> 0 then
   begin
-    SEG15.AdjustActorBalance(PLong20(@MAP.EventCompensationLowWord)^, 1);
-    GELDMENU.AddFinanceAccountValue($6A, PLong20(@MAP.EventCompensationLowWord)^,
+    WORLDOBJ.AdjustActorBalance(PLongIntValue(@MAP.EventCompensationLowWord)^, 1);
+    GELDMENU.AddFinanceAccountValue($6A, PLongIntValue(@MAP.EventCompensationLowWord)^,
       GELDMENU.PFinanceWindowStateView(@PChar(MAP.FinanceMenuFormPtr)^));
     GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
   end;
@@ -617,13 +617,13 @@ end;
 { ADDRESS: MAIN 0x00141000 }
 procedure ClearSabotageTargetAtTile(Y, X: Integer);
 type
-  TShape20 = packed record
+  TSignedFootprintRow = packed record
     Pad0: array[0..5] of Byte;
     Width, Height: Integer;
     PadA: array[0..5] of Byte;
   end;
-  TShapes20 = array[0..255] of TShape20;
-  PShapes20 = ^TShapes20;
+  TSignedFootprintTable = array[0..255] of TSignedFootprintRow;
+  PSignedFootprintTable = ^TSignedFootprintTable;
 var
   I, J: Integer;
   Kind: Byte;
@@ -634,9 +634,9 @@ begin
   DemolishTileOrBuilding(Coord, 0);
   ClearInitialObjectKinds(Y, X);
   if not (Kind in TerrainLikeStructureKinds) then
-    for J := X to PShapes20(Sel10Board)^[Kind].Width + X - 1 do
-      for I := Y to PShapes20(Sel10Board)^[Kind].Height + Y - 1 do
-        SpawnActorAtPosition(MAP.PLong22(@J)^, $DB);
+    for J := X to PSignedFootprintTable(Sel10Board)^[Kind].Width + X - 1 do
+      for I := Y to PSignedFootprintTable(Sel10Board)^[Kind].Height + Y - 1 do
+        SpawnActorAtPosition(MAP.PLongIntValue(@J)^, $DB);
 end;
 {$F+}
 
@@ -690,7 +690,7 @@ type
   end;
   PPlacementCountdownView = ^TPlacementCountdownView;
   TEventRule20 = packed record
-    W0: Word;
+    CountdownIncrement: Word;
     Tail: array[0..17] of Byte;
   end;
   TEventRules20 = array[0..255] of TEventRule20;
@@ -746,9 +746,9 @@ begin
               10:
                 if StructureTileKindMap^[X, Y] = 31 then
                 begin
-                  Node := PPlacementCountdownView(SEG15.FindPlacementContainingPoint(Y, X));
+                  Node := PPlacementCountdownView(WORLDOBJ.FindPlacementContainingPoint(Y, X));
                   with Node^ do
-                    TicksRemaining := TicksRemaining + PEventRules20(BuildingAttributesPtr)^[Kind].W0;
+                    TicksRemaining := TicksRemaining + PEventRules20(BuildingAttributesPtr)^[Kind].CountdownIncrement;
                 end
                 else Delay := 0;
             end;
@@ -824,7 +824,7 @@ var
 begin
   case Kind of
     0: MONITOR.QueueNewsMessage($21, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
-    3: SpawnActorAtPosition(MAP.PLong22(@X)^, 3);
+    3: SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 3);
     1: ClearSabotageTargetAtTile(Y, X);
     2: MONITOR.QueueNewsMessage($2F, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
     4: MONITOR.QueueNewsMessage($30, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
@@ -884,7 +884,7 @@ var
   SabotageEvents: PSabotageEventSlots absolute MAP.SabotageEventSlotsOffset;
   Coord: LongInt absolute X;
 begin
-  SEG15.AdjustActorBalance(-PAmounts20(SabotageActionsPtr)^[Kind].Amount, Actor);
+  WORLDOBJ.AdjustActorBalance(-PAmounts20(SabotageActionsPtr)^[Kind].Amount, Actor);
   if Actor = 1 then
   begin
     GELDMENU.AddFinanceAccountValue(106, -PAmounts20(SabotageActionsPtr)^[Kind].Amount,
@@ -946,12 +946,12 @@ var
   I: Integer;
   Coord: GFX.TMapPoint;
 begin
-  if not GFX.IsValidPackedMapPoint(MAP.PLong22(@X)^) then
+  if not GFX.IsValidPackedMapPoint(MAP.PLongIntValue(@X)^) then
     GFX.ShowStatusMessage(22)
   else if TileOwnerIdMap^[X, Y] = Actor then
     GFX.ShowStatusMessage(25)
   else if (Actor = 1) and
-    (PRequestCosts20(SabotageActionsPtr)^[Kind].Amount > SEG15.GetActorBalance(Actor)) then
+    (PRequestCosts20(SabotageActionsPtr)^[Kind].Amount > WORLDOBJ.GetActorBalance(Actor)) then
     GFX.ShowStatusMessage(14)
   else
     case Kind of
@@ -964,7 +964,7 @@ begin
             if StructureTileKindMap^[X, Y] = PRequestCosts20(SabotageActionsPtr)^[Kind].Allowed[I] then
             begin
               I := 5;
-              GFX.NormalizeMapPoint(MAP.PLong22(@X)^, Coord);
+              GFX.NormalizeMapPoint(MAP.PLongIntValue(@X)^, Coord);
               ChargeAndAttemptSabotage(Actor, Kind, Coord.Y, Coord.X, 120);
             end;
             Inc(I);
@@ -979,21 +979,21 @@ begin
       1:
         if not (StructureTileKindMap^[X, Y] in DATEN.TerrainLikeStructureKinds) then
         begin
-          GFX.NormalizeMapPoint(MAP.PLong22(@X)^, Coord);
+          GFX.NormalizeMapPoint(MAP.PLongIntValue(@X)^, Coord);
           ChargeAndAttemptSabotage(Actor, Kind, Coord.Y, Coord.X, 10);
         end
         else GFX.ShowStatusMessage(26);
       2:
         if not (StructureTileKindMap^[X, Y] in DATEN.TerrainLikeStructureKinds) then
         begin
-          GFX.NormalizeMapPoint(MAP.PLong22(@X)^, Coord);
+          GFX.NormalizeMapPoint(MAP.PLongIntValue(@X)^, Coord);
           ChargeAndAttemptSabotage(Actor, Kind, Coord.Y, Coord.X, 90);
         end
         else GFX.ShowStatusMessage(26);
       4:
         if not (StructureTileKindMap^[X, Y] in DATEN.TerrainLikeStructureKinds) then
         begin
-          GFX.NormalizeMapPoint(MAP.PLong22(@X)^, Coord);
+          GFX.NormalizeMapPoint(MAP.PLongIntValue(@X)^, Coord);
           ChargeAndAttemptSabotage(Actor, Kind, Coord.Y, Coord.X, 90);
         end
         else GFX.ShowStatusMessage(26);
@@ -1002,7 +1002,7 @@ begin
         begin
           if PRequestRules20(BuildingAttributesPtr)^[StructureTileKindMap^[X, Y]].WA = 9 then
           begin
-            GFX.NormalizeMapPoint(MAP.PLong22(@X)^, Coord);
+            GFX.NormalizeMapPoint(MAP.PLongIntValue(@X)^, Coord);
             ChargeAndAttemptSabotage(Actor, Kind, Coord.Y, Coord.X, 90);
           end
           else GFX.ShowStatusMessage(26);
@@ -1113,7 +1113,7 @@ var
 begin
   if DATEN.GameFeatureFlags[2] <> 0 then
   begin
-    SetWaveOutputVolume(PLong20(@MAP.Pad633C[4])^);
+    SetWaveOutputVolume(PLongIntValue(@MAP.Pad633C[4])^);
     if PWaveMixerPlaybackView(@MAP.TileAnchorB)^.MixSession = 0 then goto Done;
       WaveMixCloseChannel(PWaveMixerPlaybackView(@MAP.TileAnchorB)^.MixSession, 0, 0, 1);
       for I := 1 to 42 do
@@ -1135,48 +1135,48 @@ var
   Name: string;
 begin
   case Index of
-    1: Name := PAudioDirectory(@MAP.TileAnchorA[$150])^ + 'waal.wav';
-    2: Name := PAudioDirectory(@MAP.TileAnchorA[$150])^ + 'chikli8b.wav';
-    3: Name := PAudioDirectory(@MAP.TileAnchorA[$150])^ + 'hupe.wav';
-    4: Name := PAudioDirectory(@MAP.TileAnchorA[$150])^ + 'hupe3.wav';
-    5: Name := PAudioDirectory(@MAP.TileAnchorA[$150])^ + 'abris18b.wav';
-    6: Name := PAudioDirectory(@MAP.TileAnchorA[$150])^ + 'elektriz.wav';
-    7: Name := PAudioDirectory(@MAP.TileAnchorA[$150])^ + 'loewe8b.wav';
-    8: Name := PAudioDirectory(@MAP.TileAnchorA[$150])^ + 'butthi8b.wav';
-    9: Name := PAudioDirectory(@MAP.TileAnchorA[$150])^ + 'buttmi8b.wav';
-    10: Name := PAudioDirectory(@MAP.TileAnchorA[$150])^ + 'buttlo8b.wav';
-    11: Name := PAudioDirectory(@MAP.TileAnchorA[$150])^ + 'clicla8b.wav';
-    12: Name := PAudioDirectory(@MAP.TileAnchorA[$150])^ + 'duck8b.wav';
-    13: Name := PAudioDirectory(@MAP.TileAnchorA[$150])^ + 'auf8b.wav';
-    14: Name := PAudioDirectory(@MAP.TileAnchorA[$150])^ + 'zu8b.wav';
-    15: Name := PAudioDirectory(@MAP.TileAnchorA[$150])^ + 'bike38b.wav';
-    16: Name := PAudioDirectory(@MAP.TileAnchorA[$150])^ + 'brandung.wav';
-    17: Name := PAudioDirectory(@MAP.TileAnchorA[$150])^ + 'strasb8b.wav';
-    18: Name := PAudioDirectory(@MAP.TileAnchorA[$150])^ + 'brems8b.wav';
-    19: Name := PAudioDirectory(@MAP.TileAnchorA[$150])^ + 'hammer.wav';
-    20: Name := PAudioDirectory(@MAP.TileAnchorA[$150])^ + 'aukha8b.wav';
-    21: Name := PAudioDirectory(@MAP.TileAnchorA[$150])^ + 'crashku1.wav';
-    22: Name := PAudioDirectory(@MAP.TileAnchorA[$150])^ + 'exploku1.wav';
-    23: Name := PAudioDirectory(@MAP.TileAnchorA[$150])^ + 'exploku2.wav';
-    24: Name := PAudioDirectory(@MAP.TileAnchorA[$150])^ + 'fliegst2.wav';
-    25: Name := PAudioDirectory(@MAP.TileAnchorA[$150])^ + 'elefant.wav';
+    1: Name := PAudioDirectory(@MAP.MapScenarioSoundPaths.SoundDirectory)^ + 'waal.wav';
+    2: Name := PAudioDirectory(@MAP.MapScenarioSoundPaths.SoundDirectory)^ + 'chikli8b.wav';
+    3: Name := PAudioDirectory(@MAP.MapScenarioSoundPaths.SoundDirectory)^ + 'hupe.wav';
+    4: Name := PAudioDirectory(@MAP.MapScenarioSoundPaths.SoundDirectory)^ + 'hupe3.wav';
+    5: Name := PAudioDirectory(@MAP.MapScenarioSoundPaths.SoundDirectory)^ + 'abris18b.wav';
+    6: Name := PAudioDirectory(@MAP.MapScenarioSoundPaths.SoundDirectory)^ + 'elektriz.wav';
+    7: Name := PAudioDirectory(@MAP.MapScenarioSoundPaths.SoundDirectory)^ + 'loewe8b.wav';
+    8: Name := PAudioDirectory(@MAP.MapScenarioSoundPaths.SoundDirectory)^ + 'butthi8b.wav';
+    9: Name := PAudioDirectory(@MAP.MapScenarioSoundPaths.SoundDirectory)^ + 'buttmi8b.wav';
+    10: Name := PAudioDirectory(@MAP.MapScenarioSoundPaths.SoundDirectory)^ + 'buttlo8b.wav';
+    11: Name := PAudioDirectory(@MAP.MapScenarioSoundPaths.SoundDirectory)^ + 'clicla8b.wav';
+    12: Name := PAudioDirectory(@MAP.MapScenarioSoundPaths.SoundDirectory)^ + 'duck8b.wav';
+    13: Name := PAudioDirectory(@MAP.MapScenarioSoundPaths.SoundDirectory)^ + 'auf8b.wav';
+    14: Name := PAudioDirectory(@MAP.MapScenarioSoundPaths.SoundDirectory)^ + 'zu8b.wav';
+    15: Name := PAudioDirectory(@MAP.MapScenarioSoundPaths.SoundDirectory)^ + 'bike38b.wav';
+    16: Name := PAudioDirectory(@MAP.MapScenarioSoundPaths.SoundDirectory)^ + 'brandung.wav';
+    17: Name := PAudioDirectory(@MAP.MapScenarioSoundPaths.SoundDirectory)^ + 'strasb8b.wav';
+    18: Name := PAudioDirectory(@MAP.MapScenarioSoundPaths.SoundDirectory)^ + 'brems8b.wav';
+    19: Name := PAudioDirectory(@MAP.MapScenarioSoundPaths.SoundDirectory)^ + 'hammer.wav';
+    20: Name := PAudioDirectory(@MAP.MapScenarioSoundPaths.SoundDirectory)^ + 'aukha8b.wav';
+    21: Name := PAudioDirectory(@MAP.MapScenarioSoundPaths.SoundDirectory)^ + 'crashku1.wav';
+    22: Name := PAudioDirectory(@MAP.MapScenarioSoundPaths.SoundDirectory)^ + 'exploku1.wav';
+    23: Name := PAudioDirectory(@MAP.MapScenarioSoundPaths.SoundDirectory)^ + 'exploku2.wav';
+    24: Name := PAudioDirectory(@MAP.MapScenarioSoundPaths.SoundDirectory)^ + 'fliegst2.wav';
+    25: Name := PAudioDirectory(@MAP.MapScenarioSoundPaths.SoundDirectory)^ + 'elefant.wav';
     26: Name := PAudioDirectory(@MAP.SpeechDirectoryPaths[0])^ + 'zum1.wav';
     27: Name := PAudioDirectory(@MAP.SpeechDirectoryPaths[0])^ + 'zum2.wav';
     28: Name := PAudioDirectory(@MAP.SpeechDirectoryPaths[0])^ + 'zum3.wav';
-    29: Name := PAudioDirectory(@MAP.TileAnchorA[$150])^ + 'hublop8b.wav';
-    30: Name := PAudioDirectory(@MAP.TileAnchorA[$150])^ + 'klaerku.wav';
-    31: Name := PAudioDirectory(@MAP.TileAnchorA[$150])^ + 'klonga8b.wav';
-    32: Name := PAudioDirectory(@MAP.TileAnchorA[$150])^ + 'kranku.wav';
-    33: Name := PAudioDirectory(@MAP.TileAnchorA[$150])^ + 'kreisse.wav';
-    34: Name := PAudioDirectory(@MAP.TileAnchorA[$150])^ + 'moew2.wav';
-    35: Name := PAudioDirectory(@MAP.TileAnchorA[$150])^ + 'nebel48b.wav';
-    36: Name := PAudioDirectory(@MAP.TileAnchorA[$150])^ + 'newskurz.wav';
-    37: Name := PAudioDirectory(@MAP.TileAnchorA[$150])^ + 'payedit2.wav';
-    38: Name := PAudioDirectory(@MAP.TileAnchorA[$150])^ + 'pressl.wav';
-    39: Name := PAudioDirectory(@MAP.TileAnchorA[$150])^ + 'saege.wav';
-    40: Name := PAudioDirectory(@MAP.TileAnchorA[$150])^ + 'putt.wav';
-    41: Name := PAudioDirectory(@MAP.TileAnchorA[$150])^ + 'hole-in.wav';
-    42: Name := PAudioDirectory(@MAP.TileAnchorA[$150])^ + 'disco.wav';
+    29: Name := PAudioDirectory(@MAP.MapScenarioSoundPaths.SoundDirectory)^ + 'hublop8b.wav';
+    30: Name := PAudioDirectory(@MAP.MapScenarioSoundPaths.SoundDirectory)^ + 'klaerku.wav';
+    31: Name := PAudioDirectory(@MAP.MapScenarioSoundPaths.SoundDirectory)^ + 'klonga8b.wav';
+    32: Name := PAudioDirectory(@MAP.MapScenarioSoundPaths.SoundDirectory)^ + 'kranku.wav';
+    33: Name := PAudioDirectory(@MAP.MapScenarioSoundPaths.SoundDirectory)^ + 'kreisse.wav';
+    34: Name := PAudioDirectory(@MAP.MapScenarioSoundPaths.SoundDirectory)^ + 'moew2.wav';
+    35: Name := PAudioDirectory(@MAP.MapScenarioSoundPaths.SoundDirectory)^ + 'nebel48b.wav';
+    36: Name := PAudioDirectory(@MAP.MapScenarioSoundPaths.SoundDirectory)^ + 'newskurz.wav';
+    37: Name := PAudioDirectory(@MAP.MapScenarioSoundPaths.SoundDirectory)^ + 'payedit2.wav';
+    38: Name := PAudioDirectory(@MAP.MapScenarioSoundPaths.SoundDirectory)^ + 'pressl.wav';
+    39: Name := PAudioDirectory(@MAP.MapScenarioSoundPaths.SoundDirectory)^ + 'saege.wav';
+    40: Name := PAudioDirectory(@MAP.MapScenarioSoundPaths.SoundDirectory)^ + 'putt.wav';
+    41: Name := PAudioDirectory(@MAP.MapScenarioSoundPaths.SoundDirectory)^ + 'hole-in.wav';
+    42: Name := PAudioDirectory(@MAP.MapScenarioSoundPaths.SoundDirectory)^ + 'disco.wav';
   end;
   GetSoundEffectFilePath := Name;
 end;
@@ -1191,8 +1191,8 @@ type
   end;
   TWaveMixConfigBuffer = packed record
     Size: Word;
-    L2: LongInt;
-    W6, W8: Word;
+    UnresolvedConfigLong: LongInt;
+    UnresolvedConfigWord, UnwrittenConfigWord: Word;
   end;
   TSoundEffectLoadedTable = array[1..42] of Boolean;
 var
@@ -1211,16 +1211,16 @@ begin
     Result := waveOutGetVolume(0, @Wave.StereoVolume);
     MAP.WaveEffectsVolume := (Wave.StereoVolume and $FFFF) div $28F;
     MAP.NewsVolume := MAP.WaveEffectsVolume;
-    PLong20(@MAP.Pad633C[4])^ := MAP.WaveEffectsVolume;
-    PLong20(@MAP.MidiVolumeBits)^ := MAP.WaveEffectsVolume;
+    PLongIntValue(@MAP.Pad633C[4])^ := MAP.WaveEffectsVolume;
+    PLongIntValue(@MAP.MidiVolumeBits)^ := MAP.WaveEffectsVolume;
     FillChar(Wave.Waves[1], 168, 0);
     Wave.MixSession := 0;
     Info.Size := 20;
     if WaveMixGetInfo(@Info) <> 0 then
       MessageBeep($FFFF);
     Config.Size := 10;
-    Config.L2 := 1;
-    Config.W6 := 1;
+    Config.UnresolvedConfigLong := 1;
+    Config.UnresolvedConfigWord := 1;
     Wave.MixSession := WaveMixConfigureInit(@Config);
     for I := 1 to 42 do
     begin
@@ -1259,7 +1259,8 @@ begin
       Playback.Channel := 0;
       Playback.Wave := PWaveMixerPlaybackView(@MAP.TileAnchorB)^.Waves[EffectIndex];
       WaveMixPlay(Playback);
-      PSoundReplayCountdownTable(@MAP.SwapP22A)^[EffectIndex] := PSoundReplayDelayTable(@W3DCE)^[EffectIndex];
+      PSoundReplayCountdownTable(@MAP.SwapP22A)^[EffectIndex] :=
+        PSoundReplayDelayTable(@ReplayDelayTableBase)^[EffectIndex];
     end;
   end;
 end;

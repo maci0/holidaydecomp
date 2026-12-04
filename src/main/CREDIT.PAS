@@ -9,7 +9,7 @@ unit Credit;
 {$F+}
 interface
 
-uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, GFX, DATEN, SEG24;
+uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, GFX, DATEN, UIBASE;
 
 type
   TCreditCloseButton = object(DATEN.TButtonCallbacks)
@@ -46,7 +46,7 @@ uses WinProcs, WinTypes, INFOBOXU, KOMPASS, LADEN, OPTIONEN, WASNUN, OBJEKT, MAP
 { ADDRESS: MAIN 0x00063c0f }
 procedure TCreditCloseButton.Activate;
 begin
-  CloseCredits(@PByte6(MAP.MapWorkspacePointers[MAP.CreditWindowSlot])^);
+  CloseCredits(@PByteValue(MAP.MapWorkspacePointers[MAP.CreditWindowSlot])^);
 end;
 
 { ADDRESS: MAIN 0x00063c42 }
@@ -78,7 +78,7 @@ begin
   Credit.PressedButtonBitmap.LoadFromFile(MAP.BitmapDirectory + 'stknpr.bmp');
   PNativeCreditCloseButton(@Credit.CloseButton)^.Initialize(
     @Credit.ButtonBitmap, @Credit.PressedButtonBitmap,
-    PCreditCaptionView(PPtr6(@MAP.Pad734E)^)^.Caption, 9, $F8, $1C4, $90, $16);
+    PCreditCaptionView(PPointerSlot(@MAP.Pad734E)^)^.Caption, 9, $F8, $1C4, $90, $16);
   PNativeCreditCloseButton(@Credit.CornerCloseButton)^.Initialize(
     @MAP.ShutdownObjects[0], @MAP.ShutdownObjects[1], '', 9, 0, 0, $10, $10);
   Credit.Image.Height := 480;
@@ -91,7 +91,7 @@ begin
   TForm(@Window).Top := (Integer(MAP.DisplayHeight) - 480) div 2;
   TForm(@Window).Left := (Integer(MAP.DisplayWidth) - 640) div 2;
   Credit.CornerCloseButton.Enable(Pointer(Credit.Image));
-  TControl(PPtr6(@MAP.Pad6ED4[8])^).Enabled := False;
+  TControl(PPointerSlot(@MAP.OptionsFormSlot.FormPtr)^).Enabled := False;
   TForm(@Window).Show;
 end;
 
@@ -99,10 +99,10 @@ end;
 procedure CloseCredits;
 begin
   TCreditform(P).Hide;
-  TControl(PPtr6(@MAP.Pad6ED4[8])^).Enabled := True;
-  TObject(PPtr6(@TCreditform(P).UnrecoveredState[0])^).Free;
-  TObject(PPtr6(@TCreditform(P).UnrecoveredState[4])^).Free;
-  TObject(PPtr6(@TCreditform(P).UnrecoveredState[8])^).Free;
+  TControl(PPointerSlot(@MAP.OptionsFormSlot.FormPtr)^).Enabled := True;
+  TObject(PPointerSlot(@TCreditform(P).UnrecoveredState[0])^).Free;
+  TObject(PPointerSlot(@TCreditform(P).UnrecoveredState[4])^).Free;
+  TObject(PPointerSlot(@TCreditform(P).UnrecoveredState[8])^).Free;
   TCreditform(P).Close;
 end;
 

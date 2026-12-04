@@ -1,4 +1,4 @@
-unit SEG15;
+unit WORLDOBJ;
 { Reconstructed scaffold, holiday.exe code segment 15 (13684 bytes).
   This is unit; the original kept its forms inside the segment's own  unit (docs/tree.md).
   Evidence: no strings, logic-only unit, name unknown.
@@ -44,10 +44,10 @@ implementation
 
 {$IFDEF ENGLISH}
 uses SESSION, DATEN, BAUMENU, GFX, DARSTELL, SCHLUSS, GELDMENU, UBERMENU, ANIM, EREIGN, SOUND, MAP,
-  UEMAP2, SEG24;
+  UEMAP2, UIBASE;
 {$ELSE}
 uses DATEN, BAUMENU, GFX, DARSTELL, SCHLUSS, GELDMENU, UBERMENU, ANIM, EREIGN, SOUND, MAP, UEMAP2,
-  SEG24;
+  UIBASE;
 {$ENDIF}
 
 { ADDRESS: MAIN 0x000f0002 }
@@ -57,7 +57,7 @@ type
  TClassZeroEventNodeView=packed record
   Kind:Byte;Flags:array[0..1]of Byte;
   case Byte of
-   0:(X,Y:SmallInt;B7:Byte;Next:PClassZeroEventNodeView;
+   0:(X,Y:SmallInt;UnreadByteBeforeLink:Byte;Next:PClassZeroEventNodeView;
       Gap:array[0..3]of Byte;Count:SmallInt;Rest:array[0..25]of Byte);
    1:(XY:LongInt);
  end;
@@ -65,7 +65,7 @@ type
  TSecondListEventNodeView=packed record
   Kind:Byte;Flags:array[0..1]of Byte;
   case Byte of
-   0:(X,Y:SmallInt;B7:Byte;Next:PSecondListEventNodeView;
+   0:(X,Y:SmallInt;UnreadByteBeforeLink:Byte;Next:PSecondListEventNodeView;
       Gap:array[0..8]of Byte;SpawnThreshold:Byte;Rest:array[0..4]of Byte);
    1:(XY:LongInt);
  end;
@@ -524,9 +524,9 @@ type
  TStatisticsGroupView=packed record Value:LongInt;Entries:array[0..9]of LongInt;end;
  TRegionStatisticsView=packed record Groups:array[-1..2]of TStatisticsGroupView;Details:array[3..9]of LongInt;end;
  TRegionContributionView=packed record
-  F0:SmallInt;ClassNineOrTenTileCount:Byte;Opaque:array[0..30]of Byte;
+  UnreadRegionId:SmallInt;ClassNineOrTenTileCount:Byte;Opaque:array[0..30]of Byte;
   Stats:TRegionStatisticsView;Others:array[0..611]of Byte;
-  LandTileCount,Kind12AndFootprintCount,F356:Word;First,Second,Next:Pointer;
+  LandTileCount,Kind12AndFootprintCount,SecondaryRegionCount:Word;First,Second,Next:Pointer;
  end;
  PRegionContributionView=^TRegionContributionView;
  TGlobalStatisticsView=packed record Count:Word;First,
@@ -552,7 +552,8 @@ begin
   case PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassId of
    6:Region^.Kind12AndFootprintCount:=
      Region^.Kind12AndFootprintCount+LongInt(PTileFootprintContributionTable(MAP.Sel10Board)^[Kind].RegionCounterContribution);
-   else Region^.F356:=Region^.F356+LongInt(PTileFootprintContributionTable(MAP.Sel10Board)^[Kind].RegionCounterContribution);
+   else Region^.SecondaryRegionCount:=Region^.SecondaryRegionCount+LongInt(PTileFootprintContributionTable(
+     MAP.Sel10Board)^[Kind].RegionCounterContribution);
   end;
   case DATEN.ClassCategories[PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassId] of
    0:begin
@@ -603,9 +604,9 @@ type
  TStatisticsGroupView=packed record Value:LongInt;Entries:array[0..9]of LongInt;end;
  TRegionStatisticsView=packed record Groups:array[-1..2]of TStatisticsGroupView;Details:array[3..9]of LongInt;end;
  TRegionContributionView=packed record
-  F0:SmallInt;ClassNineOrTenTileCount:Byte;Opaque:array[0..30]of Byte;
+  UnreadRegionId:SmallInt;ClassNineOrTenTileCount:Byte;Opaque:array[0..30]of Byte;
   Stats:TRegionStatisticsView;Others:array[0..611]of Byte;
-  LandTileCount,Kind12AndFootprintCount,F356:Word;First,Second,Next:Pointer;
+  LandTileCount,Kind12AndFootprintCount,SecondaryRegionCount:Word;First,Second,Next:Pointer;
  end;
  PRegionContributionView=^TRegionContributionView;
  TGlobalStatisticsView=packed record Count:Word;First,
@@ -631,7 +632,8 @@ begin
   case PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassId of
    6:Region^.Kind12AndFootprintCount:=
      Region^.Kind12AndFootprintCount-LongInt(PTileFootprintContributionTable(MAP.Sel10Board)^[Kind].RegionCounterContribution);
-   else Region^.F356:=Region^.F356-LongInt(PTileFootprintContributionTable(MAP.Sel10Board)^[Kind].RegionCounterContribution);
+   else Region^.SecondaryRegionCount:=Region^.SecondaryRegionCount-LongInt(PTileFootprintContributionTable(
+     MAP.Sel10Board)^[Kind].RegionCounterContribution);
   end;
   case DATEN.ClassCategories[PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassId] of
    0:begin
@@ -742,7 +744,7 @@ var
 begin
   { Native leaves the result undefined when no matching class/node is found. }
   Found := False;
-  GFX.NormalizeMapPoint(MAP.PLong22(@XCoord)^, Point);
+  GFX.NormalizeMapPoint(MAP.PLongIntValue(@XCoord)^, Point);
   case DATEN.ClassCategories[PKindRules(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Point.X, Point.Y]].ClassID] of
     0:
       begin
@@ -780,7 +782,7 @@ procedure QueryClassifiedNodeValues(X,Y:SmallInt;var Kind:Byte;var Total,Value:L
  var Count:SmallInt;var State,Extra:Byte);
 type
  PFirstRegionChildView=^TFirstRegionChildView;PSecondRegionChildView=^TSecondRegionChildView;
- TFirstRegionChildView=packed record F0:Word;
+ TFirstRegionChildView=packed record UnreadChildPrefix:Word;
  NodeState:Byte;
  X,Y:Word;
  Kind:Byte;
@@ -792,7 +794,7 @@ type
  Rest:array[0..20]of Byte;
  end;
  
- TSecondRegionChildView=packed record F0:Word;
+ TSecondRegionChildView=packed record UnreadChildPrefix:Word;
  NodeState:Byte;
  X,Y:Word;
  Kind:Byte;
@@ -812,7 +814,7 @@ var FirstChild:PFirstRegionChildView;SecondChild:PSecondRegionChildView;Found:Bo
  Second:PSecondRegionChildView absolute MAP.SecondRegionChildHeadOffset;
 begin
  Found:=False;
- GFX.NormalizeMapPoint(MAP.PLong22(@Y)^,Point);
+ GFX.NormalizeMapPoint(MAP.PLongIntValue(@Y)^,Point);
  Count:=0;
  case DATEN.ClassCategories[PTiles(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Point.X,Point.Y]].ClassID] of
   0:begin
@@ -895,9 +897,9 @@ procedure SetClassifiedNodeStateAtPoint(TileY, TileX: SmallInt; NodeState: Byte)
 type
   PItem = ^TItem;
   TItem = packed record
-    F0, F1, State: Byte;
+    UnreadKindByte, UnreadByteBeforeState, State: Byte;
     X, Y: Word;
-    F7: Byte;
+    UnreadByteBeforeLink: Byte;
     Next: PItem;
   end;
   TTile = packed record
@@ -915,7 +917,7 @@ var
   Point: GFX.TMapPoint;
 begin
   Found := False;
-  GFX.NormalizeMapPoint(MAP.PLong22(@TileX)^, Point);
+  GFX.NormalizeMapPoint(MAP.PLongIntValue(@TileX)^, Point);
   case DATEN.ClassCategories[PTiles(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Point.X, Point.Y]].ClassID] of
     0:
       begin
@@ -981,7 +983,7 @@ begin
   UEMAP2.RefreshOverviewChangedArea(Y, X,
     GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Width + Y - 1,
     GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Height + X - 1,
-    @SCHLUSS.PSlot13(MAP.OverviewMapFormPtr)^);
+    @SCHLUSS.PPointerSlot(MAP.OverviewMapFormPtr)^);
   RegisterPendingPlacement(Byte(Y), Byte(X), Kind, Code);
 end;
 {$F+}
@@ -1028,7 +1030,8 @@ end;
 { ADDRESS: MAIN 0x000f1de9 }
 procedure ApplyCompletedPlacementTiles(P:Pointer);
 type
- TNode=packed record B0:Byte;X,Y:SmallInt;Unknown05:Word;Kind:Byte;Code:ShortInt;Next:Pointer;end;PNode=^TNode;
+ TNode=packed record UnreadPrefixByte:Byte;X,Y:SmallInt;UnreadCountdownWord:Word;Kind:Byte;Code:ShortInt;
+   Next:Pointer;end;PNode=^TNode;
  TCompletedPlacementFootprint=packed record Count:SmallInt;Pad:array[0..3]of
    Byte;FootprintWidth,FootprintHeight,VariantStride:SmallInt;Rest:array[0..3]of Byte;end;
  TCompletedPlacementFootprints=array[0..0]of TCompletedPlacementFootprint;
@@ -1071,18 +1074,18 @@ end;
 { ADDRESS: MAIN 0x000f203d }
 procedure CompleteTimedPlacement;
 type
- TNode=packed record B0:Byte;
+ TNode=packed record UnreadPrefixByte:Byte;
   case Byte of
-   0:(Location:LongInt;Unknown05:Word;Kind:Byte;Code:ShortInt;Next:Pointer);
+   0:(Location:LongInt;UnreadCountdownWord:Word;Kind:Byte;Code:ShortInt;Next:Pointer);
    1:(X,Y:SmallInt);
  end;PNode=^TNode;
  TPlayer=packed record Values:array[0..12]of LongInt;end;
  TPlayers=array[2..8]of TPlayer;PPlayers=^TPlayers;
- TMeta=packed record Pad:array[0..5]of Byte;S6:SmallInt;Rest:array[0..11]of Byte;end;
+ TMeta=packed record Pad:array[0..5]of Byte;CategoryDebitAmount:SmallInt;Rest:array[0..11]of Byte;end;
  TMetas=array[0..0]of TMeta;PMetas=^TMetas;
  TState=packed record Pad:array[0..$2F]of Byte;C:array[1..8]of Byte;Rest:array[0..79]of Byte;end;PState=^TState;
  TPlayerStorage=packed record Opaque:array[0..$1B]of Byte;Data:PPlayers;end;
- TKindFlags=packed record Opaque:array[0..$57]of Byte;Values:SEG24.TByteSet;end;
+ TKindFlags=packed record Opaque:array[0..$57]of Byte;Values:UIBASE.TByteSet;end;
 var
  PlayerStorage:TPlayerStorage absolute MAP.Pad64F6;
  KindFlags:TKindFlags absolute DATEN.Data1400;
@@ -1094,7 +1097,7 @@ begin
   Owner:=MAP.TileOwnerIdMap^[X,Y];
   if (Owner>=2) and (Owner<=DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) then
    PlayerStorage.Data^[Owner].Values[Code]:=
-      PlayerStorage.Data^[Owner].Values[Code]-LongInt(PMetas(MAP.BuildingAttributesPtr)^[Kind].S6);
+      PlayerStorage.Data^[Owner].Values[Code]-LongInt(PMetas(MAP.BuildingAttributesPtr)^[Kind].CategoryDebitAmount);
   ANIM.RemoveKind38ActorsInFootprint(Y,X,Kind);
   if Kind in[$6F..$7C] then
    SOUND.QueueBuildingSpecialEvent(Location,Kind)
@@ -1119,7 +1122,7 @@ var
 begin
  P:=SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(R1,C1));
  if (MAP.PointerInput.DragStartTerrainKind<>2) and (MAP.PointerInput.DragStartTerrainKind<>3) then
-  P^.F356:=P^.F356+GFX.MaxInt32(Abs(R1-R2),Abs(C1-C2))+1;
+  P^.SecondaryRegionCount:=P^.SecondaryRegionCount+GFX.MaxInt32(Abs(R1-R2),Abs(C1-C2))+1;
  for R:=SmallInt(GFX.MinInt32(GFX.MaxInt32(0,GFX.MinInt32(R1,R2)-5+1-4),250)) to
          SmallInt(GFX.MaxInt32(GFX.MinInt32(250,GFX.MaxInt32(R1,R2)+5-1),0)) do
   for C:=SmallInt(GFX.MinInt32(GFX.MaxInt32(0,GFX.MinInt32(C1,C2)-5+1-4),250)) to
@@ -1136,7 +1139,7 @@ function TryPlaceConstructionLine(C1,R1,C2,R2:SmallInt;var Point:TConstructionPo
 type
  PByte=^Byte;
  TQuota=packed record Pad:array[0..3]of Byte;Rate:LongInt;end;
- TKindSet=packed record Pad:array[0..$6D]of Byte;Values:SEG24.TByteSet;end;
+ TKindSet=packed record Pad:array[0..$6D]of Byte;Values:UIBASE.TByteSet;end;
 var R,C:Byte;Cost,Count:LongInt;
  { C2 was pushed above R2, so their word pair is the native coordinate LongInt. }
  C2R2:LongInt absolute R2;
@@ -1144,7 +1147,7 @@ var R,C:Byte;Cost,Count:LongInt;
  SetKinds:TKindSet absolute DATEN.PadData1200_018A;
 begin
  TryPlaceConstructionLine:=False;
- if GFX.IsValidPackedMapPoint(MAP.PLong22(@R1)^) and GFX.IsValidPackedMapPoint(MAP.PLong22(@R2)^) then
+ if GFX.IsValidPackedMapPoint(MAP.PLongIntValue(@R1)^) and GFX.IsValidPackedMapPoint(MAP.PLongIntValue(@R2)^) then
  begin
   if (Actor=1) and
    (Quota.Rate*GFX.MaxInt32(GFX.MaxInt32(C1,
@@ -1197,9 +1200,9 @@ procedure ClearStoredNodeAuxiliaryTiles(TileY, TileX: Word);
 type
   PItem = ^TItem;
   TItem = packed record
-    F0, F1, F2: Byte;
+    UnreadKindByte, UnreadByteAfterKind, UnreadByteBeforeTileX: Byte;
     X, Y: Word;
-    F7: Byte;
+    UnreadByteBeforeLink: Byte;
     Next: PItem;
     Opaque: array[0..10] of Byte;
     AuxiliaryTilePositions: array[1..5] of GFX.TMapPoint;
@@ -1227,7 +1230,7 @@ begin
             if (X = TileX) and (Y = TileY) then
             begin
               for I := 1 to AuxiliaryTileCount do
-                DATEN.ClearMiddleTileAtPosition(MAP.PLong22(@AuxiliaryTilePositions[I].X)^);
+                DATEN.ClearMiddleTileAtPosition(MAP.PLongIntValue(@AuxiliaryTilePositions[I].X)^);
               Current := nil;
             end
             else
@@ -1261,14 +1264,14 @@ type
  TMeta=packed record Count:SmallInt;Rest:array[0..17]of Byte;end;
  TMetas=array[0..0]of TMeta;PMetas=^TMetas;
  TNode=packed record
-  B0:Byte;
+  UnreadPrefixByte:Byte;
   case Byte of
    0:(X,Y,Remaining:SmallInt;Kind,Code:Byte;Next:Pointer);
    1:(XY:LongInt);
  end;
  PNode=^TNode;PByte=^Byte;
- TKindA=packed record Pad:array[0..$D]of Byte;Values:SEG24.TByteSet;end;
- TKindB=packed record Pad:array[0..$17]of Byte;Values:SEG24.TByteSet;end;
+ TKindA=packed record Pad:array[0..$D]of Byte;Values:UIBASE.TByteSet;end;
+ TKindB=packed record Pad:array[0..$17]of Byte;Values:UIBASE.TByteSet;end;
 var
  Kind,I,J:Byte;Cost:LongInt;At:TPoint;C0,R0:SmallInt;First:TPoint;Node:PNode;Accum:LongInt;
  Pos:TPoint absolute PackedPoint;Here:TPoint absolute R0;
@@ -1286,7 +1289,7 @@ begin
 end;
 {$F+}
 begin
- if not GFX.IsValidPackedMapPoint(MAP.PLong22(@Pos.X)^) then
+ if not GFX.IsValidPackedMapPoint(MAP.PLongIntValue(@Pos.X)^) then
  begin if Actor=1 then GFX.ShowStatusMessage($18);end
  else
  begin
@@ -1314,7 +1317,7 @@ begin
        GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
        end;
        
-       GFX.NormalizeMapPoint(MAP.PLong22(@Pos.X)^,PNativeCoord(@At)^);
+       GFX.NormalizeMapPoint(MAP.PLongIntValue(@Pos.X)^,PNativeCoord(@At)^);
        if Actor=1 then ANIM.SpawnFloatingValueIndicator(LongInt(At),Cost);
        ClearStoredNodeAuxiliaryTiles(At.Y,At.X);RemoveLinkedActorsForSelectedKinds(At.Y,At.X)
          ;ANIM.ClearTileActorsAndSpawnKind37(At.Y,At.X);

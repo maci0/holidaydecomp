@@ -394,7 +394,7 @@ def _linked_symbols():
             ('ABRECHNE', ('FindClearGroundAroundFootprint', 'AddKind36TileNearNode', 'RemoveLastStoredKind36Tile', 'RandomizeStoredKind36TileVariant', 'AdjustStoredKind36TileCount',
                          'DispatchAccountingTick', 'AdvancePlacementCountdowns',
                          'RunAccountingPhase', 'RunAnnualAccountingRollover', 'CheckScenarioOutcome')),
-            ('SEG15', ('InitializeConstructionFootprint', 'RefreshRegionNodeStatesAroundLine', 'ClearStoredNodeAuxiliaryTiles')),
+            ('WORLDOBJ', ('InitializeConstructionFootprint', 'RefreshRegionNodeStatesAroundLine', 'ClearStoredNodeAuxiliaryTiles')),
             ('DARSTELL', ('RotateTileFrameIndex', 'RenderMapColumns')),
             ('UBERMENU', ('DrawMenuModeHeader', 'TMenuScrollBar.Activate', 'TMenuPurchaseButton.Activate',
                       'TMenuLocateButton.Activate', 'TMenuDecreaseButton.Activate',
@@ -418,7 +418,7 @@ def _linked_symbols():
                          'TLoaderMapList.Activate',
                          'TLoaderUpButton.Activate', 'TLoaderDownButton.Activate',
                          'TLoaderCancelButton.Activate', 'TLoaderLoadButton.Activate')),
-            ('SEG24', ('TBitmapList.Destroy',)),
+            ('UIBASE', ('TBitmapList.Destroy',)),
             ('GELDMENU', ('TFinanceMenuButton.Activate', 'TFinanceValueToggle.Activate',
                       'TFinanceBackgroundBitmapView.SelectBitmap')),
             ('DATEN', ('WriteWindowStates', 'RestoreWindowStates', 'SetMappedModeFlag', 'AreMapTileLayersClear', 'IsRegionTileClear', 'IsClearType2Tile',
@@ -529,9 +529,9 @@ def _linked_symbols():
             symbols[unit + '.' + cls + '.' + name] = {(owner, entry)}
     # Object methods are private map entries; identify the reviewed VMT providers
     # and constructors from their own definition lines in the compiled source.
-    source = (ROOT / 'src/main/SEG24.PAS').read_text()
+    source = (ROOT / 'src/main/UIBASE.PAS').read_text()
     implementation = source.index('\nimplementation')
-    section = mapping.split('Line numbers for SEG24(')[1].split('Line numbers for')[0]
+    section = mapping.split('Line numbers for UIBASE(')[1].split('Line numbers for')[0]
     points = [(int(line), int(segment, 16) - 1, int(offset, 16))
               for line, segment, offset in re.findall(r'(\d+) ([0-9A-F]{4}):([0-9A-F]{4})', section)]
     methods = [('destructor', 'TBitmapControl.Destroy'),
@@ -556,7 +556,7 @@ def _linked_symbols():
         declaration = source.index(f'{kind} {name}', implementation)
         line = source[:declaration].count('\n') + 1
         _, segment, offset = min(point for point in points if point[0] >= line)
-        symbols[f'SEG24.{name}'] = {(segment, offset)}
+        symbols[f'UIBASE.{name}'] = {(segment, offset)}
     # Repeated unqualified names in different units are not unique providers.
     unique = {name: next(iter(addresses)) for name, addresses in symbols.items() if len(addresses) == 1}
     return unique, header.autodata_segment - 1
@@ -681,7 +681,7 @@ _LINKED_DATA = {
     0x6FF4: ('ActorSlotHighWater', 0), 0x6FD6: ('Slots', 0), 0x551C: ('PrimaryActorTileStateMap', 0),
     0x0061: ('GameFeatureFlags', 1), 0x0062: ('GameFeatureFlags', 2),
     0x6340: ('Pad633C', 4), 0x6342: ('Pad633C', 6),
-    0x3DCE: ('W3DCE', 0),
+    0x3DCE: ('ReplayDelayTableBase', 0),
     0x14C5: ('Data1400', 0xC5), 0x14D1: ('Data1400', 0xD1),
     0x5FBE: ('MainMenuItemIndex', 0), 0x6334: ('WaveEffectsVolume', 0), 0x6336: ('WaveEffectsVolume', 2),
     0x651A: ('Pad651A', 0), 0x6532: ('MainScreenFormPtr', 0), 0x662C: ('NewsVideoPlaying', 0),
@@ -1498,7 +1498,7 @@ class NativeRecoveryTest(unittest.TestCase):
         symbols, _ = _linked_symbols()
         native_calls = decompile.internal_call_address_targets(native)
         calls = decompile.internal_call_address_targets(rebuilt)
-        clear = symbols['SEG24.TBitmapToggle.ClearSelection']
+        clear = symbols['UIBASE.TBitmapToggle.ClearSelection']
         self.assertEqual(next(f.size for f in decompile.discover(rebuilt.segments[clear[0]])
                               if f.offset == clear[1]), 39)
         self.assertEqual(rebuilt.segments[clear[0]].at(clear[1], 39), native.segments[24].at(0x06FE, 39))
@@ -1557,8 +1557,8 @@ class NativeRecoveryTest(unittest.TestCase):
         symbols, _ = _linked_symbols()
         native_calls = decompile.internal_call_address_targets(native)
         calls = decompile.internal_call_address_targets(rebuilt)
-        providers = {(24, 0x03CC): ('SEG24.TBitmapList.CanScrollBackward', 27),
-                     (24, 0x03E7): ('SEG24.TBitmapList.CanScrollForward', 34)}
+        providers = {(24, 0x03CC): ('UIBASE.TBitmapList.CanScrollBackward', 27),
+                     (24, 0x03E7): ('UIBASE.TBitmapList.CanScrollForward', 34)}
         for segment, start, size, name in (
                 (7, 0x36D5, 161, 'LADEN.TLoaderUpButton.Activate'),
                 (7, 0x3776, 161, 'LADEN.TLoaderDownButton.Activate'),
@@ -1692,7 +1692,7 @@ class NativeRecoveryTest(unittest.TestCase):
                 self.assertEqual((right.mnemonic, right.op_str), ('push', 'ax'))
                 continue
             if index in constructors:
-                name = 'SEG24.' + constructors[index] + '.Initialize'
+                name = 'UIBASE.' + constructors[index] + '.Initialize'
                 identity = native_calls[14, 0x2E6C + left.address]
                 self.assertEqual(identity, (24, {'TBitmapButton': 0x083B,
                                  'TBitmapToggle': 0x0559, 'TTextLabel': 0x02A2}[constructors[index]]))
@@ -1704,7 +1704,7 @@ class NativeRecoveryTest(unittest.TestCase):
             if left.mnemonic == 'lcall' and len(left.operands) == 2:
                 unit, offset = native_calls[14, 0x2E6C + left.address]
                 provider = (symbols[units[unit] + '.$CODE'][0], offset) if unit in units else symbols[
-                    {14: 'GELDMENU', 15: 'SEG15'}[unit] + '.' +
+                    {14: 'GELDMENU', 15: 'WORLDOBJ'}[unit] + '.' +
                     _native_symbols()[unit, offset]]
                 self.assertEqual(calls[owner, entry + right.address], provider)
                 expected[1:5] = got[1:5]
@@ -1738,15 +1738,15 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual((bitmap_classes, literals, len(tables)), (15, 16, 3))
         self.assertEqual(direct_calls, 79)
         self.assertEqual(data_operands, 4)
-        standard = ('SEG24.TBitmapControl.Enable', 'SEG24.TBitmapControl.Disable')
-        restore = 'SEG24.TBitmapControl.RestoreBackground'
+        standard = ('UIBASE.TBitmapControl.Enable', 'UIBASE.TBitmapControl.Disable')
+        restore = 'UIBASE.TBitmapControl.RestoreBackground'
         providers = {
             0x324A: ('GELDMENU.TFinanceMenuButton.Activate', *standard, 'DATEN.TButtonCallbacks.Draw', restore,
                      'DATEN.TButtonCallbacks.HandleMouseDown', 'DATEN.TButtonCallbacks.HandleMouseUp'),
             0x326E: ('GELDMENU.TFinanceValueToggle.Activate', *standard,
                      'DATEN.TAlternateToggleCallbacks.Draw', restore,
                      'DATEN.TAlternateToggleCallbacks.OnStateChange'),
-            0x1492: ('SEG24.TBitmapControlBase.Activate', *standard, 'DATEN.TLabelCallbacks.Draw', restore),
+            0x1492: ('UIBASE.TBitmapControlBase.Activate', *standard, 'DATEN.TLabelCallbacks.Draw', restore),
         }
         for address, names in providers.items():
             self.assertEqual(rebuilt.segments[data_owner].at(tables[address], 8),
@@ -1797,10 +1797,10 @@ class NativeRecoveryTest(unittest.TestCase):
         owner, entry = symbols['OPTIONEN.TOptionenform.InitializeOptionsWindow']
         size = next(f.size for f in decompile.discover(rebuilt.segments[owner]) if f.offset == entry)
         actual = list(decompile.engine().disasm(rebuilt.segments[owner].at(entry, size), 0))
-        direct = {symbols['SEG24.TTextLabel.Initialize']: 'TTextLabel.Initialize',
-                  symbols['SEG24.TBitmapButton.Initialize']: 'TBitmapButton.Initialize',
-                  symbols['SEG24.TBitmapSlider.Initialize']: 'TBitmapSlider.Initialize',
-                  symbols['SEG24.TBitmapToggle.Initialize']: 'TBitmapToggle.Initialize'}
+        direct = {symbols['UIBASE.TTextLabel.Initialize']: 'TTextLabel.Initialize',
+                  symbols['UIBASE.TBitmapButton.Initialize']: 'TBitmapButton.Initialize',
+                  symbols['UIBASE.TBitmapSlider.Initialize']: 'TBitmapSlider.Initialize',
+                  symbols['UIBASE.TBitmapToggle.Initialize']: 'TBitmapToggle.Initialize'}
         helpers = direct
         observed, checked = [], 0
         for index, ins in enumerate(actual):
@@ -1866,7 +1866,7 @@ class NativeRecoveryTest(unittest.TestCase):
             if left.mnemonic == 'lcall' and len(left.operands) == 2:
                 target = native_calls[8, 0x2BF0 + left.address]
                 provider = target if target[0] >= 25 else symbols[
-                    {8: 'HIGHSCOR', 24: 'SEG24'}[target[0]] + '.' + _native_symbols()[target]]
+                    {8: 'HIGHSCOR', 24: 'UIBASE'}[target[0]] + '.' + _native_symbols()[target]]
                 self.assertEqual(calls[owner, entry + right.address], provider)
                 expected[1:5] = got[1:5]
                 direct += 1
@@ -2207,7 +2207,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual([i.operands[-1].imm for i in instructions if i.mnemonic == 'mov'
                           and i.op_str.startswith('ax, ') and i.operands[-1].imm in tables], list(tables))
         calls = decompile.internal_call_address_targets(rebuilt)
-        expected = [symbols['SEG24.TBitmapSlider.Initialize']] + [symbols['SEG24.TBitmapButton.Initialize']] * 5
+        expected = [symbols['UIBASE.TBitmapSlider.Initialize']] + [symbols['UIBASE.TBitmapButton.Initialize']] * 5
         constructors = [calls[owner, entry + ins.address] for ins in instructions
                         if (owner, entry + ins.address) in calls
                         and calls[owner, entry + ins.address] in expected]
@@ -2580,9 +2580,9 @@ class NativeRecoveryTest(unittest.TestCase):
         original_targets = decompile.internal_call_address_targets(native)
         targets = decompile.internal_call_address_targets(rebuilt)
         queries = {(1, 0x062C): 'ABRECHNE.ComputeSelectedPropertyValueCharge',
-                   (15, 0x057A): 'SEG15.GetActorLoanBalance',
+                   (15, 0x057A): 'WORLDOBJ.GetActorLoanBalance',
                    (1, 0x0C6E): 'ABRECHNE.ComputeActorNetWorth',
-                   (15, 0x014C): 'SEG15.GetActorClassZeroCount',
+                   (15, 0x014C): 'WORLDOBJ.GetActorClassZeroCount',
                    (1, 0x05D9): 'ABRECHNE.ComputeActorCompanyCharge'}
         linked = {symbols[name]: identity for identity, name in queries.items()}
         discoveries = {}
@@ -2734,9 +2734,9 @@ class NativeRecoveryTest(unittest.TestCase):
         packets = []
         for image, segment, start, extent, target in (
                 (native, 11, 0x27E6, 4987, {(24, 0x02A2), (24, 0x0559), (24, 0x072C), (24, 0x083B), (24, 0x09EB), (24, 0x1930)}),
-                (rebuilt, owner, entry, size, {symbols['SEG24.TTextLabel.Initialize'], symbols['SEG24.TBitmapToggle.Initialize'],
-                                             symbols['SEG24.TExtendedBitmapToggle.Initialize'], symbols['SEG24.TBitmapButton.Initialize'],
-                                             symbols['SEG24.TBitmapSlider.Initialize'], symbols['SEG24.TTextInput.Initialize']})):
+                (rebuilt, owner, entry, size, {symbols['UIBASE.TTextLabel.Initialize'], symbols['UIBASE.TBitmapToggle.Initialize'],
+                                             symbols['UIBASE.TExtendedBitmapToggle.Initialize'], symbols['UIBASE.TBitmapButton.Initialize'],
+                                             symbols['UIBASE.TBitmapSlider.Initialize'], symbols['UIBASE.TTextInput.Initialize']})):
             calls = native_calls if image is native else actual_calls
             instructions = list(decompile.engine().disasm(image.segments[segment].at(start, extent), start))
             found = []
@@ -2753,12 +2753,12 @@ class NativeRecoveryTest(unittest.TestCase):
             self.assertEqual(len(found), 52)
             packets.append(found)
         totals, captions = collections.Counter(), []
-        providers = {(24, 0x02A2): symbols['SEG24.TTextLabel.Initialize'],
-                     (24, 0x0559): symbols['SEG24.TBitmapToggle.Initialize'],
-                     (24, 0x072C): symbols['SEG24.TExtendedBitmapToggle.Initialize'],
-                     (24, 0x083B): symbols['SEG24.TBitmapButton.Initialize'],
-                     (24, 0x09EB): symbols['SEG24.TBitmapSlider.Initialize'],
-                     (24, 0x1930): symbols['SEG24.TTextInput.Initialize'],
+        providers = {(24, 0x02A2): symbols['UIBASE.TTextLabel.Initialize'],
+                     (24, 0x0559): symbols['UIBASE.TBitmapToggle.Initialize'],
+                     (24, 0x072C): symbols['UIBASE.TExtendedBitmapToggle.Initialize'],
+                     (24, 0x083B): symbols['UIBASE.TBitmapButton.Initialize'],
+                     (24, 0x09EB): symbols['UIBASE.TBitmapSlider.Initialize'],
+                     (24, 0x1930): symbols['UIBASE.TTextInput.Initialize'],
                      (32, 0x0764): symbols['IntToStr']}
         for (native_start, reference), (actual_start, actual) in zip(*packets):
             self.assertEqual(len(actual), len(reference))
@@ -3916,7 +3916,7 @@ class NativeRecoveryTest(unittest.TestCase):
                          [(24, offset) for offset in (0x00B3, 0x00BA, 0x00E4, 0x01DC, 0x011D)])
         names = ('TBitmapControlBase.Activate', 'TBitmapControl.Enable', 'TBitmapControl.Disable',
                  'TBitmapPercentIndicator.Draw', 'TBitmapControl.RestoreBackground')
-        self.assertEqual(_table_targets(rebuilt, vmt, 5), [symbols[f'SEG24.{name}'] for name in names])
+        self.assertEqual(_table_targets(rebuilt, vmt, 5), [symbols[f'UIBASE.{name}'] for name in names])
         native_calls = decompile.internal_call_address_targets(native)
         calls = decompile.internal_call_address_targets(rebuilt)
         _assert_data_operands(instructions, actual)
@@ -3931,7 +3931,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     target = symbols['LoadProgressMessages']
                 elif segment == 24:
                     self.assertEqual(offset, 0x0181)
-                    target = symbols['SEG24.TBitmapPercentIndicator.Initialize']
+                    target = symbols['UIBASE.TBitmapPercentIndicator.Initialize']
                 else:
                     marker = {33: 'SYSTEM.FSafeDivide', 28: 'GRAPHICS.InitGraphics',
                               29: 'CONTROLS.FindControl'}[segment]
@@ -3955,7 +3955,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(virtual, 3)
         self.assertEqual(bytes(v for index, v in enumerate(actual) if index not in fields),
                          bytes(v for index, v in enumerate(reference) if index not in fields))
-        percent_owner, percent = symbols['SEG24.TBitmapPercentIndicator.Initialize']
+        percent_owner, percent = symbols['UIBASE.TBitmapPercentIndicator.Initialize']
         self.assertEqual(next(f for f in decompile.discover(rebuilt.segments[percent_owner])
                               if f.offset == percent).size, 91)
         reference = native.segments[24].at(0x0181, 91)
@@ -3967,7 +3967,7 @@ class NativeRecoveryTest(unittest.TestCase):
                 identity = native_calls[24, 0x0181 + ins.address]
                 providers.append(identity)
                 target = ((symbols['SYSTEM.FSafeDivide'][0], 0x0468) if identity == (33, 0x0468)
-                          else symbols['SEG24.TBitmapControl.Initialize'])
+                          else symbols['UIBASE.TBitmapControl.Initialize'])
                 self.assertEqual(calls[percent_owner, percent + ins.address], target)
                 fields.update(range(ins.address + 1, ins.address + 5))
         self.assertEqual(providers, [(33, 0x0468), (24, 0x0002)])
@@ -4380,7 +4380,7 @@ class NativeRecoveryTest(unittest.TestCase):
                  (6, 0x0E15, 45, 'ClearCoordinateQueue'))
         near_providers = {(21, 0x14B2): 'BAUEN.QueueBuildRouteStartsAroundFootprint',
                           (21, 0x0582): 'BAUEN.TryOffsetBuildCoordinate',
-                          (15, 0x1B5E): 'SEG15.InitializeConstructionFootprint'}
+                          (15, 0x1B5E): 'WORLDOBJ.InitializeConstructionFootprint'}
         direct_count = near_count = 0
         for segment, start, size, name in roots:
             with self.subTest(procedure=name):
@@ -4765,7 +4765,7 @@ class NativeRecoveryTest(unittest.TestCase):
                 (1, 0x1A52, 47, 'ABRECHNE.RemoveLastStoredKind36Tile'),
                 (1, 0x1AEA, 97, 'ABRECHNE.AdjustStoredKind36TileCount'),
                 (2, 0x11CD, 98, 'SetTileKind36'), (2, 0x122F, 111, 'ClearMiddleTileAtPosition'),
-                (15, 0x267E, 188, 'SEG15.ClearStoredNodeAuxiliaryTiles')):
+                (15, 0x267E, 188, 'WORLDOBJ.ClearStoredNodeAuxiliaryTiles')):
             with self.subTest(procedure=name):
                 owner, entry = symbols[name]
                 self.assertEqual(next(f for f in decompile.discover(rebuilt.segments[owner])
@@ -6141,7 +6141,7 @@ class NativeRecoveryTest(unittest.TestCase):
             targets = decompile.internal_call_address_targets(rebuilt)
             if form == 'TKompassform' and method == 'BildMouseDown':
                 button_targets = {targets[section.index, start + call.address] for call in direct[:4]}
-                self.assertEqual(button_targets, {_linked_symbols()[0]['SEG24.SelectBitmapToggleAtPoint']})
+                self.assertEqual(button_targets, {_linked_symbols()[0]['UIBASE.SelectBitmapToggleAtPoint']})
             for call, (offset, size) in zip(direct, providers):
                 if offset is None:
                     continue
@@ -6535,7 +6535,7 @@ class NativeRecoveryTest(unittest.TestCase):
     def test_track_selection_keeps_deselection_media_order_and_name_extent(self) -> None:
         import gen_tree
         body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[12] if d.startswith('procedure SelectMusicTrack('))
-        choices = re.findall(r'if TrackNumber <> ([1-7]) then SEG24\.PBitmapToggle\(@TrackToggles\[([0-6])\]\)\^\.ClearSelection\(Pointer\(OptionsImagePtr\)\);', body)
+        choices = re.findall(r'if TrackNumber <> ([1-7]) then UIBASE\.PBitmapToggle\(@TrackToggles\[([0-6])\]\)\^\.ClearSelection\(Pointer\(OptionsImagePtr\)\);', body)
         self.assertEqual(choices, [(str(i), str(i - 1)) for i in range(1, 8)])
         self.assertIn('TTrackFilename = string[12];', body)
         self.assertIn('TTrackFilenames = array[0..6] of TTrackFilename;', body)
@@ -6631,7 +6631,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertLess(body.index('SavedTimer := Main.AnimationsTimer.Enabled;'), body.index('Main.AnimationsTimer.Enabled := False;'))
         self.assertLess(body.index('Main.SetFocus;'), body.index('Main.Enabled := SavedEnabled;'))
         self.assertEqual(body.count('App.ProcessMessages;'), 2)
-        self.assertIn('PPath9(@MAP.Pad4F9C[$8E])^ + FileName', body)
+        self.assertIn('PShortString(@MAP.MovieDirectoryView.Directory)^ + FileName', body)
         self.assertLess(body.index('TV.MediaPlayer1.Open;'), body.index('TV.MediaPlayer1.Play;'))
         self.assertTrue(body.endswith('    Main.AnimationsTimer.Enabled := SavedTimer;\n  end;\nend;'))
 
@@ -6639,10 +6639,10 @@ class NativeRecoveryTest(unittest.TestCase):
         import gen_tree
         body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('procedure ShowNewsEntry('))
         self.assertIn('if MAP.NewsQueueEmptyFlag = 0 then', body)
-        self.assertIn('GFX.NormalizeMapPoint(MAP.PLong22(@Queue^[Index].EventX)^, Base);', ' '.join(body.split()).replace('] .', '].'))
+        self.assertIn('GFX.NormalizeMapPoint(MAP.PLongIntValue(@Queue^[Index].EventX)^, Base);', ' '.join(body.split()).replace('] .', '].'))
         self.assertIn('GFX.PMultiTileFootprintTable(MAP.Sel10Board)^[Kind].Width - 1', body)
-        self.assertIn('PIntegerTile9(@GFX.PMultiTileFootprintTable(MAP.Sel10Board)^[Kind].HeightLowByte)^ - 1', body)
-        self.assertIn('ANIM.SpawnActorAtPosition(MAP.PLong22(@Pos)^, $46);', body)
+        self.assertIn('PIntegerValue(@GFX.PMultiTileFootprintTable(MAP.Sel10Board)^[Kind].HeightLowByte)^ - 1', body)
+        self.assertIn('ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@Pos)^, $46);', body)
         self.assertLess(body.index('TV.Show;'), body.index('Ticks := WinProcs.GetTickCount;'))
         self.assertTrue(body.endswith('  else\n    DATEN.DeactivateModeButton(3);\nend;'))
 
@@ -6880,10 +6880,10 @@ class NativeRecoveryTest(unittest.TestCase):
                  (2, 0x2225, 433, 148, 'DATEN.AddRegionStatistics', []),
                  (2, 0x23D6, 189, 66, 'DATEN.ClearRegionStatistics', []),
                  (13, 0x27A5, 646, 214, 'SCHLUSS.MergeRegions', []),
-                 (15, 0x09F6, 778, 308, 'SEG15.UpdateCellRegionMembership', []),
+                 (15, 0x09F6, 778, 308, 'WORLDOBJ.UpdateCellRegionMembership', []),
                  (10, 0x0997, 1233, 424, 'DARSTELL.RotateTileKindAndFrame', []),
                  (16, 0x31ED, 41, 14, 'UBERMENU.PlaceSelectedConstructionLine', []),
-                 (15, 0x2396, 744, 299, 'SEG15.TryPlaceConstructionLine', []),
+                 (15, 0x2396, 744, 299, 'WORLDOBJ.TryPlaceConstructionLine', []),
                  (22, 0x53FE, 597, 227, 'MAP.TryLevelTerrainEdge', []),
                  (21, 0x1F44, 284, 98, 'BAUEN.TryPrepareQueuedBuildPosition', []),
                  (13, 0x09A5, 1141, 465, 'SCHLUSS.InitializeEndingWindow',
@@ -6932,7 +6932,7 @@ class NativeRecoveryTest(unittest.TestCase):
                  (2, 0x20E0, 325, 111, 'DATEN.FindClearType2TileDistance', []),
                  (21, 0x0582, 201, 75, 'BAUEN.TryOffsetBuildCoordinate', []),
                  (2, 0x1931, 192, 74, 'DATEN.PurchaseItem', []),
-                 (15, 0x01E7, 639, 223, 'SEG15.AdjustActorBalance', [' ']),
+                 (15, 0x01E7, 639, 223, 'WORLDOBJ.AdjustActorBalance', [' ']),
                  (19, 0x0745, 719, 210, 'OBJEKT.UpdateActorNegativeYOffsets', []),
                  (19, 0x0A14, 719, 210, 'OBJEKT.UpdateActorNegativeXOffsets', []),
                  (13, 0x0288, 1783, 688, 'SCHLUSS.LoadEndingText', ['Schluss.txt'] + [' '] * 6),
@@ -7222,7 +7222,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     address, position = None, None
                     if ins.disp_size == 2 and (ins.disp >= 0x3E6A or
                             (name == 'ANIM.MatchesActorStepTerrain' and ins.disp in (0x3C2E, 0x3C30)) or
-                            (name == 'SEG15.TryPlaceConstructionLine' and ins.disp == 0x13F8) or
+                            (name == 'WORLDOBJ.TryPlaceConstructionLine' and ins.disp == 0x13F8) or
                             (name == 'DARSTELL.RotateTileKindAndFrame' and ins.disp in (0x7C, 0x1A8E, 0x1A9E)) or
                             (name == 'DATEN.AdvanceTimedEvents' and ins.disp in (0x65, 0x86, 0x87, 0x88)) or
                             (name == 'DATEN.GetTileStatisticsCategory' and ins.disp in (0x1341, 0x134C))):
@@ -7260,22 +7260,22 @@ class NativeRecoveryTest(unittest.TestCase):
                 totals['literal'] += len(literals)
                 self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
                                  bytes(v for i, v in enumerate(reference) if i not in fields))
-                if (name in checked_heads or name.startswith(('HIGHSCOR.THighScoreCategory', 'OBJEKT.UpdateActorNegative', 'SEG15.AdjustActorBalance', 'DATEN.AreMapTileLayersClear', 'ANIM.MatchesActorStepTerrain', 'SCHLUSS.TEnding', 'MAP.TryLevelTerrainEdge', 'SEG15.TryPlaceConstructionLine', 'DARSTELL.RotateTileKindAndFrame', 'SCHLUSS.MergeRegions', 'SEG15.UpdateCellRegionMembership', 'DATEN.AdvanceTimedEvents', 'INFOBOXU.DrawInfoGroup', 'DATEN.GetTileStatisticsCategory'))
+                if (name in checked_heads or name.startswith(('HIGHSCOR.THighScoreCategory', 'OBJEKT.UpdateActorNegative', 'WORLDOBJ.AdjustActorBalance', 'DATEN.AreMapTileLayersClear', 'ANIM.MatchesActorStepTerrain', 'SCHLUSS.TEnding', 'MAP.TryLevelTerrainEdge', 'WORLDOBJ.TryPlaceConstructionLine', 'DARSTELL.RotateTileKindAndFrame', 'SCHLUSS.MergeRegions', 'WORLDOBJ.UpdateCellRegionMembership', 'DATEN.AdvanceTimedEvents', 'INFOBOXU.DrawInfoGroup', 'DATEN.GetTileStatisticsCategory'))
                         or (name.startswith('START.TStart') and any(ins.disp == 0x66CA for ins in instructions))
                         or name == 'OPTIONEN.TOptionenform.InitializeOptionsWindow'):
                     address = (checked_heads[name] if name in checked_heads else
                                0x65E8 if name.startswith('INFOBOXU.DrawInfoGroup') else
                                0x7372 if name == 'DATEN.GetTileStatisticsCategory' else
                                0x6536 if name == 'DATEN.AdvanceTimedEvents' else
-                               0x5528 if name in ('SCHLUSS.MergeRegions', 'SEG15.UpdateCellRegionMembership') else
+                               0x5528 if name in ('SCHLUSS.MergeRegions', 'WORLDOBJ.UpdateCellRegionMembership') else
                                0x54F2 if name == 'DARSTELL.RotateTileKindAndFrame' else
-                               0x5508 if name == 'SEG15.TryPlaceConstructionLine' else
+                               0x5508 if name == 'WORLDOBJ.TryPlaceConstructionLine' else
                                0x5500 if name == 'MAP.TryLevelTerrainEdge' else
                                0x6EEE if name.startswith('SCHLUSS.TEnding') else
                                0x66CA if name.startswith('START.TStart') else
                                0x3C2E if name == 'ANIM.MatchesActorStepTerrain' else
                                0x551C if name == 'DATEN.AreMapTileLayersClear' else
-                               0x6F2C if name == 'SEG15.AdjustActorBalance' else
+                               0x6F2C if name == 'WORLDOBJ.AdjustActorBalance' else
                                0x6FD6 if name.startswith('OBJEKT.') else
                                0x54FC if name == 'OPTIONEN.TOptionenform.InitializeOptionsWindow' else 0x6EE8)
                     operand = next(ins for ins in instructions if ins.disp == address)

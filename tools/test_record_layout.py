@@ -44,7 +44,7 @@ def probe_source(root: Path) -> str:
     aliases = "  PVerticalScrollbarImageView = ^TVerticalScrollbarImageView;\n  PHorizontalScrollbarImageView = ^THorizontalScrollbarImageView;\n  PAnimationTimerIntervalView = ^TAnimationTimerIntervalView;\n"
     state = _extract(datwin, "TMainWindowStateView = packed record")
     return (
-        'program ProbeFull;\n{$F+}\nuses Graphics,SEG24,OPTIONEN;\ntype\n'
+        'program ProbeFull;\n{$F+}\nuses Graphics,UIBASE,OPTIONEN;\ntype\n'
         + inners + aliases + state + "\n"
         "var Slider:TBitmapSlider;Toggle:TBitmapToggle;State:TMainWindowStateView;\n"
         "  SliderSize,ToggleSize,StateSize:Word;\n"

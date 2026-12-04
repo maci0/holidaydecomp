@@ -9,7 +9,7 @@ unit Kompass;
 {$F+}
 interface
 
-uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN, SEG24, INFOBOXU;
+uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN, UIBASE, INFOBOXU;
 
 type
   TCompassSouthToggle = object(DATEN.TToggleCallbacks)
@@ -39,7 +39,7 @@ type
     Bild: TImage;
   private
     Bitmaps: array[0..8] of Graphics.TBitmap;
-    ModeButtons: array[0..3] of SEG24.TBitmapToggle;
+    ModeButtons: array[0..3] of UIBASE.TBitmapToggle;
     CollapseButton: array[0..$115] of Byte;
     Drag: TCompassDragState;
   public
@@ -57,9 +57,9 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses WINPROCS, WINTYPES, SCHIRM, ENDE, GFX, MONITOR, SCHLUSS, SEG15, UBERMENU, SOUND, MAP;
+uses WINPROCS, WINTYPES, SCHIRM, ENDE, GFX, MONITOR, SCHLUSS, WORLDOBJ, UBERMENU, SOUND, MAP;
 {$ELSE}
-uses WinProcs, WinTypes, SCHIRM, ENDE, GFX, MONITOR, SCHLUSS, SEG15, UBERMENU, SOUND, MAP;
+uses WinProcs, WinTypes, SCHIRM, ENDE, GFX, MONITOR, SCHLUSS, WORLDOBJ, UBERMENU, SOUND, MAP;
 {$ENDIF}
 
 
@@ -115,7 +115,7 @@ end;
 procedure TCompassCollapseButton.Activate;
 begin
   CollapseCompass(CompassFormPtr^);
-  SEG24.PBitmapToggle(@PMainCompassControlView(MainScreenFormPtr)^.CompassToggle)
+  UIBASE.PBitmapToggle(@PMainCompassControlView(MainScreenFormPtr)^.CompassToggle)
     ^.ClearSelection(Pointer(PMainCompassControlView(MainScreenFormPtr)^.CompassImage));
   TControl(PMainCompassControlView(MainScreenFormPtr)^.CompassImage).Refresh;
 end;
@@ -155,10 +155,10 @@ begin
   PNativeCompassWestToggle(@ModeButtons[3])^.Initialize(
     @Bitmaps[7], @Bitmaps[8], '', 0, 9, 3, 36, 20, 20);
   Bild.Canvas.Draw(0, 0, Bitmaps[0]);
-  SEG24.PBitmapControlCallView(@ModeButtons[0])^.Enable(Pointer(Bild));
-  SEG24.PBitmapControlCallView(@ModeButtons[1])^.Enable(Pointer(Bild));
-  SEG24.PBitmapControlCallView(@ModeButtons[2])^.Enable(Pointer(Bild));
-  SEG24.PBitmapControlCallView(@ModeButtons[3])^.Enable(Pointer(Bild));
+  UIBASE.PBitmapControlCallView(@ModeButtons[0])^.Enable(Pointer(Bild));
+  UIBASE.PBitmapControlCallView(@ModeButtons[1])^.Enable(Pointer(Bild));
+  UIBASE.PBitmapControlCallView(@ModeButtons[2])^.Enable(Pointer(Bild));
+  UIBASE.PBitmapControlCallView(@ModeButtons[3])^.Enable(Pointer(Bild));
   Height := 76;
   Width := 60;
   Bild.Height := Height;
@@ -190,7 +190,7 @@ end;
 procedure ExpandCompass(var Window);
 var View: TCompassStateView absolute Window;
 begin
-  SEG24.PBitmapControlCallView(@TKompassform(@Window).CollapseButton)^.Enable(Pointer(View.Image));
+  UIBASE.PBitmapControlCallView(@TKompassform(@Window).CollapseButton)^.Enable(Pointer(View.Image));
   View.Buttons[0].Selected := 0;
   View.Buttons[1].Selected := 0;
   View.Buttons[2].Selected := 0;
@@ -202,10 +202,10 @@ begin
     1: View.Buttons[3].Selected := 1;
   end;
   { Near VMT +14 redraws each button with the owning image. }
-  SEG24.PBitmapControlCallView(@View.Buttons[0])^.Draw(Pointer(View.Image));
-  SEG24.PBitmapControlCallView(@View.Buttons[1])^.Draw(Pointer(View.Image));
-  SEG24.PBitmapControlCallView(@View.Buttons[2])^.Draw(Pointer(View.Image));
-  SEG24.PBitmapControlCallView(@View.Buttons[3])^.Draw(Pointer(View.Image));
+  UIBASE.PBitmapControlCallView(@View.Buttons[0])^.Draw(Pointer(View.Image));
+  UIBASE.PBitmapControlCallView(@View.Buttons[1])^.Draw(Pointer(View.Image));
+  UIBASE.PBitmapControlCallView(@View.Buttons[2])^.Draw(Pointer(View.Image));
+  UIBASE.PBitmapControlCallView(@View.Buttons[3])^.Draw(Pointer(View.Image));
   TForm(@Window).Height := View.Image.Height;
 end;
 
@@ -229,10 +229,10 @@ begin
     1: Compass.Buttons[3].Selected := 1;
   end;
   { Near VMT +14 redraws each button with the owning image. }
-  SEG24.PBitmapControlCallView(@Compass.Buttons[0])^.Draw(Pointer(Compass.Image));
-  SEG24.PBitmapControlCallView(@Compass.Buttons[1])^.Draw(Pointer(Compass.Image));
-  SEG24.PBitmapControlCallView(@Compass.Buttons[2])^.Draw(Pointer(Compass.Image));
-  SEG24.PBitmapControlCallView(@Compass.Buttons[3])^.Draw(Pointer(Compass.Image));
+  UIBASE.PBitmapControlCallView(@Compass.Buttons[0])^.Draw(Pointer(Compass.Image));
+  UIBASE.PBitmapControlCallView(@Compass.Buttons[1])^.Draw(Pointer(Compass.Image));
+  UIBASE.PBitmapControlCallView(@Compass.Buttons[2])^.Draw(Pointer(Compass.Image));
+  UIBASE.PBitmapControlCallView(@Compass.Buttons[3])^.Draw(Pointer(Compass.Image));
   Compass.Image.Refresh;
 end;
 
@@ -241,11 +241,11 @@ procedure TKompassform.BildMouseDown(Sender: TObject; Button: TMouseButton; Shif
 begin
   Drag.Active := 0;
   if
-    SEG24.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), ModeButtons[0]) or
-    SEG24.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), ModeButtons[1]) or
-    SEG24.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), ModeButtons[2]) or
-    SEG24.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), ModeButtons[3]) or
-    SEG24.PBitmapButton(@CollapseButton)^.HandleMouseDown(X, Y, Pointer(Bild)) then
+    UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), ModeButtons[0]) or
+    UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), ModeButtons[1]) or
+    UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), ModeButtons[2]) or
+    UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(Bild), ModeButtons[3]) or
+    UIBASE.PBitmapButton(@CollapseButton)^.HandleMouseDown(X, Y, Pointer(Bild)) then
     Bild.Refresh
   else
   if (X >= 16) and (X <= Width) and (Y >= 0) and (Y < 16) then
@@ -290,7 +290,7 @@ end;
 { ADDRESS: MAIN 0x000734fc }
 procedure TKompassform.BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  if SEG24.PBitmapButton(@CollapseButton)^.HandleMouseUp(X, Y, Pointer(Bild)) then
+  if UIBASE.PBitmapButton(@CollapseButton)^.HandleMouseUp(X, Y, Pointer(Bild)) then
     Bild.Refresh
   else
   if (Drag.Active <> 0) and (Drag.Latched = 0) then

@@ -13,7 +13,7 @@ interface
 uses DATVIEWS, WinTypes, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils;
 {$ELSE}
 uses DATMENU, WinTypes, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN,
-  SEG24;
+  UIBASE;
 {$ENDIF}
 
 
@@ -37,7 +37,7 @@ implementation
 
 {$IFDEF ENGLISH}
 uses WINPROCS, DIALOGS, SESSION, HELP, BACKGROU, DATEN, SCHIRM, ENDE, SABOTAGE, GFX, DATMENU,
-  MONITOR, SOUND, MAP, SEG24;
+  MONITOR, SOUND, MAP, UIBASE;
 {$ELSE}
 uses WinProcs, Dialogs, BACKGROU, SCHIRM, ENDE, GFX, MONITOR, HELP, SOUND, MAP;
 {$ENDIF}
@@ -47,7 +47,7 @@ procedure ShowPauseWindow(PauseWindow:Pointer);
 var SourceDC,DestDC:HDC;
 begin
  SCHIRM.PauseMainAnimationTimer;
- HELP.CollapseControlHeight(TControl(@PByte8(PPointer8(@MAP.TileAnchorB[$FC])^)^));
+ HELP.CollapseControlHeight(TControl(@PByteValue(MAP.ContextHintFormSlot.FormPointer)^));
  DATEN.SaveAndDisableOtherWindows(11);
  TForm(PauseWindow).ClientHeight:=210;
  TForm(PauseWindow).ClientWidth:=350;
@@ -86,13 +86,13 @@ end;
 { ADDRESS: MAIN 0x00083bf4 }
 procedure TPauseform.PausebildClick(Sender: TObject);
 begin
-  ClosePauseWindow(@PByte8(Self)^);
+  ClosePauseWindow(@PByteValue(Self)^);
 end;
 
 { ADDRESS: MAIN 0x00083c05 }
 procedure TPauseform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
-  ClosePauseWindow(@PByte8(Self)^);
+  ClosePauseWindow(@PByteValue(Self)^);
 end;
 
 { ADDRESS: MAIN 0x00083c16 }

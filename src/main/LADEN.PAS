@@ -9,7 +9,7 @@ unit Laden;
 {$F+}
 interface
 
-uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN, SEG24, INFOBOXU;
+uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN, UIBASE, INFOBOXU;
 
 type
   TLoaderUpButton = object(DATEN.TButtonCallbacks)
@@ -55,10 +55,10 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses WINPROCS, WINTYPES, SCHIRM, ENDE, GFX, MONITOR, WAVEFX, OPTIONEN, SCHLUSS, SEG15, UBERMENU,
+uses WINPROCS, WINTYPES, SCHIRM, ENDE, GFX, MONITOR, WAVEFX, OPTIONEN, SCHLUSS, WORLDOBJ, UBERMENU,
   SOUND, MAP;
 {$ELSE}
-uses WinProcs, WinTypes, SCHIRM, ENDE, GFX, MONITOR, OPTIONEN, SCHLUSS, SEG15, UBERMENU, SOUND,
+uses WinProcs, WinTypes, SCHIRM, ENDE, GFX, MONITOR, OPTIONEN, SCHLUSS, WORLDOBJ, UBERMENU, SOUND,
   MAP;
 {$ENDIF}
 
@@ -94,7 +94,7 @@ begin
     if not CanScrollBackward then
       Self.Disable(Pointer(TLadenForm(LoadGameFormPtr).Bild), TLadenForm(LoadGameFormPtr).BackgroundBitmap);
     if CanScrollForward then
-      SEG24.PBitmapControlCallView(@TLadenForm(LoadGameFormPtr).DownButton)^.Enable(
+      UIBASE.PBitmapControlCallView(@TLadenForm(LoadGameFormPtr).DownButton)^.Enable(
         Pointer(TLadenForm(LoadGameFormPtr).Bild));
   end;
 end;
@@ -112,7 +112,7 @@ begin
     if not CanScrollForward then
       Self.Disable(Pointer(TLadenForm(LoadGameFormPtr).Bild), TLadenForm(LoadGameFormPtr).BackgroundBitmap);
     if CanScrollBackward then
-      SEG24.PBitmapControlCallView(@TLadenForm(LoadGameFormPtr).UpButton)^.Enable(
+      UIBASE.PBitmapControlCallView(@TLadenForm(LoadGameFormPtr).UpButton)^.Enable(
         Pointer(TLadenForm(LoadGameFormPtr).Bild));
   end;
 end;
@@ -202,7 +202,7 @@ var
 begin
   ClearMapFileList;
   Count := 0;
-  if FindFirst(PMapPath7(@MAP.TileAnchorA[$2C])^ + '*.map', $3F, Search) = 0 then
+  if FindFirst(PMapPath7(@MAP.MapScenarioSoundPaths.MapDirectory)^ + '*.map', $3F, Search) = 0 then
   begin
     Delete(Search.Name, Length(Search.Name) - 3, 4);
     PrependMapFileName(Search.Name);
@@ -248,10 +248,10 @@ type
   PLoadTimer7 = ^TLoadTimer7;
 begin
   DATEN.SelectedMapFileName := State.MapList.FileNames^[State.MapList.SelectedIndex] + '.map';
-  TForm(PPointer7(@MAP.StartFormPtr)^).Hide;
+  TForm(PPointerSlot(@MAP.StartFormPtr)^).Hide;
   PLoadTimer7(BackgroundFormPtr)^.Timer.Tag := 1000;
-  MAP.PTRec6456(BackgroundFormPtr)^.B190 := 1;
-  MAP.PTRec6456(BackgroundFormPtr)^.B191 := 0;
+  MAP.PBackgroundLoadProgressView(BackgroundFormPtr)^.LoadProgressRequested := 1;
+  MAP.PBackgroundLoadProgressView(BackgroundFormPtr)^.UnresolvedByteAfterLoadProgress := 0;
   PLoadTimer7(BackgroundFormPtr)^.Timer.Interval := 1;
   PLoadTimer7(BackgroundFormPtr)^.Timer.Enabled := True;
   CloseMapLoader(State);
@@ -272,7 +272,7 @@ begin
     @MAP.ShutdownObjects[0], @MAP.ShutdownObjects[1], '', 9, 0, 0, 16, 16);
   PNativeLoaderLoadButton(@LoadButton)^.Initialize(
     @MAP.ShutdownObjects[2], @MAP.ShutdownObjects[3],
-    PLoaderCaptions(GFX.PPtr6(@MAP.Pad734E)^)^[7], 9, 34, 186, 78, 17);
+    PLoaderCaptions(GFX.PPointerSlot(@MAP.Pad734E)^)^[7], 9, 34, 186, 78, 17);
   PNativeLoaderMapList(@Selector)^.Initialize(
     @MAP.ShutdownObjects[4], 9, 10, 15, 24, 46, 96, 108);
   PNativeLoaderDownButton(@DownButton)^.Initialize(
@@ -290,13 +290,13 @@ begin
   Top := Integer(MAP.DisplayHeight) - Height;
   Left := (Integer(MAP.DisplayWidth) - Width) div 2;
   Bild.Canvas.Draw(0, 0, BackgroundBitmap);
-  SEG24.PBitmapControlCallView(@Selector)^.Enable(Pointer(Bild));
+  UIBASE.PBitmapControlCallView(@Selector)^.Enable(Pointer(Bild));
   if Selector.CanScrollBackward then
-    SEG24.PBitmapControlCallView(@UpButton)^.Enable(Pointer(Bild));
+    UIBASE.PBitmapControlCallView(@UpButton)^.Enable(Pointer(Bild));
   if Selector.CanScrollForward then
-    SEG24.PBitmapControlCallView(@DownButton)^.Enable(Pointer(Bild));
-  SEG24.PBitmapControlCallView(@LoadButton)^.Enable(Pointer(Bild));
-  SEG24.PBitmapControlCallView(@CancelButton)^.Enable(Pointer(Bild));
+    UIBASE.PBitmapControlCallView(@DownButton)^.Enable(Pointer(Bild));
+  UIBASE.PBitmapControlCallView(@LoadButton)^.Enable(Pointer(Bild));
+  UIBASE.PBitmapControlCallView(@CancelButton)^.Enable(Pointer(Bild));
   Bild.Refresh;
   Show;
   BringToFront;
@@ -319,11 +319,11 @@ end;
 { ADDRESS: MAIN 0x00073e24 }
 procedure TLadenForm.BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  if SEG24.PBitmapListCallView(@Selector)^.HandlePointerEvent(X,Y,Byte(Shift),Pointer(Bild))
-     or SEG24.PBitmapButton(@CancelButton)^.HandleMouseDown(X,Y,Pointer(Bild))
-     or SEG24.PBitmapButton(@LoadButton)^.HandleMouseDown(X,Y,Pointer(Bild))
-     or SEG24.PBitmapButton(@DownButton)^.HandleMouseDown(X,Y,Pointer(Bild))
-     or SEG24.PBitmapButton(@UpButton)^.HandleMouseDown(X,Y,Pointer(Bild)) then
+  if UIBASE.PBitmapListCallView(@Selector)^.HandlePointerEvent(X,Y,Byte(Shift),Pointer(Bild))
+     or UIBASE.PBitmapButton(@CancelButton)^.HandleMouseDown(X,Y,Pointer(Bild))
+     or UIBASE.PBitmapButton(@LoadButton)^.HandleMouseDown(X,Y,Pointer(Bild))
+     or UIBASE.PBitmapButton(@DownButton)^.HandleMouseDown(X,Y,Pointer(Bild))
+     or UIBASE.PBitmapButton(@UpButton)^.HandleMouseDown(X,Y,Pointer(Bild)) then
     Bild.Refresh;
 
 end;
@@ -331,10 +331,10 @@ end;
 { ADDRESS: MAIN 0x00073ef5 }
 procedure TLadenForm.BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  if SEG24.PBitmapButton(@LoadButton)^.HandleMouseUp(X,Y,Pointer(Bild))
-     or SEG24.PBitmapButton(@CancelButton)^.HandleMouseUp(X,Y,Pointer(Bild))
-     or SEG24.PBitmapButton(@DownButton)^.HandleMouseUp(X,Y,Pointer(Bild))
-     or SEG24.PBitmapButton(@UpButton)^.HandleMouseUp(X,Y,Pointer(Bild)) then
+  if UIBASE.PBitmapButton(@LoadButton)^.HandleMouseUp(X,Y,Pointer(Bild))
+     or UIBASE.PBitmapButton(@CancelButton)^.HandleMouseUp(X,Y,Pointer(Bild))
+     or UIBASE.PBitmapButton(@DownButton)^.HandleMouseUp(X,Y,Pointer(Bild))
+     or UIBASE.PBitmapButton(@UpButton)^.HandleMouseUp(X,Y,Pointer(Bild)) then
     Bild.Refresh;
 
 end;

@@ -218,14 +218,14 @@ const
     $0D, $0E);
 
 var
-  EndingResumeButtonVMT: SEG24.TControlVMT7 absolute EndingResumeButtonVMTAnchor;
+  EndingResumeButtonVMT: UIBASE.TControlVMT7 absolute EndingResumeButtonVMTAnchor;
   BytesEndingResumeButtonVMT: array[0..35] of Byte absolute EndingResumeButtonVMTAnchor;
-  EndingScoresButtonVMT: SEG24.TControlVMT7 absolute EndingScoresButtonVMTAnchor;
+  EndingScoresButtonVMT: UIBASE.TControlVMT7 absolute EndingScoresButtonVMTAnchor;
   BytesEndingScoresButtonVMT: array[0..35] of Byte absolute EndingScoresButtonVMTAnchor;
-  EndingReplayButtonVMT: SEG24.TControlVMT7 absolute EndingReplayButtonVMTAnchor;
+  EndingReplayButtonVMT: UIBASE.TControlVMT7 absolute EndingReplayButtonVMTAnchor;
   BytesEndingReplayButtonVMT: array[0..35] of Byte absolute EndingReplayButtonVMTAnchor;
-  EndingStartMenuButtonVMT: SEG24.TControlVMT7 absolute EndingStartMenuButtonVMTAnchor;
+  EndingStartMenuButtonVMT: UIBASE.TControlVMT7 absolute EndingStartMenuButtonVMTAnchor;
   BytesEndingStartMenuButtonVMT: array[0..35] of Byte absolute EndingStartMenuButtonVMTAnchor;
-  EndingCloseButtonVMT: SEG24.TControlVMT7 absolute EndingCloseButtonVMTAnchor;
+  EndingCloseButtonVMT: UIBASE.TControlVMT7 absolute EndingCloseButtonVMTAnchor;
   BytesEndingCloseButtonVMT: array[0..35] of Byte absolute EndingCloseButtonVMTAnchor;
   Data3200: array[0..511] of Byte absolute Data3200_L0000;

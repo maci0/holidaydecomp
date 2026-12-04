@@ -83,7 +83,7 @@ COMPILER_CONTROL_TYPES = {
     0x17AE: ('DATMENU.TFileListUpButton', 'TNativeFileListUpButton'),
     0x17D2: ('DATMENU.TFileListDownButton', 'TNativeFileListDownButton'),
     0x17F6: ('DATMENU.TFileNameInput', 'TNativeFileNameInput'),
-    0x3E4E: ('SEG24.TBitmapPercentIndicator', 'TNativeProgressPercentIndicator'),
+    0x3E4E: ('UIBASE.TBitmapPercentIndicator', 'TNativeProgressPercentIndicator'),
     0x1744: ('GFX.TCalendarState', 'TNativeCalendarState'),
     0x3D5C: ('CREDIT.TCreditCloseButton', 'TNativeCreditCloseButton'),
     0x1492: ('DATEN.TLabelCallbacks', 'TNativeTextLabel'),
@@ -203,10 +203,10 @@ LOGICAL_VIEWS = {
 #: Offsets are unique byte-search hits in the original's logical DGROUP.
 UNIT_VIEWS = {
     0x134C: ("DataVal.ClassSlotIndices", 12),
-    0x34B0: ("EREIGN.SpawnOffsets18", 48),
-    0x36A0: ("EREIGN.EventSites18", 216),
+    0x34B0: ("EREIGN.SpawnOffsets", 48),
+    0x36A0: ("EREIGN.EventSites", 216),
     0x3CF4: ("OBJEKT.TerrainPathPointBounds", 104),     # MAP reads [bx+0x3CF4] rows and row 12 at 0x3D54
-    0x3DCE: ("SOUND.W3DCE", 86),       # read as array[0..42] of Word, [di+0x3DCE]
+    0x3DCE: ("SOUND.ReplayDelayTableBase", 86),       # read as array[0..42] of Word, [di+0x3DCE]
     0x3E24: ("SOUND.Pad3E24", 42),     # Loaded[1..42], [bx+0x3E23]; ends at the 0x3E4E VMT
 }
 
@@ -215,553 +215,553 @@ UNIT_VIEWS = {
 CONTROL_VMTS = {
     0x1744: ('CalendarStateVMT', 10, ()),
     0x3D5C: ('CreditCloseButtonVMT', 278, (
-        'CREDIT.TCreditCloseButton.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'CREDIT.TCreditCloseButton.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp',
     )),
     0x32A0: ('MenuScrollVMT', 62, (
-        'UBERMENU.TMenuScrollBar.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'SEG24.TBitmapSlider.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TSliderCallbacks.OnArrowPress',
+        'UBERMENU.TMenuScrollBar.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'UIBASE.TBitmapSlider.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TSliderCallbacks.OnArrowPress',
         'DATEN.TSliderCallbacks.OnRelease', 'DATEN.TSliderCallbacks.OnPageStep',
     )),
     0x32C8: ('MenuPurchaseButtonVMT', 278, (
-        'UBERMENU.TMenuPurchaseButton.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'UBERMENU.TMenuPurchaseButton.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp',
     )),
     0x32EC: ('MenuLocateButtonVMT', 278, (
-        'UBERMENU.TMenuLocateButton.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'UBERMENU.TMenuLocateButton.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp',
     )),
     0x3310: ('MenuDecreaseButtonVMT', 278, (
-        'UBERMENU.TMenuDecreaseButton.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'UBERMENU.TMenuDecreaseButton.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp',
     )),
     0x3334: ('MenuIncreaseButtonVMT', 278, (
-        'UBERMENU.TMenuIncreaseButton.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'UBERMENU.TMenuIncreaseButton.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp',
     )),
     0x3358: ('MenuCloseButtonVMT', 278, (
-        'UBERMENU.TMenuCloseButton.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'UBERMENU.TMenuCloseButton.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp',
     )),
     0x1BE6: ('StartExitButtonVMT', 278, (
-        'START.TStartExitButton.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'START.TStartExitButton.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp',
     )),
     0x1DF2: ('StartScenario4ToggleVMT', 282, (
-        'START.TStartScenario4Toggle.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TExtendedToggleCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TExtendedToggleCallbacks.OnStateChange',
+        'START.TStartScenario4Toggle.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TExtendedToggleCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TExtendedToggleCallbacks.OnStateChange',
     )),
     0x1FF6: ('OptionsTrack3EnabledToggleVMT', 280, (
-        'OPTIONEN.TOptionsTrack3EnabledToggle.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
+        'OPTIONEN.TOptionsTrack3EnabledToggle.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
     )),
     0x21E6: ('OptionsNewsAudioEnabledToggleVMT', 280, (
-        'OPTIONEN.TOptionsNewsAudioEnabledToggle.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
+        'OPTIONEN.TOptionsNewsAudioEnabledToggle.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
     )),
     0x14AE: ('StartTextInputVMT', 275, (
-        'SEG24.TBitmapControlBase.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TTextInputCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground',
+        'UIBASE.TBitmapControlBase.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TTextInputCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground',
     )),
     0x1AB6: ('StartAuxiliaryButtonVMT', 278, (
-        'START.TStartAuxiliaryButton.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'START.TStartAuxiliaryButton.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp',
     )),
     0x1ADA: ('StartTerrainSetting1SliderVMT', 62, (
-        'START.TStartTerrainSetting1Slider.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'SEG24.TBitmapSlider.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TSliderCallbacks.OnArrowPress',
+        'START.TStartTerrainSetting1Slider.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'UIBASE.TBitmapSlider.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TSliderCallbacks.OnArrowPress',
         'DATEN.TSliderCallbacks.OnRelease', 'DATEN.TSliderCallbacks.OnPageStep',
     )),
     0x1B02: ('StartTerrainSetting2SliderVMT', 62, (
-        'START.TStartTerrainSetting2Slider.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'SEG24.TBitmapSlider.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TSliderCallbacks.OnArrowPress',
+        'START.TStartTerrainSetting2Slider.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'UIBASE.TBitmapSlider.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TSliderCallbacks.OnArrowPress',
         'DATEN.TSliderCallbacks.OnRelease', 'DATEN.TSliderCallbacks.OnPageStep',
     )),
     0x1B2A: ('StartOpponentCountSliderVMT', 62, (
-        'START.TStartOpponentCountSlider.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'SEG24.TBitmapSlider.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TSliderCallbacks.OnArrowPress',
+        'START.TStartOpponentCountSlider.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'UIBASE.TBitmapSlider.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TSliderCallbacks.OnArrowPress',
         'DATEN.TSliderCallbacks.OnRelease', 'DATEN.TSliderCallbacks.OnPageStep',
     )),
     0x1B52: ('StartTerrainIterationsSliderVMT', 62, (
-        'START.TStartTerrainIterationsSlider.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'SEG24.TBitmapSlider.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TSliderCallbacks.OnArrowPress',
+        'START.TStartTerrainIterationsSlider.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'UIBASE.TBitmapSlider.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TSliderCallbacks.OnArrowPress',
         'DATEN.TSliderCallbacks.OnRelease', 'DATEN.TSliderCallbacks.OnPageStep',
     )),
     0x1B7A: ('StartGameButtonVMT', 278, (
-        'START.TStartGameButton.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'START.TStartGameButton.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp',
     )),
     0x1B9E: ('StartScenarioModeButtonVMT', 278, (
-        'START.TStartScenarioModeButton.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'START.TStartScenarioModeButton.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp',
     )),
     0x1C0A: ('StartMode0ToggleVMT', 282, (
-        'START.TStartMode0Toggle.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TExtendedToggleCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TExtendedToggleCallbacks.OnStateChange',
+        'START.TStartMode0Toggle.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TExtendedToggleCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TExtendedToggleCallbacks.OnStateChange',
     )),
     0x1C2A: ('StartMode1ToggleVMT', 282, (
-        'START.TStartMode1Toggle.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TExtendedToggleCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TExtendedToggleCallbacks.OnStateChange',
+        'START.TStartMode1Toggle.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TExtendedToggleCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TExtendedToggleCallbacks.OnStateChange',
     )),
     0x1C4A: ('StartMode2ToggleVMT', 282, (
-        'START.TStartMode2Toggle.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TExtendedToggleCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TExtendedToggleCallbacks.OnStateChange',
+        'START.TStartMode2Toggle.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TExtendedToggleCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TExtendedToggleCallbacks.OnStateChange',
     )),
     0x1C6A: ('StartEconomyLevelSliderVMT', 62, (
-        'START.TStartEconomyLevelSlider.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'SEG24.TBitmapSlider.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TSliderCallbacks.OnArrowPress',
+        'START.TStartEconomyLevelSlider.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'UIBASE.TBitmapSlider.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TSliderCallbacks.OnArrowPress',
         'DATEN.TSliderCallbacks.OnRelease', 'DATEN.TSliderCallbacks.OnPageStep',
     )),
     0x1C92: ('StartYellowToggleVMT', 280, (
-        'START.TStartYellowToggle.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.OnStateChange',
+        'START.TStartYellowToggle.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.OnStateChange',
     )),
     0x1CB2: ('StartOrangeToggleVMT', 280, (
-        'START.TStartOrangeToggle.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.OnStateChange',
+        'START.TStartOrangeToggle.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.OnStateChange',
     )),
     0x1CD2: ('StartRedToggleVMT', 280, (
-        'START.TStartRedToggle.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.OnStateChange',
+        'START.TStartRedToggle.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.OnStateChange',
     )),
     0x1CF2: ('StartPurpleToggleVMT', 280, (
-        'START.TStartPurpleToggle.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.OnStateChange',
+        'START.TStartPurpleToggle.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.OnStateChange',
     )),
     0x1D12: ('StartPinkToggleVMT', 280, (
-        'START.TStartPinkToggle.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.OnStateChange',
+        'START.TStartPinkToggle.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.OnStateChange',
     )),
     0x1D32: ('StartCyanToggleVMT', 280, (
-        'START.TStartCyanToggle.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.OnStateChange',
+        'START.TStartCyanToggle.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.OnStateChange',
     )),
     0x1D52: ('StartBlueToggleVMT', 280, (
-        'START.TStartBlueToggle.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.OnStateChange',
+        'START.TStartBlueToggle.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.OnStateChange',
     )),
     0x1D72: ('StartGreenToggleVMT', 280, (
-        'START.TStartGreenToggle.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.OnStateChange',
+        'START.TStartGreenToggle.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.OnStateChange',
     )),
     0x1D92: ('StartScenario1ToggleVMT', 282, (
-        'START.TStartScenario1Toggle.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TExtendedToggleCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TExtendedToggleCallbacks.OnStateChange',
+        'START.TStartScenario1Toggle.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TExtendedToggleCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TExtendedToggleCallbacks.OnStateChange',
     )),
     0x1DB2: ('StartScenario2ToggleVMT', 282, (
-        'START.TStartScenario2Toggle.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TExtendedToggleCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TExtendedToggleCallbacks.OnStateChange',
+        'START.TStartScenario2Toggle.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TExtendedToggleCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TExtendedToggleCallbacks.OnStateChange',
     )),
     0x1DD2: ('StartScenario3ToggleVMT', 282, (
-        'START.TStartScenario3Toggle.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TExtendedToggleCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TExtendedToggleCallbacks.OnStateChange',
+        'START.TStartScenario3Toggle.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TExtendedToggleCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TExtendedToggleCallbacks.OnStateChange',
     )),
     0x1E12: ('StartScenario5ToggleVMT', 282, (
-        'START.TStartScenario5Toggle.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TExtendedToggleCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TExtendedToggleCallbacks.OnStateChange',
+        'START.TStartScenario5Toggle.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TExtendedToggleCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TExtendedToggleCallbacks.OnStateChange',
     )),
     0x1E32: ('StartScenario6ToggleVMT', 282, (
-        'START.TStartScenario6Toggle.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TExtendedToggleCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TExtendedToggleCallbacks.OnStateChange',
+        'START.TStartScenario6Toggle.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TExtendedToggleCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TExtendedToggleCallbacks.OnStateChange',
     )),
     0x1F06: ('OptionsCloseButtonVMT', 278, (
-        'OPTIONEN.TOptionsCloseButton.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'OPTIONEN.TOptionsCloseButton.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp',
     )),
     0x1F2A: ('OptionsDoneButtonVMT', 278, (
-        'OPTIONEN.TOptionsDoneButton.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'OPTIONEN.TOptionsDoneButton.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp',
     )),
     0x1F4E: ('OptionsScoresButtonVMT', 278, (
-        'OPTIONEN.TOptionsScoresButton.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'OPTIONEN.TOptionsScoresButton.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp',
     )),
     0x1F72: ('OptionsCreditsButtonVMT', 278, (
-        'OPTIONEN.TOptionsCreditsButton.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'OPTIONEN.TOptionsCreditsButton.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp',
     )),
     0x1F96: ('OptionsMusicEnabledToggleVMT', 280, (
-        'OPTIONEN.TOptionsMusicEnabledToggle.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
+        'OPTIONEN.TOptionsMusicEnabledToggle.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
     )),
     0x1FB6: ('OptionsTrack1EnabledToggleVMT', 280, (
-        'OPTIONEN.TOptionsTrack1EnabledToggle.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
+        'OPTIONEN.TOptionsTrack1EnabledToggle.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
     )),
     0x1FD6: ('OptionsTrack2EnabledToggleVMT', 280, (
-        'OPTIONEN.TOptionsTrack2EnabledToggle.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
+        'OPTIONEN.TOptionsTrack2EnabledToggle.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
     )),
     0x2016: ('OptionsTrack4EnabledToggleVMT', 280, (
-        'OPTIONEN.TOptionsTrack4EnabledToggle.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
+        'OPTIONEN.TOptionsTrack4EnabledToggle.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
     )),
     0x2036: ('OptionsTrack5EnabledToggleVMT', 280, (
-        'OPTIONEN.TOptionsTrack5EnabledToggle.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
+        'OPTIONEN.TOptionsTrack5EnabledToggle.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
     )),
     0x2056: ('OptionsTrack6EnabledToggleVMT', 280, (
-        'OPTIONEN.TOptionsTrack6EnabledToggle.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
+        'OPTIONEN.TOptionsTrack6EnabledToggle.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
     )),
     0x2076: ('OptionsTrack7EnabledToggleVMT', 280, (
-        'OPTIONEN.TOptionsTrack7EnabledToggle.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
+        'OPTIONEN.TOptionsTrack7EnabledToggle.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
     )),
     0x2096: ('OptionsTrack1SelectionToggleVMT', 280, (
-        'OPTIONEN.TOptionsTrack1SelectionToggle.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.OnStateChange',
+        'OPTIONEN.TOptionsTrack1SelectionToggle.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.OnStateChange',
     )),
     0x20B6: ('OptionsTrack2SelectionToggleVMT', 280, (
-        'OPTIONEN.TOptionsTrack2SelectionToggle.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.OnStateChange',
+        'OPTIONEN.TOptionsTrack2SelectionToggle.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.OnStateChange',
     )),
     0x20D6: ('OptionsTrack3SelectionToggleVMT', 280, (
-        'OPTIONEN.TOptionsTrack3SelectionToggle.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.OnStateChange',
+        'OPTIONEN.TOptionsTrack3SelectionToggle.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.OnStateChange',
     )),
     0x20F6: ('OptionsTrack4SelectionToggleVMT', 280, (
-        'OPTIONEN.TOptionsTrack4SelectionToggle.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.OnStateChange',
+        'OPTIONEN.TOptionsTrack4SelectionToggle.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.OnStateChange',
     )),
     0x2116: ('OptionsTrack5SelectionToggleVMT', 280, (
-        'OPTIONEN.TOptionsTrack5SelectionToggle.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.OnStateChange',
+        'OPTIONEN.TOptionsTrack5SelectionToggle.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.OnStateChange',
     )),
     0x2136: ('OptionsTrack6SelectionToggleVMT', 280, (
-        'OPTIONEN.TOptionsTrack6SelectionToggle.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.OnStateChange',
+        'OPTIONEN.TOptionsTrack6SelectionToggle.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.OnStateChange',
     )),
     0x2156: ('OptionsTrack7SelectionToggleVMT', 280, (
-        'OPTIONEN.TOptionsTrack7SelectionToggle.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.OnStateChange',
+        'OPTIONEN.TOptionsTrack7SelectionToggle.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.OnStateChange',
     )),
     0x2176: ('OptionsMidiVolumeSliderVMT', 62, (
-        'OPTIONEN.TOptionsMidiVolumeSlider.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'SEG24.TBitmapSlider.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TSliderCallbacks.OnArrowPress',
+        'OPTIONEN.TOptionsMidiVolumeSlider.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'UIBASE.TBitmapSlider.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TSliderCallbacks.OnArrowPress',
         'DATEN.TSliderCallbacks.OnRelease', 'DATEN.TSliderCallbacks.OnPageStep',
     )),
     0x219E: ('OptionsSoundEffectsEnabledToggleVMT', 280, (
-        'OPTIONEN.TOptionsSoundEffectsEnabledToggle.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
+        'OPTIONEN.TOptionsSoundEffectsEnabledToggle.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
     )),
     0x21BE: ('OptionsWaveVolumeSliderVMT', 62, (
-        'OPTIONEN.TOptionsWaveVolumeSlider.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'SEG24.TBitmapSlider.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TSliderCallbacks.OnArrowPress',
+        'OPTIONEN.TOptionsWaveVolumeSlider.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'UIBASE.TBitmapSlider.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TSliderCallbacks.OnArrowPress',
         'DATEN.TSliderCallbacks.OnRelease', 'DATEN.TSliderCallbacks.OnPageStep',
     )),
     0x2206: ('OptionsNewsVolumeSliderVMT', 62, (
-        'OPTIONEN.TOptionsNewsVolumeSlider.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'SEG24.TBitmapSlider.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TSliderCallbacks.OnArrowPress',
+        'OPTIONEN.TOptionsNewsVolumeSlider.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'UIBASE.TBitmapSlider.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TSliderCallbacks.OnArrowPress',
         'DATEN.TSliderCallbacks.OnRelease', 'DATEN.TSliderCallbacks.OnPageStep',
     )),
     0x222E: ('OptionsNewsCategory0EnabledToggleVMT', 280, (
-        'OPTIONEN.TOptionsNewsCategory0EnabledToggle.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
+        'OPTIONEN.TOptionsNewsCategory0EnabledToggle.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
     )),
     0x224E: ('OptionsNewsCategory1EnabledToggleVMT', 280, (
-        'OPTIONEN.TOptionsNewsCategory1EnabledToggle.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
+        'OPTIONEN.TOptionsNewsCategory1EnabledToggle.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
     )),
     0x226E: ('OptionsNewsCategory2EnabledToggleVMT', 280, (
-        'OPTIONEN.TOptionsNewsCategory2EnabledToggle.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
+        'OPTIONEN.TOptionsNewsCategory2EnabledToggle.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
     )),
     0x228E: ('OptionsNewsCategory3EnabledToggleVMT', 280, (
-        'OPTIONEN.TOptionsNewsCategory3EnabledToggle.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
+        'OPTIONEN.TOptionsNewsCategory3EnabledToggle.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
     )),
     0x22AE: ('OptionsAutoFinanceDisplayToggleVMT', 280, (
-        'OPTIONEN.TOptionsAutoFinanceDisplayToggle.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
+        'OPTIONEN.TOptionsAutoFinanceDisplayToggle.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
     )),
     0x22CE: ('OptionsAuctionStartPromptToggleVMT', 280, (
-        'OPTIONEN.TOptionsAuctionStartPromptToggle.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
+        'OPTIONEN.TOptionsAuctionStartPromptToggle.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
     )),
     0x22EE: ('OptionsContextHintsEnabledToggleVMT', 280, (
-        'OPTIONEN.TOptionsContextHintsEnabledToggle.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
+        'OPTIONEN.TOptionsContextHintsEnabledToggle.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
     )),
     0x230E: ('OptionsAnimationsEnabledToggleVMT', 280, (
-        'OPTIONEN.TOptionsAnimationsEnabledToggle.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
+        'OPTIONEN.TOptionsAnimationsEnabledToggle.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
     )),
     0x232E: ('OptionsGameSpeedSliderVMT', 62, (
-        'OPTIONEN.TOptionsGameSpeedSlider.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'SEG24.TBitmapSlider.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TSliderCallbacks.OnArrowPress',
+        'OPTIONEN.TOptionsGameSpeedSlider.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'UIBASE.TBitmapSlider.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TSliderCallbacks.OnArrowPress',
         'DATEN.TSliderCallbacks.OnRelease', 'DATEN.TSliderCallbacks.OnPageStep',
     )),
     0x2356: ('OptionsDifficultyLinkedToggleVMT', 280, (
-        'OPTIONEN.TOptionsDifficultyLinkedToggle.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
+        'OPTIONEN.TOptionsDifficultyLinkedToggle.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange',
     )),
     0x2376: ('OptionsOwnershipOverlayToggleVMT', 280, (
-        'OPTIONEN.TOptionsOwnershipOverlayToggle.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.OnStateChange',
+        'OPTIONEN.TOptionsOwnershipOverlayToggle.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.OnStateChange',
     )),
     0x2396: ('OptionsDamageOverlayToggleVMT', 280, (
-        'OPTIONEN.TOptionsDamageOverlayToggle.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.OnStateChange',
+        'OPTIONEN.TOptionsDamageOverlayToggle.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.OnStateChange',
     )),
     0x23B6: ('OptionsNoOverlayToggleVMT', 280, (
-        'OPTIONEN.TOptionsNoOverlayToggle.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.OnStateChange',
+        'OPTIONEN.TOptionsNoOverlayToggle.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.OnStateChange',
     )),
     0x3E4E: ('ProgressPercentIndicatorVMT', 23, (
-        'SEG24.TBitmapControlBase.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'SEG24.TBitmapPercentIndicator.Draw',
-        'SEG24.TBitmapControl.RestoreBackground',
+        'UIBASE.TBitmapControlBase.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'UIBASE.TBitmapPercentIndicator.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground',
     )),
     0x324A: ('FinanceMenuButtonVMT', 278, (
-        'GELDMENU.TFinanceMenuButton.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'GELDMENU.TFinanceMenuButton.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp')),
     0x326E: ('FinanceValueToggleVMT', 280, (
-        'GELDMENU.TFinanceValueToggle.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange')),
+        'GELDMENU.TFinanceValueToggle.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange')),
     0x1492: ('LabelVMT2', 271, (
-        'SEG24.TBitmapControlBase.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TLabelCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground')),
+        'UIBASE.TBitmapControlBase.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TLabelCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground')),
     0x150A: ('CompassVMT4', 280, (
-        'SCHIRM.TMainCompassToggle.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange')),
+        'SCHIRM.TMainCompassToggle.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TAlternateToggleCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TAlternateToggleCallbacks.OnStateChange')),
     0x152A: ('CloseVMT4', 278, (
-        'SCHIRM.TMainCloseButton.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'SCHIRM.TMainCloseButton.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp')),
     0x154E: ('MiniVMT4', 278, (
-        'SCHIRM.TMainMinimizeButton.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'SCHIRM.TMainMinimizeButton.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp')),
     0x178A: ('FileListVMT', 33, (
-        'DATMENU.TFileList.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TListCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TListCallbacks.OnSelectionChange',
+        'DATMENU.TFileList.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TListCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TListCallbacks.OnSelectionChange',
         'DATMENU.TFileList.HandlePointerEvent')),
     0x17AE: ('FileListUpButtonVMT', 278, (
-        'DATMENU.TFileListUpButton.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'DATMENU.TFileListUpButton.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp')),
     0x17D2: ('FileListDownButtonVMT', 278, (
-        'DATMENU.TFileListDownButton.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'DATMENU.TFileListDownButton.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp')),
     0x17F6: ('FileNameInputVMT', 275, (
-        'DATMENU.TFileNameInput.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TTextInputCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground')),
+        'DATMENU.TFileNameInput.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TTextInputCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground')),
     0x18FA: ('SouthVmt7', 280, (
-        'KOMPASS.TCompassSouthToggle.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.OnStateChange')),
+        'KOMPASS.TCompassSouthToggle.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.OnStateChange')),
     0x191A: ('EastVmt7', 280, (
-        'KOMPASS.TCompassEastToggle.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.OnStateChange')),
+        'KOMPASS.TCompassEastToggle.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.OnStateChange')),
     0x193A: ('NorthVmt7', 280, (
-        'KOMPASS.TCompassNorthToggle.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.OnStateChange')),
+        'KOMPASS.TCompassNorthToggle.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.OnStateChange')),
     0x195A: ('WestVmt7', 280, (
-        'KOMPASS.TCompassWestToggle.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.OnStateChange')),
+        'KOMPASS.TCompassWestToggle.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TToggleCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TToggleCallbacks.OnStateChange')),
     0x197A: ('MouseVmt7', 278, (
-        'KOMPASS.TCompassCollapseButton.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'KOMPASS.TCompassCollapseButton.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp')),
     0x1BC2: ('StartLoadButtonVMT', 278, (
-        'START.TStartLoadButton.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'START.TStartLoadButton.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp')),
     0x1E52: ('SelectorVmt7', 33, (
-        'LADEN.TLoaderMapList.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TListCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TListCallbacks.OnSelectionChange',
+        'LADEN.TLoaderMapList.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TListCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TListCallbacks.OnSelectionChange',
         'LADEN.TLoaderMapList.HandlePointerEvent')),
     0x1E76: ('UpVmt7', 278, (
-        'LADEN.TLoaderUpButton.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'LADEN.TLoaderUpButton.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp')),
     0x1E9A: ('DownVmt7', 278, (
-        'LADEN.TLoaderDownButton.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'LADEN.TLoaderDownButton.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp')),
     0x1EBE: ('CancelVmt7', 278, (
-        'LADEN.TLoaderCancelButton.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'LADEN.TLoaderCancelButton.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp')),
     0x1EE2: ('LoadVmt7', 278, (
-        'LADEN.TLoaderLoadButton.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'LADEN.TLoaderLoadButton.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp')),
     0x23D6: ('ScoreCloseButtonVMT', 278, (
-        'HIGHSCOR.THighScoreCloseButton.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'HIGHSCOR.THighScoreCloseButton.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp')),
     0x23FA: ('ScoreBackButtonVMT', 278, (
-        'HIGHSCOR.THighScoreBackButton.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'HIGHSCOR.THighScoreBackButton.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp')),
     0x241E: ('ScoreClearButtonVMT', 278, (
-        'HIGHSCOR.THighScoreClearButton.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'HIGHSCOR.THighScoreClearButton.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp')),
     0x2442: ('ScoreCategory1VMT', 282, (
-        'HIGHSCOR.THighScoreCategory1Toggle.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TExtendedToggleCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TExtendedToggleCallbacks.OnStateChange')),
+        'HIGHSCOR.THighScoreCategory1Toggle.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TExtendedToggleCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TExtendedToggleCallbacks.OnStateChange')),
     0x2462: ('ScoreCategory2VMT', 282, (
-        'HIGHSCOR.THighScoreCategory2Toggle.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TExtendedToggleCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TExtendedToggleCallbacks.OnStateChange')),
+        'HIGHSCOR.THighScoreCategory2Toggle.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TExtendedToggleCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TExtendedToggleCallbacks.OnStateChange')),
     0x2482: ('ScoreCategory3VMT', 282, (
-        'HIGHSCOR.THighScoreCategory3Toggle.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TExtendedToggleCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TExtendedToggleCallbacks.OnStateChange')),
+        'HIGHSCOR.THighScoreCategory3Toggle.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TExtendedToggleCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TExtendedToggleCallbacks.OnStateChange')),
     0x24A2: ('ScoreCategory4VMT', 282, (
-        'HIGHSCOR.THighScoreCategory4Toggle.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TExtendedToggleCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TExtendedToggleCallbacks.OnStateChange')),
+        'HIGHSCOR.THighScoreCategory4Toggle.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TExtendedToggleCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TExtendedToggleCallbacks.OnStateChange')),
     0x24C2: ('ScoreCategory5VMT', 282, (
-        'HIGHSCOR.THighScoreCategory5Toggle.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TExtendedToggleCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TExtendedToggleCallbacks.OnStateChange')),
+        'HIGHSCOR.THighScoreCategory5Toggle.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TExtendedToggleCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TExtendedToggleCallbacks.OnStateChange')),
     0x24E2: ('ScoreCategory6VMT', 282, (
-        'HIGHSCOR.THighScoreCategory6Toggle.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TExtendedToggleCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TExtendedToggleCallbacks.OnStateChange')),
+        'HIGHSCOR.THighScoreCategory6Toggle.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TExtendedToggleCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TExtendedToggleCallbacks.OnStateChange')),
     0x2502: ('ScoreCategory0VMT', 282, (
-        'HIGHSCOR.THighScoreCategory0Toggle.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TExtendedToggleCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TExtendedToggleCallbacks.OnStateChange')),
+        'HIGHSCOR.THighScoreCategory0Toggle.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TExtendedToggleCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TExtendedToggleCallbacks.OnStateChange')),
     0x2522: ('EndingResumeButtonVMT', 278, (
-        'SCHLUSS.TEndingResumeButton.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'SCHLUSS.TEndingResumeButton.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp')),
     0x2546: ('EndingScoresButtonVMT', 278, (
-        'SCHLUSS.TEndingScoresButton.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'SCHLUSS.TEndingScoresButton.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp')),
     0x256A: ('EndingReplayButtonVMT', 278, (
-        'SCHLUSS.TEndingReplayButton.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'SCHLUSS.TEndingReplayButton.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp')),
     0x258E: ('EndingStartMenuButtonVMT', 278, (
-        'SCHLUSS.TEndingStartMenuButton.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'SCHLUSS.TEndingStartMenuButton.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp')),
     0x25B2: ('EndingCloseButtonVMT', 278, (
-        'SCHLUSS.TEndingCloseButton.Activate', 'SEG24.TBitmapControl.Enable',
-        'SEG24.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
-        'SEG24.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
+        'SCHLUSS.TEndingCloseButton.Activate', 'UIBASE.TBitmapControl.Enable',
+        'UIBASE.TBitmapControl.Disable', 'DATEN.TButtonCallbacks.Draw',
+        'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp')),
 }
 
@@ -1078,7 +1078,7 @@ def _data_layout(image):
         "  method pointers. Chunks 0 and 13 carry named pieces (PredPair/FourColumnFrameRotationBytes/SixColumnFrameRotationBytes)\n"
         "  plus zero-byte `absolute` aliases; typed-constant order is source order\n"
         "  with word alignment (round 660 probes). }\n\n"
-        'interface\n\nuses DUMMY, SCHIRM, ENDE, DATEN, SEG24, SCHLUSS, DATMENU, HIGHSCOR, WASNUN, PAUSE, HELP,\n  INFOBOXU, KOMPASS, LADEN, START, OPTIONEN, UBERMENU, GELDMENU, GFX, CREDIT;\n\n'
+        'interface\n\nuses DUMMY, SCHIRM, ENDE, DATEN, UIBASE, SCHLUSS, DATMENU, HIGHSCOR, WASNUN, PAUSE, HELP,\n  INFOBOXU, KOMPASS, LADEN, START, OPTIONEN, UBERMENU, GELDMENU, GFX, CREDIT;\n\n'
         "procedure LoadData;\n\n"
         "type\n"
         "  TByteSet = set of 0..255;\n  TOptionWords = packed record EconomyDifficulty, UnresolvedOptionWord: Word; end;\n"
@@ -1111,9 +1111,9 @@ DATA_UNIT_ORDER = (
     'STATEIO', 'BACKGROU', 'DUMMY', 'ABRECHNE', 'DATEN', 'BAUMENU',
     'SCHIRM', 'ENDE', 'AUKTION', 'SABOTAGE', 'GFX', 'INFOBOXU', 'DATMENU',
     'KOMPASS', 'MONITOR', 'DARSTELL', 'START', 'LADEN', 'OPTIONEN',
-    'HIGHSCOR', 'SCHLUSS', 'GELDMENU', 'SEG15', 'UBERMENU', 'CREDIT',
+    'HIGHSCOR', 'SCHLUSS', 'GELDMENU', 'WORLDOBJ', 'UBERMENU', 'CREDIT',
     'WASNUN', 'PAUSE', 'HELP', 'ANIM', 'EREIGN', 'OBJEKT', 'SOUND',
-    'BAUEN', 'MAP', 'UEMAP2', 'SEG24',
+    'BAUEN', 'MAP', 'UEMAP2', 'UIBASE',
 )
 
 
@@ -1152,7 +1152,7 @@ def distributed_data(image):
     support_names = re.findall(r'^  (\w+)\s*=', support, re.M)
     assert support_names
     for typename in support_names:
-        mapping[typename] = 'SEG24'
+        mapping[typename] = 'UIBASE'
     unit_aliases = {}
     dependencies = {}
     for line in aliases:
@@ -1168,7 +1168,7 @@ def distributed_data(image):
         mapping[name] = unit
         for support_name in support_names:
             typename = re.sub(r'\b' + support_name + r'\b',
-                              support_name if unit == 'SEG24' else 'SEG24.' + support_name,
+                              support_name if unit == 'UIBASE' else 'UIBASE.' + support_name,
                               typename)
         typename = typename.replace(unit + '.', '')
         target = backing if mapping[backing] == unit else mapping[backing] + '.' + backing
@@ -1180,7 +1180,7 @@ def distributed_data(image):
     stop = flat.index('\nvar\n', start)
     compatibility = ('unit DataVal;\n{ Zero-storage compatibility views; allocations live in owner data includes. }\n\n'
                      + flat[flat.index('interface\n'):start] + '\ntype\n'
-                     + '\n'.join(f'  {name} = SEG24.{name};' for name in support_names)
+                     + '\n'.join(f'  {name} = UIBASE.{name};' for name in support_names)
                      + '\n' + '\n'.join(compatibility_types) + '\nvar\n'
                      + '\n'.join(compatibility_owners) + '\n' + flat[stop + len('\nvar\n'):])
     return blocks, mapping, support, unit_aliases, dependencies, compatibility, total
@@ -1189,7 +1189,7 @@ def distributed_data(image):
 def distribute_sources(files: dict[str, str], image, wrap_uses) -> None:
     """Use owning declarations directly so DCC emits the native relocation chains."""
     blocks, mapping, support, aliases, dependencies, _, _ = distributed_data(image)
-    for unit in set(blocks) | set(aliases) | {'SEG24'}:
+    for unit in set(blocks) | set(aliases) | {'UIBASE'}:
         filename = unit + '.PAS'
         source = files[filename]
         assert source.count('\nimplementation\n') == 1, filename
@@ -1254,11 +1254,11 @@ def distribute_sources(files: dict[str, str], image, wrap_uses) -> None:
 def data_includes(blocks, support, aliases) -> dict[str, str]:
     """Extracted bytes stay local, included by their tracked allocation owners."""
     includes = {}
-    for unit in sorted(set(blocks) | set(aliases) | {'SEG24'}):
+    for unit in sorted(set(blocks) | set(aliases) | {'UIBASE'}):
         text = '{ Local generated data; do not commit. }\n'
         if unit in blocks:
             text += '\nconst\n  ' + '\n  '.join(blocks[unit]).removesuffix('\nconst') + '\n'
-        if unit == 'SEG24':
+        if unit == 'UIBASE':
             text += '\n' + support + '\n'
         views = [declaration for _, declaration in aliases.get(unit, [])]
         if unit == 'DATEN':
@@ -1284,7 +1284,7 @@ def data_includes(blocks, support, aliases) -> dict[str, str]:
                     f'  PNativeStartScenario{scenario}Toggle = ^{native};\n'
                     f'  {native} = object(TStartScenario{scenario}Toggle) end;')
                 extra_views.append(
-                    f'  StartScenario{scenario}ToggleVMT: SEG24.TControlVMT6 absolute {backing};')
+                    f'  StartScenario{scenario}ToggleVMT: UIBASE.TControlVMT6 absolute {backing};')
             text += '\n{$IFDEF ENGLISH}\n' + '\n'.join(declarations) + '\n{$ENDIF}\n'
             views.extend(['{$IFDEF ENGLISH}', *extra_views, '{$ENDIF}'])
         if unit == 'HIGHSCOR':
@@ -1302,15 +1302,28 @@ def data_includes(blocks, support, aliases) -> dict[str, str]:
                     f'  PNativeHighScoreCategory{category}Toggle = ^{native};\n'
                     f'  {native} = object(THighScoreCategory{category}Toggle) end;\nconst')
                 extra_views.append(
-                    f'  ScoreCategory{category}VMT: SEG24.TControlVMT6 absolute {backing};')
+                    f'  ScoreCategory{category}VMT: UIBASE.TControlVMT6 absolute {backing};')
             text = text.replace(anchor, '{$IFDEF ENGLISH}\n' + '\n'.join(declarations)
                                 + '\n{$ENDIF}\n' + anchor)
-            category_zero = '  ScoreCategory0VMT: SEG24.TControlVMT6 absolute ScoreCategory0VMTAnchor;'
+            category_zero = '  ScoreCategory0VMT: UIBASE.TControlVMT6 absolute ScoreCategory0VMTAnchor;'
             assert views.count(category_zero) == 1
             position = views.index(category_zero)
             views[position:position] = ['{$IFDEF ENGLISH}', *extra_views, '{$ENDIF}']
         if views:
             text += '\nvar\n' + '\n'.join(views) + '\n'
+        if unit == 'SCHIRM':
+            text += (
+                '\n'
+                'type\n'
+                '  TMainControlLayoutRow = packed record\n'
+                '    HideControl, Left, Top, Width, Height: Integer;\n'
+                '  end;\n'
+                '  TMainControlLayoutRows = array[0..10] of TMainControlLayoutRow;\n'
+                'const\n'
+                '  MainControlLayoutSizeCheck = 1 div Ord(SizeOf(TMainControlLayoutRows) = 110);\n'
+                'var\n'
+                '  MainControlLayoutRows: TMainControlLayoutRows absolute Data1400_L0172;\n'
+            )
         includes[unit + '.INC'] = text
     return includes
 

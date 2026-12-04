@@ -33,7 +33,7 @@ def _fixture():
                     shutil.copyfile(path, work / path.name)
         source = (work / "UBERMENU.PAS").read_text()
         (work / "MENUPROB.DPR").write_text("""program MenuProbe;
-uses Forms,Controls,ExtCtrls,Graphics,SysUtils,WinProcs,WinTypes,UBERMENU,MAP,DATEN,SEG24;
+uses Forms,Controls,ExtCtrls,Graphics,SysUtils,WinProcs,WinTypes,UBERMENU,MAP,DATEN,UIBASE;
 var Window:Tumenuform;Key:Word;Slots:array[0..8]of Word;
  Control:TControl;Form:TForm;LastX,LastY:Byte;NewCount:LongInt;
 procedure CaptureBindings;
@@ -137,8 +137,8 @@ class EnglishUbermenuTest(unittest.TestCase):
             self.assertEqual([unit for owner, start, size, unit in scopes
                               if seg == owner and start <= entry < start + size], ["CONTROLS"])
         providers = {(18, 0x2D9): "UBERMENU.DrawMenuRows", (18, 0xE92): "UBERMENU.HideMenu",
-                     (26, 0xFE3): "SEG24.HandleSliderMouseDown", (26, 0x13B0): "SEG24.HandleSliderMouseMove",
-                     (26, 0x15F7): "SEG24.HandleSliderMouseUp", (7, 0x2081): "GFX.MaxInt32",
+                     (26, 0xFE3): "UIBASE.HandleSliderMouseDown", (26, 0x13B0): "UIBASE.HandleSliderMouseMove",
+                     (26, 0x15F7): "UIBASE.HandleSliderMouseUp", (7, 0x2081): "GFX.MaxInt32",
                      (7, 0x20BB): "GFX.MinInt32", (1, 0x3BD6): "DUMMY.ReadBoundedTerrainBaseKind"}
         sdk.update({identity: unique(name) for identity, name in providers.items()})
         native_imports, actual_imports = _far_ordinal_import_sites(native), _far_ordinal_import_sites(image)

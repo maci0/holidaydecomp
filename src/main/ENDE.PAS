@@ -9,7 +9,7 @@ unit Ende;
 {$F+}
 interface
 
-uses ExtCtrls, Graphics, Controls, Forms, Classes, DATEN, SEG24, SCHIRM;
+uses ExtCtrls, Graphics, Controls, Forms, Classes, DATEN, UIBASE, SCHIRM;
 
 procedure RestoreEndMenuButtonBackground(ButtonIndex: ShortInt; Window: Pointer);
 procedure DrawPressedEndMenuButtonCaption(ButtonIndex: ShortInt; Caption: string; Window: Pointer);
@@ -44,11 +44,11 @@ implementation
 
 {$IFDEF ENGLISH}
 uses WINPROCS, WINTYPES, HELP, ABRECHNE, BAUMENU, TIMEEVNT, AUKTION, WASNUN, PAUSE, SABOTAGE, GFX,
-  INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL, LADEN, WAVEFX, HIGHSCOR, SCHLUSS, GELDMENU, SEG15,
-  UBERMENU, ANIM, EREIGN, SOUND, MAP, UEMAP2;
+  INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL, LADEN, WAVEFX, HIGHSCOR, SCHLUSS, GELDMENU,
+  WORLDOBJ, UBERMENU, ANIM, EREIGN, SOUND, MAP, UEMAP2;
 {$ELSE}
 uses WinProcs, WinTypes, ABRECHNE, BAUMENU, AUKTION, SABOTAGE, GFX, INFOBOXU, DATMENU, KOMPASS,
-  MONITOR, DARSTELL, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, SEG15, UBERMENU, WASNUN, PAUSE, HELP,
+  MONITOR, DARSTELL, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, WASNUN, PAUSE, HELP,
   ANIM, EREIGN, SOUND, MAP, UEMAP2;
 {$ENDIF}
 
@@ -334,7 +334,7 @@ SOUND.PlaySoundEffect
         Hide;
         PEndMenuQuitStateView(Self)^.QuitInProgress := 1;
         Application.ProcessMessages;
-        MONITOR.SaveGameToFile(PSaveDirectory(@MAP.TileAnchorA[$2C])^ + 'Last.map');
+        MONITOR.SaveGameToFile(PSaveDirectory(@MAP.MapScenarioSoundPaths.MapDirectory)^ + 'Last.map');
         SCHLUSS.ShowQuitMovie(@Byte(PEndingFormSlot(@MAP.EndingMusicStateView[4])^^));
         PEndMenuQuitStateView(Self)^.QuitInProgress := 0;
       end;
@@ -440,7 +440,7 @@ begin
       Hide;
       PEndMenuQuitStateView(Self)^.QuitInProgress := 1;
       Application.ProcessMessages;
-      MONITOR.SaveGameToFile(PSaveDirectory(@MAP.TileAnchorA[$2C])^ + 'Last.map');
+      MONITOR.SaveGameToFile(PSaveDirectory(@MAP.MapScenarioSoundPaths.MapDirectory)^ + 'Last.map');
       SCHLUSS.ShowQuitMovie(@Byte(PEndingFormSlot(@MAP.EndingMusicStateView[4])^^));
       PEndMenuQuitStateView(Self)^.QuitInProgress := 0;
     end;

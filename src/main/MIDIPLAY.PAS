@@ -53,15 +53,10 @@ type
     SelectedTrackIndex: Integer;
     LastPlaybackPosition: LongInt;
   end;
-  TMidiDirectoryView = packed record
-    Prefix: array[0..$79] of Byte;
-    Directory: string[144];
-  end;
 var
   PreviousTrackIndex: Integer;
   Playlist: TMidiPlaylistNamesView absolute SCHLUSS.Data3000;
   PlaybackState: TMidiPlaybackStateView absolute MAP.EndingMusicStateView;
-  MusicPath: TMidiDirectoryView absolute MAP.Pad4E8C;
 begin
   if DATEN.MusicOptionBytes[1] <> 0 then
   begin
@@ -81,7 +76,7 @@ begin
       if THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Error = 0 then
         THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Eject;
       THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Close;
-      THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.FileName := MusicPath.Directory +
+      THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.FileName := MAP.MusicDirectoryView.Directory +
         Playlist.TrackFileNames[PlaybackState.SelectedTrackIndex];
       if THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Error = 0 then
         THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Open;
@@ -136,19 +131,14 @@ type
     SelectedTrackIndex: Integer;
     LastPlaybackPosition: LongInt;
   end;
-  TMidiDirectoryView = packed record
-    Prefix: array[0..$79] of Byte;
-    Directory: string[144];
-  end;
 var
   Playlist: TMidiPlaylistNamesView absolute SCHLUSS.Data3000;
   PlaybackPosition: TMidiPlaybackPositionView absolute MAP.EndingMusicStateView;
-  MusicPath: TMidiDirectoryView absolute MAP.Pad4E8C;
 begin
   if DATEN.MusicOptionBytes[1] = 0 then
   begin
     PlaybackPosition.LastPlaybackPosition := 12345;
-    THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.FileName := MusicPath.Directory +
+    THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.FileName := MAP.MusicDirectoryView.Directory +
       Playlist.TrackFileNames[PlaybackPosition.SelectedTrackIndex];
     THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Open;
     THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Play;

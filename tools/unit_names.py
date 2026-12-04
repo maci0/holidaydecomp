@@ -45,7 +45,7 @@ JOBS: dict[int, tuple[str, str]] = {
     12: ('OPTIONEN.PAS', "the options screen"),
     13: ("SCHLUSS.PAS", "the end-of-game form and the linked lists"),
     14: ('GELDMENU.PAS', "the money screen"),
-    15: ("SEG15.PAS", "the shared rules unit (name unrecoverable)"),
+    15: ("WORLDOBJ.PAS", "world-object placement, demolition and region membership; reconstruction name"),
     16: ("UBERMENU.PAS", "the upper menu"),
     17: ("ANIM.PAS", "the animation tables: animdat1-4.dat and neintrag.dat"),
     18: ("EREIGN.PAS", "events and construction"),
@@ -54,5 +54,5 @@ JOBS: dict[int, tuple[str, str]] = {
     21: ("BAUEN.PAS", "the building unit: placement, roads and the eleven kinds"),
     22: ("MAP.PAS", "the map unit: six maps, the board and the search"),
     23: ("UEMAP2.PAS", "the overview map"),
-    24: ("SEG24.PAS", "the shared formatting unit (name unrecoverable)"),
+    24: ("UIBASE.PAS", "shared bitmap controls and their input dispatch; reconstruction name"),
 }

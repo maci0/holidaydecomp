@@ -25,21 +25,21 @@ implementation
 {$IFDEF ENGLISH}
 uses MPLAYER, CONTROLS, FORMS, SYSUTILS, DUMMY, HELP, ABRECHNE, BACKGROU, DATEN, BAUMENU, SCHIRM,
   ENDE, AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL,
-  START, LADEN, WAVEFX, OPTIONEN, HIGHSCOR, SCHLUSS, GELDMENU, SEG15, UBERMENU, ANIM, SOUND, MAP,
-  UEMAP2, SEG24;
+  START, LADEN, WAVEFX, OPTIONEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, ANIM, SOUND,
+  MAP, UEMAP2, UIBASE;
 {$ELSE}
-uses DATEN, MPlayer, Controls, Forms, SysUtils, SEG24, BACKGROU, DUMMY, ABRECHNE, BAUMENU, SCHIRM,
+uses DATEN, MPlayer, Controls, Forms, SysUtils, UIBASE, BACKGROU, DUMMY, ABRECHNE, BAUMENU, SCHIRM,
   ENDE, AUKTION, SABOTAGE, GFX, INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL, START, LADEN,
-  OPTIONEN, HIGHSCOR, SCHLUSS, GELDMENU, SEG15, UBERMENU, WASNUN, PAUSE, HELP, ANIM, SOUND, MAP,
+  OPTIONEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, WASNUN, PAUSE, HELP, ANIM, SOUND, MAP,
   UEMAP2;
 {$ENDIF}
 {$F-}
 procedure LoadEconomyModelData;
 type
- PString2=^string;
- PByte2=^Byte;
- PLong2=^LongInt;
- PPointer2=^Pointer;
+ PShortString=^string;
+ PByteValue=^Byte;
+ PLongIntValue=^LongInt;
+ PPointerSlot=^Pointer;
  TGrid=array[0..9,0..9]of Integer;
  PGrid=^TGrid;
  TKeys=array[-1..4]of Byte;
@@ -62,7 +62,7 @@ begin
  ReadLn(F);
  ReadLn(F,MAP.CoarseMapEffectExtent);
  ReadLn(F);
- ReadLn(F,PByte2(@MAP.StructureOverviewPadding)^);
+ ReadLn(F,PByteValue(@MAP.StructureOverviewPadding)^);
  ReadLn(F);
  ReadLn(F,MAP.FinanceTerms.RepairCostFactor);
  ReadLn(F);
@@ -84,9 +84,9 @@ begin
  ReadLn(F);
  ReadLn(F,MAP.TerrainLowerAboveZeroCost);
  ReadLn(F);
- ReadLn(F,PLong2(@MAP.DemolitionAndLineCostStorage[0])^);
+ ReadLn(F,PLongIntValue(@MAP.DemolitionAndLineCostStorage[0])^);
  ReadLn(F);
- ReadLn(F,PLong2(@MAP.DemolitionAndLineCostStorage[4])^);
+ ReadLn(F,PLongIntValue(@MAP.DemolitionAndLineCostStorage[4])^);
  ReadLn(F);
  ReadLn(F,MAP.TerrainEditKind12RemovalCost);
  ReadLn(F);
@@ -118,7 +118,7 @@ procedure LoadEconomyLabelsAndPlayerNames;
 type
  TPath2=string[144];PPath2=^TPath2;
  TNames2=array[0..0]of string[20];PNames2=^TNames2;
- PPointer2=^Pointer;
+ PPointerSlot=^Pointer;
 var F:Text;I,N:Integer;Names:array[0..50]of string[12];Line:string;J,Step:Integer;
 begin
  {$I-}
@@ -126,10 +126,10 @@ begin
  Reset(F);
  ReadLn(F);
  for I:=0 to 7 do
-  ReadLn(F,PNames2(PPointer2(@MAP.Pad645A[$56])^)^[I]);
+  ReadLn(F,PNames2(PPointerSlot(@MAP.Pad645A[$56])^)^[I]);
  ReadLn(F);
  for I:=0 to 5 do
-  ReadLn(F,PNames2(PPointer2(@MAP.Pad645A[$5A])^)^[I]);
+  ReadLn(F,PNames2(PPointerSlot(@MAP.Pad645A[$5A])^)^[I]);
  CloseFile(F);
  AssignFile(F,PPath2(@MAP.AuktionTxt)^+'Namen.txt');
  Reset(F);
@@ -158,41 +158,39 @@ end;
 
 procedure InitializeEconomyAndWindowTable;
 type
- PPointer2=^Pointer;
- TPointers2=array[0..16]of Pointer;
- PPointers2=^TPointers2;
+ PPointerSlot=^Pointer;
 begin
  GetMem(MAP.EconomyStatistics.StatisticsMatrix,$C8);
- GetMem(PPointer2(@MAP.Pad645A[$56])^,$A8);
- GetMem(PPointer2(@MAP.Pad645A[$5A])^,$7E);
+ GetMem(PPointerSlot(@MAP.Pad645A[$56])^,$A8);
+ GetMem(PPointerSlot(@MAP.Pad645A[$5A])^,$7E);
  LoadEconomyModelData;
  LoadEconomyLabelsAndPlayerNames;
- PPointers2(@MAP.Pad645A[$12])^[0] := PPointer2(@MAP.Pad653E[6])^;
- PPointers2(@MAP.Pad645A[$12])^[1] := PPointer2(@MAP.BuildMenuFormPtr)^;
- PPointers2(@MAP.Pad645A[$12])^[2] := PPointer2(@MAP.Pad6600[0])^;
- PPointers2(@MAP.Pad645A[$12])^[3] := PPointer2(@MAP.EndFormPtr)^;
- PPointers2(@MAP.Pad645A[$12])^[4] := PPointer2(@MAP.FinanceMenuFormPtr)^;
- PPointers2(@MAP.Pad645A[$12])^[5] := PPointer2(@MAP.TileAnchorB[$FC])^;
- PPointers2(@MAP.Pad645A[$12])^[6] := PPointer2(@MAP.HighscoreFormPtr)^;
- PPointers2(@MAP.Pad645A[$12])^[7] := PPointer2(@MAP.InfoBoxFormPtr)^;
- PPointers2(@MAP.Pad645A[$12])^[8] := PPointer2(@MAP.CompassFormPtr)^;
- PPointers2(@MAP.Pad645A[$12])^[9] := PPointer2(@MAP.MonitorFormPtr)^;
- PPointers2(@MAP.Pad645A[$12])^[10] := nil;
- PPointers2(@MAP.Pad645A[$12])^[11] := nil;
- PPointers2(@MAP.Pad645A[$12])^[12] := PPointer2(@MAP.Pad65C0[0])^;
- PPointers2(@MAP.Pad645A[$12])^[13] := PPointer2(@MAP.MainScreenFormPtr)^;
- PPointers2(@MAP.Pad645A[$12])^[14] := PPointer2(@MAP.EndingMusicStateView[4])^;
- PPointers2(@MAP.Pad645A[$12])^[15] := PPointer2(@MAP.MenuWindowOffset)^;
- PPointers2(@MAP.Pad645A[$12])^[16] := PPointer2(@MAP.OverviewMapFormPtr)^;
+ MAP.SavedWindowReferences.References[0] := PPointerSlot(@MAP.Pad653E[6])^;
+ MAP.SavedWindowReferences.References[1] := PPointerSlot(@MAP.BuildMenuFormPtr)^;
+ MAP.SavedWindowReferences.References[2] := PPointerSlot(@MAP.FileMenuState.FormPtr)^;
+ MAP.SavedWindowReferences.References[3] := PPointerSlot(@MAP.EndFormPtr)^;
+ MAP.SavedWindowReferences.References[4] := PPointerSlot(@MAP.FinanceMenuFormPtr)^;
+ MAP.SavedWindowReferences.References[5] := MAP.ContextHintFormSlot.FormPointer;
+ MAP.SavedWindowReferences.References[6] := PPointerSlot(@MAP.HighscoreFormPtr)^;
+ MAP.SavedWindowReferences.References[7] := PPointerSlot(@MAP.InfoBoxFormPtr)^;
+ MAP.SavedWindowReferences.References[8] := PPointerSlot(@MAP.CompassFormPtr)^;
+ MAP.SavedWindowReferences.References[9] := PPointerSlot(@MAP.MonitorFormPtr)^;
+ MAP.SavedWindowReferences.References[10] := nil;
+ MAP.SavedWindowReferences.References[11] := nil;
+ MAP.SavedWindowReferences.References[12] := PPointerSlot(@MAP.Pad65C0[0])^;
+ MAP.SavedWindowReferences.References[13] := PPointerSlot(@MAP.MainScreenFormPtr)^;
+ MAP.SavedWindowReferences.References[14] := PPointerSlot(@MAP.EndingMusicStateView[4])^;
+ MAP.SavedWindowReferences.References[15] := PPointerSlot(@MAP.MenuWindowOffset)^;
+ MAP.SavedWindowReferences.References[16] := PPointerSlot(@MAP.OverviewMapFormPtr)^;
 end;
 
 procedure FreeEconomyModelBuffers;
 type
-  PPointer2 = ^Pointer;
+  PPointerSlot = ^Pointer;
 begin
   FreeMem(MAP.EconomyStatistics.StatisticsMatrix, $C8);
-  FreeMem(PPointer2(@MAP.Pad645A[$56])^, $A8);
-  FreeMem(PPointer2(@MAP.Pad645A[$5A])^, $7E);
+  FreeMem(PPointerSlot(@MAP.Pad645A[$56])^, $A8);
+  FreeMem(PPointerSlot(@MAP.Pad645A[$5A])^, $7E);
 end;
 
 {$F-}
@@ -209,7 +207,7 @@ begin
  for WindowIndex:=0 to 16 do
   if WindowIndex<>2 then
   begin
-   with PWindowStateTable(@MAP.Pad645A[$12])^[WindowIndex]^ do
+   with PWindowStateTable(@MAP.SavedWindowReferences.References)^[WindowIndex]^ do
    begin
    GeometryValue:=0;SavedFlag:=0;
    if(WindowIndex<>11)and(WindowIndex<>10)then GeometryValue:=Top;
@@ -239,7 +237,7 @@ begin
  for WindowIndex:=0 to 16 do
   if WindowIndex<>2 then
   begin
-   with PStateWindows(@MAP.Pad645A[$12])^[WindowIndex] do
+   with PStateWindows(@MAP.SavedWindowReferences.References)^[WindowIndex] do
    begin
    {$I-} BlockRead(StateFile,GeometryValue,2); {$I+}
    if not(WindowIndex in WindowGeometryRestoreExclusions) then Top:=GeometryValue;
@@ -276,7 +274,7 @@ end;
 {$F+}
 
 procedure WriteEconomyAndWindowStates(var StateFile:file);
-type PPointer2=^Pointer;
+type PPointerSlot=^Pointer;
 begin
  {$I-}
  BlockWrite(StateFile,PlayerRatingPenaltyFlag,1);
@@ -304,14 +302,14 @@ begin
  BlockWrite(StateFile,MAP.Pad64F6[$10],1);
  BlockWrite(StateFile,MAP.Pad64F6[$12],6);
  BlockWrite(StateFile,MAP.Pad64F6[$18],3);
- BlockWrite(StateFile,PPointer2(@MAP.AICategoryCosts.Table)^^,364);
+ BlockWrite(StateFile,PPointerSlot(@MAP.AICategoryCosts.Table)^^,364);
  BlockWrite(StateFile,MAP.Pad645A,17);
  {$I+}
  WriteWindowStates(StateFile);
 end;
 
 procedure ReadEconomyAndWindowStates(var StateFile:file);
-type PPointer2=^Pointer;
+type PPointerSlot=^Pointer;
 begin
  {$I-}
  BlockRead(StateFile,PlayerRatingPenaltyFlag,1);
@@ -339,7 +337,7 @@ begin
  BlockRead(StateFile,MAP.Pad64F6[$10],1);
  BlockRead(StateFile,MAP.Pad64F6[$12],6);
  BlockRead(StateFile,MAP.Pad64F6[$18],3);
- BlockRead(StateFile,PPointer2(@MAP.AICategoryCosts.Table)^^,364);
+ BlockRead(StateFile,PPointerSlot(@MAP.AICategoryCosts.Table)^^,364);
  BlockRead(StateFile,MAP.Pad645A,17);
  {$I+}
  RestoreWindowStates(StateFile);
@@ -387,12 +385,12 @@ end;
 
 procedure RestoreBuildOrDefaultMode;
 type
- TBuildMenuStatusByteView=packed record Pad:array[0..$1FD]of Byte;B1FE:Byte;end;
+ TBuildMenuStatusByteView=packed record Pad:array[0..$1FD]of Byte;BuildMenuOpenedFlag:Byte;end;
  PBuildMenuStatusByteView=^TBuildMenuStatusByteView;
 begin
  if Byte(MAP.ActiveMapToolMode) in [9..15,17..20] then
  begin
-   if PBuildMenuStatusByteView(MAP.BuildMenuFormPtr)^.B1FE<>0 then
+   if PBuildMenuStatusByteView(MAP.BuildMenuFormPtr)^.BuildMenuOpenedFlag<>0 then
    begin
     MAP.ActiveMapToolMode:=22;
     ActivateModeButton(22);
@@ -422,11 +420,11 @@ end;
 {$F-}
 procedure DeactivateMappedModeButton(ModeIndex: Word);
 type
- PPointer2=^Pointer;
+ PPointerSlot=^Pointer;
 begin
   DeactivateModeButton(ModeDeactivationButtonIndices[ModeIndex]);
   if ModeDeactivationButtonIndices[ModeIndex] = $15 then
-    TForm(PPointer2(@MAP.Pad65C0)^).Hide;
+    TForm(PPointerSlot(@MAP.Pad65C0)^).Hide;
   if TControl(MAP.BuildMenuFormPtr).Visible then
     BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).CollapseBuildMenu;
 end;
@@ -440,7 +438,7 @@ end;
 
 procedure ToggleSelectedModeButton;
 type
- PPointer2=^Pointer;
+ PPointerSlot=^Pointer;
  TBytes2=array[0..0]of Byte;
  PBytes2=^TBytes2;
  TWordPair2=packed record Lo,Hi:Word;end;
@@ -459,9 +457,9 @@ SOUND.PlaySoundEffect
   begin
    DeactivateModeButton(ShortInt(MAP.MainMenuItemIndex));
    case ShortInt(MAP.MainMenuItemIndex)of
-    0:TForm(PPointer2(@MAP.Pad6600)^).Hide;
+    0:TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Hide;
     1:PAUSE.ClosePauseWindow(@MAP.MapWorkspacePointers[MAP.PauseWindowSlot]^);
-    2:OPTIONEN.TOptionenform(PPointer2(@MAP.Pad6ED4[8])^).CloseOptionsWindow;
+    2:OPTIONEN.TOptionenform(PPointerSlot(@MAP.OptionsFormSlot.FormPtr)^).CloseOptionsWindow;
     3:MONITOR.CloseNewsMonitor;
     4:GELDMENU.CloseFinanceWindow(@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
     5:UEMAP2.CloseOverviewWindow(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
@@ -482,7 +480,7 @@ end;
     18:RestoreBuildOrDefaultMode;
     19:RestoreBuildOrDefaultMode;
     20:RestoreBuildOrDefaultMode;
-    21:begin TForm(PPointer2(@MAP.Pad65C0)^).Hide;
+    21:begin TForm(PPointerSlot(@MAP.Pad65C0)^).Hide;
 RestoreBuildOrDefaultMode;
 end;
     22:begin ActivateModeButton(22);
@@ -496,12 +494,12 @@ end;
    if (ShortInt(MAP.MainMenuItemIndex)>=6)and(ShortInt(MAP.MainMenuItemIndex)<=22)then DeactivateMappedModeButton(
     MAP.ActiveMapToolMode);
    case ShortInt(MAP.MainMenuItemIndex)of
-    0:TForm(PPointer2(@MAP.Pad6600)^).Show;
+    0:TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Show;
     1:begin MAP.MapWorkspacePointers[MAP.PauseWindowSlot]:=Pointer(PAUSE.TPauseform.Create(Application));
 PAUSE.ShowPauseWindow(@Byte(MAP.MapWorkspacePointers[MAP.PauseWindowSlot]^));
 end;
-    2:begin PPointer2(@MAP.Pad6ED4[8])^:=Pointer(OPTIONEN.TOptionenform.Create(Application));
-OPTIONEN.TOptionenform(PPointer2(@MAP.Pad6ED4[8])^).ShowOptionsWindow;
+    2:begin PPointerSlot(@MAP.OptionsFormSlot.FormPtr)^:=Pointer(OPTIONEN.TOptionenform.Create(Application));
+OPTIONEN.TOptionenform(PPointerSlot(@MAP.OptionsFormSlot.FormPtr)^).ShowOptionsWindow;
 end;
     3:begin MAP.NewsCenterOnEvent:=0;
 MONITOR.ShowNewsEntry(MAP.SelectedNewsIndex);
@@ -552,7 +550,7 @@ end;
 BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
 end;
     21:begin MAP.ActiveMapToolMode:=21;
-TForm(PPointer2(@MAP.Pad65C0)^).Show;
+TForm(PPointerSlot(@MAP.Pad65C0)^).Show;
 end;
     22:MAP.ActiveMapToolMode:=22;
    end;

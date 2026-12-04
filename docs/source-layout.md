@@ -221,8 +221,9 @@ directory scanning and list population. The English-only DeleteSelectedMapFile
 body uses those canonical helpers and existing MAP-backed views. Its directory
 view retains the writer's 144-character limit. No extra storage or retention call
 is introduced into the German program. English event consumers now use the
-reconstructed delete action and matching bounds/caption states; production
-English placement still requires variant reconstruction.
+reconstructed delete action and matching bounds/caption states. Both complete
+builds preserve the native placement; see the
+[shared build evidence](game-binaries.md#exact-shared-language-builds).
 
 The drawing helpers distinguish RestoreFileMenuRegionBackground,
 RestoreFileMenuButton, DrawPressedFileMenuButton, DrawFileMenuButtonCaption,

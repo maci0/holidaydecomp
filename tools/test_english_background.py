@@ -99,7 +99,7 @@ GAME_PROVIDERS = {(3, 14148): 'DATEN.RestoreMainMapScrollbarBackgrounds',
  (12, 14223): 'START.InitializeStartWindow',
  (12, 19689): 'START.ReleaseStartWindowBitmaps',
  (16, 9811): 'GELDMENU.ClearFinanceAccountValues',
- (17, 1126): 'SEG15.SetActorLoanBalance',
+ (17, 1126): 'WORLDOBJ.SetActorLoanBalance',
  (23, 2): 'BAUEN.SetScenario10BuildingChoiceCount',
  (23, 17): 'BAUEN.InitializeActorBuildSeeds'}
 LITERAL_EXPECTATIONS = {1677: (796, '09636c6f73652e626d70'),
@@ -179,7 +179,7 @@ def _fixture():
         assert "procedure RemoveScenarioBuildingChoices;" in background
         program = work / "BGTIMER.DPR"
         program.write_text("""program BgTimer; {$F+}
-uses BACKGROU,MAP,DATEN,BAUMENU,BAUEN,START,SEG24,Forms,Controls,ExtCtrls,Graphics,MPlayer;
+uses BACKGROU,MAP,DATEN,BAUMENU,BAUEN,START,UIBASE,Forms,Controls,ExtCtrls,Graphics,MPlayer;
 type TCopy8=packed record Bytes:array[0..7]of Byte;end;
 var Captured:array[0..""" + str(len(names) - 1) + """]of Word;
  TailCaptured:array[0..6]of Word;
@@ -187,7 +187,7 @@ var Captured:array[0..""" + str(len(names) - 1) + """]of Word;
    no instance allocation, field read or runtime execution is claimed here. }
  LayoutAnchor:Byte;
  StartState:START.TStartWindowStateView absolute LayoutAnchor;
- Input:SEG24.TTextInput absolute LayoutAnchor;
+ Input:UIBASE.TTextInput absolute LayoutAnchor;
  Background:THintergrund; FormRef:TForm; Control:TControl; Timer:TTimer;
  Media:TMediaPlayer; Picture:TPicture; Bitmap:TBitmap; S,Other:string;
  LongValue,RightLong:LongInt; A,B:TCopy8;
@@ -201,7 +201,7 @@ begin
  TailCaptured[1]:=Ofs(StartState.GameTitleInput);
  TailCaptured[2]:=Ofs(Input.Text);
  TailCaptured[3]:=Ofs(StartState.EconomyLevelSlider.Value);
- TailCaptured[4]:=SizeOf(SEG24.TOptionWords);
+ TailCaptured[4]:=SizeOf(UIBASE.TOptionWords);
  TailCaptured[5]:=SizeOf(StartState.EconomyLevelSlider.Value);
  TailCaptured[6]:=SizeOf(START.TStartWindowStateView);
 end;

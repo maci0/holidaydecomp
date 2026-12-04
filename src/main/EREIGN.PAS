@@ -11,21 +11,21 @@ interface
 uses UBERMENU;
 
 type
-  TEventSite18 = packed record
+  TEventSite = packed record
     X, Y, Field4, Field6, Kind, AltX, AltY, FieldE, Field10: Word;
   end;
-  TEventSites18 = array[0..11] of TEventSite18;
+  TEventSiteTable = array[0..11] of TEventSite;
 const
-  EventSitesSize18 = 1 div Ord(SizeOf(TEventSites18) = 216);
+  EventSitesSizeCheck = 1 div Ord(SizeOf(TEventSiteTable) = 216);
 var
-  EventSites18: TEventSites18 absolute UBERMENU.EventSiteBackingBytes;
+  EventSites: TEventSiteTable absolute UBERMENU.EventSiteBackingBytes;
 type
-  TSpawnOffset18 = packed record X1, Y1, X2, Y2, X3, Y3: Integer; end;
-  TSpawnOffsets18 = array[0..3] of TSpawnOffset18;
+  TSpawnOffset = packed record X1, Y1, X2, Y2, X3, Y3: Integer; end;
+  TSpawnOffsetTable = array[0..3] of TSpawnOffset;
 const
-  SpawnOffsetsSize18 = 1 div Ord(SizeOf(TSpawnOffsets18) = 48);
+  SpawnOffsetsSizeCheck = 1 div Ord(SizeOf(TSpawnOffsetTable) = 48);
 var
-  SpawnOffsets18: TSpawnOffsets18 absolute UBERMENU.SpawnOffsetBackingBytes;
+  SpawnOffsets: TSpawnOffsetTable absolute UBERMENU.SpawnOffsetBackingBytes;
 procedure UpdateConstructionPreview;
 procedure UpdateMapToolPreview;
 procedure RenderConstructionPreview;
@@ -40,10 +40,10 @@ procedure AdvanceEventActors;
 implementation
 
 {$IFDEF ENGLISH}
-uses WINPROCS, WINTYPES, DUMMY, BACKGROU, DATEN, BAUMENU, GFX, DARSTELL, WAVEFX, SCHLUSS, SEG15,
+uses WINPROCS, WINTYPES, DUMMY, BACKGROU, DATEN, BAUMENU, GFX, DARSTELL, WAVEFX, SCHLUSS, WORLDOBJ,
   ANIM, OBJEKT, SOUND, MAP;
 {$ELSE}
-uses WinProcs, WinTypes, BACKGROU, DUMMY, DATEN, BAUMENU, GFX, DARSTELL, SCHLUSS, SEG15, ANIM,
+uses WinProcs, WinTypes, BACKGROU, DUMMY, DATEN, BAUMENU, GFX, DARSTELL, SCHLUSS, WORLDOBJ, ANIM,
   OBJEKT, SOUND, MAP;
 {$ENDIF}
 
@@ -110,17 +110,18 @@ begin
   $C) then
             begin
               N := Preview.Count + 1;
-              PPreviewActorSlots(MAP.Slots)^[N].W0 := I;
-              PPreviewActorSlots(MAP.Slots)^[N].W1 := StartY;
-              PPreviewActorSlots(MAP.Slots)^[N].W2 := 0;
-              PPreviewActorSlots(MAP.Slots)^[N].W3 := 0;
-              PPreviewActorSlots(MAP.Slots)^[N].B14 := 1;
-              PPreviewActorSlots(MAP.Slots)^[N].B15 := 1;
-              PPreviewActorSlots(MAP.Slots)^[N].W5 := DATEN.PadData1200_0000[$B] + ANIM.GetRotatedTileVariant(I, StartY);
-              Preview.X := PPreviewActorSlots(MAP.Slots)^[N].W0;
-              Preview.Y := PPreviewActorSlots(MAP.Slots)^[N].W1;
-              PPreviewActorSlots(MAP.Slots)^[N].B16 := 1;
-              PPreviewActorSlots(MAP.Slots)^[N].B17 := 6;
+              PPreviewActorSlots(MAP.Slots)^[N].TileX := I;
+              PPreviewActorSlots(MAP.Slots)^[N].TileY := StartY;
+              PPreviewActorSlots(MAP.Slots)^[N].PixelOffsetX := 0;
+              PPreviewActorSlots(MAP.Slots)^[N].PixelOffsetY := 0;
+              PPreviewActorSlots(MAP.Slots)^[N].UnresolvedByteBeforeOcclusion := 1;
+              PPreviewActorSlots(MAP.Slots)^[N].SkipOcclusionAndTileCleanup := 1;
+              PPreviewActorSlots(MAP.Slots)^[N].SpriteIndex := DATEN.PadData1200_0000[$B] +
+    ANIM.GetRotatedTileVariant(I, StartY);
+              Preview.X := PPreviewActorSlots(MAP.Slots)^[N].TileX;
+              Preview.Y := PPreviewActorSlots(MAP.Slots)^[N].TileY;
+              PPreviewActorSlots(MAP.Slots)^[N].Visible := 1;
+              PPreviewActorSlots(MAP.Slots)^[N].Kind := 6;
               ANIM.SaveActorBackgroundForDrawing(N);
               Inc(Preview.Count);
             end;
@@ -136,17 +137,18 @@ begin
   $C) then
             begin
               N := Preview.Count + 1;
-              PPreviewActorSlots(MAP.Slots)^[N].W0 := I;
-              PPreviewActorSlots(MAP.Slots)^[N].W1 := StartY;
-              PPreviewActorSlots(MAP.Slots)^[N].W2 := 0;
-              PPreviewActorSlots(MAP.Slots)^[N].W3 := 0;
-              PPreviewActorSlots(MAP.Slots)^[N].B14 := 1;
-              PPreviewActorSlots(MAP.Slots)^[N].B15 := 1;
-              PPreviewActorSlots(MAP.Slots)^[N].W5 := DATEN.PadData1200_0000[$B] + ANIM.GetRotatedTileVariant(I, StartY);
-              Preview.X := PPreviewActorSlots(MAP.Slots)^[N].W0;
-              Preview.Y := PPreviewActorSlots(MAP.Slots)^[N].W1;
-              PPreviewActorSlots(MAP.Slots)^[N].B16 := 1;
-              PPreviewActorSlots(MAP.Slots)^[N].B17 := 6;
+              PPreviewActorSlots(MAP.Slots)^[N].TileX := I;
+              PPreviewActorSlots(MAP.Slots)^[N].TileY := StartY;
+              PPreviewActorSlots(MAP.Slots)^[N].PixelOffsetX := 0;
+              PPreviewActorSlots(MAP.Slots)^[N].PixelOffsetY := 0;
+              PPreviewActorSlots(MAP.Slots)^[N].UnresolvedByteBeforeOcclusion := 1;
+              PPreviewActorSlots(MAP.Slots)^[N].SkipOcclusionAndTileCleanup := 1;
+              PPreviewActorSlots(MAP.Slots)^[N].SpriteIndex := DATEN.PadData1200_0000[$B] +
+    ANIM.GetRotatedTileVariant(I, StartY);
+              Preview.X := PPreviewActorSlots(MAP.Slots)^[N].TileX;
+              Preview.Y := PPreviewActorSlots(MAP.Slots)^[N].TileY;
+              PPreviewActorSlots(MAP.Slots)^[N].Visible := 1;
+              PPreviewActorSlots(MAP.Slots)^[N].Kind := 6;
               ANIM.SaveActorBackgroundForDrawing(N);
               Inc(Preview.Count);
             end;
@@ -165,17 +167,18 @@ begin
   $C) then
             begin
               N := Preview.Count + 1;
-              PPreviewActorSlots(MAP.Slots)^[N].W0 := StartX;
-              PPreviewActorSlots(MAP.Slots)^[N].W1 := J;
-              PPreviewActorSlots(MAP.Slots)^[N].W2 := 0;
-              PPreviewActorSlots(MAP.Slots)^[N].W3 := 0;
-              PPreviewActorSlots(MAP.Slots)^[N].B14 := 1;
-              PPreviewActorSlots(MAP.Slots)^[N].B15 := 1;
-              PPreviewActorSlots(MAP.Slots)^[N].W5 := DATEN.PadData1200_0000[$B] + ANIM.GetRotatedTileVariant(StartX, J);
-              Preview.X := PPreviewActorSlots(MAP.Slots)^[N].W0;
-              Preview.Y := PPreviewActorSlots(MAP.Slots)^[N].W1;
-              PPreviewActorSlots(MAP.Slots)^[N].B16 := 1;
-              PPreviewActorSlots(MAP.Slots)^[N].B17 := 6;
+              PPreviewActorSlots(MAP.Slots)^[N].TileX := StartX;
+              PPreviewActorSlots(MAP.Slots)^[N].TileY := J;
+              PPreviewActorSlots(MAP.Slots)^[N].PixelOffsetX := 0;
+              PPreviewActorSlots(MAP.Slots)^[N].PixelOffsetY := 0;
+              PPreviewActorSlots(MAP.Slots)^[N].UnresolvedByteBeforeOcclusion := 1;
+              PPreviewActorSlots(MAP.Slots)^[N].SkipOcclusionAndTileCleanup := 1;
+              PPreviewActorSlots(MAP.Slots)^[N].SpriteIndex := DATEN.PadData1200_0000[$B] +
+    ANIM.GetRotatedTileVariant(StartX, J);
+              Preview.X := PPreviewActorSlots(MAP.Slots)^[N].TileX;
+              Preview.Y := PPreviewActorSlots(MAP.Slots)^[N].TileY;
+              PPreviewActorSlots(MAP.Slots)^[N].Visible := 1;
+              PPreviewActorSlots(MAP.Slots)^[N].Kind := 6;
               ANIM.SaveActorBackgroundForDrawing(N);
               Inc(Preview.Count);
             end;
@@ -191,17 +194,18 @@ begin
   $C) then
             begin
               N := Preview.Count + 1;
-              PPreviewActorSlots(MAP.Slots)^[N].W0 := StartX;
-              PPreviewActorSlots(MAP.Slots)^[N].W1 := J;
-              PPreviewActorSlots(MAP.Slots)^[N].W2 := 0;
-              PPreviewActorSlots(MAP.Slots)^[N].W3 := 0;
-              PPreviewActorSlots(MAP.Slots)^[N].B14 := 1;
-              PPreviewActorSlots(MAP.Slots)^[N].B15 := 1;
-              PPreviewActorSlots(MAP.Slots)^[N].W5 := DATEN.PadData1200_0000[$B] + ANIM.GetRotatedTileVariant(StartX, J);
-              Preview.X := PPreviewActorSlots(MAP.Slots)^[N].W0;
-              Preview.Y := PPreviewActorSlots(MAP.Slots)^[N].W1;
-              PPreviewActorSlots(MAP.Slots)^[N].B16 := 1;
-              PPreviewActorSlots(MAP.Slots)^[N].B17 := 6;
+              PPreviewActorSlots(MAP.Slots)^[N].TileX := StartX;
+              PPreviewActorSlots(MAP.Slots)^[N].TileY := J;
+              PPreviewActorSlots(MAP.Slots)^[N].PixelOffsetX := 0;
+              PPreviewActorSlots(MAP.Slots)^[N].PixelOffsetY := 0;
+              PPreviewActorSlots(MAP.Slots)^[N].UnresolvedByteBeforeOcclusion := 1;
+              PPreviewActorSlots(MAP.Slots)^[N].SkipOcclusionAndTileCleanup := 1;
+              PPreviewActorSlots(MAP.Slots)^[N].SpriteIndex := DATEN.PadData1200_0000[$B] +
+    ANIM.GetRotatedTileVariant(StartX, J);
+              Preview.X := PPreviewActorSlots(MAP.Slots)^[N].TileX;
+              Preview.Y := PPreviewActorSlots(MAP.Slots)^[N].TileY;
+              PPreviewActorSlots(MAP.Slots)^[N].Visible := 1;
+              PPreviewActorSlots(MAP.Slots)^[N].Kind := 6;
               ANIM.SaveActorBackgroundForDrawing(N);
               Inc(Preview.Count);
             end;
@@ -220,17 +224,18 @@ begin
           while (UBERMENU.CanPlaceConstructionCrossingTile(I, StartY) = True) and (I <= Endpoint.X) do
           begin
             N := Preview.Count + 1;
-            PPreviewActorSlots(MAP.Slots)^[N].W0 := I;
-            PPreviewActorSlots(MAP.Slots)^[N].W1 := StartY;
-            PPreviewActorSlots(MAP.Slots)^[N].W2 := 0;
-            PPreviewActorSlots(MAP.Slots)^[N].W3 := 0;
-            PPreviewActorSlots(MAP.Slots)^[N].B14 := 1;
-            PPreviewActorSlots(MAP.Slots)^[N].B15 := 1;
-            PPreviewActorSlots(MAP.Slots)^[N].W5 := DATEN.PadData1200_0000[$B] + ANIM.GetRotatedTileVariant(I, StartY);
-            Preview.X := PPreviewActorSlots(MAP.Slots)^[N].W0;
-            Preview.Y := PPreviewActorSlots(MAP.Slots)^[N].W1;
-            PPreviewActorSlots(MAP.Slots)^[N].B16 := 1;
-            PPreviewActorSlots(MAP.Slots)^[N].B17 := 6;
+            PPreviewActorSlots(MAP.Slots)^[N].TileX := I;
+            PPreviewActorSlots(MAP.Slots)^[N].TileY := StartY;
+            PPreviewActorSlots(MAP.Slots)^[N].PixelOffsetX := 0;
+            PPreviewActorSlots(MAP.Slots)^[N].PixelOffsetY := 0;
+            PPreviewActorSlots(MAP.Slots)^[N].UnresolvedByteBeforeOcclusion := 1;
+            PPreviewActorSlots(MAP.Slots)^[N].SkipOcclusionAndTileCleanup := 1;
+            PPreviewActorSlots(MAP.Slots)^[N].SpriteIndex := DATEN.PadData1200_0000[$B] +
+    ANIM.GetRotatedTileVariant(I, StartY);
+            Preview.X := PPreviewActorSlots(MAP.Slots)^[N].TileX;
+            Preview.Y := PPreviewActorSlots(MAP.Slots)^[N].TileY;
+            PPreviewActorSlots(MAP.Slots)^[N].Visible := 1;
+            PPreviewActorSlots(MAP.Slots)^[N].Kind := 6;
             ANIM.SaveActorBackgroundForDrawing(N);
             Inc(Preview.Count);
             Inc(I);
@@ -242,17 +247,18 @@ begin
           while (UBERMENU.CanPlaceConstructionCrossingTile(I, StartY) = True) and (I >= Endpoint.X) do
           begin
             N := Preview.Count + 1;
-            PPreviewActorSlots(MAP.Slots)^[N].W0 := I;
-            PPreviewActorSlots(MAP.Slots)^[N].W1 := StartY;
-            PPreviewActorSlots(MAP.Slots)^[N].W2 := 0;
-            PPreviewActorSlots(MAP.Slots)^[N].W3 := 0;
-            PPreviewActorSlots(MAP.Slots)^[N].B14 := 1;
-            PPreviewActorSlots(MAP.Slots)^[N].B15 := 1;
-            PPreviewActorSlots(MAP.Slots)^[N].W5 := DATEN.PadData1200_0000[$B] + ANIM.GetRotatedTileVariant(I, StartY);
-            Preview.X := PPreviewActorSlots(MAP.Slots)^[N].W0;
-            Preview.Y := PPreviewActorSlots(MAP.Slots)^[N].W1;
-            PPreviewActorSlots(MAP.Slots)^[N].B16 := 1;
-            PPreviewActorSlots(MAP.Slots)^[N].B17 := 6;
+            PPreviewActorSlots(MAP.Slots)^[N].TileX := I;
+            PPreviewActorSlots(MAP.Slots)^[N].TileY := StartY;
+            PPreviewActorSlots(MAP.Slots)^[N].PixelOffsetX := 0;
+            PPreviewActorSlots(MAP.Slots)^[N].PixelOffsetY := 0;
+            PPreviewActorSlots(MAP.Slots)^[N].UnresolvedByteBeforeOcclusion := 1;
+            PPreviewActorSlots(MAP.Slots)^[N].SkipOcclusionAndTileCleanup := 1;
+            PPreviewActorSlots(MAP.Slots)^[N].SpriteIndex := DATEN.PadData1200_0000[$B] +
+    ANIM.GetRotatedTileVariant(I, StartY);
+            Preview.X := PPreviewActorSlots(MAP.Slots)^[N].TileX;
+            Preview.Y := PPreviewActorSlots(MAP.Slots)^[N].TileY;
+            PPreviewActorSlots(MAP.Slots)^[N].Visible := 1;
+            PPreviewActorSlots(MAP.Slots)^[N].Kind := 6;
             ANIM.SaveActorBackgroundForDrawing(N);
             Inc(Preview.Count);
             Dec(I);
@@ -267,17 +273,18 @@ begin
           while (UBERMENU.CanPlaceConstructionCrossingTile(StartX, J) = True) and (J <= Endpoint.Y) do
           begin
             N := Preview.Count + 1;
-            PPreviewActorSlots(MAP.Slots)^[N].W0 := StartX;
-            PPreviewActorSlots(MAP.Slots)^[N].W1 := J;
-            PPreviewActorSlots(MAP.Slots)^[N].W2 := 0;
-            PPreviewActorSlots(MAP.Slots)^[N].W3 := 0;
-            PPreviewActorSlots(MAP.Slots)^[N].B14 := 1;
-            PPreviewActorSlots(MAP.Slots)^[N].B15 := 1;
-            PPreviewActorSlots(MAP.Slots)^[N].W5 := DATEN.PadData1200_0000[$B] + ANIM.GetRotatedTileVariant(StartX, J);
-            Preview.X := PPreviewActorSlots(MAP.Slots)^[N].W0;
-            Preview.Y := PPreviewActorSlots(MAP.Slots)^[N].W1;
-            PPreviewActorSlots(MAP.Slots)^[N].B16 := 1;
-            PPreviewActorSlots(MAP.Slots)^[N].B17 := 6;
+            PPreviewActorSlots(MAP.Slots)^[N].TileX := StartX;
+            PPreviewActorSlots(MAP.Slots)^[N].TileY := J;
+            PPreviewActorSlots(MAP.Slots)^[N].PixelOffsetX := 0;
+            PPreviewActorSlots(MAP.Slots)^[N].PixelOffsetY := 0;
+            PPreviewActorSlots(MAP.Slots)^[N].UnresolvedByteBeforeOcclusion := 1;
+            PPreviewActorSlots(MAP.Slots)^[N].SkipOcclusionAndTileCleanup := 1;
+            PPreviewActorSlots(MAP.Slots)^[N].SpriteIndex := DATEN.PadData1200_0000[$B] +
+    ANIM.GetRotatedTileVariant(StartX, J);
+            Preview.X := PPreviewActorSlots(MAP.Slots)^[N].TileX;
+            Preview.Y := PPreviewActorSlots(MAP.Slots)^[N].TileY;
+            PPreviewActorSlots(MAP.Slots)^[N].Visible := 1;
+            PPreviewActorSlots(MAP.Slots)^[N].Kind := 6;
             ANIM.SaveActorBackgroundForDrawing(N);
             Inc(Preview.Count);
             Inc(J);
@@ -289,17 +296,18 @@ begin
           while (UBERMENU.CanPlaceConstructionCrossingTile(StartX, J) = True) and (J >= Endpoint.Y) do
           begin
             N := Preview.Count + 1;
-            PPreviewActorSlots(MAP.Slots)^[N].W0 := StartX;
-            PPreviewActorSlots(MAP.Slots)^[N].W1 := J;
-            PPreviewActorSlots(MAP.Slots)^[N].W2 := 0;
-            PPreviewActorSlots(MAP.Slots)^[N].W3 := 0;
-            PPreviewActorSlots(MAP.Slots)^[N].B14 := 1;
-            PPreviewActorSlots(MAP.Slots)^[N].B15 := 1;
-            PPreviewActorSlots(MAP.Slots)^[N].W5 := DATEN.PadData1200_0000[$B] + ANIM.GetRotatedTileVariant(StartX, J);
-            Preview.X := PPreviewActorSlots(MAP.Slots)^[N].W0;
-            Preview.Y := PPreviewActorSlots(MAP.Slots)^[N].W1;
-            PPreviewActorSlots(MAP.Slots)^[N].B16 := 1;
-            PPreviewActorSlots(MAP.Slots)^[N].B17 := 6;
+            PPreviewActorSlots(MAP.Slots)^[N].TileX := StartX;
+            PPreviewActorSlots(MAP.Slots)^[N].TileY := J;
+            PPreviewActorSlots(MAP.Slots)^[N].PixelOffsetX := 0;
+            PPreviewActorSlots(MAP.Slots)^[N].PixelOffsetY := 0;
+            PPreviewActorSlots(MAP.Slots)^[N].UnresolvedByteBeforeOcclusion := 1;
+            PPreviewActorSlots(MAP.Slots)^[N].SkipOcclusionAndTileCleanup := 1;
+            PPreviewActorSlots(MAP.Slots)^[N].SpriteIndex := DATEN.PadData1200_0000[$B] +
+    ANIM.GetRotatedTileVariant(StartX, J);
+            Preview.X := PPreviewActorSlots(MAP.Slots)^[N].TileX;
+            Preview.Y := PPreviewActorSlots(MAP.Slots)^[N].TileY;
+            PPreviewActorSlots(MAP.Slots)^[N].Visible := 1;
+            PPreviewActorSlots(MAP.Slots)^[N].Kind := 6;
             ANIM.SaveActorBackgroundForDrawing(N);
             Inc(Preview.Count);
             Dec(J);
@@ -320,7 +328,7 @@ begin
       if (DUMMY.ReadBoundedStructureTileKind(MAP.HoveredTileX, MAP.HoveredTileY) < $FF) and
          (DUMMY.ReadBoundedStructureTileKind(MAP.HoveredTileX, MAP.HoveredTileY) <> $C) then
       begin
-        GFX.NormalizeMapPoint(MAP.PLong22(@MAP.HoveredTileX)^, PMapPointStorage(@Origin)^);
+        GFX.NormalizeMapPoint(MAP.PLongIntValue(@MAP.HoveredTileX)^, PMapPointStorage(@Origin)^);
         PreviewKind := DUMMY.ReadBoundedStructureTileKind(Origin.X, Origin.Y);
       end;
     Preview.Count := 0;
@@ -336,11 +344,11 @@ begin
     else if MAP.ActiveMapToolMode = $10 then
     begin
       PreviewKind := 0;
-      if GFX.IsValidPackedMapPoint(MAP.PLong22(@Origin.X)^) then
+      if GFX.IsValidPackedMapPoint(MAP.PLongIntValue(@Origin.X)^) then
       begin
         if (UBERMENU.CanPlaceConstructionCrossingTile(Origin.X, Origin.Y) or
   UBERMENU.CanPlaceConstructionGroundTile(Origin.X, Origin.Y)) and
-           not (SEG15.GetActorBalance(1) < Money.Amount) then
+           not (WORLDOBJ.GetActorBalance(1) < Money.Amount) then
         begin
           if (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] >= $37) and
              (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] <= $5E) then
@@ -355,11 +363,11 @@ begin
     else if MAP.ActiveMapToolMode = $15 then
     begin
       Invalid := True;
-      if GFX.IsValidPackedMapPoint(MAP.PLong22(@Origin.X)^) then
+      if GFX.IsValidPackedMapPoint(MAP.PLongIntValue(@Origin.X)^) then
         if MAP.TileOwnerIdMap^[Origin.X, Origin.Y] <> 1 then
         begin
           if Boolean(1) and
-             (PSabotageActions(MAP.SabotageActionsPtr)^[ShortInt(MAP.Pad653E[$7C])].Cost > SEG15.GetActorBalance(1)) then
+             (PSabotageActions(MAP.SabotageActionsPtr)^[ShortInt(MAP.Pad653E[$7C])].Cost > WORLDOBJ.GetActorBalance(1)) then
             goto CheckFootprint;
           case ShortInt(MAP.Pad653E[$7C]) of
             0:
@@ -411,34 +419,35 @@ begin
             begin
               if not Invalid then
               begin
-                PPreviewActorSlots(MAP.Slots)^[N].W0 := Origin.X + I;
-                PPreviewActorSlots(MAP.Slots)^[N].W1 := Origin.Y + J;
-                PPreviewActorSlots(MAP.Slots)^[N].W2 := 0;
-                PPreviewActorSlots(MAP.Slots)^[N].W3 := 0;
-                PPreviewActorSlots(MAP.Slots)^[N].B14 := 1;
-                PPreviewActorSlots(MAP.Slots)^[N].B15 := 1;
-                PPreviewActorSlots(MAP.Slots)^[N].W5 := DATEN.PadData1200_0000[$B] +
+                PPreviewActorSlots(MAP.Slots)^[N].TileX := Origin.X + I;
+                PPreviewActorSlots(MAP.Slots)^[N].TileY := Origin.Y + J;
+                PPreviewActorSlots(MAP.Slots)^[N].PixelOffsetX := 0;
+                PPreviewActorSlots(MAP.Slots)^[N].PixelOffsetY := 0;
+                PPreviewActorSlots(MAP.Slots)^[N].UnresolvedByteBeforeOcclusion := 1;
+                PPreviewActorSlots(MAP.Slots)^[N].SkipOcclusionAndTileCleanup := 1;
+                PPreviewActorSlots(MAP.Slots)^[N].SpriteIndex := DATEN.PadData1200_0000[$B] +
                   ANIM.GetRotatedTileVariant(Origin.X + I, Origin.Y + J);
-                Preview.X := PPreviewActorSlots(MAP.Slots)^[N].W0;
-                Preview.Y := PPreviewActorSlots(MAP.Slots)^[N].W1;
-                PPreviewActorSlots(MAP.Slots)^[N].B16 := 1;
-                PPreviewActorSlots(MAP.Slots)^[N].B17 := 6;
+                Preview.X := PPreviewActorSlots(MAP.Slots)^[N].TileX;
+                Preview.Y := PPreviewActorSlots(MAP.Slots)^[N].TileY;
+                PPreviewActorSlots(MAP.Slots)^[N].Visible := 1;
+                PPreviewActorSlots(MAP.Slots)^[N].Kind := 6;
                 ANIM.SaveActorBackgroundForDrawing(N);
                 Inc(Preview.Count);
               end
               else
               begin
-                PPreviewActorSlots(MAP.Slots)^[N].W0 := Origin.X + I;
-                PPreviewActorSlots(MAP.Slots)^[N].W1 := Origin.Y + J;
-                PPreviewActorSlots(MAP.Slots)^[N].W2 := 0;
-                PPreviewActorSlots(MAP.Slots)^[N].W3 := 0;
-                PPreviewActorSlots(MAP.Slots)^[N].B14 := 1;
-                PPreviewActorSlots(MAP.Slots)^[N].B15 := 1;
-                PPreviewActorSlots(MAP.Slots)^[N].W5 := $17C + ANIM.GetRotatedTileVariant(Origin.X + I, Origin.Y + J);
-                Preview.X := PPreviewActorSlots(MAP.Slots)^[N].W0;
-                Preview.Y := PPreviewActorSlots(MAP.Slots)^[N].W1;
-                PPreviewActorSlots(MAP.Slots)^[N].B16 := 1;
-                PPreviewActorSlots(MAP.Slots)^[N].B17 := 6;
+                PPreviewActorSlots(MAP.Slots)^[N].TileX := Origin.X + I;
+                PPreviewActorSlots(MAP.Slots)^[N].TileY := Origin.Y + J;
+                PPreviewActorSlots(MAP.Slots)^[N].PixelOffsetX := 0;
+                PPreviewActorSlots(MAP.Slots)^[N].PixelOffsetY := 0;
+                PPreviewActorSlots(MAP.Slots)^[N].UnresolvedByteBeforeOcclusion := 1;
+                PPreviewActorSlots(MAP.Slots)^[N].SkipOcclusionAndTileCleanup := 1;
+                PPreviewActorSlots(MAP.Slots)^[N].SpriteIndex := $17C + ANIM.GetRotatedTileVariant(Origin.X + I,
+    Origin.Y + J);
+                Preview.X := PPreviewActorSlots(MAP.Slots)^[N].TileX;
+                Preview.Y := PPreviewActorSlots(MAP.Slots)^[N].TileY;
+                PPreviewActorSlots(MAP.Slots)^[N].Visible := 1;
+                PPreviewActorSlots(MAP.Slots)^[N].Kind := 6;
                 ANIM.SaveActorBackgroundForDrawing(N);
                 Inc(Preview.Count);
               end;
@@ -451,34 +460,34 @@ begin
         else
           if not Invalid then
           begin
-            PPreviewActorSlots(MAP.Slots)^[N].W0 := Origin.X + I;
-            PPreviewActorSlots(MAP.Slots)^[N].W1 := Origin.Y + J;
-            PPreviewActorSlots(MAP.Slots)^[N].W2 := 0;
-            PPreviewActorSlots(MAP.Slots)^[N].W3 := 0;
-            PPreviewActorSlots(MAP.Slots)^[N].B14 := 1;
-            PPreviewActorSlots(MAP.Slots)^[N].B15 := 1;
-            PPreviewActorSlots(MAP.Slots)^[N].W5 := DATEN.PadData1200_0000[$B] +
+            PPreviewActorSlots(MAP.Slots)^[N].TileX := Origin.X + I;
+            PPreviewActorSlots(MAP.Slots)^[N].TileY := Origin.Y + J;
+            PPreviewActorSlots(MAP.Slots)^[N].PixelOffsetX := 0;
+            PPreviewActorSlots(MAP.Slots)^[N].PixelOffsetY := 0;
+            PPreviewActorSlots(MAP.Slots)^[N].UnresolvedByteBeforeOcclusion := 1;
+            PPreviewActorSlots(MAP.Slots)^[N].SkipOcclusionAndTileCleanup := 1;
+            PPreviewActorSlots(MAP.Slots)^[N].SpriteIndex := DATEN.PadData1200_0000[$B] +
               ANIM.GetRotatedTileVariant(Origin.X + I, Origin.Y + J);
-            Preview.X := PPreviewActorSlots(MAP.Slots)^[N].W0;
-            Preview.Y := PPreviewActorSlots(MAP.Slots)^[N].W1;
-            PPreviewActorSlots(MAP.Slots)^[N].B16 := 1;
-            PPreviewActorSlots(MAP.Slots)^[N].B17 := 6;
+            Preview.X := PPreviewActorSlots(MAP.Slots)^[N].TileX;
+            Preview.Y := PPreviewActorSlots(MAP.Slots)^[N].TileY;
+            PPreviewActorSlots(MAP.Slots)^[N].Visible := 1;
+            PPreviewActorSlots(MAP.Slots)^[N].Kind := 6;
             ANIM.SaveActorBackgroundForDrawing(N);
             Inc(Preview.Count);
           end
           else
           begin
-            PPreviewActorSlots(MAP.Slots)^[N].W0 := Origin.X + I;
-            PPreviewActorSlots(MAP.Slots)^[N].W1 := Origin.Y + J;
-            PPreviewActorSlots(MAP.Slots)^[N].W2 := 0;
-            PPreviewActorSlots(MAP.Slots)^[N].W3 := 0;
-            PPreviewActorSlots(MAP.Slots)^[N].B14 := 1;
-            PPreviewActorSlots(MAP.Slots)^[N].B15 := 1;
-            PPreviewActorSlots(MAP.Slots)^[N].W5 := $17C + ANIM.GetRotatedTileVariant(Origin.X + I, Origin.Y + J);
-            Preview.X := PPreviewActorSlots(MAP.Slots)^[N].W0;
-            Preview.Y := PPreviewActorSlots(MAP.Slots)^[N].W1;
-            PPreviewActorSlots(MAP.Slots)^[N].B16 := 1;
-            PPreviewActorSlots(MAP.Slots)^[N].B17 := 6;
+            PPreviewActorSlots(MAP.Slots)^[N].TileX := Origin.X + I;
+            PPreviewActorSlots(MAP.Slots)^[N].TileY := Origin.Y + J;
+            PPreviewActorSlots(MAP.Slots)^[N].PixelOffsetX := 0;
+            PPreviewActorSlots(MAP.Slots)^[N].PixelOffsetY := 0;
+            PPreviewActorSlots(MAP.Slots)^[N].UnresolvedByteBeforeOcclusion := 1;
+            PPreviewActorSlots(MAP.Slots)^[N].SkipOcclusionAndTileCleanup := 1;
+            PPreviewActorSlots(MAP.Slots)^[N].SpriteIndex := $17C + ANIM.GetRotatedTileVariant(Origin.X + I, Origin.Y + J);
+            Preview.X := PPreviewActorSlots(MAP.Slots)^[N].TileX;
+            Preview.Y := PPreviewActorSlots(MAP.Slots)^[N].TileY;
+            PPreviewActorSlots(MAP.Slots)^[N].Visible := 1;
+            PPreviewActorSlots(MAP.Slots)^[N].Kind := 6;
             ANIM.SaveActorBackgroundForDrawing(N);
             Inc(Preview.Count);
           end;
@@ -501,32 +510,31 @@ type
   end;
   TMapToolPreviewSlots = array[0..0] of TMapToolPreviewSlot;
   PMapToolPreviewSlots = ^TMapToolPreviewSlots;
-  PWord124 = ^Word;
 begin
   case Integer(ActiveMapToolMode) of
     6, 7:
     begin
       ReadCursorMapCellAbovePointer(HoveredTileX);
       PMapToolPreviewSlots(Slots)^[0].Kind := 0;
-      PWord124(@ToolPreviewStorage[0])^ := 0;
+      ToolPreviewState.ActorCount := 0;
       PMapToolPreviewSlots(Slots)^[0].TileX := HoveredTileX;
       PMapToolPreviewSlots(Slots)^[0].TileY := HoveredTileY;
       PMapToolPreviewSlots(Slots)^[0].PixelOffsetX := $19;
       PMapToolPreviewSlots(Slots)^[0].PixelOffsetY := 6;
       PMapToolPreviewSlots(Slots)^[0].UnknownFlag14 := 1;
       PMapToolPreviewSlots(Slots)^[0].SkipOcclusionAndTileCleanup := 1;
-      Inc(ToolPreviewStorage[6]);
-      if ToolPreviewStorage[6] > 7 then
-        ToolPreviewStorage[6] := 0;
+      Inc(ToolPreviewState.AnimationFrame);
+      if ToolPreviewState.AnimationFrame > 7 then
+        ToolPreviewState.AnimationFrame := 0;
       case ActiveMapToolMode of
         6:
         begin
-          PMapToolPreviewSlots(Slots)^[0].SpriteIndex := ToolPreviewStorage[6] + $10;
+          PMapToolPreviewSlots(Slots)^[0].SpriteIndex := ToolPreviewState.AnimationFrame + $10;
           PMapToolPreviewSlots(Slots)^[0].Kind := $0E;
         end;
         7:
         begin
-          PMapToolPreviewSlots(Slots)^[0].SpriteIndex := ToolPreviewStorage[6] + 8;
+          PMapToolPreviewSlots(Slots)^[0].SpriteIndex := ToolPreviewState.AnimationFrame + 8;
           PMapToolPreviewSlots(Slots)^[0].Kind := $0F;
         end;
       end;
@@ -534,8 +542,8 @@ begin
         (PMapToolPreviewSlots(Slots)^[0].TileY - Integer(ViewportOriginY)) + $3E8) div 2 - $1F4;
       ProjectedTileRow := PMapToolPreviewSlots(Slots)^[0].TileX - Integer(ViewportOriginX) +
         (PMapToolPreviewSlots(Slots)^[0].TileY - Integer(ViewportOriginY));
-      PWord124(@ToolPreviewStorage[2])^ := PMapToolPreviewSlots(Slots)^[0].TileX;
-      PWord124(@ToolPreviewStorage[4])^ := PMapToolPreviewSlots(Slots)^[0].TileY;
+      ToolPreviewState.TileX := PMapToolPreviewSlots(Slots)^[0].TileX;
+      ToolPreviewState.TileY := PMapToolPreviewSlots(Slots)^[0].TileY;
       PMapToolPreviewSlots(Slots)^[0].Visible := 1;
       SaveActorBackgroundForDrawing(0);
     end;
@@ -543,7 +551,7 @@ begin
     begin
       ReadCursorMapCell(HoveredTileX);
       PMapToolPreviewSlots(Slots)^[0].Kind := 0;
-      PWord124(@ToolPreviewStorage[0])^ := 0;
+      ToolPreviewState.ActorCount := 0;
       UpdateConstructionPreview;
       if ActiveMapToolMode = 8 then
       begin
@@ -554,16 +562,16 @@ begin
         PMapToolPreviewSlots(Slots)^[0].PixelOffsetY := 0;
         PMapToolPreviewSlots(Slots)^[0].UnknownFlag14 := 1;
         PMapToolPreviewSlots(Slots)^[0].SkipOcclusionAndTileCleanup := 1;
-        Inc(ToolPreviewStorage[6]);
-        if ToolPreviewStorage[6] > 7 then
-          ToolPreviewStorage[6] := 0;
-        PMapToolPreviewSlots(Slots)^[0].SpriteIndex := ToolPreviewStorage[6] + $3C;
+        Inc(ToolPreviewState.AnimationFrame);
+        if ToolPreviewState.AnimationFrame > 7 then
+          ToolPreviewState.AnimationFrame := 0;
+        PMapToolPreviewSlots(Slots)^[0].SpriteIndex := ToolPreviewState.AnimationFrame + $3C;
         ProjectedTileColumn := (PMapToolPreviewSlots(Slots)^[0].TileX - Integer(ViewportOriginX) -
           (PMapToolPreviewSlots(Slots)^[0].TileY - Integer(ViewportOriginY)) + $3E8) div 2 - $1F4;
         ProjectedTileRow := PMapToolPreviewSlots(Slots)^[0].TileX - Integer(ViewportOriginX) +
           (PMapToolPreviewSlots(Slots)^[0].TileY - Integer(ViewportOriginY));
-        PWord124(@ToolPreviewStorage[2])^ := PMapToolPreviewSlots(Slots)^[0].TileX;
-        PWord124(@ToolPreviewStorage[4])^ := PMapToolPreviewSlots(Slots)^[0].TileY;
+        ToolPreviewState.TileX := PMapToolPreviewSlots(Slots)^[0].TileX;
+        ToolPreviewState.TileY := PMapToolPreviewSlots(Slots)^[0].TileY;
         PMapToolPreviewSlots(Slots)^[0].Visible := 1;
         SaveActorBackgroundForDrawing(0);
       end;
@@ -576,16 +584,16 @@ begin
         PMapToolPreviewSlots(Slots)^[0].PixelOffsetY := 0;
         PMapToolPreviewSlots(Slots)^[0].UnknownFlag14 := 1;
         PMapToolPreviewSlots(Slots)^[0].SkipOcclusionAndTileCleanup := 1;
-        Inc(ToolPreviewStorage[6]);
-        if ToolPreviewStorage[6] > 7 then
-          ToolPreviewStorage[6] := 0;
-        PMapToolPreviewSlots(Slots)^[0].SpriteIndex := ToolPreviewStorage[6] + $44;
+        Inc(ToolPreviewState.AnimationFrame);
+        if ToolPreviewState.AnimationFrame > 7 then
+          ToolPreviewState.AnimationFrame := 0;
+        PMapToolPreviewSlots(Slots)^[0].SpriteIndex := ToolPreviewState.AnimationFrame + $44;
         ProjectedTileColumn := (PMapToolPreviewSlots(Slots)^[0].TileX - Integer(ViewportOriginX) -
           (PMapToolPreviewSlots(Slots)^[0].TileY - Integer(ViewportOriginY)) - $3E8) div 2 - $1F4;
         ProjectedTileRow := PMapToolPreviewSlots(Slots)^[0].TileX - Integer(ViewportOriginX) +
           (PMapToolPreviewSlots(Slots)^[0].TileY - Integer(ViewportOriginY));
-        PWord124(@ToolPreviewStorage[2])^ := PMapToolPreviewSlots(Slots)^[0].TileX;
-        PWord124(@ToolPreviewStorage[4])^ := PMapToolPreviewSlots(Slots)^[0].TileY;
+        ToolPreviewState.TileX := PMapToolPreviewSlots(Slots)^[0].TileX;
+        ToolPreviewState.TileY := PMapToolPreviewSlots(Slots)^[0].TileY;
         PMapToolPreviewSlots(Slots)^[0].Visible := 1;
         SaveActorBackgroundForDrawing(0);
       end;
@@ -606,7 +614,6 @@ type
   end;
   TPreviewActorViews = array[0..0] of TPreviewActorView;
   PPreviewActorViews = ^TPreviewActorViews;
-  PPreviewWord = ^Word;
 var
   ActorIndex: Integer;
 label AfterLoop;
@@ -615,57 +622,57 @@ begin
     6, 7:
     begin
       case ActiveMapToolMode of
-        6: PPreviewActorViews(Slots)^[0].SpriteIndex := ToolPreviewStorage[6] + $10;
-        7: PPreviewActorViews(Slots)^[0].SpriteIndex := ToolPreviewStorage[6] + 8;
+        6: PPreviewActorViews(Slots)^[0].SpriteIndex := ToolPreviewState.AnimationFrame + $10;
+        7: PPreviewActorViews(Slots)^[0].SpriteIndex := ToolPreviewState.AnimationFrame + 8;
       end;
       ProjectedTileColumn := (PPreviewActorViews(Slots)^[0].X - Integer(ViewportOriginX) -
         (PPreviewActorViews(Slots)^[0].Y - Integer(ViewportOriginY)) + $3E8) div 2 - $1F4;
       ProjectedTileRow := PPreviewActorViews(Slots)^[0].X - Integer(ViewportOriginX) +
         (PPreviewActorViews(Slots)^[0].Y - Integer(ViewportOriginY));
-      PPreviewWord(@ToolPreviewStorage[2])^ := PPreviewActorViews(Slots)^[0].X;
-      PPreviewWord(@ToolPreviewStorage[4])^ := PPreviewActorViews(Slots)^[0].Y;
+      ToolPreviewState.TileX := PPreviewActorViews(Slots)^[0].X;
+      ToolPreviewState.TileY := PPreviewActorViews(Slots)^[0].Y;
       PPreviewActorViews(Slots)^[0].Unknown16 := 1;
-      DrawSceneSprite(0, PPreviewWord(@ToolPreviewStorage[2])^, PPreviewWord(@ToolPreviewStorage[4])^, 0, 5, 2, 1);
+      DrawSceneSprite(0, ToolPreviewState.TileX, ToolPreviewState.TileY, 0, 5, 2, 1);
     end;
     8..$15:
     begin
-      if PPreviewWord(@ToolPreviewStorage[0])^ = 0 then
+      if ToolPreviewState.ActorCount = 0 then
         goto AfterLoop;
-      for ActorIndex := 1 to PPreviewWord(@ToolPreviewStorage[0])^ + 1 - 1 do
+      for ActorIndex := 1 to ToolPreviewState.ActorCount + 1 - 1 do
       begin
         ProjectedTileColumn := (PPreviewActorViews(Slots)^[ActorIndex].X - Integer(ViewportOriginX) -
           (PPreviewActorViews(Slots)^[ActorIndex].Y - Integer(ViewportOriginY)) + $3E8) div 2 - $1F4;
         ProjectedTileRow := PPreviewActorViews(Slots)^[ActorIndex].X - Integer(ViewportOriginX) +
           (PPreviewActorViews(Slots)^[ActorIndex].Y - Integer(ViewportOriginY));
-        PPreviewWord(@ToolPreviewStorage[2])^ := PPreviewActorViews(Slots)^[ActorIndex].X;
-        PPreviewWord(@ToolPreviewStorage[4])^ := PPreviewActorViews(Slots)^[ActorIndex].Y;
+        ToolPreviewState.TileX := PPreviewActorViews(Slots)^[ActorIndex].X;
+        ToolPreviewState.TileY := PPreviewActorViews(Slots)^[ActorIndex].Y;
         PPreviewActorViews(Slots)^[ActorIndex].Unknown16 := 1;
-        DrawSceneSprite(ActorIndex, PPreviewWord(@ToolPreviewStorage[2])^, PPreviewWord(@ToolPreviewStorage[4])^, 0, 7, 4, 0);
+        DrawSceneSprite(ActorIndex, ToolPreviewState.TileX, ToolPreviewState.TileY, 0, 7, 4, 0);
       end;
     AfterLoop:
       if ActiveMapToolMode = 8 then
       begin
-        PPreviewActorViews(Slots)^[0].SpriteIndex := ToolPreviewStorage[6] + $3C;
+        PPreviewActorViews(Slots)^[0].SpriteIndex := ToolPreviewState.AnimationFrame + $3C;
         ProjectedTileColumn := (PPreviewActorViews(Slots)^[0].X - Integer(ViewportOriginX) -
           (PPreviewActorViews(Slots)^[0].Y - Integer(ViewportOriginY)) + $3E8) div 2 - $1F4;
         ProjectedTileRow := PPreviewActorViews(Slots)^[0].X - Integer(ViewportOriginX) +
           (PPreviewActorViews(Slots)^[0].Y - Integer(ViewportOriginY));
-        PPreviewWord(@ToolPreviewStorage[2])^ := PPreviewActorViews(Slots)^[0].X;
-        PPreviewWord(@ToolPreviewStorage[4])^ := PPreviewActorViews(Slots)^[0].Y;
+        ToolPreviewState.TileX := PPreviewActorViews(Slots)^[0].X;
+        ToolPreviewState.TileY := PPreviewActorViews(Slots)^[0].Y;
         PPreviewActorViews(Slots)^[0].Unknown16 := 1;
-        DrawSceneSprite(0, PPreviewWord(@ToolPreviewStorage[2])^, PPreviewWord(@ToolPreviewStorage[4])^, 0, 5, 2, 0);
+        DrawSceneSprite(0, ToolPreviewState.TileX, ToolPreviewState.TileY, 0, 5, 2, 0);
       end;
       if ActiveMapToolMode = $15 then
       begin
-        PPreviewActorViews(Slots)^[0].SpriteIndex := ToolPreviewStorage[6] + $44;
+        PPreviewActorViews(Slots)^[0].SpriteIndex := ToolPreviewState.AnimationFrame + $44;
         ProjectedTileColumn := (PPreviewActorViews(Slots)^[0].X - Integer(ViewportOriginX) -
           (PPreviewActorViews(Slots)^[0].Y - Integer(ViewportOriginY)) + $3E8) div 2 - $1F4;
         ProjectedTileRow := PPreviewActorViews(Slots)^[0].X - Integer(ViewportOriginX) +
           (PPreviewActorViews(Slots)^[0].Y - Integer(ViewportOriginY));
-        PPreviewWord(@ToolPreviewStorage[2])^ := PPreviewActorViews(Slots)^[0].X;
-        PPreviewWord(@ToolPreviewStorage[4])^ := PPreviewActorViews(Slots)^[0].Y;
+        ToolPreviewState.TileX := PPreviewActorViews(Slots)^[0].X;
+        ToolPreviewState.TileY := PPreviewActorViews(Slots)^[0].Y;
         PPreviewActorViews(Slots)^[0].Unknown16 := 1;
-        DrawSceneSprite(0, PPreviewWord(@ToolPreviewStorage[2])^, PPreviewWord(@ToolPreviewStorage[4])^, 0, 5, 2, 0);
+        DrawSceneSprite(0, ToolPreviewState.TileX, ToolPreviewState.TileY, 0, 5, 2, 0);
       end;
     end;
   end;
@@ -745,8 +752,8 @@ begin
     $49:
       if DUMMY.ReadBoundedTileVisualVariant(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
       begin
-        TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].X1 + TCoordPair18(P).X;
-        TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].Y1 + TCoordPair18(P).Y;
+        TCoordPair18(Q).X := SpawnOffsets[ShortInt(DATEN.PredPair[0])].X1 + TCoordPair18(P).X;
+        TCoordPair18(Q).Y := SpawnOffsets[ShortInt(DATEN.PredPair[0])].Y1 + TCoordPair18(P).Y;
         if Random(2) = 1 then
         begin
           if not ANIM.HasActorSpawnConflict(TCoordPair18(Q).Y, TCoordPair18(Q).X, $44, 0) then
@@ -764,32 +771,32 @@ begin
     $4E:
       if DUMMY.ReadBoundedTileVisualVariant(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
       begin
-        TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].X1 + TCoordPair18(P).X;
-        TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].Y1 + TCoordPair18(P).Y;
+        TCoordPair18(Q).X := SpawnOffsets[ShortInt(DATEN.PredPair[0])].X1 + TCoordPair18(P).X;
+        TCoordPair18(Q).Y := SpawnOffsets[ShortInt(DATEN.PredPair[0])].Y1 + TCoordPair18(P).Y;
         if not ANIM.HasActorSpawnConflict(TCoordPair18(Q).Y, TCoordPair18(Q).X, $31, 0) then
           ANIM.SpawnActorAtPosition(P, $31);
       end;
     $50:
       if DUMMY.ReadBoundedTileVisualVariant(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
       begin
-        TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].X2 + TCoordPair18(P).X;
-        TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].Y2 + TCoordPair18(P).Y;
+        TCoordPair18(Q).X := SpawnOffsets[ShortInt(DATEN.PredPair[0])].X2 + TCoordPair18(P).X;
+        TCoordPair18(Q).Y := SpawnOffsets[ShortInt(DATEN.PredPair[0])].Y2 + TCoordPair18(P).Y;
         if not ANIM.HasActorSpawnConflict(TCoordPair18(Q).Y, TCoordPair18(Q).X, $32, 0) then
           ANIM.SpawnActorAtPosition(P, $32);
       end;
     $46:
       if DUMMY.ReadBoundedTileVisualVariant(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
       begin
-        TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].X2 + TCoordPair18(P).X;
-        TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].Y2 + TCoordPair18(P).Y;
+        TCoordPair18(Q).X := SpawnOffsets[ShortInt(DATEN.PredPair[0])].X2 + TCoordPair18(P).X;
+        TCoordPair18(Q).Y := SpawnOffsets[ShortInt(DATEN.PredPair[0])].Y2 + TCoordPair18(P).Y;
         if not ANIM.HasActorSpawnConflict(TCoordPair18(Q).Y, TCoordPair18(Q).X, $34, 0) then
           ANIM.SpawnActorAtPosition(P, $34);
       end;
     $41:
       if DUMMY.ReadBoundedTileVisualVariant(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
       begin
-        TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].X1 + TCoordPair18(P).X;
-        TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].Y1 + TCoordPair18(P).Y;
+        TCoordPair18(Q).X := SpawnOffsets[ShortInt(DATEN.PredPair[0])].X1 + TCoordPair18(P).X;
+        TCoordPair18(Q).Y := SpawnOffsets[ShortInt(DATEN.PredPair[0])].Y1 + TCoordPair18(P).Y;
         case Random(6) of
           0:
             if not ANIM.HasActorSpawnConflict(TCoordPair18(Q).Y, TCoordPair18(Q).X, $47, 0) then
@@ -814,64 +821,64 @@ begin
     $4A:
       if DUMMY.ReadBoundedTileVisualVariant(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
       begin
-        TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].X1 + TCoordPair18(P).X;
-        TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].Y1 + TCoordPair18(P).Y;
+        TCoordPair18(Q).X := SpawnOffsets[ShortInt(DATEN.PredPair[0])].X1 + TCoordPair18(P).X;
+        TCoordPair18(Q).Y := SpawnOffsets[ShortInt(DATEN.PredPair[0])].Y1 + TCoordPair18(P).Y;
         if not ANIM.HasActorSpawnConflict(TCoordPair18(Q).Y, TCoordPair18(Q).X, $3B, 0) then
           ANIM.SpawnActorAtPosition(P, $3B);
       end;
     $37:
       if DUMMY.ReadBoundedTileVisualVariant(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
       begin
-        TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].X2 + TCoordPair18(P).X;
-        TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].Y2 + TCoordPair18(P).Y;
+        TCoordPair18(Q).X := SpawnOffsets[ShortInt(DATEN.PredPair[0])].X2 + TCoordPair18(P).X;
+        TCoordPair18(Q).Y := SpawnOffsets[ShortInt(DATEN.PredPair[0])].Y2 + TCoordPair18(P).Y;
         if not ANIM.HasActorSpawnConflict(TCoordPair18(Q).Y, TCoordPair18(Q).X, $3C, 0) then
           ANIM.SpawnActorAtPosition(P, $3C);
       end;
     $26:
       if DUMMY.ReadBoundedTileVisualVariant(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
       begin
-        TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].X2 + TCoordPair18(P).X;
-        TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].Y2 + TCoordPair18(P).Y;
+        TCoordPair18(Q).X := SpawnOffsets[ShortInt(DATEN.PredPair[0])].X2 + TCoordPair18(P).X;
+        TCoordPair18(Q).Y := SpawnOffsets[ShortInt(DATEN.PredPair[0])].Y2 + TCoordPair18(P).Y;
         if not ANIM.HasActorSpawnConflict(TCoordPair18(Q).Y, TCoordPair18(Q).X, $3D, 0) then
           ANIM.SpawnActorAtPosition(P, $3D);
       end;
     $38:
       if DUMMY.ReadBoundedTileVisualVariant(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
       begin
-        TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].X3 + TCoordPair18(P).X;
-        TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].Y3 + TCoordPair18(P).Y;
+        TCoordPair18(Q).X := SpawnOffsets[ShortInt(DATEN.PredPair[0])].X3 + TCoordPair18(P).X;
+        TCoordPair18(Q).Y := SpawnOffsets[ShortInt(DATEN.PredPair[0])].Y3 + TCoordPair18(P).Y;
         if not ANIM.HasActorSpawnConflict(TCoordPair18(Q).Y, TCoordPair18(Q).X, $3E, 0) then
           ANIM.SpawnActorAtPosition(P, $3E);
       end;
     $27:
       if DUMMY.ReadBoundedTileVisualVariant(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
       begin
-        TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].X2 + TCoordPair18(P).X;
-        TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].Y2 + TCoordPair18(P).Y;
+        TCoordPair18(Q).X := SpawnOffsets[ShortInt(DATEN.PredPair[0])].X2 + TCoordPair18(P).X;
+        TCoordPair18(Q).Y := SpawnOffsets[ShortInt(DATEN.PredPair[0])].Y2 + TCoordPair18(P).Y;
         if not ANIM.HasActorSpawnConflict(TCoordPair18(Q).Y, TCoordPair18(Q).X, $40, 0) then
           ANIM.SpawnActorAtPosition(P, $40);
       end;
     $40:
       if DUMMY.ReadBoundedTileVisualVariant(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
       begin
-        TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].X1 + TCoordPair18(P).X;
-        TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].Y1 + TCoordPair18(P).Y;
+        TCoordPair18(Q).X := SpawnOffsets[ShortInt(DATEN.PredPair[0])].X1 + TCoordPair18(P).X;
+        TCoordPair18(Q).Y := SpawnOffsets[ShortInt(DATEN.PredPair[0])].Y1 + TCoordPair18(P).Y;
         if not ANIM.HasActorSpawnConflict(TCoordPair18(Q).Y, TCoordPair18(Q).X, $3F, 0) then
           ANIM.SpawnActorAtPosition(P, $3F);
       end;
     $20:
       if DUMMY.ReadBoundedTileVisualVariant(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
       begin
-        TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].X1 + TCoordPair18(P).X;
-        TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].Y1 + TCoordPair18(P).Y;
+        TCoordPair18(Q).X := SpawnOffsets[ShortInt(DATEN.PredPair[0])].X1 + TCoordPair18(P).X;
+        TCoordPair18(Q).Y := SpawnOffsets[ShortInt(DATEN.PredPair[0])].Y1 + TCoordPair18(P).Y;
         if not ANIM.HasActorSpawnConflict(TCoordPair18(Q).Y, TCoordPair18(Q).X, $1A, 0) then
           ANIM.SpawnActorAtPosition(P, $1A);
       end;
     $21:
       if DUMMY.ReadBoundedTileVisualVariant(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
       begin
-        TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].X1 + TCoordPair18(P).X;
-        TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].Y1 + TCoordPair18(P).Y;
+        TCoordPair18(Q).X := SpawnOffsets[ShortInt(DATEN.PredPair[0])].X1 + TCoordPair18(P).X;
+        TCoordPair18(Q).Y := SpawnOffsets[ShortInt(DATEN.PredPair[0])].Y1 + TCoordPair18(P).Y;
         if not ANIM.HasActorSpawnConflict(TCoordPair18(Q).Y, TCoordPair18(Q).X, $1B, 0) then
           ANIM.SpawnActorAtPosition(P, $1B);
       end;
@@ -884,8 +891,8 @@ begin
     $48:
       if DUMMY.ReadBoundedTileVisualVariant(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
       begin
-        TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].X1 + TCoordPair18(P).X;
-        TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].Y1 + TCoordPair18(P).Y;
+        TCoordPair18(Q).X := SpawnOffsets[ShortInt(DATEN.PredPair[0])].X1 + TCoordPair18(P).X;
+        TCoordPair18(Q).Y := SpawnOffsets[ShortInt(DATEN.PredPair[0])].Y1 + TCoordPair18(P).Y;
         if not ANIM.HasActorSpawnConflict(TCoordPair18(Q).Y, TCoordPair18(Q).X, $28, 0) then
           ANIM.SpawnActorAtPosition(P, $28);
       end;
@@ -895,8 +902,8 @@ begin
     $45:
       if DUMMY.ReadBoundedTileVisualVariant(TCoordPair18(P).X, TCoordPair18(P).Y) = 0 then
       begin
-        TCoordPair18(Q).X := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].X2 + TCoordPair18(P).X;
-        TCoordPair18(Q).Y := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].Y2 + TCoordPair18(P).Y;
+        TCoordPair18(Q).X := SpawnOffsets[ShortInt(DATEN.PredPair[0])].X2 + TCoordPair18(P).X;
+        TCoordPair18(Q).Y := SpawnOffsets[ShortInt(DATEN.PredPair[0])].Y2 + TCoordPair18(P).Y;
         case Random(4) of
           0:
             if not ANIM.HasActorSpawnConflict(TCoordPair18(Q).Y, TCoordPair18(Q).X, $1C, 0) then
@@ -974,7 +981,7 @@ begin
        (DUMMY.ReadBoundedTerrainBaseKind(X, Y) = 2) and (Integer(MAP.SpawnedKind3Count) < 10) and
        not ANIM.HasActorSpawnConflict(Y, X, 3, 0) then
     begin
-      ANIM.SpawnActorAtPosition(MAP.PLong22(@X)^, 3);
+      ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 3);
       Inc(MAP.SpawnedKind3Count);
       if ((DUMMY.ReadBoundedTerrainBaseKind(X + 2, Y) = 0) or
           (DUMMY.ReadBoundedTerrainBaseKind(X - 2, Y) = 0) or
@@ -988,7 +995,7 @@ begin
        (DUMMY.ReadBoundedTerrainBaseKind(X, Y) = 2) and (Integer(MAP.SpawnedKind2Count) < 10) and
        not ANIM.HasActorSpawnConflict(Y, X, 2, 0) then
     begin
-      ANIM.SpawnActorAtPosition(MAP.PLong22(@X)^, 2);
+      ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 2);
       Inc(MAP.SpawnedKind2Count);
     end;
     for I := 0 to 60 do
@@ -1001,16 +1008,16 @@ begin
             $70:
               if DUMMY.ReadBoundedTileVisualVariant(X, Y) = 0 then
               begin
-                X2 := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].X2 + X;
-                Y2 := SpawnOffsets18[ShortInt(DATEN.PredPair[0])].Y2 + Y;
+                X2 := SpawnOffsets[ShortInt(DATEN.PredPair[0])].X2 + X;
+                Y2 := SpawnOffsets[ShortInt(DATEN.PredPair[0])].Y2 + Y;
                 if not ANIM.HasActorSpawnConflict(Y2, X2, $4D, 0) then
-                  ANIM.SpawnActorAtPosition(MAP.PLong22(@X)^, $4D);
+                  ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, $4D);
                 if not ANIM.HasActorSpawnConflict(Y2, X2, $4E, 0) then
-                  ANIM.SpawnActorAtPosition(MAP.PLong22(@X)^, $4E);
+                  ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, $4E);
                 if not ANIM.HasActorSpawnConflict(Y2, X2, $4F, 0) then
-                  ANIM.SpawnActorAtPosition(MAP.PLong22(@X)^, $4F);
+                  ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, $4F);
                 if not ANIM.HasActorSpawnConflict(Y2, X2, $50, 0) then
-                  ANIM.SpawnActorAtPosition(MAP.PLong22(@X)^, $50);
+                  ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, $50);
               end;
             $7C, $7B:
               if DUMMY.ReadBoundedTileVisualVariant(X, Y) = 0 then
@@ -1018,12 +1025,12 @@ begin
                 X2 := Pairs.Directions[ShortInt(DATEN.PredPair[0]), DUMMY.ReadBoundedStructureTileKind(X, Y)].X + X;
                 Y2 := Pairs.Directions[ShortInt(DATEN.PredPair[0]), DUMMY.ReadBoundedStructureTileKind(X, Y)].Y + Y;
                 if not ANIM.HasActorSpawnConflict(Y, X, $41, 0) then
-                  ANIM.SpawnActorAtPosition(MAP.PLong22(@X)^, $41);
+                  ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, $41);
               end;
             $1F:
               if (DUMMY.ReadBoundedTileVisualVariant(X, Y) = 0) and (Random(50) = 1) then
                 if not ANIM.HasActorSpawnConflict(Y, X, $26, 0) then
-                  ANIM.SpawnActorAtPosition(MAP.PLong22(@X)^, $26);
+                  ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, $26);
             $28..$33:
               if Random(100) = 1 then
                 case DUMMY.ReadBoundedStructureTileKind(X, Y) of
@@ -1032,14 +1039,14 @@ begin
                     begin
                       MAP.InitialEffectTileTravelCount := 3;
                       if not ANIM.HasActorSpawnConflict(Y, X, $3A, 0) then
-                        ANIM.SpawnActorAtPosition(MAP.PLong22(@X)^, $3A);
+                        ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, $3A);
                     end;
                   $29:
                     if DUMMY.ReadBoundedTileVisualVariant(X, Y) = $5 then
                     begin
                       MAP.InitialEffectTileTravelCount := 3;
                       if not ANIM.HasActorSpawnConflict(Y, X, $39, 0) then
-                        ANIM.SpawnActorAtPosition(MAP.PLong22(@X)^, $39);
+                        ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, $39);
                     end;
                   $2A:
                     if Random(2) = 1 then
@@ -1048,7 +1055,7 @@ begin
                       begin
                         MAP.InitialEffectTileTravelCount := 4;
                         if not ANIM.HasActorSpawnConflict(Y, X, $3A, 0) then
-                          ANIM.SpawnActorAtPosition(MAP.PLong22(@X)^, $3A);
+                          ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, $3A);
                       end;
                     end
                     else
@@ -1057,7 +1064,7 @@ begin
                       begin
                         MAP.InitialEffectTileTravelCount := 4;
                         if not ANIM.HasActorSpawnConflict(Y, X, $3A, 0) then
-                          ANIM.SpawnActorAtPosition(MAP.PLong22(@X)^, $3A);
+                          ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, $3A);
                       end;
                     end;
                   $2B:
@@ -1067,7 +1074,7 @@ begin
                       begin
                         MAP.InitialEffectTileTravelCount := 4;
                         if not ANIM.HasActorSpawnConflict(Y, X, $39, 0) then
-                          ANIM.SpawnActorAtPosition(MAP.PLong22(@X)^, $39);
+                          ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, $39);
                       end;
                     end
                     else
@@ -1076,7 +1083,7 @@ begin
                       begin
                         MAP.InitialEffectTileTravelCount := 4;
                         if not ANIM.HasActorSpawnConflict(Y, X, $39, 0) then
-                          ANIM.SpawnActorAtPosition(MAP.PLong22(@X)^, $39);
+                          ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, $39);
                       end;
                     end;
                   $2C:
@@ -1084,14 +1091,14 @@ begin
                     begin
                       MAP.InitialEffectTileTravelCount := 4;
                       if not ANIM.HasActorSpawnConflict(Y, X, $38, 0) then
-                        ANIM.SpawnActorAtPosition(MAP.PLong22(@X)^, $38);
+                        ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, $38);
                     end;
                   $2D:
                     if DUMMY.ReadBoundedTileVisualVariant(X, Y) = $7 then
                     begin
                       MAP.InitialEffectTileTravelCount := 4;
                       if not ANIM.HasActorSpawnConflict(Y, X, $37, 0) then
-                        ANIM.SpawnActorAtPosition(MAP.PLong22(@X)^, $37);
+                        ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, $37);
                     end;
                   $2E:
                     if Random(2) = 1 then
@@ -1100,7 +1107,7 @@ begin
                       begin
                         MAP.InitialEffectTileTravelCount := 6;
                         if not ANIM.HasActorSpawnConflict(Y, X, $38, 0) then
-                          ANIM.SpawnActorAtPosition(MAP.PLong22(@X)^, $38);
+                          ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, $38);
                       end;
                     end
                     else
@@ -1109,7 +1116,7 @@ begin
                       begin
                         MAP.InitialEffectTileTravelCount := 6;
                         if not ANIM.HasActorSpawnConflict(Y, X, $38, 0) then
-                          ANIM.SpawnActorAtPosition(MAP.PLong22(@X)^, $38);
+                          ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, $38);
                       end;
                     end;
                   $2F:
@@ -1119,7 +1126,7 @@ begin
                       begin
                         MAP.InitialEffectTileTravelCount := 6;
                         if not ANIM.HasActorSpawnConflict(Y, X, $37, 0) then
-                          ANIM.SpawnActorAtPosition(MAP.PLong22(@X)^, $37);
+                          ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, $37);
                       end;
                     end
                     else
@@ -1128,7 +1135,7 @@ begin
                       begin
                         MAP.InitialEffectTileTravelCount := 6;
                         if not ANIM.HasActorSpawnConflict(Y, X, $37, 0) then
-                          ANIM.SpawnActorAtPosition(MAP.PLong22(@X)^, $37);
+                          ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, $37);
                       end;
                     end;
                   $30:
@@ -1136,14 +1143,14 @@ begin
                     begin
                       MAP.InitialEffectTileTravelCount := 5;
                       if not ANIM.HasActorSpawnConflict(Y, X, $36, 0) then
-                        ANIM.SpawnActorAtPosition(MAP.PLong22(@X)^, $36);
+                        ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, $36);
                     end;
                   $31:
                     if DUMMY.ReadBoundedTileVisualVariant(X, Y) = $E then
                     begin
                       MAP.InitialEffectTileTravelCount := 5;
                       if not ANIM.HasActorSpawnConflict(Y, X, $35, 0) then
-                        ANIM.SpawnActorAtPosition(MAP.PLong22(@X)^, $35);
+                        ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, $35);
                     end;
                   $32:
                     if Random(2) = 1 then
@@ -1152,7 +1159,7 @@ begin
                       begin
                         MAP.InitialEffectTileTravelCount := 7;
                         if not ANIM.HasActorSpawnConflict(Y, X, $36, 0) then
-                          ANIM.SpawnActorAtPosition(MAP.PLong22(@X)^, $36);
+                          ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, $36);
                       end;
                     end
                     else
@@ -1161,7 +1168,7 @@ begin
                       begin
                         MAP.InitialEffectTileTravelCount := 7;
                         if not ANIM.HasActorSpawnConflict(Y, X, $36, 0) then
-                          ANIM.SpawnActorAtPosition(MAP.PLong22(@X)^, $36);
+                          ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, $36);
                       end;
                     end;
                   $33:
@@ -1171,7 +1178,7 @@ begin
                       begin
                         MAP.InitialEffectTileTravelCount := 7;
                         if not ANIM.HasActorSpawnConflict(Y, X, $35, 0) then
-                          ANIM.SpawnActorAtPosition(MAP.PLong22(@X)^, $35);
+                          ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, $35);
                       end;
                     end
                     else
@@ -1180,7 +1187,7 @@ begin
                       begin
                         MAP.InitialEffectTileTravelCount := 7;
                         if not ANIM.HasActorSpawnConflict(Y, X, $35, 0) then
-                          ANIM.SpawnActorAtPosition(MAP.PLong22(@X)^, $35);
+                          ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, $35);
                       end;
                     end;
                 end;
@@ -1211,7 +1218,7 @@ SOUND.PlaySoundEffect
                     Y2 := Fours.Directions[ShortInt(DATEN.PredPair[0]), DUMMY.ReadBoundedStructureTileKind(X, Y)].Y + Y;
                     if Random(10) = 1 then
                       if not ANIM.HasActorSpawnConflict(Y2, X2, $33, 0) then
-                        ANIM.SpawnActorAtPosition(MAP.PLong22(@X)^, $33);
+                        ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, $33);
                   end;
               end;
             end;
@@ -1227,14 +1234,14 @@ var StructureKind: Integer; BuildingOrigin: GFX.TMapPoint;
 begin
   with MAP.PSlotArrF17(MAP.Slots)^[ActorIndex] do
   begin
-    StructureKind := DUMMY.ReadBoundedStructureTileKind(W22, W24);
+    StructureKind := DUMMY.ReadBoundedStructureTileKind(OriginTileX, OriginTileY);
     if (StructureKind >= 40) and (StructureKind <= 51) then
     begin
-      GFX.NormalizeMapPoint(MAP.PLong22(@W22)^, BuildingOrigin);
-      if ((EventSites18[StructureKind - 40].X + BuildingOrigin.X = W22) and
-          (EventSites18[StructureKind - 40].Y + BuildingOrigin.Y = W24)) or
-         (EventSites18[StructureKind - 40].AltX + BuildingOrigin.X = W22) or
-         (EventSites18[StructureKind - 40].AltY + BuildingOrigin.Y = W24) then
+      GFX.NormalizeMapPoint(MAP.PLongIntValue(@OriginTileX)^, BuildingOrigin);
+      if ((EventSites[StructureKind - 40].X + BuildingOrigin.X = OriginTileX) and
+          (EventSites[StructureKind - 40].Y + BuildingOrigin.Y = OriginTileY)) or
+         (EventSites[StructureKind - 40].AltX + BuildingOrigin.X = OriginTileX) or
+         (EventSites[StructureKind - 40].AltY + BuildingOrigin.Y = OriginTileY) then
         MatchesActorEventSite := True
       else
         MatchesActorEventSite := False;
@@ -1591,7 +1598,8 @@ begin
                   PActorEventSlots(MAP.Slots)^[ActorIndex].Counter := PActorEventSlots(MAP.Slots)^[ActorIndex].Counter - 3
                 else
                 begin
-                  if ANIM.IsPackedPositionVisible(MAP.PLong22(@PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X)^) <> 0 then
+                  if ANIM.IsPackedPositionVisible(MAP.PLongIntValue(@PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X)^) <> 0
+                    then
 
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
@@ -1621,11 +1629,11 @@ SOUND.PlaySoundEffect
                   begin
                     if (DUMMY.ReadBoundedTileVisualVariant(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X,
   PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Y) =
-                      Integer(EventSites18[DUMMY.ReadBoundedStructureTileKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X,
+                      Integer(EventSites[DUMMY.ReadBoundedStructureTileKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X,
                         PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Y) -
                       40].Field6)) or (DUMMY.ReadBoundedTileVisualVariant(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X,
                         PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Y) =
-                      Integer(EventSites18[DUMMY.ReadBoundedStructureTileKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X,
+                      Integer(EventSites[DUMMY.ReadBoundedStructureTileKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X,
                         PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Y) -
                       40].Field10)) then
                     begin
@@ -1636,7 +1644,8 @@ SOUND.PlaySoundEffect
                       PActorEventSlots(MAP.Slots)^[ActorIndex].SkipOcclusionAndTileCleanup := 1;
                       PActorEventSlots(MAP.Slots)^[ActorIndex + $64].SkipOcclusionAndTileCleanup := 1;
                       PActorEventSlots(MAP.Slots)^[ActorIndex].Counter := PActorEventSlots(MAP.Slots)^[ActorIndex].Counter + 3;
-                      if ANIM.IsPackedPositionVisible(MAP.PLong22(@PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X)^) <> 0 then
+                      if ANIM.IsPackedPositionVisible(MAP.PLongIntValue(@PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X)^)
+                        <> 0 then
 
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
@@ -1691,7 +1700,8 @@ SOUND.PlaySoundEffect
                     (DUMMY.ReadBoundedStructureTileKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X,
   PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Y) <= $33) then
                   begin
-                    if ANIM.IsPackedPositionVisible(MAP.PLong22(@PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X)^) <> 0 then
+                    if ANIM.IsPackedPositionVisible(MAP.PLongIntValue(@PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X)^) <>
+                      0 then
 
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
@@ -1708,11 +1718,11 @@ SOUND.PlaySoundEffect
                         PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Y)];
                     if (DUMMY.ReadBoundedTileVisualVariant(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X,
   PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Y) =
-                      Integer(EventSites18[DUMMY.ReadBoundedStructureTileKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X,
+                      Integer(EventSites[DUMMY.ReadBoundedStructureTileKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X,
                         PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Y) -
                       40].Field4)) or (DUMMY.ReadBoundedTileVisualVariant(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X,
                         PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Y) =
-                      Integer(EventSites18[DUMMY.ReadBoundedStructureTileKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X,
+                      Integer(EventSites[DUMMY.ReadBoundedStructureTileKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X,
                         PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Y) -
                       40].FieldE)) then
                       case PActorEventSlots(MAP.Slots)^[ActorIndex].State of
@@ -1807,11 +1817,11 @@ SOUND.PlaySoundEffect
                 begin
                   if (DUMMY.ReadBoundedTileVisualVariant(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X,
   PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Y) =
-                    Integer(EventSites18[DUMMY.ReadBoundedStructureTileKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X,
+                    Integer(EventSites[DUMMY.ReadBoundedStructureTileKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X,
                       PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Y) -
                     40].Field6)) or (DUMMY.ReadBoundedTileVisualVariant(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X,
                       PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Y) =
-                    Integer(EventSites18[DUMMY.ReadBoundedStructureTileKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X,
+                    Integer(EventSites[DUMMY.ReadBoundedStructureTileKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X,
                       PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Y) -
                     40].Field10)) then
                   begin
@@ -1822,7 +1832,8 @@ SOUND.PlaySoundEffect
                     PActorEventSlots(MAP.Slots)^[ActorIndex].SkipOcclusionAndTileCleanup := 1;
                     PActorEventSlots(MAP.Slots)^[ActorIndex + $64].SkipOcclusionAndTileCleanup := 1;
                     PActorEventSlots(MAP.Slots)^[ActorIndex].Counter := PActorEventSlots(MAP.Slots)^[ActorIndex].Counter + 3;
-                    if ANIM.IsPackedPositionVisible(MAP.PLong22(@PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X)^) <> 0 then
+                    if ANIM.IsPackedPositionVisible(MAP.PLongIntValue(@PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X)^) <>
+                      0 then
 
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
@@ -1928,7 +1939,7 @@ SOUND.PlaySoundEffect
                   ^[ActorIndex].GridY] := $FF;
                 Dec(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X);
                 ANIM.SpawnActorAtPosition(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Value, $19);
-                SEG15.DemolishTileOrBuilding(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Raw, 0);
+                WORLDOBJ.DemolishTileOrBuilding(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Raw, 0);
                 ANIM.RemoveActorSlot(ActorIndex);
               end;
               62:
@@ -1939,7 +1950,7 @@ SOUND.PlaySoundEffect
                   ^[ActorIndex].GridY] := $FF;
                 Dec(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Y);
                 ANIM.SpawnActorAtPosition(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Value, $19);
-                SEG15.DemolishTileOrBuilding(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Raw, 0);
+                WORLDOBJ.DemolishTileOrBuilding(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Raw, 0);
                 ANIM.RemoveActorSlot(ActorIndex);
               end;
             end;
@@ -1979,166 +1990,170 @@ begin
     OBJEKT.AdvanceActorSlotState(Index);
     AdvanceActorEventState(Index);
     if DATEN.Data0000_004E[7] <> 0 then
-      case PEventActorSlots(MAP.Slots)^[Index].B17 of
+      case PEventActorSlots(MAP.Slots)^[Index].Kind of
         17, 18, 19, 20, 21, 22:
         begin
-          Inc(PEventActorSlots(MAP.Slots)^[Index].L1A);
-          Kind := DUMMY.ReadBoundedTerrainBaseKind(PEventActorSlots(MAP.Slots)^[Index].W0,
-            PEventActorSlots(MAP.Slots)^[Index].W1) - 10;
-          case PActorPaths(MAP.Table)^[PEventActorSlots(MAP.Slots)^[Index].W18,
-            Word(PEventActorSlots(MAP.Slots)^[Index].L1A)].StepAction of
+          Inc(PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue);
+          Kind := DUMMY.ReadBoundedTerrainBaseKind(PEventActorSlots(MAP.Slots)^[Index].TileX,
+            PEventActorSlots(MAP.Slots)^[Index].TileY) - 10;
+          case PActorPaths(MAP.Table)^[PEventActorSlots(MAP.Slots)^[Index].KindSpecificState,
+            Word(PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue)].StepAction of
             0: ANIM.UpdateKind17To22SpriteOffsets(Index);
             1:
             begin
-              case PEventActorSlots(MAP.Slots)^[Index].W18 of
+              case PEventActorSlots(MAP.Slots)^[Index].KindSpecificState of
                 0:
                   if not ANIM.MatchesActorStepTerrain(0, Index) then
                   begin
                     ANIM.ClearActorTileLayers(Index);
-                    PEventActorSlots(MAP.Slots)^[Index].W18 := 24;
-                    PEventActorSlots(MAP.Slots)^[Index].L1A := 0;
+                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificState := 24;
+                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 0;
                   end;
                 1:
                   if not ANIM.MatchesActorStepTerrain(1, Index) then
                   begin
                     ANIM.ClearActorTileLayers(Index);
-                    PEventActorSlots(MAP.Slots)^[Index].W18 := 25;
-                    PEventActorSlots(MAP.Slots)^[Index].L1A := 0;
+                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificState := 25;
+                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 0;
                   end;
                 2:
                   if not ANIM.MatchesActorStepTerrain(2, Index) then
                   begin
                     ANIM.ClearActorTileLayers(Index);
-                    PEventActorSlots(MAP.Slots)^[Index].W18 := 26;
-                    PEventActorSlots(MAP.Slots)^[Index].L1A := 0;
+                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificState := 26;
+                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 0;
                   end;
                 3:
                   if not ANIM.MatchesActorStepTerrain(3, Index) then
                   begin
                     ANIM.ClearActorTileLayers(Index);
-                    PEventActorSlots(MAP.Slots)^[Index].W18 := 27;
-                    PEventActorSlots(MAP.Slots)^[Index].L1A := 0;
+                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificState := 27;
+                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 0;
                   end;
                 12:
                   if not ANIM.MatchesActorStepTerrain(0, Index) then
                   begin
                     ANIM.ClearActorTileLayers(Index);
-                    PEventActorSlots(MAP.Slots)^[Index].W18 := 28;
-                    PEventActorSlots(MAP.Slots)^[Index].L1A := 0;
+                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificState := 28;
+                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 0;
                   end;
                 13:
                   if not ANIM.MatchesActorStepTerrain(1, Index) then
                   begin
                     ANIM.ClearActorTileLayers(Index);
-                    PEventActorSlots(MAP.Slots)^[Index].W18 := 29;
-                    PEventActorSlots(MAP.Slots)^[Index].L1A := 0;
+                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificState := 29;
+                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 0;
                   end;
                 14:
                   if not ANIM.MatchesActorStepTerrain(2, Index) then
                   begin
                     ANIM.ClearActorTileLayers(Index);
-                    PEventActorSlots(MAP.Slots)^[Index].W18 := 30;
-                    PEventActorSlots(MAP.Slots)^[Index].L1A := 0;
+                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificState := 30;
+                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 0;
                   end;
                 15:
                   if not ANIM.MatchesActorStepTerrain(3, Index) then
                   begin
                     ANIM.ClearActorTileLayers(Index);
-                    PEventActorSlots(MAP.Slots)^[Index].W18 := 31;
-                    PEventActorSlots(MAP.Slots)^[Index].L1A := 0;
+                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificState := 31;
+                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 0;
                   end;
                 16:
                   if not ANIM.MatchesActorStepTerrain(0, Index) then
                   begin
                     ANIM.ClearActorTileLayers(Index);
-                    PEventActorSlots(MAP.Slots)^[Index].W18 := 32;
-                    PEventActorSlots(MAP.Slots)^[Index].L1A := 0;
+                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificState := 32;
+                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 0;
                   end;
                 17:
                   if not ANIM.MatchesActorStepTerrain(1, Index) then
                   begin
                     ANIM.ClearActorTileLayers(Index);
-                    PEventActorSlots(MAP.Slots)^[Index].W18 := 33;
-                    PEventActorSlots(MAP.Slots)^[Index].L1A := 0;
+                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificState := 33;
+                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 0;
                   end;
                 18:
                   if not ANIM.MatchesActorStepTerrain(3, Index) then
                   begin
                     ANIM.ClearActorTileLayers(Index);
-                    PEventActorSlots(MAP.Slots)^[Index].W18 := 34;
-                    PEventActorSlots(MAP.Slots)^[Index].L1A := 0;
+                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificState := 34;
+                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 0;
                   end;
                 19:
                   if not ANIM.MatchesActorStepTerrain(2, Index) then
                   begin
                     ANIM.ClearActorTileLayers(Index);
-                    PEventActorSlots(MAP.Slots)^[Index].W18 := 35;
-                    PEventActorSlots(MAP.Slots)^[Index].L1A := 0;
+                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificState := 35;
+                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 0;
                   end;
                 20:
                   if not ANIM.MatchesActorStepTerrain(3, Index) then
                   begin
                     ANIM.ClearActorTileLayers(Index);
-                    PEventActorSlots(MAP.Slots)^[Index].W18 := 36;
-                    PEventActorSlots(MAP.Slots)^[Index].L1A := 0;
+                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificState := 36;
+                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 0;
                   end;
                 21:
                   if not ANIM.MatchesActorStepTerrain(2, Index) then
                   begin
                     ANIM.ClearActorTileLayers(Index);
-                    PEventActorSlots(MAP.Slots)^[Index].W18 := 37;
-                    PEventActorSlots(MAP.Slots)^[Index].L1A := 0;
+                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificState := 37;
+                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 0;
                   end;
                 22:
                   if not ANIM.MatchesActorStepTerrain(0, Index) then
                   begin
                     ANIM.ClearActorTileLayers(Index);
-                    PEventActorSlots(MAP.Slots)^[Index].W18 := 38;
-                    PEventActorSlots(MAP.Slots)^[Index].L1A := 0;
+                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificState := 38;
+                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 0;
                   end;
                 23:
                   if not ANIM.MatchesActorStepTerrain(1, Index) then
                   begin
                     ANIM.ClearActorTileLayers(Index);
-                    PEventActorSlots(MAP.Slots)^[Index].W18 := 39;
-                    PEventActorSlots(MAP.Slots)^[Index].L1A := 0;
+                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificState := 39;
+                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 0;
                   end;
               end;
-              case PEventActorSlots(MAP.Slots)^[Index].W18 of
+              case PEventActorSlots(MAP.Slots)^[Index].KindSpecificState of
                 0, 9, 10, 12, 16, 22:
                   if not ANIM.IsNextActorStepBlocked(0, Index) then
                     ANIM.ReserveNextActorTileState(Index, 0)
-                  else if PEventActorSlots(MAP.Slots)^[Index].L1A <> 0 then
+                  else if PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue <> 0 then
                   begin
-                    Dec(PEventActorSlots(MAP.Slots)^[Index].L1A);
-                    if ANIM.IsPackedPositionVisible(MAP.PLong22(@PEventActorSlots(MAP.Slots)^[Index].W0)^) <> 0 then
+                    Dec(PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue);
+                    if ANIM.IsPackedPositionVisible(MAP.PLongIntValue(@PEventActorSlots(MAP.Slots)^[Index].TileX)^) <> 0
+                      then
                       ANIM.PlayActorSoundWithRemovalChance(Index);
                   end;
                 1, 5, 6, 13, 17, 23:
                   if not ANIM.IsNextActorStepBlocked(1, Index) then
                     ANIM.ReserveNextActorTileState(Index, 1)
-                  else if PEventActorSlots(MAP.Slots)^[Index].L1A <> 0 then
+                  else if PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue <> 0 then
                   begin
-                    Dec(PEventActorSlots(MAP.Slots)^[Index].L1A);
-                    if ANIM.IsPackedPositionVisible(MAP.PLong22(@PEventActorSlots(MAP.Slots)^[Index].W0)^) <> 0 then
+                    Dec(PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue);
+                    if ANIM.IsPackedPositionVisible(MAP.PLongIntValue(@PEventActorSlots(MAP.Slots)^[Index].TileX)^) <> 0
+                      then
                       ANIM.PlayActorSoundWithRemovalChance(Index);
                   end;
                 2, 4, 11, 14, 19, 21:
                   if not ANIM.IsNextActorStepBlocked(2, Index) then
                     ANIM.ReserveNextActorTileState(Index, 2)
-                  else if PEventActorSlots(MAP.Slots)^[Index].L1A <> 0 then
+                  else if PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue <> 0 then
                   begin
-                    Dec(PEventActorSlots(MAP.Slots)^[Index].L1A);
-                    if ANIM.IsPackedPositionVisible(MAP.PLong22(@PEventActorSlots(MAP.Slots)^[Index].W0)^) <> 0 then
+                    Dec(PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue);
+                    if ANIM.IsPackedPositionVisible(MAP.PLongIntValue(@PEventActorSlots(MAP.Slots)^[Index].TileX)^) <> 0
+                      then
                       ANIM.PlayActorSoundWithRemovalChance(Index);
                   end;
                 3, 7, 8, 15, 18, 20:
                   if not ANIM.IsNextActorStepBlocked(3, Index) then
                     ANIM.ReserveNextActorTileState(Index, 3)
-                  else if PEventActorSlots(MAP.Slots)^[Index].L1A <> 0 then
+                  else if PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue <> 0 then
                   begin
-                    Dec(PEventActorSlots(MAP.Slots)^[Index].L1A);
-                    if ANIM.IsPackedPositionVisible(MAP.PLong22(@PEventActorSlots(MAP.Slots)^[Index].W0)^) <> 0 then
+                    Dec(PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue);
+                    if ANIM.IsPackedPositionVisible(MAP.PLongIntValue(@PEventActorSlots(MAP.Slots)^[Index].TileX)^) <> 0
+                      then
                       ANIM.PlayActorSoundWithRemovalChance(Index);
                   end;
               end;
@@ -2213,156 +2228,156 @@ begin
             13: ANIM.UpdateKind17To22SpriteOffsets(Index);
             $FF:
             begin
-              case PActorPaths(MAP.Table)^[PEventActorSlots(MAP.Slots)^[Index].W18,
-                Word(PEventActorSlots(MAP.Slots)^[Index].L1A)].Direction of
+              case PActorPaths(MAP.Table)^[PEventActorSlots(MAP.Slots)^[Index].KindSpecificState,
+                Word(PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue)].Direction of
                 0:
                 begin
                   if ANIM.MatchesActorStepTerrain(0, Index) = True then
                   begin
-                    PEventActorSlots(MAP.Slots)^[Index].W18 :=
+                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificState :=
                       PTerrainTransitions(TransitionPtr)^[(DUMMY.ReadBoundedTerrainBaseKind(
-                        PEventActorSlots(MAP.Slots)^[Index].W0 + 1,
-                          PEventActorSlots(MAP.Slots)^[Index].W1) - 10)].NextPathPositiveX;
-                    PEventActorSlots(MAP.Slots)^[Index].W0 := PEventActorSlots(MAP.Slots)^[Index].W0 + 1;
+                        PEventActorSlots(MAP.Slots)^[Index].TileX + 1,
+                          PEventActorSlots(MAP.Slots)^[Index].TileY) - 10)].NextPathPositiveX;
+                    PEventActorSlots(MAP.Slots)^[Index].TileX := PEventActorSlots(MAP.Slots)^[Index].TileX + 1;
                   end
                   else
                   begin
-                    ANIM.SpawnActorAtPosition(MAP.PLong22(@PEventActorSlots(MAP.Slots)^[Index].W0)^, $19);
+                    ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@PEventActorSlots(MAP.Slots)^[Index].TileX)^, $19);
                     ANIM.RemoveActorSlot(Index);
                   end;
-                  PEventActorSlots(MAP.Slots)^[Index].L1A := 0;
+                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 0;
                 end;
                 1:
                 begin
                   if ANIM.MatchesActorStepTerrain(1, Index) = True then
                   begin
-                    PEventActorSlots(MAP.Slots)^[Index].W18 :=
+                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificState :=
                       PTerrainTransitions(TransitionPtr)^[(DUMMY.ReadBoundedTerrainBaseKind(
-                        PEventActorSlots(MAP.Slots)^[Index].W0 - 1,
-                          PEventActorSlots(MAP.Slots)^[Index].W1) - 10)].NextPathNegativeX;
-                    PEventActorSlots(MAP.Slots)^[Index].W0 := PEventActorSlots(MAP.Slots)^[Index].W0 - 1;
+                        PEventActorSlots(MAP.Slots)^[Index].TileX - 1,
+                          PEventActorSlots(MAP.Slots)^[Index].TileY) - 10)].NextPathNegativeX;
+                    PEventActorSlots(MAP.Slots)^[Index].TileX := PEventActorSlots(MAP.Slots)^[Index].TileX - 1;
                   end
                   else
                   begin
-                    ANIM.SpawnActorAtPosition(MAP.PLong22(@PEventActorSlots(MAP.Slots)^[Index].W0)^, $19);
+                    ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@PEventActorSlots(MAP.Slots)^[Index].TileX)^, $19);
                     ANIM.RemoveActorSlot(Index);
                   end;
-                  PEventActorSlots(MAP.Slots)^[Index].L1A := 0;
+                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 0;
                 end;
                 2:
                 begin
                   if ANIM.MatchesActorStepTerrain(2, Index) = True then
                   begin
-                    PEventActorSlots(MAP.Slots)^[Index].W18 :=
+                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificState :=
                       PTerrainTransitions(TransitionPtr)^[(DUMMY.ReadBoundedTerrainBaseKind(
-                        PEventActorSlots(MAP.Slots)^[Index].W0,
-                          PEventActorSlots(MAP.Slots)^[Index].W1 - 1) - 10)].NextPathNegativeY;
-                    PEventActorSlots(MAP.Slots)^[Index].W1 := PEventActorSlots(MAP.Slots)^[Index].W1 - 1;
+                        PEventActorSlots(MAP.Slots)^[Index].TileX,
+                          PEventActorSlots(MAP.Slots)^[Index].TileY - 1) - 10)].NextPathNegativeY;
+                    PEventActorSlots(MAP.Slots)^[Index].TileY := PEventActorSlots(MAP.Slots)^[Index].TileY - 1;
                   end
                   else
                   begin
-                    ANIM.SpawnActorAtPosition(MAP.PLong22(@PEventActorSlots(MAP.Slots)^[Index].W0)^, $19);
+                    ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@PEventActorSlots(MAP.Slots)^[Index].TileX)^, $19);
                     ANIM.RemoveActorSlot(Index);
                   end;
-                  PEventActorSlots(MAP.Slots)^[Index].L1A := 0;
+                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 0;
                 end;
                 3:
                 begin
                   if ANIM.MatchesActorStepTerrain(3, Index) = True then
                   begin
-                    PEventActorSlots(MAP.Slots)^[Index].W18 :=
+                    PEventActorSlots(MAP.Slots)^[Index].KindSpecificState :=
                       PTerrainTransitions(TransitionPtr)^[(DUMMY.ReadBoundedTerrainBaseKind(
-                        PEventActorSlots(MAP.Slots)^[Index].W0,
-                          PEventActorSlots(MAP.Slots)^[Index].W1 + 1) - 10)].NextPathPositiveY;
-                    PEventActorSlots(MAP.Slots)^[Index].W1 := PEventActorSlots(MAP.Slots)^[Index].W1 + 1;
+                        PEventActorSlots(MAP.Slots)^[Index].TileX,
+                          PEventActorSlots(MAP.Slots)^[Index].TileY + 1) - 10)].NextPathPositiveY;
+                    PEventActorSlots(MAP.Slots)^[Index].TileY := PEventActorSlots(MAP.Slots)^[Index].TileY + 1;
                   end
                   else
                   begin
-                    ANIM.SpawnActorAtPosition(MAP.PLong22(@PEventActorSlots(MAP.Slots)^[Index].W0)^, $19);
+                    ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@PEventActorSlots(MAP.Slots)^[Index].TileX)^, $19);
                     ANIM.RemoveActorSlot(Index);
                   end;
-                  PEventActorSlots(MAP.Slots)^[Index].L1A := 0;
-                  PEventActorSlots(MAP.Slots)^[Index].L1A := 0;
+                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 0;
+                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 0;
                 end;
                 4:
                 begin
-                  PEventActorSlots(MAP.Slots)^[Index].W18 := 1;
-                  PEventActorSlots(MAP.Slots)^[Index].L1A := 15;
+                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificState := 1;
+                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 15;
                 end;
                 5:
                 begin
-                  PEventActorSlots(MAP.Slots)^[Index].W18 := 0;
-                  PEventActorSlots(MAP.Slots)^[Index].L1A := 15;
+                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificState := 0;
+                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 15;
                 end;
                 6:
                 begin
-                  PEventActorSlots(MAP.Slots)^[Index].W18 := 3;
-                  PEventActorSlots(MAP.Slots)^[Index].L1A := 15;
+                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificState := 3;
+                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 15;
                 end;
                 7:
                 begin
-                  PEventActorSlots(MAP.Slots)^[Index].W18 := 2;
-                  PEventActorSlots(MAP.Slots)^[Index].L1A := 14;
+                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificState := 2;
+                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 14;
                 end;
                 8:
                 begin
-                  PEventActorSlots(MAP.Slots)^[Index].W18 := 13;
-                  PEventActorSlots(MAP.Slots)^[Index].L1A := 15;
+                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificState := 13;
+                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 15;
                 end;
                 9:
                 begin
-                  PEventActorSlots(MAP.Slots)^[Index].W18 := 12;
-                  PEventActorSlots(MAP.Slots)^[Index].L1A := 15;
+                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificState := 12;
+                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 15;
                 end;
                 10:
                 begin
-                  PEventActorSlots(MAP.Slots)^[Index].W18 := 15;
-                  PEventActorSlots(MAP.Slots)^[Index].L1A := 15;
+                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificState := 15;
+                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 15;
                 end;
                 11:
                 begin
-                  PEventActorSlots(MAP.Slots)^[Index].W18 := 14;
-                  PEventActorSlots(MAP.Slots)^[Index].L1A := 15;
+                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificState := 14;
+                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 15;
                 end;
                 12:
                 begin
-                  PEventActorSlots(MAP.Slots)^[Index].W18 := 17;
-                  PEventActorSlots(MAP.Slots)^[Index].L1A := 14;
+                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificState := 17;
+                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 14;
                 end;
                 13:
                 begin
-                  PEventActorSlots(MAP.Slots)^[Index].W18 := 16;
-                  PEventActorSlots(MAP.Slots)^[Index].L1A := 14;
+                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificState := 16;
+                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 14;
                 end;
                 14:
                 begin
-                  PEventActorSlots(MAP.Slots)^[Index].W18 := 19;
-                  PEventActorSlots(MAP.Slots)^[Index].L1A := 14;
+                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificState := 19;
+                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 14;
                 end;
                 15:
                 begin
-                  PEventActorSlots(MAP.Slots)^[Index].W18 := 18;
-                  PEventActorSlots(MAP.Slots)^[Index].L1A := 15;
+                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificState := 18;
+                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 15;
                 end;
                 16:
                 begin
-                  PEventActorSlots(MAP.Slots)^[Index].W18 := 21;
-                  PEventActorSlots(MAP.Slots)^[Index].L1A := 15;
+                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificState := 21;
+                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 15;
                 end;
                 17:
                 begin
-                  PEventActorSlots(MAP.Slots)^[Index].W18 := 20;
-                  PEventActorSlots(MAP.Slots)^[Index].L1A := 15;
+                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificState := 20;
+                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 15;
                 end;
                 18:
                 begin
-                  PEventActorSlots(MAP.Slots)^[Index].W18 := 23;
-                  PEventActorSlots(MAP.Slots)^[Index].L1A := 15;
+                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificState := 23;
+                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 15;
                 end;
                 19:
                 begin
-                  PEventActorSlots(MAP.Slots)^[Index].W18 := 22;
-                  PEventActorSlots(MAP.Slots)^[Index].L1A := 15;
+                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificState := 22;
+                  PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 15;
                 end;
               end;
               ANIM.UpdateKind17To22SpriteOffsets(Index);

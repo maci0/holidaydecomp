@@ -13,7 +13,7 @@ interface
 uses DATVIEWS, WinTypes, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils;
 {$ELSE}
 uses DATMENU, WinTypes, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN,
-  SEG24;
+  UIBASE;
 {$ENDIF}
 
 
@@ -39,7 +39,7 @@ implementation
 
 {$IFDEF ENGLISH}
 uses WINPROCS, DIALOGS, BACKGROU, DATEN, SCHIRM, ENDE, PAUSE, GFX, DATMENU, MONITOR, SOUND, MAP,
-  SEG24;
+  UIBASE;
 {$ELSE}
 uses WinProcs, Dialogs, BACKGROU, SCHIRM, ENDE, GFX, MONITOR, PAUSE, SOUND, MAP;
 {$ENDIF}
@@ -53,7 +53,7 @@ var
   MessageText: string;
 begin
   {$I-}
-  Assign(MessageFile, PString8(@MAP.AuktionTxt)^ + 'WasNun.txt');
+  Assign(MessageFile, PShortString(@MAP.AuktionTxt)^ + 'WasNun.txt');
   Reset(MessageFile);
   for MessageIndex := 0 to 3 do begin
     ReadLn(MessageFile, MessageText);
@@ -74,7 +74,7 @@ begin
  TBitmap(Window.BackgroundBitmap).LoadFromFile(MAP.BitmapDirectory+'WasNun.bmp');
  TBitmap(Window.PercentBaseBitmap).LoadFromFile(MAP.BitmapDirectory+'Prozent.bmp');
  TBitmap(Window.PercentOverlayBitmap).LoadFromFile(MAP.BitmapDirectory+'Prozentp.bmp');
- SEG24.PNativeProgressPercentIndicator(@Window.PercentIndicator)^.Initialize(@Window.PercentBaseBitmap,
+ UIBASE.PNativeProgressPercentIndicator(@Window.PercentIndicator)^.Initialize(@Window.PercentBaseBitmap,
     @Window.PercentOverlayBitmap,50,60,100,20);
  Window.MessageText:='';
  Window.Percent:=0;

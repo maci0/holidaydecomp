@@ -42,12 +42,12 @@ const
     $3D, $00, $AF, $00, $4B, $00);
 
 var
-  FileListVMT: SEG24.TControlVMT7 absolute FileListVMTAnchor;
+  FileListVMT: UIBASE.TControlVMT7 absolute FileListVMTAnchor;
   BytesFileListVMT: array[0..35] of Byte absolute FileListVMTAnchor;
-  FileListUpButtonVMT: SEG24.TControlVMT7 absolute FileListUpButtonVMTAnchor;
+  FileListUpButtonVMT: UIBASE.TControlVMT7 absolute FileListUpButtonVMTAnchor;
   BytesFileListUpButtonVMT: array[0..35] of Byte absolute FileListUpButtonVMTAnchor;
-  FileListDownButtonVMT: SEG24.TControlVMT7 absolute FileListDownButtonVMTAnchor;
+  FileListDownButtonVMT: UIBASE.TControlVMT7 absolute FileListDownButtonVMTAnchor;
   BytesFileListDownButtonVMT: array[0..35] of Byte absolute FileListDownButtonVMTAnchor;
-  FileNameInputVMT: SEG24.TControlVMT5 absolute FileNameInputVMTAnchor;
+  FileNameInputVMT: UIBASE.TControlVMT5 absolute FileNameInputVMTAnchor;
   BytesFileNameInputVMT: array[0..27] of Byte absolute FileNameInputVMTAnchor;
   EndMenuBoundsContinuation: array[0..169] of Byte absolute EndMenuBoundsContinuationBytes;

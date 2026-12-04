@@ -9,7 +9,7 @@ unit Schirm;
 {$F+}
 interface
 
-uses ExtCtrls, Graphics, Controls, Forms, Classes, DATEN, SEG24;
+uses ExtCtrls, Graphics, Controls, Forms, Classes, DATEN, UIBASE;
 
 type
   TMainCompassToggle = object(DATEN.TAlternateToggleCallbacks)
@@ -243,11 +243,11 @@ implementation
 {$IFDEF ENGLISH}
 uses WINPROCS, WINTYPES, SESSION, HELP, ABRECHNE, MIDIPLAY, BAUMENU, MAPTOOLS, ENDE, TIMEEVNT,
   AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL, LADEN,
-  HIGHSCOR, SCHLUSS, GELDMENU, SEG15, UBERMENU, ANIM, EREIGN, SOUND, MAP, UEMAP2;
+  HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, ANIM, EREIGN, SOUND, MAP, UEMAP2;
 {$ELSE}
 uses WinProcs, WinTypes, ABRECHNE, BAUMENU, ENDE, AUKTION, SABOTAGE, GFX, INFOBOXU, DATMENU,
-  KOMPASS, MONITOR, DARSTELL, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, SEG15, UBERMENU, WASNUN, PAUSE,
-  HELP, ANIM, EREIGN, SOUND, MAP, UEMAP2;
+  KOMPASS, MONITOR, DARSTELL, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, WASNUN,
+  PAUSE, HELP, ANIM, EREIGN, SOUND, MAP, UEMAP2;
 {$ENDIF}
 
 procedure TMainButtonDispatch.Activate;
@@ -326,7 +326,7 @@ end;
 { ADDRESS: MAIN 0x0004050b }
 procedure HideMainInfoBox;
 begin
-  INFOBOXU.HideInfoBox(@GFX.PByte6(MAP.InfoBoxFormPtr)^);
+  INFOBOXU.HideInfoBox(@GFX.PByteValue(MAP.InfoBoxFormPtr)^);
 end;
 
 { ADDRESS: MAIN 0x0004051d }
@@ -417,8 +417,8 @@ end;
 { ADDRESS: MAIN 0x0004067c }
 procedure RestoreMapScrollbarBackgrounds;
 begin
-  RestoreVerticalMapScrollbarBackground(@GFX.PByte6(Window)^);
-  RestoreHorizontalMapScrollbarBackground(@GFX.PByte6(Window)^);
+  RestoreVerticalMapScrollbarBackground(@GFX.PByteValue(Window)^);
+  RestoreHorizontalMapScrollbarBackground(@GFX.PByteValue(Window)^);
 end;
 
 { ADDRESS: MAIN 0x00040697 }
@@ -520,7 +520,7 @@ begin
   TImage(PWindowState(MAP.MainScreenFormPtr)^.VerticalScrollbarImage).Top := Top;
   TImage(PWindowState(MAP.MainScreenFormPtr)^.VerticalScrollbarImage).Width := Width;
   TImage(PWindowState(MAP.MainScreenFormPtr)^.VerticalScrollbarImage).Height := Height;
-  Src := Graphics.TBitmap(PBitmapSlot(@MAP.Pad5FE4[$36])^).Canvas.Handle;
+  Src := Graphics.TBitmap(MAP.ScrollBitmapSlots.VerticalTrackBitmap).Canvas.Handle;
   Dest := TImage(PWindowState(Window)^.VerticalScrollbarImage).Canvas.Handle;
   WinProcs.BitBlt(Dest, 0, 0, TImage(PWindowState(Window)^.VerticalScrollbarImage).Width,
     TImage(PWindowState(Window)^.VerticalScrollbarImage).Height, Src, 0, 0, $00CC0020);
@@ -558,7 +558,7 @@ type
 var
   Src, Dest: Word;
 begin
-  Src := Graphics.TBitmap(PBitmapSlot(@MAP.Pad5FE4[$32])^).Canvas.Handle;
+  Src := Graphics.TBitmap(MAP.ScrollBitmapSlots.ThumbBitmap).Canvas.Handle;
   Dest := TImage(Window.VerticalScrollbarImage).Canvas.Handle;
   WinProcs.BitBlt(Dest, 0, Integer(VerticalMapScrollbarThumbY(Window)), 16, 20,
     Src, 0, 16, $008800C6);
@@ -575,7 +575,7 @@ type
 var
   Src, Dest: Word;
 begin
-  Src := Graphics.TBitmap(PBitmapSlot(@MAP.Pad5FE4[$36])^).Canvas.Handle;
+  Src := Graphics.TBitmap(MAP.ScrollBitmapSlots.VerticalTrackBitmap).Canvas.Handle;
   Dest := TImage(PWindowState(Window)^.VerticalScrollbarImage).Canvas.Handle;
   WinProcs.BitBlt(Dest, 0, Integer(VerticalMapScrollbarThumbY(PWindowState(Window)^)), 16, 20,
     Src, 0, Integer(VerticalMapScrollbarThumbY(PWindowState(Window)^)), $00CC0020);
@@ -614,7 +614,7 @@ begin
   begin
     if Y <= 16 then
     begin
-      Src := Graphics.TBitmap(PScrollBitmapSlot(@MAP.Pad5FE4[$3E])^).Canvas.Handle;
+      Src := Graphics.TBitmap(MAP.ScrollBitmapSlots.UpPressedBitmap).Canvas.Handle;
       Dest := NSScrollbild.Canvas.Handle;
       WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, $00CC0020);
       UnrecoveredState[$18] := 1;
@@ -624,7 +624,7 @@ begin
     end
     else if NSScrollbild.Height - 16 <= Y then
     begin
-      Src := Graphics.TBitmap(PScrollBitmapSlot(@MAP.Pad5FE4[$42])^).Canvas.Handle;
+      Src := Graphics.TBitmap(MAP.ScrollBitmapSlots.DownPressedBitmap).Canvas.Handle;
       Dest := NSScrollbild.Canvas.Handle;
       WinProcs.BitBlt(Dest, 0, NSScrollbild.Height - 16, 16, 16, Src, 0, 0, $00CC0020);
       UnrecoveredState[$19] := 1;
@@ -682,7 +682,7 @@ var Src, Dest: Word;
 begin
   if UnrecoveredState[$19] <> 0 then
   begin
-    Src := Graphics.TBitmap(PScrollBitmapSlot(@MAP.Pad5FE4[$36])^).Canvas.Handle;
+    Src := Graphics.TBitmap(MAP.ScrollBitmapSlots.VerticalTrackBitmap).Canvas.Handle;
     Dest := NSScrollbild.Canvas.Handle;
     WinProcs.BitBlt(Dest, 0, NSScrollbild.Height - 16, 16, 16,
       Src, 0, NSScrollbild.Height - 16, $00CC0020);
@@ -691,7 +691,7 @@ begin
   end;
   if UnrecoveredState[$18] <> 0 then
   begin
-    Src := Graphics.TBitmap(PScrollBitmapSlot(@MAP.Pad5FE4[$36])^).Canvas.Handle;
+    Src := Graphics.TBitmap(MAP.ScrollBitmapSlots.VerticalTrackBitmap).Canvas.Handle;
     Dest := NSScrollbild.Canvas.Handle;
     WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, $00CC0020);
     UnrecoveredState[$18] := 0;
@@ -713,7 +713,7 @@ begin
   TImage(PWindowState(MAP.MainScreenFormPtr)^.HorizontalScrollbarImage).Top := Top;
   TImage(PWindowState(MAP.MainScreenFormPtr)^.HorizontalScrollbarImage).Width := Width;
   TImage(PWindowState(MAP.MainScreenFormPtr)^.HorizontalScrollbarImage).Height := Height;
-  Src := Graphics.TBitmap(PScrollBitmapSlot(@MAP.Pad5FE4[$3A])^).Canvas.Handle;
+  Src := Graphics.TBitmap(MAP.ScrollBitmapSlots.HorizontalTrackBitmap).Canvas.Handle;
   Dest := TImage(PWindowState(Window)^.HorizontalScrollbarImage).Canvas.Handle;
   WinProcs.BitBlt(Dest, 0, 0, TImage(PWindowState(Window)^.HorizontalScrollbarImage).Width,
     TImage(PWindowState(Window)^.HorizontalScrollbarImage).Height, Src, 0, 0, $00CC0020);
@@ -751,7 +751,7 @@ type
 var
   Src, Dest: Word;
 begin
-  Src := Graphics.TBitmap(PScrollBitmapSlot(@MAP.Pad5FE4[$32])^).Canvas.Handle;
+  Src := Graphics.TBitmap(MAP.ScrollBitmapSlots.ThumbBitmap).Canvas.Handle;
   Dest := TImage(Window.HorizontalScrollbarImage).Canvas.Handle;
   WinProcs.BitBlt(Dest, Integer(HorizontalMapScrollbarThumbX(Window)), 0, 20, 16,
     Src, 0, 0, $008800C6);
@@ -768,7 +768,7 @@ type
 var
   Src, Dest: Word;
 begin
-  Src := Graphics.TBitmap(PScrollBitmapSlot(@MAP.Pad5FE4[$3A])^).Canvas.Handle;
+  Src := Graphics.TBitmap(MAP.ScrollBitmapSlots.HorizontalTrackBitmap).Canvas.Handle;
   Dest := TImage(PWindowState(Window)^.HorizontalScrollbarImage).Canvas.Handle;
   WinProcs.BitBlt(Dest, Integer(HorizontalMapScrollbarThumbX(PWindowState(Window)^)), 0, 20, 16,
     Src, Integer(HorizontalMapScrollbarThumbX(PWindowState(Window)^)), 0, $00CC0020);
@@ -874,7 +874,7 @@ var Src, Dest: Word;
 begin
   if UnrecoveredState[$17] <> 0 then
   begin
-    Src := Graphics.TBitmap(PScrollBitmapSlot(@MAP.Pad5FE4[$3A])^).Canvas.Handle;
+    Src := Graphics.TBitmap(MAP.ScrollBitmapSlots.HorizontalTrackBitmap).Canvas.Handle;
     Dest := WOScrollbild.Canvas.Handle;
     WinProcs.BitBlt(Dest, WOScrollbild.Width - 16, 0, 16, 16,
       Src, WOScrollbild.Width - 16, 0, $00CC0020);
@@ -883,7 +883,7 @@ begin
   end;
   if UnrecoveredState[$16] <> 0 then
   begin
-    Src := Graphics.TBitmap(PScrollBitmapSlot(@MAP.Pad5FE4[$3A])^).Canvas.Handle;
+    Src := Graphics.TBitmap(MAP.ScrollBitmapSlots.HorizontalTrackBitmap).Canvas.Handle;
     Dest := WOScrollbild.Canvas.Handle;
     WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, $00CC0020);
     UnrecoveredState[$16] := 0;
@@ -1042,27 +1042,20 @@ procedure THauptschirm.UeberschriftbildMouseUp(Sender: TObject; Button: TMouseBu
   X, Y: Integer);
 type
   PWindowState = ^TMainWindowStateView;
-  PMainWindowClientHeight = ^Integer;
 begin
   if PWindowState(Self)^.TitleDoubleClick = 0 then
-    TForm(MAP.MainScreenFormPtr).ClientHeight := PMainWindowClientHeight(@Data1400[$17A])^;
+    TForm(MAP.MainScreenFormPtr).ClientHeight := MainControlLayoutRows[0].Height;
 end;
 
 {$F-}
 { ADDRESS: MAIN 0x00041c79 }
 procedure ApplyMainControlLayoutRow(Control: Pointer; RowIndex: Integer);
-type
-  TControlLayoutRow = packed record
-    HideControl, Left, Top, Width, Height: Integer;
-  end;
-  TControlLayoutRows = array[0..10] of TControlLayoutRow;
-  PControlLayoutRows = ^TControlLayoutRows;
 begin
-  TControl(Control).Left := PControlLayoutRows(@DATEN.Data1400[$172])^[RowIndex].Left;
-  TControl(Control).Top := PControlLayoutRows(@DATEN.Data1400[$172])^[RowIndex].Top;
-  TControl(Control).Width := PControlLayoutRows(@DATEN.Data1400[$172])^[RowIndex].Width;
-  TControl(Control).Height := PControlLayoutRows(@DATEN.Data1400[$172])^[RowIndex].Height;
-  if PControlLayoutRows(@DATEN.Data1400[$172])^[RowIndex].HideControl = 0 then
+  TControl(Control).Left := MainControlLayoutRows[RowIndex].Left;
+  TControl(Control).Top := MainControlLayoutRows[RowIndex].Top;
+  TControl(Control).Width := MainControlLayoutRows[RowIndex].Width;
+  TControl(Control).Height := MainControlLayoutRows[RowIndex].Height;
+  if MainControlLayoutRows[RowIndex].HideControl = 0 then
     TControl(Control).Show
   else
     TControl(Control).Hide;
@@ -1082,11 +1075,6 @@ const
   HorizontalScrollbarRow = 9;
   CompassButtonRow = 10;
 type
-  TMainControlGeometry = packed record
-    HideControl, Left, Top, Width, Height: Integer;
-  end;
-  TMainControlGeometryRows = array[0..10] of TMainControlGeometry;
-  PMainControlGeometryRows = ^TMainControlGeometryRows;
   TMainLayoutView = packed record
     Pad: array[0..$17B] of Byte;
     HeadingImage, ButtonImage, MainMapImage: Pointer;
@@ -1095,24 +1083,22 @@ type
   end;
   PMainLayoutView = ^TMainLayoutView;
 begin
-  TControl(Window).Width := PMainControlGeometryRows(@DATEN.Data1400[$172])^[WindowRow].Width;
-  TControl(Window).Left := Integer(MAP.DisplayWidth) div 2 - PMainControlGeometryRows(
-    @DATEN.Data1400[$172])^[WindowRow].Width div 2;
-  TControl(Window).Top := Integer(MAP.DisplayHeight) div 2 - PMainControlGeometryRows(
-    @DATEN.Data1400[$172])^[WindowRow].Height div 2;
+  TControl(Window).Width := MainControlLayoutRows[WindowRow].Width;
+  TControl(Window).Left := Integer(MAP.DisplayWidth) div 2 - MainControlLayoutRows[WindowRow].Width div 2;
+  TControl(Window).Top := Integer(MAP.DisplayHeight) div 2 - MainControlLayoutRows[WindowRow].Height div 2;
   ApplyMainControlLayoutRow(PMainLayoutView(MAP.MainScreenFormPtr)^.HeadingImage, HeadingImageRow);
   ApplyMainControlLayoutRow(PMainLayoutView(MAP.MainScreenFormPtr)^.InfoStripControl, InfoStripRow);
   ApplyMainControlLayoutRow(PMainLayoutView(MAP.MainScreenFormPtr)^.ButtonImage, ButtonImageRow);
   ApplyMainControlLayoutRow(PMainLayoutView(MAP.MainScreenFormPtr)^.MainMapImage, MainMapImageRow);
-  InitializeVerticalMapScrollbar(PMainControlGeometryRows(@DATEN.Data1400[$172])^[VerticalScrollbarRow].Left,
-    PMainControlGeometryRows(@DATEN.Data1400[$172])^[VerticalScrollbarRow].Top,
-    PMainControlGeometryRows(@DATEN.Data1400[$172])^[VerticalScrollbarRow].Width,
-    PMainControlGeometryRows(@DATEN.Data1400[$172])^[VerticalScrollbarRow].Height, @Window^);
+  InitializeVerticalMapScrollbar(MainControlLayoutRows[VerticalScrollbarRow].Left,
+    MainControlLayoutRows[VerticalScrollbarRow].Top,
+    MainControlLayoutRows[VerticalScrollbarRow].Width,
+    MainControlLayoutRows[VerticalScrollbarRow].Height, @Window^);
   ApplyMainControlLayoutRow(PMainLayoutView(MAP.MainScreenFormPtr)^.StatusStripControl, StatusStripRow);
-  InitializeHorizontalMapScrollbar(PMainControlGeometryRows(@DATEN.Data1400[$172])^[HorizontalScrollbarRow].Left,
-    PMainControlGeometryRows(@DATEN.Data1400[$172])^[HorizontalScrollbarRow].Top,
-    PMainControlGeometryRows(@DATEN.Data1400[$172])^[HorizontalScrollbarRow].Width,
-    PMainControlGeometryRows(@DATEN.Data1400[$172])^[HorizontalScrollbarRow].Height, @Window^);
+  InitializeHorizontalMapScrollbar(MainControlLayoutRows[HorizontalScrollbarRow].Left,
+    MainControlLayoutRows[HorizontalScrollbarRow].Top,
+    MainControlLayoutRows[HorizontalScrollbarRow].Width,
+    MainControlLayoutRows[HorizontalScrollbarRow].Height, @Window^);
   ApplyMainControlLayoutRow(PMainLayoutView(MAP.MainScreenFormPtr)^.CompassButtonImage, CompassButtonRow);
 end;
 
@@ -1144,22 +1130,16 @@ type
   PMainHeadingImageView = ^TMainHeadingImageView;
   TMainHeadingText = string;
   PMainHeadingText = ^TMainHeadingText;
-  PMainHeadingWidth = ^Integer;
   PHeadingCaptionSlot = ^Pointer;
 begin
   GFX.DrawBitmapText(PMainHeadingImageView(MAP.MainScreenFormPtr)^.Image, 1, 0, 1,
-    PMainHeadingWidth(@Data1400[$18C])^, 1, 1, PMainHeadingText(PHeadingCaptionSlot(@MAP.Pad734E[0])^)^);
+    MainControlLayoutRows[2].Width, 1, 1, PMainHeadingText(PHeadingCaptionSlot(@MAP.Pad734E[0])^)^);
 end;
 
 { ADDRESS: MAIN 0x00041e9b }
 procedure THauptschirm.AnimationsTimerTimer(Sender: TObject);
 type
   PTimerState = ^TMainWindowStateView;
-  TTimerHintRoot = packed record
-    Prefix: array[0..$FB] of Byte;
-    Window: TWinControl;
-    Tail: array[0..3] of Byte;
-  end;
   TTimerRect = packed record Left, Top, Right, Bottom: Integer; end;
   TTimerRects = array[0..255] of TTimerRect;
   PTimerRects = ^TTimerRects;
@@ -1195,7 +1175,6 @@ var
   FinanceItem, OverviewItem, MainMenuItem: ShortInt;
   Cursor: TPoint;
   Found: Boolean;
-  HintRoot: TTimerHintRoot absolute MAP.TileAnchorB;
   MenuData: TTimerMenuData absolute DATEN.SlopeAndDisplayStorage;
   Hints: TTimerHints absolute Data1600;
   Period: LongInt absolute DATEN.GameSpeedPeriodLowBytes;
@@ -1213,7 +1192,7 @@ begin
     Found := False;
     with PTimerMoney(MAP.FinanceMenuFormPtr)^ do
     begin
-    if (TWinControl(@Prefix[0]).Focused or HintRoot.Window.Focused)
+    if (TWinControl(@Prefix[0]).Focused or TWinControl(MAP.ContextHintFormSlot.FormPointer).Focused)
         and TControl(@Prefix[0]).Enabled and (PTimerMoney(MAP.FinanceMenuFormPtr)^.Busy = 0) then
     begin
       WinProcs.GetCursorPos(Cursor);
@@ -1226,7 +1205,7 @@ begin
               + TControl(@Prefix[0]).Left,
             Rects^[FinanceItem].Bottom + TControl(@Prefix[0]).Top
               + Image.Top,
-            Hints.Money[FinanceItem], DATMENU.PBitmapForm8(HintRoot.Window)^);
+            Hints.Money[FinanceItem], DATMENU.PBitmapForm8(MAP.ContextHintFormSlot.FormPointer)^);
           TWinControl(@Prefix[0]).SetFocus;
           Found := True;
           Break;
@@ -1235,7 +1214,7 @@ begin
     end;
     with PTimerOverview(MAP.OverviewMapFormPtr)^ do
     begin
-    if (TWinControl(@Prefix[0]).Focused or HintRoot.Window.Focused)
+    if (TWinControl(@Prefix[0]).Focused or TWinControl(MAP.ContextHintFormSlot.FormPointer).Focused)
         and TControl(@Prefix[0]).Enabled and (PTimerOverview(MAP.OverviewMapFormPtr)^.Busy = 0) then
     begin
       WinProcs.GetCursorPos(Cursor);
@@ -1248,14 +1227,14 @@ begin
               + Image.Left + TControl(@Prefix[0]).Left,
             Integer(Rects^[Mode, OverviewItem].Bottom)
               + TControl(@Prefix[0]).Top + Image.Top,
-            Hints.Overview[OverviewItem], DATMENU.PBitmapForm8(HintRoot.Window)^);
+            Hints.Overview[OverviewItem], DATMENU.PBitmapForm8(MAP.ContextHintFormSlot.FormPointer)^);
           TWinControl(@Prefix[0]).SetFocus;
           Found := True;
           Break;
         end;
     end;
     end;
-    if (Focused or HintRoot.Window.Focused) and Enabled and (UnrecoveredState[$22] = 0) then
+    if (Focused or TWinControl(MAP.ContextHintFormSlot.FormPointer).Focused) and Enabled and (UnrecoveredState[$22] = 0) then
     begin
       WinProcs.GetCursorPos(Cursor);
       if (Top + 34 <= Cursor.Y) and (Top + 59 >= Cursor.Y)
@@ -1265,14 +1244,14 @@ begin
         if MainMenuItem <> 23 then
         begin
           HELP.ShowContextHint(MenuData.Bounds[MainMenuItem].Left + Left, Top + 59,
-            Hints.Main[MainMenuItem], DATMENU.PBitmapForm8(HintRoot.Window)^);
+            Hints.Main[MainMenuItem], DATMENU.PBitmapForm8(MAP.ContextHintFormSlot.FormPointer)^);
           SetFocus;
           Found := True;
         end;
       end;
     end;
     if not Found then
-      HELP.CollapseControlHeight(TControl(@PTimerState(HintRoot.Window)^));
+      HELP.CollapseControlHeight(TControl(@PTimerState(MAP.ContextHintFormSlot.FormPointer)^));
   end;
   if DATEN.NewsAudioAndPauseFlags[1] = 0 then
   begin
@@ -1311,7 +1290,7 @@ BAUMENU.UpdateMidiPlayback
   end;
   Inc(FrameTick);
   FrameTick := FrameTick mod 30;
-  SEG15.TriggerPhaseScheduledNodeEvents(FrameTick);
+  WORLDOBJ.TriggerPhaseScheduledNodeEvents(FrameTick);
   case Word(THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Tag) of
     0: ;
     1: StepVerticalMapScrollbar(-1, PTimerState(Self)^);
@@ -1401,7 +1380,7 @@ DATEN.RedrawModeButtons
   PNativeMainCompassToggle(@Window.CompassToggleStorage[0])^.Initialize(
     @PMainWindowBitmaps(@Window)^.CompassBitmap, @PMainWindowBitmaps(@Window)^.PressedCompassBitmap, '', 0, 9, 0, 0, 16,
       16);
-  SEG24.PBitmapControlCallView(@Window.CompassToggleStorage[0])^.Enable(Window.CompassButtonImage);
+  UIBASE.PBitmapControlCallView(@Window.CompassToggleStorage[0])^.Enable(Window.CompassButtonImage);
   with TControl(Window.CloseButtonImage) do
   begin
     Height := 16;
@@ -1422,11 +1401,11 @@ DATEN.RedrawModeButtons
   Graphics.TBitmap(PMainWindowBitmaps(@Window)^.PressedMinimizeBitmap).LoadFromFile(MAP.BitmapDirectory + 'minimizp.bmp');
   PNativeMainCloseButton(@Window.CloseButtonStorage[0])^.Initialize(
     @MAP.ShutdownObjects[0], @MAP.ShutdownObjects[1], '', 9, 0, 0, 16, 16);
-  SEG24.PBitmapControlCallView(@Window.CloseButtonStorage[0])^.Enable(Window.CloseButtonImage);
+  UIBASE.PBitmapControlCallView(@Window.CloseButtonStorage[0])^.Enable(Window.CloseButtonImage);
   PNativeMainMinimizeButton(@Window.MinimizeButtonStorage[0])^.Initialize(
     @PMainWindowBitmaps(@Window)^.MinimizeBitmap, @PMainWindowBitmaps(@Window)^.PressedMinimizeBitmap, '', 9, 0, 0, 16,
       16);
-  SEG24.PBitmapControlCallView(@Window.MinimizeButtonStorage[0])^.Enable(Window.MinimizeButtonImage);
+  UIBASE.PBitmapControlCallView(@Window.MinimizeButtonStorage[0])^.Enable(Window.MinimizeButtonImage);
   TForm(@Window).Show;
   TControl(@Window).Repaint;
   THauptschirm(@Window).Hauptbild.Repaint;
@@ -1434,11 +1413,10 @@ end;
 
 { ADDRESS: MAIN 0x0004283b }
 procedure ActivateMainWindowAfterStartup(Window: Pointer);
-type PMainWindowHeight = ^Integer;
 begin
   Data0000_00A0[0] := 1;
   TTimer(PMainWindowTimerView(Window)^.AnimationTimer).Enabled := True;
-  TControl(Window).Height := PMainWindowHeight(@Data1400[$17A])^;
+  TControl(Window).Height := MainControlLayoutRows[0].Height;
 end;
 
 { ADDRESS: MAIN 0x00042866 }
@@ -1658,7 +1636,7 @@ begin
   else if Shift = [ssShift, ssAlt, ssCtrl] then
     case Key of
       $47: begin
-        SEG15.AdjustActorBalance(1000000000, 1);
+        WORLDOBJ.AdjustActorBalance(1000000000, 1);
         DATEN.ScenarioStateFlags[1] := 1;
       end;
 {$IFNDEF ENGLISH}

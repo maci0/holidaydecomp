@@ -34,9 +34,9 @@ type
   THalfGrid22 = array[0..0, 0..250] of Word;
   PWords22 = ^THalfGrid22;
   TSlot22W = packed record
-    W0, W1: Word;
+    TileX, TileY: Word;
     Pad: array[0..19] of Byte;
-    W18: Word;
+    TileState: Word;
     Rest: array[0..13] of Byte;
   end;
   TSlotArr22W = array[0..0] of TSlot22W;
@@ -54,31 +54,31 @@ type
   TCoarseMapValues = array[0..0, 0..125] of Byte;
   PCoarseMapValues = ^TCoarseMapValues;
   TSlot22WA = packed record
-    W0, W1: Word;
+    TileX, TileY: Word;
     Pad: array[0..19] of Byte;
-    W18, W1A: Word;
+    FrameRow, FrameIndex: Word;
     Rest: array[0..11] of Byte;
   end;
   PSlotArrWA22 = ^TSlotArr22WA;
   TSlotArr22WA = array[0..0] of TSlot22WA;
-  TFour22 = packed record B0, B1, B2, B3: Byte; end;
-  TTableRow22 = array[0..46] of TFour22;
+  TByteAnimationFrame = packed record PixelOffsetX, PixelOffsetY, Direction, StepAction: Byte; end;
+  TTableRow22 = array[0..46] of TByteAnimationFrame;
   TTable22 = array[0..0] of TTableRow22;
   PTable22 = ^TTable22;
   TSlotF17 = packed record
-    W0, W1, W2, W3, W4, W5: Word;
+    TileX, TileY, PixelOffsetX, PixelOffsetY, KindSpecificSelector, SpriteIndex: Word;
     Pad: array[0..7] of Byte;
-    B14, B15, B16, B17: Byte;
-    W18: Word;
-    L1A: LongInt;
-    W1E, W20, W22, W24, W26: Word;
+    UnresolvedByteBeforeOcclusion, SkipOcclusionAndTileCleanup, Visible, Kind: Byte;
+    KindSpecificState: Word;
+    KindSpecificValue: LongInt;
+    KindSpecificFirstWord, KindSpecificSecondWord, OriginTileX, OriginTileY, KindSpecificTailWord: Word;
   end;
   TSlotArrF17 = array[0..0] of TSlotF17;
   PSlotArrF17 = ^TSlotArrF17;
-  PLong22 = ^LongInt;
+  PLongIntValue = ^LongInt;
   TMapDataGrid = array[0..4, 0..4] of Word;
   PMapDataGrid = ^TMapDataGrid;
-  PByte22 = ^Byte;
+  PByteValue = ^Byte;
   TFar4Arr22 = array[0..63] of TFar4;
   PFar4Arr22 = ^TFar4Arr22;
   TGridM50W22 = array[-50..50, -50..50] of Word;
@@ -87,31 +87,31 @@ type
     Cells: array[-20..20, -20..20] of Byte;
   end;
   PMask20 = ^TMask20;
-  PW22 = ^Word;
+  PWordValue = ^Word;
   TEnt2 = packed record
-    F0: Byte;
-    F1: Byte;
+    CellX: Byte;
+    CellY: Byte;
   end;
   TEntArr = array[0..0] of TEnt2;
   PTEntArr = ^TEntArr;
-  TRec6456 = packed record
+  TBackgroundLoadProgressView = packed record
     Pad: array[0..399] of Byte;
-    B190: Byte;
-    B191: Byte;
+    LoadProgressRequested: Byte;
+    UnresolvedByteAfterLoadProgress: Byte;
   end;
-  PTRec6456 = ^TRec6456;
-  TRecLad22 = packed record
+  PBackgroundLoadProgressView = ^TBackgroundLoadProgressView;
+  TCompassOpaqueItem = packed record
     Pad: array[0..279] of Byte;
   end;
   TLad22 = packed record
     Pad17C: array[0..$17B] of Byte;
-    L17C: LongInt;
+    UnresolvedLongAfterHeader: LongInt;
     Pad180: array[0..$23] of Byte;
-    Items: array[0..3] of TRecLad22;
+    Items: array[0..3] of TCompassOpaqueItem;
   end;
   PLad22 = ^TLad22;
   TCell17 = packed record
-    W0: Word;
+    ActorIndex: Word;
     Pad: Word;
     Key: SmallInt;
   end;
@@ -119,11 +119,34 @@ type
   PCell17 = ^TCellArr17;
   TFar22L = packed record
     Head: array[0..$23] of Byte;
-    W24: SmallInt;
+    UnresolvedWordAfterHeader: SmallInt;
     Tail: array[0..34] of Byte;
     Items: array[0..255] of LongInt;
   end;
   PFar22L = ^TFar22L;
+  TPath144 = string[144];
+  TMapScenarioSoundPaths = packed record
+    Prefix: array[0..43] of Byte;
+    MapDirectory: TPath144;
+    MapDirectoryTail: Byte;
+    ScenarioDirectory: TPath144;
+    ScenarioDirectoryTail: Byte;
+    SoundDirectory: TPath144;
+    SoundDirectoryTail: Byte;
+  end;
+  TMusicDirectoryView = packed record
+    Prefix: array[0..121] of Byte;
+    Directory: TPath144;
+  end;
+  { The movie path crosses into the prefix of TileAnchorA. }
+  TMovieDirectoryView = packed record
+    Prefix: array[0..145] of Byte;
+    Directory: TPath144;
+  end;
+  TSavedWindowReferencesView = packed record
+    Prefix: array[0..17] of Byte;
+    References: array[0..16] of Pointer;
+  end;
   TEventClockWordPair = array[0..1] of Word;
 function RaiseTerrainVertexWithCost(X, Y: Integer; ActorIndex: Byte; var EditCost: LongInt): Word;
 function LowerTerrainVertexWithCost(X, Y: Integer; ActorIndex: Byte; var EditCost: LongInt): Word;
@@ -193,6 +216,34 @@ const
   TerrainProgressSlot = 15;
   CreditWindowSlot = 16;
   PauseWindowSlot = 17;
+type
+  TScrollBitmapSlots = packed record
+    SkippedBeforeThumb: array[0..$31] of Byte;
+    ThumbBitmap, VerticalTrackBitmap, HorizontalTrackBitmap: Pointer;
+    UpPressedBitmap, DownPressedBitmap: Pointer;
+  end;
+  TContextHintFormSlot = packed record
+    SkippedBeforeForm: array[0..$FB] of Byte;
+    FormPointer: Pointer;
+  end;
+  TFileMenuStorageView = packed record
+    FormPtr, BackgroundBitmapPtr: Pointer;
+    NameEntryAction, PressedRegion: Byte;
+    MapNameHead: Pointer;
+    MapCount: Word;
+    MapListCached, UnresolvedTailByte: Byte;
+  end;
+  TToolPreviewStorageView = packed record
+    ActorCount, TileX, TileY: Word;
+    AnimationFrame, UnresolvedTailByte: Byte;
+  end;
+  TOptionsFormSlotView = packed record
+    Prefix: array[0..7] of Byte;
+    FormPtr: Pointer;
+  end;
+const
+  FileMenuStorageSizeCheck = 1 div Ord(SizeOf(TFileMenuStorageView) = 18);
+
 var
 {$IFDEF ENGLISH}
   ModuleHandleWord: Word;
@@ -272,11 +323,14 @@ var
   AuktionTxt: array[0..22] of Char;
   Pad4E8B: Byte;
   Pad4E8C: array[0..267] of Byte;
+  MusicDirectoryView: TMusicDirectoryView absolute Pad4E8C;
   BitmapPathHead: array[0..3] of Char;
   Pad4F9C: array[0..243] of Byte;
   GraphicsPathSpan: array[0..247] of Byte absolute BitmapPathHead;
   BitmapDirectory: string[144] absolute BitmapPathHead;
+  MovieDirectoryView: TMovieDirectoryView absolute BitmapPathHead;
   TileAnchorA: array[0..481] of Byte;
+  MapScenarioSoundPaths: TMapScenarioSoundPaths absolute TileAnchorA;
 {$IFDEF ENGLISH}
   UpgradeDirectoryPath: string[144];
 {$ENDIF}
@@ -289,7 +343,7 @@ var
   Sel10Board: Pointer;
   Pad54F6: array[0..3] of Byte;
   SabotageTargetSelectionFlag: Byte;
-  B54FB: Byte;
+  UnresolvedByteAfterSabotageFlag: Byte;
   DisplayWidth: Word;
   DisplayHeight: Word;
   TerrainHeightMap: PGrid22;
@@ -327,6 +381,7 @@ var
   Pad5FD0: array[0..17] of Byte;
   MainMapCanvasHandle: Word;
   Pad5FE4: array[0..69] of Byte;
+  ScrollBitmapSlots: TScrollBitmapSlots absolute Pad5FE4;
   LeftScrollPressedBitmap: Pointer;
   RightScrollPressedBitmap: Pointer;
   Pad6032: array[0..15] of Byte;
@@ -336,7 +391,7 @@ var
   SavedMapPointBits: Pointer;
   UnknownMapSaveCell6050: Pointer;
   HoldMouseHistory: Byte;
-  B6055: Byte;
+  UnresolvedByteAfterMouseHistory: Byte;
   ActiveMapToolMode: Word;
   SelectedConstructionKindStorage: array[0..1] of Byte;
   SelectedConstructionKindWord: Word absolute SelectedConstructionKindStorage;
@@ -369,7 +424,7 @@ var
   Pad608C: array[0..1] of Byte;
   UnknownMapSaveWord608E: Word;
   UnknownMapSaveSpan6090: array[0..670] of Byte;
-  B632F: Byte;
+  UnresolvedByteAfterMapSaveSpan: Byte;
   MidiVolumeBits: Pointer;
   WaveEffectsVolume: LongInt;
   NewsVolume: LongInt;
@@ -382,6 +437,7 @@ var
   Pad634E: array[0..263] of Byte;
   BackgroundFormPtr: Pointer;
   Pad645A: array[0..95] of Byte;
+  SavedWindowReferences: TSavedWindowReferencesView absolute Pad645A;
   BlockedTileX: Word;
   BlockedTileY: Word;
   Pad64BE: array[0..0] of Byte;
@@ -417,6 +473,7 @@ var
   InfoBoxTables: TInfoBoxTablePointers absolute InfoBoxTablesStorage;
   InfoBoxFormPtr: Pointer;
   Pad6600: array[0..17] of Byte;
+  FileMenuState: TFileMenuStorageView absolute Pad6600;
   EndFormPtr: Pointer;
   Pad6616: array[0..9] of Byte;
   CompassFormPtr: PLad22;
@@ -491,6 +548,7 @@ var
   StartScenarioModeActive: Byte;
   LoadGameFormPtr: Pointer;
   Pad6ED4: array[0..11] of Byte;
+  OptionsFormSlot: TOptionsFormSlotView absolute Pad6ED4;
   HighscoreFormPtr: Pointer;
   HighScoreTablePtr: Pointer;
 {$IFDEF ENGLISH}
@@ -540,6 +598,7 @@ var
   ActorRouteMask: Word;
   InitialEffectTileTravelCount: Word;
   ToolPreviewStorage: array[0..7] of Byte;
+  ToolPreviewState: TToolPreviewStorageView absolute ToolPreviewStorage;
   Slots: PObjectSlotViews;
   Table: PTable22;
   TransitionRowsStorage: array[0..3] of Byte;
@@ -564,7 +623,7 @@ var
   EventCompensationLowWord: Word;
   EventCompensationHighWord: Word;
   EventCompensationEnabled: Byte;
-  G7055: Byte;
+  UnresolvedByteAfterCompensationFlag: Byte;
   AreaEffectCenterX: Word;
   AreaEffectCenterY: Word;
   SabotageEventSlotsOffset: Word;
@@ -590,6 +649,7 @@ var
   SwapP22A: TCell22;
   SwapP22B: TCell22;
   TileAnchorB: array[0..259] of Byte;
+  ContextHintFormSlot: TContextHintFormSlot absolute TileAnchorB;
   StatusMessagesPtr: Pointer;
   Pad734E: array[0..19] of Byte;
   BuildingCategoryNamesPtr: Pointer;
@@ -606,9 +666,9 @@ var
 implementation
 
 {$IFDEF ENGLISH}
-uses HELP, DATEN, WASNUN, PAUSE, GFX, DATMENU, DARSTELL, HIGHSCOR, SEG15, ANIM, OBJEKT, UEMAP2;
+uses HELP, DATEN, WASNUN, PAUSE, GFX, DATMENU, DARSTELL, HIGHSCOR, WORLDOBJ, ANIM, OBJEKT, UEMAP2;
 {$ELSE}
-uses DATEN, GFX, DATMENU, DARSTELL, HIGHSCOR, SEG15, WASNUN, PAUSE, HELP, ANIM, OBJEKT, UEMAP2;
+uses DATEN, GFX, DATMENU, DARSTELL, HIGHSCOR, WORLDOBJ, WASNUN, PAUSE, HELP, ANIM, OBJEKT, UEMAP2;
 {$ENDIF}
 
 
@@ -648,7 +708,7 @@ var
   EditResult: Word;
   PosY: Word;
   PosX: Word;
-  RaisedCells: PW22;
+  RaisedCells: PWordValue;
   DirtyMinX: Byte;
   DirtyMaxX: Byte;
   DirtyMinY: Byte;
@@ -666,7 +726,7 @@ var
     Stopped := 0;
     while (i <= RaisedCells^) and (Stopped = 0) do
     begin
-      if (PTEntArr(RaisedCells)^[i].F0 = CellX) and (PTEntArr(RaisedCells)^[i].F1 = CellY) then
+      if (PTEntArr(RaisedCells)^[i].CellX = CellX) and (PTEntArr(RaisedCells)^[i].CellY = CellY) then
       begin
         IsRaisedTerrainCellQueued := 1;
         Stopped := 1;
@@ -688,8 +748,8 @@ var
     with PQueue(RaisedCells)^ do
     begin
       Inc(Count);
-      Entries[Count].F0 := CellX;
-      Entries[Count].F1 := CellY;
+      Entries[Count].CellX := CellX;
+      Entries[Count].CellY := CellY;
     end;
   end;
 { ADDRESS: MAIN 0x001603fa }
@@ -804,7 +864,7 @@ begin
       DirtyMaxY := Y;
       PropagateTerrainRaise(0, 0);
       if ActorIndex = 1 then
-        if SEG15.GetActorBalance(ActorIndex) < EditCost then
+        if WORLDOBJ.GetActorBalance(ActorIndex) < EditCost then
           EditResult := 14;
       if EditResult = 0 then
       begin
@@ -817,7 +877,7 @@ begin
               PMask20(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[ScanX - X, ScanY - Y];
             if TerrainHeightMap^[ScanX, ScanY] = 1 then
               if IsRaisedTerrainCellQueued(Byte(ScanX), Byte(ScanY)) <> 0 then
-                SEG15.UpdateCellRegionMembership(Byte(ScanX), Byte(ScanY));
+                WORLDOBJ.UpdateCellRegionMembership(Byte(ScanX), Byte(ScanY));
           end;
         UpdateTerrainSlopesInRect(DirtyMinX, DirtyMinY, DirtyMaxX, DirtyMaxY);
         RedrawMapBetweenPoints(DirtyMinX, DirtyMinY, DirtyMaxX + 1, DirtyMaxY + 1);
@@ -832,8 +892,8 @@ begin
     EditResult := 13;
   if EditResult <> 0 then
   begin
-    SpawnActorAtPosition(PLong22(@PosX)^, $2a);
-    PLong22(@BlockedTileX)^ := PLong22(@PosX)^;
+    SpawnActorAtPosition(PLongIntValue(@PosX)^, $2a);
+    PLongIntValue(@BlockedTileX)^ := PLongIntValue(@PosX)^;
   end;
   RaiseTerrainVertexWithCost := EditResult;
   FreeMem(RaisedCells, $A2);
@@ -847,7 +907,7 @@ const
   RaisedCellQueueBytes = $A2;
 var
   EditResult: Word;
-  RaisedCells: PW22;
+  RaisedCells: PWordValue;
   DirtyMinX: Byte;
   DirtyMaxX: Byte;
   DirtyMinY: Byte;
@@ -866,8 +926,8 @@ var
     with PQueue(RaisedCells)^ do
     begin
       Inc(Count);
-      Entries[Count].F0 := CellX;
-      Entries[Count].F1 := CellY;
+      Entries[Count].CellX := CellX;
+      Entries[Count].CellY := CellY;
     end;
   end;
 { ADDRESS: MAIN 0x00160ba3 }
@@ -1006,7 +1066,7 @@ end;
 
 { ADDRESS: MAIN 0x00161907 }
 function LowerTerrainVertexWithCost(X, Y: Integer; ActorIndex: Byte; var EditCost: LongInt): Word;
-type PLong22 = ^LongInt;
+type PLongIntValue = ^LongInt;
 var
   EditResult: Word;
   PosY: Word;
@@ -1167,7 +1227,7 @@ begin
       DirtyMaxY := Y;
       PropagateTerrainLower(0, 0);
       if ActorIndex = 1 then
-        if SEG15.GetActorBalance(ActorIndex) < EditCost then
+        if WORLDOBJ.GetActorBalance(ActorIndex) < EditCost then
           EditResult := 14;
       if EditResult = 0 then
       begin
@@ -1196,8 +1256,8 @@ begin
     EditResult := 3;
   if EditResult <> 0 then
   begin
-    SpawnActorAtPosition(PLong22(@PosX)^, $2a);
-    PLong22(@BlockedTileX)^ := PLong22(@PosX)^;
+    SpawnActorAtPosition(PLongIntValue(@PosX)^, $2a);
+    PLongIntValue(@BlockedTileX)^ := PLongIntValue(@PosX)^;
   end;
   LowerTerrainVertexWithCost := EditResult;
 end;
@@ -2748,7 +2808,7 @@ begin
         begin
           StructureTileKindMap^[Col, Row] := $0C;
           TileVisualVariantMap^[Col, Row] := Byte(Integer(TileVisualVariantMap^[Col, Row] *
-            PSel16(Sel10Board)^[12].W0C) + Random(PW22(@PSel16(Sel10Board)^[12].F0)^));
+            PSel16(Sel10Board)^[12].FramePeriod) + Random(PWordValue(@PSel16(Sel10Board)^[12].VariantCountLowByte)^));
         end;
       end;
     end;
@@ -2822,7 +2882,8 @@ end;
 { ADDRESS: MAIN 0x001652d4 }
 procedure InitializeMapTerrain;
 begin
-  if (PTRec6456(BackgroundFormPtr)^.B190 <> 0) or (PTRec6456(BackgroundFormPtr)^.B191 <> 0) then
+  if (PBackgroundLoadProgressView(BackgroundFormPtr)^.LoadProgressRequested <> 0) or (PBackgroundLoadProgressView(
+    BackgroundFormPtr)^.UnresolvedByteAfterLoadProgress <> 0) then
   begin
     WASNUN.ShowProgressMessage(3, @DATMENU.PProgressWindowView(MapWorkspacePointers[TerrainProgressSlot])^);
     ResetMapLayers;
@@ -2861,11 +2922,11 @@ end;
 { ADDRESS: MAIN 0x001653fe }
 function TryLevelTerrainEdge(Y, X: Integer; Direction, Actor: Byte): Byte;
 var
-  FirstPoint, SecondPoint: SEG15.TConstructionPoint;
+  FirstPoint, SecondPoint: WORLDOBJ.TConstructionPoint;
   BaseHeight: Byte;
   Cost: LongInt;
   Outcome: Byte;
-  InputPoint: SEG15.TConstructionPoint absolute X;
+  InputPoint: WORLDOBJ.TConstructionPoint absolute X;
 begin
   if (X > 0) and (X < 250) and (Y > 0) and (Y < 250) then
   begin

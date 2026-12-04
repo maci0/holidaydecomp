@@ -34,7 +34,7 @@ def _fixture():
                     "Ofs(MAP.BitmapDirectory)", "Ofs(MAP.ShutdownObjects[0])", "Ofs(MAP.ShutdownObjects[1])",
                     "Ofs(DATEN.ScenarioStateFlags)", "Ofs(HIGHSCOR.ScoreCloseButtonVMT)",
                     "Ofs(HIGHSCOR.ScoreBackButtonVMT)", "Ofs(HIGHSCOR.ScoreClearButtonVMT)",
-                    "Ofs(MAP.EndingMusicStateView[4])", "Ofs(MAP.Pad6ED4[8])"]
+                    "Ofs(MAP.EndingMusicStateView[4])", "Ofs(MAP.OptionsFormSlot.FormPtr)"]
     capture = "\n".join(f" Captured[{i}] := {expression};" for i, expression in enumerate(expressions))
     with tempfile.TemporaryDirectory(dir=ROOT / ".scratch") as temporary:
         work = Path(temporary)
@@ -44,11 +44,11 @@ def _fixture():
                     shutil.copyfile(source, work / source.name)
         program = work / "SCORES.DPR"
         program.write_text("""program Scores; {$F+}
-uses DATVIEWS, HIGHSCOR, DATMENU, MAP, DATEN, SEG24, Forms, ExtCtrls, Graphics, Controls, SysUtils;
+uses DATVIEWS, HIGHSCOR, DATMENU, MAP, DATEN, UIBASE, Forms, ExtCtrls, Graphics, Controls, SysUtils;
 var Captured: array[0..39] of Word; Window: DATVIEWS.TScoreBitmapView;
  F:file; T:Text; S,Other:string; Buffer,OtherBuffer:array[0..66]of Byte;
- P:Pointer; IoStatus:Integer; Toggle:SEG24.TBitmapToggle;
- ExtendedToggle:SEG24.TExtendedBitmapToggle; Button:SEG24.TBitmapButton;
+ P:Pointer; IoStatus:Integer; Toggle:UIBASE.TBitmapToggle;
+ ExtendedToggle:UIBASE.TExtendedBitmapToggle; Button:UIBASE.TBitmapButton;
  Bitmap:TBitmap; Image:TImage; FormRef:TForm; ScoreForm:Thighscoreform;
 procedure CaptureBindings;
 begin

@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 class Seg15ViewTest(unittest.TestCase):
     def test_player_eight_fits_the_existing_storage(self):
-        text = (ROOT / "src/main/SEG15.PAS").read_text()
+        text = (ROOT / "src/main/WORLDOBJ.PAS").read_text()
         owner = (ROOT / "src/main/MAP.PAS").read_text()
         backing = int(re.search(r"Pad6F30: array\[0\.\.(\d+)\]", owner)[1]) + 1
         for name, address, view, field in (
@@ -42,7 +42,7 @@ class Seg15ViewTest(unittest.TestCase):
     @unittest.skipUnless((ROOT / "original/holiday.exe").is_file(), "local reference required")
     def test_tile_gate_uses_the_native_map_slot(self):
         import decompile
-        source = (ROOT / "src/main/SEG15.PAS").read_text()
+        source = (ROOT / "src/main/WORLDOBJ.PAS").read_text()
         start = source.index("procedure RemoveLinkedActorsForSelectedKinds(")
         used = re.search(r"case MAP\.(\w+)\^\[TileX, TileY\]", source[start:])[1]
         owner = (ROOT / "src/main/MAP.PAS").read_text()
@@ -60,7 +60,7 @@ class Seg15ViewTest(unittest.TestCase):
 
     def test_generated_helpers_keep_the_native_near_scope(self):
         import gen_tree
-        source = (ROOT / "src/main/SEG15.PAS").read_text()
+        source = (ROOT / "src/main/WORLDOBJ.PAS").read_text()
         interface, implementation = source.split("\nimplementation\n", 1)
         for offset in (0x04CE, 0x075F, 0x08B2, 0x0903, 0x0918, 0x09E1, 0x15D9, 0x1A66, 0x1B5E, 0x267E, 0x273A, 0x276F):
             symbol = load_metadata(ROOT)["MAIN", 0xF0000 + offset]["symbol"]
@@ -76,7 +76,7 @@ class Seg15ViewTest(unittest.TestCase):
         import decompile
         from capstone.x86_const import X86_OP_MEM, X86_REG_BP
         native = decompile.Image(ROOT / "original/holiday.exe")
-        source = (ROOT / "src/main/SEG15.PAS").read_text()
+        source = (ROOT / "src/main/WORLDOBJ.PAS").read_text()
         cases = ((0x01E7, 639, "procedure AdjustActorBalance(Amount: LongInt; Actor: Byte);",
                   {(6, 1), (8, 2), (10, 2)}, 6),
                  (0x1D21, 200,
@@ -101,7 +101,7 @@ class Seg15ViewTest(unittest.TestCase):
         for instruction, address in ((mode, 0x70), (count, 0x1479)):
             self.assertEqual(instruction.disp, address)
             self.assertEqual(instruction.operands[-1 if address == 0x1479 else 0].size, 1)
-        source = (ROOT / "src/main/SEG15.PAS").read_text()
+        source = (ROOT / "src/main/WORLDOBJ.PAS").read_text()
         start = source.index("function GetActorBalance(Actor: Byte): LongInt;", source.index("\nimplementation\n"))
         body = source[start:source.index("\nend;", start)]
         self.assertIn("DATEN.EndingFinanceColorState[0]", body)

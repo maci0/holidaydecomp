@@ -186,17 +186,17 @@ const
     $BE, $00, $B4, $00, $F9, $00, $37, $00, $37, $00, $C3, $00, $C3, $00);
 
 var
-  MenuScrollVMT: SEG24.TControlVMT8 absolute MenuScrollVMTAnchor;
+  MenuScrollVMT: UIBASE.TControlVMT8 absolute MenuScrollVMTAnchor;
   BytesMenuScrollVMT: array[0..39] of Byte absolute MenuScrollVMTAnchor;
-  MenuPurchaseButtonVMT: SEG24.TControlVMT7 absolute MenuPurchaseButtonVMTAnchor;
+  MenuPurchaseButtonVMT: UIBASE.TControlVMT7 absolute MenuPurchaseButtonVMTAnchor;
   BytesMenuPurchaseButtonVMT: array[0..35] of Byte absolute MenuPurchaseButtonVMTAnchor;
-  MenuLocateButtonVMT: SEG24.TControlVMT7 absolute MenuLocateButtonVMTAnchor;
+  MenuLocateButtonVMT: UIBASE.TControlVMT7 absolute MenuLocateButtonVMTAnchor;
   BytesMenuLocateButtonVMT: array[0..35] of Byte absolute MenuLocateButtonVMTAnchor;
-  MenuDecreaseButtonVMT: SEG24.TControlVMT7 absolute MenuDecreaseButtonVMTAnchor;
+  MenuDecreaseButtonVMT: UIBASE.TControlVMT7 absolute MenuDecreaseButtonVMTAnchor;
   BytesMenuDecreaseButtonVMT: array[0..35] of Byte absolute MenuDecreaseButtonVMTAnchor;
-  MenuIncreaseButtonVMT: SEG24.TControlVMT7 absolute MenuIncreaseButtonVMTAnchor;
+  MenuIncreaseButtonVMT: UIBASE.TControlVMT7 absolute MenuIncreaseButtonVMTAnchor;
   BytesMenuIncreaseButtonVMT: array[0..35] of Byte absolute MenuIncreaseButtonVMTAnchor;
-  MenuCloseButtonVMT: SEG24.TControlVMT7 absolute MenuCloseButtonVMTAnchor;
+  MenuCloseButtonVMT: UIBASE.TControlVMT7 absolute MenuCloseButtonVMTAnchor;
   BytesMenuCloseButtonVMT: array[0..35] of Byte absolute MenuCloseButtonVMTAnchor;
   Data3400: array[0..511] of Byte absolute Data3400_L0000;
   Data3600: array[0..511] of Byte absolute Data3600_L0000;

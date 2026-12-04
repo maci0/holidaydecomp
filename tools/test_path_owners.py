@@ -31,6 +31,31 @@ uses MAP;
 type TDirectoryPath=string[144]; PDirectoryPath=^TDirectoryPath;
 var Captured:array[0..19]of Word; StartCaptured:array[0..24]of Word; PathText:string;
  MapsView,ScenarioView,SoundView:PDirectoryPath;
+ ViewCaptured:array[0..18] of Word;
+ BitmapCaptured:array[0..19]of Word;
+procedure CaptureBitmapSlots;
+begin
+ BitmapCaptured[0]:=Ofs(MAP.Pad5FE4);
+ BitmapCaptured[1]:=SizeOf(MAP.Pad5FE4);
+ BitmapCaptured[2]:=Ofs(MAP.ScrollBitmapSlots);
+ BitmapCaptured[3]:=SizeOf(MAP.ScrollBitmapSlots);
+ BitmapCaptured[4]:=Ofs(MAP.ScrollBitmapSlots.ThumbBitmap);
+ BitmapCaptured[5]:=SizeOf(MAP.ScrollBitmapSlots.ThumbBitmap);
+ BitmapCaptured[6]:=Ofs(MAP.ScrollBitmapSlots.VerticalTrackBitmap);
+ BitmapCaptured[7]:=SizeOf(MAP.ScrollBitmapSlots.VerticalTrackBitmap);
+ BitmapCaptured[8]:=Ofs(MAP.ScrollBitmapSlots.HorizontalTrackBitmap);
+ BitmapCaptured[9]:=SizeOf(MAP.ScrollBitmapSlots.HorizontalTrackBitmap);
+ BitmapCaptured[10]:=Ofs(MAP.ScrollBitmapSlots.UpPressedBitmap);
+ BitmapCaptured[11]:=SizeOf(MAP.ScrollBitmapSlots.UpPressedBitmap);
+ BitmapCaptured[12]:=Ofs(MAP.ScrollBitmapSlots.DownPressedBitmap);
+ BitmapCaptured[13]:=SizeOf(MAP.ScrollBitmapSlots.DownPressedBitmap);
+ BitmapCaptured[14]:=Ofs(MAP.TileAnchorB);
+ BitmapCaptured[15]:=SizeOf(MAP.TileAnchorB);
+ BitmapCaptured[16]:=Ofs(MAP.ContextHintFormSlot);
+ BitmapCaptured[17]:=SizeOf(MAP.ContextHintFormSlot);
+ BitmapCaptured[18]:=Ofs(MAP.ContextHintFormSlot.FormPointer);
+ BitmapCaptured[19]:=SizeOf(MAP.ContextHintFormSlot.FormPointer);
+end;
 procedure CaptureBindings;
 begin
  Captured[0]:=Ofs(MAP.TileAnchorA); Captured[1]:=SizeOf(MAP.TileAnchorA);
@@ -49,6 +74,28 @@ begin
  Captured[16]:=SizeOf(MapsView^);
  Captured[17]:=SizeOf(ScenarioView^);
  Captured[18]:=SizeOf(SoundView^); Captured[19]:=Ofs(PathText);
+end;
+procedure CaptureProjectedViews;
+begin
+ ViewCaptured[0]:=Ofs(MAP.TileAnchorA);
+ ViewCaptured[1]:=Ofs(MAP.MapScenarioSoundPaths.MapDirectory);
+ ViewCaptured[2]:=Ofs(MAP.MapScenarioSoundPaths.ScenarioDirectory);
+ ViewCaptured[3]:=Ofs(MAP.MapScenarioSoundPaths.SoundDirectory);
+ ViewCaptured[4]:=SizeOf(MAP.MapScenarioSoundPaths);
+ ViewCaptured[5]:=SizeOf(MAP.MapScenarioSoundPaths.MapDirectory);
+ ViewCaptured[6]:=SizeOf(MAP.MapScenarioSoundPaths.ScenarioDirectory);
+ ViewCaptured[7]:=SizeOf(MAP.MapScenarioSoundPaths.SoundDirectory);
+ ViewCaptured[8]:=Ofs(MAP.Pad4E8C);
+ ViewCaptured[9]:=Ofs(MAP.MusicDirectoryView.Directory);
+ ViewCaptured[10]:=SizeOf(MAP.MusicDirectoryView.Directory);
+ ViewCaptured[11]:=Ofs(MAP.Pad4F9C);
+ ViewCaptured[12]:=Ofs(MAP.MovieDirectoryView.Directory);
+ ViewCaptured[13]:=SizeOf(MAP.MovieDirectoryView.Directory);
+ ViewCaptured[14]:=Ofs(MAP.Pad645A);
+ ViewCaptured[15]:=Ofs(MAP.SavedWindowReferences.References[0]);
+ ViewCaptured[16]:=Ofs(MAP.SavedWindowReferences.References[16]);
+ ViewCaptured[17]:=SizeOf(MAP.SavedWindowReferences.References);
+ ViewCaptured[18]:=SizeOf(MAP.SavedWindowReferences.References[0]);
 end;
 procedure CaptureStartBindings;
 begin
@@ -111,7 +158,7 @@ begin
  MAP.SpeechDirectoryPaths[1]:=PathText;
  MAP.SpeechDirectoryPaths[2]:=PathText;
 end;
-begin CaptureBindings; CaptureStartBindings; WritePaths; WriteStartCaptions; end.
+begin CaptureBitmapSlots; CaptureBindings; CaptureProjectedViews; CaptureStartBindings; WritePaths; WriteStartCaptions; end.
 """)
         config = load_config(root=ROOT, target=target)
         assert config.compiler_profile == "delphi-1.0"
@@ -181,9 +228,45 @@ class PathOwnerTest(unittest.TestCase):
                          if owner == segment and entry <= site < entry + writer.size]
                 self.assertEqual(len(calls), len(destinations))
                 self.assertEqual(len(set(calls)), 1)
+                segment, _, views = function("CaptureProjectedViews")
+                values = [i.operands[-1].imm for i in decompile.procedure_body(image.segments[segment - 1], views)
+                          if i.mnemonic == "mov" and len(i.operands) == 2 and i.operands[-1].type == X86_OP_IMM]
+                self.assertEqual(values[:8], [base, *captured[2:5], 482, 145, 145, 145])
+                self.assertEqual((values[9] - values[8], values[10]), (0x7A, 145))
+                self.assertEqual((values[12] - values[11], values[13]), (0x8E, 145))
+                self.assertEqual(values[12] + values[13] - base, 43)
+                self.assertEqual((values[15] - values[14], values[16] - values[15], *values[17:]),
+                                 (0x12, 64, 68, 4))
                 layouts[target] = following - base
         self.assertEqual(layouts, {"main": 1064, "english": 1210})
         self.assertEqual(layouts["english"] - layouts["main"], 146)
+
+    def test_bitmap_slots_keep_native_offsets_and_far_pointer_widths(self):
+        import decompile
+        from capstone.x86 import X86_OP_IMM
+
+        for target in ("main", "english"):
+            with self.subTest(target=target):
+                image, symbols = _fixture(target)
+                (segment, entry), = symbols["CaptureBitmapSlots"]
+                (next_segment, end), = symbols["CaptureBindings"]
+                self.assertEqual(next_segment, segment)
+                self.assertLess(entry, end)
+                code = image.segments[segment - 1]
+                # Immediate operands can resemble prologues; use the compiler's map bounds.
+                instructions = list(decompile.engine().disasm(code.data[entry:end], entry))
+                self.assertEqual(instructions[-1].mnemonic, "retf")
+                self.assertEqual(instructions[-1].address + instructions[-1].size, end)
+                values = [i.operands[-1].imm for i in instructions
+                          if i.mnemonic == "mov" and len(i.operands) == 2 and i.operands[-1].type == X86_OP_IMM]
+                self.assertEqual(len(values), 20)
+                scroll_base, hint_base = values[0], values[14]
+                self.assertEqual(values[::2], [
+                    scroll_base, scroll_base, scroll_base + 0x32, scroll_base + 0x36,
+                    scroll_base + 0x3A, scroll_base + 0x3E, scroll_base + 0x42,
+                    hint_base, hint_base, hint_base + 0xFC,
+                ])
+                self.assertEqual(values[1::2], [70, 70, 4, 4, 4, 4, 4, 260, 256, 4])
 
     def test_start_caption_owners_keep_native_extents_and_byte_mode(self):
         import decompile

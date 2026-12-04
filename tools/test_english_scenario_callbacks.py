@@ -54,12 +54,12 @@ def _fixture():
                             extra_args=flags, map_file=True)
         image, mapping = decompile.Image(actual.exe_path), actual.map_path.read_text()
         sources = {unit: (work / (unit + ".PAS")).read_text(encoding="latin1")
-                   for unit in ("DATEN", "SEG24", "START", "HIGHSCOR", "GFX", "WAVEFX")}
+                   for unit in ("DATEN", "UIBASE", "START", "HIGHSCOR", "GFX", "WAVEFX")}
         expressions = [f"Ofs({unit}.{alias})" for unit, _, alias, _, _, _ in CONTROLS]
         expressions += ["SizeOf(DATEN.TExtendedToggleCallbacks)", "SizeOf(DATEN.TScenarioToggleCallbacks)",
-                        "SizeOf(SEG24.TExtendedBitmapToggle)"]
+                        "SizeOf(UIBASE.TExtendedBitmapToggle)"]
         expressions += [f"SizeOf({unit}.{name})" for unit, name, _, _, _, _ in CONTROLS]
-        expressions += ["SizeOf(SEG24.TControlVMT6)", "SizeOf(Pointer)", "SizeOf(Word)"]
+        expressions += ["SizeOf(UIBASE.TControlVMT6)", "SizeOf(Pointer)", "SizeOf(Word)"]
         assignments = "\n".join(f" ScenarioCaptured[{i}]:={expr};" for i, expr in enumerate(expressions))
         program = (work / "HOLIDAY.DPR").read_text()
         start = program.rindex("\nbegin\n")
@@ -150,8 +150,8 @@ class EnglishScenarioCallbacksTest(unittest.TestCase):
                     if slot == 0:
                         target = method(unit, name + ".Activate")
                     elif slot in base:
-                        target = method("SEG24", base[slot])
-                        self.assertEqual(np[at], native_binding("SEG24", base[slot]))
+                        target = method("UIBASE", base[slot])
+                        self.assertEqual(np[at], native_binding("UIBASE", base[slot]))
                     else:
                         suffix = "Draw" if slot == 3 else "OnStateChange"
                         target = method("DATEN", prefix + "." + suffix)
@@ -184,8 +184,8 @@ class EnglishScenarioCallbacksTest(unittest.TestCase):
         self.assertEqual({site for site, target in ap.items() if target in actual_targets}, consumed)
         self.assertFalse(any(target in family_targets for target in nc.values()))
         self.assertFalse(any(target in actual_targets for target in ac.values()))
-        providers = {(26, 0x5D6): ("SEG24", "TBitmapToggle.Draw"),
-                     (26, 0x725): ("SEG24", "TBitmapToggle.OnStateChange"),
+        providers = {(26, 0x5D6): ("UIBASE", "TBitmapToggle.Draw"),
+                     (26, 0x725): ("UIBASE", "TBitmapToggle.OnStateChange"),
                      (7, 0x353B): ("GFX", "DrawBitmapText"), (9, 0x3D8B): ("WAVEFX", "PlaySoundEffect")}
         targets = {identity: method(unit, name) for identity, (unit, name) in providers.items()}
         for identity, (unit, _) in providers.items():
@@ -221,7 +221,7 @@ class EnglishScenarioCallbacksTest(unittest.TestCase):
         # Both callback types are fieldless siblings of the existing owning type.
         clean = re.sub(r"\{.*?\}|\(\*.*?\*\)", "", sources["DATEN"], flags=re.S)
         for typename in ("TExtendedToggleCallbacks", "TScenarioToggleCallbacks"):
-            body, = re.findall(typename + r"\s*=\s*object\(SEG24\.TExtendedBitmapToggle\)(.*?)\bend;", clean, re.S)
+            body, = re.findall(typename + r"\s*=\s*object\(UIBASE\.TExtendedBitmapToggle\)(.*?)\bend;", clean, re.S)
             declarations = [line.strip() for line in body.splitlines() if line.strip()]
             self.assertEqual(declarations, ["procedure Draw(C:Pointer);virtual;", "procedure OnStateChange;virtual;"])
 

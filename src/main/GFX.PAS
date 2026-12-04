@@ -8,11 +8,11 @@ unit GFX;
 {$F+}
 interface
 
-uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN, SEG24;
+uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN, UIBASE;
 
 type
-  PByte6 = ^Byte;
-  PPByte6 = ^PByte6;
+  PByteValue = ^Byte;
+  PBytePointerSlot = ^PByteValue;
 
   TCoordinateQueue = packed record
     Values: PChar;
@@ -23,8 +23,8 @@ type
   TMonthName = String[15];
   TMonthNameTable = array[1..12] of TMonthName;
   PMonthNameTable = ^TMonthNameTable;
-  TMessageSlots6 = array[1..31] of String;
-  PMessageSlots6 = ^TMessageSlots6;
+  TStatusMessageTable = array[1..31] of String;
+  PStatusMessageTable = ^TStatusMessageTable;
   { The cursor record the three field getters 0382/0397/03AC read: +4 and +5
     are the two Byte counters 0x00EB advances, +6 the Word page they report. }
   TCalendarFieldsView = packed record
@@ -115,7 +115,7 @@ type
     CornerCloseButton: TCreditReleaseButtonView;
   end;
   PCreditMouseUpView = ^TCreditMouseUpView;
-  PPtr6 = ^Pointer;
+  PPointerSlot = ^Pointer;
   { Native 16-byte footprint view; signed dimensions at +6 and +8. }
   TFootprintView = packed record
     UnknownPrefix: array[0..5] of Byte;
@@ -168,21 +168,21 @@ function FormatCalendarYear(var Calendar: TCalendarFieldsView): String;
 function GetCalendarDay(Calendar: PCalendarFieldsView): Byte;
 function GetCalendarMonth(Calendar: PCalendarFieldsView): Byte;
 function GetCalendarYear(Calendar: PCalendarFieldsView): Word;
-procedure ClearByteBufferView(Buffer: PPByte6);
+procedure ClearByteBufferView(Buffer: PBytePointerSlot);
 procedure WriteCalendarDate(var Stream: File; var Calendar: TCalendarFieldsView);
 procedure ReadCalendarDate(var Stream: File; var Calendar: TCalendarFieldsView);
 function GetMappedCategoryName(Category: Byte): String;
 function ValidateTilePlacement(OriginColumn, OriginRow: Integer; BuildingKind, Actor: Byte; var Cost:
   LongInt): Word;
-procedure InitializeByteBuffer(var Buffer: PByte6);
+procedure InitializeByteBuffer(var Buffer: PByteValue);
 function AppendByteBufferEntry(var Buffer: PChar; Value: Char): Byte;
-function GetByteBufferEntry(var Buffer: PByte6; Index: Byte): Byte;
-function RemoveByteBufferEntry(var Buffer: PByte6; Index: Byte): Byte;
-function GetByteBufferCount(Buffer: PPByte6): Byte;
-procedure ClearByteBuffer(Buffer: PPByte6);
-procedure ReleaseByteBuffer(var Buffer: PByte6);
-procedure WriteByteBuffer(var Stream: File; var Buffer: PByte6);
-procedure ReadByteBuffer(var Stream: File; var Buffer: PByte6);
+function GetByteBufferEntry(var Buffer: PByteValue; Index: Byte): Byte;
+function RemoveByteBufferEntry(var Buffer: PByteValue; Index: Byte): Byte;
+function GetByteBufferCount(Buffer: PBytePointerSlot): Byte;
+procedure ClearByteBuffer(Buffer: PBytePointerSlot);
+procedure ReleaseByteBuffer(var Buffer: PByteValue);
+procedure WriteByteBuffer(var Stream: File; var Buffer: PByteValue);
+procedure ReadByteBuffer(var Stream: File; var Buffer: PByteValue);
 procedure InitializeCoordinateQueue(var Queue: TCoordinateQueue);
 function AppendCoordinateQueueEntry(Queue: PCoordinateQueue; Y, X: Word; Value: Byte): Byte;
 function GetCoordinateQueueEntry(var Queue: TCoordinateQueue; Index: Byte; var Point: TMapPoint): Byte;
@@ -247,22 +247,22 @@ implementation
 {$IFDEF ENGLISH}
 uses WINPROCS, WINTYPES, STATEIO, SESSION, DUMMY, HELP, ABRECHNE, BACKGROU, MIDIPLAY, COMMONTX,
   BAUMENU, SCHIRM, ENDE, TIMEEVNT, AUKTION, WASNUN, PAUSE, SABOTAGE, INFOBOXU, DATMENU, KOMPASS,
-  MONITOR, DARSTELL, LADEN, WAVEFX, OPTIONEN, HIGHSCOR, GELDMENU, SEG15, ANIM, SOUND, BAUEN, MAP,
-  UEMAP2;
+  MONITOR, DARSTELL, LADEN, WAVEFX, OPTIONEN, HIGHSCOR, GELDMENU, WORLDOBJ, ANIM, SOUND, BAUEN,
+  MAP, UEMAP2;
 {$ELSE}
 uses WinProcs, WinTypes, STATEIO, BACKGROU, DUMMY, ABRECHNE, BAUMENU, SCHIRM, ENDE, AUKTION,
   SABOTAGE, INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL, LADEN, OPTIONEN, HIGHSCOR, GELDMENU,
-  SEG15, WASNUN, PAUSE, HELP, ANIM, SOUND, BAUEN, MAP, UEMAP2;
+  WORLDOBJ, WASNUN, PAUSE, HELP, ANIM, SOUND, BAUEN, MAP, UEMAP2;
 {$ENDIF}
 
 {$I-}
 { ADDRESS: MAIN 0x0006000d }
 constructor TCalendarState.Initialize;
-type PString6 = ^String;
+type PShortString = ^String;
 var I: Byte; F: Text; S: String;
 begin
   GetMem(MonthNames, $C0);
-  Assign(F, PString6(@MAP.AuktionTxt)^ + 'Monate.txt');
+  Assign(F, PShortString(@MAP.AuktionTxt)^ + 'Monate.txt');
   Reset(F);
   for I := 1 to 12 do
     if not Eof(F) then
@@ -365,7 +365,7 @@ begin
   GetCalendarYear := Calendar^.Year;
 end;
 
-procedure ClearByteBufferView(Buffer: PPByte6);
+procedure ClearByteBufferView(Buffer: PBytePointerSlot);
 begin
   Buffer^^ := 0;
 end;
@@ -569,7 +569,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00060b3d }
-function GetByteBufferEntry(var Buffer: PByte6; Index: Byte): Byte;
+function GetByteBufferEntry(var Buffer: PByteValue; Index: Byte): Byte;
 begin
   if (GetByteBufferCount(@Buffer) >= Index) and (Index > 0) then
     GetByteBufferEntry := Ord(PChar(Buffer)[Index])
@@ -593,13 +593,13 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00060c01 }
-function GetByteBufferCount(Buffer: PPByte6): Byte;
+function GetByteBufferCount(Buffer: PBytePointerSlot): Byte;
 begin
   GetByteBufferCount := Buffer^^;
 end;
 
 { ADDRESS: MAIN 0x00060c18 }
-procedure ClearByteBuffer(Buffer: PPByte6);
+procedure ClearByteBuffer(Buffer: PBytePointerSlot);
 begin
   Buffer^^ := 0;
 end;
@@ -629,9 +629,9 @@ end;
 { ADDRESS: MAIN 0x00060c82 }
 procedure InitializeCoordinateQueue;
 begin
-  InitializeByteBuffer(PPByte6(@Queue.Values)^);
-  InitializeByteBuffer(PPByte6(@Queue.XCoordinates)^);
-  InitializeByteBuffer(PPByte6(@Queue.YCoordinates)^);
+  InitializeByteBuffer(PBytePointerSlot(@Queue.Values)^);
+  InitializeByteBuffer(PBytePointerSlot(@Queue.XCoordinates)^);
+  InitializeByteBuffer(PBytePointerSlot(@Queue.YCoordinates)^);
 end;
 
 { ADDRESS: MAIN 0x00060caf }
@@ -639,7 +639,7 @@ function AppendCoordinateQueueEntry(Queue: PCoordinateQueue; Y, X: Word; Value: 
 var
   Index: Byte;
 begin
-  if IsValidPackedMapPoint(MAP.PLong22(@X)^) then
+  if IsValidPackedMapPoint(MAP.PLongIntValue(@X)^) then
   begin
     Index := AppendByteBufferEntry(Queue^.Values, Chr(Value));
     if (Index <> $FF) and (AppendByteBufferEntry(Queue^.XCoordinates, Chr(X)) = Index)
@@ -655,19 +655,19 @@ end;
 { ADDRESS: MAIN 0x00060d20 }
 function GetCoordinateQueueEntry;
 begin
-  Point.X := GetByteBufferEntry(PPByte6(@Queue.XCoordinates)^, Index);
-  Point.Y := GetByteBufferEntry(PPByte6(@Queue.YCoordinates)^, Index);
-  GetCoordinateQueueEntry := GetByteBufferEntry(PPByte6(@Queue.Values)^, Index);
+  Point.X := GetByteBufferEntry(PBytePointerSlot(@Queue.XCoordinates)^, Index);
+  Point.Y := GetByteBufferEntry(PBytePointerSlot(@Queue.YCoordinates)^, Index);
+  GetCoordinateQueueEntry := GetByteBufferEntry(PBytePointerSlot(@Queue.Values)^, Index);
 end;
 
 { ADDRESS: MAIN 0x00060d71 }
 function RemoveCoordinateQueueEntry;
 var Value: Byte;
 begin
-  Value := RemoveByteBufferEntry(PPByte6(@Queue.Values)^, Index);
+  Value := RemoveByteBufferEntry(PBytePointerSlot(@Queue.Values)^, Index);
   if (Value <> $FF) and
-     (RemoveByteBufferEntry(PPByte6(@Queue.YCoordinates)^, Index) <> $FF) and
-     (RemoveByteBufferEntry(PPByte6(@Queue.XCoordinates)^, Index) <> $FF) then
+     (RemoveByteBufferEntry(PBytePointerSlot(@Queue.YCoordinates)^, Index) <> $FF) and
+     (RemoveByteBufferEntry(PBytePointerSlot(@Queue.XCoordinates)^, Index) <> $FF) then
     RemoveCoordinateQueueEntry := Value
   else
     RemoveCoordinateQueueEntry := $FF;
@@ -696,25 +696,25 @@ end;
 { ADDRESS: MAIN 0x00060e42 }
 procedure ReleaseCoordinateQueue;
 begin
-  ReleaseByteBuffer(PPByte6(@Queue.Values)^);
-  ReleaseByteBuffer(PPByte6(@Queue.XCoordinates)^);
-  ReleaseByteBuffer(PPByte6(@Queue.YCoordinates)^);
+  ReleaseByteBuffer(PBytePointerSlot(@Queue.Values)^);
+  ReleaseByteBuffer(PBytePointerSlot(@Queue.XCoordinates)^);
+  ReleaseByteBuffer(PBytePointerSlot(@Queue.YCoordinates)^);
 end;
 
 { ADDRESS: MAIN 0x00060e6f }
 procedure WriteCoordinateQueue;
 begin
-  WriteByteBuffer(F, PPByte6(@Queue.Values)^);
-  WriteByteBuffer(F, PPByte6(@Queue.XCoordinates)^);
-  WriteByteBuffer(F, PPByte6(@Queue.YCoordinates)^);
+  WriteByteBuffer(F, PBytePointerSlot(@Queue.Values)^);
+  WriteByteBuffer(F, PBytePointerSlot(@Queue.XCoordinates)^);
+  WriteByteBuffer(F, PBytePointerSlot(@Queue.YCoordinates)^);
 end;
 
 { ADDRESS: MAIN 0x00060eab }
 procedure ReadCoordinateQueue;
 begin
-  ReadByteBuffer(F, PPByte6(@Queue.Values)^);
-  ReadByteBuffer(F, PPByte6(@Queue.XCoordinates)^);
-  ReadByteBuffer(F, PPByte6(@Queue.YCoordinates)^);
+  ReadByteBuffer(F, PBytePointerSlot(@Queue.Values)^);
+  ReadByteBuffer(F, PBytePointerSlot(@Queue.XCoordinates)^);
+  ReadByteBuffer(F, PBytePointerSlot(@Queue.YCoordinates)^);
 end;
 
 { ADDRESS: ENGLISH 0x0006204f }
@@ -817,12 +817,12 @@ var Cents: LongInt; Sign: String[1];
 begin
   if Value < 0 then Sign := '-' else Sign := '';
   Value := Abs(Value);
-  if Value < $7FFFFFFF div MAP.PLong22(@MAP.TileAnchorB[$100])^ then
-    FormatScaledInteger := Sign + FormatGroupedNumberString(IntToStr(Value * MAP.PLong22(@MAP.TileAnchorB[$100])^))
+  if Value < $7FFFFFFF div MAP.PLongIntValue(@MAP.TileAnchorB[$100])^ then
+    FormatScaledInteger := Sign + FormatGroupedNumberString(IntToStr(Value * MAP.PLongIntValue(@MAP.TileAnchorB[$100])^))
   else
   begin
-    Cents := (Value mod 100) * MAP.PLong22(@MAP.TileAnchorB[$100])^;
-    Value := (Value div 100) * MAP.PLong22(@MAP.TileAnchorB[$100])^ + Cents div 100;
+    Cents := (Value mod 100) * MAP.PLongIntValue(@MAP.TileAnchorB[$100])^;
+    Value := (Value div 100) * MAP.PLongIntValue(@MAP.TileAnchorB[$100])^ + Cents div 100;
     Cents := Cents mod 100;
     if Value = 0 then
       FormatScaledInteger := Sign + FormatGroupedNumberString(IntToStr(Cents))
@@ -836,23 +836,23 @@ end;
 { ADDRESS: MAIN 0x000613da }
 function FormatScaledHundredths;
 begin
-  FormatScaledHundredths := FormatHundredthsString(IntToStr(Value * MAP.PLong22(@MAP.TileAnchorB[$100])^));
+  FormatScaledHundredths := FormatHundredthsString(IntToStr(Value * MAP.PLongIntValue(@MAP.TileAnchorB[$100])^));
 end;
 
 { ADDRESS: MAIN 0x00061418 }
 procedure CacheBitmapCanvasHandles;
-type PWord6 = ^Word;
+type PWordValue = ^Word;
 begin
-  MAP.PalmAtlasDC := Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$2])^).Canvas.Handle;
-  MAP.HouseAtlasDC := Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$E])^).Canvas.Handle;
-  PWord6(@MAP.Pad5FC4[$0])^ := Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$12])^).Canvas.Handle;
-  PWord6(@MAP.Pad5FC4[$2])^ := Graphics.TBitmap(PPtr6(@MAP.Pad6032[$8])^).Canvas.Handle;
-  PWord6(@MAP.Pad5FC4[$4])^ := Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$16])^).Canvas.Handle;
-  PWord6(@MAP.Pad5FC4[$6])^ := Graphics.TBitmap(PPtr6(@MAP.Pad6032[$C])^).Canvas.Handle;
-  MAP.GroundAtlasDC := Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$A])^).Canvas.Handle;
-  PWord6(@MAP.Pad5FD0[$2])^ := Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$1A])^).Canvas.Handle;
-  PWord6(@MAP.Pad5FD0[$6])^ := Graphics.TBitmap(PPtr6(@MAP.Pad6032[$4])^).Canvas.Handle;
-  PWord6(@MAP.Pad5FD0[$E])^ := Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$6])^).Canvas.Handle;
+  MAP.PalmAtlasDC := Graphics.TBitmap(PPointerSlot(@MAP.Pad5FE4[$2])^).Canvas.Handle;
+  MAP.HouseAtlasDC := Graphics.TBitmap(PPointerSlot(@MAP.Pad5FE4[$E])^).Canvas.Handle;
+  PWordValue(@MAP.Pad5FC4[$0])^ := Graphics.TBitmap(PPointerSlot(@MAP.Pad5FE4[$12])^).Canvas.Handle;
+  PWordValue(@MAP.Pad5FC4[$2])^ := Graphics.TBitmap(PPointerSlot(@MAP.Pad6032[$8])^).Canvas.Handle;
+  PWordValue(@MAP.Pad5FC4[$4])^ := Graphics.TBitmap(PPointerSlot(@MAP.Pad5FE4[$16])^).Canvas.Handle;
+  PWordValue(@MAP.Pad5FC4[$6])^ := Graphics.TBitmap(PPointerSlot(@MAP.Pad6032[$C])^).Canvas.Handle;
+  MAP.GroundAtlasDC := Graphics.TBitmap(PPointerSlot(@MAP.Pad5FE4[$A])^).Canvas.Handle;
+  PWordValue(@MAP.Pad5FD0[$2])^ := Graphics.TBitmap(PPointerSlot(@MAP.Pad5FE4[$1A])^).Canvas.Handle;
+  PWordValue(@MAP.Pad5FD0[$6])^ := Graphics.TBitmap(PPointerSlot(@MAP.Pad6032[$4])^).Canvas.Handle;
+  PWordValue(@MAP.Pad5FD0[$E])^ := Graphics.TBitmap(PPointerSlot(@MAP.Pad5FE4[$6])^).Canvas.Handle;
 end;
 
 { ADDRESS: ENGLISH 0x0006267f }
@@ -987,7 +987,7 @@ begin
     end;
   UEMAP2.RefreshOverviewMode2Area(Word(MaxInt32(0, TileX - Radius)),
     Word(MaxInt32(0, TileY - Radius)), Word(MinInt32(250, TileX + Radius)),
-    Word(MinInt32(250, TileY + Radius)), @PByte6(MAP.OverviewMapFormPtr)^);
+    Word(MinInt32(250, TileY + Radius)), @PByteValue(MAP.OverviewMapFormPtr)^);
 end;
 
 {$F-}
@@ -1112,7 +1112,7 @@ end;
 procedure RestoreInfoImageStrip;
 var DestinationCanvas, SourceCanvas: Word;
 begin
-  SourceCanvas := Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$2A])^).Canvas.Handle;
+  SourceCanvas := Graphics.TBitmap(PPointerSlot(@MAP.Pad5FE4[$2A])^).Canvas.Handle;
   DestinationCanvas := SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage.Canvas.Handle;
   BitBlt(DestinationCanvas, Left, 0, Width, SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage.Height,
     SourceCanvas, Left, 0, SRCCOPY);
@@ -1122,7 +1122,7 @@ end;
 procedure RestoreStatusImageStrip;
 var DestinationCanvas, SourceCanvas: Word;
 begin
-  SourceCanvas := Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$2E])^).Canvas.Handle;
+  SourceCanvas := Graphics.TBitmap(PPointerSlot(@MAP.Pad5FE4[$2E])^).Canvas.Handle;
   DestinationCanvas := SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Statusimage.Canvas.Handle;
   BitBlt(DestinationCanvas, Left, 0, Width, SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Statusimage.Height,
     SourceCanvas, Left, 0, SRCCOPY);
@@ -1156,7 +1156,7 @@ end;
 procedure ShowStatusMessage;
 begin
   DATEN.StatusMessageTicks := $14;
-  DrawStatusText(PMessageSlots6(MAP.StatusMessagesPtr)^[MessageIndex]);
+  DrawStatusText(PStatusMessageTable(MAP.StatusMessagesPtr)^[MessageIndex]);
 
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
@@ -1182,7 +1182,7 @@ begin
     begin
       DATEN.StatusMessageTicks := $14;
       DrawStatusText(PTileStatusMessages(MAP.BuildingShortNamesPtr)^[Kind] + ' ' +
-        PMessageSlots6(MAP.StatusMessagesPtr)^[30]);
+        PStatusMessageTable(MAP.StatusMessagesPtr)^[30]);
 
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
@@ -1213,7 +1213,7 @@ procedure DrawBitmapText(Image: Pointer; FontIndex: Word; Left, Top, Width: Inte
             begin
               if Length(Text) <= 0 then
                 goto Finish;
-              TargetCanvasHandle := TImage(@PByte6(Image)^).Canvas.Handle;
+              TargetCanvasHandle := TImage(@PByteValue(Image)^).Canvas.Handle;
               MAP.FontCanvasHandle := Graphics.TBitmap(MAP.FontBitmap).Canvas.Handle;
               CharacterIndex := 0;
               goto InitializeNextLine;
@@ -1362,7 +1362,7 @@ procedure DrawBitmapText(Image: Pointer; FontIndex: Word; Left, Top, Width: Inte
               end;
             RefreshImage:
               if RefreshAfterDraw <> 0 then
-                TImage(@PByte6(Image)^).Refresh;
+                TImage(@PByteValue(Image)^).Refresh;
             Finish:
             end;
 
@@ -1409,7 +1409,7 @@ end;
 
 { ADDRESS: MAIN 0x00062b19 }
 procedure InitializeFontResources;
-type PString6 = ^String;
+type PShortString = ^String;
 begin
   MAP.FontBitmap := Pointer(Graphics.TBitmap.Create);
   Graphics.TBitmap(MAP.FontBitmap).LoadFromFile(MAP.BitmapDirectory + 'font.BMP');
@@ -1501,13 +1501,13 @@ end;
 { ADDRESS: MAIN 0x00062d80 }
 procedure AllocateGameDataTables;
 begin
-  GetMem(PPtr6(@MAP.Pad54F6)^, $3F18);
+  GetMem(PPointerSlot(@MAP.Pad54F6)^, $3F18);
   GetMem(MAP.Sel10Board, $7F0);
-  GetMem(PPtr6(@MAP.Pad54DC[6])^, $69C);
+  GetMem(PPointerSlot(@MAP.Pad54DC[6])^, $69C);
   GetMem(MAP.GroundNumberTablePtr, $17C);
-  GetMem(PPtr6(@MAP.Pad54DC[2])^, $63C);
-  GetMem(PPtr6(@MAP.Pad54EA)^, $21C);
-  GetMem(PPtr6(@MAP.Pad54EA[4])^, $1E0);
+  GetMem(PPointerSlot(@MAP.Pad54DC[2])^, $63C);
+  GetMem(PPointerSlot(@MAP.Pad54EA)^, $21C);
+  GetMem(PPointerSlot(@MAP.Pad54EA[4])^, $1E0);
   GetMem(MAP.BuildingPricesPtr, $7F0);
   GetMem(MAP.BuildingAttributesPtr, $9EC);
   GetMem(MAP.StatusMessagesPtr, $1F00);
@@ -1549,13 +1549,13 @@ end;
 { ADDRESS: MAIN 0x00062e94 }
 procedure ReleaseGameDataTables;
 begin
-  FreeMem(PPtr6(@MAP.Pad54F6)^, $3F18);
-  FreeMem(PPtr6(@MAP.Sel10Board)^, $7F0);
-  FreeMem(PPtr6(@MAP.Pad54DC[6])^, $69C);
-  FreeMem(PPtr6(@MAP.GroundNumberTablePtr)^, $17C);
-  FreeMem(PPtr6(@MAP.Pad54DC[2])^, $63C);
-  FreeMem(PPtr6(@MAP.Pad54EA)^, $21C);
-  FreeMem(PPtr6(@MAP.Pad54EA[4])^, $1E0);
+  FreeMem(PPointerSlot(@MAP.Pad54F6)^, $3F18);
+  FreeMem(PPointerSlot(@MAP.Sel10Board)^, $7F0);
+  FreeMem(PPointerSlot(@MAP.Pad54DC[6])^, $69C);
+  FreeMem(PPointerSlot(@MAP.GroundNumberTablePtr)^, $17C);
+  FreeMem(PPointerSlot(@MAP.Pad54DC[2])^, $63C);
+  FreeMem(PPointerSlot(@MAP.Pad54EA)^, $21C);
+  FreeMem(PPointerSlot(@MAP.Pad54EA[4])^, $1E0);
   FreeMem(MAP.BuildingShortNamesPtr, $7F00);
   FreeMem(MAP.BuildingLongNamesPtr, $7F00);
   FreeMem(MAP.BuildingCategoryNamesPtr, $800);
@@ -1568,73 +1568,73 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x0006307a }
 procedure LoadGameBitmaps;
-type PString6 = ^String;
+type PShortString = ^String;
 begin
-  PPtr6(@MAP.Pad5FE4[$1E])^ := Pointer(Graphics.TBitmap.Create);
-  PPtr6(@MAP.Pad6032[$C])^ := Pointer(Graphics.TBitmap.Create);
-  PPtr6(@MAP.Pad5FE4[$2A])^ := Pointer(Graphics.TBitmap.Create);
-  PPtr6(@MAP.Pad5FE4[$2E])^ := Pointer(Graphics.TBitmap.Create);
-  PPtr6(@MAP.Pad5FE4[$26])^ := Pointer(Graphics.TBitmap.Create);
-  PPtr6(@MAP.Pad5FE4[$22])^ := Pointer(Graphics.TBitmap.Create);
-  PPtr6(@MAP.Pad5FE4[$36])^ := Pointer(Graphics.TBitmap.Create);
-  PPtr6(@MAP.Pad5FE4[$3A])^ := Pointer(Graphics.TBitmap.Create);
-  PPtr6(@MAP.Pad5FE4[$32])^ := Pointer(Graphics.TBitmap.Create);
-  PPtr6(@MAP.Pad5FE4[$3E])^ := Pointer(Graphics.TBitmap.Create);
-  PPtr6(@MAP.Pad5FE4[$42])^ := Pointer(Graphics.TBitmap.Create);
+  PPointerSlot(@MAP.Pad5FE4[$1E])^ := Pointer(Graphics.TBitmap.Create);
+  PPointerSlot(@MAP.Pad6032[$C])^ := Pointer(Graphics.TBitmap.Create);
+  PPointerSlot(@MAP.Pad5FE4[$2A])^ := Pointer(Graphics.TBitmap.Create);
+  PPointerSlot(@MAP.Pad5FE4[$2E])^ := Pointer(Graphics.TBitmap.Create);
+  PPointerSlot(@MAP.Pad5FE4[$26])^ := Pointer(Graphics.TBitmap.Create);
+  PPointerSlot(@MAP.Pad5FE4[$22])^ := Pointer(Graphics.TBitmap.Create);
+  MAP.ScrollBitmapSlots.VerticalTrackBitmap := Pointer(Graphics.TBitmap.Create);
+  MAP.ScrollBitmapSlots.HorizontalTrackBitmap := Pointer(Graphics.TBitmap.Create);
+  MAP.ScrollBitmapSlots.ThumbBitmap := Pointer(Graphics.TBitmap.Create);
+  MAP.ScrollBitmapSlots.UpPressedBitmap := Pointer(Graphics.TBitmap.Create);
+  MAP.ScrollBitmapSlots.DownPressedBitmap := Pointer(Graphics.TBitmap.Create);
   MAP.LeftScrollPressedBitmap := Pointer(Graphics.TBitmap.Create);
   MAP.RightScrollPressedBitmap := Pointer(Graphics.TBitmap.Create);
-  PPtr6(@MAP.Pad6032[$4])^ := Pointer(Graphics.TBitmap.Create);
-  PPtr6(@MAP.Pad6032[$8])^ := Pointer(Graphics.TBitmap.Create);
-  PPtr6(@MAP.Pad5FE4[$2])^ := Pointer(Graphics.TBitmap.Create);
-  PPtr6(@MAP.Pad5FE4[$6])^ := Pointer(Graphics.TBitmap.Create);
-  PPtr6(@MAP.Pad5FE4[$A])^ := Pointer(Graphics.TBitmap.Create);
-  PPtr6(@MAP.Pad5FE4[$E])^ := Pointer(Graphics.TBitmap.Create);
-  PPtr6(@MAP.Pad5FE4[$12])^ := Pointer(Graphics.TBitmap.Create);
-  PPtr6(@MAP.Pad5FE4[$16])^ := Pointer(Graphics.TBitmap.Create);
-  PPtr6(@MAP.Pad5FE4[$1A])^ := Pointer(Graphics.TBitmap.Create);
-  WASNUN.UpdateProgressPercent(9, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$1E])^).LoadFromFile(MAP.BitmapDirectory + 'second.bmp');
-  WASNUN.UpdateProgressPercent(11, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  Graphics.TBitmap(PPtr6(@MAP.Pad6032[$C])^).LoadFromFile(MAP.BitmapDirectory + 'auto.bmp');
-  WASNUN.UpdateProgressPercent(13, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$2A])^).LoadFromFile(MAP.BitmapDirectory + 'statusle.bmp');
-  WASNUN.UpdateProgressPercent(15, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$2E])^).LoadFromFile(MAP.BitmapDirectory + 'infolei.bmp');
-  WASNUN.UpdateProgressPercent(16, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$26])^).LoadFromFile(MAP.BitmapDirectory + 'buttoff.bmp');
-  WASNUN.UpdateProgressPercent(18, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$22])^).LoadFromFile(MAP.BitmapDirectory + 'button.bmp');
-  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$36])^).LoadFromFile(MAP.BitmapDirectory + 'scronosu.BMP');
-  WASNUN.UpdateProgressPercent(20, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$3A])^).LoadFromFile(MAP.BitmapDirectory + 'scroweos.BMP');
-  WASNUN.UpdateProgressPercent(22, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$32])^).LoadFromFile(MAP.BitmapDirectory + 'scroll1.BMP');
-  WASNUN.UpdateProgressPercent(24, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$3E])^).LoadFromFile(MAP.BitmapDirectory + 'scrbutno.BMP');
-  WASNUN.UpdateProgressPercent(25, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$42])^).LoadFromFile(MAP.BitmapDirectory + 'scrbutsu.BMP');
-  WASNUN.UpdateProgressPercent(26, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  PPointerSlot(@MAP.Pad6032[$4])^ := Pointer(Graphics.TBitmap.Create);
+  PPointerSlot(@MAP.Pad6032[$8])^ := Pointer(Graphics.TBitmap.Create);
+  PPointerSlot(@MAP.Pad5FE4[$2])^ := Pointer(Graphics.TBitmap.Create);
+  PPointerSlot(@MAP.Pad5FE4[$6])^ := Pointer(Graphics.TBitmap.Create);
+  PPointerSlot(@MAP.Pad5FE4[$A])^ := Pointer(Graphics.TBitmap.Create);
+  PPointerSlot(@MAP.Pad5FE4[$E])^ := Pointer(Graphics.TBitmap.Create);
+  PPointerSlot(@MAP.Pad5FE4[$12])^ := Pointer(Graphics.TBitmap.Create);
+  PPointerSlot(@MAP.Pad5FE4[$16])^ := Pointer(Graphics.TBitmap.Create);
+  PPointerSlot(@MAP.Pad5FE4[$1A])^ := Pointer(Graphics.TBitmap.Create);
+  WASNUN.UpdateProgressPercent(9, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  Graphics.TBitmap(PPointerSlot(@MAP.Pad5FE4[$1E])^).LoadFromFile(MAP.BitmapDirectory + 'second.bmp');
+  WASNUN.UpdateProgressPercent(11, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  Graphics.TBitmap(PPointerSlot(@MAP.Pad6032[$C])^).LoadFromFile(MAP.BitmapDirectory + 'auto.bmp');
+  WASNUN.UpdateProgressPercent(13, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  Graphics.TBitmap(PPointerSlot(@MAP.Pad5FE4[$2A])^).LoadFromFile(MAP.BitmapDirectory + 'statusle.bmp');
+  WASNUN.UpdateProgressPercent(15, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  Graphics.TBitmap(PPointerSlot(@MAP.Pad5FE4[$2E])^).LoadFromFile(MAP.BitmapDirectory + 'infolei.bmp');
+  WASNUN.UpdateProgressPercent(16, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  Graphics.TBitmap(PPointerSlot(@MAP.Pad5FE4[$26])^).LoadFromFile(MAP.BitmapDirectory + 'buttoff.bmp');
+  WASNUN.UpdateProgressPercent(18, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  Graphics.TBitmap(PPointerSlot(@MAP.Pad5FE4[$22])^).LoadFromFile(MAP.BitmapDirectory + 'button.bmp');
+  Graphics.TBitmap(MAP.ScrollBitmapSlots.VerticalTrackBitmap).LoadFromFile(MAP.BitmapDirectory + 'scronosu.BMP');
+  WASNUN.UpdateProgressPercent(20, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  Graphics.TBitmap(MAP.ScrollBitmapSlots.HorizontalTrackBitmap).LoadFromFile(MAP.BitmapDirectory + 'scroweos.BMP');
+  WASNUN.UpdateProgressPercent(22, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  Graphics.TBitmap(MAP.ScrollBitmapSlots.ThumbBitmap).LoadFromFile(MAP.BitmapDirectory + 'scroll1.BMP');
+  WASNUN.UpdateProgressPercent(24, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  Graphics.TBitmap(MAP.ScrollBitmapSlots.UpPressedBitmap).LoadFromFile(MAP.BitmapDirectory + 'scrbutno.BMP');
+  WASNUN.UpdateProgressPercent(25, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  Graphics.TBitmap(MAP.ScrollBitmapSlots.DownPressedBitmap).LoadFromFile(MAP.BitmapDirectory + 'scrbutsu.BMP');
+  WASNUN.UpdateProgressPercent(26, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   Graphics.TBitmap(MAP.LeftScrollPressedBitmap).LoadFromFile(MAP.BitmapDirectory + 'scrbutwe.BMP');
-  WASNUN.UpdateProgressPercent(27, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  WASNUN.UpdateProgressPercent(27, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   Graphics.TBitmap(MAP.RightScrollPressedBitmap).LoadFromFile(MAP.BitmapDirectory + 'scrbutos.BMP');
-  WASNUN.UpdateProgressPercent(28, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  Graphics.TBitmap(PPtr6(@MAP.Pad6032[$4])^).LoadFromFile(MAP.BitmapDirectory + 'groundan.BMP');
-  WASNUN.UpdateProgressPercent(30, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  Graphics.TBitmap(PPtr6(@MAP.Pad6032[$8])^).LoadFromFile(MAP.BitmapDirectory + 'granim2.BMP');
-  WASNUN.UpdateProgressPercent(33, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$2])^).LoadFromFile(MAP.BitmapDirectory + 'gfxPalm2.BMP');
-  WASNUN.UpdateProgressPercent(35, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$6])^).LoadFromFile(MAP.BitmapDirectory + 'gfxflug.BMP');
-  WASNUN.UpdateProgressPercent(37, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$A])^).LoadFromFile(MAP.BitmapDirectory + 'gfxgroun.BMP');
-  WASNUN.UpdateProgressPercent(40, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$E])^).LoadFromFile(MAP.BitmapDirectory + 'gfxhaus1.BMP');
-  WASNUN.UpdateProgressPercent(42, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$12])^).LoadFromFile(MAP.BitmapDirectory + 'gfxhaus6.BMP');
-  WASNUN.UpdateProgressPercent(45, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$16])^).LoadFromFile(MAP.BitmapDirectory + 'gfxhaus5.BMP');
-  WASNUN.UpdateProgressPercent(47, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$1A])^).LoadFromFile(MAP.BitmapDirectory + 'gfxhaus9.BMP');
+  WASNUN.UpdateProgressPercent(28, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  Graphics.TBitmap(PPointerSlot(@MAP.Pad6032[$4])^).LoadFromFile(MAP.BitmapDirectory + 'groundan.BMP');
+  WASNUN.UpdateProgressPercent(30, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  Graphics.TBitmap(PPointerSlot(@MAP.Pad6032[$8])^).LoadFromFile(MAP.BitmapDirectory + 'granim2.BMP');
+  WASNUN.UpdateProgressPercent(33, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  Graphics.TBitmap(PPointerSlot(@MAP.Pad5FE4[$2])^).LoadFromFile(MAP.BitmapDirectory + 'gfxPalm2.BMP');
+  WASNUN.UpdateProgressPercent(35, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  Graphics.TBitmap(PPointerSlot(@MAP.Pad5FE4[$6])^).LoadFromFile(MAP.BitmapDirectory + 'gfxflug.BMP');
+  WASNUN.UpdateProgressPercent(37, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  Graphics.TBitmap(PPointerSlot(@MAP.Pad5FE4[$A])^).LoadFromFile(MAP.BitmapDirectory + 'gfxgroun.BMP');
+  WASNUN.UpdateProgressPercent(40, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  Graphics.TBitmap(PPointerSlot(@MAP.Pad5FE4[$E])^).LoadFromFile(MAP.BitmapDirectory + 'gfxhaus1.BMP');
+  WASNUN.UpdateProgressPercent(42, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  Graphics.TBitmap(PPointerSlot(@MAP.Pad5FE4[$12])^).LoadFromFile(MAP.BitmapDirectory + 'gfxhaus6.BMP');
+  WASNUN.UpdateProgressPercent(45, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  Graphics.TBitmap(PPointerSlot(@MAP.Pad5FE4[$16])^).LoadFromFile(MAP.BitmapDirectory + 'gfxhaus5.BMP');
+  WASNUN.UpdateProgressPercent(47, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  Graphics.TBitmap(PPointerSlot(@MAP.Pad5FE4[$1A])^).LoadFromFile(MAP.BitmapDirectory + 'gfxhaus9.BMP');
 end;
 {$F+}
 
@@ -1648,47 +1648,47 @@ begin
 DATEN.ResetModeButtonStates
 ;
   MAP.GameCalendar := New(PNativeCalendarState, Initialize);
-  WASNUN.UpdateProgressPercent(55, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  WASNUN.UpdateProgressPercent(55, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   ABRECHNE.InitializeAccountingTables;
-  WASNUN.UpdateProgressPercent(57, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  WASNUN.UpdateProgressPercent(57, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   ANIM.InitializeAnimationSubsystem;
-  WASNUN.UpdateProgressPercent(60, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  WASNUN.UpdateProgressPercent(60, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   BAUEN.InitializeBuildState;
-  WASNUN.UpdateProgressPercent(62, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  WASNUN.UpdateProgressPercent(62, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   SABOTAGE.LoadSabotageData;
-  WASNUN.UpdateProgressPercent(65, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  WASNUN.UpdateProgressPercent(65, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   DATMENU.ResetFileMenuState;
-  WASNUN.UpdateProgressPercent(67, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  SEG15.InitializeFinanceAndRegionState;
-  WASNUN.UpdateProgressPercent(70, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  WASNUN.UpdateProgressPercent(67, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  WORLDOBJ.InitializeFinanceAndRegionState;
+  WASNUN.UpdateProgressPercent(70, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   MONITOR.LoadNewsMonitorResources;
-  WASNUN.UpdateProgressPercent(72, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  WASNUN.UpdateProgressPercent(72, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   AUKTION.LoadAuctionTextResources;
-  WASNUN.UpdateProgressPercent(75, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  WASNUN.UpdateProgressPercent(75, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   BAUMENU.InitializeBuildMenu(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
-  WASNUN.UpdateProgressPercent(77, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  UEMAP2.InitializeOverviewWindow(UEMAP2.POverviewWindowView(@PByte6(MAP.OverviewMapFormPtr)^)^);
-  WASNUN.UpdateProgressPercent(80, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  INFOBOXU.InitializeInfoBox(PByte6(MAP.InfoBoxFormPtr)^);
-  WASNUN.UpdateProgressPercent(82, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  GELDMENU.InitializeFinanceWindow(PByte6(PPtr6(@MAP.FinanceMenuFormPtr)^)^);
-  WASNUN.UpdateProgressPercent(85, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  WASNUN.UpdateProgressPercent(77, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  UEMAP2.InitializeOverviewWindow(UEMAP2.POverviewWindowView(@PByteValue(MAP.OverviewMapFormPtr)^)^);
+  WASNUN.UpdateProgressPercent(80, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  INFOBOXU.InitializeInfoBox(PByteValue(MAP.InfoBoxFormPtr)^);
+  WASNUN.UpdateProgressPercent(82, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  GELDMENU.InitializeFinanceWindow(PByteValue(PPointerSlot(@MAP.FinanceMenuFormPtr)^)^);
+  WASNUN.UpdateProgressPercent(85, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
 
 DATEN.AllocateAndLoadTimedEvents
 ;
-  WASNUN.UpdateProgressPercent(90, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  WASNUN.UpdateProgressPercent(90, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   DARSTELL.AllocateAndLoadRenderTables;
-  WASNUN.UpdateProgressPercent(92, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  WASNUN.UpdateProgressPercent(92, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   SOUND.AllocateSabotageAndBuildingEventBuffers;
-  WASNUN.UpdateProgressPercent(94, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  WASNUN.UpdateProgressPercent(94, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
 
 BAUMENU.ResetMidiPlaylist
 ;
-  WASNUN.UpdateProgressPercent(96, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  HELP.InitializeContextHintWindow(@DATMENU.TBitmapForm8(PPtr6(@MAP.TileAnchorB[$FC])^^));
-  WASNUN.UpdateProgressPercent(98, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  HIGHSCOR.InitializeHighScoreResources(@Byte(PPtr6(@MAP.HighscoreFormPtr)^^));
-  WASNUN.UpdateProgressPercent(99, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  WASNUN.UpdateProgressPercent(96, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  HELP.InitializeContextHintWindow(@DATMENU.TBitmapForm8(MAP.ContextHintFormSlot.FormPointer^));
+  WASNUN.UpdateProgressPercent(98, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  HIGHSCOR.InitializeHighScoreResources(@Byte(PPointerSlot(@MAP.HighscoreFormPtr)^^));
+  WASNUN.UpdateProgressPercent(99, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   KOMPASS.TKompassform(MAP.CompassFormPtr).InitializeCompass;
   Screen.Cursor := crDefault;
 end;
@@ -1746,13 +1746,13 @@ end;
 { ADDRESS: MAIN 0x00063932 }
 procedure LoadGameResources;
 begin
-  WASNUN.UpdateProgressPercent(1, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  WASNUN.UpdateProgressPercent(1, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   LoadGameDataTables;
-  WASNUN.UpdateProgressPercent(7, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  WASNUN.UpdateProgressPercent(7, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   LoadGameBitmaps;
-  WASNUN.UpdateProgressPercent($32, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  WASNUN.UpdateProgressPercent($32, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   InitializeGameSubsystems;
-  WASNUN.UpdateProgressPercent($64, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  WASNUN.UpdateProgressPercent($64, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
 end;
 
 { ADDRESS: MAIN 0x00063974 }
@@ -1760,16 +1760,16 @@ procedure ReleaseGameSession;
 begin
   DATEN.ActorFrameEnabled := 0;
   SCHIRM.PauseMainAnimationTimer;
-  TForm(PPtr6(@MAP.Pad6600[0])^).Hide;
+  TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Hide;
   SABOTAGE.FreeSabotageData;
   BAUMENU.ReleaseBuildMenuTables(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
-  SEG15.ReleaseRegionAndActorState;
+  WORLDOBJ.ReleaseRegionAndActorState;
   ANIM.ReleaseAnimationSubsystem;
   BAUEN.ReleaseBuildState;
   MONITOR.FreeNewsMonitorResources;
   AUKTION.FreeAuctionTextResources;
   UEMAP2.ReleaseOverviewWindowAssets(UEMAP2.TOverviewWindowView(MAP.OverviewMapFormPtr^));
-  INFOBOXU.FreeInfoBoxResources(TForm(@PByte6(MAP.InfoBoxFormPtr)^));
+  INFOBOXU.FreeInfoBoxResources(TForm(@PByteValue(MAP.InfoBoxFormPtr)^));
 
 BAUMENU.CloseMidiPlayer
 ;
@@ -1780,30 +1780,30 @@ DATEN.FreeTimedEventsTable
 ;
   SOUND.FreeSabotageBuffer;
   DARSTELL.FreeRenderTables;
-  HELP.ReleaseContextHintBitmap(@DATMENU.TScoreBitmapView(PPtr6(@MAP.TileAnchorB[$FC])^^));
-  HIGHSCOR.ReleaseHighScoreResources(@PByte6(MAP.HighscoreFormPtr)^);
+  HELP.ReleaseContextHintBitmap(@DATMENU.TScoreBitmapView(MAP.ContextHintFormSlot.FormPointer^));
+  HIGHSCOR.ReleaseHighScoreResources(@PByteValue(MAP.HighscoreFormPtr)^);
   KOMPASS.ReleaseCompassWindowResources(MAP.CompassFormPtr^);
   FreeMem(MAP.GameCalendar, SizeOf(TCalendarState));
-  TObject(PPtr6(@MAP.Pad5FE4[$2])^).Free;
-  TObject(PPtr6(@MAP.Pad5FE4[$6])^).Free;
-  TObject(PPtr6(@MAP.Pad5FE4[$A])^).Free;
-  TObject(PPtr6(@MAP.Pad5FE4[$E])^).Free;
-  TObject(PPtr6(@MAP.Pad5FE4[$12])^).Free;
-  TObject(PPtr6(@MAP.Pad5FE4[$16])^).Free;
-  TObject(PPtr6(@MAP.Pad5FE4[$1A])^).Free;
-  TObject(PPtr6(@MAP.Pad5FE4[$3E])^).Free;
-  TObject(PPtr6(@MAP.Pad5FE4[$42])^).Free;
+  TObject(PPointerSlot(@MAP.Pad5FE4[$2])^).Free;
+  TObject(PPointerSlot(@MAP.Pad5FE4[$6])^).Free;
+  TObject(PPointerSlot(@MAP.Pad5FE4[$A])^).Free;
+  TObject(PPointerSlot(@MAP.Pad5FE4[$E])^).Free;
+  TObject(PPointerSlot(@MAP.Pad5FE4[$12])^).Free;
+  TObject(PPointerSlot(@MAP.Pad5FE4[$16])^).Free;
+  TObject(PPointerSlot(@MAP.Pad5FE4[$1A])^).Free;
+  TObject(MAP.ScrollBitmapSlots.UpPressedBitmap).Free;
+  TObject(MAP.ScrollBitmapSlots.DownPressedBitmap).Free;
   TObject(MAP.LeftScrollPressedBitmap).Free;
   TObject(MAP.RightScrollPressedBitmap).Free;
-  TObject(PPtr6(@MAP.Pad5FE4[$1E])^).Free;
-  TObject(PPtr6(@MAP.Pad5FE4[$2A])^).Free;
-  TObject(PPtr6(@MAP.Pad5FE4[$26])^).Free;
-  TObject(PPtr6(@MAP.Pad5FE4[$22])^).Free;
-  TObject(PPtr6(@MAP.Pad5FE4[$36])^).Free;
-  TObject(PPtr6(@MAP.Pad5FE4[$3A])^).Free;
-  TObject(PPtr6(@MAP.Pad5FE4[$32])^).Free;
-  TObject(PPtr6(@MAP.Pad6032[$C])^).Free;
-  TObject(PPtr6(@MAP.Pad6032[$4])^).Free;
+  TObject(PPointerSlot(@MAP.Pad5FE4[$1E])^).Free;
+  TObject(PPointerSlot(@MAP.Pad5FE4[$2A])^).Free;
+  TObject(PPointerSlot(@MAP.Pad5FE4[$26])^).Free;
+  TObject(PPointerSlot(@MAP.Pad5FE4[$22])^).Free;
+  TObject(MAP.ScrollBitmapSlots.VerticalTrackBitmap).Free;
+  TObject(MAP.ScrollBitmapSlots.HorizontalTrackBitmap).Free;
+  TObject(MAP.ScrollBitmapSlots.ThumbBitmap).Free;
+  TObject(PPointerSlot(@MAP.Pad6032[$C])^).Free;
+  TObject(PPointerSlot(@MAP.Pad6032[$4])^).Free;
   ReleaseGameResources;
 end;
 {$ENDIF}

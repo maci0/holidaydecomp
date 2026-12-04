@@ -97,13 +97,13 @@ class EnglishStartControlsTest(unittest.TestCase):
             targets = self.provider_calls(name)
             self.assertEqual(len(targets), len(identities), name)
             for identity, target in zip(identities, targets, strict=True):
-                unit = {26: "SEG24", 29: "EXTCTRLS", 30: "GRAPHICS", 31: "CONTROLS",
+                unit = {26: "UIBASE", 29: "EXTCTRLS", 30: "GRAPHICS", 31: "CONTROLS",
                         32: "FORMS", 34: "SYSUTILS", 35: "SYSTEM"}[identity[0]]
                 self.assertEqual([owner_name for owner, first, length, owner_name in self.scopes
                                   if owner == target[0] and first <= target[1] < first + length], [unit])
                 self.assertEqual(providers.setdefault(identity, target), target)
         providers.update(self.parent_providers("ProbeControlParents",
-                         ((26, 0xBA), (26, 0xE4), (26, 0x11D)), "SEG24"))
+                         ((26, 0xBA), (26, 0xE4), (26, 0x11D)), "UIBASE"))
         providers.update(self.parent_providers("ProbeCallbackParents",
                          ((3, 0x2511), (3, 0x25C4)), "DATEN"))
         return providers
@@ -130,8 +130,8 @@ class EnglishStartControlsTest(unittest.TestCase):
             return self.unique(explicit[native])
         row = self.metadata.get(("ENGLISH", (native[0] - 1) * 65536 + native[1]))
         self.assertIsNotNone(row, f"unidentified native provider {native}")
-        self.assertEqual(Path(row["file"]).stem, "SEG24")
-        return self.unique("SEG24." + row["symbol"])
+        self.assertEqual(Path(row["file"]).stem, "UIBASE")
+        return self.unique("UIBASE." + row["symbol"])
 
     def assert_body(self, name, start, size, count, cleanup, providers, slots, pointers,
                     *, actual_target=None, vmts=None, allocated_tail=False):

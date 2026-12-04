@@ -27,13 +27,13 @@ type
   TNativeLoaderLoadButton = object(TLoaderLoadButton) end;
 
 var
-  SelectorVmt7: SEG24.TControlVMT7 absolute SelectorVmt7Anchor;
+  SelectorVmt7: UIBASE.TControlVMT7 absolute SelectorVmt7Anchor;
   BytesSelectorVmt7: array[0..35] of Byte absolute SelectorVmt7Anchor;
-  UpVmt7: SEG24.TControlVMT7 absolute UpVmt7Anchor;
+  UpVmt7: UIBASE.TControlVMT7 absolute UpVmt7Anchor;
   BytesUpVmt7: array[0..35] of Byte absolute UpVmt7Anchor;
-  DownVmt7: SEG24.TControlVMT7 absolute DownVmt7Anchor;
+  DownVmt7: UIBASE.TControlVMT7 absolute DownVmt7Anchor;
   BytesDownVmt7: array[0..35] of Byte absolute DownVmt7Anchor;
-  CancelVmt7: SEG24.TControlVMT7 absolute CancelVmt7Anchor;
+  CancelVmt7: UIBASE.TControlVMT7 absolute CancelVmt7Anchor;
   BytesCancelVmt7: array[0..35] of Byte absolute CancelVmt7Anchor;
-  LoadVmt7: SEG24.TControlVMT7 absolute LoadVmt7Anchor;
+  LoadVmt7: UIBASE.TControlVMT7 absolute LoadVmt7Anchor;
   BytesLoadVmt7: array[0..35] of Byte absolute LoadVmt7Anchor;

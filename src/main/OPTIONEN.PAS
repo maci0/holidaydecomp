@@ -9,7 +9,7 @@ unit Optionen;
 {$F+}
 interface
 
-uses MPlayer, ExtCtrls, Graphics, Controls, Forms, Classes, DATEN, SEG24;
+uses MPlayer, ExtCtrls, Graphics, Controls, Forms, Classes, DATEN, UIBASE;
 
 type
   TOptionsDragState = packed record
@@ -133,7 +133,8 @@ type
     the native near VMT pointer at +9. This declaration supplies partial call
     signatures; its local stubs are not native providers. }
   TControlDispatchView = object
-    F0, F1, F2, F3, F4, F5, F6, F7, F8: Byte;
+    TopLowByte, TopHighByte, LeftLowByte, LeftHighByte: Byte;
+    WidthLowByte, WidthHighByte, HeightLowByte, HeightHighByte, Enabled: Byte;
     procedure Activate; virtual;
     procedure Enable(Image: Pointer); virtual;
     { Enable and Draw take one Pointer; Disable takes two.
@@ -203,14 +204,14 @@ type
     AnimationsEnabledToggle: TOptionsAnimationsEnabledToggle;
     GameSpeedSlider: TOptionsGameSpeedSlider;
     DifficultyLinkedToggle: TOptionsDifficultyLinkedToggle;
-    HeaderLabel: SEG24.TTextLabel;
-    MusicVolumeLabel: SEG24.TTextLabel;
-    WaveVolumeLabel: SEG24.TTextLabel;
-    NewsVolumeLabel: SEG24.TTextLabel;
-    GameSpeedLabel: SEG24.TTextLabel;
-    NewsCategoryLabel: SEG24.TTextLabel;
-    OverlayLabel: SEG24.TTextLabel;
-    AutomaticActionsLabel: SEG24.TTextLabel;
+    HeaderLabel: UIBASE.TTextLabel;
+    MusicVolumeLabel: UIBASE.TTextLabel;
+    WaveVolumeLabel: UIBASE.TTextLabel;
+    NewsVolumeLabel: UIBASE.TTextLabel;
+    GameSpeedLabel: UIBASE.TTextLabel;
+    NewsCategoryLabel: UIBASE.TTextLabel;
+    OverlayLabel: UIBASE.TTextLabel;
+    AutomaticActionsLabel: UIBASE.TTextLabel;
     OwnershipOverlayToggle: TOptionsOwnershipOverlayToggle;
     DamageOverlayToggle: TOptionsDamageOverlayToggle;
     NoOverlayToggle: TOptionsNoOverlayToggle;
@@ -418,8 +419,6 @@ type
   TTrackFilename = string[12];
   TTrackFilenames = array[0..6] of TTrackFilename;
   TTrackFilenameDataView = packed record Pad3000: array[0..$1D5] of Byte; Names: TTrackFilenames; end;
-  TMusicPath = string[144];
-  PMusicPath = ^TMusicPath;
 var
   Tracks: TMusicTrackFlagsView absolute MAP.EndingMusicStateView;
   Options: TOptionsFormSlotView absolute MAP.Pad6ED4;
@@ -431,13 +430,13 @@ begin
   begin
     with Options.Value^ do
     begin
-      if TrackNumber <> 1 then SEG24.PBitmapToggle(@TrackToggles[0])^.ClearSelection(Pointer(OptionsImagePtr));
-      if TrackNumber <> 2 then SEG24.PBitmapToggle(@TrackToggles[1])^.ClearSelection(Pointer(OptionsImagePtr));
-      if TrackNumber <> 3 then SEG24.PBitmapToggle(@TrackToggles[2])^.ClearSelection(Pointer(OptionsImagePtr));
-      if TrackNumber <> 4 then SEG24.PBitmapToggle(@TrackToggles[3])^.ClearSelection(Pointer(OptionsImagePtr));
-      if TrackNumber <> 5 then SEG24.PBitmapToggle(@TrackToggles[4])^.ClearSelection(Pointer(OptionsImagePtr));
-      if TrackNumber <> 6 then SEG24.PBitmapToggle(@TrackToggles[5])^.ClearSelection(Pointer(OptionsImagePtr));
-      if TrackNumber <> 7 then SEG24.PBitmapToggle(@TrackToggles[6])^.ClearSelection(Pointer(OptionsImagePtr));
+      if TrackNumber <> 1 then UIBASE.PBitmapToggle(@TrackToggles[0])^.ClearSelection(Pointer(OptionsImagePtr));
+      if TrackNumber <> 2 then UIBASE.PBitmapToggle(@TrackToggles[1])^.ClearSelection(Pointer(OptionsImagePtr));
+      if TrackNumber <> 3 then UIBASE.PBitmapToggle(@TrackToggles[2])^.ClearSelection(Pointer(OptionsImagePtr));
+      if TrackNumber <> 4 then UIBASE.PBitmapToggle(@TrackToggles[3])^.ClearSelection(Pointer(OptionsImagePtr));
+      if TrackNumber <> 5 then UIBASE.PBitmapToggle(@TrackToggles[4])^.ClearSelection(Pointer(OptionsImagePtr));
+      if TrackNumber <> 6 then UIBASE.PBitmapToggle(@TrackToggles[5])^.ClearSelection(Pointer(OptionsImagePtr));
+      if TrackNumber <> 7 then UIBASE.PBitmapToggle(@TrackToggles[6])^.ClearSelection(Pointer(OptionsImagePtr));
     end;
     if DATEN.MusicOptionBytes[1] <> 0 then
     begin
@@ -446,7 +445,7 @@ begin
       Music^.Player.Close;
     end;
     Tracks.SelectedTrackIndex := TrackNumber - 1;
-    Music^.Player.FileName := PMusicPath(@MAP.Pad4E8C[$7A])^ + TrackData.Names[TrackNumber - 1];
+    Music^.Player.FileName := MAP.MusicDirectoryView.Directory + TrackData.Names[TrackNumber - 1];
     if DATEN.MusicOptionBytes[1] <> 0 then
     begin
       Music^.Player.Open;
@@ -598,9 +597,9 @@ end;
 { ADDRESS: MAIN 0x000c0619 }
 procedure TOptionsGameSpeedSlider.Activate;
 type
-  PLong12 = ^LongInt;
+  PLongIntValue = ^LongInt;
 begin
-  PLong12(@GameSpeedPeriodLowBytes)^ := 100 - Value;
+  PLongIntValue(@GameSpeedPeriodLowBytes)^ := 100 - Value;
 end;
 
 { ADDRESS: MAIN 0x000c0637 }
@@ -637,8 +636,8 @@ begin
   DATEN.MapOverlayFlags[1] := 0;
   with Cell.Value^ do
   begin
-    SEG24.PBitmapToggle(@MapOverlayToggles[1])^.ClearSelection(Pointer(OptionsImagePtr));
-    SEG24.PBitmapToggle(@MapOverlayToggles[2])^.ClearSelection(Pointer(OptionsImagePtr));
+    UIBASE.PBitmapToggle(@MapOverlayToggles[1])^.ClearSelection(Pointer(OptionsImagePtr));
+    UIBASE.PBitmapToggle(@MapOverlayToggles[2])^.ClearSelection(Pointer(OptionsImagePtr));
   end;
   SCHIRM.RedrawMainMap(@PMain12(MAP.MainScreenFormPtr)^);
   PMain12(MAP.MainScreenFormPtr)^.Image.Refresh;
@@ -670,8 +669,8 @@ begin
   DATEN.MapOverlayFlags[1] := 1;
   with Cell.Value^ do
   begin
-    SEG24.PBitmapToggle(@MapOverlayToggles[0])^.ClearSelection(Pointer(OptionsImagePtr));
-    SEG24.PBitmapToggle(@MapOverlayToggles[2])^.ClearSelection(Pointer(OptionsImagePtr));
+    UIBASE.PBitmapToggle(@MapOverlayToggles[0])^.ClearSelection(Pointer(OptionsImagePtr));
+    UIBASE.PBitmapToggle(@MapOverlayToggles[2])^.ClearSelection(Pointer(OptionsImagePtr));
   end;
   SCHIRM.RedrawMainMap(@PMain12(MAP.MainScreenFormPtr)^);
   PMain12(MAP.MainScreenFormPtr)^.Image.Refresh;
@@ -703,8 +702,8 @@ begin
   DATEN.MapOverlayFlags[1] := 0;
   with Cell.Value^ do
   begin
-    SEG24.PBitmapToggle(@MapOverlayToggles[0])^.ClearSelection(Pointer(OptionsImagePtr));
-    SEG24.PBitmapToggle(@MapOverlayToggles[1])^.ClearSelection(Pointer(OptionsImagePtr));
+    UIBASE.PBitmapToggle(@MapOverlayToggles[0])^.ClearSelection(Pointer(OptionsImagePtr));
+    UIBASE.PBitmapToggle(@MapOverlayToggles[1])^.ClearSelection(Pointer(OptionsImagePtr));
   end;
   SCHIRM.RedrawMainMap(@PMain12(MAP.MainScreenFormPtr)^);
   PMain12(MAP.MainScreenFormPtr)^.Image.Refresh;
@@ -722,16 +721,14 @@ type
   TMusicTrackStateView = packed record
     Pad: array[0..7] of Byte; Enabled: array[0..6] of Byte; Gap: Byte; Selected: Word;
   end;
-  TCollapsibleControlCell = packed record Pad: array[0..$FB] of Byte; Value: TControl; Tail: array[0..3] of Byte; end;
 var
   Tracks: TMusicTrackStateView absolute MAP.EndingMusicStateView;
-  CollapsibleControl: TCollapsibleControlCell absolute MAP.TileAnchorB;
   MidiVolume: LongInt absolute MAP.MidiVolumeBits;
   GameSpeed: LongInt absolute DATEN.GameSpeedPeriodLowBytes;
 begin
   DATEN.SaveAndDisableOtherWindows($A);
   { Preserve the native receiver load before passing the control. }
-  HELP.CollapseControlHeight(TControl(@PControlByte(CollapsibleControl.Value)^));
+  HELP.CollapseControlHeight(TControl(@PControlByte(MAP.ContextHintFormSlot.FormPointer)^));
   SCHIRM.PauseMainAnimationTimer;
   InitializeOptionsWindow;
   MusicEnabledToggle.Selected := DATEN.MusicOptionBytes[1];
@@ -1077,39 +1074,39 @@ begin
     DoneButton.HandleMouseDown(X, Y, Pointer(bild)) or
     ScoresButton.HandleMouseDown(X, Y, Pointer(bild)) or
       CreditsButton.HandleMouseDown(X, Y, Pointer(bild)) or
-    Boolean(SEG24.ToggleSelectionAtPoint(X, Y, Pointer(bild), MusicEnabledToggle)) or
-    Boolean(SEG24.ToggleSelectionAtPoint(X, Y, Pointer(bild), Track1EnabledToggle)) or
-        Boolean(SEG24.ToggleSelectionAtPoint(X, Y, Pointer(bild), Track2EnabledToggle)) or
-    Boolean(SEG24.ToggleSelectionAtPoint(X, Y, Pointer(bild), Track3EnabledToggle)) or
-    Boolean(SEG24.ToggleSelectionAtPoint(X, Y, Pointer(bild), Track4EnabledToggle)) or
-        Boolean(SEG24.ToggleSelectionAtPoint(X, Y, Pointer(bild), Track5EnabledToggle)) or
-    Boolean(SEG24.ToggleSelectionAtPoint(X, Y, Pointer(bild), Track6EnabledToggle)) or
-    Boolean(SEG24.ToggleSelectionAtPoint(X, Y, Pointer(bild), Track7EnabledToggle)) or
-        SEG24.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), Track1SelectionToggle) or
-    SEG24.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), Track2SelectionToggle) or
-    SEG24.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), Track3SelectionToggle) or
-        SEG24.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), Track4SelectionToggle) or
-    SEG24.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), Track5SelectionToggle) or
-    SEG24.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), Track6SelectionToggle) or
-        SEG24.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), Track7SelectionToggle) or
-    SEG24.HandleSliderMouseDown(X, Y, Pointer(bild), MidiVolumeSlider) or
-    Boolean(SEG24.ToggleSelectionAtPoint(X, Y, Pointer(bild), SoundEffectsEnabledToggle)) or
-        SEG24.HandleSliderMouseDown(X, Y, Pointer(bild), WaveVolumeSlider) or
-    Boolean(SEG24.ToggleSelectionAtPoint(X, Y, Pointer(bild), NewsAudioEnabledToggle)) or
-    SEG24.HandleSliderMouseDown(X, Y, Pointer(bild), NewsVolumeSlider) or
-        Boolean(SEG24.ToggleSelectionAtPoint(X, Y, Pointer(bild), NewsCategory0EnabledToggle)) or
-    Boolean(SEG24.ToggleSelectionAtPoint(X, Y, Pointer(bild), NewsCategory1EnabledToggle)) or
-    Boolean(SEG24.ToggleSelectionAtPoint(X, Y, Pointer(bild), NewsCategory2EnabledToggle)) or
-        Boolean(SEG24.ToggleSelectionAtPoint(X, Y, Pointer(bild), NewsCategory3EnabledToggle)) or
-    Boolean(SEG24.ToggleSelectionAtPoint(X, Y, Pointer(bild), AutoFinanceDisplayToggle)) or
-    Boolean(SEG24.ToggleSelectionAtPoint(X, Y, Pointer(bild), AuctionStartPromptToggle)) or
-        Boolean(SEG24.ToggleSelectionAtPoint(X, Y, Pointer(bild), ContextHintsEnabledToggle)) or
-    Boolean(SEG24.ToggleSelectionAtPoint(X, Y, Pointer(bild), AnimationsEnabledToggle)) or
-    SEG24.HandleSliderMouseDown(X, Y, Pointer(bild), GameSpeedSlider) or
-        Boolean(SEG24.ToggleSelectionAtPoint(X, Y, Pointer(bild), DifficultyLinkedToggle)) or
-    SEG24.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), OwnershipOverlayToggle) or
-    SEG24.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), DamageOverlayToggle) or
-        SEG24.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), NoOverlayToggle)
+    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), MusicEnabledToggle)) or
+    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), Track1EnabledToggle)) or
+        Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), Track2EnabledToggle)) or
+    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), Track3EnabledToggle)) or
+    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), Track4EnabledToggle)) or
+        Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), Track5EnabledToggle)) or
+    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), Track6EnabledToggle)) or
+    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), Track7EnabledToggle)) or
+        UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), Track1SelectionToggle) or
+    UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), Track2SelectionToggle) or
+    UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), Track3SelectionToggle) or
+        UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), Track4SelectionToggle) or
+    UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), Track5SelectionToggle) or
+    UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), Track6SelectionToggle) or
+        UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), Track7SelectionToggle) or
+    UIBASE.HandleSliderMouseDown(X, Y, Pointer(bild), MidiVolumeSlider) or
+    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), SoundEffectsEnabledToggle)) or
+        UIBASE.HandleSliderMouseDown(X, Y, Pointer(bild), WaveVolumeSlider) or
+    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), NewsAudioEnabledToggle)) or
+    UIBASE.HandleSliderMouseDown(X, Y, Pointer(bild), NewsVolumeSlider) or
+        Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), NewsCategory0EnabledToggle)) or
+    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), NewsCategory1EnabledToggle)) or
+    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), NewsCategory2EnabledToggle)) or
+        Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), NewsCategory3EnabledToggle)) or
+    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), AutoFinanceDisplayToggle)) or
+    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), AuctionStartPromptToggle)) or
+        Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), ContextHintsEnabledToggle)) or
+    Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), AnimationsEnabledToggle)) or
+    UIBASE.HandleSliderMouseDown(X, Y, Pointer(bild), GameSpeedSlider) or
+        Boolean(UIBASE.ToggleSelectionAtPoint(X, Y, Pointer(bild), DifficultyLinkedToggle)) or
+    UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), OwnershipOverlayToggle) or
+    UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), DamageOverlayToggle) or
+        UIBASE.SelectBitmapToggleAtPoint(X, Y, Pointer(bild), NoOverlayToggle)
   then
     bild.Refresh
   else if (X >= 16) and (X <= Width) and (Y >= 0) and (Y < 16) then begin
@@ -1129,10 +1126,10 @@ end;
 procedure TOptionenform.bildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 begin
   if
-    SEG24.HandleSliderMouseMove(X, Y, Pointer(bild), MidiVolumeSlider) or
-    SEG24.HandleSliderMouseMove(X, Y, Pointer(bild), WaveVolumeSlider) or
-      SEG24.HandleSliderMouseMove(X, Y, Pointer(bild), NewsVolumeSlider) or
-    SEG24.HandleSliderMouseMove(X, Y, Pointer(bild), GameSpeedSlider)
+    UIBASE.HandleSliderMouseMove(X, Y, Pointer(bild), MidiVolumeSlider) or
+    UIBASE.HandleSliderMouseMove(X, Y, Pointer(bild), WaveVolumeSlider) or
+      UIBASE.HandleSliderMouseMove(X, Y, Pointer(bild), NewsVolumeSlider) or
+    UIBASE.HandleSliderMouseMove(X, Y, Pointer(bild), GameSpeedSlider)
   then
     bild.Refresh
   else if Drag.Active <> 0 then
@@ -1153,10 +1150,10 @@ begin
     DoneButton.HandleMouseUp(X, Y, Pointer(bild)) or
     ScoresButton.HandleMouseUp(X, Y, Pointer(bild)) or
       CreditsButton.HandleMouseUp(X, Y, Pointer(bild)) or
-    SEG24.HandleSliderMouseUp(X, Y, Pointer(bild), MidiVolumeSlider) or
-    SEG24.HandleSliderMouseUp(X, Y, Pointer(bild), WaveVolumeSlider) or
-      SEG24.HandleSliderMouseUp(X, Y, Pointer(bild), NewsVolumeSlider) or
-    SEG24.HandleSliderMouseUp(X, Y, Pointer(bild), GameSpeedSlider)
+    UIBASE.HandleSliderMouseUp(X, Y, Pointer(bild), MidiVolumeSlider) or
+    UIBASE.HandleSliderMouseUp(X, Y, Pointer(bild), WaveVolumeSlider) or
+      UIBASE.HandleSliderMouseUp(X, Y, Pointer(bild), NewsVolumeSlider) or
+    UIBASE.HandleSliderMouseUp(X, Y, Pointer(bild), GameSpeedSlider)
   then
     bild.Refresh
   else if (Drag.Active <> 0) and (Drag.Latched = 0) then
@@ -1171,21 +1168,21 @@ begin
       $1B, $0D: CloseButton.Activate;
       $20: CreditsButton.Activate;
       $54: ScoresButton.Activate;
-      $4D: SEG24.ToggleBitmapSelection(Pointer(bild), MusicEnabledToggle);
-      $31: SEG24.ToggleBitmapSelection(Pointer(bild), Track1EnabledToggle);
-      $32: SEG24.ToggleBitmapSelection(Pointer(bild), Track2EnabledToggle);
-      $33: SEG24.ToggleBitmapSelection(Pointer(bild), Track3EnabledToggle);
-      $34: SEG24.ToggleBitmapSelection(Pointer(bild), Track4EnabledToggle);
-      $35: SEG24.ToggleBitmapSelection(Pointer(bild), Track5EnabledToggle);
-      $36: SEG24.ToggleBitmapSelection(Pointer(bild), Track6EnabledToggle);
-      $37: SEG24.ToggleBitmapSelection(Pointer(bild), Track7EnabledToggle);
-      $61: SEG24.SelectBitmapToggle(Pointer(bild), Track1SelectionToggle);
-      $62: SEG24.SelectBitmapToggle(Pointer(bild), Track2SelectionToggle);
-      $63: SEG24.SelectBitmapToggle(Pointer(bild), Track3SelectionToggle);
-      $64: SEG24.SelectBitmapToggle(Pointer(bild), Track4SelectionToggle);
-      $65: SEG24.SelectBitmapToggle(Pointer(bild), Track5SelectionToggle);
-      $66: SEG24.SelectBitmapToggle(Pointer(bild), Track6SelectionToggle);
-      $67: SEG24.SelectBitmapToggle(Pointer(bild), Track7SelectionToggle);
+      $4D: UIBASE.ToggleBitmapSelection(Pointer(bild), MusicEnabledToggle);
+      $31: UIBASE.ToggleBitmapSelection(Pointer(bild), Track1EnabledToggle);
+      $32: UIBASE.ToggleBitmapSelection(Pointer(bild), Track2EnabledToggle);
+      $33: UIBASE.ToggleBitmapSelection(Pointer(bild), Track3EnabledToggle);
+      $34: UIBASE.ToggleBitmapSelection(Pointer(bild), Track4EnabledToggle);
+      $35: UIBASE.ToggleBitmapSelection(Pointer(bild), Track5EnabledToggle);
+      $36: UIBASE.ToggleBitmapSelection(Pointer(bild), Track6EnabledToggle);
+      $37: UIBASE.ToggleBitmapSelection(Pointer(bild), Track7EnabledToggle);
+      $61: UIBASE.SelectBitmapToggle(Pointer(bild), Track1SelectionToggle);
+      $62: UIBASE.SelectBitmapToggle(Pointer(bild), Track2SelectionToggle);
+      $63: UIBASE.SelectBitmapToggle(Pointer(bild), Track3SelectionToggle);
+      $64: UIBASE.SelectBitmapToggle(Pointer(bild), Track4SelectionToggle);
+      $65: UIBASE.SelectBitmapToggle(Pointer(bild), Track5SelectionToggle);
+      $66: UIBASE.SelectBitmapToggle(Pointer(bild), Track6SelectionToggle);
+      $67: UIBASE.SelectBitmapToggle(Pointer(bild), Track7SelectionToggle);
       $25: begin
         MidiVolumeSlider.Value := GFX.MaxInt32(MidiVolumeSlider.Value - 1, MidiVolumeSlider.Minimum);
         MidiVolumeSlider.Activate;
@@ -1196,19 +1193,19 @@ begin
         MidiVolumeSlider.Activate;
         MidiVolumeSlider.Draw(Pointer(bild));
       end;
-      $47: SEG24.ToggleBitmapSelection(Pointer(bild), SoundEffectsEnabledToggle);
-      $53: SEG24.ToggleBitmapSelection(Pointer(bild), NewsAudioEnabledToggle);
-      $70: SEG24.ToggleBitmapSelection(Pointer(bild), NewsCategory0EnabledToggle);
-      $71: SEG24.ToggleBitmapSelection(Pointer(bild), NewsCategory1EnabledToggle);
-      $72: SEG24.ToggleBitmapSelection(Pointer(bild), NewsCategory2EnabledToggle);
-      $73: SEG24.ToggleBitmapSelection(Pointer(bild), NewsCategory3EnabledToggle);
-      $74: SEG24.SelectBitmapToggle(Pointer(bild), OwnershipOverlayToggle);
-      $75: SEG24.SelectBitmapToggle(Pointer(bild), DamageOverlayToggle);
-      $76: SEG24.SelectBitmapToggle(Pointer(bild), NoOverlayToggle);
-      $78: SEG24.ToggleBitmapSelection(Pointer(bild), AutoFinanceDisplayToggle);
-      $79: SEG24.ToggleBitmapSelection(Pointer(bild), AuctionStartPromptToggle);
-      $7A: SEG24.ToggleBitmapSelection(Pointer(bild), ContextHintsEnabledToggle);
-      $7B: SEG24.ToggleBitmapSelection(Pointer(bild), AnimationsEnabledToggle);
+      $47: UIBASE.ToggleBitmapSelection(Pointer(bild), SoundEffectsEnabledToggle);
+      $53: UIBASE.ToggleBitmapSelection(Pointer(bild), NewsAudioEnabledToggle);
+      $70: UIBASE.ToggleBitmapSelection(Pointer(bild), NewsCategory0EnabledToggle);
+      $71: UIBASE.ToggleBitmapSelection(Pointer(bild), NewsCategory1EnabledToggle);
+      $72: UIBASE.ToggleBitmapSelection(Pointer(bild), NewsCategory2EnabledToggle);
+      $73: UIBASE.ToggleBitmapSelection(Pointer(bild), NewsCategory3EnabledToggle);
+      $74: UIBASE.SelectBitmapToggle(Pointer(bild), OwnershipOverlayToggle);
+      $75: UIBASE.SelectBitmapToggle(Pointer(bild), DamageOverlayToggle);
+      $76: UIBASE.SelectBitmapToggle(Pointer(bild), NoOverlayToggle);
+      $78: UIBASE.ToggleBitmapSelection(Pointer(bild), AutoFinanceDisplayToggle);
+      $79: UIBASE.ToggleBitmapSelection(Pointer(bild), AuctionStartPromptToggle);
+      $7A: UIBASE.ToggleBitmapSelection(Pointer(bild), ContextHintsEnabledToggle);
+      $7B: UIBASE.ToggleBitmapSelection(Pointer(bild), AnimationsEnabledToggle);
       $BD, $6D: begin
         GameSpeedSlider.Value := GFX.MaxInt32(GameSpeedSlider.Value - 1, GameSpeedSlider.Minimum);
         GameSpeedSlider.Activate;
@@ -1219,7 +1216,7 @@ begin
         GameSpeedSlider.Activate;
         GameSpeedSlider.Draw(Pointer(bild));
       end;
-      $4B: SEG24.ToggleBitmapSelection(Pointer(bild), DifficultyLinkedToggle);
+      $4B: UIBASE.ToggleBitmapSelection(Pointer(bild), DifficultyLinkedToggle);
     end
   else if Shift = [ssCtrl] then
     case Key of

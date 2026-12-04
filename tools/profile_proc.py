@@ -140,7 +140,7 @@ def profile(image, segment: int, offset: int) -> dict:
                 # An **indexed** data access — `mov ax, [di + 0x6F8C]` — is not a
                 # bare `[0x...]` and its displacement is far past the record fields
                 # the `fields` arm keeps, so before round 511 it fell through and was
-                # counted nowhere. Three bodies in `SEG15` are exactly this shape
+                # counted nowhere. Three bodies in `WORLDOBJ` are exactly this shape
                 # (an index times 4 into one of three arrays) and profiled as having
                 # no global at all. Counted here as (base register, displacement).
                 indexed[(base_name, displacement)] += 1

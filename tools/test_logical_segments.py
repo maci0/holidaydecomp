@@ -110,14 +110,14 @@ class LogicalSegmentsTest(unittest.TestCase):
         self.assertNotRegex(compatibility, r'(?im)^const\b')
         definitions = []
         for filename, source in includes.items():
-            self.assertEqual(source.count('TByteSet = set of'), int(filename == 'SEG24.INC'))
+            self.assertEqual(source.count('TByteSet = set of'), int(filename == 'UIBASE.INC'))
             definitions.extend(re.findall(r'^  (\w+): (?:array|packed record)', source, re.M))
         for _, _, name in gen_data._data_layout(decompile.Image(ORIGINAL))[2]:
             self.assertEqual(definitions.count(name), 1, name)
             self.assertIn(name + ':', includes[mapping[name] + '.INC'])
         self.assertEqual(mapping['GameModuleNameChars'], 'DATEN')
         self.assertEqual(mapping['ClassSlotIndices'], 'GFX')
-        self.assertEqual(mapping['TByteSet'], 'SEG24')
+        self.assertEqual(mapping['TByteSet'], 'UIBASE')
 
     @unittest.skipUnless(ORIGINAL.is_file() and ENGLISH.is_file(), "both local references required")
     def test_conditional_file_menu_bounds_keep_one_owner_and_complete_adjacent_table(self):
@@ -178,7 +178,7 @@ class LogicalSegmentsTest(unittest.TestCase):
             self.assertEqual(source.count(anchor + ': packed record end = ();'), 1)
             self.assertEqual(source.count(f'{native} = object(THighScoreCategory{category}Toggle) end;'), 1)
             self.assertEqual(source.count(
-                f'ScoreCategory{category}VMT: SEG24.TControlVMT6 absolute {anchor};'), 1)
+                f'ScoreCategory{category}VMT: UIBASE.TControlVMT6 absolute {anchor};'), 1)
             self.assertNotIn(anchor, compatibility)
             self.assertNotIn(anchor, mapping)
             self.assertFalse(any(parent.endswith(f'.THighScoreCategory{category}Toggle')

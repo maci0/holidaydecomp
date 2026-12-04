@@ -11,10 +11,10 @@ interface
 
 {$IFDEF ENGLISH}
 uses DATVIEWS, DATMENU, WinTypes, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils,
-  DATEN, SEG24;
+  DATEN, UIBASE;
 {$ELSE}
 uses DATMENU, WinTypes, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN,
-  SEG24;
+  UIBASE;
 {$ENDIF}
 
 
@@ -140,31 +140,31 @@ begin
             PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex+1,CategoryIndex].RecordedDateText;
           PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex+1,CategoryIndex].RecordedDateText := TempText;
         end;
-  WriteHighScoreFiles(@PByte8(HighscoreFormPtr)^);
+  WriteHighScoreFiles(@PByteValue(HighscoreFormPtr)^);
 {$ELSE}
   for CategoryIndex := 0 to 6 do
     for Pass := 0 to 9 do
       for RowIndex := 0 to 8 do
-        if PHighScoreTable(PPointer8(@MAP.HighScoreTablePtr)^)^[RowIndex,CategoryIndex].RatingScore <
-          PHighScoreTable(PPointer8(@MAP.HighScoreTablePtr)^)^[RowIndex+1,CategoryIndex].RatingScore then begin
-          TempScore := PHighScoreTable(PPointer8(@MAP.HighScoreTablePtr)^)^[RowIndex,CategoryIndex].RatingScore;
-          PHighScoreTable(PPointer8(@MAP.HighScoreTablePtr)^)^[RowIndex,CategoryIndex].RatingScore :=
-            PHighScoreTable(PPointer8(@MAP.HighScoreTablePtr)^)^[RowIndex+1,CategoryIndex].RatingScore;
-          PHighScoreTable(PPointer8(@MAP.HighScoreTablePtr)^)^[RowIndex+1,CategoryIndex].RatingScore := TempScore;
-          TempText := PHighScoreTable(PPointer8(@MAP.HighScoreTablePtr)^)^[RowIndex,CategoryIndex].EntryLabelText;
-          PHighScoreTable(PPointer8(@MAP.HighScoreTablePtr)^)^[RowIndex,CategoryIndex].EntryLabelText :=
-            PHighScoreTable(PPointer8(@MAP.HighScoreTablePtr)^)^[RowIndex+1,CategoryIndex].EntryLabelText;
-          PHighScoreTable(PPointer8(@MAP.HighScoreTablePtr)^)^[RowIndex+1,CategoryIndex].EntryLabelText := TempText;
-          TempText := PHighScoreTable(PPointer8(@MAP.HighScoreTablePtr)^)^[RowIndex,CategoryIndex].NetWorthText;
-          PHighScoreTable(PPointer8(@MAP.HighScoreTablePtr)^)^[RowIndex,CategoryIndex].NetWorthText :=
-            PHighScoreTable(PPointer8(@MAP.HighScoreTablePtr)^)^[RowIndex+1,CategoryIndex].NetWorthText;
-          PHighScoreTable(PPointer8(@MAP.HighScoreTablePtr)^)^[RowIndex+1,CategoryIndex].NetWorthText := TempText;
-          TempText := PHighScoreTable(PPointer8(@MAP.HighScoreTablePtr)^)^[RowIndex,CategoryIndex].RecordedDateText;
-          PHighScoreTable(PPointer8(@MAP.HighScoreTablePtr)^)^[RowIndex,CategoryIndex].RecordedDateText :=
-            PHighScoreTable(PPointer8(@MAP.HighScoreTablePtr)^)^[RowIndex+1,CategoryIndex].RecordedDateText;
-          PHighScoreTable(PPointer8(@MAP.HighScoreTablePtr)^)^[RowIndex+1,CategoryIndex].RecordedDateText := TempText;
+        if PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex,CategoryIndex].RatingScore <
+          PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex+1,CategoryIndex].RatingScore then begin
+          TempScore := PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex,CategoryIndex].RatingScore;
+          PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex,CategoryIndex].RatingScore :=
+            PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex+1,CategoryIndex].RatingScore;
+          PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex+1,CategoryIndex].RatingScore := TempScore;
+          TempText := PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex,CategoryIndex].EntryLabelText;
+          PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex,CategoryIndex].EntryLabelText :=
+            PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex+1,CategoryIndex].EntryLabelText;
+          PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex+1,CategoryIndex].EntryLabelText := TempText;
+          TempText := PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex,CategoryIndex].NetWorthText;
+          PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex,CategoryIndex].NetWorthText :=
+            PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex+1,CategoryIndex].NetWorthText;
+          PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex+1,CategoryIndex].NetWorthText := TempText;
+          TempText := PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex,CategoryIndex].RecordedDateText;
+          PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex,CategoryIndex].RecordedDateText :=
+            PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex+1,CategoryIndex].RecordedDateText;
+          PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex+1,CategoryIndex].RecordedDateText := TempText;
         end;
-  WriteHighScoreFiles(@PByte8(HighscoreFormPtr)^);
+  WriteHighScoreFiles(@PByteValue(HighscoreFormPtr)^);
 {$ENDIF}
 end;
 
@@ -172,10 +172,10 @@ end;
 { ADDRESS: MAIN 0x00081b5c }
 procedure HideHighScoreWindow(var Window: TScoreBitmapView);
 begin
-  TControl(PPointer8(@MAP.EndingMusicStateView[4])^).Enabled := True;
+  TControl(PPointerSlot(@MAP.EndingMusicStateView[4])^).Enabled := True;
   if Window.ReturnToOptions <> 0 then begin
     Window.ReturnToOptions := 0;
-    TControl(PPointer8(@MAP.Pad6ED4[8])^).Enabled := True;
+    TControl(PPointerSlot(@MAP.OptionsFormSlot.FormPtr)^).Enabled := True;
   end;
   TControl(HighscoreFormPtr).Enabled := False;
   TForm(@Window).Hide;
@@ -186,7 +186,7 @@ end;
 procedure THighScoreBackButton.Activate;
 begin
   HideHighScoreWindow(PScoreBitmapView(HighscoreFormPtr)^);
-  ReleaseHighScoreWindowBitmaps(PScoreBitmapView(@PByte8(HighscoreFormPtr)^));
+  ReleaseHighScoreWindowBitmaps(PScoreBitmapView(@PByteValue(HighscoreFormPtr)^));
 end;
 
 { ADDRESS: ENGLISH 0x000d0478 }
@@ -194,7 +194,7 @@ end;
 procedure THighScoreCloseButton.Activate;
 begin
   HideHighScoreWindow(PScoreBitmapView(HighscoreFormPtr)^);
-  ReleaseHighScoreWindowBitmaps(PScoreBitmapView(@PByte8(HighscoreFormPtr)^));
+  ReleaseHighScoreWindowBitmaps(PScoreBitmapView(@PByteValue(HighscoreFormPtr)^));
 end;
 
 { ADDRESS: ENGLISH 0x000d0495 }
@@ -202,12 +202,14 @@ end;
 procedure RecordCurrentHighScore(EntryLabel, RecordedDate, NetWorthText: string; Score: LongInt; Window: Pointer);
 begin
   SelectedHighScoreCategory := DATEN.ScenarioStateFlags[0];
-  PHighScoreTable(PPointer8(@MAP.HighScoreTablePtr)^)^[9, ShortInt(SelectedHighScoreCategory)].RatingScore := Score;
-  PHighScoreTable(PPointer8(@MAP.HighScoreTablePtr)^)^[9, ShortInt(SelectedHighScoreCategory)].EntryLabelText := EntryLabel;
-  PHighScoreTable(PPointer8(@MAP.HighScoreTablePtr)^)^[9, ShortInt(SelectedHighScoreCategory)].RecordedDateText :=
+  PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[9, ShortInt(SelectedHighScoreCategory)].RatingScore := Score;
+  PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[9, ShortInt(SelectedHighScoreCategory)].EntryLabelText :=
+    EntryLabel;
+  PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[9, ShortInt(SelectedHighScoreCategory)].RecordedDateText :=
     RecordedDate;
-  PHighScoreTable(PPointer8(@MAP.HighScoreTablePtr)^)^[9, ShortInt(SelectedHighScoreCategory)].NetWorthText := NetWorthText;
-  SortHighScoreTables(@PByte8(Window)^);
+  PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[9, ShortInt(SelectedHighScoreCategory)].NetWorthText :=
+    NetWorthText;
+  SortHighScoreTables(@PByteValue(Window)^);
 end;
 
 { ADDRESS: ENGLISH 0x000d055d }
@@ -216,13 +218,13 @@ procedure THighScoreClearButton.Activate;
 var I: Integer;
 begin
   for I := 0 to 9 do begin
-    PHighScoreTable(PPointer8(@MAP.HighScoreTablePtr)^)^[I, ShortInt(SelectedHighScoreCategory)].RatingScore := 0;
-    PHighScoreTable(PPointer8(@MAP.HighScoreTablePtr)^)^[I, ShortInt(SelectedHighScoreCategory)].EntryLabelText := '';
-    PHighScoreTable(PPointer8(@MAP.HighScoreTablePtr)^)^[I, ShortInt(SelectedHighScoreCategory)].RecordedDateText := '';
-    PHighScoreTable(PPointer8(@MAP.HighScoreTablePtr)^)^[I, ShortInt(SelectedHighScoreCategory)].NetWorthText := '';
+    PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[I, ShortInt(SelectedHighScoreCategory)].RatingScore := 0;
+    PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[I, ShortInt(SelectedHighScoreCategory)].EntryLabelText := '';
+    PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[I, ShortInt(SelectedHighScoreCategory)].RecordedDateText := '';
+    PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[I, ShortInt(SelectedHighScoreCategory)].NetWorthText := '';
   end;
-  WriteHighScoreFiles(@PByte8(HighscoreFormPtr)^);
-  RedrawHighScoreRows(@PByte8(HighscoreFormPtr)^);
+  WriteHighScoreFiles(@PByteValue(HighscoreFormPtr)^);
+  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
 end;
 
 { ADDRESS: ENGLISH 0x000d05ff }
@@ -236,14 +238,14 @@ begin
   if RowIndex<>9 then GFX.DrawBitmapText(PMenuImageView(Window)^.Image,9,0,RowIndex*16+$30,$80,0,1,IntToStr(RowIndex+1))
   else GFX.DrawBitmapText(PMenuImageView(Window)^.Image,9,0,RowIndex*16+$30,$80,0,1,'...');
   GFX.DrawBitmapText(PMenuImageView(Window)^.Image,9,$80,RowIndex*16+$30,$80,0,1,
-   PHighScoreTable(PPointer8(@MAP.HighScoreTablePtr)^)^[RowIndex,ShortInt(MAP.SelectedHighScoreCategory)].EntryLabelText);
+   PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex,ShortInt(MAP.SelectedHighScoreCategory)].EntryLabelText);
   GFX.DrawBitmapText(PMenuImageView(Window)^.Image,9,$100,RowIndex*16+$30,$80,0,1,
-   PHighScoreTable(PPointer8(@MAP.HighScoreTablePtr)^)^[RowIndex,ShortInt(MAP.SelectedHighScoreCategory)].RecordedDateText);
+   PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex,ShortInt(MAP.SelectedHighScoreCategory)].RecordedDateText);
   GFX.DrawBitmapText(PMenuImageView(Window)^.Image,9,$180,RowIndex*16+$30,$80,0,1,
-   IntToStr(PHighScoreTable(PPointer8(@MAP.HighScoreTablePtr)^)^[RowIndex,
+   IntToStr(PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex,
      ShortInt(MAP.SelectedHighScoreCategory)].RatingScore));
   GFX.DrawBitmapText(PMenuImageView(Window)^.Image,9,$200,RowIndex*16+$30,$80,0,1,
-   PHighScoreTable(PPointer8(@MAP.HighScoreTablePtr)^)^[RowIndex,ShortInt(MAP.SelectedHighScoreCategory)].NetWorthText);
+   PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex,ShortInt(MAP.SelectedHighScoreCategory)].NetWorthText);
  end;
 end;
 
@@ -252,47 +254,47 @@ end;
 procedure THighScoreCategory1Toggle.Activate;
 begin
 {$IFDEF ENGLISH}
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[1])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[1])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[2])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[2])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[3])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[3])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[4])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[4])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[5])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[5])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[6])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[6])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[7])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[7])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[8])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[8])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[9])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[9])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[10])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[10])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[11])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[11])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[12])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[12])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
   SelectedHighScoreCategory := 1;
-  RedrawHighScoreRows(@PByte8(HighscoreFormPtr)^);
+  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
 {$ELSE}
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[1])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[1])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[2])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[2])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[3])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[3])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[4])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[4])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[5])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[5])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[6])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[6])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
   SelectedHighScoreCategory := 1;
-  RedrawHighScoreRows(@PByte8(HighscoreFormPtr)^);
+  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
 {$ENDIF}
 end;
 
@@ -301,47 +303,47 @@ end;
 procedure THighScoreCategory2Toggle.Activate;
 begin
 {$IFDEF ENGLISH}
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[0])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[0])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[2])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[2])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[3])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[3])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[4])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[4])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[5])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[5])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[6])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[6])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[7])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[7])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[8])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[8])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[9])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[9])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[10])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[10])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[11])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[11])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[12])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[12])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
   SelectedHighScoreCategory := 2;
-  RedrawHighScoreRows(@PByte8(HighscoreFormPtr)^);
+  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
 {$ELSE}
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[0])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[0])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[2])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[2])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[3])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[3])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[4])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[4])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[5])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[5])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[6])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[6])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
   SelectedHighScoreCategory := 2;
-  RedrawHighScoreRows(@PByte8(HighscoreFormPtr)^);
+  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
 {$ENDIF}
 end;
 
@@ -350,47 +352,47 @@ end;
 procedure THighScoreCategory3Toggle.Activate;
 begin
 {$IFDEF ENGLISH}
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[0])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[0])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[1])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[1])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[3])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[3])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[4])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[4])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[5])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[5])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[6])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[6])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[7])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[7])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[8])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[8])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[9])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[9])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[10])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[10])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[11])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[11])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[12])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[12])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
   SelectedHighScoreCategory := 3;
-  RedrawHighScoreRows(@PByte8(HighscoreFormPtr)^);
+  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
 {$ELSE}
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[0])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[0])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[1])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[1])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[3])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[3])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[4])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[4])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[5])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[5])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[6])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[6])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
   SelectedHighScoreCategory := 3;
-  RedrawHighScoreRows(@PByte8(HighscoreFormPtr)^);
+  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
 {$ENDIF}
 end;
 
@@ -399,47 +401,47 @@ end;
 procedure THighScoreCategory4Toggle.Activate;
 begin
 {$IFDEF ENGLISH}
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[0])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[0])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[1])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[1])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[2])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[2])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[4])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[4])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[5])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[5])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[6])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[6])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[7])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[7])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[8])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[8])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[9])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[9])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[10])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[10])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[11])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[11])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[12])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[12])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
   SelectedHighScoreCategory := 4;
-  RedrawHighScoreRows(@PByte8(HighscoreFormPtr)^);
+  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
 {$ELSE}
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[0])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[0])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[1])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[1])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[2])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[2])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[4])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[4])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[5])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[5])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[6])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[6])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
   SelectedHighScoreCategory := 4;
-  RedrawHighScoreRows(@PByte8(HighscoreFormPtr)^);
+  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
 {$ENDIF}
 end;
 
@@ -448,47 +450,47 @@ end;
 procedure THighScoreCategory5Toggle.Activate;
 begin
 {$IFDEF ENGLISH}
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[0])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[0])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[1])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[1])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[2])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[2])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[3])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[3])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[5])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[5])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[6])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[6])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[7])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[7])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[8])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[8])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[9])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[9])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[10])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[10])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[11])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[11])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[12])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[12])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
   SelectedHighScoreCategory := 5;
-  RedrawHighScoreRows(@PByte8(HighscoreFormPtr)^);
+  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
 {$ELSE}
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[0])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[0])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[1])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[1])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[2])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[2])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[3])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[3])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[5])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[5])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[6])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[6])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
   SelectedHighScoreCategory := 5;
-  RedrawHighScoreRows(@PByte8(HighscoreFormPtr)^);
+  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
 {$ENDIF}
 end;
 
@@ -497,47 +499,47 @@ end;
 procedure THighScoreCategory6Toggle.Activate;
 begin
 {$IFDEF ENGLISH}
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[0])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[0])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[1])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[1])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[2])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[2])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[3])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[3])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[4])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[4])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[6])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[6])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[7])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[7])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[8])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[8])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[9])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[9])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[10])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[10])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[11])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[11])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[12])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[12])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
   SelectedHighScoreCategory := 6;
-  RedrawHighScoreRows(@PByte8(HighscoreFormPtr)^);
+  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
 {$ELSE}
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[0])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[0])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[1])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[1])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[2])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[2])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[3])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[3])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[4])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[4])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[6])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[6])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
   SelectedHighScoreCategory := 6;
-  RedrawHighScoreRows(@PByte8(HighscoreFormPtr)^);
+  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
 {$ENDIF}
 end;
 
@@ -545,187 +547,187 @@ end;
 { ADDRESS: ENGLISH 0x000d10a0 }
 procedure THighScoreCategory8Toggle.Activate;
 begin
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[0])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[0])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[1])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[1])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[2])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[2])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[3])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[3])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[4])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[4])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[5])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[5])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[8])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[8])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[9])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[9])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[10])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[10])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[11])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[11])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[12])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[12])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[6])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[6])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
   SelectedHighScoreCategory := 8;
-  RedrawHighScoreRows(@PByte8(HighscoreFormPtr)^);
+  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
 end;
 
 { ADDRESS: ENGLISH 0x000d1213 }
 procedure THighScoreCategory9Toggle.Activate;
 begin
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[0])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[0])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[1])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[1])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[2])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[2])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[3])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[3])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[4])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[4])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[5])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[5])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[7])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[7])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[9])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[9])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[10])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[10])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[11])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[11])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[12])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[12])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[6])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[6])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
   SelectedHighScoreCategory := 9;
-  RedrawHighScoreRows(@PByte8(HighscoreFormPtr)^);
+  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
 end;
 
 { ADDRESS: ENGLISH 0x000d1386 }
 procedure THighScoreCategory10Toggle.Activate;
 begin
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[0])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[0])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[1])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[1])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[2])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[2])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[3])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[3])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[4])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[4])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[5])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[5])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[7])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[7])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[8])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[8])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[10])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[10])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[11])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[11])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[12])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[12])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[6])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[6])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
   SelectedHighScoreCategory := 10;
-  RedrawHighScoreRows(@PByte8(HighscoreFormPtr)^);
+  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
 end;
 
 { ADDRESS: ENGLISH 0x000d14f9 }
 procedure THighScoreCategory11Toggle.Activate;
 begin
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[0])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[0])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[1])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[1])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[2])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[2])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[3])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[3])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[4])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[4])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[5])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[5])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[7])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[7])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[8])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[8])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[9])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[9])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[11])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[11])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[12])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[12])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[6])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[6])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
   SelectedHighScoreCategory := 11;
-  RedrawHighScoreRows(@PByte8(HighscoreFormPtr)^);
+  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
 end;
 
 { ADDRESS: ENGLISH 0x000d166c }
 procedure THighScoreCategory12Toggle.Activate;
 begin
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[0])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[0])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[1])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[1])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[2])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[2])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[3])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[3])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[4])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[4])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[5])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[5])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[7])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[7])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[8])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[8])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[9])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[9])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[10])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[10])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[12])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[12])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[6])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[6])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
   SelectedHighScoreCategory := 12;
-  RedrawHighScoreRows(@PByte8(HighscoreFormPtr)^);
+  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
 end;
 
 { ADDRESS: ENGLISH 0x000d17df }
 procedure THighScoreCategory13Toggle.Activate;
 begin
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[0])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[0])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[1])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[1])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[2])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[2])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[3])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[3])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[4])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[4])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[5])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[5])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[7])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[7])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[8])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[8])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[9])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[9])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[10])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[10])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[11])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[11])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[6])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[6])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
   SelectedHighScoreCategory := 13;
-  RedrawHighScoreRows(@PByte8(HighscoreFormPtr)^);
+  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
 end;
 {$ENDIF}
 
@@ -734,47 +736,47 @@ end;
 procedure THighScoreCategory0Toggle.Activate;
 begin
 {$IFDEF ENGLISH}
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[0])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[0])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[1])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[1])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[2])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[2])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[3])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[3])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[4])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[4])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[5])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[5])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[7])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[7])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[8])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[8])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[9])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[9])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[10])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[10])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[11])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[11])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[12])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[12])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
   SelectedHighScoreCategory := 0;
-  RedrawHighScoreRows(@PByte8(HighscoreFormPtr)^);
+  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
 {$ELSE}
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[0])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[0])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[1])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[1])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[2])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[2])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[3])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[3])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[4])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[4])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
-  SEG24.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[5])
+  UIBASE.PBitmapToggle(@PScoreCategoryView(HighscoreFormPtr)^.CategoryToggles[5])
     ^.ClearSelection(Pointer(PScoreCategoryView(HighscoreFormPtr)^.ImageBits));
   SelectedHighScoreCategory := 0;
-  RedrawHighScoreRows(@PByte8(HighscoreFormPtr)^);
+  RedrawHighScoreRows(@PByteValue(HighscoreFormPtr)^);
 {$ENDIF}
 end;
 
@@ -789,9 +791,9 @@ var ScoreFile: file; IoStatus: Integer;
 begin
 {$IFDEF ENGLISH}
   {$I-}
-  Assign(ScoreFile, PString8(@MAP.TileAnchorA[$150])^ + 'highscor.wav');
+  Assign(ScoreFile, PShortString(@MAP.MapScenarioSoundPaths.SoundDirectory)^ + 'highscor.wav');
   Reset(ScoreFile, 1);
-  BlockRead(ScoreFile, PByte8(MAP.LegacyHighScoreTablePtr)^, $1252);
+  BlockRead(ScoreFile, PByteValue(MAP.LegacyHighScoreTablePtr)^, $1252);
   IoStatus := IOResult;
   Close(ScoreFile);
   for RowIndex := 0 to 9 do begin
@@ -803,9 +805,9 @@ begin
     PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex,5] := PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[RowIndex,5];
     PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex,6] := PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[RowIndex,6];
   end;
-  Assign(ScoreFile, PString8(@MAP.UpgradeDirectoryPath)^ + 'highsco2.wav');
+  Assign(ScoreFile, PShortString(@MAP.UpgradeDirectoryPath)^ + 'highsco2.wav');
   Reset(ScoreFile, 1);
-  BlockRead(ScoreFile, PByte8(MAP.LegacyHighScoreTablePtr)^, $1252);
+  BlockRead(ScoreFile, PByteValue(MAP.LegacyHighScoreTablePtr)^, $1252);
   IoStatus := IOResult;
   Close(ScoreFile);
   for RowIndex := 0 to 9 do begin
@@ -823,9 +825,9 @@ begin
   {$I+}
 {$ELSE}
   {$I-}
-  Assign(ScoreFile, PString8(@MAP.TileAnchorA[$150])^ + 'highscor.wav');
+  Assign(ScoreFile, PShortString(@MAP.MapScenarioSoundPaths.SoundDirectory)^ + 'highscor.wav');
   Reset(ScoreFile, 1);
-  BlockRead(ScoreFile, PByte8(PPointer8(@MAP.HighScoreTablePtr)^)^, $1252);
+  BlockRead(ScoreFile, PByteValue(PPointerSlot(@MAP.HighScoreTablePtr)^)^, $1252);
   IoStatus := IOResult;
   Close(ScoreFile);
   {$I+}
@@ -852,9 +854,9 @@ begin
     PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[RowIndex,5] := PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex,5];
     PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[RowIndex,6] := PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex,6];
   end;
-  Assign(ScoreFile, PString8(@MAP.TileAnchorA[$150])^ + 'highscor.wav');
+  Assign(ScoreFile, PShortString(@MAP.MapScenarioSoundPaths.SoundDirectory)^ + 'highscor.wav');
   Rewrite(ScoreFile, 1);
-  BlockWrite(ScoreFile, PByte8(MAP.LegacyHighScoreTablePtr)^, $1252);
+  BlockWrite(ScoreFile, PByteValue(MAP.LegacyHighScoreTablePtr)^, $1252);
   IoStatus := IOResult;
   Close(ScoreFile);
   for RowIndex := 0 to 9 do begin
@@ -869,17 +871,17 @@ begin
     PLegacyHighScoreTable(MAP.LegacyHighScoreTablePtr)^[RowIndex,6] :=
       PHighScoreTable(MAP.HighScoreTablePtr)^[RowIndex,13];
   end;
-  Assign(ScoreFile, PString8(@MAP.UpgradeDirectoryPath)^ + 'highsco2.wav');
+  Assign(ScoreFile, PShortString(@MAP.UpgradeDirectoryPath)^ + 'highsco2.wav');
   Rewrite(ScoreFile, 1);
-  BlockWrite(ScoreFile, PByte8(MAP.LegacyHighScoreTablePtr)^, $1252);
+  BlockWrite(ScoreFile, PByteValue(MAP.LegacyHighScoreTablePtr)^, $1252);
   IoStatus := IOResult;
   Close(ScoreFile);
   {$I+}
 {$ELSE}
   {$I-}
-  Assign(ScoreFile, PString8(@MAP.TileAnchorA[$150])^ + 'highscor.wav');
+  Assign(ScoreFile, PShortString(@MAP.MapScenarioSoundPaths.SoundDirectory)^ + 'highscor.wav');
   Rewrite(ScoreFile, 1);
-  BlockWrite(ScoreFile, PByte8(PPointer8(@MAP.HighScoreTablePtr)^)^, $1252);
+  BlockWrite(ScoreFile, PByteValue(PPointerSlot(@MAP.HighScoreTablePtr)^)^, $1252);
   IoStatus := IOResult;
   Close(ScoreFile);
   {$I+}
@@ -938,20 +940,20 @@ begin
  PMenuControlDispatchView(@PScoreWindowBytes(@Window)^[$93A])^.Enable(PMenuImageView(@Window)^.Image);
  PMenuControlDispatchView(@PScoreWindowBytes(@Window)^[$A54])^.Enable(PMenuImageView(@Window)^.Image);
  PMenuControlDispatchView(@PScoreWindowBytes(@Window)^[$B6E])^.Enable(PMenuImageView(@Window)^.Image);
- GFX.DrawBitmapText(PMenuImageView(@Window)^.Image,1,16,0,624,0,1,PScoreCaptionRows(PPointer8(@MAP.HighScoreCaptionsPtr)
+ GFX.DrawBitmapText(PMenuImageView(@Window)^.Image,1,16,0,624,0,1,PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)
    ^)^[0]);
  GFX.DrawBitmapText(PMenuImageView(@Window)^.Image,9,0,220,640,0,1,
-   PScoreCaptionRows(PPointer8(@MAP.HighScoreCaptionsPtr)^)^[3]);
+   PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[3]);
  GFX.DrawBitmapText(PMenuImageView(@Window)^.Image,11,0,32,128,0,1,
-   PScoreCaptionRows(PPointer8(@MAP.HighScoreCaptionsPtr)^)^[11]);
+   PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[11]);
  GFX.DrawBitmapText(PMenuImageView(@Window)^.Image,11,128,32,128,0,1,
-   PScoreCaptionRows(PPointer8(@MAP.HighScoreCaptionsPtr)^)^[12]);
+   PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[12]);
  GFX.DrawBitmapText(PMenuImageView(@Window)^.Image,11,256,32,128,0,1,
-   PScoreCaptionRows(PPointer8(@MAP.HighScoreCaptionsPtr)^)^[13]);
+   PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[13]);
  GFX.DrawBitmapText(PMenuImageView(@Window)^.Image,11,384,32,128,0,1,
-   PScoreCaptionRows(PPointer8(@MAP.HighScoreCaptionsPtr)^)^[14]);
+   PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[14]);
  GFX.DrawBitmapText(PMenuImageView(@Window)^.Image,11,512,32,128,0,1,
-   PScoreCaptionRows(PPointer8(@MAP.HighScoreCaptionsPtr)^)^[15]);
+   PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[15]);
  RedrawHighScoreRows(@PMenuImageView(@Window)^);
  TImage(PMenuImageView(@Window)^.Image).Refresh;
  TForm(MAP.HighscoreFormPtr).Show;
@@ -970,7 +972,7 @@ var
 begin
 {$IFDEF ENGLISH}
   {$I-}
-  Assign(CaptionFile, PString8(@MAP.AuktionTxt)^ + 'highscor.txt');
+  Assign(CaptionFile, PShortString(@MAP.AuktionTxt)^ + 'highscor.txt');
   Reset(CaptionFile);
   ReadLn(CaptionFile, Line);
   PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[0] := Line;
@@ -1006,7 +1008,7 @@ begin
   PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[15] := Line;
   IoStatus := IOResult;
   Close(CaptionFile);
-  Assign(CaptionFile, PString8(@MAP.UpgradeDirectoryPath)^ + 'highsco2.txt');
+  Assign(CaptionFile, PShortString(@MAP.UpgradeDirectoryPath)^ + 'highsco2.txt');
   Reset(CaptionFile);
   ReadLn(CaptionFile, Line);
   PAdditionalHighScoreCaptions(MAP.AdditionalHighScoreCaptionsPtr)^[0] := Line;
@@ -1025,40 +1027,40 @@ begin
   {$I+}
 {$ELSE}
   {$I-}
-  Assign(CaptionFile, PString8(@MAP.AuktionTxt)^ + 'highscor.txt');
+  Assign(CaptionFile, PShortString(@MAP.AuktionTxt)^ + 'highscor.txt');
   Reset(CaptionFile);
   ReadLn(CaptionFile, Line);
-  PScoreCaptionRows(PPointer8(@MAP.HighScoreCaptionsPtr)^)^[0] := Line;
+  PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[0] := Line;
   ReadLn(CaptionFile, Line);
-  PScoreCaptionRows(PPointer8(@MAP.HighScoreCaptionsPtr)^)^[1] := Line;
+  PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[1] := Line;
   ReadLn(CaptionFile, Line);
-  PScoreCaptionRows(PPointer8(@MAP.HighScoreCaptionsPtr)^)^[2] := Line;
+  PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[2] := Line;
   ReadLn(CaptionFile, Line);
-  PScoreCaptionRows(PPointer8(@MAP.HighScoreCaptionsPtr)^)^[3] := Line;
+  PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[3] := Line;
   ReadLn(CaptionFile, Line);
-  PScoreCaptionRows(PPointer8(@MAP.HighScoreCaptionsPtr)^)^[4] := Line;
+  PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[4] := Line;
   ReadLn(CaptionFile, Line);
-  PScoreCaptionRows(PPointer8(@MAP.HighScoreCaptionsPtr)^)^[5] := Line;
+  PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[5] := Line;
   ReadLn(CaptionFile, Line);
-  PScoreCaptionRows(PPointer8(@MAP.HighScoreCaptionsPtr)^)^[6] := Line;
+  PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[6] := Line;
   ReadLn(CaptionFile, Line);
-  PScoreCaptionRows(PPointer8(@MAP.HighScoreCaptionsPtr)^)^[7] := Line;
+  PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[7] := Line;
   ReadLn(CaptionFile, Line);
-  PScoreCaptionRows(PPointer8(@MAP.HighScoreCaptionsPtr)^)^[8] := Line;
+  PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[8] := Line;
   ReadLn(CaptionFile, Line);
-  PScoreCaptionRows(PPointer8(@MAP.HighScoreCaptionsPtr)^)^[9] := Line;
+  PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[9] := Line;
   ReadLn(CaptionFile, Line);
-  PScoreCaptionRows(PPointer8(@MAP.HighScoreCaptionsPtr)^)^[10] := Line;
+  PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[10] := Line;
   ReadLn(CaptionFile, Line);
-  PScoreCaptionRows(PPointer8(@MAP.HighScoreCaptionsPtr)^)^[11] := Line;
+  PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[11] := Line;
   ReadLn(CaptionFile, Line);
-  PScoreCaptionRows(PPointer8(@MAP.HighScoreCaptionsPtr)^)^[12] := Line;
+  PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[12] := Line;
   ReadLn(CaptionFile, Line);
-  PScoreCaptionRows(PPointer8(@MAP.HighScoreCaptionsPtr)^)^[13] := Line;
+  PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[13] := Line;
   ReadLn(CaptionFile, Line);
-  PScoreCaptionRows(PPointer8(@MAP.HighScoreCaptionsPtr)^)^[14] := Line;
+  PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[14] := Line;
   ReadLn(CaptionFile, Line);
-  PScoreCaptionRows(PPointer8(@MAP.HighScoreCaptionsPtr)^)^[15] := Line;
+  PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[15] := Line;
   IoStatus := IOResult;
   Close(CaptionFile);
   {$I+}
@@ -1077,16 +1079,16 @@ begin
  Window.PressedActionButtonBitmap:=TBitmap.Create;
  Window.CategoryToggleBitmap:=TBitmap.Create;
  Window.SelectedCategoryToggleBitmap:=TBitmap.Create;
- TBitmap(Window.HighScoreBackgroundBitmap).LoadFromFile(PString8(@MAP.UpgradeDirectoryPath)^+'highsco2.bmp');
+ TBitmap(Window.HighScoreBackgroundBitmap).LoadFromFile(PShortString(@MAP.UpgradeDirectoryPath)^+'highsco2.bmp');
  TBitmap(Window.PrimaryBitmap).LoadFromFile(MAP.BitmapDirectory+'highbu.bmp');
  TBitmap(Window.PressedActionButtonBitmap).LoadFromFile(MAP.BitmapDirectory+'highbupr.bmp');
- TBitmap(Window.CategoryToggleBitmap).LoadFromFile(PString8(@MAP.UpgradeDirectoryPath)^+'strakn2.bmp');
- TBitmap(Window.SelectedCategoryToggleBitmap).LoadFromFile(PString8(@MAP.UpgradeDirectoryPath)^+'strakn2p.bmp');
- TBitmap(Window.HighScoreBackgroundBitmap).LoadFromFile(PString8(@MAP.UpgradeDirectoryPath)^+'highsco2.bmp');
+ TBitmap(Window.CategoryToggleBitmap).LoadFromFile(PShortString(@MAP.UpgradeDirectoryPath)^+'strakn2.bmp');
+ TBitmap(Window.SelectedCategoryToggleBitmap).LoadFromFile(PShortString(@MAP.UpgradeDirectoryPath)^+'strakn2p.bmp');
+ TBitmap(Window.HighScoreBackgroundBitmap).LoadFromFile(PShortString(@MAP.UpgradeDirectoryPath)^+'highsco2.bmp');
  TBitmap(Window.PrimaryBitmap).LoadFromFile(MAP.BitmapDirectory+'highbu.bmp');
  TBitmap(Window.PressedActionButtonBitmap).LoadFromFile(MAP.BitmapDirectory+'highbupr.bmp');
- TBitmap(Window.CategoryToggleBitmap).LoadFromFile(PString8(@MAP.UpgradeDirectoryPath)^+'strakn2.bmp');
- TBitmap(Window.SelectedCategoryToggleBitmap).LoadFromFile(PString8(@MAP.UpgradeDirectoryPath)^+'strakn2p.bmp');
+ TBitmap(Window.CategoryToggleBitmap).LoadFromFile(PShortString(@MAP.UpgradeDirectoryPath)^+'strakn2.bmp');
+ TBitmap(Window.SelectedCategoryToggleBitmap).LoadFromFile(PShortString(@MAP.UpgradeDirectoryPath)^+'strakn2p.bmp');
  PNativeHighScoreCloseButton(@PScoreWindowBytes(@Window)^[$190])^.Initialize(
   @Window.PrimaryBitmap,@Window.PressedActionButtonBitmap,PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[1],9,528,265,100,
     20);
@@ -1215,47 +1217,47 @@ begin
  TBitmap(Window.CategoryToggleBitmap).LoadFromFile(MAP.BitmapDirectory+'strakn.bmp');
  TBitmap(Window.SelectedCategoryToggleBitmap).LoadFromFile(MAP.BitmapDirectory+'straknpr.bmp');
  PNativeHighScoreCloseButton(@PScoreWindowBytes(@Window)^[$190])^.Initialize(
-  @Window.PrimaryBitmap,@Window.PressedActionButtonBitmap,PScoreCaptionRows(PPointer8(@MAP.HighScoreCaptionsPtr)^)^[1],
+  @Window.PrimaryBitmap,@Window.PressedActionButtonBitmap,PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[1],
     9,528,265,100,20);
  PNativeHighScoreBackButton(@PScoreWindowBytes(@Window)^[$2A6])^.Initialize(
   @MAP.ShutdownObjects[0],@MAP.ShutdownObjects[1],'',9,0,0,16,16);
  PNativeHighScoreClearButton(@PScoreWindowBytes(@Window)^[$3BC])^.Initialize(
-  @Window.PrimaryBitmap,@Window.PressedActionButtonBitmap,PScoreCaptionRows(PPointer8(@MAP.HighScoreCaptionsPtr)^)^[2],
+  @Window.PrimaryBitmap,@Window.PressedActionButtonBitmap,PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[2],
     9,421,265,
   100,20);
  PNativeHighScoreCategory1Toggle(@PScoreWindowBytes(@Window)^[$4D2])^.Initialize(
   @Window.CategoryToggleBitmap,@Window.SelectedCategoryToggleBitmap,
-    PScoreCaptionRows(PPointer8(@MAP.HighScoreCaptionsPtr)^)^[4],
+    PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[4],
     0,9,10,8,
   237,160,16);
  PNativeHighScoreCategory2Toggle(@PScoreWindowBytes(@Window)^[$5EC])^.Initialize(
   @Window.CategoryToggleBitmap,@Window.SelectedCategoryToggleBitmap,
-    PScoreCaptionRows(PPointer8(@MAP.HighScoreCaptionsPtr)^)^[5],
+    PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[5],
     0,9,10,8,
   257,160,16);
  PNativeHighScoreCategory3Toggle(@PScoreWindowBytes(@Window)^[$706])^.Initialize(
   @Window.CategoryToggleBitmap,@Window.SelectedCategoryToggleBitmap,
-    PScoreCaptionRows(PPointer8(@MAP.HighScoreCaptionsPtr)^)^[6],
+    PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[6],
     0,9,10,8,
   277,160,16);
  PNativeHighScoreCategory4Toggle(@PScoreWindowBytes(@Window)^[$820])^.Initialize(
   @Window.CategoryToggleBitmap,@Window.SelectedCategoryToggleBitmap,
-    PScoreCaptionRows(PPointer8(@MAP.HighScoreCaptionsPtr)^)^[7],
+    PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[7],
     0,9,10,
   192,237,160,16);
  PNativeHighScoreCategory5Toggle(@PScoreWindowBytes(@Window)^[$93A])^.Initialize(
   @Window.CategoryToggleBitmap,@Window.SelectedCategoryToggleBitmap,
-    PScoreCaptionRows(PPointer8(@MAP.HighScoreCaptionsPtr)^)^[8],
+    PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[8],
     0,9,10,
   192,257,160,16);
  PNativeHighScoreCategory6Toggle(@PScoreWindowBytes(@Window)^[$A54])^.Initialize(
   @Window.CategoryToggleBitmap,@Window.SelectedCategoryToggleBitmap,
-    PScoreCaptionRows(PPointer8(@MAP.HighScoreCaptionsPtr)^)^[9],
+    PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[9],
     0,9,10,
   192,277,160,16);
  PNativeHighScoreCategory0Toggle(@PScoreWindowBytes(@Window)^[$B6E])^.Initialize(
   @Window.CategoryToggleBitmap,@Window.SelectedCategoryToggleBitmap,
-    PScoreCaptionRows(PPointer8(@MAP.HighScoreCaptionsPtr)^)^[10]
+    PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[10]
     ,0,9,10,
   392,237,160,16);
  TForm(@Window).Height:=300;TForm(@Window).Width:=640;
@@ -1319,8 +1321,8 @@ begin
   FreeMem(MAP.LegacyHighScoreTablePtr, $1252);
   FreeMem(MAP.AdditionalHighScoreCaptionsPtr, $600);
 {$ELSE}
-  FreeMem(PPointer8(@MAP.HighScoreCaptionsPtr)^, $1000);
-  FreeMem(PPointer8(@MAP.HighScoreTablePtr)^, $1252);
+  FreeMem(PPointerSlot(@MAP.HighScoreCaptionsPtr)^, $1000);
+  FreeMem(PPointerSlot(@MAP.HighScoreTablePtr)^, $1252);
 {$ENDIF}
 end;
 
@@ -1333,13 +1335,13 @@ begin
   GetMem(MAP.HighScoreTablePtr, $24A4);
   GetMem(MAP.LegacyHighScoreTablePtr, $1252);
   GetMem(MAP.AdditionalHighScoreCaptionsPtr, $600);
-  LoadHighScoreCaptions(@PByte8(Window)^);
-  ReadHighScoreFiles(@PByte8(Window)^);
+  LoadHighScoreCaptions(@PByteValue(Window)^);
+  ReadHighScoreFiles(@PByteValue(Window)^);
 {$ELSE}
-  GetMem(PPointer8(@MAP.HighScoreCaptionsPtr)^, $1000);
-  GetMem(PPointer8(@MAP.HighScoreTablePtr)^, $1252);
-  LoadHighScoreCaptions(@PByte8(Window)^);
-  ReadHighScoreFiles(@PByte8(Window)^);
+  GetMem(PPointerSlot(@MAP.HighScoreCaptionsPtr)^, $1000);
+  GetMem(PPointerSlot(@MAP.HighScoreTablePtr)^, $1252);
+  LoadHighScoreCaptions(@PByteValue(Window)^);
+  ReadHighScoreFiles(@PByteValue(Window)^);
 {$ENDIF}
 end;
 
@@ -1353,32 +1355,32 @@ begin
     (PButton8(@PScoreWindowBytes(Self)^[$190])^.HandleMouseDown(X, Y, PMenuImageView(Self)^.Image) or
      PButton8(@PScoreWindowBytes(Self)^[$2A6])^.HandleMouseDown(X, Y, PMenuImageView(Self)^.Image) or
      PButton8(@PScoreWindowBytes(Self)^[$3BC])^.HandleMouseDown(X, Y, PMenuImageView(Self)^.Image) or
-     SEG24.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$4D2]) or
-     SEG24.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$5EC]) or
-     SEG24.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$706]) or
-     SEG24.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$820]) or
-     SEG24.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$93A]) or
-     SEG24.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$A54]) or
-     SEG24.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$C88]) or
-     SEG24.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$DA2]) or
-     SEG24.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$EBC]) or
-     SEG24.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$FD6]) or
-     SEG24.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$10F0]) or
-     SEG24.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$120A]) or
-     SEG24.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$B6E])) then
+     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$4D2]) or
+     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$5EC]) or
+     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$706]) or
+     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$820]) or
+     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$93A]) or
+     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$A54]) or
+     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$C88]) or
+     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$DA2]) or
+     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$EBC]) or
+     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$FD6]) or
+     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$10F0]) or
+     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$120A]) or
+     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$B6E])) then
     TImage(PMenuImageView(Self)^.Image).Refresh;
 {$ELSE}
   if (ssLeft in Shift) and
     (PButton8(@PScoreWindowBytes(Self)^[$190])^.HandleMouseDown(X, Y, PMenuImageView(Self)^.Image) or
      PButton8(@PScoreWindowBytes(Self)^[$2A6])^.HandleMouseDown(X, Y, PMenuImageView(Self)^.Image) or
      PButton8(@PScoreWindowBytes(Self)^[$3BC])^.HandleMouseDown(X, Y, PMenuImageView(Self)^.Image) or
-     SEG24.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$4D2]) or
-     SEG24.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$5EC]) or
-     SEG24.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$706]) or
-     SEG24.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$820]) or
-     SEG24.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$93A]) or
-     SEG24.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$A54]) or
-     SEG24.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$B6E])) then
+     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$4D2]) or
+     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$5EC]) or
+     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$706]) or
+     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$820]) or
+     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$93A]) or
+     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$A54]) or
+     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$B6E])) then
     TImage(PMenuImageView(Self)^.Image).Refresh;
 {$ENDIF}
 end;

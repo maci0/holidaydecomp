@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 REFERENCE = ROOT / "original/holiday_en.exe"
 CAPTURES = (
     "MAP.UpgradeDirectoryPath", "DATEN.ScenarioStateFlags", "DATEN.EndingFinanceColorState", "DATEN.EndingScoreState",
-    "MAP.FinanceMenuFormPtr", "DATEN.MusicOptionBytes", "MAP.TileAnchorB[$FC]",
+    "MAP.FinanceMenuFormPtr", "DATEN.MusicOptionBytes", "MAP.ContextHintFormSlot.FormPointer",
     "Forms.Application", "MAP.DummyFormPtr", "MAP.Pad4E8C[$7A]", "MAP.Pad4F9C[$8E]",
 )
 
@@ -233,7 +233,7 @@ class EnglishEndingsTest(unittest.TestCase):
             "ShowGameOutcomeMovie", 0x128D, 1121, 406, "\nbegin\n R.Image1.Show;")
         self.assertEqual(ai[0].op_str, "0x100, 0")
         c, sdk, excluded = self.bindings(), self.sdk(), set()
-        bindings = {0x5B: c["DATEN.MusicOptionBytes"] + 1, 0x7B6E: c["MAP.TileAnchorB[$FC]"],
+        bindings = {0x5B: c["DATEN.MusicOptionBytes"] + 1, 0x7B6E: c["MAP.ContextHintFormSlot.FormPointer"],
                     0x7CF6: c["Forms.Application"], 0x6848: c["MAP.DummyFormPtr"],
                     0x71: c["DATEN.EndingFinanceColorState"] + 1, 0x6F: c["DATEN.ScenarioStateFlags"] + 1,
                     0x6E: c["DATEN.ScenarioStateFlags"], 0x5098: c["MAP.Pad4E8C[$7A]"],

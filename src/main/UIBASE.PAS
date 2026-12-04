@@ -1,4 +1,4 @@
-unit SEG24;
+unit UIBASE;
 { Reconstructed scaffold, holiday.exe code segment 24 (7430 bytes).
   This is unit; the original kept its forms inside the segment's own  unit (docs/tree.md).
   Evidence: no strings, logic-only unit, name unknown.
@@ -255,7 +255,7 @@ function HandleTextInputPointer(PointerX, PointerY: Word; Image: Pointer; var Ba
 procedure InsertTextInputCharacter(CharacterCode: ShortInt; var InputStorage);
 
 
-{$I SEG24.INC}
+{$I UIBASE.INC}
 
 implementation
 

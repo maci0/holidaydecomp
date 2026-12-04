@@ -13,7 +13,7 @@ interface
 uses DATVIEWS, WinTypes, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils;
 {$ELSE}
 uses DATMENU, WinTypes, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN,
-  SEG24;
+  UIBASE;
 {$ENDIF}
 
 
@@ -35,7 +35,7 @@ implementation
 
 {$IFDEF ENGLISH}
 uses WINPROCS, DIALOGS, ABRECHNE, BACKGROU, DATEN, SCHIRM, ENDE, GFX, DATMENU, MONITOR, ANIM,
-  SOUND, MAP, SEG24;
+  SOUND, MAP, UIBASE;
 {$ELSE}
 uses WinProcs, Dialogs, BACKGROU, SCHIRM, ENDE, GFX, MONITOR, ANIM, SOUND, MAP;
 {$ENDIF}
@@ -76,7 +76,7 @@ begin
  TForm(@P).Height:=16;
  TControl(@P).BringToFront;
  end;
- PWord8(@DATEN.UnresolvedHelpSettingBytes)^:=10;
+ PWordValue(@DATEN.UnresolvedHelpSettingBytes)^:=10;
 end;
 
 { ADDRESS: MAIN 0x00083ead }

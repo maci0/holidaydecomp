@@ -12,13 +12,13 @@ implementation
 {$IFDEF ENGLISH}
 uses MPLAYER, BUTTONS, EXTCTRLS, GRAPHICS, CONTROLS, FORMS, CLASSES, SYSUTILS, DIALOGS, SESSION,
   HELP, BACKGROU, DATEN, BAUMENU, SCHIRM, ENDE, AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU,
-  DATMENU, KOMPASS, MONITOR, DARSTELL, START, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, SEG15, UBERMENU,
-  SOUND, BAUEN, MAP, UEMAP2;
+  DATMENU, KOMPASS, MONITOR, DARSTELL, START, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ,
+  UBERMENU, SOUND, BAUEN, MAP, UEMAP2;
 {$ELSE}
 uses MPlayer, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, Dialogs, BACKGROU,
   DATEN, BAUMENU, SCHIRM, ENDE, AUKTION, SABOTAGE, GFX, INFOBOXU, DATMENU, KOMPASS, MONITOR,
-  DARSTELL, START, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, SEG15, UBERMENU, WASNUN, PAUSE, HELP, SOUND,
-  BAUEN, MAP, UEMAP2;
+  DARSTELL, START, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, WASNUN, PAUSE, HELP,
+  SOUND, BAUEN, MAP, UEMAP2;
 {$ENDIF}
 { ADDRESS: MAIN 0x00000243 }
 procedure WriteTerrainSnapshot;
@@ -316,13 +316,13 @@ begin
  PInstallationPath(@MAP.Pad4D50)^:=SetupLine;
  MAP.GameDataDirectory:=PInstallationPath(@MAP.Pad4D50)^+'Data\';
  PInstallationPath(@MAP.AuktionTxt)^:=PInstallationPath(@MAP.Pad4D50)^+'Texte\';
- PInstallationPath(@MAP.TileAnchorA[$2C])^:='Maps\';
+ MAP.MapScenarioSoundPaths.MapDirectory:='Maps\';
 {$IFDEF ENGLISH}
  PInstallationPath(@MAP.UpgradeDirectoryPath)^:='Upgrade\';
 {$ENDIF}
- PInstallationPath(@MAP.TileAnchorA[$BE])^:=PInstallationPath(@MAP.Pad4D50)^+'Szenario\';
- PInstallationPath(@MAP.TileAnchorA[$150])^:='Sound\';
- PInstallationPath(@MAP.Pad4E8C[$7A])^:='Musik\';
+ MAP.MapScenarioSoundPaths.ScenarioDirectory:=PInstallationPath(@MAP.Pad4D50)^+'Szenario\';
+ MAP.MapScenarioSoundPaths.SoundDirectory:='Sound\';
+ MAP.MusicDirectoryView.Directory:='Musik\';
  ReadLn(SetupFile,SetupLine);
 {$IFDEF ENGLISH}
  case Byte(1) of
@@ -373,15 +373,15 @@ begin
  if SetupLine='0' then MAP.BitmapDirectory:='Grafik\'
  else MAP.BitmapDirectory:=PInstallationPath(@MAP.Pad4D50)^+'Grafik\';
  ReadLn(SetupFile,SetupLine);
- if SetupLine='L' then PInstallationPath(@MAP.Pad4F9C[$8E])^:=PInstallationPath(@MAP.Pad4D50)^+'Filmlo\'
- else PInstallationPath(@MAP.Pad4F9C[$8E])^:=PInstallationPath(@MAP.Pad4D50)^+'Filmhi\';
+ if SetupLine='L' then MAP.MovieDirectoryView.Directory:=PInstallationPath(@MAP.Pad4D50)^+'Filmlo\'
+ else MAP.MovieDirectoryView.Directory:=PInstallationPath(@MAP.Pad4D50)^+'Filmhi\';
  ReadLn(SetupFile,SetupLine);
  DATEN.WaveAudioInstalled:=Ord(SetupLine<>'N');
  MAP.Pad54DC[0]:=0;
  if DATEN.WaveAudioInstalled<>0 then
   if SetupLine='L' then
   begin
-   PInstallationPath(@MAP.TileAnchorA[$150])^:='SoundLo\';
+   MAP.MapScenarioSoundPaths.SoundDirectory:='SoundLo\';
    MAP.Pad54DC[0]:=1;
   end;
  CloseFile(SetupFile);
@@ -389,38 +389,38 @@ begin
 {$IFDEF ENGLISH}
  AdditionalEndingMoviesAvailable:=True;
  AdditionalEndingMoviesAvailable:=
-  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'ABFries.avi') and
-  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'ABCamper.avi') and
-  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'ABBBonly.avi') and
-  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'ABPRWund.avi') and
-  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'ABHurry.avi') and
-  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'ABChalle.avi');
+  FileExists(MAP.MovieDirectoryView.Directory+'ABFries.avi') and
+  FileExists(MAP.MovieDirectoryView.Directory+'ABCamper.avi') and
+  FileExists(MAP.MovieDirectoryView.Directory+'ABBBonly.avi') and
+  FileExists(MAP.MovieDirectoryView.Directory+'ABPRWund.avi') and
+  FileExists(MAP.MovieDirectoryView.Directory+'ABHurry.avi') and
+  FileExists(MAP.MovieDirectoryView.Directory+'ABChalle.avi');
  if not(AdditionalEndingMoviesAvailable and
 {$ELSE}
  if not(
 {$ENDIF}
   FileExists(MAP.GameDataDirectory+'Modatyp.dat') and
-  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'abende.avi') and
-  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'abgeld.avi') and
-  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'abking.avi') and
-  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'ableute.avi') and
-  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'abluxus.avi') and
-  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'aboeko.avi') and
-  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'abpleite.avi') and
-  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'absurfer.avi') and
-  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'haitauch.avi') and
-  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'miss.avi') and
-  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'oel.avi') and
-  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'piranhas.avi') and
-  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'pleite.avi') and
-  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'ratten.avi') and
-  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'saufbier.avi') and
-  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'spreng.avi') and
-  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'stink.avi') and
-  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'surfwm.avi') and
-  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'tennis.avi') and
-  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'tuschel.avi') and
-  FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'abrente.avi'))then
+  FileExists(MAP.MovieDirectoryView.Directory+'abende.avi') and
+  FileExists(MAP.MovieDirectoryView.Directory+'abgeld.avi') and
+  FileExists(MAP.MovieDirectoryView.Directory+'abking.avi') and
+  FileExists(MAP.MovieDirectoryView.Directory+'ableute.avi') and
+  FileExists(MAP.MovieDirectoryView.Directory+'abluxus.avi') and
+  FileExists(MAP.MovieDirectoryView.Directory+'aboeko.avi') and
+  FileExists(MAP.MovieDirectoryView.Directory+'abpleite.avi') and
+  FileExists(MAP.MovieDirectoryView.Directory+'absurfer.avi') and
+  FileExists(MAP.MovieDirectoryView.Directory+'haitauch.avi') and
+  FileExists(MAP.MovieDirectoryView.Directory+'miss.avi') and
+  FileExists(MAP.MovieDirectoryView.Directory+'oel.avi') and
+  FileExists(MAP.MovieDirectoryView.Directory+'piranhas.avi') and
+  FileExists(MAP.MovieDirectoryView.Directory+'pleite.avi') and
+  FileExists(MAP.MovieDirectoryView.Directory+'ratten.avi') and
+  FileExists(MAP.MovieDirectoryView.Directory+'saufbier.avi') and
+  FileExists(MAP.MovieDirectoryView.Directory+'spreng.avi') and
+  FileExists(MAP.MovieDirectoryView.Directory+'stink.avi') and
+  FileExists(MAP.MovieDirectoryView.Directory+'surfwm.avi') and
+  FileExists(MAP.MovieDirectoryView.Directory+'tennis.avi') and
+  FileExists(MAP.MovieDirectoryView.Directory+'tuschel.avi') and
+  FileExists(MAP.MovieDirectoryView.Directory+'abrente.avi'))then
  begin
   THintergrund(MAP.BackgroundFormPtr).Timer1.Enabled:=False;
 {$IFDEF ENGLISH}
@@ -487,15 +487,15 @@ begin
   TerrainPresetRow := 2;
   TerrainPresetColumn := 2;
   GeneratedRiverCount := 5;
-  PWord11(@EconomyDifficultyBytes)^ := 0;
-  PWord11(@InitialKind12ChanceBytes[0])^ := $14;
+  PWordValue(@EconomyDifficultyBytes)^ := 0;
+  PWordValue(@InitialKind12ChanceBytes[0])^ := $14;
   PLongIntValue(@GameSpeedPeriodLowBytes)^ := 4;
-  PWord11(@StatusMessageTicksBytes)^ := 0;
-  PWord11(@UnresolvedHelpSettingBytes)^ := 0;
+  PWordValue(@StatusMessageTicksBytes)^ := 0;
+  PWordValue(@UnresolvedHelpSettingBytes)^ := 0;
   ScheduledEventPhase := 0;
   Data0000_00A0[0] := 0;
-  PWord11(@LevelingMinHeightSeedBytes)^ := $14;
-  PWord11(@RenderOptionStorage[0])^ := 1;
+  PWordValue(@LevelingMinHeightSeedBytes)^ := $14;
+  PWordValue(@RenderOptionStorage[0])^ := 1;
   RenderOptionStorage[2] := 0;
   PLongIntValue(@RenderOptionStorage[4])^ := 8;
   PLongIntValue(@SlopeAndDisplayStorage[18])^ := $01950270;

@@ -9,12 +9,12 @@ program HOLIDAY;
 uses Forms, WinProcs, STATEIO, SESSION, DUMMY, HELP, ABRECHNE, BACKGROU, DATEN, MIDIPLAY, COMMONTX,
   BAUMENU, MAPTOOLS, SCHIRM, ENDE, TIMEEVNT, AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU,
   GAMELOAD, DATMENU, KOMPASS, MONITOR, DARSTELL, START, LADEN, WAVEFX, OPTIONEN, HIGHSCOR, SCHLUSS,
-  GELDMENU, SEG15, UBERMENU, CREDIT, ANIM, EREIGN, OBJEKT, SOUND, BAUEN, MAP, UEMAP2, SEG24;
+  GELDMENU, WORLDOBJ, UBERMENU, CREDIT, ANIM, EREIGN, OBJEKT, SOUND, BAUEN, MAP, UEMAP2, UIBASE;
 {$ELSE}
 uses Forms, WinProcs, STATEIO, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUMENU, SCHIRM, ENDE, AUKTION,
   SABOTAGE, GFX, INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL, START, LADEN, OPTIONEN, HIGHSCOR,
-  SCHLUSS, GELDMENU, SEG15, UBERMENU, CREDIT, WASNUN, PAUSE, HELP, ANIM, EREIGN, OBJEKT, SOUND,
-  BAUEN, MAP, UEMAP2, SEG24;
+  SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, CREDIT, WASNUN, PAUSE, HELP, ANIM, EREIGN, OBJEKT, SOUND,
+  BAUEN, MAP, UEMAP2, UIBASE;
 {$ENDIF}
 {$IFDEF ENGLISH}
 {$R HOLIDAYE.RES}
@@ -23,7 +23,7 @@ uses Forms, WinProcs, STATEIO, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUMENU, SCHIRM
 {$ENDIF}
 
 type
-  PPointer0=^Pointer;
+  PPointerSlot=^Pointer;
   TModuleState=packed record
     Module:Word;
   end;
@@ -45,22 +45,22 @@ begin
     Application.Title := 'Holiday Island';
     Application.CreateForm(THintergrund, MAP.BackgroundFormPtr);
     STATEIO.LoadAndValidateInstallationPaths;
-    Application.CreateForm(TAuktionsform, PPointer0(@MAP.Pad653E[6])^);
+    Application.CreateForm(TAuktionsform, PPointerSlot(@MAP.Pad653E[6])^);
     Application.CreateForm(TBaumenue, MAP.BuildMenuFormPtr);
-    Application.CreateForm(TDateimenue, PPointer0(@MAP.Pad6600)^);
+    Application.CreateForm(TDateimenue, PPointerSlot(@MAP.FileMenuState.FormPtr)^);
     Application.CreateForm(TDummyForm, MAP.DummyFormPtr);
     Application.CreateForm(TEndeform, MAP.EndFormPtr);
     Application.CreateForm(TGeldmenuform, MAP.FinanceMenuFormPtr);
-    Application.CreateForm(THelpform, PPointer0(@MAP.TileAnchorB[$FC])^);
+    Application.CreateForm(THelpform, MAP.ContextHintFormSlot.FormPointer);
     Application.CreateForm(Thighscoreform, MAP.HighscoreFormPtr);
     Application.CreateForm(TInfobox2, MAP.InfoBoxFormPtr);
     Application.CreateForm(TKompassform, MAP.CompassFormPtr);
     Application.CreateForm(TLadenForm, MAP.LoadGameFormPtr);
     Application.CreateForm(TFernseher, MAP.MonitorFormPtr);
-    Application.CreateForm(TSabowin, PPointer0(@MAP.Pad65C0)^);
+    Application.CreateForm(TSabowin, PPointerSlot(@MAP.Pad65C0)^);
     Application.CreateForm(THauptschirm, MAP.MainScreenFormPtr);
-    Application.CreateForm(TSchlussform, PPointer0(@MAP.EndingMusicStateView[4])^);
-    Application.CreateForm(Tumenuform, PPointer0(@MAP.MenuWindowOffset)^);
+    Application.CreateForm(TSchlussform, PPointerSlot(@MAP.EndingMusicStateView[4])^);
+    Application.CreateForm(Tumenuform, PPointerSlot(@MAP.MenuWindowOffset)^);
     Application.CreateForm(TUebersichtsmap2, MAP.OverviewMapFormPtr);
     Application.Run;
 {$IFDEF ENGLISH}

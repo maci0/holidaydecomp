@@ -17,10 +17,10 @@ type
     Len: Byte;
     Data: array[0..255] of Byte;
   end;
-  PChar9 = ^Char;
-  PWord9 = ^Word;
+  PCharacter = ^Char;
+  PWordValue = ^Word;
 
-  PPointer9 = ^Pointer;
+  PPointerSlot = ^Pointer;
   TArr9 = array[0..1023] of PChar;
   PArr9 = ^TArr9;
   { 9:0x0A54 and 9:0x1FFD share this record: 0x11c = 284 bytes, ten header Words at 0x00..0x12 with 0x00
@@ -93,9 +93,9 @@ procedure LoadBuildingCategoryNames;
 procedure LoadSabotageText;
 procedure LoadErrorMessages;
 var
-  W3D94: Word;
+  UnresolvedMonitorSpanFirstWord: Word;
   Pad3D96: array[0..5] of Byte;
-  W3D9C: Word;
+  UnresolvedMonitorSpanLastWord: Word;
 
 type
   TFernseher = class(TForm)
@@ -123,12 +123,12 @@ implementation
 {$IFDEF ENGLISH}
 uses WINPROCS, STATEIO, SESSION, DUMMY, HELP, ABRECHNE, BACKGROU, DATEN, MIDIPLAY, COMMONTX,
   BAUMENU, MAPTOOLS, SCHIRM, ENDE, TIMEEVNT, AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU,
-  DATMENU, KOMPASS, DARSTELL, LADEN, WAVEFX, HIGHSCOR, SCHLUSS, GELDMENU, SEG15, UBERMENU, ANIM,
-  OBJEKT, SOUND, BAUEN, MAP, UEMAP2, SEG24;
+  DATMENU, KOMPASS, DARSTELL, LADEN, WAVEFX, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, ANIM,
+  OBJEKT, SOUND, BAUEN, MAP, UEMAP2, UIBASE;
 {$ELSE}
 uses WinProcs, STATEIO, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUMENU, SCHIRM, ENDE, AUKTION, SABOTAGE,
-  GFX, INFOBOXU, DATMENU, KOMPASS, DARSTELL, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, SEG15, UBERMENU,
-  WASNUN, PAUSE, HELP, ANIM, OBJEKT, SOUND, BAUEN, MAP, UEMAP2, SEG24;
+  GFX, INFOBOXU, DATMENU, KOMPASS, DARSTELL, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ,
+  UBERMENU, WASNUN, PAUSE, HELP, ANIM, OBJEKT, SOUND, BAUEN, MAP, UEMAP2, UIBASE;
 {$ENDIF}
 
 {$F-}
@@ -136,7 +136,7 @@ uses WinProcs, STATEIO, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUMENU, SCHIRM, ENDE,
 procedure PlayMonitorVideo(FileName: string);
 type
   TNewsPlaybackView = packed record Pad: Word; Phase: LongInt; end;
-  PPath9 = ^string;
+  PShortString = ^string;
 var
   SavedTimer, SavedEnabled: Boolean;
   TV: TFernseher absolute MAP.MonitorFormPtr;
@@ -169,7 +169,7 @@ SOUND.DeactivateWaveMixer
     TV.Panel1.Top := $19;
     TV.Panel1.Width := $14C;
     MAP.NewsVideoPlaying := 1;
-    TV.MediaPlayer1.FileName := PPath9(@MAP.Pad4F9C[$8E])^ + FileName;
+    TV.MediaPlayer1.FileName := PShortString(@MAP.MovieDirectoryView.Directory)^ + FileName;
     TV.MediaPlayer1.Open;
     TV.MediaPlayer1.Play;
     App.ProcessMessages;
@@ -223,15 +223,15 @@ type
   TText9 = array[0..89, 0..255] of Char;
   PText9 = ^TText9;
   TNames9 = array[0..8] of string;
-  PStringFormat9 = ^string;
-  TNameCell9 = packed record Pad: array[0..3] of Byte; Value: PStringFormat9; end;
+  PShortString = ^string;
+  TNameCell9 = packed record Pad: array[0..3] of Byte; Value: PShortString; end;
   TUnused9 = packed record
     Pad0: array[0..3] of Byte;
-    W4: Word;
+    UnusedFirstWord: Word;
     Pad6: array[0..1] of Byte;
-    W8: Word;
+    UnusedSecondWord: Word;
     PadA: array[0..2] of Byte;
-    B13: Byte;
+    UnusedTrailingByte: Byte;
     PadE: array[0..1] of Byte;
   end;
 var
@@ -244,10 +244,10 @@ var
   NameCell: TNameCell9 absolute MAP.Pad734E;
 begin
   TemplateCharIndex := 1;
-  Unused.B13 := 0;
+  Unused.UnusedTrailingByte := 0;
   FormattedMessage := '';
-  Unused.W8 := 0;
-  Unused.W4 := 0;
+  Unused.UnusedSecondWord := 0;
+  Unused.UnusedFirstWord := 0;
   repeat
     case Texts[Queue^[Index].TemplateCode mod 3]^[Queue^[Index].TemplateCode div 3, TemplateCharIndex] of
       '&':
@@ -382,7 +382,7 @@ type
   PMediaNames9 = ^TMediaNames9;
   THandles9 = packed record Source, Dest, Back: Word; end;
   TMarkerPos9 = packed record Pad: array[0..$59] of Byte; X, Y: Integer; end;
-  PPath9 = ^string;
+  PShortString = ^string;
 var
   TV: TFernseher absolute MAP.MonitorFormPtr;
   Back: Graphics.TBitmap absolute MAP.NewsWindowBackgroundBitmap;
@@ -630,7 +630,7 @@ type
   end;
   TNewsQueueView = array[0..25] of TNewsEntryView;
   PNewsQueueView = ^TNewsQueueView;
-  PIntegerTile9 = ^Integer;
+  PIntegerValue = ^Integer;
   TNewsPlaybackView = packed record Pad: Word; Phase: LongInt; end;
   THandles9 = packed record Source, Dest, Back: Word; end;
   TLabelBounds9 = packed record Pad: array[0..$81] of Byte; Left, Top, Right, Bottom: Integer; end;
@@ -667,14 +667,14 @@ DATEN.ActivateModeButton
     TV.Left := Integer(MAP.NewsWindowLeft);
     if Queue^[Index].Kind = $15 then
     begin
-      GFX.NormalizeMapPoint(MAP.PLong22(@Queue^[Index].EventX)^, Base);
+      GFX.NormalizeMapPoint(MAP.PLongIntValue(@Queue^[Index].EventX)^, Base);
       Kind := DUMMY.ReadBoundedStructureTileKind(Integer(Base.X), Integer(Base.Y));
       for I := 0 to GFX.PMultiTileFootprintTable(MAP.Sel10Board)^[Kind].Width - 1 do
-        for J := 0 to PIntegerTile9(@GFX.PMultiTileFootprintTable(MAP.Sel10Board)^[Kind].HeightLowByte)^ - 1 do
+        for J := 0 to PIntegerValue(@GFX.PMultiTileFootprintTable(MAP.Sel10Board)^[Kind].HeightLowByte)^ - 1 do
         begin
           Pos.X := Integer(Base.X) + I;
           Pos.Y := Integer(Base.Y) + J;
-          ANIM.SpawnActorAtPosition(MAP.PLong22(@Pos)^, $46);
+          ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@Pos)^, $46);
         end;
       TV.Left := 0;
     end;
@@ -724,12 +724,12 @@ type
   TBounds9 = packed record
     AMin, BMin, AMax, BMax: Integer;
   end;
-  TBoundsView9 = packed record
+  TMonitorControlBoundsView = packed record
     Pad: array[0..81] of Byte;
     Rows: array[0..6] of TBounds9;
   end;
 var
-  Bounds: TBoundsView9 absolute KOMPASS.Data1A00_0000;
+  Bounds: TMonitorControlBoundsView absolute KOMPASS.Data1A00_0000;
 begin
   IsMonitorControlHit := PointWithinBounds(X, Y,
     Bounds.Rows[Region].AMin, Bounds.Rows[Region].BMin,
@@ -1143,8 +1143,8 @@ end;
 procedure LoadNewsMonitorResources;
 {$I-}
 type
-  PString9 = ^string;
-  PLong9 = ^LongInt;
+  PShortString = ^string;
+  PLongIntValue = ^LongInt;
   THeader9 = string[30];
   PHeader9 = ^THeader9;
   TPlane9 = array[0..89] of string;
@@ -1169,7 +1169,7 @@ var
 begin
   for I := 0 to 2 do GetMem(Templates[I], $5A00);
   GetMem(MAP.NewsTitleTextPtr, $1F);
-  Assign(F, PString9(@MAP.AuktionTxt)^ + 'nachrich.txt');
+  Assign(F, PShortString(@MAP.AuktionTxt)^ + 'nachrich.txt');
   Reset(F);
   ReadLn(F, Line);
   PHeader9(MAP.NewsTitleTextPtr)^ := Line;
@@ -1208,14 +1208,14 @@ begin
   Close(F);
   for I := 0 to 25 do
   begin
-    PLong9(@PNewsQueueStorage(MAP.NewsQueuePtr)^[I].TimestampWords)^ := -1;
+    PLongIntValue(@PNewsQueueStorage(MAP.NewsQueuePtr)^[I].TimestampWords)^ := -1;
     PNewsQueueStorage(MAP.NewsQueuePtr)^[I].FirstNameIndex := 0;
     PNewsQueueStorage(MAP.NewsQueuePtr)^[I].SecondNameIndex := 0;
     PNewsQueueStorage(MAP.NewsQueuePtr)^[I].FirstAmountBits := nil;
     PNewsQueueStorage(MAP.NewsQueuePtr)^[I].SecondAmountBits := nil;
     PNewsQueueStorage(MAP.NewsQueuePtr)^[I].TemplateCode := 0;
     PNewsQueueStorage(MAP.NewsQueuePtr)^[I].MessageKind := 0;
-    PString9(@PNewsQueueStorage(MAP.NewsQueuePtr)^[I].DateTextBytes)^ := 'kein Datum';
+    PShortString(@PNewsQueueStorage(MAP.NewsQueuePtr)^[I].DateTextBytes)^ := 'kein Datum';
   end;
   MAP.NewsWindowTop := (ScreenHeight - $14E) div 2;
   MAP.NewsWindowLeft := (ScreenWidth - $160) div 2;
@@ -1567,7 +1567,7 @@ WAVEFX.ReadStateHook
 SOUND.ReadStateHook
 {$ENDIF}
 (F);
-  SEG15.ReadFinanceAndStatisticsState(@F);
+  WORLDOBJ.ReadFinanceAndStatisticsState(@F);
   UBERMENU.ReadConstructionDragState(F);
 
 {$IFDEF ENGLISH}
@@ -1659,7 +1659,7 @@ WAVEFX.WriteStateHook
 SOUND.WriteStateHook
 {$ENDIF}
 (F);
-  SEG15.WriteFinanceAndStatisticsState(@F);
+  WORLDOBJ.WriteFinanceAndStatisticsState(@F);
   UBERMENU.WriteConstructionDragState(F);
 
 {$IFDEF ENGLISH}
@@ -1701,15 +1701,15 @@ end;
 procedure LoadBuildingPositions;
 {$I-}
 type
-  PString9 = ^string;
-  TRows9 = array[0..672, 0..11] of Word;
-  PRows9 = ^TRows9;
+  PShortString = ^string;
+  TBuildingPositionRows = array[0..672, 0..11] of Word;
+  PBuildingPositionRows = ^TBuildingPositionRows;
 var
   I: Integer;
   J: ShortInt;
   F: Text;
   S: string;
-  Rows: PRows9 absolute MAP.Pad54F6;
+  Rows: PBuildingPositionRows absolute MAP.Pad54F6;
 begin
   Assign(F, MAP.GameDataDirectory + 'Hauspos.dat');
   Reset(F);
@@ -1731,15 +1731,15 @@ end;
 procedure LoadBuildingNumbers;
 {$I-}
 type
-  PString9 = ^string;
-  TRows9 = array[0..126, 0..7] of Word;
-  PRows9 = ^TRows9;
+  PShortString = ^string;
+  TBuildingNumberRows = array[0..126, 0..7] of Word;
+  PBuildingNumberRows = ^TBuildingNumberRows;
 var
   I: Integer;
   J: ShortInt;
   F: Text;
   S: string;
-  Rows: PRows9 absolute MAP.Sel10Board;
+  Rows: PBuildingNumberRows absolute MAP.Sel10Board;
 begin
   Assign(F, MAP.GameDataDirectory + 'HausNr.dat');
   Reset(F);
@@ -1763,12 +1763,12 @@ end;
 procedure LoadGroupPositions;
 {$I-}
 type
-  PString9 = ^string;
-  TRows9 = array[0..140, 0..5] of Word;
-  PRows9 = ^TRows9;
+  PShortString = ^string;
+  TGroupPositionRows = array[0..140, 0..5] of Word;
+  PGroupPositionRows = ^TGroupPositionRows;
   TSlots9 = packed record
     Pad: array[0..5] of Byte;
-    Rows: PRows9;
+    Rows: PGroupPositionRows;
   end;
 var
   I: Integer;
@@ -1797,15 +1797,15 @@ end;
 procedure LoadGroundNumbers;
 {$I-}
 type
-  PString9 = ^string;
-  TRows9 = array[0..94, 0..1] of Word;
-  PRows9 = ^TRows9;
+  PShortString = ^string;
+  TGroundNumberRows = array[0..94, 0..1] of Word;
+  PGroundNumberRows = ^TGroundNumberRows;
 var
   I: Integer;
   J: ShortInt;
   F: Text;
   S: string;
-  Rows: PRows9 absolute MAP.GroundNumberTablePtr;
+  Rows: PGroundNumberRows absolute MAP.GroundNumberTablePtr;
 begin
   Assign(F, MAP.GameDataDirectory + 'groundNr.dat');
   Reset(F);
@@ -1827,12 +1827,12 @@ end;
 procedure LoadGraphicPositions;
 {$I-}
 type
-  PString9 = ^string;
-  TRows9 = array[0..132, 0..5] of Word;
-  PRows9 = ^TRows9;
+  PShortString = ^string;
+  TGraphicPositionRows = array[0..132, 0..5] of Word;
+  PGraphicPositionRows = ^TGraphicPositionRows;
   TSlots9 = packed record
     Pad: array[0..1] of Byte;
-    Rows: PRows9;
+    Rows: PGraphicPositionRows;
   end;
 var
   I: Integer;
@@ -1863,15 +1863,15 @@ end;
 procedure LoadRoadPositions;
 {$I-}
 type
-  PString9 = ^string;
-  TRows9 = array[0..44, 0..5] of Word;
-  PRows9 = ^TRows9;
+  PShortString = ^string;
+  TRoadPositionRows = array[0..44, 0..5] of Word;
+  PRoadPositionRows = ^TRoadPositionRows;
 var
   I: Integer;
   J: Integer;
   F: Text;
   S: string;
-  Rows: PRows9 absolute MAP.Pad54EA;
+  Rows: PRoadPositionRows absolute MAP.Pad54EA;
 begin
   Assign(F, MAP.GameDataDirectory + 'straspos.dat');
   Reset(F);
@@ -1895,12 +1895,12 @@ end;
 procedure LoadRiverPositions;
 {$I-}
 type
-  PString9 = ^string;
-  TRows9 = array[0..39, 0..5] of Word;
-  PRows9 = ^TRows9;
+  PShortString = ^string;
+  TRiverPositionRows = array[0..39, 0..5] of Word;
+  PRiverPositionRows = ^TRiverPositionRows;
   TSlots9 = packed record
     Pad: array[0..3] of Byte;
-    Rows: PRows9;
+    Rows: PRiverPositionRows;
   end;
 var
   I: Integer;
@@ -1931,15 +1931,15 @@ end;
 procedure LoadBuildingPrices;
 {$I-}
 type
-  PString9 = ^string;
-  TRows9 = array[0..126, 0..3] of LongInt;
-  PRows9 = ^TRows9;
+  PShortString = ^string;
+  TBuildingPriceRows = array[0..126, 0..3] of LongInt;
+  PBuildingPriceRows = ^TBuildingPriceRows;
 var
   I: Integer;
   J: ShortInt;
   F: Text;
   UnusedLine: string;
-  Rows: PRows9 absolute MAP.BuildingPricesPtr;
+  Rows: PBuildingPriceRows absolute MAP.BuildingPricesPtr;
 begin
 {$IFDEF ENGLISH}
   Assign(F, MAP.UpgradeDirectoryPath + 'Hausprei.dat');
@@ -1962,15 +1962,15 @@ end;
 procedure LoadBuildingData;
 {$I-}
 type
-  PString9 = ^string;
-  TRows9 = array[0..126, 0..9] of Word;
-  PRows9 = ^TRows9;
+  PShortString = ^string;
+  TBuildingAttributeRows = array[0..126, 0..9] of Word;
+  PBuildingAttributeRows = ^TBuildingAttributeRows;
 var
   I: Integer;
   J: ShortInt;
   F: Text;
   UnusedLine: string;
-  Rows: PRows9 absolute MAP.BuildingAttributesPtr;
+  Rows: PBuildingAttributeRows absolute MAP.BuildingAttributesPtr;
 begin
   Assign(F, MAP.GameDataDirectory + 'Hausdata.dat');
   Reset(F);
@@ -1988,7 +1988,7 @@ end;
 procedure LoadBuildingNames;
 {$I-}
 type
-  PString9 = ^string;
+  PShortString = ^string;
   TLines9 = array[0..126] of string;
   PLines9 = ^TLines9;
 var
@@ -1999,7 +1999,7 @@ var
   First: PLines9 absolute MAP.BuildingShortNamesPtr;
   Second: PLines9 absolute MAP.BuildingLongNamesPtr;
 begin
-  Assign(F, PString9(@MAP.AuktionTxt)^ + 'HausName.txt');
+  Assign(F, PShortString(@MAP.AuktionTxt)^ + 'HausName.txt');
   Reset(F);
   I := 0;
   Done := False;
@@ -2033,7 +2033,7 @@ end;
 procedure LoadBuildingCategoryNames;
 {$I-}
 type
-  PString9 = ^string;
+  PShortString = ^string;
   TLines9 = array[0..7] of string;
   PLines9 = ^TLines9;
 var
@@ -2042,7 +2042,7 @@ var
   S: string;
   Lines: PLines9 absolute MAP.BuildingCategoryNamesPtr;
 begin
-  Assign(F, PString9(@MAP.AuktionTxt)^ + 'Auswahl.txt');
+  Assign(F, PShortString(@MAP.AuktionTxt)^ + 'Auswahl.txt');
   Reset(F);
   ReadLn(F, S);
   for I := 0 to 7 do
@@ -2058,7 +2058,7 @@ end;
 procedure LoadSabotageText;
 {$I-}
 type
-  PString9 = ^string;
+  PShortString = ^string;
   TTextSlots9 = packed record
     Pad: array[0..7] of Byte;
     First, Second, Third: Pointer;
@@ -2068,17 +2068,17 @@ var
   S: string;
   Slots: TTextSlots9 absolute MAP.Pad734E;
 begin
-  Assign(F, PString9(@MAP.AuktionTxt)^ + 'Sabotext.txt');
+  Assign(F, PShortString(@MAP.AuktionTxt)^ + 'Sabotext.txt');
   Reset(F);
   ReadLn(F, S);
   ReadLn(F, S);
-  PString9(Slots.First)^ := S;
+  PShortString(Slots.First)^ := S;
   ReadLn(F, S);
   ReadLn(F, S);
-  PString9(Slots.Second)^ := S;
+  PShortString(Slots.Second)^ := S;
   ReadLn(F, S);
   ReadLn(F, S);
-  PString9(Slots.Third)^ := S;
+  PShortString(Slots.Third)^ := S;
   Close(F);
 end;
 {$I+}
@@ -2087,7 +2087,7 @@ end;
 procedure LoadErrorMessages;
 {$I-}
 type
-  PString9 = ^string;
+  PShortString = ^string;
   TLines9 = array[1..31] of string;
   PLines9 = ^TLines9;
 var
@@ -2096,7 +2096,7 @@ var
   S: string;
   Lines: PLines9 absolute MAP.StatusMessagesPtr;
 begin
-  Assign(F, PString9(@MAP.AuktionTxt)^ + 'Fehler.txt');
+  Assign(F, PShortString(@MAP.AuktionTxt)^ + 'Fehler.txt');
   Reset(F);
   for I := 1 to 31 do
     if not Eof(F) then

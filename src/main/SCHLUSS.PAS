@@ -9,7 +9,7 @@ unit Schluss;
 {$F+}
 interface
 
-uses MPlayer, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, OPTIONEN, DATEN, SEG24;
+uses MPlayer, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, OPTIONEN, DATEN, UIBASE;
 
 type
   TEndingResumeButton = object(DATEN.TButtonCallbacks)
@@ -45,21 +45,21 @@ type
   PRegionState = ^TRegionState;
   TRegionState = packed record
     RegionId: Integer;
-    F2, F3, F4: Byte;
-    F5: array[0..9] of Byte;
-    FF: Byte;
-    F10: array[0..9] of Byte;
-    F1A, F1E: LongInt;
+    ClassNineOrTenTileCount, TileCountBalancePercent, CompositePercent: Byte;
+    BandCompositePercents: array[0..9] of Byte;
+    WeightedMeanPercent: Byte;
+    BandScoreInputs: array[0..9] of Byte;
+    RequestedTotal, AllowedTotal: LongInt;
     Board22: DATEN.TRegionStatistics;
     BoardEE: DATEN.TRegionStatistics;
     Board1BA: DATEN.TRegionStatistics;
     Board286: DATEN.TRegionStatistics;
-    LandTileCount, Kind12AndFootprintCount, F356: Word;
+    LandTileCount, Kind12AndFootprintCount, SecondaryRegionCount: Word;
     First: PRegionChildReference;
     Second: PRegionChildReference;
     Next: PRegionState;
   end;
-  PSlot13 = ^Pointer;
+  PPointerSlot = ^Pointer;
   TEndingBitmapView = packed record
     Pad: array[0..$193] of Byte;
     SummaryBitmap: TObject;
@@ -106,8 +106,8 @@ procedure FinishEndingMovie(var R: TEndingWindowView);
 procedure ResetFirstRegionChildList;
 procedure ResetSecondRegionChildList;
 procedure ResetPlacementList;
-procedure ResetFirstRegionChildReferences(P: PSlot13);
-procedure ResetSecondRegionChildReferences(P: PSlot13);
+procedure ResetFirstRegionChildReferences(P: PPointerSlot);
+procedure ResetSecondRegionChildReferences(P: PPointerSlot);
 procedure AddFirstRegionChild(TileX, TileY, StructureKind: Byte);
 procedure AddSecondRegionChild(TileX, TileY, StructureKind: Byte);
 procedure AddPlacementNode(TileX, TileY, StructureKind, PlacementByte: Byte);
@@ -450,8 +450,6 @@ const
   MovieFrameBitmapSlot = 1;
   SummaryButtonBitmapSlot = 2;
   PressedSummaryButtonBitmapSlot = 3;
-type
- TPath144=string[144];PPath144=^TPath144;
 
 begin
  Window.MusicActive:=0;
@@ -506,9 +504,6 @@ end;
 
 { ADDRESS: MAIN 0x000d0e68 }
 procedure PlayQuitMovie;
-type
-  TPath144 = string[144];
-  PPath144 = ^TPath144;
 begin
  TControl(@R).Height:=330;
  TControl(@R).Width:=442;
@@ -525,7 +520,7 @@ WAVEFX.DeactivateWaveMixer
 SOUND.DeactivateWaveMixer
 {$ENDIF}
 ;
- R.Filmplayer.FileName:=PPath144(@MAP.Pad4F9C[$8E])^ + 'ABEnde.avi';
+ R.Filmplayer.FileName:=MAP.MovieDirectoryView.Directory + 'ABEnde.avi';
  R.Filmplayer.Open;
  R.Filmplayer.Play;
  R.FilmPlaying:=1;
@@ -549,8 +544,6 @@ end;
 { ADDRESS: ENGLISH 0x000e128d }
 { ADDRESS: MAIN 0x000d1016 }
 procedure ShowGameOutcomeMovie;
-type
- TPath144=string[144];PPath144=^TPath144;
 begin
  R.Image1.Show;
  R.FilmPlaying:=0;R.MovieExitMode:=0;
@@ -563,7 +556,7 @@ MIDIPLAY.StopMusicPlayback
 BAUMENU.StopMusicPlayback
 {$ENDIF}
 ;
- HELP.CollapseControlHeight(TControl(@DATMENU.PByte8(PSlot13(@MAP.TileAnchorB[$FC])^)^));
+ HELP.CollapseControlHeight(TControl(@DATMENU.PByteValue(MAP.ContextHintFormSlot.FormPointer)^));
  MONITOR.CloseNewsMonitor;
  DATEN.SaveAndDisableOtherWindows(14);
  InitializeEndingWindow(R);
@@ -573,15 +566,15 @@ BAUMENU.StopMusicPlayback
  TControl(MAP.DummyFormPtr).Enabled:=True;
  if (DATEN.EndingFinanceColorState[1]<>0) and (DATEN.ScenarioStateFlags[1]=0) then
  begin
-  R.MusikPlayer.FileName:=PPath144(@MAP.Pad4E8C[$7A])^+'gewonn.mid';
+  R.MusikPlayer.FileName:=MAP.MusicDirectoryView.Directory+'gewonn.mid';
   case ShortInt(DATEN.ScenarioStateFlags[0]) of
-   0:R.Filmplayer.FileName:=PPath144(@MAP.Pad4F9C[$8E])^+'ABrente.avi';
-   1:R.Filmplayer.FileName:=PPath144(@MAP.Pad4F9C[$8E])^+'ABgeld.avi';
-   3:R.Filmplayer.FileName:=PPath144(@MAP.Pad4F9C[$8E])^+'ABking.avi';
-   2:R.Filmplayer.FileName:=PPath144(@MAP.Pad4F9C[$8E])^+'ABleute.avi';
-   6:R.Filmplayer.FileName:=PPath144(@MAP.Pad4F9C[$8E])^+'ABoeko.avi';
-   5:R.Filmplayer.FileName:=PPath144(@MAP.Pad4F9C[$8E])^+'ABsurfer.avi';
-   4:R.Filmplayer.FileName:=PPath144(@MAP.Pad4F9C[$8E])^+'ABluxus.avi';
+   0:R.Filmplayer.FileName:=MAP.MovieDirectoryView.Directory+'ABrente.avi';
+   1:R.Filmplayer.FileName:=MAP.MovieDirectoryView.Directory+'ABgeld.avi';
+   3:R.Filmplayer.FileName:=MAP.MovieDirectoryView.Directory+'ABking.avi';
+   2:R.Filmplayer.FileName:=MAP.MovieDirectoryView.Directory+'ABleute.avi';
+   6:R.Filmplayer.FileName:=MAP.MovieDirectoryView.Directory+'ABoeko.avi';
+   5:R.Filmplayer.FileName:=MAP.MovieDirectoryView.Directory+'ABsurfer.avi';
+   4:R.Filmplayer.FileName:=MAP.MovieDirectoryView.Directory+'ABluxus.avi';
   end;
 {$IFDEF ENGLISH}
   { Preserve the unreferenced English short-string pool entries.
@@ -597,19 +590,19 @@ BAUMENU.StopMusicPlayback
     R.Filmplayer.FileName := #0#2#0#$98#9#2#0#3#$18#2#$C6;
   end;
   case ShortInt(DATEN.ScenarioStateFlags[0]) of
-   8:R.Filmplayer.FileName:=PPath144(@MAP.Pad4F9C[$8E])^+'ABFries.avi';
-   9:R.Filmplayer.FileName:=PPath144(@MAP.Pad4F9C[$8E])^+'ABCamper.avi';
-   10:R.Filmplayer.FileName:=PPath144(@MAP.Pad4F9C[$8E])^+'ABBBonly.avi';
-   11:R.Filmplayer.FileName:=PPath144(@MAP.Pad4F9C[$8E])^+'ABPRWund.avi';
-   12:R.Filmplayer.FileName:=PPath144(@MAP.Pad4F9C[$8E])^+'ABHurry.avi';
-   13:R.Filmplayer.FileName:=PPath144(@MAP.Pad4F9C[$8E])^+'ABChalle.avi';
+   8:R.Filmplayer.FileName:=MAP.MovieDirectoryView.Directory+'ABFries.avi';
+   9:R.Filmplayer.FileName:=MAP.MovieDirectoryView.Directory+'ABCamper.avi';
+   10:R.Filmplayer.FileName:=MAP.MovieDirectoryView.Directory+'ABBBonly.avi';
+   11:R.Filmplayer.FileName:=MAP.MovieDirectoryView.Directory+'ABPRWund.avi';
+   12:R.Filmplayer.FileName:=MAP.MovieDirectoryView.Directory+'ABHurry.avi';
+   13:R.Filmplayer.FileName:=MAP.MovieDirectoryView.Directory+'ABChalle.avi';
   end;
 {$ENDIF}
  end
  else
  begin
-  R.MusikPlayer.FileName:=PPath144(@MAP.Pad4E8C[$7A])^+'pleite.mid';
-  R.Filmplayer.FileName:=PPath144(@MAP.Pad4F9C[$8E])^+'ABPleite.avi';
+  R.MusikPlayer.FileName:=MAP.MusicDirectoryView.Directory+'pleite.mid';
+  R.Filmplayer.FileName:=MAP.MovieDirectoryView.Directory+'ABPleite.avi';
  end;
 
 {$IFDEF ENGLISH}
@@ -630,9 +623,6 @@ end;
 procedure ShowEndingSummary;
 const
   SummaryBitmapSlot = 0;
-type
-  TPath144 = string[144];
-  PPath144 = ^TPath144;
 begin
  R.Image1.Hide;
  TControl(@R).Height:=320;
@@ -757,18 +747,15 @@ end;
 
 { ADDRESS: MAIN 0x000d187f }
 procedure TSchlussform.Timer1Timer(Sender: TObject);
-type
-  TPath144 = string[144];
-  PPath144 = ^TPath144;
 begin
  if (UnrecoveredState[$87A]<>0) and (Filmplayer.Length=Filmplayer.Position) then
   FinishEndingMovie(PEndingWindowView(Self)^);
  if (UnrecoveredState[$87B]<>0) and (MusikPlayer.Length=MusikPlayer.Position) then
  begin
-  if MusikPlayer.FileName<>PPath144(@MAP.Pad4E8C[$7A])^ + 'endeloop.mid' then
+  if MusikPlayer.FileName<>MAP.MusicDirectoryView.Directory + 'endeloop.mid' then
   begin
    MusikPlayer.Eject;
-   MusikPlayer.FileName:=PPath144(@MAP.Pad4E8C[$7A])^ + 'endeloop.mid';
+   MusikPlayer.FileName:=MAP.MusicDirectoryView.Directory + 'endeloop.mid';
    MusikPlayer.Open;
   end;
   MusikPlayer.Play;
@@ -815,13 +802,13 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d19e2 }
-procedure ResetFirstRegionChildReferences(P: PSlot13);
+procedure ResetFirstRegionChildReferences(P: PPointerSlot);
 begin
   P^ := nil;
 end;
 
 { ADDRESS: MAIN 0x000d19f5 }
-procedure ResetSecondRegionChildReferences(P: PSlot13);
+procedure ResetSecondRegionChildReferences(P: PPointerSlot);
 begin
   P^ := nil;
 end;
@@ -831,16 +818,16 @@ procedure AddFirstRegionChild(TileX, TileY, StructureKind: Byte);
 type
   PItem = ^TItem;
   TItem = packed record
-    Kind, F1, F2: Byte;
+    Kind, PositiveDivisorMultiplier, DistanceLookupValue: Byte;
     CellX, CellY: SmallInt;
-    F7: Byte;
+    FallbackMultiplier: Byte;
     Next: PItem;
-    FC: LongInt;
-    F10: Word;
+    RequestedCount: LongInt;
+    ClassZeroCount: Word;
     BuildingPrice: LongInt;
-    F16: Byte;
-    F17: array[1..5] of GFX.TMapPoint;
-    F2B: Byte;
+    FeeRatioScore: Byte;
+    AuxiliaryTilePositions: array[1..5] of GFX.TMapPoint;
+    AuxiliaryTileCount: Byte;
   end;
   TFlags = packed record
     Opaque: array[0..$12] of Byte;
@@ -857,15 +844,15 @@ begin
   begin
     CellX := TileX;
     CellY := TileY;
-    F7 := $7F;
+    FallbackMultiplier := $7F;
     Kind := StructureKind;
     BuildingPrice := GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].InitialRecordedPrice;
-    F16 := $50;
-    F2B := 0;
-    F1 := GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Pad0[8];
-    F10 := 0;
-    FC := 0;
-    F2 := Flags.Values[GFX.FindEligibleRegionTileDistance(CellX, CellY,
+    FeeRatioScore := $50;
+    AuxiliaryTileCount := 0;
+    PositiveDivisorMultiplier := GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Pad0[8];
+    ClassZeroCount := 0;
+    RequestedCount := 0;
+    DistanceLookupValue := Flags.Values[GFX.FindEligibleRegionTileDistance(CellX, CellY,
       GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Width + CellX - 1,
       GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Height + CellY - 1)];
     Next := Head;
@@ -881,14 +868,14 @@ procedure AddSecondRegionChild(TileX, TileY, StructureKind: Byte);
 type
   PItem = ^TItem;
   TItem = packed record
-    Kind, F1, F2: Byte;
+    Kind, PositiveDivisorMultiplier, DistanceLookupValue: Byte;
     CellX, CellY: SmallInt;
-    F7: Byte;
+    FallbackMultiplier: Byte;
     Next: PItem;
-    FC, F10: LongInt;
-    F14, F15: Byte;
+    AllocatedCount, RequestedCount: LongInt;
+    ValueBand, AllocatedPercent: Byte;
     BuildingPrice: LongInt;
-    F1A: Byte;
+    ValueRatioScore: Byte;
   end;
   TFlags = packed record
     Opaque: array[0..$12] of Byte;
@@ -906,18 +893,18 @@ begin
     Kind := StructureKind;
     CellX := TileX;
     CellY := TileY;
-    F2 := Flags.Values[GFX.FindEligibleRegionTileDistance(CellX, CellY,
+    DistanceLookupValue := Flags.Values[GFX.FindEligibleRegionTileDistance(CellX, CellY,
       GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Width + CellX - 1,
       GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Height + CellY - 1)];
-    F7 := $7F;
+    FallbackMultiplier := $7F;
     Next := Head;
-    F1 := GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Pad0[8];
-    FC := 0;
-    F10 := 0;
-    F14 := 0;
-    F15 := 0;
+    PositiveDivisorMultiplier := GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Pad0[8];
+    AllocatedCount := 0;
+    RequestedCount := 0;
+    ValueBand := 0;
+    AllocatedPercent := 0;
     BuildingPrice := GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].InitialRecordedPrice;
-    F1A := 0;
+    ValueRatioScore := 0;
   end;
   Head := Node;
   Inc(MAP.SecondRegionChildCount);
@@ -930,7 +917,7 @@ procedure AddPlacementNode(TileX, TileY, StructureKind, PlacementByte: Byte);
 type
   PPlacement = ^TPlacement;
   TPlacement = packed record
-    F0: Byte;
+    UnreadPrefixByte: Byte;
     CellX, CellY: SmallInt;
     TicksRemaining: Word;
     Kind, PlacementDataByte: Byte;
@@ -1030,7 +1017,7 @@ type
   TItem = packed record
     Opaque: array[0..2] of Byte;
     X, Y: Word;
-    F7: Byte;
+    UnreadByteBeforeLink: Byte;
     Next: PItem;
   end;
 var
@@ -1083,7 +1070,7 @@ type
   TItem = packed record
     Opaque: array[0..2] of Byte;
     X, Y: Word;
-    F7: Byte;
+    UnreadByteBeforeLink: Byte;
     Next: PItem;
   end;
 var
@@ -1378,25 +1365,25 @@ begin
   with Head^ do
   begin
     RegionId := MAP.HighestRegionId;
-    F2 := 0;
-    F1A := 0;
-    F1E := 0;
+    ClassNineOrTenTileCount := 0;
+    RequestedTotal := 0;
+    AllowedTotal := 0;
     DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@BoardEE));
     DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@Board22));
     DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@Board1BA));
     DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@Board286));
-    F356 := 0;
+    SecondaryRegionCount := 0;
     Kind12AndFootprintCount := 0;
     LandTileCount := 1;
-    ResetFirstRegionChildReferences(PSlot13(@First));
-    ResetSecondRegionChildReferences(PSlot13(@Second));
-    F3 := $32;
-    F4 := $32;
-    FF := $32;
+    ResetFirstRegionChildReferences(PPointerSlot(@First));
+    ResetSecondRegionChildReferences(PPointerSlot(@Second));
+    TileCountBalancePercent := $32;
+    CompositePercent := $32;
+    WeightedMeanPercent := $32;
     for I := 0 to 9 do
     begin
-      F5[I] := $32;
-      F10[I] := $32;
+      BandCompositePercents[I] := $32;
+      BandScoreInputs[I] := $32;
     end;
   end;
   CreateRegion := MAP.HighestRegionId;
@@ -1413,18 +1400,19 @@ begin
   SourceRegion:=FindRegionById(SourceId);TargetRegion:=FindRegionById(TargetId);
   with TargetRegion^ do
   begin
-   F2:=F2+SourceRegion^.F2;
-   F1A:=F1A+SourceRegion^.F1A;F1E:=F1E+SourceRegion^.F1E;
+   ClassNineOrTenTileCount:=ClassNineOrTenTileCount+SourceRegion^.ClassNineOrTenTileCount;
+   RequestedTotal:=RequestedTotal+SourceRegion^.RequestedTotal;AllowedTotal:=AllowedTotal+SourceRegion^.AllowedTotal;
    BoardEE:=DATEN.AddRegionStatistics(BoardEE,SourceRegion^.BoardEE);
    Board22:=DATEN.AddRegionStatistics(Board22,SourceRegion^.Board22);
    Board1BA:=DATEN.AddRegionStatistics(Board1BA,SourceRegion^.Board1BA);
    Board286:=DATEN.AddRegionStatistics(Board286,SourceRegion^.Board286);
-   F356:=F356+SourceRegion^.F356;Kind12AndFootprintCount:=Kind12AndFootprintCount+SourceRegion^.Kind12AndFootprintCount;
+   SecondaryRegionCount:=SecondaryRegionCount+SourceRegion^.SecondaryRegionCount;Kind12AndFootprintCount:=
+     Kind12AndFootprintCount+SourceRegion^.Kind12AndFootprintCount;
     LandTileCount:=LandTileCount+SourceRegion^.LandTileCount;
    AppendFirstRegionChildReferences(First,SourceRegion^.First);
    AppendSecondRegionChildReferences(Second,SourceRegion^.Second);
-   F3:=$32;F4:=$32;FF:=$32;
-   for Index:=0 to 9 do begin F5[Index]:=$32;F10[Index]:=$32;end;
+   TileCountBalancePercent:=$32;CompositePercent:=$32;WeightedMeanPercent:=$32;
+   for Index:=0 to 9 do begin BandCompositePercents[Index]:=$32;BandScoreInputs[Index]:=$32;end;
   end;
   for HalfX:=0 to 125 do for MapY:=0 to 250 do
    if MAP.TileRegionIdHalfMap^[HalfX,MapY]=SourceId then MAP.TileRegionIdHalfMap^[HalfX,MapY]:=TargetId;
@@ -1490,25 +1478,25 @@ begin
     with Head^ do
     begin
       RegionId := I;
-      F2 := 0;
-      F1A := 0;
-      F1E := 0;
+      ClassNineOrTenTileCount := 0;
+      RequestedTotal := 0;
+      AllowedTotal := 0;
       DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@BoardEE));
       DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@Board22));
       DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@Board1BA));
       DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@Board286));
-      F356 := 0;
+      SecondaryRegionCount := 0;
       Kind12AndFootprintCount := 0;
       LandTileCount := 0;
-      ResetFirstRegionChildReferences(PSlot13(@First));
-      ResetSecondRegionChildReferences(PSlot13(@Second));
-      F3 := $32;
-      F4 := $32;
-      FF := $32;
+      ResetFirstRegionChildReferences(PPointerSlot(@First));
+      ResetSecondRegionChildReferences(PPointerSlot(@Second));
+      TileCountBalancePercent := $32;
+      CompositePercent := $32;
+      WeightedMeanPercent := $32;
       for J := 0 to 9 do
       begin
-        F5[J] := $32;
-        F10[J] := $32;
+        BandCompositePercents[J] := $32;
+        BandScoreInputs[J] := $32;
       end;
     end;
   end;
@@ -1718,16 +1706,16 @@ begin
   begin
     GetMem(Head, $364);
     BlockRead(F, Head^, $364);
-    ResetFirstRegionChildReferences(PSlot13(@Head^.First));
-    ResetSecondRegionChildReferences(PSlot13(@Head^.Second));
+    ResetFirstRegionChildReferences(PPointerSlot(@Head^.First));
+    ResetSecondRegionChildReferences(PPointerSlot(@Head^.Second));
   end;
   Current := Head;
   for I := 2 to MAP.HighestRegionId do
   begin
     GetMem(Node, $364);
     BlockRead(F, Node^, $364);
-    ResetFirstRegionChildReferences(PSlot13(@Node^.First));
-    ResetSecondRegionChildReferences(PSlot13(@Node^.Second));
+    ResetFirstRegionChildReferences(PPointerSlot(@Node^.First));
+    ResetSecondRegionChildReferences(PPointerSlot(@Node^.Second));
     Current^.Next := Node;
     Current := Node;
   end;

@@ -33,12 +33,15 @@ class BaumenuMusicTest(unittest.TestCase):
         (work / "DATAVAL.PAS").write_text("unit DataVal;interface\nconst\n" + "\n".join(pieces) + "\nimplementation\nend.\n")
         maps = (ROOT / "src/main/MAP.PAS").read_text()
         names = ("HighScoreCaptionsPtr", "EndingFormPtr", "MusicTrackEnabledFlags", "SelectedMusicTrack",
-                 "SavedMusicPosition", "ScaledMidiVolume", "Pad4E8C", "BackgroundFormPtr")
+                 "SavedMusicPosition", "ScaledMidiVolume", "Pad4E8C", "MusicDirectoryView", "BackgroundFormPtr")
         declarations = [next(line for line in maps.splitlines() if line.startswith("  " + name + ":")) for name in names]
         declarations.append(next(line for line in maps.splitlines()
                                  if line.startswith("  EndingMusicStateView:")
                                  and line.endswith("absolute HighScoreCaptionsPtr;")))
-        (work / "MAP.PAS").write_text("unit MAP;interface\nvar\n" + "\n".join(declarations) + "\nimplementation\nend.\n")
+        path_type = next(line for line in maps.splitlines() if line.startswith("  TPath144 ="))
+        music_type = re.search(r"(?ms)^  TMusicDirectoryView = packed record.*?^  end;", maps)[0]
+        (work / "MAP.PAS").write_text("unit MAP;interface\ntype\n" + path_type + "\n" + music_type
+                                      + "\nvar\n" + "\n".join(declarations) + "\nimplementation\nend.\n")
         background = (ROOT / "src/main/BACKGROU.PAS").read_text()
         start = background.index("  THintergrund = class(TForm)")
         form = background[start:background.index("\n  private", start)] + "\nend;\n"

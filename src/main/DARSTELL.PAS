@@ -11,16 +11,17 @@ interface
 uses ExtCtrls, Graphics, Classes, SysUtils;
 
 type
-  PPChar10 = ^PChar;
+  PCharPointerSlot = ^PChar;
   TTileKindView = packed record
     Kind: Byte;
   end;
   PTileKindView = ^TTileKindView;
   TRow16 = packed record
-    F0, F1, F2, F3, F4, F5: Byte;
-    F6, F7, F8, F9: Byte;
+    VariantCountLowByte, VariantCountHighByte, QuarterTurnKind, UnresolvedKindByte3, UnresolvedKindByte4,
+      UnresolvedKindByte5: Byte;
+    FootprintWidth, UnresolvedWidthNeighbor, FootprintHeight, UnresolvedHeightNeighbor: Byte;
     FA, FB: Byte;
-    W0C: Integer;
+    FramePeriod: Integer;
     Rest: array[0..1] of Byte;
   end;
   TArr16 = array[0..255] of TRow16;
@@ -102,11 +103,11 @@ end;
 { ADDRESS: MAIN 0x000a0144 }
 procedure ScrollMapView(X,Y:Integer);
 type
-  TView10=packed record
+  TScrollMapFormView=packed record
     Pad0:array[0..$183]of Byte;
     Image:TImage;
   end;
-  PView10=^TView10;
+  PScrollMapFormView=^TScrollMapFormView;
   TDimensions10=packed record
     Pad0:array[0..$11]of Byte;
     Width,Height:Integer;
@@ -129,7 +130,7 @@ begin
       0:begin
         if (Y=0) and (X<>0) and (Abs(X)<18) then
         begin
-          MainMapCanvasHandle:=PView10(MainScreenFormPtr)^.Image.Canvas.Handle;
+          MainMapCanvasHandle:=PScrollMapFormView(MainScreenFormPtr)^.Image.Canvas.Handle;
           if X>0 then
           begin
             WinProcs.BitBlt(MainMapCanvasHandle,0,0,Dimensions.Width-X*32,Dimensions.Height,
@@ -145,7 +146,7 @@ begin
         end
         else if (X=0) and (Y<>0) and (Abs(Y)<23) then
         begin
-          MainMapCanvasHandle:=PView10(MainScreenFormPtr)^.Image.Canvas.Handle;
+          MainMapCanvasHandle:=PScrollMapFormView(MainScreenFormPtr)^.Image.Canvas.Handle;
           if Y>0 then
           begin
             WinProcs.BitBlt(MainMapCanvasHandle,0,0,Dimensions.Width,Dimensions.Height-Y*16,
@@ -164,7 +165,7 @@ begin
       1:begin
         if (X=0) and (Y<>0) and (Abs(Y)<23) then
         begin
-          MainMapCanvasHandle:=PView10(MainScreenFormPtr)^.Image.Canvas.Handle;
+          MainMapCanvasHandle:=PScrollMapFormView(MainScreenFormPtr)^.Image.Canvas.Handle;
           if Y>0 then
           begin
             WinProcs.BitBlt(MainMapCanvasHandle,0,0,Dimensions.Width-Y*32,Dimensions.Height,
@@ -180,7 +181,7 @@ begin
         end
         else if (Y=0) and (X<>0) and (Abs(X)<18) then
         begin
-          MainMapCanvasHandle:=PView10(MainScreenFormPtr)^.Image.Canvas.Handle;
+          MainMapCanvasHandle:=PScrollMapFormView(MainScreenFormPtr)^.Image.Canvas.Handle;
           if X<0 then
           begin
             WinProcs.BitBlt(MainMapCanvasHandle,0,0,Dimensions.Width,X*16+Dimensions.Height,
@@ -199,7 +200,7 @@ begin
       2:begin
         if (Y=0) and (X<>0) and (Abs(X)<18) then
         begin
-          MainMapCanvasHandle:=PView10(MainScreenFormPtr)^.Image.Canvas.Handle;
+          MainMapCanvasHandle:=PScrollMapFormView(MainScreenFormPtr)^.Image.Canvas.Handle;
           if X<0 then
           begin
             WinProcs.BitBlt(MainMapCanvasHandle,0,0,X*32+Dimensions.Width,Dimensions.Height,
@@ -215,7 +216,7 @@ begin
         end
         else if (X=0) and (Y<>0) and (Abs(Y)<23) then
         begin
-          MainMapCanvasHandle:=PView10(MainScreenFormPtr)^.Image.Canvas.Handle;
+          MainMapCanvasHandle:=PScrollMapFormView(MainScreenFormPtr)^.Image.Canvas.Handle;
           if Y<0 then
           begin
             WinProcs.BitBlt(MainMapCanvasHandle,0,0,Dimensions.Width,Y*16+Dimensions.Height,
@@ -234,7 +235,7 @@ begin
       3:begin
         if (X=0) and (Y<>0) and (Abs(Y)<23) then
         begin
-          MainMapCanvasHandle:=PView10(MainScreenFormPtr)^.Image.Canvas.Handle;
+          MainMapCanvasHandle:=PScrollMapFormView(MainScreenFormPtr)^.Image.Canvas.Handle;
           if Y<0 then
           begin
             WinProcs.BitBlt(MainMapCanvasHandle,0,0,Y*32+Dimensions.Width,Dimensions.Height,
@@ -250,7 +251,7 @@ begin
         end
         else if (Y=0) and (X<>0) and (Abs(X)<18) then
         begin
-          MainMapCanvasHandle:=PView10(MainScreenFormPtr)^.Image.Canvas.Handle;
+          MainMapCanvasHandle:=PScrollMapFormView(MainScreenFormPtr)^.Image.Canvas.Handle;
           if X>0 then RenderFullMapView
           else
           begin
@@ -313,10 +314,10 @@ begin
     0, $15, $0c, $1f, $24: RotateTileKindAndFrame := Frame;
   else
     begin
-    RotateTileKindAndFrame := RotateTileFrameIndex(PSel16(Sel10Board)^[Tile.Kind].F6,
-      PSel16(Sel10Board)^[Tile.Kind].F8, Frame mod PSel16(Sel10Board)^[Tile.Kind].W0C);
+    RotateTileKindAndFrame := RotateTileFrameIndex(PSel16(Sel10Board)^[Tile.Kind].FootprintWidth,
+      PSel16(Sel10Board)^[Tile.Kind].FootprintHeight, Frame mod PSel16(Sel10Board)^[Tile.Kind].FramePeriod);
     case MapFacing of
-      1, 3: Tile.Kind := PSel16(Sel10Board)^[Tile.Kind].F2;
+      1, 3: Tile.Kind := PSel16(Sel10Board)^[Tile.Kind].QuarterTurnKind;
     end;
     case MapFacing of
       2, 1:
@@ -438,7 +439,7 @@ end;
 { ADDRESS: MAIN 0x000a0e68 }
 procedure RenderMapColumns(First,Last,Shift:Integer);
 type
-  TState10=packed record
+  TMapColumnRenderState=packed record
     Tables:array[0..8]of Pointer;
     Span,HalfWidth:Word;
     Height:Integer;
@@ -541,7 +542,7 @@ var
   Palette,Level:Byte;
   ObjectIndex,GroundIndex:Integer;
   AllowGround,HasObject:Boolean;
-  R:TState10 absolute SlopeRotationTablePtr;
+  R:TMapColumnRenderState absolute SlopeRotationTablePtr;
   Roots:TRoots10 absolute Pad54DC;
   Extra:TExtra10 absolute Pad54EA;
   Objects:PRectsArray10 absolute Pad54F6;

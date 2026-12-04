@@ -84,31 +84,31 @@ type
   TNativeHighScoreCategory0Toggle = object(THighScoreCategory0Toggle) end;
 
 var
-  ScoreCloseButtonVMT: SEG24.TControlVMT7 absolute ScoreCloseButtonVMTAnchor;
+  ScoreCloseButtonVMT: UIBASE.TControlVMT7 absolute ScoreCloseButtonVMTAnchor;
   BytesScoreCloseButtonVMT: array[0..35] of Byte absolute ScoreCloseButtonVMTAnchor;
-  ScoreBackButtonVMT: SEG24.TControlVMT7 absolute ScoreBackButtonVMTAnchor;
+  ScoreBackButtonVMT: UIBASE.TControlVMT7 absolute ScoreBackButtonVMTAnchor;
   BytesScoreBackButtonVMT: array[0..35] of Byte absolute ScoreBackButtonVMTAnchor;
-  ScoreClearButtonVMT: SEG24.TControlVMT7 absolute ScoreClearButtonVMTAnchor;
+  ScoreClearButtonVMT: UIBASE.TControlVMT7 absolute ScoreClearButtonVMTAnchor;
   BytesScoreClearButtonVMT: array[0..35] of Byte absolute ScoreClearButtonVMTAnchor;
-  ScoreCategory1VMT: SEG24.TControlVMT6 absolute ScoreCategory1VMTAnchor;
+  ScoreCategory1VMT: UIBASE.TControlVMT6 absolute ScoreCategory1VMTAnchor;
   BytesScoreCategory1VMT: array[0..31] of Byte absolute ScoreCategory1VMTAnchor;
-  ScoreCategory2VMT: SEG24.TControlVMT6 absolute ScoreCategory2VMTAnchor;
+  ScoreCategory2VMT: UIBASE.TControlVMT6 absolute ScoreCategory2VMTAnchor;
   BytesScoreCategory2VMT: array[0..31] of Byte absolute ScoreCategory2VMTAnchor;
-  ScoreCategory3VMT: SEG24.TControlVMT6 absolute ScoreCategory3VMTAnchor;
+  ScoreCategory3VMT: UIBASE.TControlVMT6 absolute ScoreCategory3VMTAnchor;
   BytesScoreCategory3VMT: array[0..31] of Byte absolute ScoreCategory3VMTAnchor;
-  ScoreCategory4VMT: SEG24.TControlVMT6 absolute ScoreCategory4VMTAnchor;
+  ScoreCategory4VMT: UIBASE.TControlVMT6 absolute ScoreCategory4VMTAnchor;
   BytesScoreCategory4VMT: array[0..31] of Byte absolute ScoreCategory4VMTAnchor;
-  ScoreCategory5VMT: SEG24.TControlVMT6 absolute ScoreCategory5VMTAnchor;
+  ScoreCategory5VMT: UIBASE.TControlVMT6 absolute ScoreCategory5VMTAnchor;
   BytesScoreCategory5VMT: array[0..31] of Byte absolute ScoreCategory5VMTAnchor;
-  ScoreCategory6VMT: SEG24.TControlVMT6 absolute ScoreCategory6VMTAnchor;
+  ScoreCategory6VMT: UIBASE.TControlVMT6 absolute ScoreCategory6VMTAnchor;
   BytesScoreCategory6VMT: array[0..31] of Byte absolute ScoreCategory6VMTAnchor;
 {$IFDEF ENGLISH}
-  ScoreCategory8VMT: SEG24.TControlVMT6 absolute ScoreCategory8VMTAnchor;
-  ScoreCategory9VMT: SEG24.TControlVMT6 absolute ScoreCategory9VMTAnchor;
-  ScoreCategory10VMT: SEG24.TControlVMT6 absolute ScoreCategory10VMTAnchor;
-  ScoreCategory11VMT: SEG24.TControlVMT6 absolute ScoreCategory11VMTAnchor;
-  ScoreCategory12VMT: SEG24.TControlVMT6 absolute ScoreCategory12VMTAnchor;
-  ScoreCategory13VMT: SEG24.TControlVMT6 absolute ScoreCategory13VMTAnchor;
+  ScoreCategory8VMT: UIBASE.TControlVMT6 absolute ScoreCategory8VMTAnchor;
+  ScoreCategory9VMT: UIBASE.TControlVMT6 absolute ScoreCategory9VMTAnchor;
+  ScoreCategory10VMT: UIBASE.TControlVMT6 absolute ScoreCategory10VMTAnchor;
+  ScoreCategory11VMT: UIBASE.TControlVMT6 absolute ScoreCategory11VMTAnchor;
+  ScoreCategory12VMT: UIBASE.TControlVMT6 absolute ScoreCategory12VMTAnchor;
+  ScoreCategory13VMT: UIBASE.TControlVMT6 absolute ScoreCategory13VMTAnchor;
 {$ENDIF}
-  ScoreCategory0VMT: SEG24.TControlVMT6 absolute ScoreCategory0VMTAnchor;
+  ScoreCategory0VMT: UIBASE.TControlVMT6 absolute ScoreCategory0VMTAnchor;
   BytesScoreCategory0VMT: array[0..31] of Byte absolute ScoreCategory0VMTAnchor;

@@ -40,10 +40,10 @@ implementation
 
 {$IFDEF ENGLISH}
 uses HELP, BACKGROU, DATEN, TIMEEVNT, WASNUN, PAUSE, GFX, INFOBOXU, DATMENU, KOMPASS, DARSTELL,
-  LADEN, HIGHSCOR, SCHLUSS, GELDMENU, SEG15, UBERMENU, ANIM, BAUEN, MAP, UEMAP2;
+  LADEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, ANIM, BAUEN, MAP, UEMAP2;
 {$ELSE}
-uses DATEN, GFX, INFOBOXU, DATMENU, KOMPASS, DARSTELL, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, SEG15,
-  UBERMENU, WASNUN, PAUSE, HELP, ANIM, BAUEN, MAP, UEMAP2;
+uses DATEN, GFX, INFOBOXU, DATMENU, KOMPASS, DARSTELL, LADEN, HIGHSCOR, SCHLUSS, GELDMENU,
+  WORLDOBJ, UBERMENU, WASNUN, PAUSE, HELP, ANIM, BAUEN, MAP, UEMAP2;
 {$ENDIF}
 
 {$F-}
@@ -411,8 +411,8 @@ end;
 { ADDRESS: MAIN 0x00010512 }
 procedure CheckScenarioOutcome;
 type
-  PLong1=^LongInt;
-  PPointer1=^Pointer;
+  PLongIntValue=^LongInt;
+  PPointerSlot=^Pointer;
   TTitle1=string[7];PTitle1=^TTitle1;
 begin
   if DATEN.EndingFinanceColorState[1]=0 then
@@ -421,25 +421,25 @@ begin
       DATEN.EndingFinanceColorState[1]:=1;
       if (DATEN.ScenarioStateFlags[1]=0) and (DATEN.EndingFinanceColorState[0]=0) then
       begin
-        PLong1(@DATEN.EndingScoreState[0])^:=DATEN.ComputePlayerRatingScore(1);
+        PLongIntValue(@DATEN.EndingScoreState[0])^:=DATEN.ComputePlayerRatingScore(1);
         HIGHSCOR.RecordCurrentHighScore(PTitle1(@DATEN.Data0A00[2])^,DateToStr(Date),
           GFX.FormatScaledInteger(ComputeActorNetWorth(1)),
-          PLong1(@DATEN.EndingScoreState[0])^,@MAP.HighscoreFormPtr^);
+          PLongIntValue(@DATEN.EndingScoreState[0])^,@MAP.HighscoreFormPtr^);
         DATEN.EndingScoreState[4]:=1;
       end
       else
       begin
         DATEN.EndingScoreState[4]:=0;
-        PLong1(@DATEN.EndingScoreState[0])^:=0;
+        PLongIntValue(@DATEN.EndingScoreState[0])^:=0;
       end;
-      SCHLUSS.ShowGameOutcomeMovie(SCHLUSS.PEndingWindowView(PPointer1(@MAP.EndingMusicStateView[4])^)^);
+      SCHLUSS.ShowGameOutcomeMovie(SCHLUSS.PEndingWindowView(PPointerSlot(@MAP.EndingMusicStateView[4])^)^);
     end
     else if HasPlayerLostScenario then
     begin
       DATEN.EndingFinanceColorState[1]:=0;
-      PLong1(@DATEN.EndingScoreState[0])^:=0;
+      PLongIntValue(@DATEN.EndingScoreState[0])^:=0;
       DATEN.EndingScoreState[4]:=0;
-      SCHLUSS.ShowGameOutcomeMovie(SCHLUSS.PEndingWindowView(PPointer1(@MAP.EndingMusicStateView[4])^)^);
+      SCHLUSS.ShowGameOutcomeMovie(SCHLUSS.PEndingWindowView(PPointerSlot(@MAP.EndingMusicStateView[4])^)^);
     end;
 end;
 
@@ -741,7 +741,7 @@ var
   Base, Delta: LongInt;
 begin
   Base := ClampNonNegative(ComputeActorPropertyValue(ActorIndex));
-  Delta := GetActorBalance(ActorIndex) - SEG15.GetActorLoanBalance(ActorIndex);
+  Delta := GetActorBalance(ActorIndex) - WORLDOBJ.GetActorLoanBalance(ActorIndex);
   if Delta > 0 then
   begin
     if (MaxLongInt - Delta - Base) < 0 then
@@ -930,7 +930,7 @@ ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(50,TileCountBalancePercent,24)
         for J:=0 to 2 do
         begin
           LocalRows[J]:=Rows[J];
-          SEG15.TransformStatisticsVector(@LocalRows[J]);
+          WORLDOBJ.TransformStatisticsVector(@LocalRows[J]);
         end;
         for I:=0 to 9 do
           if Amounts26[I]>0 then
@@ -1357,14 +1357,14 @@ begin
     4:begin
       G.OwnerLedgerRows[8,1]:=ComputeActorCompanyCharge(1);
       G.OwnerLedgerRows[9,1]:=-ComputeSelectedPropertyValueCharge;
-      G.OwnerLedgerRows[10,1]:=SEG15.GetActorLoanInterestCharge(1);
-      for G.I:=2 to Init.Owners do G.OwnerLedgerRows[10,G.I]:=SEG15.GetActorLoanInterestCharge(Byte(G.I)) div 6;
+      G.OwnerLedgerRows[10,1]:=WORLDOBJ.GetActorLoanInterestCharge(1);
+      for G.I:=2 to Init.Owners do G.OwnerLedgerRows[10,G.I]:=WORLDOBJ.GetActorLoanInterestCharge(Byte(G.I)) div 6;
       G.OwnerLedgerRows[9,1]:=G.OwnerLedgerRows[9,1]-Financial.Fixed;
       for G.I:=1 to Init.Owners do
       begin
         G.Temp:=-G.OwnerLedgerRows[10,G.I]+G.OwnerLedgerRows[9,G.I]-G.OwnerLedgerRows[8,G.I];
         G.OwnerLedgerRows[11,G.I]:=G.OwnerLedgerRows[11,G.I]+G.Temp;
-        SEG15.AdjustActorBalance(G.Temp,Byte(G.I));
+        WORLDOBJ.AdjustActorBalance(G.Temp,Byte(G.I));
       end;
       GELDMENU.AddFinanceAccountValue($68,-G.OwnerLedgerRows[8,1],@GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
       GELDMENU.AddFinanceAccountValue($69,-G.OwnerLedgerRows[10,1],@GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
@@ -1584,7 +1584,7 @@ begin
       begin
         G.Temp:=G.OwnerLedgerRows[0,G.I]-G.OwnerLedgerRows[4,G.I]+G.OwnerLedgerRows[1,G.I]-G.OwnerLedgerRows[5,G.I];
         G.OwnerLedgerRows[11,G.I]:=G.OwnerLedgerRows[11,G.I]+G.Temp;
-        SEG15.AdjustActorBalance(G.Temp,Byte(G.I));
+        WORLDOBJ.AdjustActorBalance(G.Temp,Byte(G.I));
       end;
       GELDMENU.AddFinanceAccountValue($5F,G.OwnerLedgerRows[0,1],@GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
       GELDMENU.AddFinanceAccountValue($63,-G.OwnerLedgerRows[4,1],@GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
@@ -1648,12 +1648,12 @@ begin
       end;
     end;
     40:begin
-      for G.I:=1 to 8 do SEG15.SetActorClassZeroCount(0,Byte(G.I));
+      for G.I:=1 to 8 do WORLDOBJ.SetActorClassZeroCount(0,Byte(G.I));
       G.FirstChildCursor:=RootA;
       while G.FirstChildCursor<>nil do
       begin
         with G.FirstChildCursor^ do
-          SEG15.SetActorClassZeroCount(N10+SEG15.GetActorClassZeroCount(TileOwnerIdMap^[TileX,TileY]),
+          WORLDOBJ.SetActorClassZeroCount(N10+WORLDOBJ.GetActorClassZeroCount(TileOwnerIdMap^[TileX,TileY]),
             TileOwnerIdMap^[TileX,TileY]);
         G.FirstChildCursor:=G.FirstChildCursor^.Next;
       end;
@@ -1670,7 +1670,7 @@ begin
       G.CurrentState:=RootState;
       while G.CurrentState<>nil do
       begin
-        SEG15.TransformStatisticsVector(@G.CurrentState^.Boards[2]);
+        WORLDOBJ.TransformStatisticsVector(@G.CurrentState^.Boards[2]);
         G.CurrentState:=G.CurrentState^.Next;
       end;
     end;
@@ -1980,7 +1980,7 @@ begin
       begin
         G.Temp:=G.OwnerLedgerRows[2,G.I]-G.OwnerLedgerRows[6,G.I]+G.OwnerLedgerRows[3,G.I]-G.OwnerLedgerRows[7,G.I];
         G.OwnerLedgerRows[11,G.I]:=G.OwnerLedgerRows[11,G.I]+G.Temp;
-        SEG15.AdjustActorBalance(G.Temp,Byte(G.I));
+        WORLDOBJ.AdjustActorBalance(G.Temp,Byte(G.I));
       end;
       GELDMENU.AddFinanceAccountValue($61,G.OwnerLedgerRows[2,1],@GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
       GELDMENU.AddFinanceAccountValue($65,-G.OwnerLedgerRows[6,1],@GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
@@ -2197,7 +2197,7 @@ begin
       begin
         if TileOwnerIdMap^[X,Y]=1 then
         begin
-          SEG15.AdjustActorBalance(-ComputeBuildingRepairCost(Kind,State),TileOwnerIdMap^[X,Y]);
+          WORLDOBJ.AdjustActorBalance(-ComputeBuildingRepairCost(Kind,State),TileOwnerIdMap^[X,Y]);
           GELDMENU.AddFinanceAccountValue($6A,-ComputeBuildingRepairCost(Kind,State),
             @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
         end;
@@ -2214,7 +2214,7 @@ begin
       begin
         if TileOwnerIdMap^[X,Y]=1 then
         begin
-          SEG15.AdjustActorBalance(-ComputeBuildingRepairCost(Kind,State),TileOwnerIdMap^[X,Y]);
+          WORLDOBJ.AdjustActorBalance(-ComputeBuildingRepairCost(Kind,State),TileOwnerIdMap^[X,Y]);
           GELDMENU.AddFinanceAccountValue($6A,-ComputeBuildingRepairCost(Kind,State),
             @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
         end;
@@ -2289,7 +2289,7 @@ begin
         (PPlacementFootprintViews(Sel10Board)^[Current.Value^.Kind].Height+Current.Value^.Y
   >PInfoBoxViewportView(InfoBoxFormPtr)^.Y) then
         INFOBOXU.HideInfoBox(@PInfoBoxViewportView(InfoBoxFormPtr)^);
-      SEG15.CompleteTimedPlacement(Current.Value);
+      WORLDOBJ.CompleteTimedPlacement(Current.Value);
     end;
     Current.Value:=Following.Value;
   end;

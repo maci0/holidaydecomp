@@ -37,12 +37,12 @@ implementation
 
 {$IFDEF ENGLISH}
 uses HELP, ABRECHNE, BACKGROU, DATEN, BAUMENU, SCHIRM, ENDE, AUKTION, WASNUN, PAUSE, SABOTAGE, GFX,
-  INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL, START, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, SEG15,
-  UBERMENU, SOUND, BAUEN, MAP, UEMAP2;
+  INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL, START, LADEN, HIGHSCOR, SCHLUSS, GELDMENU,
+  WORLDOBJ, UBERMENU, SOUND, BAUEN, MAP, UEMAP2;
 {$ELSE}
 uses BACKGROU, ABRECHNE, DATEN, BAUMENU, SCHIRM, ENDE, AUKTION, SABOTAGE, GFX, INFOBOXU, DATMENU,
-  KOMPASS, MONITOR, DARSTELL, START, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, SEG15, UBERMENU, WASNUN,
-  PAUSE, HELP, SOUND, BAUEN, MAP, UEMAP2;
+  KOMPASS, MONITOR, DARSTELL, START, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU,
+  WASNUN, PAUSE, HELP, SOUND, BAUEN, MAP, UEMAP2;
 {$ENDIF}
 
 
@@ -85,10 +85,10 @@ begin
 end;
 { ADDRESS: MAIN 0x00003d0c }
 procedure TDummyForm.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
-type PPointer0 = ^Pointer;
+type PPointerSlot = ^Pointer;
 begin
-  if TControl(PPointer0(@MAP.EndingMusicStateView[4])^).Visible then
-    SCHLUSS.TSchlussform(PPointer0(@MAP.EndingMusicStateView[4])^).FormKeyDown(Sender, Key, Shift)
+  if TControl(PPointerSlot(@MAP.EndingMusicStateView[4])^).Visible then
+    SCHLUSS.TSchlussform(PPointerSlot(@MAP.EndingMusicStateView[4])^).FormKeyDown(Sender, Key, Shift)
   else
     BACKGROU.THintergrund(MAP.BackgroundFormPtr).FormKeyDown(Sender, Key, Shift);
 end;

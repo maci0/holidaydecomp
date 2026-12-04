@@ -118,14 +118,15 @@ class BaumenuHitTest(unittest.TestCase):
             + "\n".join(music_bodies + text_forwards + cursors + file_bodies + mode_rect_bodies + click_methods + [text_draw, selection, drag, release, destroy, volume, rectangle]) + "\nend.\n")
         map_source = (ROOT / "src/main/MAP.PAS").read_text()
         declarations = [next(line for line in map_source.splitlines() if line.startswith("  " + name + ":"))
-                        for name in ("HoldMouseHistory", "B6055", "ActiveMapToolMode", "SelectedConstructionKindStorage", "PointerInputStorage", "PointerInput", "BackgroundFormPtr",
+                        for name in ("HoldMouseHistory", "UnresolvedByteAfterMouseHistory", "ActiveMapToolMode", "SelectedConstructionKindStorage", "PointerInputStorage", "PointerInput", "BackgroundFormPtr",
                                      "WindowDragCursor", "WindowDragOffset", "DisplayWidth", "DisplayHeight", "MidiVolumeBits", "BuildingAttributesPtr", "Pad734E", "MainMenuItemWord", "MainMenuItemIndex", "BuildMenuFormPtr", "MainScreenFormPtr", "BuildingShortNamesPtr")]
         start = map_source.index("  HighscoreFormPtr:")
         end = map_source.index("\n", map_source.index("  FinanceMenuFormPtr:", start))
         declarations.append(map_source[start:end])
         start = map_source.index("  TileAnchorA:")
         end = map_source.index("\n", map_source.index("  Pad54DC:", start))
-        declarations.append(map_source[start:end])
+        declarations.append("\n".join(line for line in map_source[start:end].splitlines()
+                                     if not line.startswith("  MapScenarioSoundPaths:")))
         state_start = map_source.index("  TPointerInputState = packed record")
         state_end = map_source.index("\n  end;", state_start) + len("\n  end;")
         state = map_source[state_start:state_end]
@@ -167,7 +168,7 @@ class BaumenuHitTest(unittest.TestCase):
                            "  MAP.ShutdownObjects[1],MAP.Pad54DC,MAP.Pad734E,MAP.Pad734E[4]);\n"
                            "InspectListOwners(DataVal.Data1400,DataVal.Data1400[$CA],DataVal.Data1400[$CC],\nMAP.BuildingShortNamesPtr,MAP.Pad734E,MAP.Pad734E[4],MAP.MainMenuItemWord,MAP.ActiveMapToolMode,\nMAP.BuildMenuFormPtr,MAP.MainScreenFormPtr);\n"
                            "InspectBank(MAP.BuildingAttributesPtr,MAP.SelectedConstructionKindStorage);\nInspectForms(MAP.BuildMenuFormPtr,MAP.MainScreenFormPtr,MAP.WindowDragOffset,MAP.WindowDragCursor);\nInspectControl(MAP.MainMenuItemWord,MAP.MainMenuItemIndex,MAP.ActiveMapToolMode,MAP.HoldMouseHistory,\n"
-                           "  MAP.B6055,MAP.DisplayWidth,MAP.DisplayHeight);\n"
+                           "  MAP.UnresolvedByteAfterMouseHistory,MAP.DisplayWidth,MAP.DisplayHeight);\n"
                            "GetMem(P,SizeOf(THitTable3));\nProbeObj.ControlBounds:=P;\nProbeObj.LayoutIndex:=2;\n"
                            "HitTestBuildMenuControl(0,0,1,ProbeObj);\nFreeMem(P,SizeOf(THitTable3));\n"
                            "GetMem(P,SizeOf(TBuildStrings3));\nProbeObj.ControlCaptions:=P;\nRestoreBuildMenuKeepToolButton(ProbeObj);\n"

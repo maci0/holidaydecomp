@@ -9,7 +9,7 @@ unit Infoboxu;
 {$F+}
 interface
 
-uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN, SEG24;
+uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN, UIBASE;
 
 type
   TCompassDragState = packed record
@@ -61,8 +61,8 @@ type
   end;
   TInfoGroupLayouts = array[0..0] of TInfoGroupLayout;
   PInfoGroupLayouts = ^TInfoGroupLayouts;
-  PPointer7 = ^Pointer;
-  PInteger7 = ^Integer;
+  PPointerSlot = ^Pointer;
+  PIntegerValue = ^Integer;
   TInfoBoxTextRowLayout = packed record
     HeightAdvance, LeadingTextLeft, LeadingTextRight, ValueTextLeft, ValueTextRight, TrailingTextLeft,
       TrailingTextRight, Spare, MinimumWindowWidth: Integer;
@@ -78,7 +78,7 @@ type
   TInfoBoxBuildingView = packed record
     Kind, Age: Byte;
     Pad2: array[0..15] of Byte;
-    L12, L16: LongInt;
+    Fee, Price: LongInt;
   end;
   PInfoBoxBuildingView = ^TInfoBoxBuildingView;
   TInfoBoxPlacementView = packed record
@@ -89,7 +89,7 @@ type
   PInfoBoxPlacementView = ^TInfoBoxPlacementView;
   TInfoBoxRegionView = packed record
     Pad0: array[0..3] of Byte;
-    B4: Byte;
+    CompositePercent: Byte;
     Pad5: array[0..$E8] of Byte;
     LEE: LongInt;
     PadF2: array[0..$25F] of Byte;
@@ -105,16 +105,16 @@ type
     UseStoredScreenPosition: Byte;
     RowVisibilityMasks: Pointer;
     TextRows: PInfoBoxTextRowLayouts;
-    WidthRef, HeightRef: PInteger7;
+    WidthRef, HeightRef: PIntegerValue;
     TextPairs: PInfoBoxRowTextPairs;
     TextAlignments: PInfoBoxTextAlignments;
     Labels: PInfoBoxTerrainLabels;
     StoredHeight, StoredWidth: Integer;
-    Kind, Terrain, TerrainGroup, DisplayMode, B1A5, Rate: Byte;
+    Kind, Terrain, TerrainGroup, DisplayMode, UnreadDisplayByte, Rate: Byte;
     Money: LongInt;
     Pad1AB: array[0..3] of Byte;
     Capacity: Integer;
-    B1B1: Byte;
+    UnreadBeforePlacement: Byte;
     Special: PInfoBoxPlacementView;
     Building: PInfoBoxBuildingView;
     Region: PInfoBoxRegionView;
@@ -123,16 +123,10 @@ type
     InfoBoxActive: Byte;
     procedure SetFlag;
   end;
-  PByte7 = ^Byte;
+  PByteValue = ^Byte;
 
   TControlDispatchSlotsView = packed record
-    Pad0: array[0..11] of Byte;
-    H0C: procedure(A0, A1: Pointer);
-    H10: procedure(A0, A1, A2: Pointer);
-    H14: procedure(A0, A1: Pointer);
-    Pad18: array[0..3] of Byte;
-    H1C: function(A0, A1: Word; A2, A3: Pointer): Boolean;
-    H20: function(A0, A1: Word; A2: Byte; A3, A4: Pointer): Boolean;
+    UnreadDispatchBytes: array[0..35] of Byte;
   end;
   PControlDispatchSlotsView = ^TControlDispatchSlotsView;
   TEmbeddedControlListView = packed record
@@ -205,9 +199,10 @@ implementation
 
 {$IFDEF ENGLISH}
 uses WINPROCS, WINTYPES, SCHIRM, ENDE, TIMEEVNT, GFX, GAMELOAD, DATMENU, MONITOR, WAVEFX, SCHLUSS,
-  SEG15, UBERMENU, SOUND, MAP;
+  WORLDOBJ, UBERMENU, SOUND, MAP;
 {$ELSE}
-uses WinProcs, WinTypes, SCHIRM, ENDE, GFX, DATMENU, MONITOR, SCHLUSS, SEG15, UBERMENU, SOUND, MAP;
+uses WinProcs, WinTypes, SCHIRM, ENDE, GFX, DATMENU, MONITOR, SCHLUSS, WORLDOBJ, UBERMENU, SOUND,
+  MAP;
 {$ENDIF}
 
 const
@@ -293,20 +288,20 @@ begin
     7: Text := IntToStr(LongInt(Info.Capacity) * PInfoBoxDisplayRules(BuildingAttributesPtr)^[Info.Kind].Capacity div
       100) +
          '/' + IntToStr(PInfoBoxDisplayRules(BuildingAttributesPtr)^[Info.Kind].Capacity);
-    8: Text := GFX.FormatScaledInteger(Info.Building^.L12 div 4);
+    8: Text := GFX.FormatScaledInteger(Info.Building^.Fee div 4);
     9:
       with Info.Building^ do
       begin
-        Text := GFX.FormatScaledHundredths((L16 * 100 div 30) div
+        Text := GFX.FormatScaledHundredths((Price * 100 div 30) div
           PInfoBoxDisplayRules(BuildingAttributesPtr)^[Kind].Capacity);
         Info.TextPairs^[9, 0] :=
           PInfoBoxCategoryNameRows(MAP.InfoBoxTables.CategoryNames)^[ShortInt(DATEN.GetTileStatisticsCategory(Kind))];
       end;
     10: Text := IntToStr(Info.Rate * 100 div 127);
-    11: Text := PInfoBoxStringRows(PPointer7(@MAP.Pad734E[0])^)^[19] + ' ' +
-          IntToStr(Info.Special^.TicksRemaining) + ' ' + PInfoBoxStringRows(PPointer7(@MAP.Pad734E[0])^)^[20];
+    11: Text := PInfoBoxStringRows(PPointerSlot(@MAP.Pad734E[0])^)^[19] + ' ' +
+          IntToStr(Info.Special^.TicksRemaining) + ' ' + PInfoBoxStringRows(PPointerSlot(@MAP.Pad734E[0])^)^[20];
     12: Text := IntToStr(Info.Terrain * 3);
-    14: Text := IntToStr(Info.Region^.B4);
+    14: Text := IntToStr(Info.Region^.CompositePercent);
     15: Text := IntToStr(Info.Region^.LEE);
     16: Text := IntToStr(Info.Region^.LandTileCount);
   end;
@@ -405,12 +400,12 @@ begin
   case Group of
     1:
       DrawBitmapText(Pointer(Info.Image), 9, FooterLeft, Info.StoredHeight, FooterWidth, 0, 1,
-        FormatScaledInteger(Info.Building^.L12 div 4) + ' ' + PInfoTextBlocks(PPointer7(@MAP.Pad734E[0])^)^[5]);
+        FormatScaledInteger(Info.Building^.Fee div 4) + ' ' + PInfoTextBlocks(PPointerSlot(@MAP.Pad734E[0])^)^[5]);
     2:
       with Info.Building^ do
         DrawBitmapText(Pointer(Info.Image), 9, FooterLeft, Info.StoredHeight, FooterWidth, 0, 1,
-          FormatScaledHundredths((L16 * 100 div 30) div PInfoFooterRules(BuildingAttributesPtr)^[Kind].Divisor) + ' '
-          + PInfoTextBlocks(PPointer7(@MAP.Pad734E[0])^)^[5]);
+          FormatScaledHundredths((Price * 100 div 30) div PInfoFooterRules(BuildingAttributesPtr)^[Kind].Divisor) + ' '
+          + PInfoTextBlocks(PPointerSlot(@MAP.Pad734E[0])^)^[5]);
   end;
 end;
 
@@ -732,7 +727,7 @@ type
 var
   View: TInfoBoxDescriptor absolute State;
 begin
-  if IsValidPackedMapPoint(MAP.PLong22(@View.X)^) then
+  if IsValidPackedMapPoint(MAP.PLongIntValue(@View.X)^) then
   begin
     if (View.PreferRegionSelection <> 0) and (GetRegionIdAtCell(View.X, View.Y) <> 0) then
     begin
@@ -805,7 +800,7 @@ begin
       DrawInfoBoxTextRow(RowIndex, Info);
   if MAP.Pad645A[$5E] <> 0 then
   begin
-    if IsValidPackedMapPoint(MAP.PLong22(@View.X)^) then
+    if IsValidPackedMapPoint(MAP.PLongIntValue(@View.X)^) then
     begin
       if (TileOwnerIdMap^[View.X, View.Y] <= 1) and (TerrainBaseKindMap^[View.X, View.Y] <> 2) then
       begin
@@ -1102,7 +1097,7 @@ DATEN.ArmTimedEvent
     8:
       begin
         HideInfoBox(@State);
-        UBERMENU.ShowMenu(UBERMENU.PMenuWindowState(GFX.PPtr6(@MAP.MenuWindowOffset)^)^);
+        UBERMENU.ShowMenu(UBERMENU.PMenuWindowState(GFX.PPointerSlot(@MAP.MenuWindowOffset)^)^);
       end;
   end;
 end;

@@ -9,7 +9,7 @@ unit ubermenu;
 {$F+}
 interface
 
-uses WinTypes, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN, SEG24;
+uses WinTypes, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN, UIBASE;
 
 type
   TMenuScrollBar = object(DATEN.TSliderCallbacks)
@@ -79,7 +79,8 @@ type
   PMenuWindowState = ^TMenuWindowState;
   { Call view only: no instance or VMT of this type is constructed. }
   TMenuControlCalls=object
-    F0,F1,F2,F3,F4,F5,F6,F7,F8:Byte;
+    TopLowByte, TopHighByte, LeftLowByte, LeftHighByte: Byte;
+    WidthLowByte, WidthHighByte, HeightLowByte, HeightHighByte, Enabled: Byte;
     procedure Activate;virtual;
     procedure Enable(Control:Pointer);virtual;
     procedure Disable(Control,Bitmap:Pointer);virtual;
@@ -128,10 +129,10 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses WINPROCS, DUMMY, BACKGROU, BAUMENU, SCHIRM, ENDE, GFX, WAVEFX, SCHLUSS, SEG15, CREDIT, SOUND,
-  MAP;
+uses WINPROCS, DUMMY, BACKGROU, BAUMENU, SCHIRM, ENDE, GFX, WAVEFX, SCHLUSS, WORLDOBJ, CREDIT,
+  SOUND, MAP;
 {$ELSE}
-uses WinProcs, BACKGROU, DUMMY, BAUMENU, SCHIRM, ENDE, GFX, SCHLUSS, SEG15, CREDIT, SOUND, MAP;
+uses WinProcs, BACKGROU, DUMMY, BAUMENU, SCHIRM, ENDE, GFX, SCHLUSS, WORLDOBJ, CREDIT, SOUND, MAP;
 {$ENDIF}
 
 
@@ -170,15 +171,15 @@ procedure RefreshMenu;
 type
   TMenuRefreshView = packed record
     Pad: array[0..$28] of Byte;
-    F29: Byte;
-    Pad2A: array[$2A..$17B] of Byte;
+    RefreshGateByte: Byte;
+    SkippedBeforeImage: array[$2A..$17B] of Byte;
     Image: TControl;
   end;
   PMenuRefreshView = ^TMenuRefreshView;
 var
   State: PMenuRefreshView absolute MenuWindowOffset;
 begin
-  if State^.F29 <> 0 then
+  if State^.RefreshGateByte <> 0 then
   begin
     DrawMenuRows(MenuMode);
     State^.Image.Refresh;
@@ -289,12 +290,12 @@ end;
 { ADDRESS: MAIN 0x001002bc }
 procedure TMenuCloseButton.Activate;
 type
-  PByte16 = ^Byte;
+  PByteValue = ^Byte;
 var
   Menu: Pointer absolute MenuWindowOffset;
 begin
-  HideMenu(@PByte16(Menu)^);
-  ReleaseMenuResources(@PByte16(Menu)^);
+  HideMenu(@PByteValue(Menu)^);
+  ReleaseMenuResources(@PByteValue(Menu)^);
 end;
 
 { ADDRESS: MAIN 0x001002d9 }
@@ -342,12 +343,12 @@ type
   PNames16=^TNames16;
   TEntries16=array[0..0]of Pointer;
   PEntries16=^TEntries16;
-  TColorView16=packed record
+  TMenuRowColorView=packed record
     Prefix:array[0..$17B]of Byte;
     Values:array[Boolean]of Word;
   end;
 var
-  Colors:TColorView16 absolute SCHLUSS.Data3200;
+  Colors:TMenuRowColorView absolute SCHLUSS.Data3200;
   Unused:Integer;
   A,B:PNode16;
   Count,Index:Integer;
@@ -754,7 +755,7 @@ begin
       DrawMenuRows(Mode);
       TControl(PMenuWindowState(Self)^.Image).Refresh;
     end;
-    if SEG24.HandleSliderMouseDown(X,Y,PMenuWindowState(Self)^.Image,PMenuWindowState(Self)^.ScrollBar) or
+    if UIBASE.HandleSliderMouseDown(X,Y,PMenuWindowState(Self)^.Image,PMenuWindowState(Self)^.ScrollBar) or
       TMenuPurchaseButton(PMenuWindowState(Self)^.PurchaseButton).HandleMouseDown(
         X,Y,PMenuWindowState(Self)^.Image) or
       TMenuLocateButton(PMenuWindowState(Self)^.LocateButton).HandleMouseDown(
@@ -786,7 +787,7 @@ end;
 { ADDRESS: MAIN 0x00101e54 }
 procedure Tumenuform.BildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 begin
-  if (Shift = [ssLeft]) and SEG24.HandleSliderMouseMove(X,Y,PMenuWindowState(Self)^.Image,
+  if (Shift = [ssLeft]) and UIBASE.HandleSliderMouseMove(X,Y,PMenuWindowState(Self)^.Image,
     PMenuWindowState(Self)^.ScrollBar) then
     TControl(PMenuWindowState(Self)^.Image).Refresh;
   if (PMenuWindowState(Self)^.Dragging <> 0) and (ssLeft in Shift) then
@@ -803,7 +804,7 @@ end;
 { ADDRESS: MAIN 0x00101f18 }
 procedure Tumenuform.BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  if SEG24.HandleSliderMouseUp(X,Y,PMenuWindowState(Self)^.Image,PMenuWindowState(Self)^.ScrollBar) or
+  if UIBASE.HandleSliderMouseUp(X,Y,PMenuWindowState(Self)^.Image,PMenuWindowState(Self)^.ScrollBar) or
     TMenuPurchaseButton(PMenuWindowState(Self)^.PurchaseButton).HandleMouseUp(
         X,Y,PMenuWindowState(Self)^.Image) or
     TMenuLocateButton(PMenuWindowState(Self)^.LocateButton).HandleMouseUp(
@@ -1226,7 +1227,7 @@ var
   SavedPoint: TPair16 absolute DragPreviewEndCoordBits;
 begin
   UpdateHoveredMapTile;
-  if IsValidPackedMapPoint(MAP.PLong22(@HoveredTileX)^) then
+  if IsValidPackedMapPoint(MAP.PLongIntValue(@HoveredTileX)^) then
   begin
     DragPreviewStartX := HoveredTileX;
     DragPreviewStartY := HoveredTileY;
@@ -1243,7 +1244,7 @@ procedure PlaceSelectedConstructionLine;
 type
   TPair16 = packed record LowWord, HighWord: Word; end;
 var
-  Point: SEG15.TConstructionPoint;
+  Point: WORLDOBJ.TConstructionPoint;
 begin
   if DragPreviewActiveFlag <> 0 then
     TryPlaceConstructionLine(DragPreviewStartY, DragPreviewStartX, TPair16(DragPreviewEndCoordBits).HighWord,

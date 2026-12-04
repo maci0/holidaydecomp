@@ -41,14 +41,12 @@ type
   TAuctionRegionBounds = packed record
     Left, Top, Right, Bottom: Integer;
   end;
-  TBoundsArray5 = array[0..14] of TAuctionRegionBounds;
   TAuctionRegionTable = array[0..6] of TAuctionRegionBounds;
   PAuctionRegionTable = ^TAuctionRegionTable;
-  PBoundsArray5 = ^TBoundsArray5;
 
-  PString5 = ^string;
-  PByte5 = ^Byte;
-  TPointValue5 = packed record
+  PShortString = ^string;
+  PByteValue = ^Byte;
+  TPackedMapPointArgument = packed record
     case Byte of
       0: (X,Y:Integer);
       1: (Value:Pointer);
@@ -78,17 +76,17 @@ type
     SelectedSabotageItem:ShortInt;
     Gap65BB:Byte;
   end;
-  TLabels5 = array[0..1] of string[20];
-  PLabels5 = ^TLabels5;
+  TSabotageDetailLabels = array[0..1] of string[20];
+  PSabotageDetailLabels = ^TSabotageDetailLabels;
   TSabotageWindowView = packed record
     Form:Pointer;
     BackgroundBitmap,PreviewBitmap,PressedButtonBitmap:Graphics.TBitmap;
     PressedControlIndex,Gap65D1:Byte;
-    DetailLabels:PLabels5;
+    DetailLabels:PSabotageDetailLabels;
   end;
   TAuctionSabotageCaptionView = packed record
     Prefix:array[0..3] of Byte;
-    Currency,SabotageHeadingText,SabotageCancelButtonText,SabotageApplyButtonText:PString5;
+    Currency,SabotageHeadingText,SabotageCancelButtonText,SabotageApplyButtonText:PShortString;
   end;
   TSaboItem5 = packed record
     Name:string[20];
@@ -125,8 +123,6 @@ type
       1:(PrefixW200:array[0..$1FF] of Byte;
          PreviousBuildingOwner,Gap202,PositionLowWord,PositionHighWord:Word);
   end;
-  TWordPair5 = array[0..1] of Word;
-  PWordPair5 = ^TWordPair5;
 
 procedure CloseAuctionWindow;
 procedure ScheduleAuction(Selector,Amount:LongInt);
@@ -136,7 +132,7 @@ procedure ReadAuctionState(var F: file);
 procedure WriteAuctionState(var F: file);
 var
   Pad3D9E: array[0..17] of Byte;
-  W3DB0: Word;
+  UnresolvedAuctionWord: Word;
   Pad3DB2: array[0..27] of Byte;
 
 type
@@ -163,10 +159,10 @@ implementation
 
 {$IFDEF ENGLISH}
 uses WINPROCS, DATEN, BAUMENU, SCHIRM, ENDE, WASNUN, SABOTAGE, GFX, INFOBOXU, KOMPASS, MONITOR,
-  LADEN, WAVEFX, GELDMENU, SEG15, ANIM, SOUND, BAUEN, MAP;
+  LADEN, WAVEFX, GELDMENU, WORLDOBJ, ANIM, SOUND, BAUEN, MAP;
 {$ELSE}
 uses WinProcs, DATEN, BAUMENU, SCHIRM, ENDE, SABOTAGE, GFX, INFOBOXU, KOMPASS, MONITOR, LADEN,
-  GELDMENU, SEG15, ANIM, SOUND, BAUEN, MAP;
+  GELDMENU, WORLDOBJ, ANIM, SOUND, BAUEN, MAP;
 {$ENDIF}
 
 
@@ -314,7 +310,7 @@ DateValue: LongInt;
 Long5530:LongInt absolute MAP.ViewportOriginX;
 SettlementEvent: PAuctionSettlementEventView absolute MAP.TimedEventTableStorage;
 begin
-SEG15.AdjustActorBalance(-Auction.Amounts[0],Byte(Auction.Bidder));
+WORLDOBJ.AdjustActorBalance(-Auction.Amounts[0],Byte(Auction.Bidder));
 if Auction.Bidder = 1 then begin
  GELDMENU.AddFinanceAccountValue($67,-Auction.Amounts[0],@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
  GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
@@ -364,7 +360,7 @@ end;
  MONITOR.QueueNewsMessage(41,SettlementEvent^.PreviousBuildingOwner,Auction.Bidder,Auction.Amounts[0],0,
   SettlementEvent^.BuildingPosition,True);
  SOUND.SetBuildingFootprintOwner(SettlementEvent^.BuildingPosition,Byte(Auction.Bidder));
- SEG15.AdjustActorBalance(Auction.Amounts[0],Byte(SettlementEvent^.PreviousBuildingOwner));
+ WORLDOBJ.AdjustActorBalance(Auction.Amounts[0],Byte(SettlementEvent^.PreviousBuildingOwner));
 end;
 22: begin
  MONITOR.QueueNewsMessage(42,SettlementEvent^.LiquidationOwner,Auction.Bidder,Auction.Amounts[0],0,
@@ -833,7 +829,7 @@ Temp: string;
 F: Text;
 begin
 GetMem(Auction.Texts, $174);
-Assign(F, PString5(@MAP.AuktionTxt)^ + 'auktion.txt');
+Assign(F, PShortString(@MAP.AuktionTxt)^ + 'auktion.txt');
 Reset(F);
 for I := 0 to 11 do begin
  ReadLn(F, Temp);
