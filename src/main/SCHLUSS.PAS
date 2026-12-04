@@ -932,12 +932,12 @@ type
   TPlacement = packed record
     F0: Byte;
     CellX, CellY: SmallInt;
-    F5: Word;
+    TicksRemaining: Word;
     Kind, PlacementDataByte: Byte;
     Next: PPlacement;
   end;
   TTile = packed record
-    F0: Word;
+    InitialCountdown: Word;
     Opaque: array[0..17] of Byte;
   end;
   TTiles = array[0..0] of TTile;
@@ -952,9 +952,9 @@ begin
     CellX := TileX;
     CellY := TileY;
     if DATEN.Pair0070[0] <> 0 then
-      F5 := 1
+      TicksRemaining := 1
     else
-      F5 := PTiles(MAP.BuildingAttributesPtr)^[StructureKind].F0;
+      TicksRemaining := PTiles(MAP.BuildingAttributesPtr)^[StructureKind].InitialCountdown;
     Kind := StructureKind;
     PlacementDataByte := PlacementByte;
     Next := Head;

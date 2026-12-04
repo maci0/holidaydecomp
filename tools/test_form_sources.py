@@ -47,7 +47,7 @@ class FormSourcesTest(unittest.TestCase):
     def test_invalid_reference_import_preserves_existing_model(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            directory = root / "src/main/forms"
+            directory = root / "src/forms"
             directory.mkdir(parents=True)
             model = directory / "layouts.json"
             model.write_text("existing source\n")
@@ -77,18 +77,18 @@ class FormSourcesTest(unittest.TestCase):
         self.assertIn("[DATMENU.PAS](../../main/DATMENU.PAS)", english)
         self.assertIn("[FormShow](../../main/DATMENU.PAS)", english)
         self.assertIn("`HOLIDAYE.RES`", english)
-        self.assertEqual(set(files), {ROOT / "src/english/forms/TDateimenue.DFM",
-                                      ROOT / "src/english/forms/README.md"})
+        self.assertEqual(set(files), {ROOT / "src/forms/english/TDateimenue.DFM",
+                                      ROOT / "src/forms/english/README.md"})
 
     @unittest.skipUnless((ROOT / "original/holiday_en.exe").is_file(), "English native resources required")
     def test_english_asset_free_model_restores_exact_complete_resource_pack(self):
         reference = (ROOT / "original/holiday_en.exe").read_bytes()
         native = dfm.parse_forms(reference)
         omitted = []
-        model = {"format": 1, "reference_sha256": hashlib.sha256(reference).hexdigest(),
-                 "omitted_binary_properties": omitted,
-                 "forms": [gen_forms.import_node(form, omitted, form.cls) for _, form, _ in native]}
-        forms = gen_forms.forms_from_model(model)
+        rows = [gen_forms.import_node(form, omitted, form.cls) for _, form, _ in native]
+        forms = gen_forms.load_forms(target="english")
+        self.assertEqual([dfm.encode(form) for form in forms],
+                         [dfm.encode(gen_forms.component(row)) for row in rows])
         before = [dfm.encode(form) for form in forms]
         packed = gen_forms.resource(forms, reference)
         self.assertEqual(len(forms), 23)
@@ -105,45 +105,64 @@ class FormSourcesTest(unittest.TestCase):
         self.assertEqual([dfm.encode(form) for form in forms], before)
         self.assertFalse(any(isinstance(value, dfm.Binary) for form in forms
                              for node in form.walk() for _, value in node.props))
+    @unittest.skipUnless(all((ROOT / "original" / name).is_file()
+                             for name in ("holiday.exe", "holiday_en.exe")), "native resources required")
+    def test_cli_import_combines_both_references_and_keeps_english_resource(self):
         with tempfile.TemporaryDirectory(dir=ROOT / ".scratch") as temporary:
             root = Path(temporary)
-            directory = root / "src/english/forms"
-            directory.mkdir(parents=True)
-            (directory / "layouts.json").write_text(json.dumps(model))
-            with patch.object(gen_forms, "ROOT", root):
-                loaded = gen_forms.load_forms(target="english")
-            self.assertEqual([dfm.encode(form) for form in loaded], before)
-
-    @unittest.skipUnless((ROOT / "original/holiday_en.exe").is_file(), "English native resources required")
-    def test_english_cli_import_and_resource_leave_main_model_unchanged(self):
-        reference = ROOT / "original/holiday_en.exe"
-        with tempfile.TemporaryDirectory(dir=ROOT / ".scratch") as temporary:
-            root = Path(temporary)
-            main_directory = root / "src/main/forms"
-            main_directory.mkdir(parents=True)
-            main_model = main_directory / "layouts.json"
-            main_model.write_text("preserved main model\n")
+            directory = root / "src/forms"
+            model = directory / "layouts.json"
             resource = root / "HOLIDAYE.RES"
-            config = SimpleNamespace(target_binary=reference, module="ENGLISH")
+
+            def config(*, root, target):
+                binary = "holiday.exe" if target == "main" else "holiday_en.exe"
+                return SimpleNamespace(target_binary=ROOT / "original" / binary, module=target.upper())
+
             with patch.object(gen_forms, "ROOT", root), \
-                    patch.object(gen_forms, "DIRECTORY", main_directory), \
-                    patch.object(gen_forms, "MODEL", main_model), \
-                    patch.object(gen_forms, "load_config", return_value=config) as loader, \
+                    patch.object(gen_forms, "DIRECTORY", directory), \
+                    patch.object(gen_forms, "MODEL", model), \
+                    patch.object(gen_forms, "load_config", side_effect=config), \
                     patch.object(gen_forms, "load_metadata", return_value={}), \
                     patch("sys.argv", ["gen_forms.py", "--target", "english", "--import-reference"]), \
                     contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(gen_forms.main(), 0)
+                imported = model.read_bytes()
                 with patch("sys.argv", ["gen_forms.py", "--target", "english", "--resource", str(resource)]):
                     self.assertEqual(gen_forms.main(), 0)
-            self.assertTrue(all(call.kwargs == {"root": root, "target": "english"}
-                                for call in loader.call_args_list))
-            self.assertEqual(main_model.read_text(), "preserved main model\n")
-            english_directory = root / "src/english/forms"
-            model = json.loads((english_directory / "layouts.json").read_text())
-            self.assertEqual(model["reference_sha256"], hashlib.sha256(reference.read_bytes()).hexdigest())
-            self.assertEqual(len(list(english_directory.glob("*.DFM"))), 23)
+                self.assertEqual(model.read_bytes(), imported)
+            self.assertEqual(json.loads(imported), json.loads(gen_forms.MODEL.read_text()))
+            self.assertEqual(len(list((directory / "english").glob("*.DFM"))), 23)
             self.assertEqual(hashlib.sha256(resource.read_bytes()).hexdigest(),
                              "171ed28d98005b7105c6d6de8967e4302a7b91e62bb29eb2e9aef18d2853cf65")
+
+    def test_english_override_changes_exact_native_property_packets(self):
+        main = gen_forms.load_forms()
+        english = gen_forms.load_forms(target="english")
+        changes = []
+        for main_form, english_form in zip(main, english, strict=True):
+            for i, (base, alternate) in enumerate(zip(main_form.walk(), english_form.walk(), strict=True)):
+                self.assertEqual((base.cls, base.name, len(base.kids)),
+                                 (alternate.cls, alternate.name, len(alternate.kids)))
+                for (name, value), (other_name, other) in zip(base.props, alternate.props, strict=True):
+                    self.assertEqual(name, other_name)
+                    left = value.items if isinstance(value, dfm.SetOfIdentifiers) else value.value
+                    right = other.items if isinstance(other, dfm.SetOfIdentifiers) else other.value
+                    if (value.type_byte, left) != (other.type_byte, right):
+                        changes.append((main_form.cls, i, name, value.type_byte, left, other.type_byte, right))
+        self.assertEqual(sum(left != right for _, _, _, _, left, _, right in changes), 92)
+        self.assertEqual(sum(a != b for _, _, _, a, _, b, _ in changes), 4)
+        digest = hashlib.sha256(json.dumps(changes, separators=(",", ":")).encode()).hexdigest()
+        self.assertEqual(digest, "daac3af0f7692fc20b8eb7e6028e2114ac9c0696b8bd83b212ea867eef3b22b6")
+
+    def test_malformed_english_overrides_are_rejected(self):
+        row = {"class": "TForm", "name": "Example", "children": [],
+               "properties": [{"name": "Visible", "wire_type": 9, "value": True}]}
+        for override in (None, [], {}, {"name": "Left"}, {"type": 9}, {"value": False},
+                         {"wire_type": True}, {"wire_type": 2, "value": 128}, {"wire_type": 3, "value": "42"},
+                         {"wire_type": 11, "value": [3]}):
+            with self.subTest(override=override), self.assertRaises(ValueError):
+                row["properties"][0]["english"] = override
+                gen_forms.component(row, target="english")
 
     def test_binary_property_is_omitted_without_mutating_reference(self):
         reference = dfm.Component("TForm", "Example", [("Left", dfm.Int8(1)), ("Icon.Data", dfm.Binary(b"image"))])
@@ -167,7 +186,7 @@ class FormSourcesTest(unittest.TestCase):
                 parsed, end = dfm.parse_form(encoded)
                 self.assertEqual(end, len(encoded))
                 self.assertEqual(b"TPF0" + dfm.encode(parsed), encoded)
-                self.assertEqual((gen_forms.DIRECTORY / f"{form.cls}.DFM").read_text(), dfm.render(parsed))
+                self.assertEqual((gen_forms.form_directory() / f"{form.cls}.DFM").read_text(), dfm.render(parsed))
                 self.assertFalse(any(isinstance(value, dfm.Binary) for node in parsed.walk() for _, value in node.props))
         self.assertNotIn(b"MAINICON", gen_forms.resource(forms))
         self.assertEqual(gen_forms.resource(forms).count(b"TPF0"), 23)
@@ -206,7 +225,7 @@ class FormSourcesTest(unittest.TestCase):
                         pattern = r"(?mi)^procedure\s+" + re.escape(f"{root.cls}.{method}") + r"\b"
                         self.assertTrue(re.search(pattern, text), f"Missing callback {root.cls}.{method} in {file.name}")
         index = gen_forms.render_index(gen_forms.load_forms())
-        self.assertEqual(index, (gen_forms.DIRECTORY / "README.md").read_text())
+        self.assertEqual(index, (gen_forms.form_directory() / "README.md").read_text())
         self.assertIn("MAIN.0x", index)
         data = json.loads(gen_forms.MODEL.read_text())
         self.assertEqual([(row["form"], row["property"]) for row in data["omitted_binary_properties"]], [("THauptschirm", "Icon.Data")])

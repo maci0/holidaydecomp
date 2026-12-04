@@ -312,7 +312,7 @@ procedure SettleWinningAuctionBid;
 var Auction: TAuctionStateView absolute MAP.Pad653E;
 DateValue: LongInt;
 Long5530:LongInt absolute MAP.ViewportOriginX;
-Record6536: PRecord6536 absolute MAP.Pad6536;
+Record6536: PRecord6536 absolute MAP.TimedEventTableStorage;
 begin
 SEG15.AdjustActorBalance(-Auction.Amounts[0],Byte(Auction.Bidder));
 if Auction.Bidder = 1 then begin
@@ -404,7 +404,7 @@ end;
 { ADDRESS: MAIN 0x00050c82 }
 procedure ResolveAuctionWithComputerBid;
 var Auction: TAuctionStateView absolute MAP.Pad653E;
-Record6536: PRecord6536 absolute MAP.Pad6536;
+Record6536: PRecord6536 absolute MAP.TimedEventTableStorage;
 N: Integer;
 Offer,Bidder: LongInt;
 begin
@@ -433,7 +433,7 @@ procedure BeginAuction(Selector, Amount: LongInt);
 var Tables:TAuctionSabotageTablesView absolute SCHIRM.Data1600;
 Auction: TAuctionStateView absolute MAP.Pad653E;
 R: TAuctionSabotageCaptionView absolute MAP.Pad734E;
-Record6536: PRecord6536 absolute MAP.Pad6536;
+Record6536: PRecord6536 absolute MAP.TimedEventTableStorage;
 BuildingNames: PAuctionItemBitmapNames absolute MAP.NewsMediaNamesPtr;
 begin
 BAUEN.InitializeAuctionBidLimits(Amount);

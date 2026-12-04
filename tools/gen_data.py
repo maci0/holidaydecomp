@@ -874,7 +874,7 @@ SPLITS = {
              (0x0070, 12, "Pair0070", None),
              (0x007C, 2, "PredPair", "MapFacing"),
              (0x007E, 8, "Pair007E", None),
-             (0x0086, 2, "Pair0086", "G0086"),
+             (0x0086, 2, "Pair0086", "LowTerrainDamageActive"),
              (0x0088, 2, None, None),
              (0x008A, 2, "TerrainGeneratorBytes", "TerrainGeneratorMode", "Word"),
              (0x008C, 2, "EconomyDifficultyBytes", None),

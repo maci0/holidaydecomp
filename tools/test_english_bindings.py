@@ -574,16 +574,16 @@ class EnglishBindingTest(unittest.TestCase):
             with locked(ROOT, quiet=True):
                 sources = [source for source in (ROOT / "src/main").iterdir()
                            if source.suffix.upper() in {".PAS", ".INC", ".DPR", ".RES"}]
-                protected = [ROOT / "src/main/forms/layouts.json", *sources]
+                protected = [ROOT / "src/forms/layouts.json", *sources]
                 before = {source: hashlib.sha256(source.read_bytes()).hexdigest() for source in protected}
                 for source in sources:
                     shutil.copyfile(source, work / source.name)
-                forms = gen_forms.forms_from_model(json.loads((ROOT / "src/english/forms/layouts.json").read_text()))
+                forms = gen_forms.load_forms(target="english")
                 config = load_config(root=ROOT, target="english")
             self.assertEqual(config.compiler_profile, "delphi-1.0")
             self.assertIn("-DENGLISH", config.cflags.split())
             # The shared production DPR selects this temporary English resource.
-            # The canonical MAIN model and every source-owned RES remain untouched.
+            # The shared form model and every source-owned RES remain untouched.
             (work / "HOLIDAYE.RES").write_bytes(gen_forms.resource(forms, reference))
             result = compile_ne(work / "HOLIDAY.DPR", workdir=work / "compiler", timeout=config.compile_timeout,
                                 extra_args=[*config.cflags.split(), "-GS", "-GD"], map_file=True)

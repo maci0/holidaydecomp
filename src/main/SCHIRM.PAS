@@ -50,7 +50,7 @@ type
   { The dispatch key object behind 4:0x2e09's A2: only the first word is
     read, as the case selector; extent unknown. }
   TKeyWordView = packed record
-    W0: Word;                       { 0x00 .. 0x01 }
+    KeyCode: Word;                       { 0x00 .. 0x01 }
   end;
   PKeyWordView = ^TKeyWordView;  { What MAP.OverviewMapFormPtr points at. Only the far pointer at +0x18c is read,
     by 4:0x0cf7 before its Far22C6 call, so the object's own extent is
@@ -83,7 +83,7 @@ type
     Pad110: array[0..119] of Byte;    { 0x110 .. 0x187 }
     VerticalScrollbarImage: PVerticalScrollbarImageView;                  { 0x188 .. 0x18b }
     HorizontalScrollbarImage: PHorizontalScrollbarImageView;                  { 0x18c .. 0x18f }
-    Ptr190: PAnimationTimerIntervalView;               { 0x190 .. 0x193 }
+    AnimationTimer: PAnimationTimerIntervalView;               { 0x190 .. 0x193 }
     Pad194: array[0..7] of Byte;      { 0x194 .. 0x19b }
     CompassButtonImage: Pointer;                  { 0x19c .. 0x19f }
     CloseButtonImage: Pointer;                  { 0x1a0 .. 0x1a3 }
@@ -1068,6 +1068,16 @@ end;
 
 { ADDRESS: MAIN 0x00041ce9 }
 procedure ApplyMainWindowLayout(Window: Pointer);
+const
+  WindowRow = 0;
+  HeadingImageRow = 2;
+  InfoStripRow = 4;
+  ButtonImageRow = 5;
+  MainMapImageRow = 6;
+  VerticalScrollbarRow = 7;
+  StatusStripRow = 8;
+  HorizontalScrollbarRow = 9;
+  CompassButtonRow = 10;
 type
   TMainControlGeometry = packed record
     HideControl, Left, Top, Width, Height: Integer;
@@ -1076,31 +1086,31 @@ type
   PMainControlGeometryRows = ^TMainControlGeometryRows;
   TMainLayoutView = packed record
     Pad: array[0..$17B] of Byte;
-    HeadingImage, F180, F184: Pointer;
+    HeadingImage, ButtonImage, MainMapImage: Pointer;
     Pad188: array[0..11] of Byte;
     InfoStripControl, StatusStripControl, CompassButtonImage: Pointer;
   end;
   PMainLayoutView = ^TMainLayoutView;
 begin
-  TControl(Window).Width := PMainControlGeometryRows(@DATEN.Data1400[$172])^[0].Width;
+  TControl(Window).Width := PMainControlGeometryRows(@DATEN.Data1400[$172])^[WindowRow].Width;
   TControl(Window).Left := Integer(MAP.DisplayWidth) div 2 - PMainControlGeometryRows(
-    @DATEN.Data1400[$172])^[0].Width div 2;
+    @DATEN.Data1400[$172])^[WindowRow].Width div 2;
   TControl(Window).Top := Integer(MAP.DisplayHeight) div 2 - PMainControlGeometryRows(
-    @DATEN.Data1400[$172])^[0].Height div 2;
-  ApplyMainControlLayoutRow(PMainLayoutView(MAP.MainScreenFormPtr)^.HeadingImage, 2);
-  ApplyMainControlLayoutRow(PMainLayoutView(MAP.MainScreenFormPtr)^.InfoStripControl, 4);
-  ApplyMainControlLayoutRow(PMainLayoutView(MAP.MainScreenFormPtr)^.F180, 5);
-  ApplyMainControlLayoutRow(PMainLayoutView(MAP.MainScreenFormPtr)^.F184, 6);
-  InitializeVerticalMapScrollbar(PMainControlGeometryRows(@DATEN.Data1400[$172])^[7].Left,
-    PMainControlGeometryRows(@DATEN.Data1400[$172])^[7].Top,
-    PMainControlGeometryRows(@DATEN.Data1400[$172])^[7].Width,
-    PMainControlGeometryRows(@DATEN.Data1400[$172])^[7].Height, @Window^);
-  ApplyMainControlLayoutRow(PMainLayoutView(MAP.MainScreenFormPtr)^.StatusStripControl, 8);
-  InitializeHorizontalMapScrollbar(PMainControlGeometryRows(@DATEN.Data1400[$172])^[9].Left,
-    PMainControlGeometryRows(@DATEN.Data1400[$172])^[9].Top,
-    PMainControlGeometryRows(@DATEN.Data1400[$172])^[9].Width,
-    PMainControlGeometryRows(@DATEN.Data1400[$172])^[9].Height, @Window^);
-  ApplyMainControlLayoutRow(PMainLayoutView(MAP.MainScreenFormPtr)^.CompassButtonImage, 10);
+    @DATEN.Data1400[$172])^[WindowRow].Height div 2;
+  ApplyMainControlLayoutRow(PMainLayoutView(MAP.MainScreenFormPtr)^.HeadingImage, HeadingImageRow);
+  ApplyMainControlLayoutRow(PMainLayoutView(MAP.MainScreenFormPtr)^.InfoStripControl, InfoStripRow);
+  ApplyMainControlLayoutRow(PMainLayoutView(MAP.MainScreenFormPtr)^.ButtonImage, ButtonImageRow);
+  ApplyMainControlLayoutRow(PMainLayoutView(MAP.MainScreenFormPtr)^.MainMapImage, MainMapImageRow);
+  InitializeVerticalMapScrollbar(PMainControlGeometryRows(@DATEN.Data1400[$172])^[VerticalScrollbarRow].Left,
+    PMainControlGeometryRows(@DATEN.Data1400[$172])^[VerticalScrollbarRow].Top,
+    PMainControlGeometryRows(@DATEN.Data1400[$172])^[VerticalScrollbarRow].Width,
+    PMainControlGeometryRows(@DATEN.Data1400[$172])^[VerticalScrollbarRow].Height, @Window^);
+  ApplyMainControlLayoutRow(PMainLayoutView(MAP.MainScreenFormPtr)^.StatusStripControl, StatusStripRow);
+  InitializeHorizontalMapScrollbar(PMainControlGeometryRows(@DATEN.Data1400[$172])^[HorizontalScrollbarRow].Left,
+    PMainControlGeometryRows(@DATEN.Data1400[$172])^[HorizontalScrollbarRow].Top,
+    PMainControlGeometryRows(@DATEN.Data1400[$172])^[HorizontalScrollbarRow].Width,
+    PMainControlGeometryRows(@DATEN.Data1400[$172])^[HorizontalScrollbarRow].Height, @Window^);
+  ApplyMainControlLayoutRow(PMainLayoutView(MAP.MainScreenFormPtr)^.CompassButtonImage, CompassButtonRow);
 end;
 
 { ADDRESS: MAIN 0x00041df3 }
@@ -1231,9 +1241,9 @@ begin
             Cursor.Y - (TControl(@Prefix[0]).Top + Image.Top),
             OverviewItem, UEMAP2.POverviewWindowView(@Prefix[0])^) <> 0 then
         begin
-          HELP.ShowContextHint(Integer(Rects^[Mode, OverviewItem].W0)
+          HELP.ShowContextHint(Integer(Rects^[Mode, OverviewItem].Left)
               + Image.Left + TControl(@Prefix[0]).Left,
-            Integer(Rects^[Mode, OverviewItem].W3)
+            Integer(Rects^[Mode, OverviewItem].Bottom)
               + TControl(@Prefix[0]).Top + Image.Top,
             Hints.Overview[OverviewItem], DATMENU.PBitmapForm8(HintRoot.Window)^);
           TWinControl(@Prefix[0]).SetFocus;
@@ -1431,22 +1441,22 @@ end;
 { ADDRESS: MAIN 0x00042866 }
 procedure THauptschirm.FormShow;
 type
-  TOuter2DAA = packed record
+  TBackgroundStartupTimerView = packed record
     Pad0: array[0..$183] of Byte;
-    F184: Pointer;
+    StartupTimer: Pointer;
   end;
-  POuter2DAA = ^TOuter2DAA;
-  TInner2DAA = packed record
+  PBackgroundStartupTimerView = ^TBackgroundStartupTimerView;
+  TStartupTimerTagBitsView = packed record
     Pad0: array[0..$B] of Byte;
-    F0C: Pointer;
+    TagBits: Pointer;
   end;
-  PInner2DAA = ^TInner2DAA;
-var Saved: Pointer;
+  PStartupTimerTagBitsView = ^TStartupTimerTagBitsView;
+var SavedTagBits: Pointer;
 begin
-  Saved := PInner2DAA(POuter2DAA(MAP.BackgroundFormPtr)^.F184)^.F0C;
-  PInner2DAA(POuter2DAA(MAP.BackgroundFormPtr)^.F184)^.F0C := nil;
+  SavedTagBits := PStartupTimerTagBitsView(PBackgroundStartupTimerView(MAP.BackgroundFormPtr)^.StartupTimer)^.TagBits;
+  PStartupTimerTagBitsView(PBackgroundStartupTimerView(MAP.BackgroundFormPtr)^.StartupTimer)^.TagBits := nil;
   Application.ProcessMessages;
-  PInner2DAA(POuter2DAA(MAP.BackgroundFormPtr)^.F184)^.F0C := Saved;
+  PStartupTimerTagBitsView(PBackgroundStartupTimerView(MAP.BackgroundFormPtr)^.StartupTimer)^.TagBits := SavedTagBits;
   DARSTELL.RenderFullMapView;
 end;
 
@@ -1553,23 +1563,23 @@ end;
 { ADDRESS: MAIN 0x00042daa }
 procedure ToggleModeButtonFromKeyboard(ModeIndex: Byte);
 type
-  TOuter2DAA = packed record
+  TBackgroundStartupTimerView = packed record
     Pad0: array[0..$183] of Byte;
-    F184: Pointer;
+    StartupTimer: Pointer;
   end;
-  POuter2DAA = ^TOuter2DAA;
-  TInner2DAA = packed record
+  PBackgroundStartupTimerView = ^TBackgroundStartupTimerView;
+  TStartupTimerTagBitsView = packed record
     Pad0: array[0..$B] of Byte;
-    F0C: Pointer;
+    TagBits: Pointer;
   end;
-  PInner2DAA = ^TInner2DAA;
-var Saved: Pointer;
+  PStartupTimerTagBitsView = ^TStartupTimerTagBitsView;
+var SavedTagBits: Pointer;
 begin
   MAP.MainMenuItemIndex := Byte(ModeIndex);
-  Saved := PInner2DAA(POuter2DAA(MAP.BackgroundFormPtr)^.F184)^.F0C;
-  PInner2DAA(POuter2DAA(MAP.BackgroundFormPtr)^.F184)^.F0C := nil;
+  SavedTagBits := PStartupTimerTagBitsView(PBackgroundStartupTimerView(MAP.BackgroundFormPtr)^.StartupTimer)^.TagBits;
+  PStartupTimerTagBitsView(PBackgroundStartupTimerView(MAP.BackgroundFormPtr)^.StartupTimer)^.TagBits := nil;
   Application.ProcessMessages;
-  PInner2DAA(POuter2DAA(MAP.BackgroundFormPtr)^.F184)^.F0C := Saved;
+  PStartupTimerTagBitsView(PBackgroundStartupTimerView(MAP.BackgroundFormPtr)^.StartupTimer)^.TagBits := SavedTagBits;
 
 {$IFDEF ENGLISH}
 SESSION.ToggleSelectedModeButton

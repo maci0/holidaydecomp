@@ -480,7 +480,7 @@ begin
   Pair0070[10] := 7;
   Pair0070[11] := 8;
   MapFacing := 0;
-  G0086 := 0;
+  LowTerrainDamageActive := 0;
   Pair0086[1] := 0;
   Data0000_0088[0] := 0;
   TerrainGeneratorMode := 1;

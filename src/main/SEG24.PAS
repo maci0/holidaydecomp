@@ -29,18 +29,6 @@ type
     SelectedIndex: Integer;
     ItemCount: Integer;
   end;
-  TCell21 = packed record
-    F0, F1, F2, F3, F4, F5, F6: Byte;
-  end;
-  TCellArr21 = array[0..0] of TCell21;
-  PCell21 = ^TCellArr21;
-  TMap21 = packed record
-    W0, W1, W2, W3, W4: Word;
-    W5: Word;
-    W6, W7, W8, W9: Word;
-  end;
-  TMapArr21 = array[0..0] of TMap21;
-  PMap21 = ^TMapArr21;
   { Whole receiver view: VMT at +9; never instantiate this support type. }
   PBitmapControlCallView = ^TBitmapControlCallView;
   TBitmapControlCallView = object
@@ -238,15 +226,15 @@ procedure DrawControlBase(Image: Pointer; var ControlStorage);
 function HandleListPointerEventBase(PointerX, PointerY: Word; ShiftFlags: Byte; ImageSelector, ImageOffset: Word; var
   ListStorage: TControlBoundsView): Boolean;
 procedure DrawBitmapListBase(Image: Pointer; var ListStorage);
-procedure NotifyListSelectionBase(A0, A1: Word);
+procedure NotifyListSelectionBase(ReceiverSelector, ReceiverOffset: Word);
 procedure DrawBitmapToggleBase(Image: Pointer; var ToggleStorage);
-procedure NotifyToggleStateBase(A0, A1: Word);
+procedure NotifyToggleStateBase(ReceiverSelector, ReceiverOffset: Word);
 procedure DrawBitmapButtonBase(Image: Pointer; var ButtonStorage);
 function HandleButtonMouseDownBase(PointerX, PointerY: Word; Image: Pointer; var ButtonStorage): Boolean;
 function HandleButtonMouseUpBase(PointerX, PointerY: Word; Image: Pointer; var ButtonStorage): Boolean;
-procedure NotifySliderArrowPressBase(A0, A1: Word);
-procedure NotifySliderReleaseBase(A0, A1: Word);
-procedure NotifySliderPageStepBase(A0, A1: Word);
+procedure NotifySliderArrowPressBase(ReceiverSelector, ReceiverOffset: Word);
+procedure NotifySliderReleaseBase(ReceiverSelector, ReceiverOffset: Word);
+procedure NotifySliderPageStepBase(ReceiverSelector, ReceiverOffset: Word);
 procedure DrawTextInputBase(Image: Pointer; var InputStorage);
 procedure MarkControlEnabled(var Bounds: TControlBoundsView);
 procedure MarkControlDisabled(var Bounds: TControlBoundsView);
@@ -470,9 +458,9 @@ begin
   Receiver.CallBaseDraw(Image);
 end;
 
-procedure NotifyListSelectionBase(A0, A1: Word);
+procedure NotifyListSelectionBase(ReceiverSelector, ReceiverOffset: Word);
 begin
-  PBitmapListBaseMethods(Ptr(A0,A1))^.CallBaseOnSelectionChange;
+  PBitmapListBaseMethods(Ptr(ReceiverSelector, ReceiverOffset))^.CallBaseOnSelectionChange;
 end;
 
 procedure DrawBitmapToggleBase(Image: Pointer; var ToggleStorage);
@@ -481,9 +469,9 @@ begin
   Receiver.CallBaseDraw(Image);
 end;
 
-procedure NotifyToggleStateBase(A0, A1: Word);
+procedure NotifyToggleStateBase(ReceiverSelector, ReceiverOffset: Word);
 begin
-  PBitmapToggleBaseMethods(Ptr(A0,A1))^.CallBaseOnStateChange;
+  PBitmapToggleBaseMethods(Ptr(ReceiverSelector, ReceiverOffset))^.CallBaseOnStateChange;
 end;
 
 procedure DrawBitmapButtonBase(Image: Pointer; var ButtonStorage);
@@ -504,19 +492,19 @@ begin
   HandleButtonMouseUpBase := Receiver.CallBaseHandleMouseUp(PointerX,PointerY,Image);
 end;
 
-procedure NotifySliderArrowPressBase(A0, A1: Word);
+procedure NotifySliderArrowPressBase(ReceiverSelector, ReceiverOffset: Word);
 begin
-  PBitmapSliderBaseMethods(Ptr(A0,A1))^.CallBaseOnArrowPress;
+  PBitmapSliderBaseMethods(Ptr(ReceiverSelector, ReceiverOffset))^.CallBaseOnArrowPress;
 end;
 
-procedure NotifySliderReleaseBase(A0, A1: Word);
+procedure NotifySliderReleaseBase(ReceiverSelector, ReceiverOffset: Word);
 begin
-  PBitmapSliderBaseMethods(Ptr(A0,A1))^.CallBaseOnRelease;
+  PBitmapSliderBaseMethods(Ptr(ReceiverSelector, ReceiverOffset))^.CallBaseOnRelease;
 end;
 
-procedure NotifySliderPageStepBase(A0, A1: Word);
+procedure NotifySliderPageStepBase(ReceiverSelector, ReceiverOffset: Word);
 begin
-  PBitmapSliderBaseMethods(Ptr(A0,A1))^.CallBaseOnPageStep;
+  PBitmapSliderBaseMethods(Ptr(ReceiverSelector, ReceiverOffset))^.CallBaseOnPageStep;
 end;
 
 procedure DrawTextInputBase(Image: Pointer; var InputStorage);

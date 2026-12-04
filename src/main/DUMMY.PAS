@@ -55,7 +55,6 @@ type
     Image: Pointer;                   { 0x17c .. 0x17f }
     CloseBitmap: TBitmap;                  { 0x180 .. 0x183 }
   end;
-type PClosePath0 = ^string;
 begin
   PCloseImageSetupView(@FormStorage)^.CloseBitmap := TBitmap.Create;
   PCloseImageSetupView(@FormStorage)^.CloseBitmap.LoadFromFile(MAP.BitmapDirectory + 'close.bmp');

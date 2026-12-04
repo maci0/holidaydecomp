@@ -408,7 +408,7 @@ for `rebrew source organize review` and `rebrew source organize check`.
   research archives. Reconstructed Pascal code, canonical owner initializers in
   `src/data`, and its textual icon model are source-only build inputs. Extracted
   DATAVAL/POOLS/TABLES compatibility units and compiled form resources stay local.
-- Track the asset-free form model and generated DFM snapshots in `src/main/forms`.
+- Track the asset-free form model and generated DFM snapshots in `src/forms`.
 - `docs/README.md` owns the knowledge-base map; link to topic owners instead of duplicating status.
 - The repository root is the Obsidian vault. Personal `.obsidian/` settings stay local.
 - Run `make docs-check` after documentation edits and `make forms` after form-model edits.

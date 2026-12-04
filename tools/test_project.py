@@ -160,9 +160,9 @@ Mode := {$IFDEF ENGLISH}1{$ELSE}2{$ENDIF};
             root = Path(tmp)
             shutil.copy(ROOT / "Makefile", root / "Makefile")
             (root / "tools").mkdir()
-            names = ("src/main/START.PAS", "src/main/HOLIDAY.DPR", "src/main/forms/TStartform.DFM",
-                     "src/main/forms/layouts.json", "src/english/forms/TStartform.DFM",
-                     "src/english/forms/layouts.json", "rebrew-functions.toml", "STATUS.md")
+            names = ("src/main/START.PAS", "src/main/HOLIDAY.DPR", "src/forms/main/TStartform.DFM",
+                     "src/forms/layouts.json", "src/forms/english/TStartform.DFM",
+                     "rebrew-functions.toml", "STATUS.md")
             for name in (*names, "src/main/DATAVAL.PAS", "src/main/HOLIDAY.RES", "src/main/HOLIDAYE.RES",
                          "build/cache.bin", ".scratch/probe.pas"):
                 path = root / name
@@ -249,9 +249,9 @@ Mode := {$IFDEF ENGLISH}1{$ELSE}2{$ENDIF};
         tracked = set(subprocess.check_output(["git", "ls-files"], cwd=ROOT, text=True).splitlines())
         for path in gen_status.source_paths():
             self.assertIn(path.relative_to(ROOT).as_posix(), tracked)
+        self.assertEqual({path for path in tracked if path.endswith("/layouts.json")}, {"src/forms/layouts.json"})
         for target in ("main", "english"):
-            self.assertIn(f"src/{target}/forms/layouts.json", tracked)
-            for path in (ROOT / f"src/{target}/forms").glob("*.DFM"):
+            for path in (ROOT / f"src/forms/{target}").glob("*.DFM"):
                 self.assertIn(path.relative_to(ROOT).as_posix(), tracked)
         forbidden = {"src/main/DATAVAL.PAS", "src/main/POOLS.PAS", "src/main/TABLES.PAS",
                      "src/main/HOLIDAY.RES", "src/main/HOLIDAYE.RES", "original/holiday.exe", "original/holiday_en.exe"}

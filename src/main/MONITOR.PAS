@@ -1805,7 +1805,7 @@ var
   J: ShortInt;
   F: Text;
   S: string;
-  Rows: PRows9 absolute MAP.Tbl54E6;
+  Rows: PRows9 absolute MAP.GroundNumberTablePtr;
 begin
   Assign(F, MAP.GameDataDirectory + 'groundNr.dat');
   Reset(F);

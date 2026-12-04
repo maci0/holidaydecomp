@@ -1,8 +1,8 @@
 # Form sources
 
-`layouts.json` is the editable form model; the `.DFM` files are generated text snapshots.
-Run `make forms` after editing the model. `uv run --frozen python tools/gen_forms.py --target english --resource src/main/HOLIDAYE.RES` compiles these layouts into local `HOLIDAYE.RES`.
-No artwork or raw binary properties are stored here; local resource builds restore reference assets.
+[layouts.json](../layouts.json) is the shared editable model. The `.DFM` files are generated snapshots.
+Run `make forms` after editing the model. `./build.sh english` compiles these layouts into local `HOLIDAYE.RES`.
+The source build supplies the application icon from its textual model.
 Layouts describe component geometry, properties and event wiring; they do not implement the callbacks.
 
 See [form reconstruction](../../../docs/forms.md) for the build and evidence boundaries.

@@ -345,7 +345,7 @@ var
   Names: TFinanceNameBanks absolute MAP.Pad645A;
   TaxMode: TFinanceTaxModeData absolute DATEN.PadData1200_00CA;
   TaxCycles: TTaxCycles14 absolute SCHLUSS.Data3200;
-  Amount: TTransferAmount14 absolute MAP.Pad64C2;
+  Amount: TTransferAmount14 absolute MAP.FinanceParametersStorage;
 begin
   if Button = mbLeft then
   begin

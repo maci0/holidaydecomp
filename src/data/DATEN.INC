@@ -458,7 +458,7 @@ var
   ScenarioIndex: ShortInt absolute ScenarioStateFlags;
   Pair0070: array[0..11] of Byte absolute Pair0070_L0000;
   MapFacing: ShortInt absolute PredPair;
-  G0086: ShortInt absolute Pair0086;
+  LowTerrainDamageActive: ShortInt absolute Pair0086;
   TerrainGeneratorMode: Word absolute TerrainGeneratorBytes;
   TerrainPresetRow: Word absolute Pair008E;
   TerrainPresetColumn: Word absolute Pair0090;

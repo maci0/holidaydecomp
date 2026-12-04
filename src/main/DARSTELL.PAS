@@ -588,7 +588,7 @@ begin
         R.Tile:=TerrainBaseKindMap^[R.WorldX,R.WorldY];
         R.Kind:=StructureTileKindMap^[R.WorldX,R.WorldY];
         R.Phase:=TileVisualVariantMap^[R.WorldX,R.WorldY];
-        if DATEN.G0086<>0 then
+        if DATEN.LowTerrainDamageActive<>0 then
           case GetMinCellHeight(R.WorldX,R.WorldY) of
             0:begin
               if R.Tile>=55 then R.Tile:=2;
@@ -666,8 +666,8 @@ if R.BaseMask then
           else
           begin
             GroundIndex:=Background.First[R.Tile]+R.LandKind;
-            if R.Kind=255 then TileIndex:=PBases10(Tbl54E6)^[GroundIndex].First+R.Phase
-            else TileIndex:=PBases10(Tbl54E6)^[GroundIndex].First+
+            if R.Kind=255 then TileIndex:=PBases10(GroundNumberTablePtr)^[GroundIndex].First+R.Phase
+            else TileIndex:=PBases10(GroundNumberTablePtr)^[GroundIndex].First+
               Integer(R.Phase) div PKinds10(Sel10Board)^[R.Kind].Period;
             ImageTop:=Integer(R.LandHeight)*9+Heights.Values[R.LandKind];
             R.DestY:=R.ScreenY-ImageTop;
@@ -768,7 +768,7 @@ BitBlt(MainMapCanvasHandle,(1-R.Parity)*R.HalfWidth+R.ScreenX,R.DestY,R.Span,Min
       else
       begin
         R.DestY:=R.ScreenY;
-        if DATEN.G0086<>0 then R.DestY:=R.DestY-9;
+        if DATEN.LowTerrainDamageActive<>0 then R.DestY:=R.DestY-9;
         if R.DestY<=R.LimitY then
         begin
 BitBlt(MainMapCanvasHandle,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],MinInt32(R.LimitY-R.DestY,32),GroundAtlasDC,

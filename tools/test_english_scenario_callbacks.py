@@ -7,7 +7,6 @@ identity are outside these compile-only checks; no game executable is run.
 from pathlib import Path
 from collections import Counter
 import functools
-import json
 import re
 import shutil
 import tempfile
@@ -46,7 +45,7 @@ def _fixture():
             for path in (ROOT / "src/main").iterdir():
                 if path.is_file() and path.suffix.upper() in {".PAS", ".DPR", ".INC", ".RES"}:
                     shutil.copyfile(path, work / path.name)
-            forms = gen_forms.forms_from_model(json.loads((ROOT / "src/english/forms/layouts.json").read_text()))
+            forms = gen_forms.load_forms(target="english")
             config = load_config(root=ROOT, target="english")
         assert config.compiler_profile == "delphi-1.0" and "-DENGLISH" in config.cflags.split()
         (work / "HOLIDAYE.RES").write_bytes(gen_forms.resource(forms, REFERENCE.read_bytes()))

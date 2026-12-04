@@ -221,41 +221,41 @@ begin
  ReadLn(F);
  ReadLn(F,PByte2(@MAP.G64C0)^);
  ReadLn(F);
- ReadLn(F,PLong2(@MAP.Pad64C2[$0])^);
+ ReadLn(F,MAP.FinanceTerms.RepairCostFactor);
  ReadLn(F);
- ReadLn(F,PLong2(@MAP.Pad64C2[$4])^);
+ ReadLn(F,MAP.FinanceTerms.CompanyChargeMultiplier);
  ReadLn(F);
- ReadLn(F,PLong2(@MAP.Pad64C2[$8])^);
+ ReadLn(F,MAP.FinanceTerms.AILoanStep);
  ReadLn(F);
- ReadLn(F,PLong2(@MAP.Pad64C2[$C])^);
+ ReadLn(F,MAP.FinanceTerms.LoanLimit);
  ReadLn(F);
- ReadLn(F,PLong2(@MAP.Pad64C2[$10])^);
+ ReadLn(F,MAP.FinanceTerms.LoanChargeFactor);
  ReadLn(F);
- ReadLn(F,PLong2(@MAP.Pad64C2[$14])^);
+ ReadLn(F,MAP.FinanceTerms.InitialFunds);
  ReadLn(F);
- ReadLn(F,MAP.L64DA);
+ ReadLn(F,MAP.TerrainRaiseToOneCost);
  ReadLn(F);
- ReadLn(F,MAP.L64DE);
+ ReadLn(F,MAP.TerrainRaiseAboveOneCost);
  ReadLn(F);
- ReadLn(F,MAP.L64E2);
+ ReadLn(F,MAP.TerrainLowerToZeroCost);
  ReadLn(F);
- ReadLn(F,MAP.L64E6);
+ ReadLn(F,MAP.TerrainLowerAboveZeroCost);
  ReadLn(F);
- ReadLn(F,PLong2(@MAP.Pad64EA[0])^);
+ ReadLn(F,PLong2(@MAP.DemolitionAndLineCostStorage[0])^);
  ReadLn(F);
- ReadLn(F,PLong2(@MAP.Pad64EA[4])^);
+ ReadLn(F,PLong2(@MAP.DemolitionAndLineCostStorage[4])^);
  ReadLn(F);
- ReadLn(F,MAP.L64F2);
+ ReadLn(F,MAP.TerrainEditKind12RemovalCost);
  ReadLn(F);
- ReadLn(F,PLong2(@MAP.Pad64F6[0])^);
+ ReadLn(F,MAP.EconomyStatistics.UnevenGroundCost);
  ReadLn(F);
- ReadLn(F,PLong2(@MAP.Pad64F6[4])^);
+ ReadLn(F,MAP.EconomyStatistics.FixedCharge);
  ReadLn(F);
- ReadLn(F,PLong2(@MAP.Pad64F6[8])^);
+ ReadLn(F,MAP.EconomyStatistics.StatisticsDivisor);
  ReadLn(F);
  for I:=0 to 9 do
  begin
-  for J:=0 to 9 do Read(F,PGrid(PPointer2(@MAP.Pad64F6[$C])^)^[I,J]);
+  for J:=0 to 9 do Read(F,PGrid(MAP.EconomyStatistics.StatisticsMatrix)^[I,J]);
   ReadLn(F);
  end;
  ReadLn(F);
@@ -321,7 +321,7 @@ type
  TPointers2=array[0..16]of Pointer;
  PPointers2=^TPointers2;
 begin
- GetMem(PPointer2(@MAP.Pad64F6[$C])^,$C8);
+ GetMem(MAP.EconomyStatistics.StatisticsMatrix,$C8);
  GetMem(PPointer2(@MAP.Pad645A[$56])^,$A8);
  GetMem(PPointer2(@MAP.Pad645A[$5A])^,$7E);
  LoadEconomyModelData;
@@ -350,7 +350,7 @@ procedure FreeEconomyModelBuffers;
 type
   PPointer2 = ^Pointer;
 begin
-  FreeMem(PPointer2(@MAP.Pad64F6[$C])^, $C8);
+  FreeMem(MAP.EconomyStatistics.StatisticsMatrix, $C8);
   FreeMem(PPointer2(@MAP.Pad645A[$56])^, $A8);
   FreeMem(PPointer2(@MAP.Pad645A[$5A])^, $7E);
 end;
@@ -448,22 +448,22 @@ begin
  BlockWrite(StateFile,D1334,8);
  BlockWrite(StateFile,MAP.G64BF,1);
  BlockWrite(StateFile,MAP.G64C0,1);
- BlockWrite(StateFile,MAP.Pad64C2[$0],4);
- BlockWrite(StateFile,MAP.Pad64C2[$4],4);
- BlockWrite(StateFile,MAP.Pad64C2[$8],4);
- BlockWrite(StateFile,MAP.Pad64C2[$C],4);
- BlockWrite(StateFile,MAP.Pad64C2[$10],4);
- BlockWrite(StateFile,MAP.Pad64C2[$14],4);
- BlockWrite(StateFile,MAP.L64DA,4);
- BlockWrite(StateFile,MAP.L64DE,4);
- BlockWrite(StateFile,MAP.L64E2,4);
- BlockWrite(StateFile,MAP.L64E6,4);
- BlockWrite(StateFile,MAP.Pad64EA[0],4);
- BlockWrite(StateFile,MAP.L64F2,4);
- BlockWrite(StateFile,MAP.Pad64F6[0],4);
- BlockWrite(StateFile,MAP.Pad64F6[4],4);
- BlockWrite(StateFile,MAP.Pad64F6[8],4);
- BlockWrite(StateFile,PPointer2(@MAP.Pad64F6[$C])^^,200);
+ BlockWrite(StateFile,MAP.FinanceTerms.RepairCostFactor,4);
+ BlockWrite(StateFile,MAP.FinanceTerms.CompanyChargeMultiplier,4);
+ BlockWrite(StateFile,MAP.FinanceTerms.AILoanStep,4);
+ BlockWrite(StateFile,MAP.FinanceTerms.LoanLimit,4);
+ BlockWrite(StateFile,MAP.FinanceTerms.LoanChargeFactor,4);
+ BlockWrite(StateFile,MAP.FinanceTerms.InitialFunds,4);
+ BlockWrite(StateFile,MAP.TerrainRaiseToOneCost,4);
+ BlockWrite(StateFile,MAP.TerrainRaiseAboveOneCost,4);
+ BlockWrite(StateFile,MAP.TerrainLowerToZeroCost,4);
+ BlockWrite(StateFile,MAP.TerrainLowerAboveZeroCost,4);
+ BlockWrite(StateFile,MAP.DemolitionAndLineCostStorage[0],4);
+ BlockWrite(StateFile,MAP.TerrainEditKind12RemovalCost,4);
+ BlockWrite(StateFile,MAP.EconomyStatistics.UnevenGroundCost,4);
+ BlockWrite(StateFile,MAP.EconomyStatistics.FixedCharge,4);
+ BlockWrite(StateFile,MAP.EconomyStatistics.StatisticsDivisor,4);
+ BlockWrite(StateFile,MAP.EconomyStatistics.StatisticsMatrix^,200);
  BlockWrite(StateFile,MAP.Pad64F6[$10],1);
  BlockWrite(StateFile,MAP.Pad64F6[$12],6);
  BlockWrite(StateFile,MAP.Pad64F6[$18],3);
@@ -484,22 +484,22 @@ begin
  BlockRead(StateFile,D1334,8);
  BlockRead(StateFile,MAP.G64BF,1);
  BlockRead(StateFile,MAP.G64C0,1);
- BlockRead(StateFile,MAP.Pad64C2[$0],4);
- BlockRead(StateFile,MAP.Pad64C2[$4],4);
- BlockRead(StateFile,MAP.Pad64C2[$8],4);
- BlockRead(StateFile,MAP.Pad64C2[$C],4);
- BlockRead(StateFile,MAP.Pad64C2[$10],4);
- BlockRead(StateFile,MAP.Pad64C2[$14],4);
- BlockRead(StateFile,MAP.L64DA,4);
- BlockRead(StateFile,MAP.L64DE,4);
- BlockRead(StateFile,MAP.L64E2,4);
- BlockRead(StateFile,MAP.L64E6,4);
- BlockRead(StateFile,MAP.Pad64EA[0],4);
- BlockRead(StateFile,MAP.L64F2,4);
- BlockRead(StateFile,MAP.Pad64F6[0],4);
- BlockRead(StateFile,MAP.Pad64F6[4],4);
- BlockRead(StateFile,MAP.Pad64F6[8],4);
- BlockRead(StateFile,PPointer2(@MAP.Pad64F6[$C])^^,200);
+ BlockRead(StateFile,MAP.FinanceTerms.RepairCostFactor,4);
+ BlockRead(StateFile,MAP.FinanceTerms.CompanyChargeMultiplier,4);
+ BlockRead(StateFile,MAP.FinanceTerms.AILoanStep,4);
+ BlockRead(StateFile,MAP.FinanceTerms.LoanLimit,4);
+ BlockRead(StateFile,MAP.FinanceTerms.LoanChargeFactor,4);
+ BlockRead(StateFile,MAP.FinanceTerms.InitialFunds,4);
+ BlockRead(StateFile,MAP.TerrainRaiseToOneCost,4);
+ BlockRead(StateFile,MAP.TerrainRaiseAboveOneCost,4);
+ BlockRead(StateFile,MAP.TerrainLowerToZeroCost,4);
+ BlockRead(StateFile,MAP.TerrainLowerAboveZeroCost,4);
+ BlockRead(StateFile,MAP.DemolitionAndLineCostStorage[0],4);
+ BlockRead(StateFile,MAP.TerrainEditKind12RemovalCost,4);
+ BlockRead(StateFile,MAP.EconomyStatistics.UnevenGroundCost,4);
+ BlockRead(StateFile,MAP.EconomyStatistics.FixedCharge,4);
+ BlockRead(StateFile,MAP.EconomyStatistics.StatisticsDivisor,4);
+ BlockRead(StateFile,MAP.EconomyStatistics.StatisticsMatrix^,200);
  BlockRead(StateFile,MAP.Pad64F6[$10],1);
  BlockRead(StateFile,MAP.Pad64F6[$12],6);
  BlockRead(StateFile,MAP.Pad64F6[$18],3);
@@ -1861,14 +1861,13 @@ type
   end;
   TArmedEventTable = array[0..40] of TArmedEventView;
   PArmedEventTable = ^TArmedEventTable;
-  PEventTableSlot = ^Pointer;
   PPackedPosition = ^LongInt;
 const ArmedElapsedTicks = $3FFFC;
 begin
-  PArmedEventTable(PEventTableSlot(@MAP.Pad6536)^)^[ShortInt(EventIndex)].ElapsedTicks := ArmedElapsedTicks;
-  PArmedEventTable(PEventTableSlot(@MAP.Pad6536)^)^[ShortInt(EventIndex)].Data := EventData;
-  PArmedEventTable(PEventTableSlot(@MAP.Pad6536)^)^[ShortInt(EventIndex)].NameWordPair := FirstNamePair;
-  PArmedEventTable(PEventTableSlot(@MAP.Pad6536)^)^[ShortInt(EventIndex)].PackedPosition := PPackedPosition(@PositionX)^;
+  PArmedEventTable(MAP.TimedEventTablePtr)^[ShortInt(EventIndex)].ElapsedTicks := ArmedElapsedTicks;
+  PArmedEventTable(MAP.TimedEventTablePtr)^[ShortInt(EventIndex)].Data := EventData;
+  PArmedEventTable(MAP.TimedEventTablePtr)^[ShortInt(EventIndex)].NameWordPair := FirstNamePair;
+  PArmedEventTable(MAP.TimedEventTablePtr)^[ShortInt(EventIndex)].PackedPosition := PPackedPosition(@PositionX)^;
 end;
 
 { ADDRESS: MAIN 0x00023084 }
@@ -1884,7 +1883,7 @@ type
  end;
  TTimedEventTable = array[0..40]of TTimedEventRecord;PTimedEventTable = ^TTimedEventTable;
 var Index:ShortInt;Position:TEventWordPair;
- Events: PTimedEventTable absolute MAP.Pad6536;
+ Events: PTimedEventTable absolute MAP.TimedEventTableStorage;
  CurrentTick: LongInt absolute MAP.EventClockStorage;
 begin
  Inc(CurrentTick);
@@ -2017,7 +2016,6 @@ type
  TEventTextRow=packed record Values:array[0..12]of LongInt;end;
  TEventTextRows=array[0..40]of TEventTextRow;
  PEventTextRows=^TEventTextRows;
- PEventTableSlot=^Pointer;
 const EventTextFieldWidth = 10;
 var EventFile:Text;EventIndex:ShortInt;RowText:string;
 begin
@@ -2027,29 +2025,29 @@ begin
  for EventIndex:=0 to 40 do
  begin
   if not Eof(EventFile) then ReadLn(EventFile,RowText) else Halt(0);
-  PEventTextRows(PEventTableSlot(@MAP.Pad6536)^)^[EventIndex].Values[0]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  PEventTextRows(MAP.TimedEventTablePtr)^[EventIndex].Values[0]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
   Delete(RowText,1,EventTextFieldWidth);
-  PEventTextRows(PEventTableSlot(@MAP.Pad6536)^)^[EventIndex].Values[1]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  PEventTextRows(MAP.TimedEventTablePtr)^[EventIndex].Values[1]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
   Delete(RowText,1,EventTextFieldWidth);
-  PEventTextRows(PEventTableSlot(@MAP.Pad6536)^)^[EventIndex].Values[2]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  PEventTextRows(MAP.TimedEventTablePtr)^[EventIndex].Values[2]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
   Delete(RowText,1,EventTextFieldWidth);
-  PEventTextRows(PEventTableSlot(@MAP.Pad6536)^)^[EventIndex].Values[3]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  PEventTextRows(MAP.TimedEventTablePtr)^[EventIndex].Values[3]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
   Delete(RowText,1,EventTextFieldWidth);
-  PEventTextRows(PEventTableSlot(@MAP.Pad6536)^)^[EventIndex].Values[4]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  PEventTextRows(MAP.TimedEventTablePtr)^[EventIndex].Values[4]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
   Delete(RowText,1,EventTextFieldWidth);
-  PEventTextRows(PEventTableSlot(@MAP.Pad6536)^)^[EventIndex].Values[5]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  PEventTextRows(MAP.TimedEventTablePtr)^[EventIndex].Values[5]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
   Delete(RowText,1,EventTextFieldWidth);
-  PEventTextRows(PEventTableSlot(@MAP.Pad6536)^)^[EventIndex].Values[6]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  PEventTextRows(MAP.TimedEventTablePtr)^[EventIndex].Values[6]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
   Delete(RowText,1,EventTextFieldWidth);
-  PEventTextRows(PEventTableSlot(@MAP.Pad6536)^)^[EventIndex].Values[7]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  PEventTextRows(MAP.TimedEventTablePtr)^[EventIndex].Values[7]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
   Delete(RowText,1,EventTextFieldWidth);
-  PEventTextRows(PEventTableSlot(@MAP.Pad6536)^)^[EventIndex].Values[8]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  PEventTextRows(MAP.TimedEventTablePtr)^[EventIndex].Values[8]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
   Delete(RowText,1,EventTextFieldWidth);
-  PEventTextRows(PEventTableSlot(@MAP.Pad6536)^)^[EventIndex].Values[9]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  PEventTextRows(MAP.TimedEventTablePtr)^[EventIndex].Values[9]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
   Delete(RowText,1,EventTextFieldWidth);
-  PEventTextRows(PEventTableSlot(@MAP.Pad6536)^)^[EventIndex].Values[10]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  PEventTextRows(MAP.TimedEventTablePtr)^[EventIndex].Values[10]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
   Delete(RowText,1,EventTextFieldWidth);
-  PEventTextRows(PEventTableSlot(@MAP.Pad6536)^)^[EventIndex].Values[11]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  PEventTextRows(MAP.TimedEventTablePtr)^[EventIndex].Values[11]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
   Delete(RowText,1,EventTextFieldWidth);
  end;
  CloseFile(EventFile);
@@ -2062,42 +2060,41 @@ type
  TEventTextRow=packed record Values:array[0..12]of LongInt;end;
  TEventTextRows=array[0..40]of TEventTextRow;
  PEventTextRows=^TEventTextRows;
- PEventTableSlot=^Pointer;
  PString2=^string;
 const EventTextFieldWidth = 10; TimedEventTableBytes = $854;
 var EventFile:Text;EventIndex:ShortInt;RowText:string;
 begin
  {$I-}
  MAP.EventClockStorage:=nil;
- GetMem(PEventTableSlot(@MAP.Pad6536)^,TimedEventTableBytes);
+ GetMem(MAP.TimedEventTablePtr,TimedEventTableBytes);
  AssignFile(EventFile,MAP.GameDataDirectory+'ereignis.dat');
  Reset(EventFile);
  for EventIndex:=0 to 40 do
  begin
   if not Eof(EventFile) then ReadLn(EventFile,RowText) else Halt(0);
-  PEventTextRows(PEventTableSlot(@MAP.Pad6536)^)^[EventIndex].Values[0]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  PEventTextRows(MAP.TimedEventTablePtr)^[EventIndex].Values[0]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
   Delete(RowText,1,EventTextFieldWidth);
-  PEventTextRows(PEventTableSlot(@MAP.Pad6536)^)^[EventIndex].Values[1]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  PEventTextRows(MAP.TimedEventTablePtr)^[EventIndex].Values[1]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
   Delete(RowText,1,EventTextFieldWidth);
-  PEventTextRows(PEventTableSlot(@MAP.Pad6536)^)^[EventIndex].Values[2]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  PEventTextRows(MAP.TimedEventTablePtr)^[EventIndex].Values[2]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
   Delete(RowText,1,EventTextFieldWidth);
-  PEventTextRows(PEventTableSlot(@MAP.Pad6536)^)^[EventIndex].Values[3]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  PEventTextRows(MAP.TimedEventTablePtr)^[EventIndex].Values[3]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
   Delete(RowText,1,EventTextFieldWidth);
-  PEventTextRows(PEventTableSlot(@MAP.Pad6536)^)^[EventIndex].Values[4]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  PEventTextRows(MAP.TimedEventTablePtr)^[EventIndex].Values[4]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
   Delete(RowText,1,EventTextFieldWidth);
-  PEventTextRows(PEventTableSlot(@MAP.Pad6536)^)^[EventIndex].Values[5]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  PEventTextRows(MAP.TimedEventTablePtr)^[EventIndex].Values[5]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
   Delete(RowText,1,EventTextFieldWidth);
-  PEventTextRows(PEventTableSlot(@MAP.Pad6536)^)^[EventIndex].Values[6]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  PEventTextRows(MAP.TimedEventTablePtr)^[EventIndex].Values[6]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
   Delete(RowText,1,EventTextFieldWidth);
-  PEventTextRows(PEventTableSlot(@MAP.Pad6536)^)^[EventIndex].Values[7]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  PEventTextRows(MAP.TimedEventTablePtr)^[EventIndex].Values[7]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
   Delete(RowText,1,EventTextFieldWidth);
-  PEventTextRows(PEventTableSlot(@MAP.Pad6536)^)^[EventIndex].Values[8]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  PEventTextRows(MAP.TimedEventTablePtr)^[EventIndex].Values[8]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
   Delete(RowText,1,EventTextFieldWidth);
-  PEventTextRows(PEventTableSlot(@MAP.Pad6536)^)^[EventIndex].Values[9]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  PEventTextRows(MAP.TimedEventTablePtr)^[EventIndex].Values[9]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
   Delete(RowText,1,EventTextFieldWidth);
-  PEventTextRows(PEventTableSlot(@MAP.Pad6536)^)^[EventIndex].Values[10]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  PEventTextRows(MAP.TimedEventTablePtr)^[EventIndex].Values[10]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
   Delete(RowText,1,EventTextFieldWidth);
-  PEventTextRows(PEventTableSlot(@MAP.Pad6536)^)^[EventIndex].Values[11]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
+  PEventTextRows(MAP.TimedEventTablePtr)^[EventIndex].Values[11]:=StrToInt(Copy(RowText,1,EventTextFieldWidth));
   Delete(RowText,1,EventTextFieldWidth);
  end;
  CloseFile(EventFile);
@@ -2106,21 +2103,17 @@ end;
 
 { ADDRESS: MAIN 0x00023e75 }
 procedure FreeTimedEventsTable;
-type
-  PEventTableSlot = ^Pointer;
 const TimedEventTableBytes = $854;
 begin
-  FreeMem(PEventTableSlot(@MAP.Pad6536)^, TimedEventTableBytes);
+  FreeMem(MAP.TimedEventTablePtr, TimedEventTableBytes);
 end;
 
 { ADDRESS: MAIN 0x00023e8a }
 procedure ReadTimedEventsState(var StateFile: file);
-type
-  PEventTableSlot = ^Pointer;
 const TimedEventTableBytes = $854;
 begin
   {$I-}
-  BlockRead(StateFile, PEventTableSlot(@MAP.Pad6536)^^, TimedEventTableBytes);
+  BlockRead(StateFile, MAP.TimedEventTablePtr^, TimedEventTableBytes);
   BlockRead(StateFile, MAP.EventClockStorage, 4);
   BlockRead(StateFile, MAP.Pad653E[0], 2);
   BlockRead(StateFile, MAP.Pad653E[2], 4);
@@ -2129,12 +2122,10 @@ end;
 
 { ADDRESS: MAIN 0x00023ee7 }
 procedure WriteTimedEventsState(var StateFile: file);
-type
-  PEventTableSlot = ^Pointer;
 const TimedEventTableBytes = $854;
 begin
   {$I-}
-  BlockWrite(StateFile, PEventTableSlot(@MAP.Pad6536)^^, TimedEventTableBytes);
+  BlockWrite(StateFile, MAP.TimedEventTablePtr^, TimedEventTableBytes);
   BlockWrite(StateFile, MAP.EventClockStorage, 4);
   BlockWrite(StateFile, MAP.Pad653E[0], 2);
   BlockWrite(StateFile, MAP.Pad653E[2], 4);

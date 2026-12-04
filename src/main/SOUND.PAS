@@ -34,22 +34,10 @@ type
     Lo: Word;
     Hi: Word;
   end;
-  TCell21 = packed record
-    F0, F1, F2, F3, F4, F5, F6: Byte;
-  end;
-  TCellArr21 = array[0..0] of TCell21;
-  PCell21 = ^TCellArr21;
-  TMap21 = packed record
-    W0, W1, W2, W3, W4: Word;
-    W5: Word;
-    W6, W7, W8, W9: Word;
-  end;
-  TMapArr21 = array[0..0] of TMap21;
-  PMap21 = ^TMapArr21;
-  TFlags20 = array[1..42] of Word;
-  PFlags20 = ^TFlags20;
-  TDelay20 = array[0..42] of Word;
-  PDelay20 = ^TDelay20;
+  TSoundReplayCountdownTable = array[1..42] of Word;
+  PSoundReplayCountdownTable = ^TSoundReplayCountdownTable;
+  TSoundReplayDelayTable = array[0..42] of Word;
+  PSoundReplayDelayTable = ^TSoundReplayDelayTable;
   TWaveMixPlayParams = packed record
     Size, MixSession, Channel: Word;
     Wave: LongInt;
@@ -58,7 +46,7 @@ type
     Loops: Word;
   end;
   PLong20 = ^LongInt;
-  TWaveState20 = packed record
+  TWaveMixerPlaybackView = packed record
     Pad: array[0..71] of Byte;
     Waves: array[0..42] of LongInt;
     MixSession: Word;
@@ -66,7 +54,7 @@ type
     Pad733D: Byte;
     StereoVolume: LongInt;
   end;
-  PWaveState20 = ^TWaveState20;
+  PWaveMixerPlaybackView = ^TWaveMixerPlaybackView;
 procedure QueueBuildingSpecialEvent(Position: LongInt; Code: Byte);
 procedure ReplaceActorOwnershipGridValue(OldOwner, NewOwner: Byte);
 procedure SetBuildingFootprintOwner(Position: LongInt; Actor: Byte);
@@ -232,7 +220,7 @@ procedure QueueBuildingSpecialEvent(Position: LongInt; Code: Byte);
 var
   I: Integer;
   Flag: Byte;
-  BuildingEvents: PBuildingEventSlots absolute G705E;
+  BuildingEvents: PBuildingEventSlots absolute BuildingEventSlotsOffset;
 begin
   I := 1;
   Flag := 0;
@@ -369,8 +357,8 @@ var
   I, J: Integer;
   Coord, Next: TCoord20;
   OutCoord: TCoord20 absolute OutputPosition;
-  LastCoord: TCoord20 absolute MAP.G7056;
-  CompensationAmount: LongInt absolute MAP.G7050;
+  LastCoord: TCoord20 absolute MAP.AreaEffectCenterX;
+  CompensationAmount: LongInt absolute MAP.EventCompensationLowWord;
 begin
   for I := 0 to 1000 do
   begin
@@ -404,7 +392,7 @@ begin
   end;
   OutCoord := Coord;
   LastCoord := OutCoord;
-  G7054 := DATEN.Pair0070[2];
+  EventCompensationEnabled := DATEN.Pair0070[2];
   CompensationAmount := ABRECHNE.ComputeActorPropertyValue(1) div 100;
   GFX.ScaleCoarseMapDiamondAndRedraw(OutCoord.X, OutCoord.Y, 50, 30, 0);
 end;
@@ -414,11 +402,11 @@ procedure FinishKind43To45AreaEffect;
 var
   I: Integer;
 begin
-  GFX.ScaleCoarseMapDiamondAndRedraw(G7056, G7058, 50, 30, 1);
-  if G7054 <> 0 then
+  GFX.ScaleCoarseMapDiamondAndRedraw(AreaEffectCenterX, AreaEffectCenterY, 50, 30, 1);
+  if EventCompensationEnabled <> 0 then
   begin
-    SEG15.AdjustActorBalance(PLong20(@MAP.G7050)^, 1);
-    GELDMENU.AddFinanceAccountValue($6A, PLong20(@MAP.G7050)^,
+    SEG15.AdjustActorBalance(PLong20(@MAP.EventCompensationLowWord)^, 1);
+    GELDMENU.AddFinanceAccountValue($6A, PLong20(@MAP.EventCompensationLowWord)^,
       GELDMENU.PFinanceWindowStateView(@PChar(MAP.FinanceMenuFormPtr)^));
     GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
   end;
@@ -464,9 +452,9 @@ procedure ApplyLowTerrainDamage;
 var
   J, I, K: Integer;
   Coord: Pointer absolute I;
-  CompensationAmount: LongInt absolute MAP.G7050;
+  CompensationAmount: LongInt absolute MAP.EventCompensationLowWord;
 begin
-  G7054 := DATEN.Pair0070[2];
+  EventCompensationEnabled := DATEN.Pair0070[2];
   CompensationAmount := 0;
   for I := 0 to 250 do
     for J := 0 to 250 do
@@ -493,10 +481,10 @@ end;
 { ADDRESS: MAIN 0x00140cce }
 procedure CreditLowTerrainDamageCompensation;
 begin
-  if G7054 <> 0 then
+  if EventCompensationEnabled <> 0 then
   begin
-    SEG15.AdjustActorBalance(PLong20(@MAP.G7050)^, 1);
-    GELDMENU.AddFinanceAccountValue($6A, PLong20(@MAP.G7050)^,
+    SEG15.AdjustActorBalance(PLong20(@MAP.EventCompensationLowWord)^, 1);
+    GELDMENU.AddFinanceAccountValue($6A, PLong20(@MAP.EventCompensationLowWord)^,
       GELDMENU.PFinanceWindowStateView(@PChar(MAP.FinanceMenuFormPtr)^));
     GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
   end;
@@ -505,10 +493,10 @@ end;
 { ADDRESS: MAIN 0x00140d09 }
 procedure InitializeRandomTileDamageEvent;
 var
-  CompensationAmount: LongInt absolute G7050;
+  CompensationAmount: LongInt absolute EventCompensationLowWord;
 begin
   CompensationAmount := 0;
-  G7054 := DATEN.Pair0070[2];
+  EventCompensationEnabled := DATEN.Pair0070[2];
 end;
 
 { ADDRESS: MAIN 0x00140d1c }
@@ -517,7 +505,7 @@ var
   I: Word;
   V2: Word;
   V1: Word;
-  CompensationAmount: LongInt absolute G7050;
+  CompensationAmount: LongInt absolute EventCompensationLowWord;
   P: Pointer absolute V1;
 begin
   for I := 1 to 100 do
@@ -537,10 +525,10 @@ end;
 { ADDRESS: MAIN 0x00140ddc }
 procedure CreditRandomTileDamageCompensation;
 begin
-  if G7054 <> 0 then
+  if EventCompensationEnabled <> 0 then
   begin
-    SEG15.AdjustActorBalance(PLong20(@MAP.G7050)^, 1);
-    GELDMENU.AddFinanceAccountValue($6A, PLong20(@MAP.G7050)^,
+    SEG15.AdjustActorBalance(PLong20(@MAP.EventCompensationLowWord)^, 1);
+    GELDMENU.AddFinanceAccountValue($6A, PLong20(@MAP.EventCompensationLowWord)^,
       GELDMENU.PFinanceWindowStateView(@PChar(MAP.FinanceMenuFormPtr)^));
     GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
   end;
@@ -554,7 +542,7 @@ var
   Coord: TMapPoint;
   CoordValue: LongInt absolute Coord;
   Input: TFar4_20 absolute Location;
-  SabotageEvents: PSabotageEventSlots absolute MAP.G705A;
+  SabotageEvents: PSabotageEventSlots absolute MAP.SabotageEventSlotsOffset;
 begin
   if not (StructureTileKindMap^[Input.Lo, Input.Hi] in Set1358) then
     NormalizeMapPoint(Location, Coord)
@@ -580,7 +568,7 @@ var
   Coord: TMapPoint;
   CoordValue: LongInt absolute Coord;
   Input: TFar4_20 absolute Location;
-  SabotageEvents: PSabotageEventSlots absolute MAP.G705A;
+  SabotageEvents: PSabotageEventSlots absolute MAP.SabotageEventSlotsOffset;
 begin
   if not (StructureTileKindMap^[Input.Lo, Input.Hi] in Set1358) then
     NormalizeMapPoint(Location, Coord)
@@ -602,8 +590,8 @@ end;
 procedure AllocateSabotageAndBuildingEventBuffers;
 var
   I: Integer;
-  SabotageEvents: Pointer absolute MAP.G705A;
-  BuildingEvents: Pointer absolute MAP.G705E;
+  SabotageEvents: Pointer absolute MAP.SabotageEventSlotsOffset;
+  BuildingEvents: Pointer absolute MAP.BuildingEventSlotsOffset;
 begin
   GetMem(SabotageEvents, SizeOf(TSabotageEventSlots));
   GetMem(BuildingEvents, SizeOf(TBuildingEventSlots));
@@ -618,7 +606,7 @@ end;
 { ADDRESS: MAIN 0x00140fec }
 procedure FreeSabotageBuffer;
 var
-  SabotageEvents: Pointer absolute MAP.G705A;
+  SabotageEvents: Pointer absolute MAP.SabotageEventSlotsOffset;
 begin
   FreeMem(SabotageEvents, SizeOf(TSabotageEventSlots));
 end;
@@ -674,7 +662,7 @@ end;
 { ADDRESS: MAIN 0x0014117e }
 procedure AdvanceSabotageAndBuildingEvents;
 type
-  TEvent20 = packed record
+  TSabotageEventDispatchView = packed record
     Actor, Owner: Byte;
     Kind: ShortInt;
     case Byte of
@@ -682,23 +670,23 @@ type
       { The native calls push Y:X as one LongInt. }
       1: (XY: LongInt);
   end;
-  TEvents20 = array[1..5] of TEvent20;
-  PEvents20 = ^TEvents20;
-  TPhase20 = packed record
+  TSabotageEventDispatchTable = array[1..5] of TSabotageEventDispatchView;
+  PSabotageEventDispatchTable = ^TSabotageEventDispatchTable;
+  TBuildingEventDispatchView = packed record
     Kind: Byte;
     case Byte of
       0: (X, Y: Integer; Delay: Word; Used: Byte);
       { The native calls push Y:X as one LongInt. }
       1: (XY: LongInt);
   end;
-  TPhases20 = array[1..3] of TPhase20;
-  PPhases20 = ^TPhases20;
-  TEventNode20 = packed record
+  TBuildingEventDispatchTable = array[1..3] of TBuildingEventDispatchView;
+  PBuildingEventDispatchTable = ^TBuildingEventDispatchTable;
+  TPlacementCountdownView = packed record
     Pad0: array[0..4] of Byte;
-    W5: Word;
+    TicksRemaining: Word;
     Kind: Byte;
   end;
-  PEventNode20 = ^TEventNode20;
+  PPlacementCountdownView = ^TPlacementCountdownView;
   TEventRule20 = packed record
     W0: Word;
     Tail: array[0..17] of Byte;
@@ -712,9 +700,9 @@ type
   PActorRates20 = ^TActorRates20;
 var
   I: Integer;
-  Node: PEventNode20;
-  Events: PEvents20 absolute MAP.G705A;
-  Phases: PPhases20 absolute MAP.G705E;
+  Node: PPlacementCountdownView;
+  Events: PSabotageEventDispatchTable absolute MAP.SabotageEventSlotsOffset;
+  Phases: PBuildingEventDispatchTable absolute MAP.BuildingEventSlotsOffset;
 begin
   for I := 1 to 5 do
     with Events^[I] do
@@ -756,9 +744,9 @@ begin
               10:
                 if StructureTileKindMap^[X, Y] = 31 then
                 begin
-                  Node := PEventNode20(SEG15.FindPlacementContainingPoint(Y, X));
+                  Node := PPlacementCountdownView(SEG15.FindPlacementContainingPoint(Y, X));
                   with Node^ do
-                    W5 := W5 + PEventRules20(BuildingAttributesPtr)^[Kind].W0;
+                    TicksRemaining := TicksRemaining + PEventRules20(BuildingAttributesPtr)^[Kind].W0;
                 end
                 else Delay := 0;
             end;
@@ -891,7 +879,7 @@ var
   XY: LongInt absolute X;
   I: Integer;
   Done: Boolean;
-  SabotageEvents: PSabotageEventSlots absolute MAP.G705A;
+  SabotageEvents: PSabotageEventSlots absolute MAP.SabotageEventSlotsOffset;
   Coord: LongInt absolute X;
 begin
   SEG15.AdjustActorBalance(-PAmounts20(SabotageActionsPtr)^[Kind].Amount, Actor);
@@ -1038,15 +1026,15 @@ procedure WriteSoundEventState(var StateFile: File);
 {$I-}
 var
   Padding: array[0..349] of Byte;
-  SabotageEvents: Pointer absolute MAP.G705A;
-  BuildingEvents: Pointer absolute MAP.G705E;
+  SabotageEvents: Pointer absolute MAP.SabotageEventSlotsOffset;
+  BuildingEvents: Pointer absolute MAP.BuildingEventSlotsOffset;
 begin
   BlockWrite(StateFile, SabotageEvents^, SizeOf(TSabotageEventSlots));
   FillChar(Padding, SizeOf(Padding), 0);
   BlockWrite(StateFile, Padding, SizeOf(Padding));
-  BlockWrite(StateFile, G7050, 4);
-  BlockWrite(StateFile, G7054, 1);
-  BlockWrite(StateFile, G7056, 4);
+  BlockWrite(StateFile, EventCompensationLowWord, 4);
+  BlockWrite(StateFile, EventCompensationEnabled, 1);
+  BlockWrite(StateFile, AreaEffectCenterX, 4);
   BlockWrite(StateFile, BuildingEvents^, SizeOf(TBuildingEventSlots));
 end;
 {$I+}
@@ -1056,14 +1044,14 @@ procedure ReadSoundEventState(var StateFile: File);
 {$I-}
 var
   Padding: array[0..349] of Byte;
-  SabotageEvents: Pointer absolute MAP.G705A;
-  BuildingEvents: Pointer absolute MAP.G705E;
+  SabotageEvents: Pointer absolute MAP.SabotageEventSlotsOffset;
+  BuildingEvents: Pointer absolute MAP.BuildingEventSlotsOffset;
 begin
   BlockRead(StateFile, SabotageEvents^, SizeOf(TSabotageEventSlots));
   BlockRead(StateFile, Padding, SizeOf(Padding));
-  BlockRead(StateFile, G7050, 4);
-  BlockRead(StateFile, G7054, 1);
-  BlockRead(StateFile, G7056, 4);
+  BlockRead(StateFile, EventCompensationLowWord, 4);
+  BlockRead(StateFile, EventCompensationEnabled, 1);
+  BlockRead(StateFile, AreaEffectCenterX, 4);
   BlockRead(StateFile, BuildingEvents^, SizeOf(TBuildingEventSlots));
 end;
 {$I+}
@@ -1076,9 +1064,9 @@ begin
   if DATEN.GameFeatureFlags[2] <> 0 then
   begin
     MAP.WaveEffectsVolume := Volume;
-    PWaveState20(@MAP.TileAnchorB)^.StereoVolume :=
+    PWaveMixerPlaybackView(@MAP.TileAnchorB)^.StereoVolume :=
       MAP.WaveEffectsVolume * $28F + (MAP.WaveEffectsVolume * $28F) * $10000;
-    R := waveOutSetVolume(0, PWaveState20(@MAP.TileAnchorB)^.StereoVolume);
+    R := waveOutSetVolume(0, PWaveMixerPlaybackView(@MAP.TileAnchorB)^.StereoVolume);
   end;
 end;
 
@@ -1089,29 +1077,29 @@ var R: Word;
 begin
   if DATEN.GameFeatureFlags[2] <> 0 then
   begin
-    PWaveState20(@MAP.TileAnchorB)^.StereoVolume :=
+    PWaveMixerPlaybackView(@MAP.TileAnchorB)^.StereoVolume :=
       MAP.NewsVolume * $28F + (MAP.NewsVolume * $28F) * $10000;
-    R := waveOutSetVolume(0, PWaveState20(@MAP.TileAnchorB)^.StereoVolume);
+    R := waveOutSetVolume(0, PWaveMixerPlaybackView(@MAP.TileAnchorB)^.StereoVolume);
   end;
 end;
 
 { ADDRESS: MAIN 0x00142518 }
 procedure DeactivateWaveMixer;
 begin
-  if (DATEN.GameFeatureFlags[2] <> 0) and PWaveState20(@MAP.TileAnchorB)^.Active then
+  if (DATEN.GameFeatureFlags[2] <> 0) and PWaveMixerPlaybackView(@MAP.TileAnchorB)^.Active then
   begin
-    WaveMixFlushChannel(PWaveState20(@MAP.TileAnchorB)^.MixSession, 0, 0, 1);
-    PWaveState20(@MAP.TileAnchorB)^.Active :=
-      WaveMixActivate(PWaveState20(@MAP.TileAnchorB)^.MixSession, 0) <> 0;
+    WaveMixFlushChannel(PWaveMixerPlaybackView(@MAP.TileAnchorB)^.MixSession, 0, 0, 1);
+    PWaveMixerPlaybackView(@MAP.TileAnchorB)^.Active :=
+      WaveMixActivate(PWaveMixerPlaybackView(@MAP.TileAnchorB)^.MixSession, 0) <> 0;
   end;
 end;
 
 { ADDRESS: MAIN 0x0014254f }
 procedure ActivateWaveMixer;
 begin
-  if (DATEN.GameFeatureFlags[2] <> 0) and not PWaveState20(@MAP.TileAnchorB)^.Active then
-    PWaveState20(@MAP.TileAnchorB)^.Active :=
-      WaveMixActivate(PWaveState20(@MAP.TileAnchorB)^.MixSession, 1) = 0;
+  if (DATEN.GameFeatureFlags[2] <> 0) and not PWaveMixerPlaybackView(@MAP.TileAnchorB)^.Active then
+    PWaveMixerPlaybackView(@MAP.TileAnchorB)^.Active :=
+      WaveMixActivate(PWaveMixerPlaybackView(@MAP.TileAnchorB)^.MixSession, 1) = 0;
 end;
 
 { ADDRESS: MAIN 0x00142577 }
@@ -1124,13 +1112,13 @@ begin
   if DATEN.GameFeatureFlags[2] <> 0 then
   begin
     SetWaveOutputVolume(PLong20(@MAP.Pad633C[4])^);
-    if PWaveState20(@MAP.TileAnchorB)^.MixSession = 0 then goto Done;
-      WaveMixCloseChannel(PWaveState20(@MAP.TileAnchorB)^.MixSession, 0, 0, 1);
+    if PWaveMixerPlaybackView(@MAP.TileAnchorB)^.MixSession = 0 then goto Done;
+      WaveMixCloseChannel(PWaveMixerPlaybackView(@MAP.TileAnchorB)^.MixSession, 0, 0, 1);
       for I := 1 to 42 do
-        if PWaveState20(@MAP.TileAnchorB)^.Waves[I] <> 0 then
-          WaveMixFreeWave(PWaveState20(@MAP.TileAnchorB)^.MixSession,
-            PWaveState20(@MAP.TileAnchorB)^.Waves[I]);
-      WaveMixCloseSession(PWaveState20(@MAP.TileAnchorB)^.MixSession);
+        if PWaveMixerPlaybackView(@MAP.TileAnchorB)^.Waves[I] <> 0 then
+          WaveMixFreeWave(PWaveMixerPlaybackView(@MAP.TileAnchorB)^.MixSession,
+            PWaveMixerPlaybackView(@MAP.TileAnchorB)^.Waves[I]);
+      WaveMixCloseSession(PWaveMixerPlaybackView(@MAP.TileAnchorB)^.MixSession);
 Done:
   end;
 end;
@@ -1195,26 +1183,26 @@ end;
 { ADDRESS: MAIN 0x00142f5e }
 procedure InitializeWaveMixer;
 type
-  TInfo20 = packed record
+  TWaveMixInfoBuffer = packed record
     Size: Word;
     Data: array[0..17] of Byte;
   end;
-  TConfig20 = packed record
+  TWaveMixConfigBuffer = packed record
     Size: Word;
     L2: LongInt;
     W6, W8: Word;
   end;
-  TLoaded20 = array[1..42] of Boolean;
+  TSoundEffectLoadedTable = array[1..42] of Boolean;
 var
-  Info: TInfo20;
-  Config: TConfig20;
+  Info: TWaveMixInfoBuffer;
+  Config: TWaveMixConfigBuffer;
   Error, I: Word;
   { Native unused frame region; original declaration is unresolved. }
   Reserved: array[0..513] of Byte;
   Result: Word;
   FileName: array[0..101] of Char;
-  Wave: TWaveState20 absolute MAP.TileAnchorB;
-  LoadedEffects: TLoaded20 absolute Pad3E24;
+  Wave: TWaveMixerPlaybackView absolute MAP.TileAnchorB;
+  LoadedEffects: TSoundEffectLoadedTable absolute Pad3E24;
 begin
   if DATEN.GameFeatureFlags[2] <> 0 then
   begin
@@ -1237,7 +1225,7 @@ begin
       StrPCopy(@FileName[0], GetSoundEffectFilePath(Byte(I)));
       Wave.Waves[I] := WaveMixOpenWave(Wave.MixSession, @FileName[0], 0, 0, 1);
       LoadedEffects[I] := Wave.Waves[I] <> 0;
-      PFlags20(@MAP.SwapP22A)^[I] := 0;
+      PSoundReplayCountdownTable(@MAP.SwapP22A)^[I] := 0;
     end;
     Error := WaveMixOpenChannel(Wave.MixSession, 0, 0, 1);
     if Error <> 0 then
@@ -1259,17 +1247,17 @@ begin
   begin
     if EffectIndex = $2B then EffectIndex := 3;
     if EffectIndex = $2C then EffectIndex := 2;
-    if PFlags20(@MAP.SwapP22A)^[EffectIndex] = 0 then
+    if PSoundReplayCountdownTable(@MAP.SwapP22A)^[EffectIndex] = 0 then
     begin
       Playback.Size := SizeOf(TWaveMixPlayParams);
-      Playback.MixSession := PWaveState20(@MAP.TileAnchorB)^.MixSession;
+      Playback.MixSession := PWaveMixerPlaybackView(@MAP.TileAnchorB)^.MixSession;
       Playback.NotifyWindow := 0;
       Playback.Flags := 2;
       Playback.Loops := 0;
       Playback.Channel := 0;
-      Playback.Wave := PWaveState20(@MAP.TileAnchorB)^.Waves[EffectIndex];
+      Playback.Wave := PWaveMixerPlaybackView(@MAP.TileAnchorB)^.Waves[EffectIndex];
       WaveMixPlay(Playback);
-      PFlags20(@MAP.SwapP22A)^[EffectIndex] := PDelay20(@W3DCE)^[EffectIndex];
+      PSoundReplayCountdownTable(@MAP.SwapP22A)^[EffectIndex] := PSoundReplayDelayTable(@W3DCE)^[EffectIndex];
     end;
   end;
 end;

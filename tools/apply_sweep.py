@@ -7,7 +7,7 @@ debugged — so this does it mechanically: it de-duplicates the survivors across
 several files, skips declarations and statements that are already in the unit,
 and appends one `procedure <name>;` whose call is added to `ReachMore`.
 
-    python3 tools/apply_sweep.py --name UseSweep4 build/reach_sweep4_p*.txt
+    python3 tools/apply_sweep.py --name ProbeAdditionalVclMembers build/reach_sweep4_p*.txt
 """
 
 from __future__ import annotations

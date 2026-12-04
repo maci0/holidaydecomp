@@ -70,9 +70,9 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
 
     def test_main_form_show_restores_field_then_redraws(self) -> None:
         body = gen_tree._RECOVERED_METHOD_BODIES[("THauptschirm", "FormShow")]
-        self.assertIn("^.F0C := nil;", body)
+        self.assertIn("^.TagBits := nil;", body)
         self.assertIn("Application.ProcessMessages;", body)
-        self.assertLess(body.index("^.F0C := Saved;"), body.index("DARSTELL.RenderFullMapView;"))
+        self.assertLess(body.index("^.TagBits := SavedTagBits;"), body.index("DARSTELL.RenderFullMapView;"))
         self.assertNotIn("MainMenuItemIndex", body)
 
     def test_heading_mouse_down_records_double_click_and_relative_cursor(self) -> None:
@@ -246,10 +246,10 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
                     if decl == "procedure ToggleModeButtonFromKeyboard(ModeIndex: Byte);")
         self.assertIn("MAP.MainMenuItemIndex := Byte(ModeIndex);", body)
-        self.assertIn("var Saved: Pointer;", body)
-        self.assertLess(body.index("^.F0C := nil;"), body.index("Application.ProcessMessages;"))
-        self.assertLess(body.index("Application.ProcessMessages;"), body.index("^.F0C := Saved;"))
-        self.assertLess(body.index("^.F0C := Saved;"), body.index("DATEN.ToggleSelectedModeButton;"))
+        self.assertIn("var SavedTagBits: Pointer;", body)
+        self.assertLess(body.index("^.TagBits := nil;"), body.index("Application.ProcessMessages;"))
+        self.assertLess(body.index("Application.ProcessMessages;"), body.index("^.TagBits := SavedTagBits;"))
+        self.assertLess(body.index("^.TagBits := SavedTagBits;"), body.index("DATEN.ToggleSelectedModeButton;"))
 
     def test_keyboard_helper_uses_compiler_static_link(self) -> None:
         declaration = "procedure ScrollMapFromKeyboard(DeltaX, DeltaY: Integer);"
@@ -274,9 +274,9 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]
                     if decl == "procedure RenderSortedVisibleActors;")
         self.assertIn("if VisibleActorCount > 0 then", body)
-        self.assertIn("for I := 1 to VisibleActorCount do", body)
+        self.assertIn("for SortedIndex := 1 to VisibleActorCount do", body)
         self.assertIn(".B16 <> 0 then", body)
-        self.assertIn("Byte(PSlotArrF17(Slots)^[VisibleActorsPtr^[I].W0].B15 = 0), 5, 2, 1)", body)
+        self.assertIn("Byte(PSlotArrF17(Slots)^[PSortedActorEntries(VisibleActorsPtr)^[SortedIndex].ActorIndex].B15 = 0), 5, 2, 1)", body)
         self.assertIn("Reserved: Word;", body)
         self.assertTrue(any(decl == ("procedure DrawSceneSprite(SpriteOrActorIndex: Word; TileX, TileY: Integer; "
                                      "DrawTerrainOcclusion: Byte;\n  UnusedSpriteWord: Word; "
@@ -406,17 +406,17 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
     def test_animation_initializer_has_native_extent_and_exit(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]
                     if decl == "procedure SpawnFloatingValueIndicator(Position, Value: LongInt);")
-        self.assertIn("for I := $24 to $2E do", body)
-        self.assertIn("if PFloatingValueSlotViews(Slots)^[I].Kind = 0 then", body)
-        self.assertIn("PFloatingValueSlotViews(Slots)^[I].Position := Position;", body)
-        self.assertIn("PFloatingValueSlotViews(Slots)^[I].Value := Value;", body)
-        self.assertIn("I := $2E;", body)
+        self.assertIn("for ActorIndex := $24 to $2E do", body)
+        self.assertIn("if PFloatingValueSlotViews(Slots)^[ActorIndex].Kind = 0 then", body)
+        self.assertIn("PFloatingValueSlotViews(Slots)^[ActorIndex].Position := Position;", body)
+        self.assertIn("PFloatingValueSlotViews(Slots)^[ActorIndex].Value := Value;", body)
+        self.assertIn("ActorIndex := $2E;", body)
 
     def test_animation_sort_writer_preserves_key_span(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]
                     if decl == "procedure RecordActorSortEntry(ActorIndex: Word);")
-        self.assertIn("VisibleActorsPtr^[VisibleActorCount].W0 := ActorIndex;", body)
-        self.assertIn("VisibleActorsPtr^[VisibleActorCount].Key := PKey3083(@Pad7004[$38])^;", body)
+        self.assertIn("PSortedActorEntries(VisibleActorsPtr)^[VisibleActorCount].ActorIndex := ActorIndex;", body)
+        self.assertIn("PSortedActorEntries(VisibleActorsPtr)^[VisibleActorCount].Key := PKey3083(@Pad7004[$38])^;", body)
 
     def test_main_button_click_forwards_to_data_handler(self) -> None:
         _, bodies = gen_tree.class_block(("THauptschirm",), {},

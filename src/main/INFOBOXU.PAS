@@ -83,7 +83,7 @@ type
   PInfoBoxBuildingView = ^TInfoBoxBuildingView;
   TInfoBoxPlacementView = packed record
     Pad0: array[0..4] of Byte;
-    W5: Integer;
+    TicksRemaining: Integer;
     Kind: Byte;
   end;
   PInfoBoxPlacementView = ^TInfoBoxPlacementView;
@@ -304,7 +304,7 @@ begin
       end;
     10: Text := IntToStr(Info.Rate * 100 div 127);
     11: Text := PInfoBoxStringRows(PPointer7(@MAP.Pad734E[0])^)^[19] + ' ' +
-          IntToStr(Info.Special^.W5) + ' ' + PInfoBoxStringRows(PPointer7(@MAP.Pad734E[0])^)^[20];
+          IntToStr(Info.Special^.TicksRemaining) + ' ' + PInfoBoxStringRows(PPointer7(@MAP.Pad734E[0])^)^[20];
     12: Text := IntToStr(Info.Terrain * 3);
     14: Text := IntToStr(Info.Region^.B4);
     15: Text := IntToStr(Info.Region^.LEE);
@@ -1069,7 +1069,7 @@ begin
     4:
       begin
         with View.ClassifiedNode.Ptr^ do
-          if PPGate7(@MAP.Pad6536)^^.Pending = 0 then
+          if PPGate7(@MAP.TimedEventTableStorage)^^.Pending = 0 then
           begin
             if GFX.PRecE16(BuildingPricesPtr)^[View.Kind].A <= 10 then
 

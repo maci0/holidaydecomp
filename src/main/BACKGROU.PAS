@@ -419,27 +419,27 @@ GAMELOAD.LoadGameResources
     DATEN.EconomyDifficulty:=DATEN.StartMenuEconomyLevelSnapshot.W0;
     case DATEN.EconomyDifficulty of
      0:begin
-      PLong2(@MAP.Pad64C2[$C])^:=PLong2(@MAP.Pad64C2[$C])^*2;
-      PLong2(@MAP.Pad64C2[$14])^:=PLong2(@MAP.Pad64C2[$C])^ div 2;
+      MAP.FinanceTerms.LoanLimit:=MAP.FinanceTerms.LoanLimit*2;
+      MAP.FinanceTerms.InitialFunds:=MAP.FinanceTerms.LoanLimit div 2;
       DATEN.D0054[$11]:=0;
       DATEN.D133C:=1;
      end;
      1:begin
-      PLong2(@MAP.Pad64C2[$C])^:=PLong2(@MAP.Pad64C2[$C])^;
-      PLong2(@MAP.Pad64C2[$14])^:=PLong2(@MAP.Pad64C2[$C])^ div 2;
+      MAP.FinanceTerms.LoanLimit:=MAP.FinanceTerms.LoanLimit;
+      MAP.FinanceTerms.InitialFunds:=MAP.FinanceTerms.LoanLimit div 2;
       DATEN.D0054[$11]:=1;
       DATEN.D133C:=0;
      end;
      2:begin
-      PLong2(@MAP.Pad64C2[$C])^:=PLong2(@MAP.Pad64C2[$C])^ div 2;
-      PLong2(@MAP.Pad64C2[$14])^:=PLong2(@MAP.Pad64C2[$C])^ div 2;
+      MAP.FinanceTerms.LoanLimit:=MAP.FinanceTerms.LoanLimit div 2;
+      MAP.FinanceTerms.InitialFunds:=MAP.FinanceTerms.LoanLimit div 2;
       DATEN.D0054[$11]:=1;
       DATEN.D133C:=0;
      end;
     end;
-    PLong2(@MAP.Pad64C2[$10])^:=6;
-    PLong2(@MAP.Pad6F30)^:=PLong2(@MAP.Pad64C2[$14])^;
-    SEG15.SetActorLoanBalance(PLong2(@MAP.Pad64C2[$14])^,1);
+    MAP.FinanceTerms.LoanChargeFactor:=6;
+    PLong2(@MAP.Pad6F30)^:=MAP.FinanceTerms.InitialFunds;
+    SEG15.SetActorLoanBalance(MAP.FinanceTerms.InitialFunds,1);
     case ShortInt(DATEN.D0054[$1A])of
      1:begin
       DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=1;
@@ -814,27 +814,27 @@ GFX.LoadGameResources
     DATEN.EconomyDifficulty:=DATEN.StartMenuEconomyLevelSnapshot.W0;
     case DATEN.EconomyDifficulty of
      0:begin
-      PLong2(@MAP.Pad64C2[$C])^:=PLong2(@MAP.Pad64C2[$C])^*2;
-      PLong2(@MAP.Pad64C2[$14])^:=PLong2(@MAP.Pad64C2[$C])^ div 2;
+      MAP.FinanceTerms.LoanLimit:=MAP.FinanceTerms.LoanLimit*2;
+      MAP.FinanceTerms.InitialFunds:=MAP.FinanceTerms.LoanLimit div 2;
       DATEN.D0054[$11]:=0;
       DATEN.D133C:=1;
      end;
      1:begin
-      PLong2(@MAP.Pad64C2[$C])^:=PLong2(@MAP.Pad64C2[$C])^;
-      PLong2(@MAP.Pad64C2[$14])^:=PLong2(@MAP.Pad64C2[$C])^ div 2;
+      MAP.FinanceTerms.LoanLimit:=MAP.FinanceTerms.LoanLimit;
+      MAP.FinanceTerms.InitialFunds:=MAP.FinanceTerms.LoanLimit div 2;
       DATEN.D0054[$11]:=1;
       DATEN.D133C:=0;
      end;
      2:begin
-      PLong2(@MAP.Pad64C2[$C])^:=PLong2(@MAP.Pad64C2[$C])^ div 2;
-      PLong2(@MAP.Pad64C2[$14])^:=PLong2(@MAP.Pad64C2[$C])^ div 2;
+      MAP.FinanceTerms.LoanLimit:=MAP.FinanceTerms.LoanLimit div 2;
+      MAP.FinanceTerms.InitialFunds:=MAP.FinanceTerms.LoanLimit div 2;
       DATEN.D0054[$11]:=1;
       DATEN.D133C:=0;
      end;
     end;
-    PLong2(@MAP.Pad64C2[$10])^:=6;
-    PLong2(@MAP.Pad6F30)^:=PLong2(@MAP.Pad64C2[$14])^;
-    SEG15.SetActorLoanBalance(PLong2(@MAP.Pad64C2[$14])^,1);
+    MAP.FinanceTerms.LoanChargeFactor:=6;
+    PLong2(@MAP.Pad6F30)^:=MAP.FinanceTerms.InitialFunds;
+    SEG15.SetActorLoanBalance(MAP.FinanceTerms.InitialFunds,1);
     case ShortInt(DATEN.D0054[$1A])of
      1:begin
       DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=1;

@@ -8,8 +8,8 @@ within shared units.
 | Directory | Ownership |
 | --- | --- |
 | `main/` | Shared game program and Pascal units, ordered for the native compiler |
-| `main/forms/` | German form model and generated text snapshots |
-| `english/forms/` | English form model and generated text snapshots |
+| `forms/` | Canonical form model with English overrides |
+| `forms/main/`, `forms/english/` | Generated German and English text snapshots |
 | `english/` | English native function inventory |
 | `data/` | Canonical owner-specific Pascal initializers and text icon model |
 | `runtime/` | Runtime providers and provenance-reviewed SDK primitives |
@@ -52,17 +52,17 @@ including SDK declarations and standalone probes.
 
 | Category | Combined | German define pass | English define pass |
 | --- | ---: | ---: | ---: |
-| Address or positional placeholders | 767 | 754 | 749 |
-| Unknown or layout names | 1,230 | 1,059 | 1,057 |
-| Conventional loop or coordinate names | 1,152 | 1,146 | 1,138 |
-| Descriptive candidates | 17,612 | 17,132 | 16,952 |
-| Total | 20,761 | 20,091 | 19,896 |
+| Address or positional placeholders | 542 | 529 | 524 |
+| Unknown or layout names | 1,256 | 1,085 | 1,083 |
+| Conventional loop or coordinate names | 1,141 | 1,135 | 1,127 |
+| Descriptive candidates | 17,761 | 17,281 | 17,111 |
+| Total | 20,700 | 20,030 | 19,845 |
 
 The snapshot uses the current spelling rules. Changes to those rules can move
 sites between categories without a Pascal rename. The classifier now recognizes
 more address-encoded type and member names and avoids the `Head1`/`Head2` false
 positives. With these same rules, `v0.17.0` has 2,248 placeholders; this snapshot
-has 767. Rerun the census after edits to obtain current counts.
+has 542. Rerun the census after edits to obtain current counts.
 
 ## Opening the project in Delphi 1
 

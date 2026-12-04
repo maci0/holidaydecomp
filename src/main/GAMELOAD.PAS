@@ -81,7 +81,7 @@ begin
   GetMem(PPtr6(@MAP.Pad54F6)^, $3F18);
   GetMem(MAP.Sel10Board, $7F0);
   GetMem(PPtr6(@MAP.Pad54DC[6])^, $69C);
-  GetMem(MAP.Tbl54E6, $17C);
+  GetMem(MAP.GroundNumberTablePtr, $17C);
   GetMem(PPtr6(@MAP.Pad54DC[2])^, $63C);
   GetMem(PPtr6(@MAP.Pad54EA)^, $21C);
   GetMem(PPtr6(@MAP.Pad54EA[4])^, $1E0);
@@ -126,7 +126,7 @@ begin
   FreeMem(PPtr6(@MAP.Pad54F6)^, $3F18);
   FreeMem(PPtr6(@MAP.Sel10Board)^, $7F0);
   FreeMem(PPtr6(@MAP.Pad54DC[6])^, $69C);
-  FreeMem(PPtr6(@MAP.Tbl54E6)^, $17C);
+  FreeMem(PPtr6(@MAP.GroundNumberTablePtr)^, $17C);
   FreeMem(PPtr6(@MAP.Pad54DC[2])^, $63C);
   FreeMem(PPtr6(@MAP.Pad54EA)^, $21C);
   FreeMem(PPtr6(@MAP.Pad54EA[4])^, $1E0);
@@ -213,9 +213,6 @@ end;
 
 {$F-}
 procedure InitializeGameSubsystems;
-type
-  TPair6 = packed record Lo, Hi: Word; end;
-  PPair6 = ^TPair6;
 begin
   Screen.Cursor := -13;
   MAP.ActiveMapToolMode := 22;

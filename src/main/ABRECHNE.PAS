@@ -50,26 +50,26 @@ uses DATEN, GFX, INFOBOXU, DATMENU, KOMPASS, DARSTELL, LADEN, HIGHSCOR, SCHLUSS,
 { ADDRESS: MAIN 0x00010002 }
 function IsActorBankrupt(ActorIndex: Byte): Boolean;
 type
-  TState1 = packed record
+  TBankruptcyGateView = packed record
     Pad: array[0..$7E]of Byte;
-    Flags: array[0..255]of Byte;
+    SkipBankruptcyCheck: array[0..255]of Byte;
   end;
-  PState1 = ^TState1;
-  TBalance1 = packed record
+  PBankruptcyGateView = ^TBankruptcyGateView;
+  TBankruptcyThresholdView = packed record
     Pad: array[0..$B]of Byte;
-    Value: LongInt;
+    Threshold: LongInt;
   end;
 var
-  State: PState1 absolute ActorStatusPtr;
-  Balance: TBalance1 absolute Pad64C2;
+  Gate: PBankruptcyGateView absolute ActorStatusPtr;
+  NetWorthThreshold: TBankruptcyThresholdView absolute FinanceParametersStorage;
 begin
-  if State^.Flags[ActorIndex] <> 0 then
+  if Gate^.SkipBankruptcyCheck[ActorIndex] <> 0 then
     IsActorBankrupt := False
   else if ActorIndex = 1 then
-    IsActorBankrupt := (ComputeActorNetWorth(ActorIndex) < -Balance.Value)
+    IsActorBankrupt := (ComputeActorNetWorth(ActorIndex) < -NetWorthThreshold.Threshold)
       and (GetFinanceAccountValue($5E, PFinanceWindowStateView(@FinanceMenuFormPtr^)) < 0)
   else
-    IsActorBankrupt := ComputeActorNetWorth(ActorIndex) < -Balance.Value;
+    IsActorBankrupt := ComputeActorNetWorth(ActorIndex) < -NetWorthThreshold.Threshold;
 end;
 {$F+}
 
@@ -318,44 +318,44 @@ end;
 { ADDRESS: MAIN 0x00010297 }
 function HasPlayerWonScenario: Boolean;
 type
-  TState1 = packed record
+  TScenarioVictoryActorFlags = packed record
     Pad: array[0..$7F]of Byte;
-    Flags: array[0..7]of Byte;
+    ActorFlags: array[0..7]of Byte;
   end;
-  PState1 = ^TState1;
-  PRecord1 = ^TFinanceWindowStateView;
+  PScenarioVictoryActorFlags = ^TScenarioVictoryActorFlags;
+  PScenarioFinanceHistoryView = ^TFinanceWindowStateView;
 var
-  B: Boolean;
-  State: PState1 absolute ActorStatusPtr;
+  ScenarioWon: Boolean;
+  ActorStatus: PScenarioVictoryActorFlags absolute ActorStatusPtr;
 begin
   case ShortInt(DATEN.ScenarioStateFlags[0]) of
-    0: B := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2056;
-    1: B := ComputeActorNetWorth(1) >= 50000000;
-    2: B := SumRecentFinanceHistory(1, PRecord1(@FinanceMenuFormPtr^)^) >= 120000;
-    3: B := (State^.Flags[0] = 0)
-         and (State^.Flags[1] <> 0)
-         and (State^.Flags[2] <> 0)
-         and (State^.Flags[3] <> 0)
-         and (State^.Flags[4] <> 0)
-         and (State^.Flags[5] <> 0)
-         and (State^.Flags[6] <> 0)
-         and (State^.Flags[7] <> 0);
-    4: B := SumActorClassZeroCountsAboveFee320(1) >= 4000;
-    5: B := SumActorKind109Value(1) >= 4000;
-    6: B := (SumRecentFinanceHistory(1, PRecord1(@FinanceMenuFormPtr^)^) >= 12000)
+    0: ScenarioWon := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2056;
+    1: ScenarioWon := ComputeActorNetWorth(1) >= 50000000;
+    2: ScenarioWon := SumRecentFinanceHistory(1, PScenarioFinanceHistoryView(@FinanceMenuFormPtr^)^) >= 120000;
+    3: ScenarioWon := (ActorStatus^.ActorFlags[0] = 0)
+         and (ActorStatus^.ActorFlags[1] <> 0)
+         and (ActorStatus^.ActorFlags[2] <> 0)
+         and (ActorStatus^.ActorFlags[3] <> 0)
+         and (ActorStatus^.ActorFlags[4] <> 0)
+         and (ActorStatus^.ActorFlags[5] <> 0)
+         and (ActorStatus^.ActorFlags[6] <> 0)
+         and (ActorStatus^.ActorFlags[7] <> 0);
+    4: ScenarioWon := SumActorClassZeroCountsAboveFee320(1) >= 4000;
+    5: ScenarioWon := SumActorKind109Value(1) >= 4000;
+    6: ScenarioWon := (SumRecentFinanceHistory(1, PScenarioFinanceHistoryView(@FinanceMenuFormPtr^)^) >= 12000)
          and (ComputeWeightedRegionScore > 70);
 {$IFDEF ENGLISH}
-    8: B := HasSingleRegionAtThreshold42;
-    9: B := SumActorKind0Value(1) >= 5000;
-    10: B := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2021;
-    11: B := HasNineScenario11Objects(1);
-    12: B := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2001;
-    13: B := AllRegionsMeetScenario13Threshold;
+    8: ScenarioWon := HasSingleRegionAtThreshold42;
+    9: ScenarioWon := SumActorKind0Value(1) >= 5000;
+    10: ScenarioWon := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2021;
+    11: ScenarioWon := HasNineScenario11Objects(1);
+    12: ScenarioWon := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2001;
+    13: ScenarioWon := AllRegionsMeetScenario13Threshold;
 {$ENDIF}
-    7: B := (Integer(GetCalendarYear(@PCalendarFieldsView(GameCalendar)^)) >= 2001)
+    7: ScenarioWon := (Integer(GetCalendarYear(@PCalendarFieldsView(GameCalendar)^)) >= 2001)
          or (ComputeActorNetWorth(1) >= 1000000);
   end;
-  HasPlayerWonScenario := B;
+  HasPlayerWonScenario := ScenarioWon;
 end;
 {$F+}
 
@@ -364,46 +364,46 @@ end;
 { ADDRESS: MAIN 0x0001042b }
 function HasPlayerLostScenario: Boolean;
 type
-  TState1 = packed record
+  TScenarioLossPlayerFlagView = packed record
     Pad: array[0..$7F]of Byte;
-    Done: Byte;
+    PlayerFlag: Byte;
   end;
-  PState1 = ^TState1;
+  PScenarioLossPlayerFlagView = ^TScenarioLossPlayerFlagView;
 var
-  B: Boolean;
-  State: PState1 absolute ActorStatusPtr;
+  ScenarioLost: Boolean;
+  PlayerStatus: PScenarioLossPlayerFlagView absolute ActorStatusPtr;
 begin
   case ShortInt(DATEN.ScenarioStateFlags[0]) of
     0: begin
-         B := IsActorBankrupt(1);
-         if B then State^.Done := 1;
+         ScenarioLost := IsActorBankrupt(1);
+         if ScenarioLost then PlayerStatus^.PlayerFlag := 1;
        end;
-    1: B := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2017;
-    2: B := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2017;
-    3: B := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2017;
-    4: B := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2027;
-    5: B := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2007;
-    6: B := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2017;
+    1: ScenarioLost := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2017;
+    2: ScenarioLost := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2017;
+    3: ScenarioLost := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2017;
+    4: ScenarioLost := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2027;
+    5: ScenarioLost := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2007;
+    6: ScenarioLost := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2017;
 {$IFDEF ENGLISH}
-    8: B := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2016;
-    9: B := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2011;
+    8: ScenarioLost := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2016;
+    9: ScenarioLost := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2011;
     10: begin
-          B := IsActorBankrupt(1);
-          if B then State^.Done := 1;
+          ScenarioLost := IsActorBankrupt(1);
+          if ScenarioLost then PlayerStatus^.PlayerFlag := 1;
         end;
-    11: B := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2026;
+    11: ScenarioLost := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2026;
     12: begin
-          B := IsActorBankrupt(1);
-          if B then State^.Done := 1;
+          ScenarioLost := IsActorBankrupt(1);
+          if ScenarioLost then PlayerStatus^.PlayerFlag := 1;
         end;
-    13: B := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2026;
+    13: ScenarioLost := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2026;
 {$ENDIF}
     7: begin
-         B := IsActorBankrupt(1);
-         if B then State^.Done := 1;
+         ScenarioLost := IsActorBankrupt(1);
+         if ScenarioLost then PlayerStatus^.PlayerFlag := 1;
        end;
   end;
-  HasPlayerLostScenario := B;
+  HasPlayerLostScenario := ScenarioLost;
 end;
 {$F+}
 
@@ -458,7 +458,7 @@ type
     Value: LongInt;
   end;
 var
-  Multiplier: TMultiplier1 absolute Pad64C2;
+  Multiplier: TMultiplier1 absolute FinanceParametersStorage;
 begin
   ComputeActorCompanyCharge := PStats1(ActorStatusPtr)^.Amounts[ActorIndex] * PStats1(ActorStatusPtr)^.Counts[ActorIndex]
     * Multiplier.Value;
@@ -483,7 +483,7 @@ type
   TRepairPrices = array[0..255] of TRepairPriceView;
   PRepairPrices = ^TRepairPrices;
 var
-  RepairRate: LongInt absolute Pad64C2;
+  RepairRate: LongInt absolute FinanceParametersStorage;
 begin
   ComputeBuildingRepairCost := (PRepairPrices(BuildingPricesPtr)^[TileKind].Price * ((127 - Integer(Condition)) *
     RepairRate)) div 1000;
@@ -643,9 +643,9 @@ end;
 function ComputeBuildingCurrentValue(BuildingNode: Pointer): LongInt;
 type
   TBuildingValueNodeView = packed record
-    Kind, B1: Byte;
+    Kind, PositiveDivisorMultiplier: Byte;
     Pad: array[2..6] of Byte;
-    B7: Byte;
+    FallbackMultiplier: Byte;
   end;
   PBuildingValueNodeView = ^TBuildingValueNodeView;
   TBuildingBasePriceView = packed record
@@ -661,13 +661,16 @@ type
   end;
   TBuildingValueDivisors = array[0..255] of TBuildingValueDivisorView;
   PBuildingValueDivisors = ^TBuildingValueDivisors;
+const
+  FallbackDivisor = 127;
 begin
   with PBuildingValueNodeView(BuildingNode)^ do
     if PBuildingValueDivisors(BuildingAttributesPtr)^[Kind].Value > 0 then
-      ComputeBuildingCurrentValue := (PBuildingBasePrices(BuildingPricesPtr)^[Kind].Value * B1) div
+      ComputeBuildingCurrentValue := (PBuildingBasePrices(BuildingPricesPtr)^[Kind].Value * PositiveDivisorMultiplier) div
     PBuildingValueDivisors(BuildingAttributesPtr)^[Kind].Value
     else
-      ComputeBuildingCurrentValue := (PBuildingBasePrices(BuildingPricesPtr)^[Kind].Value * B7) div 127;
+      ComputeBuildingCurrentValue := (PBuildingBasePrices(BuildingPricesPtr)^[Kind].Value * FallbackMultiplier)
+        div FallbackDivisor;
 end;
 {$F+}
 
@@ -1037,13 +1040,13 @@ type
   end;
   TFootprintDimensionTable = array[0..255] of TFootprintDimensions;
   PFootprintDimensionTable = ^TFootprintDimensionTable;
-  TPair1 = packed record
-    LowWord, HighWord: Integer;
+  TPackedSearchPosition = packed record
+    TileX, TileY: Integer;
   end;
 const
   MaximumSearchRadius = 6;
 var
-  Key: Word;
+  RegionId: Word;
   X, Y, Radius: Integer;
   Found: Boolean;
   StartX, StartY, EndX, EndY: Integer;
@@ -1052,7 +1055,7 @@ begin
   StartY := AnchorY;
   EndX := PFootprintDimensionTable(Sel10Board)^[StructureTileKindMap^[StartX, StartY]].Width + StartX - 1;
   EndY := PFootprintDimensionTable(Sel10Board)^[StructureTileKindMap^[StartX, StartY]].Height + StartY - 1;
-  Key := GetRegionIdAtCell(StartX, StartY);
+  RegionId := GetRegionIdAtCell(StartX, StartY);
   Found := False;
   Radius := 1;
   while (not Found) and (Radius <= MaximumSearchRadius) do
@@ -1063,7 +1066,7 @@ begin
       if not Found then
       begin
         Y := StartY - Radius;
-        if IsClearGroundTileInRegion(Key, X, Y) then
+        if IsClearGroundTileInRegion(RegionId, X, Y) then
         begin
           Found := True;
           FindClearGroundAroundFootprint := True;
@@ -1072,7 +1075,7 @@ begin
       if not Found then
       begin
         Y := EndY + Radius;
-        if IsClearGroundTileInRegion(Key, X, Y) then
+        if IsClearGroundTileInRegion(RegionId, X, Y) then
         begin
           Found := True;
           FindClearGroundAroundFootprint := True;
@@ -1088,7 +1091,7 @@ begin
       if not Found then
       begin
         X := StartX - Radius;
-        if IsClearGroundTileInRegion(Key, X, Y) then
+        if IsClearGroundTileInRegion(RegionId, X, Y) then
         begin
           Found := True;
           FindClearGroundAroundFootprint := True;
@@ -1097,7 +1100,7 @@ begin
       if not Found then
       begin
         X := EndX + Radius;
-        if IsClearGroundTileInRegion(Key, X, Y) then
+        if IsClearGroundTileInRegion(RegionId, X, Y) then
         begin
           Found := True;
           FindClearGroundAroundFootprint := True;
@@ -1112,8 +1115,8 @@ begin
     FindClearGroundAroundFootprint := False
   else
   begin
-    TPair1(Position).LowWord := X;
-    TPair1(Position).HighWord := Y;
+    TPackedSearchPosition(Position).TileX := X;
+    TPackedSearchPosition(Position).TileY := Y;
   end;
 end;
 
@@ -1123,25 +1126,26 @@ end;
 { ADDRESS: MAIN 0x000119ea }
 procedure AddKind36TileNearNode;
 type
-  TPair1 = packed record LowWord, HighWord: Integer; end;
-  TState1 = packed record
+  TKind36TilePosition = packed record TileX, TileY: Integer; end;
+  TKind36TileInsertionView = packed record
     Pad0: array[0..2]of Byte;
-    X3,Y5: Integer;
+    AnchorTileX,AnchorTileY: Integer;
     Pad7: array[$7..$12]of Byte;
-    Pairs: array[0..5]of LongInt;
-    Count: Byte;
+    TilePositions: array[0..5]of LongInt;
+    TileCount: Byte;
   end;
-  PState1 = ^TState1;
+  PKind36TileInsertionView = ^TKind36TileInsertionView;
 var
-  Point: LongInt;
-  State: PState1 absolute FirstChildAccountingCursorOffset;
+  NewTilePosition: LongInt;
+  Node: PKind36TileInsertionView absolute FirstChildAccountingCursorOffset;
 begin
-  with State^ do
-    if FindClearGroundAroundFootprint(Y5, X3, Point) then
+  with Node^ do
+    if FindClearGroundAroundFootprint(AnchorTileY, AnchorTileX, NewTilePosition) then
     begin
-      SetTileKind36(TPair1(Point).HighWord, TPair1(Point).LowWord, TileOwnerIdMap^[X3,Y5]);
-      Inc(Count);
-      Pairs[Count] := Point;
+      SetTileKind36(TKind36TilePosition(NewTilePosition).TileY, TKind36TilePosition(NewTilePosition).TileX,
+        TileOwnerIdMap^[AnchorTileX,AnchorTileY]);
+      Inc(TileCount);
+      TilePositions[TileCount] := NewTilePosition;
     end;
 end;
 {$F+}
@@ -1150,19 +1154,19 @@ end;
 { ADDRESS: MAIN 0x00011a52 }
 procedure RemoveLastStoredKind36Tile;
 type
-  TState1 = packed record
+  TKind36TileRemovalView = packed record
     Pad: array[0..$12] of Byte;
-    Pairs: array[0..5] of LongInt;
-    Count: Byte;
+    TilePositions: array[0..5] of LongInt;
+    TileCount: Byte;
   end;
-  PState1 = ^TState1;
+  PKind36TileRemovalView = ^TKind36TileRemovalView;
 var
-  State: PState1 absolute FirstChildAccountingCursorOffset;
+  Node: PKind36TileRemovalView absolute FirstChildAccountingCursorOffset;
 begin
-  with State^ do
+  with Node^ do
   begin
-    ClearMiddleTileAtPosition(Pairs[Count]);
-    Dec(Count);
+    ClearMiddleTileAtPosition(TilePositions[TileCount]);
+    Dec(TileCount);
   end;
 end;
 {$F+}
@@ -1171,26 +1175,26 @@ end;
 { ADDRESS: MAIN 0x00011a81 }
 procedure RandomizeStoredKind36TileVariant;
 type
-  TPair1 = packed record LowWord, HighWord: Integer; end;
-  TState1 = packed record
+  TKind36TilePosition = packed record TileX, TileY: Integer; end;
+  TKind36TileVariantView = packed record
     Pad0: array[0..$12]of Byte;
-    Pairs: array[0..5]of TPair1;
-    Count: Byte;
+    TilePositions: array[0..5]of TKind36TilePosition;
+    TileCount: Byte;
   end;
-  PState1 = ^TState1;
-  TRange1 = packed record
+  PKind36TileVariantView = ^TKind36TileVariantView;
+  TKind36VariantRangeView = packed record
     Pad: array[0..$23F]of Byte;
-    Value240: Word;
+    RandomVariantRange: Word;
   end;
-  PRange1 = ^TRange1;
+  PKind36VariantRangeView = ^TKind36VariantRangeView;
 var
-  State: PState1 absolute FirstChildAccountingCursorOffset;
+  Node: PKind36TileVariantView absolute FirstChildAccountingCursorOffset;
 begin
-  with State^ do
-    with Pairs[Random(Count) + 1] do
+  with Node^ do
+    with TilePositions[Random(TileCount) + 1] do
     begin
-      TileVisualVariantMap^[LowWord, HighWord] := Random(PRange1(Sel10Board)^.Value240);
-      RedrawMapRect(LowWord, HighWord, 1, 1);
+      TileVisualVariantMap^[TileX, TileY] := Random(PKind36VariantRangeView(Sel10Board)^.RandomVariantRange);
+      RedrawMapRect(TileX, TileY, 1, 1);
     end;
 end;
 {$F+}
@@ -1199,18 +1203,18 @@ end;
 { ADDRESS: MAIN 0x00011aea }
 procedure AdjustStoredKind36TileCount(TargetCount: Byte);
 type
-  TState1 = packed record
+  TKind36TileCountView = packed record
     Pad: array[0..$2A]of Byte;
-    Count: Byte;
+    TileCount: Byte;
   end;
-  PState1 = ^TState1;
+  PKind36TileCountView = ^TKind36TileCountView;
 var
-  State: PState1 absolute FirstChildAccountingCursorOffset;
+  Node: PKind36TileCountView absolute FirstChildAccountingCursorOffset;
 begin
-  with State^ do
-    if Count < TargetCount then
+  with Node^ do
+    if TileCount < TargetCount then
       AddKind36TileNearNode
-    else if Count > TargetCount then
+    else if TileCount > TargetCount then
       RemoveLastStoredKind36Tile
     else
       case Random(5) of
@@ -1225,23 +1229,23 @@ end;
 { ADDRESS: MAIN 0x00011b4b }
 procedure UpdateClassZeroNodeKind36Tiles;
 type
-  PState1 = ^TState1;
-  TState1 = packed record
+  PClassZeroKind36WalkNode = ^TClassZeroKind36WalkNode;
+  TClassZeroKind36WalkNode = packed record
     Pad0: array[0..7]of Byte;
-    Next: PState1;
+    Next: PClassZeroKind36WalkNode;
     PadC: array[$C..$F]of Byte;
-    Value10: Integer;
+    ClassZeroCount: Integer;
   end;
 var
-  Head: PState1 absolute FirstRegionChildHeadOffset;
-  Cursor: PState1 absolute FirstChildAccountingCursorOffset;
+  Head: PClassZeroKind36WalkNode absolute FirstRegionChildHeadOffset;
+  Cursor: PClassZeroKind36WalkNode absolute FirstChildAccountingCursorOffset;
 begin
   Cursor := Head;
   while Cursor <> nil do
   begin
     with Cursor^ do
       if Random(30) = 0 then
-        case Value10 of
+        case ClassZeroCount of
           0..2: AdjustStoredKind36TileCount(0);
           3..10: AdjustStoredKind36TileCount(1);
           11..30: AdjustStoredKind36TileCount(2);
@@ -1267,7 +1271,8 @@ type
     S00:Byte;Pad1:array[0..1]of Byte;S03,S04:Byte;
     S05:array[0..9]of Byte;S0F:Byte;S10:array[0..9]of Byte;
     RequestedTotal,AllowedTotal:LongInt;Boards:array[0..3]of TAccountingBoardView;
-    S352,S354,S356:Word;S358:PRefA1;S35C:PRefB1;Next:PRegionAccountingState;
+    LandTileCount,Kind12AndFootprintCount,S356:Word;
+    FirstChildReferences:PRefA1;SecondChildReferences:PRefB1;Next:PRegionAccountingState;
   end;
   TNodeA1=packed record
     Kind,N01,N02:Byte;TileX,TileY:Integer;N07:Byte;Next:PNodeA1;
@@ -1327,7 +1332,7 @@ var
   RootState:PRegionAccountingState absolute RegionHeadOffset;
   RootA:PNodeA1 absolute FirstRegionChildHeadOffset;RootB:PNodeB1 absolute SecondRegionChildHeadOffset;
   GlobalAccountingSlot:TGlobalAccountingSlotView absolute GlobalStatisticsSlotStorage;
-  Notices:Pointer absolute Pad6536;
+  Notices:Pointer absolute TimedEventTableStorage;
 begin
   case Phase of
     2:begin
@@ -1372,7 +1377,7 @@ begin
         begin
           Boards[0].Full.Total:=0;
           for G.I:=0 to 9 do Boards[0].Full.Bands[G.I]:=0;
-          G.FirstChildReferenceCursor:=S358;
+          G.FirstChildReferenceCursor:=FirstChildReferences;
           while G.FirstChildReferenceCursor<>nil do
           begin
             with G.FirstChildReferenceCursor^.Data^ do
@@ -1427,7 +1432,7 @@ begin
       begin
         with G.CurrentState^ do
         begin
-          G.FirstChildReferenceCursor:=S358;
+          G.FirstChildReferenceCursor:=FirstChildReferences;
           while G.FirstChildReferenceCursor<>nil do
           begin
             with G.FirstChildReferenceCursor^.Data^ do
@@ -1457,7 +1462,7 @@ begin
       begin
         with G.CurrentState^ do
         begin
-        G.FirstChildReferenceCursor:=S358;
+        G.FirstChildReferenceCursor:=FirstChildReferences;
         while G.FirstChildReferenceCursor<>nil do
         begin
           with G.FirstChildReferenceCursor^.Data^ do G.CurrentState^.RequestedTotal:=G.CurrentState^.RequestedTotal+N0C;
@@ -1481,7 +1486,7 @@ begin
       begin
         with G.CurrentState^ do
         begin
-          G.FirstChildReferenceCursor:=S358;
+          G.FirstChildReferenceCursor:=FirstChildReferences;
           G.Remainder:=0;
           while G.FirstChildReferenceCursor<>nil do
           begin
@@ -1590,7 +1595,7 @@ begin
         with G.CurrentState^ do
         begin
           for G.I:=0 to 9 do Boards[1].Full.Bands[G.I]:=0;
-          G.FirstChildReferenceCursor:=S358;
+          G.FirstChildReferenceCursor:=FirstChildReferences;
           while G.FirstChildReferenceCursor<>nil do
           begin
             with G.FirstChildReferenceCursor^.Data^ do
@@ -1699,7 +1704,7 @@ begin
         with G.CurrentState^ do
         begin
           ClearAccountingBoardTail(@Boards[0]);
-          G.SecondChildReferenceCursor:=S35C;
+          G.SecondChildReferenceCursor:=SecondChildReferences;
           while G.SecondChildReferenceCursor<>nil do
           begin
             with G.SecondChildReferenceCursor^.Data^ do
@@ -1727,7 +1732,7 @@ begin
       begin
         with G.CurrentState^ do
         begin
-          G.SecondChildReferenceCursor:=S35C;
+          G.SecondChildReferenceCursor:=SecondChildReferences;
           while G.SecondChildReferenceCursor<>nil do
           begin
             with G.SecondChildReferenceCursor^.Data^ do
@@ -1781,7 +1786,7 @@ begin
       begin
         with G.CurrentState^ do
         begin
-          G.SecondChildReferenceCursor:=S35C;
+          G.SecondChildReferenceCursor:=SecondChildReferences;
           while G.SecondChildReferenceCursor<>nil do
           begin
             with G.SecondChildReferenceCursor^.Data^ do
@@ -1847,7 +1852,7 @@ begin
           for G.CategoryIndex:=0 to 2 do
             for G.I:=0 to 9 do G.CategoryBandRemainders[G.CategoryIndex,G.I]:=0;
           for G.CategoryIndex:=3 to 9 do G.CategoryRemainders[G.CategoryIndex]:=0;
-          G.SecondChildReferenceCursor:=S35C;
+          G.SecondChildReferenceCursor:=SecondChildReferences;
           while G.SecondChildReferenceCursor<>nil do
           begin
             with G.SecondChildReferenceCursor^.Data^ do
@@ -2167,7 +2172,7 @@ var
   Reserved:Word;
   Periods:TPeriods1 absolute DATEN.PadData1200_00CA;
   OPTIONEN:Word absolute DATEN.EconomyDifficultyBytes;
-  Balance:TBalance1 absolute Pad64C2;
+  Balance:TBalance1 absolute FinanceParametersStorage;
   CursorA:PExpiry1 absolute FirstChildAccountingCursorOffset;
   CursorB:PExpiry1 absolute SecondChildAccountingCursorOffset;
   RootA:PExpiry1 absolute FirstRegionChildHeadOffset;

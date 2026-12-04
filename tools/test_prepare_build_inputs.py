@@ -16,8 +16,7 @@ class SourceBuildInputsTest(unittest.TestCase):
             source = root / 'src/main'
             source.mkdir(parents=True)
             shutil.copytree(ROOT / 'src/data', root / 'src/data')
-            shutil.copytree(ROOT / 'src/main/forms', source / 'forms')
-            shutil.copytree(ROOT / 'src/english/forms', root / 'src/english/forms')
+            shutil.copytree(ROOT / 'src/forms', root / 'src/forms')
             (root / 'src/runtime').mkdir()
             shutil.copyfile(ROOT / 'src/runtime/SDKPRIM.INC', root / 'src/runtime/SDKPRIM.INC')
             for include in (root / 'src/data').glob('*.INC'):

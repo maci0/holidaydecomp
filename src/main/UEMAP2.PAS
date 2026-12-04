@@ -12,18 +12,6 @@ interface
 uses WinTypes, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, UBERMENU;
 
 type
-  TCell21 = packed record
-    F0, F1, F2, F3, F4, F5, F6: Byte;
-  end;
-  TCellArr21 = array[0..0] of TCell21;
-  PCell21 = ^TCellArr21;
-  TMap21 = packed record
-    W0, W1, W2, W3, W4: Word;
-    W5: Word;
-    W6, W7, W8, W9: Word;
-  end;
-  TMapArr21 = array[0..0] of TMap21;
-  PMap21 = ^TMapArr21;
   TOverviewScrollTimerTag = packed record
     Pad: array[0..11] of Byte;
     Direction: Word;
@@ -40,7 +28,7 @@ type
     Timer: POverviewScrollTimerTag;
   end;
   POverviewHorizontalTimerView = ^TOverviewHorizontalTimerView;
-  TOverviewControlBounds = packed record W0, W1, W2, W3: Word; end;
+  TOverviewControlBounds = packed record Left, Top, Right, Bottom: Word; end;
   TOverviewLayoutBounds = array[0..1, 0..21] of TOverviewControlBounds;
   POverviewLayoutBounds = ^TOverviewLayoutBounds;
   TOverviewLayerAtlasBounds = array[16..21] of TOverviewControlBounds;
@@ -53,19 +41,14 @@ type
     Height: Integer;
   end;
   POverviewMapImageBounds = ^TOverviewMapImageBounds;
-  TRec20N = packed record
-    W0, W2: Integer;
-    Pad: array[0..15] of Byte;
-  end;
-  TArr20N = array[0..255] of TRec20N;
-  TSet7 = set of 0..7;
-  TRec7372N = packed record
+  TOverviewLayerMask = set of 0..7;
+  TOverviewBuildingClassView = packed record
     Pad: array[0..9] of Byte;
-    W0A: Word;
+    StructureClass: Word;
     Rest: array[0..7] of Byte;
   end;
-  TArr7372N = array[0..126] of TRec7372N;
-  PArr7372N = ^TArr7372N;
+  TOverviewBuildingClassTable = array[0..126] of TOverviewBuildingClassView;
+  POverviewBuildingClassTable = ^TOverviewBuildingClassTable;
   TOverviewFormState = packed record
     SelectedLayerControl: ShortInt;
     LayerIndex: ShortInt;
@@ -83,7 +66,7 @@ type
     HeadingCaption: Pointer;
     MapScrollPixelX: Word;
     MapScrollPixelY: Word;
-    Pad1B4: array[0..7] of Byte;
+    HeadingDragOffsetBytes: array[0..7] of Byte;
     HorizontalThumbGrabX: Integer;
     VerticalThumbGrabY: Word;
     VerticalScrollMaximum, VerticalScrollMinimum: Integer;
@@ -137,7 +120,7 @@ type
     HeadingCaption: Pointer;
     MapScrollPixelX: Word;
     MapScrollPixelY: Word;
-    Pad1B4: array[0..7] of Byte;
+    HeadingDragOffsetBytes: array[0..7] of Byte;
     HorizontalThumbGrabX: Integer;
     VerticalThumbGrabY: Word;
     VerticalScrollMaximum, VerticalScrollMinimum: Integer;
@@ -229,9 +212,9 @@ procedure DrawOverviewPixels(LeftPixel, TopPixel, RightPixel, BottomPixel: Word;
 procedure DrawOverviewExposedPixels(LeftPixel, TopPixel, RightPixel, BottomPixel: Word; var Window: TOverviewWindowView);
 procedure RedrawOverviewPixelRect(LayerMask: Byte; LeftPixel, TopPixel, RightPixel, BottomPixel: Word;
     ExpandLayerBounds: Byte; var Window: TOverviewWindowView);
-procedure RedrawOverviewPixelsWithOutline(Layers: TSet7; LeftPixel, TopPixel, RightPixel, BottomPixel: Word;
+procedure RedrawOverviewPixelsWithOutline(Layers: TOverviewLayerMask; LeftPixel, TopPixel, RightPixel, BottomPixel: Word;
     ExpandLayerBounds, EraseOldOutline: Byte; var Window: TOverviewWindowView);
-procedure DrawOverviewPixelsForActiveLayer(Layers: TSet7; LeftPixel, TopPixel, RightPixel, BottomPixel: Word;
+procedure DrawOverviewPixelsForActiveLayer(Layers: TOverviewLayerMask; LeftPixel, TopPixel, RightPixel, BottomPixel: Word;
     ExpandLayerBounds: Byte; var Window: TOverviewWindowView);
 procedure RedrawWholeOverview(var Window: TOverviewWindowView);
 procedure PanOverviewMap(DeltaX, DeltaY: Integer; var Window: TOverviewWindowView);
@@ -316,10 +299,10 @@ uses WinProcs, DATEN, SCHIRM, ENDE, GFX, SOUND, MAP, SEG24;
 function HitTestOverviewControl(PixelX, PixelY: Word; ControlIndex: ShortInt; var Window: TOverviewWindowView): Byte;
 begin
   HitTestOverviewControl := Byte(GFX.PointWithinBounds(PixelX, PixelY,
-    Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].W0,
-    Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].W1,
-    Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].W2,
-    Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].W3));
+    Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].Left,
+    Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].Top,
+    Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].Right,
+    Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].Bottom));
 end;
 
 { ADDRESS: MAIN 0x0017038d }
@@ -474,7 +457,8 @@ begin
     Exit;
   end;
   if not (StructureTileKindMap^[CellX, CellY] in Set1358) then
-  GetStructureReliefAtlasY := (PArr7372N(BuildingAttributesPtr)^[StructureTileKindMap^[CellX, CellY]].W0A shl 1) + 2
+  GetStructureReliefAtlasY := (POverviewBuildingClassTable(BuildingAttributesPtr)^[StructureTileKindMap^[CellX,
+    CellY]].StructureClass shl 1) + 2
   else if TerrainBaseKindMap^[CellX, CellY] = 1 then
     GetStructureReliefAtlasY := MinInt32((TerrainHeightMap^[CellX, CellY] - 3) * 2, $24)
   else
@@ -514,7 +498,8 @@ begin
     Exit;
   end;
   if not (StructureTileKindMap^[CellX, CellY] in Set1358) then
-  GetStructureSlopeAtlasY := (PArr7372N(BuildingAttributesPtr)^[StructureTileKindMap^[CellX, CellY]].W0A shl 1) + 2
+  GetStructureSlopeAtlasY := (POverviewBuildingClassTable(BuildingAttributesPtr)^[StructureTileKindMap^[CellX,
+    CellY]].StructureClass shl 1) + 2
   else
     GetStructureSlopeAtlasY := TerrainSlopeKindMap^[CellX, CellY] * 2;
 end;
@@ -562,7 +547,7 @@ begin
   end;
   if not (StructureTileKindMap^[CellX, CellY] in Set1378) then
   begin
-    if PArr7372N(BuildingAttributesPtr)^[StructureTileKindMap^[CellX, CellY]].W0A = 6 then
+    if POverviewBuildingClassTable(BuildingAttributesPtr)^[StructureTileKindMap^[CellX, CellY]].StructureClass = 6 then
       GetStructureClassesAtlasY := $20
     else
       GetStructureClassesAtlasY := $22;
@@ -823,7 +808,7 @@ end;
 procedure RedrawOverviewPixelRect(LayerMask: Byte; LeftPixel, TopPixel, RightPixel, BottomPixel: Word;
     ExpandLayerBounds: Byte; var Window: TOverviewWindowView);
 begin
-  RedrawOverviewPixelsWithOutline(TSet7(LayerMask), LeftPixel, TopPixel, RightPixel, BottomPixel,
+  RedrawOverviewPixelsWithOutline(TOverviewLayerMask(LayerMask), LeftPixel, TopPixel, RightPixel, BottomPixel,
     ExpandLayerBounds, 1, Window);
 end;
 
@@ -840,7 +825,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x001717cf }
-procedure DrawOverviewPixelsForActiveLayer(Layers: TSet7; LeftPixel, TopPixel, RightPixel, BottomPixel: Word;
+procedure DrawOverviewPixelsForActiveLayer(Layers: TOverviewLayerMask; LeftPixel, TopPixel, RightPixel, BottomPixel: Word;
     ExpandLayerBounds: Byte; var Window: TOverviewWindowView);
 begin
   if Window.LayerIndex in Layers then
@@ -1227,8 +1212,8 @@ begin
   MaximumScrollValue := Window.HorizontalScrollMaximum;
   ScrollValue := Window.HorizontalScrollValue;
   TrackStartX := 16;
-  TrackEndX := Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 13].W2) -
-    Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 13].W0) + 1;
+  TrackEndX := Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 13].Right) -
+    Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 13].Left) + 1;
   ThumbX := ((ScrollValue - MinimumScrollValue) * (TrackEndX - TrackStartX) + (MaximumScrollValue -
     MinimumScrollValue) * TrackStartX) div (MaximumScrollValue - MinimumScrollValue);
   GetOverviewHorizontalThumbX := ThumbX;
@@ -1243,8 +1228,8 @@ begin
   MaximumScrollValue := Window.HorizontalScrollMaximum;
   ThumbPixelX := ThumbX;
   TrackStartX := 16;
-  TrackEndX := Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 13].W2) -
-    Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 13].W0) + 1;
+  TrackEndX := Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 13].Right) -
+    Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 13].Left) + 1;
   ScrollValue := ((ThumbPixelX - TrackStartX) * (MaximumScrollValue - MinimumScrollValue) + (TrackEndX -
     TrackStartX) * MinimumScrollValue) div (TrackEndX - TrackStartX);
   OverviewHorizontalThumbXToScrollValue := ScrollValue;
@@ -1334,7 +1319,7 @@ begin
     SourceHandle := TBitmap(RightScrollPressedBitmap).Canvas.Handle;
     DestinationHandle := TImage(POverviewWindowView(Self)^.MenuImage).Canvas.Handle;
     WinProcs.BitBlt(DestinationHandle,
-      POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 14].W0, 0, $10, $10,
+      POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 14].Left, 0, $10, $10,
         SourceHandle, 0, 0, $00CC0020);
     POverviewWindowView(Self)^.ActiveControl := $0E;
     TControl(POverviewWindowView(Self)^.MenuImage).Refresh;
@@ -1393,15 +1378,15 @@ begin
     SourceHandle := TBitmap(POverviewWindowView(Self)^.PressedMenuAtlas).Canvas.Handle;
     DestinationHandle := TImage(POverviewWindowView(Self)^.MenuImage).Canvas.Handle;
     WinProcs.BitBlt(DestinationHandle,
-            POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 21].W0,
-            POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 21].W1,
-            POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 21].W2 -
-    POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 21].W0,
-            POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 21].W3 -
-    POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 21].W1 + 1,
+            POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 21].Left,
+            POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 21].Top,
+            POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 21].Right -
+    POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 21].Left,
+            POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 21].Bottom -
+    POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 21].Top + 1,
             SourceHandle,
-            POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 21].W0 -
-    POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 16].W0,
+            POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 21].Left -
+    POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 16].Left,
             0, $00CC0020);
     DrawOverviewCloseCaption(POverviewWindowView(Self)^);
     POverviewWindowView(Self)^.ActiveControl := $15;
@@ -1421,8 +1406,8 @@ begin
     if State.ActiveControl = $0D then begin
       ThumbPixelX := X - State.HorizontalThumbGrabX;
       if ThumbPixelX < 0 then ThumbPixelX := 0
-      else if Integer(State.LayoutControlBounds^[State.LayoutIndex, 13].W2) - $0E < ThumbPixelX then
-        ThumbPixelX := Integer(State.LayoutControlBounds^[State.LayoutIndex, 13].W2) - $0E;
+      else if Integer(State.LayoutControlBounds^[State.LayoutIndex, 13].Right) - $0E < ThumbPixelX then
+        ThumbPixelX := Integer(State.LayoutControlBounds^[State.LayoutIndex, 13].Right) - $0E;
       NewScrollValue := Integer(OverviewHorizontalThumbXToScrollValue(ThumbPixelX, POverviewWindowView(Self)^));
       StepOverviewHorizontalScroll(NewScrollValue - Integer(State.MapScrollPixelX), POverviewWindowView(Self)^);
     end;
@@ -1508,11 +1493,11 @@ begin
     SourceHandle := Graphics.TBitmap(Window.PressedMenuAtlas).Canvas.Handle;
     DestinationHandle := TImage(Window.MenuImage).Canvas.Handle;
     WinProcs.BitBlt(DestinationHandle,
-      Window.LayoutControlBounds^[Window.LayoutIndex, Window.SelectedLayerControl].W0,
-      Window.LayoutControlBounds^[Window.LayoutIndex, Window.SelectedLayerControl].W1,
+      Window.LayoutControlBounds^[Window.LayoutIndex, Window.SelectedLayerControl].Left,
+      Window.LayoutControlBounds^[Window.LayoutIndex, Window.SelectedLayerControl].Top,
       $20, $20, SourceHandle,
-      Window.PressedLayerAtlasBounds^[Window.SelectedLayerControl].W0,
-      Window.PressedLayerAtlasBounds^[Window.SelectedLayerControl].W1,
+      Window.PressedLayerAtlasBounds^[Window.SelectedLayerControl].Left,
+      Window.PressedLayerAtlasBounds^[Window.SelectedLayerControl].Top,
       $00CC0020);
   end;
   TImage(Window.MenuImage).Refresh;
@@ -1527,26 +1512,26 @@ begin
   DestinationHandle := TImage(POverviewPointerSlot(@Image)^).Canvas.Handle;
   SourceHandle := TBitmap(POverviewPointerSlot(@Bitmap)^).Canvas.Handle;
   WinProcs.BitBlt(DestinationHandle,
-    Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].W0,
-    Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].W1,
-    Integer(Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].W2) -
-    Integer(Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].W0) + 1,
-    Integer(Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].W3) -
-    Integer(Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].W1) + 1,
+    Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].Left,
+    Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].Top,
+    Integer(Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].Right) -
+    Integer(Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].Left) + 1,
+    Integer(Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].Bottom) -
+    Integer(Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].Top) + 1,
     SourceHandle,
-    Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].W0,
-    Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].W1, $00CC0020);
+    Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].Left,
+    Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].Top, $00CC0020);
 end;
 
 { ADDRESS: MAIN 0x00173363 }
 procedure SetOverviewImageBounds;
 begin
-  Image.Width := Integer(Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].W2) -
-    Integer(Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].W0) + 1;
-  Image.Height := Integer(Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].W3) -
-    Integer(Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].W1) + 1;
-  Image.Left := Integer(Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].W0);
-  Image.Top := Integer(Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].W1);
+  Image.Width := Integer(Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].Right) -
+    Integer(Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].Left) + 1;
+  Image.Height := Integer(Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].Bottom) -
+    Integer(Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].Top) + 1;
+  Image.Left := Integer(Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].Left);
+  Image.Top := Integer(Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].Top);
 end;
 
 { ADDRESS: MAIN 0x0017346a }
@@ -1557,10 +1542,10 @@ begin
   DestinationHandle := TImage(POverviewPointerSlot(@Image)^).Canvas.Handle;
   SourceHandle := TBitmap(POverviewPointerSlot(@Bitmap)^).Canvas.Handle;
   WinProcs.BitBlt(DestinationHandle, 0, 0,
-    Integer(Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].W2) -
-    Integer(Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].W0) + 1,
-    Integer(Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].W3) -
-    Integer(Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].W1) + 1,
+    Integer(Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].Right) -
+    Integer(Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].Left) + 1,
+    Integer(Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].Bottom) -
+    Integer(Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].Top) + 1,
     SourceHandle, 0, 0, $00CC0020);
 end;
 
@@ -1575,10 +1560,10 @@ begin
   SetOverviewImageBounds(TImage(Window.VerticalScrollImage), 5, Window);
   SetOverviewImageBounds(TImage(Window.ReliefToggleImage), 4, Window);
   SetOverviewImageBounds(TImage(Window.MenuImage), 10, Window);
-  Window.MapImageHeight := Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 9].W3) -
-    Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 9].W1) + 1;
-  Window.MapImageWidth := Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 9].W2) -
-    Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 9].W0) + 1;
+  Window.MapImageHeight := Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 9].Bottom) -
+    Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 9].Top) + 1;
+  Window.MapImageWidth := Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 9].Right) -
+    Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 9].Left) + 1;
   Window.MapScrollPixelY := GFX.MinInt32(Integer(Window.MapScrollPixelY), 502 - Window.MapImageHeight);
   Window.MapScrollPixelX := GFX.MinInt32(Integer(Window.MapScrollPixelX), 1002 - Window.MapImageWidth);
   InitializeOverviewVerticalScroll(0, 502 - Window.MapImageHeight, Window.MapScrollPixelY, Window);
@@ -1601,7 +1586,7 @@ begin
     CopyOverviewImageBackground(Window.ReliefToggleImage, 4, Window.SlopeToggleBitmap, Window);
   DrawOverviewCloseCaption(Window);
   GFX.DrawBitmapText(Pointer(Window.HeadingImage), 9, 0, 2,
-    Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 1].W2), 1, 1, POverviewHeadingText(Window.HeadingCaption)^);
+    Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 1].Right), 1, 1, POverviewHeadingText(Window.HeadingCaption)^);
 end;
 
 { ADDRESS: MAIN 0x001737f5 }
@@ -1637,12 +1622,12 @@ begin
   begin
     POverviewPanAnchorView(Self)^.X := TUebersichtsmap2(MAP.OverviewMapFormPtr).Left +
       TImage(POverviewWindowView(Self)^.MapImage).Left +
-      (Integer(State.LayoutControlBounds^[State.LayoutIndex, 9].W2) -
-    Integer(State.LayoutControlBounds^[State.LayoutIndex, 9].W0)) div 2;
+      (Integer(State.LayoutControlBounds^[State.LayoutIndex, 9].Right) -
+    Integer(State.LayoutControlBounds^[State.LayoutIndex, 9].Left)) div 2;
     POverviewPanAnchorView(Self)^.Y := TUebersichtsmap2(MAP.OverviewMapFormPtr).Top +
       TImage(POverviewWindowView(Self)^.MapImage).Top +
-      (Integer(State.LayoutControlBounds^[State.LayoutIndex, 9].W3) -
-    Integer(State.LayoutControlBounds^[State.LayoutIndex, 9].W1)) div 2;
+      (Integer(State.LayoutControlBounds^[State.LayoutIndex, 9].Bottom) -
+    Integer(State.LayoutControlBounds^[State.LayoutIndex, 9].Top)) div 2;
     WinProcs.GetCursorPos(Cursor);
     PanOverviewMap(-POverviewPanAnchorView(Self)^.X + Cursor.X, -POverviewPanAnchorView(Self)^.Y + Cursor.Y,
       POverviewWindowView(Self)^);
@@ -1688,7 +1673,7 @@ procedure TUebersichtsmap2.UeberschriftbildMouseDown(Sender: TObject; Button: TM
   X, Y: Integer);
 var Dest, Src: Word;
 begin
-  if Integer(State.LayoutControlBounds^[State.LayoutIndex, 2].W2) >= X then
+  if Integer(State.LayoutControlBounds^[State.LayoutIndex, 2].Right) >= X then
   begin
     if ssLeft in Shift then
     begin
@@ -1706,7 +1691,7 @@ SOUND.PlaySoundEffect
 (8);
     end;
   end
-  else if Integer(State.LayoutControlBounds^[State.LayoutIndex, 3].W0) <= X then
+  else if Integer(State.LayoutControlBounds^[State.LayoutIndex, 3].Left) <= X then
   begin
     if ssLeft in Shift then
     begin
@@ -1716,7 +1701,7 @@ SOUND.PlaySoundEffect
       else
         Src := Graphics.TBitmap(State.LargePressedHeadingBitmap).Canvas.Handle;
       Dest := Ueberschriftbild.Canvas.Handle;
-      WinProcs.BitBlt(Dest, State.LayoutControlBounds^[State.LayoutIndex, 3].W0, 0, 16, 16, Src, 0, 0, $00CC0020);
+      WinProcs.BitBlt(Dest, State.LayoutControlBounds^[State.LayoutIndex, 3].Left, 0, 16, 16, Src, 0, 0, $00CC0020);
       Ueberschriftbild.Refresh;
 
 {$IFDEF ENGLISH}
@@ -1730,9 +1715,11 @@ SOUND.PlaySoundEffect
   else
   begin
     State.ActiveControl := 1;
-    WinProcs.GetCursorPos(PPoint(@State.Pad1B4)^);
-    PPoint(@State.Pad1B4)^.X := PPoint(@State.Pad1B4)^.X - TUebersichtsmap2(MAP.OverviewMapFormPtr).Left;
-    PPoint(@State.Pad1B4)^.Y := PPoint(@State.Pad1B4)^.Y - TUebersichtsmap2(MAP.OverviewMapFormPtr).Top;
+    WinProcs.GetCursorPos(PPoint(@State.HeadingDragOffsetBytes)^);
+    PPoint(@State.HeadingDragOffsetBytes)^.X := PPoint(@State.HeadingDragOffsetBytes)^.X -
+    TUebersichtsmap2(MAP.OverviewMapFormPtr).Left;
+    PPoint(@State.HeadingDragOffsetBytes)^.Y := PPoint(@State.HeadingDragOffsetBytes)^.Y -
+    TUebersichtsmap2(MAP.OverviewMapFormPtr).Top;
     TUebersichtsmap2(MAP.OverviewMapFormPtr).ClientHeight := 16;
     State.Pad212 := Byte(ssDouble in Shift);
   end;
@@ -1785,7 +1772,7 @@ begin
   end
   else if State.ActiveControl = 1 then
     if State.Pad212 = 0 then
-      Height := Integer(State.LayoutControlBounds^[State.LayoutIndex, 0].W3) + 1;
+      Height := Integer(State.LayoutControlBounds^[State.LayoutIndex, 0].Bottom) + 1;
   State.ActiveControl := 0;
 end;
 
@@ -1793,11 +1780,11 @@ end;
 procedure ResizeOverviewForLayout;
 begin
   TUebersichtsmap2(@Window).Height := 0;
-  TUebersichtsmap2(@Window).Width := Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 0].W2) + 1;
+  TUebersichtsmap2(@Window).Width := Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 0].Right) + 1;
   LayoutOverviewControls(Window);
   SelectOverviewLayer($A, Window);
   SyncOverviewScrollThumbs(Window);
-  TUebersichtsmap2(@Window).Height := Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 0].W3) + 1;
+  TUebersichtsmap2(@Window).Height := Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 0].Bottom) + 1;
 end;
 
 { ADDRESS: MAIN 0x00173eee }
@@ -1811,10 +1798,10 @@ type
   POverviewCloseCaptionView = ^TOverviewCloseCaptionView;
 begin
   GFX.DrawBitmapText(Window.MenuImage, 9,
-    Window.LayoutControlBounds^[Window.LayoutIndex, 21].W0,
-    Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 21].W1) + 8,
-    Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 21].W2) -
-    Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 21].W0),
+    Window.LayoutControlBounds^[Window.LayoutIndex, 21].Left,
+    Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 21].Top) + 8,
+    Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 21].Right) -
+    Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 21].Left),
     0, 1, POverviewCloseCaptionView(POverviewPointerSlot(@MAP.Pad734E[0])^)^.Text);
 end;
 
@@ -1840,15 +1827,15 @@ begin
   if Window.F24 > 0 then
   begin
     TUebersichtsmap2(@Window).Height := 0;
-    TUebersichtsmap2(@Window).Width := Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 0].W2) + 1;
+    TUebersichtsmap2(@Window).Width := Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 0].Right) + 1;
     LayoutOverviewControls(Window);
     SelectOverviewLayer($A, Window);
     SyncOverviewScrollThumbs(Window);
-    TUebersichtsmap2(@Window).Height := Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 0].W3) + 1;
+    TUebersichtsmap2(@Window).Height := Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 0].Bottom) + 1;
   end
   else
   begin
-    TUebersichtsmap2(@Window).Width := Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 0].W2) + 1;
+    TUebersichtsmap2(@Window).Width := Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 0].Right) + 1;
     LayoutOverviewControls(Window);
     SelectOverviewLayer($A, Window);
     SyncOverviewScrollThumbs(Window);
@@ -1871,7 +1858,7 @@ begin
   TControl(@Window).BringToFront;
   SyncOverviewScrollThumbs(Window);
   DrawOverviewCloseCaption(Window);
-  TControl(@Window).Height := Window.LayoutControlBounds^[Window.LayoutIndex, 0].W3 + 1;
+  TControl(@Window).Height := Window.LayoutControlBounds^[Window.LayoutIndex, 0].Bottom + 1;
   PlaySoundEffect($D);
 end;
 
@@ -1986,7 +1973,7 @@ begin
   Window.LayerIndex := 5;
   LayoutOverviewControls(Window);
   TForm(@Window).Height := 0;
-  TForm(@Window).Width := Window.LayoutControlBounds^[Window.LayoutIndex, 0].W2 + 1;
+  TForm(@Window).Width := Window.LayoutControlBounds^[Window.LayoutIndex, 0].Right + 1;
   TForm(@Window).Top := 0;
   TForm(@Window).Left := 0;
   Window.MapScrollPixelX :=
@@ -2081,8 +2068,8 @@ begin
   BlockWrite(Stream, Window.ScrollUpPressed, 1);
   BlockWrite(Stream, Window.ScrollDownPressed, 1);
   BlockWrite(Stream, Window.MapScrollPixelX, 4);
-  BlockWrite(Stream, Window.Pad1B4[0], 4);
-  BlockWrite(Stream, Window.Pad1B4[4], 4);
+  BlockWrite(Stream, Window.HeadingDragOffsetBytes[0], 4);
+  BlockWrite(Stream, Window.HeadingDragOffsetBytes[4], 4);
   BlockWrite(Stream, Window.HorizontalThumbGrabX, 2);
   BlockWrite(Stream, Window.VerticalThumbGrabY, 2);
   BlockWrite(Stream, Window.VerticalScrollMaximum, 2);
@@ -2115,8 +2102,8 @@ begin
   BlockRead(Stream, Window.ScrollUpPressed, 1);
   BlockRead(Stream, Window.ScrollDownPressed, 1);
   BlockRead(Stream, Window.MapScrollPixelX, 4);
-  BlockRead(Stream, Window.Pad1B4[0], 4);
-  BlockRead(Stream, Window.Pad1B4[4], 4);
+  BlockRead(Stream, Window.HeadingDragOffsetBytes[0], 4);
+  BlockRead(Stream, Window.HeadingDragOffsetBytes[4], 4);
   BlockRead(Stream, Window.HorizontalThumbGrabX, 2);
   BlockRead(Stream, Window.VerticalThumbGrabY, 2);
   BlockRead(Stream, Window.VerticalScrollMaximum, 2);

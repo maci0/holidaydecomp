@@ -9,7 +9,7 @@ Win16 **Holiday Island**. Both builds reproduce their original executables byte
 for byte from the source in this repository. Building requires no original game EXE.
 Readable names and source annotations are still being improved.
 
-[Knowledge base](docs/README.md) · [Status](STATUS.md) · [Form sources](src/main/forms/README.md)
+[Knowledge base](docs/README.md) · [Status](STATUS.md) · [Form sources](src/forms/README.md)
 
 ## Reconstruction status
 
@@ -74,7 +74,7 @@ See [binary variants](docs/game-binaries.md) for the edition differences.
 
 - [src/main](src/main): Pascal program and units, including their generated source snapshots.
 - [src/data](src/data): editable initial-data declarations and the text icon model.
-- [src/main/forms](src/main/forms): editable form model and generated DFM snapshots.
+- [src/forms](src/forms): editable form model and generated DFM snapshots.
 - [src/runtime](src/runtime): reconstructed runtime provider and original SDK assembly helpers.
 - [tools](tools): generation, verification and analysis tools.
 - [rebrew-functions.toml](rebrew-functions.toml): managed native function bindings.

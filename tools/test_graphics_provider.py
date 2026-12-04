@@ -121,7 +121,6 @@ class GraphicsProviderTest(unittest.TestCase):
         "local English reference and generated game assets required",
     )
     def test_english_provider_preserves_stock_sdk_output(self):
-        import json
         import gen_forms
         from rebrew.config import load_config
 
@@ -134,8 +133,7 @@ class GraphicsProviderTest(unittest.TestCase):
                     if (path.is_file() and path.suffix.upper() in {".PAS", ".DPR", ".INC", ".RES"}
                             and path.name != "GRAPHICS.PAS"):
                         shutil.copyfile(path, work / path.name)
-                forms = gen_forms.forms_from_model(json.loads(
-                    (ROOT / "src/english/forms/layouts.json").read_text()))
+                forms = gen_forms.load_forms(target="english")
                 (work / "HOLIDAYE.RES").write_bytes(gen_forms.resource(
                     forms, (ROOT / "original/holiday_en.exe").read_bytes()))
             stock = compile_ne(work / "HOLIDAY.DPR", workdir=work / "stock",

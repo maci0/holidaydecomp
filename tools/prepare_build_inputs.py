@@ -34,10 +34,7 @@ def icon_resources(model):
 
 
 def prepare(root=ROOT, target="main"):
-    model_path, resource_name = {
-        "main": ("src/main/forms/layouts.json", "HOLIDAY.RES"),
-        "english": ("src/english/forms/layouts.json", "HOLIDAYE.RES"),
-    }[target]
+    resource_name = {"main": "HOLIDAY.RES", "english": "HOLIDAYE.RES"}[target]
     source = root / 'src/main'
     data = root / 'src/data'
     for include in sorted(data.glob('*.INC')):
@@ -46,7 +43,7 @@ def prepare(root=ROOT, target="main"):
         shutil.copyfile(include, source / include.name)
     shutil.copyfile(root / 'src/runtime/SDKPRIM.INC', source / 'SDKPRIM.INC')
     icon, prefix = icon_resources(json.loads((data / 'icon.json').read_text()))
-    forms = load_forms(root / model_path)
+    forms = load_forms(root / "src/forms/layouts.json", target=target)
     main = next(form for form in forms if form.cls == 'THauptschirm')
     if any(name == 'Icon.Data' for name, _ in main.props):
         raise ValueError('Icon.Data already has a source owner')

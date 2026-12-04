@@ -156,10 +156,6 @@ type
   TPair2 = packed record
     X, Y: Integer;
   end;
-  TThingQ = packed record
-    Pad: array[0..3] of Byte;
-  end;
-  PThingQ = ^TThingQ;
   TGlyphByteTable = array[0..0] of Byte;
   PGlyphByteTable = ^TGlyphByteTable;
   TClassSlotIndices = array[0..11] of ShortInt;
@@ -392,14 +388,14 @@ end;
 { ADDRESS: MAIN 0x00060465 }
 function GetMappedCategoryName(Category: Byte): String;
 type
-  TNameSlots6 = array[0..7] of String[25];
-  PNameSlots6 = ^TNameSlots6;
+  TCategoryNameSlots = array[0..7] of String[25];
+  PCategoryNameSlots = ^TCategoryNameSlots;
 begin
   if (Category >= 2) and (Category <> 7) and (Category <= 11) then
     if Category <= 10 then
-      GetMappedCategoryName := PNameSlots6(MAP.InfoBoxTables.CategoryNames)^[ClassSlotIndices[Category]]
+      GetMappedCategoryName := PCategoryNameSlots(MAP.InfoBoxTables.CategoryNames)^[ClassSlotIndices[Category]]
     else
-      GetMappedCategoryName := PNameSlots6(MAP.InfoBoxTables.CategoryNames)^[7];
+      GetMappedCategoryName := PCategoryNameSlots(MAP.InfoBoxTables.CategoryNames)^[7];
 end;
 
 { ADDRESS: MAIN 0x000604e3 }
@@ -440,7 +436,7 @@ ScanColumns:
   begin
     if (PTileRec6(MAP.BuildingAttributesPtr)^[BuildingKind].WE = 2) and (BuildingKind <> $C) then
     begin
-      Cost := Cost + PLong22(@MAP.Pad64F6)^;
+      Cost := Cost + MAP.EconomyStatistics.UnevenGroundCost;
       if GetActorBalance(Actor) < Cost then
         if Actor = 1 then
           ResultCode := $e;
@@ -1108,22 +1104,22 @@ end;
 
 { ADDRESS: MAIN 0x0006213f }
 procedure RestoreInfoImageStrip;
-var Dst, Src: Word;
+var DestinationCanvas, SourceCanvas: Word;
 begin
-  Src := Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$2A])^).Canvas.Handle;
-  Dst := SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage.Canvas.Handle;
-  BitBlt(Dst, Left, 0, Width, SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage.Height,
-    Src, Left, 0, SRCCOPY);
+  SourceCanvas := Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$2A])^).Canvas.Handle;
+  DestinationCanvas := SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage.Canvas.Handle;
+  BitBlt(DestinationCanvas, Left, 0, Width, SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage.Height,
+    SourceCanvas, Left, 0, SRCCOPY);
 end;
 
 { ADDRESS: MAIN 0x000621a8 }
 procedure RestoreStatusImageStrip;
-var Dst, Src: Word;
+var DestinationCanvas, SourceCanvas: Word;
 begin
-  Src := Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$2E])^).Canvas.Handle;
-  Dst := SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Statusimage.Canvas.Handle;
-  BitBlt(Dst, Left, 0, Width, SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Statusimage.Height,
-    Src, Left, 0, SRCCOPY);
+  SourceCanvas := Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$2E])^).Canvas.Handle;
+  DestinationCanvas := SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Statusimage.Canvas.Handle;
+  BitBlt(DestinationCanvas, Left, 0, Width, SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Statusimage.Height,
+    SourceCanvas, Left, 0, SRCCOPY);
 end;
 
 { ADDRESS: MAIN 0x00062211 }
@@ -1166,18 +1162,20 @@ end;
 
 { ADDRESS: MAIN 0x0006235a }
 procedure ShowTileStatusMessage;
+const
+  TileStatusMessageCount = 127;
 type
-  TTileMessages6 = array[0..126] of String;
-  PTileMessages6 = ^TTileMessages6;
+  TTileStatusMessages = array[0..TileStatusMessageCount - 1] of String;
+  PTileStatusMessages = ^TTileStatusMessages;
 var Kind: Byte;
 begin
   Kind := MAP.StructureTileKindMap^[Row, Column];
-  if Kind < $7F then
+  if Kind < TileStatusMessageCount then
   begin
     if Kind <> $C then
     begin
       DATEN.StatusMessageTicks := $14;
-      DrawStatusText(PTileMessages6(MAP.BuildingShortNamesPtr)^[Kind] + ' ' +
+      DrawStatusText(PTileStatusMessages(MAP.BuildingShortNamesPtr)^[Kind] + ' ' +
         PMessageSlots6(MAP.StatusMessagesPtr)^[30]);
 
 {$IFDEF ENGLISH}
@@ -1500,7 +1498,7 @@ begin
   GetMem(PPtr6(@MAP.Pad54F6)^, $3F18);
   GetMem(MAP.Sel10Board, $7F0);
   GetMem(PPtr6(@MAP.Pad54DC[6])^, $69C);
-  GetMem(MAP.Tbl54E6, $17C);
+  GetMem(MAP.GroundNumberTablePtr, $17C);
   GetMem(PPtr6(@MAP.Pad54DC[2])^, $63C);
   GetMem(PPtr6(@MAP.Pad54EA)^, $21C);
   GetMem(PPtr6(@MAP.Pad54EA[4])^, $1E0);
@@ -1548,7 +1546,7 @@ begin
   FreeMem(PPtr6(@MAP.Pad54F6)^, $3F18);
   FreeMem(PPtr6(@MAP.Sel10Board)^, $7F0);
   FreeMem(PPtr6(@MAP.Pad54DC[6])^, $69C);
-  FreeMem(PPtr6(@MAP.Tbl54E6)^, $17C);
+  FreeMem(PPtr6(@MAP.GroundNumberTablePtr)^, $17C);
   FreeMem(PPtr6(@MAP.Pad54DC[2])^, $63C);
   FreeMem(PPtr6(@MAP.Pad54EA)^, $21C);
   FreeMem(PPtr6(@MAP.Pad54EA[4])^, $1E0);
@@ -1637,9 +1635,6 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x000636e5 }
 procedure InitializeGameSubsystems;
-type
-  TPair6 = packed record Lo, Hi: Word; end;
-  PPair6 = ^TPair6;
 begin
   Screen.Cursor := -13;
   MAP.ActiveMapToolMode := 22;

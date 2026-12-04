@@ -1,6 +1,9 @@
 {
-  "format": 1,
-  "reference_sha256": "dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07",
+  "format": 2,
+  "reference_sha256": {
+    "main": "dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07",
+    "english": "cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9"
+  },
   "omitted_binary_properties": [
     {
       "form": "THauptschirm",
@@ -42,12 +45,18 @@
         {
           "name": "ClientHeight",
           "wire_type": 3,
-          "value": 286
+          "value": 286,
+          "english": {
+            "value": 358
+          }
         },
         {
           "name": "ClientWidth",
           "wire_type": 3,
-          "value": 379
+          "value": 379,
+          "english": {
+            "value": 474
+          }
         },
         {
           "name": "Color",
@@ -62,7 +71,10 @@
         {
           "name": "Font.Height",
           "wire_type": 2,
-          "value": -7
+          "value": -7,
+          "english": {
+            "value": -9
+          }
         },
         {
           "name": "Font.Name",
@@ -77,7 +89,10 @@
         {
           "name": "PixelsPerInch",
           "wire_type": 2,
-          "value": 96
+          "value": 96,
+          "english": {
+            "value": 120
+          }
         },
         {
           "name": "Visible",
@@ -117,7 +132,10 @@
         {
           "name": "TextHeight",
           "wire_type": 2,
-          "value": 16
+          "value": 16,
+          "english": {
+            "value": 20
+          }
         }
       ],
       "children": [
@@ -138,12 +156,18 @@
             {
               "name": "Width",
               "wire_type": 3,
-              "value": 135
+              "value": 135,
+              "english": {
+                "value": 169
+              }
             },
             {
               "name": "Height",
               "wire_type": 2,
-              "value": 98
+              "value": 98,
+              "english": {
+                "value": 123
+              }
             },
             {
               "name": "Enabled",
@@ -170,22 +194,34 @@
             {
               "name": "Left",
               "wire_type": 2,
-              "value": 5
+              "value": 5,
+              "english": {
+                "value": 6
+              }
             },
             {
               "name": "Top",
               "wire_type": 3,
-              "value": 156
+              "value": 156,
+              "english": {
+                "value": 195
+              }
             },
             {
               "name": "Width",
               "wire_type": 3,
-              "value": 253
+              "value": 253,
+              "english": {
+                "value": 316
+              }
             },
             {
               "name": "Height",
               "wire_type": 2,
-              "value": 20
+              "value": 20,
+              "english": {
+                "value": 25
+              }
             },
             {
               "name": "Enabled",
@@ -222,22 +258,35 @@
             {
               "name": "Left",
               "wire_type": 2,
-              "value": 6
+              "value": 6,
+              "english": {
+                "value": 8
+              }
             },
             {
               "name": "Top",
               "wire_type": 2,
-              "value": 124
+              "value": 124,
+              "english": {
+                "wire_type": 3,
+                "value": 155
+              }
             },
             {
               "name": "Width",
               "wire_type": 3,
-              "value": 253
+              "value": 253,
+              "english": {
+                "value": 316
+              }
             },
             {
               "name": "Height",
               "wire_type": 2,
-              "value": 20
+              "value": 20,
+              "english": {
+                "value": 25
+              }
             },
             {
               "name": "AutoEnable",
@@ -264,22 +313,34 @@
             {
               "name": "Left",
               "wire_type": 2,
-              "value": 56
+              "value": 56,
+              "english": {
+                "value": 70
+              }
             },
             {
               "name": "Top",
               "wire_type": 2,
-              "value": 28
+              "value": 28,
+              "english": {
+                "value": 35
+              }
             },
             {
               "name": "Width",
               "wire_type": 3,
-              "value": 281
+              "value": 281,
+              "english": {
+                "value": 351
+              }
             },
             {
               "name": "Height",
               "wire_type": 3,
-              "value": 221
+              "value": 221,
+              "english": {
+                "value": 276
+              }
             },
             {
               "name": "BevelOuter",
@@ -365,7 +426,10 @@
         {
           "name": "Caption",
           "wire_type": 6,
-          "value": "Baumenue"
+          "value": "Baumenue",
+          "english": {
+            "value": "Holiday Island"
+          }
         },
         {
           "name": "ClientHeight",
@@ -490,7 +554,10 @@
         {
           "name": "Caption",
           "wire_type": 6,
-          "value": "Hauptschirm"
+          "value": "Hauptschirm",
+          "english": {
+            "value": "Holiday Island"
+          }
         },
         {
           "name": "ClientHeight",
@@ -525,7 +592,10 @@
         {
           "name": "PixelsPerInch",
           "wire_type": 2,
-          "value": 96
+          "value": 96,
+          "english": {
+            "value": 120
+          }
         },
         {
           "name": "Scaled",
@@ -550,7 +620,10 @@
         {
           "name": "TextHeight",
           "wire_type": 2,
-          "value": 16
+          "value": 16,
+          "english": {
+            "value": 20
+          }
         }
       ],
       "children": [
@@ -980,7 +1053,10 @@
         {
           "name": "Caption",
           "wire_type": 6,
-          "value": "Auktionsform"
+          "value": "Auktionsform",
+          "english": {
+            "value": "Holiday Island"
+          }
         },
         {
           "name": "ClientHeight",
@@ -1260,7 +1336,10 @@
         {
           "name": "Caption",
           "wire_type": 6,
-          "value": "Sabotage"
+          "value": "Sabotage",
+          "english": {
+            "value": "Holiday Island"
+          }
         },
         {
           "name": "ClientHeight",
@@ -1385,7 +1464,10 @@
         {
           "name": "Caption",
           "wire_type": 6,
-          "value": "Infobox2"
+          "value": "Infobox2",
+          "english": {
+            "value": "Holiday Island"
+          }
         },
         {
           "name": "ClientHeight",
@@ -1495,7 +1577,10 @@
         {
           "name": "Top",
           "wire_type": 3,
-          "value": 139
+          "value": 139,
+          "english": {
+            "value": 140
+          }
         },
         {
           "name": "BorderStyle",
@@ -1505,17 +1590,26 @@
         {
           "name": "Caption",
           "wire_type": 6,
-          "value": "Dateimenue"
+          "value": "Dateimenue",
+          "english": {
+            "value": "Holiday Island"
+          }
         },
         {
           "name": "ClientHeight",
           "wire_type": 3,
-          "value": 200
+          "value": 200,
+          "english": {
+            "value": 250
+          }
         },
         {
           "name": "ClientWidth",
           "wire_type": 3,
-          "value": 297
+          "value": 297,
+          "english": {
+            "value": 371
+          }
         },
         {
           "name": "Font.Color",
@@ -1525,7 +1619,10 @@
         {
           "name": "Font.Height",
           "wire_type": 2,
-          "value": -13
+          "value": -13,
+          "english": {
+            "value": -16
+          }
         },
         {
           "name": "Font.Name",
@@ -1545,7 +1642,10 @@
         {
           "name": "PixelsPerInch",
           "wire_type": 2,
-          "value": 96
+          "value": 96,
+          "english": {
+            "value": 120
+          }
         },
         {
           "name": "OnHide",
@@ -1565,7 +1665,10 @@
         {
           "name": "TextHeight",
           "wire_type": 2,
-          "value": 16
+          "value": 16,
+          "english": {
+            "value": 20
+          }
         }
       ],
       "children": [
@@ -1586,12 +1689,18 @@
             {
               "name": "Width",
               "wire_type": 3,
-              "value": 297
+              "value": 297,
+              "english": {
+                "value": 371
+              }
             },
             {
               "name": "Height",
               "wire_type": 3,
-              "value": 200
+              "value": 200,
+              "english": {
+                "value": 250
+              }
             },
             {
               "name": "OnMouseDown",
@@ -1635,7 +1744,10 @@
         {
           "name": "Caption",
           "wire_type": 6,
-          "value": "Endeform"
+          "value": "Endeform",
+          "english": {
+            "value": "Holiday Island"
+          }
         },
         {
           "name": "ClientHeight",
@@ -1765,7 +1877,10 @@
         {
           "name": "Caption",
           "wire_type": 6,
-          "value": "Kompassform"
+          "value": "Kompassform",
+          "english": {
+            "value": "Holiday Island"
+          }
         },
         {
           "name": "ClientHeight",
@@ -1885,17 +2000,26 @@
         {
           "name": "Caption",
           "wire_type": 6,
-          "value": "DummyForm"
+          "value": "DummyForm",
+          "english": {
+            "value": "Holiday Island"
+          }
         },
         {
           "name": "ClientHeight",
           "wire_type": 3,
-          "value": 194
+          "value": 194,
+          "english": {
+            "value": 155
+          }
         },
         {
           "name": "ClientWidth",
           "wire_type": 3,
-          "value": 253
+          "value": 253,
+          "english": {
+            "value": 202
+          }
         },
         {
           "name": "Font.Color",
@@ -1905,7 +2029,10 @@
         {
           "name": "Font.Height",
           "wire_type": 2,
-          "value": -16
+          "value": -16,
+          "english": {
+            "value": -13
+          }
         },
         {
           "name": "Font.Name",
@@ -1925,7 +2052,10 @@
         {
           "name": "PixelsPerInch",
           "wire_type": 2,
-          "value": 120
+          "value": 120,
+          "english": {
+            "value": 96
+          }
         },
         {
           "name": "OnKeyDown",
@@ -1935,7 +2065,10 @@
         {
           "name": "TextHeight",
           "wire_type": 2,
-          "value": 20
+          "value": 20,
+          "english": {
+            "value": 16
+          }
         }
       ],
       "children": [
@@ -1956,12 +2089,18 @@
             {
               "name": "Width",
               "wire_type": 3,
-              "value": 251
+              "value": 251,
+              "english": {
+                "value": 201
+              }
             },
             {
               "name": "Height",
               "wire_type": 3,
-              "value": 191
+              "value": 191,
+              "english": {
+                "value": 153
+              }
             }
           ],
           "children": []
@@ -1995,7 +2134,10 @@
         {
           "name": "Caption",
           "wire_type": 6,
-          "value": "Fernseher"
+          "value": "Fernseher",
+          "english": {
+            "value": "Holiday Island"
+          }
         },
         {
           "name": "ClientHeight",
@@ -2322,7 +2464,10 @@
         {
           "name": "Caption",
           "wire_type": 6,
-          "value": "Start"
+          "value": "Start",
+          "english": {
+            "value": "Holiday Island"
+          }
         },
         {
           "name": "ClientHeight",
@@ -2442,7 +2587,10 @@
         {
           "name": "Caption",
           "wire_type": 6,
-          "value": "LadenForm"
+          "value": "LadenForm",
+          "english": {
+            "value": "Holiday Island"
+          }
         },
         {
           "name": "ClientHeight",
@@ -2552,7 +2700,10 @@
         {
           "name": "Caption",
           "wire_type": 6,
-          "value": "Optionen"
+          "value": "Optionen",
+          "english": {
+            "value": "Holiday Island"
+          }
         },
         {
           "name": "ClientHeight",
@@ -2687,7 +2838,10 @@
         {
           "name": "Caption",
           "wire_type": 6,
-          "value": "highscoreform"
+          "value": "highscoreform",
+          "english": {
+            "value": "Holiday Island"
+          }
         },
         {
           "name": "ClientHeight",
@@ -2797,17 +2951,26 @@
         {
           "name": "Caption",
           "wire_type": 6,
-          "value": "Schlu\u00dfform"
+          "value": "Schlu\u00dfform",
+          "english": {
+            "value": "Holiday Island"
+          }
         },
         {
           "name": "ClientHeight",
           "wire_type": 2,
-          "value": 78
+          "value": 78,
+          "english": {
+            "value": 98
+          }
         },
         {
           "name": "ClientWidth",
           "wire_type": 3,
-          "value": 285
+          "value": 285,
+          "english": {
+            "value": 356
+          }
         },
         {
           "name": "Color",
@@ -2822,7 +2985,10 @@
         {
           "name": "Font.Height",
           "wire_type": 2,
-          "value": -13
+          "value": -13,
+          "english": {
+            "value": -16
+          }
         },
         {
           "name": "Font.Name",
@@ -2837,7 +3003,10 @@
         {
           "name": "PixelsPerInch",
           "wire_type": 2,
-          "value": 96
+          "value": 96,
+          "english": {
+            "value": 120
+          }
         },
         {
           "name": "OnKeyDown",
@@ -2847,7 +3016,10 @@
         {
           "name": "TextHeight",
           "wire_type": 2,
-          "value": 16
+          "value": 16,
+          "english": {
+            "value": 20
+          }
         }
       ],
       "children": [
@@ -2868,12 +3040,18 @@
             {
               "name": "Width",
               "wire_type": 2,
-              "value": 9
+              "value": 9,
+              "english": {
+                "value": 11
+              }
             },
             {
               "name": "Height",
               "wire_type": 2,
-              "value": 13
+              "value": 13,
+              "english": {
+                "value": 16
+              }
             },
             {
               "name": "Visible",
@@ -2900,22 +3078,34 @@
             {
               "name": "Left",
               "wire_type": 2,
-              "value": 83
+              "value": 83,
+              "english": {
+                "value": 104
+              }
             },
             {
               "name": "Top",
               "wire_type": 2,
-              "value": 6
+              "value": 6,
+              "english": {
+                "value": 8
+              }
             },
             {
               "name": "Width",
               "wire_type": 2,
-              "value": 78
+              "value": 78,
+              "english": {
+                "value": 97
+              }
             },
             {
               "name": "Height",
               "wire_type": 2,
-              "value": 8
+              "value": 8,
+              "english": {
+                "value": 10
+              }
             }
           ],
           "children": []
@@ -2927,22 +3117,34 @@
             {
               "name": "Left",
               "wire_type": 2,
-              "value": 28
+              "value": 28,
+              "english": {
+                "value": 35
+              }
             },
             {
               "name": "Top",
               "wire_type": 2,
-              "value": 8
+              "value": 8,
+              "english": {
+                "value": 10
+              }
             },
             {
               "name": "Width",
               "wire_type": 2,
-              "value": 21
+              "value": 21,
+              "english": {
+                "value": 26
+              }
             },
             {
               "name": "Height",
               "wire_type": 2,
-              "value": 13
+              "value": 13,
+              "english": {
+                "value": 16
+              }
             },
             {
               "name": "BevelOuter",
@@ -2984,22 +3186,34 @@
             {
               "name": "Left",
               "wire_type": 2,
-              "value": 44
+              "value": 44,
+              "english": {
+                "value": 55
+              }
             },
             {
               "name": "Top",
               "wire_type": 2,
-              "value": 20
+              "value": 20,
+              "english": {
+                "value": 25
+              }
             },
             {
               "name": "Width",
               "wire_type": 3,
-              "value": 253
+              "value": 253,
+              "english": {
+                "value": 316
+              }
             },
             {
               "name": "Height",
               "wire_type": 2,
-              "value": 21
+              "value": 21,
+              "english": {
+                "value": 26
+              }
             },
             {
               "name": "Display",
@@ -3026,22 +3240,34 @@
             {
               "name": "Left",
               "wire_type": 2,
-              "value": 44
+              "value": 44,
+              "english": {
+                "value": 55
+              }
             },
             {
               "name": "Top",
               "wire_type": 2,
-              "value": 40
+              "value": 40,
+              "english": {
+                "value": 50
+              }
             },
             {
               "name": "Width",
               "wire_type": 3,
-              "value": 253
+              "value": 253,
+              "english": {
+                "value": 316
+              }
             },
             {
               "name": "Height",
               "wire_type": 2,
-              "value": 20
+              "value": 20,
+              "english": {
+                "value": 25
+              }
             },
             {
               "name": "Visible",
@@ -3107,7 +3333,10 @@
         {
           "name": "Caption",
           "wire_type": 6,
-          "value": "Geldmenuform"
+          "value": "Geldmenuform",
+          "english": {
+            "value": "Holiday Island"
+          }
         },
         {
           "name": "ClientHeight",
@@ -3301,17 +3530,26 @@
         {
           "name": "Caption",
           "wire_type": 6,
-          "value": "umenuform"
+          "value": "umenuform",
+          "english": {
+            "value": "Holiday Island"
+          }
         },
         {
           "name": "ClientHeight",
           "wire_type": 3,
-          "value": 273
+          "value": 273,
+          "english": {
+            "value": 341
+          }
         },
         {
           "name": "ClientWidth",
           "wire_type": 3,
-          "value": 427
+          "value": 427,
+          "english": {
+            "value": 534
+          }
         },
         {
           "name": "Font.Color",
@@ -3321,7 +3559,10 @@
         {
           "name": "Font.Height",
           "wire_type": 2,
-          "value": -13
+          "value": -13,
+          "english": {
+            "value": -16
+          }
         },
         {
           "name": "Font.Name",
@@ -3336,7 +3577,10 @@
         {
           "name": "PixelsPerInch",
           "wire_type": 2,
-          "value": 96
+          "value": 96,
+          "english": {
+            "value": 120
+          }
         },
         {
           "name": "OnKeyDown",
@@ -3346,7 +3590,10 @@
         {
           "name": "TextHeight",
           "wire_type": 2,
-          "value": 16
+          "value": 16,
+          "english": {
+            "value": 20
+          }
         }
       ],
       "children": [
@@ -3357,22 +3604,36 @@
             {
               "name": "Left",
               "wire_type": 3,
-              "value": 160
+              "value": 160,
+              "english": {
+                "value": 200
+              }
             },
             {
               "name": "Top",
               "wire_type": 2,
-              "value": 32
+              "value": 32,
+              "english": {
+                "value": 40
+              }
             },
             {
               "name": "Width",
               "wire_type": 2,
-              "value": 121
+              "value": 121,
+              "english": {
+                "wire_type": 3,
+                "value": 151
+              }
             },
             {
               "name": "Height",
               "wire_type": 2,
-              "value": 113
+              "value": 113,
+              "english": {
+                "wire_type": 3,
+                "value": 141
+              }
             },
             {
               "name": "OnMouseDown",
@@ -3421,7 +3682,10 @@
         {
           "name": "Caption",
           "wire_type": 6,
-          "value": "WasNunForm"
+          "value": "WasNunForm",
+          "english": {
+            "value": "Holiday Island"
+          }
         },
         {
           "name": "ClientHeight",
@@ -3516,7 +3780,10 @@
         {
           "name": "Caption",
           "wire_type": 6,
-          "value": "Creditform"
+          "value": "Creditform",
+          "english": {
+            "value": "Holiday Island"
+          }
         },
         {
           "name": "ClientHeight",
@@ -3631,7 +3898,10 @@
         {
           "name": "Caption",
           "wire_type": 6,
-          "value": "Pauseform"
+          "value": "Pauseform",
+          "english": {
+            "value": "Holiday Island"
+          }
         },
         {
           "name": "ClientHeight",
@@ -3736,12 +4006,19 @@
         {
           "name": "Left",
           "wire_type": 2,
-          "value": 24
+          "value": 24,
+          "english": {
+            "wire_type": 3,
+            "value": 250
+          }
         },
         {
           "name": "Top",
           "wire_type": 2,
-          "value": 112
+          "value": 112,
+          "english": {
+            "value": 127
+          }
         },
         {
           "name": "BorderStyle",
@@ -3751,7 +4028,10 @@
         {
           "name": "Caption",
           "wire_type": 6,
-          "value": "Uebersichtsmap2"
+          "value": "Uebersichtsmap2",
+          "english": {
+            "value": "Holiday Island"
+          }
         },
         {
           "name": "ClientHeight",
@@ -4093,7 +4373,10 @@
         {
           "name": "Caption",
           "wire_type": 6,
-          "value": "Helpform"
+          "value": "Helpform",
+          "english": {
+            "value": "Holiday Island"
+          }
         },
         {
           "name": "ClientHeight",

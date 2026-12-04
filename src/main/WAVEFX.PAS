@@ -48,9 +48,9 @@ begin
   if DATEN.GameFeatureFlags[2] <> 0 then
   begin
     MAP.WaveEffectsVolume := Volume;
-    PWaveState20(@MAP.TileAnchorB)^.StereoVolume :=
+    PWaveMixerPlaybackView(@MAP.TileAnchorB)^.StereoVolume :=
       MAP.WaveEffectsVolume * $28F + (MAP.WaveEffectsVolume * $28F) * $10000;
-    R := waveOutSetVolume(0, PWaveState20(@MAP.TileAnchorB)^.StereoVolume);
+    R := waveOutSetVolume(0, PWaveMixerPlaybackView(@MAP.TileAnchorB)^.StereoVolume);
   end;
 end;
 
@@ -60,27 +60,27 @@ var R: Word;
 begin
   if DATEN.GameFeatureFlags[2] <> 0 then
   begin
-    PWaveState20(@MAP.TileAnchorB)^.StereoVolume :=
+    PWaveMixerPlaybackView(@MAP.TileAnchorB)^.StereoVolume :=
       MAP.NewsVolume * $28F + (MAP.NewsVolume * $28F) * $10000;
-    R := waveOutSetVolume(0, PWaveState20(@MAP.TileAnchorB)^.StereoVolume);
+    R := waveOutSetVolume(0, PWaveMixerPlaybackView(@MAP.TileAnchorB)^.StereoVolume);
   end;
 end;
 
 procedure DeactivateWaveMixer;
 begin
-  if (DATEN.GameFeatureFlags[2] <> 0) and PWaveState20(@MAP.TileAnchorB)^.Active then
+  if (DATEN.GameFeatureFlags[2] <> 0) and PWaveMixerPlaybackView(@MAP.TileAnchorB)^.Active then
   begin
-    WaveMixFlushChannel(PWaveState20(@MAP.TileAnchorB)^.MixSession, 0, 0, 1);
-    PWaveState20(@MAP.TileAnchorB)^.Active :=
-      WaveMixActivate(PWaveState20(@MAP.TileAnchorB)^.MixSession, 0) <> 0;
+    WaveMixFlushChannel(PWaveMixerPlaybackView(@MAP.TileAnchorB)^.MixSession, 0, 0, 1);
+    PWaveMixerPlaybackView(@MAP.TileAnchorB)^.Active :=
+      WaveMixActivate(PWaveMixerPlaybackView(@MAP.TileAnchorB)^.MixSession, 0) <> 0;
   end;
 end;
 
 procedure ActivateWaveMixer;
 begin
-  if (DATEN.GameFeatureFlags[2] <> 0) and not PWaveState20(@MAP.TileAnchorB)^.Active then
-    PWaveState20(@MAP.TileAnchorB)^.Active :=
-      WaveMixActivate(PWaveState20(@MAP.TileAnchorB)^.MixSession, 1) = 0;
+  if (DATEN.GameFeatureFlags[2] <> 0) and not PWaveMixerPlaybackView(@MAP.TileAnchorB)^.Active then
+    PWaveMixerPlaybackView(@MAP.TileAnchorB)^.Active :=
+      WaveMixActivate(PWaveMixerPlaybackView(@MAP.TileAnchorB)^.MixSession, 1) = 0;
 end;
 
 procedure ShutdownWaveMixer;
@@ -92,13 +92,13 @@ begin
   if DATEN.GameFeatureFlags[2] <> 0 then
   begin
     SetWaveOutputVolume(PLong20(@MAP.Pad633C[4])^);
-    if PWaveState20(@MAP.TileAnchorB)^.MixSession = 0 then goto Done;
-      WaveMixCloseChannel(PWaveState20(@MAP.TileAnchorB)^.MixSession, 0, 0, 1);
+    if PWaveMixerPlaybackView(@MAP.TileAnchorB)^.MixSession = 0 then goto Done;
+      WaveMixCloseChannel(PWaveMixerPlaybackView(@MAP.TileAnchorB)^.MixSession, 0, 0, 1);
       for I := 1 to 42 do
-        if PWaveState20(@MAP.TileAnchorB)^.Waves[I] <> 0 then
-          WaveMixFreeWave(PWaveState20(@MAP.TileAnchorB)^.MixSession,
-            PWaveState20(@MAP.TileAnchorB)^.Waves[I]);
-      WaveMixCloseSession(PWaveState20(@MAP.TileAnchorB)^.MixSession);
+        if PWaveMixerPlaybackView(@MAP.TileAnchorB)^.Waves[I] <> 0 then
+          WaveMixFreeWave(PWaveMixerPlaybackView(@MAP.TileAnchorB)^.MixSession,
+            PWaveMixerPlaybackView(@MAP.TileAnchorB)^.Waves[I]);
+      WaveMixCloseSession(PWaveMixerPlaybackView(@MAP.TileAnchorB)^.MixSession);
 Done:
   end;
 end;
@@ -161,26 +161,26 @@ end;
 
 procedure InitializeWaveMixer;
 type
-  TInfo20 = packed record
+  TWaveMixInfoBuffer = packed record
     Size: Word;
     Data: array[0..17] of Byte;
   end;
-  TConfig20 = packed record
+  TWaveMixConfigBuffer = packed record
     Size: Word;
     L2: LongInt;
     W6, W8: Word;
   end;
-  TLoaded20 = array[1..42] of Boolean;
+  TSoundEffectLoadedTable = array[1..42] of Boolean;
 var
-  Info: TInfo20;
-  Config: TConfig20;
+  Info: TWaveMixInfoBuffer;
+  Config: TWaveMixConfigBuffer;
   Error, I: Word;
   { Native unused frame region; original declaration is unresolved. }
   Reserved: array[0..513] of Byte;
   Result: Word;
   FileName: array[0..101] of Char;
-  Wave: TWaveState20 absolute MAP.TileAnchorB;
-  LoadedEffects: TLoaded20 absolute Pad3E24;
+  Wave: TWaveMixerPlaybackView absolute MAP.TileAnchorB;
+  LoadedEffects: TSoundEffectLoadedTable absolute Pad3E24;
 begin
   if DATEN.GameFeatureFlags[2] <> 0 then
   begin
@@ -203,7 +203,7 @@ begin
       StrPCopy(@FileName[0], GetSoundEffectFilePath(Byte(I)));
       Wave.Waves[I] := WaveMixOpenWave(Wave.MixSession, @FileName[0], 0, 0, 1);
       LoadedEffects[I] := Wave.Waves[I] <> 0;
-      PFlags20(@MAP.SwapP22A)^[I] := 0;
+      PSoundReplayCountdownTable(@MAP.SwapP22A)^[I] := 0;
     end;
     Error := WaveMixOpenChannel(Wave.MixSession, 0, 0, 1);
     if Error <> 0 then
@@ -224,17 +224,17 @@ begin
   begin
     if EffectIndex = $2B then EffectIndex := 3;
     if EffectIndex = $2C then EffectIndex := 2;
-    if PFlags20(@MAP.SwapP22A)^[EffectIndex] = 0 then
+    if PSoundReplayCountdownTable(@MAP.SwapP22A)^[EffectIndex] = 0 then
     begin
       Playback.Size := SizeOf(TWaveMixPlayParams);
-      Playback.MixSession := PWaveState20(@MAP.TileAnchorB)^.MixSession;
+      Playback.MixSession := PWaveMixerPlaybackView(@MAP.TileAnchorB)^.MixSession;
       Playback.NotifyWindow := 0;
       Playback.Flags := 2;
       Playback.Loops := 0;
       Playback.Channel := 0;
-      Playback.Wave := PWaveState20(@MAP.TileAnchorB)^.Waves[EffectIndex];
+      Playback.Wave := PWaveMixerPlaybackView(@MAP.TileAnchorB)^.Waves[EffectIndex];
       WaveMixPlay(Playback);
-      PFlags20(@MAP.SwapP22A)^[EffectIndex] := PDelay20(@W3DCE)^[EffectIndex];
+      PSoundReplayCountdownTable(@MAP.SwapP22A)^[EffectIndex] := PSoundReplayDelayTable(@W3DCE)^[EffectIndex];
     end;
   end;
 end;

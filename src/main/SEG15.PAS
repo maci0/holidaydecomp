@@ -199,7 +199,7 @@ type
 var
   Loans: TActorLoanBalanceView absolute MAP.Pad6F30;
   LoanCharges: TActorLoanChargeView absolute MAP.Pad6F30;
-  LoanParameters: TLoanChargeParametersView absolute MAP.Pad64C2;
+  LoanParameters: TLoanChargeParametersView absolute MAP.FinanceParametersStorage;
 begin
   Loans.Balances[Actor] := Amount;
   LoanCharges.Charges[Actor] := ((Loans.Balances[Actor] div 24) * LoanParameters.LoanChargeFactor) div 50;
@@ -224,7 +224,7 @@ type
 var
   Loans: TActorLoanBalanceView absolute MAP.Pad6F30;
   LoanCharges: TActorLoanChargeView absolute MAP.Pad6F30;
-  LoanParameters: TLoanChargeParametersView absolute MAP.Pad64C2;
+  LoanParameters: TLoanChargeParametersView absolute MAP.FinanceParametersStorage;
 begin
   Loans.Balances[Actor] := Loans.Balances[Actor] + Amount;
   if Loans.Balances[Actor] < 0 then
@@ -267,7 +267,7 @@ type
     LoanLimit: LongInt;
   end;
 var
-  LoanParameters: TLoanLimitView absolute MAP.Pad64C2;
+  LoanParameters: TLoanLimitView absolute MAP.FinanceParametersStorage;
   LoanRequestFlags: array[1..8] of Byte absolute MAP.ActorLoanRequestFlags;
 begin
   if LoanParameters.LoanLimit - Amount >= GetActorLoanBalance(Actor) then
@@ -525,7 +525,7 @@ type
  TRegionContributionView=packed record
   F0:SmallInt;ClassNineOrTenTileCount:Byte;Opaque:array[0..30]of Byte;
   Stats:TRegionStatisticsView;Others:array[0..611]of Byte;
-  TerrainCellCount,F354,F356:Word;First,Second,Next:Pointer;
+  LandTileCount,Kind12AndFootprintCount,F356:Word;First,Second,Next:Pointer;
  end;
  PRegionContributionView=^TRegionContributionView;
  TGlobalStatisticsView=packed record Count:Word;First,
@@ -549,7 +549,8 @@ begin
  begin
   Region:=PRegionContributionView(SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(Row,Column)));
   case PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassId of
-   6:Region^.F354:=Region^.F354+LongInt(PTileFootprintContributionTable(MAP.Sel10Board)^[Kind].RegionCounterContribution);
+   6:Region^.Kind12AndFootprintCount:=
+     Region^.Kind12AndFootprintCount+LongInt(PTileFootprintContributionTable(MAP.Sel10Board)^[Kind].RegionCounterContribution);
    else Region^.F356:=Region^.F356+LongInt(PTileFootprintContributionTable(MAP.Sel10Board)^[Kind].RegionCounterContribution);
   end;
   case DATEN.ClassCategories[PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassId] of
@@ -603,7 +604,7 @@ type
  TRegionContributionView=packed record
   F0:SmallInt;ClassNineOrTenTileCount:Byte;Opaque:array[0..30]of Byte;
   Stats:TRegionStatisticsView;Others:array[0..611]of Byte;
-  TerrainCellCount,F354,F356:Word;First,Second,Next:Pointer;
+  LandTileCount,Kind12AndFootprintCount,F356:Word;First,Second,Next:Pointer;
  end;
  PRegionContributionView=^TRegionContributionView;
  TGlobalStatisticsView=packed record Count:Word;First,
@@ -627,7 +628,8 @@ begin
  begin
   Region:=PRegionContributionView(SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(Row,Column)));
   case PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassId of
-   6:Region^.F354:=Region^.F354-LongInt(PTileFootprintContributionTable(MAP.Sel10Board)^[Kind].RegionCounterContribution);
+   6:Region^.Kind12AndFootprintCount:=
+     Region^.Kind12AndFootprintCount-LongInt(PTileFootprintContributionTable(MAP.Sel10Board)^[Kind].RegionCounterContribution);
    else Region^.F356:=Region^.F356-LongInt(PTileFootprintContributionTable(MAP.Sel10Board)^[Kind].RegionCounterContribution);
   end;
   case DATEN.ClassCategories[PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassId] of
@@ -776,12 +778,12 @@ end;
 procedure QueryClassifiedNodeValues(X,Y:SmallInt;var Kind:Byte;var Total,Value:LongInt;
  var Count:SmallInt;var State,Extra:Byte);
 type
- PA=^TA;PB=^TB;
- TA=packed record F0:Word;
- F2:Byte;
+ PFirstRegionChildView=^TFirstRegionChildView;PSecondRegionChildView=^TSecondRegionChildView;
+ TFirstRegionChildView=packed record F0:Word;
+ NodeState:Byte;
  X,Y:Word;
  Kind:Byte;
- Next:PA;
+ Next:PFirstRegionChildView;
  Pad:array[0..3]of Byte;
  Count:SmallInt;
  Value:LongInt;
@@ -789,11 +791,11 @@ type
  Rest:array[0..20]of Byte;
  end;
  
- TB=packed record F0:Word;
- F2:Byte;
+ TSecondRegionChildView=packed record F0:Word;
+ NodeState:Byte;
  X,Y:Word;
  Kind:Byte;
- Next:PB;
+ Next:PSecondRegionChildView;
  Pad:array[0..8]of Byte;
  Count:Byte;
  Value:LongInt;
@@ -804,45 +806,45 @@ type
  TTile=packed record Pad:array[0..9]of Byte;ClassID:Word;Rest:array[0..7]of Byte;end;
  TTiles=array[0..0]of TTile;PTiles=^TTiles;
  TGrid=array[0..250,0..250]of Byte;PGrid=^TGrid;
-var A:PA;B:PB;Found:Boolean;Point:TPoint;
- First:PA absolute MAP.FirstRegionChildHeadOffset;
- Second:PB absolute MAP.SecondRegionChildHeadOffset;
+var FirstChild:PFirstRegionChildView;SecondChild:PSecondRegionChildView;Found:Boolean;Point:TPoint;
+ First:PFirstRegionChildView absolute MAP.FirstRegionChildHeadOffset;
+ Second:PSecondRegionChildView absolute MAP.SecondRegionChildHeadOffset;
 begin
  Found:=False;
  GFX.NormalizeMapPoint(MAP.PLong22(@Y)^,Point);
  Count:=0;
  case DATEN.ClassCategories[PTiles(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Point.X,Point.Y]].ClassID] of
   0:begin
-   A:=First;
-   while (A<>nil) and not Found do
+   FirstChild:=First;
+   while (FirstChild<>nil) and not Found do
    begin
-    if (A^.X=Point.X) and (A^.Y=Point.Y) then
+    if (FirstChild^.X=Point.X) and (FirstChild^.Y=Point.Y) then
     begin
-     Kind:=A^.Kind;
-     Total:=A^.Value*LongInt(A^.Count);
-     Value:=A^.Value;
-     Count:=A^.Count;
-     State:=A^.F2;
-     Extra:=A^.Extra;
+     Kind:=FirstChild^.Kind;
+     Total:=FirstChild^.Value*LongInt(FirstChild^.Count);
+     Value:=FirstChild^.Value;
+     Count:=FirstChild^.Count;
+     State:=FirstChild^.NodeState;
+     Extra:=FirstChild^.Extra;
      Found:=True;
     end;
-    A:=A^.Next;
+    FirstChild:=FirstChild^.Next;
    end;
   end;
   1,2:begin
-   B:=Second;
-   while (B<>nil) and not Found do
+   SecondChild:=Second;
+   while (SecondChild<>nil) and not Found do
    begin
-    if (B^.X=Point.X) and (B^.Y=Point.Y) then
+    if (SecondChild^.X=Point.X) and (SecondChild^.Y=Point.Y) then
     begin
-     Kind:=B^.Kind;
-     Total:=(B^.Value*LongInt(B^.Count)) div 100;
-     Value:=B^.Value;
-     Count:=B^.Count;
-     State:=B^.F2;
+     Kind:=SecondChild^.Kind;
+     Total:=(SecondChild^.Value*LongInt(SecondChild^.Count)) div 100;
+     Value:=SecondChild^.Value;
+     Count:=SecondChild^.Count;
+     State:=SecondChild^.NodeState;
      Found:=True;
     end;
-    B:=B^.Next;
+    SecondChild:=SecondChild^.Next;
    end;
   end;
  end;
@@ -1025,34 +1027,41 @@ end;
 { ADDRESS: MAIN 0x000f1de9 }
 procedure ApplyCompletedPlacementTiles(P:Pointer);
 type
- TNode=packed record B0:Byte;X,Y:SmallInt;F5:Word;Kind:Byte;Code:ShortInt;Next:Pointer;end;PNode=^TNode;
- TShape=packed record Count:SmallInt;Pad:array[0..3]of Byte;W6,W8,WA:SmallInt;Rest:array[0..3]of Byte;end;
- TShapes=array[0..0]of TShape;PShapes=^TShapes;
+ TNode=packed record B0:Byte;X,Y:SmallInt;Unknown05:Word;Kind:Byte;Code:ShortInt;Next:Pointer;end;PNode=^TNode;
+ TCompletedPlacementFootprint=packed record Count:SmallInt;Pad:array[0..3]of
+   Byte;FootprintWidth,FootprintHeight,VariantStride:SmallInt;Rest:array[0..3]of Byte;end;
+ TCompletedPlacementFootprints=array[0..0]of TCompletedPlacementFootprint;
+ PCompletedPlacementFootprints=^TCompletedPlacementFootprints;
  PByte=^Byte;
 
 var I,J,Variant:Byte;Reserved:array[0..4]of Byte;
 begin
  with PNode(P)^ do
  begin
-  if PShapes(MAP.Sel10Board)^[Kind].Count>1 then
+  if PCompletedPlacementFootprints(MAP.Sel10Board)^[Kind].Count>1 then
    case Kind of
     $0C,0,$15:Variant:=
-      Byte(LongInt(PShapes(MAP.Sel10Board)^[Kind].WA)*LongInt(Random(PShapes(MAP.Sel10Board)^[Kind].Count)));
+      Byte(LongInt(PCompletedPlacementFootprints(MAP.Sel10Board)^[Kind].VariantStride)*
+        LongInt(Random(PCompletedPlacementFootprints(MAP.Sel10Board)^[Kind].Count)));
     $3B:if MAP.TerrainBaseKindMap^[X,Y]=0 then Variant:=1 else Variant:=0;
     else Variant:=0;
    end
   else Variant:=0;
-  for J:=Byte(Y) to Byte(PShapes(MAP.Sel10Board)^[Kind].W8+Y-1) do
-   for I:=Byte(X) to Byte(PShapes(MAP.Sel10Board)^[Kind].W6+X-1) do
+  for J:=Byte(Y) to Byte(PCompletedPlacementFootprints(MAP.Sel10Board)^[Kind].FootprintHeight+Y-1) do
+   for I:=Byte(X) to Byte(PCompletedPlacementFootprints(MAP.Sel10Board)^[Kind].FootprintWidth+X-1) do
    begin
     GFX.ApplyTileCoarseMapEffect(I,J,$1F,1);
     MAP.StructureTileKindMap^[I,J]:=Kind;
-    MAP.TileVisualVariantMap^[I,J]:=Byte(Word(Variant+I-X)+Word(PShapes(MAP.Sel10Board)^[Kind].W6)*Word(J-Y));
+    MAP.TileVisualVariantMap^[I,J]:=Byte(Word(Variant+I-X)+
+      Word(PCompletedPlacementFootprints(MAP.Sel10Board)^[Kind].FootprintWidth)*Word(J-Y));
    end;
   AddTileToRegionStatistics(Byte(X),Byte(Y),Kind);
-  DARSTELL.RedrawMapRect(X,Y,PShapes(MAP.Sel10Board)^[Kind].W6,PShapes(MAP.Sel10Board)^[Kind].W8);
+  DARSTELL.RedrawMapRect(X,Y,PCompletedPlacementFootprints(MAP.Sel10Board)^[Kind].FootprintWidth,
+    PCompletedPlacementFootprints(MAP.Sel10Board)^[Kind].FootprintHeight);
   UEMAP2.RefreshOverviewModes1To4Area(
-    X,Y,PShapes(MAP.Sel10Board)^[Kind].W6,PShapes(MAP.Sel10Board)^[Kind].W8,@PByte(MAP.OverviewMapFormPtr)^);
+    X,Y,PCompletedPlacementFootprints(MAP.Sel10Board)^[Kind].FootprintWidth,
+    PCompletedPlacementFootprints(MAP.Sel10Board)^[Kind].FootprintHeight,
+    @PByte(MAP.OverviewMapFormPtr)^);
   UBERMENU.RefreshMenu;
  end;
 end;
@@ -1063,7 +1072,7 @@ procedure CompleteTimedPlacement;
 type
  TNode=packed record B0:Byte;
   case Byte of
-   0:(Location:LongInt;F5:Word;Kind:Byte;Code:ShortInt;Next:Pointer);
+   0:(Location:LongInt;Unknown05:Word;Kind:Byte;Code:ShortInt;Next:Pointer);
    1:(X,Y:SmallInt);
  end;PNode=^TNode;
  TPlayer=packed record Values:array[0..12]of LongInt;end;
@@ -1098,10 +1107,10 @@ end;
 { ADDRESS: MAIN 0x000f2178 }
 procedure RefreshRegionNodeStatesAroundLine(R1,C1,R2,C2:SmallInt);
 type
- TShape=packed record
-  Pad:array[0..5]of Byte;W6,W8:SmallInt;Rest:array[0..5]of Byte;
+ TLineRefreshFootprint=packed record
+  Pad:array[0..5]of Byte;FootprintWidth,FootprintHeight:SmallInt;Rest:array[0..5]of Byte;
  end;
- TShapes=array[0..126]of TShape;PShapes=^TShapes;
+ TLineRefreshFootprints=array[0..126]of TLineRefreshFootprint;PLineRefreshFootprints=^TLineRefreshFootprints;
  TFlags=packed record Pad:array[0..$12]of Byte;Values:array[0..7]of Byte;end;
 var
  C,R:SmallInt;P:SCHLUSS.PRegionState;
@@ -1116,8 +1125,8 @@ begin
           SmallInt(GFX.MaxInt32(GFX.MinInt32(250,GFX.MaxInt32(C1,C2)+5-1),0)) do
    if (MAP.StructureTileKindMap^[R,C]<$7F) and (MAP.TileVisualVariantMap^[R,C]=0) then
     SetClassifiedNodeStateAtPoint(C,R,Flags.Values[GFX.FindEligibleRegionTileDistance(R,C,
-     PShapes(MAP.Sel10Board)^[MAP.StructureTileKindMap^[R,C]].W6+R-1,
-     PShapes(MAP.Sel10Board)^[MAP.StructureTileKindMap^[R,C]].W8+C-1)]);
+     PLineRefreshFootprints(MAP.Sel10Board)^[MAP.StructureTileKindMap^[R,C]].FootprintWidth+R-1,
+     PLineRefreshFootprints(MAP.Sel10Board)^[MAP.StructureTileKindMap^[R,C]].FootprintHeight+C-1)]);
 end;
 {$F+}
 
@@ -1130,7 +1139,7 @@ type
 var R,C:Byte;Cost,Count:LongInt;
  { C2 was pushed above R2, so their word pair is the native coordinate LongInt. }
  C2R2:LongInt absolute R2;
- Quota:TQuota absolute MAP.Pad64EA;
+ Quota:TQuota absolute MAP.DemolitionAndLineCostStorage;
  SetKinds:TKindSet absolute DATEN.PadData1200_018A;
 begin
  TryPlaceConstructionLine:=False;
@@ -1262,7 +1271,7 @@ type
 var
  Kind,I,J:Byte;Cost:LongInt;At:TPoint;C0,R0:SmallInt;First:TPoint;Node:PNode;Accum:LongInt;
  Pos:TPoint absolute PackedPoint;Here:TPoint absolute R0;
- Rate:LongInt absolute MAP.Pad64EA;
+ Rate:LongInt absolute MAP.DemolitionAndLineCostStorage;
  SetA:TKindA absolute DATEN.Pair136A;
  SetB:TKindB absolute DATEN.Data1400;
 {$F-}
@@ -1455,7 +1464,7 @@ type
   TBalances = array[1..8] of LongInt;
   TLoanRequestFlagArray = array[1..8] of Byte;
 var
-  FinanceParameters: TInitialFinanceView absolute MAP.Pad64C2;
+  FinanceParameters: TInitialFinanceView absolute MAP.FinanceParametersStorage;
   Balances: TBalances absolute MAP.Pad6F30;
   LoanRequestFlags: TLoanRequestFlagArray absolute MAP.ActorLoanRequestFlags;
   Difficulty: Word absolute DATEN.EconomyDifficultyBytes;

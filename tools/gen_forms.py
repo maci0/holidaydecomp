@@ -18,12 +18,12 @@ from rebrew.metadata.functions import load_metadata
 import gen_tree
 
 ROOT = Path(__file__).resolve().parent.parent
-DIRECTORY = ROOT / "src/main/forms"
+DIRECTORY = ROOT / "src/forms"
 MODEL = DIRECTORY / "layouts.json"
 
 
 def form_directory(target: str = "main") -> Path:
-    return DIRECTORY if target == "main" else ROOT / "src" / target / "forms"
+    return DIRECTORY / target
 
 
 def unit_for_form(cls: str) -> str:
@@ -42,7 +42,35 @@ def import_node(node: dfm.Component, omitted: list[dict], form: str) -> dict:
             "children": [import_node(child, omitted, form) for child in node.kids]}
 
 
-def component(row: dict) -> dfm.Component:
+def merge_models(main: dict, english: dict) -> dict:
+    """Merge two native imports with identical ordered component and property trees."""
+    def merge_rows(base_rows, other_rows):
+        result = []
+        for base, other in zip(base_rows, other_rows, strict=True):
+            if (base["class"], base["name"]) != (other["class"], other["name"]):
+                raise ValueError("Form variants have different ordered components")
+            properties = []
+            for base_prop, other_prop in zip(base["properties"], other["properties"], strict=True):
+                if base_prop["name"] != other_prop["name"]:
+                    raise ValueError("Form variants have different ordered properties")
+                override = {key: other_prop[key] for key in ("wire_type", "value")
+                            if base_prop[key] != other_prop[key]}
+                properties.append({**base_prop, "english": override} if override else base_prop)
+            result.append({**base, "properties": properties,
+                           "children": merge_rows(base["children"], other["children"])})
+        return result
+
+    if main["omitted_binary_properties"] != english["omitted_binary_properties"]:
+        raise ValueError("Form variants have different omitted binary properties")
+    return {
+        "format": 2,
+        "reference_sha256": {"main": main["reference_sha256"], "english": english["reference_sha256"]},
+        "omitted_binary_properties": main["omitted_binary_properties"],
+        "forms": merge_rows(main["forms"], english["forms"]),
+    }
+
+
+def component(row: dict, *, target: str = "main") -> dfm.Component:
     for key in ("class", "name"):
         if not re.fullmatch(r"[A-Za-z_]\w*", row[key]):
             raise ValueError(f"Invalid component {key}: {row[key]!r}")
@@ -50,26 +78,39 @@ def component(row: dict) -> dfm.Component:
                     7: dfm.Identifier, 11: dfm.SetOfIdentifiers}
     properties = []
     for prop in row["properties"]:
+        if "english" in prop:
+            override = prop["english"]
+            if not isinstance(override, dict) or not override or override.keys() - {"wire_type", "value"}:
+                raise ValueError(f"Invalid English override for {row['name']}.{prop['name']}")
+            if target == "english":
+                prop = prop | override
         kind, value = prop["wire_type"], prop["value"]
+        if type(kind) is not int:
+            raise ValueError(f"Invalid form wire type {kind!r}")
         if kind in (8, 9):
             if type(value) is not bool or value != (kind == 9):
                 raise ValueError("Boolean form value disagrees with its wire type")
             decoded = dfm.Bool(value, kind)
         elif kind in constructors:
+            expected = int if kind in (2, 3, 4) else list if kind == 11 else str
+            if type(value) is not expected or (kind == 11 and any(type(item) is not str for item in value)):
+                raise ValueError(f"Invalid form value for wire type {kind}: {value!r}")
             decoded = constructors[kind](value)
         else:
             raise ValueError(f"Unsupported form wire type {kind}; binary assets are not form source")
         properties.append((prop["name"], decoded))
     result = dfm.Component(row["class"], row["name"], properties,
-                           [component(child) for child in row["children"]])
+                           [component(child, target=target) for child in row["children"]])
     dfm.encode(result)  # validate Delphi widths, identifiers and short strings before writing resources
     return result
 
 
-def forms_from_model(data: dict) -> list[dfm.Component]:
-    if data.get("format") != 1:
+def forms_from_model(data: dict, *, target: str = "main") -> list[dfm.Component]:
+    if target not in ("main", "english"):
+        raise ValueError(f"Unknown form target {target!r}")
+    if data.get("format") != 2:
         raise ValueError("Unsupported form source format")
-    forms = [component(row) for row in data["forms"]]
+    forms = [component(row, target=target) for row in data["forms"]]
     classes = [form.cls for form in forms]
     if len(classes) != len(set(classes)) or set(classes) != set(gen_tree.FORM_ORDER):
         raise ValueError("Form sources must define every known form class exactly once")
@@ -77,9 +118,8 @@ def forms_from_model(data: dict) -> list[dfm.Component]:
 
 
 def load_forms(path: Path | None = None, *, target: str = "main") -> list[dfm.Component]:
-    if path is None:
-        path = MODEL if target == "main" else form_directory(target) / "layouts.json"
-    return forms_from_model(json.loads(path.read_text()))
+    path = MODEL if path is None else path
+    return forms_from_model(json.loads(path.read_text()), target=target)
 
 
 def render_index(forms: list[dfm.Component], *, target: str = "main", directory: Path | None = None) -> str:
@@ -94,12 +134,11 @@ def render_index(forms: list[dfm.Component], *, target: str = "main", directory:
     bindings = {row.get("name", "").casefold(): (va, row.get("file"))
                 for (owner, va), row in metadata.items() if owner == module}
     resource_name = "HOLIDAY.RES" if target == "main" else "HOLIDAYE.RES"
-    build_command = ("make generate" if target == "main" else
-                     "uv run --frozen python tools/gen_forms.py --target english --resource src/main/HOLIDAYE.RES")
+    build_command = "make build" if target == "main" else "./build.sh english"
     lines = ["# Form sources", "",
-             "`layouts.json` is the editable form model; the `.DFM` files are generated text snapshots.",
+             f"[layouts.json]({link(MODEL)}) is the shared editable model. The `.DFM` files are generated snapshots.",
              f"Run `make forms` after editing the model. `{build_command}` compiles these layouts into local `{resource_name}`.",
-             "No artwork or raw binary properties are stored here; local resource builds restore reference assets.",
+             "The source build supplies the application icon from its textual model.",
              "Layouts describe component geometry, properties and event wiring; they do not implement the callbacks.", "",
              f"See [form reconstruction]({link(ROOT / 'docs/forms.md')}) for the build and evidence boundaries.", "",
              "| Form | Pascal unit | Components | Events |", "| --- | --- | ---: | ---: |"]
@@ -195,28 +234,32 @@ def main() -> int:
     parser.add_argument("--target", choices=("main", "english"), default="main")
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--resource", type=Path, help="write local compiled form resources")
-    parser.add_argument("--import-reference", action="store_true", help="explicitly import layouts, omitting binary properties")
+    parser.add_argument("--import-reference", action="store_true", help="explicitly import both reference layouts, omitting binary properties")
     parser.add_argument("--force", action="store_true", help="replace an existing model during import")
     args = parser.parse_args()
     if args.check and args.resource:
         parser.error("--check excludes --resource")
     config = load_config(root=ROOT, target=args.target)
     directory = form_directory(args.target)
-    model = MODEL if args.target == "main" else directory / "layouts.json"
+    model = MODEL
     if args.import_reference:
         if args.check or args.resource:
             parser.error("--import-reference excludes --check and --resource")
         if model.exists() and not args.force:
             parser.error("form model already exists; --force is required to replace source edits")
-        data = config.target_binary.read_bytes()
-        omitted = []
-        rows = [import_node(root, omitted, root.cls) for _, root, _ in dfm.parse_forms(data)]
-        value = {"format": 1, "reference_sha256": hashlib.sha256(data).hexdigest(),
-                 "omitted_binary_properties": omitted, "forms": rows}
-        forms_from_model(value)
-        directory.mkdir(parents=True, exist_ok=True)
+        imports = []
+        for target in ("main", "english"):
+            data = load_config(root=ROOT, target=target).target_binary.read_bytes()
+            omitted = []
+            rows = [import_node(root, omitted, root.cls) for _, root, _ in dfm.parse_forms(data)]
+            imports.append({"reference_sha256": hashlib.sha256(data).hexdigest(),
+                            "omitted_binary_properties": omitted, "forms": rows})
+        value = merge_models(*imports)
+        for target in ("main", "english"):
+            forms_from_model(value, target=target)
+        model.parent.mkdir(parents=True, exist_ok=True)
         model.write_text(json.dumps(value, indent=2) + "\n")
-    forms = load_forms(model)
+    forms = load_forms(model, target=args.target)
     files = snapshots(forms, target=args.target)
     if args.check:
         stale = [p.name for p, text in files.items() if not p.exists() or p.read_text() != text]
@@ -225,6 +268,7 @@ def main() -> int:
             return 1
         print(f"Form sources current: {len(forms)} asset-free layouts")
     else:
+        directory.mkdir(parents=True, exist_ok=True)
         for path, text in files.items():
             path.write_text(text)
         print(f"Rendered {len(forms)} tracked form layouts")

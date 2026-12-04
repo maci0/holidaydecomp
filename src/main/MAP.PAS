@@ -148,6 +148,14 @@ type
     UnresolvedActorWordTables: array[0..3] of Pointer;
     TaskIteration: LongInt;
   end;
+  TFinanceTerms = packed record
+    RepairCostFactor, CompanyChargeMultiplier, AILoanStep: LongInt;
+    LoanLimit, LoanChargeFactor, InitialFunds: LongInt;
+  end;
+  TEconomyStatisticsView = packed record
+    UnevenGroundCost, FixedCharge, StatisticsDivisor: LongInt;
+    StatisticsMatrix: Pointer;
+  end;
   TAICategoryCostView = packed record
     Prefix: array[0..27] of Byte;
     Table: Pointer;
@@ -276,7 +284,7 @@ var
   SpeechDirectoryPaths: array[0..2] of string[144];
   ShutdownObjects: array[0..8] of TObject;
   Pad54DC: array[0..9] of Byte;
-  Tbl54E6: Pointer;
+  GroundNumberTablePtr: Pointer;
   Pad54EA: array[0..7] of Byte;
   Sel10Board: Pointer;
   Pad54F6: array[0..3] of Byte;
@@ -379,19 +387,22 @@ var
   Pad64BE: array[0..0] of Byte;
   G64BF: Byte;
   G64C0: Word;
-  Pad64C2: array[0..23] of Byte;
-  L64DA: LongInt;
-  L64DE: LongInt;
-  L64E2: LongInt;
-  L64E6: LongInt;
-  Pad64EA: array[0..7] of Byte;
-  L64F2: LongInt;
+  FinanceParametersStorage: array[0..23] of Byte;
+  FinanceTerms: TFinanceTerms absolute FinanceParametersStorage;
+  TerrainRaiseToOneCost: LongInt;
+  TerrainRaiseAboveOneCost: LongInt;
+  TerrainLowerToZeroCost: LongInt;
+  TerrainLowerAboveZeroCost: LongInt;
+  DemolitionAndLineCostStorage: array[0..7] of Byte;
+  TerrainEditKind12RemovalCost: LongInt;
   Pad64F6: array[0..31] of Byte;
+  EconomyStatistics: TEconomyStatisticsView absolute Pad64F6;
   AICategoryCosts: TAICategoryCostView absolute Pad64F6;
   BuildMenuFormPtr: Pointer;
   Pad651A: array[0..23] of Byte;
   MainScreenFormPtr: Pointer;
-  Pad6536: array[0..3] of Byte;
+  TimedEventTableStorage: array[0..3] of Byte;
+  TimedEventTablePtr: Pointer absolute TimedEventTableStorage;
   EventClockStorage: Pointer;
   EventClockWords: TEventClockWordPair absolute EventClockStorage;
   Pad653E: array[0..125] of Byte;
@@ -550,15 +561,15 @@ var
   W7042: Word;
   PointerInputStorage: array[0..11] of Byte;
   PointerInput: TPointerInputState absolute PointerInputStorage;
-  G7050: Word;
-  G7052: Word;
-  G7054: Byte;
+  EventCompensationLowWord: Word;
+  EventCompensationHighWord: Word;
+  EventCompensationEnabled: Byte;
   G7055: Byte;
-  G7056: Word;
-  G7058: Word;
-  G705A: Word;
-  G705C: Word;
-  G705E: Word;
+  AreaEffectCenterX: Word;
+  AreaEffectCenterY: Word;
+  SabotageEventSlotsOffset: Word;
+  SabotageEventSlotsSelector: Word;
+  BuildingEventSlotsOffset: Word;
   AIWaitTicks: array[0..7] of Word;
   AIRedevelopmentTicks: array[0..7] of Word;
   AIConstructionStorage: array[0..69] of Byte;
@@ -694,7 +705,7 @@ var
       if PMask20(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[A0, A1] = $C then
       begin
         PMask20(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[A0, A1] := $FF;
-        EditCost := EditCost + L64F2;
+        EditCost := EditCost + TerrainEditKind12RemovalCost;
       end
       else
         Flag2 := 1;
@@ -734,11 +745,11 @@ var
       DirtyMaxY := GFX.MaxInt32(DirtyMaxY, Y + A1);
       if PMask20(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[A0, A1] = 1 then
       begin
-        EditCost := EditCost + L64DA;
+        EditCost := EditCost + TerrainRaiseToOneCost;
         EnqueueRaisedTerrainCell(A0 + X, A1 + Y);
       end
       else
-        EditCost := EditCost + L64DE;
+        EditCost := EditCost + TerrainRaiseAboveOneCost;
       if PMask20(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[A0, A1] -
          PMask20(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[A0 + 1, A1] = 2 then
         PropagateTerrainRaise(A0 + 1, A1);
@@ -1015,7 +1026,7 @@ var
       if PMask20(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] = $C then
       begin
         PMask20(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] := $FF;
-        EditCost := EditCost + L64F2;
+        EditCost := EditCost + TerrainEditKind12RemovalCost;
       end
       else
       begin
@@ -1029,7 +1040,7 @@ var
       if PMask20(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY] = $C then
       begin
         PMask20(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY] := $FF;
-        EditCost := EditCost + L64F2;
+        EditCost := EditCost + TerrainEditKind12RemovalCost;
       end
       else
       begin
@@ -1043,7 +1054,7 @@ var
       if PMask20(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY + 1] = $C then
       begin
         PMask20(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY + 1] := $FF;
-        EditCost := EditCost + L64F2;
+        EditCost := EditCost + TerrainEditKind12RemovalCost;
       end
       else
       begin
@@ -1057,7 +1068,7 @@ var
       if PMask20(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY + 1] = $C then
       begin
         PMask20(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY + 1] := $FF;
-        EditCost := EditCost + L64F2;
+        EditCost := EditCost + TerrainEditKind12RemovalCost;
       end
       else
       begin
@@ -1105,9 +1116,9 @@ var
       DirtyMaxX := GFX.MaxInt32(DirtyMaxX, X + OffsetX);
       DirtyMaxY := GFX.MaxInt32(DirtyMaxY, Y + OffsetY);
       if PMask20(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY] = 0 then
-        EditCost := EditCost + L64E2
+        EditCost := EditCost + TerrainLowerToZeroCost
       else
-        EditCost := EditCost + L64E6;
+        EditCost := EditCost + TerrainLowerAboveZeroCost;
       if PMask20(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX + 1, OffsetY] -
          PMask20(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY] = 2 then
         PropagateTerrainLower(OffsetX + 1, OffsetY);
@@ -1725,7 +1736,8 @@ begin
       if TerrainBaseKindMap^[X, Y] <> 4 then
       begin
         if TileVisualVariantMap^[X, Y] >=
-          Integer(PFar4Arr22(Tbl54E6)^[TerrainSlopeTableOffsets[TerrainBaseKindMap^[X, Y]] + TerrainSlopeKindMap^[X,
+          Integer(PFar4Arr22(GroundNumberTablePtr)^[TerrainSlopeTableOffsets[TerrainBaseKindMap^[X, Y]] +
+    TerrainSlopeKindMap^[X,
     Y]].Lo) then
           TileVisualVariantMap^[X, Y] := 0;
       end;

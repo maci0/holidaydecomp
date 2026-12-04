@@ -587,11 +587,11 @@ _LINKED_DATA = {
     0x1202: ('TerrainSlopeTableOffsets', 0), 0x1226: ('SlopeCornerHeightDeltas', 0),
     0x1228: ('SlopeCornerHeightDeltas', 2), 0x122A: ('SlopeCornerHeightDeltas', 4),
     0x5500: ('TerrainHeightMap', 0), 0x64BA: ('W64BA', 0), 0x64BC: ('W64BC', 0),
-    0x64E2: ('L64E2', 0), 0x64E4: ('L64E2', 2),
-    0x64E6: ('L64E6', 0), 0x64E8: ('L64E6', 2),
-    0x64F2: ('L64F2', 0), 0x64F4: ('L64F2', 2),
-    0x64DA: ('L64DA', 0), 0x64DC: ('L64DA', 2),
-    0x64DE: ('L64DE', 0), 0x64E0: ('L64DE', 2),
+    0x64E2: ('TerrainLowerToZeroCost', 0), 0x64E4: ('TerrainLowerToZeroCost', 2),
+    0x64E6: ('TerrainLowerAboveZeroCost', 0), 0x64E8: ('TerrainLowerAboveZeroCost', 2),
+    0x64F2: ('TerrainEditKind12RemovalCost', 0), 0x64F4: ('TerrainEditKind12RemovalCost', 2),
+    0x64DA: ('TerrainRaiseToOneCost', 0), 0x64DC: ('TerrainRaiseToOneCost', 2),
+    0x64DE: ('TerrainRaiseAboveOneCost', 0), 0x64E0: ('TerrainRaiseAboveOneCost', 2),
     0x721E: ('MapWorkspacePointers', 44), 0x7220: ('MapWorkspacePointers', 46),
     0x7222: ('MapWorkspacePointers', 48), 0x7224: ('MapWorkspacePointers', 50),
     0x7226: ('MapWorkspacePointers', 52), 0x722A: ('MapWorkspacePointers', 56),
@@ -621,7 +621,7 @@ _LINKED_DATA = {
     0x6056: ('ActiveMapToolMode', 0), 0x7342: ('TileAnchorB', 252),
     0x663A: ('NewsQueuePtr', 0), 0x663E: ('NewsTemplateTablePtrs', 0),
     0x6058: ('SelectedConstructionKindStorage', 0), 0x736A: ('BuildingLongNamesPtr', 0), 0x7362: ('BuildingCategoryNamesPtr', 0),
-    0x54E2: ('Pad54DC', 6), 0x54E6: ('Tbl54E6', 0),
+    0x54E2: ('Pad54DC', 6), 0x54E6: ('GroundNumberTablePtr', 0),
     0x54EA: ('Pad54EA', 0), 0x54EE: ('Pad54EA', 4), 0x54F6: ('Pad54F6', 0),
     0x5FC0: ('W5FC0', 0), 0x5FC2: ('W5FC2', 0), 0x5FE2: ('MainMapCanvasHandle', 0),
     0x6076: ('SpriteDescriptorIndex', 0), 0x6080: ('B6080', 0), 0x6081: ('B6081', 0),
@@ -636,10 +636,10 @@ _LINKED_DATA = {
     0x0072: ('Pair0070', 2),
     0x5514: ('TileOwnerIdMap', 0), 0x723A: ('OverviewMapFormPtr', 0),
     0x6F04: ('FinanceMenuFormPtr', 0),
-    0x7050: ('G7050', 0), 0x7052: ('G7052', 0), 0x7054: ('G7054', 0),
-    0x705A: ('G705A', 0), 0x705C: ('G705C', 0),
-    0x7056: ('G7056', 0), 0x7058: ('G7058', 0),
-    0x705E: ('G705E', 0), 0x6512: ('Pad64F6', 0x1C),
+    0x7050: ('EventCompensationLowWord', 0), 0x7052: ('EventCompensationHighWord', 0), 0x7054: ('EventCompensationEnabled', 0),
+    0x705A: ('SabotageEventSlotsOffset', 0), 0x705C: ('SabotageEventSlotsSelector', 0),
+    0x7056: ('AreaEffectCenterX', 0), 0x7058: ('AreaEffectCenterY', 0),
+    0x705E: ('BuildingEventSlotsOffset', 0), 0x6512: ('Pad64F6', 0x1C),
     0x7372: ('BuildingAttributesPtr', 0), 0x6F24: ('ActorStatusPtr', 0),
     0x6042: ('WindowDragCursor', 0), 0x6044: ('WindowDragCursor', 2),
     0x6046: ('WindowDragOffset', 0), 0x6048: ('WindowDragOffset', 2),
@@ -650,8 +650,8 @@ _LINKED_DATA = {
     0x6EDC: ('Pad6ED4', 8),
     0x4C8A: ('FirstChildAccountingCursorOffset', 0),
     0x656E: ('Pad653E', 0x30), 0x70D6: ('AIInitialRouteFlags', 0),
-    0x64CA: ('Pad64C2', 8), 0x64CC: ('Pad64C2', 10),
-    0x64CE: ('Pad64C2', 12), 0x64D0: ('Pad64C2', 14),
+    0x64CA: ('FinanceParametersStorage', 8), 0x64CC: ('FinanceParametersStorage', 10),
+    0x64CE: ('FinanceParametersStorage', 12), 0x64D0: ('FinanceParametersStorage', 14),
     0x6F27: ('ActorLoanRequestFlags', -1),
     0x4C8E: ('SecondChildAccountingCursorOffset', 0),
     0x6FB4: ('MenuWindowOffset', 0), 0x6FB8: ('MenuMode', 0),
@@ -668,7 +668,7 @@ _LINKED_DATA = {
     0x6FBA: ('MenuTextTablePointer', 0), 0x6FBC: ('MenuTextTablePointer', 2), 0x7352: ('Pad734E', 4),
     0x54F2: ('Sel10Board', 0),
     0x5504: ('TerrainBaseKindMap', 0), 0x5508: ('StructureTileKindMap', 0), 0x5510: ('TileVisualVariantMap', 0),
-    0x6536: ('Pad6536', 0), 0x6548: ('Pad653E', 0xA),
+    0x6536: ('TimedEventTableStorage', 0), 0x6548: ('Pad653E', 0xA),
     0x65BC: ('SabotageActionsPtr', 0), 0x550C: ('TerrainSlopeKindMap', 0),
     0x734E: ('Pad734E', 0),
     0x65E8: ('InfoBoxTablesStorage', 0), 0x65F8: ('InfoBoxTablesStorage', 16),
@@ -4052,7 +4052,7 @@ class NativeRecoveryTest(unittest.TestCase):
                          0x6F30: ('Pad6F30', 0), 0x6F32: ('Pad6F30', 2),
                          0x7230: ('MapWorkspacePointers', 62), 0x74CC: ('Application', 2)})
         bindings.update({0x54B8 + offset: ('ShutdownObjects', offset) for offset in range(0, 36, 2)})
-        bindings.update({0x64C2 + offset: ('Pad64C2', offset) for offset in range(16, 24, 2)})
+        bindings.update({0x64C2 + offset: ('FinanceParametersStorage', offset) for offset in range(16, 24, 2)})
         native_calls = decompile.internal_call_address_targets(native)
         actual_calls = decompile.internal_call_address_targets(rebuilt)
         selectors = [_internal_selector_sites(image) for image in (native, rebuilt)]
@@ -6816,7 +6816,7 @@ class NativeRecoveryTest(unittest.TestCase):
         bindings.update({0x7C: ('MapFacing', 0), 0x1A8E: ('FourColumnFrameRotationBytes', 0), 0x1A9E: ('SixColumnFrameRotationBytes', 0)})
         bindings.update({0x6344: ('DragPreviewStartX', 0), 0x6346: ('DragPreviewStartY', 0),
                          0x6348: ('DragPreviewEndCoordBits', 0), 0x634A: ('DragPreviewEndCoordBits', 2), 0x634C: ('DragPreviewActiveFlag', 0),
-                         0x64EE: ('Pad64EA', 4), 0x64F0: ('Pad64EA', 6),
+                         0x64EE: ('DemolitionAndLineCostStorage', 4), 0x64F0: ('DemolitionAndLineCostStorage', 6),
                          0x65BA: ('Pad653E', 0x7C), 0x6FCE: ('ToolPreviewStorage', 0),
                          0x6FD0: ('ToolPreviewStorage', 2), 0x6FD2: ('ToolPreviewStorage', 4), 0x6FD4: ('ToolPreviewStorage', 6),
                          0x6FF2: ('PreviewKindStorage', 0), 0x6FF6: ('PreviewOriginStorage', 0),

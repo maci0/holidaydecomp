@@ -39,7 +39,7 @@ def render() -> str:
     lines += ["", "## Build support", "",
               "- [HOLIDAY.DPR](../src/main/HOLIDAY.DPR) creates the forms and starts the VCL application.",
               "- [REACH.PAS](../src/main/REACH.PAS) is isolated synthetic library reachability support, unlinked from the program.",
-              "- [Form sources](../src/main/forms/README.md) own component layouts and callback wiring.",
+              "- [Form sources](../src/forms/README.md) own component layouts and callback wiring.",
               "- Local `*.INC` data files hold reference-derived constants in their declaring game units. `DATAVAL.PAS` provides zero-storage compatibility views; it, `POOLS.PAS` and `TABLES.PAS` remain unlinked from the program.",
               "", "See [source ownership](source-layout.md) before moving definitions or assigning original unit names.", ""]
     return "\n".join(lines)
@@ -77,7 +77,8 @@ def link_errors(path: Path, root: Path = ROOT) -> list[str]:
 
 def document_paths() -> list[Path]:
     return [ROOT / "README.md", ROOT / "STATUS.md", ROOT / "layout/main/README.md",
-            ROOT / "original/README.md", ROOT / "src/main/forms/README.md", *sorted(DOCS.rglob("*.md"))]
+            ROOT / "original/README.md", *sorted((ROOT / "src/forms").rglob("README.md")),
+            *sorted(DOCS.rglob("*.md"))]
 
 
 def init_vault(root: Path = ROOT) -> None:

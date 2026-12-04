@@ -6,7 +6,6 @@ identity or runtime execution.
 """
 from pathlib import Path
 import functools
-import json
 import re
 import shutil
 import tempfile
@@ -38,8 +37,7 @@ def _fixture():
             for path in (ROOT / "src/main").iterdir():
                 if path.is_file() and path.suffix.upper() in {".PAS", ".DPR", ".INC", ".RES"}:
                     shutil.copyfile(path, work / path.name)
-            model = json.loads((ROOT / "src/english/forms/layouts.json").read_text())
-            forms = gen_forms.forms_from_model(model)
+            forms = gen_forms.load_forms(target="english")
             config = load_config(root=ROOT, target="english")
         assert config.compiler_profile == "delphi-1.0"
         assert "-DENGLISH" in config.cflags.split()

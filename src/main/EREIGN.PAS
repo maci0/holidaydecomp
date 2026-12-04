@@ -88,7 +88,7 @@ var
   SelectedKind: Word absolute MAP.SelectedConstructionKindStorage;
   PreviewKind: Word absolute MAP.PreviewKindStorage;
   Preview: TToolPreviewView absolute MAP.ToolPreviewStorage;
-  Money: TConstructionRateView absolute MAP.Pad64EA;
+  Money: TConstructionRateView absolute MAP.DemolitionAndLineCostStorage;
   Existing: TExistingKindsView absolute DATEN.Pair134A;
   Restricted: TRestrictedTerrainKindsView absolute DATEN.PadData1200_018A;
 begin
@@ -492,12 +492,12 @@ procedure UpdateMapToolPreview;
 type
   TMapToolPreviewSlot = packed record
     TileX, TileY: Integer;
-    W4, W6: Word;
+    PixelOffsetX, PixelOffsetY: Word;
     PAB: array[0..1] of Byte;
     SpriteIndex: Word;
-    P2: array[0..7] of Byte;
-    B14, B15, Visible, Kind: Byte;
-    P3: array[0..15] of Byte;
+    OpaqueBeforeFlags: array[0..7] of Byte;
+    UnknownFlag14, SkipOcclusionAndTileCleanup, Visible, Kind: Byte;
+    OpaqueTail: array[0..15] of Byte;
   end;
   TMapToolPreviewSlots = array[0..0] of TMapToolPreviewSlot;
   PMapToolPreviewSlots = ^TMapToolPreviewSlots;
@@ -511,10 +511,10 @@ begin
       PWord124(@ToolPreviewStorage[0])^ := 0;
       PMapToolPreviewSlots(Slots)^[0].TileX := HoveredTileX;
       PMapToolPreviewSlots(Slots)^[0].TileY := HoveredTileY;
-      PMapToolPreviewSlots(Slots)^[0].W4 := $19;
-      PMapToolPreviewSlots(Slots)^[0].W6 := 6;
-      PMapToolPreviewSlots(Slots)^[0].B14 := 1;
-      PMapToolPreviewSlots(Slots)^[0].B15 := 1;
+      PMapToolPreviewSlots(Slots)^[0].PixelOffsetX := $19;
+      PMapToolPreviewSlots(Slots)^[0].PixelOffsetY := 6;
+      PMapToolPreviewSlots(Slots)^[0].UnknownFlag14 := 1;
+      PMapToolPreviewSlots(Slots)^[0].SkipOcclusionAndTileCleanup := 1;
       Inc(ToolPreviewStorage[6]);
       if ToolPreviewStorage[6] > 7 then
         ToolPreviewStorage[6] := 0;
@@ -550,10 +550,10 @@ begin
         PMapToolPreviewSlots(Slots)^[0].Kind := $0D;
         PMapToolPreviewSlots(Slots)^[0].TileX := HoveredTileX;
         PMapToolPreviewSlots(Slots)^[0].TileY := HoveredTileY;
-        PMapToolPreviewSlots(Slots)^[0].W4 := $10;
-        PMapToolPreviewSlots(Slots)^[0].W6 := 0;
-        PMapToolPreviewSlots(Slots)^[0].B14 := 1;
-        PMapToolPreviewSlots(Slots)^[0].B15 := 1;
+        PMapToolPreviewSlots(Slots)^[0].PixelOffsetX := $10;
+        PMapToolPreviewSlots(Slots)^[0].PixelOffsetY := 0;
+        PMapToolPreviewSlots(Slots)^[0].UnknownFlag14 := 1;
+        PMapToolPreviewSlots(Slots)^[0].SkipOcclusionAndTileCleanup := 1;
         Inc(ToolPreviewStorage[6]);
         if ToolPreviewStorage[6] > 7 then
           ToolPreviewStorage[6] := 0;
@@ -572,10 +572,10 @@ begin
         PMapToolPreviewSlots(Slots)^[0].Kind := $10;
         PMapToolPreviewSlots(Slots)^[0].TileX := HoveredTileX;
         PMapToolPreviewSlots(Slots)^[0].TileY := HoveredTileY;
-        PMapToolPreviewSlots(Slots)^[0].W4 := $16;
-        PMapToolPreviewSlots(Slots)^[0].W6 := 0;
-        PMapToolPreviewSlots(Slots)^[0].B14 := 1;
-        PMapToolPreviewSlots(Slots)^[0].B15 := 1;
+        PMapToolPreviewSlots(Slots)^[0].PixelOffsetX := $16;
+        PMapToolPreviewSlots(Slots)^[0].PixelOffsetY := 0;
+        PMapToolPreviewSlots(Slots)^[0].UnknownFlag14 := 1;
+        PMapToolPreviewSlots(Slots)^[0].SkipOcclusionAndTileCleanup := 1;
         Inc(ToolPreviewStorage[6]);
         if ToolPreviewStorage[6] > 7 then
           ToolPreviewStorage[6] := 0;
@@ -1253,7 +1253,7 @@ type
   end;
   TActorEventSlot = packed record
     Pos: TPoint18; DX, DY, State: Integer; Sprite: Word;
-    Pad: array[0..7] of Byte; B14, B15, Visible, Kind: Byte;
+    Pad: array[0..7] of Byte; UnknownFlag14, SkipOcclusionAndTileCleanup, Visible, Kind: Byte;
     Motion: Word;
     { Used as an action frame index or an timing counter, depending on state. }
     KindSpecificValue: LongInt; Target: TPoint18;
@@ -1599,8 +1599,8 @@ WAVEFX.PlaySoundEffect
 SOUND.PlaySoundEffect
 {$ENDIF}
 ($12);
-                  PActorEventSlots(MAP.Slots)^[ActorIndex].B15 := 0;
-                  PActorEventSlots(MAP.Slots)^[ActorIndex + $64].B15 := 0;
+                  PActorEventSlots(MAP.Slots)^[ActorIndex].SkipOcclusionAndTileCleanup := 0;
+                  PActorEventSlots(MAP.Slots)^[ActorIndex + $64].SkipOcclusionAndTileCleanup := 0;
                   PActorEventSlots(MAP.Slots)^[ActorIndex].Counter :=
   (Integer(DUMMY.ReadBoundedMaxCellHeight(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X,
                     PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Y))
@@ -1633,8 +1633,8 @@ SOUND.PlaySoundEffect
                         PActorEventSlots(MAP.Slots)^[ActorIndex].GridY] := $FF;
                       PGrid18(MAP.PrimaryActorTileStateMap)^[PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X,
                         PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Y] := $FF;
-                      PActorEventSlots(MAP.Slots)^[ActorIndex].B15 := 1;
-                      PActorEventSlots(MAP.Slots)^[ActorIndex + $64].B15 := 1;
+                      PActorEventSlots(MAP.Slots)^[ActorIndex].SkipOcclusionAndTileCleanup := 1;
+                      PActorEventSlots(MAP.Slots)^[ActorIndex + $64].SkipOcclusionAndTileCleanup := 1;
                       PActorEventSlots(MAP.Slots)^[ActorIndex].Counter := PActorEventSlots(MAP.Slots)^[ActorIndex].Counter + 3;
                       if ANIM.IsPackedPositionVisible(MAP.PLong22(@PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X)^) <> 0 then
 
@@ -1699,8 +1699,8 @@ WAVEFX.PlaySoundEffect
 SOUND.PlaySoundEffect
 {$ENDIF}
 ($12);
-                    PActorEventSlots(MAP.Slots)^[ActorIndex].B15 := 0;
-                    PActorEventSlots(MAP.Slots)^[ActorIndex + $64].B15 := 0;
+                    PActorEventSlots(MAP.Slots)^[ActorIndex].SkipOcclusionAndTileCleanup := 0;
+                    PActorEventSlots(MAP.Slots)^[ActorIndex + $64].SkipOcclusionAndTileCleanup := 0;
                     PActorEventSlots(MAP.Slots)^[ActorIndex].Counter :=
   (Integer(DUMMY.ReadBoundedMaxCellHeight(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X,
                       PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Y)) - 1) * 9 +
@@ -1819,8 +1819,8 @@ SOUND.PlaySoundEffect
                       PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Y] := $FF;
                     PGrid18(MAP.PrimaryActorTileStateMap)^[PActorEventSlots(MAP.Slots)^[ActorIndex].GridX,
                       PActorEventSlots(MAP.Slots)^[ActorIndex].GridY] := $FF;
-                    PActorEventSlots(MAP.Slots)^[ActorIndex].B15 := 1;
-                    PActorEventSlots(MAP.Slots)^[ActorIndex + $64].B15 := 1;
+                    PActorEventSlots(MAP.Slots)^[ActorIndex].SkipOcclusionAndTileCleanup := 1;
+                    PActorEventSlots(MAP.Slots)^[ActorIndex + $64].SkipOcclusionAndTileCleanup := 1;
                     PActorEventSlots(MAP.Slots)^[ActorIndex].Counter := PActorEventSlots(MAP.Slots)^[ActorIndex].Counter + 3;
                     if ANIM.IsPackedPositionVisible(MAP.PLong22(@PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X)^) <> 0 then
 
@@ -1952,9 +1952,12 @@ procedure AdvanceEventActors;
 type
   TEventActorSlot = MAP.TSlotF17;
   TEventActorSlots = array[0..1600] of TEventActorSlot; PEventActorSlots = ^TEventActorSlots;
-  TPathTableEntry = packed record B0, B1, B2, B3: Byte; end;
-  TActorPaths = array[0..39, 0..46] of TPathTableEntry; PActorPaths = ^TActorPaths;
-  TTerrainTransitions = array[0..100] of TPathTableEntry; PTerrainTransitions = ^TTerrainTransitions;
+  TActorPathStep = packed record OffsetX, OffsetY, Direction, StepAction: Byte; end;
+  TTerrainTransition = packed record
+    NextPathPositiveX, NextPathNegativeX, NextPathNegativeY, NextPathPositiveY: Byte;
+  end;
+  TActorPaths = array[0..39, 0..46] of TActorPathStep; PActorPaths = ^TActorPaths;
+  TTerrainTransitions = array[0..100] of TTerrainTransition; PTerrainTransitions = ^TTerrainTransitions;
   TSoundReplayCountdownView = packed record TicksRemaining: array[1..42] of Integer; end;
 const
   FirstUpdatedActorSlot = 36;
@@ -1983,7 +1986,7 @@ begin
           Kind := DUMMY.ReadBoundedTerrainBaseKind(PEventActorSlots(MAP.Slots)^[Index].W0,
             PEventActorSlots(MAP.Slots)^[Index].W1) - 10;
           case PActorPaths(MAP.Table)^[PEventActorSlots(MAP.Slots)^[Index].W18,
-            Word(PEventActorSlots(MAP.Slots)^[Index].L1A)].B3 of
+            Word(PEventActorSlots(MAP.Slots)^[Index].L1A)].StepAction of
             0: ANIM.UpdateKind17To22SpriteOffsets(Index);
             1:
             begin
@@ -2211,14 +2214,15 @@ begin
             $FF:
             begin
               case PActorPaths(MAP.Table)^[PEventActorSlots(MAP.Slots)^[Index].W18,
-                Word(PEventActorSlots(MAP.Slots)^[Index].L1A)].B2 of
+                Word(PEventActorSlots(MAP.Slots)^[Index].L1A)].Direction of
                 0:
                 begin
                   if ANIM.MatchesActorStepTerrain(0, Index) = True then
                   begin
                     PEventActorSlots(MAP.Slots)^[Index].W18 :=
                       PTerrainTransitions(TransitionPtr)^[(DUMMY.ReadBoundedTerrainBaseKind(
-                        PEventActorSlots(MAP.Slots)^[Index].W0 + 1, PEventActorSlots(MAP.Slots)^[Index].W1) - 10)].B0;
+                        PEventActorSlots(MAP.Slots)^[Index].W0 + 1,
+                          PEventActorSlots(MAP.Slots)^[Index].W1) - 10)].NextPathPositiveX;
                     PEventActorSlots(MAP.Slots)^[Index].W0 := PEventActorSlots(MAP.Slots)^[Index].W0 + 1;
                   end
                   else
@@ -2234,7 +2238,8 @@ begin
                   begin
                     PEventActorSlots(MAP.Slots)^[Index].W18 :=
                       PTerrainTransitions(TransitionPtr)^[(DUMMY.ReadBoundedTerrainBaseKind(
-                        PEventActorSlots(MAP.Slots)^[Index].W0 - 1, PEventActorSlots(MAP.Slots)^[Index].W1) - 10)].B1;
+                        PEventActorSlots(MAP.Slots)^[Index].W0 - 1,
+                          PEventActorSlots(MAP.Slots)^[Index].W1) - 10)].NextPathNegativeX;
                     PEventActorSlots(MAP.Slots)^[Index].W0 := PEventActorSlots(MAP.Slots)^[Index].W0 - 1;
                   end
                   else
@@ -2250,7 +2255,8 @@ begin
                   begin
                     PEventActorSlots(MAP.Slots)^[Index].W18 :=
                       PTerrainTransitions(TransitionPtr)^[(DUMMY.ReadBoundedTerrainBaseKind(
-                        PEventActorSlots(MAP.Slots)^[Index].W0, PEventActorSlots(MAP.Slots)^[Index].W1 - 1) - 10)].B2;
+                        PEventActorSlots(MAP.Slots)^[Index].W0,
+                          PEventActorSlots(MAP.Slots)^[Index].W1 - 1) - 10)].NextPathNegativeY;
                     PEventActorSlots(MAP.Slots)^[Index].W1 := PEventActorSlots(MAP.Slots)^[Index].W1 - 1;
                   end
                   else
@@ -2266,7 +2272,8 @@ begin
                   begin
                     PEventActorSlots(MAP.Slots)^[Index].W18 :=
                       PTerrainTransitions(TransitionPtr)^[(DUMMY.ReadBoundedTerrainBaseKind(
-                        PEventActorSlots(MAP.Slots)^[Index].W0, PEventActorSlots(MAP.Slots)^[Index].W1 + 1) - 10)].B3;
+                        PEventActorSlots(MAP.Slots)^[Index].W0,
+                          PEventActorSlots(MAP.Slots)^[Index].W1 + 1) - 10)].NextPathPositiveY;
                     PEventActorSlots(MAP.Slots)^[Index].W1 := PEventActorSlots(MAP.Slots)^[Index].W1 + 1;
                   end
                   else

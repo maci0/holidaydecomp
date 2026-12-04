@@ -142,7 +142,7 @@ type
   PForm21 = ^TForm21;
 var
   Value: LongInt;
-  Form: PForm21 absolute MAP.Pad6536;
+  Form: PForm21 absolute MAP.TimedEventTableStorage;
 
 { ADDRESS: MAIN 0x00150167 }
 function ComputeRandomizedBidBudget: LongInt;
@@ -150,7 +150,7 @@ var
   Available: LongInt;
 begin
   Available := GetActorBalance(Player) - SEG15.GetActorLoanBalance(Player) +
-    PLong21(@MAP.Pad64C2[12])^;
+    MAP.FinanceTerms.LoanLimit;
   if Budget > Available then
     ComputeRandomizedBidBudget := 0
   else
@@ -245,22 +245,22 @@ end;
 { ADDRESS: MAIN 0x00150523 }
 procedure AddBuildingToMatchingChoices(Building: Byte);
 type
-  TBucket21 = packed record
+  TBuildingChoiceBucket = packed record
     Count: Byte;
     Items: array[1..40] of Byte;
   end;
-  TBuckets21 = array[0..10] of TBucket21;
-  PBuckets21 = ^TBuckets21;
-  PBucketPointer21 = ^PBuckets21;
+  TBuildingChoiceBuckets = array[0..10] of TBuildingChoiceBucket;
+  PBuildingChoiceBuckets = ^TBuildingChoiceBuckets;
+  PPBuildingChoiceBuckets = ^PBuildingChoiceBuckets;
 var
-  Kind: ShortInt;
+  RuleIndex: ShortInt;
 begin
-  for Kind := 0 to 10 do
-    if MatchesBuildingChoiceRule(Building, Kind) then
+  for RuleIndex := 0 to 10 do
+    if MatchesBuildingChoiceRule(Building, RuleIndex) then
     begin
-      Inc(PBucketPointer21(@MAP.AIQueues.BuildingChoiceBuckets)^^[Kind].Count);
-      PBucketPointer21(@MAP.AIQueues.BuildingChoiceBuckets)^^[Kind].Items[
-        PBucketPointer21(@MAP.AIQueues.BuildingChoiceBuckets)^^[Kind].Count] := Building;
+      Inc(PPBuildingChoiceBuckets(@MAP.AIQueues.BuildingChoiceBuckets)^^[RuleIndex].Count);
+      PPBuildingChoiceBuckets(@MAP.AIQueues.BuildingChoiceBuckets)^^[RuleIndex].Items[
+        PPBuildingChoiceBuckets(@MAP.AIQueues.BuildingChoiceBuckets)^^[RuleIndex].Count] := Building;
     end;
 end;
 
@@ -578,20 +578,23 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00151309 }
 function FindActorBuildSiteNearSeed(Actor: Byte; var Coord: TBuildCoordinate): Boolean;
+const
+  SearchSpan = 17;
+  SearchRadius = 8;
 type
-  TShape21 = packed record
+  TBuildFootprintView = packed record
     Pad0: array[0..5] of Byte;
     Width, Height: Integer;
     PadA: array[0..5] of Byte;
   end;
-  TShapes21 = array[0..255] of TShape21;
-  PShapes21 = ^TShapes21;
+  TBuildFootprintTable = array[0..255] of TBuildFootprintView;
+  PBuildFootprintTable = ^TBuildFootprintTable;
 var
-  TileId: Word;
+  SeedRegionId: Word;
   Kind: Byte;
   Attempts: Word;
   Found: Boolean;
-  X0, Y0, X, Y: Integer;
+  SeedX, SeedY, X, Y: Integer;
 
 { ADDRESS: MAIN 0x00151269 }
 function IsValidActorBuildSite(X, Y: Integer): Boolean;
@@ -602,8 +605,8 @@ var
   I, J: Integer;
 begin
   IsBuildFootprintTerrainClear := True;
-  for I := X to PShapes21(Sel10Board)^[Kind].Width + X - 1 do
-    for J := Y to PShapes21(Sel10Board)^[Kind].Height + Y - 1 do
+  for I := X to PBuildFootprintTable(Sel10Board)^[Kind].Width + X - 1 do
+    for J := Y to PBuildFootprintTable(Sel10Board)^[Kind].Height + Y - 1 do
       if not IsValidMapPoint(I, J) then
         IsBuildFootprintTerrainClear := False
       else if not (StructureTileKindMap^[I, J] in Set1358) then
@@ -639,10 +642,10 @@ begin
   HasNearbyActorTag01Tile := False;
   Found := False;
   I := X - 1 - 1;
-  while (PShapes21(Sel10Board)^[Kind].Width + X - 1 + 2 >= I) and not Found do
+  while (PBuildFootprintTable(Sel10Board)^[Kind].Width + X - 1 + 2 >= I) and not Found do
   begin
     J := Y - 1 - 1;
-    while (PShapes21(Sel10Board)^[Kind].Height + Y - 1 + 2 >= J) and not Found do
+    while (PBuildFootprintTable(Sel10Board)^[Kind].Height + Y - 1 + 2 >= J) and not Found do
     begin
       if IsValidMapPoint(I, J) and not (StructureTileKindMap^[I, J] in Set1358) and
         (TileOwnerIdMap^[I, J] = Actor) and
@@ -677,15 +680,15 @@ end;
 
 begin
   IsValidActorBuildSite := False;
-  if LongInt(SmallInt(GetRegionIdAtCell(X, Y))) = LongInt(TileId) then
+  if LongInt(SmallInt(GetRegionIdAtCell(X, Y))) = LongInt(SeedRegionId) then
   begin
     if IsBuildFootprintTerrainClear then
     begin
       if PByte21(AIBuildBeforeCoverageFlags)^[Actor] <> 0 then
         IsValidActorBuildSite := True
       else if HasActorRoadCoverage(Actor, X, Y,
-        Byte(PShapes21(Sel10Board)^[Kind].Width),
-        Byte(PShapes21(Sel10Board)^[Kind].Height)) then
+        Byte(PBuildFootprintTable(Sel10Board)^[Kind].Width),
+        Byte(PBuildFootprintTable(Sel10Board)^[Kind].Height)) then
       begin
         if MeetsActorBuildSiteRules then
           IsValidActorBuildSite := True;
@@ -698,14 +701,14 @@ begin
   Kind := PByte21(AIChosenBuildingTablePtr)^[Actor];
   Attempts := 0;
   Found := False;
-  X0 := Coord.X;
-  Y0 := Coord.Y;
-  TileId := GetRegionIdAtCell(X0, Y0);
-  if TileId <> 0 then
+  SeedX := Coord.X;
+  SeedY := Coord.Y;
+  SeedRegionId := GetRegionIdAtCell(SeedX, SeedY);
+  if SeedRegionId <> 0 then
     while not Found and (Attempts <= 50) do
     begin
-      X := Random(17) + (X0 - 8 - PShapes21(Sel10Board)^[Kind].Width + 1);
-      Y := Random(17) + (Y0 - 8 - PShapes21(Sel10Board)^[Kind].Height + 1);
+      X := Random(SearchSpan) + (SeedX - SearchRadius - PBuildFootprintTable(Sel10Board)^[Kind].Width + 1);
+      Y := Random(SearchSpan) + (SeedY - SearchRadius - PBuildFootprintTable(Sel10Board)^[Kind].Height + 1);
       if IsValidActorBuildSite(X, Y) then
       begin
         Found := True;
@@ -762,40 +765,44 @@ end;
 { ADDRESS: MAIN 0x001514b2 }
 procedure QueueBuildRouteStartsAroundFootprint(Kind: Byte; Coord: TBuildCoordinate; Actor: Byte);
 type
-  TShape21 = packed record
+  TBuildFootprintView = packed record
     Pad: array[0..5] of Byte;
     Width, Height: Integer;
     Tail: array[0..5] of Byte;
   end;
-  TShapes21 = array[0..255] of TShape21;
-  PShapes21 = ^TShapes21;
-  TQueues21 = array[2..2] of GFX.TCoordinateQueuePointers;
-  PQueues21 = ^TQueues21;
-  PPQueues21 = ^PQueues21;
+  TBuildFootprintTable = array[0..255] of TBuildFootprintView;
+  PBuildFootprintTable = ^TBuildFootprintTable;
+  TFootprintRouteQueueRows = array[2..2] of GFX.TCoordinateQueuePointers;
+  PFootprintRouteQueueRows = ^TFootprintRouteQueueRows;
+  PPFootprintRouteQueueRows = ^PFootprintRouteQueueRows;
   TTileSets21 = packed record
     Pad: array[0..$4D] of Byte;
     Occupied: SEG24.TByteSet;
   end;
 var
-  MaxY, MaxX, J, I: Integer;
+  MaxY, MaxX, TileY, TileX: Integer;
   TileSets: TTileSets21 absolute DATEN.PadData1200_018A;
 begin
-  GFX.ClearCoordinateQueue(@PPQueues21(@MAP.AIQueues.FootprintRouteQueues)^^[Actor]);
-  MaxX := PShapes21(Sel10Board)^[Kind].Width + Coord.X - 1;
-  MaxY := PShapes21(Sel10Board)^[Kind].Height + Coord.Y - 1;
-  for I := Coord.X - 2 to MaxX + 2 do
-    for J := Coord.Y - 2 to MaxY + 2 do
-      if (StructureTileKindMap^[I, J] in DATEN.Set1358) and
-        (TerrainSlopeKindMap^[I, J] in TileSets.Occupied) and (GFX.GetMinCellHeight(I, J) > 0) then
+  GFX.ClearCoordinateQueue(@PPFootprintRouteQueueRows(@MAP.AIQueues.FootprintRouteQueues)^^[Actor]);
+  MaxX := PBuildFootprintTable(Sel10Board)^[Kind].Width + Coord.X - 1;
+  MaxY := PBuildFootprintTable(Sel10Board)^[Kind].Height + Coord.Y - 1;
+  for TileX := Coord.X - 2 to MaxX + 2 do
+    for TileY := Coord.Y - 2 to MaxY + 2 do
+      if (StructureTileKindMap^[TileX, TileY] in DATEN.Set1358) and
+        (TerrainSlopeKindMap^[TileX, TileY] in TileSets.Occupied) and (GFX.GetMinCellHeight(TileX, TileY) > 0) then
       begin
-        GFX.AppendCoordinateQueueEntry(GFX.PCoordinateQueue(@PPQueues21(@MAP.AIQueues.FootprintRouteQueues)^^[Actor]),
-    J, I, 0);
-        GFX.AppendCoordinateQueueEntry(GFX.PCoordinateQueue(@PPQueues21(@MAP.AIQueues.FootprintRouteQueues)^^[Actor]),
-    J, I, 1);
-        GFX.AppendCoordinateQueueEntry(GFX.PCoordinateQueue(@PPQueues21(@MAP.AIQueues.FootprintRouteQueues)^^[Actor]),
-    J, I, 2);
-        GFX.AppendCoordinateQueueEntry(GFX.PCoordinateQueue(@PPQueues21(@MAP.AIQueues.FootprintRouteQueues)^^[Actor]),
-    J, I, 3);
+        GFX.AppendCoordinateQueueEntry(GFX.PCoordinateQueue(@PPFootprintRouteQueueRows(
+          @MAP.AIQueues.FootprintRouteQueues)^^[Actor]),
+    TileY, TileX, 0);
+        GFX.AppendCoordinateQueueEntry(GFX.PCoordinateQueue(@PPFootprintRouteQueueRows(
+          @MAP.AIQueues.FootprintRouteQueues)^^[Actor]),
+    TileY, TileX, 1);
+        GFX.AppendCoordinateQueueEntry(GFX.PCoordinateQueue(@PPFootprintRouteQueueRows(
+          @MAP.AIQueues.FootprintRouteQueues)^^[Actor]),
+    TileY, TileX, 2);
+        GFX.AppendCoordinateQueueEntry(GFX.PCoordinateQueue(@PPFootprintRouteQueueRows(
+          @MAP.AIQueues.FootprintRouteQueues)^^[Actor]),
+    TileY, TileX, 3);
       end;
 end;
 {$F+}
@@ -839,20 +846,20 @@ type
   TCoords21 = array[2..8] of TBuildCoordinate;
   PCoords21 = ^TCoords21;
   PPCoords21 = ^PCoords21;
-  TShape21 = packed record
+  TBuildFootprintView = packed record
     Pad0: array[0..5] of Byte;
     Width, Height: Integer;
     Tail: array[0..5] of Byte;
   end;
-  TShapes21 = array[0..255] of TShape21;
-  PShapes21 = ^TShapes21;
-  TRule21 = packed record
+  TBuildFootprintTable = array[0..255] of TBuildFootprintView;
+  PBuildFootprintTable = ^TBuildFootprintTable;
+  TBuildingLevelModeView = packed record
     Pad0: array[0..$D] of Byte;
     LevelMode: Word;
     Tail: array[0..3] of Byte;
   end;
-  TRules21 = array[0..255] of TRule21;
-  PRules21 = ^TRules21;
+  TBuildingLevelModes = array[0..255] of TBuildingLevelModeView;
+  PBuildingLevelModes = ^TBuildingLevelModes;
 const
   SelectLevelHeight = 0;
   LevelFootprint = 1;
@@ -860,7 +867,7 @@ var
   Cost: LongInt;
   FootprintOrigin: TBuildCoordinate;
   Kind, LowestHeight, HighestHeight, TargetHeight: Byte;
-  I, J: Integer;
+  TileX, TileY: Integer;
   Done: Boolean;
   Spare: Byte;
   Code: Word;
@@ -873,17 +880,17 @@ begin
     Kind := PByte21(AIChosenBuildingTablePtr)^[Actor];
     LowestHeight := DATEN.Pair00A2[0];
     HighestHeight := 0;
-    for I := FootprintOrigin.X - 1 to PShapes21(Sel10Board)^[Kind].Width + FootprintOrigin.X - 1 do
-      for J := FootprintOrigin.Y - 1 to PShapes21(Sel10Board)^[Kind].Height + FootprintOrigin.Y - 1 do
+    for TileX := FootprintOrigin.X - 1 to PBuildFootprintTable(Sel10Board)^[Kind].Width + FootprintOrigin.X - 1 do
+      for TileY := FootprintOrigin.Y - 1 to PBuildFootprintTable(Sel10Board)^[Kind].Height + FootprintOrigin.Y - 1 do
       begin
-        LowestHeight := GFX.MinInt32(LowestHeight, TerrainHeightMap^[I, J]);
-        HighestHeight := GFX.MaxInt32(HighestHeight, TerrainHeightMap^[I, J]);
+        LowestHeight := GFX.MinInt32(LowestHeight, TerrainHeightMap^[TileX, TileY]);
+        HighestHeight := GFX.MaxInt32(HighestHeight, TerrainHeightMap^[TileX, TileY]);
       end;
     TargetHeight := (HighestHeight + LowestHeight) div 2;
     if (TargetHeight > 0) and (TargetHeight < 10) and
-      (((PRules21(BuildingAttributesPtr)^[Kind].LevelMode = 0) and (TargetHeight <= 2)) or
-       ((PRules21(BuildingAttributesPtr)^[Kind].LevelMode = 1) and (TargetHeight >= 3)) or
-       (PRules21(BuildingAttributesPtr)^[Kind].LevelMode = 2)) then
+      (((PBuildingLevelModes(BuildingAttributesPtr)^[Kind].LevelMode = 0) and (TargetHeight <= 2)) or
+       ((PBuildingLevelModes(BuildingAttributesPtr)^[Kind].LevelMode = 1) and (TargetHeight >= 3)) or
+       (PBuildingLevelModes(BuildingAttributesPtr)^[Kind].LevelMode = 2)) then
     begin
       LevelingState.TargetHeights[Actor] := TargetHeight;
       LevelingState.LevelingPhases[Actor] := LevelFootprint;
@@ -903,34 +910,35 @@ begin
     Done := False;
     Code := 0;
     ColCount := 1;
-    Cols := PShapes21(Sel10Board)^[Kind].Width + 1;
-    I := Random(Cols);
+    Cols := PBuildFootprintTable(Sel10Board)^[Kind].Width + 1;
+    TileX := Random(Cols);
     while (ColCount <= Cols) and (not Done) do
     begin
       RowCount := 1;
-      Rows := PShapes21(Sel10Board)^[Kind].Height + 1;
-      J := Random(Rows);
+      Rows := PBuildFootprintTable(Sel10Board)^[Kind].Height + 1;
+      TileY := Random(Rows);
       while (RowCount <= Rows) and (not Done) do
       begin
-        if (TileOwnerIdMap^[I + FootprintOrigin.X - 1, J + FootprintOrigin.Y - 1] <> 0) and
-          (TileOwnerIdMap^[I + FootprintOrigin.X - 1, J + FootprintOrigin.Y - 1] <> Actor) then
+        if (TileOwnerIdMap^[TileX + FootprintOrigin.X - 1, TileY + FootprintOrigin.Y - 1] <> 0) and
+          (TileOwnerIdMap^[TileX + FootprintOrigin.X - 1, TileY + FootprintOrigin.Y - 1] <> Actor) then
         begin
-          LevelingState.SampledTileOwners[Actor] := TileOwnerIdMap^[I + FootprintOrigin.X - 1, J + FootprintOrigin.Y - 1];
+          LevelingState.SampledTileOwners[Actor] := TileOwnerIdMap^[TileX + FootprintOrigin.X - 1, TileY +
+            FootprintOrigin.Y - 1];
           Done := True;
           Code := 1;
         end
-        else if TerrainHeightMap^[I + FootprintOrigin.X - 1, J + FootprintOrigin.Y - 1] <>
+        else if TerrainHeightMap^[TileX + FootprintOrigin.X - 1, TileY + FootprintOrigin.Y - 1] <>
           GFX.MinInt32(10, LevelingState.TargetHeights[Actor]) then
         begin
-          Code := MAP.StepVertexTowardHeightWithCost(I + FootprintOrigin.X - 1, J + FootprintOrigin.Y - 1,
+          Code := MAP.StepVertexTowardHeightWithCost(TileX + FootprintOrigin.X - 1, TileY + FootprintOrigin.Y - 1,
             GFX.MinInt32(10, LevelingState.TargetHeights[Actor]), Actor, Cost);
           Done := True;
         end;
         Inc(RowCount);
-        J := (J + 17) mod Rows;
+        TileY := (TileY + 17) mod Rows;
       end;
       Inc(ColCount);
-      I := (I + 17) mod Cols;
+      TileX := (TileX + 17) mod Cols;
     end;
     if (not Done) or (Code <> 0) then
     begin
@@ -1120,30 +1128,33 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x0015207b }
 function FindActorStartingIsland(Actor: Byte): Boolean;
+const
+  MinimumIslandTiles = 200;
+  IslandSearchLimit = 100;
 type
   TCoords21 = array[2..2] of TBuildCoordinate;
   PCoords21 = ^TCoords21;
   PPCoords21 = ^PCoords21;
-  PLookup21 = ^TLookup21;
+  PIslandRegionView = ^TIslandRegionView;
   { Read-only minimum layout from the getter's key and next pointer. }
-  TLookup21 = packed record
-    Key: Integer;
+  TIslandRegionView = packed record
+    RegionKey: Integer;
     Pad2: array[0..$34F] of Byte;
-    W352: Word;
+    TileCount: Word;
     Pad354: array[0..11] of Byte;
     Next: Pointer;
   end;
 var
   Coord: TBuildCoordinate;
   Attempts: Word;
-  Info: PLookup21;
+  RegionInfo: PIslandRegionView;
   Region: Word;
 begin
   Coord := PPCoords21(@MAP.AIConstruction.CandidatePoints)^^[Actor];
   Attempts := 0;
   Region := GFX.GetRegionIdAtCell(Coord.X, Coord.Y);
-  Info := PLookup21(SCHLUSS.FindRegionById(Region));
-  while ((Region = 0) or (Info^.W352 < 200)) and (Attempts < 100) do
+  RegionInfo := PIslandRegionView(SCHLUSS.FindRegionById(Region));
+  while ((Region = 0) or (RegionInfo^.TileCount < MinimumIslandTiles)) and (Attempts < IslandSearchLimit) do
   begin
     Inc(Attempts);
     case Random(4) of
@@ -1153,9 +1164,9 @@ begin
       3: Coord.Y := GFX.MaxInt32(0, Coord.Y - Random(20));
     end;
     Region := GFX.GetRegionIdAtCell(Coord.X, Coord.Y);
-    Info := PLookup21(SCHLUSS.FindRegionById(Region));
+    RegionInfo := PIslandRegionView(SCHLUSS.FindRegionById(Region));
   end;
-  if Attempts >= 100 then
+  if Attempts >= IslandSearchLimit then
     FindActorStartingIsland := False
   else
   begin
@@ -1168,16 +1179,19 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x001521de }
 function FindDifferentIslandForActor(Actor: Byte): Boolean;
+const
+  MinimumIslandTiles = 200;
+  IslandSearchLimit = 50;
 type
   TCoords21 = array[2..2] of TBuildCoordinate;
   PCoords21 = ^TCoords21;
   PPCoords21 = ^PCoords21;
-  PLookup21 = ^TLookup21;
+  PIslandRegionView = ^TIslandRegionView;
   { Read-only minimum layout from the getter's key and next pointer. }
-  TLookup21 = packed record
-    Key: Integer;
+  TIslandRegionView = packed record
+    RegionKey: Integer;
     Pad2: array[0..$34F] of Byte;
-    W352: Word;
+    TileCount: Word;
     Pad354: array[0..11] of Byte;
     Next: Pointer;
   end;
@@ -1185,15 +1199,15 @@ var
   Coord: TBuildCoordinate;
   Region: Word;
   Attempts: Word;
-  Info: PLookup21;
+  RegionInfo: PIslandRegionView;
 begin
   Coord := PPCoords21(@MAP.AIConstruction.CandidatePoints)^^[Actor];
   Region := GFX.GetRegionIdAtCell(Coord.X, Coord.Y);
-  Info := PLookup21(SCHLUSS.FindRegionById(Region));
+  RegionInfo := PIslandRegionView(SCHLUSS.FindRegionById(Region));
   Attempts := 0;
   while ((GFX.GetRegionIdAtCell(Coord.X, Coord.Y) = 0) or
     (Region = SmallInt(GFX.GetRegionIdAtCell(Coord.X, Coord.Y))) or
-    (Info^.W352 < 200)) and (Attempts < 50) do
+    (RegionInfo^.TileCount < MinimumIslandTiles)) and (Attempts < IslandSearchLimit) do
   begin
     Inc(Attempts);
     case Random(4) of
@@ -1203,7 +1217,7 @@ begin
       3: Coord.Y := GFX.MaxInt32(0, Coord.Y - Random(15));
     end;
   end;
-  if Attempts >= 50 then
+  if Attempts >= IslandSearchLimit then
     FindDifferentIslandForActor := False
   else
   begin
@@ -1414,7 +1428,7 @@ type
       1: (Words: TBuildCoordinate);
   end;
 var
-  Charge: TCharge21 absolute MAP.Pad64C2;
+  Charge: TCharge21 absolute MAP.FinanceParametersStorage;
   LoanRequestFlags: TLoanRequestFlags absolute MAP.ActorLoanRequestFlags;
 begin
   while (GetActorBalance(ActorIndex) < 0) and (LoanRequestFlags[ActorIndex] = 0) do
