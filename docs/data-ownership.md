@@ -124,9 +124,9 @@ scenario 11 capacity check. The compiled fixture checks both extents, the
 
 ModeBarGeometry views the existing image-height word and the 23 following
 four-byte button bounds across their original backing fragments. The signed
-Left and Right fields preserve the native row stride. BuildMenuCycleKeys keeps
-its unresolved four-byte prefix and two twelve-byte arrow-key maps, indexed
-from 9 through 20. ConstructionPreviewSprites names the existing sprite-base
+Left and Right fields preserve the native row stride. BuildMenuCycleKeys starts
+with two signed visible-row limits for layouts 1 and 2, followed by two
+twelve-byte arrow-key maps indexed from 9 through 20. ConstructionPreviewSprites names the existing sprite-base
 byte after its nine-byte prefix. All three declarations are views; they allocate
 no storage.
 
@@ -302,6 +302,11 @@ Neither helper changes pointer ownership, storage extents or field widths.
 Build-menu mouse, keyboard and collapse handlers share TBuildMenuHit with the
 menu helpers. The class retains its 127-byte private backing, including the
 original unaligned pointer positions exposed by the packed view.
+
+Main-window input handlers use the shared state view for scrollbar flags,
+thumb positions and pointer modifiers. The panning anchor exposes signed X/Y
+screen coordinates and the same four-byte saved value through a packed union.
+The compiler probe checks that union's size and both coordinate offsets.
 
 ## Storage versus views
 

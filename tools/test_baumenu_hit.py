@@ -142,9 +142,18 @@ class BaumenuHitTest(unittest.TestCase):
         constants = [p for name in data_names for p in re.findall(r"^  " + name + r"(?:_L[0-9A-F]{4})?: [^=\n]*= \(.*?\);", data, re.M | re.S)]
         aliases = [a for name in data_names for a in re.findall(r"^  " + name + r": [^\n]* absolute " + name + "_L0000;", data, re.M)]
         # This isolated probe reads byte views only; it never uses the VMT slots.
-        constants.append(gen_data._decl("Data1400", decompile.Image(ORIGINAL).data_segment().at(0x1400, 512)))
-        (work / "DATAVAL.PAS").write_text("unit DataVal;interface\nconst\n" + "\n".join(constants)
-                                          + ("\nvar\n" + "\n".join(aliases) if aliases else "")
+        logical = decompile.Image(ORIGINAL).data_segment()
+        for name, start, size in (("Data1400Prefix", 0x1400, 202),
+                                  ("BuildMenuCycleStorage", 0x14CA, 28),
+                                  ("Data1400Tail", 0x14E6, 282)):
+            constants.append(gen_data._decl(name, logical.at(start, size)))
+        cycle_type = re.search(r"TBuildMenuCycleKeys = packed record.*?end;",
+                               (ROOT / "src/data/UIBASE.INC").read_text(), re.S).group(0)
+        aliases.extend(("  Data1400:array[0..511]of Byte absolute Data1400Prefix;",
+                        "  BuildMenuCycleKeys:TBuildMenuCycleKeys absolute BuildMenuCycleStorage;"))
+        (work / "DATAVAL.PAS").write_text("unit DataVal;interface\ntype\n" + cycle_type
+                                          + "\nconst\n" + "\n".join(constants)
+                                          + "\nvar\n" + "\n".join(aliases)
                                           + "\nimplementation\nend.\n")
         background = (ROOT / "src/main/BACKGROU.PAS").read_text()
         start = background.index("  THintergrund = class(TForm)")

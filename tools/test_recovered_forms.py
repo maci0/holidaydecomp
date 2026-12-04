@@ -257,8 +257,8 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
                     if decl == declaration)
         self.assertIn(declaration, gen_tree._NESTED_FREE_DECLARATIONS[("THauptschirm", "FormKeyDown")])
-        self.assertIn("Self.UnrecoveredState[$24F] = 0", body)
-        self.assertIn("ScrollMainMapViewport(DeltaX, DeltaY, PWindowState(Self)^);", body)
+        self.assertIn("PMainWindowStateView(Self)^.HasPointerShiftState = 0", body)
+        self.assertIn("ScrollMainMapViewport(DeltaX, DeltaY, PMainWindowStateView(Self)^);", body)
         self.assertNotIn("SSeg", body)
         self.assertNotIn("MAP.MainScreenFormPtr", body)
         source = gen_tree.unit_source('SCHIRM', 4, 16212, ("THauptschirm",), "static-link ownership",
@@ -294,8 +294,8 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         _, body = gen_tree.class_block(("THauptschirm",), {},
                                      {"THauptschirm": ("HauptbildMouseMove",)}, {})
         self.assertIn("if Byte(Shift) = 0 then", body)
-        self.assertIn("PWindowState(Self)^.HasPointerShiftState := 0", body)
-        self.assertIn("PWindowState(Self)^.HasPointerShiftState := 1", body)
+        self.assertIn("PMainWindowStateView(Self)^.HasPointerShiftState := 0", body)
+        self.assertIn("PMainWindowStateView(Self)^.HasPointerShiftState := 1", body)
         self.assertIn("MAP.PointerInput.ShiftBits := Byte(Shift);", body)
         self.assertIn("BAUMENU.ClearMouseHistoryHold;", body)
 
@@ -310,8 +310,10 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
     def test_corner_press_borrows_existing_inline_record(self) -> None:
         _, body = gen_tree.class_block(("THauptschirm",), {},
                                      {"THauptschirm": ("eckimageMouseDown",)}, {})
-        self.assertIn("ToggleSelectionAtPoint(X, Y, PWindowState(Self)^.CompassButtonImage, PWindowState(Self)^.CompassToggleStorage) <> 0", body)
-        self.assertIn("TControl(PWindowState(Self)^.CompassButtonImage).Refresh;", body)
+        expression = ("ToggleSelectionAtPoint(X, Y, PMainWindowStateView(Self)^.CompassButtonImage, "
+                      "PMainWindowStateView(Self)^.CompassToggleStorage) <> 0")
+        self.assertIn("".join(expression.split()), "".join(body.split()))
+        self.assertIn("TControl(PMainWindowStateView(Self)^.CompassButtonImage).Refresh;", body)
 
     def test_close_button_release_reuses_press_receiver(self) -> None:
         _, body = gen_tree.class_block(("THauptschirm",), {},
@@ -341,7 +343,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
     def test_heading_release_restores_client_height_from_existing_span(self) -> None:
         _, body = gen_tree.class_block(("THauptschirm",), {},
                                      {"THauptschirm": ("UeberschriftbildMouseUp",)}, {})
-        self.assertIn("if PWindowState(Self)^.TitleDoubleClick = 0 then", body)
+        self.assertIn("if PMainWindowStateView(Self)^.TitleDoubleClick = 0 then", body)
         self.assertIn("TForm(MAP.MainScreenFormPtr).ClientHeight := MainControlLayoutRows[0].Height;", body)
 
     def test_animation_sound_dispatch_keeps_removal_before_kind_read(self) -> None:

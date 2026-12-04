@@ -1698,7 +1698,6 @@ var
     procedure Activate;virtual;
   end;
 type
-  TUnusedByteBitSet = set of 0..7;
   TVerticalScrollbarImageView = packed record
     Pad: array[0..35] of Byte;      { 0x00 .. 0x23 }
     ImageHeight: Integer;                   { 0x24 .. 0x25 }
@@ -1751,6 +1750,11 @@ type
     SkippedBeforeButtonBitmaps: array[0..423] of Byte;    { 0x000 .. 0x1a7 }
     CompassBitmap, PressedCompassBitmap, MinimizeBitmap, PressedMinimizeBitmap: TObject;  { 0x1a8 .. 0x1b7 }
   end;
+  TMapPanAnchor = packed record
+    case Byte of
+      0: (Bits: LongInt);
+      1: (X, Y: Integer);
+  end;
   { The twenty-one BlockRead/BlockWrite field addresses of 4:0x2909 and 4:0x2b1d. }
   { Each pad lands on the offset the call site adds to the record base. }
   TMainWindowStateView = packed record
@@ -1772,7 +1776,7 @@ type
     PreviousThumbOffset: LongInt;                    { 0x1c8 .. 0x1cb }
     HorizontalThumbDragging, VerticalThumbDragging, LeftArrowPressed, RightArrowPressed: Byte;     { 0x1cc .. 0x1cf }
     UpArrowPressed, DownArrowPressed: Byte;                 { 0x1d0 .. 0x1d1 }
-    MapPanAnchorBits: LongInt;                    { 0x1d2 .. 0x1d5 }
+    MapPanAnchor: TMapPanAnchor;
     AccountingTicks, CalendarTicks: Word;                 { 0x1d6 .. 0x1d9 }
     TitleDoubleClick: Byte;                       { 0x1da }
     MinimizeButtonStorage: array[0..277] of Byte;    { 0x1db .. 0x2f0 }
@@ -1783,6 +1787,7 @@ type
     CompassToggleStorage: array[0..270] of Byte;    { 0x40c .. 0x51a }
     UnresolvedSavedTailByte: Byte;                       { 0x51b }
   end;
+  PMainWindowStateView = ^TMainWindowStateView;
   { Reconstruction-only opaque view for 4:0x32C0 KleinbildMouseDown,
     never allocated in our build: prefix 420B to the stored far
     pointer at +0x1A4, pointer 4B, gap 51B (0x1DB-0x1A8) to the
@@ -9578,10 +9583,6 @@ end;""",
             'procedure DrawBuildMenuChoiceList(var Obj: TBuildMenuHit);',
             r"""procedure DrawBuildMenuChoiceList;
 type
-  TVisibleRowCounts = packed record
-    Prefix: array[0..$C9] of Byte;
-    Rows: array[1..2] of Integer;
-  end;
   TChoiceVariants = array[0..3] of Integer;
   TBuildMenuChoices = array[9..20, 0..19] of TChoiceVariants;
   PBuildMenuChoices = ^TBuildMenuChoices;
@@ -9589,14 +9590,13 @@ type
   PBuildMenuNames = ^TBuildMenuNames;
 var
   Index, Row: Integer;
-  Limits: TVisibleRowCounts absolute DataVal.Data1400;
 begin
   case Obj.BuildMode of
     9, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20:
       begin
         Row := 0;
         Index := Obj.FirstVisibleChoice^[Obj.BuildMode];
-        while (Limits.Rows[Obj.LayoutIndex] > Row) and
+        while (DataVal.BuildMenuCycleKeys.VisibleRows[Obj.LayoutIndex] > Row) and
               (Integer(Obj.ChoiceCounts^[Obj.BuildMode]) > Index) do
         begin
           if Obj.SelectedChoice[Obj.BuildMode] = Index then
@@ -10633,14 +10633,12 @@ end;""",
         (
             'procedure RecenterMainMapViewport(MapX, MapY: Integer; Window: Pointer);',
             r"""procedure RecenterMainMapViewport(MapX, MapY: Integer; Window: Pointer);
-type
-  PWindowState = ^TMainWindowStateView;
 begin
   UEMAP2.EraseOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
   MAP.ViewportOriginXSigned := MapX - 10;
   MAP.ViewportOriginYSigned := MapY;
-  SetScrollCoordinatesFromViewportOrigin(PWindowState(Window)^);
-  RefreshMainMapScrollbars(PWindowState(Window)^);
+  SetScrollCoordinatesFromViewportOrigin(PMainWindowStateView(Window)^);
+  RefreshMainMapScrollbars(PMainWindowStateView(Window)^);
   DARSTELL.RenderFullMapView;
   UEMAP2.DrawOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
   TControl(POverviewRefreshTargetView(MAP.OverviewMapFormPtr)^.RefreshControl).Refresh;
@@ -10696,19 +10694,19 @@ begin
 end;""", 'hand-written: four signed orientation transforms and clamps, origin recalculation, actual map shift and reserved-animation reset/redraw; var state keeps eight physical argument bytes; isolated 633B, 234/234 shapes, 527/633 raw bytes, only mode DS and direct-call operands differ; no raw match claimed'),
         ('procedure InitializeVerticalMapScrollbar(Left, Top, Width, Height: Integer; Window: Pointer);', r"""procedure InitializeVerticalMapScrollbar(Left, Top, Width, Height: Integer; Window: Pointer);
 type
-  PWindowState = ^TMainWindowStateView;
+
   PBitmapSlot = ^Pointer;
 var
   Src, Dest: Word;
 begin
-  TImage(PWindowState(MAP.MainScreenFormPtr)^.VerticalScrollbarImage).Left := Left;
-  TImage(PWindowState(MAP.MainScreenFormPtr)^.VerticalScrollbarImage).Top := Top;
-  TImage(PWindowState(MAP.MainScreenFormPtr)^.VerticalScrollbarImage).Width := Width;
-  TImage(PWindowState(MAP.MainScreenFormPtr)^.VerticalScrollbarImage).Height := Height;
+  TImage(PMainWindowStateView(MAP.MainScreenFormPtr)^.VerticalScrollbarImage).Left := Left;
+  TImage(PMainWindowStateView(MAP.MainScreenFormPtr)^.VerticalScrollbarImage).Top := Top;
+  TImage(PMainWindowStateView(MAP.MainScreenFormPtr)^.VerticalScrollbarImage).Width := Width;
+  TImage(PMainWindowStateView(MAP.MainScreenFormPtr)^.VerticalScrollbarImage).Height := Height;
   Src := Graphics.TBitmap(MAP.SharedBitmapSlots.VerticalTrackBitmap).Canvas.Handle;
-  Dest := TImage(PWindowState(Window)^.VerticalScrollbarImage).Canvas.Handle;
-  WinProcs.BitBlt(Dest, 0, 0, TImage(PWindowState(Window)^.VerticalScrollbarImage).Width,
-    TImage(PWindowState(Window)^.VerticalScrollbarImage).Height, Src, 0, 0, $00CC0020);
+  Dest := TImage(PMainWindowStateView(Window)^.VerticalScrollbarImage).Canvas.Handle;
+  WinProcs.BitBlt(Dest, 0, 0, TImage(PMainWindowStateView(Window)^.VerticalScrollbarImage).Width,
+    TImage(PMainWindowStateView(Window)^.VerticalScrollbarImage).Height, Src, 0, 0, $00CC0020);
 end;""", 'hand-written: vertical scrollbar geometry and background capture; isolated 186B, 63/63 instruction shapes, DS/call-only differences; no raw match claimed'),
         (
             'procedure SetVerticalMapScrollbarRange(Minimum, Maximum, Position: Word; var Window: TMainWindowStateView);',
@@ -10755,15 +10753,15 @@ begin
 end;""", 'hand-written: vertical thumb AND/XOR passes and image Refresh; established bitmap 6016 and real VCL/GDI calls; isolated 151B, 59/59 shapes, 117/151 raw bytes, DS/call operands only; no raw match claimed'),
         ('procedure RestoreVerticalMapScrollbarBackground(Window: Pointer);', r"""procedure RestoreVerticalMapScrollbarBackground(Window: Pointer);
 type
-  PWindowState = ^TMainWindowStateView;
+
   PBitmapSlot = ^Pointer;
 var
   Src, Dest: Word;
 begin
   Src := Graphics.TBitmap(MAP.SharedBitmapSlots.VerticalTrackBitmap).Canvas.Handle;
-  Dest := TImage(PWindowState(Window)^.VerticalScrollbarImage).Canvas.Handle;
-  WinProcs.BitBlt(Dest, 0, Integer(VerticalMapScrollbarThumbY(PWindowState(Window)^)), 16, 20,
-    Src, 0, Integer(VerticalMapScrollbarThumbY(PWindowState(Window)^)), $00CC0020);
+  Dest := TImage(PMainWindowStateView(Window)^.VerticalScrollbarImage).Canvas.Handle;
+  WinProcs.BitBlt(Dest, 0, Integer(VerticalMapScrollbarThumbY(PMainWindowStateView(Window)^)), 16, 20,
+    Src, 0, Integer(VerticalMapScrollbarThumbY(PMainWindowStateView(Window)^)), $00CC0020);
 end;""", 'hand-written: existing bitmap/image canvases and GDI BitBlt; complete 0B38 and library callees reviewed; isolated 108B, 43/43 shapes, 80/108 raw bytes, only DS and direct calls differ; no raw match claimed'),
         (
             'procedure StepVerticalMapScrollbar(Delta: Integer; var Window: TMainWindowStateView);',
@@ -10791,20 +10789,17 @@ end;""",
 
 
         ('procedure InitializeHorizontalMapScrollbar(Left, Top, Width, Height: Integer; Window: Pointer);', r"""procedure InitializeHorizontalMapScrollbar(Left, Top, Width, Height: Integer; Window: Pointer);
-type
-  PWindowState = ^TMainWindowStateView;
-  PScrollBitmapSlot = ^Pointer;
 var
   Src, Dest: Word;
 begin
-  TImage(PWindowState(MAP.MainScreenFormPtr)^.HorizontalScrollbarImage).Left := Left;
-  TImage(PWindowState(MAP.MainScreenFormPtr)^.HorizontalScrollbarImage).Top := Top;
-  TImage(PWindowState(MAP.MainScreenFormPtr)^.HorizontalScrollbarImage).Width := Width;
-  TImage(PWindowState(MAP.MainScreenFormPtr)^.HorizontalScrollbarImage).Height := Height;
+  TImage(PMainWindowStateView(MAP.MainScreenFormPtr)^.HorizontalScrollbarImage).Left := Left;
+  TImage(PMainWindowStateView(MAP.MainScreenFormPtr)^.HorizontalScrollbarImage).Top := Top;
+  TImage(PMainWindowStateView(MAP.MainScreenFormPtr)^.HorizontalScrollbarImage).Width := Width;
+  TImage(PMainWindowStateView(MAP.MainScreenFormPtr)^.HorizontalScrollbarImage).Height := Height;
   Src := Graphics.TBitmap(MAP.SharedBitmapSlots.HorizontalTrackBitmap).Canvas.Handle;
-  Dest := TImage(PWindowState(Window)^.HorizontalScrollbarImage).Canvas.Handle;
-  WinProcs.BitBlt(Dest, 0, 0, TImage(PWindowState(Window)^.HorizontalScrollbarImage).Width,
-    TImage(PWindowState(Window)^.HorizontalScrollbarImage).Height, Src, 0, 0, $00CC0020);
+  Dest := TImage(PMainWindowStateView(Window)^.HorizontalScrollbarImage).Canvas.Handle;
+  WinProcs.BitBlt(Dest, 0, 0, TImage(PMainWindowStateView(Window)^.HorizontalScrollbarImage).Width,
+    TImage(PMainWindowStateView(Window)^.HorizontalScrollbarImage).Height, Src, 0, 0, $00CC0020);
 end;""", 'hand-written: horizontal scrollbar geometry and background capture; isolated 186B, 63/63 instruction shapes, DS/call-only differences; no raw match claimed'),
         (
             'procedure SetHorizontalMapScrollbarRange(Minimum, Maximum, Position: Word; var Window: TMainWindowStateView);',
@@ -10836,8 +10831,6 @@ end;""",
             'hand-written: the twin of 0b38 (66 instructions, FAR retf 4 = var TMainWindowStateView A0@bp+6, function result in DX:AX, round 45 decode): identical frame and formula, reading HorizontalMinimum/HorizontalMaximum/HorizontalPosition instead of VerticalMinimum/VerticalMaximum/VerticalPosition and HorizontalScrollbarImage^.W22 instead of VerticalScrollbarImage^.W24; V1/V2/V3 widen with cdq, T is W22 - $10 - $13 in 16 bits then widened, C16 := 16 is a real local, and the operand order comes from the byte_match probe on 0b38',
         ),
         ('procedure DrawHorizontalMapScrollbarThumb(var Window: TMainWindowStateView);', r"""procedure DrawHorizontalMapScrollbarThumb(var Window: TMainWindowStateView);
-type
-  PScrollBitmapSlot = ^Pointer;
 var
   Src, Dest: Word;
 begin
@@ -10850,16 +10843,13 @@ begin
   TImage(Window.HorizontalScrollbarImage).Refresh;
 end;""", 'hand-written: horizontal thumb AND/XOR passes and image Refresh; established bitmap 6016 and real VCL/GDI calls; isolated 151B, 59/59 shapes, 117/151 raw bytes, DS/call operands only; no raw match claimed'),
         ('procedure RestoreHorizontalMapScrollbarBackground(Window: Pointer);', r"""procedure RestoreHorizontalMapScrollbarBackground(Window: Pointer);
-type
-  PWindowState = ^TMainWindowStateView;
-  PScrollBitmapSlot = ^Pointer;
 var
   Src, Dest: Word;
 begin
   Src := Graphics.TBitmap(MAP.SharedBitmapSlots.HorizontalTrackBitmap).Canvas.Handle;
-  Dest := TImage(PWindowState(Window)^.HorizontalScrollbarImage).Canvas.Handle;
-  WinProcs.BitBlt(Dest, Integer(HorizontalMapScrollbarThumbX(PWindowState(Window)^)), 0, 20, 16,
-    Src, Integer(HorizontalMapScrollbarThumbX(PWindowState(Window)^)), 0, $00CC0020);
+  Dest := TImage(PMainWindowStateView(Window)^.HorizontalScrollbarImage).Canvas.Handle;
+  WinProcs.BitBlt(Dest, Integer(HorizontalMapScrollbarThumbX(PMainWindowStateView(Window)^)), 0, 20, 16,
+    Src, Integer(HorizontalMapScrollbarThumbX(PMainWindowStateView(Window)^)), 0, $00CC0020);
 end;""", 'hand-written: horizontal scrollbar background; complete 12C0 and library callees reviewed; isolated 108B, 43/43 shapes, 80/108 raw bytes, differences only DS/calls; no raw match claimed'),
         (
             'procedure StepHorizontalMapScrollbar(Delta: Integer; var Window: TMainWindowStateView);',
@@ -11132,7 +11122,7 @@ begin
   BlockWrite(Stream, Window.RightArrowPressed, 1);
   BlockWrite(Stream, Window.UpArrowPressed, 1);
   BlockWrite(Stream, Window.DownArrowPressed, 1);
-  BlockWrite(Stream, Window.MapPanAnchorBits, 4);
+  BlockWrite(Stream, Window.MapPanAnchor.Bits, 4);
   BlockWrite(Stream, Window.AccountingTicks, 2);
   BlockWrite(Stream, Window.CalendarTicks, 2);
   BlockWrite(Stream, Window.TitleDoubleClick, 1);
@@ -11162,7 +11152,7 @@ begin
   BlockRead(Stream, Window.RightArrowPressed, 1);
   BlockRead(Stream, Window.UpArrowPressed, 1);
   BlockRead(Stream, Window.DownArrowPressed, 1);
-  BlockRead(Stream, Window.MapPanAnchorBits, 4);
+  BlockRead(Stream, Window.MapPanAnchor.Bits, 4);
   BlockRead(Stream, Window.AccountingTicks, 2);
   BlockRead(Stream, Window.CalendarTicks, 2);
   BlockRead(Stream, Window.TitleDoubleClick, 1);
@@ -11177,16 +11167,14 @@ begin
   KOMPASS.RefreshCompassModeSelection(INFOBOXU.TCompassStateView(MAP.CompassFormPtr^));
 end;""", 'near; hand-written: compiler-nested direction helper with Byte argument and hidden BP Word; 33B vs native27, thirteen vs eleven instructions, F1 .9166667; only accounted Word-argument extension and repeated compass-pointer load remain; no raw match claimed'),
         ('procedure ScrollMapFromKeyboard(DeltaX, DeltaY: Integer);', r"""procedure ScrollMapFromKeyboard(DeltaX, DeltaY: Integer);
-type
-  PWindowState = ^TMainWindowStateView;
 begin
-  if Self.UnrecoveredState[$24F] = 0 then
+  if PMainWindowStateView(Self)^.HasPointerShiftState = 0 then
   begin
     UEMAP2.EraseOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
-    ScrollMainMapViewport(DeltaX, DeltaY, PWindowState(Self)^);
+    ScrollMainMapViewport(DeltaX, DeltaY, PMainWindowStateView(Self)^);
     UEMAP2.DrawOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
     TControl(POverviewRefreshTargetView(MAP.OverviewMapFormPtr)^.RefreshControl).Refresh;
-    RefreshMainMapScrollbars(PWindowState(Self)^);
+    RefreshMainMapScrollbars(PMainWindowStateView(Self)^);
   end;
 end;""", 'near; hand-written: nested keyboard movement helper uses compiler static BP link and captured actual Self; removes explicit SS-frame cache; isolated native94B, 33/33 shapes, 68/94 raw bytes, DS/call operands only; no raw match claimed'),
         ('procedure ToggleModeButtonFromKeyboard(ModeIndex: Byte);', r"""procedure ToggleModeButtonFromKeyboard(ModeIndex: Byte);
@@ -43792,47 +43780,21 @@ var
   PFacingRotationKeys = ^TFacingRotationKeys;
 var Reserved: Word;
 """,
-    ('THauptschirm', 'HauptbildMouseDown'): r"""type
-  PWindowState = ^TMainWindowStateView;
-  PMapPanAnchorCoordinate = ^Integer;
-var Cursor: TPoint;
+    ('THauptschirm', 'HauptbildMouseDown'): r"""var Cursor: TPoint;
 """,
-    ('THauptschirm', 'WOScrollBildMouseDown'): r"""type
-  PWindowState = ^TMainWindowStateView;
-  PThumbGrabOffset = ^Integer;
-  PPreviousThumbOffset = ^LongInt;
-var Src, Dest: Word;
+    ('THauptschirm', 'WOScrollBildMouseDown'): r"""var Src, Dest: Word;
 """,
-    ('THauptschirm', 'WOScrollbildMouseMove'): r"""type
-  PWindowState = ^TMainWindowStateView;
-  PScrollWord = ^Integer;
-  PScrollLong = ^LongInt;
-var ThumbOffset: Integer; Reserved: Word;
+    ('THauptschirm', 'WOScrollbildMouseMove'): r"""var ThumbOffset: Integer; Reserved: Word;
 """,
-    ('THauptschirm', 'NSScrollbildMouseMove'): r"""type
-  PWindowState = ^TMainWindowStateView;
-  PScrollWord = ^Integer;
-  PScrollLong = ^LongInt;
-var ThumbOffset: LongInt;
+    ('THauptschirm', 'NSScrollbildMouseMove'): r"""var ThumbOffset: LongInt;
 """,
-    ('THauptschirm', 'NSScrollBildMouseDown'): r"""type
-  PWindowState = ^TMainWindowStateView;
-  PThumbGrabOffset = ^Integer;
-  PPreviousThumbOffset = ^LongInt;
-  PScrollBitmapSlot = ^Pointer;
-var Src, Dest: Word;
+    ('THauptschirm', 'NSScrollBildMouseDown'): r"""var Src, Dest: Word;
 """,
-    ('THauptschirm', 'WOScrollBildMouseUp'): r"""type
-  PScrollBitmapSlot = ^Pointer;
-var Src, Dest: Word;
+    ('THauptschirm', 'WOScrollBildMouseUp'): r"""var Src, Dest: Word;
 """,
-    ('THauptschirm', 'NSScrollBildMouseUp'): r"""type
-  PScrollBitmapSlot = ^Pointer;
-var Src, Dest: Word;
+    ('THauptschirm', 'NSScrollBildMouseUp'): r"""var Src, Dest: Word;
 """,
-    ("THauptschirm", "HauptbildMouseUp"): r"""type
-  PWindowState = ^TMainWindowStateView;
-""",
+    ("THauptschirm", "HauptbildMouseUp"): r"""""",
     ("TEndeform", "FormShow"): r"""type
   TEndMenuBitmap = Graphics.TBitmap;
   PEndMenuBitmap = ^TEndMenuBitmap;
@@ -43864,7 +43826,7 @@ var Src, Dest: Word;
   PDragPoint = ^TPoint;
 """,
     ("THauptschirm", "UeberschriftbildMouseDown"): r"""type
-  PWindowState = ^TMainWindowStateView;
+
   PDragOffsetPoint = ^TPoint;
 """,
     ("THauptschirm", "FormShow"): r"""type
@@ -43880,16 +43842,10 @@ var Src, Dest: Word;
   PStartupTimerTagBitsView = ^TStartupTimerTagBitsView;
 var SavedTagBits: Pointer;
 """,
-    ("THauptschirm", "HauptbildMouseMove"): r"""type
-  PWindowState = ^TMainWindowStateView;
-""",
+    ("THauptschirm", "HauptbildMouseMove"): r"""""",
     ("THauptschirm", "ButtonImageMouseMove"): "var Reserved: Word; { Preserve the native two-byte frame. }\n",
-    ("THauptschirm", "eckimageMouseDown"): r"""type
-  PWindowState = ^TMainWindowStateView;
-""",
-    ("THauptschirm", "UeberschriftbildMouseUp"): r"""type
-  PWindowState = ^TMainWindowStateView;
-""",
+    ("THauptschirm", "eckimageMouseDown"): r"""""",
+    ("THauptschirm", "UeberschriftbildMouseUp"): r"""""",
     ("TEndeform", "FormHide"): r"""type
   PEndMenuBitmapObjectSlot = ^TObject;
 """,
@@ -43989,13 +43945,7 @@ end;
 """,
     ("Tumenuform", "BildMouseUp"): '',
     ("Tumenuform", "BildMouseMove"): '',
-    ('TBaumenue', 'BaumenuebildMouseUp'): r"""type
-  TBuildMenuRowLimits = packed record
-    Prefix: array[0..$C9] of Byte;
-    Rows: array[1..2] of Integer;
-  end;
-var Limits: TBuildMenuRowLimits absolute DataVal.Data1400;
-""",
+    ('TBaumenue', 'BaumenuebildMouseUp'): r"""""",
     ('TUebersichtsmap2', 'MapBildMouseDown'): r"""type
   TOverviewPanAnchorView = packed record
     Prefix: array[0..$1CB] of Byte;
@@ -45284,7 +45234,8 @@ end;""",
         end;
     end;
     end;
-    if (Focused or TWinControl(MAP.ContextHintFormSlot.FormPointer).Focused) and Enabled and (UnrecoveredState[$22] = 0) then
+    if (Focused or TWinControl(MAP.ContextHintFormSlot.FormPointer).Focused) and Enabled and (PMainWindowStateView(
+      Self)^.TitleDoubleClick = 0) then
     begin
       WinProcs.GetCursorPos(Cursor);
       if (Top + 34 <= Cursor.Y) and (Top + 59 >= Cursor.Y)
@@ -45440,8 +45391,8 @@ end;""",
       $4D: AnimationsTimer.Interval := Word(GFX.MinInt32(200, LongInt(Word(AnimationsTimer.Interval + 10))));
 {$ENDIF}
     end;""",
-    ('THauptschirm', 'HauptbildMouseDown'): r"""  if Shift = [] then UnrecoveredState[$24F] := 0
-  else UnrecoveredState[$24F] := 1;
+    ('THauptschirm', 'HauptbildMouseDown'): r"""  if Shift = [] then PMainWindowStateView(Self)^.HasPointerShiftState := 0
+  else PMainWindowStateView(Self)^.HasPointerShiftState := 1;
   MAP.PointerInput.MouseX := X;
   MAP.PointerInput.MouseY := Y;
   if Shift = [ssLeft] then
@@ -45451,7 +45402,7 @@ end;""",
       $10: BeginConstructionLineDrag;
       $16: begin
         MAP.WindowUiState.InfoBoxLatched := 0;
-        ShowInfoBoxAtCursor(@PWindowState(Self)^);
+        ShowInfoBoxAtCursor(@PMainWindowStateView(Self)^);
       end;
     end;
   end
@@ -45460,23 +45411,23 @@ end;""",
     case MAP.ActiveMapToolMode of
       $16: begin
         MAP.WindowUiState.InfoBoxLatched := 1;
-        ShowInfoBoxAtCursor(@PWindowState(Self)^);
+        ShowInfoBoxAtCursor(@PMainWindowStateView(Self)^);
       end;
     end;
   end
   else if Shift = [ssRight] then
   begin
-    PMapPanAnchorCoordinate(@UnrecoveredState[$1A])^ := TControl(MAP.MainScreenFormPtr).Left + Hauptbild.Left +
+    PMainWindowStateView(Self)^.MapPanAnchor.X := TControl(MAP.MainScreenFormPtr).Left + Hauptbild.Left +
       Hauptbild.Width div 2;
-    PMapPanAnchorCoordinate(@UnrecoveredState[$1C])^ := TControl(MAP.MainScreenFormPtr).Top + Hauptbild.Top +
+    PMainWindowStateView(Self)^.MapPanAnchor.Y := TControl(MAP.MainScreenFormPtr).Top + Hauptbild.Top +
       Hauptbild.Height div 2;
     WinProcs.GetCursorPos(Cursor);
     UEMAP2.EraseOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
-    ScrollMainMapViewport((-PMapPanAnchorCoordinate(@UnrecoveredState[$1A])^ + Cursor.X) div 32,
-      (-PMapPanAnchorCoordinate(@UnrecoveredState[$1C])^ + Cursor.Y) div 18, PWindowState(Self)^);
+    ScrollMainMapViewport((-PMainWindowStateView(Self)^.MapPanAnchor.X + Cursor.X) div 32,
+      (-PMainWindowStateView(Self)^.MapPanAnchor.Y + Cursor.Y) div 18, PMainWindowStateView(Self)^);
     UEMAP2.DrawOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
     TControl(POverviewRefreshTargetView(MAP.OverviewMapFormPtr)^.RefreshControl).Refresh;
-    RefreshMainMapScrollbars(PWindowState(Self)^);
+    RefreshMainMapScrollbars(PMainWindowStateView(Self)^);
   end
   else Hauptbild.Cursor := 0;""",
     ('THauptschirm', 'WOScrollBildMouseDown'): r"""  if Shift = [ssLeft] then
@@ -45486,9 +45437,9 @@ end;""",
       Src := Graphics.TBitmap(MAP.LeftScrollPressedBitmap).Canvas.Handle;
       Dest := WOScrollbild.Canvas.Handle;
       WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, $00CC0020);
-      UnrecoveredState[$16] := 1;
+      PMainWindowStateView(Self)^.LeftArrowPressed := 1;
       WOScrollbild.Refresh;
-      StepHorizontalMapScrollbar(-1, PWindowState(Self)^);
+      StepHorizontalMapScrollbar(-1, PMainWindowStateView(Self)^);
       THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Tag := 5;
     end
     else if WOScrollbild.Width - 16 <= X then
@@ -45496,53 +45447,54 @@ end;""",
       Src := Graphics.TBitmap(MAP.RightScrollPressedBitmap).Canvas.Handle;
       Dest := WOScrollbild.Canvas.Handle;
       WinProcs.BitBlt(Dest, WOScrollbild.Width - 16, 0, 16, 16, Src, 0, 0, $00CC0020);
-      UnrecoveredState[$17] := 1;
+      PMainWindowStateView(Self)^.RightArrowPressed := 1;
       WOScrollbild.Refresh;
-      StepHorizontalMapScrollbar(1, PWindowState(Self)^);
+      StepHorizontalMapScrollbar(1, PMainWindowStateView(Self)^);
       THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Tag := 8;
     end
-    else if LongInt(X) < HorizontalMapScrollbarThumbX(PWindowState(Self)^) then
+    else if LongInt(X) < HorizontalMapScrollbarThumbX(PMainWindowStateView(Self)^) then
     begin
-      StepHorizontalMapScrollbar(-18, PWindowState(Self)^);
+      StepHorizontalMapScrollbar(-18, PMainWindowStateView(Self)^);
       THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Tag := 6;
     end
-    else if LongInt(X) > HorizontalMapScrollbarThumbX(PWindowState(Self)^) + 15 then
+    else if LongInt(X) > HorizontalMapScrollbarThumbX(PMainWindowStateView(Self)^) + 15 then
     begin
-      StepHorizontalMapScrollbar(18, PWindowState(Self)^);
+      StepHorizontalMapScrollbar(18, PMainWindowStateView(Self)^);
       THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Tag := 7;
     end
     else
     begin
-      PThumbGrabOffset(@UnrecoveredState[0])^ := LongInt(X) - HorizontalMapScrollbarThumbX(PWindowState(Self)^);
-      UnrecoveredState[$14] := 1;
-      PPreviousThumbOffset(@UnrecoveredState[$10])^ := X - PThumbGrabOffset(@UnrecoveredState[0])^;
+      PMainWindowStateView(Self)^.HorizontalThumbGrabOffset := LongInt(X) - HorizontalMapScrollbarThumbX(
+        PMainWindowStateView(Self)^);
+      PMainWindowStateView(Self)^.HorizontalThumbDragging := 1;
+      PMainWindowStateView(Self)^.PreviousThumbOffset := X - PMainWindowStateView(Self)^.HorizontalThumbGrabOffset;
     end;
   end;""",
-    ('THauptschirm', 'WOScrollbildMouseMove'): r"""  if (ssLeft in Shift) and (UnrecoveredState[$14] <> 0) and
+    ('THauptschirm', 'WOScrollbildMouseMove'): r"""  if (ssLeft in Shift) and (PMainWindowStateView(Self)^.HorizontalThumbDragging <> 0) and
      (X > 16) and (WOScrollbild.Width - 16 > X) then
   begin
-    ThumbOffset := X - PScrollWord(@UnrecoveredState[0])^;
+    ThumbOffset := X - PMainWindowStateView(Self)^.HorizontalThumbGrabOffset;
     if ThumbOffset < 0 then
       ThumbOffset := 0
     else if ThumbOffset > WOScrollbild.Width - 14 then
       ThumbOffset := WOScrollbild.Width - 14;
-    StepHorizontalMapScrollbar(Integer(((LongInt(ThumbOffset) - PScrollLong(@UnrecoveredState[$10])^) *
-      LongInt(PScrollWord(@UnrecoveredState[$A])^ - PScrollWord(@UnrecoveredState[$C])^) +
-      LongInt((WOScrollbild.Width - 47) div 2)) div LongInt(WOScrollbild.Width - 48)), PWindowState(Self)^);
-    PScrollLong(@UnrecoveredState[$10])^ := ThumbOffset;
+    StepHorizontalMapScrollbar(Integer(((LongInt(ThumbOffset) - PMainWindowStateView(Self)^.PreviousThumbOffset) *
+      LongInt(PMainWindowStateView(Self)^.HorizontalMaximum - PMainWindowStateView(Self)^.HorizontalMinimum) +
+      LongInt((WOScrollbild.Width - 47) div 2)) div LongInt(WOScrollbild.Width - 48)), PMainWindowStateView(Self)^);
+    PMainWindowStateView(Self)^.PreviousThumbOffset := ThumbOffset;
   end;""",
-    ('THauptschirm', 'NSScrollbildMouseMove'): r"""  if (ssLeft in Shift) and (UnrecoveredState[$15] <> 0) and
+    ('THauptschirm', 'NSScrollbildMouseMove'): r"""  if (ssLeft in Shift) and (PMainWindowStateView(Self)^.VerticalThumbDragging <> 0) and
      (Y > 16) and (NSScrollbild.Height - 16 > Y) then
   begin
-    ThumbOffset := Y - PScrollWord(@UnrecoveredState[2])^;
+    ThumbOffset := Y - PMainWindowStateView(Self)^.VerticalThumbGrabOffset;
     if ThumbOffset < 0 then
       ThumbOffset := 0
     else if ThumbOffset > NSScrollbild.Height - 14 then
       ThumbOffset := NSScrollbild.Height - 14;
-    StepVerticalMapScrollbar(Integer(((ThumbOffset - PScrollLong(@UnrecoveredState[$10])^) *
-      LongInt(PScrollWord(@UnrecoveredState[4])^ - PScrollWord(@UnrecoveredState[6])^) +
-      LongInt((NSScrollbild.Height - 47) div 2)) div LongInt(NSScrollbild.Height - 48)), PWindowState(Self)^);
-    PScrollLong(@UnrecoveredState[$10])^ := ThumbOffset;
+    StepVerticalMapScrollbar(Integer(((ThumbOffset - PMainWindowStateView(Self)^.PreviousThumbOffset) *
+      LongInt(PMainWindowStateView(Self)^.VerticalMaximum - PMainWindowStateView(Self)^.VerticalMinimum) +
+      LongInt((NSScrollbild.Height - 47) div 2)) div LongInt(NSScrollbild.Height - 48)), PMainWindowStateView(Self)^);
+    PMainWindowStateView(Self)^.PreviousThumbOffset := ThumbOffset;
   end;""",
     ('THauptschirm', 'NSScrollBildMouseDown'): r"""  if Shift = [ssLeft] then
   begin
@@ -45551,9 +45503,9 @@ end;""",
       Src := Graphics.TBitmap(MAP.SharedBitmapSlots.UpPressedBitmap).Canvas.Handle;
       Dest := NSScrollbild.Canvas.Handle;
       WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, $00CC0020);
-      UnrecoveredState[$18] := 1;
+      PMainWindowStateView(Self)^.UpArrowPressed := 1;
       NSScrollbild.Refresh;
-      StepVerticalMapScrollbar(-1, PWindowState(Self)^);
+      StepVerticalMapScrollbar(-1, PMainWindowStateView(Self)^);
       THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Tag := 1;
     end
     else if NSScrollbild.Height - 16 <= Y then
@@ -45561,74 +45513,75 @@ end;""",
       Src := Graphics.TBitmap(MAP.SharedBitmapSlots.DownPressedBitmap).Canvas.Handle;
       Dest := NSScrollbild.Canvas.Handle;
       WinProcs.BitBlt(Dest, 0, NSScrollbild.Height - 16, 16, 16, Src, 0, 0, $00CC0020);
-      UnrecoveredState[$19] := 1;
+      PMainWindowStateView(Self)^.DownArrowPressed := 1;
       NSScrollbild.Refresh;
-      StepVerticalMapScrollbar(1, PWindowState(Self)^);
+      StepVerticalMapScrollbar(1, PMainWindowStateView(Self)^);
       THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Tag := 4;
     end
-    else if LongInt(Y) < VerticalMapScrollbarThumbY(PWindowState(Self)^) then
+    else if LongInt(Y) < VerticalMapScrollbarThumbY(PMainWindowStateView(Self)^) then
     begin
-      StepVerticalMapScrollbar(-16, PWindowState(Self)^);
+      StepVerticalMapScrollbar(-16, PMainWindowStateView(Self)^);
       THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Tag := 2;
     end
-    else if LongInt(Y) > VerticalMapScrollbarThumbY(PWindowState(Self)^) + 15 then
+    else if LongInt(Y) > VerticalMapScrollbarThumbY(PMainWindowStateView(Self)^) + 15 then
     begin
-      StepVerticalMapScrollbar(16, PWindowState(Self)^);
+      StepVerticalMapScrollbar(16, PMainWindowStateView(Self)^);
       THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Tag := 3;
     end
     else
     begin
-      PThumbGrabOffset(@UnrecoveredState[2])^ := LongInt(Y) - VerticalMapScrollbarThumbY(PWindowState(Self)^);
-      UnrecoveredState[$15] := 1;
-      PPreviousThumbOffset(@UnrecoveredState[$10])^ := Y - PThumbGrabOffset(@UnrecoveredState[2])^;
+      PMainWindowStateView(Self)^.VerticalThumbGrabOffset := LongInt(Y) - VerticalMapScrollbarThumbY(
+        PMainWindowStateView(Self)^);
+      PMainWindowStateView(Self)^.VerticalThumbDragging := 1;
+      PMainWindowStateView(Self)^.PreviousThumbOffset := Y - PMainWindowStateView(Self)^.VerticalThumbGrabOffset;
     end;
   end;""",
-    ('THauptschirm', 'WOScrollBildMouseUp'): r"""  if UnrecoveredState[$17] <> 0 then
+    ('THauptschirm', 'WOScrollBildMouseUp'): r"""  if PMainWindowStateView(Self)^.RightArrowPressed <> 0 then
   begin
     Src := Graphics.TBitmap(MAP.SharedBitmapSlots.HorizontalTrackBitmap).Canvas.Handle;
     Dest := WOScrollbild.Canvas.Handle;
     WinProcs.BitBlt(Dest, WOScrollbild.Width - 16, 0, 16, 16,
       Src, WOScrollbild.Width - 16, 0, $00CC0020);
-    UnrecoveredState[$17] := 0;
+    PMainWindowStateView(Self)^.RightArrowPressed := 0;
     WOScrollbild.Refresh;
   end;
-  if UnrecoveredState[$16] <> 0 then
+  if PMainWindowStateView(Self)^.LeftArrowPressed <> 0 then
   begin
     Src := Graphics.TBitmap(MAP.SharedBitmapSlots.HorizontalTrackBitmap).Canvas.Handle;
     Dest := WOScrollbild.Canvas.Handle;
     WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, $00CC0020);
-    UnrecoveredState[$16] := 0;
+    PMainWindowStateView(Self)^.LeftArrowPressed := 0;
     WOScrollbild.Refresh;
   end;
-  UnrecoveredState[$14] := 0;
+  PMainWindowStateView(Self)^.HorizontalThumbDragging := 0;
   THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Tag := 0;""",
-    ('THauptschirm', 'NSScrollBildMouseUp'): r"""  if UnrecoveredState[$19] <> 0 then
+    ('THauptschirm', 'NSScrollBildMouseUp'): r"""  if PMainWindowStateView(Self)^.DownArrowPressed <> 0 then
   begin
     Src := Graphics.TBitmap(MAP.SharedBitmapSlots.VerticalTrackBitmap).Canvas.Handle;
     Dest := NSScrollbild.Canvas.Handle;
     WinProcs.BitBlt(Dest, 0, NSScrollbild.Height - 16, 16, 16,
       Src, 0, NSScrollbild.Height - 16, $00CC0020);
-    UnrecoveredState[$19] := 0;
+    PMainWindowStateView(Self)^.DownArrowPressed := 0;
     NSScrollbild.Refresh;
   end;
-  if UnrecoveredState[$18] <> 0 then
+  if PMainWindowStateView(Self)^.UpArrowPressed <> 0 then
   begin
     Src := Graphics.TBitmap(MAP.SharedBitmapSlots.VerticalTrackBitmap).Canvas.Handle;
     Dest := NSScrollbild.Canvas.Handle;
     WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, $00CC0020);
-    UnrecoveredState[$18] := 0;
+    PMainWindowStateView(Self)^.UpArrowPressed := 0;
     NSScrollbild.Refresh;
   end;
-  UnrecoveredState[$15] := 0;
+  PMainWindowStateView(Self)^.VerticalThumbDragging := 0;
   THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Tag := 0;""",
     ("THauptschirm", "HauptbildMouseUp"): r"""  if Shift = [] then
-    PWindowState(Self)^.HasPointerShiftState := 0
+    PMainWindowStateView(Self)^.HasPointerShiftState := 0
   else
-    PWindowState(Self)^.HasPointerShiftState := 1;
+    PMainWindowStateView(Self)^.HasPointerShiftState := 1;
   Hauptbild.Cursor := 0;
   case MAP.ActiveMapToolMode of
     $10: if Button = mbLeft then PlaceSelectedConstructionLine;
-    $16: if MAP.WindowUiState.InfoBoxLatched = 0 then HideMainInfoBox(PWindowState(Self)^);
+    $16: if MAP.WindowUiState.InfoBoxLatched = 0 then HideMainInfoBox(PMainWindowStateView(Self)^);
   end;""",
     ("TEndeform", "FormShow"): r"""  PauseMainAnimationTimer;
   DATEN.SaveAndDisableOtherWindows(3);
@@ -45762,7 +45715,7 @@ end;""",
       LongInt(Integer(MAP.DisplayHeight) - TControl(MAP.MainScreenFormPtr).Height),
       GFX.MaxInt32(0, LongInt(PDragPoint(@MAP.WindowDragCursor)^.Y - PDragPoint(@MAP.WindowDragOffset)^.Y))));
   end;""",
-    ("THauptschirm", "UeberschriftbildMouseDown"): r"""  PWindowState(Self)^.TitleDoubleClick := Byte(ssDouble in Shift);
+    ("THauptschirm", "UeberschriftbildMouseDown"): r"""  PMainWindowStateView(Self)^.TitleDoubleClick := Byte(ssDouble in Shift);
   WinProcs.GetCursorPos(PDragOffsetPoint(@MAP.WindowDragOffset)^);
   PDragOffsetPoint(@MAP.WindowDragOffset)^.X := PDragOffsetPoint(@MAP.WindowDragOffset)^.X -
     TControl(MAP.MainScreenFormPtr).Left;
@@ -45775,9 +45728,9 @@ end;""",
   PStartupTimerTagBitsView(PBackgroundStartupTimerView(MAP.BackgroundFormPtr)^.StartupTimer)^.TagBits := SavedTagBits;
   DARSTELL.RenderFullMapView;""",
     ("THauptschirm", "HauptbildMouseMove"): r"""  if Byte(Shift) = 0 then
-    PWindowState(Self)^.HasPointerShiftState := 0
+    PMainWindowStateView(Self)^.HasPointerShiftState := 0
   else
-    PWindowState(Self)^.HasPointerShiftState := 1;
+    PMainWindowStateView(Self)^.HasPointerShiftState := 1;
   MAP.PointerInput.ShiftBits := Byte(Shift);
   if MAP.HoldMouseHistory = 0 then
   begin
@@ -45796,11 +45749,14 @@ end;""",
   MAP.PointerInput.MouseX := X;
   MAP.PointerInput.MouseY := Y;
   BAUMENU.ClearMouseHistoryHold;""",
-    ("THauptschirm", "eckimageMouseDown"): '  if ToggleSelectionAtPoint(X, Y, PWindowState(Self)^.CompassButtonImage, PWindowState(Self)^.CompassToggleStorage) <> 0 then\n    TControl(PWindowState(Self)^.CompassButtonImage).Refresh;',
+    ("THauptschirm", "eckimageMouseDown"): r"""  if ToggleSelectionAtPoint(X, Y, PMainWindowStateView(Self)^.CompassButtonImage, PMainWindowStateView(
+    Self)^.CompassToggleStorage) <> 0 then
+    TControl(PMainWindowStateView(Self)^.CompassButtonImage).Refresh;""",
     ("THauptschirm", "CloseBildMouseUp"): "  if PMainCloseControlView(Self)^.CloseButton.HandleMouseUp(X, Y, PMainCloseControlView(Self)^.CloseImage) then\n    TControl(PMainCloseControlView(Self)^.CloseImage).Refresh;",
     ("THauptschirm", "CloseBildMouseDown"): "  if PMainCloseControlView(Self)^.CloseButton.HandleMouseDown(X, Y, PMainCloseControlView(Self)^.CloseImage) then\n    TControl(PMainCloseControlView(Self)^.CloseImage).Refresh;",
     ("THauptschirm", "KleinbildMouseUp"): "  if PMainMinimizeControlView(Self)^.MinimizeButton.HandleMouseUp(X, Y, PMainMinimizeControlView(Self)^.MinimizeImage) then\n    TControl(PMainMinimizeControlView(Self)^.MinimizeImage).Refresh;",
-    ("THauptschirm", "UeberschriftbildMouseUp"): '  if PWindowState(Self)^.TitleDoubleClick = 0 then\n    TForm(MAP.MainScreenFormPtr).ClientHeight := MainControlLayoutRows[0].Height;',
+    ("THauptschirm", "UeberschriftbildMouseUp"): r"""  if PMainWindowStateView(Self)^.TitleDoubleClick = 0 then
+    TForm(MAP.MainScreenFormPtr).ClientHeight := MainControlLayoutRows[0].Height;""",
     ("TEndeform", "FormHide"): r"""  PEndMenuBitmapObjectSlot(@MAP.EndMenuResources.BackgroundBitmapPtr)^.Free;
   PEndMenuBitmapObjectSlot(@MAP.EndMenuResources.PressedButtonsBitmapPtr)^.Free;
   DATEN.RestoreWindowEnabledStates;""",
@@ -46312,7 +46268,8 @@ end;""",
       begin
         PBuildMenuHit(Self)^.FirstVisibleChoice^[PBuildMenuHit(Self)^.BuildMode] :=
           GFX.MinInt32(GFX.MaxInt32(0,
-            Integer(PBuildMenuHit(Self)^.ChoiceCounts^[PBuildMenuHit(Self)^.BuildMode]) - Limits.Rows[
+            Integer(PBuildMenuHit(Self)^.ChoiceCounts^[PBuildMenuHit(Self)^.BuildMode]) -
+              DataVal.BuildMenuCycleKeys.VisibleRows[
             PBuildMenuHit(Self)^.LayoutIndex]),
             PBuildMenuHit(Self)^.FirstVisibleChoice^[PBuildMenuHit(Self)^.BuildMode] + 1);
         DrawBuildMenuChoiceList(PBuildMenuHit(Self)^);

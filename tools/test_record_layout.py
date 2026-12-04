@@ -20,7 +20,7 @@ ORIGINAL = ROOT / "original" / "holiday.exe"
 # SizeOf values observed in the probe's main body.
 EXPECTED_SIZES = ("0x3e", "0x118", "0x51c")
 # Field base offsets observed as [di+disp] displacements in the probe.
-EXPECTED_OFFSETS = {0x2C, 0x2E, 0x10F, 0x17C, 0x1C8, 0x408, 0x40A, 0x51B}
+EXPECTED_OFFSETS = {0x2C, 0x2E, 0x10F, 0x17C, 0x1C8, 0x1D2, 0x1D4, 0x408, 0x40A, 0x51B}
 
 
 def _extract(text: str, start: str) -> str:
@@ -39,6 +39,7 @@ def probe_source(root: Path) -> str:
             "TVerticalScrollbarImageView = packed record",
             "THorizontalScrollbarImageView = packed record",
             "TAnimationTimerIntervalView = packed record",
+            "TMapPanAnchor = packed record",
         )
     )
     aliases = "  PVerticalScrollbarImageView = ^TVerticalScrollbarImageView;\n  PHorizontalScrollbarImageView = ^THorizontalScrollbarImageView;\n  PAnimationTimerIntervalView = ^TAnimationTimerIntervalView;\n"
@@ -46,6 +47,7 @@ def probe_source(root: Path) -> str:
     return (
         'program ProbeFull;\n{$F+}\nuses Graphics,UIBASE,OPTIONEN;\ntype\n'
         + inners + aliases + state + "\n"
+        "const PanAnchorSizeCheck=1 div Ord(SizeOf(TMapPanAnchor)=4);\n"
         "var Slider:TBitmapSlider;Toggle:TBitmapToggle;State:TMainWindowStateView;\n"
         "  SliderSize,ToggleSize,StateSize:Word;\n"
         "procedure CheckSlider(var Control:TBitmapSlider);\nbegin\n"
@@ -55,6 +57,7 @@ def probe_source(root: Path) -> str:
         "procedure CheckForm(Form:TOptionenform);\nbegin\n"
         "  if Form<>nil then Form.bild:=nil;\nend;\n"
         "procedure CheckState(var View:TMainWindowStateView);\nbegin\n"
+        "  View.MapPanAnchor.Bits:=$12345678;View.MapPanAnchor.X:=$1234;View.MapPanAnchor.Y:=$5678;\n"
         "  View.ScrollCoordinateX:=$1234;View.ScrollCoordinateY:=$5678;\n  View.PreviousThumbOffset:=9;View.UnresolvedSavedTailByte:=$DD;\nend;\n"
         "begin\n"
         "  SliderSize:=SizeOf(TBitmapSlider);ToggleSize:=SizeOf(TBitmapToggle);\n"

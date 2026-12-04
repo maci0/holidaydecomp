@@ -275,12 +275,6 @@ end;
 
 { ADDRESS: MAIN 0x000304e7 }
 procedure TBaumenue.BaumenuebildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-type
-  TBuildMenuRowLimits = packed record
-    Prefix: array[0..$C9] of Byte;
-    Rows: array[1..2] of Integer;
-  end;
-var Limits: TBuildMenuRowLimits absolute DATEN.Data1400;
 begin
   if Button = mbLeft then
   begin
@@ -396,7 +390,8 @@ SOUND.PlaySoundEffect
       begin
         PBuildMenuHit(Self)^.FirstVisibleChoice^[PBuildMenuHit(Self)^.BuildMode] :=
           GFX.MinInt32(GFX.MaxInt32(0,
-            Integer(PBuildMenuHit(Self)^.ChoiceCounts^[PBuildMenuHit(Self)^.BuildMode]) - Limits.Rows[
+            Integer(PBuildMenuHit(Self)^.ChoiceCounts^[PBuildMenuHit(Self)^.BuildMode]) -
+              DATEN.BuildMenuCycleKeys.VisibleRows[
             PBuildMenuHit(Self)^.LayoutIndex]),
             PBuildMenuHit(Self)^.FirstVisibleChoice^[PBuildMenuHit(Self)^.BuildMode] + 1);
         DrawBuildMenuChoiceList(PBuildMenuHit(Self)^);
@@ -751,10 +746,6 @@ end;
 { ADDRESS: MAIN 0x00031a43 }
 procedure DrawBuildMenuChoiceList;
 type
-  TVisibleRowCounts = packed record
-    Prefix: array[0..$C9] of Byte;
-    Rows: array[1..2] of Integer;
-  end;
   TChoiceVariants = array[0..3] of Integer;
   TBuildMenuChoices = array[9..20, 0..19] of TChoiceVariants;
   PBuildMenuChoices = ^TBuildMenuChoices;
@@ -762,14 +753,13 @@ type
   PBuildMenuNames = ^TBuildMenuNames;
 var
   Index, Row: Integer;
-  Limits: TVisibleRowCounts absolute DATEN.Data1400;
 begin
   case Obj.BuildMode of
     9, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20:
       begin
         Row := 0;
         Index := Obj.FirstVisibleChoice^[Obj.BuildMode];
-        while (Limits.Rows[Obj.LayoutIndex] > Row) and
+        while (DATEN.BuildMenuCycleKeys.VisibleRows[Obj.LayoutIndex] > Row) and
               (Integer(Obj.ChoiceCounts^[Obj.BuildMode]) > Index) do
         begin
           if Obj.SelectedChoice[Obj.BuildMode] = Index then
