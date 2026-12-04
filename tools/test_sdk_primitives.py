@@ -5,6 +5,7 @@ import re
 import shutil
 import tempfile
 import unittest
+from rebrew.compiler.toolchain import get_toolchain, image_present
 
 ROOT = Path(__file__).resolve().parent.parent
 # Complete unrelocated members 392/400 of GRAPHICS.DCU, SHA256
@@ -38,7 +39,7 @@ begin Font:=TFont.Create; Answer:=Exercise; end.
 """
 
 
-@unittest.skipUnless(shutil.which("docker"), "Docker required for the pinned compiler")
+@unittest.skipUnless(image_present(get_toolchain("delphi-1.0").image), "local pinned Delphi compiler image required")
 class SdkPrimitivesTest(unittest.TestCase):
     def test_full_members_near_calls_and_original_order(self):
         import decompile

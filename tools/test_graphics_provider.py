@@ -10,6 +10,7 @@ import tempfile
 import unittest
 
 from rebrew.compiler.delphi16 import compile_ne
+from rebrew.compiler.toolchain import get_toolchain, image_present
 from rebrew.formats.ne_analysis import NeImage
 
 from proj_lock import locked
@@ -86,7 +87,7 @@ def _retained_definitions(source, points):
             yield head[1], entries, bool(re.match(r"begin\s*end\s*;", clean[start:], re.I))
 
 
-@unittest.skipUnless(shutil.which("docker"), "Docker required for the pinned compiler")
+@unittest.skipUnless(image_present(get_toolchain("delphi-1.0").image), "local pinned Delphi compiler image required")
 class GraphicsProviderTest(unittest.TestCase):
     def check_provider(self, image, mapping, source):
         owner, start, size = _scope(mapping)
