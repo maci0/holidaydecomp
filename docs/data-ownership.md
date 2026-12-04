@@ -106,6 +106,15 @@ the frame period remain an explicit opaque span. Other consumers keep their
 separate signed or Word-width footprint views; these interpretations are not
 merged.
 
+## Canonical gameplay flags
+
+Difficulty initialization and the linked options toggle use the existing
+PlayerRatingPenaltyFlag declaration. Map scrolling and redraw decisions use
+MapOrientationSetFlag from the same canonical include. These replace interior
+byte indexing and a duplicate renderer view; storage and initializer bytes are
+unchanged. The overview state keeps its unexposed six-byte saved tail as an
+explicitly unresolved span, with the original four-byte and two-byte transfers.
+
 ## Isometric coordinate grid
 
 IsometricGrid is an eleven-column, sixty-one-row table of signed Integer X/Y

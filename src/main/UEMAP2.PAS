@@ -71,7 +71,7 @@ type
     HorizontalScrollMaximum: Integer;
     HorizontalScrollMinimum: Integer;
     HorizontalScrollValue: Integer;
-    Pad1CC: array[0..5] of Byte;
+    UnresolvedSavedTailBytes: array[0..5] of Byte;
     MapTileAtlas: TBitmap;
     ViewportOutlineBitmap: TBitmap;
     LargeHeadingBitmap: TBitmap;
@@ -125,7 +125,7 @@ type
     HorizontalScrollMaximum: Integer;
     HorizontalScrollMinimum: Integer;
     HorizontalScrollValue: Integer;
-    Pad1CC: array[0..5] of Byte;
+    UnresolvedSavedTailBytes: array[0..5] of Byte;
     MapTileAtlas: TBitmap;
     ViewportOutlineBitmap: TBitmap;
     LargeHeadingBitmap: TBitmap;
@@ -2079,8 +2079,8 @@ begin
   BlockWrite(Stream, Window.HorizontalScrollMaximum, 2);
   BlockWrite(Stream, Window.HorizontalScrollMinimum, 2);
   BlockWrite(Stream, Window.HorizontalScrollValue, 2);
-  BlockWrite(Stream, Window.Pad1CC[0], 4);
-  BlockWrite(Stream, Window.Pad1CC[4], 2);
+  BlockWrite(Stream, Window.UnresolvedSavedTailBytes[0], 4);
+  BlockWrite(Stream, Window.UnresolvedSavedTailBytes[4], 2);
   BlockWrite(Stream, Window.HeadingDoubleClick, 1);
   {$I+}
 end;
@@ -2113,8 +2113,8 @@ begin
   BlockRead(Stream, Window.HorizontalScrollMaximum, 2);
   BlockRead(Stream, Window.HorizontalScrollMinimum, 2);
   BlockRead(Stream, Window.HorizontalScrollValue, 2);
-  BlockRead(Stream, Window.Pad1CC[0], 4);
-  BlockRead(Stream, Window.Pad1CC[4], 2);
+  BlockRead(Stream, Window.UnresolvedSavedTailBytes[0], 4);
+  BlockRead(Stream, Window.UnresolvedSavedTailBytes[4], 2);
   BlockRead(Stream, Window.HeadingDoubleClick, 1);
   {$I+}
 end;

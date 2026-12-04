@@ -1490,19 +1490,19 @@ begin
    FinanceParameters.LoanLimit:=FinanceParameters.LoanLimit*2;
    FinanceParameters.InitialFunds:=FinanceParameters.LoanLimit div 2;
    DATEN.GameFeatureFlags[5]:=0;
-   DATEN.PadData1200_00CA[$72]:=1;
+   DATEN.PlayerRatingPenaltyFlag:=1;
   end;
   1:begin
    FinanceParameters.LoanLimit:=FinanceParameters.LoanLimit;
    FinanceParameters.InitialFunds:=FinanceParameters.LoanLimit div 2;
    DATEN.GameFeatureFlags[5]:=1;
-   DATEN.PadData1200_00CA[$72]:=0;
+   DATEN.PlayerRatingPenaltyFlag:=0;
   end;
   2:begin
    FinanceParameters.LoanLimit:=FinanceParameters.LoanLimit div 2;
    FinanceParameters.InitialFunds:=FinanceParameters.LoanLimit div 2;
    DATEN.GameFeatureFlags[5]:=1;
-   DATEN.PadData1200_00CA[$72]:=0;
+   DATEN.PlayerRatingPenaltyFlag:=0;
   end;
  end;
  Balances[1]:=FinanceParameters.InitialFunds;

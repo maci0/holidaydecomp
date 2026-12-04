@@ -383,7 +383,7 @@ end;
 { ADDRESS: MAIN 0x000405a7 }
 procedure RefreshMainMapScrollbars(var Window: TMainWindowStateView);
 begin
-  if DATEN.PadData1200_00CA[$74] <> 0 then
+  if DATEN.MapOrientationSetFlag <> 0 then
     SetRoundedViewportOriginFromScrollCoordinates(Window)
   else
     SetViewportOriginFromScrollCoordinates(Window);

@@ -7835,7 +7835,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     if decl.startswith('procedure TOptionsDifficultyLinkedToggle.Activate;'))
         self.assertIn('GameFeatureFlags[5] := Selected;', body)
         self.assertIn('if Selected = 0 then', body)
-        self.assertIn('PadData1200_00CA[$72] := 1;', body)
+        self.assertIn('PlayerRatingPenaltyFlag := 1;', body)
         self.assertEqual(0x12ca + 0x72, 0x133c)
 
 

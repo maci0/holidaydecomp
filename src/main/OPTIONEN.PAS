@@ -604,7 +604,7 @@ procedure TOptionsDifficultyLinkedToggle.Activate;
 begin
   GameFeatureFlags[5] := Selected;
   if Selected = 0 then
-    PadData1200_00CA[$72] := 1;
+    PlayerRatingPenaltyFlag := 1;
 end;
 
 { ADDRESS: MAIN 0x000c0656 }

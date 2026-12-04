@@ -108,17 +108,12 @@ type
     Pad0:array[0..$11]of Byte;
     Width,Height:Integer;
   end;
-  TRenderDirty=packed record
-    Pad0:array[0..$73]of Byte;
-    Value:Byte;
-  end;
 var
   Dimensions:TRenderDimensions absolute DATEN.SlopeAndDisplayStorage;
-  Dirty:TRenderDirty absolute DATEN.PadData1200_00CA;
 begin
-  if Dirty.Value<>0 then
+  if DATEN.MapOrientationSetFlag<>0 then
   begin
-    Dirty.Value:=0;
+    DATEN.MapOrientationSetFlag:=0;
     RenderFullMapView;
   end
   else

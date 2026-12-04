@@ -965,7 +965,6 @@ type
 const
   SpawnOffsetPairViewSize = 1 div Ord(SizeOf(TSpawnOffsetPairView) = 512);
   SpawnOffsetQuadViewSize = 1 div Ord(SizeOf(TSpawnOffsetQuadView) = 512);
-  ViewportOffsetGridSize = 1 div Ord(SizeOf(MAP.TIsometricCoordinateGrid) = 2684);
 var
   I, J, Y, X, Y2, X2, Reserved0, Reserved1, Reserved2: Integer;
   Pairs: TSpawnOffsetPairView absolute UBERMENU.Data3C00;

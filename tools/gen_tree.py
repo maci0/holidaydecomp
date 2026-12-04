@@ -3131,7 +3131,7 @@ type
     HorizontalScrollMaximum: Integer;
     HorizontalScrollMinimum: Integer;
     HorizontalScrollValue: Integer;
-    Pad1CC: array[0..5] of Byte;
+    UnresolvedSavedTailBytes: array[0..5] of Byte;
     MapTileAtlas: TBitmap;
     ViewportOutlineBitmap: TBitmap;
     LargeHeadingBitmap: TBitmap;
@@ -3185,7 +3185,7 @@ type
     HorizontalScrollMaximum: Integer;
     HorizontalScrollMinimum: Integer;
     HorizontalScrollValue: Integer;
-    Pad1CC: array[0..5] of Byte;
+    UnresolvedSavedTailBytes: array[0..5] of Byte;
     MapTileAtlas: TBitmap;
     ViewportOutlineBitmap: TBitmap;
     LargeHeadingBitmap: TBitmap;
@@ -10564,7 +10564,7 @@ end;""",
 
         ('procedure RefreshMainMapScrollbars(var Window: TMainWindowStateView);', r"""procedure RefreshMainMapScrollbars(var Window: TMainWindowStateView);
 begin
-  if DataVal.PadData1200_00CA[$74] <> 0 then
+  if DataVal.MapOrientationSetFlag <> 0 then
     SetRoundedViewportOriginFromScrollCoordinates(Window)
   else
     SetViewportOriginFromScrollCoordinates(Window);
@@ -18989,17 +18989,12 @@ type
     Pad0:array[0..$11]of Byte;
     Width,Height:Integer;
   end;
-  TRenderDirty=packed record
-    Pad0:array[0..$73]of Byte;
-    Value:Byte;
-  end;
 var
   Dimensions:TRenderDimensions absolute DataVal.SlopeAndDisplayStorage;
-  Dirty:TRenderDirty absolute DataVal.PadData1200_00CA;
 begin
-  if Dirty.Value<>0 then
+  if DataVal.MapOrientationSetFlag<>0 then
   begin
-    Dirty.Value:=0;
+    DataVal.MapOrientationSetFlag:=0;
     RenderFullMapView;
   end
   else
@@ -21990,7 +21985,7 @@ end;""",
 begin
   GameFeatureFlags[5] := Selected;
   if Selected = 0 then
-    PadData1200_00CA[$72] := 1;
+    PlayerRatingPenaltyFlag := 1;
 end;""",
             'shape only: 10 instructions, 0 call(s), indexed absolute means it is not expressible, pops 2 word(s)',
         ),
@@ -26633,19 +26628,19 @@ begin
    FinanceParameters.LoanLimit:=FinanceParameters.LoanLimit*2;
    FinanceParameters.InitialFunds:=FinanceParameters.LoanLimit div 2;
    DataVal.GameFeatureFlags[5]:=0;
-   DataVal.PadData1200_00CA[$72]:=1;
+   DataVal.PlayerRatingPenaltyFlag:=1;
   end;
   1:begin
    FinanceParameters.LoanLimit:=FinanceParameters.LoanLimit;
    FinanceParameters.InitialFunds:=FinanceParameters.LoanLimit div 2;
    DataVal.GameFeatureFlags[5]:=1;
-   DataVal.PadData1200_00CA[$72]:=0;
+   DataVal.PlayerRatingPenaltyFlag:=0;
   end;
   2:begin
    FinanceParameters.LoanLimit:=FinanceParameters.LoanLimit div 2;
    FinanceParameters.InitialFunds:=FinanceParameters.LoanLimit div 2;
    DataVal.GameFeatureFlags[5]:=1;
-   DataVal.PadData1200_00CA[$72]:=0;
+   DataVal.PlayerRatingPenaltyFlag:=0;
   end;
  end;
  Balances[1]:=FinanceParameters.InitialFunds;
@@ -32242,7 +32237,6 @@ type
 const
   SpawnOffsetPairViewSize = 1 div Ord(SizeOf(TSpawnOffsetPairView) = 512);
   SpawnOffsetQuadViewSize = 1 div Ord(SizeOf(TSpawnOffsetQuadView) = 512);
-  ViewportOffsetGridSize = 1 div Ord(SizeOf(MAP.TIsometricCoordinateGrid) = 2684);
 var
   I, J, Y, X, Y2, X2, Reserved0, Reserved1, Reserved2: Integer;
   Pairs: TSpawnOffsetPairView absolute DataVal.Data3C00;
@@ -42377,8 +42371,8 @@ begin
   BlockWrite(Stream, Window.HorizontalScrollMaximum, 2);
   BlockWrite(Stream, Window.HorizontalScrollMinimum, 2);
   BlockWrite(Stream, Window.HorizontalScrollValue, 2);
-  BlockWrite(Stream, Window.Pad1CC[0], 4);
-  BlockWrite(Stream, Window.Pad1CC[4], 2);
+  BlockWrite(Stream, Window.UnresolvedSavedTailBytes[0], 4);
+  BlockWrite(Stream, Window.UnresolvedSavedTailBytes[4], 2);
   BlockWrite(Stream, Window.HeadingDoubleClick, 1);
   {$I+}
 end;""",
@@ -42413,8 +42407,8 @@ begin
   BlockRead(Stream, Window.HorizontalScrollMaximum, 2);
   BlockRead(Stream, Window.HorizontalScrollMinimum, 2);
   BlockRead(Stream, Window.HorizontalScrollValue, 2);
-  BlockRead(Stream, Window.Pad1CC[0], 4);
-  BlockRead(Stream, Window.Pad1CC[4], 2);
+  BlockRead(Stream, Window.UnresolvedSavedTailBytes[0], 4);
+  BlockRead(Stream, Window.UnresolvedSavedTailBytes[4], 2);
   BlockRead(Stream, Window.HeadingDoubleClick, 1);
   {$I+}
 end;""",
