@@ -13,7 +13,7 @@ Readable names and source annotations are still being improved.
 
 ## Reconstruction status
 
-![Reconstruction metrics from canonical Rebrew status](assets/status.svg)
+![German executable equality and English reconstruction status](assets/status.svg)
 
 The German packaged executable matches its reference byte for byte. English
 whole-file equality remains unfinished. Stored function verdicts and file equality
