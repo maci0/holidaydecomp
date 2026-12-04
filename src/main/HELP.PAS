@@ -14,9 +14,9 @@ uses DATMENU, WinTypes, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, S
 {$ENDIF}
 
 
-procedure InitializeContextHintWindow(P: PBitmapForm8);
+procedure InitializeContextHintWindow(P: PImageBitmapFormView);
 procedure ReleaseContextHintBitmap(P: PScoreBitmapView);
-procedure ShowContextHint(X, Y: Integer; Kind: ShortInt; var P: TBitmapForm8);
+procedure ShowContextHint(X, Y: Integer; Kind: ShortInt; var P: TImageBitmapFormView);
 procedure CollapseControlHeight(const Control:TControl);
 
 
@@ -39,7 +39,7 @@ uses WinProcs, Dialogs, BACKGROU, SCHIRM, ENDE, GFX, MONITOR, ANIM, SOUND, MAP;
 
 
 { ADDRESS: MAIN 0x00083d02 }
-procedure InitializeContextHintWindow(P: PBitmapForm8);
+procedure InitializeContextHintWindow(P: PImageBitmapFormView);
 begin
  P^.Bitmap:=TBitmap.Create;
  P^.Bitmap.LoadFromFile(MAP.BitmapDirectory + 'Help.bmp');
@@ -61,7 +61,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00083dc7 }
-procedure ShowContextHint(X,Y:Integer;Kind:ShortInt;var P:TBitmapForm8);
+procedure ShowContextHint(X,Y:Integer;Kind:ShortInt;var P:TImageBitmapFormView);
 begin
  if (TForm(@P).Height=0) or (P.Flag<>Kind) then begin
  P.Flag:=Kind;

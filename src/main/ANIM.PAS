@@ -224,7 +224,7 @@ type
   TSpawnTrack = packed record Prefix: array[0..$21] of Byte; Position: LongInt; Tail: Word; end;
   TSpawnTracks = array[0..1600] of TSpawnTrack;
   PSpawnTracks = ^TSpawnTracks;
-  TSpawnData3A = packed record
+  TSpawnLookupView = packed record
     Prefix: array[0..1] of Byte;
     case Byte of
       0: (TerrainDelta: array[0..255] of TAnimationDirectionDelta);
@@ -245,7 +245,7 @@ var
   Terrain: Word;
   Point: GFX.TMapPoint absolute Position;
   Maps: TAnimationLookupSpan absolute SCHLUSS.Data3200;
-  Data3A: TSpawnData3A absolute UBERMENU.Data3A00;
+  SpawnLookup: TSpawnLookupView absolute UBERMENU.Data3A00;
   Vehicles: TSpawnVehicles absolute SCHLUSS.Data3200;
   Counts: TAnimationFrameRangeSpan absolute UBERMENU.Data3600;
   Coordinates65: TAnimationCoordinateSpan absolute UBERMENU.Data3600;
@@ -313,7 +313,7 @@ begin
               PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue :=
                 Integer(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificState) + 700;
               PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex :=
-                Data3A.Lookup[(Integer(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificState) +
+                SpawnLookup.Lookup[(Integer(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificState) +
                   PSignedActorSlots(Slots)^[ActorIndex].TileX +
                   PSignedActorSlots(Slots)^[ActorIndex].TileY) mod 28 + 22] + 24;
               if IsPackedPositionVisible(PActorPositionSlots(Slots)^[ActorIndex].Position) <> 0 then
@@ -340,7 +340,7 @@ SOUND.PlaySoundEffect
               PSignedActorSlots(Slots)^[ActorIndex].KindSpecificState := 0;
               PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue := 255;
               PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex :=
-                Data3A.Lookup[(Integer(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificState) +
+                SpawnLookup.Lookup[(Integer(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificState) +
                   PSignedActorSlots(Slots)^[ActorIndex].TileX +
                   PSignedActorSlots(Slots)^[ActorIndex].TileY) mod 12 + 10] + 24;
               PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX,
@@ -359,7 +359,7 @@ SOUND.PlaySoundEffect
               PSignedActorSlots(Slots)^[ActorIndex].KindSpecificState := 0;
               PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue := 255;
               PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex :=
-                Data3A.Lookup[(Integer(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificState) +
+                SpawnLookup.Lookup[(Integer(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificState) +
                   PSignedActorSlots(Slots)^[ActorIndex].TileX +
                   PSignedActorSlots(Slots)^[ActorIndex].TileY) mod 10] + 24;
             end;
@@ -541,9 +541,9 @@ SOUND.PlaySoundEffect
               PActorPositionSlots(Slots)^[ActorIndex].Position := OBJEKT.GetNearestMapCorner(Position);
               Terrain := DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y);
               PSignedActorSlots(Slots)^[ActorIndex].KindSpecificWord1E := Integer(Point.X) +
-                Data3A.TerrainDelta[Terrain].X;
+                SpawnLookup.TerrainDelta[Terrain].X;
               PSignedActorSlots(Slots)^[ActorIndex].KindSpecificWord20 := Integer(Point.Y) +
-                Data3A.TerrainDelta[Terrain].Y;
+                SpawnLookup.TerrainDelta[Terrain].Y;
               PSpawnTracks(Slots)^[ActorIndex].Position := PActorPositionSlots(Slots)^[ActorIndex].Position;
               PSignedActorSlots(Slots)^[ActorIndex].Kind := Byte(Kind);
               PSignedActorSlots(Slots)^[ActorIndex].UnknownFlag14 := 1;
@@ -2103,7 +2103,7 @@ type
   end;
   TRenderPatterns = array[0..0] of TRenderPattern;
   PRenderPatterns = ^TRenderPatterns;
-  TRender1200 = packed record
+  TTileDrawParametersView = packed record
     Prefix: array[0..1] of Byte;
     SpriteBase: array[0..9] of Byte;
     Height, OffsetX, MaskX, MaskY, SourceX, SourceY, HeightBias, Left: Integer;
@@ -2123,7 +2123,7 @@ var
   Root0: TRenderRoot absolute MAP.Pad54DC;
   Roots: TRenderRoots absolute MAP.Pad54EA;
   Patterns: PRenderPatterns absolute MAP.Pad54F6;
-  TileData: TRender1200 absolute DATEN.PadData1200_0000;
+  TileData: TTileDrawParametersView absolute DATEN.PadData1200_0000;
   Handles: TRenderHandles absolute MAP.PalmAtlasDC;
   Suffix: TRenderSuffix absolute MAP.Pad734E;
 begin
@@ -2956,22 +2956,22 @@ type
   end;
   PVisibleActorSlots = ^TVisibleActorSlots;
   TVisibleActorSlots = array[0..0] of TVisibleActorSlotView;
-  TCell16 = packed record
+  TSignedFootprintView = packed record
     Pad: array[0..5] of Byte;
     Width: Integer;
     Height: Integer;
     Rest: array[0..5] of Byte;
   end;
-  TCell16Arr = array[0..0] of TCell16;
-  PCell16Arr = ^TCell16Arr;
+  TSignedFootprintViews = array[0..0] of TSignedFootprintView;
+  PSignedFootprintViews = ^TSignedFootprintViews;
 var
   I: Word;
 begin
   for I := $2F to $578 do
     if (PVisibleActorSlots(Slots)^[I].TileX >= TileX) and
-       (PVisibleActorSlots(Slots)^[I].TileX < PCell16Arr(Sel10Board)^[Byte(TileKind)].Width + TileX) and
+       (PVisibleActorSlots(Slots)^[I].TileX < PSignedFootprintViews(Sel10Board)^[Byte(TileKind)].Width + TileX) and
        (PVisibleActorSlots(Slots)^[I].TileY >= TileY) and
-       (PVisibleActorSlots(Slots)^[I].TileY < PCell16Arr(Sel10Board)^[Byte(TileKind)].Height + TileY) and
+       (PVisibleActorSlots(Slots)^[I].TileY < PSignedFootprintViews(Sel10Board)^[Byte(TileKind)].Height + TileY) and
        (PVisibleActorSlots(Slots)^[I].Kind = $26) then
       RemoveActorSlot(I);
 end;

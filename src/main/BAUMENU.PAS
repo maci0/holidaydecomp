@@ -10,81 +10,81 @@ uses MPlayer, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils;
 
 type
   { Native building modes use indices 9 through 20. }
-  TKeyTable3 = array[9..20] of Byte;
-  PKeyTable3 = ^TKeyTable3;
-  THitCell3 = packed record
+  TBuildMenuKeyTable = array[9..20] of Byte;
+  PBuildMenuKeyTable = ^TBuildMenuKeyTable;
+  TBuildMenuHitCell = packed record
     Left, Top, Right, Bottom: Integer;
   end;
-  THitTable3 = array[1..2, 0..31] of THitCell3;
-  PHitTable3 = ^THitTable3;
-  TBuildStrings3 = array[0..9] of string[255];
-  PBuildStrings3 = ^TBuildStrings3;
-  TModeBytes3 = array[9..20] of Byte;
-  PModeBytes3 = ^TModeBytes3;
-  TModeWords3 = array[9..20] of Integer;
-  PModeWords3 = ^TModeWords3;
+  TBuildMenuHitTable = array[1..2, 0..31] of TBuildMenuHitCell;
+  PBuildMenuHitTable = ^TBuildMenuHitTable;
+  TBuildMenuStrings = array[0..9] of string[255];
+  PBuildMenuStrings = ^TBuildMenuStrings;
+  TBuildMenuModeBytes = array[9..20] of Byte;
+  PBuildMenuModeBytes = ^TBuildMenuModeBytes;
+  TBuildMenuModeWords = array[9..20] of Integer;
+  PBuildMenuModeWords = ^TBuildMenuModeWords;
   { Prefix view only; the original form allocation extent remains unverified. }
-  TBuildHit3 = packed record
+  TBuildMenuHit = packed record
     Pad000: array[0..$17B] of Byte;
     MenuImage: TImage;
-    ChoiceCounts: PModeBytes3;
+    ChoiceCounts: PBuildMenuModeBytes;
     ChoiceVariants: Pointer;
     MenuBitmaps: array[0..8] of TObject;
     BuildMode: Byte;
     MainMenuItem: Byte;
-    SelectedChoice: TModeWords3;
-    SelectableCount: TModeWords3;
-    ChoiceRotation: TModeBytes3;
+    SelectedChoice: TBuildMenuModeWords;
+    SelectableCount: TBuildMenuModeWords;
+    ChoiceRotation: TBuildMenuModeBytes;
     CanRotateChoice: Byte;
     PressedControl: Byte;
     LayoutIndex: Byte;
-    FirstVisibleChoice: PModeWords3;
-    ControlCaptions: PBuildStrings3;
+    FirstVisibleChoice: PBuildMenuModeWords;
+    ControlCaptions: PBuildMenuStrings;
     ModeCaptions: Pointer;
     TitleDoubleClick: Byte;
-    ControlBounds: PHitTable3;
+    ControlBounds: PBuildMenuHitTable;
     ActiveToolLayoutShown: Byte;
   end;
-  PBuildHit3 = ^TBuildHit3;
+  PBuildMenuHit = ^TBuildMenuHit;
 
-function HitTestBuildMenuControl(X, Y: Integer; ControlIndex: ShortInt; var Obj: TBuildHit3): Boolean;
+function HitTestBuildMenuControl(X, Y: Integer; ControlIndex: ShortInt; var Obj: TBuildMenuHit): Boolean;
 {$IFDEF ENGLISH}
-procedure ResetBuildMode14Value(var Menu: TBuildHit3);
+procedure ResetBuildMode14Value(var Menu: TBuildMenuHit);
 {$ENDIF}
-procedure LoadBuildMenuCaptionsAndBounds(var Obj: TBuildHit3);
-procedure DrawBuildingPreview(var Obj: TBuildHit3);
-procedure DrawBuildingPreviewBackground(var Obj: TBuildHit3);
-procedure RestoreBuildMenuControlBitmap(ControlIndex: ShortInt; var Obj: TBuildHit3);
-procedure RestoreBuildRotationButton(var Obj: TBuildHit3);
-procedure FillBuildMenuRect(X0, Y0, X1, Y1: Integer; var Obj: TBuildHit3);
-procedure DrawBuildMenuControlText(Mode: ShortInt; Flag, Font: Word; Text: string; var Obj: TBuildHit3);
-procedure DrawBuildMenuButtonLabel(ControlIndex: ShortInt; Caption: string; var Obj: TBuildHit3);
-procedure DrawSelectedBuildingDetails(var Obj: TBuildHit3);
-procedure DrawBuildChoiceRow(Row: Integer; Selected: Byte; Text: string; var Obj: TBuildHit3);
-procedure DrawBuildMenuChoiceList(var Obj: TBuildHit3);
-procedure DrawBuildMenuModeLabels(var Obj: TBuildHit3);
+procedure LoadBuildMenuCaptionsAndBounds(var Obj: TBuildMenuHit);
+procedure DrawBuildingPreview(var Obj: TBuildMenuHit);
+procedure DrawBuildingPreviewBackground(var Obj: TBuildMenuHit);
+procedure RestoreBuildMenuControlBitmap(ControlIndex: ShortInt; var Obj: TBuildMenuHit);
+procedure RestoreBuildRotationButton(var Obj: TBuildMenuHit);
+procedure FillBuildMenuRect(X0, Y0, X1, Y1: Integer; var Obj: TBuildMenuHit);
+procedure DrawBuildMenuControlText(Mode: ShortInt; Flag, Font: Word; Text: string; var Obj: TBuildMenuHit);
+procedure DrawBuildMenuButtonLabel(ControlIndex: ShortInt; Caption: string; var Obj: TBuildMenuHit);
+procedure DrawSelectedBuildingDetails(var Obj: TBuildMenuHit);
+procedure DrawBuildChoiceRow(Row: Integer; Selected: Byte; Text: string; var Obj: TBuildMenuHit);
+procedure DrawBuildMenuChoiceList(var Obj: TBuildMenuHit);
+procedure DrawBuildMenuModeLabels(var Obj: TBuildMenuHit);
 procedure RestoreBuildMenuCloseButton(Menu: Pointer);
 procedure ReleaseBuildRotationButton(Menu: Pointer);
-procedure RestoreBuildMenuKeepToolButton(var Obj: TBuildHit3);
-procedure RestoreBuildMenuCancelButton(var Obj: TBuildHit3);
-procedure DrawPressedBuildMenuCloseButton(var Obj: TBuildHit3);
-procedure DrawPressedBuildRotationButton(var Obj: TBuildHit3);
-procedure DrawPressedBuildMenuKeepToolButton(var Obj: TBuildHit3);
-procedure DrawPressedBuildMenuCancelButton(var Obj: TBuildHit3);
-procedure DrawPressedBuildScrollUpButton(var Obj: TBuildHit3);
+procedure RestoreBuildMenuKeepToolButton(var Obj: TBuildMenuHit);
+procedure RestoreBuildMenuCancelButton(var Obj: TBuildMenuHit);
+procedure DrawPressedBuildMenuCloseButton(var Obj: TBuildMenuHit);
+procedure DrawPressedBuildRotationButton(var Obj: TBuildMenuHit);
+procedure DrawPressedBuildMenuKeepToolButton(var Obj: TBuildMenuHit);
+procedure DrawPressedBuildMenuCancelButton(var Obj: TBuildMenuHit);
+procedure DrawPressedBuildScrollUpButton(var Obj: TBuildMenuHit);
 procedure RestoreBuildScrollUpButton(var Menu);
-procedure DrawPressedBuildScrollDownButton(var Obj: TBuildHit3);
+procedure DrawPressedBuildScrollDownButton(var Obj: TBuildMenuHit);
 procedure RestoreBuildScrollDownButton(var Menu);
-procedure SelectBuildChoiceAtListY(ListY: Integer; var Obj: TBuildHit3);
-procedure AddBuildMenuChoice(BuildingKind: Byte; var Obj: TBuildHit3);
+procedure SelectBuildChoiceAtListY(ListY: Integer; var Obj: TBuildMenuHit);
+procedure AddBuildMenuChoice(BuildingKind: Byte; var Obj: TBuildMenuHit);
 procedure RemoveBuildMenuChoice(BuildingKind: Byte; var MenuState);
 procedure RefreshSelectedBuildingPreview(var Menu);
-procedure RefreshBuildMenuForActiveTool(var Obj: TBuildHit3);
-procedure ShowBuildMenuForActiveTool(var Obj: TBuildHit3);
-procedure InitializeBuildMenu(var Obj: TBuildHit3);
-procedure ReleaseBuildMenuTables(var Obj: TBuildHit3);
-procedure WriteBuildMenuState(var F: file; var Obj: TBuildHit3);
-procedure ReadBuildMenuState(var F: file; var Obj: TBuildHit3);
+procedure RefreshBuildMenuForActiveTool(var Obj: TBuildMenuHit);
+procedure ShowBuildMenuForActiveTool(var Obj: TBuildMenuHit);
+procedure InitializeBuildMenu(var Obj: TBuildMenuHit);
+procedure ReleaseBuildMenuTables(var Obj: TBuildMenuHit);
+procedure WriteBuildMenuState(var F: file; var Obj: TBuildMenuHit);
+procedure ReadBuildMenuState(var F: file; var Obj: TBuildMenuHit);
 {$IFNDEF ENGLISH}
 procedure SetMidiOutputVolume(VolumePercent: LongInt);
 procedure UpdateMidiPlayback;
@@ -135,13 +135,13 @@ uses WinProcs, WinTypes, MMSystem, BACKGROU, DATEN, SCHIRM, ENDE, GFX, DARSTELL,
 
 {$IFDEF ENGLISH}
 { ADDRESS: ENGLISH 0x0003015f }
-procedure ResetBuildMode14Value(var Menu: TBuildHit3);
+procedure ResetBuildMode14Value(var Menu: TBuildMenuHit);
 begin
   Menu.FirstVisibleChoice^[14] := 0;
 end;
 {$ENDIF}
 { ADDRESS: MAIN 0x0003015f }
-function HitTestBuildMenuControl(X, Y: Integer; ControlIndex: ShortInt; var Obj: TBuildHit3): Boolean;
+function HitTestBuildMenuControl(X, Y: Integer; ControlIndex: ShortInt; var Obj: TBuildMenuHit): Boolean;
 begin
   HitTestBuildMenuControl := GFX.PointWithinBounds(X, Y,
     Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Left, Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Top,
@@ -155,10 +155,10 @@ var Base: TPoint absolute MAP.WindowDragOffset;
 begin
   if Button = mbLeft then
   begin
-    if HitTestBuildMenuControl(X, Y, 1, PBuildHit3(Self)^) then
+    if HitTestBuildMenuControl(X, Y, 1, PBuildMenuHit(Self)^) then
     begin
       UnrecoveredState[$6B] := 1;
-      DrawPressedBuildMenuCloseButton(PBuildHit3(Self)^);
+      DrawPressedBuildMenuCloseButton(PBuildMenuHit(Self)^);
       Baumenuebild.Refresh;
 
 {$IFDEF ENGLISH}
@@ -168,10 +168,10 @@ SOUND.PlaySoundEffect
 {$ENDIF}
 (8);
     end
-    else if (UnrecoveredState[$6A] <> 0) and HitTestBuildMenuControl(X, Y, 10, PBuildHit3(Self)^) then
+    else if (UnrecoveredState[$6A] <> 0) and HitTestBuildMenuControl(X, Y, 10, PBuildMenuHit(Self)^) then
     begin
       UnrecoveredState[$6B] := 10;
-      DrawPressedBuildRotationButton(PBuildHit3(Self)^);
+      DrawPressedBuildRotationButton(PBuildMenuHit(Self)^);
       Baumenuebild.Refresh;
 
 {$IFDEF ENGLISH}
@@ -181,10 +181,10 @@ SOUND.PlaySoundEffect
 {$ENDIF}
 (8);
     end
-    else if HitTestBuildMenuControl(X, Y, 5, PBuildHit3(Self)^) then
+    else if HitTestBuildMenuControl(X, Y, 5, PBuildMenuHit(Self)^) then
     begin
       UnrecoveredState[$6B] := 5;
-      DrawPressedBuildScrollUpButton(PBuildHit3(Self)^);
+      DrawPressedBuildScrollUpButton(PBuildMenuHit(Self)^);
       Baumenuebild.Refresh;
 
 {$IFDEF ENGLISH}
@@ -194,10 +194,10 @@ SOUND.PlaySoundEffect
 {$ENDIF}
 (8);
     end
-    else if HitTestBuildMenuControl(X, Y, 7, PBuildHit3(Self)^) then
+    else if HitTestBuildMenuControl(X, Y, 7, PBuildMenuHit(Self)^) then
     begin
       UnrecoveredState[$6B] := 7;
-      DrawPressedBuildScrollDownButton(PBuildHit3(Self)^);
+      DrawPressedBuildScrollDownButton(PBuildMenuHit(Self)^);
       Baumenuebild.Refresh;
 
 {$IFDEF ENGLISH}
@@ -207,10 +207,10 @@ SOUND.PlaySoundEffect
 {$ENDIF}
 (8);
     end
-    else if HitTestBuildMenuControl(X, Y, 8, PBuildHit3(Self)^) then
+    else if HitTestBuildMenuControl(X, Y, 8, PBuildMenuHit(Self)^) then
     begin
-      SelectBuildChoiceAtListY(Y - PHitTable3(PPointerSlot(@UnrecoveredState[$7A])^)^[UnrecoveredState[$6C], 8].Top,
-        PBuildHit3(Self)^);
+      SelectBuildChoiceAtListY(Y - PBuildMenuHitTable(PPointerSlot(@UnrecoveredState[$7A])^)^[UnrecoveredState[$6C], 8].Top,
+        PBuildMenuHit(Self)^);
       Baumenuebild.Refresh;
 
 {$IFDEF ENGLISH}
@@ -222,10 +222,10 @@ SOUND.PlaySoundEffect
       if ssDouble in Shift then
         TBaumenue(MAP.BuildMenuFormPtr).CollapseBuildMenu;
     end
-    else if HitTestBuildMenuControl(X, Y, 31, PBuildHit3(Self)^) then
+    else if HitTestBuildMenuControl(X, Y, 31, PBuildMenuHit(Self)^) then
     begin
       UnrecoveredState[$6B] := 31;
-      DrawPressedBuildMenuKeepToolButton(PBuildHit3(Self)^);
+      DrawPressedBuildMenuKeepToolButton(PBuildMenuHit(Self)^);
       Baumenuebild.Refresh;
 
 {$IFDEF ENGLISH}
@@ -235,10 +235,10 @@ SOUND.PlaySoundEffect
 {$ENDIF}
 (8);
     end
-    else if HitTestBuildMenuControl(X, Y, 29, PBuildHit3(Self)^) then
+    else if HitTestBuildMenuControl(X, Y, 29, PBuildMenuHit(Self)^) then
     begin
       UnrecoveredState[$6B] := 29;
-      DrawPressedBuildMenuCancelButton(PBuildHit3(Self)^);
+      DrawPressedBuildMenuCancelButton(PBuildMenuHit(Self)^);
       Baumenuebild.Refresh;
 
 {$IFDEF ENGLISH}
@@ -249,7 +249,7 @@ SOUND.PlaySoundEffect
 (8);
     end;
   end;
-  if HitTestBuildMenuControl(X, Y, 2, PBuildHit3(Self)^) then
+  if HitTestBuildMenuControl(X, Y, 2, PBuildMenuHit(Self)^) then
   begin
     UnrecoveredState[$6B] := 2;
     WinProcs.GetCursorPos(Base);
@@ -266,7 +266,7 @@ var
   CursorPos: TPoint absolute MAP.WindowDragCursor;
   DragOffset: TPoint absolute MAP.WindowDragOffset;
 begin
-  if PBuildHit3(Self)^.PressedControl = 2 then
+  if PBuildMenuHit(Self)^.PressedControl = 2 then
     if ssLeft in Shift then begin
       WinProcs.GetCursorPos(CursorPos);
       Left := Integer(GFX.MinInt32(LongInt(Integer(MAP.DisplayWidth) - Width),
@@ -279,17 +279,17 @@ end;
 { ADDRESS: MAIN 0x000304e7 }
 procedure TBaumenue.BaumenuebildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 type
-  TRowLimits3 = packed record
+  TBuildMenuRowLimits = packed record
     Prefix: array[0..$C9] of Byte;
     Rows: array[1..2] of Integer;
   end;
-var Limits: TRowLimits3 absolute DATEN.Data1400;
+var Limits: TBuildMenuRowLimits absolute DATEN.Data1400;
 begin
   if Button = mbLeft then
   begin
     if UnrecoveredState[$6B] = 1 then
     begin
-      RestoreBuildMenuCloseButton(@PBuildHit3(Self)^);
+      RestoreBuildMenuCloseButton(@PBuildMenuHit(Self)^);
       Baumenuebild.Refresh;
 
 {$IFDEF ENGLISH}
@@ -298,7 +298,7 @@ WAVEFX.PlaySoundEffect
 SOUND.PlaySoundEffect
 {$ENDIF}
 (10);
-      if HitTestBuildMenuControl(X, Y, 1, PBuildHit3(Self)^) then
+      if HitTestBuildMenuControl(X, Y, 1, PBuildMenuHit(Self)^) then
       begin
 
 {$IFDEF ENGLISH}
@@ -312,7 +312,7 @@ DATEN.DeactivateModeAndSelectDefault
     end
     else if UnrecoveredState[$6B] = 29 then
     begin
-      RestoreBuildMenuCancelButton(PBuildHit3(Self)^);
+      RestoreBuildMenuCancelButton(PBuildMenuHit(Self)^);
       Baumenuebild.Refresh;
 
 {$IFDEF ENGLISH}
@@ -321,7 +321,7 @@ WAVEFX.PlaySoundEffect
 SOUND.PlaySoundEffect
 {$ENDIF}
 (10);
-      if HitTestBuildMenuControl(X, Y, 29, PBuildHit3(Self)^) then
+      if HitTestBuildMenuControl(X, Y, 29, PBuildMenuHit(Self)^) then
       begin
 
 {$IFDEF ENGLISH}
@@ -335,7 +335,7 @@ DATEN.DeactivateModeAndSelectDefault
     end
     else if UnrecoveredState[$6B] = 31 then
     begin
-      RestoreBuildMenuKeepToolButton(PBuildHit3(Self)^);
+      RestoreBuildMenuKeepToolButton(PBuildMenuHit(Self)^);
       Baumenuebild.Refresh;
 
 {$IFDEF ENGLISH}
@@ -344,14 +344,14 @@ WAVEFX.PlaySoundEffect
 SOUND.PlaySoundEffect
 {$ENDIF}
 (10);
-      if HitTestBuildMenuControl(X, Y, 31, PBuildHit3(Self)^) then
+      if HitTestBuildMenuControl(X, Y, 31, PBuildMenuHit(Self)^) then
       begin
         TBaumenue(MAP.BuildMenuFormPtr).CollapseBuildMenu;
       end;
     end
     else if UnrecoveredState[$6B] = 10 then
     begin
-      ReleaseBuildRotationButton(@PBuildHit3(Self)^);
+      ReleaseBuildRotationButton(@PBuildMenuHit(Self)^);
 
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
@@ -359,17 +359,17 @@ WAVEFX.PlaySoundEffect
 SOUND.PlaySoundEffect
 {$ENDIF}
 (10);
-      if HitTestBuildMenuControl(X, Y, 10, PBuildHit3(Self)^) then
+      if HitTestBuildMenuControl(X, Y, 10, PBuildMenuHit(Self)^) then
       begin
-        PBuildHit3(Self)^.ChoiceRotation[PBuildHit3(Self)^.BuildMode] :=
-          (PBuildHit3(Self)^.ChoiceRotation[PBuildHit3(Self)^.BuildMode] + 1) mod 4;
-        DrawSelectedBuildingDetails(PBuildHit3(Self)^);
+        PBuildMenuHit(Self)^.ChoiceRotation[PBuildMenuHit(Self)^.BuildMode] :=
+          (PBuildMenuHit(Self)^.ChoiceRotation[PBuildMenuHit(Self)^.BuildMode] + 1) mod 4;
+        DrawSelectedBuildingDetails(PBuildMenuHit(Self)^);
       end;
       Baumenuebild.Refresh;
     end
     else if UnrecoveredState[$6B] = 5 then
     begin
-      RestoreBuildScrollUpButton(PBuildHit3(Self)^);
+      RestoreBuildScrollUpButton(PBuildMenuHit(Self)^);
 
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
@@ -377,17 +377,17 @@ WAVEFX.PlaySoundEffect
 SOUND.PlaySoundEffect
 {$ENDIF}
 (10);
-      if HitTestBuildMenuControl(X, Y, 5, PBuildHit3(Self)^) then
+      if HitTestBuildMenuControl(X, Y, 5, PBuildMenuHit(Self)^) then
       begin
-        PBuildHit3(Self)^.FirstVisibleChoice^[PBuildHit3(Self)^.BuildMode] :=
-          GFX.MaxInt32(0, PBuildHit3(Self)^.FirstVisibleChoice^[PBuildHit3(Self)^.BuildMode] - 1);
-        DrawBuildMenuChoiceList(PBuildHit3(Self)^);
+        PBuildMenuHit(Self)^.FirstVisibleChoice^[PBuildMenuHit(Self)^.BuildMode] :=
+          GFX.MaxInt32(0, PBuildMenuHit(Self)^.FirstVisibleChoice^[PBuildMenuHit(Self)^.BuildMode] - 1);
+        DrawBuildMenuChoiceList(PBuildMenuHit(Self)^);
       end;
       Baumenuebild.Refresh;
     end
     else if UnrecoveredState[$6B] = 7 then
     begin
-      RestoreBuildScrollDownButton(PBuildHit3(Self)^);
+      RestoreBuildScrollDownButton(PBuildMenuHit(Self)^);
 
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
@@ -395,40 +395,42 @@ WAVEFX.PlaySoundEffect
 SOUND.PlaySoundEffect
 {$ENDIF}
 (10);
-      if HitTestBuildMenuControl(X, Y, 7, PBuildHit3(Self)^) then
+      if HitTestBuildMenuControl(X, Y, 7, PBuildMenuHit(Self)^) then
       begin
-        PBuildHit3(Self)^.FirstVisibleChoice^[PBuildHit3(Self)^.BuildMode] :=
+        PBuildMenuHit(Self)^.FirstVisibleChoice^[PBuildMenuHit(Self)^.BuildMode] :=
           GFX.MinInt32(GFX.MaxInt32(0,
-            Integer(PBuildHit3(Self)^.ChoiceCounts^[PBuildHit3(Self)^.BuildMode]) - Limits.Rows[UnrecoveredState[$6C]]),
-            PBuildHit3(Self)^.FirstVisibleChoice^[PBuildHit3(Self)^.BuildMode] + 1);
-        DrawBuildMenuChoiceList(PBuildHit3(Self)^);
+            Integer(PBuildMenuHit(Self)^.ChoiceCounts^[PBuildMenuHit(Self)^.BuildMode]) - Limits.Rows[
+            UnrecoveredState[$6C]]),
+            PBuildMenuHit(Self)^.FirstVisibleChoice^[PBuildMenuHit(Self)^.BuildMode] + 1);
+        DrawBuildMenuChoiceList(PBuildMenuHit(Self)^);
       end;
       Baumenuebild.Refresh;
     end;
   end;
   if (UnrecoveredState[$6B] = 2) and (UnrecoveredState[$79] = 0) then
-    TBaumenue(MAP.BuildMenuFormPtr).ClientHeight := PBuildHit3(Self)^.ControlBounds^[UnrecoveredState[$6C], 0].Bottom + 1;
+    TBaumenue(MAP.BuildMenuFormPtr).ClientHeight := PBuildMenuHit(Self)^.ControlBounds^[UnrecoveredState[$6C], 0]
+      .Bottom + 1;
   UnrecoveredState[$6B] := 0;
 end;
 
 { ADDRESS: MAIN 0x0003080f }
 procedure LoadBuildMenuCaptionsAndBounds;
 type
-  TGameDirectoryPath_3 = string[144];
-  TModeCaptions3 = array[9..20] of string[255];
-  PModeCaptions3 = ^TModeCaptions3;
-  TChoiceWords3 = array[9..20, 0..19, 0..3] of Integer;
-  PChoiceWords3 = ^TChoiceWords3;
-  THitWords3 = array[1..2, 0..31, 0..3] of Integer;
-  PHitWords3 = ^THitWords3;
+  TBuildMenuGameDirectoryPath = string[144];
+  TBuildMenuModeCaptions = array[9..20] of string[255];
+  PBuildMenuModeCaptions = ^TBuildMenuModeCaptions;
+  TBuildMenuChoiceWords = array[9..20, 0..19, 0..3] of Integer;
+  PBuildMenuChoiceWords = ^TBuildMenuChoiceWords;
+  TBuildMenuHitWords = array[1..2, 0..31, 0..3] of Integer;
+  PBuildMenuHitWords = ^TBuildMenuHitWords;
 var
   Mode: Byte;
   I, J: Integer;
   Caption, Hit, Field: ShortInt;
   F: Text;
   Line: string;
-  TextPath: TGameDirectoryPath_3 absolute MAP.AuktionTxt;
-  DataPath: TGameDirectoryPath_3 absolute MAP.GameDataPathHead;
+  TextPath: TBuildMenuGameDirectoryPath absolute MAP.AuktionTxt;
+  DataPath: TBuildMenuGameDirectoryPath absolute MAP.GameDataPathHead;
 begin
   {$I-}
   Assign(F, TextPath + 'Baumenu.txt');
@@ -437,7 +439,7 @@ begin
   for I := 9 to 20 do
   begin
     if not Eof(F) then ReadLn(F, Line) else Halt(0);
-    PModeCaptions3(Obj.ModeCaptions)^[I] := Line;
+    PBuildMenuModeCaptions(Obj.ModeCaptions)^[I] := Line;
   end;
   if not Eof(F) then ReadLn(F, Line) else Halt(0);
   for Caption := 0 to 9 do
@@ -455,8 +457,8 @@ begin
     for I := 0 to 19 do
     begin
       for J := 0 to 3 do
-        Read(F, PChoiceWords3(Obj.ChoiceVariants)^[Mode, I, J]);
-      if PChoiceWords3(Obj.ChoiceVariants)^[Mode, I, 0] <> -1 then
+        Read(F, PBuildMenuChoiceWords(Obj.ChoiceVariants)^[Mode, I, J]);
+      if PBuildMenuChoiceWords(Obj.ChoiceVariants)^[Mode, I, 0] <> -1 then
         Inc(Obj.ChoiceCounts^[Mode]);
       ReadLn(F);
     end;
@@ -468,7 +470,7 @@ begin
       if not Eof(F) then ReadLn(F, Line) else Halt(0);
       for Field := 0 to 3 do
       begin
-        PHitWords3(Obj.ControlBounds)^[I, Hit, Field] := StrToInt(Copy(Line, 1, 5));
+        PBuildMenuHitWords(Obj.ControlBounds)^[I, Hit, Field] := StrToInt(Copy(Line, 1, 5));
         Delete(Line, 1, 5);
       end;
     end;
@@ -479,22 +481,22 @@ end;
 { ADDRESS: MAIN 0x00030e4d }
 procedure DrawBuildingPreview;
 type
-  TFrame24_3 = packed record
+  TBuildMenuFrame24 = packed record
     Height, Width, XorX, XorY, AndX, AndY, Lift, ShiftX: Integer;
     Pad10: array[0..7] of Byte;
   end;
-  TFrames24_3 = array[0..672] of TFrame24_3;
-  PFrames24_3 = ^TFrames24_3;
-  TDef16_3 = packed record
+  TBuildMenuFrames24 = array[0..672] of TBuildMenuFrame24;
+  PBuildMenuFrames24 = ^TBuildMenuFrames24;
+  TBuildMenuDef16 = packed record
     Pad00: array[0..3] of Byte;
     FirstTile, Cols, Rows, Other: Word;
     Pad0C: Word;
     Bank: Word;
   end;
-  TDefs16_3 = array[0..126] of TDef16_3;
-  PDefs16_3 = ^TDefs16_3;
+  TBuildMenuDefs16 = array[0..126] of TBuildMenuDef16;
+  PBuildMenuDefs16 = ^TBuildMenuDefs16;
   { shortcut: observed read-only prefix; recover the full bank before adding bounds. }
-  TSourceDCs3 = array[0..15] of Word;
+  TBuildMenuSourceDCs = array[0..15] of Word;
 var
   Dest: Word;
   CenterX, CenterY, ClipWidth, ClipHeight: Integer;
@@ -504,16 +506,16 @@ var
   Sum, WholeWidth, WholeHeight, XBase, YBase: Integer;
   Tile: Word;
   Kind: Byte;
-  Defs: PDefs16_3 absolute MAP.Sel10Board;
-  Frames: PFrames24_3 absolute MAP.Pad54F6;
+  Defs: PBuildMenuDefs16 absolute MAP.Sel10Board;
+  Frames: PBuildMenuFrames24 absolute MAP.Pad54F6;
   Selection: Byte absolute MAP.SelectedConstructionKindStorage;
 {$F-}
 { ADDRESS: MAIN 0x00030b9a }
 procedure BlitBuildPreviewTile(Tile, Bank: Word; X, Y: Integer);
 var
   LeftClip, RightClip, TopClip, BottomClip, W, H: Integer;
-  Frames: PFrames24_3 absolute MAP.Pad54F6;
-  Sources: TSourceDCs3 absolute MAP.PalmAtlasDC;
+  Frames: PBuildMenuFrames24 absolute MAP.Pad54F6;
+  Sources: TBuildMenuSourceDCs absolute MAP.PalmAtlasDC;
 begin
   LeftClip := GFX.ClampNonNegative(-X);
   TopClip := GFX.ClampNonNegative(-Y);
@@ -651,7 +653,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00031502 }
-procedure DrawBuildMenuControlText(Mode: ShortInt; Flag, Font: Word; Text: string; var Obj: TBuildHit3);
+procedure DrawBuildMenuControlText(Mode: ShortInt; Flag, Font: Word; Text: string; var Obj: TBuildMenuHit);
 begin
   RestoreBuildMenuControlBitmap(Mode, Obj);
   GFX.DrawBitmapText(Pointer(Obj.MenuImage), Font,
@@ -662,7 +664,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000315e1 }
-procedure DrawBuildMenuButtonLabel(ControlIndex: ShortInt; Caption: string; var Obj: TBuildHit3);
+procedure DrawBuildMenuButtonLabel(ControlIndex: ShortInt; Caption: string; var Obj: TBuildMenuHit);
 begin
   GFX.DrawBitmapText(Pointer(TBaumenue(@Obj).Baumenuebild), 9,
     Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Left,
@@ -674,24 +676,24 @@ end;
 { ADDRESS: MAIN 0x000316c8 }
 procedure DrawSelectedBuildingDetails;
 type
-  TChoiceWords3 = array[9..20, 0..19, 0..3] of Integer;
-  PChoiceWords3 = ^TChoiceWords3;
-  TNames127_3 = array[0..126] of string[255];
-  PNames127_3 = ^TNames127_3;
-  TCategories3 = array[0..7] of string[255];
-  PCategories3 = ^TCategories3;
-  TValue16_3 = packed record Value0, Value4, Value8, ValueC: LongInt; end;
-  TValues16_3 = array[0..126] of TValue16_3;
-  PValues16_3 = ^TValues16_3;
-  TStats20_3 = packed record
+  TBuildMenuChoiceWords = array[9..20, 0..19, 0..3] of Integer;
+  PBuildMenuChoiceWords = ^TBuildMenuChoiceWords;
+  TBuildMenuNames127 = array[0..126] of string[255];
+  PBuildMenuNames127 = ^TBuildMenuNames127;
+  TBuildMenuCategories = array[0..7] of string[255];
+  PBuildMenuCategories = ^TBuildMenuCategories;
+  TBuildMenuValue16 = packed record Value0, Value4, Value8, ValueC: LongInt; end;
+  TBuildMenuValues16 = array[0..126] of TBuildMenuValue16;
+  PBuildMenuValues16 = ^TBuildMenuValues16;
+  TBuildMenuStats20 = packed record
     Pad00: Word;
     Value2: Integer;
     Category: Word;
     Value6: Integer;
     Pad08: array[0..11] of Byte;
   end;
-  TStats3 = array[0..126] of TStats20_3;
-  PStats3 = ^TStats3;
+  TBuildMenuStats = array[0..126] of TBuildMenuStats20;
+  PBuildMenuStats = ^TBuildMenuStats;
 var
   Selection: Word absolute MAP.SelectedConstructionKindStorage;
 begin
@@ -699,30 +701,34 @@ begin
   case Obj.BuildMode of
     9, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20:
       begin
-        if PChoiceWords3(Obj.ChoiceVariants)^[Obj.BuildMode, Obj.SelectedChoice[Obj.BuildMode], 1] <> -1 then
+        if PBuildMenuChoiceWords(Obj.ChoiceVariants)^[Obj.BuildMode, Obj.SelectedChoice[Obj.BuildMode], 1] <> -1 then
           Obj.CanRotateChoice := 1;
         if Obj.CanRotateChoice <> 0 then
-          Selection := PChoiceWords3(Obj.ChoiceVariants)^[Obj.BuildMode, Obj.SelectedChoice[Obj.BuildMode],
+          Selection := PBuildMenuChoiceWords(Obj.ChoiceVariants)^[Obj.BuildMode, Obj.SelectedChoice[Obj.BuildMode],
             Obj.ChoiceRotation[Obj.BuildMode]]
         else
-          Selection := PChoiceWords3(Obj.ChoiceVariants)^[Obj.BuildMode, Obj.SelectedChoice[Obj.BuildMode], 0];
+          Selection := PBuildMenuChoiceWords(Obj.ChoiceVariants)^[Obj.BuildMode, Obj.SelectedChoice[Obj.BuildMode], 0];
       end;
   end;
-  DrawBuildMenuControlText(11, 1, 10, PNames127_3(MAP.BuildingLongNamesPtr)^[Selection], Obj);
-  DrawBuildMenuControlText(14, 2, 9, GFX.FormatScaledInteger(PValues16_3(MAP.BuildingPricesPtr)^[Selection].Value0), Obj);
-  DrawBuildMenuControlText(17, 2, 9, IntToStr(PStats3(MAP.BuildingAttributesPtr)^[Selection].Value2), Obj);
+  DrawBuildMenuControlText(11, 1, 10, PBuildMenuNames127(MAP.BuildingLongNamesPtr)^[Selection], Obj);
+  DrawBuildMenuControlText(14, 2, 9, GFX.FormatScaledInteger(PBuildMenuValues16(MAP.BuildingPricesPtr)^[Selection]
+    .Value0), Obj);
+  DrawBuildMenuControlText(17, 2, 9, IntToStr(PBuildMenuStats(MAP.BuildingAttributesPtr)^[Selection].Value2), Obj);
   DrawBuildMenuControlText(18, 0, 9,
-  PCategories3(MAP.BuildingCategoryNamesPtr)^[PStats3(MAP.BuildingAttributesPtr)^[Selection].Category], Obj);
-  DrawBuildMenuControlText(20, 2, 9, GFX.FormatScaledInteger(PValues16_3(MAP.BuildingPricesPtr)^[Selection].Value4), Obj);
-  DrawBuildMenuControlText(26, 2, 9, GFX.FormatScaledInteger(PValues16_3(MAP.BuildingPricesPtr)^[Selection].Value8), Obj);
-  DrawBuildMenuControlText(23, 2, 9, IntToStr(PStats3(MAP.BuildingAttributesPtr)^[Selection].Value6), Obj);
+  PBuildMenuCategories(MAP.BuildingCategoryNamesPtr)^[PBuildMenuStats(MAP.BuildingAttributesPtr)^[Selection]
+    .Category], Obj);
+  DrawBuildMenuControlText(20, 2, 9, GFX.FormatScaledInteger(PBuildMenuValues16(MAP.BuildingPricesPtr)^[Selection]
+    .Value4), Obj);
+  DrawBuildMenuControlText(26, 2, 9, GFX.FormatScaledInteger(PBuildMenuValues16(MAP.BuildingPricesPtr)^[Selection]
+    .Value8), Obj);
+  DrawBuildMenuControlText(23, 2, 9, IntToStr(PBuildMenuStats(MAP.BuildingAttributesPtr)^[Selection].Value6), Obj);
   DrawBuildingPreviewBackground(Obj);
   DrawBuildingPreview(Obj);
   if Obj.CanRotateChoice <> 0 then RestoreBuildRotationButton(Obj);
 end;
 
 { ADDRESS: MAIN 0x00031917 }
-procedure DrawBuildChoiceRow(Row: Integer; Selected: Byte; Text: string; var Obj: TBuildHit3);
+procedure DrawBuildChoiceRow(Row: Integer; Selected: Byte; Text: string; var Obj: TBuildMenuHit);
 const ChoiceRowHeight = 15;
 var
   Y: Integer;
@@ -746,10 +752,10 @@ type
     Rows: array[1..2] of Integer;
   end;
   TChoiceVariants = array[0..3] of Integer;
-  TChoices3 = array[9..20, 0..19] of TChoiceVariants;
-  PChoices3 = ^TChoices3;
-  TNames3 = array[0..126] of string[255];
-  PNames3 = ^TNames3;
+  TBuildMenuChoices = array[9..20, 0..19] of TChoiceVariants;
+  PBuildMenuChoices = ^TBuildMenuChoices;
+  TBuildMenuNames = array[0..126] of string[255];
+  PBuildMenuNames = ^TBuildMenuNames;
 var
   Index, Row: Integer;
   Limits: TVisibleRowCounts absolute DATEN.Data1400;
@@ -764,10 +770,12 @@ begin
         begin
           if Obj.SelectedChoice[Obj.BuildMode] = Index then
             DrawBuildChoiceRow(Row, 1,
-              PNames3(MAP.BuildingShortNamesPtr)^[PChoices3(Obj.ChoiceVariants)^[Obj.BuildMode, Index][0]], Obj)
+              PBuildMenuNames(MAP.BuildingShortNamesPtr)^[PBuildMenuChoices(Obj.ChoiceVariants)^[Obj.BuildMode,
+            Index][0]], Obj)
           else
             DrawBuildChoiceRow(Row, 0,
-              PNames3(MAP.BuildingShortNamesPtr)^[PChoices3(Obj.ChoiceVariants)^[Obj.BuildMode, Index][0]], Obj);
+              PBuildMenuNames(MAP.BuildingShortNamesPtr)^[PBuildMenuChoices(Obj.ChoiceVariants)^[Obj.BuildMode,
+            Index][0]], Obj);
           Inc(Row);
           Inc(Index);
         end;
@@ -778,19 +786,19 @@ end;
 { ADDRESS: MAIN 0x00031b5e }
 procedure DrawBuildMenuModeLabels;
 type
-  TText3 = string[255];
-  PText3 = ^TText3;
-  TModeTexts3 = array[9..20] of TText3;
-  PModeTexts3 = ^TModeTexts3;
+  TBuildMenuText = string[255];
+  PBuildMenuText = ^TBuildMenuText;
+  TBuildMenuModeTexts = array[9..20] of TBuildMenuText;
+  PBuildMenuModeTexts = ^TBuildMenuModeTexts;
   TBuildMenuLabelView = packed record
     Pad00: array[0..3] of Byte;
-    Title: PText3;
+    Title: PBuildMenuText;
     Pad08: array[0..11] of Byte;
   end;
 var
   Labels: TBuildMenuLabelView absolute MAP.Pad734E;
 begin
-  DrawBuildMenuControlText(3, 1, 1, PModeTexts3(Obj.ModeCaptions)^[Obj.BuildMode], Obj);
+  DrawBuildMenuControlText(3, 1, 1, PBuildMenuModeTexts(Obj.ModeCaptions)^[Obj.BuildMode], Obj);
   DrawBuildMenuControlText(13, 0, 9, Obj.ControlCaptions^[0], Obj);
   DrawBuildMenuControlText(15, 0, 9, Labels.Title^, Obj);
   DrawBuildMenuControlText(16, 0, 9, Obj.ControlCaptions^[1], Obj);
@@ -812,24 +820,24 @@ end;
 { ADDRESS: MAIN 0x00031cff }
 procedure RestoreBuildMenuCloseButton;
 begin
-  RestoreBuildMenuControlBitmap(1, PBuildHit3(Menu)^);
+  RestoreBuildMenuControlBitmap(1, PBuildMenuHit(Menu)^);
 end;
 
 { ADDRESS: MAIN 0x00031d12 }
 procedure ReleaseBuildRotationButton;
 begin
-  RestoreBuildRotationButton(PBuildHit3(Menu)^);
+  RestoreBuildRotationButton(PBuildMenuHit(Menu)^);
 end;
 
 { ADDRESS: MAIN 0x00031d23 }
-procedure RestoreBuildMenuKeepToolButton(var Obj: TBuildHit3);
+procedure RestoreBuildMenuKeepToolButton(var Obj: TBuildMenuHit);
 begin
   RestoreBuildMenuControlBitmap($1E, Obj);
   DrawBuildMenuButtonLabel($1E, Obj.ControlCaptions^[9], Obj);
 end;
 
 { ADDRESS: MAIN 0x00031d50 }
-procedure RestoreBuildMenuCancelButton(var Obj: TBuildHit3);
+procedure RestoreBuildMenuCancelButton(var Obj: TBuildMenuHit);
 begin
   RestoreBuildMenuControlBitmap($1C, Obj);
   DrawBuildMenuButtonLabel($1C, Obj.ControlCaptions^[8], Obj);
@@ -915,7 +923,7 @@ end;
 { ADDRESS: MAIN 0x00032265 }
 procedure RestoreBuildScrollUpButton;
 begin
-  RestoreBuildMenuControlBitmap(4, PBuildHit3(@Menu)^);
+  RestoreBuildMenuControlBitmap(4, PBuildMenuHit(@Menu)^);
 end;
 
 { ADDRESS: MAIN 0x00032278 }
@@ -936,11 +944,11 @@ end;
 { ADDRESS: MAIN 0x0003236c }
 procedure RestoreBuildScrollDownButton;
 begin
-  RestoreBuildMenuControlBitmap(6, PBuildHit3(@Menu)^);
+  RestoreBuildMenuControlBitmap(6, PBuildMenuHit(@Menu)^);
 end;
 
 { ADDRESS: MAIN 0x0003237f }
-procedure SelectBuildChoiceAtListY(ListY: Integer; var Obj: TBuildHit3);
+procedure SelectBuildChoiceAtListY(ListY: Integer; var Obj: TBuildMenuHit);
 const ChoiceRowHeight = 15;
 begin
   ListY := ListY div ChoiceRowHeight;
@@ -955,53 +963,53 @@ end;
 { ADDRESS: MAIN 0x000323f8 }
 procedure AddBuildMenuChoice;
 type
-  TModeMap3 = packed record
+  TBuildMenuModeMap = packed record
     Prefix: array[0..$45] of Byte;
     Modes: array[0..11] of Integer;
   end;
-  TKind20_3 = packed record
+  TBuildMenuKind20 = packed record
     Prefix: array[0..9] of Byte;
     Kind: Word;
     Tail: array[0..7] of Byte;
   end;
-  TKindBank3 = array[0..126] of TKind20_3;
-  PKindBank3 = ^TKindBank3;
-  TAlternate16_3 = packed record
+  TBuildMenuKindBank = array[0..126] of TBuildMenuKind20;
+  PBuildMenuKindBank = ^TBuildMenuKindBank;
+  TBuildMenuAlternate16 = packed record
     Pad00, Alternate: Word;
     Tail: array[0..11] of Byte;
   end;
-  TAlternates3 = array[0..126] of TAlternate16_3;
-  PAlternates3 = ^TAlternates3;
-  TChoices3 = array[9..20, 0..19, 0..3] of Integer;
-  PChoices3 = ^TChoices3;
+  TBuildMenuAlternates = array[0..126] of TBuildMenuAlternate16;
+  PBuildMenuAlternates = ^TBuildMenuAlternates;
+  TBuildMenuChoices = array[9..20, 0..19, 0..3] of Integer;
+  PBuildMenuChoices = ^TBuildMenuChoices;
 var
   Mode: Integer;
-  ModeMap: TModeMap3 absolute DATEN.RenderOptionStorage;
+  ModeMap: TBuildMenuModeMap absolute DATEN.RenderOptionStorage;
 begin
-  Mode := ModeMap.Modes[PKindBank3(MAP.BuildingAttributesPtr)^[BuildingKind].Kind];
+  Mode := ModeMap.Modes[PBuildMenuKindBank(MAP.BuildingAttributesPtr)^[BuildingKind].Kind];
   if Obj.ChoiceCounts^[Mode] < 20 then
   begin
-    PChoices3(Obj.ChoiceVariants)^[Mode, Obj.ChoiceCounts^[Mode], 0] := BuildingKind;
+    PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, Obj.ChoiceCounts^[Mode], 0] := BuildingKind;
     case BuildingKind of
     113, 117, 88, 92, 96, 100, 104:
     begin
-      PChoices3(Obj.ChoiceVariants)^[Mode, Obj.ChoiceCounts^[Mode], 1] := BuildingKind + 1;
-      PChoices3(Obj.ChoiceVariants)^[Mode, Obj.ChoiceCounts^[Mode], 2] := BuildingKind + 2;
-      PChoices3(Obj.ChoiceVariants)^[Mode, Obj.ChoiceCounts^[Mode], 3] := BuildingKind + 3;
+      PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, Obj.ChoiceCounts^[Mode], 1] := BuildingKind + 1;
+      PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, Obj.ChoiceCounts^[Mode], 2] := BuildingKind + 2;
+      PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, Obj.ChoiceCounts^[Mode], 3] := BuildingKind + 3;
     end;
-    else if PAlternates3(MAP.Sel10Board)^[BuildingKind].Alternate <> BuildingKind then
+    else if PBuildMenuAlternates(MAP.Sel10Board)^[BuildingKind].Alternate <> BuildingKind then
     begin
-      PChoices3(Obj.ChoiceVariants)^[Mode, Obj.ChoiceCounts^[Mode], 1] :=
-        PAlternates3(MAP.Sel10Board)^[BuildingKind].Alternate;
-      PChoices3(Obj.ChoiceVariants)^[Mode, Obj.ChoiceCounts^[Mode], 2] := BuildingKind;
-      PChoices3(Obj.ChoiceVariants)^[Mode, Obj.ChoiceCounts^[Mode], 3] :=
-        PAlternates3(MAP.Sel10Board)^[BuildingKind].Alternate;
+      PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, Obj.ChoiceCounts^[Mode], 1] :=
+        PBuildMenuAlternates(MAP.Sel10Board)^[BuildingKind].Alternate;
+      PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, Obj.ChoiceCounts^[Mode], 2] := BuildingKind;
+      PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, Obj.ChoiceCounts^[Mode], 3] :=
+        PBuildMenuAlternates(MAP.Sel10Board)^[BuildingKind].Alternate;
     end
     else
     begin
-      PChoices3(Obj.ChoiceVariants)^[Mode, Obj.ChoiceCounts^[Mode], 1] := -1;
-      PChoices3(Obj.ChoiceVariants)^[Mode, Obj.ChoiceCounts^[Mode], 2] := -1;
-      PChoices3(Obj.ChoiceVariants)^[Mode, Obj.ChoiceCounts^[Mode], 3] := -1;
+      PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, Obj.ChoiceCounts^[Mode], 1] := -1;
+      PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, Obj.ChoiceCounts^[Mode], 2] := -1;
+      PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, Obj.ChoiceCounts^[Mode], 3] := -1;
     end;
     end;
     Inc(Obj.ChoiceCounts^[Mode]);
@@ -1012,31 +1020,31 @@ end;
 { ADDRESS: MAIN 0x000326b9 }
 procedure RemoveBuildMenuChoice;
 type
-  TModeMap3 = packed record
+  TBuildMenuModeMap = packed record
     Prefix: array[0..$45] of Byte;
     Modes: array[0..11] of Integer;
   end;
-  TKind20_3 = packed record
+  TBuildMenuKind20 = packed record
     Prefix: array[0..9] of Byte;
     Kind: Word;
     Tail: array[0..7] of Byte;
   end;
-  TKindBank3 = array[0..126] of TKind20_3;
-  PKindBank3 = ^TKindBank3;
-  TChoices3 = array[9..20, 0..19, 0..3] of Integer;
-  PChoices3 = ^TChoices3;
+  TBuildMenuKindBank = array[0..126] of TBuildMenuKind20;
+  PBuildMenuKindBank = ^TBuildMenuKindBank;
+  TBuildMenuChoices = array[9..20, 0..19, 0..3] of Integer;
+  PBuildMenuChoices = ^TBuildMenuChoices;
 var
   Mode, Found, I: Integer;
-  Obj: TBuildHit3 absolute MenuState;
-  ModeMap: TModeMap3 absolute DATEN.RenderOptionStorage;
+  Obj: TBuildMenuHit absolute MenuState;
+  ModeMap: TBuildMenuModeMap absolute DATEN.RenderOptionStorage;
 begin
   Found := 255;
-  Mode := ModeMap.Modes[PKindBank3(MAP.BuildingAttributesPtr)^[BuildingKind].Kind];
+  Mode := ModeMap.Modes[PBuildMenuKindBank(MAP.BuildingAttributesPtr)^[BuildingKind].Kind];
   for I := 0 to Integer(Obj.ChoiceCounts^[Mode]) - 1 do
-    if (BuildingKind = PChoices3(Obj.ChoiceVariants)^[Mode, I, 0]) or
-       (BuildingKind = PChoices3(Obj.ChoiceVariants)^[Mode, I, 1]) or
-       (BuildingKind = PChoices3(Obj.ChoiceVariants)^[Mode, I, 2]) or
-       (BuildingKind = PChoices3(Obj.ChoiceVariants)^[Mode, I, 3]) then
+    if (BuildingKind = PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, I, 0]) or
+       (BuildingKind = PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, I, 1]) or
+       (BuildingKind = PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, I, 2]) or
+       (BuildingKind = PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, I, 3]) then
     begin
       Found := I;
       I := Integer(Obj.ChoiceCounts^[Mode]) - 1;
@@ -1045,15 +1053,15 @@ begin
   begin
     for I := Found to Integer(Obj.ChoiceCounts^[Mode]) - 2 do
     begin
-      PChoices3(Obj.ChoiceVariants)^[Mode, I, 0] := PChoices3(Obj.ChoiceVariants)^[Mode, I + 1, 0];
-      PChoices3(Obj.ChoiceVariants)^[Mode, I, 1] := PChoices3(Obj.ChoiceVariants)^[Mode, I + 1, 1];
-      PChoices3(Obj.ChoiceVariants)^[Mode, I, 2] := PChoices3(Obj.ChoiceVariants)^[Mode, I + 1, 2];
-      PChoices3(Obj.ChoiceVariants)^[Mode, I, 3] := PChoices3(Obj.ChoiceVariants)^[Mode, I + 1, 3];
+      PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, I, 0] := PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, I + 1, 0];
+      PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, I, 1] := PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, I + 1, 1];
+      PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, I, 2] := PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, I + 1, 2];
+      PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, I, 3] := PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, I + 1, 3];
     end;
-    PChoices3(Obj.ChoiceVariants)^[Mode, Integer(Obj.ChoiceCounts^[Mode]) - 1, 0] := -1;
-    PChoices3(Obj.ChoiceVariants)^[Mode, Integer(Obj.ChoiceCounts^[Mode]) - 1, 1] := -1;
-    PChoices3(Obj.ChoiceVariants)^[Mode, Integer(Obj.ChoiceCounts^[Mode]) - 1, 2] := -1;
-    PChoices3(Obj.ChoiceVariants)^[Mode, Integer(Obj.ChoiceCounts^[Mode]) - 1, 3] := -1;
+    PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, Integer(Obj.ChoiceCounts^[Mode]) - 1, 0] := -1;
+    PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, Integer(Obj.ChoiceCounts^[Mode]) - 1, 1] := -1;
+    PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, Integer(Obj.ChoiceCounts^[Mode]) - 1, 2] := -1;
+    PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, Integer(Obj.ChoiceCounts^[Mode]) - 1, 3] := -1;
     Dec(Obj.ChoiceCounts^[Mode]);
     Dec(Obj.SelectableCount[Mode]);
     Obj.SelectedChoice[Mode] := 0;
@@ -1063,7 +1071,7 @@ end;
 { ADDRESS: MAIN 0x000329f7 }
 procedure RefreshSelectedBuildingPreview(var Menu);
 begin
-  DrawSelectedBuildingDetails(PBuildHit3(@Menu)^);
+  DrawSelectedBuildingDetails(PBuildMenuHit(@Menu)^);
   TBaumenue(@Menu).Baumenuebild.Refresh;
 end;
 
@@ -1139,28 +1147,28 @@ end;
 
 { ADDRESS: MAIN 0x00032d12 }
 procedure TBaumenue.FormCreate;
-type TGameDirectoryPath_3 = string[144];
+type TBuildMenuGameDirectoryPath = string[144];
 { Native capacity145 includes the existing prefix and following layout padding. }
-var Path: TGameDirectoryPath_3 absolute MAP.BitmapPathHead;
+var Path: TBuildMenuGameDirectoryPath absolute MAP.BitmapPathHead;
 begin
-  PBuildHit3(Self)^.MenuBitmaps[0] := Graphics.TBitmap.Create;
-  PBuildHit3(Self)^.MenuBitmaps[1] := Graphics.TBitmap.Create;
-  PBuildHit3(Self)^.MenuBitmaps[2] := Graphics.TBitmap.Create;
-  PBuildHit3(Self)^.MenuBitmaps[3] := Graphics.TBitmap.Create;
-  PBuildHit3(Self)^.MenuBitmaps[4] := Graphics.TBitmap.Create;
-  PBuildHit3(Self)^.MenuBitmaps[5] := Graphics.TBitmap.Create;
-  PBuildHit3(Self)^.MenuBitmaps[6] := Graphics.TBitmap.Create;
-  PBuildHit3(Self)^.MenuBitmaps[7] := Graphics.TBitmap.Create;
-  PBuildHit3(Self)^.MenuBitmaps[8] := Graphics.TBitmap.Create;
-  Graphics.TBitmap(PBuildHit3(Self)^.MenuBitmaps[0]).LoadFromFile(Path + 'backgras.BMP');
-  Graphics.TBitmap(PBuildHit3(Self)^.MenuBitmaps[1]).LoadFromFile(Path + 'backsand.BMP');
-  Graphics.TBitmap(PBuildHit3(Self)^.MenuBitmaps[2]).LoadFromFile(Path + 'bauwin1.BMP');
-  Graphics.TBitmap(PBuildHit3(Self)^.MenuBitmaps[3]).LoadFromFile(Path + 'bauwin2.BMP');
-  Graphics.TBitmap(PBuildHit3(Self)^.MenuBitmaps[4]).LoadFromFile(Path + 'bmbutpre.BMP');
-  Graphics.TBitmap(PBuildHit3(Self)^.MenuBitmaps[5]).LoadFromFile(Path + 'bmdrehbu.BMP');
-  Graphics.TBitmap(PBuildHit3(Self)^.MenuBitmaps[6]).LoadFromFile(Path + 'bmdrbupr.BMP');
-  Graphics.TBitmap(PBuildHit3(Self)^.MenuBitmaps[7]).LoadFromFile(Path + 'bmuppres.BMP');
-  Graphics.TBitmap(PBuildHit3(Self)^.MenuBitmaps[8]).LoadFromFile(Path + 'bmdownpr.BMP');
+  PBuildMenuHit(Self)^.MenuBitmaps[0] := Graphics.TBitmap.Create;
+  PBuildMenuHit(Self)^.MenuBitmaps[1] := Graphics.TBitmap.Create;
+  PBuildMenuHit(Self)^.MenuBitmaps[2] := Graphics.TBitmap.Create;
+  PBuildMenuHit(Self)^.MenuBitmaps[3] := Graphics.TBitmap.Create;
+  PBuildMenuHit(Self)^.MenuBitmaps[4] := Graphics.TBitmap.Create;
+  PBuildMenuHit(Self)^.MenuBitmaps[5] := Graphics.TBitmap.Create;
+  PBuildMenuHit(Self)^.MenuBitmaps[6] := Graphics.TBitmap.Create;
+  PBuildMenuHit(Self)^.MenuBitmaps[7] := Graphics.TBitmap.Create;
+  PBuildMenuHit(Self)^.MenuBitmaps[8] := Graphics.TBitmap.Create;
+  Graphics.TBitmap(PBuildMenuHit(Self)^.MenuBitmaps[0]).LoadFromFile(Path + 'backgras.BMP');
+  Graphics.TBitmap(PBuildMenuHit(Self)^.MenuBitmaps[1]).LoadFromFile(Path + 'backsand.BMP');
+  Graphics.TBitmap(PBuildMenuHit(Self)^.MenuBitmaps[2]).LoadFromFile(Path + 'bauwin1.BMP');
+  Graphics.TBitmap(PBuildMenuHit(Self)^.MenuBitmaps[3]).LoadFromFile(Path + 'bauwin2.BMP');
+  Graphics.TBitmap(PBuildMenuHit(Self)^.MenuBitmaps[4]).LoadFromFile(Path + 'bmbutpre.BMP');
+  Graphics.TBitmap(PBuildMenuHit(Self)^.MenuBitmaps[5]).LoadFromFile(Path + 'bmdrehbu.BMP');
+  Graphics.TBitmap(PBuildMenuHit(Self)^.MenuBitmaps[6]).LoadFromFile(Path + 'bmdrbupr.BMP');
+  Graphics.TBitmap(PBuildMenuHit(Self)^.MenuBitmaps[7]).LoadFromFile(Path + 'bmuppres.BMP');
+  Graphics.TBitmap(PBuildMenuHit(Self)^.MenuBitmaps[8]).LoadFromFile(Path + 'bmdownpr.BMP');
 end;
 
 { ADDRESS: MAIN 0x00032fa2 }
@@ -1170,11 +1178,11 @@ var
 begin
   GetMem(Obj.ChoiceCounts, 12);
   GetMem(Obj.ChoiceVariants, 1920);
-  GetMem(Obj.ControlCaptions, SizeOf(TBuildStrings3));
+  GetMem(Obj.ControlCaptions, SizeOf(TBuildMenuStrings));
   GetMem(Obj.ModeCaptions, 3072);
-  GetMem(Obj.ControlBounds, SizeOf(THitTable3));
+  GetMem(Obj.ControlBounds, SizeOf(TBuildMenuHitTable));
   LoadBuildMenuCaptionsAndBounds(Obj);
-  GetMem(Obj.FirstVisibleChoice, SizeOf(TModeWords3));
+  GetMem(Obj.FirstVisibleChoice, SizeOf(TBuildMenuModeWords));
   for Index := 9 to 20 do
   begin
     Obj.SelectedChoice[Index] := 0;
@@ -1199,26 +1207,26 @@ end;
 { ADDRESS: MAIN 0x00033175 }
 procedure TBaumenue.FormDestroy;
 begin
-  PBuildHit3(Self)^.MenuBitmaps[0].Free;
-  PBuildHit3(Self)^.MenuBitmaps[1].Free;
-  PBuildHit3(Self)^.MenuBitmaps[2].Free;
-  PBuildHit3(Self)^.MenuBitmaps[3].Free;
-  PBuildHit3(Self)^.MenuBitmaps[4].Free;
-  PBuildHit3(Self)^.MenuBitmaps[5].Free;
-  PBuildHit3(Self)^.MenuBitmaps[6].Free;
-  PBuildHit3(Self)^.MenuBitmaps[7].Free;
-  PBuildHit3(Self)^.MenuBitmaps[8].Free;
+  PBuildMenuHit(Self)^.MenuBitmaps[0].Free;
+  PBuildMenuHit(Self)^.MenuBitmaps[1].Free;
+  PBuildMenuHit(Self)^.MenuBitmaps[2].Free;
+  PBuildMenuHit(Self)^.MenuBitmaps[3].Free;
+  PBuildMenuHit(Self)^.MenuBitmaps[4].Free;
+  PBuildMenuHit(Self)^.MenuBitmaps[5].Free;
+  PBuildMenuHit(Self)^.MenuBitmaps[6].Free;
+  PBuildMenuHit(Self)^.MenuBitmaps[7].Free;
+  PBuildMenuHit(Self)^.MenuBitmaps[8].Free;
 end;
 
 { ADDRESS: MAIN 0x00033203 }
-procedure ReleaseBuildMenuTables(var Obj: TBuildHit3);
+procedure ReleaseBuildMenuTables(var Obj: TBuildMenuHit);
 begin
-  FreeMem(Obj.FirstVisibleChoice, SizeOf(TModeWords3));
-  FreeMem(Obj.ChoiceCounts, SizeOf(TModeBytes3));
+  FreeMem(Obj.FirstVisibleChoice, SizeOf(TBuildMenuModeWords));
+  FreeMem(Obj.ChoiceCounts, SizeOf(TBuildMenuModeBytes));
   FreeMem(Obj.ChoiceVariants, $0780);
-  FreeMem(Obj.ControlCaptions, SizeOf(TBuildStrings3));
+  FreeMem(Obj.ControlCaptions, SizeOf(TBuildMenuStrings));
   FreeMem(Obj.ModeCaptions, $0C00);
-  FreeMem(Obj.ControlBounds, SizeOf(THitTable3));
+  FreeMem(Obj.ControlBounds, SizeOf(TBuildMenuHitTable));
   TBaumenue(@Obj).Hide;
 end;
 
@@ -1229,10 +1237,10 @@ begin
     $70..$7B, $31..$39, $13:
       SCHIRM.THauptschirm(@MAP.MainScreenFormPtr^).FormKeyDown(Sender, Key, Shift);
     $27: begin
-      MAP.MainMenuItemIndex := PKeyTable3(@DATEN.Data1400[$DA])^[UnrecoveredState[$2C]];
+      MAP.MainMenuItemIndex := PBuildMenuKeyTable(@DATEN.Data1400[$DA])^[UnrecoveredState[$2C]];
 {$IFDEF ENGLISH}
       if (DATEN.ScenarioIndex = 10) and (MAP.MainMenuItemIndex = 10) then
-        MAP.MainMenuItemIndex := PKeyTable3(@DATEN.Data1400[$DA])^[10];
+        MAP.MainMenuItemIndex := PBuildMenuKeyTable(@DATEN.Data1400[$DA])^[10];
 {$ENDIF}
 
 {$IFDEF ENGLISH}
@@ -1243,10 +1251,10 @@ DATEN.ToggleSelectedModeButton
 ;
     end;
     $25: begin
-      MAP.MainMenuItemIndex := PKeyTable3(@DATEN.Data1400[$CE])^[UnrecoveredState[$2C]];
+      MAP.MainMenuItemIndex := PBuildMenuKeyTable(@DATEN.Data1400[$CE])^[UnrecoveredState[$2C]];
 {$IFDEF ENGLISH}
       if (DATEN.ScenarioIndex = 10) and (MAP.MainMenuItemIndex = 10) then
-        MAP.MainMenuItemIndex := PKeyTable3(@DATEN.Data1400[$CE])^[10];
+        MAP.MainMenuItemIndex := PBuildMenuKeyTable(@DATEN.Data1400[$CE])^[10];
 {$ENDIF}
 
 {$IFDEF ENGLISH}
@@ -1527,10 +1535,10 @@ end;
 { ADDRESS: MAIN 0x0003399a }
 procedure ClearMouseHistoryHold;
 type
-  TFlags3 = set of 0..7;
+  TBuildMenuFlags = set of 0..7;
 begin
   MAP.HoldMouseHistory := 0;
-  if 3 in TFlags3(MAP.PointerInput.ShiftBits) then
+  if 3 in TBuildMenuFlags(MAP.PointerInput.ShiftBits) then
     case MAP.ActiveMapToolMode of
       $10: ;
     end;
@@ -1546,23 +1554,23 @@ end;
 { ADDRESS: MAIN 0x000339c2 }
 procedure ScreenPointToMapCell(Y, X: Integer; var OutputPoint);
 type
-  TMapForm3 = packed record
+  TBuildMenuMapForm = packed record
     Prefix: array[0..$183] of Byte;
     Image: TImage;
   end;
-  PMapForm3 = ^TMapForm3;
-  TColumnOffsets3 = array[0..3, 0..1, 0..19] of Integer;
-  PColumnOffsets3 = ^TColumnOffsets3;
-  TRowOffsets3 = array[0..3, 0..1, 0..26] of Integer;
-  PRowOffsets3 = ^TRowOffsets3;
-  TStepOffsets3 = array[0..3, 0..1] of Integer;
-  PStepOffsets3 = ^TStepOffsets3;
-  TTerrainMap3 = array[0..3, 0..18] of Byte;
-  PTerrainMap3 = ^TTerrainMap3;
-  TFrames3 = array[0..18, 0..5] of Integer;
-  PFrames3 = ^TFrames3;
-  PFramePointer3 = ^PFrames3;
-  THeightOffsets3 = packed record
+  PBuildMenuMapForm = ^TBuildMenuMapForm;
+  TBuildMenuColumnOffsets = array[0..3, 0..1, 0..19] of Integer;
+  PBuildMenuColumnOffsets = ^TBuildMenuColumnOffsets;
+  TBuildMenuRowOffsets = array[0..3, 0..1, 0..26] of Integer;
+  PBuildMenuRowOffsets = ^TBuildMenuRowOffsets;
+  TBuildMenuStepOffsets = array[0..3, 0..1] of Integer;
+  PBuildMenuStepOffsets = ^TBuildMenuStepOffsets;
+  TBuildMenuTerrainMap = array[0..3, 0..18] of Byte;
+  PBuildMenuTerrainMap = ^TBuildMenuTerrainMap;
+  TBuildMenuFrames = array[0..18, 0..5] of Integer;
+  PBuildMenuFrames = ^TBuildMenuFrames;
+  PBuildMenuFramePointer = ^PBuildMenuFrames;
+  TBuildMenuHeightOffsets = packed record
     Prefix: array[0..7] of Byte;
     Values: array[0..16] of Integer;
   end;
@@ -1571,30 +1579,33 @@ var
   WorldX, WorldY, Height, Terrain, HeightPixels: Integer;
   Found: Boolean;
   ResultPoint: TPoint absolute OutputPoint;
-  Heights: THeightOffsets3 absolute DATEN.RenderOptionStorage;
+  Heights: TBuildMenuHeightOffsets absolute DATEN.RenderOptionStorage;
 begin
-  X := X - TControl(MAP.MainScreenFormPtr).Left - PMapForm3(MAP.MainScreenFormPtr)^.Image.Left;
+  X := X - TControl(MAP.MainScreenFormPtr).Left - PBuildMenuMapForm(MAP.MainScreenFormPtr)^.Image.Left;
   X := GFX.MaxInt32(0, X);
-  X := GFX.MinInt32(PMapForm3(MAP.MainScreenFormPtr)^.Image.Width, X);
-  Y := Y - TControl(MAP.MainScreenFormPtr).Top - PMapForm3(MAP.MainScreenFormPtr)^.Image.Top;
+  X := GFX.MinInt32(PBuildMenuMapForm(MAP.MainScreenFormPtr)^.Image.Width, X);
+  Y := Y - TControl(MAP.MainScreenFormPtr).Top - PBuildMenuMapForm(MAP.MainScreenFormPtr)^.Image.Top;
   Y := GFX.MaxInt32(0, Y);
-  Y := GFX.MinInt32(PMapForm3(MAP.MainScreenFormPtr)^.Image.Height, Y);
+  Y := GFX.MinInt32(PBuildMenuMapForm(MAP.MainScreenFormPtr)^.Image.Height, Y);
   Column := X div 32;
   GFX.CacheBitmapCanvasHandles;
   MouseY := Y;
   Parity := (Column mod 2 + Integer(MAP.ViewportParityBias)) mod 2;
   Found := False;
   YOffset := -16;
-  WorldX := PColumnOffsets3(MAP.ColumnTileXOffsetsPtr)^[DATEN.MapFacing, Parity, Column] + MAP.ViewportOriginXSigned +
-    PRowOffsets3(MAP.RowTileXOffsetsPtr)^[DATEN.MapFacing, Parity, 0];
-  WorldY := PColumnOffsets3(MAP.ColumnTileYOffsetsPtr)^[DATEN.MapFacing, Parity, Column] + MAP.ViewportOriginYSigned +
-    PRowOffsets3(MAP.RowTileYOffsetsPtr)^[DATEN.MapFacing, Parity, 0];
+  WorldX := PBuildMenuColumnOffsets(MAP.ColumnTileXOffsetsPtr)^[DATEN.MapFacing, Parity, Column] +
+    MAP.ViewportOriginXSigned +
+    PBuildMenuRowOffsets(MAP.RowTileXOffsetsPtr)^[DATEN.MapFacing, Parity, 0];
+  WorldY := PBuildMenuColumnOffsets(MAP.ColumnTileYOffsetsPtr)^[DATEN.MapFacing, Parity, Column] +
+    MAP.ViewportOriginYSigned +
+    PBuildMenuRowOffsets(MAP.RowTileYOffsetsPtr)^[DATEN.MapFacing, Parity, 0];
   NextParity := 1 - Parity;
   repeat
     if (WorldX >= 0) and (WorldY >= 0) and (WorldX <= 250) and (WorldY <= 250) then
     begin
       Height := DARSTELL.GetViewCornerHeight(WorldX, WorldY);
-      Terrain := PTerrainMap3(MAP.SlopeRotationTablePtr)^[DATEN.MapFacing, MAP.TerrainSlopeKindMap^[WorldX, WorldY]];
+      Terrain := PBuildMenuTerrainMap(MAP.SlopeRotationTablePtr)^[DATEN.MapFacing,
+        MAP.TerrainSlopeKindMap^[WorldX, WorldY]];
     end
     else
     begin
@@ -1608,12 +1619,13 @@ begin
       Found := True;
       YOffset := YOffset - 16;
       NextParity := 1 - NextParity;
-      WorldX := WorldX - PStepOffsets3(MAP.RowStepXTablePtr)^[DATEN.MapFacing, NextParity];
-      WorldY := WorldY - PStepOffsets3(MAP.RowStepYTablePtr)^[DATEN.MapFacing, NextParity];
+      WorldX := WorldX - PBuildMenuStepOffsets(MAP.RowStepXTablePtr)^[DATEN.MapFacing, NextParity];
+      WorldY := WorldY - PBuildMenuStepOffsets(MAP.RowStepYTablePtr)^[DATEN.MapFacing, NextParity];
       if (WorldX >= 0) and (WorldY >= 0) and (WorldX <= 250) and (WorldY <= 250) then
       begin
         Height := DARSTELL.GetViewCornerHeight(WorldX, WorldY);
-        Terrain := PTerrainMap3(MAP.SlopeRotationTablePtr)^[DATEN.MapFacing, MAP.TerrainSlopeKindMap^[WorldX, WorldY]];
+        Terrain := PBuildMenuTerrainMap(MAP.SlopeRotationTablePtr)^[DATEN.MapFacing,
+          MAP.TerrainSlopeKindMap^[WorldX, WorldY]];
       end
       else
       begin
@@ -1625,11 +1637,13 @@ begin
       PixelY := MouseY - Top;
       PixelX := X mod 32 + NextParity * 32;
       if WinProcs.GetPixel(MAP.GroundAtlasDC,
-        PFramePointer3(@MAP.Pad54DC[2])^^[Terrain, 1] + PixelX,
-        PFramePointer3(@MAP.Pad54DC[2])^^[Terrain, 2] + PixelY) = 0 then
+        PBuildMenuFramePointer(@MAP.Pad54DC[2])^^[Terrain, 1] + PixelX,
+        PBuildMenuFramePointer(@MAP.Pad54DC[2])^^[Terrain, 2] + PixelY) = 0 then
       begin
-        ResultPoint.X := WorldX - PStepOffsets3(MAP.RowStepXTablePtr)^[DATEN.MapFacing, 1 - NextParity];
-        ResultPoint.Y := WorldY - PStepOffsets3(MAP.RowStepYTablePtr)^[DATEN.MapFacing, 1 - NextParity];
+        ResultPoint.X := WorldX - PBuildMenuStepOffsets(MAP.RowStepXTablePtr)^[DATEN.MapFacing, 1
+          - NextParity];
+        ResultPoint.Y := WorldY - PBuildMenuStepOffsets(MAP.RowStepYTablePtr)^[DATEN.MapFacing, 1
+          - NextParity];
       end
       else
       begin
@@ -1638,8 +1652,8 @@ begin
       end;
     end;
     YOffset := YOffset + 16;
-    WorldX := WorldX + PStepOffsets3(MAP.RowStepXTablePtr)^[DATEN.MapFacing, NextParity];
-    WorldY := WorldY + PStepOffsets3(MAP.RowStepYTablePtr)^[DATEN.MapFacing, NextParity];
+    WorldX := WorldX + PBuildMenuStepOffsets(MAP.RowStepXTablePtr)^[DATEN.MapFacing, NextParity];
+    WorldY := WorldY + PBuildMenuStepOffsets(MAP.RowStepYTablePtr)^[DATEN.MapFacing, NextParity];
     NextParity := 1 - NextParity;
   until Found;
 end;

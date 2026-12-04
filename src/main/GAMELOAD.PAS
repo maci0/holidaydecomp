@@ -23,9 +23,9 @@ uses GFX, MAP, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN, UI
 {$F-}
 procedure InitializeIsometricCoordinateGrid;
 type
-  PPair2_6 = ^TPair2;
-  TCoordGrid6 = array[0..10, 0..60] of TPair2;
-  PCoordGrid6 = ^TCoordGrid6;
+  PSignedMapPoint = ^TSignedMapPoint;
+  TGraphicsCoordGrid = array[0..10, 0..60] of TSignedMapPoint;
+  PGraphicsCoordGrid = ^TGraphicsCoordGrid;
 { Preserve the native $18-byte frame and counters at bp-$C and bp-$E. }
 var
   ReservedBefore: array[0..9] of Byte;
@@ -34,13 +34,13 @@ var
 begin
   MAP.ViewportOriginX := $14;
   MAP.ViewportOriginY := $14;
-  PPair2_6(@MAP.SavedMapPointBits)^.X := $14;
-  PPair2_6(@MAP.SavedMapPointBits)^.Y := $14;
+  PSignedMapPoint(@MAP.SavedMapPointBits)^.X := $14;
+  PSignedMapPoint(@MAP.SavedMapPointBits)^.Y := $14;
   for Row := 0 to 60 do
     for Col := 0 to 10 do
     begin
-      PCoordGrid6(@MAP.Pad5536)^[Col, Row].X := (Row + 1) div 2 + Col;
-      PCoordGrid6(@MAP.Pad5536)^[Col, Row].Y := -Col + Row div 2;
+      PGraphicsCoordGrid(@MAP.Pad5536)^[Col, Row].X := (Row + 1) div 2 + Col;
+      PGraphicsCoordGrid(@MAP.Pad5536)^[Col, Row].Y := -Col + Row div 2;
     end;
 end;
 {$F+}
@@ -241,7 +241,7 @@ DATEN.ResetModeButtonStates
   WASNUN.UpdateProgressPercent(72, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   AUKTION.LoadAuctionTextResources;
   WASNUN.UpdateProgressPercent(75, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  BAUMENU.InitializeBuildMenu(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
+  BAUMENU.InitializeBuildMenu(BAUMENU.TBuildMenuHit(MAP.BuildMenuFormPtr^));
   WASNUN.UpdateProgressPercent(77, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   UEMAP2.InitializeOverviewWindow(UEMAP2.POverviewWindowView(@PByteValue(MAP.OverviewMapFormPtr)^)^);
   WASNUN.UpdateProgressPercent(80, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
@@ -269,7 +269,7 @@ BAUMENU.ResetMidiPlaylist
 {$ENDIF}
 ;
   WASNUN.UpdateProgressPercent(96, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  HELP.InitializeContextHintWindow(@DATMENU.TBitmapForm8(MAP.ContextHintFormSlot.FormPointer^));
+  HELP.InitializeContextHintWindow(@DATMENU.TImageBitmapFormView(MAP.ContextHintFormSlot.FormPointer^));
   WASNUN.UpdateProgressPercent(98, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   HIGHSCOR.InitializeHighScoreResources(@Byte(PPointerSlot(@MAP.HighscoreFormPtr)^^));
   WASNUN.UpdateProgressPercent(99, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
@@ -365,7 +365,7 @@ begin
   SCHIRM.PauseMainAnimationTimer;
   TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Hide;
   SABOTAGE.FreeSabotageData;
-  BAUMENU.ReleaseBuildMenuTables(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
+  BAUMENU.ReleaseBuildMenuTables(BAUMENU.TBuildMenuHit(MAP.BuildMenuFormPtr^));
   WORLDOBJ.ReleaseRegionAndActorState;
   ANIM.ReleaseAnimationSubsystem;
   BAUEN.ReleaseBuildState;

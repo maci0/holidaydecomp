@@ -1201,7 +1201,7 @@ begin
               + TControl(@Prefix[0]).Left,
             Rects^[FinanceItem].Bottom + TControl(@Prefix[0]).Top
               + Image.Top,
-            Hints.Money[FinanceItem], DATMENU.PBitmapForm8(MAP.ContextHintFormSlot.FormPointer)^);
+            Hints.Money[FinanceItem], DATMENU.PImageBitmapFormView(MAP.ContextHintFormSlot.FormPointer)^);
           TWinControl(@Prefix[0]).SetFocus;
           Found := True;
           Break;
@@ -1223,7 +1223,7 @@ begin
               + Image.Left + TControl(@Prefix[0]).Left,
             Integer(Rects^[Mode, OverviewItem].Bottom)
               + TControl(@Prefix[0]).Top + Image.Top,
-            Hints.Overview[OverviewItem], DATMENU.PBitmapForm8(MAP.ContextHintFormSlot.FormPointer)^);
+            Hints.Overview[OverviewItem], DATMENU.PImageBitmapFormView(MAP.ContextHintFormSlot.FormPointer)^);
           TWinControl(@Prefix[0]).SetFocus;
           Found := True;
           Break;
@@ -1240,7 +1240,7 @@ begin
         if MainMenuItem <> 23 then
         begin
           HELP.ShowContextHint(MenuData.Bounds[MainMenuItem].Left + Left, Top + 59,
-            Hints.Main[MainMenuItem], DATMENU.PBitmapForm8(MAP.ContextHintFormSlot.FormPointer)^);
+            Hints.Main[MainMenuItem], DATMENU.PImageBitmapFormView(MAP.ContextHintFormSlot.FormPointer)^);
           SetFocus;
           Found := True;
         end;

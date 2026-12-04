@@ -297,48 +297,48 @@ end;
 { ADDRESS: MAIN 0x001002d9 }
 procedure DrawMenuRows(SelectedMode:Word);
 type
-  PNode16=^TNode16;
-  TNode16=packed record
+  PUpperMenuNode=^TUpperMenuNode;
+  TUpperMenuNode=packed record
     Kind:Byte;
     Pad1:array[0..1]of Byte;
     X,Y:Integer;
     State:Byte;
-    Next:PNode16;
+    Next:PUpperMenuNode;
     PadC:array[0..3]of Byte;
     Value10:Integer;
     Cost12:LongInt;
   end;
-  TNodeB16=packed record
+  TUpperMenuNodeB=packed record
     Kind:Byte;
     Pad1:array[0..1]of Byte;
     X,Y:Integer;
     State:Byte;
-    Next:PNode16;
+    Next:PUpperMenuNode;
     PadC:array[$C..$14]of Byte;
     Percent15:Byte;
     Cost16:LongInt;
   end;
-  PNodeB16=^TNodeB16;
-  TKind16=packed record
+  PUpperMenuNodeB=^TUpperMenuNodeB;
+  TUpperMenuKind=packed record
     Pad0:array[0..5]of Byte;
     Weight:Integer;
     Pad8:array[0..1]of Byte;
     Category:Word;
     PadC:array[$C..$13]of Byte;
   end;
-  TKinds16=array[0..0]of TKind16;
-  PKinds16=^TKinds16;
-  TFactor16=packed record
+  TUpperMenuKinds=array[0..0]of TUpperMenuKind;
+  PUpperMenuKinds=^TUpperMenuKinds;
+  TUpperMenuFactor=packed record
     Pad0:array[0..3]of Byte;
     Value:LongInt;
     Pad8:array[8..15]of Byte;
   end;
-  TFactors16=array[0..0]of TFactor16;
-  PFactors16=^TFactors16;
-  TNames16=array[0..0]of String[255];
-  PNames16=^TNames16;
-  TEntries16=array[0..0]of Pointer;
-  PEntries16=^TEntries16;
+  TUpperMenuFactors=array[0..0]of TUpperMenuFactor;
+  PUpperMenuFactors=^TUpperMenuFactors;
+  TUpperMenuNames=array[0..0]of String[255];
+  PUpperMenuNames=^TUpperMenuNames;
+  TUpperMenuEntries=array[0..0]of Pointer;
+  PUpperMenuEntries=^TUpperMenuEntries;
   TMenuRowColorView=packed record
     Prefix:array[0..$17B]of Byte;
     Values:array[Boolean]of Word;
@@ -346,15 +346,15 @@ type
 var
   Colors:TMenuRowColorView absolute SCHLUSS.Data3200;
   Unused:Integer;
-  A,B:PNode16;
+  A,B:PUpperMenuNode;
   Count,Index:Integer;
   Menu:PMenuWindowState absolute MenuWindowOffset;
   Mode:Word absolute MenuMode;
   Selected:Integer absolute MenuSelectedIndex;
-  Entries:PEntries16 absolute MenuEntriesOffset;
+  Entries:PUpperMenuEntries absolute MenuEntriesOffset;
   Last:Integer absolute MenuLastEntryIndex;
-  RootA:PNode16 absolute FirstRegionChildHeadOffset;
-  RootB:PNode16 absolute SecondRegionChildHeadOffset;
+  RootA:PUpperMenuNode absolute FirstRegionChildHeadOffset;
+  RootB:PUpperMenuNode absolute SecondRegionChildHeadOffset;
 begin
   Unused:=0;
   BitBlt(TImage(Menu^.Image).Canvas.Handle,0,47,290,201,
@@ -369,7 +369,7 @@ begin
       begin
         with A^ do
           if (Count<=500) and (TileOwnerIdMap^[X,Y]=1) and
-            (PKinds16(BuildingAttributesPtr)^[Kind].Category=Mode) then
+            (PUpperMenuKinds(BuildingAttributesPtr)^[Kind].Category=Mode) then
           begin
             Entries^[Count]:=A;
             Inc(Count);
@@ -384,7 +384,7 @@ begin
     begin
       with B^ do
         if (Count<=500) and (TileOwnerIdMap^[X,Y]=1) and
-          (PKinds16(BuildingAttributesPtr)^[Kind].Category=Mode) then
+          (PUpperMenuKinds(BuildingAttributesPtr)^[Kind].Category=Mode) then
         begin
           Entries^[Count]:=B;
           Inc(Count);
@@ -400,28 +400,29 @@ begin
     Index:=Count+Menu^.ScrollBar.Value;
     if Index<=Last then
       case Mode of
-        0,1:with PNode16(Entries^[Index])^ do
+        0,1:with PUpperMenuNode(Entries^[Index])^ do
         begin
           DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],8,Count*16+48,100,0,0,
-            PNames16(BuildingShortNamesPtr)^[Kind]);
+            PUpperMenuNames(BuildingShortNamesPtr)^[Kind]);
           BitBlt(TImage(Menu^.Image).Canvas.Handle,108,Count*16+47,32,16,
             Menu^.MenuOffBitmap.Canvas.Handle,
-            (9-(((LongInt(Value10)*100 div PKinds16(BuildingAttributesPtr)^[Kind].Weight)-1) div 10))*32,0,$00CC0020);
+            (9-(((LongInt(Value10)*100 div PUpperMenuKinds(BuildingAttributesPtr)^[Kind].Weight)-1) div 10))*32,0,
+            $00CC0020);
           DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],108,Count*16+48,32,0,1,
-            IntToStr(LongInt(Value10)*100 div PKinds16(BuildingAttributesPtr)^[Kind].Weight));
+            IntToStr(LongInt(Value10)*100 div PUpperMenuKinds(BuildingAttributesPtr)^[Kind].Weight));
           BitBlt(TImage(Menu^.Image).Canvas.Handle,180,Count*16+47,32,16,
             Menu^.MenuOffBitmap.Canvas.Handle,
             (9-(((LongInt(State)*100 div 127)-1) div 10))*32,0,$00CC0020);
           DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],180,Count*16+48,32,0,1,
             IntToStr(LongInt(State)*100 div 127));
           DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],190,Count*16+48,100,0,2,
-            GFX.FormatScaledInteger(LongInt(Value10)*Cost12-PFactors16(BuildingPricesPtr)^[Kind].Value));
+            GFX.FormatScaledInteger(LongInt(Value10)*Cost12-PUpperMenuFactors(BuildingPricesPtr)^[Kind].Value));
         end;
       else
-        with PNodeB16(Entries^[Index])^ do
+        with PUpperMenuNodeB(Entries^[Index])^ do
         begin
           DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],8,Count*16+48,100,0,0,
-            PNames16(BuildingShortNamesPtr)^[Kind]);
+            PUpperMenuNames(BuildingShortNamesPtr)^[Kind]);
           BitBlt(TImage(Menu^.Image).Canvas.Handle,108,Count*16+47,32,16,
             Menu^.MenuOffBitmap.Canvas.Handle,
             (9-((Integer(Percent15)-1) div 10))*32,0,$00CC0020);
@@ -433,18 +434,18 @@ begin
           DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],180,Count*16+48,32,0,1,
             IntToStr(LongInt(State)*100 div 127));
           DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],190,Count*16+48,100,0,2,
-            GFX.FormatScaledInteger(LongInt(Percent15)*Cost16 div 100-PFactors16(BuildingPricesPtr)^[Kind].Value));
+            GFX.FormatScaledInteger(LongInt(Percent15)*Cost16 div 100-PUpperMenuFactors(BuildingPricesPtr)^[Kind].Value));
         end;
       end;
   end;
   if Selected<=Last then
     case Mode of
-      0,1:with PNode16(Entries^[Selected])^ do
+      0,1:with PUpperMenuNode(Entries^[Selected])^ do
         DrawBitmapText(Menu^.Image,9,200,265,67,0,1,GFX.FormatScaledInteger(Cost12 div 4));
     else
-      with PNodeB16(Entries^[Selected])^ do
+      with PUpperMenuNodeB(Entries^[Selected])^ do
         DrawBitmapText(Menu^.Image,9,200,265,67,0,1,
-          GFX.FormatScaledHundredths(((Cost16*100) div 30) div PKinds16(BuildingAttributesPtr)^[Kind].Weight));
+          GFX.FormatScaledHundredths(((Cost16*100) div 30) div PUpperMenuKinds(BuildingAttributesPtr)^[Kind].Weight));
     end;
 end;
 
@@ -468,13 +469,13 @@ type
     ScrollValue: LongInt;
   end;
   PMenuHeaderView = ^TMenuHeaderView;
-  TBitmaps16 = packed record
+  TUpperMenuBitmaps = packed record
     Pad: array[0..$21]of Byte;
     Bitmap6006,Bitmap600A:Graphics.TBitmap;
   end;
   TMenuTextLines = array[0..10]of String[255];
   PMenuTextLines = ^TMenuTextLines;
-  TPlayer16 = packed record
+  TUpperMenuPlayer = packed record
     Pad: array[0..3]of Byte;
     Name: PString;
   end;
@@ -482,9 +483,9 @@ var
   I: Integer;
   SourceDC: Word;
   Menu: PMenuHeaderView absolute MenuWindowOffset;
-  Bitmaps: TBitmaps16 absolute SharedBitmapStorage;
+  Bitmaps: TUpperMenuBitmaps absolute SharedBitmapStorage;
   Texts: PMenuTextLines absolute MenuTextTablePointer;
-  Player: TPlayer16 absolute Pad734E;
+  Player: TUpperMenuPlayer absolute Pad734E;
 begin
   SourceDC := Bitmaps.Bitmap600A.Canvas.Handle;
   for I := 0 to 10 do
@@ -539,13 +540,13 @@ procedure ShowMenu(var State:TMenuWindowState);
 type
   TMenuTextLines=array[0..10]of String[255];
   PMenuTextLines=^TMenuTextLines;
-  TPlayer16=packed record
+  TUpperMenuPlayer=packed record
     Pad:array[0..3]of Byte;
     Name:^String;
   end;
 var
   Texts:PMenuTextLines absolute MenuTextTablePointer;
-  Player:TPlayer16 absolute Pad734E;
+  Player:TUpperMenuPlayer absolute Pad734E;
   Mode:Word absolute MenuMode;
   Menu:Pointer absolute MenuWindowOffset;
 begin
@@ -1218,9 +1219,9 @@ end;
 { ADDRESS: MAIN 0x00103195 }
 procedure BeginConstructionLineDrag;
 type
-  TPair16 = packed record LowWord, HighWord: Word; end;
+  TUpperMenuPair = packed record LowWord, HighWord: Word; end;
 var
-  SavedPoint: TPair16 absolute DragPreviewEndCoordBits;
+  SavedPoint: TUpperMenuPair absolute DragPreviewEndCoordBits;
 begin
   UpdateHoveredMapTile;
   if IsValidPackedMapPoint(MAP.PLongIntValue(@HoveredTileX)^) then
@@ -1238,13 +1239,13 @@ end;
 { ADDRESS: MAIN 0x001031ed }
 procedure PlaceSelectedConstructionLine;
 type
-  TPair16 = packed record LowWord, HighWord: Word; end;
+  TUpperMenuPair = packed record LowWord, HighWord: Word; end;
 var
   Point: WORLDOBJ.TConstructionPoint;
 begin
   if DragPreviewActiveFlag <> 0 then
-    TryPlaceConstructionLine(DragPreviewStartY, DragPreviewStartX, TPair16(DragPreviewEndCoordBits).HighWord,
-      TPair16(DragPreviewEndCoordBits).LowWord, Point, 1);
+    TryPlaceConstructionLine(DragPreviewStartY, DragPreviewStartX, TUpperMenuPair(DragPreviewEndCoordBits).HighWord,
+      TUpperMenuPair(DragPreviewEndCoordBits).LowWord, Point, 1);
 end;
 
 { ADDRESS: MAIN 0x00103216 }

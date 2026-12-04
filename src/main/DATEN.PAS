@@ -268,22 +268,22 @@ end;
 { ADDRESS: MAIN 0x00020414 }
 procedure LoadEconomyLabelsAndPlayerNames;
 type
- TPath2=string[144];PPath2=^TPath2;
- TNames2=array[0..0]of string[20];PNames2=^TNames2;
+ TSessionPath=string[144];PSessionPath=^TSessionPath;
+ TSessionNames=array[0..0]of string[20];PSessionNames=^TSessionNames;
  PPointerSlot=^Pointer;
 var F:Text;I,N:Integer;Names:array[0..50]of string[12];Line:string;J,Step:Integer;
 begin
  {$I-}
- AssignFile(F,PPath2(@MAP.AuktionTxt)^+'MoDatyp.txt');
+ AssignFile(F,PSessionPath(@MAP.AuktionTxt)^+'MoDatyp.txt');
  Reset(F);
  ReadLn(F);
  for I:=0 to 7 do
-  ReadLn(F,PNames2(MAP.WindowUiState.AdvertisingCaptionsPtr)^[I]);
+  ReadLn(F,PSessionNames(MAP.WindowUiState.AdvertisingCaptionsPtr)^[I]);
  ReadLn(F);
  for I:=0 to 5 do
-  ReadLn(F,PNames2(MAP.WindowUiState.RenovationCaptionsPtr)^[I]);
+  ReadLn(F,PSessionNames(MAP.WindowUiState.RenovationCaptionsPtr)^[I]);
  CloseFile(F);
- AssignFile(F,PPath2(@MAP.AuktionTxt)^+'Namen.txt');
+ AssignFile(F,PSessionPath(@MAP.AuktionTxt)^+'Namen.txt');
  Reset(F);
  ReadLn(F,Line);
  TileOwnerDisplayNames[0]:=Line;
@@ -513,8 +513,8 @@ end;
 { ADDRESS: MAIN 0x00020faa }
 function ComputePlayerRatingScore(ReservedInput: Word): LongInt;
 type
- TMoney2=GELDMENU.TFinanceWindowStateView;
- PMoney2=^TMoney2;
+ TSessionMoney=GELDMENU.TFinanceWindowStateView;
+ PSessionMoney=^TSessionMoney;
  TRatingStatusView=packed record Pad:array[0..$2F]of Byte;Value:Byte;end;
  PRatingStatusView=^TRatingStatusView;
 var Score:LongInt;
@@ -522,7 +522,7 @@ begin
  Score:=GFX.MinInt32(100,GFX.MaxInt32(0,
    (GFX.MinInt32(100,GFX.MaxInt32(0,LongInt(PRatingStatusView(MAP.ActorStatusPtr)^.Value)))+
     GFX.MinInt32(100,GFX.MaxInt32(0,
-      GELDMENU.SumRecentFinanceHistory(1,PMoney2(MAP.FinanceMenuFormPtr)^) div 1800))+
+      GELDMENU.SumRecentFinanceHistory(1,PSessionMoney(MAP.FinanceMenuFormPtr)^) div 1800))+
     GFX.MinInt32(100,GFX.MaxInt32(0,ABRECHNE.ComputeActorNetWorth(1) div 90000)))div 3));
  if PlayerRatingPenaltyFlag<>0 then
   Score:=GFX.MaxInt32(Score div 2,GFX.MaxInt32(0,Score-10));
@@ -569,8 +569,8 @@ end;
 
 { ADDRESS: MAIN 0x0002122f }
 procedure ClearMiddleTileAtPosition;
-type TInput2 = packed record Lo, Hi: Word; end;
-var XY: TInput2 absolute Position;
+type TSessionInput = packed record Lo, Hi: Word; end;
+var XY: TSessionInput absolute Position;
 begin
   MAP.StructureTileKindMap^[XY.Lo, XY.Hi] := $FF;
   MAP.TileVisualVariantMap^[XY.Lo, XY.Hi] := Random(1);
@@ -582,10 +582,10 @@ end;
 { ADDRESS: MAIN 0x0002129e }
 procedure UpdateRandomType12Tiles;
 type
- TScale2=packed record Pad:array[0..$CB]of Byte;Scale:Integer;end;
- PScale2=^TScale2;
- TPair2=packed record X,Y:Integer;end;
-var Row,Col,I:Integer;P:TPair2;
+ TSessionScale=packed record Pad:array[0..$CB]of Byte;Scale:Integer;end;
+ PSessionScale=^TSessionScale;
+ TSignedMapPoint=packed record X,Y:Integer;end;
+var Row,Col,I:Integer;P:TSignedMapPoint;
 begin
  for I:=1 to 30 do
  begin
@@ -593,13 +593,14 @@ begin
   Col:=Random(250);
   if MAP.StructureTileKindMap^[Row,Col]=$C then
   begin
-   case Integer(MAP.TileVisualVariantMap^[Row,Col]) mod PScale2(MAP.Sel10Board)^.Scale of
+   case Integer(MAP.TileVisualVariantMap^[Row,Col]) mod PSessionScale(MAP.Sel10Board)^.Scale of
     8:Inc(MAP.TileVisualVariantMap^[Row,Col]);
     9:MAP.TileVisualVariantMap^[Row,Col]:=MAP.TileVisualVariantMap^[Row,Col]-9+Random(8);
    else
     if Random(100)<60 then
     begin
-     MAP.TileVisualVariantMap^[Row,Col]:=Integer(MAP.TileVisualVariantMap^[Row,Col]) div PScale2(MAP.Sel10Board)^.Scale;
+     MAP.TileVisualVariantMap^[Row,Col]:=Integer(MAP.TileVisualVariantMap^[Row,Col]) div PSessionScale(
+       MAP.Sel10Board)^.Scale;
      MAP.StructureTileKindMap^[Row,Col]:=$FF;
      GFX.ApplyTileCoarseMapEffectAndRedraw(Row,Col,$C,1);
     end;
@@ -1007,10 +1008,10 @@ end;
 { ADDRESS: MAIN 0x00021ae2 }
 function StepPriceUp(N: LongInt;Kind: Byte): LongInt;
 type
- TItem2=packed record Pad:array[0..9]of Byte;Kind:Integer;Tail:array[0..7]of Byte;end;
- TItems2=array[0..0]of TItem2;PItems2=^TItems2;
- TValue2=packed record Pad:array[0..7]of Byte;Value:LongInt;Tail:array[0..3]of Byte;end;
- TValues2=array[0..0]of TValue2;PValues2=^TValues2;
+ TSessionItem=packed record Pad:array[0..9]of Byte;Kind:Integer;Tail:array[0..7]of Byte;end;
+ TSessionItems=array[0..0]of TSessionItem;PSessionItems=^TSessionItems;
+ TSessionValue=packed record Pad:array[0..7]of Byte;Value:LongInt;Tail:array[0..3]of Byte;end;
+ TSessionValues=array[0..0]of TSessionValue;PSessionValues=^TSessionValues;
 var R:LongInt;
 begin
  if N<640 then R:=N+40
@@ -1019,12 +1020,12 @@ begin
  else if N<40960 then R:=N+2560
  else if N<163840 then R:=N+10240
  else R:=GFX.MinInt32(1000000,N+40960);
- case PItems2(MAP.BuildingAttributesPtr)^[Kind].Kind of
-  9,10,11:R:=GFX.MinInt32(R,PValues2(MAP.BuildingPricesPtr)^[Kind].Value);
+ case PSessionItems(MAP.BuildingAttributesPtr)^[Kind].Kind of
+  9,10,11:R:=GFX.MinInt32(R,PSessionValues(MAP.BuildingPricesPtr)^[Kind].Value);
  else
   if Kind in BasePriceCappedBuildingKinds then
-   R:=GFX.MinInt32(R,PValues2(MAP.BuildingPricesPtr)^[Kind].Value)
-  else R:=GFX.MinInt32(R,PValues2(MAP.BuildingPricesPtr)^[Kind].Value*3);
+   R:=GFX.MinInt32(R,PSessionValues(MAP.BuildingPricesPtr)^[Kind].Value)
+  else R:=GFX.MinInt32(R,PSessionValues(MAP.BuildingPricesPtr)^[Kind].Value*3);
  end;
  StepPriceUp:=R;
 end;
@@ -1318,23 +1319,23 @@ end;
 { ADDRESS: MAIN 0x0002254d }
 procedure SetMapOrientation;
 type
- TMapState2=SCHIRM.TMainWindowStateView;
- PMapState2=^TMapState2;
+ TSessionMapState=SCHIRM.TMainWindowStateView;
+ PSessionMapState=^TSessionMapState;
  TBuildMenuStatusByteView=packed record Pad:array[0..$1FD]of Byte;BuildMenuOpenedFlag:Byte;end;
  PBuildMenuStatusByteView=^TBuildMenuStatusByteView;
- TImage2=packed record Pad:array[0..$18B]of Byte;Image:TControl;end;
- PImage2=^TImage2;
+ TSessionImage=packed record Pad:array[0..$18B]of Byte;Image:TControl;end;
+ PSessionImage=^TSessionImage;
 begin
   ANIM.ClearInitialActorSlotKinds;
   UEMAP2.EraseOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
   MapFacingStateView := ShortInt(Orientation);
-  SCHIRM.SetScrollCoordinatesFromViewportOrigin(PMapState2(MAP.MainScreenFormPtr)^);
+  SCHIRM.SetScrollCoordinatesFromViewportOrigin(PSessionMapState(MAP.MainScreenFormPtr)^);
   MapOrientationSetFlag := 1;
-  SCHIRM.RefreshMainMapScrollbars(PMapState2(MAP.MainScreenFormPtr)^);
-  SCHIRM.RedrawMainMap(@PMapState2(MAP.MainScreenFormPtr)^);
+  SCHIRM.RefreshMainMapScrollbars(PSessionMapState(MAP.MainScreenFormPtr)^);
+  SCHIRM.RedrawMainMap(@PSessionMapState(MAP.MainScreenFormPtr)^);
   ANIM.RenderAnimationFrame;
   UEMAP2.DrawOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
-  PImage2(MAP.OverviewMapFormPtr)^.Image.Refresh;
+  PSessionImage(MAP.OverviewMapFormPtr)^.Image.Refresh;
   if PBuildMenuStatusByteView(MAP.BuildMenuFormPtr)^.BuildMenuOpenedFlag <> 0 then
     BAUMENU.RefreshSelectedBuildingPreview(MAP.BuildMenuFormPtr^);
 end;
@@ -1344,10 +1345,10 @@ end;
 procedure ReturnToStartMenu;
 type
  PPointerSlot=^Pointer;
- TStartRec2=START.TStartWindowStateView;
- PStartRec2=^TStartRec2;
- TControlTable2=array[0..16]of TForm;
- PControlTable2=^TControlTable2;
+ TSessionStartRec=START.TStartWindowStateView;
+ PSessionStartRec=^TSessionStartRec;
+ TSessionControlTable=array[0..16]of TForm;
+ PSessionControlTable=^TSessionControlTable;
 {$IFDEF ENGLISH}
 var I:ShortInt;RequiredMediaPresent:Boolean;MessageText:string;
 {$ELSE}
@@ -1356,7 +1357,7 @@ var I:ShortInt;
 begin
  MONITOR.SaveGameToFile(MAP.MapScenarioSoundPaths.MapDirectory+'Last.map');
  for I:=0 to 16 do
-  if(I<>11)and(I<>10)then PControlTable2(@MAP.WindowUiState.References)^[I].Hide;
+  if(I<>11)and(I<>10)then PSessionControlTable(@MAP.WindowUiState.References)^[I].Hide;
 
 {$IFDEF ENGLISH}
 GAMELOAD.ReleaseGameSession
@@ -1398,7 +1399,7 @@ GFX.InitializeGameResources
  TControl(MAP.BackgroundFormPtr).Enabled:=True;
 {$ENDIF}
  PPointerSlot(@MAP.StartFormPtr)^:=Pointer(START.TStartform.Create(Application));
- START.InitializeStartWindow(PStartRec2(PPointerSlot(@MAP.StartFormPtr)^)^);
+ START.InitializeStartWindow(PSessionStartRec(PPointerSlot(@MAP.StartFormPtr)^)^);
  START.ShowStartWindow(START.PStartModeControlsView(PPointerSlot(@MAP.StartFormPtr)^)^);
  TControl(PPointerSlot(@MAP.StartFormPtr)^).Enabled:=True;
 end;
@@ -1412,45 +1413,45 @@ end;
 { ADDRESS: MAIN 0x000226fa }
 procedure RefreshGameWindowState;
 type
- TMainState2=SCHIRM.TMainWindowStateView;
- PMainState2=^TMainState2;
- TMoneyState2=GELDMENU.TFinanceWindowStateView;
- PMoneyState2=^TMoneyState2;
- TDrawObj2=packed record Native:UIBASE.TBitmapControlCallView;Tail:array[0..259]of Byte;end;
- TMain2=packed record
+ TSessionMainState=SCHIRM.TMainWindowStateView;
+ PSessionMainState=^TSessionMainState;
+ TSessionMoneyState=GELDMENU.TFinanceWindowStateView;
+ PSessionMoneyState=^TSessionMoneyState;
+ TSessionDrawObj=packed record Native:UIBASE.TBitmapControlCallView;Tail:array[0..259]of Byte;end;
+ TSessionMain=packed record
   Pad:array[0..$183]of Byte;Image:TControl;
   Pad188:array[0..19]of Byte;DC:Pointer;
-  Pad1A0:array[0..619]of Byte;DrawObj:TDrawObj2;
+  Pad1A0:array[0..619]of Byte;DrawObj:TSessionDrawObj;
  end;
- PMain2=^TMain2;
- TMoney2=packed record
+ PSessionMain=^TSessionMain;
+ TSessionMoney=packed record
   Pad:array[0..$17F]of Byte;DC:Pointer;
-  Pad184:array[0..$512]of Byte;ToggleObj:TDrawObj2;Flag:Byte;
+  Pad184:array[0..$512]of Byte;ToggleObj:TSessionDrawObj;Flag:Byte;
  end;
- PMoney2=^TMoney2;
- TBuild2=packed record Pad:array[0..$1FD]of Byte;Active:Byte;end;
- PBuild2=^TBuild2;
+ PSessionMoney=^TSessionMoney;
+ TSessionBuild=packed record Pad:array[0..$1FD]of Byte;Active:Byte;end;
+ PSessionBuild=^TSessionBuild;
 begin
  if MusicOptionsView[1]=0 then
   BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Close
  else BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Open;
  UEMAP2.ResetOverviewToLargeLayout(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
- if PBuild2(MAP.BuildMenuFormPtr)^.Active<>0 then
-  BAUMENU.RefreshBuildMenuForActiveTool(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
+ if PSessionBuild(MAP.BuildMenuFormPtr)^.Active<>0 then
+  BAUMENU.RefreshBuildMenuForActiveTool(BAUMENU.TBuildMenuHit(MAP.BuildMenuFormPtr^));
  if TControl(MAP.CompassFormPtr).Height>0 then
   KOMPASS.RefreshCompassModeSelection(INFOBOXU.TCompassStateView(MAP.CompassFormPtr^));
- if PMoney2(MAP.FinanceMenuFormPtr)^.Flag<>FinanceToggleSelection then
-  UIBASE.ToggleBitmapSelection(PMoney2(MAP.FinanceMenuFormPtr)^.DC,PMoney2(MAP.FinanceMenuFormPtr)^.ToggleObj);
- GELDMENU.RefreshFinanceSelection(PMoneyState2(MAP.FinanceMenuFormPtr)^);
- SCHIRM.SetScrollCoordinatesFromViewportOrigin(PMainState2(MAP.MainScreenFormPtr)^);
- SCHIRM.RefreshMainMapScrollbars(PMainState2(MAP.MainScreenFormPtr)^);
- SCHIRM.RedrawMainMap(@PMain2(MAP.MainScreenFormPtr)^);
+ if PSessionMoney(MAP.FinanceMenuFormPtr)^.Flag<>FinanceToggleSelection then
+  UIBASE.ToggleBitmapSelection(PSessionMoney(MAP.FinanceMenuFormPtr)^.DC,PSessionMoney(MAP.FinanceMenuFormPtr)^.ToggleObj);
+ GELDMENU.RefreshFinanceSelection(PSessionMoneyState(MAP.FinanceMenuFormPtr)^);
+ SCHIRM.SetScrollCoordinatesFromViewportOrigin(PSessionMainState(MAP.MainScreenFormPtr)^);
+ SCHIRM.RefreshMainMapScrollbars(PSessionMainState(MAP.MainScreenFormPtr)^);
+ SCHIRM.RedrawMainMap(@PSessionMain(MAP.MainScreenFormPtr)^);
  WORLDOBJ.AdjustActorBalance(0,1);
  GFX.DrawRightInfoText(GFX.FormatCalendarDate(GFX.PCalendarTextView(MAP.GameCalendar)^));
  DeactivateModeButton(3);
  RefreshModeButtonBar;
- PMain2(MAP.MainScreenFormPtr)^.Image.Refresh;
- PMain2(MAP.MainScreenFormPtr)^.DrawObj.Native.Draw(PMain2(MAP.MainScreenFormPtr)^.DC);
+ PSessionMain(MAP.MainScreenFormPtr)^.Image.Refresh;
+ PSessionMain(MAP.MainScreenFormPtr)^.DrawObj.Native.Draw(PSessionMain(MAP.MainScreenFormPtr)^.DC);
  TControl(MAP.MainScreenFormPtr).BringToFront;
 end;
 
@@ -1458,24 +1459,24 @@ end;
 { ADDRESS: MAIN 0x00022820 }
 procedure ApplyAudioAndRefreshWindows;
 type
- TMainState2=SCHIRM.TMainWindowStateView;
- PMainState2=^TMainState2;
- TMoneyState2=GELDMENU.TFinanceWindowStateView;
- PMoneyState2=^TMoneyState2;
- TDrawObj2=packed record Native:UIBASE.TBitmapControlCallView;Tail:array[0..259]of Byte;end;
- TMain2=packed record
+ TSessionMainState=SCHIRM.TMainWindowStateView;
+ PSessionMainState=^TSessionMainState;
+ TSessionMoneyState=GELDMENU.TFinanceWindowStateView;
+ PSessionMoneyState=^TSessionMoneyState;
+ TSessionDrawObj=packed record Native:UIBASE.TBitmapControlCallView;Tail:array[0..259]of Byte;end;
+ TSessionMain=packed record
   Pad:array[0..$183]of Byte;Image:TControl;
   Pad188:array[0..19]of Byte;DC:Pointer;
-  Pad1A0:array[0..619]of Byte;DrawObj:TDrawObj2;
+  Pad1A0:array[0..619]of Byte;DrawObj:TSessionDrawObj;
  end;
- PMain2=^TMain2;
- TMoney2=packed record
+ PSessionMain=^TSessionMain;
+ TSessionMoney=packed record
   Pad:array[0..$17F]of Byte;DC:Pointer;
-  Pad184:array[0..$512]of Byte;ToggleObj:TDrawObj2;Flag:Byte;
+  Pad184:array[0..$512]of Byte;ToggleObj:TSessionDrawObj;Flag:Byte;
  end;
- PMoney2=^TMoney2;
- TBuild2=packed record Pad:array[0..$1FD]of Byte;Active:Byte;end;
- PBuild2=^TBuild2;
+ PSessionMoney=^TSessionMoney;
+ TSessionBuild=packed record Pad:array[0..$1FD]of Byte;Active:Byte;end;
+ PSessionBuild=^TSessionBuild;
 begin
 
 {$IFDEF ENGLISH}
@@ -1497,23 +1498,23 @@ SOUND.SetWaveOutputVolume
   BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Close;
  end;
  UEMAP2.ResetOverviewToLargeLayout(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
- if PBuild2(MAP.BuildMenuFormPtr)^.Active<>0 then
-  BAUMENU.RefreshBuildMenuForActiveTool(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
+ if PSessionBuild(MAP.BuildMenuFormPtr)^.Active<>0 then
+  BAUMENU.RefreshBuildMenuForActiveTool(BAUMENU.TBuildMenuHit(MAP.BuildMenuFormPtr^));
  if TControl(MAP.CompassFormPtr).Height>0 then
   KOMPASS.RefreshCompassModeSelection(INFOBOXU.TCompassStateView(MAP.CompassFormPtr^));
- if PMoney2(MAP.FinanceMenuFormPtr)^.Flag<>FinanceToggleSelection then
-  UIBASE.ToggleBitmapSelection(PMoney2(MAP.FinanceMenuFormPtr)^.DC,PMoney2(MAP.FinanceMenuFormPtr)^.ToggleObj);
- GELDMENU.RefreshFinanceSelection(PMoneyState2(MAP.FinanceMenuFormPtr)^);
- SCHIRM.SetScrollCoordinatesFromViewportOrigin(PMainState2(MAP.MainScreenFormPtr)^);
- SCHIRM.RefreshMainMapScrollbars(PMainState2(MAP.MainScreenFormPtr)^);
- SCHIRM.RedrawMainMap(@PMain2(MAP.MainScreenFormPtr)^);
+ if PSessionMoney(MAP.FinanceMenuFormPtr)^.Flag<>FinanceToggleSelection then
+  UIBASE.ToggleBitmapSelection(PSessionMoney(MAP.FinanceMenuFormPtr)^.DC,PSessionMoney(MAP.FinanceMenuFormPtr)^.ToggleObj);
+ GELDMENU.RefreshFinanceSelection(PSessionMoneyState(MAP.FinanceMenuFormPtr)^);
+ SCHIRM.SetScrollCoordinatesFromViewportOrigin(PSessionMainState(MAP.MainScreenFormPtr)^);
+ SCHIRM.RefreshMainMapScrollbars(PSessionMainState(MAP.MainScreenFormPtr)^);
+ SCHIRM.RedrawMainMap(@PSessionMain(MAP.MainScreenFormPtr)^);
  WORLDOBJ.AdjustActorBalance(0,1);
  GFX.DrawRightInfoText(GFX.FormatCalendarDate(GFX.PCalendarTextView(MAP.GameCalendar)^));
  DeactivateModeButton(3);
  RefreshModeButtonBar;
- PMain2(MAP.MainScreenFormPtr)^.Image.Refresh;
+ PSessionMain(MAP.MainScreenFormPtr)^.Image.Refresh;
  TControl(MAP.MainScreenFormPtr).Enabled:=True;
- PMain2(MAP.MainScreenFormPtr)^.DrawObj.Native.Draw(PMain2(MAP.MainScreenFormPtr)^.DC);
+ PSessionMain(MAP.MainScreenFormPtr)^.DrawObj.Native.Draw(PSessionMain(MAP.MainScreenFormPtr)^.DC);
  TControl(MAP.MainScreenFormPtr).BringToFront;
  RestoreWindowEnabledStates;
 end;
@@ -1522,8 +1523,8 @@ end;
 { ADDRESS: MAIN 0x00022970 }
 procedure SaveAndDisableOtherWindows;
 type
-  TControlTable2 = array[0..16] of TControl;
-  PControlTable2 = ^TControlTable2;
+  TSessionControlTable = array[0..16] of TControl;
+  PSessionControlTable = ^TSessionControlTable;
 var
   WindowIndex: ShortInt;
 begin
@@ -1531,69 +1532,69 @@ begin
     if (WindowIndex <> $B) and (WindowIndex <> $A) then
     begin
       MAP.WindowUiState.EnabledStates[WindowIndex] :=
-        Byte(PControlTable2(@MAP.WindowUiState.References)^[WindowIndex].Enabled);
+        Byte(PSessionControlTable(@MAP.WindowUiState.References)^[WindowIndex].Enabled);
       if WindowIndex <> ShortInt(KeepEnabledIndex) then
-        PControlTable2(@MAP.WindowUiState.References)^[WindowIndex].Enabled := False;
+        PSessionControlTable(@MAP.WindowUiState.References)^[WindowIndex].Enabled := False;
     end;
 end;
 
 { ADDRESS: MAIN 0x000229cc }
 procedure RestoreWindowEnabledStates;
 type
-  TControlTable2 = array[0..16] of TControl;
-  PControlTable2 = ^TControlTable2;
+  TSessionControlTable = array[0..16] of TControl;
+  PSessionControlTable = ^TSessionControlTable;
 var
   I: ShortInt;
 begin
   for I := 0 to $10 do
     if (I <> $B) and (I <> $A) then
-      PControlTable2(@MAP.WindowUiState.References)^[I].Enabled := Boolean(MAP.WindowUiState.EnabledStates[I]);
+      PSessionControlTable(@MAP.WindowUiState.References)^[I].Enabled := Boolean(MAP.WindowUiState.EnabledStates[I]);
 end;
 
 { ADDRESS: MAIN 0x00022a0c }
 procedure EnableGameWindowsIfUnblocked;
 type
-  TEnableState2 = packed record
+  TSessionEnableState = packed record
     Pad: array[0..$1E5] of Byte;
     InfoBoxActive: Byte;
   end;
-  PEnableState2 = ^TEnableState2;
-  TControlTable2 = array[0..16] of TControl;
-  PControlTable2 = ^TControlTable2;
+  PSessionEnableState = ^TSessionEnableState;
+  TSessionControlTable = array[0..16] of TControl;
+  PSessionControlTable = ^TSessionControlTable;
   PPointerSlot = ^Pointer;
 var
   I: ShortInt;
 begin
-  if (PEnableState2(MAP.InfoBoxFormPtr)^.InfoBoxActive = 0) and
+  if (PSessionEnableState(MAP.InfoBoxFormPtr)^.InfoBoxActive = 0) and
      not TControl(PPointerSlot(@MAP.EndingMusicStateView[4])^).Visible then
     for I := 0 to $10 do
       if (I <> $B) and (I <> $A) then
-        PControlTable2(@MAP.WindowUiState.References)^[I].Enabled := True;
+        PSessionControlTable(@MAP.WindowUiState.References)^[I].Enabled := True;
 end;
 
 { ADDRESS: MAIN 0x00022a5a }
 procedure RestoreAndFocusGameWindows;
 type
-  TEnableState2 = packed record
+  TSessionEnableState = packed record
     Pad: array[0..$1E5] of Byte;
     InfoBoxActive: Byte;
   end;
-  PEnableState2 = ^TEnableState2;
-  TControlTable2 = array[0..16] of TControl;
-  PControlTable2 = ^TControlTable2;
+  PSessionEnableState = ^TSessionEnableState;
+  TSessionControlTable = array[0..16] of TControl;
+  PSessionControlTable = ^TSessionControlTable;
   PPointerSlot = ^Pointer;
 var
   I: ShortInt;
 begin
-  if (PEnableState2(MAP.InfoBoxFormPtr)^.InfoBoxActive = 0) and
+  if (PSessionEnableState(MAP.InfoBoxFormPtr)^.InfoBoxActive = 0) and
      not TControl(PPointerSlot(@MAP.EndingMusicStateView[4])^).Visible then
   begin
     Application.Restore;
     Application.ProcessMessages;
     for I := 0 to $10 do
       if (I <> $B) and (I <> $A) then
-        PControlTable2(@MAP.WindowUiState.References)^[I].BringToFront;
-    PControlTable2(@MAP.WindowUiState.References)^[13].BringToFront;
+        PSessionControlTable(@MAP.WindowUiState.References)^[I].BringToFront;
+    PSessionControlTable(@MAP.WindowUiState.References)^[13].BringToFront;
   end;
 end;
 
@@ -1652,7 +1653,7 @@ begin
    end
    else
    begin
-    BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
+    BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuHit(MAP.BuildMenuFormPtr^));
     SetMappedModeFlag(MAP.ActiveMapToolMode);
    end;
  end
@@ -1697,17 +1698,17 @@ end;
 procedure ToggleSelectedModeButton;
 type
  PPointerSlot=^Pointer;
- TBytes2=array[0..0]of Byte;
- PBytes2=^TBytes2;
- TWordPair2=packed record Lo,Hi:Word;end;
- PWordPair2=^TWordPair2;
+ TSessionBytes=array[0..0]of Byte;
+ PSessionBytes=^TSessionBytes;
+ TSessionWordPair=packed record Lo,Hi:Word;end;
+ PSessionWordPair=^TSessionWordPair;
 begin
  if MAP.MainMenuItemIndex<>23 then
  begin
 
 SOUND.PlaySoundEffect
 (9);
-  if PBytes2(@MAP.Pad651A)^[ShortInt(MAP.MainMenuItemIndex)]=1 then
+  if PSessionBytes(@MAP.Pad651A)^[ShortInt(MAP.MainMenuItemIndex)]=1 then
   begin
    DeactivateModeButton(ShortInt(MAP.MainMenuItemIndex));
    case ShortInt(MAP.MainMenuItemIndex)of
@@ -1764,44 +1765,44 @@ end;
     7:MAP.ActiveMapToolMode:=7;
     8:MAP.ActiveMapToolMode:=8;
     9:begin MAP.ActiveMapToolMode:=9;
-BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
+BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuHit(MAP.BuildMenuFormPtr^));
 end;
     10:begin MAP.ActiveMapToolMode:=10;
-BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
+BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuHit(MAP.BuildMenuFormPtr^));
 end;
     11:begin MAP.ActiveMapToolMode:=11;
-BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
+BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuHit(MAP.BuildMenuFormPtr^));
 end;
     12:begin MAP.ActiveMapToolMode:=12;
-BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
+BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuHit(MAP.BuildMenuFormPtr^));
 end;
     13:begin MAP.ActiveMapToolMode:=13;
-BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
+BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuHit(MAP.BuildMenuFormPtr^));
 end;
     14:begin MAP.ActiveMapToolMode:=14;
-BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
+BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuHit(MAP.BuildMenuFormPtr^));
 end;
     15:begin MAP.ActiveMapToolMode:=15;
-BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
+BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuHit(MAP.BuildMenuFormPtr^));
 end;
     16:begin MAP.ActiveMapToolMode:=16;
 MAP.DragPreviewStartX:=MAP.HoveredTileX;
 MAP.DragPreviewStartY:=MAP.HoveredTileY;
-PWordPair2(@MAP.DragPreviewEndCoordBits)^.Lo:=MAP.HoveredTileX;
-PWordPair2(@MAP.DragPreviewEndCoordBits)^.Hi:=MAP.HoveredTileY;
+PSessionWordPair(@MAP.DragPreviewEndCoordBits)^.Lo:=MAP.HoveredTileX;
+PSessionWordPair(@MAP.DragPreviewEndCoordBits)^.Hi:=MAP.HoveredTileY;
 MAP.SelectedConstructionKindWord:=1;
 end;
     17:begin MAP.ActiveMapToolMode:=17;
-BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
+BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuHit(MAP.BuildMenuFormPtr^));
 end;
     18:begin MAP.ActiveMapToolMode:=18;
-BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
+BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuHit(MAP.BuildMenuFormPtr^));
 end;
     19:begin MAP.ActiveMapToolMode:=19;
-BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
+BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuHit(MAP.BuildMenuFormPtr^));
 end;
     20:begin MAP.ActiveMapToolMode:=20;
-BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
+BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuHit(MAP.BuildMenuFormPtr^));
 end;
     21:begin MAP.ActiveMapToolMode:=21;
 TForm(PPointerSlot(@MAP.Pad65C0)^).Show;

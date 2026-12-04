@@ -85,15 +85,15 @@ type
     Prefix:array[0..3] of Byte;
     Currency,SabotageHeadingText,SabotageCancelButtonText,SabotageApplyButtonText:PShortString;
   end;
-  TSaboItem5 = packed record
+  TSabotageListEntry = packed record
     Name:string[20];
     ImageName:string[12];
     Description,Description2:string;
     Cost:LongInt;
     Values:array[0..5] of Integer;
   end;
-  TSaboItems5 = array[0..8] of TSaboItem5;
-  PSaboItems5 = ^TSaboItems5;
+  TSabotageListEntries = array[0..8] of TSabotageListEntry;
+  PSabotageListEntries = ^TSabotageListEntries;
   TAuctionItemBitmapNames = array[0..0] of string[38];
   PAuctionItemBitmapNames = ^TAuctionItemBitmapNames;
   TAuctionBidderSeatMap = packed record

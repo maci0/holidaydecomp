@@ -6368,8 +6368,8 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual((body[0].mnemonic, body[0].op_str), ('enter', '0xa, 0'))
         self.assertEqual((body[-1].mnemonic, body[-1].op_str), ('retf', '2'))
         source = (ROOT / 'src/main/EREIGN.PAS').read_text()
-        self.assertIn('GridSize18 = 1 div Ord(SizeOf(TGrid18) = $F619);', source)
-        self.assertIn('PGrid18(MAP.PrimaryActorTileStateMap)', source)
+        self.assertIn('GridSize18 = 1 div Ord(SizeOf(TEventGrid) = $F619);', source)
+        self.assertIn('PEventGrid(MAP.PrimaryActorTileStateMap)', source)
 
     def test_event_spawn_preserves_native_packed_coordinate(self) -> None:
         import decompile
@@ -6555,14 +6555,14 @@ class NativeRecoveryTest(unittest.TestCase):
     def test_house_map_writer_keeps_header_extents_and_file_order(self) -> None:
         import gen_tree
         body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('procedure SaveTerrainMapToFile('))
-        self.assertIn('TMapHeader9 = packed array[0..$FF] of Byte;', body)
-        self.assertIn('Headers: TMapHeaders9 absolute DataVal.Data2E00;', body)
+        self.assertIn('TMonitorMapHeader = packed array[0..$FF] of Byte;', body)
+        self.assertIn('Headers: TMonitorMapHeaders absolute DataVal.Data2E00;', body)
         self.assertEqual(0x2E00 + 0x1D6, 0x2FD6)
         self.assertEqual(0x2FD6 + 256, 0x30D6)
         operations = ['Assign(F, FileName);', 'Rewrite(F, 1);',
-                      'BlockWrite(F, Headers.BeforeMap, SizeOf(TMapHeader9));',
+                      'BlockWrite(F, Headers.BeforeMap, SizeOf(TMonitorMapHeader));',
                       'STATEIO.WriteTerrainSnapshot(F);',
-                      'BlockWrite(F, Headers.AfterMap, SizeOf(TMapHeader9));', 'Close(F);']
+                      'BlockWrite(F, Headers.AfterMap, SizeOf(TMonitorMapHeader));', 'Close(F);']
         self.assertEqual([body.index(x) for x in operations], sorted(body.index(x) for x in operations))
         self.assertIn('{$I-}', body)
         original = _image().data_segment().data
@@ -6590,7 +6590,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(body.count('TV.MediaPlayer2.Open;'), 5)
         self.assertEqual(body.count('Ticks := WinProcs.GetTickCount;'), 5)
         self.assertEqual(628 + 3 * 145 + 1, 1064)
-        self.assertIn('Categories: TCategories9 absolute DataVal.NewsCategoryByMessageKind;', body)
+        self.assertIn('Categories: TMonitorCategories absolute DataVal.NewsCategoryByMessageKind;', body)
         self.assertIn('case Categories.Kind[MessageKind] of', body)
         self.assertNotIn('Pad1984:', body)
         original = _image().data_segment().data
@@ -6676,8 +6676,8 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('IsMonitorControlHit(X, Y, 5) and (MAP.NewsMonitorInputReady = 0) and (Region = 5)', body)
         self.assertIn('if Region = 6 then\n    TV.ClientHeight := $14F;', body)
         self.assertIn('Bounds.Right - Bounds.Left,', body)
-        self.assertIn('TLabelText9 = string[30];', body)
-        self.assertIn('PLabelText9(MAP.NewsTitleTextPtr)^', body)
+        self.assertIn('TMonitorLabelText = string[30];', body)
+        self.assertIn('PMonitorLabelText(MAP.NewsTitleTextPtr)^', body)
         self.assertIn('if MAP.NewsMonitorCloseRequested = 0 then\n    DrawNewsEntry(MAP.SelectedNewsIndex);', body)
         self.assertTrue(body.endswith('  MAP.NewsMonitorInputReady := 1;\nend;'))
 
@@ -6687,7 +6687,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('Photo := Graphics.TBitmap.Create;', body)
         self.assertLess(body.index('Photo.LoadFromFile('), body.index('Photo.Free;'))
         self.assertLess(body.index('Photo.Free;'), body.index('if MAP.NewsCenterOnEvent = 1 then'))
-        self.assertIn('array[0..89] of TMediaName9;', body)
+        self.assertIn('array[0..89] of TMonitorMediaName;', body)
         self.assertIn('Image, Video, Sound: string[12];', body)
         self.assertEqual(body.count('WinProcs.BitBlt('), 3)
         self.assertEqual(body.count('GFX.DrawBitmapText('), 2)
@@ -7499,7 +7499,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('SCHLUSS.WriteRegionState(F);', body)
         self.assertIn('Close(F);\n  Reset(F, 1);\n  Seek(F, FileSize(F));', body)
         self.assertIn('MONITOR.WriteNewsMonitorState(F);', body)
-        self.assertIn('SCHIRM.WriteMainWindowState(F, PStateFile9(MAP.MainScreenFormPtr)^);', body)
+        self.assertIn('SCHIRM.WriteMainWindowState(F, PMonitorStateFile(MAP.MainScreenFormPtr)^);', body)
         self.assertEqual(body.count('Close(F);'), 2)
         self.assertLess(body.index('Seek(F, FileSize(F));'), body.index('MONITOR.WriteNewsMonitorState(F);'))
         self.assertNotIn('BlockRead', body)
@@ -7512,7 +7512,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('STATEIO.ReadCoreGameState(F);', body)
         self.assertIn('SCHLUSS.ReadRegionState(F);', body)
         self.assertIn('MONITOR.ReadNewsMonitorState(F);', body)
-        self.assertIn('SCHIRM.ReadMainWindowState(F, PStateFile9(MAP.MainScreenFormPtr)^);', body)
+        self.assertIn('SCHIRM.ReadMainWindowState(F, PMonitorStateFile(MAP.MainScreenFormPtr)^);', body)
         self.assertEqual(body.count('Close(F);'), 1)
         self.assertLess(body.index('MONITOR.ReadNewsMonitorState(F);'), body.index('SCHIRM.ReadMainWindowState'))
         self.assertNotIn('Rewrite', body)
@@ -7814,7 +7814,7 @@ class NativeRecoveryTest(unittest.TestCase):
                             if row[0].startswith('function IsMonitorControlHit('))
         self.assertIn('Region: ShortInt): Boolean;', decl)
         self.assertIn('Pad: array[0..81] of Byte;', body)
-        self.assertIn('Rows: array[0..6] of TBounds9;', body)
+        self.assertIn('Rows: array[0..6] of TMonitorBounds;', body)
         self.assertIn('AMin, BMin, AMax, BMax: Integer;', body)
         self.assertIn('absolute DataVal.Data1A00_0000;', body)
         self.assertLessEqual(82 + 7 * 8, 142)

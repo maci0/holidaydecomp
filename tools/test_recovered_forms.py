@@ -139,8 +139,8 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("EndMenuBoundsOffset = FileMenuBoundsCount * 8;", types)
         self.assertIn("TCommonMenuCaptions = array[0..CommonMenuCaptionCount - 1] of string;", types)
         self.assertIn("PCommonMenuCaptions = ^TCommonMenuCaptions;", types)
-        self.assertIn("TMenuText8 = DATEN.TCommonMenuCaptions;", gen_tree._MEASURED_TYPES[8])
-        self.assertIn("PMenuText8 = DATEN.PCommonMenuCaptions;", gen_tree._MEASURED_TYPES[8])
+        self.assertIn("TFileMenuText = DATEN.TCommonMenuCaptions;", gen_tree._MEASURED_TYPES[8])
+        self.assertIn("PFileMenuText = DATEN.PCommonMenuCaptions;", gen_tree._MEASURED_TYPES[8])
         self.assertIn("TFileMenuBoundsRows = array[0..DATEN.FileMenuBoundsCount - 1] of TFileMenuBounds;",
                       gen_tree._MEASURED_TYPES[8])
 

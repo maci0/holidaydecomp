@@ -791,7 +791,7 @@ type
  Extra:Byte;
  Rest:array[0..20]of Byte;
  end;
- 
+
  TSecondRegionChildView=packed record UnreadChildPrefix:Word;
  NodeState:Byte;
  X,Y:Word;
@@ -802,7 +802,7 @@ type
  Value:LongInt;
  Last:Byte;
  end;
- 
+
  TPoint=GFX.TMapPoint;
  TTile=packed record Pad:array[0..9]of Byte;ClassID:Word;Rest:array[0..7]of Byte;end;
  TTiles=array[0..0]of TTile;PTiles=^TTiles;
@@ -951,12 +951,12 @@ end;
 { ADDRESS: MAIN 0x000f1b5e }
 procedure InitializeConstructionFootprint(Kind: Byte; X, Y: SmallInt; Actor: Byte; Code: ShortInt);
 type
-  TCount16 = packed record
+  TTileVariantCountView = packed record
     Count: Word;
     Opaque: array[0..13] of Byte;
   end;
-  TCounts = array[0..126] of TCount16;
-  PCounts = ^TCounts;
+  TTileVariantCounts = array[0..126] of TTileVariantCountView;
+  PTileVariantCounts = ^TTileVariantCounts;
 var
   Parent: SCHLUSS.PRegionState;
   R, C: Byte;
@@ -972,7 +972,7 @@ begin
       end;
       MAP.StructureTileKindMap^[R, C] := $1F;
       GFX.ApplyTileCoarseMapEffect(R, C, $1F, 0);
-      MAP.TileVisualVariantMap^[R, C] := Random(PCounts(MAP.Sel10Board)^[31].Count);
+      MAP.TileVisualVariantMap^[R, C] := Random(PTileVariantCounts(MAP.Sel10Board)^[31].Count);
       MAP.TileOwnerIdMap^[R, C] := Actor;
     end;
   DARSTELL.RedrawMapRect(Y, X,
@@ -1314,7 +1314,7 @@ begin
          GELDMENU.PFinanceWindowStateView(@PByte(MAP.FinanceMenuFormPtr)^));
        GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
        end;
-       
+
        GFX.NormalizeMapPoint(MAP.PLongIntValue(@Pos.X)^,PNativeCoord(@At)^);
        if Actor=1 then ANIM.SpawnFloatingValueIndicator(LongInt(At),Cost);
        ClearStoredNodeAuxiliaryTiles(At.Y,At.X);RemoveLinkedActorsForSelectedKinds(At.Y,At.X)
@@ -1334,7 +1334,7 @@ begin
        GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Width+At.X-1,
        GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Height+At.Y-1,
        @PByte(MAP.OverviewMapFormPtr)^);
-       
+
        ANIM.ClearInitialObjectKinds(At.Y,At.X);
       end;
      end;
@@ -1369,7 +1369,7 @@ begin
        GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Width+X-1,
        GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Height+Y-1,
        @PByte(MAP.OverviewMapFormPtr)^);
-       
+
      end;
      SCHLUSS.RemovePlacementNode(Node);
     end;

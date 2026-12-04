@@ -1345,13 +1345,13 @@ end;
 { ADDRESS: ENGLISH 0x000d328b }
 { ADDRESS: MAIN 0x000831bc }
 procedure Thighscoreform.BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-type PButton8 = ^TBitmapButton;
+type PCustomBitmapButton = ^TBitmapButton;
 begin
 {$IFDEF ENGLISH}
   if (ssLeft in Shift) and
-    (PButton8(@PScoreWindowBytes(Self)^[$190])^.HandleMouseDown(X, Y, PMenuImageView(Self)^.Image) or
-     PButton8(@PScoreWindowBytes(Self)^[$2A6])^.HandleMouseDown(X, Y, PMenuImageView(Self)^.Image) or
-     PButton8(@PScoreWindowBytes(Self)^[$3BC])^.HandleMouseDown(X, Y, PMenuImageView(Self)^.Image) or
+    (PCustomBitmapButton(@PScoreWindowBytes(Self)^[$190])^.HandleMouseDown(X, Y, PMenuImageView(Self)^.Image) or
+     PCustomBitmapButton(@PScoreWindowBytes(Self)^[$2A6])^.HandleMouseDown(X, Y, PMenuImageView(Self)^.Image) or
+     PCustomBitmapButton(@PScoreWindowBytes(Self)^[$3BC])^.HandleMouseDown(X, Y, PMenuImageView(Self)^.Image) or
      UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$4D2]) or
      UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$5EC]) or
      UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$706]) or
@@ -1368,9 +1368,9 @@ begin
     TImage(PMenuImageView(Self)^.Image).Refresh;
 {$ELSE}
   if (ssLeft in Shift) and
-    (PButton8(@PScoreWindowBytes(Self)^[$190])^.HandleMouseDown(X, Y, PMenuImageView(Self)^.Image) or
-     PButton8(@PScoreWindowBytes(Self)^[$2A6])^.HandleMouseDown(X, Y, PMenuImageView(Self)^.Image) or
-     PButton8(@PScoreWindowBytes(Self)^[$3BC])^.HandleMouseDown(X, Y, PMenuImageView(Self)^.Image) or
+    (PCustomBitmapButton(@PScoreWindowBytes(Self)^[$190])^.HandleMouseDown(X, Y, PMenuImageView(Self)^.Image) or
+     PCustomBitmapButton(@PScoreWindowBytes(Self)^[$2A6])^.HandleMouseDown(X, Y, PMenuImageView(Self)^.Image) or
+     PCustomBitmapButton(@PScoreWindowBytes(Self)^[$3BC])^.HandleMouseDown(X, Y, PMenuImageView(Self)^.Image) or
      UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$4D2]) or
      UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$5EC]) or
      UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$706]) or
@@ -1385,11 +1385,11 @@ end;
 { ADDRESS: ENGLISH 0x000d34f4 }
 { ADDRESS: MAIN 0x00083347 }
 procedure Thighscoreform.BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-type PButton8 = ^TBitmapButton;
+type PCustomBitmapButton = ^TBitmapButton;
 begin
-  if PButton8(@PScoreWindowBytes(Self)^[$190])^.HandleMouseUp(X, Y, PMenuImageView(Self)^.Image) or
-     PButton8(@PScoreWindowBytes(Self)^[$2A6])^.HandleMouseUp(X, Y, PMenuImageView(Self)^.Image) or
-     PButton8(@PScoreWindowBytes(Self)^[$3BC])^.HandleMouseUp(X, Y, PMenuImageView(Self)^.Image) then
+  if PCustomBitmapButton(@PScoreWindowBytes(Self)^[$190])^.HandleMouseUp(X, Y, PMenuImageView(Self)^.Image) or
+     PCustomBitmapButton(@PScoreWindowBytes(Self)^[$2A6])^.HandleMouseUp(X, Y, PMenuImageView(Self)^.Image) or
+     PCustomBitmapButton(@PScoreWindowBytes(Self)^[$3BC])^.HandleMouseUp(X, Y, PMenuImageView(Self)^.Image) then
     TImage(PMenuImageView(Self)^.Image).Refresh;
 end;
 end.

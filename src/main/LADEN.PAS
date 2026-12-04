@@ -117,9 +117,9 @@ end;
 { ADDRESS: MAIN 0x00073817 }
 procedure TLoaderCancelButton.Activate;
 type
-  PControl7 = ^TControl;
+  PMapLoaderControl = ^TControl;
 begin
-  PControl7(@MAP.StartFormPtr)^.Enabled := True;
+  PMapLoaderControl(@MAP.StartFormPtr)^.Enabled := True;
   CloseMapLoader(PMapLoaderControlState(LoadGameFormPtr)^);
 end;
 
@@ -190,8 +190,8 @@ end;
 { ADDRESS: MAIN 0x00073983 }
 procedure ScanMapFiles;
 type
-  TMapPath7 = string[145];
-  PMapPath7 = ^TMapPath7;
+  TMapLoaderMapPath = string[145];
+  PMapLoaderMapPath = ^TMapLoaderMapPath;
 var
   Search: TSearchRec;
   Count: Integer;
@@ -199,7 +199,7 @@ var
 begin
   ClearMapFileList;
   Count := 0;
-  if FindFirst(PMapPath7(@MAP.MapScenarioSoundPaths.MapDirectory)^ + '*.map', $3F, Search) = 0 then
+  if FindFirst(PMapLoaderMapPath(@MAP.MapScenarioSoundPaths.MapDirectory)^ + '*.map', $3F, Search) = 0 then
   begin
     Delete(Search.Name, Length(Search.Name) - 3, 4);
     PrependMapFileName(Search.Name);
@@ -238,27 +238,27 @@ end;
 { ADDRESS: MAIN 0x00073a95 }
 procedure QueueSelectedMapLoad(var State: TMapLoaderControlState);
 type
-  TLoadTimer7 = packed record
+  TMapLoaderLoadTimer = packed record
     Pad0: array[0..$183] of Byte;
     Timer: TTimer;
   end;
-  PLoadTimer7 = ^TLoadTimer7;
+  PMapLoaderLoadTimer = ^TMapLoaderLoadTimer;
 begin
   DATEN.SelectedMapFileName := State.MapList.FileNames^[State.MapList.SelectedIndex] + '.map';
   TForm(PPointerSlot(@MAP.StartFormPtr)^).Hide;
-  PLoadTimer7(BackgroundFormPtr)^.Timer.Tag := 1000;
+  PMapLoaderLoadTimer(BackgroundFormPtr)^.Timer.Tag := 1000;
   MAP.PBackgroundLoadProgressView(BackgroundFormPtr)^.LoadProgressRequested := 1;
   MAP.PBackgroundLoadProgressView(BackgroundFormPtr)^.UnresolvedByteAfterLoadProgress := 0;
-  PLoadTimer7(BackgroundFormPtr)^.Timer.Interval := 1;
-  PLoadTimer7(BackgroundFormPtr)^.Timer.Enabled := True;
+  PMapLoaderLoadTimer(BackgroundFormPtr)^.Timer.Interval := 1;
+  PMapLoaderLoadTimer(BackgroundFormPtr)^.Timer.Enabled := True;
   CloseMapLoader(State);
 end;
 
 { ADDRESS: MAIN 0x00073b46 }
 procedure TLadenForm.InitializeMapLoader;
 type
-  TDirectory7 = string[247];
-  PDirectory7 = ^TDirectory7;
+  TAssetDirectoryPath = string[247];
+  PAssetDirectoryPath = ^TAssetDirectoryPath;
   TLoaderCaptions=array[0..7]of String;PLoaderCaptions=^TLoaderCaptions;
 var
   Store: TMapFileNameCache absolute MAP.Pad6ED4;

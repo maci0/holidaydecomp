@@ -571,8 +571,8 @@ end;
 { ADDRESS: MAIN 0x000c05cb }
 procedure TOptionsAnimationsEnabledToggle.Activate;
 type
-  PMain12 = ^TMain12;
-  TMain12 = packed record
+  POptionsMain = ^TOptionsMain;
+  TOptionsMain = packed record
     Pad: array[0..$183] of Byte;
     Image: TControl;
   end;
@@ -586,8 +586,8 @@ begin
     ANIM.RenderAnimationFrame
   else
   begin
-    SCHIRM.RedrawMainMap(@PMain12(MAP.MainScreenFormPtr)^);
-    PMain12(MAP.MainScreenFormPtr)^.Image.Refresh;
+    SCHIRM.RedrawMainMap(@POptionsMain(MAP.MainScreenFormPtr)^);
+    POptionsMain(MAP.MainScreenFormPtr)^.Image.Refresh;
   end;
 end;
 
@@ -610,8 +610,8 @@ end;
 { ADDRESS: MAIN 0x000c0656 }
 procedure TOptionsOwnershipOverlayToggle.Activate;
 type
-  PMain12 = ^TMain12;
-  TMain12 = packed record
+  POptionsMain = ^TOptionsMain;
+  TOptionsMain = packed record
     Pad: array[0..$183] of Byte;
     Image: TControl;
   end;
@@ -636,15 +636,15 @@ begin
     UIBASE.PBitmapToggle(@MapOverlayToggles[1])^.ClearSelection(Pointer(OptionsImagePtr));
     UIBASE.PBitmapToggle(@MapOverlayToggles[2])^.ClearSelection(Pointer(OptionsImagePtr));
   end;
-  SCHIRM.RedrawMainMap(@PMain12(MAP.MainScreenFormPtr)^);
-  PMain12(MAP.MainScreenFormPtr)^.Image.Refresh;
+  SCHIRM.RedrawMainMap(@POptionsMain(MAP.MainScreenFormPtr)^);
+  POptionsMain(MAP.MainScreenFormPtr)^.Image.Refresh;
 end;
 
 { ADDRESS: MAIN 0x000c06ba }
 procedure TOptionsDamageOverlayToggle.Activate;
 type
-  PMain12 = ^TMain12;
-  TMain12 = packed record
+  POptionsMain = ^TOptionsMain;
+  TOptionsMain = packed record
     Pad: array[0..$183] of Byte;
     Image: TControl;
   end;
@@ -669,15 +669,15 @@ begin
     UIBASE.PBitmapToggle(@MapOverlayToggles[0])^.ClearSelection(Pointer(OptionsImagePtr));
     UIBASE.PBitmapToggle(@MapOverlayToggles[2])^.ClearSelection(Pointer(OptionsImagePtr));
   end;
-  SCHIRM.RedrawMainMap(@PMain12(MAP.MainScreenFormPtr)^);
-  PMain12(MAP.MainScreenFormPtr)^.Image.Refresh;
+  SCHIRM.RedrawMainMap(@POptionsMain(MAP.MainScreenFormPtr)^);
+  POptionsMain(MAP.MainScreenFormPtr)^.Image.Refresh;
 end;
 
 { ADDRESS: MAIN 0x000c071e }
 procedure TOptionsNoOverlayToggle.Activate;
 type
-  PMain12 = ^TMain12;
-  TMain12 = packed record
+  POptionsMain = ^TOptionsMain;
+  TOptionsMain = packed record
     Pad: array[0..$183] of Byte;
     Image: TControl;
   end;
@@ -702,8 +702,8 @@ begin
     UIBASE.PBitmapToggle(@MapOverlayToggles[0])^.ClearSelection(Pointer(OptionsImagePtr));
     UIBASE.PBitmapToggle(@MapOverlayToggles[1])^.ClearSelection(Pointer(OptionsImagePtr));
   end;
-  SCHIRM.RedrawMainMap(@PMain12(MAP.MainScreenFormPtr)^);
-  PMain12(MAP.MainScreenFormPtr)^.Image.Refresh;
+  SCHIRM.RedrawMainMap(@POptionsMain(MAP.MainScreenFormPtr)^);
+  POptionsMain(MAP.MainScreenFormPtr)^.Image.Refresh;
 end;
 
 { ADDRESS: MAIN 0x000c0782 }

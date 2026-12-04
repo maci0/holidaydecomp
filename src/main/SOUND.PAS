@@ -28,7 +28,7 @@ type
   end;
   TSabotageEventSlots = array[1..SabotageEventSlotCount] of TSabotageEventSlot;
   PSabotageEventSlots = ^TSabotageEventSlots;
-  TLowHighWordPair_20 = packed record
+  TPlacementLowHighWordPair = packed record
     Lo: Word;
     Hi: Word;
   end;
@@ -128,8 +128,8 @@ function WaveMixOpenChannel(A, B, C, D: Word): Word; far;
 { ADDRESS: MAIN 0x00140002 }
 function PackedMapPositionsEqual(A, B: LongInt): Boolean;
 var
-  Left: TLowHighWordPair_20 absolute A;
-  Right: TLowHighWordPair_20 absolute B;
+  Left: TPlacementLowHighWordPair absolute A;
+  Right: TPlacementLowHighWordPair absolute B;
 begin
   PackedMapPositionsEqual := (Left.Lo = Right.Lo) and (Left.Hi = Right.Hi);
 end;
@@ -149,18 +149,18 @@ type
     Percent: Byte;
   end;
   PClassifiedBuildingNodeView = ^TClassifiedBuildingNodeView;
-  TRegion20 = packed record
+  TPlacementRegion = packed record
     Pad0: array[0..$ED] of Byte;
     Available: LongInt;
   end;
-  PRegion20 = ^TRegion20;
-  TRule20 = packed record
+  PPlacementRegion = ^TPlacementRegion;
+  TPlacementRule = packed record
     Pad0: array[0..5] of Byte;
     Capacity: Integer;
     Pad8: array[0..11] of Byte;
   end;
-  TRules20 = array[0..255] of TRule20;
-  PRules20 = ^TRules20;
+  TPlacementRules = array[0..255] of TPlacementRule;
+  PPlacementRules = ^TPlacementRules;
   TUnsignedFootprintRow = packed record
     Pad0: array[0..5] of Byte;
     Width, Height: Word;
@@ -171,7 +171,7 @@ type
 var
   Node: PClassifiedBuildingNodeView;
   I, J: Byte;
-  Region: PRegion20;
+  Region: PPlacementRegion;
   K: Integer;
 begin
   case Kind of
@@ -193,9 +193,9 @@ begin
   begin
     with Node^ do
     begin
-      Region := PRegion20(SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(X, Y)));
-      Amount := GFX.MinInt32(PRules20(BuildingAttributesPtr)^[Kind].Capacity, Region^.Available);
-      Percent := Amount * 100 div PRules20(BuildingAttributesPtr)^[Kind].Capacity;
+      Region := PPlacementRegion(SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(X, Y)));
+      Amount := GFX.MinInt32(PPlacementRules(BuildingAttributesPtr)^[Kind].Capacity, Region^.Available);
+      Percent := Amount * 100 div PPlacementRules(BuildingAttributesPtr)^[Kind].Capacity;
     end;
   end
   else if Kind in DATEN.ResetAmountBuildingKinds then
@@ -282,7 +282,7 @@ type
   PUnsignedFootprintTable = ^TUnsignedFootprintTable;
 var
   I, J: Byte;
-  Coord: TLowHighWordPair_20 absolute Position;
+  Coord: TPlacementLowHighWordPair absolute Position;
 begin
   if StructureTileKindMap^[Coord.Lo, Coord.Hi] = 31 then
   begin
@@ -322,7 +322,7 @@ begin
   case Actor of
     0:
       begin
-        AddBuildMenuChoice(Code, BAUMENU.TBuildHit3(BuildMenuFormPtr^));
+        AddBuildMenuChoice(Code, BAUMENU.TBuildMenuHit(BuildMenuFormPtr^));
         case Code of
           $60, $64, $68:
             begin
@@ -341,7 +341,7 @@ begin
         end;
       end;
     1:
-      AddBuildMenuChoice(Code, BAUMENU.TBuildHit3(BuildMenuFormPtr^));
+      AddBuildMenuChoice(Code, BAUMENU.TBuildMenuHit(BuildMenuFormPtr^));
     2, 3, 4, 5, 6, 7:
       AssignActorBuildingChoice(Code, Actor);
   end;
@@ -350,12 +350,12 @@ end;
 { ADDRESS: MAIN 0x0014074d }
 procedure BeginKind43To45AreaEffect(var OutputPosition);
 type
-  TCoord20 = packed record X, Y: Integer; end;
+  TPlacementCoord = packed record X, Y: Integer; end;
 var
   I, J: Integer;
-  Coord, Next: TCoord20;
-  OutCoord: TCoord20 absolute OutputPosition;
-  LastCoord: TCoord20 absolute MAP.AreaEffectCenterX;
+  Coord, Next: TPlacementCoord;
+  OutCoord: TPlacementCoord absolute OutputPosition;
+  LastCoord: TPlacementCoord absolute MAP.AreaEffectCenterX;
   CompensationAmount: LongInt absolute MAP.EventCompensationLowWord;
 begin
   for I := 0 to 1000 do
@@ -541,7 +541,7 @@ var
   Found: Boolean;
   Coord: TMapPoint;
   CoordValue: LongInt absolute Coord;
-  Input: TLowHighWordPair_20 absolute Location;
+  Input: TPlacementLowHighWordPair absolute Location;
   SabotageEvents: PSabotageEventSlots absolute MAP.SabotageEventSlotsOffset;
 begin
   if not (StructureTileKindMap^[Input.Lo, Input.Hi] in TerrainLikeStructureKinds) then
@@ -567,7 +567,7 @@ var
   Found: Boolean;
   Coord: TMapPoint;
   CoordValue: LongInt absolute Coord;
-  Input: TLowHighWordPair_20 absolute Location;
+  Input: TPlacementLowHighWordPair absolute Location;
   SabotageEvents: PSabotageEventSlots absolute MAP.SabotageEventSlotsOffset;
 begin
   if not (StructureTileKindMap^[Input.Lo, Input.Hi] in TerrainLikeStructureKinds) then
@@ -687,17 +687,17 @@ type
     Kind: Byte;
   end;
   PPlacementCountdownView = ^TPlacementCountdownView;
-  TEventRule20 = packed record
+  TPlacementEventRule = packed record
     CountdownIncrement: Word;
     Tail: array[0..17] of Byte;
   end;
-  TEventRules20 = array[0..255] of TEventRule20;
-  PEventRules20 = ^TEventRules20;
-  TActorRates20 = packed record
+  TPlacementEventRules = array[0..255] of TPlacementEventRule;
+  PPlacementEventRules = ^TPlacementEventRules;
+  TPlacementActorRates = packed record
     Pad0: array[0..$2E] of Byte;
     Rates: array[0..8] of Byte;
   end;
-  PActorRates20 = ^TActorRates20;
+  PPlacementActorRates = ^TPlacementActorRates;
 var
   I: Integer;
   Node: PPlacementCountdownView;
@@ -746,14 +746,15 @@ begin
                 begin
                   Node := PPlacementCountdownView(WORLDOBJ.FindPlacementContainingPoint(Y, X));
                   with Node^ do
-                    TicksRemaining := TicksRemaining + PEventRules20(BuildingAttributesPtr)^[Kind].CountdownIncrement;
+                    TicksRemaining := TicksRemaining + PPlacementEventRules(BuildingAttributesPtr)^[Kind]
+            .CountdownIncrement;
                 end
                 else Delay := 0;
             end;
           7:
             case Delay of
-              10: PActorRates20(ActorStatusPtr)^.Rates[Owner] :=
-                GFX.MaxInt32(0, PActorRates20(ActorStatusPtr)^.Rates[Owner] - 50);
+              10: PPlacementActorRates(ActorStatusPtr)^.Rates[Owner] :=
+                GFX.MaxInt32(0, PPlacementActorRates(ActorStatusPtr)^.Rates[Owner] - 50);
             end;
         end;
         if Delay <= 0 then Used := 0 else Dec(Delay);
@@ -768,8 +769,8 @@ begin
               111, 112: case Delay of
                 55: ReplaceBuildingFootprintKind(Y, X, 112);
                 54: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 160, 1, 0);
-                53: PActorRates20(ActorStatusPtr)^.Rates[TileOwnerIdMap^[X, Y]] :=
-                  GFX.MinInt32(100, PActorRates20(ActorStatusPtr)^.Rates[TileOwnerIdMap^[X, Y]] + 50);
+                53: PPlacementActorRates(ActorStatusPtr)^.Rates[TileOwnerIdMap^[X, Y]] :=
+                  GFX.MinInt32(100, PPlacementActorRates(ActorStatusPtr)^.Rates[TileOwnerIdMap^[X, Y]] + 50);
                 52: MONITOR.QueueNewsMessage(88, TileOwnerIdMap^[X, Y], 0, 0, 0, XY, True);
                 2: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 160, 1, 1);
                 1: ReplaceBuildingFootprintKind(Y, X, 111);
@@ -786,8 +787,8 @@ begin
                 51: SpawnOriginLinkedKind32To33Actors(Y, X);
                 50: SpawnOriginLinkedKind32To33Actors(Y, X);
                 49: SpawnOriginLinkedKind32To33Actors(Y, X);
-                43: PActorRates20(ActorStatusPtr)^.Rates[TileOwnerIdMap^[X, Y]] :=
-                  GFX.MinInt32(100, PActorRates20(ActorStatusPtr)^.Rates[TileOwnerIdMap^[X, Y]] + 50);
+                43: PPlacementActorRates(ActorStatusPtr)^.Rates[TileOwnerIdMap^[X, Y]] :=
+                  GFX.MinInt32(100, PPlacementActorRates(ActorStatusPtr)^.Rates[TileOwnerIdMap^[X, Y]] + 50);
                 42: MONITOR.QueueNewsMessage(87, TileOwnerIdMap^[X, Y], 0, 0, 0, XY, True);
                 36: SpawnOriginLinkedKind32To33Actors(Y, X);
                 30: SpawnOriginLinkedKind32To33Actors(Y, X);
@@ -802,8 +803,8 @@ begin
               case Delay of
                 25: ReplaceBuildingFootprintKind(Y, X, StructureTileKindMap^[X, Y] + 2);
                 24: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 160, 1, 0);
-                23: PActorRates20(ActorStatusPtr)^.Rates[TileOwnerIdMap^[X, Y]] :=
-                  GFX.MinInt32(100, PActorRates20(ActorStatusPtr)^.Rates[TileOwnerIdMap^[X, Y]] + 30);
+                23: PPlacementActorRates(ActorStatusPtr)^.Rates[TileOwnerIdMap^[X, Y]] :=
+                  GFX.MinInt32(100, PPlacementActorRates(ActorStatusPtr)^.Rates[TileOwnerIdMap^[X, Y]] + 30);
                 20: MONITOR.QueueNewsMessage(89, TileOwnerIdMap^[X, Y], 0, 0, 0, XY, True);
                 2: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 160, 1, 1);
                 1: ReplaceBuildingFootprintKind(Y, X, StructureTileKindMap^[X, Y] - 2);
@@ -838,17 +839,17 @@ end;
 { ADDRESS: MAIN 0x00141b31 }
 procedure ApplyDetectedSabotagePenalty(Actor: Byte; Kind: ShortInt; Y, X: Integer);
 type
-  TActorValues20 = packed record
+  TPlacementActorValues = packed record
     Pad0: array[0..$2E] of Byte;
     Rates: array[0..8] of Byte;
   end;
-  PActorValues20 = ^TActorValues20;
+  PPlacementActorValues = ^TPlacementActorValues;
 var
   { The native calls push Y:X as one stack LongInt. }
   XY: LongInt absolute X;
 begin
-  PActorValues20(ActorStatusPtr)^.Rates[Actor] :=
-    GFX.MaxInt32(0, PActorValues20(ActorStatusPtr)^.Rates[Actor] - 50);
+  PPlacementActorValues(ActorStatusPtr)^.Rates[Actor] :=
+    GFX.MaxInt32(0, PPlacementActorValues(ActorStatusPtr)^.Rates[Actor] - 50);
   case Kind of
     0: MONITOR.QueueNewsMessage($1B, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
     3: MONITOR.QueueNewsMessage($20, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
@@ -867,13 +868,13 @@ end;
 { ADDRESS: MAIN 0x00141d5e }
 procedure ChargeAndAttemptSabotage(Actor: Byte; Kind: ShortInt; Y, X: Integer; Delay: Word);
 type
-  TAmount20 = packed record
+  TPlacementAmount = packed record
     Pad0: array[0..$221] of Byte;
     Amount: LongInt;
     Tail: array[0..11] of Byte;
   end;
-  TAmounts20 = array[0..0] of TAmount20;
-  PAmounts20 = ^TAmounts20;
+  TPlacementAmounts = array[0..0] of TPlacementAmount;
+  PPlacementAmounts = ^TPlacementAmounts;
 var
   { The native calls push Y:X as one stack LongInt. }
   XY: LongInt absolute X;
@@ -882,13 +883,13 @@ var
   SabotageEvents: PSabotageEventSlots absolute MAP.SabotageEventSlotsOffset;
   Coord: LongInt absolute X;
 begin
-  WORLDOBJ.AdjustActorBalance(-PAmounts20(SabotageActionsPtr)^[Kind].Amount, Actor);
+  WORLDOBJ.AdjustActorBalance(-PPlacementAmounts(SabotageActionsPtr)^[Kind].Amount, Actor);
   if Actor = 1 then
   begin
-    GELDMENU.AddFinanceAccountValue(106, -PAmounts20(SabotageActionsPtr)^[Kind].Amount,
+    GELDMENU.AddFinanceAccountValue(106, -PPlacementAmounts(SabotageActionsPtr)^[Kind].Amount,
       @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
     GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
-    ANIM.SpawnFloatingValueIndicator(XY, PAmounts20(SabotageActionsPtr)^[Kind].Amount);
+    ANIM.SpawnFloatingValueIndicator(XY, PPlacementAmounts(SabotageActionsPtr)^[Kind].Amount);
   end;
   if Random(100) < 30 then
   begin
@@ -926,20 +927,20 @@ end;
 { ADDRESS: MAIN 0x00141f65 }
 procedure RequestSabotageAtTile(Actor: Byte; Kind: ShortInt; Y, X: Integer);
 type
-  TRequestCost20 = packed record
+  TPlacementRequestCost = packed record
     Pad0: array[0..$221] of Byte;
     Amount: LongInt;
     Allowed: array[0..5] of Word;
   end;
-  TRequestCosts20 = array[0..0] of TRequestCost20;
-  PRequestCosts20 = ^TRequestCosts20;
-  TRequestRule20 = packed record
+  TPlacementRequestCosts = array[0..0] of TPlacementRequestCost;
+  PPlacementRequestCosts = ^TPlacementRequestCosts;
+  TPlacementRequestRule = packed record
     Pad0: array[0..9] of Byte;
     WA: Word;
     Tail: array[0..7] of Byte;
   end;
-  TRequestRules20 = array[0..0] of TRequestRule20;
-  PRequestRules20 = ^TRequestRules20;
+  TPlacementRequestRules = array[0..0] of TPlacementRequestRule;
+  PPlacementRequestRules = ^TPlacementRequestRules;
 var
   I: Integer;
   Coord: GFX.TMapPoint;
@@ -949,7 +950,7 @@ begin
   else if TileOwnerIdMap^[X, Y] = Actor then
     GFX.ShowStatusMessage(25)
   else if (Actor = 1) and
-    (PRequestCosts20(SabotageActionsPtr)^[Kind].Amount > WORLDOBJ.GetActorBalance(Actor)) then
+    (PPlacementRequestCosts(SabotageActionsPtr)^[Kind].Amount > WORLDOBJ.GetActorBalance(Actor)) then
     GFX.ShowStatusMessage(14)
   else
     case Kind of
@@ -959,7 +960,7 @@ begin
           I := 0;
           while I <= 5 do
           begin
-            if StructureTileKindMap^[X, Y] = PRequestCosts20(SabotageActionsPtr)^[Kind].Allowed[I] then
+            if StructureTileKindMap^[X, Y] = PPlacementRequestCosts(SabotageActionsPtr)^[Kind].Allowed[I] then
             begin
               I := 5;
               GFX.NormalizeMapPoint(MAP.PLongIntValue(@X)^, Coord);
@@ -998,7 +999,7 @@ begin
       5:
         if not (StructureTileKindMap^[X, Y] in DATEN.TerrainLikeStructureKinds) then
         begin
-          if PRequestRules20(BuildingAttributesPtr)^[StructureTileKindMap^[X, Y]].WA = 9 then
+          if PPlacementRequestRules(BuildingAttributesPtr)^[StructureTileKindMap^[X, Y]].WA = 9 then
           begin
             GFX.NormalizeMapPoint(MAP.PLongIntValue(@X)^, Coord);
             ChargeAndAttemptSabotage(Actor, Kind, Coord.Y, Coord.X, 90);

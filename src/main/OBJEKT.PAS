@@ -679,11 +679,11 @@ type
     Prefix: array[0..$191] of Byte;
     DirectionByRoute: array[0..15] of Byte;
   end;
-  TTimings19 = packed record
+  TActorMotionTimings = packed record
     Prefix: array[0..$63] of Byte;
     Values: array[0..7] of Integer;
   end;
-  TCounts19 = packed record
+  TActorMotionCounts = packed record
     Prefix: array[0..$1F] of Byte;
     Values: array[0..15, 0..1] of Integer;
   end;
@@ -698,8 +698,8 @@ var
   Directions: TActorDirectionStepView absolute UBERMENU.Data3600;
   Rotations: TActorProbeRotationView absolute UBERMENU.Data3C00;
   Routes: TActorRouteDirectionView absolute UBERMENU.Data3600;
-  Timings: TTimings19 absolute UBERMENU.Data3C00;
-  Counts: TCounts19 absolute UBERMENU.Data3600;
+  Timings: TActorMotionTimings absolute UBERMENU.Data3C00;
+  Counts: TActorMotionCounts absolute UBERMENU.Data3600;
   Sprites: TActorFacingSpriteBaseView absolute SCHLUSS.Data3200;
 begin
   if DATEN.Data0000_004E[7] <> 0 then

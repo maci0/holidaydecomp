@@ -180,7 +180,7 @@ def _fixture():
         program = work / "BGTIMER.DPR"
         program.write_text("""program BgTimer; {$F+}
 uses BACKGROU,MAP,DATEN,BAUMENU,BAUEN,START,UIBASE,Forms,Controls,ExtCtrls,Graphics,MPlayer;
-type TCopy8=packed record Bytes:array[0..7]of Byte;end;
+type TByteCopyBlock=packed record Bytes:array[0..7]of Byte;end;
 var Captured:array[0..""" + str(len(names) - 1) + """]of Word;
  TailCaptured:array[0..6]of Word;
  { Compile-only layout anchor. The aliases are used by Ofs/SizeOf only;
@@ -190,7 +190,7 @@ var Captured:array[0..""" + str(len(names) - 1) + """]of Word;
  Input:UIBASE.TTextInput absolute LayoutAnchor;
  Background:THintergrund; FormRef:TForm; Control:TControl; Timer:TTimer;
  Media:TMediaPlayer; Picture:TPicture; Bitmap:TBitmap; S,Other:string;
- LongValue,RightLong:LongInt; A,B:TCopy8;
+ LongValue,RightLong:LongInt; A,B:TByteCopyBlock;
 procedure CaptureBindings;
 begin
 """ + captures + """

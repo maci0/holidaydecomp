@@ -112,22 +112,22 @@ end;
 
 procedure LoadEconomyLabelsAndPlayerNames;
 type
- TPath2=string[144];PPath2=^TPath2;
- TNames2=array[0..0]of string[20];PNames2=^TNames2;
+ TSessionPath=string[144];PSessionPath=^TSessionPath;
+ TSessionNames=array[0..0]of string[20];PSessionNames=^TSessionNames;
  PPointerSlot=^Pointer;
 var F:Text;I,N:Integer;Names:array[0..50]of string[12];Line:string;J,Step:Integer;
 begin
  {$I-}
- AssignFile(F,PPath2(@MAP.AuktionTxt)^+'MoDatyp.txt');
+ AssignFile(F,PSessionPath(@MAP.AuktionTxt)^+'MoDatyp.txt');
  Reset(F);
  ReadLn(F);
  for I:=0 to 7 do
-  ReadLn(F,PNames2(MAP.WindowUiState.AdvertisingCaptionsPtr)^[I]);
+  ReadLn(F,PSessionNames(MAP.WindowUiState.AdvertisingCaptionsPtr)^[I]);
  ReadLn(F);
  for I:=0 to 5 do
-  ReadLn(F,PNames2(MAP.WindowUiState.RenovationCaptionsPtr)^[I]);
+  ReadLn(F,PSessionNames(MAP.WindowUiState.RenovationCaptionsPtr)^[I]);
  CloseFile(F);
- AssignFile(F,PPath2(@MAP.AuktionTxt)^+'Namen.txt');
+ AssignFile(F,PSessionPath(@MAP.AuktionTxt)^+'Namen.txt');
  Reset(F);
  ReadLn(F,Line);
  TileOwnerDisplayNames[0]:=Line;
@@ -394,7 +394,7 @@ begin
    end
    else
    begin
-    BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
+    BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuHit(MAP.BuildMenuFormPtr^));
     SetMappedModeFlag(MAP.ActiveMapToolMode);
    end;
  end
@@ -435,10 +435,10 @@ end;
 procedure ToggleSelectedModeButton;
 type
  PPointerSlot=^Pointer;
- TBytes2=array[0..0]of Byte;
- PBytes2=^TBytes2;
- TWordPair2=packed record Lo,Hi:Word;end;
- PWordPair2=^TWordPair2;
+ TSessionBytes=array[0..0]of Byte;
+ PSessionBytes=^TSessionBytes;
+ TSessionWordPair=packed record Lo,Hi:Word;end;
+ PSessionWordPair=^TSessionWordPair;
 begin
  if MAP.MainMenuItemIndex<>23 then
  begin
@@ -449,7 +449,7 @@ WAVEFX.PlaySoundEffect
 SOUND.PlaySoundEffect
 {$ENDIF}
 (9);
-  if PBytes2(@MAP.Pad651A)^[ShortInt(MAP.MainMenuItemIndex)]=1 then
+  if PSessionBytes(@MAP.Pad651A)^[ShortInt(MAP.MainMenuItemIndex)]=1 then
   begin
    DeactivateModeButton(ShortInt(MAP.MainMenuItemIndex));
    case ShortInt(MAP.MainMenuItemIndex)of
@@ -506,44 +506,44 @@ end;
     7:MAP.ActiveMapToolMode:=7;
     8:MAP.ActiveMapToolMode:=8;
     9:begin MAP.ActiveMapToolMode:=9;
-BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
+BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuHit(MAP.BuildMenuFormPtr^));
 end;
     10:begin MAP.ActiveMapToolMode:=10;
-BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
+BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuHit(MAP.BuildMenuFormPtr^));
 end;
     11:begin MAP.ActiveMapToolMode:=11;
-BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
+BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuHit(MAP.BuildMenuFormPtr^));
 end;
     12:begin MAP.ActiveMapToolMode:=12;
-BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
+BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuHit(MAP.BuildMenuFormPtr^));
 end;
     13:begin MAP.ActiveMapToolMode:=13;
-BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
+BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuHit(MAP.BuildMenuFormPtr^));
 end;
     14:begin MAP.ActiveMapToolMode:=14;
-BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
+BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuHit(MAP.BuildMenuFormPtr^));
 end;
     15:begin MAP.ActiveMapToolMode:=15;
-BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
+BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuHit(MAP.BuildMenuFormPtr^));
 end;
     16:begin MAP.ActiveMapToolMode:=16;
 MAP.DragPreviewStartX:=MAP.HoveredTileX;
 MAP.DragPreviewStartY:=MAP.HoveredTileY;
-PWordPair2(@MAP.DragPreviewEndCoordBits)^.Lo:=MAP.HoveredTileX;
-PWordPair2(@MAP.DragPreviewEndCoordBits)^.Hi:=MAP.HoveredTileY;
+PSessionWordPair(@MAP.DragPreviewEndCoordBits)^.Lo:=MAP.HoveredTileX;
+PSessionWordPair(@MAP.DragPreviewEndCoordBits)^.Hi:=MAP.HoveredTileY;
 MAP.SelectedConstructionKindWord:=1;
 end;
     17:begin MAP.ActiveMapToolMode:=17;
-BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
+BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuHit(MAP.BuildMenuFormPtr^));
 end;
     18:begin MAP.ActiveMapToolMode:=18;
-BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
+BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuHit(MAP.BuildMenuFormPtr^));
 end;
     19:begin MAP.ActiveMapToolMode:=19;
-BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
+BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuHit(MAP.BuildMenuFormPtr^));
 end;
     20:begin MAP.ActiveMapToolMode:=20;
-BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
+BAUMENU.ShowBuildMenuForActiveTool(BAUMENU.TBuildMenuHit(MAP.BuildMenuFormPtr^));
 end;
     21:begin MAP.ActiveMapToolMode:=21;
 TForm(PPointerSlot(@MAP.Pad65C0)^).Show;

@@ -2,13 +2,13 @@ unit DATVIEWS;
 interface
 uses ExtCtrls, Graphics;
 type
-  TBitmapForm8 = packed record
+  TImageBitmapFormView = packed record
     Pad17C: array[0..$17B] of Byte;
     Image: TImage;
     Bitmap: TBitmap;
     Flag: ShortInt;
   end;
-  PBitmapForm8 = ^TBitmapForm8;
+  PImageBitmapFormView = ^TImageBitmapFormView;
   TScoreBitmapView = packed record
     Pad180: array[0..$17F] of Byte;
     PrimaryBitmap: Pointer;

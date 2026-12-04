@@ -119,24 +119,24 @@ end;
 procedure THintergrund.Timer1Timer(Sender: TObject);
 type
  PPointerSlot=^Pointer;PLongIntValue=^LongInt;PShortString=^string;
- TPath2=string[144];PPath2=^TPath2;
- TStartInit2=START.TStartWindowStateView;PStartInit2=^TStartInit2;
- TCopy8=packed record Bytes:array[0..7]of Byte;end;PCopy8=^TCopy8;
- TOptionWords2=UIBASE.TOptionWords;
+ TSessionPath=string[144];PSessionPath=^TSessionPath;
+ TSessionStartInit=START.TStartWindowStateView;PSessionStartInit=^TSessionStartInit;
+ TPlayerColorOrderCopy=packed record Bytes:array[0..7]of Byte;end;PPlayerColorOrderCopy=^TPlayerColorOrderCopy;
+ TSessionOptionWords=UIBASE.TOptionWords;
 {$IFDEF ENGLISH}
- TStartOptions2=packed record
+ TSessionStartOptions=packed record
   Pad:array[0..$3B18]of Byte;Name:string[255];
-  Gap:array[0..$2D]of Byte;Options:TOptionWords2;
+  Gap:array[0..$2D]of Byte;Options:TSessionOptionWords;
  end;
 {$ELSE}
- TStartOptions2=packed record
+ TSessionStartOptions=packed record
   Pad:array[0..$3474]of Byte;Name:string[255];
-  Gap:array[0..$2D]of Byte;Options:TOptionWords2;
+  Gap:array[0..$2D]of Byte;Options:TSessionOptionWords;
  end;
 {$ENDIF}
- PStartOptions2=^TStartOptions2;
- TPlayerFlags2=packed record Pad:array[0..$7E]of Byte;Disabled:array[0..8]of Byte;end;
- PPlayerFlags2=^TPlayerFlags2;
+ PSessionStartOptions=^TSessionStartOptions;
+ TSessionPlayerFlags=packed record Pad:array[0..$7E]of Byte;Disabled:array[0..8]of Byte;end;
+ PSessionPlayerFlags=^TSessionPlayerFlags;
 var I:Integer;
 begin
 {$IFDEF ENGLISH}
@@ -270,7 +270,7 @@ WAVEFX.DeactivateWaveMixer
    Timer1.Enabled:=False;
    Enabled:=False;
    PPointerSlot(@MAP.StartFormPtr)^:=Pointer(START.TStartform.Create(Application));
-   START.InitializeStartWindow(PStartInit2(PPointerSlot(@MAP.StartFormPtr)^)^);
+   START.InitializeStartWindow(PSessionStartInit(PPointerSlot(@MAP.StartFormPtr)^)^);
 
 WAVEFX.ActivateWaveMixer
 ;
@@ -282,16 +282,16 @@ WAVEFX.ActivateWaveMixer
 
 GAMELOAD.GenerateMapWithBusyCursor
 ;
-   MONITOR.SaveTerrainMapToFile(PPath2(@MAP.PendingGeneratedMapFileName)^);
+   MONITOR.SaveTerrainMapToFile(PSessionPath(@MAP.PendingGeneratedMapFileName)^);
    START.ShowStartWindow(START.PStartModeControlsView(PPointerSlot(@MAP.StartFormPtr)^)^);
   end;
   1000:begin
    START.ReleaseStartWindowBitmaps(@START.TStartWindowStateView(PPointerSlot(@MAP.StartFormPtr)^^));
    if UnrecoveredState[1]<>0 then
    begin
-    PShortString(@MAP.Pad634E[8])^:=PStartOptions2(PPointerSlot(@MAP.StartFormPtr)^)^.Name;
-    PCopy8(@MAP.Pad634E)^:=PCopy8(@DATEN.PlayerColorOrder)^;
-    DATEN.StartMenuEconomyLevelSnapshot:=PStartOptions2(PPointerSlot(@MAP.StartFormPtr)^)^.Options;
+    PShortString(@MAP.Pad634E[8])^:=PSessionStartOptions(PPointerSlot(@MAP.StartFormPtr)^)^.Name;
+    PPlayerColorOrderCopy(@MAP.Pad634E)^:=PPlayerColorOrderCopy(@DATEN.PlayerColorOrder)^;
+    DATEN.StartMenuEconomyLevelSnapshot:=PSessionStartOptions(PPointerSlot(@MAP.StartFormPtr)^)^.Options;
    end;
    TObject(PPointerSlot(@MAP.StartFormPtr)^).Free;
    Timer1.Tag:=1111;
@@ -405,15 +405,15 @@ GAMELOAD.LoadGameResources
      4:MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Luxus.his');
      5:MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Surfer.his');
      6:MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Oeko.his');
-     8:MONITOR.LoadSavedGame(PPath2(@MAP.UpgradeDirectoryPath)^+'Weltwund.his');
-     9:MONITOR.LoadSavedGame(PPath2(@MAP.UpgradeDirectoryPath)^+'Camper.his');
-     10:MONITOR.LoadSavedGame(PPath2(@MAP.UpgradeDirectoryPath)^+'BBonly.his');
-     11:MONITOR.LoadSavedGame(PPath2(@MAP.UpgradeDirectoryPath)^+'PRWunder.his');
-     12:MONITOR.LoadSavedGame(PPath2(@MAP.UpgradeDirectoryPath)^+'Hurryup.his');
-     13:MONITOR.LoadSavedGame(PPath2(@MAP.UpgradeDirectoryPath)^+'Challeng.his');
+     8:MONITOR.LoadSavedGame(PSessionPath(@MAP.UpgradeDirectoryPath)^+'Weltwund.his');
+     9:MONITOR.LoadSavedGame(PSessionPath(@MAP.UpgradeDirectoryPath)^+'Camper.his');
+     10:MONITOR.LoadSavedGame(PSessionPath(@MAP.UpgradeDirectoryPath)^+'BBonly.his');
+     11:MONITOR.LoadSavedGame(PSessionPath(@MAP.UpgradeDirectoryPath)^+'PRWunder.his');
+     12:MONITOR.LoadSavedGame(PSessionPath(@MAP.UpgradeDirectoryPath)^+'Hurryup.his');
+     13:MONITOR.LoadSavedGame(PSessionPath(@MAP.UpgradeDirectoryPath)^+'Challeng.his');
     end;
     DATEN.TileOwnerDisplayNames[1]:=PShortString(@MAP.Pad634E[8])^;
-    PCopy8(@DATEN.PlayerColorOrder)^:=PCopy8(@MAP.Pad634E)^;
+    PPlayerColorOrderCopy(@DATEN.PlayerColorOrder)^:=PPlayerColorOrderCopy(@MAP.Pad634E)^;
     DATEN.EconomyDifficulty:=DATEN.StartMenuEconomyLevelSnapshot.EconomyDifficulty;
     case DATEN.EconomyDifficulty of
      0:begin
@@ -482,48 +482,50 @@ TIMEEVNT.LoadTimedEventsFromFile
       DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=4;
 
 TIMEEVNT.LoadTimedEventsFromFile
-(PPath2(@MAP.UpgradeDirectoryPath)^+'ereign7.dat');
+(PSessionPath(@MAP.UpgradeDirectoryPath)^+'ereign7.dat');
       RemoveScenarioBuildingChoices;
      end;
      9:begin
       DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=3;
 
 TIMEEVNT.LoadTimedEventsFromFile
-(PPath2(@MAP.UpgradeDirectoryPath)^+'ereign8.dat');
+(PSessionPath(@MAP.UpgradeDirectoryPath)^+'ereign8.dat');
      end;
      10:begin
       DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=7;
 
 TIMEEVNT.LoadTimedEventsFromFile
-(PPath2(@MAP.UpgradeDirectoryPath)^+'ereign9.dat');
+(PSessionPath(@MAP.UpgradeDirectoryPath)^+'ereign9.dat');
       BAUEN.SetScenario10BuildingChoiceCount;
      end;
      11:begin
       DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=4;
 
 TIMEEVNT.LoadTimedEventsFromFile
-(PPath2(@MAP.UpgradeDirectoryPath)^+'ereign10.dat');
+(PSessionPath(@MAP.UpgradeDirectoryPath)^+'ereign10.dat');
       RemoveScenario11BuildingChoices;
      end;
      12:begin
       DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=0;
 
 TIMEEVNT.LoadTimedEventsFromFile
-(PPath2(@MAP.UpgradeDirectoryPath)^+'ereign11.dat');
+(PSessionPath(@MAP.UpgradeDirectoryPath)^+'ereign11.dat');
       RemoveScenarioBuildingChoices;
-      BAUMENU.ResetBuildMode14Value(BAUMENU.PBuildHit3(MAP.BuildMenuFormPtr)^);
+      BAUMENU.ResetBuildMode14Value(BAUMENU.PBuildMenuHit(MAP.BuildMenuFormPtr)^);
      end;
      13:begin
       DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=5;
 
 TIMEEVNT.LoadTimedEventsFromFile
-(PPath2(@MAP.UpgradeDirectoryPath)^+'ereign12.dat');
+(PSessionPath(@MAP.UpgradeDirectoryPath)^+'ereign12.dat');
       RemoveScenarioBuildingChoices;
      end;
     end;
     DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]:=DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]+1;
-    for I:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do PPlayerFlags2(MAP.ActorStatusPtr)^.Disabled[I]:=0;
-    for I:=DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]+1 to 8 do PPlayerFlags2(MAP.ActorStatusPtr)^.Disabled[I]:=1;
+    for I:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do PSessionPlayerFlags(MAP.ActorStatusPtr)
+      ^.Disabled[I]:=0;
+    for I:=DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]+1 to 8 do PSessionPlayerFlags(MAP.ActorStatusPtr)
+      ^.Disabled[I]:=1;
     GELDMENU.ClearFinanceAccountValues(@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
     DATEN.GameOptionSaveBytes[$12]:=1;
     DATEN.GameOptionSaveBytes[$7]:=1;
@@ -671,7 +673,7 @@ SOUND.DeactivateWaveMixer
    Timer1.Enabled:=False;
    Enabled:=False;
    PPointerSlot(@MAP.StartFormPtr)^:=Pointer(START.TStartform.Create(Application));
-   START.InitializeStartWindow(PStartInit2(PPointerSlot(@MAP.StartFormPtr)^)^);
+   START.InitializeStartWindow(PSessionStartInit(PPointerSlot(@MAP.StartFormPtr)^)^);
 
 SOUND.ActivateWaveMixer
 ;
@@ -683,16 +685,16 @@ SOUND.ActivateWaveMixer
 
 GFX.GenerateMapWithBusyCursor
 ;
-   MONITOR.SaveTerrainMapToFile(PPath2(@MAP.PendingGeneratedMapFileName)^);
+   MONITOR.SaveTerrainMapToFile(PSessionPath(@MAP.PendingGeneratedMapFileName)^);
    START.ShowStartWindow(START.PStartModeControlsView(PPointerSlot(@MAP.StartFormPtr)^)^);
   end;
   1000:begin
    START.ReleaseStartWindowBitmaps(@START.TStartWindowStateView(PPointerSlot(@MAP.StartFormPtr)^^));
    if UnrecoveredState[1]<>0 then
    begin
-    PShortString(@MAP.Pad634E[8])^:=PStartOptions2(PPointerSlot(@MAP.StartFormPtr)^)^.Name;
-    PCopy8(@MAP.Pad634E)^:=PCopy8(@DATEN.PlayerColorOrder)^;
-    DATEN.StartMenuEconomyLevelSnapshot:=PStartOptions2(PPointerSlot(@MAP.StartFormPtr)^)^.Options;
+    PShortString(@MAP.Pad634E[8])^:=PSessionStartOptions(PPointerSlot(@MAP.StartFormPtr)^)^.Name;
+    PPlayerColorOrderCopy(@MAP.Pad634E)^:=PPlayerColorOrderCopy(@DATEN.PlayerColorOrder)^;
+    DATEN.StartMenuEconomyLevelSnapshot:=PSessionStartOptions(PPointerSlot(@MAP.StartFormPtr)^)^.Options;
    end;
    TObject(PPointerSlot(@MAP.StartFormPtr)^).Free;
    Timer1.Tag:=1111;
@@ -808,7 +810,7 @@ GFX.LoadGameResources
      6:MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Oeko.his');
     end;
     DATEN.TileOwnerDisplayNames[1]:=PShortString(@MAP.Pad634E[8])^;
-    PCopy8(@DATEN.PlayerColorOrder)^:=PCopy8(@MAP.Pad634E)^;
+    PPlayerColorOrderCopy(@DATEN.PlayerColorOrder)^:=PPlayerColorOrderCopy(@MAP.Pad634E)^;
     DATEN.EconomyDifficulty:=DATEN.StartMenuEconomyLevelSnapshot.EconomyDifficulty;
     case DATEN.EconomyDifficulty of
      0:begin
@@ -875,8 +877,10 @@ DATEN.LoadTimedEventsFromFile
      end;
     end;
     DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]:=DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]+1;
-    for I:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do PPlayerFlags2(MAP.ActorStatusPtr)^.Disabled[I]:=0;
-    for I:=DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]+1 to 8 do PPlayerFlags2(MAP.ActorStatusPtr)^.Disabled[I]:=1;
+    for I:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do PSessionPlayerFlags(MAP.ActorStatusPtr)
+      ^.Disabled[I]:=0;
+    for I:=DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]+1 to 8 do PSessionPlayerFlags(MAP.ActorStatusPtr)
+      ^.Disabled[I]:=1;
     GELDMENU.ClearFinanceAccountValues(@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
     DATEN.GameOptionSaveBytes[$12]:=1;
     DATEN.GameOptionSaveBytes[$7]:=1;

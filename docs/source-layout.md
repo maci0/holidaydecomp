@@ -2,6 +2,19 @@
 
 The tracked tree contains reconstructed program units, form classes and support code. It is not recovered original source with established filenames. [The unit map](units.md) owns the current mapping; [native addressing](native-format.md#native-addresses) owns identity conventions.
 
+## Generator templates
+
+`tools/gen_tree.py` keeps the recovered Pascal bodies and declarations in
+readable multiline literals. Raw strings preserve Windows path backslashes;
+Pascal strings keep their own quoting rules. The generated units remain the
+compiler inputs. Use the anchored patch tool and locked regeneration workflow
+when changing a template.
+
+Private type names describe their consuming subsystem or observed layout.
+Published RTTI names, array bounds, signedness and independent storage views
+retain their native constraints. A clearer type name does not establish a new
+storage owner or prove unknown field meanings.
+
 ## Ownership evidence
 
 - Form class names and published callbacks are observed in RTTI/form streams.
@@ -24,8 +37,8 @@ records the boundaries, managed file moves and remaining comparison limits.
 Segment eight now uses five source units in native order: DATMENU, HIGHSCOR,
 WASNUN, PAUSE and HELP. Their identifiers retain the observed spelling
 `Datmenu`, `highscor`, `Wasnun`, `Pause` and `Help`. Published callbacks and free
-procedures are emitted together in native address order. Shared record views
-remain declared once in DATMENU; that is a reconstruction choice, not proof of
+procedures are emitted together in native address order. Shared form views live in the type-only DATVIEWS unit, with compatibility
+aliases in DATMENU. This preserves interface traversal and does not establish
 their original declaration owner. The [five-unit recovery finding](findings.md#five-native-form-units-in-segment-eight-2026-12-02)
 records file moves, import precedence and comparison limits.
 
@@ -55,14 +68,14 @@ UEMAP2.PAS replaces the working UEBERMAP.PAS filename and preserves the native
 address order. The [overview finding](findings.md#native-overview-unit-order-and-idle-timer-case-2026-12-02)
 records the idle timer case and complete segment and call-target checks.
 
-SEG24 owns the reconstructed bitmap-control objects. Its working filename
-remains explicit about the unresolved original unit name. Native definition
+UIBASE owns the reconstructed bitmap-control objects. The identifier is a
+curated role name; the original unit name remains unresolved. Native definition
 order and stock start-form SDK providers restore its complete stored control
 payload and relocation records; the [control recovery finding](findings.md#native-control-layout-and-start-sdk-calls-2026-12-02)
 owns that evidence and its limits. START uses the observed `Start` identifier.
 
 START now interleaves its published handlers and free procedures in native
-order, calling the recovered SEG24 controls and stock form/timer setters.
+order, calling the recovered UIBASE controls and stock form/timer setters.
 The [start-window finding](findings.md#native-start-window-controls-and-stock-setters-2026-12-02)
 records the removed stand-ins and the remaining loader-class VMT offset.
 

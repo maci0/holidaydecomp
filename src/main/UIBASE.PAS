@@ -1151,11 +1151,11 @@ begin inherited Draw(C) end;
 { ADDRESS: MAIN 0x001819d7 }
 function HandleTextInputKeyDown(Key: Word; ShiftFlags: Byte; Image: Pointer; var BackgroundSlot; var InputStorage):
   Boolean;
-type TShift24 = set of 0..15;
+type TUiShift = set of 0..15;
 var Input: TTextInputCallView absolute InputStorage;
     Background: TBitmap absolute BackgroundSlot;
     Handled: Boolean;
-    Shift: TShift24 absolute ShiftFlags;
+    Shift: TUiShift absolute ShiftFlags;
 begin
   if Input.Focused <> 0 then
   begin

@@ -1018,12 +1018,12 @@ type
   end;
   TInfoBoxActionRules = array[0..255] of TInfoBoxActionRule;
   PInfoBoxActionRules = ^TInfoBoxActionRules;
-  TGate7 = packed record
+  TInfoBoxGate = packed record
     Pad0: array[0..$1DF] of Byte;
     Pending: LongInt;
   end;
-  PGate7 = ^TGate7;
-  PPGate7 = ^PGate7;
+  PInfoBoxGate = ^TInfoBoxGate;
+  PPInfoBoxGate = ^PInfoBoxGate;
 var
   Unused: array[0..7] of Byte;
   View: TInfoBoxActionView absolute State;
@@ -1058,7 +1058,7 @@ begin
     4:
       begin
         with View.ClassifiedNode.Ptr^ do
-          if PPGate7(@MAP.TimedEventTableStorage)^^.Pending = 0 then
+          if PPInfoBoxGate(@MAP.TimedEventTableStorage)^^.Pending = 0 then
           begin
             if GFX.PBuildingPriceTable(BuildingPricesPtr)^[View.Kind].BasePrice <= 10 then
 

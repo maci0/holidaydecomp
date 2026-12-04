@@ -9,14 +9,9 @@ interface
 uses WinTypes, MPlayer, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils;
 
 type
-  TFar9 = packed record
-    Len: Byte;
-    Data: array[0..255] of Byte;
-  end;
   PWordValue = ^Word;
 
   PPointerSlot = ^Pointer;
-  TArr9 = array[0..1023] of PChar;
   { 9:0x0A54 and 9:0x1FFD share this record: 0x11c = 284 bytes, ten header Words at 0x00..0x12 with 0x00
     and 0x02 the $FFFF empty sentinel, a 255-byte field at 0x14, one pad byte at 0x113, then the eight
     tail bytes 0x114..0x11b, so 20 + 255 + 1 + 8 = 284. Initialisation is per caller and not per type.
@@ -30,9 +25,9 @@ type
     head: 0A54 tests 0x00 and 0x02 against $FFFF at rel 0x1e and 0x25, so 1FFD's clear must already have
     run. It does, because 1FFD's only caller is GFX 6:0x36E5 while 0A54's 46 sites sit in DATEN, AUKTION
     and SOUND. }
-  TPair9 = array[0..1] of Word;
+  TMonitorWordPair = array[0..1] of Word;
   TNewsQueueStorageEntry = packed record
-    TimestampWords: TPair9;
+    TimestampWords: TMonitorWordPair;
     FirstNameIndex, SecondNameIndex: Integer;
     FirstAmountBits: Pointer;
     SecondAmountBits: Pointer;
@@ -213,12 +208,12 @@ type
   end;
   TNewsQueueView = array[0..25] of TNewsEntryView;
   PNewsQueueView = ^TNewsQueueView;
-  TText9 = array[0..89, 0..255] of Char;
-  PText9 = ^TText9;
-  TNames9 = array[0..8] of string;
+  TMonitorText = array[0..89, 0..255] of Char;
+  PMonitorText = ^TMonitorText;
+  TMonitorNames = array[0..8] of string;
   PShortString = ^string;
-  TNameCell9 = packed record Pad: array[0..3] of Byte; Value: PShortString; end;
-  TUnused9 = packed record
+  TMonitorNameCell = packed record Pad: array[0..3] of Byte; Value: PShortString; end;
+  TMonitorUnused = packed record
     Pad0: array[0..3] of Byte;
     UnusedFirstWord: Word;
     Pad6: array[0..1] of Byte;
@@ -230,11 +225,11 @@ type
 var
   FormattedMessage: string;
   TemplateCharIndex: Integer;
-  Unused: TUnused9;
+  Unused: TMonitorUnused;
   Queue: PNewsQueueView absolute MAP.NewsQueuePtr;
-  Texts: array[0..2] of PText9 absolute MAP.NewsTemplateTablePtrs;
-  Names: TNames9 absolute DATEN.TileOwnerNamesFirstBytes;
-  NameCell: TNameCell9 absolute MAP.Pad734E;
+  Texts: array[0..2] of PMonitorText absolute MAP.NewsTemplateTablePtrs;
+  Names: TMonitorNames absolute DATEN.TileOwnerNamesFirstBytes;
+  NameCell: TMonitorNameCell absolute MAP.Pad734E;
 begin
   TemplateCharIndex := 1;
   Unused.UnusedTrailingByte := 0;
@@ -370,22 +365,22 @@ type
   end;
   TNewsQueueView = array[0..25] of TNewsEntryView;
   PNewsQueueView = ^TNewsQueueView;
-  TMediaName9 = packed record Image, Video, Sound: string[12]; end;
-  TMediaNames9 = array[0..89] of TMediaName9;
-  PMediaNames9 = ^TMediaNames9;
-  THandles9 = packed record Source, Dest, Back: Word; end;
-  TMarkerPos9 = packed record Pad: array[0..$59] of Byte; X, Y: Integer; end;
+  TMonitorMediaName = packed record Image, Video, Sound: string[12]; end;
+  TMonitorMediaNames = array[0..89] of TMonitorMediaName;
+  PMonitorMediaNames = ^TMonitorMediaNames;
+  TMonitorHandles = packed record Source, Dest, Back: Word; end;
+  TMonitorMarkerPos = packed record Pad: array[0..$59] of Byte; X, Y: Integer; end;
   PShortString = ^string;
 var
   TV: TFernseher absolute MAP.MonitorFormPtr;
   Back: Graphics.TBitmap absolute MAP.NewsWindowBackgroundBitmap;
   Photo: Graphics.TBitmap absolute MAP.NewsEntryPhotoPtrStorage;
   Marker: Graphics.TBitmap absolute MAP.NewsButtonStripBitmap;
-  Handles: THandles9 absolute MAP.NewsCanvasHandleBytes;
+  Handles: TMonitorHandles absolute MAP.NewsCanvasHandleBytes;
   MarkerHandle: Word absolute MAP.NewsButtonStripCanvasHandleStorage;
-  MarkerPos: TMarkerPos9 absolute KOMPASS.Data1A00_0000;
+  MarkerPos: TMonitorMarkerPos absolute KOMPASS.Data1A00_0000;
   Queue: PNewsQueueView absolute MAP.NewsQueuePtr;
-  Names: PMediaNames9 absolute MAP.NewsMediaNamesPtr;
+  Names: PMonitorMediaNames absolute MAP.NewsMediaNamesPtr;
 begin
   MAP.NewsQueueEmptyFlag := 0;
   Handles.Back := Back.Canvas.Handle;
@@ -418,23 +413,23 @@ type
   end;
   TNewsQueueView = array[0..25] of TNewsEntryView;
   PNewsQueueView = ^TNewsQueueView;
-  TMediaName9 = packed record Image, Video, Sound: string[12]; end;
-  TMediaNames9 = array[0..89] of TMediaName9;
-  PMediaNames9 = ^TMediaNames9;
-  TCoord9 = packed record X, Y: Word; end;
-  TCategories9 = packed record
+  TMonitorMediaName = packed record Image, Video, Sound: string[12]; end;
+  TMonitorMediaNames = array[0..89] of TMonitorMediaName;
+  PMonitorMediaNames = ^TMonitorMediaNames;
+  TMonitorCoord = packed record X, Y: Word; end;
+  TMonitorCategories = packed record
     Kind: array[0..89] of Word;
   end;
 var
   Unused, ShiftIndex, SlotIndex: Integer;
   Queue: PNewsQueueView absolute MAP.NewsQueuePtr;
-  Names: PMediaNames9 absolute MAP.NewsMediaNamesPtr;
+  Names: PMonitorMediaNames absolute MAP.NewsMediaNamesPtr;
   TV: TFernseher absolute MAP.MonitorFormPtr;
   Main: THauptschirm absolute MAP.MainScreenFormPtr;
   Stamp: LongInt absolute MAP.EventClockStorage;
   Coord: LongInt absolute MAP.ViewportOriginX;
   Ticks: LongInt absolute MAP.NewsPlaybackStartTickLowWord;
-  Categories: TCategories9 absolute KOMPASS.NewsCategoryByMessageKind;
+  Categories: TMonitorCategories absolute KOMPASS.NewsCategoryByMessageKind;
 begin
   MAP.NewsQueueEmptyFlag := 0;
   for SlotIndex := 0 to 25 do
@@ -475,8 +470,9 @@ begin
       begin
         if CenterOnEvent then
         begin
-          SCHIRM.RecenterMainMapViewport(TCoord9(Queue^[MAP.SelectedNewsIndex].EventPoint).X,
-            TCoord9(Queue^[MAP.SelectedNewsIndex].EventPoint).Y, @SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
+          SCHIRM.RecenterMainMapViewport(TMonitorCoord(Queue^[MAP.SelectedNewsIndex].EventPoint).X,
+            TMonitorCoord(Queue^[MAP.SelectedNewsIndex].EventPoint).Y, @SCHIRM.TMainWindowStateView(
+            MAP.MainScreenFormPtr^));
           Main.Hauptbild.Refresh;
         end;
         ShowNewsEntry(MAP.SelectedNewsIndex);
@@ -504,8 +500,9 @@ SOUND.PlaySoundEffect
       begin
         if CenterOnEvent then
         begin
-          SCHIRM.RecenterMainMapViewport(TCoord9(Queue^[MAP.SelectedNewsIndex].EventPoint).X,
-            TCoord9(Queue^[MAP.SelectedNewsIndex].EventPoint).Y, @SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
+          SCHIRM.RecenterMainMapViewport(TMonitorCoord(Queue^[MAP.SelectedNewsIndex].EventPoint).X,
+            TMonitorCoord(Queue^[MAP.SelectedNewsIndex].EventPoint).Y, @SCHIRM.TMainWindowStateView(
+            MAP.MainScreenFormPtr^));
           Main.Hauptbild.Refresh;
         end;
         ShowNewsEntry(MAP.SelectedNewsIndex);
@@ -533,8 +530,9 @@ SOUND.PlaySoundEffect
       begin
         if CenterOnEvent then
         begin
-          SCHIRM.RecenterMainMapViewport(TCoord9(Queue^[MAP.SelectedNewsIndex].EventPoint).X,
-            TCoord9(Queue^[MAP.SelectedNewsIndex].EventPoint).Y, @SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
+          SCHIRM.RecenterMainMapViewport(TMonitorCoord(Queue^[MAP.SelectedNewsIndex].EventPoint).X,
+            TMonitorCoord(Queue^[MAP.SelectedNewsIndex].EventPoint).Y, @SCHIRM.TMainWindowStateView(
+            MAP.MainScreenFormPtr^));
           Main.Hauptbild.Refresh;
         end;
         ShowNewsEntry(MAP.SelectedNewsIndex);
@@ -562,8 +560,9 @@ SOUND.PlaySoundEffect
       begin
         if CenterOnEvent then
         begin
-          SCHIRM.RecenterMainMapViewport(TCoord9(Queue^[MAP.SelectedNewsIndex].EventPoint).X,
-            TCoord9(Queue^[MAP.SelectedNewsIndex].EventPoint).Y, @SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
+          SCHIRM.RecenterMainMapViewport(TMonitorCoord(Queue^[MAP.SelectedNewsIndex].EventPoint).X,
+            TMonitorCoord(Queue^[MAP.SelectedNewsIndex].EventPoint).Y, @SCHIRM.TMainWindowStateView(
+            MAP.MainScreenFormPtr^));
           Main.Hauptbild.Refresh;
         end;
         ShowNewsEntry(MAP.SelectedNewsIndex);
@@ -625,10 +624,10 @@ type
   PNewsQueueView = ^TNewsQueueView;
   PIntegerValue = ^Integer;
   TNewsPlaybackView = packed record Pad: Word; Phase: LongInt; end;
-  THandles9 = packed record Source, Dest, Back: Word; end;
-  TLabelBounds9 = packed record Pad: array[0..$81] of Byte; Left, Top, Right, Bottom: Integer; end;
-  TLabelText9 = string[30];
-  PLabelText9 = ^TLabelText9;
+  TMonitorHandles = packed record Source, Dest, Back: Word; end;
+  TMonitorLabelBounds = packed record Pad: array[0..$81] of Byte; Left, Top, Right, Bottom: Integer; end;
+  TMonitorLabelText = string[30];
+  PMonitorLabelText = ^TMonitorLabelText;
 var
   Base, Pos: TMapPoint;
   Kind, I, J: Integer;
@@ -638,8 +637,8 @@ var
   Back: Graphics.TBitmap absolute MAP.NewsTitleBackgroundBitmap;
   Marker: Graphics.TBitmap absolute MAP.NewsButtonStripBitmap;
   MarkerHandle: Word absolute MAP.NewsButtonStripCanvasHandleStorage;
-  Handles: THandles9 absolute MAP.NewsCanvasHandleBytes;
-  Bounds: TLabelBounds9 absolute KOMPASS.Data1A00_0000;
+  Handles: TMonitorHandles absolute MAP.NewsCanvasHandleBytes;
+  Bounds: TMonitorLabelBounds absolute KOMPASS.Data1A00_0000;
   Ticks: LongInt absolute MAP.NewsPlaybackStartTickLowWord;
 begin
   if MAP.NewsQueueEmptyFlag = 0 then
@@ -686,7 +685,7 @@ DATEN.ActivateModeButton
     Handles.Dest := TV.tvleiimage.Canvas.Handle;
     WinProcs.BitBlt(Handles.Dest, 0, 0, $160, $10, Handles.Source, 0, 0, $00CC0020);
     GFX.DrawBitmapText(Pointer(TV.tvleiimage), $A, 0, 0, Bounds.Right - Bounds.Left,
-      0, 1, PLabelText9(MAP.NewsTitleTextPtr)^);
+      0, 1, PMonitorLabelText(MAP.NewsTitleTextPtr)^);
     MarkerHandle := Marker.Canvas.Handle;
     INFOBOXU.HideInfoBox(@PChar(MAP.InfoBoxFormPtr)^);
     TV.Enabled := True;
@@ -714,12 +713,12 @@ end;
 { ADDRESS: MAIN 0x00091599 }
 function IsMonitorControlHit(X, Y: Integer; Region: ShortInt): Boolean;
 type
-  TBounds9 = packed record
+  TMonitorBounds = packed record
     AMin, BMin, AMax, BMax: Integer;
   end;
   TMonitorControlBoundsView = packed record
     Pad: array[0..81] of Byte;
-    Rows: array[0..6] of TBounds9;
+    Rows: array[0..6] of TMonitorBounds;
   end;
 var
   Bounds: TMonitorControlBoundsView absolute KOMPASS.Data1A00_0000;
@@ -733,18 +732,18 @@ end;
 { ADDRESS: MAIN 0x000915e6 }
 procedure HandleMonitorImageMouseDown(X, Y: Integer);
 type
-  TBoundsEntry9 = packed record AX, AY, BX, BY: Integer; end;
-  TBounds9 = packed record
+  TMonitorBoundsEntry = packed record AX, AY, BX, BY: Integer; end;
+  TMonitorBounds = packed record
     Pad: array[0..81] of Byte;
-    Rows: array[0..6] of TBoundsEntry9;
+    Rows: array[0..6] of TMonitorBoundsEntry;
   end;
-  THandles9 = packed record Source, Dest, Back: Word; end;
+  TMonitorHandles = packed record Source, Dest, Back: Word; end;
 var
   TV: TFernseher absolute MAP.MonitorFormPtr;
   Marker: Graphics.TBitmap absolute MAP.NewsButtonStripBitmap;
   MarkerHandle: Word absolute MAP.NewsButtonStripCanvasHandleStorage;
-  Handles: THandles9 absolute MAP.NewsCanvasHandleBytes;
-  Bounds: TBounds9 absolute KOMPASS.Data1A00_0000;
+  Handles: TMonitorHandles absolute MAP.NewsCanvasHandleBytes;
+  Bounds: TMonitorBounds absolute KOMPASS.Data1A00_0000;
   Region: Byte absolute MAP.NewsPressedRegionStorage;
 begin
   if MAP.NewsVideoPlaying = 1 then
@@ -835,8 +834,8 @@ type
   TNewsQueueView = array[0..25] of TNewsEntryView;
   PNewsQueueView = ^TNewsQueueView;
   TNewsPlaybackView = packed record Pad: Word; Phase: LongInt; end;
-  PMain9 = ^TMain9;
-  TMain9 = packed record Pad: array[0..$183] of Byte; Image: TControl; end;
+  PMonitorMain = ^TMonitorMain;
+  TMonitorMain = packed record Pad: array[0..$183] of Byte; Image: TControl; end;
 var
   Queue: PNewsQueueView absolute MAP.NewsQueuePtr;
   Playback: TNewsPlaybackView absolute MAP.NewsPlaybackStateBytes;
@@ -882,7 +881,7 @@ SOUND.PlaySoundEffect
       SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].PreviousViewportX, Queue^[MAP.SelectedNewsIndex]
         .PreviousViewportY,
         @SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
-      PMain9(MAP.MainScreenFormPtr)^.Image.Refresh;
+      PMonitorMain(MAP.MainScreenFormPtr)^.Image.Refresh;
 
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
@@ -896,7 +895,7 @@ SOUND.PlaySoundEffect
       MAP.NewsCenterOnEvent := 1;
       SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].EventX, Queue^[MAP.SelectedNewsIndex].EventY,
         @SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
-      PMain9(MAP.MainScreenFormPtr)^.Image.Refresh;
+      PMonitorMain(MAP.MainScreenFormPtr)^.Image.Refresh;
 
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
@@ -927,14 +926,14 @@ end;
 { ADDRESS: MAIN 0x00091939 }
 procedure HandleMonitorTitleMouseDown(X, Y: Integer);
 type
-  TCanvasHandles9 = packed record
+  TMonitorCanvasHandles = packed record
     Source, Dest: Word;
     Spare: Word;
   end;
 var
   TV: TFernseher absolute MAP.MonitorFormPtr;
   Pictures: array[0..8] of Graphics.TBitmap absolute MAP.ShutdownObjects;
-  Handles: TCanvasHandles9 absolute MAP.NewsCanvasHandleBytes;
+  Handles: TMonitorCanvasHandles absolute MAP.NewsCanvasHandleBytes;
   Region: Byte absolute MAP.NewsPressedRegionStorage;
   Cursor: TPoint absolute MAP.WindowDragOffset;
 begin
@@ -981,18 +980,18 @@ end;
 { ADDRESS: MAIN 0x00091a4b }
 procedure HandleMonitorTitleMouseUp(X, Y: Integer);
 type
-  THandles9 = packed record Source, Dest, Back: Word; end;
-  TLabelBounds9 = packed record
+  TMonitorHandles = packed record Source, Dest, Back: Word; end;
+  TMonitorLabelBounds = packed record
     Pad: array[0..$81] of Byte;
     Left, Top, Right, Bottom: Integer;
   end;
-  TLabelText9 = string[30];
-  PLabelText9 = ^TLabelText9;
+  TMonitorLabelText = string[30];
+  PMonitorLabelText = ^TMonitorLabelText;
 var
   TV: TFernseher absolute MAP.MonitorFormPtr;
   Back: Graphics.TBitmap absolute MAP.NewsTitleBackgroundBitmap;
-  Handles: THandles9 absolute MAP.NewsCanvasHandleBytes;
-  Bounds: TLabelBounds9 absolute KOMPASS.Data1A00_0000;
+  Handles: TMonitorHandles absolute MAP.NewsCanvasHandleBytes;
+  Bounds: TMonitorLabelBounds absolute KOMPASS.Data1A00_0000;
   Region: Byte absolute MAP.NewsPressedRegionStorage;
 begin
   if IsMonitorControlHit(X, Y, 5) and (MAP.NewsMonitorInputReady = 0) and (Region = 5) then
@@ -1005,7 +1004,7 @@ begin
   Handles.Dest := TV.tvleiimage.Canvas.Handle;
   WinProcs.BitBlt(Handles.Dest, 0, 0, $160, $10, Handles.Source, 0, 0, $00CC0020);
   GFX.DrawBitmapText(Pointer(TV.tvleiimage), $A, 0, 0, Bounds.Right - Bounds.Left,
-    0, 1, PLabelText9(MAP.NewsTitleTextPtr)^);
+    0, 1, PMonitorLabelText(MAP.NewsTitleTextPtr)^);
   TV.tvleiimage.Refresh;
   if MAP.NewsMonitorCloseRequested = 0 then
     DrawNewsEntry(MAP.SelectedNewsIndex);
@@ -1021,21 +1020,21 @@ type
   end;
   TNewsQueueView = array[0..25] of TNewsEntryView;
   PNewsQueueView = ^TNewsQueueView;
-  TMediaName9 = packed record Image, Video, Sound: string[12]; end;
-  TMediaNames9 = array[0..89] of TMediaName9;
-  PMediaNames9 = ^TMediaNames9;
-  THandles9 = packed record Source, Dest, Back: Word; end;
+  TMonitorMediaName = packed record Image, Video, Sound: string[12]; end;
+  TMonitorMediaNames = array[0..89] of TMonitorMediaName;
+  PMonitorMediaNames = ^TMonitorMediaNames;
+  TMonitorHandles = packed record Source, Dest, Back: Word; end;
   TNewsPlaybackView = packed record SpriteCanvasHandle: Word; Phase: LongInt; end;
-  TFarWords9 = packed record Offset, Selector: Word; end;
+  TMonitorFarWords = packed record Offset, Selector: Word; end;
 var
   TV: TFernseher absolute MAP.MonitorFormPtr;
   Queue: PNewsQueueView absolute MAP.NewsQueuePtr;
-  Names: PMediaNames9 absolute MAP.NewsMediaNamesPtr;
+  Names: PMonitorMediaNames absolute MAP.NewsMediaNamesPtr;
   Ticks: LongInt absolute MAP.NewsPlaybackStartTickLowWord;
-  Handles: THandles9 absolute MAP.NewsCanvasHandleBytes;
+  Handles: TMonitorHandles absolute MAP.NewsCanvasHandleBytes;
   Playback: TNewsPlaybackView absolute MAP.NewsPlaybackStateBytes;
   Sprite: Graphics.TBitmap absolute MAP.NewsAnimationBitmap;
-  Mixer: TFarWords9 absolute MAP.NewsVolume;
+  Mixer: TMonitorFarWords absolute MAP.NewsVolume;
 begin
   if MAP.NewsAutoPlaybackActive = 1 then
   begin
@@ -1138,15 +1137,15 @@ procedure LoadNewsMonitorResources;
 type
   PShortString = ^string;
   PLongIntValue = ^LongInt;
-  THeader9 = string[30];
-  PHeader9 = ^THeader9;
-  TPlane9 = array[0..89] of string;
-  PPlane9 = ^TPlane9;
-  TNameRow9 = packed record
+  TMonitorHeader = string[30];
+  PMonitorHeader = ^TMonitorHeader;
+  TMonitorPlane = array[0..89] of string;
+  PMonitorPlane = ^TMonitorPlane;
+  TMonitorNameRow = packed record
     FileName, FilmName, SoundName: string[12];
   end;
-  TNameRows9 = array[0..89] of TNameRow9;
-  PNameRows9 = ^TNameRows9;
+  TMonitorNameRows = array[0..89] of TMonitorNameRow;
+  PMonitorNameRows = ^TMonitorNameRows;
 var
   Unused128: array[0..127] of Byte;
   I, J: Word;
@@ -1154,7 +1153,7 @@ var
   F: Text;
   ScreenHeight: Integer absolute MAP.DisplayHeight;
   ScreenWidth: Integer absolute MAP.DisplayWidth;
-  Templates: array[0..2] of PPlane9 absolute MAP.NewsTemplateTablePtrs;
+  Templates: array[0..2] of PMonitorPlane absolute MAP.NewsTemplateTablePtrs;
   MonitorBackground: Graphics.TBitmap absolute MAP.NewsWindowBackgroundBitmap;
   PresenterAnimation: Graphics.TBitmap absolute MAP.NewsAnimationBitmap;
   MonitorButtonStrip: Graphics.TBitmap absolute MAP.NewsButtonStripBitmap;
@@ -1165,7 +1164,7 @@ begin
   Assign(F, PShortString(@MAP.AuktionTxt)^ + 'nachrich.txt');
   Reset(F);
   ReadLn(F, Line);
-  PHeader9(MAP.NewsTitleTextPtr)^ := Line;
+  PMonitorHeader(MAP.NewsTitleTextPtr)^ := Line;
   for I := 0 to 89 do
     for J := 0 to 2 do
     begin
@@ -1180,7 +1179,7 @@ begin
   for I := 0 to 89 do
   begin
     ReadLn(F, Line);
-    PNameRows9(MAP.NewsMediaNamesPtr)^[I].FileName := Line;
+    PMonitorNameRows(MAP.NewsMediaNamesPtr)^[I].FileName := Line;
   end;
   Close(F);
   Assign(F, MAP.GameDataDirectory + 'filmname.dat');
@@ -1188,7 +1187,7 @@ begin
   for I := 0 to 89 do
   begin
     ReadLn(F, Line);
-    PNameRows9(MAP.NewsMediaNamesPtr)^[I].FilmName := Line;
+    PMonitorNameRows(MAP.NewsMediaNamesPtr)^[I].FilmName := Line;
   end;
   Close(F);
   Assign(F, MAP.GameDataDirectory + 'sounname.dat');
@@ -1196,7 +1195,7 @@ begin
   for I := 0 to 89 do
   begin
     ReadLn(F, Line);
-    PNameRows9(MAP.NewsMediaNamesPtr)^[I].SoundName := Line;
+    PMonitorNameRows(MAP.NewsMediaNamesPtr)^[I].SoundName := Line;
   end;
   Close(F);
   for I := 0 to 25 do
@@ -1292,8 +1291,8 @@ type
   TNewsQueueView = array[0..25] of TNewsEntryView;
   PNewsQueueView = ^TNewsQueueView;
   TNewsPlaybackView = packed record Pad: Word; Phase: LongInt; end;
-  PMainKey9 = ^TMainKey9;
-  TMainKey9 = packed record Pad: array[0..$183] of Byte; Image: TControl; end;
+  PMonitorMainKey = ^TMonitorMainKey;
+  TMonitorMainKey = packed record Pad: array[0..$183] of Byte; Image: TControl; end;
 var
   Queue: PNewsQueueView absolute MAP.NewsQueuePtr;
   Playback: TNewsPlaybackView absolute MAP.NewsPlaybackStateBytes;
@@ -1369,7 +1368,7 @@ SOUND.PlaySoundEffect
             SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].PreviousViewportX, Queue^[MAP.SelectedNewsIndex]
               .PreviousViewportY,
               @SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
-            PMainKey9(MAP.MainScreenFormPtr)^.Image.Refresh;
+            PMonitorMainKey(MAP.MainScreenFormPtr)^.Image.Refresh;
 
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
@@ -1384,7 +1383,7 @@ SOUND.PlaySoundEffect
             DrawNewsEntry(MAP.SelectedNewsIndex);
             SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].EventX, Queue^[MAP.SelectedNewsIndex].EventY,
               @SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
-            PMainKey9(MAP.MainScreenFormPtr)^.Image.Refresh;
+            PMonitorMainKey(MAP.MainScreenFormPtr)^.Image.Refresh;
 
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
@@ -1489,7 +1488,7 @@ end;
 procedure LoadSavedGame(FileName: string);
 {$I-}
 type
-  PStateFile9 = ^TMainWindowStateView;
+  PMonitorStateFile = ^TMainWindowStateView;
 var
   F: file;
   Header: array[0..255] of Byte;
@@ -1509,7 +1508,7 @@ DATEN.ReadEconomyAndWindowStates
   ABRECHNE.ReadAccountingStateFromFile(F);
   ANIM.ReadAnimationState(F);
   AUKTION.ReadAuctionState(F);
-  BAUMENU.ReadBuildMenuState(F, BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
+  BAUMENU.ReadBuildMenuState(F, BAUMENU.TBuildMenuHit(MAP.BuildMenuFormPtr^));
 
 {$IFDEF ENGLISH}
 MAPTOOLS.ReadStateHook
@@ -1552,7 +1551,7 @@ SESSION.ReadStateHook
 BACKGROU.ReadStateHook
 {$ENDIF}
 (F);
-  SCHIRM.ReadMainWindowState(F, PStateFile9(MAP.MainScreenFormPtr)^);
+  SCHIRM.ReadMainWindowState(F, PMonitorStateFile(MAP.MainScreenFormPtr)^);
 
 {$IFDEF ENGLISH}
 WAVEFX.ReadStateHook
@@ -1579,7 +1578,7 @@ end;
 procedure SaveGameToFile(FileName: string);
 {$I-}
 type
-  PStateFile9 = ^TMainWindowStateView;
+  PMonitorStateFile = ^TMainWindowStateView;
 var
   F: file;
 begin
@@ -1598,7 +1597,7 @@ DATEN.WriteEconomyAndWindowStates
   ABRECHNE.WriteAccountingStateToFile(F);
   ANIM.WriteAnimationState(F);
   AUKTION.WriteAuctionState(F);
-  BAUMENU.WriteBuildMenuState(F, BAUMENU.TBuildHit3(MAP.BuildMenuFormPtr^));
+  BAUMENU.WriteBuildMenuState(F, BAUMENU.TBuildMenuHit(MAP.BuildMenuFormPtr^));
 
 {$IFDEF ENGLISH}
 MAPTOOLS.WriteStateHook
@@ -1644,7 +1643,7 @@ SESSION.WriteStateHook
 BACKGROU.WriteStateHook
 {$ENDIF}
 (F);
-  SCHIRM.WriteMainWindowState(F, PStateFile9(MAP.MainScreenFormPtr)^);
+  SCHIRM.WriteMainWindowState(F, PMonitorStateFile(MAP.MainScreenFormPtr)^);
 
 {$IFDEF ENGLISH}
 WAVEFX.WriteStateHook
@@ -1671,21 +1670,21 @@ end;
 procedure SaveTerrainMapToFile(FileName: string);
 {$I-}
 type
-  TMapHeader9 = packed array[0..$FF] of Byte;
-  TMapHeaders9 = packed record
+  TMonitorMapHeader = packed array[0..$FF] of Byte;
+  TMonitorMapHeaders = packed record
     Pad2E00: array[0..$1D5] of Byte;
-    BeforeMap, AfterMap: TMapHeader9;
+    BeforeMap, AfterMap: TMonitorMapHeader;
   end;
 var
   F: file;
   { Logical $2e00..$31d6 spans adjacent DATAVAL chunks; no second storage. }
-  Headers: TMapHeaders9 absolute SCHLUSS.Data2E00;
+  Headers: TMonitorMapHeaders absolute SCHLUSS.Data2E00;
 begin
   Assign(F, FileName);
   Rewrite(F, 1);
-  BlockWrite(F, Headers.BeforeMap, SizeOf(TMapHeader9));
+  BlockWrite(F, Headers.BeforeMap, SizeOf(TMonitorMapHeader));
   STATEIO.WriteTerrainSnapshot(F);
-  BlockWrite(F, Headers.AfterMap, SizeOf(TMapHeader9));
+  BlockWrite(F, Headers.AfterMap, SizeOf(TMonitorMapHeader));
   Close(F);
 end;
 {$I+}
@@ -1759,7 +1758,7 @@ type
   PShortString = ^string;
   TGroupPositionRows = array[0..140, 0..5] of Word;
   PGroupPositionRows = ^TGroupPositionRows;
-  TSlots9 = packed record
+  TMonitorSlots = packed record
     Pad: array[0..5] of Byte;
     Rows: PGroupPositionRows;
   end;
@@ -1768,7 +1767,7 @@ var
   J: Integer;
   F: Text;
   S: string;
-  Slots: TSlots9 absolute MAP.Pad54DC;
+  Slots: TMonitorSlots absolute MAP.Pad54DC;
 begin
   Assign(F, MAP.GameDataDirectory + 'grounpos.dat');
   Reset(F);
@@ -1823,7 +1822,7 @@ type
   PShortString = ^string;
   TGraphicPositionRows = array[0..132, 0..5] of Word;
   PGraphicPositionRows = ^TGraphicPositionRows;
-  TSlots9 = packed record
+  TMonitorSlots = packed record
     Pad: array[0..1] of Byte;
     Rows: PGraphicPositionRows;
   end;
@@ -1832,7 +1831,7 @@ var
   J: Integer;
   F: Text;
   S: string;
-  Slots: TSlots9 absolute MAP.Pad54DC;
+  Slots: TMonitorSlots absolute MAP.Pad54DC;
 begin
   Assign(F, MAP.GameDataDirectory + 'gfxpos.dat');
   Reset(F);
@@ -1891,7 +1890,7 @@ type
   PShortString = ^string;
   TRiverPositionRows = array[0..39, 0..5] of Word;
   PRiverPositionRows = ^TRiverPositionRows;
-  TSlots9 = packed record
+  TMonitorSlots = packed record
     Pad: array[0..3] of Byte;
     Rows: PRiverPositionRows;
   end;
@@ -1900,7 +1899,7 @@ var
   J: Integer;
   F: Text;
   S: string;
-  Slots: TSlots9 absolute MAP.Pad54EA;
+  Slots: TMonitorSlots absolute MAP.Pad54EA;
 begin
   Assign(F, MAP.GameDataDirectory + 'Flusspos.dat');
   Reset(F);
@@ -1982,15 +1981,15 @@ procedure LoadBuildingNames;
 {$I-}
 type
   PShortString = ^string;
-  TLines9 = array[0..126] of string;
-  PLines9 = ^TLines9;
+  TMonitorLines = array[0..126] of string;
+  PMonitorLines = ^TMonitorLines;
 var
   I: Integer;
   F: Text;
   S: string;
   Done: Boolean;
-  First: PLines9 absolute MAP.BuildingShortNamesPtr;
-  Second: PLines9 absolute MAP.BuildingLongNamesPtr;
+  First: PMonitorLines absolute MAP.BuildingShortNamesPtr;
+  Second: PMonitorLines absolute MAP.BuildingLongNamesPtr;
 begin
   Assign(F, PShortString(@MAP.AuktionTxt)^ + 'HausName.txt');
   Reset(F);
@@ -2027,13 +2026,13 @@ procedure LoadBuildingCategoryNames;
 {$I-}
 type
   PShortString = ^string;
-  TLines9 = array[0..7] of string;
-  PLines9 = ^TLines9;
+  TMonitorLines = array[0..7] of string;
+  PMonitorLines = ^TMonitorLines;
 var
   I: Integer;
   F: Text;
   S: string;
-  Lines: PLines9 absolute MAP.BuildingCategoryNamesPtr;
+  Lines: PMonitorLines absolute MAP.BuildingCategoryNamesPtr;
 begin
   Assign(F, PShortString(@MAP.AuktionTxt)^ + 'Auswahl.txt');
   Reset(F);
@@ -2052,14 +2051,14 @@ procedure LoadSabotageText;
 {$I-}
 type
   PShortString = ^string;
-  TTextSlots9 = packed record
+  TMonitorTextSlots = packed record
     Pad: array[0..7] of Byte;
     First, Second, Third: Pointer;
   end;
 var
   F: Text;
   S: string;
-  Slots: TTextSlots9 absolute MAP.Pad734E;
+  Slots: TMonitorTextSlots absolute MAP.Pad734E;
 begin
   Assign(F, PShortString(@MAP.AuktionTxt)^ + 'Sabotext.txt');
   Reset(F);
@@ -2081,13 +2080,13 @@ procedure LoadErrorMessages;
 {$I-}
 type
   PShortString = ^string;
-  TLines9 = array[1..31] of string;
-  PLines9 = ^TLines9;
+  TMonitorLines = array[1..31] of string;
+  PMonitorLines = ^TMonitorLines;
 var
   I: Integer;
   F: Text;
   S: string;
-  Lines: PLines9 absolute MAP.StatusMessagesPtr;
+  Lines: PMonitorLines absolute MAP.StatusMessagesPtr;
 begin
   Assign(F, PShortString(@MAP.AuktionTxt)^ + 'Fehler.txt');
   Reset(F);
