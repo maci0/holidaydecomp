@@ -36,7 +36,7 @@ type
   end;
   PCoordinateQueuePointers = ^TCoordinateQueuePointers;
   { NormalizeMapPoint indexes a 16-byte stride record whose +6 and +6+4 fields are
-    Words: neither DARSTELL's TRow16 (Bytes there) nor MAP's TMapTilePoint fits, so
+    Words: neither DARSTELL's TTileRenderDefinitionView (Bytes there) nor MAP's TMapTilePoint fits, so
     GFX keeps its own; the Words are Integer because the body divides by them
     signed (cdq/idiv, not xor dx,dx/div). }
   TMultiTileFootprintView = packed record
@@ -129,10 +129,7 @@ type
     the LongInt at +0 through its var parameter, shl ax,4 stride.
     BAUEN uses a separate view of the same 16-byte record. }
   TBuildingPriceView = packed record
-    BasePrice: LongInt;
-    Gap4: array[0..3] of Byte;
-    InitialRecordedPrice: LongInt;
-    GapC: array[0..3] of Byte;
+    BasePrice, MaintenanceCost, RevenueRate, InitialRevenueRate: LongInt;
   end;
   TBuildingPriceTable = array[0..0] of TBuildingPriceView;
   PBuildingPriceTable = ^TBuildingPriceTable;
@@ -403,9 +400,10 @@ var
   ResultCode: Word;
 begin
   ResultCode := 0;
-  if (OriginColumn < 0) or (OriginRow < 0) or (PFootprintViews(MAP.Sel10Board)^[BuildingKind].Width +
+  if (OriginColumn < 0) or (OriginRow < 0) or (PFootprintViews(MAP.TileRenderDefinitionsPtr)^[
+    BuildingKind].Width +
     OriginColumn - 1 > $FA)
-     or (PFootprintViews(MAP.Sel10Board)^[BuildingKind].Height + OriginRow - 1 > $FA) then
+     or (PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Height + OriginRow - 1 > $FA) then
   begin
     ResultCode := $16;
     goto Done;
@@ -420,11 +418,13 @@ begin
   BaseHeight := GetMaxCellHeight(OriginColumn, OriginRow);
   ScanRow := OriginRow;
 ScanRows:
-  if PFootprintViews(MAP.Sel10Board)^[BuildingKind].Height + OriginRow - 1 < ScanRow then goto Done;
+  if PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Height + OriginRow - 1 < ScanRow
+    then goto Done;
   if ResultCode <> 0 then goto Done;
   ScanColumn := OriginColumn;
 ScanColumns:
-  if PFootprintViews(MAP.Sel10Board)^[BuildingKind].Width + OriginColumn - 1 < ScanColumn then goto
+  if PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Width + OriginColumn - 1 <
+    ScanColumn then goto
     NextRow;
   if ResultCode <> 0 then goto NextRow;
   if GetMaxCellHeight(ScanColumn, ScanRow) > GetMinCellHeight(ScanColumn, ScanRow) then
@@ -868,8 +868,8 @@ var
 begin
   Kind := StructureTileKindMap^[Coordinates.X, Coordinates.Y];
   CellOffset := TileVisualVariantMap^[Coordinates.X, Coordinates.Y] mod
-    PMultiTileFootprintTable(Sel10Board)^[Kind].VariantSpan;
-  FootprintWidth := PMultiTileFootprintTable(Sel10Board)^[Kind].Width;
+    PMultiTileFootprintTable(TileRenderDefinitionsPtr)^[Kind].VariantSpan;
+  FootprintWidth := PMultiTileFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width;
   Point.X := Coordinates.X - (CellOffset mod FootprintWidth);
   Point.Y := Coordinates.Y - (CellOffset div FootprintWidth);
 end;
@@ -1008,8 +1008,8 @@ end;
 procedure ApplyTileCoarseMapEffect(TileX, TileY: Integer; BuildingKind, ReverseScale: Byte);
 begin
   ScaleCoarseMapDiamond(
-    PFootprintViews(MAP.Sel10Board)^[BuildingKind].Width div 2 + TileX,
-    PFootprintViews(MAP.Sel10Board)^[BuildingKind].Height div 2 + TileY,
+    PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Width div 2 + TileX,
+    PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Height div 2 + TileY,
     PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].CoarseMapScalePercent,
     MaxInt32(1, MinInt32(MAP.CoarseMapEffectExtent shr 1,
       Abs(PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].CoarseMapScalePercent - $64) div 6)),
@@ -1029,8 +1029,8 @@ end;
 procedure ApplyTileCoarseMapEffectAndRedraw(TileX, TileY: Integer; BuildingKind, ReverseScale: Byte);
 begin
   ScaleCoarseMapDiamondAndRedraw(
-    PFootprintViews(MAP.Sel10Board)^[BuildingKind].Width div 2 + TileX,
-    PFootprintViews(MAP.Sel10Board)^[BuildingKind].Height div 2 + TileY,
+    PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Width div 2 + TileX,
+    PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Height div 2 + TileY,
     PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].CoarseMapScalePercent,
     MaxInt32(1, MinInt32(MAP.CoarseMapEffectExtent shr 1,
       Abs(PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].CoarseMapScalePercent - $64) div 6)),
@@ -1493,7 +1493,7 @@ end;
 procedure AllocateGameDataTables;
 begin
   GetMem(PPointerSlot(@MAP.Pad54F6)^, $3F18);
-  GetMem(MAP.Sel10Board, $7F0);
+  GetMem(MAP.TileRenderDefinitionsPtr, $7F0);
   GetMem(PPointerSlot(@MAP.Pad54DC[6])^, $69C);
   GetMem(MAP.GroundNumberTablePtr, $17C);
   GetMem(PPointerSlot(@MAP.Pad54DC[2])^, $63C);
@@ -1541,7 +1541,7 @@ end;
 procedure ReleaseGameDataTables;
 begin
   FreeMem(PPointerSlot(@MAP.Pad54F6)^, $3F18);
-  FreeMem(PPointerSlot(@MAP.Sel10Board)^, $7F0);
+  FreeMem(PPointerSlot(@MAP.TileRenderDefinitionsPtr)^, $7F0);
   FreeMem(PPointerSlot(@MAP.Pad54DC[6])^, $69C);
   FreeMem(PPointerSlot(@MAP.GroundNumberTablePtr)^, $17C);
   FreeMem(PPointerSlot(@MAP.Pad54DC[2])^, $63C);

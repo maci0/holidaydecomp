@@ -145,7 +145,7 @@ class LaneBodiesTest(unittest.TestCase):
                           MENU_STATE_VIEWS+'\nprocedure Run;\n'+declaration+'\n'+painter+'\n'
                           'procedure InitializeMenu(var State:TMenuWindowState);\nprocedure DrawMenuRows(SelectedMode:Word);\nimplementation\n'
                           'var DisplayWidth,DisplayHeight:Word;Gap5500:array[0..$1AB3]of Byte;MenuWindowOffset:Pointer;MenuMode:Word;\n'
-                          'MenuTextTablePointer:array[0..3]of Byte;Gap6FBE:array[0..$38F]of Byte;Pad734E:array[0..19]of Byte;Anchor:Word;\n'+
+                          'MenuTextTablePointer:array[0..3]of Byte;Gap6FBE:array[0..$38F]of Byte;SharedTextPointerStorage:array[0..19]of Byte;Anchor:Word;\n'+
                           painter+'begin end;\nprocedure InitializeMenu(var State:TMenuWindowState);begin end;\n'
                           'procedure DrawMenuRows(SelectedMode:Word);begin end;\n{$F-}\n'
                           'procedure DrawMenuModeHeader(A0:Integer);begin end;\n{$F+}\n'+body+
@@ -300,7 +300,7 @@ class LaneBodiesTest(unittest.TestCase):
                           'type TCalendarFieldsView=packed record Pad:array[0..3]of Byte;Day,Month:Byte;end;PCalendarFieldsView=^TCalendarFieldsView;\n'+
                           '\n'.join(row[0] for row in getters)+'\n'
                           'procedure HideInfoBox(A0:Pointer);\nprocedure CompleteTimedPlacement(P:Pointer);\nimplementation\n'
-                          'var ProgramAndAccountingStorage:array[0..107]of Byte;Gap4AEE:array[0..$A03]of Byte;Sel10Board:Pointer;\n'
+                          'var ProgramAndAccountingStorage:array[0..107]of Byte;Gap4AEE:array[0..$A03]of Byte;TileRenderDefinitionsPtr:Pointer;\n'
                           'Gap54F6:array[0..$10DF]of Byte;GameCalendar:Pointer;Gap65DA:array[0..$21]of Byte;InfoBoxFormPtr:Pointer;\n'
                           'Gap6600:array[0..$907]of Byte;PlacementHeadOffset,PlacementHeadSelector,Anchor:Word;\n'+
                           '\n'.join(row[1] for row in getters)+'\n'
@@ -570,7 +570,7 @@ class LaneBodiesTest(unittest.TestCase):
         for prefix in ('DataVal.','DATEN.','WORLDOBJ.','GELDMENU.','UEMAP2.','DARSTELL.','UBERMENU.','BAUEN.'):
             fixture = fixture.replace(prefix,'')
         source = ROOT/'.scratch/g10-accounting-phases-test.pas'
-        source.write_text('unit BMATCHU;\n{$F+}\ninterface\ntype\n  TAccountingBandRow = packed record\n    Total: LongInt;\n    Bands: array[0..9] of LongInt;\n  end;\n  TAccountingBoard = packed record\n    Total: LongInt;\n    Bands: array[0..9] of LongInt;\n    CategoryRows: array[0..2] of TAccountingBandRow;\n    CategoryValues: array[3..9] of LongInt;\n  end;\n  PAccountingBoard = ^TAccountingBoard;\nprocedure Run;\nimplementation\ntype TTileByteGrid=array[0..0,0..250]of Byte;PTileByteGrid=^TTileByteGrid;\nTFinanceWindowStateView=packed record Value:LongInt;end;PFinanceWindowStateView=^TFinanceWindowStateView;\nvar\nGap0000:array[0..75]of Byte;\nAccountingScoreBytes:array[0..1]of Byte;\nGap004E:array[0..7]of Byte;\nActorUpdateFlags:array[0..1]of Byte;\nMapOverlayFlags:array[0..3]of Byte;\nGap005C:array[0..17]of Byte;\nScenarioStateFlags:array[0..1]of Byte;\nEndingFinanceColorState:array[0..11]of Byte;\nGap007C:array[0..4685]of Byte;\nPadData1200_00CA:array[0..127]of Byte;\nClassCategoryView:packed record Prefix:array[0..$75]of Byte;\n Categories:array[-1..11]of Byte;end absolute PadData1200_00CA;\nGap134A:array[0..181]of Byte;\nData1400:array[0..511]of Byte;\nGap1600:array[0..13441]of Byte;\nProgramAndAccountingStorage:array[0..717]of Byte;\nGap4D50:array[0..1953]of Byte;\nSel10Board:Pointer;\nGap54F6:array[0..29]of Byte;\nTileOwnerIdMap:PTileByteGrid;\nTileRatingMap:PTileByteGrid;\nGap551C:array[0..19]of Byte;\nViewportOriginX:Word;\nViewportOriginY:Word;\nGap5534:array[0..4033]of Byte;\nEconomyModelStorage:array[0..31]of Byte;\nGap6516:array[0..31]of Byte;\nTimedEventTableStorage:array[0..3]of Byte;\nGap653A:array[0..2505]of Byte;\nFinanceMenuFormPtr:PFinanceWindowStateView;\nGap6F08:array[0..3]of Byte;\nRegionHeadOffset:array[0..3]of Byte;\nFirstRegionChildHeadOffset:array[0..3]of Byte;\nSecondRegionChildHeadOffset:array[0..3]of Byte;\nGap6F18:array[0..5]of Byte;\nGlobalStatisticsSlotStorage:array[0..5]of Byte;\nActorStatusPtr:Pointer;\nGap6F28:array[0..785]of Byte;\nOverviewMapFormPtr:Pointer;\nGap723E:array[0..303]of Byte;\nBuildingPricesPtr:Pointer;\nBuildingAttributesPtr:Pointer;\nAnchor,Marker:Word;AccountingScoreInput:ShortInt absolute AccountingScoreBytes;\nfunction ComputeActorCompanyCharge(A0: Byte): LongInt;\nbegin Marker:=$05D9;ComputeActorCompanyCharge:=0;end;\nfunction ComputeSelectedPropertyValueCharge: LongInt;\nbegin Marker:=$062C;ComputeSelectedPropertyValueCharge:=0;end;\nfunction GetActorLoanInterestCharge(Actor: Byte): LongInt;\nbegin Marker:=$05A0;GetActorLoanInterestCharge:=0;end;\nprocedure AdjustActorBalance(A0: LongInt; A1: Byte);\nbegin Marker:=$01E7;end;\nprocedure AddFinanceAccountValue(I: ShortInt; N: LongInt; G: PFinanceWindowStateView);\nbegin Marker:=$1419;end;\nprocedure RefreshFinanceTotalsIfVisible(var P: TFinanceWindowStateView);\nbegin Marker:=$2617;end;\nfunction GetCoarseMapValue(Row, Col: Integer): Byte;\nbegin Marker:=$180D;GetCoarseMapValue:=0;end;\nfunction MinInt32(A, B: LongInt): LongInt;\nbegin Marker:=$0F53;MinInt32:=0;end;\nprocedure RefreshMenu;\nbegin Marker:=$0123;end;\nprocedure RefreshOverviewMode4Area(A0, A1, A2, A3: Word; A4: Pointer);\nbegin Marker:=$1534;end;\nprocedure RedrawMapBetweenPoints(A0, A1, A2, A3: Integer);\nbegin Marker:=$264D;end;\nprocedure SetActorClassZeroCount(Count: LongInt; Actor: Byte);\nbegin Marker:=$0172;end;\nfunction GetActorClassZeroCount(Actor: Byte): LongInt;\nbegin Marker:=$014C;GetActorClassZeroCount:=0;end;\nprocedure TransformStatisticsVector(Vector: Pointer);\nbegin Marker:=$0780;end;\nfunction GetTileStatisticsCategory(A0: Byte): Byte;\nbegin Marker:=$2493;GetTileStatisticsCategory:=0;end;\nfunction MaxInt32(A, B: LongInt): LongInt;\nbegin Marker:=$0F19;MaxInt32:=0;end;\nfunction ComputeActorPropertyValue(A0: Byte): LongInt;\nbegin Marker:=$0B0B;ComputeActorPropertyValue:=0;end;\nprocedure ArmTimedEvent(A0: Word; A1, A2, A3, A4: LongInt; A5, A6: Word);\nbegin Marker:=$3006;end;\nfunction ComputeActorNetWorth(A0: Byte): LongInt;\nbegin Marker:=$0C6E;ComputeActorNetWorth:=0;end;\nfunction StepFeeUp(N: LongInt): LongInt;\nbegin Marker:=$1D62;StepFeeUp:=0;end;\nfunction StepFeeDown(N: LongInt): LongInt;\nbegin Marker:=$1E05;StepFeeDown:=0;end;\nfunction StepPriceUp(A0: LongInt; A1: Byte): LongInt;\nbegin Marker:=$1AE2;StepPriceUp:=0;end;\nfunction StepPriceDown(A0: LongInt): LongInt;\nbegin Marker:=$1C86;StepPriceDown:=0;end;\nprocedure RecordFinanceHistorySample(A0: Pointer);\nbegin Marker:=$210A;end;\nprocedure StepNextActorTask;\nbegin Marker:=$302E;end;\n{$F-}\nfunction QuantizeBaseValueBand(A0: LongInt): Byte;\nbegin Marker:=$097F;QuantizeBaseValueBand:=0;end;\nprocedure UpdateRegionCompositeScores(A0:Pointer);\nbegin Marker:=$0F37;end;\nfunction NormalizeScorePercent(A0: LongInt; A1: ShortInt): LongInt;\nbegin Marker:=$0D10;NormalizeScorePercent:=0;end;\nfunction ApplyWeightedScoreFactor(A0, A1: LongInt; A2: ShortInt): LongInt;\nbegin Marker:=$0DE9;ApplyWeightedScoreFactor:=0;end;\nfunction ComputeBaseValueRatioScore(N: LongInt; B: Byte): Byte;\nbegin Marker:=$0863;ComputeBaseValueRatioScore:=0;end;\nfunction ComputeCategoryValueRatioScore(N: LongInt; A0, A1: Byte): Byte;\nbegin Marker:=$0776;ComputeCategoryValueRatioScore:=0;end;\nfunction QuantizeCategoryValueBand(A0: LongInt; A1: ShortInt): Byte;\nbegin Marker:=$0907;QuantizeCategoryValueBand:=0;end;\nprocedure ClearAccountingBoardTail(P: PAccountingBoard);\nbegin Marker:=$09C8;end;\nfunction ComputeClampedHalfPercentRatio(A0, A1: LongInt): Byte;\nbegin Marker:=$06B6;ComputeClampedHalfPercentRatio:=0;end;\nfunction BlendTowardTargetScore(A0, A1: LongInt; A2: ShortInt): LongInt;\nbegin Marker:=$0EA1;BlendTowardTargetScore:=0;end;\nfunction IsActorBankrupt(A0: Byte): Boolean;\nbegin Marker:=$0002;IsActorBankrupt:=False;end;\nprocedure AdjustOriginActorsNearClearRegionTile(A0: Word);\nbegin Marker:=$15DD;end;\nprocedure AdjustOriginActorsNearClearType2Tile(A0: Word);\nbegin Marker:=$16BE;end;\n'+fixture+'\n{$F+}\nprocedure Run;begin RunAccountingPhase(2);Anchor:=Ofs(TileOwnerIdMap);end;\nend.\n')
+        source.write_text('unit BMATCHU;\n{$F+}\ninterface\ntype\n  TAccountingBandRow = packed record\n    Total: LongInt;\n    Bands: array[0..9] of LongInt;\n  end;\n  TAccountingBoard = packed record\n    Total: LongInt;\n    Bands: array[0..9] of LongInt;\n    CategoryRows: array[0..2] of TAccountingBandRow;\n    CategoryValues: array[3..9] of LongInt;\n  end;\n  PAccountingBoard = ^TAccountingBoard;\nprocedure Run;\nimplementation\ntype TTileByteGrid=array[0..0,0..250]of Byte;PTileByteGrid=^TTileByteGrid;\nTFinanceWindowStateView=packed record Value:LongInt;end;PFinanceWindowStateView=^TFinanceWindowStateView;\nvar\nGap0000:array[0..75]of Byte;\nAccountingScoreBytes:array[0..1]of Byte;\nGap004E:array[0..7]of Byte;\nActorUpdateFlags:array[0..1]of Byte;\nMapOverlayFlags:array[0..3]of Byte;\nGap005C:array[0..17]of Byte;\nScenarioStateFlags:array[0..1]of Byte;\nEndingFinanceColorState:array[0..11]of Byte;\nGap007C:array[0..4685]of Byte;\nPadData1200_00CA:array[0..127]of Byte;\nClassCategoryView:packed record Prefix:array[0..$75]of Byte;\n Categories:array[-1..11]of Byte;end absolute PadData1200_00CA;\nGap134A:array[0..181]of Byte;\nData1400:array[0..511]of Byte;\nGap1600:array[0..13441]of Byte;\nProgramAndAccountingStorage:array[0..717]of Byte;\nGap4D50:array[0..1953]of Byte;\nTileRenderDefinitionsPtr:Pointer;\nGap54F6:array[0..29]of Byte;\nTileOwnerIdMap:PTileByteGrid;\nTileRatingMap:PTileByteGrid;\nGap551C:array[0..19]of Byte;\nViewportOriginX:Word;\nViewportOriginY:Word;\nGap5534:array[0..4033]of Byte;\nEconomyModelStorage:array[0..31]of Byte;\nGap6516:array[0..31]of Byte;\nTimedEventTableStorage:array[0..3]of Byte;\nGap653A:array[0..2505]of Byte;\nFinanceMenuFormPtr:PFinanceWindowStateView;\nGap6F08:array[0..3]of Byte;\nRegionHeadOffset:array[0..3]of Byte;\nFirstRegionChildHeadOffset:array[0..3]of Byte;\nSecondRegionChildHeadOffset:array[0..3]of Byte;\nGap6F18:array[0..5]of Byte;\nGlobalStatisticsSlotStorage:array[0..5]of Byte;\nActorStatusPtr:Pointer;\nGap6F28:array[0..785]of Byte;\nOverviewMapFormPtr:Pointer;\nGap723E:array[0..303]of Byte;\nBuildingPricesPtr:Pointer;\nBuildingAttributesPtr:Pointer;\nAnchor,Marker:Word;AccountingScoreInput:ShortInt absolute AccountingScoreBytes;\nfunction ComputeActorCompanyCharge(A0: Byte): LongInt;\nbegin Marker:=$05D9;ComputeActorCompanyCharge:=0;end;\nfunction ComputeSelectedPropertyValueCharge: LongInt;\nbegin Marker:=$062C;ComputeSelectedPropertyValueCharge:=0;end;\nfunction GetActorLoanInterestCharge(Actor: Byte): LongInt;\nbegin Marker:=$05A0;GetActorLoanInterestCharge:=0;end;\nprocedure AdjustActorBalance(A0: LongInt; A1: Byte);\nbegin Marker:=$01E7;end;\nprocedure AddFinanceAccountValue(I: ShortInt; N: LongInt; G: PFinanceWindowStateView);\nbegin Marker:=$1419;end;\nprocedure RefreshFinanceTotalsIfVisible(var P: TFinanceWindowStateView);\nbegin Marker:=$2617;end;\nfunction GetCoarseMapValue(Row, Col: Integer): Byte;\nbegin Marker:=$180D;GetCoarseMapValue:=0;end;\nfunction MinInt32(A, B: LongInt): LongInt;\nbegin Marker:=$0F53;MinInt32:=0;end;\nprocedure RefreshMenu;\nbegin Marker:=$0123;end;\nprocedure RefreshOverviewMode4Area(A0, A1, A2, A3: Word; A4: Pointer);\nbegin Marker:=$1534;end;\nprocedure RedrawMapBetweenPoints(A0, A1, A2, A3: Integer);\nbegin Marker:=$264D;end;\nprocedure SetActorClassZeroCount(Count: LongInt; Actor: Byte);\nbegin Marker:=$0172;end;\nfunction GetActorClassZeroCount(Actor: Byte): LongInt;\nbegin Marker:=$014C;GetActorClassZeroCount:=0;end;\nprocedure TransformStatisticsVector(Vector: Pointer);\nbegin Marker:=$0780;end;\nfunction GetTileStatisticsCategory(A0: Byte): Byte;\nbegin Marker:=$2493;GetTileStatisticsCategory:=0;end;\nfunction MaxInt32(A, B: LongInt): LongInt;\nbegin Marker:=$0F19;MaxInt32:=0;end;\nfunction ComputeActorPropertyValue(A0: Byte): LongInt;\nbegin Marker:=$0B0B;ComputeActorPropertyValue:=0;end;\nprocedure ArmTimedEvent(A0: Word; A1, A2, A3, A4: LongInt; A5, A6: Word);\nbegin Marker:=$3006;end;\nfunction ComputeActorNetWorth(A0: Byte): LongInt;\nbegin Marker:=$0C6E;ComputeActorNetWorth:=0;end;\nfunction StepFeeUp(N: LongInt): LongInt;\nbegin Marker:=$1D62;StepFeeUp:=0;end;\nfunction StepFeeDown(N: LongInt): LongInt;\nbegin Marker:=$1E05;StepFeeDown:=0;end;\nfunction StepPriceUp(A0: LongInt; A1: Byte): LongInt;\nbegin Marker:=$1AE2;StepPriceUp:=0;end;\nfunction StepPriceDown(A0: LongInt): LongInt;\nbegin Marker:=$1C86;StepPriceDown:=0;end;\nprocedure RecordFinanceHistorySample(A0: Pointer);\nbegin Marker:=$210A;end;\nprocedure StepNextActorTask;\nbegin Marker:=$302E;end;\n{$F-}\nfunction QuantizeBaseValueBand(A0: LongInt): Byte;\nbegin Marker:=$097F;QuantizeBaseValueBand:=0;end;\nprocedure UpdateRegionCompositeScores(A0:Pointer);\nbegin Marker:=$0F37;end;\nfunction NormalizeScorePercent(A0: LongInt; A1: ShortInt): LongInt;\nbegin Marker:=$0D10;NormalizeScorePercent:=0;end;\nfunction ApplyWeightedScoreFactor(A0, A1: LongInt; A2: ShortInt): LongInt;\nbegin Marker:=$0DE9;ApplyWeightedScoreFactor:=0;end;\nfunction ComputeBaseValueRatioScore(N: LongInt; B: Byte): Byte;\nbegin Marker:=$0863;ComputeBaseValueRatioScore:=0;end;\nfunction ComputeCategoryValueRatioScore(N: LongInt; A0, A1: Byte): Byte;\nbegin Marker:=$0776;ComputeCategoryValueRatioScore:=0;end;\nfunction QuantizeCategoryValueBand(A0: LongInt; A1: ShortInt): Byte;\nbegin Marker:=$0907;QuantizeCategoryValueBand:=0;end;\nprocedure ClearAccountingBoardTail(P: PAccountingBoard);\nbegin Marker:=$09C8;end;\nfunction ComputeClampedHalfPercentRatio(A0, A1: LongInt): Byte;\nbegin Marker:=$06B6;ComputeClampedHalfPercentRatio:=0;end;\nfunction BlendTowardTargetScore(A0, A1: LongInt; A2: ShortInt): LongInt;\nbegin Marker:=$0EA1;BlendTowardTargetScore:=0;end;\nfunction IsActorBankrupt(A0: Byte): Boolean;\nbegin Marker:=$0002;IsActorBankrupt:=False;end;\nprocedure AdjustOriginActorsNearClearRegionTile(A0: Word);\nbegin Marker:=$15DD;end;\nprocedure AdjustOriginActorsNearClearType2Tile(A0: Word);\nbegin Marker:=$16BE;end;\n'+fixture+'\n{$F+}\nprocedure Run;begin RunAccountingPhase(2);Anchor:=Ofs(TileOwnerIdMap);end;\nend.\n')
         probes = byte_match.compile_probe(source,'g10-accounting-phases-test','Run;','-$S-')
         self.assertEqual(len(probes),2)
         bridge_targets = {(15,0x5A0),(15,0x14C),(15,0x172),(15,0x1E7),(2,0x2493),(2,0x1AE2)}
@@ -688,7 +688,96 @@ class LaneBodiesTest(unittest.TestCase):
         self.assertEqual((split.source,split.flags&3,split.target2),(3,1,34))
         body = next(b for d,b,_ in gen_tree._RECOVERED_FREE_BODIES[10] if d=='procedure RenderMapColumns(First,Last,Shift:Integer);')
         source = ROOT/'.scratch/g10-layered-renderer-test.pas'
-        source.write_text('unit BMATCHU;\n{$F+}\ninterface\nuses ExtCtrls,Graphics,WinProcs;\ntype\n  PCharPointerSlot = ^PChar;\n  TTileKindView = packed record\n    Kind: Byte;\n  end;\n  PTileKindView = ^TTileKindView;\n  TRow16 = packed record\n    VariantCountLowByte, VariantCountHighByte, QuarterTurnKind, UnresolvedKindByte3, UnresolvedKindByte4,\n      UnresolvedKindByte5: Byte;\n    FootprintWidth, UnresolvedWidthNeighbor, FootprintHeight, UnresolvedHeightNeighbor: Byte;\n    FA, FB: Byte;\n    FramePeriod: Integer;\n    Rest: array[0..1] of Byte;\n  end;\n  TArr16 = array[0..255] of TRow16;\n  PSel16 = ^TArr16;\nprocedure Run;\nimplementation\ntype TTileByteGrid=array[0..0,0..250]of Byte;PTileByteGrid=^TTileByteGrid;\nvar\nGap0000:array[0..85]of Byte;\nActorUpdateFlags:array[0..1]of Byte;\nMapOverlayFlags:array[0..3]of Byte;\nGap005C:array[0..19]of Byte;\nEndingFinanceColorState:array[0..11]of Byte;\nPredPair:array[0..1]of Byte;\nGap007E:array[0..7]of Byte;\nTerrainEventFlagBytes:array[0..1]of Byte;\nGap0088:array[0..27]of Byte;\nRenderOptionStorage:array[0..93]of Byte;\nGap0102:array[0..4349]of Byte;\nPadData1200_0000:array[0..137]of Byte;\nGap128A:array[0..31]of Byte;\nSlopeAndDisplayStorage:array[0..31]of Byte;\nGap12CA:array[0..1845]of Byte;\nData1A00_0000:array[0..141]of Byte;\nGap1A8E:array[0..14925]of Byte;\nPad54DC:array[0..9]of Byte;\nGroundNumberTablePtr:Pointer;\nPad54EA:array[0..7]of Byte;\nSel10Board:Pointer;\nPad54F6:array[0..3]of Byte;\nGap54FA:array[0..5]of Byte;\nTerrainHeightMap:PTileByteGrid;\nTerrainBaseKindMap:PTileByteGrid;\nStructureTileKindMap:PTileByteGrid;\nTerrainSlopeKindMap:PTileByteGrid;\nTileVisualVariantMap:PTileByteGrid;\nTileOwnerIdMap:PTileByteGrid;\nTileRatingMap:PTileByteGrid;\nGap551C:array[0..19]of Byte;\nViewportOriginX:Word;\nViewportOriginY:Word;\nViewportParityBias:Word;\nGap5536:array[0..2697]of Byte;\nPalmAtlasDC:Word;\nHouseAtlasDC:Word;\nGap5FC4:array[0..9]of Byte;\nGroundAtlasDC:Word;\nGap5FD0:array[0..17]of Byte;\nMainMapCanvasHandle:Word;\nGap5FE4:array[0..145]of Byte;\nSpriteDescriptorIndex:Word;\nGap6078:array[0..11]of Byte;\nElevationPixelOffset:Word;\nRenderedTileImageHeightStorage:Word;\nRenderedObjectSheet:Word;\nRenderedTilePaintedStorage:Word;\nGap608C:array[0..1189]of Byte;\nMainScreenFormPtr:Pointer;\nGap6536:array[0..327]of Byte;\nSlopeRotationTablePtr:array[0..75]of Byte;\nAnchor,Marker:Word;\nActorFrameEnabled:ShortInt absolute ActorUpdateFlags;\nOwnershipOverlayFlag:ShortInt absolute MapOverlayFlags;\nLowTerrainDamageActive:ShortInt absolute TerrainEventFlagBytes;\nMapFacing:ShortInt absolute PredPair;\nViewportOriginXSigned:Integer absolute ViewportOriginX;ViewportOriginYSigned:Integer absolute ViewportOriginY;\nprocedure CacheBitmapCanvasHandles;begin Marker:=$1418;end;\nfunction GetViewCornerHeight(A,B:Integer):Byte;begin Marker:=$75E;GetViewCornerHeight:=0;end;\nfunction GetMinCellHeight(A,B:Integer):Byte;begin Marker:=$208D;GetMinCellHeight:=0;end;\nfunction GetMaxCellHeight(A,B:Integer):Byte;begin Marker:=$1FDB;GetMaxCellHeight:=0;end;\nfunction MinInt32(A,B:LongInt):LongInt;begin Marker:=$F53;MinInt32:=0;end;\nfunction RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$997;RotateTileKindAndFrame:=0;end;\n{$F-}\n'+body.replace('DataVal.','')+
+        source.write_text(r"""unit BMATCHU;
+{$F+}
+interface
+uses ExtCtrls,Graphics,WinProcs;
+type
+  PCharPointerSlot = ^PChar;
+  TTileKindView = packed record
+    Kind: Byte;
+  end;
+  PTileKindView = ^TTileKindView;
+  TTileRenderDefinitionView = packed record
+    VariantCountLowByte, VariantCountHighByte, QuarterTurnKind, UnresolvedKindByte3, UnresolvedKindByte4,
+      UnresolvedKindByte5: Byte;
+    FootprintWidth, UnresolvedWidthNeighbor, FootprintHeight, UnresolvedHeightNeighbor: Byte;
+    UnresolvedBeforeFramePeriod: array[0..1] of Byte;
+    FramePeriod: Integer;
+    Rest: array[0..1] of Byte;
+  end;
+  TTileRenderDefinitions = array[0..255] of TTileRenderDefinitionView;
+  PTileRenderDefinitions = ^TTileRenderDefinitions;
+procedure Run;
+implementation
+type TTileByteGrid=array[0..0,0..250]of Byte;PTileByteGrid=^TTileByteGrid;
+var
+Gap0000:array[0..85]of Byte;
+ActorUpdateFlags:array[0..1]of Byte;
+MapOverlayFlags:array[0..3]of Byte;
+Gap005C:array[0..19]of Byte;
+EndingFinanceColorState:array[0..11]of Byte;
+PredPair:array[0..1]of Byte;
+Gap007E:array[0..7]of Byte;
+TerrainEventFlagBytes:array[0..1]of Byte;
+Gap0088:array[0..27]of Byte;
+RenderOptionStorage:array[0..93]of Byte;
+Gap0102:array[0..4349]of Byte;
+PadData1200_0000:array[0..137]of Byte;
+Gap128A:array[0..31]of Byte;
+SlopeAndDisplayStorage:array[0..31]of Byte;
+Gap12CA:array[0..1845]of Byte;
+Data1A00_0000:array[0..141]of Byte;
+Gap1A8E:array[0..14925]of Byte;
+Pad54DC:array[0..9]of Byte;
+GroundNumberTablePtr:Pointer;
+Pad54EA:array[0..7]of Byte;
+TileRenderDefinitionsPtr:Pointer;
+Pad54F6:array[0..3]of Byte;
+Gap54FA:array[0..5]of Byte;
+TerrainHeightMap:PTileByteGrid;
+TerrainBaseKindMap:PTileByteGrid;
+StructureTileKindMap:PTileByteGrid;
+TerrainSlopeKindMap:PTileByteGrid;
+TileVisualVariantMap:PTileByteGrid;
+TileOwnerIdMap:PTileByteGrid;
+TileRatingMap:PTileByteGrid;
+Gap551C:array[0..19]of Byte;
+ViewportOriginX:Word;
+ViewportOriginY:Word;
+ViewportParityBias:Word;
+Gap5536:array[0..2697]of Byte;
+PalmAtlasDC:Word;
+HouseAtlasDC:Word;
+Gap5FC4:array[0..9]of Byte;
+GroundAtlasDC:Word;
+Gap5FD0:array[0..17]of Byte;
+MainMapCanvasHandle:Word;
+Gap5FE4:array[0..145]of Byte;
+SpriteDescriptorIndex:Word;
+Gap6078:array[0..11]of Byte;
+ElevationPixelOffset:Word;
+RenderedTileImageHeightStorage:Word;
+RenderedObjectSheet:Word;
+RenderedTilePaintedStorage:Word;
+Gap608C:array[0..1189]of Byte;
+MainScreenFormPtr:Pointer;
+Gap6536:array[0..327]of Byte;
+SlopeRotationTablePtr:array[0..75]of Byte;
+Anchor,Marker:Word;
+ActorFrameEnabled:ShortInt absolute ActorUpdateFlags;
+OwnershipOverlayFlag:ShortInt absolute MapOverlayFlags;
+LowTerrainDamageActive:ShortInt absolute TerrainEventFlagBytes;
+MapFacing:ShortInt absolute PredPair;
+ViewportOriginXSigned:Integer absolute ViewportOriginX;ViewportOriginYSigned:Integer absolute ViewportOriginY;
+procedure CacheBitmapCanvasHandles;begin Marker:=$1418;end;
+function GetViewCornerHeight(A,B:Integer):Byte;begin Marker:=$75E;GetViewCornerHeight:=0;end;
+function GetMinCellHeight(A,B:Integer):Byte;begin Marker:=$208D;GetMinCellHeight:=0;end;
+function GetMaxCellHeight(A,B:Integer):Byte;begin Marker:=$1FDB;GetMaxCellHeight:=0;end;
+function MinInt32(A,B:LongInt):LongInt;begin Marker:=$F53;MinInt32:=0;end;
+function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$997;RotateTileKindAndFrame:=0;end;
+{$F-}
+"""+body.replace('DataVal.','')+
                           '\n{$F+}\nprocedure Run;begin RenderMapColumns(0,19,0);Anchor:=Ofs(SlopeRotationTablePtr);end;\nend.\n')
         probes = byte_match.compile_probe(source,'g10-layered-renderer-test','Run;','-$S-')
         self.assertTrue(probes)
@@ -1194,7 +1283,7 @@ class LaneBodiesTest(unittest.TestCase):
         source = ROOT/'.scratch/g10-expiry-loop-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n'
                           'procedure HideInfoBox(A0:Pointer);\nprocedure CompleteTimedPlacement(P:Pointer);\nimplementation\n'
-                          'var Sel10Board:Pointer;Gap54F6:array[0..$1105]of Byte;InfoBoxFormPtr:Pointer;\n'
+                          'var TileRenderDefinitionsPtr:Pointer;Gap54F6:array[0..$1105]of Byte;InfoBoxFormPtr:Pointer;\n'
                           'Gap6600:array[0..$907]of Byte;PlacementHeadOffset,PlacementHeadSelector,Anchor:Word;\n'
                           'procedure HideInfoBox(A0:Pointer);begin end;\n'
                           'procedure CompleteTimedPlacement(P:Pointer);begin end;\n'
@@ -1314,7 +1403,7 @@ class LaneBodiesTest(unittest.TestCase):
                           '\nprocedure DrawMenuRows(SelectedMode:Word);\nimplementation\n'
                           'var SharedBitmapStorage:array[0..$FCF]of Byte;\n'
                           'MenuWindowOffset:Word;Pad6FB6:array[0..3]of Byte;MenuTextTablePointer:array[0..3]of Byte;\n'
-                          'Gap6FBE:array[0..$38F]of Byte;Pad734E:array[0..19]of Byte;Anchor,Marker:Word;\n'
+                          'Gap6FBE:array[0..$38F]of Byte;SharedTextPointerStorage:array[0..19]of Byte;Anchor,Marker:Word;\n'
                           'function GetMappedCategoryName(A0:Byte):String;begin Marker:=$465;GetMappedCategoryName:=\'\';end;\n'+painter+'begin end;\n'
                           'procedure DrawMenuRows(SelectedMode:Word);begin end;\n{$F-}\n'+body.replace('GFX.','')+
                           '\n{$F+}\nprocedure Run;begin DrawMenuModeHeader(0);Anchor:=Ofs(MenuWindowOffset);end;\nend.\n')
@@ -2222,7 +2311,7 @@ class LaneBodiesTest(unittest.TestCase):
                           'function GetRegionIdAtCell(A,B:Integer):Word;\nimplementation\n'
                           'type TTileByteGrid=array[0..0,0..250]of Byte;PTileByteGrid=^TTileByteGrid;\n'
                           'var FirstChildAccountingCursorOffset,FirstChildAccountingCursorSelector:Word;Gap4C8E:array[0..$863]of Byte;\n'
-                          'Sel10Board:Pointer;Gap54F6:array[0..9]of Byte;\n'
+                          'TileRenderDefinitionsPtr:Pointer;Gap54F6:array[0..9]of Byte;\n'
                           'TerrainHeightMap,TerrainBaseKindMap,StructureTileKindMap,TerrainSlopeKindMap,TileVisualVariantMap,TileOwnerIdMap:PTileByteGrid;\n'
                           'Gap5518:array[0..$19EF]of Byte;\n'
                           'PlacementHeadOffset,PlacementHeadSelector,RegionHeadOffset,RegionHeadSelector:Word;\n FirstRegionChildHeadOffset,FirstRegionChildHeadSelector:Word;\n SecondRegionChildHeadOffset,SecondRegionChildHeadSelector,Anchor:Word;\n'
@@ -2246,7 +2335,7 @@ class LaneBodiesTest(unittest.TestCase):
                           'procedure RedrawMapRect(A0,A1,A2,A3:Word);\nimplementation\n'
                           'type TTileByteGrid=array[0..0,0..250]of Byte;PTileByteGrid=^TTileByteGrid;\n'
                           'var FirstChildAccountingCursorOffset,FirstChildAccountingCursorSelector:Word;Gap4C8E:array[0..$863]of Byte;\n'
-                          'Sel10Board:Pointer;Gap54F6:array[0..$19]of Byte;TileVisualVariantMap:PTileByteGrid;Anchor:Word;\n'
+                          'TileRenderDefinitionsPtr:Pointer;Gap54F6:array[0..$19]of Byte;TileVisualVariantMap:PTileByteGrid;Anchor:Word;\n'
                           'procedure RedrawMapRect(A0,A1,A2,A3:Word);begin end;\n{$F-}\n' + body +
                           '\n{$F+}\nprocedure Run;begin RandomizeStoredKind36TileVariant;Anchor:=Ofs(FirstChildAccountingCursorOffset);end;\nend.\n')
         probes = byte_match.compile_probe(source, 'g10-random-pair-test', 'Run;', '-$S-')
@@ -2571,7 +2660,7 @@ class LaneBodiesTest(unittest.TestCase):
                       if decl == 'function IsClearGroundTileInRegion(RegionId: Word; X, Y: Integer): Boolean;')
         source = ROOT / '.scratch/g10-perimeter-test.pas'
         source.parent.mkdir(exist_ok=True)
-        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\nfunction IsValidMapPoint(A,B: Integer): Boolean;\nfunction GetRegionIdAtCell(A,B: Integer): Word;\nimplementation\ntype TTileByteGrid=array[0..0,0..250] of Byte; PTileByteGrid=^TTileByteGrid;\nvar Sel10Board: Pointer; Gap54F6: array[0..9] of Byte;\nTerrainHeightMap,TerrainBaseKindMap,StructureTileKindMap,\n  TerrainSlopeKindMap,TileVisualVariantMap,TileOwnerIdMap: PTileByteGrid; Anchor: Word;\nfunction IsValidMapPoint(A,B: Integer): Boolean; begin IsValidMapPoint:=True; end;\nfunction GetRegionIdAtCell(A,B: Integer): Word; begin GetRegionIdAtCell:=0; end;\n{$F-}\n' + helper + '\n' + body +
+        source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\nfunction IsValidMapPoint(A,B: Integer): Boolean;\nfunction GetRegionIdAtCell(A,B: Integer): Word;\nimplementation\ntype TTileByteGrid=array[0..0,0..250] of Byte; PTileByteGrid=^TTileByteGrid;\nvar TileRenderDefinitionsPtr: Pointer; Gap54F6: array[0..9] of Byte;\nTerrainHeightMap,TerrainBaseKindMap,StructureTileKindMap,\n  TerrainSlopeKindMap,TileVisualVariantMap,TileOwnerIdMap: PTileByteGrid; Anchor: Word;\nfunction IsValidMapPoint(A,B: Integer): Boolean; begin IsValidMapPoint:=True; end;\nfunction GetRegionIdAtCell(A,B: Integer): Word; begin GetRegionIdAtCell:=0; end;\n{$F-}\n' + helper + '\n' + body +
                           '\n{$F+}\nprocedure Run;\nvar B: Boolean; P: LongInt;\n'
                           'begin B:=FindClearGroundAroundFootprint(1,2,P); Anchor:=Ofs(TerrainHeightMap); end;\nend.\n')
         probes = byte_match.compile_probe(source, 'g10-perimeter-test', 'Run;', '-$S-')

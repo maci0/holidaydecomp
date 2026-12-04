@@ -485,7 +485,7 @@ var
   Menu: PMenuHeaderView absolute MenuWindowOffset;
   Bitmaps: TUpperMenuBitmaps absolute SharedBitmapStorage;
   Texts: PMenuTextLines absolute MenuTextTablePointer;
-  Player: TUpperMenuPlayer absolute Pad734E;
+  Player: TUpperMenuPlayer absolute SharedTextPointerStorage;
 begin
   SourceDC := Bitmaps.Bitmap600A.Canvas.Handle;
   for I := 0 to 10 do
@@ -546,7 +546,7 @@ type
   end;
 var
   Texts:PMenuTextLines absolute MenuTextTablePointer;
-  Player:TUpperMenuPlayer absolute Pad734E;
+  Player:TUpperMenuPlayer absolute SharedTextPointerStorage;
   Mode:Word absolute MenuMode;
   Menu:Pointer absolute MenuWindowOffset;
 begin

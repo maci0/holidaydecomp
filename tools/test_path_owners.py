@@ -34,6 +34,7 @@ var Captured:array[0..19]of Word; StartCaptured:array[0..24]of Word; PathText:st
  ViewCaptured:array[0..18] of Word;
  BitmapCaptured:array[0..19]of Word;
  CompleteBitmapCaptured:array[0..71]of Word;
+ TextCaptured:array[0..13]of Word;
 procedure CaptureBitmapSlots;
 begin
  BitmapCaptured[0]:=Ofs(MAP.SharedBitmapStorage);
@@ -221,6 +222,23 @@ begin
  MAP.StartScenarioModeActive:=1;
  MAP.StartScenarioModeActive:=0;
 end;
+procedure CaptureSharedTextSlots;
+begin
+ TextCaptured[0]:=Ofs(MAP.SharedTextPointerStorage);
+ TextCaptured[1]:=SizeOf(MAP.SharedTextPointerStorage);
+ TextCaptured[2]:=Ofs(MAP.SharedTextPointers);
+ TextCaptured[3]:=SizeOf(MAP.SharedTextPointers);
+ TextCaptured[4]:=Ofs(MAP.SharedTextPointers.CommonCaptionsPtr);
+ TextCaptured[5]:=SizeOf(MAP.SharedTextPointers.CommonCaptionsPtr);
+ TextCaptured[6]:=Ofs(MAP.SharedTextPointers.CurrencyTextPtr);
+ TextCaptured[7]:=SizeOf(MAP.SharedTextPointers.CurrencyTextPtr);
+ TextCaptured[8]:=Ofs(MAP.SharedTextPointers.SabotageHeadingPtr);
+ TextCaptured[9]:=SizeOf(MAP.SharedTextPointers.SabotageHeadingPtr);
+ TextCaptured[10]:=Ofs(MAP.SharedTextPointers.SabotageCancelPtr);
+ TextCaptured[11]:=SizeOf(MAP.SharedTextPointers.SabotageCancelPtr);
+ TextCaptured[12]:=Ofs(MAP.SharedTextPointers.SabotageApplyPtr);
+ TextCaptured[13]:=SizeOf(MAP.SharedTextPointers.SabotageApplyPtr);
+end;
 procedure WritePaths;
 begin
  PDirectoryPath(@MAP.TileAnchorA[$2C])^:=PathText;
@@ -236,7 +254,7 @@ begin
 end;
 begin
  CaptureBitmapSlots; CaptureCompleteBitmapSlots; CaptureBindings;
- CaptureProjectedViews; CaptureStartBindings; WritePaths; WriteStartCaptions;
+ CaptureProjectedViews; CaptureSharedTextSlots; CaptureStartBindings; WritePaths; WriteStartCaptions;
 end.
 """)
         config = load_config(root=ROOT, target=target)
@@ -374,6 +392,24 @@ class PathOwnerTest(unittest.TestCase):
                 ])
                 self.assertEqual(values[1::2], [70, 70, 2, *([4] * 17), 16, 16, 4, 4, 4, 4,
                                                 2, 36, 2, 2, 2, 10, 10, 4, 4, 1])
+
+    def test_shared_text_pointers_reuse_the_twenty_byte_owner(self):
+        from capstone.x86 import X86_OP_IMM
+        import decompile
+
+        for target in ("main", "english"):
+            with self.subTest(target=target):
+                image, symbols = _fixture(target)
+                (segment, entry), = symbols["CaptureSharedTextSlots"]
+                (next_segment, end), = symbols["WritePaths"]
+                self.assertEqual(segment, next_segment)
+                instructions = decompile.engine().disasm(image.segments[segment - 1].data[entry:end], entry)
+                values = [i.operands[-1].imm for i in instructions
+                          if i.mnemonic == "mov" and len(i.operands) == 2 and i.operands[-1].type == X86_OP_IMM]
+                self.assertEqual(len(values), 14)
+                owner = values[0]
+                self.assertEqual(values[::2], [owner, owner, *[owner + offset for offset in (0, 4, 8, 12, 16)]])
+                self.assertEqual(values[1::2], [20, 20, 4, 4, 4, 4, 4])
 
     def test_start_caption_owners_keep_native_extents_and_byte_mode(self):
         import decompile

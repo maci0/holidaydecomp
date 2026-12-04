@@ -1,5 +1,6 @@
 """Check dynamic labels, including direct foreign formatter calls."""
 
+import re
 import shutil
 import tomllib
 import unittest
@@ -37,8 +38,10 @@ class BaumenuDetailsTest(unittest.TestCase):
         (work / "MAP.PAS").write_text("unit MAP;interface\nvar\n" + "\n".join(globals_) + "\nimplementation\nend.\n")
         gfx = (ROOT / "src/main/GFX.PAS").read_text()
         self.assertIn("\nfunction FormatScaledInteger(Value: LongInt): string;\n", gfx)
+        price_view = re.search(r"(?ms)^  TBuildingPriceView = packed record\n.*?^  end;", gfx)
+        self.assertIsNotNone(price_view)
         formatter = "function FormatScaledInteger(Value:LongInt):string;"
-        (work / "GFX.PAS").write_text("unit GFX;{$F+}interface\n" + formatter + "\nprocedure KeepFormat;\nimplementation\n"
+        (work / "GFX.PAS").write_text("unit GFX;{$F+}interface\ntype\n" + price_view[0] + "\n" + formatter + "\nprocedure KeepFormat;\nimplementation\n"
                                       + formatter + "begin FormatScaledInteger:='';end;\n"
                                       "procedure KeepFormat;begin FormatScaledInteger($12345678);end;\nend.\n")
         program = work / "PROBE.DPR"

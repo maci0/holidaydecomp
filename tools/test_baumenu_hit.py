@@ -119,7 +119,7 @@ class BaumenuHitTest(unittest.TestCase):
         map_source = (ROOT / "src/main/MAP.PAS").read_text()
         declarations = [next(line for line in map_source.splitlines() if line.startswith("  " + name + ":"))
                         for name in ("HoldMouseHistory", "UnresolvedByteAfterMouseHistory", "ActiveMapToolMode", "SelectedConstructionKindStorage", "PointerInputStorage", "PointerInput", "BackgroundFormPtr",
-                                     "WindowDragCursor", "WindowDragOffset", "DisplayWidth", "DisplayHeight", "MidiVolumeBits", "BuildingAttributesPtr", "Pad734E", "MainMenuItemWord", "MainMenuItemIndex", "BuildMenuFormPtr", "MainScreenFormPtr", "BuildingShortNamesPtr")]
+                                     "WindowDragCursor", "WindowDragOffset", "DisplayWidth", "DisplayHeight", "MidiVolumeBits", "BuildingAttributesPtr", "SharedTextPointerStorage", "SharedTextPointers", "MainMenuItemWord", "MainMenuItemIndex", "BuildMenuFormPtr", "MainScreenFormPtr", "BuildingShortNamesPtr")]
         start = map_source.index("  HighscoreFormPtr:")
         end = map_source.index("\n", map_source.index("  FinanceMenuFormPtr:", start))
         declarations.append(map_source[start:end])
@@ -130,6 +130,9 @@ class BaumenuHitTest(unittest.TestCase):
         state_start = map_source.index("  TPointerInputState = packed record")
         state_end = map_source.index("\n  end;", state_start) + len("\n  end;")
         state = map_source[state_start:state_end]
+        text_start = map_source.index("  TSharedTextPointerView = packed record")
+        text_end = map_source.index("\n  end;", text_start) + len("\n  end;")
+        state += "\n" + map_source[text_start:text_end]
         (work / "MAP.PAS").write_text("unit MAP;interface\ntype PUnresolvedLongValueTableView=Pointer;\n"
                                       + state + "\nvar\n" + "\n".join(declarations)
                                       + "\nimplementation\nend.\n")
@@ -165,8 +168,8 @@ class BaumenuHitTest(unittest.TestCase):
         program.write_text("program PROBE;uses BMATCHU,MAP,Controls,DataVal;var P:Pointer;F:file;begin\n"
                            "InspectLayout(MAP.SelectedHighScoreCategory,MAP.EndingMusicStateView,MAP.FinanceMenuFormPtr);\n"
                            "InspectBitmapStorage(MAP.TileAnchorA,MAP.ShutdownObjects[0],\n"
-                           "  MAP.ShutdownObjects[1],MAP.Pad54DC,MAP.Pad734E,MAP.Pad734E[4]);\n"
-                           "InspectListOwners(DataVal.Data1400,DataVal.Data1400[$CA],DataVal.Data1400[$CC],\nMAP.BuildingShortNamesPtr,MAP.Pad734E,MAP.Pad734E[4],MAP.MainMenuItemWord,MAP.ActiveMapToolMode,\nMAP.BuildMenuFormPtr,MAP.MainScreenFormPtr);\n"
+                           "  MAP.ShutdownObjects[1],MAP.Pad54DC,MAP.SharedTextPointerStorage,MAP.SharedTextPointerStorage[4]);\n"
+                           "InspectListOwners(DataVal.Data1400,DataVal.Data1400[$CA],DataVal.Data1400[$CC],\nMAP.BuildingShortNamesPtr,MAP.SharedTextPointerStorage,MAP.SharedTextPointerStorage[4],\nMAP.MainMenuItemWord,MAP.ActiveMapToolMode,\nMAP.BuildMenuFormPtr,MAP.MainScreenFormPtr);\n"
                            "InspectBank(MAP.BuildingAttributesPtr,MAP.SelectedConstructionKindStorage);\nInspectForms(MAP.BuildMenuFormPtr,MAP.MainScreenFormPtr,MAP.WindowDragOffset,MAP.WindowDragCursor);\nInspectControl(MAP.MainMenuItemWord,MAP.MainMenuItemIndex,MAP.ActiveMapToolMode,MAP.HoldMouseHistory,\n"
                            "  MAP.UnresolvedByteAfterMouseHistory,MAP.DisplayWidth,MAP.DisplayHeight);\n"
                            "GetMem(P,SizeOf(TBuildMenuHitTable));\nProbeObj.ControlBounds:=P;\nProbeObj.LayoutIndex:=2;\n"

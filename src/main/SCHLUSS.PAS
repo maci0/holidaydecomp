@@ -843,15 +843,15 @@ begin
     CellY := TileY;
     FallbackMultiplier := $7F;
     Kind := StructureKind;
-    BuildingPrice := GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].InitialRecordedPrice;
+    BuildingPrice := GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].RevenueRate;
     FeeRatioScore := $50;
     AuxiliaryTileCount := 0;
     PositiveDivisorMultiplier := GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Pad0[8];
     ClassZeroCount := 0;
     RequestedCount := 0;
     DistanceLookupValue := Flags.Values[GFX.FindEligibleRegionTileDistance(CellX, CellY,
-      GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Width + CellX - 1,
-      GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Height + CellY - 1)];
+      GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + CellX - 1,
+      GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + CellY - 1)];
     Next := Head;
   end;
   Head := Node;
@@ -891,8 +891,8 @@ begin
     CellX := TileX;
     CellY := TileY;
     DistanceLookupValue := Flags.Values[GFX.FindEligibleRegionTileDistance(CellX, CellY,
-      GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Width + CellX - 1,
-      GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Height + CellY - 1)];
+      GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + CellX - 1,
+      GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + CellY - 1)];
     FallbackMultiplier := $7F;
     Next := Head;
     PositiveDivisorMultiplier := GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Pad0[8];
@@ -900,7 +900,7 @@ begin
     RequestedCount := 0;
     ValueBand := 0;
     AllocatedPercent := 0;
-    BuildingPrice := GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].InitialRecordedPrice;
+    BuildingPrice := GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].RevenueRate;
     ValueRatioScore := 0;
   end;
   Head := Node;

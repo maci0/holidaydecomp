@@ -18,10 +18,7 @@ type
   TConstructionGuard = array[-127..255] of Byte;
   PConstructionGuard = ^TConstructionGuard;
   TBuildingEventPriceView = packed record
-    BasePrice: LongInt;
-    Gap4: array[0..3] of Byte;
-    InitialRecordedPrice: LongInt;
-    GapC: array[0..3] of Byte;
+    BasePrice, MaintenanceCost, RevenueRate, InitialRevenueRate: LongInt;
   end;
   TBuildingEventPriceTable = array[0..255] of TBuildingEventPriceView;
   PBuildingEventPriceTable = ^TBuildingEventPriceTable;
@@ -616,8 +613,8 @@ var
   I, J: Integer;
 begin
   IsBuildFootprintTerrainClear := True;
-  for I := X to PBuildFootprintTable(Sel10Board)^[Kind].Width + X - 1 do
-    for J := Y to PBuildFootprintTable(Sel10Board)^[Kind].Height + Y - 1 do
+  for I := X to PBuildFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width + X - 1 do
+    for J := Y to PBuildFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height + Y - 1 do
       if not IsValidMapPoint(I, J) then
         IsBuildFootprintTerrainClear := False
       else if not (StructureTileKindMap^[I, J] in TerrainLikeStructureKinds) then
@@ -653,10 +650,10 @@ begin
   HasNearbyActorTag01Tile := False;
   Found := False;
   I := X - 1 - 1;
-  while (PBuildFootprintTable(Sel10Board)^[Kind].Width + X - 1 + 2 >= I) and not Found do
+  while (PBuildFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width + X - 1 + 2 >= I) and not Found do
   begin
     J := Y - 1 - 1;
-    while (PBuildFootprintTable(Sel10Board)^[Kind].Height + Y - 1 + 2 >= J) and not Found do
+    while (PBuildFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height + Y - 1 + 2 >= J) and not Found do
     begin
       if IsValidMapPoint(I, J) and not (StructureTileKindMap^[I, J] in TerrainLikeStructureKinds) and
         (TileOwnerIdMap^[I, J] = Actor) and
@@ -698,8 +695,8 @@ begin
       if PActorByteTable(AIBuildBeforeCoverageFlags)^[Actor] <> 0 then
         IsValidActorBuildSite := True
       else if HasActorRoadCoverage(Actor, X, Y,
-        Byte(PBuildFootprintTable(Sel10Board)^[Kind].Width),
-        Byte(PBuildFootprintTable(Sel10Board)^[Kind].Height)) then
+        Byte(PBuildFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width),
+        Byte(PBuildFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height)) then
       begin
         if MeetsActorBuildSiteRules then
           IsValidActorBuildSite := True;
@@ -718,8 +715,10 @@ begin
   if SeedRegionId <> 0 then
     while not Found and (Attempts <= 50) do
     begin
-      X := Random(SearchSpan) + (SeedX - SearchRadius - PBuildFootprintTable(Sel10Board)^[Kind].Width + 1);
-      Y := Random(SearchSpan) + (SeedY - SearchRadius - PBuildFootprintTable(Sel10Board)^[Kind].Height + 1);
+      X := Random(SearchSpan) + (SeedX - SearchRadius - PBuildFootprintTable(
+        TileRenderDefinitionsPtr)^[Kind].Width + 1);
+      Y := Random(SearchSpan) + (SeedY - SearchRadius - PBuildFootprintTable(
+        TileRenderDefinitionsPtr)^[Kind].Height + 1);
       if IsValidActorBuildSite(X, Y) then
       begin
         Found := True;
@@ -795,8 +794,8 @@ var
   TileSets: TConstructionTileSets absolute DATEN.PadData1200_018A;
 begin
   GFX.ClearCoordinateQueue(@PPFootprintRouteQueueRows(@MAP.AIQueues.FootprintRouteQueues)^^[Actor]);
-  MaxX := PBuildFootprintTable(Sel10Board)^[Kind].Width + Coord.X - 1;
-  MaxY := PBuildFootprintTable(Sel10Board)^[Kind].Height + Coord.Y - 1;
+  MaxX := PBuildFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width + Coord.X - 1;
+  MaxY := PBuildFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height + Coord.Y - 1;
   for TileX := Coord.X - 2 to MaxX + 2 do
     for TileY := Coord.Y - 2 to MaxY + 2 do
       if (StructureTileKindMap^[TileX, TileY] in DATEN.TerrainLikeStructureKinds) and
@@ -893,8 +892,10 @@ begin
     Kind := PActorByteTable(AIChosenBuildingTablePtr)^[Actor];
     LowestHeight := DATEN.LevelingMinHeightSeedBytes[0];
     HighestHeight := 0;
-    for TileX := FootprintOrigin.X - 1 to PBuildFootprintTable(Sel10Board)^[Kind].Width + FootprintOrigin.X - 1 do
-      for TileY := FootprintOrigin.Y - 1 to PBuildFootprintTable(Sel10Board)^[Kind].Height + FootprintOrigin.Y - 1 do
+    for TileX := FootprintOrigin.X - 1 to PBuildFootprintTable(TileRenderDefinitionsPtr)^[Kind]
+      .Width + FootprintOrigin.X - 1 do
+      for TileY := FootprintOrigin.Y - 1 to PBuildFootprintTable(TileRenderDefinitionsPtr)^[Kind]
+        .Height + FootprintOrigin.Y - 1 do
       begin
         LowestHeight := GFX.MinInt32(LowestHeight, TerrainHeightMap^[TileX, TileY]);
         HighestHeight := GFX.MaxInt32(HighestHeight, TerrainHeightMap^[TileX, TileY]);
@@ -923,12 +924,12 @@ begin
     Done := False;
     Code := 0;
     ColCount := 1;
-    Cols := PBuildFootprintTable(Sel10Board)^[Kind].Width + 1;
+    Cols := PBuildFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width + 1;
     TileX := Random(Cols);
     while (ColCount <= Cols) and (not Done) do
     begin
       RowCount := 1;
-      Rows := PBuildFootprintTable(Sel10Board)^[Kind].Height + 1;
+      Rows := PBuildFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height + 1;
       TileY := Random(Rows);
       while (RowCount <= Rows) and (not Done) do
       begin
@@ -1326,7 +1327,8 @@ begin
         Inc(PActorBuildStepCounters(AIBuildStepStateTablePtr)^[Actor].SeedAttempts);
         if PActorBuildStepCounters(AIBuildStepStateTablePtr)^[Actor].SeedAttempts >
           MinInt32(8,
-            PBuildSearchBudgetTable(Sel10Board)^[PActorByteTable(AIChosenBuildingTablePtr)^[Actor]].SearchBudgetFactor) * 4
+            PBuildSearchBudgetTable(TileRenderDefinitionsPtr)^[PActorByteTable(
+            AIChosenBuildingTablePtr)^[Actor]].SearchBudgetFactor) * 4
     then
         begin
           PActorByteTable(AIBuildStateTablePtr)^[Actor] := $a;
@@ -1600,7 +1602,7 @@ begin
               begin
                 if PBuildingEventPriceTable(BuildingPricesPtr)^[BuildingKind].BasePrice <= 10 then
                   ArmTimedEvent(9, Actor, 0, PBuildingEventPriceTable(BuildingPricesPtr)
-                    ^[BuildingKind].InitialRecordedPrice * 2, 0, BuildingOrigin.Y,
+                    ^[BuildingKind].RevenueRate * 2, 0, BuildingOrigin.Y,
                     BuildingOrigin.X)
                 else
                   ArmTimedEvent(9, Actor, 0, PBuildingEventPriceTable(BuildingPricesPtr)^[BuildingKind].BasePrice div 4, 0,

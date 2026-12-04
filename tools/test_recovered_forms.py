@@ -95,8 +95,8 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
     def test_four_buffer_release_uses_single_pointer_owners_and_native_sizes(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
                     if decl == "procedure ReleaseCommonTextResources;")
-        calls = ["FreeMem(UnresolvedBuffer, $4C8);", "FreeMem(PCaptionStorageSlot(@MAP.Pad734E[0])^, SizeOf(DATEN.TCommonMenuCaptions));",
-                 "FreeMem(PCaptionStorageSlot(@MAP.Pad734E[4])^, $100);", "FreeMem(ContextHints, $43D);"]
+        calls = ["FreeMem(UnresolvedBuffer, $4C8);", "FreeMem(MAP.SharedTextPointers.CommonCaptionsPtr, SizeOf(DATEN.TCommonMenuCaptions));",
+                 "FreeMem(MAP.SharedTextPointers.CurrencyTextPtr, $100);", "FreeMem(ContextHints, $43D);"]
         self.assertEqual([line.strip() for line in body.splitlines() if "FreeMem(" in line], calls)
         owners = "\n".join(gen_tree._MEASURED_VARS.values())
         self.assertEqual(owners.count("UnresolvedBuffer: Pointer;"), 1)
@@ -109,9 +109,9 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("GetMem(ContextHints, $43D);", body)
         self.assertIn("TCommonCaptionTable = DATEN.TCommonMenuCaptions;", body)
         self.assertIn("PCommonCaptionTable = DATEN.PCommonMenuCaptions;", body)
-        self.assertIn("GetMem(PCaptionStorageSlot(@MAP.Pad734E[0])^, SizeOf(DATEN.TCommonMenuCaptions));", body)
-        self.assertIn("PCommonCaptionTable(PCaptionStorageSlot(@MAP.Pad734E[0])^)^[5];", body)
-        self.assertLess(body.index("LoadCommonTextResources;"), body.index("PCurrentCaption(PCaptionStorageSlot(@MAP.Pad734E[4])^)^ :="))
+        self.assertIn("GetMem(MAP.SharedTextPointers.CommonCaptionsPtr, SizeOf(DATEN.TCommonMenuCaptions));", body)
+        self.assertIn("PCommonCaptionTable(MAP.SharedTextPointers.CommonCaptionsPtr)^[5];", body)
+        self.assertLess(body.index("LoadCommonTextResources;"), body.index("PCurrentCaption(MAP.SharedTextPointers.CurrencyTextPtr)^ :="))
         self.assertNotIn("Move(", body)
 
     def test_text_loader_preserves_blank_lines_capacities_and_stack_gap(self) -> None:
@@ -231,7 +231,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
                     if decl == "procedure DrawMainWindowHeading(Window: Pointer);")
         self.assertIn("GFX.DrawBitmapText(PMainHeadingImageView(MAP.MainScreenFormPtr)^.Image, 1, 0, 1,", body)
-        self.assertIn("MainControlLayoutRows[2].Width, 1, 1, PMainHeadingText(PHeadingCaptionSlot(@MAP.Pad734E[0])^)^);", body)
+        self.assertIn("MainControlLayoutRows[2].Width, 1, 1, PMainHeadingText(MAP.SharedTextPointers.CommonCaptionsPtr)^);", body)
         self.assertNotIn("PMainHeadingImageView(Window)", body)
 
     def test_heading_reload_keeps_compiler_managed_string_expression(self) -> None:

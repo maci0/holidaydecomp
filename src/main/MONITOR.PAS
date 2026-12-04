@@ -229,7 +229,7 @@ var
   Queue: PNewsQueueView absolute MAP.NewsQueuePtr;
   Texts: array[0..2] of PMonitorText absolute MAP.NewsTemplateTablePtrs;
   Names: TMonitorNames absolute DATEN.TileOwnerNamesFirstBytes;
-  NameCell: TMonitorNameCell absolute MAP.Pad734E;
+  NameCell: TMonitorNameCell absolute MAP.SharedTextPointerStorage;
 begin
   TemplateCharIndex := 1;
   Unused.UnusedTrailingByte := 0;
@@ -661,8 +661,9 @@ DATEN.ActivateModeButton
     begin
       GFX.NormalizeMapPoint(MAP.PLongIntValue(@Queue^[Index].EventX)^, Base);
       Kind := DUMMY.ReadBoundedStructureTileKind(Integer(Base.X), Integer(Base.Y));
-      for I := 0 to GFX.PMultiTileFootprintTable(MAP.Sel10Board)^[Kind].Width - 1 do
-        for J := 0 to PIntegerValue(@GFX.PMultiTileFootprintTable(MAP.Sel10Board)^[Kind].HeightLowByte)^ - 1 do
+      for I := 0 to GFX.PMultiTileFootprintTable(MAP.TileRenderDefinitionsPtr)^[Kind].Width - 1 do
+        for J := 0 to PIntegerValue(@GFX.PMultiTileFootprintTable(MAP.TileRenderDefinitionsPtr)^[
+          Kind].HeightLowByte)^ - 1 do
         begin
           Pos.X := Integer(Base.X) + I;
           Pos.Y := Integer(Base.Y) + J;
@@ -1731,7 +1732,7 @@ var
   J: ShortInt;
   F: Text;
   S: string;
-  Rows: PBuildingNumberRows absolute MAP.Sel10Board;
+  Rows: PBuildingNumberRows absolute MAP.TileRenderDefinitionsPtr;
 begin
   Assign(F, MAP.GameDataDirectory + 'HausNr.dat');
   Reset(F);
@@ -2058,7 +2059,7 @@ type
 var
   F: Text;
   S: string;
-  Slots: TMonitorTextSlots absolute MAP.Pad734E;
+  Slots: TMonitorTextSlots absolute MAP.SharedTextPointerStorage;
 begin
   Assign(F, PShortString(@MAP.AuktionTxt)^ + 'Sabotext.txt');
   Reset(F);

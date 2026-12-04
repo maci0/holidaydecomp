@@ -665,12 +665,12 @@ _LINKED_DATA = {
     0x3C2E: ('Data3C00', 0x2E), 0x3C30: ('Data3C00', 0x30),
     0x6F2C: ('Pad6F30', -4), 0x6F2E: ('Pad6F30', -2),
     0x6F30: ('Pad6F30', 0), 0x6F32: ('Pad6F30', 2),
-    0x6FBA: ('MenuTextTablePointer', 0), 0x6FBC: ('MenuTextTablePointer', 2), 0x7352: ('Pad734E', 4),
-    0x54F2: ('Sel10Board', 0),
+    0x6FBA: ('MenuTextTablePointer', 0), 0x6FBC: ('MenuTextTablePointer', 2), 0x7352: ('SharedTextPointerStorage', 4),
+    0x54F2: ('TileRenderDefinitionsPtr', 0),
     0x5504: ('TerrainBaseKindMap', 0), 0x5508: ('StructureTileKindMap', 0), 0x5510: ('TileVisualVariantMap', 0),
     0x6536: ('TimedEventTableStorage', 0), 0x6548: ('Pad653E', 0xA),
     0x65BC: ('SabotageActionsPtr', 0), 0x550C: ('TerrainSlopeKindMap', 0),
-    0x734E: ('Pad734E', 0),
+    0x734E: ('SharedTextPointerStorage', 0),
     0x65E8: ('InfoBoxTablesStorage', 0), 0x65F8: ('InfoBoxTablesStorage', 16),
     0x65F0: ('InfoBoxTablesStorage', 8),
     0x1358: ('TerrainLikeStructureKinds', 0), 0x1378: ('TerrainDisplayStructureKinds', 0),
@@ -2418,7 +2418,7 @@ class NativeRecoveryTest(unittest.TestCase):
         metadata = load_metadata(ROOT)
         original_targets = decompile.internal_call_address_targets(native)
         targets = decompile.internal_call_address_targets(rebuilt)
-        data = {0x54F2: ('Sel10Board', 0), 0x5514: ('TileOwnerIdMap', 0),
+        data = {0x54F2: ('TileRenderDefinitionsPtr', 0), 0x5514: ('TileOwnerIdMap', 0),
                 0x6F20: ('GlobalStatisticsSlotStorage', 2), 0x7372: ('BuildingAttributesPtr', 0)}
         for start, size in ((0x0EDA, 884), (0x124E, 907)):
             with self.subTest(start=hex(start)):
@@ -6640,8 +6640,9 @@ class NativeRecoveryTest(unittest.TestCase):
         body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('procedure ShowNewsEntry('))
         self.assertIn('if MAP.NewsQueueEmptyFlag = 0 then', body)
         self.assertIn('GFX.NormalizeMapPoint(MAP.PLongIntValue(@Queue^[Index].EventX)^, Base);', ' '.join(body.split()).replace('] .', '].'))
-        self.assertIn('GFX.PMultiTileFootprintTable(MAP.Sel10Board)^[Kind].Width - 1', body)
-        self.assertIn('PIntegerValue(@GFX.PMultiTileFootprintTable(MAP.Sel10Board)^[Kind].HeightLowByte)^ - 1', body)
+        self.assertIn('GFX.PMultiTileFootprintTable(MAP.TileRenderDefinitionsPtr)^[Kind].Width - 1', body)
+        self.assertIn('PIntegerValue(@GFX.PMultiTileFootprintTable(MAP.TileRenderDefinitionsPtr)^[Kind].HeightLowByte)^ - 1',
+                      ' '.join(body.split()).replace('^[ ', '^['))
         self.assertIn('ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@Pos)^, $46);', body)
         self.assertLess(body.index('TV.Show;'), body.index('Ticks := WinProcs.GetTickCount;'))
         self.assertTrue(body.endswith('  else\n    DATEN.DeactivateModeButton(3);\nend;'))

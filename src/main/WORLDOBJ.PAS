@@ -151,7 +151,7 @@ type
 const MaxBalance=$7FFFFFFF;MinBalance=-2147483647-1;
 var
  Balance: TBalances absolute MAP.Pad6F30;
- Currency: TCurrencyView absolute MAP.Pad734E;
+ Currency: TCurrencyView absolute MAP.SharedTextPointerStorage;
  Level: Word absolute DATEN.EconomyDifficultyBytes;
 begin
  if (DATEN.EndingFinanceColorState[0]=0) and (Actor>=1) and (
@@ -549,9 +549,10 @@ begin
   Region:=PRegionContributionView(SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(Row,Column)));
   case PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassId of
    6:Region^.Kind12AndFootprintCount:=
-     Region^.Kind12AndFootprintCount+LongInt(PTileFootprintContributionTable(MAP.Sel10Board)^[Kind].RegionCounterContribution);
+     Region^.Kind12AndFootprintCount+LongInt(PTileFootprintContributionTable(
+       MAP.TileRenderDefinitionsPtr)^[Kind].RegionCounterContribution);
    else Region^.SecondaryRegionCount:=Region^.SecondaryRegionCount+LongInt(PTileFootprintContributionTable(
-     MAP.Sel10Board)^[Kind].RegionCounterContribution);
+     MAP.TileRenderDefinitionsPtr)^[Kind].RegionCounterContribution);
   end;
   case DATEN.ClassCategories[PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassId] of
    0:begin
@@ -629,9 +630,10 @@ begin
   Region:=PRegionContributionView(SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(Row,Column)));
   case PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassId of
    6:Region^.Kind12AndFootprintCount:=
-     Region^.Kind12AndFootprintCount-LongInt(PTileFootprintContributionTable(MAP.Sel10Board)^[Kind].RegionCounterContribution);
+     Region^.Kind12AndFootprintCount-LongInt(PTileFootprintContributionTable(
+       MAP.TileRenderDefinitionsPtr)^[Kind].RegionCounterContribution);
    else Region^.SecondaryRegionCount:=Region^.SecondaryRegionCount-LongInt(PTileFootprintContributionTable(
-     MAP.Sel10Board)^[Kind].RegionCounterContribution);
+     MAP.TileRenderDefinitionsPtr)^[Kind].RegionCounterContribution);
   end;
   case DATEN.ClassCategories[PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassId] of
    0:begin
@@ -878,8 +880,8 @@ begin
     begin
       with Current^ do
         if (X <= XCoord) and (Y <= YCoord) and
-           (GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Width + X > XCoord) and
-           (GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Height + Y > YCoord) then
+           (GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + X > XCoord) and
+           (GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + Y > YCoord) then
         begin
           Found := True;
           FindPlacementContainingPoint := Current;
@@ -962,8 +964,8 @@ var
   R, C: Byte;
 begin
   Parent := SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(Y, X));
-  for R := Byte(Y) to Byte(GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Width + Y - 1) do
-    for C := Byte(X) to Byte(GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Height + X - 1) do
+  for R := Byte(Y) to Byte(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + Y - 1) do
+    for C := Byte(X) to Byte(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + X - 1) do
     begin
       if MAP.StructureTileKindMap^[R, C] = $0C then
       begin
@@ -972,15 +974,16 @@ begin
       end;
       MAP.StructureTileKindMap^[R, C] := $1F;
       GFX.ApplyTileCoarseMapEffect(R, C, $1F, 0);
-      MAP.TileVisualVariantMap^[R, C] := Random(PTileVariantCounts(MAP.Sel10Board)^[31].Count);
+      MAP.TileVisualVariantMap^[R, C] := Random(PTileVariantCounts(MAP.TileRenderDefinitionsPtr)^[
+        31].Count);
       MAP.TileOwnerIdMap^[R, C] := Actor;
     end;
   DARSTELL.RedrawMapRect(Y, X,
-    GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Width,
-    GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Height);
+    GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width,
+    GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height);
   UEMAP2.RefreshOverviewChangedArea(Y, X,
-    GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Width + Y - 1,
-    GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Height + X - 1,
+    GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + Y - 1,
+    GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + X - 1,
     @SCHLUSS.PPointerSlot(MAP.OverviewMapFormPtr)^);
   RegisterPendingPlacement(Byte(Y), Byte(X), Kind, Code);
 end;
@@ -1040,29 +1043,32 @@ var I,J,Variant:Byte;Reserved:array[0..4]of Byte;
 begin
  with PNode(P)^ do
  begin
-  if PCompletedPlacementFootprints(MAP.Sel10Board)^[Kind].Count>1 then
+  if PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].Count>1 then
    case Kind of
     $0C,0,$15:Variant:=
-      Byte(LongInt(PCompletedPlacementFootprints(MAP.Sel10Board)^[Kind].VariantStride)*
-        LongInt(Random(PCompletedPlacementFootprints(MAP.Sel10Board)^[Kind].Count)));
+      Byte(LongInt(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].VariantStride)*
+        LongInt(Random(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].Count)));
     $3B:if MAP.TerrainBaseKindMap^[X,Y]=0 then Variant:=1 else Variant:=0;
     else Variant:=0;
    end
   else Variant:=0;
-  for J:=Byte(Y) to Byte(PCompletedPlacementFootprints(MAP.Sel10Board)^[Kind].FootprintHeight+Y-1) do
-   for I:=Byte(X) to Byte(PCompletedPlacementFootprints(MAP.Sel10Board)^[Kind].FootprintWidth+X-1) do
+  for J:=Byte(Y) to Byte(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind]
+    .FootprintHeight+Y-1) do
+   for I:=Byte(X) to Byte(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind]
+     .FootprintWidth+X-1) do
    begin
     GFX.ApplyTileCoarseMapEffect(I,J,$1F,1);
     MAP.StructureTileKindMap^[I,J]:=Kind;
     MAP.TileVisualVariantMap^[I,J]:=Byte(Word(Variant+I-X)+
-      Word(PCompletedPlacementFootprints(MAP.Sel10Board)^[Kind].FootprintWidth)*Word(J-Y));
+      Word(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].FootprintWidth)*Word(J-Y));
    end;
   AddTileToRegionStatistics(Byte(X),Byte(Y),Kind);
-  DARSTELL.RedrawMapRect(X,Y,PCompletedPlacementFootprints(MAP.Sel10Board)^[Kind].FootprintWidth,
-    PCompletedPlacementFootprints(MAP.Sel10Board)^[Kind].FootprintHeight);
+  DARSTELL.RedrawMapRect(X,Y,PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind]
+    .FootprintWidth,
+    PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].FootprintHeight);
   UEMAP2.RefreshOverviewModes1To4Area(
-    X,Y,PCompletedPlacementFootprints(MAP.Sel10Board)^[Kind].FootprintWidth,
-    PCompletedPlacementFootprints(MAP.Sel10Board)^[Kind].FootprintHeight,
+    X,Y,PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].FootprintWidth,
+    PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].FootprintHeight,
     @PByte(MAP.OverviewMapFormPtr)^);
   UBERMENU.RefreshMenu;
  end;
@@ -1127,8 +1133,10 @@ begin
           SmallInt(GFX.MaxInt32(GFX.MinInt32(250,GFX.MaxInt32(C1,C2)+5-1),0)) do
    if (MAP.StructureTileKindMap^[R,C]<$7F) and (MAP.TileVisualVariantMap^[R,C]=0) then
     SetClassifiedNodeStateAtPoint(C,R,Flags.Values[GFX.FindEligibleRegionTileDistance(R,C,
-     PLineRefreshFootprints(MAP.Sel10Board)^[MAP.StructureTileKindMap^[R,C]].FootprintWidth+R-1,
-     PLineRefreshFootprints(MAP.Sel10Board)^[MAP.StructureTileKindMap^[R,C]].FootprintHeight+C-1)]);
+     PLineRefreshFootprints(MAP.TileRenderDefinitionsPtr)^[MAP.StructureTileKindMap^[R,C]]
+       .FootprintWidth+R-1,
+     PLineRefreshFootprints(MAP.TileRenderDefinitionsPtr)^[MAP.StructureTileKindMap^[R,C]]
+       .FootprintHeight+C-1)]);
 end;
 {$F+}
 
@@ -1320,19 +1328,19 @@ begin
        ClearStoredNodeAuxiliaryTiles(At.Y,At.X);RemoveLinkedActorsForSelectedKinds(At.Y,At.X)
          ;ANIM.ClearTileActorsAndSpawnKind37(At.Y,At.X);
        RemoveTileRegionContributions(Byte(At.X),Byte(At.Y),Kind);
-       for I:=Byte(At.X) to Byte(GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Width+At.X-1) do
-        for J:=Byte(At.Y) to Byte(GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Height+At.Y-1) do
+       for I:=Byte(At.X) to Byte(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width+At.X-1) do
+        for J:=Byte(At.Y) to Byte(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height+At.Y-1) do
         begin
          MAP.StructureTileKindMap^[I,J]:=$FF;MAP.TileVisualVariantMap^[I,J]:=0;MAP.RefreshTerrainTile(I,J)
            ;MAP.TileOwnerIdMap^[I,J]:=0;MAP.TileRatingMap^[I,J]:=0;
         end;
        DARSTELL.RedrawMapRect(At.X,At.Y,
-         GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Width,
-         GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Height);
+         GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width,
+         GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height);
        UEMAP2.RefreshOverviewPlacementArea(At.X,
        At.Y,
-       GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Width+At.X-1,
-       GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Height+At.Y-1,
+       GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width+At.X-1,
+       GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height+At.Y-1,
        @PByte(MAP.OverviewMapFormPtr)^);
 
        ANIM.ClearInitialObjectKinds(At.Y,At.X);
@@ -1344,8 +1352,8 @@ begin
      Node:=PNode(FindPlacementContainingPoint(Pos.Y,Pos.X));
      with Node^ do
      begin
-      for R0:=X to GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Width+X-1 do
-       for C0:=Y to GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Height+Y-1 do
+      for R0:=X to GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width+X-1 do
+       for C0:=Y to GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height+Y-1 do
        begin
         ANIM.ClearTileActorsAndSpawnKind37(C0,R0);MAP.StructureTileKindMap^[R0,C0]
           :=$FF;MAP.TileVisualVariantMap^[R0,C0]:=0;
@@ -1362,12 +1370,12 @@ begin
        ANIM.SpawnFloatingValueIndicator(XY,Cost);
       end;
       DARSTELL.RedrawMapBetweenPoints(X,Y,
-        GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Width+X-1,
-        GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Height+Y-1);
+        GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width+X-1,
+        GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height+Y-1);
       UEMAP2.RefreshOverviewPlacementArea(X,
        Y,
-       GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Width+X-1,
-       GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Height+Y-1,
+       GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width+X-1,
+       GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height+Y-1,
        @PByte(MAP.OverviewMapFormPtr)^);
 
      end;

@@ -293,8 +293,8 @@ begin
           PInfoBoxCategoryNameRows(MAP.InfoBoxTables.CategoryNames)^[ShortInt(DATEN.GetTileStatisticsCategory(Kind))];
       end;
     10: Text := IntToStr(Info.Rate * 100 div 127);
-    11: Text := PInfoBoxStringRows(PPointerSlot(@MAP.Pad734E[0])^)^[19] + ' ' +
-          IntToStr(Info.Special^.TicksRemaining) + ' ' + PInfoBoxStringRows(PPointerSlot(@MAP.Pad734E[0])^)^[20];
+    11: Text := PInfoBoxStringRows(MAP.SharedTextPointers.CommonCaptionsPtr)^[19] + ' ' +
+          IntToStr(Info.Special^.TicksRemaining) + ' ' + PInfoBoxStringRows(MAP.SharedTextPointers.CommonCaptionsPtr)^[20];
     12: Text := IntToStr(Info.Terrain * 3);
     14: Text := IntToStr(Info.Region^.CompositePercent);
     15: Text := IntToStr(Info.Region^.LEE);
@@ -395,12 +395,12 @@ begin
   case Group of
     1:
       DrawBitmapText(Pointer(Info.Image), 9, FooterLeft, Info.StoredHeight, FooterWidth, 0, 1,
-        FormatScaledInteger(Info.Building^.Fee div 4) + ' ' + PInfoTextBlocks(PPointerSlot(@MAP.Pad734E[0])^)^[5]);
+        FormatScaledInteger(Info.Building^.Fee div 4) + ' ' + PInfoTextBlocks(MAP.SharedTextPointers.CommonCaptionsPtr)^[5]);
     2:
       with Info.Building^ do
         DrawBitmapText(Pointer(Info.Image), 9, FooterLeft, Info.StoredHeight, FooterWidth, 0, 1,
           FormatScaledHundredths((Price * 100 div 30) div PInfoFooterRules(BuildingAttributesPtr)^[Kind].Divisor) + ' '
-          + PInfoTextBlocks(PPointerSlot(@MAP.Pad734E[0])^)^[5]);
+          + PInfoTextBlocks(MAP.SharedTextPointers.CommonCaptionsPtr)^[5]);
   end;
 end;
 
@@ -1068,7 +1068,7 @@ TIMEEVNT.ArmTimedEvent
 DATEN.ArmTimedEvent
 {$ENDIF}
 (9, 1, 0, GFX.PBuildingPriceTable(BuildingPricesPtr)
-                ^[View.Kind].InitialRecordedPrice * 2, 0, Y, X)
+                ^[View.Kind].RevenueRate * 2, 0, Y, X)
             else
 
 {$IFDEF ENGLISH}

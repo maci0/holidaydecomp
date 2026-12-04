@@ -383,23 +383,23 @@ begin
 {$IFDEF ENGLISH}
  RestoreFileMenuRegionBackground(RegionIndex,@Window^);
  case RegionIndex of
-  8: DrawFileMenuButtonCaption(RegionIndex,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[7],@Window^);
-  10: DrawFileMenuButtonCaption(RegionIndex,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[8],@Window^);
-  13: DrawFileMenuButtonCaption(RegionIndex,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[24],@Window^);
-  15: DrawFileMenuButtonCaption(RegionIndex,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[9],@Window^);
-  17: DrawFileMenuButtonCaption(RegionIndex,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[10],@Window^);
-  21: DrawFileMenuButtonCaption(RegionIndex,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[3],@Window^);
-  19: DrawFileMenuButtonCaption(RegionIndex,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[4],@Window^);
+  8: DrawFileMenuButtonCaption(RegionIndex,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[7],@Window^);
+  10: DrawFileMenuButtonCaption(RegionIndex,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[8],@Window^);
+  13: DrawFileMenuButtonCaption(RegionIndex,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[24],@Window^);
+  15: DrawFileMenuButtonCaption(RegionIndex,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[9],@Window^);
+  17: DrawFileMenuButtonCaption(RegionIndex,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[10],@Window^);
+  21: DrawFileMenuButtonCaption(RegionIndex,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[3],@Window^);
+  19: DrawFileMenuButtonCaption(RegionIndex,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[4],@Window^);
  end;
 {$ELSE}
  RestoreFileMenuRegionBackground(RegionIndex,@Window^);
  case RegionIndex of
-  8: DrawFileMenuButtonCaption(RegionIndex,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[7],@Window^);
-  10: DrawFileMenuButtonCaption(RegionIndex,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[8],@Window^);
-  13: DrawFileMenuButtonCaption(RegionIndex,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[9],@Window^);
-  15: DrawFileMenuButtonCaption(RegionIndex,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[10],@Window^);
-  19: DrawFileMenuButtonCaption(RegionIndex,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[3],@Window^);
-  17: DrawFileMenuButtonCaption(RegionIndex,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[4],@Window^);
+  8: DrawFileMenuButtonCaption(RegionIndex,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[7],@Window^);
+  10: DrawFileMenuButtonCaption(RegionIndex,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[8],@Window^);
+  13: DrawFileMenuButtonCaption(RegionIndex,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[9],@Window^);
+  15: DrawFileMenuButtonCaption(RegionIndex,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[10],@Window^);
+  19: DrawFileMenuButtonCaption(RegionIndex,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[3],@Window^);
+  17: DrawFileMenuButtonCaption(RegionIndex,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[4],@Window^);
  end;
 {$ENDIF}
 end;
@@ -425,13 +425,13 @@ begin
     .Top+1,
   SourceDC,0,0,$00CC0020);
  case RegionIndex of
-  8:DrawPressedFileMenuButtonCaption(RegionIndex,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[7],@Window^);
-  10:DrawPressedFileMenuButtonCaption(RegionIndex,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[8],@Window^);
-  13:DrawPressedFileMenuButtonCaption(RegionIndex,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[24],@Window^);
-  15:DrawPressedFileMenuButtonCaption(RegionIndex,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[9],@Window^);
-  17:DrawPressedFileMenuButtonCaption(RegionIndex,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[10],@Window^);
-  21:DrawPressedFileMenuButtonCaption(RegionIndex,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[3],@Window^);
-  19:DrawPressedFileMenuButtonCaption(RegionIndex,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[4],@Window^);
+  8:DrawPressedFileMenuButtonCaption(RegionIndex,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[7],@Window^);
+  10:DrawPressedFileMenuButtonCaption(RegionIndex,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[8],@Window^);
+  13:DrawPressedFileMenuButtonCaption(RegionIndex,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[24],@Window^);
+  15:DrawPressedFileMenuButtonCaption(RegionIndex,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[9],@Window^);
+  17:DrawPressedFileMenuButtonCaption(RegionIndex,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[10],@Window^);
+  21:DrawPressedFileMenuButtonCaption(RegionIndex,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[3],@Window^);
+  19:DrawPressedFileMenuButtonCaption(RegionIndex,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[4],@Window^);
  end;
 {$ELSE}
  DestDC:=TImage(Window^.Image).Canvas.Handle;
@@ -449,12 +449,12 @@ begin
     ^[RegionIndex].Top+1,
   SourceDC,0,0,$00CC0020);
  case RegionIndex of
-  8:DrawPressedFileMenuButtonCaption(RegionIndex,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[7],@Window^);
-  10:DrawPressedFileMenuButtonCaption(RegionIndex,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[8],@Window^);
-  13:DrawPressedFileMenuButtonCaption(RegionIndex,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[9],@Window^);
-  15:DrawPressedFileMenuButtonCaption(RegionIndex,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[10],@Window^);
-  19:DrawPressedFileMenuButtonCaption(RegionIndex,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[3],@Window^);
-  17:DrawPressedFileMenuButtonCaption(RegionIndex,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[4],@Window^);
+  8:DrawPressedFileMenuButtonCaption(RegionIndex,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[7],@Window^);
+  10:DrawPressedFileMenuButtonCaption(RegionIndex,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[8],@Window^);
+  13:DrawPressedFileMenuButtonCaption(RegionIndex,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[9],@Window^);
+  15:DrawPressedFileMenuButtonCaption(RegionIndex,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[10],@Window^);
+  19:DrawPressedFileMenuButtonCaption(RegionIndex,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[3],@Window^);
+  17:DrawPressedFileMenuButtonCaption(RegionIndex,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[4],@Window^);
  end;
 {$ENDIF}
 end;
@@ -1082,29 +1082,29 @@ end;
 procedure DrawFileMenuCaptions(Window: PMenuImageView);
 begin
 {$IFDEF ENGLISH}
- DrawFileMenuButtonCaption(8,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[7],@Window^);
- DrawFileMenuButtonCaption(10,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[8],@Window^);
- DrawFileMenuButtonCaption(13,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[24],@Window^);
- DrawFileMenuButtonCaption(15,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[9],@Window^);
- DrawFileMenuButtonCaption(17,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[10],@Window^);
- DrawFileMenuButtonCaption(21,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[3],@Window^);
- DrawFileMenuButtonCaption(19,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[4],@Window^);
+ DrawFileMenuButtonCaption(8,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[7],@Window^);
+ DrawFileMenuButtonCaption(10,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[8],@Window^);
+ DrawFileMenuButtonCaption(13,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[24],@Window^);
+ DrawFileMenuButtonCaption(15,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[9],@Window^);
+ DrawFileMenuButtonCaption(17,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[10],@Window^);
+ DrawFileMenuButtonCaption(21,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[3],@Window^);
+ DrawFileMenuButtonCaption(19,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[4],@Window^);
  DrawBitmapText(Window^.Image,1,PFileMenuBoundsRows(@FileEndMenuBoundsBytes[$0])^[2].Left,
   PFileMenuBoundsRows(@FileEndMenuBoundsBytes[$0])^[2].Top+1,
   PFileMenuBoundsRows(@FileEndMenuBoundsBytes[$0])^[2].Right-PFileMenuBoundsRows(@FileEndMenuBoundsBytes[$0])^[2].Left,
-  1,1,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[6]);
+  1,1,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[6]);
 {$ELSE}
- DrawFileMenuButtonCaption(8,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[7],@Window^);
- DrawFileMenuButtonCaption(10,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[8],@Window^);
- DrawFileMenuButtonCaption(13,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[9],@Window^);
- DrawFileMenuButtonCaption(15,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[10],@Window^);
- DrawFileMenuButtonCaption(19,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[3],@Window^);
- DrawFileMenuButtonCaption(17,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[4],@Window^);
+ DrawFileMenuButtonCaption(8,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[7],@Window^);
+ DrawFileMenuButtonCaption(10,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[8],@Window^);
+ DrawFileMenuButtonCaption(13,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[9],@Window^);
+ DrawFileMenuButtonCaption(15,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[10],@Window^);
+ DrawFileMenuButtonCaption(19,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[3],@Window^);
+ DrawFileMenuButtonCaption(17,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[4],@Window^);
  DrawBitmapText(Window^.Image,1,PFileMenuBoundsRows(@FileEndMenuBoundsBytes[$0])^[2].Left,
   PFileMenuBoundsRows(@FileEndMenuBoundsBytes[$0])^[2].Top+1,
   PFileMenuBoundsRows(@FileEndMenuBoundsBytes[$0])^[2]
     .Right-PFileMenuBoundsRows(@FileEndMenuBoundsBytes[$0])^[2].Left,
-  1,1,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[6]);
+  1,1,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[6]);
 {$ENDIF}
 end;
 

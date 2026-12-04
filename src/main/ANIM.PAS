@@ -2125,7 +2125,7 @@ var
   Patterns: PRenderPatterns absolute MAP.Pad54F6;
   TileData: TTileDrawParametersView absolute DATEN.PadData1200_0000;
   Handles: TRenderHandles absolute MAP.PalmAtlasDC;
-  Suffix: TRenderSuffix absolute MAP.Pad734E;
+  Suffix: TRenderSuffix absolute MAP.SharedTextPointerStorage;
 begin
   X := TileX;
   Y := TileY;
@@ -2179,7 +2179,8 @@ begin
           SpriteOrActorIndex := PRenderIndices(MAP.GroundNumberTablePtr)^[TileData.SpriteBase[SpriteOrActorIndex] +
             GetRotatedTileVariant(TileX, TileY)].Hi
             + DUMMY.ReadBoundedTileVisualVariant(TileX, TileY) div
-  DARSTELL.PSel16(Sel10Board)^[DUMMY.ReadBoundedStructureTileKind(TileX, TileY)].FramePeriod
+  DARSTELL.PTileRenderDefinitions(TileRenderDefinitionsPtr)^[DUMMY.ReadBoundedStructureTileKind(
+    TileX, TileY)].FramePeriod
         else SpriteOrActorIndex := PRenderIndices(MAP.GroundNumberTablePtr)^[TileData.SpriteBase[SpriteOrActorIndex] +
           GetRotatedTileVariant(TileX, TileY)].Hi
             + DUMMY.ReadBoundedTileVisualVariant(TileX, TileY);
@@ -2266,8 +2267,9 @@ begin
             begin
               Frame := DARSTELL.RotateTileKindAndFrame(DARSTELL.PTileKindView(@Draw.Kind)^,
   DUMMY.ReadBoundedTileVisualVariant(X, Y));
-              Draw.Pattern := PRenderTileTypes(Sel10Board)^[Draw.Kind].FirstPattern
-                + Frame mod DARSTELL.PSel16(Sel10Board)^[Draw.Kind].FramePeriod;
+              Draw.Pattern := PRenderTileTypes(TileRenderDefinitionsPtr)^[Draw.Kind].FirstPattern
+                + Frame mod DARSTELL.PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Draw.Kind]
+            .FramePeriod;
               if (DUMMY.ReadBoundedTerrainSlopeKind(X, Y) <> 16) and (Patterns^[Draw.Pattern].Behind = 1) then
               begin
                 Draw.Height := GFX.GetMaxCellHeight(X, Y);
@@ -2357,13 +2359,14 @@ begin
             begin
               Frame := DARSTELL.RotateTileKindAndFrame(DARSTELL.PTileKindView(@Draw.Kind)^,
   DUMMY.ReadBoundedTileVisualVariant(X, Y));
-              Draw.Pattern := PRenderTileTypes(Sel10Board)^[Draw.Kind].FirstPattern
-                + Frame mod DARSTELL.PSel16(Sel10Board)^[Draw.Kind].FramePeriod;
+              Draw.Pattern := PRenderTileTypes(TileRenderDefinitionsPtr)^[Draw.Kind].FirstPattern
+                + Frame mod DARSTELL.PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Draw.Kind]
+            .FramePeriod;
               if (Patterns^[Draw.Pattern].Occlusion <> 1) and not ((PRenderSlots(Slots)^[SpriteOrActorIndex].Kind >= 17)
                   and (PRenderSlots(Slots)^[SpriteOrActorIndex].Kind <= 22) and (Patterns^[Draw.Pattern].Occlusion = 2)) then
               begin
                 Draw.Height := GFX.GetMaxCellHeight(X, Y);
-                Draw.Sheet := PRenderTileTypes(Sel10Board)^[Draw.Kind].Sheet;
+                Draw.Sheet := PRenderTileTypes(TileRenderDefinitionsPtr)^[Draw.Kind].Sheet;
                 Draw.DrawHeight := Patterns^[Draw.Pattern].Height;
                 Draw.SourceX := Patterns^[Draw.Pattern].SourceX;
                 Draw.SourceY := Patterns^[Draw.Pattern].SourceY;
@@ -2917,8 +2920,10 @@ begin
   begin
     GFX.NormalizeMapPoint(MAP.PLongIntValue(@TileX)^, Spot);
     PWordValue(@PreviewKindStorage[0])^ := ReadBoundedStructureTileKind(Spot.X, Spot.Y);
-    for J := 0 to GFX.PFootprintViews(Sel10Board)^[PWordValue(@PreviewKindStorage[0])^].Width - 1 do
-      for K := 0 to GFX.PFootprintViews(Sel10Board)^[PWordValue(@PreviewKindStorage[0])^].Height - 1 do
+    for J := 0 to GFX.PFootprintViews(TileRenderDefinitionsPtr)^[PWordValue(@PreviewKindStorage[0])
+      ^].Width - 1 do
+      for K := 0 to GFX.PFootprintViews(TileRenderDefinitionsPtr)^[PWordValue(@PreviewKindStorage[0]
+        )^].Height - 1 do
       begin
         X := Integer(Spot.X) + J;
         Y := Integer(Spot.Y) + K;
@@ -2969,9 +2974,11 @@ var
 begin
   for I := $2F to $578 do
     if (PVisibleActorSlots(Slots)^[I].TileX >= TileX) and
-       (PVisibleActorSlots(Slots)^[I].TileX < PSignedFootprintViews(Sel10Board)^[Byte(TileKind)].Width + TileX) and
+       (PVisibleActorSlots(Slots)^[I].TileX < PSignedFootprintViews(TileRenderDefinitionsPtr)^[Byte(
+         TileKind)].Width + TileX) and
        (PVisibleActorSlots(Slots)^[I].TileY >= TileY) and
-       (PVisibleActorSlots(Slots)^[I].TileY < PSignedFootprintViews(Sel10Board)^[Byte(TileKind)].Height + TileY) and
+       (PVisibleActorSlots(Slots)^[I].TileY < PSignedFootprintViews(TileRenderDefinitionsPtr)^[Byte(
+         TileKind)].Height + TileY) and
        (PVisibleActorSlots(Slots)^[I].Kind = $26) then
       RemoveActorSlot(I);
 end;

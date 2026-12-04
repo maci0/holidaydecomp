@@ -256,7 +256,7 @@ procedure DrawAuctionBidPanel(Bidder: Integer);
 var Tables:TAuctionSabotageTablesView absolute SCHIRM.Data1600;
 Names:TAuctionBidderNames absolute DATEN.TileOwnerNamesFirstBytes;
 Auction: TAuctionStateView absolute MAP.Pad653E;
-R: TAuctionSabotageCaptionView absolute MAP.Pad734E;
+R: TAuctionSabotageCaptionView absolute MAP.SharedTextPointerStorage;
 begin
 if TAuktionsform(Auction.Form).Timer1.Enabled then Exit;
 Auction.PanelBitmapDC := Auction.AuctionPanelBitmap.Canvas.Handle;
@@ -425,7 +425,7 @@ end;
 procedure BeginAuction(Selector, Amount: LongInt);
 var Tables:TAuctionSabotageTablesView absolute SCHIRM.Data1600;
 Auction: TAuctionStateView absolute MAP.Pad653E;
-R: TAuctionSabotageCaptionView absolute MAP.Pad734E;
+R: TAuctionSabotageCaptionView absolute MAP.SharedTextPointerStorage;
 SettlementEvent: PAuctionSettlementEventView absolute MAP.TimedEventTableStorage;
 BuildingNames: PAuctionItemBitmapNames absolute MAP.NewsMediaNamesPtr;
 begin
@@ -738,7 +738,7 @@ end;
 procedure TAuktionsform.knopfimageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var Tables:TAuctionSabotageTablesView absolute SCHIRM.Data1600;
 A: TAuctionStateView absolute MAP.Pad653E;
-R: TAuctionSabotageCaptionView absolute MAP.Pad734E;
+R: TAuctionSabotageCaptionView absolute MAP.SharedTextPointerStorage;
 begin
 if TAuktionsform(A.Form).Timer1.Enabled then Exit;
 if (DATEN.GameFeatureFlags[3] <> 0) and not A.Active then begin
@@ -792,7 +792,7 @@ end;
 procedure TAuktionsform.knopfimageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var Tables:TAuctionSabotageTablesView absolute SCHIRM.Data1600;
 A: TAuctionStateView absolute MAP.Pad653E;
-R: TAuctionSabotageCaptionView absolute MAP.Pad734E;
+R: TAuctionSabotageCaptionView absolute MAP.SharedTextPointerStorage;
 begin
 if (DATEN.GameFeatureFlags[3] <> 0) and not A.Active then begin
  if PointInAuctionRegion(X,Y,3) and (A.PressedRegion = 3) then begin
@@ -889,7 +889,7 @@ end;
 procedure TAuktionsform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 var Tables:TAuctionSabotageTablesView absolute SCHIRM.Data1600;
 A: TAuctionStateView absolute MAP.Pad653E;
-R: TAuctionSabotageCaptionView absolute MAP.Pad734E;
+R: TAuctionSabotageCaptionView absolute MAP.SharedTextPointerStorage;
 begin
 if (Shift = []) or (Shift = [ssShift]) then begin
  case Key of

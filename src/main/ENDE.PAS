@@ -144,16 +144,15 @@ end;
 { ADDRESS: MAIN 0x0004367c }
 procedure RestoreReleasedEndMenuButton(ButtonIndex: ShortInt; Window: Pointer);
 type
-  PEndMenuCaptionTableSlot = ^Pointer;
   TEndMenuCaptions = DATEN.TCommonMenuCaptions;
   PEndMenuCaptions = DATEN.PCommonMenuCaptions;
 begin
   RestoreEndMenuButtonBackground(ButtonIndex, @Window^);
   case ButtonIndex of
   6:
-    DrawReleasedEndMenuButtonCaption(ButtonIndex, PEndMenuCaptions(PEndMenuCaptionTableSlot(@MAP.Pad734E[0])^)^[3], @Window^);
+    DrawReleasedEndMenuButtonCaption(ButtonIndex, PEndMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[3], @Window^);
   4:
-    DrawReleasedEndMenuButtonCaption(ButtonIndex, PEndMenuCaptions(PEndMenuCaptionTableSlot(@MAP.Pad734E[0])^)^[4], @Window^);
+    DrawReleasedEndMenuButtonCaption(ButtonIndex, PEndMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[4], @Window^);
   end;
 end;
 
@@ -190,8 +189,8 @@ begin
       PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Top + 1,
     Src, 0, 0, $00CC0020);
   case ButtonIndex of
-  6: DrawPressedEndMenuButtonCaption(ButtonIndex, PEndMenuCaptions(PEndMenuPointerSlot(@MAP.Pad734E[0])^)^[3], @Window^);
-  4: DrawPressedEndMenuButtonCaption(ButtonIndex, PEndMenuCaptions(PEndMenuPointerSlot(@MAP.Pad734E[0])^)^[4], @Window^);
+  6: DrawPressedEndMenuButtonCaption(ButtonIndex, PEndMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[3], @Window^);
+  4: DrawPressedEndMenuButtonCaption(ButtonIndex, PEndMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[4], @Window^);
   end;
 end;
 
@@ -357,22 +356,21 @@ type
   PEndMenuBoundsRows = ^TEndMenuBoundsRows;
   TEndMenuCaptions = DATEN.TCommonMenuCaptions;
   PEndMenuCaptions = DATEN.PCommonMenuCaptions;
-  PEndMenuCaptionTableSlot = ^Pointer;
 begin
-  DrawReleasedEndMenuButtonCaption(6, PEndMenuCaptions(PEndMenuCaptionTableSlot(@MAP.Pad734E[0])^)^[3], @Window^);
-  DrawReleasedEndMenuButtonCaption(4, PEndMenuCaptions(PEndMenuCaptionTableSlot(@MAP.Pad734E[0])^)^[4], @Window^);
+  DrawReleasedEndMenuButtonCaption(6, PEndMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[3], @Window^);
+  DrawReleasedEndMenuButtonCaption(4, PEndMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[4], @Window^);
   GFX.DrawBitmapText(PEndMenuImageView(Window)^.Image, 1,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[2].Left,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[2].Top + 1,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[2].Right -
       PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[2].Left,
-    1, 1, PEndMenuCaptions(PEndMenuCaptionTableSlot(@MAP.Pad734E[0])^)^[1]);
+    1, 1, PEndMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[1]);
   GFX.DrawBitmapText(PEndMenuImageView(Window)^.Image, 7,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[3].Left,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[3].Top,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[3].Right -
       PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[3].Left,
-    1, 1, PEndMenuCaptions(PEndMenuCaptionTableSlot(@MAP.Pad734E[0])^)^[2]);
+    1, 1, PEndMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[2]);
 end;
 
 { ADDRESS: MAIN 0x00043b5f }
@@ -449,7 +447,6 @@ end;
 procedure LoadCommonTextResources;
 {$I-}
 type
-  PCaptionTableSlot = ^Pointer;
   TCommonTextPath = string;
   PCommonTextPath = ^TCommonTextPath;
   TCommonCaptionTable = DATEN.TCommonMenuCaptions;
@@ -469,7 +466,7 @@ begin
   for CaptionIndex := 0 to DATEN.CommonMenuCaptionCount - 1 do
   begin
     ReadLn(TextFile);
-    ReadLn(TextFile, PCommonCaptionTable(PCaptionTableSlot(@MAP.Pad734E[0])^)^[CaptionIndex]);
+    ReadLn(TextFile, PCommonCaptionTable(MAP.SharedTextPointers.CommonCaptionsPtr)^[CaptionIndex]);
   end;
   ReadLn(TextFile);
   for HintIndex := 0 to 34 do
@@ -482,28 +479,26 @@ end;
 { ADDRESS: MAIN 0x00043ea6 }
 procedure InitializeCommonTextResources;
 type
-  PCaptionStorageSlot = ^Pointer;
   TCurrentCaption = string;
   PCurrentCaption = ^TCurrentCaption;
   TCommonCaptionTable = DATEN.TCommonMenuCaptions;
   PCommonCaptionTable = DATEN.PCommonMenuCaptions;
 begin
-  GetMem(PCaptionStorageSlot(@MAP.Pad734E[0])^, SizeOf(DATEN.TCommonMenuCaptions));
-  GetMem(PCaptionStorageSlot(@MAP.Pad734E[4])^, $100);
+  GetMem(MAP.SharedTextPointers.CommonCaptionsPtr, SizeOf(DATEN.TCommonMenuCaptions));
+  GetMem(MAP.SharedTextPointers.CurrencyTextPtr, $100);
   GetMem(UnresolvedBuffer, $4C8);
   GetMem(ContextHints, $43D);
   LoadCommonTextResources;
-  PCurrentCaption(PCaptionStorageSlot(@MAP.Pad734E[4])^)^ :=
-    PCommonCaptionTable(PCaptionStorageSlot(@MAP.Pad734E[0])^)^[5];
+  PCurrentCaption(MAP.SharedTextPointers.CurrencyTextPtr)^ :=
+    PCommonCaptionTable(MAP.SharedTextPointers.CommonCaptionsPtr)^[5];
 end;
 
 { ADDRESS: MAIN 0x00043f02 }
 procedure ReleaseCommonTextResources;
-type PCaptionStorageSlot = ^Pointer;
 begin
   FreeMem(UnresolvedBuffer, $4C8);
-  FreeMem(PCaptionStorageSlot(@MAP.Pad734E[0])^, SizeOf(DATEN.TCommonMenuCaptions));
-  FreeMem(PCaptionStorageSlot(@MAP.Pad734E[4])^, $100);
+  FreeMem(MAP.SharedTextPointers.CommonCaptionsPtr, SizeOf(DATEN.TCommonMenuCaptions));
+  FreeMem(MAP.SharedTextPointers.CurrencyTextPtr, $100);
   FreeMem(ContextHints, $43D);
 end;
 

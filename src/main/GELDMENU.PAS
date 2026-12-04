@@ -220,7 +220,7 @@ begin
   DATEN.EndingFinanceColorState[2] := Selected;
   PFinanceCaptionWindowView(MAP.FinanceMenuFormPtr)^.Caption.Text :=
     GFX.FormatScaledInteger(ABRECHNE.ComputeSelectedPropertyValueCharge) + '_' +
-    PFinanceValueLabels(GFX.PPointerSlot(@MAP.Pad734E)^)^[5];
+    PFinanceValueLabels(MAP.SharedTextPointers.CommonCaptionsPtr)^[5];
   PFinanceCaptionControlView(@PFinanceCaptionWindowView(MAP.FinanceMenuFormPtr)^.Caption)^.RestoreBackground(
     PFinanceCaptionWindowView(MAP.FinanceMenuFormPtr)^.Image,
       PFinanceCaptionWindowView(MAP.FinanceMenuFormPtr)^.FinanceBackground);
@@ -429,7 +429,7 @@ SOUND.PlaySoundEffect
             DrawFinanceText($19, 5, Names.AdvertisingCaptions^[GFX.PByteValue(MAP.ActorStatusPtr)^],
               PFinanceItemTableView(Self)^);
             DrawFinanceText($1A, 4, GFX.FormatScaledInteger(ABRECHNE.ComputeActorCompanyCharge(1)) + ' ' +
-              PFinanceGlobalLabels(GFX.PPointerSlot(@MAP.Pad734E)^)^[5], PFinanceItemTableView(Self)^);
+              PFinanceGlobalLabels(MAP.SharedTextPointers.CommonCaptionsPtr)^[5], PFinanceItemTableView(Self)^);
           end;
           TImage(PFinanceInteractionView(Self)^.Image).Refresh;
 
@@ -449,7 +449,7 @@ SOUND.PlaySoundEffect
             DrawFinanceText($19, 5, Names.AdvertisingCaptions^[GFX.PByteValue(MAP.ActorStatusPtr)^],
               PFinanceItemTableView(Self)^);
             DrawFinanceText($1A, 4, GFX.FormatScaledInteger(ABRECHNE.ComputeActorCompanyCharge(1)) + ' ' +
-              PFinanceGlobalLabels(GFX.PPointerSlot(@MAP.Pad734E)^)^[5], PFinanceItemTableView(Self)^);
+              PFinanceGlobalLabels(MAP.SharedTextPointers.CommonCaptionsPtr)^[5], PFinanceItemTableView(Self)^);
           end;
           TImage(PFinanceInteractionView(Self)^.Image).Refresh;
 
@@ -879,11 +879,11 @@ begin
           2, 3:
           begin
             DrawFinanceText($71, 2, GFX.FormatScaledInteger(MaxValue) + '_' +
-              PFinanceGraphLabels(GFX.PPointerSlot(@MAP.Pad734E)^)^[5], PFinanceItemTableView(@Window)^);
+              PFinanceGraphLabels(MAP.SharedTextPointers.CommonCaptionsPtr)^[5], PFinanceItemTableView(@Window)^);
             DrawFinanceText($72, 2, GFX.FormatScaledInteger((MaxValue + MinValue) div 2) + '_' +
-              PFinanceGraphLabels(GFX.PPointerSlot(@MAP.Pad734E)^)^[5], PFinanceItemTableView(@Window)^);
+              PFinanceGraphLabels(MAP.SharedTextPointers.CommonCaptionsPtr)^[5], PFinanceItemTableView(@Window)^);
             DrawFinanceText($73, 2, GFX.FormatScaledInteger(MinValue) + '_' +
-              PFinanceGraphLabels(GFX.PPointerSlot(@MAP.Pad734E)^)^[5], PFinanceItemTableView(@Window)^);
+              PFinanceGraphLabels(MAP.SharedTextPointers.CommonCaptionsPtr)^[5], PFinanceItemTableView(@Window)^);
           end;
           4, 5:
           begin
@@ -960,7 +960,7 @@ begin
       Finance.SecondaryCaption.RestoreBackground(Finance.Image, Finance.BackgroundBitmap);
       Finance.SecondaryCaption.Draw(Finance.Image);
       Finance.ValueCaption.Text := GFX.FormatScaledInteger(ABRECHNE.ComputeSelectedPropertyValueCharge) + '_' +
-        PFinanceLabelPrefix(GFX.PPointerSlot(@MAP.Pad734E)^)^[5];
+        PFinanceLabelPrefix(MAP.SharedTextPointers.CommonCaptionsPtr)^[5];
       if Finance.ValueCaption.Enabled = 0 then
         Finance.ValueCaption.Enable(Finance.Image);
       Finance.ValueCaption.RestoreBackground(Finance.Image, Finance.BackgroundBitmap);
@@ -988,7 +988,7 @@ type
   PFinanceMessageSlots = ^TFinanceMessageSlots;
 begin
   RestoreFinanceItemBackground(4, PFinanceItemTableView(@Window));
-  DrawFinanceText(7, 3, PFinanceMessageSlots(GFX.PPointerSlot(@MAP.Pad734E)^)^[14], PFinanceItemTableView(@Window)^);
+  DrawFinanceText(7, 3, PFinanceMessageSlots(MAP.SharedTextPointers.CommonCaptionsPtr)^[14], PFinanceItemTableView(@Window)^);
   TImage(PFinanceImageView(@Window)^.Image).Refresh;
 end;
 
@@ -1165,7 +1165,7 @@ begin
       DrawFinanceText($19, 5, Names.AdvertisingCaptions^[GFX.PByteValue(MAP.ActorStatusPtr)^],
               PFinanceItemTableView(@Window)^);
       DrawFinanceText($1A, 4, GFX.FormatScaledInteger(ABRECHNE.ComputeActorCompanyCharge(1)) + ' ' +
-        PFinanceSummaryLabels(GFX.PPointerSlot(@MAP.Pad734E)^)^[5], PFinanceItemTableView(@Window)^);
+        PFinanceSummaryLabels(MAP.SharedTextPointers.CommonCaptionsPtr)^[5], PFinanceItemTableView(@Window)^);
       DrawFinanceText($1B, 5, Names.RenovationCaptions^[RenovationMode.Current], PFinanceItemTableView(@Window)^);
       for ItemIndex := $6C to $6E do
         if PFinanceCurrentStats(@Window)^.Values[ItemIndex] >= 0 then
@@ -1217,7 +1217,7 @@ begin
         DrawFinanceText(ItemIndex, 2, PFinanceMenuLabels(PFinanceItemTableView(@Window)^.ItemLabels)^[ItemIndex],
           PFinanceItemTableView(@Window)^);
       for ItemIndex := 79 to 81 do
-        DrawFinanceText(ItemIndex, 2, PFinanceGlobalLabels(GFX.PPointerSlot(@MAP.Pad734E)^)^[5],
+        DrawFinanceText(ItemIndex, 2, PFinanceGlobalLabels(MAP.SharedTextPointers.CommonCaptionsPtr)^[5],
           PFinanceItemTableView(@Window)^);
       for ItemIndex := 32 to 33 do
         DrawFinanceText(ItemIndex, 1, PFinanceMenuLabels(PFinanceItemTableView(@Window)^.ItemLabels)^[ItemIndex],
@@ -1229,7 +1229,7 @@ begin
         DrawFinanceText(ItemIndex, 2, PFinanceMenuLabels(PFinanceItemTableView(@Window)^.ItemLabels)^[ItemIndex],
           PFinanceItemTableView(@Window)^);
       for ItemIndex := 53 to 81 do
-        DrawFinanceText(ItemIndex, 2, PFinanceGlobalLabels(GFX.PPointerSlot(@MAP.Pad734E)^)^[5],
+        DrawFinanceText(ItemIndex, 2, PFinanceGlobalLabels(MAP.SharedTextPointers.CommonCaptionsPtr)^[5],
           PFinanceItemTableView(@Window)^);
     end;
     2, 3, 4, 5:
@@ -1428,7 +1428,7 @@ begin
   Finance.Bitmaps[14].LoadFromFile(MAP.BitmapDirectory + 'geldb5pr.BMP');
   PNativeFinanceMenuButton(@Finance.MenuButton)^.Initialize(
     @Finance.Bitmaps[13], @Finance.Bitmaps[14],
-    PCommonFinanceLabels(GFX.PPointerSlot(@MAP.Pad734E)^)^[21],
+    PCommonFinanceLabels(MAP.SharedTextPointers.CommonCaptionsPtr)^[21],
     9, 8, 5, $70, $20);
   Finance.Bitmaps[11] := Graphics.TBitmap.Create;
   Finance.Bitmaps[12] := Graphics.TBitmap.Create;
@@ -1439,10 +1439,10 @@ begin
     PFinanceWindowLabels(Finance.WindowLabels)^[31],
     0, 9, $F2, $7C, $82, $12);
   DATEN.PNativeTextLabel(@Finance.PrimaryCaption)^.Initialize(
-    PCommonFinanceLabels(GFX.PPointerSlot(@MAP.Pad734E)^)^[22],
+    PCommonFinanceLabels(MAP.SharedTextPointers.CommonCaptionsPtr)^[22],
     0, 9, 10, 124, 200, $12);
   DATEN.PNativeTextLabel(@Finance.SecondaryCaption)^.Initialize(
-    PCommonFinanceLabels(GFX.PPointerSlot(@MAP.Pad734E)^)^[23],
+    PCommonFinanceLabels(MAP.SharedTextPointers.CommonCaptionsPtr)^[23],
     0, 9, 20, 145, 190, $12);
   DATEN.PNativeTextLabel(@Finance.ValueCaption)^.Initialize(
     '',

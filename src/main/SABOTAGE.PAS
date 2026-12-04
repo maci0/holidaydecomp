@@ -86,7 +86,7 @@ end;
 
 { ADDRESS: MAIN 0x00052c18 }
 procedure TSabowin.Malbuttonunpressed(ControlIndex: ShortInt);
-var Captions: TAuctionSabotageCaptionView absolute MAP.Pad734E;
+var Captions: TAuctionSabotageCaptionView absolute MAP.SharedTextPointerStorage;
 begin
 ErneuerFenster(ControlIndex);
 case ControlIndex of
@@ -99,7 +99,7 @@ end;
 procedure TSabowin.Malbuttonpressed(ControlIndex: ShortInt);
 var Tables:TAuctionSabotageTablesView absolute SCHIRM.Data1600;
 WindowState: TSabotageWindowView absolute MAP.Pad65C0;
-Captions: TAuctionSabotageCaptionView absolute MAP.Pad734E;
+Captions: TAuctionSabotageCaptionView absolute MAP.SharedTextPointerStorage;
 SourceDC,DestinationDC: Word;
 begin
 DestinationDC := Saboimage.Canvas.Handle;
@@ -273,7 +273,7 @@ const
 var Tables:TAuctionSabotageTablesView absolute SCHIRM.Data1600;
 WindowState: TSabotageWindowView absolute MAP.Pad65C0;
 SelectionState:TAuctionStateView absolute MAP.Pad653E;
-Captions: TAuctionSabotageCaptionView absolute MAP.Pad734E;
+Captions: TAuctionSabotageCaptionView absolute MAP.SharedTextPointerStorage;
 Items:PSabotageListEntries absolute MAP.SabotageActionsPtr;
 ItemIndex:ShortInt;
 Row:Integer;
@@ -403,7 +403,7 @@ end;
 procedure LoadSabotageData;
 var C: TSabotageWindowView absolute MAP.Pad65C0;
 A:TAuctionStateView absolute MAP.Pad653E;
-R: TAuctionSabotageCaptionView absolute MAP.Pad734E;
+R: TAuctionSabotageCaptionView absolute MAP.SharedTextPointerStorage;
 Items:PSabotageListEntries absolute MAP.SabotageActionsPtr;
 J:Integer;
 F:Text;
@@ -445,7 +445,7 @@ end;
 { ADDRESS: MAIN 0x000538f8 }
 procedure FreeSabotageData;
 var SabotageWindowState:TSabotageCleanupView absolute MAP.Pad65C0;
- SabotageCaptionPointers:TSabotageCaptionCleanupView absolute MAP.Pad734E;
+ SabotageCaptionPointers:TSabotageCaptionCleanupView absolute MAP.SharedTextPointerStorage;
 begin
  FreeMem(SabotageCaptionPointers.SabotageHeadingText,$100);
  FreeMem(SabotageCaptionPointers.SabotageCancelButtonText,$100);

@@ -547,7 +547,7 @@ begin
  MAP.StructureTileKindMap^[Y,X]:=$C;
  GFX.ApplyTileCoarseMapEffect(Y,X,$C,0);
  MAP.TileVisualVariantMap^[Y,X]:=
-  MAP.TileVisualVariantMap^[Y,X]*PTileScaleView(MAP.Sel10Board)^.Scale+8;
+  MAP.TileVisualVariantMap^[Y,X]*PTileScaleView(MAP.TileRenderDefinitionsPtr)^.Scale+8;
  DARSTELL.RedrawMapRect(Y,X,1,1);
  UEMAP2.RefreshOverviewChangedArea(Y,X,1,1,@MAP.OverviewMapFormPtr^);
 end;
@@ -562,7 +562,8 @@ type
   PKind36VariantsView = ^TKind36VariantsView;
 begin
   MAP.StructureTileKindMap^[Y, X] := $24;
-  MAP.TileVisualVariantMap^[Y, X] := Random(PKind36VariantsView(MAP.Sel10Board)^.VariantCount);
+  MAP.TileVisualVariantMap^[Y, X] := Random(PKind36VariantsView(MAP.TileRenderDefinitionsPtr)
+    ^.VariantCount);
   DARSTELL.RedrawMapRect(Y, X, 1, 1);
   UEMAP2.RefreshOverviewChangedArea(Y, X, 1, 1, @MAP.OverviewMapFormPtr^);
 end;
@@ -593,14 +594,15 @@ begin
   Col:=Random(250);
   if MAP.StructureTileKindMap^[Row,Col]=$C then
   begin
-   case Integer(MAP.TileVisualVariantMap^[Row,Col]) mod PSessionScale(MAP.Sel10Board)^.Scale of
+   case Integer(MAP.TileVisualVariantMap^[Row,Col]) mod PSessionScale(MAP.TileRenderDefinitionsPtr)
+     ^.Scale of
     8:Inc(MAP.TileVisualVariantMap^[Row,Col]);
     9:MAP.TileVisualVariantMap^[Row,Col]:=MAP.TileVisualVariantMap^[Row,Col]-9+Random(8);
    else
     if Random(100)<60 then
     begin
      MAP.TileVisualVariantMap^[Row,Col]:=Integer(MAP.TileVisualVariantMap^[Row,Col]) div PSessionScale(
-       MAP.Sel10Board)^.Scale;
+       MAP.TileRenderDefinitionsPtr)^.Scale;
      MAP.StructureTileKindMap^[Row,Col]:=$FF;
      GFX.ApplyTileCoarseMapEffectAndRedraw(Row,Col,$C,1);
     end;

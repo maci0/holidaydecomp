@@ -84,6 +84,37 @@ The existing six-byte game save header is language-specific: 1.000 in German
 and 1.100 in English. Conditional generation changes only its fourth byte and
 does not change its extent. These are game-format strings, not release versions.
 
+## Building prices and tile definitions
+
+GFX.TBuildingPriceView names the existing sixteen-byte price row: BasePrice,
+MaintenanceCost, RevenueRate and InitialRevenueRate, all LongInts. The field
+roles follow the build-menu text labels and their paired value controls.
+MONITOR.LoadBuildingPrices reads three values from each Hausprei.dat row and
+copies the third into the fourth field. The income label is rent for build
+modes 9 and 10 and sales revenue otherwise. The names describe those observed
+uses, not recovered original declarations.
+
+The build menu reuses GFX's row definition while retaining its 127-row table
+bound. BAUEN keeps its independent interface view and existing 256-row bound,
+so no GFX interface dependency is added. MAP owns the pointer slot;
+GFX's resource allocator retains the existing 127-by-16-byte heap allocation.
+
+TileRenderDefinitionsPtr replaces the old unit-tagged selector name for the
+existing MAP pointer. TTileRenderDefinitionView retains its sixteen-byte stride,
+byte-sized footprint views and signed frame period. The two unread bytes before
+the frame period remain an explicit opaque span. Other consumers keep their
+separate signed or Word-width footprint views; these interpretations are not
+merged.
+
+## Shared caption pointers
+
+SharedTextPointerStorage is the existing twenty-byte allocation. Its packed
+view holds five far pointers: the common caption table, editable currency text,
+and the sabotage heading, cancel caption and apply caption. Common-text startup
+allocates the first two; sabotage startup allocates the final three. The loaders
+and corresponding release routines retain their original capacities and order.
+Local views with typed string pointers still refer to these same slots.
+
 ## Bitmap banks
 
 SharedBitmapStorage retains its 70 bytes. SharedBitmapSlots views the cached

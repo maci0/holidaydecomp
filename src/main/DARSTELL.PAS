@@ -14,16 +14,16 @@ type
     Kind: Byte;
   end;
   PTileKindView = ^TTileKindView;
-  TRow16 = packed record
+  TTileRenderDefinitionView = packed record
     VariantCountLowByte, VariantCountHighByte, QuarterTurnKind, UnresolvedKindByte3, UnresolvedKindByte4,
       UnresolvedKindByte5: Byte;
     FootprintWidth, UnresolvedWidthNeighbor, FootprintHeight, UnresolvedHeightNeighbor: Byte;
-    FA, FB: Byte;
+    UnresolvedBeforeFramePeriod: array[0..1] of Byte;
     FramePeriod: Integer;
     Rest: array[0..1] of Byte;
   end;
-  TArr16 = array[0..255] of TRow16;
-  PSel16 = ^TArr16;
+  TTileRenderDefinitions = array[0..255] of TTileRenderDefinitionView;
+  PTileRenderDefinitions = ^TTileRenderDefinitions;
 procedure DrawActiveModeButton(Index: ShortInt);
 procedure DrawInactiveModeButtons(Index: ShortInt);
 procedure ScrollMapView(X,Y:Integer);
@@ -310,10 +310,12 @@ begin
     0, $15, $0c, $1f, $24: RotateTileKindAndFrame := Frame;
   else
     begin
-    RotateTileKindAndFrame := RotateTileFrameIndex(PSel16(Sel10Board)^[Tile.Kind].FootprintWidth,
-      PSel16(Sel10Board)^[Tile.Kind].FootprintHeight, Frame mod PSel16(Sel10Board)^[Tile.Kind].FramePeriod);
+    RotateTileKindAndFrame := RotateTileFrameIndex(PTileRenderDefinitions(TileRenderDefinitionsPtr)
+      ^[Tile.Kind].FootprintWidth,
+      PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Tile.Kind].FootprintHeight, Frame mod
+        PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Tile.Kind].FramePeriod);
     case MapFacing of
-      1, 3: Tile.Kind := PSel16(Sel10Board)^[Tile.Kind].QuarterTurnKind;
+      1, 3: Tile.Kind := PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Tile.Kind].QuarterTurnKind;
     end;
     case MapFacing of
       2, 1:
@@ -596,7 +598,7 @@ begin
               else R.LandKind:=16;
               end;
               if R.Kind<>12 then begin R.Phase:=0;R.Kind:=255;end
-              else R.Phase:=Integer(R.Phase) mod PRenderKinds(Sel10Board)^[R.Kind].Period;
+              else R.Phase:=Integer(R.Phase) mod PRenderKinds(TileRenderDefinitionsPtr)^[R.Kind].Period;
             end;
             1:begin
               case R.Tile of
@@ -607,15 +609,16 @@ begin
               else R.Tile:=2;
               end;
               if R.Kind<>12 then begin R.Phase:=0;R.Kind:=255;end
-              else R.Phase:=Integer(R.Phase) mod PRenderKinds(Sel10Board)^[R.Kind].Period;
+              else R.Phase:=Integer(R.Phase) mod PRenderKinds(TileRenderDefinitionsPtr)^[R.Kind].Period;
             end;
           end;
         if R.Kind=255 then begin AllowGround:=True;HasObject:=False;end
         else
         begin
           HasObject:=True;
-          ObjectIndex:=PRenderKinds(Sel10Board)^[R.Kind].First+
-            Integer(RotateTileKindAndFrame(PTileKindView(@R.Kind)^,R.Phase)) mod PRenderKinds(Sel10Board)^[R.Kind].Period;
+          ObjectIndex:=PRenderKinds(TileRenderDefinitionsPtr)^[R.Kind].First+
+            Integer(RotateTileKindAndFrame(PTileKindView(@R.Kind)^,R.Phase)) mod PRenderKinds(
+            TileRenderDefinitionsPtr)^[R.Kind].Period;
           if Objects^[ObjectIndex].Ground=1 then AllowGround:=True else AllowGround:=False;
         end;
         if AllowGround then
@@ -665,7 +668,7 @@ if R.BaseMask then
             GroundIndex:=Background.First[R.Tile]+R.LandKind;
             if R.Kind=255 then TileIndex:=PRenderBases(GroundNumberTablePtr)^[GroundIndex].First+R.Phase
             else TileIndex:=PRenderBases(GroundNumberTablePtr)^[GroundIndex].First+
-              Integer(R.Phase) div PRenderKinds(Sel10Board)^[R.Kind].Period;
+              Integer(R.Phase) div PRenderKinds(TileRenderDefinitionsPtr)^[R.Kind].Period;
             ImageTop:=Integer(R.LandHeight)*9+Heights.Values[R.LandKind];
             R.DestY:=R.ScreenY-ImageTop;
             if R.DestY<=R.LimitY then
@@ -702,7 +705,7 @@ BitBlt(MainMapCanvasHandle,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],MinInt3
               Painted:=1;
             end;
           end;
-          ObjectSheet:=PRenderKinds(Sel10Board)^[R.Kind].Sheet;
+          ObjectSheet:=PRenderKinds(TileRenderDefinitionsPtr)^[R.Kind].Sheet;
           TileIndex:=ObjectIndex;
           ImageTop:=R.Height*9+Objects^[TileIndex].Top;
           R.HalfWidth:=Objects^[TileIndex].HalfWidth;
@@ -788,15 +791,16 @@ BitBlt(MainMapCanvasHandle,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],MinInt3
         if R.Kind<>255 then
         begin
           R.Height:=GetMaxCellHeight(R.WorldX,R.WorldY);
-          TileIndex:=PRenderKinds(Sel10Board)^[R.Kind].First+
-            Integer(RotateTileKindAndFrame(PTileKindView(@R.Kind)^,R.Phase)) mod PRenderKinds(Sel10Board)^[R.Kind].Period;
+          TileIndex:=PRenderKinds(TileRenderDefinitionsPtr)^[R.Kind].First+
+            Integer(RotateTileKindAndFrame(PTileKindView(@R.Kind)^,R.Phase)) mod PRenderKinds(
+            TileRenderDefinitionsPtr)^[R.Kind].Period;
           ImageTop:=R.Height*9+Objects^[TileIndex].Top;
           R.DestY:=R.ScreenY-ImageTop;
           if R.DestY<=R.LimitY then
           begin
             R.HalfWidth:=Objects^[TileIndex].HalfWidth;
             R.Span:=(1-R.Parity*2)*(32-R.HalfWidth-Objects^[TileIndex].Width2*R.Parity);
-            ObjectSheet:=PRenderKinds(Sel10Board)^[R.Kind].Sheet;
+            ObjectSheet:=PRenderKinds(TileRenderDefinitionsPtr)^[R.Kind].Sheet;
 BitBlt(MainMapCanvasHandle,(1-R.Parity)*R.HalfWidth+R.ScreenX,R.DestY,R.Span,R.LimitY-R.DestY,Dcs[ObjectSheet],
     Objects^[TileIndex].MaskX+(32-R.HalfWidth)*R.Parity,Objects^[TileIndex].MaskY,$008800C6);
 BitBlt(MainMapCanvasHandle,(1-R.Parity)*R.HalfWidth+R.ScreenX,R.DestY,R.Span,R.LimitY-R.DestY,Dcs[ObjectSheet],

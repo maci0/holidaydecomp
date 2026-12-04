@@ -185,8 +185,8 @@ begin
           ANIM.RemoveActorSlot(K);
   end;
   Node := PClassifiedBuildingNodeView(WORLDOBJ.FindClassifiedNodeAtPoint(Y, X));
-  for I := Byte(X) to Byte(PUnsignedFootprintTable(Sel10Board)^[Kind].Width + X - 1) do
-    for J := Byte(Y) to Byte(PUnsignedFootprintTable(Sel10Board)^[Kind].Height + Y - 1) do
+  for I := Byte(X) to Byte(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width + X - 1) do
+    for J := Byte(Y) to Byte(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height + Y - 1) do
       StructureTileKindMap^[I, J] := Kind;
   Node^.Kind := Kind;
   if Kind in DATEN.StockInitializedBuildingKinds then
@@ -206,10 +206,11 @@ begin
       Percent := 0;
     end;
   end;
-  DARSTELL.RedrawMapRect(X, Y, PUnsignedFootprintTable(Sel10Board)^[Kind].Width + X - 1,
-    PUnsignedFootprintTable(Sel10Board)^[Kind].Height + Y - 1);
-  UEMAP2.RefreshOverviewChangedArea(X, Y, PUnsignedFootprintTable(Sel10Board)^[Kind].Width + X - 1,
-    PUnsignedFootprintTable(Sel10Board)^[Kind].Height + Y - 1, @PChar(OverviewMapFormPtr)^);
+  DARSTELL.RedrawMapRect(X, Y, PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width + X - 1,
+    PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height + Y - 1);
+  UEMAP2.RefreshOverviewChangedArea(X, Y, PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind]
+    .Width + X - 1,
+    PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height + Y - 1, @PChar(OverviewMapFormPtr)^);
 end;
 {$F+}
 
@@ -288,30 +289,39 @@ begin
   begin
     with PPlacementKindView(WORLDOBJ.FindPlacementContainingPoint(Coord.Hi, Coord.Lo))^ do
     begin
-      for I := Byte(Coord.Lo) to Byte(PUnsignedFootprintTable(Sel10Board)^[Kind].Width + Coord.Lo - 1) do
-        for J := Byte(Coord.Hi) to Byte(PUnsignedFootprintTable(Sel10Board)^[Kind].Height + Coord.Hi - 1) do
+      for I := Byte(Coord.Lo) to Byte(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind]
+        .Width + Coord.Lo - 1) do
+        for J := Byte(Coord.Hi) to Byte(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind]
+          .Height + Coord.Hi - 1) do
           TileOwnerIdMap^[I, J] := Actor;
       DARSTELL.RedrawMapRect(Coord.Lo, Coord.Hi,
-        PUnsignedFootprintTable(Sel10Board)^[Kind].Width + Coord.Lo - 1,
-        PUnsignedFootprintTable(Sel10Board)^[Kind].Height + Coord.Hi - 1);
+        PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width + Coord.Lo - 1,
+        PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height + Coord.Hi - 1);
       UEMAP2.RefreshOverviewChangedArea(Coord.Lo, Coord.Hi,
-        PUnsignedFootprintTable(Sel10Board)^[Kind].Width + Coord.Lo - 1,
-        PUnsignedFootprintTable(Sel10Board)^[Kind].Height + Coord.Hi - 1, @PChar(OverviewMapFormPtr)^);
+        PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width + Coord.Lo - 1,
+        PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height + Coord.Hi - 1, @PChar(
+          OverviewMapFormPtr)^);
     end;
   end
   else if StructureTileKindMap^[Coord.Lo, Coord.Hi] <> $FF then
   begin
-    for I := Byte(Coord.Lo) to Byte(PUnsignedFootprintTable(Sel10Board)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]].Width
+    for I := Byte(Coord.Lo) to Byte(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[
+      StructureTileKindMap^[Coord.Lo, Coord.Hi]].Width
       + Coord.Lo - 1) do
-      for J := Byte(Coord.Hi) to Byte(PUnsignedFootprintTable(Sel10Board)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]]
+      for J := Byte(Coord.Hi) to Byte(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[
+        StructureTileKindMap^[Coord.Lo, Coord.Hi]]
         .Height + Coord.Hi - 1) do
         TileOwnerIdMap^[I, J] := Actor;
     DARSTELL.RedrawMapRect(Coord.Lo, Coord.Hi,
-      PUnsignedFootprintTable(Sel10Board)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]].Width + Coord.Lo - 1,
-      PUnsignedFootprintTable(Sel10Board)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]].Height + Coord.Hi - 1);
+      PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]]
+        .Width + Coord.Lo - 1,
+      PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]]
+        .Height + Coord.Hi - 1);
     UEMAP2.RefreshOverviewChangedArea(Coord.Lo, Coord.Hi,
-      PUnsignedFootprintTable(Sel10Board)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]].Width + Coord.Lo - 1,
-      PUnsignedFootprintTable(Sel10Board)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]].Height + Coord.Hi - 1,
+      PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]]
+        .Width + Coord.Lo - 1,
+      PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]]
+        .Height + Coord.Hi - 1,
         @PChar(OverviewMapFormPtr)^);
   end;
 end;
@@ -632,8 +642,8 @@ begin
   DemolishTileOrBuilding(Coord, 0);
   ClearInitialObjectKinds(Y, X);
   if not (Kind in TerrainLikeStructureKinds) then
-    for J := X to PSignedFootprintTable(Sel10Board)^[Kind].Width + X - 1 do
-      for I := Y to PSignedFootprintTable(Sel10Board)^[Kind].Height + Y - 1 do
+    for J := X to PSignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width + X - 1 do
+      for I := Y to PSignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height + Y - 1 do
         SpawnActorAtPosition(MAP.PLongIntValue(@J)^, $DB);
 end;
 {$F+}

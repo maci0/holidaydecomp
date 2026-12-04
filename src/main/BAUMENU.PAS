@@ -481,20 +481,20 @@ end;
 { ADDRESS: MAIN 0x00030e4d }
 procedure DrawBuildingPreview;
 type
-  TBuildMenuFrame24 = packed record
+  TBuildPreviewFrameView = packed record
     Height, Width, XorX, XorY, AndX, AndY, Lift, ShiftX: Integer;
     Pad10: array[0..7] of Byte;
   end;
-  TBuildMenuFrames24 = array[0..672] of TBuildMenuFrame24;
-  PBuildMenuFrames24 = ^TBuildMenuFrames24;
-  TBuildMenuDef16 = packed record
+  TBuildPreviewFrames = array[0..672] of TBuildPreviewFrameView;
+  PBuildPreviewFrames = ^TBuildPreviewFrames;
+  TBuildPreviewDefinitionView = packed record
     Pad00: array[0..3] of Byte;
     FirstTile, Cols, Rows, Other: Word;
     Pad0C: Word;
     Bank: Word;
   end;
-  TBuildMenuDefs16 = array[0..126] of TBuildMenuDef16;
-  PBuildMenuDefs16 = ^TBuildMenuDefs16;
+  TBuildPreviewDefinitions = array[0..126] of TBuildPreviewDefinitionView;
+  PBuildPreviewDefinitions = ^TBuildPreviewDefinitions;
   { shortcut: observed read-only prefix; recover the full bank before adding bounds. }
   TBuildMenuSourceDCs = array[0..15] of Word;
 var
@@ -506,15 +506,15 @@ var
   Sum, WholeWidth, WholeHeight, XBase, YBase: Integer;
   Tile: Word;
   Kind: Byte;
-  Defs: PBuildMenuDefs16 absolute MAP.Sel10Board;
-  Frames: PBuildMenuFrames24 absolute MAP.Pad54F6;
+  Defs: PBuildPreviewDefinitions absolute MAP.TileRenderDefinitionsPtr;
+  Frames: PBuildPreviewFrames absolute MAP.Pad54F6;
   Selection: Byte absolute MAP.SelectedConstructionKindStorage;
 {$F-}
 { ADDRESS: MAIN 0x00030b9a }
 procedure BlitBuildPreviewTile(Tile, Bank: Word; X, Y: Integer);
 var
   LeftClip, RightClip, TopClip, BottomClip, W, H: Integer;
-  Frames: PBuildMenuFrames24 absolute MAP.Pad54F6;
+  Frames: PBuildPreviewFrames absolute MAP.Pad54F6;
   Sources: TBuildMenuSourceDCs absolute MAP.PalmAtlasDC;
 begin
   LeftClip := GFX.ClampNonNegative(-X);
@@ -678,22 +678,22 @@ procedure DrawSelectedBuildingDetails;
 type
   TBuildMenuChoiceWords = array[9..20, 0..19, 0..3] of Integer;
   PBuildMenuChoiceWords = ^TBuildMenuChoiceWords;
-  TBuildMenuNames127 = array[0..126] of string[255];
-  PBuildMenuNames127 = ^TBuildMenuNames127;
+  TBuildMenuLongNames = array[0..126] of string[255];
+  PBuildMenuLongNames = ^TBuildMenuLongNames;
   TBuildMenuCategories = array[0..7] of string[255];
   PBuildMenuCategories = ^TBuildMenuCategories;
-  TBuildMenuValue16 = packed record Value0, Value4, Value8, ValueC: LongInt; end;
-  TBuildMenuValues16 = array[0..126] of TBuildMenuValue16;
-  PBuildMenuValues16 = ^TBuildMenuValues16;
-  TBuildMenuStats20 = packed record
+  TBuildMenuPriceView = GFX.TBuildingPriceView;
+  TBuildMenuPriceRows = array[0..126] of TBuildMenuPriceView;
+  PBuildMenuPriceRows = ^TBuildMenuPriceRows;
+  TBuildMenuAttributeView = packed record
     Pad00: Word;
-    Value2: Integer;
+    BuildTime: Integer;
     Category: Word;
-    Value6: Integer;
+    Capacity: Integer;
     Pad08: array[0..11] of Byte;
   end;
-  TBuildMenuStats = array[0..126] of TBuildMenuStats20;
-  PBuildMenuStats = ^TBuildMenuStats;
+  TBuildMenuAttributes = array[0..126] of TBuildMenuAttributeView;
+  PBuildMenuAttributes = ^TBuildMenuAttributes;
 var
   Selection: Word absolute MAP.SelectedConstructionKindStorage;
 begin
@@ -710,18 +710,24 @@ begin
           Selection := PBuildMenuChoiceWords(Obj.ChoiceVariants)^[Obj.BuildMode, Obj.SelectedChoice[Obj.BuildMode], 0];
       end;
   end;
-  DrawBuildMenuControlText(11, 1, 10, PBuildMenuNames127(MAP.BuildingLongNamesPtr)^[Selection], Obj);
-  DrawBuildMenuControlText(14, 2, 9, GFX.FormatScaledInteger(PBuildMenuValues16(MAP.BuildingPricesPtr)^[Selection]
-    .Value0), Obj);
-  DrawBuildMenuControlText(17, 2, 9, IntToStr(PBuildMenuStats(MAP.BuildingAttributesPtr)^[Selection].Value2), Obj);
+  DrawBuildMenuControlText(11, 1, 10, PBuildMenuLongNames(MAP.BuildingLongNamesPtr)^[Selection], Obj);
+  DrawBuildMenuControlText(14, 2, 9, GFX.FormatScaledInteger(PBuildMenuPriceRows(
+    MAP.BuildingPricesPtr)^[Selection]
+    .BasePrice), Obj);
+  DrawBuildMenuControlText(17, 2, 9, IntToStr(PBuildMenuAttributes(MAP.BuildingAttributesPtr)^[
+    Selection].BuildTime), Obj);
   DrawBuildMenuControlText(18, 0, 9,
-  PBuildMenuCategories(MAP.BuildingCategoryNamesPtr)^[PBuildMenuStats(MAP.BuildingAttributesPtr)^[Selection]
+  PBuildMenuCategories(MAP.BuildingCategoryNamesPtr)^[PBuildMenuAttributes(
+    MAP.BuildingAttributesPtr)^[Selection]
     .Category], Obj);
-  DrawBuildMenuControlText(20, 2, 9, GFX.FormatScaledInteger(PBuildMenuValues16(MAP.BuildingPricesPtr)^[Selection]
-    .Value4), Obj);
-  DrawBuildMenuControlText(26, 2, 9, GFX.FormatScaledInteger(PBuildMenuValues16(MAP.BuildingPricesPtr)^[Selection]
-    .Value8), Obj);
-  DrawBuildMenuControlText(23, 2, 9, IntToStr(PBuildMenuStats(MAP.BuildingAttributesPtr)^[Selection].Value6), Obj);
+  DrawBuildMenuControlText(20, 2, 9, GFX.FormatScaledInteger(PBuildMenuPriceRows(
+    MAP.BuildingPricesPtr)^[Selection]
+    .MaintenanceCost), Obj);
+  DrawBuildMenuControlText(26, 2, 9, GFX.FormatScaledInteger(PBuildMenuPriceRows(
+    MAP.BuildingPricesPtr)^[Selection]
+    .RevenueRate), Obj);
+  DrawBuildMenuControlText(23, 2, 9, IntToStr(PBuildMenuAttributes(MAP.BuildingAttributesPtr)^[
+    Selection].Capacity), Obj);
   DrawBuildingPreviewBackground(Obj);
   DrawBuildingPreview(Obj);
   if Obj.CanRotateChoice <> 0 then RestoreBuildRotationButton(Obj);
@@ -796,7 +802,7 @@ type
     Pad08: array[0..11] of Byte;
   end;
 var
-  Labels: TBuildMenuLabelView absolute MAP.Pad734E;
+  Labels: TBuildMenuLabelView absolute MAP.SharedTextPointerStorage;
 begin
   DrawBuildMenuControlText(3, 1, 1, PBuildMenuModeTexts(Obj.ModeCaptions)^[Obj.BuildMode], Obj);
   DrawBuildMenuControlText(13, 0, 9, Obj.ControlCaptions^[0], Obj);
@@ -967,18 +973,18 @@ type
     Prefix: array[0..$45] of Byte;
     Modes: array[0..11] of Integer;
   end;
-  TBuildMenuKind20 = packed record
+  TBuildMenuKindView = packed record
     Prefix: array[0..9] of Byte;
     Kind: Word;
     Tail: array[0..7] of Byte;
   end;
-  TBuildMenuKindBank = array[0..126] of TBuildMenuKind20;
+  TBuildMenuKindBank = array[0..126] of TBuildMenuKindView;
   PBuildMenuKindBank = ^TBuildMenuKindBank;
-  TBuildMenuAlternate16 = packed record
+  TBuildMenuAlternateChoiceView = packed record
     Pad00, Alternate: Word;
     Tail: array[0..11] of Byte;
   end;
-  TBuildMenuAlternates = array[0..126] of TBuildMenuAlternate16;
+  TBuildMenuAlternates = array[0..126] of TBuildMenuAlternateChoiceView;
   PBuildMenuAlternates = ^TBuildMenuAlternates;
   TBuildMenuChoices = array[9..20, 0..19, 0..3] of Integer;
   PBuildMenuChoices = ^TBuildMenuChoices;
@@ -997,13 +1003,13 @@ begin
       PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, Obj.ChoiceCounts^[Mode], 2] := BuildingKind + 2;
       PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, Obj.ChoiceCounts^[Mode], 3] := BuildingKind + 3;
     end;
-    else if PBuildMenuAlternates(MAP.Sel10Board)^[BuildingKind].Alternate <> BuildingKind then
+    else if PBuildMenuAlternates(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Alternate <> BuildingKind then
     begin
       PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, Obj.ChoiceCounts^[Mode], 1] :=
-        PBuildMenuAlternates(MAP.Sel10Board)^[BuildingKind].Alternate;
+        PBuildMenuAlternates(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Alternate;
       PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, Obj.ChoiceCounts^[Mode], 2] := BuildingKind;
       PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, Obj.ChoiceCounts^[Mode], 3] :=
-        PBuildMenuAlternates(MAP.Sel10Board)^[BuildingKind].Alternate;
+        PBuildMenuAlternates(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Alternate;
     end
     else
     begin
@@ -1024,12 +1030,12 @@ type
     Prefix: array[0..$45] of Byte;
     Modes: array[0..11] of Integer;
   end;
-  TBuildMenuKind20 = packed record
+  TBuildMenuKindView = packed record
     Prefix: array[0..9] of Byte;
     Kind: Word;
     Tail: array[0..7] of Byte;
   end;
-  TBuildMenuKindBank = array[0..126] of TBuildMenuKind20;
+  TBuildMenuKindBank = array[0..126] of TBuildMenuKindView;
   PBuildMenuKindBank = ^TBuildMenuKindBank;
   TBuildMenuChoices = array[9..20, 0..19, 0..3] of Integer;
   PBuildMenuChoices = ^TBuildMenuChoices;

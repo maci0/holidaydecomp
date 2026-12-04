@@ -85,14 +85,17 @@ class OverviewInterpolationTest(unittest.TestCase):
                                       + "\n" + draw_decl + "\nbegin end;\nend.\n")
         map_source = (ROOT / "src/main/MAP.PAS").read_text()
         globals_ = [next(line for line in map_source.splitlines() if line.startswith("  " + name + ":"))
-                    for name in ("DisplayWidth", "DisplayHeight", "Pad734E", "MainScreenFormPtr", "OverviewMapFormPtr", "SharedBitmapStorage", "SharedBitmapSlots")]
+                    for name in ("DisplayWidth", "DisplayHeight", "SharedTextPointerStorage", "SharedTextPointers", "MainScreenFormPtr", "OverviewMapFormPtr", "SharedBitmapStorage", "SharedBitmapSlots")]
         start = map_source.index("  TileAnchorA:")
         end = map_source.index("\n", map_source.index("  Pad54DC:", start))
         globals_.append("\n".join(line for line in map_source[start:end].splitlines()
                                      if not line.startswith("  MapScenarioSoundPaths:")))
         start = map_source.index("  TSharedBitmapSlots =")
         end = map_source.index("\n  end;", start) + len("\n  end;")
+        text_start = map_source.index("  TSharedTextPointerView = packed record")
+        text_end = map_source.index("\n  end;", text_start) + len("\n  end;")
         (work / "MAP.PAS").write_text("unit MAP;interface\ntype\n" + map_source[start:end]
+                                      + "\n" + map_source[text_start:text_end]
                                       + "\nvar\n" + "\n".join(globals_)
                                       + "\nimplementation\nend.\n")
         (work / 'SCHIRM.PAS').write_text(

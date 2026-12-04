@@ -1803,7 +1803,7 @@ begin
     Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 21].Top) + 8,
     Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 21].Right) -
     Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 21].Left),
-    0, 1, POverviewCloseCaptionView(POverviewPointerSlot(@MAP.Pad734E[0])^)^.Text);
+    0, 1, POverviewCloseCaptionView(MAP.SharedTextPointers.CommonCaptionsPtr)^.Text);
 end;
 
 { ADDRESS: MAIN 0x00173f7f }

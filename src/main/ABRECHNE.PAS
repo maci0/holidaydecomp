@@ -1055,8 +1055,10 @@ var
 begin
   StartX := AnchorX;
   StartY := AnchorY;
-  EndX := PFootprintDimensionTable(Sel10Board)^[StructureTileKindMap^[StartX, StartY]].Width + StartX - 1;
-  EndY := PFootprintDimensionTable(Sel10Board)^[StructureTileKindMap^[StartX, StartY]].Height + StartY - 1;
+  EndX := PFootprintDimensionTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[StartX, StartY]]
+    .Width + StartX - 1;
+  EndY := PFootprintDimensionTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[StartX, StartY]]
+    .Height + StartY - 1;
   RegionId := GetRegionIdAtCell(StartX, StartY);
   Found := False;
   Radius := 1;
@@ -1195,7 +1197,8 @@ begin
   with Node^ do
     with TilePositions[Random(TileCount) + 1] do
     begin
-      TileVisualVariantMap^[TileX, TileY] := Random(PKind36VariantRangeView(Sel10Board)^.RandomVariantRange);
+      TileVisualVariantMap^[TileX, TileY] := Random(PKind36VariantRangeView(
+        TileRenderDefinitionsPtr)^.RandomVariantRange);
       RedrawMapRect(TileX, TileY, 1, 1);
     end;
 end;
@@ -1567,16 +1570,19 @@ begin
           G.TileRating:=(N10*100) div PAccountingKinds(BuildingAttributesPtr)^[Kind].V6;
           if G.TileRating div 10<>Integer(TileRatingMap^[TileX,TileY]) div 10 then G.RatingBandChanged:=True
           else G.RatingBandChanged:=False;
-          for G.J:=TileX to PAccountingFootprintViews(Sel10Board)^[Kind].Width+TileX-1 do
-            for G.K:=TileY to PAccountingFootprintViews(Sel10Board)^[Kind].Height+TileY-1 do
+          for G.J:=TileX to PAccountingFootprintViews(TileRenderDefinitionsPtr)^[Kind].Width+TileX-1 do
+            for G.K:=TileY to PAccountingFootprintViews(TileRenderDefinitionsPtr)^[Kind].Height+TileY-1 do
               TileRatingMap^[G.J,G.K]:=G.TileRating;
           if G.RatingBandChanged then
           begin
-            UEMAP2.RefreshOverviewMode4Area(TileX,TileY,PAccountingFootprintViews(Sel10Board)^[Kind].Width+TileX-1,
-              PAccountingFootprintViews(Sel10Board)^[Kind].Height+TileY-1,@PAccountingViewport(OverviewMapFormPtr)^);
+            UEMAP2.RefreshOverviewMode4Area(TileX,TileY,PAccountingFootprintViews(
+            TileRenderDefinitionsPtr)^[Kind].Width+TileX-1,
+              PAccountingFootprintViews(TileRenderDefinitionsPtr)^[Kind].Height+TileY-1,
+            @PAccountingViewport(OverviewMapFormPtr)^);
             if DATEN.MapOverlayFlags[1]<>0 then
-              DARSTELL.RedrawMapBetweenPoints(TileX,TileY,PAccountingFootprintViews(Sel10Board)^[Kind].Width+TileX-1,
-                PAccountingFootprintViews(Sel10Board)^[Kind].Height+TileY-1);
+              DARSTELL.RedrawMapBetweenPoints(TileX,TileY,PAccountingFootprintViews(
+            TileRenderDefinitionsPtr)^[Kind].Width+TileX-1,
+                PAccountingFootprintViews(TileRenderDefinitionsPtr)^[Kind].Height+TileY-1);
           end;
         end;
         G.FirstChildCursor:=G.FirstChildCursor^.Next;
@@ -1937,16 +1943,19 @@ begin
           G.TileRating:=N15;
           if G.TileRating div 10<>Integer(TileRatingMap^[TileX,TileY]) div 10 then G.RatingBandChanged:=True
           else G.RatingBandChanged:=False;
-          for G.J:=TileX to PAccountingFootprintViews(Sel10Board)^[Kind].Width+TileX-1 do
-            for G.K:=TileY to PAccountingFootprintViews(Sel10Board)^[Kind].Height+TileY-1 do
+          for G.J:=TileX to PAccountingFootprintViews(TileRenderDefinitionsPtr)^[Kind].Width+TileX-1 do
+            for G.K:=TileY to PAccountingFootprintViews(TileRenderDefinitionsPtr)^[Kind].Height+TileY-1 do
               TileRatingMap^[G.J,G.K]:=G.TileRating;
           if G.RatingBandChanged then
           begin
-            UEMAP2.RefreshOverviewMode4Area(TileX,TileY,PAccountingFootprintViews(Sel10Board)^[Kind].Width+TileX-1,
-              PAccountingFootprintViews(Sel10Board)^[Kind].Height+TileY-1,@PAccountingViewport(OverviewMapFormPtr)^);
+            UEMAP2.RefreshOverviewMode4Area(TileX,TileY,PAccountingFootprintViews(
+            TileRenderDefinitionsPtr)^[Kind].Width+TileX-1,
+              PAccountingFootprintViews(TileRenderDefinitionsPtr)^[Kind].Height+TileY-1,
+            @PAccountingViewport(OverviewMapFormPtr)^);
             if DATEN.MapOverlayFlags[1]<>0 then
-              DARSTELL.RedrawMapBetweenPoints(TileX,TileY,PAccountingFootprintViews(Sel10Board)^[Kind].Width+TileX-1,
-                PAccountingFootprintViews(Sel10Board)^[Kind].Height+TileY-1);
+              DARSTELL.RedrawMapBetweenPoints(TileX,TileY,PAccountingFootprintViews(
+            TileRenderDefinitionsPtr)^[Kind].Width+TileX-1,
+                PAccountingFootprintViews(TileRenderDefinitionsPtr)^[Kind].Height+TileY-1);
           end;
         end;
         G.SecondChildCursor:=G.SecondChildCursor^.Next;
@@ -2291,9 +2300,9 @@ begin
       if (PInfoBoxViewportView(InfoBoxFormPtr)^.Active<>0) and
         (Current.Value^.X<=PInfoBoxViewportView(InfoBoxFormPtr)^.X) and
         (Current.Value^.Y<=PInfoBoxViewportView(InfoBoxFormPtr)^.Y) and
-        (PPlacementFootprintViews(Sel10Board)^[Current.Value^.Kind].Width+Current.Value^.X
+        (PPlacementFootprintViews(TileRenderDefinitionsPtr)^[Current.Value^.Kind].Width+Current.Value^.X
   >PInfoBoxViewportView(InfoBoxFormPtr)^.X) and
-        (PPlacementFootprintViews(Sel10Board)^[Current.Value^.Kind].Height+Current.Value^.Y
+        (PPlacementFootprintViews(TileRenderDefinitionsPtr)^[Current.Value^.Kind].Height+Current.Value^.Y
   >PInfoBoxViewportView(InfoBoxFormPtr)^.Y) then
         INFOBOXU.HideInfoBox(@PInfoBoxViewportView(InfoBoxFormPtr)^);
       WORLDOBJ.CompleteTimedPlacement(Current.Value);

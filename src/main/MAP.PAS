@@ -250,6 +250,10 @@ type
     BackgroundBitmapPtr, PressedButtonsBitmapPtr: Pointer;
     PressedControlId, UnresolvedTail: Byte;
   end;
+  TSharedTextPointerView = packed record
+    CommonCaptionsPtr, CurrencyTextPtr: Pointer;
+    SabotageHeadingPtr, SabotageCancelPtr, SabotageApplyPtr: Pointer;
+  end;
   TSharedBitmapSlots = packed record
     BackgroundCanvasDC: Word;
     PalmAtlasBitmap, AircraftAtlasBitmap, GroundAtlasBitmap: Pointer;
@@ -393,7 +397,7 @@ var
   Pad54DC: array[0..9] of Byte;
   GroundNumberTablePtr: Pointer;
   Pad54EA: array[0..7] of Byte;
-  Sel10Board: Pointer;
+  TileRenderDefinitionsPtr: Pointer;
   Pad54F6: array[0..3] of Byte;
   SabotageTargetSelectionFlag: Byte;
   UnresolvedByteAfterSabotageFlag: Byte;
@@ -712,7 +716,8 @@ var
   ContextHintFormSlot: TContextHintFormSlot absolute TileAnchorB;
   CurrencyDisplayState: TCurrencyDisplayState absolute TileAnchorB;
   StatusMessagesPtr: Pointer;
-  Pad734E: array[0..19] of Byte;
+  SharedTextPointerStorage: array[0..19] of Byte;
+  SharedTextPointers: TSharedTextPointerView absolute SharedTextPointerStorage;
   BuildingCategoryNamesPtr: Pointer;
   BuildingShortNamesPtr: Pointer;
   BuildingLongNamesPtr: Pointer;
@@ -2869,7 +2874,8 @@ begin
         begin
           StructureTileKindMap^[Col, Row] := $0C;
           TileVisualVariantMap^[Col, Row] := Byte(Integer(TileVisualVariantMap^[Col, Row] *
-            PSel16(Sel10Board)^[12].FramePeriod) + Random(PWordValue(@PSel16(Sel10Board)^[12].VariantCountLowByte)^));
+            PTileRenderDefinitions(TileRenderDefinitionsPtr)^[12].FramePeriod) + Random(PWordValue(
+            @PTileRenderDefinitions(TileRenderDefinitionsPtr)^[12].VariantCountLowByte)^));
         end;
       end;
     end;

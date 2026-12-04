@@ -1939,7 +1939,7 @@ type
   end;
   PCoordinateQueuePointers = ^TCoordinateQueuePointers;
   { NormalizeMapPoint indexes a 16-byte stride record whose +6 and +6+4 fields are
-    Words: neither DARSTELL's TRow16 (Bytes there) nor MAP's TMapTilePoint fits, so
+    Words: neither DARSTELL's TTileRenderDefinitionView (Bytes there) nor MAP's TMapTilePoint fits, so
     GFX keeps its own; the Words are Integer because the body divides by them
     signed (cdq/idiv, not xor dx,dx/div). }
   TMultiTileFootprintView = packed record
@@ -2032,10 +2032,7 @@ type
     the LongInt at +0 through its var parameter, shl ax,4 stride.
     BAUEN uses a separate view of the same 16-byte record. }
   TBuildingPriceView = packed record
-    BasePrice: LongInt;
-    Gap4: array[0..3] of Byte;
-    InitialRecordedPrice: LongInt;
-    GapC: array[0..3] of Byte;
+    BasePrice, MaintenanceCost, RevenueRate, InitialRevenueRate: LongInt;
   end;
   TBuildingPriceTable = array[0..0] of TBuildingPriceView;
   PBuildingPriceTable = ^TBuildingPriceTable;
@@ -2100,16 +2097,16 @@ type
     Kind: Byte;
   end;
   PTileKindView = ^TTileKindView;
-  TRow16 = packed record
+  TTileRenderDefinitionView = packed record
     VariantCountLowByte, VariantCountHighByte, QuarterTurnKind, UnresolvedKindByte3, UnresolvedKindByte4,
       UnresolvedKindByte5: Byte;
     FootprintWidth, UnresolvedWidthNeighbor, FootprintHeight, UnresolvedHeightNeighbor: Byte;
-    FA, FB: Byte;
+    UnresolvedBeforeFramePeriod: array[0..1] of Byte;
     FramePeriod: Integer;
     Rest: array[0..1] of Byte;
   end;
-  TArr16 = array[0..255] of TRow16;
-  PSel16 = ^TArr16;""",
+  TTileRenderDefinitions = array[0..255] of TTileRenderDefinitionView;
+  PTileRenderDefinitions = ^TTileRenderDefinitions;""",
     13: r"""type
   TEndingResumeButton = object(DATEN.TButtonCallbacks)
     procedure Activate;virtual;
@@ -2916,10 +2913,7 @@ type
   TConstructionGuard = array[-127..255] of Byte;
   PConstructionGuard = ^TConstructionGuard;
   TBuildingEventPriceView = packed record
-    BasePrice: LongInt;
-    Gap4: array[0..3] of Byte;
-    InitialRecordedPrice: LongInt;
-    GapC: array[0..3] of Byte;
+    BasePrice, MaintenanceCost, RevenueRate, InitialRevenueRate: LongInt;
   end;
   TBuildingEventPriceTable = array[0..255] of TBuildingEventPriceView;
   PBuildingEventPriceTable = ^TBuildingEventPriceTable;
@@ -3556,6 +3550,10 @@ type
     BackgroundBitmapPtr, PressedButtonsBitmapPtr: Pointer;
     PressedControlId, UnresolvedTail: Byte;
   end;
+  TSharedTextPointerView = packed record
+    CommonCaptionsPtr, CurrencyTextPtr: Pointer;
+    SabotageHeadingPtr, SabotageCancelPtr, SabotageApplyPtr: Pointer;
+  end;
   TSharedBitmapSlots = packed record
     BackgroundCanvasDC: Word;
     PalmAtlasBitmap, AircraftAtlasBitmap, GroundAtlasBitmap: Pointer;
@@ -3699,7 +3697,7 @@ var
   Pad54DC: array[0..9] of Byte;
   GroundNumberTablePtr: Pointer;
   Pad54EA: array[0..7] of Byte;
-  Sel10Board: Pointer;
+  TileRenderDefinitionsPtr: Pointer;
   Pad54F6: array[0..3] of Byte;
   SabotageTargetSelectionFlag: Byte;
   UnresolvedByteAfterSabotageFlag: Byte;
@@ -4018,7 +4016,8 @@ var
   ContextHintFormSlot: TContextHintFormSlot absolute TileAnchorB;
   CurrencyDisplayState: TCurrencyDisplayState absolute TileAnchorB;
   StatusMessagesPtr: Pointer;
-  Pad734E: array[0..19] of Byte;
+  SharedTextPointerStorage: array[0..19] of Byte;
+  SharedTextPointers: TSharedTextPointerView absolute SharedTextPointerStorage;
   BuildingCategoryNamesPtr: Pointer;
   BuildingShortNamesPtr: Pointer;
   BuildingLongNamesPtr: Pointer;
@@ -5734,8 +5733,10 @@ var
 begin
   StartX := AnchorX;
   StartY := AnchorY;
-  EndX := PFootprintDimensionTable(Sel10Board)^[StructureTileKindMap^[StartX, StartY]].Width + StartX - 1;
-  EndY := PFootprintDimensionTable(Sel10Board)^[StructureTileKindMap^[StartX, StartY]].Height + StartY - 1;
+  EndX := PFootprintDimensionTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[StartX, StartY]]
+    .Width + StartX - 1;
+  EndY := PFootprintDimensionTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[StartX, StartY]]
+    .Height + StartY - 1;
   RegionId := GetRegionIdAtCell(StartX, StartY);
   Found := False;
   Radius := 1;
@@ -5874,11 +5875,12 @@ begin
   with Node^ do
     with TilePositions[Random(TileCount) + 1] do
     begin
-      TileVisualVariantMap^[TileX, TileY] := Random(PKind36VariantRangeView(Sel10Board)^.RandomVariantRange);
+      TileVisualVariantMap^[TileX, TileY] := Random(PKind36VariantRangeView(
+        TileRenderDefinitionsPtr)^.RandomVariantRange);
       RedrawMapRect(TileX, TileY, 1, 1);
     end;
 end;""",
-            'native 1:1a81: randomly select one-based stored pair, assign random Byte to TileVisualVariantMap using Word at Sel10Board+240, redraw selected coordinate1x1; two cached receiver pointers and native frame8; complete105-byte probe F1 1.00; all bytes outside three DS operands and three direct far calls agree; all three pointer cells checked relative FirstChildAccountingCursorOffset; SystemRandom and DARSTELL21f9 native contracts reviewed, generated near exposure checked, near',
+            'native 1:1a81: randomly select one-based stored pair, assign random Byte to TileVisualVariantMap using Word at TileRenderDefinitionsPtr+240, redraw selected coordinate1x1; two cached receiver pointers and native frame8; complete105-byte probe F1 1.00; all bytes outside three DS operands and three direct far calls agree; all three pointer cells checked relative FirstChildAccountingCursorOffset; SystemRandom and DARSTELL21f9 native contracts reviewed, generated near exposure checked, near',
         ),
         (
             'procedure AdjustStoredKind36TileCount(TargetCount: Byte);',
@@ -6269,16 +6271,19 @@ begin
           G.TileRating:=(N10*100) div PAccountingKinds(BuildingAttributesPtr)^[Kind].V6;
           if G.TileRating div 10<>Integer(TileRatingMap^[TileX,TileY]) div 10 then G.RatingBandChanged:=True
           else G.RatingBandChanged:=False;
-          for G.J:=TileX to PAccountingFootprintViews(Sel10Board)^[Kind].Width+TileX-1 do
-            for G.K:=TileY to PAccountingFootprintViews(Sel10Board)^[Kind].Height+TileY-1 do
+          for G.J:=TileX to PAccountingFootprintViews(TileRenderDefinitionsPtr)^[Kind].Width+TileX-1 do
+            for G.K:=TileY to PAccountingFootprintViews(TileRenderDefinitionsPtr)^[Kind].Height+TileY-1 do
               TileRatingMap^[G.J,G.K]:=G.TileRating;
           if G.RatingBandChanged then
           begin
-            UEMAP2.RefreshOverviewMode4Area(TileX,TileY,PAccountingFootprintViews(Sel10Board)^[Kind].Width+TileX-1,
-              PAccountingFootprintViews(Sel10Board)^[Kind].Height+TileY-1,@PAccountingViewport(OverviewMapFormPtr)^);
+            UEMAP2.RefreshOverviewMode4Area(TileX,TileY,PAccountingFootprintViews(
+            TileRenderDefinitionsPtr)^[Kind].Width+TileX-1,
+              PAccountingFootprintViews(TileRenderDefinitionsPtr)^[Kind].Height+TileY-1,
+            @PAccountingViewport(OverviewMapFormPtr)^);
             if DataVal.MapOverlayFlags[1]<>0 then
-              DARSTELL.RedrawMapBetweenPoints(TileX,TileY,PAccountingFootprintViews(Sel10Board)^[Kind].Width+TileX-1,
-                PAccountingFootprintViews(Sel10Board)^[Kind].Height+TileY-1);
+              DARSTELL.RedrawMapBetweenPoints(TileX,TileY,PAccountingFootprintViews(
+            TileRenderDefinitionsPtr)^[Kind].Width+TileX-1,
+                PAccountingFootprintViews(TileRenderDefinitionsPtr)^[Kind].Height+TileY-1);
           end;
         end;
         G.FirstChildCursor:=G.FirstChildCursor^.Next;
@@ -6639,16 +6644,19 @@ begin
           G.TileRating:=N15;
           if G.TileRating div 10<>Integer(TileRatingMap^[TileX,TileY]) div 10 then G.RatingBandChanged:=True
           else G.RatingBandChanged:=False;
-          for G.J:=TileX to PAccountingFootprintViews(Sel10Board)^[Kind].Width+TileX-1 do
-            for G.K:=TileY to PAccountingFootprintViews(Sel10Board)^[Kind].Height+TileY-1 do
+          for G.J:=TileX to PAccountingFootprintViews(TileRenderDefinitionsPtr)^[Kind].Width+TileX-1 do
+            for G.K:=TileY to PAccountingFootprintViews(TileRenderDefinitionsPtr)^[Kind].Height+TileY-1 do
               TileRatingMap^[G.J,G.K]:=G.TileRating;
           if G.RatingBandChanged then
           begin
-            UEMAP2.RefreshOverviewMode4Area(TileX,TileY,PAccountingFootprintViews(Sel10Board)^[Kind].Width+TileX-1,
-              PAccountingFootprintViews(Sel10Board)^[Kind].Height+TileY-1,@PAccountingViewport(OverviewMapFormPtr)^);
+            UEMAP2.RefreshOverviewMode4Area(TileX,TileY,PAccountingFootprintViews(
+            TileRenderDefinitionsPtr)^[Kind].Width+TileX-1,
+              PAccountingFootprintViews(TileRenderDefinitionsPtr)^[Kind].Height+TileY-1,
+            @PAccountingViewport(OverviewMapFormPtr)^);
             if DataVal.MapOverlayFlags[1]<>0 then
-              DARSTELL.RedrawMapBetweenPoints(TileX,TileY,PAccountingFootprintViews(Sel10Board)^[Kind].Width+TileX-1,
-                PAccountingFootprintViews(Sel10Board)^[Kind].Height+TileY-1);
+              DARSTELL.RedrawMapBetweenPoints(TileX,TileY,PAccountingFootprintViews(
+            TileRenderDefinitionsPtr)^[Kind].Width+TileX-1,
+                PAccountingFootprintViews(TileRenderDefinitionsPtr)^[Kind].Height+TileY-1);
           end;
         end;
         G.SecondChildCursor:=G.SecondChildCursor^.Next;
@@ -6968,9 +6976,9 @@ begin
       if (PInfoBoxViewportView(InfoBoxFormPtr)^.Active<>0) and
         (Current.Value^.X<=PInfoBoxViewportView(InfoBoxFormPtr)^.X) and
         (Current.Value^.Y<=PInfoBoxViewportView(InfoBoxFormPtr)^.Y) and
-        (PPlacementFootprintViews(Sel10Board)^[Current.Value^.Kind].Width+Current.Value^.X
+        (PPlacementFootprintViews(TileRenderDefinitionsPtr)^[Current.Value^.Kind].Width+Current.Value^.X
   >PInfoBoxViewportView(InfoBoxFormPtr)^.X) and
-        (PPlacementFootprintViews(Sel10Board)^[Current.Value^.Kind].Height+Current.Value^.Y
+        (PPlacementFootprintViews(TileRenderDefinitionsPtr)^[Current.Value^.Kind].Height+Current.Value^.Y
   >PInfoBoxViewportView(InfoBoxFormPtr)^.Y) then
         INFOBOXU.HideInfoBox(@PInfoBoxViewportView(InfoBoxFormPtr)^);
       WORLDOBJ.CompleteTimedPlacement(Current.Value);
@@ -7586,7 +7594,7 @@ begin
  MAP.StructureTileKindMap^[Y,X]:=$C;
  GFX.ApplyTileCoarseMapEffect(Y,X,$C,0);
  MAP.TileVisualVariantMap^[Y,X]:=
-  MAP.TileVisualVariantMap^[Y,X]*PTileScaleView(MAP.Sel10Board)^.Scale+8;
+  MAP.TileVisualVariantMap^[Y,X]*PTileScaleView(MAP.TileRenderDefinitionsPtr)^.Scale+8;
  DARSTELL.RedrawMapRect(Y,X,1,1);
  UEMAP2.RefreshOverviewChangedArea(Y,X,1,1,@MAP.OverviewMapFormPtr^);
 end;""",
@@ -7594,7 +7602,7 @@ end;""",
         ),
         (
             'procedure SetTileKind36(X, Y: Word; UnusedOwner: Byte);',
-            """procedure SetTileKind36;
+            r"""procedure SetTileKind36;
 type
   TKind36VariantsView = packed record
     Pad: array[0..$23F] of Byte;
@@ -7603,7 +7611,8 @@ type
   PKind36VariantsView = ^TKind36VariantsView;
 begin
   MAP.StructureTileKindMap^[Y, X] := $24;
-  MAP.TileVisualVariantMap^[Y, X] := Random(PKind36VariantsView(MAP.Sel10Board)^.VariantCount);
+  MAP.TileVisualVariantMap^[Y, X] := Random(PKind36VariantsView(MAP.TileRenderDefinitionsPtr)
+    ^.VariantCount);
   DARSTELL.RedrawMapRect(Y, X, 1, 1);
   UEMAP2.RefreshOverviewChangedArea(Y, X, 1, 1, @MAP.OverviewMapFormPtr^);
 end;""",
@@ -7638,14 +7647,15 @@ begin
   Col:=Random(250);
   if MAP.StructureTileKindMap^[Row,Col]=$C then
   begin
-   case Integer(MAP.TileVisualVariantMap^[Row,Col]) mod PSessionScale(MAP.Sel10Board)^.Scale of
+   case Integer(MAP.TileVisualVariantMap^[Row,Col]) mod PSessionScale(MAP.TileRenderDefinitionsPtr)
+     ^.Scale of
     8:Inc(MAP.TileVisualVariantMap^[Row,Col]);
     9:MAP.TileVisualVariantMap^[Row,Col]:=MAP.TileVisualVariantMap^[Row,Col]-9+Random(8);
    else
     if Random(100)<60 then
     begin
      MAP.TileVisualVariantMap^[Row,Col]:=Integer(MAP.TileVisualVariantMap^[Row,Col]) div PSessionScale(
-       MAP.Sel10Board)^.Scale;
+       MAP.TileRenderDefinitionsPtr)^.Scale;
      MAP.StructureTileKindMap^[Row,Col]:=$FF;
      GFX.ApplyTileCoarseMapEffectAndRedraw(Row,Col,$C,1);
     end;
@@ -9226,7 +9236,7 @@ end;""",
             r"""procedure BlitBuildPreviewTile(Tile, Bank: Word; X, Y: Integer);
 var
   LeftClip, RightClip, TopClip, BottomClip, W, H: Integer;
-  Frames: PBuildMenuFrames24 absolute MAP.Pad54F6;
+  Frames: PBuildPreviewFrames absolute MAP.Pad54F6;
   Sources: TBuildMenuSourceDCs absolute MAP.PalmAtlasDC;
 begin
   LeftClip := GFX.ClampNonNegative(-X);
@@ -9264,20 +9274,20 @@ end;""",
             'procedure DrawBuildingPreview(var Obj: TBuildMenuHit);',
             r"""procedure DrawBuildingPreview;
 type
-  TBuildMenuFrame24 = packed record
+  TBuildPreviewFrameView = packed record
     Height, Width, XorX, XorY, AndX, AndY, Lift, ShiftX: Integer;
     Pad10: array[0..7] of Byte;
   end;
-  TBuildMenuFrames24 = array[0..672] of TBuildMenuFrame24;
-  PBuildMenuFrames24 = ^TBuildMenuFrames24;
-  TBuildMenuDef16 = packed record
+  TBuildPreviewFrames = array[0..672] of TBuildPreviewFrameView;
+  PBuildPreviewFrames = ^TBuildPreviewFrames;
+  TBuildPreviewDefinitionView = packed record
     Pad00: array[0..3] of Byte;
     FirstTile, Cols, Rows, Other: Word;
     Pad0C: Word;
     Bank: Word;
   end;
-  TBuildMenuDefs16 = array[0..126] of TBuildMenuDef16;
-  PBuildMenuDefs16 = ^TBuildMenuDefs16;
+  TBuildPreviewDefinitions = array[0..126] of TBuildPreviewDefinitionView;
+  PBuildPreviewDefinitions = ^TBuildPreviewDefinitions;
   { shortcut: observed read-only prefix; recover the full bank before adding bounds. }
   TBuildMenuSourceDCs = array[0..15] of Word;
 var
@@ -9289,8 +9299,8 @@ var
   Sum, WholeWidth, WholeHeight, XBase, YBase: Integer;
   Tile: Word;
   Kind: Byte;
-  Defs: PBuildMenuDefs16 absolute MAP.Sel10Board;
-  Frames: PBuildMenuFrames24 absolute MAP.Pad54F6;
+  Defs: PBuildPreviewDefinitions absolute MAP.TileRenderDefinitionsPtr;
+  Frames: PBuildPreviewFrames absolute MAP.Pad54F6;
   Selection: Byte absolute MAP.SelectedConstructionKindStorage;
 { PREVIEW DRAW HELPER }
 begin
@@ -9438,22 +9448,22 @@ end;""",
 type
   TBuildMenuChoiceWords = array[9..20, 0..19, 0..3] of Integer;
   PBuildMenuChoiceWords = ^TBuildMenuChoiceWords;
-  TBuildMenuNames127 = array[0..126] of string[255];
-  PBuildMenuNames127 = ^TBuildMenuNames127;
+  TBuildMenuLongNames = array[0..126] of string[255];
+  PBuildMenuLongNames = ^TBuildMenuLongNames;
   TBuildMenuCategories = array[0..7] of string[255];
   PBuildMenuCategories = ^TBuildMenuCategories;
-  TBuildMenuValue16 = packed record Value0, Value4, Value8, ValueC: LongInt; end;
-  TBuildMenuValues16 = array[0..126] of TBuildMenuValue16;
-  PBuildMenuValues16 = ^TBuildMenuValues16;
-  TBuildMenuStats20 = packed record
+  TBuildMenuPriceView = GFX.TBuildingPriceView;
+  TBuildMenuPriceRows = array[0..126] of TBuildMenuPriceView;
+  PBuildMenuPriceRows = ^TBuildMenuPriceRows;
+  TBuildMenuAttributeView = packed record
     Pad00: Word;
-    Value2: Integer;
+    BuildTime: Integer;
     Category: Word;
-    Value6: Integer;
+    Capacity: Integer;
     Pad08: array[0..11] of Byte;
   end;
-  TBuildMenuStats = array[0..126] of TBuildMenuStats20;
-  PBuildMenuStats = ^TBuildMenuStats;
+  TBuildMenuAttributes = array[0..126] of TBuildMenuAttributeView;
+  PBuildMenuAttributes = ^TBuildMenuAttributes;
 var
   Selection: Word absolute MAP.SelectedConstructionKindStorage;
 begin
@@ -9470,18 +9480,24 @@ begin
           Selection := PBuildMenuChoiceWords(Obj.ChoiceVariants)^[Obj.BuildMode, Obj.SelectedChoice[Obj.BuildMode], 0];
       end;
   end;
-  DrawBuildMenuControlText(11, 1, 10, PBuildMenuNames127(MAP.BuildingLongNamesPtr)^[Selection], Obj);
-  DrawBuildMenuControlText(14, 2, 9, GFX.FormatScaledInteger(PBuildMenuValues16(MAP.BuildingPricesPtr)^[Selection]
-    .Value0), Obj);
-  DrawBuildMenuControlText(17, 2, 9, IntToStr(PBuildMenuStats(MAP.BuildingAttributesPtr)^[Selection].Value2), Obj);
+  DrawBuildMenuControlText(11, 1, 10, PBuildMenuLongNames(MAP.BuildingLongNamesPtr)^[Selection], Obj);
+  DrawBuildMenuControlText(14, 2, 9, GFX.FormatScaledInteger(PBuildMenuPriceRows(
+    MAP.BuildingPricesPtr)^[Selection]
+    .BasePrice), Obj);
+  DrawBuildMenuControlText(17, 2, 9, IntToStr(PBuildMenuAttributes(MAP.BuildingAttributesPtr)^[
+    Selection].BuildTime), Obj);
   DrawBuildMenuControlText(18, 0, 9,
-  PBuildMenuCategories(MAP.BuildingCategoryNamesPtr)^[PBuildMenuStats(MAP.BuildingAttributesPtr)^[Selection]
+  PBuildMenuCategories(MAP.BuildingCategoryNamesPtr)^[PBuildMenuAttributes(
+    MAP.BuildingAttributesPtr)^[Selection]
     .Category], Obj);
-  DrawBuildMenuControlText(20, 2, 9, GFX.FormatScaledInteger(PBuildMenuValues16(MAP.BuildingPricesPtr)^[Selection]
-    .Value4), Obj);
-  DrawBuildMenuControlText(26, 2, 9, GFX.FormatScaledInteger(PBuildMenuValues16(MAP.BuildingPricesPtr)^[Selection]
-    .Value8), Obj);
-  DrawBuildMenuControlText(23, 2, 9, IntToStr(PBuildMenuStats(MAP.BuildingAttributesPtr)^[Selection].Value6), Obj);
+  DrawBuildMenuControlText(20, 2, 9, GFX.FormatScaledInteger(PBuildMenuPriceRows(
+    MAP.BuildingPricesPtr)^[Selection]
+    .MaintenanceCost), Obj);
+  DrawBuildMenuControlText(26, 2, 9, GFX.FormatScaledInteger(PBuildMenuPriceRows(
+    MAP.BuildingPricesPtr)^[Selection]
+    .RevenueRate), Obj);
+  DrawBuildMenuControlText(23, 2, 9, IntToStr(PBuildMenuAttributes(MAP.BuildingAttributesPtr)^[
+    Selection].Capacity), Obj);
   DrawBuildingPreviewBackground(Obj);
   DrawBuildingPreview(Obj);
   if Obj.CanRotateChoice <> 0 then RestoreBuildRotationButton(Obj);
@@ -9562,7 +9578,7 @@ type
     Pad08: array[0..11] of Byte;
   end;
 var
-  Labels: TBuildMenuLabelView absolute MAP.Pad734E;
+  Labels: TBuildMenuLabelView absolute MAP.SharedTextPointerStorage;
 begin
   DrawBuildMenuControlText(3, 1, 1, PBuildMenuModeTexts(Obj.ModeCaptions)^[Obj.BuildMode], Obj);
   DrawBuildMenuControlText(13, 0, 9, Obj.ControlCaptions^[0], Obj);
@@ -9582,7 +9598,7 @@ begin
   DrawBuildMenuButtonLabel(28, Obj.ControlCaptions^[8], Obj);
   DrawBuildMenuChoiceList(Obj);
 end;""",
-            'native 3:1b5e: complete417-byte static label renderer, var receiver and no locals; F1F5 twelve256-byte strings and F1F1 ten256-byte strings; title pointer aliases existing MAP.Pad734E+4; 14 native drawing/refresh calls, candidate not a byte verdict',
+            r"""native 3:1b5e: complete417-byte static label renderer, var receiver and no locals; F1F5 twelve256-byte strings and F1F1 ten256-byte strings; title pointer aliases existing MAP.SharedTextPointerStorage+4; 14 native drawing/refresh calls, candidate not a byte verdict""",
         ),
         (
             'procedure RestoreBuildMenuCloseButton(Menu: Pointer);',
@@ -9761,18 +9777,18 @@ type
     Prefix: array[0..$45] of Byte;
     Modes: array[0..11] of Integer;
   end;
-  TBuildMenuKind20 = packed record
+  TBuildMenuKindView = packed record
     Prefix: array[0..9] of Byte;
     Kind: Word;
     Tail: array[0..7] of Byte;
   end;
-  TBuildMenuKindBank = array[0..126] of TBuildMenuKind20;
+  TBuildMenuKindBank = array[0..126] of TBuildMenuKindView;
   PBuildMenuKindBank = ^TBuildMenuKindBank;
-  TBuildMenuAlternate16 = packed record
+  TBuildMenuAlternateChoiceView = packed record
     Pad00, Alternate: Word;
     Tail: array[0..11] of Byte;
   end;
-  TBuildMenuAlternates = array[0..126] of TBuildMenuAlternate16;
+  TBuildMenuAlternates = array[0..126] of TBuildMenuAlternateChoiceView;
   PBuildMenuAlternates = ^TBuildMenuAlternates;
   TBuildMenuChoices = array[9..20, 0..19, 0..3] of Integer;
   PBuildMenuChoices = ^TBuildMenuChoices;
@@ -9791,13 +9807,13 @@ begin
       PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, Obj.ChoiceCounts^[Mode], 2] := BuildingKind + 2;
       PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, Obj.ChoiceCounts^[Mode], 3] := BuildingKind + 3;
     end;
-    else if PBuildMenuAlternates(MAP.Sel10Board)^[BuildingKind].Alternate <> BuildingKind then
+    else if PBuildMenuAlternates(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Alternate <> BuildingKind then
     begin
       PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, Obj.ChoiceCounts^[Mode], 1] :=
-        PBuildMenuAlternates(MAP.Sel10Board)^[BuildingKind].Alternate;
+        PBuildMenuAlternates(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Alternate;
       PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, Obj.ChoiceCounts^[Mode], 2] := BuildingKind;
       PBuildMenuChoices(Obj.ChoiceVariants)^[Mode, Obj.ChoiceCounts^[Mode], 3] :=
-        PBuildMenuAlternates(MAP.Sel10Board)^[BuildingKind].Alternate;
+        PBuildMenuAlternates(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Alternate;
     end
     else
     begin
@@ -9820,12 +9836,12 @@ type
     Prefix: array[0..$45] of Byte;
     Modes: array[0..11] of Integer;
   end;
-  TBuildMenuKind20 = packed record
+  TBuildMenuKindView = packed record
     Prefix: array[0..9] of Byte;
     Kind: Word;
     Tail: array[0..7] of Byte;
   end;
-  TBuildMenuKindBank = array[0..126] of TBuildMenuKind20;
+  TBuildMenuKindBank = array[0..126] of TBuildMenuKindView;
   PBuildMenuKindBank = ^TBuildMenuKindBank;
   TBuildMenuChoices = array[9..20, 0..19, 0..3] of Integer;
   PBuildMenuChoices = ^TBuildMenuChoices;
@@ -10905,10 +10921,9 @@ type
   PMainHeadingImageView = ^TMainHeadingImageView;
   TMainHeadingText = string;
   PMainHeadingText = ^TMainHeadingText;
-  PHeadingCaptionSlot = ^Pointer;
 begin
   GFX.DrawBitmapText(PMainHeadingImageView(MAP.MainScreenFormPtr)^.Image, 1, 0, 1,
-    MainControlLayoutRows[2].Width, 1, 1, PMainHeadingText(PHeadingCaptionSlot(@MAP.Pad734E[0])^)^);
+    MainControlLayoutRows[2].Width, 1, 1, PMainHeadingText(MAP.SharedTextPointers.CommonCaptionsPtr)^);
 end;""", 'shape only: 17 instructions, 1 call(s), absolute address means it is not expressible, pops 2 word(s)'),
 
 
@@ -11254,16 +11269,15 @@ end;""",
             'procedure RestoreReleasedEndMenuButton(ButtonIndex: ShortInt; Window: Pointer);',
             r"""procedure RestoreReleasedEndMenuButton(ButtonIndex: ShortInt; Window: Pointer);
 type
-  PEndMenuCaptionTableSlot = ^Pointer;
   TEndMenuCaptions = DATEN.TCommonMenuCaptions;
   PEndMenuCaptions = DATEN.PCommonMenuCaptions;
 begin
   RestoreEndMenuButtonBackground(ButtonIndex, @Window^);
   case ButtonIndex of
   6:
-    DrawReleasedEndMenuButtonCaption(ButtonIndex, PEndMenuCaptions(PEndMenuCaptionTableSlot(@MAP.Pad734E[0])^)^[3], @Window^);
+    DrawReleasedEndMenuButtonCaption(ButtonIndex, PEndMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[3], @Window^);
   4:
-    DrawReleasedEndMenuButtonCaption(ButtonIndex, PEndMenuCaptions(PEndMenuCaptionTableSlot(@MAP.Pad734E[0])^)^[4], @Window^);
+    DrawReleasedEndMenuButtonCaption(ButtonIndex, PEndMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[4], @Window^);
   end;
 end;""",
             'shape only: 36 instructions, 3 call(s), absolute address means it is not expressible, pops 3 word(s)',
@@ -11302,8 +11316,8 @@ begin
       PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Top + 1,
     Src, 0, 0, $00CC0020);
   case ButtonIndex of
-  6: DrawPressedEndMenuButtonCaption(ButtonIndex, PEndMenuCaptions(PEndMenuPointerSlot(@MAP.Pad734E[0])^)^[3], @Window^);
-  4: DrawPressedEndMenuButtonCaption(ButtonIndex, PEndMenuCaptions(PEndMenuPointerSlot(@MAP.Pad734E[0])^)^[4], @Window^);
+  6: DrawPressedEndMenuButtonCaption(ButtonIndex, PEndMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[3], @Window^);
+  4: DrawPressedEndMenuButtonCaption(ButtonIndex, PEndMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[4], @Window^);
   end;
 end;""",
             'shape only: 111 instructions, 9 call(s), indexed absolute means it is not expressible, pops 3 word(s)',
@@ -11327,22 +11341,21 @@ type
   PEndMenuBoundsRows = ^TEndMenuBoundsRows;
   TEndMenuCaptions = DATEN.TCommonMenuCaptions;
   PEndMenuCaptions = DATEN.PCommonMenuCaptions;
-  PEndMenuCaptionTableSlot = ^Pointer;
 begin
-  DrawReleasedEndMenuButtonCaption(6, PEndMenuCaptions(PEndMenuCaptionTableSlot(@MAP.Pad734E[0])^)^[3], @Window^);
-  DrawReleasedEndMenuButtonCaption(4, PEndMenuCaptions(PEndMenuCaptionTableSlot(@MAP.Pad734E[0])^)^[4], @Window^);
+  DrawReleasedEndMenuButtonCaption(6, PEndMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[3], @Window^);
+  DrawReleasedEndMenuButtonCaption(4, PEndMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[4], @Window^);
   GFX.DrawBitmapText(PEndMenuImageView(Window)^.Image, 1,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[2].Left,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[2].Top + 1,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[2].Right -
       PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[2].Left,
-    1, 1, PEndMenuCaptions(PEndMenuCaptionTableSlot(@MAP.Pad734E[0])^)^[1]);
+    1, 1, PEndMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[1]);
   GFX.DrawBitmapText(PEndMenuImageView(Window)^.Image, 7,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[3].Left,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[3].Top,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[3].Right -
       PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[3].Left,
-    1, 1, PEndMenuCaptions(PEndMenuCaptionTableSlot(@MAP.Pad734E[0])^)^[2]);
+    1, 1, PEndMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[2]);
 end;""",
             'shape only: 56 instructions, 4 call(s), absolute address means it is not expressible, pops 2 word(s)',
         ),
@@ -11351,10 +11364,9 @@ end;""",
 
         (
             'procedure LoadCommonTextResources;',
-            """procedure LoadCommonTextResources;
+            r"""procedure LoadCommonTextResources;
 {$I-}
 type
-  PCaptionTableSlot = ^Pointer;
   TCommonTextPath = string;
   PCommonTextPath = ^TCommonTextPath;
   TCommonCaptionTable = DATEN.TCommonMenuCaptions;
@@ -11378,7 +11390,7 @@ begin
   for CaptionIndex := 0 to DATEN.CommonMenuCaptionCount - 1 do
   begin
     ReadLn(TextFile);
-    ReadLn(TextFile, PCommonCaptionTable(PCaptionTableSlot(@MAP.Pad734E[0])^)^[CaptionIndex]);
+    ReadLn(TextFile, PCommonCaptionTable(MAP.SharedTextPointers.CommonCaptionsPtr)^[CaptionIndex]);
   end;
   ReadLn(TextFile);
   for HintIndex := 0 to 34 do
@@ -11390,32 +11402,30 @@ end;
         ),
         (
             'procedure InitializeCommonTextResources;',
-            """procedure InitializeCommonTextResources;
+            r"""procedure InitializeCommonTextResources;
 type
-  PCaptionStorageSlot = ^Pointer;
   TCurrentCaption = string;
   PCurrentCaption = ^TCurrentCaption;
   TCommonCaptionTable = DATEN.TCommonMenuCaptions;
   PCommonCaptionTable = DATEN.PCommonMenuCaptions;
 begin
-  GetMem(PCaptionStorageSlot(@MAP.Pad734E[0])^, SizeOf(DATEN.TCommonMenuCaptions));
-  GetMem(PCaptionStorageSlot(@MAP.Pad734E[4])^, $100);
+  GetMem(MAP.SharedTextPointers.CommonCaptionsPtr, SizeOf(DATEN.TCommonMenuCaptions));
+  GetMem(MAP.SharedTextPointers.CurrencyTextPtr, $100);
   GetMem(UnresolvedBuffer, $4C8);
   GetMem(ContextHints, $43D);
   LoadCommonTextResources;
-  PCurrentCaption(PCaptionStorageSlot(@MAP.Pad734E[4])^)^ :=
-    PCommonCaptionTable(PCaptionStorageSlot(@MAP.Pad734E[0])^)^[5];
+  PCurrentCaption(MAP.SharedTextPointers.CurrencyTextPtr)^ :=
+    PCommonCaptionTable(MAP.SharedTextPointers.CommonCaptionsPtr)^[5];
 end;""",
             'shape only: 30 instructions, 6 call(s), absolute address means it is not expressible',
         ),
         (
             'procedure ReleaseCommonTextResources;',
-            """procedure ReleaseCommonTextResources;
-type PCaptionStorageSlot = ^Pointer;
+            r"""procedure ReleaseCommonTextResources;
 begin
   FreeMem(UnresolvedBuffer, $4C8);
-  FreeMem(PCaptionStorageSlot(@MAP.Pad734E[0])^, SizeOf(DATEN.TCommonMenuCaptions));
-  FreeMem(PCaptionStorageSlot(@MAP.Pad734E[4])^, $100);
+  FreeMem(MAP.SharedTextPointers.CommonCaptionsPtr, SizeOf(DATEN.TCommonMenuCaptions));
+  FreeMem(MAP.SharedTextPointers.CurrencyTextPtr, $100);
   FreeMem(ContextHints, $43D);
 end;""",
             'shape only: 20 instructions, 4 call(s), absolute address means it is not expressible',
@@ -11524,7 +11534,7 @@ end;""",
 var Tables:TAuctionSabotageTablesView absolute DATAVAL.Data1600;
 Names:TAuctionBidderNames absolute DATAVAL.TileOwnerNamesFirstBytes;
 Auction: TAuctionStateView absolute MAP.Pad653E;
-R: TAuctionSabotageCaptionView absolute MAP.Pad734E;
+R: TAuctionSabotageCaptionView absolute MAP.SharedTextPointerStorage;
 begin
 if TAuktionsform(Auction.Form).Timer1.Enabled then Exit;
 Auction.PanelBitmapDC := Auction.AuctionPanelBitmap.Canvas.Handle;
@@ -11695,7 +11705,7 @@ end;""",
             r"""procedure BeginAuction(Selector, Amount: LongInt);
 var Tables:TAuctionSabotageTablesView absolute DATAVAL.Data1600;
 Auction: TAuctionStateView absolute MAP.Pad653E;
-R: TAuctionSabotageCaptionView absolute MAP.Pad734E;
+R: TAuctionSabotageCaptionView absolute MAP.SharedTextPointerStorage;
 SettlementEvent: PAuctionSettlementEventView absolute MAP.TimedEventTableStorage;
 BuildingNames: PAuctionItemBitmapNames absolute MAP.NewsMediaNamesPtr;
 begin
@@ -11971,7 +11981,7 @@ end;""",
 procedure LoadSabotageData;
 var C: TSabotageWindowView absolute MAP.Pad65C0;
 A:TAuctionStateView absolute MAP.Pad653E;
-R: TAuctionSabotageCaptionView absolute MAP.Pad734E;
+R: TAuctionSabotageCaptionView absolute MAP.SharedTextPointerStorage;
 Items:PSabotageListEntries absolute MAP.SabotageActionsPtr;
 J:Integer;
 F:Text;
@@ -12015,7 +12025,7 @@ end;
             'procedure FreeSabotageData;',
             r"""procedure FreeSabotageData;
 var SabotageWindowState:TSabotageCleanupView absolute MAP.Pad65C0;
- SabotageCaptionPointers:TSabotageCaptionCleanupView absolute MAP.Pad734E;
+ SabotageCaptionPointers:TSabotageCaptionCleanupView absolute MAP.SharedTextPointerStorage;
 begin
  FreeMem(SabotageCaptionPointers.SabotageHeadingText,$100);
  FreeMem(SabotageCaptionPointers.SabotageCancelButtonText,$100);
@@ -12449,9 +12459,10 @@ var
   ResultCode: Word;
 begin
   ResultCode := 0;
-  if (OriginColumn < 0) or (OriginRow < 0) or (PFootprintViews(MAP.Sel10Board)^[BuildingKind].Width +
+  if (OriginColumn < 0) or (OriginRow < 0) or (PFootprintViews(MAP.TileRenderDefinitionsPtr)^[
+    BuildingKind].Width +
     OriginColumn - 1 > $FA)
-     or (PFootprintViews(MAP.Sel10Board)^[BuildingKind].Height + OriginRow - 1 > $FA) then
+     or (PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Height + OriginRow - 1 > $FA) then
   begin
     ResultCode := $16;
     goto Done;
@@ -12466,11 +12477,13 @@ begin
   BaseHeight := GetMaxCellHeight(OriginColumn, OriginRow);
   ScanRow := OriginRow;
 ScanRows:
-  if PFootprintViews(MAP.Sel10Board)^[BuildingKind].Height + OriginRow - 1 < ScanRow then goto Done;
+  if PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Height + OriginRow - 1 < ScanRow
+    then goto Done;
   if ResultCode <> 0 then goto Done;
   ScanColumn := OriginColumn;
 ScanColumns:
-  if PFootprintViews(MAP.Sel10Board)^[BuildingKind].Width + OriginColumn - 1 < ScanColumn then goto
+  if PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Width + OriginColumn - 1 <
+    ScanColumn then goto
     NextRow;
   if ResultCode <> 0 then goto NextRow;
   if GetMaxCellHeight(ScanColumn, ScanRow) > GetMinCellHeight(ScanColumn, ScanRow) then
@@ -12970,8 +12983,8 @@ var
 begin
   Kind := StructureTileKindMap^[Coordinates.X, Coordinates.Y];
   CellOffset := TileVisualVariantMap^[Coordinates.X, Coordinates.Y] mod
-    PMultiTileFootprintTable(Sel10Board)^[Kind].VariantSpan;
-  FootprintWidth := PMultiTileFootprintTable(Sel10Board)^[Kind].Width;
+    PMultiTileFootprintTable(TileRenderDefinitionsPtr)^[Kind].VariantSpan;
+  FootprintWidth := PMultiTileFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width;
   Point.X := Coordinates.X - (CellOffset mod FootprintWidth);
   Point.Y := Coordinates.Y - (CellOffset div FootprintWidth);
 end;""",
@@ -13120,8 +13133,8 @@ end;""",
             r"""procedure ApplyTileCoarseMapEffect(TileX, TileY: Integer; BuildingKind, ReverseScale: Byte);
 begin
   ScaleCoarseMapDiamond(
-    PFootprintViews(MAP.Sel10Board)^[BuildingKind].Width div 2 + TileX,
-    PFootprintViews(MAP.Sel10Board)^[BuildingKind].Height div 2 + TileY,
+    PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Width div 2 + TileX,
+    PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Height div 2 + TileY,
     PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].CoarseMapScalePercent,
     MaxInt32(1, MinInt32(MAP.CoarseMapEffectExtent shr 1,
       Abs(PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].CoarseMapScalePercent - $64) div 6)),
@@ -13131,7 +13144,7 @@ end;""",
   words, straight line with no branch); probe .scratch/seg6-pair2-probe.pas tag seg6d10a is shape F1 1.00, 68 of 68
   instructions, the same byte count, zero diffs. The bodies differ from the twin only in the three chain words and the kind
   of the third call: this row calls ScaleCoarseMapDiamond by near call (its ret 0xe and near marker measured, decl retyped
-  with ScaleCoarseMapDiamondAndRedraw's) where ApplyTileCoarseMapEffectAndRedraw calls ScaleCoarseMapDiamondAndRedraw by lcall, and the retf 8 tail is the same. The four form findings carry over unchanged, each measured on the twin and reused here: A0 and A1 Integer because Word promotion costs the cdq, pop-pair and adc dance against the original's inline add (the 0.75 to 0.87 to 1.00 climb, tags seg6dc6b through seg6dc6d); A2 and A3 Byte because the body reads [bp+8] and [bp+6] with mov al and Char hits Error 26 as an array subscript (tag seg6dc6e); the 16-byte tile shape record at the 0x54f2 table, MAP.Sel10Board, needs W6 and W8 as Integers at +6 and +8 behind an explicit six-byte pad because Delphi 1 packs without word alignment (Pad[0..4] measured at +5/+7 with imul 0x12 stride, Pad[0..5] restoring +6/+8 and shl ax,4, tags seg6dc6h and seg6dc6j); the 20-byte records behind MAP.BuildingAttributesPtr carry W12 at +0x12, one of the six far pointers data-globals declared this round after the 02E94 correction, docs/accounting.md line 160 naming the 127 records there. The stack closes the same way: five arguments, 14 bytes, X and Y as words, the W12 widened by cdq, then MaxInt32(1, MinInt32(CoarseMapEffectExtent shr 1, Abs(W12 - $64) div 6)) in the original's push order, the literal one as the hi/lo pair 0 then 1, the two longs, the result fed forward twice. Callability: init-section call below keeps it linked. Classified partial, not recovered.""",
+  with ScaleCoarseMapDiamondAndRedraw's) where ApplyTileCoarseMapEffectAndRedraw calls ScaleCoarseMapDiamondAndRedraw by lcall, and the retf 8 tail is the same. The four form findings carry over unchanged, each measured on the twin and reused here: A0 and A1 Integer because Word promotion costs the cdq, pop-pair and adc dance against the original's inline add (the 0.75 to 0.87 to 1.00 climb, tags seg6dc6b through seg6dc6d); A2 and A3 Byte because the body reads [bp+8] and [bp+6] with mov al and Char hits Error 26 as an array subscript (tag seg6dc6e); the 16-byte tile shape record at the 0x54f2 table, MAP.TileRenderDefinitionsPtr, needs W6 and W8 as Integers at +6 and +8 behind an explicit six-byte pad because Delphi 1 packs without word alignment (Pad[0..4] measured at +5/+7 with imul 0x12 stride, Pad[0..5] restoring +6/+8 and shl ax,4, tags seg6dc6h and seg6dc6j); the 20-byte records behind MAP.BuildingAttributesPtr carry W12 at +0x12, one of the six far pointers data-globals declared this round after the 02E94 correction, docs/accounting.md line 160 naming the 127 records there. The stack closes the same way: five arguments, 14 bytes, X and Y as words, the W12 widened by cdq, then MaxInt32(1, MinInt32(CoarseMapEffectExtent shr 1, Abs(W12 - $64) div 6)) in the original's push order, the literal one as the hi/lo pair 0 then 1, the two longs, the result fed forward twice. Callability: init-section call below keeps it linked. Classified partial, not recovered.""",
         ),
         (
             'procedure ScaleCoarseMapAtPoint(TileX, TileY: Integer; ScalePercent: LongInt);',
@@ -13149,8 +13162,8 @@ end;""",
             r"""procedure ApplyTileCoarseMapEffectAndRedraw(TileX, TileY: Integer; BuildingKind, ReverseScale: Byte);
 begin
   ScaleCoarseMapDiamondAndRedraw(
-    PFootprintViews(MAP.Sel10Board)^[BuildingKind].Width div 2 + TileX,
-    PFootprintViews(MAP.Sel10Board)^[BuildingKind].Height div 2 + TileY,
+    PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Width div 2 + TileX,
+    PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Height div 2 + TileY,
     PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].CoarseMapScalePercent,
     MaxInt32(1, MinInt32(MAP.CoarseMapEffectExtent shr 1,
       Abs(PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].CoarseMapScalePercent - $64) div 6)),
@@ -13159,7 +13172,7 @@ end;""",
             r"""hand-written: the tile-pair selector (156 bytes, 68 instructions, push bp, no locals, retf 8 = four words, straight line
   with no branch); probe .scratch/seg6-pair2-probe.pas tag seg6dc6j is shape F1 1.00, 68 of 68 instructions, the same byte
   count, zero diffs. Four findings fixed the source form. First the parameters: A0 and A1 must be Integer, the
-  profile's Word promotes the sum Tiles[A2].W6 div 2 + A0 to long and costs a cdq, a pop pair and an adc against the original's inline add ax, [bp+0xc] (F1 0.75 at the Word decl, tag seg6dc6b, 0.87 at Integer, tag seg6dc6d), and A2 with A3 must be Byte because the body reads [bp+8] and [bp+6] with mov al and passes A3 into a Byte formal; Char hits Error 26 as an array subscript, Byte compiles and byte params keep their word slots in a far frame so the retf stays 8 (tag seg6dc6e). Second the tile table: 0x54f2 is MAP.Sel10Board, the pointer codegen-patterns documents as the Tiles table, and its 16-byte records need W6 and W8 as Integers at +6 and +8 behind an explicit six-byte pad, because Delphi 1 packs records without word alignment, Pad[0..4] put the fields at +5 and +7 with imul 0x12 stride and Pad[0..5] restores +6, +8 and shl ax, 4 (tags seg6dc6h and seg6dc6j). Third the 20-byte tile records: 0x7372 is MAP.BuildingAttributesPtr, one of the six far pointers data-globals declared this round after the 02E94 correction, docs/accounting.md line 160 already names the 127 records there, W12 sits at +0x12 behind an 18-byte pad, Integer because the tail divides it signed. Fourth the stack: ScaleCoarseMapDiamondAndRedraw takes five arguments, 14 bytes, matching the retf 0xe on its own row whose decl is retyped with this landing, built from X and Y as words, the W12 widened by cdq, then MaxInt32(1, MinInt32(CoarseMapEffectExtent shr 1, Abs(W12 - $64) div 6)) in the original's push order, the literal one as the hi/lo pair 0 then 1, the two longs, the result fed forward twice. Callability: init-section call below keeps it linked. Classified partial, not recovered.""",
+  profile's Word promotes the sum Tiles[A2].W6 div 2 + A0 to long and costs a cdq, a pop pair and an adc against the original's inline add ax, [bp+0xc] (F1 0.75 at the Word decl, tag seg6dc6b, 0.87 at Integer, tag seg6dc6d), and A2 with A3 must be Byte because the body reads [bp+8] and [bp+6] with mov al and passes A3 into a Byte formal; Char hits Error 26 as an array subscript, Byte compiles and byte params keep their word slots in a far frame so the retf stays 8 (tag seg6dc6e). Second the tile table: 0x54f2 is MAP.TileRenderDefinitionsPtr, the pointer codegen-patterns documents as the Tiles table, and its 16-byte records need W6 and W8 as Integers at +6 and +8 behind an explicit six-byte pad, because Delphi 1 packs records without word alignment, Pad[0..4] put the fields at +5 and +7 with imul 0x12 stride and Pad[0..5] restores +6, +8 and shl ax, 4 (tags seg6dc6h and seg6dc6j). Third the 20-byte tile records: 0x7372 is MAP.BuildingAttributesPtr, one of the six far pointers data-globals declared this round after the 02E94 correction, docs/accounting.md line 160 already names the 127 records there, W12 sits at +0x12 behind an 18-byte pad, Integer because the tail divides it signed. Fourth the stack: ScaleCoarseMapDiamondAndRedraw takes five arguments, 14 bytes, matching the retf 0xe on its own row whose decl is retyped with this landing, built from X and Y as words, the W12 widened by cdq, then MaxInt32(1, MinInt32(CoarseMapEffectExtent shr 1, Abs(W12 - $64) div 6)) in the original's push order, the literal one as the hi/lo pair 0 then 1, the two longs, the result fed forward twice. Callability: init-section call below keeps it linked. Classified partial, not recovered.""",
         ),
         (
             'function GetRegionIdAtCell(Row, Col: SmallInt): Word;',
@@ -13631,7 +13644,7 @@ end;""",
             """procedure AllocateGameDataTables;
 begin
   GetMem(PPointerSlot(@MAP.Pad54F6)^, $3F18);
-  GetMem(MAP.Sel10Board, $7F0);
+  GetMem(MAP.TileRenderDefinitionsPtr, $7F0);
   GetMem(PPointerSlot(@MAP.Pad54DC[6])^, $69C);
   GetMem(MAP.GroundNumberTablePtr, $17C);
   GetMem(PPointerSlot(@MAP.Pad54DC[2])^, $63C);
@@ -13679,7 +13692,7 @@ end;""",
             r"""procedure ReleaseGameDataTables;
 begin
   FreeMem(PPointerSlot(@MAP.Pad54F6)^, $3F18);
-  FreeMem(PPointerSlot(@MAP.Sel10Board)^, $7F0);
+  FreeMem(PPointerSlot(@MAP.TileRenderDefinitionsPtr)^, $7F0);
   FreeMem(PPointerSlot(@MAP.Pad54DC[6])^, $69C);
   FreeMem(PPointerSlot(@MAP.GroundNumberTablePtr)^, $17C);
   FreeMem(PPointerSlot(@MAP.Pad54DC[2])^, $63C);
@@ -13959,7 +13972,7 @@ begin
   Credit.PressedButtonBitmap.LoadFromFile(MAP.BitmapDirectory + 'stknpr.bmp');
   DataVal.PNativeCreditCloseButton(@Credit.CloseButton)^.Initialize(
     @Credit.ButtonBitmap, @Credit.PressedButtonBitmap,
-    PCreditCaptionView(PPointerSlot(@MAP.Pad734E)^)^.Caption, 9, $F8, $1C4, $90, $16);
+    PCreditCaptionView(MAP.SharedTextPointers.CommonCaptionsPtr)^.Caption, 9, $F8, $1C4, $90, $16);
   DataVal.PNativeCreditCloseButton(@Credit.CornerCloseButton)^.Initialize(
     @MAP.ShutdownObjects[0], @MAP.ShutdownObjects[1], '', 9, 0, 0, $10, $10);
   Credit.Image.Height := 480;
@@ -14070,8 +14083,8 @@ begin
           PInfoBoxCategoryNameRows(MAP.InfoBoxTables.CategoryNames)^[ShortInt(DATEN.GetTileStatisticsCategory(Kind))];
       end;
     10: Text := IntToStr(Info.Rate * 100 div 127);
-    11: Text := PInfoBoxStringRows(PPointerSlot(@MAP.Pad734E[0])^)^[19] + ' ' +
-          IntToStr(Info.Special^.TicksRemaining) + ' ' + PInfoBoxStringRows(PPointerSlot(@MAP.Pad734E[0])^)^[20];
+    11: Text := PInfoBoxStringRows(MAP.SharedTextPointers.CommonCaptionsPtr)^[19] + ' ' +
+          IntToStr(Info.Special^.TicksRemaining) + ' ' + PInfoBoxStringRows(MAP.SharedTextPointers.CommonCaptionsPtr)^[20];
     12: Text := IntToStr(Info.Terrain * 3);
     14: Text := IntToStr(Info.Region^.CompositePercent);
     15: Text := IntToStr(Info.Region^.LEE);
@@ -14182,12 +14195,12 @@ begin
   case Group of
     1:
       DrawBitmapText(Pointer(Info.Image), 9, FooterLeft, Info.StoredHeight, FooterWidth, 0, 1,
-        FormatScaledInteger(Info.Building^.Fee div 4) + ' ' + PInfoTextBlocks(PPointerSlot(@MAP.Pad734E[0])^)^[5]);
+        FormatScaledInteger(Info.Building^.Fee div 4) + ' ' + PInfoTextBlocks(MAP.SharedTextPointers.CommonCaptionsPtr)^[5]);
     2:
       with Info.Building^ do
         DrawBitmapText(Pointer(Info.Image), 9, FooterLeft, Info.StoredHeight, FooterWidth, 0, 1,
           FormatScaledHundredths((Price * 100 div 30) div PInfoFooterRules(BuildingAttributesPtr)^[Kind].Divisor) + ' '
-          + PInfoTextBlocks(PPointerSlot(@MAP.Pad734E[0])^)^[5]);
+          + PInfoTextBlocks(MAP.SharedTextPointers.CommonCaptionsPtr)^[5]);
   end;
 end;""",
             'Native info-group footer: 314 bytes and 106 instructions, frame 264 and far retf 6; layout with capture preserves DI/ES stores, both string buffers and signed formatting arithmetic; complete bytes, twelve providers, four data operands and both space literals checked',
@@ -14871,7 +14884,7 @@ begin
           begin
             if GFX.PBuildingPriceTable(BuildingPricesPtr)^[View.Kind].BasePrice <= 10 then
               DATEN.ArmTimedEvent(9, 1, 0, GFX.PBuildingPriceTable(BuildingPricesPtr)
-                ^[View.Kind].InitialRecordedPrice * 2, 0, Y, X)
+                ^[View.Kind].RevenueRate * 2, 0, Y, X)
             else
               DATEN.ArmTimedEvent(9, 1, 0, GFX.PBuildingPriceTable(BuildingPricesPtr)^[View.Kind].BasePrice div 4, 0, Y, X);
             RedrawInfoBox(State);
@@ -15308,7 +15321,7 @@ begin
     @MAP.ShutdownObjects[0], @MAP.ShutdownObjects[1], '', 9, 0, 0, 16, 16);
   DataVal.PNativeLoaderLoadButton(@LoadButton)^.Initialize(
     @MAP.ShutdownObjects[2], @MAP.ShutdownObjects[3],
-    PLoaderCaptions(GFX.PPointerSlot(@MAP.Pad734E)^)^[7], 9, 34, 186, 78, 17);
+    PLoaderCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[7], 9, 34, 186, 78, 17);
   DataVal.PNativeLoaderMapList(@Selector)^.Initialize(
     @MAP.ShutdownObjects[4], 9, 10, 15, 24, 46, 96, 108);
   DataVal.PNativeLoaderDownButton(@DownButton)^.Initialize(
@@ -15516,23 +15529,23 @@ begin
 {$IFDEF ENGLISH}
  RestoreFileMenuRegionBackground(RegionIndex,@Window^);
  case RegionIndex of
-  8: DrawFileMenuButtonCaption(RegionIndex,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[7],@Window^);
-  10: DrawFileMenuButtonCaption(RegionIndex,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[8],@Window^);
-  13: DrawFileMenuButtonCaption(RegionIndex,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[24],@Window^);
-  15: DrawFileMenuButtonCaption(RegionIndex,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[9],@Window^);
-  17: DrawFileMenuButtonCaption(RegionIndex,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[10],@Window^);
-  21: DrawFileMenuButtonCaption(RegionIndex,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[3],@Window^);
-  19: DrawFileMenuButtonCaption(RegionIndex,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[4],@Window^);
+  8: DrawFileMenuButtonCaption(RegionIndex,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[7],@Window^);
+  10: DrawFileMenuButtonCaption(RegionIndex,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[8],@Window^);
+  13: DrawFileMenuButtonCaption(RegionIndex,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[24],@Window^);
+  15: DrawFileMenuButtonCaption(RegionIndex,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[9],@Window^);
+  17: DrawFileMenuButtonCaption(RegionIndex,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[10],@Window^);
+  21: DrawFileMenuButtonCaption(RegionIndex,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[3],@Window^);
+  19: DrawFileMenuButtonCaption(RegionIndex,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[4],@Window^);
  end;
 {$ELSE}
  RestoreFileMenuRegionBackground(RegionIndex,@Window^);
  case RegionIndex of
-  8: DrawFileMenuButtonCaption(RegionIndex,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[7],@Window^);
-  10: DrawFileMenuButtonCaption(RegionIndex,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[8],@Window^);
-  13: DrawFileMenuButtonCaption(RegionIndex,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[9],@Window^);
-  15: DrawFileMenuButtonCaption(RegionIndex,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[10],@Window^);
-  19: DrawFileMenuButtonCaption(RegionIndex,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[3],@Window^);
-  17: DrawFileMenuButtonCaption(RegionIndex,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[4],@Window^);
+  8: DrawFileMenuButtonCaption(RegionIndex,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[7],@Window^);
+  10: DrawFileMenuButtonCaption(RegionIndex,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[8],@Window^);
+  13: DrawFileMenuButtonCaption(RegionIndex,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[9],@Window^);
+  15: DrawFileMenuButtonCaption(RegionIndex,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[10],@Window^);
+  19: DrawFileMenuButtonCaption(RegionIndex,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[3],@Window^);
+  17: DrawFileMenuButtonCaption(RegionIndex,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[4],@Window^);
  end;
 {$ENDIF}
 end;""",
@@ -15559,13 +15572,13 @@ begin
     .Top+1,
   SourceDC,0,0,$00CC0020);
  case RegionIndex of
-  8:DrawPressedFileMenuButtonCaption(RegionIndex,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[7],@Window^);
-  10:DrawPressedFileMenuButtonCaption(RegionIndex,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[8],@Window^);
-  13:DrawPressedFileMenuButtonCaption(RegionIndex,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[24],@Window^);
-  15:DrawPressedFileMenuButtonCaption(RegionIndex,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[9],@Window^);
-  17:DrawPressedFileMenuButtonCaption(RegionIndex,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[10],@Window^);
-  21:DrawPressedFileMenuButtonCaption(RegionIndex,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[3],@Window^);
-  19:DrawPressedFileMenuButtonCaption(RegionIndex,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[4],@Window^);
+  8:DrawPressedFileMenuButtonCaption(RegionIndex,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[7],@Window^);
+  10:DrawPressedFileMenuButtonCaption(RegionIndex,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[8],@Window^);
+  13:DrawPressedFileMenuButtonCaption(RegionIndex,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[24],@Window^);
+  15:DrawPressedFileMenuButtonCaption(RegionIndex,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[9],@Window^);
+  17:DrawPressedFileMenuButtonCaption(RegionIndex,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[10],@Window^);
+  21:DrawPressedFileMenuButtonCaption(RegionIndex,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[3],@Window^);
+  19:DrawPressedFileMenuButtonCaption(RegionIndex,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[4],@Window^);
  end;
 {$ELSE}
  DestDC:=TImage(Window^.Image).Canvas.Handle;
@@ -15583,12 +15596,12 @@ begin
     ^[RegionIndex].Top+1,
   SourceDC,0,0,$00CC0020);
  case RegionIndex of
-  8:DrawPressedFileMenuButtonCaption(RegionIndex,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[7],@Window^);
-  10:DrawPressedFileMenuButtonCaption(RegionIndex,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[8],@Window^);
-  13:DrawPressedFileMenuButtonCaption(RegionIndex,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[9],@Window^);
-  15:DrawPressedFileMenuButtonCaption(RegionIndex,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[10],@Window^);
-  19:DrawPressedFileMenuButtonCaption(RegionIndex,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[3],@Window^);
-  17:DrawPressedFileMenuButtonCaption(RegionIndex,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[4],@Window^);
+  8:DrawPressedFileMenuButtonCaption(RegionIndex,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[7],@Window^);
+  10:DrawPressedFileMenuButtonCaption(RegionIndex,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[8],@Window^);
+  13:DrawPressedFileMenuButtonCaption(RegionIndex,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[9],@Window^);
+  15:DrawPressedFileMenuButtonCaption(RegionIndex,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[10],@Window^);
+  19:DrawPressedFileMenuButtonCaption(RegionIndex,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[3],@Window^);
+  17:DrawPressedFileMenuButtonCaption(RegionIndex,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[4],@Window^);
  end;
 {$ENDIF}
 end;""",
@@ -15741,29 +15754,29 @@ end;""",
             r"""procedure DrawFileMenuCaptions(Window: PMenuImageView);
 begin
 {$IFDEF ENGLISH}
- DrawFileMenuButtonCaption(8,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[7],@Window^);
- DrawFileMenuButtonCaption(10,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[8],@Window^);
- DrawFileMenuButtonCaption(13,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[24],@Window^);
- DrawFileMenuButtonCaption(15,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[9],@Window^);
- DrawFileMenuButtonCaption(17,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[10],@Window^);
- DrawFileMenuButtonCaption(21,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[3],@Window^);
- DrawFileMenuButtonCaption(19,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[4],@Window^);
+ DrawFileMenuButtonCaption(8,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[7],@Window^);
+ DrawFileMenuButtonCaption(10,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[8],@Window^);
+ DrawFileMenuButtonCaption(13,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[24],@Window^);
+ DrawFileMenuButtonCaption(15,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[9],@Window^);
+ DrawFileMenuButtonCaption(17,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[10],@Window^);
+ DrawFileMenuButtonCaption(21,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[3],@Window^);
+ DrawFileMenuButtonCaption(19,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[4],@Window^);
  DrawBitmapText(Window^.Image,1,PFileMenuBoundsRows(@FileEndMenuBoundsBytes[$0])^[2].Left,
   PFileMenuBoundsRows(@FileEndMenuBoundsBytes[$0])^[2].Top+1,
   PFileMenuBoundsRows(@FileEndMenuBoundsBytes[$0])^[2].Right-PFileMenuBoundsRows(@FileEndMenuBoundsBytes[$0])^[2].Left,
-  1,1,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[6]);
+  1,1,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[6]);
 {$ELSE}
- DrawFileMenuButtonCaption(8,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[7],@Window^);
- DrawFileMenuButtonCaption(10,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[8],@Window^);
- DrawFileMenuButtonCaption(13,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[9],@Window^);
- DrawFileMenuButtonCaption(15,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[10],@Window^);
- DrawFileMenuButtonCaption(19,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[3],@Window^);
- DrawFileMenuButtonCaption(17,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[4],@Window^);
+ DrawFileMenuButtonCaption(8,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[7],@Window^);
+ DrawFileMenuButtonCaption(10,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[8],@Window^);
+ DrawFileMenuButtonCaption(13,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[9],@Window^);
+ DrawFileMenuButtonCaption(15,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[10],@Window^);
+ DrawFileMenuButtonCaption(19,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[3],@Window^);
+ DrawFileMenuButtonCaption(17,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[4],@Window^);
  DrawBitmapText(Window^.Image,1,PFileMenuBoundsRows(@DataVal.FileEndMenuBoundsBytes[$0])^[2].Left,
   PFileMenuBoundsRows(@DataVal.FileEndMenuBoundsBytes[$0])^[2].Top+1,
   PFileMenuBoundsRows(@DataVal.FileEndMenuBoundsBytes[$0])^[2]
     .Right-PFileMenuBoundsRows(@DataVal.FileEndMenuBoundsBytes[$0])^[2].Left,
-  1,1,PFileMenuText(PPointerSlot(@MAP.Pad734E)^)^[6]);
+  1,1,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[6]);
 {$ENDIF}
 end;""",
             'shape only: 76 instructions, 7 call(s), absolute address means it is not expressible, pops 2 word(s)',
@@ -17210,7 +17223,7 @@ var
   Queue: PNewsQueueView absolute MAP.NewsQueuePtr;
   Texts: array[0..2] of PMonitorText absolute MAP.NewsTemplateTablePtrs;
   Names: TMonitorNames absolute DataVal.TileOwnerNamesFirstBytes;
-  NameCell: TMonitorNameCell absolute MAP.Pad734E;
+  NameCell: TMonitorNameCell absolute MAP.SharedTextPointerStorage;
 begin
   TemplateCharIndex := 1;
   Unused.UnusedTrailingByte := 0;
@@ -17575,8 +17588,9 @@ begin
     begin
       GFX.NormalizeMapPoint(MAP.PLongIntValue(@Queue^[Index].EventX)^, Base);
       Kind := DUMMY.ReadBoundedStructureTileKind(Integer(Base.X), Integer(Base.Y));
-      for I := 0 to GFX.PMultiTileFootprintTable(MAP.Sel10Board)^[Kind].Width - 1 do
-        for J := 0 to PIntegerValue(@GFX.PMultiTileFootprintTable(MAP.Sel10Board)^[Kind].HeightLowByte)^ - 1 do
+      for I := 0 to GFX.PMultiTileFootprintTable(MAP.TileRenderDefinitionsPtr)^[Kind].Width - 1 do
+        for J := 0 to PIntegerValue(@GFX.PMultiTileFootprintTable(MAP.TileRenderDefinitionsPtr)^[
+          Kind].HeightLowByte)^ - 1 do
         begin
           Pos.X := Integer(Base.X) + I;
           Pos.Y := Integer(Base.Y) + J;
@@ -18282,7 +18296,7 @@ var
   J: ShortInt;
   F: Text;
   S: string;
-  Rows: PBuildingNumberRows absolute MAP.Sel10Board;
+  Rows: PBuildingNumberRows absolute MAP.TileRenderDefinitionsPtr;
 begin
   Assign(F, MAP.GameDataDirectory + 'HausNr.dat');
   Reset(F);
@@ -18629,7 +18643,7 @@ type
 var
   F: Text;
   S: string;
-  Slots: TMonitorTextSlots absolute MAP.Pad734E;
+  Slots: TMonitorTextSlots absolute MAP.SharedTextPointerStorage;
 begin
   Assign(F, PShortString(@MAP.AuktionTxt)^ + 'Sabotext.txt');
   Reset(F);
@@ -18732,10 +18746,12 @@ begin
     0, $15, $0c, $1f, $24: RotateTileKindAndFrame := Frame;
   else
     begin
-    RotateTileKindAndFrame := RotateTileFrameIndex(PSel16(Sel10Board)^[Tile.Kind].FootprintWidth,
-      PSel16(Sel10Board)^[Tile.Kind].FootprintHeight, Frame mod PSel16(Sel10Board)^[Tile.Kind].FramePeriod);
+    RotateTileKindAndFrame := RotateTileFrameIndex(PTileRenderDefinitions(TileRenderDefinitionsPtr)
+      ^[Tile.Kind].FootprintWidth,
+      PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Tile.Kind].FootprintHeight, Frame mod
+        PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Tile.Kind].FramePeriod);
     case MapFacing of
-      1, 3: Tile.Kind := PSel16(Sel10Board)^[Tile.Kind].QuarterTurnKind;
+      1, 3: Tile.Kind := PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Tile.Kind].QuarterTurnKind;
     end;
     case MapFacing of
       2, 1:
@@ -19276,7 +19292,7 @@ begin
               else R.LandKind:=16;
               end;
               if R.Kind<>12 then begin R.Phase:=0;R.Kind:=255;end
-              else R.Phase:=Integer(R.Phase) mod PRenderKinds(Sel10Board)^[R.Kind].Period;
+              else R.Phase:=Integer(R.Phase) mod PRenderKinds(TileRenderDefinitionsPtr)^[R.Kind].Period;
             end;
             1:begin
               case R.Tile of
@@ -19287,15 +19303,16 @@ begin
               else R.Tile:=2;
               end;
               if R.Kind<>12 then begin R.Phase:=0;R.Kind:=255;end
-              else R.Phase:=Integer(R.Phase) mod PRenderKinds(Sel10Board)^[R.Kind].Period;
+              else R.Phase:=Integer(R.Phase) mod PRenderKinds(TileRenderDefinitionsPtr)^[R.Kind].Period;
             end;
           end;
         if R.Kind=255 then begin AllowGround:=True;HasObject:=False;end
         else
         begin
           HasObject:=True;
-          ObjectIndex:=PRenderKinds(Sel10Board)^[R.Kind].First+
-            Integer(RotateTileKindAndFrame(PTileKindView(@R.Kind)^,R.Phase)) mod PRenderKinds(Sel10Board)^[R.Kind].Period;
+          ObjectIndex:=PRenderKinds(TileRenderDefinitionsPtr)^[R.Kind].First+
+            Integer(RotateTileKindAndFrame(PTileKindView(@R.Kind)^,R.Phase)) mod PRenderKinds(
+            TileRenderDefinitionsPtr)^[R.Kind].Period;
           if Objects^[ObjectIndex].Ground=1 then AllowGround:=True else AllowGround:=False;
         end;
         if AllowGround then
@@ -19345,7 +19362,7 @@ if R.BaseMask then
             GroundIndex:=Background.First[R.Tile]+R.LandKind;
             if R.Kind=255 then TileIndex:=PRenderBases(GroundNumberTablePtr)^[GroundIndex].First+R.Phase
             else TileIndex:=PRenderBases(GroundNumberTablePtr)^[GroundIndex].First+
-              Integer(R.Phase) div PRenderKinds(Sel10Board)^[R.Kind].Period;
+              Integer(R.Phase) div PRenderKinds(TileRenderDefinitionsPtr)^[R.Kind].Period;
             ImageTop:=Integer(R.LandHeight)*9+Heights.Values[R.LandKind];
             R.DestY:=R.ScreenY-ImageTop;
             if R.DestY<=R.LimitY then
@@ -19382,7 +19399,7 @@ BitBlt(MainMapCanvasHandle,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],MinInt3
               Painted:=1;
             end;
           end;
-          ObjectSheet:=PRenderKinds(Sel10Board)^[R.Kind].Sheet;
+          ObjectSheet:=PRenderKinds(TileRenderDefinitionsPtr)^[R.Kind].Sheet;
           TileIndex:=ObjectIndex;
           ImageTop:=R.Height*9+Objects^[TileIndex].Top;
           R.HalfWidth:=Objects^[TileIndex].HalfWidth;
@@ -19468,15 +19485,16 @@ BitBlt(MainMapCanvasHandle,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],MinInt3
         if R.Kind<>255 then
         begin
           R.Height:=GetMaxCellHeight(R.WorldX,R.WorldY);
-          TileIndex:=PRenderKinds(Sel10Board)^[R.Kind].First+
-            Integer(RotateTileKindAndFrame(PTileKindView(@R.Kind)^,R.Phase)) mod PRenderKinds(Sel10Board)^[R.Kind].Period;
+          TileIndex:=PRenderKinds(TileRenderDefinitionsPtr)^[R.Kind].First+
+            Integer(RotateTileKindAndFrame(PTileKindView(@R.Kind)^,R.Phase)) mod PRenderKinds(
+            TileRenderDefinitionsPtr)^[R.Kind].Period;
           ImageTop:=R.Height*9+Objects^[TileIndex].Top;
           R.DestY:=R.ScreenY-ImageTop;
           if R.DestY<=R.LimitY then
           begin
             R.HalfWidth:=Objects^[TileIndex].HalfWidth;
             R.Span:=(1-R.Parity*2)*(32-R.HalfWidth-Objects^[TileIndex].Width2*R.Parity);
-            ObjectSheet:=PRenderKinds(Sel10Board)^[R.Kind].Sheet;
+            ObjectSheet:=PRenderKinds(TileRenderDefinitionsPtr)^[R.Kind].Sheet;
 BitBlt(MainMapCanvasHandle,(1-R.Parity)*R.HalfWidth+R.ScreenX,R.DestY,R.Span,R.LimitY-R.DestY,Dcs[ObjectSheet],
     Objects^[TileIndex].MaskX+(32-R.HalfWidth)*R.Parity,Objects^[TileIndex].MaskY,$008800C6);
 BitBlt(MainMapCanvasHandle,(1-R.Parity)*R.HalfWidth+R.ScreenX,R.DestY,R.Span,R.LimitY-R.DestY,Dcs[ObjectSheet],
@@ -23040,15 +23058,15 @@ begin
     CellY := TileY;
     FallbackMultiplier := $7F;
     Kind := StructureKind;
-    BuildingPrice := GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].InitialRecordedPrice;
+    BuildingPrice := GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].RevenueRate;
     FeeRatioScore := $50;
     AuxiliaryTileCount := 0;
     PositiveDivisorMultiplier := GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Pad0[8];
     ClassZeroCount := 0;
     RequestedCount := 0;
     DistanceLookupValue := Flags.Values[GFX.FindEligibleRegionTileDistance(CellX, CellY,
-      GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Width + CellX - 1,
-      GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Height + CellY - 1)];
+      GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + CellX - 1,
+      GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + CellY - 1)];
     Next := Head;
   end;
   Head := Node;
@@ -23090,8 +23108,8 @@ begin
     CellX := TileX;
     CellY := TileY;
     DistanceLookupValue := Flags.Values[GFX.FindEligibleRegionTileDistance(CellX, CellY,
-      GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Width + CellX - 1,
-      GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Height + CellY - 1)];
+      GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + CellX - 1,
+      GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + CellY - 1)];
     FallbackMultiplier := $7F;
     Next := Head;
     PositiveDivisorMultiplier := GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Pad0[8];
@@ -23099,7 +23117,7 @@ begin
     RequestedCount := 0;
     ValueBand := 0;
     AllocatedPercent := 0;
-    BuildingPrice := GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].InitialRecordedPrice;
+    BuildingPrice := GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].RevenueRate;
     ValueRatioScore := 0;
   end;
   Head := Node;
@@ -24054,7 +24072,7 @@ begin
   DataVal.EndingFinanceColorState[2] := Selected;
   PFinanceCaptionWindowView(MAP.FinanceMenuFormPtr)^.Caption.Text :=
     GFX.FormatScaledInteger(ABRECHNE.ComputeSelectedPropertyValueCharge) + '_' +
-    PFinanceValueLabels(GFX.PPointerSlot(@MAP.Pad734E)^)^[5];
+    PFinanceValueLabels(MAP.SharedTextPointers.CommonCaptionsPtr)^[5];
   PFinanceCaptionControlView(@PFinanceCaptionWindowView(MAP.FinanceMenuFormPtr)^.Caption)^.RestoreBackground(
     PFinanceCaptionWindowView(MAP.FinanceMenuFormPtr)^.Image,
       PFinanceCaptionWindowView(MAP.FinanceMenuFormPtr)^.FinanceBackground);
@@ -24416,11 +24434,11 @@ begin
           2, 3:
           begin
             DrawFinanceText($71, 2, GFX.FormatScaledInteger(MaxValue) + '_' +
-              PFinanceGraphLabels(GFX.PPointerSlot(@MAP.Pad734E)^)^[5], PFinanceItemTableView(@Window)^);
+              PFinanceGraphLabels(MAP.SharedTextPointers.CommonCaptionsPtr)^[5], PFinanceItemTableView(@Window)^);
             DrawFinanceText($72, 2, GFX.FormatScaledInteger((MaxValue + MinValue) div 2) + '_' +
-              PFinanceGraphLabels(GFX.PPointerSlot(@MAP.Pad734E)^)^[5], PFinanceItemTableView(@Window)^);
+              PFinanceGraphLabels(MAP.SharedTextPointers.CommonCaptionsPtr)^[5], PFinanceItemTableView(@Window)^);
             DrawFinanceText($73, 2, GFX.FormatScaledInteger(MinValue) + '_' +
-              PFinanceGraphLabels(GFX.PPointerSlot(@MAP.Pad734E)^)^[5], PFinanceItemTableView(@Window)^);
+              PFinanceGraphLabels(MAP.SharedTextPointers.CommonCaptionsPtr)^[5], PFinanceItemTableView(@Window)^);
           end;
           4, 5:
           begin
@@ -24501,7 +24519,7 @@ begin
       Finance.SecondaryCaption.RestoreBackground(Finance.Image, Finance.BackgroundBitmap);
       Finance.SecondaryCaption.Draw(Finance.Image);
       Finance.ValueCaption.Text := GFX.FormatScaledInteger(ABRECHNE.ComputeSelectedPropertyValueCharge) + '_' +
-        PFinanceLabelPrefix(GFX.PPointerSlot(@MAP.Pad734E)^)^[5];
+        PFinanceLabelPrefix(MAP.SharedTextPointers.CommonCaptionsPtr)^[5];
       if Finance.ValueCaption.Enabled = 0 then
         Finance.ValueCaption.Enable(Finance.Image);
       Finance.ValueCaption.RestoreBackground(Finance.Image, Finance.BackgroundBitmap);
@@ -24534,7 +24552,7 @@ type
   PFinanceMessageSlots = ^TFinanceMessageSlots;
 begin
   RestoreFinanceItemBackground(4, PFinanceItemTableView(@Window));
-  DrawFinanceText(7, 3, PFinanceMessageSlots(GFX.PPointerSlot(@MAP.Pad734E)^)^[14], PFinanceItemTableView(@Window)^);
+  DrawFinanceText(7, 3, PFinanceMessageSlots(MAP.SharedTextPointers.CommonCaptionsPtr)^[14], PFinanceItemTableView(@Window)^);
   TImage(PFinanceImageView(@Window)^.Image).Refresh;
 end;""",
             'hand-written: native operand identities and parameter cleanup; measured in docs/findings.md',
@@ -24731,7 +24749,7 @@ begin
       DrawFinanceText($19, 5, Names.AdvertisingCaptions^[GFX.PByteValue(MAP.ActorStatusPtr)^],
               PFinanceItemTableView(@Window)^);
       DrawFinanceText($1A, 4, GFX.FormatScaledInteger(ABRECHNE.ComputeActorCompanyCharge(1)) + ' ' +
-        PFinanceSummaryLabels(GFX.PPointerSlot(@MAP.Pad734E)^)^[5], PFinanceItemTableView(@Window)^);
+        PFinanceSummaryLabels(MAP.SharedTextPointers.CommonCaptionsPtr)^[5], PFinanceItemTableView(@Window)^);
       DrawFinanceText($1B, 5, Names.RenovationCaptions^[RenovationMode.Current], PFinanceItemTableView(@Window)^);
       for ItemIndex := $6C to $6E do
         if PFinanceCurrentStats(@Window)^.Values[ItemIndex] >= 0 then
@@ -24785,7 +24803,7 @@ begin
         DrawFinanceText(ItemIndex, 2, PFinanceMenuLabels(PFinanceItemTableView(@Window)^.ItemLabels)^[ItemIndex],
           PFinanceItemTableView(@Window)^);
       for ItemIndex := 79 to 81 do
-        DrawFinanceText(ItemIndex, 2, PFinanceGlobalLabels(GFX.PPointerSlot(@MAP.Pad734E)^)^[5],
+        DrawFinanceText(ItemIndex, 2, PFinanceGlobalLabels(MAP.SharedTextPointers.CommonCaptionsPtr)^[5],
           PFinanceItemTableView(@Window)^);
       for ItemIndex := 32 to 33 do
         DrawFinanceText(ItemIndex, 1, PFinanceMenuLabels(PFinanceItemTableView(@Window)^.ItemLabels)^[ItemIndex],
@@ -24797,7 +24815,7 @@ begin
         DrawFinanceText(ItemIndex, 2, PFinanceMenuLabels(PFinanceItemTableView(@Window)^.ItemLabels)^[ItemIndex],
           PFinanceItemTableView(@Window)^);
       for ItemIndex := 53 to 81 do
-        DrawFinanceText(ItemIndex, 2, PFinanceGlobalLabels(GFX.PPointerSlot(@MAP.Pad734E)^)^[5],
+        DrawFinanceText(ItemIndex, 2, PFinanceGlobalLabels(MAP.SharedTextPointers.CommonCaptionsPtr)^[5],
           PFinanceItemTableView(@Window)^);
     end;
     2, 3, 4, 5:
@@ -24973,7 +24991,7 @@ begin
   Finance.Bitmaps[14].LoadFromFile(MAP.BitmapDirectory + 'geldb5pr.BMP');
   DataVal.PNativeFinanceMenuButton(@Finance.MenuButton)^.Initialize(
     @Finance.Bitmaps[13], @Finance.Bitmaps[14],
-    PCommonFinanceLabels(GFX.PPointerSlot(@MAP.Pad734E)^)^[21],
+    PCommonFinanceLabels(MAP.SharedTextPointers.CommonCaptionsPtr)^[21],
     9, 8, 5, $70, $20);
   Finance.Bitmaps[11] := Graphics.TBitmap.Create;
   Finance.Bitmaps[12] := Graphics.TBitmap.Create;
@@ -24984,10 +25002,10 @@ begin
     PFinanceWindowLabels(Finance.WindowLabels)^[31],
     0, 9, $F2, $7C, $82, $12);
   DataVal.PNativeTextLabel(@Finance.PrimaryCaption)^.Initialize(
-    PCommonFinanceLabels(GFX.PPointerSlot(@MAP.Pad734E)^)^[22],
+    PCommonFinanceLabels(MAP.SharedTextPointers.CommonCaptionsPtr)^[22],
     0, 9, 10, 124, 200, $12);
   DataVal.PNativeTextLabel(@Finance.SecondaryCaption)^.Initialize(
-    PCommonFinanceLabels(GFX.PPointerSlot(@MAP.Pad734E)^)^[23],
+    PCommonFinanceLabels(MAP.SharedTextPointers.CommonCaptionsPtr)^[23],
     0, 9, 20, 145, 190, $12);
   DataVal.PNativeTextLabel(@Finance.ValueCaption)^.Initialize(
     '',
@@ -25215,7 +25233,7 @@ type
 const MaxBalance=$7FFFFFFF;MinBalance=-2147483647-1;
 var
  Balance: TBalances absolute MAP.Pad6F30;
- Currency: TCurrencyView absolute MAP.Pad734E;
+ Currency: TCurrencyView absolute MAP.SharedTextPointerStorage;
  Level: Word absolute DataVal.EconomyDifficultyBytes;
 begin
  if (DataVal.EndingFinanceColorState[0]=0) and (Actor>=1) and (
@@ -25630,9 +25648,10 @@ begin
   Region:=PRegionContributionView(SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(Row,Column)));
   case PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassId of
    6:Region^.Kind12AndFootprintCount:=
-     Region^.Kind12AndFootprintCount+LongInt(PTileFootprintContributionTable(MAP.Sel10Board)^[Kind].RegionCounterContribution);
+     Region^.Kind12AndFootprintCount+LongInt(PTileFootprintContributionTable(
+       MAP.TileRenderDefinitionsPtr)^[Kind].RegionCounterContribution);
    else Region^.SecondaryRegionCount:=Region^.SecondaryRegionCount+LongInt(PTileFootprintContributionTable(
-     MAP.Sel10Board)^[Kind].RegionCounterContribution);
+     MAP.TileRenderDefinitionsPtr)^[Kind].RegionCounterContribution);
   end;
   case DataVal.ClassCategories[PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassId] of
    0:begin
@@ -25710,9 +25729,10 @@ begin
   Region:=PRegionContributionView(SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(Row,Column)));
   case PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassId of
    6:Region^.Kind12AndFootprintCount:=
-     Region^.Kind12AndFootprintCount-LongInt(PTileFootprintContributionTable(MAP.Sel10Board)^[Kind].RegionCounterContribution);
+     Region^.Kind12AndFootprintCount-LongInt(PTileFootprintContributionTable(
+       MAP.TileRenderDefinitionsPtr)^[Kind].RegionCounterContribution);
    else Region^.SecondaryRegionCount:=Region^.SecondaryRegionCount-LongInt(PTileFootprintContributionTable(
-     MAP.Sel10Board)^[Kind].RegionCounterContribution);
+     MAP.TileRenderDefinitionsPtr)^[Kind].RegionCounterContribution);
   end;
   case DataVal.ClassCategories[PTileStatisticsRuleTable(MAP.BuildingAttributesPtr)^[Kind].ClassId] of
    0:begin
@@ -25964,8 +25984,8 @@ begin
     begin
       with Current^ do
         if (X <= XCoord) and (Y <= YCoord) and
-           (GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Width + X > XCoord) and
-           (GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Height + Y > YCoord) then
+           (GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + X > XCoord) and
+           (GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + Y > YCoord) then
         begin
           Found := True;
           FindPlacementContainingPoint := Current;
@@ -26049,8 +26069,8 @@ var
   R, C: Byte;
 begin
   Parent := SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(Y, X));
-  for R := Byte(Y) to Byte(GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Width + Y - 1) do
-    for C := Byte(X) to Byte(GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Height + X - 1) do
+  for R := Byte(Y) to Byte(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + Y - 1) do
+    for C := Byte(X) to Byte(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + X - 1) do
     begin
       if MAP.StructureTileKindMap^[R, C] = $0C then
       begin
@@ -26059,15 +26079,16 @@ begin
       end;
       MAP.StructureTileKindMap^[R, C] := $1F;
       GFX.ApplyTileCoarseMapEffect(R, C, $1F, 0);
-      MAP.TileVisualVariantMap^[R, C] := Random(PTileVariantCounts(MAP.Sel10Board)^[31].Count);
+      MAP.TileVisualVariantMap^[R, C] := Random(PTileVariantCounts(MAP.TileRenderDefinitionsPtr)^[
+        31].Count);
       MAP.TileOwnerIdMap^[R, C] := Actor;
     end;
   DARSTELL.RedrawMapRect(Y, X,
-    GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Width,
-    GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Height);
+    GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width,
+    GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height);
   UEMAP2.RefreshOverviewChangedArea(Y, X,
-    GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Width + Y - 1,
-    GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Height + X - 1,
+    GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + Y - 1,
+    GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + X - 1,
     @SCHLUSS.PPointerSlot(MAP.OverviewMapFormPtr)^);
   RegisterPendingPlacement(Byte(Y), Byte(X), Kind, Code);
 end;""",
@@ -26121,29 +26142,32 @@ var I,J,Variant:Byte;Reserved:array[0..4]of Byte;
 begin
  with PNode(P)^ do
  begin
-  if PCompletedPlacementFootprints(MAP.Sel10Board)^[Kind].Count>1 then
+  if PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].Count>1 then
    case Kind of
     $0C,0,$15:Variant:=
-      Byte(LongInt(PCompletedPlacementFootprints(MAP.Sel10Board)^[Kind].VariantStride)*
-        LongInt(Random(PCompletedPlacementFootprints(MAP.Sel10Board)^[Kind].Count)));
+      Byte(LongInt(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].VariantStride)*
+        LongInt(Random(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].Count)));
     $3B:if MAP.TerrainBaseKindMap^[X,Y]=0 then Variant:=1 else Variant:=0;
     else Variant:=0;
    end
   else Variant:=0;
-  for J:=Byte(Y) to Byte(PCompletedPlacementFootprints(MAP.Sel10Board)^[Kind].FootprintHeight+Y-1) do
-   for I:=Byte(X) to Byte(PCompletedPlacementFootprints(MAP.Sel10Board)^[Kind].FootprintWidth+X-1) do
+  for J:=Byte(Y) to Byte(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind]
+    .FootprintHeight+Y-1) do
+   for I:=Byte(X) to Byte(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind]
+     .FootprintWidth+X-1) do
    begin
     GFX.ApplyTileCoarseMapEffect(I,J,$1F,1);
     MAP.StructureTileKindMap^[I,J]:=Kind;
     MAP.TileVisualVariantMap^[I,J]:=Byte(Word(Variant+I-X)+
-      Word(PCompletedPlacementFootprints(MAP.Sel10Board)^[Kind].FootprintWidth)*Word(J-Y));
+      Word(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].FootprintWidth)*Word(J-Y));
    end;
   AddTileToRegionStatistics(Byte(X),Byte(Y),Kind);
-  DARSTELL.RedrawMapRect(X,Y,PCompletedPlacementFootprints(MAP.Sel10Board)^[Kind].FootprintWidth,
-    PCompletedPlacementFootprints(MAP.Sel10Board)^[Kind].FootprintHeight);
+  DARSTELL.RedrawMapRect(X,Y,PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind]
+    .FootprintWidth,
+    PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].FootprintHeight);
   UEMAP2.RefreshOverviewModes1To4Area(
-    X,Y,PCompletedPlacementFootprints(MAP.Sel10Board)^[Kind].FootprintWidth,
-    PCompletedPlacementFootprints(MAP.Sel10Board)^[Kind].FootprintHeight,
+    X,Y,PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].FootprintWidth,
+    PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].FootprintHeight,
     @PByte(MAP.OverviewMapFormPtr)^);
   UBERMENU.RefreshMenu;
  end;
@@ -26208,8 +26232,10 @@ begin
           SmallInt(GFX.MaxInt32(GFX.MinInt32(250,GFX.MaxInt32(C1,C2)+5-1),0)) do
    if (MAP.StructureTileKindMap^[R,C]<$7F) and (MAP.TileVisualVariantMap^[R,C]=0) then
     SetClassifiedNodeStateAtPoint(C,R,Flags.Values[GFX.FindEligibleRegionTileDistance(R,C,
-     PLineRefreshFootprints(MAP.Sel10Board)^[MAP.StructureTileKindMap^[R,C]].FootprintWidth+R-1,
-     PLineRefreshFootprints(MAP.Sel10Board)^[MAP.StructureTileKindMap^[R,C]].FootprintHeight+C-1)]);
+     PLineRefreshFootprints(MAP.TileRenderDefinitionsPtr)^[MAP.StructureTileKindMap^[R,C]]
+       .FootprintWidth+R-1,
+     PLineRefreshFootprints(MAP.TileRenderDefinitionsPtr)^[MAP.StructureTileKindMap^[R,C]]
+       .FootprintHeight+C-1)]);
 end;""",
             'candidate: accumulate line length outside modes 2/3, scan the native clipped margins and refresh inactive tile placements through the verified actor flag view, near',
         ),
@@ -26405,19 +26431,19 @@ begin
        ClearStoredNodeAuxiliaryTiles(At.Y,At.X);RemoveLinkedActorsForSelectedKinds(At.Y,At.X)
          ;ANIM.ClearTileActorsAndSpawnKind37(At.Y,At.X);
        RemoveTileRegionContributions(Byte(At.X),Byte(At.Y),Kind);
-       for I:=Byte(At.X) to Byte(GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Width+At.X-1) do
-        for J:=Byte(At.Y) to Byte(GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Height+At.Y-1) do
+       for I:=Byte(At.X) to Byte(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width+At.X-1) do
+        for J:=Byte(At.Y) to Byte(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height+At.Y-1) do
         begin
          MAP.StructureTileKindMap^[I,J]:=$FF;MAP.TileVisualVariantMap^[I,J]:=0;MAP.RefreshTerrainTile(I,J)
            ;MAP.TileOwnerIdMap^[I,J]:=0;MAP.TileRatingMap^[I,J]:=0;
         end;
        DARSTELL.RedrawMapRect(At.X,At.Y,
-         GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Width,
-         GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Height);
+         GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width,
+         GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height);
        UEMAP2.RefreshOverviewPlacementArea(At.X,
        At.Y,
-       GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Width+At.X-1,
-       GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Height+At.Y-1,
+       GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width+At.X-1,
+       GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height+At.Y-1,
        @PByte(MAP.OverviewMapFormPtr)^);
 
        ANIM.ClearInitialObjectKinds(At.Y,At.X);
@@ -26429,8 +26455,8 @@ begin
      Node:=PNode(FindPlacementContainingPoint(Pos.Y,Pos.X));
      with Node^ do
      begin
-      for R0:=X to GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Width+X-1 do
-       for C0:=Y to GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Height+Y-1 do
+      for R0:=X to GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width+X-1 do
+       for C0:=Y to GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height+Y-1 do
        begin
         ANIM.ClearTileActorsAndSpawnKind37(C0,R0);MAP.StructureTileKindMap^[R0,C0]
           :=$FF;MAP.TileVisualVariantMap^[R0,C0]:=0;
@@ -26447,12 +26473,12 @@ begin
        ANIM.SpawnFloatingValueIndicator(XY,Cost);
       end;
       DARSTELL.RedrawMapBetweenPoints(X,Y,
-        GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Width+X-1,
-        GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Height+Y-1);
+        GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width+X-1,
+        GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height+Y-1);
       UEMAP2.RefreshOverviewPlacementArea(X,
        Y,
-       GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Width+X-1,
-       GFX.PFootprintViews(MAP.Sel10Board)^[Kind].Height+Y-1,
+       GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width+X-1,
+       GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height+Y-1,
        @PByte(MAP.OverviewMapFormPtr)^);
 
      end;
@@ -27061,7 +27087,7 @@ var
   Menu: PMenuHeaderView absolute MenuWindowOffset;
   Bitmaps: TUpperMenuBitmaps absolute SharedBitmapStorage;
   Texts: PMenuTextLines absolute MenuTextTablePointer;
-  Player: TUpperMenuPlayer absolute Pad734E;
+  Player: TUpperMenuPlayer absolute SharedTextPointerStorage;
 begin
   SourceDC := Bitmaps.Bitmap600A.Canvas.Handle;
   for I := 0 to 10 do
@@ -27128,7 +27154,7 @@ type
   end;
 var
   Texts:PMenuTextLines absolute MenuTextTablePointer;
-  Player:TUpperMenuPlayer absolute Pad734E;
+  Player:TUpperMenuPlayer absolute SharedTextPointerStorage;
   Mode:Word absolute MenuMode;
   Menu:Pointer absolute MenuWindowOffset;
 begin
@@ -29796,7 +29822,7 @@ var
   Patterns: PRenderPatterns absolute MAP.Pad54F6;
   TileData: TTileDrawParametersView absolute DataVal.PadData1200_0000;
   Handles: TRenderHandles absolute MAP.PalmAtlasDC;
-  Suffix: TRenderSuffix absolute MAP.Pad734E;
+  Suffix: TRenderSuffix absolute MAP.SharedTextPointerStorage;
 begin
   X := TileX;
   Y := TileY;
@@ -29850,7 +29876,8 @@ begin
           SpriteOrActorIndex := PRenderIndices(MAP.GroundNumberTablePtr)^[TileData.SpriteBase[SpriteOrActorIndex] +
             GetRotatedTileVariant(TileX, TileY)].Hi
             + DUMMY.ReadBoundedTileVisualVariant(TileX, TileY) div
-  DARSTELL.PSel16(Sel10Board)^[DUMMY.ReadBoundedStructureTileKind(TileX, TileY)].FramePeriod
+  DARSTELL.PTileRenderDefinitions(TileRenderDefinitionsPtr)^[DUMMY.ReadBoundedStructureTileKind(
+    TileX, TileY)].FramePeriod
         else SpriteOrActorIndex := PRenderIndices(MAP.GroundNumberTablePtr)^[TileData.SpriteBase[SpriteOrActorIndex] +
           GetRotatedTileVariant(TileX, TileY)].Hi
             + DUMMY.ReadBoundedTileVisualVariant(TileX, TileY);
@@ -29937,8 +29964,9 @@ begin
             begin
               Frame := DARSTELL.RotateTileKindAndFrame(DARSTELL.PTileKindView(@Draw.Kind)^,
   DUMMY.ReadBoundedTileVisualVariant(X, Y));
-              Draw.Pattern := PRenderTileTypes(Sel10Board)^[Draw.Kind].FirstPattern
-                + Frame mod DARSTELL.PSel16(Sel10Board)^[Draw.Kind].FramePeriod;
+              Draw.Pattern := PRenderTileTypes(TileRenderDefinitionsPtr)^[Draw.Kind].FirstPattern
+                + Frame mod DARSTELL.PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Draw.Kind]
+            .FramePeriod;
               if (DUMMY.ReadBoundedTerrainSlopeKind(X, Y) <> 16) and (Patterns^[Draw.Pattern].Behind = 1) then
               begin
                 Draw.Height := GFX.GetMaxCellHeight(X, Y);
@@ -30028,13 +30056,14 @@ begin
             begin
               Frame := DARSTELL.RotateTileKindAndFrame(DARSTELL.PTileKindView(@Draw.Kind)^,
   DUMMY.ReadBoundedTileVisualVariant(X, Y));
-              Draw.Pattern := PRenderTileTypes(Sel10Board)^[Draw.Kind].FirstPattern
-                + Frame mod DARSTELL.PSel16(Sel10Board)^[Draw.Kind].FramePeriod;
+              Draw.Pattern := PRenderTileTypes(TileRenderDefinitionsPtr)^[Draw.Kind].FirstPattern
+                + Frame mod DARSTELL.PTileRenderDefinitions(TileRenderDefinitionsPtr)^[Draw.Kind]
+            .FramePeriod;
               if (Patterns^[Draw.Pattern].Occlusion <> 1) and not ((PRenderSlots(Slots)^[SpriteOrActorIndex].Kind >= 17)
                   and (PRenderSlots(Slots)^[SpriteOrActorIndex].Kind <= 22) and (Patterns^[Draw.Pattern].Occlusion = 2)) then
               begin
                 Draw.Height := GFX.GetMaxCellHeight(X, Y);
-                Draw.Sheet := PRenderTileTypes(Sel10Board)^[Draw.Kind].Sheet;
+                Draw.Sheet := PRenderTileTypes(TileRenderDefinitionsPtr)^[Draw.Kind].Sheet;
                 Draw.DrawHeight := Patterns^[Draw.Pattern].Height;
                 Draw.SourceX := Patterns^[Draw.Pattern].SourceX;
                 Draw.SourceY := Patterns^[Draw.Pattern].SourceY;
@@ -30485,8 +30514,10 @@ begin
   begin
     GFX.NormalizeMapPoint(MAP.PLongIntValue(@TileX)^, Spot);
     PWordValue(@PreviewKindStorage[0])^ := ReadBoundedStructureTileKind(Spot.X, Spot.Y);
-    for J := 0 to GFX.PFootprintViews(Sel10Board)^[PWordValue(@PreviewKindStorage[0])^].Width - 1 do
-      for K := 0 to GFX.PFootprintViews(Sel10Board)^[PWordValue(@PreviewKindStorage[0])^].Height - 1 do
+    for J := 0 to GFX.PFootprintViews(TileRenderDefinitionsPtr)^[PWordValue(@PreviewKindStorage[0])
+      ^].Width - 1 do
+      for K := 0 to GFX.PFootprintViews(TileRenderDefinitionsPtr)^[PWordValue(@PreviewKindStorage[0]
+        )^].Height - 1 do
       begin
         X := Integer(Spot.X) + J;
         Y := Integer(Spot.Y) + K;
@@ -30539,13 +30570,15 @@ var
 begin
   for I := $2F to $578 do
     if (PVisibleActorSlots(Slots)^[I].TileX >= TileX) and
-       (PVisibleActorSlots(Slots)^[I].TileX < PSignedFootprintViews(Sel10Board)^[Byte(TileKind)].Width + TileX) and
+       (PVisibleActorSlots(Slots)^[I].TileX < PSignedFootprintViews(TileRenderDefinitionsPtr)^[Byte(
+         TileKind)].Width + TileX) and
        (PVisibleActorSlots(Slots)^[I].TileY >= TileY) and
-       (PVisibleActorSlots(Slots)^[I].TileY < PSignedFootprintViews(Sel10Board)^[Byte(TileKind)].Height + TileY) and
+       (PVisibleActorSlots(Slots)^[I].TileY < PSignedFootprintViews(TileRenderDefinitionsPtr)^[Byte(
+         TileKind)].Height + TileY) and
        (PVisibleActorSlots(Slots)^[I].Kind = $26) then
       RemoveActorSlot(I);
 end;""",
-            'hand-written: 17:0x6bac (174 bytes, FAR retf 6, 57 instructions) from probe .scratch/seg17-bac (byte-identical apart from the two global addresses): for I := $2F to $578 with the bound as an immediate and the je/jmp back-edge inversion the 1111-byte body forces, then a five-operand short-circuit and over the 40-byte object (S0 >= A1, S0 < Sel10Board^[Byte(A2)].W6 + A1, S1 >= A0, S1 < ...W8 + A0, B17 = $26) whose false arms all jump to the loop test, body RemoveActorSlot(I). Coordinates are SmallInt and the kind is Byte; the slot/cell records are declared inside the routine: Word operands widen the compares to cdq/cmp-dx pairs the target does not have, and the cell stride is 16 with signed fields at +6/+8; round 712',
+            'hand-written: 17:0x6bac (174 bytes, FAR retf 6, 57 instructions) from probe .scratch/seg17-bac (byte-identical apart from the two global addresses): for I := $2F to $578 with the bound as an immediate and the je/jmp back-edge inversion the 1111-byte body forces, then a five-operand short-circuit and over the 40-byte object (S0 >= A1, S0 < TileRenderDefinitionsPtr^[Byte(A2)].W6 + A1, S1 >= A0, S1 < ...W8 + A0, B17 = $26) whose false arms all jump to the loop test, body RemoveActorSlot(I). Coordinates are SmallInt and the kind is Byte; the slot/cell records are declared inside the routine: Word operands widen the compares to cdq/cmp-dx pairs the target does not have, and the cell stride is 16 with signed fields at +6/+8; round 712',
         ),
         (
             'procedure ClearInitialObjectKinds(UnusedFirst, UnusedSecond: Word);',
@@ -31609,10 +31642,10 @@ begin
         end;
     end;
   CheckFootprint:
-    for I := 0 to PFootprintTable(MAP.Sel10Board)^[PreviewKind].Width - 1 do
-      for J := 0 to PFootprintTable(MAP.Sel10Board)^[PreviewKind].Height - 1 do
+    for I := 0 to PFootprintTable(MAP.TileRenderDefinitionsPtr)^[PreviewKind].Width - 1 do
+      for J := 0 to PFootprintTable(MAP.TileRenderDefinitionsPtr)^[PreviewKind].Height - 1 do
       begin
-        N := J + 1 + Integer(PFootprintTable(MAP.Sel10Board)^[PreviewKind].Height * Word(I));
+        N := J + 1 + Integer(PFootprintTable(MAP.TileRenderDefinitionsPtr)^[PreviewKind].Height * Word(I));
         case MAP.ActiveMapToolMode of
           8, $15:
             if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in Existing.Kinds) then
@@ -31654,8 +31687,8 @@ begin
             end
             else
             begin
-              I := PFootprintTable(MAP.Sel10Board)^[PreviewKind].Width - 1;
-              J := PFootprintTable(MAP.Sel10Board)^[PreviewKind].Height - 1;
+              I := PFootprintTable(MAP.TileRenderDefinitionsPtr)^[PreviewKind].Width - 1;
+              J := PFootprintTable(MAP.TileRenderDefinitionsPtr)^[PreviewKind].Height - 1;
             end;
         else
           if not Invalid then
@@ -35378,8 +35411,8 @@ begin
           ANIM.RemoveActorSlot(K);
   end;
   Node := PClassifiedBuildingNodeView(WORLDOBJ.FindClassifiedNodeAtPoint(Y, X));
-  for I := Byte(X) to Byte(PUnsignedFootprintTable(Sel10Board)^[Kind].Width + X - 1) do
-    for J := Byte(Y) to Byte(PUnsignedFootprintTable(Sel10Board)^[Kind].Height + Y - 1) do
+  for I := Byte(X) to Byte(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width + X - 1) do
+    for J := Byte(Y) to Byte(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height + Y - 1) do
       StructureTileKindMap^[I, J] := Kind;
   Node^.Kind := Kind;
   if Kind in DataVal.StockInitializedBuildingKinds then
@@ -35399,10 +35432,11 @@ begin
       Percent := 0;
     end;
   end;
-  DARSTELL.RedrawMapRect(X, Y, PUnsignedFootprintTable(Sel10Board)^[Kind].Width + X - 1,
-    PUnsignedFootprintTable(Sel10Board)^[Kind].Height + Y - 1);
-  UEMAP2.RefreshOverviewChangedArea(X, Y, PUnsignedFootprintTable(Sel10Board)^[Kind].Width + X - 1,
-    PUnsignedFootprintTable(Sel10Board)^[Kind].Height + Y - 1, @PChar(OverviewMapFormPtr)^);
+  DARSTELL.RedrawMapRect(X, Y, PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width + X - 1,
+    PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height + Y - 1);
+  UEMAP2.RefreshOverviewChangedArea(X, Y, PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind]
+    .Width + X - 1,
+    PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height + Y - 1, @PChar(OverviewMapFormPtr)^);
 end;""",
             'shape only: 219 instructions, 12 call(s), absolute address means it is not expressible, pops 3 word(s), near',
         ),
@@ -35464,7 +35498,7 @@ end;""",
         ),
         (
             'procedure SetBuildingFootprintOwner(Position: LongInt; Actor: Byte);',
-            """procedure SetBuildingFootprintOwner(Position: LongInt; Actor: Byte);
+            r"""procedure SetBuildingFootprintOwner(Position: LongInt; Actor: Byte);
 type
   TPlacementKindView = packed record
     Pad0: array[0..6] of Byte;
@@ -35486,30 +35520,39 @@ begin
   begin
     with PPlacementKindView(WORLDOBJ.FindPlacementContainingPoint(Coord.Hi, Coord.Lo))^ do
     begin
-      for I := Byte(Coord.Lo) to Byte(PUnsignedFootprintTable(Sel10Board)^[Kind].Width + Coord.Lo - 1) do
-        for J := Byte(Coord.Hi) to Byte(PUnsignedFootprintTable(Sel10Board)^[Kind].Height + Coord.Hi - 1) do
+      for I := Byte(Coord.Lo) to Byte(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind]
+        .Width + Coord.Lo - 1) do
+        for J := Byte(Coord.Hi) to Byte(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind]
+          .Height + Coord.Hi - 1) do
           TileOwnerIdMap^[I, J] := Actor;
       DARSTELL.RedrawMapRect(Coord.Lo, Coord.Hi,
-        PUnsignedFootprintTable(Sel10Board)^[Kind].Width + Coord.Lo - 1,
-        PUnsignedFootprintTable(Sel10Board)^[Kind].Height + Coord.Hi - 1);
+        PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width + Coord.Lo - 1,
+        PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height + Coord.Hi - 1);
       UEMAP2.RefreshOverviewChangedArea(Coord.Lo, Coord.Hi,
-        PUnsignedFootprintTable(Sel10Board)^[Kind].Width + Coord.Lo - 1,
-        PUnsignedFootprintTable(Sel10Board)^[Kind].Height + Coord.Hi - 1, @PChar(OverviewMapFormPtr)^);
+        PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width + Coord.Lo - 1,
+        PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height + Coord.Hi - 1, @PChar(
+          OverviewMapFormPtr)^);
     end;
   end
   else if StructureTileKindMap^[Coord.Lo, Coord.Hi] <> $FF then
   begin
-    for I := Byte(Coord.Lo) to Byte(PUnsignedFootprintTable(Sel10Board)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]].Width
+    for I := Byte(Coord.Lo) to Byte(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[
+      StructureTileKindMap^[Coord.Lo, Coord.Hi]].Width
       + Coord.Lo - 1) do
-      for J := Byte(Coord.Hi) to Byte(PUnsignedFootprintTable(Sel10Board)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]]
+      for J := Byte(Coord.Hi) to Byte(PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[
+        StructureTileKindMap^[Coord.Lo, Coord.Hi]]
         .Height + Coord.Hi - 1) do
         TileOwnerIdMap^[I, J] := Actor;
     DARSTELL.RedrawMapRect(Coord.Lo, Coord.Hi,
-      PUnsignedFootprintTable(Sel10Board)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]].Width + Coord.Lo - 1,
-      PUnsignedFootprintTable(Sel10Board)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]].Height + Coord.Hi - 1);
+      PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]]
+        .Width + Coord.Lo - 1,
+      PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]]
+        .Height + Coord.Hi - 1);
     UEMAP2.RefreshOverviewChangedArea(Coord.Lo, Coord.Hi,
-      PUnsignedFootprintTable(Sel10Board)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]].Width + Coord.Lo - 1,
-      PUnsignedFootprintTable(Sel10Board)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]].Height + Coord.Hi - 1,
+      PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]]
+        .Width + Coord.Lo - 1,
+      PUnsignedFootprintTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[Coord.Lo, Coord.Hi]]
+        .Height + Coord.Hi - 1,
         @PChar(OverviewMapFormPtr)^);
   end;
 end;""",
@@ -35860,8 +35903,8 @@ begin
   DemolishTileOrBuilding(Coord, 0);
   ClearInitialObjectKinds(Y, X);
   if not (Kind in TerrainLikeStructureKinds) then
-    for J := X to PSignedFootprintTable(Sel10Board)^[Kind].Width + X - 1 do
-      for I := Y to PSignedFootprintTable(Sel10Board)^[Kind].Height + Y - 1 do
+    for J := X to PSignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width + X - 1 do
+      for I := Y to PSignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height + Y - 1 do
         SpawnActorAtPosition(MAP.PLongIntValue(@J)^, $DB);
 end;""",
             'shape only: 67 instructions, 5 call(s), absolute address means it is not expressible, pops 2 word(s), near',
@@ -37065,8 +37108,8 @@ var
   I, J: Integer;
 begin
   IsBuildFootprintTerrainClear := True;
-  for I := X to PBuildFootprintTable(Sel10Board)^[Kind].Width + X - 1 do
-    for J := Y to PBuildFootprintTable(Sel10Board)^[Kind].Height + Y - 1 do
+  for I := X to PBuildFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width + X - 1 do
+    for J := Y to PBuildFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height + Y - 1 do
       if not IsValidMapPoint(I, J) then
         IsBuildFootprintTerrainClear := False
       else if not (StructureTileKindMap^[I, J] in TerrainLikeStructureKinds) then
@@ -37100,10 +37143,10 @@ begin
   HasNearbyActorTag01Tile := False;
   Found := False;
   I := X - 1 - 1;
-  while (PBuildFootprintTable(Sel10Board)^[Kind].Width + X - 1 + 2 >= I) and not Found do
+  while (PBuildFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width + X - 1 + 2 >= I) and not Found do
   begin
     J := Y - 1 - 1;
-    while (PBuildFootprintTable(Sel10Board)^[Kind].Height + Y - 1 + 2 >= J) and not Found do
+    while (PBuildFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height + Y - 1 + 2 >= J) and not Found do
     begin
       if IsValidMapPoint(I, J) and not (StructureTileKindMap^[I, J] in TerrainLikeStructureKinds) and
         (TileOwnerIdMap^[I, J] = Actor) and
@@ -37145,8 +37188,8 @@ begin
       if PActorByteTable(AIBuildBeforeCoverageFlags)^[Actor] <> 0 then
         IsValidActorBuildSite := True
       else if HasActorRoadCoverage(Actor, X, Y,
-        Byte(PBuildFootprintTable(Sel10Board)^[Kind].Width),
-        Byte(PBuildFootprintTable(Sel10Board)^[Kind].Height)) then
+        Byte(PBuildFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width),
+        Byte(PBuildFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height)) then
       begin
         if MeetsActorBuildSiteRules then
           IsValidActorBuildSite := True;
@@ -37165,8 +37208,10 @@ begin
   if SeedRegionId <> 0 then
     while not Found and (Attempts <= 50) do
     begin
-      X := Random(SearchSpan) + (SeedX - SearchRadius - PBuildFootprintTable(Sel10Board)^[Kind].Width + 1);
-      Y := Random(SearchSpan) + (SeedY - SearchRadius - PBuildFootprintTable(Sel10Board)^[Kind].Height + 1);
+      X := Random(SearchSpan) + (SeedX - SearchRadius - PBuildFootprintTable(
+        TileRenderDefinitionsPtr)^[Kind].Width + 1);
+      Y := Random(SearchSpan) + (SeedY - SearchRadius - PBuildFootprintTable(
+        TileRenderDefinitionsPtr)^[Kind].Height + 1);
       if IsValidActorBuildSite(X, Y) then
       begin
         Found := True;
@@ -37242,8 +37287,8 @@ var
   TileSets: TConstructionTileSets absolute DataVal.PadData1200_018A;
 begin
   GFX.ClearCoordinateQueue(@PPFootprintRouteQueueRows(@MAP.AIQueues.FootprintRouteQueues)^^[Actor]);
-  MaxX := PBuildFootprintTable(Sel10Board)^[Kind].Width + Coord.X - 1;
-  MaxY := PBuildFootprintTable(Sel10Board)^[Kind].Height + Coord.Y - 1;
+  MaxX := PBuildFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width + Coord.X - 1;
+  MaxY := PBuildFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height + Coord.Y - 1;
   for TileX := Coord.X - 2 to MaxX + 2 do
     for TileY := Coord.Y - 2 to MaxY + 2 do
       if (StructureTileKindMap^[TileX, TileY] in DataVal.TerrainLikeStructureKinds) and
@@ -37340,8 +37385,10 @@ begin
     Kind := PActorByteTable(AIChosenBuildingTablePtr)^[Actor];
     LowestHeight := DataVal.LevelingMinHeightSeedBytes[0];
     HighestHeight := 0;
-    for TileX := FootprintOrigin.X - 1 to PBuildFootprintTable(Sel10Board)^[Kind].Width + FootprintOrigin.X - 1 do
-      for TileY := FootprintOrigin.Y - 1 to PBuildFootprintTable(Sel10Board)^[Kind].Height + FootprintOrigin.Y - 1 do
+    for TileX := FootprintOrigin.X - 1 to PBuildFootprintTable(TileRenderDefinitionsPtr)^[Kind]
+      .Width + FootprintOrigin.X - 1 do
+      for TileY := FootprintOrigin.Y - 1 to PBuildFootprintTable(TileRenderDefinitionsPtr)^[Kind]
+        .Height + FootprintOrigin.Y - 1 do
       begin
         LowestHeight := GFX.MinInt32(LowestHeight, TerrainHeightMap^[TileX, TileY]);
         HighestHeight := GFX.MaxInt32(HighestHeight, TerrainHeightMap^[TileX, TileY]);
@@ -37370,12 +37417,12 @@ begin
     Done := False;
     Code := 0;
     ColCount := 1;
-    Cols := PBuildFootprintTable(Sel10Board)^[Kind].Width + 1;
+    Cols := PBuildFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width + 1;
     TileX := Random(Cols);
     while (ColCount <= Cols) and (not Done) do
     begin
       RowCount := 1;
-      Rows := PBuildFootprintTable(Sel10Board)^[Kind].Height + 1;
+      Rows := PBuildFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height + 1;
       TileY := Random(Rows);
       while (RowCount <= Rows) and (not Done) do
       begin
@@ -37773,7 +37820,8 @@ begin
         Inc(PActorBuildStepCounters(AIBuildStepStateTablePtr)^[Actor].SeedAttempts);
         if PActorBuildStepCounters(AIBuildStepStateTablePtr)^[Actor].SeedAttempts >
           MinInt32(8,
-            PBuildSearchBudgetTable(Sel10Board)^[PActorByteTable(AIChosenBuildingTablePtr)^[Actor]].SearchBudgetFactor) * 4
+            PBuildSearchBudgetTable(TileRenderDefinitionsPtr)^[PActorByteTable(
+            AIChosenBuildingTablePtr)^[Actor]].SearchBudgetFactor) * 4
     then
         begin
           PActorByteTable(AIBuildStateTablePtr)^[Actor] := $a;
@@ -37877,7 +37925,7 @@ begin
       end;
   end;
 end;""",
-            'hand-written: twelve arms in source order 11,9,8,0,1,2,3,4,5,6,7,10 per the CS:0x244b table, twelve untyped procedure-local WLB constants in the 0x234b..0x244a pool, AIBuildStepStateTablePtr pointee is a 12-byte record indexed A0-2 with fields at +2/+4/+8/+10, Sel10Board cast to a 16-byte record with an Integer at +10, N: Integer is the only local, pops 1 word(s), near',
+            'hand-written: twelve arms in source order 11,9,8,0,1,2,3,4,5,6,7,10 per the CS:0x244b table, twelve untyped procedure-local WLB constants in the 0x234b..0x244a pool, AIBuildStepStateTablePtr pointee is a 12-byte record indexed A0-2 with fields at +2/+4/+8/+10, TileRenderDefinitionsPtr cast to a 16-byte record with an Integer at +10, N: Integer is the only local, pops 1 word(s), near',
         ),
         (
             'procedure BalanceActorLoans(ActorIndex: Byte);',
@@ -38049,7 +38097,7 @@ begin
               begin
                 if PBuildingEventPriceTable(BuildingPricesPtr)^[BuildingKind].BasePrice <= 10 then
                   ArmTimedEvent(9, Actor, 0, PBuildingEventPriceTable(BuildingPricesPtr)
-                    ^[BuildingKind].InitialRecordedPrice * 2, 0, BuildingOrigin.Y,
+                    ^[BuildingKind].RevenueRate * 2, 0, BuildingOrigin.Y,
                     BuildingOrigin.X)
                 else
                   ArmTimedEvent(9, Actor, 0, PBuildingEventPriceTable(BuildingPricesPtr)^[BuildingKind].BasePrice div 4, 0,
@@ -40618,7 +40666,8 @@ begin
         begin
           StructureTileKindMap^[Col, Row] := $0C;
           TileVisualVariantMap^[Col, Row] := Byte(Integer(TileVisualVariantMap^[Col, Row] *
-            PSel16(Sel10Board)^[12].FramePeriod) + Random(PWordValue(@PSel16(Sel10Board)^[12].VariantCountLowByte)^));
+            PTileRenderDefinitions(TileRenderDefinitionsPtr)^[12].FramePeriod) + Random(PWordValue(
+            @PTileRenderDefinitions(TileRenderDefinitionsPtr)^[12].VariantCountLowByte)^));
         end;
       end;
     end;
@@ -42031,9 +42080,9 @@ begin
     Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 21].Top) + 8,
     Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 21].Right) -
     Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 21].Left),
-    0, 1, POverviewCloseCaptionView(POverviewPointerSlot(@MAP.Pad734E[0])^)^.Text);
+    0, 1, POverviewCloseCaptionView(MAP.SharedTextPointers.CommonCaptionsPtr)^.Text);
 end;""",
-            'native 23:3eee: font9 caption from pointer at Pad734E[0] plusd00, cell21 geometry in row176; signed word arithmetic and typed var receiver, complete145-byte extent; prefix view only, full bank extent unverified',
+            r"""native 23:3eee: font9 caption from pointer at SharedTextPointerStorage[0] plusd00, cell21 geometry in row176; signed word arithmetic and typed var receiver, complete145-byte extent; prefix view only, full bank extent unverified""",
         ),
                 ('procedure CloseOverviewWindow(var Window: TOverviewWindowView);', r"""procedure CloseOverviewWindow;
 begin
@@ -43572,11 +43621,11 @@ _RECOVERED_METHOD_LOCALS: dict[tuple[str, str], str] = {
 """,
     ('TAuktionsform', 'knopfimageMouseDown'): r"""var Tables:TAuctionSabotageTablesView absolute DATAVAL.Data1600;
 A: TAuctionStateView absolute MAP.Pad653E;
-R: TAuctionSabotageCaptionView absolute MAP.Pad734E;
+R: TAuctionSabotageCaptionView absolute MAP.SharedTextPointerStorage;
 """,
     ('TAuktionsform', 'FormKeyDown'): r"""var Tables:TAuctionSabotageTablesView absolute DATAVAL.Data1600;
 A: TAuctionStateView absolute MAP.Pad653E;
-R: TAuctionSabotageCaptionView absolute MAP.Pad734E;
+R: TAuctionSabotageCaptionView absolute MAP.SharedTextPointerStorage;
 """,
     ('TAuktionsform', 'leisteMouseDown'): r"""var A: TAuctionStateView absolute MAP.Pad653E;
 DragOrigin:TPoint absolute MAP.WindowDragOffset;
@@ -43606,7 +43655,7 @@ Src,Dest:Word;
 var Tables:TAuctionSabotageTablesView absolute DATAVAL.Data1600;
 WindowState: TSabotageWindowView absolute MAP.Pad65C0;
 SelectionState:TAuctionStateView absolute MAP.Pad653E;
-Captions: TAuctionSabotageCaptionView absolute MAP.Pad734E;
+Captions: TAuctionSabotageCaptionView absolute MAP.SharedTextPointerStorage;
 Items:PSabotageListEntries absolute MAP.SabotageActionsPtr;
 ItemIndex:ShortInt;
 Row:Integer;
@@ -43614,10 +43663,11 @@ Src,Dest:Word;
 """,
     ('TSabowin', 'Malbuttonpressed'): r"""var Tables:TAuctionSabotageTablesView absolute DATAVAL.Data1600;
 WindowState: TSabotageWindowView absolute MAP.Pad65C0;
-Captions: TAuctionSabotageCaptionView absolute MAP.Pad734E;
+Captions: TAuctionSabotageCaptionView absolute MAP.SharedTextPointerStorage;
 SourceDC,DestinationDC: Word;
 """,
-    ('TSabowin', 'Malbuttonunpressed'): 'var Captions: TAuctionSabotageCaptionView absolute MAP.Pad734E;\n',
+    ('TSabowin', 'Malbuttonunpressed'): r"""var Captions: TAuctionSabotageCaptionView absolute MAP.SharedTextPointerStorage;
+""",
     ('TSabowin', 'Schreibaufpressedbutton'): 'var Tables:TAuctionSabotageTablesView absolute DATAVAL.Data1600;\n',
     ('TSabowin', 'Schreibaufunpressedbutton'): 'var Tables:TAuctionSabotageTablesView absolute DATAVAL.Data1600;\n',
     ('TSabowin', 'ErneuerFenster'): r"""var Tables:TAuctionSabotageTablesView absolute DATAVAL.Data1600;
@@ -43626,7 +43676,7 @@ SourceDC,DestinationDC: Word;
 """,
     ('TAuktionsform', 'knopfimageMouseUp'): r"""var Tables:TAuctionSabotageTablesView absolute DATAVAL.Data1600;
 A: TAuctionStateView absolute MAP.Pad653E;
-R: TAuctionSabotageCaptionView absolute MAP.Pad734E;
+R: TAuctionSabotageCaptionView absolute MAP.SharedTextPointerStorage;
 """,
     ('TAuktionsform', 'leisteMouseUp'): r"""var Tables:TAuctionSabotageTablesView absolute DATAVAL.Data1600;
 A: TAuctionStateView absolute MAP.Pad653E;
@@ -45834,7 +45884,7 @@ end;""",
             DrawFinanceText($19, 5, Names.AdvertisingCaptions^[GFX.PByteValue(MAP.ActorStatusPtr)^],
               PFinanceItemTableView(Self)^);
             DrawFinanceText($1A, 4, GFX.FormatScaledInteger(ABRECHNE.ComputeActorCompanyCharge(1)) + ' ' +
-              PFinanceGlobalLabels(GFX.PPointerSlot(@MAP.Pad734E)^)^[5], PFinanceItemTableView(Self)^);
+              PFinanceGlobalLabels(MAP.SharedTextPointers.CommonCaptionsPtr)^[5], PFinanceItemTableView(Self)^);
           end;
           TImage(PFinanceInteractionView(Self)^.Image).Refresh;
           SOUND.PlaySoundEffect(10);
@@ -45848,7 +45898,7 @@ end;""",
             DrawFinanceText($19, 5, Names.AdvertisingCaptions^[GFX.PByteValue(MAP.ActorStatusPtr)^],
               PFinanceItemTableView(Self)^);
             DrawFinanceText($1A, 4, GFX.FormatScaledInteger(ABRECHNE.ComputeActorCompanyCharge(1)) + ' ' +
-              PFinanceGlobalLabels(GFX.PPointerSlot(@MAP.Pad734E)^)^[5], PFinanceItemTableView(Self)^);
+              PFinanceGlobalLabels(MAP.SharedTextPointers.CommonCaptionsPtr)^[5], PFinanceItemTableView(Self)^);
           end;
           TImage(PFinanceInteractionView(Self)^.Image).Refresh;
           SOUND.PlaySoundEffect(10);

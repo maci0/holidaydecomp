@@ -79,7 +79,7 @@ end;
 procedure AllocateGameDataTables;
 begin
   GetMem(PPointerSlot(@MAP.Pad54F6)^, $3F18);
-  GetMem(MAP.Sel10Board, $7F0);
+  GetMem(MAP.TileRenderDefinitionsPtr, $7F0);
   GetMem(PPointerSlot(@MAP.Pad54DC[6])^, $69C);
   GetMem(MAP.GroundNumberTablePtr, $17C);
   GetMem(PPointerSlot(@MAP.Pad54DC[2])^, $63C);
@@ -124,7 +124,7 @@ end;
 procedure ReleaseGameDataTables;
 begin
   FreeMem(PPointerSlot(@MAP.Pad54F6)^, $3F18);
-  FreeMem(PPointerSlot(@MAP.Sel10Board)^, $7F0);
+  FreeMem(PPointerSlot(@MAP.TileRenderDefinitionsPtr)^, $7F0);
   FreeMem(PPointerSlot(@MAP.Pad54DC[6])^, $69C);
   FreeMem(PPointerSlot(@MAP.GroundNumberTablePtr)^, $17C);
   FreeMem(PPointerSlot(@MAP.Pad54DC[2])^, $63C);
