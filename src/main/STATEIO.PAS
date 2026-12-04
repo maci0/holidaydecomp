@@ -169,28 +169,28 @@ const
   RegionIdGridBytes = 126 * 251 * 2;
 begin
  {$I-}
- BlockRead(StateFile,DATEN.GameOptionSaveBytes[$13],1);
+ BlockRead(StateFile,DATEN.NewsAudioAndPauseFlags[1],1);
  BlockRead(StateFile,DATEN.ScheduledEventPhaseSaveView,2);
  BlockRead(StateFile,MAP.MidiVolumeBits,4);
  BlockRead(StateFile,MAP.WaveEffectsVolume,4);
  BlockRead(StateFile,MAP.NewsVolume,4);
  BlockRead(StateFile,DATEN.GameOptionSaveBytes[$0],1);
  BlockRead(StateFile,DATEN.GameOptionSaveBytes[$1],1);
- BlockRead(StateFile,DATEN.GameOptionSaveBytes[$3],1);
- BlockRead(StateFile,DATEN.GameOptionSaveBytes[$4],1);
- BlockRead(StateFile,DATEN.GameOptionSaveBytes[$5],1);
- BlockRead(StateFile,DATEN.GameOptionSaveBytes[$6],1);
- BlockRead(StateFile,DATEN.GameOptionSaveBytes[$7],1);
- BlockRead(StateFile,DATEN.GameOptionSaveBytes[$D],1);
- BlockRead(StateFile,DATEN.GameOptionSaveBytes[$C],1);
- BlockRead(StateFile,DATEN.GameOptionSaveBytes[$8],1);
- BlockRead(StateFile,DATEN.GameOptionSaveBytes[$9],1);
- BlockRead(StateFile,DATEN.GameOptionSaveBytes[$A],1);
- BlockRead(StateFile,DATEN.GameOptionSaveBytes[$B],1);
- BlockRead(StateFile,DATEN.GameOptionSaveBytes[$F],1);
- BlockRead(StateFile,DATEN.GameOptionSaveBytes[$10],1);
- BlockRead(StateFile,DATEN.GameOptionSaveBytes[$11],1);
- BlockRead(StateFile,DATEN.GameOptionSaveBytes[$12],1);
+ BlockRead(StateFile,DATEN.ActorUpdateFlags[1],1);
+ BlockRead(StateFile,DATEN.MapOverlayFlags[0],1);
+ BlockRead(StateFile,DATEN.MapOverlayFlags[1],1);
+ BlockRead(StateFile,DATEN.MusicOptionBytes[0],1);
+ BlockRead(StateFile,DATEN.MusicOptionBytes[1],1);
+ BlockRead(StateFile,DATEN.GameFeatureFlags[1],1);
+ BlockRead(StateFile,DATEN.GameFeatureFlags[0],1);
+ BlockRead(StateFile,DATEN.NewsCategoryFlags01[0],1);
+ BlockRead(StateFile,DATEN.NewsCategoryFlags01[1],1);
+ BlockRead(StateFile,DATEN.NewsCategoryFlags23[0],1);
+ BlockRead(StateFile,DATEN.NewsCategoryFlags23[1],1);
+ BlockRead(StateFile,DATEN.GameFeatureFlags[3],1);
+ BlockRead(StateFile,DATEN.GameFeatureFlags[4],1);
+ BlockRead(StateFile,DATEN.GameFeatureFlags[5],1);
+ BlockRead(StateFile,DATEN.NewsAudioAndPauseFlags[0],1);
  BlockRead(StateFile,DATEN.PlayerColorOrder,8);
  BlockRead(StateFile,DATEN.MapFacingStateView,1);
  BlockRead(StateFile,DATEN.TerrainEventFlags[0],1);
@@ -265,7 +265,7 @@ begin
  BlockRead(StateFile,MAP.Pad608C,2);
  BlockRead(StateFile,MAP.UnknownMapSaveWord608E,2);
  BlockRead(StateFile,MAP.UnknownMapSaveSpan6090,671);
- BlockRead(StateFile,DATEN.GameOptionSaveBytes[$2],1);
+ BlockRead(StateFile,DATEN.ActorUpdateFlags[0],1);
  BlockRead(StateFile,DATEN.MapImageWidthWord,2);
  BlockRead(StateFile,DATEN.MapImageHeightWord,2);
  BlockRead(StateFile,DATEN.EconomyDifficulty,2);
@@ -276,10 +276,10 @@ begin
  BlockRead(StateFile,MAP.ViewportParityBias,2);
  BlockRead(StateFile,MAP.UnknownMapSaveWord5FBA,2);
  BlockRead(StateFile,MAP.UnknownMapSaveWord5FBC,2);
- BlockRead(StateFile,DATEN.GameOptionSaveBytes[$1A],1);
- BlockRead(StateFile,DATEN.GameOptionSaveBytes[$1B],1);
- BlockRead(StateFile,DATEN.GameOptionSaveBytes[$1D],1);
- BlockRead(StateFile,DATEN.GameOptionSaveBytes[$1E],1);
+ BlockRead(StateFile,DATEN.ScenarioStateFlags[0],1);
+ BlockRead(StateFile,DATEN.ScenarioStateFlags[1],1);
+ BlockRead(StateFile,DATEN.EndingAndBalanceFlagBytes[1],1);
+ BlockRead(StateFile,DATEN.FinanceSelectionFlagBytes[0],1);
  {$I+}
 end;
 { ADDRESS: ENGLISH 0x0000196d }

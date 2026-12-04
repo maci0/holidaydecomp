@@ -56,16 +56,13 @@ uses WinProcs, DATEN, GFX, KOMPASS, START, MAP;
 procedure DrawActiveModeButton(Index: ShortInt);
 type
   PBitmapReference=^Pointer;
-  TModeButtonBounds=packed record Left,Right:Integer;end;
-  TModeButtonBoundsTable=array[0..22]of TModeButtonBounds;
-  PModeButtonBoundsTable=^TModeButtonBoundsTable;
   TMainModeImageView=packed record Prefix:array[0..$17F]of Byte;ButtonImage:TImage;end;
   PMainModeImageView=^TMainModeImageView;
 begin
   MAP.ModeButtonCanvasHandle:=TBitmap(PBitmapReference(@MAP.SharedBitmapSlots.ButtonBitmap)^).Canvas.Handle;
   MAP.MainMapCanvasHandle:=PMainModeImageView(MAP.MainScreenFormPtr)^.ButtonImage.Canvas.Handle;
-  BitBlt(MAP.MainMapCanvasHandle,PModeButtonBoundsTable(@DATEN.SlopeAndDisplayStorage[$16])^[Index].Left,0,25,25,
-    MAP.ModeButtonCanvasHandle,PModeButtonBoundsTable(@DATEN.SlopeAndDisplayStorage[$16])^[Index].Left,0,$00CC0020);
+  BitBlt(MAP.MainMapCanvasHandle,DATEN.ModeBarGeometry.Bounds[Index].Left,0,25,25,
+    MAP.ModeButtonCanvasHandle,DATEN.ModeBarGeometry.Bounds[Index].Left,0,$00CC0020);
 end;
 
 
@@ -74,9 +71,6 @@ procedure DrawInactiveModeButtons(Index: ShortInt);
 const AllModeButtons=23;
 type
   PBitmapReference=^Pointer;
-  TModeButtonBounds=packed record Left,Right:Integer;end;
-  TModeButtonBoundsTable=array[0..22]of TModeButtonBounds;
-  PModeButtonBoundsTable=^TModeButtonBoundsTable;
   TMainModeImageView=packed record Prefix:array[0..$17F]of Byte;ButtonImage:TImage;end;
   PMainModeImageView=^TMainModeImageView;
 begin
@@ -90,8 +84,8 @@ begin
   begin
     MAP.ModeButtonCanvasHandle:=TBitmap(PBitmapReference(@MAP.SharedBitmapSlots.DisabledButtonBitmap)^).Canvas.Handle;
     MAP.MainMapCanvasHandle:=PMainModeImageView(MAP.MainScreenFormPtr)^.ButtonImage.Canvas.Handle;
-    BitBlt(MAP.MainMapCanvasHandle,PModeButtonBoundsTable(@DATEN.SlopeAndDisplayStorage[$16])^[Index].Left,0,25,25,
-      MAP.ModeButtonCanvasHandle,PModeButtonBoundsTable(@DATEN.SlopeAndDisplayStorage[$16])^[Index].Left,0,$00CC0020);
+    BitBlt(MAP.MainMapCanvasHandle,DATEN.ModeBarGeometry.Bounds[Index].Left,0,25,25,
+      MAP.ModeButtonCanvasHandle,DATEN.ModeBarGeometry.Bounds[Index].Left,0,$00CC0020);
   end;
 end;
 

@@ -10,8 +10,6 @@ uses MPlayer, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils;
 
 type
   { Native building modes use indices 9 through 20. }
-  TBuildMenuKeyTable = array[9..20] of Byte;
-  PBuildMenuKeyTable = ^TBuildMenuKeyTable;
   TBuildMenuHitCell = packed record
     Left, Top, Right, Bottom: Integer;
   end;
@@ -1243,10 +1241,10 @@ begin
     $70..$7B, $31..$39, $13:
       SCHIRM.THauptschirm(@MAP.MainScreenFormPtr^).FormKeyDown(Sender, Key, Shift);
     $27: begin
-      MAP.MainMenuItemIndex := PBuildMenuKeyTable(@DATEN.Data1400[$DA])^[UnrecoveredState[$2C]];
+      MAP.MainMenuItemIndex := DATEN.BuildMenuCycleKeys.NextMode[UnrecoveredState[$2C]];
 {$IFDEF ENGLISH}
       if (DATEN.ScenarioIndex = 10) and (MAP.MainMenuItemIndex = 10) then
-        MAP.MainMenuItemIndex := PBuildMenuKeyTable(@DATEN.Data1400[$DA])^[10];
+        MAP.MainMenuItemIndex := DATEN.BuildMenuCycleKeys.NextMode[10];
 {$ENDIF}
 
 {$IFDEF ENGLISH}
@@ -1257,10 +1255,10 @@ DATEN.ToggleSelectedModeButton
 ;
     end;
     $25: begin
-      MAP.MainMenuItemIndex := PBuildMenuKeyTable(@DATEN.Data1400[$CE])^[UnrecoveredState[$2C]];
+      MAP.MainMenuItemIndex := DATEN.BuildMenuCycleKeys.PreviousMode[UnrecoveredState[$2C]];
 {$IFDEF ENGLISH}
       if (DATEN.ScenarioIndex = 10) and (MAP.MainMenuItemIndex = 10) then
-        MAP.MainMenuItemIndex := PBuildMenuKeyTable(@DATEN.Data1400[$CE])^[10];
+        MAP.MainMenuItemIndex := DATEN.BuildMenuCycleKeys.PreviousMode[10];
 {$ENDIF}
 
 {$IFDEF ENGLISH}

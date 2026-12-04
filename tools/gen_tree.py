@@ -630,8 +630,6 @@ var
   SpawnOffsets: TSpawnOffsetTable absolute DataVal.SpawnOffsetBackingBytes;""",
     3: r"""type
   { Native building modes use indices 9 through 20. }
-  TBuildMenuKeyTable = array[9..20] of Byte;
-  PBuildMenuKeyTable = ^TBuildMenuKeyTable;
   TBuildMenuHitCell = packed record
     Left, Top, Right, Bottom: Integer;
   end;
@@ -4240,28 +4238,28 @@ const
   RegionIdGridBytes = 126 * 251 * 2;
 begin
  {$I-}
- BlockRead(StateFile,DataVal.GameOptionSaveBytes[$13],1);
+ BlockRead(StateFile,DataVal.NewsAudioAndPauseFlags[1],1);
  BlockRead(StateFile,DataVal.ScheduledEventPhaseSaveView,2);
  BlockRead(StateFile,MAP.MidiVolumeBits,4);
  BlockRead(StateFile,MAP.WaveEffectsVolume,4);
  BlockRead(StateFile,MAP.NewsVolume,4);
  BlockRead(StateFile,DataVal.GameOptionSaveBytes[$0],1);
  BlockRead(StateFile,DataVal.GameOptionSaveBytes[$1],1);
- BlockRead(StateFile,DataVal.GameOptionSaveBytes[$3],1);
- BlockRead(StateFile,DataVal.GameOptionSaveBytes[$4],1);
- BlockRead(StateFile,DataVal.GameOptionSaveBytes[$5],1);
- BlockRead(StateFile,DataVal.GameOptionSaveBytes[$6],1);
- BlockRead(StateFile,DataVal.GameOptionSaveBytes[$7],1);
- BlockRead(StateFile,DataVal.GameOptionSaveBytes[$D],1);
- BlockRead(StateFile,DataVal.GameOptionSaveBytes[$C],1);
- BlockRead(StateFile,DataVal.GameOptionSaveBytes[$8],1);
- BlockRead(StateFile,DataVal.GameOptionSaveBytes[$9],1);
- BlockRead(StateFile,DataVal.GameOptionSaveBytes[$A],1);
- BlockRead(StateFile,DataVal.GameOptionSaveBytes[$B],1);
- BlockRead(StateFile,DataVal.GameOptionSaveBytes[$F],1);
- BlockRead(StateFile,DataVal.GameOptionSaveBytes[$10],1);
- BlockRead(StateFile,DataVal.GameOptionSaveBytes[$11],1);
- BlockRead(StateFile,DataVal.GameOptionSaveBytes[$12],1);
+ BlockRead(StateFile,DataVal.ActorUpdateFlags[1],1);
+ BlockRead(StateFile,DataVal.MapOverlayFlags[0],1);
+ BlockRead(StateFile,DataVal.MapOverlayFlags[1],1);
+ BlockRead(StateFile,DataVal.MusicOptionBytes[0],1);
+ BlockRead(StateFile,DataVal.MusicOptionBytes[1],1);
+ BlockRead(StateFile,DataVal.GameFeatureFlags[1],1);
+ BlockRead(StateFile,DataVal.GameFeatureFlags[0],1);
+ BlockRead(StateFile,DataVal.NewsCategoryFlags01[0],1);
+ BlockRead(StateFile,DataVal.NewsCategoryFlags01[1],1);
+ BlockRead(StateFile,DataVal.NewsCategoryFlags23[0],1);
+ BlockRead(StateFile,DataVal.NewsCategoryFlags23[1],1);
+ BlockRead(StateFile,DataVal.GameFeatureFlags[3],1);
+ BlockRead(StateFile,DataVal.GameFeatureFlags[4],1);
+ BlockRead(StateFile,DataVal.GameFeatureFlags[5],1);
+ BlockRead(StateFile,DataVal.NewsAudioAndPauseFlags[0],1);
  BlockRead(StateFile,DataVal.PlayerColorOrder,8);
  BlockRead(StateFile,DataVal.MapFacingStateView,1);
  BlockRead(StateFile,DataVal.TerrainEventFlags[0],1);
@@ -4336,7 +4334,7 @@ begin
  BlockRead(StateFile,MAP.Pad608C,2);
  BlockRead(StateFile,MAP.UnknownMapSaveWord608E,2);
  BlockRead(StateFile,MAP.UnknownMapSaveSpan6090,671);
- BlockRead(StateFile,DataVal.GameOptionSaveBytes[$2],1);
+ BlockRead(StateFile,DataVal.ActorUpdateFlags[0],1);
  BlockRead(StateFile,DataVal.MapImageWidthWord,2);
  BlockRead(StateFile,DataVal.MapImageHeightWord,2);
  BlockRead(StateFile,DataVal.EconomyDifficulty,2);
@@ -4347,10 +4345,10 @@ begin
  BlockRead(StateFile,MAP.ViewportParityBias,2);
  BlockRead(StateFile,MAP.UnknownMapSaveWord5FBA,2);
  BlockRead(StateFile,MAP.UnknownMapSaveWord5FBC,2);
- BlockRead(StateFile,DataVal.GameOptionSaveBytes[$1A],1);
- BlockRead(StateFile,DataVal.GameOptionSaveBytes[$1B],1);
- BlockRead(StateFile,DataVal.GameOptionSaveBytes[$1D],1);
- BlockRead(StateFile,DataVal.GameOptionSaveBytes[$1E],1);
+ BlockRead(StateFile,DataVal.ScenarioStateFlags[0],1);
+ BlockRead(StateFile,DataVal.ScenarioStateFlags[1],1);
+ BlockRead(StateFile,DataVal.EndingAndBalanceFlagBytes[1],1);
+ BlockRead(StateFile,DataVal.FinanceSelectionFlagBytes[0],1);
  {$I+}
 end;""",
             'shape only: 1225 instructions, 111 call(s), absolute address means it is not expressible, pops 2 word(s)',
@@ -8958,7 +8956,7 @@ begin
    0 , LongInt(Position) , False);
        Events^[Index].ElapsedTicks := 1;
       end;
-      2:if DataVal.GameOptionSaveBytes[$11] <> 0 then
+      2:if DataVal.GameFeatureFlags[5] <> 0 then
        begin
         Events^[Index].ElapsedTicks := 1;
         case Events^[Index].StartMessage.Lo of
@@ -18940,16 +18938,13 @@ end;""",
             r"""procedure DrawActiveModeButton(Index: ShortInt);
 type
   PBitmapReference=^Pointer;
-  TModeButtonBounds=packed record Left,Right:Integer;end;
-  TModeButtonBoundsTable=array[0..22]of TModeButtonBounds;
-  PModeButtonBoundsTable=^TModeButtonBoundsTable;
   TMainModeImageView=packed record Prefix:array[0..$17F]of Byte;ButtonImage:TImage;end;
   PMainModeImageView=^TMainModeImageView;
 begin
   MAP.ModeButtonCanvasHandle:=TBitmap(PBitmapReference(@MAP.SharedBitmapSlots.ButtonBitmap)^).Canvas.Handle;
   MAP.MainMapCanvasHandle:=PMainModeImageView(MAP.MainScreenFormPtr)^.ButtonImage.Canvas.Handle;
-  BitBlt(MAP.MainMapCanvasHandle,PModeButtonBoundsTable(@DataVal.SlopeAndDisplayStorage[$16])^[Index].Left,0,25,25,
-    MAP.ModeButtonCanvasHandle,PModeButtonBoundsTable(@DataVal.SlopeAndDisplayStorage[$16])^[Index].Left,0,$00CC0020);
+  BitBlt(MAP.MainMapCanvasHandle,DataVal.ModeBarGeometry.Bounds[Index].Left,0,25,25,
+    MAP.ModeButtonCanvasHandle,DataVal.ModeBarGeometry.Bounds[Index].Left,0,$00CC0020);
 end;
 """,
             'native 10:0002: signed button index, existing6006 bitmap and604A DC, main image180 and native12C0 logical ranges; narrow pointer views reuse G05 SharedBitmapStorage+$22 and G03 scalar-view approach, no allocations or negative/raw address views;114/native114 bytes, all44 instructions, five globals and five real VCL/GDI calls checked in both contexts; normalized agreement only',
@@ -18960,9 +18955,6 @@ end;
 const AllModeButtons=23;
 type
   PBitmapReference=^Pointer;
-  TModeButtonBounds=packed record Left,Right:Integer;end;
-  TModeButtonBoundsTable=array[0..22]of TModeButtonBounds;
-  PModeButtonBoundsTable=^TModeButtonBoundsTable;
   TMainModeImageView=packed record Prefix:array[0..$17F]of Byte;ButtonImage:TImage;end;
   PMainModeImageView=^TMainModeImageView;
 begin
@@ -18976,8 +18968,8 @@ begin
   begin
     MAP.ModeButtonCanvasHandle:=TBitmap(PBitmapReference(@MAP.SharedBitmapSlots.DisabledButtonBitmap)^).Canvas.Handle;
     MAP.MainMapCanvasHandle:=PMainModeImageView(MAP.MainScreenFormPtr)^.ButtonImage.Canvas.Handle;
-    BitBlt(MAP.MainMapCanvasHandle,PModeButtonBoundsTable(@DataVal.SlopeAndDisplayStorage[$16])^[Index].Left,0,25,25,
-      MAP.ModeButtonCanvasHandle,PModeButtonBoundsTable(@DataVal.SlopeAndDisplayStorage[$16])^[Index].Left,0,$00CC0020);
+    BitBlt(MAP.MainMapCanvasHandle,DataVal.ModeBarGeometry.Bounds[Index].Left,0,25,25,
+      MAP.ModeButtonCanvasHandle,DataVal.ModeBarGeometry.Bounds[Index].Left,0,$00CC0020);
   end;
 end;
 """,
@@ -31385,7 +31377,7 @@ begin
               PPreviewActorSlots(MAP.Slots)^[N].PixelOffsetY := 0;
               PPreviewActorSlots(MAP.Slots)^[N].UnresolvedByteBeforeOcclusion := 1;
               PPreviewActorSlots(MAP.Slots)^[N].SkipOcclusionAndTileCleanup := 1;
-              PPreviewActorSlots(MAP.Slots)^[N].SpriteIndex := DataVal.PadData1200_0000[$B] +
+              PPreviewActorSlots(MAP.Slots)^[N].SpriteIndex := DataVal.ConstructionPreviewSprites.Base +
     ANIM.GetRotatedTileVariant(I, StartY);
               Preview.X := PPreviewActorSlots(MAP.Slots)^[N].TileX;
               Preview.Y := PPreviewActorSlots(MAP.Slots)^[N].TileY;
@@ -31412,7 +31404,7 @@ begin
               PPreviewActorSlots(MAP.Slots)^[N].PixelOffsetY := 0;
               PPreviewActorSlots(MAP.Slots)^[N].UnresolvedByteBeforeOcclusion := 1;
               PPreviewActorSlots(MAP.Slots)^[N].SkipOcclusionAndTileCleanup := 1;
-              PPreviewActorSlots(MAP.Slots)^[N].SpriteIndex := DataVal.PadData1200_0000[$B] +
+              PPreviewActorSlots(MAP.Slots)^[N].SpriteIndex := DataVal.ConstructionPreviewSprites.Base +
     ANIM.GetRotatedTileVariant(I, StartY);
               Preview.X := PPreviewActorSlots(MAP.Slots)^[N].TileX;
               Preview.Y := PPreviewActorSlots(MAP.Slots)^[N].TileY;
@@ -31442,7 +31434,7 @@ begin
               PPreviewActorSlots(MAP.Slots)^[N].PixelOffsetY := 0;
               PPreviewActorSlots(MAP.Slots)^[N].UnresolvedByteBeforeOcclusion := 1;
               PPreviewActorSlots(MAP.Slots)^[N].SkipOcclusionAndTileCleanup := 1;
-              PPreviewActorSlots(MAP.Slots)^[N].SpriteIndex := DataVal.PadData1200_0000[$B] +
+              PPreviewActorSlots(MAP.Slots)^[N].SpriteIndex := DataVal.ConstructionPreviewSprites.Base +
     ANIM.GetRotatedTileVariant(StartX, J);
               Preview.X := PPreviewActorSlots(MAP.Slots)^[N].TileX;
               Preview.Y := PPreviewActorSlots(MAP.Slots)^[N].TileY;
@@ -31469,7 +31461,7 @@ begin
               PPreviewActorSlots(MAP.Slots)^[N].PixelOffsetY := 0;
               PPreviewActorSlots(MAP.Slots)^[N].UnresolvedByteBeforeOcclusion := 1;
               PPreviewActorSlots(MAP.Slots)^[N].SkipOcclusionAndTileCleanup := 1;
-              PPreviewActorSlots(MAP.Slots)^[N].SpriteIndex := DataVal.PadData1200_0000[$B] +
+              PPreviewActorSlots(MAP.Slots)^[N].SpriteIndex := DataVal.ConstructionPreviewSprites.Base +
     ANIM.GetRotatedTileVariant(StartX, J);
               Preview.X := PPreviewActorSlots(MAP.Slots)^[N].TileX;
               Preview.Y := PPreviewActorSlots(MAP.Slots)^[N].TileY;
@@ -31499,7 +31491,7 @@ begin
             PPreviewActorSlots(MAP.Slots)^[N].PixelOffsetY := 0;
             PPreviewActorSlots(MAP.Slots)^[N].UnresolvedByteBeforeOcclusion := 1;
             PPreviewActorSlots(MAP.Slots)^[N].SkipOcclusionAndTileCleanup := 1;
-            PPreviewActorSlots(MAP.Slots)^[N].SpriteIndex := DataVal.PadData1200_0000[$B] +
+            PPreviewActorSlots(MAP.Slots)^[N].SpriteIndex := DataVal.ConstructionPreviewSprites.Base +
     ANIM.GetRotatedTileVariant(I, StartY);
             Preview.X := PPreviewActorSlots(MAP.Slots)^[N].TileX;
             Preview.Y := PPreviewActorSlots(MAP.Slots)^[N].TileY;
@@ -31522,7 +31514,7 @@ begin
             PPreviewActorSlots(MAP.Slots)^[N].PixelOffsetY := 0;
             PPreviewActorSlots(MAP.Slots)^[N].UnresolvedByteBeforeOcclusion := 1;
             PPreviewActorSlots(MAP.Slots)^[N].SkipOcclusionAndTileCleanup := 1;
-            PPreviewActorSlots(MAP.Slots)^[N].SpriteIndex := DataVal.PadData1200_0000[$B] +
+            PPreviewActorSlots(MAP.Slots)^[N].SpriteIndex := DataVal.ConstructionPreviewSprites.Base +
     ANIM.GetRotatedTileVariant(I, StartY);
             Preview.X := PPreviewActorSlots(MAP.Slots)^[N].TileX;
             Preview.Y := PPreviewActorSlots(MAP.Slots)^[N].TileY;
@@ -31548,7 +31540,7 @@ begin
             PPreviewActorSlots(MAP.Slots)^[N].PixelOffsetY := 0;
             PPreviewActorSlots(MAP.Slots)^[N].UnresolvedByteBeforeOcclusion := 1;
             PPreviewActorSlots(MAP.Slots)^[N].SkipOcclusionAndTileCleanup := 1;
-            PPreviewActorSlots(MAP.Slots)^[N].SpriteIndex := DataVal.PadData1200_0000[$B] +
+            PPreviewActorSlots(MAP.Slots)^[N].SpriteIndex := DataVal.ConstructionPreviewSprites.Base +
     ANIM.GetRotatedTileVariant(StartX, J);
             Preview.X := PPreviewActorSlots(MAP.Slots)^[N].TileX;
             Preview.Y := PPreviewActorSlots(MAP.Slots)^[N].TileY;
@@ -31571,7 +31563,7 @@ begin
             PPreviewActorSlots(MAP.Slots)^[N].PixelOffsetY := 0;
             PPreviewActorSlots(MAP.Slots)^[N].UnresolvedByteBeforeOcclusion := 1;
             PPreviewActorSlots(MAP.Slots)^[N].SkipOcclusionAndTileCleanup := 1;
-            PPreviewActorSlots(MAP.Slots)^[N].SpriteIndex := DataVal.PadData1200_0000[$B] +
+            PPreviewActorSlots(MAP.Slots)^[N].SpriteIndex := DataVal.ConstructionPreviewSprites.Base +
     ANIM.GetRotatedTileVariant(StartX, J);
             Preview.X := PPreviewActorSlots(MAP.Slots)^[N].TileX;
             Preview.Y := PPreviewActorSlots(MAP.Slots)^[N].TileY;
@@ -31696,7 +31688,7 @@ begin
                 PPreviewActorSlots(MAP.Slots)^[N].PixelOffsetY := 0;
                 PPreviewActorSlots(MAP.Slots)^[N].UnresolvedByteBeforeOcclusion := 1;
                 PPreviewActorSlots(MAP.Slots)^[N].SkipOcclusionAndTileCleanup := 1;
-                PPreviewActorSlots(MAP.Slots)^[N].SpriteIndex := DataVal.PadData1200_0000[$B] +
+                PPreviewActorSlots(MAP.Slots)^[N].SpriteIndex := DataVal.ConstructionPreviewSprites.Base +
                   ANIM.GetRotatedTileVariant(Origin.X + I, Origin.Y + J);
                 Preview.X := PPreviewActorSlots(MAP.Slots)^[N].TileX;
                 Preview.Y := PPreviewActorSlots(MAP.Slots)^[N].TileY;
@@ -31737,7 +31729,7 @@ begin
             PPreviewActorSlots(MAP.Slots)^[N].PixelOffsetY := 0;
             PPreviewActorSlots(MAP.Slots)^[N].UnresolvedByteBeforeOcclusion := 1;
             PPreviewActorSlots(MAP.Slots)^[N].SkipOcclusionAndTileCleanup := 1;
-            PPreviewActorSlots(MAP.Slots)^[N].SpriteIndex := DataVal.PadData1200_0000[$B] +
+            PPreviewActorSlots(MAP.Slots)^[N].SpriteIndex := DataVal.ConstructionPreviewSprites.Base +
               ANIM.GetRotatedTileVariant(Origin.X + I, Origin.Y + J);
             Preview.X := PPreviewActorSlots(MAP.Slots)^[N].TileX;
             Preview.Y := PPreviewActorSlots(MAP.Slots)^[N].TileY;
@@ -44758,7 +44750,7 @@ end;""",
     WASNUN.ShowProgressMessage(0,@DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
     WASNUN.UpdateProgressPercent(100,@DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
     DATEN.RestoreMainMapScrollbarBackgrounds;
-    case ShortInt(DataVal.GameOptionSaveBytes[$1A])of
+    case ShortInt(DataVal.ScenarioStateFlags[0])of
      1:MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Geld.his');
      2:MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Urlauber.his');
      3:MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Koenig.his');
@@ -44780,26 +44772,26 @@ end;""",
      0:begin
       MAP.FinanceTerms.LoanLimit:=MAP.FinanceTerms.LoanLimit*2;
       MAP.FinanceTerms.InitialFunds:=MAP.FinanceTerms.LoanLimit div 2;
-      DataVal.GameOptionSaveBytes[$11]:=0;
+      DataVal.GameFeatureFlags[5]:=0;
       DataVal.PlayerRatingPenaltyFlag:=1;
      end;
      1:begin
       MAP.FinanceTerms.LoanLimit:=MAP.FinanceTerms.LoanLimit;
       MAP.FinanceTerms.InitialFunds:=MAP.FinanceTerms.LoanLimit div 2;
-      DataVal.GameOptionSaveBytes[$11]:=1;
+      DataVal.GameFeatureFlags[5]:=1;
       DataVal.PlayerRatingPenaltyFlag:=0;
      end;
      2:begin
       MAP.FinanceTerms.LoanLimit:=MAP.FinanceTerms.LoanLimit div 2;
       MAP.FinanceTerms.InitialFunds:=MAP.FinanceTerms.LoanLimit div 2;
-      DataVal.GameOptionSaveBytes[$11]:=1;
+      DataVal.GameFeatureFlags[5]:=1;
       DataVal.PlayerRatingPenaltyFlag:=0;
      end;
     end;
     MAP.FinanceTerms.LoanChargeFactor:=6;
     MAP.ActorLedgerAndWave.Balances[1]:=MAP.FinanceTerms.InitialFunds;
     WORLDOBJ.SetActorLoanBalance(MAP.FinanceTerms.InitialFunds,1);
-    case ShortInt(DataVal.GameOptionSaveBytes[$1A])of
+    case ShortInt(DataVal.ScenarioStateFlags[0])of
      1:begin
       DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=1;
       DATEN.LoadTimedEventsFromFile(MAP.GameDataDirectory+'ereign1.dat');
@@ -44864,9 +44856,9 @@ end;""",
     for I:=DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]+1 to 8 do PSessionPlayerFlags(MAP.ActorStatusPtr)
       ^.Disabled[I]:=1;
     GELDMENU.ClearFinanceAccountValues(@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
-    DataVal.GameOptionSaveBytes[$12]:=1;
-    DataVal.GameOptionSaveBytes[$7]:=1;
-    case ShortInt(DataVal.GameOptionSaveBytes[$1A])of
+    DataVal.NewsAudioAndPauseFlags[0]:=1;
+    DataVal.MusicOptionBytes[1]:=1;
+    case ShortInt(DataVal.ScenarioStateFlags[0])of
      1,2,3,4,5,6,7,8,11,13:BAUEN.InitializeActorBuildSeeds;
     end;
     DATEN.ApplyAudioAndRefreshWindows;
@@ -45123,7 +45115,7 @@ end;""",
     WASNUN.ShowProgressMessage(0,@DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
     WASNUN.UpdateProgressPercent(100,@DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
     DATEN.RestoreMainMapScrollbarBackgrounds;
-    case ShortInt(DataVal.GameOptionSaveBytes[$1A])of
+    case ShortInt(DataVal.ScenarioStateFlags[0])of
      1:MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Geld.his');
      2:MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Urlauber.his');
      3:MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Koenig.his');
@@ -45139,26 +45131,26 @@ end;""",
      0:begin
       MAP.FinanceTerms.LoanLimit:=MAP.FinanceTerms.LoanLimit*2;
       MAP.FinanceTerms.InitialFunds:=MAP.FinanceTerms.LoanLimit div 2;
-      DataVal.GameOptionSaveBytes[$11]:=0;
+      DataVal.GameFeatureFlags[5]:=0;
       DataVal.PlayerRatingPenaltyFlag:=1;
      end;
      1:begin
       MAP.FinanceTerms.LoanLimit:=MAP.FinanceTerms.LoanLimit;
       MAP.FinanceTerms.InitialFunds:=MAP.FinanceTerms.LoanLimit div 2;
-      DataVal.GameOptionSaveBytes[$11]:=1;
+      DataVal.GameFeatureFlags[5]:=1;
       DataVal.PlayerRatingPenaltyFlag:=0;
      end;
      2:begin
       MAP.FinanceTerms.LoanLimit:=MAP.FinanceTerms.LoanLimit div 2;
       MAP.FinanceTerms.InitialFunds:=MAP.FinanceTerms.LoanLimit div 2;
-      DataVal.GameOptionSaveBytes[$11]:=1;
+      DataVal.GameFeatureFlags[5]:=1;
       DataVal.PlayerRatingPenaltyFlag:=0;
      end;
     end;
     MAP.FinanceTerms.LoanChargeFactor:=6;
     MAP.ActorLedgerAndWave.Balances[1]:=MAP.FinanceTerms.InitialFunds;
     WORLDOBJ.SetActorLoanBalance(MAP.FinanceTerms.InitialFunds,1);
-    case ShortInt(DataVal.GameOptionSaveBytes[$1A])of
+    case ShortInt(DataVal.ScenarioStateFlags[0])of
      1:begin
       DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=1;
       DATEN.LoadTimedEventsFromFile(MAP.GameDataDirectory+'ereign1.dat');
@@ -45193,8 +45185,8 @@ end;""",
     for I:=DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]+1 to 8 do PSessionPlayerFlags(MAP.ActorStatusPtr)
       ^.Disabled[I]:=1;
     GELDMENU.ClearFinanceAccountValues(@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
-    DataVal.GameOptionSaveBytes[$12]:=1;
-    DataVal.GameOptionSaveBytes[$7]:=1;
+    DataVal.NewsAudioAndPauseFlags[0]:=1;
+    DataVal.MusicOptionBytes[1]:=1;
     BAUEN.InitializeActorBuildSeeds;
     DATEN.ApplyAudioAndRefreshWindows;
    end;
@@ -46706,18 +46698,18 @@ end;""",
     $70..$7B, $31..$39, $13:
       SCHIRM.THauptschirm(@MAP.MainScreenFormPtr^).FormKeyDown(Sender, Key, Shift);
     $27: begin
-      MAP.MainMenuItemIndex := PBuildMenuKeyTable(@DataVal.Data1400[$DA])^[UnrecoveredState[$2C]];
+      MAP.MainMenuItemIndex := DataVal.BuildMenuCycleKeys.NextMode[UnrecoveredState[$2C]];
 {$IFDEF ENGLISH}
       if (DATEN.ScenarioIndex = 10) and (MAP.MainMenuItemIndex = 10) then
-        MAP.MainMenuItemIndex := PBuildMenuKeyTable(@DataVal.Data1400[$DA])^[10];
+        MAP.MainMenuItemIndex := DataVal.BuildMenuCycleKeys.NextMode[10];
 {$ENDIF}
       DATEN.ToggleSelectedModeButton;
     end;
     $25: begin
-      MAP.MainMenuItemIndex := PBuildMenuKeyTable(@DataVal.Data1400[$CE])^[UnrecoveredState[$2C]];
+      MAP.MainMenuItemIndex := DataVal.BuildMenuCycleKeys.PreviousMode[UnrecoveredState[$2C]];
 {$IFDEF ENGLISH}
       if (DATEN.ScenarioIndex = 10) and (MAP.MainMenuItemIndex = 10) then
-        MAP.MainMenuItemIndex := PBuildMenuKeyTable(@DataVal.Data1400[$CE])^[10];
+        MAP.MainMenuItemIndex := DataVal.BuildMenuCycleKeys.PreviousMode[10];
 {$ENDIF}
       DATEN.ToggleSelectedModeButton;
     end;

@@ -399,7 +399,7 @@ GAMELOAD.LoadGameResources
     WASNUN.ShowProgressMessage(0,@DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
     WASNUN.UpdateProgressPercent(100,@DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
     DATEN.RestoreMainMapScrollbarBackgrounds;
-    case ShortInt(DATEN.GameOptionSaveBytes[$1A])of
+    case ShortInt(DATEN.ScenarioStateFlags[0])of
      1:MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Geld.his');
      2:MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Urlauber.his');
      3:MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Koenig.his');
@@ -421,26 +421,26 @@ GAMELOAD.LoadGameResources
      0:begin
       MAP.FinanceTerms.LoanLimit:=MAP.FinanceTerms.LoanLimit*2;
       MAP.FinanceTerms.InitialFunds:=MAP.FinanceTerms.LoanLimit div 2;
-      DATEN.GameOptionSaveBytes[$11]:=0;
+      DATEN.GameFeatureFlags[5]:=0;
       DATEN.PlayerRatingPenaltyFlag:=1;
      end;
      1:begin
       MAP.FinanceTerms.LoanLimit:=MAP.FinanceTerms.LoanLimit;
       MAP.FinanceTerms.InitialFunds:=MAP.FinanceTerms.LoanLimit div 2;
-      DATEN.GameOptionSaveBytes[$11]:=1;
+      DATEN.GameFeatureFlags[5]:=1;
       DATEN.PlayerRatingPenaltyFlag:=0;
      end;
      2:begin
       MAP.FinanceTerms.LoanLimit:=MAP.FinanceTerms.LoanLimit div 2;
       MAP.FinanceTerms.InitialFunds:=MAP.FinanceTerms.LoanLimit div 2;
-      DATEN.GameOptionSaveBytes[$11]:=1;
+      DATEN.GameFeatureFlags[5]:=1;
       DATEN.PlayerRatingPenaltyFlag:=0;
      end;
     end;
     MAP.FinanceTerms.LoanChargeFactor:=6;
     MAP.ActorLedgerAndWave.Balances[1]:=MAP.FinanceTerms.InitialFunds;
     WORLDOBJ.SetActorLoanBalance(MAP.FinanceTerms.InitialFunds,1);
-    case ShortInt(DATEN.GameOptionSaveBytes[$1A])of
+    case ShortInt(DATEN.ScenarioStateFlags[0])of
      1:begin
       DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=1;
 
@@ -529,9 +529,9 @@ TIMEEVNT.LoadTimedEventsFromFile
     for I:=DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]+1 to 8 do PSessionPlayerFlags(MAP.ActorStatusPtr)
       ^.Disabled[I]:=1;
     GELDMENU.ClearFinanceAccountValues(@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
-    DATEN.GameOptionSaveBytes[$12]:=1;
-    DATEN.GameOptionSaveBytes[$7]:=1;
-    case ShortInt(DATEN.GameOptionSaveBytes[$1A])of
+    DATEN.NewsAudioAndPauseFlags[0]:=1;
+    DATEN.MusicOptionBytes[1]:=1;
+    case ShortInt(DATEN.ScenarioStateFlags[0])of
      1,2,3,4,5,6,7,8,11,13:BAUEN.InitializeActorBuildSeeds;
     end;
     DATEN.ApplyAudioAndRefreshWindows;
@@ -804,7 +804,7 @@ GFX.LoadGameResources
     WASNUN.ShowProgressMessage(0,@DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
     WASNUN.UpdateProgressPercent(100,@DATMENU.TProgressWindowView(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
     DATEN.RestoreMainMapScrollbarBackgrounds;
-    case ShortInt(DATEN.GameOptionSaveBytes[$1A])of
+    case ShortInt(DATEN.ScenarioStateFlags[0])of
      1:MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Geld.his');
      2:MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Urlauber.his');
      3:MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Koenig.his');
@@ -820,26 +820,26 @@ GFX.LoadGameResources
      0:begin
       MAP.FinanceTerms.LoanLimit:=MAP.FinanceTerms.LoanLimit*2;
       MAP.FinanceTerms.InitialFunds:=MAP.FinanceTerms.LoanLimit div 2;
-      DATEN.GameOptionSaveBytes[$11]:=0;
+      DATEN.GameFeatureFlags[5]:=0;
       DATEN.PlayerRatingPenaltyFlag:=1;
      end;
      1:begin
       MAP.FinanceTerms.LoanLimit:=MAP.FinanceTerms.LoanLimit;
       MAP.FinanceTerms.InitialFunds:=MAP.FinanceTerms.LoanLimit div 2;
-      DATEN.GameOptionSaveBytes[$11]:=1;
+      DATEN.GameFeatureFlags[5]:=1;
       DATEN.PlayerRatingPenaltyFlag:=0;
      end;
      2:begin
       MAP.FinanceTerms.LoanLimit:=MAP.FinanceTerms.LoanLimit div 2;
       MAP.FinanceTerms.InitialFunds:=MAP.FinanceTerms.LoanLimit div 2;
-      DATEN.GameOptionSaveBytes[$11]:=1;
+      DATEN.GameFeatureFlags[5]:=1;
       DATEN.PlayerRatingPenaltyFlag:=0;
      end;
     end;
     MAP.FinanceTerms.LoanChargeFactor:=6;
     MAP.ActorLedgerAndWave.Balances[1]:=MAP.FinanceTerms.InitialFunds;
     WORLDOBJ.SetActorLoanBalance(MAP.FinanceTerms.InitialFunds,1);
-    case ShortInt(DATEN.GameOptionSaveBytes[$1A])of
+    case ShortInt(DATEN.ScenarioStateFlags[0])of
      1:begin
       DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=1;
 
@@ -886,8 +886,8 @@ DATEN.LoadTimedEventsFromFile
     for I:=DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]+1 to 8 do PSessionPlayerFlags(MAP.ActorStatusPtr)
       ^.Disabled[I]:=1;
     GELDMENU.ClearFinanceAccountValues(@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
-    DATEN.GameOptionSaveBytes[$12]:=1;
-    DATEN.GameOptionSaveBytes[$7]:=1;
+    DATEN.NewsAudioAndPauseFlags[0]:=1;
+    DATEN.MusicOptionBytes[1]:=1;
     BAUEN.InitializeActorBuildSeeds;
     DATEN.ApplyAudioAndRefreshWindows;
    end;

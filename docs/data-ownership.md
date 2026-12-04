@@ -120,6 +120,16 @@ ScenarioKindSets views the existing 64-byte building-kind allocation as two
 scenario 11 capacity check. The compiled fixture checks both extents, the
 32-byte displacement and the complete native membership bytes.
 
+## Control lookup tables
+
+ModeBarGeometry views the existing image-height word and the 23 following
+four-byte button bounds across their original backing fragments. The signed
+Left and Right fields preserve the native row stride. BuildMenuCycleKeys keeps
+its unresolved four-byte prefix and two twelve-byte arrow-key maps, indexed
+from 9 through 20. ConstructionPreviewSprites names the existing sprite-base
+byte after its nine-byte prefix. All three declarations are views; they allocate
+no storage.
+
 ## Isometric coordinate grid
 
 IsometricGrid is an eleven-column, sixty-one-row table of signed Integer X/Y

@@ -521,6 +521,9 @@ var
   WindowGeometryRestoreExclusions: set of 0..16 absolute Data1400_L008E;
   ModeActivationButtonIndices: array[6..22] of ShortInt absolute Data1400_L00E6;
   ModeDeactivationButtonIndices: array[6..22] of ShortInt absolute Data1400_L00F8;
+  ModeBarGeometry: UIBASE.TModeBarGeometry absolute MapImageHeightAndMenuBytes;
+  BuildMenuCycleKeys: UIBASE.TBuildMenuCycleKeys absolute Data1400_L00CA;
+  ConstructionPreviewSprites: UIBASE.TConstructionPreviewSprites absolute PadData1200_0000_L0002;
   ScenarioKindSets: packed record ResetAmount,Scenario11Objects:UIBASE.TByteSet;end absolute Data1400_L0038;
   StockInitializedBuildingKinds: UIBASE.TByteSet absolute BasePriceCappedBuildingKinds;
   MapImageHeightSaveWord: Word absolute MapImageHeightWord;

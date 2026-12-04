@@ -1906,7 +1906,7 @@ begin
    0 , LongInt(Position) , False);
        Events^[Index].ElapsedTicks := 1;
       end;
-      2:if GameOptionSaveBytes[$11] <> 0 then
+      2:if GameFeatureFlags[5] <> 0 then
        begin
         Events^[Index].ElapsedTicks := 1;
         case Events^[Index].StartMessage.Lo of

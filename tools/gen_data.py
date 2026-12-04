@@ -1064,6 +1064,9 @@ def _data_layout(image):
     owner1600 = next(owner for start, _, owner in owners if start == 0x1600)
     aliases.append(f"  Data1600: array[0..511] of Byte absolute {owner1600};")
     aliases.append("  ClassSlotIndices: GFX.TClassSlotIndices absolute ClassSlotIndexBytes;")
+    aliases.append('  ModeBarGeometry: TModeBarGeometry absolute MapImageHeightAndMenuBytes;')
+    aliases.append('  BuildMenuCycleKeys: TBuildMenuCycleKeys absolute Data1400_L00CA;')
+    aliases.append('  ConstructionPreviewSprites: TConstructionPreviewSprites absolute PadData1200_0000_L0002;')
     for address, (name, _, _) in LOGICAL_VIEWS.items():
         if name == "ResetAmountBuildingKinds":
             scenario_owner = next(owner for start, _, owner in owners if start == address)
@@ -1087,6 +1090,15 @@ def _data_layout(image):
         "procedure LoadData;\n\n"
         "type\n"
         "  TByteSet = set of 0..255;\n  TOptionWords = packed record EconomyDifficulty, UnresolvedOptionWord: Word; end;\n"
+        '  TModeButtonBounds = packed record Left, Right: Integer; end;\n'
+        '  TModeButtonBoundsTable = array[0..22] of TModeButtonBounds;\n'
+        '  TModeBarGeometry = packed record ImageHeight: Word; Bounds: TModeButtonBoundsTable; end;\n'
+        '  TBuildMenuCycleKeys = packed record\n'
+        '    UnresolvedPrefix: LongInt; PreviousMode, NextMode: array[9..20] of Byte;\n'
+        '  end;\n'
+        '  TConstructionPreviewSprites = packed record\n'
+        '    UnusedPrefix: array[0..8] of Byte; Base: Byte;\n'
+        '  end;\n'
         "  TControlVMT0 = packed record Size, NegativeSize: Word; Parent: LongInt; end;\n"
         "  TControlVMT5 = packed record\n    Size, NegativeSize: Word; Parent: LongInt;\n"
         "    Slots: array[0..4] of Pointer;\n  end;\n"

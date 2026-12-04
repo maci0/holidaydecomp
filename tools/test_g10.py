@@ -487,7 +487,9 @@ class LaneBodiesTest(unittest.TestCase):
         source = ROOT/f'.scratch/g10-button-{offset:04x}-test.pas'
         slots = re.search(r'TSharedBitmapSlots = packed record.*?end;',
                           (ROOT / 'src/main/MAP.PAS').read_text(), re.S).group(0)
-        source.write_text('unit BMATCHU;\n{$F+}\ninterface\nuses ExtCtrls,Graphics,WinProcs;\nprocedure Run;\nimplementation\ntype '+slots+'\nvar SlopeAndDisplayStorage:array[0..31]of Byte;\nGap12CA:array[0..$4D17]of Byte;\nMainMapCanvasHandle:Word;\nSharedBitmapStorage:array[0..69]of Byte;\nSharedBitmapSlots:TSharedBitmapSlots absolute SharedBitmapStorage;\nGap602A:array[0..31]of Byte;\nModeButtonCanvasStorage:array[0..1]of Byte;\nModeButtonCanvasHandle:Word absolute ModeButtonCanvasStorage;\nGap604C:array[0..$4E5]of Byte;\nMainScreenFormPtr:Pointer;\nAnchor:Word;\n'+body.replace('MAP.','').replace('DataVal.','')+
+        mode_types = re.search(r'TModeButtonBounds = packed record.*?TModeBarGeometry = packed record.*?end;',
+                               (ROOT / 'src/data/UIBASE.INC').read_text(), re.S).group(0)
+        source.write_text('unit BMATCHU;\n{$F+}\ninterface\nuses ExtCtrls,Graphics,WinProcs;\nprocedure Run;\nimplementation\ntype '+slots+'\n'+mode_types+'\nvar Gap12AA:array[0..19]of Byte;\nModeBarGeometry:TModeBarGeometry;\nGap131C:array[0..$4CC5]of Byte;\nMainMapCanvasHandle:Word;\nSharedBitmapStorage:array[0..69]of Byte;\nSharedBitmapSlots:TSharedBitmapSlots absolute SharedBitmapStorage;\nGap602A:array[0..31]of Byte;\nModeButtonCanvasStorage:array[0..1]of Byte;\nModeButtonCanvasHandle:Word absolute ModeButtonCanvasStorage;\nGap604C:array[0..$4E5]of Byte;\nMainScreenFormPtr:Pointer;\nAnchor:Word;\n'+body.replace('MAP.','').replace('DataVal.','')+
                           f'\nprocedure Run;begin {name}(0);Anchor:=Ofs(MainMapCanvasHandle);end;\nend.\n')
         probes = byte_match.compile_probe(source,f'g10-button-{offset:04x}-test','Run;','-$S-')
         self.assertEqual(len(probes),2)
