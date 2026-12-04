@@ -65,7 +65,7 @@ type
   TMainModeImageView=packed record Prefix:array[0..$17F]of Byte;ButtonImage:TImage;end;
   PMainModeImageView=^TMainModeImageView;
 begin
-  PCanvasHandle(@MAP.Pad604A[0])^:=TBitmap(PBitmapReference(@MAP.Pad5FE4[$22])^).Canvas.Handle;
+  PCanvasHandle(@MAP.Pad604A[0])^:=TBitmap(PBitmapReference(@MAP.SharedBitmapSlots.ButtonBitmap)^).Canvas.Handle;
   MAP.MainMapCanvasHandle:=PMainModeImageView(MAP.MainScreenFormPtr)^.ButtonImage.Canvas.Handle;
   BitBlt(MAP.MainMapCanvasHandle,PModeButtonBoundsTable(@DATEN.SlopeAndDisplayStorage[$16])^[Index].Left,0,25,25,
     PCanvasHandle(@MAP.Pad604A[0])^,PModeButtonBoundsTable(@DATEN.SlopeAndDisplayStorage[$16])^[Index].Left,0,$00CC0020);
@@ -86,13 +86,13 @@ type
 begin
   if Index=AllModeButtons then
   begin
-    PCanvasHandle(@MAP.Pad604A[0])^:=TBitmap(PBitmapReference(@MAP.Pad5FE4[$26])^).Canvas.Handle;
+    PCanvasHandle(@MAP.Pad604A[0])^:=TBitmap(PBitmapReference(@MAP.SharedBitmapSlots.DisabledButtonBitmap)^).Canvas.Handle;
     MAP.MainMapCanvasHandle:=PMainModeImageView(MAP.MainScreenFormPtr)^.ButtonImage.Canvas.Handle;
     BitBlt(MAP.MainMapCanvasHandle,0,0,640,25,PCanvasHandle(@MAP.Pad604A[0])^,0,0,$00CC0020);
   end
   else
   begin
-    PCanvasHandle(@MAP.Pad604A[0])^:=TBitmap(PBitmapReference(@MAP.Pad5FE4[$26])^).Canvas.Handle;
+    PCanvasHandle(@MAP.Pad604A[0])^:=TBitmap(PBitmapReference(@MAP.SharedBitmapSlots.DisabledButtonBitmap)^).Canvas.Handle;
     MAP.MainMapCanvasHandle:=PMainModeImageView(MAP.MainScreenFormPtr)^.ButtonImage.Canvas.Handle;
     BitBlt(MAP.MainMapCanvasHandle,PModeButtonBoundsTable(@DATEN.SlopeAndDisplayStorage[$16])^[Index].Left,0,25,25,
       PCanvasHandle(@MAP.Pad604A[0])^,PModeButtonBoundsTable(@DATEN.SlopeAndDisplayStorage[$16])^[Index].Left,0,$00CC0020);

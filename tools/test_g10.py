@@ -485,7 +485,9 @@ class LaneBodiesTest(unittest.TestCase):
         declaration = f'procedure {name}(Index: ShortInt);'
         body = next(b for d,b,_ in gen_tree._RECOVERED_FREE_BODIES[10] if d==declaration)
         source = ROOT/f'.scratch/g10-button-{offset:04x}-test.pas'
-        source.write_text('unit BMATCHU;\n{$F+}\ninterface\nuses ExtCtrls,Graphics,WinProcs;\nprocedure Run;\nimplementation\nvar SlopeAndDisplayStorage:array[0..31]of Byte;\nGap12CA:array[0..$4D17]of Byte;\nMainMapCanvasHandle:Word;\nPad5FE4:array[0..69]of Byte;\nGap602A:array[0..31]of Byte;\nPad604A:array[0..1]of Byte;\nGap604C:array[0..$4E5]of Byte;\nMainScreenFormPtr:Pointer;\nAnchor:Word;\n'+body.replace('MAP.','').replace('DataVal.','')+
+        slots = re.search(r'TSharedBitmapSlots = packed record.*?end;',
+                          (ROOT / 'src/main/MAP.PAS').read_text(), re.S).group(0)
+        source.write_text('unit BMATCHU;\n{$F+}\ninterface\nuses ExtCtrls,Graphics,WinProcs;\nprocedure Run;\nimplementation\ntype '+slots+'\nvar SlopeAndDisplayStorage:array[0..31]of Byte;\nGap12CA:array[0..$4D17]of Byte;\nMainMapCanvasHandle:Word;\nSharedBitmapStorage:array[0..69]of Byte;\nSharedBitmapSlots:TSharedBitmapSlots absolute SharedBitmapStorage;\nGap602A:array[0..31]of Byte;\nPad604A:array[0..1]of Byte;\nGap604C:array[0..$4E5]of Byte;\nMainScreenFormPtr:Pointer;\nAnchor:Word;\n'+body.replace('MAP.','').replace('DataVal.','')+
                           f'\nprocedure Run;begin {name}(0);Anchor:=Ofs(MainMapCanvasHandle);end;\nend.\n')
         probes = byte_match.compile_probe(source,f'g10-button-{offset:04x}-test','Run;','-$S-')
         self.assertEqual(len(probes),2)
@@ -1310,7 +1312,7 @@ class LaneBodiesTest(unittest.TestCase):
         source.write_text('unit BMATCHU;\ninterface\nuses Graphics,ExtCtrls,WinTypes,WinProcs;\n'
                           'procedure Run;\nfunction GetMappedCategoryName(A0:Byte):String;\n'+painter+
                           '\nprocedure DrawMenuRows(SelectedMode:Word);\nimplementation\n'
-                          'var Pad5FE4:array[0..$FCF]of Byte;\n'
+                          'var SharedBitmapStorage:array[0..$FCF]of Byte;\n'
                           'MenuWindowOffset:Word;Pad6FB6:array[0..3]of Byte;MenuTextTablePointer:array[0..3]of Byte;\n'
                           'Gap6FBE:array[0..$38F]of Byte;Pad734E:array[0..19]of Byte;Anchor,Marker:Word;\n'
                           'function GetMappedCategoryName(A0:Byte):String;begin Marker:=$465;GetMappedCategoryName:=\'\';end;\n'+painter+'begin end;\n'

@@ -53,10 +53,10 @@ including SDK declarations and standalone probes.
 | Category | Combined | German define pass | English define pass |
 | --- | ---: | ---: | ---: |
 | Address or positional placeholders | 0 | 0 | 0 |
-| Unknown or layout names | 1,319 | 1,137 | 1,141 |
+| Unknown or layout names | 1,318 | 1,136 | 1,140 |
 | Conventional loop or coordinate names | 1,138 | 1,132 | 1,124 |
-| Descriptive candidates | 18,207 | 17,735 | 17,554 |
-| Total | 20,664 | 20,004 | 19,819 |
+| Descriptive candidates | 18,228 | 17,756 | 17,575 |
+| Total | 20,684 | 20,024 | 19,839 |
 
 The snapshot uses the current spelling rules. Changes to those rules can move
 sites between categories without a Pascal rename. The classifier now recognizes

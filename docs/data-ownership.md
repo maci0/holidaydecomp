@@ -69,6 +69,20 @@ The existing six-byte game save header is language-specific: 1.000 in German
 and 1.100 in English. Conditional generation changes only its fourth byte and
 does not change its extent. These are game-format strings, not release versions.
 
+## Bitmap banks
+
+SharedBitmapStorage retains its 70 bytes. SharedBitmapSlots views the cached
+background canvas handle as a Word, followed by seventeen far bitmap pointers.
+The field names follow the native file loads and their drawing uses.
+AdditionalBitmapStorage retains its 16 bytes: four unresolved prefix bytes
+followed by the groundan, granim2 and auto bitmap pointers.
+
+Both views add no allocation and preserve loading and release order. The local
+Word aliases in EREIGN name the first bank directly because Delphi 1 rejects
+unit-qualified record fields in an absolute declaration. The
+[bitmap probes](../tools/test_path_owners.py) check all field offsets and widths
+in both editions.
+
 ## Main layout and file menu views
 
 SCHIRM.MainControlLayoutRows views eleven packed rows of five signed Integers

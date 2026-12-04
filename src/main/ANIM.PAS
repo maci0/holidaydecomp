@@ -1951,7 +1951,8 @@ var
   Reserved: array[0..1] of Word;
   X, Y: Integer;
 begin
-  PWordValue(@MAP.Pad5FE4[0])^ := Graphics.TBitmap(PBackgroundBitmapSlot(@MAP.Pad5FE4[$1E])^).Canvas.Handle;
+  MAP.SharedBitmapSlots.BackgroundCanvasDC :=
+    Graphics.TBitmap(PBackgroundBitmapSlot(@MAP.SharedBitmapSlots.SceneBackgroundBitmap)^).Canvas.Handle;
   MAP.MainMapCanvasHandle := PMapImageWindowView(MAP.MainScreenFormPtr)^.Image.Canvas.Handle;
   X := PActorBackgroundSlots(MAP.Slots)^[ActorIndex].TileX;
   Y := PActorBackgroundSlots(MAP.Slots)^[ActorIndex].TileY;
@@ -1990,7 +1991,7 @@ begin
   PActorBackgroundSlots(MAP.Slots)^[ActorIndex].ScreenTop := PScreenCoordinate(@MAP.Pad7004[$38])^;
   PActorBackgroundSlots(MAP.Slots)^[ActorIndex].ScreenWidth := PWordValue(@MAP.Pad7004[$2A])^;
   PActorBackgroundSlots(MAP.Slots)^[ActorIndex].ScreenHeight := PWordValue(@MAP.Pad7004[$28])^;
-  WinProcs.BitBlt(PWordValue(@MAP.Pad5FE4[0])^, PScreenCoordinate(@MAP.Pad7004[$36])^,
+  WinProcs.BitBlt(MAP.SharedBitmapSlots.BackgroundCanvasDC, PScreenCoordinate(@MAP.Pad7004[$36])^,
         PScreenCoordinate(@MAP.Pad7004[$38])^, PWordValue(@MAP.Pad7004[$2A])^, PWordValue(@MAP.Pad7004[$28])^,
         MAP.MainMapCanvasHandle, PScreenCoordinate(@MAP.Pad7004[$36])^, PScreenCoordinate(@MAP.Pad7004[$38])^, $00CC0020);
   if (PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind = 7) or

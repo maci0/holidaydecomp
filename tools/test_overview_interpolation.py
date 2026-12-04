@@ -85,12 +85,12 @@ class OverviewInterpolationTest(unittest.TestCase):
                                       + "\n" + draw_decl + "\nbegin end;\nend.\n")
         map_source = (ROOT / "src/main/MAP.PAS").read_text()
         globals_ = [next(line for line in map_source.splitlines() if line.startswith("  " + name + ":"))
-                    for name in ("DisplayWidth", "DisplayHeight", "Pad734E", "MainScreenFormPtr", "OverviewMapFormPtr", "Pad5FE4", "ScrollBitmapSlots")]
+                    for name in ("DisplayWidth", "DisplayHeight", "Pad734E", "MainScreenFormPtr", "OverviewMapFormPtr", "SharedBitmapStorage", "SharedBitmapSlots")]
         start = map_source.index("  TileAnchorA:")
         end = map_source.index("\n", map_source.index("  Pad54DC:", start))
         globals_.append("\n".join(line for line in map_source[start:end].splitlines()
                                      if not line.startswith("  MapScenarioSoundPaths:")))
-        start = map_source.index("  TScrollBitmapSlots =")
+        start = map_source.index("  TSharedBitmapSlots =")
         end = map_source.index("\n  end;", start) + len("\n  end;")
         (work / "MAP.PAS").write_text("unit MAP;interface\ntype\n" + map_source[start:end]
                                       + "\nvar\n" + "\n".join(globals_)
@@ -110,7 +110,7 @@ class OverviewInterpolationTest(unittest.TestCase):
                            "OverviewVerticalThumbYToScrollValue(0,ProbeObj);\nProbeForm.NSScrollbildMouseMove(nil,[],0,0);\n"
                            "ProbeForm.UeberschriftbildMouseMove(nil,[],0,0);\nOverviewHorizontalThumbXToScrollValue(0,ProbeObj);\n"
                            "GetOverviewHorizontalThumbX(ProbeObj);\nProbeForm.MenubildMouseMove(nil,[],0,0);\n"
-                           "DrawOverviewCloseCaption(ProbeObj);\nProbeForm.NSScrollBildMouseUp(nil,mbLeft,[],0,0);\nProbeForm.FormKeyDown(nil,Key,[]);\nProbeForm.UmschaltbildMouseDown(nil,mbLeft,[],0,0);\nProbeForm.UmschaltbildMouseUp(nil,mbLeft,[],0,0);\nSelectOverviewLayer(16,ProbeObj);\nSetOverviewImageBounds(nil,0,ProbeObj);\nReleaseOverviewWindowAssets(ProbeObj);\nCopyOverviewImageBackground(ProbeObj.ReliefToggleImage,0,ProbeObj.MapTileAtlas,ProbeObj);\nInitializeOverviewHorizontalScroll(-4,123,7,ProbeObj);\nLayoutOverviewControls(ProbeObj);\nif HitTestOverviewControl(0,0,1,ProbeObj)<>0 then ProbeObj.ActiveControl:=1;\nProbeForm.MenubildMouseUp(nil,mbLeft,[],0,0);\nProbeForm.UeberschriftbildMouseDown(nil,mbLeft,[],0,0);\nProbeForm.NSScrollBildMouseDown(nil,mbLeft,[],0,0);\nInspectOwners(MAP.TileAnchorA,MAP.ShutdownObjects[1],MAP.OverviewMapFormPtr,\nMAP.DisplayWidth,MAP.Pad5FE4,MAP.ScrollBitmapSlots.UpPressedBitmap,\nMAP.ScrollBitmapSlots.DownPressedBitmap);\nend.\n")
+                           "DrawOverviewCloseCaption(ProbeObj);\nProbeForm.NSScrollBildMouseUp(nil,mbLeft,[],0,0);\nProbeForm.FormKeyDown(nil,Key,[]);\nProbeForm.UmschaltbildMouseDown(nil,mbLeft,[],0,0);\nProbeForm.UmschaltbildMouseUp(nil,mbLeft,[],0,0);\nSelectOverviewLayer(16,ProbeObj);\nSetOverviewImageBounds(nil,0,ProbeObj);\nReleaseOverviewWindowAssets(ProbeObj);\nCopyOverviewImageBackground(ProbeObj.ReliefToggleImage,0,ProbeObj.MapTileAtlas,ProbeObj);\nInitializeOverviewHorizontalScroll(-4,123,7,ProbeObj);\nLayoutOverviewControls(ProbeObj);\nif HitTestOverviewControl(0,0,1,ProbeObj)<>0 then ProbeObj.ActiveControl:=1;\nProbeForm.MenubildMouseUp(nil,mbLeft,[],0,0);\nProbeForm.UeberschriftbildMouseDown(nil,mbLeft,[],0,0);\nProbeForm.NSScrollBildMouseDown(nil,mbLeft,[],0,0);\nInspectOwners(MAP.TileAnchorA,MAP.ShutdownObjects[1],MAP.OverviewMapFormPtr,\nMAP.DisplayWidth,MAP.SharedBitmapStorage,MAP.SharedBitmapSlots.UpPressedBitmap,\nMAP.SharedBitmapSlots.DownPressedBitmap);\nend.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=COMPILER_TIMEOUT, extra_args=("-$S-",))
         image = decompile.Image(result.exe_path)
         built = image.segments[0]

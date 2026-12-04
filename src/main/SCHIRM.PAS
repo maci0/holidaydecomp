@@ -520,7 +520,7 @@ begin
   TImage(PWindowState(MAP.MainScreenFormPtr)^.VerticalScrollbarImage).Top := Top;
   TImage(PWindowState(MAP.MainScreenFormPtr)^.VerticalScrollbarImage).Width := Width;
   TImage(PWindowState(MAP.MainScreenFormPtr)^.VerticalScrollbarImage).Height := Height;
-  Src := Graphics.TBitmap(MAP.ScrollBitmapSlots.VerticalTrackBitmap).Canvas.Handle;
+  Src := Graphics.TBitmap(MAP.SharedBitmapSlots.VerticalTrackBitmap).Canvas.Handle;
   Dest := TImage(PWindowState(Window)^.VerticalScrollbarImage).Canvas.Handle;
   WinProcs.BitBlt(Dest, 0, 0, TImage(PWindowState(Window)^.VerticalScrollbarImage).Width,
     TImage(PWindowState(Window)^.VerticalScrollbarImage).Height, Src, 0, 0, $00CC0020);
@@ -558,7 +558,7 @@ type
 var
   Src, Dest: Word;
 begin
-  Src := Graphics.TBitmap(MAP.ScrollBitmapSlots.ThumbBitmap).Canvas.Handle;
+  Src := Graphics.TBitmap(MAP.SharedBitmapSlots.ThumbBitmap).Canvas.Handle;
   Dest := TImage(Window.VerticalScrollbarImage).Canvas.Handle;
   WinProcs.BitBlt(Dest, 0, Integer(VerticalMapScrollbarThumbY(Window)), 16, 20,
     Src, 0, 16, $008800C6);
@@ -575,7 +575,7 @@ type
 var
   Src, Dest: Word;
 begin
-  Src := Graphics.TBitmap(MAP.ScrollBitmapSlots.VerticalTrackBitmap).Canvas.Handle;
+  Src := Graphics.TBitmap(MAP.SharedBitmapSlots.VerticalTrackBitmap).Canvas.Handle;
   Dest := TImage(PWindowState(Window)^.VerticalScrollbarImage).Canvas.Handle;
   WinProcs.BitBlt(Dest, 0, Integer(VerticalMapScrollbarThumbY(PWindowState(Window)^)), 16, 20,
     Src, 0, Integer(VerticalMapScrollbarThumbY(PWindowState(Window)^)), $00CC0020);
@@ -614,7 +614,7 @@ begin
   begin
     if Y <= 16 then
     begin
-      Src := Graphics.TBitmap(MAP.ScrollBitmapSlots.UpPressedBitmap).Canvas.Handle;
+      Src := Graphics.TBitmap(MAP.SharedBitmapSlots.UpPressedBitmap).Canvas.Handle;
       Dest := NSScrollbild.Canvas.Handle;
       WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, $00CC0020);
       UnrecoveredState[$18] := 1;
@@ -624,7 +624,7 @@ begin
     end
     else if NSScrollbild.Height - 16 <= Y then
     begin
-      Src := Graphics.TBitmap(MAP.ScrollBitmapSlots.DownPressedBitmap).Canvas.Handle;
+      Src := Graphics.TBitmap(MAP.SharedBitmapSlots.DownPressedBitmap).Canvas.Handle;
       Dest := NSScrollbild.Canvas.Handle;
       WinProcs.BitBlt(Dest, 0, NSScrollbild.Height - 16, 16, 16, Src, 0, 0, $00CC0020);
       UnrecoveredState[$19] := 1;
@@ -682,7 +682,7 @@ var Src, Dest: Word;
 begin
   if UnrecoveredState[$19] <> 0 then
   begin
-    Src := Graphics.TBitmap(MAP.ScrollBitmapSlots.VerticalTrackBitmap).Canvas.Handle;
+    Src := Graphics.TBitmap(MAP.SharedBitmapSlots.VerticalTrackBitmap).Canvas.Handle;
     Dest := NSScrollbild.Canvas.Handle;
     WinProcs.BitBlt(Dest, 0, NSScrollbild.Height - 16, 16, 16,
       Src, 0, NSScrollbild.Height - 16, $00CC0020);
@@ -691,7 +691,7 @@ begin
   end;
   if UnrecoveredState[$18] <> 0 then
   begin
-    Src := Graphics.TBitmap(MAP.ScrollBitmapSlots.VerticalTrackBitmap).Canvas.Handle;
+    Src := Graphics.TBitmap(MAP.SharedBitmapSlots.VerticalTrackBitmap).Canvas.Handle;
     Dest := NSScrollbild.Canvas.Handle;
     WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, $00CC0020);
     UnrecoveredState[$18] := 0;
@@ -713,7 +713,7 @@ begin
   TImage(PWindowState(MAP.MainScreenFormPtr)^.HorizontalScrollbarImage).Top := Top;
   TImage(PWindowState(MAP.MainScreenFormPtr)^.HorizontalScrollbarImage).Width := Width;
   TImage(PWindowState(MAP.MainScreenFormPtr)^.HorizontalScrollbarImage).Height := Height;
-  Src := Graphics.TBitmap(MAP.ScrollBitmapSlots.HorizontalTrackBitmap).Canvas.Handle;
+  Src := Graphics.TBitmap(MAP.SharedBitmapSlots.HorizontalTrackBitmap).Canvas.Handle;
   Dest := TImage(PWindowState(Window)^.HorizontalScrollbarImage).Canvas.Handle;
   WinProcs.BitBlt(Dest, 0, 0, TImage(PWindowState(Window)^.HorizontalScrollbarImage).Width,
     TImage(PWindowState(Window)^.HorizontalScrollbarImage).Height, Src, 0, 0, $00CC0020);
@@ -751,7 +751,7 @@ type
 var
   Src, Dest: Word;
 begin
-  Src := Graphics.TBitmap(MAP.ScrollBitmapSlots.ThumbBitmap).Canvas.Handle;
+  Src := Graphics.TBitmap(MAP.SharedBitmapSlots.ThumbBitmap).Canvas.Handle;
   Dest := TImage(Window.HorizontalScrollbarImage).Canvas.Handle;
   WinProcs.BitBlt(Dest, Integer(HorizontalMapScrollbarThumbX(Window)), 0, 20, 16,
     Src, 0, 0, $008800C6);
@@ -768,7 +768,7 @@ type
 var
   Src, Dest: Word;
 begin
-  Src := Graphics.TBitmap(MAP.ScrollBitmapSlots.HorizontalTrackBitmap).Canvas.Handle;
+  Src := Graphics.TBitmap(MAP.SharedBitmapSlots.HorizontalTrackBitmap).Canvas.Handle;
   Dest := TImage(PWindowState(Window)^.HorizontalScrollbarImage).Canvas.Handle;
   WinProcs.BitBlt(Dest, Integer(HorizontalMapScrollbarThumbX(PWindowState(Window)^)), 0, 20, 16,
     Src, Integer(HorizontalMapScrollbarThumbX(PWindowState(Window)^)), 0, $00CC0020);
@@ -874,7 +874,7 @@ var Src, Dest: Word;
 begin
   if UnrecoveredState[$17] <> 0 then
   begin
-    Src := Graphics.TBitmap(MAP.ScrollBitmapSlots.HorizontalTrackBitmap).Canvas.Handle;
+    Src := Graphics.TBitmap(MAP.SharedBitmapSlots.HorizontalTrackBitmap).Canvas.Handle;
     Dest := WOScrollbild.Canvas.Handle;
     WinProcs.BitBlt(Dest, WOScrollbild.Width - 16, 0, 16, 16,
       Src, WOScrollbild.Width - 16, 0, $00CC0020);
@@ -883,7 +883,7 @@ begin
   end;
   if UnrecoveredState[$16] <> 0 then
   begin
-    Src := Graphics.TBitmap(MAP.ScrollBitmapSlots.HorizontalTrackBitmap).Canvas.Handle;
+    Src := Graphics.TBitmap(MAP.SharedBitmapSlots.HorizontalTrackBitmap).Canvas.Handle;
     Dest := WOScrollbild.Canvas.Handle;
     WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, $00CC0020);
     UnrecoveredState[$16] := 0;

@@ -685,7 +685,7 @@ var
   SlotIndex: Integer;
   RestoreCount: Word absolute MAP.ToolPreviewStorage;
   TargetDC: Word absolute MAP.MainMapCanvasHandle;
-  SourceDC: Word absolute MAP.Pad5FE4;
+  SourceDC: Word absolute MAP.SharedBitmapStorage;
 begin
   if Slots^[0].Kind <> 0 then
     WinProcs.BitBlt(TargetDC, Slots^[0].ScreenLeft, Slots^[0].ScreenTop,
@@ -713,7 +713,7 @@ type
 var
   SortedIndex: Integer;
   TargetDC: Word absolute MAP.MainMapCanvasHandle;
-  SourceDC: Word absolute MAP.Pad5FE4;
+  SourceDC: Word absolute MAP.SharedBitmapStorage;
 begin
   if VisibleActorCount > 0 then
     for SortedIndex := 1 to VisibleActorCount do

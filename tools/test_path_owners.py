@@ -33,22 +33,23 @@ var Captured:array[0..19]of Word; StartCaptured:array[0..24]of Word; PathText:st
  MapsView,ScenarioView,SoundView:PDirectoryPath;
  ViewCaptured:array[0..18] of Word;
  BitmapCaptured:array[0..19]of Word;
+ CompleteBitmapCaptured:array[0..51]of Word;
 procedure CaptureBitmapSlots;
 begin
- BitmapCaptured[0]:=Ofs(MAP.Pad5FE4);
- BitmapCaptured[1]:=SizeOf(MAP.Pad5FE4);
- BitmapCaptured[2]:=Ofs(MAP.ScrollBitmapSlots);
- BitmapCaptured[3]:=SizeOf(MAP.ScrollBitmapSlots);
- BitmapCaptured[4]:=Ofs(MAP.ScrollBitmapSlots.ThumbBitmap);
- BitmapCaptured[5]:=SizeOf(MAP.ScrollBitmapSlots.ThumbBitmap);
- BitmapCaptured[6]:=Ofs(MAP.ScrollBitmapSlots.VerticalTrackBitmap);
- BitmapCaptured[7]:=SizeOf(MAP.ScrollBitmapSlots.VerticalTrackBitmap);
- BitmapCaptured[8]:=Ofs(MAP.ScrollBitmapSlots.HorizontalTrackBitmap);
- BitmapCaptured[9]:=SizeOf(MAP.ScrollBitmapSlots.HorizontalTrackBitmap);
- BitmapCaptured[10]:=Ofs(MAP.ScrollBitmapSlots.UpPressedBitmap);
- BitmapCaptured[11]:=SizeOf(MAP.ScrollBitmapSlots.UpPressedBitmap);
- BitmapCaptured[12]:=Ofs(MAP.ScrollBitmapSlots.DownPressedBitmap);
- BitmapCaptured[13]:=SizeOf(MAP.ScrollBitmapSlots.DownPressedBitmap);
+ BitmapCaptured[0]:=Ofs(MAP.SharedBitmapStorage);
+ BitmapCaptured[1]:=SizeOf(MAP.SharedBitmapStorage);
+ BitmapCaptured[2]:=Ofs(MAP.SharedBitmapSlots);
+ BitmapCaptured[3]:=SizeOf(MAP.SharedBitmapSlots);
+ BitmapCaptured[4]:=Ofs(MAP.SharedBitmapSlots.ThumbBitmap);
+ BitmapCaptured[5]:=SizeOf(MAP.SharedBitmapSlots.ThumbBitmap);
+ BitmapCaptured[6]:=Ofs(MAP.SharedBitmapSlots.VerticalTrackBitmap);
+ BitmapCaptured[7]:=SizeOf(MAP.SharedBitmapSlots.VerticalTrackBitmap);
+ BitmapCaptured[8]:=Ofs(MAP.SharedBitmapSlots.HorizontalTrackBitmap);
+ BitmapCaptured[9]:=SizeOf(MAP.SharedBitmapSlots.HorizontalTrackBitmap);
+ BitmapCaptured[10]:=Ofs(MAP.SharedBitmapSlots.UpPressedBitmap);
+ BitmapCaptured[11]:=SizeOf(MAP.SharedBitmapSlots.UpPressedBitmap);
+ BitmapCaptured[12]:=Ofs(MAP.SharedBitmapSlots.DownPressedBitmap);
+ BitmapCaptured[13]:=SizeOf(MAP.SharedBitmapSlots.DownPressedBitmap);
  BitmapCaptured[14]:=Ofs(MAP.TileAnchorB);
  BitmapCaptured[15]:=SizeOf(MAP.TileAnchorB);
  BitmapCaptured[16]:=Ofs(MAP.ContextHintFormSlot);
@@ -74,6 +75,61 @@ begin
  Captured[16]:=SizeOf(MapsView^);
  Captured[17]:=SizeOf(ScenarioView^);
  Captured[18]:=SizeOf(SoundView^); Captured[19]:=Ofs(PathText);
+end;
+procedure CaptureCompleteBitmapSlots;
+begin
+ CompleteBitmapCaptured[0]:=Ofs(MAP.SharedBitmapStorage);
+ CompleteBitmapCaptured[1]:=SizeOf(MAP.SharedBitmapStorage);
+ CompleteBitmapCaptured[2]:=Ofs(MAP.SharedBitmapSlots);
+ CompleteBitmapCaptured[3]:=SizeOf(MAP.SharedBitmapSlots);
+ CompleteBitmapCaptured[4]:=Ofs(MAP.SharedBitmapSlots.BackgroundCanvasDC);
+ CompleteBitmapCaptured[5]:=SizeOf(MAP.SharedBitmapSlots.BackgroundCanvasDC);
+ CompleteBitmapCaptured[6]:=Ofs(MAP.SharedBitmapSlots.PalmAtlasBitmap);
+ CompleteBitmapCaptured[7]:=SizeOf(MAP.SharedBitmapSlots.PalmAtlasBitmap);
+ CompleteBitmapCaptured[8]:=Ofs(MAP.SharedBitmapSlots.AircraftAtlasBitmap);
+ CompleteBitmapCaptured[9]:=SizeOf(MAP.SharedBitmapSlots.AircraftAtlasBitmap);
+ CompleteBitmapCaptured[10]:=Ofs(MAP.SharedBitmapSlots.GroundAtlasBitmap);
+ CompleteBitmapCaptured[11]:=SizeOf(MAP.SharedBitmapSlots.GroundAtlasBitmap);
+ CompleteBitmapCaptured[12]:=Ofs(MAP.SharedBitmapSlots.BuildingAtlas1Bitmap);
+ CompleteBitmapCaptured[13]:=SizeOf(MAP.SharedBitmapSlots.BuildingAtlas1Bitmap);
+ CompleteBitmapCaptured[14]:=Ofs(MAP.SharedBitmapSlots.BuildingAtlas6Bitmap);
+ CompleteBitmapCaptured[15]:=SizeOf(MAP.SharedBitmapSlots.BuildingAtlas6Bitmap);
+ CompleteBitmapCaptured[16]:=Ofs(MAP.SharedBitmapSlots.BuildingAtlas5Bitmap);
+ CompleteBitmapCaptured[17]:=SizeOf(MAP.SharedBitmapSlots.BuildingAtlas5Bitmap);
+ CompleteBitmapCaptured[18]:=Ofs(MAP.SharedBitmapSlots.BuildingAtlas9Bitmap);
+ CompleteBitmapCaptured[19]:=SizeOf(MAP.SharedBitmapSlots.BuildingAtlas9Bitmap);
+ CompleteBitmapCaptured[20]:=Ofs(MAP.SharedBitmapSlots.SceneBackgroundBitmap);
+ CompleteBitmapCaptured[21]:=SizeOf(MAP.SharedBitmapSlots.SceneBackgroundBitmap);
+ CompleteBitmapCaptured[22]:=Ofs(MAP.SharedBitmapSlots.ButtonBitmap);
+ CompleteBitmapCaptured[23]:=SizeOf(MAP.SharedBitmapSlots.ButtonBitmap);
+ CompleteBitmapCaptured[24]:=Ofs(MAP.SharedBitmapSlots.DisabledButtonBitmap);
+ CompleteBitmapCaptured[25]:=SizeOf(MAP.SharedBitmapSlots.DisabledButtonBitmap);
+ CompleteBitmapCaptured[26]:=Ofs(MAP.SharedBitmapSlots.InfoStripBackgroundBitmap);
+ CompleteBitmapCaptured[27]:=SizeOf(MAP.SharedBitmapSlots.InfoStripBackgroundBitmap);
+ CompleteBitmapCaptured[28]:=Ofs(MAP.SharedBitmapSlots.StatusStripBackgroundBitmap);
+ CompleteBitmapCaptured[29]:=SizeOf(MAP.SharedBitmapSlots.StatusStripBackgroundBitmap);
+ CompleteBitmapCaptured[30]:=Ofs(MAP.SharedBitmapSlots.ThumbBitmap);
+ CompleteBitmapCaptured[31]:=SizeOf(MAP.SharedBitmapSlots.ThumbBitmap);
+ CompleteBitmapCaptured[32]:=Ofs(MAP.SharedBitmapSlots.VerticalTrackBitmap);
+ CompleteBitmapCaptured[33]:=SizeOf(MAP.SharedBitmapSlots.VerticalTrackBitmap);
+ CompleteBitmapCaptured[34]:=Ofs(MAP.SharedBitmapSlots.HorizontalTrackBitmap);
+ CompleteBitmapCaptured[35]:=SizeOf(MAP.SharedBitmapSlots.HorizontalTrackBitmap);
+ CompleteBitmapCaptured[36]:=Ofs(MAP.SharedBitmapSlots.UpPressedBitmap);
+ CompleteBitmapCaptured[37]:=SizeOf(MAP.SharedBitmapSlots.UpPressedBitmap);
+ CompleteBitmapCaptured[38]:=Ofs(MAP.SharedBitmapSlots.DownPressedBitmap);
+ CompleteBitmapCaptured[39]:=SizeOf(MAP.SharedBitmapSlots.DownPressedBitmap);
+ CompleteBitmapCaptured[40]:=Ofs(MAP.AdditionalBitmapStorage);
+ CompleteBitmapCaptured[41]:=SizeOf(MAP.AdditionalBitmapStorage);
+ CompleteBitmapCaptured[42]:=Ofs(MAP.AdditionalBitmapSlots);
+ CompleteBitmapCaptured[43]:=SizeOf(MAP.AdditionalBitmapSlots);
+ CompleteBitmapCaptured[44]:=Ofs(MAP.AdditionalBitmapSlots.UnresolvedPrefix);
+ CompleteBitmapCaptured[45]:=SizeOf(MAP.AdditionalBitmapSlots.UnresolvedPrefix);
+ CompleteBitmapCaptured[46]:=Ofs(MAP.AdditionalBitmapSlots.GroundAnimationBitmap);
+ CompleteBitmapCaptured[47]:=SizeOf(MAP.AdditionalBitmapSlots.GroundAnimationBitmap);
+ CompleteBitmapCaptured[48]:=Ofs(MAP.AdditionalBitmapSlots.GroundAnimation2Bitmap);
+ CompleteBitmapCaptured[49]:=SizeOf(MAP.AdditionalBitmapSlots.GroundAnimation2Bitmap);
+ CompleteBitmapCaptured[50]:=Ofs(MAP.AdditionalBitmapSlots.AutoBitmap);
+ CompleteBitmapCaptured[51]:=SizeOf(MAP.AdditionalBitmapSlots.AutoBitmap);
 end;
 procedure CaptureProjectedViews;
 begin
@@ -158,7 +214,10 @@ begin
  MAP.SpeechDirectoryPaths[1]:=PathText;
  MAP.SpeechDirectoryPaths[2]:=PathText;
 end;
-begin CaptureBitmapSlots; CaptureBindings; CaptureProjectedViews; CaptureStartBindings; WritePaths; WriteStartCaptions; end.
+begin
+ CaptureBitmapSlots; CaptureCompleteBitmapSlots; CaptureBindings;
+ CaptureProjectedViews; CaptureStartBindings; WritePaths; WriteStartCaptions;
+end.
 """)
         config = load_config(root=ROOT, target=target)
         assert config.compiler_profile == "delphi-1.0"
@@ -267,6 +326,31 @@ class PathOwnerTest(unittest.TestCase):
                     hint_base, hint_base, hint_base + 0xFC,
                 ])
                 self.assertEqual(values[1::2], [70, 70, 4, 4, 4, 4, 4, 260, 256, 4])
+
+    def test_all_bitmap_bank_fields_keep_native_offsets_and_widths(self):
+        from capstone.x86 import X86_OP_IMM
+        import decompile
+
+        for target in ("main", "english"):
+            with self.subTest(target=target):
+                image, symbols = _fixture(target)
+                (segment, entry), = symbols["CaptureCompleteBitmapSlots"]
+                (next_segment, end), = symbols["CaptureProjectedViews"]
+                self.assertEqual(segment, next_segment)
+                self.assertLess(entry, end)
+                instructions = list(decompile.engine().disasm(image.segments[segment - 1].data[entry:end], entry))
+                self.assertEqual(instructions[-1].mnemonic, "retf")
+                self.assertEqual(instructions[-1].address + instructions[-1].size, end)
+                values = [i.operands[-1].imm for i in instructions
+                          if i.mnemonic == "mov" and len(i.operands) == 2 and i.operands[-1].type == X86_OP_IMM]
+                self.assertEqual(len(values), 52)
+                shared, additional = values[0], values[40]
+                self.assertEqual(values[::2], [
+                    shared, shared, shared,
+                    *[shared + offset for offset in (2, 6, 10, 14, 18, 22, 26, 30, 34, 38, 42, 46, 50, 54, 58, 62, 66)],
+                    additional, additional, additional, additional + 4, additional + 8, additional + 12,
+                ])
+                self.assertEqual(values[1::2], [70, 70, 2, *([4] * 17), 16, 16, 4, 4, 4, 4])
 
     def test_start_caption_owners_keep_native_extents_and_byte_mode(self):
         import decompile

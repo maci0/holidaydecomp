@@ -217,10 +217,18 @@ const
   CreditWindowSlot = 16;
   PauseWindowSlot = 17;
 type
-  TScrollBitmapSlots = packed record
-    SkippedBeforeThumb: array[0..$31] of Byte;
+  TSharedBitmapSlots = packed record
+    BackgroundCanvasDC: Word;
+    PalmAtlasBitmap, AircraftAtlasBitmap, GroundAtlasBitmap: Pointer;
+    BuildingAtlas1Bitmap, BuildingAtlas6Bitmap, BuildingAtlas5Bitmap, BuildingAtlas9Bitmap: Pointer;
+    SceneBackgroundBitmap, ButtonBitmap, DisabledButtonBitmap: Pointer;
+    InfoStripBackgroundBitmap, StatusStripBackgroundBitmap: Pointer;
     ThumbBitmap, VerticalTrackBitmap, HorizontalTrackBitmap: Pointer;
     UpPressedBitmap, DownPressedBitmap: Pointer;
+  end;
+  TAdditionalBitmapSlots = packed record
+    UnresolvedPrefix: array[0..3] of Byte;
+    GroundAnimationBitmap, GroundAnimation2Bitmap, AutoBitmap: Pointer;
   end;
   TContextHintFormSlot = packed record
     SkippedBeforeForm: array[0..$FB] of Byte;
@@ -243,6 +251,8 @@ type
   end;
 const
   FileMenuStorageSizeCheck = 1 div Ord(SizeOf(TFileMenuStorageView) = 18);
+  SharedBitmapStorageSizeCheck = 1 div Ord(SizeOf(TSharedBitmapSlots) = 70);
+  AdditionalBitmapStorageSizeCheck = 1 div Ord(SizeOf(TAdditionalBitmapSlots) = 16);
 
 var
 {$IFDEF ENGLISH}
@@ -380,11 +390,12 @@ var
   GroundAtlasDC: Word;
   Pad5FD0: array[0..17] of Byte;
   MainMapCanvasHandle: Word;
-  Pad5FE4: array[0..69] of Byte;
-  ScrollBitmapSlots: TScrollBitmapSlots absolute Pad5FE4;
+  SharedBitmapStorage: array[0..69] of Byte;
+  SharedBitmapSlots: TSharedBitmapSlots absolute SharedBitmapStorage;
   LeftScrollPressedBitmap: Pointer;
   RightScrollPressedBitmap: Pointer;
-  Pad6032: array[0..15] of Byte;
+  AdditionalBitmapStorage: array[0..15] of Byte;
+  AdditionalBitmapSlots: TAdditionalBitmapSlots absolute AdditionalBitmapStorage;
   WindowDragCursor: Pointer;
   WindowDragOffset: Pointer;
   Pad604A: array[0..1] of Byte;

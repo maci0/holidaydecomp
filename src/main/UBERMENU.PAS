@@ -486,7 +486,7 @@ var
   I: Integer;
   SourceDC: Word;
   Menu: PMenuHeaderView absolute MenuWindowOffset;
-  Bitmaps: TBitmaps16 absolute Pad5FE4;
+  Bitmaps: TBitmaps16 absolute SharedBitmapStorage;
   Texts: PMenuTextLines absolute MenuTextTablePointer;
   Player: TPlayer16 absolute Pad734E;
 begin

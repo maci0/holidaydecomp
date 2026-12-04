@@ -1007,7 +1007,7 @@ end;
 procedure DrawOverviewVerticalThumb;
 var SourceHandle, DestinationHandle: Word;
 begin
-  SourceHandle := TBitmap(MAP.ScrollBitmapSlots.ThumbBitmap).Canvas.Handle;
+  SourceHandle := TBitmap(MAP.SharedBitmapSlots.ThumbBitmap).Canvas.Handle;
   DestinationHandle := TImage(Window.VerticalScrollImage).Canvas.Handle;
   WinProcs.BitBlt(DestinationHandle, 0, Word(GetOverviewVerticalThumbY(Window)), $10, $13, SourceHandle, 0, $10, $008800C6);
   WinProcs.BitBlt(DestinationHandle, 0, Word(GetOverviewVerticalThumbY(Window)), $10, $13, SourceHandle, $10, $10, $00660046);
@@ -1073,7 +1073,7 @@ var Src, Dest: Word;
 begin
   if Y < 16 then
   begin
-    Src := Graphics.TBitmap(MAP.ScrollBitmapSlots.UpPressedBitmap).Canvas.Handle;
+    Src := Graphics.TBitmap(MAP.SharedBitmapSlots.UpPressedBitmap).Canvas.Handle;
     Dest := NSScrollbild.Canvas.Handle;
     WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, $00CC0020);
     State.ScrollUpPressed := 1;
@@ -1090,7 +1090,7 @@ SOUND.PlaySoundEffect
   end
   else if NSScrollbild.Height - 16 <= Y then
   begin
-    Src := Graphics.TBitmap(MAP.ScrollBitmapSlots.DownPressedBitmap).Canvas.Handle;
+    Src := Graphics.TBitmap(MAP.SharedBitmapSlots.DownPressedBitmap).Canvas.Handle;
     Dest := NSScrollbild.Canvas.Handle;
     WinProcs.BitBlt(Dest, 0, NSScrollbild.Height - 16, 16, 16, Src, 0, 0, $00CC0020);
     State.ScrollDownPressed := 1;
@@ -1243,7 +1243,7 @@ end;
 procedure DrawOverviewHorizontalThumb;
 var SourceHandle, DestinationHandle: Word;
 begin
-  SourceHandle := TBitmap(MAP.ScrollBitmapSlots.ThumbBitmap).Canvas.Handle;
+  SourceHandle := TBitmap(MAP.SharedBitmapSlots.ThumbBitmap).Canvas.Handle;
   DestinationHandle := TImage(Window.MenuImage).Canvas.Handle;
   WinProcs.BitBlt(DestinationHandle, Word(GetOverviewHorizontalThumbX(Window)), 0, $14, $10, SourceHandle, 0, 0, $008800C6);
   WinProcs.BitBlt(DestinationHandle, Word(GetOverviewHorizontalThumbX(Window)), 0, $14, $10, SourceHandle, $14, 0, $00660046);

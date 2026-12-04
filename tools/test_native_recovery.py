@@ -656,7 +656,7 @@ _LINKED_DATA = {
     0x4C8E: ('SecondChildAccountingCursorOffset', 0),
     0x6FB4: ('MenuWindowOffset', 0), 0x6FB8: ('MenuMode', 0),
     0x6FBE: ('MenuSelectedIndex', 0), 0x6FC0: ('MenuEntriesOffset', 0), 0x6FC2: ('MenuEntriesOffset', 2), 0x6FC4: ('MenuLastEntryIndex', 0),
-    0x6006: ('Pad5FE4', 0x22), 0x600A: ('Pad5FE4', 0x26),
+    0x6006: ('SharedBitmapStorage', 0x22), 0x600A: ('SharedBitmapStorage', 0x26),
     0x6F10: ('FirstRegionChildHeadOffset', 0), 0x6F12: ('FirstRegionChildHeadSelector', 0),
     0x6F14: ('SecondRegionChildHeadOffset', 0), 0x6F16: ('SecondRegionChildHeadSelector', 0),
     0x6F18: ('PlacementNodeCount', 0), 0x6F1A: ('FirstRegionChildCount', 0), 0x6F1C: ('SecondRegionChildCount', 0),
@@ -699,8 +699,8 @@ _LINKED_DATA = {
     0x65D8: ('GameCalendar', 2), 0x6EE4: ('HighScoreTablePtr', 0), 0x6EE6: ('HighScoreTablePtr', 2),
     0x6EEA: ('EndingMusicStateView', 0), 0x6EEC: ('EndingMusicStateView', 2), 0x6EEE: ('EndingMusicStateView', 4),
     0x602A: ('LeftScrollPressedBitmap', 0), 0x602E: ('RightScrollPressedBitmap', 0),
-    0x6036: ('Pad6032', 4), 0x603E: ('Pad6032', 12),
-    **{address: ('Pad5FE4', address - 0x5FE4) for address in
+    0x6036: ('AdditionalBitmapStorage', 4), 0x603E: ('AdditionalBitmapStorage', 12),
+    **{address: ('SharedBitmapStorage', address - 0x5FE4) for address in
        (0x5FE6, 0x5FEA, 0x5FEE, 0x5FF2, 0x5FF6, 0x5FFA, 0x5FFE,
         0x6002, 0x600E, 0x6016, 0x601A, 0x601E, 0x6022, 0x6026)},
     0x6FFE: ('VisibleActorCount', 0),
