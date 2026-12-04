@@ -106,7 +106,7 @@ type
     Heading, Image, Menu: TImage;
     ViewMode: Byte; WindowLabels, ShortLabel: Pointer;
     AccountValues: TFinanceAccountValues;
-    PressedButton: Byte; DragOffset, DragPosition: WinTypes.TPoint; Dragging: Byte;
+    PressedButton: Byte; DragOffset, DragPosition: WinTypes.TPoint; SavedMainMenuItemIndex: Byte;
     Bitmaps: array[0..14] of Graphics.TBitmap;
     HistoryGraphs: PFinanceHistoryTable;
     MenuButton: TFinanceMenuButton;
@@ -241,7 +241,7 @@ procedure TGeldmenuform.BildimageMouseDown(Sender: TObject; Button: TMouseButton
 begin
   if Button = mbLeft then
     if UIBASE.ToggleSelectionAtPoint(Word(X), Word(Y), PFinanceInteractionView(Self)^.Image,
-      PFinanceInteractionView(Self)^.ValueToggleStorage) <> 0 then
+      PFinanceWindowStateView(Self)^.ValueToggle) <> 0 then
       TImage(PFinanceInteractionView(Self)^.Image).Refresh
     else
       case PFinanceInteractionView(Self)^.ViewMode of
@@ -550,7 +550,7 @@ procedure TGeldmenuform.MenuImageMouseDown(Sender: TObject; Button: TMouseButton
 var I: ShortInt;
 begin
   if Button = mbLeft then
-    if OPTIONEN.PControlDispatchView(@PFinanceInteractionView(Self)^.Pad3[$49])^.HandleMouseDown(X, Y, MenuImage) then
+    if OPTIONEN.PControlDispatchView(@PFinanceWindowStateView(Self)^.MenuButton)^.HandleMouseDown(X, Y, MenuImage) then
       MenuImage.Refresh
     else if HitTestFinanceItem(Word(X), Word(Y), $F, PFinanceItemTableView(Self)^) <> 0 then
     begin
@@ -593,7 +593,7 @@ procedure TGeldmenuform.MenuImageMouseUp(Sender: TObject; Button: TMouseButton; 
 begin
   if Button = mbLeft then
   begin
-    if OPTIONEN.PControlDispatchView(@PFinanceInteractionView(Self)^.Pad3[$49])^.HandleMouseUp(X, Y, MenuImage) then
+    if OPTIONEN.PControlDispatchView(@PFinanceWindowStateView(Self)^.MenuButton)^.HandleMouseUp(X, Y, MenuImage) then
       MenuImage.Refresh
     else if PFinanceInteractionView(Self)^.PressedButton = $F then
     begin
@@ -898,29 +898,30 @@ end;
 
 { ADDRESS: MAIN 0x000e1ba5 }
 procedure HideFinanceValueControls(var Window: TFinanceInteractionView);
+var Finance: TFinanceWindowStateView absolute Window;
 begin
-  case Window.ViewMode of
+  case Finance.ViewMode of
     0: ;
     1: begin
-      if PChar(@Window)[$69F] <> #0 then
-        OPTIONEN.PControlDispatchView(@Window.ValueToggleStorage)^.Disable(Window.Image, @Window.Pad3[$11]);
-      if PChar(@Window)[$36D] <> #0 then
-        OPTIONEN.PControlDispatchView(@Window.Pad3[$15F])^.Disable(Window.Image, @Window.Pad3[$11]);
-      if PChar(@Window)[$47C] <> #0 then
-        OPTIONEN.PControlDispatchView(@Window.Pad3[$26E])^.Disable(Window.Image, @Window.Pad3[$11]);
-      if PChar(@Window)[$58B] <> #0 then
-        OPTIONEN.PControlDispatchView(@Window.Pad3[$37D])^.Disable(Window.Image, @Window.Pad3[$11]);
+      if Finance.ValueToggle.Enabled <> 0 then
+        OPTIONEN.PControlDispatchView(@Finance.ValueToggle)^.Disable(Finance.Image, @Finance.Bitmaps[2]);
+      if Finance.PrimaryCaption.Enabled <> 0 then
+        OPTIONEN.PControlDispatchView(@Finance.PrimaryCaption)^.Disable(Finance.Image, @Finance.Bitmaps[2]);
+      if Finance.SecondaryCaption.Enabled <> 0 then
+        OPTIONEN.PControlDispatchView(@Finance.SecondaryCaption)^.Disable(Finance.Image, @Finance.Bitmaps[2]);
+      if Finance.ValueCaption.Enabled <> 0 then
+        OPTIONEN.PControlDispatchView(@Finance.ValueCaption)^.Disable(Finance.Image, @Finance.Bitmaps[2]);
     end;
   else
     begin
-      if PChar(@Window)[$69F] <> #0 then
-        OPTIONEN.PControlDispatchView(@Window.ValueToggleStorage)^.Disable(Window.Image, @Window.Pad3[$15]);
-      if PChar(@Window)[$36D] <> #0 then
-        OPTIONEN.PControlDispatchView(@Window.Pad3[$15F])^.Disable(Window.Image, @Window.Pad3[$15]);
-      if PChar(@Window)[$47C] <> #0 then
-        OPTIONEN.PControlDispatchView(@Window.Pad3[$26E])^.Disable(Window.Image, @Window.Pad3[$15]);
-      if PChar(@Window)[$58B] <> #0 then
-        OPTIONEN.PControlDispatchView(@Window.Pad3[$37D])^.Disable(Window.Image, @Window.Pad3[$15]);
+      if Finance.ValueToggle.Enabled <> 0 then
+        OPTIONEN.PControlDispatchView(@Finance.ValueToggle)^.Disable(Finance.Image, @Finance.Bitmaps[3]);
+      if Finance.PrimaryCaption.Enabled <> 0 then
+        OPTIONEN.PControlDispatchView(@Finance.PrimaryCaption)^.Disable(Finance.Image, @Finance.Bitmaps[3]);
+      if Finance.SecondaryCaption.Enabled <> 0 then
+        OPTIONEN.PControlDispatchView(@Finance.SecondaryCaption)^.Disable(Finance.Image, @Finance.Bitmaps[3]);
+      if Finance.ValueCaption.Enabled <> 0 then
+        OPTIONEN.PControlDispatchView(@Finance.ValueCaption)^.Disable(Finance.Image, @Finance.Bitmaps[3]);
     end;
   end;
 end;
@@ -1259,7 +1260,7 @@ procedure ShowFinanceWindow(var Window: TFinanceInteractionView);
 begin
   INFOBOXU.HideInfoBox(@GFX.PByteValue(MAP.InfoBoxFormPtr)^);
   TControl(@Window).Enabled := True;
-  Window.Pad3[8] := MAP.MainMenuItemIndex;
+  PFinanceWindowStateView(@Window)^.SavedMainMenuItemIndex := MAP.MainMenuItemIndex;
   Window.PressedButton := $11;
   RefreshFinanceAccountTotals(PFinanceWindowStateView(@Window)^);
   TControl(@Window).BringToFront;
@@ -1533,7 +1534,7 @@ begin
   BlockWrite(Stream, Window.PressedButton, 1);
   BlockWrite(Stream, Window.DragOffset, 4);
   BlockWrite(Stream, Window.DragPosition, 4);
-  BlockWrite(Stream, Window.Dragging, 1);
+  BlockWrite(Stream, Window.SavedMainMenuItemIndex, 1);
   BlockWrite(Stream, Window.TitleDoubleClick, 1);
   BlockWrite(Stream, Window.HistoryGraphs^, $3C28);
   {$I+}
@@ -1548,7 +1549,7 @@ begin
   BlockRead(Stream, Window.PressedButton, 1);
   BlockRead(Stream, Window.DragOffset, 4);
   BlockRead(Stream, Window.DragPosition, 4);
-  BlockRead(Stream, Window.Dragging, 1);
+  BlockRead(Stream, Window.SavedMainMenuItemIndex, 1);
   BlockRead(Stream, Window.TitleDoubleClick, 1);
   BlockRead(Stream, Window.HistoryGraphs^, $3C28);
   {$I+}

@@ -38,8 +38,6 @@ type
   TAuctionRegionBounds = packed record
     Left, Top, Right, Bottom: Integer;
   end;
-  TAuctionRegionTable = array[0..6] of TAuctionRegionBounds;
-  PAuctionRegionTable = ^TAuctionRegionTable;
 
   PShortString = ^string;
   PByteValue = ^Byte;
@@ -166,12 +164,13 @@ uses WinProcs, DATEN, BAUMENU, SCHIRM, ENDE, SABOTAGE, GFX, INFOBOXU, KOMPASS, M
 {$F-}
 { ADDRESS: MAIN 0x000501d4 }
 function PointInAuctionRegion(X,Y:Integer;I:ShortInt):Boolean;
+var Tables: TAuctionSabotageTablesView absolute SCHIRM.Data1600;
 begin
  PointInAuctionRegion:=GFX.PointWithinBounds(X,Y,
- PAuctionRegionTable(@SCHIRM.Data1600[$54])^[I].Left,
- PAuctionRegionTable(@SCHIRM.Data1600[$54])^[I].Top,
- PAuctionRegionTable(@SCHIRM.Data1600[$54])^[I].Right,
- PAuctionRegionTable(@SCHIRM.Data1600[$54])^[I].Bottom);
+ Tables.AuctionRegions[I].Left,
+ Tables.AuctionRegions[I].Top,
+ Tables.AuctionRegions[I].Right,
+ Tables.AuctionRegions[I].Bottom);
 end;
 {$F+}
 
