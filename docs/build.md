@@ -60,6 +60,11 @@ kept consistent. `tools/regen_build_compare.py` serializes code regeneration,
 build and comparison under the project lock. A differing image is a comparison
 result, not proof that the files match. `make compare` exits 1 for inequality.
 
+`make check` includes compile-only SDK probes that require the local pinned
+Delphi image. Hosted source-only checks skip those probes when the image is
+absent. Game comparisons also require the local reference and rebuilt images.
+Skipped checks establish no binary or runtime result.
+
 ## Stock executable optimizer
 
 The original W8LOSS 1.0 tool is preserved with the complete CD in
@@ -90,7 +95,13 @@ Those experiments preserve the compiler pins and do not replace stock libraries.
 
 ## Runtime scope
 
-The tree is a research build, not a validated playable game. It contains empty callbacks. `CallersInit` fragments are omitted at unit initialization, and the program does not link REACH, POOLS or TABLES. `LoadData` is used only by a compiler calibration probe. Keep retention probes in private compile-only artifacts. The complete native main block now has instruction and operand checks; see the [startup finding](findings.md#native-program-startup-without-retention-loaders-2026-12-01). [Remaining work](TODO.md) owns live UI and gameplay validation.
+Both packaged executables reproduce their references byte for byte. Gameplay
+has not been independently validated. The program excludes synthetic retention
+initializers and does not link REACH, POOLS or TABLES. `LoadData` belongs to a
+compiler calibration probe. Keep retention probes in private compile-only
+artifacts. The [startup finding](findings.md#native-program-startup-without-retention-loaders-2026-12-01)
+records the main block's instruction and operand checks.
+[Remaining work](TODO.md) owns live UI and gameplay validation.
 
 The [independent probe evidence](independent-probe.md) records additional native
 source constraints and an unresolved Wine heap-buffer file-I/O diagnostic. It is
