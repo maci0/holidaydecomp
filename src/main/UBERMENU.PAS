@@ -305,8 +305,8 @@ type
     State:Byte;
     Next:PUpperMenuNode;
     PadC:array[0..3]of Byte;
-    Value10:Integer;
-    Cost12:LongInt;
+    Quantity:Integer;
+    UnitFee:LongInt;
   end;
   TUpperMenuNodeB=packed record
     Kind:Byte;
@@ -315,8 +315,8 @@ type
     State:Byte;
     Next:PUpperMenuNode;
     PadC:array[$C..$14]of Byte;
-    Percent15:Byte;
-    Cost16:LongInt;
+    CapacityPercent:Byte;
+    Price:LongInt;
   end;
   PUpperMenuNodeB=^TUpperMenuNodeB;
   TUpperMenuKind=packed record
@@ -406,17 +406,17 @@ begin
             PUpperMenuNames(BuildingShortNamesPtr)^[Kind]);
           BitBlt(TImage(Menu^.Image).Canvas.Handle,108,Count*16+47,32,16,
             Menu^.MenuOffBitmap.Canvas.Handle,
-            (9-(((LongInt(Value10)*100 div PUpperMenuKinds(BuildingAttributesPtr)^[Kind].Weight)-1) div 10))*32,0,
+            (9-(((LongInt(Quantity)*100 div PUpperMenuKinds(BuildingAttributesPtr)^[Kind].Weight)-1) div 10))*32,0,
             $00CC0020);
           DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],108,Count*16+48,32,0,1,
-            IntToStr(LongInt(Value10)*100 div PUpperMenuKinds(BuildingAttributesPtr)^[Kind].Weight));
+            IntToStr(LongInt(Quantity)*100 div PUpperMenuKinds(BuildingAttributesPtr)^[Kind].Weight));
           BitBlt(TImage(Menu^.Image).Canvas.Handle,180,Count*16+47,32,16,
             Menu^.MenuOffBitmap.Canvas.Handle,
             (9-(((LongInt(State)*100 div 127)-1) div 10))*32,0,$00CC0020);
           DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],180,Count*16+48,32,0,1,
             IntToStr(LongInt(State)*100 div 127));
           DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],190,Count*16+48,100,0,2,
-            GFX.FormatScaledInteger(LongInt(Value10)*Cost12-PUpperMenuFactors(BuildingPricesPtr)^[Kind].Value));
+            GFX.FormatScaledInteger(LongInt(Quantity)*UnitFee-PUpperMenuFactors(BuildingPricesPtr)^[Kind].Value));
         end;
       else
         with PUpperMenuNodeB(Entries^[Index])^ do
@@ -425,27 +425,28 @@ begin
             PUpperMenuNames(BuildingShortNamesPtr)^[Kind]);
           BitBlt(TImage(Menu^.Image).Canvas.Handle,108,Count*16+47,32,16,
             Menu^.MenuOffBitmap.Canvas.Handle,
-            (9-((Integer(Percent15)-1) div 10))*32,0,$00CC0020);
+            (9-((Integer(CapacityPercent)-1) div 10))*32,0,$00CC0020);
           DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],108,Count*16+48,32,0,1,
-            IntToStr(LongInt(Percent15)));
+            IntToStr(LongInt(CapacityPercent)));
           BitBlt(TImage(Menu^.Image).Canvas.Handle,180,Count*16+47,32,16,
             Menu^.MenuOffBitmap.Canvas.Handle,
             (9-(((LongInt(State)*100 div 127)-1) div 10))*32,0,$00CC0020);
           DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],180,Count*16+48,32,0,1,
             IntToStr(LongInt(State)*100 div 127));
           DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],190,Count*16+48,100,0,2,
-            GFX.FormatScaledInteger(LongInt(Percent15)*Cost16 div 100-PUpperMenuFactors(BuildingPricesPtr)^[Kind].Value));
+            GFX.FormatScaledInteger(LongInt(CapacityPercent)*Price div 100-
+              PUpperMenuFactors(BuildingPricesPtr)^[Kind].Value));
         end;
       end;
   end;
   if Selected<=Last then
     case Mode of
       0,1:with PUpperMenuNode(Entries^[Selected])^ do
-        DrawBitmapText(Menu^.Image,9,200,265,67,0,1,GFX.FormatScaledInteger(Cost12 div 4));
+        DrawBitmapText(Menu^.Image,9,200,265,67,0,1,GFX.FormatScaledInteger(UnitFee div 4));
     else
       with PUpperMenuNodeB(Entries^[Selected])^ do
         DrawBitmapText(Menu^.Image,9,200,265,67,0,1,
-          GFX.FormatScaledHundredths(((Cost16*100) div 30) div PUpperMenuKinds(BuildingAttributesPtr)^[Kind].Weight));
+          GFX.FormatScaledHundredths(((Price*100) div 30) div PUpperMenuKinds(BuildingAttributesPtr)^[Kind].Weight));
     end;
 end;
 

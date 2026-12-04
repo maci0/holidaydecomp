@@ -998,7 +998,7 @@ type
     Pad1: array[0..1] of Byte;
     X, Y: Word;
     Pad7: array[0..$A] of Byte;
-    ValueA, ValueB: LongInt;
+    Fee, Price: LongInt;
   end;
   TInfoBoxNodePointerView = packed record
     case Byte of
@@ -1038,20 +1038,20 @@ begin
       begin
         if DATEN.ClassCategories[PInfoBoxActionRules(BuildingAttributesPtr)^[View.ClassifiedNode.Ptr^.Kind].Category]
           = 0 then
-          with View.ClassifiedNode.Ptr^ do ValueA := DATEN.StepFeeDown(ValueA)
+          with View.ClassifiedNode.Ptr^ do Fee := DATEN.StepFeeDown(Fee)
         else
-          with View.ClassifiedNode.Ptr^ do ValueB := DATEN.StepPriceDown(ValueB);
+          with View.ClassifiedNode.Ptr^ do Price := DATEN.StepPriceDown(Price);
         RedrawInfoBox(State);
       end;
     2:
       begin
         if DATEN.ClassCategories[PInfoBoxActionRules(BuildingAttributesPtr)^[View.ClassifiedNode.Ptr^.Kind].Category]
           = 0 then
-          with View.ClassifiedNode.Ptr^ do ValueA := DATEN.StepFeeUp(ValueA)
+          with View.ClassifiedNode.Ptr^ do Fee := DATEN.StepFeeUp(Fee)
         else
           with View.ClassifiedNode.Ptr^ do
           begin
-            ValueB := DATEN.StepPriceUp(ValueB, Kind);
+            Price := DATEN.StepPriceUp(Price, Kind);
           end;
         RedrawInfoBox(State);
       end;

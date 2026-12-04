@@ -53,9 +53,9 @@ including SDK declarations and standalone probes.
 | Category | Combined | German define pass | English define pass |
 | --- | ---: | ---: | ---: |
 | Address or positional placeholders | 0 | 0 | 0 |
-| Unknown or layout names | 1,307 | 1,125 | 1,129 |
+| Unknown or layout names | 1,313 | 1,130 | 1,135 |
 | Conventional loop or coordinate names | 1,140 | 1,134 | 1,126 |
-| Descriptive candidates | 18,263 | 17,791 | 17,621 |
+| Descriptive candidates | 18,257 | 17,786 | 17,615 |
 | Total | 20,710 | 20,050 | 19,876 |
 
 The snapshot uses the current spelling rules. Changes to those rules can move
