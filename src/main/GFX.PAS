@@ -210,10 +210,10 @@ procedure NormalizeMapPoint(Position: LongInt; var Point: TMapPoint);
 function GetRegionTileRangeFlag(RegionId: Word; Row, Column: Integer): Byte;
 function FindEligibleRegionTileDistance(FirstRow, FirstColumn, LastRow, LastColumn: Integer): Word;
 function GetCoarseMapValue(Row, Column: Integer): Byte;
-procedure ScaleCoarseMapDiamondAndRedraw(A0, A1: Integer; A2, A3: LongInt; A4: Byte);
-procedure ApplyTileCoarseMapEffect(A0, A1: Integer; A2, A3: Byte);
-procedure ScaleCoarseMapAtPoint(A0, A1: Integer; A2: LongInt);
-procedure ApplyTileCoarseMapEffectAndRedraw(A0, A1: Integer; A2, A3: Byte);
+procedure ScaleCoarseMapDiamondAndRedraw(TileX, TileY: Integer; ScalePercent, Radius: LongInt; ReverseScale: Byte);
+procedure ApplyTileCoarseMapEffect(TileX, TileY: Integer; BuildingKind, ReverseScale: Byte);
+procedure ScaleCoarseMapAtPoint(TileX, TileY: Integer; ScalePercent: LongInt);
+procedure ApplyTileCoarseMapEffectAndRedraw(TileX, TileY: Integer; BuildingKind, ReverseScale: Byte);
 function GetRegionIdAtCell(Row, Col: SmallInt): Word;
 function IsValidMapPoint(X, Y: Integer): Boolean;
 function IsValidPackedMapPoint(Position: LongInt): Boolean;
@@ -971,74 +971,83 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0006185d }
-procedure ScaleCoarseMapDiamondAndRedraw(A0, A1: Integer; A2, A3: LongInt; A4: Byte);
-var HX, HY, I, J, F, D, Reserved: LongInt;
+procedure ScaleCoarseMapDiamondAndRedraw(TileX, TileY: Integer; ScalePercent, Radius: LongInt; ReverseScale: Byte);
+const
+  LastCoarseCell = 125;
+  PercentIdentity = 100;
+var CenterX, CenterY, CoarseX, CoarseY, CellPercent, Distance, Reserved: LongInt;
 begin
-  if A2 = 100 then Exit;
-  HX := A0 div 2;
-  HY := A1 div 2;
-  for I := MaxInt32(0, HX - A3) to MinInt32(125, HX + A3) do
-    for J := MaxInt32(0, HY - A3) to MinInt32(125, HY + A3) do
+  if ScalePercent = PercentIdentity then Exit;
+  CenterX := TileX div 2;
+  CenterY := TileY div 2;
+  for CoarseX := MaxInt32(0, CenterX - Radius) to MinInt32(LastCoarseCell, CenterX + Radius) do
+    for CoarseY := MaxInt32(0, CenterY - Radius) to MinInt32(LastCoarseCell, CenterY + Radius) do
     begin
-      D := Abs(HX - I) + Abs(HY - J);
-      F := (A2 - 100) * MaxInt32(0, A3 + 1 - D) div (A3 + 1) + 100;
-      if A4 <> 0 then F := (F div 2 + 10000) div F;
-      MAP.CoarseMapValues^[I, J] := Byte(MaxInt32(2,
-        MinInt32(255, (MAP.CoarseMapValues^[I, J] * F + 50) div 100)));
+      Distance := Abs(CenterX - CoarseX) + Abs(CenterY - CoarseY);
+      CellPercent := (ScalePercent - PercentIdentity) * MaxInt32(0, Radius + 1 - Distance) div (Radius + 1) + PercentIdentity;
+      if ReverseScale <> 0 then CellPercent := (CellPercent div 2 + PercentIdentity * PercentIdentity) div CellPercent;
+      MAP.CoarseMapValues^[CoarseX, CoarseY] := Byte(MaxInt32(2,
+        MinInt32(255, (MAP.CoarseMapValues^[CoarseX, CoarseY] * CellPercent + 50) div PercentIdentity)));
     end;
-  UEMAP2.RefreshOverviewMode2Area(Word(MaxInt32(0, A0 - A3)),
-    Word(MaxInt32(0, A1 - A3)), Word(MinInt32(250, A0 + A3)),
-    Word(MinInt32(250, A1 + A3)), @PByte6(MAP.OverviewMapFormPtr)^);
+  UEMAP2.RefreshOverviewMode2Area(Word(MaxInt32(0, TileX - Radius)),
+    Word(MaxInt32(0, TileY - Radius)), Word(MinInt32(250, TileX + Radius)),
+    Word(MinInt32(250, TileY + Radius)), @PByte6(MAP.OverviewMapFormPtr)^);
 end;
 
 {$F-}
 { ADDRESS: MAIN 0x00061ae9 }
-procedure ScaleCoarseMapDiamond(A0, A1: Integer; A2, A3: LongInt; A4: Byte);
-var HX, HY, I, J, F, D, Reserved: LongInt;
+procedure ScaleCoarseMapDiamond(TileX, TileY: Integer; ScalePercent, Radius: LongInt; ReverseScale: Byte);
+const
+  LastCoarseCell = 125;
+  PercentIdentity = 100;
+var CenterX, CenterY, CoarseX, CoarseY, CellPercent, Distance, Reserved: LongInt;
 begin
-  if A2 = 100 then Exit;
-  HX := A0 div 2;
-  HY := A1 div 2;
-  for I := MaxInt32(0, HX - A3) to MinInt32(125, HX + A3) do
-    for J := MaxInt32(0, HY - A3) to MinInt32(125, HY + A3) do
+  if ScalePercent = PercentIdentity then Exit;
+  CenterX := TileX div 2;
+  CenterY := TileY div 2;
+  for CoarseX := MaxInt32(0, CenterX - Radius) to MinInt32(LastCoarseCell, CenterX + Radius) do
+    for CoarseY := MaxInt32(0, CenterY - Radius) to MinInt32(LastCoarseCell, CenterY + Radius) do
     begin
-      D := Abs(HX - I) + Abs(HY - J);
-      F := (A2 - 100) * MaxInt32(0, A3 + 1 - D) div (A3 + 1) + 100;
-      if A4 <> 0 then F := (F div 2 + 10000) div F;
-      MAP.CoarseMapValues^[I, J] := Byte(MaxInt32(2,
-        MinInt32(255, (MAP.CoarseMapValues^[I, J] * F + 50) div 100)));
+      Distance := Abs(CenterX - CoarseX) + Abs(CenterY - CoarseY);
+      CellPercent := (ScalePercent - PercentIdentity) * MaxInt32(0, Radius + 1 - Distance) div (Radius + 1) + PercentIdentity;
+      if ReverseScale <> 0 then CellPercent := (CellPercent div 2 + PercentIdentity * PercentIdentity) div CellPercent;
+      MAP.CoarseMapValues^[CoarseX, CoarseY] := Byte(MaxInt32(2,
+        MinInt32(255, (MAP.CoarseMapValues^[CoarseX, CoarseY] * CellPercent + 50) div PercentIdentity)));
     end;
 end;
 {$F+}
 
 { ADDRESS: MAIN 0x00061d10 }
-procedure ApplyTileCoarseMapEffect(A0, A1: Integer; A2, A3: Byte);
+procedure ApplyTileCoarseMapEffect(TileX, TileY: Integer; BuildingKind, ReverseScale: Byte);
 begin
   ScaleCoarseMapDiamond(
-    PFootprintViews(MAP.Sel10Board)^[A2].Width div 2 + A0,
-    PFootprintViews(MAP.Sel10Board)^[A2].Height div 2 + A1,
-    PTileRec6(MAP.BuildingAttributesPtr)^[A2].W12,
+    PFootprintViews(MAP.Sel10Board)^[BuildingKind].Width div 2 + TileX,
+    PFootprintViews(MAP.Sel10Board)^[BuildingKind].Height div 2 + TileY,
+    PTileRec6(MAP.BuildingAttributesPtr)^[BuildingKind].W12,
     MaxInt32(1, MinInt32(MAP.G64BF shr 1,
-      Abs(PTileRec6(MAP.BuildingAttributesPtr)^[A2].W12 - $64) div 6)),
-    A3);
+      Abs(PTileRec6(MAP.BuildingAttributesPtr)^[BuildingKind].W12 - $64) div 6)),
+    ReverseScale);
 end;
 
 { ADDRESS: MAIN 0x00061daa }
 procedure ScaleCoarseMapAtPoint;
+const
+  PointEffectRadius = 3;
+  ForwardScale = 0;
 begin
-  ScaleCoarseMapDiamond(A0, A1, A2, 3, 0);
+  ScaleCoarseMapDiamond(TileX, TileY, ScalePercent, PointEffectRadius, ForwardScale);
 end;
 
 { ADDRESS: MAIN 0x00061dc6 }
-procedure ApplyTileCoarseMapEffectAndRedraw(A0, A1: Integer; A2, A3: Byte);
+procedure ApplyTileCoarseMapEffectAndRedraw(TileX, TileY: Integer; BuildingKind, ReverseScale: Byte);
 begin
   ScaleCoarseMapDiamondAndRedraw(
-    PFootprintViews(MAP.Sel10Board)^[A2].Width div 2 + A0,
-    PFootprintViews(MAP.Sel10Board)^[A2].Height div 2 + A1,
-    PTileRec6(MAP.BuildingAttributesPtr)^[A2].W12,
+    PFootprintViews(MAP.Sel10Board)^[BuildingKind].Width div 2 + TileX,
+    PFootprintViews(MAP.Sel10Board)^[BuildingKind].Height div 2 + TileY,
+    PTileRec6(MAP.BuildingAttributesPtr)^[BuildingKind].W12,
     MaxInt32(1, MinInt32(MAP.G64BF shr 1,
-      Abs(PTileRec6(MAP.BuildingAttributesPtr)^[A2].W12 - $64) div 6)),
-    A3);
+      Abs(PTileRec6(MAP.BuildingAttributesPtr)^[BuildingKind].W12 - $64) div 6)),
+    ReverseScale);
 end;
 
 { ADDRESS: ENGLISH 0x00062fca }

@@ -37,20 +37,20 @@ type
     run. It does, because 1FFD's only caller is GFX 6:0x36E5 while 0A54's 46 sites sit in DATEN, AUKTION
     and SOUND. }
   TPair9 = array[0..1] of Word;
-  TRec9 = packed record
-    H00: TPair9;
-    F04, F06: Integer;
-    P08: Pointer;
-    P0C: Pointer;
-    F10, F12: Integer;
-    Buf: array[0..254] of Byte;
+  TNewsQueueStorageEntry = packed record
+    TimestampWords: TPair9;
+    FirstNameIndex, SecondNameIndex: Integer;
+    FirstAmountBits: Pointer;
+    SecondAmountBits: Pointer;
+    TemplateCode, MessageKind: Integer;
+    DateTextBytes: array[0..254] of Byte;
     Pad113: Byte;
-    P114: Pointer;
-    P118: Pointer;
+    EventPositionBits: Pointer;
+    ReturnViewportOriginBits: Pointer;
   end;
-  PRec9 = ^TRec9;
-  TRecArr9 = array[0..25] of TRec9;
-  PRecArr9 = ^TRecArr9;
+  PNewsQueueStorageEntry = ^TNewsQueueStorageEntry;
+  TNewsQueueStorage = array[0..25] of TNewsQueueStorageEntry;
+  PNewsQueueStorage = ^TNewsQueueStorage;
   TTVDragStateView = packed record
     UnknownPrefix: array[0..$1D] of Byte;
     WindowLeft, WindowTop, WindowWidth, WindowHeight: Integer;
@@ -63,7 +63,8 @@ type
   PTVDragStateView = ^TTVDragStateView;
 
 procedure CloseNewsMonitor;
-procedure QueueNewsMessage(A0, A1, A2: Word; A3, A4, A5: LongInt; Flag: Boolean);
+procedure QueueNewsMessage(MessageKind, FirstNameIndex, SecondNameIndex: Word; FirstAmount, SecondAmount, EventPosition:
+  LongInt; CenterOnEvent: Boolean);
 procedure ShowNewsEntry(Index: Word);
 procedure HandleMonitorImageMouseDown(X, Y: Integer);
 procedure HandleMonitorImageMouseUp(X, Y: Integer);
@@ -216,16 +217,16 @@ end;
 { ADDRESS: MAIN 0x000903c5 }
 function FormatNewsMessage(Index: Word): string;
 type
-  TQueueEntry9 = packed record
+  TNewsEntryView = packed record
     Stamp: LongInt;
-    N0, N1: Word;
-    V0, V1: LongInt;
-    Code: Integer;
+    FirstNameIndex, SecondNameIndex: Word;
+    FirstAmount, SecondAmount: LongInt;
+    TemplateCode: Integer;
     Kind: Word;
     Tail: array[0..263] of Byte;
   end;
-  TQueue9 = array[0..25] of TQueueEntry9;
-  PQueue9 = ^TQueue9;
+  TNewsQueueView = array[0..25] of TNewsEntryView;
+  PNewsQueueView = ^TNewsQueueView;
   TText9 = array[0..89, 0..255] of Char;
   PText9 = ^TText9;
   TNames9 = array[0..8] of string;
@@ -241,51 +242,56 @@ type
     PadE: array[0..1] of Byte;
   end;
 var
-  S: string;
-  I: Integer;
+  FormattedMessage: string;
+  TemplateCharIndex: Integer;
   Unused: TUnused9;
-  Queue: PQueue9 absolute MAP.NewsQueuePtr;
+  Queue: PNewsQueueView absolute MAP.NewsQueuePtr;
   Texts: array[0..2] of PText9 absolute MAP.NewsTemplateTablePtrs;
   Names: TNames9 absolute DATEN.Buf0902;
   NameCell: TNameCell9 absolute MAP.Pad734E;
 begin
-  I := 1;
+  TemplateCharIndex := 1;
   Unused.B13 := 0;
-  S := '';
+  FormattedMessage := '';
   Unused.W8 := 0;
   Unused.W4 := 0;
   repeat
-    case Texts[Queue^[Index].Code mod 3]^[Queue^[Index].Code div 3, I] of
+    case Texts[Queue^[Index].TemplateCode mod 3]^[Queue^[Index].TemplateCode div 3, TemplateCharIndex] of
       '&':
         begin
-          Inc(I);
-          case Texts[Queue^[Index].Code mod 3]^[Queue^[Index].Code div 3, I] of
-            '1': begin S := S + Names[Queue^[Index].N0]; Inc(I); end;
-            '2': begin S := S + Names[Queue^[Index].N1]; Inc(I); end;
+          Inc(TemplateCharIndex);
+          case Texts[Queue^[Index].TemplateCode mod 3]^[Queue^[Index].TemplateCode div 3, TemplateCharIndex] of
+            '1': begin FormattedMessage := FormattedMessage + Names[Queue^[Index].FirstNameIndex]; Inc(TemplateCharIndex);
+              end;
+            '2': begin FormattedMessage := FormattedMessage + Names[Queue^[Index].SecondNameIndex]; Inc(TemplateCharIndex)
+              ; end;
           end;
-          S := S + ' ';
+          FormattedMessage := FormattedMessage + ' ';
         end;
       '}':
         begin
-          Inc(I);
-          case Texts[Queue^[Index].Code mod 3]^[Queue^[Index].Code div 3, I] of
-            '1': begin S := S + GFX.FormatScaledInteger(Queue^[Index].V0); Inc(I); end;
-            '2': begin S := S + GFX.FormatScaledInteger(Queue^[Index].V1); Inc(I); end;
+          Inc(TemplateCharIndex);
+          case Texts[Queue^[Index].TemplateCode mod 3]^[Queue^[Index].TemplateCode div 3, TemplateCharIndex] of
+            '1': begin FormattedMessage := FormattedMessage + GFX.FormatScaledInteger(Queue^[Index].FirstAmount);
+              Inc(TemplateCharIndex); end;
+            '2': begin FormattedMessage := FormattedMessage + GFX.FormatScaledInteger(Queue^[Index].SecondAmount);
+              Inc(TemplateCharIndex); end;
           end;
-          S := S + ' ';
+          FormattedMessage := FormattedMessage + ' ';
         end;
       '$':
         begin
-          Inc(I);
-          S := S + NameCell.Value^;
-          S := S + ' ';
+          Inc(TemplateCharIndex);
+          FormattedMessage := FormattedMessage + NameCell.Value^;
+          FormattedMessage := FormattedMessage + ' ';
         end;
     else
-      S := S + Texts[Queue^[Index].Code mod 3]^[Queue^[Index].Code div 3, I];
+      FormattedMessage := FormattedMessage + Texts[Queue^[Index].TemplateCode mod 3]^[Queue^[Index].TemplateCode div 3,
+        TemplateCharIndex];
     end;
-    Inc(I);
-  until Texts[Queue^[Index].Code mod 3]^[Queue^[Index].Code div 3, I] = '*';
-  FormatNewsMessage := S;
+    Inc(TemplateCharIndex);
+  until Texts[Queue^[Index].TemplateCode mod 3]^[Queue^[Index].TemplateCode div 3, TemplateCharIndex] = '*';
+  FormatNewsMessage := FormattedMessage;
 end;
 {$F+}
 
@@ -367,17 +373,17 @@ end;
 { ADDRESS: MAIN 0x0009087f }
 procedure DrawNewsEntry(Index: Word);
 type
-  TQueueEntry9 = packed record
+  TNewsEntryView = packed record
     Stamp: LongInt;
-    N0, N1: Word;
-    V0, V1: LongInt;
-    Code: Integer;
+    FirstNameIndex, SecondNameIndex: Word;
+    FirstAmount, SecondAmount: LongInt;
+    TemplateCode: Integer;
     Kind: Word;
-    Text: string;
-    AX, AY, BX, BY: Word;
+    DateText: string;
+    EventX, EventY, PreviousViewportX, PreviousViewportY: Word;
   end;
-  TQueue9 = array[0..25] of TQueueEntry9;
-  PQueue9 = ^TQueue9;
+  TNewsQueueView = array[0..25] of TNewsEntryView;
+  PNewsQueueView = ^TNewsQueueView;
   TMediaName9 = packed record Image, Video, Sound: string[12]; end;
   TMediaNames9 = array[0..89] of TMediaName9;
   PMediaNames9 = ^TMediaNames9;
@@ -392,7 +398,7 @@ var
   Handles: THandles9 absolute MAP.NewsCanvasHandleBytes;
   MarkerHandle: Word absolute MAP.NewsButtonStripCanvasHandleStorage;
   MarkerPos: TMarkerPos9 absolute KOMPASS.Data1A00_0000;
-  Queue: PQueue9 absolute MAP.NewsQueuePtr;
+  Queue: PNewsQueueView absolute MAP.NewsQueuePtr;
   Names: PMediaNames9 absolute MAP.NewsMediaNamesPtr;
 begin
   MAP.NewsQueueEmptyFlag := 0;
@@ -410,21 +416,22 @@ begin
     MarkerHandle := Marker.Canvas.Handle;
     WinProcs.BitBlt(Handles.Dest, MarkerPos.X, MarkerPos.Y, $20, $20, MarkerHandle, 0, 0, $00CC0020);
   end;
-  GFX.DrawBitmapText(Pointer(TV.tvimage), 9, $C0, $26, $87, 0, 1, Queue^[Index].Text);
+  GFX.DrawBitmapText(Pointer(TV.tvimage), 9, $C0, $26, $87, 0, 1, Queue^[Index].DateText);
   GFX.DrawBitmapText(Pointer(TV.tvimage), $A, $18, $D6, $131, 0, 1, FormatNewsMessage(Index));
   TV.tvimage.Refresh;
 end;
 {$F+}
 
 { ADDRESS: MAIN 0x00090a54 }
-procedure QueueNewsMessage(A0, A1, A2: Word; A3, A4, A5: LongInt; Flag: Boolean);
+procedure QueueNewsMessage(MessageKind, FirstNameIndex, SecondNameIndex: Word; FirstAmount, SecondAmount, EventPosition:
+  LongInt; CenterOnEvent: Boolean);
 type
-  TQueueEntry9 = packed record
-    Stamp: LongInt; N0, N1: Word; V0, V1: LongInt;
-    Code: Integer; Kind: Word; Text: string; CoordA, CoordB: LongInt;
+  TNewsEntryView = packed record
+    Stamp: LongInt; FirstNameIndex, SecondNameIndex: Word; FirstAmount, SecondAmount: LongInt;
+    TemplateCode: Integer; Kind: Word; DateText: string; EventPoint, PreviousViewportOrigin: LongInt;
   end;
-  TQueue9 = array[0..25] of TQueueEntry9;
-  PQueue9 = ^TQueue9;
+  TNewsQueueView = array[0..25] of TNewsEntryView;
+  PNewsQueueView = ^TNewsQueueView;
   TMediaName9 = packed record Image, Video, Sound: string[12]; end;
   TMediaNames9 = array[0..89] of TMediaName9;
   PMediaNames9 = ^TMediaNames9;
@@ -433,8 +440,8 @@ type
     Kind: array[0..89] of Word;
   end;
 var
-  Unused, J, I: Integer;
-  Queue: PQueue9 absolute MAP.NewsQueuePtr;
+  Unused, ShiftIndex, SlotIndex: Integer;
+  Queue: PNewsQueueView absolute MAP.NewsQueuePtr;
   Names: PMediaNames9 absolute MAP.NewsMediaNamesPtr;
   TV: TFernseher absolute MAP.MonitorFormPtr;
   Main: THauptschirm absolute MAP.MainScreenFormPtr;
@@ -444,53 +451,53 @@ var
   Categories: TCategories9 absolute KOMPASS.NewsCategoryByMessageKind;
 begin
   MAP.NewsQueueEmptyFlag := 0;
-  for I := 0 to 25 do
-    if (Queue^[I].Stamp = -1) or (I = 25) then
+  for SlotIndex := 0 to 25 do
+    if (Queue^[SlotIndex].Stamp = -1) or (SlotIndex = 25) then
     begin
-      MAP.SelectedNewsIndex := I;
-      MAP.W6664 := I;
-      if I = 25 then
-        for J := 0 to 24 do
+      MAP.SelectedNewsIndex := SlotIndex;
+      MAP.W6664 := SlotIndex;
+      if SlotIndex = 25 then
+        for ShiftIndex := 0 to 24 do
         begin
-          Queue^[J].Stamp := Queue^[J + 1].Stamp;
-          Queue^[J].N0 := Queue^[J + 1].N0;
-          Queue^[J].N1 := Queue^[J + 1].N1;
-          Queue^[J].V0 := Queue^[J + 1].V0;
-          Queue^[J].V1 := Queue^[J + 1].V1;
-          Queue^[J].Code := Queue^[J + 1].Code;
-          Queue^[J].Kind := Queue^[J + 1].Kind;
-          Queue^[J].Text := Queue^[J + 1].Text;
-          Queue^[J].CoordA := Queue^[J + 1].CoordA;
-          Queue^[J].CoordB := Queue^[J + 1].CoordB;
+          Queue^[ShiftIndex].Stamp := Queue^[ShiftIndex + 1].Stamp;
+          Queue^[ShiftIndex].FirstNameIndex := Queue^[ShiftIndex + 1].FirstNameIndex;
+          Queue^[ShiftIndex].SecondNameIndex := Queue^[ShiftIndex + 1].SecondNameIndex;
+          Queue^[ShiftIndex].FirstAmount := Queue^[ShiftIndex + 1].FirstAmount;
+          Queue^[ShiftIndex].SecondAmount := Queue^[ShiftIndex + 1].SecondAmount;
+          Queue^[ShiftIndex].TemplateCode := Queue^[ShiftIndex + 1].TemplateCode;
+          Queue^[ShiftIndex].Kind := Queue^[ShiftIndex + 1].Kind;
+          Queue^[ShiftIndex].DateText := Queue^[ShiftIndex + 1].DateText;
+          Queue^[ShiftIndex].EventPoint := Queue^[ShiftIndex + 1].EventPoint;
+          Queue^[ShiftIndex].PreviousViewportOrigin := Queue^[ShiftIndex + 1].PreviousViewportOrigin;
         end;
-      I := 25;
+      SlotIndex := 25;
     end;
-  MAP.NewsCenterOnEvent := Ord(Flag);
+  MAP.NewsCenterOnEvent := Ord(CenterOnEvent);
   Queue^[MAP.SelectedNewsIndex].Stamp := Stamp;
-  Queue^[MAP.SelectedNewsIndex].N0 := A1;
-  Queue^[MAP.SelectedNewsIndex].N1 := A2;
-  Queue^[MAP.SelectedNewsIndex].V0 := A3;
-  Queue^[MAP.SelectedNewsIndex].V1 := A4;
-  Queue^[MAP.SelectedNewsIndex].Code := Integer(A0 * 3) + LongInt(Random(3));
-  Queue^[MAP.SelectedNewsIndex].Kind := A0;
-  Queue^[MAP.SelectedNewsIndex].Text := GFX.FormatCalendarDate(GFX.PCalendarTextView(MAP.GameCalendar)^);
-  Queue^[MAP.SelectedNewsIndex].CoordB := Coord;
-  Queue^[MAP.SelectedNewsIndex].CoordA := A5;
-  case Categories.Kind[A0] of
+  Queue^[MAP.SelectedNewsIndex].FirstNameIndex := FirstNameIndex;
+  Queue^[MAP.SelectedNewsIndex].SecondNameIndex := SecondNameIndex;
+  Queue^[MAP.SelectedNewsIndex].FirstAmount := FirstAmount;
+  Queue^[MAP.SelectedNewsIndex].SecondAmount := SecondAmount;
+  Queue^[MAP.SelectedNewsIndex].TemplateCode := Integer(MessageKind * 3) + LongInt(Random(3));
+  Queue^[MAP.SelectedNewsIndex].Kind := MessageKind;
+  Queue^[MAP.SelectedNewsIndex].DateText := GFX.FormatCalendarDate(GFX.PCalendarTextView(MAP.GameCalendar)^);
+  Queue^[MAP.SelectedNewsIndex].PreviousViewportOrigin := Coord;
+  Queue^[MAP.SelectedNewsIndex].EventPoint := EventPosition;
+  case Categories.Kind[MessageKind] of
     0:
       if DATEN.Pair005C[0] <> 0 then
       begin
-        if Flag then
+        if CenterOnEvent then
         begin
-          SCHIRM.RecenterMainMapViewport(TCoord9(Queue^[MAP.SelectedNewsIndex].CoordA).X,
-            TCoord9(Queue^[MAP.SelectedNewsIndex].CoordA).Y, @SCHIRM.TState4(MAP.MainScreenFormPtr^));
+          SCHIRM.RecenterMainMapViewport(TCoord9(Queue^[MAP.SelectedNewsIndex].EventPoint).X,
+            TCoord9(Queue^[MAP.SelectedNewsIndex].EventPoint).Y, @SCHIRM.TState4(MAP.MainScreenFormPtr^));
           Main.Hauptbild.Refresh;
         end;
         ShowNewsEntry(MAP.SelectedNewsIndex);
         MAP.NewsAutoPlaybackActive := 1;
         if (DATEN.Pair0066[0] <> 0) and (Names^[Queue^[MAP.SelectedNewsIndex].Kind].Sound <> 'kein') then
         begin
-          TV.MediaPlayer2.FileName := MAP.SpeechDirectoryPaths[Queue^[MAP.SelectedNewsIndex].Code mod 3] +
+          TV.MediaPlayer2.FileName := MAP.SpeechDirectoryPaths[Queue^[MAP.SelectedNewsIndex].TemplateCode mod 3] +
             Names^[Queue^[MAP.SelectedNewsIndex].Kind].Sound;
           TV.MediaPlayer2.Open;
           MAP.NewsSpeechOpen := 1;
@@ -509,17 +516,17 @@ SOUND.PlaySoundEffect
     1:
       if DATEN.Pair005C[1] <> 0 then
       begin
-        if Flag then
+        if CenterOnEvent then
         begin
-          SCHIRM.RecenterMainMapViewport(TCoord9(Queue^[MAP.SelectedNewsIndex].CoordA).X,
-            TCoord9(Queue^[MAP.SelectedNewsIndex].CoordA).Y, @SCHIRM.TState4(MAP.MainScreenFormPtr^));
+          SCHIRM.RecenterMainMapViewport(TCoord9(Queue^[MAP.SelectedNewsIndex].EventPoint).X,
+            TCoord9(Queue^[MAP.SelectedNewsIndex].EventPoint).Y, @SCHIRM.TState4(MAP.MainScreenFormPtr^));
           Main.Hauptbild.Refresh;
         end;
         ShowNewsEntry(MAP.SelectedNewsIndex);
         MAP.NewsAutoPlaybackActive := 1;
         if (DATEN.Pair0066[0] <> 0) and (Names^[Queue^[MAP.SelectedNewsIndex].Kind].Sound <> 'kein') then
         begin
-          TV.MediaPlayer2.FileName := MAP.SpeechDirectoryPaths[Queue^[MAP.SelectedNewsIndex].Code mod 3] +
+          TV.MediaPlayer2.FileName := MAP.SpeechDirectoryPaths[Queue^[MAP.SelectedNewsIndex].TemplateCode mod 3] +
             Names^[Queue^[MAP.SelectedNewsIndex].Kind].Sound;
           TV.MediaPlayer2.Open;
           MAP.NewsSpeechOpen := 1;
@@ -538,17 +545,17 @@ SOUND.PlaySoundEffect
     2:
       if DATEN.Pair005E[0] <> 0 then
       begin
-        if Flag then
+        if CenterOnEvent then
         begin
-          SCHIRM.RecenterMainMapViewport(TCoord9(Queue^[MAP.SelectedNewsIndex].CoordA).X,
-            TCoord9(Queue^[MAP.SelectedNewsIndex].CoordA).Y, @SCHIRM.TState4(MAP.MainScreenFormPtr^));
+          SCHIRM.RecenterMainMapViewport(TCoord9(Queue^[MAP.SelectedNewsIndex].EventPoint).X,
+            TCoord9(Queue^[MAP.SelectedNewsIndex].EventPoint).Y, @SCHIRM.TState4(MAP.MainScreenFormPtr^));
           Main.Hauptbild.Refresh;
         end;
         ShowNewsEntry(MAP.SelectedNewsIndex);
         MAP.NewsAutoPlaybackActive := 1;
         if (DATEN.Pair0066[0] <> 0) and (Names^[Queue^[MAP.SelectedNewsIndex].Kind].Sound <> 'kein') then
         begin
-          TV.MediaPlayer2.FileName := MAP.SpeechDirectoryPaths[Queue^[MAP.SelectedNewsIndex].Code mod 3] +
+          TV.MediaPlayer2.FileName := MAP.SpeechDirectoryPaths[Queue^[MAP.SelectedNewsIndex].TemplateCode mod 3] +
             Names^[Queue^[MAP.SelectedNewsIndex].Kind].Sound;
           TV.MediaPlayer2.Open;
           MAP.NewsSpeechOpen := 1;
@@ -567,17 +574,17 @@ SOUND.PlaySoundEffect
     3:
       if DATEN.Pair005E[1] <> 0 then
       begin
-        if Flag then
+        if CenterOnEvent then
         begin
-          SCHIRM.RecenterMainMapViewport(TCoord9(Queue^[MAP.SelectedNewsIndex].CoordA).X,
-            TCoord9(Queue^[MAP.SelectedNewsIndex].CoordA).Y, @SCHIRM.TState4(MAP.MainScreenFormPtr^));
+          SCHIRM.RecenterMainMapViewport(TCoord9(Queue^[MAP.SelectedNewsIndex].EventPoint).X,
+            TCoord9(Queue^[MAP.SelectedNewsIndex].EventPoint).Y, @SCHIRM.TState4(MAP.MainScreenFormPtr^));
           Main.Hauptbild.Refresh;
         end;
         ShowNewsEntry(MAP.SelectedNewsIndex);
         MAP.NewsAutoPlaybackActive := 1;
         if (DATEN.Pair0066[0] <> 0) and (Names^[Queue^[MAP.SelectedNewsIndex].Kind].Sound <> 'kein') then
         begin
-          TV.MediaPlayer2.FileName := MAP.SpeechDirectoryPaths[Queue^[MAP.SelectedNewsIndex].Code mod 3] +
+          TV.MediaPlayer2.FileName := MAP.SpeechDirectoryPaths[Queue^[MAP.SelectedNewsIndex].TemplateCode mod 3] +
             Names^[Queue^[MAP.SelectedNewsIndex].Kind].Sound;
           TV.MediaPlayer2.Open;
           MAP.NewsSpeechOpen := 1;
@@ -599,7 +606,7 @@ SOUND.PlaySoundEffect
         MAP.NewsAutoPlaybackActive := 1;
         if (DATEN.Pair0066[0] <> 0) and (Names^[Queue^[MAP.SelectedNewsIndex].Kind].Sound <> 'kein') then
         begin
-          TV.MediaPlayer2.FileName := MAP.SpeechDirectoryPaths[Queue^[MAP.SelectedNewsIndex].Code mod 3] +
+          TV.MediaPlayer2.FileName := MAP.SpeechDirectoryPaths[Queue^[MAP.SelectedNewsIndex].TemplateCode mod 3] +
             Names^[Queue^[MAP.SelectedNewsIndex].Kind].Sound;
           TV.MediaPlayer2.Open;
           MAP.NewsSpeechOpen := 1;
@@ -622,14 +629,14 @@ end;
 { ADDRESS: MAIN 0x000912e9 }
 procedure ShowNewsEntry(Index: Word);
 type
-  TQueueEntry9 = packed record
+  TNewsEntryView = packed record
     Pad0: array[0..$11] of Byte;
     Kind: Word;
-    Text: string;
-    AX, AY, BX, BY: Word;
+    DateText: string;
+    EventX, EventY, PreviousViewportX, PreviousViewportY: Word;
   end;
-  TQueue9 = array[0..25] of TQueueEntry9;
-  PQueue9 = ^TQueue9;
+  TNewsQueueView = array[0..25] of TNewsEntryView;
+  PNewsQueueView = ^TNewsQueueView;
   PIntegerTile9 = ^Integer;
   TWords6670 = packed record Pad: Word; Value: LongInt; end;
   THandles9 = packed record Source, Dest, Back: Word; end;
@@ -640,7 +647,7 @@ var
   Base, Pos: TMapPoint;
   Kind, I, J: Integer;
   TV: TFernseher absolute MAP.MonitorFormPtr;
-  Queue: PQueue9 absolute MAP.NewsQueuePtr;
+  Queue: PNewsQueueView absolute MAP.NewsQueuePtr;
   Words: TWords6670 absolute MAP.NewsPlaybackStateBytes;
   Back: Graphics.TBitmap absolute MAP.NewsTitleBackgroundBitmap;
   Marker: Graphics.TBitmap absolute MAP.NewsButtonStripBitmap;
@@ -667,7 +674,7 @@ DATEN.ActivateModeButton
     TV.Left := Integer(MAP.NewsWindowLeft);
     if Queue^[Index].Kind = $15 then
     begin
-      GFX.NormalizeMapPoint(MAP.PLong22(@Queue^[Index].AX)^, Base);
+      GFX.NormalizeMapPoint(MAP.PLong22(@Queue^[Index].EventX)^, Base);
       Kind := DUMMY.ReadBoundedStructureTileKind(Integer(Base.X), Integer(Base.Y));
       for I := 0 to GFX.PSel6(MAP.Sel10Board)^[Kind].W6 - 1 do
         for J := 0 to PIntegerTile9(@GFX.PSel6(MAP.Sel10Board)^[Kind].B8)^ - 1 do
@@ -838,14 +845,14 @@ end;
 { ADDRESS: MAIN 0x00091794 }
 procedure HandleMonitorImageMouseUp(X, Y: Integer);
 type
-  TQueueEntry9 = packed record Pad: array[0..$113] of Byte; AX, AY, BX, BY: Word; end;
-  TQueue9 = array[0..25] of TQueueEntry9;
-  PQueue9 = ^TQueue9;
+  TNewsEntryView = packed record Pad: array[0..$113] of Byte; EventX, EventY, PreviousViewportX, PreviousViewportY: Word; end;
+  TNewsQueueView = array[0..25] of TNewsEntryView;
+  PNewsQueueView = ^TNewsQueueView;
   TWords6670 = packed record Pad: Word; Value: LongInt; end;
   PMain9 = ^TMain9;
   TMain9 = packed record Pad: array[0..$183] of Byte; Image: TControl; end;
 var
-  Queue: PQueue9 absolute MAP.NewsQueuePtr;
+  Queue: PNewsQueueView absolute MAP.NewsQueuePtr;
   Words: TWords6670 absolute MAP.NewsPlaybackStateBytes;
   Region: Byte absolute MAP.NewsPressedRegionStorage;
 begin
@@ -886,7 +893,8 @@ SOUND.PlaySoundEffect
     if MAP.NewsCenterOnEvent = 1 then
     begin
       MAP.NewsCenterOnEvent := 0;
-      SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].BX, Queue^[MAP.SelectedNewsIndex].BY,
+      SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].PreviousViewportX, Queue^[MAP.SelectedNewsIndex]
+        .PreviousViewportY,
         @SCHIRM.TState4(MAP.MainScreenFormPtr^));
       PMain9(MAP.MainScreenFormPtr)^.Image.Refresh;
 
@@ -900,7 +908,7 @@ SOUND.PlaySoundEffect
     else
     begin
       MAP.NewsCenterOnEvent := 1;
-      SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].AX, Queue^[MAP.SelectedNewsIndex].AY,
+      SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].EventX, Queue^[MAP.SelectedNewsIndex].EventY,
         @SCHIRM.TState4(MAP.MainScreenFormPtr^));
       PMain9(MAP.MainScreenFormPtr)^.Image.Refresh;
 
@@ -1021,12 +1029,12 @@ end;
 { ADDRESS: MAIN 0x00091b3e }
 procedure UpdateNewsMonitorPlayback;
 type
-  TQueueEntry9 = packed record
-    Pad0: array[0..$11] of Byte; Kind: Word; Text: string;
-    AX, AY, BX, BY: Word;
+  TNewsEntryView = packed record
+    Pad0: array[0..$11] of Byte; Kind: Word; DateText: string;
+    EventX, EventY, PreviousViewportX, PreviousViewportY: Word;
   end;
-  TQueue9 = array[0..25] of TQueueEntry9;
-  PQueue9 = ^TQueue9;
+  TNewsQueueView = array[0..25] of TNewsEntryView;
+  PNewsQueueView = ^TNewsQueueView;
   TMediaName9 = packed record Image, Video, Sound: string[12]; end;
   TMediaNames9 = array[0..89] of TMediaName9;
   PMediaNames9 = ^TMediaNames9;
@@ -1035,7 +1043,7 @@ type
   TFarWords9 = packed record Offset, Selector: Word; end;
 var
   TV: TFernseher absolute MAP.MonitorFormPtr;
-  Queue: PQueue9 absolute MAP.NewsQueuePtr;
+  Queue: PNewsQueueView absolute MAP.NewsQueuePtr;
   Names: PMediaNames9 absolute MAP.NewsMediaNamesPtr;
   Ticks: LongInt absolute MAP.NewsPlaybackStartTickLowWord;
   Handles: THandles9 absolute MAP.NewsCanvasHandleBytes;
@@ -1157,15 +1165,15 @@ var
   I, J: Word;
   Line: string;
   F: Text;
-  FEv: Integer absolute MAP.W54FE;
-  FCv: Integer absolute MAP.W54FC;
-  PT: array[0..2] of PPlane9 absolute MAP.NewsTemplateTablePtrs;
-  O6650: Graphics.TBitmap absolute MAP.NewsWindowBackgroundBitmap;
-  O666C: Graphics.TBitmap absolute MAP.NewsAnimationBitmap;
-  O6666: Graphics.TBitmap absolute MAP.NewsButtonStripBitmap;
-  O6658: Graphics.TBitmap absolute MAP.NewsTitleBackgroundBitmap;
+  ScreenHeight: Integer absolute MAP.W54FE;
+  ScreenWidth: Integer absolute MAP.W54FC;
+  Templates: array[0..2] of PPlane9 absolute MAP.NewsTemplateTablePtrs;
+  MonitorBackground: Graphics.TBitmap absolute MAP.NewsWindowBackgroundBitmap;
+  PresenterAnimation: Graphics.TBitmap absolute MAP.NewsAnimationBitmap;
+  MonitorButtonStrip: Graphics.TBitmap absolute MAP.NewsButtonStripBitmap;
+  MonitorTitleBackground: Graphics.TBitmap absolute MAP.NewsTitleBackgroundBitmap;
 begin
-  for I := 0 to 2 do GetMem(PT[I], $5A00);
+  for I := 0 to 2 do GetMem(Templates[I], $5A00);
   GetMem(MAP.NewsTitleTextPtr, $1F);
   Assign(F, PString9(@MAP.AuktionTxt)^ + 'nachrich.txt');
   Reset(F);
@@ -1175,7 +1183,7 @@ begin
     for J := 0 to 2 do
     begin
       ReadLn(F, Line);
-      PT[J]^[I] := Line;
+      Templates[J]^[I] := Line;
     end;
   Close(F);
   GetMem(MAP.NewsMediaNamesPtr, $DB6);
@@ -1206,30 +1214,30 @@ begin
   Close(F);
   for I := 0 to 25 do
   begin
-    PLong9(@PRecArr9(MAP.NewsQueuePtr)^[I].H00)^ := -1;
-    PRecArr9(MAP.NewsQueuePtr)^[I].F04 := 0;
-    PRecArr9(MAP.NewsQueuePtr)^[I].F06 := 0;
-    PRecArr9(MAP.NewsQueuePtr)^[I].P08 := nil;
-    PRecArr9(MAP.NewsQueuePtr)^[I].P0C := nil;
-    PRecArr9(MAP.NewsQueuePtr)^[I].F10 := 0;
-    PRecArr9(MAP.NewsQueuePtr)^[I].F12 := 0;
-    PString9(@PRecArr9(MAP.NewsQueuePtr)^[I].Buf)^ := 'kein Datum';
+    PLong9(@PNewsQueueStorage(MAP.NewsQueuePtr)^[I].TimestampWords)^ := -1;
+    PNewsQueueStorage(MAP.NewsQueuePtr)^[I].FirstNameIndex := 0;
+    PNewsQueueStorage(MAP.NewsQueuePtr)^[I].SecondNameIndex := 0;
+    PNewsQueueStorage(MAP.NewsQueuePtr)^[I].FirstAmountBits := nil;
+    PNewsQueueStorage(MAP.NewsQueuePtr)^[I].SecondAmountBits := nil;
+    PNewsQueueStorage(MAP.NewsQueuePtr)^[I].TemplateCode := 0;
+    PNewsQueueStorage(MAP.NewsQueuePtr)^[I].MessageKind := 0;
+    PString9(@PNewsQueueStorage(MAP.NewsQueuePtr)^[I].DateTextBytes)^ := 'kein Datum';
   end;
-  MAP.NewsWindowTop := (FEv - $14E) div 2;
-  MAP.NewsWindowLeft := (FCv - $160) div 2;
+  MAP.NewsWindowTop := (ScreenHeight - $14E) div 2;
+  MAP.NewsWindowLeft := (ScreenWidth - $160) div 2;
   MAP.NewsQueueEmptyFlag := 1;
   MAP.B6663 := 1;
   MAP.B6662 := 0;
   MAP.W6664 := 0;
   MAP.SelectedNewsIndex := 0;
-  O6650 := Graphics.TBitmap.Create;
-  O6650.LoadFromFile(PString9(@MAP.G4F98)^ + 'tvbild.BMP');
-  O666C := Graphics.TBitmap.Create;
-  O666C.LoadFromFile(PString9(@MAP.G4F98)^ + 'tvanim.BMP');
-  O6666 := Graphics.TBitmap.Create;
-  O6666.LoadFromFile(PString9(@MAP.G4F98)^ + 'tvknopf.BMP');
-  O6658 := Graphics.TBitmap.Create;
-  O6658.LoadFromFile(PString9(@MAP.G4F98)^ + 'tvleis.BMP');
+  MonitorBackground := Graphics.TBitmap.Create;
+  MonitorBackground.LoadFromFile(PString9(@MAP.G4F98)^ + 'tvbild.BMP');
+  PresenterAnimation := Graphics.TBitmap.Create;
+  PresenterAnimation.LoadFromFile(PString9(@MAP.G4F98)^ + 'tvanim.BMP');
+  MonitorButtonStrip := Graphics.TBitmap.Create;
+  MonitorButtonStrip.LoadFromFile(PString9(@MAP.G4F98)^ + 'tvknopf.BMP');
+  MonitorTitleBackground := Graphics.TBitmap.Create;
+  MonitorTitleBackground.LoadFromFile(PString9(@MAP.G4F98)^ + 'tvleis.BMP');
 end;
 {$I+}
 
@@ -1256,7 +1264,7 @@ begin
   BlockWrite(F, MAP.W6664, $2);
   BlockWrite(F, MAP.NewsQueueEmptyFlag, $1);
   BlockWrite(F, MAP.SelectedNewsIndex, $2);
-  BlockWrite(F, PRecArr9(MAP.NewsQueuePtr)^, $1CD8);
+  BlockWrite(F, PNewsQueueStorage(MAP.NewsQueuePtr)^, $1CD8);
   BlockWrite(F, MAP.NewsWindowLeft, $4);
   BlockWrite(F, MAP.NewsCenterOnEvent, $1);
   BlockWrite(F, MAP.NewsPressedRegionStorage[0], $1);
@@ -1272,7 +1280,7 @@ begin
   BlockRead(F, MAP.W6664, $2);
   BlockRead(F, MAP.NewsQueueEmptyFlag, $1);
   BlockRead(F, MAP.SelectedNewsIndex, $2);
-  BlockRead(F, PRecArr9(MAP.NewsQueuePtr)^, $1CD8);
+  BlockRead(F, PNewsQueueStorage(MAP.NewsQueuePtr)^, $1CD8);
   BlockRead(F, MAP.NewsWindowLeft, $4);
   BlockRead(F, MAP.NewsCenterOnEvent, $1);
   BlockRead(F, MAP.NewsPressedRegionStorage[0], $1);
@@ -1290,17 +1298,17 @@ end;
 { ADDRESS: MAIN 0x000926f6 }
 procedure TFernseher.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 type
-  TQueueEntry9 = packed record
+  TNewsEntryView = packed record
     Pad: array[0..$113] of Byte;
-    AX, AY, BX, BY: Word;
+    EventX, EventY, PreviousViewportX, PreviousViewportY: Word;
   end;
-  TQueue9 = array[0..25] of TQueueEntry9;
-  PQueue9 = ^TQueue9;
+  TNewsQueueView = array[0..25] of TNewsEntryView;
+  PNewsQueueView = ^TNewsQueueView;
   TWords6670 = packed record Pad: Word; Value: LongInt; end;
   PMainKey9 = ^TMainKey9;
   TMainKey9 = packed record Pad: array[0..$183] of Byte; Image: TControl; end;
 var
-  Queue: PQueue9 absolute MAP.NewsQueuePtr;
+  Queue: PNewsQueueView absolute MAP.NewsQueuePtr;
   Words: TWords6670 absolute MAP.NewsPlaybackStateBytes;
 {$F-}
 { ADDRESS: MAIN 0x000926b7 }
@@ -1371,7 +1379,8 @@ SOUND.PlaySoundEffect
           begin
             MAP.NewsCenterOnEvent := 0;
             DrawNewsEntry(MAP.SelectedNewsIndex);
-            SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].BX, Queue^[MAP.SelectedNewsIndex].BY,
+            SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].PreviousViewportX, Queue^[MAP.SelectedNewsIndex]
+              .PreviousViewportY,
               @SCHIRM.TState4(MAP.MainScreenFormPtr^));
             PMainKey9(MAP.MainScreenFormPtr)^.Image.Refresh;
 
@@ -1386,7 +1395,7 @@ SOUND.PlaySoundEffect
           begin
             MAP.NewsCenterOnEvent := 1;
             DrawNewsEntry(MAP.SelectedNewsIndex);
-            SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].AX, Queue^[MAP.SelectedNewsIndex].AY,
+            SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].EventX, Queue^[MAP.SelectedNewsIndex].EventY,
               @SCHIRM.TState4(MAP.MainScreenFormPtr^));
             PMainKey9(MAP.MainScreenFormPtr)^.Image.Refresh;
 

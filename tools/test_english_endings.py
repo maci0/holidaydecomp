@@ -38,7 +38,7 @@ def _fixture():
         capture = "\n".join(f" Slots[{i}]:=Ofs({name});" for i, name in enumerate(CAPTURES))
         (work / "ENDPROBE.DPR").write_text("""program EndProbe;
 uses Forms, Controls, MPlayer, Graphics, SysUtils, SCHLUSS, DATEN, MAP;
-var Window:TMovieState13; Slots:array[0..10]of Word;
+var Window:TEndingWindowView; Slots:array[0..10]of Word;
  Control:TControl; Form:TForm; Player:TMediaPlayer;
 procedure CaptureBindings;
 begin

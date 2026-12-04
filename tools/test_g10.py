@@ -211,7 +211,7 @@ class LaneBodiesTest(unittest.TestCase):
 
         native = decompile.Image(ROOT/'original/holiday.exe')
         name = load_metadata(ROOT)['MAIN', 0xA0000 + offset]['symbol']
-        declaration = f'procedure {name}(var A0:File);'
+        declaration = f'procedure {name}(var StateFile:File);'
         body = next(body for decl,body,_ in gen_tree._RECOVERED_FREE_BODIES[10] if decl==declaration)
         source = ROOT/f'.scratch/g10-render-stream-{offset:04x}.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n'+declaration+'\nimplementation\n'
@@ -378,7 +378,7 @@ class LaneBodiesTest(unittest.TestCase):
         for prefix in ('DataVal.','MAP.','DATEN.','GFX.','HIGHSCOR.','SCHLUSS.'):
             fixture = fixture.replace(prefix,'')
         source = ROOT/'.scratch/g10-score-submission-test.pas'
-        source.write_text("unit BMATCHU;\n{$F+}\ninterface\nuses SysUtils;\nprocedure Run;\nimplementation\ntype TMovieState13=record B:Byte;end;PMovieState13=^TMovieState13;\nvar Pair0068:array[0..5]of Byte;\nPair006E:array[0..1]of Byte;Pair0070:array[0..11]of Byte;\nGap007C:array[0..$983]of Byte;\nData0A00:array[0..511]of Byte;\nGap0C00:array[0..$62DF]of Byte;\nHighscoreFormPtr:Pointer;Gap6EE4:array[0..3]of Byte;SelectedHighScoreCategory:Byte;\nEndingMusicStateView:array[0..25]of Byte;\nAnchor,Marker,FormatAnchor:Word;\nfunction ComputePlayerRatingScore(A:Byte):LongInt;begin Marker:=$FAA;ComputePlayerRatingScore:=0;end;\nfunction FormatScaledInteger(N:LongInt):string;begin Marker:=$11A0;FormatScaledInteger:='';end;\nprocedure RecordCurrentHighScore(A,B,C:string;N:LongInt;P:Pointer);begin Marker:=$1BDF;end;\nprocedure ShowGameOutcomeMovie(var P:TMovieState13);begin Marker:=$1016;end;\nfunction ComputeActorNetWorth(A:Byte):LongInt;begin Marker:=$C6E;ComputeActorNetWorth:=0;end;\n{$F-}\nfunction HasPlayerWonScenario:Boolean;begin Marker:=$297;HasPlayerWonScenario:=False;end;\nfunction HasPlayerLostScenario:Boolean;begin Marker:=$42B;HasPlayerLostScenario:=False;end;\n"+fixture+'\n{$F+}\nprocedure Run;begin CheckScenarioOutcome;Anchor:=Ofs(HighscoreFormPtr);FormatAnchor:=Ofs(SysUtils.ShortDateFormat);end;\nend.\n')
+        source.write_text("unit BMATCHU;\n{$F+}\ninterface\nuses SysUtils;\nprocedure Run;\nimplementation\ntype TEndingWindowView=record B:Byte;end;PEndingWindowView=^TEndingWindowView;\nvar Pair0068:array[0..5]of Byte;\nPair006E:array[0..1]of Byte;Pair0070:array[0..11]of Byte;\nGap007C:array[0..$983]of Byte;\nData0A00:array[0..511]of Byte;\nGap0C00:array[0..$62DF]of Byte;\nHighscoreFormPtr:Pointer;Gap6EE4:array[0..3]of Byte;SelectedHighScoreCategory:Byte;\nEndingMusicStateView:array[0..25]of Byte;\nAnchor,Marker,FormatAnchor:Word;\nfunction ComputePlayerRatingScore(A:Byte):LongInt;begin Marker:=$FAA;ComputePlayerRatingScore:=0;end;\nfunction FormatScaledInteger(N:LongInt):string;begin Marker:=$11A0;FormatScaledInteger:='';end;\nprocedure RecordCurrentHighScore(A,B,C:string;N:LongInt;P:Pointer);begin Marker:=$1BDF;end;\nprocedure ShowGameOutcomeMovie(var P:TEndingWindowView);begin Marker:=$1016;end;\nfunction ComputeActorNetWorth(A:Byte):LongInt;begin Marker:=$C6E;ComputeActorNetWorth:=0;end;\n{$F-}\nfunction HasPlayerWonScenario:Boolean;begin Marker:=$297;HasPlayerWonScenario:=False;end;\nfunction HasPlayerLostScenario:Boolean;begin Marker:=$42B;HasPlayerLostScenario:=False;end;\n"+fixture+'\n{$F+}\nprocedure Run;begin CheckScenarioOutcome;Anchor:=Ofs(HighscoreFormPtr);FormatAnchor:=Ofs(SysUtils.ShortDateFormat);end;\nend.\n')
         probes = byte_match.compile_probe(source,'g10-score-submission-test','Run;','-$S-')
         self.assertEqual(len(probes),2)
         native_records = read_segment_fixups(native.data,native.native.segment_records[1],native.segments[1].data)
@@ -1359,7 +1359,7 @@ class LaneBodiesTest(unittest.TestCase):
 
     def test_tile_visibility_preserves_orientations_result_and_actual_providers(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
-        declaration = 'function IsMapTileVisible(A0,A1:Integer):Boolean;'
+        declaration = 'function IsMapTileVisible(TileX,TileY:Integer):Boolean;'
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[10]
                     if decl == declaration)
         math = [row for row in gen_tree._RECOVERED_FREE_BODIES[6]
@@ -1430,7 +1430,7 @@ class LaneBodiesTest(unittest.TestCase):
 
     def test_rectangle_redraw_preserves_orientations_slots_and_provider_bindings(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
-        declaration = 'procedure RedrawMapRect(A0, A1, A2, A3: Integer);'
+        declaration = 'procedure RedrawMapRect(TileX, TileY, TileWidth, TileHeight: Integer);'
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[10]
                     if decl == declaration)
         math = [row for row in gen_tree._RECOVERED_FREE_BODIES[6]
@@ -1507,7 +1507,7 @@ class LaneBodiesTest(unittest.TestCase):
 
     def test_redraw_span_preserves_clamps_and_native_near_contract(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
-        declaration = 'procedure RedrawMapColumnRange(A0, A1: Integer);'
+        declaration = 'procedure RedrawMapColumnRange(FirstColumn, LastColumn: Integer);'
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[10]
                     if decl == declaration)
         helpers = [row for row in gen_tree._RECOVERED_FREE_BODIES[6]
@@ -2315,7 +2315,7 @@ class LaneBodiesTest(unittest.TestCase):
 
     def test_rectangle_wrapper_preserves_signed_minima_and_inclusive_spans(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
-        declaration = 'procedure RedrawMapBetweenPoints(A0, A1, A2, A3: Integer);'
+        declaration = 'procedure RedrawMapBetweenPoints(FirstX, FirstY, LastX, LastY: Integer);'
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[10]
                     if decl == declaration)
         helper = next(row for row in gen_tree._RECOVERED_FREE_BODIES[6]

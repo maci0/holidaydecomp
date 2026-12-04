@@ -33,7 +33,7 @@ def _english_datmenu_fixture():
         program = work / "ENGLISH.DPR"
         program.write_text(
             "program English; {$F+}\nuses Forms, Controls, ExtCtrls, Graphics, DATMENU, MAP, DATEN, ENDE, COMMONTX, DataVal;\n"
-            "var Menu: TDate8; Captured: array[0..3] of Word;\n"
+            "var Menu: TFileMenuListView; Captured: array[0..3] of Word;\n"
             " CommonSlots: array[0..8] of Word;\n"
             " BoundsSlots: array[0..8] of Word;\n"
             " ConsumerSlots: array[0..7] of Word; MenuForm: TDateimenue; Key: Word;\n"

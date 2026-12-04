@@ -266,14 +266,14 @@ end;
 { ADDRESS: MAIN 0x0007346f }
 procedure TKompassform.BildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 type
-  PDrag7 = ^TDrag7;
-  TDrag7 = packed record
+  PCompassMouseDragView = ^TCompassMouseDragView;
+  TCompassMouseDragView = packed record
     Pad: array[0..$719] of Byte;
     Active: Byte;
     Origin, Current: TPoint;
   end;
 var
-  View: PDrag7 absolute Self;
+  View: PCompassMouseDragView absolute Self;
 begin
   if (View^.Active <> 0) and (ssLeft in Shift) then
   begin

@@ -397,23 +397,23 @@ type
     CyanToggleSelectedBitmap: TBitmap;
     BlueToggleSelectedBitmap: TBitmap;
     GreenToggleSelectedBitmap: TBitmap;
-    S1E8: TS1E8;
+    TerrainSetting1Slider: TS1E8;
     P218: array[0..13] of Byte;
-    S226: TS226;
+    TerrainSetting2Slider: TS226;
     P256: array[0..13] of Byte;
-    S264: TS264;
+    OpponentCountSlider: TS264;
     P294: array[0..13] of Byte;
-    S2A2: TS2A2;
+    TerrainIterationsSlider: TS2A2;
     P2D2: array[0..13] of Byte;
-    F2E0: Pointer;
+    StartGameButton: Pointer;
     P2E4: array[0..273] of Byte;
-    F3F6: Pointer;
+    ScenarioModeButton: Pointer;
     P3FA: array[0..15] of Byte;
     F40A: Pointer;
     P40E: array[0..253] of Byte;
-    F50C: Pointer;
+    LoadGameButton: Pointer;
     P510: array[0..273] of Byte;
-    F622: Pointer;
+    ExitButton: Pointer;
     P626: array[0..273] of Byte;
     F738: Pointer;
     P73C: array[0..266] of Byte;
@@ -461,53 +461,53 @@ type
     P1D77: array[0..266] of Byte;
     F1E82: Pointer;
     P1E86: array[0..266] of Byte;
-    F1F91: Pointer;
+    Mode0Toggle: Pointer;
     P1F95: array[0..266] of Byte;
     F20A0: Byte;
     P20A1: array[0..9] of Byte;
-    F20AB: Pointer;
+    Mode2Toggle: Pointer;
     P20AF: array[0..266] of Byte;
     F21BA: Byte;
     P21BB: array[0..9] of Byte;
-    F21C5: Pointer;
+    Mode1Toggle: Pointer;
     P21C9: array[0..266] of Byte;
     F22D4: Byte;
     P22D5: array[0..9] of Byte;
-    F22DF: Pointer;
+    YellowToggle: Pointer;
     P22E3: array[0..266] of Byte;
     F23EE: Byte;
     P23EF: array[0..7] of Byte;
-    F23F7: Pointer;
+    OrangeToggle: Pointer;
     P23FB: array[0..275] of Byte;
-    F250F: Pointer;
+    RedToggle: Pointer;
     P2513: array[0..275] of Byte;
-    F2627: Pointer;
+    PurpleToggle: Pointer;
     P262B: array[0..275] of Byte;
-    F273F: Pointer;
+    PinkToggle: Pointer;
     P2743: array[0..275] of Byte;
-    F2857: Pointer;
+    CyanToggle: Pointer;
     P285B: array[0..275] of Byte;
-    F296F: Pointer;
+    BlueToggle: Pointer;
     P2973: array[0..275] of Byte;
-    F2A87: Pointer;
+    GreenToggle: Pointer;
     P2A8B: array[0..275] of Byte;
     F2B9F: Pointer;
     P2BA3: array[0..6] of Byte;
     F2BAA: Pointer;
     P2BAE: array[0..255] of Byte;
-    F2CAE: Pointer;
+    Scenario1Toggle: Pointer;
     P2CB2: array[0..266] of Byte;
     F2DBD: Byte;
     P2DBE: array[0..9] of Byte;
-    F2DC8: Pointer;
+    Scenario2Toggle: Pointer;
     P2DCC: array[0..277] of Byte;
-    F2EE2: Pointer;
+    Scenario3Toggle: Pointer;
     P2EE6: array[0..277] of Byte;
-    F2FFC: Pointer;
+    Scenario4Toggle: Pointer;
     P3000: array[0..277] of Byte;
-    F3116: Pointer;
+    Scenario5Toggle: Pointer;
     P311A: array[0..277] of Byte;
-    F3230: Pointer;
+    Scenario6Toggle: Pointer;
     P3234: array[0..277] of Byte;
     Scenario8Toggle: array[0..281]of Byte;
     Scenario9Toggle: array[0..281]of Byte;
@@ -515,12 +515,12 @@ type
     Scenario11Toggle: array[0..281]of Byte;
     Scenario12Toggle: array[0..281]of Byte;
     Scenario13Toggle: array[0..281]of Byte;
-    F334A: Pointer;
+    AuxiliaryButton: Pointer;
     P334E: array[0..273] of Byte;
     BackgroundBitmap: TBitmap;
-    F3464: Pointer;
+    GameTitleInput: Pointer;
     P3468: array[0..270] of Byte;
-    S3577: TS3577;
+    EconomyLevelSlider: TS3577;
   end;
 {$ELSE}
   TStartWindowStateView = packed record
@@ -555,23 +555,23 @@ type
     CyanToggleSelectedBitmap: TBitmap;
     BlueToggleSelectedBitmap: TBitmap;
     GreenToggleSelectedBitmap: TBitmap;
-    S1E8: TS1E8;
+    TerrainSetting1Slider: TS1E8;
     P218: array[0..13] of Byte;
-    S226: TS226;
+    TerrainSetting2Slider: TS226;
     P256: array[0..13] of Byte;
-    S264: TS264;
+    OpponentCountSlider: TS264;
     P294: array[0..13] of Byte;
-    S2A2: TS2A2;
+    TerrainIterationsSlider: TS2A2;
     P2D2: array[0..13] of Byte;
-    F2E0: Pointer;
+    StartGameButton: Pointer;
     P2E4: array[0..273] of Byte;
-    F3F6: Pointer;
+    ScenarioModeButton: Pointer;
     P3FA: array[0..15] of Byte;
     F40A: Pointer;
     P40E: array[0..253] of Byte;
-    F50C: Pointer;
+    LoadGameButton: Pointer;
     P510: array[0..273] of Byte;
-    F622: Pointer;
+    ExitButton: Pointer;
     P626: array[0..273] of Byte;
     F738: Pointer;
     P73C: array[0..266] of Byte;
@@ -619,60 +619,60 @@ type
     P1D77: array[0..266] of Byte;
     F1E82: Pointer;
     P1E86: array[0..266] of Byte;
-    F1F91: Pointer;
+    Mode0Toggle: Pointer;
     P1F95: array[0..266] of Byte;
     F20A0: Byte;
     P20A1: array[0..9] of Byte;
-    F20AB: Pointer;
+    Mode2Toggle: Pointer;
     P20AF: array[0..266] of Byte;
     F21BA: Byte;
     P21BB: array[0..9] of Byte;
-    F21C5: Pointer;
+    Mode1Toggle: Pointer;
     P21C9: array[0..266] of Byte;
     F22D4: Byte;
     P22D5: array[0..9] of Byte;
-    F22DF: Pointer;
+    YellowToggle: Pointer;
     P22E3: array[0..266] of Byte;
     F23EE: Byte;
     P23EF: array[0..7] of Byte;
-    F23F7: Pointer;
+    OrangeToggle: Pointer;
     P23FB: array[0..275] of Byte;
-    F250F: Pointer;
+    RedToggle: Pointer;
     P2513: array[0..275] of Byte;
-    F2627: Pointer;
+    PurpleToggle: Pointer;
     P262B: array[0..275] of Byte;
-    F273F: Pointer;
+    PinkToggle: Pointer;
     P2743: array[0..275] of Byte;
-    F2857: Pointer;
+    CyanToggle: Pointer;
     P285B: array[0..275] of Byte;
-    F296F: Pointer;
+    BlueToggle: Pointer;
     P2973: array[0..275] of Byte;
-    F2A87: Pointer;
+    GreenToggle: Pointer;
     P2A8B: array[0..275] of Byte;
     F2B9F: Pointer;
     P2BA3: array[0..6] of Byte;
     F2BAA: Pointer;
     P2BAE: array[0..255] of Byte;
-    F2CAE: Pointer;
+    Scenario1Toggle: Pointer;
     P2CB2: array[0..266] of Byte;
     F2DBD: Byte;
     P2DBE: array[0..9] of Byte;
-    F2DC8: Pointer;
+    Scenario2Toggle: Pointer;
     P2DCC: array[0..277] of Byte;
-    F2EE2: Pointer;
+    Scenario3Toggle: Pointer;
     P2EE6: array[0..277] of Byte;
-    F2FFC: Pointer;
+    Scenario4Toggle: Pointer;
     P3000: array[0..277] of Byte;
-    F3116: Pointer;
+    Scenario5Toggle: Pointer;
     P311A: array[0..277] of Byte;
-    F3230: Pointer;
+    Scenario6Toggle: Pointer;
     P3234: array[0..277] of Byte;
-    F334A: Pointer;
+    AuxiliaryButton: Pointer;
     P334E: array[0..273] of Byte;
     BackgroundBitmap: TBitmap;
-    F3464: Pointer;
+    GameTitleInput: Pointer;
     P3468: array[0..270] of Byte;
-    S3577: TS3577;
+    EconomyLevelSlider: TS3577;
   end;
 {$ENDIF}
 {$IFDEF ENGLISH}
@@ -680,23 +680,23 @@ type
     Pad0: array[0..379] of Byte;
     F17C: Pointer;
     Pad180: array[0..111] of Byte;
-    H1E8: TStartControlDispatchView;
+    TerrainSetting1Slider: TStartControlDispatchView;
     Pad1F3: array[0..50] of Byte;
-    H226: TStartControlDispatchView;
+    TerrainSetting2Slider: TStartControlDispatchView;
     Pad231: array[0..50] of Byte;
-    H264: TStartControlDispatchView;
+    OpponentCountSlider: TStartControlDispatchView;
     Pad26F: array[0..50] of Byte;
-    H2A2: TStartControlDispatchView;
+    TerrainIterationsSlider: TStartControlDispatchView;
     Pad2AD: array[0..50] of Byte;
-    H2E0: TStartControlDispatchView;
+    StartGameButton: TStartControlDispatchView;
     Pad2EB: array[0..266] of Byte;
-    H3F6: TStartControlDispatchView;
+    ScenarioModeButton: TStartControlDispatchView;
     Pad401: array[0..8] of Byte;
     F40A: Byte;
     Pad40B: array[0..256] of Byte;
-    H50C: TStartControlDispatchView;
+    LoadGameButton: TStartControlDispatchView;
     Pad517: array[0..266] of Byte;
-    H622: TStartControlDispatchView;
+    ExitButton: TStartControlDispatchView;
     Pad62D: array[0..266] of Byte;
     H738: TStartControlDispatchView;
     Pad743: array[0..259] of Byte;
@@ -704,8 +704,8 @@ type
     Pad852: array[0..1343] of Byte;
     HD92: TStartControlDispatchView;
     PadD9D: array[0..259] of Byte;
-    HEA1: TStartControlDispatchView;
-    PadEAC: array[0..259] of Byte;
+    OpponentCountLabel: TStartControlDispatchView;
+    OpponentCountTextBytes: array[0..259] of Byte;
     HFB0: TStartControlDispatchView;
     PadFBB: array[0..259] of Byte;
     H10BF: TStartControlDispatchView;
@@ -736,41 +736,41 @@ type
     Pad1D7E: array[0..259] of Byte;
     H1E82: TStartControlDispatchView;
     Pad1E8D: array[0..259] of Byte;
-    H1F91: TStartControlDispatchView;
+    Mode0Toggle: TStartControlDispatchView;
     Pad1F9C: array[0..270] of Byte;
-    H20AB: TStartControlDispatchView;
+    Mode2Toggle: TStartControlDispatchView;
     Pad20B6: array[0..270] of Byte;
-    H21C5: TStartControlDispatchView;
+    Mode1Toggle: TStartControlDispatchView;
     Pad21D0: array[0..270] of Byte;
-    H22DF: TStartControlDispatchView;
+    YellowToggle: TStartControlDispatchView;
     Pad22EA: array[0..268] of Byte;
-    H23F7: TStartControlDispatchView;
+    OrangeToggle: TStartControlDispatchView;
     Pad2402: array[0..268] of Byte;
-    H250F: TStartControlDispatchView;
+    RedToggle: TStartControlDispatchView;
     Pad251A: array[0..268] of Byte;
-    H2627: TStartControlDispatchView;
+    PurpleToggle: TStartControlDispatchView;
     Pad2632: array[0..268] of Byte;
-    H273F: TStartControlDispatchView;
+    PinkToggle: TStartControlDispatchView;
     Pad274A: array[0..268] of Byte;
-    H2857: TStartControlDispatchView;
+    CyanToggle: TStartControlDispatchView;
     Pad2862: array[0..268] of Byte;
-    H296F: TStartControlDispatchView;
+    BlueToggle: TStartControlDispatchView;
     Pad297A: array[0..268] of Byte;
-    H2A87: TStartControlDispatchView;
+    GreenToggle: TStartControlDispatchView;
     Pad2A92: array[0..268] of Byte;
-    H2B9F: TStartControlDispatchView;
-    Pad2BAA: array[0..259] of Byte;
-    H2CAE: TStartControlDispatchView;
+    ScenarioDescriptionLabel: TStartControlDispatchView;
+    ScenarioDescriptionTextBytes: array[0..259] of Byte;
+    Scenario1Toggle: TStartControlDispatchView;
     Pad2CB9: array[0..270] of Byte;
-    H2DC8: TStartControlDispatchView;
+    Scenario2Toggle: TStartControlDispatchView;
     Pad2DD3: array[0..270] of Byte;
-    H2EE2: TStartControlDispatchView;
+    Scenario3Toggle: TStartControlDispatchView;
     Pad2EED: array[0..270] of Byte;
-    H2FFC: TStartControlDispatchView;
+    Scenario4Toggle: TStartControlDispatchView;
     Pad3007: array[0..270] of Byte;
-    H3116: TStartControlDispatchView;
+    Scenario5Toggle: TStartControlDispatchView;
     Pad3121: array[0..270] of Byte;
-    H3230: TStartControlDispatchView;
+    Scenario6Toggle: TStartControlDispatchView;
     Pad323B: array[0..270] of Byte;
     HScenario8: TStartControlDispatchView;
     PadAfterHScenario8:array[0..270]of Byte;
@@ -786,32 +786,32 @@ type
     PadAfterHScenario13:array[0..270]of Byte;
     PadAfterScenarioControls:array[0..277]of Byte;
     BackgroundBitmap: TBitmap;
-    H3464: TStartControlDispatchView;
-    Pad346F: array[0..263] of Byte;
-    H3577: TStartControlDispatchView;
+    GameTitleInput: TStartControlDispatchView;
+    GameTitleInputBytes: array[0..263] of Byte;
+    EconomyLevelSlider: TStartControlDispatchView;
   end;
 {$ELSE}
   TStartModeControlsView = record
     Pad0: array[0..379] of Byte;
     F17C: Pointer;
     Pad180: array[0..103] of Byte;
-    H1E8: TStartControlDispatchView;
+    TerrainSetting1Slider: TStartControlDispatchView;
     Pad1F3: array[0..50] of Byte;
-    H226: TStartControlDispatchView;
+    TerrainSetting2Slider: TStartControlDispatchView;
     Pad231: array[0..50] of Byte;
-    H264: TStartControlDispatchView;
+    OpponentCountSlider: TStartControlDispatchView;
     Pad26F: array[0..50] of Byte;
-    H2A2: TStartControlDispatchView;
+    TerrainIterationsSlider: TStartControlDispatchView;
     Pad2AD: array[0..50] of Byte;
-    H2E0: TStartControlDispatchView;
+    StartGameButton: TStartControlDispatchView;
     Pad2EB: array[0..266] of Byte;
-    H3F6: TStartControlDispatchView;
+    ScenarioModeButton: TStartControlDispatchView;
     Pad401: array[0..8] of Byte;
     F40A: Byte;
     Pad40B: array[0..256] of Byte;
-    H50C: TStartControlDispatchView;
+    LoadGameButton: TStartControlDispatchView;
     Pad517: array[0..266] of Byte;
-    H622: TStartControlDispatchView;
+    ExitButton: TStartControlDispatchView;
     Pad62D: array[0..266] of Byte;
     H738: TStartControlDispatchView;
     Pad743: array[0..259] of Byte;
@@ -819,8 +819,8 @@ type
     Pad852: array[0..1343] of Byte;
     HD92: TStartControlDispatchView;
     PadD9D: array[0..259] of Byte;
-    HEA1: TStartControlDispatchView;
-    PadEAC: array[0..259] of Byte;
+    OpponentCountLabel: TStartControlDispatchView;
+    OpponentCountTextBytes: array[0..259] of Byte;
     HFB0: TStartControlDispatchView;
     PadFBB: array[0..259] of Byte;
     H10BF: TStartControlDispatchView;
@@ -851,46 +851,46 @@ type
     Pad1D7E: array[0..259] of Byte;
     H1E82: TStartControlDispatchView;
     Pad1E8D: array[0..259] of Byte;
-    H1F91: TStartControlDispatchView;
+    Mode0Toggle: TStartControlDispatchView;
     Pad1F9C: array[0..270] of Byte;
-    H20AB: TStartControlDispatchView;
+    Mode2Toggle: TStartControlDispatchView;
     Pad20B6: array[0..270] of Byte;
-    H21C5: TStartControlDispatchView;
+    Mode1Toggle: TStartControlDispatchView;
     Pad21D0: array[0..270] of Byte;
-    H22DF: TStartControlDispatchView;
+    YellowToggle: TStartControlDispatchView;
     Pad22EA: array[0..268] of Byte;
-    H23F7: TStartControlDispatchView;
+    OrangeToggle: TStartControlDispatchView;
     Pad2402: array[0..268] of Byte;
-    H250F: TStartControlDispatchView;
+    RedToggle: TStartControlDispatchView;
     Pad251A: array[0..268] of Byte;
-    H2627: TStartControlDispatchView;
+    PurpleToggle: TStartControlDispatchView;
     Pad2632: array[0..268] of Byte;
-    H273F: TStartControlDispatchView;
+    PinkToggle: TStartControlDispatchView;
     Pad274A: array[0..268] of Byte;
-    H2857: TStartControlDispatchView;
+    CyanToggle: TStartControlDispatchView;
     Pad2862: array[0..268] of Byte;
-    H296F: TStartControlDispatchView;
+    BlueToggle: TStartControlDispatchView;
     Pad297A: array[0..268] of Byte;
-    H2A87: TStartControlDispatchView;
+    GreenToggle: TStartControlDispatchView;
     Pad2A92: array[0..268] of Byte;
-    H2B9F: TStartControlDispatchView;
-    Pad2BAA: array[0..259] of Byte;
-    H2CAE: TStartControlDispatchView;
+    ScenarioDescriptionLabel: TStartControlDispatchView;
+    ScenarioDescriptionTextBytes: array[0..259] of Byte;
+    Scenario1Toggle: TStartControlDispatchView;
     Pad2CB9: array[0..270] of Byte;
-    H2DC8: TStartControlDispatchView;
+    Scenario2Toggle: TStartControlDispatchView;
     Pad2DD3: array[0..270] of Byte;
-    H2EE2: TStartControlDispatchView;
+    Scenario3Toggle: TStartControlDispatchView;
     Pad2EED: array[0..270] of Byte;
-    H2FFC: TStartControlDispatchView;
+    Scenario4Toggle: TStartControlDispatchView;
     Pad3007: array[0..270] of Byte;
-    H3116: TStartControlDispatchView;
+    Scenario5Toggle: TStartControlDispatchView;
     Pad3121: array[0..270] of Byte;
-    H3230: TStartControlDispatchView;
+    Scenario6Toggle: TStartControlDispatchView;
     Pad323B: array[0..548] of Byte;
     BackgroundBitmap: TBitmap;
-    H3464: TStartControlDispatchView;
-    Pad346F: array[0..263] of Byte;
-    H3577: TStartControlDispatchView;
+    GameTitleInput: TStartControlDispatchView;
+    GameTitleInputBytes: array[0..263] of Byte;
+    EconomyLevelSlider: TStartControlDispatchView;
   end;
 {$ENDIF}
   PStartModeControlsView = ^TStartModeControlsView;
@@ -900,9 +900,9 @@ type
   TPlayerColorOrder = array[0..8] of Byte;
   PPlayerColorOrder = ^TPlayerColorOrder;
 procedure ShowStartWindow(var Window: TStartModeControlsView);
-procedure LoadStartWindowText(P: PStartWindowTextView);
+procedure LoadStartWindowText(Window: PStartWindowTextView);
 procedure InitializeStartWindow(var Window: TStartWindowStateView);
-procedure ReleaseStartWindowBitmaps(P: PStartWindowStateView);
+procedure ReleaseStartWindowBitmaps(Window: PStartWindowStateView);
 
 
 type
@@ -916,55 +916,55 @@ type
 {$ELSE}
     Pad180: array[0..103] of Byte;
 {$ENDIF}
-    Item1E8: TItem412F;
+    TerrainSetting1Slider: TItem412F;
     Pad1E9: array[0..60] of Byte;
-    Item226: TItem412F;
+    TerrainSetting2Slider: TItem412F;
     Pad227: array[0..60] of Byte;
-    Item264: TItem412F;
+    OpponentCountSlider: TItem412F;
     Pad265: array[0..60] of Byte;
-    Item2A2: TItem412F;
+    TerrainIterationsSlider: TItem412F;
     Pad2A3: array[0..60] of Byte;
-    Host2E0: TStartControlDispatchView;
+    StartGameButton: TStartControlDispatchView;
     Pad2EB: array[0..266] of Byte;
-    Host3F6: TStartControlDispatchView;
+    ScenarioModeButton: TStartControlDispatchView;
     Pad401: array[0..266] of Byte;
-    Host50C: TStartControlDispatchView;
+    LoadGameButton: TStartControlDispatchView;
     Pad517: array[0..266] of Byte;
-    Host622: TStartControlDispatchView;
+    ExitButton: TStartControlDispatchView;
     Pad62D: array[0..6499] of Byte;
-    Item1F91: TItem412F;
+    Mode0Toggle: TItem412F;
     Pad1F92: array[0..280] of Byte;
-    Item20AB: TItem412F;
+    Mode2Toggle: TItem412F;
     Pad20AC: array[0..280] of Byte;
-    Item21C5: TItem412F;
+    Mode1Toggle: TItem412F;
     Pad21C6: array[0..280] of Byte;
-    Item22DF: TItem412F;
+    YellowToggle: TItem412F;
     Pad22E0: array[0..278] of Byte;
-    Item23F7: TItem412F;
+    OrangeToggle: TItem412F;
     Pad23F8: array[0..278] of Byte;
-    Item250F: TItem412F;
+    RedToggle: TItem412F;
     Pad2510: array[0..278] of Byte;
-    Item2627: TItem412F;
+    PurpleToggle: TItem412F;
     Pad2628: array[0..278] of Byte;
-    Item273F: TItem412F;
+    PinkToggle: TItem412F;
     Pad2740: array[0..278] of Byte;
-    Item2857: TItem412F;
+    CyanToggle: TItem412F;
     Pad2858: array[0..278] of Byte;
-    Item296F: TItem412F;
+    BlueToggle: TItem412F;
     Pad2970: array[0..278] of Byte;
-    Item2A87: TItem412F;
+    GreenToggle: TItem412F;
     Pad2A88: array[0..549] of Byte;
-    Item2CAE: TItem412F;
+    Scenario1Toggle: TItem412F;
     Pad2CAF: array[0..280] of Byte;
-    Item2DC8: TItem412F;
+    Scenario2Toggle: TItem412F;
     Pad2DC9: array[0..280] of Byte;
-    Item2EE2: TItem412F;
+    Scenario3Toggle: TItem412F;
     Pad2EE3: array[0..280] of Byte;
-    Item2FFC: TItem412F;
+    Scenario4Toggle: TItem412F;
     Pad2FFD: array[0..280] of Byte;
-    Item3116: TItem412F;
+    Scenario5Toggle: TItem412F;
     Pad3117: array[0..280] of Byte;
-    Item3230: TItem412F;
+    Scenario6Toggle: TItem412F;
     Pad3231: array[0..280] of Byte;
 {$IFDEF ENGLISH}
     ItemScenario8:TItem412F;
@@ -980,13 +980,13 @@ type
     ItemScenario13:TItem412F;
     PadItemScenario13:array[0..280]of Byte;
 {$ENDIF}
-    Host334A: TStartControlDispatchView;
+    AuxiliaryButton: TStartControlDispatchView;
     Pad3355: array[0..266] of Byte;
     Item3460: TItem412F;
     Pad3461: array[0..2] of Byte;
-    Item3464: TItem412F;
+    GameTitleInput: TItem412F;
     Pad3465: array[0..273] of Byte;
-    Item3577: TItem412F;
+    EconomyLevelSlider: TItem412F;
   published
   private
     { shortcut: opaque private storage; name fields as accesses are recovered. }
@@ -1058,11 +1058,12 @@ procedure TStartOpponentCountSlider.Activate;
 begin
  DATEN.Data1400[120]:=Byte(Value);
  DATEN.Data1400[121]:=DATEN.Data1400[120]+1;
- PStartModeControlsView(PPtr02(@MAP.StartFormPtr)^)^.HEA1.RestoreBackground(
+ PStartModeControlsView(PPtr02(@MAP.StartFormPtr)^)^.OpponentCountLabel.RestoreBackground(
   PStartModeControlsView(PPtr02(@MAP.StartFormPtr)^)^.F17C,
   @PStartModeControlsView(PPtr02(@MAP.StartFormPtr)^)^.BackgroundBitmap);
- PString11(@PStartModeControlsView(PPtr02(@MAP.StartFormPtr)^)^.PadEAC)^:=IntToStr(DATEN.Data1400[120]);
- PStartModeControlsView(PPtr02(@MAP.StartFormPtr)^)^.HEA1.Draw(PStartModeControlsView(PPtr02(@MAP.StartFormPtr)^)^.F17C);
+ PString11(@PStartModeControlsView(PPtr02(@MAP.StartFormPtr)^)^.OpponentCountTextBytes)^:=IntToStr(DATEN.Data1400[120]);
+ PStartModeControlsView(PPtr02(@MAP.StartFormPtr)^)
+   ^.OpponentCountLabel.Draw(PStartModeControlsView(PPtr02(@MAP.StartFormPtr)^)^.F17C);
 end;
 
 { ADDRESS: MAIN 0x000b01f8 }
@@ -1080,8 +1081,8 @@ end;
 { ADDRESS: MAIN 0x000b021a }
 procedure TStartGameButton.Activate;
 begin
- PString11(@DATEN.Buf0102)^:=PString11(@PStartModeControlsView(PPtr02(@MAP.StartFormPtr)^)^.Pad346F[6])^;
- PString11(@DATEN.Data0A00[2])^:=PString11(@PStartModeControlsView(PPtr02(@MAP.StartFormPtr)^)^.Pad346F[6])^;
+ PString11(@DATEN.Buf0102)^:=PString11(@PStartModeControlsView(PPtr02(@MAP.StartFormPtr)^)^.GameTitleInputBytes[6])^;
+ PString11(@DATEN.Data0A00[2])^:=PString11(@PStartModeControlsView(PPtr02(@MAP.StartFormPtr)^)^.GameTitleInputBytes[6])^;
  TForm(PPtr02(@MAP.StartFormPtr)^).Hide;
  PTimerTagView(PBackgroundFormView(MAP.BackgroundFormPtr)^.StartupTimer)^.Tag:=1000;
  PBackgroundFormView(MAP.BackgroundFormPtr)^.LoadMapFlag:=0;
@@ -1108,7 +1109,7 @@ begin
     MAP.StartScenarioModeActive := 1;
     DATEN.G006E := 1;
     HD92.Disable(F17C, @BackgroundBitmap);
-    HEA1.Disable(F17C, @BackgroundBitmap);
+    OpponentCountLabel.Disable(F17C, @BackgroundBitmap);
     HFB0.Disable(F17C, @BackgroundBitmap);
     H10BF.Disable(F17C, @BackgroundBitmap);
     H11CE.Disable(F17C, @BackgroundBitmap);
@@ -1119,25 +1120,25 @@ begin
     H1719.Disable(F17C, @BackgroundBitmap);
     H1828.Disable(F17C, @BackgroundBitmap);
     H1937.Disable(F17C, @BackgroundBitmap);
-    H1F91.Disable(F17C, @BackgroundBitmap);
-    H20AB.Disable(F17C, @BackgroundBitmap);
-    H21C5.Disable(F17C, @BackgroundBitmap);
-    H1E8.Disable(F17C, @BackgroundBitmap);
-    H226.Disable(F17C, @BackgroundBitmap);
-    H264.Disable(F17C, @BackgroundBitmap);
-    H2A2.Disable(F17C, @BackgroundBitmap);
+    Mode0Toggle.Disable(F17C, @BackgroundBitmap);
+    Mode2Toggle.Disable(F17C, @BackgroundBitmap);
+    Mode1Toggle.Disable(F17C, @BackgroundBitmap);
+    TerrainSetting1Slider.Disable(F17C, @BackgroundBitmap);
+    TerrainSetting2Slider.Disable(F17C, @BackgroundBitmap);
+    OpponentCountSlider.Disable(F17C, @BackgroundBitmap);
+    TerrainIterationsSlider.Disable(F17C, @BackgroundBitmap);
     PString11(@F40A)^ := PString11(@MAP.StartScenarioModeCaption)^;
     BackgroundBitmap.Free;
     BackgroundBitmap := TBitmap.Create;
     BackgroundBitmap.LoadFromFile(PString11(@MAP.UpgradeDirectoryPath)^ + 'startsz1.bmp');
     TImage(F17C).Canvas.Draw(0, 0, BackgroundBitmap);
-    H2B9F.Enable(F17C);
-    H2CAE.Enable(F17C);
-    H2DC8.Enable(F17C);
-    H2EE2.Enable(F17C);
-    H2FFC.Enable(F17C);
-    H3116.Enable(F17C);
-    H3230.Enable(F17C);
+    ScenarioDescriptionLabel.Enable(F17C);
+    Scenario1Toggle.Enable(F17C);
+    Scenario2Toggle.Enable(F17C);
+    Scenario3Toggle.Enable(F17C);
+    Scenario4Toggle.Enable(F17C);
+    Scenario5Toggle.Enable(F17C);
+    Scenario6Toggle.Enable(F17C);
     HScenario8.Enable(F17C);
     HScenario9.Enable(F17C);
     HScenario10.Enable(F17C);
@@ -1147,13 +1148,13 @@ begin
   end else begin
     MAP.StartScenarioModeActive := 0;
     DATEN.G006E := 0;
-    H2B9F.Disable(F17C, @BackgroundBitmap);
-    H2CAE.Disable(F17C, @BackgroundBitmap);
-    H2DC8.Disable(F17C, @BackgroundBitmap);
-    H2EE2.Disable(F17C, @BackgroundBitmap);
-    H2FFC.Disable(F17C, @BackgroundBitmap);
-    H3116.Disable(F17C, @BackgroundBitmap);
-    H3230.Disable(F17C, @BackgroundBitmap);
+    ScenarioDescriptionLabel.Disable(F17C, @BackgroundBitmap);
+    Scenario1Toggle.Disable(F17C, @BackgroundBitmap);
+    Scenario2Toggle.Disable(F17C, @BackgroundBitmap);
+    Scenario3Toggle.Disable(F17C, @BackgroundBitmap);
+    Scenario4Toggle.Disable(F17C, @BackgroundBitmap);
+    Scenario5Toggle.Disable(F17C, @BackgroundBitmap);
+    Scenario6Toggle.Disable(F17C, @BackgroundBitmap);
     HScenario8.Disable(F17C, @BackgroundBitmap);
     HScenario9.Disable(F17C, @BackgroundBitmap);
     HScenario10.Disable(F17C, @BackgroundBitmap);
@@ -1165,7 +1166,7 @@ begin
     BackgroundBitmap.LoadFromFile(PString11(@MAP.G4F98)^ + 'start1.bmp');
     TImage(F17C).Canvas.Draw(0, 0, BackgroundBitmap);
     HD92.Enable(F17C);
-    HEA1.Enable(F17C);
+    OpponentCountLabel.Enable(F17C);
     HFB0.Enable(F17C);
     H10BF.Enable(F17C);
     H11CE.Enable(F17C);
@@ -1176,36 +1177,36 @@ begin
     H1719.Enable(F17C);
     H1828.Enable(F17C);
     H1937.Enable(F17C);
-    H1F91.Enable(F17C);
-    H20AB.Enable(F17C);
-    H21C5.Enable(F17C);
-    H1E8.Enable(F17C);
-    H226.Enable(F17C);
-    H264.Enable(F17C);
-    H2A2.Enable(F17C);
+    Mode0Toggle.Enable(F17C);
+    Mode2Toggle.Enable(F17C);
+    Mode1Toggle.Enable(F17C);
+    TerrainSetting1Slider.Enable(F17C);
+    TerrainSetting2Slider.Enable(F17C);
+    OpponentCountSlider.Enable(F17C);
+    TerrainIterationsSlider.Enable(F17C);
     PString11(@F40A)^ := PString11(@MAP.StartNormalModeCaption)^;
   end;
-    H2E0.Draw(F17C);
-    H3F6.Draw(F17C);
-    H50C.Draw(F17C);
-    H622.Draw(F17C);
+    StartGameButton.Draw(F17C);
+    ScenarioModeButton.Draw(F17C);
+    LoadGameButton.Draw(F17C);
+    ExitButton.Draw(F17C);
     H738.Draw(F17C);
     H847.Draw(F17C);
     H1A46.Draw(F17C);
     H1B55.Draw(F17C);
-    H3464.Draw(F17C);
-    H3577.Draw(F17C);
+    GameTitleInput.Draw(F17C);
+    EconomyLevelSlider.Draw(F17C);
     H1C64.Draw(F17C);
     H1D73.Draw(F17C);
     H1E82.Draw(F17C);
-    H22DF.Draw(F17C);
-    H23F7.Draw(F17C);
-    H250F.Draw(F17C);
-    H2627.Draw(F17C);
-    H273F.Draw(F17C);
-    H2857.Draw(F17C);
-    H296F.Draw(F17C);
-    H2A87.Draw(F17C);
+    YellowToggle.Draw(F17C);
+    OrangeToggle.Draw(F17C);
+    RedToggle.Draw(F17C);
+    PurpleToggle.Draw(F17C);
+    PinkToggle.Draw(F17C);
+    CyanToggle.Draw(F17C);
+    BlueToggle.Draw(F17C);
+    GreenToggle.Draw(F17C);
   end;
 {$ELSE}
   with PStartModeControlsView(PPtr02(@MAP.StartFormPtr)^)^ do
@@ -1214,7 +1215,7 @@ begin
     MAP.StartScenarioModeActive := 1;
     DATEN.G006E := 1;
     HD92.Disable(F17C, @BackgroundBitmap);
-    HEA1.Disable(F17C, @BackgroundBitmap);
+    OpponentCountLabel.Disable(F17C, @BackgroundBitmap);
     HFB0.Disable(F17C, @BackgroundBitmap);
     H10BF.Disable(F17C, @BackgroundBitmap);
     H11CE.Disable(F17C, @BackgroundBitmap);
@@ -1225,41 +1226,41 @@ begin
     H1719.Disable(F17C, @BackgroundBitmap);
     H1828.Disable(F17C, @BackgroundBitmap);
     H1937.Disable(F17C, @BackgroundBitmap);
-    H1F91.Disable(F17C, @BackgroundBitmap);
-    H20AB.Disable(F17C, @BackgroundBitmap);
-    H21C5.Disable(F17C, @BackgroundBitmap);
-    H1E8.Disable(F17C, @BackgroundBitmap);
-    H226.Disable(F17C, @BackgroundBitmap);
-    H264.Disable(F17C, @BackgroundBitmap);
-    H2A2.Disable(F17C, @BackgroundBitmap);
+    Mode0Toggle.Disable(F17C, @BackgroundBitmap);
+    Mode2Toggle.Disable(F17C, @BackgroundBitmap);
+    Mode1Toggle.Disable(F17C, @BackgroundBitmap);
+    TerrainSetting1Slider.Disable(F17C, @BackgroundBitmap);
+    TerrainSetting2Slider.Disable(F17C, @BackgroundBitmap);
+    OpponentCountSlider.Disable(F17C, @BackgroundBitmap);
+    TerrainIterationsSlider.Disable(F17C, @BackgroundBitmap);
     PString11(@F40A)^ := PString11(@MAP.StartScenarioModeCaption)^;
     BackgroundBitmap.Free;
     BackgroundBitmap := TBitmap.Create;
     BackgroundBitmap.LoadFromFile(PString11(@MAP.G4F98)^ + 'startsze.bmp');
     TImage(F17C).Canvas.Draw(0, 0, BackgroundBitmap);
-    H2B9F.Enable(F17C);
-    H2CAE.Enable(F17C);
-    H2DC8.Enable(F17C);
-    H2EE2.Enable(F17C);
-    H2FFC.Enable(F17C);
-    H3116.Enable(F17C);
-    H3230.Enable(F17C);
+    ScenarioDescriptionLabel.Enable(F17C);
+    Scenario1Toggle.Enable(F17C);
+    Scenario2Toggle.Enable(F17C);
+    Scenario3Toggle.Enable(F17C);
+    Scenario4Toggle.Enable(F17C);
+    Scenario5Toggle.Enable(F17C);
+    Scenario6Toggle.Enable(F17C);
   end else begin
     MAP.StartScenarioModeActive := 0;
     DATEN.G006E := 0;
-    H2B9F.Disable(F17C, @BackgroundBitmap);
-    H2CAE.Disable(F17C, @BackgroundBitmap);
-    H2DC8.Disable(F17C, @BackgroundBitmap);
-    H2EE2.Disable(F17C, @BackgroundBitmap);
-    H2FFC.Disable(F17C, @BackgroundBitmap);
-    H3116.Disable(F17C, @BackgroundBitmap);
-    H3230.Disable(F17C, @BackgroundBitmap);
+    ScenarioDescriptionLabel.Disable(F17C, @BackgroundBitmap);
+    Scenario1Toggle.Disable(F17C, @BackgroundBitmap);
+    Scenario2Toggle.Disable(F17C, @BackgroundBitmap);
+    Scenario3Toggle.Disable(F17C, @BackgroundBitmap);
+    Scenario4Toggle.Disable(F17C, @BackgroundBitmap);
+    Scenario5Toggle.Disable(F17C, @BackgroundBitmap);
+    Scenario6Toggle.Disable(F17C, @BackgroundBitmap);
     BackgroundBitmap.Free;
     BackgroundBitmap := TBitmap.Create;
     BackgroundBitmap.LoadFromFile(PString11(@MAP.G4F98)^ + 'start1.bmp');
     TImage(F17C).Canvas.Draw(0, 0, BackgroundBitmap);
     HD92.Enable(F17C);
-    HEA1.Enable(F17C);
+    OpponentCountLabel.Enable(F17C);
     HFB0.Enable(F17C);
     H10BF.Enable(F17C);
     H11CE.Enable(F17C);
@@ -1270,36 +1271,36 @@ begin
     H1719.Enable(F17C);
     H1828.Enable(F17C);
     H1937.Enable(F17C);
-    H1F91.Enable(F17C);
-    H20AB.Enable(F17C);
-    H21C5.Enable(F17C);
-    H1E8.Enable(F17C);
-    H226.Enable(F17C);
-    H264.Enable(F17C);
-    H2A2.Enable(F17C);
+    Mode0Toggle.Enable(F17C);
+    Mode2Toggle.Enable(F17C);
+    Mode1Toggle.Enable(F17C);
+    TerrainSetting1Slider.Enable(F17C);
+    TerrainSetting2Slider.Enable(F17C);
+    OpponentCountSlider.Enable(F17C);
+    TerrainIterationsSlider.Enable(F17C);
     PString11(@F40A)^ := PString11(@MAP.StartNormalModeCaption)^;
   end;
-    H2E0.Draw(F17C);
-    H3F6.Draw(F17C);
-    H50C.Draw(F17C);
-    H622.Draw(F17C);
+    StartGameButton.Draw(F17C);
+    ScenarioModeButton.Draw(F17C);
+    LoadGameButton.Draw(F17C);
+    ExitButton.Draw(F17C);
     H738.Draw(F17C);
     H847.Draw(F17C);
     H1A46.Draw(F17C);
     H1B55.Draw(F17C);
-    H3464.Draw(F17C);
-    H3577.Draw(F17C);
+    GameTitleInput.Draw(F17C);
+    EconomyLevelSlider.Draw(F17C);
     H1C64.Draw(F17C);
     H1D73.Draw(F17C);
     H1E82.Draw(F17C);
-    H22DF.Draw(F17C);
-    H23F7.Draw(F17C);
-    H250F.Draw(F17C);
-    H2627.Draw(F17C);
-    H273F.Draw(F17C);
-    H2857.Draw(F17C);
-    H296F.Draw(F17C);
-    H2A87.Draw(F17C);
+    YellowToggle.Draw(F17C);
+    OrangeToggle.Draw(F17C);
+    RedToggle.Draw(F17C);
+    PurpleToggle.Draw(F17C);
+    PinkToggle.Draw(F17C);
+    CyanToggle.Draw(F17C);
+    BlueToggle.Draw(F17C);
+    GreenToggle.Draw(F17C);
   end;
 {$ENDIF}
 end;
@@ -1330,9 +1331,9 @@ end;
 procedure TStartMode0Toggle.Activate;
 begin
   DATEN.G008A := 0;
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F21C5)^.ClearSelection(
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.Mode1Toggle)^.ClearSelection(
     Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F20AB)^.ClearSelection(
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.Mode2Toggle)^.ClearSelection(
     Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
 end;
 
@@ -1340,9 +1341,9 @@ end;
 procedure TStartMode1Toggle.Activate;
 begin
   DATEN.G008A := 1;
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F1F91)^.ClearSelection(
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.Mode0Toggle)^.ClearSelection(
     Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F20AB)^.ClearSelection(
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.Mode2Toggle)^.ClearSelection(
     Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
 end;
 
@@ -1350,9 +1351,9 @@ end;
 procedure TStartMode2Toggle.Activate;
 begin
   DATEN.G008A := 2;
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F21C5)^.ClearSelection(
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.Mode1Toggle)^.ClearSelection(
     Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F1F91)^.ClearSelection(
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.Mode0Toggle)^.ClearSelection(
     Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
 end;
 
@@ -1374,19 +1375,19 @@ end;
 procedure TStartYellowToggle.Activate;
 begin
   SelectStartColor(1);
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F23F7)^.ClearSelection(
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.OrangeToggle)^.ClearSelection(
     Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F250F)^.ClearSelection(
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.RedToggle)^.ClearSelection(
     Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F2627)^.ClearSelection(
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.PurpleToggle)^.ClearSelection(
     Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F273F)^.ClearSelection(
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.PinkToggle)^.ClearSelection(
     Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F2857)^.ClearSelection(
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.CyanToggle)^.ClearSelection(
     Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F296F)^.ClearSelection(
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.BlueToggle)^.ClearSelection(
     Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F2A87)^.ClearSelection(
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.GreenToggle)^.ClearSelection(
     Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
 end;
 
@@ -1394,19 +1395,19 @@ end;
 procedure TStartOrangeToggle.Activate;
 begin
   SelectStartColor(2);
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F22DF)^.ClearSelection(
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.YellowToggle)^.ClearSelection(
     Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F250F)^.ClearSelection(
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.RedToggle)^.ClearSelection(
     Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F2627)^.ClearSelection(
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.PurpleToggle)^.ClearSelection(
     Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F273F)^.ClearSelection(
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.PinkToggle)^.ClearSelection(
     Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F2857)^.ClearSelection(
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.CyanToggle)^.ClearSelection(
     Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F296F)^.ClearSelection(
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.BlueToggle)^.ClearSelection(
     Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F2A87)^.ClearSelection(
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.GreenToggle)^.ClearSelection(
     Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
 end;
 
@@ -1414,19 +1415,19 @@ end;
 procedure TStartRedToggle.Activate;
 begin
   SelectStartColor(3);
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F22DF)^.ClearSelection(
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.YellowToggle)^.ClearSelection(
     Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F23F7)^.ClearSelection(
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.OrangeToggle)^.ClearSelection(
     Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F2627)^.ClearSelection(
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.PurpleToggle)^.ClearSelection(
     Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F273F)^.ClearSelection(
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.PinkToggle)^.ClearSelection(
     Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F2857)^.ClearSelection(
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.CyanToggle)^.ClearSelection(
     Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F296F)^.ClearSelection(
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.BlueToggle)^.ClearSelection(
     Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F2A87)^.ClearSelection(
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.GreenToggle)^.ClearSelection(
     Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
 end;
 
@@ -1434,19 +1435,19 @@ end;
 procedure TStartPurpleToggle.Activate;
 begin
   SelectStartColor(4);
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F22DF)^.ClearSelection(
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.YellowToggle)^.ClearSelection(
     Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F23F7)^.ClearSelection(
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.OrangeToggle)^.ClearSelection(
     Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F250F)^.ClearSelection(
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.RedToggle)^.ClearSelection(
     Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F273F)^.ClearSelection(
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.PinkToggle)^.ClearSelection(
     Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F2857)^.ClearSelection(
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.CyanToggle)^.ClearSelection(
     Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F296F)^.ClearSelection(
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.BlueToggle)^.ClearSelection(
     Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F2A87)^.ClearSelection(
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.GreenToggle)^.ClearSelection(
     Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
 end;
 
@@ -1454,19 +1455,19 @@ end;
 procedure TStartPinkToggle.Activate;
 begin
   SelectStartColor(5);
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F22DF)^.ClearSelection(
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.YellowToggle)^.ClearSelection(
     Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F23F7)^.ClearSelection(
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.OrangeToggle)^.ClearSelection(
     Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F250F)^.ClearSelection(
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.RedToggle)^.ClearSelection(
     Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F2627)^.ClearSelection(
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.PurpleToggle)^.ClearSelection(
     Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F2857)^.ClearSelection(
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.CyanToggle)^.ClearSelection(
     Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F296F)^.ClearSelection(
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.BlueToggle)^.ClearSelection(
     Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F2A87)^.ClearSelection(
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.GreenToggle)^.ClearSelection(
     Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
 end;
 
@@ -1474,19 +1475,19 @@ end;
 procedure TStartCyanToggle.Activate;
 begin
   SelectStartColor(6);
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F22DF)^.ClearSelection(
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.YellowToggle)^.ClearSelection(
     Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F23F7)^.ClearSelection(
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.OrangeToggle)^.ClearSelection(
     Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F250F)^.ClearSelection(
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.RedToggle)^.ClearSelection(
     Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F2627)^.ClearSelection(
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.PurpleToggle)^.ClearSelection(
     Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F273F)^.ClearSelection(
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.PinkToggle)^.ClearSelection(
     Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F296F)^.ClearSelection(
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.BlueToggle)^.ClearSelection(
     Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F2A87)^.ClearSelection(
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.GreenToggle)^.ClearSelection(
     Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
 end;
 
@@ -1494,19 +1495,19 @@ end;
 procedure TStartBlueToggle.Activate;
 begin
   SelectStartColor(7);
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F22DF)^.ClearSelection(
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.YellowToggle)^.ClearSelection(
     Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F23F7)^.ClearSelection(
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.OrangeToggle)^.ClearSelection(
     Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F250F)^.ClearSelection(
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.RedToggle)^.ClearSelection(
     Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F2627)^.ClearSelection(
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.PurpleToggle)^.ClearSelection(
     Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F273F)^.ClearSelection(
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.PinkToggle)^.ClearSelection(
     Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F2857)^.ClearSelection(
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.CyanToggle)^.ClearSelection(
     Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F2A87)^.ClearSelection(
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.GreenToggle)^.ClearSelection(
     Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
 end;
 
@@ -1514,19 +1515,19 @@ end;
 procedure TStartGreenToggle.Activate;
 begin
   SelectStartColor(8);
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F22DF)^.ClearSelection(
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.YellowToggle)^.ClearSelection(
     Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F23F7)^.ClearSelection(
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.OrangeToggle)^.ClearSelection(
     Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F250F)^.ClearSelection(
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.RedToggle)^.ClearSelection(
     Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F2627)^.ClearSelection(
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.PurpleToggle)^.ClearSelection(
     Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F273F)^.ClearSelection(
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.PinkToggle)^.ClearSelection(
     Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F2857)^.ClearSelection(
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.CyanToggle)^.ClearSelection(
     Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
-  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F296F)^.ClearSelection(
+  SEG24.PBitmapToggle(@PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.BlueToggle)^.ClearSelection(
     Pointer(PStartWindowStateView(PPtr02(@MAP.StartFormPtr)^)^.F17C));
 end;
 
@@ -1537,32 +1538,32 @@ begin
 {$IFDEF ENGLISH}
   DATEN.G006E := 1;
   with PStartModeControlsView(MAP.StartFormPtr)^ do begin
-    SEG24.PBitmapToggle(@H2DC8)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H2EE2)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H2FFC)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H3116)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H3230)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario8)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario9)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario10)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario11)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario12)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario13)^.ClearSelection(Pointer(F17C));
-    PString11(@Pad2BAA)^ := PString11(@MAP.StartScenarioDescriptions[0])^;
-    H2B9F.RestoreBackground(F17C, @BackgroundBitmap);
-    H2B9F.Draw(F17C);
+    PString11(@ScenarioDescriptionTextBytes)^ := PString11(@MAP.StartScenarioDescriptions[0])^;
+    ScenarioDescriptionLabel.RestoreBackground(F17C, @BackgroundBitmap);
+    ScenarioDescriptionLabel.Draw(F17C);
   end;
 {$ELSE}
   DATEN.G006E := 1;
   with PStartModeControlsView(PPtr02(@MAP.StartFormPtr)^)^ do begin
-    SEG24.PBitmapToggle(@H2DC8)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H2EE2)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H2FFC)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H3116)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H3230)^.ClearSelection(Pointer(F17C));
-    PString11(@Pad2BAA)^ := PString11(@MAP.StartScenarioDescriptions[0])^;
-    H2B9F.RestoreBackground(F17C, @BackgroundBitmap);
-    H2B9F.Draw(F17C);
+    SEG24.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(Pointer(F17C));
+    PString11(@ScenarioDescriptionTextBytes)^ := PString11(@MAP.StartScenarioDescriptions[0])^;
+    ScenarioDescriptionLabel.RestoreBackground(F17C, @BackgroundBitmap);
+    ScenarioDescriptionLabel.Draw(F17C);
   end;
 {$ENDIF}
 end;
@@ -1574,32 +1575,32 @@ begin
 {$IFDEF ENGLISH}
   DATEN.G006E := 2;
   with PStartModeControlsView(MAP.StartFormPtr)^ do begin
-    SEG24.PBitmapToggle(@H2CAE)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H2EE2)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H2FFC)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H3116)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H3230)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario8)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario9)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario10)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario11)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario12)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario13)^.ClearSelection(Pointer(F17C));
-    PString11(@Pad2BAA)^ := PString11(@MAP.StartScenarioDescriptions[1])^;
-    H2B9F.RestoreBackground(F17C, @BackgroundBitmap);
-    H2B9F.Draw(F17C);
+    PString11(@ScenarioDescriptionTextBytes)^ := PString11(@MAP.StartScenarioDescriptions[1])^;
+    ScenarioDescriptionLabel.RestoreBackground(F17C, @BackgroundBitmap);
+    ScenarioDescriptionLabel.Draw(F17C);
   end;
 {$ELSE}
   DATEN.G006E := 2;
   with PStartModeControlsView(PPtr02(@MAP.StartFormPtr)^)^ do begin
-    SEG24.PBitmapToggle(@H2CAE)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H2EE2)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H2FFC)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H3116)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H3230)^.ClearSelection(Pointer(F17C));
-    PString11(@Pad2BAA)^ := PString11(@MAP.StartScenarioDescriptions[1])^;
-    H2B9F.RestoreBackground(F17C, @BackgroundBitmap);
-    H2B9F.Draw(F17C);
+    SEG24.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(Pointer(F17C));
+    PString11(@ScenarioDescriptionTextBytes)^ := PString11(@MAP.StartScenarioDescriptions[1])^;
+    ScenarioDescriptionLabel.RestoreBackground(F17C, @BackgroundBitmap);
+    ScenarioDescriptionLabel.Draw(F17C);
   end;
 {$ENDIF}
 end;
@@ -1611,32 +1612,32 @@ begin
 {$IFDEF ENGLISH}
   DATEN.G006E := 3;
   with PStartModeControlsView(MAP.StartFormPtr)^ do begin
-    SEG24.PBitmapToggle(@H2CAE)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H2DC8)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H2FFC)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H3116)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H3230)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario8)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario9)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario10)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario11)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario12)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario13)^.ClearSelection(Pointer(F17C));
-    PString11(@Pad2BAA)^ := PString11(@MAP.StartScenarioDescriptions[2])^;
-    H2B9F.RestoreBackground(F17C, @BackgroundBitmap);
-    H2B9F.Draw(F17C);
+    PString11(@ScenarioDescriptionTextBytes)^ := PString11(@MAP.StartScenarioDescriptions[2])^;
+    ScenarioDescriptionLabel.RestoreBackground(F17C, @BackgroundBitmap);
+    ScenarioDescriptionLabel.Draw(F17C);
   end;
 {$ELSE}
   DATEN.G006E := 3;
   with PStartModeControlsView(PPtr02(@MAP.StartFormPtr)^)^ do begin
-    SEG24.PBitmapToggle(@H2CAE)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H2DC8)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H2FFC)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H3116)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H3230)^.ClearSelection(Pointer(F17C));
-    PString11(@Pad2BAA)^ := PString11(@MAP.StartScenarioDescriptions[2])^;
-    H2B9F.RestoreBackground(F17C, @BackgroundBitmap);
-    H2B9F.Draw(F17C);
+    SEG24.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(Pointer(F17C));
+    PString11(@ScenarioDescriptionTextBytes)^ := PString11(@MAP.StartScenarioDescriptions[2])^;
+    ScenarioDescriptionLabel.RestoreBackground(F17C, @BackgroundBitmap);
+    ScenarioDescriptionLabel.Draw(F17C);
   end;
 {$ENDIF}
 end;
@@ -1648,32 +1649,32 @@ begin
 {$IFDEF ENGLISH}
   DATEN.G006E := 4;
   with PStartModeControlsView(MAP.StartFormPtr)^ do begin
-    SEG24.PBitmapToggle(@H2CAE)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H2DC8)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H2EE2)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H3116)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H3230)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario8)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario9)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario10)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario11)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario12)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario13)^.ClearSelection(Pointer(F17C));
-    PString11(@Pad2BAA)^ := PString11(@MAP.StartScenarioDescriptions[3])^;
-    H2B9F.RestoreBackground(F17C, @BackgroundBitmap);
-    H2B9F.Draw(F17C);
+    PString11(@ScenarioDescriptionTextBytes)^ := PString11(@MAP.StartScenarioDescriptions[3])^;
+    ScenarioDescriptionLabel.RestoreBackground(F17C, @BackgroundBitmap);
+    ScenarioDescriptionLabel.Draw(F17C);
   end;
 {$ELSE}
   DATEN.G006E := 4;
   with PStartModeControlsView(PPtr02(@MAP.StartFormPtr)^)^ do begin
-    SEG24.PBitmapToggle(@H2CAE)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H2DC8)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H2EE2)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H3116)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H3230)^.ClearSelection(Pointer(F17C));
-    PString11(@Pad2BAA)^ := PString11(@MAP.StartScenarioDescriptions[3])^;
-    H2B9F.RestoreBackground(F17C, @BackgroundBitmap);
-    H2B9F.Draw(F17C);
+    SEG24.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(Pointer(F17C));
+    PString11(@ScenarioDescriptionTextBytes)^ := PString11(@MAP.StartScenarioDescriptions[3])^;
+    ScenarioDescriptionLabel.RestoreBackground(F17C, @BackgroundBitmap);
+    ScenarioDescriptionLabel.Draw(F17C);
   end;
 {$ENDIF}
 end;
@@ -1685,32 +1686,32 @@ begin
 {$IFDEF ENGLISH}
   DATEN.G006E := 5;
   with PStartModeControlsView(MAP.StartFormPtr)^ do begin
-    SEG24.PBitmapToggle(@H2CAE)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H2DC8)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H2EE2)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H2FFC)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H3230)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario8)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario9)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario10)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario11)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario12)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario13)^.ClearSelection(Pointer(F17C));
-    PString11(@Pad2BAA)^ := PString11(@MAP.StartScenarioDescriptions[4])^;
-    H2B9F.RestoreBackground(F17C, @BackgroundBitmap);
-    H2B9F.Draw(F17C);
+    PString11(@ScenarioDescriptionTextBytes)^ := PString11(@MAP.StartScenarioDescriptions[4])^;
+    ScenarioDescriptionLabel.RestoreBackground(F17C, @BackgroundBitmap);
+    ScenarioDescriptionLabel.Draw(F17C);
   end;
 {$ELSE}
   DATEN.G006E := 5;
   with PStartModeControlsView(PPtr02(@MAP.StartFormPtr)^)^ do begin
-    SEG24.PBitmapToggle(@H2CAE)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H2DC8)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H2EE2)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H2FFC)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H3230)^.ClearSelection(Pointer(F17C));
-    PString11(@Pad2BAA)^ := PString11(@MAP.StartScenarioDescriptions[4])^;
-    H2B9F.RestoreBackground(F17C, @BackgroundBitmap);
-    H2B9F.Draw(F17C);
+    SEG24.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(Pointer(F17C));
+    PString11(@ScenarioDescriptionTextBytes)^ := PString11(@MAP.StartScenarioDescriptions[4])^;
+    ScenarioDescriptionLabel.RestoreBackground(F17C, @BackgroundBitmap);
+    ScenarioDescriptionLabel.Draw(F17C);
   end;
 {$ENDIF}
 end;
@@ -1722,32 +1723,32 @@ begin
 {$IFDEF ENGLISH}
   DATEN.G006E := 6;
   with PStartModeControlsView(MAP.StartFormPtr)^ do begin
-    SEG24.PBitmapToggle(@H2CAE)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H2DC8)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H2EE2)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H2FFC)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H3116)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario8)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario9)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario10)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario11)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario12)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario13)^.ClearSelection(Pointer(F17C));
-    PString11(@Pad2BAA)^ := PString11(@MAP.StartScenarioDescriptions[5])^;
-    H2B9F.RestoreBackground(F17C, @BackgroundBitmap);
-    H2B9F.Draw(F17C);
+    PString11(@ScenarioDescriptionTextBytes)^ := PString11(@MAP.StartScenarioDescriptions[5])^;
+    ScenarioDescriptionLabel.RestoreBackground(F17C, @BackgroundBitmap);
+    ScenarioDescriptionLabel.Draw(F17C);
   end;
 {$ELSE}
   DATEN.G006E := 6;
   with PStartModeControlsView(PPtr02(@MAP.StartFormPtr)^)^ do begin
-    SEG24.PBitmapToggle(@H2CAE)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H2DC8)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H2EE2)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H2FFC)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H3116)^.ClearSelection(Pointer(F17C));
-    PString11(@Pad2BAA)^ := PString11(@MAP.StartScenarioDescriptions[5])^;
-    H2B9F.RestoreBackground(F17C, @BackgroundBitmap);
-    H2B9F.Draw(F17C);
+    SEG24.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(Pointer(F17C));
+    PString11(@ScenarioDescriptionTextBytes)^ := PString11(@MAP.StartScenarioDescriptions[5])^;
+    ScenarioDescriptionLabel.RestoreBackground(F17C, @BackgroundBitmap);
+    ScenarioDescriptionLabel.Draw(F17C);
   end;
 {$ENDIF}
 end;
@@ -1757,20 +1758,20 @@ procedure TStartScenario8Toggle.Activate;
 begin
   DATEN.G006E := 8;
   with PStartModeControlsView(MAP.StartFormPtr)^ do begin
-    SEG24.PBitmapToggle(@H2CAE)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H2DC8)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H2EE2)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H2FFC)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H3116)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H3230)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario9)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario10)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario11)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario12)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario13)^.ClearSelection(Pointer(F17C));
-    PString11(@Pad2BAA)^ := PString11(@MAP.StartScenarioDescriptions[6])^;
-    H2B9F.RestoreBackground(F17C, @BackgroundBitmap);
-    H2B9F.Draw(F17C);
+    PString11(@ScenarioDescriptionTextBytes)^ := PString11(@MAP.StartScenarioDescriptions[6])^;
+    ScenarioDescriptionLabel.RestoreBackground(F17C, @BackgroundBitmap);
+    ScenarioDescriptionLabel.Draw(F17C);
   end;
 end;
 
@@ -1779,20 +1780,20 @@ procedure TStartScenario9Toggle.Activate;
 begin
   DATEN.G006E := 9;
   with PStartModeControlsView(MAP.StartFormPtr)^ do begin
-    SEG24.PBitmapToggle(@H2CAE)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H2DC8)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H2EE2)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H2FFC)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H3116)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H3230)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario8)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario10)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario11)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario12)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario13)^.ClearSelection(Pointer(F17C));
-    PString11(@Pad2BAA)^ := PString11(@MAP.StartScenarioDescriptions[7])^;
-    H2B9F.RestoreBackground(F17C, @BackgroundBitmap);
-    H2B9F.Draw(F17C);
+    PString11(@ScenarioDescriptionTextBytes)^ := PString11(@MAP.StartScenarioDescriptions[7])^;
+    ScenarioDescriptionLabel.RestoreBackground(F17C, @BackgroundBitmap);
+    ScenarioDescriptionLabel.Draw(F17C);
   end;
 end;
 
@@ -1801,20 +1802,20 @@ procedure TStartScenario10Toggle.Activate;
 begin
   DATEN.G006E := 10;
   with PStartModeControlsView(MAP.StartFormPtr)^ do begin
-    SEG24.PBitmapToggle(@H2CAE)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H2DC8)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H2EE2)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H2FFC)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H3116)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H3230)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario8)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario9)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario11)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario12)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario13)^.ClearSelection(Pointer(F17C));
-    PString11(@Pad2BAA)^ := PString11(@MAP.StartScenarioDescriptions[8])^;
-    H2B9F.RestoreBackground(F17C, @BackgroundBitmap);
-    H2B9F.Draw(F17C);
+    PString11(@ScenarioDescriptionTextBytes)^ := PString11(@MAP.StartScenarioDescriptions[8])^;
+    ScenarioDescriptionLabel.RestoreBackground(F17C, @BackgroundBitmap);
+    ScenarioDescriptionLabel.Draw(F17C);
   end;
 end;
 
@@ -1823,20 +1824,20 @@ procedure TStartScenario11Toggle.Activate;
 begin
   DATEN.G006E := 11;
   with PStartModeControlsView(MAP.StartFormPtr)^ do begin
-    SEG24.PBitmapToggle(@H2CAE)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H2DC8)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H2EE2)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H2FFC)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H3116)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H3230)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario8)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario9)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario10)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario12)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario13)^.ClearSelection(Pointer(F17C));
-    PString11(@Pad2BAA)^ := PString11(@MAP.StartScenarioDescriptions[9])^;
-    H2B9F.RestoreBackground(F17C, @BackgroundBitmap);
-    H2B9F.Draw(F17C);
+    PString11(@ScenarioDescriptionTextBytes)^ := PString11(@MAP.StartScenarioDescriptions[9])^;
+    ScenarioDescriptionLabel.RestoreBackground(F17C, @BackgroundBitmap);
+    ScenarioDescriptionLabel.Draw(F17C);
   end;
 end;
 
@@ -1845,20 +1846,20 @@ procedure TStartScenario12Toggle.Activate;
 begin
   DATEN.G006E := 12;
   with PStartModeControlsView(MAP.StartFormPtr)^ do begin
-    SEG24.PBitmapToggle(@H2CAE)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H2DC8)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H2EE2)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H2FFC)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H3116)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H3230)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario8)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario9)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario10)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario11)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario13)^.ClearSelection(Pointer(F17C));
-    PString11(@Pad2BAA)^ := PString11(@MAP.StartScenarioDescriptions[10])^;
-    H2B9F.RestoreBackground(F17C, @BackgroundBitmap);
-    H2B9F.Draw(F17C);
+    PString11(@ScenarioDescriptionTextBytes)^ := PString11(@MAP.StartScenarioDescriptions[10])^;
+    ScenarioDescriptionLabel.RestoreBackground(F17C, @BackgroundBitmap);
+    ScenarioDescriptionLabel.Draw(F17C);
   end;
 end;
 
@@ -1867,20 +1868,20 @@ procedure TStartScenario13Toggle.Activate;
 begin
   DATEN.G006E := 13;
   with PStartModeControlsView(MAP.StartFormPtr)^ do begin
-    SEG24.PBitmapToggle(@H2CAE)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H2DC8)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H2EE2)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H2FFC)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H3116)^.ClearSelection(Pointer(F17C));
-    SEG24.PBitmapToggle(@H3230)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario1Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario2Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario3Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario4Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario5Toggle)^.ClearSelection(Pointer(F17C));
+    SEG24.PBitmapToggle(@Scenario6Toggle)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario8)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario9)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario10)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario11)^.ClearSelection(Pointer(F17C));
     SEG24.PBitmapToggle(@HScenario12)^.ClearSelection(Pointer(F17C));
-    PString11(@Pad2BAA)^ := PString11(@MAP.StartScenarioDescriptions[11])^;
-    H2B9F.RestoreBackground(F17C, @BackgroundBitmap);
-    H2B9F.Draw(F17C);
+    PString11(@ScenarioDescriptionTextBytes)^ := PString11(@MAP.StartScenarioDescriptions[11])^;
+    ScenarioDescriptionLabel.RestoreBackground(F17C, @BackgroundBitmap);
+    ScenarioDescriptionLabel.Draw(F17C);
   end;
 end;
 {$ENDIF}
@@ -1908,24 +1909,24 @@ begin
  TForm(@Window).Top:=(Integer(MAP.W54FE)-TForm(@Window).Height) div 2;
  TForm(@Window).Left:=(Integer(MAP.W54FC)-TForm(@Window).Width) div 2;
  TImage(Window.F17C).Canvas.Draw(0,0,TBitmap(Window.BackgroundBitmap));
- Window.H1E8.Enable(Window.F17C);
- Window.H226.Enable(Window.F17C);
- Window.H264.Enable(Window.F17C);
- Window.H2A2.Enable(Window.F17C);
- Window.H2E0.Enable(Window.F17C);
- Window.H3577.Enable(Window.F17C);
+ Window.TerrainSetting1Slider.Enable(Window.F17C);
+ Window.TerrainSetting2Slider.Enable(Window.F17C);
+ Window.OpponentCountSlider.Enable(Window.F17C);
+ Window.TerrainIterationsSlider.Enable(Window.F17C);
+ Window.StartGameButton.Enable(Window.F17C);
+ Window.EconomyLevelSlider.Enable(Window.F17C);
  Window.H1C64.Enable(Window.F17C);
  Window.H1D73.Enable(Window.F17C);
  Window.H1E82.Enable(Window.F17C);
- Window.H3F6.Enable(Window.F17C);
- Window.H50C.Enable(Window.F17C);
- Window.H622.Enable(Window.F17C);
+ Window.ScenarioModeButton.Enable(Window.F17C);
+ Window.LoadGameButton.Enable(Window.F17C);
+ Window.ExitButton.Enable(Window.F17C);
  Window.H738.Enable(Window.F17C);
  Window.H847.Enable(Window.F17C);
  Window.H1A46.Enable(Window.F17C);
  Window.H1B55.Enable(Window.F17C);
  Window.HD92.Enable(Window.F17C);
- Window.HEA1.Enable(Window.F17C);
+ Window.OpponentCountLabel.Enable(Window.F17C);
  Window.HFB0.Enable(Window.F17C);
  Window.H10BF.Enable(Window.F17C);
  Window.H11CE.Enable(Window.F17C);
@@ -1936,82 +1937,82 @@ begin
  Window.H1719.Enable(Window.F17C);
  Window.H1828.Enable(Window.F17C);
  Window.H1937.Enable(Window.F17C);
- Window.H1F91.Enable(Window.F17C);
- Window.H20AB.Enable(Window.F17C);
- Window.H21C5.Enable(Window.F17C);
- Window.H3464.Enable(Window.F17C);
- Window.H22DF.Enable(Window.F17C);
- Window.H23F7.Enable(Window.F17C);
- Window.H250F.Enable(Window.F17C);
- Window.H2627.Enable(Window.F17C);
- Window.H273F.Enable(Window.F17C);
- Window.H2857.Enable(Window.F17C);
- Window.H296F.Enable(Window.F17C);
- Window.H2A87.Enable(Window.F17C);
+ Window.Mode0Toggle.Enable(Window.F17C);
+ Window.Mode2Toggle.Enable(Window.F17C);
+ Window.Mode1Toggle.Enable(Window.F17C);
+ Window.GameTitleInput.Enable(Window.F17C);
+ Window.YellowToggle.Enable(Window.F17C);
+ Window.OrangeToggle.Enable(Window.F17C);
+ Window.RedToggle.Enable(Window.F17C);
+ Window.PurpleToggle.Enable(Window.F17C);
+ Window.PinkToggle.Enable(Window.F17C);
+ Window.CyanToggle.Enable(Window.F17C);
+ Window.BlueToggle.Enable(Window.F17C);
+ Window.GreenToggle.Enable(Window.F17C);
  TImage(Window.F17C).Refresh;
  TForm(PPtr02(@MAP.StartFormPtr)^).Show;
 end;
 
 { ADDRESS: ENGLISH 0x000b2c38 }
 { ADDRESS: MAIN 0x000b1ed0 }
-procedure LoadStartWindowText(P: PStartWindowTextView);
+procedure LoadStartWindowText(Window: PStartWindowTextView);
 var F: Text; S: string;
 begin
   {$I-}
   Assign(F, PString11(@MAP.AuktionTxt)^ + 'Start.txt');
   Reset(F);
   ReadLn(F, S);
-  P^.S0743 := S;
+  Window^.S0743 := S;
   ReadLn(F, S);
-  P^.S0852 := S;
+  Window^.S0852 := S;
   ReadLn(F, S);
-  P^.StartGameButtonText := S;
+  Window^.StartGameButtonText := S;
   ReadLn(F, S);
-  P^.S1A51 := S;
+  Window^.S1A51 := S;
   ReadLn(F, S);
-  P^.S0D9D := S;
+  Window^.S0D9D := S;
   ReadLn(F, S);
-  P^.S1942 := S;
+  Window^.S1942 := S;
   ReadLn(F, S);
-  P^.Mode0ToggleText := S;
+  Window^.Mode0ToggleText := S;
   ReadLn(F, S);
-  P^.Mode1ToggleText := S;
+  Window^.Mode1ToggleText := S;
   ReadLn(F, S);
-  P^.Mode2ToggleText := S;
+  Window^.Mode2ToggleText := S;
   ReadLn(F, S);
-  P^.S0FBB := S;
+  Window^.S0FBB := S;
   ReadLn(F, S);
-  P^.S10CA := S;
+  Window^.S10CA := S;
   ReadLn(F, S);
-  P^.S11D9 := S;
+  Window^.S11D9 := S;
   ReadLn(F, S);
-  P^.S12E8 := S;
+  Window^.S12E8 := S;
   ReadLn(F, S);
-  P^.S13F7 := S;
+  Window^.S13F7 := S;
   ReadLn(F, S);
-  P^.S1506 := S;
+  Window^.S1506 := S;
   ReadLn(F, S);
-  P^.S1615 := S;
+  Window^.S1615 := S;
   ReadLn(F, S);
-  P^.S1724 := S;
+  Window^.S1724 := S;
   ReadLn(F, S);
-  P^.S1833 := S;
+  Window^.S1833 := S;
   ReadLn(F, S);
-  P^.S1B60 := S;
+  Window^.S1B60 := S;
   ReadLn(F, S);
   ReadLn(F, S);
-  P^.AuxiliaryButtonText := S;
+  Window^.AuxiliaryButtonText := S;
   ReadLn(F, S);
-  P^.LoadGameButtonText := S;
+  Window^.LoadGameButtonText := S;
   ReadLn(F, S);
   ReadLn(F, S);
   PString11(@MAP.StartNormalModeCaption)^ := S;
   ReadLn(F, S);
-  P^.S1C6F := S;
+  Window^.S1C6F := S;
   ReadLn(F, S);
-  P^.S1D7E := S;
+  Window^.S1D7E := S;
   ReadLn(F, S);
-  P^.S1E8D := S;
+  Window^.S1E8D := S;
   Close(F);
 {$IFDEF ENGLISH}
   Assign(F, PString11(@MAP.UpgradeDirectoryPath)^ + 'szenario.txt');
@@ -2020,54 +2021,54 @@ begin
 {$ENDIF}
   Reset(F);
   ReadLn(F, S);
-  P^.Scenario1ToggleText := S;
+  Window^.Scenario1ToggleText := S;
   ReadLn(F, S);
   PString11(@MAP.StartScenarioDescriptions[0])^ := S;
   ReadLn(F, S);
-  P^.Scenario2ToggleText := S;
+  Window^.Scenario2ToggleText := S;
   ReadLn(F, S);
   PString11(@MAP.StartScenarioDescriptions[1])^ := S;
   ReadLn(F, S);
-  P^.Scenario3ToggleText := S;
+  Window^.Scenario3ToggleText := S;
   ReadLn(F, S);
   PString11(@MAP.StartScenarioDescriptions[2])^ := S;
   ReadLn(F, S);
-  P^.Scenario4ToggleText := S;
+  Window^.Scenario4ToggleText := S;
   ReadLn(F, S);
   PString11(@MAP.StartScenarioDescriptions[3])^ := S;
   ReadLn(F, S);
-  P^.Scenario5ToggleText := S;
+  Window^.Scenario5ToggleText := S;
   ReadLn(F, S);
   PString11(@MAP.StartScenarioDescriptions[4])^ := S;
   ReadLn(F, S);
-  P^.Scenario6ToggleText := S;
+  Window^.Scenario6ToggleText := S;
   ReadLn(F, S);
   PString11(@MAP.StartScenarioDescriptions[5])^ := S;
   ReadLn(F, S);
   PString11(@MAP.StartScenarioModeCaption)^ := S;
 {$IFDEF ENGLISH}
   ReadLn(F, S);
-  P^.Scenario8ToggleText := S;
+  Window^.Scenario8ToggleText := S;
   ReadLn(F, S);
   PString11(@MAP.StartScenarioDescriptions[6])^ := S;
   ReadLn(F, S);
-  P^.Scenario9ToggleText := S;
+  Window^.Scenario9ToggleText := S;
   ReadLn(F, S);
   PString11(@MAP.StartScenarioDescriptions[7])^ := S;
   ReadLn(F, S);
-  P^.Scenario10ToggleText := S;
+  Window^.Scenario10ToggleText := S;
   ReadLn(F, S);
   PString11(@MAP.StartScenarioDescriptions[8])^ := S;
   ReadLn(F, S);
-  P^.Scenario11ToggleText := S;
+  Window^.Scenario11ToggleText := S;
   ReadLn(F, S);
   PString11(@MAP.StartScenarioDescriptions[9])^ := S;
   ReadLn(F, S);
-  P^.Scenario12ToggleText := S;
+  Window^.Scenario12ToggleText := S;
   ReadLn(F, S);
   PString11(@MAP.StartScenarioDescriptions[10])^ := S;
   ReadLn(F, S);
-  P^.Scenario13ToggleText := S;
+  Window^.Scenario13ToggleText := S;
   ReadLn(F, S);
   PString11(@MAP.StartScenarioDescriptions[11])^ := S;
 {$ENDIF}
@@ -2141,33 +2142,33 @@ begin
   Window.CyanToggleSelectedBitmap.LoadFromFile(PString11(@MAP.G4F98)^ + 'stcyanpr.bmp');
   Window.BlueToggleSelectedBitmap.LoadFromFile(PString11(@MAP.G4F98)^ + 'stblaupr.bmp');
   Window.GreenToggleSelectedBitmap.LoadFromFile(PString11(@MAP.G4F98)^ + 'stgruepr.bmp');
-  PNativeStartEconomyLevelSlider(@Window.S3577)^.Initialize(
+  PNativeStartEconomyLevelSlider(@Window.EconomyLevelSlider)^.Initialize(
     @Window.SliderDecreaseBitmap, @Window.SliderIncreaseBitmap,
     @Window.SliderDecreasePressedBitmap, @Window.SliderIncreasePressedBitmap,
     @Window.SliderThumbBitmap, @Window.SliderTrackBitmap, $142, $C2, $60, $10);
-  PNativeStartTerrainIterationsSlider(@Window.S2A2)^.Initialize(
+  PNativeStartTerrainIterationsSlider(@Window.TerrainIterationsSlider)^.Initialize(
     @Window.SliderDecreaseBitmap, @Window.SliderIncreaseBitmap,
     @Window.SliderDecreasePressedBitmap, @Window.SliderIncreasePressedBitmap,
     @Window.SliderThumbBitmap, @Window.SliderTrackBitmap, $142, $118, $60, $10);
-  PNativeStartTerrainSetting2Slider(@Window.S226)^.Initialize(
+  PNativeStartTerrainSetting2Slider(@Window.TerrainSetting2Slider)^.Initialize(
     @Window.SliderDecreaseBitmap, @Window.SliderIncreaseBitmap,
     @Window.SliderDecreasePressedBitmap, @Window.SliderIncreasePressedBitmap,
     @Window.SliderThumbBitmap, @Window.SliderTrackBitmap, $142, $104, $60, $10);
-  PNativeStartTerrainSetting1Slider(@Window.S1E8)^.Initialize(
+  PNativeStartTerrainSetting1Slider(@Window.TerrainSetting1Slider)^.Initialize(
     @Window.SliderDecreaseBitmap, @Window.SliderIncreaseBitmap,
     @Window.SliderDecreasePressedBitmap, @Window.SliderIncreasePressedBitmap,
     @Window.SliderThumbBitmap, @Window.SliderTrackBitmap, $142, $F0, $60, $10);
-  PNativeStartOpponentCountSlider(@Window.S264)^.Initialize(
+  PNativeStartOpponentCountSlider(@Window.OpponentCountSlider)^.Initialize(
     @Window.SliderDecreaseBitmap, @Window.SliderIncreaseBitmap,
     @Window.SliderDecreasePressedBitmap, @Window.SliderIncreasePressedBitmap,
     @Window.SliderThumbBitmap, @Window.SliderTrackBitmap, $142, $DC, $60, $10);
-  PNativeStartGameButton(@Window.F2E0)^.Initialize(
+  PNativeStartGameButton(@Window.StartGameButton)^.Initialize(
     @Window.ButtonBitmap, @Window.ButtonPressedBitmap, '', 9, $152, $132, $90, $16);
-  PNativeStartScenarioModeButton(@Window.F3F6)^.Initialize(
+  PNativeStartScenarioModeButton(@Window.ScenarioModeButton)^.Initialize(
     @Window.ButtonBitmap, @Window.ButtonPressedBitmap, '', 9, $12, $132, $90, $16);
-  PNativeStartLoadButton(@Window.F50C)^.Initialize(
+  PNativeStartLoadButton(@Window.LoadGameButton)^.Initialize(
     @Window.ButtonBitmap, @Window.ButtonPressedBitmap, '', 9, $B2, $132, $90, $16);
-  PNativeStartExitButton(@Window.F622)^.Initialize(
+  PNativeStartExitButton(@Window.ExitButton)^.Initialize(
     @MAP.ShutdownObjects, @MAP.ShutdownObjects[1], '', 9, 0, 0, $10, $10);
   DATEN.PNativeTextLabel(@Window.F738)^.Initialize('', 1, 1, 0, $3C, $1F4, $10);
   DATEN.PNativeTextLabel(@Window.F847)^.Initialize('', 0, $A, $12, $55, $8C, $10);
@@ -2192,47 +2193,47 @@ begin
   DATEN.PNativeTextLabel(@Window.F1937)^.Initialize('', 0, 9, $12, $DC, $76, $10);
   DATEN.PNativeTextLabel(@Window.F1A46)^.Initialize('', 2, 9, 4, $C2, $41, $10);
   DATEN.PNativeTextLabel(@Window.F1B55)^.Initialize('', 2, 9, 4, $AE, $41, $10);
-  PNativeStartMode0Toggle(@Window.F1F91)^.Initialize(
+  PNativeStartMode0Toggle(@Window.Mode0Toggle)^.Initialize(
     @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, $A, $12, $F0, $76, $10);
-  PNativeStartMode2Toggle(@Window.F20AB)^.Initialize(
+  PNativeStartMode2Toggle(@Window.Mode2Toggle)^.Initialize(
     @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, $A, $12, $118, $76, $10);
-  PNativeStartMode1Toggle(@Window.F21C5)^.Initialize(
+  PNativeStartMode1Toggle(@Window.Mode1Toggle)^.Initialize(
     @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, $A, $12, $104, $76, $10);
-  DATEN.PNativeStartTextInput(@Window.F3464)^.Initialize(
+  DATEN.PNativeStartTextInput(@Window.GameTitleInput)^.Initialize(
     $C, PString11(@DATEN.Data0A00[2])^, 9, $B, $4A, $AE, $9C, $10);
-  PNativeStartYellowToggle(@Window.F22DF)^.Initialize(
+  PNativeStartYellowToggle(@Window.YellowToggle)^.Initialize(
     @Window.YellowToggleBitmap, @Window.YellowToggleSelectedBitmap, '', 0, 9, $4A, $C2, $10, $10);
-  PNativeStartOrangeToggle(@Window.F23F7)^.Initialize(
+  PNativeStartOrangeToggle(@Window.OrangeToggle)^.Initialize(
     @Window.OrangeToggleBitmap, @Window.OrangeToggleSelectedBitmap, '', 0, 9, $5E, $C2, $10, $10);
-  PNativeStartRedToggle(@Window.F250F)^.Initialize(
+  PNativeStartRedToggle(@Window.RedToggle)^.Initialize(
     @Window.RedToggleBitmap, @Window.RedToggleSelectedBitmap, '', 0, 9, $72, $C2, $10, $10);
-  PNativeStartPurpleToggle(@Window.F2627)^.Initialize(
+  PNativeStartPurpleToggle(@Window.PurpleToggle)^.Initialize(
     @Window.PurpleToggleBitmap, @Window.PurpleToggleSelectedBitmap, '', 0, 9, $86, $C2, $10, $10);
-  PNativeStartPinkToggle(@Window.F273F)^.Initialize(
+  PNativeStartPinkToggle(@Window.PinkToggle)^.Initialize(
     @Window.PinkToggleBitmap, @Window.PinkToggleSelectedBitmap, '', 0, 9, $9A, $C2, $10, $10);
-  PNativeStartCyanToggle(@Window.F2857)^.Initialize(
+  PNativeStartCyanToggle(@Window.CyanToggle)^.Initialize(
     @Window.CyanToggleBitmap, @Window.CyanToggleSelectedBitmap, '', 0, 9, $AE, $C2, $10, $10);
-  PNativeStartBlueToggle(@Window.F296F)^.Initialize(
+  PNativeStartBlueToggle(@Window.BlueToggle)^.Initialize(
     @Window.BlueToggleBitmap, @Window.BlueToggleSelectedBitmap, '', 0, 9, $C2, $C2, $10, $10);
-  PNativeStartGreenToggle(@Window.F2A87)^.Initialize(
+  PNativeStartGreenToggle(@Window.GreenToggle)^.Initialize(
     @Window.GreenToggleBitmap, @Window.GreenToggleSelectedBitmap, '', 0, 9, $D6, $C2, $10, $10);
   DATEN.PNativeTextLabel(@Window.F2B9F)^.Initialize('', 1, $A, $10, 269, $1D4, 30);
-  PNativeStartScenario1Toggle(@Window.F2CAE)^.Initialize(
+  PNativeStartScenario1Toggle(@Window.Scenario1Toggle)^.Initialize(
     @Window.ScenarioToggleBitmap, @Window.ScenarioToggleSelectedBitmap, '', 0, 9, $A,
     5, 219, 111, 13);
-  PNativeStartScenario2Toggle(@Window.F2DC8)^.Initialize(
+  PNativeStartScenario2Toggle(@Window.Scenario2Toggle)^.Initialize(
     @Window.ScenarioToggleBitmap, @Window.ScenarioToggleSelectedBitmap, '', 0, 9, $A,
     5, 236, 111, 13);
-  PNativeStartScenario3Toggle(@Window.F2EE2)^.Initialize(
+  PNativeStartScenario3Toggle(@Window.Scenario3Toggle)^.Initialize(
     @Window.ScenarioToggleBitmap, @Window.ScenarioToggleSelectedBitmap, '', 0, 9, $A,
     5, 253, 111, 13);
-  PNativeStartScenario4Toggle(@Window.F2FFC)^.Initialize(
+  PNativeStartScenario4Toggle(@Window.Scenario4Toggle)^.Initialize(
     @Window.ScenarioToggleBitmap, @Window.ScenarioToggleSelectedBitmap, '', 0, 9, $A,
     119, 219, 129, 13);
-  PNativeStartScenario5Toggle(@Window.F3116)^.Initialize(
+  PNativeStartScenario5Toggle(@Window.Scenario5Toggle)^.Initialize(
     @Window.ScenarioToggleBitmap, @Window.ScenarioToggleSelectedBitmap, '', 0, 9, $A,
     119, 236, 129, 13);
-  PNativeStartScenario6Toggle(@Window.F3230)^.Initialize(
+  PNativeStartScenario6Toggle(@Window.Scenario6Toggle)^.Initialize(
     @Window.ScenarioToggleBitmap, @Window.ScenarioToggleSelectedBitmap, '', 0, 9, $A,
     119, 253, 129, 13);
   PNativeStartScenario8Toggle(@Window.Scenario8Toggle)^.Initialize(
@@ -2253,7 +2254,7 @@ begin
   PNativeStartScenario13Toggle(@Window.Scenario13Toggle)^.Initialize(
     @Window.ScenarioToggleBitmap, @Window.ScenarioToggleSelectedBitmap, '', 0, 9, $A,
     374, 253, 120, 13);
-  PNativeStartAuxiliaryButton(@Window.F334A)^.Initialize(
+  PNativeStartAuxiliaryButton(@Window.AuxiliaryButton)^.Initialize(
     @Window.ButtonBitmap, @Window.ButtonPressedBitmap, '', 9, 8, $8E, $90, $16);
   TControl(@Window).Height := $14E;
   TControl(@Window).Width := $1F4;
@@ -2266,31 +2267,31 @@ begin
   MAP.StartScenarioModeActive := 0;
   LoadStartWindowText(PStartWindowTextView(@Window));
   PString11(@Window.F40A)^ := PString11(@MAP.StartNormalModeCaption)^;
-  with PStartSlider(@Window.S3577)^ do
+  with PStartSlider(@Window.EconomyLevelSlider)^ do
   begin
     Minimum := 0;
     Maximum := 2;
     Value := PWord11(@DATEN.Data0000_008C)^;
   end;
-  with PStartSlider(@Window.S2A2)^ do
+  with PStartSlider(@Window.TerrainIterationsSlider)^ do
   begin
     Minimum := 0;
     Maximum := 10;
     Value := DATEN.GeneratedRiverCount;
   end;
-  with PStartSlider(@Window.S226)^ do
+  with PStartSlider(@Window.TerrainSetting2Slider)^ do
   begin
     Minimum := 0;
     Maximum := 4;
     Value := DATEN.TerrainPresetColumn;
   end;
-  with PStartSlider(@Window.S1E8)^ do
+  with PStartSlider(@Window.TerrainSetting1Slider)^ do
   begin
     Minimum := 0;
     Maximum := 4;
     Value := DATEN.TerrainPresetRow;
   end;
-  with PStartSlider(@Window.S264)^ do
+  with PStartSlider(@Window.OpponentCountSlider)^ do
   begin
     Minimum := 0;
     Maximum := 7;
@@ -2359,33 +2360,33 @@ begin
   Window.CyanToggleSelectedBitmap.LoadFromFile(PString11(@MAP.G4F98)^ + 'stcyanpr.bmp');
   Window.BlueToggleSelectedBitmap.LoadFromFile(PString11(@MAP.G4F98)^ + 'stblaupr.bmp');
   Window.GreenToggleSelectedBitmap.LoadFromFile(PString11(@MAP.G4F98)^ + 'stgruepr.bmp');
-  PNativeStartEconomyLevelSlider(@Window.S3577)^.Initialize(
+  PNativeStartEconomyLevelSlider(@Window.EconomyLevelSlider)^.Initialize(
     @Window.SliderDecreaseBitmap, @Window.SliderIncreaseBitmap,
     @Window.SliderDecreasePressedBitmap, @Window.SliderIncreasePressedBitmap,
     @Window.SliderThumbBitmap, @Window.SliderTrackBitmap, $142, $C2, $60, $10);
-  PNativeStartTerrainIterationsSlider(@Window.S2A2)^.Initialize(
+  PNativeStartTerrainIterationsSlider(@Window.TerrainIterationsSlider)^.Initialize(
     @Window.SliderDecreaseBitmap, @Window.SliderIncreaseBitmap,
     @Window.SliderDecreasePressedBitmap, @Window.SliderIncreasePressedBitmap,
     @Window.SliderThumbBitmap, @Window.SliderTrackBitmap, $142, $118, $60, $10);
-  PNativeStartTerrainSetting2Slider(@Window.S226)^.Initialize(
+  PNativeStartTerrainSetting2Slider(@Window.TerrainSetting2Slider)^.Initialize(
     @Window.SliderDecreaseBitmap, @Window.SliderIncreaseBitmap,
     @Window.SliderDecreasePressedBitmap, @Window.SliderIncreasePressedBitmap,
     @Window.SliderThumbBitmap, @Window.SliderTrackBitmap, $142, $104, $60, $10);
-  PNativeStartTerrainSetting1Slider(@Window.S1E8)^.Initialize(
+  PNativeStartTerrainSetting1Slider(@Window.TerrainSetting1Slider)^.Initialize(
     @Window.SliderDecreaseBitmap, @Window.SliderIncreaseBitmap,
     @Window.SliderDecreasePressedBitmap, @Window.SliderIncreasePressedBitmap,
     @Window.SliderThumbBitmap, @Window.SliderTrackBitmap, $142, $F0, $60, $10);
-  PNativeStartOpponentCountSlider(@Window.S264)^.Initialize(
+  PNativeStartOpponentCountSlider(@Window.OpponentCountSlider)^.Initialize(
     @Window.SliderDecreaseBitmap, @Window.SliderIncreaseBitmap,
     @Window.SliderDecreasePressedBitmap, @Window.SliderIncreasePressedBitmap,
     @Window.SliderThumbBitmap, @Window.SliderTrackBitmap, $142, $DC, $60, $10);
-  PNativeStartGameButton(@Window.F2E0)^.Initialize(
+  PNativeStartGameButton(@Window.StartGameButton)^.Initialize(
     @Window.ButtonBitmap, @Window.ButtonPressedBitmap, '', 9, $152, $132, $90, $16);
-  PNativeStartScenarioModeButton(@Window.F3F6)^.Initialize(
+  PNativeStartScenarioModeButton(@Window.ScenarioModeButton)^.Initialize(
     @Window.ButtonBitmap, @Window.ButtonPressedBitmap, '', 9, $12, $132, $90, $16);
-  PNativeStartLoadButton(@Window.F50C)^.Initialize(
+  PNativeStartLoadButton(@Window.LoadGameButton)^.Initialize(
     @Window.ButtonBitmap, @Window.ButtonPressedBitmap, '', 9, $B2, $132, $90, $16);
-  PNativeStartExitButton(@Window.F622)^.Initialize(
+  PNativeStartExitButton(@Window.ExitButton)^.Initialize(
     @MAP.ShutdownObjects, @MAP.ShutdownObjects[1], '', 9, 0, 0, $10, $10);
   DATEN.PNativeTextLabel(@Window.F738)^.Initialize('', 1, 1, 0, $3C, $1F4, $10);
   DATEN.PNativeTextLabel(@Window.F847)^.Initialize('', 0, $A, $12, $55, $8C, $10);
@@ -2410,44 +2411,44 @@ begin
   DATEN.PNativeTextLabel(@Window.F1937)^.Initialize('', 0, 9, $12, $DC, $76, $10);
   DATEN.PNativeTextLabel(@Window.F1A46)^.Initialize('', 2, 9, 4, $C2, $41, $10);
   DATEN.PNativeTextLabel(@Window.F1B55)^.Initialize('', 2, 9, 4, $AE, $41, $10);
-  PNativeStartMode0Toggle(@Window.F1F91)^.Initialize(
+  PNativeStartMode0Toggle(@Window.Mode0Toggle)^.Initialize(
     @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, $A, $12, $F0, $76, $10);
-  PNativeStartMode2Toggle(@Window.F20AB)^.Initialize(
+  PNativeStartMode2Toggle(@Window.Mode2Toggle)^.Initialize(
     @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, $A, $12, $118, $76, $10);
-  PNativeStartMode1Toggle(@Window.F21C5)^.Initialize(
+  PNativeStartMode1Toggle(@Window.Mode1Toggle)^.Initialize(
     @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, $A, $12, $104, $76, $10);
-  DATEN.PNativeStartTextInput(@Window.F3464)^.Initialize(
+  DATEN.PNativeStartTextInput(@Window.GameTitleInput)^.Initialize(
     $C, PString11(@DATEN.Data0A00[2])^, 9, $B, $4A, $AE, $9C, $10);
-  PNativeStartYellowToggle(@Window.F22DF)^.Initialize(
+  PNativeStartYellowToggle(@Window.YellowToggle)^.Initialize(
     @Window.YellowToggleBitmap, @Window.YellowToggleSelectedBitmap, '', 0, 9, $4A, $C2, $10, $10);
-  PNativeStartOrangeToggle(@Window.F23F7)^.Initialize(
+  PNativeStartOrangeToggle(@Window.OrangeToggle)^.Initialize(
     @Window.OrangeToggleBitmap, @Window.OrangeToggleSelectedBitmap, '', 0, 9, $5E, $C2, $10, $10);
-  PNativeStartRedToggle(@Window.F250F)^.Initialize(
+  PNativeStartRedToggle(@Window.RedToggle)^.Initialize(
     @Window.RedToggleBitmap, @Window.RedToggleSelectedBitmap, '', 0, 9, $72, $C2, $10, $10);
-  PNativeStartPurpleToggle(@Window.F2627)^.Initialize(
+  PNativeStartPurpleToggle(@Window.PurpleToggle)^.Initialize(
     @Window.PurpleToggleBitmap, @Window.PurpleToggleSelectedBitmap, '', 0, 9, $86, $C2, $10, $10);
-  PNativeStartPinkToggle(@Window.F273F)^.Initialize(
+  PNativeStartPinkToggle(@Window.PinkToggle)^.Initialize(
     @Window.PinkToggleBitmap, @Window.PinkToggleSelectedBitmap, '', 0, 9, $9A, $C2, $10, $10);
-  PNativeStartCyanToggle(@Window.F2857)^.Initialize(
+  PNativeStartCyanToggle(@Window.CyanToggle)^.Initialize(
     @Window.CyanToggleBitmap, @Window.CyanToggleSelectedBitmap, '', 0, 9, $AE, $C2, $10, $10);
-  PNativeStartBlueToggle(@Window.F296F)^.Initialize(
+  PNativeStartBlueToggle(@Window.BlueToggle)^.Initialize(
     @Window.BlueToggleBitmap, @Window.BlueToggleSelectedBitmap, '', 0, 9, $C2, $C2, $10, $10);
-  PNativeStartGreenToggle(@Window.F2A87)^.Initialize(
+  PNativeStartGreenToggle(@Window.GreenToggle)^.Initialize(
     @Window.GreenToggleBitmap, @Window.GreenToggleSelectedBitmap, '', 0, 9, $D6, $C2, $10, $10);
   DATEN.PNativeTextLabel(@Window.F2B9F)^.Initialize('', 1, $A, $10, $104, $1D4, $25);
-  PNativeStartScenario1Toggle(@Window.F2CAE)^.Initialize(
+  PNativeStartScenario1Toggle(@Window.Scenario1Toggle)^.Initialize(
     @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, $A, $12, $DC, $82, $10);
-  PNativeStartScenario2Toggle(@Window.F2DC8)^.Initialize(
+  PNativeStartScenario2Toggle(@Window.Scenario2Toggle)^.Initialize(
     @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, $A, $12, $F0, $82, $10);
-  PNativeStartScenario3Toggle(@Window.F2EE2)^.Initialize(
+  PNativeStartScenario3Toggle(@Window.Scenario3Toggle)^.Initialize(
     @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, $A, $B3, $DC, $82, $10);
-  PNativeStartScenario4Toggle(@Window.F2FFC)^.Initialize(
+  PNativeStartScenario4Toggle(@Window.Scenario4Toggle)^.Initialize(
     @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, $A, $B3, $F0, $82, $10);
-  PNativeStartScenario5Toggle(@Window.F3116)^.Initialize(
+  PNativeStartScenario5Toggle(@Window.Scenario5Toggle)^.Initialize(
     @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, $A, $153, $DC, $82, $10);
-  PNativeStartScenario6Toggle(@Window.F3230)^.Initialize(
+  PNativeStartScenario6Toggle(@Window.Scenario6Toggle)^.Initialize(
     @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, $A, $153, $F0, $82, $10);
-  PNativeStartAuxiliaryButton(@Window.F334A)^.Initialize(
+  PNativeStartAuxiliaryButton(@Window.AuxiliaryButton)^.Initialize(
     @Window.ButtonBitmap, @Window.ButtonPressedBitmap, '', 9, 8, $8E, $90, $16);
   TControl(@Window).Height := $14E;
   TControl(@Window).Width := $1F4;
@@ -2460,31 +2461,31 @@ begin
   MAP.StartScenarioModeActive := 0;
   LoadStartWindowText(PStartWindowTextView(@Window));
   PString11(@Window.F40A)^ := PString11(@MAP.StartNormalModeCaption)^;
-  with PStartSlider(@Window.S3577)^ do
+  with PStartSlider(@Window.EconomyLevelSlider)^ do
   begin
     Minimum := 0;
     Maximum := 2;
     Value := PWord11(@DATEN.Data0000_008C)^;
   end;
-  with PStartSlider(@Window.S2A2)^ do
+  with PStartSlider(@Window.TerrainIterationsSlider)^ do
   begin
     Minimum := 0;
     Maximum := 10;
     Value := DATEN.GeneratedRiverCount;
   end;
-  with PStartSlider(@Window.S226)^ do
+  with PStartSlider(@Window.TerrainSetting2Slider)^ do
   begin
     Minimum := 0;
     Maximum := 4;
     Value := DATEN.TerrainPresetColumn;
   end;
-  with PStartSlider(@Window.S1E8)^ do
+  with PStartSlider(@Window.TerrainSetting1Slider)^ do
   begin
     Minimum := 0;
     Maximum := 4;
     Value := DATEN.TerrainPresetRow;
   end;
-  with PStartSlider(@Window.S264)^ do
+  with PStartSlider(@Window.OpponentCountSlider)^ do
   begin
     Minimum := 0;
     Maximum := 7;
@@ -2503,66 +2504,66 @@ end;
 
 { ADDRESS: ENGLISH 0x000b4ce9 }
 { ADDRESS: MAIN 0x000b3b61 }
-procedure ReleaseStartWindowBitmaps(P: PStartWindowStateView);
+procedure ReleaseStartWindowBitmaps(Window: PStartWindowStateView);
 begin
 {$IFDEF ENGLISH}
-  P^.BackgroundBitmap.Free;
-  P^.SliderDecreaseBitmap.Free;
-  P^.SliderIncreaseBitmap.Free;
-  P^.SliderDecreasePressedBitmap.Free;
-  P^.SliderIncreasePressedBitmap.Free;
-  P^.SliderThumbBitmap.Free;
-  P^.SliderTrackBitmap.Free;
-  P^.ButtonBitmap.Free;
-  P^.ButtonPressedBitmap.Free;
-  P^.ModeToggleBitmap.Free;
-  P^.ModeToggleSelectedBitmap.Free;
-  P^.ScenarioToggleBitmap.Free;
-  P^.ScenarioToggleSelectedBitmap.Free;
-  P^.YellowToggleBitmap.Free;
-  P^.OrangeToggleBitmap.Free;
-  P^.RedToggleBitmap.Free;
-  P^.PurpleToggleBitmap.Free;
-  P^.PinkToggleBitmap.Free;
-  P^.CyanToggleBitmap.Free;
-  P^.BlueToggleBitmap.Free;
-  P^.GreenToggleBitmap.Free;
-  P^.YellowToggleSelectedBitmap.Free;
-  P^.OrangeToggleSelectedBitmap.Free;
-  P^.RedToggleSelectedBitmap.Free;
-  P^.PurpleToggleSelectedBitmap.Free;
-  P^.PinkToggleSelectedBitmap.Free;
-  P^.CyanToggleSelectedBitmap.Free;
-  P^.BlueToggleSelectedBitmap.Free;
-  P^.GreenToggleSelectedBitmap.Free;
+  Window^.BackgroundBitmap.Free;
+  Window^.SliderDecreaseBitmap.Free;
+  Window^.SliderIncreaseBitmap.Free;
+  Window^.SliderDecreasePressedBitmap.Free;
+  Window^.SliderIncreasePressedBitmap.Free;
+  Window^.SliderThumbBitmap.Free;
+  Window^.SliderTrackBitmap.Free;
+  Window^.ButtonBitmap.Free;
+  Window^.ButtonPressedBitmap.Free;
+  Window^.ModeToggleBitmap.Free;
+  Window^.ModeToggleSelectedBitmap.Free;
+  Window^.ScenarioToggleBitmap.Free;
+  Window^.ScenarioToggleSelectedBitmap.Free;
+  Window^.YellowToggleBitmap.Free;
+  Window^.OrangeToggleBitmap.Free;
+  Window^.RedToggleBitmap.Free;
+  Window^.PurpleToggleBitmap.Free;
+  Window^.PinkToggleBitmap.Free;
+  Window^.CyanToggleBitmap.Free;
+  Window^.BlueToggleBitmap.Free;
+  Window^.GreenToggleBitmap.Free;
+  Window^.YellowToggleSelectedBitmap.Free;
+  Window^.OrangeToggleSelectedBitmap.Free;
+  Window^.RedToggleSelectedBitmap.Free;
+  Window^.PurpleToggleSelectedBitmap.Free;
+  Window^.PinkToggleSelectedBitmap.Free;
+  Window^.CyanToggleSelectedBitmap.Free;
+  Window^.BlueToggleSelectedBitmap.Free;
+  Window^.GreenToggleSelectedBitmap.Free;
 {$ELSE}
-  P^.BackgroundBitmap.Free;
-  P^.SliderDecreaseBitmap.Free;
-  P^.SliderIncreaseBitmap.Free;
-  P^.SliderDecreasePressedBitmap.Free;
-  P^.SliderIncreasePressedBitmap.Free;
-  P^.SliderThumbBitmap.Free;
-  P^.SliderTrackBitmap.Free;
-  P^.ButtonBitmap.Free;
-  P^.ButtonPressedBitmap.Free;
-  P^.ModeToggleBitmap.Free;
-  P^.ModeToggleSelectedBitmap.Free;
-  P^.YellowToggleBitmap.Free;
-  P^.OrangeToggleBitmap.Free;
-  P^.RedToggleBitmap.Free;
-  P^.PurpleToggleBitmap.Free;
-  P^.PinkToggleBitmap.Free;
-  P^.CyanToggleBitmap.Free;
-  P^.BlueToggleBitmap.Free;
-  P^.GreenToggleBitmap.Free;
-  P^.YellowToggleSelectedBitmap.Free;
-  P^.OrangeToggleSelectedBitmap.Free;
-  P^.RedToggleSelectedBitmap.Free;
-  P^.PurpleToggleSelectedBitmap.Free;
-  P^.PinkToggleSelectedBitmap.Free;
-  P^.CyanToggleSelectedBitmap.Free;
-  P^.BlueToggleSelectedBitmap.Free;
-  P^.GreenToggleSelectedBitmap.Free;
+  Window^.BackgroundBitmap.Free;
+  Window^.SliderDecreaseBitmap.Free;
+  Window^.SliderIncreaseBitmap.Free;
+  Window^.SliderDecreasePressedBitmap.Free;
+  Window^.SliderIncreasePressedBitmap.Free;
+  Window^.SliderThumbBitmap.Free;
+  Window^.SliderTrackBitmap.Free;
+  Window^.ButtonBitmap.Free;
+  Window^.ButtonPressedBitmap.Free;
+  Window^.ModeToggleBitmap.Free;
+  Window^.ModeToggleSelectedBitmap.Free;
+  Window^.YellowToggleBitmap.Free;
+  Window^.OrangeToggleBitmap.Free;
+  Window^.RedToggleBitmap.Free;
+  Window^.PurpleToggleBitmap.Free;
+  Window^.PinkToggleBitmap.Free;
+  Window^.CyanToggleBitmap.Free;
+  Window^.BlueToggleBitmap.Free;
+  Window^.GreenToggleBitmap.Free;
+  Window^.YellowToggleSelectedBitmap.Free;
+  Window^.OrangeToggleSelectedBitmap.Free;
+  Window^.RedToggleSelectedBitmap.Free;
+  Window^.PurpleToggleSelectedBitmap.Free;
+  Window^.PinkToggleSelectedBitmap.Free;
+  Window^.CyanToggleSelectedBitmap.Free;
+  Window^.BlueToggleSelectedBitmap.Free;
+  Window^.GreenToggleSelectedBitmap.Free;
 {$ENDIF}
 end;
 
@@ -2573,73 +2574,75 @@ begin
 {$IFDEF ENGLISH}
   if ssLeft in Shift then
   if
-    SEG24.HandleSliderMouseDown(X, Y, PThing412F(Bild), Item226) or
-      SEG24.HandleSliderMouseDown(X, Y, PThing412F(Bild), Item1E8) or
-      SEG24.HandleSliderMouseDown(X, Y, PThing412F(Bild), Item264) or
-      SEG24.HandleSliderMouseDown(X, Y, PThing412F(Bild), Item3577) or
-      SEG24.HandleSliderMouseDown(X, Y, PThing412F(Bild), Item2A2) or
-        Host2E0.HandleMouseDown(X, Y, PThing412F(Bild)) or
-      Host334A.HandleMouseDown(X, Y, PThing412F(Bild)) or
-      Host3F6.HandleMouseDown(X, Y, PThing412F(Bild)) or
-      Host50C.HandleMouseDown(X, Y, PThing412F(Bild)) or
-      Host622.HandleMouseDown(X, Y, PThing412F(Bild)) or
-      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Item20AB) or
-        SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Item1F91) or
-      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Item21C5) or
+    SEG24.HandleSliderMouseDown(X, Y, PThing412F(Bild), TerrainSetting2Slider) or
+      SEG24.HandleSliderMouseDown(X, Y, PThing412F(Bild),
+      TerrainSetting1Slider) or
+      SEG24.HandleSliderMouseDown(X, Y, PThing412F(Bild), OpponentCountSlider) or
+      SEG24.HandleSliderMouseDown(X, Y, PThing412F(Bild), EconomyLevelSlider) or
+      SEG24.HandleSliderMouseDown(X, Y, PThing412F(Bild),
+        TerrainIterationsSlider) or
+        StartGameButton.HandleMouseDown(X, Y, PThing412F(Bild)) or
+      AuxiliaryButton.HandleMouseDown(X, Y, PThing412F(Bild)) or
+      ScenarioModeButton.HandleMouseDown(X, Y, PThing412F(Bild)) or
+        LoadGameButton.HandleMouseDown(X, Y, PThing412F(Bild)) or
+      ExitButton.HandleMouseDown(X, Y, PThing412F(Bild)) or
+      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Mode2Toggle) or
+        SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Mode0Toggle) or
+      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Mode1Toggle) or
       SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild),
-        Item22DF) or SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Item23F7) or
-      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Item250F) or
+        YellowToggle) or SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), OrangeToggle) or
+      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), RedToggle) or
       SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild),
-        Item2627) or SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Item273F) or
-      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Item2857) or
+        PurpleToggle) or SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), PinkToggle) or
+      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), CyanToggle) or
       SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild),
-        Item296F) or SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Item2A87) or
-      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Item2CAE) or
+        BlueToggle) or SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), GreenToggle) or
+      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Scenario1Toggle) or
       SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild),
-        Item2DC8) or SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Item2EE2) or
-      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Item2FFC) or
+        Scenario2Toggle) or SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Scenario3Toggle) or
+      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Scenario4Toggle) or
       SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild),
-        Item3116) or SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Item3230) or
+        Scenario5Toggle) or SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Scenario6Toggle) or
       SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), ItemScenario8) or
       SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), ItemScenario9) or
       SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), ItemScenario10) or
       SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), ItemScenario11) or
       SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), ItemScenario12) or
       SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), ItemScenario13) or
-      SEG24.HandleTextInputPointer(X, Y, PThing412F(Bild), Item3460, Item3464)
+      SEG24.HandleTextInputPointer(X, Y, PThing412F(Bild), Item3460, GameTitleInput)
   then
     TControl(@PThing412F(Bild)^).Refresh;
 {$ELSE}
   if ssLeft in Shift then
   if
-    SEG24.HandleSliderMouseDown(X, Y, PThing412F(Bild), Item226) or
-      SEG24.HandleSliderMouseDown(X, Y, PThing412F(Bild), Item1E8) or
-      SEG24.HandleSliderMouseDown(X, Y, PThing412F(Bild), Item264) or
-      SEG24.HandleSliderMouseDown(X, Y, PThing412F(Bild), Item3577) or
-      SEG24.HandleSliderMouseDown(X, Y, PThing412F(Bild), Item2A2) or
-      Host2E0.HandleMouseDown(X, Y, PThing412F(Bild)) or
-      Host334A.HandleMouseDown(X, Y, PThing412F(Bild)) or
-      Host3F6.HandleMouseDown(X, Y, PThing412F(Bild)) or
-      Host50C.HandleMouseDown(X, Y, PThing412F(Bild)) or
-      Host622.HandleMouseDown(X, Y, PThing412F(Bild)) or
-      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Item20AB) or
-      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Item1F91) or
-      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Item21C5) or
-      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Item22DF) or
-      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Item23F7) or
-      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Item250F) or
-      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Item2627) or
-      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Item273F) or
-      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Item2857) or
-      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Item296F) or
-      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Item2A87) or
-      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Item2CAE) or
-      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Item2DC8) or
-      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Item2EE2) or
-      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Item2FFC) or
-      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Item3116) or
-      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Item3230) or
-      SEG24.HandleTextInputPointer(X, Y, PThing412F(Bild), Item3460, Item3464)
+    SEG24.HandleSliderMouseDown(X, Y, PThing412F(Bild), TerrainSetting2Slider) or
+      SEG24.HandleSliderMouseDown(X, Y, PThing412F(Bild),
+      TerrainSetting1Slider) or SEG24.HandleSliderMouseDown(X, Y, PThing412F(Bild), OpponentCountSlider) or
+      SEG24.HandleSliderMouseDown(X, Y, PThing412F(Bild), EconomyLevelSlider) or
+      SEG24.HandleSliderMouseDown(X, Y, PThing412F(Bild),
+        TerrainIterationsSlider) or StartGameButton.HandleMouseDown(X, Y, PThing412F(Bild)) or
+      AuxiliaryButton.HandleMouseDown(X, Y, PThing412F(Bild)) or
+      ScenarioModeButton.HandleMouseDown(X, Y, PThing412F(Bild)) or
+        LoadGameButton.HandleMouseDown(X, Y, PThing412F(Bild)) or
+      ExitButton.HandleMouseDown(X, Y, PThing412F(Bild)) or
+      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Mode2Toggle) or
+        SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Mode0Toggle) or
+      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Mode1Toggle) or
+      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), YellowToggle)
+        or SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), OrangeToggle) or
+      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), RedToggle) or
+      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), PurpleToggle)
+        or SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), PinkToggle) or
+      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), CyanToggle) or
+      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), BlueToggle) or
+        SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), GreenToggle) or
+      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Scenario1Toggle) or
+      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild),
+        Scenario2Toggle) or SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Scenario3Toggle) or
+      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Scenario4Toggle) or
+      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild),
+        Scenario5Toggle) or SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Scenario6Toggle) or
+      SEG24.HandleTextInputPointer(X, Y, PThing412F(Bild), Item3460, GameTitleInput)
   then
     TControl(@PThing412F(Bild)^).Refresh;
 {$ENDIF}
@@ -2650,11 +2653,13 @@ end;
 procedure TStartform.BildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 begin
   if Shift = [ssLeft] then
-    if SEG24.HandleSliderMouseMove(X, Y, PThing412F(Bild), Item226) or
-      SEG24.HandleSliderMouseMove(X, Y, PThing412F(Bild), Item1E8) or
-       SEG24.HandleSliderMouseMove(X, Y, PThing412F(Bild), Item264) or
-      SEG24.HandleSliderMouseMove(X, Y, PThing412F(Bild), Item2A2) or
-       SEG24.HandleSliderMouseMove(X, Y, PThing412F(Bild), Item3577) then
+    if SEG24.HandleSliderMouseMove(X, Y, PThing412F(Bild), TerrainSetting2Slider) or
+      SEG24.HandleSliderMouseMove(X, Y, PThing412F(Bild),
+      TerrainSetting1Slider) or
+       SEG24.HandleSliderMouseMove(X, Y, PThing412F(Bild), OpponentCountSlider) or
+      SEG24.HandleSliderMouseMove(X, Y, PThing412F(Bild),
+         TerrainIterationsSlider) or
+       SEG24.HandleSliderMouseMove(X, Y, PThing412F(Bild), EconomyLevelSlider) then
       TControl(@PThing412F(Bild)^).Refresh;
 end;
 
@@ -2663,16 +2668,16 @@ end;
 procedure TStartform.BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
   if
-    SEG24.HandleSliderMouseUp(X, Y, PThing412F(Bild), Item226) or
-      SEG24.HandleSliderMouseUp(X, Y, PThing412F(Bild), Item1E8) or
-      SEG24.HandleSliderMouseUp(X, Y, PThing412F(Bild), Item264) or
-      SEG24.HandleSliderMouseUp(X, Y, PThing412F(Bild), Item3577) or
-      SEG24.HandleSliderMouseUp(X, Y, PThing412F(Bild), Item2A2) or
-      Host2E0.HandleMouseUp(X, Y, PThing412F(Bild)) or
-      Host334A.HandleMouseUp(X, Y, PThing412F(Bild)) or
-      Host3F6.HandleMouseUp(X, Y, PThing412F(Bild)) or
-      Host50C.HandleMouseUp(X, Y, PThing412F(Bild)) or
-      Host622.HandleMouseUp(X, Y, PThing412F(Bild))
+    SEG24.HandleSliderMouseUp(X, Y, PThing412F(Bild), TerrainSetting2Slider) or
+      SEG24.HandleSliderMouseUp(X, Y, PThing412F(Bild),
+      TerrainSetting1Slider) or SEG24.HandleSliderMouseUp(X, Y, PThing412F(Bild), OpponentCountSlider) or
+      SEG24.HandleSliderMouseUp(X, Y, PThing412F(Bild), EconomyLevelSlider) or
+      SEG24.HandleSliderMouseUp(X, Y, PThing412F(Bild),
+        TerrainIterationsSlider) or StartGameButton.HandleMouseUp(X, Y, PThing412F(Bild)) or
+      AuxiliaryButton.HandleMouseUp(X, Y, PThing412F(Bild)) or
+      ScenarioModeButton.HandleMouseUp(X, Y, PThing412F(Bild)) or
+        LoadGameButton.HandleMouseUp(X, Y, PThing412F(Bild)) or
+      ExitButton.HandleMouseUp(X, Y, PThing412F(Bild))
   then
     TControl(@PThing412F(Bild)^).Refresh;
 end;
@@ -2693,7 +2698,7 @@ GFX.ReleaseGameResources
 ;
     Application.Terminate;
   end
-  else if SEG24.HandleTextInputKeyDown(Key, Byte(Shift), PThing412F(Bild), Item3460, Item3464) then
+  else if SEG24.HandleTextInputKeyDown(Key, Byte(Shift), PThing412F(Bild), Item3460, GameTitleInput) then
     TControl(@PThing412F(Bild)^).Refresh;
 end;
 end;

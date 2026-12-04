@@ -281,12 +281,12 @@ end;
 { ADDRESS: MAIN 0x000c0151 }
 procedure TOptionsCloseButton.Activate;
 type
-  TOptionsCell12 = packed record
+  TOptionsFormSlotView = packed record
     Pad: array[0..7] of Byte;
     Value: TOptionenform;
   end;
 var
-  Options: TOptionsCell12 absolute MAP.Pad6ED4;
+  Options: TOptionsFormSlotView absolute MAP.Pad6ED4;
 begin
   Options.Value.CloseOptionsWindow;
 end;
@@ -294,12 +294,12 @@ end;
 { ADDRESS: MAIN 0x000c0163 }
 procedure TOptionsDoneButton.Activate;
 type
-  TOptionsCell12 = packed record
+  TOptionsFormSlotView = packed record
     Pad: array[0..7] of Byte;
     Value: TOptionenform;
   end;
 var
-  Options: TOptionsCell12 absolute MAP.Pad6ED4;
+  Options: TOptionsFormSlotView absolute MAP.Pad6ED4;
 begin
   Options.Value.CloseOptionsWindow;
 end;
@@ -307,16 +307,16 @@ end;
 { ADDRESS: MAIN 0x000c0175 }
 procedure TOptionsScoresButton.Activate;
 type
-  TOptionsControl12 = packed record
+  TOptionsControlSlotView = packed record
     Pad: array[0..7] of Byte;
     Root: TControl;
   end;
 var
   SourceControl: TControl absolute MAP.HighscoreFormPtr;
-  Options: TOptionsControl12 absolute MAP.Pad6ED4;
+  Options: TOptionsControlSlotView absolute MAP.Pad6ED4;
 begin
   HIGHSCOR.ShowHighScoreWindow(DATMENU.PBlk8(MAP.HighscoreFormPtr)^);
-  DATMENU.PBlk8(MAP.HighscoreFormPtr)^.BC8C := 1;
+  DATMENU.PBlk8(MAP.HighscoreFormPtr)^.ReturnToOptions := 1;
   SourceControl.Enabled := True;
   Options.Root.Enabled := False;
 end;
@@ -341,21 +341,21 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000c01fa }
-procedure UpdateMusicTrackEnabled(N: Word; var Flag: Byte);
+procedure UpdateMusicTrackEnabled(TrackNumber: Word; var Enabled: Byte);
 type
-  TTrackFlags12 = packed record
+  TMusicTrackFlagsView = packed record
     Pad: array[0..7] of Byte;
-    Enabled: array[0..6] of Byte;
+    TrackEnabled: array[0..6] of Byte;
     Gap: Byte;
-    Selected: Word;
+    SelectedTrackIndex: Word;
   end;
 var
-  Tracks: TTrackFlags12 absolute MAP.EndingMusicStateView;
+  Tracks: TMusicTrackFlagsView absolute MAP.EndingMusicStateView;
 begin
-  if N - 1 = Tracks.Selected then
-    Flag := 1
+  if TrackNumber - 1 = Tracks.SelectedTrackIndex then
+    Enabled := 1
   else
-    Tracks.Enabled[N - 1] := Flag;
+    Tracks.TrackEnabled[TrackNumber - 1] := Enabled;
 end;
 {$F+}
 
@@ -403,47 +403,47 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000c02b7 }
-procedure SelectMusicTrack(N: Word; var Flag: Byte);
+procedure SelectMusicTrack(TrackNumber: Word; var Selected: Byte);
 type
-  TTrackFlags12 = packed record
+  TMusicTrackFlagsView = packed record
     Pad: array[0..7] of Byte;
-    Enabled: array[0..6] of Byte;
+    TrackEnabled: array[0..6] of Byte;
     Gap: Byte;
-    Selected: Word;
+    SelectedTrackIndex: Word;
   end;
-  POptions12 = ^TOptions12;
-  TOptions12 = packed record
+  POptionsWidgetView = ^TOptionsWidgetView;
+  TOptionsWidgetView = packed record
     Pad0: array[0..$17B] of Byte;
-    Canvas: LongInt;
+    OptionsImagePtr: LongInt;
     Pad180: array[0..$D5F] of Byte;
-    Radios: array[0..6] of packed array[0..$117] of Byte;
+    TrackToggles: array[0..6] of packed array[0..$117] of Byte;
   end;
-  TOptionsCell12 = packed record Pad: array[0..7] of Byte; Value: POptions12; end;
-  PMusic12 = ^TMusic12;
-  TMusic12 = packed record Pad: array[0..$187] of Byte; Player: TMediaPlayer; end;
+  TOptionsFormSlotView = packed record Pad: array[0..7] of Byte; Value: POptionsWidgetView; end;
+  PBackgroundMusicPlayerView = ^TBackgroundMusicPlayerView;
+  TBackgroundMusicPlayerView = packed record Pad: array[0..$187] of Byte; Player: TMediaPlayer; end;
   TTrackName12 = string[12];
   TTrackNames12 = array[0..6] of TTrackName12;
-  TTrackData12 = packed record Pad3000: array[0..$1D5] of Byte; Names: TTrackNames12; end;
+  TTrackFilenameDataView = packed record Pad3000: array[0..$1D5] of Byte; Names: TTrackNames12; end;
   TMusicPath12 = string[144];
   PMusicPath12 = ^TMusicPath12;
 var
-  Tracks: TTrackFlags12 absolute MAP.EndingMusicStateView;
-  Options: TOptionsCell12 absolute MAP.Pad6ED4;
-  Music: PMusic12 absolute MAP.BackgroundFormPtr;
+  Tracks: TMusicTrackFlagsView absolute MAP.EndingMusicStateView;
+  Options: TOptionsFormSlotView absolute MAP.Pad6ED4;
+  Music: PBackgroundMusicPlayerView absolute MAP.BackgroundFormPtr;
   { Logical $31d6..$3231 is seven 13-byte rows in adjacent DATAVAL chunks. }
-  TrackData: TTrackData12 absolute SCHLUSS.Data3000;
+  TrackData: TTrackFilenameDataView absolute SCHLUSS.Data3000;
 begin
-  if Tracks.Enabled[N - 1] <> 0 then
+  if Tracks.TrackEnabled[TrackNumber - 1] <> 0 then
   begin
     with Options.Value^ do
     begin
-      if N <> 1 then SEG24.PBitmapToggle(@Radios[0])^.ClearSelection(Pointer(Canvas));
-      if N <> 2 then SEG24.PBitmapToggle(@Radios[1])^.ClearSelection(Pointer(Canvas));
-      if N <> 3 then SEG24.PBitmapToggle(@Radios[2])^.ClearSelection(Pointer(Canvas));
-      if N <> 4 then SEG24.PBitmapToggle(@Radios[3])^.ClearSelection(Pointer(Canvas));
-      if N <> 5 then SEG24.PBitmapToggle(@Radios[4])^.ClearSelection(Pointer(Canvas));
-      if N <> 6 then SEG24.PBitmapToggle(@Radios[5])^.ClearSelection(Pointer(Canvas));
-      if N <> 7 then SEG24.PBitmapToggle(@Radios[6])^.ClearSelection(Pointer(Canvas));
+      if TrackNumber <> 1 then SEG24.PBitmapToggle(@TrackToggles[0])^.ClearSelection(Pointer(OptionsImagePtr));
+      if TrackNumber <> 2 then SEG24.PBitmapToggle(@TrackToggles[1])^.ClearSelection(Pointer(OptionsImagePtr));
+      if TrackNumber <> 3 then SEG24.PBitmapToggle(@TrackToggles[2])^.ClearSelection(Pointer(OptionsImagePtr));
+      if TrackNumber <> 4 then SEG24.PBitmapToggle(@TrackToggles[3])^.ClearSelection(Pointer(OptionsImagePtr));
+      if TrackNumber <> 5 then SEG24.PBitmapToggle(@TrackToggles[4])^.ClearSelection(Pointer(OptionsImagePtr));
+      if TrackNumber <> 6 then SEG24.PBitmapToggle(@TrackToggles[5])^.ClearSelection(Pointer(OptionsImagePtr));
+      if TrackNumber <> 7 then SEG24.PBitmapToggle(@TrackToggles[6])^.ClearSelection(Pointer(OptionsImagePtr));
     end;
     if DATEN.Pair005A[1] <> 0 then
     begin
@@ -451,8 +451,8 @@ begin
       Music^.Player.Eject;
       Music^.Player.Close;
     end;
-    Tracks.Selected := N - 1;
-    Music^.Player.FileName := PMusicPath12(@MAP.Pad4E8C[$7A])^ + TrackData.Names[N - 1];
+    Tracks.SelectedTrackIndex := TrackNumber - 1;
+    Music^.Player.FileName := PMusicPath12(@MAP.Pad4E8C[$7A])^ + TrackData.Names[TrackNumber - 1];
     if DATEN.Pair005A[1] <> 0 then
     begin
       Music^.Player.Open;
@@ -460,7 +460,7 @@ begin
     end;
   end
   else
-    Flag := 0;
+    Selected := 0;
 end;
 {$F+}
 
@@ -625,26 +625,26 @@ type
     Pad: array[0..$183] of Byte;
     Image: TControl;
   end;
-  POptions12 = ^TOptions12;
-  TOptions12 = packed record
+  POptionsWidgetView = ^TOptionsWidgetView;
+  TOptionsWidgetView = packed record
     Pad0: array[0..$17B] of Byte;
-    Canvas: LongInt;
+    OptionsImagePtr: LongInt;
     Pad180: array[0..$2A7F] of Byte;
-    Buttons: array[0..2] of packed array[0..$117] of Byte;
+    MapOverlayToggles: array[0..2] of packed array[0..$117] of Byte;
   end;
-  TOptionsCell12 = packed record
+  TOptionsFormSlotView = packed record
     Pad: array[0..7] of Byte;
-    Value: POptions12;
+    Value: POptionsWidgetView;
   end;
 var
-  Cell: TOptionsCell12 absolute MAP.Pad6ED4;
+  Cell: TOptionsFormSlotView absolute MAP.Pad6ED4;
 begin
   DATEN.Pair0058[0] := 1;
   DATEN.Pair0058[1] := 0;
   with Cell.Value^ do
   begin
-    SEG24.PBitmapToggle(@Buttons[1])^.ClearSelection(Pointer(Canvas));
-    SEG24.PBitmapToggle(@Buttons[2])^.ClearSelection(Pointer(Canvas));
+    SEG24.PBitmapToggle(@MapOverlayToggles[1])^.ClearSelection(Pointer(OptionsImagePtr));
+    SEG24.PBitmapToggle(@MapOverlayToggles[2])^.ClearSelection(Pointer(OptionsImagePtr));
   end;
   SCHIRM.RedrawMainMap(@PMain12(MAP.MainScreenFormPtr)^);
   PMain12(MAP.MainScreenFormPtr)^.Image.Refresh;
@@ -658,26 +658,26 @@ type
     Pad: array[0..$183] of Byte;
     Image: TControl;
   end;
-  POptions12 = ^TOptions12;
-  TOptions12 = packed record
+  POptionsWidgetView = ^TOptionsWidgetView;
+  TOptionsWidgetView = packed record
     Pad0: array[0..$17B] of Byte;
-    Canvas: LongInt;
+    OptionsImagePtr: LongInt;
     Pad180: array[0..$2A7F] of Byte;
-    Buttons: array[0..2] of packed array[0..$117] of Byte;
+    MapOverlayToggles: array[0..2] of packed array[0..$117] of Byte;
   end;
-  TOptionsCell12 = packed record
+  TOptionsFormSlotView = packed record
     Pad: array[0..7] of Byte;
-    Value: POptions12;
+    Value: POptionsWidgetView;
   end;
 var
-  Cell: TOptionsCell12 absolute MAP.Pad6ED4;
+  Cell: TOptionsFormSlotView absolute MAP.Pad6ED4;
 begin
   DATEN.Pair0058[0] := 0;
   DATEN.Pair0058[1] := 1;
   with Cell.Value^ do
   begin
-    SEG24.PBitmapToggle(@Buttons[0])^.ClearSelection(Pointer(Canvas));
-    SEG24.PBitmapToggle(@Buttons[2])^.ClearSelection(Pointer(Canvas));
+    SEG24.PBitmapToggle(@MapOverlayToggles[0])^.ClearSelection(Pointer(OptionsImagePtr));
+    SEG24.PBitmapToggle(@MapOverlayToggles[2])^.ClearSelection(Pointer(OptionsImagePtr));
   end;
   SCHIRM.RedrawMainMap(@PMain12(MAP.MainScreenFormPtr)^);
   PMain12(MAP.MainScreenFormPtr)^.Image.Refresh;
@@ -691,26 +691,26 @@ type
     Pad: array[0..$183] of Byte;
     Image: TControl;
   end;
-  POptions12 = ^TOptions12;
-  TOptions12 = packed record
+  POptionsWidgetView = ^TOptionsWidgetView;
+  TOptionsWidgetView = packed record
     Pad0: array[0..$17B] of Byte;
-    Canvas: LongInt;
+    OptionsImagePtr: LongInt;
     Pad180: array[0..$2A7F] of Byte;
-    Buttons: array[0..2] of packed array[0..$117] of Byte;
+    MapOverlayToggles: array[0..2] of packed array[0..$117] of Byte;
   end;
-  TOptionsCell12 = packed record
+  TOptionsFormSlotView = packed record
     Pad: array[0..7] of Byte;
-    Value: POptions12;
+    Value: POptionsWidgetView;
   end;
 var
-  Cell: TOptionsCell12 absolute MAP.Pad6ED4;
+  Cell: TOptionsFormSlotView absolute MAP.Pad6ED4;
 begin
   DATEN.Pair0058[0] := 0;
   DATEN.Pair0058[1] := 0;
   with Cell.Value^ do
   begin
-    SEG24.PBitmapToggle(@Buttons[0])^.ClearSelection(Pointer(Canvas));
-    SEG24.PBitmapToggle(@Buttons[1])^.ClearSelection(Pointer(Canvas));
+    SEG24.PBitmapToggle(@MapOverlayToggles[0])^.ClearSelection(Pointer(OptionsImagePtr));
+    SEG24.PBitmapToggle(@MapOverlayToggles[1])^.ClearSelection(Pointer(OptionsImagePtr));
   end;
   SCHIRM.RedrawMainMap(@PMain12(MAP.MainScreenFormPtr)^);
   PMain12(MAP.MainScreenFormPtr)^.Image.Refresh;

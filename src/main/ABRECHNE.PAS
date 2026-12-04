@@ -438,14 +438,14 @@ begin
         DATEN.Pair0068[4]:=0;
         PLong1(@DATEN.Pair0068[0])^:=0;
       end;
-      SCHLUSS.ShowGameOutcomeMovie(SCHLUSS.PMovieState13(PPointer1(@MAP.EndingMusicStateView[4])^)^);
+      SCHLUSS.ShowGameOutcomeMovie(SCHLUSS.PEndingWindowView(PPointer1(@MAP.EndingMusicStateView[4])^)^);
     end
     else if HasPlayerLostScenario then
     begin
       DATEN.Pair0070[1]:=0;
       PLong1(@DATEN.Pair0068[0])^:=0;
       DATEN.Pair0068[4]:=0;
-      SCHLUSS.ShowGameOutcomeMovie(SCHLUSS.PMovieState13(PPointer1(@MAP.EndingMusicStateView[4])^)^);
+      SCHLUSS.ShowGameOutcomeMovie(SCHLUSS.PEndingWindowView(PPointer1(@MAP.EndingMusicStateView[4])^)^);
     end;
 end;
 

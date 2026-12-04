@@ -12,16 +12,16 @@ type
   TBlk8 = packed record
     Pad180: array[0..$17F] of Byte;
     F180: Pointer;
-    F184: Pointer;
-    F188: Pointer;
-    F18C: Pointer;
+    PressedActionButtonBitmap: Pointer;
+    CategoryToggleBitmap: Pointer;
+    SelectedCategoryToggleBitmap: Pointer;
 {$IFDEF ENGLISH}
     Pad190: array[0..$1193] of Byte;
 {$ELSE}
     Pad190: array[0..$AF7] of Byte;
 {$ENDIF}
-    FC88: Pointer;
-    BC8C: Byte;
+    HighScoreBackgroundBitmap: Pointer;
+    ReturnToOptions: Byte;
   end;
   PBlk8 = ^TBlk8;
   TBlob8 = packed record

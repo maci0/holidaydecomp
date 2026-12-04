@@ -21,7 +21,7 @@ class SchlussResetTest(unittest.TestCase):
         text = (ROOT / "src/main/SCHLUSS.PAS").read_text()
         self.assertIn(
             "procedure TSchlussform.FormKeyDown(Sender: TObject; var Key: Word; "
-            "Shift: TShiftState);\nbegin\n  FinishEndingMovie(PMovieState13(Self)^);\nend;", text)
+            "Shift: TShiftState);\nbegin\n  FinishEndingMovie(PEndingWindowView(Self)^);\nend;", text)
 
     @unittest.skipUnless((ROOT / "original/holiday.exe").is_file()
                          and (ROOT / "bin/main/HOLIDAY.EXE").is_file(),
@@ -77,7 +77,7 @@ class SchlussResetTest(unittest.TestCase):
         declaration = "procedure SkipEndingTextLines(Stream:Pointer;LineCount:Word);"
         self.assertIn(declaration, implementation)
         self.assertGreater(implementation.index(declaration),
-                           implementation.index("procedure LoadEndingText(var Window:TMovieState13);"))
+                           implementation.index("procedure LoadEndingText(var Window:TEndingWindowView);"))
         prefix = implementation[:implementation.index(declaration)]
         self.assertEqual(prefix.rsplit("{$F", 1)[-1][:1], "-")
         caller = list(decompile.engine().disasm(native.segments[13].at(0x0288, 1783), 0x0288))

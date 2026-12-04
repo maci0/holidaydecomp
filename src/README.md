@@ -51,11 +51,11 @@ including SDK declarations and standalone probes.
 
 | Category | Combined | German define pass | English define pass |
 | --- | ---: | ---: | ---: |
-| Address or positional placeholders | 2,452 | 2,250 | 2,198 |
-| Unknown or layout names | 1,066 | 972 | 954 |
-| Conventional loop or coordinate names | 1,287 | 1,277 | 1,269 |
-| Descriptive candidates | 15,807 | 15,443 | 15,333 |
-| Total | 20,612 | 19,942 | 19,754 |
+| Address or positional placeholders | 2,152 | 2,007 | 1,960 |
+| Unknown or layout names | 1,063 | 972 | 954 |
+| Conventional loop or coordinate names | 1,265 | 1,255 | 1,247 |
+| Descriptive candidates | 16,146 | 15,722 | 15,607 |
+| Total | 20,626 | 19,956 | 19,768 |
 
 Rerun the census after edits to obtain current counts.
 

@@ -29,9 +29,9 @@ type
     function HandlePointerEvent(PointerX,PointerY:Word;ShiftState:Byte;C:Pointer):Boolean;virtual;
   end;
 
-procedure PopulateMapLoaderList(var A0: TObs7);
-procedure QueueSelectedMapLoad(var State: TObs7);
-procedure CloseMapLoader(var A0: TObs7);
+procedure PopulateMapLoaderList(var Loader: TMapLoaderControlState);
+procedure QueueSelectedMapLoad(var State: TMapLoaderControlState);
+procedure CloseMapLoader(var Loader: TMapLoaderControlState);
 
 
 type
@@ -69,7 +69,7 @@ type
   PCheck7 = ^TListSelectionView;
 begin
   if HasValidListSelection(PCheck7(@Self)^) then
-    QueueSelectedMapLoad(PObs7(LoadGameFormPtr)^);
+    QueueSelectedMapLoad(PMapLoaderControlState(LoadGameFormPtr)^);
 end;
 
 { ADDRESS: MAIN 0x000736a2 }
@@ -123,7 +123,7 @@ type
   PControl7 = ^TControl;
 begin
   PControl7(@MAP.StartFormPtr)^.Enabled := True;
-  CloseMapLoader(PObs7(LoadGameFormPtr)^);
+  CloseMapLoader(PMapLoaderControlState(LoadGameFormPtr)^);
 end;
 
 { ADDRESS: MAIN 0x00073836 }
@@ -131,8 +131,8 @@ procedure TLoaderLoadButton.Activate;
 type
   PCheck7 = ^TListSelectionView;
 begin
-  if HasValidListSelection(PCheck7(@PObs7(LoadGameFormPtr)^.Sub180)^) then
-    QueueSelectedMapLoad(PObs7(LoadGameFormPtr)^);
+  if HasValidListSelection(PCheck7(@PMapLoaderControlState(LoadGameFormPtr)^.MapList)^) then
+    QueueSelectedMapLoad(PMapLoaderControlState(LoadGameFormPtr)^);
 end;
 
 {$F-}
@@ -153,14 +153,14 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x0007389d }
-procedure PrependMapFileName(A0: string);
+procedure PrependMapFileName(FileName: string);
 var
   Node: PTextNode7;
   Head: PTextNode7 absolute MAP.Pad6ED4;
 begin
   GetMem(Node, SizeOf(TTextNode7));
   Node^.Next := Head;
-  Node^.Text := A0;
+  Node^.Text := FileName;
   Head := Node;
 end;
 {$F+}
@@ -171,15 +171,15 @@ function GetMapFileNameAt(Index: Integer): string;
 const
   Missing = 'Fehler!!';
 var
-  I: Integer;
+  NodeIndex: Integer;
   Node: PTextNode7;
   Head: PTextNode7 absolute MAP.Pad6ED4;
 begin
-  I := 0;
+  NodeIndex := 0;
   Node := Head;
-  while (I < Index) and (Node <> nil) do
+  while (NodeIndex < Index) and (Node <> nil) do
   begin
-    Inc(I);
+    Inc(NodeIndex);
     Node := Node^.Next;
   end;
   if Node <> nil then
@@ -219,9 +219,9 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x00073a13 }
-procedure PopulateMapLoaderList(var A0: TObs7);
+procedure PopulateMapLoaderList(var Loader: TMapLoaderControlState);
 var
-  I: Integer;
+  RowIndex: Integer;
   Store: TTextStore7 absolute MAP.Pad6ED4;
 begin
   if not Store.Loaded then
@@ -229,17 +229,17 @@ begin
     ScanMapFiles;
     Store.Loaded := True;
   end;
-  with A0.Sub180 do
+  with Loader.MapList do
   begin
-    for I := 1 to Store.Count do
-      Names^[I] := GetMapFileNameAt(I - 1);
+    for RowIndex := 1 to Store.Count do
+      Names^[RowIndex] := GetMapFileNameAt(RowIndex - 1);
     W1D := Store.Count;
     W1F := 1;
   end;
 end;
 
 { ADDRESS: MAIN 0x00073a95 }
-procedure QueueSelectedMapLoad(var State: TObs7);
+procedure QueueSelectedMapLoad(var State: TMapLoaderControlState);
 type
   TLoadTimer7 = packed record
     Pad0: array[0..$183] of Byte;
@@ -247,7 +247,7 @@ type
   end;
   PLoadTimer7 = ^TLoadTimer7;
 begin
-  DATEN.SelectedMapFileName := State.Sub180.Names^[State.Sub180.W1B] + '.map';
+  DATEN.SelectedMapFileName := State.MapList.Names^[State.MapList.W1B] + '.map';
   TForm(PPointer7(@MAP.StartFormPtr)^).Hide;
   PLoadTimer7(BackgroundFormPtr)^.Timer.Tag := 1000;
   MAP.PTRec6456(BackgroundFormPtr)^.B190 := 1;
@@ -280,7 +280,7 @@ begin
   PNativeLoaderUpButton(@UpButton)^.Initialize(
     @MAP.ShutdownObjects[7], @MAP.ShutdownObjects[8], '', 9, 57, 25, 28, 17);
   Store.Loaded := False;
-  PopulateMapLoaderList(PObs7(Self)^);
+  PopulateMapLoaderList(PMapLoaderControlState(Self)^);
   Height := 210;
   Width := 146;
   Bild.Height := Height;
@@ -303,7 +303,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00073dfa }
-procedure CloseMapLoader(var A0: TObs7);
+procedure CloseMapLoader(var Loader: TMapLoaderControlState);
 type
   PClose7 = ^TClose7;
   TClose7 = packed record
@@ -311,9 +311,9 @@ type
     Child: TObject;
   end;
 begin
-  TForm(@A0).Hide;
-  PClose7(@A0)^.Child.Free;
-  TForm(@A0).Close;
+  TForm(@Loader).Hide;
+  PClose7(@Loader)^.Child.Free;
+  TForm(@Loader).Close;
 end;
 
 { ADDRESS: MAIN 0x00073e24 }

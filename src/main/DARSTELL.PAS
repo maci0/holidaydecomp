@@ -30,18 +30,18 @@ procedure DrawInactiveModeButtons(Index: ShortInt);
 procedure ScrollMapView(X,Y:Integer);
 function GetViewCornerHeight(X, Y: Integer): Byte;
 function RotateTileKindAndFrame(var Tile: TTileKindView; Frame: Byte): Byte;
-procedure RedrawMapRect(A0, A1, A2, A3: Integer);
-function IsMapTileVisible(A0,A1:Integer):Boolean;
-procedure RedrawMapBetweenPoints(A0, A1, A2, A3: Integer);
-procedure RedrawBottomMapRows(A0: Integer);
-procedure RedrawTopMapRows(A0: Integer);
-procedure RedrawMapColumnRange(A0, A1: Integer);
+procedure RedrawMapRect(TileX, TileY, TileWidth, TileHeight: Integer);
+function IsMapTileVisible(TileX,TileY:Integer):Boolean;
+procedure RedrawMapBetweenPoints(FirstX, FirstY, LastX, LastY: Integer);
+procedure RedrawBottomMapRows(RowCount: Integer);
+procedure RedrawTopMapRows(RowCount: Integer);
+procedure RedrawMapColumnRange(FirstColumn, LastColumn: Integer);
 procedure RenderFullMapView;
 procedure LoadRenderTablesFromFile;
 procedure AllocateAndLoadRenderTables;
 procedure FreeRenderTables;
-procedure WriteRenderState(var A0:File);
-procedure ReadRenderState(var A0:File);
+procedure WriteRenderState(var StateFile:File);
+procedure ReadRenderState(var StateFile:File);
 
 
 implementation
@@ -822,149 +822,160 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000a21b7 }
-function IsProjectedMapRangeVisible(A, B, C, D, E, F: Integer): Boolean;
+function IsProjectedMapRangeVisible(FirstColumn, LastColumn, LowerRow, UpperRow, LowerBoundHeight,
+  UpperBoundHeight: Integer): Boolean;
+const
+  LastViewportColumn = 19;
 begin
-  IsProjectedMapRangeVisible := (A <= $13) and (B >= 0)
-    and (((F * 9) div 32) + 1 <= D)
-    and (((E * 9) div 32) + $2A >= C);
+  IsProjectedMapRangeVisible := (FirstColumn <= LastViewportColumn) and (LastColumn >= 0)
+    and (((UpperBoundHeight * 9) div 32) + 1 <= UpperRow)
+    and (((LowerBoundHeight * 9) div 32) + $2A >= LowerRow);
 end;
 {$F+}
 
 { ADDRESS: MAIN 0x000a21f9 }
-procedure RedrawMapRect(A0, A1, A2, A3: Integer);
+procedure RedrawMapRect(TileX, TileY, TileWidth, TileHeight: Integer);
 var
-  Temp,First,Last,Lower,Upper,Z1,Z2: Integer;
+  Projection,FirstColumn,LastColumn,LowerRow,UpperRow,LowerBoundHeight,UpperBoundHeight: Integer;
   ViewX: Integer absolute ViewportOriginX;
   ViewY: Integer absolute ViewportOriginY;
   ViewBias: Integer absolute ViewportParityBias;
 begin
   case DATEN.PredPair[0] of
     0: begin
-         First := A0-ViewX-(A1-ViewY)+ViewBias-A3;
-         Last := First+A2+A3-1;
-         Lower := A0-ViewX+A1-ViewY+1;
-         Upper := Lower+A2+A3-1-1;
-         Z1 := GetMaxCellHeight(A0,A1);
-         Z2 := GetMaxCellHeight(A0+A2-1,A1+A3-1);
+         FirstColumn := TileX-ViewX-(TileY-ViewY)+ViewBias-TileHeight;
+         LastColumn := FirstColumn+TileWidth+TileHeight-1;
+         LowerRow := TileX-ViewX+TileY-ViewY+1;
+         UpperRow := LowerRow+TileWidth+TileHeight-1-1;
+         LowerBoundHeight := GetMaxCellHeight(TileX,TileY);
+         UpperBoundHeight := GetMaxCellHeight(TileX+TileWidth-1,TileY+TileHeight-1);
        end;
     2: begin
-         Temp := A0-ViewX-(A1-ViewY)+ViewBias-A3;
-         First := 19-(Temp+A2+A3-1);
-         Last := 19-Temp;
-         Temp := A0-ViewX+A1-ViewY+1;
-         Upper := 26-Temp;
-         Lower := 26-(Temp+A2+A3-1-1);
-         Z1 := GetMaxCellHeight(A0+A2-1,A1+A3-1);
-         Z2 := GetMaxCellHeight(A0,A1);
+         Projection := TileX-ViewX-(TileY-ViewY)+ViewBias-TileHeight;
+         FirstColumn := 19-(Projection+TileWidth+TileHeight-1);
+         LastColumn := 19-Projection;
+         Projection := TileX-ViewX+TileY-ViewY+1;
+         UpperRow := 26-Projection;
+         LowerRow := 26-(Projection+TileWidth+TileHeight-1-1);
+         LowerBoundHeight := GetMaxCellHeight(TileX+TileWidth-1,TileY+TileHeight-1);
+         UpperBoundHeight := GetMaxCellHeight(TileX,TileY);
        end;
     1: begin
-         First := A0-ViewX+(A1-ViewY)-1;
-         Last := First+A2+A3-1;
-         Temp := A0-ViewX-(A1-ViewY)+ViewBias-A3;
-         Upper := 19-Temp;
-         Lower := Upper-A2-A3+1;
-         Z1 := GetMaxCellHeight(A0+A2-1,A1);
-         Z2 := GetMaxCellHeight(A0,A1+A3-1);
+         FirstColumn := TileX-ViewX+(TileY-ViewY)-1;
+         LastColumn := FirstColumn+TileWidth+TileHeight-1;
+         Projection := TileX-ViewX-(TileY-ViewY)+ViewBias-TileHeight;
+         UpperRow := 19-Projection;
+         LowerRow := UpperRow-TileWidth-TileHeight+1;
+         LowerBoundHeight := GetMaxCellHeight(TileX+TileWidth-1,TileY);
+         UpperBoundHeight := GetMaxCellHeight(TileX,TileY+TileHeight-1);
        end;
     3: begin
-         Temp := A0-ViewX+(A1-ViewY)-1;
-         First := 25-(Temp+A2+A3-1);
-         Last := 25-Temp;
-         Temp := A0-ViewX-(A1-ViewY)+ViewBias-A3;
-         Lower := Temp;
-         Upper := Temp+A2+A3-1;
-         Z1 := GetMaxCellHeight(A0+A2-1,A1);
-         Z2 := GetMaxCellHeight(A0,A1+A3-1);
+         Projection := TileX-ViewX+(TileY-ViewY)-1;
+         FirstColumn := 25-(Projection+TileWidth+TileHeight-1);
+         LastColumn := 25-Projection;
+         Projection := TileX-ViewX-(TileY-ViewY)+ViewBias-TileHeight;
+         LowerRow := Projection;
+         UpperRow := Projection+TileWidth+TileHeight-1;
+         LowerBoundHeight := GetMaxCellHeight(TileX+TileWidth-1,TileY);
+         UpperBoundHeight := GetMaxCellHeight(TileX,TileY+TileHeight-1);
        end;
   end;
-  if IsProjectedMapRangeVisible(First,Last,Lower,Upper,Z1,Z2) then
-    RedrawMapColumnRange(First,Last);
+  if IsProjectedMapRangeVisible(FirstColumn,LastColumn,LowerRow,UpperRow,LowerBoundHeight,UpperBoundHeight) then
+    RedrawMapColumnRange(FirstColumn,LastColumn);
 end;
 
 { ADDRESS: MAIN 0x000a245b }
-function IsMapTileVisible(A0,A1:Integer):Boolean;
+function IsMapTileVisible(TileX,TileY:Integer):Boolean;
 var
-  Temp,First,Last,Lower,Upper,Z1,Z2:Integer;
+  Projection,FirstColumn,LastColumn,LowerRow,UpperRow,FirstHeight,LastHeight:Integer;
   ViewX:Integer absolute ViewportOriginX;
   ViewY:Integer absolute ViewportOriginY;
   ViewBias:Integer absolute ViewportParityBias;
 begin
   case DATEN.PredPair[0] of
     0:begin
-      First:=A0-ViewX-(A1-ViewY)+ViewBias-1;
-      Last:=First+1;
-      Lower:=A0-ViewX+A1-ViewY+1;
-      Upper:=Lower;
-      Z1:=GetMaxCellHeight(A0,A1);
-      Z2:=GetMaxCellHeight(A0,A1);
+      FirstColumn:=TileX-ViewX-(TileY-ViewY)+ViewBias-1;
+      LastColumn:=FirstColumn+1;
+      LowerRow:=TileX-ViewX+TileY-ViewY+1;
+      UpperRow:=LowerRow;
+      FirstHeight:=GetMaxCellHeight(TileX,TileY);
+      LastHeight:=GetMaxCellHeight(TileX,TileY);
     end;
     2:begin
-      Temp:=A0-ViewX-(A1-ViewY)+ViewBias-1;
-      First:=19-(Temp+1);
-      Last:=19-Temp;
-      Temp:=A0-ViewX+A1-ViewY+1;
-      Upper:=26-Temp;
-      Lower:=26-Temp;
-      Z1:=GetMaxCellHeight(A0,A1);
-      Z2:=GetMaxCellHeight(A0,A1);
+      Projection:=TileX-ViewX-(TileY-ViewY)+ViewBias-1;
+      FirstColumn:=19-(Projection+1);
+      LastColumn:=19-Projection;
+      Projection:=TileX-ViewX+TileY-ViewY+1;
+      UpperRow:=26-Projection;
+      LowerRow:=26-Projection;
+      FirstHeight:=GetMaxCellHeight(TileX,TileY);
+      LastHeight:=GetMaxCellHeight(TileX,TileY);
     end;
     1:begin
-      First:=A0-ViewX+(A1-ViewY)-1;
-      Last:=First+1;
-      Temp:=A0-ViewX-(A1-ViewY)+ViewBias-1;
-      Upper:=19-Temp;
-      Lower:=Upper-1;
-      Z1:=GetMaxCellHeight(A0,A1);
-      Z2:=GetMaxCellHeight(A0,A1);
+      FirstColumn:=TileX-ViewX+(TileY-ViewY)-1;
+      LastColumn:=FirstColumn+1;
+      Projection:=TileX-ViewX-(TileY-ViewY)+ViewBias-1;
+      UpperRow:=19-Projection;
+      LowerRow:=UpperRow-1;
+      FirstHeight:=GetMaxCellHeight(TileX,TileY);
+      LastHeight:=GetMaxCellHeight(TileX,TileY);
     end;
     3:begin
-      Temp:=A0-ViewX+(A1-ViewY)-1;
-      First:=25-(Temp+1);
-      Last:=25-Temp;
-      Temp:=A0-ViewX-(A1-ViewY)+ViewBias-1;
-      Lower:=Temp;
-      Upper:=Temp+1;
-      Z1:=GetMaxCellHeight(A0,A1);
-      Z2:=GetMaxCellHeight(A0,A1);
+      Projection:=TileX-ViewX+(TileY-ViewY)-1;
+      FirstColumn:=25-(Projection+1);
+      LastColumn:=25-Projection;
+      Projection:=TileX-ViewX-(TileY-ViewY)+ViewBias-1;
+      LowerRow:=Projection;
+      UpperRow:=Projection+1;
+      FirstHeight:=GetMaxCellHeight(TileX,TileY);
+      LastHeight:=GetMaxCellHeight(TileX,TileY);
     end;
   end;
-  if IsProjectedMapRangeVisible(First,Last,Lower,Upper,Z1,Z2) then
+  if IsProjectedMapRangeVisible(FirstColumn,LastColumn,LowerRow,UpperRow,FirstHeight,LastHeight) then
     IsMapTileVisible:=True
   else IsMapTileVisible:=False;
 end;
 
 { ADDRESS: MAIN 0x000a264d }
-procedure RedrawMapBetweenPoints(A0, A1, A2, A3: Integer);
+procedure RedrawMapBetweenPoints(FirstX, FirstY, LastX, LastY: Integer);
 begin
-  RedrawMapRect(Word(MinInt32(A0, A2)), Word(MinInt32(A1, A3)),
-    Abs(A0 - A2) + 1, Abs(A1 - A3) + 1);
+  RedrawMapRect(Word(MinInt32(FirstX, LastX)), Word(MinInt32(FirstY, LastY)),
+    Abs(FirstX - LastX) + 1, Abs(FirstY - LastY) + 1);
 end;
 
 { ADDRESS: MAIN 0x000a2697 }
-procedure RedrawBottomMapRows(A0: Integer);
+procedure RedrawBottomMapRows(RowCount: Integer);
+const
+  LastViewportColumn = 19;
 begin
-  if A0 > 0 then
-    RenderMapColumns(0, $13, A0);
+  if RowCount > 0 then
+    RenderMapColumns(0, LastViewportColumn, RowCount);
 end;
 
 { ADDRESS: MAIN 0x000a26ae }
-procedure RedrawTopMapRows(A0: Integer);
+procedure RedrawTopMapRows(RowCount: Integer);
+const
+  LastViewportColumn = 19;
 begin
-  if A0 > 0 then
-    RenderMapColumns(0, $13, -A0);
+  if RowCount > 0 then
+    RenderMapColumns(0, LastViewportColumn, -RowCount);
 end;
 
 { ADDRESS: MAIN 0x000a26c8 }
-procedure RedrawMapColumnRange(A0, A1: Integer);
+procedure RedrawMapColumnRange(FirstColumn, LastColumn: Integer);
+const
+  LastViewportColumn = 19;
 begin
-  if (A1 >= 0) and (A0 <= 19) then
-    RenderMapColumns(Word(MaxInt32(A0, 0)), Word(MinInt32(A1, 19)), 0);
+  if (LastColumn >= 0) and (FirstColumn <= LastViewportColumn) then
+    RenderMapColumns(Word(MaxInt32(FirstColumn, 0)), Word(MinInt32(LastColumn, LastViewportColumn)), 0);
 end;
 
 { ADDRESS: MAIN 0x000a2700 }
 procedure RenderFullMapView;
+const
+  LastViewportColumn = 19;
 begin
-  RenderMapColumns(0, $13, 0);
+  RenderMapColumns(0, LastViewportColumn, 0);
 end;
 
 { ADDRESS: MAIN 0x000a271b }
@@ -1118,76 +1129,76 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000a2eaa }
-procedure WriteRenderState(var A0:File);
+procedure WriteRenderState(var StateFile:File);
 {$I-}
 begin
-  BlockWrite(A0,SlopeRotationTablePtr^,76);
-  BlockWrite(A0,RotatedUpperGroundTilesPtr^,160);
-  BlockWrite(A0,RotatedLowerGroundTilesPtr^,180);
-  BlockWrite(A0,RowStepXTablePtr^,16);
-  BlockWrite(A0,RowStepYTablePtr^,16);
-  BlockWrite(A0,ColumnTileXOffsetsPtr^,320);
-  BlockWrite(A0,RowTileXOffsetsPtr^,432);
-  BlockWrite(A0,ColumnTileYOffsetsPtr^,320);
-  BlockWrite(A0,RowTileYOffsetsPtr^,432);
-  BlockWrite(A0,RenderSpanWidth,2);
-  BlockWrite(A0,RenderHalfWidth,2);
-  BlockWrite(A0,RenderObjectElevation,2);
-  BlockWrite(A0,RenderRowParity,2);
-  BlockWrite(A0,RenderColumnParity,2);
-  BlockWrite(A0,RenderExtraRowIndex,2);
-  BlockWrite(A0,RenderColumnIndex,2);
-  BlockWrite(A0,RenderScreenX,2);
-  BlockWrite(A0,RenderScreenY,2);
-  BlockWrite(A0,RenderDestinationY,2);
-  BlockWrite(A0,RenderLimitY,2);
-  BlockWrite(A0,RenderWorldX,2);
-  BlockWrite(A0,RenderWorldY,2);
-  BlockWrite(A0,RenderGroundMaskPending,1);
-  BlockWrite(A0,RenderTerrainElevation,1);
-  BlockWrite(A0,RenderSlopeKind,1);
-  BlockWrite(A0,RenderGroundKind,1);
-  BlockWrite(A0,RenderStructureKind,1);
-  BlockWrite(A0,RenderTileVariant,1);
-  BlockWrite(A0,RenderDamageRectsPtr^,792);
-  BlockWrite(A0,RenderOwnerMarkRectsPtr^,576);
+  BlockWrite(StateFile,SlopeRotationTablePtr^,76);
+  BlockWrite(StateFile,RotatedUpperGroundTilesPtr^,160);
+  BlockWrite(StateFile,RotatedLowerGroundTilesPtr^,180);
+  BlockWrite(StateFile,RowStepXTablePtr^,16);
+  BlockWrite(StateFile,RowStepYTablePtr^,16);
+  BlockWrite(StateFile,ColumnTileXOffsetsPtr^,320);
+  BlockWrite(StateFile,RowTileXOffsetsPtr^,432);
+  BlockWrite(StateFile,ColumnTileYOffsetsPtr^,320);
+  BlockWrite(StateFile,RowTileYOffsetsPtr^,432);
+  BlockWrite(StateFile,RenderSpanWidth,2);
+  BlockWrite(StateFile,RenderHalfWidth,2);
+  BlockWrite(StateFile,RenderObjectElevation,2);
+  BlockWrite(StateFile,RenderRowParity,2);
+  BlockWrite(StateFile,RenderColumnParity,2);
+  BlockWrite(StateFile,RenderExtraRowIndex,2);
+  BlockWrite(StateFile,RenderColumnIndex,2);
+  BlockWrite(StateFile,RenderScreenX,2);
+  BlockWrite(StateFile,RenderScreenY,2);
+  BlockWrite(StateFile,RenderDestinationY,2);
+  BlockWrite(StateFile,RenderLimitY,2);
+  BlockWrite(StateFile,RenderWorldX,2);
+  BlockWrite(StateFile,RenderWorldY,2);
+  BlockWrite(StateFile,RenderGroundMaskPending,1);
+  BlockWrite(StateFile,RenderTerrainElevation,1);
+  BlockWrite(StateFile,RenderSlopeKind,1);
+  BlockWrite(StateFile,RenderGroundKind,1);
+  BlockWrite(StateFile,RenderStructureKind,1);
+  BlockWrite(StateFile,RenderTileVariant,1);
+  BlockWrite(StateFile,RenderDamageRectsPtr^,792);
+  BlockWrite(StateFile,RenderOwnerMarkRectsPtr^,576);
 end;
 {$I+}
 
 { ADDRESS: MAIN 0x000a313a }
-procedure ReadRenderState(var A0:File);
+procedure ReadRenderState(var StateFile:File);
 {$I-}
 begin
-  BlockRead(A0,SlopeRotationTablePtr^,76);
-  BlockRead(A0,RotatedUpperGroundTilesPtr^,160);
-  BlockRead(A0,RotatedLowerGroundTilesPtr^,180);
-  BlockRead(A0,RowStepXTablePtr^,16);
-  BlockRead(A0,RowStepYTablePtr^,16);
-  BlockRead(A0,ColumnTileXOffsetsPtr^,320);
-  BlockRead(A0,RowTileXOffsetsPtr^,432);
-  BlockRead(A0,ColumnTileYOffsetsPtr^,320);
-  BlockRead(A0,RowTileYOffsetsPtr^,432);
-  BlockRead(A0,RenderSpanWidth,2);
-  BlockRead(A0,RenderHalfWidth,2);
-  BlockRead(A0,RenderObjectElevation,2);
-  BlockRead(A0,RenderRowParity,2);
-  BlockRead(A0,RenderColumnParity,2);
-  BlockRead(A0,RenderExtraRowIndex,2);
-  BlockRead(A0,RenderColumnIndex,2);
-  BlockRead(A0,RenderScreenX,2);
-  BlockRead(A0,RenderScreenY,2);
-  BlockRead(A0,RenderDestinationY,2);
-  BlockRead(A0,RenderLimitY,2);
-  BlockRead(A0,RenderWorldX,2);
-  BlockRead(A0,RenderWorldY,2);
-  BlockRead(A0,RenderGroundMaskPending,1);
-  BlockRead(A0,RenderTerrainElevation,1);
-  BlockRead(A0,RenderSlopeKind,1);
-  BlockRead(A0,RenderGroundKind,1);
-  BlockRead(A0,RenderStructureKind,1);
-  BlockRead(A0,RenderTileVariant,1);
-  BlockRead(A0,RenderDamageRectsPtr^,792);
-  BlockRead(A0,RenderOwnerMarkRectsPtr^,576);
+  BlockRead(StateFile,SlopeRotationTablePtr^,76);
+  BlockRead(StateFile,RotatedUpperGroundTilesPtr^,160);
+  BlockRead(StateFile,RotatedLowerGroundTilesPtr^,180);
+  BlockRead(StateFile,RowStepXTablePtr^,16);
+  BlockRead(StateFile,RowStepYTablePtr^,16);
+  BlockRead(StateFile,ColumnTileXOffsetsPtr^,320);
+  BlockRead(StateFile,RowTileXOffsetsPtr^,432);
+  BlockRead(StateFile,ColumnTileYOffsetsPtr^,320);
+  BlockRead(StateFile,RowTileYOffsetsPtr^,432);
+  BlockRead(StateFile,RenderSpanWidth,2);
+  BlockRead(StateFile,RenderHalfWidth,2);
+  BlockRead(StateFile,RenderObjectElevation,2);
+  BlockRead(StateFile,RenderRowParity,2);
+  BlockRead(StateFile,RenderColumnParity,2);
+  BlockRead(StateFile,RenderExtraRowIndex,2);
+  BlockRead(StateFile,RenderColumnIndex,2);
+  BlockRead(StateFile,RenderScreenX,2);
+  BlockRead(StateFile,RenderScreenY,2);
+  BlockRead(StateFile,RenderDestinationY,2);
+  BlockRead(StateFile,RenderLimitY,2);
+  BlockRead(StateFile,RenderWorldX,2);
+  BlockRead(StateFile,RenderWorldY,2);
+  BlockRead(StateFile,RenderGroundMaskPending,1);
+  BlockRead(StateFile,RenderTerrainElevation,1);
+  BlockRead(StateFile,RenderSlopeKind,1);
+  BlockRead(StateFile,RenderGroundKind,1);
+  BlockRead(StateFile,RenderStructureKind,1);
+  BlockRead(StateFile,RenderTileVariant,1);
+  BlockRead(StateFile,RenderDamageRectsPtr^,792);
+  BlockRead(StateFile,RenderOwnerMarkRectsPtr^,576);
 end;
 {$I+}
 end.

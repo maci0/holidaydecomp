@@ -58,10 +58,10 @@ procedure SetScenario10BuildingChoiceCount;
 {$ENDIF}
 procedure InitializeAuctionBidLimits(Amount: LongInt);
 procedure AddBuildingToMatchingChoices(Building: Byte);
-procedure AssignActorBuildingChoice(A0, A1: Byte);
+procedure AssignActorBuildingChoice(BuildingKind, ActorIndex: Byte);
 procedure StepNextActorTask;
-procedure WriteBuildState(var F: File);
-procedure ReadBuildState(var F: File);
+procedure WriteBuildState(var StateFile: File);
+procedure ReadBuildState(var StateFile: File);
 procedure ResetActorBuildStates;
 procedure InitializeBuildState;
 procedure ReleaseBuildState;
@@ -725,40 +725,40 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x001513f6 }
-function PrepareActorBuildSearchSeed(A0: Byte): Boolean;
+function PrepareActorBuildSearchSeed(ActorIndex: Byte): Boolean;
 type
-  TCoords21 = array[2..2] of TBuildCoordinate;
-  PCoords21 = ^TCoords21;
-  PPCoords21 = ^PCoords21;
+  TActorBuildCoordinates = array[2..2] of TBuildCoordinate;
+  PActorBuildCoordinates = ^TActorBuildCoordinates;
+  PPActorBuildCoordinates = ^PActorBuildCoordinates;
 var
-  Coord: TBuildCoordinate;
+  SearchSeed: TBuildCoordinate;
   Found: Boolean;
 begin
   { shortcut: unchecked one-row view until the coordinate table allocation extent is established. }
-  Coord := PPCoords21(@MAP.Pad7080[$22])^^[A0];
-  Found := FindActorBuildSeedInRegion(A0, Coord);
+  SearchSeed := PPActorBuildCoordinates(@MAP.Pad7080[$22])^^[ActorIndex];
+  Found := FindActorBuildSeedInRegion(ActorIndex, SearchSeed);
   if Found then
-    PPCoords21(@MAP.Pad7080[$26])^^[A0] := Coord;
+    PPActorBuildCoordinates(@MAP.Pad7080[$26])^^[ActorIndex] := SearchSeed;
   PrepareActorBuildSearchSeed := Found;
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x00151454 }
-function FindActorBuildingPlacement(A0: Byte): Boolean;
+function FindActorBuildingPlacement(ActorIndex: Byte): Boolean;
 type
-  TCoords21 = array[2..2] of TBuildCoordinate;
-  PCoords21 = ^TCoords21;
-  PPCoords21 = ^PCoords21;
+  TActorBuildCoordinates = array[2..2] of TBuildCoordinate;
+  PActorBuildCoordinates = ^TActorBuildCoordinates;
+  PPActorBuildCoordinates = ^PActorBuildCoordinates;
 var
-  Coord: TBuildCoordinate;
+  BuildSite: TBuildCoordinate;
   Found: Boolean;
 begin
   { shortcut: unchecked one-row view until the coordinate table allocation extent is established. }
-  Coord := PPCoords21(@MAP.Pad7080[$26])^^[A0];
-  Found := FindActorBuildSiteNearSeed(A0, Coord);
+  BuildSite := PPActorBuildCoordinates(@MAP.Pad7080[$26])^^[ActorIndex];
+  Found := FindActorBuildSiteNearSeed(ActorIndex, BuildSite);
   if Found then
-    PPCoords21(@MAP.Pad7080[$22])^^[A0] := Coord;
+    PPActorBuildCoordinates(@MAP.Pad7080[$22])^^[ActorIndex] := BuildSite;
   FindActorBuildingPlacement := Found;
 end;
 {$F+}
@@ -832,10 +832,10 @@ end;
 { ADDRESS: MAIN 0x0015173b }
 function StepActorFootprintLeveling(Actor: Byte): Boolean;
 type
-  TFixed21 = packed record
+  TActorFootprintLevelingState = packed record
     Pad0: array[0..1] of Byte;
-    W0, W1, W2: array[1..8] of Word;
-    B0, B1: array[1..8] of Byte;
+    W0, W1, LevelingPhases: array[1..8] of Word;
+    TargetHeights, SampledTileOwners: array[1..8] of Byte;
   end;
   TCoords21 = array[2..8] of TBuildCoordinate;
   PCoords21 = ^TCoords21;
@@ -854,49 +854,52 @@ type
   end;
   TRules21 = array[0..255] of TRule21;
   PRules21 = ^TRules21;
+const
+  SelectLevelHeight = 0;
+  LevelFootprint = 1;
 var
   Cost: LongInt;
-  Coord: TBuildCoordinate;
-  Kind, Low, High, Level: Byte;
+  FootprintOrigin: TBuildCoordinate;
+  Kind, LowestHeight, HighestHeight, TargetHeight: Byte;
   I, J: Integer;
   Done: Boolean;
   Spare: Byte;
   Code: Word;
   RowCount, ColCount, Cols, Rows: Integer;
-  Fixed: TFixed21 absolute MAP.AIWaitTicks;
+  LevelingState: TActorFootprintLevelingState absolute MAP.AIWaitTicks;
 begin
-  if Fixed.W2[Actor] = 0 then
+  if LevelingState.LevelingPhases[Actor] = SelectLevelHeight then
   begin
-    Coord := PPCoords21(@MAP.Pad7080[$22])^^[Actor];
+    FootprintOrigin := PPCoords21(@MAP.Pad7080[$22])^^[Actor];
     Kind := PByte21(AIChosenBuildingTablePtr)^[Actor];
-    Low := DATEN.Pair00A2[0];
-    High := 0;
-    for I := Coord.X - 1 to PShapes21(Sel10Board)^[Kind].Width + Coord.X - 1 do
-      for J := Coord.Y - 1 to PShapes21(Sel10Board)^[Kind].Height + Coord.Y - 1 do
+    LowestHeight := DATEN.Pair00A2[0];
+    HighestHeight := 0;
+    for I := FootprintOrigin.X - 1 to PShapes21(Sel10Board)^[Kind].Width + FootprintOrigin.X - 1 do
+      for J := FootprintOrigin.Y - 1 to PShapes21(Sel10Board)^[Kind].Height + FootprintOrigin.Y - 1 do
       begin
-        Low := GFX.MinInt32(Low, TerrainHeightMap^[I, J]);
-        High := GFX.MaxInt32(High, TerrainHeightMap^[I, J]);
+        LowestHeight := GFX.MinInt32(LowestHeight, TerrainHeightMap^[I, J]);
+        HighestHeight := GFX.MaxInt32(HighestHeight, TerrainHeightMap^[I, J]);
       end;
-    Level := (High + Low) div 2;
-    if (Level > 0) and (Level < 10) and
-      (((PRules21(BuildingAttributesPtr)^[Kind].LevelMode = 0) and (Level <= 2)) or
-       ((PRules21(BuildingAttributesPtr)^[Kind].LevelMode = 1) and (Level >= 3)) or
+    TargetHeight := (HighestHeight + LowestHeight) div 2;
+    if (TargetHeight > 0) and (TargetHeight < 10) and
+      (((PRules21(BuildingAttributesPtr)^[Kind].LevelMode = 0) and (TargetHeight <= 2)) or
+       ((PRules21(BuildingAttributesPtr)^[Kind].LevelMode = 1) and (TargetHeight >= 3)) or
        (PRules21(BuildingAttributesPtr)^[Kind].LevelMode = 2)) then
     begin
-      Fixed.B0[Actor] := Level;
-      Fixed.W2[Actor] := 1;
+      LevelingState.TargetHeights[Actor] := TargetHeight;
+      LevelingState.LevelingPhases[Actor] := LevelFootprint;
       StepActorFootprintLeveling := False;
     end
     else
     begin
-      Fixed.W2[Actor] := 0;
+      LevelingState.LevelingPhases[Actor] := SelectLevelHeight;
       StepActorFootprintLeveling := True;
     end;
   end
-  else if Fixed.W2[Actor] = 1 then
+  else if LevelingState.LevelingPhases[Actor] = LevelFootprint then
   begin
     Cost := 0;
-    Coord := PPCoords21(@MAP.Pad7080[$22])^^[Actor];
+    FootprintOrigin := PPCoords21(@MAP.Pad7080[$22])^^[Actor];
     Kind := PByte21(AIChosenBuildingTablePtr)^[Actor];
     Done := False;
     Code := 0;
@@ -910,18 +913,18 @@ begin
       J := Random(Rows);
       while (RowCount <= Rows) and (not Done) do
       begin
-        if (TileOwnerIdMap^[I + Coord.X - 1, J + Coord.Y - 1] <> 0) and
-          (TileOwnerIdMap^[I + Coord.X - 1, J + Coord.Y - 1] <> Actor) then
+        if (TileOwnerIdMap^[I + FootprintOrigin.X - 1, J + FootprintOrigin.Y - 1] <> 0) and
+          (TileOwnerIdMap^[I + FootprintOrigin.X - 1, J + FootprintOrigin.Y - 1] <> Actor) then
         begin
-          Fixed.B1[Actor] := TileOwnerIdMap^[I + Coord.X - 1, J + Coord.Y - 1];
+          LevelingState.SampledTileOwners[Actor] := TileOwnerIdMap^[I + FootprintOrigin.X - 1, J + FootprintOrigin.Y - 1];
           Done := True;
           Code := 1;
         end
-        else if TerrainHeightMap^[I + Coord.X - 1, J + Coord.Y - 1] <>
-          GFX.MinInt32(10, Fixed.B0[Actor]) then
+        else if TerrainHeightMap^[I + FootprintOrigin.X - 1, J + FootprintOrigin.Y - 1] <>
+          GFX.MinInt32(10, LevelingState.TargetHeights[Actor]) then
         begin
-          Code := MAP.StepVertexTowardHeightWithCost(I + Coord.X - 1, J + Coord.Y - 1,
-            GFX.MinInt32(10, Fixed.B0[Actor]), Actor, Cost);
+          Code := MAP.StepVertexTowardHeightWithCost(I + FootprintOrigin.X - 1, J + FootprintOrigin.Y - 1,
+            GFX.MinInt32(10, LevelingState.TargetHeights[Actor]), Actor, Cost);
           Done := True;
         end;
         Inc(RowCount);
@@ -933,7 +936,7 @@ begin
     if (not Done) or (Code <> 0) then
     begin
       StepActorFootprintLeveling := True;
-      Fixed.W2[Actor] := 0;
+      LevelingState.LevelingPhases[Actor] := SelectLevelHeight;
     end
     else StepActorFootprintLeveling := False;
   end;
@@ -1399,9 +1402,9 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00152a60 }
-procedure BalanceActorLoans(A0: Byte);
+procedure BalanceActorLoans(ActorIndex: Byte);
 type
-  TFlags21 = array[1..8] of Byte;
+  TLoanRequestFlags = array[1..8] of Byte;
   TCharge21 = packed record
     Pad0: array[0..7] of Byte;
     case Byte of
@@ -1410,13 +1413,13 @@ type
   end;
 var
   Charge: TCharge21 absolute MAP.Pad64C2;
-  Flags: TFlags21 absolute MAP.G6F28;
+  LoanRequestFlags: TLoanRequestFlags absolute MAP.G6F28;
 begin
-  while (GetActorBalance(A0) < 0) and (Flags[A0] = 0) do
-    TryTakeActorLoan(Charge.Value, A0);
-  while (GetActorBalance(A0) > Charge.Value) and
-    (SEG15.GetActorLoanBalance(A0) >= Charge.Value) do
-    TryRepayActorLoan(Charge.Value, A0);
+  while (GetActorBalance(ActorIndex) < 0) and (LoanRequestFlags[ActorIndex] = 0) do
+    TryTakeActorLoan(Charge.Value, ActorIndex);
+  while (GetActorBalance(ActorIndex) > Charge.Value) and
+    (SEG15.GetActorLoanBalance(ActorIndex) >= Charge.Value) do
+    TryRepayActorLoan(Charge.Value, ActorIndex);
 end;
 {$F+}
 
@@ -1502,11 +1505,11 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x00152cc1 }
-procedure AssignActorBuildingChoice(A0, A1: Byte);
+procedure AssignActorBuildingChoice(BuildingKind, ActorIndex: Byte);
 begin
-  PByte21(AITaskStateTablePtr)^[A1] := 1;
-  PByte21(AIChosenBuildingTablePtr)^[A1] := A0;
-  PByte21(AIBuildStateTablePtr)^[A1] := 2;
+  PByte21(AITaskStateTablePtr)^[ActorIndex] := 1;
+  PByte21(AIChosenBuildingTablePtr)^[ActorIndex] := BuildingKind;
+  PByte21(AIBuildStateTablePtr)^[ActorIndex] := 2;
 end;
 
 {$F-}
@@ -1613,7 +1616,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00153080 }
-procedure WriteBuildState(var F: File);
+procedure WriteBuildState(var StateFile: File);
 {$I-}
 type
   TPlayerCoordinateQueues = array[2..8] of GFX.TCoordinateQueue;
@@ -1629,40 +1632,40 @@ var
   Actor: Byte;
   Fixed: TSaveFixed21 absolute MAP.AIWaitTicks;
 begin
-  BlockWrite(F, Fixed.A, 16);
-  BlockWrite(F, Fixed.B, 16);
-  BlockWrite(F, Fixed.C, 16);
-  BlockWrite(F, Fixed.D, 8);
-  BlockWrite(F, Fixed.E, 8);
-  BlockWrite(F, PPointer21(@MAP.Pad7080[$22])^^, 28);
-  BlockWrite(F, PPointer21(@MAP.Pad7080[$26])^^, 28);
-  BlockWrite(F, PPointer21(@MAP.Pad7080[$2A])^^, 28);
-  BlockWrite(F, PPointer21(@MAP.Pad7080[$2E])^^, 7);
-  BlockWrite(F, PPointer21(@MAP.Pad7080[$32])^^, 14);
-  BlockWrite(F, PPointer21(@MAP.Pad7080[$36])^^, 14);
-  BlockWrite(F, PPointer21(@MAP.Pad7080[$3A])^^, 14);
-  BlockWrite(F, PPointer21(@MAP.Pad7080[$3E])^^, 14);
-  BlockWrite(F, MAP.Pad7080[$42], 4);
-  BlockWrite(F, AIBuildStateTablePtr^, 7);
-  BlockWrite(F, AITaskStateTablePtr^, 7);
-  BlockWrite(F, AIChosenCategoryTablePtr^, 7);
-  BlockWrite(F, AIBuildBeforeCoverageFlags^, 7);
-  BlockWrite(F, AIInitialRouteFlags^, 7);
-  BlockWrite(F, AIChosenBuildingTablePtr^, 7);
-  BlockWrite(F, AIBuildStepStateTablePtr^, 84);
+  BlockWrite(StateFile, Fixed.A, 16);
+  BlockWrite(StateFile, Fixed.B, 16);
+  BlockWrite(StateFile, Fixed.C, 16);
+  BlockWrite(StateFile, Fixed.D, 8);
+  BlockWrite(StateFile, Fixed.E, 8);
+  BlockWrite(StateFile, PPointer21(@MAP.Pad7080[$22])^^, 28);
+  BlockWrite(StateFile, PPointer21(@MAP.Pad7080[$26])^^, 28);
+  BlockWrite(StateFile, PPointer21(@MAP.Pad7080[$2A])^^, 28);
+  BlockWrite(StateFile, PPointer21(@MAP.Pad7080[$2E])^^, 7);
+  BlockWrite(StateFile, PPointer21(@MAP.Pad7080[$32])^^, 14);
+  BlockWrite(StateFile, PPointer21(@MAP.Pad7080[$36])^^, 14);
+  BlockWrite(StateFile, PPointer21(@MAP.Pad7080[$3A])^^, 14);
+  BlockWrite(StateFile, PPointer21(@MAP.Pad7080[$3E])^^, 14);
+  BlockWrite(StateFile, MAP.Pad7080[$42], 4);
+  BlockWrite(StateFile, AIBuildStateTablePtr^, 7);
+  BlockWrite(StateFile, AITaskStateTablePtr^, 7);
+  BlockWrite(StateFile, AIChosenCategoryTablePtr^, 7);
+  BlockWrite(StateFile, AIBuildBeforeCoverageFlags^, 7);
+  BlockWrite(StateFile, AIInitialRouteFlags^, 7);
+  BlockWrite(StateFile, AIChosenBuildingTablePtr^, 7);
+  BlockWrite(StateFile, AIBuildStepStateTablePtr^, 84);
   for Actor := 2 to DATEN.Data1400[$79] do
   begin
-    GFX.WriteCoordinateQueue(F, PPPlayerCoordinateQueues(@MAP.AIQueueAndChoiceStorage[0])^^[Actor]);
-    GFX.WriteCoordinateQueue(F, PPPlayerCoordinateQueues(@MAP.AIQueueAndChoiceStorage[4])^^[Actor]);
+    GFX.WriteCoordinateQueue(StateFile, PPPlayerCoordinateQueues(@MAP.AIQueueAndChoiceStorage[0])^^[Actor]);
+    GFX.WriteCoordinateQueue(StateFile, PPPlayerCoordinateQueues(@MAP.AIQueueAndChoiceStorage[4])^^[Actor]);
   end;
-  BlockWrite(F, PPointer21(@MAP.AIQueueAndChoiceStorage[8])^^, 533);
-  BlockWrite(F, AIBuildingRulesTablePtr^, 91);
-  BlockWrite(F, AIBuildStateText, 256);
+  BlockWrite(StateFile, PPointer21(@MAP.AIQueueAndChoiceStorage[8])^^, 533);
+  BlockWrite(StateFile, AIBuildingRulesTablePtr^, 91);
+  BlockWrite(StateFile, AIBuildStateText, 256);
 end;
 {$I+}
 
 { ADDRESS: MAIN 0x001532ec }
-procedure ReadBuildState(var F: File);
+procedure ReadBuildState(var StateFile: File);
 {$I-}
 type
   TPlayerCoordinateQueues = array[2..8] of GFX.TCoordinateQueue;
@@ -1678,35 +1681,35 @@ var
   Actor: Byte;
   Fixed: TSaveFixed21 absolute MAP.AIWaitTicks;
 begin
-  BlockRead(F, Fixed.A, 16);
-  BlockRead(F, Fixed.B, 16);
-  BlockRead(F, Fixed.C, 16);
-  BlockRead(F, Fixed.D, 8);
-  BlockRead(F, Fixed.E, 8);
-  BlockRead(F, PPointer21(@MAP.Pad7080[$22])^^, 28);
-  BlockRead(F, PPointer21(@MAP.Pad7080[$26])^^, 28);
-  BlockRead(F, PPointer21(@MAP.Pad7080[$2A])^^, 28);
-  BlockRead(F, PPointer21(@MAP.Pad7080[$2E])^^, 7);
-  BlockRead(F, PPointer21(@MAP.Pad7080[$32])^^, 14);
-  BlockRead(F, PPointer21(@MAP.Pad7080[$36])^^, 14);
-  BlockRead(F, PPointer21(@MAP.Pad7080[$3A])^^, 14);
-  BlockRead(F, PPointer21(@MAP.Pad7080[$3E])^^, 14);
-  BlockRead(F, MAP.Pad7080[$42], 4);
-  BlockRead(F, AIBuildStateTablePtr^, 7);
-  BlockRead(F, AITaskStateTablePtr^, 7);
-  BlockRead(F, AIChosenCategoryTablePtr^, 7);
-  BlockRead(F, AIBuildBeforeCoverageFlags^, 7);
-  BlockRead(F, AIInitialRouteFlags^, 7);
-  BlockRead(F, AIChosenBuildingTablePtr^, 7);
-  BlockRead(F, AIBuildStepStateTablePtr^, 84);
+  BlockRead(StateFile, Fixed.A, 16);
+  BlockRead(StateFile, Fixed.B, 16);
+  BlockRead(StateFile, Fixed.C, 16);
+  BlockRead(StateFile, Fixed.D, 8);
+  BlockRead(StateFile, Fixed.E, 8);
+  BlockRead(StateFile, PPointer21(@MAP.Pad7080[$22])^^, 28);
+  BlockRead(StateFile, PPointer21(@MAP.Pad7080[$26])^^, 28);
+  BlockRead(StateFile, PPointer21(@MAP.Pad7080[$2A])^^, 28);
+  BlockRead(StateFile, PPointer21(@MAP.Pad7080[$2E])^^, 7);
+  BlockRead(StateFile, PPointer21(@MAP.Pad7080[$32])^^, 14);
+  BlockRead(StateFile, PPointer21(@MAP.Pad7080[$36])^^, 14);
+  BlockRead(StateFile, PPointer21(@MAP.Pad7080[$3A])^^, 14);
+  BlockRead(StateFile, PPointer21(@MAP.Pad7080[$3E])^^, 14);
+  BlockRead(StateFile, MAP.Pad7080[$42], 4);
+  BlockRead(StateFile, AIBuildStateTablePtr^, 7);
+  BlockRead(StateFile, AITaskStateTablePtr^, 7);
+  BlockRead(StateFile, AIChosenCategoryTablePtr^, 7);
+  BlockRead(StateFile, AIBuildBeforeCoverageFlags^, 7);
+  BlockRead(StateFile, AIInitialRouteFlags^, 7);
+  BlockRead(StateFile, AIChosenBuildingTablePtr^, 7);
+  BlockRead(StateFile, AIBuildStepStateTablePtr^, 84);
   for Actor := 2 to DATEN.Data1400[$79] do
   begin
-    GFX.ReadCoordinateQueue(F, PPPlayerCoordinateQueues(@MAP.AIQueueAndChoiceStorage[0])^^[Actor]);
-    GFX.ReadCoordinateQueue(F, PPPlayerCoordinateQueues(@MAP.AIQueueAndChoiceStorage[4])^^[Actor]);
+    GFX.ReadCoordinateQueue(StateFile, PPPlayerCoordinateQueues(@MAP.AIQueueAndChoiceStorage[0])^^[Actor]);
+    GFX.ReadCoordinateQueue(StateFile, PPPlayerCoordinateQueues(@MAP.AIQueueAndChoiceStorage[4])^^[Actor]);
   end;
-  BlockRead(F, PPointer21(@MAP.AIQueueAndChoiceStorage[8])^^, 533);
-  BlockRead(F, AIBuildingRulesTablePtr^, 91);
-  BlockRead(F, AIBuildStateText, 256);
+  BlockRead(StateFile, PPointer21(@MAP.AIQueueAndChoiceStorage[8])^^, 533);
+  BlockRead(StateFile, AIBuildingRulesTablePtr^, 91);
+  BlockRead(StateFile, AIBuildStateText, 256);
 end;
 {$I+}
 

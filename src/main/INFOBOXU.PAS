@@ -153,11 +153,11 @@ type
     Pad: array[0..0] of Byte;
   end;
   PBlob7 = ^TBlob7;
-  PObs7 = ^TObs7;
-  TObs7 = packed record
+  PMapLoaderControlState = ^TMapLoaderControlState;
+  TMapLoaderControlState = packed record
     Pad0: array[0..$17B] of Byte;
     F17C: PBlob7;
-    Sub180: TSub7;
+    MapList: TSub7;
     Items: array[0..3] of TItemO7;
     Sub5F9: TSub7;
   end;

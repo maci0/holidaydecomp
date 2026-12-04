@@ -6529,14 +6529,14 @@ class NativeRecoveryTest(unittest.TestCase):
     def test_track_selection_keeps_deselection_media_order_and_name_extent(self) -> None:
         import gen_tree
         body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[12] if d.startswith('procedure SelectMusicTrack('))
-        choices = re.findall(r'if N <> ([1-7]) then SEG24\.PBitmapToggle\(@Radios\[([0-6])\]\)\^\.ClearSelection\(Pointer\(Canvas\)\);', body)
+        choices = re.findall(r'if TrackNumber <> ([1-7]) then SEG24\.PBitmapToggle\(@TrackToggles\[([0-6])\]\)\^\.ClearSelection\(Pointer\(OptionsImagePtr\)\);', body)
         self.assertEqual(choices, [(str(i), str(i - 1)) for i in range(1, 8)])
         self.assertIn('TTrackName12 = string[12];', body)
         self.assertIn('TTrackNames12 = array[0..6] of TTrackName12;', body)
-        self.assertIn('TrackData: TTrackData12 absolute DataVal.Data3000;', body)
-        self.assertTrue(body.endswith('  else\n    Flag := 0;\nend;'))
+        self.assertIn('TrackData: TTrackFilenameDataView absolute DataVal.Data3000;', body)
+        self.assertTrue(body.endswith('  else\n    Selected := 0;\nend;'))
         operations = ['Music^.Player.Stop;', 'Music^.Player.Eject;', 'Music^.Player.Close;',
-                      'Tracks.Selected := N - 1;', 'Music^.Player.FileName :=',
+                      'Tracks.SelectedTrackIndex := TrackNumber - 1;', 'Music^.Player.FileName :=',
                       'Music^.Player.Open;', 'Music^.Player.Play;']
         self.assertEqual([body.index(x) for x in operations], sorted(body.index(x) for x in operations))
         original = _image().data_segment().data
@@ -6569,22 +6569,23 @@ class NativeRecoveryTest(unittest.TestCase):
         import decompile
         import gen_tree
         body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('procedure QueueNewsMessage('))
-        self.assertIn('(Queue^[I].Stamp = -1) or (I = 25)', body)
-        self.assertIn('for J := 0 to 24 do', body)
-        self.assertIn('Queue^[J].Text := Queue^[J + 1].Text;', body)
-        for field in ('Stamp', 'N0', 'N1', 'V0', 'V1', 'Code', 'Kind', 'CoordA', 'CoordB'):
-            self.assertIn(f'Queue^[J].{field} := Queue^[J + 1].{field};', body)
-        self.assertIn('Integer(A0 * 3) + LongInt(Random(3))', body)
+        self.assertIn('(Queue^[SlotIndex].Stamp = -1) or (SlotIndex = 25)', ' '.join(body.split()).replace('] .', '].'))
+        self.assertIn('for ShiftIndex := 0 to 24 do', body)
+        self.assertIn('Queue^[ShiftIndex].DateText := Queue^[ShiftIndex + 1].DateText;', ' '.join(body.split()).replace('] .', '].'))
+        for field in ('Stamp', 'FirstNameIndex', 'SecondNameIndex', 'FirstAmount', 'SecondAmount',
+                      'TemplateCode', 'Kind', 'EventPoint', 'PreviousViewportOrigin'):
+            self.assertIn(f'Queue^[ShiftIndex].{field} := Queue^[ShiftIndex + 1].{field};', ' '.join(body.split()).replace('] .', '].'))
+        self.assertIn('Integer(MessageKind * 3) + LongInt(Random(3))', ' '.join(body.split()).replace('] .', '].'))
         self.assertTrue(all(len(line) <= 126 for line in body.splitlines()))
         self.assertNotIn('TGetter9', body)
         self.assertIn('GFX.FormatCalendarDate(GFX.PCalendarTextView(MAP.GameCalendar)^)', body)
-        self.assertEqual(body.count('if Flag then'), 4)
+        self.assertEqual(body.count('if CenterOnEvent then'), 4)
         self.assertEqual(body.count(".Sound <> 'kein'"), 5)
         self.assertEqual(body.count('TV.MediaPlayer2.Open;'), 5)
         self.assertEqual(body.count('Ticks := WinProcs.GetTickCount;'), 5)
         self.assertEqual(628 + 3 * 145 + 1, 1064)
         self.assertIn('Categories: TCategories9 absolute DataVal.NewsCategoryByMessageKind;', body)
-        self.assertIn('case Categories.Kind[A0] of', body)
+        self.assertIn('case Categories.Kind[MessageKind] of', body)
         self.assertNotIn('Pad1984:', body)
         original = _image().data_segment().data
         table = original[0x199E:0x1A52]
@@ -6632,7 +6633,7 @@ class NativeRecoveryTest(unittest.TestCase):
         import gen_tree
         body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('procedure ShowNewsEntry('))
         self.assertIn('if MAP.NewsQueueEmptyFlag = 0 then', body)
-        self.assertIn('GFX.NormalizeMapPoint(MAP.PLong22(@Queue^[Index].AX)^, Base);', body)
+        self.assertIn('GFX.NormalizeMapPoint(MAP.PLong22(@Queue^[Index].EventX)^, Base);', ' '.join(body.split()).replace('] .', '].'))
         self.assertIn('GFX.PSel6(MAP.Sel10Board)^[Kind].W6 - 1', body)
         self.assertIn('PIntegerTile9(@GFX.PSel6(MAP.Sel10Board)^[Kind].B8)^ - 1', body)
         self.assertIn('ANIM.SpawnActorAtPosition(MAP.PLong22(@Pos)^, $46);', body)
@@ -6647,8 +6648,8 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(body.count('SOUND.PlaySoundEffect($A);'), 5)
         self.assertIn('Integer(MAP.SelectedNewsIndex) > 0', body)
         self.assertIn('Integer(MAP.SelectedNewsIndex) < Integer(MAP.W6664)', body)
-        self.assertIn('Queue^[MAP.SelectedNewsIndex].BX, Queue^[MAP.SelectedNewsIndex].BY', body)
-        self.assertIn('Queue^[MAP.SelectedNewsIndex].AX, Queue^[MAP.SelectedNewsIndex].AY', body)
+        self.assertIn('Queue^[MAP.SelectedNewsIndex].PreviousViewportX, Queue^[MAP.SelectedNewsIndex].PreviousViewportY', ' '.join(body.split()).replace('] .', '].'))
+        self.assertIn('Queue^[MAP.SelectedNewsIndex].EventX, Queue^[MAP.SelectedNewsIndex].EventY', ' '.join(body.split()).replace('] .', '].'))
         self.assertIn('MAP.B6663 := 1;\n  if MAP.B6662 = 1 then\n    CloseNewsMonitor;\n  if MAP.B6662 = 0 then', body)
 
     def test_house_button_press_keeps_independent_regions_and_sprite_columns(self) -> None:
@@ -6684,7 +6685,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('Image, Video, Sound: string[12];', body)
         self.assertEqual(body.count('WinProcs.BitBlt('), 3)
         self.assertEqual(body.count('GFX.DrawBitmapText('), 2)
-        self.assertIn('Queue^[Index].Text);', body)
+        self.assertIn('Queue^[Index].DateText);', ' '.join(body.split()).replace('] .', '].'))
         self.assertIn('FormatNewsMessage(Index));', body)
         self.assertIn('$36, $48, $7D, $7D', body)
         self.assertIn('TV.tvimage.Refresh;', body)
@@ -6709,12 +6710,12 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertNotIn('TValueText9', body)
         self.assertEqual(body.count('GFX.FormatScaledInteger('), 2)
         self.assertNotIn('IntToStr(', body)
-        self.assertEqual(body.count('Inc(I);'), 8)
-        self.assertEqual(body.count("S := S + ' ';"), 3)
-        self.assertIn('until Texts[Queue^[Index].Code mod 3]^[Queue^[Index].Code div 3, I] =', body)
+        self.assertEqual(body.count('Inc(TemplateCharIndex)'), 8)
+        self.assertEqual(body.count("FormattedMessage := FormattedMessage + ' ';"), 3)
+        self.assertIn('until Texts[Queue^[Index].TemplateCode mod 3]^[Queue^[Index].TemplateCode div 3, TemplateCharIndex] =', ' '.join(body.split()).replace('] .', '].'))
         self.assertIn('array[0..8] of string;', body)
         self.assertIn('array[0..89, 0..255] of Char;', body)
-        self.assertIn('FormatNewsMessage := S;', body)
+        self.assertIn('FormatNewsMessage := FormattedMessage;', body)
 
     def test_house_keyboard_keeps_static_links_and_alt_f4_key_value(self) -> None:
         import decompile
@@ -6733,8 +6734,8 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('if (Shift = []) or (Shift = [ssShift]) then', body)
         self.assertIn('else if Shift = [ssAlt] then', body)
         self.assertIn('Key := $FF;', body)
-        self.assertIn('Queue^[MAP.SelectedNewsIndex].BX, Queue^[MAP.SelectedNewsIndex].BY', body)
-        self.assertIn('Queue^[MAP.SelectedNewsIndex].AX, Queue^[MAP.SelectedNewsIndex].AY', body)
+        self.assertIn('Queue^[MAP.SelectedNewsIndex].PreviousViewportX, Queue^[MAP.SelectedNewsIndex].PreviousViewportY', ' '.join(body.split()).replace('] .', '].'))
+        self.assertIn('Queue^[MAP.SelectedNewsIndex].EventX, Queue^[MAP.SelectedNewsIndex].EventY', ' '.join(body.split()).replace('] .', '].'))
 
     def test_overview_refresh_calls_preserve_native_image_receivers(self) -> None:
         import collections
@@ -7688,12 +7689,15 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual((instructions[-1].mnemonic, instructions[-1].op_str), ('retf', '0x14'))
         decl, body, _ = next(row for row in gen_tree._RECOVERED_FREE_BODIES[9]
                             if row[0].startswith('procedure QueueNewsMessage('))
-        self.assertIn('A0, A1, A2: Word; A3, A4, A5: LongInt; Flag: Boolean', decl)
-        self.assertEqual(body.splitlines()[0], decl)
-        for field, parameter in (('N0', 'A1'), ('N1', 'A2'), ('V0', 'A3'),
-                                 ('V1', 'A4'), ('CoordA', 'A5'), ('Kind', 'A0')):
-            self.assertIn(f'Queue^[MAP.SelectedNewsIndex].{field} := {parameter};', body)
-        self.assertIn('MAP.NewsCenterOnEvent := Ord(Flag);', body)
+        self.assertIn('MessageKind, FirstNameIndex, SecondNameIndex: Word; '
+                      'FirstAmount, SecondAmount, EventPosition: LongInt; CenterOnEvent: Boolean',
+                      ' '.join(decl.split()))
+        self.assertTrue(body.startswith(decl + '\n'))
+        for field, parameter in (('FirstNameIndex', 'FirstNameIndex'), ('SecondNameIndex', 'SecondNameIndex'),
+                                 ('FirstAmount', 'FirstAmount'), ('SecondAmount', 'SecondAmount'),
+                                 ('EventPoint', 'EventPosition'), ('Kind', 'MessageKind')):
+            self.assertIn(f'Queue^[MAP.SelectedNewsIndex].{field} := {parameter};', ' '.join(body.split()).replace('] .', '].'))
+        self.assertIn('MAP.NewsCenterOnEvent := Ord(CenterOnEvent);', ' '.join(body.split()).replace('] .', '].'))
 
 
     def test_tv_drag_and_keyboard_forwarding_match_complete_native_bodies(self) -> None:
@@ -7839,7 +7843,7 @@ class NativeRecoveryTest(unittest.TestCase):
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[12]
                     if decl.startswith('procedure TOptionsScoresButton.Activate;'))
         self.assertIn('HIGHSCOR.ShowHighScoreWindow(DATMENU.PBlk8(MAP.HighscoreFormPtr)^);', body)
-        self.assertIn('DATMENU.PBlk8(MAP.HighscoreFormPtr)^.BC8C := 1;', body)
+        self.assertIn('DATMENU.PBlk8(MAP.HighscoreFormPtr)^.ReturnToOptions := 1;', body)
         self.assertIn('SourceControl.Enabled := True;', body)
         self.assertIn('Options.Root.Enabled := False;', body)
 
@@ -8088,10 +8092,10 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(instructions[-1].op_str, '6')
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[12]
                     if decl.startswith('procedure UpdateMusicTrackEnabled('))
-        self.assertIn('TTrackFlags12 absolute MAP.EndingMusicStateView', body)
+        self.assertIn('TMusicTrackFlagsView absolute MAP.EndingMusicStateView', body)
         self.assertIn('Pad: array[0..7] of Byte;', body)
-        self.assertIn('Enabled: array[0..6] of Byte;', body)
-        self.assertIn('Gap: Byte;\n    Selected: Word;', body)
+        self.assertIn('TrackEnabled: array[0..6] of Byte;', body)
+        self.assertIn('Gap: Byte;\n    SelectedTrackIndex: Word;', body)
         self.assertEqual(0x6eea + 8, 0x6ef2)
         self.assertEqual(0x6eea + 8 + 7 + 1, 0x6efa)
 

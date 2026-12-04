@@ -60,14 +60,14 @@ type
     Next: PRegionState;
   end;
   PSlot13 = ^Pointer;
-  TRec0E1A = packed record
+  TEndingBitmapView = packed record
     Pad: array[0..$193] of Byte;
-    F194: TObject;
-    F198: TObject;
-    F19C: TObject;
-    F1A0: TObject;
+    SummaryBitmap: TObject;
+    MovieFrameBitmap: TObject;
+    SummaryButtonBitmap: TObject;
+    PressedSummaryButtonBitmap: TObject;
   end;
-  PRec0E1A = ^TRec0E1A;
+  PEndingBitmapView = ^TEndingBitmapView;
   TDispatchBlock13 = packed record
     Dispatch: OPTIONEN.TControlDispatchView;
     Flag: Byte;
@@ -80,7 +80,7 @@ type
     Text: string;
     A, B: Word;
   end;
-  TMovieState13 = packed record
+  TEndingWindowView = packed record
     Opaque: array[0..$17B] of Byte;
     Bild: TImage;
     Panel1: TPanel;
@@ -89,35 +89,35 @@ type
     MusikPlayer: TMediaPlayer;
     Image1: TImage;
     Bitmaps: array[0..3] of TBitmap;
-    DispatchItems: array[1..5] of TDispatchBlock13;
-    OtherDispatchItems: array[1..8] of TDispatchSmallBlock13;
-    FlagF8A, Mode, Active, MusicActive: Byte;
+    SummaryButtons: array[1..5] of TDispatchBlock13;
+    SummaryLabels: array[1..8] of TDispatchSmallBlock13;
+    MusicWasEnabled, MovieExitMode, FilmPlaying, MusicActive: Byte;
   end;
-  PMovieState13 = ^TMovieState13;
-procedure LoadEndingText(var Window:TMovieState13);
-procedure InitializeEndingWindow(var Window:TMovieState13);
-procedure FreeEndingWindowBitmaps(var P: TRec0E1A);
-procedure PlayQuitMovie(var R: TMovieState13);
-procedure ShowQuitMovie(P: Pointer);
-procedure ShowGameOutcomeMovie(var R: TMovieState13);
-procedure ShowEndingSummary(var R: TMovieState13);
-procedure CloseEndingWindow(var P:TMovieState13);
-procedure FinishEndingMovie(var R: TMovieState13);
+  PEndingWindowView = ^TEndingWindowView;
+procedure LoadEndingText(var Window:TEndingWindowView);
+procedure InitializeEndingWindow(var Window:TEndingWindowView);
+procedure FreeEndingWindowBitmaps(var P: TEndingBitmapView);
+procedure PlayQuitMovie(var R: TEndingWindowView);
+procedure ShowQuitMovie(EndingForm: Pointer);
+procedure ShowGameOutcomeMovie(var R: TEndingWindowView);
+procedure ShowEndingSummary(var R: TEndingWindowView);
+procedure CloseEndingWindow(var P:TEndingWindowView);
+procedure FinishEndingMovie(var R: TEndingWindowView);
 procedure ResetFirstRegionChildList;
 procedure ResetSecondRegionChildList;
 procedure ResetPlacementList;
 procedure ResetFirstRegionChildReferences(P: PSlot13);
 procedure ResetSecondRegionChildReferences(P: PSlot13);
-procedure AddFirstRegionChild(A0, A1, A2: Byte);
-procedure AddSecondRegionChild(A0, A1, A2: Byte);
-procedure AddPlacementNode(A0, A1, A2, A3: Byte);
+procedure AddFirstRegionChild(TileX, TileY, StructureKind: Byte);
+procedure AddSecondRegionChild(TileX, TileY, StructureKind: Byte);
+procedure AddPlacementNode(TileX, TileY, StructureKind, A3: Byte);
 procedure PrependFirstRegionChildReference(var Head: PRegionChildReference; Item: Pointer);
 procedure PrependSecondRegionChildReference(var Head: PRegionChildReference; Item: Pointer);
 procedure AppendFirstRegionChildReferences(var Head: PRegionChildReference; Item: Pointer);
 procedure AppendSecondRegionChildReferences(var Head: PRegionChildReference; Item: Pointer);
-procedure RemoveFirstRegionChildAtTile(A0, A1: Byte);
-procedure RemoveSecondRegionChildAtTile(A0, A1: Byte);
-procedure RemovePlacementNode(P: Pointer);
+procedure RemoveFirstRegionChildAtTile(TileX, TileY: Byte);
+procedure RemoveSecondRegionChildAtTile(TileX, TileY: Byte);
+procedure RemovePlacementNode(Placement: Pointer);
 procedure RemoveFirstRegionChildReference(var Head: PRegionChildReference; Key: Pointer);
 procedure RemoveSecondRegionChildReference(var Head: PRegionChildReference; Key: Pointer);
 procedure FreeFirstRegionChildList;
@@ -128,7 +128,7 @@ procedure FreeSecondRegionChildReferences(var Head: PRegionChildReference);
 function FindRegionById(RegionId: Word): PRegionState;
 function CreateRegion: Word;
 function MergeRegions(TargetId, SourceId: Word): Word;
-procedure RemoveRegionAndCompactIds(A0: Word);
+procedure RemoveRegionAndCompactIds(RegionId: Word);
 procedure InitializeRegionList;
 procedure FreeRegionList;
 procedure ReadRegionState(var F: File);
@@ -145,7 +145,7 @@ type
     Image1: TImage;
   private
     DispatchPrefix: array[0..15] of Byte;
-    DispatchItems: array[1..5] of TDispatchBlock13;
+    SummaryButtons: array[1..5] of TDispatchBlock13;
     UnrecoveredState: array[0..2171] of Byte;
   published
     procedure BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
@@ -183,7 +183,7 @@ type
 var
   State: TState absolute MAP.EndingMusicStateView;
 begin
-  CloseEndingWindow(PMovieState13(State.Form)^);
+  CloseEndingWindow(PEndingWindowView(State.Form)^);
   TControl(MAP.MainScreenFormPtr).BringToFront;
   SCHIRM.ResumeMainAnimationTimer;
   if State.Form.UnrecoveredState[$878] <> 0 then
@@ -222,7 +222,7 @@ var
   State: TState absolute MAP.EndingMusicStateView;
 begin
   State.Form.Bild.Hide;
-  PlayQuitMovie(PMovieState13(State.Form)^);
+  PlayQuitMovie(PEndingWindowView(State.Form)^);
 end;
 
 { ADDRESS: MAIN 0x000d0201 }
@@ -235,7 +235,7 @@ type
 var
   State: TState absolute MAP.EndingMusicStateView;
 begin
-  CloseEndingWindow(PMovieState13(State.Form)^);
+  CloseEndingWindow(PEndingWindowView(State.Form)^);
   DATEN.ReturnToStartMenu;
 end;
 
@@ -250,7 +250,7 @@ var
   State: TState absolute MAP.EndingMusicStateView;
 begin
   State.Form.Bild.Hide;
-  PlayQuitMovie(PMovieState13(State.Form)^);
+  PlayQuitMovie(PEndingWindowView(State.Form)^);
 end;
 
 {$F-}
@@ -259,7 +259,7 @@ end;
 
 { ADDRESS: ENGLISH 0x000e0294 }
 { ADDRESS: MAIN 0x000d0288 }
-procedure LoadEndingText(var Window:TMovieState13);
+procedure LoadEndingText(var Window:TEndingWindowView);
 type
  TEndingTextPath=string[144];PEndingTextPath=^TEndingTextPath;
  PLongInt=^LongInt;
@@ -282,13 +282,13 @@ PEndingTextPath(@MAP.UpgradeDirectoryPath)^
 PEndingTextPath(@MAP.AuktionTxt)^
 {$ENDIF}
 +'Schluss.txt');Reset(TextFile);
- ReadLn(TextFile,TextLine);Window.OtherDispatchItems[1].Text:=TextLine;
- ReadLn(TextFile,TextLine);Window.OtherDispatchItems[2].Text:=TextLine;
+ ReadLn(TextFile,TextLine);Window.SummaryLabels[1].Text:=TextLine;
+ ReadLn(TextFile,TextLine);Window.SummaryLabels[2].Text:=TextLine;
  if (DATEN.Pair0070[1]<>0) and (DATEN.Pair006E[1]=0) then
- begin ReadLn(TextFile,TextLine);Window.OtherDispatchItems[3].Text:=TextLine;ReadLn(TextFile);end
- else begin ReadLn(TextFile);ReadLn(TextFile,TextLine);Window.OtherDispatchItems[3].Text:=TextLine;end;
+ begin ReadLn(TextFile,TextLine);Window.SummaryLabels[3].Text:=TextLine;ReadLn(TextFile);end
+ else begin ReadLn(TextFile);ReadLn(TextFile,TextLine);Window.SummaryLabels[3].Text:=TextLine;end;
  if DATEN.Pair006E[1]<>0 then
- begin ReadLn(TextFile,TextLine);Window.OtherDispatchItems[4].Text:=TextLine;SkipEndingTextLines(@TextFile,
+ begin ReadLn(TextFile,TextLine);Window.SummaryLabels[4].Text:=TextLine;SkipEndingTextLines(@TextFile,
 {$IFDEF ENGLISH}
 28
 {$ELSE}
@@ -310,72 +310,72 @@ PEndingTextPath(@MAP.AuktionTxt)^
 
   case ShortInt(DATEN.Pair006E[0]) of
    0:begin
-    ReadLn(TextFile,TextLine);Window.OtherDispatchItems[4].Text:=TextLine;
+    ReadLn(TextFile,TextLine);Window.SummaryLabels[4].Text:=TextLine;
     SkipEndingTextLines(@TextFile,13);
    end;
    7:begin
     ReadLn(TextFile);
-    ReadLn(TextFile,TextLine);Window.OtherDispatchItems[4].Text:=TextLine;
+    ReadLn(TextFile,TextLine);Window.SummaryLabels[4].Text:=TextLine;
     SkipEndingTextLines(@TextFile,12);
    end;
    1:begin
     SkipEndingTextLines(@TextFile,2);
-    ReadLn(TextFile,TextLine);Window.OtherDispatchItems[4].Text:=TextLine;
+    ReadLn(TextFile,TextLine);Window.SummaryLabels[4].Text:=TextLine;
     SkipEndingTextLines(@TextFile,11);
    end;
    2:begin
     SkipEndingTextLines(@TextFile,3);
-    ReadLn(TextFile,TextLine);Window.OtherDispatchItems[4].Text:=TextLine;
+    ReadLn(TextFile,TextLine);Window.SummaryLabels[4].Text:=TextLine;
     SkipEndingTextLines(@TextFile,10);
    end;
    3:begin
     SkipEndingTextLines(@TextFile,4);
-    ReadLn(TextFile,TextLine);Window.OtherDispatchItems[4].Text:=TextLine;
+    ReadLn(TextFile,TextLine);Window.SummaryLabels[4].Text:=TextLine;
     SkipEndingTextLines(@TextFile,9);
    end;
    4:begin
     SkipEndingTextLines(@TextFile,5);
-    ReadLn(TextFile,TextLine);Window.OtherDispatchItems[4].Text:=TextLine;
+    ReadLn(TextFile,TextLine);Window.SummaryLabels[4].Text:=TextLine;
     SkipEndingTextLines(@TextFile,8);
    end;
    5:begin
     SkipEndingTextLines(@TextFile,6);
-    ReadLn(TextFile,TextLine);Window.OtherDispatchItems[4].Text:=TextLine;
+    ReadLn(TextFile,TextLine);Window.SummaryLabels[4].Text:=TextLine;
     SkipEndingTextLines(@TextFile,7);
    end;
    6:begin
     SkipEndingTextLines(@TextFile,7);
-    ReadLn(TextFile,TextLine);Window.OtherDispatchItems[4].Text:=TextLine;
+    ReadLn(TextFile,TextLine);Window.SummaryLabels[4].Text:=TextLine;
     SkipEndingTextLines(@TextFile,6);
    end;
    8:begin
     SkipEndingTextLines(@TextFile,8);
-    ReadLn(TextFile,TextLine);Window.OtherDispatchItems[4].Text:=TextLine;
+    ReadLn(TextFile,TextLine);Window.SummaryLabels[4].Text:=TextLine;
     SkipEndingTextLines(@TextFile,5);
    end;
    9:begin
     SkipEndingTextLines(@TextFile,9);
-    ReadLn(TextFile,TextLine);Window.OtherDispatchItems[4].Text:=TextLine;
+    ReadLn(TextFile,TextLine);Window.SummaryLabels[4].Text:=TextLine;
     SkipEndingTextLines(@TextFile,4);
    end;
    10:begin
     SkipEndingTextLines(@TextFile,10);
-    ReadLn(TextFile,TextLine);Window.OtherDispatchItems[4].Text:=TextLine;
+    ReadLn(TextFile,TextLine);Window.SummaryLabels[4].Text:=TextLine;
     SkipEndingTextLines(@TextFile,3);
    end;
    11:begin
     SkipEndingTextLines(@TextFile,11);
-    ReadLn(TextFile,TextLine);Window.OtherDispatchItems[4].Text:=TextLine;
+    ReadLn(TextFile,TextLine);Window.SummaryLabels[4].Text:=TextLine;
     SkipEndingTextLines(@TextFile,2);
    end;
    12:begin
     SkipEndingTextLines(@TextFile,12);
-    ReadLn(TextFile,TextLine);Window.OtherDispatchItems[4].Text:=TextLine;
+    ReadLn(TextFile,TextLine);Window.SummaryLabels[4].Text:=TextLine;
     SkipEndingTextLines(@TextFile,1);
    end;
    13:begin
     SkipEndingTextLines(@TextFile,13);
-    ReadLn(TextFile,TextLine);Window.OtherDispatchItems[4].Text:=TextLine;
+    ReadLn(TextFile,TextLine);Window.SummaryLabels[4].Text:=TextLine;
    end;
   end;
 
@@ -383,42 +383,42 @@ PEndingTextPath(@MAP.AuktionTxt)^
 
   case ShortInt(DATEN.Pair006E[0]) of
    0:begin
-    ReadLn(TextFile,TextLine);Window.OtherDispatchItems[4].Text:=TextLine;
+    ReadLn(TextFile,TextLine);Window.SummaryLabels[4].Text:=TextLine;
     SkipEndingTextLines(@TextFile,7);
    end;
    7:begin
     ReadLn(TextFile);
-    ReadLn(TextFile,TextLine);Window.OtherDispatchItems[4].Text:=TextLine;
+    ReadLn(TextFile,TextLine);Window.SummaryLabels[4].Text:=TextLine;
     SkipEndingTextLines(@TextFile,6);
    end;
    1:begin
     SkipEndingTextLines(@TextFile,2);
-    ReadLn(TextFile,TextLine);Window.OtherDispatchItems[4].Text:=TextLine;
+    ReadLn(TextFile,TextLine);Window.SummaryLabels[4].Text:=TextLine;
     SkipEndingTextLines(@TextFile,5);
    end;
    2:begin
     SkipEndingTextLines(@TextFile,3);
-    ReadLn(TextFile,TextLine);Window.OtherDispatchItems[4].Text:=TextLine;
+    ReadLn(TextFile,TextLine);Window.SummaryLabels[4].Text:=TextLine;
     SkipEndingTextLines(@TextFile,4);
    end;
    3:begin
     SkipEndingTextLines(@TextFile,4);
-    ReadLn(TextFile,TextLine);Window.OtherDispatchItems[4].Text:=TextLine;
+    ReadLn(TextFile,TextLine);Window.SummaryLabels[4].Text:=TextLine;
     SkipEndingTextLines(@TextFile,3);
    end;
    4:begin
     SkipEndingTextLines(@TextFile,5);
-    ReadLn(TextFile,TextLine);Window.OtherDispatchItems[4].Text:=TextLine;
+    ReadLn(TextFile,TextLine);Window.SummaryLabels[4].Text:=TextLine;
     SkipEndingTextLines(@TextFile,2);
    end;
    5:begin
     SkipEndingTextLines(@TextFile,6);
-    ReadLn(TextFile,TextLine);Window.OtherDispatchItems[4].Text:=TextLine;
+    ReadLn(TextFile,TextLine);Window.SummaryLabels[4].Text:=TextLine;
     SkipEndingTextLines(@TextFile,1);
    end;
    6:begin
     SkipEndingTextLines(@TextFile,7);
-    ReadLn(TextFile,TextLine);Window.OtherDispatchItems[4].Text:=TextLine;
+    ReadLn(TextFile,TextLine);Window.SummaryLabels[4].Text:=TextLine;
    end;
   end;
 
@@ -432,25 +432,25 @@ PEndingTextPath(@MAP.AuktionTxt)^
 {$ENDIF}
 );
  end;
- ReadLn(TextFile,TextLine);Window.OtherDispatchItems[5]
+ ReadLn(TextFile,TextLine);Window.SummaryLabels[5]
    .Text:=TextLine+' '+GFX.FormatScaledInteger(ABRECHNE.ComputeActorNetWorth(1));
- ReadLn(TextFile,TextLine);Window.OtherDispatchItems[5].Text:=Window.OtherDispatchItems[5].Text+' '+TextLine;
- ReadLn(TextFile,TextLine);Window.OtherDispatchItems[6].Text:=TextLine+' '+IntToStr(GELDMENU.SumRecentFinanceHistory(1,
+ ReadLn(TextFile,TextLine);Window.SummaryLabels[5].Text:=Window.SummaryLabels[5].Text+' '+TextLine;
+ ReadLn(TextFile,TextLine);Window.SummaryLabels[6].Text:=TextLine+' '+IntToStr(GELDMENU.SumRecentFinanceHistory(1,
   GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^));
- ReadLn(TextFile,TextLine);Window.OtherDispatchItems[6].Text:=Window.OtherDispatchItems[6].Text+' '+TextLine;
- ReadLn(TextFile,TextLine);Window.OtherDispatchItems[7].Text:=TextLine+' '+IntToStr(PLongInt(@DATEN.Pair0068)^);
- ReadLn(TextFile,TextLine);Window.OtherDispatchItems[7].Text:=Window.OtherDispatchItems[7].Text+' '+TextLine;
- ReadLn(TextFile,TextLine);Window.OtherDispatchItems[8].Text:=TextLine;
- ReadLn(TextFile,TextLine);Window.DispatchItems[1].Text:=TextLine;
- ReadLn(TextFile,TextLine);Window.DispatchItems[2].Text:=TextLine;
- ReadLn(TextFile,TextLine);Window.DispatchItems[3].Text:=TextLine;
- ReadLn(TextFile,TextLine);Window.DispatchItems[4].Text:=TextLine;
+ ReadLn(TextFile,TextLine);Window.SummaryLabels[6].Text:=Window.SummaryLabels[6].Text+' '+TextLine;
+ ReadLn(TextFile,TextLine);Window.SummaryLabels[7].Text:=TextLine+' '+IntToStr(PLongInt(@DATEN.Pair0068)^);
+ ReadLn(TextFile,TextLine);Window.SummaryLabels[7].Text:=Window.SummaryLabels[7].Text+' '+TextLine;
+ ReadLn(TextFile,TextLine);Window.SummaryLabels[8].Text:=TextLine;
+ ReadLn(TextFile,TextLine);Window.SummaryButtons[1].Text:=TextLine;
+ ReadLn(TextFile,TextLine);Window.SummaryButtons[2].Text:=TextLine;
+ ReadLn(TextFile,TextLine);Window.SummaryButtons[3].Text:=TextLine;
+ ReadLn(TextFile,TextLine);Window.SummaryButtons[4].Text:=TextLine;
  Close(TextFile);
 end;
 {$I+}
 
 { ADDRESS: MAIN 0x000d09a5 }
-procedure InitializeEndingWindow(var Window:TMovieState13);
+procedure InitializeEndingWindow(var Window:TEndingWindowView);
 type
  TPath144=string[144];PPath144=^TPath144;
 
@@ -461,24 +461,24 @@ begin
  Window.Bitmaps[1].LoadFromFile(PPath144(@MAP.G4F98)^+'schlrahm.bmp');
  Window.Bitmaps[2].LoadFromFile(PPath144(@MAP.G4F98)^+'schlkn.bmp');
  Window.Bitmaps[3].LoadFromFile(PPath144(@MAP.G4F98)^+'schlknpr.bmp');
- PNativeEndingResumeButton(@Window.DispatchItems[1])^.Initialize(
+ PNativeEndingResumeButton(@Window.SummaryButtons[1])^.Initialize(
   @Window.Bitmaps[2],@Window.Bitmaps[3],'',9,15,294,90,22);
- PNativeEndingScoresButton(@Window.DispatchItems[2])^.Initialize(
+ PNativeEndingScoresButton(@Window.SummaryButtons[2])^.Initialize(
   @Window.Bitmaps[2],@Window.Bitmaps[3],'',9,119,294,90,22);
- PNativeEndingReplayButton(@Window.DispatchItems[3])^.Initialize(
+ PNativeEndingReplayButton(@Window.SummaryButtons[3])^.Initialize(
   @Window.Bitmaps[2],@Window.Bitmaps[3],'',9,223,294,90,22);
- PNativeEndingStartMenuButton(@Window.DispatchItems[4])^.Initialize(
+ PNativeEndingStartMenuButton(@Window.SummaryButtons[4])^.Initialize(
   @Window.Bitmaps[2],@Window.Bitmaps[3],'',9,327,294,90,22);
- PNativeEndingCloseButton(@Window.DispatchItems[5])^.Initialize(
+ PNativeEndingCloseButton(@Window.SummaryButtons[5])^.Initialize(
   @MAP.ShutdownObjects[0],@MAP.ShutdownObjects[1],'',9,0,0,16,16);
- DATEN.PNativeTextLabel(@Window.OtherDispatchItems[1])^.Initialize('',1,1,16,0,416,16);
- DATEN.PNativeTextLabel(@Window.OtherDispatchItems[2])^.Initialize('',1,9,16,32,400,32);
- DATEN.PNativeTextLabel(@Window.OtherDispatchItems[3])^.Initialize('',1,9,16,74,400,32);
- DATEN.PNativeTextLabel(@Window.OtherDispatchItems[4])^.Initialize('',1,9,16,116,400,32);
- DATEN.PNativeTextLabel(@Window.OtherDispatchItems[5])^.Initialize('',1,9,16,158,400,32);
- DATEN.PNativeTextLabel(@Window.OtherDispatchItems[6])^.Initialize('',1,9,16,200,400,32);
- DATEN.PNativeTextLabel(@Window.OtherDispatchItems[7])^.Initialize('',1,9,16,242,400,16);
- DATEN.PNativeTextLabel(@Window.OtherDispatchItems[8])^.Initialize('',1,9,16,268,400,16);
+ DATEN.PNativeTextLabel(@Window.SummaryLabels[1])^.Initialize('',1,1,16,0,416,16);
+ DATEN.PNativeTextLabel(@Window.SummaryLabels[2])^.Initialize('',1,9,16,32,400,32);
+ DATEN.PNativeTextLabel(@Window.SummaryLabels[3])^.Initialize('',1,9,16,74,400,32);
+ DATEN.PNativeTextLabel(@Window.SummaryLabels[4])^.Initialize('',1,9,16,116,400,32);
+ DATEN.PNativeTextLabel(@Window.SummaryLabels[5])^.Initialize('',1,9,16,158,400,32);
+ DATEN.PNativeTextLabel(@Window.SummaryLabels[6])^.Initialize('',1,9,16,200,400,32);
+ DATEN.PNativeTextLabel(@Window.SummaryLabels[7])^.Initialize('',1,9,16,242,400,16);
+ DATEN.PNativeTextLabel(@Window.SummaryLabels[8])^.Initialize('',1,9,16,268,400,16);
  TControl(@Window).Height:=330;TControl(@Window).Width:=442;
  with Window.Bild do begin Height:=320;Width:=432;Left:=0;Top:=0;end;
  with Window.Image1 do
@@ -495,12 +495,12 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d0e1a }
-procedure FreeEndingWindowBitmaps(var P: TRec0E1A);
+procedure FreeEndingWindowBitmaps(var P: TEndingBitmapView);
 begin
-  P.F19C.Free;
-  P.F1A0.Free;
-  P.F194.Free;
-  P.F198.Free;
+  P.SummaryButtonBitmap.Free;
+  P.PressedSummaryButtonBitmap.Free;
+  P.SummaryBitmap.Free;
+  P.MovieFrameBitmap.Free;
 end;
 
 { ADDRESS: MAIN 0x000d0e68 }
@@ -512,8 +512,8 @@ begin
  TControl(@R).Height:=330;
  TControl(@R).Width:=442;
  R.Image1.Show;
- R.Active:=0;
- R.Mode:=1;
+ R.FilmPlaying:=0;
+ R.MovieExitMode:=1;
  Application.ProcessMessages;
  TForm(MAP.DummyFormPtr).SetFocus;
  TControl(MAP.DummyFormPtr).Enabled:=True;
@@ -527,7 +527,7 @@ SOUND.DeactivateWaveMixer
  R.Filmplayer.FileName:=PPath144(@MAP.Pad4F9C[$8E])^ + 'ABEnde.avi';
  R.Filmplayer.Open;
  R.Filmplayer.Play;
- R.Active:=1;
+ R.FilmPlaying:=1;
  Application.ProcessMessages;
  R.Panel1.Show;
  R.Panel1.BringToFront;
@@ -540,9 +540,9 @@ begin
   MONITOR.CloseNewsMonitor;
   DATEN.SaveAndDisableOtherWindows(14);
   Application.ProcessMessages;
-  InitializeEndingWindow(PMovieState13(P)^);
-  TSchlussform(P).Show;
-  PlayQuitMovie(PMovieState13(P)^);
+  InitializeEndingWindow(PEndingWindowView(EndingForm)^);
+  TSchlussform(EndingForm).Show;
+  PlayQuitMovie(PEndingWindowView(EndingForm)^);
 end;
 
 { ADDRESS: ENGLISH 0x000e128d }
@@ -552,9 +552,9 @@ type
  TPath144=string[144];PPath144=^TPath144;
 begin
  R.Image1.Show;
- R.Active:=0;R.Mode:=0;
+ R.FilmPlaying:=0;R.MovieExitMode:=0;
  SCHIRM.PauseMainAnimationTimer;
- R.FlagF8A:=DATEN.Pair005A[1];
+ R.MusicWasEnabled:=DATEN.Pair005A[1];
 
 {$IFDEF ENGLISH}
 MIDIPLAY.StopMusicPlayback
@@ -620,7 +620,7 @@ SOUND.DeactivateWaveMixer
  R.MusikPlayer.Open;R.MusikPlayer.Play;
  R.MusicActive:=1;
  R.Filmplayer.Open;R.Filmplayer.Play;
- R.Active:=1;
+ R.FilmPlaying:=1;
  Application.ProcessMessages;
  R.Panel1.Show;R.Panel1.BringToFront;
 end;
@@ -639,20 +639,20 @@ begin
  R.Bitmaps[0].LoadFromFile(PPath144(@MAP.G4F98)^ + 'schluss.bmp');
  R.Bild.Canvas.Draw(0,0,R.Bitmaps[0]);
  if (DATEN.Pair0070[1]<>0) and (DATEN.Pair006E[1]=0) then
-  R.DispatchItems[1].Dispatch.Enable(R.Bild);
- R.DispatchItems[2].Dispatch.Enable(R.Bild);
- R.DispatchItems[3].Dispatch.Enable(R.Bild);
- R.DispatchItems[4].Dispatch.Enable(R.Bild);
- R.DispatchItems[5].Dispatch.Enable(R.Bild);
- R.OtherDispatchItems[1].Dispatch.Enable(R.Bild);
- R.OtherDispatchItems[2].Dispatch.Enable(R.Bild);
- R.OtherDispatchItems[3].Dispatch.Enable(R.Bild);
- R.OtherDispatchItems[4].Dispatch.Enable(R.Bild);
- R.OtherDispatchItems[5].Dispatch.Enable(R.Bild);
- R.OtherDispatchItems[6].Dispatch.Enable(R.Bild);
- R.OtherDispatchItems[7].Dispatch.Enable(R.Bild);
+  R.SummaryButtons[1].Dispatch.Enable(R.Bild);
+ R.SummaryButtons[2].Dispatch.Enable(R.Bild);
+ R.SummaryButtons[3].Dispatch.Enable(R.Bild);
+ R.SummaryButtons[4].Dispatch.Enable(R.Bild);
+ R.SummaryButtons[5].Dispatch.Enable(R.Bild);
+ R.SummaryLabels[1].Dispatch.Enable(R.Bild);
+ R.SummaryLabels[2].Dispatch.Enable(R.Bild);
+ R.SummaryLabels[3].Dispatch.Enable(R.Bild);
+ R.SummaryLabels[4].Dispatch.Enable(R.Bild);
+ R.SummaryLabels[5].Dispatch.Enable(R.Bild);
+ R.SummaryLabels[6].Dispatch.Enable(R.Bild);
+ R.SummaryLabels[7].Dispatch.Enable(R.Bild);
  if DATEN.Pair0068[4]<>0 then
-  R.OtherDispatchItems[8].Dispatch.Enable(R.Bild);
+  R.SummaryLabels[8].Dispatch.Enable(R.Bild);
  R.Bild.Show;
  R.Bild.Enabled:=True;
  TControl(@R).Enabled:=True;
@@ -660,7 +660,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d1593 }
-procedure CloseEndingWindow(var P:TMovieState13);
+procedure CloseEndingWindow(var P:TEndingWindowView);
 type
   TState = packed record
     Opaque: array[0..3] of Byte;
@@ -680,28 +680,28 @@ begin
   end;
   DATEN.RestoreWindowEnabledStates;
   State.Form.Bild.Hide;
-  FreeEndingWindowBitmaps(PRec0E1A(State.Form)^);
+  FreeEndingWindowBitmaps(PEndingBitmapView(State.Form)^);
 end;
 
 { ADDRESS: MAIN 0x000d1613 }
 procedure TSchlussform.BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  if DispatchItems[1].Dispatch.HandleMouseDown(X, Y, Bild) or
-     DispatchItems[2].Dispatch.HandleMouseDown(X, Y, Bild) or
-     DispatchItems[3].Dispatch.HandleMouseDown(X, Y, Bild) or
-     DispatchItems[4].Dispatch.HandleMouseDown(X, Y, Bild) or
-     DispatchItems[5].Dispatch.HandleMouseDown(X, Y, Bild) then
+  if SummaryButtons[1].Dispatch.HandleMouseDown(X, Y, Bild) or
+     SummaryButtons[2].Dispatch.HandleMouseDown(X, Y, Bild) or
+     SummaryButtons[3].Dispatch.HandleMouseDown(X, Y, Bild) or
+     SummaryButtons[4].Dispatch.HandleMouseDown(X, Y, Bild) or
+     SummaryButtons[5].Dispatch.HandleMouseDown(X, Y, Bild) then
     Bild.Refresh;
 end;
 
 { ADDRESS: MAIN 0x000d16e0 }
 procedure TSchlussform.BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  if DispatchItems[1].Dispatch.HandleMouseUp(X, Y, Bild) or
-     DispatchItems[2].Dispatch.HandleMouseUp(X, Y, Bild) or
-     DispatchItems[3].Dispatch.HandleMouseUp(X, Y, Bild) or
-     DispatchItems[4].Dispatch.HandleMouseUp(X, Y, Bild) or
-     DispatchItems[5].Dispatch.HandleMouseUp(X, Y, Bild) then
+  if SummaryButtons[1].Dispatch.HandleMouseUp(X, Y, Bild) or
+     SummaryButtons[2].Dispatch.HandleMouseUp(X, Y, Bild) or
+     SummaryButtons[3].Dispatch.HandleMouseUp(X, Y, Bild) or
+     SummaryButtons[4].Dispatch.HandleMouseUp(X, Y, Bild) or
+     SummaryButtons[5].Dispatch.HandleMouseUp(X, Y, Bild) then
     Bild.Refresh;
 end;
 
@@ -715,10 +715,10 @@ type
 var
   Current: TCurrent absolute MAP.EndingMusicStateView;
 begin
- if R.Active<>0 then
+ if R.FilmPlaying<>0 then
  begin
-  R.Active:=0;
-  case R.Mode of
+  R.FilmPlaying:=0;
+  case R.MovieExitMode of
    0:begin
     R.Filmplayer.Stop;
     R.Filmplayer.Eject;
@@ -731,7 +731,7 @@ begin
     R.Filmplayer.Eject;
     R.Filmplayer.Close;
     R.Panel1.Hide;
-    CloseEndingWindow(PMovieState13(Current.Form)^);
+    CloseEndingWindow(PEndingWindowView(Current.Form)^);
 
 {$IFDEF ENGLISH}
 GAMELOAD.ReleaseGameSession
@@ -759,7 +759,7 @@ type
   PPath144 = ^TPath144;
 begin
  if (UnrecoveredState[$87A]<>0) and (Filmplayer.Length=Filmplayer.Position) then
-  FinishEndingMovie(PMovieState13(Self)^);
+  FinishEndingMovie(PEndingWindowView(Self)^);
  if (UnrecoveredState[$87B]<>0) and (MusikPlayer.Length=MusikPlayer.Position) then
  begin
   if MusikPlayer.FileName<>PPath144(@MAP.Pad4E8C[$7A])^ + 'endeloop.mid' then
@@ -775,13 +775,13 @@ end;
 { ADDRESS: MAIN 0x000d198a }
 procedure TSchlussform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
-  FinishEndingMovie(PMovieState13(Self)^);
+  FinishEndingMovie(PEndingWindowView(Self)^);
 end;
 
 { ADDRESS: MAIN 0x000d199b }
 procedure TSchlussform.Panel1Click(Sender: TObject);
 begin
-  FinishEndingMovie(PMovieState13(Self)^);
+  FinishEndingMovie(PEndingWindowView(Self)^);
 end;
 
 { ADDRESS: MAIN 0x000d19ac }
@@ -824,7 +824,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d1a08 }
-procedure AddFirstRegionChild(A0, A1, A2: Byte);
+procedure AddFirstRegionChild(TileX, TileY, StructureKind: Byte);
 type
   PItem = ^TItem;
   TItem = packed record
@@ -852,10 +852,10 @@ begin
   GetMem(Node, $2C);
   with Node^ do
   begin
-    F3 := A0;
-    F5 := A1;
+    F3 := TileX;
+    F5 := TileY;
     F7 := $7F;
-    F0 := A2;
+    F0 := StructureKind;
     F12 := GFX.PRecE16(MAP.BuildingPricesPtr)^[F0].C;
     F16 := $50;
     F2B := 0;
@@ -874,7 +874,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d1b3e }
-procedure AddSecondRegionChild(A0, A1, A2: Byte);
+procedure AddSecondRegionChild(TileX, TileY, StructureKind: Byte);
 type
   PItem = ^TItem;
   TItem = packed record
@@ -900,9 +900,9 @@ begin
   GetMem(Node, $1B);
   with Node^ do
   begin
-    F0 := A2;
-    F3 := A0;
-    F5 := A1;
+    F0 := StructureKind;
+    F3 := TileX;
+    F5 := TileY;
     F2 := Flags.Values[GFX.FindEligibleRegionTileDistance(F3, F5,
       GFX.PFootprintViews(MAP.Sel10Board)^[F0].Width + F3 - 1,
       GFX.PFootprintViews(MAP.Sel10Board)^[F0].Height + F5 - 1)];
@@ -923,7 +923,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d1c7d }
-procedure AddPlacementNode(A0, A1, A2, A3: Byte);
+procedure AddPlacementNode(TileX, TileY, StructureKind, A3: Byte);
 type
   PPlacement = ^TPlacement;
   TPlacement = packed record
@@ -946,13 +946,13 @@ begin
   GetMem(Node, $0D);
   with Node^ do
   begin
-    F1 := A0;
-    F3 := A1;
+    F1 := TileX;
+    F3 := TileY;
     if DATEN.Pair0070[0] <> 0 then
       F5 := 1
     else
-      F5 := PTiles(MAP.BuildingAttributesPtr)^[A2].F0;
-    F7 := A2;
+      F5 := PTiles(MAP.BuildingAttributesPtr)^[StructureKind].F0;
+    F7 := StructureKind;
     F8 := A3;
     Next := Head;
   end;
@@ -1021,7 +1021,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d1e6d }
-procedure RemoveFirstRegionChildAtTile(A0, A1: Byte);
+procedure RemoveFirstRegionChildAtTile(TileX, TileY: Byte);
 type
   PItem = ^TItem;
   TItem = packed record
@@ -1040,7 +1040,7 @@ begin
   Current := Head;
   Prev := Head;
   Found := False;
-  if (A0 = Head^.X) and (A1 = Head^.Y) then
+  if (TileX = Head^.X) and (TileY = Head^.Y) then
   begin
     Parent := FindRegionById(GFX.GetRegionIdAtCell(Head^.X, Head^.Y));
     RemoveFirstRegionChildReference(Parent^.First, Head);
@@ -1054,7 +1054,7 @@ begin
     Current := Head^.Next;
     while (Current <> nil) and not Found do
     begin
-      if (A0 = Current^.X) and (A1 = Current^.Y) then
+      if (TileX = Current^.X) and (TileY = Current^.Y) then
         Found := True
       else
       begin
@@ -1074,7 +1074,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d1fe0 }
-procedure RemoveSecondRegionChildAtTile(A0, A1: Byte);
+procedure RemoveSecondRegionChildAtTile(TileX, TileY: Byte);
 type
   PItem = ^TItem;
   TItem = packed record
@@ -1093,7 +1093,7 @@ begin
   Current := Head;
   Prev := Head;
   Found := False;
-  if (A0 = Head^.X) and (A1 = Head^.Y) then
+  if (TileX = Head^.X) and (TileY = Head^.Y) then
   begin
     Parent := FindRegionById(GFX.GetRegionIdAtCell(Head^.X, Head^.Y));
     RemoveSecondRegionChildReference(Parent^.Second, Head);
@@ -1107,7 +1107,7 @@ begin
     Current := Head^.Next;
     while (Current <> nil) and not Found do
     begin
-      if (A0 = Current^.X) and (A1 = Current^.Y) then
+      if (TileX = Current^.X) and (TileY = Current^.Y) then
         Found := True
       else
       begin
@@ -1127,7 +1127,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d2153 }
-procedure RemovePlacementNode(P: Pointer);
+procedure RemovePlacementNode(Placement: Pointer);
 var
   Head: PPlacementLinkView absolute MAP.W6F08;
   Current, Prev: PPlacementLinkView;
@@ -1138,7 +1138,7 @@ begin
     Current := Head;
     Prev := Head;
     Found := False;
-    if Head = PPlacementLinkView(P) then
+    if Head = PPlacementLinkView(Placement) then
     begin
       Head := Head^.Next;
       FreeMem(Current, $0D);
@@ -1150,7 +1150,7 @@ begin
       Current := Head^.Next;
       while (Current <> nil) and not Found do
       begin
-        if Current = PPlacementLinkView(P) then
+        if Current = PPlacementLinkView(Placement) then
           Found := True
         else
         begin
@@ -1429,13 +1429,13 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d2a2b }
-procedure RemoveRegionAndCompactIds(A0: Word);
+procedure RemoveRegionAndCompactIds(RegionId: Word);
 var
   Head: PRegionState absolute MAP.W6F0C;
   Node, Prev, Next, Held: PRegionState;
   I, J: Word;
 begin
-  if MAP.W552C = A0 then
+  if MAP.W552C = RegionId then
   begin
     Node := Head^.Next;
     FreeMem(Head, $364);
@@ -1443,16 +1443,16 @@ begin
   end
   else
   begin
-    if A0 + 1 = MAP.W552C then
+    if RegionId + 1 = MAP.W552C then
     begin
       Node := Head^.Next;
       Head^.Next := Node^.Next;
       FreeMem(Node, $364);
-      Head^.F0 := A0;
+      Head^.F0 := RegionId;
     end
     else
     begin
-      Prev := FindRegionById(A0 + 1);
+      Prev := FindRegionById(RegionId + 1);
       Node := Prev^.Next;
       Next := Node^.Next;
       Held := Head^.Next;
@@ -1460,12 +1460,12 @@ begin
       Head^.Next := Next;
       Head := Held;
       FreeMem(Node, $364);
-      Prev^.Next^.F0 := A0;
+      Prev^.Next^.F0 := RegionId;
     end;
     for I := 0 to 125 do
       for J := 0 to 250 do
         if MAP.TileRegionIdHalfMap^[I, J] = MAP.W552C then
-          MAP.TileRegionIdHalfMap^[I, J] := A0;
+          MAP.TileRegionIdHalfMap^[I, J] := RegionId;
   end;
   Dec(MAP.W552C);
 end;
