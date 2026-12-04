@@ -102,7 +102,7 @@ begin
   BlockWrite(StateFile, Pad552E, 1);
   BlockWrite(StateFile, ViewportOriginX, 4);
   BlockWrite(StateFile, ViewportParityBias, 2);
-  BlockWrite(StateFile, Pad5536, 2684);
+  BlockWrite(StateFile, IsometricGrid, 2684);
   BlockWrite(StateFile, UnknownMapSaveWord5FB2, 1);
   BlockWrite(StateFile, UnknownMapSaveWord5FB4, 2);
   BlockWrite(StateFile, UnknownMapSaveWord5FB6, 2);
@@ -223,7 +223,7 @@ begin
  BlockRead(StateFile,MAP.Pad552E,1);
  BlockRead(StateFile,MAP.ViewportOriginX,4);
  BlockRead(StateFile,MAP.ViewportParityBias,2);
- BlockRead(StateFile,MAP.Pad5536,2684);
+ BlockRead(StateFile,MAP.IsometricGrid,2684);
  BlockRead(StateFile,MAP.UnknownMapSaveWord5FB2,1);
  BlockRead(StateFile,MAP.UnknownMapSaveWord5FB4,2);
  BlockRead(StateFile,MAP.UnknownMapSaveWord5FB6,2);

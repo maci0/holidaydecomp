@@ -283,6 +283,10 @@ type
     Balances, LoanBalances, LoanCharges, ClassZeroCounts: array[1..8] of LongInt;
     PrimaryWaveDivisor, SecondaryWaveDivisor: Integer;
   end;
+  TIsometricGridPoint = packed record
+    X, Y: Integer;
+  end;
+  TIsometricCoordinateGrid = array[0..10, 0..60] of TIsometricGridPoint;
   TSharedTextPointerView = packed record
     CommonCaptionsPtr, CurrencyTextPtr: Pointer;
     SabotageHeadingPtr, SabotageCancelPtr, SabotageApplyPtr: Pointer;
@@ -330,6 +334,7 @@ const
   WaveOutputStateSizeCheck = 1 div Ord(SizeOf(TWaveOutputStateView) = 8);
   GraphicResourceStateSizeCheck = 1 div Ord(SizeOf(TGraphicResourceStateView) = 10);
   TerrainPositionPointersSizeCheck = 1 div Ord(SizeOf(TTerrainPositionPointers) = 8);
+  IsometricCoordinateGridSizeCheck = 1 div Ord(SizeOf(TIsometricCoordinateGrid) = 2684);
   FileMenuStorageSizeCheck = 1 div Ord(SizeOf(TFileMenuStorageView) = 18);
   SharedBitmapStorageSizeCheck = 1 div Ord(SizeOf(TSharedBitmapSlots) = 70);
   SpriteRenderStateSizeCheck = 1 div Ord(SizeOf(TSpriteRenderStateView) = 58);
@@ -464,8 +469,9 @@ var
   ViewportOriginY: Word;
   ViewportOriginYSigned: Integer absolute ViewportOriginY;
   ViewportParityBias: Word;
-  Pad5536: array[0..609] of Byte;
-  Pad723E: array[0..2073] of Byte;
+  IsometricGridHead: array[0..609] of Byte;
+  IsometricGridTail: array[0..2073] of Byte;
+  IsometricGrid: TIsometricCoordinateGrid absolute IsometricGridHead;
   UnknownMapSaveWord5FB2: Word;
   UnknownMapSaveWord5FB4: Word;
   UnknownMapSaveWord5FB6: Word;

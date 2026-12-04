@@ -88,7 +88,7 @@ type
     LargeVerticalScrollBitmap: TBitmap;
     SmallVerticalScrollBitmap: TBitmap;
     LayoutControlBounds: POverviewLayoutBounds;
-    Pad212: Byte;
+    HeadingDoubleClick: Byte;
     LayoutIndex: ShortInt;
   end;
   TOverviewWindowView = packed record
@@ -142,7 +142,7 @@ type
     LargeVerticalScrollBitmap: TBitmap;
     SmallVerticalScrollBitmap: TBitmap;
     LayoutControlBounds: POverviewLayoutBounds;
-    Pad212: Byte;
+    HeadingDoubleClick: Byte;
     LayoutIndex: ShortInt;
   end;
   POverviewWindowView = ^TOverviewWindowView;
@@ -1722,7 +1722,7 @@ SOUND.PlaySoundEffect
     PPoint(@State.HeadingDragOffsetBytes)^.Y := PPoint(@State.HeadingDragOffsetBytes)^.Y -
     TUebersichtsmap2(MAP.OverviewMapFormPtr).Top;
     TUebersichtsmap2(MAP.OverviewMapFormPtr).ClientHeight := 16;
-    State.Pad212 := Byte(ssDouble in Shift);
+    State.HeadingDoubleClick := Byte(ssDouble in Shift);
   end;
 end;
 
@@ -1772,7 +1772,7 @@ begin
     end;
   end
   else if State.ActiveControl = 1 then
-    if State.Pad212 = 0 then
+    if State.HeadingDoubleClick = 0 then
       Height := Integer(State.LayoutControlBounds^[State.LayoutIndex, 0].Bottom) + 1;
   State.ActiveControl := 0;
 end;
@@ -2081,7 +2081,7 @@ begin
   BlockWrite(Stream, Window.HorizontalScrollValue, 2);
   BlockWrite(Stream, Window.Pad1CC[0], 4);
   BlockWrite(Stream, Window.Pad1CC[4], 2);
-  BlockWrite(Stream, Window.Pad212, 1);
+  BlockWrite(Stream, Window.HeadingDoubleClick, 1);
   {$I+}
 end;
 
@@ -2115,7 +2115,7 @@ begin
   BlockRead(Stream, Window.HorizontalScrollValue, 2);
   BlockRead(Stream, Window.Pad1CC[0], 4);
   BlockRead(Stream, Window.Pad1CC[4], 2);
-  BlockRead(Stream, Window.Pad212, 1);
+  BlockRead(Stream, Window.HeadingDoubleClick, 1);
   {$I+}
 end;
 end.

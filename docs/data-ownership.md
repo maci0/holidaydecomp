@@ -106,6 +106,15 @@ the frame period remain an explicit opaque span. Other consumers keep their
 separate signed or Word-width footprint views; these interpretations are not
 merged.
 
+## Isometric coordinate grid
+
+IsometricGrid is an eleven-column, sixty-one-row table of signed Integer X/Y
+pairs. Its 2,684-byte view spans the existing 610-byte IsometricGridHead and
+2,074-byte IsometricGridTail declarations. Both allocations and their order are
+preserved. Initialization, actor spawning and state transfers share the view;
+rows advance four bytes and columns advance 244 bytes. The following save Word
+remains outside the view.
+
 ## Actor ledger and shared options storage
 
 ActorLedgerAndWave retains the existing 132-byte backing: four eight-actor

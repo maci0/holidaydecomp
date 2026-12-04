@@ -3148,7 +3148,7 @@ type
     LargeVerticalScrollBitmap: TBitmap;
     SmallVerticalScrollBitmap: TBitmap;
     LayoutControlBounds: POverviewLayoutBounds;
-    Pad212: Byte;
+    HeadingDoubleClick: Byte;
     LayoutIndex: ShortInt;
   end;
   TOverviewWindowView = packed record
@@ -3202,7 +3202,7 @@ type
     LargeVerticalScrollBitmap: TBitmap;
     SmallVerticalScrollBitmap: TBitmap;
     LayoutControlBounds: POverviewLayoutBounds;
-    Pad212: Byte;
+    HeadingDoubleClick: Byte;
     LayoutIndex: ShortInt;
   end;
   POverviewWindowView = ^TOverviewWindowView;
@@ -3574,6 +3574,10 @@ type
     Balances, LoanBalances, LoanCharges, ClassZeroCounts: array[1..8] of LongInt;
     PrimaryWaveDivisor, SecondaryWaveDivisor: Integer;
   end;
+  TIsometricGridPoint = packed record
+    X, Y: Integer;
+  end;
+  TIsometricCoordinateGrid = array[0..10, 0..60] of TIsometricGridPoint;
   TSharedTextPointerView = packed record
     CommonCaptionsPtr, CurrencyTextPtr: Pointer;
     SabotageHeadingPtr, SabotageCancelPtr, SabotageApplyPtr: Pointer;
@@ -3621,6 +3625,7 @@ const
   WaveOutputStateSizeCheck = 1 div Ord(SizeOf(TWaveOutputStateView) = 8);
   GraphicResourceStateSizeCheck = 1 div Ord(SizeOf(TGraphicResourceStateView) = 10);
   TerrainPositionPointersSizeCheck = 1 div Ord(SizeOf(TTerrainPositionPointers) = 8);
+  IsometricCoordinateGridSizeCheck = 1 div Ord(SizeOf(TIsometricCoordinateGrid) = 2684);
   FileMenuStorageSizeCheck = 1 div Ord(SizeOf(TFileMenuStorageView) = 18);
   SharedBitmapStorageSizeCheck = 1 div Ord(SizeOf(TSharedBitmapSlots) = 70);
   SpriteRenderStateSizeCheck = 1 div Ord(SizeOf(TSpriteRenderStateView) = 58);
@@ -3755,8 +3760,9 @@ var
   ViewportOriginY: Word;
   ViewportOriginYSigned: Integer absolute ViewportOriginY;
   ViewportParityBias: Word;
-  Pad5536: array[0..609] of Byte;
-  Pad723E: array[0..2073] of Byte;
+  IsometricGridHead: array[0..609] of Byte;
+  IsometricGridTail: array[0..2073] of Byte;
+  IsometricGrid: TIsometricCoordinateGrid absolute IsometricGridHead;
   UnknownMapSaveWord5FB2: Word;
   UnknownMapSaveWord5FB4: Word;
   UnknownMapSaveWord5FB6: Word;
@@ -4160,7 +4166,7 @@ begin
   BlockWrite(StateFile, Pad552E, 1);
   BlockWrite(StateFile, ViewportOriginX, 4);
   BlockWrite(StateFile, ViewportParityBias, 2);
-  BlockWrite(StateFile, Pad5536, 2684);
+  BlockWrite(StateFile, IsometricGrid, 2684);
   BlockWrite(StateFile, UnknownMapSaveWord5FB2, 1);
   BlockWrite(StateFile, UnknownMapSaveWord5FB4, 2);
   BlockWrite(StateFile, UnknownMapSaveWord5FB6, 2);
@@ -4284,7 +4290,7 @@ begin
  BlockRead(StateFile,MAP.Pad552E,1);
  BlockRead(StateFile,MAP.ViewportOriginX,4);
  BlockRead(StateFile,MAP.ViewportParityBias,2);
- BlockRead(StateFile,MAP.Pad5536,2684);
+ BlockRead(StateFile,MAP.IsometricGrid,2684);
  BlockRead(StateFile,MAP.UnknownMapSaveWord5FB2,1);
  BlockRead(StateFile,MAP.UnknownMapSaveWord5FB4,2);
  BlockRead(StateFile,MAP.UnknownMapSaveWord5FB6,2);
@@ -13625,8 +13631,6 @@ end;""",
             """procedure InitializeIsometricCoordinateGrid;
 type
   PSignedMapPoint = ^TSignedMapPoint;
-  TGraphicsCoordGrid = array[0..10, 0..60] of TSignedMapPoint;
-  PGraphicsCoordGrid = ^TGraphicsCoordGrid;
 { Preserve the native $18-byte frame and counters at bp-$C and bp-$E. }
 var
   ReservedBefore: array[0..9] of Byte;
@@ -13640,8 +13644,8 @@ begin
   for Row := 0 to 60 do
     for Col := 0 to 10 do
     begin
-      PGraphicsCoordGrid(@MAP.Pad5536)^[Col, Row].X := (Row + 1) div 2 + Col;
-      PGraphicsCoordGrid(@MAP.Pad5536)^[Col, Row].Y := -Col + Row div 2;
+      MAP.IsometricGrid[Col, Row].X := (Row + 1) div 2 + Col;
+      MAP.IsometricGrid[Col, Row].Y := -Col + Row div 2;
     end;
 end;""",
             'shape only: 45 instructions, 0 call(s), absolute address means it is not expressible, near',
@@ -32227,8 +32231,6 @@ end;""",
             r"""procedure SpawnWorldAndViewportActors;
 type
   TTileOffset = packed record X, Y: Integer; end;
-  TViewportOffsetGrid = array[0..10, 0..60] of TTileOffset;
-  PViewportOffsetGrid = ^TViewportOffsetGrid;
   TSpawnOffsetPair = array[0..3, 123..124] of TTileOffset;
   TSpawnOffsetQuad = array[0..3, 104..107] of TTileOffset;
   TSpawnOffsetPairView = packed record
@@ -32240,7 +32242,7 @@ type
 const
   SpawnOffsetPairViewSize = 1 div Ord(SizeOf(TSpawnOffsetPairView) = 512);
   SpawnOffsetQuadViewSize = 1 div Ord(SizeOf(TSpawnOffsetQuadView) = 512);
-  ViewportOffsetGridSize = 1 div Ord(SizeOf(TViewportOffsetGrid) = 2684);
+  ViewportOffsetGridSize = 1 div Ord(SizeOf(MAP.TIsometricCoordinateGrid) = 2684);
 var
   I, J, Y, X, Y2, X2, Reserved0, Reserved1, Reserved2: Integer;
   Pairs: TSpawnOffsetPairView absolute DataVal.Data3C00;
@@ -32274,8 +32276,8 @@ begin
     for I := 0 to 60 do
       for J := 0 to 10 do
       begin
-        X := PViewportOffsetGrid(@MAP.Pad5536)^[J, I].X + Integer(MAP.ViewportOriginX);
-        Y := PViewportOffsetGrid(@MAP.Pad5536)^[J, I].Y + Integer(MAP.ViewportOriginY);
+        X := MAP.IsometricGrid[J, I].X + Integer(MAP.ViewportOriginX);
+        Y := MAP.IsometricGrid[J, I].Y + Integer(MAP.ViewportOriginY);
         if (X < 250) and (X > 0) and (Y < 250) and (Y > 0) then
           case DUMMY.ReadBoundedStructureTileKind(X, Y) of
             $70:
@@ -42377,7 +42379,7 @@ begin
   BlockWrite(Stream, Window.HorizontalScrollValue, 2);
   BlockWrite(Stream, Window.Pad1CC[0], 4);
   BlockWrite(Stream, Window.Pad1CC[4], 2);
-  BlockWrite(Stream, Window.Pad212, 1);
+  BlockWrite(Stream, Window.HeadingDoubleClick, 1);
   {$I+}
 end;""",
             'hand-written: ordered native window-state transfer with local I/O checking disabled; complete field addresses, byte counts, runtime provider and eight-byte cleanup checked against native',
@@ -42413,7 +42415,7 @@ begin
   BlockRead(Stream, Window.HorizontalScrollValue, 2);
   BlockRead(Stream, Window.Pad1CC[0], 4);
   BlockRead(Stream, Window.Pad1CC[4], 2);
-  BlockRead(Stream, Window.Pad212, 1);
+  BlockRead(Stream, Window.HeadingDoubleClick, 1);
   {$I+}
 end;""",
             'hand-written: ordered native window-state transfer with local I/O checking disabled; complete field addresses, byte counts, runtime provider and eight-byte cleanup checked against native',
@@ -46533,7 +46535,7 @@ end;""",
     PPoint(@State.HeadingDragOffsetBytes)^.Y := PPoint(@State.HeadingDragOffsetBytes)^.Y -
     TUebersichtsmap2(MAP.OverviewMapFormPtr).Top;
     TUebersichtsmap2(MAP.OverviewMapFormPtr).ClientHeight := 16;
-    State.Pad212 := Byte(ssDouble in Shift);
+    State.HeadingDoubleClick := Byte(ssDouble in Shift);
   end;""",
     ('TUebersichtsmap2', 'MenubildMouseUp'): r"""  case State.ActiveControl of
     12:
@@ -46752,7 +46754,7 @@ end;""",
     end;
   end
   else if State.ActiveControl = 1 then
-    if State.Pad212 = 0 then
+    if State.HeadingDoubleClick = 0 then
       Height := Integer(State.LayoutControlBounds^[State.LayoutIndex, 0].Bottom) + 1;
   State.ActiveControl := 0;""",
     # MenubildMouseDown reaches the instance through POver23(Self)^. Two options
@@ -49414,9 +49416,8 @@ def main() -> int:
         # round 671 thin test: THINTERG (index 0) -> MAP
         if index == 0:
             targets = sorted(set(targets) | {22})
-        # Round 770: EREIGN reads MAP's measured DGROUP cells - the object
-        # table at Slots, PrimaryActorTileStateMap, and the Pad6FD6/Pad723E/TerrainSlopeTableOffsets words;
-        # data references never create a sibling edge, so state it (round 627 rule).
+        # EREIGN reads MAP's object tables and isometric grid; those data
+        # references do not appear in the relocation-derived call graph.
         if index == 18:
             targets = sorted(set(targets) | {22})
         # MenubildMouseDown reads MAP's LeftScrollPressedBitmap and RightScrollPressedBitmap pointers (0x602a,

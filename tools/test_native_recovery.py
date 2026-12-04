@@ -4130,7 +4130,7 @@ class NativeRecoveryTest(unittest.TestCase):
         bindings = dict(_LINKED_DATA)
         bindings.update({address: (name, 0) for address, name in (
             (0x6338, 'NewsVolumePointerView'), (0x54FA, 'SabotageTargetSelectionFlag'), (0x552E, 'Pad552E'),
-            (0x5536, 'Pad5536'), (0x5FB2, 'UnknownMapSaveWord5FB2'), (0x5FB4, 'UnknownMapSaveWord5FB4'),
+            (0x5536, 'IsometricGridHead'), (0x5FB2, 'UnknownMapSaveWord5FB2'), (0x5FB4, 'UnknownMapSaveWord5FB4'),
             (0x5FB6, 'UnknownMapSaveWord5FB6'), (0x5FB8, 'UnknownMapSaveWord5FB8'), (0x5FBA, 'UnknownMapSaveWord5FBA'), (0x5FBC, 'UnknownMapSaveWord5FBC'),
             (0x604C, 'SavedMapPointBits'), (0x6050, 'UnknownMapSaveCell6050'), (0x6054, 'HoldMouseHistory'),
             (0x605E, 'UnknownMapSaveWord605E'), (0x6062, 'ProjectedPixelX'), (0x6064, 'ProjectedPixelY'),

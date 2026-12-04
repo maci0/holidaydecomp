@@ -954,8 +954,6 @@ end;
 procedure SpawnWorldAndViewportActors;
 type
   TTileOffset = packed record X, Y: Integer; end;
-  TViewportOffsetGrid = array[0..10, 0..60] of TTileOffset;
-  PViewportOffsetGrid = ^TViewportOffsetGrid;
   TSpawnOffsetPair = array[0..3, 123..124] of TTileOffset;
   TSpawnOffsetQuad = array[0..3, 104..107] of TTileOffset;
   TSpawnOffsetPairView = packed record
@@ -967,7 +965,7 @@ type
 const
   SpawnOffsetPairViewSize = 1 div Ord(SizeOf(TSpawnOffsetPairView) = 512);
   SpawnOffsetQuadViewSize = 1 div Ord(SizeOf(TSpawnOffsetQuadView) = 512);
-  ViewportOffsetGridSize = 1 div Ord(SizeOf(TViewportOffsetGrid) = 2684);
+  ViewportOffsetGridSize = 1 div Ord(SizeOf(MAP.TIsometricCoordinateGrid) = 2684);
 var
   I, J, Y, X, Y2, X2, Reserved0, Reserved1, Reserved2: Integer;
   Pairs: TSpawnOffsetPairView absolute UBERMENU.Data3C00;
@@ -1001,8 +999,8 @@ begin
     for I := 0 to 60 do
       for J := 0 to 10 do
       begin
-        X := PViewportOffsetGrid(@MAP.Pad5536)^[J, I].X + Integer(MAP.ViewportOriginX);
-        Y := PViewportOffsetGrid(@MAP.Pad5536)^[J, I].Y + Integer(MAP.ViewportOriginY);
+        X := MAP.IsometricGrid[J, I].X + Integer(MAP.ViewportOriginX);
+        Y := MAP.IsometricGrid[J, I].Y + Integer(MAP.ViewportOriginY);
         if (X < 250) and (X > 0) and (Y < 250) and (Y > 0) then
           case DUMMY.ReadBoundedStructureTileKind(X, Y) of
             $70:

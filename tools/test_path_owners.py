@@ -38,6 +38,28 @@ var Captured:array[0..19]of Word; StartCaptured:array[0..24]of Word; PathText:st
  AuctionCaptured:array[0..27]of Word;
  SetupCaptured:array[0..15]of Word;
  ResourceCaptured:array[0..19]of Word;
+ GridCaptured:array[0..17]of Word;
+procedure CaptureGridSlots;
+begin
+ GridCaptured[0]:=Ofs(MAP.IsometricGridHead);
+ GridCaptured[1]:=SizeOf(MAP.IsometricGridHead);
+ GridCaptured[2]:=Ofs(MAP.IsometricGridTail);
+ GridCaptured[3]:=SizeOf(MAP.IsometricGridTail);
+ GridCaptured[4]:=Ofs(MAP.IsometricGrid);
+ GridCaptured[5]:=SizeOf(MAP.IsometricGrid);
+ GridCaptured[6]:=Ofs(MAP.IsometricGrid[0,0]);
+ GridCaptured[7]:=SizeOf(MAP.IsometricGrid[0,0]);
+ GridCaptured[8]:=Ofs(MAP.IsometricGrid[0,1]);
+ GridCaptured[9]:=SizeOf(MAP.IsometricGrid[0,1]);
+ GridCaptured[10]:=Ofs(MAP.IsometricGrid[1,0]);
+ GridCaptured[11]:=SizeOf(MAP.IsometricGrid[1,0]);
+ GridCaptured[12]:=Ofs(MAP.IsometricGrid[10,60]);
+ GridCaptured[13]:=SizeOf(MAP.IsometricGrid[10,60]);
+ GridCaptured[14]:=Ofs(MAP.IsometricGrid[10,60].Y);
+ GridCaptured[15]:=SizeOf(MAP.IsometricGrid[10,60].Y);
+ GridCaptured[16]:=Ofs(MAP.UnknownMapSaveWord5FB2);
+ GridCaptured[17]:=SizeOf(MAP.UnknownMapSaveWord5FB2);
+end;
 procedure CaptureResourceSlots;
 begin
  ResourceCaptured[0]:=Ofs(MAP.GraphicResourceStorage);
@@ -329,7 +351,8 @@ begin
  MAP.SpeechDirectoryPaths[2]:=PathText;
 end;
 begin
- CaptureResourceSlots; CaptureSetupSlots; CaptureAuctionSlots; CaptureBitmapSlots; CaptureCompleteBitmapSlots; CaptureBindings;
+ CaptureGridSlots; CaptureResourceSlots; CaptureSetupSlots; CaptureAuctionSlots;
+ CaptureBitmapSlots; CaptureCompleteBitmapSlots; CaptureBindings;
  CaptureProjectedViews; CaptureSharedTextSlots; CaptureStartBindings; WritePaths; WriteStartCaptions;
 end.
 """)
@@ -544,6 +567,25 @@ class PathOwnerTest(unittest.TestCase):
                 self.assertEqual(values[::2], [graphic, graphic, graphic, graphic + 2, graphic + 6,
                                                terrain, terrain, terrain + 4, building, building])
                 self.assertEqual(values[1::2], [10, 10, 1, 4, 4, 8, 4, 4, 4, 4])
+
+    def test_isometric_grid_spans_existing_fragments_with_native_strides(self):
+        from capstone.x86 import X86_OP_IMM
+        import decompile
+
+        for target in ("main", "english"):
+            with self.subTest(target=target):
+                image, symbols = _fixture(target)
+                (segment, entry), = symbols["CaptureGridSlots"]
+                (next_segment, end), = symbols["CaptureResourceSlots"]
+                self.assertEqual(segment, next_segment)
+                instructions = decompile.engine().disasm(image.segments[segment - 1].data[entry:end], entry)
+                values = [i.operands[-1].imm for i in instructions
+                          if i.mnemonic == "mov" and len(i.operands) == 2 and i.operands[-1].type == X86_OP_IMM]
+                self.assertEqual(len(values), 18)
+                base = values[0]
+                self.assertEqual(values[::2], [base, base + 610, base, base, base + 4, base + 244,
+                                               base + 2680, base + 2682, base + 2684])
+                self.assertEqual(values[1::2], [610, 2074, 2684, 4, 4, 4, 4, 2, 2])
 
     def test_start_caption_owners_keep_native_extents_and_byte_mode(self):
         import decompile

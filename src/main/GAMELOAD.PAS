@@ -24,8 +24,6 @@ uses GFX, MAP, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN, UI
 procedure InitializeIsometricCoordinateGrid;
 type
   PSignedMapPoint = ^TSignedMapPoint;
-  TGraphicsCoordGrid = array[0..10, 0..60] of TSignedMapPoint;
-  PGraphicsCoordGrid = ^TGraphicsCoordGrid;
 { Preserve the native $18-byte frame and counters at bp-$C and bp-$E. }
 var
   ReservedBefore: array[0..9] of Byte;
@@ -39,8 +37,8 @@ begin
   for Row := 0 to 60 do
     for Col := 0 to 10 do
     begin
-      PGraphicsCoordGrid(@MAP.Pad5536)^[Col, Row].X := (Row + 1) div 2 + Col;
-      PGraphicsCoordGrid(@MAP.Pad5536)^[Col, Row].Y := -Col + Row div 2;
+      MAP.IsometricGrid[Col, Row].X := (Row + 1) div 2 + Col;
+      MAP.IsometricGrid[Col, Row].Y := -Col + Row div 2;
     end;
 end;
 {$F+}
