@@ -483,7 +483,7 @@ begin
         if CenterOnEvent then
         begin
           SCHIRM.RecenterMainMapViewport(TCoord9(Queue^[MAP.SelectedNewsIndex].EventPoint).X,
-            TCoord9(Queue^[MAP.SelectedNewsIndex].EventPoint).Y, @SCHIRM.TState4(MAP.MainScreenFormPtr^));
+            TCoord9(Queue^[MAP.SelectedNewsIndex].EventPoint).Y, @SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
           Main.Hauptbild.Refresh;
         end;
         ShowNewsEntry(MAP.SelectedNewsIndex);
@@ -512,7 +512,7 @@ SOUND.PlaySoundEffect
         if CenterOnEvent then
         begin
           SCHIRM.RecenterMainMapViewport(TCoord9(Queue^[MAP.SelectedNewsIndex].EventPoint).X,
-            TCoord9(Queue^[MAP.SelectedNewsIndex].EventPoint).Y, @SCHIRM.TState4(MAP.MainScreenFormPtr^));
+            TCoord9(Queue^[MAP.SelectedNewsIndex].EventPoint).Y, @SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
           Main.Hauptbild.Refresh;
         end;
         ShowNewsEntry(MAP.SelectedNewsIndex);
@@ -541,7 +541,7 @@ SOUND.PlaySoundEffect
         if CenterOnEvent then
         begin
           SCHIRM.RecenterMainMapViewport(TCoord9(Queue^[MAP.SelectedNewsIndex].EventPoint).X,
-            TCoord9(Queue^[MAP.SelectedNewsIndex].EventPoint).Y, @SCHIRM.TState4(MAP.MainScreenFormPtr^));
+            TCoord9(Queue^[MAP.SelectedNewsIndex].EventPoint).Y, @SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
           Main.Hauptbild.Refresh;
         end;
         ShowNewsEntry(MAP.SelectedNewsIndex);
@@ -570,7 +570,7 @@ SOUND.PlaySoundEffect
         if CenterOnEvent then
         begin
           SCHIRM.RecenterMainMapViewport(TCoord9(Queue^[MAP.SelectedNewsIndex].EventPoint).X,
-            TCoord9(Queue^[MAP.SelectedNewsIndex].EventPoint).Y, @SCHIRM.TState4(MAP.MainScreenFormPtr^));
+            TCoord9(Queue^[MAP.SelectedNewsIndex].EventPoint).Y, @SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
           Main.Hauptbild.Refresh;
         end;
         ShowNewsEntry(MAP.SelectedNewsIndex);
@@ -888,7 +888,7 @@ SOUND.PlaySoundEffect
       MAP.NewsCenterOnEvent := 0;
       SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].PreviousViewportX, Queue^[MAP.SelectedNewsIndex]
         .PreviousViewportY,
-        @SCHIRM.TState4(MAP.MainScreenFormPtr^));
+        @SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
       PMain9(MAP.MainScreenFormPtr)^.Image.Refresh;
 
 {$IFDEF ENGLISH}
@@ -902,7 +902,7 @@ SOUND.PlaySoundEffect
     begin
       MAP.NewsCenterOnEvent := 1;
       SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].EventX, Queue^[MAP.SelectedNewsIndex].EventY,
-        @SCHIRM.TState4(MAP.MainScreenFormPtr^));
+        @SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
       PMain9(MAP.MainScreenFormPtr)^.Image.Refresh;
 
 {$IFDEF ENGLISH}
@@ -943,7 +943,7 @@ var
   Pictures: array[0..8] of Graphics.TBitmap absolute MAP.ShutdownObjects;
   Handles: TCanvasHandles9 absolute MAP.NewsCanvasHandleBytes;
   Region: Byte absolute MAP.NewsPressedRegionStorage;
-  Cursor: TPoint absolute MAP.P6046;
+  Cursor: TPoint absolute MAP.WindowDragOffset;
 begin
   if MAP.NewsVideoPlaying = 1 then
     StopMonitorVideo;
@@ -1159,8 +1159,8 @@ var
   I, J: Word;
   Line: string;
   F: Text;
-  ScreenHeight: Integer absolute MAP.W54FE;
-  ScreenWidth: Integer absolute MAP.W54FC;
+  ScreenHeight: Integer absolute MAP.DisplayHeight;
+  ScreenWidth: Integer absolute MAP.DisplayWidth;
   Templates: array[0..2] of PPlane9 absolute MAP.NewsTemplateTablePtrs;
   MonitorBackground: Graphics.TBitmap absolute MAP.NewsWindowBackgroundBitmap;
   PresenterAnimation: Graphics.TBitmap absolute MAP.NewsAnimationBitmap;
@@ -1375,7 +1375,7 @@ SOUND.PlaySoundEffect
             DrawNewsEntry(MAP.SelectedNewsIndex);
             SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].PreviousViewportX, Queue^[MAP.SelectedNewsIndex]
               .PreviousViewportY,
-              @SCHIRM.TState4(MAP.MainScreenFormPtr^));
+              @SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
             PMainKey9(MAP.MainScreenFormPtr)^.Image.Refresh;
 
 {$IFDEF ENGLISH}
@@ -1390,7 +1390,7 @@ SOUND.PlaySoundEffect
             MAP.NewsCenterOnEvent := 1;
             DrawNewsEntry(MAP.SelectedNewsIndex);
             SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].EventX, Queue^[MAP.SelectedNewsIndex].EventY,
-              @SCHIRM.TState4(MAP.MainScreenFormPtr^));
+              @SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
             PMainKey9(MAP.MainScreenFormPtr)^.Image.Refresh;
 
 {$IFDEF ENGLISH}
@@ -1463,9 +1463,9 @@ begin
     if ssLeft in Shift then
     begin
       WinProcs.GetCursorPos(PTVDragStateView(Self)^.Cursor);
-      Left := Integer(MinInt32(LongInt(Integer(MAP.W54FC) - Width),
+      Left := Integer(MinInt32(LongInt(Integer(MAP.DisplayWidth) - Width),
         MaxInt32(0, LongInt(PTVDragStateView(Self)^.Cursor.X - PTVDragStateView(Self)^.Anchor.X))));
-      Top := Integer(MinInt32(LongInt(Integer(MAP.W54FE) - Height),
+      Top := Integer(MinInt32(LongInt(Integer(MAP.DisplayHeight) - Height),
         MaxInt32(0, LongInt(PTVDragStateView(Self)^.Cursor.Y - PTVDragStateView(Self)^.Anchor.Y))));
     end;
 end;
@@ -1496,7 +1496,7 @@ end;
 procedure LoadSavedGame(FileName: string);
 {$I-}
 type
-  PStateFile9 = ^TState4;
+  PStateFile9 = ^TMainWindowStateView;
 var
   F: file;
   Header: array[0..255] of Byte;
@@ -1586,7 +1586,7 @@ end;
 procedure SaveGameToFile(FileName: string);
 {$I-}
 type
-  PStateFile9 = ^TState4;
+  PStateFile9 = ^TMainWindowStateView;
 var
   F: file;
 begin
@@ -2094,7 +2094,7 @@ var
   I: Integer;
   F: Text;
   S: string;
-  Lines: PLines9 absolute MAP.G734A;
+  Lines: PLines9 absolute MAP.StatusMessagesPtr;
 begin
   Assign(F, PString9(@MAP.AuktionTxt)^ + 'Fehler.txt');
   Reset(F);

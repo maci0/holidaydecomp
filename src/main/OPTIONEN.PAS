@@ -1044,7 +1044,7 @@ begin
   bild.Top := 0;
   bild.Left := 0;
   Top := 0;
-  Left := (Integer(MAP.W54FC) - Width) div 2;
+  Left := (Integer(MAP.DisplayWidth) - Width) div 2;
   LoadOptionsText;
 end;
 
@@ -1138,9 +1138,9 @@ begin
   else if Drag.Active <> 0 then
     if ssLeft in Shift then begin
       GetCursorPos(PPoint(@Drag.CurrentX)^);
-      Left := GFX.MinInt32(Integer(MAP.W54FC) - Width,
+      Left := GFX.MinInt32(Integer(MAP.DisplayWidth) - Width,
         GFX.MaxInt32(0, Drag.CurrentX - Drag.OriginX));
-      Top := GFX.MinInt32(Integer(MAP.W54FE) - Height,
+      Top := GFX.MinInt32(Integer(MAP.DisplayHeight) - Height,
         GFX.MaxInt32(0, Drag.CurrentY - Drag.OriginY));
     end;
 end;

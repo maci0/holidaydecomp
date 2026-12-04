@@ -24,37 +24,37 @@ uses ENDE, MAP, ExtCtrls, Graphics, Controls, Forms, Classes, DATEN, SEG24, SCHI
 procedure LoadCommonTextResources;
 {$I-}
 type
-  PLong3DC4 = ^LongInt;
-  PPointer3DC4 = ^Pointer;
-  TRoot3DC4 = string;
-  PRoot3DC4 = ^TRoot3DC4;
-  TTextTable3DC4 = DATEN.TCommonMenuCaptions;
-  PTextTable3DC4 = DATEN.PCommonMenuCaptions;
-  TShortRows3DC4 = array[0..34] of string[30];
-  PShortRows3DC4 = ^TShortRows3DC4;
+  PCommonTextHeader = ^LongInt;
+  PCaptionTableSlot = ^Pointer;
+  TCommonTextPath = string;
+  PCommonTextPath = ^TCommonTextPath;
+  TCommonCaptionTable = DATEN.TCommonMenuCaptions;
+  PCommonCaptionTable = DATEN.PCommonMenuCaptions;
+  TContextHintRows = array[0..34] of string[30];
+  PContextHintRows = ^TContextHintRows;
 var
-  F: Text;
-  I: ShortInt;
+  TextFile: Text;
+  CaptionIndex: ShortInt;
   Reserved: Byte; { Preserve the native gap before the second counter. }
-  J: ShortInt;
+  HintIndex: ShortInt;
 begin
 {$IFDEF ENGLISH}
-  Assign(F, PRoot3DC4(@MAP.UpgradeDirectoryPath)^ + 'Sonstige.txt');
+  Assign(TextFile, PCommonTextPath(@MAP.UpgradeDirectoryPath)^ + 'Sonstige.txt');
 {$ELSE}
-  Assign(F, PRoot3DC4(@MAP.AuktionTxt[0])^ + 'Sonstige.txt');
+  Assign(TextFile, PCommonTextPath(@MAP.AuktionTxt[0])^ + 'Sonstige.txt');
 {$ENDIF}
-  Reset(F);
-  ReadLn(F);
-  ReadLn(F, PLong3DC4(@MAP.TileAnchorB[$100])^);
-  for I := 0 to DATEN.CommonMenuCaptionCount - 1 do
+  Reset(TextFile);
+  ReadLn(TextFile);
+  ReadLn(TextFile, PCommonTextHeader(@MAP.TileAnchorB[$100])^);
+  for CaptionIndex := 0 to DATEN.CommonMenuCaptionCount - 1 do
   begin
-    ReadLn(F);
-    ReadLn(F, PTextTable3DC4(PPointer3DC4(@MAP.Pad734E[0])^)^[I]);
+    ReadLn(TextFile);
+    ReadLn(TextFile, PCommonCaptionTable(PCaptionTableSlot(@MAP.Pad734E[0])^)^[CaptionIndex]);
   end;
-  ReadLn(F);
-  for J := 0 to 34 do
-    ReadLn(F, PShortRows3DC4(ContextHints)^[J]);
-  Close(F);
+  ReadLn(TextFile);
+  for HintIndex := 0 to 34 do
+    ReadLn(TextFile, PContextHintRows(ContextHints)^[HintIndex]);
+  Close(TextFile);
 end;
 {$I+}
 {$F+}
@@ -62,28 +62,28 @@ end;
 { ADDRESS: ENGLISH 0x00023f24 }
 procedure InitializeCommonTextResources;
 type
-  PPointer3EA6 = ^Pointer;
-  TText3EA6 = string;
-  PText3EA6 = ^TText3EA6;
-  TTextTable3EA6 = DATEN.TCommonMenuCaptions;
-  PTextTable3EA6 = DATEN.PCommonMenuCaptions;
+  PCaptionStorageSlot = ^Pointer;
+  TCurrentCaption = string;
+  PCurrentCaption = ^TCurrentCaption;
+  TCommonCaptionTable = DATEN.TCommonMenuCaptions;
+  PCommonCaptionTable = DATEN.PCommonMenuCaptions;
 begin
-  GetMem(PPointer3EA6(@MAP.Pad734E[0])^, SizeOf(DATEN.TCommonMenuCaptions));
-  GetMem(PPointer3EA6(@MAP.Pad734E[4])^, $100);
+  GetMem(PCaptionStorageSlot(@MAP.Pad734E[0])^, SizeOf(DATEN.TCommonMenuCaptions));
+  GetMem(PCaptionStorageSlot(@MAP.Pad734E[4])^, $100);
   GetMem(UnresolvedBuffer, $4C8);
   GetMem(ContextHints, $43D);
   LoadCommonTextResources;
-  PText3EA6(PPointer3EA6(@MAP.Pad734E[4])^)^ :=
-    PTextTable3EA6(PPointer3EA6(@MAP.Pad734E[0])^)^[5];
+  PCurrentCaption(PCaptionStorageSlot(@MAP.Pad734E[4])^)^ :=
+    PCommonCaptionTable(PCaptionStorageSlot(@MAP.Pad734E[0])^)^[5];
 end;
 
 { ADDRESS: ENGLISH 0x00023f80 }
 procedure ReleaseCommonTextResources;
-type PPointer3F02 = ^Pointer;
+type PCaptionStorageSlot = ^Pointer;
 begin
   FreeMem(UnresolvedBuffer, $4C8);
-  FreeMem(PPointer3F02(@MAP.Pad734E[0])^, SizeOf(DATEN.TCommonMenuCaptions));
-  FreeMem(PPointer3F02(@MAP.Pad734E[4])^, $100);
+  FreeMem(PCaptionStorageSlot(@MAP.Pad734E[0])^, SizeOf(DATEN.TCommonMenuCaptions));
+  FreeMem(PCaptionStorageSlot(@MAP.Pad734E[4])^, $100);
   FreeMem(ContextHints, $43D);
 end;
 

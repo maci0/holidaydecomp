@@ -36,17 +36,17 @@ def probe_source(root: Path) -> str:
     inners = "".join(
         _extract(datwin, name) + "\n"
         for name in (
-            "TInnerA = packed record",
-            "TInnerB = packed record",
-            "TInner190 = packed record",
+            "TVerticalScrollbarImageView = packed record",
+            "THorizontalScrollbarImageView = packed record",
+            "TAnimationTimerIntervalView = packed record",
         )
     )
-    aliases = "  PInnerA = ^TInnerA;\n  PInnerB = ^TInnerB;\n  PInner190 = ^TInner190;\n"
-    state = _extract(datwin, "TState4 = packed record")
+    aliases = "  PVerticalScrollbarImageView = ^TVerticalScrollbarImageView;\n  PHorizontalScrollbarImageView = ^THorizontalScrollbarImageView;\n  PAnimationTimerIntervalView = ^TAnimationTimerIntervalView;\n"
+    state = _extract(datwin, "TMainWindowStateView = packed record")
     return (
         'program ProbeFull;\n{$F+}\nuses Graphics,SEG24,OPTIONEN;\ntype\n'
         + inners + aliases + state + "\n"
-        "var Slider:TBitmapSlider;Toggle:TBitmapToggle;State:TState4;\n"
+        "var Slider:TBitmapSlider;Toggle:TBitmapToggle;State:TMainWindowStateView;\n"
         "  SliderSize,ToggleSize,StateSize:Word;\n"
         "procedure CheckSlider(var Control:TBitmapSlider);\nbegin\n"
         "  Control.Value:=100-Control.Value;\nend;\n"
@@ -54,11 +54,11 @@ def probe_source(root: Path) -> str:
         "  Control.Selected:=$EE;\nend;\n"
         "procedure CheckForm(Form:TOptionenform);\nbegin\n"
         "  if Form<>nil then Form.bild:=nil;\nend;\n"
-        "procedure CheckState(var View:TState4);\nbegin\n"
-        "  View.W408:=$1234;View.W40A:=$5678;View.L1C8:=9;View.B51B:=$DD;\nend;\n"
+        "procedure CheckState(var View:TMainWindowStateView);\nbegin\n"
+        "  View.ScrollCoordinateX:=$1234;View.ScrollCoordinateY:=$5678;View.L1C8:=9;View.B51B:=$DD;\nend;\n"
         "begin\n"
         "  SliderSize:=SizeOf(TBitmapSlider);ToggleSize:=SizeOf(TBitmapToggle);\n"
-        "  StateSize:=SizeOf(TState4);\n"
+        "  StateSize:=SizeOf(TMainWindowStateView);\n"
         "  CheckSlider(Slider);CheckToggle(Toggle);CheckForm(nil);CheckState(State);\n"
         "end.\n"
     )

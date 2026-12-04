@@ -154,7 +154,7 @@ end;
 { ADDRESS: MAIN 0x00030208 }
 procedure TBaumenue.BaumenuebildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 type PPtr3 = ^Pointer;
-var Base: TPoint absolute MAP.P6046;
+var Base: TPoint absolute MAP.WindowDragOffset;
 begin
   if Button = mbLeft then
   begin
@@ -266,15 +266,15 @@ end;
 { ADDRESS: MAIN 0x00030461 }
 procedure TBaumenue.BaumenuebildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 var
-  CursorPos: TPoint absolute MAP.P6042;
-  DragOffset: TPoint absolute MAP.P6046;
+  CursorPos: TPoint absolute MAP.WindowDragCursor;
+  DragOffset: TPoint absolute MAP.WindowDragOffset;
 begin
   if PBuildHit3(Self)^.F1EB = 2 then
     if ssLeft in Shift then begin
       WinProcs.GetCursorPos(CursorPos);
-      Left := Integer(GFX.MinInt32(LongInt(Integer(MAP.W54FC) - Width),
+      Left := Integer(GFX.MinInt32(LongInt(Integer(MAP.DisplayWidth) - Width),
         GFX.MaxInt32(0, LongInt(CursorPos.X - DragOffset.X))));
-      Top := Integer(GFX.MinInt32(LongInt(Integer(MAP.W54FE) - Height),
+      Top := Integer(GFX.MinInt32(LongInt(Integer(MAP.DisplayHeight) - Height),
         GFX.MaxInt32(0, LongInt(CursorPos.Y - DragOffset.Y))));
     end;
 end;
@@ -1066,7 +1066,7 @@ end;
 procedure RefreshBuildMenuForActiveTool;
 begin
   Obj.F1AC := Byte(MAP.ActiveMapToolMode);
-  Obj.Pad1AD := MAP.B5FBE;
+  Obj.Pad1AD := MAP.MainMenuItemIndex;
   case Obj.F1AC of
     10, 18, 14: Obj.F1EC := 2;
   else
@@ -1087,7 +1087,7 @@ end;
 procedure ShowBuildMenuForActiveTool;
 begin
   Obj.F1AC := Byte(MAP.ActiveMapToolMode);
-  Obj.Pad1AD := MAP.B5FBE;
+  Obj.Pad1AD := MAP.MainMenuItemIndex;
   case Obj.F1AC of
     10, 18, 14: Obj.F1EC := 2;
   else
@@ -1106,7 +1106,7 @@ begin
   TBaumenue(@Obj).BringToFront;
   Obj.F1FE := 1;
   TBaumenue(@Obj).Left := GFX.MinInt32(TBaumenue(@Obj).Left,
-    Integer(MAP.W54FC) - TBaumenue(@Obj).Width - 1);
+    Integer(MAP.DisplayWidth) - TBaumenue(@Obj).Width - 1);
   TBaumenue(@Obj).Height := Obj.F1FA^[Obj.F1EC, 0].W6 + 1;
 
 {$IFDEF ENGLISH}
@@ -1187,8 +1187,8 @@ begin
   Obj.F17C.Top := 0;
   RestoreBuildMenuControlBitmap(0, Obj);
   Obj.F1FE := 0;
-  TBaumenue(@Obj).Top := (Integer(MAP.W54FE) - 480) div 2 + 59;
-  TBaumenue(@Obj).Left := Integer(MAP.W54FC) - TBaumenue(@Obj).Width - 1;
+  TBaumenue(@Obj).Top := (Integer(MAP.DisplayHeight) - 480) div 2 + 59;
+  TBaumenue(@Obj).Left := Integer(MAP.DisplayWidth) - TBaumenue(@Obj).Width - 1;
 end;
 
 { ADDRESS: MAIN 0x00033175 }
@@ -1224,10 +1224,10 @@ begin
     $70..$7B, $31..$39, $13:
       SCHIRM.THauptschirm(@MAP.MainScreenFormPtr^).FormKeyDown(Sender, Key, Shift);
     $27: begin
-      MAP.B5FBE := PKeyTable3(@DATEN.Data1400[$DA])^[UnrecoveredState[$2C]];
+      MAP.MainMenuItemIndex := PKeyTable3(@DATEN.Data1400[$DA])^[UnrecoveredState[$2C]];
 {$IFDEF ENGLISH}
-      if (DATEN.G006E = 10) and (MAP.B5FBE = 10) then
-        MAP.B5FBE := PKeyTable3(@DATEN.Data1400[$DA])^[10];
+      if (DATEN.G006E = 10) and (MAP.MainMenuItemIndex = 10) then
+        MAP.MainMenuItemIndex := PKeyTable3(@DATEN.Data1400[$DA])^[10];
 {$ENDIF}
 
 {$IFDEF ENGLISH}
@@ -1238,10 +1238,10 @@ DATEN.ToggleSelectedModeButton
 ;
     end;
     $25: begin
-      MAP.B5FBE := PKeyTable3(@DATEN.Data1400[$CE])^[UnrecoveredState[$2C]];
+      MAP.MainMenuItemIndex := PKeyTable3(@DATEN.Data1400[$CE])^[UnrecoveredState[$2C]];
 {$IFDEF ENGLISH}
-      if (DATEN.G006E = 10) and (MAP.B5FBE = 10) then
-        MAP.B5FBE := PKeyTable3(@DATEN.Data1400[$CE])^[10];
+      if (DATEN.G006E = 10) and (MAP.MainMenuItemIndex = 10) then
+        MAP.MainMenuItemIndex := PKeyTable3(@DATEN.Data1400[$CE])^[10];
 {$ENDIF}
 
 {$IFDEF ENGLISH}
@@ -1479,14 +1479,14 @@ var
   Ranges: TRangeView3 absolute DATEN.Pair12AA;
 begin
 {$IFDEF ENGLISH}
-  MAP.B5FBE := GetMainMenuItemUnderCursor;
+  MAP.MainMenuItemIndex := GetMainMenuItemUnderCursor;
 {$ELSE}
-  MAP.B5FBE := 23;
+  MAP.MainMenuItemIndex := 23;
   for Index := 0 to 22 do
     if (Ranges.Rows[Index, 0] <= MAP.PointerInput.MouseX) and
        (Ranges.Rows[Index, 1] >= MAP.PointerInput.MouseX) then
     begin
-      MAP.B5FBE := Index;
+      MAP.MainMenuItemIndex := Index;
       Index := 22;
     end;
 {$ENDIF}
@@ -1534,7 +1534,7 @@ procedure ClearMouseHistoryHold;
 type
   TFlags3 = set of 0..7;
 begin
-  MAP.B6054 := 0;
+  MAP.HoldMouseHistory := 0;
   if 3 in TFlags3(MAP.PointerInput.ShiftBits) then
     case MAP.ActiveMapToolMode of
       $10: ;
@@ -1629,7 +1629,7 @@ begin
       Top := YOffset - HeightPixels;
       PixelY := MouseY - Top;
       PixelX := X mod 32 + NextParity * 32;
-      if WinProcs.GetPixel(MAP.W5FCE,
+      if WinProcs.GetPixel(MAP.GroundAtlasDC,
         PFramePointer3(@MAP.Pad54DC[2])^^[Terrain, 1] + PixelX,
         PFramePointer3(@MAP.Pad54DC[2])^^[Terrain, 2] + PixelY) = 0 then
       begin

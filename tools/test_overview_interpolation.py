@@ -53,9 +53,12 @@ class OverviewInterpolationTest(unittest.TestCase):
                                   if body.startswith("procedure TUebersichtsmap2."))
         grid = [next(line for line in source.splitlines() if line.startswith("  " + name + " ="))
                 for name in ("TCell8", "TGrid8", "PGrid8", "TTab8", "PTab8", "PPtr23")]
-        free_decls = [next(line for line in source.splitlines() if line.startswith("procedure " + name + "("))
+        def procedure_declaration(name):
+            return re.search(rf"(?m)^procedure {name}\([^)]*\);", source)[0]
+
+        free_decls = [procedure_declaration(name)
                       for name in ("StepOverviewHorizontalScroll", "DrawOverviewCloseCaption", "RestoreOverviewControlBitmap", "PanOverviewMap", "SyncOverviewScrollThumbs", "SelectOverviewLayer", "CloseOverviewWindow", "SetOverviewImageBounds", "ReleaseOverviewWindowAssets", "CopyOverviewImageBackground", "InitializeOverviewHorizontalScroll", "InitializeOverviewVerticalScroll", "LayoutOverviewControls", "DrawOverviewVerticalThumb", "EraseOverviewVerticalThumb", "StepOverviewVerticalScroll")]
-        helper_decls = [next(line for line in source.splitlines() if line.startswith("procedure " + name + "("))
+        helper_decls = [procedure_declaration(name)
                         for name in ("EraseOverviewHorizontalThumb", "DrawOverviewHorizontalThumb", "StopOverviewVerticalScroll", "DrawOverviewExposedPixels", "SetOverviewVerticalThumb", "SetOverviewHorizontalThumb", "RedrawWholeOverview", "StopOverviewHorizontalScroll", "StartOverviewVerticalScroll")]
         work = ROOT / ".scratch/overview-interpolation-test"
         work.mkdir(parents=True, exist_ok=True)
@@ -82,7 +85,7 @@ class OverviewInterpolationTest(unittest.TestCase):
                                       + "\n" + draw_decl + "\nbegin end;\nend.\n")
         map_source = (ROOT / "src/main/MAP.PAS").read_text()
         globals_ = [next(line for line in map_source.splitlines() if line.startswith("  " + name + ":"))
-                    for name in ("W54FC", "W54FE", "Pad734E", "MainScreenFormPtr", "OverviewMapFormPtr", "Pad5FE4")]
+                    for name in ("DisplayWidth", "DisplayHeight", "Pad734E", "MainScreenFormPtr", "OverviewMapFormPtr", "Pad5FE4")]
         start = map_source.index("  TileAnchorA:")
         end = map_source.index("\n", map_source.index("  Pad54DC:", start))
         globals_.append(map_source[start:end])
@@ -103,7 +106,7 @@ class OverviewInterpolationTest(unittest.TestCase):
                            "OverviewVerticalThumbYToScrollValue(0,ProbeObj);\nProbeForm.NSScrollbildMouseMove(nil,[],0,0);\n"
                            "ProbeForm.UeberschriftbildMouseMove(nil,[],0,0);\nOverviewHorizontalThumbXToScrollValue(0,ProbeObj);\n"
                            "GetOverviewHorizontalThumbX(ProbeObj);\nProbeForm.MenubildMouseMove(nil,[],0,0);\n"
-                           "DrawOverviewCloseCaption(ProbeObj);\nProbeForm.NSScrollBildMouseUp(nil,mbLeft,[],0,0);\nProbeForm.FormKeyDown(nil,Key,[]);\nProbeForm.UmschaltbildMouseDown(nil,mbLeft,[],0,0);\nProbeForm.UmschaltbildMouseUp(nil,mbLeft,[],0,0);\nSelectOverviewLayer(16,ProbeObj);\nSetOverviewImageBounds(nil,0,ProbeObj);\nReleaseOverviewWindowAssets(ProbeObj);\nCopyOverviewImageBackground(ProbeObj.F180,0,ProbeObj.F1D2,ProbeObj);\nInitializeOverviewHorizontalScroll(-4,123,7,ProbeObj);\nLayoutOverviewControls(ProbeObj);\nif HitTestOverviewControl(0,0,1,ProbeObj)<>0 then ProbeObj.F19A:=1;\nProbeForm.MenubildMouseUp(nil,mbLeft,[],0,0);\nProbeForm.UeberschriftbildMouseDown(nil,mbLeft,[],0,0);\nProbeForm.NSScrollBildMouseDown(nil,mbLeft,[],0,0);\nInspectOwners(MAP.TileAnchorA,MAP.ShutdownObjects[1],MAP.OverviewMapFormPtr,\nMAP.W54FC,MAP.Pad5FE4,MAP.Pad5FE4[$3E],MAP.Pad5FE4[$42]);\nend.\n")
+                           "DrawOverviewCloseCaption(ProbeObj);\nProbeForm.NSScrollBildMouseUp(nil,mbLeft,[],0,0);\nProbeForm.FormKeyDown(nil,Key,[]);\nProbeForm.UmschaltbildMouseDown(nil,mbLeft,[],0,0);\nProbeForm.UmschaltbildMouseUp(nil,mbLeft,[],0,0);\nSelectOverviewLayer(16,ProbeObj);\nSetOverviewImageBounds(nil,0,ProbeObj);\nReleaseOverviewWindowAssets(ProbeObj);\nCopyOverviewImageBackground(ProbeObj.ReliefToggleImage,0,ProbeObj.MapTileAtlas,ProbeObj);\nInitializeOverviewHorizontalScroll(-4,123,7,ProbeObj);\nLayoutOverviewControls(ProbeObj);\nif HitTestOverviewControl(0,0,1,ProbeObj)<>0 then ProbeObj.ActiveControl:=1;\nProbeForm.MenubildMouseUp(nil,mbLeft,[],0,0);\nProbeForm.UeberschriftbildMouseDown(nil,mbLeft,[],0,0);\nProbeForm.NSScrollBildMouseDown(nil,mbLeft,[],0,0);\nInspectOwners(MAP.TileAnchorA,MAP.ShutdownObjects[1],MAP.OverviewMapFormPtr,\nMAP.DisplayWidth,MAP.Pad5FE4,MAP.Pad5FE4[$3E],MAP.Pad5FE4[$42]);\nend.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=COMPILER_TIMEOUT, extra_args=("-$S-",))
         image = decompile.Image(result.exe_path)
         built = image.segments[0]

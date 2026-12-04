@@ -166,7 +166,7 @@ begin
   Bild.Top := 0;
   Bild.Left := 0;
   Top := 0;
-  Left := Integer(MAP.W54FC) - Width;
+  Left := Integer(MAP.DisplayWidth) - Width;
   Height := 0;
   Show;
 end;
@@ -279,9 +279,9 @@ begin
   if (DragView^.Dragging <> 0) and (ssLeft in Shift) then
   begin
     GetCursorPos(DragView^.ScreenCursor);
-    Left := MinInt32(Integer(MAP.W54FC) - Width,
+    Left := MinInt32(Integer(MAP.DisplayWidth) - Width,
       MaxInt32(0, DragView^.ScreenCursor.X - DragView^.PointerOffset.X));
-    Top := MinInt32(Integer(MAP.W54FE) - Height,
+    Top := MinInt32(Integer(MAP.DisplayHeight) - Height,
       MaxInt32(0, DragView^.ScreenCursor.Y - DragView^.PointerOffset.Y));
   end;
 

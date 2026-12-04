@@ -684,8 +684,8 @@ procedure ShowHighScoreWindow(var P:TBlk8);
 begin
 {$IFDEF ENGLISH}
  InitializeHighScoreWindow(P);
- TForm(@P).Top:=(Integer(MAP.W54FE)-TForm(@P).Height) div 2;
- TForm(@P).Left:=(Integer(MAP.W54FC)-TForm(@P).Width) div 2;
+ TForm(@P).Top:=(Integer(MAP.DisplayHeight)-TForm(@P).Height) div 2;
+ TForm(@P).Left:=(Integer(MAP.DisplayWidth)-TForm(@P).Width) div 2;
  TImage(POuter8(@P)^.F17C).Canvas.Draw(0,0,TBitmap(P.HighScoreBackgroundBitmap));
  PScrollVmt8(@PScoreBytes8(@P)^[$190])^.Enable(POuter8(@P)^.F17C);
  PScrollVmt8(@PScoreBytes8(@P)^[$2A6])^.Enable(POuter8(@P)^.F17C);
@@ -717,8 +717,8 @@ begin
  P.ReturnToOptions:=0;
 {$ELSE}
  InitializeHighScoreWindow(P);
- TForm(@P).Top:=(Integer(MAP.W54FE)-TForm(@P).Height) div 2;
- TForm(@P).Left:=(Integer(MAP.W54FC)-TForm(@P).Width) div 2;
+ TForm(@P).Top:=(Integer(MAP.DisplayHeight)-TForm(@P).Height) div 2;
+ TForm(@P).Left:=(Integer(MAP.DisplayWidth)-TForm(@P).Width) div 2;
  TImage(POuter8(@P)^.F17C).Canvas.Draw(0,0,TBitmap(P.HighScoreBackgroundBitmap));
  PScrollVmt8(@PScoreBytes8(@P)^[$190])^.Enable(POuter8(@P)^.F17C);
  PScrollVmt8(@PScoreBytes8(@P)^[$2A6])^.Enable(POuter8(@P)^.F17C);
@@ -929,8 +929,8 @@ begin
  TImage(POuter8(@Window)^.F17C).Width:=640;
  TImage(POuter8(@Window)^.F17C).Top:=0;
  TImage(POuter8(@Window)^.F17C).Left:=0;
- TForm(@Window).Top:=(Integer(MAP.W54FE)-TForm(@Window).Height) div 2;
- TForm(@Window).Left:=(Integer(MAP.W54FC)-TForm(@Window).Width) div 2;
+ TForm(@Window).Top:=(Integer(MAP.DisplayHeight)-TForm(@Window).Height) div 2;
+ TForm(@Window).Left:=(Integer(MAP.DisplayWidth)-TForm(@Window).Width) div 2;
  case DATEN.G006E of
   0:begin
    PScoreBytes8(@Window)^[$C7D]:=1;
@@ -1037,8 +1037,8 @@ begin
  TImage(POuter8(@Window)^.F17C).Width:=640;
  TImage(POuter8(@Window)^.F17C).Top:=0;
  TImage(POuter8(@Window)^.F17C).Left:=0;
- TForm(@Window).Top:=(Integer(MAP.W54FE)-TForm(@Window).Height) div 2;
- TForm(@Window).Left:=(Integer(MAP.W54FC)-TForm(@Window).Width) div 2;
+ TForm(@Window).Top:=(Integer(MAP.DisplayHeight)-TForm(@Window).Height) div 2;
+ TForm(@Window).Left:=(Integer(MAP.DisplayWidth)-TForm(@Window).Width) div 2;
  case DATEN.G006E of
   0:begin
    PScoreBytes8(@Window)^[$C7D]:=1;

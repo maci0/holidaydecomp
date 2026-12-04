@@ -177,18 +177,18 @@ WAVEFX.DeactivateWaveMixer
    FilmPanel.Top:=(Height-FilmPanel.Height)div 2;
    FilmPanel.Left:=(Width-FilmPanel.Width)div 2;
    if(Height>=580)and(Width>=780)and(Height<=620)and(Width<=820)then
-   begin MAP.W54FC:=800;MAP.W54FE:=600;end
+   begin MAP.DisplayWidth:=800;MAP.DisplayHeight:=600;end
    else if(Height>=460)and(Width>=620)and(Height<=500)and(Width<=660)then
-   begin MAP.W54FC:=640;MAP.W54FE:=480;end
+   begin MAP.DisplayWidth:=640;MAP.DisplayHeight:=480;end
    else if(Width>=1004)and(Width<=1044)and(Height>=748)and(Height<=788)then
-   begin MAP.W54FC:=1024;MAP.W54FE:=768;end
+   begin MAP.DisplayWidth:=1024;MAP.DisplayHeight:=768;end
    else if(Width>=1132)and(Width<=1172)and(Height>=850)and(Height<=890)then
-   begin MAP.W54FC:=1152;MAP.W54FE:=870;end
+   begin MAP.DisplayWidth:=1152;MAP.DisplayHeight:=870;end
    else if(Width>=1260)and(Width<=1300)and(Height>=1004)and(Height<=1044)then
-   begin MAP.W54FC:=1280;MAP.W54FE:=1024;end
-   else begin MAP.W54FC:=Width;MAP.W54FE:=Height;end;
-   backgroundimage.Width:=MAP.W54FC;
-   backgroundimage.Height:=MAP.W54FE;
+   begin MAP.DisplayWidth:=1280;MAP.DisplayHeight:=1024;end
+   else begin MAP.DisplayWidth:=Width;MAP.DisplayHeight:=Height;end;
+   backgroundimage.Width:=MAP.DisplayWidth;
+   backgroundimage.Height:=MAP.DisplayHeight;
    backgroundimage.Top:=0;
    backgroundimage.Left:=0;
    Timer1.Tag:=300;
@@ -236,15 +236,15 @@ WAVEFX.DeactivateWaveMixer
    Timer1.Tag:=430;
   end;
   430:begin
-   if (MAP.W54FC=800)and(MAP.W54FE=600)then
+   if (MAP.DisplayWidth=800)and(MAP.DisplayHeight=600)then
     backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'tit80x60.BMP')
-   else if (MAP.W54FC=640)and(MAP.W54FE=480)then
+   else if (MAP.DisplayWidth=640)and(MAP.DisplayHeight=480)then
     backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'tit64x48.BMP')
-   else if (MAP.W54FC=1024)and(MAP.W54FE=768)then
+   else if (MAP.DisplayWidth=1024)and(MAP.DisplayHeight=768)then
     backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'tit10x76.BMP')
-   else if (MAP.W54FC=1152)and(MAP.W54FE=870)then
+   else if (MAP.DisplayWidth=1152)and(MAP.DisplayHeight=870)then
     backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'tit11x87.BMP')
-   else if (MAP.W54FC=1280)and(MAP.W54FE=1024)then
+   else if (MAP.DisplayWidth=1280)and(MAP.DisplayHeight=1024)then
     backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'tit12x10.BMP');
    Timer1.Interval:=1;
    Timer1.Tag:=440;
@@ -255,15 +255,15 @@ WAVEFX.DeactivateWaveMixer
    Timer1.Tag:=450;
   end;
   450:begin
-   if (MAP.W54FC=800)and(MAP.W54FE=600)then
+   if (MAP.DisplayWidth=800)and(MAP.DisplayHeight=600)then
     backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck80x60.BMP')
-   else if (MAP.W54FC=640)and(MAP.W54FE=480)then
+   else if (MAP.DisplayWidth=640)and(MAP.DisplayHeight=480)then
     backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck64x48.BMP')
-   else if (MAP.W54FC=1024)and(MAP.W54FE=768)then
+   else if (MAP.DisplayWidth=1024)and(MAP.DisplayHeight=768)then
     backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck10x76.BMP')
-   else if (MAP.W54FC=1152)and(MAP.W54FE=870)then
+   else if (MAP.DisplayWidth=1152)and(MAP.DisplayHeight=870)then
     backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck11x87.BMP')
-   else if (MAP.W54FC=1280)and(MAP.W54FE=1024)then
+   else if (MAP.DisplayWidth=1280)and(MAP.DisplayHeight=1024)then
     backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck12x10.BMP');
    Timer1.Interval:=1;
    Timer1.Tag:=500;
@@ -336,15 +336,15 @@ WAVEFX.ActivateWaveMixer
    Timer1.Tag:=1200;
   end;
   1130:begin
-   if (MAP.W54FC=800)and(MAP.W54FE=600)then
+   if (MAP.DisplayWidth=800)and(MAP.DisplayHeight=600)then
     backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck80x60.BMP')
-   else if (MAP.W54FC=640)and(MAP.W54FE=480)then
+   else if (MAP.DisplayWidth=640)and(MAP.DisplayHeight=480)then
     backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck64x48.BMP')
-   else if (MAP.W54FC=1024)and(MAP.W54FE=768)then
+   else if (MAP.DisplayWidth=1024)and(MAP.DisplayHeight=768)then
     backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck10x76.BMP')
-   else if (MAP.W54FC=1152)and(MAP.W54FE=870)then
+   else if (MAP.DisplayWidth=1152)and(MAP.DisplayHeight=870)then
     backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck11x87.BMP')
-   else if (MAP.W54FC=1280)and(MAP.W54FE=1024)then
+   else if (MAP.DisplayWidth=1280)and(MAP.DisplayHeight=1024)then
     backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck12x10.BMP');
    Timer1.Interval:=10;
    Timer1.Tag:=1140;
@@ -384,7 +384,7 @@ GAMELOAD.LoadGameResources
   end;
   1225:;
   1500:begin
-   SCHIRM.InitializeMainWindowControls(SCHIRM.TState4(MAP.MainScreenFormPtr^));
+   SCHIRM.InitializeMainWindowControls(SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
    Timer1.Enabled:=False;
    if UnrecoveredState[0]<>0 then
    begin
@@ -524,8 +524,8 @@ TIMEEVNT.LoadTimedEventsFromFile
      end;
     end;
     DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]:=DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]+1;
-    for I:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do PPlayerFlags2(MAP.G6F24)^.Disabled[I]:=0;
-    for I:=DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]+1 to 8 do PPlayerFlags2(MAP.G6F24)^.Disabled[I]:=1;
+    for I:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do PPlayerFlags2(MAP.ActorStatusPtr)^.Disabled[I]:=0;
+    for I:=DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]+1 to 8 do PPlayerFlags2(MAP.ActorStatusPtr)^.Disabled[I]:=1;
     GELDMENU.ClearFinanceAccountValues(@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
     DATEN.D0054[$12]:=1;
     DATEN.D0054[$7]:=1;
@@ -537,7 +537,7 @@ TIMEEVNT.LoadTimedEventsFromFile
    WASNUN.UpdateProgressPercent(100,@DATMENU.TRec8(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
    WASNUN.HideProgressWindow(@DATMENU.TRec8(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
    TObject(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).Free;
-   SCHIRM.ActivateMainWindowAfterStartup(@SCHIRM.TState4(MAP.MainScreenFormPtr^));
+   SCHIRM.ActivateMainWindowAfterStartup(@SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
   end;
  end;
 {$ELSE}
@@ -576,18 +576,18 @@ SOUND.DeactivateWaveMixer
    FilmPanel.Top:=(Height-FilmPanel.Height)div 2;
    FilmPanel.Left:=(Width-FilmPanel.Width)div 2;
    if(Height>=580)and(Width>=780)and(Height<=620)and(Width<=820)then
-   begin MAP.W54FC:=800;MAP.W54FE:=600;end
+   begin MAP.DisplayWidth:=800;MAP.DisplayHeight:=600;end
    else if(Height>=460)and(Width>=620)and(Height<=500)and(Width<=660)then
-   begin MAP.W54FC:=640;MAP.W54FE:=480;end
+   begin MAP.DisplayWidth:=640;MAP.DisplayHeight:=480;end
    else if(Width>=1004)and(Width<=1044)and(Height>=748)and(Height<=788)then
-   begin MAP.W54FC:=1024;MAP.W54FE:=768;end
+   begin MAP.DisplayWidth:=1024;MAP.DisplayHeight:=768;end
    else if(Width>=1132)and(Width<=1172)and(Height>=850)and(Height<=890)then
-   begin MAP.W54FC:=1152;MAP.W54FE:=870;end
+   begin MAP.DisplayWidth:=1152;MAP.DisplayHeight:=870;end
    else if(Width>=1260)and(Width<=1300)and(Height>=1004)and(Height<=1044)then
-   begin MAP.W54FC:=1280;MAP.W54FE:=1024;end
-   else begin MAP.W54FC:=Width;MAP.W54FE:=Height;end;
-   backgroundimage.Width:=MAP.W54FC;
-   backgroundimage.Height:=MAP.W54FE;
+   begin MAP.DisplayWidth:=1280;MAP.DisplayHeight:=1024;end
+   else begin MAP.DisplayWidth:=Width;MAP.DisplayHeight:=Height;end;
+   backgroundimage.Width:=MAP.DisplayWidth;
+   backgroundimage.Height:=MAP.DisplayHeight;
    backgroundimage.Top:=0;
    backgroundimage.Left:=0;
    Timer1.Tag:=300;
@@ -637,15 +637,15 @@ SOUND.DeactivateWaveMixer
    Timer1.Tag:=430;
   end;
   430:begin
-   if (MAP.W54FC=800)and(MAP.W54FE=600)then
+   if (MAP.DisplayWidth=800)and(MAP.DisplayHeight=600)then
     backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'tit80x60.BMP')
-   else if (MAP.W54FC=640)and(MAP.W54FE=480)then
+   else if (MAP.DisplayWidth=640)and(MAP.DisplayHeight=480)then
     backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'tit64x48.BMP')
-   else if (MAP.W54FC=1024)and(MAP.W54FE=768)then
+   else if (MAP.DisplayWidth=1024)and(MAP.DisplayHeight=768)then
     backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'tit10x76.BMP')
-   else if (MAP.W54FC=1152)and(MAP.W54FE=870)then
+   else if (MAP.DisplayWidth=1152)and(MAP.DisplayHeight=870)then
     backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'tit11x87.BMP')
-   else if (MAP.W54FC=1280)and(MAP.W54FE=1024)then
+   else if (MAP.DisplayWidth=1280)and(MAP.DisplayHeight=1024)then
     backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'tit12x10.BMP');
    Timer1.Interval:=1;
    Timer1.Tag:=440;
@@ -656,15 +656,15 @@ SOUND.DeactivateWaveMixer
    Timer1.Tag:=450;
   end;
   450:begin
-   if (MAP.W54FC=800)and(MAP.W54FE=600)then
+   if (MAP.DisplayWidth=800)and(MAP.DisplayHeight=600)then
     backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck80x60.BMP')
-   else if (MAP.W54FC=640)and(MAP.W54FE=480)then
+   else if (MAP.DisplayWidth=640)and(MAP.DisplayHeight=480)then
     backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck64x48.BMP')
-   else if (MAP.W54FC=1024)and(MAP.W54FE=768)then
+   else if (MAP.DisplayWidth=1024)and(MAP.DisplayHeight=768)then
     backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck10x76.BMP')
-   else if (MAP.W54FC=1152)and(MAP.W54FE=870)then
+   else if (MAP.DisplayWidth=1152)and(MAP.DisplayHeight=870)then
     backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck11x87.BMP')
-   else if (MAP.W54FC=1280)and(MAP.W54FE=1024)then
+   else if (MAP.DisplayWidth=1280)and(MAP.DisplayHeight=1024)then
     backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck12x10.BMP');
    Timer1.Interval:=1;
    Timer1.Tag:=500;
@@ -737,15 +737,15 @@ SOUND.ActivateWaveMixer
    Timer1.Tag:=1200;
   end;
   1130:begin
-   if (MAP.W54FC=800)and(MAP.W54FE=600)then
+   if (MAP.DisplayWidth=800)and(MAP.DisplayHeight=600)then
     backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck80x60.BMP')
-   else if (MAP.W54FC=640)and(MAP.W54FE=480)then
+   else if (MAP.DisplayWidth=640)and(MAP.DisplayHeight=480)then
     backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck64x48.BMP')
-   else if (MAP.W54FC=1024)and(MAP.W54FE=768)then
+   else if (MAP.DisplayWidth=1024)and(MAP.DisplayHeight=768)then
     backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck10x76.BMP')
-   else if (MAP.W54FC=1152)and(MAP.W54FE=870)then
+   else if (MAP.DisplayWidth=1152)and(MAP.DisplayHeight=870)then
     backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck11x87.BMP')
-   else if (MAP.W54FC=1280)and(MAP.W54FE=1024)then
+   else if (MAP.DisplayWidth=1280)and(MAP.DisplayHeight=1024)then
     backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck12x10.BMP');
    Timer1.Interval:=10;
    Timer1.Tag:=1140;
@@ -785,7 +785,7 @@ GFX.LoadGameResources
   end;
   1225:;
   1500:begin
-   SCHIRM.InitializeMainWindowControls(SCHIRM.TState4(MAP.MainScreenFormPtr^));
+   SCHIRM.InitializeMainWindowControls(SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
    Timer1.Enabled:=False;
    if UnrecoveredState[0]<>0 then
    begin
@@ -877,8 +877,8 @@ DATEN.LoadTimedEventsFromFile
      end;
     end;
     DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]:=DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]+1;
-    for I:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do PPlayerFlags2(MAP.G6F24)^.Disabled[I]:=0;
-    for I:=DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]+1 to 8 do PPlayerFlags2(MAP.G6F24)^.Disabled[I]:=1;
+    for I:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do PPlayerFlags2(MAP.ActorStatusPtr)^.Disabled[I]:=0;
+    for I:=DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]+1 to 8 do PPlayerFlags2(MAP.ActorStatusPtr)^.Disabled[I]:=1;
     GELDMENU.ClearFinanceAccountValues(@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
     DATEN.D0054[$12]:=1;
     DATEN.D0054[$7]:=1;
@@ -888,7 +888,7 @@ DATEN.LoadTimedEventsFromFile
    WASNUN.UpdateProgressPercent(100,@DATMENU.TRec8(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
    WASNUN.HideProgressWindow(@DATMENU.TRec8(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
    TObject(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).Free;
-   SCHIRM.ActivateMainWindowAfterStartup(@SCHIRM.TState4(MAP.MainScreenFormPtr^));
+   SCHIRM.ActivateMainWindowAfterStartup(@SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
   end;
  end;
 {$ENDIF}

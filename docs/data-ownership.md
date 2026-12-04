@@ -20,7 +20,7 @@ use Kind explicitly; their compiled operand offsets remain unchanged.
 
 The background restore routines reuse this view for the native screen
 rectangles. Their local DC aliases refer to existing MAP.W5FE2 and the first
-word of MAP.Pad5FE4. RestoreCount aliases the existing word at MAP.Pad6FCE;
+word of MAP.Pad5FE4. RestoreCount aliases the existing word at MAP.ToolPreviewStorage;
 the rejected Pad66CA[1540] expression addressed 6CCE instead of native 6FCE.
 Sorted restoration retains the existing six-byte index record and signed loop.
 These are typed views and uses, not additional storage owners. The

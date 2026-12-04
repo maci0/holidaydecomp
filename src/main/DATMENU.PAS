@@ -527,9 +527,9 @@ WAVEFX.PlaySoundEffect
     else if IsFileMenuRegionHit(X, Y, 2) then
     begin
       MAP.Pad6600[9] := 2;
-      WinProcs.GetCursorPos(TPoint(MAP.P6046));
-      TPoint(MAP.P6046).X := TPoint(MAP.P6046).X - TForm(PPointer8(@MAP.Pad6600)^).Left;
-      TPoint(MAP.P6046).Y := TPoint(MAP.P6046).Y - TForm(PPointer8(@MAP.Pad6600)^).Top;
+      WinProcs.GetCursorPos(TPoint(MAP.WindowDragOffset));
+      TPoint(MAP.WindowDragOffset).X := TPoint(MAP.WindowDragOffset).X - TForm(PPointer8(@MAP.Pad6600)^).Left;
+      TPoint(MAP.WindowDragOffset).Y := TPoint(MAP.WindowDragOffset).Y - TForm(PPointer8(@MAP.Pad6600)^).Top;
       TForm(PPointer8(@MAP.Pad6600)^).ClientHeight := $10;
     end;
   if PList8(@PFileMenuListView(Self)^.Scroll)^.HandlePointerEvent(X, Y, Byte(Shift), POuter8(Self)^.F17C)
@@ -605,9 +605,9 @@ SOUND.PlaySoundEffect
     else if IsFileMenuRegionHit(X, Y, 2) then
     begin
       MAP.Pad6600[9] := 2;
-      WinProcs.GetCursorPos(TPoint(MAP.P6046));
-      TPoint(MAP.P6046).X := TPoint(MAP.P6046).X - TForm(PPointer8(@MAP.Pad6600)^).Left;
-      TPoint(MAP.P6046).Y := TPoint(MAP.P6046).Y - TForm(PPointer8(@MAP.Pad6600)^).Top;
+      WinProcs.GetCursorPos(TPoint(MAP.WindowDragOffset));
+      TPoint(MAP.WindowDragOffset).X := TPoint(MAP.WindowDragOffset).X - TForm(PPointer8(@MAP.Pad6600)^).Left;
+      TPoint(MAP.WindowDragOffset).Y := TPoint(MAP.WindowDragOffset).Y - TForm(PPointer8(@MAP.Pad6600)^).Top;
       TForm(PPointer8(@MAP.Pad6600)^).ClientHeight := $10;
     end;
   if PList8(@PFileMenuListView(Self)^.Scroll)^.HandlePointerEvent(X, Y, Byte(Shift), POuter8(Self)^.F17C)
@@ -621,16 +621,16 @@ end;
 { ADDRESS: MAIN 0x000809ca }
 procedure TDateimenue.DateimenuebildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 var
-  CursorPos: TPoint absolute MAP.P6042;
-  DragOffset: TPoint absolute MAP.P6046;
+  CursorPos: TPoint absolute MAP.WindowDragCursor;
+  DragOffset: TPoint absolute MAP.WindowDragOffset;
 begin
   if MAP.Pad6600[9] = 2 then
     if ssLeft in Shift then
     begin
       WinProcs.GetCursorPos(CursorPos);
-      Left := Integer(GFX.MinInt32(LongInt(Integer(MAP.W54FC) - Width),
+      Left := Integer(GFX.MinInt32(LongInt(Integer(MAP.DisplayWidth) - Width),
         GFX.MaxInt32(0, LongInt(CursorPos.X - DragOffset.X))));
-      Top := Integer(GFX.MinInt32(LongInt(Integer(MAP.W54FE) - Height),
+      Top := Integer(GFX.MinInt32(LongInt(Integer(MAP.DisplayHeight) - Height),
         GFX.MaxInt32(0, LongInt(CursorPos.Y - DragOffset.Y))));
     end;
 end;

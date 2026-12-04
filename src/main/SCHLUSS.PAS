@@ -481,8 +481,8 @@ begin
   Canvas.Draw(0,0,Window.Bitmaps[1]);
  end;
  with Window.Panel1 do begin Height:=320;Width:=432;Left:=5;Top:=5;end;
- TControl(@Window).Top:=(SmallInt(MAP.W54FE)-TControl(@Window).Height) div 2;
- TControl(@Window).Left:=(SmallInt(MAP.W54FC)-TControl(@Window).Width) div 2;
+ TControl(@Window).Top:=(SmallInt(MAP.DisplayHeight)-TControl(@Window).Height) div 2;
+ TControl(@Window).Left:=(SmallInt(MAP.DisplayWidth)-TControl(@Window).Width) div 2;
  TControl(@Window).Enabled:=True;
  LoadEndingText(Window);
  Window.Timer1.Enabled:=True;
@@ -628,8 +628,8 @@ begin
  R.Image1.Hide;
  TControl(@R).Height:=320;
  TControl(@R).Width:=432;
- TControl(@R).Top:=(Integer(MAP.W54FE)-TControl(@R).Height) div 2;
- TControl(@R).Left:=(Integer(MAP.W54FC)-TControl(@R).Width) div 2;
+ TControl(@R).Top:=(Integer(MAP.DisplayHeight)-TControl(@R).Height) div 2;
+ TControl(@R).Left:=(Integer(MAP.DisplayWidth)-TControl(@R).Width) div 2;
  R.Bitmaps[0].LoadFromFile(MAP.BitmapDirectory + 'schluss.bmp');
  R.Bild.Canvas.Draw(0,0,R.Bitmaps[0]);
  if (DATEN.Pair0070[1]<>0) and (DATEN.Pair006E[1]=0) then

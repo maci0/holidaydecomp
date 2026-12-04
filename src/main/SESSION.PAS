@@ -251,9 +251,9 @@ begin
    if not(WindowIndex in WindowGeometryRestoreExclusions) then Height:=GeometryValue;
    if(WindowIndex<>11)and(WindowIndex<>10)then
    begin
-    Top:=GFX.MinInt32(LongInt(Top),LongInt(Integer(MAP.W54FE))-
+    Top:=GFX.MinInt32(LongInt(Top),LongInt(Integer(MAP.DisplayHeight))-
       GFX.MaxInt32(LongInt(Height),16));
-    Left:=GFX.MinInt32(LongInt(Left),LongInt(Integer(MAP.W54FC)-Width));
+    Left:=GFX.MinInt32(LongInt(Left),LongInt(Integer(MAP.DisplayWidth)-Width));
    end;
    {$I-} BlockRead(StateFile,SavedFlag,1); {$I+}
    if(WindowIndex<>11)and(WindowIndex<>10)then
@@ -446,7 +446,7 @@ type
  TWordPair2=packed record Lo,Hi:Word;end;
  PWordPair2=^TWordPair2;
 begin
- if MAP.B5FBE<>23 then
+ if MAP.MainMenuItemIndex<>23 then
  begin
 
 {$IFDEF ENGLISH}
@@ -455,10 +455,10 @@ WAVEFX.PlaySoundEffect
 SOUND.PlaySoundEffect
 {$ENDIF}
 (9);
-  if PBytes2(@MAP.Pad651A)^[ShortInt(MAP.B5FBE)]=1 then
+  if PBytes2(@MAP.Pad651A)^[ShortInt(MAP.MainMenuItemIndex)]=1 then
   begin
-   DeactivateModeButton(ShortInt(MAP.B5FBE));
-   case ShortInt(MAP.B5FBE)of
+   DeactivateModeButton(ShortInt(MAP.MainMenuItemIndex));
+   case ShortInt(MAP.MainMenuItemIndex)of
     0:TForm(PPointer2(@MAP.Pad6600)^).Hide;
     1:PAUSE.ClosePauseWindow(@MAP.MapWorkspacePointers[MAP.PauseWindowSlot]^);
     2:OPTIONEN.TOptionenform(PPointer2(@MAP.Pad6ED4[8])^).CloseOptionsWindow;
@@ -492,9 +492,10 @@ end;
   end
   else
   begin
-   ActivateModeButton(ShortInt(MAP.B5FBE));
-   if (ShortInt(MAP.B5FBE)>=6)and(ShortInt(MAP.B5FBE)<=22)then DeactivateMappedModeButton(MAP.ActiveMapToolMode);
-   case ShortInt(MAP.B5FBE)of
+   ActivateModeButton(ShortInt(MAP.MainMenuItemIndex));
+   if (ShortInt(MAP.MainMenuItemIndex)>=6)and(ShortInt(MAP.MainMenuItemIndex)<=22)then DeactivateMappedModeButton(
+    MAP.ActiveMapToolMode);
+   case ShortInt(MAP.MainMenuItemIndex)of
     0:TForm(PPointer2(@MAP.Pad6600)^).Show;
     1:begin MAP.MapWorkspacePointers[MAP.PauseWindowSlot]:=Pointer(PAUSE.TPauseform.Create(Application));
 PAUSE.ShowPauseWindow(@Byte(MAP.MapWorkspacePointers[MAP.PauseWindowSlot]^));

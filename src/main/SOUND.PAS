@@ -190,11 +190,11 @@ var
 begin
   case Kind of
     111:
-      for K := 47 to Integer(HighMark17) do
+      for K := 47 to Integer(ActorSlotHighWater) do
         if MAP.PSlotArrF17(Slots)^[K].B17 in [77..80] then
           ANIM.RemoveActorSlot(K);
     122, 121:
-      for K := 47 to Integer(HighMark17) do
+      for K := 47 to Integer(ActorSlotHighWater) do
         if MAP.PSlotArrF17(Slots)^[K].B17 in [65] then
           ANIM.RemoveActorSlot(K);
   end;
@@ -422,7 +422,7 @@ begin
       GELDMENU.PFinanceWindowStateView(@PChar(MAP.FinanceMenuFormPtr)^));
     GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
   end;
-  for I := 47 to Integer(HighMark17) do
+  for I := 47 to Integer(ActorSlotHighWater) do
     if (Slots^[I].Kind = $2B) or (Slots^[I].Kind = $2C) or
       (Slots^[I].Kind = $2D) then
     begin
@@ -448,7 +448,7 @@ begin
       begin
         SEG15.DemolishTileOrBuilding(Coord, 0);
         if (PrimaryActorTileStateMap^[I, J] <> $FF) or (SecondaryActorTileStateMap^[I, J] <> $FF) then
-          for K := 47 to Integer(HighMark17) do
+          for K := 47 to Integer(ActorSlotHighWater) do
             if (Slots^[K].Coordinate0 = Word(I)) and (Slots^[K].Coordinate1 = Word(J)) then
             begin
               ANIM.RemoveActorSlot(K);
@@ -480,7 +480,7 @@ begin
         end;
         if (GFX.GetMinCellHeight(I, J) <= 1) and
           ((PrimaryActorTileStateMap^[I, J] <> $FF) or (SecondaryActorTileStateMap^[I, J] <> $FF)) then
-          for K := 47 to Integer(HighMark17) do
+          for K := 47 to Integer(ActorSlotHighWater) do
             if (Slots^[K].Coordinate0 = Word(I)) and (Slots^[K].Coordinate1 = Word(J)) then
             begin
               ANIM.RemoveActorSlot(K);
@@ -764,8 +764,8 @@ begin
             end;
           7:
             case Delay of
-              10: PActorRates20(G6F24)^.Rates[Owner] :=
-                GFX.MaxInt32(0, PActorRates20(G6F24)^.Rates[Owner] - 50);
+              10: PActorRates20(ActorStatusPtr)^.Rates[Owner] :=
+                GFX.MaxInt32(0, PActorRates20(ActorStatusPtr)^.Rates[Owner] - 50);
             end;
         end;
         if Delay <= 0 then Used := 0 else Dec(Delay);
@@ -780,8 +780,8 @@ begin
               111, 112: case Delay of
                 55: ReplaceBuildingFootprintKind(Y, X, 112);
                 54: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 160, 1, 0);
-                53: PActorRates20(G6F24)^.Rates[TileOwnerIdMap^[X, Y]] :=
-                  GFX.MinInt32(100, PActorRates20(G6F24)^.Rates[TileOwnerIdMap^[X, Y]] + 50);
+                53: PActorRates20(ActorStatusPtr)^.Rates[TileOwnerIdMap^[X, Y]] :=
+                  GFX.MinInt32(100, PActorRates20(ActorStatusPtr)^.Rates[TileOwnerIdMap^[X, Y]] + 50);
                 52: MONITOR.QueueNewsMessage(88, TileOwnerIdMap^[X, Y], 0, 0, 0, XY, True);
                 2: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 160, 1, 1);
                 1: ReplaceBuildingFootprintKind(Y, X, 111);
@@ -798,8 +798,8 @@ begin
                 51: SpawnOriginLinkedKind32To33Actors(Y, X);
                 50: SpawnOriginLinkedKind32To33Actors(Y, X);
                 49: SpawnOriginLinkedKind32To33Actors(Y, X);
-                43: PActorRates20(G6F24)^.Rates[TileOwnerIdMap^[X, Y]] :=
-                  GFX.MinInt32(100, PActorRates20(G6F24)^.Rates[TileOwnerIdMap^[X, Y]] + 50);
+                43: PActorRates20(ActorStatusPtr)^.Rates[TileOwnerIdMap^[X, Y]] :=
+                  GFX.MinInt32(100, PActorRates20(ActorStatusPtr)^.Rates[TileOwnerIdMap^[X, Y]] + 50);
                 42: MONITOR.QueueNewsMessage(87, TileOwnerIdMap^[X, Y], 0, 0, 0, XY, True);
                 36: SpawnOriginLinkedKind32To33Actors(Y, X);
                 30: SpawnOriginLinkedKind32To33Actors(Y, X);
@@ -814,8 +814,8 @@ begin
               case Delay of
                 25: ReplaceBuildingFootprintKind(Y, X, StructureTileKindMap^[X, Y] + 2);
                 24: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 160, 1, 0);
-                23: PActorRates20(G6F24)^.Rates[TileOwnerIdMap^[X, Y]] :=
-                  GFX.MinInt32(100, PActorRates20(G6F24)^.Rates[TileOwnerIdMap^[X, Y]] + 30);
+                23: PActorRates20(ActorStatusPtr)^.Rates[TileOwnerIdMap^[X, Y]] :=
+                  GFX.MinInt32(100, PActorRates20(ActorStatusPtr)^.Rates[TileOwnerIdMap^[X, Y]] + 30);
                 20: MONITOR.QueueNewsMessage(89, TileOwnerIdMap^[X, Y], 0, 0, 0, XY, True);
                 2: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 160, 1, 1);
                 1: ReplaceBuildingFootprintKind(Y, X, StructureTileKindMap^[X, Y] - 2);
@@ -859,8 +859,8 @@ var
   { The native calls push Y:X as one stack LongInt. }
   XY: LongInt absolute X;
 begin
-  PActorValues20(G6F24)^.Rates[Actor] :=
-    GFX.MaxInt32(0, PActorValues20(G6F24)^.Rates[Actor] - 50);
+  PActorValues20(ActorStatusPtr)^.Rates[Actor] :=
+    GFX.MaxInt32(0, PActorValues20(ActorStatusPtr)^.Rates[Actor] - 50);
   case Kind of
     0: MONITOR.QueueNewsMessage($1B, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
     3: MONITOR.QueueNewsMessage($20, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
@@ -894,13 +894,13 @@ var
   SabotageEvents: PSabotageEventSlots absolute MAP.G705A;
   Coord: LongInt absolute X;
 begin
-  SEG15.AdjustActorBalance(-PAmounts20(G65BC)^[Kind].Amount, Actor);
+  SEG15.AdjustActorBalance(-PAmounts20(SabotageActionsPtr)^[Kind].Amount, Actor);
   if Actor = 1 then
   begin
-    GELDMENU.AddFinanceAccountValue(106, -PAmounts20(G65BC)^[Kind].Amount,
+    GELDMENU.AddFinanceAccountValue(106, -PAmounts20(SabotageActionsPtr)^[Kind].Amount,
       @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
     GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
-    ANIM.SpawnFloatingValueIndicator(XY, PAmounts20(G65BC)^[Kind].Amount);
+    ANIM.SpawnFloatingValueIndicator(XY, PAmounts20(SabotageActionsPtr)^[Kind].Amount);
   end;
   if Random(100) < 30 then
   begin
@@ -961,7 +961,7 @@ begin
   else if TileOwnerIdMap^[X, Y] = Actor then
     GFX.ShowStatusMessage(25)
   else if (Actor = 1) and
-    (PRequestCosts20(G65BC)^[Kind].Amount > SEG15.GetActorBalance(Actor)) then
+    (PRequestCosts20(SabotageActionsPtr)^[Kind].Amount > SEG15.GetActorBalance(Actor)) then
     GFX.ShowStatusMessage(14)
   else
     case Kind of
@@ -971,7 +971,7 @@ begin
           I := 0;
           while I <= 5 do
           begin
-            if StructureTileKindMap^[X, Y] = PRequestCosts20(G65BC)^[Kind].Allowed[I] then
+            if StructureTileKindMap^[X, Y] = PRequestCosts20(SabotageActionsPtr)^[Kind].Allowed[I] then
             begin
               I := 5;
               GFX.NormalizeMapPoint(MAP.PLong22(@X)^, Coord);

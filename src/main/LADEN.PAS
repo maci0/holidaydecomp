@@ -287,8 +287,8 @@ begin
   Bild.Width := Width;
   Bild.Top := 0;
   Bild.Left := 0;
-  Top := Integer(MAP.W54FE) - Height;
-  Left := (Integer(MAP.W54FC) - Width) div 2;
+  Top := Integer(MAP.DisplayHeight) - Height;
+  Left := (Integer(MAP.DisplayWidth) - Width) div 2;
   Bild.Canvas.Draw(0, 0, BackgroundBitmap);
   SEG24.PBitmapControlCallView(@Selector)^.Enable(Pointer(Bild));
   if Selector.CanScrollBackward then

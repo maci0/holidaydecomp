@@ -84,10 +84,10 @@ var
   StartX: Integer absolute MAP.DragPreviewStartX;
   StartY: Integer absolute MAP.DragPreviewStartY;
   Endpoint: TConstructionPreviewPoint absolute MAP.DragPreviewEndCoordBits;
-  Origin: TConstructionPreviewPoint absolute MAP.SortPad17;
+  Origin: TConstructionPreviewPoint absolute MAP.PreviewOriginStorage;
   SelectedKind: Word absolute MAP.SelectedConstructionKindStorage;
-  PreviewKind: Word absolute MAP.Pad6FF2;
-  Preview: TPreview0014 absolute MAP.Pad6FCE;
+  PreviewKind: Word absolute MAP.PreviewKindStorage;
+  Preview: TPreview0014 absolute MAP.ToolPreviewStorage;
   Money: TMoney0014 absolute MAP.Pad64EA;
   Existing: TExistingSet0014 absolute DATEN.Pair134A;
   Restricted: TRestrictedSet0014 absolute DATEN.PadData1200_018A;
@@ -359,7 +359,7 @@ begin
         if MAP.TileOwnerIdMap^[Origin.X, Origin.Y] <> 1 then
         begin
           if Boolean(1) and
-             (PBlueprints0014(MAP.G65BC)^[ShortInt(MAP.Pad653E[$7C])].Cost > SEG15.GetActorBalance(1)) then
+             (PBlueprints0014(MAP.SabotageActionsPtr)^[ShortInt(MAP.Pad653E[$7C])].Cost > SEG15.GetActorBalance(1)) then
             goto Footprint0014;
           case ShortInt(MAP.Pad653E[$7C]) of
             0:
@@ -369,7 +369,7 @@ begin
                 while K <= 5 do
                 begin
                   if MAP.StructureTileKindMap^[Origin.X, Origin.Y] =
-                     PBlueprints0014(MAP.G65BC)^[ShortInt(MAP.Pad653E[$7C])].Allowed[K] then
+                     PBlueprints0014(MAP.SabotageActionsPtr)^[ShortInt(MAP.Pad653E[$7C])].Allowed[K] then
                   begin
                     K := 5;
                     Invalid := False;
@@ -508,34 +508,34 @@ begin
     begin
       ReadCursorMapCellAbovePointer(HoveredTileX);
       PMapToolPreviewSlots(Slots)^[0].Kind := 0;
-      PWord124(@Pad6FCE[0])^ := 0;
+      PWord124(@ToolPreviewStorage[0])^ := 0;
       PMapToolPreviewSlots(Slots)^[0].TileX := HoveredTileX;
       PMapToolPreviewSlots(Slots)^[0].TileY := HoveredTileY;
       PMapToolPreviewSlots(Slots)^[0].W4 := $19;
       PMapToolPreviewSlots(Slots)^[0].W6 := 6;
       PMapToolPreviewSlots(Slots)^[0].B14 := 1;
       PMapToolPreviewSlots(Slots)^[0].B15 := 1;
-      Inc(Pad6FCE[6]);
-      if Pad6FCE[6] > 7 then
-        Pad6FCE[6] := 0;
+      Inc(ToolPreviewStorage[6]);
+      if ToolPreviewStorage[6] > 7 then
+        ToolPreviewStorage[6] := 0;
       case ActiveMapToolMode of
         6:
         begin
-          PMapToolPreviewSlots(Slots)^[0].SpriteIndex := Pad6FCE[6] + $10;
+          PMapToolPreviewSlots(Slots)^[0].SpriteIndex := ToolPreviewStorage[6] + $10;
           PMapToolPreviewSlots(Slots)^[0].Kind := $0E;
         end;
         7:
         begin
-          PMapToolPreviewSlots(Slots)^[0].SpriteIndex := Pad6FCE[6] + 8;
+          PMapToolPreviewSlots(Slots)^[0].SpriteIndex := ToolPreviewStorage[6] + 8;
           PMapToolPreviewSlots(Slots)^[0].Kind := $0F;
         end;
       end;
-      W6FFC := (PMapToolPreviewSlots(Slots)^[0].TileX - Integer(ViewportOriginX) -
+      ProjectedTileColumn := (PMapToolPreviewSlots(Slots)^[0].TileX - Integer(ViewportOriginX) -
         (PMapToolPreviewSlots(Slots)^[0].TileY - Integer(ViewportOriginY)) + $3E8) div 2 - $1F4;
-      W6FFA := PMapToolPreviewSlots(Slots)^[0].TileX - Integer(ViewportOriginX) +
+      ProjectedTileRow := PMapToolPreviewSlots(Slots)^[0].TileX - Integer(ViewportOriginX) +
         (PMapToolPreviewSlots(Slots)^[0].TileY - Integer(ViewportOriginY));
-      PWord124(@Pad6FCE[2])^ := PMapToolPreviewSlots(Slots)^[0].TileX;
-      PWord124(@Pad6FCE[4])^ := PMapToolPreviewSlots(Slots)^[0].TileY;
+      PWord124(@ToolPreviewStorage[2])^ := PMapToolPreviewSlots(Slots)^[0].TileX;
+      PWord124(@ToolPreviewStorage[4])^ := PMapToolPreviewSlots(Slots)^[0].TileY;
       PMapToolPreviewSlots(Slots)^[0].Visible := 1;
       SaveActorBackgroundForDrawing(0);
     end;
@@ -543,7 +543,7 @@ begin
     begin
       ReadCursorMapCell(HoveredTileX);
       PMapToolPreviewSlots(Slots)^[0].Kind := 0;
-      PWord124(@Pad6FCE[0])^ := 0;
+      PWord124(@ToolPreviewStorage[0])^ := 0;
       UpdateConstructionPreview;
       if ActiveMapToolMode = 8 then
       begin
@@ -554,16 +554,16 @@ begin
         PMapToolPreviewSlots(Slots)^[0].W6 := 0;
         PMapToolPreviewSlots(Slots)^[0].B14 := 1;
         PMapToolPreviewSlots(Slots)^[0].B15 := 1;
-        Inc(Pad6FCE[6]);
-        if Pad6FCE[6] > 7 then
-          Pad6FCE[6] := 0;
-        PMapToolPreviewSlots(Slots)^[0].SpriteIndex := Pad6FCE[6] + $3C;
-        W6FFC := (PMapToolPreviewSlots(Slots)^[0].TileX - Integer(ViewportOriginX) -
+        Inc(ToolPreviewStorage[6]);
+        if ToolPreviewStorage[6] > 7 then
+          ToolPreviewStorage[6] := 0;
+        PMapToolPreviewSlots(Slots)^[0].SpriteIndex := ToolPreviewStorage[6] + $3C;
+        ProjectedTileColumn := (PMapToolPreviewSlots(Slots)^[0].TileX - Integer(ViewportOriginX) -
           (PMapToolPreviewSlots(Slots)^[0].TileY - Integer(ViewportOriginY)) + $3E8) div 2 - $1F4;
-        W6FFA := PMapToolPreviewSlots(Slots)^[0].TileX - Integer(ViewportOriginX) +
+        ProjectedTileRow := PMapToolPreviewSlots(Slots)^[0].TileX - Integer(ViewportOriginX) +
           (PMapToolPreviewSlots(Slots)^[0].TileY - Integer(ViewportOriginY));
-        PWord124(@Pad6FCE[2])^ := PMapToolPreviewSlots(Slots)^[0].TileX;
-        PWord124(@Pad6FCE[4])^ := PMapToolPreviewSlots(Slots)^[0].TileY;
+        PWord124(@ToolPreviewStorage[2])^ := PMapToolPreviewSlots(Slots)^[0].TileX;
+        PWord124(@ToolPreviewStorage[4])^ := PMapToolPreviewSlots(Slots)^[0].TileY;
         PMapToolPreviewSlots(Slots)^[0].Visible := 1;
         SaveActorBackgroundForDrawing(0);
       end;
@@ -576,16 +576,16 @@ begin
         PMapToolPreviewSlots(Slots)^[0].W6 := 0;
         PMapToolPreviewSlots(Slots)^[0].B14 := 1;
         PMapToolPreviewSlots(Slots)^[0].B15 := 1;
-        Inc(Pad6FCE[6]);
-        if Pad6FCE[6] > 7 then
-          Pad6FCE[6] := 0;
-        PMapToolPreviewSlots(Slots)^[0].SpriteIndex := Pad6FCE[6] + $44;
-        W6FFC := (PMapToolPreviewSlots(Slots)^[0].TileX - Integer(ViewportOriginX) -
+        Inc(ToolPreviewStorage[6]);
+        if ToolPreviewStorage[6] > 7 then
+          ToolPreviewStorage[6] := 0;
+        PMapToolPreviewSlots(Slots)^[0].SpriteIndex := ToolPreviewStorage[6] + $44;
+        ProjectedTileColumn := (PMapToolPreviewSlots(Slots)^[0].TileX - Integer(ViewportOriginX) -
           (PMapToolPreviewSlots(Slots)^[0].TileY - Integer(ViewportOriginY)) - $3E8) div 2 - $1F4;
-        W6FFA := PMapToolPreviewSlots(Slots)^[0].TileX - Integer(ViewportOriginX) +
+        ProjectedTileRow := PMapToolPreviewSlots(Slots)^[0].TileX - Integer(ViewportOriginX) +
           (PMapToolPreviewSlots(Slots)^[0].TileY - Integer(ViewportOriginY));
-        PWord124(@Pad6FCE[2])^ := PMapToolPreviewSlots(Slots)^[0].TileX;
-        PWord124(@Pad6FCE[4])^ := PMapToolPreviewSlots(Slots)^[0].TileY;
+        PWord124(@ToolPreviewStorage[2])^ := PMapToolPreviewSlots(Slots)^[0].TileX;
+        PWord124(@ToolPreviewStorage[4])^ := PMapToolPreviewSlots(Slots)^[0].TileY;
         PMapToolPreviewSlots(Slots)^[0].Visible := 1;
         SaveActorBackgroundForDrawing(0);
       end;
@@ -615,57 +615,57 @@ begin
     6, 7:
     begin
       case ActiveMapToolMode of
-        6: PPreviewActorViews(Slots)^[0].SpriteIndex := Pad6FCE[6] + $10;
-        7: PPreviewActorViews(Slots)^[0].SpriteIndex := Pad6FCE[6] + 8;
+        6: PPreviewActorViews(Slots)^[0].SpriteIndex := ToolPreviewStorage[6] + $10;
+        7: PPreviewActorViews(Slots)^[0].SpriteIndex := ToolPreviewStorage[6] + 8;
       end;
-      W6FFC := (PPreviewActorViews(Slots)^[0].X - Integer(ViewportOriginX) -
+      ProjectedTileColumn := (PPreviewActorViews(Slots)^[0].X - Integer(ViewportOriginX) -
         (PPreviewActorViews(Slots)^[0].Y - Integer(ViewportOriginY)) + $3E8) div 2 - $1F4;
-      W6FFA := PPreviewActorViews(Slots)^[0].X - Integer(ViewportOriginX) +
+      ProjectedTileRow := PPreviewActorViews(Slots)^[0].X - Integer(ViewportOriginX) +
         (PPreviewActorViews(Slots)^[0].Y - Integer(ViewportOriginY));
-      PPreviewWord(@Pad6FCE[2])^ := PPreviewActorViews(Slots)^[0].X;
-      PPreviewWord(@Pad6FCE[4])^ := PPreviewActorViews(Slots)^[0].Y;
+      PPreviewWord(@ToolPreviewStorage[2])^ := PPreviewActorViews(Slots)^[0].X;
+      PPreviewWord(@ToolPreviewStorage[4])^ := PPreviewActorViews(Slots)^[0].Y;
       PPreviewActorViews(Slots)^[0].Unknown16 := 1;
-      DrawSceneSprite(0, PPreviewWord(@Pad6FCE[2])^, PPreviewWord(@Pad6FCE[4])^, 0, 5, 2, 1);
+      DrawSceneSprite(0, PPreviewWord(@ToolPreviewStorage[2])^, PPreviewWord(@ToolPreviewStorage[4])^, 0, 5, 2, 1);
     end;
     8..$15:
     begin
-      if PPreviewWord(@Pad6FCE[0])^ = 0 then
+      if PPreviewWord(@ToolPreviewStorage[0])^ = 0 then
         goto AfterLoop;
-      for ActorIndex := 1 to PPreviewWord(@Pad6FCE[0])^ + 1 - 1 do
+      for ActorIndex := 1 to PPreviewWord(@ToolPreviewStorage[0])^ + 1 - 1 do
       begin
-        W6FFC := (PPreviewActorViews(Slots)^[ActorIndex].X - Integer(ViewportOriginX) -
+        ProjectedTileColumn := (PPreviewActorViews(Slots)^[ActorIndex].X - Integer(ViewportOriginX) -
           (PPreviewActorViews(Slots)^[ActorIndex].Y - Integer(ViewportOriginY)) + $3E8) div 2 - $1F4;
-        W6FFA := PPreviewActorViews(Slots)^[ActorIndex].X - Integer(ViewportOriginX) +
+        ProjectedTileRow := PPreviewActorViews(Slots)^[ActorIndex].X - Integer(ViewportOriginX) +
           (PPreviewActorViews(Slots)^[ActorIndex].Y - Integer(ViewportOriginY));
-        PPreviewWord(@Pad6FCE[2])^ := PPreviewActorViews(Slots)^[ActorIndex].X;
-        PPreviewWord(@Pad6FCE[4])^ := PPreviewActorViews(Slots)^[ActorIndex].Y;
+        PPreviewWord(@ToolPreviewStorage[2])^ := PPreviewActorViews(Slots)^[ActorIndex].X;
+        PPreviewWord(@ToolPreviewStorage[4])^ := PPreviewActorViews(Slots)^[ActorIndex].Y;
         PPreviewActorViews(Slots)^[ActorIndex].Unknown16 := 1;
-        DrawSceneSprite(ActorIndex, PPreviewWord(@Pad6FCE[2])^, PPreviewWord(@Pad6FCE[4])^, 0, 7, 4, 0);
+        DrawSceneSprite(ActorIndex, PPreviewWord(@ToolPreviewStorage[2])^, PPreviewWord(@ToolPreviewStorage[4])^, 0, 7, 4, 0);
       end;
     AfterLoop:
       if ActiveMapToolMode = 8 then
       begin
-        PPreviewActorViews(Slots)^[0].SpriteIndex := Pad6FCE[6] + $3C;
-        W6FFC := (PPreviewActorViews(Slots)^[0].X - Integer(ViewportOriginX) -
+        PPreviewActorViews(Slots)^[0].SpriteIndex := ToolPreviewStorage[6] + $3C;
+        ProjectedTileColumn := (PPreviewActorViews(Slots)^[0].X - Integer(ViewportOriginX) -
           (PPreviewActorViews(Slots)^[0].Y - Integer(ViewportOriginY)) + $3E8) div 2 - $1F4;
-        W6FFA := PPreviewActorViews(Slots)^[0].X - Integer(ViewportOriginX) +
+        ProjectedTileRow := PPreviewActorViews(Slots)^[0].X - Integer(ViewportOriginX) +
           (PPreviewActorViews(Slots)^[0].Y - Integer(ViewportOriginY));
-        PPreviewWord(@Pad6FCE[2])^ := PPreviewActorViews(Slots)^[0].X;
-        PPreviewWord(@Pad6FCE[4])^ := PPreviewActorViews(Slots)^[0].Y;
+        PPreviewWord(@ToolPreviewStorage[2])^ := PPreviewActorViews(Slots)^[0].X;
+        PPreviewWord(@ToolPreviewStorage[4])^ := PPreviewActorViews(Slots)^[0].Y;
         PPreviewActorViews(Slots)^[0].Unknown16 := 1;
-        DrawSceneSprite(0, PPreviewWord(@Pad6FCE[2])^, PPreviewWord(@Pad6FCE[4])^, 0, 5, 2, 0);
+        DrawSceneSprite(0, PPreviewWord(@ToolPreviewStorage[2])^, PPreviewWord(@ToolPreviewStorage[4])^, 0, 5, 2, 0);
       end;
       if ActiveMapToolMode = $15 then
       begin
-        PPreviewActorViews(Slots)^[0].SpriteIndex := Pad6FCE[6] + $44;
-        W6FFC := (PPreviewActorViews(Slots)^[0].X - Integer(ViewportOriginX) -
+        PPreviewActorViews(Slots)^[0].SpriteIndex := ToolPreviewStorage[6] + $44;
+        ProjectedTileColumn := (PPreviewActorViews(Slots)^[0].X - Integer(ViewportOriginX) -
           (PPreviewActorViews(Slots)^[0].Y - Integer(ViewportOriginY)) + $3E8) div 2 - $1F4;
-        W6FFA := PPreviewActorViews(Slots)^[0].X - Integer(ViewportOriginX) +
+        ProjectedTileRow := PPreviewActorViews(Slots)^[0].X - Integer(ViewportOriginX) +
           (PPreviewActorViews(Slots)^[0].Y - Integer(ViewportOriginY));
-        PPreviewWord(@Pad6FCE[2])^ := PPreviewActorViews(Slots)^[0].X;
-        PPreviewWord(@Pad6FCE[4])^ := PPreviewActorViews(Slots)^[0].Y;
+        PPreviewWord(@ToolPreviewStorage[2])^ := PPreviewActorViews(Slots)^[0].X;
+        PPreviewWord(@ToolPreviewStorage[4])^ := PPreviewActorViews(Slots)^[0].Y;
         PPreviewActorViews(Slots)^[0].Unknown16 := 1;
-        DrawSceneSprite(0, PPreviewWord(@Pad6FCE[2])^, PPreviewWord(@Pad6FCE[4])^, 0, 5, 2, 0);
+        DrawSceneSprite(0, PPreviewWord(@ToolPreviewStorage[2])^, PPreviewWord(@ToolPreviewStorage[4])^, 0, 5, 2, 0);
       end;
     end;
   end;
@@ -676,7 +676,7 @@ procedure RestoreObjectBackgroundRects;
 label Done;
 var
   SlotIndex: Integer;
-  RestoreCount: Word absolute MAP.Pad6FCE;
+  RestoreCount: Word absolute MAP.ToolPreviewStorage;
   TargetDC: Word absolute MAP.MainMapCanvasHandle;
   SourceDC: Word absolute MAP.Pad5FE4;
 begin
@@ -708,16 +708,16 @@ var
   TargetDC: Word absolute MAP.MainMapCanvasHandle;
   SourceDC: Word absolute MAP.Pad5FE4;
 begin
-  if SortCount17 > 0 then
-    for SortedIndex := 1 to SortCount17 do
+  if VisibleActorCount > 0 then
+    for SortedIndex := 1 to VisibleActorCount do
       WinProcs.BitBlt(TargetDC,
-        Slots^[PSortedObjectIndexViews(SortSlots17)^[SortedIndex].SlotIndex].ScreenLeft,
-        Slots^[PSortedObjectIndexViews(SortSlots17)^[SortedIndex].SlotIndex].ScreenTop,
-        Slots^[PSortedObjectIndexViews(SortSlots17)^[SortedIndex].SlotIndex].ScreenWidth,
-        Slots^[PSortedObjectIndexViews(SortSlots17)^[SortedIndex].SlotIndex].ScreenHeight,
+        Slots^[PSortedObjectIndexViews(VisibleActorsPtr)^[SortedIndex].SlotIndex].ScreenLeft,
+        Slots^[PSortedObjectIndexViews(VisibleActorsPtr)^[SortedIndex].SlotIndex].ScreenTop,
+        Slots^[PSortedObjectIndexViews(VisibleActorsPtr)^[SortedIndex].SlotIndex].ScreenWidth,
+        Slots^[PSortedObjectIndexViews(VisibleActorsPtr)^[SortedIndex].SlotIndex].ScreenHeight,
         SourceDC,
-        Slots^[PSortedObjectIndexViews(SortSlots17)^[SortedIndex].SlotIndex].ScreenLeft,
-        Slots^[PSortedObjectIndexViews(SortSlots17)^[SortedIndex].SlotIndex].ScreenTop,
+        Slots^[PSortedObjectIndexViews(VisibleActorsPtr)^[SortedIndex].SlotIndex].ScreenLeft,
+        Slots^[PSortedObjectIndexViews(VisibleActorsPtr)^[SortedIndex].SlotIndex].ScreenTop,
         WinTypes.SRCCOPY);
 end;
 
@@ -1299,7 +1299,7 @@ var
   Frames: TFrameData18 absolute SCHLUSS.Data3200;
   Heights: THeightData18 absolute DATEN.Pair00A4;
   HalfSpriteWidth: Integer absolute MAP.G6FE6;
-  HalfSpriteHeight: Integer absolute MAP.Pad6FE8;
+  HalfSpriteHeight: Integer absolute MAP.SpriteHalfHeightStorage;
 begin
   Deferred := False;
   if DATEN.Data0000_004E[7] <> 0 then
@@ -1959,7 +1959,7 @@ const
 var
   Index, Kind, Reserved0, Reserved1, Reserved2: Integer;
   SoundReplayCountdowns: TSoundReplayCountdownView absolute MAP.SwapP22A;
-  TransitionPtr: Pointer absolute MAP.Pad717E;
+  TransitionPtr: Pointer absolute MAP.TransitionRowsStorage;
 begin
   for Index := 1 to SoundEffectCount do
     if SoundReplayCountdowns.TicksRemaining[Index] > 0 then Dec(SoundReplayCountdowns.TicksRemaining[Index]);

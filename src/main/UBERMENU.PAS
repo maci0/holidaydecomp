@@ -224,7 +224,7 @@ var
 begin
   if Index <= Limit then
     with Entries^[Index]^ do
-      RecenterMainMapViewport(X3, Y5, @SCHIRM.TState4(MainScreenFormPtr^));
+      RecenterMainMapViewport(X3, Y5, @SCHIRM.TMainWindowStateView(MainScreenFormPtr^));
 end;
 
 { ADDRESS: MAIN 0x001001b2 }
@@ -553,8 +553,8 @@ var
   Menu:Pointer absolute MenuWindowOffset;
 begin
   InitializeMenu(State);
-  TForm(@State).Top:=(Integer(W54FE)-State.Height) div 2;
-  TForm(@State).Left:=(Integer(W54FC)-State.Width) div 2;
+  TForm(@State).Top:=(Integer(DisplayHeight)-State.Height) div 2;
+  TForm(@State).Left:=(Integer(DisplayWidth)-State.Width) div 2;
   TImage(State.Image).Canvas.Draw(0,0,State.BackgroundBitmap);
   PMenuControlCalls(@State.ScrollBar)^.Enable(State.Image);
   PMenuControlCalls(@State.PurchaseButton)^.Enable(State.Image);
@@ -684,8 +684,8 @@ begin
   TControl(State.Image).Width:=320;
   TControl(State.Image).Top:=0;
   TControl(State.Image).Left:=0;
-  TForm(@State).Top:=(Integer(W54FE)-State.Height) div 2;
-  TForm(@State).Left:=(Integer(W54FC)-State.Width) div 2;
+  TForm(@State).Top:=(Integer(DisplayHeight)-State.Height) div 2;
+  TForm(@State).Left:=(Integer(DisplayWidth)-State.Width) div 2;
 end;
 
 { ADDRESS: MAIN 0x00101b24 }
@@ -792,9 +792,9 @@ begin
   if (PMenuWindowState(Self)^.Dragging <> 0) and (ssLeft in Shift) then
   begin
     GetCursorPos(PMenuWindowState(Self)^.DragPosition);
-    Left := MinInt32(Integer(W54FC)-Width,
+    Left := MinInt32(Integer(DisplayWidth)-Width,
       MaxInt32(0,PMenuWindowState(Self)^.DragPosition.X-PMenuWindowState(Self)^.DragOffset.X));
-    Top := MinInt32(Integer(W54FE)-Height,
+    Top := MinInt32(Integer(DisplayHeight)-Height,
       MaxInt32(0,PMenuWindowState(Self)^.DragPosition.Y-PMenuWindowState(Self)^.DragOffset.Y));
   end;
 end;

@@ -70,8 +70,8 @@ begin
  P.Flag:=Kind;
  P.Image.Canvas.Draw(0,0,P.Bitmap);
  GFX.DrawBitmapText(POuter8(@P)^.F17C,9,0,1,150,1,1,PTipRows8(MAP.ContextHints)^[Kind]);
- TForm(@P).Top:=Integer(GFX.MinInt32(LongInt(Y),LongInt(Integer(MAP.W54FE)-16)));
- TForm(@P).Left:=Integer(GFX.MinInt32(LongInt(X),LongInt(Integer(MAP.W54FC)-TForm(@P).Width)));
+ TForm(@P).Top:=Integer(GFX.MinInt32(LongInt(Y),LongInt(Integer(MAP.DisplayHeight)-16)));
+ TForm(@P).Left:=Integer(GFX.MinInt32(LongInt(X),LongInt(Integer(MAP.DisplayWidth)-TForm(@P).Width)));
  TForm(@P).Enabled:=False;
  TForm(@P).Height:=16;
  TControl(@P).BringToFront;

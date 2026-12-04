@@ -87,7 +87,7 @@ begin
   GetMem(PPtr6(@MAP.Pad54EA[4])^, $1E0);
   GetMem(MAP.BuildingPricesPtr, $7F0);
   GetMem(MAP.BuildingAttributesPtr, $9EC);
-  GetMem(MAP.G734A, $1F00);
+  GetMem(MAP.StatusMessagesPtr, $1F00);
   GetMem(MAP.BuildingShortNamesPtr, $7F00);
   GetMem(MAP.BuildingLongNamesPtr, $7F00);
   GetMem(MAP.BuildingCategoryNamesPtr, $800);
@@ -135,7 +135,7 @@ begin
   FreeMem(MAP.BuildingCategoryNamesPtr, $800);
   FreeMem(MAP.BuildingPricesPtr, $7F0);
   FreeMem(MAP.BuildingAttributesPtr, $9EC);
-  FreeMem(MAP.G734A, $1F00);
+  FreeMem(MAP.StatusMessagesPtr, $1F00);
 end;
 {$F+}
 
@@ -154,8 +154,8 @@ begin
   PPtr6(@MAP.Pad5FE4[$32])^ := Pointer(Graphics.TBitmap.Create);
   PPtr6(@MAP.Pad5FE4[$3E])^ := Pointer(Graphics.TBitmap.Create);
   PPtr6(@MAP.Pad5FE4[$42])^ := Pointer(Graphics.TBitmap.Create);
-  MAP.G602A := Pointer(Graphics.TBitmap.Create);
-  MAP.G602E := Pointer(Graphics.TBitmap.Create);
+  MAP.LeftScrollPressedBitmap := Pointer(Graphics.TBitmap.Create);
+  MAP.RightScrollPressedBitmap := Pointer(Graphics.TBitmap.Create);
   PPtr6(@MAP.Pad6032[$4])^ := Pointer(Graphics.TBitmap.Create);
   PPtr6(@MAP.Pad6032[$8])^ := Pointer(Graphics.TBitmap.Create);
   PPtr6(@MAP.Pad5FE4[$2])^ := Pointer(Graphics.TBitmap.Create);
@@ -187,9 +187,9 @@ begin
   WASNUN.UpdateProgressPercent(25, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$42])^).LoadFromFile(MAP.BitmapDirectory + 'scrbutsu.BMP');
   WASNUN.UpdateProgressPercent(26, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  Graphics.TBitmap(MAP.G602A).LoadFromFile(MAP.BitmapDirectory + 'scrbutwe.BMP');
+  Graphics.TBitmap(MAP.LeftScrollPressedBitmap).LoadFromFile(MAP.BitmapDirectory + 'scrbutwe.BMP');
   WASNUN.UpdateProgressPercent(27, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  Graphics.TBitmap(MAP.G602E).LoadFromFile(MAP.BitmapDirectory + 'scrbutos.BMP');
+  Graphics.TBitmap(MAP.RightScrollPressedBitmap).LoadFromFile(MAP.BitmapDirectory + 'scrbutos.BMP');
   WASNUN.UpdateProgressPercent(28, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   Graphics.TBitmap(PPtr6(@MAP.Pad6032[$4])^).LoadFromFile(MAP.BitmapDirectory + 'groundan.BMP');
   WASNUN.UpdateProgressPercent(30, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
@@ -407,8 +407,8 @@ DATEN.FreeTimedEventsTable
   TObject(PPtr6(@MAP.Pad5FE4[$1A])^).Free;
   TObject(PPtr6(@MAP.Pad5FE4[$3E])^).Free;
   TObject(PPtr6(@MAP.Pad5FE4[$42])^).Free;
-  TObject(MAP.G602A).Free;
-  TObject(MAP.G602E).Free;
+  TObject(MAP.LeftScrollPressedBitmap).Free;
+  TObject(MAP.RightScrollPressedBitmap).Free;
   TObject(PPtr6(@MAP.Pad5FE4[$1E])^).Free;
   TObject(PPtr6(@MAP.Pad5FE4[$2A])^).Free;
   TObject(PPtr6(@MAP.Pad5FE4[$26])^).Free;

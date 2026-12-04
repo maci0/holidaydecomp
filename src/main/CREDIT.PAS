@@ -88,8 +88,8 @@ begin
   Credit.Image.Canvas.Draw(0, 0, Credit.BackgroundBitmap);
   TForm(@Window).Height := 480;
   TForm(@Window).Width := 640;
-  TForm(@Window).Top := (Integer(MAP.W54FE) - 480) div 2;
-  TForm(@Window).Left := (Integer(MAP.W54FC) - 640) div 2;
+  TForm(@Window).Top := (Integer(MAP.DisplayHeight) - 480) div 2;
+  TForm(@Window).Left := (Integer(MAP.DisplayWidth) - 640) div 2;
   Credit.CornerCloseButton.Enable(Pointer(Credit.Image));
   TControl(PPtr6(@MAP.Pad6ED4[8])^).Enabled := False;
   TForm(@Window).Show;

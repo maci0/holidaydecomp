@@ -80,8 +80,8 @@ begin
  with TImage(P.F17C) do begin Height:=100;Width:=200;Top:=0;Left:=0;end;
  TForm(@P).Height:=TImage(P.F17C).Height;
  TForm(@P).Width:=TImage(P.F17C).Width;
- TForm(@P).Top:=(Integer(MAP.W54FE)-TForm(@P).Height) div 2;
- TForm(@P).Left:=(Integer(MAP.W54FC)-TForm(@P).Width) div 2;
+ TForm(@P).Top:=(Integer(MAP.DisplayHeight)-TForm(@P).Height) div 2;
+ TForm(@P).Left:=(Integer(MAP.DisplayWidth)-TForm(@P).Width) div 2;
 end;
 
 { ADDRESS: MAIN 0x0008372c }

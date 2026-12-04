@@ -21,7 +21,7 @@ class OverviewGeometryTest(unittest.TestCase):
     def test_map_drag_and_logical_geometry(self):
         source = flat_data_references((ROOT / "src/main/UEMAP2.PAS").read_text())
         records = []
-        for name in ("TRec18C", "TOver23", "TOverState23", "TRec6532", "TGeometry23"):
+        for name in ("TRec18C", "TOver23", "TOverState23", "TMainViewportProjectionView", "TGeometry23"):
             start = source.index("  " + name + " = packed record")
             records.append(source[start:source.index("\n  end;", start) + 7])
         start = source.index("  TUebersichtsmap2 = class(TForm)")
@@ -48,7 +48,7 @@ class OverviewGeometryTest(unittest.TestCase):
         (work / "BMATCHU.PAS").write_text(
             "unit BMATCHU;{$F+}interface\nuses WinTypes,Forms,Graphics,ExtCtrls,Controls,Classes;\ntype\n"
             "TThing23=TObject;PTab8=Pointer;\n" + grid + "\n" + "\n".join(records)
-            + "\nPRec18C=^TRec18C;PRec6532=^TRec6532;POver23=^TOver23;\n" + form
+            + "\nPRec18C=^TRec18C;PMainViewportProjectionView=^TMainViewportProjectionView;POver23=^TOver23;\n" + form
             + "\nprivate State:TOverState23;\npublic " + method_decl + "\nend;\n"
             + "\n".join(declarations + [helper] + other_helpers)
             + "\nprocedure Inspect(var A,B,C,D,E);\nvar ProbeForm:TUebersichtsmap2;\nimplementation\nuses DataVal,MAP,WinProcs,SCHIRM;\n"
@@ -57,7 +57,7 @@ class OverviewGeometryTest(unittest.TestCase):
             + "\n".join(bodies + [callback, press]) + "\nend.\n")
         # PRec18C is needed before TOver23; preserve its declaration order.
         p = work / "BMATCHU.PAS"
-        text = p.read_text().replace("\nPRec18C=^TRec18C;PRec6532", "\nPRec6532")
+        text = p.read_text().replace("\nPRec18C=^TRec18C;PMainViewportProjectionView", "\nPMainViewportProjectionView")
         first_end = text.index("\n  end;", text.index("  TRec18C =")) + 7
         p.write_text(text[:first_end] + "\nPRec18C=^TRec18C;" + text[first_end:])
         # This isolated probe reads only these byte views, not the VMTs.
@@ -70,13 +70,13 @@ class OverviewGeometryTest(unittest.TestCase):
         (work / "MAP.PAS").write_text("unit MAP;interface\nvar MainScreenFormPtr,OverviewMapFormPtr:Pointer;\nimplementation\nend.\n")
         datwin = (ROOT / 'src/main/SCHIRM.PAS').read_text()
         state_types = []
-        for name in ("TInnerA", "TInnerB", "TInner190", "TState4"):
+        for name in ("TVerticalScrollbarImageView", "THorizontalScrollbarImageView", "TAnimationTimerIntervalView", "TMainWindowStateView"):
             start = datwin.index("  " + name + " = packed record")
             state_types.append(datwin[start:datwin.index("\n  end;", start) + 7])
-            if name != "TState4":
+            if name != "TMainWindowStateView":
                 state_types.append("P" + name[1:] + "=^" + name + ";")
         (work / 'SCHIRM.PAS').write_text("unit SCHIRM;interface\ntype\n" + "\n".join(state_types)
-                                         + "\nprocedure RefreshMainMapScrollbars(var A0:TState4);"
+                                         + "\nprocedure RefreshMainMapScrollbars(var Window:TMainWindowStateView);"
                                          "procedure RedrawMainMap(A0:Pointer);\nimplementation\n"
                                          "procedure RefreshMainMapScrollbars;begin end;procedure RedrawMainMap;begin end;end.\n")
         program = work / "PROBE.DPR"

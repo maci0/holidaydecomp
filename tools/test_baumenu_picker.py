@@ -29,7 +29,7 @@ class BaumenuPickerTest(unittest.TestCase):
             + "\n{$F+}\nprocedure KeepPicker;var P:TPoint;begin ScreenPointToMapCell(0,0,P);end;\nend.\n")
         maps = (ROOT / "src/main/MAP.PAS").read_text()
         names = ("MainScreenFormPtr", "ViewportOriginX", "ViewportOriginY", "ViewportParityBias", "RowTileXOffsetsPtr", "ColumnTileXOffsetsPtr", "RowTileYOffsetsPtr", "ColumnTileYOffsetsPtr",
-                 "TerrainSlopeKindMap", "SlopeRotationTablePtr", "RowStepXTablePtr", "RowStepYTablePtr", "W5FCE", "Pad54DC")
+                 "TerrainSlopeKindMap", "SlopeRotationTablePtr", "RowStepXTablePtr", "RowStepYTablePtr", "GroundAtlasDC", "Pad54DC")
         variables = [next(line for line in maps.splitlines() if line.startswith("  " + name + ":")) for name in names]
         (work / "MAP.PAS").write_text("unit MAP;interface\ntype TGrid22=array[0..0,0..250]of Byte;PGrid22=^TGrid22;\n"
                                       "var\n" + "\n".join(variables) + '\n'

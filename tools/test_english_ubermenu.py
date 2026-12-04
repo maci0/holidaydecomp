@@ -42,8 +42,8 @@ begin
  Slots[1]:=Ofs(MAP.MenuMode);
  Slots[2]:=Ofs(MAP.MenuSelectedIndex);
  Slots[3]:=Ofs(MAP.MenuLastEntryIndex);
- Slots[4]:=Ofs(MAP.W54FC);
- Slots[5]:=Ofs(MAP.W54FE);
+ Slots[4]:=Ofs(MAP.DisplayWidth);
+ Slots[5]:=Ofs(MAP.DisplayHeight);
  Slots[6]:=Ofs(MAP.MenuWindowSelector);
  Slots[7]:=SizeOf(MAP.MenuWindowOffset);
  Slots[8]:=SizeOf(MAP.MenuWindowSelector);

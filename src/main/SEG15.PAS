@@ -268,7 +268,7 @@ type
   end;
 var
   LoanParameters: TLoanLimitView absolute MAP.Pad64C2;
-  LoanRequestFlags: array[1..8] of Byte absolute MAP.G6F28;
+  LoanRequestFlags: array[1..8] of Byte absolute MAP.ActorLoanRequestFlags;
 begin
   if LoanParameters.LoanLimit - Amount >= GetActorLoanBalance(Actor) then
   begin
@@ -282,7 +282,7 @@ end;
 { ADDRESS: MAIN 0x000f061b }
 procedure TryRepayActorLoan(Amount: LongInt; Actor: Byte);
 var
-  LoanRequestFlags: array[1..8] of Byte absolute MAP.G6F28;
+  LoanRequestFlags: array[1..8] of Byte absolute MAP.ActorLoanRequestFlags;
 begin
   if (GetActorBalance(Actor) >= Amount) and (GetActorLoanBalance(Actor) > 0) then
   begin
@@ -426,7 +426,7 @@ type
     ActorDisabled: array[1..8] of Boolean;
   end;
 var
-  ActorStatus: PActorStatusTableView absolute MAP.G6F24;
+  ActorStatus: PActorStatusTableView absolute MAP.ActorStatusPtr;
   ActorIndex: Integer;
 begin
   GetMem(ActorStatus, $88);
@@ -452,7 +452,7 @@ end;
 { ADDRESS: MAIN 0x000f09e1 }
 procedure FreeActorStatusTable;
 begin
-  FreeMem(MAP.G6F24, $88);
+  FreeMem(MAP.ActorStatusPtr, $88);
 end;
 {$F+}
 
@@ -1010,7 +1010,7 @@ begin
  if (PInfos(MAP.BuildingAttributesPtr)^[Kind].FC=1) and (Actor=1) then
  begin
   BAUMENU.RemoveBuildMenuChoice(Kind,PByte(MAP.BuildMenuFormPtr)^);
-  MAP.B5FBE:=$16;
+  MAP.MainMenuItemIndex:=$16;
 
 {$IFDEF ENGLISH}
 SESSION.ToggleSelectedModeButton
@@ -1089,7 +1089,7 @@ begin
   if Kind in[$6F..$7C] then
    SOUND.QueueBuildingSpecialEvent(Location,Kind)
   else if Kind in KindFlags.Values then
-   PState(MAP.G6F24)^.C[Owner]:=Byte(GFX.MinInt32(100,LongInt(PState(MAP.G6F24)^.C[Owner]+30)));
+   PState(MAP.ActorStatusPtr)^.C[Owner]:=Byte(GFX.MinInt32(100,LongInt(PState(MAP.ActorStatusPtr)^.C[Owner]+30)));
  end;
  SCHLUSS.RemovePlacementNode(P);
 end;
@@ -1457,7 +1457,7 @@ type
 var
   FinanceParameters: TInitialFinanceView absolute MAP.Pad64C2;
   Balances: TBalances absolute MAP.Pad6F30;
-  LoanRequestFlags: TLoanRequestFlagArray absolute MAP.G6F28;
+  LoanRequestFlags: TLoanRequestFlagArray absolute MAP.ActorLoanRequestFlags;
   Difficulty: Word absolute DATEN.Data0000_008C;
   ActorIndex:Word;
 begin
@@ -1527,8 +1527,8 @@ var
 {$I-}
 begin
  BlockWrite(PBinaryFile(P)^,PByte(Slot.Data)^,411);
- BlockWrite(PBinaryFile(P)^,PByte(MAP.G6F24)^,136);
- BlockWrite(PBinaryFile(P)^,MAP.G6F28,8);
+ BlockWrite(PBinaryFile(P)^,PByte(MAP.ActorStatusPtr)^,136);
+ BlockWrite(PBinaryFile(P)^,MAP.ActorLoanRequestFlags,8);
  BlockWrite(PBinaryFile(P)^,MAP.Pad6F30[0],32);
  BlockWrite(PBinaryFile(P)^,MAP.Pad6F30[$20],32);
  BlockWrite(PBinaryFile(P)^,MAP.Pad6F30[$40],32);
@@ -1552,8 +1552,8 @@ var
 {$I-}
 begin
  BlockRead(PBinaryFile(P)^,PByte(Slot.Data)^,411);
- BlockRead(PBinaryFile(P)^,PByte(MAP.G6F24)^,136);
- BlockRead(PBinaryFile(P)^,MAP.G6F28,8);
+ BlockRead(PBinaryFile(P)^,PByte(MAP.ActorStatusPtr)^,136);
+ BlockRead(PBinaryFile(P)^,MAP.ActorLoanRequestFlags,8);
  BlockRead(PBinaryFile(P)^,MAP.Pad6F30[0],32);
  BlockRead(PBinaryFile(P)^,MAP.Pad6F30[$20],32);
  BlockRead(PBinaryFile(P)^,MAP.Pad6F30[$40],32);

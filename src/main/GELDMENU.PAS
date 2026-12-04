@@ -426,8 +426,8 @@ SOUND.PlaySoundEffect
           RestoreFinanceReleasedItem($14, PRec0DEA(Self)^);
           if HitTestFinanceItem(Word(X), Word(Y), $14, PRec0DEA(Self)^) <> 0 then
           begin
-            GFX.PByte6(MAP.G6F24)^ := Byte(GFX.MaxInt32(0, Integer(GFX.PByte6(MAP.G6F24)^) - 1));
-            DrawFinanceText($19, 5, Names.Companies^[GFX.PByte6(MAP.G6F24)^], PRec0DEA(Self)^);
+            GFX.PByte6(MAP.ActorStatusPtr)^ := Byte(GFX.MaxInt32(0, Integer(GFX.PByte6(MAP.ActorStatusPtr)^) - 1));
+            DrawFinanceText($19, 5, Names.Companies^[GFX.PByte6(MAP.ActorStatusPtr)^], PRec0DEA(Self)^);
             DrawFinanceText($1A, 4, GFX.FormatScaledInteger(ABRECHNE.ComputeActorCompanyCharge(1)) + ' ' +
               PGlobalLabels14(GFX.PPtr6(@MAP.Pad734E)^)^[5], PRec0DEA(Self)^);
           end;
@@ -445,8 +445,8 @@ SOUND.PlaySoundEffect
           RestoreFinanceReleasedItem($15, PRec0DEA(Self)^);
           if HitTestFinanceItem(Word(X), Word(Y), $15, PRec0DEA(Self)^) <> 0 then
           begin
-            GFX.PByte6(MAP.G6F24)^ := Byte(GFX.MinInt32(7, Integer(GFX.PByte6(MAP.G6F24)^) + 1));
-            DrawFinanceText($19, 5, Names.Companies^[GFX.PByte6(MAP.G6F24)^], PRec0DEA(Self)^);
+            GFX.PByte6(MAP.ActorStatusPtr)^ := Byte(GFX.MinInt32(7, Integer(GFX.PByte6(MAP.ActorStatusPtr)^) + 1));
+            DrawFinanceText($19, 5, Names.Companies^[GFX.PByte6(MAP.ActorStatusPtr)^], PRec0DEA(Self)^);
             DrawFinanceText($1A, 4, GFX.FormatScaledInteger(ABRECHNE.ComputeActorCompanyCharge(1)) + ' ' +
               PGlobalLabels14(GFX.PPtr6(@MAP.Pad734E)^)^[5], PRec0DEA(Self)^);
           end;
@@ -513,9 +513,9 @@ begin
   if (PRec300(Self)^.F205 = 6) and (ssLeft in Shift) then
   begin
     WinProcs.GetCursorPos(PPoint(@PDrag14(Self)^.X1)^);
-    Left := GFX.MinInt32(Integer(MAP.W54FC) - Width,
+    Left := GFX.MinInt32(Integer(MAP.DisplayWidth) - Width,
       GFX.MaxInt32(0, PDrag14(Self)^.X1 - PDrag14(Self)^.X0));
-    Top := GFX.MinInt32(Integer(MAP.W54FE) - Height,
+    Top := GFX.MinInt32(Integer(MAP.DisplayHeight) - Height,
       GFX.MaxInt32(0, PDrag14(Self)^.Y1 - PDrag14(Self)^.Y0));
   end;
 end;
@@ -1084,7 +1084,8 @@ begin
   begin
     for ActorIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
     begin
-      Rows[(First + Count) mod HistorySampleCapacity, ActorIndex] := PPlayerCounters14(MAP.G6F24)^.Counters[ActorIndex];
+      Rows[(First + Count) mod HistorySampleCapacity, ActorIndex] := PPlayerCounters14(
+    MAP.ActorStatusPtr)^.Counters[ActorIndex];
     end;
     if Count < HistorySampleCapacity then Inc(Count)
     else First := (First + 1) mod HistorySampleCapacity;
@@ -1158,7 +1159,7 @@ begin
   case Window.F188 of
     0:
     begin
-      DrawFinanceText($19, 5, Names.Companies^[GFX.PByte6(MAP.G6F24)^], PRec0DEA(@Window)^);
+      DrawFinanceText($19, 5, Names.Companies^[GFX.PByte6(MAP.ActorStatusPtr)^], PRec0DEA(@Window)^);
       DrawFinanceText($1A, 4, GFX.FormatScaledInteger(ABRECHNE.ComputeActorCompanyCharge(1)) + ' ' +
         PSummaryLabels14(GFX.PPtr6(@MAP.Pad734E)^)^[5], PRec0DEA(@Window)^);
       DrawFinanceText($1B, 5, Names.Taxes^[TaxMode.Current], PRec0DEA(@Window)^);
@@ -1246,7 +1247,7 @@ procedure ShowFinanceWindow(var Window: TRec300);
 begin
   INFOBOXU.HideInfoBox(@GFX.PByte6(MAP.InfoBoxFormPtr)^);
   TControl(@Window).Enabled := True;
-  Window.Pad3[8] := MAP.B5FBE;
+  Window.Pad3[8] := MAP.MainMenuItemIndex;
   Window.F205 := $11;
   RefreshFinanceAccountTotals(PFinanceWindowStateView(@Window)^);
   TControl(@Window).BringToFront;
@@ -1437,7 +1438,7 @@ begin
     2, 9, 266, 145, 104, $12);
   TForm(@Window).Width := Finance.ItemBounds^[0].Right + 1;
   TForm(@Window).Top := 0;
-  TForm(@Window).Left := Integer(MAP.W54FC) - Integer(Finance.ItemBounds^[0].Right);
+  TForm(@Window).Left := Integer(MAP.DisplayWidth) - Integer(Finance.ItemBounds^[0].Right);
   Finance.Heading.Width := Finance.ItemBounds^[4].Right + 1;
   Finance.Heading.Height := Finance.ItemBounds^[4].Bottom + 1;
   Finance.Heading.Left := Finance.ItemBounds^[1].Left;

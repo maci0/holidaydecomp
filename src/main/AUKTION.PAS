@@ -441,8 +441,8 @@ if (Selector = 21) and (Record6536^.L200 = 1) then begin
  ResolveAuctionWithComputerBid;
 end else begin
 TAuktionsform(Auction.Form).Timer1.Tag := 0;
-TAuktionsform(Auction.Form).Top := (Integer(MAP.W54FE) - 235) div 2;
-TAuktionsform(Auction.Form).Left := (Integer(MAP.W54FC) - 340) div 2;
+TAuktionsform(Auction.Form).Top := (Integer(MAP.DisplayHeight) - 235) div 2;
+TAuktionsform(Auction.Form).Left := (Integer(MAP.DisplayWidth) - 340) div 2;
 TAuktionsform(Auction.Form).ClientWidth := 340;
 TAuktionsform(Auction.Form).ClientHeight := 316;
 TAuktionsform(Auction.Form).AuktionsImage.Top := 16;
@@ -684,7 +684,7 @@ end;
 { ADDRESS: MAIN 0x00051b77 }
 procedure TAuktionsform.leisteMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var A: TAuctionStateView absolute MAP.Pad653E;
-DragOrigin:TPoint absolute MAP.P6046;
+DragOrigin:TPoint absolute MAP.WindowDragOffset;
 begin
 if PointInAuctionRegion(X,Y,6) then begin
  A.PressedRegion := 6;
@@ -707,16 +707,16 @@ end;
 { ADDRESS: MAIN 0x00051c4d }
 procedure TAuktionsform.leisteMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 var A: TAuctionStateView absolute MAP.Pad653E;
-CursorPoint: TPoint absolute MAP.P6042;
-DragOrigin: TPoint absolute MAP.P6046;
+CursorPoint: TPoint absolute MAP.WindowDragCursor;
+DragOrigin: TPoint absolute MAP.WindowDragOffset;
 begin
 if (A.PressedRegion = 5) and (ssLeft in Shift) then begin
  GetCursorPos(CursorPoint);
  TAuktionsform(A.Form).Left := Integer(GFX.MinInt32(
-   LongInt(Integer(MAP.W54FC) - TAuktionsform(A.Form).Width),
+   LongInt(Integer(MAP.DisplayWidth) - TAuktionsform(A.Form).Width),
    GFX.MaxInt32(0, LongInt(CursorPoint.X - DragOrigin.X))));
  TAuktionsform(A.Form).Top := Integer(GFX.MinInt32(
-   LongInt(Integer(MAP.W54FE) - TAuktionsform(A.Form).Height),
+   LongInt(Integer(MAP.DisplayHeight) - TAuktionsform(A.Form).Height),
    GFX.MaxInt32(0, LongInt(CursorPoint.Y - DragOrigin.Y))));
 end;
 end;

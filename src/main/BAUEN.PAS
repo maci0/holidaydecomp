@@ -161,7 +161,7 @@ end;
 begin
   if (Player >= 2) and (Player <= DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) then
   begin
-    if PGuard21(G6F24)^[Player] <> 0 then
+    if PGuard21(ActorStatusPtr)^[Player] <> 0 then
       Value := 0
     else if PWord21(@MAP.Pad653E[$30])^ = $15 then
     begin
@@ -1232,7 +1232,7 @@ const
 var
   ConstructionResult: Integer;
 begin
-  if PGuard21(G6F24)^[Actor] <> 0 then Exit;
+  if PGuard21(ActorStatusPtr)^[Actor] <> 0 then Exit;
   case ShortInt(PByte21(AIBuildStateTablePtr)^[Actor]) of
     11:
       AIBuildStateText := M11;
@@ -1414,7 +1414,7 @@ type
   end;
 var
   Charge: TCharge21 absolute MAP.Pad64C2;
-  LoanRequestFlags: TLoanRequestFlags absolute MAP.G6F28;
+  LoanRequestFlags: TLoanRequestFlags absolute MAP.ActorLoanRequestFlags;
 begin
   while (GetActorBalance(ActorIndex) < 0) and (LoanRequestFlags[ActorIndex] = 0) do
     TryTakeActorLoan(Charge.Value, ActorIndex);
@@ -1526,11 +1526,11 @@ const
 var
   Spot: TMapPoint;
   Hold: LongInt;
-  Flags: TActorFlags absolute MAP.G6F28;
+  Flags: TActorFlags absolute MAP.ActorLoanRequestFlags;
   V: TVar21;
   Tile: Byte;
 begin
-  if PGuard21(G6F24)^[Actor] <> 0 then Exit;
+  if PGuard21(ActorStatusPtr)^[Actor] <> 0 then Exit;
   case ShortInt(PByte21(AITaskStateTablePtr)^[Actor]) of
     0:
       AdvanceActorBuildingState(Actor);

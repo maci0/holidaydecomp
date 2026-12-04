@@ -24,7 +24,7 @@ DATA_VIEWS = {
     0x5738: "MAP.TileOwnerIdMap", 0x574C: "MAP.TileRegionIdHalfMap",
     0x67FA: "MAP.GameCalendar", 0x7730: "MAP.FinanceMenuFormPtr",
     0x7738: "MAP.W6F0C", 0x773C: "MAP.W6F10", 0x7740: "MAP.W6F14",
-    0x7750: "MAP.G6F24",
+    0x7750: "MAP.ActorStatusPtr",
 }
 POINTER_HIGH_WORDS = (0x4E10, 0x4E1C, 0x4E20, 0x4E28, 0x7738, 0x773C, 0x7740)
 PRIVATE_SYMBOLS = {

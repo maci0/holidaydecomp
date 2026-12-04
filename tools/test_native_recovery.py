@@ -601,7 +601,7 @@ _LINKED_DATA = {
     0x74CA: ('Application', 0),
     0x74CC: ('Application', 2),
     0x4DE2: ('GameDataPathHead', 0), 0x4E74: ('AuktionTxt', 0), 0x4F98: ('BitmapPathHead', 0),
-    0x54FC: ('W54FC', 0), 0x54FE: ('W54FE', 0),
+    0x54FC: ('DisplayWidth', 0), 0x54FE: ('DisplayHeight', 0),
     0x6632: ('NewsMediaNamesPtr', 2), 0x6634: ('NewsTitleTextPtr', 0), 0x6636: ('NewsTitleTextPtr', 2),
     0x663C: ('NewsQueuePtr', 2), 0x6640: ('NewsTemplateTablePtrs', 2),
     0x664A: ('NewsWindowLeft', 0), 0x664C: ('NewsWindowTop', 0),
@@ -624,13 +624,13 @@ _LINKED_DATA = {
     0x54E2: ('Pad54DC', 6), 0x54E6: ('Tbl54E6', 0),
     0x54EA: ('Pad54EA', 0), 0x54EE: ('Pad54EA', 4), 0x54F6: ('Pad54F6', 0),
     0x5FC0: ('W5FC0', 0), 0x5FC2: ('W5FC2', 0), 0x5FE2: ('MainMapCanvasHandle', 0),
-    0x6076: ('W6076', 0), 0x6080: ('B6080', 0), 0x6081: ('B6081', 0),
-    0x6084: ('W6084', 0), 0x6FEA: ('G6FEA', 0),
-    0x6FFA: ('W6FFA', 0), 0x6FFC: ('W6FFC', 0),
+    0x6076: ('SpriteDescriptorIndex', 0), 0x6080: ('B6080', 0), 0x6081: ('B6081', 0),
+    0x6084: ('ElevationPixelOffset', 0), 0x6FEA: ('G6FEA', 0),
+    0x6FFA: ('ProjectedTileRow', 0), 0x6FFC: ('ProjectedTileColumn', 0),
     **{address: ('Pad7004', address - 0x7004) for address in range(0x7004, 0x7040, 2)},
     0x00AC: ('Pair00A4', 8), 0x54DE: ('Pad54DC', 2),
     0x5530: ('ViewportOriginX', 0), 0x5532: ('ViewportOriginY', 0), 0x5534: ('ViewportParityBias', 0),
-    0x5FCE: ('W5FCE', 0), 0x667E: ('SlopeRotationTablePtr', 0), 0x668A: ('RowStepXTablePtr', 0),
+    0x5FCE: ('GroundAtlasDC', 0), 0x667E: ('SlopeRotationTablePtr', 0), 0x668A: ('RowStepXTablePtr', 0),
     0x668E: ('RowStepYTablePtr', 0), 0x6692: ('ColumnTileXOffsetsPtr', 0), 0x6696: ('RowTileXOffsetsPtr', 0),
     0x669A: ('ColumnTileYOffsetsPtr', 0), 0x669E: ('RowTileYOffsetsPtr', 0),
     0x0072: ('Pair0070', 2),
@@ -640,9 +640,9 @@ _LINKED_DATA = {
     0x705A: ('G705A', 0), 0x705C: ('G705C', 0),
     0x7056: ('G7056', 0), 0x7058: ('G7058', 0),
     0x705E: ('G705E', 0), 0x6512: ('Pad64F6', 0x1C),
-    0x7372: ('BuildingAttributesPtr', 0), 0x6F24: ('G6F24', 0),
-    0x6042: ('P6042', 0), 0x6044: ('P6042', 2),
-    0x6046: ('P6046', 0), 0x6048: ('P6046', 2),
+    0x7372: ('BuildingAttributesPtr', 0), 0x6F24: ('ActorStatusPtr', 0),
+    0x6042: ('WindowDragCursor', 0), 0x6044: ('WindowDragCursor', 2),
+    0x6046: ('WindowDragOffset', 0), 0x6048: ('WindowDragOffset', 2),
     0x6609: ('Pad6600', 9),
     0x6F0C: ('W6F0C', 0), 0x6F0E: ('W6F0E', 0),
     0x4A82: ('MapShift22', 0),
@@ -652,7 +652,7 @@ _LINKED_DATA = {
     0x656E: ('Pad653E', 0x30), 0x70D6: ('AIInitialRouteFlags', 0),
     0x64CA: ('Pad64C2', 8), 0x64CC: ('Pad64C2', 10),
     0x64CE: ('Pad64C2', 12), 0x64D0: ('Pad64C2', 14),
-    0x6F27: ('G6F28', -1),
+    0x6F27: ('ActorLoanRequestFlags', -1),
     0x4C8E: ('G4C8E', 0),
     0x6FB4: ('MenuWindowOffset', 0), 0x6FB8: ('MenuMode', 0),
     0x6FBE: ('MenuSelectedIndex', 0), 0x6FC0: ('MenuEntriesOffset', 0), 0x6FC2: ('MenuEntriesOffset', 2), 0x6FC4: ('MenuLastEntryIndex', 0),
@@ -669,7 +669,7 @@ _LINKED_DATA = {
     0x54F2: ('Sel10Board', 0),
     0x5504: ('TerrainBaseKindMap', 0), 0x5508: ('StructureTileKindMap', 0), 0x5510: ('TileVisualVariantMap', 0),
     0x6536: ('Pad6536', 0), 0x6548: ('Pad653E', 0xA),
-    0x65BC: ('G65BC', 0), 0x550C: ('TerrainSlopeKindMap', 0),
+    0x65BC: ('SabotageActionsPtr', 0), 0x550C: ('TerrainSlopeKindMap', 0),
     0x734E: ('Pad734E', 0),
     0x65E8: ('InfoBoxTablesStorage', 0), 0x65F8: ('InfoBoxTablesStorage', 16),
     0x65F0: ('InfoBoxTablesStorage', 8),
@@ -678,32 +678,32 @@ _LINKED_DATA = {
     0x1479: ('Data1400', 0x79), 0x1458: ('Data1400', 0x58),
     0x65DA: ('FontGlyphColumns', 0), 0x65DE: ('FontGlyphAdvances', 0),
     0x65E2: ('FontBitmap', 0), 0x65E6: ('FontCanvasHandle', 0),
-    0x6FF4: ('HighMark17', 0), 0x6FD6: ('Slots', 0), 0x551C: ('PrimaryActorTileStateMap', 0),
+    0x6FF4: ('ActorSlotHighWater', 0), 0x6FD6: ('Slots', 0), 0x551C: ('PrimaryActorTileStateMap', 0),
     0x0061: ('Pair0060', 1), 0x0062: ('Pair0060', 2),
     0x6340: ('Pad633C', 4), 0x6342: ('Pad633C', 6),
     0x3DCE: ('W3DCE', 0),
     0x14C5: ('Data1400', 0xC5), 0x14D1: ('Data1400', 0xD1),
-    0x5FBE: ('B5FBE', 0), 0x6334: ('WaveEffectsVolume', 0), 0x6336: ('WaveEffectsVolume', 2),
+    0x5FBE: ('MainMenuItemIndex', 0), 0x6334: ('WaveEffectsVolume', 0), 0x6336: ('WaveEffectsVolume', 2),
     0x651A: ('Pad651A', 0), 0x6532: ('MainScreenFormPtr', 0), 0x662C: ('NewsVideoPlaying', 0),
     0x723C: ('SwapP22A', -2),
     0x551E: ('PrimaryActorTileStateMap', 2), 0x5520: ('SecondaryActorTileStateMap', 0), 0x5522: ('SecondaryActorTileStateMap', 2),
     0x6FC6: ('G6FC6', 0), 0x6FC8: ('G6FC6', 2), 0x6FD8: ('Slots', 2),
-    0x6FE6: ('G6FE6', 0), 0x6FE8: ('Pad6FE8', 0),
+    0x6FE6: ('G6FE6', 0), 0x6FE8: ('SpriteHalfHeightStorage', 0),
     0x6FDA: ('Table', 0), 0x6FDC: ('Table', 2),
-    0x6FDE: ('Pad717E', 0), 0x6FE0: ('Pad717E', 2),
+    0x6FDE: ('TransitionRowsStorage', 0), 0x6FE0: ('TransitionRowsStorage', 2),
     0x6FE2: ('G6FE2', 0), 0x6FE4: ('G6FE2', 2), 0x6FEC: ('G6FEA', 2),
     0x6FEE: ('G6FEE', 0), 0x6FF0: ('G6FF0', 0),
-    0x7000: ('SortSlots17', 0), 0x7002: ('SortSlots17', 2),
+    0x7000: ('VisibleActorsPtr', 0), 0x7002: ('VisibleActorsPtr', 2),
     0x6600: ('Pad6600', 0), 0x65FC: ('InfoBoxFormPtr', 0), 0x6EE0: ('HighscoreFormPtr', 0),
     0x6EE8: ('SelectedHighScoreCategory', 0), 0x6EE2: ('HighscoreFormPtr', 2),
     0x65D8: ('GameCalendar', 2), 0x6EE4: ('HighScoreTablePtr', 0), 0x6EE6: ('HighScoreTablePtr', 2),
     0x6EEA: ('EndingMusicStateView', 0), 0x6EEC: ('EndingMusicStateView', 2), 0x6EEE: ('EndingMusicStateView', 4),
-    0x602A: ('G602A', 0), 0x602E: ('G602E', 0),
+    0x602A: ('LeftScrollPressedBitmap', 0), 0x602E: ('RightScrollPressedBitmap', 0),
     0x6036: ('Pad6032', 4), 0x603E: ('Pad6032', 12),
     **{address: ('Pad5FE4', address - 0x5FE4) for address in
        (0x5FE6, 0x5FEA, 0x5FEE, 0x5FF2, 0x5FF6, 0x5FFA, 0x5FFE,
         0x6002, 0x600E, 0x6016, 0x601A, 0x601E, 0x6022, 0x6026)},
-    0x6FFE: ('SortCount17', 0),
+    0x6FFE: ('VisibleActorCount', 0),
     0x6FCC: ('W6FCC', 0), 0x7040: ('W7040', 0), 0x7042: ('W7042', 0),
     0x605A: ('HoveredTileX', 0), 0x605C: ('HoveredTileY', 0),
     0x728E: ('TileAnchorB', 72), 0x7290: ('TileAnchorB', 74),
@@ -2810,7 +2810,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(sum(ins.size for ins in instructions), 483)
         native_calls = decompile.internal_call_address_targets(native)
         calls = decompile.internal_call_address_targets(rebuilt)
-        bindings = {0x54FC: ('W54FC', 0), 0x54FE: ('W54FE', 0),
+        bindings = {0x54FC: ('DisplayWidth', 0), 0x54FE: ('DisplayHeight', 0),
                     0x6ECE: ('StartScenarioModeActive', 0), 0x66CE: ('StartNormalModeCaption', 0),
                     0x68CE: ('StartScenarioDescriptions', 0), 0x8C: ('Data0000_008C', 0),
                     0x8E: ('TerrainPresetRow', 0), 0x90: ('TerrainPresetColumn', 0), 0x92: ('GeneratedRiverCount', 0),
@@ -4126,8 +4126,8 @@ class NativeRecoveryTest(unittest.TestCase):
             (0x6338, 'NewsVolumePointerView'), (0x54FA, 'B54FA'), (0x552E, 'Pad552E'),
             (0x5536, 'Pad5536'), (0x5FB2, 'W5FB2'), (0x5FB4, 'W5FB4'),
             (0x5FB6, 'W5FB6'), (0x5FB8, 'W5FB8'), (0x5FBA, 'W5FBA'), (0x5FBC, 'W5FBC'),
-            (0x604C, 'P604C'), (0x6050, 'P6050'), (0x6054, 'B6054'),
-            (0x605E, 'W605E'), (0x6062, 'W6062'), (0x6064, 'W6064'),
+            (0x604C, 'P604C'), (0x6050, 'P6050'), (0x6054, 'HoldMouseHistory'),
+            (0x605E, 'W605E'), (0x6062, 'ProjectedPixelX'), (0x6064, 'ProjectedPixelY'),
             (0x6066, 'W6066'), (0x6068, 'W6068'), (0x606A, 'W606A'),
             (0x606C, 'W606C'), (0x606E, 'W606E'), (0x6070, 'W6070'),
             (0x6072, 'W6072'), (0x6074, 'W6074'), (0x6078, 'Pad6078'),
@@ -4330,11 +4330,11 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(len(instructions), 56)
         fields = _data_operand_bytes(instructions)
         _assert_data_operands(instructions, actual)
-        self.assertEqual(symbols['P6042'][0], data_owner)
+        self.assertEqual(symbols['WindowDragCursor'][0], data_owner)
         address = instructions[6]
         self.assertEqual((address.mnemonic, address.op_str), ('mov', 'di, 0x6042'))
         at = address.address + address.imm_offset
-        self.assertEqual(int.from_bytes(actual[at:at + 2], 'little'), symbols['P6042'][1])
+        self.assertEqual(int.from_bytes(actual[at:at + 2], 'little'), symbols['WindowDragCursor'][1])
         fields.update(range(at, at + 2))
         direct = [ins for ins in instructions if ins.mnemonic == 'lcall']
         self.assertEqual(len(direct), 7)
@@ -5341,10 +5341,10 @@ class NativeRecoveryTest(unittest.TestCase):
         symbols, data_owner = _linked_symbols()
         native_calls = decompile.internal_call_address_targets(native)
         calls = decompile.internal_call_address_targets(rebuilt)
-        for symbol in ('HoveredTileX', 'HoveredTileY', 'SortPad17'):
+        for symbol in ('HoveredTileX', 'HoveredTileY', 'PreviewOriginStorage'):
             self.assertEqual(symbols[symbol][0], data_owner)
         absolute_words = {symbols['HoveredTileX'][1]: 0x605A, symbols['HoveredTileY'][1]: 0x605C,
-                          symbols['SortPad17'][1]: 0x6FF6, symbols['SortPad17'][1] + 2: 0x6FF8}
+                          symbols['PreviewOriginStorage'][1]: 0x6FF6, symbols['PreviewOriginStorage'][1] + 2: 0x6FF8}
         for identity, name, count, push_count in (((6, 0x154C), 'NormalizeMapPoint', 51, 4),
                                                  ((19, 0x00EF), 'GetNearestMapCorner', 8, 2),
                                                  ((6, 0x1FC2), 'IsValidPackedMapPoint', 14, 2)):
@@ -6817,10 +6817,10 @@ class NativeRecoveryTest(unittest.TestCase):
         bindings.update({0x6344: ('DragPreviewStartX', 0), 0x6346: ('DragPreviewStartY', 0),
                          0x6348: ('DragPreviewEndCoordBits', 0), 0x634A: ('DragPreviewEndCoordBits', 2), 0x634C: ('DragPreviewActiveFlag', 0),
                          0x64EE: ('Pad64EA', 4), 0x64F0: ('Pad64EA', 6),
-                         0x65BA: ('Pad653E', 0x7C), 0x6FCE: ('Pad6FCE', 0),
-                         0x6FD0: ('Pad6FCE', 2), 0x6FD2: ('Pad6FCE', 4), 0x6FD4: ('Pad6FCE', 6),
-                         0x6FF2: ('Pad6FF2', 0), 0x6FF6: ('SortPad17', 0),
-                         0x6FF8: ('SortPad17', 2), 0x704E: ('PointerInputStorage', 10)})
+                         0x65BA: ('Pad653E', 0x7C), 0x6FCE: ('ToolPreviewStorage', 0),
+                         0x6FD0: ('ToolPreviewStorage', 2), 0x6FD2: ('ToolPreviewStorage', 4), 0x6FD4: ('ToolPreviewStorage', 6),
+                         0x6FF2: ('PreviewKindStorage', 0), 0x6FF6: ('PreviewOriginStorage', 0),
+                         0x6FF8: ('PreviewOriginStorage', 2), 0x704E: ('PointerInputStorage', 10)})
         bindings.update({0x66CE: ('StartNormalModeCaption', 0), 0x67CE: ('StartScenarioModeCaption', 0),
                          0x6ECE: ('StartScenarioModeActive', 0)})
         form_owner = symbols['ENDE.RestoreReleasedEndMenuButton'][0]
@@ -7777,7 +7777,10 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('ssLeft in Shift', body)
         self.assertIn('WinProcs.GetCursorPos(PTVDragStateView(Self)^.Cursor);', body)
         self.assertEqual(body.count('MaxInt32(0, LongInt('), 2)
-        self.assertEqual(body.count('Integer(MinInt32(LongInt(Integer(MAP.W54F'), 2)
+        for axis, extent, dimension in (('Left', 'DisplayWidth', 'Width'),
+                                         ('Top', 'DisplayHeight', 'Height')):
+            clamp = f'{axis} := Integer(MinInt32(LongInt(Integer(MAP.{extent}) - {dimension}),'
+            self.assertEqual(body.count(clamp), 1)
         self.assertNotIn('FarF19', body)
         self.assertNotIn('FarF53', body)
         view = gen_tree._MEASURED_TYPES[9]

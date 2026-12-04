@@ -51,8 +51,8 @@ begin
  DATEN.SaveAndDisableOtherWindows(11);
  TForm(PauseWindow).ClientHeight:=210;
  TForm(PauseWindow).ClientWidth:=350;
- TForm(PauseWindow).Top:=Integer(MAP.W54FE) div 2-105;
- TForm(PauseWindow).Left:=Integer(MAP.W54FC) div 2-175;
+ TForm(PauseWindow).Top:=Integer(MAP.DisplayHeight) div 2-105;
+ TForm(PauseWindow).Left:=Integer(MAP.DisplayWidth) div 2-175;
  PBitmapForm8(PauseWindow)^.Image.Top:=0;
  PBitmapForm8(PauseWindow)^.Image.Left:=0;
  PBitmapForm8(PauseWindow)^.Image.Height:=210;

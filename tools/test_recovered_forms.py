@@ -62,10 +62,10 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
 
     def test_form_restore_enables_timer_before_restoring_height(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
-                    if decl == "procedure ActivateMainWindowAfterStartup(A0: Pointer);")
+                    if decl == "procedure ActivateMainWindowAfterStartup(Window: Pointer);")
         self.assertIn("Data0000_00A0[0] := 1;", body)
-        self.assertIn("TTimer(PTRec6532(A0)^.F190).Enabled := True;", body)
-        self.assertIn("TControl(A0).Height := PHeight283B(@Data1400[$17A])^;", body)
+        self.assertIn("TTimer(PMainWindowTimerView(Window)^.AnimationTimer).Enabled := True;", body)
+        self.assertIn("TControl(Window).Height := PMainWindowHeight(@Data1400[$17A])^;", body)
         self.assertLess(body.index(".Enabled := True"), body.index(".Height :="))
 
     def test_main_form_show_restores_field_then_redraws(self) -> None:
@@ -73,12 +73,12 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("^.F0C := nil;", body)
         self.assertIn("Application.ProcessMessages;", body)
         self.assertLess(body.index("^.F0C := Saved;"), body.index("DARSTELL.RenderFullMapView;"))
-        self.assertNotIn("B5FBE", body)
+        self.assertNotIn("MainMenuItemIndex", body)
 
     def test_heading_mouse_down_records_double_click_and_relative_cursor(self) -> None:
         body = gen_tree._RECOVERED_METHOD_BODIES[("THauptschirm", "UeberschriftbildMouseDown")]
         self.assertIn(".B1DA := Byte(ssDouble in Shift);", body)
-        self.assertIn("WinProcs.GetCursorPos(PPoint1B8E(@MAP.P6046)^);", body)
+        self.assertIn("WinProcs.GetCursorPos(PPoint1B8E(@MAP.WindowDragOffset)^);", body)
         self.assertIn("^.X - TControl(MAP.MainScreenFormPtr).Left;", body)
         self.assertIn("^.Y - TControl(MAP.MainScreenFormPtr).Top;", body)
         self.assertIn("TForm(MAP.MainScreenFormPtr).ClientHeight := $10;", body)
@@ -86,16 +86,16 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
     def test_heading_mouse_move_keeps_signed_subtraction_before_clamping(self) -> None:
         body = gen_tree._RECOVERED_METHOD_BODIES[("THauptschirm", "UeberschriftbildMouseMove")]
         self.assertIn("if ssLeft in Shift then", body)
-        self.assertIn("LongInt(Integer(MAP.W54FC) - TControl(MAP.MainScreenFormPtr).Width)", body)
-        self.assertIn("LongInt(Integer(MAP.W54FE) - TControl(MAP.MainScreenFormPtr).Height)", body)
+        self.assertIn("LongInt(Integer(MAP.DisplayWidth) - TControl(MAP.MainScreenFormPtr).Width)", body)
+        self.assertIn("LongInt(Integer(MAP.DisplayHeight) - TControl(MAP.MainScreenFormPtr).Height)", body)
         self.assertEqual(body.count("GFX.MaxInt32(0, LongInt("), 2)
         self.assertEqual(body.count("Integer(GFX.MinInt32("), 2)
 
     def test_four_buffer_release_uses_single_pointer_owners_and_native_sizes(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
                     if decl == "procedure ReleaseCommonTextResources;")
-        calls = ["FreeMem(UnresolvedBuffer, $4C8);", "FreeMem(PPointer3F02(@MAP.Pad734E[0])^, SizeOf(DATEN.TCommonMenuCaptions));",
-                 "FreeMem(PPointer3F02(@MAP.Pad734E[4])^, $100);", "FreeMem(ContextHints, $43D);"]
+        calls = ["FreeMem(UnresolvedBuffer, $4C8);", "FreeMem(PCaptionStorageSlot(@MAP.Pad734E[0])^, SizeOf(DATEN.TCommonMenuCaptions));",
+                 "FreeMem(PCaptionStorageSlot(@MAP.Pad734E[4])^, $100);", "FreeMem(ContextHints, $43D);"]
         self.assertEqual([line.strip() for line in body.splitlines() if "FreeMem(" in line], calls)
         owners = "\n".join(gen_tree._MEASURED_VARS.values())
         self.assertEqual(owners.count("UnresolvedBuffer: Pointer;"), 1)
@@ -106,27 +106,27 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
                     if decl == "procedure InitializeCommonTextResources;")
         self.assertIn("GetMem(UnresolvedBuffer, $4C8);", body)
         self.assertIn("GetMem(ContextHints, $43D);", body)
-        self.assertIn("TTextTable3EA6 = DATEN.TCommonMenuCaptions;", body)
-        self.assertIn("PTextTable3EA6 = DATEN.PCommonMenuCaptions;", body)
-        self.assertIn("GetMem(PPointer3EA6(@MAP.Pad734E[0])^, SizeOf(DATEN.TCommonMenuCaptions));", body)
-        self.assertIn("PTextTable3EA6(PPointer3EA6(@MAP.Pad734E[0])^)^[5];", body)
-        self.assertLess(body.index("LoadCommonTextResources;"), body.index("PText3EA6(PPointer3EA6(@MAP.Pad734E[4])^)^ :="))
+        self.assertIn("TCommonCaptionTable = DATEN.TCommonMenuCaptions;", body)
+        self.assertIn("PCommonCaptionTable = DATEN.PCommonMenuCaptions;", body)
+        self.assertIn("GetMem(PCaptionStorageSlot(@MAP.Pad734E[0])^, SizeOf(DATEN.TCommonMenuCaptions));", body)
+        self.assertIn("PCommonCaptionTable(PCaptionStorageSlot(@MAP.Pad734E[0])^)^[5];", body)
+        self.assertLess(body.index("LoadCommonTextResources;"), body.index("PCurrentCaption(PCaptionStorageSlot(@MAP.Pad734E[4])^)^ :="))
         self.assertNotIn("Move(", body)
 
     def test_text_loader_preserves_blank_lines_capacities_and_stack_gap(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
                     if decl == "procedure LoadCommonTextResources;")
-        self.assertIn("PShortRows3DC4 = ^TShortRows3DC4;", body)
+        self.assertIn("PContextHintRows = ^TContextHintRows;", body)
         self.assertIn("{$IFDEF ENGLISH}\n"
-                      "  Assign(F, PRoot3DC4(@MAP.UpgradeDirectoryPath)^ + 'Sonstige.txt');\n"
+                      "  Assign(TextFile, PCommonTextPath(@MAP.UpgradeDirectoryPath)^ + 'Sonstige.txt');\n"
                       "{$ELSE}\n"
-                      "  Assign(F, PRoot3DC4(@MAP.AuktionTxt[0])^ + 'Sonstige.txt');\n"
+                      "  Assign(TextFile, PCommonTextPath(@MAP.AuktionTxt[0])^ + 'Sonstige.txt');\n"
                       "{$ENDIF}", body)
-        self.assertIn("TShortRows3DC4 = array[0..34] of string[30];", body)
-        self.assertIn("ReadLn(F, PLong3DC4(@MAP.TileAnchorB[$100])^);", body)
-        self.assertIn("for I := 0 to DATEN.CommonMenuCaptionCount - 1 do", body)
-        self.assertIn("for J := 0 to 34 do", body)
-        self.assertEqual(body.count("ReadLn(F);"), 3)
+        self.assertIn("TContextHintRows = array[0..34] of string[30];", body)
+        self.assertIn("ReadLn(TextFile, PCommonTextHeader(@MAP.TileAnchorB[$100])^);", body)
+        self.assertIn("for CaptionIndex := 0 to DATEN.CommonMenuCaptionCount - 1 do", body)
+        self.assertIn("for HintIndex := 0 to 34 do", body)
+        self.assertEqual(body.count("ReadLn(TextFile);"), 3)
         self.assertIn("Reserved: Byte;", body)
         self.assertIn("{$I-}", body)
         self.assertTrue(body.endswith("{$I+}"))
@@ -192,7 +192,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
 
     def test_cursor_compass_wrapper_initializes_four_slots_before_dispatch(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
-                    if decl == "procedure ShowInfoBoxAtCursor(A0: Pointer);")
+                    if decl == "procedure ShowInfoBoxAtCursor(Window: Pointer);")
         self.assertIn("BAUMENU.ReadCursorMapCell(R);", body)
         self.assertIn("R[3] := Cursor.X - TControl(MAP.MainScreenFormPtr).Left;", body)
         self.assertIn("R[2] := Cursor.Y - TControl(MAP.MainScreenFormPtr).Top;", body)
@@ -209,55 +209,55 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
 
     def test_private_bounds_test_returns_boolean_with_signed_byte_index(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
-                    if decl == "function PointInEndMenuRegion(A0, A1: Integer; A2: ShortInt): Boolean;")
-        self.assertIn("TBoundsRows347D = array[0..7] of TBounds347D;", body)
-        self.assertEqual(body.count("PBoundsRows347D(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[A2]."), 4)
-        self.assertIn("PointInEndMenuRegion := GFX.PointWithinBounds(A0, A1,", body)
+                    if decl == "function PointInEndMenuRegion(X, Y: Integer; RegionIndex: ShortInt): Boolean;")
+        self.assertIn("TEndMenuBoundsRows = array[0..7] of TEndMenuBounds;", body)
+        self.assertEqual(body.count("PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[RegionIndex]."), 4)
+        self.assertIn("PointInEndMenuRegion := GFX.PointWithinBounds(X, Y,", body)
 
     def test_button_restore_draws_only_the_two_native_text_rows(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
-                    if decl == "procedure RestoreReleasedEndMenuButton(A0: ShortInt; A1: Pointer);")
-        self.assertIn("RestoreEndMenuButtonBackground(A0, @A1^);", body)
-        self.assertIn("case A0 of", body)
-        self.assertIn("^[3], @A1^);", body)
-        self.assertIn("^[4], @A1^);", body)
+                    if decl == "procedure RestoreReleasedEndMenuButton(ButtonIndex: ShortInt; Window: Pointer);")
+        self.assertIn("RestoreEndMenuButtonBackground(ButtonIndex, @Window^);", body)
+        self.assertIn("case ButtonIndex of", body)
+        self.assertIn("^[3], @Window^);", body)
+        self.assertIn("^[4], @Window^);", body)
         self.assertIn("  6:", body)
         self.assertIn("  4:", body)
-        self.assertIn("procedure DrawReleasedEndMenuButtonCaption(A0: ShortInt; A1: string; A2: Pointer);",
+        self.assertIn("procedure DrawReleasedEndMenuButtonCaption(ButtonIndex: ShortInt; Caption: string; Window: Pointer);",
                       [decl for decl, _, _ in gen_tree._RECOVERED_FREE_BODIES[4]])
 
     def test_heading_text_uses_main_image_and_borrowed_first_string(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
-                    if decl == "procedure DrawMainWindowHeading(A0: Pointer);")
-        self.assertIn("GFX.DrawBitmapText(PView1E4F(MAP.MainScreenFormPtr)^.Image, 1, 0, 1,", body)
-        self.assertIn("PWidth1E4F(@Data1400[$18C])^, 1, 1, PText1E4F(PPointer1E4F(@MAP.Pad734E[0])^)^);", body)
-        self.assertNotIn("PView1E4F(A0)", body)
+                    if decl == "procedure DrawMainWindowHeading(Window: Pointer);")
+        self.assertIn("GFX.DrawBitmapText(PMainHeadingImageView(MAP.MainScreenFormPtr)^.Image, 1, 0, 1,", body)
+        self.assertIn("PMainHeadingWidth(@Data1400[$18C])^, 1, 1, PMainHeadingText(PPointer1E4F(@MAP.Pad734E[0])^)^);", body)
+        self.assertNotIn("PMainHeadingImageView(Window)", body)
 
     def test_heading_reload_keeps_compiler_managed_string_expression(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
-                    if decl == "procedure RestoreMainWindowImageStrips(A0: Pointer);")
-        self.assertIn("GFX.RestoreInfoImageStrip(0, PScreen1DF3(A0)^.Ref194.Width);", body)
-        self.assertIn("GFX.RestoreStatusImageStrip(0, PScreen1DF3(A0)^.Ref198.Width);", body)
+                    if decl == "procedure RestoreMainWindowImageStrips(Window: Pointer);")
+        self.assertIn("GFX.RestoreInfoImageStrip(0, PMainImageStripView(Window)^.Ref194.Width);", body)
+        self.assertIn("GFX.RestoreStatusImageStrip(0, PMainImageStripView(Window)^.Ref198.Width);", body)
         self.assertIn(".Heading.Picture.LoadFromFile(MAP.BitmapDirectory + 'menulei3.bmp');", body)
         self.assertNotIn("Far15CD", body)
         self.assertNotIn("Far164C", body)
 
     def test_message_helper_restores_only_the_saved_pointer_field(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
-                    if decl == "procedure ToggleModeButtonFromKeyboard(A0: Byte);")
-        self.assertIn("MAP.B5FBE := Byte(A0);", body)
+                    if decl == "procedure ToggleModeButtonFromKeyboard(ModeIndex: Byte);")
+        self.assertIn("MAP.MainMenuItemIndex := Byte(ModeIndex);", body)
         self.assertIn("var Saved: Pointer;", body)
         self.assertLess(body.index("^.F0C := nil;"), body.index("Application.ProcessMessages;"))
         self.assertLess(body.index("Application.ProcessMessages;"), body.index("^.F0C := Saved;"))
         self.assertLess(body.index("^.F0C := Saved;"), body.index("DATEN.ToggleSelectedModeButton;"))
 
     def test_keyboard_helper_uses_compiler_static_link(self) -> None:
-        declaration = "procedure ScrollMapFromKeyboard(A0, A1: Integer);"
+        declaration = "procedure ScrollMapFromKeyboard(DeltaX, DeltaY: Integer);"
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
                     if decl == declaration)
         self.assertIn(declaration, gen_tree._NESTED_FREE_DECLARATIONS[("THauptschirm", "FormKeyDown")])
         self.assertIn("Self.UnrecoveredState[$24F] = 0", body)
-        self.assertIn("ScrollMainMapViewport(A0, A1, PState2D4C(Self)^);", body)
+        self.assertIn("ScrollMainMapViewport(DeltaX, DeltaY, PWindowState(Self)^);", body)
         self.assertNotIn("SSeg", body)
         self.assertNotIn("MAP.MainScreenFormPtr", body)
         source = gen_tree.unit_source('SCHIRM', 4, 16212, ("THauptschirm",), "static-link ownership",
@@ -273,10 +273,10 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
     def test_sorted_animation_dispatch_has_byte_flag_and_native_frame(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]
                     if decl == "procedure RenderSortedVisibleActors;")
-        self.assertIn("if SortCount17 > 0 then", body)
-        self.assertIn("for I := 1 to SortCount17 do", body)
+        self.assertIn("if VisibleActorCount > 0 then", body)
+        self.assertIn("for I := 1 to VisibleActorCount do", body)
         self.assertIn(".B16 <> 0 then", body)
-        self.assertIn("Byte(PSlotArrF17(Slots)^[SortSlots17^[I].W0].B15 = 0), 5, 2, 1)", body)
+        self.assertIn("Byte(PSlotArrF17(Slots)^[VisibleActorsPtr^[I].W0].B15 = 0), 5, 2, 1)", body)
         self.assertIn("Reserved: Word;", body)
         self.assertTrue(any(decl == ("procedure DrawSceneSprite(SpriteOrActorIndex: Word; TileX, TileY: Integer; "
                                      "DrawTerrainOcclusion: Byte;\n  UnusedSpriteWord: Word; "
@@ -285,16 +285,16 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
 
     def test_player_update_preserves_pointer_word_order(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
-                    if decl == "procedure RotateMapAndRefreshCompass(A0: Byte);")
-        self.assertIn("DATEN.SetMapOrientation(Byte(A0));", body)
+                    if decl == "procedure RotateMapAndRefreshCompass(Orientation: Byte);")
+        self.assertIn("DATEN.SetMapOrientation(Byte(Orientation));", body)
         self.assertIn("KOMPASS.RefreshCompassModeSelection(INFOBOXU.TCompassStateView(MAP.CompassFormPtr^));", body)
 
     def test_main_move_uses_same_history_and_shift_presence_flag(self) -> None:
         _, body = gen_tree.class_block(("THauptschirm",), {},
                                      {"THauptschirm": ("HauptbildMouseMove",)}, {})
         self.assertIn("if Byte(Shift) = 0 then", body)
-        self.assertIn("PMain1AE6(Self)^.B407 := 0", body)
-        self.assertIn("PMain1AE6(Self)^.B407 := 1", body)
+        self.assertIn("PWindowState(Self)^.B407 := 0", body)
+        self.assertIn("PWindowState(Self)^.B407 := 1", body)
         self.assertIn("MAP.PointerInput.ShiftBits := Byte(Shift);", body)
         self.assertIn("BAUMENU.ClearMouseHistoryHold;", body)
 
@@ -302,33 +302,33 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         _, body = gen_tree.class_block(("THauptschirm",), {},
                                      {"THauptschirm": ("ButtonImageMouseMove",)}, {})
         self.assertIn(".ShiftBits := Byte(Shift);", body)
-        self.assertIn("if MAP.B6054 = 0 then", body)
+        self.assertIn("if MAP.HoldMouseHistory = 0 then", body)
         self.assertLess(body.index(".PreviousMouseY :="), body.index(".MouseY := Y;"))
         self.assertIn("BAUMENU.ClearMouseHistoryHold;", body)
 
     def test_corner_press_borrows_existing_inline_record(self) -> None:
         _, body = gen_tree.class_block(("THauptschirm",), {},
                                      {"THauptschirm": ("eckimageMouseDown",)}, {})
-        self.assertIn("ToggleSelectionAtPoint(X, Y, PEck3214(Self)^.Ptr19C, PEck3214(Self)^.Pad40C) <> 0", body)
-        self.assertIn("TControl(PEck3214(Self)^.Ptr19C).Refresh;", body)
+        self.assertIn("ToggleSelectionAtPoint(X, Y, PWindowState(Self)^.Ptr19C, PWindowState(Self)^.Pad40C) <> 0", body)
+        self.assertIn("TControl(PWindowState(Self)^.Ptr19C).Refresh;", body)
 
     def test_close_button_release_reuses_press_receiver(self) -> None:
         _, body = gen_tree.class_block(("THauptschirm",), {},
                                      {"THauptschirm": ("CloseBildMouseUp",)}, {})
-        self.assertIn("Disp324C.HandleMouseUp(X, Y, PCloseView324C(Self)^.Stored324C)", body)
-        self.assertIn("TControl(PCloseView324C(Self)^.Stored324C).Refresh;", body)
+        self.assertIn("CloseButton.HandleMouseUp(X, Y, PMainCloseControlView(Self)^.CloseImage)", body)
+        self.assertIn("TControl(PMainCloseControlView(Self)^.CloseImage).Refresh;", body)
 
     def test_close_button_press_uses_its_inline_receiver(self) -> None:
         _, body = gen_tree.class_block(("THauptschirm",), {},
                                      {"THauptschirm": ("CloseBildMouseDown",)}, {})
-        self.assertIn("Disp324C.HandleMouseDown(X, Y, PCloseView324C(Self)^.Stored324C)", body)
-        self.assertIn("TControl(PCloseView324C(Self)^.Stored324C).Refresh;", body)
+        self.assertIn("CloseButton.HandleMouseDown(X, Y, PMainCloseControlView(Self)^.CloseImage)", body)
+        self.assertIn("TControl(PMainCloseControlView(Self)^.CloseImage).Refresh;", body)
 
     def test_small_image_release_uses_paired_dispatch_slot(self) -> None:
         _, body = gen_tree.class_block(("THauptschirm",), {},
                                      {"THauptschirm": ("KleinbildMouseUp",)}, {})
-        self.assertIn("Disp32C0.HandleMouseUp(X, Y, PView32C0(Self)^.StoredFarPtr32C0)", body)
-        self.assertIn("TControl(PView32C0(Self)^.StoredFarPtr32C0).Refresh;", body)
+        self.assertIn("MinimizeButton.HandleMouseUp(X, Y, PMainMinimizeControlView(Self)^.MinimizeImage)", body)
+        self.assertIn("TControl(PMainMinimizeControlView(Self)^.MinimizeImage).Refresh;", body)
 
     def test_animation_lookup_uses_integer_grid_reader_and_byte_result(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]
@@ -339,7 +339,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
     def test_heading_release_restores_client_height_from_existing_span(self) -> None:
         _, body = gen_tree.class_block(("THauptschirm",), {},
                                      {"THauptschirm": ("UeberschriftbildMouseUp",)}, {})
-        self.assertIn("if PState1C58(Self)^.B1DA = 0 then", body)
+        self.assertIn("if PWindowState(Self)^.B1DA = 0 then", body)
         self.assertIn("TForm(MAP.MainScreenFormPtr).ClientHeight := PHeight1C58(@Data1400[$17A])^;", body)
 
     def test_animation_sound_dispatch_keeps_removal_before_kind_read(self) -> None:
@@ -361,7 +361,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("LastReservedActorSlot = 35;", body)
         self.assertIn("for I := 1 to LastReservedActorSlot do\n    PActorSlotInitViews(Slots)^[I].Kind := 6;", body)
         self.assertIn("for I := 0 to LastActorSlotIndex do", body)
-        self.assertIn("HighMark17 := $2F;", body)
+        self.assertIn("ActorSlotHighWater := $2F;", body)
         self.assertLess(body.index("G6FEE := 0;"), body.index("LoadAnimationDataTables;"))
 
     def test_animation_release_preserves_all_sizes_and_order(self) -> None:
@@ -370,8 +370,8 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         expected = ["FreeMem(Slots, $FA28);", "FreeMem(G6FEA, $3AB2);",
                     "FreeMem(Table, $1D60);", "FreeMem(PrimaryActorTileStateMap, $F619);",
                     "FreeMem(SecondaryActorTileStateMap, $F619);",
-                    "FreeMem(PPointer88BB(@Pad717E[0])^, $194);",
-                    "FreeMem(G6FE2, $BA0);", "FreeMem(SortSlots17, $258C);",
+                    "FreeMem(PPointer88BB(@TransitionRowsStorage[0])^, $194);",
+                    "FreeMem(G6FE2, $BA0);", "FreeMem(VisibleActorsPtr, $258C);",
                     "FreeMem(G6FC6, $300);"]
         self.assertEqual([line.strip() for line in body.splitlines() if "FreeMem(" in line], expected)
 
@@ -391,7 +391,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
     def test_data_window_guard_uses_existing_receiver_and_form_show(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
                     if decl == "procedure TMainCloseButton.Activate;")
-        self.assertIn("if PRec6612(MAP.EndFormPtr)^.B180 = 0 then", body)
+        self.assertIn("if PEndMenuQuitStateView(MAP.EndFormPtr)^.B180 = 0 then", body)
         self.assertIn("TForm(MAP.EndFormPtr).Show;", body)
 
     def test_animation_dispatch_wrapper_preserves_state_pair_and_result(self) -> None:
@@ -415,8 +415,8 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
     def test_animation_sort_writer_preserves_key_span(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]
                     if decl == "procedure RecordActorSortEntry(ActorIndex: Word);")
-        self.assertIn("SortSlots17^[SortCount17].W0 := ActorIndex;", body)
-        self.assertIn("SortSlots17^[SortCount17].Key := PKey3083(@Pad7004[$38])^;", body)
+        self.assertIn("VisibleActorsPtr^[VisibleActorCount].W0 := ActorIndex;", body)
+        self.assertIn("VisibleActorsPtr^[VisibleActorCount].Key := PKey3083(@Pad7004[$38])^;", body)
 
     def test_main_button_click_forwards_to_data_handler(self) -> None:
         _, bodies = gen_tree.class_block(("THauptschirm",), {},

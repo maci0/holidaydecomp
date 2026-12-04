@@ -128,7 +128,7 @@ const
 var Tables:TAuctionSabotageTablesView absolute SCHIRM.Data1600;
 WindowState: TSabotageWindowView absolute MAP.Pad65C0;
 SelectionState:TAuctionStateView absolute MAP.Pad653E;
-DragOrigin:TPoint absolute MAP.P6046;
+DragOrigin:TPoint absolute MAP.WindowDragOffset;
 begin
 WindowState.PressedControlIndex := SabotageNoPressedControl;
 if Button <> mbLeft then Exit;
@@ -186,16 +186,16 @@ end;
 { ADDRESS: MAIN 0x00052ecc }
 procedure TSabowin.SaboimageMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 var WindowState: TSabotageWindowView absolute MAP.Pad65C0;
-CursorPoint: TPoint absolute MAP.P6042;
-DragOrigin: TPoint absolute MAP.P6046;
+CursorPoint: TPoint absolute MAP.WindowDragCursor;
+DragOrigin: TPoint absolute MAP.WindowDragOffset;
 begin
 if (WindowState.PressedControlIndex = SabotageTitleRegion) and (ssLeft in Shift) then begin
  GetCursorPos(CursorPoint);
  Self.Left := Integer(GFX.MinInt32(
-   LongInt(Integer(MAP.W54FC) - Self.Width),
+   LongInt(Integer(MAP.DisplayWidth) - Self.Width),
    GFX.MaxInt32(0, LongInt(CursorPoint.X - DragOrigin.X))));
  Self.Top := Integer(GFX.MinInt32(
-   LongInt(Integer(MAP.W54FE) - Self.Height),
+   LongInt(Integer(MAP.DisplayHeight) - Self.Height),
    GFX.MaxInt32(0, LongInt(CursorPoint.Y - DragOrigin.Y))));
 end;
 end;
@@ -277,7 +277,7 @@ var Tables:TAuctionSabotageTablesView absolute SCHIRM.Data1600;
 WindowState: TSabotageWindowView absolute MAP.Pad65C0;
 SelectionState:TAuctionStateView absolute MAP.Pad653E;
 Captions: TAuctionSabotageCaptionView absolute MAP.Pad734E;
-Items:PSaboItems5 absolute MAP.G65BC;
+Items:PSaboItems5 absolute MAP.SabotageActionsPtr;
 ItemIndex:ShortInt;
 Row:Integer;
 Src,Dest:Word;
@@ -407,7 +407,7 @@ procedure LoadSabotageData;
 var C: TSabotageWindowView absolute MAP.Pad65C0;
 A:TAuctionStateView absolute MAP.Pad653E;
 R: TAuctionSabotageCaptionView absolute MAP.Pad734E;
-Items:PSaboItems5 absolute MAP.G65BC;
+Items:PSaboItems5 absolute MAP.SabotageActionsPtr;
 J:Integer;
 F:Text;
 I:ShortInt;
@@ -453,7 +453,7 @@ begin
  FreeMem(SabotageCaptionPointers.SabotageHeadingText,$100);
  FreeMem(SabotageCaptionPointers.SabotageCancelButtonText,$100);
  FreeMem(SabotageCaptionPointers.SabotageApplyButtonText,$100);
- FreeMem(MAP.G65BC,$13C2);
+ FreeMem(MAP.SabotageActionsPtr,$13C2);
  FreeMem(SabotageWindowState.DetailLabels,$2A);
 end;
 

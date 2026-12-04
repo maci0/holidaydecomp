@@ -60,7 +60,7 @@ type
     Value: LongInt;
   end;
 var
-  State: PState1 absolute G6F24;
+  State: PState1 absolute ActorStatusPtr;
   Balance: TBalance1 absolute Pad64C2;
 begin
   if State^.Flags[ActorIndex] <> 0 then
@@ -326,7 +326,7 @@ type
   PRecord1 = ^TFinanceWindowStateView;
 var
   B: Boolean;
-  State: PState1 absolute G6F24;
+  State: PState1 absolute ActorStatusPtr;
 begin
   case ShortInt(DATEN.Pair006E[0]) of
     0: B := GetCalendarYear(@PCalendarFieldsView(GameCalendar)^) = 2056;
@@ -371,7 +371,7 @@ type
   PState1 = ^TState1;
 var
   B: Boolean;
-  State: PState1 absolute G6F24;
+  State: PState1 absolute ActorStatusPtr;
 begin
   case ShortInt(DATEN.Pair006E[0]) of
     0: begin
@@ -460,7 +460,7 @@ type
 var
   Multiplier: TMultiplier1 absolute Pad64C2;
 begin
-  ComputeActorCompanyCharge := PStats1(G6F24)^.Amounts[ActorIndex] * PStats1(G6F24)^.Counts[ActorIndex]
+  ComputeActorCompanyCharge := PStats1(ActorStatusPtr)^.Amounts[ActorIndex] * PStats1(ActorStatusPtr)^.Counts[ActorIndex]
     * Multiplier.Value;
 end;
 
@@ -1430,8 +1430,8 @@ begin
       ApplyWeightedScoreFactor(
       ApplyWeightedScoreFactor(
       ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(50,LongInt(S04),3),LongInt(S05[QuantizeBaseValueBand(N12)]),4),
-       NormalizeScorePercent(LongInt(PPlayerStats1(G6F24)^.Rates[TileOwnerIdMap^[NX,NY]]),5),5),
-       NormalizeScorePercent(LongInt(PPlayerStats1(G6F24)^.Counts[TileOwnerIdMap^[NX,NY]]),6),6),
+       NormalizeScorePercent(LongInt(PPlayerStats1(ActorStatusPtr)^.Rates[TileOwnerIdMap^[NX,NY]]),5),5),
+       NormalizeScorePercent(LongInt(PPlayerStats1(ActorStatusPtr)^.Counts[TileOwnerIdMap^[NX,NY]]),6),6),
        NormalizeScorePercent(LongInt(PPolicy1(PolicyRoot.Value)^.V19A),7),7);
               G.AccB:=ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(LongInt(Byte(DATEN.G004C)),G.AccA,9),
                 LongInt(N16),8);
@@ -1725,16 +1725,16 @@ begin
         Boards[0].Full.Rows[ShortInt(DATEN.GetTileStatisticsCategory(N00))].Pair)),13),13),
        NormalizeScorePercent(LongInt(ComputeClampedHalfPercentRatio(Boards[2].Full.Mid[N14],
         Boards[0].Full.Rows[ShortInt(DATEN.GetTileStatisticsCategory(N00))].Cells[N14])),14),14),
-       NormalizeScorePercent(LongInt(PPlayerStats1(G6F24)^.Rates[TileOwnerIdMap^[NX,NY]]),15),15),
-       NormalizeScorePercent(LongInt(PPlayerStats1(G6F24)^.Counts[TileOwnerIdMap^[NX,NY]]),16),16),
+       NormalizeScorePercent(LongInt(PPlayerStats1(ActorStatusPtr)^.Rates[TileOwnerIdMap^[NX,NY]]),15),15),
+       NormalizeScorePercent(LongInt(PPlayerStats1(ActorStatusPtr)^.Counts[TileOwnerIdMap^[NX,NY]]),16),16),
        NormalizeScorePercent(LongInt(PPolicy1(PolicyRoot.Value)^.V19A),17),17)
               else G.AccA:=ApplyWeightedScoreFactor(
       ApplyWeightedScoreFactor(
       ApplyWeightedScoreFactor(
       ApplyWeightedScoreFactor(50,NormalizeScorePercent(LongInt(ComputeClampedHalfPercentRatio(Boards[2].Full.Head,
         Boards[0].Full.Tail[ShortInt(DATEN.GetTileStatisticsCategory(N00))])),18),18),
-       NormalizeScorePercent(LongInt(PPlayerStats1(G6F24)^.Rates[TileOwnerIdMap^[NX,NY]]),19),19),
-       NormalizeScorePercent(LongInt(PPlayerStats1(G6F24)^.Counts[TileOwnerIdMap^[NX,NY]]),20),20),
+       NormalizeScorePercent(LongInt(PPlayerStats1(ActorStatusPtr)^.Rates[TileOwnerIdMap^[NX,NY]]),19),19),
+       NormalizeScorePercent(LongInt(PPlayerStats1(ActorStatusPtr)^.Counts[TileOwnerIdMap^[NX,NY]]),20),20),
        NormalizeScorePercent(LongInt(PPolicy1(PolicyRoot.Value)^.V19A),21),21);
               G.AccB:=ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(LongInt(Byte(DATEN.G004C)),
                 LongInt(N1A),22),G.AccA,23);
@@ -1969,7 +1969,7 @@ begin
       end;
     end;
     88:begin
-      with PPlayerStats1(G6F24)^ do
+      with PPlayerStats1(ActorStatusPtr)^ do
       begin
         for G.I:=1 to Init.Owners do begin CountA[G.I]:=0;CountB[G.I]:=0;end;
         G.CurrentA:=RootA;
@@ -1989,24 +1989,24 @@ begin
       end;
     end;
     90:begin
-      for G.I:=1 to Init.Owners do PPlayerStats1(G6F24)^.Averages[G.I]:=0;
+      for G.I:=1 to Init.Owners do PPlayerStats1(ActorStatusPtr)^.Averages[G.I]:=0;
       G.CurrentB:=RootB;
       while G.CurrentB<>nil do
       begin
         with G.CurrentB^ do
-          PPlayerStats1(G6F24)^.Averages[TileOwnerIdMap^[NX,NY]]:=PPlayerStats1(G6F24)
+          PPlayerStats1(ActorStatusPtr)^.Averages[TileOwnerIdMap^[NX,NY]]:=PPlayerStats1(ActorStatusPtr)
             ^.Averages[TileOwnerIdMap^[NX,NY]]+
         LongInt(N1A)*PKinds1(BuildingAttributesPtr)^[N00].V6;
         G.CurrentB:=G.CurrentB^.Next;
       end;
       for G.I:=1 to Init.Owners do
-        if PPlayerStats1(G6F24)^.CountB[G.I]>0 then
-          PPlayerStats1(G6F24)^.Averages[G.I]:=PPlayerStats1(G6F24)^.Averages[G.I] div
-        PPlayerStats1(G6F24)^.CountB[G.I]
-        else PPlayerStats1(G6F24)^.Averages[G.I]:=50;
+        if PPlayerStats1(ActorStatusPtr)^.CountB[G.I]>0 then
+          PPlayerStats1(ActorStatusPtr)^.Averages[G.I]:=PPlayerStats1(ActorStatusPtr)^.Averages[G.I] div
+        PPlayerStats1(ActorStatusPtr)^.CountB[G.I]
+        else PPlayerStats1(ActorStatusPtr)^.Averages[G.I]:=50;
     end;
     92:begin
-      with PPlayerStats1(G6F24)^ do
+      with PPlayerStats1(ActorStatusPtr)^ do
         for G.I:=1 to Init.Owners do
         begin
           if CountA[G.I]>0 then Smoothed[G.I]:=MaxInt32(0,MinInt32(100,(CountB[G.I]*5) div CountA[G.I]))
@@ -2018,7 +2018,7 @@ begin
     end;
     100:begin
       for G.I:=2 to Init.Owners do
-        if IsActorBankrupt(Byte(G.I)) and (PPlayerStats1(G6F24)^.Issued[G.I]=0) then
+        if IsActorBankrupt(Byte(G.I)) and (PPlayerStats1(ActorStatusPtr)^.Issued[G.I]=0) then
         begin
 
 {$IFDEF ENGLISH}
@@ -2028,7 +2028,7 @@ DATEN.ArmTimedEvent
 {$ENDIF}
 (10,G.I,0,(ComputeActorPropertyValue(Byte(G.I)) div 5)*3+1000,0,ViewportOriginY,
             ViewportOriginX);
-          PPlayerStats1(G6F24)^.Issued[G.I]:=1;
+          PPlayerStats1(ActorStatusPtr)^.Issued[G.I]:=1;
         end;
       if (DATEN.Pair006E[1]=0) and (DATEN.Pair0070[0]=0) then
       begin

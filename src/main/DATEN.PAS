@@ -413,9 +413,9 @@ begin
    if not(WindowIndex in WindowGeometryRestoreExclusions) then Height:=GeometryValue;
    if(WindowIndex<>11)and(WindowIndex<>10)then
    begin
-    Top:=GFX.MinInt32(LongInt(Top),LongInt(Integer(MAP.W54FE))-
+    Top:=GFX.MinInt32(LongInt(Top),LongInt(Integer(MAP.DisplayHeight))-
       GFX.MaxInt32(LongInt(Height),16));
-    Left:=GFX.MinInt32(LongInt(Left),LongInt(Integer(MAP.W54FC)-Width));
+    Left:=GFX.MinInt32(LongInt(Left),LongInt(Integer(MAP.DisplayWidth)-Width));
    end;
    {$I-} BlockRead(StateFile,SavedFlag,1); {$I+}
    if(WindowIndex<>11)and(WindowIndex<>10)then
@@ -528,7 +528,7 @@ type
 var R:LongInt;
 begin
  R:=GFX.MinInt32(100,GFX.MaxInt32(0,
-   (GFX.MinInt32(100,GFX.MaxInt32(0,LongInt(PState2(MAP.G6F24)^.Value)))+
+   (GFX.MinInt32(100,GFX.MaxInt32(0,LongInt(PState2(MAP.ActorStatusPtr)^.Value)))+
     GFX.MinInt32(100,GFX.MaxInt32(0,
       GELDMENU.SumRecentFinanceHistory(1,PMoney2(MAP.FinanceMenuFormPtr)^) div 1800))+
     GFX.MinInt32(100,GFX.MaxInt32(0,ABRECHNE.ComputeActorNetWorth(1) div 90000)))div 3));
@@ -1325,7 +1325,7 @@ end;
 { ADDRESS: MAIN 0x0002254d }
 procedure SetMapOrientation;
 type
- TMapState2=SCHIRM.TState4;
+ TMapState2=SCHIRM.TMainWindowStateView;
  PMapState2=^TMapState2;
  TState2=packed record Pad:array[0..$1FD]of Byte;B1FE:Byte;end;
  PState2=^TState2;
@@ -1421,7 +1421,7 @@ end;
 { ADDRESS: MAIN 0x000226fa }
 procedure RefreshGameWindowState;
 type
- TMainState2=SCHIRM.TState4;
+ TMainState2=SCHIRM.TMainWindowStateView;
  PMainState2=^TMainState2;
  TMoneyState2=GELDMENU.TFinanceWindowStateView;
  PMoneyState2=^TMoneyState2;
@@ -1467,7 +1467,7 @@ end;
 { ADDRESS: MAIN 0x00022820 }
 procedure ApplyAudioAndRefreshWindows;
 type
- TMainState2=SCHIRM.TState4;
+ TMainState2=SCHIRM.TMainWindowStateView;
  PMainState2=^TMainState2;
  TMoneyState2=GELDMENU.TFinanceWindowStateView;
  PMoneyState2=^TMoneyState2;
@@ -1710,15 +1710,15 @@ type
  TWordPair2=packed record Lo,Hi:Word;end;
  PWordPair2=^TWordPair2;
 begin
- if MAP.B5FBE<>23 then
+ if MAP.MainMenuItemIndex<>23 then
  begin
 
 SOUND.PlaySoundEffect
 (9);
-  if PBytes2(@MAP.Pad651A)^[ShortInt(MAP.B5FBE)]=1 then
+  if PBytes2(@MAP.Pad651A)^[ShortInt(MAP.MainMenuItemIndex)]=1 then
   begin
-   DeactivateModeButton(ShortInt(MAP.B5FBE));
-   case ShortInt(MAP.B5FBE)of
+   DeactivateModeButton(ShortInt(MAP.MainMenuItemIndex));
+   case ShortInt(MAP.MainMenuItemIndex)of
     0:TForm(PPointer2(@MAP.Pad6600)^).Hide;
     1:PAUSE.ClosePauseWindow(@MAP.MapWorkspacePointers[MAP.PauseWindowSlot]^);
     2:OPTIONEN.TOptionenform(PPointer2(@MAP.Pad6ED4[8])^).CloseOptionsWindow;
@@ -1752,9 +1752,10 @@ end;
   end
   else
   begin
-   ActivateModeButton(ShortInt(MAP.B5FBE));
-   if (ShortInt(MAP.B5FBE)>=6)and(ShortInt(MAP.B5FBE)<=22)then DeactivateMappedModeButton(MAP.ActiveMapToolMode);
-   case ShortInt(MAP.B5FBE)of
+   ActivateModeButton(ShortInt(MAP.MainMenuItemIndex));
+   if (ShortInt(MAP.MainMenuItemIndex)>=6)and(ShortInt(MAP.MainMenuItemIndex)<=22)then DeactivateMappedModeButton(
+    MAP.ActiveMapToolMode);
+   case ShortInt(MAP.MainMenuItemIndex)of
     0:TForm(PPointer2(@MAP.Pad6600)^).Show;
     1:begin MAP.MapWorkspacePointers[MAP.PauseWindowSlot]:=Pointer(PAUSE.TPauseform.Create(Application));
 PAUSE.ShowPauseWindow(@Byte(MAP.MapWorkspacePointers[MAP.PauseWindowSlot]^));
