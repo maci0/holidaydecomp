@@ -13,9 +13,7 @@ uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN, SEG24;
 type
   PByte6 = ^Byte;
   PPByte6 = ^PByte6;
-  TFlag6 = packed record
-    Byte0: Byte;
-  end;
+
   TCoordinateQueue = packed record
     Values: PChar;
     XCoordinates: PChar;
@@ -176,28 +174,10 @@ function GetCalendarMonth(Calendar: PCalendarFieldsView): Byte;
 function GetCalendarYear(Calendar: PCalendarFieldsView): Word;
 procedure ClearByteBufferView(Buffer: PPByte6);
 procedure WriteCalendarDate(var Stream: File; var Calendar: TCalendarFieldsView);
-procedure Far0468;
-procedure Far15CDB(A0, A1, A2: string);
-procedure Far625;
-procedure Far6AC(A0: string);
-function FarB47(A0: string): Boolean;
-procedure FarA31(A0, A1: string; A2: Word);
-procedure Far8EF;
-procedure Far15E7E(A0: string; A1: Pointer; A2: Word);
-procedure Far70B(A0: string);
-procedure Far0093;
 procedure ReadCalendarDate(var Stream: File; var Calendar: TCalendarFieldsView);
 function GetMappedCategoryName(Category: Byte): String;
-procedure SetCloseActionToFree(A0: Pointer; A1: PByte6; A2: Pointer);
-procedure Far164C(A0: string);
-procedure Far764(A0: Pointer; A1: LongInt);
-procedure Far15E7(A0, A1: Pointer; A2: Word);
 function ValidateTilePlacement(OriginColumn, OriginRow: Integer; BuildingKind, Actor: Byte; var Cost:
   LongInt): Word;
-procedure Far15E7B(var A0, A1; A2: Word);
-procedure Far16E9(A0: string; A1: Char);
-procedure Far1716A(A0, A1: string; A2, A3: Word);
-procedure Far1716B(A0: string; A1, A2: Word);
 procedure InitializeByteBuffer(var Buffer: PByte6);
 function AppendByteBufferEntry(var Buffer: PChar; Value: Char): Byte;
 function GetByteBufferEntry(var Buffer: PByte6; Index: Byte): Byte;
@@ -395,47 +375,6 @@ begin
   {$I+}
 end;
 
-procedure Far0468;
-begin
-end;
-
-procedure Far15CDB(A0, A1, A2: string);
-begin
-end;
-
-procedure Far625;
-begin
-end;
-
-procedure Far6AC(A0: string);
-begin
-end;
-
-function FarB47(A0: string): Boolean;
-begin
-  FarB47 := True;
-end;
-
-procedure FarA31(A0, A1: string; A2: Word);
-begin
-end;
-
-procedure Far8EF;
-begin
-end;
-
-procedure Far15E7E(A0: string; A1: Pointer; A2: Word);
-begin
-end;
-
-procedure Far70B(A0: string);
-begin
-end;
-
-procedure Far0093;
-begin
-end;
-
 { ADDRESS: MAIN 0x00060413 }
 procedure ReadCalendarDate;
 begin
@@ -457,23 +396,6 @@ begin
       GetMappedCategoryName := PNameSlots6(PPtr6(@MAP.Pad65E8[16])^)^[ClassSlotIndices[Category]]
     else
       GetMappedCategoryName := PNameSlots6(PPtr6(@MAP.Pad65E8[16])^)^[7];
-end;
-
-procedure SetCloseActionToFree(A0: Pointer; A1: PByte6; A2: Pointer);
-begin
-  A1^ := 2;
-end;
-
-procedure Far164C(A0: string);
-begin
-end;
-
-procedure Far764(A0: Pointer; A1: LongInt);
-begin
-end;
-
-procedure Far15E7(A0, A1: Pointer; A2: Word);
-begin
 end;
 
 { ADDRESS: MAIN 0x000604e3 }
@@ -618,22 +540,6 @@ NextRow:
   goto ScanRows;
 Done:
   ValidateTilePlacement := ResultCode;
-end;
-
-procedure Far15E7B(var A0, A1; A2: Word);
-begin
-end;
-
-procedure Far16E9(A0: string; A1: Char);
-begin
-end;
-
-procedure Far1716A(A0, A1: string; A2, A3: Word);
-begin
-end;
-
-procedure Far1716B(A0: string; A1, A2: Word);
-begin
 end;
 
 { ADDRESS: MAIN 0x00060ad2 }
@@ -1856,8 +1762,4 @@ BAUMENU.CloseMidiPlayer
   TObject(PPtr6(@MAP.Pad6032[$4])^).Free;
   ReleaseGameResources;
 end;
-{ Synthetic CallersInit6 reachability fragment omitted:
-  not executed at unit init. Recovered procedure bodies are kept;
-  native startup is HOLIDAY.DPR module guard/CreateForm/Run.
-  Dummy nil arguments must never run. }
 end.

@@ -130,19 +130,10 @@ type
 
 procedure CloseAuctionWindow;
 procedure ScheduleAuction(Selector,Amount:LongInt);
-procedure Proc5_190D(A0, A1, A2, A3: Word);
-procedure Proc5_1940(A0, A1, A2, A3: Word);
-procedure Proc5_1973(A0, A1, A2, A3: Word);
-procedure Proc5_1B77(A0, A1, A2, A3, A4, A5, A6, A7: Word);
-procedure Proc5_1C4D(A0, A1, A2, A3, A4, A5, A6: Word);
-procedure Proc5_1CE0(A0, A1, A2, A3, A4, A5, A6, A7: Word);
-procedure Proc5_1E23(A0, A1, A2, A3, A4, A5, A6, A7: Word);
-procedure Proc5_2208(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure LoadAuctionTextResources;
 procedure FreeAuctionTextResources;
 procedure ReadAuctionState(var F: file);
 procedure WriteAuctionState(var F: file);
-procedure Proc5_26E4(A0, A1, A2, A3, A4, A5, A6: Word);
 var
   Pad3D9E: array[0..17] of Byte;
   W3DB0: Word;
@@ -575,10 +566,6 @@ TAuktionsform(A.Form).Timer3.Enabled := True;
 end;
 {$F+}
 
-procedure Proc5_190D;
-begin
-end;
-
 { ADDRESS: MAIN 0x0005190d }
 procedure TAuktionsform.Timer1Timer(Sender: TObject);
 var S5:TState5 absolute MAP.Pad653E;
@@ -586,10 +573,6 @@ begin
  TAuktionsform(S5.Form).Timer1.Enabled:=False;
  if Timer1.Tag=0 then CloseAuctionWindow;
  SettleWinningAuctionBid;
-end;
-
-procedure Proc5_1940;
-begin
 end;
 
 { ADDRESS: MAIN 0x00051940 }
@@ -600,10 +583,6 @@ begin
   TAuktionsform(S5.Form).Timer2.Enabled:=False;
   BeginAuction(LongInt(S5.Selector),S5.Amounts[0]);
  end;
-end;
-
-procedure Proc5_1973;
-begin
 end;
 
 { ADDRESS: MAIN 0x00051973 }
@@ -657,10 +636,6 @@ begin
   end;
 end;
 
-procedure Proc5_1B77;
-begin
-end;
-
 { ADDRESS: MAIN 0x00051b77 }
 procedure TAuktionsform.leisteMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var A: TAuctionState5 absolute MAP.Pad653E;
@@ -684,10 +659,6 @@ if PointInAuctionRegion(X,Y,5) then begin
 end;
 end;
 
-procedure Proc5_1C4D;
-begin
-end;
-
 { ADDRESS: MAIN 0x00051c4d }
 procedure TAuktionsform.leisteMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 var A: TAuctionState5 absolute MAP.Pad653E;
@@ -703,10 +674,6 @@ if (A.B6599 = 5) and (ssLeft in Shift) then begin
    LongInt(Integer(MAP.W54FE) - TAuktionsform(A.Form).Height),
    GFX.MaxInt32(0, LongInt(CursorPoint.Y - DragOrigin.Y))));
 end;
-end;
-
-procedure Proc5_1CE0;
-begin
 end;
 
 { ADDRESS: MAIN 0x00051ce0 }
@@ -726,10 +693,6 @@ GFX.DrawBitmapText(TAuktionsform(A.Form).leiste, 10, 0, 0, Tables.R1654[5].Right
   A.Texts^[10]);
 TAuktionsform(A.Form).leiste.Refresh;
 A.B6599 := 0;
-end;
-
-procedure Proc5_1E23;
-begin
 end;
 
 { ADDRESS: MAIN 0x00051e23 }
@@ -781,10 +744,6 @@ GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 201, 46, 100, 0, 1, A.T
 TAuktionsform(A.Form).knopfimage.Refresh;
 ResolveAuctionWithComputerBid;
 end;
-end;
-
-procedure Proc5_2208;
-begin
 end;
 
 { ADDRESS: MAIN 0x00052208 }
@@ -883,10 +842,6 @@ BlockWrite(F, A.Limit, 4);
 end;
 {$I+}
 
-procedure Proc5_26E4;
-begin
-end;
-
 { ADDRESS: MAIN 0x000526e4 }
 procedure TAuktionsform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 var Tables:TTableViews5 absolute SCHIRM.Data1600;
@@ -917,8 +872,4 @@ end else if (Shift = [ssAlt]) and (Key = $73) then begin
  CloseAuctionWindow; ResolveAuctionWithComputerBid;
 end;
 end;
-{ Synthetic CallersInit5 reachability fragment omitted:
-  not executed at unit init. Recovered procedure bodies are kept;
-  native startup is HOLIDAY.DPR module guard/CreateForm/Run.
-  Dummy nil arguments must never run. }
 end.

@@ -86,10 +86,6 @@ begin
   else
     BACKGROU.THintergrund(MAP.BackgroundFormPtr).FormKeyDown(Sender, Key, Shift);
 end;
-{ Synthetic CallersInit0 reachability fragment omitted:
-  not executed at unit init. Recovered procedure bodies are kept;
-  native startup is HOLIDAY.DPR module guard/CreateForm/Run.
-  Dummy nil arguments must never run. }
 { ADDRESS: MAIN 0x00003d54 }
 function ReadBoundedActorTileState(A0: Word; A1, A2: Integer): Word;
 type

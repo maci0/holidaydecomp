@@ -326,21 +326,7 @@ type
     Tag: LongInt;               { 0x0C }
   end;
 
-  TThing23 = class(TObject)
-    procedure Slot0; virtual;
-    procedure Slot1; virtual;
-    procedure Slot2; virtual;
-    procedure Slot3; virtual;
-    procedure Slot4; virtual;
-    procedure Slot5; virtual;
-    procedure Slot6; virtual;
-    procedure Slot7; virtual;
-    procedure Slot8; virtual;
-    procedure Slot9; virtual;
-    procedure Slot10; virtual;
-    procedure Slot11; virtual;
-    procedure Slot12; virtual;
-  end;
+
   TS1E8 = packed record
       P0: array[0..35] of Byte;
       W24: LongInt;
@@ -913,18 +899,10 @@ type
   PWord11 = ^Word;
   TPlayerColorOrder = array[0..8] of Byte;
   PPlayerColorOrder = ^TPlayerColorOrder;
-procedure Proc11_19DF(A0, A1, A2, A3: Word);
-procedure Proc11_1A29(A0, A1, A2, A3: Word);
 procedure ShowStartWindow(var Window: TStartModeControlsView);
 procedure LoadStartWindowText(P: PStartWindowTextView);
 procedure InitializeStartWindow(var Window: TStartWindowStateView);
 procedure ReleaseStartWindowBitmaps(P: PStartWindowStateView);
-procedure Proc11_412F(A0, A1, A2, A3, A4, A5, A6: Word);
-procedure Proc11_41FB(A0, A1, A2, A3, A4, A5, A6, A7: Word);
-procedure Proc11_4381(A0, A1, A2, A3, A4, A5, A6: Word);
-function Far535A(A0: Byte; A1: Pointer): TThing23;
-procedure Far15CD(A0, A1: Pointer);
-procedure Far2a2B(A0, A1, A2, A3, A4, A5, A6: Word; A7: Pointer);
 
 
 type
@@ -1056,70 +1034,6 @@ end;
 function TStartControlDispatchView.HandleMouseUp(PointerX, PointerY: Word; Image: Pointer): Boolean;
 begin
   HandleMouseUp := False;
-end;
-
-function Far535A(A0: Byte; A1: Pointer): TThing23;
-begin
-end;
-
-procedure Far15CD(A0, A1: Pointer);
-begin
-end;
-
-procedure TThing23.Slot0;
-begin
-end;
-
-procedure TThing23.Slot1;
-begin
-end;
-
-procedure TThing23.Slot2;
-begin
-end;
-
-procedure TThing23.Slot3;
-begin
-end;
-
-procedure TThing23.Slot4;
-begin
-end;
-
-procedure TThing23.Slot5;
-begin
-end;
-
-procedure TThing23.Slot6;
-begin
-end;
-
-procedure TThing23.Slot7;
-begin
-end;
-
-procedure TThing23.Slot8;
-begin
-end;
-
-procedure TThing23.Slot9;
-begin
-end;
-
-procedure TThing23.Slot10;
-begin
-end;
-
-procedure TThing23.Slot11;
-begin
-end;
-
-procedure TThing23.Slot12;
-begin
-end;
-
-procedure Far2a2B(A0, A1, A2, A3, A4, A5, A6: Word; A7: Pointer);
-begin
 end;
 
 { ADDRESS: MAIN 0x000b014d }
@@ -1960,10 +1874,6 @@ begin
 end;
 {$ENDIF}
 
-procedure Proc11_19DF;
-begin
-end;
-
 { ADDRESS: MAIN 0x000b19df }
 procedure TStartform.MaperstButtonClick(Sender: TObject);
 begin
@@ -1973,10 +1883,6 @@ begin
   TTimer(PBackgroundFormView(BackgroundFormPtr)^.StartupTimer).Interval := 1;
   TTimer(PBackgroundFormView(BackgroundFormPtr)^.StartupTimer).Enabled := True;
 end;
-end;
-
-procedure Proc11_1A29;
-begin
 end;
 
 { ADDRESS: MAIN 0x000b1a29 }
@@ -2728,10 +2634,6 @@ begin
 {$ENDIF}
 end;
 
-procedure Proc11_412F;
-begin
-end;
-
 { ADDRESS: ENGLISH 0x000b53b3 }
 { ADDRESS: MAIN 0x000b412f }
 procedure TStartform.BildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
@@ -2743,10 +2645,6 @@ begin
       SEG24.HandleSliderMouseMove(X, Y, PThing412F(Bild), Item2A2) or
        SEG24.HandleSliderMouseMove(X, Y, PThing412F(Bild), Item3577) then
       TControl(@PThing412F(Bild)^).Refresh;
-end;
-
-procedure Proc11_41FB;
-begin
 end;
 
 { ADDRESS: ENGLISH 0x000b547f }
@@ -2766,10 +2664,6 @@ begin
       Host622.HandleMouseUp(X, Y, PThing412F(Bild))
   then
     TControl(@PThing412F(Bild)^).Refresh;
-end;
-
-procedure Proc11_4381;
-begin
 end;
 
 { ADDRESS: ENGLISH 0x000b5605 }

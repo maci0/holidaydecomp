@@ -111,7 +111,7 @@ type
     pointer at +0x1A4, pointer 4B, gap 51B (0x1DB-0x1A8) to the
     receiver at +0x1DB. Total before Disp = 420+4+51 = 475
     = 0x1DB. Receiver is a synthetic nine-byte nonvirtual
-    ancestor (Virt0 to Virt4 plus Hit as the sixth virtual) so
+    ancestor (Activate to RestoreBackground plus Hit as the sixth virtual) so
     the call emits VMT+9 and slot 0x1C; original class/ancestor/
     VMT slot identity is unknown, and extent beyond receiver
     plus Hit read is unestablished. No VMT install, constructor
@@ -120,16 +120,15 @@ type
     declaring base is TControl, the lowest VCL base checked. }
   TBase32C0 = object
     F0, F1, F2, F3, F4, F5, F6, F7, F8: Byte;
-    procedure InitBase32C0;
   end;
   TDerived32C0 = object(TBase32C0)
-    procedure Virt0; virtual;
-    procedure Virt1(Component: Pointer); virtual;
-    procedure Virt2; virtual;
-    procedure Virt3; virtual;
-    procedure Virt4; virtual;
-    function Hit32C0(X, Y: Word; S: Pointer): Boolean; virtual;
-    function Release32C0(X, Y: Word; S: Pointer): Boolean; virtual;
+    procedure Activate; virtual;
+    procedure Enable(Component: Pointer); virtual;
+    procedure Disable; virtual;
+    procedure Draw; virtual;
+    procedure RestoreBackground; virtual;
+    function HandleMouseDown(X, Y: Word; S: Pointer): Boolean; virtual;
+    function HandleMouseUp(X, Y: Word; S: Pointer): Boolean; virtual;
   end;
   TView32C0 = packed record
     Pad0: array[0..419] of Byte;      { 0x000 .. 0x1A3 }
@@ -156,15 +155,8 @@ type
 procedure RedrawMainMap(Window: Pointer);
 procedure ShowInfoBoxAtCursor(A0: Pointer);
 procedure HideMainInfoBox(var Sender);
-procedure Proc4_051D(A0, A1: Pointer);
-procedure Proc4_052E(A0, A1: Pointer);
-procedure Proc4_0549(A0, A1, A2, A3: Word);
 procedure IslandInfoButtonHook(var A0);
-procedure Proc4_0558(A0, A1, A2, A3: Word);
 procedure GlobalInfoButtonHook(var A0);
-procedure Proc4_0566(A0, A1: Pointer);
-procedure Proc4_0577(A0, A1, A2, A3: Word);
-procedure Proc4_0595(A0, A1, A2, A3: Word);
 procedure RefreshMainMapScrollbars(var A0: TState4);
 procedure RestoreMapScrollbarBackgrounds(Window: Pointer);
 procedure SetViewportOriginFromScrollCoordinates(var A0: TState4);
@@ -178,43 +170,21 @@ function VerticalMapScrollbarThumbY(var A0: TState4): LongInt;
 procedure DrawVerticalMapScrollbarThumb(var A0: TState4);
 procedure RestoreVerticalMapScrollbarBackground(A0: Pointer);
 procedure StepVerticalMapScrollbar(A0: Integer; var A1: TState4);
-procedure Proc4_0D92(A0, A1, A2, A3, A4, A5, A6, A7: Word);
-procedure Proc4_0FA2(A0, A1: Word; A2: TFlagSet4; A3: Word; A4: Integer; var A5: TState4);
-procedure Proc4_10B6(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure InitializeHorizontalMapScrollbar(A0, A1, A2, A3: Integer; A4: Pointer);
 procedure SetHorizontalMapScrollbarRange(A0, A1, A2: Word; var A3: TState4);
 function HorizontalMapScrollbarThumbX(var A0: TState4): LongInt;
 procedure DrawHorizontalMapScrollbarThumb(var A0: TState4);
 procedure RestoreHorizontalMapScrollbarBackground(A0: Pointer);
 procedure StepHorizontalMapScrollbar(A0: Integer; var A1: TState4);
-procedure Proc4_151A(A0, A1, A2, A3, A4, A5, A6, A7: Word);
-procedure Proc4_172A(A0, A1: Word; A2: TFlagSet4; A3: Integer; A4: Word; var A5: TState4);
-procedure Proc4_181F(A0, A1, A2, A3, A4, A5, A6, A7: Word);
-procedure Proc4_1946(A0, A1, A2, A3: Word);
-procedure Proc4_1952(A0, A1, A2, A3, A4, A5, A6: Word);
-procedure Proc4_1984(A0, A1, A2, A3, A4, A5, A6, A7: Word);
-procedure Proc4_1AE6(A0, A1, A2, A3, A4, A5, A6: Word);
-procedure Proc4_1B31(A0, A1, A2, A3, A4, A5, A6, A7: Word);
-procedure Proc4_1B8E(A0, A1, A2, A3, A4, A5, A6, A7: Word);
-procedure Proc4_1BD9(A0, A1, A2, A3, A4, A5, A6: Word);
-procedure Proc4_1C58(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure ApplyMainWindowLayout(A0: Pointer);
 procedure RestoreMainWindowImageStrips(A0: Pointer);
 procedure DrawMainWindowHeading(A0: Pointer);
-procedure Proc4_1E9B(A0, A1, A2, A3: Word);
 procedure PauseMainAnimationTimer;
 procedure ResumeMainAnimationTimer;
 procedure InitializeMainWindowControls(var Window: TState4);
 procedure ActivateMainWindowAfterStartup(A0: Pointer);
-procedure Proc4_2866(A0, A1, A2, A3: Word);
-procedure Proc4_28BF(var A0: TObj4; var A1: Byte; var A2: Byte);
 procedure WriteMainWindowState(var Stream: File; var Window: TState4);
 procedure ReadMainWindowState(var Stream: File; var Window: TState4);
-procedure Proc4_3214(A0, A1, A2, A3, A4, A5: Word; var A6: TState4);
-procedure Proc4_324C(A0, A1, A2, A3, A4, A5, A6, A7: Word);
-procedure Proc4_3286(A0, A1, A2, A3, A4, A5, A6, A7: Word);
-procedure Proc4_32C0(A0, A1, A2, A3, A4, A5, A6, A7: Word);
-procedure Proc4_32FA(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 
 
 type
@@ -283,39 +253,34 @@ uses WinProcs, WinTypes, ABRECHNE, BAUMENU, ENDE, AUKTION, SABOTAGE, GFX, INFOBO
   HELP, ANIM, EREIGN, SOUND, MAP, UEMAP2;
 {$ENDIF}
 
-procedure TBase32C0.InitBase32C0;
-begin
-  F0 := 0;
-end;
-
-procedure TDerived32C0.Virt0;
+procedure TDerived32C0.Activate;
 begin
 end;
 
-procedure TDerived32C0.Virt1(Component: Pointer);
+procedure TDerived32C0.Enable(Component: Pointer);
 begin
 end;
 
-procedure TDerived32C0.Virt2;
+procedure TDerived32C0.Disable;
 begin
 end;
 
-procedure TDerived32C0.Virt3;
+procedure TDerived32C0.Draw;
 begin
 end;
 
-procedure TDerived32C0.Virt4;
+procedure TDerived32C0.RestoreBackground;
 begin
 end;
 
-function TDerived32C0.Hit32C0(X, Y: Word; S: Pointer): Boolean;
+function TDerived32C0.HandleMouseDown(X, Y: Word; S: Pointer): Boolean;
 begin
-  Hit32C0 := False;
+  HandleMouseDown := False;
 end;
 
-function TDerived32C0.Release32C0(X, Y: Word; S: Pointer): Boolean;
+function TDerived32C0.HandleMouseUp(X, Y: Word; S: Pointer): Boolean;
 begin
-  Release32C0 := False;
+  HandleMouseUp := False;
 end;
 
 { ADDRESS: MAIN 0x00040456 }
@@ -367,21 +332,10 @@ begin
   INFOBOXU.HideInfoBox(@GFX.PByte6(MAP.InfoBoxFormPtr)^);
 end;
 
-procedure Proc4_051D;
-begin
-  HideMainInfoBox(A1^);
-end;
-
 { ADDRESS: MAIN 0x0004051d }
 procedure THauptschirm.InfoboxOKButtonClick(Sender: TObject);
 begin
   HideMainInfoBox(Pointer(Self)^);
-end;
-
-procedure Proc4_052E;
-begin
-  HideMainInfoBox(A1^);
-  IslandInfoButtonHook(A1^);
 end;
 
 { ADDRESS: MAIN 0x0004052e }
@@ -389,10 +343,6 @@ procedure THauptschirm.InfoboxInselbuttonClick(Sender: TObject);
 begin
   HideMainInfoBox(Pointer(Self)^);
   IslandInfoButtonHook(Pointer(Self)^);
-end;
-
-procedure Proc4_0549;
-begin
 end;
 
 { ADDRESS: MAIN 0x00040549 }
@@ -407,10 +357,6 @@ var
 begin
 end;
 
-procedure Proc4_0558;
-begin
-end;
-
 { ADDRESS: MAIN 0x00040558 }
 procedure THauptschirm.GlobalboxOkbuttonClick(Sender: TObject);
 begin
@@ -421,19 +367,10 @@ procedure GlobalInfoButtonHook;
 begin
 end;
 
-procedure Proc4_0566;
-begin
-  GlobalInfoButtonHook(A1^);
-end;
-
 { ADDRESS: MAIN 0x00040566 }
 procedure THauptschirm.InfoboxGlobalbuttonClick(Sender: TObject);
 begin
   GlobalInfoButtonHook(Pointer(Self)^);
-end;
-
-procedure Proc4_0577;
-begin
 end;
 
 { ADDRESS: MAIN 0x00040577 }
@@ -441,10 +378,6 @@ procedure THauptschirm.CloseButtonDblClick(Sender: TObject);
 begin
   if PRec6612(MAP.EndFormPtr)^.B180 = 0 then
     TForm(MAP.EndFormPtr).Show;
-end;
-
-procedure Proc4_0595;
-begin
 end;
 
 { ADDRESS: MAIN 0x00040595 }
@@ -661,10 +594,6 @@ begin
   TControl(@Byte(PObj18C(MAP.OverviewMapFormPtr)^.F18C^)).Refresh;
 end;
 
-procedure Proc4_0D92;
-begin
-end;
-
 { ADDRESS: MAIN 0x00040d92 }
 procedure THauptschirm.NSScrollBildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 type
@@ -715,30 +644,6 @@ begin
   end;
 end;
 
-procedure Proc4_0FA2;
-var
-  L: LongInt;
-begin
-  if 3 in A2 then
-    if A5.B1CD <> 0 then
-      if A4 > $10 then
-        if A5.Ptr188^.W24 - $10 > A4 then
-        begin
-          L := A4 - A5.W1BA;
-          if L < 0 then
-            L := 0
-          else
-          begin
-            if A5.Ptr188^.W24 - $0e < L then
-              L := A5.Ptr188^.W24 - $0e;
-          end;
-          StepVerticalMapScrollbar(Word(((A5.Ptr188^.W24 - $2f) div 2 +
-            (L - A5.L1C8) * LongInt(A5.W1BC - A5.W1BE)) div
-            (A5.Ptr188^.W24 - $30)), A5);
-          A5.L1C8 := L;
-        end;
-end;
-
 { ADDRESS: MAIN 0x00040fa2 }
 procedure THauptschirm.NSScrollbildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 type
@@ -760,10 +665,6 @@ begin
       LongInt((NSScrollbild.Height - 47) div 2)) div LongInt(NSScrollbild.Height - 48)), PState0FA2(Self)^);
     PLongInt0FA2(@UnrecoveredState[$10])^ := T;
   end;
-end;
-
-procedure Proc4_10B6;
-begin
 end;
 
 { ADDRESS: MAIN 0x000410b6 }
@@ -884,10 +785,6 @@ begin
   TControl(@Byte(PObj18C(MAP.OverviewMapFormPtr)^.F18C^)).Refresh;
 end;
 
-procedure Proc4_151A;
-begin
-end;
-
 { ADDRESS: MAIN 0x0004151a }
 procedure THauptschirm.WOScrollBildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 type
@@ -937,31 +834,6 @@ begin
   end;
 end;
 
-procedure Proc4_172A;
-var
-  L: Integer;
-  Spare: Word;
-begin
-  if 3 in A2 then
-    if A5.B1CC <> 0 then
-      if A3 > $10 then
-        if A5.Ptr18C^.W22 - $10 > A3 then
-        begin
-          L := A3 - A5.W1B8;
-          if L < 0 then
-            L := 0
-          else
-          begin
-            if A5.Ptr18C^.W22 - $0e < L then
-              L := A5.Ptr18C^.W22 - $0e;
-          end;
-          StepHorizontalMapScrollbar(Word(((A5.Ptr18C^.W22 - $2f) div 2 +
-            (LongInt(L) - A5.L1C8) * LongInt(A5.W1C2 - A5.W1C4)) div
-            (A5.Ptr18C^.W22 - $30)), A5);
-          A5.L1C8 := L;
-        end;
-end;
-
 { ADDRESS: MAIN 0x0004172a }
 procedure THauptschirm.WOScrollbildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 type
@@ -983,10 +855,6 @@ begin
       LongInt((WOScrollbild.Width - 47) div 2)) div LongInt(WOScrollbild.Width - 48)), PState172A(Self)^);
     PLongInt172A(@UnrecoveredState[$10])^ := T;
   end;
-end;
-
-procedure Proc4_181F;
-begin
 end;
 
 { ADDRESS: MAIN 0x0004181f }
@@ -1016,19 +884,10 @@ begin
   THauptschirm(MAP.MainScreenFormPtr).AnimationsTimer.Tag := 0;
 end;
 
-procedure Proc4_1946;
-begin
-  HandleModeButtonClick;
-end;
-
 { ADDRESS: MAIN 0x00041946 }
 procedure THauptschirm.ButtonImageClick(Sender: TObject);
 begin
   HandleModeButtonClick;
-end;
-
-procedure Proc4_1952;
-begin
 end;
 
 { ADDRESS: MAIN 0x00041952 }
@@ -1044,10 +903,6 @@ begin
   PMouseHistory4(@MAP.Pad7044[0])^.X := X;
   PMouseHistory4(@MAP.Pad7044[0])^.Y := Y;
   BAUMENU.ClearMouseHistoryHold;
-end;
-
-procedure Proc4_1984;
-begin
 end;
 
 { ADDRESS: MAIN 0x00041984 }
@@ -1098,10 +953,6 @@ begin
   else Hauptbild.Cursor := 0;
 end;
 
-procedure Proc4_1AE6;
-begin
-end;
-
 { ADDRESS: MAIN 0x00041ae6 }
 procedure THauptschirm.HauptbildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 type
@@ -1122,10 +973,6 @@ begin
   BAUMENU.ClearMouseHistoryHold;
 end;
 
-procedure Proc4_1B31;
-begin
-end;
-
 { ADDRESS: MAIN 0x00041b31 }
 procedure THauptschirm.HauptbildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 type
@@ -1142,10 +989,6 @@ begin
   end;
 end;
 
-procedure Proc4_1B8E;
-begin
-end;
-
 { ADDRESS: MAIN 0x00041b8e }
 procedure THauptschirm.UeberschriftbildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState;
   X, Y: Integer);
@@ -1158,10 +1001,6 @@ begin
   PPoint1B8E(@MAP.P6046)^.X := PPoint1B8E(@MAP.P6046)^.X - TControl(MAP.MainScreenFormPtr).Left;
   PPoint1B8E(@MAP.P6046)^.Y := PPoint1B8E(@MAP.P6046)^.Y - TControl(MAP.MainScreenFormPtr).Top;
   TForm(MAP.MainScreenFormPtr).ClientHeight := $10;
-end;
-
-procedure Proc4_1BD9;
-begin
 end;
 
 { ADDRESS: MAIN 0x00041bd9 }
@@ -1179,10 +1018,6 @@ begin
       LongInt(Integer(MAP.W54FE) - TControl(MAP.MainScreenFormPtr).Height),
       GFX.MaxInt32(0, LongInt(PPoint1BD9(@MAP.P6042)^.Y - PPoint1BD9(@MAP.P6046)^.Y))));
   end;
-end;
-
-procedure Proc4_1C58;
-begin
 end;
 
 { ADDRESS: MAIN 0x00041c58 }
@@ -1285,10 +1120,6 @@ type
 begin
   GFX.DrawBitmapText(PView1E4F(MAP.MainScreenFormPtr)^.Image, 1, 0, 1,
     PWidth1E4F(@Data1400[$18C])^, 1, 1, PText1E4F(PPointer1E4F(@MAP.Pad734E[0])^)^);
-end;
-
-procedure Proc4_1E9B;
-begin
 end;
 
 { ADDRESS: MAIN 0x00041e9b }
@@ -1567,10 +1398,6 @@ begin
   TControl(A0).Height := PHeight283B(@Data1400[$17A])^;
 end;
 
-procedure Proc4_2866;
-begin
-end;
-
 { ADDRESS: MAIN 0x00042866 }
 procedure THauptschirm.FormShow;
 type
@@ -1591,15 +1418,6 @@ begin
   Application.ProcessMessages;
   PInner2DAA(POuter2DAA(MAP.BackgroundFormPtr)^.F184)^.F0C := Saved;
   DARSTELL.RenderFullMapView;
-end;
-
-procedure Proc4_28BF;
-begin
-  A0.Obj1A8.Free;
-  A0.Obj1AC.Free;
-  A0.Obj1B0.Free;
-  A0.Obj1B4.Free;
-  A1 := 2;
 end;
 
 { ADDRESS: MAIN 0x000428bf }
@@ -1795,12 +1613,6 @@ begin
     end;
 end;
 
-procedure Proc4_3214;
-begin
-  if ToggleSelectionAtPoint(A4, A5, A6.Ptr19C, A6.Pad40C) <> 0 then
-    TControl(@Byte(A6.Ptr19C^)).Refresh;
-end;
-
 { ADDRESS: MAIN 0x00043214 }
 procedure THauptschirm.eckimageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 type
@@ -1810,51 +1622,31 @@ begin
     TControl(PEck3214(Self)^.Ptr19C).Refresh;
 end;
 
-procedure Proc4_324C;
-begin
-end;
-
 { ADDRESS: MAIN 0x0004324c }
 procedure THauptschirm.CloseBildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  if PCloseView324C(Self)^.Disp324C.Hit32C0(X, Y, PCloseView324C(Self)^.Stored324C) then
+  if PCloseView324C(Self)^.Disp324C.HandleMouseDown(X, Y, PCloseView324C(Self)^.Stored324C) then
     TControl(PCloseView324C(Self)^.Stored324C).Refresh;
-end;
-
-procedure Proc4_3286;
-begin
 end;
 
 { ADDRESS: MAIN 0x00043286 }
 procedure THauptschirm.CloseBildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  if PCloseView324C(Self)^.Disp324C.Release32C0(X, Y, PCloseView324C(Self)^.Stored324C) then
+  if PCloseView324C(Self)^.Disp324C.HandleMouseUp(X, Y, PCloseView324C(Self)^.Stored324C) then
     TControl(PCloseView324C(Self)^.Stored324C).Refresh;
-end;
-
-procedure Proc4_32C0;
-begin
 end;
 
 { ADDRESS: MAIN 0x000432c0 }
 procedure THauptschirm.KleinbildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  if PView32C0(Self)^.Disp32C0.Hit32C0(X, Y, PView32C0(Self)^.StoredFarPtr32C0) then
+  if PView32C0(Self)^.Disp32C0.HandleMouseDown(X, Y, PView32C0(Self)^.StoredFarPtr32C0) then
     TControl(PView32C0(Self)^.StoredFarPtr32C0).Refresh;
-end;
-
-procedure Proc4_32FA;
-begin
 end;
 
 { ADDRESS: MAIN 0x000432fa }
 procedure THauptschirm.KleinbildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  if PView32C0(Self)^.Disp32C0.Release32C0(X, Y, PView32C0(Self)^.StoredFarPtr32C0) then
+  if PView32C0(Self)^.Disp32C0.HandleMouseUp(X, Y, PView32C0(Self)^.StoredFarPtr32C0) then
     TControl(PView32C0(Self)^.StoredFarPtr32C0).Refresh;
 end;
-{ Synthetic CallersInit4 reachability fragment omitted:
-  not executed at unit init. Recovered procedure bodies are kept;
-  native startup is HOLIDAY.DPR module guard/CreateForm/Run.
-  Dummy nil arguments must never run. }
 end.

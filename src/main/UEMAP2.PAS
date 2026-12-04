@@ -46,21 +46,7 @@ type
   TTab8 = array[16..21] of TCell8;
   PTab8 = ^TTab8;
   PPtr23 = ^Pointer;
-  TThing23 = class(TObject)
-    procedure Slot0; virtual;
-    procedure Slot1; virtual;
-    procedure Slot2; virtual;
-    procedure Slot3; virtual;
-    procedure Slot4; virtual;
-    procedure Slot5; virtual;
-    procedure Slot6; virtual;
-    procedure Slot7; virtual;
-    procedure Slot8; virtual;
-    procedure Slot9; virtual;
-    procedure Slot10; virtual;
-    procedure Slot11; virtual;
-    procedure Slot12; virtual;
-  end;
+
   TRec18C = packed record
     Pad: array[0..$21] of Byte;
     W22: Integer;
@@ -193,9 +179,6 @@ type
     Rows: array[0..3, 0..9] of Integer;
   end;
 
-function Const38(P: Pointer): Word;
-function Const3A(P: Pointer): Word;
-function Const3C(P: Pointer): Word;
 function HitTestOverviewControl(A0, A1: Word; A2: ShortInt; var A3: TOver23): Byte;
 procedure OverviewPixelsToMapCell(X, Y: Integer; var MapY, MapX, DX, DY: Integer; var Obj: TOver23);
 function ProjectOverviewPixelX(A0, A1: Word; A2: Pointer): Word;
@@ -246,7 +229,6 @@ procedure RedrawOverviewPixelsWithOutline(A0: TSet7; A1, A2, A3, A4: Word; A5, A
 procedure DrawOverviewPixelsForActiveLayer(A0: TSet7; A1, A2, A3, A4: Word; A5: Byte; var A6: TOver23);
 procedure RedrawWholeOverview(var Obj: TOver23);
 procedure PanOverviewMap(DX, DY: Integer; var Obj: TOver23);
-procedure Proc23_1D21(A0, A1, A2, A3, A4, A5: Word; A6: POver23);
 procedure SyncOverviewScrollThumbs(var Obj: TOver23);
 procedure InitializeOverviewVerticalScroll(A0, A1, A2: Word; var Obj: TOver23);
 procedure SetOverviewVerticalThumb(Value: Word; var Obj: TOver23);
@@ -255,10 +237,8 @@ function OverviewVerticalThumbYToScrollValue(A1: LongInt; var Obj: TOver23): Lon
 procedure DrawOverviewVerticalThumb(var Obj: TOver23);
 procedure EraseOverviewVerticalThumb(var Obj: TOver23);
 procedure StepOverviewVerticalScroll(A0: Integer; var Obj: TOver23);
-procedure Proc23_216E(A, B: Word; R: POuter);
 procedure StartOverviewVerticalScroll(A0: Integer; A1: Pointer);
 procedure StopOverviewVerticalScroll(A0: Pointer);
-procedure Proc23_24A1(A0, A1, A2, A3, A4, A5: Word; A6: POver23);
 procedure InitializeOverviewHorizontalScroll(A0, A1, A2: Integer; var Obj: TOver23);
 procedure SetOverviewHorizontalThumb(Value: Integer; var Obj: TOver23);
 function GetOverviewHorizontalThumbX(var Obj: TOver23): LongInt;
@@ -266,10 +246,8 @@ function OverviewHorizontalThumbXToScrollValue(Value: LongInt; var Obj: TOver23)
 procedure DrawOverviewHorizontalThumb(var Obj: TOver23);
 procedure EraseOverviewHorizontalThumb(var Obj: TOver23);
 procedure StepOverviewHorizontalScroll(A0: Integer; var Obj: TOver23);
-procedure Proc23_28E5(A, B: Word; R: POuter2);
 procedure StartOverviewHorizontalScroll(Direction: Integer; UnusedWindow: Pointer);
 procedure StopOverviewHorizontalScroll(A0: Pointer);
-procedure Proc23_2E99(A0, A1, A2, A3, A4, A5: Word; A6: POver23);
 procedure SelectOverviewLayer(A0: ShortInt; var A1: TOver23);
 procedure RestoreOverviewControlBitmap(var A0; A1: ShortInt; var A2; var A3: TOver23);
 procedure SetOverviewImageBounds(Image: TImage; Mode: ShortInt; var Obj: TOver23);
@@ -282,20 +260,9 @@ procedure ResetOverviewToLargeLayout(var Obj: TOver23);
 procedure ActivateOverviewWindow(var Window: TOver23);
 procedure LoadOverviewCaptionsAndBounds(var Obj: TOver23);
 procedure InitializeOverviewWindow(var A0: TOver23);
-function Far535A(A0: Byte; A1: Pointer): TThing23;
-procedure Far15CD(A0, A1: Pointer);
-procedure Far164C(A0: string);
-function Far182(A0: Word): Pointer;
-procedure Far179D(A0: Word; A1: Pointer);
-procedure Far177B(A0: Word; A1: Pointer);
-procedure Far56E1(A0: Pointer);
 procedure ReleaseOverviewWindowAssets(var Obj: TOver23);
 procedure WriteOverviewWindowState(var Stream: File; var Window: TOver23);
 procedure ReadOverviewWindowState(var Stream: File; var Window: TOver23);
-procedure Far335B(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);
-procedure Far354B(A0, A1, A2, A3, A4, A5, A6, A7, A8: Word);
-function Far1517(A0, A1, A2, A3, A4, A5: Word): Byte;
-procedure Far17BF(A0: Word; A1: Pointer);
 
 
 type
@@ -332,127 +299,6 @@ type
 implementation
 
 uses WinProcs, DATEN, SCHIRM, ENDE, GFX, SOUND, MAP, SEG24;
-
-function Const38(P: Pointer): Word;
-var
-  R: Word;
-begin
-  R := $38;
-  Const38 := R;
-end;
-
-function Const3A(P: Pointer): Word;
-var
-  R: Word;
-begin
-  R := $3A;
-  Const3A := R;
-end;
-
-function Const3C(P: Pointer): Word;
-var
-  R: Word;
-begin
-  R := $3C;
-  Const3C := R;
-end;
-
-function Far535A(A0: Byte; A1: Pointer): TThing23;
-begin
-end;
-
-procedure Far15CD(A0, A1: Pointer);
-begin
-end;
-
-procedure Far164C(A0: string);
-begin
-end;
-
-function Far182(A0: Word): Pointer;
-begin
-end;
-
-procedure Far179D(A0: Word; A1: Pointer);
-begin
-end;
-
-procedure Far177B(A0: Word; A1: Pointer);
-begin
-end;
-
-procedure Far56E1(A0: Pointer);
-begin
-end;
-
-procedure TThing23.Slot0;
-begin
-end;
-
-procedure TThing23.Slot1;
-begin
-end;
-
-procedure TThing23.Slot2;
-begin
-end;
-
-procedure TThing23.Slot3;
-begin
-end;
-
-procedure TThing23.Slot4;
-begin
-end;
-
-procedure TThing23.Slot5;
-begin
-end;
-
-procedure TThing23.Slot6;
-begin
-end;
-
-procedure TThing23.Slot7;
-begin
-end;
-
-procedure TThing23.Slot8;
-begin
-end;
-
-procedure TThing23.Slot9;
-begin
-end;
-
-procedure TThing23.Slot10;
-begin
-end;
-
-procedure TThing23.Slot11;
-begin
-end;
-
-procedure TThing23.Slot12;
-begin
-end;
-
-procedure Far335B(A0, A1, A2, A3, A4, A5, A6, A7, A8, A9: Word);
-begin
-end;
-
-procedure Far354B(A0, A1, A2, A3, A4, A5, A6, A7, A8: Word);
-begin
-end;
-
-function Far1517(A0, A1, A2, A3, A4, A5: Word): Byte;
-begin
-  Far1517 := 0;
-end;
-
-procedure Far17BF(A0: Word; A1: Pointer);
-begin
-end;
 
 { ADDRESS: MAIN 0x001702e9 }
 function HitTestOverviewControl(A0, A1: Word; A2: ShortInt; var A3: TOver23): Byte;
@@ -1046,31 +892,6 @@ begin
   end;
 end;
 
-procedure Proc23_1D21(A0, A1, A2, A3, A4, A5: Word; A6: POver23);
-var
-  SourceHandle, DestinationHandle: Word;
-begin
-  if A2 = 0 then
-  begin
-    if A6^.F19A = 4 then
-      if Far1517(A4, A5, 0, 0, $10, $10) <> 0 then
-      begin
-        if A6^.F19F = 1 then A6^.F19F := 0 else A6^.F19F := 1;
-        RedrawWholeOverview(A6^);
-        TControl(A6^.F18C).Refresh;
-      end;
-    if A6^.F19F = 1 then
-      SourceHandle := TBitmap(A6^.F1EE).Canvas.Handle
-    else
-      SourceHandle := TBitmap(A6^.F1EA).Canvas.Handle;
-    DestinationHandle := TImage(A6^.F180).Canvas.Handle;
-    WinProcs.BitBlt(DestinationHandle, 0, 0, $10, $10, SourceHandle, 0, 0, $00CC0020);
-    TControl(A6^.F180).Refresh;
-    PlaySoundEffect($A);
-    A6^.F19A := 0;
-  end;
-end;
-
 { ADDRESS: MAIN 0x00171d21 }
 procedure TUebersichtsmap2.UmschaltbildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState;
   X, Y: Integer);
@@ -1183,17 +1004,6 @@ begin
   PanOverviewMap(0, Integer(Obj.F1C4) - Integer(Obj.F1B2), Obj);
 end;
 
-procedure Proc23_216E(A, B: Word; R: POuter);
-begin
-  case R^.Inner^.Sel of
-    0: ;
-    1: StepOverviewVerticalScroll(-5, POver23(R)^);
-    2: StepOverviewVerticalScroll(-30, POver23(R)^);
-    3: StepOverviewVerticalScroll(30, POver23(R)^);
-    4: StepOverviewVerticalScroll(5, POver23(R)^);
-  end;
-end;
-
 { ADDRESS: MAIN 0x0017216e }
 procedure TUebersichtsmap2.NSScrolltimerTimer(Sender: TObject);
 begin
@@ -1285,32 +1095,6 @@ begin
       StepOverviewVerticalScroll(Integer(OverviewVerticalThumbYToScrollValue(T, POver23(Self)^) - Integer(State.F1B2)),
                   POver23(Self)^);
     end;
-end;
-
-procedure Proc23_24A1(A0, A1, A2, A3, A4, A5: Word; A6: POver23);
-var
-  Pad4: LongInt;
-begin
-  if A6^.F1A7 <> 0 then
-  begin
-    if A6^.F213 = 0 then
-      RestoreOverviewControlBitmap(A6^.F184, 8, A6^.F206, A6^)
-    else
-      RestoreOverviewControlBitmap(A6^.F184, 8, A6^.F20A, A6^);
-    A6^.F1A7 := 0;
-    TControl(A6^.F184).Refresh;
-  end;
-  if A6^.F1A6 <> 0 then
-  begin
-    if A6^.F213 = 0 then
-      RestoreOverviewControlBitmap(A6^.F184, 6, A6^.F206, A6^)
-    else
-      RestoreOverviewControlBitmap(A6^.F184, 6, A6^.F20A, A6^);
-    A6^.F1A6 := 0;
-    TControl(A6^.F184).Refresh;
-  end;
-  A6^.F1A5 := 0;
-  StopOverviewVerticalScroll(A6);
 end;
 
 { ADDRESS: MAIN 0x001724a1 }
@@ -1418,17 +1202,6 @@ begin
   Obj.F1CA := T;
   DrawOverviewHorizontalThumb(Obj);
   PanOverviewMap(Obj.F1CA - Integer(Obj.F1B0), 0, Obj);
-end;
-
-procedure Proc23_28E5(A, B: Word; R: POuter2);
-begin
-  case R^.Inner^.Sel of
-    0: ;
-    1: StepOverviewHorizontalScroll(-5, POver23(R)^);
-    2: StepOverviewHorizontalScroll(-30, POver23(R)^);
-    3: StepOverviewHorizontalScroll(30, POver23(R)^);
-    4: StepOverviewHorizontalScroll(5, POver23(R)^);
-  end;
 end;
 
 { ADDRESS: MAIN 0x001728e5 }
@@ -1568,47 +1341,6 @@ begin
       NewPos := Integer(OverviewHorizontalThumbXToScrollValue(T, POver23(Self)^));
       StepOverviewHorizontalScroll(NewPos - Integer(State.F1B0), POver23(Self)^);
     end;
-end;
-
-procedure Proc23_2E99(A0, A1, A2, A3, A4, A5: Word; A6: POver23);
-var
-  Pad4: LongInt;
-begin
-  if A6^.F19A = $C then
-  begin
-    if A6^.F213 = 0 then
-      RestoreOverviewControlBitmap(A6^.F188, $C, A6^.F1FA, A6^)
-    else
-      RestoreOverviewControlBitmap(A6^.F188, $C, A6^.F1FE, A6^);
-    TControl(A6^.F188).Refresh;
-  end
-  else if A6^.F19A = $E then
-  begin
-    if A6^.F213 = 0 then
-      RestoreOverviewControlBitmap(A6^.F188, $E, A6^.F1FA, A6^)
-    else
-      RestoreOverviewControlBitmap(A6^.F188, $E, A6^.F1FE, A6^);
-    TControl(A6^.F188).Refresh;
-  end
-  else if (A6^.F19A >= $10) and (A6^.F19A <= $14) then
-  begin
-    if HitTestOverviewControl(A4, A5, A6^.F19A, A6^) <> 0 then
-      SelectOverviewLayer(A6^.F19A, A6^);
-  end
-  else if A6^.F19A = $15 then
-  begin
-    if A6^.F213 = 0 then
-      RestoreOverviewControlBitmap(A6^.F188, $15, A6^.F1FA, A6^)
-    else
-      RestoreOverviewControlBitmap(A6^.F188, $15, A6^.F1FE, A6^);
-    DrawOverviewCloseCaption(A6^);
-    TControl(A6^.F188).Refresh;
-    PlaySoundEffect($A);
-    if HitTestOverviewControl(A4, A5, A6^.F19A, A6^) <> 0 then
-      CloseOverviewWindow(A6^);
-  end;
-  A6^.F19A := 0;
-  StopOverviewHorizontalScroll(A6);
 end;
 
 { ADDRESS: MAIN 0x00172e99 }
@@ -2261,8 +1993,4 @@ begin
   BlockRead(Stream, Window.Pad212, 1);
   {$I+}
 end;
-{ Synthetic CallersInit23 reachability fragment omitted:
-  not executed at unit init. Recovered procedure bodies are kept;
-  native startup is HOLIDAY.DPR module guard/CreateForm/Run.
-  Dummy nil arguments must never run. }
 end.

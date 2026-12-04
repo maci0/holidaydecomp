@@ -32,10 +32,6 @@ procedure ReleaseCompassWindowResources(var Window);
 procedure ExpandCompass(var Window);
 procedure CollapseCompass(var Window);
 procedure RefreshCompassModeSelection(var Compass: TCompassStateView);
-procedure Proc7_3329(A0, A1, A2: Word; A3: Byte; A4, A5: Word; var A6: TObs3329);
-procedure Proc7_346F(A0, A1, A2, A3, A4, A5, A6: Word);
-procedure Proc7_34FC(A0, A1, A2, A3, A4, A5: Word; var A6: TObs3329);
-procedure Proc7_3557(A0, A1, A2, A3, A4, A5, A6: Word);
 
 
 type
@@ -234,34 +230,6 @@ begin
   Compass.Image.Refresh;
 end;
 
-procedure Proc7_3329(A0, A1, A2: Word; A3: Byte; A4, A5: Word; var A6: TObs3329);
-begin
-  A6.B71A := 0;
-  if SelectBitmapToggleAtPoint(A4, A5, A6.F17C, A6.Items[0])
-     or SelectBitmapToggleAtPoint(A4, A5, A6.F17C, A6.Items[1])
-     or SelectBitmapToggleAtPoint(A4, A5, A6.F17C, A6.Items[2])
-     or SelectBitmapToggleAtPoint(A4, A5, A6.F17C, A6.Items[3])
-     or A6.Sub604.Disp^.H1C(A4, A5, A6.F17C, @A6.Sub604) then
-    TControl(A6.F17C).Refresh
-  else if (SmallInt(A4) >= $10) and (SmallInt(A4) <= A6.W22) and (SmallInt(A5) >= 0)
-         and (SmallInt(A5) < $10) then
-  begin
-    A6.B71A := 1;
-    INFOBOXU.Far348A(@A6.W71B);
-    A6.W71B := A6.W71B - A6.W1E;
-    A6.W71D := A6.W71D - A6.W20;
-    if A6.B725 = 0 then
-    begin
-      A6.W723 := A6.W24;
-      INFOBOXU.Far17E1($10, A6);
-    end;
-    if (A3 and $40) <> 0 then
-      A6.B725 := 1
-    else
-      A6.B725 := 0;
-  end;
-end;
-
 { ADDRESS: MAIN 0x00073329 }
 procedure TKompassform.BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
@@ -290,10 +258,6 @@ begin
 
 end;
 
-procedure Proc7_346F;
-begin
-end;
-
 { ADDRESS: MAIN 0x0007346f }
 procedure TKompassform.BildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 type
@@ -317,14 +281,6 @@ begin
 
 end;
 
-procedure Proc7_34FC(A0, A1, A2, A3, A4, A5: Word; var A6: TObs3329);
-begin
-  if A6.Sub604.Disp^.H20(A4, A5, A6.F17C, @A6.Sub604) then
-    TControl(A6.F17C).Refresh
-  else if (A6.B71A <> 0) and (A6.B725 = 0) then
-    INFOBOXU.Far17E1(A6.W723, A6);
-end;
-
 { ADDRESS: MAIN 0x000734fc }
 procedure TKompassform.BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
@@ -336,17 +292,9 @@ begin
 
 end;
 
-procedure Proc7_3557;
-begin
-end;
-
 { ADDRESS: MAIN 0x00073557 }
 procedure TKompassform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
   SCHIRM.THauptschirm(@MAP.MainScreenFormPtr^).FormKeyDown(Sender, Key, Shift);
 end;
-{ Synthetic CallersInit7 reachability fragment omitted:
-  not executed at unit init. Recovered procedure bodies are kept;
-  native startup is HOLIDAY.DPR module guard/CreateForm/Run.
-  Dummy nil arguments must never run. }
 end.

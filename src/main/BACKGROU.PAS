@@ -10,31 +10,8 @@ interface
 
 uses MPlayer, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, Dialogs;
 
-procedure Proc0_2241(A0, A1, A2, A3: Word);
-procedure Proc0_2254(A0, A1, A2, A3: Word);
-procedure Proc0_2466(A0, A1, A2, A3: Word);
-procedure Proc0_3938(A0, A1, A2, A3, A4, A5, A6: Word);
-procedure Proc0_39B7(A0, A1, A2, A3: Word);
-procedure Proc0_3A36(A0, A1, A2, A3: Word);
-procedure Proc0_3A4D(A0, A1, A2, A3: Word);
-procedure Proc0_3A77(A0, A1, A2, A3: Word);
-procedure Proc0_3A8E(A0, A1, A2, A3, A4, A5: Word);
 procedure WriteStateHook(var StateFile: file);
 procedure ReadStateHook(var StateFile: file);
-procedure Proc0_3D0C(A0, A1, A2, A3, A4, A5, A6: Word);
-function Far0E60(A0, A1: Word; A2: Pointer; var A3): Pointer;
-procedure Far1B39(A0: Pointer);
-procedure Far16BE(A0: Pointer; A1: string);
-procedure Far15E7S(A0: string; A1: Pointer; A2: Word);
-function Far08E1(A0: string): Byte;
-function Far08E1B: Byte;
-function Far07BF(A0: string; A1, A2, A3, A4: Word): Integer;
-procedure Far093;
-procedure Far0625(A0: Pointer; A1: string);
-procedure Far06AC(A0: Pointer);
-procedure Far0A31(A0, A1: Pointer; A2: Word);
-procedure Far08EF;
-procedure Far070B(A0: Pointer);
 
 
 type
@@ -900,46 +877,6 @@ begin
   ShutdownObjects[8].Free;
   Action := caFree;
 end;
-{ Synthetic CallersInit0 reachability fragment omitted:
-  not executed at unit init. Recovered procedure bodies are kept;
-  native startup is HOLIDAY.DPR module guard/CreateForm/Run.
-  Dummy nil arguments must never run. }
-procedure Proc0_2241;
-begin
-end;
-
-procedure Proc0_2254;
-begin
-end;
-
-procedure Proc0_2466;
-begin
-end;
-
-procedure Proc0_3938;
-begin
-end;
-
-procedure Proc0_39B7;
-begin
-end;
-
-procedure Proc0_3A36;
-begin
-end;
-
-procedure Proc0_3A4D;
-begin
-end;
-
-procedure Proc0_3A77;
-begin
-end;
-
-procedure Proc0_3A8E;
-begin
-end;
-
 { ADDRESS: MAIN 0x00003aff }
 procedure WriteStateHook;
 begin
@@ -952,65 +889,9 @@ end;
 
 
 
-procedure Proc0_3D0C;
-begin
-end;
 
 
 
-
-
-function Far0E60(A0, A1: Word; A2: Pointer; var A3): Pointer;
-begin
-end;
-
-procedure Far1B39(A0: Pointer);
-begin
-end;
-
-procedure Far16BE(A0: Pointer; A1: string);
-begin
-end;
-
-procedure Far15E7S(A0: string; A1: Pointer; A2: Word);
-begin
-end;
-
-function Far08E1(A0: string): Byte;
-begin
-end;
-
-function Far08E1B: Byte;
-begin
-end;
-
-function Far07BF(A0: string; A1, A2, A3, A4: Word): Integer;
-begin
-end;
-
-procedure Far093;
-begin
-end;
-
-procedure Far0625(A0: Pointer; A1: string);
-begin
-end;
-
-procedure Far06AC(A0: Pointer);
-begin
-end;
-
-procedure Far0A31(A0, A1: Pointer; A2: Word);
-begin
-end;
-
-procedure Far08EF;
-begin
-end;
-
-procedure Far070B(A0: Pointer);
-begin
-end;
 
 
 

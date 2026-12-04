@@ -675,22 +675,22 @@ begin
  TForm(@P).Top:=(Integer(MAP.W54FE)-TForm(@P).Height) div 2;
  TForm(@P).Left:=(Integer(MAP.W54FC)-TForm(@P).Width) div 2;
  TImage(POuter8(@P)^.F17C).Canvas.Draw(0,0,TBitmap(P.FC88));
- PScrollVmt8(@PScoreBytes8(@P)^[$190])^.Show(POuter8(@P)^.F17C);
- PScrollVmt8(@PScoreBytes8(@P)^[$2A6])^.Show(POuter8(@P)^.F17C);
- PScrollVmt8(@PScoreBytes8(@P)^[$3BC])^.Show(POuter8(@P)^.F17C);
- PScrollVmt8(@PScoreBytes8(@P)^[$4D2])^.Show(POuter8(@P)^.F17C);
- PScrollVmt8(@PScoreBytes8(@P)^[$5EC])^.Show(POuter8(@P)^.F17C);
- PScrollVmt8(@PScoreBytes8(@P)^[$706])^.Show(POuter8(@P)^.F17C);
- PScrollVmt8(@PScoreBytes8(@P)^[$820])^.Show(POuter8(@P)^.F17C);
- PScrollVmt8(@PScoreBytes8(@P)^[$93A])^.Show(POuter8(@P)^.F17C);
- PScrollVmt8(@PScoreBytes8(@P)^[$A54])^.Show(POuter8(@P)^.F17C);
- PScrollVmt8(@PScoreBytes8(@P)^[$B6E])^.Show(POuter8(@P)^.F17C);
- PScrollVmt8(@PScoreBytes8(@P)^[$C88])^.Show(POuter8(@P)^.F17C);
- PScrollVmt8(@PScoreBytes8(@P)^[$DA2])^.Show(POuter8(@P)^.F17C);
- PScrollVmt8(@PScoreBytes8(@P)^[$EBC])^.Show(POuter8(@P)^.F17C);
- PScrollVmt8(@PScoreBytes8(@P)^[$FD6])^.Show(POuter8(@P)^.F17C);
- PScrollVmt8(@PScoreBytes8(@P)^[$10F0])^.Show(POuter8(@P)^.F17C);
- PScrollVmt8(@PScoreBytes8(@P)^[$120A])^.Show(POuter8(@P)^.F17C);
+ PScrollVmt8(@PScoreBytes8(@P)^[$190])^.Enable(POuter8(@P)^.F17C);
+ PScrollVmt8(@PScoreBytes8(@P)^[$2A6])^.Enable(POuter8(@P)^.F17C);
+ PScrollVmt8(@PScoreBytes8(@P)^[$3BC])^.Enable(POuter8(@P)^.F17C);
+ PScrollVmt8(@PScoreBytes8(@P)^[$4D2])^.Enable(POuter8(@P)^.F17C);
+ PScrollVmt8(@PScoreBytes8(@P)^[$5EC])^.Enable(POuter8(@P)^.F17C);
+ PScrollVmt8(@PScoreBytes8(@P)^[$706])^.Enable(POuter8(@P)^.F17C);
+ PScrollVmt8(@PScoreBytes8(@P)^[$820])^.Enable(POuter8(@P)^.F17C);
+ PScrollVmt8(@PScoreBytes8(@P)^[$93A])^.Enable(POuter8(@P)^.F17C);
+ PScrollVmt8(@PScoreBytes8(@P)^[$A54])^.Enable(POuter8(@P)^.F17C);
+ PScrollVmt8(@PScoreBytes8(@P)^[$B6E])^.Enable(POuter8(@P)^.F17C);
+ PScrollVmt8(@PScoreBytes8(@P)^[$C88])^.Enable(POuter8(@P)^.F17C);
+ PScrollVmt8(@PScoreBytes8(@P)^[$DA2])^.Enable(POuter8(@P)^.F17C);
+ PScrollVmt8(@PScoreBytes8(@P)^[$EBC])^.Enable(POuter8(@P)^.F17C);
+ PScrollVmt8(@PScoreBytes8(@P)^[$FD6])^.Enable(POuter8(@P)^.F17C);
+ PScrollVmt8(@PScoreBytes8(@P)^[$10F0])^.Enable(POuter8(@P)^.F17C);
+ PScrollVmt8(@PScoreBytes8(@P)^[$120A])^.Enable(POuter8(@P)^.F17C);
  GFX.DrawBitmapText(POuter8(@P)^.F17C,1,16,0,624,0,1,PFileRows8(MAP.HighScoreCaptionsPtr)^[0]);
  GFX.DrawBitmapText(POuter8(@P)^.F17C,9,0,214,640,0,1,PFileRows8(MAP.HighScoreCaptionsPtr)^[3]);
  GFX.DrawBitmapText(POuter8(@P)^.F17C,11,0,32,128,0,1,PFileRows8(MAP.HighScoreCaptionsPtr)^[11]);
@@ -708,16 +708,16 @@ begin
  TForm(@P).Top:=(Integer(MAP.W54FE)-TForm(@P).Height) div 2;
  TForm(@P).Left:=(Integer(MAP.W54FC)-TForm(@P).Width) div 2;
  TImage(POuter8(@P)^.F17C).Canvas.Draw(0,0,TBitmap(P.FC88));
- PScrollVmt8(@PScoreBytes8(@P)^[$190])^.Show(POuter8(@P)^.F17C);
- PScrollVmt8(@PScoreBytes8(@P)^[$2A6])^.Show(POuter8(@P)^.F17C);
- PScrollVmt8(@PScoreBytes8(@P)^[$3BC])^.Show(POuter8(@P)^.F17C);
- PScrollVmt8(@PScoreBytes8(@P)^[$4D2])^.Show(POuter8(@P)^.F17C);
- PScrollVmt8(@PScoreBytes8(@P)^[$5EC])^.Show(POuter8(@P)^.F17C);
- PScrollVmt8(@PScoreBytes8(@P)^[$706])^.Show(POuter8(@P)^.F17C);
- PScrollVmt8(@PScoreBytes8(@P)^[$820])^.Show(POuter8(@P)^.F17C);
- PScrollVmt8(@PScoreBytes8(@P)^[$93A])^.Show(POuter8(@P)^.F17C);
- PScrollVmt8(@PScoreBytes8(@P)^[$A54])^.Show(POuter8(@P)^.F17C);
- PScrollVmt8(@PScoreBytes8(@P)^[$B6E])^.Show(POuter8(@P)^.F17C);
+ PScrollVmt8(@PScoreBytes8(@P)^[$190])^.Enable(POuter8(@P)^.F17C);
+ PScrollVmt8(@PScoreBytes8(@P)^[$2A6])^.Enable(POuter8(@P)^.F17C);
+ PScrollVmt8(@PScoreBytes8(@P)^[$3BC])^.Enable(POuter8(@P)^.F17C);
+ PScrollVmt8(@PScoreBytes8(@P)^[$4D2])^.Enable(POuter8(@P)^.F17C);
+ PScrollVmt8(@PScoreBytes8(@P)^[$5EC])^.Enable(POuter8(@P)^.F17C);
+ PScrollVmt8(@PScoreBytes8(@P)^[$706])^.Enable(POuter8(@P)^.F17C);
+ PScrollVmt8(@PScoreBytes8(@P)^[$820])^.Enable(POuter8(@P)^.F17C);
+ PScrollVmt8(@PScoreBytes8(@P)^[$93A])^.Enable(POuter8(@P)^.F17C);
+ PScrollVmt8(@PScoreBytes8(@P)^[$A54])^.Enable(POuter8(@P)^.F17C);
+ PScrollVmt8(@PScoreBytes8(@P)^[$B6E])^.Enable(POuter8(@P)^.F17C);
  GFX.DrawBitmapText(POuter8(@P)^.F17C,1,16,0,624,0,1,PFileRows8(PPointer8(@MAP.HighScoreCaptionsPtr)^)^[0]);
  GFX.DrawBitmapText(POuter8(@P)^.F17C,9,0,220,640,0,1,PFileRows8(PPointer8(@MAP.HighScoreCaptionsPtr)^)^[3]);
  GFX.DrawBitmapText(POuter8(@P)^.F17C,11,0,32,128,0,1,PFileRows8(PPointer8(@MAP.HighScoreCaptionsPtr)^)^[11]);
@@ -916,55 +916,55 @@ begin
  case DATEN.G006E of
   0:begin
    PScoreBytes8(@Window)^[$C7D]:=1;
-   PScrollVmt8(@PScoreBytes8(@Window)^[$B6E])^.Reserved08;
+   PScrollVmt8(@PScoreBytes8(@Window)^[$B6E])^.Activate;
   end;
   1:begin
    PScoreBytes8(@Window)^[$5E1]:=1;
-   PScrollVmt8(@PScoreBytes8(@Window)^[$4D2])^.Reserved08;
+   PScrollVmt8(@PScoreBytes8(@Window)^[$4D2])^.Activate;
   end;
   2:begin
    PScoreBytes8(@Window)^[$6FB]:=1;
-   PScrollVmt8(@PScoreBytes8(@Window)^[$5EC])^.Reserved08;
+   PScrollVmt8(@PScoreBytes8(@Window)^[$5EC])^.Activate;
   end;
   3:begin
    PScoreBytes8(@Window)^[$815]:=1;
-   PScrollVmt8(@PScoreBytes8(@Window)^[$706])^.Reserved08;
+   PScrollVmt8(@PScoreBytes8(@Window)^[$706])^.Activate;
   end;
   4:begin
    PScoreBytes8(@Window)^[$92F]:=1;
-   PScrollVmt8(@PScoreBytes8(@Window)^[$820])^.Reserved08;
+   PScrollVmt8(@PScoreBytes8(@Window)^[$820])^.Activate;
   end;
   5:begin
    PScoreBytes8(@Window)^[$A49]:=1;
-   PScrollVmt8(@PScoreBytes8(@Window)^[$93A])^.Reserved08;
+   PScrollVmt8(@PScoreBytes8(@Window)^[$93A])^.Activate;
   end;
   6:begin
    PScoreBytes8(@Window)^[$B63]:=1;
-   PScrollVmt8(@PScoreBytes8(@Window)^[$A54])^.Reserved08;
+   PScrollVmt8(@PScoreBytes8(@Window)^[$A54])^.Activate;
   end;
   8:begin
    PScoreBytes8(@Window)^[$D97]:=1;
-   PScrollVmt8(@PScoreBytes8(@Window)^[$C88])^.Reserved08;
+   PScrollVmt8(@PScoreBytes8(@Window)^[$C88])^.Activate;
   end;
   9:begin
    PScoreBytes8(@Window)^[$EB1]:=1;
-   PScrollVmt8(@PScoreBytes8(@Window)^[$DA2])^.Reserved08;
+   PScrollVmt8(@PScoreBytes8(@Window)^[$DA2])^.Activate;
   end;
   10:begin
    PScoreBytes8(@Window)^[$FCB]:=1;
-   PScrollVmt8(@PScoreBytes8(@Window)^[$EBC])^.Reserved08;
+   PScrollVmt8(@PScoreBytes8(@Window)^[$EBC])^.Activate;
   end;
   11:begin
    PScoreBytes8(@Window)^[$10E5]:=1;
-   PScrollVmt8(@PScoreBytes8(@Window)^[$FD6])^.Reserved08;
+   PScrollVmt8(@PScoreBytes8(@Window)^[$FD6])^.Activate;
   end;
   12:begin
    PScoreBytes8(@Window)^[$11FF]:=1;
-   PScrollVmt8(@PScoreBytes8(@Window)^[$10F0])^.Reserved08;
+   PScrollVmt8(@PScoreBytes8(@Window)^[$10F0])^.Activate;
   end;
   13:begin
    PScoreBytes8(@Window)^[$1319]:=1;
-   PScrollVmt8(@PScoreBytes8(@Window)^[$120A])^.Reserved08;
+   PScrollVmt8(@PScoreBytes8(@Window)^[$120A])^.Activate;
   end;
  end;
 {$ELSE}
@@ -1017,31 +1017,31 @@ begin
  case DATEN.G006E of
   0:begin
    PScoreBytes8(@Window)^[$C7D]:=1;
-   PScrollVmt8(@PScoreBytes8(@Window)^[$B6E])^.Reserved08;
+   PScrollVmt8(@PScoreBytes8(@Window)^[$B6E])^.Activate;
   end;
   1:begin
    PScoreBytes8(@Window)^[$5E1]:=1;
-   PScrollVmt8(@PScoreBytes8(@Window)^[$4D2])^.Reserved08;
+   PScrollVmt8(@PScoreBytes8(@Window)^[$4D2])^.Activate;
   end;
   2:begin
    PScoreBytes8(@Window)^[$6FB]:=1;
-   PScrollVmt8(@PScoreBytes8(@Window)^[$5EC])^.Reserved08;
+   PScrollVmt8(@PScoreBytes8(@Window)^[$5EC])^.Activate;
   end;
   3:begin
    PScoreBytes8(@Window)^[$815]:=1;
-   PScrollVmt8(@PScoreBytes8(@Window)^[$706])^.Reserved08;
+   PScrollVmt8(@PScoreBytes8(@Window)^[$706])^.Activate;
   end;
   4:begin
    PScoreBytes8(@Window)^[$92F]:=1;
-   PScrollVmt8(@PScoreBytes8(@Window)^[$820])^.Reserved08;
+   PScrollVmt8(@PScoreBytes8(@Window)^[$820])^.Activate;
   end;
   5:begin
    PScoreBytes8(@Window)^[$A49]:=1;
-   PScrollVmt8(@PScoreBytes8(@Window)^[$93A])^.Reserved08;
+   PScrollVmt8(@PScoreBytes8(@Window)^[$93A])^.Activate;
   end;
   6:begin
    PScoreBytes8(@Window)^[$B63]:=1;
-   PScrollVmt8(@PScoreBytes8(@Window)^[$A54])^.Reserved08;
+   PScrollVmt8(@PScoreBytes8(@Window)^[$A54])^.Activate;
   end;
  end;
 {$ENDIF}

@@ -1886,8 +1886,4 @@ begin
   FreeMem(PPointer21(@MAP.Pad70E2[4])^, 84);
   FreeMem(PPointer21(@MAP.Pad70E2[8])^, 533);
 end;
-{ Synthetic CallersInit21 reachability fragment omitted:
-  not executed at unit init. Recovered procedure bodies are kept;
-  native startup is HOLIDAY.DPR module guard/CreateForm/Run.
-  Dummy nil arguments must never run. }
 end.

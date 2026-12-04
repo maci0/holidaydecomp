@@ -98,11 +98,11 @@ type
   { Unconstructed native dispatch view; its reserved methods install no VMT. }
   TScrollVmt8 = object
     Pad: array[0..8] of Byte;
-    procedure Reserved08; virtual;
-    procedure Show(Image: Pointer); virtual;
-    procedure Reserved10; virtual;
+    procedure Activate; virtual;
+    procedure Enable(Image: Pointer); virtual;
+    procedure ReservedDisableSlot; virtual;
     procedure Draw(Image: Pointer); virtual;
-    procedure SetImage(Image, Bitmap: Pointer); virtual;
+    procedure RestoreBackground(Image, Bitmap: Pointer); virtual;
   end;
   PScrollVmt8 = ^TScrollVmt8;
   TMenuBounds8 = packed record
@@ -182,28 +182,18 @@ type
     procedure Activate;virtual;
   end;
 
-procedure Far22C6(var A0);
-procedure Far56CE(A0: Pointer);
-procedure Far20C4(A0: Pointer);
-procedure Far19C(A0: Pointer; A1: Word);
 procedure RestoreFileMenuRegionBackground(I: ShortInt; P: POuter8);
 procedure DrawPressedFileMenuButtonCaption(I: ShortInt; S: string; P: POuter8);
 procedure DrawFileMenuButtonCaption(I: ShortInt; S: string; P: POuter8);
 procedure RestoreFileMenuButton(I: ShortInt; P: POuter8);
 procedure DrawPressedFileMenuButton(I: ShortInt; P: POuter8);
-procedure Proc8_073C(A0, A1, A2, A3, A4, A5, A6, A7: Word);
-procedure Proc8_0A4C(A0, A1, A2, A3, A4, A5, A6, A7: Word);
-procedure Proc8_0CD3(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure ActivateFileMenuSave(var P: TDateText8);
 procedure LoadSelectedFileMenuGame(var P: TDate8);
 procedure PopulateFileMenuMapList(P: PDate8);
 procedure DrawFileMenuCaptions(P: POuter8);
-procedure Proc8_12BE(A0, A1, A2, A3: Word);
-procedure Proc8_1525(A0, A1, A2, A3: Word);
 procedure ResetFileMenuState;
 procedure ReadStateHook(var StateFile: file);
 procedure WriteStateHook(var StateFile: file);
-procedure Proc8_1572(A0, A1, A2, A3, A4, A5, A6: Word);
 
 
 type
@@ -232,31 +222,15 @@ implementation
 
 uses WinProcs, Dialogs, BACKGROU, SCHIRM, ENDE, GFX, KOMPASS, MONITOR, HELP, SOUND, MAP;
 
-procedure Far22C6(var A0);
+procedure TScrollVmt8.Activate;
 begin
 end;
 
-procedure Far56CE(A0: Pointer);
+procedure TScrollVmt8.Enable;
 begin
 end;
 
-procedure Far20C4(A0: Pointer);
-begin
-end;
-
-procedure Far19C(A0: Pointer; A1: Word);
-begin
-end;
-
-procedure TScrollVmt8.Reserved08;
-begin
-end;
-
-procedure TScrollVmt8.Show;
-begin
-end;
-
-procedure TScrollVmt8.Reserved10;
+procedure TScrollVmt8.ReservedDisableSlot;
 begin
 end;
 
@@ -264,7 +238,7 @@ procedure TScrollVmt8.Draw;
 begin
 end;
 
-procedure TScrollVmt8.SetImage;
+procedure TScrollVmt8.RestoreBackground;
 begin
 end;
 
@@ -283,7 +257,7 @@ begin
   if (Integer(R.Pad1B)<=R.Count) and (Integer(R.Pad1B)>=1) then
    PDateText8(PPointer8(@MAP.Pad6600)^)^.Text:=
     R.Rows^[Integer(R.Pad1B)];
-  PScrollVmt8(@PDateText8(PPointer8(@MAP.Pad6600)^)^.Pad0[$180])^.SetImage(
+  PScrollVmt8(@PDateText8(PPointer8(@MAP.Pad6600)^)^.Pad0[$180])^.RestoreBackground(
    POuter8(PPointer8(@MAP.Pad6600)^)^.F17C,@MAP.Pad6600[4]);
   PScrollVmt8(@PDateText8(PPointer8(@MAP.Pad6600)^)^.Pad0[$180])^.Draw(
    POuter8(PPointer8(@MAP.Pad6600)^)^.F17C);
@@ -435,10 +409,6 @@ begin
   17:DrawPressedFileMenuButtonCaption(I,PMenuText8(PPointer8(@MAP.Pad734E)^)^[4],@P^);
  end;
 {$ENDIF}
-end;
-
-procedure Proc8_073C;
-begin
 end;
 
 { ADDRESS: ENGLISH 0x0008077e }
@@ -600,10 +570,6 @@ begin
       Top := Integer(GFX.MinInt32(LongInt(Integer(MAP.W54FE) - Height),
         GFX.MaxInt32(0, LongInt(CursorPos.Y - DragOffset.Y))));
     end;
-end;
-
-procedure Proc8_0A4C;
-begin
 end;
 
 { ADDRESS: ENGLISH 0x00080ac7 }
@@ -778,10 +744,6 @@ type
 {$ENDIF}
 end;
 
-procedure Proc8_0CD3;
-begin
-end;
-
 { ADDRESS: MAIN 0x00080cd3 }
 procedure TDateimenue.EditierfensterKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
@@ -826,14 +788,14 @@ begin
    Screen.Cursor:=-11;
    MONITOR.SaveGameToFile(PString8(@MAP.TileAnchorA[$2C])^+P.Text+'.map');
    MAP.Pad6600[16]:=0;
-   PScrollVmt8(@PDate8(@P)^.Scroll)^.SetImage(POuter8(@P)^.F17C,@MAP.Pad6600[4]);
+   PScrollVmt8(@PDate8(@P)^.Scroll)^.RestoreBackground(POuter8(@P)^.F17C,@MAP.Pad6600[4]);
    PopulateFileMenuMapList(@PDate8(@P)^);
    PScrollVmt8(@PDate8(@P)^.Scroll)^.Draw(POuter8(@P)^.F17C);
    Screen.Cursor:=0;
   end else MessageDlg('Dateiname ung'#252'ltig',mtError,[mbOK],0);
  end else begin
   P.Pad0[$18F]:=1;
-  PScrollVmt8(@P.Pad0[$180])^.SetImage(POuter8(@P)^.F17C,@MAP.Pad6600[4]);
+  PScrollVmt8(@P.Pad0[$180])^.RestoreBackground(POuter8(@P)^.F17C,@MAP.Pad6600[4]);
   PScrollVmt8(@P.Pad0[$180])^.Draw(POuter8(@P)^.F17C);
  end;
  TImage(POuter8(@P)^.F17C).Refresh;
@@ -975,10 +937,6 @@ begin
 {$ENDIF}
 end;
 
-procedure Proc8_12BE;
-begin
-end;
-
 { ADDRESS: MAIN 0x000812be }
 procedure TDateimenue.FormShow;
 type
@@ -1008,18 +966,14 @@ begin
   PNativeFileListUpButton(@PBytes(Self)^[$2B4])^.Initialize(
    @MAP.ShutdownObjects[7],@MAP.ShutdownObjects[8],'',9,130,25,28,17);
   PNativeFileNameInput(@PBytes(Self)^[$180])^.Initialize(8,'',9,11,8,90,79,19);
-  PScrollVmt8(@PBytes(Self)^[$180])^.Show(POuter8(Self)^.F17C);
+  PScrollVmt8(@PBytes(Self)^[$180])^.Enable(POuter8(Self)^.F17C);
   MAP.Pad6600[16]:=0;
   PopulateFileMenuMapList(@PDate8(Self)^);
-  PScrollVmt8(@PDate8(Self)^.Scroll)^.Show(POuter8(Self)^.F17C);
-  PScrollVmt8(@PBytes(Self)^[$2B4])^.Show(POuter8(Self)^.F17C);
-  PScrollVmt8(@PBytes(Self)^[$3CA])^.Show(POuter8(Self)^.F17C);
+  PScrollVmt8(@PDate8(Self)^.Scroll)^.Enable(POuter8(Self)^.F17C);
+  PScrollVmt8(@PBytes(Self)^[$2B4])^.Enable(POuter8(Self)^.F17C);
+  PScrollVmt8(@PBytes(Self)^[$3CA])^.Enable(POuter8(Self)^.F17C);
   DATEN.DeactivateModeButton(0);
   TImage(POuter8(Self)^.F17C).Refresh;
-end;
-
-procedure Proc8_1525;
-begin
 end;
 
 { ADDRESS: MAIN 0x00081525 }
@@ -1049,10 +1003,6 @@ procedure WriteStateHook(var StateFile: file);
 begin
 end;
 
-procedure Proc8_1572;
-begin
-end;
-
 { ADDRESS: ENGLISH 0x00081852 }
 { ADDRESS: MAIN 0x00081572 }
 procedure TDateimenue.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
@@ -1071,7 +1021,7 @@ type
       $0D:
         begin
           PBytes(Self)^[$18F] := 1;
-          PScrollVmt8(@PBytes(Self)^[$180])^.SetImage(POuter8(Self)^.F17C, @MAP.Pad6600[4]);
+          PScrollVmt8(@PBytes(Self)^[$180])^.RestoreBackground(POuter8(Self)^.F17C, @MAP.Pad6600[4]);
           PScrollVmt8(@PBytes(Self)^[$180])^.Draw(POuter8(Self)^.F17C);
         end;
       $4C: LoadSelectedFileMenuGame(PDate8(Pointer(Self))^);
@@ -1120,7 +1070,7 @@ type
       $0D:
         begin
           PBytes(Self)^[$18F] := 1;
-          PScrollVmt8(@PBytes(Self)^[$180])^.SetImage(POuter8(Self)^.F17C, @MAP.Pad6600[4]);
+          PScrollVmt8(@PBytes(Self)^[$180])^.RestoreBackground(POuter8(Self)^.F17C, @MAP.Pad6600[4]);
           PScrollVmt8(@PBytes(Self)^[$180])^.Draw(POuter8(Self)^.F17C);
         end;
       $4C: LoadSelectedFileMenuGame(PDate8(Pointer(Self))^);
@@ -1178,12 +1128,12 @@ begin
       DeleteFile(PMapDirectoryPath(@MAP.TileAnchorA[$2C])^ +
         MenuState.Scroll.Rows^[Integer(MenuState.Scroll.Pad1B)] + '.map');
       MAP.Pad6600[16] := 0;
-      PScrollVmt8(@MenuState.Scroll)^.SetImage(POuter8(@MenuState)^.F17C, @MAP.Pad6600[4]);
+      PScrollVmt8(@MenuState.Scroll)^.RestoreBackground(POuter8(@MenuState)^.F17C, @MAP.Pad6600[4]);
       PopulateFileMenuMapList(@MenuState);
       PScrollVmt8(@MenuState.Scroll)^.Draw(POuter8(@MenuState)^.F17C);
       Screen.Cursor := 0;
       PDateText8(PPointer8(@MAP.Pad6600)^)^.Text := '';
-      PScrollVmt8(@PDateText8(PPointer8(@MAP.Pad6600)^)^.Pad0[$180])^.SetImage(
+      PScrollVmt8(@PDateText8(PPointer8(@MAP.Pad6600)^)^.Pad0[$180])^.RestoreBackground(
         POuter8(PPointer8(@MAP.Pad6600)^)^.F17C, @MAP.Pad6600[4]);
       TImage(POuter8(@MenuState)^.F17C).Refresh;
     end;

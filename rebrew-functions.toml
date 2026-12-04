@@ -6920,44 +6920,120 @@ symbol = "Proc9_392D"
 ["MAIN.0x0009392d".binding_history.replacement]
 ["MAIN.0x00093942"]
 size = 44
-note = "Source body: candidate; not a byte-match verdict."
+note = "No reconstructed definition bound."
+updated_by = "intake"
+updated_at = "2026-12-04T02:12:38+00:00"
+kind = "LIBRARY"
+file = "library_delphi16_typinfo.h"
+name = "TypInfo_GetEnumName"
+symbol = "TypInfo.GetEnumName"
+analysis = "Native resolves enum BaseType and walks length-prefixed NameList by ordinal, returning far string pointer. Delphi 1 TYPINFO.DCU lists GetEnumName. authentic Delphi 1 SDK declaration spelling and confirmed native body role. Linked stock provider: TypInfo."
+
+[["MAIN.0x00093942".binding_history]]
+action = "rebind"
+reason = "Stock Delphi 1 TypInfo.GetEnumName. Native body falls in the same-invocation compiler-map TypInfo CODE range. Local Proc9_3942 stand-in had no executable Pascal caller and did not supply the linked body. authentic Delphi 1 SDK declaration spelling and confirmed native body role."
+changed_at = "2026-12-03T07:26:20.768876+00:00"
+counterpart_va = 0
+
+["MAIN.0x00093942".binding_history.previous]
+size = 44
 kind = "FUNCTION"
 name = "Proc9_3942"
 file = "src/main/MONITOR.PAS"
 symbol = "Proc9_3942"
-updated_by = "intake"
-updated_at = "2026-12-02T04:15:03+00:00"
 
+["MAIN.0x00093942".binding_history.replacement]
+kind = "LIBRARY"
+file = "library_delphi16_typinfo.h"
+name = "TypInfo_GetEnumName"
+symbol = "TypInfo.GetEnumName"
 ["MAIN.0x0009396e"]
 size = 84
-note = "Source body: candidate; not a byte-match verdict."
+note = "No reconstructed definition bound."
+updated_by = "intake"
+updated_at = "2026-12-04T02:12:38+00:00"
+kind = "LIBRARY"
+file = "library_delphi16_typinfo.h"
+name = "TypInfo_GetEnumValue"
+symbol = "TypInfo.GetEnumValue"
+analysis = "Native resolves enum BaseType, compares strings ignoring ASCII case and returns matching ordinal or -1. Delphi 1 TYPINFO.DCU lists GetEnumValue. authentic Delphi 1 SDK declaration spelling and confirmed native body role. Linked stock provider: TypInfo."
+
+[["MAIN.0x0009396e".binding_history]]
+action = "rebind"
+reason = "Stock Delphi 1 TypInfo.GetEnumValue. Native body falls in the same-invocation compiler-map TypInfo CODE range. Local Proc9_396E stand-in had no executable Pascal caller and did not supply the linked body. authentic Delphi 1 SDK declaration spelling and confirmed native body role."
+changed_at = "2026-12-03T07:26:20.773554+00:00"
+counterpart_va = 0
+
+["MAIN.0x0009396e".binding_history.previous]
+size = 84
 kind = "FUNCTION"
 name = "Proc9_396E"
 file = "src/main/MONITOR.PAS"
 symbol = "Proc9_396E"
-updated_by = "intake"
-updated_at = "2026-12-02T04:15:03+00:00"
 
+["MAIN.0x0009396e".binding_history.replacement]
+kind = "LIBRARY"
+file = "library_delphi16_typinfo.h"
+name = "TypInfo_GetEnumValue"
+symbol = "TypInfo.GetEnumValue"
 ["MAIN.0x000939c2"]
 size = 110
-note = "Source body: candidate; not a byte-match verdict."
+note = "No reconstructed definition bound."
+updated_by = "intake"
+updated_at = "2026-12-04T02:12:38+00:00"
+kind = "LIBRARY"
+file = "library_delphi16_typinfo.h"
+name = "TypInfo_GetPropInfo"
+symbol = "TypInfo.GetPropInfo"
+analysis = "Native traverses class parent type infos and searches property names. Delphi 1 TYPINFO.DCU lists GetPropInfo. Local Pascal stand-in is imperfect and unused in native program. authentic Delphi 1 SDK declaration spelling and confirmed native body role. Linked stock provider: TypInfo."
+
+[["MAIN.0x000939c2".binding_history]]
+action = "rebind"
+reason = "Stock Delphi 1 TypInfo.GetPropInfo. Native body falls in the same-invocation compiler-map TypInfo CODE range. Local Proc9_39C2 stand-in had no executable Pascal caller and did not supply the linked body. authentic Delphi 1 SDK declaration spelling and confirmed native body role."
+changed_at = "2026-12-03T07:26:20.779814+00:00"
+counterpart_va = 0
+
+["MAIN.0x000939c2".binding_history.previous]
+size = 110
 kind = "FUNCTION"
 name = "Proc9_39C2"
 file = "src/main/MONITOR.PAS"
 symbol = "Proc9_39C2"
-updated_by = "intake"
-updated_at = "2026-12-02T04:15:03+00:00"
 
+["MAIN.0x000939c2".binding_history.replacement]
+kind = "LIBRARY"
+file = "library_delphi16_typinfo.h"
+name = "TypInfo_GetPropInfo"
+symbol = "TypInfo.GetPropInfo"
 ["MAIN.0x00093a30"]
 size = 102
-note = "Source body: candidate; not a byte-match verdict."
+note = "No reconstructed definition bound."
+updated_by = "intake"
+updated_at = "2026-12-04T02:12:38+00:00"
+kind = "LIBRARY"
+file = "library_delphi16_typinfo.h"
+name = "TypInfo_GetPropInfos"
+symbol = "TypInfo.GetPropInfos"
+analysis = "Native walks inherited property records and fills indexed record pointers in a property list. Delphi 1 TYPINFO.DCU lists GetPropInfos. authentic Delphi 1 SDK declaration spelling and confirmed native body role. Linked stock provider: TypInfo."
+
+[["MAIN.0x00093a30".binding_history]]
+action = "rebind"
+reason = "Stock Delphi 1 TypInfo.GetPropInfos. Native body falls in the same-invocation compiler-map TypInfo CODE range. Local Proc9_3A30 stand-in had no executable Pascal caller and did not supply the linked body. authentic Delphi 1 SDK declaration spelling and confirmed native body role."
+changed_at = "2026-12-03T07:26:20.784993+00:00"
+counterpart_va = 0
+
+["MAIN.0x00093a30".binding_history.previous]
+size = 102
 kind = "FUNCTION"
 name = "Proc9_3A30"
 file = "src/main/MONITOR.PAS"
 symbol = "Proc9_3A30"
-updated_by = "intake"
-updated_at = "2026-12-02T04:15:03+00:00"
 
+["MAIN.0x00093a30".binding_history.replacement]
+kind = "LIBRARY"
+file = "library_delphi16_typinfo.h"
+name = "TypInfo_GetPropInfos"
+symbol = "TypInfo.GetPropInfos"
 ["MAIN.0x00093a96"]
 size = 75
 note = "Stock Delphi 1 TypInfo.IsStoredProp: complete 75-byte SDK body equals native raw bytes."
@@ -7394,213 +7470,555 @@ updated_at = "2026-12-02T17:48:45+00:00"
 
 ["MAIN.0x000a341c"]
 size = 141
-note = "Source body: candidate; not a byte-match verdict."
+note = "No reconstructed definition bound."
+updated_by = "intake"
+updated_at = "2026-12-04T02:12:39+00:00"
+analysis = "Native caller SetToDefaultPrinter passes the same cursor by reference three times at 10:3DAA/3DB4/3DBE. Body skips leading spaces, terminates at comma or NUL, replaces comma with NUL and advances cursor. GetPrinters has additional calls. descriptive SDK alias. Linked stock provider: Printers."
+kind = "LIBRARY"
+file = "library_delphi16_printers.h"
+name = "Printers_SplitNextCommaField"
+symbol = "Printers_SplitNextCommaField"
+
+[["MAIN.0x000a341c".binding_history]]
+action = "rebind"
+reason = "Stock Delphi 1 Printers.SplitNextCommaField. Native body falls in the same-invocation compiler-map Printers CODE range. Local Proc10_341C stand-in had no executable Pascal caller and did not supply the linked body. descriptive SDK alias."
+changed_at = "2026-12-03T07:26:20.653583+00:00"
+counterpart_va = 0
+
+["MAIN.0x000a341c".binding_history.previous]
+size = 141
 kind = "LIBRARY"
 name = "Proc10_341C"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_341C"
-updated_by = "intake"
-updated_at = "2026-12-02T10:41:34+00:00"
-analysis = "Library-derived origin: the fresh whole-program map places this complete 141-byte cursor parser inside stock Printers CODE at native 10:341C. The 10:33CA..3EA4 stock unit payload agrees outside resolved internal call operands, with selector and import identities checked. The reconstructed DARSTELL parser is not the linked provider. See docs/findings.md native rendering order and stock printer ownership (2026-12-02)."
 
+["MAIN.0x000a341c".binding_history.replacement]
+kind = "LIBRARY"
+file = "library_delphi16_printers.h"
+name = "Printers_SplitNextCommaField"
+symbol = "Printers_SplitNextCommaField"
 ["MAIN.0x000a34a9"]
 size = 45
-note = "Source body: empty stub; not a byte-match verdict."
+note = "No reconstructed definition bound."
+updated_by = "intake"
+updated_at = "2026-12-04T02:12:39+00:00"
+analysis = "Receives one resource ID, loads message text, constructs EPrinter and raises. SetState and CheckPrinting call it. Delphi 2 calls the analogous routine RaiseError, but the Delphi 1 private spelling has not been recovered. descriptive SDK alias. Linked stock provider: Printers."
+kind = "LIBRARY"
+file = "library_delphi16_printers.h"
+name = "Printers_RaisePrinterResourceError"
+symbol = "Printers_RaisePrinterResourceError"
+
+[["MAIN.0x000a34a9".binding_history]]
+action = "rebind"
+reason = "Stock Delphi 1 Printers.RaisePrinterResourceError. Native body falls in the same-invocation compiler-map Printers CODE range. Local Proc10_34A9 stand-in had no executable Pascal caller and did not supply the linked body. descriptive SDK alias."
+changed_at = "2026-12-03T07:26:20.659057+00:00"
+counterpart_va = 0
+
+["MAIN.0x000a34a9".binding_history.previous]
+size = 45
 kind = "LIBRARY"
 name = "Proc10_34A9"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_34A9"
-updated_by = "intake"
-updated_at = "2026-11-12T12:04:20+00:00"
-analysis = "Library-derived origin: stock Delphi 1 PRINTERS.DCU emits the complete corresponding body inside the same-invocation Printers CODE map range. See docs/evidence/printers-origin.json for full extents and exclusions. Original linked provider and raw byte equality remain unresolved; keep stock library ownership separate from game recovery."
 
+["MAIN.0x000a34a9".binding_history.replacement]
+kind = "LIBRARY"
+file = "library_delphi16_printers.h"
+name = "Printers_RaisePrinterResourceError"
+symbol = "Printers_RaisePrinterResourceError"
 ["MAIN.0x000a34d6"]
 size = 36
-note = "Source body: empty stub; not a byte-match verdict."
+note = "No reconstructed definition bound."
+updated_by = "intake"
+updated_at = "2026-12-04T02:12:39+00:00"
+analysis = "Calls KERNEL ordinal 335 (IsBadWritePtr) at native 10:34E4 with selector from its one Word argument, offset 0 and a stack-local byte count Word. Inverts the Boolean result. SetPrinter guards GlobalFree of the replaced device-mode handle with this test. descriptive SDK alias. Linked stock provider: Printers."
+kind = "LIBRARY"
+file = "library_delphi16_printers.h"
+name = "Printers_IsDeviceModeSelectorWritable"
+symbol = "Printers_IsDeviceModeSelectorWritable"
+
+[["MAIN.0x000a34d6".binding_history]]
+action = "rebind"
+reason = "Stock Delphi 1 Printers.IsDeviceModeSelectorWritable. Native body falls in the same-invocation compiler-map Printers CODE range. Local Proc10_34D6 stand-in had no executable Pascal caller and did not supply the linked body. descriptive SDK alias."
+changed_at = "2026-12-03T07:26:20.664824+00:00"
+counterpart_va = 0
+
+["MAIN.0x000a34d6".binding_history.previous]
+size = 36
 kind = "LIBRARY"
 name = "Proc10_34D6"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_34D6"
-updated_by = "intake"
-updated_at = "2026-11-12T12:04:20+00:00"
-analysis = "Library-derived origin: stock Delphi 1 PRINTERS.DCU emits the complete corresponding body inside the same-invocation Printers CODE map range. See docs/evidence/printers-origin.json for full extents and exclusions. Original linked provider and raw byte equality remain unresolved; keep stock library ownership separate from game recovery."
 
+["MAIN.0x000a34d6".binding_history.replacement]
+kind = "LIBRARY"
+file = "library_delphi16_printers.h"
+name = "Printers_IsDeviceModeSelectorWritable"
+symbol = "Printers_IsDeviceModeSelectorWritable"
 ["MAIN.0x000a3529"]
 size = 119
-note = "Source body: empty stub; not a byte-match verdict."
+note = "No reconstructed definition bound."
+updated_by = "intake"
+updated_at = "2026-12-04T02:12:39+00:00"
+analysis = "Native constructor with 18-byte cleanup and copies three strings into new device object; GetPrinters and SetPrinter feed the device-class VMT. class and constructor convention, private spelling inferred. Linked stock provider: Printers."
+kind = "LIBRARY"
+file = "library_delphi16_printers.h"
+name = "Printers_TPrinterDevice_Create"
+symbol = "Printers_TPrinterDevice_Create"
+
+[["MAIN.0x000a3529".binding_history]]
+action = "rebind"
+reason = "Stock Delphi 1 Printers.TPrinterDevice.Create. Native body falls in the same-invocation compiler-map Printers CODE range. Local Proc10_3529 stand-in had no executable Pascal caller and did not supply the linked body. class and constructor convention, private spelling inferred."
+changed_at = "2026-12-03T07:26:20.670572+00:00"
+counterpart_va = 0
+
+["MAIN.0x000a3529".binding_history.previous]
+size = 119
 kind = "LIBRARY"
 name = "Proc10_3529"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_3529"
-updated_by = "intake"
-updated_at = "2026-11-12T12:04:20+00:00"
-analysis = "Library-derived origin: stock Delphi 1 PRINTERS.DCU emits the complete corresponding body inside the same-invocation Printers CODE map range. See docs/evidence/printers-origin.json for full extents and exclusions. Original linked provider and raw byte equality remain unresolved; keep stock library ownership separate from game recovery."
 
+["MAIN.0x000a3529".binding_history.replacement]
+kind = "LIBRARY"
+file = "library_delphi16_printers.h"
+name = "Printers_TPrinterDevice_Create"
+symbol = "Printers_TPrinterDevice_Create"
 ["MAIN.0x000a35a0"]
 size = 66
-note = "Source body: empty stub; not a byte-match verdict."
+note = "No reconstructed definition bound."
+updated_by = "intake"
+updated_at = "2026-12-04T02:12:39+00:00"
+analysis = "Native destructor disposes three stored strings and optionally frees its object. class and destructor convention, private spelling inferred. Linked stock provider: Printers."
+kind = "LIBRARY"
+file = "library_delphi16_printers.h"
+name = "Printers_TPrinterDevice_Destroy"
+symbol = "Printers_TPrinterDevice_Destroy"
+
+[["MAIN.0x000a35a0".binding_history]]
+action = "rebind"
+reason = "Stock Delphi 1 Printers.TPrinterDevice.Destroy. Native body falls in the same-invocation compiler-map Printers CODE range. Local Proc10_35A0 stand-in had no executable Pascal caller and did not supply the linked body. class and destructor convention, private spelling inferred."
+changed_at = "2026-12-03T07:26:20.677427+00:00"
+counterpart_va = 0
+
+["MAIN.0x000a35a0".binding_history.previous]
+size = 66
 kind = "LIBRARY"
 name = "Proc10_35A0"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_35A0"
-updated_by = "intake"
-updated_at = "2026-11-12T12:04:20+00:00"
-analysis = "Library-derived origin: stock Delphi 1 PRINTERS.DCU emits the complete corresponding body inside the same-invocation Printers CODE map range. See docs/evidence/printers-origin.json for full extents and exclusions. Original linked provider and raw byte equality remain unresolved; keep stock library ownership separate from game recovery."
 
+["MAIN.0x000a35a0".binding_history.replacement]
+kind = "LIBRARY"
+file = "library_delphi16_printers.h"
+name = "Printers_TPrinterDevice_Destroy"
+symbol = "Printers_TPrinterDevice_Destroy"
 ["MAIN.0x000a35e2"]
 size = 98
-note = "Source body: empty stub; not a byte-match verdict."
+note = "No reconstructed definition bound."
+updated_by = "intake"
+updated_at = "2026-12-04T02:12:39+00:00"
+analysis = "Uses the three stored strings and returns true only if all three compare equal to arguments. SetPrinter tests it while searching the existing devices. Delphi 2 calls its related method IsEqual, but it has different field/comparison behavior. descriptive SDK alias. Linked stock provider: Printers."
+kind = "LIBRARY"
+file = "library_delphi16_printers.h"
+name = "Printers_TPrinterDevice_MatchesDeviceDriverPort"
+symbol = "Printers_TPrinterDevice_MatchesDeviceDriverPort"
+
+[["MAIN.0x000a35e2".binding_history]]
+action = "rebind"
+reason = "Stock Delphi 1 Printers.TPrinterDevice.MatchesDeviceDriverPort. Native body falls in the same-invocation compiler-map Printers CODE range. Local Proc10_35E2 stand-in had no executable Pascal caller and did not supply the linked body. descriptive SDK alias."
+changed_at = "2026-12-03T07:26:20.683678+00:00"
+counterpart_va = 0
+
+["MAIN.0x000a35e2".binding_history.previous]
+size = 98
 kind = "LIBRARY"
 name = "Proc10_35E2"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_35E2"
-updated_by = "intake"
-updated_at = "2026-11-12T12:04:20+00:00"
-analysis = "Library-derived origin: stock Delphi 1 PRINTERS.DCU emits the complete corresponding body inside the same-invocation Printers CODE map range. See docs/evidence/printers-origin.json for full extents and exclusions. Original linked provider and raw byte equality remain unresolved; keep stock library ownership separate from game recovery."
 
+["MAIN.0x000a35e2".binding_history.replacement]
+kind = "LIBRARY"
+file = "library_delphi16_printers.h"
+name = "Printers_TPrinterDevice_MatchesDeviceDriverPort"
+symbol = "Printers_TPrinterDevice_MatchesDeviceDriverPort"
 ["MAIN.0x000a3644"]
 size = 62
-note = "Source body: empty stub; not a byte-match verdict."
+note = "No reconstructed definition bound."
+updated_by = "intake"
+updated_at = "2026-12-04T02:12:39+00:00"
+analysis = "Native constructor initializes offset 0x12 FPrinterIndex to -1. Unit initialization calls it and stores the singleton object. authentic Delphi 1 SDK declaration spelling and confirmed native body role. Linked stock provider: Printers."
+kind = "LIBRARY"
+file = "library_delphi16_printers.h"
+name = "Printers_TPrinter_Create"
+symbol = "Printers.TPrinter.Create"
+
+[["MAIN.0x000a3644".binding_history]]
+action = "rebind"
+reason = "Stock Delphi 1 Printers.TPrinter.Create. Native body falls in the same-invocation compiler-map Printers CODE range. Local Proc10_3644 stand-in had no executable Pascal caller and did not supply the linked body. authentic Delphi 1 SDK declaration spelling and confirmed native body role."
+changed_at = "2026-12-03T07:26:20.689610+00:00"
+counterpart_va = 0
+
+["MAIN.0x000a3644".binding_history.previous]
+size = 62
 kind = "LIBRARY"
 name = "Proc10_3644"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_3644"
-updated_by = "intake"
-updated_at = "2026-11-12T12:04:20+00:00"
-analysis = "Library-derived origin: stock Delphi 1 PRINTERS.DCU emits the complete corresponding body inside the same-invocation Printers CODE map range. See docs/evidence/printers-origin.json for full extents and exclusions. Original linked provider and raw byte equality remain unresolved; keep stock library ownership separate from game recovery."
 
+["MAIN.0x000a3644".binding_history.replacement]
+kind = "LIBRARY"
+file = "library_delphi16_printers.h"
+name = "Printers_TPrinter_Create"
+symbol = "Printers.TPrinter.Create"
 ["MAIN.0x000a3682"]
 size = 113
-note = "Source body: empty stub; not a byte-match verdict."
+note = "No reconstructed definition bound."
+updated_by = "intake"
+updated_at = "2026-12-04T02:12:39+00:00"
+analysis = "Native destructor conditionally calls EndDoc, then SetState(0), FreePrinters and FreeFonts. authentic Delphi 1 SDK declaration spelling and confirmed native body role. Linked stock provider: Printers."
+kind = "LIBRARY"
+file = "library_delphi16_printers.h"
+name = "Printers_TPrinter_Destroy"
+symbol = "Printers.TPrinter.Destroy"
+
+[["MAIN.0x000a3682".binding_history]]
+action = "rebind"
+reason = "Stock Delphi 1 Printers.TPrinter.Destroy. Native body falls in the same-invocation compiler-map Printers CODE range. Local Proc10_3682 stand-in had no executable Pascal caller and did not supply the linked body. authentic Delphi 1 SDK declaration spelling and confirmed native body role."
+changed_at = "2026-12-03T07:26:20.696540+00:00"
+counterpart_va = 0
+
+["MAIN.0x000a3682".binding_history.previous]
+size = 113
 kind = "LIBRARY"
 name = "Proc10_3682"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_3682"
-updated_by = "intake"
-updated_at = "2026-11-12T12:04:20+00:00"
-analysis = "Library-derived origin: stock Delphi 1 PRINTERS.DCU emits the complete corresponding body inside the same-invocation Printers CODE map range. See docs/evidence/printers-origin.json for full extents and exclusions. Original linked provider and raw byte equality remain unresolved; keep stock library ownership separate from game recovery."
 
+["MAIN.0x000a3682".binding_history.replacement]
+kind = "LIBRARY"
+file = "library_delphi16_printers.h"
+name = "Printers_TPrinter_Destroy"
+symbol = "Printers.TPrinter.Destroy"
 ["MAIN.0x000a36f3"]
 size = 329
-note = "Source body: empty stub; not a byte-match verdict."
+note = "No reconstructed definition bound."
+updated_by = "intake"
+updated_at = "2026-12-04T02:12:39+00:00"
+analysis = "Native switches handle state, freeing prior handle and creating display/information context on applicable paths. authentic Delphi 1 SDK declaration spelling and confirmed native body role. Linked stock provider: Printers."
+kind = "LIBRARY"
+file = "library_delphi16_printers.h"
+name = "Printers_TPrinter_SetState"
+symbol = "Printers.TPrinter.SetState"
+
+[["MAIN.0x000a36f3".binding_history]]
+action = "rebind"
+reason = "Stock Delphi 1 Printers.TPrinter.SetState. Native body falls in the same-invocation compiler-map Printers CODE range. Local Proc10_36F3 stand-in had no executable Pascal caller and did not supply the linked body. authentic Delphi 1 SDK declaration spelling and confirmed native body role."
+changed_at = "2026-12-03T07:26:20.702174+00:00"
+counterpart_va = 0
+
+["MAIN.0x000a36f3".binding_history.previous]
+size = 329
 kind = "LIBRARY"
 name = "Proc10_36F3"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_36F3"
-updated_by = "intake"
-updated_at = "2026-11-12T12:04:20+00:00"
-analysis = "Library-derived origin: stock Delphi 1 PRINTERS.DCU emits the complete corresponding body inside the same-invocation Printers CODE map range. See docs/evidence/printers-origin.json for full extents and exclusions. Original linked provider and raw byte equality remain unresolved; keep stock library ownership separate from game recovery."
 
+["MAIN.0x000a36f3".binding_history.replacement]
+kind = "LIBRARY"
+file = "library_delphi16_printers.h"
+name = "Printers_TPrinter_SetState"
+symbol = "Printers.TPrinter.SetState"
 ["MAIN.0x000a383c"]
 size = 39
-note = "Source body: empty stub; not a byte-match verdict."
+note = "No reconstructed definition bound."
+updated_by = "intake"
+updated_at = "2026-12-04T02:12:39+00:00"
+analysis = "Native compares FPrinting to desired Boolean and raises the appropriate resource error on mismatch. authentic Delphi 1 SDK declaration spelling and confirmed native body role. Linked stock provider: Printers."
+kind = "LIBRARY"
+file = "library_delphi16_printers.h"
+name = "Printers_TPrinter_CheckPrinting"
+symbol = "Printers.TPrinter.CheckPrinting"
+
+[["MAIN.0x000a383c".binding_history]]
+action = "rebind"
+reason = "Stock Delphi 1 Printers.TPrinter.CheckPrinting. Native body falls in the same-invocation compiler-map Printers CODE range. Local Proc10_383C stand-in had no executable Pascal caller and did not supply the linked body. authentic Delphi 1 SDK declaration spelling and confirmed native body role."
+changed_at = "2026-12-03T07:26:20.706746+00:00"
+counterpart_va = 0
+
+["MAIN.0x000a383c".binding_history.previous]
+size = 39
 kind = "LIBRARY"
 name = "Proc10_383C"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_383C"
-updated_by = "intake"
-updated_at = "2026-11-12T12:04:20+00:00"
-analysis = "Library-derived origin: stock Delphi 1 PRINTERS.DCU emits the complete corresponding body inside the same-invocation Printers CODE map range. See docs/evidence/printers-origin.json for full extents and exclusions. Original linked provider and raw byte equality remain unresolved; keep stock library ownership separate from game recovery."
 
+["MAIN.0x000a383c".binding_history.replacement]
+kind = "LIBRARY"
+file = "library_delphi16_printers.h"
+name = "Printers_TPrinter_CheckPrinting"
+symbol = "Printers.TPrinter.CheckPrinting"
 ["MAIN.0x000a3863"]
 size = 69
-note = "Source body: empty stub; not a byte-match verdict."
+note = "No reconstructed definition bound."
+updated_by = "intake"
+updated_at = "2026-12-04T02:12:39+00:00"
+analysis = "Native requires printing and clears FPrinting, FAborted and page number after document closure. authentic Delphi 1 SDK declaration spelling and confirmed native body role. Linked stock provider: Printers."
+kind = "LIBRARY"
+file = "library_delphi16_printers.h"
+name = "Printers_TPrinter_EndDoc"
+symbol = "Printers.TPrinter.EndDoc"
+
+[["MAIN.0x000a3863".binding_history]]
+action = "rebind"
+reason = "Stock Delphi 1 Printers.TPrinter.EndDoc. Native body falls in the same-invocation compiler-map Printers CODE range. Local Proc10_3863 stand-in had no executable Pascal caller and did not supply the linked body. authentic Delphi 1 SDK declaration spelling and confirmed native body role."
+changed_at = "2026-12-03T07:26:20.712354+00:00"
+counterpart_va = 0
+
+["MAIN.0x000a3863".binding_history.previous]
+size = 69
 kind = "LIBRARY"
 name = "Proc10_3863"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_3863"
-updated_by = "intake"
-updated_at = "2026-11-12T12:04:20+00:00"
-analysis = "Library-derived origin: stock Delphi 1 PRINTERS.DCU emits the complete corresponding body inside the same-invocation Printers CODE map range. See docs/evidence/printers-origin.json for full extents and exclusions. Original linked provider and raw byte equality remain unresolved; keep stock library ownership separate from game recovery."
 
+["MAIN.0x000a3863".binding_history.replacement]
+kind = "LIBRARY"
+file = "library_delphi16_printers.h"
+name = "Printers_TPrinter_EndDoc"
+symbol = "Printers.TPrinter.EndDoc"
 ["MAIN.0x000a38b1"]
 size = 669
-note = "Source body: empty stub; not a byte-match verdict."
+note = "No reconstructed definition bound."
+updated_by = "intake"
+updated_at = "2026-12-04T02:12:39+00:00"
+analysis = "Native accepts device/driver/port and mode handle, finds matching device and installs mode settings. authentic Delphi 1 SDK declaration spelling and confirmed native body role. Linked stock provider: Printers."
+kind = "LIBRARY"
+file = "library_delphi16_printers.h"
+name = "Printers_TPrinter_SetPrinter"
+symbol = "Printers.TPrinter.SetPrinter"
+
+[["MAIN.0x000a38b1".binding_history]]
+action = "rebind"
+reason = "Stock Delphi 1 Printers.TPrinter.SetPrinter. Native body falls in the same-invocation compiler-map Printers CODE range. Local Proc10_38B1 stand-in had no executable Pascal caller and did not supply the linked body. authentic Delphi 1 SDK declaration spelling and confirmed native body role."
+changed_at = "2026-12-03T07:26:20.719790+00:00"
+counterpart_va = 0
+
+["MAIN.0x000a38b1".binding_history.previous]
+size = 669
 kind = "LIBRARY"
 name = "Proc10_38B1"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_38B1"
-updated_by = "intake"
-updated_at = "2026-11-12T12:04:20+00:00"
-analysis = "Library-derived origin: stock Delphi 1 PRINTERS.DCU emits the complete corresponding body inside the same-invocation Printers CODE map range. See docs/evidence/printers-origin.json for full extents and exclusions. Original linked provider and raw byte equality remain unresolved; keep stock library ownership separate from game recovery."
 
+["MAIN.0x000a38b1".binding_history.replacement]
+kind = "LIBRARY"
+file = "library_delphi16_printers.h"
+name = "Printers_TPrinter_SetPrinter"
+symbol = "Printers.TPrinter.SetPrinter"
 ["MAIN.0x000a3b4e"]
 size = 38
-note = "Source body: empty stub; not a byte-match verdict."
+note = "No reconstructed definition bound."
+updated_by = "intake"
+updated_at = "2026-12-04T02:12:39+00:00"
+analysis = "Native checks FPrinterIndex at 0x12 for -1, calls SetToDefaultPrinter if needed and returns the field. authentic Delphi 1 SDK declaration spelling and confirmed native body role. Linked stock provider: Printers."
+kind = "LIBRARY"
+file = "library_delphi16_printers.h"
+name = "Printers_TPrinter_GetPrinterIndex"
+symbol = "Printers.TPrinter.GetPrinterIndex"
+
+[["MAIN.0x000a3b4e".binding_history]]
+action = "rebind"
+reason = "Stock Delphi 1 Printers.TPrinter.GetPrinterIndex. Native body falls in the same-invocation compiler-map Printers CODE range. Local Proc10_3B4E stand-in had no executable Pascal caller and did not supply the linked body. authentic Delphi 1 SDK declaration spelling and confirmed native body role."
+changed_at = "2026-12-03T07:26:20.726593+00:00"
+counterpart_va = 0
+
+["MAIN.0x000a3b4e".binding_history.previous]
+size = 38
 kind = "LIBRARY"
 name = "Proc10_3B4E"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_3B4E"
-updated_by = "intake"
-updated_at = "2026-11-12T12:04:20+00:00"
-analysis = "Library-derived origin: stock Delphi 1 PRINTERS.DCU emits the complete corresponding body inside the same-invocation Printers CODE map range. See docs/evidence/printers-origin.json for full extents and exclusions. Original linked provider and raw byte equality remain unresolved; keep stock library ownership separate from game recovery."
 
+["MAIN.0x000a3b4e".binding_history.replacement]
+kind = "LIBRARY"
+file = "library_delphi16_printers.h"
+name = "Printers_TPrinter_GetPrinterIndex"
+symbol = "Printers.TPrinter.GetPrinterIndex"
 ["MAIN.0x000a3b8d"]
 size = 494
-note = "Source body: empty stub; not a byte-match verdict."
+note = "No reconstructed definition bound."
+updated_by = "intake"
+updated_at = "2026-12-04T02:12:39+00:00"
+analysis = "Native lazily populates printer strings/objects from Windows profile and returns the list. authentic Delphi 1 SDK declaration spelling and confirmed native body role. Linked stock provider: Printers."
+kind = "LIBRARY"
+file = "library_delphi16_printers.h"
+name = "Printers_TPrinter_GetPrinters"
+symbol = "Printers.TPrinter.GetPrinters"
+
+[["MAIN.0x000a3b8d".binding_history]]
+action = "rebind"
+reason = "Stock Delphi 1 Printers.TPrinter.GetPrinters. Native body falls in the same-invocation compiler-map Printers CODE range. Local Proc10_3B8D stand-in had no executable Pascal caller and did not supply the linked body. authentic Delphi 1 SDK declaration spelling and confirmed native body role."
+changed_at = "2026-12-03T07:26:20.732079+00:00"
+counterpart_va = 0
+
+["MAIN.0x000a3b8d".binding_history.previous]
+size = 494
 kind = "LIBRARY"
 name = "Proc10_3B8D"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_3B8D"
-updated_by = "intake"
-updated_at = "2026-11-12T12:04:20+00:00"
-analysis = "Library-derived origin: stock Delphi 1 PRINTERS.DCU emits the complete corresponding body inside the same-invocation Printers CODE map range. See docs/evidence/printers-origin.json for full extents and exclusions. Original linked provider and raw byte equality remain unresolved; keep stock library ownership separate from game recovery."
 
+["MAIN.0x000a3b8d".binding_history.replacement]
+kind = "LIBRARY"
+file = "library_delphi16_printers.h"
+name = "Printers_TPrinter_GetPrinters"
+symbol = "Printers.TPrinter.GetPrinters"
 ["MAIN.0x000a3d7b"]
 size = 88
-note = "Source body: empty stub; not a byte-match verdict."
+note = "No reconstructed definition bound."
+updated_by = "intake"
+updated_at = "2026-12-04T02:12:39+00:00"
+analysis = "Native reads the default-device profile string, splits it three times and calls SetPrinter. authentic Delphi 1 SDK declaration spelling and confirmed native body role. Linked stock provider: Printers."
+kind = "LIBRARY"
+file = "library_delphi16_printers.h"
+name = "Printers_TPrinter_SetToDefaultPrinter"
+symbol = "Printers.TPrinter.SetToDefaultPrinter"
+
+[["MAIN.0x000a3d7b".binding_history]]
+action = "rebind"
+reason = "Stock Delphi 1 Printers.TPrinter.SetToDefaultPrinter. Native body falls in the same-invocation compiler-map Printers CODE range. Local Proc10_3D7B stand-in had no executable Pascal caller and did not supply the linked body. authentic Delphi 1 SDK declaration spelling and confirmed native body role."
+changed_at = "2026-12-03T07:26:20.737994+00:00"
+counterpart_va = 0
+
+["MAIN.0x000a3d7b".binding_history.previous]
+size = 88
 kind = "LIBRARY"
 name = "Proc10_3D7B"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_3D7B"
-updated_by = "intake"
-updated_at = "2026-11-12T12:04:20+00:00"
-analysis = "Library-derived origin: stock Delphi 1 PRINTERS.DCU emits the complete corresponding body inside the same-invocation Printers CODE map range. See docs/evidence/printers-origin.json for full extents and exclusions. Original linked provider and raw byte equality remain unresolved; keep stock library ownership separate from game recovery."
 
+["MAIN.0x000a3d7b".binding_history.replacement]
+kind = "LIBRARY"
+file = "library_delphi16_printers.h"
+name = "Printers_TPrinter_SetToDefaultPrinter"
+symbol = "Printers.TPrinter.SetToDefaultPrinter"
 ["MAIN.0x000a3dd3"]
 size = 118
-note = "Source body: empty stub; not a byte-match verdict."
+note = "No reconstructed definition bound."
+updated_by = "intake"
+updated_at = "2026-12-04T02:12:39+00:00"
+analysis = "Native loops over objects in FPrinters, frees each and the list, sets FPrinters nil. authentic Delphi 1 SDK declaration spelling and confirmed native body role. Linked stock provider: Printers."
+kind = "LIBRARY"
+file = "library_delphi16_printers.h"
+name = "Printers_TPrinter_FreePrinters"
+symbol = "Printers.TPrinter.FreePrinters"
+
+[["MAIN.0x000a3dd3".binding_history]]
+action = "rebind"
+reason = "Stock Delphi 1 Printers.TPrinter.FreePrinters. Native body falls in the same-invocation compiler-map Printers CODE range. Local Proc10_3DD3 stand-in had no executable Pascal caller and did not supply the linked body. authentic Delphi 1 SDK declaration spelling and confirmed native body role."
+changed_at = "2026-12-03T07:26:20.744664+00:00"
+counterpart_va = 0
+
+["MAIN.0x000a3dd3".binding_history.previous]
+size = 118
 kind = "LIBRARY"
 name = "Proc10_3DD3"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_3DD3"
-updated_by = "intake"
-updated_at = "2026-11-12T12:04:20+00:00"
-analysis = "Library-derived origin: stock Delphi 1 PRINTERS.DCU emits the complete corresponding body inside the same-invocation Printers CODE map range. See docs/evidence/printers-origin.json for full extents and exclusions. Original linked provider and raw byte equality remain unresolved; keep stock library ownership separate from game recovery."
 
+["MAIN.0x000a3dd3".binding_history.replacement]
+kind = "LIBRARY"
+file = "library_delphi16_printers.h"
+name = "Printers_TPrinter_FreePrinters"
+symbol = "Printers.TPrinter.FreePrinters"
 ["MAIN.0x000a3e49"]
 size = 34
-note = "Source body: empty stub; not a byte-match verdict."
+note = "No reconstructed definition bound."
+updated_by = "intake"
+updated_at = "2026-12-04T02:12:39+00:00"
+analysis = "Native frees FFonts and sets its pointer nil. authentic Delphi 1 SDK declaration spelling and confirmed native body role. Linked stock provider: Printers."
+kind = "LIBRARY"
+file = "library_delphi16_printers.h"
+name = "Printers_TPrinter_FreeFonts"
+symbol = "Printers.TPrinter.FreeFonts"
+
+[["MAIN.0x000a3e49".binding_history]]
+action = "rebind"
+reason = "Stock Delphi 1 Printers.TPrinter.FreeFonts. Native body falls in the same-invocation compiler-map Printers CODE range. Local Proc10_3E49 stand-in had no executable Pascal caller and did not supply the linked body. authentic Delphi 1 SDK declaration spelling and confirmed native body role."
+changed_at = "2026-12-03T07:26:20.750483+00:00"
+counterpart_va = 0
+
+["MAIN.0x000a3e49".binding_history.previous]
+size = 34
 kind = "LIBRARY"
 name = "Proc10_3E49"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_3E49"
-updated_by = "intake"
-updated_at = "2026-11-12T12:04:20+00:00"
-analysis = "Library-derived origin: stock Delphi 1 PRINTERS.DCU emits the complete corresponding body inside the same-invocation Printers CODE map range. See docs/evidence/printers-origin.json for full extents and exclusions. Original linked provider and raw byte equality remain unresolved; keep stock library ownership separate from game recovery."
 
+["MAIN.0x000a3e49".binding_history.replacement]
+kind = "LIBRARY"
+file = "library_delphi16_printers.h"
+name = "Printers_TPrinter_FreeFonts"
+symbol = "Printers.TPrinter.FreeFonts"
 ["MAIN.0x000a3e6b"]
 size = 16
-note = "Source body: empty stub; not a byte-match verdict."
+note = "No reconstructed definition bound."
+updated_by = "intake"
+updated_at = "2026-12-04T02:12:39+00:00"
+analysis = "Loads the singleton from DS:74F4 and calls System.TObject.Free. Its address is registered by the stock unit initializer. descriptive SDK alias. Linked stock provider: Printers."
+kind = "LIBRARY"
+file = "library_delphi16_printers.h"
+name = "Printers_FinalizePrinterSingleton"
+symbol = "Printers_FinalizePrinterSingleton"
+
+[["MAIN.0x000a3e6b".binding_history]]
+action = "rebind"
+reason = "Stock Delphi 1 Printers.FinalizePrinterSingleton. Native body falls in the same-invocation compiler-map Printers CODE range. Local Proc10_3E6B stand-in had no executable Pascal caller and did not supply the linked body. descriptive SDK alias."
+changed_at = "2026-12-03T07:26:20.757287+00:00"
+counterpart_va = 0
+
+["MAIN.0x000a3e6b".binding_history.previous]
+size = 16
 kind = "LIBRARY"
 name = "Proc10_3E6B"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_3E6B"
-updated_by = "intake"
-updated_at = "2026-11-12T12:04:20+00:00"
-analysis = "Library-derived origin: stock Delphi 1 PRINTERS.DCU emits the complete corresponding body inside the same-invocation Printers CODE map range. See docs/evidence/printers-origin.json for full extents and exclusions. Original linked provider and raw byte equality remain unresolved; keep stock library ownership separate from game recovery."
 
+["MAIN.0x000a3e6b".binding_history.replacement]
+kind = "LIBRARY"
+file = "library_delphi16_printers.h"
+name = "Printers_FinalizePrinterSingleton"
+symbol = "Printers_FinalizePrinterSingleton"
 ["MAIN.0x000a3e7b"]
 size = 41
-note = "Source body: empty stub; not a byte-match verdict."
+note = "No reconstructed definition bound."
+updated_by = "intake"
+updated_at = "2026-12-04T02:12:39+00:00"
+analysis = "Calls TPrinter.Create at 10:3644, stores AX:DX to DS:74F4 and registers the finalization pointer 10:3E6B before returning. descriptive SDK alias. Linked stock provider: Printers."
+kind = "LIBRARY"
+file = "library_delphi16_printers.h"
+name = "Printers_InitializePrinterSingleton"
+symbol = "Printers_InitializePrinterSingleton"
+
+[["MAIN.0x000a3e7b".binding_history]]
+action = "rebind"
+reason = "Stock Delphi 1 Printers.InitializePrinterSingleton. Native body falls in the same-invocation compiler-map Printers CODE range. Local Proc10_3E7B stand-in had no executable Pascal caller and did not supply the linked body. descriptive SDK alias."
+changed_at = "2026-12-03T07:26:20.763972+00:00"
+counterpart_va = 0
+
+["MAIN.0x000a3e7b".binding_history.previous]
+size = 41
 kind = "LIBRARY"
 name = "Proc10_3E7B"
 file = "src/main/DARSTELL.PAS"
 symbol = "Proc10_3E7B"
-updated_by = "intake"
-updated_at = "2026-11-12T12:04:20+00:00"
-analysis = "Library-derived origin: stock Delphi 1 PRINTERS.DCU emits the complete corresponding body inside the same-invocation Printers CODE map range. See docs/evidence/printers-origin.json for full extents and exclusions. Original linked provider and raw byte equality remain unresolved; keep stock library ownership separate from game recovery."
 
+["MAIN.0x000a3e7b".binding_history.replacement]
+kind = "LIBRARY"
+file = "library_delphi16_printers.h"
+name = "Printers_InitializePrinterSingleton"
+symbol = "Printers_InitializePrinterSingleton"
 ["MAIN.0x000b014d"]
 size = 17
 note = "Source body: candidate; not a byte-match verdict."

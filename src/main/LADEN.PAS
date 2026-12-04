@@ -32,9 +32,6 @@ type
 procedure PopulateMapLoaderList(var A0: TObs7);
 procedure QueueSelectedMapLoad(var State: TObs7);
 procedure CloseMapLoader(var A0: TObs7);
-procedure Proc7_3E24(A0, A1, A2: Word; A3: Byte; A4, A5: Word; A6: PObs7);
-procedure Proc7_3EF5(A0, A1, A2, A3, A4, A5: Word; P: POuter7);
-procedure Proc7_3F9B(A0, A1: Word; P: PByte7; A4, A5: Word);
 
 
 type
@@ -313,16 +310,6 @@ begin
   TForm(@A0).Close;
 end;
 
-procedure Proc7_3E24(A0, A1, A2: Word; A3: Byte; A4, A5: Word; A6: PObs7);
-begin
-  if A6^.Sub180.Disp^.H20(A4, A5, A3, A6^.F17C, @A6^.Sub180)
-     or A6^.Items[3].Disp^.H1C(A4, A5, A6^.F17C, @A6^.Items[3])
-     or A6^.Items[2].Disp^.H1C(A4, A5, A6^.F17C, @A6^.Items[2])
-     or A6^.Items[1].Disp^.H1C(A4, A5, A6^.F17C, @A6^.Items[1])
-     or A6^.Items[0].Disp^.H1C(A4, A5, A6^.F17C, @A6^.Items[0]) then
-    TControl(A6^.F17C).Refresh;
-end;
-
 { ADDRESS: MAIN 0x00073e24 }
 procedure TLadenForm.BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
@@ -333,18 +320,6 @@ begin
      or SEG24.PBitmapButton(@UpButton)^.HandleMouseDown(X,Y,Pointer(Bild)) then
     Bild.Refresh;
 
-end;
-
-procedure Proc7_3EF5(A0, A1, A2, A3, A4, A5: Word; P: POuter7);
-label Tail, Done;
-begin
-  if P^.Items[2].Disp^.Handler(A4, A5, P^.F17C, @P^.Items[2]) <> 0 then goto Tail;
-  if P^.Items[3].Disp^.Handler(A4, A5, P^.F17C, @P^.Items[3]) <> 0 then goto Tail;
-  if P^.Items[1].Disp^.Handler(A4, A5, P^.F17C, @P^.Items[1]) <> 0 then goto Tail;
-  if P^.Items[0].Disp^.Handler(A4, A5, P^.F17C, @P^.Items[0]) = 0 then goto Done;
-Tail:
-  TControl(P^.F17C).Refresh;
-Done:
 end;
 
 { ADDRESS: MAIN 0x00073ef5 }
@@ -358,18 +333,9 @@ begin
 
 end;
 
-procedure Proc7_3F9B(A0, A1: Word; P: PByte7; A4, A5: Word);
-begin
-  P^ := 2;
-end;
-
 { ADDRESS: MAIN 0x00073f9b }
 procedure TLadenForm.FormClose(Sender: TObject; var Action: TCloseAction);
 begin
   Action := caFree;
 end;
-{ Synthetic CallersInit7 reachability fragment omitted:
-  not executed at unit init. Recovered procedure bodies are kept;
-  native startup is HOLIDAY.DPR module guard/CreateForm/Run.
-  Dummy nil arguments must never run. }
 end.

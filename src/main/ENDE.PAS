@@ -16,13 +16,7 @@ procedure DrawPressedEndMenuButtonCaption(A0: ShortInt; A1: string; A2: Pointer)
 procedure DrawReleasedEndMenuButtonCaption(A0: ShortInt; A1: string; A2: Pointer);
 procedure RestoreReleasedEndMenuButton(A0: ShortInt; A1: Pointer);
 procedure DrawPressedEndMenuButton(A0: ShortInt; A1: Pointer);
-procedure Proc4_37DD(A0, A1, A2, A3, A4, A5, A6, A7: Word);
-procedure Proc4_38D4(A0, A1, A2, A3, A4, A5, A6: Word);
-procedure Proc4_395F(A0, A1, A2, A3, A4, A5, A6, A7: Word);
 procedure DrawEndMenuCaptions(A0: Pointer);
-procedure Proc4_3B5F(A0, A1, A2, A3: Word);
-procedure Proc4_3D05(A0, A1, A2, A3: Word);
-procedure Proc4_3D30(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure InitializeCommonTextResources;
 procedure ReleaseCommonTextResources;
 procedure WriteStateHook(var StateFile: file);
@@ -196,10 +190,6 @@ begin
   end;
 end;
 
-procedure Proc4_37DD;
-begin
-end;
-
 { ADDRESS: MAIN 0x000437dd }
 procedure TEndeform.EndeImageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 type
@@ -240,10 +230,6 @@ begin
   end;
 end;
 
-procedure Proc4_38D4;
-begin
-end;
-
 { ADDRESS: MAIN 0x000438d4 }
 procedure TEndeform.EndeImageMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 type
@@ -259,10 +245,6 @@ begin
       LongInt(Integer(MAP.W54FE) - TControl(Self).Height),
       GFX.MaxInt32(0, LongInt(PPoint38D4(@MAP.P6042)^.Y - PPoint38D4(@MAP.P6046)^.Y))));
   end;
-end;
-
-procedure Proc4_395F;
-begin
 end;
 
 { ADDRESS: MAIN 0x0004395f }
@@ -352,10 +334,6 @@ begin
     1, 1, PTexts3AAD(PPointer3AAD(@MAP.Pad734E[0])^)^[2]);
 end;
 
-procedure Proc4_3B5F;
-begin
-end;
-
 { ADDRESS: MAIN 0x00043b5f }
 procedure TEndeform.FormShow;
 type
@@ -389,10 +367,6 @@ begin
   EndeImage.Refresh;
 end;
 
-procedure Proc4_3D05;
-begin
-end;
-
 { ADDRESS: MAIN 0x00043d05 }
 procedure TEndeform.FormHide;
 type
@@ -401,10 +375,6 @@ begin
   PObject3D05(@MAP.Pad6616[0])^.Free;
   PObject3D05(@MAP.Pad6616[4])^.Free;
   DATEN.RestoreWindowEnabledStates;
-end;
-
-procedure Proc4_3D30;
-begin
 end;
 
 { ADDRESS: MAIN 0x00043d30 }
@@ -513,8 +483,4 @@ end;
 procedure ReadStateHook;
 begin
 end;
-{ Synthetic CallersInit4 reachability fragment omitted:
-  not executed at unit init. Recovered procedure bodies are kept;
-  native startup is HOLIDAY.DPR module guard/CreateForm/Run.
-  Dummy nil arguments must never run. }
 end.

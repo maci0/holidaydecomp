@@ -1392,8 +1392,4 @@ begin
   BlockRead(Stream, Window.HistoryGraphs^, $3C28);
   {$I+}
 end;
-{ Synthetic CallersInit14 reachability fragment omitted:
-  not executed at unit init. Recovered procedure bodies are kept;
-  native startup is HOLIDAY.DPR module guard/CreateForm/Run.
-  Dummy nil arguments must never run. }
 end.

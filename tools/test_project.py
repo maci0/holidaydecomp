@@ -107,6 +107,12 @@ class TestProject(unittest.TestCase):
                 continue
             with self.subTest(va=hex(va)):
                 path = ROOT / row["file"]
+                if row["file"] in ("library_delphi16_typinfo.h", "library_delphi16_printers.h"):
+                    self.assertEqual(row["kind"], "LIBRARY")
+                    self.assertEqual(row["binding_history"][-1]["action"], "rebind")
+                    self.assertTrue(row["binding_history"][-1]["previous"]["file"].endswith(".PAS"))
+                    self.assertGreater(row["size"], 0)
+                    continue
                 self.assertTrue(path.is_file())
                 self.assertIn(f"{{ ADDRESS: {module} 0x{va:08x} }}", path.read_text())
                 if path.suffix == ".DPR":

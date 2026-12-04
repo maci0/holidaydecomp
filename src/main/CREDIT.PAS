@@ -18,8 +18,6 @@ type
 
 procedure ShowCredits(var Window);
 procedure CloseCredits(P: Pointer);
-procedure SetTwo6(A: Pointer; var P: TFlag6);
-procedure SetTwo6B(A: Pointer; var P: TFlag6);
 
 
 type
@@ -97,16 +95,6 @@ begin
   TObject(PPtr6(@TCreditform(P).UnrecoveredState[4])^).Free;
   TObject(PPtr6(@TCreditform(P).UnrecoveredState[8])^).Free;
   TCreditform(P).Close;
-end;
-
-procedure SetTwo6(A: Pointer; var P: TFlag6);
-begin
-  P.Byte0 := 2;
-end;
-
-procedure SetTwo6B(A: Pointer; var P: TFlag6);
-begin
-  P.Byte0 := 2;
 end;
 
 { ADDRESS: MAIN 0x00063ec4 }

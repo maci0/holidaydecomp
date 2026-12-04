@@ -64,11 +64,6 @@ type
     StereoVolume: LongInt;
   end;
   PWaveState20 = ^TWaveState20;
-function Equal20(A, B: TFar4_20): Boolean;
-function EqualPair20(A, B, C, D: Word): Boolean;
-procedure CallSound20;
-procedure Empty20A;
-procedure Empty20B;
 procedure QueueBuildingSpecialEvent(Position: LongInt; Code: Byte);
 procedure ReplaceActorOwnershipGridValue(A0, A1: Byte);
 procedure SetBuildingFootprintOwner(Position: LongInt; Actor: Byte);
@@ -98,8 +93,6 @@ procedure InitializeWaveMixer;
 procedure PlaySoundEffect(A0: Word);
 procedure WriteStateHook(var StateFile: file);
 procedure ReadStateHook(var StateFile: file);
-procedure ResetGlobals20;
-procedure SoundTarget20(A, B, C: Word);
 var
   W3DCE: Word absolute CREDIT.Cell3DCE;
   Pad3E24: array[0..41] of Byte absolute CREDIT.Cell3E24;
@@ -130,29 +123,6 @@ function WaveMixOpenWave(Session: Word; Name: PChar; A, B, C: Word): LongInt; fa
   external 'WAVEMIX' index 5;
 function WaveMixOpenChannel(A, B, C, D: Word): Word; far;
   external 'WAVEMIX' index 6;
-
-function Equal20(A, B: TFar4_20): Boolean;
-begin
-  Equal20 := (A.Lo = B.Lo) and (A.Hi = B.Hi);
-end;
-
-function EqualPair20(A, B, C, D: Word): Boolean;
-begin
-  EqualPair20 := (A = B) and (C = D);
-end;
-
-procedure CallSound20;
-begin
-  SoundTarget20($32, 0, 0);
-end;
-
-procedure Empty20A;
-begin
-end;
-
-procedure Empty20B;
-begin
-end;
 
 {$F-}
 { ADDRESS: MAIN 0x00140002 }
@@ -1300,20 +1270,4 @@ procedure ReadStateHook;
 begin
   { Native callback intentionally has no operations. }
 end;
-
-procedure ResetGlobals20;
-var
-  L7050: LongInt absolute G7050;
-begin
-  L7050 := 0;
-  G7054 := DATEN.Pair0070[2];
-end;
-
-procedure SoundTarget20(A, B, C: Word);
-begin
-end;
-{ Synthetic CallersInit20 reachability fragment omitted:
-  not executed at unit init. Recovered procedure bodies are kept;
-  native startup is HOLIDAY.DPR module guard/CreateForm/Run.
-  Dummy nil arguments must never run. }
 end.

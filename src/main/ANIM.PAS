@@ -86,7 +86,6 @@ type
     Rows: array[0..15] of TAnimationCount17;
   end;
 
-function Far4DD6(A0, A1: Word): Boolean;
 procedure ClearAnimationControlFlag;
 function IsPackedPositionVisible(Position: LongInt): Byte;
 procedure SpawnFloatingValueIndicator(Position, Value: LongInt);
@@ -134,11 +133,6 @@ var
 implementation
 
 uses WinProcs, BACKGROU, DUMMY, DATEN, GFX, DARSTELL, SCHLUSS, EREIGN, OBJEKT, SOUND, MAP;
-
-function Far4DD6(A0, A1: Word): Boolean;
-begin
-  Far4DD6 := False;
-end;
 
 { ADDRESS: MAIN 0x00110002 }
 procedure ClearAnimationControlFlag;
@@ -3273,8 +3267,4 @@ begin
   BlockRead(StateFile, G6FF0, 2);
 end;
 {$I+}
-{ Synthetic CallersInit17 reachability fragment omitted:
-  not executed at unit init. Recovered procedure bodies are kept;
-  native startup is HOLIDAY.DPR module guard/CreateForm/Run.
-  Dummy nil arguments must never run. }
 end.

@@ -14,9 +14,6 @@ uses DATMENU, WinTypes, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, S
 
 procedure ShowPauseWindow(PauseWindow: Pointer);
 procedure ClosePauseWindow(PauseWindow: Pointer);
-procedure Proc8_3BF4(A0, A1: Word; P: Pointer);
-procedure Proc8_3C05(A0, A1, A2, A3, A4: Word; P: Pointer);
-procedure Proc8_3C16(A0, A1: Word; P: PByte8; A4, A5: Word);
 
 
 type
@@ -70,31 +67,16 @@ begin
   TForm(PauseWindow).Close;
 end;
 
-procedure Proc8_3BF4(A0, A1: Word; P: Pointer);
-begin
-  ClosePauseWindow(P);
-end;
-
 { ADDRESS: MAIN 0x00083bf4 }
 procedure TPauseform.PausebildClick(Sender: TObject);
 begin
   ClosePauseWindow(@PByte8(Self)^);
 end;
 
-procedure Proc8_3C05(A0, A1, A2, A3, A4: Word; P: Pointer);
-begin
-  ClosePauseWindow(P);
-end;
-
 { ADDRESS: MAIN 0x00083c05 }
 procedure TPauseform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
   ClosePauseWindow(@PByte8(Self)^);
-end;
-
-procedure Proc8_3C16(A0, A1: Word; P: PByte8; A4, A5: Word);
-begin
-  P^ := 2;
 end;
 
 { ADDRESS: MAIN 0x00083c16 }

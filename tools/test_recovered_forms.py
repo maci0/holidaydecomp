@@ -313,19 +313,19 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
     def test_close_button_release_reuses_press_receiver(self) -> None:
         _, body = gen_tree.class_block(("THauptschirm",), {},
                                      {"THauptschirm": ("CloseBildMouseUp",)}, {})
-        self.assertIn("Disp324C.Release32C0(X, Y, PCloseView324C(Self)^.Stored324C)", body)
+        self.assertIn("Disp324C.HandleMouseUp(X, Y, PCloseView324C(Self)^.Stored324C)", body)
         self.assertIn("TControl(PCloseView324C(Self)^.Stored324C).Refresh;", body)
 
     def test_close_button_press_uses_its_inline_receiver(self) -> None:
         _, body = gen_tree.class_block(("THauptschirm",), {},
                                      {"THauptschirm": ("CloseBildMouseDown",)}, {})
-        self.assertIn("Disp324C.Hit32C0(X, Y, PCloseView324C(Self)^.Stored324C)", body)
+        self.assertIn("Disp324C.HandleMouseDown(X, Y, PCloseView324C(Self)^.Stored324C)", body)
         self.assertIn("TControl(PCloseView324C(Self)^.Stored324C).Refresh;", body)
 
     def test_small_image_release_uses_paired_dispatch_slot(self) -> None:
         _, body = gen_tree.class_block(("THauptschirm",), {},
                                      {"THauptschirm": ("KleinbildMouseUp",)}, {})
-        self.assertIn("Disp32C0.Release32C0(X, Y, PView32C0(Self)^.StoredFarPtr32C0)", body)
+        self.assertIn("Disp32C0.HandleMouseUp(X, Y, PView32C0(Self)^.StoredFarPtr32C0)", body)
         self.assertIn("TControl(PView32C0(Self)^.StoredFarPtr32C0).Refresh;", body)
 
     def test_animation_lookup_uses_integer_grid_reader_and_byte_result(self) -> None:

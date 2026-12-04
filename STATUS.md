@@ -8,10 +8,10 @@ The main target tracks **39 Pascal/project files** and **1304 native procedures*
 
 | Source state | Procedures |
 | --- | ---: |
-| Non-empty source candidates | 1241 |
+| Non-empty source candidates | 1237 |
 | Empty scaffold stubs | 31 |
 | No source definition bound | 10 |
-| Library-derived procedures | 22 |
+| Library-derived procedures | 26 |
 | Recorded raw EXACT verdicts | 0 |
 | Recorded relocation-masked RELOC verdicts | 0 |
 
@@ -54,7 +54,7 @@ Binary overlap includes library code, data and resources; it is **not a percenta
 | [WASNUN.PAS](src/main/WASNUN.PAS) | 8 | 0 |
 | [PAUSE.PAS](src/main/PAUSE.PAS) | 5 | 0 |
 | [HELP.PAS](src/main/HELP.PAS) | 4 | 0 |
-| [MONITOR.PAS](src/main/MONITOR.PAS) | 46 | 1 |
+| [MONITOR.PAS](src/main/MONITOR.PAS) | 42 | 1 |
 | [DARSTELL.PAS](src/main/DARSTELL.PAS) | 20 | 0 |
 | [START.PAS](src/main/START.PAS) | 36 | 2 |
 | [OPTIONEN.PAS](src/main/OPTIONEN.PAS) | 49 | 2 |

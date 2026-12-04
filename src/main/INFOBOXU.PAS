@@ -123,33 +123,7 @@ type
     procedure SetFlag;
   end;
   PByte7 = ^Byte;
-  TDisp7 = record
-    Pad: array[0..$1F] of Byte;
-    Handler: function(A0, A1: Word; A2, A3: Pointer): Byte;
-  end;
-  PDisp7 = ^TDisp7;
-  TItem7 = packed record
-    Pad: array[0..8] of Byte;
-    Disp: PDisp7;
-    Rest: array[0..266] of Byte;
-  end;
-  TOuter7 = packed record
-    Pad0: array[0..$17B] of Byte;
-    F17C: Pointer;
-    Pad180: array[0..32] of Byte;
-    Items: array[0..3] of TItem7;
-  end;
-  POuter7 = ^TOuter7;
-  TRecLad7 = packed record
-    Pad: array[0..279] of Byte;
-  end;
-  TLad7 = packed record
-    Pad17C: array[0..$17B] of Byte;
-    L17C: LongInt;
-    Pad180: array[0..$23] of Byte;
-    Items: array[0..3] of TRecLad7;
-  end;
-  PLad7 = ^TLad7;
+
   TDispO7 = packed record
     Pad0: array[0..11] of Byte;
     H0C: procedure(A0, A1: Pointer);
@@ -193,36 +167,7 @@ type
     Pad1A0: array[0..619] of Byte;
     Sub40C: TSub7;
   end;
-  TDisp1C7 = packed record
-    Pad0: array[0..27] of Byte;
-    H1C: function(A0, A1: Word; A2, A3: Pointer): Boolean;
-    H20: function(A0, A1: Word; A2, A3: Pointer): Boolean;
-  end;
-  PDisp1C7 = ^TDisp1C7;
-  TItemD7 = packed record
-    Pad0: array[0..8] of Byte;
-    Disp: PDisp1C7;
-    Rest: array[0..264] of Byte;
-  end;
-  TObs3329 = packed record
-    Pad1C: array[0..$1D] of Byte;
-    W1E: Word;
-    W20: Word;
-    W22: SmallInt;
-    W24: Word;
-    Pad26: array[0..341] of Byte;
-    F17C: PBlob7;
-    Pad180: array[0..$23] of Byte;
-    Items: array[0..3] of TItem7;
-    Sub604: TItemD7;
-    B71A: Byte;
-    W71B: Word;
-    W71D: Word;
-    Pad71F: array[0..3] of Byte;
-    W723: Word;
-    B725: Byte;
-  end;
-procedure Far17E1(A0: Word; var A1);
+
 procedure DrawInfoBoxTextRow(A0: ShortInt; var A1: TInfoBoxState);
 procedure DrawInfoBoxReleasedButton(A0: ShortInt; var A1: TInfoBoxState);
 procedure DrawInfoBoxPressedButton(A0: ShortInt; var A1: TInfoBoxState);
@@ -241,10 +186,6 @@ procedure HideInfoBox(A0: Pointer);
 procedure InitializeInfoBox(var Window);
 procedure FreeInfoBoxResources(A0: TForm);
 procedure DispatchInfoBoxAction(Action: ShortInt; var State: TInfoBoxState);
-procedure Proc7_2742(A0, A1, A2, A3, A4, A5, A6, A7: Word);
-procedure Proc7_27B4(A0, A1, A2, A3, A4, A5, A6, A7: Word);
-procedure Proc7_284B(A0, A1, A2, A3, A4, A5, A6: Word);
-procedure Far348A(A0: Pointer);
 
 
 type
@@ -262,14 +203,6 @@ type
 implementation
 
 uses WinProcs, WinTypes, SCHIRM, ENDE, GFX, DATMENU, MONITOR, SCHLUSS, SEG15, UBERMENU, SOUND, MAP;
-
-procedure Far17E1(A0: Word; var A1);
-begin
-end;
-
-procedure Far348A(A0: Pointer);
-begin
-end;
 
 { ADDRESS: MAIN 0x0007014b }
 procedure DrawInfoBoxTextRow(A0: ShortInt; var A1: TInfoBoxState);
@@ -1119,10 +1052,6 @@ begin
   end;
 end;
 
-procedure Proc7_2742;
-begin
-end;
-
 { ADDRESS: MAIN 0x00072742 }
 procedure TInfobox2.InfoimageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 type
@@ -1139,10 +1068,6 @@ begin
       PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[I].B28 := 1;
     end;
 
-end;
-
-procedure Proc7_27B4;
-begin
 end;
 
 { ADDRESS: MAIN 0x000727b4 }
@@ -1164,10 +1089,6 @@ begin
       PEntries7(PPointer7(@MAP.Pad65E8[4])^)^[I].B28 := 0;
     end;
 
-end;
-
-procedure Proc7_284B;
-begin
 end;
 
 { ADDRESS: MAIN 0x0007284b }
@@ -1197,8 +1118,4 @@ begin
   end;
 
 end;
-{ Synthetic CallersInit7 reachability fragment omitted:
-  not executed at unit init. Recovered procedure bodies are kept;
-  native startup is HOLIDAY.DPR module guard/CreateForm/Run.
-  Dummy nil arguments must never run. }
 end.

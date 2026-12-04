@@ -18,9 +18,6 @@ procedure FreeProgressMessageBuffer(P: PRec8);
 procedure ShowProgressMessage(A0: ShortInt; A1: PRec8);
 procedure UpdateProgressPercent(A0: Word; A1: Pointer);
 procedure DrawProgressWindow(A0: string; A1: Word; var A2: TRec8);
-procedure Far15E7(A0, A1: Pointer; A2: Word);
-function Far0E60(A0, A1: Word; A2: Pointer; var A3): Pointer;
-procedure Far1B39(A0: Pointer);
 procedure ShowProgressWindow(var P: TRec8);
 procedure HideProgressWindow(P: PRec8);
 
@@ -36,18 +33,6 @@ type
 implementation
 
 uses WinProcs, Dialogs, BACKGROU, SCHIRM, ENDE, GFX, MONITOR, PAUSE, SOUND, MAP;
-
-procedure Far15E7(A0, A1: Pointer; A2: Word);
-begin
-end;
-
-function Far0E60(A0, A1: Word; A2: Pointer; var A3): Pointer;
-begin
-end;
-
-procedure Far1B39(A0: Pointer);
-begin
-end;
 
 { ADDRESS: MAIN 0x000834af }
 procedure LoadProgressMessages(P: PRec8);
@@ -129,7 +114,7 @@ procedure ShowProgressWindow(var P: TRec8);
 begin
  InitializeProgressWindow(P);
  TImage(P.F17C).Canvas.Draw(0,0,TBitmap(P.P286));
- PScrollVmt8(@P.Sub292)^.Show(Pointer(P.F17C));
+ PScrollVmt8(@P.Sub292)^.Enable(Pointer(P.F17C));
  DrawProgressWindow('',0,P);
  TForm(@P).Show;
 end;

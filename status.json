@@ -1,11 +1,11 @@
 {
   "target": "main",
-  "source_sha256": "5a6b82e175fb5d91e8110d72a42ad539e52c5a23abfb5efb652bc17ad930d474",
+  "source_sha256": "4a98fe6e86366ab7e3e1131d2b4e92c72aa66ee1dde01f969ba42b7dcba5813d",
   "source_files": 39,
   "procedures": {
-    "candidate": 1241,
+    "candidate": 1237,
     "empty_stub": 31,
-    "library": 22,
+    "library": 26,
     "unbound": 10
   },
   "form_layouts": 23,
@@ -107,7 +107,7 @@
     },
     {
       "file": "src/main/MONITOR.PAS",
-      "candidate": 46,
+      "candidate": 42,
       "empty_stub": 1
     },
     {

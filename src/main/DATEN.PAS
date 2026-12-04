@@ -74,12 +74,6 @@ type
   end;
   PRegionStatistics = ^TRegionStatistics;
   PWord2 = ^Word;
-procedure Kick2_2;
-procedure Refresh2_2;
-procedure Stub2B5A;
-procedure Stub2CB6;
-procedure Stub2E9F;
-procedure StubFFFF74;
 procedure LoadEconomyLabelsAndPlayerNames;
 procedure InitializeEconomyAndWindowTable;
 procedure FreeEconomyModelBuffers;
@@ -144,34 +138,6 @@ uses BACKGROU, DUMMY, ABRECHNE, BAUMENU, SCHIRM, ENDE, AUKTION, SABOTAGE, GFX, I
   KOMPASS, MONITOR, DARSTELL, START, LADEN, OPTIONEN, HIGHSCOR, SCHLUSS, GELDMENU, SEG15, UBERMENU,
   WASNUN, PAUSE, HELP, ANIM, SOUND, MAP, UEMAP2;
 {$ENDIF}
-
-procedure Kick2_2;
-begin
-  StubFFFF74;
-  Stub2B5A;
-end;
-
-procedure Refresh2_2;
-begin
-  Stub2E9F;
-  Stub2CB6;
-end;
-
-procedure Stub2B5A;
-begin
-end;
-
-procedure Stub2CB6;
-begin
-end;
-
-procedure Stub2E9F;
-begin
-end;
-
-procedure StubFFFF74;
-begin
-end;
 
 {$F-}
 { ADDRESS: MAIN 0x0002000e }
@@ -2036,8 +2002,4 @@ begin
   BlockWrite(A0, MAP.Pad653E[2], 4);
   {$I+}
 end;
-{ Synthetic CallersInit2 reachability fragment omitted:
-  not executed at unit init. Recovered procedure bodies are kept;
-  native startup is HOLIDAY.DPR module guard/CreateForm/Run.
-  Dummy nil arguments must never run. }
 end.

@@ -2383,8 +2383,4 @@ begin
   FreeMem(Bounds.PercentLower, $98);
   FreeMem(Bounds.PercentUpper, $98);
 end;
-{ Synthetic CallersInit1 reachability fragment omitted:
-  not executed at unit init. Recovered procedure bodies are kept;
-  native startup is HOLIDAY.DPR module guard/CreateForm/Run.
-  Dummy nil arguments must never run. }
 end.

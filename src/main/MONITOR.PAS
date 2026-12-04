@@ -62,10 +62,6 @@ type
   end;
   PTVDragStateView = ^TTVDragStateView;
 
-function FieldAddr9(P: PFar9): Pointer;
-function Proc9_3942(Root: PChar; N: Word): PChar;
-function Proc9_396E(Key: string; Root: PChar): LongInt;
-function Proc9_39C2(Key: string; Root: PChar): LongInt;
 procedure CloseNewsMonitor;
 procedure QueueNewsMessage(A0, A1, A2: Word; A3, A4, A5: LongInt; Flag: Boolean);
 procedure ShowNewsEntry(Index: Word);
@@ -74,12 +70,6 @@ procedure HandleMonitorImageMouseUp(X, Y: Integer);
 procedure HandleMonitorTitleMouseDown(X, Y: Integer);
 procedure HandleMonitorTitleMouseUp(X, Y: Integer);
 procedure UpdateNewsMonitorPlayback;
-procedure Stub15CD(var A);
-procedure Stub625(var A, B);
-procedure Stub6AC(var A);
-procedure Stub70B(var A);
-procedure StubA31(var A, B; N: Word);
-procedure Stub8EF;
 procedure LoadNewsMonitorResources;
 procedure FreeNewsMonitorResources;
 procedure WriteNewsMonitorState(var F: file);
@@ -101,7 +91,6 @@ procedure LoadBuildingNames;
 procedure LoadBuildingCategoryNames;
 procedure LoadSabotageText;
 procedure LoadErrorMessages;
-procedure Proc9_3A30(Bucket: PArr9; Root: PChar);
 var
   W3D94: Word;
   Pad3D96: array[0..5] of Byte;
@@ -139,95 +128,6 @@ uses WinProcs, STATEIO, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUMENU, SCHIRM, ENDE,
   GFX, INFOBOXU, DATMENU, KOMPASS, DARSTELL, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, SEG15, UBERMENU,
   WASNUN, PAUSE, HELP, ANIM, OBJEKT, SOUND, BAUEN, MAP, UEMAP2, SEG24;
 {$ENDIF}
-
-function FieldAddr9(P: PFar9): Pointer;
-begin
-  FieldAddr9 := @P^.Data[P^.Len];
-end;
-
-{ ADDRESS: MAIN 0x00093942 }
-function Proc9_3942(Root: PChar; N: Word): PChar;
-var
-  At: PChar;
-  K: Word;
-begin
-  Root := PChar(PPointer9(@Root[Ord(Root[1]) + $B])^);
-  At := PChar(@Root[Ord(Root[1]) + $F]);
-  for K := 1 to N do
-    Inc(At, Ord(At[0]) + 1);
-  Proc9_3942 := At;
-end;
-
-{ ADDRESS: MAIN 0x0009396e }
-function Proc9_396E(Key: string; Root: PChar): LongInt;
-var
-  K, Count: Word;
-  At: PChar;
-begin
-  Root := PChar(PPointer9(@Root[Ord(Root[1]) + $B])^);
-  Count := PWord9(@Root[Ord(Root[1]) + 7])^;
-  At := PChar(@Root[Ord(Root[1]) + $F]);
-  for K := 0 to Count do
-  begin
-    if Ord(At[0]) = Ord(Key[0]) then
-    begin
-      Count := 0;
-      for Count := 1 to Ord(Key[0]) do
-        if UpCase(At[Count]) <> UpCase(Key[Count]) then
-        begin
-          Count := 0;
-          Break;
-        end;
-      if Count <> 0 then
-      begin
-        Proc9_396E := K;
-        Break;
-      end;
-    end;
-    Inc(At, Ord(At[0]) + 1);
-  end;
-  Proc9_396E := -1;
-end;
-
-{ ADDRESS: MAIN 0x000939c2 }
-function Proc9_39C2(Key: string; Root: PChar): LongInt;
-var
-  K, Count: Word;
-  P: PChar;
-  Hit: PChar;
-begin
-  repeat
-    Inc(Root, Ord(Root[1]) + 2);
-    Count := PWord9(@Root[Ord(Root[$A]) + $B])^;
-    P := PChar(@Root[Ord(Root[$A]) + $D]);
-    Hit := nil;
-    for K := 1 to Count do
-    begin
-      if (PWord9(@Key[0])^ and $DFFF) = (PWord9(@P[$18])^ and $DFFF) then
-      begin
-        Hit := P;
-        Break;
-      end;
-      Inc(P, Ord(P[$18]) + $19);
-    end;
-    if Hit <> nil then
-    begin
-      for K := 1 to Ord(Key[0]) do
-        if UpCase(PChar(@Hit[$19])[K]) <> UpCase(Key[K]) then
-        begin
-          Hit := nil;
-          Break;
-        end;
-      if Hit <> nil then
-      begin
-        Proc9_39C2 := LongInt(PWord9(@Hit[$18])^);
-        Exit;
-      end;
-    end;
-    Root := PChar(PPointer9(@Root[4])^);
-  until Root = nil;
-  Proc9_39C2 := 0;
-end;
 
 {$F-}
 { ADDRESS: MAIN 0x000901bd }
@@ -1047,30 +947,6 @@ begin
         CloseNewsMonitor;
     end;
   end;
-end;
-
-procedure Stub15CD(var A);
-begin
-end;
-
-procedure Stub625(var A, B);
-begin
-end;
-
-procedure Stub6AC(var A);
-begin
-end;
-
-procedure Stub70B(var A);
-begin
-end;
-
-procedure StubA31(var A, B; N: Word);
-begin
-end;
-
-procedure Stub8EF;
-begin
 end;
 
 { ADDRESS: MAIN 0x00091ffd }
@@ -1925,31 +1801,4 @@ begin
   Close(F);
 end;
 {$I+}
-
-{ ADDRESS: MAIN 0x00093a30 }
-procedure Proc9_3A30(Bucket: PArr9; Root: PChar);
-var
-  K, Count, Idx: Word;
-  Entry, Next: PChar;
-begin
-  FillChar(Bucket^, PWord9(@Root[Ord(Root[1]) + $A])^ * 4, 0);
-  repeat
-    Inc(Root, Ord(Root[1]) + 2);
-    Next := PChar(PPointer9(@Root[4])^);
-    Count := PWord9(@Root[Ord(Root[1]) + $B])^;
-    Entry := PChar(@Root[Ord(Root[1]) + $D]);
-    for K := 1 to Count do
-    begin
-      Idx := PWord9(@Entry[$16])^;
-      if Bucket^[Idx] = nil then
-        Bucket^[Idx] := Entry;
-      Inc(Entry, Ord(Entry[$18]) + $19);
-    end;
-    Root := Next;
-  until Root = nil;
-end;
-{ Synthetic CallersInit9 reachability fragment omitted:
-  not executed at unit init. Recovered procedure bodies are kept;
-  native startup is HOLIDAY.DPR module guard/CreateForm/Run.
-  Dummy nil arguments must never run. }
 end.

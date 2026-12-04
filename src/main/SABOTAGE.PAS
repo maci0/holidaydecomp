@@ -11,20 +11,8 @@ interface
 
 uses WinTypes, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, AUKTION;
 
-procedure Proc5_2B24(A0, A1, A2, A3, A4: Word);
-procedure Proc5_2B9F(A0, A1, A2, A3, A4: Word);
-procedure Proc5_2C18(A0, A1, A2: Word);
-procedure Proc5_2C62(A0, A1, A2: Word);
-procedure Proc5_2D67(A0, A1, A2, A3, A4, A5, A6, A7: Word);
-procedure Proc5_2ECC(A0, A1, A2, A3, A4, A5, A6: Word);
-procedure Proc5_2F4E(A0, A1, A2, A3, A4, A5, A6, A7: Word);
-procedure Proc5_3079(A0, A1: Word);
-procedure Proc5_33D0(A0, A1, A2: Word);
-procedure Proc5_34A2(A0, A1, A2, A3: Word);
-procedure Proc5_35EE(A0, A1, A2, A3: Word);
 procedure LoadSabotageData;
 procedure FreeSabotageData;
-procedure Proc5_394C(A0, A1, A2, A3, A4, A5, A6: Word);
 procedure ApplySelectedMapTool;
 procedure WriteStateHook(var StateFile: file);
 procedure ReadStateHook(var StateFile: file);
@@ -65,10 +53,6 @@ begin
 end;
 {$F+}
 
-procedure Proc5_2B24;
-begin
-end;
-
 { ADDRESS: MAIN 0x00052b24 }
 procedure TSabowin.Schreibaufpressedbutton(I: ShortInt; S: string);
 var Tables:TTableViews5 absolute SCHIRM.Data1600;
@@ -77,20 +61,12 @@ GFX.DrawBitmapText(Saboimage, 9, Tables.R16B8[I].Left + 3, Tables.R16B8[I].Top +
   Tables.R16B8[I].Left, 1, 1, S);
 end;
 
-procedure Proc5_2B9F;
-begin
-end;
-
 { ADDRESS: MAIN 0x00052b9f }
 procedure TSabowin.Schreibaufunpressedbutton(I: ShortInt; S: string);
 var Tables:TTableViews5 absolute SCHIRM.Data1600;
 begin
 GFX.DrawBitmapText(Saboimage, 9, Tables.R16B8[I].Left + 2, Tables.R16B8[I].Top + 1, Tables.R16B8[I].Right -
   Tables.R16B8[I].Left, 1, 1, S);
-end;
-
-procedure Proc5_2C18;
-begin
 end;
 
 { ADDRESS: MAIN 0x00052c18 }
@@ -102,10 +78,6 @@ case I of
  4: Schreibaufunpressedbutton(I, R.P735A^);
  6: Schreibaufunpressedbutton(I, R.P735E^);
 end;
-end;
-
-procedure Proc5_2C62;
-begin
 end;
 
 { ADDRESS: MAIN 0x00052c62 }
@@ -127,10 +99,6 @@ case I of
  4: Schreibaufpressedbutton(I,R.P735A^);
  6: Schreibaufpressedbutton(I,R.P735E^);
 end;
-end;
-
-procedure Proc5_2D67;
-begin
 end;
 
 { ADDRESS: MAIN 0x00052d67 }
@@ -165,10 +133,6 @@ end else if PointInSabotageControl(X,Y,12) then begin
 end;
 end;
 
-procedure Proc5_2ECC;
-begin
-end;
-
 { ADDRESS: MAIN 0x00052ecc }
 procedure TSabowin.SaboimageMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 var C: TSaboState5 absolute MAP.Pad65C0;
@@ -184,10 +148,6 @@ if (C.Pressed = 1) and (ssLeft in Shift) then begin
    LongInt(Integer(MAP.W54FE) - Self.Height),
    GFX.MaxInt32(0, LongInt(CursorPoint.Y - DragOrigin.Y))));
 end;
-end;
-
-procedure Proc5_2F4E;
-begin
 end;
 
 { ADDRESS: MAIN 0x00052f4e }
@@ -214,10 +174,6 @@ end else if C.Pressed = 6 then begin
  MAP.B54FA := 1;
  if PointInSabotageControl(X,Y,6) then TSabowin(C.Form).Hide;
 end else if C.Pressed = 1 then TSabowin(C.Form).ClientHeight := Tables.R16B8[0].Bottom;
-end;
-
-procedure Proc5_3079;
-begin
 end;
 
 { ADDRESS: MAIN 0x00053079 }
@@ -278,10 +234,6 @@ C.B65C8.Free;
 TSabowin(C.Form).Saboimage.Refresh;
 end;
 
-procedure Proc5_33D0;
-begin
-end;
-
 { ADDRESS: MAIN 0x000533d0 }
 procedure TSabowin.ErneuerFenster(I: ShortInt);
 var Tables:TTableViews5 absolute SCHIRM.Data1600;
@@ -293,10 +245,6 @@ Dest := Saboimage.Canvas.Handle;
 WinProcs.BitBlt(Dest, Tables.R16B8[I].Left, Tables.R16B8[I].Top, Tables.R16B8[I].Right - Tables.R16B8[I].Left,
   Tables.R16B8[I].Bottom -
   Tables.R16B8[I].Top, Src, Tables.R16B8[I].Left, Tables.R16B8[I].Top, $00CC0020);
-end;
-
-procedure Proc5_34A2;
-begin
 end;
 
 { ADDRESS: MAIN 0x000534a2 }
@@ -321,10 +269,6 @@ WinProcs.BitBlt(Dest, Tables.R16B8[0].Left, Tables.R16B8[0].Top, Tables.R16B8[0]
 Textefestlegen;
 Saboimage.Refresh;
 SOUND.PlaySoundEffect(13);
-end;
-
-procedure Proc5_35EE;
-begin
 end;
 
 { ADDRESS: MAIN 0x000535ee }
@@ -390,10 +334,6 @@ begin
  FreeMem(R735.P735E,$100);
  FreeMem(MAP.G65BC,$13C2);
  FreeMem(C5.P65D2,$2A);
-end;
-
-procedure Proc5_394C;
-begin
 end;
 
 { ADDRESS: MAIN 0x0005394c }
@@ -638,8 +578,4 @@ end;
 procedure ReadStateHook(var StateFile: file);
 begin
 end;
-{ Synthetic CallersInit5 reachability fragment omitted:
-  not executed at unit init. Recovered procedure bodies are kept;
-  native startup is HOLIDAY.DPR module guard/CreateForm/Run.
-  Dummy nil arguments must never run. }
 end.

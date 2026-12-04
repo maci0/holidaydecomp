@@ -25,14 +25,6 @@ type
   end;
   TArr16 = array[0..255] of TRow16;
   PSel16 = ^TArr16;
-function Hit10(A, B, C, D, E, F: Word): Boolean;
-function StubF19(V: LongInt): Word;
-function StubF53(V: LongInt): Word;
-procedure CallE68Const;
-procedure GuardedSpan10(N: Integer; M: Word);
-procedure MaybeCall10(N: Word);
-procedure MaybeCallNeg10(N: Integer);
-procedure StubE68(A, B, C: Word);
 procedure DrawActiveModeButton(Index: ShortInt);
 procedure DrawInactiveModeButtons(Index: ShortInt);
 procedure ScrollMapView(X,Y:Integer);
@@ -50,70 +42,11 @@ procedure AllocateAndLoadRenderTables;
 procedure FreeRenderTables;
 procedure WriteRenderState(var A0:File);
 procedure ReadRenderState(var A0:File);
-procedure Proc10_3529(A0, A1, A2, A3, A4, A5, A6, A7, A8: Word);
-procedure Proc10_35A0(A0, A1, A2: Word);
-procedure Proc10_35E2(A0, A1, A2, A3, A4, A5, A6, A7: Word);
-procedure Proc10_3644(A0, A1, A2: Word);
-procedure Proc10_3682(A0, A1, A2: Word);
-procedure Proc10_36F3(A0, A1, A2: Word);
-procedure Proc10_383C(A0, A1, A2: Word);
-procedure Proc10_3863(A0, A1: Word);
-procedure Proc10_38B1(A0, A1, A2, A3, A4, A5, A6, A7, A8: Word);
-procedure Proc10_3B4E(A0, A1: Word);
-procedure Proc10_3B8D(A0, A1: Word);
-procedure Proc10_3D7B(A0, A1: Word);
-procedure Proc10_3DD3(A0, A1: Word);
-procedure Proc10_3E49(A0, A1: Word);
-procedure Proc10_3E6B;
-procedure Proc10_3E7B;
 
 
 implementation
 
 uses WinProcs, DATEN, GFX, KOMPASS, START, MAP;
-
-function Hit10(A, B, C, D, E, F: Word): Boolean;
-begin
-  Hit10 := (F <= $13) and (E >= 0) and (A * 9 div 32 + 1 <= C)
-    and (B * 9 div 32 + $2A >= D);
-end;
-
-function StubF19(V: LongInt): Word;
-begin
-  StubF19 := 0;
-end;
-
-function StubF53(V: LongInt): Word;
-begin
-  StubF53 := 0;
-end;
-
-procedure CallE68Const;
-begin
-  StubE68(0, $13, 0);
-end;
-
-procedure GuardedSpan10(N: Integer; M: Word);
-begin
-  if (N >= 0) and (M <= $13) then
-    StubE68(0, StubF19(M), StubF53(N));
-end;
-
-procedure MaybeCall10(N: Word);
-begin
-  if N > 0 then
-    StubE68(0, $13, N);
-end;
-
-procedure MaybeCallNeg10(N: Integer);
-begin
-  if N > 0 then
-    StubE68(0, $13, -N);
-end;
-
-procedure StubE68(A, B, C: Word);
-begin
-end;
 
 { ADDRESS: MAIN 0x000a0002 }
 procedure DrawActiveModeButton(Index: ShortInt);
@@ -1252,128 +1185,4 @@ begin
   BlockRead(A0,G66C6^,576);
 end;
 {$I+}
-
-{$F-}
-{ ADDRESS: MAIN 0x000a341c }
-function Proc10_341C(Cursor: PPChar10): PChar;
-var
-  Start, Walk: PChar;
-begin
-  Start := Cursor^;
-  if Cursor^ <> nil then
-  begin
-    Walk := Cursor^;
-    while Walk^ = ' ' do
-      Inc(Walk);
-    Start := Walk;
-    while (Walk^ <> #0) and (Walk^ <> ',') do
-      Inc(Walk);
-    if Walk^ = ',' then
-    begin
-      Walk^ := #0;
-      Inc(Walk);
-    end;
-    Cursor^ := Walk;
-  end;
-  Proc10_341C := Start;
-end;
-{$F+}
-
-{$F-}
-{ ADDRESS: MAIN 0x000a34a9 }
-procedure Proc10_34A9;
-begin
-end;
-{$F+}
-
-{$F-}
-{ ADDRESS: MAIN 0x000a34d6 }
-procedure Proc10_34D6;
-begin
-end;
-{$F+}
-
-{ ADDRESS: MAIN 0x000a3529 }
-procedure Proc10_3529;
-begin
-end;
-
-{ ADDRESS: MAIN 0x000a35a0 }
-procedure Proc10_35A0;
-begin
-end;
-
-{ ADDRESS: MAIN 0x000a35e2 }
-procedure Proc10_35E2;
-begin
-end;
-
-{ ADDRESS: MAIN 0x000a3644 }
-procedure Proc10_3644;
-begin
-end;
-
-{ ADDRESS: MAIN 0x000a3682 }
-procedure Proc10_3682;
-begin
-end;
-
-{ ADDRESS: MAIN 0x000a36f3 }
-procedure Proc10_36F3;
-begin
-end;
-
-{ ADDRESS: MAIN 0x000a383c }
-procedure Proc10_383C;
-begin
-end;
-
-{ ADDRESS: MAIN 0x000a3863 }
-procedure Proc10_3863;
-begin
-end;
-
-{ ADDRESS: MAIN 0x000a38b1 }
-procedure Proc10_38B1;
-begin
-end;
-
-{ ADDRESS: MAIN 0x000a3b4e }
-procedure Proc10_3B4E;
-begin
-end;
-
-{ ADDRESS: MAIN 0x000a3b8d }
-procedure Proc10_3B8D;
-begin
-end;
-
-{ ADDRESS: MAIN 0x000a3d7b }
-procedure Proc10_3D7B;
-begin
-end;
-
-{ ADDRESS: MAIN 0x000a3dd3 }
-procedure Proc10_3DD3;
-begin
-end;
-
-{ ADDRESS: MAIN 0x000a3e49 }
-procedure Proc10_3E49;
-begin
-end;
-
-{ ADDRESS: MAIN 0x000a3e6b }
-procedure Proc10_3E6B;
-begin
-end;
-
-{ ADDRESS: MAIN 0x000a3e7b }
-procedure Proc10_3E7B;
-begin
-end;
-{ Synthetic CallersInit10 reachability fragment omitted:
-  not executed at unit init. Recovered procedure bodies are kept;
-  native startup is HOLIDAY.DPR module guard/CreateForm/Run.
-  Dummy nil arguments must never run. }
 end.

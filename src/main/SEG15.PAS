@@ -1545,8 +1545,4 @@ begin
  BlockRead(PBinaryFile(P)^,MAP.Pad6F30[$82],2);
 end;
 {$I+}
-{ Synthetic CallersInit15 reachability fragment omitted:
-  not executed at unit init. Recovered procedure bodies are kept;
-  native startup is HOLIDAY.DPR module guard/CreateForm/Run.
-  Dummy nil arguments must never run. }
 end.

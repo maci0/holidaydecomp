@@ -103,8 +103,6 @@ procedure ShowGameOutcomeMovie(var R: TMovieState13);
 procedure ShowEndingSummary(var R: TMovieState13);
 procedure CloseEndingWindow(var P:TMovieState13);
 procedure FinishEndingMovie(var R: TMovieState13);
-procedure Proc13_198A(A0, A1, A2, A3, A4: Word; P: Pointer);
-procedure Proc13_199B(A0, A1: Word; P: Pointer);
 procedure ResetFirstRegionChildList;
 procedure ResetSecondRegionChildList;
 procedure ResetPlacementList;
@@ -732,20 +730,10 @@ begin
  end;
 end;
 
-procedure Proc13_198A(A0, A1, A2, A3, A4: Word; P: Pointer);
-begin
-  FinishEndingMovie(PMovieState13(P)^);
-end;
-
 { ADDRESS: MAIN 0x000d198a }
 procedure TSchlussform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
   FinishEndingMovie(PMovieState13(Self)^);
-end;
-
-procedure Proc13_199B(A0, A1: Word; P: Pointer);
-begin
-  FinishEndingMovie(PMovieState13(P)^);
 end;
 
 { ADDRESS: MAIN 0x000d199b }
@@ -1740,8 +1728,4 @@ begin
   WriteSecondRegionChildren(F);
   WritePlacementNodes(F);
 end;
-{ Synthetic CallersInit13 reachability fragment omitted:
-  not executed at unit init. Recovered procedure bodies are kept;
-  native startup is HOLIDAY.DPR module guard/CreateForm/Run.
-  Dummy nil arguments must never run. }
 end.

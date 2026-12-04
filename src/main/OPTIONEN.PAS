@@ -137,22 +137,15 @@ type
     procedure Activate; virtual;
     procedure Enable(Image: Pointer); virtual;
     { Enable and Draw take one Pointer; Disable takes two.
-      Slot5 has an unresolved zero-argument signature. }
+      The reserved RestoreBackground lane retains its unresolved zero-argument signature. }
     procedure Disable(Image, Background: Pointer); virtual;
     procedure Draw(Image: Pointer); virtual;
-    procedure Slot5; virtual;
+    procedure ReservedRestoreBackgroundSlot; virtual;
     function HandleMouseDown(PointerX, PointerY: Word; Image: Pointer): Boolean; virtual;
     function HandleMouseUp(PointerX, PointerY: Word; Image: Pointer): Boolean; virtual;
   end;
   PControlDispatchView = ^TControlDispatchView;
 
-procedure Proc12_0782(A0, A1, A2, A3: Word);
-procedure Proc12_0E79(A0, A1, A2, A3: Word);
-procedure Proc12_2404(A0, A1, A2, A3, A4, A5, A6, A7: Word);
-procedure Proc12_29F0(A0, A1, A2, A3, A4, A5, A6: Word);
-procedure Proc12_2B17(A0, A1, A2, A3, A4, A5, A6, A7: Word);
-procedure Proc12_2C72(A0, A1, A2, A3, A4, A5, A6: Word);
-procedure Proc12_33CB(A0, A1, A2, A3, A4, A5: Word);
 
 
 type
@@ -261,7 +254,7 @@ procedure TControlDispatchView.Disable;
 begin
 end;
 
-procedure TControlDispatchView.Slot5;
+procedure TControlDispatchView.ReservedRestoreBackgroundSlot;
 begin
 end;
 
@@ -717,10 +710,6 @@ begin
   PMain12(MAP.MainScreenFormPtr)^.Image.Refresh;
 end;
 
-procedure Proc12_0782;
-begin
-end;
-
 { ADDRESS: MAIN 0x000c0782 }
 procedure TOptionenform.FormShow;
 begin
@@ -836,10 +825,6 @@ begin
   OverlayLabel.Enable(Pointer(bild));
   AutomaticActionsLabel.Enable(Pointer(bild));
   Show;
-end;
-
-procedure Proc12_0E79;
-begin
 end;
 
 { ADDRESS: MAIN 0x000c0e79 }
@@ -1077,10 +1062,6 @@ begin
   SliderTrackBitmap.Free;
 end;
 
-procedure Proc12_2404;
-begin
-end;
-
 { ADDRESS: MAIN 0x000c2404 }
 procedure TOptionenform.bildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
@@ -1138,10 +1119,6 @@ begin
   end;
 end;
 
-procedure Proc12_29F0;
-begin
-end;
-
 { ADDRESS: MAIN 0x000c29f0 }
 procedure TOptionenform.bildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 begin
@@ -1162,10 +1139,6 @@ begin
     end;
 end;
 
-procedure Proc12_2B17;
-begin
-end;
-
 { ADDRESS: MAIN 0x000c2b17 }
 procedure TOptionenform.bildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
@@ -1182,10 +1155,6 @@ begin
     bild.Refresh
   else if (Drag.Active <> 0) and (Drag.Latched = 0) then
     Height := Drag.SavedHeight;
-end;
-
-procedure Proc12_2C72;
-begin
 end;
 
 { ADDRESS: MAIN 0x000c2c72 }
@@ -1279,10 +1248,6 @@ begin
       end;
     end;
   bild.Refresh;
-end;
-
-procedure Proc12_33CB;
-begin
 end;
 
 { ADDRESS: MAIN 0x000c33cb }

@@ -93,14 +93,11 @@ type
 procedure RefreshMenu;
 procedure DrawMenuRows(SelectedMode:Word);
 procedure MenuControlNoOp(UnusedReceiver:Pointer);
-procedure Far56CE(A0: Pointer);
 procedure HideMenu(Window: Pointer);
 procedure ShowMenu(var State:TMenuWindowState);
 procedure LoadMenuText(UnusedReceiver:Pointer);
 procedure InitializeMenu(var State:TMenuWindowState);
 procedure ReleaseMenuResources(Window: Pointer);
-function Far15F7(A0, A1: Word; A2, A3: Pointer): Boolean;
-procedure Far17E1(A0: Word; A1: Pointer);
 function CanExtendConstructionDragLine(A0,A1:Word):Boolean;
 function CanPlaceConstructionGroundTile(A0, A1: Word): Boolean;
 function CanPlaceConstructionCrossingTile(A0, A1: Word): Boolean;
@@ -160,19 +157,6 @@ end;
 function TMenuControlCalls.MouseUp(X,Y:Integer;Control:Pointer):Boolean;
 begin
   MouseUp:=False;
-end;
-
-procedure Far56CE(A0: Pointer);
-begin
-end;
-
-function Far15F7(A0, A1: Word; A2, A3: Pointer): Boolean;
-begin
-  Far15F7 := False;
-end;
-
-procedure Far17E1(A0: Word; A1: Pointer);
-begin
 end;
 
 { ADDRESS: MAIN 0x00100123 }
@@ -1511,8 +1495,4 @@ begin
   BlockRead(A0, Flags.Second, 1);
 end;
 {$I+}
-{ Synthetic CallersInit16 reachability fragment omitted:
-  not executed at unit init. Recovered procedure bodies are kept;
-  native startup is HOLIDAY.DPR module guard/CreateForm/Run.
-  Dummy nil arguments must never run. }
 end.

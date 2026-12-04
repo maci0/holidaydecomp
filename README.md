@@ -11,6 +11,14 @@ Readable names and source annotations are still being improved.
 
 [Knowledge base](docs/README.md) · [Status](STATUS.md) · [Form sources](src/main/forms/README.md)
 
+## Reconstruction status
+
+![Reconstruction metrics from canonical Rebrew status](assets/status.svg)
+
+The German packaged executable matches its reference byte for byte. English
+whole-file equality remains unfinished. Stored function verdicts and file equality
+measure different properties.
+
 ## Build the German EXE from a fresh checkout
 
 These commands are tested on Linux x86-64. Install Git, GNU Make, Docker and

@@ -1240,7 +1240,10 @@ class NativeRecoveryTest(unittest.TestCase):
         rows = [row for (module, va), row in load_metadata(ROOT).items()
                 if module == 'MAIN' and va >> 16 == 9 and row.get('file')]
         self.assertEqual(len(rows), 47)
-        self.assertEqual({row['file'] for row in rows}, {'src/main/MONITOR.PAS'})
+        game_rows = [row for row in rows if row['file'] == 'src/main/MONITOR.PAS']
+        stock_rows = [row for row in rows if row['file'] == 'library_delphi16_typinfo.h']
+        self.assertEqual((len(game_rows), len(stock_rows)), (43, 4))
+        self.assertTrue(all(row['kind'] == 'LIBRARY' for row in stock_rows))
         self.assertFalse((ROOT / 'src/main/HAUS.PAS').exists())
 
     def test_game_units_keep_native_segments_and_shared_bss_addresses(self) -> None:

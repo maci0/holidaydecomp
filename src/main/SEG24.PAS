@@ -11,61 +11,7 @@ interface
 uses ExtCtrls, Graphics;
 
 type
-  { The far-procedure directive above makes procedure variables far, so a table entry can
-    hold a loader-assigned selector:offset pair and still be callable. Without it an entry
-    is a near pointer and the far indirect call cannot be expressed at all (round 246). }
-  TDispatchMethod = procedure(Second, First: Word; P: Pointer);
-  { Wrapped in a record so `^TDispatch` is a NEAR pointer: the target loads it with
-    `mov di, [es:di + 9]`, and a pointer to an array type compiles far (round 252). }
-  { A Turbo Pascal `object` with virtual methods: the instance carries a NEAR VMT offset
-    at its start, the VMT lives in the data segment, and a virtual call compiles to
-    `mov di, [es:di + 9]` then `lcall [di + slot]`, exactly the target's pair (round 259). }
-  TDispatch = object
-    procedure Call(Second, First: Word; P: Pointer); virtual;
-    procedure Slot2(Second, First: Word; P: Pointer); virtual;
-    procedure Slot3(Second, First: Word; P: Pointer); virtual;
-    procedure Slot4(Second, First: Word; P: Pointer); virtual;
-    procedure Slot5(Second, First: Word; P: Pointer); virtual;
-    procedure Slot6(Second, First: Word; P: Pointer); virtual;
-  end;
-  PDispatch = ^TDispatch;
 
-  PControlProbeLayout = ^TControlProbeLayout;
-  TControlProbeLayout = packed record
-    Pad0: array[0..7] of Byte;
-    Flag: Byte;
-    Dispatch: TDispatch;   { an INLINE object: its first word at +0x09 is the VMT offset }
-    Top: SmallInt;
-    Left: SmallInt;
-    Width: SmallInt;
-    Height: SmallInt;
-    Word0F: Word;
-    Field15: SmallInt;
-    Field17: Word;
-    Field19: Word;
-    Field1B: SmallInt;
-    Field1D: SmallInt;
-    Field1F: SmallInt;
-    Pad21: array[0..$16] of Byte;   { 0x21 .. 0x37 }
-    Field38: Word;                  { 0x38 }
-    Pad3A: array[0..2] of Byte;     { 0x3a .. 0x3c }
-    Field3D: Word;                  { 0x3d }
-    Pad3F: Byte;                    { 0x3f }
-    Pad40: array[0..$CE] of Byte;   { through +0x10E }
-    Byte10F: Byte;                  { 0x10f }
-  end;
-  TControlBoundsObjectProbe = object
-    Top, Left, Width, Height: SmallInt;
-    Enabled: Byte;
-    constructor Init(E: Byte; W, H, T, L: SmallInt);
-  end;
-
-type
-  { The record the flag setters write and RectContains reads: four SmallInt
-    fields and a Byte, the nine-byte layout the constructor allocates. }
-  PControlBoundsObjectProbe = ^TControlBoundsObjectProbe;
-  PByteArray = ^TByteArray;
-  TByteArray = array[0..32767] of Byte;
   TBooleanControlBoundsView = packed record
     Top: Integer;
     Left: Integer;
@@ -288,28 +234,6 @@ type
   end;
   PBitmapListBaseMethods = ^TBitmapListBaseMethods;
 
-function HasRoom(R: PControlProbeLayout): Boolean;
-function HitTest(R: PControlProbeLayout; PointerX, PointerY: Word): Boolean;
-function Past1(R: PControlProbeLayout): Boolean;
-function RectContains(PointerX, PointerY: SmallInt; var R: TControlBoundsObjectProbe): Boolean;
-function SpanAtLeast(R: PControlProbeLayout): Boolean;
-procedure Empty0;
-procedure Empty2(a: LongInt);
-procedure Empty4(a: LongInt; b: LongInt);
-procedure EmptySevenA;
-procedure EmptySevenB;
-procedure EmptySevenC;
-procedure EmptySevenD;
-procedure EmptySevenE;
-procedure EmptySevenF;
-procedure EmptySevenG;
-procedure Flag0(P: PByteArray);
-procedure Flag1(P: PByteArray);
-procedure ForwardToTarget(Second, First: Word; var P: TControlProbeLayout);
-procedure ForwardedTarget(Second, First: Word; var P: TControlProbeLayout);
-procedure GuardedCall(Second, First: Word; var P: TControlProbeLayout);
-procedure GuardedCallEx(Second, First: Word; var P: TControlProbeLayout);
-procedure MakeNine(A, B, C: Word);
 procedure DrawControlBase(C: Pointer; var R);
 function HandleListPointerEventBase(A0, A1: Word; A2: Byte; A3, A4: Word; var A5: TControlBoundsView): Boolean;
 procedure DrawBitmapListBase(A0: Pointer; var A1);
@@ -323,9 +247,6 @@ procedure NotifySliderArrowPressBase(A0, A1: Word);
 procedure NotifySliderReleaseBase(A0, A1: Word);
 procedure NotifySliderPageStepBase(A0, A1: Word);
 procedure DrawTextInputBase(C: Pointer; var R);
-procedure ResetAndCall(Second, First: Word; var P: TControlProbeLayout);
-procedure SetFlagOne(var P: TControlProbeLayout);
-procedure SetFlagZero(var P: TControlProbeLayout);
 procedure MarkControlEnabled(var R: TControlBoundsView);
 procedure MarkControlDisabled(var R: TControlBoundsView);
 function ControlContainsPoint(PointerX, PointerY: SmallInt; var R: TControlBoundsView): Boolean;
@@ -506,117 +427,6 @@ begin
   Receiver.CallBaseRestoreBackground(C,Back);
 end;
 
-constructor TControlBoundsObjectProbe.Init(E: Byte; W, H, T, L: SmallInt);
-begin
-  Top := L;
-  Left := T;
-  Width := H;
-  Height := W;
-  Enabled := E;
-end;
-
-function HasRoom(R: PControlProbeLayout): Boolean;
-begin
-  HasRoom := (R^.Field1B > 0) and (R^.Field1B <= R^.Field1D);
-end;
-
-function HitTest(R: PControlProbeLayout; PointerX, PointerY: Word): Boolean;
-begin
-  HitTest := (R^.Flag <> 0) and (PointerX >= R^.Left) and (PointerY >= R^.Top)
-    and (R^.Left + R^.Width >= PointerX) and (R^.Top + R^.Height >= PointerY);
-end;
-
-function Past1(R: PControlProbeLayout): Boolean;
-begin
-  Past1 := R^.Field1F > 1;
-end;
-
-function RectContains(PointerX, PointerY: SmallInt; var R: TControlBoundsObjectProbe): Boolean;
-begin
-  RectContains := (R.Enabled <> 0) and (PointerX >= R.Left) and (PointerY >= R.Top) and
-                  (R.Left + R.Width >= PointerX) and (R.Top + R.Height >= PointerY);
-end;
-
-function SpanAtLeast(R: PControlProbeLayout): Boolean;
-begin
-  SpanAtLeast := (R^.Field1D - R^.Field15) >= R^.Field1F;
-end;
-
-procedure Empty0; begin end;
-
-procedure Empty2(a: LongInt); begin end;
-
-procedure Empty4(a: LongInt; b: LongInt); begin end;
-
-procedure EmptySevenA;
-begin
-end;
-
-procedure EmptySevenB;
-begin
-end;
-
-procedure EmptySevenC;
-begin
-end;
-
-procedure EmptySevenD;
-begin
-end;
-
-procedure EmptySevenE;
-begin
-end;
-
-procedure EmptySevenF;
-begin
-end;
-
-procedure EmptySevenG;
-begin
-end;
-
-procedure Flag0(P: PByteArray);
-begin
-  P^[8] := 0;
-end;
-
-procedure Flag1(P: PByteArray);
-begin
-  P^[8] := 1;
-end;
-
-procedure ForwardToTarget(Second, First: Word; var P: TControlProbeLayout);
-begin
-  ForwardedTarget(Second, First, P);
-end;
-
-procedure ForwardedTarget(Second, First: Word; var P: TControlProbeLayout);
-begin
-end;
-
-procedure GuardedCall(Second, First: Word; var P: TControlProbeLayout);
-var M: TDispatchMethod;
-begin
-  if P.Flag = 0 then
-  begin
-    P.Dispatch.Call(Second, First, @P);
-    M(Second, First, @P);
-  end;
-end;
-
-procedure GuardedCallEx(Second, First: Word; var P: TControlProbeLayout);
-begin
-  if P.Flag = 0 then
-    P.Dispatch.Slot6(Second, First, @P);
-end;
-
-procedure MakeNine(A, B, C: Word);
-var P: PControlProbeLayout;
-begin
-  New(P);
-end;
-
 procedure DrawControlBase(C: Pointer; var R);
 var Receiver: TBitmapControlBaseMethods absolute R;
 begin
@@ -689,49 +499,6 @@ procedure DrawTextInputBase(C: Pointer; var R);
 var Receiver: TTextInputBaseMethods absolute R;
 begin
   Receiver.CallBaseDraw(C);
-end;
-
-procedure ResetAndCall(Second, First: Word; var P: TControlProbeLayout);
-begin
-  if P.Byte10F <> 0 then
-  begin
-    P.Byte10F := 0;
-    P.Dispatch.Call(Second, First, @P);
-  end;
-end;
-
-procedure SetFlagOne(var P: TControlProbeLayout);
-begin
-  P.Flag := 1;
-end;
-
-procedure SetFlagZero(var P: TControlProbeLayout);
-begin
-  P.Flag := 0;
-end;
-
-procedure TDispatch.Call(Second, First: Word; P: Pointer);
-begin
-end;
-
-procedure TDispatch.Slot2(Second, First: Word; P: Pointer);
-begin
-end;
-
-procedure TDispatch.Slot3(Second, First: Word; P: Pointer);
-begin
-end;
-
-procedure TDispatch.Slot4(Second, First: Word; P: Pointer);
-begin
-end;
-
-procedure TDispatch.Slot5(Second, First: Word; P: Pointer);
-begin
-end;
-
-procedure TDispatch.Slot6(Second, First: Word; P: Pointer);
-begin
 end;
 
 { ADDRESS: ENGLISH 0x00190002 }
@@ -1439,8 +1206,4 @@ begin
   Insert(Char(A0),R.Text,R.Cursor);
  end;
 end;
-{ Synthetic CallersInit24 reachability fragment omitted:
-  not executed at unit init. Recovered procedure bodies are kept;
-  native startup is HOLIDAY.DPR module guard/CreateForm/Run.
-  Dummy nil arguments must never run. }
 end.

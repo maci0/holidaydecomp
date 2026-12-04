@@ -10,8 +10,6 @@ interface
 
 uses UBERMENU;
 
-function InMap19(Y, X: Word): Boolean;
-function Wrap19(N: Word): Word;
 function GetNearestMapCorner(Position: LongInt): LongInt;
 function IsActorNavigationTileClear(A1, A2, A3: Word): Boolean;
 procedure ChooseRandomActorTargetOrRemove(A0: Integer; A1: Word; A2: Integer);
@@ -27,24 +25,6 @@ var
 implementation
 
 uses BACKGROU, DUMMY, DATEN, SCHLUSS, ANIM, SOUND, MAP;
-
-function InMap19(Y, X: Word): Boolean;
-begin
-  InMap19 := (Y > 0) and (Y < 250) and (X > 0) and (X < 250);
-end;
-
-function Wrap19(N: Word): Word;
-var
-  R: Word;
-begin
-  if N > 7 then
-    R := N - 8
-  else if N < 0 then
-    R := N + 8
-  else
-    R := N;
-  Wrap19 := R;
-end;
 
 {$F-}
 { ADDRESS: MAIN 0x00130002 }
@@ -1558,8 +1538,4 @@ begin
   end;
   end;
 end;
-{ Synthetic CallersInit19 reachability fragment omitted:
-  not executed at unit init. Recovered procedure bodies are kept;
-  native startup is HOLIDAY.DPR module guard/CreateForm/Run.
-  Dummy nil arguments must never run. }
 end.
