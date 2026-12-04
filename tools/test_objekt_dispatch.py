@@ -42,7 +42,7 @@ class ObjektDispatchTest(unittest.TestCase):
         far_bodies = [header + ("begin Result:=0;end;" if header.startswith("function") else "begin end;")
                       for header in far_headers]
         (work / "BMATCHU.PAS").write_text(
-            "unit BMATCHU;{$F+}interface\nprocedure AdvanceActorSlotState(A0:Word);\nprocedure KeepBindings;\nimplementation\n"
+            "unit BMATCHU;{$F+}interface\n" + body.splitlines()[0] + "\nprocedure KeepBindings;\nimplementation\n"
             "uses MAP,DataVal,SOUND;\n" + "\n".join(far_bodies) + "\n{$F-}\n" + "\n".join(near_bodies)
             + "\n{$F+}\n" + body + "\nprocedure KeepBindings;var R:Word;begin\n"
             + 'ChooseRandomActorTargetOrRemove(0,0,0);UpdateActorNegativeYOffsets(0);UpdateActorNegativeXOffsets(0)\n'
