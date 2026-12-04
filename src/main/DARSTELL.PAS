@@ -299,8 +299,8 @@ type
   TFourColumnFrameTable = array[0..3, 0..3] of Byte;
   TSixColumnFrameTable = array[0..3, 0..5] of Byte;
 var
-  FourColumnFrames: TFourColumnFrameTable absolute KOMPASS.TblA;
-  SixColumnFrames: TSixColumnFrameTable absolute KOMPASS.TblB;
+  FourColumnFrames: TFourColumnFrameTable absolute KOMPASS.FourColumnFrameRotationBytes;
+  SixColumnFrames: TSixColumnFrameTable absolute KOMPASS.SixColumnFrameRotationBytes;
 begin
   case Tile.Kind of
     $b: RotateTileKindAndFrame := FourColumnFrames[Pred7c, Frame];
@@ -536,7 +536,7 @@ var
   Palette,Level:Byte;
   ObjectIndex,GroundIndex:Integer;
   AllowGround,HasObject:Boolean;
-  R:TState10 absolute G667E;
+  R:TState10 absolute SlopeRotationTablePtr;
   Roots:TRoots10 absolute Pad54DC;
   Extra:TExtra10 absolute Pad54EA;
   Objects:PRectsArray10 absolute Pad54F6;
@@ -980,17 +980,17 @@ var
   F: Text;
   B: Byte;
   W: Integer;
-  Values19: PBytes19 absolute G667E;
-  Values40: PBytes40 absolute G6682;
-  Values45: PBytes45 absolute G6686;
-  PairsA: PPairs absolute G668A;
-  PairsB: PPairs absolute G668E;
-  Strip20A: PStrip20 absolute G6692;
-  Strip27A: PStrip27 absolute G6696;
-  Strip20B: PStrip20 absolute G669A;
-  Strip27B: PStrip27 absolute G669E;
-  Grid12: PGrid12 absolute G66C2;
-  Grid8: PGrid8 absolute G66C6;
+  Values19: PBytes19 absolute SlopeRotationTablePtr;
+  Values40: PBytes40 absolute RotatedUpperGroundTilesPtr;
+  Values45: PBytes45 absolute RotatedLowerGroundTilesPtr;
+  PairsA: PPairs absolute RowStepXTablePtr;
+  PairsB: PPairs absolute RowStepYTablePtr;
+  Strip20A: PStrip20 absolute ColumnTileXOffsetsPtr;
+  Strip27A: PStrip27 absolute RowTileXOffsetsPtr;
+  Strip20B: PStrip20 absolute ColumnTileYOffsetsPtr;
+  Strip27B: PStrip27 absolute RowTileYOffsetsPtr;
+  Grid12: PGrid12 absolute RenderDamageRectsPtr;
+  Grid8: PGrid8 absolute RenderOwnerMarkRectsPtr;
   FilePath: String[144] absolute G4DE2;
 {$I-}
 begin
@@ -1082,70 +1082,70 @@ end;
 { ADDRESS: MAIN 0x000a2d4c }
 procedure AllocateAndLoadRenderTables;
 begin
-  GetMem(G66C2, 792);
-  GetMem(G66C6, 576);
-  GetMem(G667E, 76);
-  GetMem(G6682, 160);
-  GetMem(G6686, 180);
-  GetMem(G668A, 16);
-  GetMem(G668E, 16);
-  GetMem(G6692, 320);
-  GetMem(G6696, 432);
-  GetMem(G669A, 320);
-  GetMem(G669E, 432);
+  GetMem(RenderDamageRectsPtr, 792);
+  GetMem(RenderOwnerMarkRectsPtr, 576);
+  GetMem(SlopeRotationTablePtr, 76);
+  GetMem(RotatedUpperGroundTilesPtr, 160);
+  GetMem(RotatedLowerGroundTilesPtr, 180);
+  GetMem(RowStepXTablePtr, 16);
+  GetMem(RowStepYTablePtr, 16);
+  GetMem(ColumnTileXOffsetsPtr, 320);
+  GetMem(RowTileXOffsetsPtr, 432);
+  GetMem(ColumnTileYOffsetsPtr, 320);
+  GetMem(RowTileYOffsetsPtr, 432);
   LoadRenderTablesFromFile;
 end;
 
 { ADDRESS: MAIN 0x000a2df8 }
 procedure FreeRenderTables;
 begin
-  FreeMem(G667E, 76);
-  FreeMem(G6682, 160);
-  FreeMem(G6686, 180);
-  FreeMem(G668A, 16);
-  FreeMem(G668E, 16);
-  FreeMem(G6692, 320);
-  FreeMem(G6696, 432);
-  FreeMem(G669A, 320);
-  FreeMem(G669E, 432);
-  FreeMem(G66C2, 792);
-  FreeMem(G66C6, 576);
+  FreeMem(SlopeRotationTablePtr, 76);
+  FreeMem(RotatedUpperGroundTilesPtr, 160);
+  FreeMem(RotatedLowerGroundTilesPtr, 180);
+  FreeMem(RowStepXTablePtr, 16);
+  FreeMem(RowStepYTablePtr, 16);
+  FreeMem(ColumnTileXOffsetsPtr, 320);
+  FreeMem(RowTileXOffsetsPtr, 432);
+  FreeMem(ColumnTileYOffsetsPtr, 320);
+  FreeMem(RowTileYOffsetsPtr, 432);
+  FreeMem(RenderDamageRectsPtr, 792);
+  FreeMem(RenderOwnerMarkRectsPtr, 576);
 end;
 
 { ADDRESS: MAIN 0x000a2eaa }
 procedure WriteRenderState(var A0:File);
 {$I-}
 begin
-  BlockWrite(A0,G667E^,76);
-  BlockWrite(A0,G6682^,160);
-  BlockWrite(A0,G6686^,180);
-  BlockWrite(A0,G668A^,16);
-  BlockWrite(A0,G668E^,16);
-  BlockWrite(A0,G6692^,320);
-  BlockWrite(A0,G6696^,432);
-  BlockWrite(A0,G669A^,320);
-  BlockWrite(A0,G669E^,432);
-  BlockWrite(A0,W66A2,2);
-  BlockWrite(A0,W66A4,2);
-  BlockWrite(A0,W66A6,2);
-  BlockWrite(A0,W66A8,2);
-  BlockWrite(A0,W66AA,2);
-  BlockWrite(A0,W66AC,2);
-  BlockWrite(A0,W66AE,2);
-  BlockWrite(A0,W66B0,2);
-  BlockWrite(A0,W66B2,2);
-  BlockWrite(A0,W66B4,2);
-  BlockWrite(A0,W66B6,2);
-  BlockWrite(A0,W66B8,2);
-  BlockWrite(A0,W66BA,2);
-  BlockWrite(A0,B66BC,1);
-  BlockWrite(A0,B66BD,1);
-  BlockWrite(A0,B66BE,1);
-  BlockWrite(A0,B66BF,1);
-  BlockWrite(A0,B66C0,1);
-  BlockWrite(A0,B66C1,1);
-  BlockWrite(A0,G66C2^,792);
-  BlockWrite(A0,G66C6^,576);
+  BlockWrite(A0,SlopeRotationTablePtr^,76);
+  BlockWrite(A0,RotatedUpperGroundTilesPtr^,160);
+  BlockWrite(A0,RotatedLowerGroundTilesPtr^,180);
+  BlockWrite(A0,RowStepXTablePtr^,16);
+  BlockWrite(A0,RowStepYTablePtr^,16);
+  BlockWrite(A0,ColumnTileXOffsetsPtr^,320);
+  BlockWrite(A0,RowTileXOffsetsPtr^,432);
+  BlockWrite(A0,ColumnTileYOffsetsPtr^,320);
+  BlockWrite(A0,RowTileYOffsetsPtr^,432);
+  BlockWrite(A0,RenderSpanWidth,2);
+  BlockWrite(A0,RenderHalfWidth,2);
+  BlockWrite(A0,RenderObjectElevation,2);
+  BlockWrite(A0,RenderRowParity,2);
+  BlockWrite(A0,RenderColumnParity,2);
+  BlockWrite(A0,RenderExtraRowIndex,2);
+  BlockWrite(A0,RenderColumnIndex,2);
+  BlockWrite(A0,RenderScreenX,2);
+  BlockWrite(A0,RenderScreenY,2);
+  BlockWrite(A0,RenderDestinationY,2);
+  BlockWrite(A0,RenderLimitY,2);
+  BlockWrite(A0,RenderWorldX,2);
+  BlockWrite(A0,RenderWorldY,2);
+  BlockWrite(A0,RenderGroundMaskPending,1);
+  BlockWrite(A0,RenderTerrainElevation,1);
+  BlockWrite(A0,RenderSlopeKind,1);
+  BlockWrite(A0,RenderGroundKind,1);
+  BlockWrite(A0,RenderStructureKind,1);
+  BlockWrite(A0,RenderTileVariant,1);
+  BlockWrite(A0,RenderDamageRectsPtr^,792);
+  BlockWrite(A0,RenderOwnerMarkRectsPtr^,576);
 end;
 {$I+}
 
@@ -1153,36 +1153,36 @@ end;
 procedure ReadRenderState(var A0:File);
 {$I-}
 begin
-  BlockRead(A0,G667E^,76);
-  BlockRead(A0,G6682^,160);
-  BlockRead(A0,G6686^,180);
-  BlockRead(A0,G668A^,16);
-  BlockRead(A0,G668E^,16);
-  BlockRead(A0,G6692^,320);
-  BlockRead(A0,G6696^,432);
-  BlockRead(A0,G669A^,320);
-  BlockRead(A0,G669E^,432);
-  BlockRead(A0,W66A2,2);
-  BlockRead(A0,W66A4,2);
-  BlockRead(A0,W66A6,2);
-  BlockRead(A0,W66A8,2);
-  BlockRead(A0,W66AA,2);
-  BlockRead(A0,W66AC,2);
-  BlockRead(A0,W66AE,2);
-  BlockRead(A0,W66B0,2);
-  BlockRead(A0,W66B2,2);
-  BlockRead(A0,W66B4,2);
-  BlockRead(A0,W66B6,2);
-  BlockRead(A0,W66B8,2);
-  BlockRead(A0,W66BA,2);
-  BlockRead(A0,B66BC,1);
-  BlockRead(A0,B66BD,1);
-  BlockRead(A0,B66BE,1);
-  BlockRead(A0,B66BF,1);
-  BlockRead(A0,B66C0,1);
-  BlockRead(A0,B66C1,1);
-  BlockRead(A0,G66C2^,792);
-  BlockRead(A0,G66C6^,576);
+  BlockRead(A0,SlopeRotationTablePtr^,76);
+  BlockRead(A0,RotatedUpperGroundTilesPtr^,160);
+  BlockRead(A0,RotatedLowerGroundTilesPtr^,180);
+  BlockRead(A0,RowStepXTablePtr^,16);
+  BlockRead(A0,RowStepYTablePtr^,16);
+  BlockRead(A0,ColumnTileXOffsetsPtr^,320);
+  BlockRead(A0,RowTileXOffsetsPtr^,432);
+  BlockRead(A0,ColumnTileYOffsetsPtr^,320);
+  BlockRead(A0,RowTileYOffsetsPtr^,432);
+  BlockRead(A0,RenderSpanWidth,2);
+  BlockRead(A0,RenderHalfWidth,2);
+  BlockRead(A0,RenderObjectElevation,2);
+  BlockRead(A0,RenderRowParity,2);
+  BlockRead(A0,RenderColumnParity,2);
+  BlockRead(A0,RenderExtraRowIndex,2);
+  BlockRead(A0,RenderColumnIndex,2);
+  BlockRead(A0,RenderScreenX,2);
+  BlockRead(A0,RenderScreenY,2);
+  BlockRead(A0,RenderDestinationY,2);
+  BlockRead(A0,RenderLimitY,2);
+  BlockRead(A0,RenderWorldX,2);
+  BlockRead(A0,RenderWorldY,2);
+  BlockRead(A0,RenderGroundMaskPending,1);
+  BlockRead(A0,RenderTerrainElevation,1);
+  BlockRead(A0,RenderSlopeKind,1);
+  BlockRead(A0,RenderGroundKind,1);
+  BlockRead(A0,RenderStructureKind,1);
+  BlockRead(A0,RenderTileVariant,1);
+  BlockRead(A0,RenderDamageRectsPtr^,792);
+  BlockRead(A0,RenderOwnerMarkRectsPtr^,576);
 end;
 {$I+}
 end.

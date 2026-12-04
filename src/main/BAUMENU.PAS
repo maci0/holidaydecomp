@@ -1442,16 +1442,16 @@ begin
   Parity := (Column mod 2 + Integer(MAP.ViewportParityBias)) mod 2;
   Found := False;
   YOffset := -16;
-  WorldX := PColumnOffsets3(MAP.G6692)^[DATEN.Pred7c, Parity, Column] + MAP.ViewportOriginXSigned +
-    PRowOffsets3(MAP.G6696)^[DATEN.Pred7c, Parity, 0];
-  WorldY := PColumnOffsets3(MAP.G669A)^[DATEN.Pred7c, Parity, Column] + MAP.ViewportOriginYSigned +
-    PRowOffsets3(MAP.G669E)^[DATEN.Pred7c, Parity, 0];
+  WorldX := PColumnOffsets3(MAP.ColumnTileXOffsetsPtr)^[DATEN.Pred7c, Parity, Column] + MAP.ViewportOriginXSigned +
+    PRowOffsets3(MAP.RowTileXOffsetsPtr)^[DATEN.Pred7c, Parity, 0];
+  WorldY := PColumnOffsets3(MAP.ColumnTileYOffsetsPtr)^[DATEN.Pred7c, Parity, Column] + MAP.ViewportOriginYSigned +
+    PRowOffsets3(MAP.RowTileYOffsetsPtr)^[DATEN.Pred7c, Parity, 0];
   NextParity := 1 - Parity;
   repeat
     if (WorldX >= 0) and (WorldY >= 0) and (WorldX <= 250) and (WorldY <= 250) then
     begin
       Height := DARSTELL.GetViewCornerHeight(WorldX, WorldY);
-      Terrain := PTerrainMap3(MAP.G667E)^[DATEN.Pred7c, MAP.TerrainSlopeKindMap^[WorldX, WorldY]];
+      Terrain := PTerrainMap3(MAP.SlopeRotationTablePtr)^[DATEN.Pred7c, MAP.TerrainSlopeKindMap^[WorldX, WorldY]];
     end
     else
     begin
@@ -1465,12 +1465,12 @@ begin
       Found := True;
       YOffset := YOffset - 16;
       NextParity := 1 - NextParity;
-      WorldX := WorldX - PStepOffsets3(MAP.G668A)^[DATEN.Pred7c, NextParity];
-      WorldY := WorldY - PStepOffsets3(MAP.G668E)^[DATEN.Pred7c, NextParity];
+      WorldX := WorldX - PStepOffsets3(MAP.RowStepXTablePtr)^[DATEN.Pred7c, NextParity];
+      WorldY := WorldY - PStepOffsets3(MAP.RowStepYTablePtr)^[DATEN.Pred7c, NextParity];
       if (WorldX >= 0) and (WorldY >= 0) and (WorldX <= 250) and (WorldY <= 250) then
       begin
         Height := DARSTELL.GetViewCornerHeight(WorldX, WorldY);
-        Terrain := PTerrainMap3(MAP.G667E)^[DATEN.Pred7c, MAP.TerrainSlopeKindMap^[WorldX, WorldY]];
+        Terrain := PTerrainMap3(MAP.SlopeRotationTablePtr)^[DATEN.Pred7c, MAP.TerrainSlopeKindMap^[WorldX, WorldY]];
       end
       else
       begin
@@ -1485,8 +1485,8 @@ begin
         PFramePointer3(@MAP.Pad54DC[2])^^[Terrain, 1] + PixelX,
         PFramePointer3(@MAP.Pad54DC[2])^^[Terrain, 2] + PixelY) = 0 then
       begin
-        ResultPoint.X := WorldX - PStepOffsets3(MAP.G668A)^[DATEN.Pred7c, 1 - NextParity];
-        ResultPoint.Y := WorldY - PStepOffsets3(MAP.G668E)^[DATEN.Pred7c, 1 - NextParity];
+        ResultPoint.X := WorldX - PStepOffsets3(MAP.RowStepXTablePtr)^[DATEN.Pred7c, 1 - NextParity];
+        ResultPoint.Y := WorldY - PStepOffsets3(MAP.RowStepYTablePtr)^[DATEN.Pred7c, 1 - NextParity];
       end
       else
       begin
@@ -1495,8 +1495,8 @@ begin
       end;
     end;
     YOffset := YOffset + 16;
-    WorldX := WorldX + PStepOffsets3(MAP.G668A)^[DATEN.Pred7c, NextParity];
-    WorldY := WorldY + PStepOffsets3(MAP.G668E)^[DATEN.Pred7c, NextParity];
+    WorldX := WorldX + PStepOffsets3(MAP.RowStepXTablePtr)^[DATEN.Pred7c, NextParity];
+    WorldY := WorldY + PStepOffsets3(MAP.RowStepYTablePtr)^[DATEN.Pred7c, NextParity];
     NextParity := 1 - NextParity;
   until Found;
 end;

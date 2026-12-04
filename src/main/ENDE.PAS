@@ -55,10 +55,10 @@ type
   PBoundsRows347D = ^TBoundsRows347D;
 begin
   PointInEndMenuRegion := GFX.PointWithinBounds(A0, A1,
-    PBoundsRows347D(@Data1812[DATEN.EndMenuBoundsOffset])^[A2].AMin,
-    PBoundsRows347D(@Data1812[DATEN.EndMenuBoundsOffset])^[A2].BMin,
-    PBoundsRows347D(@Data1812[DATEN.EndMenuBoundsOffset])^[A2].AMax,
-    PBoundsRows347D(@Data1812[DATEN.EndMenuBoundsOffset])^[A2].BMax);
+    PBoundsRows347D(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[A2].AMin,
+    PBoundsRows347D(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[A2].BMin,
+    PBoundsRows347D(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[A2].AMax,
+    PBoundsRows347D(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[A2].BMax);
 end;
 {$F+}
 
@@ -81,15 +81,15 @@ begin
   Src := Graphics.TBitmap(PPointer34CA(@MAP.Pad6616[0])^).Canvas.Handle;
   Dest := PView34CA(A1)^.Image.Canvas.Handle;
   WinProcs.BitBlt(Dest,
-    PBoundsRows34CA(@Data1812[DATEN.EndMenuBoundsOffset])^[A0].AMin,
-    PBoundsRows34CA(@Data1812[DATEN.EndMenuBoundsOffset])^[A0].BMin,
-    PBoundsRows34CA(@Data1812[DATEN.EndMenuBoundsOffset])^[A0].AMax -
-      PBoundsRows34CA(@Data1812[DATEN.EndMenuBoundsOffset])^[A0].AMin + 1,
-    PBoundsRows34CA(@Data1812[DATEN.EndMenuBoundsOffset])^[A0].BMax -
-      PBoundsRows34CA(@Data1812[DATEN.EndMenuBoundsOffset])^[A0].BMin + 1,
+    PBoundsRows34CA(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[A0].AMin,
+    PBoundsRows34CA(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[A0].BMin,
+    PBoundsRows34CA(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[A0].AMax -
+      PBoundsRows34CA(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[A0].AMin + 1,
+    PBoundsRows34CA(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[A0].BMax -
+      PBoundsRows34CA(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[A0].BMin + 1,
     Src,
-    PBoundsRows34CA(@Data1812[DATEN.EndMenuBoundsOffset])^[A0].AMin,
-    PBoundsRows34CA(@Data1812[DATEN.EndMenuBoundsOffset])^[A0].BMin, $00CC0020);
+    PBoundsRows34CA(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[A0].AMin,
+    PBoundsRows34CA(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[A0].BMin, $00CC0020);
 end;
 
 { ADDRESS: MAIN 0x00043588 }
@@ -107,10 +107,10 @@ type
   PBoundsRows3588 = ^TBoundsRows3588;
 begin
   GFX.DrawBitmapText(PView3588(A2)^.Image, 9,
-    PBoundsRows3588(@Data1812[DATEN.EndMenuBoundsOffset])^[A0].AMin + 3,
-    PBoundsRows3588(@Data1812[DATEN.EndMenuBoundsOffset])^[A0].BMin + 2,
-    PBoundsRows3588(@Data1812[DATEN.EndMenuBoundsOffset])^[A0].AMax -
-      PBoundsRows3588(@Data1812[DATEN.EndMenuBoundsOffset])^[A0].AMin,
+    PBoundsRows3588(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[A0].AMin + 3,
+    PBoundsRows3588(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[A0].BMin + 2,
+    PBoundsRows3588(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[A0].AMax -
+      PBoundsRows3588(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[A0].AMin,
     1, 1, A1);
 end;
 
@@ -129,10 +129,10 @@ type
   PBoundsRows3603 = ^TBoundsRows3603;
 begin
   GFX.DrawBitmapText(PView3603(A2)^.Image, 9,
-    PBoundsRows3603(@Data1812[DATEN.EndMenuBoundsOffset])^[A0].AMin + 2,
-    PBoundsRows3603(@Data1812[DATEN.EndMenuBoundsOffset])^[A0].BMin + 1,
-    PBoundsRows3603(@Data1812[DATEN.EndMenuBoundsOffset])^[A0].AMax -
-      PBoundsRows3603(@Data1812[DATEN.EndMenuBoundsOffset])^[A0].AMin,
+    PBoundsRows3603(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[A0].AMin + 2,
+    PBoundsRows3603(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[A0].BMin + 1,
+    PBoundsRows3603(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[A0].AMax -
+      PBoundsRows3603(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[A0].AMin,
     1, 1, A1);
 end;
 
@@ -177,12 +177,12 @@ begin
   6, 4: Src := Graphics.TBitmap(PPointer36CE(@MAP.Pad6616[4])^).Canvas.Handle;
   end;
   WinProcs.BitBlt(Dest,
-    PBoundsRows36CE(@Data1812[DATEN.EndMenuBoundsOffset])^[A0].AMin,
-    PBoundsRows36CE(@Data1812[DATEN.EndMenuBoundsOffset])^[A0].BMin,
-    PBoundsRows36CE(@Data1812[DATEN.EndMenuBoundsOffset])^[A0].AMax -
-      PBoundsRows36CE(@Data1812[DATEN.EndMenuBoundsOffset])^[A0].AMin + 1,
-    PBoundsRows36CE(@Data1812[DATEN.EndMenuBoundsOffset])^[A0].BMax -
-      PBoundsRows36CE(@Data1812[DATEN.EndMenuBoundsOffset])^[A0].BMin + 1,
+    PBoundsRows36CE(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[A0].AMin,
+    PBoundsRows36CE(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[A0].BMin,
+    PBoundsRows36CE(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[A0].AMax -
+      PBoundsRows36CE(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[A0].AMin + 1,
+    PBoundsRows36CE(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[A0].BMax -
+      PBoundsRows36CE(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[A0].BMin + 1,
     Src, 0, 0, $00CC0020);
   case A0 of
   6: DrawPressedEndMenuButtonCaption(A0, PTexts36CE(PPointer36CE(@MAP.Pad734E[0])^)^[3], @A1^);
@@ -296,7 +296,7 @@ begin
       end;
     end
     else if MAP.Pad6616[8] = 2 then
-      Height := PHeight395F(@Data1812[DATEN.EndMenuBoundsOffset + 6])^ + 1;
+      Height := PHeight395F(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset + 6])^ + 1;
     MAP.Pad6616[8] := 0;
   end;
 end;
@@ -321,49 +321,49 @@ begin
   DrawReleasedEndMenuButtonCaption(6, PTexts3AAD(PPointer3AAD(@MAP.Pad734E[0])^)^[3], @A0^);
   DrawReleasedEndMenuButtonCaption(4, PTexts3AAD(PPointer3AAD(@MAP.Pad734E[0])^)^[4], @A0^);
   GFX.DrawBitmapText(PView3AAD(A0)^.Image, 1,
-    PBoundsRows3AAD(@Data1812[DATEN.EndMenuBoundsOffset])^[2].AMin,
-    PBoundsRows3AAD(@Data1812[DATEN.EndMenuBoundsOffset])^[2].BMin + 1,
-    PBoundsRows3AAD(@Data1812[DATEN.EndMenuBoundsOffset])^[2].AMax -
-      PBoundsRows3AAD(@Data1812[DATEN.EndMenuBoundsOffset])^[2].AMin,
+    PBoundsRows3AAD(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[2].AMin,
+    PBoundsRows3AAD(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[2].BMin + 1,
+    PBoundsRows3AAD(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[2].AMax -
+      PBoundsRows3AAD(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[2].AMin,
     1, 1, PTexts3AAD(PPointer3AAD(@MAP.Pad734E[0])^)^[1]);
   GFX.DrawBitmapText(PView3AAD(A0)^.Image, 7,
-    PBoundsRows3AAD(@Data1812[DATEN.EndMenuBoundsOffset])^[3].AMin,
-    PBoundsRows3AAD(@Data1812[DATEN.EndMenuBoundsOffset])^[3].BMin,
-    PBoundsRows3AAD(@Data1812[DATEN.EndMenuBoundsOffset])^[3].AMax -
-      PBoundsRows3AAD(@Data1812[DATEN.EndMenuBoundsOffset])^[3].AMin,
+    PBoundsRows3AAD(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[3].AMin,
+    PBoundsRows3AAD(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[3].BMin,
+    PBoundsRows3AAD(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[3].AMax -
+      PBoundsRows3AAD(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[3].AMin,
     1, 1, PTexts3AAD(PPointer3AAD(@MAP.Pad734E[0])^)^[2]);
 end;
 
 { ADDRESS: MAIN 0x00043b5f }
 procedure TEndeform.FormShow;
 type
-  TBitmap3B5F = Graphics.TBitmap;
-  PBitmap3B5F = ^TBitmap3B5F;
-  TRoot3B5F = string;
-  PRoot3B5F = ^TRoot3B5F;
-  PSize3B5F = ^Integer;
-  PReceiver3B5F = ^Byte;
+  TEndMenuBitmap = Graphics.TBitmap;
+  PEndMenuBitmap = ^TEndMenuBitmap;
+  TBitmapDirectoryPath = string;
+  PBitmapDirectoryPath = ^TBitmapDirectoryPath;
+  PEndMenuExtent = ^Integer;
+  PEndMenuReceiverByte = ^Byte;
 var Src, Dest: Word;
 begin
   PauseMainAnimationTimer;
   DATEN.SaveAndDisableOtherWindows(3);
   Enabled := True;
-  Top := (Integer(MAP.W54FE) - PSize3B5F(@Data1812[DATEN.EndMenuBoundsOffset + 6])^) div 2;
-  Left := (Integer(MAP.W54FC) - PSize3B5F(@Data1812[DATEN.EndMenuBoundsOffset + 4])^) div 2;
-  Width := PSize3B5F(@Data1812[DATEN.EndMenuBoundsOffset + 4])^ + 1;
-  Height := PSize3B5F(@Data1812[DATEN.EndMenuBoundsOffset + 6])^ + 1;
+  Top := (Integer(MAP.W54FE) - PEndMenuExtent(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset + 6])^) div 2;
+  Left := (Integer(MAP.W54FC) - PEndMenuExtent(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset + 4])^) div 2;
+  Width := PEndMenuExtent(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset + 4])^ + 1;
+  Height := PEndMenuExtent(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset + 6])^ + 1;
   EndeImage.Top := 0;
   EndeImage.Left := 0;
-  EndeImage.Width := PSize3B5F(@Data1812[DATEN.EndMenuBoundsOffset + 4])^ + 1;
-  EndeImage.Height := PSize3B5F(@Data1812[DATEN.EndMenuBoundsOffset + 6])^ + 1;
-  PBitmap3B5F(@MAP.Pad6616[0])^ := Graphics.TBitmap.Create;
-  PBitmap3B5F(@MAP.Pad6616[0])^.LoadFromFile(PRoot3B5F(@MAP.G4F98[0])^ + 'Exitform.BMP');
-  PBitmap3B5F(@MAP.Pad6616[4])^ := Graphics.TBitmap.Create;
-  PBitmap3B5F(@MAP.Pad6616[4])^.LoadFromFile(PRoot3B5F(@MAP.G4F98[0])^ + 'BilButPr.BMP');
-  Src := PBitmap3B5F(@MAP.Pad6616[0])^.Canvas.Handle;
+  EndeImage.Width := PEndMenuExtent(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset + 4])^ + 1;
+  EndeImage.Height := PEndMenuExtent(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset + 6])^ + 1;
+  PEndMenuBitmap(@MAP.Pad6616[0])^ := Graphics.TBitmap.Create;
+  PEndMenuBitmap(@MAP.Pad6616[0])^.LoadFromFile(PBitmapDirectoryPath(@MAP.G4F98[0])^ + 'Exitform.BMP');
+  PEndMenuBitmap(@MAP.Pad6616[4])^ := Graphics.TBitmap.Create;
+  PEndMenuBitmap(@MAP.Pad6616[4])^.LoadFromFile(PBitmapDirectoryPath(@MAP.G4F98[0])^ + 'BilButPr.BMP');
+  Src := PEndMenuBitmap(@MAP.Pad6616[0])^.Canvas.Handle;
   Dest := EndeImage.Canvas.Handle;
   WinProcs.BitBlt(Dest, 0, 0, Width, Height, Src, 0, 0, $00CC0020);
-  DrawEndMenuCaptions(@PReceiver3B5F(Self)^);
+  DrawEndMenuCaptions(@PEndMenuReceiverByte(Self)^);
   EndeImage.Refresh;
 end;
 

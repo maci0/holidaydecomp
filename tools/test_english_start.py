@@ -43,8 +43,8 @@ def _fixture():
                             "Ofs(MAP.StartScenarioModeActive)", "Ofs(MAP.W54FC)", "Ofs(MAP.W54FE)",
                             "Ofs(MAP.G4F98)", "Ofs(MAP.UpgradeDirectoryPath)", "Ofs(MAP.StartNormalModeCaption)",
                             "Ofs(MAP.StartScenarioModeCaption)"]
-    init_expressions = ["Ofs(DATEN.Data0000_008C)", "Ofs(DATEN.G0092)", "Ofs(DATEN.G0090)",
-                        "Ofs(DATEN.G008E)", "Ofs(DATEN.Data1400[120])", "Ofs(DATEN.G008A)",
+    init_expressions = ["Ofs(DATEN.Data0000_008C)", "Ofs(DATEN.GeneratedRiverCount)", "Ofs(DATEN.TerrainPresetColumn)",
+                        "Ofs(DATEN.TerrainPresetRow)", "Ofs(DATEN.Data1400[120])", "Ofs(DATEN.G008A)",
                         "Ofs(MAP.ShutdownObjects[0])", "Ofs(MAP.ShutdownObjects[1])", "Ofs(Application)",
                         "Ofs(DATEN.Data0A00[2])"]
     init_captures = "\n".join(f" InitCaptured[{index}]:={expression};" for index, expression in enumerate(init_expressions))

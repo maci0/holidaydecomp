@@ -1,4 +1,5 @@
-"""Stage Pascal initializers and encode German resources from tracked source."""
+"""Stage Pascal initializers and encode edition-specific resources from tracked source."""
+import argparse
 from pathlib import Path
 import json
 import re
@@ -32,7 +33,11 @@ def icon_resources(model):
     return icon, resources
 
 
-def prepare(root=ROOT):
+def prepare(root=ROOT, target="main"):
+    model_path, resource_name = {
+        "main": ("src/main/forms/layouts.json", "HOLIDAY.RES"),
+        "english": ("src/english/forms/layouts.json", "HOLIDAYE.RES"),
+    }[target]
     source = root / 'src/main'
     data = root / 'src/data'
     for include in sorted(data.glob('*.INC')):
@@ -41,14 +46,16 @@ def prepare(root=ROOT):
         shutil.copyfile(include, source / include.name)
     shutil.copyfile(root / 'src/runtime/SDKPRIM.INC', source / 'SDKPRIM.INC')
     icon, prefix = icon_resources(json.loads((data / 'icon.json').read_text()))
-    forms = load_forms(source / 'forms/layouts.json')
+    forms = load_forms(root / model_path)
     main = next(form for form in forms if form.cls == 'THauptschirm')
     if any(name == 'Icon.Data' for name, _ in main.props):
         raise ValueError('Icon.Data already has a source owner')
     main.props.insert(10, ('Icon.Data', dfm.Binary(icon)))
-    (source / 'HOLIDAY.RES').write_bytes(prefix + resource(forms))
-    print('Prepared German form resources and owner data includes from source')
+    (source / resource_name).write_bytes(prefix + resource(forms))
+    print(f"Prepared {resource_name} and owner data includes from source")
 
 
 if __name__ == '__main__':
-    prepare()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("target", nargs="?", choices=("main", "english"), default="main")
+    prepare(target=parser.parse_args().target)

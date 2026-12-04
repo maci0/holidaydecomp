@@ -44,7 +44,7 @@ class Seg15ViewTest(unittest.TestCase):
         import decompile
         source = (ROOT / "src/main/SEG15.PAS").read_text()
         start = source.index("procedure RemoveLinkedActorsForSelectedKinds(")
-        used = re.search(r"case MAP\.(\w+)\^\[A1, A0\]", source[start:])[1]
+        used = re.search(r"case MAP\.(\w+)\^\[TileX, TileY\]", source[start:])[1]
         owner = (ROOT / "src/main/MAP.PAS").read_text()
         block = owner[owner.index("  TerrainHeightMap: PGrid22;"):owner.index("  TileVisualVariantMap: PGrid22;")]
         names = re.findall(r"(\w+): PGrid22;", block)

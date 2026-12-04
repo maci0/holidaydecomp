@@ -48,44 +48,47 @@ uses DATEN, BAUMENU, GFX, DARSTELL, SCHLUSS, GELDMENU, UBERMENU, ANIM, EREIGN, S
 { ADDRESS: MAIN 0x000f0002 }
 procedure TriggerPhaseScheduledNodeEvents;
 type
- P44=^T44;
- T44=packed record
+ PClassZeroEventNodeView=^TClassZeroEventNodeView;
+ TClassZeroEventNodeView=packed record
   Kind:Byte;Flags:array[0..1]of Byte;
   case Byte of
-   0:(X,Y:SmallInt;B7:Byte;Next:P44;
-      Gap:array[0..3]of Byte;F10:SmallInt;Rest:array[0..25]of Byte);
+   0:(X,Y:SmallInt;B7:Byte;Next:PClassZeroEventNodeView;
+      Gap:array[0..3]of Byte;Count:SmallInt;Rest:array[0..25]of Byte);
    1:(XY:LongInt);
  end;
- P27=^T27;
- T27=packed record
+ PSecondListEventNodeView=^TSecondListEventNodeView;
+ TSecondListEventNodeView=packed record
   Kind:Byte;Flags:array[0..1]of Byte;
   case Byte of
-   0:(X,Y:SmallInt;B7:Byte;Next:P27;
-      Gap:array[0..8]of Byte;F15:Byte;Rest:array[0..4]of Byte);
+   0:(X,Y:SmallInt;B7:Byte;Next:PSecondListEventNodeView;
+      Gap:array[0..8]of Byte;SpawnThreshold:Byte;Rest:array[0..4]of Byte);
    1:(XY:LongInt);
  end;
- TShape=packed record Opaque:array[0..5]of Byte;S6:SmallInt;Rest:array[0..11]of Byte;end;
+ TShape=packed record Opaque:array[0..5]of Byte;Capacity:SmallInt;Rest:array[0..11]of Byte;end;
  TShapes=array[0..0]of TShape;PShapes=^TShapes;
+const
+  SpawnPhaseCount = 30;
+  ChancePercentRange = 100;
 var
-  Head44: P44 absolute MAP.W6F10;
-  Head27: P27 absolute MAP.W6F14;
- First:P44;Second:P27;
+  ClassZeroNodeHead: PClassZeroEventNodeView absolute MAP.W6F10;
+  SecondEventNodeHead: PSecondListEventNodeView absolute MAP.W6F14;
+ First:PClassZeroEventNodeView;Second:PSecondListEventNodeView;
 begin
- First:=Head44;
+ First:=ClassZeroNodeHead;
  while First<>nil do
  begin
   with First^ do
-   if LongInt(FramePhase)=(LongInt(X)+LongInt(Y)) mod 30 then
-    if Random(100)<(LongInt(F10)*100) div LongInt(PShapes(MAP.G7372)^[Kind].S6) then
+   if LongInt(FramePhase)=(LongInt(X)+LongInt(Y)) mod SpawnPhaseCount then
+    if Random(ChancePercentRange)<(LongInt(Count)*ChancePercentRange) div LongInt(PShapes(MAP.G7372)^[Kind].Capacity) then
      EREIGN.SpawnActorsForTileKind(XY);
   First:=First^.Next;
  end;
- Second:=Head27;
+ Second:=SecondEventNodeHead;
  while Second<>nil do
  begin
   with Second^ do
-   if LongInt(FramePhase)=(LongInt(X)*LongInt(Y)) mod 30 then
-    if F15>Random(100) then EREIGN.SpawnActorsForTileKind(XY);
+   if LongInt(FramePhase)=(LongInt(X)*LongInt(Y)) mod SpawnPhaseCount then
+    if SpawnThreshold>Random(ChancePercentRange) then EREIGN.SpawnActorsForTileKind(XY);
   Second:=Second^.Next;
  end;
 end;
@@ -665,10 +668,10 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000f15d9 }
-procedure RegisterPendingPlacement(A0, A1, A2: Byte; A3: ShortInt);
+procedure RegisterPendingPlacement(TileX, TileY, TileKind: Byte; CategoryIndex: ShortInt);
 type
   TPlayer = packed record
-    Values: array[0..12] of LongInt;
+    CategoryPlacementTotals: array[0..12] of LongInt;
   end;
   TPlayers = array[2..8] of TPlayer;
   PPlayers = ^TPlayers;
@@ -678,7 +681,7 @@ type
   end;
   TTile = packed record
     Opaque: array[0..5] of Byte;
-    Value: SmallInt;
+    Capacity: SmallInt;
     Rest: array[0..11] of Byte;
   end;
   TTiles = array[0..0] of TTile;
@@ -687,19 +690,20 @@ var
   Storage: TStorage absolute MAP.Pad64F6;
   Owner: Byte;
 begin
-  Owner := MAP.TileOwnerIdMap^[A0, A1];
-  SCHLUSS.AddPlacementNode(A0, A1, A2, Byte(A3));
+  Owner := MAP.TileOwnerIdMap^[TileX, TileY];
+  SCHLUSS.AddPlacementNode(TileX, TileY, TileKind, Byte(CategoryIndex));
   if (Owner >= 2) and (Owner <= DATEN.Data1400[$79]) then
-    Storage.Players^[Owner].Values[A3] := Storage.Players^[Owner].Values[A3] +
-      PTiles(MAP.G7372)^[A2].Value;
+    Storage.Players^[Owner].CategoryPlacementTotals[CategoryIndex] :=
+      Storage.Players^[Owner].CategoryPlacementTotals[CategoryIndex] +
+      PTiles(MAP.G7372)^[TileKind].Capacity;
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x000f1684 }
-procedure RemoveTileRegionContributions(A0, A1, A2: Byte);
+procedure RemoveTileRegionContributions(TileX, TileY, TileKind: Byte);
 begin
-  SubtractTileFromRegionStatistics(A0, A1, A2);
+  SubtractTileFromRegionStatistics(TileX, TileY, TileKind);
 end;
 {$F+}
 
@@ -878,11 +882,11 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000f1a66 }
-procedure SetClassifiedNodeStateAtPoint(A0, A1: SmallInt; Flag: Byte);
+procedure SetClassifiedNodeStateAtPoint(TileY, TileX: SmallInt; NodeState: Byte);
 type
   PItem = ^TItem;
   TItem = packed record
-    F0, F1, F2: Byte;
+    F0, F1, State: Byte;
     X, Y: Word;
     F7: Byte;
     Next: PItem;
@@ -902,7 +906,7 @@ var
   Point: GFX.TMapPoint;
 begin
   Found := False;
-  GFX.NormalizeMapPoint(MAP.PLong22(@A1)^, Point);
+  GFX.NormalizeMapPoint(MAP.PLong22(@TileX)^, Point);
   case DATEN.ClassCategories[PTiles(MAP.G7372)^[MAP.StructureTileKindMap^[Point.X, Point.Y]].ClassID] of
     0:
       begin
@@ -911,7 +915,7 @@ begin
         begin
           if (First^.X = Point.X) and (First^.Y = Point.Y) then
           begin
-            First^.F2 := Flag;
+            First^.State := NodeState;
             Found := True;
           end;
           First := First^.Next;
@@ -924,7 +928,7 @@ begin
         begin
           if (Second^.X = Point.X) and (Second^.Y = Point.Y) then
           begin
-            Second^.F2 := Flag;
+            Second^.State := NodeState;
             Found := True;
           end;
           Second := Second^.Next;
@@ -1167,7 +1171,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000f267e }
-procedure ClearStoredNodeAuxiliaryTiles(A0, A1: Word);
+procedure ClearStoredNodeAuxiliaryTiles(TileY, TileX: Word);
 type
   PItem = ^TItem;
   TItem = packed record
@@ -1176,8 +1180,8 @@ type
     F7: Byte;
     Next: PItem;
     Opaque: array[0..10] of Byte;
-    Slots: array[1..5] of GFX.TMapPoint;
-    Count: Byte;
+    AuxiliaryTilePositions: array[1..5] of GFX.TMapPoint;
+    AuxiliaryTileCount: Byte;
   end;
   TTile = packed record
     Opaque: array[0..9] of Byte;
@@ -1191,17 +1195,17 @@ var
   Current: PItem;
   I: Byte;
 begin
-  case PTiles(MAP.G7372)^[MAP.StructureTileKindMap^[A1, A0]].ClassID of
+  case PTiles(MAP.G7372)^[MAP.StructureTileKindMap^[TileX, TileY]].ClassID of
     0, 1:
       begin
         Current := Head;
         while Current <> nil do
         begin
           with Current^ do
-            if (X = A1) and (Y = A0) then
+            if (X = TileX) and (Y = TileY) then
             begin
-              for I := 1 to Count do
-                DATEN.ClearMiddleTileAtPosition(MAP.PLong22(@Slots[I].X)^);
+              for I := 1 to AuxiliaryTileCount do
+                DATEN.ClearMiddleTileAtPosition(MAP.PLong22(@AuxiliaryTilePositions[I].X)^);
               Current := nil;
             end
             else
@@ -1214,10 +1218,10 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000f273a }
-procedure RemoveLinkedActorsForSelectedKinds(A0, A1: Word);
+procedure RemoveLinkedActorsForSelectedKinds(TileY, TileX: Word);
 begin
-  case MAP.StructureTileKindMap^[A1, A0] of
-    $1A, $0A, $1B, $6D: ANIM.RemoveOriginLinkedActors(A0, A1);
+  case MAP.StructureTileKindMap^[TileX, TileY] of
+    $1A, $0A, $1B, $6D: ANIM.RemoveOriginLinkedActors(TileY, TileX);
   end;
 end;
 {$F+}

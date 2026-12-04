@@ -215,10 +215,16 @@ class LaneBodiesTest(unittest.TestCase):
         body = next(body for decl,body,_ in gen_tree._RECOVERED_FREE_BODIES[10] if decl==declaration)
         source = ROOT/f'.scratch/g10-render-stream-{offset:04x}.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n'+declaration+'\nimplementation\n'
-                          'var G667E,G6682,G6686,G668A,G668E,G6692,G6696,G669A,G669E:Pointer;\n'
-                          'W66A2,W66A4,W66A6,W66A8,W66AA,W66AC,W66AE,W66B0,W66B2,W66B4,W66B6,W66B8,W66BA:Word;\n'
-                          'B66BC,B66BD,B66BE,B66BF,B66C0,B66C1:Byte;G66C2,G66C6:Pointer;Anchor:Word;\n'+body+
-                          f'\nprocedure Run;var F:File;begin {name}(F);Anchor:=Ofs(G667E);end;\nend.\n')
+                          'var SlopeRotationTablePtr,RotatedUpperGroundTilesPtr,RotatedLowerGroundTilesPtr,\n'
+                          '  RowStepXTablePtr,RowStepYTablePtr,ColumnTileXOffsetsPtr,\n'
+                          '  RowTileXOffsetsPtr,ColumnTileYOffsetsPtr,RowTileYOffsetsPtr:Pointer;\n'
+                          'RenderSpanWidth,RenderHalfWidth,RenderObjectElevation,RenderRowParity,RenderColumnParity,\n'
+                          '  RenderExtraRowIndex,RenderColumnIndex,RenderScreenX,RenderScreenY,RenderDestinationY,\n'
+                          '  RenderLimitY,RenderWorldX,RenderWorldY:Word;\n'
+                          'RenderGroundMaskPending,RenderTerrainElevation,RenderSlopeKind,\n'
+                          '  RenderGroundKind,RenderStructureKind,RenderTileVariant:Byte;\n'
+                          '  RenderDamageRectsPtr,RenderOwnerMarkRectsPtr:Pointer;Anchor:Word;\n'+body+
+                          f'\nprocedure Run;var F:File;begin {name}(F);Anchor:=Ofs(SlopeRotationTablePtr);end;\nend.\n')
         probes = byte_match.compile_probe(source,f'g10-render-stream-{offset:04x}','Run;','-$S-')
         self.assertTrue(probes)
         original = native.segments[10].data[offset:offset+656]
@@ -671,8 +677,8 @@ class LaneBodiesTest(unittest.TestCase):
         self.assertEqual((split.source,split.flags&3,split.target2),(3,1,34))
         body = next(b for d,b,_ in gen_tree._RECOVERED_FREE_BODIES[10] if d=='procedure RenderMapColumns(First,Last,Shift:Integer);')
         source = ROOT/'.scratch/g10-layered-renderer-test.pas'
-        source.write_text('unit BMATCHU;\n{$F+}\ninterface\nuses ExtCtrls,Graphics,WinProcs;\ntype\n  PPChar10 = ^PChar;\n  TTileKindView = packed record\n    Kind: Byte;\n  end;\n  PTileKindView = ^TTileKindView;\n  TRow16 = packed record\n    F0, F1, F2, F3, F4, F5: Byte;\n    F6, F7, F8, F9: Byte;\n    FA, FB: Byte;\n    W0C: Integer;\n    Rest: array[0..1] of Byte;\n  end;\n  TArr16 = array[0..255] of TRow16;\n  PSel16 = ^TArr16;\nprocedure Run;\nimplementation\ntype TGrid22=array[0..0,0..250]of Byte;PGrid22=^TGrid22;\nvar\nGap0000:array[0..85]of Byte;\nPair0056:array[0..1]of Byte;\nPair0058:array[0..3]of Byte;\nGap005C:array[0..19]of Byte;\nPair0070:array[0..11]of Byte;\nPredPair:array[0..1]of Byte;\nGap007E:array[0..7]of Byte;\nPair0086:array[0..1]of Byte;\nGap0088:array[0..27]of Byte;\nPair00A4:array[0..93]of Byte;\nGap0102:array[0..4349]of Byte;\nPadData1200_0000:array[0..137]of Byte;\nGap128A:array[0..31]of Byte;\nPair12AA:array[0..31]of Byte;\nGap12CA:array[0..1845]of Byte;\nData1A00_0000:array[0..141]of Byte;\nGap1A8E:array[0..14925]of Byte;\nPad54DC:array[0..9]of Byte;\nTbl54E6:Pointer;\nPad54EA:array[0..7]of Byte;\nSel10Board:Pointer;\nPad54F6:array[0..3]of Byte;\nGap54FA:array[0..5]of Byte;\nTerrainHeightMap:PGrid22;\nTerrainBaseKindMap:PGrid22;\nStructureTileKindMap:PGrid22;\nTerrainSlopeKindMap:PGrid22;\nTileVisualVariantMap:PGrid22;\nTileOwnerIdMap:PGrid22;\nTileRatingMap:PGrid22;\nGap551C:array[0..19]of Byte;\nViewportOriginX:Word;\nViewportOriginY:Word;\nViewportParityBias:Word;\nGap5536:array[0..2697]of Byte;\nW5FC0:Word;\nW5FC2:Word;\nGap5FC4:array[0..9]of Byte;\nW5FCE:Word;\nGap5FD0:array[0..17]of Byte;\nMainMapCanvasHandle:Word;\nGap5FE4:array[0..145]of Byte;\nW6076:Word;\nGap6078:array[0..11]of Byte;\nW6084:Word;\nW6086:Word;\nW6088:Word;\nW608A:Word;\nGap608C:array[0..1189]of Byte;\nMainScreenFormPtr:Pointer;\nGap6536:array[0..327]of Byte;\nG667E:array[0..75]of Byte;\nAnchor,Marker:Word;\nG0056:ShortInt absolute Pair0056;\nG0058:ShortInt absolute Pair0058;\nG0086:ShortInt absolute Pair0086;\nPred7c:ShortInt absolute PredPair;\nViewportOriginXSigned:Integer absolute ViewportOriginX;ViewportOriginYSigned:Integer absolute ViewportOriginY;\nprocedure CacheBitmapCanvasHandles;begin Marker:=$1418;end;\nfunction GetViewCornerHeight(A,B:Integer):Byte;begin Marker:=$75E;GetViewCornerHeight:=0;end;\nfunction GetMinCellHeight(A,B:Integer):Byte;begin Marker:=$208D;GetMinCellHeight:=0;end;\nfunction GetMaxCellHeight(A,B:Integer):Byte;begin Marker:=$1FDB;GetMaxCellHeight:=0;end;\nfunction MinInt32(A,B:LongInt):LongInt;begin Marker:=$F53;MinInt32:=0;end;\nfunction RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$997;RotateTileKindAndFrame:=0;end;\n{$F-}\n'+body.replace('DataVal.','')+
-                          '\n{$F+}\nprocedure Run;begin RenderMapColumns(0,19,0);Anchor:=Ofs(G667E);end;\nend.\n')
+        source.write_text('unit BMATCHU;\n{$F+}\ninterface\nuses ExtCtrls,Graphics,WinProcs;\ntype\n  PPChar10 = ^PChar;\n  TTileKindView = packed record\n    Kind: Byte;\n  end;\n  PTileKindView = ^TTileKindView;\n  TRow16 = packed record\n    F0, F1, F2, F3, F4, F5: Byte;\n    F6, F7, F8, F9: Byte;\n    FA, FB: Byte;\n    W0C: Integer;\n    Rest: array[0..1] of Byte;\n  end;\n  TArr16 = array[0..255] of TRow16;\n  PSel16 = ^TArr16;\nprocedure Run;\nimplementation\ntype TGrid22=array[0..0,0..250]of Byte;PGrid22=^TGrid22;\nvar\nGap0000:array[0..85]of Byte;\nPair0056:array[0..1]of Byte;\nPair0058:array[0..3]of Byte;\nGap005C:array[0..19]of Byte;\nPair0070:array[0..11]of Byte;\nPredPair:array[0..1]of Byte;\nGap007E:array[0..7]of Byte;\nPair0086:array[0..1]of Byte;\nGap0088:array[0..27]of Byte;\nPair00A4:array[0..93]of Byte;\nGap0102:array[0..4349]of Byte;\nPadData1200_0000:array[0..137]of Byte;\nGap128A:array[0..31]of Byte;\nPair12AA:array[0..31]of Byte;\nGap12CA:array[0..1845]of Byte;\nData1A00_0000:array[0..141]of Byte;\nGap1A8E:array[0..14925]of Byte;\nPad54DC:array[0..9]of Byte;\nTbl54E6:Pointer;\nPad54EA:array[0..7]of Byte;\nSel10Board:Pointer;\nPad54F6:array[0..3]of Byte;\nGap54FA:array[0..5]of Byte;\nTerrainHeightMap:PGrid22;\nTerrainBaseKindMap:PGrid22;\nStructureTileKindMap:PGrid22;\nTerrainSlopeKindMap:PGrid22;\nTileVisualVariantMap:PGrid22;\nTileOwnerIdMap:PGrid22;\nTileRatingMap:PGrid22;\nGap551C:array[0..19]of Byte;\nViewportOriginX:Word;\nViewportOriginY:Word;\nViewportParityBias:Word;\nGap5536:array[0..2697]of Byte;\nW5FC0:Word;\nW5FC2:Word;\nGap5FC4:array[0..9]of Byte;\nW5FCE:Word;\nGap5FD0:array[0..17]of Byte;\nMainMapCanvasHandle:Word;\nGap5FE4:array[0..145]of Byte;\nW6076:Word;\nGap6078:array[0..11]of Byte;\nW6084:Word;\nW6086:Word;\nW6088:Word;\nW608A:Word;\nGap608C:array[0..1189]of Byte;\nMainScreenFormPtr:Pointer;\nGap6536:array[0..327]of Byte;\nSlopeRotationTablePtr:array[0..75]of Byte;\nAnchor,Marker:Word;\nG0056:ShortInt absolute Pair0056;\nG0058:ShortInt absolute Pair0058;\nG0086:ShortInt absolute Pair0086;\nPred7c:ShortInt absolute PredPair;\nViewportOriginXSigned:Integer absolute ViewportOriginX;ViewportOriginYSigned:Integer absolute ViewportOriginY;\nprocedure CacheBitmapCanvasHandles;begin Marker:=$1418;end;\nfunction GetViewCornerHeight(A,B:Integer):Byte;begin Marker:=$75E;GetViewCornerHeight:=0;end;\nfunction GetMinCellHeight(A,B:Integer):Byte;begin Marker:=$208D;GetMinCellHeight:=0;end;\nfunction GetMaxCellHeight(A,B:Integer):Byte;begin Marker:=$1FDB;GetMaxCellHeight:=0;end;\nfunction MinInt32(A,B:LongInt):LongInt;begin Marker:=$F53;MinInt32:=0;end;\nfunction RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$997;RotateTileKindAndFrame:=0;end;\n{$F-}\n'+body.replace('DataVal.','')+
+                          '\n{$F+}\nprocedure Run;begin RenderMapColumns(0,19,0);Anchor:=Ofs(SlopeRotationTablePtr);end;\nend.\n')
         probes = byte_match.compile_probe(source,'g10-layered-renderer-test','Run;','-$S-')
         self.assertTrue(probes)
         fields = (86, 88, 89, 115, 124, 134, 172, 4610, 4620, 4624, 4626, 4628, 4630, 4632, 4798, 6794, 21726, 21730, 21734, 21738, 21742, 21746, 21750, 21760, 21764, 21768, 21772, 21776, 21780, 21784, 21808, 21810, 21812, 24512, 24514, 24526, 24546, 24694, 24708, 24710, 24712, 24714, 25906, 26238, 26242, 26246, 26250, 26254, 26258, 26262, 26266, 26270, 26274, 26276, 26278, 26280, 26282, 26284, 26286, 26288, 26290, 26292, 26294, 26296, 26298, 26300, 26301, 26302, 26303, 26304, 26305, 26306, 26310)
@@ -1721,9 +1727,11 @@ class LaneBodiesTest(unittest.TestCase):
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\nprocedure LoadRenderTablesFromFile;\n'
                           'implementation\nvar G4DE2:array[0..0]of Char;\n'
                           'Gap4DE3:array[0..$1898]of Byte;\n'
-                          'G667E,G6682,G6686,G668A,G668E,G6692,G6696,G669A,G669E:Pointer;\n'
-                          'Gap66A2:array[0..31]of Byte;G66C2,G66C6:Pointer;Anchor:Word;\n' + body +
-                          '\nprocedure Run;begin LoadRenderTablesFromFile;Anchor:=Ofs(G667E);end;\nend.\n')
+                          'SlopeRotationTablePtr,RotatedUpperGroundTilesPtr,RotatedLowerGroundTilesPtr,\n'
+                          '  RowStepXTablePtr,RowStepYTablePtr,ColumnTileXOffsetsPtr,\n'
+                          '  RowTileXOffsetsPtr,ColumnTileYOffsetsPtr,RowTileYOffsetsPtr:Pointer;\n'
+                          'Gap66A2:array[0..31]of Byte;RenderDamageRectsPtr,RenderOwnerMarkRectsPtr:Pointer;Anchor:Word;\n' + body +
+                          '\nprocedure Run;begin LoadRenderTablesFromFile;Anchor:=Ofs(SlopeRotationTablePtr);end;\nend.\n')
         probes = byte_match.compile_probe(source, 'g10-render-text-test', 'Run;', '-$S-')
         self.assertTrue(probes)
         literal = b'\x0cdarstell.dat'
@@ -1784,10 +1792,12 @@ class LaneBodiesTest(unittest.TestCase):
         source = ROOT / f'.scratch/g10-render-memory-{offset:04x}-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
                           '\nprocedure LoadRenderTablesFromFile;\nimplementation\nvar '
-                          'G667E,G6682,G6686,G668A,G668E,G6692,G6696,G669A,G669E:Pointer;'
-                          'Gap66A2:array[0..31]of Byte;G66C2,G66C6:Pointer;Anchor:Word;\n'
+                          'SlopeRotationTablePtr,RotatedUpperGroundTilesPtr,RotatedLowerGroundTilesPtr,\n'
+                          '  RowStepXTablePtr,RowStepYTablePtr,ColumnTileXOffsetsPtr,\n'
+                          '  RowTileXOffsetsPtr,ColumnTileYOffsetsPtr,RowTileYOffsetsPtr:Pointer;\n'
+                          'Gap66A2:array[0..31]of Byte;RenderDamageRectsPtr,RenderOwnerMarkRectsPtr:Pointer;Anchor:Word;\n'
                           'procedure LoadRenderTablesFromFile;begin end;\n' + body +
-                          f'\nprocedure Run;begin {name};Anchor:=Ofs(G667E);end;\nend.\n')
+                          f'\nprocedure Run;begin {name};Anchor:=Ofs(SlopeRotationTablePtr);end;\nend.\n')
         probes = byte_match.compile_probe(source, f'g10-render-memory-{offset:04x}-test', 'Run;', '-$S-')
         self.assertTrue(probes)
         roots = (0x667E,0x6682,0x6686,0x668A,0x668E,0x6692,0x6696,0x669A,0x669E,0x66C2,0x66C6)

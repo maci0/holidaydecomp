@@ -132,7 +132,7 @@ class LogicalSegmentsTest(unittest.TestCase):
             self.assertEqual(len(matches), 1, name)
             return matches[0]
 
-        initial = declaration('Data1812')
+        initial = declaration('FileEndMenuBoundsBytes')
         following = _constant_bytes(declaration('Tbl199E_L0000'))
         expected = decompile.logical_segment_bytes(main.native, 34)
         variant = decompile.logical_segment_bytes(english.native, 35)
@@ -145,14 +145,14 @@ class LogicalSegmentsTest(unittest.TestCase):
         self.assertEqual(ordinary[168:] + following, expected[0x18BA:0x18FA])
         self.assertEqual(extended[184:] + following, variant[0x18CA:0x190A])
         self.assertEqual(len(extended[184:] + following), 64)
-        self.assertEqual(mapping['Data1812'], 'DATMENU')
+        self.assertEqual(mapping['FileEndMenuBoundsBytes'], 'DATMENU')
         self.assertEqual(mapping['Tbl199E_L0000'], 'DATMENU')
         bound = '{$IFDEF ENGLISH}205{$ELSE}189{$ENDIF}'
-        self.assertIn('Data1812: array[0..' + bound + '] of Byte absolute DATMENU.Data1812;', compatibility)
-        self.assertIn('b := Data1812[' + bound + '];', compatibility)
+        self.assertIn('FileEndMenuBoundsBytes: array[0..' + bound + '] of Byte absolute DATMENU.FileEndMenuBoundsBytes;', compatibility)
+        self.assertIn('b := FileEndMenuBoundsBytes[' + bound + '];', compatibility)
         self.assertEqual(total, gen_data.GAME_DATA_END - gen_data.GAME_DATA_START)
         owners = gen_data._data_layout(main)[2]
-        self.assertIn((0x1812, 190, 'Data1812'), owners)
+        self.assertIn((0x1812, 190, 'FileEndMenuBoundsBytes'), owners)
         self.assertIn((0x18D0, 42, 'Tbl199E_L0000'), owners)
 
     @unittest.skipUnless(ORIGINAL.is_file(), "local reference required")

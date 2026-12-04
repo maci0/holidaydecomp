@@ -1,4 +1,4 @@
-"""Verify deterministic German resources can be prepared without game binaries."""
+"""Verify deterministic edition resources can be prepared without game binaries."""
 from pathlib import Path
 import hashlib
 import json
@@ -17,6 +17,7 @@ class SourceBuildInputsTest(unittest.TestCase):
             source.mkdir(parents=True)
             shutil.copytree(ROOT / 'src/data', root / 'src/data')
             shutil.copytree(ROOT / 'src/main/forms', source / 'forms')
+            shutil.copytree(ROOT / 'src/english/forms', root / 'src/english/forms')
             (root / 'src/runtime').mkdir()
             shutil.copyfile(ROOT / 'src/runtime/SDKPRIM.INC', root / 'src/runtime/SDKPRIM.INC')
             for include in (root / 'src/data').glob('*.INC'):
@@ -25,6 +26,9 @@ class SourceBuildInputsTest(unittest.TestCase):
             prepare(root)
             self.assertEqual(hashlib.sha256((source / 'HOLIDAY.RES').read_bytes()).hexdigest(),
                              'a95826c40a851402e0cca116a71ed41f12ba2a169d4c836e0e9f43fe1c3e4b72')
+            prepare(root, target='english')
+            self.assertEqual(hashlib.sha256((source / 'HOLIDAYE.RES').read_bytes()).hexdigest(),
+                             '171ed28d98005b7105c6d6de8967e4302a7b91e62bb29eb2e9aef18d2853cf65')
             for include in (root / 'src/data').glob('*.INC'):
                 self.assertEqual((source / include.name).read_bytes(), include.read_bytes())
             self.assertFalse(list(root.rglob('*.EXE')))

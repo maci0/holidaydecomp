@@ -318,10 +318,10 @@ end;
 { ADDRESS: MAIN 0x000c01ab }
 procedure TOptionsCreditsButton.Activate;
 var
-  Credits: array[0..17] of TCreditform absolute MAP.G71F2;
+  Credits: array[0..17] of TCreditform absolute MAP.MapWorkspacePointers;
 begin
-  Credits[16] := TCreditform.Create(Application);
-  CREDIT.ShowCredits(Byte(MAP.G71F2[16]^));
+  Credits[MAP.CreditWindowSlot] := TCreditform.Create(Application);
+  CREDIT.ShowCredits(Byte(MAP.MapWorkspacePointers[MAP.CreditWindowSlot]^));
 end;
 
 { ADDRESS: MAIN 0x000c01dc }

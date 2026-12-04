@@ -26,12 +26,12 @@ type
   PNativeCompassCollapseButton = ^TNativeCompassCollapseButton;
   TNativeCompassCollapseButton = object(TCompassCollapseButton) end;
 const
-  Data199E: array[0..29] of Byte = (
+  NewsCategoryTableStartBytes: array[0..29] of Byte = (
     $00, $00, $00, $00, $00, $00, $FF, $00, $02, $00, $04, $00, $04, $00, $00, $00, $00, $00,
     $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00);
-  Pair1A8A: array[0..3] of Byte = (
+  NewsCategoryWords15And16Bytes: array[0..3] of Byte = (
     $00, $00, $00, $00);
-  Data1800_01C0: array[0..63] of Byte = (
+  NewsCategoryWords17To48Bytes: array[0..63] of Byte = (
     $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $02, $00, $02, $00, $02, $00,
     $02, $00, $02, $00, $02, $00, $02, $00, $02, $00, $02, $00, $02, $00, $02, $00, $FF, $00,
     $FF, $00, $FF, $00, $00, $00, $00, $00, $04, $00, $00, $00, $00, $00, $00, $00, $04, $00,
@@ -45,9 +45,9 @@ const
     $6B, $00, $16, $01, $8B, $00, $36, $01, $8F, $00, $16, $01, $AF, $00, $36, $01, $B3, $00,
     $16, $01, $D3, $00, $36, $01, $D7, $00, $16, $01, $F7, $00, $36, $01, $00, $00, $00, $00,
     $10, $00, $10, $00, $10, $00, $00, $00, $60, $01, $10, $00, $20, $00, $1E, $00);
-  TblA: array[0..15] of Byte = (
+  FourColumnFrameRotationBytes: array[0..15] of Byte = (
     $00, $01, $02, $03, $01, $00, $03, $02, $00, $01, $02, $03, $01, $00, $03, $02);
-  TblB: array[0..23] of Byte = (
+  SixColumnFrameRotationBytes: array[0..23] of Byte = (
     $00, $01, $02, $03, $04, $05, $01, $02, $03, $00, $05, $04, $02, $03, $00, $01, $04, $05,
     $03, $00, $01, $02, $05, $04);
 
@@ -62,5 +62,5 @@ var
   BytesWestVmt7: array[0..31] of Byte absolute WestVmt7Anchor;
   MouseVmt7: SEG24.TControlVMT7 absolute MouseVmt7Anchor;
   BytesMouseVmt7: array[0..35] of Byte absolute MouseVmt7Anchor;
-  G1A8A: array[0..1] of Word absolute Pair1A8A;
-  G199E: array[0..89] of Word absolute Data199E;
+  NewsCategoryWords15And16: array[0..1] of Word absolute NewsCategoryWords15And16Bytes;
+  NewsCategoryByMessageKind: array[0..89] of Word absolute NewsCategoryTableStartBytes;

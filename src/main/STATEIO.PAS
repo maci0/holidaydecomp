@@ -15,22 +15,30 @@ uses MPlayer, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, D
   BAUEN, MAP, UEMAP2;
 { ADDRESS: MAIN 0x00000243 }
 procedure WriteTerrainSnapshot;
+const
+  TerrainGridBytes = 251 * 251;
+  CoarseMapBytes = 126 * 126;
+  RegionIdGridBytes = 126 * 251 * 2;
 begin
  {$I-}
- BlockWrite(StateFile,MAP.TerrainHeightMap^,$F619);
- BlockWrite(StateFile,MAP.TerrainBaseKindMap^,$F619);
- BlockWrite(StateFile,MAP.StructureTileKindMap^,$F619);
- BlockWrite(StateFile,MAP.TerrainSlopeKindMap^,$F619);
- BlockWrite(StateFile,MAP.TileVisualVariantMap^,$F619);
- BlockWrite(StateFile,MAP.TileOwnerIdMap^,$F619);
- BlockWrite(StateFile,MAP.TileRatingMap^,$F619);
- BlockWrite(StateFile,MAP.CoarseMapValues^,$3E04);
- BlockWrite(StateFile,MAP.TileRegionIdHalfMap^,$F714);
+ BlockWrite(StateFile,MAP.TerrainHeightMap^,TerrainGridBytes);
+ BlockWrite(StateFile,MAP.TerrainBaseKindMap^,TerrainGridBytes);
+ BlockWrite(StateFile,MAP.StructureTileKindMap^,TerrainGridBytes);
+ BlockWrite(StateFile,MAP.TerrainSlopeKindMap^,TerrainGridBytes);
+ BlockWrite(StateFile,MAP.TileVisualVariantMap^,TerrainGridBytes);
+ BlockWrite(StateFile,MAP.TileOwnerIdMap^,TerrainGridBytes);
+ BlockWrite(StateFile,MAP.TileRatingMap^,TerrainGridBytes);
+ BlockWrite(StateFile,MAP.CoarseMapValues^,CoarseMapBytes);
+ BlockWrite(StateFile,MAP.TileRegionIdHalfMap^,RegionIdGridBytes);
  BlockWrite(StateFile,MAP.W552C,2);
  {$I+}
 end;
 { ADDRESS: MAIN 0x0000032e }
 procedure WriteCoreGameState(var StateFile: file);
+const
+  TerrainGridBytes = 251 * 251;
+  CoarseMapBytes = 126 * 126;
+  RegionIdGridBytes = 126 * 251 * 2;
 begin
  {$I-}
   BlockWrite(StateFile, Pair0066[1], 1);
@@ -72,17 +80,17 @@ begin
   BlockWrite(StateFile, Buf0102, 2048);
   BlockWrite(StateFile, Buf0902, 2304);
   BlockWrite(StateFile, B54FA, 1);
-  BlockWrite(StateFile, TerrainHeightMap^, $F619);
-  BlockWrite(StateFile, TerrainBaseKindMap^, $F619);
-  BlockWrite(StateFile, StructureTileKindMap^, $F619);
-  BlockWrite(StateFile, TerrainSlopeKindMap^, $F619);
-  BlockWrite(StateFile, TileVisualVariantMap^, $F619);
-  BlockWrite(StateFile, TileOwnerIdMap^, $F619);
-  BlockWrite(StateFile, TileRatingMap^, $F619);
-  BlockWrite(StateFile, PrimaryActorTileStateMap^, $F619);
-  BlockWrite(StateFile, SecondaryActorTileStateMap^, $F619);
-  BlockWrite(StateFile, CoarseMapValues^, $3E04);
-  BlockWrite(StateFile, TileRegionIdHalfMap^, $F714);
+  BlockWrite(StateFile, TerrainHeightMap^, TerrainGridBytes);
+  BlockWrite(StateFile, TerrainBaseKindMap^, TerrainGridBytes);
+  BlockWrite(StateFile, StructureTileKindMap^, TerrainGridBytes);
+  BlockWrite(StateFile, TerrainSlopeKindMap^, TerrainGridBytes);
+  BlockWrite(StateFile, TileVisualVariantMap^, TerrainGridBytes);
+  BlockWrite(StateFile, TileOwnerIdMap^, TerrainGridBytes);
+  BlockWrite(StateFile, TileRatingMap^, TerrainGridBytes);
+  BlockWrite(StateFile, PrimaryActorTileStateMap^, TerrainGridBytes);
+  BlockWrite(StateFile, SecondaryActorTileStateMap^, TerrainGridBytes);
+  BlockWrite(StateFile, CoarseMapValues^, CoarseMapBytes);
+  BlockWrite(StateFile, TileRegionIdHalfMap^, RegionIdGridBytes);
   BlockWrite(StateFile, W552C, 2);
   BlockWrite(StateFile, Pad552E, 1);
   BlockWrite(StateFile, ViewportOriginX, 4);
@@ -148,6 +156,10 @@ begin
 end;
 { ADDRESS: MAIN 0x00000c6a }
 procedure ReadCoreGameState(var StateFile:file);
+const
+  TerrainGridBytes = 251 * 251;
+  CoarseMapBytes = 126 * 126;
+  RegionIdGridBytes = 126 * 251 * 2;
 begin
  {$I-}
  BlockRead(StateFile,DATEN.D0054[$13],1);
@@ -186,8 +198,8 @@ begin
  BlockRead(StateFile,DATEN.D00A2,2);
  BlockRead(StateFile,DATEN.D00A4[0],2);
  BlockRead(StateFile,DATEN.D00A4[2],1);
- BlockRead(StateFile,DATEN.D0102,2048);
- BlockRead(StateFile,DATEN.D0902,2304);
+ BlockRead(StateFile,DATEN.PlayerNames,2048);
+ BlockRead(StateFile,DATEN.TileOwnerDisplayNames,2304);
  BlockRead(StateFile,MAP.B54FA,1);
  BlockRead(StateFile,MAP.TerrainHeightMap^,63001);
  BlockRead(StateFile,MAP.TerrainBaseKindMap^,63001);
@@ -266,7 +278,7 @@ end;
 { ADDRESS: ENGLISH 0x0000196d }
 { ADDRESS: MAIN 0x000017bc }
 procedure LoadAndValidateInstallationPaths;
-type PWord2=^Word;
+type PWordValue=^Word;
  TInstallationPath=string[144];PInstallationPath=^TInstallationPath;
 const
  MissingSetupMessage='Bitte starten Sie zun'#228'chst SETUP.EXE von der HOLIDAY ISLAND CD.';
@@ -417,7 +429,7 @@ begin
   if MessageDlg(MissingMediaMessage,mtInformation,[mbOK],0)=mrOK then Halt(0) else Halt(0);
 {$ENDIF}
  end;
- PWord2(@MAP.Pad6058)^:=0;
+ PWordValue(@MAP.Pad6058)^:=0;
 end;
 { ADDRESS: MAIN 0x00001e9b }
 procedure GameResourceShutdownHook;
@@ -426,7 +438,7 @@ end;
 { ADDRESS: MAIN 0x00001ea0 }
 procedure InitializeGameOptions;
 type
-  PLong11 = ^LongInt;
+  PLongIntValue = ^LongInt;
 begin
   Data0000_004E[6] := 1;
   Data0000_004E[7] := 1;
@@ -446,7 +458,7 @@ begin
   Pair0060[4] := 1;
   Pair0060[5] := 1;
   Pair0066[1] := 0;
-  PLong11(@Pair0068[0])^ := 0;
+  PLongIntValue(@Pair0068[0])^ := 0;
   Pair0068[4] := 0;
   G006E := 0;
   Pair006E[1] := 0;
@@ -466,12 +478,12 @@ begin
   Pair0086[1] := 0;
   Data0000_0088[0] := 0;
   G008A := 1;
-  G008E := 2;
-  G0090 := 2;
-  G0092 := 5;
+  TerrainPresetRow := 2;
+  TerrainPresetColumn := 2;
+  GeneratedRiverCount := 5;
   PWord11(@Data0000_008C)^ := 0;
   PWord11(@Pair0094[0])^ := $14;
-  PLong11(@Pair0096)^ := 4;
+  PLongIntValue(@Pair0096)^ := 4;
   PWord11(@Pair009A)^ := 0;
   PWord11(@Pair009C)^ := 0;
   G009E := 0;
@@ -479,7 +491,7 @@ begin
   PWord11(@Pair00A2)^ := $14;
   PWord11(@Pair00A4[0])^ := 1;
   Pair00A4[2] := 0;
-  PLong11(@Pair00A4[4])^ := 8;
-  PLong11(@Pair12AA[18])^ := $01950270;
+  PLongIntValue(@Pair00A4[4])^ := 8;
+  PLongIntValue(@Pair12AA[18])^ := $01950270;
 end;
 end.

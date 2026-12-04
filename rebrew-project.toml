@@ -23,7 +23,7 @@ module = "MAIN"
 binary = "original/holiday_en.exe"
 format = "ne"
 arch = "x86_16"
-reversed_dir = "src"
+reversed_dir = "src/main"
 bin_dir = "bin/english"
 source_ext = ".PAS,.pas,.DPR,.dpr"
 origins = ["ENGLISH"]
@@ -32,6 +32,37 @@ inventory_file = "src/english/function_structure.json"
 
 [targets.english.compiler]
 cflags = "-$S- -DENGLISH"
+# Reference-only targets. Discovery inventories contain unreviewed native heads.
+[targets.holiuvbe]
+binary = "original/game/holiuvbe.exe"
+format = "ne"
+arch = "x86_16"
+reversed_dir = "src/holiuvbe"
+bin_dir = "bin/holiuvbe"
+source_ext = ".c,.cpp"
+module = "HOLIUVBE"
+
+[targets.holiuvbe.compiler]
+# Compatible inspection profile. The historical compiler build is unknown.
+profile = "watcom-2.0-win16"
+cflags = ""
+base_cflags = ""
+
+[targets.uninst]
+binary = "original/game/uninst.exe"
+format = "ne"
+arch = "x86_16"
+reversed_dir = "src/uninst"
+bin_dir = "bin/uninst"
+source_ext = ".PAS,.pas,.DPR,.dpr"
+module = "UNINST"
+
+[targets.uninst.compiler]
+# Delphi family attribution only. No proven build switches.
+profile = "delphi-1.0"
+cflags = ""
+base_cflags = ""
+
 [compiler]
 # `delphi-1.0` is the rebrew toolchain name for Delphi 1.0 / 16-bit NE.
 # The old value here (`delphi16`) is not a rebrew toolchain, so every

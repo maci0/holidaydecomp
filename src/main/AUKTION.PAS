@@ -28,9 +28,9 @@ type
   end;
   TStateC5 = packed record
     Form: Pointer;
-    B65C4: TBitmap;
+    BackgroundBitmap: TBitmap;
     Gap65C8: LongInt;
-    B65CC: TBitmap;
+    PressedButtonBitmap: TBitmap;
     Gap65D0: Word;
     P65D2: Pointer;
   end;
@@ -75,16 +75,16 @@ type
     Texts: PStrings5;                          {65B0}
     W65B4, W65B6: Word;
     B65B8, B65B9: Boolean;
-    B65BA:ShortInt;
+    SelectedSabotageItem:ShortInt;
     Gap65BB:Byte;
   end;
   TLabels5 = array[0..1] of string[20];
   PLabels5 = ^TLabels5;
   TSaboState5 = packed record
     Form:Pointer;
-    B65C4,B65C8,B65CC:Graphics.TBitmap;
-    Pressed,Gap65D1:Byte;
-    Labels:PLabels5;
+    BackgroundBitmap,PreviewBitmap,PressedButtonBitmap:Graphics.TBitmap;
+    PressedControlIndex,Gap65D1:Byte;
+    DetailLabels:PLabels5;
   end;
   TR7352 = packed record
     Prefix:array[0..3] of Byte;
@@ -111,9 +111,9 @@ type
     R1654:array[0..6] of TBounds5;
     P168C:array[0..6] of TPoint;
     P16A8:array[0..3] of TPoint;
-    R16B8:array[0..14] of TBounds5;
-    Order1730:array[0..9] of Byte;
-    Order173A:array[0..8] of Byte;
+    SabotageControlBounds:array[0..14] of TBounds5;
+    SabotageKeyboardOrder:array[0..9] of Byte;
+    SabotageRowToItem:array[0..8] of Byte;
   end;
   PRecord6536 = ^TRecord6536;
   TRecord6536 = packed record
@@ -413,7 +413,7 @@ var Tables:TTableViews5 absolute SCHIRM.Data1600;
 A: TAuctionState5 absolute MAP.Pad653E;
 R: TR7352 absolute MAP.Pad734E;
 Record6536: PRecord6536 absolute MAP.Pad6536;
-BuildingNames: PBuildingNames5 absolute MAP.G6630;
+BuildingNames: PBuildingNames5 absolute MAP.NewsMediaNamesPtr;
 begin
 BAUEN.InitializeAuctionBidLimits(Amount);
 if (Selector = 21) and (Record6536^.L200 = 1) then begin
@@ -579,7 +579,7 @@ end;
 procedure TAuktionsform.Timer2Timer(Sender: TObject);
 var S5:TState5 absolute MAP.Pad653E;
 begin
- if MAP.B662D=0 then begin
+ if MAP.NewsSpeechOpen=0 then begin
   TAuktionsform(S5.Form).Timer2.Enabled:=False;
   BeginAuction(LongInt(S5.Selector),S5.Amounts[0]);
  end;

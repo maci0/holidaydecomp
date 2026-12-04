@@ -15,14 +15,27 @@ uv run --frozen rebrew doctor --json
 
 Existing toolchain installations can be reused: skip the pull when `uv run --frozen rebrew toolchain status delphi-1.0` reports the image is present. Rebrew's optional analysis-tool warnings, and its warning about the absent PE layout package (`rebrew build layout` is PE-only; see [layout notes](../layout/main/README.md)), do not mean those tools are required for the Delphi build.
 
-## Source-only German build
+## Build either edition from source
 
 Follow the [fresh-checkout commands](../README.md#build-the-german-exe-from-a-fresh-checkout).
 `make build` needs no original game executable. It stages the canonical
 [initial-data source](../src/data/README.md), encodes the form model and text icon,
 compiles the committed `HOLIDAY.DPR` with `-$S-`, and runs stock W8LOSS.
 Raw output remains in `bin/main/HOLIDAY.EXE`; the final file is `dist/HOLIDAY.EXE`.
-The expected complete-file hash is in the README.
+The expected German complete-file hash is in the README.
+
+Run `./build.sh english` to build the same Pascal program using the English
+target's `-DENGLISH` switch. It stages the English form model with the same
+textual icon. English raw output remains in `bin/english/HOLIDAY.EXE` and the
+packaged output is `dist/HOLIDAYE.EXE`. Each build writes a map beside its
+raw executable. The English executable currently differs from the reference.
+
+To measure English file agreement, put the reference at
+`original/holiday_en.exe` and run:
+
+```sh
+uv run --frozen rebrew binary ne-compare dist/HOLIDAYE.EXE --target english --window 16
+```
 
 ## Optional reference-based research
 
@@ -58,8 +71,8 @@ and keeps the cache in ignored `toolchain/W8LOSS.EXE`. A mismatched cache is
 rejected without replacement. There is no host execution fallback.
 
 Each run keeps a fresh raw-input copy, optimizer copy, output and logs under
-`build/w8loss-*`. Only a successful run with a parseable NE output replaces
-`dist/HOLIDAY.EXE`; failures preserve the previous package. The raw DCC image
+`build/<target>/w8loss-*`. Only a successful run with a parseable NE output replaces
+the edition’s packaged executable; failures preserve the previous package. The raw DCC image
 is never replaced by the optimizer. Status measurements name the packaged
 artifact and retain both input and output hashes. This packaging step assigns
 no per-function byte verdicts.

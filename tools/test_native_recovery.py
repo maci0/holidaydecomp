@@ -90,7 +90,7 @@ def _linked_symbols():
         # its views through a fresh compiler map of the checked backing.
         import decompile
         import shutil
-        from gen_data import DATA_UNIT_ORDER, GAME_DATA_START, GAME_DATA_END
+        from gen_data import DATA_UNIT_ORDER, GAME_DATA_START, GAME_DATA_END, distributed_data
         data = decompile.Image(REBUILT).segments[header.autodata_segment - 1].data
         actual_base = _game_pool_base(data)
         with tempfile.TemporaryDirectory(dir=ROOT / '.scratch') as calibration_dir:
@@ -98,6 +98,9 @@ def _linked_symbols():
             for unit in (ROOT / 'src/main').iterdir():
                 if unit.suffix.upper() in {'.PAS', '.RES', '.INC'}:
                     shutil.copyfile(unit, work / unit.name)
+            # Compatibility views must use the current owning declarations.
+            compatibility = distributed_data(decompile.Image(ORIGINAL))[5]
+            (work / 'DATAVAL.PAS').write_text(compatibility, encoding='cp1252')
             program = work / 'DATAREG.DPR'
             # Retain the compiler-owned tables used by finance and compass construction.
             program.write_text('program DATAREG;uses Forms,WinProcs,\n'
@@ -569,54 +572,54 @@ _LINKED_DATA = {
     0x6514: ('Pad64F6', 0x1E),
     **{0x70A2 + offset: ('Pad7080', 0x22 + offset) for offset in range(0, 32, 2)},
     **{base + offset: (name, offset) for base, name in (
-        (0x70C6, 'AIBuildStateTablePtr'), (0x70CA, 'AITaskStateTablePtr'), (0x70CE, 'AIChosenCategoryTablePtr'), (0x70D2, 'G70D2'),
-        (0x70D6, 'G70D6'), (0x70DA, 'AIChosenBuildingTablePtr'), (0x70DE, 'AIBuildStepStateTablePtr'),
+        (0x70C6, 'AIBuildStateTablePtr'), (0x70CA, 'AITaskStateTablePtr'), (0x70CE, 'AIChosenCategoryTablePtr'), (0x70D2, 'AIBuildBeforeCoverageFlags'),
+        (0x70D6, 'AIInitialRouteFlags'), (0x70DA, 'AIChosenBuildingTablePtr'), (0x70DE, 'AIBuildStepStateTablePtr'),
         (0x70EE, 'AIBuildingRulesTablePtr')) for offset in (0, 2)},
-    **{0x70E2 + offset: ('Pad70E2', offset) for offset in range(0, 12, 2)},
+    **{0x70E2 + offset: ('AIQueueAndChoiceStorage', offset) for offset in range(0, 12, 2)},
     0x66CA: ('StartFormPtr', 0),
     0x1341: ('ClassCategories', 1), 0x1322: ('SelectedMapFileName', 0),
-    0x70A2: ('Pad7080', 0x22), 0x70CE: ('AIChosenCategoryTablePtr', 0), 0x70D2: ('G70D2', 0),
+    0x70A2: ('Pad7080', 0x22), 0x70CE: ('AIChosenCategoryTablePtr', 0), 0x70D2: ('AIBuildBeforeCoverageFlags', 0),
     0x5528: ('TileRegionIdHalfMap', 0), 0x552C: ('W552C', 0),
-    0x008E: ('G008E', 0), 0x0090: ('G0090', 0),
-    **{0x71F2 + 4 * index: ('G71F2', 4 * index) for index in range(11)},
-    **{0x3CF4 + offset: ('G3CF4', offset) for offset in (0, 2, 4, 6, 96, 98, 100, 102)},
+    0x008E: ('TerrainPresetRow', 0), 0x0090: ('TerrainPresetColumn', 0),
+    **{0x71F2 + 4 * index: ('MapWorkspacePointers', 4 * index) for index in range(11)},
+    **{0x3CF4 + offset: ('TerrainPathPointBounds', offset) for offset in (0, 2, 4, 6, 96, 98, 100, 102)},
     0x5518: ('TileRatingMap', 0), 0x5524: ('CoarseMapValues', 0),
-    0x1202: ('G1202', 0), 0x1226: ('G1226', 0),
-    0x1228: ('G1226', 2), 0x122A: ('G1226', 4),
+    0x1202: ('TerrainSlopeTableOffsets', 0), 0x1226: ('SlopeCornerHeightDeltas', 0),
+    0x1228: ('SlopeCornerHeightDeltas', 2), 0x122A: ('SlopeCornerHeightDeltas', 4),
     0x5500: ('TerrainHeightMap', 0), 0x64BA: ('W64BA', 0), 0x64BC: ('W64BC', 0),
     0x64E2: ('L64E2', 0), 0x64E4: ('L64E2', 2),
     0x64E6: ('L64E6', 0), 0x64E8: ('L64E6', 2),
     0x64F2: ('L64F2', 0), 0x64F4: ('L64F2', 2),
     0x64DA: ('L64DA', 0), 0x64DC: ('L64DA', 2),
     0x64DE: ('L64DE', 0), 0x64E0: ('L64DE', 2),
-    0x721E: ('G71F2', 44), 0x7220: ('G71F2', 46),
-    0x7222: ('G71F2', 48), 0x7224: ('G71F2', 50),
-    0x7226: ('G71F2', 52), 0x722A: ('G71F2', 56),
-    0x7228: ('G71F2', 54), 0x722C: ('G71F2', 58), 0x722E: ('G71F2', 60),
-    0x7232: ('G71F2', 64), 0x7234: ('G71F2', 66),
-    0x008A: ('G008A', 0), 0x0092: ('G0092', 0), 0x0094: ('D0094', 0),
+    0x721E: ('MapWorkspacePointers', 44), 0x7220: ('MapWorkspacePointers', 46),
+    0x7222: ('MapWorkspacePointers', 48), 0x7224: ('MapWorkspacePointers', 50),
+    0x7226: ('MapWorkspacePointers', 52), 0x722A: ('MapWorkspacePointers', 56),
+    0x7228: ('MapWorkspacePointers', 54), 0x722C: ('MapWorkspacePointers', 58), 0x722E: ('MapWorkspacePointers', 60),
+    0x7232: ('MapWorkspacePointers', 64), 0x7234: ('MapWorkspacePointers', 66),
+    0x008A: ('G008A', 0), 0x0092: ('GeneratedRiverCount', 0), 0x0094: ('D0094', 0),
     0x74CA: ('Application', 0),
     0x74CC: ('Application', 2),
     0x4DE2: ('G4DE2', 0), 0x4E74: ('AuktionTxt', 0), 0x4F98: ('G4F98', 0),
     0x54FC: ('W54FC', 0), 0x54FE: ('W54FE', 0),
-    0x6632: ('G6630', 2), 0x6634: ('G6634', 0), 0x6636: ('G6634', 2),
-    0x663C: ('G663A', 2), 0x6640: ('G663E', 2),
-    0x664A: ('W664A', 0), 0x664C: ('W664C', 0),
-    0x6650: ('G6650', 0), 0x6652: ('G6650', 2),
-    0x6658: ('G6658', 0), 0x665A: ('G6658', 2),
+    0x6632: ('NewsMediaNamesPtr', 2), 0x6634: ('NewsTitleTextPtr', 0), 0x6636: ('NewsTitleTextPtr', 2),
+    0x663C: ('NewsQueuePtr', 2), 0x6640: ('NewsTemplateTablePtrs', 2),
+    0x664A: ('NewsWindowLeft', 0), 0x664C: ('NewsWindowTop', 0),
+    0x6650: ('NewsWindowBackgroundBitmap', 0), 0x6652: ('NewsWindowBackgroundBitmap', 2),
+    0x6658: ('NewsTitleBackgroundBitmap', 0), 0x665A: ('NewsTitleBackgroundBitmap', 2),
     0x6662: ('B6662', 0), 0x6663: ('B6663', 0),
-    0x6666: ('G6666', 0), 0x6668: ('G6666', 2),
-    0x666C: ('G666C', 0), 0x666E: ('G666C', 2),
+    0x6666: ('NewsButtonStripBitmap', 0), 0x6668: ('NewsButtonStripBitmap', 2),
+    0x666C: ('NewsAnimationBitmap', 0), 0x666E: ('NewsAnimationBitmap', 2),
     0x007C: ('Pred7c', 0),
     0x64BE: ('Pad64BE', 0), 0x6330: ('MidiVolumeBits', 0), 0x6332: ('MidiVolumeBits', 2),
     0x6456: ('BackgroundFormPtr', 0), 0x6516: ('BuildMenuFormPtr', 0), 0x65D6: ('GameCalendar', 0),
     0x6620: ('CompassFormPtr', 0), 0x653A: ('G653A', 0), 0x653C: ('G653A', 2),
-    0x6628: ('MonitorFormPtr', 0), 0x662D: ('B662D', 0), 0x662E: ('B662E', 0),
-    0x6630: ('G6630', 0), 0x6638: ('W6638', 0), 0x6664: ('W6664', 0),
-    0x6676: ('W6676', 0), 0x6678: ('W6678', 0),
-    0x667C: ('B667C', 0), 0x667D: ('B667D', 0),
+    0x6628: ('MonitorFormPtr', 0), 0x662D: ('NewsSpeechOpen', 0), 0x662E: ('NewsCenterOnEvent', 0),
+    0x6630: ('NewsMediaNamesPtr', 0), 0x6638: ('SelectedNewsIndex', 0), 0x6664: ('W6664', 0),
+    0x6676: ('NewsPlaybackStartTickLowWord', 0), 0x6678: ('W6678', 0),
+    0x667C: ('NewsQueueEmptyFlag', 0), 0x667D: ('NewsAutoPlaybackActive', 0),
     0x6056: ('ActiveMapToolMode', 0), 0x7342: ('TileAnchorB', 252),
-    0x663A: ('G663A', 0), 0x663E: ('G663E', 0),
+    0x663A: ('NewsQueuePtr', 0), 0x663E: ('NewsTemplateTablePtrs', 0),
     0x6058: ('Pad6058', 0), 0x736A: ('BuildingLongNamesPtr', 0), 0x7362: ('BuildingCategoryNamesPtr', 0),
     0x54E2: ('Pad54DC', 6), 0x54E6: ('Tbl54E6', 0),
     0x54EA: ('Pad54EA', 0), 0x54EE: ('Pad54EA', 4), 0x54F6: ('Pad54F6', 0),
@@ -627,9 +630,9 @@ _LINKED_DATA = {
     **{address: ('Pad7004', address - 0x7004) for address in range(0x7004, 0x7040, 2)},
     0x00AC: ('Pair00A4', 8), 0x54DE: ('Pad54DC', 2),
     0x5530: ('ViewportOriginX', 0), 0x5532: ('ViewportOriginY', 0), 0x5534: ('ViewportParityBias', 0),
-    0x5FCE: ('W5FCE', 0), 0x667E: ('G667E', 0), 0x668A: ('G668A', 0),
-    0x668E: ('G668E', 0), 0x6692: ('G6692', 0), 0x6696: ('G6696', 0),
-    0x669A: ('G669A', 0), 0x669E: ('G669E', 0),
+    0x5FCE: ('W5FCE', 0), 0x667E: ('SlopeRotationTablePtr', 0), 0x668A: ('RowStepXTablePtr', 0),
+    0x668E: ('RowStepYTablePtr', 0), 0x6692: ('ColumnTileXOffsetsPtr', 0), 0x6696: ('RowTileXOffsetsPtr', 0),
+    0x669A: ('ColumnTileYOffsetsPtr', 0), 0x669E: ('RowTileYOffsetsPtr', 0),
     0x0072: ('Pair0070', 2),
     0x5514: ('TileOwnerIdMap', 0), 0x723A: ('OverviewMapFormPtr', 0),
     0x6F04: ('FinanceMenuFormPtr', 0),
@@ -646,7 +649,7 @@ _LINKED_DATA = {
     0x4A84: ('MapShift22', 2), 0x4A86: ('MapShift22', 4), 0x4A88: ('MapShift22', 6),
     0x6EDC: ('Pad6ED4', 8),
     0x4C8A: ('G4C8A', 0),
-    0x656E: ('Pad653E', 0x30), 0x70D6: ('G70D6', 0),
+    0x656E: ('Pad653E', 0x30), 0x70D6: ('AIInitialRouteFlags', 0),
     0x64CA: ('Pad64C2', 8), 0x64CC: ('Pad64C2', 10),
     0x64CE: ('Pad64C2', 12), 0x64D0: ('Pad64C2', 14),
     0x6F27: ('G6F28', -1),
@@ -681,7 +684,7 @@ _LINKED_DATA = {
     0x3DCE: ('W3DCE', 0),
     0x14C5: ('Data1400', 0xC5), 0x14D1: ('Data1400', 0xD1),
     0x5FBE: ('B5FBE', 0), 0x6334: ('WaveEffectsVolume', 0), 0x6336: ('WaveEffectsVolume', 2),
-    0x651A: ('Pad651A', 0), 0x6532: ('MainScreenFormPtr', 0), 0x662C: ('B662C', 0),
+    0x651A: ('Pad651A', 0), 0x6532: ('MainScreenFormPtr', 0), 0x662C: ('NewsVideoPlaying', 0),
     0x723C: ('SwapP22A', -2),
     0x551E: ('PrimaryActorTileStateMap', 2), 0x5520: ('SecondaryActorTileStateMap', 0), 0x5522: ('SecondaryActorTileStateMap', 2),
     0x6FC6: ('G6FC6', 0), 0x6FC8: ('G6FC6', 2), 0x6FD8: ('Slots', 2),
@@ -1988,7 +1991,7 @@ class NativeRecoveryTest(unittest.TestCase):
         provider = symbols['DARSTELL.RotateTileKindAndFrame']
         self.assertEqual(sum(target == (10, 0x0997) for target in native_calls.values()), 5)
         self.assertEqual(sum(target == provider for target in actual_calls.values()), 5)
-        bindings = {0x66C0: ('G667E', 0x42), 0x66C1: ('G667E', 0x43),
+        bindings = {0x66C0: ('SlopeRotationTablePtr', 0x42), 0x66C1: ('SlopeRotationTablePtr', 0x43),
                     0x702A: ('Pad7004', 0x26)}
         packets = ((3, 0x0E4D, 0x0E79, 12, 'BAUMENU.DrawBuildingPreview'),
                    (10, 0x0E68, 0x1233, 14, 'DARSTELL.RenderMapColumns'),
@@ -2148,8 +2151,8 @@ class NativeRecoveryTest(unittest.TestCase):
         native, actual = _image().data_segment(), _rebuilt_data()
         self.assertEqual(_game_pool_base(actual), 0x40)
         symbols, data_segment = _linked_symbols()
-        for address, size, name in ((0x1202, 36, 'G1202'), (0x1226, 152, 'G1226'),
-                                    (0x12BE, 2, 'G12BE'), (0x199E, 180, 'G199E')):
+        for address, size, name in ((0x1202, 36, 'TerrainSlopeTableOffsets'), (0x1226, 152, 'SlopeCornerHeightDeltas'),
+                                    (0x12BE, 2, 'G12BE'), (0x199E, 180, 'NewsCategoryByMessageKind')):
             with self.subTest(view=name):
                 self.assertEqual(symbols[name], (data_segment, address))
                 self.assertEqual(actual[address:address + size], native.at(address, size))
@@ -2810,7 +2813,7 @@ class NativeRecoveryTest(unittest.TestCase):
         bindings = {0x54FC: ('W54FC', 0), 0x54FE: ('W54FE', 0),
                     0x6ECE: ('StartScenarioModeActive', 0), 0x66CE: ('StartNormalModeCaption', 0),
                     0x68CE: ('StartScenarioDescriptions', 0), 0x8C: ('Data0000_008C', 0),
-                    0x8E: ('G008E', 0), 0x90: ('G0090', 0), 0x92: ('G0092', 0),
+                    0x8E: ('TerrainPresetRow', 0), 0x90: ('TerrainPresetColumn', 0), 0x92: ('GeneratedRiverCount', 0),
                     0x1478: ('Data1400', 120), 0x8A: ('G008A', 0)}
         fields, data_fields, providers = set(), [], []
         for ins in instructions:
@@ -4047,7 +4050,7 @@ class NativeRecoveryTest(unittest.TestCase):
                          0x6356: ('Pad634E', 8), 0x6624: ('DummyFormPtr', 0),
                          0x66CA: ('StartFormPtr', 0), 0x66CC: ('StartFormPtr', 2),
                          0x6F30: ('Pad6F30', 0), 0x6F32: ('Pad6F30', 2),
-                         0x7230: ('G71F2', 62), 0x74CC: ('Application', 2)})
+                         0x7230: ('MapWorkspacePointers', 62), 0x74CC: ('Application', 2)})
         bindings.update({0x54B8 + offset: ('ShutdownObjects', offset) for offset in range(0, 36, 2)})
         bindings.update({0x64C2 + offset: ('Pad64C2', offset) for offset in range(16, 24, 2)})
         native_calls = decompile.internal_call_address_targets(native)
@@ -4420,9 +4423,9 @@ class NativeRecoveryTest(unittest.TestCase):
         native_calls = decompile.internal_call_address_targets(native)
         calls = decompile.internal_call_address_targets(rebuilt)
         system = symbols['SYSTEM.FSafeDivide'][0]
-        buffers = {0x7062: ('G7060', 2), 0x7072: ('G7060', 18),
-                   0x7082: ('G7060', 34), 0x7092: ('G7060', 50),
-                   0x709A: ('G7060', 58), 0x70C2: ('Pad7080', 0x42),
+        buffers = {0x7062: ('AIWaitTicks', 2), 0x7072: ('AIWaitTicks', 18),
+                   0x7082: ('AIWaitTicks', 34), 0x7092: ('AIWaitTicks', 50),
+                   0x709A: ('AIWaitTicks', 58), 0x70C2: ('Pad7080', 0x42),
                    0x70F2: ('AIBuildStateText', 0)}
         roots = ((21, 0x3080, 620, 'WriteBuildState'),
                  (21, 0x32EC, 620, 'ReadBuildState'),
@@ -6580,7 +6583,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(body.count('TV.MediaPlayer2.Open;'), 5)
         self.assertEqual(body.count('Ticks := WinProcs.GetTickCount;'), 5)
         self.assertEqual(628 + 3 * 145 + 1, 1064)
-        self.assertIn('Categories: TCategories9 absolute DataVal.G199E;', body)
+        self.assertIn('Categories: TCategories9 absolute DataVal.NewsCategoryByMessageKind;', body)
         self.assertIn('case Categories.Kind[A0] of', body)
         self.assertNotIn('Pad1984:', body)
         original = _image().data_segment().data
@@ -6610,9 +6613,9 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(body.count(".Video <> 'kein'"), 2)
         self.assertEqual(body.count(".Sound <> 'kein'"), 1)
         self.assertEqual(body.count('WinProcs.BitBlt('), 9)
-        self.assertEqual(body.count('PlayMonitorVideo(Names^[Queue^[MAP.W6638].Kind].Video);'), 2)
-        self.assertEqual(body.count('(Words.Value <> 2) and (Words.Value <> 3) and (MAP.B662C = 1)'), 2)
-        self.assertEqual(body.count('(TV.MediaPlayer1.Length = TV.MediaPlayer1.Position) and (MAP.B662C = 1)'), 2)
+        self.assertEqual(body.count('PlayMonitorVideo(Names^[Queue^[MAP.SelectedNewsIndex].Kind].Video);'), 2)
+        self.assertEqual(body.count('(Words.Value <> 2) and (Words.Value <> 3) and (MAP.NewsVideoPlaying = 1)'), 2)
+        self.assertEqual(body.count('(TV.MediaPlayer1.Length = TV.MediaPlayer1.Position) and (MAP.NewsVideoPlaying = 1)'), 2)
 
     def test_house_video_start_restores_timer_and_enabled_state(self) -> None:
         import gen_tree
@@ -6628,7 +6631,7 @@ class NativeRecoveryTest(unittest.TestCase):
     def test_house_queue_open_preserves_footprint_and_window_gate(self) -> None:
         import gen_tree
         body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('procedure ShowNewsEntry('))
-        self.assertIn('if MAP.B667C = 0 then', body)
+        self.assertIn('if MAP.NewsQueueEmptyFlag = 0 then', body)
         self.assertIn('GFX.NormalizeMapPoint(MAP.PLong22(@Queue^[Index].AX)^, Base);', body)
         self.assertIn('GFX.PSel6(MAP.Sel10Board)^[Kind].W6 - 1', body)
         self.assertIn('PIntegerTile9(@GFX.PSel6(MAP.Sel10Board)^[Kind].B8)^ - 1', body)
@@ -6642,10 +6645,10 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(re.findall(r'if IsMonitorControlHit\(X, Y, ([0-9]+)\)', body), ['2', '3', '1', '4'])
         self.assertEqual(body.count('(MAP.B6663 = 0)'), 4)
         self.assertEqual(body.count('SOUND.PlaySoundEffect($A);'), 5)
-        self.assertIn('Integer(MAP.W6638) > 0', body)
-        self.assertIn('Integer(MAP.W6638) < Integer(MAP.W6664)', body)
-        self.assertIn('Queue^[MAP.W6638].BX, Queue^[MAP.W6638].BY', body)
-        self.assertIn('Queue^[MAP.W6638].AX, Queue^[MAP.W6638].AY', body)
+        self.assertIn('Integer(MAP.SelectedNewsIndex) > 0', body)
+        self.assertIn('Integer(MAP.SelectedNewsIndex) < Integer(MAP.W6664)', body)
+        self.assertIn('Queue^[MAP.SelectedNewsIndex].BX, Queue^[MAP.SelectedNewsIndex].BY', body)
+        self.assertIn('Queue^[MAP.SelectedNewsIndex].AX, Queue^[MAP.SelectedNewsIndex].AY', body)
         self.assertIn('MAP.B6663 := 1;\n  if MAP.B6662 = 1 then\n    CloseNewsMonitor;\n  if MAP.B6662 = 0 then', body)
 
     def test_house_button_press_keeps_independent_regions_and_sprite_columns(self) -> None:
@@ -6667,8 +6670,8 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('if Region = 6 then\n    TV.ClientHeight := $14F;', body)
         self.assertIn('Bounds.Right - Bounds.Left,', body)
         self.assertIn('TLabelText9 = string[30];', body)
-        self.assertIn('PLabelText9(MAP.G6634)^', body)
-        self.assertIn('if MAP.B6662 = 0 then\n    DrawNewsEntry(MAP.W6638);', body)
+        self.assertIn('PLabelText9(MAP.NewsTitleTextPtr)^', body)
+        self.assertIn('if MAP.B6662 = 0 then\n    DrawNewsEntry(MAP.SelectedNewsIndex);', body)
         self.assertTrue(body.endswith('  MAP.B6663 := 1;\nend;'))
 
     def test_house_queue_renderer_keeps_bitmap_lifetime_and_text_calls(self) -> None:
@@ -6676,7 +6679,7 @@ class NativeRecoveryTest(unittest.TestCase):
         body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('procedure DrawNewsEntry('))
         self.assertIn('Photo := Graphics.TBitmap.Create;', body)
         self.assertLess(body.index('Photo.LoadFromFile('), body.index('Photo.Free;'))
-        self.assertLess(body.index('Photo.Free;'), body.index('if MAP.B662E = 1 then'))
+        self.assertLess(body.index('Photo.Free;'), body.index('if MAP.NewsCenterOnEvent = 1 then'))
         self.assertIn('array[0..89] of TMediaName9;', body)
         self.assertIn('Image, Video, Sound: string[12];', body)
         self.assertEqual(body.count('WinProcs.BitBlt('), 3)
@@ -6730,8 +6733,8 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('if (Shift = []) or (Shift = [ssShift]) then', body)
         self.assertIn('else if Shift = [ssAlt] then', body)
         self.assertIn('Key := $FF;', body)
-        self.assertIn('Queue^[MAP.W6638].BX, Queue^[MAP.W6638].BY', body)
-        self.assertIn('Queue^[MAP.W6638].AX, Queue^[MAP.W6638].AY', body)
+        self.assertIn('Queue^[MAP.SelectedNewsIndex].BX, Queue^[MAP.SelectedNewsIndex].BY', body)
+        self.assertIn('Queue^[MAP.SelectedNewsIndex].AX, Queue^[MAP.SelectedNewsIndex].AY', body)
 
     def test_overview_refresh_calls_preserve_native_image_receivers(self) -> None:
         import collections
@@ -6802,14 +6805,14 @@ class NativeRecoveryTest(unittest.TestCase):
         bindings.update({0x66CA + offset: ('StartScenarioDescriptions', offset - 516)
                          for offset in range(516, 1797, 256)})
         bindings.update({0x6056: ('ActiveMapToolMode', 0), 0x65D6: ('GameCalendar', 0),
-                         0x65D8: ('GameCalendar', 2), 0x722E: ('G71F2', 60)})
+                         0x65D8: ('GameCalendar', 2), 0x722E: ('MapWorkspacePointers', 60)})
         bindings[0x13F8] = ('PadData1200_018A', 0x6E)
         bindings.update({0x65E8: ('Pad65E8', 0), 0x65F8: ('Pad65E8', 16),
                          0x65F0: ('Pad65E8', 8), 0x134C: ('ClassSlotIndices', 0)})
         bindings.update({0x65: ('D0054', 0x11), 0x86: ('D0086', 0),
                          0x87: ('D0086', 1), 0x88: ('D0086', 2),
                          0x6540: ('Pad653E', 2), 0x6542: ('Pad653E', 4)})
-        bindings.update({0x7C: ('Pred7c', 0), 0x1A8E: ('TblA', 0), 0x1A9E: ('TblB', 0)})
+        bindings.update({0x7C: ('Pred7c', 0), 0x1A8E: ('FourColumnFrameRotationBytes', 0), 0x1A9E: ('SixColumnFrameRotationBytes', 0)})
         bindings.update({0x6344: ('DragPreviewStartX', 0), 0x6346: ('DragPreviewStartY', 0),
                          0x6348: ('DragPreviewEndCoordBits', 0), 0x634A: ('DragPreviewEndCoordBits', 2), 0x634C: ('DragPreviewActiveFlag', 0),
                          0x64EE: ('Pad64EA', 4), 0x64F0: ('Pad64EA', 6),
@@ -7511,7 +7514,7 @@ class NativeRecoveryTest(unittest.TestCase):
     def test_house_image_button_keeps_shared_latch_and_relative_cursor(self) -> None:
         import gen_tree
         body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('procedure HandleMonitorTitleMouseDown('))
-        self.assertIn('if MAP.B662C = 1 then', body)
+        self.assertIn('if MAP.NewsVideoPlaying = 1 then', body)
         self.assertIn('IsMonitorControlHit(X, Y, 5) and (MAP.B6663 = 1)', body)
         self.assertIn('IsMonitorControlHit(X, Y, 6) and (MAP.B6663 = 1)', body)
         self.assertIn('Pictures[1].Canvas.Handle;', body)
@@ -7547,10 +7550,10 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(record[4] - 1, 6)
         body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[12] if d.startswith('procedure TOptionsCreditsButton.Activate;'))
         # DS:74CA is Forms.Application, the library's own variable.
-        self.assertIn('Credits[16] := TCreditform.Create(Application);', body)
-        self.assertIn('absolute MAP.G71F2;', body)
+        self.assertIn('Credits[MAP.CreditWindowSlot] := TCreditform.Create(Application);', body)
+        self.assertIn('absolute MAP.MapWorkspacePointers;', body)
         self.assertEqual(0x71f2 + 16 * 4, 0x7232)
-        self.assertIn('CREDIT.ShowCredits(Byte(MAP.G71F2[16]^));', body)
+        self.assertIn('CREDIT.ShowCredits(Byte(MAP.MapWorkspacePointers[MAP.CreditWindowSlot]^));', body)
         rebuilt = decompile.Image(REBUILT)
         symbols, _ = _linked_symbols()
         owner, entry = symbols['OPTIONEN.TOptionsCreditsButton.Activate']
@@ -7585,7 +7588,7 @@ class NativeRecoveryTest(unittest.TestCase):
             for dimension in ('Height', 'Width'):
                 self.assertIn(f'TV.{field}.{dimension} := 0;', body)
         self.assertIn('TV.ClientWidth := 0;\n    TV.ClientHeight := 0;', body)
-        self.assertIn('if MAP.B662C <> 0 then', body)
+        self.assertIn('if MAP.NewsVideoPlaying <> 0 then', body)
         self.assertIn('SOUND.PlaySoundEffect($E);', body)
         self.assertIn('end;\n  DataVal.Pair0066[1] := 0;\n  if DataVal.Pair0060[1] <> 0 then', body)
         self.assertEqual(body.count('SOUND.SetWaveOutputVolume(MAP.WaveEffectsVolume);'), 2)
@@ -7689,8 +7692,8 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(body.splitlines()[0], decl)
         for field, parameter in (('N0', 'A1'), ('N1', 'A2'), ('V0', 'A3'),
                                  ('V1', 'A4'), ('CoordA', 'A5'), ('Kind', 'A0')):
-            self.assertIn(f'Queue^[MAP.W6638].{field} := {parameter};', body)
-        self.assertIn('MAP.B662E := Ord(Flag);', body)
+            self.assertIn(f'Queue^[MAP.SelectedNewsIndex].{field} := {parameter};', body)
+        self.assertIn('MAP.NewsCenterOnEvent := Ord(Flag);', body)
 
 
     def test_tv_drag_and_keyboard_forwarding_match_complete_native_bodies(self) -> None:
@@ -7868,9 +7871,9 @@ class NativeRecoveryTest(unittest.TestCase):
         instructions = decompile.procedure_body(image.segments[9], functions[0x26b7])
         self.assertEqual((instructions[-1].mnemonic, instructions[-1].op_str), ('ret', '2'))
         body = gen_tree._RECOVERED_METHOD_LOCALS[('TFernseher', 'FormKeyDown')]
-        self.assertIn('if MAP.B662C = 1 then\n  begin\n    StopMonitorVideo;\n    if MAP.B662D = 1 then', body)
+        self.assertIn('if MAP.NewsVideoPlaying = 1 then\n  begin\n    StopMonitorVideo;\n    if MAP.NewsSpeechOpen = 1 then', body)
         self.assertIn('TV.MediaPlayer2.Close;', body)
-        self.assertIn('MAP.B662D := 0;', body)
+        self.assertIn('MAP.NewsSpeechOpen := 0;', body)
 
 
     def test_house_tv_close_keeps_native_component_calls(self) -> None:
@@ -7886,7 +7889,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(re.findall(r'TV\.([A-Za-z0-9]+\.[A-Za-z0-9]+);', body),
                          ['Panel1.Hide', 'MediaPlayer1.Eject', 'MediaPlayer1.Close', 'MediaPlayer2.Close'])
         self.assertIn('Words.Value := 2;', body)
-        self.assertIn('if MAP.B662D = 1 then', body)
+        self.assertIn('if MAP.NewsSpeechOpen = 1 then', body)
         self.assertIn('SetWaveOutputVolume(MAP.WaveEffectsVolume);', body)
 
 
@@ -8006,8 +8009,8 @@ class NativeRecoveryTest(unittest.TestCase):
                     if decl == 'procedure FreeNewsMonitorResources;')
         self.assertIn('for I := 0 to 2 do', body)
         self.assertEqual([int(n, 16) for n in re.findall(r'FreeMem\([^;]+, \$([0-9A-F]+)\)', body)], sizes)
-        self.assertEqual(re.findall(r'TObject\(MAP\.(G[0-9A-F]+)\)\.Free', body),
-                         ['G6650', 'G6658', 'G6666', 'G666C'])
+        self.assertEqual(re.findall(r'TObject\(MAP\.([A-Za-z_]\w*)\)\.Free', body),
+                         ['NewsWindowBackgroundBitmap', 'NewsTitleBackgroundBitmap', 'NewsButtonStripBitmap', 'NewsAnimationBitmap'])
         rebuilt = decompile.Image(REBUILT)
         symbols, _ = _linked_symbols()
         owner, entry = symbols['FreeNewsMonitorResources']

@@ -41,7 +41,7 @@ uses WinProcs, WinTypes, INFOBOXU, KOMPASS, LADEN, OPTIONEN, WASNUN, OBJEKT, MAP
 { ADDRESS: MAIN 0x00063c0f }
 procedure TCreditCloseButton.Activate;
 begin
-  CloseCredits(@PByte6(MAP.G71F2[16])^);
+  CloseCredits(@PByte6(MAP.MapWorkspacePointers[MAP.CreditWindowSlot])^);
 end;
 
 { ADDRESS: MAIN 0x00063c42 }

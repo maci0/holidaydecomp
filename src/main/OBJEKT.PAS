@@ -19,7 +19,7 @@ procedure UpdateActorTwoStepNegativeYOffsets(A0: Word);
 procedure UpdateActorTwoStepNegativeXOffsets(A0: Word);
 procedure AdvanceActorSlotState(A0: Word);
 var
-  G3CF4: array[0..12, 0..3] of Integer absolute UBERMENU.Cell3CF4;
+  TerrainPathPointBounds: array[0..12, 0..3] of Integer absolute UBERMENU.Cell3CF4;
 
 
 implementation

@@ -1560,7 +1560,11 @@ begin
       $30, $59: ToggleModeButtonFromKeyboard(21);
       $DB, $49: ToggleModeButtonFromKeyboard(22);
       $70: ToggleModeButtonFromKeyboard(9);
-      $71: ToggleModeButtonFromKeyboard(10);
+      $71:
+{$IFDEF ENGLISH}
+        if DATEN.Pair006E[0] <> 10 then
+{$ENDIF}
+          ToggleModeButtonFromKeyboard(10);
       $72: ToggleModeButtonFromKeyboard(11);
       $73: ToggleModeButtonFromKeyboard(12);
       $74: ToggleModeButtonFromKeyboard(13);
@@ -1608,8 +1612,10 @@ begin
         SEG15.AdjustActorBalance(1000000000, 1);
         DATEN.Pair006E[1] := 1;
       end;
+{$IFNDEF ENGLISH}
       $4E: AnimationsTimer.Interval := Word(GFX.MaxInt32(10, LongInt(Word(AnimationsTimer.Interval - 10))));
       $4D: AnimationsTimer.Interval := Word(GFX.MinInt32(200, LongInt(Word(AnimationsTimer.Interval + 10))));
+{$ENDIF}
     end;
 end;
 

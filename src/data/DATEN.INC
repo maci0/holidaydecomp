@@ -456,9 +456,9 @@ var
   Pred7c: ShortInt absolute PredPair;
   G0086: ShortInt absolute Pair0086;
   G008A: Word absolute Pair008A;
-  G008E: Word absolute Pair008E;
-  G0090: Word absolute Pair0090;
-  G0092: Word absolute Pair0092;
+  TerrainPresetRow: Word absolute Pair008E;
+  TerrainPresetColumn: Word absolute Pair0090;
+  GeneratedRiverCount: Word absolute Pair0092;
   G0096: Word absolute Pair0096;
   G009A: Word absolute Pair009A;
   G009E: Word absolute Pair009E;
@@ -488,8 +488,8 @@ var
   D00A4: array[0..3] of Byte absolute Pair00A4;
   D12BC: Word absolute Pair12AA_L0012;
   D12BE: Word absolute Pair12AA_L0014;
-  G1202: array[0..35] of Byte absolute PadData1200_0000_L0002;
-  G1226: array[0..18] of array[0..3] of Word absolute PadData1200_0000_L0026;
+  TerrainSlopeTableOffsets: array[0..35] of Byte absolute PadData1200_0000_L0002;
+  SlopeCornerHeightDeltas: array[0..18] of array[0..3] of Word absolute PadData1200_0000_L0026;
   D0054: array[0..31] of Byte absolute Data0000_004E_L0006;
   D0086: array[0..2] of Byte absolute Pair0086;
   D0062: Byte absolute Pair0060_L0002;
@@ -498,8 +498,8 @@ var
   D007C: ShortInt absolute PredPair;
   D008C: Word absolute Data0000_008C;
   D00A0: Byte absolute Data0000_00A0;
-  D0102: array[0..7] of string[255] absolute Buf0102;
-  D0902: array[0..8] of string[255] absolute Buf0902;
+  PlayerNames: array[0..7] of string[255] absolute Buf0102;
+  TileOwnerDisplayNames: array[0..8] of string[255] absolute Buf0902;
   D1478: array[0..1] of Byte absolute Data1400_L0078;
   PlayerNameSelectionStrides: array[0..9] of Integer absolute Data1400_L007A;
   SelectedMapFileName: string[12] absolute PadData1200_00CA_L0058;

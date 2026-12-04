@@ -70,7 +70,7 @@ class GraphicsRecoveryTest(unittest.TestCase):
 
         with tempfile.TemporaryDirectory(dir=ROOT / ".scratch") as temporary:
             work = Path(temporary)
-            shutil.copyfile(ROOT / "src/runtime/READBMP.PAS", work / "READBMP.PAS")
+            shutil.copyfile(ROOT / "src/probes/graphics/READBMP.PAS", work / "READBMP.PAS")
             (work / "BMPPROBE.DPR").write_text(PROBE)
             result = compile_ne(
                 work / "BMPPROBE.DPR",

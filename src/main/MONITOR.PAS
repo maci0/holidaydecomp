@@ -141,7 +141,7 @@ var
   Main: THauptschirm absolute MAP.MainScreenFormPtr;
   Other: TForm absolute MAP.InfoBoxFormPtr;
   App: TApplication absolute Forms.Application;
-  Words: TWords6670 absolute MAP.Pad6670;
+  Words: TWords6670 absolute MAP.NewsPlaybackStateBytes;
 begin
   if TV.Visible then
   begin
@@ -160,7 +160,7 @@ begin
     TV.Panel1.Left := 9;
     TV.Panel1.Top := $19;
     TV.Panel1.Width := $14C;
-    MAP.B662C := 1;
+    MAP.NewsVideoPlaying := 1;
     TV.MediaPlayer1.FileName := PPath9(@MAP.Pad4F9C[$8E])^ + FileName;
     TV.MediaPlayer1.Open;
     TV.MediaPlayer1.Play;
@@ -180,20 +180,20 @@ type
     Value: LongInt;
   end;
 var
-  Words: TWords6670 absolute MAP.Pad6670;
+  Words: TWords6670 absolute MAP.NewsPlaybackStateBytes;
   TV: TFernseher absolute MAP.MonitorFormPtr;
 begin
   Words.Value := 2;
   TV.Panel1.Hide;
   TV.MediaPlayer1.Eject;
-  MAP.B662C := 0;
+  MAP.NewsVideoPlaying := 0;
   TV.MediaPlayer1.Close;
-  if MAP.B662D = 1 then
+  if MAP.NewsSpeechOpen = 1 then
   begin
     TV.MediaPlayer2.Close;
     ActivateWaveMixer;
     SetWaveOutputVolume(MAP.WaveEffectsVolume);
-    MAP.B662D := 0;
+    MAP.NewsSpeechOpen := 0;
   end;
 end;
 {$F+}
@@ -230,8 +230,8 @@ var
   S: string;
   I: Integer;
   Unused: TUnused9;
-  Queue: PQueue9 absolute MAP.G663A;
-  Texts: array[0..2] of PText9 absolute MAP.G663E;
+  Queue: PQueue9 absolute MAP.NewsQueuePtr;
+  Texts: array[0..2] of PText9 absolute MAP.NewsTemplateTablePtrs;
   Names: TNames9 absolute DATEN.Buf0902;
   NameCell: TNameCell9 absolute MAP.Pad734E;
 begin
@@ -283,8 +283,8 @@ var
 begin
   if TV.Visible then
   begin
-    MAP.W664A := TV.Left;
-    MAP.W664C := TV.Top;
+    MAP.NewsWindowLeft := TV.Left;
+    MAP.NewsWindowTop := TV.Top;
     TV.ClientWidth := 0;
     TV.ClientHeight := 0;
     TV.tvleiimage.Height := 0;
@@ -292,14 +292,14 @@ begin
     TV.tvimage.Height := 0;
     TV.tvimage.Width := 0;
     DATEN.DeactivateModeButton(3);
-    if MAP.B662C <> 0 then
+    if MAP.NewsVideoPlaying <> 0 then
       StopMonitorVideo;
-    if MAP.B662D = 1 then
+    if MAP.NewsSpeechOpen = 1 then
     begin
       TV.MediaPlayer2.Close;
       SOUND.ActivateWaveMixer;
       SOUND.SetWaveOutputVolume(MAP.WaveEffectsVolume);
-      MAP.B662D := 0;
+      MAP.NewsSpeechOpen := 0;
     end;
     TV.Hide;
     SOUND.PlaySoundEffect($E);
@@ -336,16 +336,16 @@ type
   PPath9 = ^string;
 var
   TV: TFernseher absolute MAP.MonitorFormPtr;
-  Back: Graphics.TBitmap absolute MAP.G6650;
-  Photo: Graphics.TBitmap absolute MAP.Pad6654;
-  Marker: Graphics.TBitmap absolute MAP.G6666;
-  Handles: THandles9 absolute MAP.Pad665C;
-  MarkerHandle: Word absolute MAP.Pad666A;
+  Back: Graphics.TBitmap absolute MAP.NewsWindowBackgroundBitmap;
+  Photo: Graphics.TBitmap absolute MAP.NewsEntryPhotoPtrStorage;
+  Marker: Graphics.TBitmap absolute MAP.NewsButtonStripBitmap;
+  Handles: THandles9 absolute MAP.NewsCanvasHandleBytes;
+  MarkerHandle: Word absolute MAP.NewsButtonStripCanvasHandleStorage;
   MarkerPos: TMarkerPos9 absolute KOMPASS.Data1A00_0000;
-  Queue: PQueue9 absolute MAP.G663A;
-  Names: PMediaNames9 absolute MAP.G6630;
+  Queue: PQueue9 absolute MAP.NewsQueuePtr;
+  Names: PMediaNames9 absolute MAP.NewsMediaNamesPtr;
 begin
-  MAP.B667C := 0;
+  MAP.NewsQueueEmptyFlag := 0;
   Handles.Back := Back.Canvas.Handle;
   Handles.Dest := TV.tvimage.Canvas.Handle;
   WinProcs.BitBlt(Handles.Dest, 0, 0, $160, $13F, Handles.Back, 0, 0, $00CC0020);
@@ -355,7 +355,7 @@ begin
   Handles.Dest := TV.tvimage.Canvas.Handle;
   WinProcs.BitBlt(Handles.Dest, $36, $48, $7D, $7D, Handles.Source, 0, 0, $00CC0020);
   Photo.Free;
-  if MAP.B662E = 1 then
+  if MAP.NewsCenterOnEvent = 1 then
   begin
     MarkerHandle := Marker.Canvas.Handle;
     WinProcs.BitBlt(Handles.Dest, MarkerPos.X, MarkerPos.Y, $20, $20, MarkerHandle, 0, 0, $00CC0020);
@@ -384,20 +384,20 @@ type
   end;
 var
   Unused, J, I: Integer;
-  Queue: PQueue9 absolute MAP.G663A;
-  Names: PMediaNames9 absolute MAP.G6630;
+  Queue: PQueue9 absolute MAP.NewsQueuePtr;
+  Names: PMediaNames9 absolute MAP.NewsMediaNamesPtr;
   TV: TFernseher absolute MAP.MonitorFormPtr;
   Main: THauptschirm absolute MAP.MainScreenFormPtr;
   Stamp: LongInt absolute MAP.G653A;
   Coord: LongInt absolute MAP.ViewportOriginX;
-  Ticks: LongInt absolute MAP.W6676;
-  Categories: TCategories9 absolute KOMPASS.G199E;
+  Ticks: LongInt absolute MAP.NewsPlaybackStartTickLowWord;
+  Categories: TCategories9 absolute KOMPASS.NewsCategoryByMessageKind;
 begin
-  MAP.B667C := 0;
+  MAP.NewsQueueEmptyFlag := 0;
   for I := 0 to 25 do
     if (Queue^[I].Stamp = -1) or (I = 25) then
     begin
-      MAP.W6638 := I;
+      MAP.SelectedNewsIndex := I;
       MAP.W6664 := I;
       if I = 25 then
         for J := 0 to 24 do
@@ -415,38 +415,38 @@ begin
         end;
       I := 25;
     end;
-  MAP.B662E := Ord(Flag);
-  Queue^[MAP.W6638].Stamp := Stamp;
-  Queue^[MAP.W6638].N0 := A1;
-  Queue^[MAP.W6638].N1 := A2;
-  Queue^[MAP.W6638].V0 := A3;
-  Queue^[MAP.W6638].V1 := A4;
-  Queue^[MAP.W6638].Code := Integer(A0 * 3) + LongInt(Random(3));
-  Queue^[MAP.W6638].Kind := A0;
-  Queue^[MAP.W6638].Text := GFX.FormatCalendarDate(GFX.PCalendarTextView(MAP.GameCalendar)^);
-  Queue^[MAP.W6638].CoordB := Coord;
-  Queue^[MAP.W6638].CoordA := A5;
+  MAP.NewsCenterOnEvent := Ord(Flag);
+  Queue^[MAP.SelectedNewsIndex].Stamp := Stamp;
+  Queue^[MAP.SelectedNewsIndex].N0 := A1;
+  Queue^[MAP.SelectedNewsIndex].N1 := A2;
+  Queue^[MAP.SelectedNewsIndex].V0 := A3;
+  Queue^[MAP.SelectedNewsIndex].V1 := A4;
+  Queue^[MAP.SelectedNewsIndex].Code := Integer(A0 * 3) + LongInt(Random(3));
+  Queue^[MAP.SelectedNewsIndex].Kind := A0;
+  Queue^[MAP.SelectedNewsIndex].Text := GFX.FormatCalendarDate(GFX.PCalendarTextView(MAP.GameCalendar)^);
+  Queue^[MAP.SelectedNewsIndex].CoordB := Coord;
+  Queue^[MAP.SelectedNewsIndex].CoordA := A5;
   case Categories.Kind[A0] of
     0:
       if DATEN.Pair005C[0] <> 0 then
       begin
         if Flag then
         begin
-          SCHIRM.RecenterMainMapViewport(TCoord9(Queue^[MAP.W6638].CoordA).X,
-            TCoord9(Queue^[MAP.W6638].CoordA).Y, @SCHIRM.TState4(MAP.MainScreenFormPtr^));
+          SCHIRM.RecenterMainMapViewport(TCoord9(Queue^[MAP.SelectedNewsIndex].CoordA).X,
+            TCoord9(Queue^[MAP.SelectedNewsIndex].CoordA).Y, @SCHIRM.TState4(MAP.MainScreenFormPtr^));
           Main.Hauptbild.Refresh;
         end;
-        ShowNewsEntry(MAP.W6638);
-        MAP.B667D := 1;
-        if (DATEN.Pair0066[0] <> 0) and (Names^[Queue^[MAP.W6638].Kind].Sound <> 'kein') then
+        ShowNewsEntry(MAP.SelectedNewsIndex);
+        MAP.NewsAutoPlaybackActive := 1;
+        if (DATEN.Pair0066[0] <> 0) and (Names^[Queue^[MAP.SelectedNewsIndex].Kind].Sound <> 'kein') then
         begin
-          TV.MediaPlayer2.FileName := MAP.SpeechDirectoryPaths[Queue^[MAP.W6638].Code mod 3] +
-            Names^[Queue^[MAP.W6638].Kind].Sound;
+          TV.MediaPlayer2.FileName := MAP.SpeechDirectoryPaths[Queue^[MAP.SelectedNewsIndex].Code mod 3] +
+            Names^[Queue^[MAP.SelectedNewsIndex].Kind].Sound;
           TV.MediaPlayer2.Open;
-          MAP.B662D := 1;
+          MAP.NewsSpeechOpen := 1;
         end
         else
-          MAP.B662D := 0;
+          MAP.NewsSpeechOpen := 0;
         SOUND.PlaySoundEffect($24);
         Ticks := WinProcs.GetTickCount;
       end;
@@ -455,21 +455,21 @@ begin
       begin
         if Flag then
         begin
-          SCHIRM.RecenterMainMapViewport(TCoord9(Queue^[MAP.W6638].CoordA).X,
-            TCoord9(Queue^[MAP.W6638].CoordA).Y, @SCHIRM.TState4(MAP.MainScreenFormPtr^));
+          SCHIRM.RecenterMainMapViewport(TCoord9(Queue^[MAP.SelectedNewsIndex].CoordA).X,
+            TCoord9(Queue^[MAP.SelectedNewsIndex].CoordA).Y, @SCHIRM.TState4(MAP.MainScreenFormPtr^));
           Main.Hauptbild.Refresh;
         end;
-        ShowNewsEntry(MAP.W6638);
-        MAP.B667D := 1;
-        if (DATEN.Pair0066[0] <> 0) and (Names^[Queue^[MAP.W6638].Kind].Sound <> 'kein') then
+        ShowNewsEntry(MAP.SelectedNewsIndex);
+        MAP.NewsAutoPlaybackActive := 1;
+        if (DATEN.Pair0066[0] <> 0) and (Names^[Queue^[MAP.SelectedNewsIndex].Kind].Sound <> 'kein') then
         begin
-          TV.MediaPlayer2.FileName := MAP.SpeechDirectoryPaths[Queue^[MAP.W6638].Code mod 3] +
-            Names^[Queue^[MAP.W6638].Kind].Sound;
+          TV.MediaPlayer2.FileName := MAP.SpeechDirectoryPaths[Queue^[MAP.SelectedNewsIndex].Code mod 3] +
+            Names^[Queue^[MAP.SelectedNewsIndex].Kind].Sound;
           TV.MediaPlayer2.Open;
-          MAP.B662D := 1;
+          MAP.NewsSpeechOpen := 1;
         end
         else
-          MAP.B662D := 0;
+          MAP.NewsSpeechOpen := 0;
         SOUND.PlaySoundEffect($24);
         Ticks := WinProcs.GetTickCount;
       end;
@@ -478,21 +478,21 @@ begin
       begin
         if Flag then
         begin
-          SCHIRM.RecenterMainMapViewport(TCoord9(Queue^[MAP.W6638].CoordA).X,
-            TCoord9(Queue^[MAP.W6638].CoordA).Y, @SCHIRM.TState4(MAP.MainScreenFormPtr^));
+          SCHIRM.RecenterMainMapViewport(TCoord9(Queue^[MAP.SelectedNewsIndex].CoordA).X,
+            TCoord9(Queue^[MAP.SelectedNewsIndex].CoordA).Y, @SCHIRM.TState4(MAP.MainScreenFormPtr^));
           Main.Hauptbild.Refresh;
         end;
-        ShowNewsEntry(MAP.W6638);
-        MAP.B667D := 1;
-        if (DATEN.Pair0066[0] <> 0) and (Names^[Queue^[MAP.W6638].Kind].Sound <> 'kein') then
+        ShowNewsEntry(MAP.SelectedNewsIndex);
+        MAP.NewsAutoPlaybackActive := 1;
+        if (DATEN.Pair0066[0] <> 0) and (Names^[Queue^[MAP.SelectedNewsIndex].Kind].Sound <> 'kein') then
         begin
-          TV.MediaPlayer2.FileName := MAP.SpeechDirectoryPaths[Queue^[MAP.W6638].Code mod 3] +
-            Names^[Queue^[MAP.W6638].Kind].Sound;
+          TV.MediaPlayer2.FileName := MAP.SpeechDirectoryPaths[Queue^[MAP.SelectedNewsIndex].Code mod 3] +
+            Names^[Queue^[MAP.SelectedNewsIndex].Kind].Sound;
           TV.MediaPlayer2.Open;
-          MAP.B662D := 1;
+          MAP.NewsSpeechOpen := 1;
         end
         else
-          MAP.B662D := 0;
+          MAP.NewsSpeechOpen := 0;
         SOUND.PlaySoundEffect($24);
         Ticks := WinProcs.GetTickCount;
       end;
@@ -501,37 +501,37 @@ begin
       begin
         if Flag then
         begin
-          SCHIRM.RecenterMainMapViewport(TCoord9(Queue^[MAP.W6638].CoordA).X,
-            TCoord9(Queue^[MAP.W6638].CoordA).Y, @SCHIRM.TState4(MAP.MainScreenFormPtr^));
+          SCHIRM.RecenterMainMapViewport(TCoord9(Queue^[MAP.SelectedNewsIndex].CoordA).X,
+            TCoord9(Queue^[MAP.SelectedNewsIndex].CoordA).Y, @SCHIRM.TState4(MAP.MainScreenFormPtr^));
           Main.Hauptbild.Refresh;
         end;
-        ShowNewsEntry(MAP.W6638);
-        MAP.B667D := 1;
-        if (DATEN.Pair0066[0] <> 0) and (Names^[Queue^[MAP.W6638].Kind].Sound <> 'kein') then
+        ShowNewsEntry(MAP.SelectedNewsIndex);
+        MAP.NewsAutoPlaybackActive := 1;
+        if (DATEN.Pair0066[0] <> 0) and (Names^[Queue^[MAP.SelectedNewsIndex].Kind].Sound <> 'kein') then
         begin
-          TV.MediaPlayer2.FileName := MAP.SpeechDirectoryPaths[Queue^[MAP.W6638].Code mod 3] +
-            Names^[Queue^[MAP.W6638].Kind].Sound;
+          TV.MediaPlayer2.FileName := MAP.SpeechDirectoryPaths[Queue^[MAP.SelectedNewsIndex].Code mod 3] +
+            Names^[Queue^[MAP.SelectedNewsIndex].Kind].Sound;
           TV.MediaPlayer2.Open;
-          MAP.B662D := 1;
+          MAP.NewsSpeechOpen := 1;
         end
         else
-          MAP.B662D := 0;
+          MAP.NewsSpeechOpen := 0;
         SOUND.PlaySoundEffect($24);
         Ticks := WinProcs.GetTickCount;
       end;
     4:
       begin
-        ShowNewsEntry(MAP.W6638);
-        MAP.B667D := 1;
-        if (DATEN.Pair0066[0] <> 0) and (Names^[Queue^[MAP.W6638].Kind].Sound <> 'kein') then
+        ShowNewsEntry(MAP.SelectedNewsIndex);
+        MAP.NewsAutoPlaybackActive := 1;
+        if (DATEN.Pair0066[0] <> 0) and (Names^[Queue^[MAP.SelectedNewsIndex].Kind].Sound <> 'kein') then
         begin
-          TV.MediaPlayer2.FileName := MAP.SpeechDirectoryPaths[Queue^[MAP.W6638].Code mod 3] +
-            Names^[Queue^[MAP.W6638].Kind].Sound;
+          TV.MediaPlayer2.FileName := MAP.SpeechDirectoryPaths[Queue^[MAP.SelectedNewsIndex].Code mod 3] +
+            Names^[Queue^[MAP.SelectedNewsIndex].Kind].Sound;
           TV.MediaPlayer2.Open;
-          MAP.B662D := 1;
+          MAP.NewsSpeechOpen := 1;
         end
         else
-          MAP.B662D := 0;
+          MAP.NewsSpeechOpen := 0;
         SOUND.PlaySoundEffect($24);
         Ticks := WinProcs.GetTickCount;
       end;
@@ -560,25 +560,25 @@ var
   Base, Pos: TMapPoint;
   Kind, I, J: Integer;
   TV: TFernseher absolute MAP.MonitorFormPtr;
-  Queue: PQueue9 absolute MAP.G663A;
-  Words: TWords6670 absolute MAP.Pad6670;
-  Back: Graphics.TBitmap absolute MAP.G6658;
-  Marker: Graphics.TBitmap absolute MAP.G6666;
-  MarkerHandle: Word absolute MAP.Pad666A;
-  Handles: THandles9 absolute MAP.Pad665C;
+  Queue: PQueue9 absolute MAP.NewsQueuePtr;
+  Words: TWords6670 absolute MAP.NewsPlaybackStateBytes;
+  Back: Graphics.TBitmap absolute MAP.NewsTitleBackgroundBitmap;
+  Marker: Graphics.TBitmap absolute MAP.NewsButtonStripBitmap;
+  MarkerHandle: Word absolute MAP.NewsButtonStripCanvasHandleStorage;
+  Handles: THandles9 absolute MAP.NewsCanvasHandleBytes;
   Bounds: TLabelBounds9 absolute KOMPASS.Data1A00_0000;
-  Ticks: LongInt absolute MAP.W6676;
+  Ticks: LongInt absolute MAP.NewsPlaybackStartTickLowWord;
 begin
-  if MAP.B667C = 0 then
+  if MAP.NewsQueueEmptyFlag = 0 then
   begin
     TV.Panel1.Hide;
     DATEN.Pair0066[1] := 1;
-    MAP.B667D := 0;
+    MAP.NewsAutoPlaybackActive := 0;
     DATEN.ActivateModeButton(3);
-    MAP.Pad667A[0] := 0;
+    MAP.NewsSpeechStartStateBytes[0] := 0;
     Words.Value := 0;
-    TV.Top := Integer(MAP.W664C);
-    TV.Left := Integer(MAP.W664A);
+    TV.Top := Integer(MAP.NewsWindowTop);
+    TV.Left := Integer(MAP.NewsWindowLeft);
     if Queue^[Index].Kind = $15 then
     begin
       GFX.NormalizeMapPoint(MAP.PLong22(@Queue^[Index].AX)^, Base);
@@ -607,7 +607,7 @@ begin
     Handles.Dest := TV.tvleiimage.Canvas.Handle;
     WinProcs.BitBlt(Handles.Dest, 0, 0, $160, $10, Handles.Source, 0, 0, $00CC0020);
     GFX.DrawBitmapText(Pointer(TV.tvleiimage), $A, 0, 0, Bounds.Right - Bounds.Left,
-      0, 1, PLabelText9(MAP.G6634)^);
+      0, 1, PLabelText9(MAP.NewsTitleTextPtr)^);
     MarkerHandle := Marker.Canvas.Handle;
     INFOBOXU.HideInfoBox(@PChar(MAP.InfoBoxFormPtr)^);
     TV.Enabled := True;
@@ -650,20 +650,20 @@ type
   THandles9 = packed record Source, Dest, Back: Word; end;
 var
   TV: TFernseher absolute MAP.MonitorFormPtr;
-  Marker: Graphics.TBitmap absolute MAP.G6666;
-  MarkerHandle: Word absolute MAP.Pad666A;
-  Handles: THandles9 absolute MAP.Pad665C;
+  Marker: Graphics.TBitmap absolute MAP.NewsButtonStripBitmap;
+  MarkerHandle: Word absolute MAP.NewsButtonStripCanvasHandleStorage;
+  Handles: THandles9 absolute MAP.NewsCanvasHandleBytes;
   Bounds: TBounds9 absolute KOMPASS.Data1A00_0000;
-  Region: Byte absolute MAP.Pad664E;
+  Region: Byte absolute MAP.NewsPressedRegionStorage;
 begin
-  if MAP.B662C = 1 then
+  if MAP.NewsVideoPlaying = 1 then
     StopMonitorVideo;
-  if MAP.B662D = 1 then
+  if MAP.NewsSpeechOpen = 1 then
   begin
     TV.MediaPlayer2.Close;
     SOUND.ActivateWaveMixer;
     SOUND.SetWaveOutputVolume(MAP.WaveEffectsVolume);
-    MAP.B662D := 0;
+    MAP.NewsSpeechOpen := 0;
   end;
   MarkerHandle := Marker.Canvas.Handle;
   Handles.Dest := TV.tvimage.Canvas.Handle;
@@ -711,44 +711,44 @@ type
   PMain9 = ^TMain9;
   TMain9 = packed record Pad: array[0..$183] of Byte; Image: TControl; end;
 var
-  Queue: PQueue9 absolute MAP.G663A;
-  Words: TWords6670 absolute MAP.Pad6670;
-  Region: Byte absolute MAP.Pad664E;
+  Queue: PQueue9 absolute MAP.NewsQueuePtr;
+  Words: TWords6670 absolute MAP.NewsPlaybackStateBytes;
+  Region: Byte absolute MAP.NewsPressedRegionStorage;
 begin
   if IsMonitorControlHit(X, Y, 2) and (MAP.B6663 = 0) and (Region = 2) then
   begin
-    if Integer(MAP.W6638) > 0 then
-      Dec(MAP.W6638)
+    if Integer(MAP.SelectedNewsIndex) > 0 then
+      Dec(MAP.SelectedNewsIndex)
     else
-      MAP.W6638 := 0;
+      MAP.SelectedNewsIndex := 0;
     Words.Value := 3;
-    DrawNewsEntry(MAP.W6638);
+    DrawNewsEntry(MAP.SelectedNewsIndex);
     SOUND.PlaySoundEffect($A);
   end;
   if IsMonitorControlHit(X, Y, 3) and (MAP.B6663 = 0) and (Region = 3) then
   begin
-    if Integer(MAP.W6638) < Integer(MAP.W6664) then
-      Inc(MAP.W6638)
+    if Integer(MAP.SelectedNewsIndex) < Integer(MAP.W6664) then
+      Inc(MAP.SelectedNewsIndex)
     else
-      MAP.W6638 := MAP.W6664;
+      MAP.SelectedNewsIndex := MAP.W6664;
     Words.Value := 3;
-    DrawNewsEntry(MAP.W6638);
+    DrawNewsEntry(MAP.SelectedNewsIndex);
     SOUND.PlaySoundEffect($A);
   end;
   if IsMonitorControlHit(X, Y, 1) and (MAP.B6663 = 0) and (Region = 1) then
   begin
-    if MAP.B662E = 1 then
+    if MAP.NewsCenterOnEvent = 1 then
     begin
-      MAP.B662E := 0;
-      SCHIRM.RecenterMainMapViewport(Queue^[MAP.W6638].BX, Queue^[MAP.W6638].BY,
+      MAP.NewsCenterOnEvent := 0;
+      SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].BX, Queue^[MAP.SelectedNewsIndex].BY,
         @SCHIRM.TState4(MAP.MainScreenFormPtr^));
       PMain9(MAP.MainScreenFormPtr)^.Image.Refresh;
       SOUND.PlaySoundEffect($A);
     end
     else
     begin
-      MAP.B662E := 1;
-      SCHIRM.RecenterMainMapViewport(Queue^[MAP.W6638].AX, Queue^[MAP.W6638].AY,
+      MAP.NewsCenterOnEvent := 1;
+      SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].AX, Queue^[MAP.SelectedNewsIndex].AY,
         @SCHIRM.TState4(MAP.MainScreenFormPtr^));
       PMain9(MAP.MainScreenFormPtr)^.Image.Refresh;
       SOUND.PlaySoundEffect($A);
@@ -763,7 +763,7 @@ begin
   if MAP.B6662 = 1 then
     CloseNewsMonitor;
   if MAP.B6662 = 0 then
-    DrawNewsEntry(MAP.W6638);
+    DrawNewsEntry(MAP.SelectedNewsIndex);
 end;
 
 { ADDRESS: MAIN 0x00091939 }
@@ -776,18 +776,18 @@ type
 var
   TV: TFernseher absolute MAP.MonitorFormPtr;
   Pictures: array[0..8] of Graphics.TBitmap absolute MAP.ShutdownObjects;
-  Handles: TCanvasHandles9 absolute MAP.Pad665C;
-  Region: Byte absolute MAP.Pad664E;
+  Handles: TCanvasHandles9 absolute MAP.NewsCanvasHandleBytes;
+  Region: Byte absolute MAP.NewsPressedRegionStorage;
   Cursor: TPoint absolute MAP.P6046;
 begin
-  if MAP.B662C = 1 then
+  if MAP.NewsVideoPlaying = 1 then
     StopMonitorVideo;
-  if MAP.B662D = 1 then
+  if MAP.NewsSpeechOpen = 1 then
   begin
     TV.MediaPlayer2.Close;
     SOUND.ActivateWaveMixer;
     SOUND.SetWaveOutputVolume(MAP.WaveEffectsVolume);
-    MAP.B662D := 0;
+    MAP.NewsSpeechOpen := 0;
   end;
   if IsMonitorControlHit(X, Y, 5) and (MAP.B6663 = 1) then
   begin
@@ -820,10 +820,10 @@ type
   PLabelText9 = ^TLabelText9;
 var
   TV: TFernseher absolute MAP.MonitorFormPtr;
-  Back: Graphics.TBitmap absolute MAP.G6658;
-  Handles: THandles9 absolute MAP.Pad665C;
+  Back: Graphics.TBitmap absolute MAP.NewsTitleBackgroundBitmap;
+  Handles: THandles9 absolute MAP.NewsCanvasHandleBytes;
   Bounds: TLabelBounds9 absolute KOMPASS.Data1A00_0000;
-  Region: Byte absolute MAP.Pad664E;
+  Region: Byte absolute MAP.NewsPressedRegionStorage;
 begin
   if IsMonitorControlHit(X, Y, 5) and (MAP.B6663 = 0) and (Region = 5) then
     MAP.B6662 := 1;
@@ -835,10 +835,10 @@ begin
   Handles.Dest := TV.tvleiimage.Canvas.Handle;
   WinProcs.BitBlt(Handles.Dest, 0, 0, $160, $10, Handles.Source, 0, 0, $00CC0020);
   GFX.DrawBitmapText(Pointer(TV.tvleiimage), $A, 0, 0, Bounds.Right - Bounds.Left,
-    0, 1, PLabelText9(MAP.G6634)^);
+    0, 1, PLabelText9(MAP.NewsTitleTextPtr)^);
   TV.tvleiimage.Refresh;
   if MAP.B6662 = 0 then
-    DrawNewsEntry(MAP.W6638);
+    DrawNewsEntry(MAP.SelectedNewsIndex);
   MAP.B6663 := 1;
 end;
 
@@ -859,32 +859,32 @@ type
   TFarWords9 = packed record Offset, Selector: Word; end;
 var
   TV: TFernseher absolute MAP.MonitorFormPtr;
-  Queue: PQueue9 absolute MAP.G663A;
-  Names: PMediaNames9 absolute MAP.G6630;
-  Ticks: LongInt absolute MAP.W6676;
-  Handles: THandles9 absolute MAP.Pad665C;
-  Words: TWords6670 absolute MAP.Pad6670;
-  Sprite: Graphics.TBitmap absolute MAP.G666C;
+  Queue: PQueue9 absolute MAP.NewsQueuePtr;
+  Names: PMediaNames9 absolute MAP.NewsMediaNamesPtr;
+  Ticks: LongInt absolute MAP.NewsPlaybackStartTickLowWord;
+  Handles: THandles9 absolute MAP.NewsCanvasHandleBytes;
+  Words: TWords6670 absolute MAP.NewsPlaybackStateBytes;
+  Sprite: Graphics.TBitmap absolute MAP.NewsAnimationBitmap;
   Mixer: TFarWords9 absolute MAP.NewsVolume;
 begin
-  if MAP.B667D = 1 then
+  if MAP.NewsAutoPlaybackActive = 1 then
   begin
-    if (WinProcs.GetTickCount - Ticks >= 3000) and (MAP.Pad667A[0] = 0) then
-      if Names^[Queue^[MAP.W6638].Kind].Sound <> 'kein' then
+    if (WinProcs.GetTickCount - Ticks >= 3000) and (MAP.NewsSpeechStartStateBytes[0] = 0) then
+      if Names^[Queue^[MAP.SelectedNewsIndex].Kind].Sound <> 'kein' then
       begin
-        if MAP.B662D = 1 then
+        if MAP.NewsSpeechOpen = 1 then
         begin
           SOUND.DeactivateWaveMixer;
           SOUND.ApplyNewsVolume(Mixer.Selector, Mixer.Offset);
           TV.MediaPlayer2.Play;
         end;
-        MAP.Pad667A[0] := 1;
-        MAP.Pad667A[1] := 0;
+        MAP.NewsSpeechStartStateBytes[0] := 1;
+        MAP.NewsSpeechStartStateBytes[1] := 0;
       end;
     Handles.Back := TV.tvimage.Canvas.Handle;
     Words.Handle := Sprite.Canvas.Handle;
-    if MAP.B662D = 1 then
-      if MAP.Pad667A[0] <> 0 then
+    if MAP.NewsSpeechOpen = 1 then
+      if MAP.NewsSpeechStartStateBytes[0] <> 0 then
         if TV.MediaPlayer2.Length <> TV.MediaPlayer2.Position then
         begin
           WinProcs.BitBlt(Handles.Back, $F2, $75, $28, $10, Words.Handle, Random(5) * $28, 0, $00CC0020);
@@ -911,16 +911,16 @@ begin
       WinProcs.BitBlt(Handles.Back, $F3, $5B, $28, $14, Words.Handle, 0, $10, $00CC0020);
       TV.tvimage.Refresh;
     end;
-    if MAP.B662D = 1 then
+    if MAP.NewsSpeechOpen = 1 then
     begin
       if TV.MediaPlayer2.Length = TV.MediaPlayer2.Position then
       begin
-        if Names^[Queue^[MAP.W6638].Kind].Video <> 'kein' then
+        if Names^[Queue^[MAP.SelectedNewsIndex].Kind].Video <> 'kein' then
         begin
           if Words.Value = 0 then
-            PlayMonitorVideo(Names^[Queue^[MAP.W6638].Kind].Video);
-          if (Words.Value <> 2) and (Words.Value <> 3) and (MAP.B662C = 1) then
-            if (TV.MediaPlayer1.Length = TV.MediaPlayer1.Position) and (MAP.B662C = 1) then
+            PlayMonitorVideo(Names^[Queue^[MAP.SelectedNewsIndex].Kind].Video);
+          if (Words.Value <> 2) and (Words.Value <> 3) and (MAP.NewsVideoPlaying = 1) then
+            if (TV.MediaPlayer1.Length = TV.MediaPlayer1.Position) and (MAP.NewsVideoPlaying = 1) then
             begin
               StopMonitorVideo;
               CloseNewsMonitor;
@@ -932,12 +932,12 @@ begin
     end
     else if WinProcs.GetTickCount - Ticks >= 6000 then
     begin
-      if Names^[Queue^[MAP.W6638].Kind].Video <> 'kein' then
+      if Names^[Queue^[MAP.SelectedNewsIndex].Kind].Video <> 'kein' then
       begin
         if Words.Value = 0 then
-          PlayMonitorVideo(Names^[Queue^[MAP.W6638].Kind].Video);
-        if (Words.Value <> 2) and (Words.Value <> 3) and (MAP.B662C = 1) then
-          if (TV.MediaPlayer1.Length = TV.MediaPlayer1.Position) and (MAP.B662C = 1) then
+          PlayMonitorVideo(Names^[Queue^[MAP.SelectedNewsIndex].Kind].Video);
+        if (Words.Value <> 2) and (Words.Value <> 3) and (MAP.NewsVideoPlaying = 1) then
+          if (TV.MediaPlayer1.Length = TV.MediaPlayer1.Position) and (MAP.NewsVideoPlaying = 1) then
           begin
             StopMonitorVideo;
             CloseNewsMonitor;
@@ -971,18 +971,18 @@ var
   F: Text;
   FEv: Integer absolute MAP.W54FE;
   FCv: Integer absolute MAP.W54FC;
-  PT: array[0..2] of PPlane9 absolute MAP.G663E;
-  O6650: Graphics.TBitmap absolute MAP.G6650;
-  O666C: Graphics.TBitmap absolute MAP.G666C;
-  O6666: Graphics.TBitmap absolute MAP.G6666;
-  O6658: Graphics.TBitmap absolute MAP.G6658;
+  PT: array[0..2] of PPlane9 absolute MAP.NewsTemplateTablePtrs;
+  O6650: Graphics.TBitmap absolute MAP.NewsWindowBackgroundBitmap;
+  O666C: Graphics.TBitmap absolute MAP.NewsAnimationBitmap;
+  O6666: Graphics.TBitmap absolute MAP.NewsButtonStripBitmap;
+  O6658: Graphics.TBitmap absolute MAP.NewsTitleBackgroundBitmap;
 begin
   for I := 0 to 2 do GetMem(PT[I], $5A00);
-  GetMem(MAP.G6634, $1F);
+  GetMem(MAP.NewsTitleTextPtr, $1F);
   Assign(F, PString9(@MAP.AuktionTxt)^ + 'nachrich.txt');
   Reset(F);
   ReadLn(F, Line);
-  PHeader9(MAP.G6634)^ := Line;
+  PHeader9(MAP.NewsTitleTextPtr)^ := Line;
   for I := 0 to 89 do
     for J := 0 to 2 do
     begin
@@ -990,14 +990,14 @@ begin
       PT[J]^[I] := Line;
     end;
   Close(F);
-  GetMem(MAP.G6630, $DB6);
-  GetMem(MAP.G663A, $1CD8);
+  GetMem(MAP.NewsMediaNamesPtr, $DB6);
+  GetMem(MAP.NewsQueuePtr, $1CD8);
   Assign(F, PString9(@MAP.G4DE2)^ + 'filename.dat');
   Reset(F);
   for I := 0 to 89 do
   begin
     ReadLn(F, Line);
-    PNameRows9(MAP.G6630)^[I].FileName := Line;
+    PNameRows9(MAP.NewsMediaNamesPtr)^[I].FileName := Line;
   end;
   Close(F);
   Assign(F, PString9(@MAP.G4DE2)^ + 'filmname.dat');
@@ -1005,7 +1005,7 @@ begin
   for I := 0 to 89 do
   begin
     ReadLn(F, Line);
-    PNameRows9(MAP.G6630)^[I].FilmName := Line;
+    PNameRows9(MAP.NewsMediaNamesPtr)^[I].FilmName := Line;
   end;
   Close(F);
   Assign(F, PString9(@MAP.G4DE2)^ + 'sounname.dat');
@@ -1013,27 +1013,27 @@ begin
   for I := 0 to 89 do
   begin
     ReadLn(F, Line);
-    PNameRows9(MAP.G6630)^[I].SoundName := Line;
+    PNameRows9(MAP.NewsMediaNamesPtr)^[I].SoundName := Line;
   end;
   Close(F);
   for I := 0 to 25 do
   begin
-    PLong9(@PRecArr9(MAP.G663A)^[I].H00)^ := -1;
-    PRecArr9(MAP.G663A)^[I].F04 := 0;
-    PRecArr9(MAP.G663A)^[I].F06 := 0;
-    PRecArr9(MAP.G663A)^[I].P08 := nil;
-    PRecArr9(MAP.G663A)^[I].P0C := nil;
-    PRecArr9(MAP.G663A)^[I].F10 := 0;
-    PRecArr9(MAP.G663A)^[I].F12 := 0;
-    PString9(@PRecArr9(MAP.G663A)^[I].Buf)^ := 'kein Datum';
+    PLong9(@PRecArr9(MAP.NewsQueuePtr)^[I].H00)^ := -1;
+    PRecArr9(MAP.NewsQueuePtr)^[I].F04 := 0;
+    PRecArr9(MAP.NewsQueuePtr)^[I].F06 := 0;
+    PRecArr9(MAP.NewsQueuePtr)^[I].P08 := nil;
+    PRecArr9(MAP.NewsQueuePtr)^[I].P0C := nil;
+    PRecArr9(MAP.NewsQueuePtr)^[I].F10 := 0;
+    PRecArr9(MAP.NewsQueuePtr)^[I].F12 := 0;
+    PString9(@PRecArr9(MAP.NewsQueuePtr)^[I].Buf)^ := 'kein Datum';
   end;
-  MAP.W664C := (FEv - $14E) div 2;
-  MAP.W664A := (FCv - $160) div 2;
-  MAP.B667C := 1;
+  MAP.NewsWindowTop := (FEv - $14E) div 2;
+  MAP.NewsWindowLeft := (FCv - $160) div 2;
+  MAP.NewsQueueEmptyFlag := 1;
   MAP.B6663 := 1;
   MAP.B6662 := 0;
   MAP.W6664 := 0;
-  MAP.W6638 := 0;
+  MAP.SelectedNewsIndex := 0;
   O6650 := Graphics.TBitmap.Create;
   O6650.LoadFromFile(PString9(@MAP.G4F98)^ + 'tvbild.BMP');
   O666C := Graphics.TBitmap.Create;
@@ -1051,14 +1051,14 @@ var
   I: Word;
 begin
   for I := 0 to 2 do
-    FreeMem(MAP.G663E[I], $5A00);
-  FreeMem(MAP.G6630, $DB6);
-  FreeMem(MAP.G663A, $1CD8);
-  FreeMem(MAP.G6634, $1F);
-  TObject(MAP.G6650).Free;
-  TObject(MAP.G6658).Free;
-  TObject(MAP.G6666).Free;
-  TObject(MAP.G666C).Free;
+    FreeMem(MAP.NewsTemplateTablePtrs[I], $5A00);
+  FreeMem(MAP.NewsMediaNamesPtr, $DB6);
+  FreeMem(MAP.NewsQueuePtr, $1CD8);
+  FreeMem(MAP.NewsTitleTextPtr, $1F);
+  TObject(MAP.NewsWindowBackgroundBitmap).Free;
+  TObject(MAP.NewsTitleBackgroundBitmap).Free;
+  TObject(MAP.NewsButtonStripBitmap).Free;
+  TObject(MAP.NewsAnimationBitmap).Free;
 end;
 
 { ADDRESS: MAIN 0x00092524 }
@@ -1066,12 +1066,12 @@ procedure WriteNewsMonitorState(var F: file);
 {$I-}
 begin
   BlockWrite(F, MAP.W6664, $2);
-  BlockWrite(F, MAP.B667C, $1);
-  BlockWrite(F, MAP.W6638, $2);
-  BlockWrite(F, PRecArr9(MAP.G663A)^, $1CD8);
-  BlockWrite(F, MAP.W664A, $4);
-  BlockWrite(F, MAP.B662E, $1);
-  BlockWrite(F, MAP.Pad664E[0], $1);
+  BlockWrite(F, MAP.NewsQueueEmptyFlag, $1);
+  BlockWrite(F, MAP.SelectedNewsIndex, $2);
+  BlockWrite(F, PRecArr9(MAP.NewsQueuePtr)^, $1CD8);
+  BlockWrite(F, MAP.NewsWindowLeft, $4);
+  BlockWrite(F, MAP.NewsCenterOnEvent, $1);
+  BlockWrite(F, MAP.NewsPressedRegionStorage[0], $1);
   BlockWrite(F, MAP.B6662, $1);
   BlockWrite(F, MAP.B6663, $1);
 end;
@@ -1082,12 +1082,12 @@ procedure ReadNewsMonitorState(var F: file);
 {$I-}
 begin
   BlockRead(F, MAP.W6664, $2);
-  BlockRead(F, MAP.B667C, $1);
-  BlockRead(F, MAP.W6638, $2);
-  BlockRead(F, PRecArr9(MAP.G663A)^, $1CD8);
-  BlockRead(F, MAP.W664A, $4);
-  BlockRead(F, MAP.B662E, $1);
-  BlockRead(F, MAP.Pad664E[0], $1);
+  BlockRead(F, MAP.NewsQueueEmptyFlag, $1);
+  BlockRead(F, MAP.SelectedNewsIndex, $2);
+  BlockRead(F, PRecArr9(MAP.NewsQueuePtr)^, $1CD8);
+  BlockRead(F, MAP.NewsWindowLeft, $4);
+  BlockRead(F, MAP.NewsCenterOnEvent, $1);
+  BlockRead(F, MAP.NewsPressedRegionStorage[0], $1);
   BlockRead(F, MAP.B6662, $1);
   BlockRead(F, MAP.B6663, $1);
 end;
@@ -1112,23 +1112,23 @@ type
   PMainKey9 = ^TMainKey9;
   TMainKey9 = packed record Pad: array[0..$183] of Byte; Image: TControl; end;
 var
-  Queue: PQueue9 absolute MAP.G663A;
-  Words: TWords6670 absolute MAP.Pad6670;
+  Queue: PQueue9 absolute MAP.NewsQueuePtr;
+  Words: TWords6670 absolute MAP.NewsPlaybackStateBytes;
 {$F-}
 { ADDRESS: MAIN 0x000926b7 }
 procedure StopTV;
 var
   TV: TFernseher absolute MAP.MonitorFormPtr;
 begin
-  if MAP.B662C = 1 then
+  if MAP.NewsVideoPlaying = 1 then
   begin
     StopMonitorVideo;
-    if MAP.B662D = 1 then
+    if MAP.NewsSpeechOpen = 1 then
     begin
       TV.MediaPlayer2.Close;
       ActivateWaveMixer;
       SetWaveOutputVolume(MAP.WaveEffectsVolume);
-      MAP.B662D := 0;
+      MAP.NewsSpeechOpen := 0;
     end;
   end;
 end;
@@ -1145,42 +1145,42 @@ begin
       $25:
         begin
           StopTV;
-          if Integer(MAP.W6638) > 0 then
-            Dec(MAP.W6638)
+          if Integer(MAP.SelectedNewsIndex) > 0 then
+            Dec(MAP.SelectedNewsIndex)
           else
-            MAP.W6638 := 0;
+            MAP.SelectedNewsIndex := 0;
           Words.Value := 3;
-          DrawNewsEntry(MAP.W6638);
+          DrawNewsEntry(MAP.SelectedNewsIndex);
           SOUND.PlaySoundEffect(9);
         end;
       $27:
         begin
           StopTV;
-          if Integer(MAP.W6638) < Integer(MAP.W6664) then
-            Inc(MAP.W6638)
+          if Integer(MAP.SelectedNewsIndex) < Integer(MAP.W6664) then
+            Inc(MAP.SelectedNewsIndex)
           else
-            MAP.W6638 := MAP.W6664;
+            MAP.SelectedNewsIndex := MAP.W6664;
           Words.Value := 3;
-          DrawNewsEntry(MAP.W6638);
+          DrawNewsEntry(MAP.SelectedNewsIndex);
           SOUND.PlaySoundEffect(9);
         end;
       $D:
         begin
           StopTV;
-          if MAP.B662E = 1 then
+          if MAP.NewsCenterOnEvent = 1 then
           begin
-            MAP.B662E := 0;
-            DrawNewsEntry(MAP.W6638);
-            SCHIRM.RecenterMainMapViewport(Queue^[MAP.W6638].BX, Queue^[MAP.W6638].BY,
+            MAP.NewsCenterOnEvent := 0;
+            DrawNewsEntry(MAP.SelectedNewsIndex);
+            SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].BX, Queue^[MAP.SelectedNewsIndex].BY,
               @SCHIRM.TState4(MAP.MainScreenFormPtr^));
             PMainKey9(MAP.MainScreenFormPtr)^.Image.Refresh;
             SOUND.PlaySoundEffect(9);
           end
           else
           begin
-            MAP.B662E := 1;
-            DrawNewsEntry(MAP.W6638);
-            SCHIRM.RecenterMainMapViewport(Queue^[MAP.W6638].AX, Queue^[MAP.W6638].AY,
+            MAP.NewsCenterOnEvent := 1;
+            DrawNewsEntry(MAP.SelectedNewsIndex);
+            SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].AX, Queue^[MAP.SelectedNewsIndex].AY,
               @SCHIRM.TState4(MAP.MainScreenFormPtr^));
             PMainKey9(MAP.MainScreenFormPtr)^.Image.Refresh;
             SOUND.PlaySoundEffect(9);
@@ -1258,7 +1258,7 @@ end;
 { ADDRESS: MAIN 0x000929e2 }
 procedure TFernseher.FormHide;
 begin
-  if MAP.B662C <> 0 then StopMonitorVideo;
+  if MAP.NewsVideoPlaying <> 0 then StopMonitorVideo;
   ActivateWaveMixer;
   SetWaveOutputVolume(MAP.WaveEffectsVolume);
 end;

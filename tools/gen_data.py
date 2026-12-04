@@ -166,9 +166,9 @@ LOGICAL_VIEWS = {
     0x00A4: ('D00A4', 'array[0..3] of Byte', 4),
     0x12BC: ('D12BC', 'Word', 2),
     0x12BE: ('D12BE', 'Word', 2),
-    0x1202: ('G1202', 'array[0..35] of Byte', 36),
-    0x1226: ('G1226', 'array[0..18] of array[0..3] of Word', 152),
-    0x199E: ('G199E', 'array[0..89] of Word', 180),
+    0x1202: ('TerrainSlopeTableOffsets', 'array[0..35] of Byte', 36),
+    0x1226: ('SlopeCornerHeightDeltas', 'array[0..18] of array[0..3] of Word', 152),
+    0x199E: ('NewsCategoryByMessageKind', 'array[0..89] of Word', 180),
     0x0054: ("D0054", "array[0..31] of Byte", 32),
     0x0086: ("D0086", "array[0..2] of Byte", 3),
     0x0062: ("D0062", "Byte", 1),
@@ -177,8 +177,8 @@ LOGICAL_VIEWS = {
     0x007C: ("D007C", "ShortInt", 1),
     0x008C: ("D008C", "Word", 2),
     0x00A0: ("D00A0", "Byte", 1),
-    0x0102: ("D0102", "array[0..7] of string[255]", 2048),
-    0x0902: ("D0902", "array[0..8] of string[255]", 2304),
+    0x0102: ("PlayerNames", "array[0..7] of string[255]", 2048),
+    0x0902: ("TileOwnerDisplayNames", "array[0..8] of string[255]", 2304),
     0x1478: ("D1478", "array[0..1] of Byte", 2),
     0x147A: ("PlayerNameSelectionStrides", "array[0..9] of Integer", 20),
     0x1322: ("SelectedMapFileName", "string[12]", 13),
@@ -205,7 +205,7 @@ UNIT_VIEWS = {
     0x134C: ("DataVal.ClassSlotIndices", 12),
     0x34B0: ("EREIGN.SpawnOffsets18", 48),
     0x36A0: ("EREIGN.EventSites18", 216),
-    0x3CF4: ("OBJEKT.G3CF4", 104),     # MAP reads [bx+0x3CF4] rows and row 12 at 0x3D54
+    0x3CF4: ("OBJEKT.TerrainPathPointBounds", 104),     # MAP reads [bx+0x3CF4] rows and row 12 at 0x3D54
     0x3DCE: ("SOUND.W3DCE", 86),       # read as array[0..42] of Word, [di+0x3DCE]
     0x3E24: ("SOUND.Pad3E24", 42),     # Loaded[1..42], [bx+0x3E23]; ends at the 0x3E4E VMT
 }
@@ -811,7 +811,7 @@ def _rows(blob) -> str:
 
 
 def _data_last_index(name: str, size: int) -> str:
-    if name == 'Data1812':
+    if name == 'FileEndMenuBoundsBytes':
         assert size == 190, (name, size)
         return '{$IFDEF ENGLISH}205{$ELSE}189{$ENDIF}'
     return str(size - 1)
@@ -819,7 +819,7 @@ def _data_last_index(name: str, size: int) -> str:
 
 def _decl(name, blob) -> str:
     bound = _data_last_index(name, len(blob))
-    if name == 'Data1812':
+    if name == 'FileEndMenuBoundsBytes':
         # English adds the Quit button's two bounds rows before the bottom
         # close buttons. The existing tail includes the first 22 ENDE bytes.
         extra_bounds = struct.pack('<hhhh', 8, 158, 85, 176) * 2
@@ -845,7 +845,7 @@ def _decl(name, blob) -> str:
 #: no data).
 #: absolute data-segment offset: (start, length, name, scalar-alias, type),
 #: the fifth element naming the alias's type (default ShortInt). Round 713:
-#: G008A/G008E/G0090/G0092 land at the index the original occupied, so the
+#: G008A/TerrainPresetRow/TerrainPresetColumn/GeneratedRiverCount land at the index the original occupied, so the
 #: identifier pays the +0xCE class like 0x00A2; G00A2 is its byte view;
 #: chunk 0x1200's odd start (0x1273) puts G1341 on 0x1341 exactly.
 #: Round 718 scope: the class is the whole early DATAVAL block, not only the
@@ -878,9 +878,9 @@ SPLITS = {
              (0x0088, 2, None, None),
              (0x008A, 2, "Pair008A", "G008A", "Word"),
              (0x008C, 2, None, None),
-             (0x008E, 2, "Pair008E", "G008E", "Word"),
-             (0x0090, 2, "Pair0090", "G0090", "Word"),
-             (0x0092, 2, "Pair0092", "G0092", "Word"),
+             (0x008E, 2, "Pair008E", "TerrainPresetRow", "Word"),
+             (0x0090, 2, "Pair0090", "TerrainPresetColumn", "Word"),
+             (0x0092, 2, "Pair0092", "GeneratedRiverCount", "Word"),
              (0x0094, 2, "Pair0094", None),
              (0x0096, 2, "Pair0096", "G0096", "Word"),
              (0x0098, 2, None, None),
@@ -914,15 +914,15 @@ SPLITS = {
               (0x12AA, 32, "Pair12AA", None),
               (0x134A, 32, "Pair134A", None),
               (0x136A, 32, "Pair136A", None)],
-    0x1600: [(0x1812, 190, "Data1812", None),
+    0x1600: [(0x1812, 190, "FileEndMenuBoundsBytes", None),
              (0x18D0, 170, "Tbl199E", None),
              (0x197A, 36, "MouseTable7", None),
-             (0x199E, 30, "Data199E", None),
-             (0x19BC, 4, "Pair1A8A", "G1A8A", "array[0..1] of Word"),
-             (0x19C0, 64, "Data1800_01C0", None)],
+             (0x199E, 30, "NewsCategoryTableStartBytes", None),
+             (0x19BC, 4, "NewsCategoryWords15And16Bytes", "NewsCategoryWords15And16", "array[0..1] of Word"),
+             (0x19C0, 64, "NewsCategoryWords17To48Bytes", None)],
     0x1A00: [(0x1A00, 142, None, None),
-             (0x1A8E, 16, "TblA", None),
-             (0x1A9E, 24, "TblB", None)],
+             (0x1A8E, 16, "FourColumnFrameRotationBytes", None),
+             (0x1A9E, 24, "SixColumnFrameRotationBytes", None)],
 }
 
 
@@ -1004,7 +1004,7 @@ def _data_layout(image):
             if alias:
                 aliases.append(f"  {alias}: {alias_type} absolute {piece_name};")
                 # DCC 8 rejects Byte() casts of an array (Error 61 on
-                # G1202), so array aliases read their first element, and
+                # TerrainSlopeTableOffsets), so array aliases read their first element, and
                 # only get a Byte() when the leaf element is not a Byte.
                 if "array[" in alias_type:
                     index = "".join("[0]" for _ in range(alias_type.count("array[")))
@@ -1054,7 +1054,7 @@ def _data_layout(image):
         "{ The data segment's initialised bytes, generated by tools/gen_data.py.\n"
         f"  {len(found)} chunks, {total} bytes, read out of the original image and\n"
         "  written back as constants; the reviewed control VMTs use relocated\n"
-        "  method pointers. Chunks 0 and 13 carry named pieces (PredPair/TblA/TblB)\n"
+        "  method pointers. Chunks 0 and 13 carry named pieces (PredPair/FourColumnFrameRotationBytes/SixColumnFrameRotationBytes)\n"
         "  plus zero-byte `absolute` aliases; typed-constant order is source order\n"
         "  with word alignment (round 660 probes). }\n\n"
         'interface\n\nuses DUMMY, SCHIRM, ENDE, DATEN, SEG24, SCHLUSS, DATMENU, HIGHSCOR, WASNUN, PAUSE, HELP,\n  INFOBOXU, KOMPASS, LADEN, START, OPTIONEN, UBERMENU, GELDMENU, GFX, CREDIT;\n\n'

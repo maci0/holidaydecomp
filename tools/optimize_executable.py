@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Package raw DCC output with the original, checksum-pinned W8LOSS tool."""
+import argparse
 from dataclasses import replace
 import hashlib
 from pathlib import Path
@@ -67,5 +68,9 @@ def optimize(raw: Path, output: Path, tool: Path, work_root: Path) -> Path:
 
 
 if __name__ == "__main__":
-    optimize(ROOT / "bin/main/HOLIDAY.EXE", ROOT / "dist/HOLIDAY.EXE",
-             ROOT / "toolchain/W8LOSS.EXE", ROOT / "build")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("target", nargs="?", choices=("main", "english"), default="main")
+    target = parser.parse_args().target
+    output = "HOLIDAY.EXE" if target == "main" else "HOLIDAYE.EXE"
+    optimize(ROOT / "bin" / target / "HOLIDAY.EXE", ROOT / "dist" / output,
+             ROOT / "toolchain/W8LOSS.EXE", ROOT / "build" / target)

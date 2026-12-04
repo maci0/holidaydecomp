@@ -211,7 +211,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
                     if decl == "function PointInEndMenuRegion(A0, A1: Integer; A2: ShortInt): Boolean;")
         self.assertIn("TBoundsRows347D = array[0..7] of TBounds347D;", body)
-        self.assertEqual(body.count("PBoundsRows347D(@Data1812[DATEN.EndMenuBoundsOffset])^[A2]."), 4)
+        self.assertEqual(body.count("PBoundsRows347D(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[A2]."), 4)
         self.assertIn("PointInEndMenuRegion := GFX.PointWithinBounds(A0, A1,", body)
 
     def test_button_restore_draws_only_the_two_native_text_rows(self) -> None:
@@ -278,7 +278,9 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn(".B16 <> 0 then", body)
         self.assertIn("Byte(PSlotArrF17(Slots)^[SortSlots17^[I].W0].B15 = 0), 5, 2, 1)", body)
         self.assertIn("Reserved: Word;", body)
-        self.assertTrue(any(decl == "procedure DrawSceneSprite(A0: Word; A1, A2: Integer; A3: Byte; A4: Word; A5, A6: Byte);"
+        self.assertTrue(any(decl == ("procedure DrawSceneSprite(SpriteOrActorIndex: Word; TileX, TileY: Integer; "
+                                     "DrawTerrainOcclusion: Byte;\n  UnusedSpriteWord: Word; "
+                                     "SpriteSourceMode, FirstOcclusionIndex: Byte);")
                             for decl, _, _ in gen_tree._RECOVERED_FREE_BODIES[17]))
 
     def test_player_update_preserves_pointer_word_order(self) -> None:
@@ -330,9 +332,9 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
 
     def test_animation_lookup_uses_integer_grid_reader_and_byte_result(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]
-                    if decl == "function GetRotatedTileVariant(A0, A1: Word): Byte;")
+                    if decl == "function GetRotatedTileVariant(TileX, TileY: Word): Byte;")
         self.assertIn("array[0..0, 0..18] of Byte", body)
-        self.assertIn("PKind4BFA(G667E)^[Pred7c, DUMMY.ReadBoundedTerrainSlopeKind(A0, A1)]", body)
+        self.assertIn("PKind4BFA(SlopeRotationTablePtr)^[Pred7c, DUMMY.ReadBoundedTerrainSlopeKind(TileX, TileY)]", body)
 
     def test_heading_release_restores_client_height_from_existing_span(self) -> None:
         _, body = gen_tree.class_block(("THauptschirm",), {},
@@ -342,9 +344,9 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
 
     def test_animation_sound_dispatch_keeps_removal_before_kind_read(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]
-                    if decl == "procedure PlayActorSoundWithRemovalChance(A0: Word);")
+                    if decl == "procedure PlayActorSoundWithRemovalChance(ActorIndex: Word);")
         self.assertIn("if Random($64) = 1 then", body)
-        self.assertLess(body.index("RemoveActorSlot(A0);"), body.index("case PSlotArrF17(Slots)^[A0].B17 of"))
+        self.assertLess(body.index("RemoveActorSlot(ActorIndex);"), body.index("case PSlotArrF17(Slots)^[ActorIndex].B17 of"))
         for arm in ("$15, $16:", "$11: PlaySoundEffect(4);", "$12: PlaySoundEffect($2B);", "$13, $14: PlaySoundEffect(3);"):
             self.assertIn(arm, body)
 
@@ -391,9 +393,9 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
 
     def test_animation_dispatch_wrapper_preserves_state_pair_and_result(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]
-                    if decl == "function TrySpawnOriginLinkedActor(A0: LongInt; A1, A2, A3: Word): Boolean;")
-        self.assertIn("PPair2C04(@W7040)^ := A0;", body)
-        self.assertIn("SpawnActorAtPosition(MAP.PLong22(@A2)^, A3);", body)
+                    if decl == "function TrySpawnOriginLinkedActor(OriginPosition: LongInt; SpawnY, SpawnX, ActorKind: Word): Boolean;")
+        self.assertIn("PPair2C04(@W7040)^ := OriginPosition;", body)
+        self.assertIn("SpawnActorAtPosition(MAP.PLong22(@SpawnX)^, ActorKind);", body)
         self.assertIn("if W7040 = $FFFF then", body)
         self.assertIn("TrySpawnOriginLinkedActor := True", body)
         self.assertIn("TrySpawnOriginLinkedActor := False", body)
@@ -402,15 +404,15 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]
                     if decl == "procedure SpawnFloatingValueIndicator(Position, Value: LongInt);")
         self.assertIn("for I := $24 to $2E do", body)
-        self.assertIn("if PEntries0153(Slots)^[I].B17 = 0 then", body)
-        self.assertIn("PEntries0153(Slots)^[I].Position := Position;", body)
-        self.assertIn("PEntries0153(Slots)^[I].Value := Value;", body)
+        self.assertIn("if PFloatingValueSlotViews(Slots)^[I].Kind = 0 then", body)
+        self.assertIn("PFloatingValueSlotViews(Slots)^[I].Position := Position;", body)
+        self.assertIn("PFloatingValueSlotViews(Slots)^[I].Value := Value;", body)
         self.assertIn("I := $2E;", body)
 
     def test_animation_sort_writer_preserves_key_span(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]
-                    if decl == "procedure RecordActorSortEntry(A0: Word);")
-        self.assertIn("SortSlots17^[SortCount17].W0 := A0;", body)
+                    if decl == "procedure RecordActorSortEntry(ActorIndex: Word);")
+        self.assertIn("SortSlots17^[SortCount17].W0 := ActorIndex;", body)
         self.assertIn("SortSlots17^[SortCount17].Key := PKey3083(@Pad7004[$38])^;", body)
 
     def test_main_button_click_forwards_to_data_handler(self) -> None:

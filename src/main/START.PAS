@@ -1039,13 +1039,13 @@ end;
 { ADDRESS: MAIN 0x000b014d }
 procedure TStartTerrainSetting1Slider.Activate;
 begin
-  DATEN.G008E := Word(Value);
+  DATEN.TerrainPresetRow := Word(Value);
 end;
 
 { ADDRESS: MAIN 0x000b015e }
 procedure TStartTerrainSetting2Slider.Activate;
 begin
-  DATEN.G0090 := Word(Value);
+  DATEN.TerrainPresetColumn := Word(Value);
 end;
 
 { ADDRESS: MAIN 0x000b016f }
@@ -1063,7 +1063,7 @@ end;
 { ADDRESS: MAIN 0x000b01f8 }
 procedure TStartTerrainIterationsSlider.Activate;
 begin
-  DATEN.G0092 := Word(Value);
+  DATEN.GeneratedRiverCount := Word(Value);
 end;
 
 { ADDRESS: MAIN 0x000b0209 }
@@ -2265,19 +2265,19 @@ begin
   begin
     Minimum := 0;
     Maximum := 10;
-    Value := DATEN.G0092;
+    Value := DATEN.GeneratedRiverCount;
   end;
   with PStartSlider(@Window.S226)^ do
   begin
     Minimum := 0;
     Maximum := 4;
-    Value := DATEN.G0090;
+    Value := DATEN.TerrainPresetColumn;
   end;
   with PStartSlider(@Window.S1E8)^ do
   begin
     Minimum := 0;
     Maximum := 4;
-    Value := DATEN.G008E;
+    Value := DATEN.TerrainPresetRow;
   end;
   with PStartSlider(@Window.S264)^ do
   begin
@@ -2459,19 +2459,19 @@ begin
   begin
     Minimum := 0;
     Maximum := 10;
-    Value := DATEN.G0092;
+    Value := DATEN.GeneratedRiverCount;
   end;
   with PStartSlider(@Window.S226)^ do
   begin
     Minimum := 0;
     Maximum := 4;
-    Value := DATEN.G0090;
+    Value := DATEN.TerrainPresetColumn;
   end;
   with PStartSlider(@Window.S1E8)^ do
   begin
     Minimum := 0;
     Maximum := 4;
-    Value := DATEN.G008E;
+    Value := DATEN.TerrainPresetRow;
   end;
   with PStartSlider(@Window.S264)^ do
   begin

@@ -1,7 +1,12 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")"
-uv run --frozen python tools/prepare_build_inputs.py
-uv run --frozen rebrew build delphi src/main/HOLIDAY.DPR \
-    --output bin/main/HOLIDAY.EXE --dcc-args='-$S-'
-exec uv run --frozen python tools/optimize_executable.py
+target=${1:-main}
+case "$target" in
+    main|english) ;;
+    *) echo 'Usage: ./build.sh [main|english]' >&2; exit 2 ;;
+esac
+uv run --frozen python tools/prepare_build_inputs.py "$target"
+uv run --frozen rebrew build delphi src/main/HOLIDAY.DPR --target "$target" \
+    --output "bin/$target/HOLIDAY.EXE" --map "bin/$target/HOLIDAY.MAP" --work-dir "build/$target"
+exec uv run --frozen python tools/optimize_executable.py "$target"

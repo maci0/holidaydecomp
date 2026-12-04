@@ -22,13 +22,12 @@ make forms
 make build
 ```
 
-Edit the JSON model first; `make forms` renders both variants' snapshots and callback indexes without needing either reference. `make build` reruns `make generate`, which packs the German `HOLIDAY.RES` before compiling. Generate the English pack separately:
-
-```sh
-uv run --frozen python tools/gen_forms.py --target english --resource src/main/HOLIDAYE.RES
-```
-
-The shared program selects HOLIDAYE.RES under ENGLISH and HOLIDAY.RES otherwise. Each resource build restores assets from its configured reference. The default build remains German; the English production grouping and other source differences are still incomplete. Do not edit only a snapshot and assume it controls the next resource build. The structured model keeps the wire types that Rebrew's form decoder/encoder understands; there is no text-DFM parser.
+Edit the JSON model first. `make forms` renders both editions’ snapshots and
+callback indexes without reference executables. `make build` packs the German
+model into `HOLIDAY.RES`. `./build.sh english` packs the English model into
+`HOLIDAYE.RES` and enables the `ENGLISH` conditional. Both builds include the
+textual icon from `src/data/icon.json`. Compile from the JSON model so edits
+carry through to the resource. The model preserves the form stream’s wire types.
 
 Changes to the component roster or handler names also require review of the Pascal generator and native class layout. The callback check rejects a handler that has no implementation; it does not infer a new private field or original allocation.
 

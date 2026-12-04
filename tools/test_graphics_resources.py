@@ -64,7 +64,7 @@ class GraphicsResourcesTest(unittest.TestCase):
 
         with tempfile.TemporaryDirectory(dir=ROOT / ".scratch") as temporary:
             work = Path(temporary)
-            shutil.copyfile(ROOT / "src/runtime/GRAPHRSC.PAS", work / "GRAPHRSC.PAS")
+            shutil.copyfile(ROOT / "src/probes/graphics/GRAPHRSC.PAS", work / "GRAPHRSC.PAS")
             (work / "GLBPROBE.DPR").write_text(PROBE)
             result = compile_ne(
                 work / "GLBPROBE.DPR",

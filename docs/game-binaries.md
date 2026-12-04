@@ -372,23 +372,30 @@ reversing targets are configured.
 
 Compiler detection identifies Delphi for the game and uninstaller, Watcom
 C/C++ 16-bit for `holiuvbe.exe`, and Borland C++ for `pmpro61.dll`, `wdir61.dll`
-and `wconfig.exe`. These are family candidates, not proven compiler versions.
-SciTech-branded components require stock-provider identification before any
-reconstruction decision. The origins of the launcher and uninstaller remain
-under review; they are not automatically classified as game-specific code.
+and `wconfig.exe`. These are family candidates.
+The installed SciTech components stay outside the game reconstruction targets.
+The original developer's [published SciTech sources](https://github.com/kendallb/scitech-snap-graphics/tree/197dc366fe6cc455f737bce975e20fafb3454802)
+document Win16 WinDirect exports and UVBELib packaging. Their WinDirect target
+is WDIR16V2. The precise provider of the installed PM/Pro, WinDirect and
+configuration binaries remains unresolved.
 
-The [original developer's published SciTech sources](https://github.com/kendallb/scitech-snap-graphics/tree/197dc366fe6cc455f737bce975e20fafb3454802)
-include obsolete Win16 WinDirect build and export records and UVBELib package
-manifests. Their WinDirect target is WDIR16V2, a different identity from
-WDIR61. No exact provider for the installed PM/Pro, WinDirect or configuration
-binaries has been established. The filename suffix 61 alone does not establish
-a Display Doctor release version.
+| Image | Target decision | Installed evidence |
+| --- | --- | --- |
+| German and English HOLIDAY | `main`, `english` | Two references for one shared Pascal program |
+| HOLIUVBE | `holiuvbe`, reference inventory | Embedded `holiday.exe` and relative VBE directory personalize the launcher. It imports PMPRO61 and embeds SciTech UVBELib Build 52 from September 4, 1996. The boundary between publisher changes and stock code remains unresolved. |
+| UNINST | `uninst`, reference inventory | SUNFLOWERS GmbH's 1995 De-Installation resources identify a publisher utility. Delphi runtime strings and standard Win16 imports identify dependencies. |
+| WCONFIG | SciTech utility | SciTech copyright and UVBELib Graphics Configuration strings. Imports WDIR61 and PMPRO61. |
+| WDIR61 | SciTech runtime | Identifies itself as the 16-bit WinDirect DLL and names `WDIRECT.INI`. The copy beside WCONFIG has the same hash. |
+| PMPRO61 | SciTech runtime | Exposes PM and DPMI selector APIs and is imported by both the personalized launcher and SciTech WCONFIG. The copy beside WCONFIG has the same hash. |
+| WAVEMIX and WAVMIX16 | Microsoft SDK | Exact archived providers identified above. |
 
-HOLIUVBE contains the Holiday executable name and relative vbe directory,
-alongside SciTech UVBELib identification dated September 4, 1996, Build 52.
-This establishes personalization, without proving a bespoke implementation.
-UNINST's resources identify SUNFLOWERS GmbH's 1995 installation utility rather
-than a stock Delphi SDK component. Its exact provider remains unresolved.
+The auxiliary targets contain discovery inventories only: 113 candidates for
+HOLIUVBE and 1,810 for UNINST. These include possible runtime code and
+unreviewed function boundaries. Neither target has recovered source, verified
+functions or a reproduction measurement. The launcher config selects a
+compatible Win16 Watcom profile for inspection. The uninstaller config uses
+the Delphi family candidate. Exact historical tools and switches for both
+remain open.
 
 The [preserved Watcom 10.6 archive](https://github.com/archaic-toolchains/watcom1x/releases/tag/2026-11-10)
 was downloaded and verified against SHA-256

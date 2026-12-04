@@ -1,0 +1,109 @@
+import unittest
+
+from naming_stats import category, declarations
+
+
+def names(source, english=False):
+    return [(kind, name) for _, kind, name in declarations(source, english)]
+
+
+class NamingStatsTests(unittest.TestCase):
+    def test_inline_declarations_arrays_and_locals(self):
+        source = """
+            type TRow = array[First..Last] of Word;
+              TView = packed record X, Y: Word; Rows: array[0..3] of TRow end;
+              TCallback = procedure(var Payload; const Size: Word);
+            const Defaults: TView = (X: 1; Y: 2);
+            procedure TView.Update(const Left,
+              Right: Word; var Destination; Enabled: Boolean);
+            var I, J: Integer; Buffer: TRow;
+            begin
+              I := Left; J := Right;
+              Update(Left, Right, Destination, Enabled);
+              case I of DefaultRow: J := First end;
+            end;
+        """
+        self.assertEqual(names(source), [
+            ('type', 'trow'), ('type', 'tview'), ('field', 'x'), ('field', 'y'),
+            ('field', 'rows'), ('type', 'tcallback'), ('parameter', 'payload'),
+            ('parameter', 'size'), ('constant', 'defaults'), ('routine', 'update'),
+            ('parameter', 'left'), ('parameter', 'right'), ('parameter', 'destination'),
+            ('parameter', 'enabled'), ('variable', 'i'), ('variable', 'j'), ('variable', 'buffer'),
+        ])
+
+    def test_enum_variant_record_and_sdk_class(self):
+        source = """
+            type TChoice = (FirstArm, SecondArm);
+              TData = record case Choice: TChoice of
+                FirstArm: (WordValue: Word);
+                SecondArm: (ByteValue: Byte)
+              end;
+              TForward = class;
+              EAlias = class(Exception);
+              TWidget = class(TObject)
+              private FName: TName;
+              published property Values[X, Y: Integer]: Word read GetValue;
+                procedure Click(Sender: TObject);
+              end;
+            var Widget: TWidget;
+        """
+        self.assertEqual(names(source), [
+            ('type', 'tchoice'), ('enum_member', 'firstarm'), ('enum_member', 'secondarm'),
+            ('type', 'tdata'), ('field', 'choice'), ('field', 'wordvalue'), ('field', 'bytevalue'),
+            ('type', 'tforward'), ('type', 'ealias'), ('type', 'twidget'), ('field', 'fname'),
+            ('property', 'values'), ('parameter', 'x'), ('parameter', 'y'),
+            ('routine', 'click'), ('parameter', 'sender'), ('variable', 'widget'),
+        ])
+
+    def test_conditional_tokens_inside_declarations(self):
+        source = """
+            {$IFNDEF ENGLISH} {$DEFINE GERMAN} {$ENDIF}
+            var Shared: Word;
+            procedure FormatName(
+              Common, {$IFDEF ENGLISH} EnglishName {$ELSE} GermanName {$ENDIF}: String
+              (*$IFDEF GERMAN*); Month: Integer(*$ENDIF*)
+            );
+        """
+        german = set(declarations(source))
+        english = set(declarations(source, english=True))
+        self.assertEqual({name for _, _, name in german & english}, {'shared', 'formatname', 'common'})
+        self.assertEqual({name for _, _, name in german - english}, {'germanname', 'month'})
+        self.assertEqual({name for _, _, name in english - german}, {'englishname'})
+
+    def test_comments_literals_keywords_and_assembly(self):
+        source = """
+            { procedure Fake; }
+            (* var Hidden: Integer; *)
+            // type Phantom = Word;
+            const MessageText = 'Don''t parse {this} (* or this *) {$IFDEF ENGLISH} var FalseName: Word;';
+              Mask = $FACE;
+            var Known: Integer;
+            procedure Run; assembler;
+            asm
+              DataWord: dw $FFFF
+            end;
+            procedure RepeatName; forward;
+            procedure RepeatName; begin goto Targets; Targets: end;
+        """
+        self.assertEqual(names(source), [
+            ('constant', 'messagetext'), ('constant', 'mask'), ('variable', 'known'),
+            ('routine', 'run'), ('routine', 'repeatname'), ('routine', 'repeatname'),
+        ])
+
+    def test_placeholders_layout_conventions_and_candidates(self):
+        categories = {
+            'placeholder': ('Proc6_0000d', 'Far22C6', 'G1330', 'GFACE', 'W1BA', 'D6054',
+                            'A0', 'F0', 'F0C', 'TRec9', 'TRecE16Arr', 'PRecArr9', 'TView32C0'),
+            'explicit_unknown_or_layout': ('UnknownLeader', 'UnrecoveredState', 'OpaqueTail',
+                                           'Reserved', 'Pad1B', 'Data0000_0040'),
+            'conventional': ('I', 'j', 'X', 'y', 'X1', 'DX'),
+            'descriptive_candidate': ('TRect', 'Draw', 'ProcessMessages', 'PlayerNames', 'TileY'),
+        }
+        for expected, spellings in categories.items():
+            for spelling in spellings:
+                with self.subTest(spelling=spelling):
+                    self.assertEqual(category(spelling), expected)
+
+
+if __name__ == '__main__':
+    unittest.main()

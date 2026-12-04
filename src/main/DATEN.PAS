@@ -242,9 +242,9 @@ begin
  AssignFile(F,PPath2(@MAP.AuktionTxt)^+'Namen.txt');
  Reset(F);
  ReadLn(F,Line);
- D0902[0]:=Line;
+ TileOwnerDisplayNames[0]:=Line;
  ReadLn(F,Line);
- D0902[1]:=Line;
+ TileOwnerDisplayNames[1]:=Line;
  I:=0;
  repeat
   ReadLn(F,Line);
@@ -257,10 +257,10 @@ begin
  I:=Random(N);
  for J:=2 to 8 do
  begin
-  D0902[J]:=Names[I];
+  TileOwnerDisplayNames[J]:=Names[I];
   I:=(I+Step)mod N;
  end;
- for I:=0 to 7 do D0102[I]:=D0902[I+1];
+ for I:=0 to 7 do PlayerNames[I]:=TileOwnerDisplayNames[I+1];
  {$I+}
 end;
 
@@ -1593,7 +1593,7 @@ begin
    DeactivateModeButton(ShortInt(MAP.B5FBE));
    case ShortInt(MAP.B5FBE)of
     0:TForm(PPointer2(@MAP.Pad6600)^).Hide;
-    1:PAUSE.ClosePauseWindow(@MAP.G71F2[17]^);
+    1:PAUSE.ClosePauseWindow(@MAP.MapWorkspacePointers[MAP.PauseWindowSlot]^);
     2:OPTIONEN.TOptionenform(PPointer2(@MAP.Pad6ED4[8])^).CloseOptionsWindow;
     3:MONITOR.CloseNewsMonitor;
     4:GELDMENU.CloseFinanceWindow(@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
@@ -1629,14 +1629,14 @@ end;
    if (ShortInt(MAP.B5FBE)>=6)and(ShortInt(MAP.B5FBE)<=22)then DeactivateMappedModeButton(MAP.ActiveMapToolMode);
    case ShortInt(MAP.B5FBE)of
     0:TForm(PPointer2(@MAP.Pad6600)^).Show;
-    1:begin MAP.G71F2[17]:=Pointer(PAUSE.TPauseform.Create(Application));
-PAUSE.ShowPauseWindow(@Byte(MAP.G71F2[17]^));
+    1:begin MAP.MapWorkspacePointers[MAP.PauseWindowSlot]:=Pointer(PAUSE.TPauseform.Create(Application));
+PAUSE.ShowPauseWindow(@Byte(MAP.MapWorkspacePointers[MAP.PauseWindowSlot]^));
 end;
     2:begin PPointer2(@MAP.Pad6ED4[8])^:=Pointer(OPTIONEN.TOptionenform.Create(Application));
 OPTIONEN.TOptionenform(PPointer2(@MAP.Pad6ED4[8])^).ShowOptionsWindow;
 end;
-    3:begin MAP.B662E:=0;
-MONITOR.ShowNewsEntry(MAP.W6638);
+    3:begin MAP.NewsCenterOnEvent:=0;
+MONITOR.ShowNewsEntry(MAP.SelectedNewsIndex);
 end;
     4:GELDMENU.OpenFinanceView(0,GELDMENU.PRec300(MAP.FinanceMenuFormPtr)^);
     5:UEMAP2.ActivateOverviewWindow(UEMAP2.POver23(MAP.OverviewMapFormPtr)^);
@@ -1855,8 +1855,8 @@ begin
          SOUND.CreditRandomTileDamageCompensation;
          TForm(MAP.MainScreenFormPtr).Left := PIntegerValue(@MAP.Pad653E[2])^;
          TForm(MAP.MainScreenFormPtr).Top := PIntegerValue(@MAP.Pad653E[4])^;
-         TForm(MAP.MonitorFormPtr).Top := Integer(MAP.W664C);
-         TForm(MAP.MonitorFormPtr).Left := Integer(MAP.W664A);
+         TForm(MAP.MonitorFormPtr).Top := Integer(MAP.NewsWindowTop);
+         TForm(MAP.MonitorFormPtr).Left := Integer(MAP.NewsWindowLeft);
         end;
         5:begin
          D0086[2] := 0;
