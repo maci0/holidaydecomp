@@ -646,22 +646,22 @@ begin
   State.ClosePressedBitmap:=Graphics.TBitmap.Create;
   State.MenuOffBitmap:=Graphics.TBitmap.Create;
   State.BackgroundBitmap:=Graphics.TBitmap.Create;
-  State.BackgroundBitmap.LoadFromFile(PString(@G4F98)^+'menu.bmp');
-  State.ScrollUpBitmap.LoadFromFile(PString(@G4F98)^+'menuscu.bmp');
-  State.ScrollUpPressedBitmap.LoadFromFile(PString(@G4F98)^+'menuscup.bmp');
-  State.ScrollDownBitmap.LoadFromFile(PString(@G4F98)^+'menuscd.bmp');
-  State.ScrollDownPressedBitmap.LoadFromFile(PString(@G4F98)^+'menuscdp.bmp');
-  State.DecreaseBitmap.LoadFromFile(PString(@G4F98)^+'ibblnk.bmp');
-  State.DecreasePressedBitmap.LoadFromFile(PString(@G4F98)^+'ibblnkpr.bmp');
-  State.IncreaseBitmap.LoadFromFile(PString(@G4F98)^+'ibbrts.bmp');
-  State.IncreasePressedBitmap.LoadFromFile(PString(@G4F98)^+'ibbrtspr.bmp');
-  State.ScrollLeftBitmap.LoadFromFile(PString(@G4F98)^+'menuscli.bmp');
-  State.ScrollRightBitmap.LoadFromFile(PString(@G4F98)^+'menuscrl.bmp');
-  State.MenuButtonBitmap.LoadFromFile(PString(@G4F98)^+'menubu.bmp');
-  State.MenuButtonPressedBitmap.LoadFromFile(PString(@G4F98)^+'menubupr.bmp');
-  State.CloseBitmap.LoadFromFile(PString(@G4F98)^+'menuexit.bmp');
-  State.ClosePressedBitmap.LoadFromFile(PString(@G4F98)^+'menuexpr.bmp');
-  State.MenuOffBitmap.LoadFromFile(PString(@G4F98)^+'menuaus.bmp');
+  State.BackgroundBitmap.LoadFromFile(BitmapDirectory+'menu.bmp');
+  State.ScrollUpBitmap.LoadFromFile(BitmapDirectory+'menuscu.bmp');
+  State.ScrollUpPressedBitmap.LoadFromFile(BitmapDirectory+'menuscup.bmp');
+  State.ScrollDownBitmap.LoadFromFile(BitmapDirectory+'menuscd.bmp');
+  State.ScrollDownPressedBitmap.LoadFromFile(BitmapDirectory+'menuscdp.bmp');
+  State.DecreaseBitmap.LoadFromFile(BitmapDirectory+'ibblnk.bmp');
+  State.DecreasePressedBitmap.LoadFromFile(BitmapDirectory+'ibblnkpr.bmp');
+  State.IncreaseBitmap.LoadFromFile(BitmapDirectory+'ibbrts.bmp');
+  State.IncreasePressedBitmap.LoadFromFile(BitmapDirectory+'ibbrtspr.bmp');
+  State.ScrollLeftBitmap.LoadFromFile(BitmapDirectory+'menuscli.bmp');
+  State.ScrollRightBitmap.LoadFromFile(BitmapDirectory+'menuscrl.bmp');
+  State.MenuButtonBitmap.LoadFromFile(BitmapDirectory+'menubu.bmp');
+  State.MenuButtonPressedBitmap.LoadFromFile(BitmapDirectory+'menubupr.bmp');
+  State.CloseBitmap.LoadFromFile(BitmapDirectory+'menuexit.bmp');
+  State.ClosePressedBitmap.LoadFromFile(BitmapDirectory+'menuexpr.bmp');
+  State.MenuOffBitmap.LoadFromFile(BitmapDirectory+'menuaus.bmp');
   PNativeMenuScrollBar(@State.ScrollBar)^.Initialize(@State.ScrollUpBitmap,@State.ScrollDownBitmap,
     @State.ScrollUpPressedBitmap,@State.ScrollDownPressedBitmap,
     @State.ScrollLeftBitmap,@State.ScrollRightBitmap,299,49,16,197);

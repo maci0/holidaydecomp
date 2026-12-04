@@ -1372,7 +1372,7 @@ const
 type PFontDirectory = ^String;
 var LineIndex, GlyphInLine: Integer; MetricsFile: Text; MetricLine: String;
 begin
-  Assign(MetricsFile, PFontDirectory(@MAP.G4DE2)^ + 'fontdat1.dat');
+  Assign(MetricsFile, MAP.GameDataDirectory + 'fontdat1.dat');
   Reset(MetricsFile);
   for LineIndex := 0 to MetricLineCount - 1 do
   begin
@@ -1385,7 +1385,7 @@ begin
     end;
   end;
   Close(MetricsFile);
-  Assign(MetricsFile, PFontDirectory(@MAP.G4DE2)^ + 'fontdat2.dat');
+  Assign(MetricsFile, MAP.GameDataDirectory + 'fontdat2.dat');
   Reset(MetricsFile);
   for LineIndex := 0 to MetricLineCount - 1 do
   begin
@@ -1407,7 +1407,7 @@ procedure InitializeFontResources;
 type PString6 = ^String;
 begin
   MAP.FontBitmap := Pointer(Graphics.TBitmap.Create);
-  Graphics.TBitmap(MAP.FontBitmap).LoadFromFile(PString6(@MAP.G4F98)^ + 'font.BMP');
+  Graphics.TBitmap(MAP.FontBitmap).LoadFromFile(MAP.BitmapDirectory + 'font.BMP');
   GetMem(MAP.FontGlyphAdvances, $100);
   GetMem(MAP.FontGlyphColumns, $100);
   LoadFontMetrics;
@@ -1588,48 +1588,48 @@ begin
   PPtr6(@MAP.Pad5FE4[$16])^ := Pointer(Graphics.TBitmap.Create);
   PPtr6(@MAP.Pad5FE4[$1A])^ := Pointer(Graphics.TBitmap.Create);
   WASNUN.UpdateProgressPercent(9, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$1E])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'second.bmp');
+  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$1E])^).LoadFromFile(MAP.BitmapDirectory + 'second.bmp');
   WASNUN.UpdateProgressPercent(11, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  Graphics.TBitmap(PPtr6(@MAP.Pad6032[$C])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'auto.bmp');
+  Graphics.TBitmap(PPtr6(@MAP.Pad6032[$C])^).LoadFromFile(MAP.BitmapDirectory + 'auto.bmp');
   WASNUN.UpdateProgressPercent(13, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$2A])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'statusle.bmp');
+  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$2A])^).LoadFromFile(MAP.BitmapDirectory + 'statusle.bmp');
   WASNUN.UpdateProgressPercent(15, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$2E])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'infolei.bmp');
+  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$2E])^).LoadFromFile(MAP.BitmapDirectory + 'infolei.bmp');
   WASNUN.UpdateProgressPercent(16, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$26])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'buttoff.bmp');
+  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$26])^).LoadFromFile(MAP.BitmapDirectory + 'buttoff.bmp');
   WASNUN.UpdateProgressPercent(18, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$22])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'button.bmp');
-  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$36])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'scronosu.BMP');
+  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$22])^).LoadFromFile(MAP.BitmapDirectory + 'button.bmp');
+  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$36])^).LoadFromFile(MAP.BitmapDirectory + 'scronosu.BMP');
   WASNUN.UpdateProgressPercent(20, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$3A])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'scroweos.BMP');
+  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$3A])^).LoadFromFile(MAP.BitmapDirectory + 'scroweos.BMP');
   WASNUN.UpdateProgressPercent(22, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$32])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'scroll1.BMP');
+  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$32])^).LoadFromFile(MAP.BitmapDirectory + 'scroll1.BMP');
   WASNUN.UpdateProgressPercent(24, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$3E])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'scrbutno.BMP');
+  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$3E])^).LoadFromFile(MAP.BitmapDirectory + 'scrbutno.BMP');
   WASNUN.UpdateProgressPercent(25, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$42])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'scrbutsu.BMP');
+  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$42])^).LoadFromFile(MAP.BitmapDirectory + 'scrbutsu.BMP');
   WASNUN.UpdateProgressPercent(26, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  Graphics.TBitmap(MAP.G602A).LoadFromFile(PString6(@MAP.G4F98)^ + 'scrbutwe.BMP');
+  Graphics.TBitmap(MAP.G602A).LoadFromFile(MAP.BitmapDirectory + 'scrbutwe.BMP');
   WASNUN.UpdateProgressPercent(27, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  Graphics.TBitmap(MAP.G602E).LoadFromFile(PString6(@MAP.G4F98)^ + 'scrbutos.BMP');
+  Graphics.TBitmap(MAP.G602E).LoadFromFile(MAP.BitmapDirectory + 'scrbutos.BMP');
   WASNUN.UpdateProgressPercent(28, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  Graphics.TBitmap(PPtr6(@MAP.Pad6032[$4])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'groundan.BMP');
+  Graphics.TBitmap(PPtr6(@MAP.Pad6032[$4])^).LoadFromFile(MAP.BitmapDirectory + 'groundan.BMP');
   WASNUN.UpdateProgressPercent(30, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  Graphics.TBitmap(PPtr6(@MAP.Pad6032[$8])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'granim2.BMP');
+  Graphics.TBitmap(PPtr6(@MAP.Pad6032[$8])^).LoadFromFile(MAP.BitmapDirectory + 'granim2.BMP');
   WASNUN.UpdateProgressPercent(33, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$2])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'gfxPalm2.BMP');
+  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$2])^).LoadFromFile(MAP.BitmapDirectory + 'gfxPalm2.BMP');
   WASNUN.UpdateProgressPercent(35, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$6])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'gfxflug.BMP');
+  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$6])^).LoadFromFile(MAP.BitmapDirectory + 'gfxflug.BMP');
   WASNUN.UpdateProgressPercent(37, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$A])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'gfxgroun.BMP');
+  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$A])^).LoadFromFile(MAP.BitmapDirectory + 'gfxgroun.BMP');
   WASNUN.UpdateProgressPercent(40, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$E])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'gfxhaus1.BMP');
+  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$E])^).LoadFromFile(MAP.BitmapDirectory + 'gfxhaus1.BMP');
   WASNUN.UpdateProgressPercent(42, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$12])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'gfxhaus6.BMP');
+  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$12])^).LoadFromFile(MAP.BitmapDirectory + 'gfxhaus6.BMP');
   WASNUN.UpdateProgressPercent(45, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$16])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'gfxhaus5.BMP');
+  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$16])^).LoadFromFile(MAP.BitmapDirectory + 'gfxhaus5.BMP');
   WASNUN.UpdateProgressPercent(47, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
-  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$1A])^).LoadFromFile(PString6(@MAP.G4F98)^ + 'gfxhaus9.BMP');
+  Graphics.TBitmap(PPtr6(@MAP.Pad5FE4[$1A])^).LoadFromFile(MAP.BitmapDirectory + 'gfxhaus9.BMP');
 end;
 {$F+}
 

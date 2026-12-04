@@ -238,7 +238,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
                     if decl == "procedure RestoreMainWindowImageStrips(A0: Pointer);")
         self.assertIn("GFX.RestoreInfoImageStrip(0, PScreen1DF3(A0)^.Ref194.Width);", body)
         self.assertIn("GFX.RestoreStatusImageStrip(0, PScreen1DF3(A0)^.Ref198.Width);", body)
-        self.assertIn(".Heading.Picture.LoadFromFile(PRoot1DF3(@MAP.G4F98[0])^ + 'menulei3.bmp');", body)
+        self.assertIn(".Heading.Picture.LoadFromFile(MAP.BitmapDirectory + 'menulei3.bmp');", body)
         self.assertNotIn("Far15CD", body)
         self.assertNotIn("Far164C", body)
 
@@ -354,10 +354,13 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]
                     if decl == "procedure InitializeAnimationSubsystem;")
         self.assertEqual(body.count("GetMem("), 9)
-        self.assertIn("for I := 0 to $FA do\n    for J := 0 to $FA do", body)
-        self.assertIn("for I := 1 to $640 do", body)
-        self.assertIn("for I := 1 to $23 do\n    PSlots868C(Slots)^[I].B17 := 6;", body)
-        self.assertIn("for I := 0 to $640 do", body)
+        self.assertIn("LastMapTileIndex = 250;", body)
+        self.assertIn("for I := 0 to LastMapTileIndex do\n    for J := 0 to LastMapTileIndex do", body)
+        self.assertIn("LastActorSlotIndex = 1600;", body)
+        self.assertIn("for I := 1 to LastActorSlotIndex do", body)
+        self.assertIn("LastReservedActorSlot = 35;", body)
+        self.assertIn("for I := 1 to LastReservedActorSlot do\n    PActorSlotInitViews(Slots)^[I].Kind := 6;", body)
+        self.assertIn("for I := 0 to LastActorSlotIndex do", body)
         self.assertIn("HighMark17 := $2F;", body)
         self.assertLess(body.index("G6FEE := 0;"), body.index("LoadAnimationDataTables;"))
 

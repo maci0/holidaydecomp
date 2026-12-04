@@ -1729,7 +1729,7 @@ class LaneBodiesTest(unittest.TestCase):
                     if decl == 'procedure LoadRenderTablesFromFile;')
         source = ROOT / '.scratch/g10-render-text-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\nprocedure LoadRenderTablesFromFile;\n'
-                          'implementation\nvar G4DE2:array[0..0]of Char;\n'
+                          'implementation\nvar GameDataPathHead:array[0..0]of Char;\nGameDataDirectory:string[144] absolute GameDataPathHead;\n'
                           'Gap4DE3:array[0..$1898]of Byte;\n'
                           'SlopeRotationTablePtr,RotatedUpperGroundTilesPtr,RotatedLowerGroundTilesPtr,\n'
                           '  RowStepXTablePtr,RowStepYTablePtr,ColumnTileXOffsetsPtr,\n'
@@ -2037,7 +2037,7 @@ class LaneBodiesTest(unittest.TestCase):
                           '\nimplementation\nvar MapShift22:array[0..107]of Byte;\n'
                           'Gap4AEE:array[0..$143]of Byte;Pad0D94:array[0..75]of Byte;\n'
                           'Gap4C7E:array[0..$2F]of Byte;G4CAE:Byte;Gap4CB0:array[0..$131]of Byte;\n'
-                          'G4DE2:array[0..0]of Char;Pad4DE3:array[0..143]of Byte;Anchor:Word;\n' +
+                          'GameDataPathHead:array[0..0]of Char;GameDataPathTail:array[0..143]of Byte;\nGameDataDirectory:string[144] absolute GameDataPathHead;Anchor:Word;\n' +
                           body + '\nprocedure Run;begin LoadAccountingTablesFromFile;Anchor:=Ofs(G4CAE);end;\nend.\n')
         probes = byte_match.compile_probe(source, 'g10-accounting-text-test', 'Run;', '-$S-')
         self.assertTrue(probes)

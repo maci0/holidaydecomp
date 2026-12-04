@@ -72,10 +72,10 @@ begin
 {$IFDEF ENGLISH}
   Credit.BackgroundBitmap.LoadFromFile(MAP.UpgradeDirectoryPath + 'credits.bmp');
 {$ELSE}
-  Credit.BackgroundBitmap.LoadFromFile(PAssetPathString(@MAP.G4F98)^ + 'credits.bmp');
+  Credit.BackgroundBitmap.LoadFromFile(MAP.BitmapDirectory + 'credits.bmp');
 {$ENDIF}
-  Credit.ButtonBitmap.LoadFromFile(PAssetPathString(@MAP.G4F98)^ + 'stkn.bmp');
-  Credit.PressedButtonBitmap.LoadFromFile(PAssetPathString(@MAP.G4F98)^ + 'stknpr.bmp');
+  Credit.ButtonBitmap.LoadFromFile(MAP.BitmapDirectory + 'stkn.bmp');
+  Credit.PressedButtonBitmap.LoadFromFile(MAP.BitmapDirectory + 'stknpr.bmp');
   PNativeCreditCloseButton(@Credit.CloseButton)^.Initialize(
     @Credit.ButtonBitmap, @Credit.PressedButtonBitmap,
     PCreditCaptionView(PPtr6(@MAP.Pad734E)^)^.Caption, 9, $F8, $1C4, $90, $16);

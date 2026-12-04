@@ -1979,3 +1979,29 @@ kind = "GLOBAL"
 note = "Packed nonallocating view of the existing pointer input block. Four signed mouse coordinates occupy offsets 0, 2, 4 and 6. Shift bits occupy offset 8. The role of offset 9 is unresolved. The saved drag start terrain and slope kinds occupy offsets 10 and 11."
 updated_by = "data"
 updated_at = "2026-12-04T04:23:26+00:00"
+
+["MAIN.0x00224de2"]
+storage_kind = "alias"
+backing = "GameDataPathSpan"
+type = "string[144]"
+name = "GameDataDirectory"
+size = 145
+section = ".bss"
+file = "src/main/MAP.PAS"
+kind = "GLOBAL"
+note = "Bounded shortstring view of the data directory set by installation path setup. The 146-byte span includes the retained one-Char head, the DCC alignment byte, and the retained 144-byte tail. This span groups existing source backing for the view."
+updated_by = "data"
+updated_at = "2026-12-04T04:39:59+00:00"
+
+["MAIN.0x00224f98"]
+storage_kind = "alias"
+backing = "GraphicsPathSpan"
+type = "string[144]"
+name = "BitmapDirectory"
+size = 145
+section = ".bss"
+file = "src/main/MAP.PAS"
+kind = "GLOBAL"
+note = "Bounded shortstring view of the bitmap directory set by installation path setup. The composite backing covers the retained four-Char head and 244-byte following storage. The string view ends before the adjacent film path at DS:502A."
+updated_by = "data"
+updated_at = "2026-12-04T04:39:59+00:00"

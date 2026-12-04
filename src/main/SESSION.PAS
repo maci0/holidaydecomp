@@ -49,7 +49,7 @@ type
 var F:Text;C:Char;I,J:Integer;K:ShortInt;
 begin
  {$I-}
- AssignFile(F,PString2(@MAP.G4DE2)^+'MoDatyp.dat');
+ AssignFile(F,MAP.GameDataDirectory+'MoDatyp.dat');
  Reset(F);
  ReadLn(F);
  ReadLn(F,C);

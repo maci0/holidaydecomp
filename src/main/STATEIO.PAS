@@ -314,7 +314,7 @@ begin
  Reset(SetupFile);
  ReadLn(SetupFile,SetupLine);
  PInstallationPath(@MAP.Pad4D50)^:=SetupLine;
- PInstallationPath(@MAP.G4DE2)^:=PInstallationPath(@MAP.Pad4D50)^+'Data\';
+ MAP.GameDataDirectory:=PInstallationPath(@MAP.Pad4D50)^+'Data\';
  PInstallationPath(@MAP.AuktionTxt)^:=PInstallationPath(@MAP.Pad4D50)^+'Texte\';
  PInstallationPath(@MAP.TileAnchorA[$2C])^:='Maps\';
 {$IFDEF ENGLISH}
@@ -370,8 +370,8 @@ begin
  end;
 {$ENDIF}
  ReadLn(SetupFile,SetupLine);
- if SetupLine='0' then PInstallationPath(@MAP.G4F98)^:='Grafik\'
- else PInstallationPath(@MAP.G4F98)^:=PInstallationPath(@MAP.Pad4D50)^+'Grafik\';
+ if SetupLine='0' then MAP.BitmapDirectory:='Grafik\'
+ else MAP.BitmapDirectory:=PInstallationPath(@MAP.Pad4D50)^+'Grafik\';
  ReadLn(SetupFile,SetupLine);
  if SetupLine='L' then PInstallationPath(@MAP.Pad4F9C[$8E])^:=PInstallationPath(@MAP.Pad4D50)^+'Filmlo\'
  else PInstallationPath(@MAP.Pad4F9C[$8E])^:=PInstallationPath(@MAP.Pad4D50)^+'Filmhi\';
@@ -399,7 +399,7 @@ begin
 {$ELSE}
  if not(
 {$ENDIF}
-  FileExists(PInstallationPath(@MAP.G4DE2)^+'Modatyp.dat') and
+  FileExists(MAP.GameDataDirectory+'Modatyp.dat') and
   FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'abende.avi') and
   FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'abgeld.avi') and
   FileExists(PInstallationPath(@MAP.Pad4F9C[$8E])^+'abking.avi') and

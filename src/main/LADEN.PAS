@@ -66,9 +66,9 @@ uses WinProcs, WinTypes, SCHIRM, ENDE, GFX, MONITOR, OPTIONEN, SCHLUSS, SEG15, U
 { ADDRESS: MAIN 0x00073682 }
 procedure TLoaderMapList.Activate;
 type
-  PCheck7 = ^TListSelectionView;
+  PMapListSelectionView = ^TListSelectionView;
 begin
-  if HasValidListSelection(PCheck7(@Self)^) then
+  if HasValidListSelection(PMapListSelectionView(@Self)^) then
     QueueSelectedMapLoad(PMapLoaderControlState(LoadGameFormPtr)^);
 end;
 
@@ -129,9 +129,9 @@ end;
 { ADDRESS: MAIN 0x00073836 }
 procedure TLoaderLoadButton.Activate;
 type
-  PCheck7 = ^TListSelectionView;
+  PMapListSelectionView = ^TListSelectionView;
 begin
-  if HasValidListSelection(PCheck7(@PMapLoaderControlState(LoadGameFormPtr)^.MapList)^) then
+  if HasValidListSelection(PMapListSelectionView(@PMapLoaderControlState(LoadGameFormPtr)^.MapList)^) then
     QueueSelectedMapLoad(PMapLoaderControlState(LoadGameFormPtr)^);
 end;
 
@@ -139,14 +139,14 @@ end;
 { ADDRESS: MAIN 0x0007385b }
 procedure ClearMapFileList;
 var
-  Next: PTextNode7;
-  Head: PTextNode7 absolute MAP.Pad6ED4;
+  FollowingNode: PMapFileNameNode;
+  Head: PMapFileNameNode absolute MAP.Pad6ED4;
 begin
   while Head <> nil do
   begin
-    Next := Head^.Next;
-    FreeMem(Head, SizeOf(TTextNode7));
-    Head := Next;
+    FollowingNode := Head^.Next;
+    FreeMem(Head, SizeOf(TMapFileNameNode));
+    Head := FollowingNode;
   end;
 end;
 {$F+}
@@ -155,29 +155,29 @@ end;
 { ADDRESS: MAIN 0x0007389d }
 procedure PrependMapFileName(FileName: string);
 var
-  Node: PTextNode7;
-  Head: PTextNode7 absolute MAP.Pad6ED4;
+  FileNameNode: PMapFileNameNode;
+  Head: PMapFileNameNode absolute MAP.Pad6ED4;
 begin
-  GetMem(Node, SizeOf(TTextNode7));
-  Node^.Next := Head;
-  Node^.Text := FileName;
-  Head := Node;
+  GetMem(FileNameNode, SizeOf(TMapFileNameNode));
+  FileNameNode^.Next := Head;
+  FileNameNode^.Text := FileName;
+  Head := FileNameNode;
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x0007390d }
-function GetMapFileNameAt(Index: Integer): string;
+function GetMapFileNameAt(FileIndex: Integer): string;
 const
   Missing = 'Fehler!!';
 var
   NodeIndex: Integer;
-  Node: PTextNode7;
-  Head: PTextNode7 absolute MAP.Pad6ED4;
+  Node: PMapFileNameNode;
+  Head: PMapFileNameNode absolute MAP.Pad6ED4;
 begin
   NodeIndex := 0;
   Node := Head;
-  while (NodeIndex < Index) and (Node <> nil) do
+  while (NodeIndex < FileIndex) and (Node <> nil) do
   begin
     Inc(NodeIndex);
     Node := Node^.Next;
@@ -198,7 +198,7 @@ type
 var
   Search: TSearchRec;
   Count: Integer;
-  Store: TTextStore7 absolute MAP.Pad6ED4;
+  Store: TMapFileNameCache absolute MAP.Pad6ED4;
 begin
   ClearMapFileList;
   Count := 0;
@@ -222,7 +222,7 @@ end;
 procedure PopulateMapLoaderList(var Loader: TMapLoaderControlState);
 var
   RowIndex: Integer;
-  Store: TTextStore7 absolute MAP.Pad6ED4;
+  Store: TMapFileNameCache absolute MAP.Pad6ED4;
 begin
   if not Store.Loaded then
   begin
@@ -232,9 +232,9 @@ begin
   with Loader.MapList do
   begin
     for RowIndex := 1 to Store.Count do
-      Names^[RowIndex] := GetMapFileNameAt(RowIndex - 1);
-    W1D := Store.Count;
-    W1F := 1;
+      FileNames^[RowIndex] := GetMapFileNameAt(RowIndex - 1);
+    ItemCount := Store.Count;
+    FirstVisibleIndex := 1;
   end;
 end;
 
@@ -247,7 +247,7 @@ type
   end;
   PLoadTimer7 = ^TLoadTimer7;
 begin
-  DATEN.SelectedMapFileName := State.MapList.Names^[State.MapList.W1B] + '.map';
+  DATEN.SelectedMapFileName := State.MapList.FileNames^[State.MapList.SelectedIndex] + '.map';
   TForm(PPointer7(@MAP.StartFormPtr)^).Hide;
   PLoadTimer7(BackgroundFormPtr)^.Timer.Tag := 1000;
   MAP.PTRec6456(BackgroundFormPtr)^.B190 := 1;
@@ -264,10 +264,10 @@ type
   PDirectory7 = ^TDirectory7;
   TLoaderCaptions=array[0..7]of String;PLoaderCaptions=^TLoaderCaptions;
 var
-  Store: TTextStore7 absolute MAP.Pad6ED4;
+  Store: TMapFileNameCache absolute MAP.Pad6ED4;
 begin
   BackgroundBitmap := Graphics.TBitmap.Create;
-  BackgroundBitmap.LoadFromFile(PDirectory7(@MAP.G4F98)^ + 'datwin2a.bmp');
+  BackgroundBitmap.LoadFromFile(MAP.BitmapDirectory + 'datwin2a.bmp');
   PNativeLoaderCancelButton(@CancelButton)^.Initialize(
     @MAP.ShutdownObjects[0], @MAP.ShutdownObjects[1], '', 9, 0, 0, 16, 16);
   PNativeLoaderLoadButton(@LoadButton)^.Initialize(
@@ -305,14 +305,14 @@ end;
 { ADDRESS: MAIN 0x00073dfa }
 procedure CloseMapLoader(var Loader: TMapLoaderControlState);
 type
-  PClose7 = ^TClose7;
-  TClose7 = packed record
+  PMapLoaderBitmapView = ^TMapLoaderBitmapView;
+  TMapLoaderBitmapView = packed record
     Pad: array[0..$5F8] of Byte;
-    Child: TObject;
+    BackgroundBitmapObject: TObject;
   end;
 begin
   TForm(@Loader).Hide;
-  PClose7(@Loader)^.Child.Free;
+  PMapLoaderBitmapView(@Loader)^.BackgroundBitmapObject.Free;
   TForm(@Loader).Close;
 end;
 

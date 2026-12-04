@@ -328,7 +328,7 @@ GFX.DrawBitmapText(Saboimage, 9, Tables.SabotageControlBounds[14].Left,
   Tables.SabotageControlBounds[14].Left, 0, 1,
   GFX.FormatScaledInteger(Items^[SelectionState.SelectedSabotageItem].Cost) + ' ' + Captions.Currency^);
 WindowState.PreviewBitmap := Graphics.TBitmap.Create;
-WindowState.PreviewBitmap.LoadFromFile(PString5(@MAP.G4F98)^ + Items^[SelectionState.SelectedSabotageItem].ImageName);
+WindowState.PreviewBitmap.LoadFromFile(MAP.BitmapDirectory + Items^[SelectionState.SelectedSabotageItem].ImageName);
 Src := WindowState.PreviewBitmap.Canvas.Handle;
 Dest := Saboimage.Canvas.Handle;
 WinProcs.BitBlt(Dest, Tables.SabotageControlBounds[3].Left, Tables.SabotageControlBounds[3].Top,
@@ -366,9 +366,9 @@ TSabowin(C.Form).Saboimage.ClientHeight := Tables.SabotageControlBounds[0].Botto
 TSabowin(C.Form).ClientWidth := Tables.SabotageControlBounds[0].Right;
 TSabowin(C.Form).ClientHeight := Tables.SabotageControlBounds[0].Bottom;
 C.BackgroundBitmap := Graphics.TBitmap.Create;
-C.BackgroundBitmap.LoadFromFile(PString5(@MAP.G4F98)^ + 'samenu.bmp');
+C.BackgroundBitmap.LoadFromFile(MAP.BitmapDirectory + 'samenu.bmp');
 C.PressedButtonBitmap := Graphics.TBitmap.Create;
-C.PressedButtonBitmap.LoadFromFile(PString5(@MAP.G4F98)^ + 'sabupr.BMP');
+C.PressedButtonBitmap.LoadFromFile(MAP.BitmapDirectory + 'sabupr.BMP');
 Src := C.BackgroundBitmap.Canvas.Handle;
 Dest := Saboimage.Canvas.Handle;
 WinProcs.BitBlt(Dest, Tables.SabotageControlBounds[0].Left, Tables.SabotageControlBounds[0].Top,

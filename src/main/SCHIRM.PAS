@@ -1103,7 +1103,7 @@ type
 begin
   GFX.RestoreInfoImageStrip(0, PScreen1DF3(A0)^.Ref194.Width);
   GFX.RestoreStatusImageStrip(0, PScreen1DF3(A0)^.Ref198.Width);
-  PScreen1DF3(A0)^.Heading.Picture.LoadFromFile(PRoot1DF3(@MAP.G4F98[0])^ + 'menulei3.bmp');
+  PScreen1DF3(A0)^.Heading.Picture.LoadFromFile(MAP.BitmapDirectory + 'menulei3.bmp');
 end;
 
 { ADDRESS: MAIN 0x00041e4f }
@@ -1368,8 +1368,8 @@ DATEN.RedrawModeButtons
 ;
   PMainWindowBitmaps(@Window)^.Obj1A8 := Graphics.TBitmap.Create;
   PMainWindowBitmaps(@Window)^.Obj1AC := Graphics.TBitmap.Create;
-  Graphics.TBitmap(PMainWindowBitmaps(@Window)^.Obj1A8).LoadFromFile(PAssetRoot(@MAP.G4F98[0])^ + 'kompkn.bmp');
-  Graphics.TBitmap(PMainWindowBitmaps(@Window)^.Obj1AC).LoadFromFile(PAssetRoot(@MAP.G4F98[0])^ + 'kompknpr.bmp');
+  Graphics.TBitmap(PMainWindowBitmaps(@Window)^.Obj1A8).LoadFromFile(MAP.BitmapDirectory + 'kompkn.bmp');
+  Graphics.TBitmap(PMainWindowBitmaps(@Window)^.Obj1AC).LoadFromFile(MAP.BitmapDirectory + 'kompknpr.bmp');
   PNativeMainCompassToggle(@Window.Pad40C[0])^.Initialize(
     @PMainWindowBitmaps(@Window)^.Obj1A8, @PMainWindowBitmaps(@Window)^.Obj1AC, '', 0, 9, 0, 0, 16, 16);
   SEG24.PBitmapControlCallView(@Window.Pad40C[0])^.Enable(Window.Ptr19C);
@@ -1389,8 +1389,8 @@ DATEN.RedrawModeButtons
   end;
   PMainWindowBitmaps(@Window)^.Obj1B0 := Graphics.TBitmap.Create;
   PMainWindowBitmaps(@Window)^.Obj1B4 := Graphics.TBitmap.Create;
-  Graphics.TBitmap(PMainWindowBitmaps(@Window)^.Obj1B0).LoadFromFile(PAssetRoot(@MAP.G4F98[0])^ + 'minimize.bmp');
-  Graphics.TBitmap(PMainWindowBitmaps(@Window)^.Obj1B4).LoadFromFile(PAssetRoot(@MAP.G4F98[0])^ + 'minimizp.bmp');
+  Graphics.TBitmap(PMainWindowBitmaps(@Window)^.Obj1B0).LoadFromFile(MAP.BitmapDirectory + 'minimize.bmp');
+  Graphics.TBitmap(PMainWindowBitmaps(@Window)^.Obj1B4).LoadFromFile(MAP.BitmapDirectory + 'minimizp.bmp');
   PNativeMainCloseButton(@Window.Pad2F1[0])^.Initialize(
     @MAP.ShutdownObjects[0], @MAP.ShutdownObjects[1], '', 9, 0, 0, 16, 16);
   SEG24.PBitmapControlCallView(@Window.Pad2F1[0])^.Enable(Window.Ptr1A0);

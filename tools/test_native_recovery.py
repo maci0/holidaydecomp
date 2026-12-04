@@ -600,7 +600,7 @@ _LINKED_DATA = {
     0x008A: ('G008A', 0), 0x0092: ('GeneratedRiverCount', 0), 0x0094: ('D0094', 0),
     0x74CA: ('Application', 0),
     0x74CC: ('Application', 2),
-    0x4DE2: ('G4DE2', 0), 0x4E74: ('AuktionTxt', 0), 0x4F98: ('G4F98', 0),
+    0x4DE2: ('GameDataPathHead', 0), 0x4E74: ('AuktionTxt', 0), 0x4F98: ('BitmapPathHead', 0),
     0x54FC: ('W54FC', 0), 0x54FE: ('W54FE', 0),
     0x6632: ('NewsMediaNamesPtr', 2), 0x6634: ('NewsTitleTextPtr', 0), 0x6636: ('NewsTitleTextPtr', 2),
     0x663C: ('NewsQueuePtr', 2), 0x6640: ('NewsTemplateTablePtrs', 2),
@@ -1718,7 +1718,7 @@ class NativeRecoveryTest(unittest.TestCase):
             elif left.mnemonic == 'mov' and left.op_str.startswith('di, 0x'):
                 value, target = left.operands[1].imm, right.operands[1].imm
                 if value == 0x4F98:
-                    self.assertEqual(target, symbols['G4F98'][1])
+                    self.assertEqual(target, symbols['BitmapPathHead'][1])
                 else:
                     literal = native.segments[14].at(value, native.segments[14].data[value] + 1)
                     self.assertLess(target, entry)
@@ -4978,7 +4978,7 @@ class NativeRecoveryTest(unittest.TestCase):
                         address = ins.operands[1].imm
                         actual_address = int.from_bytes(actual[ins.address + 1:ins.address + 3], 'little')
                         if address == 0x4DE2:
-                            self.assertEqual((data_owner, actual_address), symbols['G4DE2'])
+                            self.assertEqual((data_owner, actual_address), symbols['GameDataPathHead'])
                         else:
                             self.assertEqual(offset, 0x80A7)
                             self.assertIn(address, range(0x8066, 0x80A7, 13))
@@ -5502,7 +5502,7 @@ class NativeRecoveryTest(unittest.TestCase):
                 operand = site + ins.imm_offset
                 expected = struct.unpack_from('<H', actual, operand)[0]
                 if value == 0x4F98:
-                    self.assertEqual(expected, symbols['G4F98'][1])
+                    self.assertEqual(expected, symbols['BitmapPathHead'][1])
                 if value != 0x4F98:
                     strings += 1
                     literal = native.segments[native_owner].at(value, native.segments[native_owner].data[value] + 1)
@@ -6387,7 +6387,7 @@ class NativeRecoveryTest(unittest.TestCase):
         source = (ROOT / 'src/main/EREIGN.PAS').read_text()
         interface, implementation = source.split('\nimplementation\n', 1)
         self.assertNotIn('MatchesActorEventSite', interface)
-        signature = 'function MatchesActorEventSite(N: Word): Boolean;'
+        signature = 'function MatchesActorEventSite(ActorIndex: Word): Boolean;'
         self.assertEqual(implementation.count(signature), 1)
         pos = implementation.index(signature)
         directive = implementation.rfind('{$F', 0, pos)

@@ -431,7 +431,7 @@ var
   F: Text;
   Line: string;
   TextPath: TPath144_3 absolute MAP.AuktionTxt;
-  DataPath: TPath144_3 absolute MAP.G4DE2;
+  DataPath: TPath144_3 absolute MAP.GameDataPathHead;
 begin
   {$I-}
   Assign(F, TextPath + 'Baumenu.txt');
@@ -1136,7 +1136,7 @@ end;
 procedure TBaumenue.FormCreate;
 type TPath144_3 = string[144];
 { Native capacity145 includes the existing prefix and following layout padding. }
-var Path: TPath144_3 absolute MAP.G4F98;
+var Path: TPath144_3 absolute MAP.BitmapPathHead;
 begin
   PBuildHit3(Self)^.F188[0] := Graphics.TBitmap.Create;
   PBuildHit3(Self)^.F188[1] := Graphics.TBitmap.Create;

@@ -156,15 +156,15 @@ GAMELOAD.InitializeGameResources
    MAP.ShutdownObjects[6]:=TBitmap.Create;
    MAP.ShutdownObjects[7]:=TBitmap.Create;
    MAP.ShutdownObjects[8]:=TBitmap.Create;
-   TBitmap(MAP.ShutdownObjects[0]).LoadFromFile(PPath2(@MAP.G4F98)^+'close.bmp');
-   TBitmap(MAP.ShutdownObjects[1]).LoadFromFile(PPath2(@MAP.G4F98)^+'closepre.bmp');
-   TBitmap(MAP.ShutdownObjects[2]).LoadFromFile(PPath2(@MAP.G4F98)^+'datB1.bmp');
-   TBitmap(MAP.ShutdownObjects[3]).LoadFromFile(PPath2(@MAP.G4F98)^+'datB1pr.bmp');
-   TBitmap(MAP.ShutdownObjects[4]).LoadFromFile(PPath2(@MAP.G4F98)^+'datListe.bmp');
-   TBitmap(MAP.ShutdownObjects[5]).LoadFromFile(PPath2(@MAP.G4F98)^+'datDow.bmp');
-   TBitmap(MAP.ShutdownObjects[6]).LoadFromFile(PPath2(@MAP.G4F98)^+'datDowPr.bmp');
-   TBitmap(MAP.ShutdownObjects[7]).LoadFromFile(PPath2(@MAP.G4F98)^+'datUp.bmp');
-   TBitmap(MAP.ShutdownObjects[8]).LoadFromFile(PPath2(@MAP.G4F98)^+'datUpPr.bmp');
+   TBitmap(MAP.ShutdownObjects[0]).LoadFromFile(MAP.BitmapDirectory+'close.bmp');
+   TBitmap(MAP.ShutdownObjects[1]).LoadFromFile(MAP.BitmapDirectory+'closepre.bmp');
+   TBitmap(MAP.ShutdownObjects[2]).LoadFromFile(MAP.BitmapDirectory+'datB1.bmp');
+   TBitmap(MAP.ShutdownObjects[3]).LoadFromFile(MAP.BitmapDirectory+'datB1pr.bmp');
+   TBitmap(MAP.ShutdownObjects[4]).LoadFromFile(MAP.BitmapDirectory+'datListe.bmp');
+   TBitmap(MAP.ShutdownObjects[5]).LoadFromFile(MAP.BitmapDirectory+'datDow.bmp');
+   TBitmap(MAP.ShutdownObjects[6]).LoadFromFile(MAP.BitmapDirectory+'datDowPr.bmp');
+   TBitmap(MAP.ShutdownObjects[7]).LoadFromFile(MAP.BitmapDirectory+'datUp.bmp');
+   TBitmap(MAP.ShutdownObjects[8]).LoadFromFile(MAP.BitmapDirectory+'datUpPr.bmp');
    Timer1.Tag:=422;
    Timer1.Interval:=1;
   end;
@@ -237,15 +237,15 @@ WAVEFX.DeactivateWaveMixer
   end;
   430:begin
    if (MAP.W54FC=800)and(MAP.W54FE=600)then
-    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'tit80x60.BMP')
+    backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'tit80x60.BMP')
    else if (MAP.W54FC=640)and(MAP.W54FE=480)then
-    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'tit64x48.BMP')
+    backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'tit64x48.BMP')
    else if (MAP.W54FC=1024)and(MAP.W54FE=768)then
-    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'tit10x76.BMP')
+    backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'tit10x76.BMP')
    else if (MAP.W54FC=1152)and(MAP.W54FE=870)then
-    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'tit11x87.BMP')
+    backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'tit11x87.BMP')
    else if (MAP.W54FC=1280)and(MAP.W54FE=1024)then
-    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'tit12x10.BMP');
+    backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'tit12x10.BMP');
    Timer1.Interval:=1;
    Timer1.Tag:=440;
   end;
@@ -256,15 +256,15 @@ WAVEFX.DeactivateWaveMixer
   end;
   450:begin
    if (MAP.W54FC=800)and(MAP.W54FE=600)then
-    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck80x60.BMP')
+    backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck80x60.BMP')
    else if (MAP.W54FC=640)and(MAP.W54FE=480)then
-    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck64x48.BMP')
+    backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck64x48.BMP')
    else if (MAP.W54FC=1024)and(MAP.W54FE=768)then
-    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck10x76.BMP')
+    backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck10x76.BMP')
    else if (MAP.W54FC=1152)and(MAP.W54FE=870)then
-    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck11x87.BMP')
+    backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck11x87.BMP')
    else if (MAP.W54FC=1280)and(MAP.W54FE=1024)then
-    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck12x10.BMP');
+    backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck12x10.BMP');
    Timer1.Interval:=1;
    Timer1.Tag:=500;
   end;
@@ -337,15 +337,15 @@ WAVEFX.ActivateWaveMixer
   end;
   1130:begin
    if (MAP.W54FC=800)and(MAP.W54FE=600)then
-    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck80x60.BMP')
+    backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck80x60.BMP')
    else if (MAP.W54FC=640)and(MAP.W54FE=480)then
-    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck64x48.BMP')
+    backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck64x48.BMP')
    else if (MAP.W54FC=1024)and(MAP.W54FE=768)then
-    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck10x76.BMP')
+    backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck10x76.BMP')
    else if (MAP.W54FC=1152)and(MAP.W54FE=870)then
-    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck11x87.BMP')
+    backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck11x87.BMP')
    else if (MAP.W54FC=1280)and(MAP.W54FE=1024)then
-    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck12x10.BMP');
+    backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck12x10.BMP');
    Timer1.Interval:=10;
    Timer1.Tag:=1140;
   end;
@@ -445,39 +445,39 @@ GAMELOAD.LoadGameResources
       DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=1;
 
 TIMEEVNT.LoadTimedEventsFromFile
-(PPath2(@MAP.G4DE2)^+'ereign1.dat');
+(MAP.GameDataDirectory+'ereign1.dat');
       RemoveScenarioBuildingChoices;
      end;
      2:begin
       DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=3;
 
 TIMEEVNT.LoadTimedEventsFromFile
-(PPath2(@MAP.G4DE2)^+'ereign2.dat');
+(MAP.GameDataDirectory+'ereign2.dat');
      end;
      3:begin
       DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=7;
 
 TIMEEVNT.LoadTimedEventsFromFile
-(PPath2(@MAP.G4DE2)^+'ereign3.dat');
+(MAP.GameDataDirectory+'ereign3.dat');
      end;
      4:begin
       DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=2;
 
 TIMEEVNT.LoadTimedEventsFromFile
-(PPath2(@MAP.G4DE2)^+'ereign4.dat');
+(MAP.GameDataDirectory+'ereign4.dat');
       RemoveScenarioBuildingChoices;
      end;
      5:begin
       DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=3;
 
 TIMEEVNT.LoadTimedEventsFromFile
-(PPath2(@MAP.G4DE2)^+'ereign5.dat');
+(MAP.GameDataDirectory+'ereign5.dat');
      end;
      6:begin
       DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=0;
 
 TIMEEVNT.LoadTimedEventsFromFile
-(PPath2(@MAP.G4DE2)^+'ereign6.dat');
+(MAP.GameDataDirectory+'ereign6.dat');
       RemoveScenarioBuildingChoices;
      end;
      8:begin
@@ -555,15 +555,15 @@ GFX.InitializeGameResources
    MAP.ShutdownObjects[6]:=TBitmap.Create;
    MAP.ShutdownObjects[7]:=TBitmap.Create;
    MAP.ShutdownObjects[8]:=TBitmap.Create;
-   TBitmap(MAP.ShutdownObjects[0]).LoadFromFile(PPath2(@MAP.G4F98)^+'close.bmp');
-   TBitmap(MAP.ShutdownObjects[1]).LoadFromFile(PPath2(@MAP.G4F98)^+'closepre.bmp');
-   TBitmap(MAP.ShutdownObjects[2]).LoadFromFile(PPath2(@MAP.G4F98)^+'datB1.bmp');
-   TBitmap(MAP.ShutdownObjects[3]).LoadFromFile(PPath2(@MAP.G4F98)^+'datB1pr.bmp');
-   TBitmap(MAP.ShutdownObjects[4]).LoadFromFile(PPath2(@MAP.G4F98)^+'datListe.bmp');
-   TBitmap(MAP.ShutdownObjects[5]).LoadFromFile(PPath2(@MAP.G4F98)^+'datDow.bmp');
-   TBitmap(MAP.ShutdownObjects[6]).LoadFromFile(PPath2(@MAP.G4F98)^+'datDowPr.bmp');
-   TBitmap(MAP.ShutdownObjects[7]).LoadFromFile(PPath2(@MAP.G4F98)^+'datUp.bmp');
-   TBitmap(MAP.ShutdownObjects[8]).LoadFromFile(PPath2(@MAP.G4F98)^+'datUpPr.bmp');
+   TBitmap(MAP.ShutdownObjects[0]).LoadFromFile(MAP.BitmapDirectory+'close.bmp');
+   TBitmap(MAP.ShutdownObjects[1]).LoadFromFile(MAP.BitmapDirectory+'closepre.bmp');
+   TBitmap(MAP.ShutdownObjects[2]).LoadFromFile(MAP.BitmapDirectory+'datB1.bmp');
+   TBitmap(MAP.ShutdownObjects[3]).LoadFromFile(MAP.BitmapDirectory+'datB1pr.bmp');
+   TBitmap(MAP.ShutdownObjects[4]).LoadFromFile(MAP.BitmapDirectory+'datListe.bmp');
+   TBitmap(MAP.ShutdownObjects[5]).LoadFromFile(MAP.BitmapDirectory+'datDow.bmp');
+   TBitmap(MAP.ShutdownObjects[6]).LoadFromFile(MAP.BitmapDirectory+'datDowPr.bmp');
+   TBitmap(MAP.ShutdownObjects[7]).LoadFromFile(MAP.BitmapDirectory+'datUp.bmp');
+   TBitmap(MAP.ShutdownObjects[8]).LoadFromFile(MAP.BitmapDirectory+'datUpPr.bmp');
 
 SOUND.DeactivateWaveMixer
 ;
@@ -638,15 +638,15 @@ SOUND.DeactivateWaveMixer
   end;
   430:begin
    if (MAP.W54FC=800)and(MAP.W54FE=600)then
-    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'tit80x60.BMP')
+    backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'tit80x60.BMP')
    else if (MAP.W54FC=640)and(MAP.W54FE=480)then
-    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'tit64x48.BMP')
+    backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'tit64x48.BMP')
    else if (MAP.W54FC=1024)and(MAP.W54FE=768)then
-    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'tit10x76.BMP')
+    backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'tit10x76.BMP')
    else if (MAP.W54FC=1152)and(MAP.W54FE=870)then
-    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'tit11x87.BMP')
+    backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'tit11x87.BMP')
    else if (MAP.W54FC=1280)and(MAP.W54FE=1024)then
-    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'tit12x10.BMP');
+    backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'tit12x10.BMP');
    Timer1.Interval:=1;
    Timer1.Tag:=440;
   end;
@@ -657,15 +657,15 @@ SOUND.DeactivateWaveMixer
   end;
   450:begin
    if (MAP.W54FC=800)and(MAP.W54FE=600)then
-    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck80x60.BMP')
+    backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck80x60.BMP')
    else if (MAP.W54FC=640)and(MAP.W54FE=480)then
-    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck64x48.BMP')
+    backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck64x48.BMP')
    else if (MAP.W54FC=1024)and(MAP.W54FE=768)then
-    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck10x76.BMP')
+    backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck10x76.BMP')
    else if (MAP.W54FC=1152)and(MAP.W54FE=870)then
-    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck11x87.BMP')
+    backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck11x87.BMP')
    else if (MAP.W54FC=1280)and(MAP.W54FE=1024)then
-    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck12x10.BMP');
+    backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck12x10.BMP');
    Timer1.Interval:=1;
    Timer1.Tag:=500;
   end;
@@ -738,15 +738,15 @@ SOUND.ActivateWaveMixer
   end;
   1130:begin
    if (MAP.W54FC=800)and(MAP.W54FE=600)then
-    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck80x60.BMP')
+    backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck80x60.BMP')
    else if (MAP.W54FC=640)and(MAP.W54FE=480)then
-    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck64x48.BMP')
+    backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck64x48.BMP')
    else if (MAP.W54FC=1024)and(MAP.W54FE=768)then
-    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck10x76.BMP')
+    backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck10x76.BMP')
    else if (MAP.W54FC=1152)and(MAP.W54FE=870)then
-    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck11x87.BMP')
+    backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck11x87.BMP')
    else if (MAP.W54FC=1280)and(MAP.W54FE=1024)then
-    backgroundimage.Picture.LoadFromFile(PPath2(@MAP.G4F98)^+'bck12x10.BMP');
+    backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory+'bck12x10.BMP');
    Timer1.Interval:=10;
    Timer1.Tag:=1140;
   end;
@@ -840,39 +840,39 @@ GFX.LoadGameResources
       DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=1;
 
 DATEN.LoadTimedEventsFromFile
-(PPath2(@MAP.G4DE2)^+'ereign1.dat');
+(MAP.GameDataDirectory+'ereign1.dat');
       RemoveScenarioBuildingChoices;
      end;
      2:begin
       DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=3;
 
 DATEN.LoadTimedEventsFromFile
-(PPath2(@MAP.G4DE2)^+'ereign2.dat');
+(MAP.GameDataDirectory+'ereign2.dat');
      end;
      3:begin
       DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=7;
 
 DATEN.LoadTimedEventsFromFile
-(PPath2(@MAP.G4DE2)^+'ereign3.dat');
+(MAP.GameDataDirectory+'ereign3.dat');
      end;
      4:begin
       DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=2;
 
 DATEN.LoadTimedEventsFromFile
-(PPath2(@MAP.G4DE2)^+'ereign4.dat');
+(MAP.GameDataDirectory+'ereign4.dat');
       RemoveScenarioBuildingChoices;
      end;
      5:begin
       DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=3;
 
 DATEN.LoadTimedEventsFromFile
-(PPath2(@MAP.G4DE2)^+'ereign5.dat');
+(MAP.GameDataDirectory+'ereign5.dat');
      end;
      6:begin
       DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=0;
 
 DATEN.LoadTimedEventsFromFile
-(PPath2(@MAP.G4DE2)^+'ereign6.dat');
+(MAP.GameDataDirectory+'ereign6.dat');
       RemoveScenarioBuildingChoices;
      end;
     end;

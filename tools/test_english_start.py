@@ -41,7 +41,7 @@ def _fixture():
     control_expressions = [f"Ofs(START.StartScenario{index}ToggleVMT)" for index in (1,2,3,4,5,6,8,9,10,11,12,13)]
     control_expressions += ["Ofs(DATEN.G006E)", "Ofs(MAP.StartFormPtr)", "Ofs(MAP.StartScenarioDescriptions)",
                             "Ofs(MAP.StartScenarioModeActive)", "Ofs(MAP.W54FC)", "Ofs(MAP.W54FE)",
-                            "Ofs(MAP.G4F98)", "Ofs(MAP.UpgradeDirectoryPath)", "Ofs(MAP.StartNormalModeCaption)",
+                            "Ofs(MAP.BitmapDirectory)", "Ofs(MAP.UpgradeDirectoryPath)", "Ofs(MAP.StartNormalModeCaption)",
                             "Ofs(MAP.StartScenarioModeCaption)"]
     init_expressions = ["Ofs(DATEN.Data0000_008C)", "Ofs(DATEN.GeneratedRiverCount)", "Ofs(DATEN.TerrainPresetColumn)",
                         "Ofs(DATEN.TerrainPresetRow)", "Ofs(DATEN.Data1400[120])", "Ofs(DATEN.G008A)",

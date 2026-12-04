@@ -1009,7 +1009,7 @@ var
   RowOffsetsY: PRowOffsetRows absolute RowTileYOffsetsPtr;
   DamageRectangleWords: PDamageRectangleWords absolute RenderDamageRectsPtr;
   OwnerMarkRectangleWords: POwnerMarkRectangleWords absolute RenderOwnerMarkRectsPtr;
-  DataDirectory: String[144] absolute G4DE2;
+  DataDirectory: String[144] absolute GameDataPathHead;
 {$I-}
 begin
   Assign(RenderDataFile, DataDirectory+'darstell.dat');

@@ -45,7 +45,7 @@ uses WinProcs, Dialogs, BACKGROU, SCHIRM, ENDE, GFX, MONITOR, ANIM, SOUND, MAP;
 procedure InitializeContextHintWindow(P: PBitmapForm8);
 begin
  P^.Bitmap:=TBitmap.Create;
- P^.Bitmap.LoadFromFile(PString8(@MAP.G4F98)^ + 'Help.bmp');
+ P^.Bitmap.LoadFromFile(MAP.BitmapDirectory + 'Help.bmp');
  with P^.Image do begin
   Top:=0;
   Left:=0;

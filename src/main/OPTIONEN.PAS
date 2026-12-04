@@ -936,21 +936,21 @@ begin
   SliderIncreasePressedBitmap := Graphics.TBitmap.Create;
   SliderThumbBitmap := Graphics.TBitmap.Create;
   SliderTrackBitmap := Graphics.TBitmap.Create;
-  BackgroundBitmap.LoadFromFile(PPath(@MAP.G4F98)^ + 'optionen.bmp');
-  ToggleBitmap.LoadFromFile(PPath(@MAP.G4F98)^ + 'optch.bmp');
-  ToggleSelectedBitmap.LoadFromFile(PPath(@MAP.G4F98)^ + 'optchpr.bmp');
-  SelectionBitmap.LoadFromFile(PPath(@MAP.G4F98)^ + 'optra.bmp');
-  SelectedSelectionBitmap.LoadFromFile(PPath(@MAP.G4F98)^ + 'optrapr.bmp');
-  ButtonBitmap.LoadFromFile(PPath(@MAP.G4F98)^ + 'optkn.bmp');
-  ButtonPressedBitmap.LoadFromFile(PPath(@MAP.G4F98)^ + 'optknpr.bmp');
-  SmallButtonBitmap.LoadFromFile(PPath(@MAP.G4F98)^ + 'opttop.bmp');
-  SmallButtonPressedBitmap.LoadFromFile(PPath(@MAP.G4F98)^ + 'opttoppr.bmp');
-  SliderDecreaseBitmap.LoadFromFile(PPath(@MAP.G4F98)^ + 'optli.bmp');
-  SliderDecreasePressedBitmap.LoadFromFile(PPath(@MAP.G4F98)^ + 'optlipr.bmp');
-  SliderIncreaseBitmap.LoadFromFile(PPath(@MAP.G4F98)^ + 'optre.bmp');
-  SliderIncreasePressedBitmap.LoadFromFile(PPath(@MAP.G4F98)^ + 'optrepr.bmp');
-  SliderThumbBitmap.LoadFromFile(PPath(@MAP.G4F98)^ + 'optscrol.bmp');
-  SliderTrackBitmap.LoadFromFile(PPath(@MAP.G4F98)^ + 'optpanel.bmp');
+  BackgroundBitmap.LoadFromFile(MAP.BitmapDirectory + 'optionen.bmp');
+  ToggleBitmap.LoadFromFile(MAP.BitmapDirectory + 'optch.bmp');
+  ToggleSelectedBitmap.LoadFromFile(MAP.BitmapDirectory + 'optchpr.bmp');
+  SelectionBitmap.LoadFromFile(MAP.BitmapDirectory + 'optra.bmp');
+  SelectedSelectionBitmap.LoadFromFile(MAP.BitmapDirectory + 'optrapr.bmp');
+  ButtonBitmap.LoadFromFile(MAP.BitmapDirectory + 'optkn.bmp');
+  ButtonPressedBitmap.LoadFromFile(MAP.BitmapDirectory + 'optknpr.bmp');
+  SmallButtonBitmap.LoadFromFile(MAP.BitmapDirectory + 'opttop.bmp');
+  SmallButtonPressedBitmap.LoadFromFile(MAP.BitmapDirectory + 'opttoppr.bmp');
+  SliderDecreaseBitmap.LoadFromFile(MAP.BitmapDirectory + 'optli.bmp');
+  SliderDecreasePressedBitmap.LoadFromFile(MAP.BitmapDirectory + 'optlipr.bmp');
+  SliderIncreaseBitmap.LoadFromFile(MAP.BitmapDirectory + 'optre.bmp');
+  SliderIncreasePressedBitmap.LoadFromFile(MAP.BitmapDirectory + 'optrepr.bmp');
+  SliderThumbBitmap.LoadFromFile(MAP.BitmapDirectory + 'optscrol.bmp');
+  SliderTrackBitmap.LoadFromFile(MAP.BitmapDirectory + 'optpanel.bmp');
   PNativeOptionsCloseButton(@CloseButton)^.Initialize(
     @MAP.ShutdownObjects, @MAP.ShutdownObjects[1], '', 9, 0, 0, $10, $10);
   PNativeOptionsDoneButton(@DoneButton)^.Initialize(

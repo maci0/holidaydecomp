@@ -58,7 +58,7 @@ type
 type PClosePath0 = ^string;
 begin
   PC3(@A0)^.F180 := TBitmap.Create;
-  PC3(@A0)^.F180.LoadFromFile(PClosePath0(@MAP.G4F98)^ + 'close.bmp');
+  PC3(@A0)^.F180.LoadFromFile(MAP.BitmapDirectory + 'close.bmp');
   with TImage(PC3(@A0)^.P17C) do begin
     Height := 16;
     Width := 16;

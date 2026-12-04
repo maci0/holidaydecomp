@@ -401,9 +401,9 @@ begin
   EndeImage.Width := PEndMenuExtent(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset + 4])^ + 1;
   EndeImage.Height := PEndMenuExtent(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset + 6])^ + 1;
   PEndMenuBitmap(@MAP.Pad6616[0])^ := Graphics.TBitmap.Create;
-  PEndMenuBitmap(@MAP.Pad6616[0])^.LoadFromFile(PBitmapDirectoryPath(@MAP.G4F98[0])^ + 'Exitform.BMP');
+  PEndMenuBitmap(@MAP.Pad6616[0])^.LoadFromFile(MAP.BitmapDirectory + 'Exitform.BMP');
   PEndMenuBitmap(@MAP.Pad6616[4])^ := Graphics.TBitmap.Create;
-  PEndMenuBitmap(@MAP.Pad6616[4])^.LoadFromFile(PBitmapDirectoryPath(@MAP.G4F98[0])^ + 'BilButPr.BMP');
+  PEndMenuBitmap(@MAP.Pad6616[4])^.LoadFromFile(MAP.BitmapDirectory + 'BilButPr.BMP');
   Src := PEndMenuBitmap(@MAP.Pad6616[0])^.Canvas.Handle;
   Dest := EndeImage.Canvas.Handle;
   WinProcs.BitBlt(Dest, 0, 0, Width, Height, Src, 0, 0, $00CC0020);

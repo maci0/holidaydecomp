@@ -94,7 +94,7 @@ function TrySpawnOriginLinkedActor(OriginPosition: LongInt; SpawnY, SpawnX, Acto
 function RemoveFirstOriginLinkedActor(OriginY, OriginX: Word): Boolean;
 function RemoveOriginLinkedActors(OriginY, OriginX: Word): Boolean;
 procedure RemoveActorSlot(ActorIndex: Word);
-procedure SaveActorBackgroundForDrawing(Index: Word);
+procedure SaveActorBackgroundForDrawing(ActorIndex: Word);
 procedure CollectAndSortVisibleActors;
 procedure RenderSortedVisibleActors;
 procedure DrawSceneSprite(SpriteOrActorIndex: Word; TileX, TileY: Integer; DrawTerrainOcclusion: Byte;
@@ -1834,29 +1834,29 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x00113496 }
-procedure SaveActorBackgroundForDrawing(Index: Word);
+procedure SaveActorBackgroundForDrawing(ActorIndex: Word);
 type
-  TSlot3496 = packed record
-    W0, W1, W2, W3, W4, W5, WC, WE, W10, W12: Word;
-    B14, B15, B16, B17: Byte;
+  TActorBackgroundSlot = packed record
+    TileX, TileY, W2, W3, W4, SpriteIndex, ScreenLeft, ScreenTop, ScreenWidth, ScreenHeight: Word;
+    B14, B15, B16, Kind: Byte;
     Tail: array[0..15] of Byte;
   end;
-  TSlots3496 = array[0..1600] of TSlot3496;
-  PSlots3496 = ^TSlots3496;
+  TActorBackgroundSlots = array[0..1600] of TActorBackgroundSlot;
+  PActorBackgroundSlots = ^TActorBackgroundSlots;
   PWord3496 = ^Word;
   PInteger3496 = ^Integer;
   PPointer3496 = ^Pointer;
-  TMain3496 = packed record
+  TMapImageWindowView = packed record
     Pad: array[0..$183] of Byte;
     Image: TImage;
   end;
-  PMain3496 = ^TMain3496;
-  TSprite3496 = packed record
-    F0, F2, F4, F6: Word;
+  PMapImageWindowView = ^TMapImageWindowView;
+  TBackgroundSpriteMetrics = packed record
+    Height, Width, F4, F6: Word;
     Pad: array[0..13] of Byte;
   end;
-  TSprites3496 = array[0..682] of TSprite3496;
-  PSprites3496 = ^TSprites3496;
+  TBackgroundSpriteMetricTable = array[0..682] of TBackgroundSpriteMetrics;
+  PBackgroundSpriteMetricTable = ^TBackgroundSpriteMetricTable;
   THeights3496 = array[0..18] of Integer;
   PHeights3496 = ^THeights3496;
 var
@@ -1864,14 +1864,18 @@ var
   X, Y: Integer;
 begin
   PWord3496(@MAP.Pad5FE4[0])^ := Graphics.TBitmap(PPointer3496(@MAP.Pad5FE4[$1E])^).Canvas.Handle;
-  MAP.MainMapCanvasHandle := PMain3496(MAP.MainScreenFormPtr)^.Image.Canvas.Handle;
-  X := PSlots3496(MAP.Slots)^[Index].W0;
-  Y := PSlots3496(MAP.Slots)^[Index].W1;
-  PWord3496(@MAP.Pad7004[$28])^ := PSprites3496(MAP.G6FEA)^[PSlots3496(MAP.Slots)^[Index].W5].F0;
-  PWord3496(@MAP.Pad7004[$2A])^ := PSprites3496(MAP.G6FEA)^[PSlots3496(MAP.Slots)^[Index].W5].F2;
-  PWord3496(@MAP.Pad7004[$2C])^ := PSprites3496(MAP.G6FEA)^[PSlots3496(MAP.Slots)^[Index].W5].F4;
-  PWord3496(@MAP.Pad7004[$2E])^ := PSprites3496(MAP.G6FEA)^[PSlots3496(MAP.Slots)^[Index].W5].F6;
-  case PSlots3496(MAP.Slots)^[Index].B17 of
+  MAP.MainMapCanvasHandle := PMapImageWindowView(MAP.MainScreenFormPtr)^.Image.Canvas.Handle;
+  X := PActorBackgroundSlots(MAP.Slots)^[ActorIndex].TileX;
+  Y := PActorBackgroundSlots(MAP.Slots)^[ActorIndex].TileY;
+  PWord3496(@MAP.Pad7004[$28])^ :=
+    PBackgroundSpriteMetricTable(MAP.G6FEA)^[PActorBackgroundSlots(MAP.Slots)^[ActorIndex].SpriteIndex].Height;
+  PWord3496(@MAP.Pad7004[$2A])^ :=
+    PBackgroundSpriteMetricTable(MAP.G6FEA)^[PActorBackgroundSlots(MAP.Slots)^[ActorIndex].SpriteIndex].Width;
+  PWord3496(@MAP.Pad7004[$2C])^ :=
+    PBackgroundSpriteMetricTable(MAP.G6FEA)^[PActorBackgroundSlots(MAP.Slots)^[ActorIndex].SpriteIndex].F4;
+  PWord3496(@MAP.Pad7004[$2E])^ :=
+    PBackgroundSpriteMetricTable(MAP.G6FEA)^[PActorBackgroundSlots(MAP.Slots)^[ActorIndex].SpriteIndex].F6;
+  case PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind of
   $1A, $1B, $1C, $1D, $1E, $1F, $26, $27, $28, $29, $2E, $2F, $30, $31, $32, $33, $34, $3B, $3C,
     $3D, $3E, $3F, $40, $41, $42, $43, $44, $45, $47, $48, $49, $4A, $4B, $4C, $4D, $4E, $4F, $50:
     begin
@@ -1883,68 +1887,71 @@ begin
       MAP.B6080 := GetViewCornerHeightOrZero(X, Y);
       MAP.B6081 := GetRotatedTileVariant(X, Y);
       MAP.W6084 := (Integer(MAP.B6080) - 1) * 9 + PHeights3496(@DATEN.Pair00A4[8])^[MAP.B6081];
-      if Index = 0 then
+      if ActorIndex = 0 then
         MAP.W6084 := (Integer(MAP.B6080) - 1) * 9;
     end;
   end;
-  ProjectActorToScreenCoords(PInteger3496(@MAP.Pad7004[$36])^, PInteger3496(@MAP.Pad7004[$38])^, Index);
-  PSlots3496(MAP.Slots)^[Index].B14 := 0;
-  PSlots3496(MAP.Slots)^[Index].WC := PInteger3496(@MAP.Pad7004[$36])^;
-  PSlots3496(MAP.Slots)^[Index].WE := PInteger3496(@MAP.Pad7004[$38])^;
-  PSlots3496(MAP.Slots)^[Index].W10 := PWord3496(@MAP.Pad7004[$2A])^;
-  PSlots3496(MAP.Slots)^[Index].W12 := PWord3496(@MAP.Pad7004[$28])^;
+  ProjectActorToScreenCoords(PInteger3496(@MAP.Pad7004[$36])^, PInteger3496(@MAP.Pad7004[$38])^, ActorIndex);
+  PActorBackgroundSlots(MAP.Slots)^[ActorIndex].B14 := 0;
+  PActorBackgroundSlots(MAP.Slots)^[ActorIndex].ScreenLeft := PInteger3496(@MAP.Pad7004[$36])^;
+  PActorBackgroundSlots(MAP.Slots)^[ActorIndex].ScreenTop := PInteger3496(@MAP.Pad7004[$38])^;
+  PActorBackgroundSlots(MAP.Slots)^[ActorIndex].ScreenWidth := PWord3496(@MAP.Pad7004[$2A])^;
+  PActorBackgroundSlots(MAP.Slots)^[ActorIndex].ScreenHeight := PWord3496(@MAP.Pad7004[$28])^;
   WinProcs.BitBlt(PWord3496(@MAP.Pad5FE4[0])^, PInteger3496(@MAP.Pad7004[$36])^,
         PInteger3496(@MAP.Pad7004[$38])^, PWord3496(@MAP.Pad7004[$2A])^, PWord3496(@MAP.Pad7004[$28])^,
         MAP.MainMapCanvasHandle, PInteger3496(@MAP.Pad7004[$36])^, PInteger3496(@MAP.Pad7004[$38])^, $00CC0020);
-  if (PSlots3496(MAP.Slots)^[Index].B17 = 7) or
-     (PSlots3496(MAP.Slots)^[Index].B17 = 8) or
-     (PSlots3496(MAP.Slots)^[Index].B17 = 9) or
-     (PSlots3496(MAP.Slots)^[Index].B17 = $2E) then
+  if (PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind = 7) or
+     (PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind = 8) or
+     (PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind = 9) or
+     (PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind = $2E) then
     PInteger3496(@MAP.Pad7004[$38])^ := PInteger3496(@MAP.Pad7004[$38])^ + 2000;
-  if (PSlots3496(MAP.Slots)^[Index].B17 = 10) or
-     (PSlots3496(MAP.Slots)^[Index].B17 = 11) or
-     (PSlots3496(MAP.Slots)^[Index].B17 = 12) or
-     (PSlots3496(MAP.Slots)^[Index].B17 = $2F) then
+  if (PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind = 10) or
+     (PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind = 11) or
+     (PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind = 12) or
+     (PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind = $2F) then
     PInteger3496(@MAP.Pad7004[$38])^ := PInteger3496(@MAP.Pad7004[$38])^ + 1000;
-  if Integer(Index) > $23 then
-    RecordActorSortEntry(Index);
+  if Integer(ActorIndex) > $23 then
+    RecordActorSortEntry(ActorIndex);
 end;
 
 {$F-}
 { ADDRESS: MAIN 0x00113727 }
 procedure SortVisibleActorSlots;
 var
-  i, j: SmallInt;
+  SortPass, EntryIndex: SmallInt;
   SavedSortKey: SmallInt;
   SavedActorIndex: Word;
   Spare: Word;                    { declared and never used: the target's frame is 0xe, not 0xc }
 begin
-  for i := 1 to SortCount17 - 1 do
-    for j := 1 to SortCount17 - 1 do
-      if SortSlots17^[j].Key > SortSlots17^[j + 1].Key then
+  for SortPass := 1 to SortCount17 - 1 do
+    for EntryIndex := 1 to SortCount17 - 1 do
+      if SortSlots17^[EntryIndex].Key > SortSlots17^[EntryIndex + 1].Key then
       begin
-        SavedSortKey := SortSlots17^[j].Key;
-        SavedActorIndex := SortSlots17^[j].W0;
-        SortSlots17^[j].Key := SortSlots17^[j + 1].Key;
-        SortSlots17^[j].W0 := SortSlots17^[j + 1].W0;
-        SortSlots17^[j + 1].Key := SavedSortKey;
-        SortSlots17^[j + 1].W0 := SavedActorIndex;
+        SavedSortKey := SortSlots17^[EntryIndex].Key;
+        SavedActorIndex := SortSlots17^[EntryIndex].W0;
+        SortSlots17^[EntryIndex].Key := SortSlots17^[EntryIndex + 1].Key;
+        SortSlots17^[EntryIndex].W0 := SortSlots17^[EntryIndex + 1].W0;
+        SortSlots17^[EntryIndex + 1].Key := SavedSortKey;
+        SortSlots17^[EntryIndex + 1].W0 := SavedActorIndex;
       end;
 end;
 {$F+}
 
 { ADDRESS: MAIN 0x0011385d }
 procedure CollectAndSortVisibleActors;
+const
+  FirstSortableActorSlot = 36;
+  LastActorSlotIndex = 1600;
 var
-  I: Word;
+  ActorIndex: Word;
 begin
   SortCount17 := 0;
-  for I := $24 to $640 do
-    if (PSlotArrF17(Slots)^[I].B17 <> 0) and (PSlotArrF17(Slots)^[I].B16 = 1) then
-      if IsPackedPositionVisible(MAP.PLong22(@PSlotArrF17(Slots)^[I].W0)^) = 1 then
+  for ActorIndex := FirstSortableActorSlot to LastActorSlotIndex do
+    if (PSlotArrF17(Slots)^[ActorIndex].B17 <> 0) and (PSlotArrF17(Slots)^[ActorIndex].B16 = 1) then
+      if IsPackedPositionVisible(MAP.PLong22(@PSlotArrF17(Slots)^[ActorIndex].W0)^) = 1 then
       begin
         Inc(SortCount17);
-        SaveActorBackgroundForDrawing(I);
+        SaveActorBackgroundForDrawing(ActorIndex);
       end;
   SortVisibleActorSlots;
 end;
@@ -3217,89 +3224,95 @@ end;
 {$I-}
 { ADDRESS: MAIN 0x001180a7 }
 procedure LoadAnimationDataTables;
-type TRoot80A7 = string;
+type TAnimationDataDirectory = string;
+const
+  AnimationFieldWidth = 5;
+  TransitionFieldWidth = 3;
+  SpriteWordCount = 11;
+  LastSpriteIndex = 682;
+  EndOfFrameSequence = $FF;
 var
-  I: Integer;
-  J, K: ShortInt;
-  L: Integer;
-  F: Text;
-  Line: string;
-  Counts: TAnimationCountData17 absolute UBERMENU.Data3600;
-  ByteRows: PAnimationByteRows17 absolute MAP.Pad717E;
-  FileRoot: TRoot80A7 absolute MAP.G4DE2;
+  RowIndex: Integer;
+  SpriteWordIndex, FrameByteIndex: ShortInt;
+  EntryIndex: Integer;
+  AnimationFile: Text;
+  DataLine: string;
+  CoordinateFrameCounts: TAnimationCountData17 absolute UBERMENU.Data3600;
+  TransitionRows: PAnimationByteRows17 absolute MAP.Pad717E;
+  DataDirectory: TAnimationDataDirectory absolute MAP.GameDataPathHead;
 begin
-  Assign(F, FileRoot + 'animdat1.dat');
-  Reset(F);
-  for I := 0 to $2AA do
+  Assign(AnimationFile, DataDirectory + 'animdat1.dat');
+  Reset(AnimationFile);
+  for RowIndex := 0 to LastSpriteIndex do
   begin
-    if not Eof(F) then Readln(F, Line) else Halt(0);
-    for J := 0 to 10 do
+    if not Eof(AnimationFile) then Readln(AnimationFile, DataLine) else Halt(0);
+    for SpriteWordIndex := 0 to SpriteWordCount - 1 do
     begin
-      PAnimationSpriteWords17(G6FEA)^[I, J] := StrToInt(Copy(Line, 1, 5));
-      Delete(Line, 1, 5);
+      PAnimationSpriteWords17(G6FEA)^[RowIndex, SpriteWordIndex] := StrToInt(Copy(DataLine, 1, AnimationFieldWidth));
+      Delete(DataLine, 1, AnimationFieldWidth);
     end;
   end;
-  Close(F);
-  for I := 0 to 39 do
-    for L := 0 to 46 do
-      for K := 0 to 3 do
-        PByteFrameGrid17(Table)^[I, L, K] := 0;
-  Assign(F, FileRoot + 'animdat2.dat');
-  Reset(F);
-  for I := 0 to 39 do
+  Close(AnimationFile);
+  for RowIndex := 0 to 39 do
+    for EntryIndex := 0 to 46 do
+      for FrameByteIndex := 0 to 3 do
+        PByteFrameGrid17(Table)^[RowIndex, EntryIndex, FrameByteIndex] := 0;
+  Assign(AnimationFile, DataDirectory + 'animdat2.dat');
+  Reset(AnimationFile);
+  for RowIndex := 0 to 39 do
   begin
-    L := 0;
+    EntryIndex := 0;
     repeat
-      if not Eof(F) then Readln(F, Line) else Halt(0);
-      for K := 0 to 3 do
+      if not Eof(AnimationFile) then Readln(AnimationFile, DataLine) else Halt(0);
+      for FrameByteIndex := 0 to 3 do
       begin
-        PByteFrameGrid17(Table)^[I, L, K] := StrToInt(Copy(Line, 1, 5));
-        Delete(Line, 1, 5);
+        PByteFrameGrid17(Table)^[RowIndex, EntryIndex, FrameByteIndex] := StrToInt(Copy(DataLine, 1, AnimationFieldWidth));
+        Delete(DataLine, 1, AnimationFieldWidth);
       end;
-      Inc(L);
-    until PByteFrameGrid17(Table)^[I, L - 1, 3] = $FF;
+      Inc(EntryIndex);
+    until PByteFrameGrid17(Table)^[RowIndex, EntryIndex - 1, 3] = EndOfFrameSequence;
   end;
-  Close(F);
-  Assign(F, FileRoot + 'neintrag.dat');
-  Reset(F);
-  for I := 0 to 100 do
+  Close(AnimationFile);
+  Assign(AnimationFile, DataDirectory + 'neintrag.dat');
+  Reset(AnimationFile);
+  for RowIndex := 0 to 100 do
   begin
-    if not Eof(F) then Readln(F, Line) else Halt(0);
-    for L := 0 to 3 do
+    if not Eof(AnimationFile) then Readln(AnimationFile, DataLine) else Halt(0);
+    for EntryIndex := 0 to 3 do
     begin
-      ByteRows^[I, L] := StrToInt(Copy(Line, 1, 3));
-      Delete(Line, 1, 3);
+      TransitionRows^[RowIndex, EntryIndex] := StrToInt(Copy(DataLine, 1, TransitionFieldWidth));
+      Delete(DataLine, 1, TransitionFieldWidth);
     end;
   end;
-  Close(F);
-  Assign(F, FileRoot + 'animdat3.dat');
-  Reset(F);
-  for I := 0 to 15 do
-    for L := 0 to Counts.Rows[I].LastFrame do
+  Close(AnimationFile);
+  Assign(AnimationFile, DataDirectory + 'animdat3.dat');
+  Reset(AnimationFile);
+  for RowIndex := 0 to 15 do
+    for EntryIndex := 0 to CoordinateFrameCounts.Rows[RowIndex].LastFrame do
     begin
-      if not Eof(F) then Readln(F, Line) else Halt(0);
-      PCoordinateFrameBanks17(G6FE2)^[I, L].X := StrToInt(Copy(Line, 1, 5));
-      Delete(Line, 1, 5);
-      PCoordinateFrameBanks17(G6FE2)^[I, L].Y := StrToInt(Copy(Line, 1, 5));
-      Delete(Line, 1, 5);
-      PCoordinateFrameBanks17(G6FE2)^[I, L].Direction := StrToInt(Copy(Line, 1, 5));
-      Delete(Line, 1, 5);
+      if not Eof(AnimationFile) then Readln(AnimationFile, DataLine) else Halt(0);
+      PCoordinateFrameBanks17(G6FE2)^[RowIndex, EntryIndex].X := StrToInt(Copy(DataLine, 1, AnimationFieldWidth));
+      Delete(DataLine, 1, AnimationFieldWidth);
+      PCoordinateFrameBanks17(G6FE2)^[RowIndex, EntryIndex].Y := StrToInt(Copy(DataLine, 1, AnimationFieldWidth));
+      Delete(DataLine, 1, AnimationFieldWidth);
+      PCoordinateFrameBanks17(G6FE2)^[RowIndex, EntryIndex].Direction := StrToInt(Copy(DataLine, 1, AnimationFieldWidth));
+      Delete(DataLine, 1, AnimationFieldWidth);
     end;
-  Close(F);
-  Assign(F, FileRoot + 'animdat4.dat');
-  Reset(F);
-  for I := 0 to 7 do
-    for L := 0 to 15 do
+  Close(AnimationFile);
+  Assign(AnimationFile, DataDirectory + 'animdat4.dat');
+  Reset(AnimationFile);
+  for RowIndex := 0 to 7 do
+    for EntryIndex := 0 to 15 do
     begin
-      if not Eof(F) then Readln(F, Line) else Halt(0);
-      PAnimationFrames17(G6FC6)^[I, L].X := StrToInt(Copy(Line, 1, 5));
-      Delete(Line, 1, 5);
-      PAnimationFrames17(G6FC6)^[I, L].Y := StrToInt(Copy(Line, 1, 5));
-      Delete(Line, 1, 5);
-      PAnimationFrames17(G6FC6)^[I, L].Direction := StrToInt(Copy(Line, 1, 5));
-      Delete(Line, 1, 5);
+      if not Eof(AnimationFile) then Readln(AnimationFile, DataLine) else Halt(0);
+      PAnimationFrames17(G6FC6)^[RowIndex, EntryIndex].X := StrToInt(Copy(DataLine, 1, AnimationFieldWidth));
+      Delete(DataLine, 1, AnimationFieldWidth);
+      PAnimationFrames17(G6FC6)^[RowIndex, EntryIndex].Y := StrToInt(Copy(DataLine, 1, AnimationFieldWidth));
+      Delete(DataLine, 1, AnimationFieldWidth);
+      PAnimationFrames17(G6FC6)^[RowIndex, EntryIndex].Direction := StrToInt(Copy(DataLine, 1, AnimationFieldWidth));
+      Delete(DataLine, 1, AnimationFieldWidth);
     end;
-  Close(F);
+  Close(AnimationFile);
 end;
 {$I+}
 {$F+}
@@ -3307,16 +3320,20 @@ end;
 { ADDRESS: MAIN 0x0011868c }
 procedure InitializeAnimationSubsystem;
 type
-  PPointer868C = ^Pointer;
-  TSlot868C = packed record
-    W0, W1, W2, W3, W4, W5, W6, W7, W8, W9: Word;
-    B14, B15, B16, B17: Byte;
+  PTransitionStorage = ^Pointer;
+  TActorSlotInitView = packed record
+    TileX, TileY, PixelOffsetX, PixelOffsetY, W4, SpriteIndex, W6, W7, W8, W9: Word;
+    B14, B15, Visible, Kind: Byte;
     W18: Word;
     L1A: LongInt;
     Tail: array[0..9] of Byte;
   end;
-  TSlots868C = array[0..0] of TSlot868C;
-  PSlots868C = ^TSlots868C;
+  TActorSlotInitViews = array[0..0] of TActorSlotInitView;
+  PActorSlotInitViews = ^TActorSlotInitViews;
+const
+  LastMapTileIndex = 250;
+  LastActorSlotIndex = 1600;
+  LastReservedActorSlot = 35;
 var I, J: Integer;
 begin
   GetMem(SortSlots17, $258C);
@@ -3325,38 +3342,38 @@ begin
   GetMem(Table, $1D60);
   GetMem(PrimaryActorTileStateMap, $F619);
   GetMem(SecondaryActorTileStateMap, $F619);
-  GetMem(PPointer868C(@Pad717E[0])^, $194);
+  GetMem(PTransitionStorage(@Pad717E[0])^, $194);
   GetMem(G6FE2, $BA0);
   GetMem(G6FC6, $300);
-  for I := 0 to $FA do
-    for J := 0 to $FA do
+  for I := 0 to LastMapTileIndex do
+    for J := 0 to LastMapTileIndex do
     begin
       PrimaryActorTileStateMap^[I, J] := $FF;
       SecondaryActorTileStateMap^[I, J] := $FF;
     end;
-  for I := 1 to $640 do
+  for I := 1 to LastActorSlotIndex do
   begin
-    PSlots868C(Slots)^[I].W0 := 0;
-    PSlots868C(Slots)^[I].W1 := 0;
-    PSlots868C(Slots)^[I].W2 := 0;
-    PSlots868C(Slots)^[I].W3 := 0;
-    PSlots868C(Slots)^[I].W4 := 0;
-    PSlots868C(Slots)^[I].W5 := 0;
-    PSlots868C(Slots)^[I].W6 := 0;
-    PSlots868C(Slots)^[I].W7 := 0;
-    PSlots868C(Slots)^[I].W8 := 0;
-    PSlots868C(Slots)^[I].W9 := 0;
-    PSlots868C(Slots)^[I].B16 := 0;
-    PSlots868C(Slots)^[I].B17 := 0;
-    PSlots868C(Slots)^[I].W18 := 0;
-    PSlots868C(Slots)^[I].L1A := 100;
+    PActorSlotInitViews(Slots)^[I].TileX := 0;
+    PActorSlotInitViews(Slots)^[I].TileY := 0;
+    PActorSlotInitViews(Slots)^[I].PixelOffsetX := 0;
+    PActorSlotInitViews(Slots)^[I].PixelOffsetY := 0;
+    PActorSlotInitViews(Slots)^[I].W4 := 0;
+    PActorSlotInitViews(Slots)^[I].SpriteIndex := 0;
+    PActorSlotInitViews(Slots)^[I].W6 := 0;
+    PActorSlotInitViews(Slots)^[I].W7 := 0;
+    PActorSlotInitViews(Slots)^[I].W8 := 0;
+    PActorSlotInitViews(Slots)^[I].W9 := 0;
+    PActorSlotInitViews(Slots)^[I].Visible := 0;
+    PActorSlotInitViews(Slots)^[I].Kind := 0;
+    PActorSlotInitViews(Slots)^[I].W18 := 0;
+    PActorSlotInitViews(Slots)^[I].L1A := 100;
   end;
-  for I := 1 to $23 do
-    PSlots868C(Slots)^[I].B17 := 6;
-  for I := 0 to $640 do
+  for I := 1 to LastReservedActorSlot do
+    PActorSlotInitViews(Slots)^[I].Kind := 6;
+  for I := 0 to LastActorSlotIndex do
   begin
-    PSlots868C(Slots)^[I].B14 := 1;
-    PSlots868C(Slots)^[I].B15 := 0;
+    PActorSlotInitViews(Slots)^[I].B14 := 1;
+    PActorSlotInitViews(Slots)^[I].B15 := 0;
   end;
   HighMark17 := $2F;
   G6FF0 := 0;

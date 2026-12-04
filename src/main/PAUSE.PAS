@@ -58,7 +58,7 @@ begin
  PBitmapForm8(PauseWindow)^.Image.Height:=210;
  PBitmapForm8(PauseWindow)^.Image.Width:=350;
  PBitmapForm8(PauseWindow)^.Bitmap:=TBitmap.Create;
- PBitmapForm8(PauseWindow)^.Bitmap.LoadFromFile(PString8(@MAP.G4F98)^+'Pause1.BMP');
+ PBitmapForm8(PauseWindow)^.Bitmap.LoadFromFile(MAP.BitmapDirectory+'Pause1.BMP');
  SourceDC:=PBitmapForm8(PauseWindow)^.Bitmap.Canvas.Handle;
  DestDC:=PBitmapForm8(PauseWindow)^.Image.Canvas.Handle;
  WinProcs.BitBlt(DestDC,0,0,TForm(PauseWindow).ClientWidth,TForm(PauseWindow).ClientHeight,SourceDC,0,0,$00CC0020);

@@ -71,9 +71,9 @@ begin
  P.P286:=TBitmap.Create;
  P.Bitmap28A:=TBitmap.Create;
  P.Bitmap28E:=TBitmap.Create;
- TBitmap(P.P286).LoadFromFile(PString8(@MAP.G4F98)^+'WasNun.bmp');
- TBitmap(P.Bitmap28A).LoadFromFile(PString8(@MAP.G4F98)^+'Prozent.bmp');
- TBitmap(P.Bitmap28E).LoadFromFile(PString8(@MAP.G4F98)^+'Prozentp.bmp');
+ TBitmap(P.P286).LoadFromFile(MAP.BitmapDirectory+'WasNun.bmp');
+ TBitmap(P.Bitmap28A).LoadFromFile(MAP.BitmapDirectory+'Prozent.bmp');
+ TBitmap(P.Bitmap28E).LoadFromFile(MAP.BitmapDirectory+'Prozentp.bmp');
  SEG24.PNativeProgressPercentIndicator(@P.Sub292)^.Initialize(@P.Bitmap28A,@P.Bitmap28E,50,60,100,20);
  P.F182:='';
  P.W180:=0;

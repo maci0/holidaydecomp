@@ -115,8 +115,9 @@ end;
 procedure TCompassCollapseButton.Activate;
 begin
   CollapseCompass(CompassFormPtr^);
-  SEG24.PBitmapToggle(@PSeg7(MainScreenFormPtr)^.Sub40C)^.ClearSelection(Pointer(PSeg7(MainScreenFormPtr)^.F19C));
-  TControl(PSeg7(MainScreenFormPtr)^.F19C).Refresh;
+  SEG24.PBitmapToggle(@PMainCompassControlView(MainScreenFormPtr)^.CompassToggle)
+    ^.ClearSelection(Pointer(PMainCompassControlView(MainScreenFormPtr)^.CompassImage));
+  TControl(PMainCompassControlView(MainScreenFormPtr)^.CompassImage).Refresh;
 end;
 
 { ADDRESS: MAIN 0x00072c04 }
@@ -134,15 +135,15 @@ begin
   Bitmaps[6] := Graphics.TBitmap.Create;
   Bitmaps[7] := Graphics.TBitmap.Create;
   Bitmaps[8] := Graphics.TBitmap.Create;
-  Bitmaps[0].LoadFromFile(PDirectory7(@MAP.G4F98)^ + 'komp.bmp');
-  Bitmaps[1].LoadFromFile(PDirectory7(@MAP.G4F98)^ + 'kompsu.bmp');
-  Bitmaps[2].LoadFromFile(PDirectory7(@MAP.G4F98)^ + 'kompsupr.bmp');
-  Bitmaps[3].LoadFromFile(PDirectory7(@MAP.G4F98)^ + 'kompos.bmp');
-  Bitmaps[4].LoadFromFile(PDirectory7(@MAP.G4F98)^ + 'kompospr.bmp');
-  Bitmaps[5].LoadFromFile(PDirectory7(@MAP.G4F98)^ + 'kompno.bmp');
-  Bitmaps[6].LoadFromFile(PDirectory7(@MAP.G4F98)^ + 'kompnopr.bmp');
-  Bitmaps[7].LoadFromFile(PDirectory7(@MAP.G4F98)^ + 'kompwe.bmp');
-  Bitmaps[8].LoadFromFile(PDirectory7(@MAP.G4F98)^ + 'kompwepr.bmp');
+  Bitmaps[0].LoadFromFile(MAP.BitmapDirectory + 'komp.bmp');
+  Bitmaps[1].LoadFromFile(MAP.BitmapDirectory + 'kompsu.bmp');
+  Bitmaps[2].LoadFromFile(MAP.BitmapDirectory + 'kompsupr.bmp');
+  Bitmaps[3].LoadFromFile(MAP.BitmapDirectory + 'kompos.bmp');
+  Bitmaps[4].LoadFromFile(MAP.BitmapDirectory + 'kompospr.bmp');
+  Bitmaps[5].LoadFromFile(MAP.BitmapDirectory + 'kompno.bmp');
+  Bitmaps[6].LoadFromFile(MAP.BitmapDirectory + 'kompnopr.bmp');
+  Bitmaps[7].LoadFromFile(MAP.BitmapDirectory + 'kompwe.bmp');
+  Bitmaps[8].LoadFromFile(MAP.BitmapDirectory + 'kompwepr.bmp');
   PNativeCompassCollapseButton(@CollapseButton)^.Initialize(
     @MAP.ShutdownObjects[0], @MAP.ShutdownObjects[1], '', 9, 0, 0, 16, 16);
   PNativeCompassSouthToggle(@ModeButtons[0])^.Initialize(

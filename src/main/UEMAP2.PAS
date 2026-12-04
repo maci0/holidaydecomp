@@ -1819,7 +1819,7 @@ var
   F: Text;
   Line: string;
   TextPath: TPath144_23 absolute MAP.AuktionTxt;
-  DataPath: TPath144_23 absolute MAP.G4DE2;
+  DataPath: TPath144_23 absolute MAP.GameDataPathHead;
 begin
   {$I-}
   Assign(F, TextPath + 'Uebermap.txt');
@@ -1877,21 +1877,21 @@ begin
   A0.F202 := TBitmap.Create;
   A0.F206 := TBitmap.Create;
   A0.F20A := TBitmap.Create;
-  A0.F1D2.LoadFromFile(PPath23(@MAP.G4F98)^ + 'Ueberma2.BMP');
-  A0.F1D6.LoadFromFile(PPath23(@MAP.G4F98)^ + 'UeRecht.BMP');
-  A0.F1DA.LoadFromFile(PPath23(@MAP.G4F98)^ + 'uebigueb.BMP');
-  A0.F1DE.LoadFromFile(PPath23(@MAP.G4F98)^ + 'uesmaueb.BMP');
-  A0.F1E2.LoadFromFile(PPath23(@MAP.G4F98)^ + 'uebigpre.BMP');
-  A0.F1E6.LoadFromFile(PPath23(@MAP.G4F98)^ + 'uesmapre.BMP');
-  A0.F1EA.LoadFromFile(PPath23(@MAP.G4F98)^ + 'uehoebut.BMP');
-  A0.F1EE.LoadFromFile(PPath23(@MAP.G4F98)^ + 'ueschbut.BMP');
-  A0.F1F2.LoadFromFile(PPath23(@MAP.G4F98)^ + 'uehoepre.BMP');
-  A0.F1F6.LoadFromFile(PPath23(@MAP.G4F98)^ + 'ueschpre.BMP');
-  A0.F1FA.LoadFromFile(PPath23(@MAP.G4F98)^ + 'uebigmen.BMP');
-  A0.F1FE.LoadFromFile(PPath23(@MAP.G4F98)^ + 'uesmamen.BMP');
-  A0.F202.LoadFromFile(PPath23(@MAP.G4F98)^ + 'uemenpre.BMP');
-  A0.F206.LoadFromFile(PPath23(@MAP.G4F98)^ + 'uebigns.BMP');
-  A0.F20A.LoadFromFile(PPath23(@MAP.G4F98)^ + 'uesmans.BMP');
+  A0.F1D2.LoadFromFile(MAP.BitmapDirectory + 'Ueberma2.BMP');
+  A0.F1D6.LoadFromFile(MAP.BitmapDirectory + 'UeRecht.BMP');
+  A0.F1DA.LoadFromFile(MAP.BitmapDirectory + 'uebigueb.BMP');
+  A0.F1DE.LoadFromFile(MAP.BitmapDirectory + 'uesmaueb.BMP');
+  A0.F1E2.LoadFromFile(MAP.BitmapDirectory + 'uebigpre.BMP');
+  A0.F1E6.LoadFromFile(MAP.BitmapDirectory + 'uesmapre.BMP');
+  A0.F1EA.LoadFromFile(MAP.BitmapDirectory + 'uehoebut.BMP');
+  A0.F1EE.LoadFromFile(MAP.BitmapDirectory + 'ueschbut.BMP');
+  A0.F1F2.LoadFromFile(MAP.BitmapDirectory + 'uehoepre.BMP');
+  A0.F1F6.LoadFromFile(MAP.BitmapDirectory + 'ueschpre.BMP');
+  A0.F1FA.LoadFromFile(MAP.BitmapDirectory + 'uebigmen.BMP');
+  A0.F1FE.LoadFromFile(MAP.BitmapDirectory + 'uesmamen.BMP');
+  A0.F202.LoadFromFile(MAP.BitmapDirectory + 'uemenpre.BMP');
+  A0.F206.LoadFromFile(MAP.BitmapDirectory + 'uebigns.BMP');
+  A0.F20A.LoadFromFile(MAP.BitmapDirectory + 'uesmans.BMP');
   GetMem(A0.F1A8, $30);
   GetMem(A0.F20E, $160);
   GetMem(A0.F1AC, $100);

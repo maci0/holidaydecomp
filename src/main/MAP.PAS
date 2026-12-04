@@ -257,13 +257,17 @@ var
   L4D48: LongInt absolute G4D48;
   L4D4C: LongInt absolute G4D4C;
   Pad4D50: array[0..145] of Byte;
-  G4DE2: array[0..0] of Char;
-  Pad4DE3: array[0..143] of Byte;
+  GameDataPathHead: array[0..0] of Char;
+  GameDataPathTail: array[0..143] of Byte;
+  GameDataPathSpan: array[0..145] of Byte absolute GameDataPathHead;
+  GameDataDirectory: string[144] absolute GameDataPathHead;
   AuktionTxt: array[0..22] of Char;
   Pad4E8B: Byte;
   Pad4E8C: array[0..267] of Byte;
-  G4F98: array[0..3] of Char;
+  BitmapPathHead: array[0..3] of Char;
   Pad4F9C: array[0..243] of Byte;
+  GraphicsPathSpan: array[0..247] of Byte absolute BitmapPathHead;
+  BitmapDirectory: string[144] absolute BitmapPathHead;
   TileAnchorA: array[0..481] of Byte;
 {$IFDEF ENGLISH}
   UpgradeDirectoryPath: string[144];
@@ -2852,7 +2856,7 @@ begin
   ReadLn(MapFile);
 end;
 begin
-  Assign(MapFile, PMapDataRoot(@G4DE2)^ + 'Maperste.dat');
+  Assign(MapFile, GameDataDirectory + 'Maperste.dat');
   Reset(MapFile);
   ReadLn(MapFile);
   ReadMapDataGrid(PMapDataGrid(MapWorkspacePointers[ScatterOddsSlot])^);

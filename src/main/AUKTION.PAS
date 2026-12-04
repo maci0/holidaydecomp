@@ -458,13 +458,13 @@ TAuktionsform(Auction.Form).knopfimage.Height := 65;
 TAuktionsform(Auction.Form).leiste.Width := 340;
 TAuktionsform(Auction.Form).leiste.Height := 16;
 Auction.WorkBitmap := Graphics.TBitmap.Create;
-Auction.WorkBitmap.LoadFromFile(PString5(@MAP.G4F98)^ + 'auktbild.BMP');
+Auction.WorkBitmap.LoadFromFile(MAP.BitmapDirectory + 'auktbild.BMP');
 Auction.WorkBitmapDC := Auction.WorkBitmap.Canvas.Handle;
 Auction.BackgroundCopyDC := TAuktionsform(Auction.Form).AuktionsImage.Canvas.Handle;
 WinProcs.BitBlt(Auction.BackgroundCopyDC, 0, 0, 340, 235, Auction.WorkBitmapDC, 0, 0, $00CC0020);
 Auction.WorkBitmap.Free;
 Auction.WorkBitmap := Graphics.TBitmap.Create;
-Auction.WorkBitmap.LoadFromFile(PString5(@MAP.G4F98)^ + 'auktleis.BMP');
+Auction.WorkBitmap.LoadFromFile(MAP.BitmapDirectory + 'auktleis.BMP');
 Auction.WorkBitmapDC := Auction.WorkBitmap.Canvas.Handle;
 Auction.BackgroundCopyDC := TAuktionsform(Auction.Form).leiste.Canvas.Handle;
 WinProcs.BitBlt(Auction.BackgroundCopyDC, 0, 0, 340, 16, Auction.WorkBitmapDC, 0, 0, $00CC0020);
@@ -473,15 +473,15 @@ GFX.DrawBitmapText(TAuktionsform(Auction.Form).leiste, 10, 0, 1, Tables.AuctionR
   Tables.AuctionRegions[5].Left, 0, 1,
   Auction.Texts^[10]);
 Auction.WorkBitmap := Graphics.TBitmap.Create;
-Auction.WorkBitmap.LoadFromFile(PString5(@MAP.G4F98)^ + 'auktfens.BMP');
+Auction.WorkBitmap.LoadFromFile(MAP.BitmapDirectory + 'auktfens.BMP');
 Auction.WorkBitmapDC := Auction.WorkBitmap.Canvas.Handle;
 Auction.BackgroundCopyDC := TAuktionsform(Auction.Form).knopfimage.Canvas.Handle;
 WinProcs.BitBlt(Auction.BackgroundCopyDC, 0, 0, 340, 65, Auction.WorkBitmapDC, 0, 0, $00CC0020);
 Auction.WorkBitmap.Free;
 Auction.AuctionAnimationBitmap := Graphics.TBitmap.Create;
-Auction.AuctionAnimationBitmap.LoadFromFile(PString5(@MAP.G4F98)^ + 'auktanim.BMP');
+Auction.AuctionAnimationBitmap.LoadFromFile(MAP.BitmapDirectory + 'auktanim.BMP');
 Auction.WorkBitmap := Graphics.TBitmap.Create;
-Auction.WorkBitmap.LoadFromFile(PString5(@MAP.G4F98)^ + BuildingNames^[Integer(Selector)]);
+Auction.WorkBitmap.LoadFromFile(MAP.BitmapDirectory + BuildingNames^[Integer(Selector)]);
 Auction.WorkBitmapDC := Auction.WorkBitmap.Canvas.Handle;
 Auction.BackgroundCopyDC := TAuktionsform(Auction.Form).AuktionsImage.Canvas.Handle;
 WinProcs.BitBlt(Auction.BackgroundCopyDC, 54, 42, 125, 125, Auction.WorkBitmapDC, 0, 0, $00CC0020);
@@ -518,13 +518,13 @@ TAuktionsform(Auction.Form).AuktionsImage.Refresh;
 TAuktionsform(Auction.Form).knopfimage.Refresh;
 TAuktionsform(Auction.Form).leiste.Refresh;
 Auction.AuctionBackgroundBitmap := Graphics.TBitmap.Create;
-Auction.AuctionBackgroundBitmap.LoadFromFile(PString5(@MAP.G4F98)^ + 'auktbild.BMP');
+Auction.AuctionBackgroundBitmap.LoadFromFile(MAP.BitmapDirectory + 'auktbild.BMP');
 Auction.BackgroundCopyDC := Auction.AuctionBackgroundBitmap.Canvas.Handle;
 Auction.WorkBitmap := Graphics.TBitmap.Create;
-Auction.WorkBitmap.LoadFromFile(PString5(@MAP.G4F98)^ + 'aukthand.BMP');
+Auction.WorkBitmap.LoadFromFile(MAP.BitmapDirectory + 'aukthand.BMP');
 Auction.WorkBitmapDC := Auction.WorkBitmap.Canvas.Handle;
 Auction.AuctionPanelBitmap := Graphics.TBitmap.Create;
-Auction.AuctionPanelBitmap.LoadFromFile(PString5(@MAP.G4F98)^ + 'auktfens.BMP');
+Auction.AuctionPanelBitmap.LoadFromFile(MAP.BitmapDirectory + 'auktfens.BMP');
 Auction.BidderSeat := 1;
 Auction.Bidder := 0;
 Auction.Phase := $FF;
@@ -729,7 +729,7 @@ begin
 if (A.PressedRegion = 5) and (A.B659A = 0) then TAuktionsform(A.Form).ClientHeight := 316;
 if PointInAuctionRegion(X,Y,6) and (A.PressedRegion = 6) and (Timer1.Tag = 0) then CloseAuctionWindow;
 A.TitleStripWorkBitmap := Graphics.TBitmap.Create;
-A.TitleStripWorkBitmap.LoadFromFile(PString5(@MAP.G4F98)^ + 'auktleis.BMP');
+A.TitleStripWorkBitmap.LoadFromFile(MAP.BitmapDirectory + 'auktleis.BMP');
 A.H658A := A.TitleStripWorkBitmap.Canvas.Handle;
 A.BackgroundCopyDC := TAuktionsform(A.Form).leiste.Canvas.Handle;
 WinProcs.BitBlt(A.BackgroundCopyDC, 0, 0, 340, 16, A.H658A, 0, 0, $00CC0020);
@@ -752,7 +752,7 @@ if (DATEN.Pair0060[3] <> 0) and not A.Active then begin
  if PointInAuctionRegion(X,Y,3) then begin
  A.PressedRegion := 3;
 A.ButtonStripWorkBitmap := Graphics.TBitmap.Create;
-A.ButtonStripWorkBitmap.LoadFromFile(PString5(@MAP.G4F98)^ + 'auktknop.BMP');
+A.ButtonStripWorkBitmap.LoadFromFile(MAP.BitmapDirectory + 'auktknop.BMP');
 A.H658E := A.ButtonStripWorkBitmap.Canvas.Handle;
 A.H658A := TAuktionsform(A.Form).knopfimage.Canvas.Handle;
 WinProcs.BitBlt(A.H658A, Tables.AuctionRegions[3].Left, Tables.AuctionRegions[3].Top, 102, 26, A.H658E, 0, 0, $00CC0020);
@@ -765,7 +765,7 @@ end else if PointInAuctionRegion(X,Y,3) then begin
 if A.Amounts[0] div 20 + A.Amounts[0] <= A.Amounts[1] then begin
  A.PressedRegion := 3;
 A.ButtonStripWorkBitmap := Graphics.TBitmap.Create;
-A.ButtonStripWorkBitmap.LoadFromFile(PString5(@MAP.G4F98)^ + 'auktknop.BMP');
+A.ButtonStripWorkBitmap.LoadFromFile(MAP.BitmapDirectory + 'auktknop.BMP');
 A.H658E := A.ButtonStripWorkBitmap.Canvas.Handle;
 A.H658A := TAuktionsform(A.Form).knopfimage.Canvas.Handle;
 WinProcs.BitBlt(A.H658A, Tables.AuctionRegions[3].Left, Tables.AuctionRegions[3].Top, 102, 26, A.H658E, 0, 0, $00CC0020);
@@ -780,7 +780,7 @@ end;
 if PointInAuctionRegion(X,Y,4) then begin
  A.PressedRegion := 4;
 A.ButtonStripWorkBitmap := Graphics.TBitmap.Create;
-A.ButtonStripWorkBitmap.LoadFromFile(PString5(@MAP.G4F98)^ + 'auktknop.BMP');
+A.ButtonStripWorkBitmap.LoadFromFile(MAP.BitmapDirectory + 'auktknop.BMP');
 A.H658E := A.ButtonStripWorkBitmap.Canvas.Handle;
 A.H658A := TAuktionsform(A.Form).knopfimage.Canvas.Handle;
 WinProcs.BitBlt(A.H658A, Tables.AuctionRegions[4].Left, Tables.AuctionRegions[4].Top, 102, 26, A.H658E, 0, 0, $00CC0020);

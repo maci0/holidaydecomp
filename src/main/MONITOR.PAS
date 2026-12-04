@@ -399,7 +399,7 @@ begin
   Handles.Dest := TV.tvimage.Canvas.Handle;
   WinProcs.BitBlt(Handles.Dest, 0, 0, $160, $13F, Handles.Back, 0, 0, $00CC0020);
   Photo := Graphics.TBitmap.Create;
-  Photo.LoadFromFile(PPath9(@MAP.G4F98)^ + Names^[Queue^[Index].Kind].Image);
+  Photo.LoadFromFile(MAP.BitmapDirectory + Names^[Queue^[Index].Kind].Image);
   Handles.Source := Photo.Canvas.Handle;
   Handles.Dest := TV.tvimage.Canvas.Handle;
   WinProcs.BitBlt(Handles.Dest, $36, $48, $7D, $7D, Handles.Source, 0, 0, $00CC0020);
@@ -1182,7 +1182,7 @@ begin
   Close(F);
   GetMem(MAP.NewsMediaNamesPtr, $DB6);
   GetMem(MAP.NewsQueuePtr, $1CD8);
-  Assign(F, PString9(@MAP.G4DE2)^ + 'filename.dat');
+  Assign(F, MAP.GameDataDirectory + 'filename.dat');
   Reset(F);
   for I := 0 to 89 do
   begin
@@ -1190,7 +1190,7 @@ begin
     PNameRows9(MAP.NewsMediaNamesPtr)^[I].FileName := Line;
   end;
   Close(F);
-  Assign(F, PString9(@MAP.G4DE2)^ + 'filmname.dat');
+  Assign(F, MAP.GameDataDirectory + 'filmname.dat');
   Reset(F);
   for I := 0 to 89 do
   begin
@@ -1198,7 +1198,7 @@ begin
     PNameRows9(MAP.NewsMediaNamesPtr)^[I].FilmName := Line;
   end;
   Close(F);
-  Assign(F, PString9(@MAP.G4DE2)^ + 'sounname.dat');
+  Assign(F, MAP.GameDataDirectory + 'sounname.dat');
   Reset(F);
   for I := 0 to 89 do
   begin
@@ -1225,13 +1225,13 @@ begin
   MAP.W6664 := 0;
   MAP.SelectedNewsIndex := 0;
   MonitorBackground := Graphics.TBitmap.Create;
-  MonitorBackground.LoadFromFile(PString9(@MAP.G4F98)^ + 'tvbild.BMP');
+  MonitorBackground.LoadFromFile(MAP.BitmapDirectory + 'tvbild.BMP');
   PresenterAnimation := Graphics.TBitmap.Create;
-  PresenterAnimation.LoadFromFile(PString9(@MAP.G4F98)^ + 'tvanim.BMP');
+  PresenterAnimation.LoadFromFile(MAP.BitmapDirectory + 'tvanim.BMP');
   MonitorButtonStrip := Graphics.TBitmap.Create;
-  MonitorButtonStrip.LoadFromFile(PString9(@MAP.G4F98)^ + 'tvknopf.BMP');
+  MonitorButtonStrip.LoadFromFile(MAP.BitmapDirectory + 'tvknopf.BMP');
   MonitorTitleBackground := Graphics.TBitmap.Create;
-  MonitorTitleBackground.LoadFromFile(PString9(@MAP.G4F98)^ + 'tvleis.BMP');
+  MonitorTitleBackground.LoadFromFile(MAP.BitmapDirectory + 'tvleis.BMP');
 end;
 {$I+}
 
@@ -1711,7 +1711,7 @@ var
   S: string;
   Rows: PRows9 absolute MAP.Pad54F6;
 begin
-  Assign(F, PString9(@MAP.G4DE2)^ + 'Hauspos.dat');
+  Assign(F, MAP.GameDataDirectory + 'Hauspos.dat');
   Reset(F);
   for I := 0 to 672 do
   begin
@@ -1741,7 +1741,7 @@ var
   S: string;
   Rows: PRows9 absolute MAP.Sel10Board;
 begin
-  Assign(F, PString9(@MAP.G4DE2)^ + 'HausNr.dat');
+  Assign(F, MAP.GameDataDirectory + 'HausNr.dat');
   Reset(F);
   for I := 0 to 126 do
   begin
@@ -1777,7 +1777,7 @@ var
   S: string;
   Slots: TSlots9 absolute MAP.Pad54DC;
 begin
-  Assign(F, PString9(@MAP.G4DE2)^ + 'grounpos.dat');
+  Assign(F, MAP.GameDataDirectory + 'grounpos.dat');
   Reset(F);
   for I := 0 to 140 do
   begin
@@ -1807,7 +1807,7 @@ var
   S: string;
   Rows: PRows9 absolute MAP.Tbl54E6;
 begin
-  Assign(F, PString9(@MAP.G4DE2)^ + 'groundNr.dat');
+  Assign(F, MAP.GameDataDirectory + 'groundNr.dat');
   Reset(F);
   for I := 0 to 94 do
   begin
@@ -1841,7 +1841,7 @@ var
   S: string;
   Slots: TSlots9 absolute MAP.Pad54DC;
 begin
-  Assign(F, PString9(@MAP.G4DE2)^ + 'gfxpos.dat');
+  Assign(F, MAP.GameDataDirectory + 'gfxpos.dat');
   Reset(F);
   for I := 0 to 132 do
   begin
@@ -1873,7 +1873,7 @@ var
   S: string;
   Rows: PRows9 absolute MAP.Pad54EA;
 begin
-  Assign(F, PString9(@MAP.G4DE2)^ + 'straspos.dat');
+  Assign(F, MAP.GameDataDirectory + 'straspos.dat');
   Reset(F);
   for I := 0 to 44 do
   begin
@@ -1909,7 +1909,7 @@ var
   S: string;
   Slots: TSlots9 absolute MAP.Pad54EA;
 begin
-  Assign(F, PString9(@MAP.G4DE2)^ + 'Flusspos.dat');
+  Assign(F, MAP.GameDataDirectory + 'Flusspos.dat');
   Reset(F);
   for I := 0 to 39 do
   begin
@@ -1944,7 +1944,7 @@ begin
 {$IFDEF ENGLISH}
   Assign(F, MAP.UpgradeDirectoryPath + 'Hausprei.dat');
 {$ELSE}
-  Assign(F, PString9(@MAP.G4DE2)^ + 'Hausprei.dat');
+  Assign(F, MAP.GameDataDirectory + 'Hausprei.dat');
 {$ENDIF}
   Reset(F);
   for I := 0 to 126 do
@@ -1972,7 +1972,7 @@ var
   UnusedLine: string;
   Rows: PRows9 absolute MAP.BuildingAttributesPtr;
 begin
-  Assign(F, PString9(@MAP.G4DE2)^ + 'Hausdata.dat');
+  Assign(F, MAP.GameDataDirectory + 'Hausdata.dat');
   Reset(F);
   for I := 0 to 126 do
   begin

@@ -863,13 +863,13 @@ begin
  Window.CategoryToggleBitmap:=TBitmap.Create;
  Window.SelectedCategoryToggleBitmap:=TBitmap.Create;
  TBitmap(Window.HighScoreBackgroundBitmap).LoadFromFile(PString8(@MAP.UpgradeDirectoryPath)^+'highsco2.bmp');
- TBitmap(Window.F180).LoadFromFile(PString8(@MAP.G4F98)^+'highbu.bmp');
- TBitmap(Window.PressedActionButtonBitmap).LoadFromFile(PString8(@MAP.G4F98)^+'highbupr.bmp');
+ TBitmap(Window.F180).LoadFromFile(MAP.BitmapDirectory+'highbu.bmp');
+ TBitmap(Window.PressedActionButtonBitmap).LoadFromFile(MAP.BitmapDirectory+'highbupr.bmp');
  TBitmap(Window.CategoryToggleBitmap).LoadFromFile(PString8(@MAP.UpgradeDirectoryPath)^+'strakn2.bmp');
  TBitmap(Window.SelectedCategoryToggleBitmap).LoadFromFile(PString8(@MAP.UpgradeDirectoryPath)^+'strakn2p.bmp');
  TBitmap(Window.HighScoreBackgroundBitmap).LoadFromFile(PString8(@MAP.UpgradeDirectoryPath)^+'highsco2.bmp');
- TBitmap(Window.F180).LoadFromFile(PString8(@MAP.G4F98)^+'highbu.bmp');
- TBitmap(Window.PressedActionButtonBitmap).LoadFromFile(PString8(@MAP.G4F98)^+'highbupr.bmp');
+ TBitmap(Window.F180).LoadFromFile(MAP.BitmapDirectory+'highbu.bmp');
+ TBitmap(Window.PressedActionButtonBitmap).LoadFromFile(MAP.BitmapDirectory+'highbupr.bmp');
  TBitmap(Window.CategoryToggleBitmap).LoadFromFile(PString8(@MAP.UpgradeDirectoryPath)^+'strakn2.bmp');
  TBitmap(Window.SelectedCategoryToggleBitmap).LoadFromFile(PString8(@MAP.UpgradeDirectoryPath)^+'strakn2p.bmp');
  PNativeHighScoreCloseButton(@PScoreBytes8(@Window)^[$190])^.Initialize(
@@ -992,11 +992,11 @@ begin
  Window.PressedActionButtonBitmap:=TBitmap.Create;
  Window.CategoryToggleBitmap:=TBitmap.Create;
  Window.SelectedCategoryToggleBitmap:=TBitmap.Create;
- TBitmap(Window.HighScoreBackgroundBitmap).LoadFromFile(PString8(@MAP.G4F98)^+'highscor.bmp');
- TBitmap(Window.F180).LoadFromFile(PString8(@MAP.G4F98)^+'highbu.bmp');
- TBitmap(Window.PressedActionButtonBitmap).LoadFromFile(PString8(@MAP.G4F98)^+'highbupr.bmp');
- TBitmap(Window.CategoryToggleBitmap).LoadFromFile(PString8(@MAP.G4F98)^+'strakn.bmp');
- TBitmap(Window.SelectedCategoryToggleBitmap).LoadFromFile(PString8(@MAP.G4F98)^+'straknpr.bmp');
+ TBitmap(Window.HighScoreBackgroundBitmap).LoadFromFile(MAP.BitmapDirectory+'highscor.bmp');
+ TBitmap(Window.F180).LoadFromFile(MAP.BitmapDirectory+'highbu.bmp');
+ TBitmap(Window.PressedActionButtonBitmap).LoadFromFile(MAP.BitmapDirectory+'highbupr.bmp');
+ TBitmap(Window.CategoryToggleBitmap).LoadFromFile(MAP.BitmapDirectory+'strakn.bmp');
+ TBitmap(Window.SelectedCategoryToggleBitmap).LoadFromFile(MAP.BitmapDirectory+'straknpr.bmp');
  PNativeHighScoreCloseButton(@PScoreBytes8(@Window)^[$190])^.Initialize(
   @Window.F180,@Window.PressedActionButtonBitmap,PFileRows8(PPointer8(@MAP.HighScoreCaptionsPtr)^)^[1],9,528,265,100,20);
  PNativeHighScoreBackButton(@PScoreBytes8(@Window)^[$2A6])^.Initialize(

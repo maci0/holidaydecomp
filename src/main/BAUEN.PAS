@@ -1794,7 +1794,7 @@ var
   RulesFile: TextFile;
   RuleValue: Integer;
 begin
-  AssignFile(RulesFile, PRuleDirectory(@MAP.G4DE2)^ + 'Compbau.dat');
+  AssignFile(RulesFile, MAP.GameDataDirectory + 'Compbau.dat');
   Reset(RulesFile);
   for CategoryIndex := 0 to 12 do
     for RuleEntryIndex := 0 to 6 do

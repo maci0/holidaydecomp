@@ -2370,7 +2370,7 @@ var
   Bounds: TBounds1 absolute Pad0D94;
   Arithmetic: TArithmetic1 absolute MapShift22;
   CategoryIndex: ShortInt absolute G4CAE;
-  FilePath: String[144] absolute G4DE2;
+  FilePath: String[144] absolute GameDataPathHead;
 {$I-}
 begin
   Assign(F, FilePath + 'abrechne.dat');

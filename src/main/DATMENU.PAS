@@ -1092,7 +1092,7 @@ begin
 {$IFDEF ENGLISH}
   TBitmap(PPointer8(@MAP.Pad6600[4])^).LoadFromFile(MAP.UpgradeDirectoryPath+'datwin1d.BMP');
 {$ELSE}
-  TBitmap(PPointer8(@MAP.Pad6600[4])^).LoadFromFile(PString8(@MAP.G4F98)^+'datwin1c.BMP');
+  TBitmap(PPointer8(@MAP.Pad6600[4])^).LoadFromFile(MAP.BitmapDirectory+'datwin1c.BMP');
 {$ENDIF}
   SourceDC:=TBitmap(PPointer8(@MAP.Pad6600[4])^).Canvas.Handle;
   DestDC:=TImage(POuter8(Self)^.F17C).Canvas.Handle;

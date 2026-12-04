@@ -452,9 +452,9 @@ begin
  Window.MusicActive:=0;
  Window.Bitmaps[0]:=TBitmap.Create;Window.Bitmaps[1]:=TBitmap.Create;
  Window.Bitmaps[2]:=TBitmap.Create;Window.Bitmaps[3]:=TBitmap.Create;
- Window.Bitmaps[1].LoadFromFile(PPath144(@MAP.G4F98)^+'schlrahm.bmp');
- Window.Bitmaps[2].LoadFromFile(PPath144(@MAP.G4F98)^+'schlkn.bmp');
- Window.Bitmaps[3].LoadFromFile(PPath144(@MAP.G4F98)^+'schlknpr.bmp');
+ Window.Bitmaps[1].LoadFromFile(MAP.BitmapDirectory+'schlrahm.bmp');
+ Window.Bitmaps[2].LoadFromFile(MAP.BitmapDirectory+'schlkn.bmp');
+ Window.Bitmaps[3].LoadFromFile(MAP.BitmapDirectory+'schlknpr.bmp');
  PNativeEndingResumeButton(@Window.SummaryButtons[1])^.Initialize(
   @Window.Bitmaps[2],@Window.Bitmaps[3],'',9,15,294,90,22);
  PNativeEndingScoresButton(@Window.SummaryButtons[2])^.Initialize(
@@ -630,7 +630,7 @@ begin
  TControl(@R).Width:=432;
  TControl(@R).Top:=(Integer(MAP.W54FE)-TControl(@R).Height) div 2;
  TControl(@R).Left:=(Integer(MAP.W54FC)-TControl(@R).Width) div 2;
- R.Bitmaps[0].LoadFromFile(PPath144(@MAP.G4F98)^ + 'schluss.bmp');
+ R.Bitmaps[0].LoadFromFile(MAP.BitmapDirectory + 'schluss.bmp');
  R.Bild.Canvas.Draw(0,0,R.Bitmaps[0]);
  if (DATEN.Pair0070[1]<>0) and (DATEN.Pair006E[1]=0) then
   R.SummaryButtons[1].Dispatch.Enable(R.Bild);

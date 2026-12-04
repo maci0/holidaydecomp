@@ -1320,7 +1320,7 @@ begin
   ReadLn(InputFile, LineText);
   Finance.CloseLabelBank^.CloseLabel := LineText;
   Close(InputFile);
-  Assign(InputFile, PFinancePathString(@MAP.G4DE2)^ + 'Geldmenu.dat');
+  Assign(InputFile, MAP.GameDataDirectory + 'Geldmenu.dat');
   Reset(InputFile);
   for ItemIndex := 0 to $75 do
   begin
@@ -1399,29 +1399,29 @@ begin
   Finance.Bitmaps[9] := Graphics.TBitmap.Create;
   Finance.Bitmaps[10] := Graphics.TBitmap.Create;
   Finance.Bitmaps[6] := Graphics.TBitmap.Create;
-  Finance.Bitmaps[0].LoadFromFile(PFinanceAssetPathString(@MAP.G4F98)^ + 'spieler.bmp');
-  Finance.Bitmaps[1].LoadFromFile(PFinanceAssetPathString(@MAP.G4F98)^ + 'geldfin.bmp');
-  Finance.Bitmaps[2].LoadFromFile(PFinanceAssetPathString(@MAP.G4F98)^ + 'geldbil.bmp');
-  Finance.Bitmaps[3].LoadFromFile(PFinanceAssetPathString(@MAP.G4F98)^ + 'geldstat.bmp');
-  Finance.Bitmaps[4].LoadFromFile(PFinanceAssetPathString(@MAP.G4F98)^ + 'geldmenu.BMP');
-  Finance.Bitmaps[5].LoadFromFile(PFinanceAssetPathString(@MAP.G4F98)^ + 'geldueb.BMP');
-  Finance.Bitmaps[7].LoadFromFile(PFinanceAssetPathString(@MAP.G4F98)^ + 'geldb1pr.BMP');
-  Finance.Bitmaps[8].LoadFromFile(PFinanceAssetPathString(@MAP.G4F98)^ + 'geldb7pr.BMP');
-  Finance.Bitmaps[9].LoadFromFile(PFinanceAssetPathString(@MAP.G4F98)^ + 'geldb3pr.BMP');
-  Finance.Bitmaps[10].LoadFromFile(PFinanceAssetPathString(@MAP.G4F98)^ + 'geldb2pr.BMP');
-  Finance.Bitmaps[6].LoadFromFile(PFinanceAssetPathString(@MAP.G4F98)^ + 'geldmepr.BMP');
+  Finance.Bitmaps[0].LoadFromFile(MAP.BitmapDirectory + 'spieler.bmp');
+  Finance.Bitmaps[1].LoadFromFile(MAP.BitmapDirectory + 'geldfin.bmp');
+  Finance.Bitmaps[2].LoadFromFile(MAP.BitmapDirectory + 'geldbil.bmp');
+  Finance.Bitmaps[3].LoadFromFile(MAP.BitmapDirectory + 'geldstat.bmp');
+  Finance.Bitmaps[4].LoadFromFile(MAP.BitmapDirectory + 'geldmenu.BMP');
+  Finance.Bitmaps[5].LoadFromFile(MAP.BitmapDirectory + 'geldueb.BMP');
+  Finance.Bitmaps[7].LoadFromFile(MAP.BitmapDirectory + 'geldb1pr.BMP');
+  Finance.Bitmaps[8].LoadFromFile(MAP.BitmapDirectory + 'geldb7pr.BMP');
+  Finance.Bitmaps[9].LoadFromFile(MAP.BitmapDirectory + 'geldb3pr.BMP');
+  Finance.Bitmaps[10].LoadFromFile(MAP.BitmapDirectory + 'geldb2pr.BMP');
+  Finance.Bitmaps[6].LoadFromFile(MAP.BitmapDirectory + 'geldmepr.BMP');
   Finance.Bitmaps[13] := Graphics.TBitmap.Create;
   Finance.Bitmaps[14] := Graphics.TBitmap.Create;
-  Finance.Bitmaps[13].LoadFromFile(PFinanceAssetPathString(@MAP.G4F98)^ + 'geldb5.BMP');
-  Finance.Bitmaps[14].LoadFromFile(PFinanceAssetPathString(@MAP.G4F98)^ + 'geldb5pr.BMP');
+  Finance.Bitmaps[13].LoadFromFile(MAP.BitmapDirectory + 'geldb5.BMP');
+  Finance.Bitmaps[14].LoadFromFile(MAP.BitmapDirectory + 'geldb5pr.BMP');
   PNativeFinanceMenuButton(@Finance.MenuButton)^.Initialize(
     @Finance.Bitmaps[13], @Finance.Bitmaps[14],
     PCommonFinanceLabels(GFX.PPtr6(@MAP.Pad734E)^)^[21],
     9, 8, 5, $70, $20);
   Finance.Bitmaps[11] := Graphics.TBitmap.Create;
   Finance.Bitmaps[12] := Graphics.TBitmap.Create;
-  Finance.Bitmaps[11].LoadFromFile(PFinanceAssetPathString(@MAP.G4F98)^ + 'geldch.BMP');
-  Finance.Bitmaps[12].LoadFromFile(PFinanceAssetPathString(@MAP.G4F98)^ + 'geldchpr.BMP');
+  Finance.Bitmaps[11].LoadFromFile(MAP.BitmapDirectory + 'geldch.BMP');
+  Finance.Bitmaps[12].LoadFromFile(MAP.BitmapDirectory + 'geldchpr.BMP');
   PNativeFinanceValueToggle(@Finance.ValueToggle)^.Initialize(
     @Finance.Bitmaps[11], @Finance.Bitmaps[12],
     PFinanceWindowLabels(Finance.WindowLabels)^[31],
