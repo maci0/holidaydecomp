@@ -25,7 +25,7 @@ type
     Enabled: Byte;
   end;
   TListSelectionView = packed record
-    Pad: array[0..$1A] of Byte;
+    ListPrefixBeforeSelection: array[0..$1A] of Byte;
     SelectedIndex: Integer;
     ItemCount: Integer;
   end;
@@ -54,7 +54,7 @@ type
   end;
   PControlBoundsView = ^TControlBoundsView;
   TBitmapToggleCallView = object(TBitmapControlCallView)
-    Pad0B: array[0..$103] of Byte;
+    TextLabelFields: array[0..$103] of Byte;
     Selected: Byte;
     procedure OnStateChange; virtual;
   end;
@@ -63,7 +63,7 @@ type
     Pressed: Byte;
   end;
   TTextInputStateView = object(TBitmapControlCallView)
-    Pad0B: array[0..3] of Byte;
+    FontIndexBytes: array[0..3] of Byte;
     Focused: Byte;
   end;
   TBitmapSliderCallView = object(TBitmapControlCallView)
@@ -285,6 +285,12 @@ const
   SliderPageIncrease = 3;
   SliderIncreaseArrow = 4;
   SliderIdle = 5;
+  DecreaseImageSlot = 0;
+  IncreaseImageSlot = 1;
+  DecreasePressedImageSlot = 2;
+  IncreasePressedImageSlot = 3;
+  ThumbImageSlot = 4;
+  TrackImageSlot = 5;
   ListSelectShift = $08;
   ListActivateShift = $48;
 
@@ -718,7 +724,7 @@ type
     Top, Left, Width, Height: SmallInt;
     Enabled: Byte;
     VmtOffset: Word;
-    Pad: array[0..$103] of Byte;
+    TextLabelFields: array[0..$103] of Byte;
     Selected: Byte;
     NormalBitmap, SelectedBitmap: POwnedBitmapReference;
   end;
@@ -891,8 +897,12 @@ constructor TBitmapSlider.Initialize(DecreaseBitmapRef:POwnedBitmapReference; In
 begin
  inherited Initialize(InitialLeft,InitialTop,InitialWidth,InitialHeight,0);
  Horizontal:=Byte(InitialWidth>=InitialHeight);
- Images[0]:=DecreaseBitmapRef;Images[1]:=IncreaseBitmapRef;Images[2]:=DecreasePressedBitmapRef;
- Images[3]:=IncreasePressedBitmapRef;Images[4]:=ThumbBitmapRef;Images[5]:=TrackBitmapRef;
+ Images[DecreaseImageSlot]:=DecreaseBitmapRef;
+ Images[IncreaseImageSlot]:=IncreaseBitmapRef;
+ Images[DecreasePressedImageSlot]:=DecreasePressedBitmapRef;
+ Images[IncreasePressedImageSlot]:=IncreasePressedBitmapRef;
+ Images[ThumbImageSlot]:=ThumbBitmapRef;
+ Images[TrackImageSlot]:=TrackBitmapRef;
  Top:=InitialTop;Left:=InitialLeft;Width:=InitialWidth;Height:=InitialHeight;
  Minimum:=0;Maximum:=100;Value:=1;Step:=1;Page:=10;
  InteractionState:=SliderIdle;PointerX:=0;PointerY:=0;
@@ -905,26 +915,28 @@ var Dest, Src: Word;
     R: TBitmapSlider absolute Self;
 begin
   Dest := TImage(C).Canvas.Handle;
-  Src := POwnedBitmapReference(R.Images[5])^.Canvas.Handle;
+  Src := POwnedBitmapReference(R.Images[TrackImageSlot])^.Canvas.Handle;
   if R.Horizontal <> 0 then
     WinProcs.BitBlt(Dest,R.Left+R.Height,R.Top,R.Width-2*R.Height,R.Height,Src,0,0,$00CC0020)
   else
     WinProcs.BitBlt(Dest,R.Left,R.Top+R.Width,R.Width,R.Height-2*R.Width,Src,0,0,$00CC0020);
-  if R.InteractionState = SliderDecreaseArrow then Src := POwnedBitmapReference(R.Images[2])^.Canvas.Handle
-  else Src := POwnedBitmapReference(R.Images[0])^.Canvas.Handle;
+  if R.InteractionState = SliderDecreaseArrow then
+    Src := POwnedBitmapReference(R.Images[DecreasePressedImageSlot])^.Canvas.Handle
+  else Src := POwnedBitmapReference(R.Images[DecreaseImageSlot])^.Canvas.Handle;
   if R.Horizontal <> 0 then
     WinProcs.BitBlt(Dest,R.Left,R.Top,R.Height,R.Height,Src,0,0,$00CC0020)
   else
     WinProcs.BitBlt(Dest,R.Left,R.Top,R.Width,R.Width,Src,0,0,$00CC0020);
-  if R.InteractionState = SliderIncreaseArrow then Src := POwnedBitmapReference(R.Images[3])^.Canvas.Handle
-  else Src := POwnedBitmapReference(R.Images[1])^.Canvas.Handle;
+  if R.InteractionState = SliderIncreaseArrow then
+    Src := POwnedBitmapReference(R.Images[IncreasePressedImageSlot])^.Canvas.Handle
+  else Src := POwnedBitmapReference(R.Images[IncreaseImageSlot])^.Canvas.Handle;
   if R.Horizontal <> 0 then
     WinProcs.BitBlt(Dest,R.Left+R.Width-R.Height,R.Top,R.Height,R.Height,Src,0,0,$00CC0020)
   else
     WinProcs.BitBlt(Dest,R.Left,R.Top+R.Height-R.Width,R.Width,R.Width,Src,0,0,$00CC0020);
   if R.Maximum - R.Minimum <> 0 then
   begin
-    Src := POwnedBitmapReference(R.Images[4])^.Canvas.Handle;
+    Src := POwnedBitmapReference(R.Images[ThumbImageSlot])^.Canvas.Handle;
     if R.Horizontal <> 0 then
       WinProcs.BitBlt(Dest, LongInt(R.Left+R.Height)+LongInt(R.Width-3*R.Height)*(R.Value-R.Minimum) div
         (R.Maximum-R.Minimum), R.Top, R.Height, R.Height, Src, 0, 0, $00CC0020)

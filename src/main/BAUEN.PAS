@@ -27,24 +27,24 @@ type
   end;
   TRec736ETab = array[0..255] of TRec736E;
   PRec736E = ^TRec736ETab;
-  TVar21 = packed record
+  TDemolitionCoordinateView = packed record
     case Word of
-      0: (W: TBuildCoordinate);
-      1: (Ptr: Pointer);
+      0: (Coordinate: TBuildCoordinate);
+      1: (PackedCoordinate: Pointer);
   end;
-  TCell12 = packed record
+  TBuildStepCounters = packed record
     P0: array[0..1] of Byte;
-    B2: Byte;
+    SeedAttempts: Byte;
     P3: Byte;
-    B4: Byte;
+    ConstructionAttempts: Byte;
     P5: array[0..2] of Byte;
-    B8: Byte;
+    IslandSearchFailures: Byte;
     P9: Byte;
-    B10: Byte;
+    RoadPointSearchAttempts: Byte;
     P11: Byte;
   end;
-  TCell12Tab = array[2..257] of TCell12;
-  PCell12 = ^TCell12Tab;
+  TActorBuildStepCounters = array[2..257] of TBuildStepCounters;
+  PActorBuildStepCounters = ^TActorBuildStepCounters;
   TBuildSearchBudgetView = packed record
     P0: array[0..9] of Byte;
     SearchBudgetFactor: Integer;
@@ -1252,7 +1252,7 @@ begin
         AIBuildStateText := M8;
         if FindDifferentIslandForActor(Actor) then
         begin
-          PCell12(AIBuildStepStateTablePtr)^[Actor].B8 := 0;
+          PActorBuildStepCounters(AIBuildStepStateTablePtr)^[Actor].IslandSearchFailures := 0;
           PByte21(AIBuildStateTablePtr)^[Actor] := 1;
           PByte21(AIChosenCategoryTablePtr)^[Actor] := 0;
           PByte21(AIBuildBeforeCoverageFlags)^[Actor] := 1;
@@ -1260,10 +1260,10 @@ begin
         end
         else
         begin
-          Inc(PCell12(AIBuildStepStateTablePtr)^[Actor].B8);
-          if PCell12(AIBuildStepStateTablePtr)^[Actor].B8 >= $64 then
+          Inc(PActorBuildStepCounters(AIBuildStepStateTablePtr)^[Actor].IslandSearchFailures);
+          if PActorBuildStepCounters(AIBuildStepStateTablePtr)^[Actor].IslandSearchFailures >= $64 then
           begin
-            PCell12(AIBuildStepStateTablePtr)^[Actor].B8 := 0;
+            PActorBuildStepCounters(AIBuildStepStateTablePtr)^[Actor].IslandSearchFailures := 0;
             PByte21(AIBuildStateTablePtr)^[Actor] := 1;
             PByte21(AIChosenCategoryTablePtr)^[Actor] := 0;
             PByte21(AIBuildBeforeCoverageFlags)^[Actor] := 1;
@@ -1283,7 +1283,7 @@ begin
         if SelectActorBuildingChoice(Actor) then
         begin
           PByte21(AIBuildStateTablePtr)^[Actor] := 2;
-          PCell12(AIBuildStepStateTablePtr)^[Actor].B2 := 0;
+          PActorBuildStepCounters(AIBuildStepStateTablePtr)^[Actor].SeedAttempts := 0;
         end
         else
         begin
@@ -1294,8 +1294,8 @@ begin
     2:
       begin
         AIBuildStateText := M2;
-        Inc(PCell12(AIBuildStepStateTablePtr)^[Actor].B2);
-        if PCell12(AIBuildStepStateTablePtr)^[Actor].B2 >
+        Inc(PActorBuildStepCounters(AIBuildStepStateTablePtr)^[Actor].SeedAttempts);
+        if PActorBuildStepCounters(AIBuildStepStateTablePtr)^[Actor].SeedAttempts >
           MinInt32(8, PBuildSearchBudgetTable(Sel10Board)^[PByte21(AIChosenBuildingTablePtr)^[Actor]].SearchBudgetFactor) * 4
     then
         begin
@@ -1312,7 +1312,7 @@ begin
         if FindActorBuildingPlacement(Actor) then
         begin
           PByte21(AIBuildStateTablePtr)^[Actor] := 4;
-          PCell12(AIBuildStepStateTablePtr)^[Actor].B4 := 0;
+          PActorBuildStepCounters(AIBuildStepStateTablePtr)^[Actor].ConstructionAttempts := 0;
         end
         else
           PByte21(AIBuildStateTablePtr)^[Actor] := 2;
@@ -1320,7 +1320,7 @@ begin
     4:
       begin
         AIBuildStateText := M4;
-        Inc(PCell12(AIBuildStepStateTablePtr)^[Actor].B4);
+        Inc(PActorBuildStepCounters(AIBuildStepStateTablePtr)^[Actor].ConstructionAttempts);
         ConstructionResult := TryActorConstruction(Actor);
         if ConstructionResult = 0 then
         begin
@@ -1336,7 +1336,7 @@ begin
             PByte21(AITaskStateTablePtr)^[Actor] := 2;
           end;
         end
-        else if PCell12(AIBuildStepStateTablePtr)^[Actor].B4 > 1 then
+        else if PActorBuildStepCounters(AIBuildStepStateTablePtr)^[Actor].ConstructionAttempts > 1 then
           PByte21(AIBuildStateTablePtr)^[Actor] := 2
         else
           case ConstructionResult of
@@ -1373,9 +1373,9 @@ begin
             else
             begin
               PByte21(AIBuildStateTablePtr)^[Actor] := 2;
-              PCell12(AIBuildStepStateTablePtr)^[Actor].B2 := 0;
+              PActorBuildStepCounters(AIBuildStepStateTablePtr)^[Actor].SeedAttempts := 0;
             end;
-            PCell12(AIBuildStepStateTablePtr)^[Actor].B10 := 0;
+            PActorBuildStepCounters(AIBuildStepStateTablePtr)^[Actor].RoadPointSearchAttempts := 0;
             if PByte21(AIInitialRouteFlags)^[Actor] <> 0 then
               PByte21(AIInitialRouteFlags)^[Actor] := 0;
           end
@@ -1386,15 +1386,15 @@ begin
     10:
       begin
         AIBuildStateText := M10;
-        Inc(PCell12(AIBuildStepStateTablePtr)^[Actor].B10);
-        if PCell12(AIBuildStepStateTablePtr)^[Actor].B10 <= $14 then
+        Inc(PActorBuildStepCounters(AIBuildStepStateTablePtr)^[Actor].RoadPointSearchAttempts);
+        if PActorBuildStepCounters(AIBuildStepStateTablePtr)^[Actor].RoadPointSearchAttempts <= $14 then
         begin
           if TryFindActorRoadBuildPoint(Actor) then
             PByte21(AIBuildStateTablePtr)^[Actor] := 7;
         end
         else
         begin
-          PCell12(AIBuildStepStateTablePtr)^[Actor].B10 := 0;
+          PActorBuildStepCounters(AIBuildStepStateTablePtr)^[Actor].RoadPointSearchAttempts := 0;
           PByte21(AIBuildStateTablePtr)^[Actor] := 8;
         end;
       end;
@@ -1475,7 +1475,7 @@ var
   Second: PSecond21;
 begin
   Best := 100;
-  First := PPFirst21(@MAP.W6F10)^;
+  First := PPFirst21(@MAP.FirstRegionChildHeadOffset)^;
   while First <> nil do
   begin
     with First^ do
@@ -1488,7 +1488,7 @@ begin
           end;
     First := First^.Next;
   end;
-  Second := PPSecond21(@MAP.W6F14)^;
+  Second := PPSecond21(@MAP.SecondRegionChildHeadOffset)^;
   while Second <> nil do
   begin
     with Second^ do
@@ -1525,11 +1525,11 @@ const
   Msg4 = 'WLTAbwarten';
   Msg3 = 'WLTGebaeudeverkaufen';
 var
-  Spot: TMapPoint;
+  BuildingOrigin: TMapPoint;
   Hold: LongInt;
-  Flags: TActorFlags absolute MAP.ActorLoanRequestFlags;
-  V: TVar21;
-  Tile: Byte;
+  LoanRequestFlags: TActorFlags absolute MAP.ActorLoanRequestFlags;
+  DemolitionTarget: TDemolitionCoordinateView;
+  BuildingKind: Byte;
 begin
   if PGuard21(ActorStatusPtr)^[Actor] <> 0 then Exit;
   case ShortInt(PByte21(AITaskStateTablePtr)^[Actor]) of
@@ -1541,7 +1541,7 @@ begin
       begin
         AIBuildStateText := Msg2;
         BalanceActorLoans(Actor);
-        if (Flags[Actor] <> 0) and (GetActorBalance(Actor) < 0) then
+        if (LoanRequestFlags[Actor] <> 0) and (GetActorBalance(Actor) < 0) then
         begin
           if Random(100) < 1 then
             PByte21(AITaskStateTablePtr)^[Actor] := 5
@@ -1560,25 +1560,27 @@ begin
         if AIRedevelopmentTicks[Actor] > 1 then
         begin
           AIRedevelopmentTicks[Actor] := 0;
-          if FindLowestEligibleBuildingPercent(V.W, Actor) then
+          if FindLowestEligibleBuildingPercent(DemolitionTarget.Coordinate, Actor) then
           begin
             if Random(100) < 20 then
             begin
-              NormalizeMapPoint(MAP.PLong22(@V.W.X)^, Spot);
-              Tile := StructureTileKindMap^[Spot.X, Spot.Y];
-              if Tile <> $FF then
+              NormalizeMapPoint(MAP.PLong22(@DemolitionTarget.Coordinate.X)^, BuildingOrigin);
+              BuildingKind := StructureTileKindMap^[BuildingOrigin.X, BuildingOrigin.Y];
+              if BuildingKind <> $FF then
               begin
-                if PRec736E(BuildingPricesPtr)^[Tile].A <= 10 then
-                  ArmTimedEvent(9, Actor, 0, PRec736E(BuildingPricesPtr)^[Tile].C * 2, 0, Spot.Y, Spot.X)
+                if PRec736E(BuildingPricesPtr)^[BuildingKind].A <= 10 then
+                  ArmTimedEvent(9, Actor, 0, PRec736E(BuildingPricesPtr)^[BuildingKind].C * 2, 0, BuildingOrigin.Y,
+                    BuildingOrigin.X)
                 else
-                  ArmTimedEvent(9, Actor, 0, PRec736E(BuildingPricesPtr)^[Tile].A div 4, 0, Spot.Y, Spot.X);
+                  ArmTimedEvent(9, Actor, 0, PRec736E(BuildingPricesPtr)^[BuildingKind].A div 4, 0,
+                    BuildingOrigin.Y, BuildingOrigin.X);
               end;
             end
             else
             begin
-              ClearTileActorsAndSpawnKind37(V.W.Y, V.W.X);
-              DemolishTileOrBuilding(V.Ptr, Actor);
-              ClearInitialObjectKinds(V.W.Y, V.W.X);
+              ClearTileActorsAndSpawnKind37(DemolitionTarget.Coordinate.Y, DemolitionTarget.Coordinate.X);
+              DemolishTileOrBuilding(DemolitionTarget.PackedCoordinate, Actor);
+              ClearInitialObjectKinds(DemolitionTarget.Coordinate.Y, DemolitionTarget.Coordinate.X);
             end;
             PByte21(AITaskStateTablePtr)^[Actor] := 2;
           end

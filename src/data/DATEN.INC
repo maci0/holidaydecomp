@@ -501,14 +501,14 @@ var
   D0072: Byte absolute Pair0070_L0002;
   MapFacingStateView: ShortInt absolute PredPair;
   EconomyDifficulty: Word absolute EconomyDifficultyBytes;
-  D00A0: Byte absolute Data0000_00A0;
+  RestoreGameWindowsOnActivate: Byte absolute Data0000_00A0;
   PlayerNames: array[0..7] of string[255] absolute PlayerNamesFirstBytes;
   TileOwnerDisplayNames: array[0..8] of string[255] absolute TileOwnerNamesFirstBytes;
   ActorCountBytes: array[0..1] of Byte absolute Data1400_L0078;
   PlayerNameSelectionStrides: array[0..9] of Integer absolute Data1400_L007A;
   SelectedMapFileName: string[12] absolute PadData1200_00CA_L0058;
   StartMenuEconomyLevelSnapshot: SEG24.TOptionWords absolute PadData1200_00CA_L0066;
-  D1320: Byte absolute PadData1200_00CA_L0056;
+  DeferBackgroundShowToTimer: Byte absolute PadData1200_00CA_L0056;
   D1334: array[0..7] of Byte absolute PadData1200_00CA_L006A;
   D133C: Byte absolute PadData1200_00CA_L0072;
   MapOrientationSetFlag: Byte absolute PadData1200_00CA_L0074;

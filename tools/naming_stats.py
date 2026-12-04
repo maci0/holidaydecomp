@@ -259,4 +259,7 @@ def census():
 
 
 if __name__ == '__main__':
-    print(json.dumps(census(), indent=2))
+    from proj_lock import locked
+    with locked():
+        report = census()
+    print(json.dumps(report, indent=2))

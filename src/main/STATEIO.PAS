@@ -37,7 +37,7 @@ begin
  BlockWrite(StateFile,MAP.TileRatingMap^,TerrainGridBytes);
  BlockWrite(StateFile,MAP.CoarseMapValues^,CoarseMapBytes);
  BlockWrite(StateFile,MAP.TileRegionIdHalfMap^,RegionIdGridBytes);
- BlockWrite(StateFile,MAP.W552C,2);
+ BlockWrite(StateFile,MAP.HighestRegionId,2);
  {$I+}
 end;
 { ADDRESS: MAIN 0x0000032e }
@@ -98,7 +98,7 @@ begin
   BlockWrite(StateFile, SecondaryActorTileStateMap^, TerrainGridBytes);
   BlockWrite(StateFile, CoarseMapValues^, CoarseMapBytes);
   BlockWrite(StateFile, TileRegionIdHalfMap^, RegionIdGridBytes);
-  BlockWrite(StateFile, W552C, 2);
+  BlockWrite(StateFile, HighestRegionId, 2);
   BlockWrite(StateFile, Pad552E, 1);
   BlockWrite(StateFile, ViewportOriginX, 4);
   BlockWrite(StateFile, ViewportParityBias, 2);
@@ -219,7 +219,7 @@ begin
  BlockRead(StateFile,MAP.SecondaryActorTileStateMap^,63001);
  BlockRead(StateFile,MAP.CoarseMapValues^,15876);
  BlockRead(StateFile,MAP.TileRegionIdHalfMap^,63252);
- BlockRead(StateFile,MAP.W552C,2);
+ BlockRead(StateFile,MAP.HighestRegionId,2);
  BlockRead(StateFile,MAP.Pad552E,1);
  BlockRead(StateFile,MAP.ViewportOriginX,4);
  BlockRead(StateFile,MAP.ViewportParityBias,2);

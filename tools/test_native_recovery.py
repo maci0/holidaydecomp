@@ -568,7 +568,7 @@ _LINKED_DATA = {
     **{0x6EF2 + offset: ('EndingMusicStateView', 8 + offset) for offset in range(7)},
     0x6EFA: ('EndingMusicStateView', 16),
     0x6ED0: ('LoadGameFormPtr', 0),
-    0x6F08: ('W6F08', 0), 0x6F0A: ('W6F0A', 0),
+    0x6F08: ('PlacementHeadOffset', 0), 0x6F0A: ('PlacementHeadSelector', 0),
     0x6514: ('Pad64F6', 0x1E),
     **{0x70A2 + offset: ('AIConstructionStorage', 0x22 + offset) for offset in range(0, 32, 2)},
     **{base + offset: (name, offset) for base, name in (
@@ -579,7 +579,7 @@ _LINKED_DATA = {
     0x66CA: ('StartFormPtr', 0),
     0x1341: ('ClassCategories', 1), 0x1322: ('SelectedMapFileName', 0),
     0x70A2: ('AIConstructionStorage', 0x22), 0x70CE: ('AIChosenCategoryTablePtr', 0), 0x70D2: ('AIBuildBeforeCoverageFlags', 0),
-    0x5528: ('TileRegionIdHalfMap', 0), 0x552C: ('W552C', 0),
+    0x5528: ('TileRegionIdHalfMap', 0), 0x552C: ('HighestRegionId', 0),
     0x008E: ('TerrainPresetRow', 0), 0x0090: ('TerrainPresetColumn', 0),
     **{0x71F2 + 4 * index: ('MapWorkspacePointers', 4 * index) for index in range(11)},
     **{0x3CF4 + offset: ('TerrainPathPointBounds', offset) for offset in (0, 2, 4, 6, 96, 98, 100, 102)},
@@ -625,7 +625,7 @@ _LINKED_DATA = {
     0x54EA: ('Pad54EA', 0), 0x54EE: ('Pad54EA', 4), 0x54F6: ('Pad54F6', 0),
     0x5FC0: ('W5FC0', 0), 0x5FC2: ('W5FC2', 0), 0x5FE2: ('MainMapCanvasHandle', 0),
     0x6076: ('SpriteDescriptorIndex', 0), 0x6080: ('B6080', 0), 0x6081: ('B6081', 0),
-    0x6084: ('ElevationPixelOffset', 0), 0x6FEA: ('G6FEA', 0),
+    0x6084: ('ElevationPixelOffset', 0), 0x6FEA: ('ActorSpriteMetricsTablePtr', 0),
     0x6FFA: ('ProjectedTileRow', 0), 0x6FFC: ('ProjectedTileColumn', 0),
     **{address: ('Pad7004', address - 0x7004) for address in range(0x7004, 0x7040, 2)},
     0x00AC: ('Pair00A4', 8), 0x54DE: ('Pad54DC', 2),
@@ -644,7 +644,7 @@ _LINKED_DATA = {
     0x6042: ('WindowDragCursor', 0), 0x6044: ('WindowDragCursor', 2),
     0x6046: ('WindowDragOffset', 0), 0x6048: ('WindowDragOffset', 2),
     0x6609: ('Pad6600', 9),
-    0x6F0C: ('W6F0C', 0), 0x6F0E: ('W6F0E', 0),
+    0x6F0C: ('RegionHeadOffset', 0), 0x6F0E: ('RegionHeadSelector', 0),
     0x4A82: ('MapShift22', 0),
     0x4A84: ('MapShift22', 2), 0x4A86: ('MapShift22', 4), 0x4A88: ('MapShift22', 6),
     0x6EDC: ('Pad6ED4', 8),
@@ -657,9 +657,9 @@ _LINKED_DATA = {
     0x6FB4: ('MenuWindowOffset', 0), 0x6FB8: ('MenuMode', 0),
     0x6FBE: ('MenuSelectedIndex', 0), 0x6FC0: ('MenuEntriesOffset', 0), 0x6FC2: ('MenuEntriesOffset', 2), 0x6FC4: ('MenuLastEntryIndex', 0),
     0x6006: ('Pad5FE4', 0x22), 0x600A: ('Pad5FE4', 0x26),
-    0x6F10: ('W6F10', 0), 0x6F12: ('W6F12', 0),
-    0x6F14: ('W6F14', 0), 0x6F16: ('W6F16', 0),
-    0x6F18: ('W6F18', 0), 0x6F1A: ('W6F1A', 0), 0x6F1C: ('W6F1C', 0),
+    0x6F10: ('FirstRegionChildHeadOffset', 0), 0x6F12: ('FirstRegionChildHeadSelector', 0),
+    0x6F14: ('SecondRegionChildHeadOffset', 0), 0x6F16: ('SecondRegionChildHeadSelector', 0),
+    0x6F18: ('PlacementNodeCount', 0), 0x6F1A: ('FirstRegionChildCount', 0), 0x6F1C: ('SecondRegionChildCount', 0),
     0x7366: ('BuildingShortNamesPtr', 0), 0x736E: ('BuildingPricesPtr', 0),
     0x337C: ('Data3200', 0x17C),
     0x3C2E: ('Data3C00', 0x2E), 0x3C30: ('Data3C00', 0x30),
@@ -687,11 +687,11 @@ _LINKED_DATA = {
     0x651A: ('Pad651A', 0), 0x6532: ('MainScreenFormPtr', 0), 0x662C: ('NewsVideoPlaying', 0),
     0x723C: ('SwapP22A', -2),
     0x551E: ('PrimaryActorTileStateMap', 2), 0x5520: ('SecondaryActorTileStateMap', 0), 0x5522: ('SecondaryActorTileStateMap', 2),
-    0x6FC6: ('G6FC6', 0), 0x6FC8: ('G6FC6', 2), 0x6FD8: ('Slots', 2),
-    0x6FE6: ('G6FE6', 0), 0x6FE8: ('SpriteHalfHeightStorage', 0),
+    0x6FC6: ('CompactActorFrameTablePtr', 0), 0x6FC8: ('CompactActorFrameTablePtr', 2), 0x6FD8: ('Slots', 2),
+    0x6FE6: ('ActorSpriteHalfWidth', 0), 0x6FE8: ('SpriteHalfHeightStorage', 0),
     0x6FDA: ('Table', 0), 0x6FDC: ('Table', 2),
     0x6FDE: ('TransitionRowsStorage', 0), 0x6FE0: ('TransitionRowsStorage', 2),
-    0x6FE2: ('G6FE2', 0), 0x6FE4: ('G6FE2', 2), 0x6FEC: ('G6FEA', 2),
+    0x6FE2: ('ActorCoordinateFrameTablePtr', 0), 0x6FE4: ('ActorCoordinateFrameTablePtr', 2), 0x6FEC: ('ActorSpriteMetricsTablePtr', 2),
     0x6FEE: ('G6FEE', 0), 0x6FF0: ('G6FF0', 0),
     0x7000: ('VisibleActorsPtr', 0), 0x7002: ('VisibleActorsPtr', 2),
     0x6600: ('Pad6600', 0), 0x65FC: ('InfoBoxFormPtr', 0), 0x6EE0: ('HighscoreFormPtr', 0),
@@ -2413,7 +2413,7 @@ class NativeRecoveryTest(unittest.TestCase):
         original_targets = decompile.internal_call_address_targets(native)
         targets = decompile.internal_call_address_targets(rebuilt)
         data = {0x54F2: ('Sel10Board', 0), 0x5514: ('TileOwnerIdMap', 0),
-                0x6F20: ('Pad1786', 2), 0x7372: ('BuildingAttributesPtr', 0)}
+                0x6F20: ('GlobalStatisticsSlotStorage', 2), 0x7372: ('BuildingAttributesPtr', 0)}
         for start, size in ((0x0EDA, 884), (0x124E, 907)):
             with self.subTest(start=hex(start)):
                 reference = native.segments[15].at(start, size)
@@ -4630,7 +4630,7 @@ class NativeRecoveryTest(unittest.TestCase):
         import decompile
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, data_owner = _linked_symbols()
-        self.assertEqual(symbols['W6F0A'], (data_owner, symbols['W6F08'][1] + 2))
+        self.assertEqual(symbols['PlacementHeadSelector'], (data_owner, symbols['PlacementHeadOffset'][1] + 2))
         self.assertEqual(symbols['ClassCategories'], (data_owner, 0x1340))
         self.assertEqual(rebuilt.segments[data_owner].at(0x1340, 13),
                          native.data_segment().at(0x1340, 13))
@@ -4669,7 +4669,7 @@ class NativeRecoveryTest(unittest.TestCase):
         import decompile
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, data_owner = _linked_symbols()
-        self.assertEqual(symbols['W6F0E'], (data_owner, symbols['W6F0C'][1] + 2))
+        self.assertEqual(symbols['RegionHeadSelector'], (data_owner, symbols['RegionHeadOffset'][1] + 2))
         providers = {(6, offset): _native_symbols()[6, offset] for offset in (0x1FC2, 0x1E62, 0x1FDB)}
         providers.update({(15, 0x17A0): 'QueryClassifiedNodeValues',
                           (15, 0x169A): 'FindClassifiedNodeAtPoint',

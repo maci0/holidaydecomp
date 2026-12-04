@@ -939,9 +939,9 @@ SOUND.PlaySoundEffect
     PActorStateDispatchSlots(Slots)^[ActorIndex].TileY] :=
         PActorStateDispatchSlots(Slots)^[ActorIndex].Kind;
       end;
-      if (PMotion19(G6FC6)^[PActorStateDispatchSlots(Slots)^[ActorIndex].W4,
+      if (PMotion19(CompactActorFrameTablePtr)^[PActorStateDispatchSlots(Slots)^[ActorIndex].W4,
     Integer(PActorStateDispatchSlots(Slots)^[ActorIndex].L1A), 0] = 31) and
-         (PMotion19(G6FC6)^[PActorStateDispatchSlots(Slots)^[ActorIndex].W4,
+         (PMotion19(CompactActorFrameTablePtr)^[PActorStateDispatchSlots(Slots)^[ActorIndex].W4,
     Integer(PActorStateDispatchSlots(Slots)^[ActorIndex].L1A), 1] = 15) then
       begin
       Routing := 0;
@@ -1003,9 +1003,9 @@ SOUND.PlaySoundEffect
     PActorStateDispatchSlots(Slots)^[ActorIndex].TileY] :=
         PActorStateDispatchSlots(Slots)^[ActorIndex].Kind;
         end;
-        if (PMotion19(G6FC6)^[PActorStateDispatchSlots(Slots)^[ActorIndex].W4,
+        if (PMotion19(CompactActorFrameTablePtr)^[PActorStateDispatchSlots(Slots)^[ActorIndex].W4,
     Integer(PActorStateDispatchSlots(Slots)^[ActorIndex].L1A), 0] = 31) and
-         (PMotion19(G6FC6)^[PActorStateDispatchSlots(Slots)^[ActorIndex].W4,
+         (PMotion19(CompactActorFrameTablePtr)^[PActorStateDispatchSlots(Slots)^[ActorIndex].W4,
     Integer(PActorStateDispatchSlots(Slots)^[ActorIndex].L1A), 1] = 15) then
         begin
           if PActorStateDispatchSlots(Slots)^[ActorIndex].W26 = 0 then
@@ -1146,9 +1146,9 @@ SOUND.PlaySoundEffect
           PActorStateDispatchSlots(Slots)^[ActorIndex + 100].TileX := PActorStateDispatchSlots(Slots)^[ActorIndex].TileX;
           PActorStateDispatchSlots(Slots)^[ActorIndex + 100].TileY := PActorStateDispatchSlots(Slots)^[ActorIndex].TileY;
         end;
-        if (PWideMotion19(G6FE2)^[PActorStateDispatchSlots(Slots)^[ActorIndex].W4,
+        if (PWideMotion19(ActorCoordinateFrameTablePtr)^[PActorStateDispatchSlots(Slots)^[ActorIndex].W4,
     Integer(PActorStateDispatchSlots(Slots)^[ActorIndex].L1A), 0] = 31) and
-           (PWideMotion19(G6FE2)^[PActorStateDispatchSlots(Slots)^[ActorIndex].W4,
+           (PWideMotion19(ActorCoordinateFrameTablePtr)^[PActorStateDispatchSlots(Slots)^[ActorIndex].W4,
     Integer(PActorStateDispatchSlots(Slots)^[ActorIndex].L1A), 1] = 15) then
         begin
           Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].W24);

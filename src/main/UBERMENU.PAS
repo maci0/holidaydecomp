@@ -356,8 +356,8 @@ var
   Selected:Integer absolute MenuSelectedIndex;
   Entries:PEntries16 absolute MenuEntriesOffset;
   Last:Integer absolute MenuLastEntryIndex;
-  RootA:PNode16 absolute W6F10;
-  RootB:PNode16 absolute W6F14;
+  RootA:PNode16 absolute FirstRegionChildHeadOffset;
+  RootB:PNode16 absolute SecondRegionChildHeadOffset;
 begin
   Unused:=0;
   BitBlt(TImage(Menu^.Image).Canvas.Handle,0,47,290,201,

@@ -82,7 +82,7 @@ class LogicalSegmentsTest(unittest.TestCase):
         game = logical[gen_data.GAME_DATA_START:gen_data.GAME_DATA_END]
         self.assertEqual(pool(source), game)
         self.assertEqual(pool(untyped), game)
-        self.assertIn("D00A0: Byte absolute Data0000_00A0;", source)
+        self.assertIn("RestoreGameWindowsOnActivate: Byte absolute Data0000_00A0;", source)
         self.assertIn("PadData1200_00CA: array[0..127] of Byte absolute PadData1200_00CA_L0000;", source)
         self.assertIn("D1334: array[0..7] of Byte absolute PadData1200_00CA_L006A;", source)
         with mock.patch.object(gen_data, "LOGICAL_VIEWS", {19074: ("Bad", "Word", 2)}):

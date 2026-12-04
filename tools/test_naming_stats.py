@@ -1,6 +1,13 @@
+import json
+from pathlib import Path
+import select
+import subprocess
+import sys
+import tempfile
 import unittest
 
 from naming_stats import category, declarations
+from proj_lock import locked
 
 
 def names(source, english=False):
@@ -8,6 +15,30 @@ def names(source, english=False):
 
 
 class NamingStatsTests(unittest.TestCase):
+    def test_cli_waits_for_source_generation_lock(self):
+        root = Path(__file__).resolve().parent.parent
+        scratch = root / '.scratch'
+        scratch.mkdir(exist_ok=True)
+        process = None
+        try:
+            with tempfile.TemporaryDirectory(dir=scratch) as temporary:
+                output = Path(temporary) / 'census.json'
+                with output.open('w') as stdout:
+                    with locked(root, quiet=True):
+                        process = subprocess.Popen(
+                            [sys.executable, str(root / 'tools/naming_stats.py')], cwd=root,
+                            stdout=stdout, stderr=subprocess.PIPE, text=True)
+                        self.assertTrue(select.select([process.stderr], [], [], 10)[0])
+                        self.assertIn('waiting for .scratch/proj.lock', process.stderr.readline())
+                        self.assertIsNone(process.poll())
+                    _, stderr = process.communicate(timeout=30)
+                self.assertEqual(process.returncode, 0, stderr)
+                self.assertTrue(json.loads(output.read_text())['input_sha256'])
+        finally:
+            if process is not None and process.poll() is None:
+                process.kill()
+                process.communicate()
+
     def test_inline_declarations_arrays_and_locals(self):
         source = """
             type TRow = array[First..Last] of Word;

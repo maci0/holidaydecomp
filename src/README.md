@@ -24,6 +24,7 @@ reproduction and require complete comparisons after changes.
 ## Naming measurements
 
 Run `uv run --frozen python tools/naming_stats.py` from the repository root.
+The command takes the project lock before reading the generated source.
 The report counts declaration sites in tracked `.pas`, `.dpr`, and `.inc`
 files under `src/`, including SDK declarations. It covers inline and
 multiline headers, parameters, types, constants, variables, and record and
@@ -51,17 +52,17 @@ including SDK declarations and standalone probes.
 
 | Category | Combined | German define pass | English define pass |
 | --- | ---: | ---: | ---: |
-| Address or positional placeholders | 1,247 | 1,174 | 1,128 |
-| Unknown or layout names | 1,108 | 997 | 999 |
-| Conventional loop or coordinate names | 1,175 | 1,167 | 1,159 |
-| Descriptive candidates | 17,182 | 16,704 | 16,568 |
-| Total | 20,712 | 20,042 | 19,854 |
+| Address or positional placeholders | 999 | 986 | 940 |
+| Unknown or layout names | 1,223 | 1,052 | 1,054 |
+| Conventional loop or coordinate names | 1,159 | 1,153 | 1,143 |
+| Descriptive candidates | 17,344 | 16,864 | 16,730 |
+| Total | 20,725 | 20,055 | 19,867 |
 
 The snapshot uses the current spelling rules. Changes to those rules can move
 sites between categories without a Pascal rename. The classifier now recognizes
 more address-encoded type and member names and avoids the `Head1`/`Head2` false
 positives. With these same rules, `v0.17.0` has 2,248 placeholders; this snapshot
-has 1,247. Rerun the census after edits to obtain current counts.
+has 999. Rerun the census after edits to obtain current counts.
 
 ## Opening the project in Delphi 1
 

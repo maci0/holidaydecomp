@@ -93,7 +93,7 @@ class BaumenuChoicesTest(unittest.TestCase):
         for i in references:
             site = i.address + i.disp_offset
             self.assertEqual(int.from_bytes(matches[0][site:site + 2], "little"), expected[i.disp])
-        self.assertTrue(remove_decl.endswith("(A0: Byte; var A1);"))
+        self.assertTrue(remove_decl.endswith("(BuildingKind: Byte; var MenuState);"))
         callers = (ROOT / "src/main/BACKGROU.PAS").read_text()
         start = callers.index("procedure RemoveScenarioBuildingChoices;")
         callers = callers[start:callers.index("\nend;", start) + 5]

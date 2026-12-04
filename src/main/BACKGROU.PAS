@@ -94,14 +94,14 @@ end;
 { ADDRESS: MAIN 0x00002241 }
 procedure THintergrund.AppOnActivate;
 begin
-  if DATEN.D00A0 <> 0 then
+  if DATEN.RestoreGameWindowsOnActivate <> 0 then
     DATEN.RestoreAndFocusGameWindows;
 end;
 
 { ADDRESS: MAIN 0x00002254 }
 procedure THintergrund.FormShow;
 begin
-  if DATEN.D1320 <> 0 then
+  if DATEN.DeferBackgroundShowToTimer <> 0 then
   begin
     FilmPanel.Hide;
     backgroundimage.Hide;
@@ -112,7 +112,7 @@ begin
     Timer1.Tag := 100;
 {$ENDIF}
     Timer1.Enabled := True;
-    DATEN.D1320 := 0;
+    DATEN.DeferBackgroundShowToTimer := 0;
   end;
 end;
 

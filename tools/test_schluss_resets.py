@@ -8,14 +8,16 @@ ROOT = Path(__file__).resolve().parent.parent
 class SchlussResetTest(unittest.TestCase):
     def test_reset_reuses_map_storage(self):
         text = (ROOT / "src/main/SCHLUSS.PAS").read_text()
-        for name, head, count in (("ResetFirstRegionChildList", "6F10", "6F1A"),
-                                  ("ResetSecondRegionChildList", "6F14", "6F1C"),
-                                  ("ResetPlacementList", "6F08", "6F18")):
+        for name, head, count in (
+            ("ResetFirstRegionChildList", "FirstRegionChildHeadOffset", "FirstRegionChildCount"),
+            ("ResetSecondRegionChildList", "SecondRegionChildHeadOffset", "SecondRegionChildCount"),
+            ("ResetPlacementList", "PlacementHeadOffset", "PlacementNodeCount"),
+        ):
             with self.subTest(name=name):
                 self.assertIn(
                     f"procedure {name};\nvar\n"
-                    f"  Head: Pointer absolute MAP.W{head};\nbegin\n"
-                    f"  Head := nil;\n  MAP.W{count} := 0;\nend;", text)
+                    f"  Head: Pointer absolute MAP.{head};\nbegin\n"
+                    f"  Head := nil;\n  MAP.{count} := 0;\nend;", text)
 
     def test_key_handler_forwards_self(self):
         text = (ROOT / "src/main/SCHLUSS.PAS").read_text()

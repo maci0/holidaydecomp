@@ -77,7 +77,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
 
     def test_heading_mouse_down_records_double_click_and_relative_cursor(self) -> None:
         body = gen_tree._RECOVERED_METHOD_BODIES[("THauptschirm", "UeberschriftbildMouseDown")]
-        self.assertIn(".B1DA := Byte(ssDouble in Shift);", body)
+        self.assertIn(".TitleDoubleClick := Byte(ssDouble in Shift);", body)
         self.assertIn("WinProcs.GetCursorPos(PPoint1B8E(@MAP.WindowDragOffset)^);", body)
         self.assertIn("^.X - TControl(MAP.MainScreenFormPtr).Left;", body)
         self.assertIn("^.Y - TControl(MAP.MainScreenFormPtr).Top;", body)
@@ -196,8 +196,8 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("BAUMENU.ReadCursorMapCell(R);", body)
         self.assertIn("R[3] := Cursor.X - TControl(MAP.MainScreenFormPtr).Left;", body)
         self.assertIn("R[2] := Cursor.Y - TControl(MAP.MainScreenFormPtr).Top;", body)
-        self.assertIn("R01: LongInt absolute R;", body)
-        self.assertIn("INFOBOXU.ShowInfoBoxByCursor(R[3], R[2], R01, INFOBOXU.TInfoBoxState(MAP.InfoBoxFormPtr^));", body)
+        self.assertIn("PackedTile: LongInt absolute R;", body)
+        self.assertIn("INFOBOXU.ShowInfoBoxByCursor(R[3], R[2], PackedTile, INFOBOXU.TInfoBoxState(MAP.InfoBoxFormPtr^));", body)
 
     def test_ending_drag_requires_mode_two_and_uses_its_own_geometry(self) -> None:
         body = gen_tree._RECOVERED_METHOD_BODIES[("TEndeform", "EndeImageMouseMove")]
@@ -236,8 +236,8 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
     def test_heading_reload_keeps_compiler_managed_string_expression(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
                     if decl == "procedure RestoreMainWindowImageStrips(Window: Pointer);")
-        self.assertIn("GFX.RestoreInfoImageStrip(0, PMainImageStripView(Window)^.Ref194.Width);", body)
-        self.assertIn("GFX.RestoreStatusImageStrip(0, PMainImageStripView(Window)^.Ref198.Width);", body)
+        self.assertIn("GFX.RestoreInfoImageStrip(0, PMainImageStripView(Window)^.InfoStripControl.Width);", body)
+        self.assertIn("GFX.RestoreStatusImageStrip(0, PMainImageStripView(Window)^.StatusStripControl.Width);", body)
         self.assertIn(".Heading.Picture.LoadFromFile(MAP.BitmapDirectory + 'menulei3.bmp');", body)
         self.assertNotIn("Far15CD", body)
         self.assertNotIn("Far164C", body)
@@ -293,8 +293,8 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         _, body = gen_tree.class_block(("THauptschirm",), {},
                                      {"THauptschirm": ("HauptbildMouseMove",)}, {})
         self.assertIn("if Byte(Shift) = 0 then", body)
-        self.assertIn("PWindowState(Self)^.B407 := 0", body)
-        self.assertIn("PWindowState(Self)^.B407 := 1", body)
+        self.assertIn("PWindowState(Self)^.HasPointerShiftState := 0", body)
+        self.assertIn("PWindowState(Self)^.HasPointerShiftState := 1", body)
         self.assertIn("MAP.PointerInput.ShiftBits := Byte(Shift);", body)
         self.assertIn("BAUMENU.ClearMouseHistoryHold;", body)
 
@@ -309,8 +309,8 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
     def test_corner_press_borrows_existing_inline_record(self) -> None:
         _, body = gen_tree.class_block(("THauptschirm",), {},
                                      {"THauptschirm": ("eckimageMouseDown",)}, {})
-        self.assertIn("ToggleSelectionAtPoint(X, Y, PWindowState(Self)^.Ptr19C, PWindowState(Self)^.Pad40C) <> 0", body)
-        self.assertIn("TControl(PWindowState(Self)^.Ptr19C).Refresh;", body)
+        self.assertIn("ToggleSelectionAtPoint(X, Y, PWindowState(Self)^.CompassButtonImage, PWindowState(Self)^.Pad40C) <> 0", body)
+        self.assertIn("TControl(PWindowState(Self)^.CompassButtonImage).Refresh;", body)
 
     def test_close_button_release_reuses_press_receiver(self) -> None:
         _, body = gen_tree.class_block(("THauptschirm",), {},
@@ -339,7 +339,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
     def test_heading_release_restores_client_height_from_existing_span(self) -> None:
         _, body = gen_tree.class_block(("THauptschirm",), {},
                                      {"THauptschirm": ("UeberschriftbildMouseUp",)}, {})
-        self.assertIn("if PWindowState(Self)^.B1DA = 0 then", body)
+        self.assertIn("if PWindowState(Self)^.TitleDoubleClick = 0 then", body)
         self.assertIn("TForm(MAP.MainScreenFormPtr).ClientHeight := PHeight1C58(@Data1400[$17A])^;", body)
 
     def test_animation_sound_dispatch_keeps_removal_before_kind_read(self) -> None:
@@ -367,12 +367,12 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
     def test_animation_release_preserves_all_sizes_and_order(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]
                     if decl == "procedure ReleaseAnimationSubsystem;")
-        expected = ["FreeMem(Slots, $FA28);", "FreeMem(G6FEA, $3AB2);",
+        expected = ["FreeMem(Slots, $FA28);", "FreeMem(ActorSpriteMetricsTablePtr, $3AB2);",
                     "FreeMem(Table, $1D60);", "FreeMem(PrimaryActorTileStateMap, $F619);",
                     "FreeMem(SecondaryActorTileStateMap, $F619);",
                     "FreeMem(PTransitionRowsSlot(@TransitionRowsStorage[0])^, $194);",
-                    "FreeMem(G6FE2, $BA0);", "FreeMem(VisibleActorsPtr, $258C);",
-                    "FreeMem(G6FC6, $300);"]
+                    "FreeMem(ActorCoordinateFrameTablePtr, $BA0);", "FreeMem(VisibleActorsPtr, $258C);",
+                    "FreeMem(CompactActorFrameTablePtr, $300);"]
         self.assertEqual([line.strip() for line in body.splitlines() if "FreeMem(" in line], expected)
 
     def test_end_window_hide_releases_both_existing_references(self) -> None:

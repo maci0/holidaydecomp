@@ -75,8 +75,8 @@ const
   SpawnPhaseCount = 30;
   ChancePercentRange = 100;
 var
-  ClassZeroNodeHead: PClassZeroEventNodeView absolute MAP.W6F10;
-  SecondEventNodeHead: PSecondListEventNodeView absolute MAP.W6F14;
+  ClassZeroNodeHead: PClassZeroEventNodeView absolute MAP.FirstRegionChildHeadOffset;
+  SecondEventNodeHead: PSecondListEventNodeView absolute MAP.SecondRegionChildHeadOffset;
  First:PClassZeroEventNodeView;Second:PSecondListEventNodeView;
 begin
  First:=ClassZeroNodeHead;
@@ -384,7 +384,7 @@ type
     State: PGlobalStatisticsView;
   end;
 var
-  GlobalStatisticsSlot: TGlobalStatisticsSlot absolute MAP.Pad1786;
+  GlobalStatisticsSlot: TGlobalStatisticsSlot absolute MAP.GlobalStatisticsSlotStorage;
   I: Word;
 begin
   GetMem(GlobalStatisticsSlot.State, $19B);
@@ -407,7 +407,7 @@ type
     Statistics: Pointer;
   end;
 var
-  GlobalStatisticsSlot: TGlobalStatisticsSlot absolute MAP.Pad1786;
+  GlobalStatisticsSlot: TGlobalStatisticsSlot absolute MAP.GlobalStatisticsSlotStorage;
 begin
   FreeMem(GlobalStatisticsSlot.Statistics, $19B);
 end;
@@ -540,7 +540,7 @@ type
  TGlobalStatisticsSlot=packed record Opaque:Word;State:PGlobalStatisticsView;end;
 
 var
- GlobalStatisticsSlot:TGlobalStatisticsSlot absolute MAP.Pad1786;
+ GlobalStatisticsSlot:TGlobalStatisticsSlot absolute MAP.GlobalStatisticsSlotStorage;
  Region:PRegionContributionView;Owner:Byte;RegionId:Word;
 begin
  Owner:=MAP.TileOwnerIdMap^[Row,Column];
@@ -618,7 +618,7 @@ type
  TGlobalStatisticsSlot=packed record Opaque:Word;State:PGlobalStatisticsView;end;
 
 var
- GlobalStatisticsSlot:TGlobalStatisticsSlot absolute MAP.Pad1786;
+ GlobalStatisticsSlot:TGlobalStatisticsSlot absolute MAP.GlobalStatisticsSlotStorage;
  Region:PRegionContributionView;Owner:Byte;RegionId:Word;
 begin
  Owner:=MAP.TileOwnerIdMap^[Row,Column];
@@ -731,8 +731,8 @@ type
   TKindRules = array[0..0] of TKindRuleView;
   PKindRules = ^TKindRules;
 var
-  ClassZeroHead: PClassNodeView absolute MAP.W6F10;
-  ClassOneOrTwoHead: PClassNodeView absolute MAP.W6F14;
+  ClassZeroHead: PClassNodeView absolute MAP.FirstRegionChildHeadOffset;
+  ClassOneOrTwoHead: PClassNodeView absolute MAP.SecondRegionChildHeadOffset;
   Current: PClassNodeView;
   Found: Boolean;
   Point: GFX.TMapPoint;
@@ -805,8 +805,8 @@ type
  TTiles=array[0..0]of TTile;PTiles=^TTiles;
  TGrid=array[0..250,0..250]of Byte;PGrid=^TGrid;
 var A:PA;B:PB;Found:Boolean;Point:TPoint;
- First:PA absolute MAP.W6F10;
- Second:PB absolute MAP.W6F14;
+ First:PA absolute MAP.FirstRegionChildHeadOffset;
+ Second:PB absolute MAP.SecondRegionChildHeadOffset;
 begin
  Found:=False;
  GFX.NormalizeMapPoint(MAP.PLong22(@Y)^,Point);
@@ -861,7 +861,7 @@ type
     Next: PPlacementView;
   end;
 var
-  Head: PPlacementView absolute MAP.W6F08;
+  Head: PPlacementView absolute MAP.PlacementHeadOffset;
   Current: PPlacementView;
   I, J: Word;
   Found: Boolean;
@@ -905,8 +905,8 @@ type
   TTiles = array[0..0] of TTile;
   PTiles = ^TTiles;
 var
-  Head1: PItem absolute MAP.W6F10;
-  Head2: PItem absolute MAP.W6F14;
+  Head1: PItem absolute MAP.FirstRegionChildHeadOffset;
+  Head2: PItem absolute MAP.SecondRegionChildHeadOffset;
   First, Second: PItem;
   Found: Boolean;
   Point: GFX.TMapPoint;
@@ -1203,7 +1203,7 @@ type
   TTiles = array[0..0] of TTile;
   PTiles = ^TTiles;
 var
-  Head: PItem absolute MAP.W6F10;
+  Head: PItem absolute MAP.FirstRegionChildHeadOffset;
   Current: PItem;
   I: Byte;
 begin
@@ -1523,7 +1523,7 @@ type
     Data: Pointer;
   end;
 var
-  Slot: TSlot absolute MAP.Pad1786;
+  Slot: TSlot absolute MAP.GlobalStatisticsSlotStorage;
 {$I-}
 begin
  BlockWrite(PBinaryFile(P)^,PByte(Slot.Data)^,411);
@@ -1548,7 +1548,7 @@ type
     Data: Pointer;
   end;
 var
-  Slot: TSlot absolute MAP.Pad1786;
+  Slot: TSlot absolute MAP.GlobalStatisticsSlotStorage;
 {$I-}
 begin
  BlockRead(PBinaryFile(P)^,PByte(Slot.Data)^,411);

@@ -295,7 +295,7 @@ var
   SecondaryActorTileStateMap: PGrid22;
   CoarseMapValues: PCoarseMapValues;
   TileRegionIdHalfMap: PWords22;
-  W552C: Word;
+  HighestRegionId: Word;
   Pad552E: array[0..1] of Byte;
   ViewportOriginX: Word;
   ViewportOriginXSigned: Integer absolute ViewportOriginX;
@@ -502,18 +502,18 @@ var
   EndingMusicStateView: array[0..25] of Byte absolute HighScoreCaptionsPtr;
 {$ENDIF}
   FinanceMenuFormPtr: PFar22L;
-  W6F08: Word;
-  W6F0A: Word;
-  W6F0C: Word;
-  W6F0E: Word;
-  W6F10: Word;
-  W6F12: Word;
-  W6F14: Word;
-  W6F16: Word;
-  W6F18: Word;
-  W6F1A: Word;
-  W6F1C: Word;
-  Pad1786: array[0..5] of Byte;
+  PlacementHeadOffset: Word;
+  PlacementHeadSelector: Word;
+  RegionHeadOffset: Word;
+  RegionHeadSelector: Word;
+  FirstRegionChildHeadOffset: Word;
+  FirstRegionChildHeadSelector: Word;
+  SecondRegionChildHeadOffset: Word;
+  SecondRegionChildHeadSelector: Word;
+  PlacementNodeCount: Word;
+  FirstRegionChildCount: Word;
+  SecondRegionChildCount: Word;
+  GlobalStatisticsSlotStorage: array[0..5] of Byte;
   ActorStatusPtr: Pointer;
   ActorLoanRequestFlags: array[0..7] of Byte;
   Pad6F30: array[0..131] of Byte;
@@ -525,17 +525,17 @@ var
   MenuEntriesOffset: Word;
   Pad182E: array[0..1] of Byte;
   MenuLastEntryIndex: Word;
-  G6FC6: Pointer;
+  CompactActorFrameTablePtr: Pointer;
   W6FCA: Word;
   W6FCC: Word;
   ToolPreviewStorage: array[0..7] of Byte;
   Slots: PObjectSlotViews;
   Table: PTable22;
   TransitionRowsStorage: array[0..3] of Byte;
-  G6FE2: Pointer;
-  G6FE6: Word;
+  ActorCoordinateFrameTablePtr: Pointer;
+  ActorSpriteHalfWidth: Word;
   SpriteHalfHeightStorage: array[0..1] of Byte;
-  G6FEA: Pointer;
+  ActorSpriteMetricsTablePtr: Pointer;
   G6FEE: Word;
   G6FF0: Word;
   PreviewKindStorage: array[0..1] of Byte;
@@ -1497,7 +1497,7 @@ begin
         FloodFillLandRegion(ScanColumn, ScanRow);
         Inc(NextRegionId);
       end;
-  W552C := NextRegionId - 1;
+  HighestRegionId := NextRegionId - 1;
   FreeMem(PendingTileXs, $88B9);
   FreeMem(PendingTileYs, $88B9);
   FreeMem(PendingSteps, $88B9);
@@ -1667,7 +1667,7 @@ begin
   for Row := 0 to 250 do
     for Col := 0 to 125 do
       TileRegionIdHalfMap^[Col, Row] := 0;
-  W552C := 0;
+  HighestRegionId := 0;
   for Row := 0 to 125 do
     for Col := 0 to 125 do
       CoarseMapValues^[Col, Row] := $7f;

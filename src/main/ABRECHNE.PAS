@@ -77,19 +77,19 @@ end;
 { ADDRESS: MAIN 0x000100a2 }
 function SumActorKind109Value(ActorIndex: Byte): LongInt;
 type
-  PNode1 = ^TNode1;
-  TNode1 = packed record
-    K, B1, B2: Byte;
-    X, Y: Integer;
+  PKind109ValueNode = ^TKind109ValueNode;
+  TKind109ValueNode = packed record
+    Kind, B1, B2: Byte;
+    TileX, TileY: Integer;
     B7: Byte;
-    Next: PNode1;
-    Value0C: LongInt;
+    Next: PKind109ValueNode;
+    SummedValue: LongInt;
     Value10: Integer;
     Value12: LongInt;
   end;
 var
-  Head: PNode1 absolute W6F14;
-  Cursor: PNode1 absolute G4C8E;
+  Head: PKind109ValueNode absolute SecondRegionChildHeadOffset;
+  Cursor: PKind109ValueNode absolute G4C8E;
   Total: LongInt absolute G4C96;
 begin
   Total := 0;
@@ -97,8 +97,8 @@ begin
   while Cursor <> nil do
   begin
     with Cursor^ do
-      if (K = $6D) and (TileOwnerIdMap^[X, Y] = ActorIndex) then
-        Total := Total + Value0C;
+      if (Kind = $6D) and (TileOwnerIdMap^[TileX, TileY] = ActorIndex) then
+        Total := Total + SummedValue;
     Cursor := Cursor^.Next;
   end;
   SumActorKind109Value := Total;
@@ -113,15 +113,15 @@ type
   PActorValueNode = ^TActorValueNode;
   TActorValueNode = packed record
     Kind, B1, B2: Byte;
-    X, Y: Integer;
+    TileX, TileY: Integer;
     B7: Byte;
     Next: PActorValueNode;
     Value0C: LongInt;
-    Value10: Integer;
-    Value12: LongInt;
+    Count: Integer;
+    Fee: LongInt;
   end;
 var
-  ActorValueHead: PActorValueNode absolute W6F10;
+  ActorValueHead: PActorValueNode absolute FirstRegionChildHeadOffset;
   ActorValueCursor: PActorValueNode absolute G4C8A;
   ActorValueTotal: LongInt absolute G4C96;
 begin
@@ -130,29 +130,29 @@ begin
   while ActorValueCursor <> nil do
   begin
     with ActorValueCursor^ do
-      if (Kind = 0) and (TileOwnerIdMap^[X, Y] = Actor) then
-        ActorValueTotal := LongInt(Value10) + ActorValueTotal;
+      if (Kind = 0) and (TileOwnerIdMap^[TileX, TileY] = Actor) then
+        ActorValueTotal := LongInt(Count) + ActorValueTotal;
     ActorValueCursor := ActorValueCursor^.Next;
   end;
   SumActorKind0Value := ActorValueTotal;
 end;
 {$ENDIF}
 { ADDRESS: MAIN 0x00010134 }
-function SumActorClassZeroCountsAboveFee320(A0: Byte): LongInt;
+function SumActorClassZeroCountsAboveFee320(ActorIndex: Byte): LongInt;
 type
-  PNode1 = ^TNode1;
-  TNode1 = packed record
+  PClassZeroCountNode = ^TClassZeroCountNode;
+  TClassZeroCountNode = packed record
     K, B1, B2: Byte;
-    X, Y: Integer;
+    TileX, TileY: Integer;
     B7: Byte;
-    Next: PNode1;
+    Next: PClassZeroCountNode;
     Value0C: LongInt;
-    Value10: Integer;
-    Value12: LongInt;
+    Count: Integer;
+    Fee: LongInt;
   end;
 var
-  Head: PNode1 absolute W6F10;
-  Cursor: PNode1 absolute G4C8A;
+  Head: PClassZeroCountNode absolute FirstRegionChildHeadOffset;
+  Cursor: PClassZeroCountNode absolute G4C8A;
   Total: LongInt absolute G4C96;
 begin
   Total := 0;
@@ -160,8 +160,8 @@ begin
   while Cursor <> nil do
   begin
     with Cursor^ do
-      if (TileOwnerIdMap^[X, Y] = A0) and (Value12 > 320) then
-        Total := LongInt(Value10) + Total;
+      if (TileOwnerIdMap^[TileX, TileY] = ActorIndex) and (Fee > 320) then
+        Total := LongInt(Count) + Total;
     Cursor := Cursor^.Next;
   end;
   SumActorClassZeroCountsAboveFee320 := Total;
@@ -172,33 +172,33 @@ end;
 { ADDRESS: MAIN 0x000101d2 }
 function ComputeWeightedRegionScore: LongInt;
 type
-  PNode1 = ^TNode1;
-  TNode1 = packed record
+  PRegionScoreWeightNode = ^TRegionScoreWeightNode;
+  TRegionScoreWeightNode = packed record
     Pad0: array[0..3] of Byte;
-    Count4: Byte;
+    Score: Byte;
     Pad5: array[$5..$351] of Byte;
-    Value352: Word;
+    Weight: Word;
     Pad354: array[$354..$35F] of Byte;
-    Next: PNode1;
+    Next: PRegionScoreWeightNode;
   end;
 var
-  Weighted, CountTotal: LongInt;
-  Head: PNode1 absolute W6F0C;
-  Cursor: PNode1 absolute G4C7E;
+  WeightedSum, TotalWeight: LongInt;
+  Head: PRegionScoreWeightNode absolute RegionHeadOffset;
+  Cursor: PRegionScoreWeightNode absolute G4C7E;
 begin
-  Weighted := 0;
-  CountTotal := 0;
+  WeightedSum := 0;
+  TotalWeight := 0;
   Cursor := Head;
   while Cursor <> nil do
   begin
     with Cursor^ do
     begin
-      Weighted := LongInt(Count4) * Value352 + Weighted;
-      CountTotal := LongInt(Value352) + CountTotal;
+      WeightedSum := LongInt(Score) * Weight + WeightedSum;
+      TotalWeight := LongInt(Weight) + TotalWeight;
     end;
     Cursor := Cursor^.Next;
   end;
-  ComputeWeightedRegionScore := (Weighted + CountTotal div 2) div CountTotal;
+  ComputeWeightedRegionScore := (WeightedSum + TotalWeight div 2) div TotalWeight;
 end;
 {$F+}
 
@@ -216,7 +216,7 @@ type
   end;
 var
   Count: Integer;
-  Head: PRegionThresholdNode absolute W6F0C;
+  Head: PRegionThresholdNode absolute RegionHeadOffset;
   Cursor: PRegionThresholdNode absolute G4C7E;
 begin
   Count := 0;
@@ -246,7 +246,7 @@ type
   PKindSet = ^TKindSet;
 var
   Count: Integer;
-  Head: PScenario11ObjectNode absolute W6F14;
+  Head: PScenario11ObjectNode absolute SecondRegionChildHeadOffset;
   Cursor: PScenario11ObjectNode absolute G4C8E;
 begin
   Count := 0;
@@ -286,9 +286,9 @@ var
   RegionId: Word;
   I: Integer;
   Passed: Boolean;
-  ValueHead: PValueNode absolute W6F10;
+  ValueHead: PValueNode absolute FirstRegionChildHeadOffset;
   ValueCursor: PValueNode absolute G4C8A;
-  RegionHead: PRegionNode absolute W6F0C;
+  RegionHead: PRegionNode absolute RegionHeadOffset;
   RegionCursor: PRegionNode absolute G4C7E;
 begin
   for I := 0 to 3000 do Totals[I] := 0;
@@ -506,18 +506,19 @@ end;
 { ADDRESS: MAIN 0x00010709 }
 function InterpolateCategoryTargetValue(Percent: Byte; CategoryIndex: ShortInt): LongInt;
 type
-  TInterpolation1 = packed record
+  TCategoryTargetBounds = packed record
     Pad: array[0..$13] of Byte;
     Lower, Upper: array[0..10] of LongInt;
   end;
 const
   PercentDivisor = 100;
 var
-  State: TInterpolation1 absolute MapShift22;
+  TargetBounds: TCategoryTargetBounds absolute MapShift22;
 begin
-  InterpolateCategoryTargetValue := (LongInt(Percent) * (State.Upper[CategoryIndex] - State.Lower[CategoryIndex]))
+  InterpolateCategoryTargetValue := (LongInt(Percent) * (TargetBounds.Upper[CategoryIndex] -
+    TargetBounds.Lower[CategoryIndex]))
     div PercentDivisor
-    + State.Lower[CategoryIndex];
+    + TargetBounds.Lower[CategoryIndex];
 end;
 {$F+}
 
@@ -545,18 +546,18 @@ end;
 { ADDRESS: MAIN 0x00010829 }
 function InterpolateBaseTargetValue(Percent: Byte): LongInt;
 type
-  TAccounting1 = packed record
+  TBaseTargetParameters = packed record
     Pad: array[0..$07] of Byte;
     Base: LongInt;
     Gap: array[0..3] of Byte;
-    Rate: LongInt;
+    TargetRange: LongInt;
   end;
 const
   PercentDivisor = 100;
 var
-  State: TAccounting1 absolute MapShift22;
+  TargetParameters: TBaseTargetParameters absolute MapShift22;
 begin
-  InterpolateBaseTargetValue := (LongInt(Percent) * State.Rate) div PercentDivisor + State.Base;
+  InterpolateBaseTargetValue := (LongInt(Percent) * TargetParameters.TargetRange) div PercentDivisor + TargetParameters.Base;
 end;
 {$F+}
 
@@ -586,15 +587,16 @@ end;
 { ADDRESS: MAIN 0x00010907 }
 function QuantizeCategoryValueBand(Value: LongInt; CategoryIndex: ShortInt): Byte;
 type
-  TInterpolation1 = packed record
+  TCategoryTargetBounds = packed record
     Pad: array[0..$13] of Byte;
     Lower, Upper: array[0..10] of LongInt;
   end;
 var
-  State: TInterpolation1 absolute MapShift22;
+  TargetBounds: TCategoryTargetBounds absolute MapShift22;
 begin
   QuantizeCategoryValueBand := MinInt32(9, MaxInt32(0,
-    ((Value - State.Lower[CategoryIndex]) * 10) div State.Upper[CategoryIndex] - State.Lower[CategoryIndex]));
+    ((Value - TargetBounds.Lower[CategoryIndex]) * 10) div TargetBounds.Upper[CategoryIndex] -
+      TargetBounds.Lower[CategoryIndex]));
 end;
 {$F+}
 
@@ -602,36 +604,36 @@ end;
 { ADDRESS: MAIN 0x0001097f }
 function QuantizeBaseValueBand(Value: LongInt): Byte;
 type
-  TAccounting1 = packed record
+  TBaseTargetParameters = packed record
     Pad: array[0..$07] of Byte;
     Base: LongInt;
     Gap: array[0..3] of Byte;
-    Rate: LongInt;
+    TargetRange: LongInt;
   end;
 var
-  State: TAccounting1 absolute MapShift22;
+  TargetParameters: TBaseTargetParameters absolute MapShift22;
 begin
-  QuantizeBaseValueBand := MinInt32(9, MaxInt32(0, ((Value - State.Base) * 10) div State.Rate));
+  QuantizeBaseValueBand := MinInt32(9, MaxInt32(0, ((Value - TargetParameters.Base) * 10) div TargetParameters.TargetRange));
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x000109c8 }
-procedure ClearAccountingBoardTail(P: PAccountingBoard);
+procedure ClearAccountingBoardTail(Board: PAccountingBoard);
 var
-  I: Byte;
-  J: ShortInt;
+  BandIndex: Byte;
+  CategoryIndex: ShortInt;
 begin
-  with P^ do
+  with Board^ do
   begin
-    for J := 0 to 2 do
+    for CategoryIndex := 0 to 2 do
     begin
-      CategoryRows[J].Total := 0;
-      for I := 0 to 9 do
-        CategoryRows[J].Bands[I] := 0;
+      CategoryRows[CategoryIndex].Total := 0;
+      for BandIndex := 0 to 9 do
+        CategoryRows[CategoryIndex].Bands[BandIndex] := 0;
     end;
-    for J := 3 to 9 do
-      CategoryValues[J] := 0;
+    for CategoryIndex := 3 to 9 do
+      CategoryValues[CategoryIndex] := 0;
   end;
 end;
 {$F+}
@@ -640,66 +642,66 @@ end;
 { ADDRESS: MAIN 0x00010a56 }
 function ComputeBuildingCurrentValue(BuildingNode: Pointer): LongInt;
 type
-  TInput1 = packed record
-    K, B1: Byte;
+  TBuildingValueNodeView = packed record
+    Kind, B1: Byte;
     Pad: array[2..6] of Byte;
     B7: Byte;
   end;
-  PInput1 = ^TInput1;
-  TFactor1 = packed record
+  PBuildingValueNodeView = ^TBuildingValueNodeView;
+  TBuildingBasePriceView = packed record
     Value: LongInt;
     Pad: array[4..15] of Byte;
   end;
-  TFactors1 = array[0..255] of TFactor1;
-  PFactors1 = ^TFactors1;
-  TDivisor1 = packed record
+  TBuildingBasePrices = array[0..255] of TBuildingBasePriceView;
+  PBuildingBasePrices = ^TBuildingBasePrices;
+  TBuildingValueDivisorView = packed record
     Pad: array[0..7] of Byte;
     Value: Integer;
     Rest: array[10..19] of Byte;
   end;
-  TDivisors1 = array[0..255] of TDivisor1;
-  PDivisors1 = ^TDivisors1;
+  TBuildingValueDivisors = array[0..255] of TBuildingValueDivisorView;
+  PBuildingValueDivisors = ^TBuildingValueDivisors;
 begin
-  with PInput1(BuildingNode)^ do
-    if PDivisors1(BuildingAttributesPtr)^[K].Value > 0 then
-      ComputeBuildingCurrentValue := (PFactors1(BuildingPricesPtr)^[K].Value * B1) div
-    PDivisors1(BuildingAttributesPtr)^[K].Value
+  with PBuildingValueNodeView(BuildingNode)^ do
+    if PBuildingValueDivisors(BuildingAttributesPtr)^[Kind].Value > 0 then
+      ComputeBuildingCurrentValue := (PBuildingBasePrices(BuildingPricesPtr)^[Kind].Value * B1) div
+    PBuildingValueDivisors(BuildingAttributesPtr)^[Kind].Value
     else
-      ComputeBuildingCurrentValue := (PFactors1(BuildingPricesPtr)^[K].Value * B7) div 127;
+      ComputeBuildingCurrentValue := (PBuildingBasePrices(BuildingPricesPtr)^[Kind].Value * B7) div 127;
 end;
 {$F+}
 
 { ADDRESS: MAIN 0x00010b0b }
 function ComputeActorPropertyValue(ActorIndex: Byte): LongInt;
 type
-  PNode1 = ^TNode1;
-  TNode1 = packed record
+  PLinkedBuildingValueNode = ^TLinkedBuildingValueNode;
+  TLinkedBuildingValueNode = packed record
     K, B1, B2: Byte;
-    X, Y: Integer;
+    TileX, TileY: Integer;
     B7: Byte;
-    Next: PNode1;
+    Next: PLinkedBuildingValueNode;
   end;
-  PNode2 = ^TNode2;
-  TNode2 = packed record
+  PLinkedTilePriceNode = ^TLinkedTilePriceNode;
+  TLinkedTilePriceNode = packed record
     B0: Byte;
-    X, Y: Integer;
+    TileX, TileY: Integer;
     Pad5: array[0..1] of Byte;
-    K7, B8: Byte;
-    Next: PNode2;
+    Kind, B8: Byte;
+    Next: PLinkedTilePriceNode;
   end;
-  TFactor1 = packed record
+  TBuildingBasePriceView = packed record
     Value: LongInt;
     Pad: array[4..15] of Byte;
   end;
-  TFactors1 = array[0..255] of TFactor1;
-  PFactors1 = ^TFactors1;
+  TBuildingBasePrices = array[0..255] of TBuildingBasePriceView;
+  PBuildingBasePrices = ^TBuildingBasePrices;
 var
-  HeadA: PNode1 absolute W6F10;
-  HeadB: PNode1 absolute W6F14;
-  HeadC: PNode2 absolute W6F08;
-  CursorA: PNode1 absolute G4C8A;
-  CursorB: PNode1 absolute G4C8E;
-  CursorC: PNode2 absolute Pad0DF4;
+  HeadA: PLinkedBuildingValueNode absolute FirstRegionChildHeadOffset;
+  HeadB: PLinkedBuildingValueNode absolute SecondRegionChildHeadOffset;
+  HeadC: PLinkedTilePriceNode absolute PlacementHeadOffset;
+  CursorA: PLinkedBuildingValueNode absolute G4C8A;
+  CursorB: PLinkedBuildingValueNode absolute G4C8E;
+  CursorC: PLinkedTilePriceNode absolute Pad0DF4;
   Total: LongInt absolute G4C96;
 begin
   Total := 0;
@@ -707,7 +709,7 @@ begin
   while CursorA <> nil do
   begin
     with CursorA^ do
-      if TileOwnerIdMap^[X, Y] = ActorIndex then
+      if TileOwnerIdMap^[TileX, TileY] = ActorIndex then
         Total := ComputeBuildingCurrentValue(CursorA) + Total;
     CursorA := CursorA^.Next;
   end;
@@ -715,7 +717,7 @@ begin
   while CursorB <> nil do
   begin
     with CursorB^ do
-      if TileOwnerIdMap^[X, Y] = ActorIndex then
+      if TileOwnerIdMap^[TileX, TileY] = ActorIndex then
         Total := ComputeBuildingCurrentValue(CursorB) + Total;
     CursorB := CursorB^.Next;
   end;
@@ -723,8 +725,8 @@ begin
   while CursorC <> nil do
   begin
     with CursorC^ do
-      if TileOwnerIdMap^[X, Y] = ActorIndex then
-        Total := PFactors1(BuildingPricesPtr)^[K7].Value + Total;
+      if TileOwnerIdMap^[TileX, TileY] = ActorIndex then
+        Total := PBuildingBasePrices(BuildingPricesPtr)^[Kind].Value + Total;
     CursorC := CursorC^.Next;
   end;
   ComputeActorPropertyValue := Total;
@@ -752,16 +754,16 @@ end;
 { ADDRESS: MAIN 0x00010d10 }
 function NormalizeScorePercent(Score: LongInt; BoundsIndex: ShortInt): LongInt;
 type
-  TValues1 = array[0..0] of LongInt;
-  PValues1 = ^TValues1;
-  TBounds1 = packed record
+  TScoreBoundValues = array[0..0] of LongInt;
+  PScoreBoundValues = ^TScoreBoundValues;
+  TScoreBoundTableView = packed record
     Pad: array[0..$3B] of Byte;
-    Lower, Upper, PercentLower, PercentUpper: PValues1;
+    Lower, Upper, PercentLower, PercentUpper: PScoreBoundValues;
   end;
 const
   MaximumPercent = 100;
 var
-  Bounds: TBounds1 absolute Pad0D94;
+  Bounds: TScoreBoundTableView absolute Pad0D94;
 begin
   if (Bounds.PercentLower^[BoundsIndex] = 0) and (Bounds.PercentUpper^[BoundsIndex] = MaximumPercent) then
     NormalizeScorePercent := MaxInt32(0, MinInt32(MaximumPercent, Score))
@@ -776,16 +778,16 @@ end;
 { ADDRESS: MAIN 0x00010de9 }
 function ApplyWeightedScoreFactor(Score, Factor: LongInt; WeightIndex: ShortInt): LongInt;
 type
-  TValues1 = array[0..0] of LongInt;
-  PValues1 = ^TValues1;
-  TBounds1 = packed record
+  TScoreBoundValues = array[0..0] of LongInt;
+  PScoreBoundValues = ^TScoreBoundValues;
+  TScoreBoundTableView = packed record
     Pad: array[0..$3B] of Byte;
-    Lower, Upper, PercentLower, PercentUpper: PValues1;
+    Lower, Upper, PercentLower, PercentUpper: PScoreBoundValues;
   end;
 const
   MaximumPercent = 100;
 var
-  Bounds: TBounds1 absolute Pad0D94;
+  Bounds: TScoreBoundTableView absolute Pad0D94;
 begin
   ApplyWeightedScoreFactor := MaxInt32(0, MinInt32(MaximumPercent,
     (((Bounds.Upper^[WeightIndex] - Bounds.Lower^[WeightIndex]) * Score)
@@ -797,16 +799,16 @@ end;
 { ADDRESS: MAIN 0x00010ea1 }
 function BlendTowardTargetScore(CurrentScore, TargetScore: LongInt; WeightIndex: ShortInt): LongInt;
 type
-  TValues1 = array[0..0] of LongInt;
-  PValues1 = ^TValues1;
-  TBounds1 = packed record
+  TScoreBoundValues = array[0..0] of LongInt;
+  PScoreBoundValues = ^TScoreBoundValues;
+  TScoreBoundTableView = packed record
     Pad: array[0..$3B] of Byte;
-    Lower, Upper, PercentLower, PercentUpper: PValues1;
+    Lower, Upper, PercentLower, PercentUpper: PScoreBoundValues;
   end;
 const
   MaximumPercent = 100;
 var
-  Bounds: TBounds1 absolute Pad0D94;
+  Bounds: TScoreBoundTableView absolute Pad0D94;
 begin
   BlendTowardTargetScore := MaxInt32(0, MinInt32(MaximumPercent,
     CurrentScore + (((TargetScore - CurrentScore) * Bounds.Lower^[WeightIndex] + (Bounds.Upper^[WeightIndex] div 2))
@@ -1231,7 +1233,7 @@ type
     Value10: Integer;
   end;
 var
-  Head: PState1 absolute W6F10;
+  Head: PState1 absolute FirstRegionChildHeadOffset;
   Cursor: PState1 absolute G4C8A;
 begin
   Cursor := Head;
@@ -1256,30 +1258,30 @@ end;
 { ADDRESS: MAIN 0x00011bf7 }
 procedure RunAccountingPhase(Phase:Word);
 type
-  PState1=^TState1;PNodeA1=^TNodeA1;PNodeB1=^TNodeB1;
+  PRegionAccountingState=^TRegionAccountingState;PNodeA1=^TNodeA1;PNodeB1=^TNodeB1;
   PRefA1=^TRefA1;PRefB1=^TRefB1;
   TAccountingBoardView=packed record
     case Boolean of False:(Full:TAccountingBoard);True:(FirstBandRow:TAccountingBandRow);
   end;
-  TState1=packed record
+  TRegionAccountingState=packed record
     S00:Byte;Pad1:array[0..1]of Byte;S03,S04:Byte;
     S05:array[0..9]of Byte;S0F:Byte;S10:array[0..9]of Byte;
-    S1A,S1E:LongInt;Boards:array[0..3]of TAccountingBoardView;
-    S352,S354,S356:Word;S358:PRefA1;S35C:PRefB1;Next:PState1;
+    RequestedTotal,AllowedTotal:LongInt;Boards:array[0..3]of TAccountingBoardView;
+    S352,S354,S356:Word;S358:PRefA1;S35C:PRefB1;Next:PRegionAccountingState;
   end;
   TNodeA1=packed record
-    N00,N01,N02:Byte;NX,NY:Integer;N07:Byte;Next:PNodeA1;
-    N0C:LongInt;N10:Integer;N12:LongInt;N16:Byte;
+    Kind,N01,N02:Byte;TileX,TileY:Integer;N07:Byte;Next:PNodeA1;
+    N0C:LongInt;N10:Integer;Fee:LongInt;N16:Byte;
   end;
   TNodeB1=packed record
-    N00,N01,N02:Byte;NX,NY:Integer;N07:Byte;Next:PNodeB1;
-    N0C,N10:LongInt;N14,N15:Byte;N16:LongInt;N1A:Byte;
+    Kind,N01,N02:Byte;TileX,TileY:Integer;N07:Byte;Next:PNodeB1;
+    N0C,N10:LongInt;ValueBand,N15:Byte;N16:LongInt;ValueRatioScore:Byte;
   end;
   TRefA1=packed record Data:PNodeA1;Next:PRefA1;end;
   TRefB1=packed record Data:PNodeB1;Next:PRefB1;end;
   TGlobals1=packed record
     Pad0:array[0..$67]of Byte;Rows:array[0..11,0..7]of LongInt;
-    Pad4C6A:array[0..19]of Byte;CurrentState:PState1;
+    Pad4C6A:array[0..19]of Byte;CurrentState:PRegionAccountingState;
     RefA:PRefA1;RefB:PRefB1;CurrentA:PNodeA1;CurrentB:PNodeB1;
     Pad4C92:array[0..3]of Byte;Temp:LongInt;Pad4C9A:array[0..3]of Byte;
     Remainder:LongInt;Pad4CA2:array[0..3]of Byte;Group:Byte;Pad4CA7:Byte;
@@ -1311,9 +1313,9 @@ type
   TKind1=packed record Pad0:array[0..5]of Byte;V6,V8:Integer;Category:Word;
     PadC:array[0..7]of Byte;end;
   TKinds1=array[0..0]of TKind1;PKinds1=^TKinds1;
-  TDesc1=packed record Pad0:array[0..5]of Byte;Width,Height:Integer;
+  TAccountingFootprintView=packed record Pad0:array[0..5]of Byte;Width,Height:Integer;
     PadA:array[0..5]of Byte;end;
-  TDescs1=array[0..0]of TDesc1;PDescs1=^TDescs1;
+  TAccountingFootprintViews=array[0..0]of TAccountingFootprintView;PAccountingFootprintViews=^TAccountingFootprintViews;
   TViewport1=packed record Value:Byte;end;PViewport1=^TViewport1;
   TNotice1=packed record Status:LongInt;Pad4:array[0..47]of Byte;end;
   TNotices1=array[0..18]of TNotice1;PNotices1=^TNotices1;
@@ -1322,9 +1324,9 @@ var
   G:TGlobals1 absolute MapShift22;
   Init:TInit1 absolute DATEN.Data1400;
   Financial:TFinancial1 absolute Pad64F6;
-  RootState:PState1 absolute W6F0C;
-  RootA:PNodeA1 absolute W6F10;RootB:PNodeB1 absolute W6F14;
-  GlobalAccountingSlot:TGlobalAccountingSlotView absolute Pad1786;
+  RootState:PRegionAccountingState absolute RegionHeadOffset;
+  RootA:PNodeA1 absolute FirstRegionChildHeadOffset;RootB:PNodeB1 absolute SecondRegionChildHeadOffset;
+  GlobalAccountingSlot:TGlobalAccountingSlotView absolute GlobalStatisticsSlotStorage;
   Notices:Pointer absolute Pad6536;
 begin
   case Phase of
@@ -1374,8 +1376,8 @@ begin
           while G.RefA<>nil do
           begin
             with G.RefA^.Data^ do
-              Boards[0].Full.Bands[QuantizeBaseValueBand(N12)]:=Boards[0].Full.Bands[QuantizeBaseValueBand(N12)]
-                +PKinds1(BuildingAttributesPtr)^[N00].V6;
+              Boards[0].Full.Bands[QuantizeBaseValueBand(Fee)]:=Boards[0].Full.Bands[QuantizeBaseValueBand(Fee)]
+                +PKinds1(BuildingAttributesPtr)^[Kind].V6;
             G.RefA:=G.RefA^.Next;
           end;
           for G.I:=0 to 9 do Boards[0].Full.Total:=Boards[0].Full.Total+Boards[0].Full.Bands[G.I];
@@ -1395,7 +1397,7 @@ begin
       G.CurrentState:=RootState;
       while G.CurrentState<>nil do
       begin
-        with G.CurrentState^ do begin S1A:=0;S1E:=0;end;
+        with G.CurrentState^ do begin RequestedTotal:=0;AllowedTotal:=0;end;
         G.CurrentState:=G.CurrentState^.Next;
       end;
     end;
@@ -1405,9 +1407,9 @@ begin
       begin
         with G.CurrentA^ do
           N01:=ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(
-            PKinds1(BuildingAttributesPtr)^[N00].V8,
+            PKinds1(BuildingAttributesPtr)^[Kind].V8,
             NormalizeScorePercent(LongInt(N07),0),0),NormalizeScorePercent(LongInt(N02),1),1),
-            NormalizeScorePercent(LongInt(GetCoarseMapValue(NX,NY)),2),2);
+            NormalizeScorePercent(LongInt(GetCoarseMapValue(TileX,TileY)),2),2);
         G.CurrentA:=G.CurrentA^.Next;
       end;
     end;
@@ -1415,7 +1417,7 @@ begin
       G.CurrentA:=RootA;
       while G.CurrentA<>nil do
       begin
-        with G.CurrentA^ do N16:=ComputeBaseValueRatioScore(N12,N01);
+        with G.CurrentA^ do N16:=ComputeBaseValueRatioScore(Fee,N01);
         G.CurrentA:=G.CurrentA^.Next;
       end;
     end;
@@ -1433,14 +1435,14 @@ begin
               G.AccA:=ApplyWeightedScoreFactor(
       ApplyWeightedScoreFactor(
       ApplyWeightedScoreFactor(
-      ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(50,LongInt(S04),3),LongInt(S05[QuantizeBaseValueBand(N12)]),4),
-       NormalizeScorePercent(LongInt(PPlayerStats1(ActorStatusPtr)^.Rates[TileOwnerIdMap^[NX,NY]]),5),5),
-       NormalizeScorePercent(LongInt(PPlayerStats1(ActorStatusPtr)^.Counts[TileOwnerIdMap^[NX,NY]]),6),6),
+      ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(50,LongInt(S04),3),LongInt(S05[QuantizeBaseValueBand(Fee)]),4),
+       NormalizeScorePercent(LongInt(PPlayerStats1(ActorStatusPtr)^.Rates[TileOwnerIdMap^[TileX,TileY]]),5),5),
+       NormalizeScorePercent(LongInt(PPlayerStats1(ActorStatusPtr)^.Counts[TileOwnerIdMap^[TileX,TileY]]),6),6),
        NormalizeScorePercent(LongInt(PGlobalAccountingView(GlobalAccountingSlot.State)^.V19A),7),7);
               G.AccB:=ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(LongInt(Byte(DATEN.G004C)),G.AccA,9),
                 LongInt(N16),8);
-              N0C:=MinInt32(PKinds1(BuildingAttributesPtr)^[N00].V6,
-                (PKinds1(BuildingAttributesPtr)^[N00].V6*G.AccB+50) div 100);
+              N0C:=MinInt32(PKinds1(BuildingAttributesPtr)^[Kind].V6,
+                (PKinds1(BuildingAttributesPtr)^[Kind].V6*G.AccB+50) div 100);
             end;
             G.RefA:=G.RefA^.Next;
           end;
@@ -1457,7 +1459,7 @@ begin
         G.RefA:=S358;
         while G.RefA<>nil do
         begin
-          with G.RefA^.Data^ do G.CurrentState^.S1A:=G.CurrentState^.S1A+N0C;
+          with G.RefA^.Data^ do G.CurrentState^.RequestedTotal:=G.CurrentState^.RequestedTotal+N0C;
           G.RefA:=G.RefA^.Next;
         end;
         end;
@@ -1468,7 +1470,7 @@ begin
       G.CurrentState:=RootState;
       while G.CurrentState<>nil do
       begin
-        with G.CurrentState^ do S1E:=MinInt32(Boards[0].Full.CategoryValues[6],S1A);
+        with G.CurrentState^ do AllowedTotal:=MinInt32(Boards[0].Full.CategoryValues[6],RequestedTotal);
         G.CurrentState:=G.CurrentState^.Next;
       end;
     end;
@@ -1483,19 +1485,19 @@ begin
           while G.RefA<>nil do
           begin
             with G.RefA^.Data^ do
-              if S1E<S1A then
+              if AllowedTotal<RequestedTotal then
               begin
-                if S1A>0 then
+                if RequestedTotal>0 then
                 begin
-                  G.Temp:=N0C*G.CurrentState^.S1E;
-                  G.Remainder:=G.Remainder+G.Temp mod G.CurrentState^.S1A;
-                  N10:=G.Temp div G.CurrentState^.S1A;
-                  if G.Remainder>=G.CurrentState^.S1A then
+                  G.Temp:=N0C*G.CurrentState^.AllowedTotal;
+                  G.Remainder:=G.Remainder+G.Temp mod G.CurrentState^.RequestedTotal;
+                  N10:=G.Temp div G.CurrentState^.RequestedTotal;
+                  if G.Remainder>=G.CurrentState^.RequestedTotal then
                   begin
                     Inc(N10);
-                    G.Remainder:=G.Remainder-G.CurrentState^.S1A;
+                    G.Remainder:=G.Remainder-G.CurrentState^.RequestedTotal;
                   end;
-                  N10:=MinInt32(N10,PKinds1(BuildingAttributesPtr)^[N00].V6);
+                  N10:=MinInt32(N10,PKinds1(BuildingAttributesPtr)^[Kind].V6);
                 end
                 else N10:=0;
               end
@@ -1510,7 +1512,7 @@ begin
       G.CurrentA:=RootA;
       while G.CurrentA<>nil do
       begin
-        with G.CurrentA^ do if TileOwnerIdMap^[NX,NY]=1 then;
+        with G.CurrentA^ do if TileOwnerIdMap^[TileX,TileY]=1 then;
         G.CurrentA:=G.CurrentA^.Next;
       end;
     end;
@@ -1519,9 +1521,9 @@ begin
       while G.CurrentA<>nil do
       begin
         with G.CurrentA^ do
-          if PKinds1(BuildingAttributesPtr)^[N00].Category=0 then
-            G.Rows[0,TileOwnerIdMap^[NX,NY]]:=G.Rows[0,TileOwnerIdMap^[NX,NY]]+LongInt(N10)*N12
-          else G.Rows[1,TileOwnerIdMap^[NX,NY]]:=G.Rows[1,TileOwnerIdMap^[NX,NY]]+LongInt(N10)*N12;
+          if PKinds1(BuildingAttributesPtr)^[Kind].Category=0 then
+            G.Rows[0,TileOwnerIdMap^[TileX,TileY]]:=G.Rows[0,TileOwnerIdMap^[TileX,TileY]]+LongInt(N10)*Fee
+          else G.Rows[1,TileOwnerIdMap^[TileX,TileY]]:=G.Rows[1,TileOwnerIdMap^[TileX,TileY]]+LongInt(N10)*Fee;
         G.CurrentA:=G.CurrentA^.Next;
       end;
     end;
@@ -1530,9 +1532,11 @@ begin
       while G.CurrentA<>nil do
       begin
         with G.CurrentA^ do
-          if PKinds1(BuildingAttributesPtr)^[N00].Category=0 then
-            G.Rows[4,TileOwnerIdMap^[NX,NY]]:=G.Rows[4,TileOwnerIdMap^[NX,NY]]+PCoeffs1(BuildingPricesPtr)^[N00].V4
-          else G.Rows[5,TileOwnerIdMap^[NX,NY]]:=G.Rows[5,TileOwnerIdMap^[NX,NY]]+PCoeffs1(BuildingPricesPtr)^[N00].V4;
+          if PKinds1(BuildingAttributesPtr)^[Kind].Category=0 then
+            G.Rows[4,TileOwnerIdMap^[TileX,TileY]]:=G.Rows[4,TileOwnerIdMap^[TileX,TileY]]+PCoeffs1(
+              BuildingPricesPtr)^[Kind].V4
+          else G.Rows[5,TileOwnerIdMap^[TileX,TileY]]:=G.Rows[5,TileOwnerIdMap^[TileX,TileY]]+PCoeffs1(
+            BuildingPricesPtr)^[Kind].V4;
         G.CurrentA:=G.CurrentA^.Next;
       end;
     end;
@@ -1545,19 +1549,19 @@ begin
       begin
         with G.CurrentA^ do
         begin
-          G.CountA:=(N10*100) div PKinds1(BuildingAttributesPtr)^[N00].V6;
-          if G.CountA div 10<>Integer(TileRatingMap^[NX,NY]) div 10 then G.Changed:=True
+          G.CountA:=(N10*100) div PKinds1(BuildingAttributesPtr)^[Kind].V6;
+          if G.CountA div 10<>Integer(TileRatingMap^[TileX,TileY]) div 10 then G.Changed:=True
           else G.Changed:=False;
-          for G.J:=NX to PDescs1(Sel10Board)^[N00].Width+NX-1 do
-            for G.K:=NY to PDescs1(Sel10Board)^[N00].Height+NY-1 do
+          for G.J:=TileX to PAccountingFootprintViews(Sel10Board)^[Kind].Width+TileX-1 do
+            for G.K:=TileY to PAccountingFootprintViews(Sel10Board)^[Kind].Height+TileY-1 do
               TileRatingMap^[G.J,G.K]:=G.CountA;
           if G.Changed then
           begin
-            UEMAP2.RefreshOverviewMode4Area(NX,NY,PDescs1(Sel10Board)^[N00].Width+NX-1,
-              PDescs1(Sel10Board)^[N00].Height+NY-1,@PViewport1(OverviewMapFormPtr)^);
+            UEMAP2.RefreshOverviewMode4Area(TileX,TileY,PAccountingFootprintViews(Sel10Board)^[Kind].Width+TileX-1,
+              PAccountingFootprintViews(Sel10Board)^[Kind].Height+TileY-1,@PViewport1(OverviewMapFormPtr)^);
             if DATEN.MapOverlayFlags[1]<>0 then
-              DARSTELL.RedrawMapBetweenPoints(NX,NY,PDescs1(Sel10Board)^[N00].Width+NX-1,
-                PDescs1(Sel10Board)^[N00].Height+NY-1);
+              DARSTELL.RedrawMapBetweenPoints(TileX,TileY,PAccountingFootprintViews(Sel10Board)^[Kind].Width+TileX-1,
+                PAccountingFootprintViews(Sel10Board)^[Kind].Height+TileY-1);
           end;
         end;
         G.CurrentA:=G.CurrentA^.Next;
@@ -1588,7 +1592,7 @@ begin
           begin
             with G.RefA^.Data^ do
             begin
-              G.Group:=QuantizeBaseValueBand(N12);
+              G.Group:=QuantizeBaseValueBand(Fee);
               G.CurrentState^.Boards[1].Full.Bands[G.Group]:=G.CurrentState^.Boards[1].Full.Bands[G.Group]+N10;
             end;
             G.RefA:=G.RefA^.Next;
@@ -1636,7 +1640,8 @@ begin
       while G.CurrentA<>nil do
       begin
         with G.CurrentA^ do
-          SEG15.SetActorClassZeroCount(N10+SEG15.GetActorClassZeroCount(TileOwnerIdMap^[NX,NY]),TileOwnerIdMap^[NX,NY]);
+          SEG15.SetActorClassZeroCount(N10+SEG15.GetActorClassZeroCount(TileOwnerIdMap^[TileX,TileY]),
+            TileOwnerIdMap^[TileX,TileY]);
         G.CurrentA:=G.CurrentA^.Next;
       end;
     end;
@@ -1662,9 +1667,9 @@ begin
       begin
         with G.CurrentB^ do
           N01:=ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(
-            PKinds1(BuildingAttributesPtr)^[N00].V8,
+            PKinds1(BuildingAttributesPtr)^[Kind].V8,
             NormalizeScorePercent(LongInt(N07),10),10),NormalizeScorePercent(LongInt(N02),11),11),
-            NormalizeScorePercent(LongInt(GetCoarseMapValue(NX,NY)),12),12);
+            NormalizeScorePercent(LongInt(GetCoarseMapValue(TileX,TileY)),12),12);
         G.CurrentB:=G.CurrentB^.Next;
       end;
     end;
@@ -1674,10 +1679,11 @@ begin
       begin
         with G.CurrentB^ do
         begin
-          N1A:=ComputeCategoryValueRatioScore((N16*100) div (LongInt(PKinds1(BuildingAttributesPtr)^[N00].V6)*30),N01,
-            ShortInt(DATEN.GetTileStatisticsCategory(N00)));
-          N14:=QuantizeCategoryValueBand((N16*100) div (LongInt(PKinds1(BuildingAttributesPtr)^[N00].V6)*30),
-            ShortInt(DATEN.GetTileStatisticsCategory(N00)));
+          ValueRatioScore:=ComputeCategoryValueRatioScore((N16*100) div (LongInt(PKinds1(BuildingAttributesPtr)
+            ^[Kind].V6)*30),N01,
+            ShortInt(DATEN.GetTileStatisticsCategory(Kind)));
+          ValueBand:=QuantizeCategoryValueBand((N16*100) div (LongInt(PKinds1(BuildingAttributesPtr)^[Kind].V6)*30),
+            ShortInt(DATEN.GetTileStatisticsCategory(Kind)));
         end;
         G.CurrentB:=G.CurrentB^.Next;
       end;
@@ -1693,14 +1699,14 @@ begin
           while G.RefB<>nil do
           begin
             with G.RefB^.Data^ do
-              if DATEN.ClassCategories[PKinds1(BuildingAttributesPtr)^[N00].Category]=1 then
-                Boards[0].Full.CategoryRows[ShortInt(DATEN.GetTileStatisticsCategory(N00))].Bands[N14]:=
-                  Boards[0].Full.CategoryRows[ShortInt(DATEN.GetTileStatisticsCategory(N00))].Bands[N14]+
-                  PKinds1(BuildingAttributesPtr)^[N00].V6
-              else if DATEN.ClassCategories[PKinds1(BuildingAttributesPtr)^[N00].Category]=2 then
-                Boards[0].Full.CategoryValues[ShortInt(DATEN.GetTileStatisticsCategory(N00))]:=
-                  Boards[0].Full.CategoryValues[ShortInt(DATEN.GetTileStatisticsCategory(N00))]+PKinds1(
-    BuildingAttributesPtr)^[N00].V6;
+              if DATEN.ClassCategories[PKinds1(BuildingAttributesPtr)^[Kind].Category]=1 then
+                Boards[0].Full.CategoryRows[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Bands[ValueBand]:=
+                  Boards[0].Full.CategoryRows[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Bands[ValueBand]+
+                  PKinds1(BuildingAttributesPtr)^[Kind].V6
+              else if DATEN.ClassCategories[PKinds1(BuildingAttributesPtr)^[Kind].Category]=2 then
+                Boards[0].Full.CategoryValues[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]:=
+                  Boards[0].Full.CategoryValues[ShortInt(DATEN.GetTileStatisticsCategory(Kind))]+PKinds1(
+    BuildingAttributesPtr)^[Kind].V6;
             G.RefB:=G.RefB^.Next;
           end;
           for G.Choice:=0 to 2 do
@@ -1722,30 +1728,30 @@ begin
           begin
             with G.RefB^.Data^ do
             begin
-              if DATEN.ClassCategories[PKinds1(BuildingAttributesPtr)^[N00].Category]=1 then
+              if DATEN.ClassCategories[PKinds1(BuildingAttributesPtr)^[Kind].Category]=1 then
     G.AccA:=ApplyWeightedScoreFactor(
       ApplyWeightedScoreFactor(
       ApplyWeightedScoreFactor(
       ApplyWeightedScoreFactor(
       ApplyWeightedScoreFactor(50,NormalizeScorePercent(LongInt(ComputeClampedHalfPercentRatio(Boards[2].Full.Total,
-        Boards[0].Full.CategoryRows[ShortInt(DATEN.GetTileStatisticsCategory(N00))].Total)),13),13),
-       NormalizeScorePercent(LongInt(ComputeClampedHalfPercentRatio(Boards[2].Full.Bands[N14],
-        Boards[0].Full.CategoryRows[ShortInt(DATEN.GetTileStatisticsCategory(N00))].Bands[N14])),14),14),
-       NormalizeScorePercent(LongInt(PPlayerStats1(ActorStatusPtr)^.Rates[TileOwnerIdMap^[NX,NY]]),15),15),
-       NormalizeScorePercent(LongInt(PPlayerStats1(ActorStatusPtr)^.Counts[TileOwnerIdMap^[NX,NY]]),16),16),
+        Boards[0].Full.CategoryRows[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total)),13),13),
+       NormalizeScorePercent(LongInt(ComputeClampedHalfPercentRatio(Boards[2].Full.Bands[ValueBand],
+        Boards[0].Full.CategoryRows[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Bands[ValueBand])),14),14),
+       NormalizeScorePercent(LongInt(PPlayerStats1(ActorStatusPtr)^.Rates[TileOwnerIdMap^[TileX,TileY]]),15),15),
+       NormalizeScorePercent(LongInt(PPlayerStats1(ActorStatusPtr)^.Counts[TileOwnerIdMap^[TileX,TileY]]),16),16),
        NormalizeScorePercent(LongInt(PGlobalAccountingView(GlobalAccountingSlot.State)^.V19A),17),17)
               else G.AccA:=ApplyWeightedScoreFactor(
       ApplyWeightedScoreFactor(
       ApplyWeightedScoreFactor(
       ApplyWeightedScoreFactor(50,NormalizeScorePercent(LongInt(ComputeClampedHalfPercentRatio(Boards[2].Full.Total,
-        Boards[0].Full.CategoryValues[ShortInt(DATEN.GetTileStatisticsCategory(N00))])),18),18),
-       NormalizeScorePercent(LongInt(PPlayerStats1(ActorStatusPtr)^.Rates[TileOwnerIdMap^[NX,NY]]),19),19),
-       NormalizeScorePercent(LongInt(PPlayerStats1(ActorStatusPtr)^.Counts[TileOwnerIdMap^[NX,NY]]),20),20),
+        Boards[0].Full.CategoryValues[ShortInt(DATEN.GetTileStatisticsCategory(Kind))])),18),18),
+       NormalizeScorePercent(LongInt(PPlayerStats1(ActorStatusPtr)^.Rates[TileOwnerIdMap^[TileX,TileY]]),19),19),
+       NormalizeScorePercent(LongInt(PPlayerStats1(ActorStatusPtr)^.Counts[TileOwnerIdMap^[TileX,TileY]]),20),20),
        NormalizeScorePercent(LongInt(PGlobalAccountingView(GlobalAccountingSlot.State)^.V19A),21),21);
               G.AccB:=ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(LongInt(Byte(DATEN.G004C)),
-                LongInt(N1A),22),G.AccA,23);
-              N10:=MinInt32(PKinds1(BuildingAttributesPtr)^[N00].V6,
-                (PKinds1(BuildingAttributesPtr)^[N00].V6*G.AccB+50) div 100);
+                LongInt(ValueRatioScore),22),G.AccA,23);
+              N10:=MinInt32(PKinds1(BuildingAttributesPtr)^[Kind].V6,
+                (PKinds1(BuildingAttributesPtr)^[Kind].V6*G.AccB+50) div 100);
             end;
             G.RefB:=G.RefB^.Next;
           end;
@@ -1776,11 +1782,12 @@ begin
           begin
             with G.RefB^.Data^ do
             begin
-              G.Choice:=ShortInt(DATEN.GetTileStatisticsCategory(N00));
-              case DATEN.ClassCategories[PKinds1(BuildingAttributesPtr)^[N00].Category] of
+              G.Choice:=ShortInt(DATEN.GetTileStatisticsCategory(Kind));
+              case DATEN.ClassCategories[PKinds1(BuildingAttributesPtr)^[Kind].Category] of
                 1:begin
                   Boards[2].Full.CategoryRows[G.Choice].Total:=Boards[2].Full.CategoryRows[G.Choice].Total+N10;
-                  Boards[2].Full.CategoryRows[G.Choice].Bands[N14]:=Boards[2].Full.CategoryRows[G.Choice].Bands[N14]+N10;
+                  Boards[2].Full.CategoryRows[G.Choice].Bands[ValueBand]:=
+                    Boards[2].Full.CategoryRows[G.Choice].Bands[ValueBand]+N10;
                 end;
                 2:Boards[2].Full.CategoryValues[G.Choice]:=Boards[2].Full.CategoryValues[G.Choice]+N10;
               end;
@@ -1839,25 +1846,27 @@ begin
           while G.RefB<>nil do
           begin
             with G.RefB^.Data^ do
-              if not (N00 in Init.Blocked2) and not (N00 in Init.Blocked1) then
+              if not (Kind in Init.Blocked2) and not (Kind in Init.Blocked1) then
               begin
-                G.Choice:=ShortInt(DATEN.GetTileStatisticsCategory(N00));
-                case DATEN.ClassCategories[PKinds1(BuildingAttributesPtr)^[N00].Category] of
+                G.Choice:=ShortInt(DATEN.GetTileStatisticsCategory(Kind));
+                case DATEN.ClassCategories[PKinds1(BuildingAttributesPtr)^[Kind].Category] of
                   1:begin
-                    if Boards[2].Full.CategoryRows[G.Choice].Bands[N14]=Boards[3].Full.CategoryRows[G.Choice].Bands[N14] then
+                    if Boards[2].Full.CategoryRows[G.Choice].Bands[ValueBand]=
+                      Boards[3].Full.CategoryRows[G.Choice].Bands[ValueBand] then
                       N0C:=N10
-                    else if Boards[2].Full.CategoryRows[G.Choice].Bands[N14]>0 then
+                    else if Boards[2].Full.CategoryRows[G.Choice].Bands[ValueBand]>0 then
                     begin
-                      G.Temp:=Boards[3].Full.CategoryRows[G.Choice].Bands[N14]*N10;
-                      G.CB0[G.Choice,N14]:=G.CB0[G.Choice,N14]+
-                        G.Temp mod Boards[2].Full.CategoryRows[G.Choice].Bands[N14];
-                      N0C:=G.Temp div Boards[2].Full.CategoryRows[G.Choice].Bands[N14];
-                      if G.CB0[G.Choice,N14]>=Boards[2].Full.CategoryRows[G.Choice].Bands[N14] then
+                      G.Temp:=Boards[3].Full.CategoryRows[G.Choice].Bands[ValueBand]*N10;
+                      G.CB0[G.Choice,ValueBand]:=G.CB0[G.Choice,ValueBand]+
+                        G.Temp mod Boards[2].Full.CategoryRows[G.Choice].Bands[ValueBand];
+                      N0C:=G.Temp div Boards[2].Full.CategoryRows[G.Choice].Bands[ValueBand];
+                      if G.CB0[G.Choice,ValueBand]>=Boards[2].Full.CategoryRows[G.Choice].Bands[ValueBand] then
                       begin
                         Inc(N0C);
-                        G.CB0[G.Choice,N14]:=G.CB0[G.Choice,N14]-Boards[2].Full.CategoryRows[G.Choice].Bands[N14];
+                        G.CB0[G.Choice,ValueBand]:=G.CB0[G.Choice,ValueBand]-
+                          Boards[2].Full.CategoryRows[G.Choice].Bands[ValueBand];
                       end;
-                      N0C:=MinInt32(N0C,PKinds1(BuildingAttributesPtr)^[N00].V6);
+                      N0C:=MinInt32(N0C,PKinds1(BuildingAttributesPtr)^[Kind].V6);
                     end;
                   end;
                   2:begin
@@ -1872,7 +1881,7 @@ begin
                         Inc(N0C);
                         G.Tail[G.Choice]:=G.Tail[G.Choice]-Boards[2].Full.CategoryValues[G.Choice];
                       end;
-                      N0C:=MinInt32(N0C,PKinds1(BuildingAttributesPtr)^[N00].V6);
+                      N0C:=MinInt32(N0C,PKinds1(BuildingAttributesPtr)^[Kind].V6);
                     end;
                   end;
                 end;
@@ -1887,7 +1896,7 @@ begin
       G.CurrentB:=RootB;
       while G.CurrentB<>nil do
       begin
-        with G.CurrentB^ do N15:=(N0C*100) div PKinds1(BuildingAttributesPtr)^[N00].V6;
+        with G.CurrentB^ do N15:=(N0C*100) div PKinds1(BuildingAttributesPtr)^[Kind].V6;
         G.CurrentB:=G.CurrentB^.Next;
       end;
     end;
@@ -1901,18 +1910,18 @@ begin
         with G.CurrentB^ do
         begin
           G.CountA:=N15;
-          if G.CountA div 10<>Integer(TileRatingMap^[NX,NY]) div 10 then G.Changed:=True
+          if G.CountA div 10<>Integer(TileRatingMap^[TileX,TileY]) div 10 then G.Changed:=True
           else G.Changed:=False;
-          for G.J:=NX to PDescs1(Sel10Board)^[N00].Width+NX-1 do
-            for G.K:=NY to PDescs1(Sel10Board)^[N00].Height+NY-1 do
+          for G.J:=TileX to PAccountingFootprintViews(Sel10Board)^[Kind].Width+TileX-1 do
+            for G.K:=TileY to PAccountingFootprintViews(Sel10Board)^[Kind].Height+TileY-1 do
               TileRatingMap^[G.J,G.K]:=G.CountA;
           if G.Changed then
           begin
-            UEMAP2.RefreshOverviewMode4Area(NX,NY,PDescs1(Sel10Board)^[N00].Width+NX-1,
-              PDescs1(Sel10Board)^[N00].Height+NY-1,@PViewport1(OverviewMapFormPtr)^);
+            UEMAP2.RefreshOverviewMode4Area(TileX,TileY,PAccountingFootprintViews(Sel10Board)^[Kind].Width+TileX-1,
+              PAccountingFootprintViews(Sel10Board)^[Kind].Height+TileY-1,@PViewport1(OverviewMapFormPtr)^);
             if DATEN.MapOverlayFlags[1]<>0 then
-              DARSTELL.RedrawMapBetweenPoints(NX,NY,PDescs1(Sel10Board)^[N00].Width+NX-1,
-                PDescs1(Sel10Board)^[N00].Height+NY-1);
+              DARSTELL.RedrawMapBetweenPoints(TileX,TileY,PAccountingFootprintViews(Sel10Board)^[Kind].Width+TileX-1,
+                PAccountingFootprintViews(Sel10Board)^[Kind].Height+TileY-1);
           end;
         end;
         G.CurrentB:=G.CurrentB^.Next;
@@ -1924,9 +1933,9 @@ begin
       while G.CurrentB<>nil do
       begin
         with G.CurrentB^ do
-          if PKinds1(BuildingAttributesPtr)^[N00].Category=2 then
-            G.Rows[2,TileOwnerIdMap^[NX,NY]]:=G.Rows[2,TileOwnerIdMap^[NX,NY]]+(LongInt(N15)*N16+50) div 100
-          else G.Rows[3,TileOwnerIdMap^[NX,NY]]:=G.Rows[3,TileOwnerIdMap^[NX,NY]]+(LongInt(N15)*N16+50) div 100;
+          if PKinds1(BuildingAttributesPtr)^[Kind].Category=2 then
+            G.Rows[2,TileOwnerIdMap^[TileX,TileY]]:=G.Rows[2,TileOwnerIdMap^[TileX,TileY]]+(LongInt(N15)*N16+50) div 100
+          else G.Rows[3,TileOwnerIdMap^[TileX,TileY]]:=G.Rows[3,TileOwnerIdMap^[TileX,TileY]]+(LongInt(N15)*N16+50) div 100;
         G.CurrentB:=G.CurrentB^.Next;
       end;
     end;
@@ -1935,9 +1944,11 @@ begin
       while G.CurrentB<>nil do
       begin
         with G.CurrentB^ do
-          if PKinds1(BuildingAttributesPtr)^[N00].Category=2 then
-            G.Rows[6,TileOwnerIdMap^[NX,NY]]:=G.Rows[6,TileOwnerIdMap^[NX,NY]]+PCoeffs1(BuildingPricesPtr)^[N00].V4
-          else G.Rows[7,TileOwnerIdMap^[NX,NY]]:=G.Rows[7,TileOwnerIdMap^[NX,NY]]+PCoeffs1(BuildingPricesPtr)^[N00].V4;
+          if PKinds1(BuildingAttributesPtr)^[Kind].Category=2 then
+            G.Rows[6,TileOwnerIdMap^[TileX,TileY]]:=G.Rows[6,TileOwnerIdMap^[TileX,TileY]]+PCoeffs1(
+              BuildingPricesPtr)^[Kind].V4
+          else G.Rows[7,TileOwnerIdMap^[TileX,TileY]]:=G.Rows[7,TileOwnerIdMap^[TileX,TileY]]+PCoeffs1(
+            BuildingPricesPtr)^[Kind].V4;
         G.CurrentB:=G.CurrentB^.Next;
       end;
     end;
@@ -1970,7 +1981,8 @@ begin
       begin
         with G.CurrentB^ do
           if (N07>0) and
-            (Financial.Wear[ShortInt(DATEN.ClassCategories[PKinds1(BuildingAttributesPtr)^[N00].Category])]>Word(Random(100)))
+            (Financial.Wear[ShortInt(DATEN.ClassCategories[PKinds1(BuildingAttributesPtr)^[Kind].Category])
+              ]>Word(Random(100)))
         then Dec(N07);
         G.CurrentB:=G.CurrentB^.Next;
       end;
@@ -1982,15 +1994,15 @@ begin
         G.CurrentA:=RootA;
         while G.CurrentA<>nil do
         begin
-          with G.CurrentA^ do CountA[TileOwnerIdMap^[NX,NY]]:=CountA[TileOwnerIdMap^[NX,
-    NY]]+PKinds1(BuildingAttributesPtr)^[N00].V6;
+          with G.CurrentA^ do CountA[TileOwnerIdMap^[TileX,TileY]]:=CountA[TileOwnerIdMap^[TileX,
+    TileY]]+PKinds1(BuildingAttributesPtr)^[Kind].V6;
           G.CurrentA:=G.CurrentA^.Next;
         end;
         G.CurrentB:=RootB;
         while G.CurrentB<>nil do
         begin
-          with G.CurrentB^ do CountB[TileOwnerIdMap^[NX,NY]]:=CountB[TileOwnerIdMap^[NX,
-    NY]]+PKinds1(BuildingAttributesPtr)^[N00].V6;
+          with G.CurrentB^ do CountB[TileOwnerIdMap^[TileX,TileY]]:=CountB[TileOwnerIdMap^[TileX,
+    TileY]]+PKinds1(BuildingAttributesPtr)^[Kind].V6;
           G.CurrentB:=G.CurrentB^.Next;
         end;
       end;
@@ -2001,9 +2013,9 @@ begin
       while G.CurrentB<>nil do
       begin
         with G.CurrentB^ do
-          PPlayerStats1(ActorStatusPtr)^.Averages[TileOwnerIdMap^[NX,NY]]:=PPlayerStats1(ActorStatusPtr)
-            ^.Averages[TileOwnerIdMap^[NX,NY]]+
-        LongInt(N1A)*PKinds1(BuildingAttributesPtr)^[N00].V6;
+          PPlayerStats1(ActorStatusPtr)^.Averages[TileOwnerIdMap^[TileX,TileY]]:=PPlayerStats1(ActorStatusPtr)
+            ^.Averages[TileOwnerIdMap^[TileX,TileY]]+
+        LongInt(ValueRatioScore)*PKinds1(BuildingAttributesPtr)^[Kind].V6;
         G.CurrentB:=G.CurrentB^.Next;
       end;
       for G.I:=1 to Init.Owners do
@@ -2072,7 +2084,7 @@ DATEN.ArmTimedEvent
       G.CurrentB:=RootB;
       while G.CurrentB<>nil do
       begin
-        case G.CurrentB^.N00 of
+        case G.CurrentB^.Kind of
           26:case Random(2) of 0:AdjustOriginActorsNearClearRegionTile(17);1:AdjustOriginActorsNearClearRegionTile(18);end;
           10:case Random(2) of 0:AdjustOriginActorsNearClearRegionTile(21);1:AdjustOriginActorsNearClearRegionTile(22);end;
           27:case Random(2) of 0:AdjustOriginActorsNearClearRegionTile(19);1:AdjustOriginActorsNearClearRegionTile(20);end;
@@ -2086,9 +2098,9 @@ DATEN.ArmTimedEvent
       while G.CurrentA<>nil do
       begin
         with G.CurrentA^ do
-          if TileOwnerIdMap^[NX,NY]<>1 then
-            if PKinds1(BuildingAttributesPtr)^[N00].V6=N10 then N12:=DATEN.StepFeeUp(N12)
-            else if N16<100 then N12:=DATEN.StepFeeDown(N12);
+          if TileOwnerIdMap^[TileX,TileY]<>1 then
+            if PKinds1(BuildingAttributesPtr)^[Kind].V6=N10 then Fee:=DATEN.StepFeeUp(Fee)
+            else if N16<100 then Fee:=DATEN.StepFeeDown(Fee);
         G.CurrentA:=G.CurrentA^.Next;
       end;
     end;
@@ -2097,9 +2109,9 @@ DATEN.ArmTimedEvent
       while G.CurrentB<>nil do
       begin
         with G.CurrentB^ do
-          if TileOwnerIdMap^[NX,NY]<>1 then
-            if N15=100 then N16:=DATEN.StepPriceUp(N16,N00)
-            else if N1A<100 then N16:=DATEN.StepPriceDown(N16);
+          if TileOwnerIdMap^[TileX,TileY]<>1 then
+            if N15=100 then N16:=DATEN.StepPriceUp(N16,Kind)
+            else if ValueRatioScore<100 then N16:=DATEN.StepPriceDown(N16);
         G.CurrentB:=G.CurrentB^.Next;
       end;
     end;
@@ -2145,8 +2157,8 @@ var
   Balance:TBalance1 absolute Pad64C2;
   CursorA:PExpiry1 absolute G4C8A;
   CursorB:PExpiry1 absolute G4C8E;
-  RootA:PExpiry1 absolute W6F10;
-  RootB:PExpiry1 absolute W6F14;
+  RootA:PExpiry1 absolute FirstRegionChildHeadOffset;
+  RootB:PExpiry1 absolute SecondRegionChildHeadOffset;
 begin
   with PAccount1(FinanceMenuFormPtr)^ do
   begin
@@ -2237,7 +2249,7 @@ type
   PPlacementFootprintViews=^TPlacementFootprintViews;
 var
   Current,Following:TTimedPlacementPointerView;
-  PendingPlacements:PTimedPlacementView absolute W6F08;
+  PendingPlacements:PTimedPlacementView absolute PlacementHeadOffset;
 begin
   Current.Value:=PendingPlacements;
   while Current.Value<>nil do
