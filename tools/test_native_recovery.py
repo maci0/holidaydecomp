@@ -627,7 +627,7 @@ _LINKED_DATA = {
     0x6076: ('SpriteDescriptorIndex', 0), 0x6080: ('ProjectedCornerHeight', 0), 0x6081: ('ProjectedTileVariant', 0),
     0x6084: ('ElevationPixelOffset', 0), 0x6FEA: ('ActorSpriteMetricsTablePtr', 0),
     0x6FFA: ('ProjectedTileRow', 0), 0x6FFC: ('ProjectedTileColumn', 0),
-    **{address: ('Pad7004', address - 0x7004) for address in range(0x7004, 0x7040, 2)},
+    **{address: ('SpriteRenderScratchStorage', address - 0x7004) for address in range(0x7004, 0x7040, 2)},
     0x00AC: ('RenderOptionStorage', 8), 0x54DE: ('Pad54DC', 2),
     0x5530: ('ViewportOriginX', 0), 0x5532: ('ViewportOriginY', 0), 0x5534: ('ViewportParityBias', 0),
     0x5FCE: ('GroundAtlasDC', 0), 0x667E: ('SlopeRotationTablePtr', 0), 0x668A: ('RowStepXTablePtr', 0),
@@ -1992,7 +1992,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(sum(target == (10, 0x0997) for target in native_calls.values()), 5)
         self.assertEqual(sum(target == provider for target in actual_calls.values()), 5)
         bindings = {0x66C0: ('SlopeRotationTablePtr', 0x42), 0x66C1: ('SlopeRotationTablePtr', 0x43),
-                    0x702A: ('Pad7004', 0x26)}
+                    0x702A: ('SpriteRenderScratchStorage', 0x26)}
         packets = ((3, 0x0E4D, 0x0E79, 12, 'BAUMENU.DrawBuildingPreview'),
                    (10, 0x0E68, 0x1233, 14, 'DARSTELL.RenderMapColumns'),
                    (10, 0x0E68, 0x1FB0, 14, 'DARSTELL.RenderMapColumns'),
@@ -5743,7 +5743,7 @@ class NativeRecoveryTest(unittest.TestCase):
                 table_sites.append(ins.disp)
             elif ins.mnemonic == 'mov' and ins.op_str in ('di, 0x3a17', 'di, 0x702a'):
                 site = ins.address + ins.imm_offset
-                expected = entry - 2 if ins.op_str == 'di, 0x3a17' else symbols['Pad7004'][1] + 0x26
+                expected = entry - 2 if ins.op_str == 'di, 0x3a17' else symbols['SpriteRenderScratchStorage'][1] + 0x26
                 self.assertEqual(struct.unpack_from('<H', actual, site)[0], expected)
                 fields.update(range(site, site + ins.imm_size))
                 (literal_sites if ins.op_str == 'di, 0x3a17' else address_sites).append(site)

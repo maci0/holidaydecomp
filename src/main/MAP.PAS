@@ -217,6 +217,24 @@ const
   CreditWindowSlot = 16;
   PauseWindowSlot = 17;
 type
+  TSpriteRenderStateView = packed record
+    Prefix: array[0..5] of Byte;
+    MaskX, MaskY, Width, SourceX, SourceY, Top, Left, BaseY, Height, DrawHeight: Integer;
+    Sheet, Pattern, OffsetX, Elevation: Integer;
+    UnresolvedBeforeKind: array[0..3] of Byte;
+    Kind: Byte;
+    UnresolvedAfterKind: Byte;
+    ClipHeight, ClipWidth, ClipMaskX, ClipMaskY, ClipSourceX, ClipSourceY: Integer;
+    UnresolvedBeforeClipPosition: array[0..1] of Byte;
+    ClipX, ClipY: Integer;
+  end;
+  TSpriteBackgroundScratchView = packed record
+    Prefix: array[0..39] of Byte;
+    ClipHeight, ClipWidth, ClipMaskX, ClipMaskY: Word;
+    SkippedBeforeScreen: array[0..5] of Byte;
+    ScreenX, ScreenY: Integer;
+    UnresolvedTail: array[0..1] of Byte;
+  end;
   TSharedBitmapSlots = packed record
     BackgroundCanvasDC: Word;
     PalmAtlasBitmap, AircraftAtlasBitmap, GroundAtlasBitmap: Pointer;
@@ -252,6 +270,8 @@ type
 const
   FileMenuStorageSizeCheck = 1 div Ord(SizeOf(TFileMenuStorageView) = 18);
   SharedBitmapStorageSizeCheck = 1 div Ord(SizeOf(TSharedBitmapSlots) = 70);
+  SpriteRenderStateSizeCheck = 1 div Ord(SizeOf(TSpriteRenderStateView) = 58);
+  SpriteBackgroundScratchSizeCheck = 1 div Ord(SizeOf(TSpriteBackgroundScratchView) = 60);
   AdditionalBitmapStorageSizeCheck = 1 div Ord(SizeOf(TAdditionalBitmapSlots) = 16);
 
 var
@@ -626,7 +646,8 @@ var
   ProjectedTileColumn: Word;
   VisibleActorCount: SmallInt;
   VisibleActorsPtr: PCell17;
-  Pad7004: array[0..59] of Byte;
+  SpriteRenderScratchStorage: array[0..59] of Byte;
+  SpriteBackgroundScratch: TSpriteBackgroundScratchView absolute SpriteRenderScratchStorage;
   SpawnOriginLowWord: Word;
   SpawnOriginHighWord: Word;
   PointerInputStorage: array[0..11] of Byte;

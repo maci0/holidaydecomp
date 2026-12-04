@@ -1311,6 +1311,21 @@ def data_includes(blocks, support, aliases) -> dict[str, str]:
             views[position:position] = ['{$IFDEF ENGLISH}', *extra_views, '{$ENDIF}']
         if views:
             text += '\nvar\n' + '\n'.join(views) + '\n'
+        if unit == 'DATEN':
+            text += (
+                '\n'
+                '\n'
+                'type\n'
+                '  TTerrainSlopeHeightTable = array[0..18] of Integer;\n'
+                '  TTerrainSlopeHeightView = packed record\n'
+                '    Prefix: array[0..7] of Byte;\n'
+                '    Values: TTerrainSlopeHeightTable;\n'
+                '  end;\n'
+                'const\n'
+                '  TerrainSlopeHeightViewSizeCheck = 1 div Ord(SizeOf(TTerrainSlopeHeightView) = 46);\n'
+                'var\n'
+                '  TerrainSlopeHeights: TTerrainSlopeHeightView absolute RenderOptionStorage;\n'
+            )
         if unit == 'SCHIRM':
             text += (
                 '\n'

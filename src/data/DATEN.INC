@@ -523,3 +523,15 @@ var
   ModeDeactivationButtonIndices: array[6..22] of ShortInt absolute Data1400_L00F8;
   StockInitializedBuildingKinds: UIBASE.TByteSet absolute BasePriceCappedBuildingKinds;
   MapImageHeightSaveWord: Word absolute MapImageHeightWord;
+
+
+type
+  TTerrainSlopeHeightTable = array[0..18] of Integer;
+  TTerrainSlopeHeightView = packed record
+    Prefix: array[0..7] of Byte;
+    Values: TTerrainSlopeHeightTable;
+  end;
+const
+  TerrainSlopeHeightViewSizeCheck = 1 div Ord(SizeOf(TTerrainSlopeHeightView) = 46);
+var
+  TerrainSlopeHeights: TTerrainSlopeHeightView absolute RenderOptionStorage;

@@ -1845,11 +1845,9 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00113083 }
 procedure RecordActorSortEntry(ActorIndex: Word);
-type
-  PKey3083 = ^SmallInt;
 begin
   PSortedActorEntries(VisibleActorsPtr)^[VisibleActorCount].ActorIndex := ActorIndex;
-  PSortedActorEntries(VisibleActorsPtr)^[VisibleActorCount].Key := PKey3083(@Pad7004[$38])^;
+  PSortedActorEntries(VisibleActorsPtr)^[VisibleActorCount].Key := MAP.SpriteBackgroundScratch.ScreenY;
 end;
 {$F+}
 
@@ -1945,8 +1943,6 @@ type
   end;
   TBackgroundSpriteMetricTable = array[0..682] of TBackgroundSpriteMetrics;
   PBackgroundSpriteMetricTable = ^TBackgroundSpriteMetricTable;
-  THeights3496 = array[0..18] of Integer;
-  PHeights3496 = ^THeights3496;
 var
   Reserved: array[0..1] of Word;
   X, Y: Integer;
@@ -1956,16 +1952,16 @@ begin
   MAP.MainMapCanvasHandle := PMapImageWindowView(MAP.MainScreenFormPtr)^.Image.Canvas.Handle;
   X := PActorBackgroundSlots(MAP.Slots)^[ActorIndex].TileX;
   Y := PActorBackgroundSlots(MAP.Slots)^[ActorIndex].TileY;
-  PWordValue(@MAP.Pad7004[$28])^ :=
+  MAP.SpriteBackgroundScratch.ClipHeight :=
     PBackgroundSpriteMetricTable(MAP.ActorSpriteMetricsTablePtr)^[PActorBackgroundSlots(
     MAP.Slots)^[ActorIndex].SpriteIndex].Height;
-  PWordValue(@MAP.Pad7004[$2A])^ :=
+  MAP.SpriteBackgroundScratch.ClipWidth :=
     PBackgroundSpriteMetricTable(MAP.ActorSpriteMetricsTablePtr)^[PActorBackgroundSlots(
     MAP.Slots)^[ActorIndex].SpriteIndex].Width;
-  PWordValue(@MAP.Pad7004[$2C])^ :=
+  MAP.SpriteBackgroundScratch.ClipMaskX :=
     PBackgroundSpriteMetricTable(MAP.ActorSpriteMetricsTablePtr)^[PActorBackgroundSlots(
     MAP.Slots)^[ActorIndex].SpriteIndex].MaskX;
-  PWordValue(@MAP.Pad7004[$2E])^ :=
+  MAP.SpriteBackgroundScratch.ClipMaskY :=
     PBackgroundSpriteMetricTable(MAP.ActorSpriteMetricsTablePtr)^[PActorBackgroundSlots(
     MAP.Slots)^[ActorIndex].SpriteIndex].MaskY;
   case PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind of
@@ -1980,30 +1976,30 @@ begin
       MAP.ProjectedCornerHeight := GetViewCornerHeightOrZero(X, Y);
       MAP.ProjectedTileVariant := GetRotatedTileVariant(X, Y);
       MAP.ElevationPixelOffset := (Integer(MAP.ProjectedCornerHeight) - 1) * 9 +
-        PHeights3496(@DATEN.RenderOptionStorage[8])^[MAP.ProjectedTileVariant];
+        DATEN.TerrainSlopeHeights.Values[MAP.ProjectedTileVariant];
       if ActorIndex = 0 then
         MAP.ElevationPixelOffset := (Integer(MAP.ProjectedCornerHeight) - 1) * 9;
     end;
   end;
-  ProjectActorToScreenCoords(PScreenCoordinate(@MAP.Pad7004[$36])^, PScreenCoordinate(@MAP.Pad7004[$38])^, ActorIndex);
+  ProjectActorToScreenCoords(MAP.SpriteBackgroundScratch.ScreenX, MAP.SpriteBackgroundScratch.ScreenY, ActorIndex);
   PActorBackgroundSlots(MAP.Slots)^[ActorIndex].UnknownFlag14 := 0;
-  PActorBackgroundSlots(MAP.Slots)^[ActorIndex].ScreenLeft := PScreenCoordinate(@MAP.Pad7004[$36])^;
-  PActorBackgroundSlots(MAP.Slots)^[ActorIndex].ScreenTop := PScreenCoordinate(@MAP.Pad7004[$38])^;
-  PActorBackgroundSlots(MAP.Slots)^[ActorIndex].ScreenWidth := PWordValue(@MAP.Pad7004[$2A])^;
-  PActorBackgroundSlots(MAP.Slots)^[ActorIndex].ScreenHeight := PWordValue(@MAP.Pad7004[$28])^;
-  WinProcs.BitBlt(MAP.SharedBitmapSlots.BackgroundCanvasDC, PScreenCoordinate(@MAP.Pad7004[$36])^,
-        PScreenCoordinate(@MAP.Pad7004[$38])^, PWordValue(@MAP.Pad7004[$2A])^, PWordValue(@MAP.Pad7004[$28])^,
-        MAP.MainMapCanvasHandle, PScreenCoordinate(@MAP.Pad7004[$36])^, PScreenCoordinate(@MAP.Pad7004[$38])^, $00CC0020);
+  PActorBackgroundSlots(MAP.Slots)^[ActorIndex].ScreenLeft := MAP.SpriteBackgroundScratch.ScreenX;
+  PActorBackgroundSlots(MAP.Slots)^[ActorIndex].ScreenTop := MAP.SpriteBackgroundScratch.ScreenY;
+  PActorBackgroundSlots(MAP.Slots)^[ActorIndex].ScreenWidth := MAP.SpriteBackgroundScratch.ClipWidth;
+  PActorBackgroundSlots(MAP.Slots)^[ActorIndex].ScreenHeight := MAP.SpriteBackgroundScratch.ClipHeight;
+  WinProcs.BitBlt(MAP.SharedBitmapSlots.BackgroundCanvasDC, MAP.SpriteBackgroundScratch.ScreenX,
+        MAP.SpriteBackgroundScratch.ScreenY, MAP.SpriteBackgroundScratch.ClipWidth, MAP.SpriteBackgroundScratch.ClipHeight,
+        MAP.MainMapCanvasHandle, MAP.SpriteBackgroundScratch.ScreenX, MAP.SpriteBackgroundScratch.ScreenY, $00CC0020);
   if (PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind = 7) or
      (PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind = 8) or
      (PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind = 9) or
      (PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind = $2E) then
-    PScreenCoordinate(@MAP.Pad7004[$38])^ := PScreenCoordinate(@MAP.Pad7004[$38])^ + 2000;
+    MAP.SpriteBackgroundScratch.ScreenY := MAP.SpriteBackgroundScratch.ScreenY + 2000;
   if (PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind = 10) or
      (PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind = 11) or
      (PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind = 12) or
      (PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind = $2F) then
-    PScreenCoordinate(@MAP.Pad7004[$38])^ := PScreenCoordinate(@MAP.Pad7004[$38])^ + 1000;
+    MAP.SpriteBackgroundScratch.ScreenY := MAP.SpriteBackgroundScratch.ScreenY + 1000;
   if Integer(ActorIndex) > $23 then
     RecordActorSortEntry(ActorIndex);
 end;
@@ -2110,20 +2106,11 @@ type
   end;
   TRenderPatterns = array[0..0] of TRenderPattern;
   PRenderPatterns = ^TRenderPatterns;
-  TRenderState = packed record
-    Prefix: array[0..5] of Byte;
-    MaskX, MaskY, Width, SourceX, SourceY, Top, Left, BaseY, Height, DrawHeight: Integer;
-    Sheet, Pattern, OffsetX, Elevation, Opaque22, Opaque24: Integer;
-    Kind: Byte;
-    Pad2B: Byte;
-    ClipHeight, ClipWidth, ClipMaskX, ClipMaskY, ClipSourceX, ClipSourceY, Opaque34, ClipX, ClipY: Integer;
-  end;
   TRender1200 = packed record
     Prefix: array[0..1] of Byte;
     SpriteBase: array[0..9] of Byte;
     Height, OffsetX, MaskX, MaskY, SourceX, SourceY, HeightBias, Left: Integer;
   end;
-  TRenderHeightOffsets = packed record Prefix: array[0..7] of Byte; Values: array[0..3] of Integer; end;
   TRenderHandles = array[0..8] of Word;
   TRenderString = string;
   PRenderString = ^TRenderString;
@@ -2135,12 +2122,11 @@ var
   OriginY: Integer absolute MAP.ProjectedTileRow;
   Frame: Byte;
   Rows: TRenderRows absolute UBERMENU.Data3600;
-  Draw: TRenderState absolute MAP.Pad7004;
+  Draw: MAP.TSpriteRenderStateView absolute MAP.SpriteRenderScratchStorage;
   Root0: TRenderRoot absolute MAP.Pad54DC;
   Roots: TRenderRoots absolute MAP.Pad54EA;
   Patterns: PRenderPatterns absolute MAP.Pad54F6;
   TileData: TRender1200 absolute DATEN.PadData1200_0000;
-  HeightOffsets: TRenderHeightOffsets absolute DATEN.RenderOptionStorage;
   Handles: TRenderHandles absolute MAP.PalmAtlasDC;
   Suffix: TRenderSuffix absolute MAP.Pad734E;
 begin
@@ -2179,7 +2165,8 @@ begin
   else
     MAP.ProjectedCornerHeight := GetViewCornerHeightOrZero(X, Y);
     MAP.ProjectedTileVariant := GetRotatedTileVariant(X, Y);
-    MAP.ElevationPixelOffset := (MAP.ProjectedCornerHeight - 1) * 9 + HeightOffsets.Values[MAP.ProjectedTileVariant];
+    MAP.ElevationPixelOffset := (MAP.ProjectedCornerHeight - 1) * 9 +
+      DATEN.TerrainSlopeHeights.Values[MAP.ProjectedTileVariant];
     if SpriteOrActorIndex = 0 then MAP.ElevationPixelOffset := (MAP.ProjectedCornerHeight - 1) * 9;
   end;
   Draw.ClipX := PRenderSlots(Slots)^[SpriteOrActorIndex].ScreenLeft;

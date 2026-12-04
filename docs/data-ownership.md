@@ -19,8 +19,9 @@ and the reset incorrectly selected B18. Sound and auction readers/writers now
 use Kind explicitly; their compiled operand offsets remain unchanged.
 
 The background restore routines reuse this view for the native screen
-rectangles. Their local DC aliases refer to existing MAP.W5FE2 and the first
-word of MAP.Pad5FE4. RestoreCount aliases the existing word at MAP.ToolPreviewStorage;
+rectangles. Their local DC aliases refer to MAP.MainMapCanvasHandle and the
+background canvas handle in SharedBitmapStorage. RestoreCount aliases the
+existing ToolPreviewState.ActorCount word;
 the rejected Pad66CA[1540] expression addressed 6CCE instead of native 6FCE.
 Sorted restoration retains the existing six-byte index record and signed loop.
 These are typed views and uses, not additional storage owners. The
@@ -82,6 +83,19 @@ Word aliases in EREIGN name the first bank directly because Delphi 1 rejects
 unit-qualified record fields in an absolute declaration. The
 [bitmap probes](../tools/test_path_owners.py) check all field offsets and widths
 in both editions.
+
+## Sprite scratch and slope heights
+
+SpriteRenderScratchStorage retains its 60 bytes. The renderer uses the signed
+58-byte TSpriteRenderStateView, while SpriteBackgroundScratch views clipping
+dimensions as Words and screen coordinates as Integers. These overlapping
+views preserve the different native interpretations. Prefixes and unresolved
+bytes remain explicit, including the final two bytes outside the renderer view.
+
+DATEN.TerrainSlopeHeights overlays the existing 94-byte RenderOptionStorage.
+Its 46-byte view skips eight prefix bytes and names nineteen Integer height
+offsets. Both animation readers keep their original index expressions and
+reuse this view. The original initialized bytes and allocation remain unchanged.
 
 ## Main layout and file menu views
 
