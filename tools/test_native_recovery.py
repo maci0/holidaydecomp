@@ -6801,7 +6801,7 @@ class NativeRecoveryTest(unittest.TestCase):
                          0x646C: ('WindowUiStateStorage', 0x12), 0x74CC: ('Application', 2),
                          0x74CE: ('Screen', 0), 0x66CA: ('StartFormPtr', 0),
                          0x66CC: ('StartFormPtr', 2), 0x6610: ('Pad6600', 16),
-                         0x6604: ('Pad6600', 4), 0x6606: ('Pad6600', 6), 0x661E: ('Pad6616', 8),
+                         0x6604: ('Pad6600', 4), 0x6606: ('Pad6600', 6), 0x661E: ('EndMenuResourceStorage', 8),
                          0x6EEE: ('EndingMusicStateView', 4), 0x6600: ('Pad6600', 0),
                          0x6EE2: ('HighscoreFormPtr', 2), 0x6EE8: ('SelectedHighScoreCategory', 0),
                          0x737A: ('ContextHints', 0)})

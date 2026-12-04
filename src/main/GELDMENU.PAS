@@ -1,11 +1,8 @@
 unit Geldmenu;
-{ Reconstructed scaffold, holiday.exe code segment 14 (15560 bytes).
-  This is form unit for TGeldmenuform; the original kept its forms inside the segment's own  unit
-  (docs/tree.md).
-  Evidence: form TGeldmenuform, 3 components.
-  `uses` comes from this segment's relocation records, the class members
-  from RTTI and form streams. Known close-handler bodies are recovered;
-  other method bodies remain stubs. }
+{ Reconstructed Pascal unit for German code segment 14 (15560 bytes).
+  Role: form TGeldmenuform, 3 components.
+  Native RTTI and form streams preserve published class members.
+  Source ownership and language partitions: docs/source-layout.md. }
 {$F+}
 interface
 
@@ -1353,7 +1350,6 @@ procedure InitializeFinanceWindow(var Window);
 type
   TCommonFinanceLabels = array[0..23] of String; PCommonFinanceLabels = ^TCommonFinanceLabels;
   TFinanceWindowLabels = array[28..52] of String; PFinanceWindowLabels = ^TFinanceWindowLabels;
-  PFinanceAssetPathString = ^String;
 const
   FinanceWindowSizeCheck = 1 div Ord(SizeOf(TFinanceWindowStateView) = $7AF);
 var AccountIndex, GraphIndex: ShortInt; SampleIndex, SeriesIndex: Integer;

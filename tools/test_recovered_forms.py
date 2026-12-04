@@ -202,7 +202,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
 
     def test_ending_drag_requires_mode_two_and_uses_its_own_geometry(self) -> None:
         body = gen_tree._RECOVERED_METHOD_BODIES[("TEndeform", "EndeImageMouseMove")]
-        self.assertIn("if (MAP.Pad6616[8] = 2) and (ssLeft in Shift) then", body)
+        self.assertIn("if (MAP.EndMenuResources.PressedControlId = 2) and (ssLeft in Shift) then", body)
         self.assertIn("TControl(Self).Left :=", body)
         self.assertIn("TControl(Self).Top :=", body)
         self.assertNotIn("MAP.MainScreenFormPtr", body)
@@ -380,8 +380,8 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
     def test_end_window_hide_releases_both_existing_references(self) -> None:
         _, bodies = gen_tree.class_block(("TEndeform",), {},
                                         {"TEndeform": ("FormHide",)}, {})
-        self.assertIn("PEndMenuBitmapObjectSlot(@MAP.Pad6616[0])^.Free;", bodies)
-        self.assertIn("PEndMenuBitmapObjectSlot(@MAP.Pad6616[4])^.Free;", bodies)
+        self.assertIn("PEndMenuBitmapObjectSlot(@MAP.EndMenuResources.BackgroundBitmapPtr)^.Free;", bodies)
+        self.assertIn("PEndMenuBitmapObjectSlot(@MAP.EndMenuResources.PressedButtonsBitmapPtr)^.Free;", bodies)
         self.assertIn("DATEN.RestoreWindowEnabledStates;", bodies)
         self.assertNotIn("var\n", bodies)
 

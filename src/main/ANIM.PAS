@@ -1,10 +1,8 @@
 unit ANIM;
-{ Reconstructed scaffold, holiday.exe code segment 17 (35517 bytes).
-  This is unit; the original kept its forms inside the segment's own  unit (docs/tree.md).
-  Evidence: animdat1-4.dat, neintrag.dat: animation tables.
-  `uses` comes from this segment's relocation records, the class members
-  from RTTI and form streams. Recovered free bodies are listed in the
-  implementation; the other bodies are not recovered. }
+{ Reconstructed Pascal unit for German code segment 17 (35517 bytes).
+  Role: animdat1-4.dat, neintrag.dat: animation tables.
+  Native RTTI and form streams preserve published class members.
+  Source ownership and language partitions: docs/source-layout.md. }
 {$F+}
 interface
 
@@ -1930,7 +1928,6 @@ type
   TActorBackgroundSlots = array[0..1600] of TActorBackgroundSlot;
   PActorBackgroundSlots = ^TActorBackgroundSlots;
   PWordValue = ^Word;
-  PScreenCoordinate = ^Integer;
   PBackgroundBitmapSlot = ^Pointer;
   TMapImageWindowView = packed record
     Pad: array[0..$183] of Byte;

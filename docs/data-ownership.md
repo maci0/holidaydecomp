@@ -98,6 +98,15 @@ unit-qualified record fields in an absolute declaration. The
 [bitmap probes](../tools/test_path_owners.py) check all field offsets and widths
 in both editions.
 
+BitmapCanvases is a 36-byte span over the existing handle declarations from
+PalmAtlasDC through MainMapCanvasHandle. Its named Word fields retain the
+intervening storage and unresolved words. The span creates no allocation.
+
+EndMenuResources views the unchanged ten-byte EndMenuResourceStorage: the
+Exitform background bitmap pointer, BilButPr pressed-buttons bitmap pointer,
+pressed control byte and one unresolved byte. Loading, button handling and
+both bitmap releases share these fields. No cleanup behavior changes.
+
 ## Sprite scratch and slope heights
 
 SpriteRenderScratchStorage retains its 60 bytes. The renderer uses the signed
@@ -184,9 +193,9 @@ A backing allocation owns bytes. A pointer cast, absolute alias, overlapping rec
 
 DGROUP's stored bytes and loader-zeroed allocation are different domains; see [native format](native-format.md#dgroup-and-mapped-bytes). A DS-relative offset is not a packed instruction address.
 
-DataVal's `Set1358`, `Set1378`, `Set1418` and `Set1438` each view 32 bytes at the named offset in expanded DGROUP. They share the existing constant storage. The former `$CE` displacement compensation selected different bytes; a linker displacement must not change a view's backing. [Native recovery tests](../tools/test_native_recovery.py) check both the logical positions and every byte of these sets.
+DataVal's `TerrainLikeStructureKinds`, `TerrainDisplayStructureKinds`, `BasePriceCappedBuildingKinds` and `ResetAmountBuildingKinds` each view 32 bytes at their recorded offsets in expanded DGROUP. They share the existing constant storage. The former `$CE` displacement compensation selected different bytes; a linker displacement must not change a view's backing. [Native recovery tests](../tools/test_native_recovery.py) check both the logical positions and every byte of these sets.
 
-The `G1202`, `G1226`, `G12BE` and `G199E` views follow the same logical-offset rule. Their complete extents are 36, 152, 2 and 180 bytes; historical piece names such as `Arr1134` remain storage fragments rather than addresses for these views.
+The `TerrainSlopeTableOffsets`, `SlopeCornerHeightDeltas`, `MapImageHeightWord` and `NewsCategoryByMessageKind` views follow the same logical-offset rule. Their complete extents are 36, 152, 2 and 180 bytes; historical piece names such as `Arr1134` remain storage fragments rather than addresses for these views.
 
 ## Variant menu bounds
 

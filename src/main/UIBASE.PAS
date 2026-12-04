@@ -1,10 +1,8 @@
 unit UIBASE;
-{ Reconstructed scaffold, holiday.exe code segment 24 (7430 bytes).
-  This is unit; the original kept its forms inside the segment's own  unit (docs/tree.md).
-  Evidence: no strings, logic-only unit, name unknown.
-  `uses` comes from this segment's relocation records, the class members
-  from RTTI and form streams. Recovered free bodies are listed in the
-  implementation; the other bodies are not recovered. }
+{ Reconstructed Pascal unit for German code segment 24 (7430 bytes).
+  Role: no strings, logic-only unit, name unknown.
+  Native RTTI and form streams preserve published class members.
+  Source ownership and language partitions: docs/source-layout.md. }
 {$F+}
 interface
 
@@ -19,7 +17,6 @@ type
     Height: Integer;
     Enabled: Boolean;
   end;
-  PBooleanControlBoundsView = ^TBooleanControlBoundsView;
   TControlBoundsView = packed record
     Top, Left, Width, Height: SmallInt;
     Enabled: Byte;
@@ -40,13 +37,11 @@ type
     procedure Draw(C: Pointer); virtual;
     procedure RestoreBackground(C: Pointer; var Back: TBitmap); virtual;
   end;
-  PControlBoundsView = ^TControlBoundsView;
   TBitmapToggleCallView = object(TBitmapControlCallView)
     TextLabelFields: array[0..$103] of Byte;
     Selected: Byte;
     procedure OnStateChange; virtual;
   end;
-  PBitmapToggleCallView = ^TBitmapToggleCallView;
   TBitmapButtonCallView = object(TBitmapControlCallView)
     Pressed: Byte;
   end;
@@ -189,11 +184,9 @@ type
     procedure CallBaseDraw(C:Pointer);
     procedure CallBaseRestoreBackground(C:Pointer;var Back:TBitmap);
   end;
-  PBitmapControlBaseMethods = ^TBitmapControlBaseMethods;
   TPercentIndicatorBaseMethods = object(TBitmapPercentIndicator)
     procedure CallBaseDraw(C:Pointer);
   end;
-  PPercentIndicatorBaseMethods = ^TPercentIndicatorBaseMethods;
   TBitmapToggleBaseMethods = object(TBitmapToggle)
     procedure CallBaseDraw(C:Pointer);
     procedure CallBaseOnStateChange;
@@ -202,13 +195,11 @@ type
   TTextInputBaseMethods = object(TTextInput)
     procedure CallBaseDraw(C:Pointer);
   end;
-  PTextInputBaseMethods = ^TTextInputBaseMethods;
   TBitmapButtonBaseMethods = object(TBitmapButton)
     procedure CallBaseDraw(C:Pointer);
     function CallBaseHandleMouseDown(PointerX,PointerY:Word;C:Pointer):Boolean;
     function CallBaseHandleMouseUp(PointerX,PointerY:Word;C:Pointer):Boolean;
   end;
-  PBitmapButtonBaseMethods = ^TBitmapButtonBaseMethods;
   TBitmapSliderBaseMethods = object(TBitmapSlider)
     procedure CallBaseOnArrowPress;
     procedure CallBaseOnRelease;

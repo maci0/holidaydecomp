@@ -1,11 +1,8 @@
 unit Optionen;
-{ Reconstructed scaffold, holiday.exe code segment 12 (13272 bytes).
-  This is form unit for TOptionenform; the original kept its forms inside the segment's own  unit
-  (docs/tree.md).
-  Evidence: form TOptionenform, 1 components.
-  `uses` comes from this segment's relocation records, the class members
-  from RTTI and form streams. Known close-handler bodies are recovered;
-  other method bodies remain stubs. }
+{ Reconstructed Pascal unit for German code segment 12 (13272 bytes).
+  Role: form TOptionenform, 1 components.
+  Native RTTI and form streams preserve published class members.
+  Source ownership and language partitions: docs/source-layout.md. }
 {$F+}
 interface
 

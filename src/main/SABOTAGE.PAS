@@ -1,11 +1,8 @@
 unit Sabotage;
-{ Reconstructed scaffold, holiday.exe code segment 5 (15943 bytes).
-  This is form unit for TSabowin; the original kept its forms inside the segment's own  unit
-  (docs/tree.md).
-  Evidence: form TSabowin, 1 components.
-  `uses` comes from this segment's relocation records, the class members
-  from RTTI and form streams. Known close-handler bodies are recovered;
-  other method bodies remain stubs. }
+{ Reconstructed Pascal unit for German code segment 5 (15943 bytes).
+  Role: form TSabowin, 1 components.
+  Native RTTI and form streams preserve published class members.
+  Source ownership and language partitions: docs/source-layout.md. }
 {$F+}
 interface
 

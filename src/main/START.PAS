@@ -1,11 +1,8 @@
 unit Start;
-{ Reconstructed scaffold, holiday.exe code segment 11 (17387 bytes).
-  This is form unit for TStartform; the original kept its forms inside the segment's own  unit
-  (docs/tree.md).
-  Evidence: form TStartform, 1 components.
-  `uses` comes from this segment's relocation records, the class members
-  from RTTI and form streams. Known close-handler bodies are recovered;
-  other method bodies remain stubs. }
+{ Reconstructed Pascal unit for German code segment 11 (17387 bytes).
+  Role: form TStartform, 1 components.
+  Native RTTI and form streams preserve published class members.
+  Source ownership and language partitions: docs/source-layout.md. }
 {$F+}
 interface
 
@@ -282,9 +279,7 @@ type
     SkippedBeforeUnresolvedByte: array[0..$2B] of Byte;
     UnresolvedSelectionByte: Byte;
   end;
-  PUnusedSelectionInputView = ^TUnusedSelectionInputView;
   TUnusedStartWindowBytes=array[0..$3581]of Byte;
-  PUnusedStartWindowBytes=^TUnusedStartWindowBytes;
   TStartImageView = packed record
     Pad: array[0..0] of Byte;
   end;
@@ -308,7 +303,6 @@ type
     function HandleMouseDown(PointerX, PointerY: Word; Image: Pointer): Boolean; virtual;
     function HandleMouseUp(PointerX, PointerY: Word; Image: Pointer): Boolean; virtual;
   end;
-  PStartControlDispatchView = ^TStartControlDispatchView;
   { What MAP's BackgroundFormPtr points at: data-globals confirmed BackgroundFormPtr spans
     0x6456..0x6459 with WindowUiStateStorage after it, so no storage changes here:
     +0x184 holds the next Pointer and the second record carries

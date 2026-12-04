@@ -1,11 +1,8 @@
 unit Infoboxu;
-{ Reconstructed scaffold, holiday.exe code segment 7 (16296 bytes).
-  This is form unit for TInfobox2; the original kept its forms inside the segment's own  unit
-  (docs/tree.md).
-  Evidence: form TInfobox2, 1 components.
-  `uses` comes from this segment's relocation records, the class members
-  from RTTI and form streams. Known close-handler bodies are recovered;
-  other method bodies remain stubs. }
+{ Reconstructed Pascal unit for German code segment 7 (16296 bytes).
+  Role: form TInfobox2, 1 components.
+  Native RTTI and form streams preserve published class members.
+  Source ownership and language partitions: docs/source-layout.md. }
 {$F+}
 interface
 
@@ -23,7 +20,6 @@ type
     Selected: Byte;
     Tail: array[0..7] of Byte;
   end;
-  PCompassStateView = ^TCompassStateView;
   TCompassStateView = packed record
     Pad: array[0..$17B] of Byte;
     Image: TImage;
@@ -137,7 +133,6 @@ type
     SelectedIndex, ItemCount: Integer;
     FirstVisibleIndex: Word;
   end;
-  PEmbeddedControlListView = ^TEmbeddedControlListView;
   TMapLoaderButtonStorage = packed record
     Pad0: array[0..8] of Byte;
     Dispatch: PControlDispatchSlotsView;
@@ -902,7 +897,6 @@ end;
 procedure InitializeInfoBox(var Window);
 type
   TInfoBoxBitmapDirectory = string[247];
-  PInfoBoxBitmapDirectory = ^TInfoBoxBitmapDirectory;
 const
   InfoBoxStateSizeCheck = 1 div Ord(SizeOf(TInfoBoxState) = $1E7);
 var

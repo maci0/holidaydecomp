@@ -33,7 +33,7 @@ var Captured:array[0..19]of Word; StartCaptured:array[0..24]of Word; PathText:st
  MapsView,ScenarioView,SoundView:PDirectoryPath;
  ViewCaptured:array[0..18] of Word;
  BitmapCaptured:array[0..19]of Word;
- CompleteBitmapCaptured:array[0..51]of Word;
+ CompleteBitmapCaptured:array[0..71]of Word;
 procedure CaptureBitmapSlots;
 begin
  BitmapCaptured[0]:=Ofs(MAP.SharedBitmapStorage);
@@ -130,6 +130,26 @@ begin
  CompleteBitmapCaptured[49]:=SizeOf(MAP.AdditionalBitmapSlots.GroundAnimation2Bitmap);
  CompleteBitmapCaptured[50]:=Ofs(MAP.AdditionalBitmapSlots.AutoBitmap);
  CompleteBitmapCaptured[51]:=SizeOf(MAP.AdditionalBitmapSlots.AutoBitmap);
+ CompleteBitmapCaptured[52]:=Ofs(MAP.PalmAtlasDC);
+ CompleteBitmapCaptured[53]:=SizeOf(MAP.PalmAtlasDC);
+ CompleteBitmapCaptured[54]:=Ofs(MAP.BitmapCanvases);
+ CompleteBitmapCaptured[55]:=SizeOf(MAP.BitmapCanvases);
+ CompleteBitmapCaptured[56]:=Ofs(MAP.BitmapCanvases.GroundAnimation2Canvas);
+ CompleteBitmapCaptured[57]:=SizeOf(MAP.BitmapCanvases.GroundAnimation2Canvas);
+ CompleteBitmapCaptured[58]:=Ofs(MAP.BitmapCanvases.FlightCanvas);
+ CompleteBitmapCaptured[59]:=SizeOf(MAP.BitmapCanvases.FlightCanvas);
+ CompleteBitmapCaptured[60]:=Ofs(MAP.BitmapCanvases.MainCanvas);
+ CompleteBitmapCaptured[61]:=SizeOf(MAP.BitmapCanvases.MainCanvas);
+ CompleteBitmapCaptured[62]:=Ofs(MAP.EndMenuResourceStorage);
+ CompleteBitmapCaptured[63]:=SizeOf(MAP.EndMenuResourceStorage);
+ CompleteBitmapCaptured[64]:=Ofs(MAP.EndMenuResources);
+ CompleteBitmapCaptured[65]:=SizeOf(MAP.EndMenuResources);
+ CompleteBitmapCaptured[66]:=Ofs(MAP.EndMenuResources.BackgroundBitmapPtr);
+ CompleteBitmapCaptured[67]:=SizeOf(MAP.EndMenuResources.BackgroundBitmapPtr);
+ CompleteBitmapCaptured[68]:=Ofs(MAP.EndMenuResources.PressedButtonsBitmapPtr);
+ CompleteBitmapCaptured[69]:=SizeOf(MAP.EndMenuResources.PressedButtonsBitmapPtr);
+ CompleteBitmapCaptured[70]:=Ofs(MAP.EndMenuResources.PressedControlId);
+ CompleteBitmapCaptured[71]:=SizeOf(MAP.EndMenuResources.PressedControlId);
 end;
 procedure CaptureProjectedViews;
 begin
@@ -343,14 +363,17 @@ class PathOwnerTest(unittest.TestCase):
                 self.assertEqual(instructions[-1].address + instructions[-1].size, end)
                 values = [i.operands[-1].imm for i in instructions
                           if i.mnemonic == "mov" and len(i.operands) == 2 and i.operands[-1].type == X86_OP_IMM]
-                self.assertEqual(len(values), 52)
-                shared, additional = values[0], values[40]
+                self.assertEqual(len(values), 72)
+                shared, additional, canvases, end_menu = values[0], values[40], values[52], values[62]
                 self.assertEqual(values[::2], [
                     shared, shared, shared,
                     *[shared + offset for offset in (2, 6, 10, 14, 18, 22, 26, 30, 34, 38, 42, 46, 50, 54, 58, 62, 66)],
                     additional, additional, additional, additional + 4, additional + 8, additional + 12,
+                    canvases, canvases, canvases + 6, canvases + 30, canvases + 34,
+                    end_menu, end_menu, end_menu, end_menu + 4, end_menu + 8,
                 ])
-                self.assertEqual(values[1::2], [70, 70, 2, *([4] * 17), 16, 16, 4, 4, 4, 4])
+                self.assertEqual(values[1::2], [70, 70, 2, *([4] * 17), 16, 16, 4, 4, 4, 4,
+                                                2, 36, 2, 2, 2, 10, 10, 4, 4, 1])
 
     def test_start_caption_owners_keep_native_extents_and_byte_mode(self):
         import decompile

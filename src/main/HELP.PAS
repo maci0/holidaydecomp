@@ -1,11 +1,8 @@
 unit Help;
-{ Reconstructed scaffold, holiday.exe code segment 8 (16070 bytes).
-  This is form unit for THelpform; the original kept its forms inside the segment's own  unit
-  (docs/tree.md).
-  Evidence: form THelpform, 1 components.
-  `uses` comes from this segment's relocation records, the class members
-  from RTTI and form streams. Recovered free bodies are listed in the
-  implementation; the other bodies are not recovered. }
+{ Reconstructed Pascal unit for German code segment 8 (16070 bytes).
+  Role: form THelpform, 1 components.
+  Native RTTI and form streams preserve published class members.
+  Source ownership and language partitions: docs/source-layout.md. }
 {$F+}
 interface
 

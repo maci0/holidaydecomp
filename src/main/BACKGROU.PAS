@@ -1,10 +1,8 @@
 unit Backgrou;
-{ Reconstructed scaffold, holiday.exe code segment 0 (16333 bytes).
-  Curated form unit; original file name and unit boundary are not recovered.
-  Evidence: form THintergrund, 5 components.
-  `uses` comes from this segment's relocation records, the class members
-  from RTTI and form streams. FormCreate, FormClose, and two event forwarders are recovered;
-  other method bodies remain stubs. AppOnActivate takes Sender: TObject. }
+{ Reconstructed Pascal unit for German code segment 0 (16333 bytes).
+  Role: form THintergrund, 5 components.
+  Native RTTI and form streams preserve published class members.
+  Source ownership and language partitions: docs/source-layout.md. }
 {$F+}
 interface
 

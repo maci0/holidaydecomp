@@ -1,10 +1,8 @@
 unit BAUEN;
-{ Reconstructed scaffold, holiday.exe code segment 21 (15314 bytes).
-  This is unit; the original kept its forms inside the segment's own  unit (docs/tree.md).
-  Evidence: WLB*/WLT* road- and building-placement logic, Compbau.dat.
-  `uses` comes from this segment's relocation records, the class members
-  from RTTI and form streams. Recovered free bodies are listed in the
-  implementation; the other bodies are not recovered. }
+{ Reconstructed Pascal unit for German code segment 21 (15314 bytes).
+  Role: WLB*/WLT* road- and building-placement logic, Compbau.dat.
+  Native RTTI and form streams preserve published class members.
+  Source ownership and language partitions: docs/source-layout.md. }
 {$F+}
 interface
 
@@ -1815,7 +1813,6 @@ end;
 procedure LoadActorBuildingRules;
 type
   TRuleDirectory = string[145];
-  PRuleDirectory = ^TRuleDirectory;
   TBuildingRuleRows = array[0..12, 0..6] of Byte;
   PBuildingRuleRows = ^TBuildingRuleRows;
 var

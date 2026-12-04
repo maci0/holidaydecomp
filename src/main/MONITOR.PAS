@@ -1,28 +1,22 @@
 unit Monitor;
-{ Reconstructed scaffold, holiday.exe code segment 9 (16016 bytes).
-  This is form unit for TFernseher; the original kept its forms inside the segment's own  unit
-  (docs/tree.md).
-  Evidence: form TFernseher, 5 components.
-  `uses` comes from this segment's relocation records, the class members
-  from RTTI and form streams. Known close-handler bodies are recovered;
-  other method bodies remain stubs. }
+{ Reconstructed Pascal unit for German code segment 9 (16016 bytes).
+  Role: form TFernseher, 5 components.
+  Native RTTI and form streams preserve published class members.
+  Source ownership and language partitions: docs/source-layout.md. }
 {$F+}
 interface
 
 uses WinTypes, MPlayer, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils;
 
 type
-  PFar9 = ^TFar9;
   TFar9 = packed record
     Len: Byte;
     Data: array[0..255] of Byte;
   end;
-  PCharacter = ^Char;
   PWordValue = ^Word;
 
   PPointerSlot = ^Pointer;
   TArr9 = array[0..1023] of PChar;
-  PArr9 = ^TArr9;
   { 9:0x0A54 and 9:0x1FFD share this record: 0x11c = 284 bytes, ten header Words at 0x00..0x12 with 0x00
     and 0x02 the $FFFF empty sentinel, a 255-byte field at 0x14, one pad byte at 0x113, then the eight
     tail bytes 0x114..0x11b, so 20 + 255 + 1 + 8 = 284. Initialisation is per caller and not per type.
@@ -48,7 +42,6 @@ type
     EventPositionBits: Pointer;
     ReturnViewportOriginBits: Pointer;
   end;
-  PNewsQueueStorageEntry = ^TNewsQueueStorageEntry;
   TNewsQueueStorage = array[0..25] of TNewsQueueStorageEntry;
   PNewsQueueStorage = ^TNewsQueueStorage;
   TTVDragStateView = packed record

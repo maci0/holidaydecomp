@@ -1,11 +1,8 @@
 unit Ende;
-{ Reconstructed scaffold, holiday.exe code segment 4 (16212 bytes).
-  This is form unit for TEndeform; the original kept its forms inside the segment's own  unit
-  (docs/tree.md).
-  Evidence: form TEndeform, 1 components.
-  `uses` comes from this segment's relocation records, the class members
-  from RTTI and form streams. Known close-handler bodies are recovered;
-  other method bodies remain stubs. }
+{ Reconstructed Pascal unit for German code segment 4 (16212 bytes).
+  Role: form TEndeform, 1 components.
+  Native RTTI and form streams preserve published class members.
+  Source ownership and language partitions: docs/source-layout.md. }
 {$F+}
 interface
 
@@ -86,7 +83,7 @@ type
   PEndMenuBitmapSlot = ^Pointer;
 var Src, Dest: Word;
 begin
-  Src := Graphics.TBitmap(PEndMenuBitmapSlot(@MAP.Pad6616[0])^).Canvas.Handle;
+  Src := Graphics.TBitmap(PEndMenuBitmapSlot(@MAP.EndMenuResources.BackgroundBitmapPtr)^).Canvas.Handle;
   Dest := PEndMenuImageView(Window)^.Image.Canvas.Handle;
   WinProcs.BitBlt(Dest,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Left,
@@ -182,7 +179,7 @@ begin
   { Native callers supply 1/4/6; other source handles are undefined. }
   case ButtonIndex of
   1: Src := Graphics.TBitmap(MAP.ShutdownObjects[1]).Canvas.Handle;
-  6, 4: Src := Graphics.TBitmap(PEndMenuPointerSlot(@MAP.Pad6616[4])^).Canvas.Handle;
+  6, 4: Src := Graphics.TBitmap(PEndMenuPointerSlot(@MAP.EndMenuResources.PressedButtonsBitmapPtr)^).Canvas.Handle;
   end;
   WinProcs.BitBlt(Dest,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Left,
@@ -208,7 +205,7 @@ begin
   begin
     if PointInEndMenuRegion(X, Y, 1) then
     begin
-      MAP.Pad6616[8] := 1;
+      MAP.EndMenuResources.PressedControlId := 1;
       DrawPressedEndMenuButton(1, @PEndMenuReceiver(Self)^);
       EndeImage.Refresh;
 
@@ -221,7 +218,7 @@ SOUND.PlaySoundEffect
     end
     else if PointInEndMenuRegion(X, Y, 5) then
     begin
-      MAP.Pad6616[8] := 5;
+      MAP.EndMenuResources.PressedControlId := 5;
       DrawPressedEndMenuButton(4, @PEndMenuReceiver(Self)^);
       EndeImage.Refresh;
 
@@ -234,7 +231,7 @@ SOUND.PlaySoundEffect
     end
     else if PointInEndMenuRegion(X, Y, 7) then
     begin
-      MAP.Pad6616[8] := 7;
+      MAP.EndMenuResources.PressedControlId := 7;
       DrawPressedEndMenuButton(6, @PEndMenuReceiver(Self)^);
       EndeImage.Refresh;
 
@@ -247,7 +244,7 @@ SOUND.PlaySoundEffect
     end
     else if PointInEndMenuRegion(X, Y, 2) then
     begin
-      MAP.Pad6616[8] := 2;
+      MAP.EndMenuResources.PressedControlId := 2;
       WinProcs.GetCursorPos(PCursorPoint(@MAP.WindowDragOffset)^);
       PCursorPoint(@MAP.WindowDragOffset)^.X := PCursorPoint(@MAP.WindowDragOffset)^.X - Left;
       PCursorPoint(@MAP.WindowDragOffset)^.Y := PCursorPoint(@MAP.WindowDragOffset)^.Y - Top;
@@ -261,7 +258,7 @@ procedure TEndeform.EndeImageMouseMove(Sender: TObject; Shift: TShiftState; X, Y
 type
   PCursorPoint = ^TPoint;
 begin
-  if (MAP.Pad6616[8] = 2) and (ssLeft in Shift) then
+  if (MAP.EndMenuResources.PressedControlId = 2) and (ssLeft in Shift) then
   begin
     WinProcs.GetCursorPos(PCursorPoint(@MAP.WindowDragCursor)^);
     TControl(Self).Left := Integer(GFX.MinInt32(
@@ -284,7 +281,7 @@ type
 begin
   if Button = mbLeft then
   begin
-    if MAP.Pad6616[8] = 1 then
+    if MAP.EndMenuResources.PressedControlId = 1 then
     begin
       RestoreReleasedEndMenuButton(1, @PEndMenuReceiver(Self)^);
       EndeImage.Refresh;
@@ -301,7 +298,7 @@ SOUND.PlaySoundEffect
         ResumeMainAnimationTimer;
       end;
     end
-    else if MAP.Pad6616[8] = 5 then
+    else if MAP.EndMenuResources.PressedControlId = 5 then
     begin
       RestoreReleasedEndMenuButton(4, @PEndMenuReceiver(Self)^);
       EndeImage.Refresh;
@@ -318,7 +315,7 @@ SOUND.PlaySoundEffect
         ResumeMainAnimationTimer;
       end;
     end
-    else if MAP.Pad6616[8] = 7 then
+    else if MAP.EndMenuResources.PressedControlId = 7 then
     begin
       RestoreReleasedEndMenuButton(6, @PEndMenuReceiver(Self)^);
       EndeImage.Refresh;
@@ -339,9 +336,9 @@ SOUND.PlaySoundEffect
         PEndMenuQuitStateView(Self)^.QuitInProgress := 0;
       end;
     end
-    else if MAP.Pad6616[8] = 2 then
+    else if MAP.EndMenuResources.PressedControlId = 2 then
       Height := PEndMenuHeight(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset + 6])^ + 1;
-    MAP.Pad6616[8] := 0;
+    MAP.EndMenuResources.PressedControlId := 0;
   end;
 end;
 
@@ -384,7 +381,6 @@ type
   TEndMenuBitmap = Graphics.TBitmap;
   PEndMenuBitmap = ^TEndMenuBitmap;
   TBitmapDirectoryPath = string;
-  PBitmapDirectoryPath = ^TBitmapDirectoryPath;
   PEndMenuExtent = ^Integer;
   PEndMenuReceiverByte = ^Byte;
 var Src, Dest: Word;
@@ -400,11 +396,11 @@ begin
   EndeImage.Left := 0;
   EndeImage.Width := PEndMenuExtent(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset + 4])^ + 1;
   EndeImage.Height := PEndMenuExtent(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset + 6])^ + 1;
-  PEndMenuBitmap(@MAP.Pad6616[0])^ := Graphics.TBitmap.Create;
-  PEndMenuBitmap(@MAP.Pad6616[0])^.LoadFromFile(MAP.BitmapDirectory + 'Exitform.BMP');
-  PEndMenuBitmap(@MAP.Pad6616[4])^ := Graphics.TBitmap.Create;
-  PEndMenuBitmap(@MAP.Pad6616[4])^.LoadFromFile(MAP.BitmapDirectory + 'BilButPr.BMP');
-  Src := PEndMenuBitmap(@MAP.Pad6616[0])^.Canvas.Handle;
+  PEndMenuBitmap(@MAP.EndMenuResources.BackgroundBitmapPtr)^ := Graphics.TBitmap.Create;
+  PEndMenuBitmap(@MAP.EndMenuResources.BackgroundBitmapPtr)^.LoadFromFile(MAP.BitmapDirectory + 'Exitform.BMP');
+  PEndMenuBitmap(@MAP.EndMenuResources.PressedButtonsBitmapPtr)^ := Graphics.TBitmap.Create;
+  PEndMenuBitmap(@MAP.EndMenuResources.PressedButtonsBitmapPtr)^.LoadFromFile(MAP.BitmapDirectory + 'BilButPr.BMP');
+  Src := PEndMenuBitmap(@MAP.EndMenuResources.BackgroundBitmapPtr)^.Canvas.Handle;
   Dest := EndeImage.Canvas.Handle;
   WinProcs.BitBlt(Dest, 0, 0, Width, Height, Src, 0, 0, $00CC0020);
   DrawEndMenuCaptions(@PEndMenuReceiverByte(Self)^);
@@ -416,8 +412,8 @@ procedure TEndeform.FormHide;
 type
   PEndMenuBitmapObjectSlot = ^TObject;
 begin
-  PEndMenuBitmapObjectSlot(@MAP.Pad6616[0])^.Free;
-  PEndMenuBitmapObjectSlot(@MAP.Pad6616[4])^.Free;
+  PEndMenuBitmapObjectSlot(@MAP.EndMenuResources.BackgroundBitmapPtr)^.Free;
+  PEndMenuBitmapObjectSlot(@MAP.EndMenuResources.PressedButtonsBitmapPtr)^.Free;
   DATEN.RestoreWindowEnabledStates;
 end;
 

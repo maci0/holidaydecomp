@@ -1,10 +1,8 @@
 unit GFX;
-{ Reconstructed scaffold, holiday.exe code segment 6 (16269 bytes).
-  This is unit; the original kept its forms inside the segment's own  unit (docs/tree.md).
-  Evidence: calendar, graphics and game resource helpers.
-  `uses` comes from this segment's relocation records, the class members
-  from RTTI and form streams. Recovered free bodies are listed in the
-  implementation; the other bodies are not recovered. }
+{ Reconstructed Pascal unit for German code segment 6 (16269 bytes).
+  Role: calendar, graphics and game resource helpers.
+  Native RTTI and form streams preserve published class members.
+  Source ownership and language partitions: docs/source-layout.md. }
 {$F+}
 interface
 
@@ -72,7 +70,6 @@ type
     ax:dx and pushed dx then ax instead. }
   TCell16 = array[0..15] of Byte;
   TCell16Grid = array[0..0] of TCell16;
-  PCell16Grid = ^TCell16Grid;
   { The embedded credit controls have a native near VMT pointer at +9.
     The callbacks use OPTIONEN.PControlDispatchView for the dispatch calls. }
   TCreditPressDispatchView = packed record
@@ -152,7 +149,6 @@ type
     Year: Word;
     constructor Initialize;
   end;
-  PCalendarState = ^TCalendarState;
   TPair2 = packed record
     X, Y: Integer;
   end;
@@ -845,14 +841,15 @@ type PWordValue = ^Word;
 begin
   MAP.PalmAtlasDC := Graphics.TBitmap(MAP.SharedBitmapSlots.PalmAtlasBitmap).Canvas.Handle;
   MAP.HouseAtlasDC := Graphics.TBitmap(MAP.SharedBitmapSlots.BuildingAtlas1Bitmap).Canvas.Handle;
-  PWordValue(@MAP.Pad5FC4[$0])^ := Graphics.TBitmap(MAP.SharedBitmapSlots.BuildingAtlas6Bitmap).Canvas.Handle;
-  PWordValue(@MAP.Pad5FC4[$2])^ := Graphics.TBitmap(MAP.AdditionalBitmapSlots.GroundAnimation2Bitmap).Canvas.Handle;
-  PWordValue(@MAP.Pad5FC4[$4])^ := Graphics.TBitmap(MAP.SharedBitmapSlots.BuildingAtlas5Bitmap).Canvas.Handle;
-  PWordValue(@MAP.Pad5FC4[$6])^ := Graphics.TBitmap(MAP.AdditionalBitmapSlots.AutoBitmap).Canvas.Handle;
+  MAP.BitmapCanvases.Building6Canvas := Graphics.TBitmap(MAP.SharedBitmapSlots.BuildingAtlas6Bitmap).Canvas.Handle;
+  MAP.BitmapCanvases.GroundAnimation2Canvas :=
+    Graphics.TBitmap(MAP.AdditionalBitmapSlots.GroundAnimation2Bitmap).Canvas.Handle;
+  MAP.BitmapCanvases.Building5Canvas := Graphics.TBitmap(MAP.SharedBitmapSlots.BuildingAtlas5Bitmap).Canvas.Handle;
+  MAP.BitmapCanvases.AutoCanvas := Graphics.TBitmap(MAP.AdditionalBitmapSlots.AutoBitmap).Canvas.Handle;
   MAP.GroundAtlasDC := Graphics.TBitmap(MAP.SharedBitmapSlots.GroundAtlasBitmap).Canvas.Handle;
-  PWordValue(@MAP.Pad5FD0[$2])^ := Graphics.TBitmap(MAP.SharedBitmapSlots.BuildingAtlas9Bitmap).Canvas.Handle;
-  PWordValue(@MAP.Pad5FD0[$6])^ := Graphics.TBitmap(MAP.AdditionalBitmapSlots.GroundAnimationBitmap).Canvas.Handle;
-  PWordValue(@MAP.Pad5FD0[$E])^ := Graphics.TBitmap(MAP.SharedBitmapSlots.AircraftAtlasBitmap).Canvas.Handle;
+  MAP.BitmapCanvases.Building9Canvas := Graphics.TBitmap(MAP.SharedBitmapSlots.BuildingAtlas9Bitmap).Canvas.Handle;
+  MAP.BitmapCanvases.GroundAnimationCanvas := Graphics.TBitmap(MAP.AdditionalBitmapSlots.GroundAnimationBitmap).Canvas.Handle;
+  MAP.BitmapCanvases.FlightCanvas := Graphics.TBitmap(MAP.SharedBitmapSlots.AircraftAtlasBitmap).Canvas.Handle;
 end;
 
 { ADDRESS: ENGLISH 0x0006267f }

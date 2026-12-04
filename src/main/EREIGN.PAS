@@ -1,10 +1,8 @@
 unit EREIGN;
-{ Reconstructed scaffold, holiday.exe code segment 18 (24990 bytes).
-  This is unit; the original kept its forms inside the segment's own  unit (docs/tree.md).
-  Evidence: no strings, logic-only unit, name unknown.
-  `uses` comes from this segment's relocation records, the class members
-  from RTTI and form streams. Recovered free bodies are listed in the
-  implementation; the other bodies are not recovered. }
+{ Reconstructed Pascal unit for German code segment 18 (24990 bytes).
+  Role: no strings, logic-only unit, name unknown.
+  Native RTTI and form streams preserve published class members.
+  Source ownership and language partitions: docs/source-layout.md. }
 {$F+}
 interface
 

@@ -1,10 +1,8 @@
 unit MAP;
-{ Reconstructed scaffold, holiday.exe code segment 22 (22740 bytes).
-  This is unit; the original kept its forms inside the segment's own  unit (docs/tree.md).
-  Evidence: Maperste.dat: map data.
-  `uses` comes from this segment's relocation records, the class members
-  from RTTI and form streams. Recovered free bodies are listed in the
-  implementation; the other bodies are not recovered. }
+{ Reconstructed Pascal unit for German code segment 22 (22740 bytes).
+  Role: Maperste.dat: map data.
+  Native RTTI and form streams preserve published class members.
+  Source ownership and language partitions: docs/source-layout.md. }
 {$F+}
 interface
 
@@ -17,7 +15,6 @@ type
     C: Byte;
   end;
 
-  PFar4 = ^TFar4;
   TFar4 = packed record
     Lo: Word;
     Hi: Word;
@@ -246,6 +243,18 @@ type
     ScreenX, ScreenY: Integer;
     UnresolvedTail: array[0..1] of Byte;
   end;
+  TBitmapCanvasHandles = packed record
+    PalmCanvas, HouseCanvas, Building6Canvas, GroundAnimation2Canvas: Word;
+    Building5Canvas, AutoCanvas, UnresolvedBeforeGroundCanvas, GroundCanvas: Word;
+    UnresolvedBeforeBuilding9Canvas, Building9Canvas, UnresolvedAfterBuilding9Canvas: Word;
+    GroundAnimationCanvas: Word;
+    UnresolvedBeforeFlightCanvas: array[0..2] of Word;
+    FlightCanvas, UnresolvedBeforeMainCanvas, MainCanvas: Word;
+  end;
+  TEndMenuResourceState = packed record
+    BackgroundBitmapPtr, PressedButtonsBitmapPtr: Pointer;
+    PressedControlId, UnresolvedTail: Byte;
+  end;
   TSharedBitmapSlots = packed record
     BackgroundCanvasDC: Word;
     PalmAtlasBitmap, AircraftAtlasBitmap, GroundAtlasBitmap: Pointer;
@@ -283,6 +292,8 @@ const
   SharedBitmapStorageSizeCheck = 1 div Ord(SizeOf(TSharedBitmapSlots) = 70);
   SpriteRenderStateSizeCheck = 1 div Ord(SizeOf(TSpriteRenderStateView) = 58);
   WindowUiStateSizeCheck = 1 div Ord(SizeOf(TWindowUiStateView) = 96);
+  BitmapCanvasHandlesSizeCheck = 1 div Ord(SizeOf(TBitmapCanvasHandles) = 36);
+  EndMenuResourceStateSizeCheck = 1 div Ord(SizeOf(TEndMenuResourceState) = 10);
   EconomyModelStateSizeCheck = 1 div Ord(SizeOf(TEconomyModelStateView) = 32);
   SpriteBackgroundScratchSizeCheck = 1 div Ord(SizeOf(TSpriteBackgroundScratchView) = 60);
   AdditionalBitmapStorageSizeCheck = 1 div Ord(SizeOf(TAdditionalBitmapSlots) = 16);
@@ -423,6 +434,7 @@ var
   GroundAtlasDC: Word;
   Pad5FD0: array[0..17] of Byte;
   MainMapCanvasHandle: Word;
+  BitmapCanvases: TBitmapCanvasHandles absolute PalmAtlasDC;
   SharedBitmapStorage: array[0..69] of Byte;
   SharedBitmapSlots: TSharedBitmapSlots absolute SharedBitmapStorage;
   LeftScrollPressedBitmap: Pointer;
@@ -520,7 +532,8 @@ var
   Pad6600: array[0..17] of Byte;
   FileMenuState: TFileMenuStorageView absolute Pad6600;
   EndFormPtr: Pointer;
-  Pad6616: array[0..9] of Byte;
+  EndMenuResourceStorage: array[0..9] of Byte;
+  EndMenuResources: TEndMenuResourceState absolute EndMenuResourceStorage;
   CompassFormPtr: PLad22;
   DummyFormPtr: Pointer;
   MonitorFormPtr: Pointer;
@@ -3038,8 +3051,6 @@ end;
 { ADDRESS: MAIN 0x001656ce }
 procedure LoadMapDataGrids;
 {$I-}
-type
-  PMapDataRoot = ^string;
 var
   MapFile: Text;
 { ADDRESS: MAIN 0x00165653 }
