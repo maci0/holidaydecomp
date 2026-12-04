@@ -36,6 +36,50 @@ var Captured:array[0..19]of Word; StartCaptured:array[0..24]of Word; PathText:st
  CompleteBitmapCaptured:array[0..71]of Word;
  TextCaptured:array[0..13]of Word;
  AuctionCaptured:array[0..17]of Word;
+ SetupCaptured:array[0..15]of Word;
+ ResourceCaptured:array[0..19]of Word;
+procedure CaptureResourceSlots;
+begin
+ ResourceCaptured[0]:=Ofs(MAP.GraphicResourceStorage);
+ ResourceCaptured[1]:=SizeOf(MAP.GraphicResourceStorage);
+ ResourceCaptured[2]:=Ofs(MAP.GraphicResources);
+ ResourceCaptured[3]:=SizeOf(MAP.GraphicResources);
+ ResourceCaptured[4]:=Ofs(MAP.GraphicResources.LowQualitySound);
+ ResourceCaptured[5]:=SizeOf(MAP.GraphicResources.LowQualitySound);
+ ResourceCaptured[6]:=Ofs(MAP.GraphicResources.GraphicPositionsPtr);
+ ResourceCaptured[7]:=SizeOf(MAP.GraphicResources.GraphicPositionsPtr);
+ ResourceCaptured[8]:=Ofs(MAP.GraphicResources.GroupPositionsPtr);
+ ResourceCaptured[9]:=SizeOf(MAP.GraphicResources.GroupPositionsPtr);
+ ResourceCaptured[10]:=Ofs(MAP.TerrainPositionPointerStorage);
+ ResourceCaptured[11]:=SizeOf(MAP.TerrainPositionPointerStorage);
+ ResourceCaptured[12]:=Ofs(MAP.TerrainPositionTables.RoadPositionsPtr);
+ ResourceCaptured[13]:=SizeOf(MAP.TerrainPositionTables.RoadPositionsPtr);
+ ResourceCaptured[14]:=Ofs(MAP.TerrainPositionTables.RiverPositionsPtr);
+ ResourceCaptured[15]:=SizeOf(MAP.TerrainPositionTables.RiverPositionsPtr);
+ ResourceCaptured[16]:=Ofs(MAP.BuildingPositionPointerStorage);
+ ResourceCaptured[17]:=SizeOf(MAP.BuildingPositionPointerStorage);
+ ResourceCaptured[18]:=Ofs(MAP.BuildingPositionsPtr);
+ ResourceCaptured[19]:=SizeOf(MAP.BuildingPositionsPtr);
+end;
+procedure CaptureSetupSlots;
+begin
+ SetupCaptured[0]:=Ofs(MAP.InstallationDirectoryStorage);
+ SetupCaptured[1]:=SizeOf(MAP.InstallationDirectoryStorage);
+ SetupCaptured[2]:=Ofs(MAP.InstallationDirectory);
+ SetupCaptured[3]:=SizeOf(MAP.InstallationDirectory);
+ SetupCaptured[4]:=Ofs(MAP.WaveOutputStateStorage);
+ SetupCaptured[5]:=SizeOf(MAP.WaveOutputStateStorage);
+ SetupCaptured[6]:=Ofs(MAP.WaveOutputState.SavedOutputVolume);
+ SetupCaptured[7]:=SizeOf(MAP.WaveOutputState.SavedOutputVolume);
+ SetupCaptured[8]:=Ofs(MAP.PlayerSetupSnapshotStorage);
+ SetupCaptured[9]:=SizeOf(MAP.PlayerSetupSnapshotStorage);
+ SetupCaptured[10]:=Ofs(MAP.PlayerSetupSnapshot);
+ SetupCaptured[11]:=SizeOf(MAP.PlayerSetupSnapshot);
+ SetupCaptured[12]:=Ofs(MAP.PlayerSetupSnapshot.PlayerColorOrder);
+ SetupCaptured[13]:=SizeOf(MAP.PlayerSetupSnapshot.PlayerColorOrder);
+ SetupCaptured[14]:=Ofs(MAP.PlayerSetupSnapshot.PlayerDisplayName);
+ SetupCaptured[15]:=SizeOf(MAP.PlayerSetupSnapshot.PlayerDisplayName);
+end;
 procedure CaptureAuctionSlots;
 begin
  AuctionCaptured[0]:=Ofs(MAP.ModeButtonStates);
@@ -275,7 +319,7 @@ begin
  MAP.SpeechDirectoryPaths[2]:=PathText;
 end;
 begin
- CaptureAuctionSlots; CaptureBitmapSlots; CaptureCompleteBitmapSlots; CaptureBindings;
+ CaptureResourceSlots; CaptureSetupSlots; CaptureAuctionSlots; CaptureBitmapSlots; CaptureCompleteBitmapSlots; CaptureBindings;
  CaptureProjectedViews; CaptureSharedTextSlots; CaptureStartBindings; WritePaths; WriteStartCaptions;
 end.
 """)
@@ -451,6 +495,44 @@ class PathOwnerTest(unittest.TestCase):
                 self.assertEqual(values[::2], [mode, auction, auction, auction + 16, auction + 44,
                                                auction + 48, auction + 124, sabotage, sabotage + 22])
                 self.assertEqual(values[1::2], [24, 126, 126, 4, 4, 2, 1, 22, 4])
+
+    def test_setup_views_keep_storage_extents_and_string_capacities(self):
+        from capstone.x86 import X86_OP_IMM
+        import decompile
+
+        for target in ("main", "english"):
+            with self.subTest(target=target):
+                image, symbols = _fixture(target)
+                (segment, entry), = symbols["CaptureSetupSlots"]
+                (next_segment, end), = symbols["CaptureAuctionSlots"]
+                self.assertEqual(segment, next_segment)
+                instructions = decompile.engine().disasm(image.segments[segment - 1].data[entry:end], entry)
+                values = [i.operands[-1].imm for i in instructions
+                          if i.mnemonic == "mov" and len(i.operands) == 2 and i.operands[-1].type == X86_OP_IMM]
+                self.assertEqual(len(values), 16)
+                installation, wave, snapshot = values[0], values[4], values[8]
+                self.assertEqual(values[::2], [installation, installation, wave, wave + 4,
+                                               snapshot, snapshot, snapshot, snapshot + 8])
+                self.assertEqual(values[1::2], [146, 145, 8, 4, 264, 264, 8, 256])
+
+    def test_resource_slots_keep_native_offsets_and_pointer_widths(self):
+        from capstone.x86 import X86_OP_IMM
+        import decompile
+
+        for target in ("main", "english"):
+            with self.subTest(target=target):
+                image, symbols = _fixture(target)
+                (segment, entry), = symbols["CaptureResourceSlots"]
+                (next_segment, end), = symbols["CaptureSetupSlots"]
+                self.assertEqual(segment, next_segment)
+                instructions = decompile.engine().disasm(image.segments[segment - 1].data[entry:end], entry)
+                values = [i.operands[-1].imm for i in instructions
+                          if i.mnemonic == "mov" and len(i.operands) == 2 and i.operands[-1].type == X86_OP_IMM]
+                self.assertEqual(len(values), 20)
+                graphic, terrain, building = values[0], values[10], values[16]
+                self.assertEqual(values[::2], [graphic, graphic, graphic, graphic + 2, graphic + 6,
+                                               terrain, terrain, terrain + 4, building, building])
+                self.assertEqual(values[1::2], [10, 10, 1, 4, 4, 8, 4, 4, 4, 4])
 
     def test_start_caption_owners_keep_native_extents_and_byte_mode(self):
         import decompile

@@ -2120,9 +2120,9 @@ var
   Frame: Byte;
   Rows: TRenderRows absolute UBERMENU.Data3600;
   Draw: MAP.TSpriteRenderStateView absolute MAP.SpriteRenderScratchStorage;
-  Root0: TRenderRoot absolute MAP.Pad54DC;
-  Roots: TRenderRoots absolute MAP.Pad54EA;
-  Patterns: PRenderPatterns absolute MAP.Pad54F6;
+  Root0: TRenderRoot absolute MAP.GraphicResourceStorage;
+  Roots: TRenderRoots absolute MAP.TerrainPositionPointerStorage;
+  Patterns: PRenderPatterns absolute MAP.BuildingPositionPointerStorage;
   TileData: TTileDrawParametersView absolute DATEN.PadData1200_0000;
   Handles: TRenderHandles absolute MAP.PalmAtlasDC;
   Currency: TRenderCurrencyView absolute MAP.SharedTextPointerStorage;

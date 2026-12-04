@@ -541,9 +541,9 @@ var
   ObjectIndex,GroundIndex:Integer;
   AllowGround,HasObject:Boolean;
   R:TMapColumnRenderState absolute SlopeRotationTablePtr;
-  Roots:TRenderResourceRoots absolute Pad54DC;
-  Extra:TRenderExtra absolute Pad54EA;
-  Objects:PRenderRectsArray absolute Pad54F6;
+  Roots:TRenderResourceRoots absolute GraphicResourceStorage;
+  Extra:TRenderExtra absolute TerrainPositionPointerStorage;
+  Objects:PRenderRectsArray absolute BuildingPositionPointerStorage;
   Heights:TRenderHeights absolute DATEN.RenderOptionStorage;
   Size:TRenderSize absolute DATEN.SlopeAndDisplayStorage;
   Background:TRenderBackground absolute DATEN.PadData1200_0000;

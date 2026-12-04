@@ -16,13 +16,13 @@ from rebrew.formats.ne_analysis import NeImage, internal_far_calls
 ROOT = Path(__file__).resolve().parent.parent
 REFERENCE = ROOT / "original/holiday_en.exe"
 CAPTURES = (
-    (0x667A, "MAP.BackgroundFormPtr"), (0x4EE2, "MAP.Pad4D50"),
+    (0x667A, "MAP.BackgroundFormPtr"), (0x4EE2, "MAP.InstallationDirectoryStorage"),
     (0x4F74, "MAP.GameDataDirectory"), (0x5006, "MAP.AuktionTxt"),
     (0x524E, "MAP.TileAnchorA[$2C]"), (0x5404, "MAP.UpgradeDirectoryPath"),
     (0x52E0, "MAP.TileAnchorA[$BE]"), (0x5372, "MAP.TileAnchorA[$150]"),
     (0x5098, "MAP.Pad4E8C[$7A]"), (0x5528, "MAP.SpeechDirectoryPaths[0]"),
     (0x512A, "MAP.BitmapDirectory"), (0x51BC, "MAP.Pad4F9C[$8E]"),
-    (0x62, "DATEN.WaveAudioInstalled"), (0x5700, "MAP.Pad54DC[0]"), (0x627C, "MAP.SelectedConstructionKindStorage"),
+    (0x62, "DATEN.WaveAudioInstalled"), (0x5700, "MAP.GraphicResources.LowQualitySound"), (0x627C, "MAP.SelectedConstructionKindStorage"),
 )
 
 
@@ -36,7 +36,7 @@ def _fixture():
         work = Path(temporary)
         with locked(ROOT, quiet=True):
             for path in (ROOT / "src/main").iterdir():
-                if path.suffix.upper() in {".PAS", ".INC", ".RES"}:
+                if path.suffix.upper() in {".PAS", ".INC", ".RES"} and path.name.upper() != "DATAVAL.PAS":
                     shutil.copyfile(path, work / path.name)
         source = (work / "STATEIO.PAS").read_text()
         capture = "\n".join(f" Slots[{i}]:=Ofs({name});" for i, (_, name) in enumerate(CAPTURES))
@@ -73,8 +73,8 @@ begin CaptureBindings;RetainSdkOperations;LoadAndValidateInstallationPaths;end.
 
 
 @unittest.skipUnless(
-    REFERENCE.is_file() and (ROOT / "src/main/DATAVAL.PAS").is_file() and shutil.which("docker"),
-    "local English reference, generated game data and Docker required",
+    REFERENCE.is_file() and shutil.which("docker"),
+    "local English reference and Docker required",
 )
 class EnglishSetupTest(unittest.TestCase):
     def test_complete_validator_body_prefix_and_sdk_bindings(self):

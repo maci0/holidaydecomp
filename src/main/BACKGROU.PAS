@@ -289,8 +289,9 @@ GAMELOAD.GenerateMapWithBusyCursor
    START.ReleaseStartWindowBitmaps(@START.TStartWindowStateView(PPointerSlot(@MAP.StartFormPtr)^^));
    if UnrecoveredState[1]<>0 then
    begin
-    PShortString(@MAP.Pad634E[8])^:=PSessionStartOptions(PPointerSlot(@MAP.StartFormPtr)^)^.Name;
-    PPlayerColorOrderCopy(@MAP.Pad634E)^:=PPlayerColorOrderCopy(@DATEN.PlayerColorOrder)^;
+    MAP.PlayerSetupSnapshot.PlayerDisplayName:=PSessionStartOptions(PPointerSlot(@MAP.StartFormPtr)^)^.Name;
+    PPlayerColorOrderCopy(@MAP.PlayerSetupSnapshot.PlayerColorOrder)^ :=
+      PPlayerColorOrderCopy(@DATEN.PlayerColorOrder)^;
     DATEN.StartMenuEconomyLevelSnapshot:=PSessionStartOptions(PPointerSlot(@MAP.StartFormPtr)^)^.Options;
    end;
    TObject(PPointerSlot(@MAP.StartFormPtr)^).Free;
@@ -412,8 +413,9 @@ GAMELOAD.LoadGameResources
      12:MONITOR.LoadSavedGame(PSessionPath(@MAP.UpgradeDirectoryPath)^+'Hurryup.his');
      13:MONITOR.LoadSavedGame(PSessionPath(@MAP.UpgradeDirectoryPath)^+'Challeng.his');
     end;
-    DATEN.TileOwnerDisplayNames[1]:=PShortString(@MAP.Pad634E[8])^;
-    PPlayerColorOrderCopy(@DATEN.PlayerColorOrder)^:=PPlayerColorOrderCopy(@MAP.Pad634E)^;
+    DATEN.TileOwnerDisplayNames[1]:=MAP.PlayerSetupSnapshot.PlayerDisplayName;
+    PPlayerColorOrderCopy(@DATEN.PlayerColorOrder)^ :=
+      PPlayerColorOrderCopy(@MAP.PlayerSetupSnapshot.PlayerColorOrder)^;
     DATEN.EconomyDifficulty:=DATEN.StartMenuEconomyLevelSnapshot.EconomyDifficulty;
     case DATEN.EconomyDifficulty of
      0:begin
@@ -436,7 +438,7 @@ GAMELOAD.LoadGameResources
      end;
     end;
     MAP.FinanceTerms.LoanChargeFactor:=6;
-    PLongIntValue(@MAP.Pad6F30)^:=MAP.FinanceTerms.InitialFunds;
+    MAP.ActorLedgerAndWave.Balances[1]:=MAP.FinanceTerms.InitialFunds;
     WORLDOBJ.SetActorLoanBalance(MAP.FinanceTerms.InitialFunds,1);
     case ShortInt(DATEN.GameOptionSaveBytes[$1A])of
      1:begin
@@ -692,8 +694,9 @@ GFX.GenerateMapWithBusyCursor
    START.ReleaseStartWindowBitmaps(@START.TStartWindowStateView(PPointerSlot(@MAP.StartFormPtr)^^));
    if UnrecoveredState[1]<>0 then
    begin
-    PShortString(@MAP.Pad634E[8])^:=PSessionStartOptions(PPointerSlot(@MAP.StartFormPtr)^)^.Name;
-    PPlayerColorOrderCopy(@MAP.Pad634E)^:=PPlayerColorOrderCopy(@DATEN.PlayerColorOrder)^;
+    MAP.PlayerSetupSnapshot.PlayerDisplayName:=PSessionStartOptions(PPointerSlot(@MAP.StartFormPtr)^)^.Name;
+    PPlayerColorOrderCopy(@MAP.PlayerSetupSnapshot.PlayerColorOrder)^ :=
+      PPlayerColorOrderCopy(@DATEN.PlayerColorOrder)^;
     DATEN.StartMenuEconomyLevelSnapshot:=PSessionStartOptions(PPointerSlot(@MAP.StartFormPtr)^)^.Options;
    end;
    TObject(PPointerSlot(@MAP.StartFormPtr)^).Free;
@@ -809,8 +812,9 @@ GFX.LoadGameResources
      5:MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Surfer.his');
      6:MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Oeko.his');
     end;
-    DATEN.TileOwnerDisplayNames[1]:=PShortString(@MAP.Pad634E[8])^;
-    PPlayerColorOrderCopy(@DATEN.PlayerColorOrder)^:=PPlayerColorOrderCopy(@MAP.Pad634E)^;
+    DATEN.TileOwnerDisplayNames[1]:=MAP.PlayerSetupSnapshot.PlayerDisplayName;
+    PPlayerColorOrderCopy(@DATEN.PlayerColorOrder)^ :=
+      PPlayerColorOrderCopy(@MAP.PlayerSetupSnapshot.PlayerColorOrder)^;
     DATEN.EconomyDifficulty:=DATEN.StartMenuEconomyLevelSnapshot.EconomyDifficulty;
     case DATEN.EconomyDifficulty of
      0:begin
@@ -833,7 +837,7 @@ GFX.LoadGameResources
      end;
     end;
     MAP.FinanceTerms.LoanChargeFactor:=6;
-    PLongIntValue(@MAP.Pad6F30)^:=MAP.FinanceTerms.InitialFunds;
+    MAP.ActorLedgerAndWave.Balances[1]:=MAP.FinanceTerms.InitialFunds;
     WORLDOBJ.SetActorLoanBalance(MAP.FinanceTerms.InitialFunds,1);
     case ShortInt(DATEN.GameOptionSaveBytes[$1A])of
      1:begin

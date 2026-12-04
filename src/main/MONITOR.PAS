@@ -1702,7 +1702,7 @@ var
   J: ShortInt;
   F: Text;
   S: string;
-  Rows: PBuildingPositionRows absolute MAP.Pad54F6;
+  Rows: PBuildingPositionRows absolute MAP.BuildingPositionPointerStorage;
 begin
   Assign(F, MAP.GameDataDirectory + 'Hauspos.dat');
   Reset(F);
@@ -1768,7 +1768,7 @@ var
   J: Integer;
   F: Text;
   S: string;
-  Slots: TMonitorSlots absolute MAP.Pad54DC;
+  Slots: TMonitorSlots absolute MAP.GraphicResourceStorage;
 begin
   Assign(F, MAP.GameDataDirectory + 'grounpos.dat');
   Reset(F);
@@ -1832,7 +1832,7 @@ var
   J: Integer;
   F: Text;
   S: string;
-  Slots: TMonitorSlots absolute MAP.Pad54DC;
+  Slots: TMonitorSlots absolute MAP.GraphicResourceStorage;
 begin
   Assign(F, MAP.GameDataDirectory + 'gfxpos.dat');
   Reset(F);
@@ -1864,7 +1864,7 @@ var
   J: Integer;
   F: Text;
   S: string;
-  Rows: PRoadPositionRows absolute MAP.Pad54EA;
+  Rows: PRoadPositionRows absolute MAP.TerrainPositionPointerStorage;
 begin
   Assign(F, MAP.GameDataDirectory + 'straspos.dat');
   Reset(F);
@@ -1900,7 +1900,7 @@ var
   J: Integer;
   F: Text;
   S: string;
-  Slots: TMonitorSlots absolute MAP.Pad54EA;
+  Slots: TMonitorSlots absolute MAP.TerrainPositionPointerStorage;
 begin
   Assign(F, MAP.GameDataDirectory + 'Flusspos.dat');
   Reset(F);

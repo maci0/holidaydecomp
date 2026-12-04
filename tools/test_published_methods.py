@@ -28,9 +28,9 @@ class PublishedMethodTest(unittest.TestCase):
         with patch.object(decompile, "relocation_records", return_value=[(0, 3, 0, 11, 2, 16)]):
             self.assertEqual(decompile.published_methods(segment, "TExample"), [])
 
-    @unittest.skipUnless((gen_tree.REPO / "build" / "HOLIDAY-empty-frame.EXE").is_file(), "compiled integration absent")
+    @unittest.skipUnless((gen_tree.REPO / "bin" / "main" / "HOLIDAY.EXE").is_file(), "raw main build required")
     def test_compiled_method_offset_uses_internal_relocation(self) -> None:
-        image = decompile.Image(gen_tree.REPO / "build" / "HOLIDAY-empty-frame.EXE")
+        image = decompile.Image(gen_tree.REPO / "bin" / "main" / "HOLIDAY.EXE")
         found = []
         for segment in image.segments:
             for name, offset in decompile.published_methods(segment, "TGeldmenuform"):

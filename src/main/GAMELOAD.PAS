@@ -78,13 +78,13 @@ end;
 {$F-}
 procedure AllocateGameDataTables;
 begin
-  GetMem(PPointerSlot(@MAP.Pad54F6)^, $3F18);
+  GetMem(MAP.BuildingPositionsPtr, $3F18);
   GetMem(MAP.TileRenderDefinitionsPtr, $7F0);
-  GetMem(PPointerSlot(@MAP.Pad54DC[6])^, $69C);
+  GetMem(MAP.GraphicResources.GroupPositionsPtr, $69C);
   GetMem(MAP.GroundNumberTablePtr, $17C);
-  GetMem(PPointerSlot(@MAP.Pad54DC[2])^, $63C);
-  GetMem(PPointerSlot(@MAP.Pad54EA)^, $21C);
-  GetMem(PPointerSlot(@MAP.Pad54EA[4])^, $1E0);
+  GetMem(MAP.GraphicResources.GraphicPositionsPtr, $63C);
+  GetMem(MAP.TerrainPositionTables.RoadPositionsPtr, $21C);
+  GetMem(MAP.TerrainPositionTables.RiverPositionsPtr, $1E0);
   GetMem(MAP.BuildingPricesPtr, $7F0);
   GetMem(MAP.BuildingAttributesPtr, $9EC);
   GetMem(MAP.StatusMessagesPtr, $1F00);
@@ -123,13 +123,13 @@ end;
 {$F-}
 procedure ReleaseGameDataTables;
 begin
-  FreeMem(PPointerSlot(@MAP.Pad54F6)^, $3F18);
+  FreeMem(MAP.BuildingPositionsPtr, $3F18);
   FreeMem(PPointerSlot(@MAP.TileRenderDefinitionsPtr)^, $7F0);
-  FreeMem(PPointerSlot(@MAP.Pad54DC[6])^, $69C);
+  FreeMem(MAP.GraphicResources.GroupPositionsPtr, $69C);
   FreeMem(PPointerSlot(@MAP.GroundNumberTablePtr)^, $17C);
-  FreeMem(PPointerSlot(@MAP.Pad54DC[2])^, $63C);
-  FreeMem(PPointerSlot(@MAP.Pad54EA)^, $21C);
-  FreeMem(PPointerSlot(@MAP.Pad54EA[4])^, $1E0);
+  FreeMem(MAP.GraphicResources.GraphicPositionsPtr, $63C);
+  FreeMem(MAP.TerrainPositionTables.RoadPositionsPtr, $21C);
+  FreeMem(MAP.TerrainPositionTables.RiverPositionsPtr, $1E0);
   FreeMem(MAP.BuildingShortNamesPtr, $7F00);
   FreeMem(MAP.BuildingLongNamesPtr, $7F00);
   FreeMem(MAP.BuildingCategoryNamesPtr, $800);

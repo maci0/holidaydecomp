@@ -1,6 +1,6 @@
 unit OBJEKT;
 { Reconstructed Pascal unit for German code segment 19 (14811 bytes).
-  Role: no strings, logic-only unit, name unknown.
+  Role: object motion, dispatch and event callbacks.
   Native RTTI and form streams preserve published class members.
   Source ownership and language partitions: docs/source-layout.md. }
 {$F+}

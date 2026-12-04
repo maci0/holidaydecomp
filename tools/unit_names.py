@@ -1,30 +1,12 @@
 #!/usr/bin/env python3
-"""The one curated unit-name table.
+"""Curated working unit names and roles by native code segment.
 
-Round 344 found `tools/gen_tree.py` and `tools/gen_units.py` carrying *different*
-naming tables for the same segments: the tree called segment 17 `ANIM` and the
-dossier called it `OBJEKT`. Two tables for one fact is one table too many, so
-the names live here and both generators import them.
+The tree and unit dossier share JOBS. Native RTTI supplies reviewed unit
+identifiers; other names describe reconstructed source ownership. See
+`docs/source-layout.md` for that distinction and `docs/units.md` for evidence.
 
-Most names are curated guesses argued from each segment's evidence.
-Monitor is a reviewed identifier from the native TV class type information.
-`docs/units.md` carries the evidence per unit, and
-`docs/tree.md` records that the file literals of segment 17 (`animdat1-4.dat`)
-sit in the unit this table calls `OBJEKT`.
-
-Two entries were corrected by the round that created this file: segment 1 was
-`ABRECH.PAS` here while the tree called it `ABRECHNE.PAS`, and the tree is right
-by evidence — the unit's own literal is `abrechne.dat`, so the name it loads
-matches. The table now says `ABRECHNE.PAS`.
-
-Segments 17 and 19 were swapped in round 347. The deciding measurement is not
-which segment *holds* the literals but which one **uses the tables they fill**:
-segment 17's code references all five tables the animation loader fills — 33,
-13, 13, 30 and 16 times — while segment 19 references two of them 2 and 4 times
-and spends its code on the 1601-record object table instead. A unit that loads
-`animdat1-4.dat` and then reads every table they fill is the animation unit, so
-17 is `ANIM.PAS` and 19 — no literals, object table read 625 times — is
-`OBJEKT.PAS`.
+Segment 17 is ANIM because it loads and consumes the animation tables.
+Segment 19 is OBJEKT because it primarily updates the object table.
 """
 
 from __future__ import annotations

@@ -106,6 +106,40 @@ the frame period remain an explicit opaque span. Other consumers keep their
 separate signed or Word-width footprint views; these interpretations are not
 merged.
 
+## Actor ledger and shared options storage
+
+ActorLedgerAndWave retains the existing 132-byte backing: four eight-actor
+LongInt arrays for balances, loans, loan charges and class-zero counts, followed
+by the two Integer sine-wave divisors. State transfers keep the four 32-byte
+blocks and two two-byte values in their original order. Private overlapping
+index-zero views and their lower bounds remain intact.
+
+MapFileCacheAndOptionsStorage retains its twelve bytes. LADEN uses the first
+seven for the map filename list, signed count and loaded flag. The following
+byte remains unexposed, and the final four bytes hold the options form pointer.
+
+## Position table resources
+
+GraphicResources views the existing ten-byte root: the low-quality sound byte,
+one unresolved byte, and the Gfxpos and Grounpos table pointers. The adjacent
+eight-byte TerrainPositionTables view holds the Straspos and Flusspos pointers.
+BuildingPositionsPtr views the existing four-byte Hauspos pointer owner.
+Allocation and release sizes, table bounds and signed renderer views are
+unchanged; the loaders establish the names from their input files.
+
+## Setup and session snapshots
+
+InstallationDirectory views the existing 146-byte backing as String[144],
+retaining the unused final byte. Setup reads that root from setup.dat and uses
+it to construct the game-data, text, scenario, speech, bitmap and film paths.
+
+WaveOutputState retains its eight-byte allocation and unresolved four-byte
+prefix. SavedOutputVolume names the LongInt captured before mixer activation
+and restored at shutdown. PlayerSetupSnapshot retains its 264 bytes: eight
+player color-order bytes followed by a full String[255] display name. The
+background timer saves and restores them around scenario loading. Packed-record
+copy casts retain their original forward-copy intrinsic.
+
 ## Menu state storage
 
 ModeButtonStates retains the existing twenty-four bytes used by mode-button

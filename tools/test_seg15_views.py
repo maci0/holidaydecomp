@@ -11,7 +11,7 @@ class Seg15ViewTest(unittest.TestCase):
     def test_player_eight_fits_the_existing_storage(self):
         text = (ROOT / "src/main/WORLDOBJ.PAS").read_text()
         owner = (ROOT / "src/main/MAP.PAS").read_text()
-        backing = int(re.search(r"Pad6F30: array\[0\.\.(\d+)\]", owner)[1]) + 1
+        backing = int(re.search(r"ActorLedgerAndWaveStorage: array\[0\.\.(\d+)\]", owner)[1]) + 1
         for name, address, view, field in (
                 ("014C", 0x6F8C, "TActorClassZeroCountView", "Counts"),
                 ("0172", 0x6F8C, "TActorClassZeroCountView", "Counts"),
@@ -106,6 +106,6 @@ class Seg15ViewTest(unittest.TestCase):
         body = source[start:source.index("\nend;", start)]
         self.assertIn("DATEN.EndingFinanceColorState[0]", body)
         self.assertIn("DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]", body)
-        self.assertIn("array[1..8] of LongInt absolute MAP.Pad6F30", body)
+        self.assertIn("array[1..8] of LongInt absolute MAP.ActorLedgerAndWaveStorage", body)
         balance = next(decompile.engine().disasm(native.segments[15].at(0x01B5, 4), 0x01B5))
         self.assertEqual(0x6F30 - 4, balance.disp)

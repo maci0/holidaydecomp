@@ -124,7 +124,7 @@ class BaumenuHitTest(unittest.TestCase):
         end = map_source.index("\n", map_source.index("  FinanceMenuFormPtr:", start))
         declarations.append(map_source[start:end])
         start = map_source.index("  TileAnchorA:")
-        end = map_source.index("\n", map_source.index("  Pad54DC:", start))
+        end = map_source.index("\n", map_source.index("  GraphicResourceStorage:", start))
         declarations.append("\n".join(line for line in map_source[start:end].splitlines()
                                      if not line.startswith("  MapScenarioSoundPaths:")))
         state_start = map_source.index("  TPointerInputState = packed record")
@@ -168,7 +168,7 @@ class BaumenuHitTest(unittest.TestCase):
         program.write_text("program PROBE;uses BMATCHU,MAP,Controls,DataVal;var P:Pointer;F:file;begin\n"
                            "InspectLayout(MAP.SelectedHighScoreCategory,MAP.EndingMusicStateView,MAP.FinanceMenuFormPtr);\n"
                            "InspectBitmapStorage(MAP.TileAnchorA,MAP.ShutdownObjects[0],\n"
-                           "  MAP.ShutdownObjects[1],MAP.Pad54DC,MAP.SharedTextPointerStorage,MAP.SharedTextPointerStorage[4]);\n"
+                           "  MAP.ShutdownObjects[1],MAP.GraphicResourceStorage,MAP.SharedTextPointerStorage,MAP.SharedTextPointerStorage[4]);\n"
                            "InspectListOwners(DataVal.Data1400,DataVal.Data1400[$CA],DataVal.Data1400[$CC],\nMAP.BuildingShortNamesPtr,MAP.SharedTextPointerStorage,MAP.SharedTextPointerStorage[4],\nMAP.MainMenuItemWord,MAP.ActiveMapToolMode,\nMAP.BuildMenuFormPtr,MAP.MainScreenFormPtr);\n"
                            "InspectBank(MAP.BuildingAttributesPtr,MAP.SelectedConstructionKindStorage);\nInspectForms(MAP.BuildMenuFormPtr,MAP.MainScreenFormPtr,MAP.WindowDragOffset,MAP.WindowDragCursor);\nInspectControl(MAP.MainMenuItemWord,MAP.MainMenuItemIndex,MAP.ActiveMapToolMode,MAP.HoldMouseHistory,\n"
                            "  MAP.UnresolvedByteAfterMouseHistory,MAP.DisplayWidth,MAP.DisplayHeight);\n"

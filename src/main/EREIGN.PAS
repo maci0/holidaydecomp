@@ -1,6 +1,6 @@
 unit EREIGN;
 { Reconstructed Pascal unit for German code segment 18 (24990 bytes).
-  Role: no strings, logic-only unit, name unknown.
+  Role: event actors and construction previews.
   Native RTTI and form streams preserve published class members.
   Source ownership and language partitions: docs/source-layout.md. }
 {$F+}

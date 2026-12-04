@@ -31,7 +31,7 @@ class BaumenuPreviewTest(unittest.TestCase):
             + "var ProbeObj:TBuildMenuHit;\nimplementation\nuses MAP,GFX,WinProcs,DARSTELL;\n"
             + "procedure InspectViews(var A,B,C,D,E,F,G,H,I);begin end;\n" + parent + "\nend.\n")
         map_source = (ROOT / "src/main/MAP.PAS").read_text()
-        names = ("PalmAtlasDC", "HouseAtlasDC", "Pad5FC4", "GroundAtlasDC", "Pad5FD0", "MainMapCanvasHandle", "Pad54F6", "TileRenderDefinitionsPtr", "SelectedConstructionKindStorage")
+        names = ("PalmAtlasDC", "HouseAtlasDC", "Pad5FC4", "GroundAtlasDC", "Pad5FD0", "MainMapCanvasHandle", "BuildingPositionPointerStorage", "TileRenderDefinitionsPtr", "SelectedConstructionKindStorage")
         declarations = [next(line for line in map_source.splitlines() if line.startswith("  " + name + ":")) for name in names]
         (work / "MAP.PAS").write_text("unit MAP;interface\nvar\n" + "\n".join(declarations) + "\nimplementation\nend.\n")
         gfx = (ROOT / "src/main/GFX.PAS").read_text()
@@ -49,7 +49,7 @@ class BaumenuPreviewTest(unittest.TestCase):
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU,MAP;begin\n"
                            "InspectViews(PalmAtlasDC,HouseAtlasDC,Pad5FC4,GroundAtlasDC,Pad5FD0,MainMapCanvasHandle,\n"
-                           "  Pad54F6,TileRenderDefinitionsPtr,SelectedConstructionKindStorage);\n"
+                           "  BuildingPositionPointerStorage,TileRenderDefinitionsPtr,SelectedConstructionKindStorage);\n"
                            "DrawBuildingPreview(ProbeObj);\nend.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=TIMEOUT, extra_args=("-$S-",))
         image, original = decompile.Image(result.exe_path), decompile.Image(ORIGINAL)

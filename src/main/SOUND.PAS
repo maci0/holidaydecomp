@@ -1118,11 +1118,10 @@ procedure ShutdownWaveMixer;
 label Done;
 var
   I: Integer;
-  { Saved volume is the LongInt at native 6340, inside MAP.Pad633C. }
 begin
   if DATEN.GameFeatureFlags[2] <> 0 then
   begin
-    SetWaveOutputVolume(PLongIntValue(@MAP.Pad633C[4])^);
+    SetWaveOutputVolume(MAP.WaveOutputState.SavedOutputVolume);
     if PWaveMixerPlaybackView(@MAP.TileAnchorB)^.MixSession = 0 then goto Done;
       WaveMixCloseChannel(PWaveMixerPlaybackView(@MAP.TileAnchorB)^.MixSession, 0, 0, 1);
       for I := 1 to 42 do
@@ -1220,7 +1219,7 @@ begin
     Result := waveOutGetVolume(0, @Wave.StereoVolume);
     MAP.WaveEffectsVolume := (Wave.StereoVolume and $FFFF) div $28F;
     MAP.NewsVolume := MAP.WaveEffectsVolume;
-    PLongIntValue(@MAP.Pad633C[4])^ := MAP.WaveEffectsVolume;
+    MAP.WaveOutputState.SavedOutputVolume := MAP.WaveEffectsVolume;
     PLongIntValue(@MAP.MidiVolumeBits)^ := MAP.WaveEffectsVolume;
     FillChar(Wave.Waves[1], 168, 0);
     Wave.MixSession := 0;

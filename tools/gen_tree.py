@@ -24,17 +24,11 @@ SRC = REPO / "src" / "main"
 #: segment index -> (unit name, form classes declared there, evidence note).
 #: Segment sizes and the class names are re-read from the binary at run time;
 #: only the naming decision is curated here, because the image cannot express
-#: it.  Names are 8.3 (`rebrew.compiler.delphi16` refuses longer ones: DOSBox truncates).
+#: it. Keep filenames within the configured toolchain's 8.3 limit.
 #: Classes are the RTTI names whose strings sit in that segment; several of
 #: them may belong to different units if the linker packed the segment.
 def unit_name(segment: int) -> str:
-    """The unit's name, from the one curated table in `gen_units.py`.
-
-    Round 344 found the tree generator and the unit dossier carrying *different*
-    naming tables: segment 17 was `ANIM` in one and `OBJEKT` in the other, so
-    the tree now reads its names from the dossier's table instead of keeping a
-    second copy. The dossier's table is the one the documents quote.
-    """
+    """Read the shared working unit name for a native code segment."""
     import unit_names
 
     entry = unit_names.JOBS.get(segment)
@@ -73,20 +67,17 @@ UNITS: dict[int, tuple[str, tuple[str, ...], str]] = {
     12: ("TOPTIONE", ("TOptionenform",), "options form, optionen.bmp, opt*.bmp"),
     13: ("TSCHLUSS", ("TSchlussform",), "closing form, AB*.avi endings"),
     14: ("TGELDMEN", ("TGeldmenuform",), 'money menu form, Geldmenu.dat, GELDMENU*.BMP'),
-    15: ("WORLDOBJ", (), "no strings, logic-only unit, name unknown"),
+    15: ("WORLDOBJ", (), "world-object placement, actor balances and region membership"),
     16: ("TUMENU", ("Tumenuform",), "upper menu form, menu*.bmp"),
-    # Names come from the one table in `tools/unit_names.py` (round 344). The
-    # dossier calls 17 `OBJEKT` and 19 `ANIM`; note that 17's own literals are
-    # `animdat1-4.dat` and `neintrag.dat`, which is evidence for the other way
-    # round, recorded as an open question in `docs/tree.md`.
+    # Animation and object unit names follow their table consumers.
     17: (unit_name(17), (), "animdat1-4.dat, neintrag.dat: animation tables"),
-    18: (unit_name(18), (), "no strings, logic-only unit, name unknown"),
-    19: (unit_name(19), (), "no strings, logic-only unit, name unknown"),
+    18: (unit_name(18), (), "event actors and construction previews"),
+    19: (unit_name(19), (), "object motion, dispatch and event callbacks"),
     20: ("SOUND", (), "wav bank (butt*.wav, brandung.wav and more)"),
     21: ("BAUEN", (), "WLB*/WLT* road- and building-placement logic, Compbau.dat"),
     22: ("MAP", (), "Maperste.dat: map data"),
     23: ("TUEBERSI", ("TUebersichtsmap2",), 'overview map form, UEMAP2.dat, ue*.BMP'),
-    24: ("UIBASE", (), "no strings, logic-only unit, name unknown"),
+    24: ("UIBASE", (), "shared bitmap controls and input dispatch"),
 }
 
 #: VCL/System segments of the original, by segment index: the unit a program
@@ -3558,6 +3549,25 @@ type
     SelectedSabotageItem: ShortInt;
     SkippedTailByte: Byte;
   end;
+  TWaveOutputStateView = packed record
+    UnresolvedPrefix: array[0..3] of Byte;
+    SavedOutputVolume: LongInt;
+  end;
+  TPlayerSetupSnapshotView = packed record
+    PlayerColorOrder: array[0..7] of Byte;
+    PlayerDisplayName: string[255];
+  end;
+  TGraphicResourceStateView = packed record
+    LowQualitySound, UnresolvedAfterSoundQuality: Byte;
+    GraphicPositionsPtr, GroupPositionsPtr: Pointer;
+  end;
+  TTerrainPositionPointers = packed record
+    RoadPositionsPtr, RiverPositionsPtr: Pointer;
+  end;
+  TActorLedgerAndWaveView = packed record
+    Balances, LoanBalances, LoanCharges, ClassZeroCounts: array[1..8] of LongInt;
+    PrimaryWaveDivisor, SecondaryWaveDivisor: Integer;
+  end;
   TSharedTextPointerView = packed record
     CommonCaptionsPtr, CurrencyTextPtr: Pointer;
     SabotageHeadingPtr, SabotageCancelPtr, SabotageApplyPtr: Pointer;
@@ -3600,6 +3610,11 @@ type
   end;
 const
   AuctionDecisionViewSizeCheck = 1 div Ord(SizeOf(TAuctionDecisionView) = 126);
+  ActorLedgerAndWaveSizeCheck = 1 div Ord(SizeOf(TActorLedgerAndWaveView) = 132);
+  PlayerSetupSnapshotSizeCheck = 1 div Ord(SizeOf(TPlayerSetupSnapshotView) = 264);
+  WaveOutputStateSizeCheck = 1 div Ord(SizeOf(TWaveOutputStateView) = 8);
+  GraphicResourceStateSizeCheck = 1 div Ord(SizeOf(TGraphicResourceStateView) = 10);
+  TerrainPositionPointersSizeCheck = 1 div Ord(SizeOf(TTerrainPositionPointers) = 8);
   FileMenuStorageSizeCheck = 1 div Ord(SizeOf(TFileMenuStorageView) = 18);
   SharedBitmapStorageSizeCheck = 1 div Ord(SizeOf(TSharedBitmapSlots) = 70);
   SpriteRenderStateSizeCheck = 1 div Ord(SizeOf(TSpriteRenderStateView) = 58);
@@ -3681,7 +3696,8 @@ var
   SecondWeightedScoreHighWord: Word;
   FirstWeightedScore: LongInt absolute FirstWeightedScoreLowWord;
   SecondWeightedScore: LongInt absolute SecondWeightedScoreLowWord;
-  Pad4D50: array[0..145] of Byte;
+  InstallationDirectoryStorage: array[0..145] of Byte;
+  InstallationDirectory: string[144] absolute InstallationDirectoryStorage;
   GameDataPathHead: array[0..0] of Char;
   GameDataPathTail: array[0..143] of Byte;
   GameDataPathSpan: array[0..145] of Byte absolute GameDataPathHead;
@@ -3703,11 +3719,14 @@ var
   PendingGeneratedMapFileName: string[144];
   SpeechDirectoryPaths: array[0..2] of string[144];
   ShutdownObjects: array[0..8] of TObject;
-  Pad54DC: array[0..9] of Byte;
+  GraphicResourceStorage: array[0..9] of Byte;
+  GraphicResources: TGraphicResourceStateView absolute GraphicResourceStorage;
   GroundNumberTablePtr: Pointer;
-  Pad54EA: array[0..7] of Byte;
+  TerrainPositionPointerStorage: array[0..7] of Byte;
+  TerrainPositionTables: TTerrainPositionPointers absolute TerrainPositionPointerStorage;
   TileRenderDefinitionsPtr: Pointer;
-  Pad54F6: array[0..3] of Byte;
+  BuildingPositionPointerStorage: array[0..3] of Byte;
+  BuildingPositionsPtr: Pointer absolute BuildingPositionPointerStorage;
   SabotageTargetSelectionFlag: Byte;
   UnresolvedByteAfterSabotageFlag: Byte;
   DisplayWidth: Word;
@@ -3798,12 +3817,14 @@ var
   WaveEffectsVolume: LongInt;
   NewsVolume: LongInt;
   NewsVolumePointerView: Pointer absolute NewsVolume;
-  Pad633C: array[0..7] of Byte;
+  WaveOutputStateStorage: array[0..7] of Byte;
+  WaveOutputState: TWaveOutputStateView absolute WaveOutputStateStorage;
   DragPreviewStartX: Word;
   DragPreviewStartY: Word;
   DragPreviewEndCoordBits: Pointer;
   DragPreviewActiveFlag: Byte;
-  Pad634E: array[0..263] of Byte;
+  PlayerSetupSnapshotStorage: array[0..263] of Byte;
+  PlayerSetupSnapshot: TPlayerSetupSnapshotView absolute PlayerSetupSnapshotStorage;
   BackgroundFormPtr: Pointer;
   WindowUiStateStorage: array[0..95] of Byte;
   WindowUiState: TWindowUiStateView absolute WindowUiStateStorage;
@@ -3920,8 +3941,8 @@ var
 {$ENDIF}
   StartScenarioModeActive: Byte;
   LoadGameFormPtr: Pointer;
-  Pad6ED4: array[0..11] of Byte;
-  OptionsFormSlot: TOptionsFormSlotView absolute Pad6ED4;
+  MapFileCacheAndOptionsStorage: array[0..11] of Byte;
+  OptionsFormSlot: TOptionsFormSlotView absolute MapFileCacheAndOptionsStorage;
   HighscoreFormPtr: Pointer;
   HighScoreTablePtr: Pointer;
 {$IFDEF ENGLISH}
@@ -3958,7 +3979,8 @@ var
   GlobalStatisticsSlotStorage: array[0..5] of Byte;
   ActorStatusPtr: Pointer;
   ActorLoanRequestFlags: array[0..7] of Byte;
-  Pad6F30: array[0..131] of Byte;
+  ActorLedgerAndWaveStorage: array[0..131] of Byte;
+  ActorLedgerAndWave: TActorLedgerAndWaveView absolute ActorLedgerAndWaveStorage;
   MenuWindowOffset: Word;
   MenuWindowSelector: array[0..1] of Byte;
   MenuMode: Word;
@@ -4346,14 +4368,14 @@ begin
  AssignFile(SetupFile,'setup.dat');
  Reset(SetupFile);
  ReadLn(SetupFile,SetupLine);
- PInstallationPath(@MAP.Pad4D50)^:=SetupLine;
- MAP.GameDataDirectory:=PInstallationPath(@MAP.Pad4D50)^+'Data\';
- PInstallationPath(@MAP.AuktionTxt)^:=PInstallationPath(@MAP.Pad4D50)^+'Texte\';
+ MAP.InstallationDirectory:=SetupLine;
+ MAP.GameDataDirectory:=MAP.InstallationDirectory+'Data\';
+ PInstallationPath(@MAP.AuktionTxt)^:=MAP.InstallationDirectory+'Texte\';
  MAP.MapScenarioSoundPaths.MapDirectory:='Maps\';
 {$IFDEF ENGLISH}
  PInstallationPath(@MAP.UpgradeDirectoryPath)^:='Upgrade\';
 {$ENDIF}
- MAP.MapScenarioSoundPaths.ScenarioDirectory:=PInstallationPath(@MAP.Pad4D50)^+'Szenario\';
+ MAP.MapScenarioSoundPaths.ScenarioDirectory:=MAP.InstallationDirectory+'Szenario\';
  MAP.MapScenarioSoundPaths.SoundDirectory:='Sound\';
  MAP.MusicDirectoryView.Directory:='Musik\';
  ReadLn(SetupFile,SetupLine);
@@ -4368,9 +4390,9 @@ begin
  end
  else
  begin
-  MAP.SpeechDirectoryPaths[0]:=PInstallationPath(@MAP.Pad4D50)^+'spradeu1\';
-  MAP.SpeechDirectoryPaths[1]:=PInstallationPath(@MAP.Pad4D50)^+'spradeu2\';
-  MAP.SpeechDirectoryPaths[2]:=PInstallationPath(@MAP.Pad4D50)^+'spradeu3\';
+  MAP.SpeechDirectoryPaths[0]:=MAP.InstallationDirectory+'spradeu1\';
+  MAP.SpeechDirectoryPaths[1]:=MAP.InstallationDirectory+'spradeu2\';
+  MAP.SpeechDirectoryPaths[2]:=MAP.InstallationDirectory+'spradeu3\';
  end;
   end;
  else begin
@@ -4382,9 +4404,9 @@ begin
  end
  else
  begin
-  MAP.SpeechDirectoryPaths[0]:=PInstallationPath(@MAP.Pad4D50)^+'sprache1\';
-  MAP.SpeechDirectoryPaths[1]:=PInstallationPath(@MAP.Pad4D50)^+'sprache2\';
-  MAP.SpeechDirectoryPaths[2]:=PInstallationPath(@MAP.Pad4D50)^+'sprache3\';
+  MAP.SpeechDirectoryPaths[0]:=MAP.InstallationDirectory+'sprache1\';
+  MAP.SpeechDirectoryPaths[1]:=MAP.InstallationDirectory+'sprache2\';
+  MAP.SpeechDirectoryPaths[2]:=MAP.InstallationDirectory+'sprache3\';
  end;
  end;
  end;
@@ -4397,25 +4419,25 @@ begin
  end
  else
  begin
-  MAP.SpeechDirectoryPaths[0]:=PInstallationPath(@MAP.Pad4D50)^+'spradeu1\';
-  MAP.SpeechDirectoryPaths[1]:=PInstallationPath(@MAP.Pad4D50)^+'spradeu2\';
-  MAP.SpeechDirectoryPaths[2]:=PInstallationPath(@MAP.Pad4D50)^+'spradeu3\';
+  MAP.SpeechDirectoryPaths[0]:=MAP.InstallationDirectory+'spradeu1\';
+  MAP.SpeechDirectoryPaths[1]:=MAP.InstallationDirectory+'spradeu2\';
+  MAP.SpeechDirectoryPaths[2]:=MAP.InstallationDirectory+'spradeu3\';
  end;
 {$ENDIF}
  ReadLn(SetupFile,SetupLine);
  if SetupLine='0' then MAP.BitmapDirectory:='Grafik\'
- else MAP.BitmapDirectory:=PInstallationPath(@MAP.Pad4D50)^+'Grafik\';
+ else MAP.BitmapDirectory:=MAP.InstallationDirectory+'Grafik\';
  ReadLn(SetupFile,SetupLine);
- if SetupLine='L' then MAP.MovieDirectoryView.Directory:=PInstallationPath(@MAP.Pad4D50)^+'Filmlo\'
- else MAP.MovieDirectoryView.Directory:=PInstallationPath(@MAP.Pad4D50)^+'Filmhi\';
+ if SetupLine='L' then MAP.MovieDirectoryView.Directory:=MAP.InstallationDirectory+'Filmlo\'
+ else MAP.MovieDirectoryView.Directory:=MAP.InstallationDirectory+'Filmhi\';
  ReadLn(SetupFile,SetupLine);
  DataVal.WaveAudioInstalled:=Ord(SetupLine<>'N');
- MAP.Pad54DC[0]:=0;
+ MAP.GraphicResources.LowQualitySound:=0;
  if DataVal.WaveAudioInstalled<>0 then
   if SetupLine='L' then
   begin
    MAP.MapScenarioSoundPaths.SoundDirectory:='SoundLo\';
-   MAP.Pad54DC[0]:=1;
+   MAP.GraphicResources.LowQualitySound:=1;
   end;
  CloseFile(SetupFile);
  {$I+}
@@ -9248,7 +9270,7 @@ end;""",
             r"""procedure BlitBuildPreviewTile(Tile, Bank: Word; X, Y: Integer);
 var
   LeftClip, RightClip, TopClip, BottomClip, W, H: Integer;
-  Frames: PBuildPreviewFrames absolute MAP.Pad54F6;
+  Frames: PBuildPreviewFrames absolute MAP.BuildingPositionPointerStorage;
   Sources: TBuildMenuSourceDCs absolute MAP.PalmAtlasDC;
 begin
   LeftClip := GFX.ClampNonNegative(-X);
@@ -9312,7 +9334,7 @@ var
   Tile: Word;
   Kind: Byte;
   Defs: PBuildPreviewDefinitions absolute MAP.TileRenderDefinitionsPtr;
-  Frames: PBuildPreviewFrames absolute MAP.Pad54F6;
+  Frames: PBuildPreviewFrames absolute MAP.BuildingPositionPointerStorage;
   Selection: Byte absolute MAP.SelectedConstructionKindStorage;
 { PREVIEW DRAW HELPER }
 begin
@@ -10321,7 +10343,6 @@ type
   PBuildMenuTerrainMap = ^TBuildMenuTerrainMap;
   TBuildMenuFrames = array[0..18, 0..5] of Integer;
   PBuildMenuFrames = ^TBuildMenuFrames;
-  PBuildMenuFramePointer = ^PBuildMenuFrames;
   TBuildMenuHeightOffsets = packed record
     Prefix: array[0..7] of Byte;
     Values: array[0..16] of Integer;
@@ -10389,8 +10410,8 @@ begin
       PixelY := MouseY - Top;
       PixelX := X mod 32 + NextParity * 32;
       if WinProcs.GetPixel(MAP.GroundAtlasDC,
-        PBuildMenuFramePointer(@MAP.Pad54DC[2])^^[Terrain, 1] + PixelX,
-        PBuildMenuFramePointer(@MAP.Pad54DC[2])^^[Terrain, 2] + PixelY) = 0 then
+        PBuildMenuFrames(MAP.GraphicResources.GraphicPositionsPtr)^[Terrain, 1] + PixelX,
+        PBuildMenuFrames(MAP.GraphicResources.GraphicPositionsPtr)^[Terrain, 2] + PixelY) = 0 then
       begin
         ResultPoint.X := WorldX - PBuildMenuStepOffsets(MAP.RowStepXTablePtr)^[DataVal.MapFacing, 1
           - NextParity];
@@ -13655,13 +13676,13 @@ end;""",
             'procedure AllocateGameDataTables;',
             """procedure AllocateGameDataTables;
 begin
-  GetMem(PPointerSlot(@MAP.Pad54F6)^, $3F18);
+  GetMem(MAP.BuildingPositionsPtr, $3F18);
   GetMem(MAP.TileRenderDefinitionsPtr, $7F0);
-  GetMem(PPointerSlot(@MAP.Pad54DC[6])^, $69C);
+  GetMem(MAP.GraphicResources.GroupPositionsPtr, $69C);
   GetMem(MAP.GroundNumberTablePtr, $17C);
-  GetMem(PPointerSlot(@MAP.Pad54DC[2])^, $63C);
-  GetMem(PPointerSlot(@MAP.Pad54EA)^, $21C);
-  GetMem(PPointerSlot(@MAP.Pad54EA[4])^, $1E0);
+  GetMem(MAP.GraphicResources.GraphicPositionsPtr, $63C);
+  GetMem(MAP.TerrainPositionTables.RoadPositionsPtr, $21C);
+  GetMem(MAP.TerrainPositionTables.RiverPositionsPtr, $1E0);
   GetMem(MAP.BuildingPricesPtr, $7F0);
   GetMem(MAP.BuildingAttributesPtr, $9EC);
   GetMem(MAP.StatusMessagesPtr, $1F00);
@@ -13703,13 +13724,13 @@ end;""",
             'procedure ReleaseGameDataTables;',
             r"""procedure ReleaseGameDataTables;
 begin
-  FreeMem(PPointerSlot(@MAP.Pad54F6)^, $3F18);
+  FreeMem(MAP.BuildingPositionsPtr, $3F18);
   FreeMem(PPointerSlot(@MAP.TileRenderDefinitionsPtr)^, $7F0);
-  FreeMem(PPointerSlot(@MAP.Pad54DC[6])^, $69C);
+  FreeMem(MAP.GraphicResources.GroupPositionsPtr, $69C);
   FreeMem(PPointerSlot(@MAP.GroundNumberTablePtr)^, $17C);
-  FreeMem(PPointerSlot(@MAP.Pad54DC[2])^, $63C);
-  FreeMem(PPointerSlot(@MAP.Pad54EA)^, $21C);
-  FreeMem(PPointerSlot(@MAP.Pad54EA[4])^, $1E0);
+  FreeMem(MAP.GraphicResources.GraphicPositionsPtr, $63C);
+  FreeMem(MAP.TerrainPositionTables.RoadPositionsPtr, $21C);
+  FreeMem(MAP.TerrainPositionTables.RiverPositionsPtr, $1E0);
   FreeMem(MAP.BuildingShortNamesPtr, $7F00);
   FreeMem(MAP.BuildingLongNamesPtr, $7F00);
   FreeMem(MAP.BuildingCategoryNamesPtr, $800);
@@ -15198,7 +15219,7 @@ end;""",
             r"""procedure ClearMapFileList;
 var
   FollowingNode: PMapFileNameNode;
-  Head: PMapFileNameNode absolute MAP.Pad6ED4;
+  Head: PMapFileNameNode absolute MAP.MapFileCacheAndOptionsStorage;
 begin
   while Head <> nil do
   begin
@@ -15214,7 +15235,7 @@ end;""",
             r"""procedure PrependMapFileName(FileName: string);
 var
   FileNameNode: PMapFileNameNode;
-  Head: PMapFileNameNode absolute MAP.Pad6ED4;
+  Head: PMapFileNameNode absolute MAP.MapFileCacheAndOptionsStorage;
 begin
   GetMem(FileNameNode, SizeOf(TMapFileNameNode));
   FileNameNode^.Next := Head;
@@ -15231,7 +15252,7 @@ const
 var
   NodeIndex: Integer;
   Node: PMapFileNameNode;
-  Head: PMapFileNameNode absolute MAP.Pad6ED4;
+  Head: PMapFileNameNode absolute MAP.MapFileCacheAndOptionsStorage;
 begin
   NodeIndex := 0;
   Node := Head;
@@ -15256,7 +15277,7 @@ type
 var
   Search: TSearchRec;
   Count: Integer;
-  Store: TMapFileNameCache absolute MAP.Pad6ED4;
+  Store: TMapFileNameCache absolute MAP.MapFileCacheAndOptionsStorage;
 begin
   ClearMapFileList;
   Count := 0;
@@ -15281,7 +15302,7 @@ end;""",
             r"""procedure PopulateMapLoaderList(var Loader: TMapLoaderControlState);
 var
   RowIndex: Integer;
-  Store: TMapFileNameCache absolute MAP.Pad6ED4;
+  Store: TMapFileNameCache absolute MAP.MapFileCacheAndOptionsStorage;
 begin
   if not Store.Loaded then
   begin
@@ -15325,7 +15346,7 @@ type
   PAssetDirectoryPath = ^TAssetDirectoryPath;
   TLoaderCaptions=array[0..7]of String;PLoaderCaptions=^TLoaderCaptions;
 var
-  Store: TMapFileNameCache absolute MAP.Pad6ED4;
+  Store: TMapFileNameCache absolute MAP.MapFileCacheAndOptionsStorage;
 begin
   BackgroundBitmap := Graphics.TBitmap.Create;
   BackgroundBitmap.LoadFromFile(MAP.BitmapDirectory + 'datwin2a.bmp');
@@ -18276,7 +18297,7 @@ var
   J: ShortInt;
   F: Text;
   S: string;
-  Rows: PBuildingPositionRows absolute MAP.Pad54F6;
+  Rows: PBuildingPositionRows absolute MAP.BuildingPositionPointerStorage;
 begin
   Assign(F, MAP.GameDataDirectory + 'Hauspos.dat');
   Reset(F);
@@ -18346,7 +18367,7 @@ var
   J: Integer;
   F: Text;
   S: string;
-  Slots: TMonitorSlots absolute MAP.Pad54DC;
+  Slots: TMonitorSlots absolute MAP.GraphicResourceStorage;
 begin
   Assign(F, MAP.GameDataDirectory + 'grounpos.dat');
   Reset(F);
@@ -18414,7 +18435,7 @@ var
   J: Integer;
   F: Text;
   S: string;
-  Slots: TMonitorSlots absolute MAP.Pad54DC;
+  Slots: TMonitorSlots absolute MAP.GraphicResourceStorage;
 begin
   Assign(F, MAP.GameDataDirectory + 'gfxpos.dat');
   Reset(F);
@@ -18448,7 +18469,7 @@ var
   J: Integer;
   F: Text;
   S: string;
-  Rows: PRoadPositionRows absolute MAP.Pad54EA;
+  Rows: PRoadPositionRows absolute MAP.TerrainPositionPointerStorage;
 begin
   Assign(F, MAP.GameDataDirectory + 'straspos.dat');
   Reset(F);
@@ -18486,7 +18507,7 @@ var
   J: Integer;
   F: Text;
   S: string;
-  Slots: TMonitorSlots absolute MAP.Pad54EA;
+  Slots: TMonitorSlots absolute MAP.TerrainPositionPointerStorage;
 begin
   Assign(F, MAP.GameDataDirectory + 'Flusspos.dat');
   Reset(F);
@@ -19242,9 +19263,9 @@ var
   ObjectIndex,GroundIndex:Integer;
   AllowGround,HasObject:Boolean;
   R:TMapColumnRenderState absolute SlopeRotationTablePtr;
-  Roots:TRenderResourceRoots absolute Pad54DC;
-  Extra:TRenderExtra absolute Pad54EA;
-  Objects:PRenderRectsArray absolute Pad54F6;
+  Roots:TRenderResourceRoots absolute GraphicResourceStorage;
+  Extra:TRenderExtra absolute TerrainPositionPointerStorage;
+  Objects:PRenderRectsArray absolute BuildingPositionPointerStorage;
   Heights:TRenderHeights absolute DataVal.RenderOptionStorage;
   Size:TRenderSize absolute DataVal.SlopeAndDisplayStorage;
   Background:TRenderBackground absolute DataVal.PadData1200_0000;
@@ -21565,7 +21586,7 @@ type
     Value: TOptionenform;
   end;
 var
-  Options: TOptionsFormSlotView absolute MAP.Pad6ED4;
+  Options: TOptionsFormSlotView absolute MAP.MapFileCacheAndOptionsStorage;
 begin
   Options.Value.CloseOptionsWindow;
 end;""",
@@ -21583,7 +21604,7 @@ type
     Value: TOptionenform;
   end;
 var
-  Options: TOptionsFormSlotView absolute MAP.Pad6ED4;
+  Options: TOptionsFormSlotView absolute MAP.MapFileCacheAndOptionsStorage;
 begin
   Options.Value.CloseOptionsWindow;
 end;""",
@@ -21599,7 +21620,7 @@ type
   end;
 var
   SourceControl: TControl absolute MAP.HighscoreFormPtr;
-  Options: TOptionsControlSlotView absolute MAP.Pad6ED4;
+  Options: TOptionsControlSlotView absolute MAP.MapFileCacheAndOptionsStorage;
 begin
   HIGHSCOR.ShowHighScoreWindow(DATMENU.PScoreBitmapView(MAP.HighscoreFormPtr)^);
   DATMENU.PScoreBitmapView(MAP.HighscoreFormPtr)^.ReturnToOptions := 1;
@@ -21731,7 +21752,7 @@ type
   TTrackFilenameDataView = packed record Pad3000: array[0..$1D5] of Byte; Names: TTrackFilenames; end;
 var
   Tracks: TMusicTrackFlagsView absolute MAP.EndingMusicStateView;
-  Options: TOptionsFormSlotView absolute MAP.Pad6ED4;
+  Options: TOptionsFormSlotView absolute MAP.MapFileCacheAndOptionsStorage;
   Music: PBackgroundMusicPlayerView absolute MAP.BackgroundFormPtr;
   { Logical $31d6..$3231 is seven 13-byte rows in adjacent DATAVAL chunks. }
   TrackData: TTrackFilenameDataView absolute DataVal.Data3000;
@@ -21984,7 +22005,7 @@ type
     Value: POptionsWidgetView;
   end;
 var
-  Cell: TOptionsFormSlotView absolute MAP.Pad6ED4;
+  Cell: TOptionsFormSlotView absolute MAP.MapFileCacheAndOptionsStorage;
 begin
   DataVal.MapOverlayFlags[0] := 1;
   DataVal.MapOverlayFlags[1] := 0;
@@ -22019,7 +22040,7 @@ type
     Value: POptionsWidgetView;
   end;
 var
-  Cell: TOptionsFormSlotView absolute MAP.Pad6ED4;
+  Cell: TOptionsFormSlotView absolute MAP.MapFileCacheAndOptionsStorage;
 begin
   DataVal.MapOverlayFlags[0] := 0;
   DataVal.MapOverlayFlags[1] := 1;
@@ -22054,7 +22075,7 @@ type
     Value: POptionsWidgetView;
   end;
 var
-  Cell: TOptionsFormSlotView absolute MAP.Pad6ED4;
+  Cell: TOptionsFormSlotView absolute MAP.MapFileCacheAndOptionsStorage;
 begin
   DataVal.MapOverlayFlags[0] := 0;
   DataVal.MapOverlayFlags[1] := 0;
@@ -25190,11 +25211,11 @@ type
     Counts: array[0..8] of LongInt;
   end;
 var
-  ClassZeroCounts: TActorClassZeroCountView absolute MAP.Pad6F30;
+  ClassZeroCounts: TActorClassZeroCountView absolute MAP.ActorLedgerAndWaveStorage;
 begin
   GetActorClassZeroCount := ClassZeroCounts.Counts[Actor];
 end;""",
-            'candidate: Byte-indexed LongInt at DGROUP $6F8C, view over MAP.Pad6F30; result arithmetic established from native callers',
+            'candidate: Byte-indexed LongInt at DGROUP $6F8C, view over MAP.ActorLedgerAndWaveStorage; result arithmetic established from native callers',
         ),
         (
             'procedure SetActorClassZeroCount(Count: LongInt; Actor: Byte);',
@@ -25205,17 +25226,17 @@ type
     Counts: array[0..8] of LongInt;
   end;
 var
-  ClassZeroCounts: TActorClassZeroCountView absolute MAP.Pad6F30;
+  ClassZeroCounts: TActorClassZeroCountView absolute MAP.ActorLedgerAndWaveStorage;
 begin
   ClassZeroCounts.Counts[Actor] := Count;
 end;""",
-            'candidate: writes the LongInt argument at +8/+A to the Byte-indexed $6F8C table; view reuses MAP.Pad6F30',
+            'candidate: writes the LongInt argument at +8/+A to the Byte-indexed $6F8C table; view reuses MAP.ActorLedgerAndWaveStorage',
         ),
         (
             'function GetActorBalance(Actor: Byte): LongInt;',
             """function GetActorBalance(Actor: Byte): LongInt;
 var
-  Balances: array[1..8] of LongInt absolute MAP.Pad6F30;
+  Balances: array[1..8] of LongInt absolute MAP.ActorLedgerAndWaveStorage;
 begin
   if DataVal.EndingFinanceColorState[0] = 0 then
   begin
@@ -25239,7 +25260,7 @@ type
  end;
 const MaxBalance=$7FFFFFFF;MinBalance=-2147483647-1;
 var
- Balance: TBalances absolute MAP.Pad6F30;
+ Balance: TBalances absolute MAP.ActorLedgerAndWaveStorage;
  Currency: TCurrencyView absolute MAP.SharedTextPointerStorage;
  Level: Word absolute DataVal.EconomyDifficultyBytes;
 begin
@@ -25285,8 +25306,8 @@ type
     LoanChargeFactor: LongInt;
   end;
 var
-  Loans: TActorLoanBalanceView absolute MAP.Pad6F30;
-  LoanCharges: TActorLoanChargeView absolute MAP.Pad6F30;
+  Loans: TActorLoanBalanceView absolute MAP.ActorLedgerAndWaveStorage;
+  LoanCharges: TActorLoanChargeView absolute MAP.ActorLedgerAndWaveStorage;
   LoanParameters: TLoanChargeParametersView absolute MAP.FinanceParametersStorage;
 begin
   Loans.Balances[Actor] := Amount;
@@ -25311,8 +25332,8 @@ type
     LoanChargeFactor: LongInt;
   end;
 var
-  Loans: TActorLoanBalanceView absolute MAP.Pad6F30;
-  LoanCharges: TActorLoanChargeView absolute MAP.Pad6F30;
+  Loans: TActorLoanBalanceView absolute MAP.ActorLedgerAndWaveStorage;
+  LoanCharges: TActorLoanChargeView absolute MAP.ActorLedgerAndWaveStorage;
   LoanParameters: TLoanChargeParametersView absolute MAP.FinanceParametersStorage;
 begin
   Loans.Balances[Actor] := Loans.Balances[Actor] + Amount;
@@ -25331,11 +25352,11 @@ type
     Balances: array[0..8] of LongInt;
   end;
 var
-  Loans: TActorLoanBalanceView absolute MAP.Pad6F30;
+  Loans: TActorLoanBalanceView absolute MAP.ActorLedgerAndWaveStorage;
 begin
   GetActorLoanBalance := Loans.Balances[Actor];
 end;""",
-            'candidate: Byte-indexed LongInt at DGROUP $6F4C, storage view over MAP.Pad6F30; callers 1:$0C8C and 15:$05CD consume the signed AX:DX result',
+            'candidate: Byte-indexed LongInt at DGROUP $6F4C, storage view over MAP.ActorLedgerAndWaveStorage; callers 1:$0C8C and 15:$05CD consume the signed AX:DX result',
         ),
         (
             'function GetActorLoanInterestCharge(Actor: Byte): LongInt;',
@@ -25346,11 +25367,11 @@ type
     Charges: array[0..8] of LongInt;
   end;
 var
-  LoanCharges: TActorLoanChargeView absolute MAP.Pad6F30;
+  LoanCharges: TActorLoanChargeView absolute MAP.ActorLedgerAndWaveStorage;
 begin
   GetActorLoanInterestCharge := LoanCharges.Charges[Actor];
 end;""",
-            'candidate: Byte-indexed LongInt at DGROUP $6F6C, view over MAP.Pad6F30; result arithmetic established from native callers',
+            'candidate: Byte-indexed LongInt at DGROUP $6F6C, view over MAP.ActorLedgerAndWaveStorage; result arithmetic established from native callers',
         ),
         (
             'procedure TryTakeActorLoan(Amount: LongInt; Actor: Byte);',
@@ -25399,7 +25420,7 @@ type
     SecondaryDivisor: Integer;
   end;
 var
-  WaveDivisors: TSineDivisorView absolute MAP.Pad6F30;
+  WaveDivisors: TSineDivisorView absolute MAP.ActorLedgerAndWaveStorage;
   PrimaryDivisor, SecondaryDivisor, InputValue: Real;
   RoundedWaveValue: LongInt;
 begin
@@ -25421,7 +25442,7 @@ type
     SecondaryDivisor: Integer;
   end;
 var
-  WaveDivisors: TSineDivisorView absolute MAP.Pad6F30;
+  WaveDivisors: TSineDivisorView absolute MAP.ActorLedgerAndWaveStorage;
 begin
   WaveDivisors.PrimaryDivisor := Random($7D0) + $7D0;
   WaveDivisors.SecondaryDivisor := Random($C8) + $12C;
@@ -26587,7 +26608,7 @@ type
   TLoanRequestFlagArray = array[1..8] of Byte;
 var
   FinanceParameters: TInitialFinanceView absolute MAP.FinanceParametersStorage;
-  Balances: TBalances absolute MAP.Pad6F30;
+  Balances: TBalances absolute MAP.ActorLedgerAndWaveStorage;
   LoanRequestFlags: TLoanRequestFlagArray absolute MAP.ActorLoanRequestFlags;
   Difficulty: Word absolute DataVal.EconomyDifficultyBytes;
   ActorIndex:Word;
@@ -26664,12 +26685,12 @@ begin
  BlockWrite(PBinaryFile(P)^,PByte(Slot.Data)^,411);
  BlockWrite(PBinaryFile(P)^,PByte(MAP.ActorStatusPtr)^,136);
  BlockWrite(PBinaryFile(P)^,MAP.ActorLoanRequestFlags,8);
- BlockWrite(PBinaryFile(P)^,MAP.Pad6F30[0],32);
- BlockWrite(PBinaryFile(P)^,MAP.Pad6F30[$20],32);
- BlockWrite(PBinaryFile(P)^,MAP.Pad6F30[$40],32);
- BlockWrite(PBinaryFile(P)^,MAP.Pad6F30[$60],32);
- BlockWrite(PBinaryFile(P)^,MAP.Pad6F30[$80],2);
- BlockWrite(PBinaryFile(P)^,MAP.Pad6F30[$82],2);
+ BlockWrite(PBinaryFile(P)^,MAP.ActorLedgerAndWave.Balances,32);
+ BlockWrite(PBinaryFile(P)^,MAP.ActorLedgerAndWave.LoanBalances,32);
+ BlockWrite(PBinaryFile(P)^,MAP.ActorLedgerAndWave.LoanCharges,32);
+ BlockWrite(PBinaryFile(P)^,MAP.ActorLedgerAndWave.ClassZeroCounts,32);
+ BlockWrite(PBinaryFile(P)^,MAP.ActorLedgerAndWave.PrimaryWaveDivisor,2);
+ BlockWrite(PBinaryFile(P)^,MAP.ActorLedgerAndWave.SecondaryWaveDivisor,2);
 end;
 {$I+}""",
             'candidate: nine native BlockWrite transfers over the existing two state blocks, actor flags, four numeric tables and two period words; I/O checking disabled and restored as native',
@@ -26691,12 +26712,12 @@ begin
  BlockRead(PBinaryFile(P)^,PByte(Slot.Data)^,411);
  BlockRead(PBinaryFile(P)^,PByte(MAP.ActorStatusPtr)^,136);
  BlockRead(PBinaryFile(P)^,MAP.ActorLoanRequestFlags,8);
- BlockRead(PBinaryFile(P)^,MAP.Pad6F30[0],32);
- BlockRead(PBinaryFile(P)^,MAP.Pad6F30[$20],32);
- BlockRead(PBinaryFile(P)^,MAP.Pad6F30[$40],32);
- BlockRead(PBinaryFile(P)^,MAP.Pad6F30[$60],32);
- BlockRead(PBinaryFile(P)^,MAP.Pad6F30[$80],2);
- BlockRead(PBinaryFile(P)^,MAP.Pad6F30[$82],2);
+ BlockRead(PBinaryFile(P)^,MAP.ActorLedgerAndWave.Balances,32);
+ BlockRead(PBinaryFile(P)^,MAP.ActorLedgerAndWave.LoanBalances,32);
+ BlockRead(PBinaryFile(P)^,MAP.ActorLedgerAndWave.LoanCharges,32);
+ BlockRead(PBinaryFile(P)^,MAP.ActorLedgerAndWave.ClassZeroCounts,32);
+ BlockRead(PBinaryFile(P)^,MAP.ActorLedgerAndWave.PrimaryWaveDivisor,2);
+ BlockRead(PBinaryFile(P)^,MAP.ActorLedgerAndWave.SecondaryWaveDivisor,2);
 end;
 {$I+}""",
             'candidate: nine native BlockRead transfers over the existing two state blocks, actor flags, four numeric tables and two period words; I/O checking disabled and restored as native',
@@ -29819,9 +29840,9 @@ var
   Frame: Byte;
   Rows: TRenderRows absolute DataVal.Data3600;
   Draw: MAP.TSpriteRenderStateView absolute MAP.SpriteRenderScratchStorage;
-  Root0: TRenderRoot absolute MAP.Pad54DC;
-  Roots: TRenderRoots absolute MAP.Pad54EA;
-  Patterns: PRenderPatterns absolute MAP.Pad54F6;
+  Root0: TRenderRoot absolute MAP.GraphicResourceStorage;
+  Roots: TRenderRoots absolute MAP.TerrainPositionPointerStorage;
+  Patterns: PRenderPatterns absolute MAP.BuildingPositionPointerStorage;
   TileData: TTileDrawParametersView absolute DataVal.PadData1200_0000;
   Handles: TRenderHandles absolute MAP.PalmAtlasDC;
   Currency: TRenderCurrencyView absolute MAP.SharedTextPointerStorage;
@@ -36383,11 +36404,10 @@ end;""", 'hand-written:40 native bytes; original WAVEMIX ordinal4, zero-result B
 label Done;
 var
   I: Integer;
-  { Saved volume is the LongInt at native 6340, inside MAP.Pad633C. }
 begin
   if DataVal.GameFeatureFlags[2] <> 0 then
   begin
-    SetWaveOutputVolume(PLongIntValue(@MAP.Pad633C[4])^);
+    SetWaveOutputVolume(MAP.WaveOutputState.SavedOutputVolume);
     if PWaveMixerPlaybackView(@MAP.TileAnchorB)^.MixSession = 0 then goto Done;
       WaveMixCloseChannel(PWaveMixerPlaybackView(@MAP.TileAnchorB)^.MixSession, 0, 0, 1);
       for I := 1 to 42 do
@@ -36487,7 +36507,7 @@ begin
     Result := waveOutGetVolume(0, @Wave.StereoVolume);
     MAP.WaveEffectsVolume := (Wave.StereoVolume and $FFFF) div $28F;
     MAP.NewsVolume := MAP.WaveEffectsVolume;
-    PLongIntValue(@MAP.Pad633C[4])^ := MAP.WaveEffectsVolume;
+    MAP.WaveOutputState.SavedOutputVolume := MAP.WaveEffectsVolume;
     PLongIntValue(@MAP.MidiVolumeBits)^ := MAP.WaveEffectsVolume;
     FillChar(Wave.Waves[1], 168, 0);
     Wave.MixSession := 0;
@@ -44623,8 +44643,9 @@ end;""",
    START.ReleaseStartWindowBitmaps(@START.TStartWindowStateView(PPointerSlot(@MAP.StartFormPtr)^^));
    if UnrecoveredState[1]<>0 then
    begin
-    PShortString(@MAP.Pad634E[8])^:=PSessionStartOptions(PPointerSlot(@MAP.StartFormPtr)^)^.Name;
-    PPlayerColorOrderCopy(@MAP.Pad634E)^:=PPlayerColorOrderCopy(@DataVal.PlayerColorOrder)^;
+    MAP.PlayerSetupSnapshot.PlayerDisplayName:=PSessionStartOptions(PPointerSlot(@MAP.StartFormPtr)^)^.Name;
+    PPlayerColorOrderCopy(@MAP.PlayerSetupSnapshot.PlayerColorOrder)^ :=
+      PPlayerColorOrderCopy(@DataVal.PlayerColorOrder)^;
     DataVal.StartMenuEconomyLevelSnapshot:=PSessionStartOptions(PPointerSlot(@MAP.StartFormPtr)^)^.Options;
    end;
    TObject(PPointerSlot(@MAP.StartFormPtr)^).Free;
@@ -44738,8 +44759,9 @@ end;""",
      12:MONITOR.LoadSavedGame(PSessionPath(@MAP.UpgradeDirectoryPath)^+'Hurryup.his');
      13:MONITOR.LoadSavedGame(PSessionPath(@MAP.UpgradeDirectoryPath)^+'Challeng.his');
     end;
-    DataVal.TileOwnerDisplayNames[1]:=PShortString(@MAP.Pad634E[8])^;
-    PPlayerColorOrderCopy(@DataVal.PlayerColorOrder)^:=PPlayerColorOrderCopy(@MAP.Pad634E)^;
+    DataVal.TileOwnerDisplayNames[1]:=MAP.PlayerSetupSnapshot.PlayerDisplayName;
+    PPlayerColorOrderCopy(@DataVal.PlayerColorOrder)^ :=
+      PPlayerColorOrderCopy(@MAP.PlayerSetupSnapshot.PlayerColorOrder)^;
     DataVal.EconomyDifficulty:=DataVal.StartMenuEconomyLevelSnapshot.EconomyDifficulty;
     case DataVal.EconomyDifficulty of
      0:begin
@@ -44762,7 +44784,7 @@ end;""",
      end;
     end;
     MAP.FinanceTerms.LoanChargeFactor:=6;
-    PLongIntValue(@MAP.Pad6F30)^:=MAP.FinanceTerms.InitialFunds;
+    MAP.ActorLedgerAndWave.Balances[1]:=MAP.FinanceTerms.InitialFunds;
     WORLDOBJ.SetActorLoanBalance(MAP.FinanceTerms.InitialFunds,1);
     case ShortInt(DataVal.GameOptionSaveBytes[$1A])of
      1:begin
@@ -44986,8 +45008,9 @@ end;""",
    START.ReleaseStartWindowBitmaps(@START.TStartWindowStateView(PPointerSlot(@MAP.StartFormPtr)^^));
    if UnrecoveredState[1]<>0 then
    begin
-    PShortString(@MAP.Pad634E[8])^:=PSessionStartOptions(PPointerSlot(@MAP.StartFormPtr)^)^.Name;
-    PPlayerColorOrderCopy(@MAP.Pad634E)^:=PPlayerColorOrderCopy(@DataVal.PlayerColorOrder)^;
+    MAP.PlayerSetupSnapshot.PlayerDisplayName:=PSessionStartOptions(PPointerSlot(@MAP.StartFormPtr)^)^.Name;
+    PPlayerColorOrderCopy(@MAP.PlayerSetupSnapshot.PlayerColorOrder)^ :=
+      PPlayerColorOrderCopy(@DataVal.PlayerColorOrder)^;
     DataVal.StartMenuEconomyLevelSnapshot:=PSessionStartOptions(PPointerSlot(@MAP.StartFormPtr)^)^.Options;
    end;
    TObject(PPointerSlot(@MAP.StartFormPtr)^).Free;
@@ -45095,8 +45118,9 @@ end;""",
      5:MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Surfer.his');
      6:MONITOR.LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory+'Oeko.his');
     end;
-    DataVal.TileOwnerDisplayNames[1]:=PShortString(@MAP.Pad634E[8])^;
-    PPlayerColorOrderCopy(@DataVal.PlayerColorOrder)^:=PPlayerColorOrderCopy(@MAP.Pad634E)^;
+    DataVal.TileOwnerDisplayNames[1]:=MAP.PlayerSetupSnapshot.PlayerDisplayName;
+    PPlayerColorOrderCopy(@DataVal.PlayerColorOrder)^ :=
+      PPlayerColorOrderCopy(@MAP.PlayerSetupSnapshot.PlayerColorOrder)^;
     DataVal.EconomyDifficulty:=DataVal.StartMenuEconomyLevelSnapshot.EconomyDifficulty;
     case DataVal.EconomyDifficulty of
      0:begin
@@ -45119,7 +45143,7 @@ end;""",
      end;
     end;
     MAP.FinanceTerms.LoanChargeFactor:=6;
-    PLongIntValue(@MAP.Pad6F30)^:=MAP.FinanceTerms.InitialFunds;
+    MAP.ActorLedgerAndWave.Balances[1]:=MAP.FinanceTerms.InitialFunds;
     WORLDOBJ.SetActorLoanBalance(MAP.FinanceTerms.InitialFunds,1);
     case ShortInt(DataVal.GameOptionSaveBytes[$1A])of
      1:begin

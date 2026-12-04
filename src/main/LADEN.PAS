@@ -137,7 +137,7 @@ end;
 procedure ClearMapFileList;
 var
   FollowingNode: PMapFileNameNode;
-  Head: PMapFileNameNode absolute MAP.Pad6ED4;
+  Head: PMapFileNameNode absolute MAP.MapFileCacheAndOptionsStorage;
 begin
   while Head <> nil do
   begin
@@ -153,7 +153,7 @@ end;
 procedure PrependMapFileName(FileName: string);
 var
   FileNameNode: PMapFileNameNode;
-  Head: PMapFileNameNode absolute MAP.Pad6ED4;
+  Head: PMapFileNameNode absolute MAP.MapFileCacheAndOptionsStorage;
 begin
   GetMem(FileNameNode, SizeOf(TMapFileNameNode));
   FileNameNode^.Next := Head;
@@ -170,7 +170,7 @@ const
 var
   NodeIndex: Integer;
   Node: PMapFileNameNode;
-  Head: PMapFileNameNode absolute MAP.Pad6ED4;
+  Head: PMapFileNameNode absolute MAP.MapFileCacheAndOptionsStorage;
 begin
   NodeIndex := 0;
   Node := Head;
@@ -195,7 +195,7 @@ type
 var
   Search: TSearchRec;
   Count: Integer;
-  Store: TMapFileNameCache absolute MAP.Pad6ED4;
+  Store: TMapFileNameCache absolute MAP.MapFileCacheAndOptionsStorage;
 begin
   ClearMapFileList;
   Count := 0;
@@ -219,7 +219,7 @@ end;
 procedure PopulateMapLoaderList(var Loader: TMapLoaderControlState);
 var
   RowIndex: Integer;
-  Store: TMapFileNameCache absolute MAP.Pad6ED4;
+  Store: TMapFileNameCache absolute MAP.MapFileCacheAndOptionsStorage;
 begin
   if not Store.Loaded then
   begin
@@ -261,7 +261,7 @@ type
   PAssetDirectoryPath = ^TAssetDirectoryPath;
   TLoaderCaptions=array[0..7]of String;PLoaderCaptions=^TLoaderCaptions;
 var
-  Store: TMapFileNameCache absolute MAP.Pad6ED4;
+  Store: TMapFileNameCache absolute MAP.MapFileCacheAndOptionsStorage;
 begin
   BackgroundBitmap := Graphics.TBitmap.Create;
   BackgroundBitmap.LoadFromFile(MAP.BitmapDirectory + 'datwin2a.bmp');

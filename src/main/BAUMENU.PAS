@@ -507,14 +507,14 @@ var
   Tile: Word;
   Kind: Byte;
   Defs: PBuildPreviewDefinitions absolute MAP.TileRenderDefinitionsPtr;
-  Frames: PBuildPreviewFrames absolute MAP.Pad54F6;
+  Frames: PBuildPreviewFrames absolute MAP.BuildingPositionPointerStorage;
   Selection: Byte absolute MAP.SelectedConstructionKindStorage;
 {$F-}
 { ADDRESS: MAIN 0x00030b9a }
 procedure BlitBuildPreviewTile(Tile, Bank: Word; X, Y: Integer);
 var
   LeftClip, RightClip, TopClip, BottomClip, W, H: Integer;
-  Frames: PBuildPreviewFrames absolute MAP.Pad54F6;
+  Frames: PBuildPreviewFrames absolute MAP.BuildingPositionPointerStorage;
   Sources: TBuildMenuSourceDCs absolute MAP.PalmAtlasDC;
 begin
   LeftClip := GFX.ClampNonNegative(-X);
@@ -1575,7 +1575,6 @@ type
   PBuildMenuTerrainMap = ^TBuildMenuTerrainMap;
   TBuildMenuFrames = array[0..18, 0..5] of Integer;
   PBuildMenuFrames = ^TBuildMenuFrames;
-  PBuildMenuFramePointer = ^PBuildMenuFrames;
   TBuildMenuHeightOffsets = packed record
     Prefix: array[0..7] of Byte;
     Values: array[0..16] of Integer;
@@ -1643,8 +1642,8 @@ begin
       PixelY := MouseY - Top;
       PixelX := X mod 32 + NextParity * 32;
       if WinProcs.GetPixel(MAP.GroundAtlasDC,
-        PBuildMenuFramePointer(@MAP.Pad54DC[2])^^[Terrain, 1] + PixelX,
-        PBuildMenuFramePointer(@MAP.Pad54DC[2])^^[Terrain, 2] + PixelY) = 0 then
+        PBuildMenuFrames(MAP.GraphicResources.GraphicPositionsPtr)^[Terrain, 1] + PixelX,
+        PBuildMenuFrames(MAP.GraphicResources.GraphicPositionsPtr)^[Terrain, 2] + PixelY) = 0 then
       begin
         ResultPoint.X := WorldX - PBuildMenuStepOffsets(MAP.RowStepXTablePtr)^[DATEN.MapFacing, 1
           - NextParity];

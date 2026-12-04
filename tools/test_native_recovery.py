@@ -621,14 +621,14 @@ _LINKED_DATA = {
     0x6056: ('ActiveMapToolMode', 0), 0x7342: ('TileAnchorB', 252),
     0x663A: ('NewsQueuePtr', 0), 0x663E: ('NewsTemplateTablePtrs', 0),
     0x6058: ('SelectedConstructionKindStorage', 0), 0x736A: ('BuildingLongNamesPtr', 0), 0x7362: ('BuildingCategoryNamesPtr', 0),
-    0x54E2: ('Pad54DC', 6), 0x54E6: ('GroundNumberTablePtr', 0),
-    0x54EA: ('Pad54EA', 0), 0x54EE: ('Pad54EA', 4), 0x54F6: ('Pad54F6', 0),
+    0x54E2: ('GraphicResourceStorage', 6), 0x54E6: ('GroundNumberTablePtr', 0),
+    0x54EA: ('TerrainPositionPointerStorage', 0), 0x54EE: ('TerrainPositionPointerStorage', 4), 0x54F6: ('BuildingPositionPointerStorage', 0),
     0x5FC0: ('PalmAtlasDC', 0), 0x5FC2: ('HouseAtlasDC', 0), 0x5FE2: ('MainMapCanvasHandle', 0),
     0x6076: ('SpriteDescriptorIndex', 0), 0x6080: ('ProjectedCornerHeight', 0), 0x6081: ('ProjectedTileVariant', 0),
     0x6084: ('ElevationPixelOffset', 0), 0x6FEA: ('ActorSpriteMetricsTablePtr', 0),
     0x6FFA: ('ProjectedTileRow', 0), 0x6FFC: ('ProjectedTileColumn', 0),
     **{address: ('SpriteRenderScratchStorage', address - 0x7004) for address in range(0x7004, 0x7040, 2)},
-    0x00AC: ('RenderOptionStorage', 8), 0x54DE: ('Pad54DC', 2),
+    0x00AC: ('RenderOptionStorage', 8), 0x54DE: ('GraphicResourceStorage', 2),
     0x5530: ('ViewportOriginX', 0), 0x5532: ('ViewportOriginY', 0), 0x5534: ('ViewportParityBias', 0),
     0x5FCE: ('GroundAtlasDC', 0), 0x667E: ('SlopeRotationTablePtr', 0), 0x668A: ('RowStepXTablePtr', 0),
     0x668E: ('RowStepYTablePtr', 0), 0x6692: ('ColumnTileXOffsetsPtr', 0), 0x6696: ('RowTileXOffsetsPtr', 0),
@@ -647,7 +647,7 @@ _LINKED_DATA = {
     0x6F0C: ('RegionHeadOffset', 0), 0x6F0E: ('RegionHeadSelector', 0),
     0x4A82: ('ProgramAndAccountingStorage', 0),
     0x4A84: ('ProgramAndAccountingStorage', 2), 0x4A86: ('ProgramAndAccountingStorage', 4), 0x4A88: ('ProgramAndAccountingStorage', 6),
-    0x6EDC: ('Pad6ED4', 8),
+    0x6EDC: ('MapFileCacheAndOptionsStorage', 8),
     0x4C8A: ('FirstChildAccountingCursorOffset', 0),
     0x656E: ('AuctionStateStorage', 0x30), 0x70D6: ('AIInitialRouteFlags', 0),
     0x64CA: ('FinanceParametersStorage', 8), 0x64CC: ('FinanceParametersStorage', 10),
@@ -663,8 +663,8 @@ _LINKED_DATA = {
     0x7366: ('BuildingShortNamesPtr', 0), 0x736E: ('BuildingPricesPtr', 0),
     0x337C: ('Data3200', 0x17C),
     0x3C2E: ('Data3C00', 0x2E), 0x3C30: ('Data3C00', 0x30),
-    0x6F2C: ('Pad6F30', -4), 0x6F2E: ('Pad6F30', -2),
-    0x6F30: ('Pad6F30', 0), 0x6F32: ('Pad6F30', 2),
+    0x6F2C: ('ActorLedgerAndWaveStorage', -4), 0x6F2E: ('ActorLedgerAndWaveStorage', -2),
+    0x6F30: ('ActorLedgerAndWaveStorage', 0), 0x6F32: ('ActorLedgerAndWaveStorage', 2),
     0x6FBA: ('MenuTextTablePointer', 0), 0x6FBC: ('MenuTextTablePointer', 2), 0x7352: ('SharedTextPointerStorage', 4),
     0x54F2: ('TileRenderDefinitionsPtr', 0),
     0x5504: ('TerrainBaseKindMap', 0), 0x5508: ('StructureTileKindMap', 0), 0x5510: ('TileVisualVariantMap', 0),
@@ -680,7 +680,7 @@ _LINKED_DATA = {
     0x65E2: ('FontBitmap', 0), 0x65E6: ('FontCanvasHandle', 0),
     0x6FF4: ('ActorSlotHighWater', 0), 0x6FD6: ('Slots', 0), 0x551C: ('PrimaryActorTileStateMap', 0),
     0x0061: ('GameFeatureFlags', 1), 0x0062: ('GameFeatureFlags', 2),
-    0x6340: ('Pad633C', 4), 0x6342: ('Pad633C', 6),
+    0x6340: ('WaveOutputStateStorage', 4), 0x6342: ('WaveOutputStateStorage', 6),
     0x3DCE: ('ReplayDelayTableBase', 0),
     0x14C5: ('Data1400', 0xC5), 0x14D1: ('Data1400', 0xD1),
     0x5FBE: ('MainMenuItemIndex', 0), 0x6334: ('WaveEffectsVolume', 0), 0x6336: ('WaveEffectsVolume', 2),
@@ -4052,10 +4052,10 @@ class NativeRecoveryTest(unittest.TestCase):
         bindings = dict(_LINKED_DATA)
         bindings.update({0x4F06: ('Pad4E8C', 0x7A), 0x502A: ('Pad4F9C', 0x8E),
                          0x50BC: ('TileAnchorA', 0x2C), 0x514E: ('TileAnchorA', 0xBE),
-                         0x5272: ('PendingGeneratedMapFileName', 0), 0x634E: ('Pad634E', 0),
-                         0x6356: ('Pad634E', 8), 0x6624: ('DummyFormPtr', 0),
+                         0x5272: ('PendingGeneratedMapFileName', 0), 0x634E: ('PlayerSetupSnapshotStorage', 0),
+                         0x6356: ('PlayerSetupSnapshotStorage', 8), 0x6624: ('DummyFormPtr', 0),
                          0x66CA: ('StartFormPtr', 0), 0x66CC: ('StartFormPtr', 2),
-                         0x6F30: ('Pad6F30', 0), 0x6F32: ('Pad6F30', 2),
+                         0x6F30: ('ActorLedgerAndWaveStorage', 0), 0x6F32: ('ActorLedgerAndWaveStorage', 2),
                          0x7230: ('MapWorkspacePointers', 62), 0x74CC: ('Application', 2)})
         bindings.update({0x54B8 + offset: ('ShutdownObjects', offset) for offset in range(0, 36, 2)})
         bindings.update({0x64C2 + offset: ('FinanceParametersStorage', offset) for offset in range(16, 24, 2)})
@@ -6807,7 +6807,7 @@ class NativeRecoveryTest(unittest.TestCase):
                          0x6EE2: ('HighscoreFormPtr', 2), 0x6EE8: ('SelectedHighScoreCategory', 0),
                          0x737A: ('ContextHints', 0)})
         bindings.update({0x54B8 + 4 * i: ('ShutdownObjects', 4 * i) for i in range(9)})
-        bindings[0x6EDA] = ('Pad6ED4', 6)
+        bindings[0x6EDA] = ('MapFileCacheAndOptionsStorage', 6)
         bindings[0x6612] = ('EndFormPtr', 0)
         bindings[0x6ED2] = ('LoadGameFormPtr', 2)
         bindings.update({0x66CA + offset: ('StartScenarioDescriptions', offset - 516)
@@ -7610,7 +7610,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual([line.strip() for line in body.splitlines()[2:-1]], expected)
         for offset in (0x151, 0x163):
             body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[12] if _native_symbols()[12, offset] in d)
-            self.assertIn('absolute MAP.Pad6ED4;', body)
+            self.assertIn('absolute MAP.MapFileCacheAndOptionsStorage;', body)
             self.assertIn('Options.Value.CloseOptionsWindow;', body)
             self.assertNotIn('Pad66CA', body)
 
@@ -7872,7 +7872,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     if decl.startswith('procedure TOptionsDoneButton.Activate;'))
         self.assertIn('Pad: array[0..7] of Byte;', body)
         self.assertIn('Value: TOptionenform;', body)
-        self.assertIn('absolute MAP.Pad6ED4;', body)
+        self.assertIn('absolute MAP.MapFileCacheAndOptionsStorage;', body)
         self.assertIn('Options.Value.CloseOptionsWindow;', body)
         self.assertEqual(0x6ed4 + 8, 0x6edc)
 

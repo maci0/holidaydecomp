@@ -258,6 +258,25 @@ type
     SelectedSabotageItem: ShortInt;
     SkippedTailByte: Byte;
   end;
+  TWaveOutputStateView = packed record
+    UnresolvedPrefix: array[0..3] of Byte;
+    SavedOutputVolume: LongInt;
+  end;
+  TPlayerSetupSnapshotView = packed record
+    PlayerColorOrder: array[0..7] of Byte;
+    PlayerDisplayName: string[255];
+  end;
+  TGraphicResourceStateView = packed record
+    LowQualitySound, UnresolvedAfterSoundQuality: Byte;
+    GraphicPositionsPtr, GroupPositionsPtr: Pointer;
+  end;
+  TTerrainPositionPointers = packed record
+    RoadPositionsPtr, RiverPositionsPtr: Pointer;
+  end;
+  TActorLedgerAndWaveView = packed record
+    Balances, LoanBalances, LoanCharges, ClassZeroCounts: array[1..8] of LongInt;
+    PrimaryWaveDivisor, SecondaryWaveDivisor: Integer;
+  end;
   TSharedTextPointerView = packed record
     CommonCaptionsPtr, CurrencyTextPtr: Pointer;
     SabotageHeadingPtr, SabotageCancelPtr, SabotageApplyPtr: Pointer;
@@ -300,6 +319,11 @@ type
   end;
 const
   AuctionDecisionViewSizeCheck = 1 div Ord(SizeOf(TAuctionDecisionView) = 126);
+  ActorLedgerAndWaveSizeCheck = 1 div Ord(SizeOf(TActorLedgerAndWaveView) = 132);
+  PlayerSetupSnapshotSizeCheck = 1 div Ord(SizeOf(TPlayerSetupSnapshotView) = 264);
+  WaveOutputStateSizeCheck = 1 div Ord(SizeOf(TWaveOutputStateView) = 8);
+  GraphicResourceStateSizeCheck = 1 div Ord(SizeOf(TGraphicResourceStateView) = 10);
+  TerrainPositionPointersSizeCheck = 1 div Ord(SizeOf(TTerrainPositionPointers) = 8);
   FileMenuStorageSizeCheck = 1 div Ord(SizeOf(TFileMenuStorageView) = 18);
   SharedBitmapStorageSizeCheck = 1 div Ord(SizeOf(TSharedBitmapSlots) = 70);
   SpriteRenderStateSizeCheck = 1 div Ord(SizeOf(TSpriteRenderStateView) = 58);
@@ -381,7 +405,8 @@ var
   SecondWeightedScoreHighWord: Word;
   FirstWeightedScore: LongInt absolute FirstWeightedScoreLowWord;
   SecondWeightedScore: LongInt absolute SecondWeightedScoreLowWord;
-  Pad4D50: array[0..145] of Byte;
+  InstallationDirectoryStorage: array[0..145] of Byte;
+  InstallationDirectory: string[144] absolute InstallationDirectoryStorage;
   GameDataPathHead: array[0..0] of Char;
   GameDataPathTail: array[0..143] of Byte;
   GameDataPathSpan: array[0..145] of Byte absolute GameDataPathHead;
@@ -403,11 +428,14 @@ var
   PendingGeneratedMapFileName: string[144];
   SpeechDirectoryPaths: array[0..2] of string[144];
   ShutdownObjects: array[0..8] of TObject;
-  Pad54DC: array[0..9] of Byte;
+  GraphicResourceStorage: array[0..9] of Byte;
+  GraphicResources: TGraphicResourceStateView absolute GraphicResourceStorage;
   GroundNumberTablePtr: Pointer;
-  Pad54EA: array[0..7] of Byte;
+  TerrainPositionPointerStorage: array[0..7] of Byte;
+  TerrainPositionTables: TTerrainPositionPointers absolute TerrainPositionPointerStorage;
   TileRenderDefinitionsPtr: Pointer;
-  Pad54F6: array[0..3] of Byte;
+  BuildingPositionPointerStorage: array[0..3] of Byte;
+  BuildingPositionsPtr: Pointer absolute BuildingPositionPointerStorage;
   SabotageTargetSelectionFlag: Byte;
   UnresolvedByteAfterSabotageFlag: Byte;
   DisplayWidth: Word;
@@ -498,12 +526,14 @@ var
   WaveEffectsVolume: LongInt;
   NewsVolume: LongInt;
   NewsVolumePointerView: Pointer absolute NewsVolume;
-  Pad633C: array[0..7] of Byte;
+  WaveOutputStateStorage: array[0..7] of Byte;
+  WaveOutputState: TWaveOutputStateView absolute WaveOutputStateStorage;
   DragPreviewStartX: Word;
   DragPreviewStartY: Word;
   DragPreviewEndCoordBits: Pointer;
   DragPreviewActiveFlag: Byte;
-  Pad634E: array[0..263] of Byte;
+  PlayerSetupSnapshotStorage: array[0..263] of Byte;
+  PlayerSetupSnapshot: TPlayerSetupSnapshotView absolute PlayerSetupSnapshotStorage;
   BackgroundFormPtr: Pointer;
   WindowUiStateStorage: array[0..95] of Byte;
   WindowUiState: TWindowUiStateView absolute WindowUiStateStorage;
@@ -620,8 +650,8 @@ var
 {$ENDIF}
   StartScenarioModeActive: Byte;
   LoadGameFormPtr: Pointer;
-  Pad6ED4: array[0..11] of Byte;
-  OptionsFormSlot: TOptionsFormSlotView absolute Pad6ED4;
+  MapFileCacheAndOptionsStorage: array[0..11] of Byte;
+  OptionsFormSlot: TOptionsFormSlotView absolute MapFileCacheAndOptionsStorage;
   HighscoreFormPtr: Pointer;
   HighScoreTablePtr: Pointer;
 {$IFDEF ENGLISH}
@@ -658,7 +688,8 @@ var
   GlobalStatisticsSlotStorage: array[0..5] of Byte;
   ActorStatusPtr: Pointer;
   ActorLoanRequestFlags: array[0..7] of Byte;
-  Pad6F30: array[0..131] of Byte;
+  ActorLedgerAndWaveStorage: array[0..131] of Byte;
+  ActorLedgerAndWave: TActorLedgerAndWaveView absolute ActorLedgerAndWaveStorage;
   MenuWindowOffset: Word;
   MenuWindowSelector: array[0..1] of Byte;
   MenuMode: Word;

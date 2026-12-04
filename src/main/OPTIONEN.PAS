@@ -278,7 +278,7 @@ type
     Value: TOptionenform;
   end;
 var
-  Options: TOptionsFormSlotView absolute MAP.Pad6ED4;
+  Options: TOptionsFormSlotView absolute MAP.MapFileCacheAndOptionsStorage;
 begin
   Options.Value.CloseOptionsWindow;
 end;
@@ -291,7 +291,7 @@ type
     Value: TOptionenform;
   end;
 var
-  Options: TOptionsFormSlotView absolute MAP.Pad6ED4;
+  Options: TOptionsFormSlotView absolute MAP.MapFileCacheAndOptionsStorage;
 begin
   Options.Value.CloseOptionsWindow;
 end;
@@ -305,7 +305,7 @@ type
   end;
 var
   SourceControl: TControl absolute MAP.HighscoreFormPtr;
-  Options: TOptionsControlSlotView absolute MAP.Pad6ED4;
+  Options: TOptionsControlSlotView absolute MAP.MapFileCacheAndOptionsStorage;
 begin
   HIGHSCOR.ShowHighScoreWindow(DATMENU.PScoreBitmapView(MAP.HighscoreFormPtr)^);
   DATMENU.PScoreBitmapView(MAP.HighscoreFormPtr)^.ReturnToOptions := 1;
@@ -418,7 +418,7 @@ type
   TTrackFilenameDataView = packed record Pad3000: array[0..$1D5] of Byte; Names: TTrackFilenames; end;
 var
   Tracks: TMusicTrackFlagsView absolute MAP.EndingMusicStateView;
-  Options: TOptionsFormSlotView absolute MAP.Pad6ED4;
+  Options: TOptionsFormSlotView absolute MAP.MapFileCacheAndOptionsStorage;
   Music: PBackgroundMusicPlayerView absolute MAP.BackgroundFormPtr;
   { Logical $31d6..$3231 is seven 13-byte rows in adjacent DATAVAL chunks. }
   TrackData: TTrackFilenameDataView absolute SCHLUSS.Data3000;
@@ -627,7 +627,7 @@ type
     Value: POptionsWidgetView;
   end;
 var
-  Cell: TOptionsFormSlotView absolute MAP.Pad6ED4;
+  Cell: TOptionsFormSlotView absolute MAP.MapFileCacheAndOptionsStorage;
 begin
   DATEN.MapOverlayFlags[0] := 1;
   DATEN.MapOverlayFlags[1] := 0;
@@ -660,7 +660,7 @@ type
     Value: POptionsWidgetView;
   end;
 var
-  Cell: TOptionsFormSlotView absolute MAP.Pad6ED4;
+  Cell: TOptionsFormSlotView absolute MAP.MapFileCacheAndOptionsStorage;
 begin
   DATEN.MapOverlayFlags[0] := 0;
   DATEN.MapOverlayFlags[1] := 1;
@@ -693,7 +693,7 @@ type
     Value: POptionsWidgetView;
   end;
 var
-  Cell: TOptionsFormSlotView absolute MAP.Pad6ED4;
+  Cell: TOptionsFormSlotView absolute MAP.MapFileCacheAndOptionsStorage;
 begin
   DATEN.MapOverlayFlags[0] := 0;
   DATEN.MapOverlayFlags[1] := 0;

@@ -29,10 +29,13 @@ class BaumenuPickerTest(unittest.TestCase):
             + "\n{$F+}\nprocedure KeepPicker;var P:TPoint;begin ScreenPointToMapCell(0,0,P);end;\nend.\n")
         maps = (ROOT / "src/main/MAP.PAS").read_text()
         names = ("MainScreenFormPtr", "ViewportOriginX", "ViewportOriginY", "ViewportParityBias", "RowTileXOffsetsPtr", "ColumnTileXOffsetsPtr", "RowTileYOffsetsPtr", "ColumnTileYOffsetsPtr",
-                 "TerrainSlopeKindMap", "SlopeRotationTablePtr", "RowStepXTablePtr", "RowStepYTablePtr", "GroundAtlasDC", "Pad54DC")
+                 "TerrainSlopeKindMap", "SlopeRotationTablePtr", "RowStepXTablePtr", "RowStepYTablePtr", "GroundAtlasDC", "GraphicResourceStorage")
         variables = [next(line for line in maps.splitlines() if line.startswith("  " + name + ":")) for name in names]
+        resource_type = re.search(r"(?ms)^  TGraphicResourceStateView = packed record\n.*?^  end;", maps)
+        self.assertIsNotNone(resource_type)
+        variables.append(next(line for line in maps.splitlines() if line.startswith("  GraphicResources:")))
         (work / "MAP.PAS").write_text("unit MAP;interface\ntype TTileByteGrid=array[0..0,0..250]of Byte;PTileByteGrid=^TTileByteGrid;\n"
-                                      "var\n" + "\n".join(variables) + '\n'
+                                      + resource_type[0] + "\nvar\n" + "\n".join(variables) + '\n'
             'ViewportOriginXSigned:Integer absolute ViewportOriginX;\n'
             'ViewportOriginYSigned:Integer absolute ViewportOriginY;\n'
             'implementation\n'
@@ -54,7 +57,7 @@ class BaumenuPickerTest(unittest.TestCase):
         (work / "DARSTELL.PAS").write_text("unit DARSTELL;{$F+}interface\n" + declaration
                                            + "\nprocedure KeepQuery;\nimplementation\n" + declaration + "begin end;\n"
                                            "procedure KeepQuery;begin GetViewCornerHeight($1234,$5678);end;\nend.\n")
-        arguments = ["MAP." + name for name in names] + ["DataVal.PredPair", "DataVal.RenderOptionStorage", "MAP.Pad54DC[2]"]
+        arguments = ["MAP." + name for name in names] + ["DataVal.PredPair", "DataVal.RenderOptionStorage", "MAP.GraphicResources.GraphicPositionsPtr"]
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU,MAP,DataVal,DARSTELL;\n"
                            "procedure Inspect(var " + ",".join("A" + str(i) for i in range(17)) + ");far;begin end;\n"

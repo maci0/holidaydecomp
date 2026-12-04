@@ -87,7 +87,7 @@ class OverviewInterpolationTest(unittest.TestCase):
         globals_ = [next(line for line in map_source.splitlines() if line.startswith("  " + name + ":"))
                     for name in ("DisplayWidth", "DisplayHeight", "SharedTextPointerStorage", "SharedTextPointers", "MainScreenFormPtr", "OverviewMapFormPtr", "SharedBitmapStorage", "SharedBitmapSlots")]
         start = map_source.index("  TileAnchorA:")
-        end = map_source.index("\n", map_source.index("  Pad54DC:", start))
+        end = map_source.index("\n", map_source.index("  GraphicResourceStorage:", start))
         globals_.append("\n".join(line for line in map_source[start:end].splitlines()
                                      if not line.startswith("  MapScenarioSoundPaths:")))
         start = map_source.index("  TSharedBitmapSlots =")

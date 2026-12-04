@@ -1,6 +1,6 @@
 unit WORLDOBJ;
 { Reconstructed Pascal unit for German code segment 15 (13684 bytes).
-  Role: no strings, logic-only unit, name unknown.
+  Role: world-object placement, actor balances and region membership.
   Native RTTI and form streams preserve published class members.
   Source ownership and language partitions: docs/source-layout.md. }
 {$F+}
@@ -105,7 +105,7 @@ type
     Counts: array[0..8] of LongInt;
   end;
 var
-  ClassZeroCounts: TActorClassZeroCountView absolute MAP.Pad6F30;
+  ClassZeroCounts: TActorClassZeroCountView absolute MAP.ActorLedgerAndWaveStorage;
 begin
   GetActorClassZeroCount := ClassZeroCounts.Counts[Actor];
 end;
@@ -118,7 +118,7 @@ type
     Counts: array[0..8] of LongInt;
   end;
 var
-  ClassZeroCounts: TActorClassZeroCountView absolute MAP.Pad6F30;
+  ClassZeroCounts: TActorClassZeroCountView absolute MAP.ActorLedgerAndWaveStorage;
 begin
   ClassZeroCounts.Counts[Actor] := Count;
 end;
@@ -126,7 +126,7 @@ end;
 { ADDRESS: MAIN 0x000f0191 }
 function GetActorBalance(Actor: Byte): LongInt;
 var
-  Balances: array[1..8] of LongInt absolute MAP.Pad6F30;
+  Balances: array[1..8] of LongInt absolute MAP.ActorLedgerAndWaveStorage;
 begin
   if DATEN.EndingFinanceColorState[0] = 0 then
   begin
@@ -150,7 +150,7 @@ type
  end;
 const MaxBalance=$7FFFFFFF;MinBalance=-2147483647-1;
 var
- Balance: TBalances absolute MAP.Pad6F30;
+ Balance: TBalances absolute MAP.ActorLedgerAndWaveStorage;
  Currency: TCurrencyView absolute MAP.SharedTextPointerStorage;
  Level: Word absolute DATEN.EconomyDifficultyBytes;
 begin
@@ -196,8 +196,8 @@ type
     LoanChargeFactor: LongInt;
   end;
 var
-  Loans: TActorLoanBalanceView absolute MAP.Pad6F30;
-  LoanCharges: TActorLoanChargeView absolute MAP.Pad6F30;
+  Loans: TActorLoanBalanceView absolute MAP.ActorLedgerAndWaveStorage;
+  LoanCharges: TActorLoanChargeView absolute MAP.ActorLedgerAndWaveStorage;
   LoanParameters: TLoanChargeParametersView absolute MAP.FinanceParametersStorage;
 begin
   Loans.Balances[Actor] := Amount;
@@ -221,8 +221,8 @@ type
     LoanChargeFactor: LongInt;
   end;
 var
-  Loans: TActorLoanBalanceView absolute MAP.Pad6F30;
-  LoanCharges: TActorLoanChargeView absolute MAP.Pad6F30;
+  Loans: TActorLoanBalanceView absolute MAP.ActorLedgerAndWaveStorage;
+  LoanCharges: TActorLoanChargeView absolute MAP.ActorLedgerAndWaveStorage;
   LoanParameters: TLoanChargeParametersView absolute MAP.FinanceParametersStorage;
 begin
   Loans.Balances[Actor] := Loans.Balances[Actor] + Amount;
@@ -240,7 +240,7 @@ type
     Balances: array[0..8] of LongInt;
   end;
 var
-  Loans: TActorLoanBalanceView absolute MAP.Pad6F30;
+  Loans: TActorLoanBalanceView absolute MAP.ActorLedgerAndWaveStorage;
 begin
   GetActorLoanBalance := Loans.Balances[Actor];
 end;
@@ -253,7 +253,7 @@ type
     Charges: array[0..8] of LongInt;
   end;
 var
-  LoanCharges: TActorLoanChargeView absolute MAP.Pad6F30;
+  LoanCharges: TActorLoanChargeView absolute MAP.ActorLedgerAndWaveStorage;
 begin
   GetActorLoanInterestCharge := LoanCharges.Charges[Actor];
 end;
@@ -300,7 +300,7 @@ type
     SecondaryDivisor: Integer;
   end;
 var
-  WaveDivisors: TSineDivisorView absolute MAP.Pad6F30;
+  WaveDivisors: TSineDivisorView absolute MAP.ActorLedgerAndWaveStorage;
   PrimaryDivisor, SecondaryDivisor, InputValue: Real;
   RoundedWaveValue: LongInt;
 begin
@@ -321,7 +321,7 @@ type
     SecondaryDivisor: Integer;
   end;
 var
-  WaveDivisors: TSineDivisorView absolute MAP.Pad6F30;
+  WaveDivisors: TSineDivisorView absolute MAP.ActorLedgerAndWaveStorage;
 begin
   WaveDivisors.PrimaryDivisor := Random($7D0) + $7D0;
   WaveDivisors.SecondaryDivisor := Random($C8) + $12C;
@@ -1475,7 +1475,7 @@ type
   TLoanRequestFlagArray = array[1..8] of Byte;
 var
   FinanceParameters: TInitialFinanceView absolute MAP.FinanceParametersStorage;
-  Balances: TBalances absolute MAP.Pad6F30;
+  Balances: TBalances absolute MAP.ActorLedgerAndWaveStorage;
   LoanRequestFlags: TLoanRequestFlagArray absolute MAP.ActorLoanRequestFlags;
   Difficulty: Word absolute DATEN.EconomyDifficultyBytes;
   ActorIndex:Word;
@@ -1548,12 +1548,12 @@ begin
  BlockWrite(PBinaryFile(P)^,PByte(Slot.Data)^,411);
  BlockWrite(PBinaryFile(P)^,PByte(MAP.ActorStatusPtr)^,136);
  BlockWrite(PBinaryFile(P)^,MAP.ActorLoanRequestFlags,8);
- BlockWrite(PBinaryFile(P)^,MAP.Pad6F30[0],32);
- BlockWrite(PBinaryFile(P)^,MAP.Pad6F30[$20],32);
- BlockWrite(PBinaryFile(P)^,MAP.Pad6F30[$40],32);
- BlockWrite(PBinaryFile(P)^,MAP.Pad6F30[$60],32);
- BlockWrite(PBinaryFile(P)^,MAP.Pad6F30[$80],2);
- BlockWrite(PBinaryFile(P)^,MAP.Pad6F30[$82],2);
+ BlockWrite(PBinaryFile(P)^,MAP.ActorLedgerAndWave.Balances,32);
+ BlockWrite(PBinaryFile(P)^,MAP.ActorLedgerAndWave.LoanBalances,32);
+ BlockWrite(PBinaryFile(P)^,MAP.ActorLedgerAndWave.LoanCharges,32);
+ BlockWrite(PBinaryFile(P)^,MAP.ActorLedgerAndWave.ClassZeroCounts,32);
+ BlockWrite(PBinaryFile(P)^,MAP.ActorLedgerAndWave.PrimaryWaveDivisor,2);
+ BlockWrite(PBinaryFile(P)^,MAP.ActorLedgerAndWave.SecondaryWaveDivisor,2);
 end;
 {$I+}
 
@@ -1573,12 +1573,12 @@ begin
  BlockRead(PBinaryFile(P)^,PByte(Slot.Data)^,411);
  BlockRead(PBinaryFile(P)^,PByte(MAP.ActorStatusPtr)^,136);
  BlockRead(PBinaryFile(P)^,MAP.ActorLoanRequestFlags,8);
- BlockRead(PBinaryFile(P)^,MAP.Pad6F30[0],32);
- BlockRead(PBinaryFile(P)^,MAP.Pad6F30[$20],32);
- BlockRead(PBinaryFile(P)^,MAP.Pad6F30[$40],32);
- BlockRead(PBinaryFile(P)^,MAP.Pad6F30[$60],32);
- BlockRead(PBinaryFile(P)^,MAP.Pad6F30[$80],2);
- BlockRead(PBinaryFile(P)^,MAP.Pad6F30[$82],2);
+ BlockRead(PBinaryFile(P)^,MAP.ActorLedgerAndWave.Balances,32);
+ BlockRead(PBinaryFile(P)^,MAP.ActorLedgerAndWave.LoanBalances,32);
+ BlockRead(PBinaryFile(P)^,MAP.ActorLedgerAndWave.LoanCharges,32);
+ BlockRead(PBinaryFile(P)^,MAP.ActorLedgerAndWave.ClassZeroCounts,32);
+ BlockRead(PBinaryFile(P)^,MAP.ActorLedgerAndWave.PrimaryWaveDivisor,2);
+ BlockRead(PBinaryFile(P)^,MAP.ActorLedgerAndWave.SecondaryWaveDivisor,2);
 end;
 {$I+}
 end.

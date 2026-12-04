@@ -313,14 +313,14 @@ begin
  AssignFile(SetupFile,'setup.dat');
  Reset(SetupFile);
  ReadLn(SetupFile,SetupLine);
- PInstallationPath(@MAP.Pad4D50)^:=SetupLine;
- MAP.GameDataDirectory:=PInstallationPath(@MAP.Pad4D50)^+'Data\';
- PInstallationPath(@MAP.AuktionTxt)^:=PInstallationPath(@MAP.Pad4D50)^+'Texte\';
+ MAP.InstallationDirectory:=SetupLine;
+ MAP.GameDataDirectory:=MAP.InstallationDirectory+'Data\';
+ PInstallationPath(@MAP.AuktionTxt)^:=MAP.InstallationDirectory+'Texte\';
  MAP.MapScenarioSoundPaths.MapDirectory:='Maps\';
 {$IFDEF ENGLISH}
  PInstallationPath(@MAP.UpgradeDirectoryPath)^:='Upgrade\';
 {$ENDIF}
- MAP.MapScenarioSoundPaths.ScenarioDirectory:=PInstallationPath(@MAP.Pad4D50)^+'Szenario\';
+ MAP.MapScenarioSoundPaths.ScenarioDirectory:=MAP.InstallationDirectory+'Szenario\';
  MAP.MapScenarioSoundPaths.SoundDirectory:='Sound\';
  MAP.MusicDirectoryView.Directory:='Musik\';
  ReadLn(SetupFile,SetupLine);
@@ -335,9 +335,9 @@ begin
  end
  else
  begin
-  MAP.SpeechDirectoryPaths[0]:=PInstallationPath(@MAP.Pad4D50)^+'spradeu1\';
-  MAP.SpeechDirectoryPaths[1]:=PInstallationPath(@MAP.Pad4D50)^+'spradeu2\';
-  MAP.SpeechDirectoryPaths[2]:=PInstallationPath(@MAP.Pad4D50)^+'spradeu3\';
+  MAP.SpeechDirectoryPaths[0]:=MAP.InstallationDirectory+'spradeu1\';
+  MAP.SpeechDirectoryPaths[1]:=MAP.InstallationDirectory+'spradeu2\';
+  MAP.SpeechDirectoryPaths[2]:=MAP.InstallationDirectory+'spradeu3\';
  end;
   end;
  else begin
@@ -349,9 +349,9 @@ begin
  end
  else
  begin
-  MAP.SpeechDirectoryPaths[0]:=PInstallationPath(@MAP.Pad4D50)^+'sprache1\';
-  MAP.SpeechDirectoryPaths[1]:=PInstallationPath(@MAP.Pad4D50)^+'sprache2\';
-  MAP.SpeechDirectoryPaths[2]:=PInstallationPath(@MAP.Pad4D50)^+'sprache3\';
+  MAP.SpeechDirectoryPaths[0]:=MAP.InstallationDirectory+'sprache1\';
+  MAP.SpeechDirectoryPaths[1]:=MAP.InstallationDirectory+'sprache2\';
+  MAP.SpeechDirectoryPaths[2]:=MAP.InstallationDirectory+'sprache3\';
  end;
  end;
  end;
@@ -364,25 +364,25 @@ begin
  end
  else
  begin
-  MAP.SpeechDirectoryPaths[0]:=PInstallationPath(@MAP.Pad4D50)^+'spradeu1\';
-  MAP.SpeechDirectoryPaths[1]:=PInstallationPath(@MAP.Pad4D50)^+'spradeu2\';
-  MAP.SpeechDirectoryPaths[2]:=PInstallationPath(@MAP.Pad4D50)^+'spradeu3\';
+  MAP.SpeechDirectoryPaths[0]:=MAP.InstallationDirectory+'spradeu1\';
+  MAP.SpeechDirectoryPaths[1]:=MAP.InstallationDirectory+'spradeu2\';
+  MAP.SpeechDirectoryPaths[2]:=MAP.InstallationDirectory+'spradeu3\';
  end;
 {$ENDIF}
  ReadLn(SetupFile,SetupLine);
  if SetupLine='0' then MAP.BitmapDirectory:='Grafik\'
- else MAP.BitmapDirectory:=PInstallationPath(@MAP.Pad4D50)^+'Grafik\';
+ else MAP.BitmapDirectory:=MAP.InstallationDirectory+'Grafik\';
  ReadLn(SetupFile,SetupLine);
- if SetupLine='L' then MAP.MovieDirectoryView.Directory:=PInstallationPath(@MAP.Pad4D50)^+'Filmlo\'
- else MAP.MovieDirectoryView.Directory:=PInstallationPath(@MAP.Pad4D50)^+'Filmhi\';
+ if SetupLine='L' then MAP.MovieDirectoryView.Directory:=MAP.InstallationDirectory+'Filmlo\'
+ else MAP.MovieDirectoryView.Directory:=MAP.InstallationDirectory+'Filmhi\';
  ReadLn(SetupFile,SetupLine);
  DATEN.WaveAudioInstalled:=Ord(SetupLine<>'N');
- MAP.Pad54DC[0]:=0;
+ MAP.GraphicResources.LowQualitySound:=0;
  if DATEN.WaveAudioInstalled<>0 then
   if SetupLine='L' then
   begin
    MAP.MapScenarioSoundPaths.SoundDirectory:='SoundLo\';
-   MAP.Pad54DC[0]:=1;
+   MAP.GraphicResources.LowQualitySound:=1;
   end;
  CloseFile(SetupFile);
  {$I+}
