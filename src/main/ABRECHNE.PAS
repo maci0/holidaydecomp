@@ -1330,7 +1330,7 @@ type
 var
   G:TAccountingPhaseStorageView absolute ProgramAndAccountingStorage;
   Init:TInit1 absolute DATEN.Data1400;
-  Financial:TFinancial1 absolute Pad64F6;
+  Financial:TFinancial1 absolute EconomyModelStorage;
   RootState:PRegionAccountingState absolute RegionHeadOffset;
   RootA:PNodeA1 absolute FirstRegionChildHeadOffset;RootB:PNodeB1 absolute SecondRegionChildHeadOffset;
   GlobalAccountingSlot:TGlobalAccountingSlotView absolute GlobalStatisticsSlotStorage;

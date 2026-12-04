@@ -937,7 +937,7 @@ SABOTAGE.ApplySelectedMapTool
     case MAP.ActiveMapToolMode of
       $10: BeginConstructionLineDrag;
       $16: begin
-        MAP.Pad645A[$5E] := 0;
+        MAP.WindowUiState.InfoBoxLatched := 0;
         ShowInfoBoxAtCursor(@PWindowState(Self)^);
       end;
     end;
@@ -946,7 +946,7 @@ SABOTAGE.ApplySelectedMapTool
   begin
     case MAP.ActiveMapToolMode of
       $16: begin
-        MAP.Pad645A[$5E] := 1;
+        MAP.WindowUiState.InfoBoxLatched := 1;
         ShowInfoBoxAtCursor(@PWindowState(Self)^);
       end;
     end;
@@ -1000,7 +1000,7 @@ begin
   Hauptbild.Cursor := 0;
   case MAP.ActiveMapToolMode of
     $10: if Button = mbLeft then PlaceSelectedConstructionLine;
-    $16: if MAP.Pad645A[$5E] = 0 then HideMainInfoBox(PWindowState(Self)^);
+    $16: if MAP.WindowUiState.InfoBoxLatched = 0 then HideMainInfoBox(PWindowState(Self)^);
   end;
 end;
 

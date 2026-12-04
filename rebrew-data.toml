@@ -139,40 +139,40 @@ updated_at = "2026-12-04T08:09:04+00:00"
 ["MAIN.0x0022645a"]
 storage_kind = "span"
 type = "array[0..95] of Byte"
-name = "Pad645A"
+name = "WindowUiStateStorage"
 size = 96
 section = ".bss"
 file = "src/main/MAP.PAS"
 kind = "DATA"
-note = "Existing MAP-owned 96-byte layout span, not a new game allocation. Native DS645A..64B9 covers the company/tax-bank pointer views at +56/+5A; no standalone duplicate storage is emitted by GELD."
+note = "Existing MAP-owned 96-byte UI state span: saved enabled bytes, seventeen window references, advertising and renovation caption pointers, and the latched info-box flag. No new allocation or placement verdict."
 updated_by = "data"
-updated_at = "2026-11-12T21:29:04+00:00"
+updated_at = "2026-12-04T09:47:03+00:00"
 
 ["MAIN.0x002264b0"]
 storage_kind = "alias"
-backing = "Pad645A"
-type = "PCompanyNames14"
-name = "CompaniesPointer14"
+backing = "WindowUiStateStorage"
+type = "PFinanceAdvertisingCaptions"
+name = "AdvertisingCaptionsPtr"
 size = 4
 section = ".bss"
 file = "src/main/GELDMENU.PAS"
 kind = "GLOBAL"
-note = "Names.Companies is a zero-storage TNameBanks14 view at MAP.Pad645A+86. Complete DATEN2:064A allocator proves168 bytes, eight String[20] rows; DATEN2:0414 reads indices0..7 with21-byte stride and maximum20. Canonical pointer storage remains MAP; no placement verdict."
+note = "Nonallocating Names.AdvertisingCaptions pointer view at WindowUiStateStorage plus 86. MoDatyp.txt identifies WerbungToText: eight String[20] captions, allocated as 168 bytes. The MAP pointer remains the storage owner; no placement verdict."
 updated_by = "data"
-updated_at = "2026-12-02T12:36:40+00:00"
+updated_at = "2026-12-04T09:47:03+00:00"
 
 ["MAIN.0x002264b4"]
 storage_kind = "alias"
-backing = "Pad645A"
-type = "PTaxNames14"
-name = "TaxesPointer14"
+backing = "WindowUiStateStorage"
+type = "PFinanceRenovationCaptions"
+name = "RenovationCaptionsPtr"
 size = 4
 section = ".bss"
 file = "src/main/GELDMENU.PAS"
 kind = "GLOBAL"
-note = "Names.Taxes is a zero-storage TNameBanks14 view at MAP.Pad645A+90. Complete DATEN2:064A allocator proves126 bytes, six String[20] rows; DATEN2:0414 reads indices0..5 with21-byte stride and maximum20. Canonical pointer storage remains MAP; no placement verdict."
+note = "Nonallocating Names.RenovationCaptions pointer view at WindowUiStateStorage plus 90. MoDatyp.txt identifies RenovierungToText: six String[20] captions, allocated as 126 bytes. The MAP pointer remains the storage owner; no placement verdict."
 updated_by = "data"
-updated_at = "2026-12-02T12:36:40+00:00"
+updated_at = "2026-12-04T09:47:03+00:00"
 
 ["MAIN.0x002212ca"]
 storage_kind = "span"
@@ -1943,16 +1943,16 @@ updated_at = "2026-12-04T04:17:55+00:00"
 
 ["MAIN.0x002264f6"]
 storage_kind = "alias"
-backing = "Pad64F6"
+backing = "EconomyModelStorage"
 type = "TAICategoryCostView"
 name = "AICategoryCosts"
 size = 32
 section = ".bss"
 file = "src/main/MAP.PAS"
 kind = "GLOBAL"
-note = "Nonallocating view whose final four bytes hold the pointer to the 364-byte actor category cost table. The preceding 28 bytes retain their existing backing and consumers."
+note = "Nonallocating 32-byte view over EconomyModelStorage. Its final four bytes hold the pointer to the 364-byte actor category cost table. The preceding bytes retain economy statistics and the native MoDatyp model fields."
 updated_by = "data"
-updated_at = "2026-12-04T04:17:55+00:00"
+updated_at = "2026-12-04T09:47:03+00:00"
 
 ["MAIN.0x00221478"]
 storage_kind = "alias"

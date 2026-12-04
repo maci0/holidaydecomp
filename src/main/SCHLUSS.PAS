@@ -835,7 +835,7 @@ type
   end;
 var
   Head: PItem absolute MAP.FirstRegionChildHeadOffset;
-  Flags: TFlags absolute MAP.Pad64F6;
+  Flags: TFlags absolute MAP.EconomyModelStorage;
   Node: PItem;
   Parent: PRegionState;
 begin
@@ -883,7 +883,7 @@ type
   end;
 var
   Head: PItem absolute MAP.SecondRegionChildHeadOffset;
-  Flags: TFlags absolute MAP.Pad64F6;
+  Flags: TFlags absolute MAP.EconomyModelStorage;
   Node: PItem;
   Parent: PRegionState;
 begin

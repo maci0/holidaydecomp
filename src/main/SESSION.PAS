@@ -42,10 +42,6 @@ type
  PPointerSlot=^Pointer;
  TGrid=array[0..9,0..9]of Integer;
  PGrid=^TGrid;
- TKeys=array[-1..4]of Byte;
- PKeys=^TKeys;
- TButtons=array[0..2]of Byte;
- PButtons=^TButtons;
 var F:Text;C:Char;I,J:Integer;K:ShortInt;
 begin
  {$I-}
@@ -102,12 +98,12 @@ begin
   ReadLn(F);
  end;
  ReadLn(F);
- ReadLn(F,MAP.Pad64F6[$10]);
+ ReadLn(F,MAP.EconomyModelState.RoadConnectionDivisor);
  ReadLn(F);
- for I:=-1 to 4 do Read(F,PKeys(@MAP.Pad64F6[$12])^[I]);
+ for I:=-1 to 4 do Read(F,MAP.EconomyModelState.RoadConnectionConversions[I]);
  ReadLn(F);
  ReadLn(F);
- for K:=0 to 2 do Read(F,PButtons(@MAP.Pad64F6[$18])^[K]);
+ for K:=0 to 2 do Read(F,MAP.EconomyModelState.DecayProbabilities[K]);
  ReadLn(F);
  CloseFile(F);
  {$I+}
@@ -126,10 +122,10 @@ begin
  Reset(F);
  ReadLn(F);
  for I:=0 to 7 do
-  ReadLn(F,PNames2(PPointerSlot(@MAP.Pad645A[$56])^)^[I]);
+  ReadLn(F,PNames2(MAP.WindowUiState.AdvertisingCaptionsPtr)^[I]);
  ReadLn(F);
  for I:=0 to 5 do
-  ReadLn(F,PNames2(PPointerSlot(@MAP.Pad645A[$5A])^)^[I]);
+  ReadLn(F,PNames2(MAP.WindowUiState.RenovationCaptionsPtr)^[I]);
  CloseFile(F);
  AssignFile(F,PPath2(@MAP.AuktionTxt)^+'Namen.txt');
  Reset(F);
@@ -161,27 +157,27 @@ type
  PPointerSlot=^Pointer;
 begin
  GetMem(MAP.EconomyStatistics.StatisticsMatrix,$C8);
- GetMem(PPointerSlot(@MAP.Pad645A[$56])^,$A8);
- GetMem(PPointerSlot(@MAP.Pad645A[$5A])^,$7E);
+ GetMem(MAP.WindowUiState.AdvertisingCaptionsPtr,$A8);
+ GetMem(MAP.WindowUiState.RenovationCaptionsPtr,$7E);
  LoadEconomyModelData;
  LoadEconomyLabelsAndPlayerNames;
- MAP.SavedWindowReferences.References[0] := PPointerSlot(@MAP.Pad653E[6])^;
- MAP.SavedWindowReferences.References[1] := PPointerSlot(@MAP.BuildMenuFormPtr)^;
- MAP.SavedWindowReferences.References[2] := PPointerSlot(@MAP.FileMenuState.FormPtr)^;
- MAP.SavedWindowReferences.References[3] := PPointerSlot(@MAP.EndFormPtr)^;
- MAP.SavedWindowReferences.References[4] := PPointerSlot(@MAP.FinanceMenuFormPtr)^;
- MAP.SavedWindowReferences.References[5] := MAP.ContextHintFormSlot.FormPointer;
- MAP.SavedWindowReferences.References[6] := PPointerSlot(@MAP.HighscoreFormPtr)^;
- MAP.SavedWindowReferences.References[7] := PPointerSlot(@MAP.InfoBoxFormPtr)^;
- MAP.SavedWindowReferences.References[8] := PPointerSlot(@MAP.CompassFormPtr)^;
- MAP.SavedWindowReferences.References[9] := PPointerSlot(@MAP.MonitorFormPtr)^;
- MAP.SavedWindowReferences.References[10] := nil;
- MAP.SavedWindowReferences.References[11] := nil;
- MAP.SavedWindowReferences.References[12] := PPointerSlot(@MAP.Pad65C0[0])^;
- MAP.SavedWindowReferences.References[13] := PPointerSlot(@MAP.MainScreenFormPtr)^;
- MAP.SavedWindowReferences.References[14] := PPointerSlot(@MAP.EndingMusicStateView[4])^;
- MAP.SavedWindowReferences.References[15] := PPointerSlot(@MAP.MenuWindowOffset)^;
- MAP.SavedWindowReferences.References[16] := PPointerSlot(@MAP.OverviewMapFormPtr)^;
+ MAP.WindowUiState.References[0] := PPointerSlot(@MAP.Pad653E[6])^;
+ MAP.WindowUiState.References[1] := PPointerSlot(@MAP.BuildMenuFormPtr)^;
+ MAP.WindowUiState.References[2] := PPointerSlot(@MAP.FileMenuState.FormPtr)^;
+ MAP.WindowUiState.References[3] := PPointerSlot(@MAP.EndFormPtr)^;
+ MAP.WindowUiState.References[4] := PPointerSlot(@MAP.FinanceMenuFormPtr)^;
+ MAP.WindowUiState.References[5] := MAP.ContextHintFormSlot.FormPointer;
+ MAP.WindowUiState.References[6] := PPointerSlot(@MAP.HighscoreFormPtr)^;
+ MAP.WindowUiState.References[7] := PPointerSlot(@MAP.InfoBoxFormPtr)^;
+ MAP.WindowUiState.References[8] := PPointerSlot(@MAP.CompassFormPtr)^;
+ MAP.WindowUiState.References[9] := PPointerSlot(@MAP.MonitorFormPtr)^;
+ MAP.WindowUiState.References[10] := nil;
+ MAP.WindowUiState.References[11] := nil;
+ MAP.WindowUiState.References[12] := PPointerSlot(@MAP.Pad65C0[0])^;
+ MAP.WindowUiState.References[13] := PPointerSlot(@MAP.MainScreenFormPtr)^;
+ MAP.WindowUiState.References[14] := PPointerSlot(@MAP.EndingMusicStateView[4])^;
+ MAP.WindowUiState.References[15] := PPointerSlot(@MAP.MenuWindowOffset)^;
+ MAP.WindowUiState.References[16] := PPointerSlot(@MAP.OverviewMapFormPtr)^;
 end;
 
 procedure FreeEconomyModelBuffers;
@@ -189,8 +185,8 @@ type
   PPointerSlot = ^Pointer;
 begin
   FreeMem(MAP.EconomyStatistics.StatisticsMatrix, $C8);
-  FreeMem(PPointerSlot(@MAP.Pad645A[$56])^, $A8);
-  FreeMem(PPointerSlot(@MAP.Pad645A[$5A])^, $7E);
+  FreeMem(MAP.WindowUiState.AdvertisingCaptionsPtr, $A8);
+  FreeMem(MAP.WindowUiState.RenovationCaptionsPtr, $7E);
 end;
 
 {$F-}
@@ -207,7 +203,7 @@ begin
  for WindowIndex:=0 to 16 do
   if WindowIndex<>2 then
   begin
-   with PWindowStateTable(@MAP.SavedWindowReferences.References)^[WindowIndex]^ do
+   with PWindowStateTable(@MAP.WindowUiState.References)^[WindowIndex]^ do
    begin
    GeometryValue:=0;SavedFlag:=0;
    if(WindowIndex<>11)and(WindowIndex<>10)then GeometryValue:=Top;
@@ -237,7 +233,7 @@ begin
  for WindowIndex:=0 to 16 do
   if WindowIndex<>2 then
   begin
-   with PStateWindows(@MAP.SavedWindowReferences.References)^[WindowIndex] do
+   with PStateWindows(@MAP.WindowUiState.References)^[WindowIndex] do
    begin
    {$I-} BlockRead(StateFile,GeometryValue,2); {$I+}
    if not(WindowIndex in WindowGeometryRestoreExclusions) then Top:=GeometryValue;
@@ -299,11 +295,11 @@ begin
  BlockWrite(StateFile,MAP.EconomyStatistics.FixedCharge,4);
  BlockWrite(StateFile,MAP.EconomyStatistics.StatisticsDivisor,4);
  BlockWrite(StateFile,MAP.EconomyStatistics.StatisticsMatrix^,200);
- BlockWrite(StateFile,MAP.Pad64F6[$10],1);
- BlockWrite(StateFile,MAP.Pad64F6[$12],6);
- BlockWrite(StateFile,MAP.Pad64F6[$18],3);
+ BlockWrite(StateFile,MAP.EconomyModelState.RoadConnectionDivisor,1);
+ BlockWrite(StateFile,MAP.EconomyModelState.RoadConnectionConversions,6);
+ BlockWrite(StateFile,MAP.EconomyModelState.DecayProbabilities,3);
  BlockWrite(StateFile,PPointerSlot(@MAP.AICategoryCosts.Table)^^,364);
- BlockWrite(StateFile,MAP.Pad645A,17);
+ BlockWrite(StateFile,MAP.WindowUiStateStorage,17);
  {$I+}
  WriteWindowStates(StateFile);
 end;
@@ -334,11 +330,11 @@ begin
  BlockRead(StateFile,MAP.EconomyStatistics.FixedCharge,4);
  BlockRead(StateFile,MAP.EconomyStatistics.StatisticsDivisor,4);
  BlockRead(StateFile,MAP.EconomyStatistics.StatisticsMatrix^,200);
- BlockRead(StateFile,MAP.Pad64F6[$10],1);
- BlockRead(StateFile,MAP.Pad64F6[$12],6);
- BlockRead(StateFile,MAP.Pad64F6[$18],3);
+ BlockRead(StateFile,MAP.EconomyModelState.RoadConnectionDivisor,1);
+ BlockRead(StateFile,MAP.EconomyModelState.RoadConnectionConversions,6);
+ BlockRead(StateFile,MAP.EconomyModelState.DecayProbabilities,3);
  BlockRead(StateFile,PPointerSlot(@MAP.AICategoryCosts.Table)^^,364);
- BlockRead(StateFile,MAP.Pad645A,17);
+ BlockRead(StateFile,MAP.WindowUiStateStorage,17);
  {$I+}
  RestoreWindowStates(StateFile);
 end;

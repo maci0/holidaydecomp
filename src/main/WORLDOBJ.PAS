@@ -346,7 +346,7 @@ type
     Matrix: PStatisticsMatrix;
   end;
 var
-  Transform: TStatisticsTransformView absolute MAP.Pad64F6;
+  Transform: TStatisticsTransformView absolute MAP.EconomyModelStorage;
   TransformedVector:TStatisticsVector;OutputIndex,InputIndex:Word;RemainderCarry,Product:LongInt;
 begin
  RemainderCarry:=0;
@@ -698,7 +698,7 @@ type
   TTiles = array[0..0] of TTile;
   PTiles = ^TTiles;
 var
-  Storage: TStorage absolute MAP.Pad64F6;
+  Storage: TStorage absolute MAP.EconomyModelStorage;
   Owner: Byte;
 begin
   Owner := MAP.TileOwnerIdMap^[TileX, TileY];
@@ -1087,7 +1087,7 @@ type
  TPlayerStorage=packed record Opaque:array[0..$1B]of Byte;Data:PPlayers;end;
  TKindFlags=packed record Opaque:array[0..$57]of Byte;Values:UIBASE.TByteSet;end;
 var
- PlayerStorage:TPlayerStorage absolute MAP.Pad64F6;
+ PlayerStorage:TPlayerStorage absolute MAP.EconomyModelStorage;
  KindFlags:TKindFlags absolute DATEN.Data1400;
  Owner:Byte;
 begin
@@ -1118,7 +1118,7 @@ type
  TFlags=packed record Pad:array[0..$12]of Byte;Values:array[0..7]of Byte;end;
 var
  C,R:SmallInt;P:SCHLUSS.PRegionState;
- Flags:TFlags absolute MAP.Pad64F6;
+ Flags:TFlags absolute MAP.EconomyModelStorage;
 begin
  P:=SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(R1,C1));
  if (MAP.PointerInput.DragStartTerrainKind<>2) and (MAP.PointerInput.DragStartTerrainKind<>3) then

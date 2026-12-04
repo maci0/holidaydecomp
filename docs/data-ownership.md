@@ -49,9 +49,23 @@ shortstring spans the final 102 bytes of Pad4F9C and the first 43 bytes of
 TileAnchorA. Existing wider string reads retain their original casts at the
 named field. Neither view allocates storage.
 
-SavedWindowReferences overlays seventeen four-byte references starting at
-Pad645A plus 18 bytes. The array ends at byte 86, before the existing company
-name pointer. Its nil entries and save-stream order are preserved.
+WindowUiState views the existing 96-byte WindowUiStateStorage. Seventeen saved
+enabled bytes precede seventeen far references at byte 18. The advertising and
+renovation caption pointers follow at bytes 86 and 90; InfoBoxLatched is the
+byte at 94. The spare bytes at 17 and 95, nil references and stream order stay
+unchanged.
+
+The game's MODATYP.TXT identifies the two caption tables as advertising levels
+and renovation schedules. Their eight and six String[20] rows occupy 168 and
+126 heap bytes. The finance views therefore use AdvertisingCaptions and
+RenovationCaptions, replacing the earlier company and tax interpretations.
+
+EconomyModelState views the unchanged 32-byte EconomyModelStorage. Its first
+sixteen bytes retain EconomyStatistics. The following fields name the road
+connection divisor, conversions indexed -1 through 4, three decay probabilities
+and the existing category-cost table pointer. The one-byte gaps remain explicit.
+MODATYP.DAT supplies these field roles; the loader and stream operations retain
+their original lower bounds and byte counts.
 
 English also allocates ModuleHandleWord immediately before the unchanged
 108-byte ProgramAndAccountingStorage bank. SavedErrorMode is a non-owning Word alias over that

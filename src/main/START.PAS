@@ -310,7 +310,7 @@ type
   end;
   PStartControlDispatchView = ^TStartControlDispatchView;
   { What MAP's BackgroundFormPtr points at: data-globals confirmed BackgroundFormPtr spans
-    0x6456..0x6459 with Pad645A after it, so no storage changes here:
+    0x6456..0x6459 with WindowUiStateStorage after it, so no storage changes here:
     +0x184 holds the next Pointer and the second record carries
     Tag at +0x0C. Types only, no allocation. }
   PBackgroundFormView = ^TBackgroundFormView;

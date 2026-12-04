@@ -569,7 +569,7 @@ _LINKED_DATA = {
     0x6EFA: ('EndingMusicStateView', 16),
     0x6ED0: ('LoadGameFormPtr', 0),
     0x6F08: ('PlacementHeadOffset', 0), 0x6F0A: ('PlacementHeadSelector', 0),
-    0x6514: ('Pad64F6', 0x1E),
+    0x6514: ('EconomyModelStorage', 0x1E),
     **{0x70A2 + offset: ('AIConstructionStorage', 0x22 + offset) for offset in range(0, 32, 2)},
     **{base + offset: (name, offset) for base, name in (
         (0x70C6, 'AIBuildStateTablePtr'), (0x70CA, 'AITaskStateTablePtr'), (0x70CE, 'AIChosenCategoryTablePtr'), (0x70D2, 'AIBuildBeforeCoverageFlags'),
@@ -639,7 +639,7 @@ _LINKED_DATA = {
     0x7050: ('EventCompensationLowWord', 0), 0x7052: ('EventCompensationHighWord', 0), 0x7054: ('EventCompensationEnabled', 0),
     0x705A: ('SabotageEventSlotsOffset', 0), 0x705C: ('SabotageEventSlotsSelector', 0),
     0x7056: ('AreaEffectCenterX', 0), 0x7058: ('AreaEffectCenterY', 0),
-    0x705E: ('BuildingEventSlotsOffset', 0), 0x6512: ('Pad64F6', 0x1C),
+    0x705E: ('BuildingEventSlotsOffset', 0), 0x6512: ('EconomyModelStorage', 0x1C),
     0x7372: ('BuildingAttributesPtr', 0), 0x6F24: ('ActorStatusPtr', 0),
     0x6042: ('WindowDragCursor', 0), 0x6044: ('WindowDragCursor', 2),
     0x6046: ('WindowDragOffset', 0), 0x6048: ('WindowDragOffset', 2),
@@ -6798,7 +6798,7 @@ class NativeRecoveryTest(unittest.TestCase):
         native_imports, actual_imports = _far_ordinal_import_sites(native), _far_ordinal_import_sites(rebuilt)
         bindings = dict(_LINKED_DATA)
         bindings.update({0x50BC: ('TileAnchorA', 0x2C), 0x4F06: ('Pad4E8C', 0x7A),
-                         0x646C: ('Pad645A', 0x12), 0x74CC: ('Application', 2),
+                         0x646C: ('WindowUiStateStorage', 0x12), 0x74CC: ('Application', 2),
                          0x74CE: ('Screen', 0), 0x66CA: ('StartFormPtr', 0),
                          0x66CC: ('StartFormPtr', 2), 0x6610: ('Pad6600', 16),
                          0x6604: ('Pad6600', 4), 0x6606: ('Pad6600', 6), 0x661E: ('Pad6616', 8),

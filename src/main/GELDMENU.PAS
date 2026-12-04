@@ -69,15 +69,15 @@ type
     Mode0Bitmap, Mode1Bitmap, OtherModeBitmap, MenuBitmap, HeadingBitmap: Graphics.TBitmap;
     function SelectBitmap(ItemIndex: ShortInt): Graphics.TBitmap;
   end;
-  TFinanceCompanyNames = array[0..7] of String[20];
-  PFinanceCompanyNames = ^TFinanceCompanyNames;
-  TFinanceTaxNames = array[0..5] of String[20];
-  PFinanceTaxNames = ^TFinanceTaxNames;
-  TFinanceNameBanks = packed record
+  TFinanceAdvertisingCaptions = array[0..7] of String[20];
+  PFinanceAdvertisingCaptions = ^TFinanceAdvertisingCaptions;
+  TFinanceRenovationCaptions = array[0..5] of String[20];
+  PFinanceRenovationCaptions = ^TFinanceRenovationCaptions;
+  TFinanceCaptionBanks = packed record
     Pad: array[0..$55] of Byte;
-    Companies: PFinanceCompanyNames; Taxes: PFinanceTaxNames; Tail: Word;
+    AdvertisingCaptions: PFinanceAdvertisingCaptions; RenovationCaptions: PFinanceRenovationCaptions; Tail: Word;
   end;
-  TFinanceTaxModeData = packed record
+  TFinanceRenovationModeView = packed record
     Pad: array[0..$69] of Byte; Current: Byte; Tail: array[0..20] of Byte;
   end;
   TFinanceAccountValues = array[$52..$6E] of LongInt;
@@ -334,18 +334,18 @@ end;
 procedure TGeldmenuform.BildimageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 type
   TGlobalLabels14 = array[0..5] of String; PGlobalLabels14 = ^TGlobalLabels14;
-  TTaxCycles14 = packed record
+  TRenovationCycles = packed record
     Pad: array[0..$93] of Byte; Previous, Next: array[0..5] of Byte;
     Tail: array[0..$15F] of Byte;
   end;
   TTransferAmount14 = packed record Pad: array[0..7] of Byte; Words: array[0..1] of Word; Tail: array[0..11] of Byte; end;
 const
-  CyclesSize14 = 1 div Ord(SizeOf(TTaxCycles14) = 512);
+  RenovationCyclesSizeCheck = 1 div Ord(SizeOf(TRenovationCycles) = 512);
   AmountSize14 = 1 div Ord(SizeOf(TTransferAmount14) = 24);
 var
-  Names: TFinanceNameBanks absolute MAP.Pad645A;
-  TaxMode: TFinanceTaxModeData absolute DATEN.PadData1200_00CA;
-  TaxCycles: TTaxCycles14 absolute SCHLUSS.Data3200;
+  Names: TFinanceCaptionBanks absolute MAP.WindowUiStateStorage;
+  RenovationMode: TFinanceRenovationModeView absolute DATEN.PadData1200_00CA;
+  RenovationCycles: TRenovationCycles absolute SCHLUSS.Data3200;
   Amount: TTransferAmount14 absolute MAP.FinanceParametersStorage;
 begin
   if Button = mbLeft then
@@ -393,8 +393,8 @@ SOUND.PlaySoundEffect
           RestoreFinanceReleasedItem($12, PFinanceItemTableView(Self)^);
           if HitTestFinanceItem(Word(X), Word(Y), $12, PFinanceItemTableView(Self)^) <> 0 then
           begin
-            TaxMode.Current := TaxCycles.Next[TaxMode.Current];
-            DrawFinanceText($1B, 5, Names.Taxes^[TaxMode.Current], PFinanceItemTableView(Self)^);
+            RenovationMode.Current := RenovationCycles.Next[RenovationMode.Current];
+            DrawFinanceText($1B, 5, Names.RenovationCaptions^[RenovationMode.Current], PFinanceItemTableView(Self)^);
           end;
           TImage(PFinanceInteractionView(Self)^.Image).Refresh;
 
@@ -410,8 +410,8 @@ SOUND.PlaySoundEffect
           RestoreFinanceReleasedItem($13, PFinanceItemTableView(Self)^);
           if HitTestFinanceItem(Word(X), Word(Y), $13, PFinanceItemTableView(Self)^) <> 0 then
           begin
-            TaxMode.Current := TaxCycles.Previous[TaxMode.Current];
-            DrawFinanceText($1B, 5, Names.Taxes^[TaxMode.Current], PFinanceItemTableView(Self)^);
+            RenovationMode.Current := RenovationCycles.Previous[RenovationMode.Current];
+            DrawFinanceText($1B, 5, Names.RenovationCaptions^[RenovationMode.Current], PFinanceItemTableView(Self)^);
           end;
           TImage(PFinanceInteractionView(Self)^.Image).Refresh;
 
@@ -428,7 +428,8 @@ SOUND.PlaySoundEffect
           if HitTestFinanceItem(Word(X), Word(Y), $14, PFinanceItemTableView(Self)^) <> 0 then
           begin
             GFX.PByteValue(MAP.ActorStatusPtr)^ := Byte(GFX.MaxInt32(0, Integer(GFX.PByteValue(MAP.ActorStatusPtr)^) - 1));
-            DrawFinanceText($19, 5, Names.Companies^[GFX.PByteValue(MAP.ActorStatusPtr)^], PFinanceItemTableView(Self)^);
+            DrawFinanceText($19, 5, Names.AdvertisingCaptions^[GFX.PByteValue(MAP.ActorStatusPtr)^],
+              PFinanceItemTableView(Self)^);
             DrawFinanceText($1A, 4, GFX.FormatScaledInteger(ABRECHNE.ComputeActorCompanyCharge(1)) + ' ' +
               PGlobalLabels14(GFX.PPointerSlot(@MAP.Pad734E)^)^[5], PFinanceItemTableView(Self)^);
           end;
@@ -447,7 +448,8 @@ SOUND.PlaySoundEffect
           if HitTestFinanceItem(Word(X), Word(Y), $15, PFinanceItemTableView(Self)^) <> 0 then
           begin
             GFX.PByteValue(MAP.ActorStatusPtr)^ := Byte(GFX.MinInt32(7, Integer(GFX.PByteValue(MAP.ActorStatusPtr)^) + 1));
-            DrawFinanceText($19, 5, Names.Companies^[GFX.PByteValue(MAP.ActorStatusPtr)^], PFinanceItemTableView(Self)^);
+            DrawFinanceText($19, 5, Names.AdvertisingCaptions^[GFX.PByteValue(MAP.ActorStatusPtr)^],
+              PFinanceItemTableView(Self)^);
             DrawFinanceText($1A, 4, GFX.FormatScaledInteger(ABRECHNE.ComputeActorCompanyCharge(1)) + ' ' +
               PGlobalLabels14(GFX.PPointerSlot(@MAP.Pad734E)^)^[5], PFinanceItemTableView(Self)^);
           end;
@@ -1149,22 +1151,23 @@ type
   TSummaryLabels14 = array[0..5] of String;
   PSummaryLabels14 = ^TSummaryLabels14;
 const
-  BanksSize14 = 1 div Ord(SizeOf(TFinanceNameBanks) = 96);
-  ModeViewSize14 = 1 div Ord(SizeOf(TFinanceTaxModeData) = 128);
-  CompanySize14 = 1 div Ord(SizeOf(TFinanceCompanyNames) = $A8);
-  TaxSize14 = 1 div Ord(SizeOf(TFinanceTaxNames) = $7E);
+  FinanceCaptionBanksSizeCheck = 1 div Ord(SizeOf(TFinanceCaptionBanks) = 96);
+  ModeViewSize14 = 1 div Ord(SizeOf(TFinanceRenovationModeView) = 128);
+  AdvertisingCaptionSizeCheck = 1 div Ord(SizeOf(TFinanceAdvertisingCaptions) = $A8);
+  RenovationCaptionSizeCheck = 1 div Ord(SizeOf(TFinanceRenovationCaptions) = $7E);
 var
   ItemIndex: ShortInt;
-  Names: TFinanceNameBanks absolute MAP.Pad645A;
-  TaxMode: TFinanceTaxModeData absolute DATEN.PadData1200_00CA;
+  Names: TFinanceCaptionBanks absolute MAP.WindowUiStateStorage;
+  RenovationMode: TFinanceRenovationModeView absolute DATEN.PadData1200_00CA;
 begin
   case Window.ViewMode of
     0:
     begin
-      DrawFinanceText($19, 5, Names.Companies^[GFX.PByteValue(MAP.ActorStatusPtr)^], PFinanceItemTableView(@Window)^);
+      DrawFinanceText($19, 5, Names.AdvertisingCaptions^[GFX.PByteValue(MAP.ActorStatusPtr)^],
+              PFinanceItemTableView(@Window)^);
       DrawFinanceText($1A, 4, GFX.FormatScaledInteger(ABRECHNE.ComputeActorCompanyCharge(1)) + ' ' +
         PSummaryLabels14(GFX.PPointerSlot(@MAP.Pad734E)^)^[5], PFinanceItemTableView(@Window)^);
-      DrawFinanceText($1B, 5, Names.Taxes^[TaxMode.Current], PFinanceItemTableView(@Window)^);
+      DrawFinanceText($1B, 5, Names.RenovationCaptions^[RenovationMode.Current], PFinanceItemTableView(@Window)^);
       for ItemIndex := $6C to $6E do
         if PFinanceCurrentStats(@Window)^.Values[ItemIndex] >= 0 then
           DrawFinanceText(ItemIndex, 4, GFX.FormatScaledInteger(PFinanceCurrentStats(@Window)^.Values[ItemIndex]),

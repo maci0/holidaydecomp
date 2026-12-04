@@ -798,7 +798,7 @@ begin
   for RowIndex := 0 to 16 do
     if View.TextRowMasks^[View.DisplayMode, RowIndex] <> 0 then
       DrawInfoBoxTextRow(RowIndex, Info);
-  if MAP.Pad645A[$5E] <> 0 then
+  if MAP.WindowUiState.InfoBoxLatched <> 0 then
   begin
     if IsValidPackedMapPoint(MAP.PLongIntValue(@View.X)^) then
     begin
@@ -881,7 +881,7 @@ end;
 procedure ShowInfoBoxByCursor(AnchorX, AnchorY: Integer; MapPoint: LongInt; var Info: TInfoBoxState);
 begin
   Info.UseStoredScreenPosition := 0;
-  if MAP.Pad645A[$5E] <> 0 then
+  if MAP.WindowUiState.InfoBoxLatched <> 0 then
     SaveAndDisableOtherWindows(7);
   PositionAndShowInfoBox(AnchorX, AnchorY, MapPoint, Info);
 end;
@@ -893,7 +893,7 @@ type
 begin
   TForm(Info).Height := 0;
   PInfoBoxState(Info)^.InfoBoxActive := 0;
-  if MAP.Pad645A[$5E] <> 0 then
+  if MAP.WindowUiState.InfoBoxLatched <> 0 then
     RestoreWindowEnabledStates;
   TForm(MainScreenFormPtr).BringToFront;
 end;

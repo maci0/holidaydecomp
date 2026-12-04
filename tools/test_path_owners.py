@@ -147,11 +147,11 @@ begin
  ViewCaptured[11]:=Ofs(MAP.Pad4F9C);
  ViewCaptured[12]:=Ofs(MAP.MovieDirectoryView.Directory);
  ViewCaptured[13]:=SizeOf(MAP.MovieDirectoryView.Directory);
- ViewCaptured[14]:=Ofs(MAP.Pad645A);
- ViewCaptured[15]:=Ofs(MAP.SavedWindowReferences.References[0]);
- ViewCaptured[16]:=Ofs(MAP.SavedWindowReferences.References[16]);
- ViewCaptured[17]:=SizeOf(MAP.SavedWindowReferences.References);
- ViewCaptured[18]:=SizeOf(MAP.SavedWindowReferences.References[0]);
+ ViewCaptured[14]:=Ofs(MAP.WindowUiStateStorage);
+ ViewCaptured[15]:=Ofs(MAP.WindowUiState.References[0]);
+ ViewCaptured[16]:=Ofs(MAP.WindowUiState.References[16]);
+ ViewCaptured[17]:=SizeOf(MAP.WindowUiState.References);
+ ViewCaptured[18]:=SizeOf(MAP.WindowUiState.References[0]);
 end;
 procedure CaptureStartBindings;
 begin

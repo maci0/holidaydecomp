@@ -143,9 +143,12 @@ type
     Prefix: array[0..145] of Byte;
     Directory: TPath144;
   end;
-  TSavedWindowReferencesView = packed record
-    Prefix: array[0..17] of Byte;
+  TWindowUiStateView = packed record
+    EnabledStates: array[0..16] of Byte;
+    UnresolvedAfterEnabledStates: Byte;
     References: array[0..16] of Pointer;
+    AdvertisingCaptionsPtr, RenovationCaptionsPtr: Pointer;
+    InfoBoxLatched, UnresolvedTail: Byte;
   end;
   TEventClockWordPair = array[0..1] of Word;
 function RaiseTerrainVertexWithCost(X, Y: Integer; ActorIndex: Byte; var EditCost: LongInt): Word;
@@ -178,6 +181,14 @@ type
   TEconomyStatisticsView = packed record
     UnevenGroundCost, FixedCharge, StatisticsDivisor: LongInt;
     StatisticsMatrix: Pointer;
+  end;
+  TEconomyModelStateView = packed record
+    Statistics: TEconomyStatisticsView;
+    RoadConnectionDivisor, UnresolvedBeforeConversions: Byte;
+    RoadConnectionConversions: array[-1..4] of Byte;
+    DecayProbabilities: array[0..2] of Byte;
+    UnresolvedBeforeCategoryCosts: Byte;
+    CategoryCosts: Pointer;
   end;
   TAICategoryCostView = packed record
     Prefix: array[0..27] of Byte;
@@ -271,6 +282,8 @@ const
   FileMenuStorageSizeCheck = 1 div Ord(SizeOf(TFileMenuStorageView) = 18);
   SharedBitmapStorageSizeCheck = 1 div Ord(SizeOf(TSharedBitmapSlots) = 70);
   SpriteRenderStateSizeCheck = 1 div Ord(SizeOf(TSpriteRenderStateView) = 58);
+  WindowUiStateSizeCheck = 1 div Ord(SizeOf(TWindowUiStateView) = 96);
+  EconomyModelStateSizeCheck = 1 div Ord(SizeOf(TEconomyModelStateView) = 32);
   SpriteBackgroundScratchSizeCheck = 1 div Ord(SizeOf(TSpriteBackgroundScratchView) = 60);
   AdditionalBitmapStorageSizeCheck = 1 div Ord(SizeOf(TAdditionalBitmapSlots) = 16);
 
@@ -467,8 +480,8 @@ var
   DragPreviewActiveFlag: Byte;
   Pad634E: array[0..263] of Byte;
   BackgroundFormPtr: Pointer;
-  Pad645A: array[0..95] of Byte;
-  SavedWindowReferences: TSavedWindowReferencesView absolute Pad645A;
+  WindowUiStateStorage: array[0..95] of Byte;
+  WindowUiState: TWindowUiStateView absolute WindowUiStateStorage;
   BlockedTileX: Word;
   BlockedTileY: Word;
   Pad64BE: array[0..0] of Byte;
@@ -482,9 +495,10 @@ var
   TerrainLowerAboveZeroCost: LongInt;
   DemolitionAndLineCostStorage: array[0..7] of Byte;
   TerrainEditKind12RemovalCost: LongInt;
-  Pad64F6: array[0..31] of Byte;
-  EconomyStatistics: TEconomyStatisticsView absolute Pad64F6;
-  AICategoryCosts: TAICategoryCostView absolute Pad64F6;
+  EconomyModelStorage: array[0..31] of Byte;
+  EconomyModelState: TEconomyModelStateView absolute EconomyModelStorage;
+  EconomyStatistics: TEconomyStatisticsView absolute EconomyModelStorage;
+  AICategoryCosts: TAICategoryCostView absolute EconomyModelStorage;
   BuildMenuFormPtr: Pointer;
   Pad651A: array[0..23] of Byte;
   MainScreenFormPtr: Pointer;
