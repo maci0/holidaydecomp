@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.17.0
+
+- Reproduce both German and English executables from one conditional Pascal source tree without original executables as build inputs.
+- Name controls, packed views, procedure arguments and local state while retaining exact executable bytes.
+- Show complete-file equality for both editions and document naming measurements and Delphi IDE setup.
+
 ## 0.16.0
 
 - Name recovered game procedures and remove obsolete source scaffolds.
