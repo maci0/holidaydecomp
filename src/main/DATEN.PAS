@@ -205,10 +205,10 @@ begin
  ReadLn(F);
  ReadLn(F,C);
  case C of
-  'E':MAP.Pad64BE[0]:=2;
-  'A':MAP.Pad64BE[0]:=1;
-  'F':MAP.Pad64BE[0]:=3;
- else MAP.Pad64BE[0]:=0;
+  'E':MAP.LocaleMode:=2;
+  'A':MAP.LocaleMode:=1;
+  'F':MAP.LocaleMode:=3;
+ else MAP.LocaleMode:=0;
  end;
  ReadLn(F);
  ReadLn(F,MAP.CoarseMapEffectExtent);

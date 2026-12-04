@@ -1,6 +1,6 @@
 unit Wasnun;
 { Reconstructed Pascal unit for German code segment 8 (16070 bytes).
-  Role: form TWasNunForm, 1 components.
+  Role: form TWasNunForm (component count 1).
   Native RTTI and form streams preserve published class members.
   Source ownership and language partitions: docs/source-layout.md. }
 {$F+}

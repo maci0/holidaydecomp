@@ -46,8 +46,8 @@ class Seg15ViewTest(unittest.TestCase):
         start = source.index("procedure RemoveLinkedActorsForSelectedKinds(")
         used = re.search(r"case MAP\.(\w+)\^\[TileX, TileY\]", source[start:])[1]
         owner = (ROOT / "src/main/MAP.PAS").read_text()
-        block = owner[owner.index("  TerrainHeightMap: PGrid22;"):owner.index("  TileVisualVariantMap: PGrid22;")]
-        names = re.findall(r"(\w+): PGrid22;", block)
+        block = owner[owner.index("  TerrainHeightMap: PTileByteGrid;"):owner.index("  TileVisualVariantMap: PTileByteGrid;")]
+        names = re.findall(r"(\w+): PTileByteGrid;", block)
         self.assertIn(used, names)
         native = decompile.Image(ROOT / "original/holiday.exe")
         anchor = next(decompile.engine().disasm(native.segments[6].at(0x1ED7, 4), 0x1ED7))

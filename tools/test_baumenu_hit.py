@@ -130,7 +130,7 @@ class BaumenuHitTest(unittest.TestCase):
         state_start = map_source.index("  TPointerInputState = packed record")
         state_end = map_source.index("\n  end;", state_start) + len("\n  end;")
         state = map_source[state_start:state_end]
-        (work / "MAP.PAS").write_text("unit MAP;interface\ntype PFar22L=Pointer;\n"
+        (work / "MAP.PAS").write_text("unit MAP;interface\ntype PUnresolvedLongValueTableView=Pointer;\n"
                                       + state + "\nvar\n" + "\n".join(declarations)
                                       + "\nimplementation\nend.\n")
         data = flat_data_source()

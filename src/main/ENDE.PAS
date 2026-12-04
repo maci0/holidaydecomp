@@ -1,6 +1,6 @@
 unit Ende;
 { Reconstructed Pascal unit for German code segment 4 (16212 bytes).
-  Role: form TEndeform, 1 components.
+  Role: form TEndeform (component count 1).
   Native RTTI and form streams preserve published class members.
   Source ownership and language partitions: docs/source-layout.md. }
 {$F+}
@@ -449,7 +449,6 @@ end;
 procedure LoadCommonTextResources;
 {$I-}
 type
-  PCommonTextHeader = ^LongInt;
   PCaptionTableSlot = ^Pointer;
   TCommonTextPath = string;
   PCommonTextPath = ^TCommonTextPath;
@@ -466,7 +465,7 @@ begin
   Assign(TextFile, PCommonTextPath(@MAP.AuktionTxt[0])^ + 'Sonstige.txt');
   Reset(TextFile);
   ReadLn(TextFile);
-  ReadLn(TextFile, PCommonTextHeader(@MAP.TileAnchorB[$100])^);
+  ReadLn(TextFile, MAP.CurrencyDisplayState.Factor);
   for CaptionIndex := 0 to DATEN.CommonMenuCaptionCount - 1 do
   begin
     ReadLn(TextFile);

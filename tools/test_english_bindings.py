@@ -42,9 +42,9 @@ def _english_datmenu_fixture():
             " ConsumerSlots: array[0..7] of Word; MenuForm: TDateimenue; Key: Word;\n"
             " ConsumerImage: TImage; ConsumerBitmap: TBitmap; ConsumerForm: TForm; ConsumerDC: Word;\n"
             "procedure CaptureBindings;\nbegin\n"
-            " Captured[0] := Ofs(MAP.Pad64BE);\n"
+            " Captured[0] := Ofs(MAP.LocaleModeStorage);\n"
             " Captured[1] := Ofs(MAP.TileAnchorA[$2C]);\n"
-            " Captured[2] := Ofs(MAP.Pad6600);\n"
+            " Captured[2] := Ofs(MAP.FileMenuStorage);\n"
             " Captured[3] := Ofs(Forms.Screen);\nend;\n"
             "procedure CaptureCommonTextBindings;\nbegin\n"
             " CommonSlots[0] := Ofs(MAP.UpgradeDirectoryPath);\n"
@@ -71,7 +71,7 @@ def _english_datmenu_fixture():
             " ConsumerSlots[1] := Ofs(MAP.ShutdownObjects[1]);\n"
             " ConsumerSlots[2] := Ofs(MAP.ShutdownObjects[3]);\n"
             " ConsumerSlots[3] := Ofs(MAP.WindowDragOffset);\n"
-            " ConsumerSlots[4] := Ofs(MAP.Pad6600);\n"
+            " ConsumerSlots[4] := Ofs(MAP.FileMenuStorage);\n"
             " ConsumerSlots[5] := Ofs(MAP.EndFormPtr);\n"
             " ConsumerSlots[6] := Ofs(DATMENU.FileEndMenuBoundsBytes);\n"
             " ConsumerSlots[7] := Ofs(MAP.WindowDragOffset) + 2;\nend;\n"
@@ -218,8 +218,8 @@ class EnglishBindingTest(unittest.TestCase):
         capacity = next(decompile.engine().disasm(native_image.seg_bytes(0)[0x1AAA:0x1AAD], 0x1AAA))
         self.assertEqual(capacity.mnemonic, "push")
         map_source = (ROOT / "src/main/MAP.PAS").read_text()
-        self.assertIn("MapDirectory: TPath144;", map_source)
-        path_type = re.search(r"TPath144\s*=\s*string\[(\d+)\]", map_source)
+        self.assertIn("MapDirectory: TGameDirectoryPath;", map_source)
+        path_type = re.search(r"TGameDirectoryPath\s*=\s*string\[(\d+)\]", map_source)
         self.assertIsNotNone(path_type)
         self.assertEqual(int(path_type[1]), capacity.operands[0].imm)
         self.assertEqual(len(actual), 366)

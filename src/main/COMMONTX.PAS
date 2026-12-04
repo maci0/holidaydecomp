@@ -24,7 +24,6 @@ uses ENDE, MAP, ExtCtrls, Graphics, Controls, Forms, Classes, DATEN, UIBASE, SCH
 procedure LoadCommonTextResources;
 {$I-}
 type
-  PCommonTextHeader = ^LongInt;
   PCaptionTableSlot = ^Pointer;
   TCommonTextPath = string;
   PCommonTextPath = ^TCommonTextPath;
@@ -45,7 +44,7 @@ begin
 {$ENDIF}
   Reset(TextFile);
   ReadLn(TextFile);
-  ReadLn(TextFile, PCommonTextHeader(@MAP.TileAnchorB[$100])^);
+  ReadLn(TextFile, MAP.CurrencyDisplayState.Factor);
   for CaptionIndex := 0 to DATEN.CommonMenuCaptionCount - 1 do
   begin
     ReadLn(TextFile);

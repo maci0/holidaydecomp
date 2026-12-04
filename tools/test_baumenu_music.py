@@ -38,7 +38,7 @@ class BaumenuMusicTest(unittest.TestCase):
         declarations.append(next(line for line in maps.splitlines()
                                  if line.startswith("  EndingMusicStateView:")
                                  and line.endswith("absolute HighScoreCaptionsPtr;")))
-        path_type = next(line for line in maps.splitlines() if line.startswith("  TPath144 ="))
+        path_type = next(line for line in maps.splitlines() if line.startswith("  TGameDirectoryPath ="))
         music_type = re.search(r"(?ms)^  TMusicDirectoryView = packed record.*?^  end;", maps)[0]
         (work / "MAP.PAS").write_text("unit MAP;interface\ntype\n" + path_type + "\n" + music_type
                                       + "\nvar\n" + "\n".join(declarations) + "\nimplementation\nend.\n")

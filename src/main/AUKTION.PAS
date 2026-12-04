@@ -1,6 +1,6 @@
 unit Auktion;
 { Reconstructed Pascal unit for German code segment 5 (15943 bytes).
-  Role: form TAuktionsform, 6 components.
+  Role: form TAuktionsform (component count 6).
   Native RTTI and form streams preserve published class members.
   Source ownership and language partitions: docs/source-layout.md. }
 {$F+}

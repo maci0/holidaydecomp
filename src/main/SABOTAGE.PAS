@@ -1,6 +1,6 @@
 unit Sabotage;
 { Reconstructed Pascal unit for German code segment 5 (15943 bytes).
-  Role: form TSabowin, 1 components.
+  Role: form TSabowin (component count 1).
   Native RTTI and form streams preserve published class members.
   Source ownership and language partitions: docs/source-layout.md. }
 {$F+}

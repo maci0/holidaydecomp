@@ -1,6 +1,6 @@
 unit Schirm;
 { Reconstructed Pascal unit for German code segment 4 (16212 bytes).
-  Role: form THauptschirm, 11 components.
+  Role: form THauptschirm (component count 11).
   Native RTTI and form streams preserve published class members.
   Source ownership and language partitions: docs/source-layout.md. }
 {$F+}

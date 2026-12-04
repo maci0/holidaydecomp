@@ -1,6 +1,6 @@
 unit highscor;
 { Reconstructed Pascal unit for German code segment 8 (16070 bytes).
-  Role: form Thighscoreform, 1 components.
+  Role: form Thighscoreform (component count 1).
   Native RTTI and form streams preserve published class members.
   Source ownership and language partitions: docs/source-layout.md. }
 {$F+}

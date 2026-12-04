@@ -611,7 +611,7 @@ _LINKED_DATA = {
     0x6666: ('NewsButtonStripBitmap', 0), 0x6668: ('NewsButtonStripBitmap', 2),
     0x666C: ('NewsAnimationBitmap', 0), 0x666E: ('NewsAnimationBitmap', 2),
     0x007C: ('MapFacing', 0),
-    0x64BE: ('Pad64BE', 0), 0x6330: ('MidiVolumeBits', 0), 0x6332: ('MidiVolumeBits', 2),
+    0x64BE: ('LocaleModeStorage', 0), 0x6330: ('MidiVolumeBits', 0), 0x6332: ('MidiVolumeBits', 2),
     0x6456: ('BackgroundFormPtr', 0), 0x6516: ('BuildMenuFormPtr', 0), 0x65D6: ('GameCalendar', 0),
     0x6620: ('CompassFormPtr', 0), 0x653A: ('EventClockStorage', 0), 0x653C: ('EventClockStorage', 2),
     0x6628: ('MonitorFormPtr', 0), 0x662D: ('NewsSpeechOpen', 0), 0x662E: ('NewsCenterOnEvent', 0),
@@ -643,7 +643,7 @@ _LINKED_DATA = {
     0x7372: ('BuildingAttributesPtr', 0), 0x6F24: ('ActorStatusPtr', 0),
     0x6042: ('WindowDragCursor', 0), 0x6044: ('WindowDragCursor', 2),
     0x6046: ('WindowDragOffset', 0), 0x6048: ('WindowDragOffset', 2),
-    0x6609: ('Pad6600', 9),
+    0x6609: ('FileMenuStorage', 9),
     0x6F0C: ('RegionHeadOffset', 0), 0x6F0E: ('RegionHeadSelector', 0),
     0x4A82: ('ProgramAndAccountingStorage', 0),
     0x4A84: ('ProgramAndAccountingStorage', 2), 0x4A86: ('ProgramAndAccountingStorage', 4), 0x4A88: ('ProgramAndAccountingStorage', 6),
@@ -694,7 +694,7 @@ _LINKED_DATA = {
     0x6FE2: ('ActorCoordinateFrameTablePtr', 0), 0x6FE4: ('ActorCoordinateFrameTablePtr', 2), 0x6FEC: ('ActorSpriteMetricsTablePtr', 2),
     0x6FEE: ('SpawnedKind2Count', 0), 0x6FF0: ('SpawnedKind3Count', 0),
     0x7000: ('VisibleActorsPtr', 0), 0x7002: ('VisibleActorsPtr', 2),
-    0x6600: ('Pad6600', 0), 0x65FC: ('InfoBoxFormPtr', 0), 0x6EE0: ('HighscoreFormPtr', 0),
+    0x6600: ('FileMenuStorage', 0), 0x65FC: ('InfoBoxFormPtr', 0), 0x6EE0: ('HighscoreFormPtr', 0),
     0x6EE8: ('SelectedHighScoreCategory', 0), 0x6EE2: ('HighscoreFormPtr', 2),
     0x65D8: ('GameCalendar', 2), 0x6EE4: ('HighScoreTablePtr', 0), 0x6EE6: ('HighScoreTablePtr', 2),
     0x6EEA: ('EndingMusicStateView', 0), 0x6EEC: ('EndingMusicStateView', 2), 0x6EEE: ('EndingMusicStateView', 4),
@@ -4195,7 +4195,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(sum(ins.size for ins in instructions), 512)
         self.assertEqual(rebuilt.segments[0].at(2, 15), native.segments[0].at(2, 15))
         bindings = {0x0040: ('GameModuleNameBytes', 0), 0x6456: ('BackgroundFormPtr', 0),
-                    0x6544: ('Pad653E', 6), 0x6516: ('BuildMenuFormPtr', 0), 0x6600: ('Pad6600', 0),
+                    0x6544: ('Pad653E', 6), 0x6516: ('BuildMenuFormPtr', 0), 0x6600: ('FileMenuStorage', 0),
                     0x6624: ('DummyFormPtr', 0), 0x6612: ('EndFormPtr', 0), 0x6F04: ('FinanceMenuFormPtr', 0),
                     0x7342: ('TileAnchorB', 0xFC), 0x6EE0: ('HighscoreFormPtr', 0), 0x65FC: ('InfoBoxFormPtr', 0),
                     0x6620: ('CompassFormPtr', 0), 0x6ED0: ('LoadGameFormPtr', 0), 0x6628: ('MonitorFormPtr', 0),
@@ -6800,9 +6800,9 @@ class NativeRecoveryTest(unittest.TestCase):
         bindings.update({0x50BC: ('TileAnchorA', 0x2C), 0x4F06: ('Pad4E8C', 0x7A),
                          0x646C: ('WindowUiStateStorage', 0x12), 0x74CC: ('Application', 2),
                          0x74CE: ('Screen', 0), 0x66CA: ('StartFormPtr', 0),
-                         0x66CC: ('StartFormPtr', 2), 0x6610: ('Pad6600', 16),
-                         0x6604: ('Pad6600', 4), 0x6606: ('Pad6600', 6), 0x661E: ('EndMenuResourceStorage', 8),
-                         0x6EEE: ('EndingMusicStateView', 4), 0x6600: ('Pad6600', 0),
+                         0x66CC: ('StartFormPtr', 2), 0x6610: ('FileMenuStorage', 16),
+                         0x6604: ('FileMenuStorage', 4), 0x6606: ('FileMenuStorage', 6), 0x661E: ('EndMenuResourceStorage', 8),
+                         0x6EEE: ('EndingMusicStateView', 4), 0x6600: ('FileMenuStorage', 0),
                          0x6EE2: ('HighscoreFormPtr', 2), 0x6EE8: ('SelectedHighScoreCategory', 0),
                          0x737A: ('ContextHints', 0)})
         bindings.update({0x54B8 + 4 * i: ('ShutdownObjects', 4 * i) for i in range(9)})
@@ -7356,7 +7356,7 @@ class NativeRecoveryTest(unittest.TestCase):
         for image, calls, targets, global_slot in (
                 (native, native_calls, {(8, 0x0E03): 'save', (8, 0x0F27): 'load'}, 0x6600),
                 (rebuilt, actual_calls, {symbols['DATMENU.ActivateFileMenuSave']: 'save',
-                                         symbols['DATMENU.LoadSelectedFileMenuGame']: 'load'}, symbols['Pad6600'][1])):
+                                         symbols['DATMENU.LoadSelectedFileMenuGame']: 'load'}, symbols['FileMenuStorage'][1])):
             receivers = collections.Counter()
             for (owner, site), target in calls.items():
                 if target not in targets:

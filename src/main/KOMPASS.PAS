@@ -1,6 +1,6 @@
 unit Kompass;
 { Reconstructed Pascal unit for German code segment 7 (16296 bytes).
-  Role: form TKompassform, 1 components.
+  Role: form TKompassform (component count 1).
   Native RTTI and form streams preserve published class members.
   Source ownership and language partitions: docs/source-layout.md. }
 {$F+}

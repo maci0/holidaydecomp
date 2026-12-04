@@ -1,6 +1,6 @@
 unit Baumenu;
 { Reconstructed Pascal unit for German code segment 3 (16053 bytes).
-  Role: form TBaumenue, 1 components.
+  Role: form TBaumenue (component count 1).
   Native RTTI and form streams preserve published class members.
   Source ownership and language partitions: docs/source-layout.md. }
 {$F+}
@@ -414,7 +414,7 @@ end;
 { ADDRESS: MAIN 0x0003080f }
 procedure LoadBuildMenuCaptionsAndBounds;
 type
-  TPath144_3 = string[144];
+  TGameDirectoryPath_3 = string[144];
   TModeCaptions3 = array[9..20] of string[255];
   PModeCaptions3 = ^TModeCaptions3;
   TChoiceWords3 = array[9..20, 0..19, 0..3] of Integer;
@@ -427,8 +427,8 @@ var
   Caption, Hit, Field: ShortInt;
   F: Text;
   Line: string;
-  TextPath: TPath144_3 absolute MAP.AuktionTxt;
-  DataPath: TPath144_3 absolute MAP.GameDataPathHead;
+  TextPath: TGameDirectoryPath_3 absolute MAP.AuktionTxt;
+  DataPath: TGameDirectoryPath_3 absolute MAP.GameDataPathHead;
 begin
   {$I-}
   Assign(F, TextPath + 'Baumenu.txt');
@@ -1139,9 +1139,9 @@ end;
 
 { ADDRESS: MAIN 0x00032d12 }
 procedure TBaumenue.FormCreate;
-type TPath144_3 = string[144];
+type TGameDirectoryPath_3 = string[144];
 { Native capacity145 includes the existing prefix and following layout padding. }
-var Path: TPath144_3 absolute MAP.BitmapPathHead;
+var Path: TGameDirectoryPath_3 absolute MAP.BitmapPathHead;
 begin
   PBuildHit3(Self)^.MenuBitmaps[0] := Graphics.TBitmap.Create;
   PBuildHit3(Self)^.MenuBitmaps[1] := Graphics.TBitmap.Create;

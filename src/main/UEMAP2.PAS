@@ -1,6 +1,6 @@
 unit Uemap2;
 { Reconstructed Pascal unit for German code segment 23 (21383 bytes).
-  Role: form TUebersichtsmap2, 7 components.
+  Role: form TUebersichtsmap2 (component count 7).
   Native RTTI and form streams preserve published class members.
   Source ownership and language partitions: docs/source-layout.md. }
 {$F+}

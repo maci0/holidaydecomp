@@ -124,7 +124,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
                       "  Assign(TextFile, PCommonTextPath(@MAP.AuktionTxt[0])^ + 'Sonstige.txt');\n"
                       "{$ENDIF}", body)
         self.assertIn("TContextHintRows = array[0..34] of string[30];", body)
-        self.assertIn("ReadLn(TextFile, PCommonTextHeader(@MAP.TileAnchorB[$100])^);", body)
+        self.assertIn("ReadLn(TextFile, MAP.CurrencyDisplayState.Factor);", body)
         self.assertIn("for CaptionIndex := 0 to DATEN.CommonMenuCaptionCount - 1 do", body)
         self.assertIn("for HintIndex := 0 to 34 do", body)
         self.assertEqual(body.count("ReadLn(TextFile);"), 3)
@@ -277,7 +277,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("if VisibleActorCount > 0 then", body)
         self.assertIn("for SortedIndex := 1 to VisibleActorCount do", body)
         self.assertIn(".Visible <> 0 then", body)
-        self.assertIn("Byte(PSlotArrF17(Slots)^[PSortedActorEntries(VisibleActorsPtr)^[SortedIndex].ActorIndex].SkipOcclusionAndTileCleanup = 0), 5, 2, 1)", "".join(body.splitlines()).replace("    ^", "^"))
+        self.assertIn("Byte(PActorStates(Slots)^[PSortedActorEntries(VisibleActorsPtr)^[SortedIndex].ActorIndex].SkipOcclusionAndTileCleanup = 0), 5, 2, 1)", "".join(body.splitlines()).replace("    ^", "^"))
         self.assertIn("Reserved: Word;", body)
         self.assertTrue(any(decl == ("procedure DrawSceneSprite(SpriteOrActorIndex: Word; TileX, TileY: Integer; "
                                      "DrawTerrainOcclusion: Byte;\n  UnusedSpriteWord: Word; "
@@ -348,7 +348,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]
                     if decl == "procedure PlayActorSoundWithRemovalChance(ActorIndex: Word);")
         self.assertIn("if Random($64) = 1 then", body)
-        self.assertLess(body.index("RemoveActorSlot(ActorIndex);"), body.index("case PSlotArrF17(Slots)^[ActorIndex].Kind of"))
+        self.assertLess(body.index("RemoveActorSlot(ActorIndex);"), body.index("case PActorStates(Slots)^[ActorIndex].Kind of"))
         for arm in ("$15, $16:", "$11: PlaySoundEffect(4);", "$12: PlaySoundEffect($2B);", "$13, $14: PlaySoundEffect(3);"):
             self.assertIn(arm, body)
 

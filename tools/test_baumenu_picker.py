@@ -31,7 +31,7 @@ class BaumenuPickerTest(unittest.TestCase):
         names = ("MainScreenFormPtr", "ViewportOriginX", "ViewportOriginY", "ViewportParityBias", "RowTileXOffsetsPtr", "ColumnTileXOffsetsPtr", "RowTileYOffsetsPtr", "ColumnTileYOffsetsPtr",
                  "TerrainSlopeKindMap", "SlopeRotationTablePtr", "RowStepXTablePtr", "RowStepYTablePtr", "GroundAtlasDC", "Pad54DC")
         variables = [next(line for line in maps.splitlines() if line.startswith("  " + name + ":")) for name in names]
-        (work / "MAP.PAS").write_text("unit MAP;interface\ntype TGrid22=array[0..0,0..250]of Byte;PGrid22=^TGrid22;\n"
+        (work / "MAP.PAS").write_text("unit MAP;interface\ntype TTileByteGrid=array[0..0,0..250]of Byte;PTileByteGrid=^TTileByteGrid;\n"
                                       "var\n" + "\n".join(variables) + '\n'
             'ViewportOriginXSigned:Integer absolute ViewportOriginX;\n'
             'ViewportOriginYSigned:Integer absolute ViewportOriginY;\n'

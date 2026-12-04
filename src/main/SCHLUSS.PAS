@@ -1,6 +1,6 @@
 unit Schluss;
 { Reconstructed Pascal unit for German code segment 13 (13061 bytes).
-  Role: form TSchlussform, 6 components.
+  Role: form TSchlussform (component count 6).
   Native RTTI and form streams preserve published class members.
   Source ownership and language partitions: docs/source-layout.md. }
 {$F+}

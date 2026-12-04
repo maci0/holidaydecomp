@@ -25,7 +25,7 @@ class ObjektSelectorTest(unittest.TestCase):
             start = source.index(prefix, source.index("\nimplementation\n"))
             bodies.append(source[start:source.index("\nend;", start) + 5])
         maps = (ROOT / "src/main/MAP.PAS").read_text()
-        start = maps.index("  TSlotF17 = packed record")
+        start = maps.index("  TActorRuntimeStateView = packed record")
         record = maps[start:maps.index("\n  end;", start) + 7]
         work = ROOT / ".scratch/objekt-selector-test"
         work.mkdir(parents=True, exist_ok=True)
@@ -36,7 +36,7 @@ class ObjektSelectorTest(unittest.TestCase):
                                           + "\nimplementation\nend.\n")
         (work / "BMATCHU.PAS").write_text(
             "unit BMATCHU;\n{$F+}\ninterface\ntype\n" + record
-            + "\nTSlotArrF17=array[0..0]of TSlotF17;PSlotArrF17=^TSlotArrF17;\n"
+            + "\nTActorStates=array[0..0]of TActorRuntimeStateView;PActorStates=^TActorStates;\n"
             + "\n".join(body.splitlines()[0] for body in bodies)
             + "\nfunction IsActorNavigationTileClear(A1,A2,A3:Word):Boolean;\nprocedure RemoveActorSlot(A0:Word);\n"
             + "procedure Inspect(var A,B);\nvar Slots:Pointer;\nimplementation\nuses DataVal;\nprocedure Inspect(var A,B);begin end;\n"

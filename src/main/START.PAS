@@ -1,6 +1,6 @@
 unit Start;
 { Reconstructed Pascal unit for German code segment 11 (17387 bytes).
-  Role: form TStartform, 1 components.
+  Role: form TStartform (component count 1).
   Native RTTI and form streams preserve published class members.
   Source ownership and language partitions: docs/source-layout.md. }
 {$F+}

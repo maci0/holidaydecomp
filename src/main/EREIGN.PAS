@@ -50,7 +50,7 @@ uses WinProcs, WinTypes, BACKGROU, DUMMY, DATEN, BAUMENU, GFX, DARSTELL, SCHLUSS
 procedure UpdateConstructionPreview;
 label CheckFootprint;
 type
-  TPreviewActorSlot = MAP.TSlotF17;
+  TPreviewActorSlot = MAP.TActorRuntimeStateView;
   TPreviewActorSlots = array[0..1600] of TPreviewActorSlot; PPreviewActorSlots = ^TPreviewActorSlots;
   TConstructionPreviewPoint = packed record X, Y: Integer; end;
   TMapPointStorage = GFX.TMapPoint;
@@ -1230,7 +1230,7 @@ end;
 function MatchesActorEventSite(ActorIndex: Word): Boolean;
 var StructureKind: Integer; BuildingOrigin: GFX.TMapPoint;
 begin
-  with MAP.PSlotArrF17(MAP.Slots)^[ActorIndex] do
+  with MAP.PActorStates(MAP.Slots)^[ActorIndex] do
   begin
     StructureKind := DUMMY.ReadBoundedStructureTileKind(OriginTileX, OriginTileY);
     if (StructureKind >= 40) and (StructureKind <= 51) then
@@ -1959,7 +1959,7 @@ end;
 { ADDRESS: MAIN 0x00125293 }
 procedure AdvanceEventActors;
 type
-  TEventActorSlot = MAP.TSlotF17;
+  TEventActorSlot = MAP.TActorRuntimeStateView;
   TEventActorSlots = array[0..1600] of TEventActorSlot; PEventActorSlots = ^TEventActorSlots;
   TActorPathStep = packed record OffsetX, OffsetY, Direction, StepAction: Byte; end;
   TTerrainTransition = packed record

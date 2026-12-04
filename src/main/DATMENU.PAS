@@ -1,6 +1,6 @@
 unit Datmenu;
 { Reconstructed Pascal unit for German code segment 8 (16070 bytes).
-  Role: form TDateimenue, 1 components.
+  Role: form TDateimenue (component count 1).
   Native RTTI and form streams preserve published class members.
   Source ownership and language partitions: docs/source-layout.md. }
 {$F+}
@@ -913,7 +913,7 @@ begin
    Screen.Cursor:=0;
 {$IFDEF ENGLISH}
   end else
-    case MAP.Pad64BE[0] of
+    case MAP.LocaleMode of
       0: MessageDlg('Dateiname ung'#252'ltig',mtError,[mbOK],0);
       3: MessageDlg('Non valable nom de fichier',mtError,[mbOK],0);
       1, 2: MessageDlg('Invalid Filename',mtError,[mbOK],0);
@@ -953,7 +953,7 @@ var Prompt: string;
 begin
   if (Integer(MenuState.Scroll.SelectedRowIndex) <= MenuState.Scroll.RowCount) and
      (Integer(MenuState.Scroll.SelectedRowIndex) >= 1) then begin
-    case MAP.Pad64BE[0] of
+    case MAP.LocaleMode of
       0: Prompt := 'Wirklich loeschen?';
       3: Prompt := 'Vous '#234'tes s'#251'r?';
       1, 2: Prompt := 'Are you sure?';

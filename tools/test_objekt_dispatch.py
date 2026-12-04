@@ -56,13 +56,13 @@ class ObjektDispatchTest(unittest.TestCase):
             'SOUND.PlaySoundEffect(0);R:=Random(5);end;\n'
             'end.\n')
         maps = (ROOT / "src/main/MAP.PAS").read_text()
-        start = maps.index("  TSlotF17 = packed record")
+        start = maps.index("  TActorRuntimeStateView = packed record")
         slot_type = maps[start:maps.index("\n  end;", start) + 7]
         names = ("Slots", "SpawnedKind2Count", "SpawnedKind3Count", "PrimaryActorTileStateMap", "CompactActorFrameTablePtr", "ActorRouteMask", "ActorCoordinateFrameTablePtr")
         variables = ["Slots:Pointer;" if name == "Slots" else next(line for line in maps.splitlines() if line.startswith("  " + name + ":"))
                      for name in names]
-        (work / "MAP.PAS").write_text("unit MAP;interface\ntype TGrid22=array[0..0,0..250]of Byte;PGrid22=^TGrid22;\n" + slot_type
-                                      + "\nTSlotArrF17=array[0..0]of TSlotF17;PSlotArrF17=^TSlotArrF17;PLongIntValue=^LongInt;\nvar\n"
+        (work / "MAP.PAS").write_text("unit MAP;interface\ntype TTileByteGrid=array[0..0,0..250]of Byte;PTileByteGrid=^TTileByteGrid;\n" + slot_type
+                                      + "\nTActorStates=array[0..0]of TActorRuntimeStateView;PActorStates=^TActorStates;PLongIntValue=^LongInt;\nvar\n"
                                       + "\n".join(variables) + "\nimplementation\nend.\n")
         data = flat_data_source()
         data_names = ("Data0000_004E", "PredPair", "Data3600", "Data3A00", "Data3C00")

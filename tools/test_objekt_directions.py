@@ -31,7 +31,7 @@ class ObjektDirectionsTest(unittest.TestCase):
             start = source.index(prefix, source.index("\nimplementation\n"))
             body += "\n" + source[start:source.index("\nend;", start) + 5]
         maps = (ROOT / "src/main/MAP.PAS").read_text()
-        start = maps.index("  TSlotF17 = packed record")
+        start = maps.index("  TActorRuntimeStateView = packed record")
         record = maps[start:maps.index("\n  end;", start) + 7]
         data = flat_data_source()
         # Keep vector data through 3D5B; the following credit VMT is unrelated.
@@ -51,7 +51,7 @@ class ObjektDirectionsTest(unittest.TestCase):
                                           + ("var\n" + aliases if aliases else "") + "implementation\nend.\n")
         (work / "BMATCHU.PAS").write_text(
             "unit BMATCHU;{$F+}interface\ntype\n" + record
-            + "\nTSlotArrF17=array[0..0]of TSlotF17;PSlotArrF17=^TSlotArrF17;\n"
+            + "\nTActorStates=array[0..0]of TActorRuntimeStateView;PActorStates=^TActorStates;\n"
             "function Invoke(A0,A1:Word):Byte;function InvokeOther(A0:Integer;A1:Word):Byte;function InvokeFull(A0:Integer;A1:Word):Byte;\nprocedure Inspect(var A,B,C);\nvar Slots:Pointer;\n"
             "procedure InvokeSearch(A0:Word);function InvokeNeighbor(A0:Word):Word;\nimplementation\nuses DataVal;\nfunction IsActorNavigationTileClear(A1,A2,A3:Word):Boolean;begin Result:=True;end;\n"
             "function ReadBoundedTerrainBaseKind(TileX,TileY:Word):Word;begin Result:=2;end;\n"

@@ -36,7 +36,7 @@ type
   end;
   PCoordinateQueuePointers = ^TCoordinateQueuePointers;
   { NormalizeMapPoint indexes a 16-byte stride record whose +6 and +6+4 fields are
-    Words: neither DARSTELL's TRow16 (Bytes there) nor MAP's TCell22 fits, so
+    Words: neither DARSTELL's TRow16 (Bytes there) nor MAP's TMapTilePoint fits, so
     GFX keeps its own; the Words are Integer because the body divides by them
     signed (cdq/idiv, not xor dx,dx/div). }
   TMultiTileFootprintView = packed record
@@ -49,7 +49,7 @@ type
   TMultiTileFootprintTable = array[0..255] of TMultiTileFootprintView;
   PMultiTileFootprintTable = ^TMultiTileFootprintTable;
   { The two-Word record NormalizeMapPoint writes through its var parameter: same shape
-    as MAP's TCell22, kept local so the interface needs no new uses edge. }
+    as MAP's TMapTilePoint, kept local so the interface needs no new uses edge. }
   TMapPoint = packed record
     X: Word;
     Y: Word;
@@ -300,7 +300,7 @@ const
   DateSpace = ' ';
 var Suffix:string[3];
 begin
-  case MAP.Pad64BE[0] of
+  case MAP.LocaleMode of
     1,2:
       case Calendar.Day of
         1,21,31:Suffix:=FirstOrdinalSuffix;
@@ -763,7 +763,7 @@ var
   I, Sign: Integer;
   GroupSep: Char;
 begin
-  case MAP.Pad64BE[0] of
+  case MAP.LocaleMode of
     0: GroupSep := '.';
     3: GroupSep := '_';
   else
@@ -786,7 +786,7 @@ var
   I, Sign: Integer;
   DecimalSep, GroupSep: Char;
 begin
-  case MAP.Pad64BE[0] of
+  case MAP.LocaleMode of
     0: begin DecimalSep := ','; GroupSep := '.'; end;
     3: begin DecimalSep := '.'; GroupSep := '_'; end;
   else
@@ -813,12 +813,12 @@ var Cents: LongInt; Sign: String[1];
 begin
   if Value < 0 then Sign := '-' else Sign := '';
   Value := Abs(Value);
-  if Value < $7FFFFFFF div MAP.PLongIntValue(@MAP.TileAnchorB[$100])^ then
-    FormatScaledInteger := Sign + FormatGroupedNumberString(IntToStr(Value * MAP.PLongIntValue(@MAP.TileAnchorB[$100])^))
+  if Value < $7FFFFFFF div MAP.CurrencyDisplayState.Factor then
+    FormatScaledInteger := Sign + FormatGroupedNumberString(IntToStr(Value * MAP.CurrencyDisplayState.Factor))
   else
   begin
-    Cents := (Value mod 100) * MAP.PLongIntValue(@MAP.TileAnchorB[$100])^;
-    Value := (Value div 100) * MAP.PLongIntValue(@MAP.TileAnchorB[$100])^ + Cents div 100;
+    Cents := (Value mod 100) * MAP.CurrencyDisplayState.Factor;
+    Value := (Value div 100) * MAP.CurrencyDisplayState.Factor + Cents div 100;
     Cents := Cents mod 100;
     if Value = 0 then
       FormatScaledInteger := Sign + FormatGroupedNumberString(IntToStr(Cents))
@@ -832,7 +832,7 @@ end;
 { ADDRESS: MAIN 0x000613da }
 function FormatScaledHundredths;
 begin
-  FormatScaledHundredths := FormatHundredthsString(IntToStr(Value * MAP.PLongIntValue(@MAP.TileAnchorB[$100])^));
+  FormatScaledHundredths := FormatHundredthsString(IntToStr(Value * MAP.CurrencyDisplayState.Factor));
 end;
 
 { ADDRESS: MAIN 0x00061418 }

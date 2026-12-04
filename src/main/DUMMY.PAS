@@ -1,6 +1,6 @@
 unit Dummy;
 { Reconstructed Pascal unit for German code segment 0 (16333 bytes).
-  Role: form TDummyForm, 1 components.
+  Role: form TDummyForm (component count 1).
   Native RTTI and form streams preserve published class members.
   Source ownership and language partitions: docs/source-layout.md. }
 {$F+}
@@ -94,7 +94,7 @@ function ReadBoundedActorTileState(LayerIndex: Word; TileY, TileX: Integer): Wor
 const
   MapEdgeIndex = 250;
 type
-  TActorTileStateLayers = array[0..0] of MAP.PGrid22;
+  TActorTileStateLayers = array[0..0] of MAP.PTileByteGrid;
   PActorTileStateLayers = ^TActorTileStateLayers;
 begin
   if (TileX > 0) and (TileX < MapEdgeIndex) and (TileY > 0) and (TileY < MapEdgeIndex) then

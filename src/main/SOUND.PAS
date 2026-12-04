@@ -28,7 +28,7 @@ type
   end;
   TSabotageEventSlots = array[1..SabotageEventSlotCount] of TSabotageEventSlot;
   PSabotageEventSlots = ^TSabotageEventSlots;
-  TFar4_20 = packed record
+  TLowHighWordPair_20 = packed record
     Lo: Word;
     Hi: Word;
   end;
@@ -128,8 +128,8 @@ function WaveMixOpenChannel(A, B, C, D: Word): Word; far;
 { ADDRESS: MAIN 0x00140002 }
 function PackedMapPositionsEqual(A, B: LongInt): Boolean;
 var
-  Left: TFar4_20 absolute A;
-  Right: TFar4_20 absolute B;
+  Left: TLowHighWordPair_20 absolute A;
+  Right: TLowHighWordPair_20 absolute B;
 begin
   PackedMapPositionsEqual := (Left.Lo = Right.Lo) and (Left.Hi = Right.Hi);
 end;
@@ -177,11 +177,11 @@ begin
   case Kind of
     111:
       for K := 47 to Integer(ActorSlotHighWater) do
-        if MAP.PSlotArrF17(Slots)^[K].Kind in [77..80] then
+        if MAP.PActorStates(Slots)^[K].Kind in [77..80] then
           ANIM.RemoveActorSlot(K);
     122, 121:
       for K := 47 to Integer(ActorSlotHighWater) do
-        if MAP.PSlotArrF17(Slots)^[K].Kind in [65] then
+        if MAP.PActorStates(Slots)^[K].Kind in [65] then
           ANIM.RemoveActorSlot(K);
   end;
   Node := PClassifiedBuildingNodeView(WORLDOBJ.FindClassifiedNodeAtPoint(Y, X));
@@ -282,7 +282,7 @@ type
   PUnsignedFootprintTable = ^TUnsignedFootprintTable;
 var
   I, J: Byte;
-  Coord: TFar4_20 absolute Position;
+  Coord: TLowHighWordPair_20 absolute Position;
 begin
   if StructureTileKindMap^[Coord.Lo, Coord.Hi] = 31 then
   begin
@@ -541,7 +541,7 @@ var
   Found: Boolean;
   Coord: TMapPoint;
   CoordValue: LongInt absolute Coord;
-  Input: TFar4_20 absolute Location;
+  Input: TLowHighWordPair_20 absolute Location;
   SabotageEvents: PSabotageEventSlots absolute MAP.SabotageEventSlotsOffset;
 begin
   if not (StructureTileKindMap^[Input.Lo, Input.Hi] in TerrainLikeStructureKinds) then
@@ -567,7 +567,7 @@ var
   Found: Boolean;
   Coord: TMapPoint;
   CoordValue: LongInt absolute Coord;
-  Input: TFar4_20 absolute Location;
+  Input: TLowHighWordPair_20 absolute Location;
   SabotageEvents: PSabotageEventSlots absolute MAP.SabotageEventSlotsOffset;
 begin
   if not (StructureTileKindMap^[Input.Lo, Input.Hi] in TerrainLikeStructureKinds) then

@@ -1,6 +1,6 @@
 unit Backgrou;
 { Reconstructed Pascal unit for German code segment 0 (16333 bytes).
-  Role: form THintergrund, 5 components.
+  Role: form THintergrund (component count 5).
   Native RTTI and form streams preserve published class members.
   Source ownership and language partitions: docs/source-layout.md. }
 {$F+}

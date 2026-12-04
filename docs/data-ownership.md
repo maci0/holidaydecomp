@@ -107,6 +107,20 @@ Exitform background bitmap pointer, BilButPr pressed-buttons bitmap pointer,
 pressed control byte and one unresolved byte. Loading, button handling and
 both bitmap releases share these fields. No cleanup behavior changes.
 
+LocaleMode names the existing byte selected by MODATYP.DAT's D, A, E or F
+country code. Date suffixes, number separators and filename-error messages
+share this value. LocaleModeStorage retains its original one-byte allocation.
+
+CurrencyDisplayState names the LongInt factor loaded from Sonstige.txt's
+Waehrungsfaktor row. Its 256-byte prefix leaves the existing wave-playback and
+context-hint state untouched. The formatters use the same factor and overflow
+branches. ModeButtonCanvasHandle is a Word alias over the existing two-byte
+ModeButtonCanvasStorage used by toolbar bitmap drawing.
+
+MAP's tile point, byte and word grids, actor frame/state views and byte animation
+tables now have names that describe their observed uses. Array bounds, element
+strides and separate signed or unsigned views retain their native layout.
+
 ## Sprite scratch and slope heights
 
 SpriteRenderScratchStorage retains its 60 bytes. The renderer uses the signed
@@ -127,7 +141,7 @@ inside the existing Data1400_L0172 initializer. It covers 110 of the backing's
 142 bytes; the final 32 bytes remain outside the view. The original initializer
 and its Data1400 owner are unchanged.
 
-MAP.FileMenuState views all 18 bytes of Pad6600: two far pointers, two action
+MAP.FileMenuState views all 18 bytes of FileMenuStorage: two far pointers, two action
 bytes, a map-name list pointer, a Word count, a cache byte and an unresolved
 final byte. ToolPreviewState views the existing eight-byte preview allocation
 as three Words and two Bytes. OptionsFormSlot names the far pointer at byte

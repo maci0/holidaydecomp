@@ -1,6 +1,6 @@
 unit Monitor;
 { Reconstructed Pascal unit for German code segment 9 (16016 bytes).
-  Role: form TFernseher, 5 components.
+  Role: form TFernseher (component count 5).
   Native RTTI and form streams preserve published class members.
   Source ownership and language partitions: docs/source-layout.md. }
 {$F+}
