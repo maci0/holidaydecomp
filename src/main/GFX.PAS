@@ -1643,11 +1643,7 @@ begin
   Screen.Cursor := -13;
   MAP.ActiveMapToolMode := 22;
 
-{$IFDEF ENGLISH}
-SESSION.ResetModeButtonStates
-{$ELSE}
 DATEN.ResetModeButtonStates
-{$ENDIF}
 ;
   MAP.GameCalendar := New(PNativeCalendarState, Initialize);
   WASNUN.UpdateProgressPercent(55, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
@@ -1676,11 +1672,7 @@ DATEN.ResetModeButtonStates
   GELDMENU.InitializeFinanceWindow(PByte6(PPtr6(@MAP.FinanceMenuFormPtr)^)^);
   WASNUN.UpdateProgressPercent(85, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
 
-{$IFDEF ENGLISH}
-TIMEEVNT.AllocateAndLoadTimedEvents
-{$ELSE}
 DATEN.AllocateAndLoadTimedEvents
-{$ENDIF}
 ;
   WASNUN.UpdateProgressPercent(90, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   DARSTELL.AllocateAndLoadRenderTables;
@@ -1688,11 +1680,7 @@ DATEN.AllocateAndLoadTimedEvents
   SOUND.AllocateSabotageAndBuildingEventBuffers;
   WASNUN.UpdateProgressPercent(94, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
 
-{$IFDEF ENGLISH}
-MIDIPLAY.ResetMidiPlaylist
-{$ELSE}
 BAUMENU.ResetMidiPlaylist
-{$ENDIF}
 ;
   WASNUN.UpdateProgressPercent(96, @PByte6(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   HELP.InitializeContextHintWindow(@DATMENU.TBitmapForm8(PPtr6(@MAP.TileAnchorB[$FC])^^));
@@ -1710,11 +1698,7 @@ begin
   Randomize;
   DUMMY.InitializeDummyCloseImage(DummyFormPtr^);
 
-{$IFDEF ENGLISH}
-SESSION.InitializeEconomyAndWindowTable
-{$ELSE}
 DATEN.InitializeEconomyAndWindowTable
-{$ENDIF}
 ;
   InitializeMapDataGrids;
   AllocateMapLayers;
@@ -1722,18 +1706,10 @@ DATEN.InitializeEconomyAndWindowTable
   InitializeIsometricCoordinateGrid;
   InitializeFontResources;
 
-{$IFDEF ENGLISH}
-WAVEFX.InitializeWaveMixer
-{$ELSE}
 SOUND.InitializeWaveMixer
-{$ENDIF}
 ;
 
-{$IFDEF ENGLISH}
-COMMONTX.InitializeCommonTextResources
-{$ELSE}
 ENDE.InitializeCommonTextResources
-{$ENDIF}
 ;
 end;
 
@@ -1744,27 +1720,15 @@ begin
   ReleaseMapDataGrids;
   ReleaseMapLayers;
 
-{$IFDEF ENGLISH}
-SESSION.FreeEconomyModelBuffers
-{$ELSE}
 DATEN.FreeEconomyModelBuffers
-{$ENDIF}
 ;
   STATEIO.GameResourceShutdownHook;
   ReleaseFontResources;
 
-{$IFDEF ENGLISH}
-WAVEFX.ShutdownWaveMixer
-{$ELSE}
 SOUND.ShutdownWaveMixer
-{$ENDIF}
 ;
 
-{$IFDEF ENGLISH}
-COMMONTX.ReleaseCommonTextResources
-{$ELSE}
 ENDE.ReleaseCommonTextResources
-{$ENDIF}
 ;
   DUMMY.ReleaseDummyCloseImage(DummyFormPtr^);
 end;
@@ -1805,20 +1769,12 @@ begin
   UEMAP2.ReleaseOverviewWindowAssets(UEMAP2.TOver23(MAP.OverviewMapFormPtr^));
   INFOBOXU.FreeInfoBoxResources(TForm(@PByte6(MAP.InfoBoxFormPtr)^));
 
-{$IFDEF ENGLISH}
-MIDIPLAY.CloseMidiPlayer
-{$ELSE}
 BAUMENU.CloseMidiPlayer
-{$ENDIF}
 ;
   GELDMENU.ReleaseFinanceWindowResources(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
   ABRECHNE.FreeAccountingTables;
 
-{$IFDEF ENGLISH}
-TIMEEVNT.FreeTimedEventsTable
-{$ELSE}
 DATEN.FreeTimedEventsTable
-{$ENDIF}
 ;
   SOUND.FreeSabotageBuffer;
   DARSTELL.FreeRenderTables;

@@ -145,11 +145,7 @@ begin
  case Word(Timer1.Tag)of
   100:begin
 
-{$IFDEF ENGLISH}
 GAMELOAD.InitializeGameResources
-{$ELSE}
-GFX.InitializeGameResources
-{$ENDIF}
 ;
    MAP.ShutdownObjects[0]:=TBitmap.Create;
    MAP.ShutdownObjects[1]:=TBitmap.Create;
@@ -174,11 +170,7 @@ GFX.InitializeGameResources
   end;
   110:begin
 
-{$IFDEF ENGLISH}
 WAVEFX.DeactivateWaveMixer
-{$ELSE}
-SOUND.DeactivateWaveMixer
-{$ENDIF}
 ;
    FilmPanel.Height:=320;
    FilmPanel.Width:=432;
@@ -282,11 +274,7 @@ SOUND.DeactivateWaveMixer
    PPointer2(@MAP.StartFormPtr)^:=Pointer(START.TStartform.Create(Application));
    START.InitializeStartWindow(PStartInit2(PPointer2(@MAP.StartFormPtr)^)^);
 
-{$IFDEF ENGLISH}
 WAVEFX.ActivateWaveMixer
-{$ELSE}
-SOUND.ActivateWaveMixer
-{$ENDIF}
 ;
    START.ShowStartWindow(START.PStartModeControlsView(PPointer2(@MAP.StartFormPtr)^)^);
   end;
@@ -294,11 +282,7 @@ SOUND.ActivateWaveMixer
    Timer1.Enabled:=False;
    Enabled:=False;
 
-{$IFDEF ENGLISH}
 GAMELOAD.GenerateMapWithBusyCursor
-{$ELSE}
-GFX.GenerateMapWithBusyCursor
-{$ENDIF}
 ;
    MONITOR.SaveTerrainMapToFile(PPath2(@MAP.PendingGeneratedMapFileName)^);
    START.ShowStartWindow(START.PStartModeControlsView(PPointer2(@MAP.StartFormPtr)^)^);
@@ -320,11 +304,7 @@ GFX.GenerateMapWithBusyCursor
    Timer1.Interval:=200;
    Enabled:=True;
 
-{$IFDEF ENGLISH}
 WAVEFX.DeactivateWaveMixer
-{$ELSE}
-SOUND.DeactivateWaveMixer
-{$ENDIF}
 ;
    backgroundimage.Enabled:=True;
    FilmPanel.Enabled:=True;
@@ -348,11 +328,7 @@ SOUND.DeactivateWaveMixer
    Enabled:=False;
    backgroundimage.Enabled:=False;
 
-{$IFDEF ENGLISH}
 WAVEFX.ActivateWaveMixer
-{$ELSE}
-SOUND.ActivateWaveMixer
-{$ENDIF}
 ;
    GFX.ReleaseFontResources;
    GFX.InitializeFontResources;
@@ -390,11 +366,7 @@ SOUND.ActivateWaveMixer
    Timer1.Tag:=1220;
    Timer1.Interval:=10;
 
-{$IFDEF ENGLISH}
 GAMELOAD.GenerateMapWithBusyCursor
-{$ELSE}
-GFX.GenerateMapWithBusyCursor
-{$ENDIF}
 ;
    Timer1.Enabled:=True;
   end;
@@ -404,11 +376,7 @@ GFX.GenerateMapWithBusyCursor
    Timer1.Interval:=200;
    WASNUN.ShowProgressMessage(2,@DATMENU.TRec8(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
 
-{$IFDEF ENGLISH}
 GAMELOAD.LoadGameResources
-{$ELSE}
-GFX.LoadGameResources
-{$ENDIF}
 ;
    Timer1.Tag:=1500;
    Timer1.Interval:=2;
@@ -476,117 +444,73 @@ GFX.LoadGameResources
      1:begin
       DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=1;
 
-{$IFDEF ENGLISH}
 TIMEEVNT.LoadTimedEventsFromFile
-{$ELSE}
-DATEN.LoadTimedEventsFromFile
-{$ENDIF}
 (PPath2(@MAP.G4DE2)^+'ereign1.dat');
       RemoveScenarioBuildingChoices;
      end;
      2:begin
       DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=3;
 
-{$IFDEF ENGLISH}
 TIMEEVNT.LoadTimedEventsFromFile
-{$ELSE}
-DATEN.LoadTimedEventsFromFile
-{$ENDIF}
 (PPath2(@MAP.G4DE2)^+'ereign2.dat');
      end;
      3:begin
       DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=7;
 
-{$IFDEF ENGLISH}
 TIMEEVNT.LoadTimedEventsFromFile
-{$ELSE}
-DATEN.LoadTimedEventsFromFile
-{$ENDIF}
 (PPath2(@MAP.G4DE2)^+'ereign3.dat');
      end;
      4:begin
       DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=2;
 
-{$IFDEF ENGLISH}
 TIMEEVNT.LoadTimedEventsFromFile
-{$ELSE}
-DATEN.LoadTimedEventsFromFile
-{$ENDIF}
 (PPath2(@MAP.G4DE2)^+'ereign4.dat');
       RemoveScenarioBuildingChoices;
      end;
      5:begin
       DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=3;
 
-{$IFDEF ENGLISH}
 TIMEEVNT.LoadTimedEventsFromFile
-{$ELSE}
-DATEN.LoadTimedEventsFromFile
-{$ENDIF}
 (PPath2(@MAP.G4DE2)^+'ereign5.dat');
      end;
      6:begin
       DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=0;
 
-{$IFDEF ENGLISH}
 TIMEEVNT.LoadTimedEventsFromFile
-{$ELSE}
-DATEN.LoadTimedEventsFromFile
-{$ENDIF}
 (PPath2(@MAP.G4DE2)^+'ereign6.dat');
       RemoveScenarioBuildingChoices;
      end;
      8:begin
       DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=4;
 
-{$IFDEF ENGLISH}
 TIMEEVNT.LoadTimedEventsFromFile
-{$ELSE}
-DATEN.LoadTimedEventsFromFile
-{$ENDIF}
 (PPath2(@MAP.UpgradeDirectoryPath)^+'ereign7.dat');
       RemoveScenarioBuildingChoices;
      end;
      9:begin
       DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=3;
 
-{$IFDEF ENGLISH}
 TIMEEVNT.LoadTimedEventsFromFile
-{$ELSE}
-DATEN.LoadTimedEventsFromFile
-{$ENDIF}
 (PPath2(@MAP.UpgradeDirectoryPath)^+'ereign8.dat');
      end;
      10:begin
       DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=7;
 
-{$IFDEF ENGLISH}
 TIMEEVNT.LoadTimedEventsFromFile
-{$ELSE}
-DATEN.LoadTimedEventsFromFile
-{$ENDIF}
 (PPath2(@MAP.UpgradeDirectoryPath)^+'ereign9.dat');
       BAUEN.SetScenario10BuildingChoiceCount;
      end;
      11:begin
       DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=4;
 
-{$IFDEF ENGLISH}
 TIMEEVNT.LoadTimedEventsFromFile
-{$ELSE}
-DATEN.LoadTimedEventsFromFile
-{$ENDIF}
 (PPath2(@MAP.UpgradeDirectoryPath)^+'ereign10.dat');
       RemoveScenario11BuildingChoices;
      end;
      12:begin
       DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=0;
 
-{$IFDEF ENGLISH}
 TIMEEVNT.LoadTimedEventsFromFile
-{$ELSE}
-DATEN.LoadTimedEventsFromFile
-{$ENDIF}
 (PPath2(@MAP.UpgradeDirectoryPath)^+'ereign11.dat');
       RemoveScenarioBuildingChoices;
       BAUMENU.ResetBuildMode14Value(BAUMENU.PBuildHit3(MAP.BuildMenuFormPtr)^);
@@ -594,11 +518,7 @@ DATEN.LoadTimedEventsFromFile
      13:begin
       DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=5;
 
-{$IFDEF ENGLISH}
 TIMEEVNT.LoadTimedEventsFromFile
-{$ELSE}
-DATEN.LoadTimedEventsFromFile
-{$ENDIF}
 (PPath2(@MAP.UpgradeDirectoryPath)^+'ereign12.dat');
       RemoveScenarioBuildingChoices;
      end;
@@ -624,11 +544,7 @@ DATEN.LoadTimedEventsFromFile
  case Word(Timer1.Tag)of
   100:begin
 
-{$IFDEF ENGLISH}
-GAMELOAD.InitializeGameResources
-{$ELSE}
 GFX.InitializeGameResources
-{$ENDIF}
 ;
    MAP.ShutdownObjects[0]:=TBitmap.Create;
    MAP.ShutdownObjects[1]:=TBitmap.Create;
@@ -649,11 +565,7 @@ GFX.InitializeGameResources
    TBitmap(MAP.ShutdownObjects[7]).LoadFromFile(PPath2(@MAP.G4F98)^+'datUp.bmp');
    TBitmap(MAP.ShutdownObjects[8]).LoadFromFile(PPath2(@MAP.G4F98)^+'datUpPr.bmp');
 
-{$IFDEF ENGLISH}
-WAVEFX.DeactivateWaveMixer
-{$ELSE}
 SOUND.DeactivateWaveMixer
-{$ENDIF}
 ;
    Timer1.Tag:=110;
    Timer1.Interval:=1;
@@ -763,11 +675,7 @@ SOUND.DeactivateWaveMixer
    PPointer2(@MAP.StartFormPtr)^:=Pointer(START.TStartform.Create(Application));
    START.InitializeStartWindow(PStartInit2(PPointer2(@MAP.StartFormPtr)^)^);
 
-{$IFDEF ENGLISH}
-WAVEFX.ActivateWaveMixer
-{$ELSE}
 SOUND.ActivateWaveMixer
-{$ENDIF}
 ;
    START.ShowStartWindow(START.PStartModeControlsView(PPointer2(@MAP.StartFormPtr)^)^);
   end;
@@ -775,11 +683,7 @@ SOUND.ActivateWaveMixer
    Timer1.Enabled:=False;
    Enabled:=False;
 
-{$IFDEF ENGLISH}
-GAMELOAD.GenerateMapWithBusyCursor
-{$ELSE}
 GFX.GenerateMapWithBusyCursor
-{$ENDIF}
 ;
    MONITOR.SaveTerrainMapToFile(PPath2(@MAP.PendingGeneratedMapFileName)^);
    START.ShowStartWindow(START.PStartModeControlsView(PPointer2(@MAP.StartFormPtr)^)^);
@@ -801,11 +705,7 @@ GFX.GenerateMapWithBusyCursor
    Timer1.Interval:=200;
    Enabled:=True;
 
-{$IFDEF ENGLISH}
-WAVEFX.DeactivateWaveMixer
-{$ELSE}
 SOUND.DeactivateWaveMixer
-{$ENDIF}
 ;
    backgroundimage.Enabled:=True;
    FilmPanel.Enabled:=True;
@@ -829,11 +729,7 @@ SOUND.DeactivateWaveMixer
    Enabled:=False;
    backgroundimage.Enabled:=False;
 
-{$IFDEF ENGLISH}
-WAVEFX.ActivateWaveMixer
-{$ELSE}
 SOUND.ActivateWaveMixer
-{$ENDIF}
 ;
    GFX.ReleaseFontResources;
    GFX.InitializeFontResources;
@@ -871,11 +767,7 @@ SOUND.ActivateWaveMixer
    Timer1.Tag:=1220;
    Timer1.Interval:=10;
 
-{$IFDEF ENGLISH}
-GAMELOAD.GenerateMapWithBusyCursor
-{$ELSE}
 GFX.GenerateMapWithBusyCursor
-{$ENDIF}
 ;
    Timer1.Enabled:=True;
   end;
@@ -885,11 +777,7 @@ GFX.GenerateMapWithBusyCursor
    Timer1.Interval:=200;
    WASNUN.ShowProgressMessage(2,@DATMENU.TRec8(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]^));
 
-{$IFDEF ENGLISH}
-GAMELOAD.LoadGameResources
-{$ELSE}
 GFX.LoadGameResources
-{$ENDIF}
 ;
    Timer1.Tag:=1500;
    Timer1.Interval:=2;
@@ -951,63 +839,39 @@ GFX.LoadGameResources
      1:begin
       DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=1;
 
-{$IFDEF ENGLISH}
-TIMEEVNT.LoadTimedEventsFromFile
-{$ELSE}
 DATEN.LoadTimedEventsFromFile
-{$ENDIF}
 (PPath2(@MAP.G4DE2)^+'ereign1.dat');
       RemoveScenarioBuildingChoices;
      end;
      2:begin
       DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=3;
 
-{$IFDEF ENGLISH}
-TIMEEVNT.LoadTimedEventsFromFile
-{$ELSE}
 DATEN.LoadTimedEventsFromFile
-{$ENDIF}
 (PPath2(@MAP.G4DE2)^+'ereign2.dat');
      end;
      3:begin
       DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=7;
 
-{$IFDEF ENGLISH}
-TIMEEVNT.LoadTimedEventsFromFile
-{$ELSE}
 DATEN.LoadTimedEventsFromFile
-{$ENDIF}
 (PPath2(@MAP.G4DE2)^+'ereign3.dat');
      end;
      4:begin
       DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=2;
 
-{$IFDEF ENGLISH}
-TIMEEVNT.LoadTimedEventsFromFile
-{$ELSE}
 DATEN.LoadTimedEventsFromFile
-{$ENDIF}
 (PPath2(@MAP.G4DE2)^+'ereign4.dat');
       RemoveScenarioBuildingChoices;
      end;
      5:begin
       DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=3;
 
-{$IFDEF ENGLISH}
-TIMEEVNT.LoadTimedEventsFromFile
-{$ELSE}
 DATEN.LoadTimedEventsFromFile
-{$ENDIF}
 (PPath2(@MAP.G4DE2)^+'ereign5.dat');
      end;
      6:begin
       DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=0;
 
-{$IFDEF ENGLISH}
-TIMEEVNT.LoadTimedEventsFromFile
-{$ELSE}
 DATEN.LoadTimedEventsFromFile
-{$ENDIF}
 (PPath2(@MAP.G4DE2)^+'ereign6.dat');
       RemoveScenarioBuildingChoices;
      end;

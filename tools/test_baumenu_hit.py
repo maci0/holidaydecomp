@@ -118,7 +118,7 @@ class BaumenuHitTest(unittest.TestCase):
             + "\n".join(music_bodies + text_forwards + cursors + file_bodies + mode_rect_bodies + click_methods + [text_draw, selection, drag, release, destroy, volume, rectangle]) + "\nend.\n")
         map_source = (ROOT / "src/main/MAP.PAS").read_text()
         declarations = [next(line for line in map_source.splitlines() if line.startswith("  " + name + ":"))
-                        for name in ("B6054", "B6055", "ActiveMapToolMode", "SelectedConstructionKindStorage", "Pad7044", "BackgroundFormPtr",
+                        for name in ("B6054", "B6055", "ActiveMapToolMode", "SelectedConstructionKindStorage", "PointerInputStorage", "PointerInput", "BackgroundFormPtr",
                                      "P6042", "P6046", "W54FC", "W54FE", "MidiVolumeBits", "BuildingAttributesPtr", "Pad734E", "W5FBE", "B5FBE", "BuildMenuFormPtr", "MainScreenFormPtr", "BuildingShortNamesPtr")]
         start = map_source.index("  HighscoreFormPtr:")
         end = map_source.index("\n", map_source.index("  FinanceMenuFormPtr:", start))
@@ -126,7 +126,11 @@ class BaumenuHitTest(unittest.TestCase):
         start = map_source.index("  TileAnchorA:")
         end = map_source.index("\n", map_source.index("  Pad54DC:", start))
         declarations.append(map_source[start:end])
-        (work / "MAP.PAS").write_text("unit MAP;interface\ntype PFar22L=Pointer;\nvar\n" + "\n".join(declarations)
+        state_start = map_source.index("  TPointerInputState = packed record")
+        state_end = map_source.index("\n  end;", state_start) + len("\n  end;")
+        state = map_source[state_start:state_end]
+        (work / "MAP.PAS").write_text("unit MAP;interface\ntype PFar22L=Pointer;\n"
+                                      + state + "\nvar\n" + "\n".join(declarations)
                                       + "\nimplementation\nend.\n")
         data = flat_data_source()
         data_names = ("Pair005A",)

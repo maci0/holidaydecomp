@@ -189,7 +189,7 @@ end;
 
 {$F-}
 procedure RequestSelectedSabotageAtCursor;
-var A: TAuctionState5 absolute MAP.Pad653E;
+var A: TAuctionStateView absolute MAP.Pad653E;
 begin
 BAUMENU.UpdateHoveredMapTile;
 SOUND.RequestSabotageAtTile(1,A.SelectedSabotageItem,MAP.HoveredTileY,MAP.HoveredTileX);

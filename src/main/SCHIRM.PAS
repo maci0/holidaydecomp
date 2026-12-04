@@ -137,11 +137,6 @@ type
     Disp32C0: TDerived32C0;           { 0x1DB }
   end;
   PView32C0 = ^TView32C0;
-  TMouseHistory4 = packed record
-    X, Y, PrevX, PrevY: Integer;
-    Shift: Byte;
-  end;
-  PMouseHistory4 = ^TMouseHistory4;
 
   { Non-owning close-button view: stored pointer $1A0, inline receiver $2F1. }
   TCloseView324C = packed record
@@ -894,14 +889,14 @@ end;
 procedure THauptschirm.ButtonImageMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 var Reserved: Word; { Preserve the native two-byte frame. }
 begin
-  PMouseHistory4(@MAP.Pad7044[0])^.Shift := Byte(Shift);
+  MAP.PointerInput.ShiftBits := Byte(Shift);
   if MAP.B6054 = 0 then
   begin
-    PMouseHistory4(@MAP.Pad7044[0])^.PrevX := PMouseHistory4(@MAP.Pad7044[0])^.X;
-    PMouseHistory4(@MAP.Pad7044[0])^.PrevY := PMouseHistory4(@MAP.Pad7044[0])^.Y;
+    MAP.PointerInput.PreviousMouseX := MAP.PointerInput.MouseX;
+    MAP.PointerInput.PreviousMouseY := MAP.PointerInput.MouseY;
   end;
-  PMouseHistory4(@MAP.Pad7044[0])^.X := X;
-  PMouseHistory4(@MAP.Pad7044[0])^.Y := Y;
+  MAP.PointerInput.MouseX := X;
+  MAP.PointerInput.MouseY := Y;
   BAUMENU.ClearMouseHistoryHold;
 end;
 
@@ -914,8 +909,8 @@ var Cursor: TPoint;
 begin
   if Shift = [] then UnrecoveredState[$24F] := 0
   else UnrecoveredState[$24F] := 1;
-  PMouseHistory4(@MAP.Pad7044[0])^.X := X;
-  PMouseHistory4(@MAP.Pad7044[0])^.Y := Y;
+  MAP.PointerInput.MouseX := X;
+  MAP.PointerInput.MouseY := Y;
   if Shift = [ssLeft] then
   begin
 
@@ -968,14 +963,14 @@ begin
     PMain1AE6(Self)^.B407 := 0
   else
     PMain1AE6(Self)^.B407 := 1;
-  PMouseHistory4(@MAP.Pad7044[0])^.Shift := Byte(Shift);
+  MAP.PointerInput.ShiftBits := Byte(Shift);
   if MAP.B6054 = 0 then
   begin
-    PMouseHistory4(@MAP.Pad7044[0])^.PrevX := PMouseHistory4(@MAP.Pad7044[0])^.X;
-    PMouseHistory4(@MAP.Pad7044[0])^.PrevY := PMouseHistory4(@MAP.Pad7044[0])^.Y;
+    MAP.PointerInput.PreviousMouseX := MAP.PointerInput.MouseX;
+    MAP.PointerInput.PreviousMouseY := MAP.PointerInput.MouseY;
   end;
-  PMouseHistory4(@MAP.Pad7044[0])^.X := X;
-  PMouseHistory4(@MAP.Pad7044[0])^.Y := Y;
+  MAP.PointerInput.MouseX := X;
+  MAP.PointerInput.MouseY := Y;
   BAUMENU.ClearMouseHistoryHold;
 end;
 

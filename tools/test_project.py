@@ -10,6 +10,7 @@ from unittest import mock
 
 import gen_rebrew_functions
 import gen_status
+from gen_tree import fold_nested_edition_guards
 from rebrew.config import load_config
 from rebrew.metadata.data import load_data_metadata
 from rebrew.metadata.functions import load_metadata
@@ -18,6 +19,62 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 class TestProject(unittest.TestCase):
+    def test_nested_edition_guards_keep_both_outer_branches(self):
+        source = """{$IFDEF ENGLISH}
+{$IFDEF ENGLISH}
+English;
+{$ELSE}
+{$IFDEF DEBUG}
+UnreachableDebug;
+{$ELSE}
+UnreachableRelease;
+{$ENDIF}
+{$ENDIF}
+{$ELSE}
+{$IFNDEF ENGLISH}
+German;
+{$ELSE}
+UnreachableEnglish;
+{$ENDIF}
+{$ENDIF}
+"""
+        self.assertEqual(fold_nested_edition_guards(source), """{$IFDEF ENGLISH}
+English;
+{$ELSE}
+German;
+{$ENDIF}
+""")
+
+    def test_nested_edition_guards_preserve_other_symbols_and_inline_directives(self):
+        source = """{$IFNDEF ENGLISH}
+{$IFDEF DEBUG}
+{$IFDEF ENGLISH}
+UnreachableEnglish;
+{$ELSE}
+TraceGerman;
+{$ENDIF}
+{$ELSE}
+QuietGerman;
+{$ENDIF}
+{$ELSE}
+{$IFNDEF ENGLISH}
+UnreachableGerman;
+{$ELSE}
+Mode := {$IFDEF ENGLISH}1{$ELSE}2{$ENDIF};
+{$ENDIF}
+{$ENDIF}
+"""
+        self.assertEqual(fold_nested_edition_guards(source), """{$IFNDEF ENGLISH}
+{$IFDEF DEBUG}
+TraceGerman;
+{$ELSE}
+QuietGerman;
+{$ENDIF}
+{$ELSE}
+Mode := {$IFDEF ENGLISH}1{$ELSE}2{$ENDIF};
+{$ENDIF}
+""")
+
     def test_metadata_refresh_preserves_library_origin(self):
         original = mock.Mock()
         original.is_file.return_value = False
@@ -30,6 +87,28 @@ class TestProject(unittest.TestCase):
             rows = gen_rebrew_functions.rows()
         self.assertEqual([row["identity"]["kind"] for row in rows], ["LIBRARY", "FUNCTION"])
         self.assertEqual(rows[0]["identity"]["name"], "StockHelper")
+
+    def test_metadata_refresh_preserves_a_named_nonpublished_method(self):
+        symbol = "TBaumenue.CollapseBuildMenu"
+        original = mock.Mock()
+        original.is_file.return_value = True
+        image = mock.Mock(segments=[None] * 4)
+        inventory = [{"va": 0x32C71, "size": 46, "name": "func_32c71"}]
+        with mock.patch.object(gen_rebrew_functions, "load_metadata", return_value={
+                ("MAIN", 0x32C71): {"file": "src/main/BAUMENU.PAS", "symbol": symbol, "name": symbol}}), \
+                mock.patch.object(gen_rebrew_functions.gen_tree, "generated_units",
+                                  return_value=[(3, "BAUMENU", ("TBaumenue",), None)]), \
+                mock.patch.object(gen_rebrew_functions.gen_tree, "_RECOVERED_FREE_BODIES", {}), \
+                mock.patch.object(gen_rebrew_functions.gen_tree, "_RECOVERED_METHOD_BODIES",
+                                  {("TBaumenue", "CollapseBuildMenu"): "Height := 0;"}), \
+                mock.patch.object(gen_rebrew_functions.gen_tree, "ORIGINAL", original), \
+                mock.patch("decompile.Image", return_value=image), \
+                mock.patch("decompile.published_methods", return_value=[]), \
+                mock.patch.object(Path, "read_text", return_value=json.dumps(inventory)):
+            row, = gen_rebrew_functions.rows()
+        self.assertEqual(row["identity"]["symbol"], symbol)
+        self.assertEqual(row["identity"]["file"], "src/main/BAUMENU.PAS")
+        self.assertEqual(row["fields"]["note"], "Source body: candidate; not a byte-match verdict.")
 
     def test_status_accounts_library_rows_separately(self):
         with mock.patch.object(gen_status, "source_hash", return_value="receipt"), \

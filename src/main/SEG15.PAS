@@ -1108,7 +1108,7 @@ var
  Flags:TFlags absolute MAP.Pad64F6;
 begin
  P:=SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(R1,C1));
- if (MAP.Pad7044[$A]<>2) and (MAP.Pad7044[$A]<>3) then
+ if (MAP.PointerInput.DragStartTerrainKind<>2) and (MAP.PointerInput.DragStartTerrainKind<>3) then
   P^.F356:=P^.F356+GFX.MaxInt32(Abs(R1-R2),Abs(C1-C2))+1;
  for R:=SmallInt(GFX.MinInt32(GFX.MaxInt32(0,GFX.MinInt32(R1,R2)-5+1-4),250)) to
          SmallInt(GFX.MaxInt32(GFX.MinInt32(250,GFX.MaxInt32(R1,R2)+5-1),0)) do

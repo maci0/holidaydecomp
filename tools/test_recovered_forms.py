@@ -295,15 +295,15 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("if Byte(Shift) = 0 then", body)
         self.assertIn("PMain1AE6(Self)^.B407 := 0", body)
         self.assertIn("PMain1AE6(Self)^.B407 := 1", body)
-        self.assertIn("PMouseHistory4(@MAP.Pad7044[0])^.Shift := Byte(Shift);", body)
+        self.assertIn("MAP.PointerInput.ShiftBits := Byte(Shift);", body)
         self.assertIn("BAUMENU.ClearMouseHistoryHold;", body)
 
     def test_button_move_keeps_history_gate_and_full_shift_byte(self) -> None:
         _, body = gen_tree.class_block(("THauptschirm",), {},
                                      {"THauptschirm": ("ButtonImageMouseMove",)}, {})
-        self.assertIn(".Shift := Byte(Shift);", body)
+        self.assertIn(".ShiftBits := Byte(Shift);", body)
         self.assertIn("if MAP.B6054 = 0 then", body)
-        self.assertLess(body.index(".PrevY :="), body.index(".Y := Y;"))
+        self.assertLess(body.index(".PreviousMouseY :="), body.index(".MouseY := Y;"))
         self.assertIn("BAUMENU.ClearMouseHistoryHold;", body)
 
     def test_corner_press_borrows_existing_inline_record(self) -> None:

@@ -33,20 +33,20 @@ type
   end;
   PFinanceItemBoundsTable = ^TFinanceItemBoundsTable;
   TFinanceItemBoundsTable = array[0..255] of TFinanceItemBounds;
-  TInner0DEA = packed record
+  TFinanceItemLabelView = packed record
     Pad: array[0..$3FF] of Byte;
-    Str400: String;
-    Str500: String;
+    TakeLoanLabel: String;
+    RepayLoanLabel: String;
   end;
-  PInner0DEA = ^TInner0DEA;
-  TInner3 = packed record
-    Str0: String;
+  PFinanceItemLabelView = ^TFinanceItemLabelView;
+  TFinanceCloseLabelView = packed record
+    CloseLabel: String;
   end;
-  PInner3 = ^TInner3;
+  PFinanceCloseLabelView = ^TFinanceCloseLabelView;
   TRec0DEA = packed record
     Pad: array[0..$188] of Byte;
-    F189: PInner0DEA;
-    F18D: PInner3;
+    ItemLabels: PFinanceItemLabelView;
+    CloseLabelBank: PFinanceCloseLabelView;
     PadB: array[0..$500] of Byte;
     Items: PFinanceItemBoundsTable;
   end;
@@ -95,7 +95,7 @@ type
   TFinanceModeByItem = array[9..14] of Byte;
   TFinanceSelectedItems = array[0..5] of ShortInt;
   TFinanceModeTables = packed record
-    Prefix: array[0..$31] of Byte;
+    UnrecoveredModeTablePrefix: array[0..$31] of Byte;
     PreviousMode, NextMode: TFinanceModeCycle;
     ModeByItem: TFinanceModeByItem;
     SelectedItem: TFinanceSelectedItems;
@@ -126,32 +126,32 @@ function GetFinanceItemImageDC(ItemIndex: Byte; var Window: TRec0DEA): Word;
 function GetFinanceItemBackgroundDC(ItemIndex: Byte; var Window): Word;
 procedure RestoreFinanceItemBackground(ItemIndex: ShortInt; Window: PRec0DEA);
 procedure DrawFinanceText(ItemIndex, Style: ShortInt; Text: String; var Window: TRec0DEA);
-procedure RestoreFinanceReleasedItem(A0: Byte; var A1: TRec0DEA);
-procedure DrawFinancePressedItem(N: ShortInt; var P: TRec0DEA);
+procedure RestoreFinanceReleasedItem(ItemIndex: Byte; var Window: TRec0DEA);
+procedure DrawFinancePressedItem(ItemIndex: ShortInt; var Window: TRec0DEA);
 function SumRecentFinanceHistory(SeriesIndex: Byte; var Window: TFinanceWindowStateView): LongInt;
 function GetFinanceAccountValue(AccountIndex: ShortInt; Window: PFinanceWindowStateView): LongInt;
 procedure AddFinanceAccountValue(AccountIndex: ShortInt; Amount: LongInt; Window: PFinanceWindowStateView);
 procedure RefreshFinanceAccountTotals(var Window: TFinanceWindowStateView);
 procedure DrawFinanceGraphPoint(ColorIndex: Byte; X, Y: Word; var Window: TFinanceWindowStateView);
 procedure DrawFinanceGraphLine(ColorIndex: Byte; X1, Y1, X2, Y2: Integer; var Window: TFinanceWindowStateView);
-procedure DrawFinanceHistoryGraphs(var A0: TRec300);
-procedure HideFinanceValueControls(var A0: TRec300);
+procedure DrawFinanceHistoryGraphs(var Window: TRec300);
+procedure HideFinanceValueControls(var Window: TRec300);
 procedure RefreshFinanceValueCaptions(var Window: TRec300);
-procedure RedrawFinanceWindow(var P: TRec300);
-procedure DrawFinanceHeading(var P: TRec300);
-procedure DrawFinanceMenuSelection(var P: TRec0DEA);
-procedure SetFinanceViewMode(A0: Byte; var P: TRec300);
-procedure RecordFinanceHistorySample(A0: Pointer);
+procedure RedrawFinanceWindow(var Window: TRec300);
+procedure DrawFinanceHeading(var Window: TRec300);
+procedure DrawFinanceMenuSelection(var Window: TRec0DEA);
+procedure SetFinanceViewMode(Mode: Byte; var Window: TRec300);
+procedure RecordFinanceHistorySample(Window: Pointer);
 procedure RefreshFinanceTotalsIfVisible(var Window: TFinanceWindowStateView);
 procedure RefreshFinanceSelection(var Window: TFinanceWindowStateView);
 procedure ClearFinanceAccountValues(Window: PFinanceWindowStateView);
 procedure RollFinanceAccountValues(Window: PFinanceWindowStateView);
-procedure DrawFinanceAccountValues(var A0: TRec300);
-procedure DrawFinanceViewLabels(var A0: TRec300);
+procedure DrawFinanceAccountValues(var Window: TRec300);
+procedure DrawFinanceViewLabels(var Window: TRec300);
 procedure RefreshFinanceAccountSummary(var Window: TFinanceWindowStateView);
-procedure OpenFinanceView(A0: Byte; var P: TRec300);
-procedure ShowFinanceWindow(var P: TRec300);
-procedure CloseFinanceWindow(P: Pointer);
+procedure OpenFinanceView(Mode: Byte; var Window: TRec300);
+procedure ShowFinanceWindow(var Window: TRec300);
+procedure CloseFinanceWindow(Window: Pointer);
 procedure LoadFinanceWindowData(var Finance: TRec0DEA);
 procedure InitializeFinanceWindow(var Window);
 procedure ReleaseFinanceWindowResources(var Window: TFinanceWindowStateView);
@@ -703,40 +703,43 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000e1100 }
-procedure RestoreFinanceReleasedItem(A0: Byte; var A1: TRec0DEA);
+procedure RestoreFinanceReleasedItem(ItemIndex: Byte; var Window: TRec0DEA);
 begin
-  RestoreFinanceItemBackground(A0, @A1);
-  case A0 of
-    $17: DrawFinanceText($20, 9, A1.F189^.Str400, A1);
-    $18: DrawFinanceText($21, 9, A1.F189^.Str500, A1);
-    $0F: DrawFinanceText($10, 9, A1.F18D^.Str0, A1);
+  RestoreFinanceItemBackground(ItemIndex, @Window);
+  case ItemIndex of
+    $17: DrawFinanceText($20, 9, Window.ItemLabels^.TakeLoanLabel, Window);
+    $18: DrawFinanceText($21, 9, Window.ItemLabels^.RepayLoanLabel, Window);
+    $0F: DrawFinanceText($10, 9, Window.CloseLabelBank^.CloseLabel, Window);
   end;
 end;
 
 { ADDRESS: MAIN 0x000e1178 }
-procedure DrawFinancePressedItem(N: ShortInt; var P: TRec0DEA);
-var Src, Dst: Word;
+procedure DrawFinancePressedItem(ItemIndex: ShortInt; var Window: TRec0DEA);
+var SourceDC, DestinationDC: Word;
 begin
-  Dst := GetFinanceItemImageDC(Byte(N), P);
-  case N of
-    5: Src := Graphics.TBitmap(MAP.ShutdownObjects[1]).Canvas.Handle;
-    $17, $18: Src := PFinanceWindowStateView(@P)^.Bitmaps[7].Canvas.Handle;
-    $14, $12: Src := PFinanceWindowStateView(@P)^.Bitmaps[8].Canvas.Handle;
-    $15, $13: Src := PFinanceWindowStateView(@P)^.Bitmaps[10].Canvas.Handle;
-    $F: Src := PFinanceWindowStateView(@P)^.Bitmaps[9].Canvas.Handle;
+  DestinationDC := GetFinanceItemImageDC(Byte(ItemIndex), Window);
+  case ItemIndex of
+    5: SourceDC := Graphics.TBitmap(MAP.ShutdownObjects[1]).Canvas.Handle;
+    $17, $18: SourceDC := PFinanceWindowStateView(@Window)^.Bitmaps[7].Canvas.Handle;
+    $14, $12: SourceDC := PFinanceWindowStateView(@Window)^.Bitmaps[8].Canvas.Handle;
+    $15, $13: SourceDC := PFinanceWindowStateView(@Window)^.Bitmaps[10].Canvas.Handle;
+    $F: SourceDC := PFinanceWindowStateView(@Window)^.Bitmaps[9].Canvas.Handle;
   end;
-  WinProcs.BitBlt(Dst, P.Items^[N].Left, P.Items^[N].Top,
-    P.Items^[N].Right - P.Items^[N].Left + 1,
-    P.Items^[N].Bottom - P.Items^[N].Top + 1, Src, 0, 0, SRCCOPY);
-  case N of
-    $17: DrawFinanceText($20, 8, P.F189^.Str400, P);
-    $18: DrawFinanceText($21, 8, P.F189^.Str500, P);
-    $F: DrawFinanceText($10, 8, P.F18D^.Str0, P);
+  WinProcs.BitBlt(DestinationDC, Window.Items^[ItemIndex].Left, Window.Items^[ItemIndex].Top,
+    Window.Items^[ItemIndex].Right - Window.Items^[ItemIndex].Left + 1,
+    Window.Items^[ItemIndex].Bottom - Window.Items^[ItemIndex].Top + 1, SourceDC, 0, 0, SRCCOPY);
+  case ItemIndex of
+    $17: DrawFinanceText($20, 8, Window.ItemLabels^.TakeLoanLabel, Window);
+    $18: DrawFinanceText($21, 8, Window.ItemLabels^.RepayLoanLabel, Window);
+    $F: DrawFinanceText($10, 8, Window.CloseLabelBank^.CloseLabel, Window);
   end;
 end;
 
 { ADDRESS: MAIN 0x000e1345 }
 function SumRecentFinanceHistory(SeriesIndex: Byte; var Window: TFinanceWindowStateView): LongInt;
+const
+  HistorySampleCapacity = 120;
+  RecentSampleLimit = 12;
 var
   SampleIndex: Byte;
   ReservedStackByte: Byte;
@@ -745,8 +748,8 @@ begin
   with Window.HistoryGraphs^[4] do
   begin
     Total := 0;
-    for SampleIndex := 1 to Byte(GFX.MinInt32(LongInt(Count), $C)) do
-      Total := Total + Rows[(Byte(Count) + Byte(First) - SampleIndex) mod 120, SeriesIndex];
+    for SampleIndex := 1 to Byte(GFX.MinInt32(LongInt(Count), RecentSampleLimit)) do
+      Total := Total + Rows[(Byte(Count) + Byte(First) - SampleIndex) mod HistorySampleCapacity, SeriesIndex];
   end;
   Result := Total;
 end;
@@ -830,13 +833,14 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000e16b7 }
-procedure DrawFinanceHistoryGraphs(var A0: TRec300);
+procedure DrawFinanceHistoryGraphs(var Window: TRec300);
 type
   TGraphColors14 = array[-3..8] of Byte;
   TCalendar14 = GFX.TCalendarTextView;
   PCalendar14 = ^TCalendar14;
   TGraphLabels14 = array[0..5] of String; PGraphLabels14 = ^TGraphLabels14;
 const
+  HistorySampleCapacity = 120;
   HistorySize14 = 1 div Ord(SizeOf(TFinanceHistory) = $F0A);
   HistoriesSize14 = 1 div Ord(SizeOf(TFinanceHistoryTable) = $3C28);
 var
@@ -844,46 +848,46 @@ var
   Width, Series, Sample: LongInt;
   Colors: TGraphColors14 absolute DATEN.Pair0070;
 begin
-  case A0.F188 of
+  case Window.F188 of
     2..5:
-      with PFinanceHistoryTable(PFinanceWindowStateView(@A0)^.HistoryGraphs)^[ShortInt(A0.F188)] do
+      with PFinanceHistoryTable(PFinanceWindowStateView(@Window)^.HistoryGraphs)^[ShortInt(Window.F188)] do
       begin
         Span := MaxValue div 2 - MinValue div 2;
         if Span <> 0 then
         begin
-          Bottom := Integer(PRec0DEA(@A0)^.Items^[111].Bottom) - 1;
-          Top := Integer(PRec0DEA(@A0)^.Items^[111].Top);
+          Bottom := Integer(PRec0DEA(@Window)^.Items^[111].Bottom) - 1;
+          Top := Integer(PRec0DEA(@Window)^.Items^[111].Top);
           Scale := (Top - Bottom) / Span / 2;
           Origin := (MaxValue * Bottom - MinValue * Top) / Span / 2;
-          Width := Integer(PRec0DEA(@A0)^.Items^[111].Right) - 1 - Integer(PRec0DEA(@A0)^.Items^[111].Left);
+          Width := Integer(PRec0DEA(@Window)^.Items^[111].Right) - 1 - Integer(PRec0DEA(@Window)^.Items^[111].Left);
           for Series := DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] downto 1 do
             for Sample := 1 to Count - 1 do
               DrawFinanceGraphLine(Colors[Series],
-                Integer(PRec0DEA(@A0)^.Items^[111].Left) + (Sample - 1) * Width div (Count - 1),
-                Round(Rows[(First + Sample - 1) mod 120, Series] * Scale + Origin),
-                Integer(PRec0DEA(@A0)^.Items^[111].Left) + Sample * Width div (Count - 1),
-                Round(Rows[(First + Sample) mod 120, Series] * Scale + Origin),
-                PFinanceWindowStateView(@A0)^);
+                Integer(PRec0DEA(@Window)^.Items^[111].Left) + (Sample - 1) * Width div (Count - 1),
+                Round(Rows[(First + Sample - 1) mod HistorySampleCapacity, Series] * Scale + Origin),
+                Integer(PRec0DEA(@Window)^.Items^[111].Left) + Sample * Width div (Count - 1),
+                Round(Rows[(First + Sample) mod HistorySampleCapacity, Series] * Scale + Origin),
+                PFinanceWindowStateView(@Window)^);
         end;
         DrawFinanceText($74, 2, GFX.GetEarlierCalendarMonthName(120, PCalendar14(MAP.GameCalendar)^) + ' ' +
-          GFX.FormatEarlierCalendarYear(10, GFX.PCalendarFieldsView(MAP.GameCalendar)^), PRec0DEA(@A0)^);
+          GFX.FormatEarlierCalendarYear(10, GFX.PCalendarFieldsView(MAP.GameCalendar)^), PRec0DEA(@Window)^);
         DrawFinanceText($75, 0, GFX.GetCalendarMonthName(PCalendar14(MAP.GameCalendar)^) + ' ' +
-          GFX.FormatCalendarYear(GFX.PCalendarFieldsView(MAP.GameCalendar)^), PRec0DEA(@A0)^);
-        case A0.F188 of
+          GFX.FormatCalendarYear(GFX.PCalendarFieldsView(MAP.GameCalendar)^), PRec0DEA(@Window)^);
+        case Window.F188 of
           2, 3:
           begin
             DrawFinanceText($71, 2, GFX.FormatScaledInteger(MaxValue) + '_' +
-              PGraphLabels14(GFX.PPtr6(@MAP.Pad734E)^)^[5], PRec0DEA(@A0)^);
+              PGraphLabels14(GFX.PPtr6(@MAP.Pad734E)^)^[5], PRec0DEA(@Window)^);
             DrawFinanceText($72, 2, GFX.FormatScaledInteger((MaxValue + MinValue) div 2) + '_' +
-              PGraphLabels14(GFX.PPtr6(@MAP.Pad734E)^)^[5], PRec0DEA(@A0)^);
+              PGraphLabels14(GFX.PPtr6(@MAP.Pad734E)^)^[5], PRec0DEA(@Window)^);
             DrawFinanceText($73, 2, GFX.FormatScaledInteger(MinValue) + '_' +
-              PGraphLabels14(GFX.PPtr6(@MAP.Pad734E)^)^[5], PRec0DEA(@A0)^);
+              PGraphLabels14(GFX.PPtr6(@MAP.Pad734E)^)^[5], PRec0DEA(@Window)^);
           end;
           4, 5:
           begin
-            DrawFinanceText($71, 0, IntToStr(MaxValue), PRec0DEA(@A0)^);
-            DrawFinanceText($72, 0, IntToStr((MaxValue + MinValue) div 2), PRec0DEA(@A0)^);
-            DrawFinanceText($73, 0, IntToStr(MinValue), PRec0DEA(@A0)^);
+            DrawFinanceText($71, 0, IntToStr(MaxValue), PRec0DEA(@Window)^);
+            DrawFinanceText($72, 0, IntToStr((MaxValue + MinValue) div 2), PRec0DEA(@Window)^);
+            DrawFinanceText($73, 0, IntToStr(MinValue), PRec0DEA(@Window)^);
           end;
         end;
       end;
@@ -891,30 +895,30 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000e1ba5 }
-procedure HideFinanceValueControls(var A0: TRec300);
+procedure HideFinanceValueControls(var Window: TRec300);
 begin
-  case A0.F188 of
+  case Window.F188 of
     0: ;
     1: begin
-      if PChar(@A0)[$69F] <> #0 then
-        OPTIONEN.PControlDispatchView(@A0.F697)^.Disable(A0.F180, @A0.Pad3[$11]);
-      if PChar(@A0)[$36D] <> #0 then
-        OPTIONEN.PControlDispatchView(@A0.Pad3[$15F])^.Disable(A0.F180, @A0.Pad3[$11]);
-      if PChar(@A0)[$47C] <> #0 then
-        OPTIONEN.PControlDispatchView(@A0.Pad3[$26E])^.Disable(A0.F180, @A0.Pad3[$11]);
-      if PChar(@A0)[$58B] <> #0 then
-        OPTIONEN.PControlDispatchView(@A0.Pad3[$37D])^.Disable(A0.F180, @A0.Pad3[$11]);
+      if PChar(@Window)[$69F] <> #0 then
+        OPTIONEN.PControlDispatchView(@Window.F697)^.Disable(Window.F180, @Window.Pad3[$11]);
+      if PChar(@Window)[$36D] <> #0 then
+        OPTIONEN.PControlDispatchView(@Window.Pad3[$15F])^.Disable(Window.F180, @Window.Pad3[$11]);
+      if PChar(@Window)[$47C] <> #0 then
+        OPTIONEN.PControlDispatchView(@Window.Pad3[$26E])^.Disable(Window.F180, @Window.Pad3[$11]);
+      if PChar(@Window)[$58B] <> #0 then
+        OPTIONEN.PControlDispatchView(@Window.Pad3[$37D])^.Disable(Window.F180, @Window.Pad3[$11]);
     end;
   else
     begin
-      if PChar(@A0)[$69F] <> #0 then
-        OPTIONEN.PControlDispatchView(@A0.F697)^.Disable(A0.F180, @A0.Pad3[$15]);
-      if PChar(@A0)[$36D] <> #0 then
-        OPTIONEN.PControlDispatchView(@A0.Pad3[$15F])^.Disable(A0.F180, @A0.Pad3[$15]);
-      if PChar(@A0)[$47C] <> #0 then
-        OPTIONEN.PControlDispatchView(@A0.Pad3[$26E])^.Disable(A0.F180, @A0.Pad3[$15]);
-      if PChar(@A0)[$58B] <> #0 then
-        OPTIONEN.PControlDispatchView(@A0.Pad3[$37D])^.Disable(A0.F180, @A0.Pad3[$15]);
+      if PChar(@Window)[$69F] <> #0 then
+        OPTIONEN.PControlDispatchView(@Window.F697)^.Disable(Window.F180, @Window.Pad3[$15]);
+      if PChar(@Window)[$36D] <> #0 then
+        OPTIONEN.PControlDispatchView(@Window.Pad3[$15F])^.Disable(Window.F180, @Window.Pad3[$15]);
+      if PChar(@Window)[$47C] <> #0 then
+        OPTIONEN.PControlDispatchView(@Window.Pad3[$26E])^.Disable(Window.F180, @Window.Pad3[$15]);
+      if PChar(@Window)[$58B] <> #0 then
+        OPTIONEN.PControlDispatchView(@Window.Pad3[$37D])^.Disable(Window.F180, @Window.Pad3[$15]);
     end;
   end;
 end;
@@ -964,15 +968,15 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000e1eeb }
-procedure RedrawFinanceWindow(var P: TRec300);
+procedure RedrawFinanceWindow(var Window: TRec300);
 begin
-  HideFinanceValueControls(P);
-  RestoreFinanceItemBackground($11, @P);
-  DrawFinanceViewLabels(P);
-  DrawFinanceAccountValues(P);
-  DrawFinanceHistoryGraphs(P);
-  RefreshFinanceValueCaptions(P);
-  TImage(P.F180).Refresh;
+  HideFinanceValueControls(Window);
+  RestoreFinanceItemBackground($11, @Window);
+  DrawFinanceViewLabels(Window);
+  DrawFinanceAccountValues(Window);
+  DrawFinanceHistoryGraphs(Window);
+  RefreshFinanceValueCaptions(Window);
+  TImage(Window.F180).Refresh;
 end;
 
 { ADDRESS: MAIN 0x000e1f3f }
@@ -981,13 +985,13 @@ type
   TMessageSlots14 = array[0..14] of String;
   PMessageSlots14 = ^TMessageSlots14;
 begin
-  RestoreFinanceItemBackground(4, PRec0DEA(@P));
-  DrawFinanceText(7, 3, PMessageSlots14(GFX.PPtr6(@MAP.Pad734E)^)^[14], PRec0DEA(@P)^);
-  TImage(PFinanceImageView(@P)^.Image).Refresh;
+  RestoreFinanceItemBackground(4, PRec0DEA(@Window));
+  DrawFinanceText(7, 3, PMessageSlots14(GFX.PPtr6(@MAP.Pad734E)^)^[14], PRec0DEA(@Window)^);
+  TImage(PFinanceImageView(@Window)^.Image).Refresh;
 end;
 
 { ADDRESS: MAIN 0x000e1f79 }
-procedure DrawFinanceMenuSelection(var P: TRec0DEA);
+procedure DrawFinanceMenuSelection(var Window: TRec0DEA);
 type
   PSelectionPaint14 = ^TSelectionPaint14;
   TSelectionPaint14 = packed record
@@ -1005,83 +1009,85 @@ const
   PaintViewSize14 = 1 div Ord(SizeOf(TSelectionPaint14) = $696);
 var Src, Dst: Word; N: ShortInt;
 begin
-  RestoreFinanceItemBackground(8, PRec0DEA(@PSelectionPaint14(@P)^));
-  Src := PSelectionPaint14(@P)^.Bitmap227.Canvas.Handle;
-  Dst := PSelectionPaint14(@P)^.MenuImage.Canvas.Handle;
-  N := FinanceModeTables.SelectedItem[PSelectionPaint14(@P)^.Mode];
+  RestoreFinanceItemBackground(8, PRec0DEA(@PSelectionPaint14(@Window)^));
+  Src := PSelectionPaint14(@Window)^.Bitmap227.Canvas.Handle;
+  Dst := PSelectionPaint14(@Window)^.MenuImage.Canvas.Handle;
+  N := FinanceModeTables.SelectedItem[PSelectionPaint14(@Window)^.Mode];
   WinProcs.BitBlt(Dst,
-    PSelectionPaint14(@P)^.Items^[N].Left, PSelectionPaint14(@P)^.Items^[N].Top,
-    PSelectionPaint14(@P)^.Items^[N].Right - PSelectionPaint14(@P)^.Items^[N].Left + 1,
-    PSelectionPaint14(@P)^.Items^[N].Bottom - PSelectionPaint14(@P)^.Items^[N].Top + 1,
-    Src, PSelectionPaint14(@P)^.Items^[N].Left - PSelectionPaint14(@P)^.Items^[9].Left,
-    PSelectionPaint14(@P)^.Items^[N].Top - PSelectionPaint14(@P)^.Items^[9].Top, SRCCOPY);
-  RestoreFinanceReleasedItem($F, P);
-  OPTIONEN.PControlDispatchView(@PSelectionPaint14(@P)^.Dispatch)^.Draw(PSelectionPaint14(@P)^.MenuImage);
-  PSelectionPaint14(@P)^.MenuImage.Repaint;
+    PSelectionPaint14(@Window)^.Items^[N].Left, PSelectionPaint14(@Window)^.Items^[N].Top,
+    PSelectionPaint14(@Window)^.Items^[N].Right - PSelectionPaint14(@Window)^.Items^[N].Left + 1,
+    PSelectionPaint14(@Window)^.Items^[N].Bottom - PSelectionPaint14(@Window)^.Items^[N].Top + 1,
+    Src, PSelectionPaint14(@Window)^.Items^[N].Left - PSelectionPaint14(@Window)^.Items^[9].Left,
+    PSelectionPaint14(@Window)^.Items^[N].Top - PSelectionPaint14(@Window)^.Items^[9].Top, SRCCOPY);
+  RestoreFinanceReleasedItem($F, Window);
+  OPTIONEN.PControlDispatchView(@PSelectionPaint14(@Window)^.Dispatch)^.Draw(PSelectionPaint14(@Window)^.MenuImage);
+  PSelectionPaint14(@Window)^.MenuImage.Repaint;
 end;
 
 { ADDRESS: MAIN 0x000e20e7 }
-procedure SetFinanceViewMode(A0: Byte; var P: TRec300);
+procedure SetFinanceViewMode(Mode: Byte; var Window: TRec300);
 begin
-  P.F188 := A0;
-  RedrawFinanceWindow(P);
-  DrawFinanceMenuSelection(PRec0DEA(@P)^);
+  Window.F188 := Mode;
+  RedrawFinanceWindow(Window);
+  DrawFinanceMenuSelection(PRec0DEA(@Window)^);
 end;
 
 { ADDRESS: MAIN 0x000e210a }
-procedure RecordFinanceHistorySample(A0: Pointer);
+procedure RecordFinanceHistorySample(Window: Pointer);
 type
   TPlayerCounters14 = packed record Pad: array[0..$2F] of Byte; Counters: array[1..8] of Byte; end;
   PPlayerCounters14 = ^TPlayerCounters14;
 const
+  HistorySampleCapacity = 120;
   HistorySize14 = 1 div Ord(SizeOf(TFinanceHistory) = $F0A);
   HistoriesSize14 = 1 div Ord(SizeOf(TFinanceHistoryTable) = $3C28);
-var I: Byte;
+var ActorIndex: Byte;
 begin
-  with PFinanceHistoryTable(PFinanceWindowStateView(A0)^.HistoryGraphs)^[2] do
+  with PFinanceHistoryTable(PFinanceWindowStateView(Window)^.HistoryGraphs)^[2] do
   begin
-    for I := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
+    for ActorIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
     begin
-      Rows[(First + Count) mod 120, I] := SEG15.GetActorBalance(I) - SEG15.GetActorLoanBalance(I);
-      MaxValue := GFX.MaxInt32(Rows[(First + Count) mod 120, I], MaxValue);
-      MinValue := GFX.MinInt32(Rows[(First + Count) mod 120, I], MinValue);
+      Rows[(First + Count) mod HistorySampleCapacity, ActorIndex] := SEG15.GetActorBalance(ActorIndex) -
+    SEG15.GetActorLoanBalance(ActorIndex);
+      MaxValue := GFX.MaxInt32(Rows[(First + Count) mod HistorySampleCapacity, ActorIndex], MaxValue);
+      MinValue := GFX.MinInt32(Rows[(First + Count) mod HistorySampleCapacity, ActorIndex], MinValue);
       MaxValue := GFX.MaxInt32(-MinValue, MaxValue);
       MinValue := GFX.MinInt32(MinValue, -MaxValue);
     end;
-    if Count < 120 then Inc(Count)
-    else First := (First + 1) mod 120;
+    if Count < HistorySampleCapacity then Inc(Count)
+    else First := (First + 1) mod HistorySampleCapacity;
   end;
-  with PFinanceHistoryTable(PFinanceWindowStateView(A0)^.HistoryGraphs)^[3] do
+  with PFinanceHistoryTable(PFinanceWindowStateView(Window)^.HistoryGraphs)^[3] do
   begin
-    for I := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
+    for ActorIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
     begin
-      Rows[(First + Count) mod 120, I] := ABRECHNE.ComputeActorNetWorth(I);
-      MaxValue := GFX.MaxInt32(Rows[(First + Count) mod 120, I], MaxValue);
-      MinValue := GFX.MinInt32(Rows[(First + Count) mod 120, I], MinValue);
+      Rows[(First + Count) mod HistorySampleCapacity, ActorIndex] := ABRECHNE.ComputeActorNetWorth(ActorIndex);
+      MaxValue := GFX.MaxInt32(Rows[(First + Count) mod HistorySampleCapacity, ActorIndex], MaxValue);
+      MinValue := GFX.MinInt32(Rows[(First + Count) mod HistorySampleCapacity, ActorIndex], MinValue);
       MaxValue := GFX.MaxInt32(-MinValue, MaxValue);
       MinValue := GFX.MinInt32(MinValue, -MaxValue);
     end;
-    if Count < 120 then Inc(Count)
-    else First := (First + 1) mod 120;
+    if Count < HistorySampleCapacity then Inc(Count)
+    else First := (First + 1) mod HistorySampleCapacity;
   end;
-  with PFinanceHistoryTable(PFinanceWindowStateView(A0)^.HistoryGraphs)^[4] do
+  with PFinanceHistoryTable(PFinanceWindowStateView(Window)^.HistoryGraphs)^[4] do
   begin
-    for I := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
+    for ActorIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
     begin
-      Rows[(First + Count) mod 120, I] := SEG15.GetActorClassZeroCount(I);
-      MaxValue := ((GFX.MaxInt32(Rows[(First + Count) mod 120, I], MaxValue) + 1) div 2) * 2;
+      Rows[(First + Count) mod HistorySampleCapacity, ActorIndex] := SEG15.GetActorClassZeroCount(ActorIndex);
+      MaxValue := ((GFX.MaxInt32(Rows[(First + Count) mod HistorySampleCapacity, ActorIndex], MaxValue) + 1) div 2) * 2;
     end;
-    if Count < 120 then Inc(Count)
-    else First := (First + 1) mod 120;
+    if Count < HistorySampleCapacity then Inc(Count)
+    else First := (First + 1) mod HistorySampleCapacity;
   end;
-  with PFinanceHistoryTable(PFinanceWindowStateView(A0)^.HistoryGraphs)^[5] do
+  with PFinanceHistoryTable(PFinanceWindowStateView(Window)^.HistoryGraphs)^[5] do
   begin
-    for I := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
+    for ActorIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
     begin
-      Rows[(First + Count) mod 120, I] := PPlayerCounters14(MAP.G6F24)^.Counters[I];
+      Rows[(First + Count) mod HistorySampleCapacity, ActorIndex] := PPlayerCounters14(MAP.G6F24)^.Counters[ActorIndex];
     end;
-    if Count < 120 then Inc(Count)
-    else First := (First + 1) mod 120;
+    if Count < HistorySampleCapacity then Inc(Count)
+    else First := (First + 1) mod HistorySampleCapacity;
   end;
 end;
 
@@ -1135,7 +1141,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000e270f }
-procedure DrawFinanceAccountValues(var A0: TRec300);
+procedure DrawFinanceAccountValues(var Window: TRec300);
 type
   TSummaryLabels14 = array[0..5] of String;
   PSummaryLabels14 = ^TSummaryLabels14;
@@ -1145,34 +1151,38 @@ const
   CompanySize14 = 1 div Ord(SizeOf(TFinanceCompanyNames) = $A8);
   TaxSize14 = 1 div Ord(SizeOf(TFinanceTaxNames) = $7E);
 var
-  I: ShortInt;
+  ItemIndex: ShortInt;
   Names: TFinanceNameBanks absolute MAP.Pad645A;
   TaxMode: TFinanceTaxModeData absolute DATEN.PadData1200_00CA;
 begin
-  case A0.F188 of
+  case Window.F188 of
     0:
     begin
-      DrawFinanceText($19, 5, Names.Companies^[GFX.PByte6(MAP.G6F24)^], PRec0DEA(@A0)^);
+      DrawFinanceText($19, 5, Names.Companies^[GFX.PByte6(MAP.G6F24)^], PRec0DEA(@Window)^);
       DrawFinanceText($1A, 4, GFX.FormatScaledInteger(ABRECHNE.ComputeActorCompanyCharge(1)) + ' ' +
-        PSummaryLabels14(GFX.PPtr6(@MAP.Pad734E)^)^[5], PRec0DEA(@A0)^);
-      DrawFinanceText($1B, 5, Names.Taxes^[TaxMode.Current], PRec0DEA(@A0)^);
-      for I := $6C to $6E do
-        if PFinanceCurrentStats(@A0)^.Values[I] >= 0 then
-          DrawFinanceText(I, 4, GFX.FormatScaledInteger(PFinanceCurrentStats(@A0)^.Values[I]), PRec0DEA(@A0)^)
+        PSummaryLabels14(GFX.PPtr6(@MAP.Pad734E)^)^[5], PRec0DEA(@Window)^);
+      DrawFinanceText($1B, 5, Names.Taxes^[TaxMode.Current], PRec0DEA(@Window)^);
+      for ItemIndex := $6C to $6E do
+        if PFinanceCurrentStats(@Window)^.Values[ItemIndex] >= 0 then
+          DrawFinanceText(ItemIndex, 4, GFX.FormatScaledInteger(PFinanceCurrentStats(@Window)^.Values[ItemIndex]),
+    PRec0DEA(@Window)^)
         else
-          DrawFinanceText(I, 7, GFX.FormatScaledInteger(PFinanceCurrentStats(@A0)^.Values[I]), PRec0DEA(@A0)^);
+          DrawFinanceText(ItemIndex, 7, GFX.FormatScaledInteger(PFinanceCurrentStats(@Window)^.Values[ItemIndex]),
+    PRec0DEA(@Window)^);
     end;
     1:
-      for I := $52 to $6E do
-        if PFinanceCurrentStats(@A0)^.Values[I] >= 0 then
-          DrawFinanceText(I, 4, GFX.FormatScaledInteger(PFinanceCurrentStats(@A0)^.Values[I]), PRec0DEA(@A0)^)
+      for ItemIndex := $52 to $6E do
+        if PFinanceCurrentStats(@Window)^.Values[ItemIndex] >= 0 then
+          DrawFinanceText(ItemIndex, 4, GFX.FormatScaledInteger(PFinanceCurrentStats(@Window)^.Values[ItemIndex]),
+    PRec0DEA(@Window)^)
         else
-          DrawFinanceText(I, 7, GFX.FormatScaledInteger(PFinanceCurrentStats(@A0)^.Values[I]), PRec0DEA(@A0)^);
+          DrawFinanceText(ItemIndex, 7, GFX.FormatScaledInteger(PFinanceCurrentStats(@Window)^.Values[ItemIndex]),
+    PRec0DEA(@Window)^);
   end;
 end;
 
 { ADDRESS: MAIN 0x000e28d3 }
-procedure DrawFinanceViewLabels(var A0: TRec300);
+procedure DrawFinanceViewLabels(var Window: TRec300);
 type
   TMenuLabels14 = array[28..52] of String;
   PMenuLabels14 = ^TMenuLabels14;
@@ -1184,34 +1194,34 @@ const
   MenuLabelsSize14 = 1 div Ord(SizeOf(TMenuLabels14) = $1900);
   ShortLabelsSize14 = 1 div Ord(SizeOf(TShortLabels14) = $43D);
 var
-  I: ShortInt;
+  ItemIndex: ShortInt;
 begin
-  case ShortInt(A0.F188) of
+  case ShortInt(Window.F188) of
     0:
     begin
-      for I := 28 to 28 do
-        DrawFinanceText(I, 2, PMenuLabels14(PRec0DEA(@A0)^.F189)^[I], PRec0DEA(@A0)^);
-      for I := 30 to 30 do
-        DrawFinanceText(I, 2, PMenuLabels14(PRec0DEA(@A0)^.F189)^[I], PRec0DEA(@A0)^);
-      for I := 29 to 29 do
-        DrawFinanceText(I, 2, PMenuLabels14(PRec0DEA(@A0)^.F189)^[I], PRec0DEA(@A0)^);
-      for I := 51 to 52 do
-        DrawFinanceText(I, 2, PMenuLabels14(PRec0DEA(@A0)^.F189)^[I], PRec0DEA(@A0)^);
-      for I := 79 to 81 do
-        DrawFinanceText(I, 2, PGlobalLabels14(GFX.PPtr6(@MAP.Pad734E)^)^[5], PRec0DEA(@A0)^);
-      for I := 32 to 33 do
-        DrawFinanceText(I, 1, PMenuLabels14(PRec0DEA(@A0)^.F189)^[I], PRec0DEA(@A0)^);
+      for ItemIndex := 28 to 28 do
+        DrawFinanceText(ItemIndex, 2, PMenuLabels14(PRec0DEA(@Window)^.ItemLabels)^[ItemIndex], PRec0DEA(@Window)^);
+      for ItemIndex := 30 to 30 do
+        DrawFinanceText(ItemIndex, 2, PMenuLabels14(PRec0DEA(@Window)^.ItemLabels)^[ItemIndex], PRec0DEA(@Window)^);
+      for ItemIndex := 29 to 29 do
+        DrawFinanceText(ItemIndex, 2, PMenuLabels14(PRec0DEA(@Window)^.ItemLabels)^[ItemIndex], PRec0DEA(@Window)^);
+      for ItemIndex := 51 to 52 do
+        DrawFinanceText(ItemIndex, 2, PMenuLabels14(PRec0DEA(@Window)^.ItemLabels)^[ItemIndex], PRec0DEA(@Window)^);
+      for ItemIndex := 79 to 81 do
+        DrawFinanceText(ItemIndex, 2, PGlobalLabels14(GFX.PPtr6(@MAP.Pad734E)^)^[5], PRec0DEA(@Window)^);
+      for ItemIndex := 32 to 33 do
+        DrawFinanceText(ItemIndex, 1, PMenuLabels14(PRec0DEA(@Window)^.ItemLabels)^[ItemIndex], PRec0DEA(@Window)^);
     end;
     1:
     begin
-      for I := 34 to 52 do
-        DrawFinanceText(I, 2, PMenuLabels14(PRec0DEA(@A0)^.F189)^[I], PRec0DEA(@A0)^);
-      for I := 53 to 81 do
-        DrawFinanceText(I, 2, PGlobalLabels14(GFX.PPtr6(@MAP.Pad734E)^)^[5], PRec0DEA(@A0)^);
+      for ItemIndex := 34 to 52 do
+        DrawFinanceText(ItemIndex, 2, PMenuLabels14(PRec0DEA(@Window)^.ItemLabels)^[ItemIndex], PRec0DEA(@Window)^);
+      for ItemIndex := 53 to 81 do
+        DrawFinanceText(ItemIndex, 2, PGlobalLabels14(GFX.PPtr6(@MAP.Pad734E)^)^[5], PRec0DEA(@Window)^);
     end;
     2, 3, 4, 5:
-      DrawFinanceText($70, 1, PShortLabels14(MAP.ContextHints)^[FinanceModeNameIndices[ShortInt(A0.F188)]],
-        PRec0DEA(@A0)^);
+      DrawFinanceText($70, 1, PShortLabels14(MAP.ContextHints)^[FinanceModeNameIndices[ShortInt(Window.F188)]],
+        PRec0DEA(@Window)^);
   end;
 end;
 
@@ -1224,23 +1234,23 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000e2b11 }
-procedure OpenFinanceView(A0: Byte; var P: TRec300);
+procedure OpenFinanceView(Mode: Byte; var Window: TRec300);
 begin
-  if A0 <> P.F188 then
-    SetFinanceViewMode(A0, P);
-  ShowFinanceWindow(P);
+  if Mode <> Window.F188 then
+    SetFinanceViewMode(Mode, Window);
+  ShowFinanceWindow(Window);
 end;
 
 { ADDRESS: MAIN 0x000e2b3a }
-procedure ShowFinanceWindow(var P: TRec300);
+procedure ShowFinanceWindow(var Window: TRec300);
 begin
   INFOBOXU.HideInfoBox(@GFX.PByte6(MAP.InfoBoxFormPtr)^);
-  TControl(@P).Enabled := True;
-  P.Pad3[8] := MAP.B5FBE;
-  P.F205 := $11;
-  RefreshFinanceAccountTotals(PFinanceWindowStateView(@P)^);
-  TControl(@P).BringToFront;
-  TControl(@P).Height := PRec0DEA(@P)^.Items^[0].Bottom - 1;
+  TControl(@Window).Enabled := True;
+  Window.Pad3[8] := MAP.B5FBE;
+  Window.F205 := $11;
+  RefreshFinanceAccountTotals(PFinanceWindowStateView(@Window)^);
+  TControl(@Window).BringToFront;
+  TControl(@Window).Height := PRec0DEA(@Window)^.Items^[0].Bottom - 1;
 
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
@@ -1248,7 +1258,7 @@ WAVEFX.PlaySoundEffect
 SOUND.PlaySoundEffect
 {$ENDIF}
 ($D);
-  if P.F188 = 1 then
+  if Window.F188 = 1 then
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
 {$ELSE}
@@ -1281,7 +1291,7 @@ SESSION.DeactivateModeButton
 DATEN.DeactivateModeButton
 {$ENDIF}
 (4);
-  TControl(P).Height := 0;
+  TControl(Window).Height := 0;
   TControl(MAP.MainScreenFormPtr).BringToFront;
 end;
 
@@ -1305,10 +1315,10 @@ begin
   for ItemIndex := $1C to $34 do
   begin
     if not Eof(InputFile) then ReadLn(InputFile, LineText) else Halt(0);
-    PFinanceMenuTextLines(Finance.F189)^[ItemIndex] := LineText;
+    PFinanceMenuTextLines(Finance.ItemLabels)^[ItemIndex] := LineText;
   end;
   ReadLn(InputFile, LineText);
-  Finance.F18D^.Str0 := LineText;
+  Finance.CloseLabelBank^.CloseLabel := LineText;
   Close(InputFile);
   Assign(InputFile, PFinancePathString(@MAP.G4DE2)^ + 'Geldmenu.dat');
   Reset(InputFile);

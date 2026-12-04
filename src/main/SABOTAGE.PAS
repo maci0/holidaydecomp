@@ -29,11 +29,11 @@ type
     procedure SaboimageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
     procedure SaboimageMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
     procedure SaboimageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-    procedure Schreibaufpressedbutton(I: ShortInt; S: string);
-    procedure Schreibaufunpressedbutton(I: ShortInt; S: string);
-    procedure Malbuttonunpressed(I: ShortInt);
-    procedure ErneuerFenster(I: ShortInt);
-    procedure Malbuttonpressed(I: ShortInt);
+    procedure Schreibaufpressedbutton(ControlIndex: ShortInt; Caption: string);
+    procedure Schreibaufunpressedbutton(ControlIndex: ShortInt; Caption: string);
+    procedure Malbuttonunpressed(ControlIndex: ShortInt);
+    procedure ErneuerFenster(ControlIndex: ShortInt);
+    procedure Malbuttonpressed(ControlIndex: ShortInt);
     procedure Textefestlegen;
     procedure FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
   end;
@@ -48,10 +48,18 @@ uses WinProcs, DATEN, BAUMENU, SCHIRM, ENDE, GFX, INFOBOXU, KOMPASS, MONITOR, LA
   SEG15, ANIM, SOUND, BAUEN, MAP;
 {$ENDIF}
 
+const
+  SabotageNoPressedControl = 0;
+  SabotageTitleRegion = 1;
+  SabotageCloseRegion = 2;
+  SabotageCancelRegion = 4;
+  SabotageApplyRegion = 6;
+  SabotageListRegion = 12;
+
 {$F-}
 { ADDRESS: MAIN 0x00052ad7 }
 function PointInSabotageControl(X,Y:Integer;ControlIndex:ShortInt):Boolean;
-var Tables: TTableViews5 absolute SCHIRM.Data1600;
+var Tables: TAuctionSabotageTablesView absolute SCHIRM.Data1600;
 begin
  PointInSabotageControl:=GFX.PointWithinBounds(X,Y,
  Tables.SabotageControlBounds[ControlIndex].Left,
@@ -62,53 +70,54 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x00052b24 }
-procedure TSabowin.Schreibaufpressedbutton(I: ShortInt; S: string);
-var Tables:TTableViews5 absolute SCHIRM.Data1600;
+procedure TSabowin.Schreibaufpressedbutton(ControlIndex: ShortInt; Caption: string);
+var Tables:TAuctionSabotageTablesView absolute SCHIRM.Data1600;
 begin
-GFX.DrawBitmapText(Saboimage, 9, Tables.SabotageControlBounds[I].Left + 3,
-  Tables.SabotageControlBounds[I].Top + 2, Tables.SabotageControlBounds[I].Right -
-  Tables.SabotageControlBounds[I].Left, 1, 1, S);
+GFX.DrawBitmapText(Saboimage, 9, Tables.SabotageControlBounds[ControlIndex].Left + 3,
+  Tables.SabotageControlBounds[ControlIndex].Top + 2, Tables.SabotageControlBounds[ControlIndex].Right -
+  Tables.SabotageControlBounds[ControlIndex].Left, 1, 1, Caption);
 end;
 
 { ADDRESS: MAIN 0x00052b9f }
-procedure TSabowin.Schreibaufunpressedbutton(I: ShortInt; S: string);
-var Tables:TTableViews5 absolute SCHIRM.Data1600;
+procedure TSabowin.Schreibaufunpressedbutton(ControlIndex: ShortInt; Caption: string);
+var Tables:TAuctionSabotageTablesView absolute SCHIRM.Data1600;
 begin
-GFX.DrawBitmapText(Saboimage, 9, Tables.SabotageControlBounds[I].Left + 2,
-  Tables.SabotageControlBounds[I].Top + 1, Tables.SabotageControlBounds[I].Right -
-  Tables.SabotageControlBounds[I].Left, 1, 1, S);
+GFX.DrawBitmapText(Saboimage, 9, Tables.SabotageControlBounds[ControlIndex].Left + 2,
+  Tables.SabotageControlBounds[ControlIndex].Top + 1, Tables.SabotageControlBounds[ControlIndex].Right -
+  Tables.SabotageControlBounds[ControlIndex].Left, 1, 1, Caption);
 end;
 
 { ADDRESS: MAIN 0x00052c18 }
-procedure TSabowin.Malbuttonunpressed(I: ShortInt);
-var R: TR7352 absolute MAP.Pad734E;
+procedure TSabowin.Malbuttonunpressed(ControlIndex: ShortInt);
+var Captions: TAuctionSabotageCaptionView absolute MAP.Pad734E;
 begin
-ErneuerFenster(I);
-case I of
- 4: Schreibaufunpressedbutton(I, R.P735A^);
- 6: Schreibaufunpressedbutton(I, R.P735E^);
+ErneuerFenster(ControlIndex);
+case ControlIndex of
+ 4: Schreibaufunpressedbutton(ControlIndex, Captions.SabotageCancelButtonText^);
+ 6: Schreibaufunpressedbutton(ControlIndex, Captions.SabotageApplyButtonText^);
 end;
 end;
 
 { ADDRESS: MAIN 0x00052c62 }
-procedure TSabowin.Malbuttonpressed(I: ShortInt);
-var Tables:TTableViews5 absolute SCHIRM.Data1600;
-C: TSaboState5 absolute MAP.Pad65C0;
-R: TR7352 absolute MAP.Pad734E;
-Src,Dest: Word;
+procedure TSabowin.Malbuttonpressed(ControlIndex: ShortInt);
+var Tables:TAuctionSabotageTablesView absolute SCHIRM.Data1600;
+WindowState: TSabotageWindowView absolute MAP.Pad65C0;
+Captions: TAuctionSabotageCaptionView absolute MAP.Pad734E;
+SourceDC,DestinationDC: Word;
 begin
-Dest := Saboimage.Canvas.Handle;
-case I of
- 2: Src := Graphics.TBitmap(MAP.ShutdownObjects[1]).Canvas.Handle;
- 4,6: Src := C.PressedButtonBitmap.Canvas.Handle;
+DestinationDC := Saboimage.Canvas.Handle;
+case ControlIndex of
+ 2: SourceDC := Graphics.TBitmap(MAP.ShutdownObjects[1]).Canvas.Handle;
+ 4,6: SourceDC := WindowState.PressedButtonBitmap.Canvas.Handle;
 end;
-WinProcs.BitBlt(Dest, Tables.SabotageControlBounds[I].Left, Tables.SabotageControlBounds[I].Top,
-  Tables.SabotageControlBounds[I].Right - Tables.SabotageControlBounds[I].Left,
-  Tables.SabotageControlBounds[I].Bottom -
-  Tables.SabotageControlBounds[I].Top, Src, 0, 0, $00CC0020);
-case I of
- 4: Schreibaufpressedbutton(I,R.P735A^);
- 6: Schreibaufpressedbutton(I,R.P735E^);
+WinProcs.BitBlt(DestinationDC, Tables.SabotageControlBounds[ControlIndex].Left,
+  Tables.SabotageControlBounds[ControlIndex].Top,
+  Tables.SabotageControlBounds[ControlIndex].Right - Tables.SabotageControlBounds[ControlIndex].Left,
+  Tables.SabotageControlBounds[ControlIndex].Bottom -
+  Tables.SabotageControlBounds[ControlIndex].Top, SourceDC, 0, 0, $00CC0020);
+case ControlIndex of
+ 4: Schreibaufpressedbutton(ControlIndex,Captions.SabotageCancelButtonText^);
+ 6: Schreibaufpressedbutton(ControlIndex,Captions.SabotageApplyButtonText^);
 end;
 end;
 
@@ -116,47 +125,51 @@ end;
 procedure TSabowin.SaboimageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 const
   SabotageListRowHeight = 14;
-var Tables:TTableViews5 absolute SCHIRM.Data1600;
-C: TSaboState5 absolute MAP.Pad65C0;
-A:TAuctionState5 absolute MAP.Pad653E;
+var Tables:TAuctionSabotageTablesView absolute SCHIRM.Data1600;
+WindowState: TSabotageWindowView absolute MAP.Pad65C0;
+SelectionState:TAuctionStateView absolute MAP.Pad653E;
 DragOrigin:TPoint absolute MAP.P6046;
 begin
-C.PressedControlIndex := 0;
+WindowState.PressedControlIndex := SabotageNoPressedControl;
 if Button <> mbLeft then Exit;
-if PointInSabotageControl(X,Y,2) then begin
- C.PressedControlIndex := 2; Malbuttonpressed(2); Saboimage.Refresh;
+if PointInSabotageControl(X,Y,SabotageCloseRegion) then begin
+ WindowState.PressedControlIndex := SabotageCloseRegion; Malbuttonpressed(SabotageCloseRegion);
+   Saboimage.Refresh;
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
 {$ELSE}
 SOUND.PlaySoundEffect
 {$ENDIF}
 (8);
-end else if PointInSabotageControl(X,Y,4) then begin
- C.PressedControlIndex := 4; Malbuttonpressed(4); Saboimage.Refresh;
+end else if PointInSabotageControl(X,Y,SabotageCancelRegion) then begin
+ WindowState.PressedControlIndex := SabotageCancelRegion; Malbuttonpressed(SabotageCancelRegion);
+   Saboimage.Refresh;
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
 {$ELSE}
 SOUND.PlaySoundEffect
 {$ENDIF}
 (8);
-end else if PointInSabotageControl(X,Y,6) then begin
- C.PressedControlIndex := 6; Malbuttonpressed(6); Saboimage.Refresh;
+end else if PointInSabotageControl(X,Y,SabotageApplyRegion) then begin
+ WindowState.PressedControlIndex := SabotageApplyRegion; Malbuttonpressed(SabotageApplyRegion);
+   Saboimage.Refresh;
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
 {$ELSE}
 SOUND.PlaySoundEffect
 {$ENDIF}
 (8);
-end else if PointInSabotageControl(X,Y,1) then begin
- C.PressedControlIndex := 1;
+end else if PointInSabotageControl(X,Y,SabotageTitleRegion) then begin
+ WindowState.PressedControlIndex := SabotageTitleRegion;
  GetCursorPos(DragOrigin);
- DragOrigin.X := DragOrigin.X - TSabowin(C.Form).Left;
- DragOrigin.Y := DragOrigin.Y - TSabowin(C.Form).Top;
- TSabowin(C.Form).ClientHeight := 16;
-end else if PointInSabotageControl(X,Y,12) then begin
- C.PressedControlIndex := 12;
- if (Y - Tables.SabotageControlBounds[12].Top) div SabotageListRowHeight <= 8 then begin
-  A.SelectedSabotageItem := Tables.SabotageRowToItem[(Y - Tables.SabotageControlBounds[12].Top) div SabotageListRowHeight];
+ DragOrigin.X := DragOrigin.X - TSabowin(WindowState.Form).Left;
+ DragOrigin.Y := DragOrigin.Y - TSabowin(WindowState.Form).Top;
+ TSabowin(WindowState.Form).ClientHeight := 16;
+end else if PointInSabotageControl(X,Y,SabotageListRegion) then begin
+ WindowState.PressedControlIndex := SabotageListRegion;
+ if (Y - Tables.SabotageControlBounds[SabotageListRegion].Top) div SabotageListRowHeight <= 8 then begin
+  SelectionState.SelectedSabotageItem := Tables.SabotageRowToItem[(Y -
+    Tables.SabotageControlBounds[SabotageListRegion].Top) div SabotageListRowHeight];
   Textefestlegen;
   Saboimage.Refresh;
  end;
@@ -172,11 +185,11 @@ end;
 
 { ADDRESS: MAIN 0x00052ecc }
 procedure TSabowin.SaboimageMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
-var C: TSaboState5 absolute MAP.Pad65C0;
+var WindowState: TSabotageWindowView absolute MAP.Pad65C0;
 CursorPoint: TPoint absolute MAP.P6042;
 DragOrigin: TPoint absolute MAP.P6046;
 begin
-if (C.PressedControlIndex = 1) and (ssLeft in Shift) then begin
+if (WindowState.PressedControlIndex = SabotageTitleRegion) and (ssLeft in Shift) then begin
  GetCursorPos(CursorPoint);
  Self.Left := Integer(GFX.MinInt32(
    LongInt(Integer(MAP.W54FC) - Self.Width),
@@ -189,19 +202,19 @@ end;
 
 { ADDRESS: MAIN 0x00052f4e }
 procedure TSabowin.SaboimageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-var Tables:TTableViews5 absolute SCHIRM.Data1600;
-C: TSaboState5 absolute MAP.Pad65C0;
+var Tables:TAuctionSabotageTablesView absolute SCHIRM.Data1600;
+WindowState: TSabotageWindowView absolute MAP.Pad65C0;
 begin
 if Button <> mbLeft then Exit;
-if C.PressedControlIndex = 2 then begin
- Malbuttonunpressed(2); Saboimage.Refresh;
+if WindowState.PressedControlIndex = SabotageCloseRegion then begin
+ Malbuttonunpressed(SabotageCloseRegion); Saboimage.Refresh;
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
 {$ELSE}
 SOUND.PlaySoundEffect
 {$ENDIF}
 (10);
- if PointInSabotageControl(X,Y,2) then begin TSabowin(C.Form).Hide;
+ if PointInSabotageControl(X,Y,SabotageCloseRegion) then begin TSabowin(WindowState.Form).Hide;
 
 {$IFDEF ENGLISH}
 SESSION.DeactivateModeButton
@@ -217,15 +230,15 @@ DATEN.ActivateModeButton
 {$ENDIF}
 (22);
 MAP.ActiveMapToolMode := 22; end;
-end else if C.PressedControlIndex = 4 then begin
- Malbuttonunpressed(4); Saboimage.Refresh;
+end else if WindowState.PressedControlIndex = SabotageCancelRegion then begin
+ Malbuttonunpressed(SabotageCancelRegion); Saboimage.Refresh;
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
 {$ELSE}
 SOUND.PlaySoundEffect
 {$ENDIF}
 (10);
- if PointInSabotageControl(X,Y,4) then begin TSabowin(C.Form).Hide;
+ if PointInSabotageControl(X,Y,SabotageCancelRegion) then begin TSabowin(WindowState.Form).Hide;
 
 {$IFDEF ENGLISH}
 SESSION.DeactivateModeButton
@@ -241,8 +254,8 @@ DATEN.ActivateModeButton
 {$ENDIF}
 (22);
 MAP.ActiveMapToolMode := 22; end;
-end else if C.PressedControlIndex = 6 then begin
- Malbuttonunpressed(6); Saboimage.Refresh;
+end else if WindowState.PressedControlIndex = SabotageApplyRegion then begin
+ Malbuttonunpressed(SabotageApplyRegion); Saboimage.Refresh;
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
 {$ELSE}
@@ -251,28 +264,29 @@ SOUND.PlaySoundEffect
 (10);
  MAP.ActiveMapToolMode := 21;
  MAP.B54FA := 1;
- if PointInSabotageControl(X,Y,6) then TSabowin(C.Form).Hide;
-end else if C.PressedControlIndex = 1 then TSabowin(C.Form).ClientHeight := Tables.SabotageControlBounds[0].Bottom;
+ if PointInSabotageControl(X,Y,SabotageApplyRegion) then TSabowin(WindowState.Form).Hide;
+end else if WindowState.PressedControlIndex = SabotageTitleRegion then
+  TSabowin(WindowState.Form).ClientHeight := Tables.SabotageControlBounds[0].Bottom;
 end;
 
 { ADDRESS: MAIN 0x00053079 }
 procedure TSabowin.Textefestlegen;
 const
   SabotageListRowHeight = 14;
-var Tables:TTableViews5 absolute SCHIRM.Data1600;
-WindowState: TSaboState5 absolute MAP.Pad65C0;
-SelectionState:TAuctionState5 absolute MAP.Pad653E;
-Captions: TR7352 absolute MAP.Pad734E;
+var Tables:TAuctionSabotageTablesView absolute SCHIRM.Data1600;
+WindowState: TSabotageWindowView absolute MAP.Pad65C0;
+SelectionState:TAuctionStateView absolute MAP.Pad653E;
+Captions: TAuctionSabotageCaptionView absolute MAP.Pad734E;
 Items:PSaboItems5 absolute MAP.G65BC;
 ItemIndex:ShortInt;
 Row:Integer;
 Src,Dest:Word;
 begin
-Schreibaufunpressedbutton(4,Captions.P735A^);
-Schreibaufunpressedbutton(6,Captions.P735E^);
+Schreibaufunpressedbutton(4,Captions.SabotageCancelButtonText^);
+Schreibaufunpressedbutton(6,Captions.SabotageApplyButtonText^);
 GFX.DrawBitmapText(Saboimage, 1, Tables.SabotageControlBounds[1].Left, Tables.SabotageControlBounds[1].Top,
   Tables.SabotageControlBounds[1].Right -
-  Tables.SabotageControlBounds[1].Left, 0, 1, Captions.P7356^);
+  Tables.SabotageControlBounds[1].Left, 0, 1, Captions.SabotageHeadingText^);
 Row := 0;
 for ItemIndex := 0 to 8 do begin
  if ItemIndex = SelectionState.SelectedSabotageItem then
@@ -326,24 +340,25 @@ TSabowin(WindowState.Form).Saboimage.Refresh;
 end;
 
 { ADDRESS: MAIN 0x000533d0 }
-procedure TSabowin.ErneuerFenster(I: ShortInt);
-var Tables:TTableViews5 absolute SCHIRM.Data1600;
-C: TSaboState5 absolute MAP.Pad65C0;
-Src,Dest: Word;
+procedure TSabowin.ErneuerFenster(ControlIndex: ShortInt);
+var Tables:TAuctionSabotageTablesView absolute SCHIRM.Data1600;
+WindowState: TSabotageWindowView absolute MAP.Pad65C0;
+SourceDC,DestinationDC: Word;
 begin
-Src := C.BackgroundBitmap.Canvas.Handle;
-Dest := Saboimage.Canvas.Handle;
-WinProcs.BitBlt(Dest, Tables.SabotageControlBounds[I].Left, Tables.SabotageControlBounds[I].Top,
-  Tables.SabotageControlBounds[I].Right - Tables.SabotageControlBounds[I].Left,
-  Tables.SabotageControlBounds[I].Bottom -
-  Tables.SabotageControlBounds[I].Top, Src, Tables.SabotageControlBounds[I].Left,
-    Tables.SabotageControlBounds[I].Top, $00CC0020);
+SourceDC := WindowState.BackgroundBitmap.Canvas.Handle;
+DestinationDC := Saboimage.Canvas.Handle;
+WinProcs.BitBlt(DestinationDC, Tables.SabotageControlBounds[ControlIndex].Left,
+  Tables.SabotageControlBounds[ControlIndex].Top,
+  Tables.SabotageControlBounds[ControlIndex].Right - Tables.SabotageControlBounds[ControlIndex].Left,
+  Tables.SabotageControlBounds[ControlIndex].Bottom -
+  Tables.SabotageControlBounds[ControlIndex].Top, SourceDC, Tables.SabotageControlBounds[ControlIndex].Left,
+    Tables.SabotageControlBounds[ControlIndex].Top, $00CC0020);
 end;
 
 { ADDRESS: MAIN 0x000534a2 }
 procedure TSabowin.FormShow;
-var Tables:TTableViews5 absolute SCHIRM.Data1600;
-C: TSaboState5 absolute MAP.Pad65C0;
+var Tables:TAuctionSabotageTablesView absolute SCHIRM.Data1600;
+C: TSabotageWindowView absolute MAP.Pad65C0;
 Src,Dest:Word;
 begin
 TSabowin(C.Form).Saboimage.ClientWidth := Tables.SabotageControlBounds[0].Right;
@@ -373,7 +388,7 @@ end;
 
 { ADDRESS: MAIN 0x000535ee }
 procedure TSabowin.FormHide;
-var SabotageWindowState: TStateC5 absolute MAP.Pad65C0;
+var SabotageWindowState: TSabotageCleanupView absolute MAP.Pad65C0;
 begin
 
 {$IFDEF ENGLISH}
@@ -389,9 +404,9 @@ end;
 {$I-}
 { ADDRESS: MAIN 0x0005361f }
 procedure LoadSabotageData;
-var C: TSaboState5 absolute MAP.Pad65C0;
-A:TAuctionState5 absolute MAP.Pad653E;
-R: TR7352 absolute MAP.Pad734E;
+var C: TSabotageWindowView absolute MAP.Pad65C0;
+A:TAuctionStateView absolute MAP.Pad653E;
+R: TAuctionSabotageCaptionView absolute MAP.Pad734E;
 Items:PSaboItems5 absolute MAP.G65BC;
 J:Integer;
 F:Text;
@@ -400,9 +415,9 @@ Temp:string;
 K:Integer;
 TargetSelectionFlags:array[0..0] of Byte absolute MAP.B54FA;
 begin
-GetMem(R.P7356,$100);
-GetMem(R.P735A,$100);
-GetMem(R.P735E,$100);
+GetMem(R.SabotageHeadingText,$100);
+GetMem(R.SabotageCancelButtonText,$100);
+GetMem(R.SabotageApplyButtonText,$100);
 GetMem(Items,$13C2);
 GetMem(C.DetailLabels,$2A);
 Assign(F,PString5(@MAP.AuktionTxt)^ + 'sabotage.txt');
@@ -432,21 +447,21 @@ end;
 
 { ADDRESS: MAIN 0x000538f8 }
 procedure FreeSabotageData;
-var SabotageWindowState:TStateC5 absolute MAP.Pad65C0;
- SabotageCaptionPointers:TState735 absolute MAP.Pad734E;
+var SabotageWindowState:TSabotageCleanupView absolute MAP.Pad65C0;
+ SabotageCaptionPointers:TSabotageCaptionCleanupView absolute MAP.Pad734E;
 begin
- FreeMem(SabotageCaptionPointers.P7356,$100);
- FreeMem(SabotageCaptionPointers.P735A,$100);
- FreeMem(SabotageCaptionPointers.P735E,$100);
+ FreeMem(SabotageCaptionPointers.SabotageHeadingText,$100);
+ FreeMem(SabotageCaptionPointers.SabotageCancelButtonText,$100);
+ FreeMem(SabotageCaptionPointers.SabotageApplyButtonText,$100);
  FreeMem(MAP.G65BC,$13C2);
- FreeMem(SabotageWindowState.P65D2,$2A);
+ FreeMem(SabotageWindowState.DetailLabels,$2A);
 end;
 
 { ADDRESS: MAIN 0x0005394c }
 procedure TSabowin.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
-var Tables:TTableViews5 absolute SCHIRM.Data1600;
-C: TSaboState5 absolute MAP.Pad65C0;
-A:TAuctionState5 absolute MAP.Pad653E;
+var Tables:TAuctionSabotageTablesView absolute SCHIRM.Data1600;
+C: TSabotageWindowView absolute MAP.Pad65C0;
+A:TAuctionStateView absolute MAP.Pad653E;
 begin
 if (Shift = []) or (Shift = [ssShift]) then begin
  case Key of
@@ -526,11 +541,7 @@ if Flag = 0 then begin
  GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
  ANIM.SpawnFloatingValueIndicator(LongInt(P),Cost);
 
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
 SOUND.PlaySoundEffect
-{$ENDIF}
 (31);
 end else if Flag = 1 then GFX.ShowTileStatusMessage(MAP.W64BC,MAP.W64BA)
 else GFX.ShowStatusMessage(Flag);
@@ -558,11 +569,7 @@ if Flag = 0 then begin
  GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
  ANIM.SpawnFloatingValueIndicator(LongInt(P),Cost);
 
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
 SOUND.PlaySoundEffect
-{$ENDIF}
 (31);
 end else if Flag = 1 then GFX.ShowTileStatusMessage(MAP.W64BC,MAP.W64BA)
 else GFX.ShowStatusMessage(Flag);
@@ -591,11 +598,7 @@ BAUMENU.ReadCursorMapCell(P);
 PlacementResult := GFX.ValidateTilePlacement(P.X,P.Y,SelectedConstructionKind,Actor,Cost);
 if PlacementResult = 0 then begin
 
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
 SOUND.PlaySoundEffect
-{$ENDIF}
 (31);
  SEG15.PlaceConstruction(LongInt(P),SelectedConstructionKind,Actor,11,Cost);
 end else if PlacementResult = 1 then GFX.ShowTileStatusMessage(MAP.W64BC,MAP.W64BA)
@@ -694,7 +697,7 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00053d93 }
 procedure RequestSelectedSabotageAtCursor;
-var A: TAuctionState5 absolute MAP.Pad653E;
+var A: TAuctionStateView absolute MAP.Pad653E;
 begin
 BAUMENU.UpdateHoveredMapTile;
 SOUND.RequestSabotageAtTile(1,A.SelectedSabotageItem,MAP.HoveredTileY,MAP.HoveredTileX);

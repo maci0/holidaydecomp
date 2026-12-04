@@ -97,7 +97,7 @@ begin
     Preview.Count := 0;
     Endpoint.X := MAP.HoveredTileX;
     Endpoint.Y := MAP.HoveredTileY;
-    if (MAP.Pad7044[10] <> 2) and (MAP.Pad7044[10] <> 3) then
+    if (MAP.PointerInput.DragStartTerrainKind <> 2) and (MAP.PointerInput.DragStartTerrainKind <> 3) then
     begin
       if Abs(Endpoint.X - StartX) > Abs(Endpoint.Y - StartY) then
       begin

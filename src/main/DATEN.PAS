@@ -804,11 +804,7 @@ procedure TScenarioToggleCallbacks.OnStateChange;
 begin
   inherited OnStateChange;
 
-{$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
-{$ELSE}
-SOUND.PlaySoundEffect
-{$ENDIF}
 (9);
 end;
 {$ENDIF}
@@ -1717,11 +1713,7 @@ begin
  if MAP.B5FBE<>23 then
  begin
 
-{$IFDEF ENGLISH}
-WAVEFX.PlaySoundEffect
-{$ELSE}
 SOUND.PlaySoundEffect
-{$ENDIF}
 (9);
   if PBytes2(@MAP.Pad651A)^[ShortInt(MAP.B5FBE)]=1 then
   begin

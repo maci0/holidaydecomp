@@ -136,6 +136,11 @@ function TryLevelTerrainEdge(Y, X: Integer; Direction, Actor: Byte): Byte;
 procedure InitializeMapDataGrids;
 procedure ReleaseMapDataGrids;
 type
+  TPointerInputState = packed record
+    MouseX, MouseY, PreviousMouseX, PreviousMouseY: Integer;
+    ShiftBits, UnresolvedByte: Byte;
+    DragStartTerrainKind, DragStartSlopeKind: Byte;
+  end;
   TAIConstructionView = packed record
     Prefix: array[0..33] of Byte;
     CandidatePoints, SearchSeedPoints: Pointer;
@@ -158,6 +163,7 @@ type
     CategoryNames: Pointer;
   end;
 const
+  PointerInputStateSize = 1 div Ord(SizeOf(TPointerInputState) = 12);
   AIConstructionViewSize = 1 div Ord(SizeOf(TAIConstructionView) = 70);
   AIQueueViewSize = 1 div Ord(SizeOf(TAIQueueView) = 12);
   InfoBoxTablePointersSize = 1 div Ord(SizeOf(TInfoBoxTablePointers) = 20);
@@ -538,7 +544,8 @@ var
   Pad7004: array[0..59] of Byte;
   W7040: Word;
   W7042: Word;
-  Pad7044: array[0..11] of Byte;
+  PointerInputStorage: array[0..11] of Byte;
+  PointerInput: TPointerInputState absolute PointerInputStorage;
   G7050: Word;
   G7052: Word;
   G7054: Byte;

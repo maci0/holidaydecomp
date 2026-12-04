@@ -78,6 +78,9 @@ def rows() -> list[dict]:
                 if symbol in definitions:
                     raise ValueError(f"duplicate Pascal definition: {symbol}")
                 definitions[symbol] = body
+        for (owner, method), body in gen_tree._RECOVERED_METHOD_BODIES.items():
+            if owner in classes:
+                definitions[f"{owner}.{method}"] = body
         # Reviewed metadata owns overrides whose Pascal names do not encode a VA.
         for (module, va), stored in current.items():
             symbol = stored.get("symbol", "")

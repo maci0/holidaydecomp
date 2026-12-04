@@ -33,13 +33,13 @@ class BaumenuRangesTest(unittest.TestCase):
         (work / "DATAVAL.PAS").write_text("unit DataVal;interface\nconst\n" + "\n".join(pieces)
                                           + "\nvar\n" + "\n".join(aliases) + "\nimplementation\nend.\n")
         (work / "MAP.PAS").write_text("unit MAP;interface\nvar W5FBE:Word;B5FBE:Byte absolute W5FBE;\n"
-                                     "Pad7044:array[0..11]of Byte;\nimplementation\nend.\n")
+                                     "PointerInput: packed record\n    MouseX, MouseY, PreviousMouseX, PreviousMouseY: Integer;\n    ShiftBits, UnresolvedByte: Byte;\n    DragStartTerrainKind, DragStartSlopeKind: Byte;\n  end;\n\nimplementation\nend.\n")
         (work / "BMATCHU.PAS").write_text("unit BMATCHU;{$F+}interface\nprocedure UpdateHoveredMainMenuItem;function GetMainMenuItemUnderCursor:ShortInt;\n"
                                           "procedure Inspect(var A,B,C,D);\nimplementation\nuses DataVal,MAP;\n"
                                           "procedure Inspect(var A,B,C,D);begin end;\n" + body + "\nend.\n")
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU,DataVal,MAP;begin\n"
-                           "Inspect(DataVal.Pair12AA,DataVal.PadData1200_00CA,MAP.B5FBE,MAP.Pad7044);\n"
+                           "Inspect(DataVal.Pair12AA,DataVal.PadData1200_00CA,MAP.B5FBE,MAP.PointerInput);\n"
                            "UpdateHoveredMainMenuItem;if GetMainMenuItemUnderCursor<>23 then UpdateHoveredMainMenuItem;end.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=TIMEOUT, extra_args=("-$S-",))
         image, original = decompile.Image(result.exe_path), decompile.Image(ORIGINAL)

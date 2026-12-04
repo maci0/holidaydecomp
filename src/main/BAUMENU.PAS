@@ -1477,15 +1477,14 @@ type
 var
   Index: ShortInt;
   Ranges: TRangeView3 absolute DATEN.Pair12AA;
-  Position: Integer absolute MAP.Pad7044;
 begin
 {$IFDEF ENGLISH}
   MAP.B5FBE := GetMainMenuItemUnderCursor;
 {$ELSE}
   MAP.B5FBE := 23;
   for Index := 0 to 22 do
-    if (Ranges.Rows[Index, 0] <= Position) and
-       (Ranges.Rows[Index, 1] >= Position) then
+    if (Ranges.Rows[Index, 0] <= MAP.PointerInput.MouseX) and
+       (Ranges.Rows[Index, 1] >= MAP.PointerInput.MouseX) then
     begin
       MAP.B5FBE := Index;
       Index := 22;
@@ -1506,7 +1505,6 @@ var
   MenuItem: ShortInt;
 {$ENDIF}
   Ranges: TRangeView3 absolute DATEN.Pair12AA;
-  Position: Integer absolute MAP.Pad7044;
 begin
 {$IFDEF ENGLISH}
   MenuItem := 23;
@@ -1514,8 +1512,8 @@ begin
   GetMainMenuItemUnderCursor := 23;
 {$ENDIF}
   for Index := 0 to 22 do
-    if (Ranges.Rows[Index, 0] <= Position) and
-       (Ranges.Rows[Index, 1] >= Position) then
+    if (Ranges.Rows[Index, 0] <= MAP.PointerInput.MouseX) and
+       (Ranges.Rows[Index, 1] >= MAP.PointerInput.MouseX) then
     begin
 {$IFDEF ENGLISH}
       MenuItem := Index;
@@ -1535,12 +1533,9 @@ end;
 procedure ClearMouseHistoryHold;
 type
   TFlags3 = set of 0..7;
-  TFlagBytes3 = array[0..11] of TFlags3;
-var
-  Flags: TFlagBytes3 absolute MAP.Pad7044;
 begin
   MAP.B6054 := 0;
-  if 3 in Flags[8] then
+  if 3 in TFlags3(MAP.PointerInput.ShiftBits) then
     case MAP.ActiveMapToolMode of
       $10: ;
     end;
@@ -1676,11 +1671,11 @@ end;
 procedure WriteCursorState(var F: file);
 begin
   {$I-}
-  BlockWrite(F, MAP.Pad7044[0], 2);
-  BlockWrite(F, MAP.Pad7044[2], 2);
-  BlockWrite(F, MAP.Pad7044[4], 2);
-  BlockWrite(F, MAP.Pad7044[6], 2);
-  BlockWrite(F, MAP.Pad7044[8], 1);
+  BlockWrite(F, MAP.PointerInput.MouseX, 2);
+  BlockWrite(F, MAP.PointerInput.MouseY, 2);
+  BlockWrite(F, MAP.PointerInput.PreviousMouseX, 2);
+  BlockWrite(F, MAP.PointerInput.PreviousMouseY, 2);
+  BlockWrite(F, MAP.PointerInput.ShiftBits, 1);
   {$I+}
 end;
 
@@ -1688,11 +1683,11 @@ end;
 procedure ReadCursorState(var F: file);
 begin
   {$I-}
-  BlockRead(F, MAP.Pad7044[0], 2);
-  BlockRead(F, MAP.Pad7044[2], 2);
-  BlockRead(F, MAP.Pad7044[4], 2);
-  BlockRead(F, MAP.Pad7044[6], 2);
-  BlockRead(F, MAP.Pad7044[8], 1);
+  BlockRead(F, MAP.PointerInput.MouseX, 2);
+  BlockRead(F, MAP.PointerInput.MouseY, 2);
+  BlockRead(F, MAP.PointerInput.PreviousMouseX, 2);
+  BlockRead(F, MAP.PointerInput.PreviousMouseY, 2);
+  BlockRead(F, MAP.PointerInput.ShiftBits, 1);
   {$I+}
 end;
 end.

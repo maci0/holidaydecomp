@@ -1065,8 +1065,14 @@ function CanExtendConstructionDragLine(A0,A1:Word):Boolean;
 begin
   if ((ReadBoundedStructureTileKind(A0,A1)=$FF) or (ReadBoundedStructureTileKind(A0,A1)=$C)) and
     (ReadBoundedTerrainBaseKind(A0,A1)<>3) and (ReadBoundedTerrainBaseKind(A0,A1)<>2) and
-    ((Pad7044[10]=0) or (Pad7044[10]=1) or (Pad7044[10]=4) or (Pad7044[10]=5) or
-     ((Pad7044[10]>=$A) and (Pad7044[10]<=$3A)) or ((Pad7044[10]>=$3B) and (Pad7044[10]<=$3E))) then
+    ((PointerInput.DragStartTerrainKind=0) or
+     (PointerInput.DragStartTerrainKind=1) or
+     (PointerInput.DragStartTerrainKind=4) or
+     (PointerInput.DragStartTerrainKind=5) or
+     ((PointerInput.DragStartTerrainKind>=$A) and
+       (PointerInput.DragStartTerrainKind<=$3A)) or
+     ((PointerInput.DragStartTerrainKind>=$3B) and
+       (PointerInput.DragStartTerrainKind<=$3E))) then
   begin
     if ReadBoundedTerrainSlopeKind(A0,A1)<>$10 then
       case ReadBoundedTerrainSlopeKind(A0,A1) of
@@ -1216,13 +1222,8 @@ end;
 procedure BeginConstructionLineDrag;
 type
   TPair16 = packed record LowWord, HighWord: Word; end;
-  TFlags16 = packed record
-    Pad: array[0..9]of Byte;
-    First, Second: Byte;
-  end;
 var
   SavedPoint: TPair16 absolute DragPreviewEndCoordBits;
-  Flags: TFlags16 absolute Pad7044;
 begin
   UpdateHoveredMapTile;
   if IsValidPackedMapPoint(MAP.PLong22(@HoveredTileX)^) then
@@ -1232,8 +1233,8 @@ begin
     SavedPoint.LowWord := HoveredTileX;
     SavedPoint.HighWord := HoveredTileY;
     DragPreviewActiveFlag := 1;
-    Flags.First := ReadBoundedTerrainBaseKind(HoveredTileX, HoveredTileY);
-    Flags.Second := ReadBoundedTerrainSlopeKind(HoveredTileX, HoveredTileY);
+    PointerInput.DragStartTerrainKind := ReadBoundedTerrainBaseKind(HoveredTileX, HoveredTileY);
+    PointerInput.DragStartSlopeKind := ReadBoundedTerrainSlopeKind(HoveredTileX, HoveredTileY);
   end;
 end;
 
@@ -1252,23 +1253,17 @@ end;
 { ADDRESS: MAIN 0x00103216 }
 function TryPlaceOwnedTileLine(Owner,SX,SY,EX,EY:Byte;
   var LastX,LastY:Byte;var NewCount:LongInt):Boolean;
-type
-  TMode16=packed record
-    Pad0:array[0..9]of Byte;
-    Value:Byte;
-  end;
 var
   X,Y:Byte;
   Changed:Boolean;
   StartDirection,EndDirection:Integer;
-  Mode:TMode16 absolute Pad7044;
 begin
   NewCount:=0;
   DATEN.G0056:=0;
   Changed:=False;
   DragPreviewStartX:=SX;
   DragPreviewStartY:=SY;
-  if (Mode.Value<>2) and (Mode.Value<>3) then
+  if (PointerInput.DragStartTerrainKind<>2) and (PointerInput.DragStartTerrainKind<>3) then
   begin
     if CanExtendConstructionDragLine(SX,SY) then
     begin
@@ -1478,33 +1473,19 @@ end;
 
 { ADDRESS: MAIN 0x00103c3c }
 procedure WriteConstructionDragState(var A0: File);
-type
-  TFlags16 = packed record
-    Pad: array[0..9] of Byte;
-    First, Second: Byte;
-  end;
-var
-  Flags: TFlags16 absolute Pad7044;
 {$I-}
 begin
-  BlockWrite(A0, Flags.First, 1);
-  BlockWrite(A0, Flags.Second, 1);
+  BlockWrite(A0, PointerInput.DragStartTerrainKind, 1);
+  BlockWrite(A0, PointerInput.DragStartSlopeKind, 1);
 end;
 {$I+}
 
 { ADDRESS: MAIN 0x00103c6d }
 procedure ReadConstructionDragState(var A0: File);
-type
-  TFlags16 = packed record
-    Pad: array[0..9] of Byte;
-    First, Second: Byte;
-  end;
-var
-  Flags: TFlags16 absolute Pad7044;
 {$I-}
 begin
-  BlockRead(A0, Flags.First, 1);
-  BlockRead(A0, Flags.Second, 1);
+  BlockRead(A0, PointerInput.DragStartTerrainKind, 1);
+  BlockRead(A0, PointerInput.DragStartSlopeKind, 1);
 end;
 {$I+}
 end.

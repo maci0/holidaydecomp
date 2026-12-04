@@ -22,15 +22,15 @@ type
     Tail: array[3..9] of LongInt;
   end;
   PBoard1 = ^TBoard1;
-function ComputeActorCompanyCharge(A0: Byte): LongInt;
+function ComputeActorCompanyCharge(ActorIndex: Byte): LongInt;
 function ComputeSelectedPropertyValueCharge: LongInt;
-function ComputeBuildingRepairCost(A0, A1: Byte): LongInt;
-function ComputeActorPropertyValue(A0: Byte): LongInt;
-function ComputeActorNetWorth(A0: Byte): LongInt;
+function ComputeBuildingRepairCost(TileKind, Condition: Byte): LongInt;
+function ComputeActorPropertyValue(ActorIndex: Byte): LongInt;
+function ComputeActorNetWorth(ActorIndex: Byte): LongInt;
 procedure UpdateClassZeroNodeKind36Tiles;
 procedure DispatchAccountingTick;
-procedure ReadAccountingStateFromFile(var A0: File);
-procedure WriteAccountingStateToFile(var A0: File);
+procedure ReadAccountingStateFromFile(var StateFile: File);
+procedure WriteAccountingStateToFile(var StateFile: File);
 procedure LoadAccountingTablesFromFile;
 procedure InitializeAccountingTables;
 procedure FreeAccountingTables;
@@ -48,7 +48,7 @@ uses DATEN, GFX, INFOBOXU, DATMENU, KOMPASS, DARSTELL, LADEN, HIGHSCOR, SCHLUSS,
 
 {$F-}
 { ADDRESS: MAIN 0x00010002 }
-function IsActorBankrupt(A0: Byte): Boolean;
+function IsActorBankrupt(ActorIndex: Byte): Boolean;
 type
   TState1 = packed record
     Pad: array[0..$7E]of Byte;
@@ -63,19 +63,19 @@ var
   State: PState1 absolute G6F24;
   Balance: TBalance1 absolute Pad64C2;
 begin
-  if State^.Flags[A0] <> 0 then
+  if State^.Flags[ActorIndex] <> 0 then
     IsActorBankrupt := False
-  else if A0 = 1 then
-    IsActorBankrupt := (ComputeActorNetWorth(A0) < -Balance.Value)
+  else if ActorIndex = 1 then
+    IsActorBankrupt := (ComputeActorNetWorth(ActorIndex) < -Balance.Value)
       and (GetFinanceAccountValue($5E, PFinanceWindowStateView(@FinanceMenuFormPtr^)) < 0)
   else
-    IsActorBankrupt := ComputeActorNetWorth(A0) < -Balance.Value;
+    IsActorBankrupt := ComputeActorNetWorth(ActorIndex) < -Balance.Value;
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x000100a2 }
-function SumActorKind109Value(A0: Byte): LongInt;
+function SumActorKind109Value(ActorIndex: Byte): LongInt;
 type
   PNode1 = ^TNode1;
   TNode1 = packed record
@@ -97,7 +97,7 @@ begin
   while Cursor <> nil do
   begin
     with Cursor^ do
-      if (K = $6D) and (TileOwnerIdMap^[X, Y] = A0) then
+      if (K = $6D) and (TileOwnerIdMap^[X, Y] = ActorIndex) then
         Total := Total + Value0C;
     Cursor := Cursor^.Next;
   end;
@@ -446,7 +446,7 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x000105d9 }
-function ComputeActorCompanyCharge(A0: Byte): LongInt;
+function ComputeActorCompanyCharge(ActorIndex: Byte): LongInt;
 type
   TStats1 = packed record
     Counts: array[1..60] of Byte;
@@ -460,7 +460,7 @@ type
 var
   Multiplier: TMultiplier1 absolute Pad64C2;
 begin
-  ComputeActorCompanyCharge := PStats1(G6F24)^.Amounts[A0] * PStats1(G6F24)^.Counts[A0]
+  ComputeActorCompanyCharge := PStats1(G6F24)^.Amounts[ActorIndex] * PStats1(G6F24)^.Counts[ActorIndex]
     * Multiplier.Value;
 end;
 
@@ -474,26 +474,29 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00010660 }
-function ComputeBuildingRepairCost(A0, A1: Byte): LongInt;
+function ComputeBuildingRepairCost(TileKind, Condition: Byte): LongInt;
 type
-  TFactor1 = packed record
-    Value: LongInt;
+  TRepairPriceView = packed record
+    Price: LongInt;
     Pad: array[4..15] of Byte;
   end;
-  TFactors1 = array[0..255] of TFactor1;
-  PFactors1 = ^TFactors1;
+  TRepairPrices = array[0..255] of TRepairPriceView;
+  PRepairPrices = ^TRepairPrices;
 var
-  Rate: LongInt absolute Pad64C2;
+  RepairRate: LongInt absolute Pad64C2;
 begin
-  ComputeBuildingRepairCost := (PFactors1(BuildingPricesPtr)^[A0].Value * ((127 - Integer(A1)) * Rate)) div 1000;
+  ComputeBuildingRepairCost := (PRepairPrices(BuildingPricesPtr)^[TileKind].Price * ((127 - Integer(Condition)) *
+    RepairRate)) div 1000;
 end;
 
 {$F-}
 { ADDRESS: MAIN 0x000106b6 }
-function ComputeClampedHalfPercentRatio(A0, A1: LongInt): Byte;
+function ComputeClampedHalfPercentRatio(Numerator, Denominator: LongInt): Byte;
+const
+  MaximumPercent = 100;
 begin
-  if A1 > 0 then
-    ComputeClampedHalfPercentRatio := MinInt32(100, MaxInt32(0, (A0 * 50) div A1))
+  if Denominator > 0 then
+    ComputeClampedHalfPercentRatio := MinInt32(MaximumPercent, MaxInt32(0, (Numerator * 50) div Denominator))
   else
     ComputeClampedHalfPercentRatio := 0;
 end;
@@ -501,41 +504,46 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00010709 }
-function InterpolateCategoryTargetValue(A0: Byte; A1: ShortInt): LongInt;
+function InterpolateCategoryTargetValue(Percent: Byte; CategoryIndex: ShortInt): LongInt;
 type
   TInterpolation1 = packed record
     Pad: array[0..$13] of Byte;
     Lower, Upper: array[0..10] of LongInt;
   end;
+const
+  PercentDivisor = 100;
 var
   State: TInterpolation1 absolute MapShift22;
 begin
-  InterpolateCategoryTargetValue := (LongInt(A0) * (State.Upper[A1] - State.Lower[A1])) div 100
-    + State.Lower[A1];
+  InterpolateCategoryTargetValue := (LongInt(Percent) * (State.Upper[CategoryIndex] - State.Lower[CategoryIndex]))
+    div PercentDivisor
+    + State.Lower[CategoryIndex];
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x00010776 }
-function ComputeCategoryValueRatioScore(N: LongInt; A0, A1: Byte): Byte;
+function ComputeCategoryValueRatioScore(ActualValue: LongInt; Percent, CategoryIndex: Byte): Byte;
+const
+  MaximumPercent = 100;
 var
-  U, T: LongInt;
+  RatioScore, TargetValue: LongInt;
 begin
-  T := InterpolateCategoryTargetValue(A0, A1);
-  if N > 0 then
-    U := (T * 50) div N
+  TargetValue := InterpolateCategoryTargetValue(Percent, CategoryIndex);
+  if ActualValue > 0 then
+    RatioScore := (TargetValue * 50) div ActualValue
   else
-    U := 100;
-  if U >= 50 then
-    ComputeCategoryValueRatioScore := MinInt32(100, MaxInt32(0, U))
+    RatioScore := MaximumPercent;
+  if RatioScore >= 50 then
+    ComputeCategoryValueRatioScore := MinInt32(MaximumPercent, MaxInt32(0, RatioScore))
   else
-    ComputeCategoryValueRatioScore := MinInt32(100, MaxInt32(0, (U - 25) * 2));
+    ComputeCategoryValueRatioScore := MinInt32(MaximumPercent, MaxInt32(0, (RatioScore - 25) * 2));
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x00010829 }
-function InterpolateBaseTargetValue(A0: Byte): LongInt;
+function InterpolateBaseTargetValue(Percent: Byte): LongInt;
 type
   TAccounting1 = packed record
     Pad: array[0..$07] of Byte;
@@ -543,36 +551,40 @@ type
     Gap: array[0..3] of Byte;
     Rate: LongInt;
   end;
+const
+  PercentDivisor = 100;
 var
   State: TAccounting1 absolute MapShift22;
 begin
-  InterpolateBaseTargetValue := (LongInt(A0) * State.Rate) div 100 + State.Base;
+  InterpolateBaseTargetValue := (LongInt(Percent) * State.Rate) div PercentDivisor + State.Base;
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x00010863 }
-function ComputeBaseValueRatioScore(N: LongInt; B: Byte): Byte;
+function ComputeBaseValueRatioScore(ActualValue: LongInt; Percent: Byte): Byte;
+const
+  MaximumPercent = 100;
 var
-  U, T: LongInt;
+  RatioScore, TargetValue: LongInt;
 begin
-  if N = 0 then
-    ComputeBaseValueRatioScore := 100
+  if ActualValue = 0 then
+    ComputeBaseValueRatioScore := MaximumPercent
   else
   begin
-    T := InterpolateBaseTargetValue(B);
-    U := (T * 50) div N;
-    if U >= 50 then
-      ComputeBaseValueRatioScore := MinInt32(100, MaxInt32(0, U))
+    TargetValue := InterpolateBaseTargetValue(Percent);
+    RatioScore := (TargetValue * 50) div ActualValue;
+    if RatioScore >= 50 then
+      ComputeBaseValueRatioScore := MinInt32(MaximumPercent, MaxInt32(0, RatioScore))
     else
-      ComputeBaseValueRatioScore := MinInt32(100, MaxInt32(0, (U - 25) * 2));
+      ComputeBaseValueRatioScore := MinInt32(MaximumPercent, MaxInt32(0, (RatioScore - 25) * 2));
   end;
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x00010907 }
-function QuantizeCategoryValueBand(A0: LongInt; A1: ShortInt): Byte;
+function QuantizeCategoryValueBand(Value: LongInt; CategoryIndex: ShortInt): Byte;
 type
   TInterpolation1 = packed record
     Pad: array[0..$13] of Byte;
@@ -582,13 +594,13 @@ var
   State: TInterpolation1 absolute MapShift22;
 begin
   QuantizeCategoryValueBand := MinInt32(9, MaxInt32(0,
-    ((A0 - State.Lower[A1]) * 10) div State.Upper[A1] - State.Lower[A1]));
+    ((Value - State.Lower[CategoryIndex]) * 10) div State.Upper[CategoryIndex] - State.Lower[CategoryIndex]));
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x0001097f }
-function QuantizeBaseValueBand(A0: LongInt): Byte;
+function QuantizeBaseValueBand(Value: LongInt): Byte;
 type
   TAccounting1 = packed record
     Pad: array[0..$07] of Byte;
@@ -599,7 +611,7 @@ type
 var
   State: TAccounting1 absolute MapShift22;
 begin
-  QuantizeBaseValueBand := MinInt32(9, MaxInt32(0, ((A0 - State.Base) * 10) div State.Rate));
+  QuantizeBaseValueBand := MinInt32(9, MaxInt32(0, ((Value - State.Base) * 10) div State.Rate));
 end;
 {$F+}
 
@@ -626,7 +638,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00010a56 }
-function ComputeBuildingCurrentValue(A0: Pointer): LongInt;
+function ComputeBuildingCurrentValue(BuildingNode: Pointer): LongInt;
 type
   TInput1 = packed record
     K, B1: Byte;
@@ -648,7 +660,7 @@ type
   TDivisors1 = array[0..255] of TDivisor1;
   PDivisors1 = ^TDivisors1;
 begin
-  with PInput1(A0)^ do
+  with PInput1(BuildingNode)^ do
     if PDivisors1(BuildingAttributesPtr)^[K].Value > 0 then
       ComputeBuildingCurrentValue := (PFactors1(BuildingPricesPtr)^[K].Value * B1) div
     PDivisors1(BuildingAttributesPtr)^[K].Value
@@ -658,7 +670,7 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x00010b0b }
-function ComputeActorPropertyValue(A0: Byte): LongInt;
+function ComputeActorPropertyValue(ActorIndex: Byte): LongInt;
 type
   PNode1 = ^TNode1;
   TNode1 = packed record
@@ -695,7 +707,7 @@ begin
   while CursorA <> nil do
   begin
     with CursorA^ do
-      if TileOwnerIdMap^[X, Y] = A0 then
+      if TileOwnerIdMap^[X, Y] = ActorIndex then
         Total := ComputeBuildingCurrentValue(CursorA) + Total;
     CursorA := CursorA^.Next;
   end;
@@ -703,7 +715,7 @@ begin
   while CursorB <> nil do
   begin
     with CursorB^ do
-      if TileOwnerIdMap^[X, Y] = A0 then
+      if TileOwnerIdMap^[X, Y] = ActorIndex then
         Total := ComputeBuildingCurrentValue(CursorB) + Total;
     CursorB := CursorB^.Next;
   end;
@@ -711,7 +723,7 @@ begin
   while CursorC <> nil do
   begin
     with CursorC^ do
-      if TileOwnerIdMap^[X, Y] = A0 then
+      if TileOwnerIdMap^[X, Y] = ActorIndex then
         Total := PFactors1(BuildingPricesPtr)^[K7].Value + Total;
     CursorC := CursorC^.Next;
   end;
@@ -719,12 +731,12 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00010c6e }
-function ComputeActorNetWorth(A0: Byte): LongInt;
+function ComputeActorNetWorth(ActorIndex: Byte): LongInt;
 var
   Base, Delta: LongInt;
 begin
-  Base := ClampNonNegative(ComputeActorPropertyValue(A0));
-  Delta := GetActorBalance(A0) - SEG15.GetActorLoanBalance(A0);
+  Base := ClampNonNegative(ComputeActorPropertyValue(ActorIndex));
+  Delta := GetActorBalance(ActorIndex) - SEG15.GetActorLoanBalance(ActorIndex);
   if Delta > 0 then
   begin
     if (MaxLongInt - Delta - Base) < 0 then
@@ -738,7 +750,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00010d10 }
-function NormalizeScorePercent(A0: LongInt; A1: ShortInt): LongInt;
+function NormalizeScorePercent(Score: LongInt; BoundsIndex: ShortInt): LongInt;
 type
   TValues1 = array[0..0] of LongInt;
   PValues1 = ^TValues1;
@@ -746,21 +758,23 @@ type
     Pad: array[0..$3B] of Byte;
     Lower, Upper, PercentLower, PercentUpper: PValues1;
   end;
+const
+  MaximumPercent = 100;
 var
   Bounds: TBounds1 absolute Pad0D94;
 begin
-  if (Bounds.PercentLower^[A1] = 0) and (Bounds.PercentUpper^[A1] = 100) then
-    NormalizeScorePercent := MaxInt32(0, MinInt32(100, A0))
+  if (Bounds.PercentLower^[BoundsIndex] = 0) and (Bounds.PercentUpper^[BoundsIndex] = MaximumPercent) then
+    NormalizeScorePercent := MaxInt32(0, MinInt32(MaximumPercent, Score))
   else
-    NormalizeScorePercent := MaxInt32(0, MinInt32(100,
-      ((A0 - Bounds.PercentLower^[A1]) * 100)
-      div (Bounds.PercentUpper^[A1] - Bounds.PercentLower^[A1])));
+    NormalizeScorePercent := MaxInt32(0, MinInt32(MaximumPercent,
+      ((Score - Bounds.PercentLower^[BoundsIndex]) * MaximumPercent)
+      div (Bounds.PercentUpper^[BoundsIndex] - Bounds.PercentLower^[BoundsIndex])));
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x00010de9 }
-function ApplyWeightedScoreFactor(A0, A1: LongInt; A2: ShortInt): LongInt;
+function ApplyWeightedScoreFactor(Score, Factor: LongInt; WeightIndex: ShortInt): LongInt;
 type
   TValues1 = array[0..0] of LongInt;
   PValues1 = ^TValues1;
@@ -768,18 +782,20 @@ type
     Pad: array[0..$3B] of Byte;
     Lower, Upper, PercentLower, PercentUpper: PValues1;
   end;
+const
+  MaximumPercent = 100;
 var
   Bounds: TBounds1 absolute Pad0D94;
 begin
-  ApplyWeightedScoreFactor := MaxInt32(0, MinInt32(100,
-    (((Bounds.Upper^[A2] - Bounds.Lower^[A2]) * A0)
-      + ((Bounds.Lower^[A2] * A0 * A1) div 50)) div Bounds.Upper^[A2]));
+  ApplyWeightedScoreFactor := MaxInt32(0, MinInt32(MaximumPercent,
+    (((Bounds.Upper^[WeightIndex] - Bounds.Lower^[WeightIndex]) * Score)
+      + ((Bounds.Lower^[WeightIndex] * Score * Factor) div 50)) div Bounds.Upper^[WeightIndex]));
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x00010ea1 }
-function BlendTowardTargetScore(A0, A1: LongInt; A2: ShortInt): LongInt;
+function BlendTowardTargetScore(CurrentScore, TargetScore: LongInt; WeightIndex: ShortInt): LongInt;
 type
   TValues1 = array[0..0] of LongInt;
   PValues1 = ^TValues1;
@@ -787,18 +803,20 @@ type
     Pad: array[0..$3B] of Byte;
     Lower, Upper, PercentLower, PercentUpper: PValues1;
   end;
+const
+  MaximumPercent = 100;
 var
   Bounds: TBounds1 absolute Pad0D94;
 begin
-  BlendTowardTargetScore := MaxInt32(0, MinInt32(100,
-    A0 + (((A1 - A0) * Bounds.Lower^[A2] + (Bounds.Upper^[A2] div 2))
-      div Bounds.Upper^[A2])));
+  BlendTowardTargetScore := MaxInt32(0, MinInt32(MaximumPercent,
+    CurrentScore + (((TargetScore - CurrentScore) * Bounds.Lower^[WeightIndex] + (Bounds.Upper^[WeightIndex] div 2))
+      div Bounds.Upper^[WeightIndex])));
 end;
 {$F+}
 
 {$F-}
 { ADDRESS: MAIN 0x00010f37 }
-procedure UpdateRegionCompositeScores(A0:Pointer);
+procedure UpdateRegionCompositeScores(RegionState:Pointer);
 type
   TStructure1=packed record
     Kind:Byte;
@@ -847,8 +865,8 @@ var
   I:Integer;
   Cursor:PLink1 absolute G4C86;
 begin
-  if A0<>nil then
-    with PState1(A0)^ do
+  if RegionState<>nil then
+    with PState1(RegionState)^ do
     begin
       if Count352>0 then
       begin
@@ -927,7 +945,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000115dd }
-procedure AdjustOriginActorsNearClearRegionTile(A0: Word);
+procedure AdjustOriginActorsNearClearRegionTile(ActorKind: Word);
 type
   TState1 = packed record
     Pad0: array[0..2]of Byte;
@@ -948,7 +966,7 @@ begin
   if (Integer(B15) - 1) div 20 >= Level then
   begin
     if FindClearRegionTileDistance(10, X3, Y5, X3 + 1, Y5 + 1, @Y, @X) <> $FFFF then
-      if ANIM.TrySpawnOriginLinkedActor(Coord, X, Y, A0) then
+      if ANIM.TrySpawnOriginLinkedActor(Coord, X, Y, ActorKind) then
         PrimaryActorTileStateMap^[X3, Y5] := Level + 1;
   end
   else if ((Integer(B15) - 1) div 20 < Level - 1) and (Level <> 0) then
@@ -959,7 +977,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000116be }
-procedure AdjustOriginActorsNearClearType2Tile(A0: Word);
+procedure AdjustOriginActorsNearClearType2Tile(ActorKind: Word);
 type
   TState1 = packed record
     Pad0: array[0..2]of Byte;
@@ -980,7 +998,7 @@ begin
   if (Integer(B15) - 1) div 20 >= Level then
   begin
     if FindClearType2TileDistance(10, X3, Y5, X3 + 1, Y5 + 1, @Y, @X) <> $FFFF then
-      if ANIM.TrySpawnOriginLinkedActor(Coord, X, Y, A0) then
+      if ANIM.TrySpawnOriginLinkedActor(Coord, X, Y, ActorKind) then
         PrimaryActorTileStateMap^[X3, Y5] := Level + 1;
   end
   else if ((Integer(B15) - 1) div 20 < Level - 1) and (Level <> 0) then
@@ -991,15 +1009,15 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x0001179f }
-function IsClearGroundTileInRegion(A0: Word; A1, A2: Integer): Boolean;
+function IsClearGroundTileInRegion(RegionId: Word; X, Y: Integer): Boolean;
 var
   Flag: Boolean;
 begin
   Flag := False;
-  if IsValidMapPoint(A1, A2) and (GetRegionIdAtCell(A1, A2) = A0)
-    and (TerrainBaseKindMap^[A1, A2] = 0) and (TerrainSlopeKindMap^[A1, A2] = $10)
-    and (StructureTileKindMap^[A1, A2] = $FF) and (TileOwnerIdMap^[A1, A2] = 0)
-    and (TerrainHeightMap^[A1, A2] = 1) then
+  if IsValidMapPoint(X, Y) and (GetRegionIdAtCell(X, Y) = RegionId)
+    and (TerrainBaseKindMap^[X, Y] = 0) and (TerrainSlopeKindMap^[X, Y] = $10)
+    and (StructureTileKindMap^[X, Y] = $FF) and (TileOwnerIdMap^[X, Y] = 0)
+    and (TerrainHeightMap^[X, Y] = 1) then
     Flag := True;
   IsClearGroundTileInRegion := Flag;
 end;
@@ -1008,32 +1026,34 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00011848 }
-function FindClearGroundAroundFootprint(A0, A1: Integer; var A2: LongInt): Boolean;
+function FindClearGroundAroundFootprint(AnchorY, AnchorX: Integer; var Position: LongInt): Boolean;
 type
-  TDesc1 = packed record
+  TFootprintDimensions = packed record
     Pad0: array[0..5] of Byte;
-    F6, F8: Integer;
+    Width, Height: Integer;
     PadA: array[0..5] of Byte;
   end;
-  TDescs1 = array[0..255] of TDesc1;
-  PDescs1 = ^TDescs1;
+  TFootprintDimensionTable = array[0..255] of TFootprintDimensions;
+  PFootprintDimensionTable = ^TFootprintDimensionTable;
   TPair1 = packed record
     LowWord, HighWord: Integer;
   end;
+const
+  MaximumSearchRadius = 6;
 var
   Key: Word;
   X, Y, Radius: Integer;
   Found: Boolean;
   StartX, StartY, EndX, EndY: Integer;
 begin
-  StartX := A1;
-  StartY := A0;
-  EndX := PDescs1(Sel10Board)^[StructureTileKindMap^[StartX, StartY]].F6 + StartX - 1;
-  EndY := PDescs1(Sel10Board)^[StructureTileKindMap^[StartX, StartY]].F8 + StartY - 1;
+  StartX := AnchorX;
+  StartY := AnchorY;
+  EndX := PFootprintDimensionTable(Sel10Board)^[StructureTileKindMap^[StartX, StartY]].Width + StartX - 1;
+  EndY := PFootprintDimensionTable(Sel10Board)^[StructureTileKindMap^[StartX, StartY]].Height + StartY - 1;
   Key := GetRegionIdAtCell(StartX, StartY);
   Found := False;
   Radius := 1;
-  while (not Found) and (Radius <= 6) do
+  while (not Found) and (Radius <= MaximumSearchRadius) do
   begin
     X := StartX - Radius;
     while (not Found) and (X <= EndX + Radius) do
@@ -1090,8 +1110,8 @@ begin
     FindClearGroundAroundFootprint := False
   else
   begin
-    TPair1(A2).LowWord := X;
-    TPair1(A2).HighWord := Y;
+    TPair1(Position).LowWord := X;
+    TPair1(Position).HighWord := Y;
   end;
 end;
 
@@ -1175,7 +1195,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00011aea }
-procedure AdjustStoredKind36TileCount(A0: Byte);
+procedure AdjustStoredKind36TileCount(TargetCount: Byte);
 type
   TState1 = packed record
     Pad: array[0..$2A]of Byte;
@@ -1186,16 +1206,16 @@ var
   State: PState1 absolute G4C8A;
 begin
   with State^ do
-    if Count < A0 then
+    if Count < TargetCount then
       AddKind36TileNearNode
-    else if Count > A0 then
+    else if Count > TargetCount then
       RemoveLastStoredKind36Tile
     else
       case Random(5) of
-        0: if A0 < 5 then AddKind36TileNearNode;
-        1: if A0 > 0 then RemoveLastStoredKind36Tile;
+        0: if TargetCount < 5 then AddKind36TileNearNode;
+        1: if TargetCount > 0 then RemoveLastStoredKind36Tile;
       else
-        if A0 > 0 then RandomizeStoredKind36TileVariant;
+        if TargetCount > 0 then RandomizeStoredKind36TileVariant;
       end;
 end;
 {$F+}
@@ -1234,7 +1254,7 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x00011bf7 }
-procedure RunAccountingPhase(A0:Word);
+procedure RunAccountingPhase(Phase:Word);
 type
   PState1=^TState1;PNodeA1=^TNodeA1;PNodeB1=^TNodeB1;
   PRefA1=^TRefA1;PRefB1=^TRefB1;
@@ -1303,7 +1323,7 @@ var
   PolicyRoot:TPolicyRoot1 absolute Pad1786;
   Notices:Pointer absolute Pad6536;
 begin
-  case A0 of
+  case Phase of
     2:begin
       for G.I:=1 to Init.Owners do
       begin
@@ -2253,7 +2273,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0001539f }
-procedure ReadAccountingStateFromFile(var A0: File);
+procedure ReadAccountingStateFromFile(var StateFile: File);
 type
   TStream1 = packed record
     Pad: array[0..$01]of Byte;
@@ -2275,24 +2295,24 @@ var
   Bounds: TBounds1 absolute Pad0D94;
 {$I-}
 begin
-  BlockRead(A0, DATEN.Pair004C[0], 1);
-  BlockRead(A0, Stream.Mark, 2);
-  BlockRead(A0, Stream.Tick, 4);
-  BlockRead(A0, Stream.BaseLower, 4);
-  BlockRead(A0, Stream.BaseUpper, 4);
-  BlockRead(A0, Stream.Rate, 4);
-  BlockRead(A0, Stream.Lower, 44);
-  BlockRead(A0, Stream.Upper, 44);
-  BlockRead(A0, Block, 384);
-  BlockRead(A0, Bounds.Lower^, 152);
-  BlockRead(A0, Bounds.Upper^, 152);
-  BlockRead(A0, Bounds.PercentLower^, 152);
-  BlockRead(A0, Bounds.PercentUpper^, 152);
+  BlockRead(StateFile, DATEN.Pair004C[0], 1);
+  BlockRead(StateFile, Stream.Mark, 2);
+  BlockRead(StateFile, Stream.Tick, 4);
+  BlockRead(StateFile, Stream.BaseLower, 4);
+  BlockRead(StateFile, Stream.BaseUpper, 4);
+  BlockRead(StateFile, Stream.Rate, 4);
+  BlockRead(StateFile, Stream.Lower, 44);
+  BlockRead(StateFile, Stream.Upper, 44);
+  BlockRead(StateFile, Block, 384);
+  BlockRead(StateFile, Bounds.Lower^, 152);
+  BlockRead(StateFile, Bounds.Upper^, 152);
+  BlockRead(StateFile, Bounds.PercentLower^, 152);
+  BlockRead(StateFile, Bounds.PercentUpper^, 152);
 end;
 {$I+}
 
 { ADDRESS: MAIN 0x000154c0 }
-procedure WriteAccountingStateToFile(var A0: File);
+procedure WriteAccountingStateToFile(var StateFile: File);
 type
   TStream1 = packed record
     Pad: array[0..$01]of Byte;
@@ -2314,19 +2334,19 @@ var
   Bounds: TBounds1 absolute Pad0D94;
 {$I-}
 begin
-  BlockWrite(A0, DATEN.Pair004C[0], 1);
-  BlockWrite(A0, Stream.Mark, 2);
-  BlockWrite(A0, Stream.Tick, 4);
-  BlockWrite(A0, Stream.BaseLower, 4);
-  BlockWrite(A0, Stream.BaseUpper, 4);
-  BlockWrite(A0, Stream.Rate, 4);
-  BlockWrite(A0, Stream.Lower, 44);
-  BlockWrite(A0, Stream.Upper, 44);
-  BlockWrite(A0, Block, 384);
-  BlockWrite(A0, Bounds.Lower^, 152);
-  BlockWrite(A0, Bounds.Upper^, 152);
-  BlockWrite(A0, Bounds.PercentLower^, 152);
-  BlockWrite(A0, Bounds.PercentUpper^, 152);
+  BlockWrite(StateFile, DATEN.Pair004C[0], 1);
+  BlockWrite(StateFile, Stream.Mark, 2);
+  BlockWrite(StateFile, Stream.Tick, 4);
+  BlockWrite(StateFile, Stream.BaseLower, 4);
+  BlockWrite(StateFile, Stream.BaseUpper, 4);
+  BlockWrite(StateFile, Stream.Rate, 4);
+  BlockWrite(StateFile, Stream.Lower, 44);
+  BlockWrite(StateFile, Stream.Upper, 44);
+  BlockWrite(StateFile, Block, 384);
+  BlockWrite(StateFile, Bounds.Lower^, 152);
+  BlockWrite(StateFile, Bounds.Upper^, 152);
+  BlockWrite(StateFile, Bounds.PercentLower^, 152);
+  BlockWrite(StateFile, Bounds.PercentUpper^, 152);
 end;
 {$I+}
 
@@ -2349,7 +2369,7 @@ var
   I: ShortInt;
   Bounds: TBounds1 absolute Pad0D94;
   Arithmetic: TArithmetic1 absolute MapShift22;
-  Counter: ShortInt absolute G4CAE;
+  CategoryIndex: ShortInt absolute G4CAE;
   FilePath: String[144] absolute G4DE2;
 {$I-}
 begin
@@ -2369,12 +2389,12 @@ begin
   ReadLn(F, Arithmetic.BaseUpper);
   Arithmetic.Rate := Arithmetic.BaseUpper - Arithmetic.BaseLower;
   ReadLn(F);
-  for Counter := 0 to 9 do
-    Read(F, Arithmetic.Lower[Counter]);
+  for CategoryIndex := 0 to 9 do
+    Read(F, Arithmetic.Lower[CategoryIndex]);
   ReadLn(F);
   ReadLn(F);
-  for Counter := 0 to 9 do
-    Read(F, Arithmetic.Upper[Counter]);
+  for CategoryIndex := 0 to 9 do
+    Read(F, Arithmetic.Upper[CategoryIndex]);
   Close(F);
 end;
 {$I+}

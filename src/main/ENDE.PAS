@@ -467,11 +467,7 @@ var
   Reserved: Byte; { Preserve the native gap before the second counter. }
   J: ShortInt;
 begin
-{$IFDEF ENGLISH}
-  Assign(F, PRoot3DC4(@MAP.UpgradeDirectoryPath)^ + 'Sonstige.txt');
-{$ELSE}
   Assign(F, PRoot3DC4(@MAP.AuktionTxt[0])^ + 'Sonstige.txt');
-{$ENDIF}
   Reset(F);
   ReadLn(F);
   ReadLn(F, PLong3DC4(@MAP.TileAnchorB[$100])^);

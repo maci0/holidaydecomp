@@ -6615,7 +6615,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(body.count(".Sound <> 'kein'"), 1)
         self.assertEqual(body.count('WinProcs.BitBlt('), 9)
         self.assertEqual(body.count('PlayMonitorVideo(Names^[Queue^[MAP.SelectedNewsIndex].Kind].Video);'), 2)
-        self.assertEqual(body.count('(Words.Value <> 2) and (Words.Value <> 3) and (MAP.NewsVideoPlaying = 1)'), 2)
+        self.assertEqual(body.count('(Playback.Phase <> 2) and (Playback.Phase <> 3) and (MAP.NewsVideoPlaying = 1)'), 2)
         self.assertEqual(body.count('(TV.MediaPlayer1.Length = TV.MediaPlayer1.Position) and (MAP.NewsVideoPlaying = 1)'), 2)
 
     def test_house_video_start_restores_timer_and_enabled_state(self) -> None:
@@ -6820,7 +6820,7 @@ class NativeRecoveryTest(unittest.TestCase):
                          0x65BA: ('Pad653E', 0x7C), 0x6FCE: ('Pad6FCE', 0),
                          0x6FD0: ('Pad6FCE', 2), 0x6FD2: ('Pad6FCE', 4), 0x6FD4: ('Pad6FCE', 6),
                          0x6FF2: ('Pad6FF2', 0), 0x6FF6: ('SortPad17', 0),
-                         0x6FF8: ('SortPad17', 2), 0x704E: ('Pad7044', 10)})
+                         0x6FF8: ('SortPad17', 2), 0x704E: ('PointerInputStorage', 10)})
         bindings.update({0x66CE: ('StartNormalModeCaption', 0), 0x67CE: ('StartScenarioModeCaption', 0),
                          0x6ECE: ('StartScenarioModeActive', 0)})
         form_owner = symbols['ENDE.RestoreReleasedEndMenuButton'][0]
@@ -7892,7 +7892,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     if decl == 'procedure StopMonitorVideo;')
         self.assertEqual(re.findall(r'TV\.([A-Za-z0-9]+\.[A-Za-z0-9]+);', body),
                          ['Panel1.Hide', 'MediaPlayer1.Eject', 'MediaPlayer1.Close', 'MediaPlayer2.Close'])
-        self.assertIn('Words.Value := 2;', body)
+        self.assertIn('Playback.Phase := 2;', body)
         self.assertIn('if MAP.NewsSpeechOpen = 1 then', body)
         self.assertIn('SetWaveOutputVolume(MAP.WaveEffectsVolume);', body)
 

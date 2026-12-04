@@ -1966,3 +1966,16 @@ kind = "DATA"
 note = "Two-byte view of configured computer opponent count and the inclusive last configured actor index. Scenario startup sets the latter to one plus the opponent count, and the save stream retains the two bytes in order."
 updated_by = "data"
 updated_at = "2026-12-04T04:17:55+00:00"
+
+["MAIN.0x00227044"]
+storage_kind = "alias"
+backing = "PointerInputStorage"
+type = "TPointerInputState"
+name = "PointerInput"
+size = 12
+section = ".bss"
+file = "src/main/MAP.PAS"
+kind = "GLOBAL"
+note = "Packed nonallocating view of the existing pointer input block. Four signed mouse coordinates occupy offsets 0, 2, 4 and 6. Shift bits occupy offset 8. The role of offset 9 is unresolved. The saved drag start terrain and slope kinds occupy offsets 10 and 11."
+updated_by = "data"
+updated_at = "2026-12-04T04:23:26+00:00"
