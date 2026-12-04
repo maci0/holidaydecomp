@@ -68,14 +68,14 @@ type
     PressedSummaryButtonBitmap: TObject;
   end;
   PEndingBitmapView = ^TEndingBitmapView;
-  TDispatchBlock13 = packed record
+  TEndingSummaryButtonView = packed record
     Dispatch: OPTIONEN.TControlDispatchView;
     Flag: Byte;
     BitmapA, BitmapB: Pointer;
     Text: string;
     Tail: Word;
   end;
-  TDispatchSmallBlock13 = packed record
+  TEndingSummaryLabelView = packed record
     Dispatch: OPTIONEN.TControlDispatchView;
     Text: string;
     A, B: Word;
@@ -89,8 +89,8 @@ type
     MusikPlayer: TMediaPlayer;
     Image1: TImage;
     Bitmaps: array[0..3] of TBitmap;
-    SummaryButtons: array[1..5] of TDispatchBlock13;
-    SummaryLabels: array[1..8] of TDispatchSmallBlock13;
+    SummaryButtons: array[1..5] of TEndingSummaryButtonView;
+    SummaryLabels: array[1..8] of TEndingSummaryLabelView;
     MusicWasEnabled, MovieExitMode, FilmPlaying, MusicActive: Byte;
   end;
   PEndingWindowView = ^TEndingWindowView;
@@ -145,7 +145,7 @@ type
     Image1: TImage;
   private
     DispatchPrefix: array[0..15] of Byte;
-    SummaryButtons: array[1..5] of TDispatchBlock13;
+    SummaryButtons: array[1..5] of TEndingSummaryButtonView;
     UnrecoveredState: array[0..2171] of Byte;
   published
     procedure BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
@@ -160,14 +160,8 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-{$IFDEF ENGLISH}
 uses HELP, ABRECHNE, MIDIPLAY, BAUMENU, SCHIRM, ENDE, WASNUN, PAUSE, GFX, GAMELOAD, DATMENU,
   MONITOR, WAVEFX, HIGHSCOR, GELDMENU, SOUND, MAP;
-{$ELSE}
-uses MIDIPLAY, ABRECHNE, BAUMENU, SCHIRM, ENDE, GFX, DATMENU, MONITOR, HIGHSCOR, GELDMENU, WASNUN,
-  PAUSE, HELP, SOUND, MAP;
-{$ENDIF}
-
 {$ELSE}
 uses ABRECHNE, BAUMENU, SCHIRM, ENDE, GFX, DATMENU, MONITOR, HIGHSCOR, GELDMENU, WASNUN, PAUSE,
   HELP, SOUND, MAP;

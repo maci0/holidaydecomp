@@ -235,14 +235,8 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-{$IFDEF ENGLISH}
 uses WINPROCS, WINTYPES, SESSION, HELP, MIDIPLAY, BAUMENU, SCHIRM, ENDE, WASNUN, PAUSE, GFX,
   DATMENU, WAVEFX, HIGHSCOR, SCHLUSS, CREDIT, ANIM, SOUND, MAP;
-{$ELSE}
-uses WinProcs, WinTypes, SESSION, MIDIPLAY, BAUMENU, SCHIRM, ENDE, GFX, DATMENU, HIGHSCOR, SCHLUSS,
-  CREDIT, WASNUN, PAUSE, HELP, ANIM, SOUND, MAP;
-{$ENDIF}
-
 {$ELSE}
 uses WinProcs, WinTypes, BAUMENU, SCHIRM, ENDE, GFX, DATMENU, HIGHSCOR, SCHLUSS, CREDIT, WASNUN,
   PAUSE, HELP, ANIM, SOUND, MAP;
@@ -421,11 +415,11 @@ type
   TOptionsFormSlotView = packed record Pad: array[0..7] of Byte; Value: POptionsWidgetView; end;
   PBackgroundMusicPlayerView = ^TBackgroundMusicPlayerView;
   TBackgroundMusicPlayerView = packed record Pad: array[0..$187] of Byte; Player: TMediaPlayer; end;
-  TTrackName12 = string[12];
-  TTrackNames12 = array[0..6] of TTrackName12;
-  TTrackFilenameDataView = packed record Pad3000: array[0..$1D5] of Byte; Names: TTrackNames12; end;
-  TMusicPath12 = string[144];
-  PMusicPath12 = ^TMusicPath12;
+  TTrackFilename = string[12];
+  TTrackFilenames = array[0..6] of TTrackFilename;
+  TTrackFilenameDataView = packed record Pad3000: array[0..$1D5] of Byte; Names: TTrackFilenames; end;
+  TMusicPath = string[144];
+  PMusicPath = ^TMusicPath;
 var
   Tracks: TMusicTrackFlagsView absolute MAP.EndingMusicStateView;
   Options: TOptionsFormSlotView absolute MAP.Pad6ED4;
@@ -452,7 +446,7 @@ begin
       Music^.Player.Close;
     end;
     Tracks.SelectedTrackIndex := TrackNumber - 1;
-    Music^.Player.FileName := PMusicPath12(@MAP.Pad4E8C[$7A])^ + TrackData.Names[TrackNumber - 1];
+    Music^.Player.FileName := PMusicPath(@MAP.Pad4E8C[$7A])^ + TrackData.Names[TrackNumber - 1];
     if DATEN.Pair005A[1] <> 0 then
     begin
       Music^.Player.Open;

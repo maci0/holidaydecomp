@@ -2359,9 +2359,9 @@ updated_at = "2026-12-03T06:57:14+00:00"
 size = 46
 note = "Source body: candidate; not a byte-match verdict."
 kind = "FUNCTION"
-name = "TBaumenue.M2C71"
+name = "TBaumenue.CollapseBuildMenu"
 file = "src/main/BAUMENU.PAS"
-symbol = "TBaumenue.M2C71"
+symbol = "TBaumenue.CollapseBuildMenu"
 updated_by = "rehome"
 updated_at = "2026-12-02T10:21:02+00:00"
 

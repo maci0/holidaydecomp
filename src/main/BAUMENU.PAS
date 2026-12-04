@@ -112,8 +112,8 @@ type
   TBaumenue = class(TForm)
     Baumenuebild: TImage;
   public
-    { Descriptive name for the native 3:2C71 receiver helper; DATEN calls it too. }
-    procedure M2C71;
+    { Called by menu handlers and other units when the build menu must collapse. }
+    procedure CollapseBuildMenu;
   private
     { shortcut: opaque private storage; name fields as accesses are recovered. }
     UnrecoveredState: array[0..126] of Byte;
@@ -129,14 +129,8 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-{$IFDEF ENGLISH}
 uses WINPROCS, WINTYPES, MMSYSTEM, SESSION, BACKGROU, DATEN, MAPTOOLS, SCHIRM, ENDE, GFX, DARSTELL,
   WAVEFX, SCHLUSS, SOUND, MAP;
-{$ELSE}
-uses WinProcs, WinTypes, MMSystem, SESSION, BACKGROU, DATEN, SCHIRM, ENDE, GFX, DARSTELL, SCHLUSS,
-  SOUND, MAP;
-{$ENDIF}
-
 {$ELSE}
 uses WinProcs, WinTypes, MMSystem, BACKGROU, DATEN, SCHIRM, ENDE, GFX, DARSTELL, SCHLUSS, SOUND,
   MAP;
@@ -229,7 +223,7 @@ SOUND.PlaySoundEffect
 {$ENDIF}
 (8);
       if ssDouble in Shift then
-        TBaumenue(MAP.BuildMenuFormPtr).M2C71;
+        TBaumenue(MAP.BuildMenuFormPtr).CollapseBuildMenu;
     end
     else if HitTestBuildMenuControl(X, Y, 31, PBuildHit3(Self)^) then
     begin
@@ -316,7 +310,7 @@ SESSION.DeactivateModeAndSelectDefault
 DATEN.DeactivateModeAndSelectDefault
 {$ENDIF}
 (UnrecoveredState[$2D]);
-        TBaumenue(MAP.BuildMenuFormPtr).M2C71;
+        TBaumenue(MAP.BuildMenuFormPtr).CollapseBuildMenu;
       end;
     end
     else if UnrecoveredState[$6B] = 29 then
@@ -339,7 +333,7 @@ SESSION.DeactivateModeAndSelectDefault
 DATEN.DeactivateModeAndSelectDefault
 {$ENDIF}
 (UnrecoveredState[$2D]);
-        TBaumenue(MAP.BuildMenuFormPtr).M2C71;
+        TBaumenue(MAP.BuildMenuFormPtr).CollapseBuildMenu;
       end;
     end
     else if UnrecoveredState[$6B] = 31 then
@@ -355,7 +349,7 @@ SOUND.PlaySoundEffect
 (10);
       if HitTestBuildMenuControl(X, Y, 31, PBuildHit3(Self)^) then
       begin
-        TBaumenue(MAP.BuildMenuFormPtr).M2C71;
+        TBaumenue(MAP.BuildMenuFormPtr).CollapseBuildMenu;
       end;
     end
     else if UnrecoveredState[$6B] = 10 then
@@ -1124,7 +1118,7 @@ SOUND.PlaySoundEffect
 end;
 
 { ADDRESS: MAIN 0x00032c71 }
-procedure TBaumenue.M2C71;
+procedure TBaumenue.CollapseBuildMenu;
 begin
 
 {$IFDEF ENGLISH}
@@ -1265,9 +1259,9 @@ SESSION.DeactivateModeAndSelectDefault
 DATEN.DeactivateModeAndSelectDefault
 {$ENDIF}
 (UnrecoveredState[$2D]);
-      M2C71;
+      CollapseBuildMenu;
     end;
-    $0D: M2C71;
+    $0D: CollapseBuildMenu;
     $20: TControl(MAP.MainScreenFormPtr).BringToFront;
   end;
 end;

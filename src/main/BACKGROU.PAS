@@ -47,16 +47,9 @@ const ShutdownObjectCount = 9;
 implementation
 
 {$IFDEF ENGLISH}
-{$IFDEF ENGLISH}
 uses STATEIO, DUMMY, HELP, DATEN, MIDIPLAY, BAUMENU, SCHIRM, ENDE, TIMEEVNT, AUKTION, WASNUN,
   PAUSE, SABOTAGE, GFX, INFOBOXU, GAMELOAD, DATMENU, KOMPASS, MONITOR, DARSTELL, START, LADEN,
   WAVEFX, HIGHSCOR, SCHLUSS, GELDMENU, SEG15, UBERMENU, SOUND, BAUEN, MAP, UEMAP2, SEG24;
-{$ELSE}
-uses STATEIO, MIDIPLAY, DUMMY, DATEN, BAUMENU, SCHIRM, ENDE, TIMEEVNT, AUKTION, SABOTAGE, GFX,
-  INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL, START, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, SEG15,
-  UBERMENU, WASNUN, PAUSE, HELP, SOUND, BAUEN, MAP, UEMAP2, SEG24;
-{$ENDIF}
-
 {$ELSE}
 uses STATEIO, DUMMY, DATEN, BAUMENU, SCHIRM, ENDE, AUKTION, SABOTAGE, GFX, INFOBOXU, DATMENU,
   KOMPASS, MONITOR, DARSTELL, START, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, SEG15, UBERMENU, WASNUN,
@@ -481,7 +474,7 @@ GFX.LoadGameResources
     SEG15.SetActorLoanBalance(PLong2(@MAP.Pad64C2[$14])^,1);
     case ShortInt(DATEN.D0054[$1A])of
      1:begin
-      DATEN.D1478[0]:=1;
+      DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=1;
 
 {$IFDEF ENGLISH}
 TIMEEVNT.LoadTimedEventsFromFile
@@ -492,7 +485,7 @@ DATEN.LoadTimedEventsFromFile
       RemoveScenarioBuildingChoices;
      end;
      2:begin
-      DATEN.D1478[0]:=3;
+      DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=3;
 
 {$IFDEF ENGLISH}
 TIMEEVNT.LoadTimedEventsFromFile
@@ -502,7 +495,7 @@ DATEN.LoadTimedEventsFromFile
 (PPath2(@MAP.G4DE2)^+'ereign2.dat');
      end;
      3:begin
-      DATEN.D1478[0]:=7;
+      DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=7;
 
 {$IFDEF ENGLISH}
 TIMEEVNT.LoadTimedEventsFromFile
@@ -512,7 +505,7 @@ DATEN.LoadTimedEventsFromFile
 (PPath2(@MAP.G4DE2)^+'ereign3.dat');
      end;
      4:begin
-      DATEN.D1478[0]:=2;
+      DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=2;
 
 {$IFDEF ENGLISH}
 TIMEEVNT.LoadTimedEventsFromFile
@@ -523,7 +516,7 @@ DATEN.LoadTimedEventsFromFile
       RemoveScenarioBuildingChoices;
      end;
      5:begin
-      DATEN.D1478[0]:=3;
+      DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=3;
 
 {$IFDEF ENGLISH}
 TIMEEVNT.LoadTimedEventsFromFile
@@ -533,7 +526,7 @@ DATEN.LoadTimedEventsFromFile
 (PPath2(@MAP.G4DE2)^+'ereign5.dat');
      end;
      6:begin
-      DATEN.D1478[0]:=0;
+      DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=0;
 
 {$IFDEF ENGLISH}
 TIMEEVNT.LoadTimedEventsFromFile
@@ -544,7 +537,7 @@ DATEN.LoadTimedEventsFromFile
       RemoveScenarioBuildingChoices;
      end;
      8:begin
-      DATEN.D1478[0]:=4;
+      DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=4;
 
 {$IFDEF ENGLISH}
 TIMEEVNT.LoadTimedEventsFromFile
@@ -555,7 +548,7 @@ DATEN.LoadTimedEventsFromFile
       RemoveScenarioBuildingChoices;
      end;
      9:begin
-      DATEN.D1478[0]:=3;
+      DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=3;
 
 {$IFDEF ENGLISH}
 TIMEEVNT.LoadTimedEventsFromFile
@@ -565,7 +558,7 @@ DATEN.LoadTimedEventsFromFile
 (PPath2(@MAP.UpgradeDirectoryPath)^+'ereign8.dat');
      end;
      10:begin
-      DATEN.D1478[0]:=7;
+      DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=7;
 
 {$IFDEF ENGLISH}
 TIMEEVNT.LoadTimedEventsFromFile
@@ -576,7 +569,7 @@ DATEN.LoadTimedEventsFromFile
       BAUEN.SetScenario10BuildingChoiceCount;
      end;
      11:begin
-      DATEN.D1478[0]:=4;
+      DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=4;
 
 {$IFDEF ENGLISH}
 TIMEEVNT.LoadTimedEventsFromFile
@@ -587,7 +580,7 @@ DATEN.LoadTimedEventsFromFile
       RemoveScenario11BuildingChoices;
      end;
      12:begin
-      DATEN.D1478[0]:=0;
+      DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=0;
 
 {$IFDEF ENGLISH}
 TIMEEVNT.LoadTimedEventsFromFile
@@ -599,7 +592,7 @@ DATEN.LoadTimedEventsFromFile
       BAUMENU.ResetBuildMode14Value(BAUMENU.PBuildHit3(MAP.BuildMenuFormPtr)^);
      end;
      13:begin
-      DATEN.D1478[0]:=5;
+      DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=5;
 
 {$IFDEF ENGLISH}
 TIMEEVNT.LoadTimedEventsFromFile
@@ -610,9 +603,9 @@ DATEN.LoadTimedEventsFromFile
       RemoveScenarioBuildingChoices;
      end;
     end;
-    DATEN.D1478[1]:=DATEN.D1478[0]+1;
-    for I:=1 to DATEN.D1478[1] do PPlayerFlags2(MAP.G6F24)^.Disabled[I]:=0;
-    for I:=DATEN.D1478[1]+1 to 8 do PPlayerFlags2(MAP.G6F24)^.Disabled[I]:=1;
+    DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]:=DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]+1;
+    for I:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do PPlayerFlags2(MAP.G6F24)^.Disabled[I]:=0;
+    for I:=DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]+1 to 8 do PPlayerFlags2(MAP.G6F24)^.Disabled[I]:=1;
     GELDMENU.ClearFinanceAccountValues(@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
     DATEN.D0054[$12]:=1;
     DATEN.D0054[$7]:=1;
@@ -956,7 +949,7 @@ GFX.LoadGameResources
     SEG15.SetActorLoanBalance(PLong2(@MAP.Pad64C2[$14])^,1);
     case ShortInt(DATEN.D0054[$1A])of
      1:begin
-      DATEN.D1478[0]:=1;
+      DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=1;
 
 {$IFDEF ENGLISH}
 TIMEEVNT.LoadTimedEventsFromFile
@@ -967,7 +960,7 @@ DATEN.LoadTimedEventsFromFile
       RemoveScenarioBuildingChoices;
      end;
      2:begin
-      DATEN.D1478[0]:=3;
+      DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=3;
 
 {$IFDEF ENGLISH}
 TIMEEVNT.LoadTimedEventsFromFile
@@ -977,7 +970,7 @@ DATEN.LoadTimedEventsFromFile
 (PPath2(@MAP.G4DE2)^+'ereign2.dat');
      end;
      3:begin
-      DATEN.D1478[0]:=7;
+      DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=7;
 
 {$IFDEF ENGLISH}
 TIMEEVNT.LoadTimedEventsFromFile
@@ -987,7 +980,7 @@ DATEN.LoadTimedEventsFromFile
 (PPath2(@MAP.G4DE2)^+'ereign3.dat');
      end;
      4:begin
-      DATEN.D1478[0]:=2;
+      DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=2;
 
 {$IFDEF ENGLISH}
 TIMEEVNT.LoadTimedEventsFromFile
@@ -998,7 +991,7 @@ DATEN.LoadTimedEventsFromFile
       RemoveScenarioBuildingChoices;
      end;
      5:begin
-      DATEN.D1478[0]:=3;
+      DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=3;
 
 {$IFDEF ENGLISH}
 TIMEEVNT.LoadTimedEventsFromFile
@@ -1008,7 +1001,7 @@ DATEN.LoadTimedEventsFromFile
 (PPath2(@MAP.G4DE2)^+'ereign5.dat');
      end;
      6:begin
-      DATEN.D1478[0]:=0;
+      DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=0;
 
 {$IFDEF ENGLISH}
 TIMEEVNT.LoadTimedEventsFromFile
@@ -1019,9 +1012,9 @@ DATEN.LoadTimedEventsFromFile
       RemoveScenarioBuildingChoices;
      end;
     end;
-    DATEN.D1478[1]:=DATEN.D1478[0]+1;
-    for I:=1 to DATEN.D1478[1] do PPlayerFlags2(MAP.G6F24)^.Disabled[I]:=0;
-    for I:=DATEN.D1478[1]+1 to 8 do PPlayerFlags2(MAP.G6F24)^.Disabled[I]:=1;
+    DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]:=DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]+1;
+    for I:=1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do PPlayerFlags2(MAP.G6F24)^.Disabled[I]:=0;
+    for I:=DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]+1 to 8 do PPlayerFlags2(MAP.G6F24)^.Disabled[I]:=1;
     GELDMENU.ClearFinanceAccountValues(@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
     DATEN.D0054[$12]:=1;
     DATEN.D0054[$7]:=1;

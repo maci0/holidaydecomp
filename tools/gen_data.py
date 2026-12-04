@@ -179,7 +179,7 @@ LOGICAL_VIEWS = {
     0x00A0: ("D00A0", "Byte", 1),
     0x0102: ("PlayerNames", "array[0..7] of string[255]", 2048),
     0x0902: ("TileOwnerDisplayNames", "array[0..8] of string[255]", 2304),
-    0x1478: ("D1478", "array[0..1] of Byte", 2),
+    0x1478: ("ActorCountBytes", "array[0..1] of Byte", 2),
     0x147A: ("PlayerNameSelectionStrides", "array[0..9] of Integer", 20),
     0x1322: ("SelectedMapFileName", "string[12]", 13),
     0x1330: ("StartMenuEconomyLevelSnapshot", "TOptionWords", 4),
@@ -1240,6 +1240,9 @@ def data_includes(blocks, support, aliases) -> dict[str, str]:
         if unit == 'SEG24':
             text += '\n' + support + '\n'
         views = [declaration for _, declaration in aliases.get(unit, [])]
+        if unit == 'DATEN':
+            text += ('\nconst\n  ComputerOpponentCountIndex = 0;\n'
+                     '  LastConfiguredActorIndex = 1;\n')
         if unit == 'SCHIRM':
             text += (
                 '\ntype\n  TInfoBoxModeLookup = packed record\n'

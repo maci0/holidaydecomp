@@ -59,7 +59,7 @@ type
   { The cell GetEarlierCalendarMonthName walks: Ptr at +0 is loaded with les di, and B4/B5/W6
     sit at +4/+5/+6 exactly as in TCalendarFieldsView. The grid is 16-byte stride: the
     element size is what shl ax,4 scales by, TCalendarTextView fills the first 8 bytes,
-    and the second 8 are never touched by GetEarlierCalendarMonthName or Proc6_0000d. }
+    and the second 8 are never touched by GetEarlierCalendarMonthName or TCalendarState.Initialize. }
   TCalendarTextView = packed record
     MonthNames: Pointer;
     Day, Month: Byte;
@@ -249,17 +249,10 @@ var
 implementation
 
 {$IFDEF ENGLISH}
-{$IFDEF ENGLISH}
 uses WINPROCS, WINTYPES, STATEIO, SESSION, DUMMY, HELP, ABRECHNE, BACKGROU, MIDIPLAY, COMMONTX,
   BAUMENU, SCHIRM, ENDE, TIMEEVNT, AUKTION, WASNUN, PAUSE, SABOTAGE, INFOBOXU, DATMENU, KOMPASS,
   MONITOR, DARSTELL, LADEN, WAVEFX, OPTIONEN, HIGHSCOR, GELDMENU, SEG15, ANIM, SOUND, BAUEN, MAP,
   UEMAP2;
-{$ELSE}
-uses WinProcs, WinTypes, STATEIO, SESSION, BACKGROU, MIDIPLAY, DUMMY, ABRECHNE, BAUMENU, SCHIRM,
-  ENDE, TIMEEVNT, AUKTION, SABOTAGE, INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL, LADEN,
-  OPTIONEN, HIGHSCOR, GELDMENU, SEG15, WASNUN, PAUSE, HELP, ANIM, SOUND, BAUEN, MAP, UEMAP2;
-{$ENDIF}
-
 {$ELSE}
 uses WinProcs, WinTypes, STATEIO, BACKGROU, DUMMY, ABRECHNE, BAUMENU, SCHIRM, ENDE, AUKTION,
   SABOTAGE, INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL, LADEN, OPTIONEN, HIGHSCOR, GELDMENU,
@@ -1372,33 +1365,39 @@ procedure DrawBitmapText(Image: Pointer; FontIndex: Word; Left, Top, Width: Inte
 {$I-}
 { ADDRESS: MAIN 0x00062972 }
 procedure LoadFontMetrics;
-type PString6 = ^String;
-var I, J: Integer; F: Text; S: String;
+const
+  MetricLineCount = 32;
+  GlyphsPerLine = 8;
+  MetricFieldWidth = 5;
+type PFontDirectory = ^String;
+var LineIndex, GlyphInLine: Integer; MetricsFile: Text; MetricLine: String;
 begin
-  Assign(F, PString6(@MAP.G4DE2)^ + 'fontdat1.dat');
-  Reset(F);
-  for I := 0 to 31 do
+  Assign(MetricsFile, PFontDirectory(@MAP.G4DE2)^ + 'fontdat1.dat');
+  Reset(MetricsFile);
+  for LineIndex := 0 to MetricLineCount - 1 do
   begin
-    if not Eof(F) then ReadLn(F, S) else Halt(0);
-    for J := 0 to 7 do
+    if not Eof(MetricsFile) then ReadLn(MetricsFile, MetricLine) else Halt(0);
+    for GlyphInLine := 0 to GlyphsPerLine - 1 do
     begin
-      PGlyphByteTable(MAP.FontGlyphColumns)^[I * 8 + J] := Byte(StrToInt(Copy(S, 1, 5)));
-      Delete(S, 1, 5);
+      PGlyphByteTable(MAP.FontGlyphColumns)^[LineIndex * GlyphsPerLine + GlyphInLine] :=
+    Byte(StrToInt(Copy(MetricLine, 1, MetricFieldWidth)));
+      Delete(MetricLine, 1, MetricFieldWidth);
     end;
   end;
-  Close(F);
-  Assign(F, PString6(@MAP.G4DE2)^ + 'fontdat2.dat');
-  Reset(F);
-  for I := 0 to 31 do
+  Close(MetricsFile);
+  Assign(MetricsFile, PFontDirectory(@MAP.G4DE2)^ + 'fontdat2.dat');
+  Reset(MetricsFile);
+  for LineIndex := 0 to MetricLineCount - 1 do
   begin
-    if not Eof(F) then ReadLn(F, S) else Halt(0);
-    for J := 0 to 7 do
+    if not Eof(MetricsFile) then ReadLn(MetricsFile, MetricLine) else Halt(0);
+    for GlyphInLine := 0 to GlyphsPerLine - 1 do
     begin
-      PGlyphByteTable(MAP.FontGlyphAdvances)^[I * 8 + J] := Byte(StrToInt(Copy(S, 1, 5)));
-      Delete(S, 1, 5);
+      PGlyphByteTable(MAP.FontGlyphAdvances)^[LineIndex * GlyphsPerLine + GlyphInLine] :=
+    Byte(StrToInt(Copy(MetricLine, 1, MetricFieldWidth)));
+      Delete(MetricLine, 1, MetricFieldWidth);
     end;
   end;
-  Close(F);
+  Close(MetricsFile);
 end;
 {$I+}
 {$F+}

@@ -1914,3 +1914,55 @@ kind = "GLOBAL"
 note = "Unsigned Word initialization view over the existing two-byte serialized selection. Existing Byte and Integer consumers retain their declared widths and signedness."
 updated_by = "data"
 updated_at = "2026-12-04T03:23:15+00:00"
+
+["MAIN.0x00227080"]
+storage_kind = "alias"
+backing = "AIConstructionStorage"
+type = "TAIConstructionView"
+name = "AIConstruction"
+size = 70
+section = ".bss"
+file = "src/main/MAP.PAS"
+kind = "GLOBAL"
+note = "Nonallocating view of the existing 70-byte block. BAUEN uses the candidate and search seed coordinate tables, route origin coordinate and direction tables, four unresolved actor Word tables, and a LongInt task iteration counter at offset 66."
+updated_by = "data"
+updated_at = "2026-12-04T04:17:55+00:00"
+
+["MAIN.0x002270e2"]
+storage_kind = "alias"
+backing = "AIQueueAndChoiceStorage"
+type = "TAIQueueView"
+name = "AIQueues"
+size = 12
+section = ".bss"
+file = "src/main/MAP.PAS"
+kind = "GLOBAL"
+note = "Nonallocating view of three native heap pointer slots for footprint route queues, route candidate queues and the building choice buckets."
+updated_by = "data"
+updated_at = "2026-12-04T04:17:55+00:00"
+
+["MAIN.0x002264f6"]
+storage_kind = "alias"
+backing = "Pad64F6"
+type = "TAICategoryCostView"
+name = "AICategoryCosts"
+size = 32
+section = ".bss"
+file = "src/main/MAP.PAS"
+kind = "GLOBAL"
+note = "Nonallocating view whose final four bytes hold the pointer to the 364-byte actor category cost table. The preceding 28 bytes retain their existing backing and consumers."
+updated_by = "data"
+updated_at = "2026-12-04T04:17:55+00:00"
+
+["MAIN.0x00221478"]
+storage_kind = "alias"
+backing = "Data1400_L0078"
+type = "array[0..1] of Byte"
+name = "ActorCountBytes"
+size = 2
+section = ".data"
+file = "src/main/DATEN.PAS"
+kind = "DATA"
+note = "Two-byte view of configured computer opponent count and the inclusive last configured actor index. Scenario startup sets the latter to one plus the opponent count, and the save stream retains the two bytes in order."
+updated_by = "data"
+updated_at = "2026-12-04T04:17:55+00:00"

@@ -38,7 +38,7 @@ class BaumenuHitTest(unittest.TestCase):
         start = source.index("procedure TBaumenue.BaumenuebildMouseMove", source.index("\nimplementation\n"))
         drag = source[start:source.index("\nend;", start) + 5]
         click_methods = []
-        for name in ("BaumenuebildMouseDown", "BaumenuebildMouseUp", "M2C71"):
+        for name in ("BaumenuebildMouseDown", "BaumenuebildMouseUp", "CollapseBuildMenu"):
             start = source.index("procedure TBaumenue." + name, source.index("\nimplementation\n"))
             click_methods.append(source[start:source.index("\nend;", start) + 5])
         start = source.index("procedure TBaumenue.FormDestroy", source.index("\nimplementation\n"))
@@ -81,7 +81,7 @@ class BaumenuHitTest(unittest.TestCase):
         # Cut before the first visibility section; the probe re-adds the members it needs.
         form = source[start:start + re.search(r"\n  (?:public|private)\n", source[start:]).start()]
         state = next(line for line in source.splitlines() if line.strip().startswith("UnrecoveredState:"))
-        form += "\n  private\n" + state + "\n    procedure M2C71;\n  public "
+        form += "\n  private\n" + state + "\n    procedure CollapseBuildMenu;\n  public "
         declarations = [next(line.strip() for line in source.splitlines() if line.strip().startswith("procedure " + name + "("))
                         for name in ("BaumenuebildMouseMove", "FormDestroy", "BaumenuebildMouseDown", "BaumenuebildMouseUp")]
         form += "\n".join(declarations) + "\n  end;\n"

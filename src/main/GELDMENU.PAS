@@ -184,14 +184,8 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-{$IFDEF ENGLISH}
 uses WINPROCS, SESSION, ABRECHNE, SCHIRM, ENDE, GFX, INFOBOXU, KOMPASS, LADEN, WAVEFX, OPTIONEN,
   SCHLUSS, SEG15, UBERMENU, SOUND, MAP;
-{$ELSE}
-uses WinProcs, SESSION, ABRECHNE, SCHIRM, ENDE, GFX, INFOBOXU, KOMPASS, LADEN, OPTIONEN, SCHLUSS,
-  SEG15, UBERMENU, SOUND, MAP;
-{$ENDIF}
-
 {$ELSE}
 uses WinProcs, ABRECHNE, SCHIRM, ENDE, GFX, INFOBOXU, KOMPASS, LADEN, OPTIONEN, SCHLUSS, SEG15,
   UBERMENU, SOUND, MAP;
@@ -862,7 +856,7 @@ begin
           Scale := (Top - Bottom) / Span / 2;
           Origin := (MaxValue * Bottom - MinValue * Top) / Span / 2;
           Width := Integer(PRec0DEA(@A0)^.Items^[111].Right) - 1 - Integer(PRec0DEA(@A0)^.Items^[111].Left);
-          for Series := DATEN.Data1400[$79] downto 1 do
+          for Series := DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] downto 1 do
             for Sample := 1 to Count - 1 do
               DrawFinanceGraphLine(Colors[Series],
                 Integer(PRec0DEA(@A0)^.Items^[111].Left) + (Sample - 1) * Width div (Count - 1),
@@ -1046,7 +1040,7 @@ var I: Byte;
 begin
   with PFinanceHistoryTable(PFinanceWindowStateView(A0)^.HistoryGraphs)^[2] do
   begin
-    for I := 1 to DATEN.Data1400[$79] do
+    for I := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
     begin
       Rows[(First + Count) mod 120, I] := SEG15.GetActorBalance(I) - SEG15.GetActorLoanBalance(I);
       MaxValue := GFX.MaxInt32(Rows[(First + Count) mod 120, I], MaxValue);
@@ -1059,7 +1053,7 @@ begin
   end;
   with PFinanceHistoryTable(PFinanceWindowStateView(A0)^.HistoryGraphs)^[3] do
   begin
-    for I := 1 to DATEN.Data1400[$79] do
+    for I := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
     begin
       Rows[(First + Count) mod 120, I] := ABRECHNE.ComputeActorNetWorth(I);
       MaxValue := GFX.MaxInt32(Rows[(First + Count) mod 120, I], MaxValue);
@@ -1072,7 +1066,7 @@ begin
   end;
   with PFinanceHistoryTable(PFinanceWindowStateView(A0)^.HistoryGraphs)^[4] do
   begin
-    for I := 1 to DATEN.Data1400[$79] do
+    for I := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
     begin
       Rows[(First + Count) mod 120, I] := SEG15.GetActorClassZeroCount(I);
       MaxValue := ((GFX.MaxInt32(Rows[(First + Count) mod 120, I], MaxValue) + 1) div 2) * 2;
@@ -1082,7 +1076,7 @@ begin
   end;
   with PFinanceHistoryTable(PFinanceWindowStateView(A0)^.HistoryGraphs)^[5] do
   begin
-    for I := 1 to DATEN.Data1400[$79] do
+    for I := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
     begin
       Rows[(First + Count) mod 120, I] := PPlayerCounters14(MAP.G6F24)^.Counters[I];
     end;

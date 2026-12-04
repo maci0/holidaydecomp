@@ -251,17 +251,18 @@ procedure MarkControlEnabled(var R: TControlBoundsView);
 procedure MarkControlDisabled(var R: TControlBoundsView);
 function ControlContainsPoint(PointerX, PointerY: SmallInt; var R: TControlBoundsView): Boolean;
 function HasValidListSelection(var R: TListSelectionView): Boolean;
-function SelectBitmapToggleAtPoint(A0, A1: Word; A2: Pointer; var A3): Boolean;
+function SelectBitmapToggleAtPoint(PointerX, PointerY: Word; Image: Pointer; var ToggleStorage): Boolean;
 procedure SelectBitmapToggle(C: Pointer; var A1);
 function ToggleSelectionAtPoint(A0, A1: Word; A2: Pointer; var A3): Byte;
 procedure ToggleBitmapSelection(C: Pointer; var A1);
 procedure BeginSliderInteraction(A0: Byte; var A1);
 procedure FinishSliderInteraction(A0: Byte; var A1);
-function HandleSliderMouseDown(PointerX, PointerY: Integer; C: Pointer; var A1): Boolean;
-function HandleSliderMouseMove(PointerX, PointerY: Integer; C: Pointer; var A1): Boolean;
-function HandleSliderMouseUp(PointerX, PointerY: Integer; C: Pointer; var A1): Boolean;
-function HandleTextInputKeyDown(A0: Word; A1: Byte; C: Pointer; var A4; var A5): Boolean;
-function HandleTextInputPointer(A0, A1: Word; A2: Pointer; var A3; var A4): Boolean;
+function HandleSliderMouseDown(PointerX, PointerY: Integer; Image: Pointer; var SliderStorage): Boolean;
+function HandleSliderMouseMove(PointerX, PointerY: Integer; Image: Pointer; var SliderStorage): Boolean;
+function HandleSliderMouseUp(PointerX, PointerY: Integer; Image: Pointer; var SliderStorage): Boolean;
+function HandleTextInputKeyDown(Key: Word; ShiftFlags: Byte; Image: Pointer; var BackgroundSlot; var InputStorage):
+  Boolean;
+function HandleTextInputPointer(PointerX, PointerY: Word; Image: Pointer; var BackgroundSlot; var InputStorage): Boolean;
 procedure InsertTextInputCharacter(A0: ShortInt; var A1);
 
 
@@ -723,16 +724,16 @@ end;
 
 { ADDRESS: ENGLISH 0x00190666 }
 { ADDRESS: MAIN 0x00180666 }
-function SelectBitmapToggleAtPoint(A0, A1: Word; A2: Pointer; var A3): Boolean;
-var R: TBitmapToggleCallView absolute A3;
-    Rect: TControlBoundsView absolute A3;
+function SelectBitmapToggleAtPoint(PointerX, PointerY: Word; Image: Pointer; var ToggleStorage): Boolean;
+var Toggle: TBitmapToggleCallView absolute ToggleStorage;
+    Rect: TControlBoundsView absolute ToggleStorage;
 begin
-  if ControlContainsPoint(A0, A1, Rect) and (R.Selected = 0) then
+  if ControlContainsPoint(PointerX, PointerY, Rect) and (Toggle.Selected = 0) then
   begin
-    R.Selected := 1;
-    R.OnStateChange;
-    R.Activate;
-    R.Draw(A2);
+    Toggle.Selected := 1;
+    Toggle.OnStateChange;
+    Toggle.Activate;
+    Toggle.Draw(Image);
     SelectBitmapToggleAtPoint := True;
   end
   else SelectBitmapToggleAtPoint := False;
@@ -971,128 +972,141 @@ end;
 
 { ADDRESS: ENGLISH 0x00190fe3 }
 { ADDRESS: MAIN 0x00180fe3 }
-function HandleSliderMouseDown(PointerX, PointerY: Integer; C: Pointer; var A1): Boolean;
-var R: TBitmapSliderCallView absolute A1;
-    Rect: TControlBoundsView absolute A1;
+function HandleSliderMouseDown(PointerX, PointerY: Integer; Image: Pointer; var SliderStorage): Boolean;
+var Slider: TBitmapSliderCallView absolute SliderStorage;
+    Rect: TControlBoundsView absolute SliderStorage;
 begin
-  R.Changed := 0;
-  if ControlContainsPoint(PointerX,PointerY,Rect) and (R.Maximum-R.Minimum <> 0) then
+  Slider.Changed := 0;
+  if ControlContainsPoint(PointerX,PointerY,Rect) and (Slider.Maximum-Slider.Minimum <> 0) then
   begin
-    R.PointerX := PointerX-R.Left;
-    R.PointerY := PointerY-R.Top;
-    if R.Horizontal <> 0 then
+    Slider.PointerX := PointerX-Slider.Left;
+    Slider.PointerY := PointerY-Slider.Top;
+    if Slider.Horizontal <> 0 then
     begin
-      if R.PointerX <= R.Height then BeginSliderInteraction(0,A1)
-      else if R.PointerX <= R.Height+LongInt(R.Width-3*R.Height)*(R.Value-R.Minimum) div (R.Maximum-R.Minimum) then
-        BeginSliderInteraction(1, A1)
-      else if R.PointerX <= 2*R.Height+LongInt(R.Width-3*R.Height)*(R.Value-R.Minimum) div (R.Maximum-R.Minimum) then
-        BeginSliderInteraction(2, A1)
-      else if R.PointerX <= R.Width-R.Height then BeginSliderInteraction(3,A1)
-      else BeginSliderInteraction(4,A1);
-      R.PointerX := R.PointerX-(R.Height+LongInt(R.Width-3*R.Height)*(R.Value-R.Minimum) div (R.Maximum-R.Minimum));
+      if Slider.PointerX <= Slider.Height then BeginSliderInteraction(0,SliderStorage)
+      else if Slider.PointerX <= Slider.Height+LongInt(Slider.Width-3*Slider.Height)*(Slider.Value-Slider.Minimum) div
+        (Slider.Maximum-Slider.Minimum) then
+        BeginSliderInteraction(1, SliderStorage)
+      else if Slider.PointerX <= 2*Slider.Height+LongInt(Slider.Width-3*Slider.Height)*(Slider.Value-Slider.Minimum)
+        div (Slider.Maximum-Slider.Minimum) then
+        BeginSliderInteraction(2, SliderStorage)
+      else if Slider.PointerX <= Slider.Width-Slider.Height then BeginSliderInteraction(3,SliderStorage)
+      else BeginSliderInteraction(4,SliderStorage);
+      Slider.PointerX := Slider.PointerX-(Slider.Height+LongInt(Slider.Width-3*Slider.Height)
+        *(Slider.Value-Slider.Minimum) div (Slider.Maximum-Slider.Minimum));
     end
     else
     begin
-      if R.PointerY <= R.Width then BeginSliderInteraction(0,A1)
-      else if R.PointerY <= R.Width+LongInt(R.Height-3*R.Width)*(R.Value-R.Minimum) div (R.Maximum-R.Minimum) then
-        BeginSliderInteraction(1, A1)
-      else if R.PointerY <= 2*R.Width+LongInt(R.Height-3*R.Width)*(R.Value-R.Minimum) div (R.Maximum-R.Minimum) then
-        BeginSliderInteraction(2, A1)
-      else if R.PointerY <= R.Height-R.Width then BeginSliderInteraction(3,A1)
-      else BeginSliderInteraction(4,A1);
-      R.PointerY := R.PointerY-(R.Width+LongInt(R.Height-3*R.Width)*(R.Value-R.Minimum) div (R.Maximum-R.Minimum));
+      if Slider.PointerY <= Slider.Width then BeginSliderInteraction(0,SliderStorage)
+      else if Slider.PointerY <= Slider.Width+LongInt(Slider.Height-3*Slider.Width)*(Slider.Value-Slider.Minimum) div
+        (Slider.Maximum-Slider.Minimum) then
+        BeginSliderInteraction(1, SliderStorage)
+      else if Slider.PointerY <= 2*Slider.Width+LongInt(Slider.Height-3*Slider.Width)*(Slider.Value-Slider.Minimum) div
+        (Slider.Maximum-Slider.Minimum) then
+        BeginSliderInteraction(2, SliderStorage)
+      else if Slider.PointerY <= Slider.Height-Slider.Width then BeginSliderInteraction(3,SliderStorage)
+      else BeginSliderInteraction(4,SliderStorage);
+      Slider.PointerY := Slider.PointerY-(Slider.Width+LongInt(Slider.Height-3*Slider.Width)
+        *(Slider.Value-Slider.Minimum) div (Slider.Maximum-Slider.Minimum));
     end;
   end;
-  if R.Changed <> 0 then
+  if Slider.Changed <> 0 then
   begin
-    R.Draw(C);
-    R.Activate;
+    Slider.Draw(Image);
+    Slider.Activate;
   end;
-  HandleSliderMouseDown := Boolean(R.Changed);
+  HandleSliderMouseDown := Boolean(Slider.Changed);
 end;
 
 { ADDRESS: ENGLISH 0x001913b0 }
 { ADDRESS: MAIN 0x001813b0 }
-function HandleSliderMouseMove(PointerX, PointerY: Integer; C: Pointer; var A1): Boolean;
-var R: TBitmapSliderCallView absolute A1;
-    Rect: TControlBoundsView absolute A1;
+function HandleSliderMouseMove(PointerX, PointerY: Integer; Image: Pointer; var SliderStorage): Boolean;
+var Slider: TBitmapSliderCallView absolute SliderStorage;
+    Rect: TControlBoundsView absolute SliderStorage;
     I, J: Integer;
     Old: LongInt;
 begin
-  R.Changed := 0;
-  if (R.InteractionState = 2) and ControlContainsPoint(PointerX,PointerY,Rect) and (R.Maximum-R.Minimum <> 0) then
+  Slider.Changed := 0;
+  if (Slider.InteractionState = 2) and ControlContainsPoint(PointerX,PointerY,Rect) and (Slider.Maximum-Slider.Minimum
+    <> 0) then
   begin
-    Old := R.Value;
-    if R.Horizontal <> 0 then
+    Old := Slider.Value;
+    if Slider.Horizontal <> 0 then
     begin
-      PointerX := PointerX-R.Left;
-      I := PointerX-R.PointerX-R.Height;
+      PointerX := PointerX-Slider.Left;
+      I := PointerX-Slider.PointerX-Slider.Height;
       if I < 0 then I := 0
-      else if I > R.Width-3*R.Height then I := R.Width-3*R.Height;
-      R.Value := (LongInt(I)*(R.Maximum-R.Minimum)+(R.Width-3*R.Height) div 2) div (R.Width-3*R.Height)+R.Minimum;
+      else if I > Slider.Width-3*Slider.Height then I := Slider.Width-3*Slider.Height;
+      Slider.Value := (LongInt(I)*(Slider.Maximum-Slider.Minimum)+(Slider.Width-3*Slider.Height) div 2) div
+        (Slider.Width-3*Slider.Height)+Slider.Minimum;
     end
     else
     begin
-      PointerY := PointerY-R.Top;
-      J := PointerY-R.PointerY-R.Width;
+      PointerY := PointerY-Slider.Top;
+      J := PointerY-Slider.PointerY-Slider.Width;
       if J < 0 then J := 0
-      else if J > R.Height-3*R.Width then J := R.Height-3*R.Width;
-      R.Value := (LongInt(J)*(R.Maximum-R.Minimum)+(R.Height-3*R.Width) div 2) div (R.Height-3*R.Width)+R.Minimum;
+      else if J > Slider.Height-3*Slider.Width then J := Slider.Height-3*Slider.Width;
+      Slider.Value := (LongInt(J)*(Slider.Maximum-Slider.Minimum)+(Slider.Height-3*Slider.Width) div 2) div
+        (Slider.Height-3*Slider.Width)+Slider.Minimum;
     end;
-    R.Changed := Byte(Old <> R.Value);
+    Slider.Changed := Byte(Old <> Slider.Value);
   end;
-  if R.Changed <> 0 then
+  if Slider.Changed <> 0 then
   begin
-    R.Draw(C);
-    R.Activate;
+    Slider.Draw(Image);
+    Slider.Activate;
   end;
-  HandleSliderMouseMove := Boolean(R.Changed);
+  HandleSliderMouseMove := Boolean(Slider.Changed);
 end;
 
 { ADDRESS: ENGLISH 0x001915f7 }
 { ADDRESS: MAIN 0x001815f7 }
-function HandleSliderMouseUp(PointerX, PointerY: Integer; C: Pointer; var A1): Boolean;
-var R: TBitmapSliderCallView absolute A1;
-    Rect: TControlBoundsView absolute A1;
+function HandleSliderMouseUp(PointerX, PointerY: Integer; Image: Pointer; var SliderStorage): Boolean;
+var Slider: TBitmapSliderCallView absolute SliderStorage;
+    Rect: TControlBoundsView absolute SliderStorage;
 begin
-  R.Changed := 0;
-  if ControlContainsPoint(PointerX,PointerY,Rect) and (R.Maximum-R.Minimum <> 0) then
+  Slider.Changed := 0;
+  if ControlContainsPoint(PointerX,PointerY,Rect) and (Slider.Maximum-Slider.Minimum <> 0) then
   begin
-    R.PointerX := PointerX-R.Left;
-    R.PointerY := PointerY-R.Top;
-    if R.Horizontal <> 0 then
+    Slider.PointerX := PointerX-Slider.Left;
+    Slider.PointerY := PointerY-Slider.Top;
+    if Slider.Horizontal <> 0 then
     begin
-      if R.PointerX <= R.Height then FinishSliderInteraction(0,A1)
-      else if R.PointerX <= R.Height+LongInt(R.Width-3*R.Height)*(R.Value-R.Minimum) div (R.Maximum-R.Minimum) then
-        FinishSliderInteraction(1, A1)
-      else if R.PointerX <= 2*R.Height+LongInt(R.Width-3*R.Height)*(R.Value-R.Minimum) div (R.Maximum-R.Minimum) then
-        FinishSliderInteraction(2, A1)
-      else if R.PointerX <= R.Width-R.Height then FinishSliderInteraction(3,A1)
-      else FinishSliderInteraction(4,A1);
+      if Slider.PointerX <= Slider.Height then FinishSliderInteraction(0,SliderStorage)
+      else if Slider.PointerX <= Slider.Height+LongInt(Slider.Width-3*Slider.Height)*(Slider.Value-Slider.Minimum) div
+        (Slider.Maximum-Slider.Minimum) then
+        FinishSliderInteraction(1, SliderStorage)
+      else if Slider.PointerX <= 2*Slider.Height+LongInt(Slider.Width-3*Slider.Height)*(Slider.Value-Slider.Minimum)
+        div (Slider.Maximum-Slider.Minimum) then
+        FinishSliderInteraction(2, SliderStorage)
+      else if Slider.PointerX <= Slider.Width-Slider.Height then FinishSliderInteraction(3,SliderStorage)
+      else FinishSliderInteraction(4,SliderStorage);
     end
     else
     begin
-      if R.PointerY <= R.Width then FinishSliderInteraction(0,A1)
-      else if R.PointerY <= R.Width+LongInt(R.Height-3*R.Width)*(R.Value-R.Minimum) div (R.Maximum-R.Minimum) then
-        FinishSliderInteraction(1, A1)
-      else if R.PointerY <= 2*R.Width+LongInt(R.Height-3*R.Width)*(R.Value-R.Minimum) div (R.Maximum-R.Minimum) then
-        FinishSliderInteraction(2, A1)
-      else if R.PointerY <= R.Height-R.Width then FinishSliderInteraction(3,A1)
-      else FinishSliderInteraction(4,A1);
+      if Slider.PointerY <= Slider.Width then FinishSliderInteraction(0,SliderStorage)
+      else if Slider.PointerY <= Slider.Width+LongInt(Slider.Height-3*Slider.Width)*(Slider.Value-Slider.Minimum) div
+        (Slider.Maximum-Slider.Minimum) then
+        FinishSliderInteraction(1, SliderStorage)
+      else if Slider.PointerY <= 2*Slider.Width+LongInt(Slider.Height-3*Slider.Width)*(Slider.Value-Slider.Minimum) div
+        (Slider.Maximum-Slider.Minimum) then
+        FinishSliderInteraction(2, SliderStorage)
+      else if Slider.PointerY <= Slider.Height-Slider.Width then FinishSliderInteraction(3,SliderStorage)
+      else FinishSliderInteraction(4,SliderStorage);
     end;
   end
-  else if (R.Enabled <> 0) and (R.InteractionState <> 5) then
+  else if (Slider.Enabled <> 0) and (Slider.InteractionState <> 5) then
   begin
-    R.InteractionState := 5;
-    R.OnRelease;
-    R.Changed := 1;
+    Slider.InteractionState := 5;
+    Slider.OnRelease;
+    Slider.Changed := 1;
   end;
-  if R.Changed <> 0 then
+  if Slider.Changed <> 0 then
   begin
-    R.Draw(C);
-    R.Activate;
+    Slider.Draw(Image);
+    Slider.Activate;
   end;
-  HandleSliderMouseUp := Boolean(R.Changed);
+  HandleSliderMouseUp := Boolean(Slider.Changed);
 end;
 
 { ADDRESS: ENGLISH 0x0019191b }
@@ -1131,40 +1145,41 @@ begin inherited Draw(C) end;
 
 { ADDRESS: ENGLISH 0x001919d7 }
 { ADDRESS: MAIN 0x001819d7 }
-function HandleTextInputKeyDown(A0: Word; A1: Byte; C: Pointer; var A4; var A5): Boolean;
+function HandleTextInputKeyDown(Key: Word; ShiftFlags: Byte; Image: Pointer; var BackgroundSlot; var InputStorage):
+  Boolean;
 type TShift24 = set of 0..15;
-var R: TTextInputCallView absolute A5;
-    Back: TBitmap absolute A4;
+var Input: TTextInputCallView absolute InputStorage;
+    Background: TBitmap absolute BackgroundSlot;
     Handled: Boolean;
-    Shift: TShift24 absolute A1;
+    Shift: TShift24 absolute ShiftFlags;
 begin
-  if R.Focused <> 0 then
+  if Input.Focused <> 0 then
   begin
     Handled := True;
-    case A0 of
+    case Key of
       $41..$5A:
-        if 0 in Shift then InsertTextInputCharacter(ShortInt(A0),A5)
-        else InsertTextInputCharacter(ShortInt(A0-$41+$61),A5);
+        if 0 in Shift then InsertTextInputCharacter(ShortInt(Key),InputStorage)
+        else InsertTextInputCharacter(ShortInt(Key-$41+$61),InputStorage);
       $DE:
-        if 0 in Shift then InsertTextInputCharacter(-60,A5) else InsertTextInputCharacter(-28,A5);
+        if 0 in Shift then InsertTextInputCharacter(-60,InputStorage) else InsertTextInputCharacter(-28,InputStorage);
       $C0:
-        if 0 in Shift then InsertTextInputCharacter(-42,A5) else InsertTextInputCharacter(-10,A5);
+        if 0 in Shift then InsertTextInputCharacter(-42,InputStorage) else InsertTextInputCharacter(-10,InputStorage);
       $BA:
-        if 0 in Shift then InsertTextInputCharacter(-36,A5) else InsertTextInputCharacter(-4,A5);
+        if 0 in Shift then InsertTextInputCharacter(-36,InputStorage) else InsertTextInputCharacter(-4,InputStorage);
       $DB:
-        if 0 in Shift then InsertTextInputCharacter(63,A5) else InsertTextInputCharacter(-33,A5);
-      $30..$39,$20: InsertTextInputCharacter(ShortInt(A0),A5);
-      $60..$69: InsertTextInputCharacter(ShortInt(A0+$30-$60),A5);
-      8: if R.Cursor > 0 then begin Delete(R.Text,R.Cursor,1); Dec(R.Cursor) end;
-      $24: R.Cursor := 0;
-      $23: R.Cursor := Length(R.Text);
-      $2E: if R.Cursor < Length(R.Text) then Delete(R.Text,R.Cursor+1,1);
-      $25: if R.Cursor > 0 then Dec(R.Cursor);
-      $27: if R.Cursor < Length(R.Text) then Inc(R.Cursor);
-      $0D: begin R.Activate; R.Focused := 0 end;
+        if 0 in Shift then InsertTextInputCharacter(63,InputStorage) else InsertTextInputCharacter(-33,InputStorage);
+      $30..$39,$20: InsertTextInputCharacter(ShortInt(Key),InputStorage);
+      $60..$69: InsertTextInputCharacter(ShortInt(Key+$30-$60),InputStorage);
+      8: if Input.Cursor > 0 then begin Delete(Input.Text,Input.Cursor,1); Dec(Input.Cursor) end;
+      $24: Input.Cursor := 0;
+      $23: Input.Cursor := Length(Input.Text);
+      $2E: if Input.Cursor < Length(Input.Text) then Delete(Input.Text,Input.Cursor+1,1);
+      $25: if Input.Cursor > 0 then Dec(Input.Cursor);
+      $27: if Input.Cursor < Length(Input.Text) then Inc(Input.Cursor);
+      $0D: begin Input.Activate; Input.Focused := 0 end;
       else Handled := False;
     end;
-    if Handled then begin R.RestoreBackground(C,Back); R.Draw(C) end;
+    if Handled then begin Input.RestoreBackground(Image,Background); Input.Draw(Image) end;
     HandleTextInputKeyDown := Handled;
   end
   else HandleTextInputKeyDown := False;
@@ -1172,23 +1187,23 @@ end;
 
 { ADDRESS: ENGLISH 0x00191c1b }
 { ADDRESS: MAIN 0x00181c1b }
-function HandleTextInputPointer(A0, A1: Word; A2: Pointer; var A3; var A4): Boolean;
-var R: TTextInputStateView absolute A4;
-    Rect: TControlBoundsView absolute A4;
-    Back: TBitmap absolute A3;
+function HandleTextInputPointer(PointerX, PointerY: Word; Image: Pointer; var BackgroundSlot; var InputStorage): Boolean;
+var Input: TTextInputStateView absolute InputStorage;
+    Rect: TControlBoundsView absolute InputStorage;
+    Background: TBitmap absolute BackgroundSlot;
 begin
-  if ControlContainsPoint(A0, A1, Rect) and (R.Focused = 0) then
+  if ControlContainsPoint(PointerX, PointerY, Rect) and (Input.Focused = 0) then
   begin
-    R.Focused := 1;
-    R.RestoreBackground(A2, Back);
-    R.Draw(A2);
+    Input.Focused := 1;
+    Input.RestoreBackground(Image, Background);
+    Input.Draw(Image);
     HandleTextInputPointer := True;
   end
-  else if (R.Focused <> 0) and (R.Enabled <> 0) then
+  else if (Input.Focused <> 0) and (Input.Enabled <> 0) then
   begin
-    R.Focused := 0;
-    R.RestoreBackground(A2, Back);
-    R.Draw(A2);
+    Input.Focused := 0;
+    Input.RestoreBackground(Image, Background);
+    Input.Draw(Image);
     HandleTextInputPointer := True;
   end
   else HandleTextInputPointer := False;

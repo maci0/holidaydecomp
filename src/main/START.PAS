@@ -285,12 +285,12 @@ type
   PSelectionInput11 = ^TSelectionInput11;
   TStartBytes11=array[0..$3581]of Byte;
   PStartBytes11=^TStartBytes11;
-  TThing412F = packed record
+  TStartImageView = packed record
     Pad: array[0..0] of Byte;
   end;
-  PThing412F = ^TThing412F;
-  TItem412F = packed record
-    B: Byte;
+  PStartImageView = ^TStartImageView;
+  TStartControlAnchor = packed record
+    StorageByte: Byte;
   end;  { The dispatch object the mouse and key bodies call through. Nine field
     bytes put the instance's near VMT pointer at +9; the VMT header is 8 bytes
     and seven slots of 4. Nothing in our build writes that pointer: the
@@ -327,40 +327,40 @@ type
   end;
 
 
-  TS1E8 = packed record
+  TTerrainSetting1SliderView = packed record
       P0: array[0..35] of Byte;
-      W24: LongInt;
-      W28: Word;
-      W2A: Word;
-      W2C: LongInt;
+      Minimum: LongInt;
+      MaximumLowWord: Word;
+      MaximumHighWord: Word;
+      Value: LongInt;
   end;
-  TS226 = packed record
+  TTerrainSetting2SliderView = packed record
       P0: array[0..35] of Byte;
-      W24: LongInt;
-      W28: Word;
-      W2A: Word;
-      W2C: LongInt;
+      Minimum: LongInt;
+      MaximumLowWord: Word;
+      MaximumHighWord: Word;
+      Value: LongInt;
   end;
-  TS264 = packed record
+  TOpponentCountSliderView = packed record
       P0: array[0..35] of Byte;
-      W24: LongInt;
-      W28: Word;
-      W2A: Word;
-      W2C: LongInt;
+      Minimum: LongInt;
+      MaximumLowWord: Word;
+      MaximumHighWord: Word;
+      Value: LongInt;
   end;
-  TS3577 = packed record
+  TEconomyLevelSliderView = packed record
       P0: array[0..35] of Byte;
-      W24: LongInt;
-      W28: Word;
-      W2A: Word;
-      W2C: LongInt;
+      Minimum: LongInt;
+      MaximumLowWord: Word;
+      MaximumHighWord: Word;
+      Value: LongInt;
   end;
-  TS2A2 = packed record
+  TTerrainIterationsSliderView = packed record
       P0: array[0..35] of Byte;
-      W24: LongInt;
-      W28: Word;
-      W2A: Word;
-      W2C: LongInt;
+      Minimum: LongInt;
+      MaximumLowWord: Word;
+      MaximumHighWord: Word;
+      Value: LongInt;
   end;
 {$IFDEF ENGLISH}
   TStartWindowStateView = packed record
@@ -397,13 +397,13 @@ type
     CyanToggleSelectedBitmap: TBitmap;
     BlueToggleSelectedBitmap: TBitmap;
     GreenToggleSelectedBitmap: TBitmap;
-    TerrainSetting1Slider: TS1E8;
+    TerrainSetting1Slider: TTerrainSetting1SliderView;
     P218: array[0..13] of Byte;
-    TerrainSetting2Slider: TS226;
+    TerrainSetting2Slider: TTerrainSetting2SliderView;
     P256: array[0..13] of Byte;
-    OpponentCountSlider: TS264;
+    OpponentCountSlider: TOpponentCountSliderView;
     P294: array[0..13] of Byte;
-    TerrainIterationsSlider: TS2A2;
+    TerrainIterationsSlider: TTerrainIterationsSliderView;
     P2D2: array[0..13] of Byte;
     StartGameButton: Pointer;
     P2E4: array[0..273] of Byte;
@@ -520,7 +520,7 @@ type
     BackgroundBitmap: TBitmap;
     GameTitleInput: Pointer;
     P3468: array[0..270] of Byte;
-    EconomyLevelSlider: TS3577;
+    EconomyLevelSlider: TEconomyLevelSliderView;
   end;
 {$ELSE}
   TStartWindowStateView = packed record
@@ -555,13 +555,13 @@ type
     CyanToggleSelectedBitmap: TBitmap;
     BlueToggleSelectedBitmap: TBitmap;
     GreenToggleSelectedBitmap: TBitmap;
-    TerrainSetting1Slider: TS1E8;
+    TerrainSetting1Slider: TTerrainSetting1SliderView;
     P218: array[0..13] of Byte;
-    TerrainSetting2Slider: TS226;
+    TerrainSetting2Slider: TTerrainSetting2SliderView;
     P256: array[0..13] of Byte;
-    OpponentCountSlider: TS264;
+    OpponentCountSlider: TOpponentCountSliderView;
     P294: array[0..13] of Byte;
-    TerrainIterationsSlider: TS2A2;
+    TerrainIterationsSlider: TTerrainIterationsSliderView;
     P2D2: array[0..13] of Byte;
     StartGameButton: Pointer;
     P2E4: array[0..273] of Byte;
@@ -672,7 +672,7 @@ type
     BackgroundBitmap: TBitmap;
     GameTitleInput: Pointer;
     P3468: array[0..270] of Byte;
-    EconomyLevelSlider: TS3577;
+    EconomyLevelSlider: TEconomyLevelSliderView;
   end;
 {$ENDIF}
 {$IFDEF ENGLISH}
@@ -916,13 +916,13 @@ type
 {$ELSE}
     Pad180: array[0..103] of Byte;
 {$ENDIF}
-    TerrainSetting1Slider: TItem412F;
+    TerrainSetting1Slider: TStartControlAnchor;
     Pad1E9: array[0..60] of Byte;
-    TerrainSetting2Slider: TItem412F;
+    TerrainSetting2Slider: TStartControlAnchor;
     Pad227: array[0..60] of Byte;
-    OpponentCountSlider: TItem412F;
+    OpponentCountSlider: TStartControlAnchor;
     Pad265: array[0..60] of Byte;
-    TerrainIterationsSlider: TItem412F;
+    TerrainIterationsSlider: TStartControlAnchor;
     Pad2A3: array[0..60] of Byte;
     StartGameButton: TStartControlDispatchView;
     Pad2EB: array[0..266] of Byte;
@@ -932,61 +932,61 @@ type
     Pad517: array[0..266] of Byte;
     ExitButton: TStartControlDispatchView;
     Pad62D: array[0..6499] of Byte;
-    Mode0Toggle: TItem412F;
+    Mode0Toggle: TStartControlAnchor;
     Pad1F92: array[0..280] of Byte;
-    Mode2Toggle: TItem412F;
+    Mode2Toggle: TStartControlAnchor;
     Pad20AC: array[0..280] of Byte;
-    Mode1Toggle: TItem412F;
+    Mode1Toggle: TStartControlAnchor;
     Pad21C6: array[0..280] of Byte;
-    YellowToggle: TItem412F;
+    YellowToggle: TStartControlAnchor;
     Pad22E0: array[0..278] of Byte;
-    OrangeToggle: TItem412F;
+    OrangeToggle: TStartControlAnchor;
     Pad23F8: array[0..278] of Byte;
-    RedToggle: TItem412F;
+    RedToggle: TStartControlAnchor;
     Pad2510: array[0..278] of Byte;
-    PurpleToggle: TItem412F;
+    PurpleToggle: TStartControlAnchor;
     Pad2628: array[0..278] of Byte;
-    PinkToggle: TItem412F;
+    PinkToggle: TStartControlAnchor;
     Pad2740: array[0..278] of Byte;
-    CyanToggle: TItem412F;
+    CyanToggle: TStartControlAnchor;
     Pad2858: array[0..278] of Byte;
-    BlueToggle: TItem412F;
+    BlueToggle: TStartControlAnchor;
     Pad2970: array[0..278] of Byte;
-    GreenToggle: TItem412F;
+    GreenToggle: TStartControlAnchor;
     Pad2A88: array[0..549] of Byte;
-    Scenario1Toggle: TItem412F;
+    Scenario1Toggle: TStartControlAnchor;
     Pad2CAF: array[0..280] of Byte;
-    Scenario2Toggle: TItem412F;
+    Scenario2Toggle: TStartControlAnchor;
     Pad2DC9: array[0..280] of Byte;
-    Scenario3Toggle: TItem412F;
+    Scenario3Toggle: TStartControlAnchor;
     Pad2EE3: array[0..280] of Byte;
-    Scenario4Toggle: TItem412F;
+    Scenario4Toggle: TStartControlAnchor;
     Pad2FFD: array[0..280] of Byte;
-    Scenario5Toggle: TItem412F;
+    Scenario5Toggle: TStartControlAnchor;
     Pad3117: array[0..280] of Byte;
-    Scenario6Toggle: TItem412F;
+    Scenario6Toggle: TStartControlAnchor;
     Pad3231: array[0..280] of Byte;
 {$IFDEF ENGLISH}
-    ItemScenario8:TItem412F;
+    ItemScenario8:TStartControlAnchor;
     PadItemScenario8:array[0..280]of Byte;
-    ItemScenario9:TItem412F;
+    ItemScenario9:TStartControlAnchor;
     PadItemScenario9:array[0..280]of Byte;
-    ItemScenario10:TItem412F;
+    ItemScenario10:TStartControlAnchor;
     PadItemScenario10:array[0..280]of Byte;
-    ItemScenario11:TItem412F;
+    ItemScenario11:TStartControlAnchor;
     PadItemScenario11:array[0..280]of Byte;
-    ItemScenario12:TItem412F;
+    ItemScenario12:TStartControlAnchor;
     PadItemScenario12:array[0..280]of Byte;
-    ItemScenario13:TItem412F;
+    ItemScenario13:TStartControlAnchor;
     PadItemScenario13:array[0..280]of Byte;
 {$ENDIF}
     AuxiliaryButton: TStartControlDispatchView;
     Pad3355: array[0..266] of Byte;
-    Item3460: TItem412F;
+    TitleBackdropAnchor: TStartControlAnchor;
     Pad3461: array[0..2] of Byte;
-    GameTitleInput: TItem412F;
+    GameTitleInput: TStartControlAnchor;
     Pad3465: array[0..273] of Byte;
-    EconomyLevelSlider: TItem412F;
+    EconomyLevelSlider: TStartControlAnchor;
   published
   private
     { shortcut: opaque private storage; name fields as accesses are recovered. }
@@ -2574,77 +2574,77 @@ begin
 {$IFDEF ENGLISH}
   if ssLeft in Shift then
   if
-    SEG24.HandleSliderMouseDown(X, Y, PThing412F(Bild), TerrainSetting2Slider) or
-      SEG24.HandleSliderMouseDown(X, Y, PThing412F(Bild),
+    SEG24.HandleSliderMouseDown(X, Y, PStartImageView(Bild), TerrainSetting2Slider) or
+      SEG24.HandleSliderMouseDown(X, Y, PStartImageView(Bild),
       TerrainSetting1Slider) or
-      SEG24.HandleSliderMouseDown(X, Y, PThing412F(Bild), OpponentCountSlider) or
-      SEG24.HandleSliderMouseDown(X, Y, PThing412F(Bild), EconomyLevelSlider) or
-      SEG24.HandleSliderMouseDown(X, Y, PThing412F(Bild),
+      SEG24.HandleSliderMouseDown(X, Y, PStartImageView(Bild), OpponentCountSlider) or
+      SEG24.HandleSliderMouseDown(X, Y, PStartImageView(Bild), EconomyLevelSlider) or
+      SEG24.HandleSliderMouseDown(X, Y, PStartImageView(Bild),
         TerrainIterationsSlider) or
-        StartGameButton.HandleMouseDown(X, Y, PThing412F(Bild)) or
-      AuxiliaryButton.HandleMouseDown(X, Y, PThing412F(Bild)) or
-      ScenarioModeButton.HandleMouseDown(X, Y, PThing412F(Bild)) or
-        LoadGameButton.HandleMouseDown(X, Y, PThing412F(Bild)) or
-      ExitButton.HandleMouseDown(X, Y, PThing412F(Bild)) or
-      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Mode2Toggle) or
-        SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Mode0Toggle) or
-      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Mode1Toggle) or
-      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild),
-        YellowToggle) or SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), OrangeToggle) or
-      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), RedToggle) or
-      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild),
-        PurpleToggle) or SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), PinkToggle) or
-      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), CyanToggle) or
-      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild),
-        BlueToggle) or SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), GreenToggle) or
-      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Scenario1Toggle) or
-      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild),
-        Scenario2Toggle) or SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Scenario3Toggle) or
-      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Scenario4Toggle) or
-      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild),
-        Scenario5Toggle) or SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Scenario6Toggle) or
-      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), ItemScenario8) or
-      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), ItemScenario9) or
-      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), ItemScenario10) or
-      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), ItemScenario11) or
-      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), ItemScenario12) or
-      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), ItemScenario13) or
-      SEG24.HandleTextInputPointer(X, Y, PThing412F(Bild), Item3460, GameTitleInput)
+        StartGameButton.HandleMouseDown(X, Y, PStartImageView(Bild)) or
+      AuxiliaryButton.HandleMouseDown(X, Y, PStartImageView(Bild)) or
+      ScenarioModeButton.HandleMouseDown(X, Y, PStartImageView(Bild)) or
+        LoadGameButton.HandleMouseDown(X, Y, PStartImageView(Bild)) or
+      ExitButton.HandleMouseDown(X, Y, PStartImageView(Bild)) or
+      SEG24.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Mode2Toggle) or
+        SEG24.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Mode0Toggle) or
+      SEG24.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Mode1Toggle) or
+      SEG24.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild),
+        YellowToggle) or SEG24.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), OrangeToggle) or
+      SEG24.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), RedToggle) or
+      SEG24.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild),
+        PurpleToggle) or SEG24.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), PinkToggle) or
+      SEG24.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), CyanToggle) or
+      SEG24.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild),
+        BlueToggle) or SEG24.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), GreenToggle) or
+      SEG24.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario1Toggle) or
+      SEG24.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild),
+        Scenario2Toggle) or SEG24.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario3Toggle) or
+      SEG24.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario4Toggle) or
+      SEG24.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild),
+        Scenario5Toggle) or SEG24.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario6Toggle) or
+      SEG24.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), ItemScenario8) or
+      SEG24.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), ItemScenario9) or
+      SEG24.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), ItemScenario10) or
+      SEG24.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), ItemScenario11) or
+      SEG24.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), ItemScenario12) or
+      SEG24.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), ItemScenario13) or
+      SEG24.HandleTextInputPointer(X, Y, PStartImageView(Bild), TitleBackdropAnchor, GameTitleInput)
   then
-    TControl(@PThing412F(Bild)^).Refresh;
+    TControl(@PStartImageView(Bild)^).Refresh;
 {$ELSE}
   if ssLeft in Shift then
   if
-    SEG24.HandleSliderMouseDown(X, Y, PThing412F(Bild), TerrainSetting2Slider) or
-      SEG24.HandleSliderMouseDown(X, Y, PThing412F(Bild),
-      TerrainSetting1Slider) or SEG24.HandleSliderMouseDown(X, Y, PThing412F(Bild), OpponentCountSlider) or
-      SEG24.HandleSliderMouseDown(X, Y, PThing412F(Bild), EconomyLevelSlider) or
-      SEG24.HandleSliderMouseDown(X, Y, PThing412F(Bild),
-        TerrainIterationsSlider) or StartGameButton.HandleMouseDown(X, Y, PThing412F(Bild)) or
-      AuxiliaryButton.HandleMouseDown(X, Y, PThing412F(Bild)) or
-      ScenarioModeButton.HandleMouseDown(X, Y, PThing412F(Bild)) or
-        LoadGameButton.HandleMouseDown(X, Y, PThing412F(Bild)) or
-      ExitButton.HandleMouseDown(X, Y, PThing412F(Bild)) or
-      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Mode2Toggle) or
-        SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Mode0Toggle) or
-      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Mode1Toggle) or
-      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), YellowToggle)
-        or SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), OrangeToggle) or
-      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), RedToggle) or
-      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), PurpleToggle)
-        or SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), PinkToggle) or
-      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), CyanToggle) or
-      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), BlueToggle) or
-        SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), GreenToggle) or
-      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Scenario1Toggle) or
-      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild),
-        Scenario2Toggle) or SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Scenario3Toggle) or
-      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Scenario4Toggle) or
-      SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild),
-        Scenario5Toggle) or SEG24.SelectBitmapToggleAtPoint(X, Y, PThing412F(Bild), Scenario6Toggle) or
-      SEG24.HandleTextInputPointer(X, Y, PThing412F(Bild), Item3460, GameTitleInput)
+    SEG24.HandleSliderMouseDown(X, Y, PStartImageView(Bild), TerrainSetting2Slider) or
+      SEG24.HandleSliderMouseDown(X, Y, PStartImageView(Bild),
+      TerrainSetting1Slider) or SEG24.HandleSliderMouseDown(X, Y, PStartImageView(Bild), OpponentCountSlider) or
+      SEG24.HandleSliderMouseDown(X, Y, PStartImageView(Bild), EconomyLevelSlider) or
+      SEG24.HandleSliderMouseDown(X, Y, PStartImageView(Bild),
+        TerrainIterationsSlider) or StartGameButton.HandleMouseDown(X, Y, PStartImageView(Bild)) or
+      AuxiliaryButton.HandleMouseDown(X, Y, PStartImageView(Bild)) or
+      ScenarioModeButton.HandleMouseDown(X, Y, PStartImageView(Bild)) or
+        LoadGameButton.HandleMouseDown(X, Y, PStartImageView(Bild)) or
+      ExitButton.HandleMouseDown(X, Y, PStartImageView(Bild)) or
+      SEG24.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Mode2Toggle) or
+        SEG24.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Mode0Toggle) or
+      SEG24.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Mode1Toggle) or
+      SEG24.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), YellowToggle)
+        or SEG24.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), OrangeToggle) or
+      SEG24.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), RedToggle) or
+      SEG24.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), PurpleToggle)
+        or SEG24.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), PinkToggle) or
+      SEG24.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), CyanToggle) or
+      SEG24.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), BlueToggle) or
+        SEG24.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), GreenToggle) or
+      SEG24.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario1Toggle) or
+      SEG24.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild),
+        Scenario2Toggle) or SEG24.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario3Toggle) or
+      SEG24.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario4Toggle) or
+      SEG24.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild),
+        Scenario5Toggle) or SEG24.SelectBitmapToggleAtPoint(X, Y, PStartImageView(Bild), Scenario6Toggle) or
+      SEG24.HandleTextInputPointer(X, Y, PStartImageView(Bild), TitleBackdropAnchor, GameTitleInput)
   then
-    TControl(@PThing412F(Bild)^).Refresh;
+    TControl(@PStartImageView(Bild)^).Refresh;
 {$ENDIF}
 end;
 
@@ -2653,14 +2653,14 @@ end;
 procedure TStartform.BildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 begin
   if Shift = [ssLeft] then
-    if SEG24.HandleSliderMouseMove(X, Y, PThing412F(Bild), TerrainSetting2Slider) or
-      SEG24.HandleSliderMouseMove(X, Y, PThing412F(Bild),
+    if SEG24.HandleSliderMouseMove(X, Y, PStartImageView(Bild), TerrainSetting2Slider) or
+      SEG24.HandleSliderMouseMove(X, Y, PStartImageView(Bild),
       TerrainSetting1Slider) or
-       SEG24.HandleSliderMouseMove(X, Y, PThing412F(Bild), OpponentCountSlider) or
-      SEG24.HandleSliderMouseMove(X, Y, PThing412F(Bild),
+       SEG24.HandleSliderMouseMove(X, Y, PStartImageView(Bild), OpponentCountSlider) or
+      SEG24.HandleSliderMouseMove(X, Y, PStartImageView(Bild),
          TerrainIterationsSlider) or
-       SEG24.HandleSliderMouseMove(X, Y, PThing412F(Bild), EconomyLevelSlider) then
-      TControl(@PThing412F(Bild)^).Refresh;
+       SEG24.HandleSliderMouseMove(X, Y, PStartImageView(Bild), EconomyLevelSlider) then
+      TControl(@PStartImageView(Bild)^).Refresh;
 end;
 
 { ADDRESS: ENGLISH 0x000b547f }
@@ -2668,18 +2668,18 @@ end;
 procedure TStartform.BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
   if
-    SEG24.HandleSliderMouseUp(X, Y, PThing412F(Bild), TerrainSetting2Slider) or
-      SEG24.HandleSliderMouseUp(X, Y, PThing412F(Bild),
-      TerrainSetting1Slider) or SEG24.HandleSliderMouseUp(X, Y, PThing412F(Bild), OpponentCountSlider) or
-      SEG24.HandleSliderMouseUp(X, Y, PThing412F(Bild), EconomyLevelSlider) or
-      SEG24.HandleSliderMouseUp(X, Y, PThing412F(Bild),
-        TerrainIterationsSlider) or StartGameButton.HandleMouseUp(X, Y, PThing412F(Bild)) or
-      AuxiliaryButton.HandleMouseUp(X, Y, PThing412F(Bild)) or
-      ScenarioModeButton.HandleMouseUp(X, Y, PThing412F(Bild)) or
-        LoadGameButton.HandleMouseUp(X, Y, PThing412F(Bild)) or
-      ExitButton.HandleMouseUp(X, Y, PThing412F(Bild))
+    SEG24.HandleSliderMouseUp(X, Y, PStartImageView(Bild), TerrainSetting2Slider) or
+      SEG24.HandleSliderMouseUp(X, Y, PStartImageView(Bild),
+      TerrainSetting1Slider) or SEG24.HandleSliderMouseUp(X, Y, PStartImageView(Bild), OpponentCountSlider) or
+      SEG24.HandleSliderMouseUp(X, Y, PStartImageView(Bild), EconomyLevelSlider) or
+      SEG24.HandleSliderMouseUp(X, Y, PStartImageView(Bild),
+        TerrainIterationsSlider) or StartGameButton.HandleMouseUp(X, Y, PStartImageView(Bild)) or
+      AuxiliaryButton.HandleMouseUp(X, Y, PStartImageView(Bild)) or
+      ScenarioModeButton.HandleMouseUp(X, Y, PStartImageView(Bild)) or
+        LoadGameButton.HandleMouseUp(X, Y, PStartImageView(Bild)) or
+      ExitButton.HandleMouseUp(X, Y, PStartImageView(Bild))
   then
-    TControl(@PThing412F(Bild)^).Refresh;
+    TControl(@PStartImageView(Bild)^).Refresh;
 end;
 
 { ADDRESS: ENGLISH 0x000b5605 }
@@ -2698,8 +2698,8 @@ GFX.ReleaseGameResources
 ;
     Application.Terminate;
   end
-  else if SEG24.HandleTextInputKeyDown(Key, Byte(Shift), PThing412F(Bild), Item3460, GameTitleInput) then
-    TControl(@PThing412F(Bild)^).Refresh;
+  else if SEG24.HandleTextInputKeyDown(Key, Byte(Shift), PStartImageView(Bild), TitleBackdropAnchor, GameTitleInput) then
+    TControl(@PStartImageView(Bild)^).Refresh;
 end;
 end;
 end.

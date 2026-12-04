@@ -26,13 +26,15 @@ KEYWORDS = ROUTINES | SECTIONS.keys() | VISIBILITY | set(
 )
 PLACEHOLDER = re.compile(
     r'proc(?:\d+_)?[0-9a-f]+|(?:far|stub|buf|cell)[0-9a-f]+'
-    r'|[abdfghlpws](?=[0-9a-f]*\d)[0-9a-f]+|[gdw][a-f]{4}'
+    r'|[abdfghlpws][a-f]{0,2}\d[0-9a-f]*|[gdw][a-f]{4}'
+    r'|(?:[tp]?(?:item|thing)|p(?:pointer|integer|longint)|m|r)\d[0-9a-f]{3}'
+    r'|[cv]\d[0-9a-f]{2}|(?:arr|pair|set|tbl)\d[0-9a-f]{3}(?:_l[0-9a-f]{4})?'
     r'|[tp](?:rec|record|blk|scroll|state|view)(?:arr|lad|table)?'
     r'(?=[0-9a-f]*\d)[0-9a-f]+(?:arr|n|slot|tab)?'
     r'|[tp]\w*view[0-9a-f]*\d[0-9a-f]*',
 )
 UNKNOWN_LAYOUT = re.compile(
-    r'unknown|unresolved|unrecovered|opaque|reserved|^pad(?:ding|\d|[a-f][0-9a-f]+$)|^pad$'
+    r'unknown|unresolved|unrecovered|opaque|reserved|^pad(?:ding|\d|[a-f][0-9a-f]+$|after|before|data\d|itemscenario)|^pad$'
     r'|^data[0-9]|^storedfarptr[0-9a-f]*\d|^unused',
 )
 CONVENTIONAL = set('i j k n x y z dx dy ix iy row col idx x1 x2 y1 y2'.split())

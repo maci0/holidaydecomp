@@ -121,17 +121,10 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-{$IFDEF ENGLISH}
 uses WINPROCS, STATEIO, SESSION, DUMMY, HELP, ABRECHNE, BACKGROU, DATEN, MIDIPLAY, COMMONTX,
   BAUMENU, MAPTOOLS, SCHIRM, ENDE, TIMEEVNT, AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU,
   DATMENU, KOMPASS, DARSTELL, LADEN, WAVEFX, HIGHSCOR, SCHLUSS, GELDMENU, SEG15, UBERMENU, ANIM,
   OBJEKT, SOUND, BAUEN, MAP, UEMAP2, SEG24;
-{$ELSE}
-uses WinProcs, STATEIO, SESSION, BACKGROU, MIDIPLAY, DUMMY, ABRECHNE, DATEN, BAUMENU, SCHIRM, ENDE,
-  TIMEEVNT, AUKTION, SABOTAGE, GFX, INFOBOXU, DATMENU, KOMPASS, DARSTELL, LADEN, HIGHSCOR, SCHLUSS,
-  GELDMENU, SEG15, UBERMENU, WASNUN, PAUSE, HELP, ANIM, OBJEKT, SOUND, BAUEN, MAP, UEMAP2, SEG24;
-{$ENDIF}
-
 {$ELSE}
 uses WinProcs, STATEIO, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUMENU, SCHIRM, ENDE, AUKTION, SABOTAGE,
   GFX, INFOBOXU, DATMENU, KOMPASS, DARSTELL, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, SEG15, UBERMENU,
@@ -142,7 +135,7 @@ uses WinProcs, STATEIO, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUMENU, SCHIRM, ENDE,
 { ADDRESS: MAIN 0x000901bd }
 procedure PlayMonitorVideo(FileName: string);
 type
-  TWords6670 = packed record Pad: Word; Value: LongInt; end;
+  TNewsPlaybackView = packed record Pad: Word; Phase: LongInt; end;
   PPath9 = ^string;
 var
   SavedTimer, SavedEnabled: Boolean;
@@ -150,7 +143,7 @@ var
   Main: THauptschirm absolute MAP.MainScreenFormPtr;
   Other: TForm absolute MAP.InfoBoxFormPtr;
   App: TApplication absolute Forms.Application;
-  Words: TWords6670 absolute MAP.NewsPlaybackStateBytes;
+  Playback: TNewsPlaybackView absolute MAP.NewsPlaybackStateBytes;
 begin
   if TV.Visible then
   begin
@@ -168,7 +161,7 @@ SOUND.DeactivateWaveMixer
     Main.SetFocus;
     Main.Enabled := SavedEnabled;
     App.ProcessMessages;
-    Words.Value := 1;
+    Playback.Phase := 1;
     TV.Panel1.Height := 0;
     TV.Panel1.Show;
     Other.SetFocus;
@@ -190,15 +183,15 @@ end;
 { ADDRESS: MAIN 0x0009034f }
 procedure StopMonitorVideo;
 type
-  TWords6670 = packed record
+  TNewsPlaybackView = packed record
     Pad: Word;
-    Value: LongInt;
+    Phase: LongInt;
   end;
 var
-  Words: TWords6670 absolute MAP.NewsPlaybackStateBytes;
+  Playback: TNewsPlaybackView absolute MAP.NewsPlaybackStateBytes;
   TV: TFernseher absolute MAP.MonitorFormPtr;
 begin
-  Words.Value := 2;
+  Playback.Phase := 2;
   TV.Panel1.Hide;
   TV.MediaPlayer1.Eject;
   MAP.NewsVideoPlaying := 0;
@@ -638,7 +631,7 @@ type
   TNewsQueueView = array[0..25] of TNewsEntryView;
   PNewsQueueView = ^TNewsQueueView;
   PIntegerTile9 = ^Integer;
-  TWords6670 = packed record Pad: Word; Value: LongInt; end;
+  TNewsPlaybackView = packed record Pad: Word; Phase: LongInt; end;
   THandles9 = packed record Source, Dest, Back: Word; end;
   TLabelBounds9 = packed record Pad: array[0..$81] of Byte; Left, Top, Right, Bottom: Integer; end;
   TLabelText9 = string[30];
@@ -648,7 +641,7 @@ var
   Kind, I, J: Integer;
   TV: TFernseher absolute MAP.MonitorFormPtr;
   Queue: PNewsQueueView absolute MAP.NewsQueuePtr;
-  Words: TWords6670 absolute MAP.NewsPlaybackStateBytes;
+  Playback: TNewsPlaybackView absolute MAP.NewsPlaybackStateBytes;
   Back: Graphics.TBitmap absolute MAP.NewsTitleBackgroundBitmap;
   Marker: Graphics.TBitmap absolute MAP.NewsButtonStripBitmap;
   MarkerHandle: Word absolute MAP.NewsButtonStripCanvasHandleStorage;
@@ -669,7 +662,7 @@ DATEN.ActivateModeButton
 {$ENDIF}
 (3);
     MAP.NewsSpeechStartStateBytes[0] := 0;
-    Words.Value := 0;
+    Playback.Phase := 0;
     TV.Top := Integer(MAP.NewsWindowTop);
     TV.Left := Integer(MAP.NewsWindowLeft);
     if Queue^[Index].Kind = $15 then
@@ -848,12 +841,12 @@ type
   TNewsEntryView = packed record Pad: array[0..$113] of Byte; EventX, EventY, PreviousViewportX, PreviousViewportY: Word; end;
   TNewsQueueView = array[0..25] of TNewsEntryView;
   PNewsQueueView = ^TNewsQueueView;
-  TWords6670 = packed record Pad: Word; Value: LongInt; end;
+  TNewsPlaybackView = packed record Pad: Word; Phase: LongInt; end;
   PMain9 = ^TMain9;
   TMain9 = packed record Pad: array[0..$183] of Byte; Image: TControl; end;
 var
   Queue: PNewsQueueView absolute MAP.NewsQueuePtr;
-  Words: TWords6670 absolute MAP.NewsPlaybackStateBytes;
+  Playback: TNewsPlaybackView absolute MAP.NewsPlaybackStateBytes;
   Region: Byte absolute MAP.NewsPressedRegionStorage;
 begin
   if IsMonitorControlHit(X, Y, 2) and (MAP.B6663 = 0) and (Region = 2) then
@@ -862,7 +855,7 @@ begin
       Dec(MAP.SelectedNewsIndex)
     else
       MAP.SelectedNewsIndex := 0;
-    Words.Value := 3;
+    Playback.Phase := 3;
     DrawNewsEntry(MAP.SelectedNewsIndex);
 
 {$IFDEF ENGLISH}
@@ -878,7 +871,7 @@ SOUND.PlaySoundEffect
       Inc(MAP.SelectedNewsIndex)
     else
       MAP.SelectedNewsIndex := MAP.W6664;
-    Words.Value := 3;
+    Playback.Phase := 3;
     DrawNewsEntry(MAP.SelectedNewsIndex);
 
 {$IFDEF ENGLISH}
@@ -1039,7 +1032,7 @@ type
   TMediaNames9 = array[0..89] of TMediaName9;
   PMediaNames9 = ^TMediaNames9;
   THandles9 = packed record Source, Dest, Back: Word; end;
-  TWords6670 = packed record Handle: Word; Value: LongInt; end;
+  TNewsPlaybackView = packed record SpriteCanvasHandle: Word; Phase: LongInt; end;
   TFarWords9 = packed record Offset, Selector: Word; end;
 var
   TV: TFernseher absolute MAP.MonitorFormPtr;
@@ -1047,7 +1040,7 @@ var
   Names: PMediaNames9 absolute MAP.NewsMediaNamesPtr;
   Ticks: LongInt absolute MAP.NewsPlaybackStartTickLowWord;
   Handles: THandles9 absolute MAP.NewsCanvasHandleBytes;
-  Words: TWords6670 absolute MAP.NewsPlaybackStateBytes;
+  Playback: TNewsPlaybackView absolute MAP.NewsPlaybackStateBytes;
   Sprite: Graphics.TBitmap absolute MAP.NewsAnimationBitmap;
   Mixer: TFarWords9 absolute MAP.NewsVolume;
 begin
@@ -1078,33 +1071,34 @@ SOUND.ApplyNewsVolume
         MAP.NewsSpeechStartStateBytes[1] := 0;
       end;
     Handles.Back := TV.tvimage.Canvas.Handle;
-    Words.Handle := Sprite.Canvas.Handle;
+    Playback.SpriteCanvasHandle := Sprite.Canvas.Handle;
     if MAP.NewsSpeechOpen = 1 then
       if MAP.NewsSpeechStartStateBytes[0] <> 0 then
         if TV.MediaPlayer2.Length <> TV.MediaPlayer2.Position then
         begin
-          WinProcs.BitBlt(Handles.Back, $F2, $75, $28, $10, Words.Handle, Random(5) * $28, 0, $00CC0020);
-          WinProcs.BitBlt(Handles.Back, $F3, $5B, $28, $14, Words.Handle, 0, $10, $00CC0020);
+          WinProcs.BitBlt(Handles.Back, $F2, $75, $28, $10, Playback.SpriteCanvasHandle, Random(5) * $28, 0, $00CC0020);
+          WinProcs.BitBlt(Handles.Back, $F3, $5B, $28, $14, Playback.SpriteCanvasHandle, 0, $10, $00CC0020);
           if Random($14) = 1 then
-            WinProcs.BitBlt(Handles.Back, $F3, $5B, $28, $14, Words.Handle, (Random(3) + 1) * $28, $10, $00CC0020);
+            WinProcs.BitBlt(Handles.Back, $F3, $5B, $28, $14, Playback.SpriteCanvasHandle, (Random(3) + 1) * $28, $10,
+              $00CC0020);
           TV.tvimage.Refresh;
         end
         else
         begin
-          WinProcs.BitBlt(Handles.Back, $F2, $75, $28, $10, Words.Handle, 0, 0, $00CC0020);
-          WinProcs.BitBlt(Handles.Back, $F3, $5B, $28, $14, Words.Handle, 0, $10, $00CC0020);
+          WinProcs.BitBlt(Handles.Back, $F2, $75, $28, $10, Playback.SpriteCanvasHandle, 0, 0, $00CC0020);
+          WinProcs.BitBlt(Handles.Back, $F3, $5B, $28, $14, Playback.SpriteCanvasHandle, 0, $10, $00CC0020);
           TV.tvimage.Refresh;
         end
       else
       begin
-        WinProcs.BitBlt(Handles.Back, $F2, $75, $28, $10, Words.Handle, 0, 0, $00CC0020);
-        WinProcs.BitBlt(Handles.Back, $F3, $5B, $28, $14, Words.Handle, 0, $10, $00CC0020);
+        WinProcs.BitBlt(Handles.Back, $F2, $75, $28, $10, Playback.SpriteCanvasHandle, 0, 0, $00CC0020);
+        WinProcs.BitBlt(Handles.Back, $F3, $5B, $28, $14, Playback.SpriteCanvasHandle, 0, $10, $00CC0020);
         TV.tvimage.Refresh;
       end
     else
     begin
-      WinProcs.BitBlt(Handles.Back, $F2, $75, $28, $10, Words.Handle, 0, 0, $00CC0020);
-      WinProcs.BitBlt(Handles.Back, $F3, $5B, $28, $14, Words.Handle, 0, $10, $00CC0020);
+      WinProcs.BitBlt(Handles.Back, $F2, $75, $28, $10, Playback.SpriteCanvasHandle, 0, 0, $00CC0020);
+      WinProcs.BitBlt(Handles.Back, $F3, $5B, $28, $14, Playback.SpriteCanvasHandle, 0, $10, $00CC0020);
       TV.tvimage.Refresh;
     end;
     if MAP.NewsSpeechOpen = 1 then
@@ -1113,9 +1107,9 @@ SOUND.ApplyNewsVolume
       begin
         if Names^[Queue^[MAP.SelectedNewsIndex].Kind].Video <> 'kein' then
         begin
-          if Words.Value = 0 then
+          if Playback.Phase = 0 then
             PlayMonitorVideo(Names^[Queue^[MAP.SelectedNewsIndex].Kind].Video);
-          if (Words.Value <> 2) and (Words.Value <> 3) and (MAP.NewsVideoPlaying = 1) then
+          if (Playback.Phase <> 2) and (Playback.Phase <> 3) and (MAP.NewsVideoPlaying = 1) then
             if (TV.MediaPlayer1.Length = TV.MediaPlayer1.Position) and (MAP.NewsVideoPlaying = 1) then
             begin
               StopMonitorVideo;
@@ -1130,9 +1124,9 @@ SOUND.ApplyNewsVolume
     begin
       if Names^[Queue^[MAP.SelectedNewsIndex].Kind].Video <> 'kein' then
       begin
-        if Words.Value = 0 then
+        if Playback.Phase = 0 then
           PlayMonitorVideo(Names^[Queue^[MAP.SelectedNewsIndex].Kind].Video);
-        if (Words.Value <> 2) and (Words.Value <> 3) and (MAP.NewsVideoPlaying = 1) then
+        if (Playback.Phase <> 2) and (Playback.Phase <> 3) and (MAP.NewsVideoPlaying = 1) then
           if (TV.MediaPlayer1.Length = TV.MediaPlayer1.Position) and (MAP.NewsVideoPlaying = 1) then
           begin
             StopMonitorVideo;
@@ -1304,12 +1298,12 @@ type
   end;
   TNewsQueueView = array[0..25] of TNewsEntryView;
   PNewsQueueView = ^TNewsQueueView;
-  TWords6670 = packed record Pad: Word; Value: LongInt; end;
+  TNewsPlaybackView = packed record Pad: Word; Phase: LongInt; end;
   PMainKey9 = ^TMainKey9;
   TMainKey9 = packed record Pad: array[0..$183] of Byte; Image: TControl; end;
 var
   Queue: PNewsQueueView absolute MAP.NewsQueuePtr;
-  Words: TWords6670 absolute MAP.NewsPlaybackStateBytes;
+  Playback: TNewsPlaybackView absolute MAP.NewsPlaybackStateBytes;
 {$F-}
 { ADDRESS: MAIN 0x000926b7 }
 procedure StopTV;
@@ -1345,7 +1339,7 @@ begin
             Dec(MAP.SelectedNewsIndex)
           else
             MAP.SelectedNewsIndex := 0;
-          Words.Value := 3;
+          Playback.Phase := 3;
           DrawNewsEntry(MAP.SelectedNewsIndex);
 
 {$IFDEF ENGLISH}
@@ -1362,7 +1356,7 @@ SOUND.PlaySoundEffect
             Inc(MAP.SelectedNewsIndex)
           else
             MAP.SelectedNewsIndex := MAP.W6664;
-          Words.Value := 3;
+          Playback.Phase := 3;
           DrawNewsEntry(MAP.SelectedNewsIndex);
 
 {$IFDEF ENGLISH}

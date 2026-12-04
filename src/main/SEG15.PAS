@@ -43,14 +43,8 @@ procedure ReadFinanceAndStatisticsState(P: Pointer);
 implementation
 
 {$IFDEF ENGLISH}
-{$IFDEF ENGLISH}
 uses SESSION, DATEN, BAUMENU, GFX, DARSTELL, SCHLUSS, GELDMENU, UBERMENU, ANIM, EREIGN, SOUND, MAP,
   UEMAP2, SEG24;
-{$ELSE}
-uses SESSION, DATEN, BAUMENU, GFX, DARSTELL, SCHLUSS, GELDMENU, UBERMENU, ANIM, EREIGN, SOUND, MAP,
-  UEMAP2, SEG24;
-{$ENDIF}
-
 {$ELSE}
 uses DATEN, BAUMENU, GFX, DARSTELL, SCHLUSS, GELDMENU, UBERMENU, ANIM, EREIGN, SOUND, MAP, UEMAP2,
   SEG24;
@@ -138,7 +132,7 @@ var
 begin
   if DATEN.Pair0070[0] = 0 then
   begin
-    if (Actor >= 1) and (Actor <= DATEN.Data1400[$79]) then
+    if (Actor >= 1) and (Actor <= DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) then
       GetActorBalance := Balances[Actor]
     else
       GetActorBalance := 100000000;
@@ -162,7 +156,7 @@ var
  Currency: TCurrencyView absolute MAP.Pad734E;
  Level: Word absolute DATEN.Data0000_008C;
 begin
- if (DATEN.Pair0070[0]=0) and (Actor>=1) and (Actor<=DATEN.Data1400[$79]) then
+ if (DATEN.Pair0070[0]=0) and (Actor>=1) and (Actor<=DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) then
  begin
   if (Amount>0) and (Balance[Actor]>0) then
   begin
@@ -447,7 +441,7 @@ begin
       A[ActorIndex] := 50;
       ClassZeroValueTotals[ActorIndex] := 0;
       ClassOneOrTwoValueTotals[ActorIndex] := 0;
-      ActorDisabled[ActorIndex] := DATEN.Data1400[$79] < ActorIndex;
+      ActorDisabled[ActorIndex] := DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] < ActorIndex;
     end;
     Kinds[1] := 0;
   end;
@@ -704,7 +698,7 @@ var
 begin
   Owner := MAP.TileOwnerIdMap^[TileX, TileY];
   SCHLUSS.AddPlacementNode(TileX, TileY, TileKind, Byte(CategoryIndex));
-  if (Owner >= 2) and (Owner <= DATEN.Data1400[$79]) then
+  if (Owner >= 2) and (Owner <= DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) then
     Storage.Players^[Owner].CategoryPlacementTotals[CategoryIndex] :=
       Storage.Players^[Owner].CategoryPlacementTotals[CategoryIndex] +
       PTiles(MAP.BuildingAttributesPtr)^[TileKind].Capacity;
@@ -1088,7 +1082,7 @@ begin
  with PNode(P)^ do
  begin
   Owner:=MAP.TileOwnerIdMap^[X,Y];
-  if (Owner>=2) and (Owner<=DATEN.Data1400[$79]) then
+  if (Owner>=2) and (Owner<=DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) then
    PlayerStorage.Data^[Owner].Values[Code]:=
       PlayerStorage.Data^[Owner].Values[Code]-LongInt(PMetas(MAP.BuildingAttributesPtr)^[Kind].S6);
   ANIM.RemoveKind38ActorsInFootprint(Y,X,Kind);

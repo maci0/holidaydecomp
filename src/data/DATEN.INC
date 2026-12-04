@@ -442,6 +442,10 @@ const
   Data1400_L00F8: array[0..17] of Byte = (
     $06, $07, $08, $09, $0A, $0B, $0C, $0D, $0E, $0F, $10, $11, $12, $13, $14, $15, $16, $00);
 
+const
+  ComputerOpponentCountIndex = 0;
+  LastConfiguredActorIndex = 1;
+
 var
   G004C: ShortInt absolute Pair004C;
   Data0000_004E: array[0..7] of Byte absolute Data0000_004E_L0000;
@@ -500,7 +504,7 @@ var
   D00A0: Byte absolute Data0000_00A0;
   PlayerNames: array[0..7] of string[255] absolute Buf0102;
   TileOwnerDisplayNames: array[0..8] of string[255] absolute Buf0902;
-  D1478: array[0..1] of Byte absolute Data1400_L0078;
+  ActorCountBytes: array[0..1] of Byte absolute Data1400_L0078;
   PlayerNameSelectionStrides: array[0..9] of Integer absolute Data1400_L007A;
   SelectedMapFileName: string[12] absolute PadData1200_00CA_L0058;
   StartMenuEconomyLevelSnapshot: SEG24.TOptionWords absolute PadData1200_00CA_L0066;

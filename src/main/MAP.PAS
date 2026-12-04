@@ -136,6 +136,20 @@ function TryLevelTerrainEdge(Y, X: Integer; Direction, Actor: Byte): Byte;
 procedure InitializeMapDataGrids;
 procedure ReleaseMapDataGrids;
 type
+  TAIConstructionView = packed record
+    Prefix: array[0..33] of Byte;
+    CandidatePoints, SearchSeedPoints: Pointer;
+    RouteStartPoints, RouteStartDirections: Pointer;
+    UnresolvedActorWordTables: array[0..3] of Pointer;
+    TaskIteration: LongInt;
+  end;
+  TAICategoryCostView = packed record
+    Prefix: array[0..27] of Byte;
+    Table: Pointer;
+  end;
+  TAIQueueView = packed record
+    FootprintRouteQueues, RouteCandidateQueues, BuildingChoiceBuckets: Pointer;
+  end;
   TInfoBoxTablePointers = packed record
     GroupLayouts: Pointer;
     Buttons: Pointer;
@@ -144,6 +158,8 @@ type
     CategoryNames: Pointer;
   end;
 const
+  AIConstructionViewSize = 1 div Ord(SizeOf(TAIConstructionView) = 70);
+  AIQueueViewSize = 1 div Ord(SizeOf(TAIQueueView) = 12);
   InfoBoxTablePointersSize = 1 div Ord(SizeOf(TInfoBoxTablePointers) = 20);
   ScatterOddsSlot = 0;
   ScatterRadiusSlot = 1;
@@ -361,6 +377,7 @@ var
   Pad64EA: array[0..7] of Byte;
   L64F2: LongInt;
   Pad64F6: array[0..31] of Byte;
+  AICategoryCosts: TAICategoryCostView absolute Pad64F6;
   BuildMenuFormPtr: Pointer;
   Pad651A: array[0..23] of Byte;
   MainScreenFormPtr: Pointer;
@@ -533,7 +550,8 @@ var
   G705E: Word;
   AIWaitTicks: array[0..7] of Word;
   AIRedevelopmentTicks: array[0..7] of Word;
-  Pad7080: array[0..69] of Byte;
+  AIConstructionStorage: array[0..69] of Byte;
+  AIConstruction: TAIConstructionView absolute AIConstructionStorage;
   AIBuildStateTablePtr: Pointer;
   AITaskStateTablePtr: Pointer;
   AIChosenCategoryTablePtr: Pointer;
@@ -542,6 +560,7 @@ var
   AIChosenBuildingTablePtr: Pointer;
   AIBuildStepStateTablePtr: Pointer;
   AIQueueAndChoiceStorage: array[0..11] of Byte;
+  AIQueues: TAIQueueView absolute AIQueueAndChoiceStorage;
   AIBuildingRulesTablePtr: Pointer;
   AIBuildStateText: string[255];
   MapWorkspacePointers: array[0..17] of Pointer;

@@ -399,7 +399,7 @@ def _linked_symbols():
             ('UBERMENU', ('DrawMenuModeHeader', 'TMenuScrollBar.Activate', 'TMenuPurchaseButton.Activate',
                       'TMenuLocateButton.Activate', 'TMenuDecreaseButton.Activate',
                       'TMenuIncreaseButton.Activate', 'TMenuCloseButton.Activate')),
-            ('BAUMENU', ('TBaumenue.M2C71',)),
+            ('BAUMENU', ('TBaumenue.CollapseBuildMenu',)),
             ('SABOTAGE', ('TryConstructionAtCursor',)),
             ('OPTIONEN', ('TOptionenform.ShowOptionsWindow', 'TOptionenform.CloseOptionsWindow', 'TOptionenform.LoadOptionsText', 'TOptionenform.InitializeOptionsWindow', 'TOptionenform.ReleaseOptionsBitmaps', 'UpdateMusicTrackEnabled', 'SelectMusicTrack', 'TOptionsSoundEffectsEnabledToggle.Activate', 'TOptionsNewsAudioEnabledToggle.Activate', 'TOptionsNewsCategory0EnabledToggle.Activate', 'TOptionsNewsCategory1EnabledToggle.Activate', 'TOptionsNewsCategory2EnabledToggle.Activate', 'TOptionsNewsCategory3EnabledToggle.Activate', 'TOptionsAutoFinanceDisplayToggle.Activate', 'TOptionsAuctionStartPromptToggle.Activate', 'TOptionsContextHintsEnabledToggle.Activate', 'TOptionsAnimationsEnabledToggle.Activate', 'TOptionsDifficultyLinkedToggle.Activate', 'TOptionsOwnershipOverlayToggle.Activate', 'TOptionsDamageOverlayToggle.Activate', 'TOptionsNoOverlayToggle.Activate', 'TOptionsMusicEnabledToggle.Activate', 'TOptionsTrack1EnabledToggle.Activate', 'TOptionsTrack2EnabledToggle.Activate', 'TOptionsTrack3EnabledToggle.Activate', 'TOptionsTrack4EnabledToggle.Activate', 'TOptionsTrack5EnabledToggle.Activate', 'TOptionsTrack6EnabledToggle.Activate', 'TOptionsTrack7EnabledToggle.Activate', 'TOptionsTrack1SelectionToggle.Activate', 'TOptionsTrack2SelectionToggle.Activate', 'TOptionsTrack3SelectionToggle.Activate', 'TOptionsTrack4SelectionToggle.Activate', 'TOptionsTrack5SelectionToggle.Activate', 'TOptionsTrack6SelectionToggle.Activate', 'TOptionsTrack7SelectionToggle.Activate', 'TOptionsMidiVolumeSlider.Activate', 'TOptionsWaveVolumeSlider.Activate', 'TOptionsNewsVolumeSlider.Activate', 'TOptionsGameSpeedSlider.Activate', 'TOptionsCloseButton.Activate', 'TOptionsDoneButton.Activate', 'TOptionsScoresButton.Activate', 'TOptionsCreditsButton.Activate')),
             ('BACKGROU', ('RemoveScenarioBuildingChoices',)),
@@ -570,7 +570,7 @@ _LINKED_DATA = {
     0x6ED0: ('LoadGameFormPtr', 0),
     0x6F08: ('W6F08', 0), 0x6F0A: ('W6F0A', 0),
     0x6514: ('Pad64F6', 0x1E),
-    **{0x70A2 + offset: ('Pad7080', 0x22 + offset) for offset in range(0, 32, 2)},
+    **{0x70A2 + offset: ('AIConstructionStorage', 0x22 + offset) for offset in range(0, 32, 2)},
     **{base + offset: (name, offset) for base, name in (
         (0x70C6, 'AIBuildStateTablePtr'), (0x70CA, 'AITaskStateTablePtr'), (0x70CE, 'AIChosenCategoryTablePtr'), (0x70D2, 'AIBuildBeforeCoverageFlags'),
         (0x70D6, 'AIInitialRouteFlags'), (0x70DA, 'AIChosenBuildingTablePtr'), (0x70DE, 'AIBuildStepStateTablePtr'),
@@ -578,7 +578,7 @@ _LINKED_DATA = {
     **{0x70E2 + offset: ('AIQueueAndChoiceStorage', offset) for offset in range(0, 12, 2)},
     0x66CA: ('StartFormPtr', 0),
     0x1341: ('ClassCategories', 1), 0x1322: ('SelectedMapFileName', 0),
-    0x70A2: ('Pad7080', 0x22), 0x70CE: ('AIChosenCategoryTablePtr', 0), 0x70D2: ('AIBuildBeforeCoverageFlags', 0),
+    0x70A2: ('AIConstructionStorage', 0x22), 0x70CE: ('AIChosenCategoryTablePtr', 0), 0x70D2: ('AIBuildBeforeCoverageFlags', 0),
     0x5528: ('TileRegionIdHalfMap', 0), 0x552C: ('W552C', 0),
     0x008E: ('TerrainPresetRow', 0), 0x0090: ('TerrainPresetColumn', 0),
     **{0x71F2 + 4 * index: ('MapWorkspacePointers', 4 * index) for index in range(11)},
@@ -1117,7 +1117,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(len(decompile.discover(packaged.segments[10])), 40)
         source = (ROOT / 'src/main/BAUMENU.PAS').read_text()
         self.assertTrue(source.startswith('unit Baumenu;'))
-        self.assertEqual(source.count('procedure TBaumenue.M2C71;'), 1)
+        self.assertEqual(source.count('procedure TBaumenue.CollapseBuildMenu;'), 1)
         self.assertEqual(len(decompile.discover(native.segments[3])), 60)
         self.assertEqual(len(raw.segments[3].data), len(native.segments[3].data) + 1)
         self.assertEqual(raw.segments[3].data[-1], 0)
@@ -4425,7 +4425,7 @@ class NativeRecoveryTest(unittest.TestCase):
         system = symbols['SYSTEM.FSafeDivide'][0]
         buffers = {0x7062: ('AIWaitTicks', 2), 0x7072: ('AIWaitTicks', 18),
                    0x7082: ('AIWaitTicks', 34), 0x7092: ('AIWaitTicks', 50),
-                   0x709A: ('AIWaitTicks', 58), 0x70C2: ('Pad7080', 0x42),
+                   0x709A: ('AIWaitTicks', 58), 0x70C2: ('AIConstructionStorage', 0x42),
                    0x70F2: ('AIBuildStateText', 0)}
         roots = ((21, 0x3080, 620, 'WriteBuildState'),
                  (21, 0x32EC, 620, 'ReadBuildState'),
@@ -6531,8 +6531,8 @@ class NativeRecoveryTest(unittest.TestCase):
         body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[12] if d.startswith('procedure SelectMusicTrack('))
         choices = re.findall(r'if TrackNumber <> ([1-7]) then SEG24\.PBitmapToggle\(@TrackToggles\[([0-6])\]\)\^\.ClearSelection\(Pointer\(OptionsImagePtr\)\);', body)
         self.assertEqual(choices, [(str(i), str(i - 1)) for i in range(1, 8)])
-        self.assertIn('TTrackName12 = string[12];', body)
-        self.assertIn('TTrackNames12 = array[0..6] of TTrackName12;', body)
+        self.assertIn('TTrackFilename = string[12];', body)
+        self.assertIn('TTrackFilenames = array[0..6] of TTrackFilename;', body)
         self.assertIn('TrackData: TTrackFilenameDataView absolute DataVal.Data3000;', body)
         self.assertTrue(body.endswith('  else\n    Selected := 0;\nend;'))
         operations = ['Music^.Player.Stop;', 'Music^.Player.Eject;', 'Music^.Player.Close;',

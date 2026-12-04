@@ -105,7 +105,7 @@ class TestProject(unittest.TestCase):
         self.assertEqual(config.arch, "x86_16")
         metadata = load_metadata(ROOT)
         close = metadata[("MAIN", 0x32C71)]
-        self.assertEqual(close["symbol"], "TBaumenue.M2C71")
+        self.assertEqual(close["symbol"], "TBaumenue.CollapseBuildMenu")
         self.assertEqual(close["note"], "Source body: candidate; not a byte-match verdict.")
         # Bound event methods own these VAs (23:2dd3 lies inside 23:29a2); no placeholder copy remains.
         duplicates = {"BAUMENU": "0208 0461 2C71 2D12 3175 3290",

@@ -23,18 +23,10 @@ procedure ReadStateHook(var StateFile: file);
 
 implementation
 {$IFDEF ENGLISH}
-{$IFDEF ENGLISH}
 uses MPLAYER, CONTROLS, FORMS, SYSUTILS, DUMMY, HELP, ABRECHNE, BACKGROU, DATEN, BAUMENU, SCHIRM,
   ENDE, AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL,
   START, LADEN, WAVEFX, OPTIONEN, HIGHSCOR, SCHLUSS, GELDMENU, SEG15, UBERMENU, ANIM, SOUND, MAP,
   UEMAP2, SEG24;
-{$ELSE}
-uses MPlayer, Controls, Forms, SysUtils, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUMENU, SCHIRM, ENDE,
-  AUKTION, SABOTAGE, GFX, INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL, START, LADEN, OPTIONEN,
-  HIGHSCOR, SCHLUSS, GELDMENU, SEG15, UBERMENU, WASNUN, PAUSE, HELP, ANIM, SOUND, MAP, UEMAP2,
-  SEG24;
-{$ENDIF}
-
 {$ELSE}
 uses DATEN, MPlayer, Controls, Forms, SysUtils, SEG24, BACKGROU, DUMMY, ABRECHNE, BAUMENU, SCHIRM,
   ENDE, AUKTION, SABOTAGE, GFX, INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL, START, LADEN,
@@ -288,8 +280,8 @@ type PPointer2=^Pointer;
 begin
  {$I-}
  BlockWrite(A0,D133C,1);
- BlockWrite(A0,D1478[0],1);
- BlockWrite(A0,D1478[1],1);
+ BlockWrite(A0,DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex],1);
+ BlockWrite(A0,DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex],1);
  BlockWrite(A0,D1334,8);
  BlockWrite(A0,MAP.G64BF,1);
  BlockWrite(A0,MAP.G64C0,1);
@@ -312,7 +304,7 @@ begin
  BlockWrite(A0,MAP.Pad64F6[$10],1);
  BlockWrite(A0,MAP.Pad64F6[$12],6);
  BlockWrite(A0,MAP.Pad64F6[$18],3);
- BlockWrite(A0,PPointer2(@MAP.Pad64F6[$1C])^^,364);
+ BlockWrite(A0,PPointer2(@MAP.AICategoryCosts.Table)^^,364);
  BlockWrite(A0,MAP.Pad645A,17);
  {$I+}
  WriteWindowStates(A0);
@@ -323,8 +315,8 @@ type PPointer2=^Pointer;
 begin
  {$I-}
  BlockRead(A0,D133C,1);
- BlockRead(A0,D1478[0],1);
- BlockRead(A0,D1478[1],1);
+ BlockRead(A0,DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex],1);
+ BlockRead(A0,DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex],1);
  BlockRead(A0,D1334,8);
  BlockRead(A0,MAP.G64BF,1);
  BlockRead(A0,MAP.G64C0,1);
@@ -347,7 +339,7 @@ begin
  BlockRead(A0,MAP.Pad64F6[$10],1);
  BlockRead(A0,MAP.Pad64F6[$12],6);
  BlockRead(A0,MAP.Pad64F6[$18],3);
- BlockRead(A0,PPointer2(@MAP.Pad64F6[$1C])^^,364);
+ BlockRead(A0,PPointer2(@MAP.AICategoryCosts.Table)^^,364);
  BlockRead(A0,MAP.Pad645A,17);
  {$I+}
  RestoreWindowStates(A0);
@@ -404,7 +396,7 @@ begin
    begin
     MAP.ActiveMapToolMode:=22;
     ActivateModeButton(22);
-    BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).M2C71;
+    BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).CollapseBuildMenu;
    end
    else
    begin
@@ -436,7 +428,7 @@ begin
   if ModeDeactivationButtonIndices[A0] = $15 then
     TForm(PPointer2(@MAP.Pad65C0)^).Hide;
   if TControl(MAP.BuildMenuFormPtr).Visible then
-    BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).M2C71;
+    BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).CollapseBuildMenu;
 end;
 {$F+}
 

@@ -269,19 +269,19 @@ type
   PCompassMouseDragView = ^TCompassMouseDragView;
   TCompassMouseDragView = packed record
     Pad: array[0..$719] of Byte;
-    Active: Byte;
-    Origin, Current: TPoint;
+    Dragging: Byte;
+    PointerOffset, ScreenCursor: TPoint;
   end;
 var
-  View: PCompassMouseDragView absolute Self;
+  DragView: PCompassMouseDragView absolute Self;
 begin
-  if (View^.Active <> 0) and (ssLeft in Shift) then
+  if (DragView^.Dragging <> 0) and (ssLeft in Shift) then
   begin
-    GetCursorPos(View^.Current);
+    GetCursorPos(DragView^.ScreenCursor);
     Left := MinInt32(Integer(MAP.W54FC) - Width,
-      MaxInt32(0, View^.Current.X - View^.Origin.X));
+      MaxInt32(0, DragView^.ScreenCursor.X - DragView^.PointerOffset.X));
     Top := MinInt32(Integer(MAP.W54FE) - Height,
-      MaxInt32(0, View^.Current.Y - View^.Origin.Y));
+      MaxInt32(0, DragView^.ScreenCursor.Y - DragView^.PointerOffset.Y));
   end;
 
 end;

@@ -200,9 +200,9 @@ begin
  TailCaptured[0]:=Ofs(LayoutAnchor);
  TailCaptured[1]:=Ofs(StartState.GameTitleInput);
  TailCaptured[2]:=Ofs(Input.Text);
- TailCaptured[3]:=Ofs(StartState.EconomyLevelSlider.W2C);
+ TailCaptured[3]:=Ofs(StartState.EconomyLevelSlider.Value);
  TailCaptured[4]:=SizeOf(SEG24.TOptionWords);
- TailCaptured[5]:=SizeOf(StartState.EconomyLevelSlider.W2C);
+ TailCaptured[5]:=SizeOf(StartState.EconomyLevelSlider.Value);
  TailCaptured[6]:=SizeOf(START.TStartWindowStateView);
 end;
 procedure ProbeString;

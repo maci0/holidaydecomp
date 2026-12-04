@@ -51,33 +51,39 @@ end;
 
 { ADDRESS: MAIN 0x001300ef }
 function GetNearestMapCorner(Position: LongInt): LongInt;
+const
+  LastCornerIndex = 3;
 type
-  TInput19 = packed record Lo, Hi: Word; end;
-  TCoordinateView19 = packed record
+  TPackedTilePoint = packed record TileX, TileY: Word; end;
+  TMapCornerCoordinateView = packed record
     Prefix: array[0..$E3] of Byte;
-    Points: array[0..3, 0..1] of Word;
+    Corners: array[0..LastCornerIndex, 0..1] of Word;
   end;
-  TCoordArray19 = array[0..3] of LongInt;
-  PCoordArray19 = ^TCoordArray19;
+  TPackedMapCorners = array[0..LastCornerIndex] of LongInt;
+  PPackedMapCorners = ^TPackedMapCorners;
 var
-  XY: TInput19 absolute Position;
-  I: Integer;
-  D: array[0..3] of Integer;
-  Min, Best: Integer;
-  Coordinates: TCoordinateView19 absolute UBERMENU.Data3C00;
+  InputPoint: TPackedTilePoint absolute Position;
+  CornerIndex: Integer;
+  CornerDistances: array[0..LastCornerIndex] of Integer;
+  BestDistance, BestCorner: Integer;
+  MapCorners: TMapCornerCoordinateView absolute UBERMENU.Data3C00;
 begin
-  Min := 5000;
-  D[0] := Abs(Integer(XY.Lo) - Integer(Coordinates.Points[0, 0])) + Abs(Integer(XY.Hi) - Integer(Coordinates.Points[0, 1]));
-  D[1] := Abs(Integer(XY.Lo) - Integer(Coordinates.Points[1, 0])) + Abs(Integer(XY.Hi) - Integer(Coordinates.Points[1, 1]));
-  D[2] := Abs(Integer(XY.Lo) - Integer(Coordinates.Points[2, 0])) + Abs(Integer(XY.Hi) - Integer(Coordinates.Points[2, 1]));
-  D[3] := Abs(Integer(XY.Lo) - Integer(Coordinates.Points[3, 0])) + Abs(Integer(XY.Hi) - Integer(Coordinates.Points[3, 1]));
-  for I := 0 to 3 do
-    if D[I] < Min then
+  BestDistance := 5000;
+  CornerDistances[0] := Abs(Integer(InputPoint.TileX) - Integer(MapCorners.Corners[0, 0])) +
+    Abs(Integer(InputPoint.TileY) - Integer(MapCorners.Corners[0, 1]));
+  CornerDistances[1] := Abs(Integer(InputPoint.TileX) - Integer(MapCorners.Corners[1, 0])) +
+    Abs(Integer(InputPoint.TileY) - Integer(MapCorners.Corners[1, 1]));
+  CornerDistances[2] := Abs(Integer(InputPoint.TileX) - Integer(MapCorners.Corners[2, 0])) +
+    Abs(Integer(InputPoint.TileY) - Integer(MapCorners.Corners[2, 1]));
+  CornerDistances[3] := Abs(Integer(InputPoint.TileX) - Integer(MapCorners.Corners[3, 0])) +
+    Abs(Integer(InputPoint.TileY) - Integer(MapCorners.Corners[3, 1]));
+  for CornerIndex := 0 to LastCornerIndex do
+    if CornerDistances[CornerIndex] < BestDistance then
     begin
-      Min := D[I];
-      Best := I;
+      BestDistance := CornerDistances[CornerIndex];
+      BestCorner := CornerIndex;
     end;
-  GetNearestMapCorner := PCoordArray19(@Coordinates.Points)^[Best];
+  GetNearestMapCorner := PPackedMapCorners(@MapCorners.Corners)^[BestCorner];
 end;
 
 { ADDRESS: MAIN 0x001301c0 }
