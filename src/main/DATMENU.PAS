@@ -40,12 +40,27 @@ type
   end;
   PScoreBitmapView = ^TScoreBitmapView;
 {$ENDIF}
+  TScoreControlView = packed record
+    SkippedBeforeControls: array[0..$18F] of Byte;
+    CloseButton, BackButton, ClearButton: UIBASE.TBitmapButton;
+    Category1Toggle, Category2Toggle, Category3Toggle: UIBASE.TExtendedBitmapToggle;
+    Category4Toggle, Category5Toggle, Category6Toggle: UIBASE.TExtendedBitmapToggle;
+    Category0Toggle: UIBASE.TExtendedBitmapToggle;
 {$IFDEF ENGLISH}
-  TScoreWindowBytes = array[0..$1328] of Byte;
-{$ELSE}
-  TScoreWindowBytes = array[0..$C8C] of Byte;
+    Category8Toggle, Category9Toggle, Category10Toggle: UIBASE.TExtendedBitmapToggle;
+    Category11Toggle, Category12Toggle, Category13Toggle: UIBASE.TExtendedBitmapToggle;
 {$ENDIF}
-  PScoreWindowBytes = ^TScoreWindowBytes;
+    HighScoreBackgroundBitmap: Pointer;
+    ReturnToOptions: Byte;
+  end;
+  PScoreControlView = ^TScoreControlView;
+const
+{$IFDEF ENGLISH}
+  ScoreControlViewSizeCheck = 1 div Ord(SizeOf(TScoreControlView) = $1329);
+{$ELSE}
+  ScoreControlViewSizeCheck = 1 div Ord(SizeOf(TScoreControlView) = $C8D);
+{$ENDIF}
+type
 {$IFDEF ENGLISH}
   TProgressImageAnchor = DATVIEWS.TProgressImageAnchor;
   PProgressImageAnchor = DATVIEWS.PProgressImageAnchor;

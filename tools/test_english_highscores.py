@@ -27,7 +27,7 @@ def _fixture():
                    "Ofs(MAP.TileAnchorA[$150])", "Ofs(MAP.UpgradeDirectoryPath)", "Ofs(MAP.AuktionTxt)",
                    "SizeOf(DATMENU.THighScoreEntry)", "SizeOf(DATMENU.TLegacyHighScoreTable) div 10",
                    "SizeOf(DATMENU.THighScoreTable) div 10", "SizeOf(DATMENU.TLegacyHighScoreTable)",
-                   "SizeOf(DATMENU.THighScoreTable)", "SizeOf(DATMENU.TScoreWindowBytes)"]
+                   "SizeOf(DATMENU.THighScoreTable)", "SizeOf(DATMENU.TScoreControlView)"]
     categories = (1, 2, 3, 4, 5, 6, 0, 8, 9, 10, 11, 12, 13)
     expressions += [f"Ofs(HIGHSCOR.ScoreCategory{category}VMT)" for category in categories]
     expressions += ["SizeOf(HIGHSCOR.TNativeHighScoreCategory1Toggle)", "Ofs(MAP.DisplayWidth)", "Ofs(MAP.DisplayHeight)",

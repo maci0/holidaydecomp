@@ -2715,12 +2715,27 @@ const
     ReturnToOptions: Byte;
   end;
   PScoreBitmapView = ^TScoreBitmapView;
+  TScoreControlView = packed record
+    SkippedBeforeControls: array[0..$18F] of Byte;
+    CloseButton, BackButton, ClearButton: UIBASE.TBitmapButton;
+    Category1Toggle, Category2Toggle, Category3Toggle: UIBASE.TExtendedBitmapToggle;
+    Category4Toggle, Category5Toggle, Category6Toggle: UIBASE.TExtendedBitmapToggle;
+    Category0Toggle: UIBASE.TExtendedBitmapToggle;
 {$IFDEF ENGLISH}
-  TScoreWindowBytes = array[0..$1328] of Byte;
-{$ELSE}
-  TScoreWindowBytes = array[0..$C8C] of Byte;
+    Category8Toggle, Category9Toggle, Category10Toggle: UIBASE.TExtendedBitmapToggle;
+    Category11Toggle, Category12Toggle, Category13Toggle: UIBASE.TExtendedBitmapToggle;
 {$ENDIF}
-  PScoreWindowBytes = ^TScoreWindowBytes;
+    HighScoreBackgroundBitmap: Pointer;
+    ReturnToOptions: Byte;
+  end;
+  PScoreControlView = ^TScoreControlView;
+const
+{$IFDEF ENGLISH}
+  ScoreControlViewSizeCheck = 1 div Ord(SizeOf(TScoreControlView) = $1329);
+{$ELSE}
+  ScoreControlViewSizeCheck = 1 div Ord(SizeOf(TScoreControlView) = $C8D);
+{$ENDIF}
+type
   TProgressImageAnchor = packed record
     Pad: array[0..0] of Byte;
   end;
@@ -16451,22 +16466,22 @@ begin
  TForm(@Window).Top:=(Integer(MAP.DisplayHeight)-TForm(@Window).Height) div 2;
  TForm(@Window).Left:=(Integer(MAP.DisplayWidth)-TForm(@Window).Width) div 2;
  TImage(PMenuImageView(@Window)^.Image).Canvas.Draw(0,0,TBitmap(Window.HighScoreBackgroundBitmap));
- PMenuControlDispatchView(@PScoreWindowBytes(@Window)^[$190])^.Enable(PMenuImageView(@Window)^.Image);
- PMenuControlDispatchView(@PScoreWindowBytes(@Window)^[$2A6])^.Enable(PMenuImageView(@Window)^.Image);
- PMenuControlDispatchView(@PScoreWindowBytes(@Window)^[$3BC])^.Enable(PMenuImageView(@Window)^.Image);
- PMenuControlDispatchView(@PScoreWindowBytes(@Window)^[$4D2])^.Enable(PMenuImageView(@Window)^.Image);
- PMenuControlDispatchView(@PScoreWindowBytes(@Window)^[$5EC])^.Enable(PMenuImageView(@Window)^.Image);
- PMenuControlDispatchView(@PScoreWindowBytes(@Window)^[$706])^.Enable(PMenuImageView(@Window)^.Image);
- PMenuControlDispatchView(@PScoreWindowBytes(@Window)^[$820])^.Enable(PMenuImageView(@Window)^.Image);
- PMenuControlDispatchView(@PScoreWindowBytes(@Window)^[$93A])^.Enable(PMenuImageView(@Window)^.Image);
- PMenuControlDispatchView(@PScoreWindowBytes(@Window)^[$A54])^.Enable(PMenuImageView(@Window)^.Image);
- PMenuControlDispatchView(@PScoreWindowBytes(@Window)^[$B6E])^.Enable(PMenuImageView(@Window)^.Image);
- PMenuControlDispatchView(@PScoreWindowBytes(@Window)^[$C88])^.Enable(PMenuImageView(@Window)^.Image);
- PMenuControlDispatchView(@PScoreWindowBytes(@Window)^[$DA2])^.Enable(PMenuImageView(@Window)^.Image);
- PMenuControlDispatchView(@PScoreWindowBytes(@Window)^[$EBC])^.Enable(PMenuImageView(@Window)^.Image);
- PMenuControlDispatchView(@PScoreWindowBytes(@Window)^[$FD6])^.Enable(PMenuImageView(@Window)^.Image);
- PMenuControlDispatchView(@PScoreWindowBytes(@Window)^[$10F0])^.Enable(PMenuImageView(@Window)^.Image);
- PMenuControlDispatchView(@PScoreWindowBytes(@Window)^[$120A])^.Enable(PMenuImageView(@Window)^.Image);
+ PMenuControlDispatchView(@PScoreControlView(@Window)^.CloseButton)^.Enable(PMenuImageView(@Window)^.Image);
+ PMenuControlDispatchView(@PScoreControlView(@Window)^.BackButton)^.Enable(PMenuImageView(@Window)^.Image);
+ PMenuControlDispatchView(@PScoreControlView(@Window)^.ClearButton)^.Enable(PMenuImageView(@Window)^.Image);
+ PMenuControlDispatchView(@PScoreControlView(@Window)^.Category1Toggle)^.Enable(PMenuImageView(@Window)^.Image);
+ PMenuControlDispatchView(@PScoreControlView(@Window)^.Category2Toggle)^.Enable(PMenuImageView(@Window)^.Image);
+ PMenuControlDispatchView(@PScoreControlView(@Window)^.Category3Toggle)^.Enable(PMenuImageView(@Window)^.Image);
+ PMenuControlDispatchView(@PScoreControlView(@Window)^.Category4Toggle)^.Enable(PMenuImageView(@Window)^.Image);
+ PMenuControlDispatchView(@PScoreControlView(@Window)^.Category5Toggle)^.Enable(PMenuImageView(@Window)^.Image);
+ PMenuControlDispatchView(@PScoreControlView(@Window)^.Category6Toggle)^.Enable(PMenuImageView(@Window)^.Image);
+ PMenuControlDispatchView(@PScoreControlView(@Window)^.Category0Toggle)^.Enable(PMenuImageView(@Window)^.Image);
+ PMenuControlDispatchView(@PScoreControlView(@Window)^.Category8Toggle)^.Enable(PMenuImageView(@Window)^.Image);
+ PMenuControlDispatchView(@PScoreControlView(@Window)^.Category9Toggle)^.Enable(PMenuImageView(@Window)^.Image);
+ PMenuControlDispatchView(@PScoreControlView(@Window)^.Category10Toggle)^.Enable(PMenuImageView(@Window)^.Image);
+ PMenuControlDispatchView(@PScoreControlView(@Window)^.Category11Toggle)^.Enable(PMenuImageView(@Window)^.Image);
+ PMenuControlDispatchView(@PScoreControlView(@Window)^.Category12Toggle)^.Enable(PMenuImageView(@Window)^.Image);
+ PMenuControlDispatchView(@PScoreControlView(@Window)^.Category13Toggle)^.Enable(PMenuImageView(@Window)^.Image);
  GFX.DrawBitmapText(PMenuImageView(@Window)^.Image,1,16,0,624,0,1,PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[0]);
  GFX.DrawBitmapText(PMenuImageView(@Window)^.Image,9,0,214,640,0,1,PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[3]);
  GFX.DrawBitmapText(PMenuImageView(@Window)^.Image,11,0,32,128,0,1,PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[11]);
@@ -16484,16 +16499,16 @@ begin
  TForm(@Window).Top:=(Integer(MAP.DisplayHeight)-TForm(@Window).Height) div 2;
  TForm(@Window).Left:=(Integer(MAP.DisplayWidth)-TForm(@Window).Width) div 2;
  TImage(PMenuImageView(@Window)^.Image).Canvas.Draw(0,0,TBitmap(Window.HighScoreBackgroundBitmap));
- PMenuControlDispatchView(@PScoreWindowBytes(@Window)^[$190])^.Enable(PMenuImageView(@Window)^.Image);
- PMenuControlDispatchView(@PScoreWindowBytes(@Window)^[$2A6])^.Enable(PMenuImageView(@Window)^.Image);
- PMenuControlDispatchView(@PScoreWindowBytes(@Window)^[$3BC])^.Enable(PMenuImageView(@Window)^.Image);
- PMenuControlDispatchView(@PScoreWindowBytes(@Window)^[$4D2])^.Enable(PMenuImageView(@Window)^.Image);
- PMenuControlDispatchView(@PScoreWindowBytes(@Window)^[$5EC])^.Enable(PMenuImageView(@Window)^.Image);
- PMenuControlDispatchView(@PScoreWindowBytes(@Window)^[$706])^.Enable(PMenuImageView(@Window)^.Image);
- PMenuControlDispatchView(@PScoreWindowBytes(@Window)^[$820])^.Enable(PMenuImageView(@Window)^.Image);
- PMenuControlDispatchView(@PScoreWindowBytes(@Window)^[$93A])^.Enable(PMenuImageView(@Window)^.Image);
- PMenuControlDispatchView(@PScoreWindowBytes(@Window)^[$A54])^.Enable(PMenuImageView(@Window)^.Image);
- PMenuControlDispatchView(@PScoreWindowBytes(@Window)^[$B6E])^.Enable(PMenuImageView(@Window)^.Image);
+ PMenuControlDispatchView(@PScoreControlView(@Window)^.CloseButton)^.Enable(PMenuImageView(@Window)^.Image);
+ PMenuControlDispatchView(@PScoreControlView(@Window)^.BackButton)^.Enable(PMenuImageView(@Window)^.Image);
+ PMenuControlDispatchView(@PScoreControlView(@Window)^.ClearButton)^.Enable(PMenuImageView(@Window)^.Image);
+ PMenuControlDispatchView(@PScoreControlView(@Window)^.Category1Toggle)^.Enable(PMenuImageView(@Window)^.Image);
+ PMenuControlDispatchView(@PScoreControlView(@Window)^.Category2Toggle)^.Enable(PMenuImageView(@Window)^.Image);
+ PMenuControlDispatchView(@PScoreControlView(@Window)^.Category3Toggle)^.Enable(PMenuImageView(@Window)^.Image);
+ PMenuControlDispatchView(@PScoreControlView(@Window)^.Category4Toggle)^.Enable(PMenuImageView(@Window)^.Image);
+ PMenuControlDispatchView(@PScoreControlView(@Window)^.Category5Toggle)^.Enable(PMenuImageView(@Window)^.Image);
+ PMenuControlDispatchView(@PScoreControlView(@Window)^.Category6Toggle)^.Enable(PMenuImageView(@Window)^.Image);
+ PMenuControlDispatchView(@PScoreControlView(@Window)^.Category0Toggle)^.Enable(PMenuImageView(@Window)^.Image);
  GFX.DrawBitmapText(PMenuImageView(@Window)^.Image,1,16,0,624,0,1,PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)
    ^)^[0]);
  GFX.DrawBitmapText(PMenuImageView(@Window)^.Image,9,0,220,640,0,1,
@@ -16645,57 +16660,57 @@ begin
  TBitmap(Window.PressedActionButtonBitmap).LoadFromFile(MAP.BitmapDirectory+'highbupr.bmp');
  TBitmap(Window.CategoryToggleBitmap).LoadFromFile(PShortString(@MAP.UpgradeDirectoryPath)^+'strakn2.bmp');
  TBitmap(Window.SelectedCategoryToggleBitmap).LoadFromFile(PShortString(@MAP.UpgradeDirectoryPath)^+'strakn2p.bmp');
- DataVal.PNativeHighScoreCloseButton(@PScoreWindowBytes(@Window)^[$190])^.Initialize(
+ DataVal.PNativeHighScoreCloseButton(@PScoreControlView(@Window)^.CloseButton)^.Initialize(
   @Window.PrimaryBitmap,@Window.PressedActionButtonBitmap,PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[1],9,528,265,100,
     20);
- DataVal.PNativeHighScoreBackButton(@PScoreWindowBytes(@Window)^[$2A6])^.Initialize(
+ DataVal.PNativeHighScoreBackButton(@PScoreControlView(@Window)^.BackButton)^.Initialize(
   @MAP.ShutdownObjects[0],@MAP.ShutdownObjects[1],'',9,0,0,16,16);
- DataVal.PNativeHighScoreClearButton(@PScoreWindowBytes(@Window)^[$3BC])^.Initialize(
+ DataVal.PNativeHighScoreClearButton(@PScoreControlView(@Window)^.ClearButton)^.Initialize(
   @Window.PrimaryBitmap,@Window.PressedActionButtonBitmap,PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[2],9,421,265,
   100,20);
- DataVal.PNativeHighScoreCategory1Toggle(@PScoreWindowBytes(@Window)^[$4D2])^.Initialize(
+ DataVal.PNativeHighScoreCategory1Toggle(@PScoreControlView(@Window)^.Category1Toggle)^.Initialize(
   @Window.CategoryToggleBitmap,@Window.SelectedCategoryToggleBitmap,PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[4],0,9,10,
   3,230,126,13);
- DataVal.PNativeHighScoreCategory2Toggle(@PScoreWindowBytes(@Window)^[$5EC])^.Initialize(
+ DataVal.PNativeHighScoreCategory2Toggle(@PScoreControlView(@Window)^.Category2Toggle)^.Initialize(
   @Window.CategoryToggleBitmap,@Window.SelectedCategoryToggleBitmap,PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[5],0,9,10,
   3,247,126,13);
- DataVal.PNativeHighScoreCategory3Toggle(@PScoreWindowBytes(@Window)^[$706])^.Initialize(
+ DataVal.PNativeHighScoreCategory3Toggle(@PScoreControlView(@Window)^.Category3Toggle)^.Initialize(
   @Window.CategoryToggleBitmap,@Window.SelectedCategoryToggleBitmap,PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[6],0,9,10,
   3,264,126,13);
- DataVal.PNativeHighScoreCategory4Toggle(@PScoreWindowBytes(@Window)^[$820])^.Initialize(
+ DataVal.PNativeHighScoreCategory4Toggle(@PScoreControlView(@Window)^.Category4Toggle)^.Initialize(
   @Window.CategoryToggleBitmap,@Window.SelectedCategoryToggleBitmap,PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[7],0,9,10,
   3,281,126,13);
- DataVal.PNativeHighScoreCategory5Toggle(@PScoreWindowBytes(@Window)^[$93A])^.Initialize(
+ DataVal.PNativeHighScoreCategory5Toggle(@PScoreControlView(@Window)^.Category5Toggle)^.Initialize(
   @Window.CategoryToggleBitmap,@Window.SelectedCategoryToggleBitmap,PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[8],0,9,10,
   129,230,126,13);
- DataVal.PNativeHighScoreCategory6Toggle(@PScoreWindowBytes(@Window)^[$A54])^.Initialize(
+ DataVal.PNativeHighScoreCategory6Toggle(@PScoreControlView(@Window)^.Category6Toggle)^.Initialize(
   @Window.CategoryToggleBitmap,@Window.SelectedCategoryToggleBitmap,PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[9],0,9,10,
   129,247,126,13);
- PNativeHighScoreCategory8Toggle(@PScoreWindowBytes(@Window)^[$C88])^.Initialize(
+ PNativeHighScoreCategory8Toggle(@PScoreControlView(@Window)^.Category8Toggle)^.Initialize(
   @Window.CategoryToggleBitmap,@Window.SelectedCategoryToggleBitmap,
     PAdditionalHighScoreCaptions(MAP.AdditionalHighScoreCaptionsPtr)^[0],0,9,10,
   129,264,126,13);
- PNativeHighScoreCategory9Toggle(@PScoreWindowBytes(@Window)^[$DA2])^.Initialize(
+ PNativeHighScoreCategory9Toggle(@PScoreControlView(@Window)^.Category9Toggle)^.Initialize(
   @Window.CategoryToggleBitmap,@Window.SelectedCategoryToggleBitmap,
     PAdditionalHighScoreCaptions(MAP.AdditionalHighScoreCaptionsPtr)^[1],0,9,10,
   129,281,126,13);
- PNativeHighScoreCategory10Toggle(@PScoreWindowBytes(@Window)^[$EBC])^.Initialize(
+ PNativeHighScoreCategory10Toggle(@PScoreControlView(@Window)^.Category10Toggle)^.Initialize(
   @Window.CategoryToggleBitmap,@Window.SelectedCategoryToggleBitmap,
     PAdditionalHighScoreCaptions(MAP.AdditionalHighScoreCaptionsPtr)^[2],0,9,10,
   265,230,126,13);
- PNativeHighScoreCategory11Toggle(@PScoreWindowBytes(@Window)^[$FD6])^.Initialize(
+ PNativeHighScoreCategory11Toggle(@PScoreControlView(@Window)^.Category11Toggle)^.Initialize(
   @Window.CategoryToggleBitmap,@Window.SelectedCategoryToggleBitmap,
     PAdditionalHighScoreCaptions(MAP.AdditionalHighScoreCaptionsPtr)^[3],0,9,10,
   265,247,126,13);
- PNativeHighScoreCategory12Toggle(@PScoreWindowBytes(@Window)^[$10F0])^.Initialize(
+ PNativeHighScoreCategory12Toggle(@PScoreControlView(@Window)^.Category12Toggle)^.Initialize(
   @Window.CategoryToggleBitmap,@Window.SelectedCategoryToggleBitmap,
     PAdditionalHighScoreCaptions(MAP.AdditionalHighScoreCaptionsPtr)^[4],0,9,10,
   265,264,126,13);
- PNativeHighScoreCategory13Toggle(@PScoreWindowBytes(@Window)^[$120A])^.Initialize(
+ PNativeHighScoreCategory13Toggle(@PScoreControlView(@Window)^.Category13Toggle)^.Initialize(
   @Window.CategoryToggleBitmap,@Window.SelectedCategoryToggleBitmap,
     PAdditionalHighScoreCaptions(MAP.AdditionalHighScoreCaptionsPtr)^[5],0,9,10,
   265,281,126,13);
- DataVal.PNativeHighScoreCategory0Toggle(@PScoreWindowBytes(@Window)^[$B6E])^.Initialize(
+ DataVal.PNativeHighScoreCategory0Toggle(@PScoreControlView(@Window)^.Category0Toggle)^.Initialize(
   @Window.CategoryToggleBitmap,@Window.SelectedCategoryToggleBitmap,PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[10],0,
     9,10,
   421,230,126,13);
@@ -16708,56 +16723,56 @@ begin
  TForm(@Window).Left:=(Integer(MAP.DisplayWidth)-TForm(@Window).Width) div 2;
  case DataVal.ScenarioIndex of
   0:begin
-   PScoreWindowBytes(@Window)^[$C7D]:=1;
-   PMenuControlDispatchView(@PScoreWindowBytes(@Window)^[$B6E])^.Activate;
+   PScoreControlView(@Window)^.Category0Toggle.Selected:=1;
+   PMenuControlDispatchView(@PScoreControlView(@Window)^.Category0Toggle)^.Activate;
   end;
   1:begin
-   PScoreWindowBytes(@Window)^[$5E1]:=1;
-   PMenuControlDispatchView(@PScoreWindowBytes(@Window)^[$4D2])^.Activate;
+   PScoreControlView(@Window)^.Category1Toggle.Selected:=1;
+   PMenuControlDispatchView(@PScoreControlView(@Window)^.Category1Toggle)^.Activate;
   end;
   2:begin
-   PScoreWindowBytes(@Window)^[$6FB]:=1;
-   PMenuControlDispatchView(@PScoreWindowBytes(@Window)^[$5EC])^.Activate;
+   PScoreControlView(@Window)^.Category2Toggle.Selected:=1;
+   PMenuControlDispatchView(@PScoreControlView(@Window)^.Category2Toggle)^.Activate;
   end;
   3:begin
-   PScoreWindowBytes(@Window)^[$815]:=1;
-   PMenuControlDispatchView(@PScoreWindowBytes(@Window)^[$706])^.Activate;
+   PScoreControlView(@Window)^.Category3Toggle.Selected:=1;
+   PMenuControlDispatchView(@PScoreControlView(@Window)^.Category3Toggle)^.Activate;
   end;
   4:begin
-   PScoreWindowBytes(@Window)^[$92F]:=1;
-   PMenuControlDispatchView(@PScoreWindowBytes(@Window)^[$820])^.Activate;
+   PScoreControlView(@Window)^.Category4Toggle.Selected:=1;
+   PMenuControlDispatchView(@PScoreControlView(@Window)^.Category4Toggle)^.Activate;
   end;
   5:begin
-   PScoreWindowBytes(@Window)^[$A49]:=1;
-   PMenuControlDispatchView(@PScoreWindowBytes(@Window)^[$93A])^.Activate;
+   PScoreControlView(@Window)^.Category5Toggle.Selected:=1;
+   PMenuControlDispatchView(@PScoreControlView(@Window)^.Category5Toggle)^.Activate;
   end;
   6:begin
-   PScoreWindowBytes(@Window)^[$B63]:=1;
-   PMenuControlDispatchView(@PScoreWindowBytes(@Window)^[$A54])^.Activate;
+   PScoreControlView(@Window)^.Category6Toggle.Selected:=1;
+   PMenuControlDispatchView(@PScoreControlView(@Window)^.Category6Toggle)^.Activate;
   end;
   8:begin
-   PScoreWindowBytes(@Window)^[$D97]:=1;
-   PMenuControlDispatchView(@PScoreWindowBytes(@Window)^[$C88])^.Activate;
+   PScoreControlView(@Window)^.Category8Toggle.Selected:=1;
+   PMenuControlDispatchView(@PScoreControlView(@Window)^.Category8Toggle)^.Activate;
   end;
   9:begin
-   PScoreWindowBytes(@Window)^[$EB1]:=1;
-   PMenuControlDispatchView(@PScoreWindowBytes(@Window)^[$DA2])^.Activate;
+   PScoreControlView(@Window)^.Category9Toggle.Selected:=1;
+   PMenuControlDispatchView(@PScoreControlView(@Window)^.Category9Toggle)^.Activate;
   end;
   10:begin
-   PScoreWindowBytes(@Window)^[$FCB]:=1;
-   PMenuControlDispatchView(@PScoreWindowBytes(@Window)^[$EBC])^.Activate;
+   PScoreControlView(@Window)^.Category10Toggle.Selected:=1;
+   PMenuControlDispatchView(@PScoreControlView(@Window)^.Category10Toggle)^.Activate;
   end;
   11:begin
-   PScoreWindowBytes(@Window)^[$10E5]:=1;
-   PMenuControlDispatchView(@PScoreWindowBytes(@Window)^[$FD6])^.Activate;
+   PScoreControlView(@Window)^.Category11Toggle.Selected:=1;
+   PMenuControlDispatchView(@PScoreControlView(@Window)^.Category11Toggle)^.Activate;
   end;
   12:begin
-   PScoreWindowBytes(@Window)^[$11FF]:=1;
-   PMenuControlDispatchView(@PScoreWindowBytes(@Window)^[$10F0])^.Activate;
+   PScoreControlView(@Window)^.Category12Toggle.Selected:=1;
+   PMenuControlDispatchView(@PScoreControlView(@Window)^.Category12Toggle)^.Activate;
   end;
   13:begin
-   PScoreWindowBytes(@Window)^[$1319]:=1;
-   PMenuControlDispatchView(@PScoreWindowBytes(@Window)^[$120A])^.Activate;
+   PScoreControlView(@Window)^.Category13Toggle.Selected:=1;
+   PMenuControlDispatchView(@PScoreControlView(@Window)^.Category13Toggle)^.Activate;
   end;
  end;
 {$ELSE}
@@ -16772,46 +16787,46 @@ begin
  TBitmap(Window.PressedActionButtonBitmap).LoadFromFile(MAP.BitmapDirectory+'highbupr.bmp');
  TBitmap(Window.CategoryToggleBitmap).LoadFromFile(MAP.BitmapDirectory+'strakn.bmp');
  TBitmap(Window.SelectedCategoryToggleBitmap).LoadFromFile(MAP.BitmapDirectory+'straknpr.bmp');
- DataVal.PNativeHighScoreCloseButton(@PScoreWindowBytes(@Window)^[$190])^.Initialize(
+ DataVal.PNativeHighScoreCloseButton(@PScoreControlView(@Window)^.CloseButton)^.Initialize(
   @Window.PrimaryBitmap,@Window.PressedActionButtonBitmap,PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[1],
     9,528,265,100,20);
- DataVal.PNativeHighScoreBackButton(@PScoreWindowBytes(@Window)^[$2A6])^.Initialize(
+ DataVal.PNativeHighScoreBackButton(@PScoreControlView(@Window)^.BackButton)^.Initialize(
   @MAP.ShutdownObjects[0],@MAP.ShutdownObjects[1],'',9,0,0,16,16);
- DataVal.PNativeHighScoreClearButton(@PScoreWindowBytes(@Window)^[$3BC])^.Initialize(
+ DataVal.PNativeHighScoreClearButton(@PScoreControlView(@Window)^.ClearButton)^.Initialize(
   @Window.PrimaryBitmap,@Window.PressedActionButtonBitmap,PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[2],
     9,421,265,
   100,20);
- DataVal.PNativeHighScoreCategory1Toggle(@PScoreWindowBytes(@Window)^[$4D2])^.Initialize(
+ DataVal.PNativeHighScoreCategory1Toggle(@PScoreControlView(@Window)^.Category1Toggle)^.Initialize(
   @Window.CategoryToggleBitmap,@Window.SelectedCategoryToggleBitmap,
     PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[4],
     0,9,10,8,
   237,160,16);
- DataVal.PNativeHighScoreCategory2Toggle(@PScoreWindowBytes(@Window)^[$5EC])^.Initialize(
+ DataVal.PNativeHighScoreCategory2Toggle(@PScoreControlView(@Window)^.Category2Toggle)^.Initialize(
   @Window.CategoryToggleBitmap,@Window.SelectedCategoryToggleBitmap,
     PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[5],
     0,9,10,8,
   257,160,16);
- DataVal.PNativeHighScoreCategory3Toggle(@PScoreWindowBytes(@Window)^[$706])^.Initialize(
+ DataVal.PNativeHighScoreCategory3Toggle(@PScoreControlView(@Window)^.Category3Toggle)^.Initialize(
   @Window.CategoryToggleBitmap,@Window.SelectedCategoryToggleBitmap,
     PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[6],
     0,9,10,8,
   277,160,16);
- DataVal.PNativeHighScoreCategory4Toggle(@PScoreWindowBytes(@Window)^[$820])^.Initialize(
+ DataVal.PNativeHighScoreCategory4Toggle(@PScoreControlView(@Window)^.Category4Toggle)^.Initialize(
   @Window.CategoryToggleBitmap,@Window.SelectedCategoryToggleBitmap,
     PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[7],
     0,9,10,
   192,237,160,16);
- DataVal.PNativeHighScoreCategory5Toggle(@PScoreWindowBytes(@Window)^[$93A])^.Initialize(
+ DataVal.PNativeHighScoreCategory5Toggle(@PScoreControlView(@Window)^.Category5Toggle)^.Initialize(
   @Window.CategoryToggleBitmap,@Window.SelectedCategoryToggleBitmap,
     PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[8],
     0,9,10,
   192,257,160,16);
- DataVal.PNativeHighScoreCategory6Toggle(@PScoreWindowBytes(@Window)^[$A54])^.Initialize(
+ DataVal.PNativeHighScoreCategory6Toggle(@PScoreControlView(@Window)^.Category6Toggle)^.Initialize(
   @Window.CategoryToggleBitmap,@Window.SelectedCategoryToggleBitmap,
     PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[9],
     0,9,10,
   192,277,160,16);
- DataVal.PNativeHighScoreCategory0Toggle(@PScoreWindowBytes(@Window)^[$B6E])^.Initialize(
+ DataVal.PNativeHighScoreCategory0Toggle(@PScoreControlView(@Window)^.Category0Toggle)^.Initialize(
   @Window.CategoryToggleBitmap,@Window.SelectedCategoryToggleBitmap,
     PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[10]
     ,0,9,10,
@@ -16825,32 +16840,32 @@ begin
  TForm(@Window).Left:=(Integer(MAP.DisplayWidth)-TForm(@Window).Width) div 2;
  case DataVal.ScenarioIndex of
   0:begin
-   PScoreWindowBytes(@Window)^[$C7D]:=1;
-   PMenuControlDispatchView(@PScoreWindowBytes(@Window)^[$B6E])^.Activate;
+   PScoreControlView(@Window)^.Category0Toggle.Selected:=1;
+   PMenuControlDispatchView(@PScoreControlView(@Window)^.Category0Toggle)^.Activate;
   end;
   1:begin
-   PScoreWindowBytes(@Window)^[$5E1]:=1;
-   PMenuControlDispatchView(@PScoreWindowBytes(@Window)^[$4D2])^.Activate;
+   PScoreControlView(@Window)^.Category1Toggle.Selected:=1;
+   PMenuControlDispatchView(@PScoreControlView(@Window)^.Category1Toggle)^.Activate;
   end;
   2:begin
-   PScoreWindowBytes(@Window)^[$6FB]:=1;
-   PMenuControlDispatchView(@PScoreWindowBytes(@Window)^[$5EC])^.Activate;
+   PScoreControlView(@Window)^.Category2Toggle.Selected:=1;
+   PMenuControlDispatchView(@PScoreControlView(@Window)^.Category2Toggle)^.Activate;
   end;
   3:begin
-   PScoreWindowBytes(@Window)^[$815]:=1;
-   PMenuControlDispatchView(@PScoreWindowBytes(@Window)^[$706])^.Activate;
+   PScoreControlView(@Window)^.Category3Toggle.Selected:=1;
+   PMenuControlDispatchView(@PScoreControlView(@Window)^.Category3Toggle)^.Activate;
   end;
   4:begin
-   PScoreWindowBytes(@Window)^[$92F]:=1;
-   PMenuControlDispatchView(@PScoreWindowBytes(@Window)^[$820])^.Activate;
+   PScoreControlView(@Window)^.Category4Toggle.Selected:=1;
+   PMenuControlDispatchView(@PScoreControlView(@Window)^.Category4Toggle)^.Activate;
   end;
   5:begin
-   PScoreWindowBytes(@Window)^[$A49]:=1;
-   PMenuControlDispatchView(@PScoreWindowBytes(@Window)^[$93A])^.Activate;
+   PScoreControlView(@Window)^.Category5Toggle.Selected:=1;
+   PMenuControlDispatchView(@PScoreControlView(@Window)^.Category5Toggle)^.Activate;
   end;
   6:begin
-   PScoreWindowBytes(@Window)^[$B63]:=1;
-   PMenuControlDispatchView(@PScoreWindowBytes(@Window)^[$A54])^.Activate;
+   PScoreControlView(@Window)^.Category6Toggle.Selected:=1;
+   PMenuControlDispatchView(@PScoreControlView(@Window)^.Category6Toggle)^.Activate;
   end;
  end;
 {$ENDIF}
@@ -44035,40 +44050,40 @@ var
 _RECOVERED_METHOD_BODIES: dict[tuple[str, str], str] = {
     ('Thighscoreform', 'BildMouseDown'): r"""{$IFDEF ENGLISH}
   if (ssLeft in Shift) and
-    (PCustomBitmapButton(@PScoreWindowBytes(Self)^[$190])^.HandleMouseDown(X, Y, PMenuImageView(Self)^.Image) or
-     PCustomBitmapButton(@PScoreWindowBytes(Self)^[$2A6])^.HandleMouseDown(X, Y, PMenuImageView(Self)^.Image) or
-     PCustomBitmapButton(@PScoreWindowBytes(Self)^[$3BC])^.HandleMouseDown(X, Y, PMenuImageView(Self)^.Image) or
-     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$4D2]) or
-     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$5EC]) or
-     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$706]) or
-     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$820]) or
-     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$93A]) or
-     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$A54]) or
-     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$C88]) or
-     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$DA2]) or
-     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$EBC]) or
-     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$FD6]) or
-     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$10F0]) or
-     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$120A]) or
-     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$B6E])) then
+    (PCustomBitmapButton(@PScoreControlView(Self)^.CloseButton)^.HandleMouseDown(X, Y, PMenuImageView(Self)^.Image) or
+     PCustomBitmapButton(@PScoreControlView(Self)^.BackButton)^.HandleMouseDown(X, Y, PMenuImageView(Self)^.Image) or
+     PCustomBitmapButton(@PScoreControlView(Self)^.ClearButton)^.HandleMouseDown(X, Y, PMenuImageView(Self)^.Image) or
+     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreControlView(Self)^.Category1Toggle) or
+     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreControlView(Self)^.Category2Toggle) or
+     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreControlView(Self)^.Category3Toggle) or
+     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreControlView(Self)^.Category4Toggle) or
+     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreControlView(Self)^.Category5Toggle) or
+     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreControlView(Self)^.Category6Toggle) or
+     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreControlView(Self)^.Category8Toggle) or
+     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreControlView(Self)^.Category9Toggle) or
+     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreControlView(Self)^.Category10Toggle) or
+     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreControlView(Self)^.Category11Toggle) or
+     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreControlView(Self)^.Category12Toggle) or
+     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreControlView(Self)^.Category13Toggle) or
+     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreControlView(Self)^.Category0Toggle)) then
     TImage(PMenuImageView(Self)^.Image).Refresh;
 {$ELSE}
   if (ssLeft in Shift) and
-    (PCustomBitmapButton(@PScoreWindowBytes(Self)^[$190])^.HandleMouseDown(X, Y, PMenuImageView(Self)^.Image) or
-     PCustomBitmapButton(@PScoreWindowBytes(Self)^[$2A6])^.HandleMouseDown(X, Y, PMenuImageView(Self)^.Image) or
-     PCustomBitmapButton(@PScoreWindowBytes(Self)^[$3BC])^.HandleMouseDown(X, Y, PMenuImageView(Self)^.Image) or
-     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$4D2]) or
-     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$5EC]) or
-     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$706]) or
-     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$820]) or
-     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$93A]) or
-     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$A54]) or
-     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreWindowBytes(Self)^[$B6E])) then
+    (PCustomBitmapButton(@PScoreControlView(Self)^.CloseButton)^.HandleMouseDown(X, Y, PMenuImageView(Self)^.Image) or
+     PCustomBitmapButton(@PScoreControlView(Self)^.BackButton)^.HandleMouseDown(X, Y, PMenuImageView(Self)^.Image) or
+     PCustomBitmapButton(@PScoreControlView(Self)^.ClearButton)^.HandleMouseDown(X, Y, PMenuImageView(Self)^.Image) or
+     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreControlView(Self)^.Category1Toggle) or
+     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreControlView(Self)^.Category2Toggle) or
+     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreControlView(Self)^.Category3Toggle) or
+     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreControlView(Self)^.Category4Toggle) or
+     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreControlView(Self)^.Category5Toggle) or
+     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreControlView(Self)^.Category6Toggle) or
+     UIBASE.SelectBitmapToggleAtPoint(X, Y, PMenuImageView(Self)^.Image, PScoreControlView(Self)^.Category0Toggle)) then
     TImage(PMenuImageView(Self)^.Image).Refresh;
 {$ENDIF}""",
-    ('Thighscoreform', 'BildMouseUp'): r"""  if PCustomBitmapButton(@PScoreWindowBytes(Self)^[$190])^.HandleMouseUp(X, Y, PMenuImageView(Self)^.Image) or
-     PCustomBitmapButton(@PScoreWindowBytes(Self)^[$2A6])^.HandleMouseUp(X, Y, PMenuImageView(Self)^.Image) or
-     PCustomBitmapButton(@PScoreWindowBytes(Self)^[$3BC])^.HandleMouseUp(X, Y, PMenuImageView(Self)^.Image) then
+    ('Thighscoreform', 'BildMouseUp'): r"""  if PCustomBitmapButton(@PScoreControlView(Self)^.CloseButton)^.HandleMouseUp(X, Y, PMenuImageView(Self)^.Image) or
+     PCustomBitmapButton(@PScoreControlView(Self)^.BackButton)^.HandleMouseUp(X, Y, PMenuImageView(Self)^.Image) or
+     PCustomBitmapButton(@PScoreControlView(Self)^.ClearButton)^.HandleMouseUp(X, Y, PMenuImageView(Self)^.Image) then
     TImage(PMenuImageView(Self)^.Image).Refresh;""",
     ('TDateimenue', 'DateimenuebildMouseMove'): r"""  if MAP.FileMenuState.PressedRegion = 2 then
     if ssLeft in Shift then
@@ -49167,7 +49182,7 @@ implementation
     menu = files['DATMENU.PAS']
     view_blocks = []
     for opening, closing in (
-        ('  TImageBitmapFormView = packed record', '{$IFDEF ENGLISH}\n  TScoreWindowBytes'),
+        ('  TImageBitmapFormView = packed record', '  TScoreControlView = packed record'),
         ('  TProgressImageAnchor = packed record', '  PByteValue = ^Byte;'),
     ):
         first = menu.index(opening)
