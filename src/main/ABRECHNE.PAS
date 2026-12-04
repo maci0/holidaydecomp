@@ -240,8 +240,6 @@ type
     Pad0C: array[$C..$14] of Byte;
     CapacityPercent: Byte;
   end;
-  TKindSet = set of Byte;
-  PKindSet = ^TKindSet;
 var
   Count: Integer;
   Head: PScenario11ObjectNode absolute SecondRegionChildHeadOffset;
@@ -252,7 +250,8 @@ begin
   while Cursor <> nil do
   begin
     with Cursor^ do
-      if (Kind in PKindSet(@DATEN.Data1400[$58])^) and (CapacityPercent >= 80) and (TileOwnerIdMap^[X, Y] = Actor) then
+      if (Kind in DATEN.ScenarioKindSets.Scenario11Objects) and
+         (CapacityPercent >= 80) and (TileOwnerIdMap^[X, Y] = Actor) then
         Inc(Count);
     Cursor := Cursor^.Next;
   end;

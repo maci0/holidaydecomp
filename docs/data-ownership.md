@@ -115,6 +115,11 @@ byte indexing and a duplicate renderer view; storage and initializer bytes are
 unchanged. The overview state keeps its unexposed six-byte saved tail as an
 explicitly unresolved span, with the original four-byte and two-byte transfers.
 
+ScenarioKindSets views the existing 64-byte building-kind allocation as two
+32-byte sets. Its second set is the membership filter for the English
+scenario 11 capacity check. The compiled fixture checks both extents, the
+32-byte displacement and the complete native membership bytes.
+
 ## Isometric coordinate grid
 
 IsometricGrid is an eleven-column, sixty-one-row table of signed Integer X/Y

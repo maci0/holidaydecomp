@@ -610,7 +610,11 @@ _MEASURED_TYPES: dict[int, str] = {
 """,
     18: r"""type
   TEventSite = packed record
-    X, Y, Field4, Field6, Kind, AltX, AltY, FieldE, Field10: Word;
+    X, Y: Word;
+    { Variants gate the decreasing and increasing height-counter paths. }
+    PrimaryDescentVariant, PrimaryAscentVariant: Word;
+    Kind, AltX, AltY: Word;
+    AlternateDescentVariant, AlternateAscentVariant: Word;
   end;
   TEventSiteTable = array[0..11] of TEventSite;
 const
@@ -4977,8 +4981,6 @@ type
     Pad0C: array[$C..$14] of Byte;
     CapacityPercent: Byte;
   end;
-  TKindSet = set of Byte;
-  PKindSet = ^TKindSet;
 var
   Count: Integer;
   Head: PScenario11ObjectNode absolute SecondRegionChildHeadOffset;
@@ -4989,7 +4991,8 @@ begin
   while Cursor <> nil do
   begin
     with Cursor^ do
-      if (Kind in PKindSet(@DataVal.Data1400[$58])^) and (CapacityPercent >= 80) and (TileOwnerIdMap^[X, Y] = Actor) then
+      if (Kind in DataVal.ScenarioKindSets.Scenario11Objects) and
+         (CapacityPercent >= 80) and (TileOwnerIdMap^[X, Y] = Actor) then
         Inc(Count);
     Cursor := Cursor^.Next;
   end;
@@ -32889,11 +32892,12 @@ begin
   PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Y) =
                       Integer(EventSites[DUMMY.ReadBoundedStructureTileKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X,
                         PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Y) -
-                      40].Field6)) or (DUMMY.ReadBoundedTileVisualVariant(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X,
+                      40].PrimaryAscentVariant)) or
+                      (DUMMY.ReadBoundedTileVisualVariant(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X,
                         PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Y) =
                       Integer(EventSites[DUMMY.ReadBoundedStructureTileKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X,
                         PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Y) -
-                      40].Field10)) then
+                      40].AlternateAscentVariant)) then
                     begin
                       PEventGrid(MAP.PrimaryActorTileStateMap)^[PActorEventSlots(MAP.Slots)^[ActorIndex].GridX,
                         PActorEventSlots(MAP.Slots)^[ActorIndex].GridY] := $FF;
@@ -32966,11 +32970,12 @@ begin
   PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Y) =
                       Integer(EventSites[DUMMY.ReadBoundedStructureTileKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X,
                         PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Y) -
-                      40].Field4)) or (DUMMY.ReadBoundedTileVisualVariant(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X,
+                      40].PrimaryDescentVariant)) or
+                      (DUMMY.ReadBoundedTileVisualVariant(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X,
                         PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Y) =
                       Integer(EventSites[DUMMY.ReadBoundedStructureTileKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X,
                         PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Y) -
-                      40].FieldE)) then
+                      40].AlternateDescentVariant)) then
                       case PActorEventSlots(MAP.Slots)^[ActorIndex].State of
                         26:
                           if SOUND.HasSabotageKindAtPosition(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Value, 5) then
@@ -33065,11 +33070,12 @@ begin
   PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Y) =
                     Integer(EventSites[DUMMY.ReadBoundedStructureTileKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X,
                       PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Y) -
-                    40].Field6)) or (DUMMY.ReadBoundedTileVisualVariant(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X,
+                    40].PrimaryAscentVariant)) or
+                      (DUMMY.ReadBoundedTileVisualVariant(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X,
                       PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Y) =
                     Integer(EventSites[DUMMY.ReadBoundedStructureTileKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X,
                       PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Y) -
-                    40].Field10)) then
+                    40].AlternateAscentVariant)) then
                   begin
                     PEventGrid(MAP.PrimaryActorTileStateMap)^[PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X,
                       PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Y] := $FF;

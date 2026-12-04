@@ -18,7 +18,7 @@ ROOT = next(path for path in Path(__file__).resolve().parents
             if (path / "rebrew-project.toml").is_file())
 REFERENCE = ROOT / "original/holiday_en.exe"
 DATA_VIEWS = {
-    0x006E: "DATEN.ScenarioStateFlags", 0x1458: "DATEN.Data1400[$58]",
+    0x006E: "DATEN.ScenarioStateFlags", 0x1438: "DATEN.ScenarioKindSets", 0x1458: "DATEN.ScenarioKindSets.Scenario11Objects",
     0x4E10: "MAP.RegionAccountingCursorOffset", 0x4E1C: "MAP.FirstChildAccountingCursorOffset", 0x4E20: "MAP.SecondChildAccountingCursorOffset",
     0x4E28: "MAP.AccountingTotalLowWord", 0x5730: "MAP.TerrainSlopeKindMap",
     0x5738: "MAP.TileOwnerIdMap", 0x574C: "MAP.TileRegionIdHalfMap",
@@ -73,6 +73,8 @@ def _fixture():
         program = work / "ACCOUNT.DPR"
         program.write_text("""program Account; {$F+}
 uses ABRECHNE,DATEN,MAP,GFX,GELDMENU,Forms;
+const KindSetViewSize=1 div Ord(SizeOf(DATEN.ScenarioKindSets)=64);
+ ScenarioSetSize=1 div Ord(SizeOf(DATEN.ScenarioKindSets.Scenario11Objects)=32);
 type TKindSet=set of Byte;
 var Captured:array[0..""" + str(len(names) - 1) + """]of Word;
  LeftValue,RightValue:LongInt;Kind:Byte;Kinds:TKindSet;Matched:Boolean;
@@ -154,6 +156,7 @@ class EnglishAccountingTest(unittest.TestCase):
         bases = dict(zip(self.capture_names, values, strict=True))
         bindings = {address: bases[name] for address, name in DATA_VIEWS.items()}
         bindings.update({address + 2: bindings[address] + 2 for address in POINTER_HIGH_WORDS})
+        self.assertEqual(bindings[0x1458] - bindings[0x1438], 32)
         data_owner = read_ne_header(self.image.data)[1].autodata_segment - 1
         self.assertEqual(self.image.segments[data_owner].at(bindings[0x1458], 32),
                          self.reference.data_segment().at(0x1458, 32))

@@ -127,13 +127,15 @@ class NamingStatsTests(unittest.TestCase):
                             'A0', 'F0', 'F0C', 'FEA1', 'HD92', 'TRec9', 'TRecE16Arr', 'PRecArr9', 'TView32C0',
                             'TItem412F', 'PThing412F', 'Item3460', 'PPointer0D92', 'PInteger1984',
                             'PLongInt0FA2', 'M2C71', 'C138', 'R1654', 'V19A', 'Arr1134', 'Tbl199E',
-                            'Pair0060_L0000', 'Set1358'),
+                            'Pair0060_L0000', 'Set1358', 'Field4', 'FieldE', 'Field10',
+                            'Value352', 'Value0C', 'ValueEE', 'ValueA', 'Cost16', 'Percent15', 'N0C'),
             'explicit_unknown_or_layout': ('UnknownLeader', 'UnrecoveredState', 'OpaqueTail',
                                            'Reserved', 'Pad1B', 'Data0000_0040', 'PadBeforeScenario9Text',
                                            'PadData1200_00CA', 'PadItemScenario10'),
             'conventional': ('I', 'j', 'X', 'y', 'X1', 'DX'),
             'descriptive_candidate': ('TRect', 'Draw', 'ProcessMessages', 'PlayerNames', 'TileY',
-                                      'Head1', 'Head2', 'Padlock', 'Scenario10Toggle', 'CopyMode16'),
+                                      'Head1', 'Head2', 'Padlock', 'Scenario10Toggle', 'CopyMode16',
+                                      'ValueAdded', 'FieldCount', 'CostFactor', 'PercentBase'),
         }
         for expected, spellings in categories.items():
             for spelling in spellings:

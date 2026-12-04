@@ -1064,6 +1064,11 @@ def _data_layout(image):
     owner1600 = next(owner for start, _, owner in owners if start == 0x1600)
     aliases.append(f"  Data1600: array[0..511] of Byte absolute {owner1600};")
     aliases.append("  ClassSlotIndices: GFX.TClassSlotIndices absolute ClassSlotIndexBytes;")
+    for address, (name, _, _) in LOGICAL_VIEWS.items():
+        if name == "ResetAmountBuildingKinds":
+            scenario_owner = next(owner for start, _, owner in owners if start == address)
+            aliases.append("  ScenarioKindSets: packed record ResetAmount,Scenario11Objects:TByteSet;end"
+                           f" absolute {scenario_owner};")
     aliases.append("  StockInitializedBuildingKinds: TByteSet absolute BasePriceCappedBuildingKinds;")
     aliases.append("  MapImageHeightSaveWord: Word absolute MapImageHeightWord;")
     cells = {owner for _, _, owner in owners}

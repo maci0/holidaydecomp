@@ -75,6 +75,8 @@ class LogicalSegmentsTest(unittest.TestCase):
         with mock.patch.object(gen_data, "LOGICAL_VIEWS", {}):
             untyped, untyped_size = gen_data.unit_source(image)
         self.assertEqual(size, untyped_size)
+        self.assertIn("ScenarioKindSets:", source)
+        self.assertNotIn("ScenarioKindSets:", untyped)
         def pool(text):
             constants = text.split("const\n", 1)[1].split("\nvar\n", 1)[0]
             return _constant_bytes(constants)

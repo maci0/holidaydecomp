@@ -675,7 +675,7 @@ _LINKED_DATA = {
     0x65F0: ('InfoBoxTablesStorage', 8),
     0x1358: ('TerrainLikeStructureKinds', 0), 0x1378: ('TerrainDisplayStructureKinds', 0),
     0x1418: ('StockInitializedBuildingKinds', 0), 0x1438: ('ResetAmountBuildingKinds', 0),
-    0x1479: ('Data1400', 0x79), 0x1458: ('Data1400', 0x58),
+    0x1479: ('Data1400', 0x79), 0x1458: ('ScenarioKindSets', 32),
     0x65DA: ('FontGlyphColumns', 0), 0x65DE: ('FontGlyphAdvances', 0),
     0x65E2: ('FontBitmap', 0), 0x65E6: ('FontCanvasHandle', 0),
     0x6FF4: ('ActorSlotHighWater', 0), 0x6FD6: ('Slots', 0), 0x551C: ('PrimaryActorTileStateMap', 0),

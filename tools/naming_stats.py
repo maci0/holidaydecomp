@@ -31,7 +31,8 @@ PLACEHOLDER = re.compile(
     r'|[cv]\d[0-9a-f]{2}|(?:arr|pair|set|tbl)\d[0-9a-f]{3}(?:_l[0-9a-f]{4})?'
     r'|[tp](?:rec|record|blk|scroll|state|view)(?:arr|lad|table)?'
     r'(?=[0-9a-f]*\d)[0-9a-f]+(?:arr|n|slot|tab)?'
-    r'|[tp]\w*view[0-9a-f]*\d[0-9a-f]*',
+    r'|[tp]\w*view[0-9a-f]*\d[0-9a-f]*'
+    r'|field[0-9a-f]+|(?:value|cost|percent|n)(?=[0-9a-f]*\d)[0-9a-f]+|value[a-f]{1,2}',
 )
 UNKNOWN_LAYOUT = re.compile(
     r'unknown|unresolved|unrecovered|opaque|reserved|^pad(?:ding|\d|[a-f][0-9a-f]+$|after|before|data\d|itemscenario)|^pad$'
