@@ -161,7 +161,7 @@ begin
  GetMem(MAP.WindowUiState.RenovationCaptionsPtr,$7E);
  LoadEconomyModelData;
  LoadEconomyLabelsAndPlayerNames;
- MAP.WindowUiState.References[0] := PPointerSlot(@MAP.AuctionStateStorage[6])^;
+ MAP.WindowUiState.References[0] := MAP.AuctionDecisions.FormPtr;
  MAP.WindowUiState.References[1] := PPointerSlot(@MAP.BuildMenuFormPtr)^;
  MAP.WindowUiState.References[2] := PPointerSlot(@MAP.FileMenuState.FormPtr)^;
  MAP.WindowUiState.References[3] := PPointerSlot(@MAP.EndFormPtr)^;

@@ -197,7 +197,7 @@ end.
 
 DPR_STARTUP_FORMS = (
     ('THintergrund', 0x6456, 'MAP.BackgroundFormPtr'),
-    ('TAuktionsform', 0x6544, 'PPointerSlot(@MAP.AuctionStateStorage[6])^'),
+    ('TAuktionsform', 0x6544, 'MAP.AuctionDecisions.FormPtr'),
     ('TBaumenue', 0x6516, 'MAP.BuildMenuFormPtr'),
     ('TDateimenue', 0x6600, 'PPointerSlot(@MAP.FileMenuState.FormPtr)^'),
     ('TDummyForm', 0x6624, 'MAP.DummyFormPtr'),
@@ -3541,8 +3541,14 @@ type
     BackgroundBitmapPtr, PressedButtonsBitmapPtr: Pointer;
     PressedControlId, UnresolvedTail: Byte;
   end;
+  TSavedWindowPosition = packed record
+    Left, Top: Integer;
+  end;
   TAuctionDecisionView = packed record
-    SkippedBeforeBidLimits: array[0..15] of Byte;
+    UnresolvedTimedEventWord: Word;
+    SavedMainWindowPosition: TSavedWindowPosition;
+    FormPtr: Pointer;
+    SkippedBeforeBidLimits: array[0..5] of Byte;
     BidLimits: array[1..8] of LongInt;
     SelectorBits: Word;
     SkippedBeforeSabotageItem: array[0..73] of Byte;
@@ -7386,7 +7392,7 @@ begin
  GetMem(MAP.WindowUiState.RenovationCaptionsPtr,$7E);
  LoadEconomyModelData;
  LoadEconomyLabelsAndPlayerNames;
- MAP.WindowUiState.References[0] := PPointerSlot(@MAP.AuctionStateStorage[6])^;
+ MAP.WindowUiState.References[0] := MAP.AuctionDecisions.FormPtr;
  MAP.WindowUiState.References[1] := PPointerSlot(@MAP.BuildMenuFormPtr)^;
  MAP.WindowUiState.References[2] := PPointerSlot(@MAP.FileMenuState.FormPtr)^;
  MAP.WindowUiState.References[3] := PPointerSlot(@MAP.EndFormPtr)^;
@@ -8902,7 +8908,7 @@ end;""",
             'procedure AdvanceTimedEvents;',
             r"""procedure AdvanceTimedEvents;
 type
- PLongValue = ^LongInt;PIntegerValue = ^Integer;
+ PLongValue = ^LongInt;
  TEventWordPair = packed record Lo , Hi:Word;end;
  TTimedEventRecord = packed record
   StartThreshold , FirstStartTick , LastStartTick , ElapsedTicks , CompletionTick:LongInt;
@@ -8951,8 +8957,8 @@ begin
          6:begin
           DataVal.TerrainEventFlags[1] := 1;
           SOUND.InitializeRandomTileDamageEvent;
-          PIntegerValue(@MAP.AuctionStateStorage[2])^ := TForm(MAP.MainScreenFormPtr).Left;
-          PIntegerValue(@MAP.AuctionStateStorage[4])^ := TForm(MAP.MainScreenFormPtr).Top;
+          MAP.AuctionDecisions.SavedMainWindowPosition.Left := TForm(MAP.MainScreenFormPtr).Left;
+          MAP.AuctionDecisions.SavedMainWindowPosition.Top := TForm(MAP.MainScreenFormPtr).Top;
          end;
          5:begin
           DataVal.TerrainEventFlags[2] := 1;
@@ -9014,8 +9020,8 @@ begin
         6:begin
          DataVal.TerrainEventFlags[1] := 0;
          SOUND.CreditRandomTileDamageCompensation;
-         TForm(MAP.MainScreenFormPtr).Left := PIntegerValue(@MAP.AuctionStateStorage[2])^;
-         TForm(MAP.MainScreenFormPtr).Top := PIntegerValue(@MAP.AuctionStateStorage[4])^;
+         TForm(MAP.MainScreenFormPtr).Left := MAP.AuctionDecisions.SavedMainWindowPosition.Left;
+         TForm(MAP.MainScreenFormPtr).Top := MAP.AuctionDecisions.SavedMainWindowPosition.Top;
          TForm(MAP.MonitorFormPtr).Top := Integer(MAP.NewsWindowTop);
          TForm(MAP.MonitorFormPtr).Left := Integer(MAP.NewsWindowLeft);
         end;
@@ -9152,8 +9158,8 @@ begin
   {$I-}
   BlockRead(StateFile, MAP.TimedEventTablePtr^, TimedEventTableBytes);
   BlockRead(StateFile, MAP.EventClockStorage, 4);
-  BlockRead(StateFile, MAP.AuctionStateStorage[0], 2);
-  BlockRead(StateFile, MAP.AuctionStateStorage[2], 4);
+  BlockRead(StateFile, MAP.AuctionDecisions.UnresolvedTimedEventWord, 2);
+  BlockRead(StateFile, MAP.AuctionDecisions.SavedMainWindowPosition, 4);
   {$I+}
 end;""",
             'shape only: 48 instructions, 4 call(s), absolute address means it is not expressible, pops 2 word(s)',
@@ -9166,8 +9172,8 @@ begin
   {$I-}
   BlockWrite(StateFile, MAP.TimedEventTablePtr^, TimedEventTableBytes);
   BlockWrite(StateFile, MAP.EventClockStorage, 4);
-  BlockWrite(StateFile, MAP.AuctionStateStorage[0], 2);
-  BlockWrite(StateFile, MAP.AuctionStateStorage[2], 4);
+  BlockWrite(StateFile, MAP.AuctionDecisions.UnresolvedTimedEventWord, 2);
+  BlockWrite(StateFile, MAP.AuctionDecisions.SavedMainWindowPosition, 4);
   {$I+}
 end;""",
             'shape only: 48 instructions, 4 call(s), absolute address means it is not expressible, pops 2 word(s)',

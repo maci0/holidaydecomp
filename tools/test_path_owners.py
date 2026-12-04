@@ -35,7 +35,7 @@ var Captured:array[0..19]of Word; StartCaptured:array[0..24]of Word; PathText:st
  BitmapCaptured:array[0..19]of Word;
  CompleteBitmapCaptured:array[0..71]of Word;
  TextCaptured:array[0..13]of Word;
- AuctionCaptured:array[0..17]of Word;
+ AuctionCaptured:array[0..27]of Word;
  SetupCaptured:array[0..15]of Word;
  ResourceCaptured:array[0..19]of Word;
 procedure CaptureResourceSlots;
@@ -100,6 +100,16 @@ begin
  AuctionCaptured[15]:=SizeOf(MAP.SabotageWindowStorage);
  AuctionCaptured[16]:=Ofs(MAP.GameCalendar);
  AuctionCaptured[17]:=SizeOf(MAP.GameCalendar);
+ AuctionCaptured[18]:=Ofs(MAP.AuctionDecisions.UnresolvedTimedEventWord);
+ AuctionCaptured[19]:=SizeOf(MAP.AuctionDecisions.UnresolvedTimedEventWord);
+ AuctionCaptured[20]:=Ofs(MAP.AuctionDecisions.SavedMainWindowPosition);
+ AuctionCaptured[21]:=SizeOf(MAP.AuctionDecisions.SavedMainWindowPosition);
+ AuctionCaptured[22]:=Ofs(MAP.AuctionDecisions.SavedMainWindowPosition.Left);
+ AuctionCaptured[23]:=SizeOf(MAP.AuctionDecisions.SavedMainWindowPosition.Left);
+ AuctionCaptured[24]:=Ofs(MAP.AuctionDecisions.SavedMainWindowPosition.Top);
+ AuctionCaptured[25]:=SizeOf(MAP.AuctionDecisions.SavedMainWindowPosition.Top);
+ AuctionCaptured[26]:=Ofs(MAP.AuctionDecisions.FormPtr);
+ AuctionCaptured[27]:=SizeOf(MAP.AuctionDecisions.FormPtr);
 end;
 procedure CaptureBitmapSlots;
 begin
@@ -490,11 +500,12 @@ class PathOwnerTest(unittest.TestCase):
                 instructions = decompile.engine().disasm(image.segments[segment - 1].data[entry:end], entry)
                 values = [i.operands[-1].imm for i in instructions
                           if i.mnemonic == "mov" and len(i.operands) == 2 and i.operands[-1].type == X86_OP_IMM]
-                self.assertEqual(len(values), 18)
+                self.assertEqual(len(values), 28)
                 mode, auction, sabotage = values[0], values[2], values[14]
                 self.assertEqual(values[::2], [mode, auction, auction, auction + 16, auction + 44,
-                                               auction + 48, auction + 124, sabotage, sabotage + 22])
-                self.assertEqual(values[1::2], [24, 126, 126, 4, 4, 2, 1, 22, 4])
+                                               auction + 48, auction + 124, sabotage, sabotage + 22,
+                                               auction, auction + 2, auction + 2, auction + 4, auction + 6])
+                self.assertEqual(values[1::2], [24, 126, 126, 4, 4, 2, 1, 22, 4, 2, 4, 2, 2, 4])
 
     def test_setup_views_keep_storage_extents_and_string_capacities(self):
         from capstone.x86 import X86_OP_IMM

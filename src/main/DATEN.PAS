@@ -318,7 +318,7 @@ begin
  GetMem(MAP.WindowUiState.RenovationCaptionsPtr,$7E);
  LoadEconomyModelData;
  LoadEconomyLabelsAndPlayerNames;
- MAP.WindowUiState.References[0] := PPointerSlot(@MAP.AuctionStateStorage[6])^;
+ MAP.WindowUiState.References[0] := MAP.AuctionDecisions.FormPtr;
  MAP.WindowUiState.References[1] := PPointerSlot(@MAP.BuildMenuFormPtr)^;
  MAP.WindowUiState.References[2] := PPointerSlot(@MAP.FileMenuState.FormPtr)^;
  MAP.WindowUiState.References[3] := PPointerSlot(@MAP.EndFormPtr)^;
@@ -1869,7 +1869,7 @@ end;
 { ADDRESS: MAIN 0x00023084 }
 procedure AdvanceTimedEvents;
 type
- PLongValue = ^LongInt;PIntegerValue = ^Integer;
+ PLongValue = ^LongInt;
  TEventWordPair = packed record Lo , Hi:Word;end;
  TTimedEventRecord = packed record
   StartThreshold , FirstStartTick , LastStartTick , ElapsedTicks , CompletionTick:LongInt;
@@ -1918,8 +1918,8 @@ begin
          6:begin
           TerrainEventFlags[1] := 1;
           SOUND.InitializeRandomTileDamageEvent;
-          PIntegerValue(@MAP.AuctionStateStorage[2])^ := TForm(MAP.MainScreenFormPtr).Left;
-          PIntegerValue(@MAP.AuctionStateStorage[4])^ := TForm(MAP.MainScreenFormPtr).Top;
+          MAP.AuctionDecisions.SavedMainWindowPosition.Left := TForm(MAP.MainScreenFormPtr).Left;
+          MAP.AuctionDecisions.SavedMainWindowPosition.Top := TForm(MAP.MainScreenFormPtr).Top;
          end;
          5:begin
           TerrainEventFlags[2] := 1;
@@ -1981,8 +1981,8 @@ begin
         6:begin
          TerrainEventFlags[1] := 0;
          SOUND.CreditRandomTileDamageCompensation;
-         TForm(MAP.MainScreenFormPtr).Left := PIntegerValue(@MAP.AuctionStateStorage[2])^;
-         TForm(MAP.MainScreenFormPtr).Top := PIntegerValue(@MAP.AuctionStateStorage[4])^;
+         TForm(MAP.MainScreenFormPtr).Left := MAP.AuctionDecisions.SavedMainWindowPosition.Left;
+         TForm(MAP.MainScreenFormPtr).Top := MAP.AuctionDecisions.SavedMainWindowPosition.Top;
          TForm(MAP.MonitorFormPtr).Top := Integer(MAP.NewsWindowTop);
          TForm(MAP.MonitorFormPtr).Left := Integer(MAP.NewsWindowLeft);
         end;
@@ -2111,8 +2111,8 @@ begin
   {$I-}
   BlockRead(StateFile, MAP.TimedEventTablePtr^, TimedEventTableBytes);
   BlockRead(StateFile, MAP.EventClockStorage, 4);
-  BlockRead(StateFile, MAP.AuctionStateStorage[0], 2);
-  BlockRead(StateFile, MAP.AuctionStateStorage[2], 4);
+  BlockRead(StateFile, MAP.AuctionDecisions.UnresolvedTimedEventWord, 2);
+  BlockRead(StateFile, MAP.AuctionDecisions.SavedMainWindowPosition, 4);
   {$I+}
 end;
 
@@ -2123,8 +2123,8 @@ begin
   {$I-}
   BlockWrite(StateFile, MAP.TimedEventTablePtr^, TimedEventTableBytes);
   BlockWrite(StateFile, MAP.EventClockStorage, 4);
-  BlockWrite(StateFile, MAP.AuctionStateStorage[0], 2);
-  BlockWrite(StateFile, MAP.AuctionStateStorage[2], 4);
+  BlockWrite(StateFile, MAP.AuctionDecisions.UnresolvedTimedEventWord, 2);
+  BlockWrite(StateFile, MAP.AuctionDecisions.SavedMainWindowPosition, 4);
   {$I+}
 end;
 {$ENDIF}

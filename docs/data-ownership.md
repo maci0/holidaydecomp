@@ -150,7 +150,10 @@ AuctionDecisions exposes the existing actor-indexed LongInt bid limits, the
 Word selector bits and the signed sabotage-selection byte. Construction and
 event previews use these fields in place of numeric interior projections.
 The independent auction window view and all surrounding fields retain their
-original allocation, width and order.
+original allocation, width and order. Its first six bytes retain the unresolved
+timed-event Word and the signed main-window position saved during the temporary
+terrain event. Timed-event state transfers preserve their separate two-byte
+and four-byte chunks. The auction form pointer keeps its following four bytes.
 
 ## Shared caption pointers
 

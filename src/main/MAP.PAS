@@ -250,8 +250,14 @@ type
     BackgroundBitmapPtr, PressedButtonsBitmapPtr: Pointer;
     PressedControlId, UnresolvedTail: Byte;
   end;
+  TSavedWindowPosition = packed record
+    Left, Top: Integer;
+  end;
   TAuctionDecisionView = packed record
-    SkippedBeforeBidLimits: array[0..15] of Byte;
+    UnresolvedTimedEventWord: Word;
+    SavedMainWindowPosition: TSavedWindowPosition;
+    FormPtr: Pointer;
+    SkippedBeforeBidLimits: array[0..5] of Byte;
     BidLimits: array[1..8] of LongInt;
     SelectorBits: Word;
     SkippedBeforeSabotageItem: array[0..73] of Byte;

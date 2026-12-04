@@ -45,7 +45,7 @@ begin
     Application.Title := 'Holiday Island';
     Application.CreateForm(THintergrund, MAP.BackgroundFormPtr);
     STATEIO.LoadAndValidateInstallationPaths;
-    Application.CreateForm(TAuktionsform, PPointerSlot(@MAP.AuctionStateStorage[6])^);
+    Application.CreateForm(TAuktionsform, MAP.AuctionDecisions.FormPtr);
     Application.CreateForm(TBaumenue, MAP.BuildMenuFormPtr);
     Application.CreateForm(TDateimenue, PPointerSlot(@MAP.FileMenuState.FormPtr)^);
     Application.CreateForm(TDummyForm, MAP.DummyFormPtr);
