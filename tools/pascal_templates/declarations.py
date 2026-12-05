@@ -1054,6 +1054,12 @@ type
 type
   TCommonMenuCaptions = array[0..CommonMenuCaptionCount - 1] of string;
   PCommonMenuCaptions = ^TCommonMenuCaptions;
+  TTerrainEventFlags = packed record
+    LowTerrainDamageActive, RandomTileDamageActive, Kind43To45AreaEffectActive: Byte;
+  end;
+const
+  TerrainEventFlagsSizeCheck = 1 div Ord(SizeOf(TTerrainEventFlags) = 3);
+type
   TSessionLabelView = packed record
     UnresolvedPrefixBytes: array[0..1] of Byte;
     Text: string;

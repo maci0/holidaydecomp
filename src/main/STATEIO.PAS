@@ -72,8 +72,8 @@ begin
   BlockWrite(StateFile, NewsAudioAndPauseFlags, 1);
   BlockWrite(StateFile, EndingFinanceColorState[4], 8);
   BlockWrite(StateFile, MapFacing, 1);
-  BlockWrite(StateFile, TerrainEventFlagBytes, 1);
-  BlockWrite(StateFile, TerrainEventFlagBytes[1], 1);
+  BlockWrite(StateFile, DATEN.TerrainEventFlags.LowTerrainDamageActive, 1);
+  BlockWrite(StateFile, DATEN.TerrainEventFlags.RandomTileDamageActive, 1);
   BlockWrite(StateFile, TerrainGeneratorBytes, 2);
   BlockWrite(StateFile, TerrainPresetRowBytes, 2);
   BlockWrite(StateFile, TerrainPresetColumnBytes, 2);
@@ -193,8 +193,8 @@ begin
  BlockRead(StateFile,DATEN.NewsAudioAndPauseFlags[0],1);
  BlockRead(StateFile,DATEN.PlayerColorOrder,8);
  BlockRead(StateFile,DATEN.MapFacing,1);
- BlockRead(StateFile,DATEN.TerrainEventFlags[0],1);
- BlockRead(StateFile,DATEN.TerrainEventFlags[1],1);
+ BlockRead(StateFile,DATEN.TerrainEventFlags.LowTerrainDamageActive,1);
+ BlockRead(StateFile,DATEN.TerrainEventFlags.RandomTileDamageActive,1);
  BlockRead(StateFile,DATEN.TerrainGeneratorSaveView,2);
  BlockRead(StateFile,DATEN.TerrainPresetRowSaveWord,2);
  BlockRead(StateFile,DATEN.TerrainPresetColumnSaveWord,2);
@@ -481,9 +481,9 @@ begin
   EndingFinanceColorState[10] := 7;
   EndingFinanceColorState[11] := 8;
   MapFacing := 0;
-  LowTerrainDamageActive := 0;
-  TerrainEventFlagBytes[1] := 0;
-  Data0000_0088[0] := 0;
+  DATEN.TerrainEventFlags.LowTerrainDamageActive := 0;
+  DATEN.TerrainEventFlags.RandomTileDamageActive := 0;
+  DATEN.TerrainEventFlags.Kind43To45AreaEffectActive := 0;
   TerrainGeneratorMode := 1;
   TerrainPresetRow := 2;
   TerrainPresetColumn := 2;

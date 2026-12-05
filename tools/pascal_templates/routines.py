@@ -58,8 +58,8 @@ begin
   BlockWrite(StateFile, NewsAudioAndPauseFlags, 1);
   BlockWrite(StateFile, EndingFinanceColorState[4], 8);
   BlockWrite(StateFile, MapFacing, 1);
-  BlockWrite(StateFile, TerrainEventFlagBytes, 1);
-  BlockWrite(StateFile, TerrainEventFlagBytes[1], 1);
+  BlockWrite(StateFile, DataVal.TerrainEventFlags.LowTerrainDamageActive, 1);
+  BlockWrite(StateFile, DataVal.TerrainEventFlags.RandomTileDamageActive, 1);
   BlockWrite(StateFile, TerrainGeneratorBytes, 2);
   BlockWrite(StateFile, TerrainPresetRowBytes, 2);
   BlockWrite(StateFile, TerrainPresetColumnBytes, 2);
@@ -182,8 +182,8 @@ begin
  BlockRead(StateFile,DataVal.NewsAudioAndPauseFlags[0],1);
  BlockRead(StateFile,DataVal.PlayerColorOrder,8);
  BlockRead(StateFile,DataVal.MapFacing,1);
- BlockRead(StateFile,DataVal.TerrainEventFlags[0],1);
- BlockRead(StateFile,DataVal.TerrainEventFlags[1],1);
+ BlockRead(StateFile,DataVal.TerrainEventFlags.LowTerrainDamageActive,1);
+ BlockRead(StateFile,DataVal.TerrainEventFlags.RandomTileDamageActive,1);
  BlockRead(StateFile,DataVal.TerrainGeneratorSaveView,2);
  BlockRead(StateFile,DataVal.TerrainPresetRowSaveWord,2);
  BlockRead(StateFile,DataVal.TerrainPresetColumnSaveWord,2);
@@ -478,9 +478,9 @@ begin
   EndingFinanceColorState[10] := 7;
   EndingFinanceColorState[11] := 8;
   MapFacing := 0;
-  LowTerrainDamageActive := 0;
-  TerrainEventFlagBytes[1] := 0;
-  Data0000_0088[0] := 0;
+  DataVal.TerrainEventFlags.LowTerrainDamageActive := 0;
+  DataVal.TerrainEventFlags.RandomTileDamageActive := 0;
+  DataVal.TerrainEventFlags.Kind43To45AreaEffectActive := 0;
   TerrainGeneratorMode := 1;
   TerrainPresetRow := 2;
   TerrainPresetColumn := 2;
@@ -4891,18 +4891,18 @@ begin
         Events^[Index].ElapsedTicks := 1;
         case Events^[Index].StartMessage.Lo of
          $2B:begin
-          DataVal.TerrainEventFlags[0] := 1;
+          DataVal.TerrainEventFlags.LowTerrainDamageActive := 1;
           SOUND.ApplyLowTerrainDamage;
           SCHIRM.RedrawMainMap(@MAP.MainScreenFormPtr^);
          end;
          6:begin
-          DataVal.TerrainEventFlags[1] := 1;
+          DataVal.TerrainEventFlags.RandomTileDamageActive := 1;
           SOUND.InitializeRandomTileDamageEvent;
           MAP.AuctionDecisions.SavedMainWindowPosition.Left := TForm(MAP.MainScreenFormPtr).Left;
           MAP.AuctionDecisions.SavedMainWindowPosition.Top := TForm(MAP.MainScreenFormPtr).Top;
          end;
          5:begin
-          DataVal.TerrainEventFlags[2] := 1;
+          DataVal.TerrainEventFlags.Kind43To45AreaEffectActive := 1;
           SOUND.BeginKind43To45AreaEffect(Position);
          end;
         end;
@@ -4948,18 +4948,20 @@ begin
       AUKTION.ScheduleAuction(LongInt(Events^[Index].EndMessage),
    LongInt(Events^[Index].Data));
      end;
-     2:if(DataVal.TerrainEventFlags[0] <> 0) or(DataVal.TerrainEventFlags[1] <> 0) or(DataVal.TerrainEventFlags[2] <> 0)then
+     2:if(DataVal.TerrainEventFlags.LowTerrainDamageActive <> 0) or
+          (DataVal.TerrainEventFlags.RandomTileDamageActive <> 0) or
+          (DataVal.TerrainEventFlags.Kind43To45AreaEffectActive <> 0)then
       begin
        MONITOR.QueueNewsMessage(Events^[Index].EndMessage.Lo , 0 , 0 , 0 ,
    0 , PLongValue(@MAP.ViewportOriginX)^ , False);
        case Events^[Index].StartMessage.Lo of
         $2B:begin
-         DataVal.TerrainEventFlags[0] := 0;
+         DataVal.TerrainEventFlags.LowTerrainDamageActive := 0;
          SOUND.CreditLowTerrainDamageCompensation;
          SCHIRM.RedrawMainMap(@MAP.MainScreenFormPtr^);
         end;
         6:begin
-         DataVal.TerrainEventFlags[1] := 0;
+         DataVal.TerrainEventFlags.RandomTileDamageActive := 0;
          SOUND.CreditRandomTileDamageCompensation;
          TForm(MAP.MainScreenFormPtr).Left := MAP.AuctionDecisions.SavedMainWindowPosition.Left;
          TForm(MAP.MainScreenFormPtr).Top := MAP.AuctionDecisions.SavedMainWindowPosition.Top;
@@ -4967,7 +4969,7 @@ begin
          TForm(MAP.MonitorFormPtr).Left := Integer(MAP.NewsWindowLeft);
         end;
         5:begin
-         DataVal.TerrainEventFlags[2] := 0;
+         DataVal.TerrainEventFlags.Kind43To45AreaEffectActive := 0;
          SOUND.FinishKind43To45AreaEffect;
         end;
        end;

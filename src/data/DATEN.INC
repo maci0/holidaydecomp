@@ -47,7 +47,7 @@ const
     $01, $02, $03, $00, $03, $00, $01, $02);
   TerrainEventFlagBytes: array[0..1] of Byte = (
     $00, $00);
-  Data0000_0088: array[0..1] of Byte = (
+  TerrainEventTailStorage: array[0..1] of Byte = (
     $00, $00);
   TerrainGeneratorBytes: array[0..1] of Byte = (
     $01, $00);
@@ -493,7 +493,7 @@ var
   TerrainSlopeTableOffsets: array[0..35] of Byte absolute PadData1200_0000_L0002;
   SlopeCornerHeightDeltas: array[0..18] of array[0..3] of Word absolute PadData1200_0000_L0026;
   GameOptionSaveBytes: array[0..31] of Byte absolute ActorProcessingOptionBytes;
-  TerrainEventFlags: array[0..2] of Byte absolute TerrainEventFlagBytes;
+  TerrainEventFlags: TTerrainEventFlags absolute TerrainEventFlagBytes;
   WaveAudioInstalled: Byte absolute GameFeatureFlags_L0002;
   MusicOptionsView: array[0..1] of Byte absolute MusicOptionBytes;
   FinanceToggleSelection: Byte absolute FinanceSelectionFlagBytes;

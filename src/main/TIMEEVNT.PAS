@@ -86,18 +86,18 @@ begin
         Events^[Index].ElapsedTicks := 1;
         case Events^[Index].StartMessage.Lo of
          $2B:begin
-          TerrainEventFlags[0] := 1;
+          TerrainEventFlags.LowTerrainDamageActive := 1;
           SOUND.ApplyLowTerrainDamage;
           SCHIRM.RedrawMainMap(@MAP.MainScreenFormPtr^);
          end;
          6:begin
-          TerrainEventFlags[1] := 1;
+          TerrainEventFlags.RandomTileDamageActive := 1;
           SOUND.InitializeRandomTileDamageEvent;
           MAP.AuctionDecisions.SavedMainWindowPosition.Left := TForm(MAP.MainScreenFormPtr).Left;
           MAP.AuctionDecisions.SavedMainWindowPosition.Top := TForm(MAP.MainScreenFormPtr).Top;
          end;
          5:begin
-          TerrainEventFlags[2] := 1;
+          TerrainEventFlags.Kind43To45AreaEffectActive := 1;
           SOUND.BeginKind43To45AreaEffect(Position);
          end;
         end;
@@ -143,18 +143,20 @@ begin
       AUKTION.ScheduleAuction(LongInt(Events^[Index].EndMessage),
    LongInt(Events^[Index].Data));
      end;
-     2:if(TerrainEventFlags[0] <> 0) or(TerrainEventFlags[1] <> 0) or(TerrainEventFlags[2] <> 0)then
+     2:if(TerrainEventFlags.LowTerrainDamageActive <> 0) or
+          (TerrainEventFlags.RandomTileDamageActive <> 0) or
+          (TerrainEventFlags.Kind43To45AreaEffectActive <> 0)then
       begin
        MONITOR.QueueNewsMessage(Events^[Index].EndMessage.Lo , 0 , 0 , 0 ,
    0 , PLongValue(@MAP.ViewportOriginX)^ , False);
        case Events^[Index].StartMessage.Lo of
         $2B:begin
-         TerrainEventFlags[0] := 0;
+         TerrainEventFlags.LowTerrainDamageActive := 0;
          SOUND.CreditLowTerrainDamageCompensation;
          SCHIRM.RedrawMainMap(@MAP.MainScreenFormPtr^);
         end;
         6:begin
-         TerrainEventFlags[1] := 0;
+         TerrainEventFlags.RandomTileDamageActive := 0;
          SOUND.CreditRandomTileDamageCompensation;
          TForm(MAP.MainScreenFormPtr).Left := MAP.AuctionDecisions.SavedMainWindowPosition.Left;
          TForm(MAP.MainScreenFormPtr).Top := MAP.AuctionDecisions.SavedMainWindowPosition.Top;
@@ -162,7 +164,7 @@ begin
          TForm(MAP.MonitorFormPtr).Left := Integer(MAP.NewsWindowLeft);
         end;
         5:begin
-         TerrainEventFlags[2] := 0;
+         TerrainEventFlags.Kind43To45AreaEffectActive := 0;
          SOUND.FinishKind43To45AreaEffect;
         end;
        end;

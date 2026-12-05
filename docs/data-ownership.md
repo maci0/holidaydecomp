@@ -363,6 +363,14 @@ one packed store for 624 by 405; state IO keeps its separate two-byte
 transfers. The height-save alias is retired, and backing extents stay
 unchanged at two bytes for width and twelve for height and menu data.
 
+TerrainEventFlags is a packed three-byte view for low-terrain damage,
+random-tile damage and the kind-43–45 area effect. The first two bytes
+remain in TerrainEventFlagBytes; the third occupies the first byte of
+TerrainEventTailStorage, whose neighboring byte remains unresolved.
+Scheduling, initialization and frame updates use the named fields.
+State IO still transfers only the original first two bytes separately,
+and renderer readers retain their signed LowTerrainDamageActive alias.
+
 MAP.TMapDataGrid is a five-by-five array of Word, fifty bytes in total.
 InitializeMapDataGrids allocates eleven such grids into the existing G71F2
 pointer slots zero through ten, then LoadMapDataGrids fills them from

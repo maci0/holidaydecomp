@@ -2169,7 +2169,7 @@ end;""",
     7: StepHorizontalMapScrollbar(18, PTimerState(Self)^);
     8: StepHorizontalMapScrollbar(1, PTimerState(Self)^);
   end;
-  if DataVal.TerrainEventFlagBytes[1] = 1 then
+  if DataVal.TerrainEventFlags.RandomTileDamageActive = 1 then
   begin
     TControl(MAP.MainScreenFormPtr).Left := LongInt(TControl(MAP.MainScreenFormPtr).Left) +
       LongInt(Word(Random(7))) - 3;
