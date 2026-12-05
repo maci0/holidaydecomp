@@ -24035,8 +24035,8 @@ begin
             begin
               GFX.NormalizeMapPoint(Position, Origin);
               PSignedActorSlots(Slots)^[ActorIndex].Kind := Byte(Kind);
-              PSignedActorSlots(Slots)^[ActorIndex].TileX := Maps.Coordinate3[DataVal.MapFacing, 0].X + Integer(Origin.X);
-              PSignedActorSlots(Slots)^[ActorIndex].TileY := Maps.Coordinate3[DataVal.MapFacing, 0].Y + Integer(Origin.Y);
+              PSignedActorSlots(Slots)^[ActorIndex].TileX := Maps.FacingOffsets[DataVal.MapFacing, 0].X + Integer(Origin.X);
+              PSignedActorSlots(Slots)^[ActorIndex].TileY := Maps.FacingOffsets[DataVal.MapFacing, 0].Y + Integer(Origin.Y);
               PSignedActorSlots(Slots)^[ActorIndex].PixelOffsetX := 34;
               PSignedActorSlots(Slots)^[ActorIndex].PixelOffsetY := Word(-13);
               PSignedActorSlots(Slots)^[ActorIndex].UnresolvedByteBeforeOcclusion := 1;
@@ -24052,8 +24052,8 @@ begin
             begin
               GFX.NormalizeMapPoint(Position, Origin);
               PSignedActorSlots(Slots)^[ActorIndex].Kind := Byte(Kind);
-              PSignedActorSlots(Slots)^[ActorIndex].TileX := Maps.Coordinate3[DataVal.MapFacing, 0].X + Integer(Origin.X);
-              PSignedActorSlots(Slots)^[ActorIndex].TileY := Maps.Coordinate3[DataVal.MapFacing, 0].Y + Integer(Origin.Y);
+              PSignedActorSlots(Slots)^[ActorIndex].TileX := Maps.FacingOffsets[DataVal.MapFacing, 0].X + Integer(Origin.X);
+              PSignedActorSlots(Slots)^[ActorIndex].TileY := Maps.FacingOffsets[DataVal.MapFacing, 0].Y + Integer(Origin.Y);
               PSignedActorSlots(Slots)^[ActorIndex].PixelOffsetX := 6;
               PSignedActorSlots(Slots)^[ActorIndex].PixelOffsetY := Word(-11);
               PSignedActorSlots(Slots)^[ActorIndex].UnresolvedByteBeforeOcclusion := 1;
@@ -24069,8 +24069,8 @@ begin
             begin
               GFX.NormalizeMapPoint(Position, Origin);
               PSignedActorSlots(Slots)^[ActorIndex].Kind := Byte(Kind);
-              PSignedActorSlots(Slots)^[ActorIndex].TileX := Maps.Coordinate3[DataVal.MapFacing, 1].X + Integer(Origin.X);
-              PSignedActorSlots(Slots)^[ActorIndex].TileY := Maps.Coordinate3[DataVal.MapFacing, 1].Y + Integer(Origin.Y);
+              PSignedActorSlots(Slots)^[ActorIndex].TileX := Maps.FacingOffsets[DataVal.MapFacing, 1].X + Integer(Origin.X);
+              PSignedActorSlots(Slots)^[ActorIndex].TileY := Maps.FacingOffsets[DataVal.MapFacing, 1].Y + Integer(Origin.Y);
               PSignedActorSlots(Slots)^[ActorIndex].PixelOffsetX := 50;
               PSignedActorSlots(Slots)^[ActorIndex].PixelOffsetY := Word(-7);
               PSignedActorSlots(Slots)^[ActorIndex].UnresolvedByteBeforeOcclusion := 1;
@@ -24086,8 +24086,8 @@ begin
             begin
               GFX.NormalizeMapPoint(Position, Origin);
               PSignedActorSlots(Slots)^[ActorIndex].Kind := Byte(Kind);
-              PSignedActorSlots(Slots)^[ActorIndex].TileX := Maps.Coordinate3[DataVal.MapFacing, 1].X + Integer(Origin.X);
-              PSignedActorSlots(Slots)^[ActorIndex].TileY := Maps.Coordinate3[DataVal.MapFacing, 1].Y + Integer(Origin.Y);
+              PSignedActorSlots(Slots)^[ActorIndex].TileX := Maps.FacingOffsets[DataVal.MapFacing, 1].X + Integer(Origin.X);
+              PSignedActorSlots(Slots)^[ActorIndex].TileY := Maps.FacingOffsets[DataVal.MapFacing, 1].Y + Integer(Origin.Y);
               PSignedActorSlots(Slots)^[ActorIndex].PixelOffsetX := 55;
               PSignedActorSlots(Slots)^[ActorIndex].PixelOffsetY := Word(-39);
               PSignedActorSlots(Slots)^[ActorIndex].UnresolvedByteBeforeOcclusion := 1;
@@ -24103,8 +24103,8 @@ begin
             begin
               GFX.NormalizeMapPoint(Position, Origin);
               PSignedActorSlots(Slots)^[ActorIndex].Kind := Byte(Kind);
-              PSignedActorSlots(Slots)^[ActorIndex].TileX := Maps.Coordinate3[DataVal.MapFacing, 1].X + Integer(Origin.X);
-              PSignedActorSlots(Slots)^[ActorIndex].TileY := Maps.Coordinate3[DataVal.MapFacing, 1].Y + Integer(Origin.Y);
+              PSignedActorSlots(Slots)^[ActorIndex].TileX := Maps.FacingOffsets[DataVal.MapFacing, 1].X + Integer(Origin.X);
+              PSignedActorSlots(Slots)^[ActorIndex].TileY := Maps.FacingOffsets[DataVal.MapFacing, 1].Y + Integer(Origin.Y);
               PSignedActorSlots(Slots)^[ActorIndex].PixelOffsetX := Word(-36);
               PSignedActorSlots(Slots)^[ActorIndex].PixelOffsetY := Word(-33);
               PSignedActorSlots(Slots)^[ActorIndex].UnresolvedByteBeforeOcclusion := 1;
@@ -24118,8 +24118,8 @@ begin
             begin
               GFX.NormalizeMapPoint(Position, Origin);
               PSignedActorSlots(Slots)^[ActorIndex].Kind := Byte(Kind);
-              PSignedActorSlots(Slots)^[ActorIndex].TileX := Maps.Coordinate3[DataVal.MapFacing, 1].X + Integer(Origin.X);
-              PSignedActorSlots(Slots)^[ActorIndex].TileY := Maps.Coordinate3[DataVal.MapFacing, 1].Y + Integer(Origin.Y);
+              PSignedActorSlots(Slots)^[ActorIndex].TileX := Maps.FacingOffsets[DataVal.MapFacing, 1].X + Integer(Origin.X);
+              PSignedActorSlots(Slots)^[ActorIndex].TileY := Maps.FacingOffsets[DataVal.MapFacing, 1].Y + Integer(Origin.Y);
               PSignedActorSlots(Slots)^[ActorIndex].PixelOffsetX := 9;
               PSignedActorSlots(Slots)^[ActorIndex].PixelOffsetY := Word(-8);
               PSignedActorSlots(Slots)^[ActorIndex].UnresolvedByteBeforeOcclusion := 1;
@@ -24264,8 +24264,8 @@ begin
               GFX.NormalizeMapPoint(Position, Origin);
               AssignActorSlotFields(
                 ActorIndex,
-                (Maps.Coordinate3[DataVal.MapFacing, 0].X + Integer(Origin.X)),
-                (Maps.Coordinate3[DataVal.MapFacing, 0].Y + Integer(Origin.Y)),
+                (Maps.FacingOffsets[DataVal.MapFacing, 0].X + Integer(Origin.X)),
+                (Maps.FacingOffsets[DataVal.MapFacing, 0].Y + Integer(Origin.Y)),
                 33,
                 5,
                 0,
@@ -24331,8 +24331,8 @@ begin
               GFX.NormalizeMapPoint(Position, Origin);
               AssignActorSlotFields(
                 ActorIndex,
-                (Maps.Coordinate3[DataVal.MapFacing, 0].X + Integer(Origin.X)),
-                (Maps.Coordinate3[DataVal.MapFacing, 0].Y + Integer(Origin.Y)),
+                (Maps.FacingOffsets[DataVal.MapFacing, 0].X + Integer(Origin.X)),
+                (Maps.FacingOffsets[DataVal.MapFacing, 0].Y + Integer(Origin.Y)),
                 19,
                 Word(-2),
                 0,
@@ -24354,8 +24354,8 @@ begin
               GFX.NormalizeMapPoint(Position, Origin);
               AssignActorSlotFields(
                 ActorIndex,
-                (Maps.Coordinate3[DataVal.MapFacing, 1].X + Integer(Origin.X)),
-                (Maps.Coordinate3[DataVal.MapFacing, 1].Y + Integer(Origin.Y)),
+                (Maps.FacingOffsets[DataVal.MapFacing, 1].X + Integer(Origin.X)),
+                (Maps.FacingOffsets[DataVal.MapFacing, 1].Y + Integer(Origin.Y)),
                 24,
                 Word(-22),
                 0,
@@ -24400,8 +24400,8 @@ begin
               GFX.NormalizeMapPoint(Position, Origin);
               AssignActorSlotFields(
                 ActorIndex,
-                (Maps.Coordinate3[DataVal.MapFacing, 1].X + Integer(Origin.X)),
-                (Maps.Coordinate3[DataVal.MapFacing, 1].Y + Integer(Origin.Y)),
+                (Maps.FacingOffsets[DataVal.MapFacing, 1].X + Integer(Origin.X)),
+                (Maps.FacingOffsets[DataVal.MapFacing, 1].Y + Integer(Origin.Y)),
                 Word(-29),
                 Word(-34),
                 0,
@@ -24559,8 +24559,8 @@ begin
               GFX.NormalizeMapPoint(Position, Origin);
               AssignActorSlotFields(
                 ActorIndex,
-                (Maps.Coordinate3[DataVal.MapFacing, 0].X + Integer(Origin.X)),
-                (Maps.Coordinate3[DataVal.MapFacing, 0].Y + Integer(Origin.Y)),
+                (Maps.FacingOffsets[DataVal.MapFacing, 0].X + Integer(Origin.X)),
+                (Maps.FacingOffsets[DataVal.MapFacing, 0].Y + Integer(Origin.Y)),
                 Word(-16),
                 Word(-29),
                 0,
@@ -24584,8 +24584,8 @@ begin
               GFX.NormalizeMapPoint(Position, Origin);
               AssignActorSlotFields(
                 ActorIndex,
-                (Maps.Coordinate3[DataVal.MapFacing, 1].X + Integer(Origin.X)),
-                (Maps.Coordinate3[DataVal.MapFacing, 1].Y + Integer(Origin.Y)),
+                (Maps.FacingOffsets[DataVal.MapFacing, 1].X + Integer(Origin.X)),
+                (Maps.FacingOffsets[DataVal.MapFacing, 1].Y + Integer(Origin.Y)),
                 8,
                 Word(-89),
                 0,
@@ -24607,8 +24607,8 @@ begin
               GFX.NormalizeMapPoint(Position, Origin);
               AssignActorSlotFields(
                 ActorIndex,
-                (Maps.Coordinate3[DataVal.MapFacing, 1].X + Integer(Origin.X)),
-                (Maps.Coordinate3[DataVal.MapFacing, 1].Y + Integer(Origin.Y)),
+                (Maps.FacingOffsets[DataVal.MapFacing, 1].X + Integer(Origin.X)),
+                (Maps.FacingOffsets[DataVal.MapFacing, 1].Y + Integer(Origin.Y)),
                 7,
                 Word(-15),
                 0,
@@ -24630,8 +24630,8 @@ begin
               GFX.NormalizeMapPoint(Position, Origin);
               AssignActorSlotFields(
                 ActorIndex,
-                (Maps.Coordinate3[DataVal.MapFacing, 2].X + Integer(Origin.X)),
-                (Maps.Coordinate3[DataVal.MapFacing, 2].Y + Integer(Origin.Y)),
+                (Maps.FacingOffsets[DataVal.MapFacing, 2].X + Integer(Origin.X)),
+                (Maps.FacingOffsets[DataVal.MapFacing, 2].Y + Integer(Origin.Y)),
                 54,
                 Word(-33),
                 0,
@@ -24653,8 +24653,8 @@ begin
               GFX.NormalizeMapPoint(Position, Origin);
               AssignActorSlotFields(
                 ActorIndex,
-                (Maps.Coordinate3[DataVal.MapFacing, 0].X + Integer(Origin.X)),
-                (Maps.Coordinate3[DataVal.MapFacing, 0].Y + Integer(Origin.Y)),
+                (Maps.FacingOffsets[DataVal.MapFacing, 0].X + Integer(Origin.X)),
+                (Maps.FacingOffsets[DataVal.MapFacing, 0].Y + Integer(Origin.Y)),
                 0,
                 2,
                 0,
@@ -24676,8 +24676,8 @@ begin
               GFX.NormalizeMapPoint(Position, Origin);
               AssignActorSlotFields(
                 ActorIndex,
-                (Maps.Coordinate3[DataVal.MapFacing, 1].X + Integer(Origin.X)),
-                (Maps.Coordinate3[DataVal.MapFacing, 1].Y + Integer(Origin.Y)),
+                (Maps.FacingOffsets[DataVal.MapFacing, 1].X + Integer(Origin.X)),
+                (Maps.FacingOffsets[DataVal.MapFacing, 1].Y + Integer(Origin.Y)),
                 10,
                 2,
                 0,
@@ -24769,8 +24769,8 @@ begin
               GFX.NormalizeMapPoint(Position, Origin);
               AssignActorSlotFields(
                 ActorIndex,
-                (Maps.Coordinate3[DataVal.MapFacing, 0].X + Integer(Origin.X)),
-                (Maps.Coordinate3[DataVal.MapFacing, 0].Y + Integer(Origin.Y)),
+                (Maps.FacingOffsets[DataVal.MapFacing, 0].X + Integer(Origin.X)),
+                (Maps.FacingOffsets[DataVal.MapFacing, 0].Y + Integer(Origin.Y)),
                 2,
                 Word(-35),
                 0,
@@ -24792,8 +24792,8 @@ begin
               GFX.NormalizeMapPoint(Position, Origin);
               AssignActorSlotFields(
                 ActorIndex,
-                (Maps.Coordinate3[DataVal.MapFacing, 0].X + Integer(Origin.X)),
-                (Maps.Coordinate3[DataVal.MapFacing, 0].Y + Integer(Origin.Y)),
+                (Maps.FacingOffsets[DataVal.MapFacing, 0].X + Integer(Origin.X)),
+                (Maps.FacingOffsets[DataVal.MapFacing, 0].Y + Integer(Origin.Y)),
                 16,
                 Word(-7),
                 0,
@@ -24815,8 +24815,8 @@ begin
               GFX.NormalizeMapPoint(Position, Origin);
               AssignActorSlotFields(
                 ActorIndex,
-                (Maps.Coordinate3[DataVal.MapFacing, 0].X + Integer(Origin.X)),
-                (Maps.Coordinate3[DataVal.MapFacing, 0].Y + Integer(Origin.Y)),
+                (Maps.FacingOffsets[DataVal.MapFacing, 0].X + Integer(Origin.X)),
+                (Maps.FacingOffsets[DataVal.MapFacing, 0].Y + Integer(Origin.Y)),
                 59,
                 2,
                 0,
@@ -24840,8 +24840,8 @@ begin
               GFX.NormalizeMapPoint(Position, Origin);
               AssignActorSlotFields(
                 ActorIndex,
-                (Maps.Coordinate3[DataVal.MapFacing, 0].X + Integer(Origin.X)),
-                (Maps.Coordinate3[DataVal.MapFacing, 0].Y + Integer(Origin.Y)),
+                (Maps.FacingOffsets[DataVal.MapFacing, 0].X + Integer(Origin.X)),
+                (Maps.FacingOffsets[DataVal.MapFacing, 0].Y + Integer(Origin.Y)),
                 Word(-8),
                 Word(-4),
                 0,
@@ -24865,8 +24865,8 @@ begin
               GFX.NormalizeMapPoint(Position, Origin);
               AssignActorSlotFields(
                 ActorIndex,
-                (Maps.Coordinate3[DataVal.MapFacing, 0].X + Integer(Origin.X)),
-                (Maps.Coordinate3[DataVal.MapFacing, 0].Y + Integer(Origin.Y)),
+                (Maps.FacingOffsets[DataVal.MapFacing, 0].X + Integer(Origin.X)),
+                (Maps.FacingOffsets[DataVal.MapFacing, 0].Y + Integer(Origin.Y)),
                 49,
                 Word(-9),
                 0,
@@ -24890,8 +24890,8 @@ begin
               GFX.NormalizeMapPoint(Position, Origin);
               AssignActorSlotFields(
                 ActorIndex,
-                (Maps.Coordinate3[DataVal.MapFacing, 0].X + Integer(Origin.X)),
-                (Maps.Coordinate3[DataVal.MapFacing, 0].Y + Integer(Origin.Y)),
+                (Maps.FacingOffsets[DataVal.MapFacing, 0].X + Integer(Origin.X)),
+                (Maps.FacingOffsets[DataVal.MapFacing, 0].Y + Integer(Origin.Y)),
                 22,
                 0,
                 0,
@@ -24915,8 +24915,8 @@ begin
               GFX.NormalizeMapPoint(Position, Origin);
               AssignActorSlotFields(
                 ActorIndex,
-                (Maps.Coordinate3[DataVal.MapFacing, 0].X + Integer(Origin.X)),
-                (Maps.Coordinate3[DataVal.MapFacing, 0].Y + Integer(Origin.Y)),
+                (Maps.FacingOffsets[DataVal.MapFacing, 0].X + Integer(Origin.X)),
+                (Maps.FacingOffsets[DataVal.MapFacing, 0].Y + Integer(Origin.Y)),
                 27,
                 11,
                 0,
@@ -24940,8 +24940,8 @@ begin
               GFX.NormalizeMapPoint(Position, Origin);
               AssignActorSlotFields(
                 ActorIndex,
-                (Maps.Coordinate3[DataVal.MapFacing, 0].X + Integer(Origin.X)),
-                (Maps.Coordinate3[DataVal.MapFacing, 0].Y + Integer(Origin.Y)),
+                (Maps.FacingOffsets[DataVal.MapFacing, 0].X + Integer(Origin.X)),
+                (Maps.FacingOffsets[DataVal.MapFacing, 0].Y + Integer(Origin.Y)),
                 10,
                 Word(-12),
                 0,
@@ -24965,8 +24965,8 @@ begin
               GFX.NormalizeMapPoint(Position, Origin);
               AssignActorSlotFields(
                 ActorIndex,
-                (Maps.Coordinate3[DataVal.MapFacing, 1].X + Integer(Origin.X)),
-                (Maps.Coordinate3[DataVal.MapFacing, 1].Y + Integer(Origin.Y)),
+                (Maps.FacingOffsets[DataVal.MapFacing, 1].X + Integer(Origin.X)),
+                (Maps.FacingOffsets[DataVal.MapFacing, 1].Y + Integer(Origin.Y)),
                 0,
                 Word(-55),
                 0,
@@ -24988,8 +24988,8 @@ begin
               GFX.NormalizeMapPoint(Position, Origin);
               AssignActorSlotFields(
                 ActorIndex,
-                (Maps.Coordinate3[DataVal.MapFacing, 1].X + Integer(Origin.X)),
-                (Maps.Coordinate3[DataVal.MapFacing, 1].Y + Integer(Origin.Y)),
+                (Maps.FacingOffsets[DataVal.MapFacing, 1].X + Integer(Origin.X)),
+                (Maps.FacingOffsets[DataVal.MapFacing, 1].Y + Integer(Origin.Y)),
                 64,
                 Word(-23),
                 0,
@@ -25011,8 +25011,8 @@ begin
               GFX.NormalizeMapPoint(Position, Origin);
               AssignActorSlotFields(
                 ActorIndex,
-                (Maps.Coordinate3[DataVal.MapFacing, 1].X + Integer(Origin.X)),
-                (Maps.Coordinate3[DataVal.MapFacing, 1].Y + Integer(Origin.Y)),
+                (Maps.FacingOffsets[DataVal.MapFacing, 1].X + Integer(Origin.X)),
+                (Maps.FacingOffsets[DataVal.MapFacing, 1].Y + Integer(Origin.Y)),
                 0,
                 9,
                 0,
@@ -25034,8 +25034,8 @@ begin
               GFX.NormalizeMapPoint(Position, Origin);
               AssignActorSlotFields(
                 ActorIndex,
-                (Maps.Coordinate3[DataVal.MapFacing, 1].X + Integer(Origin.X)),
-                (Maps.Coordinate3[DataVal.MapFacing, 1].Y + Integer(Origin.Y)),
+                (Maps.FacingOffsets[DataVal.MapFacing, 1].X + Integer(Origin.X)),
+                (Maps.FacingOffsets[DataVal.MapFacing, 1].Y + Integer(Origin.Y)),
                 0,
                 Word(-23),
                 0,
@@ -26716,20 +26716,20 @@ begin
       26, 27, 40, 49, 59, 63, 68, 69, 71, 72, 73, 74, 75, 76:
         begin
           GFX.NormalizeMapPoint(PActorPositionSlots(Slots)^[I].Position, Origin);
-          PSignedActorSlots(Slots)^[I].TileX := Maps.Coordinate3[DataVal.MapFacing, 0].X + Integer(Origin.X);
-          PSignedActorSlots(Slots)^[I].TileY := Maps.Coordinate3[DataVal.MapFacing, 0].Y + Integer(Origin.Y);
+          PSignedActorSlots(Slots)^[I].TileX := Maps.FacingOffsets[DataVal.MapFacing, 0].X + Integer(Origin.X);
+          PSignedActorSlots(Slots)^[I].TileY := Maps.FacingOffsets[DataVal.MapFacing, 0].Y + Integer(Origin.Y);
         end;
       28, 29, 30, 31, 50, 52, 60, 61, 64, 77, 78, 79, 80:
         begin
           GFX.NormalizeMapPoint(PActorPositionSlots(Slots)^[I].Position, Origin);
-          PSignedActorSlots(Slots)^[I].TileX := Maps.Coordinate3[DataVal.MapFacing, 1].X + Integer(Origin.X);
-          PSignedActorSlots(Slots)^[I].TileY := Maps.Coordinate3[DataVal.MapFacing, 1].Y + Integer(Origin.Y);
+          PSignedActorSlots(Slots)^[I].TileX := Maps.FacingOffsets[DataVal.MapFacing, 1].X + Integer(Origin.X);
+          PSignedActorSlots(Slots)^[I].TileY := Maps.FacingOffsets[DataVal.MapFacing, 1].Y + Integer(Origin.Y);
         end;
       62:
         begin
           GFX.NormalizeMapPoint(PActorPositionSlots(Slots)^[I].Position, Origin);
-          PSignedActorSlots(Slots)^[I].TileX := Maps.Coordinate3[DataVal.MapFacing, 2].X + Integer(Origin.X);
-          PSignedActorSlots(Slots)^[I].TileY := Maps.Coordinate3[DataVal.MapFacing, 2].Y + Integer(Origin.Y);
+          PSignedActorSlots(Slots)^[I].TileX := Maps.FacingOffsets[DataVal.MapFacing, 2].X + Integer(Origin.X);
+          PSignedActorSlots(Slots)^[I].TileY := Maps.FacingOffsets[DataVal.MapFacing, 2].Y + Integer(Origin.Y);
         end;
       42, 70: PSignedActorSlots(Slots)^[I].SpriteIndex := GetRotatedTileVariant(PSignedActorSlots(Slots)^[I].TileX,
         PSignedActorSlots(Slots)

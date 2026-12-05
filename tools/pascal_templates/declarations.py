@@ -1701,7 +1701,7 @@ type
     Sprite53: array[0..3, 53..58] of Integer;
     Direction8: array[0..3, 0..7] of Integer;
     Direction16: array[0..3, 0..15] of Integer;
-    Coordinate3: array[0..3, 0..2] of TAnimationDirectionDelta;
+    FacingOffsets: array[0..3, 0..2] of TAnimationDirectionDelta;
     Frame40: array[0..3, 0..39] of Integer;
   end;
   TAnimationSpriteDimensions = packed record
