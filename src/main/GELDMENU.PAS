@@ -93,6 +93,7 @@ const
   FinanceAccountLedger5 = $64;
   FinanceAccountLedger6 = $65;
   FinanceAccountLedger7 = $66;
+  FinanceAccountPeriod8 = $67;
   FinanceAccountLedger8 = $68;
   FinanceAccountLedger10 = $69;
   FinanceAccountPeriodLast = $6A;

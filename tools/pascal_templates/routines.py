@@ -7553,7 +7553,8 @@ SettlementEvent: PAuctionSettlementEventView absolute MAP.TimedEventTableStorage
 begin
 WORLDOBJ.AdjustActorBalance(-Auction.Amounts[0],Byte(Auction.Bidder));
 if Auction.Bidder = 1 then begin
- GELDMENU.AddFinanceAccountValue($67,-Auction.Amounts[0],@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
+ GELDMENU.AddFinanceAccountValue(FinanceAccountPeriod8,-Auction.Amounts[0],
+   @GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
  GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
 end;
 DateValue := Long5530;
@@ -21787,7 +21788,7 @@ begin
  AdjustActorBalance(-Amount,Actor);
  if Actor=1 then
  begin
-  GELDMENU.AddFinanceAccountValue($67,-GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].BasePrice,
+  GELDMENU.AddFinanceAccountValue(FinanceAccountPeriod8,-GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].BasePrice,
     @GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
   GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
   ANIM.SpawnFloatingValueIndicator(Position,Amount);

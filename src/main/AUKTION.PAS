@@ -308,7 +308,8 @@ SettlementEvent: PAuctionSettlementEventView absolute MAP.TimedEventTableStorage
 begin
 WORLDOBJ.AdjustActorBalance(-Auction.Amounts[0],Byte(Auction.Bidder));
 if Auction.Bidder = 1 then begin
- GELDMENU.AddFinanceAccountValue($67,-Auction.Amounts[0],@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
+ GELDMENU.AddFinanceAccountValue(FinanceAccountPeriod8,-Auction.Amounts[0],
+   @GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
  GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
 end;
 DateValue := Long5530;
