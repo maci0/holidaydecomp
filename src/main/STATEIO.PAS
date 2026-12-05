@@ -82,8 +82,8 @@ begin
   BlockWrite(StateFile, DATEN.GameSpeedPeriod, 4);
   BlockWrite(StateFile, StatusMessageTicks, 2);
   BlockWrite(StateFile, DATEN.LevelingMinHeightSeedSaveWord, 2);
-  BlockWrite(StateFile, RenderOptionStorage, 2);
-  BlockWrite(StateFile, RenderOptionStorage[2], 1);
+  BlockWrite(StateFile, DATEN.TerrainSlopeHeights.LeadWord, 2);
+  BlockWrite(StateFile, DATEN.TerrainSlopeHeights.ThirdByte, 1);
   BlockWrite(StateFile, PlayerNamesFirstBytes, 2048);
   BlockWrite(StateFile, TileOwnerNamesFirstBytes, 2304);
   BlockWrite(StateFile, SabotageTargetSelectionFlag, 1);
@@ -203,8 +203,8 @@ begin
  BlockRead(StateFile,DATEN.GameSpeedPeriod,4);
  BlockRead(StateFile,DATEN.StatusMessageTicks,2);
  BlockRead(StateFile,DATEN.LevelingMinHeightSeedSaveWord,2);
- BlockRead(StateFile,DATEN.RenderOptionsSavePrefix[0],2);
- BlockRead(StateFile,DATEN.RenderOptionsSavePrefix[2],1);
+ BlockRead(StateFile,DATEN.TerrainSlopeHeights.LeadWord,2);
+ BlockRead(StateFile,DATEN.TerrainSlopeHeights.ThirdByte,1);
  BlockRead(StateFile,DATEN.PlayerNames,2048);
  BlockRead(StateFile,DATEN.TileOwnerDisplayNames,2304);
  BlockRead(StateFile,MAP.SabotageTargetSelectionFlag,1);

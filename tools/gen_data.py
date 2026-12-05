@@ -159,7 +159,6 @@ LOGICAL_VIEWS = {
     0x0096: ('GameSpeedPeriod', 'LongInt', 4),
     0x009C: ('UnresolvedHelpSetting', 'Word', 2),
     0x00A2: ('LevelingMinHeightSeedSaveWord', 'Word', 2),
-    0x00A4: ('RenderOptionsSavePrefix', 'array[0..3] of Byte', 4),
     0x12BC: ('MapImageWidthWord', 'Word', 2),
     0x12BE: ('MapImageHeightWord', 'Word', 2),
     0x1202: ('TerrainSlopeTableOffsets', 'array[0..35] of Byte', 36),

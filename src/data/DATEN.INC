@@ -483,7 +483,6 @@ var
   GameSpeedPeriod: LongInt absolute GameSpeedPeriodLowBytes;
   UnresolvedHelpSetting: Word absolute UnresolvedHelpSettingBytes;
   LevelingMinHeightSeedSaveWord: Word absolute LevelingMinHeightSeedBytes;
-  RenderOptionsSavePrefix: array[0..3] of Byte absolute RenderOptionStorage;
   MapImageWidthWord: Word absolute MapImageWidthBytes;
   MapImageHeightWord: Word absolute MapImageHeightAndMenuBytes;
   TerrainSlopeTableOffsets: array[0..35] of Byte absolute PadData1200_0000_L0002;
