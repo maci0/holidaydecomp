@@ -8,6 +8,8 @@ interface
 
 uses WinTypes, ExtCtrls, Graphics, Controls, SysUtils, UBERMENU;
 
+const
+  UnassignedActorOffset = $FFFF;
 type
   TSortedActorEntry = packed record
     ActorIndex: Word;
@@ -810,7 +812,7 @@ SOUND.PlaySoundEffect
                 ActorIndex,
                 Point.X,
                 Point.Y,
-                $FFFF,
+                UnassignedActorOffset,
                 12,
                 0,
                 Maps.Sprite53[DATEN.MapFacing, Kind],

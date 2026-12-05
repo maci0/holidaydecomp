@@ -24231,7 +24231,7 @@ begin
                 ActorIndex,
                 Point.X,
                 Point.Y,
-                $FFFF,
+                UnassignedActorOffset,
                 12,
                 0,
                 Maps.Sprite53[DataVal.MapFacing, Kind],

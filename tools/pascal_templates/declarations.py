@@ -1649,7 +1649,9 @@ const
   end;
   PMenuControlCalls=^TMenuControlCalls;
 """,
-    17: r"""type
+    17: r"""const
+  UnassignedActorOffset = $FFFF;
+type
   TSortedActorEntry = packed record
     ActorIndex: Word;
     Pad: Word;
