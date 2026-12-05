@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.20.0
+
+- Clarify actor state, spawn origins, graphics names and historical evidence while preserving both executable builds.
+- Update Rebrew and improve native test fixtures, status fingerprints and binary verification.
+
 ## 0.19.0
 
 - Share typed music options and facing rotation tables. Both editions remain byte-identical.
