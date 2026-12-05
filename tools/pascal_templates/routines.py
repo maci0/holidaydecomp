@@ -6519,9 +6519,9 @@ end;""",
             "procedure SetViewportOriginFromScrollCoordinates(var Window: TMainWindowStateView);",
             """procedure SetViewportOriginFromScrollCoordinates(var Window: TMainWindowStateView);
 begin
-  MAP.ViewportOriginY := ((Window.ScrollCoordinateY + $3E8 - Window.ScrollCoordinateX) div 2) + $7D - $1F4;
-  MAP.ViewportOriginX := ((Window.ScrollCoordinateX + $3E8 + Window.ScrollCoordinateY + 1) div 2) + (-$7E) - $1F4;
-  MAP.ViewportParityBias := (Window.ScrollCoordinateX + $FA + Window.ScrollCoordinateY) mod 2;
+  MAP.ViewportOriginY := ((Window.ScrollCoordinateY + 1000 - Window.ScrollCoordinateX) div 2) + 125 - 500;
+  MAP.ViewportOriginX := ((Window.ScrollCoordinateX + 1000 + Window.ScrollCoordinateY + 1) div 2) + (-126) - 500;
+  MAP.ViewportParityBias := (Window.ScrollCoordinateX + 250 + Window.ScrollCoordinateY) mod 2;
 end;""",
             "hand-written: probe .scratch/micro-02/probe-0697.pas scores shape F1 1.00 with 32 of 32 instructions agreeing and 90 bytes equal to the 90-byte target (var formal keeps single les di,[bp+6]; + (-$7E) emits add ax,0FF82 then sub, matching the native second statement). ScrollCoordinateX/ScrollCoordinateY are the Integer pair at 408/40A, L408 LongInt absolute over the pair preserves the 4-byte BlockWrite/BlockRead; ViewportParityBias stores the idiv remainder via xchg dx,ax; retf 4",
         ),
@@ -6529,9 +6529,9 @@ end;""",
             "procedure SetRoundedViewportOriginFromScrollCoordinates(var Window: TMainWindowStateView);",
             """procedure SetRoundedViewportOriginFromScrollCoordinates(var Window: TMainWindowStateView);
 begin
-  MAP.ViewportOriginY := ((Window.ScrollCoordinateY + $3E8 - Window.ScrollCoordinateX + 1) div 2) + $7D - $1F4;
-  MAP.ViewportOriginX := ((Window.ScrollCoordinateX + $3E8 + Window.ScrollCoordinateY + 2) div 2) + (-$7E) - $1F4;
-  MAP.ViewportParityBias := (Window.ScrollCoordinateX + $FA + Window.ScrollCoordinateY) mod 2;
+  MAP.ViewportOriginY := ((Window.ScrollCoordinateY + 1000 - Window.ScrollCoordinateX + 1) div 2) + 125 - 500;
+  MAP.ViewportOriginX := ((Window.ScrollCoordinateX + 1000 + Window.ScrollCoordinateY + 2) div 2) + (-126) - 500;
+  MAP.ViewportParityBias := (Window.ScrollCoordinateX + 250 + Window.ScrollCoordinateY) mod 2;
 end;""",
             "hand-written: probe .scratch/micro-02/probe-06f1.pas scores shape F1 1.00 with 34 of 34 instructions agreeing and 92 bytes equal to the 92-byte target, 33-byte common prefix (diverges only at address bytes; vs 0697 adds inc ax after first sub and a second inc ax in second statement). Same Integer pair views as 0697; retf 4",
         ),
@@ -6539,7 +6539,7 @@ end;""",
             "procedure SetScrollCoordinatesFromViewportOrigin(var Window: TMainWindowStateView);",
             """procedure SetScrollCoordinatesFromViewportOrigin(var Window: TMainWindowStateView);
 begin
-  Window.ScrollCoordinateX := LongInt(MAP.ViewportOriginXSigned) + $FA - LongInt(MAP.ViewportOriginYSigned);
+  Window.ScrollCoordinateX := LongInt(MAP.ViewportOriginXSigned) + 250 - LongInt(MAP.ViewportOriginYSigned);
   Window.ScrollCoordinateY := LongInt(MAP.ViewportOriginXSigned) + LongInt(MAP.ViewportOriginYSigned);
 end;""",
             "hand-written: probe scores shape F1 1.00 with 25 of 25 instructions agreeing and 58 bytes equal to the 58-byte target (var formal keeps single les di,[bp+6]; Integer absolute views over the Word pair widen with cdq not xor dx,dx; the two LongInt adds keep adc/sbb and the les-before-first-store order). ScrollCoordinateX/ScrollCoordinateY are the Integer pair at 408/40A, ViewportOriginXSigned/ViewportOriginYSigned are Integer absolute over MAP.ViewportOriginX/ViewportOriginY; retf 4",
@@ -6985,8 +6985,8 @@ begin
   Window.ScrollCoordinateX := $F0;
   Window.ScrollCoordinateY := $ED;
   SetViewportOriginFromScrollCoordinates(Window);
-  SetVerticalMapScrollbarRange(0, $1DC, Window.ScrollCoordinateY, Window);
-  SetHorizontalMapScrollbarRange(0, $1E1, Window.ScrollCoordinateX, Window);
+  SetVerticalMapScrollbarRange(0, 476, Window.ScrollCoordinateY, Window);
+  SetHorizontalMapScrollbarRange(0, 481, Window.ScrollCoordinateX, Window);
   DATEN.RedrawModeButtons;
   PMainWindowBitmaps(@Window)^.CompassBitmap := Graphics.TBitmap.Create;
   PMainWindowBitmaps(@Window)^.PressedCompassBitmap := Graphics.TBitmap.Create;

@@ -437,23 +437,23 @@ end;
 { ADDRESS: MAIN 0x00040697 }
 procedure SetViewportOriginFromScrollCoordinates(var Window: TMainWindowStateView);
 begin
-  MAP.ViewportOriginY := ((Window.ScrollCoordinateY + $3E8 - Window.ScrollCoordinateX) div 2) + $7D - $1F4;
-  MAP.ViewportOriginX := ((Window.ScrollCoordinateX + $3E8 + Window.ScrollCoordinateY + 1) div 2) + (-$7E) - $1F4;
-  MAP.ViewportParityBias := (Window.ScrollCoordinateX + $FA + Window.ScrollCoordinateY) mod 2;
+  MAP.ViewportOriginY := ((Window.ScrollCoordinateY + 1000 - Window.ScrollCoordinateX) div 2) + 125 - 500;
+  MAP.ViewportOriginX := ((Window.ScrollCoordinateX + 1000 + Window.ScrollCoordinateY + 1) div 2) + (-126) - 500;
+  MAP.ViewportParityBias := (Window.ScrollCoordinateX + 250 + Window.ScrollCoordinateY) mod 2;
 end;
 
 { ADDRESS: MAIN 0x000406f1 }
 procedure SetRoundedViewportOriginFromScrollCoordinates(var Window: TMainWindowStateView);
 begin
-  MAP.ViewportOriginY := ((Window.ScrollCoordinateY + $3E8 - Window.ScrollCoordinateX + 1) div 2) + $7D - $1F4;
-  MAP.ViewportOriginX := ((Window.ScrollCoordinateX + $3E8 + Window.ScrollCoordinateY + 2) div 2) + (-$7E) - $1F4;
-  MAP.ViewportParityBias := (Window.ScrollCoordinateX + $FA + Window.ScrollCoordinateY) mod 2;
+  MAP.ViewportOriginY := ((Window.ScrollCoordinateY + 1000 - Window.ScrollCoordinateX + 1) div 2) + 125 - 500;
+  MAP.ViewportOriginX := ((Window.ScrollCoordinateX + 1000 + Window.ScrollCoordinateY + 2) div 2) + (-126) - 500;
+  MAP.ViewportParityBias := (Window.ScrollCoordinateX + 250 + Window.ScrollCoordinateY) mod 2;
 end;
 
 { ADDRESS: MAIN 0x0004074d }
 procedure SetScrollCoordinatesFromViewportOrigin(var Window: TMainWindowStateView);
 begin
-  Window.ScrollCoordinateX := LongInt(MAP.ViewportOriginXSigned) + $FA - LongInt(MAP.ViewportOriginYSigned);
+  Window.ScrollCoordinateX := LongInt(MAP.ViewportOriginXSigned) + 250 - LongInt(MAP.ViewportOriginYSigned);
   Window.ScrollCoordinateY := LongInt(MAP.ViewportOriginXSigned) + LongInt(MAP.ViewportOriginYSigned);
 end;
 
@@ -1327,8 +1327,8 @@ begin
   Window.ScrollCoordinateX := $F0;
   Window.ScrollCoordinateY := $ED;
   SetViewportOriginFromScrollCoordinates(Window);
-  SetVerticalMapScrollbarRange(0, $1DC, Window.ScrollCoordinateY, Window);
-  SetHorizontalMapScrollbarRange(0, $1E1, Window.ScrollCoordinateX, Window);
+  SetVerticalMapScrollbarRange(0, 476, Window.ScrollCoordinateY, Window);
+  SetHorizontalMapScrollbarRange(0, 481, Window.ScrollCoordinateX, Window);
 
 {$IFDEF ENGLISH}
 SESSION.RedrawModeButtons
