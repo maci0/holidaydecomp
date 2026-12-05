@@ -1315,8 +1315,13 @@ type
     run. It does, because 1FFD's only caller is GFX 6:0x36E5 while 0A54's 46 sites sit in DATEN, AUKTION
     and SOUND. }
   TMonitorWordPair = array[0..1] of Word;
+  TNewsTimestamp = packed record
+    case Byte of
+      0: (Words: TMonitorWordPair);
+      1: (Value: LongInt);
+  end;
   TNewsQueueStorageEntry = packed record
-    TimestampWords: TMonitorWordPair;
+    Timestamp: TNewsTimestamp;
     FirstNameIndex, SecondNameIndex: Integer;
     FirstAmountBits: Pointer;
     SecondAmountBits: Pointer;
