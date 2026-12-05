@@ -174,8 +174,8 @@ begin
  BlockRead(StateFile,MAP.MidiVolumeBits,4);
  BlockRead(StateFile,MAP.WaveEffectsVolume,4);
  BlockRead(StateFile,MAP.NewsVolume,4);
- BlockRead(StateFile,DATEN.GameOptionSaveBytes[$0],1);
- BlockRead(StateFile,DATEN.GameOptionSaveBytes[$1],1);
+ BlockRead(StateFile,DATEN.GameOptionSaveBytes[0],1);
+ BlockRead(StateFile,DATEN.GameOptionSaveBytes[1],1);
  BlockRead(StateFile,DATEN.ActorUpdateFlags[1],1);
  BlockRead(StateFile,DATEN.MapOverlayFlags[0],1);
  BlockRead(StateFile,DATEN.MapOverlayFlags[1],1);
