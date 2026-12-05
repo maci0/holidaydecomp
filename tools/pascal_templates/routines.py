@@ -5224,20 +5224,20 @@ begin
   if W = 62 then
   begin
     WinProcs.BitBlt(Dest, X, Y, 32, H, Sources[Bank],
-      Frames^[Tile].AndX, Frames^[Tile].AndY + TopClip, $008800C6);
+      Frames^[Tile].AndX, Frames^[Tile].AndY + TopClip, SRCAND);
     WinProcs.BitBlt(Dest, X, Y, 32, H, Sources[Bank],
-      Frames^[Tile].XorX, Frames^[Tile].XorY + TopClip, $00660046);
+      Frames^[Tile].XorX, Frames^[Tile].XorY + TopClip, SRCINVERT);
     WinProcs.BitBlt(Dest, X + 30, Y, 32, H, Sources[Bank],
-      Frames^[Tile].AndX + 30, Frames^[Tile].AndY + TopClip, $008800C6);
+      Frames^[Tile].AndX + 30, Frames^[Tile].AndY + TopClip, SRCAND);
     WinProcs.BitBlt(Dest, X + 30, Y, 32, H, Sources[Bank],
-      Frames^[Tile].XorX + 30, Frames^[Tile].XorY + TopClip, $00660046);
+      Frames^[Tile].XorX + 30, Frames^[Tile].XorY + TopClip, SRCINVERT);
   end
   else if (W > 0) and (H > 0) then
   begin
     WinProcs.BitBlt(Dest, X, Y, W, H, Sources[Bank],
-      Frames^[Tile].AndX + LeftClip, Frames^[Tile].AndY + TopClip, $008800C6);
+      Frames^[Tile].AndX + LeftClip, Frames^[Tile].AndY + TopClip, SRCAND);
     WinProcs.BitBlt(Dest, X, Y, W, H, Sources[Bank],
-      Frames^[Tile].XorX + LeftClip, Frames^[Tile].XorY + TopClip, $00660046);
+      Frames^[Tile].XorX + LeftClip, Frames^[Tile].XorY + TopClip, SRCINVERT);
   end;
 end;""",
             "native 3:0b9a: complete691-byte nested clipped sprite blitter, four explicit words plus static link; six Integer locals, captured receiver/destination/clip extents, max0 and six stock AND/XOR blits; near",
@@ -5331,7 +5331,7 @@ begin
     Obj.ControlBounds^[Obj.LayoutIndex, 9].Top,
     Obj.ControlBounds^[Obj.LayoutIndex, 9].Right - Obj.ControlBounds^[Obj.LayoutIndex, 9].Left + 1,
     Obj.ControlBounds^[Obj.LayoutIndex, 9].Bottom - Obj.ControlBounds^[Obj.LayoutIndex, 9].Top + 1,
-    Src, 0, 0, $00CC0020);
+    Src, 0, 0, SRCCOPY);
 end;""",
             "native 3:10a9: signed index6058 into bank7372 stride20, word0e selects bitmap18c ifzero else188; inclusive hit-cell9 copy to image17c; frame4 cleanup4; complete293-byte extent; bank count remains loader-owned",
         ),
@@ -5352,7 +5352,7 @@ begin
     Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Right - Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Left + 1,
     Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Bottom - Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Top + 1,
     Src, Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Left,
-    Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Top, $00CC0020);
+    Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Top, SRCCOPY);
 end;""",
             "native 3:11ce: signed-byte mode and var receiver, select bitmap190/194, image17c destination, inclusive rectangle from full512-byte hit table; preserve frame4 and unspecified source outside mode1/2; complete422-byte extent",
         ),
@@ -5369,7 +5369,7 @@ begin
     Obj.ControlBounds^[Obj.LayoutIndex, 10].Top,
     Obj.ControlBounds^[Obj.LayoutIndex, 10].Right - Obj.ControlBounds^[Obj.LayoutIndex, 10].Left + 1,
     Obj.ControlBounds^[Obj.LayoutIndex, 10].Bottom - Obj.ControlBounds^[Obj.LayoutIndex, 10].Top + 1,
-    Src, 0, 0, $00CC0020);
+    Src, 0, 0, SRCCOPY);
 end;""",
             "native 3:1374: bitmap19c is existing F188[5], image17c destination, inclusive hit-cell10 rectangle from mode row, source0/0 SRCCOPY; frame4 cleanup4; complete244-byte extent",
         ),
@@ -5385,7 +5385,7 @@ begin
   end;
   Dest := Obj.MenuImage.Canvas.Handle;
   WinProcs.BitBlt(Dest, X0, Y0, X1 - X0 + 1, Y1 - Y0 + 1,
-    Src, X0, Y0, $00CC0020);
+    Src, X0, Y0, SRCCOPY);
 end;""",
             "native 3:1468: restore inclusive rectangle from bitmap190/194 selected by byte1ec, image17c destination; preserve uninitialized source for other modes, frame4 and far cleanup12; complete154-byte extent",
         ),
@@ -5614,7 +5614,7 @@ begin
     Obj.ControlBounds^[Obj.LayoutIndex, 1].Top,
     Obj.ControlBounds^[Obj.LayoutIndex, 1].Right - Obj.ControlBounds^[Obj.LayoutIndex, 1].Left + 1,
     Obj.ControlBounds^[Obj.LayoutIndex, 1].Bottom - Obj.ControlBounds^[Obj.LayoutIndex, 1].Top + 1,
-    Src, 0, 0, $00CC0020);
+    Src, 0, 0, SRCCOPY);
 end;""",
             "native 3:1d7d: bitmap54bc is ShutdownObjects[1], image17c destination, inclusive hit-cell1 rectangle from mode row, source0/0 SRCCOPY; frame4 cleanup4; complete240-byte extent",
         ),
@@ -5631,7 +5631,7 @@ begin
     Obj.ControlBounds^[Obj.LayoutIndex, 10].Top,
     Obj.ControlBounds^[Obj.LayoutIndex, 10].Right - Obj.ControlBounds^[Obj.LayoutIndex, 10].Left + 1,
     Obj.ControlBounds^[Obj.LayoutIndex, 10].Bottom - Obj.ControlBounds^[Obj.LayoutIndex, 10].Top + 1,
-    Src, 0, 0, $00CC0020);
+    Src, 0, 0, SRCCOPY);
 end;""",
             "native 3:1e6d: bitmap1a0 is existing F188[6], image17c destination, inclusive hit-cell10 rectangle from mode row, source0/0 SRCCOPY; frame4 cleanup4; complete244-byte extent",
         ),
@@ -5648,7 +5648,7 @@ begin
     Obj.ControlBounds^[Obj.LayoutIndex, 30].Top,
     Obj.ControlBounds^[Obj.LayoutIndex, 30].Right - Obj.ControlBounds^[Obj.LayoutIndex, 30].Left + 1,
     Obj.ControlBounds^[Obj.LayoutIndex, 30].Bottom - Obj.ControlBounds^[Obj.LayoutIndex, 30].Top + 1,
-    Src, 0, 0, $00CC0020);
+    Src, 0, 0, SRCCOPY);
   DrawBuildMenuButtonLabel($1F, Obj.ControlCaptions^[9], Obj);
 end;""",
             "native 3:1f61: bitmap198 is existing F188[4], inclusive hit-cell30 copy to image17c, then shared text row31 with string at F1F1+900 (entry9); frame4 cleanup4; complete264-byte extent",
@@ -5666,7 +5666,7 @@ begin
     Obj.ControlBounds^[Obj.LayoutIndex, 28].Top,
     Obj.ControlBounds^[Obj.LayoutIndex, 28].Right - Obj.ControlBounds^[Obj.LayoutIndex, 28].Left + 1,
     Obj.ControlBounds^[Obj.LayoutIndex, 28].Bottom - Obj.ControlBounds^[Obj.LayoutIndex, 28].Top + 1,
-    Src, 0, 0, $00CC0020);
+    Src, 0, 0, SRCCOPY);
   DrawBuildMenuButtonLabel($1D, Obj.ControlCaptions^[8], Obj);
 end;""",
             "native 3:2069: bitmap198 is existing F188[4], inclusive hit-cell28 copy to image17c, then shared text row29 with string at F1F1+800 (entry8); frame4 cleanup4; complete264-byte extent",
@@ -5684,7 +5684,7 @@ begin
     Obj.ControlBounds^[Obj.LayoutIndex, 4].Top,
     Obj.ControlBounds^[Obj.LayoutIndex, 4].Right - Obj.ControlBounds^[Obj.LayoutIndex, 4].Left + 1,
     Obj.ControlBounds^[Obj.LayoutIndex, 4].Bottom - Obj.ControlBounds^[Obj.LayoutIndex, 4].Top + 1,
-    Src, 0, 0, $00CC0020);
+    Src, 0, 0, SRCCOPY);
 end;""",
             "native 3:2171: bitmap1a4 is existing F188[7], image17c destination, inclusive hit-cell4 rectangle from mode row, source0/0 SRCCOPY; frame4 cleanup4; complete244-byte extent",
         ),
@@ -5709,7 +5709,7 @@ begin
     Obj.ControlBounds^[Obj.LayoutIndex, 6].Top,
     Obj.ControlBounds^[Obj.LayoutIndex, 6].Right - Obj.ControlBounds^[Obj.LayoutIndex, 6].Left + 1,
     Obj.ControlBounds^[Obj.LayoutIndex, 6].Bottom - Obj.ControlBounds^[Obj.LayoutIndex, 6].Top + 1,
-    Src, 0, 0, $00CC0020);
+    Src, 0, 0, SRCCOPY);
 end;""",
             "native 3:2278: bitmap1a8 is existing F188[8], image17c destination, inclusive hit-cell6 rectangle from mode row, source0/0 SRCCOPY; frame4 cleanup4; complete244-byte extent",
         ),
@@ -6611,7 +6611,7 @@ begin
   Src := Graphics.TBitmap(MAP.SharedBitmapSlots.VerticalTrackBitmap).Canvas.Handle;
   Dest := TImage(PMainWindowStateView(Window)^.VerticalScrollbarImage).Canvas.Handle;
   WinProcs.BitBlt(Dest, 0, 0, TImage(PMainWindowStateView(Window)^.VerticalScrollbarImage).Width,
-    TImage(PMainWindowStateView(Window)^.VerticalScrollbarImage).Height, Src, 0, 0, $00CC0020);
+    TImage(PMainWindowStateView(Window)^.VerticalScrollbarImage).Height, Src, 0, 0, SRCCOPY);
 end;""",
             "hand-written: vertical scrollbar geometry and background capture; isolated 186B, 63/63 instruction shapes, DS/call-only differences; no raw match claimed",
         ),
@@ -6653,9 +6653,9 @@ begin
   Src := Graphics.TBitmap(MAP.SharedBitmapSlots.ThumbBitmap).Canvas.Handle;
   Dest := TImage(Window.VerticalScrollbarImage).Canvas.Handle;
   WinProcs.BitBlt(Dest, 0, Integer(VerticalMapScrollbarThumbY(Window)), 16, 20,
-    Src, 0, 16, $008800C6);
+    Src, 0, 16, SRCAND);
   WinProcs.BitBlt(Dest, 0, Integer(VerticalMapScrollbarThumbY(Window)), 16, 20,
-    Src, 16, 16, $00660046);
+    Src, 16, 16, SRCINVERT);
   TImage(Window.VerticalScrollbarImage).Refresh;
 end;""",
             "hand-written: vertical thumb AND/XOR passes and image Refresh; established bitmap 6016 and real VCL/GDI calls; isolated 151B, 59/59 shapes, 117/151 raw bytes, DS/call operands only; no raw match claimed",
@@ -6669,7 +6669,7 @@ begin
   Src := Graphics.TBitmap(MAP.SharedBitmapSlots.VerticalTrackBitmap).Canvas.Handle;
   Dest := TImage(PMainWindowStateView(Window)^.VerticalScrollbarImage).Canvas.Handle;
   WinProcs.BitBlt(Dest, 0, Integer(VerticalMapScrollbarThumbY(PMainWindowStateView(Window)^)), 16, 20,
-    Src, 0, Integer(VerticalMapScrollbarThumbY(PMainWindowStateView(Window)^)), $00CC0020);
+    Src, 0, Integer(VerticalMapScrollbarThumbY(PMainWindowStateView(Window)^)), SRCCOPY);
 end;""",
             "hand-written: existing bitmap/image canvases and GDI BitBlt; complete 0B38 and library callees reviewed; isolated 108B, 43/43 shapes, 80/108 raw bytes, only DS and direct calls differ; no raw match claimed",
         ),
@@ -6708,7 +6708,7 @@ begin
   Src := Graphics.TBitmap(MAP.SharedBitmapSlots.HorizontalTrackBitmap).Canvas.Handle;
   Dest := TImage(PMainWindowStateView(Window)^.HorizontalScrollbarImage).Canvas.Handle;
   WinProcs.BitBlt(Dest, 0, 0, TImage(PMainWindowStateView(Window)^.HorizontalScrollbarImage).Width,
-    TImage(PMainWindowStateView(Window)^.HorizontalScrollbarImage).Height, Src, 0, 0, $00CC0020);
+    TImage(PMainWindowStateView(Window)^.HorizontalScrollbarImage).Height, Src, 0, 0, SRCCOPY);
 end;""",
             "hand-written: horizontal scrollbar geometry and background capture; isolated 186B, 63/63 instruction shapes, DS/call-only differences; no raw match claimed",
         ),
@@ -6750,9 +6750,9 @@ begin
   Src := Graphics.TBitmap(MAP.SharedBitmapSlots.ThumbBitmap).Canvas.Handle;
   Dest := TImage(Window.HorizontalScrollbarImage).Canvas.Handle;
   WinProcs.BitBlt(Dest, Integer(HorizontalMapScrollbarThumbX(Window)), 0, 20, 16,
-    Src, 0, 0, $008800C6);
+    Src, 0, 0, SRCAND);
   WinProcs.BitBlt(Dest, Integer(HorizontalMapScrollbarThumbX(Window)), 0, 20, 16,
-    Src, 20, 0, $00660046);
+    Src, 20, 0, SRCINVERT);
   TImage(Window.HorizontalScrollbarImage).Refresh;
 end;""",
             "hand-written: horizontal thumb AND/XOR passes and image Refresh; established bitmap 6016 and real VCL/GDI calls; isolated 151B, 59/59 shapes, 117/151 raw bytes, DS/call operands only; no raw match claimed",
@@ -6766,7 +6766,7 @@ begin
   Src := Graphics.TBitmap(MAP.SharedBitmapSlots.HorizontalTrackBitmap).Canvas.Handle;
   Dest := TImage(PMainWindowStateView(Window)^.HorizontalScrollbarImage).Canvas.Handle;
   WinProcs.BitBlt(Dest, Integer(HorizontalMapScrollbarThumbX(PMainWindowStateView(Window)^)), 0, 20, 16,
-    Src, Integer(HorizontalMapScrollbarThumbX(PMainWindowStateView(Window)^)), 0, $00CC0020);
+    Src, Integer(HorizontalMapScrollbarThumbX(PMainWindowStateView(Window)^)), 0, SRCCOPY);
 end;""",
             "hand-written: horizontal scrollbar background; complete 12C0 and library callees reviewed; isolated 108B, 43/43 shapes, 80/108 raw bytes, differences only DS/calls; no raw match claimed",
         ),
@@ -7169,7 +7169,7 @@ begin
       PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Top + 1,
     Src,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Left,
-    PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Top, $00CC0020);
+    PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Top, SRCCOPY);
 end;""",
             "shape only: 75 instructions, 5 call(s), absolute address means it is not expressible, pops 3 word(s)",
         ),
@@ -7270,7 +7270,7 @@ begin
       PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Left + 1,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Bottom -
       PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Top + 1,
-    Src, 0, 0, $00CC0020);
+    Src, 0, 0, SRCCOPY);
   case ButtonIndex of
   6: DrawPressedEndMenuButtonCaption(ButtonIndex, PEndMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[3], @Window^);
   4: DrawPressedEndMenuButtonCaption(ButtonIndex, PEndMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[4], @Window^);
@@ -7418,36 +7418,36 @@ begin
 Auction.AnimationBitmapDC := Auction.AuctionAnimationBitmap.Canvas.Handle;
 Auction.AuctionImageDC := TAuktionsform(Auction.Form).AuktionsImage.Canvas.Handle;
 if Auction.TickStamp + 800 < LongInt(GetTickCount) then
- WinProcs.BitBlt(Auction.AuctionImageDC, 240, 77, 20, 18, Auction.AnimationBitmapDC, 0, 0, $00CC0020)
+ WinProcs.BitBlt(Auction.AuctionImageDC, 240, 77, 20, 18, Auction.AnimationBitmapDC, 0, 0, SRCCOPY)
 else
- WinProcs.BitBlt(Auction.AuctionImageDC, 240, 77, 20, 18, Auction.AnimationBitmapDC, Random(7) * 20, 0, $00CC0020);
+ WinProcs.BitBlt(Auction.AuctionImageDC, 240, 77, 20, 18, Auction.AnimationBitmapDC, Random(7) * 20, 0, SRCCOPY);
 if Random(20) = 1 then
- WinProcs.BitBlt(Auction.AuctionImageDC, 237, 53, 24, 8, Auction.AnimationBitmapDC, (Random(4) + 1) * 24, 18, $00CC0020)
+ WinProcs.BitBlt(Auction.AuctionImageDC, 237, 53, 24, 8, Auction.AnimationBitmapDC, (Random(4) + 1) * 24, 18, SRCCOPY)
 else
- WinProcs.BitBlt(Auction.AuctionImageDC, 237, 53, 24, 8, Auction.AnimationBitmapDC, 0, 18, $00CC0020);
+ WinProcs.BitBlt(Auction.AuctionImageDC, 237, 53, 24, 8, Auction.AnimationBitmapDC, 0, 18, SRCCOPY);
 if Random(20) = 1 then
- WinProcs.BitBlt(Auction.AuctionImageDC, 234, 37, 32, 15, Auction.AnimationBitmapDC, (Random(4) + 1) * 32, 26, $00CC0020)
+ WinProcs.BitBlt(Auction.AuctionImageDC, 234, 37, 32, 15, Auction.AnimationBitmapDC, (Random(4) + 1) * 32, 26, SRCCOPY)
 else
- WinProcs.BitBlt(Auction.AuctionImageDC, 234, 37, 32, 15, Auction.AnimationBitmapDC, 0, 26, $00CC0020);
+ WinProcs.BitBlt(Auction.AuctionImageDC, 234, 37, 32, 15, Auction.AnimationBitmapDC, 0, 26, SRCCOPY);
 if Auction.StageSpriteAnimating = True then begin
  WinProcs.BitBlt(Auction.AuctionImageDC, 194, 124, 54, 34, Auction.AnimationBitmapDC,
    Tables.StageSpritePositions[Auction.StageSpriteFrame].X, Tables.StageSpritePositions[Auction.StageSpriteFrame].Y,
-   $00CC0020);
+   SRCCOPY);
  Inc(Auction.StageSpriteFrame);
 if Auction.StageSpriteFrame = 5 then SOUND.PlaySoundEffect(20);
 if Auction.StageSpriteFrame = 7 then begin Auction.StageSpriteFrame := 0; Auction.StageSpriteAnimating := False; end;
 end else
  WinProcs.BitBlt(Auction.AuctionImageDC, 194, 124, 54, 34, Auction.AnimationBitmapDC, Tables.StageSpritePositions[0].X,
-   Tables.StageSpritePositions[0].Y, $00CC0020);
+   Tables.StageSpritePositions[0].Y, SRCCOPY);
 if Auction.SideSpriteAnimating = True then begin
  WinProcs.BitBlt(Auction.AuctionImageDC, 282, 149, 52, 30, Auction.AnimationBitmapDC,
    Tables.SideSpritePositions[Auction.SideSpriteFrame].X, Tables.SideSpritePositions[Auction.SideSpriteFrame].Y,
-   $00CC0020);
+   SRCCOPY);
  Inc(Auction.SideSpriteFrame);
 if Auction.SideSpriteFrame = 4 then begin Auction.SideSpriteFrame := 0; Auction.SideSpriteAnimating := False; end;
 end else
  WinProcs.BitBlt(Auction.AuctionImageDC, 282, 149, 52, 30, Auction.AnimationBitmapDC, Tables.SideSpritePositions[0].X,
-   Tables.SideSpritePositions[0].Y, $00CC0020);
+   Tables.SideSpritePositions[0].Y, SRCCOPY);
 TAuktionsform(Auction.Form).AuktionsImage.Refresh;
 end;""",
             "hand-written: native 5:0221; complete Detailed MAP-bound comparison in .scratch/auction-measure/results.json, near",
@@ -7492,7 +7492,7 @@ if TAuktionsform(Auction.Form).Timer1.Enabled then Exit;
 Auction.PanelBitmapDC := Auction.AuctionPanelBitmap.Canvas.Handle;
 Auction.TransferBlitDC := TAuktionsform(Auction.Form).knopfimage.Canvas.Handle;
 WinProcs.BitBlt(Auction.TransferBlitDC, Tables.AuctionRegions[2].Left, Tables.AuctionRegions[2].Top, $154, $41,
-  Auction.PanelBitmapDC, 0, 0, $00CC0020);
+  Auction.PanelBitmapDC, 0, 0, SRCCOPY);
 GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 200, 35, 100, 0, 1, Auction.Texts^[0]);
 GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 200, 46, 100, 0, 1, Auction.Texts^[1]);
 if (DATAVAL.GameFeatureFlags[3] <> 0) and not Auction.Active then begin
@@ -7686,13 +7686,13 @@ Auction.WorkBitmap := Graphics.TBitmap.Create;
 Auction.WorkBitmap.LoadFromFile(MAP.BitmapDirectory + 'auktbild.BMP');
 Auction.WorkBitmapDC := Auction.WorkBitmap.Canvas.Handle;
 Auction.BackgroundCopyDC := TAuktionsform(Auction.Form).AuktionsImage.Canvas.Handle;
-WinProcs.BitBlt(Auction.BackgroundCopyDC, 0, 0, 340, 235, Auction.WorkBitmapDC, 0, 0, $00CC0020);
+WinProcs.BitBlt(Auction.BackgroundCopyDC, 0, 0, 340, 235, Auction.WorkBitmapDC, 0, 0, SRCCOPY);
 Auction.WorkBitmap.Free;
 Auction.WorkBitmap := Graphics.TBitmap.Create;
 Auction.WorkBitmap.LoadFromFile(MAP.BitmapDirectory + 'auktleis.BMP');
 Auction.WorkBitmapDC := Auction.WorkBitmap.Canvas.Handle;
 Auction.BackgroundCopyDC := TAuktionsform(Auction.Form).leiste.Canvas.Handle;
-WinProcs.BitBlt(Auction.BackgroundCopyDC, 0, 0, 340, 16, Auction.WorkBitmapDC, 0, 0, $00CC0020);
+WinProcs.BitBlt(Auction.BackgroundCopyDC, 0, 0, 340, 16, Auction.WorkBitmapDC, 0, 0, SRCCOPY);
 Auction.WorkBitmap.Free;
 GFX.DrawBitmapText(TAuktionsform(Auction.Form).leiste, 10, 0, 1, Tables.AuctionRegions[5].Right -
   Tables.AuctionRegions[5].Left, 0, 1,
@@ -7701,7 +7701,7 @@ Auction.WorkBitmap := Graphics.TBitmap.Create;
 Auction.WorkBitmap.LoadFromFile(MAP.BitmapDirectory + 'auktfens.BMP');
 Auction.WorkBitmapDC := Auction.WorkBitmap.Canvas.Handle;
 Auction.BackgroundCopyDC := TAuktionsform(Auction.Form).knopfimage.Canvas.Handle;
-WinProcs.BitBlt(Auction.BackgroundCopyDC, 0, 0, 340, 65, Auction.WorkBitmapDC, 0, 0, $00CC0020);
+WinProcs.BitBlt(Auction.BackgroundCopyDC, 0, 0, 340, 65, Auction.WorkBitmapDC, 0, 0, SRCCOPY);
 Auction.WorkBitmap.Free;
 Auction.AuctionAnimationBitmap := Graphics.TBitmap.Create;
 Auction.AuctionAnimationBitmap.LoadFromFile(MAP.BitmapDirectory + 'auktanim.BMP');
@@ -7709,7 +7709,7 @@ Auction.WorkBitmap := Graphics.TBitmap.Create;
 Auction.WorkBitmap.LoadFromFile(MAP.BitmapDirectory + BuildingNames^[Integer(Selector)]);
 Auction.WorkBitmapDC := Auction.WorkBitmap.Canvas.Handle;
 Auction.BackgroundCopyDC := TAuktionsform(Auction.Form).AuktionsImage.Canvas.Handle;
-WinProcs.BitBlt(Auction.BackgroundCopyDC, 54, 42, 125, 125, Auction.WorkBitmapDC, 0, 0, $00CC0020);
+WinProcs.BitBlt(Auction.BackgroundCopyDC, 54, 42, 125, 125, Auction.WorkBitmapDC, 0, 0, SRCCOPY);
 Auction.WorkBitmap.Free;
 GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 46, 8, 128, 0, 1, Auction.Texts^[8]);
 GFX.DrawBitmapText(TAuktionsform(Auction.Form).knopfimage, 10, 46, 22, 128, 0, 1,
@@ -7789,10 +7789,10 @@ while Y > $A7 do begin
  Auction.BackgroundCopyDC := Auction.AuctionBackgroundBitmap.Canvas.Handle;
  Auction.AuctionImageDC := TAuktionsform(Auction.Form).AuktionsImage.Canvas.Handle;
 WinProcs.BitBlt(Auction.AuctionImageDC, Auction.BidderSeat * 40 - 20, $A7, 24, 68, Auction.BackgroundCopyDC,
-  Auction.BidderSeat * 40 - 20, $A7, $00CC0020);
-WinProcs.BitBlt(Auction.AuctionImageDC, Auction.BidderSeat * 40 - 20, Y, 24, 68, Auction.WorkBitmapDC, 0, 0, $008800C6);
+  Auction.BidderSeat * 40 - 20, $A7, SRCCOPY);
+WinProcs.BitBlt(Auction.AuctionImageDC, Auction.BidderSeat * 40 - 20, Y, 24, 68, Auction.WorkBitmapDC, 0, 0, SRCAND);
 WinProcs.BitBlt(Auction.AuctionImageDC, Auction.BidderSeat * 40 - 20, Y, 24, 68, Auction.WorkBitmapDC,
-  Auction.BidderSeat * 24, 0, $00660046);
+  Auction.BidderSeat * 24, 0, SRCINVERT);
 TAuktionsform(Auction.Form).AuktionsImage.Refresh;
 repeat until Stamp + 25 <= LongInt(GetTickCount);
 Stamp := GetTickCount;
@@ -7804,10 +7804,10 @@ while Y < $EE do begin
  Auction.BackgroundCopyDC := Auction.AuctionBackgroundBitmap.Canvas.Handle;
  Auction.AuctionImageDC := TAuktionsform(Auction.Form).AuktionsImage.Canvas.Handle;
 WinProcs.BitBlt(Auction.AuctionImageDC, Auction.BidderSeat * 40 - 20, $A7, 24, 68, Auction.BackgroundCopyDC,
-  Auction.BidderSeat * 40 - 20, $A7, $00CC0020);
-WinProcs.BitBlt(Auction.AuctionImageDC, Auction.BidderSeat * 40 - 20, Y, 24, 68, Auction.WorkBitmapDC, 0, 0, $008800C6);
+  Auction.BidderSeat * 40 - 20, $A7, SRCCOPY);
+WinProcs.BitBlt(Auction.AuctionImageDC, Auction.BidderSeat * 40 - 20, Y, 24, 68, Auction.WorkBitmapDC, 0, 0, SRCAND);
 WinProcs.BitBlt(Auction.AuctionImageDC, Auction.BidderSeat * 40 - 20, Y, 24, 68, Auction.WorkBitmapDC,
-  Auction.BidderSeat * 24, 0, $00660046);
+  Auction.BidderSeat * 24, 0, SRCINVERT);
 TAuktionsform(Auction.Form).AuktionsImage.Refresh;
 repeat until Stamp + 25 <= LongInt(GetTickCount);
 Stamp := GetTickCount;
@@ -11423,7 +11423,7 @@ begin
     .Bottom-PFileMenuBoundsRows(@DataVal.FileEndMenuBoundsBytes[$0])
     ^[RegionIndex].Top+1,
   SourceDC,PFileMenuBoundsRows(@DataVal.FileEndMenuBoundsBytes[$0])^[RegionIndex].Left,
-    PFileMenuBoundsRows(@DataVal.FileEndMenuBoundsBytes[$0])^[RegionIndex].Top,$00CC0020);
+    PFileMenuBoundsRows(@DataVal.FileEndMenuBoundsBytes[$0])^[RegionIndex].Top,SRCCOPY);
 end;""",
             "shape only: 75 instructions, 5 call(s), absolute address means it is not expressible, pops 3 word(s)",
         ),
@@ -11502,7 +11502,7 @@ begin
   PFileMenuBoundsRows(@FileEndMenuBoundsBytes[$0])^[RegionIndex].Bottom-PFileMenuBoundsRows(@FileEndMenuBoundsBytes[$0])
     ^[RegionIndex]
     .Top+1,
-  SourceDC,0,0,$00CC0020);
+  SourceDC,0,0,SRCCOPY);
  case RegionIndex of
   8:DrawPressedFileMenuButtonCaption(RegionIndex,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[7],@Window^);
   10:DrawPressedFileMenuButtonCaption(RegionIndex,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[8],@Window^);
@@ -11526,7 +11526,7 @@ begin
   PFileMenuBoundsRows(@DataVal.FileEndMenuBoundsBytes[$0])^[RegionIndex]
     .Bottom-PFileMenuBoundsRows(@DataVal.FileEndMenuBoundsBytes[$0])
     ^[RegionIndex].Top+1,
-  SourceDC,0,0,$00CC0020);
+  SourceDC,0,0,SRCCOPY);
  case RegionIndex of
   8:DrawPressedFileMenuButtonCaption(RegionIndex,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[7],@Window^);
   10:DrawPressedFileMenuButtonCaption(RegionIndex,PFileMenuText(MAP.SharedTextPointers.CommonCaptionsPtr)^[8],@Window^);
@@ -11866,7 +11866,7 @@ end;""",
 var ReservedDC:Word; RowIndex:Integer;
 begin
  WinProcs.BitBlt(TImage(PMenuImageView(Window)^.Image).Canvas.Handle,0,$30,$280,$A0,
-  TBitmap(PScoreBitmapView(Window)^.HighScoreBackgroundBitmap).Canvas.Handle,0,$30,$00CC0020);
+  TBitmap(PScoreBitmapView(Window)^.HighScoreBackgroundBitmap).Canvas.Handle,0,$30,SRCCOPY);
  for RowIndex:=0 to 9 do begin
   if RowIndex<>9 then GFX.DrawBitmapText(PMenuImageView(Window)^.Image,9,0,RowIndex*16+$30,$80,0,1,IntToStr(RowIndex+1))
   else GFX.DrawBitmapText(PMenuImageView(Window)^.Image,9,0,RowIndex*16+$30,$80,0,1,'...');
@@ -12937,7 +12937,7 @@ begin
  PImageBitmapFormView(PauseWindow)^.Bitmap.LoadFromFile(MAP.BitmapDirectory+'Pause1.BMP');
  SourceDC:=PImageBitmapFormView(PauseWindow)^.Bitmap.Canvas.Handle;
  DestDC:=PImageBitmapFormView(PauseWindow)^.Image.Canvas.Handle;
- WinProcs.BitBlt(DestDC,0,0,TForm(PauseWindow).ClientWidth,TForm(PauseWindow).ClientHeight,SourceDC,0,0,$00CC0020);
+ WinProcs.BitBlt(DestDC,0,0,TForm(PauseWindow).ClientWidth,TForm(PauseWindow).ClientHeight,SourceDC,0,0,SRCCOPY);
  TForm(PauseWindow).Show;
 end;""",
             "Native pause-window bitmap setup and the existing help-height collapse provider.",
@@ -13274,17 +13274,17 @@ begin
   MAP.NewsQueueEmptyFlag := 0;
   Handles.Back := Back.Canvas.Handle;
   Handles.Dest := TV.tvimage.Canvas.Handle;
-  WinProcs.BitBlt(Handles.Dest, 0, 0, $160, $13F, Handles.Back, 0, 0, $00CC0020);
+  WinProcs.BitBlt(Handles.Dest, 0, 0, $160, $13F, Handles.Back, 0, 0, SRCCOPY);
   Photo := Graphics.TBitmap.Create;
   Photo.LoadFromFile(MAP.BitmapDirectory + Names^[Queue^[Index].Kind].Image);
   Handles.Source := Photo.Canvas.Handle;
   Handles.Dest := TV.tvimage.Canvas.Handle;
-  WinProcs.BitBlt(Handles.Dest, $36, $48, $7D, $7D, Handles.Source, 0, 0, $00CC0020);
+  WinProcs.BitBlt(Handles.Dest, $36, $48, $7D, $7D, Handles.Source, 0, 0, SRCCOPY);
   Photo.Free;
   if MAP.NewsCenterOnEvent = 1 then
   begin
     MarkerHandle := Marker.Canvas.Handle;
-    WinProcs.BitBlt(Handles.Dest, MarkerPos.X, MarkerPos.Y, $20, $20, MarkerHandle, 0, 0, $00CC0020);
+    WinProcs.BitBlt(Handles.Dest, MarkerPos.X, MarkerPos.Y, $20, $20, MarkerHandle, 0, 0, SRCCOPY);
   end;
   GFX.DrawBitmapText(Pointer(TV.tvimage), 9, $C0, $26, $87, 0, 1, Queue^[Index].DateText);
   GFX.DrawBitmapText(Pointer(TV.tvimage), $A, $18, $D6, $131, 0, 1, FormatNewsMessage(Index));
@@ -13540,7 +13540,7 @@ begin
     DrawNewsEntry(Index);
     Handles.Source := Back.Canvas.Handle;
     Handles.Dest := TV.tvleiimage.Canvas.Handle;
-    WinProcs.BitBlt(Handles.Dest, 0, 0, $160, $10, Handles.Source, 0, 0, $00CC0020);
+    WinProcs.BitBlt(Handles.Dest, 0, 0, $160, $10, Handles.Source, 0, 0, SRCCOPY);
     GFX.DrawBitmapText(Pointer(TV.tvleiimage), $A, 0, 0, Bounds.Right - Bounds.Left,
       0, 1, PMonitorLabelText(MAP.NewsTitleTextPtr)^);
     MarkerHandle := Marker.Canvas.Handle;
@@ -13609,7 +13609,7 @@ begin
   begin
     Region := 2;
     WinProcs.BitBlt(Handles.Dest, Bounds.Rows[2].AX, Bounds.Rows[2].AY,
-      $20, $20, MarkerHandle, $24, 0, $00CC0020);
+      $20, $20, MarkerHandle, $24, 0, SRCCOPY);
     TV.tvimage.Refresh;
     SOUND.PlaySoundEffect(8);
   end;
@@ -13617,7 +13617,7 @@ begin
   begin
     Region := 3;
     WinProcs.BitBlt(Handles.Dest, Bounds.Rows[3].AX, Bounds.Rows[3].AY,
-      $20, $20, MarkerHandle, $48, 0, $00CC0020);
+      $20, $20, MarkerHandle, $48, 0, SRCCOPY);
     TV.tvimage.Refresh;
     SOUND.PlaySoundEffect(8);
   end;
@@ -13631,7 +13631,7 @@ begin
   begin
     Region := 4;
     WinProcs.BitBlt(Handles.Dest, Bounds.Rows[4].AX, Bounds.Rows[4].AY,
-      $20, $20, MarkerHandle, $6C, 0, $00CC0020);
+      $20, $20, MarkerHandle, $6C, 0, SRCCOPY);
     TV.tvimage.Refresh;
     SOUND.PlaySoundEffect(8);
   end;
@@ -13734,7 +13734,7 @@ begin
     Region := 5;
     Handles.Source := Pictures[1].Canvas.Handle;
     Handles.Dest := TV.tvleiimage.Canvas.Handle;
-    WinProcs.BitBlt(Handles.Dest, 0, 0, $10, $10, Handles.Source, 0, 0, $00CC0020);
+    WinProcs.BitBlt(Handles.Dest, 0, 0, $10, $10, Handles.Source, 0, 0, SRCCOPY);
     TV.tvleiimage.Refresh;
   end;
   if IsMonitorControlHit(X, Y, 6) and (MAP.NewsMonitorInputReady = 1) then
@@ -13775,7 +13775,7 @@ begin
     CloseNewsMonitor;
   Handles.Source := Back.Canvas.Handle;
   Handles.Dest := TV.tvleiimage.Canvas.Handle;
-  WinProcs.BitBlt(Handles.Dest, 0, 0, $160, $10, Handles.Source, 0, 0, $00CC0020);
+  WinProcs.BitBlt(Handles.Dest, 0, 0, $160, $10, Handles.Source, 0, 0, SRCCOPY);
   GFX.DrawBitmapText(Pointer(TV.tvleiimage), $A, 0, 0, Bounds.Right - Bounds.Left,
     0, 1, PMonitorLabelText(MAP.NewsTitleTextPtr)^);
   TV.tvleiimage.Refresh;
@@ -13831,29 +13831,29 @@ begin
       if MAP.NewsSpeechStartStateBytes[0] <> 0 then
         if TV.MediaPlayer2.Length <> TV.MediaPlayer2.Position then
         begin
-          WinProcs.BitBlt(Handles.Back, $F2, $75, $28, $10, Playback.SpriteCanvasHandle, Random(5) * $28, 0, $00CC0020);
-          WinProcs.BitBlt(Handles.Back, $F3, $5B, $28, $14, Playback.SpriteCanvasHandle, 0, $10, $00CC0020);
+          WinProcs.BitBlt(Handles.Back, $F2, $75, $28, $10, Playback.SpriteCanvasHandle, Random(5) * $28, 0, SRCCOPY);
+          WinProcs.BitBlt(Handles.Back, $F3, $5B, $28, $14, Playback.SpriteCanvasHandle, 0, $10, SRCCOPY);
           if Random($14) = 1 then
             WinProcs.BitBlt(Handles.Back, $F3, $5B, $28, $14, Playback.SpriteCanvasHandle, (Random(3) + 1) * $28, $10,
-              $00CC0020);
+              SRCCOPY);
           TV.tvimage.Refresh;
         end
         else
         begin
-          WinProcs.BitBlt(Handles.Back, $F2, $75, $28, $10, Playback.SpriteCanvasHandle, 0, 0, $00CC0020);
-          WinProcs.BitBlt(Handles.Back, $F3, $5B, $28, $14, Playback.SpriteCanvasHandle, 0, $10, $00CC0020);
+          WinProcs.BitBlt(Handles.Back, $F2, $75, $28, $10, Playback.SpriteCanvasHandle, 0, 0, SRCCOPY);
+          WinProcs.BitBlt(Handles.Back, $F3, $5B, $28, $14, Playback.SpriteCanvasHandle, 0, $10, SRCCOPY);
           TV.tvimage.Refresh;
         end
       else
       begin
-        WinProcs.BitBlt(Handles.Back, $F2, $75, $28, $10, Playback.SpriteCanvasHandle, 0, 0, $00CC0020);
-        WinProcs.BitBlt(Handles.Back, $F3, $5B, $28, $14, Playback.SpriteCanvasHandle, 0, $10, $00CC0020);
+        WinProcs.BitBlt(Handles.Back, $F2, $75, $28, $10, Playback.SpriteCanvasHandle, 0, 0, SRCCOPY);
+        WinProcs.BitBlt(Handles.Back, $F3, $5B, $28, $14, Playback.SpriteCanvasHandle, 0, $10, SRCCOPY);
         TV.tvimage.Refresh;
       end
     else
     begin
-      WinProcs.BitBlt(Handles.Back, $F2, $75, $28, $10, Playback.SpriteCanvasHandle, 0, 0, $00CC0020);
-      WinProcs.BitBlt(Handles.Back, $F3, $5B, $28, $14, Playback.SpriteCanvasHandle, 0, $10, $00CC0020);
+      WinProcs.BitBlt(Handles.Back, $F2, $75, $28, $10, Playback.SpriteCanvasHandle, 0, 0, SRCCOPY);
+      WinProcs.BitBlt(Handles.Back, $F3, $5B, $28, $14, Playback.SpriteCanvasHandle, 0, $10, SRCCOPY);
       TV.tvimage.Refresh;
     end;
     if MAP.NewsSpeechOpen = 1 then
@@ -14789,7 +14789,7 @@ begin
   MAP.ModeButtonCanvasHandle:=TBitmap(PBitmapReference(@MAP.SharedBitmapSlots.ButtonBitmap)^).Canvas.Handle;
   MAP.MainMapCanvasHandle:=PMainModeImageView(MAP.MainScreenFormPtr)^.ButtonImage.Canvas.Handle;
   BitBlt(MAP.MainMapCanvasHandle,DataVal.ModeBarGeometry.Bounds[Index].Left,0,25,25,
-    MAP.ModeButtonCanvasHandle,DataVal.ModeBarGeometry.Bounds[Index].Left,0,$00CC0020);
+    MAP.ModeButtonCanvasHandle,DataVal.ModeBarGeometry.Bounds[Index].Left,0,SRCCOPY);
 end;
 """,
             "native 10:0002: signed button index, existing6006 bitmap and604A DC, main image180 and native12C0 logical ranges; narrow pointer views reuse G05 SharedBitmapStorage+$22 and G03 scalar-view approach, no allocations or negative/raw address views;114/native114 bytes, all44 instructions, five globals and five real VCL/GDI calls checked in both contexts; normalized agreement only",
@@ -14807,14 +14807,14 @@ begin
   begin
     MAP.ModeButtonCanvasHandle:=TBitmap(PBitmapReference(@MAP.SharedBitmapSlots.DisabledButtonBitmap)^).Canvas.Handle;
     MAP.MainMapCanvasHandle:=PMainModeImageView(MAP.MainScreenFormPtr)^.ButtonImage.Canvas.Handle;
-    BitBlt(MAP.MainMapCanvasHandle,0,0,640,25,MAP.ModeButtonCanvasHandle,0,0,$00CC0020);
+    BitBlt(MAP.MainMapCanvasHandle,0,0,640,25,MAP.ModeButtonCanvasHandle,0,0,SRCCOPY);
   end
   else
   begin
     MAP.ModeButtonCanvasHandle:=TBitmap(PBitmapReference(@MAP.SharedBitmapSlots.DisabledButtonBitmap)^).Canvas.Handle;
     MAP.MainMapCanvasHandle:=PMainModeImageView(MAP.MainScreenFormPtr)^.ButtonImage.Canvas.Handle;
     BitBlt(MAP.MainMapCanvasHandle,DataVal.ModeBarGeometry.Bounds[Index].Left,0,25,25,
-      MAP.ModeButtonCanvasHandle,DataVal.ModeBarGeometry.Bounds[Index].Left,0,$00CC0020);
+      MAP.ModeButtonCanvasHandle,DataVal.ModeBarGeometry.Bounds[Index].Left,0,SRCCOPY);
   end;
 end;
 """,
@@ -14850,13 +14850,13 @@ begin
           if X>0 then
           begin
             WinProcs.BitBlt(MainMapCanvasHandle,0,0,Dimensions.Width-X*32,Dimensions.Height,
-              MainMapCanvasHandle,X*32,0,$00CC0020);
+              MainMapCanvasHandle,X*32,0,SRCCOPY);
             RedrawMapColumnRange(21-X-1-1,20);
           end
           else
           begin
             WinProcs.BitBlt(MainMapCanvasHandle,X*(-32),0,X*32+Dimensions.Width,Dimensions.Height,
-              MainMapCanvasHandle,0,0,$00CC0020);
+              MainMapCanvasHandle,0,0,SRCCOPY);
             RedrawMapColumnRange(0,-X-1);
           end;
         end
@@ -14866,13 +14866,13 @@ begin
           if Y>0 then
           begin
             WinProcs.BitBlt(MainMapCanvasHandle,0,0,Dimensions.Width,Dimensions.Height-Y*16,
-              MainMapCanvasHandle,0,Y*16,$00CC0020);
+              MainMapCanvasHandle,0,Y*16,SRCCOPY);
             RedrawBottomMapRows(Y+1);
           end
           else
           begin
             WinProcs.BitBlt(MainMapCanvasHandle,0,Y*(-16),Dimensions.Width,Y*16+Dimensions.Height,
-              MainMapCanvasHandle,0,0,$00CC0020);
+              MainMapCanvasHandle,0,0,SRCCOPY);
             RedrawTopMapRows(-Y);
           end;
         end
@@ -14885,13 +14885,13 @@ begin
           if Y>0 then
           begin
             WinProcs.BitBlt(MainMapCanvasHandle,0,0,Dimensions.Width-Y*32,Dimensions.Height,
-              MainMapCanvasHandle,Y*32,0,$00CC0020);
+              MainMapCanvasHandle,Y*32,0,SRCCOPY);
             RedrawMapColumnRange(21-Y-1-1,20);
           end
           else
           begin
             WinProcs.BitBlt(MainMapCanvasHandle,Y*(-32),0,Y*32+Dimensions.Width,Dimensions.Height,
-              MainMapCanvasHandle,0,0,$00CC0020);
+              MainMapCanvasHandle,0,0,SRCCOPY);
             RedrawMapColumnRange(0,-Y-1);
           end;
         end
@@ -14901,13 +14901,13 @@ begin
           if X<0 then
           begin
             WinProcs.BitBlt(MainMapCanvasHandle,0,0,Dimensions.Width,X*16+Dimensions.Height,
-              MainMapCanvasHandle,0,X*(-16),$00CC0020);
+              MainMapCanvasHandle,0,X*(-16),SRCCOPY);
             RedrawBottomMapRows(-X+1);
           end
           else
           begin
             WinProcs.BitBlt(MainMapCanvasHandle,0,X*16,Dimensions.Width,Dimensions.Height-X*16,
-              MainMapCanvasHandle,0,0,$00CC0020);
+              MainMapCanvasHandle,0,0,SRCCOPY);
             RedrawTopMapRows(X);
           end;
         end
@@ -14920,13 +14920,13 @@ begin
           if X<0 then
           begin
             WinProcs.BitBlt(MainMapCanvasHandle,0,0,X*32+Dimensions.Width,Dimensions.Height,
-              MainMapCanvasHandle,X*(-32),0,$00CC0020);
+              MainMapCanvasHandle,X*(-32),0,SRCCOPY);
             RedrawMapColumnRange(X+21-1-1,20);
           end
           else
           begin
             WinProcs.BitBlt(MainMapCanvasHandle,X*32,0,Dimensions.Width-X*32,Dimensions.Height,
-              MainMapCanvasHandle,0,0,$00CC0020);
+              MainMapCanvasHandle,0,0,SRCCOPY);
             RedrawMapColumnRange(0,X-1);
           end;
         end
@@ -14936,13 +14936,13 @@ begin
           if Y<0 then
           begin
             WinProcs.BitBlt(MainMapCanvasHandle,0,0,Dimensions.Width,Y*16+Dimensions.Height,
-              MainMapCanvasHandle,0,Y*(-16),$00CC0020);
+              MainMapCanvasHandle,0,Y*(-16),SRCCOPY);
             RedrawBottomMapRows(-Y+1);
           end
           else
           begin
             WinProcs.BitBlt(MainMapCanvasHandle,0,Y*16,Dimensions.Width,Dimensions.Height-Y*16,
-              MainMapCanvasHandle,0,0,$00CC0020);
+              MainMapCanvasHandle,0,0,SRCCOPY);
             RedrawTopMapRows(Y);
           end;
         end
@@ -14955,13 +14955,13 @@ begin
           if Y<0 then
           begin
             WinProcs.BitBlt(MainMapCanvasHandle,0,0,Y*32+Dimensions.Width,Dimensions.Height,
-              MainMapCanvasHandle,Y*(-32),0,$00CC0020);
+              MainMapCanvasHandle,Y*(-32),0,SRCCOPY);
             RedrawMapColumnRange(Y+21-1-1,20);
           end
           else
           begin
             WinProcs.BitBlt(MainMapCanvasHandle,Y*32,0,Dimensions.Width-Y*32,Dimensions.Height,
-              MainMapCanvasHandle,0,0,$00CC0020);
+              MainMapCanvasHandle,0,0,SRCCOPY);
             RedrawMapColumnRange(0,Y-1);
           end;
         end
@@ -14972,7 +14972,7 @@ begin
           else
           begin
             WinProcs.BitBlt(MainMapCanvasHandle,0,X*(-16),Dimensions.Width,X*16+Dimensions.Height,
-              MainMapCanvasHandle,0,0,$00CC0020);
+              MainMapCanvasHandle,0,0,SRCCOPY);
             RedrawTopMapRows(-X);
           end;
         end
@@ -15205,12 +15205,12 @@ if R.BaseMask then
           begin
             BitBlt(MainMapCanvasHandle,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],MinInt32(R.LimitY-R.DestY,
     Extra.A^[TileIndex].Height),GroundAtlasDC,Extra.A^[TileIndex].MaskX+Integer(R.Parity)*32,
-    Extra.A^[TileIndex].MaskY,$008800C6);
+    Extra.A^[TileIndex].MaskY,SRCAND);
             R.BaseMask:=False;
           end;
           BitBlt(MainMapCanvasHandle,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],MinInt32(R.LimitY-R.DestY,
     Extra.A^[TileIndex].Height),GroundAtlasDC,Extra.A^[TileIndex].SourceX+Integer(R.Parity)*32,
-    Extra.A^[TileIndex].SourceY,$00EE0086);
+    Extra.A^[TileIndex].SourceY,SRCPAINT);
           Painted:=1;
               end;
             end
@@ -15224,12 +15224,12 @@ if R.BaseMask then
           begin
             BitBlt(MainMapCanvasHandle,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],MinInt32(R.LimitY-R.DestY,
     Extra.B^[TileIndex].Height),GroundAtlasDC,Extra.B^[TileIndex].MaskX+Integer(R.Parity)*32,
-    Extra.B^[TileIndex].MaskY,$008800C6);
+    Extra.B^[TileIndex].MaskY,SRCAND);
             R.BaseMask:=False;
           end;
           BitBlt(MainMapCanvasHandle,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],MinInt32(R.LimitY-R.DestY,
     Extra.B^[TileIndex].Height),GroundAtlasDC,Extra.B^[TileIndex].SourceX+Integer(R.Parity)*32,
-    Extra.B^[TileIndex].SourceY,$00EE0086);
+    Extra.B^[TileIndex].SourceY,SRCPAINT);
           Painted:=1;
               end;
             end;
@@ -15248,12 +15248,12 @@ if R.BaseMask then
           begin
             BitBlt(MainMapCanvasHandle,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],
     MinInt32(Roots.Base^[TileIndex].Height,R.LimitY-R.DestY),GroundAtlasDC,Roots.Base^[TileIndex].MaskX+
-    Integer(R.Parity)*32,Roots.Base^[TileIndex].MaskY,$008800C6);
+    Integer(R.Parity)*32,Roots.Base^[TileIndex].MaskY,SRCAND);
             R.BaseMask:=False;
           end;
           BitBlt(MainMapCanvasHandle,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],
     MinInt32(Roots.Base^[TileIndex].Height,R.LimitY-R.DestY),GroundAtlasDC,Roots.Base^[TileIndex].SourceX+
-    Integer(R.Parity)*32,Roots.Base^[TileIndex].SourceY,$00EE0086);
+    Integer(R.Parity)*32,Roots.Base^[TileIndex].SourceY,SRCPAINT);
           Painted:=1;
             end;
           end;
@@ -15269,9 +15269,9 @@ if R.BaseMask then
             if R.DestY<=R.LimitY then
             begin
 BitBlt(MainMapCanvasHandle,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],MinInt32(R.LimitY-R.DestY,ImageHeight),HouseAtlasDC,
-    Integer(R.Parity)*32+Background.MaskX,Background.MaskY,$008800C6);
+    Integer(R.Parity)*32+Background.MaskX,Background.MaskY,SRCAND);
 BitBlt(MainMapCanvasHandle,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],MinInt32(R.LimitY-R.DestY,ImageHeight),HouseAtlasDC,
-    Integer(R.Parity)*32+Background.SourceX,Background.SourceY,$00EE0086);
+    Integer(R.Parity)*32+Background.SourceX,Background.SourceY,SRCPAINT);
               R.BaseMask:=True;
               Painted:=1;
             end;
@@ -15286,10 +15286,10 @@ BitBlt(MainMapCanvasHandle,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],MinInt3
           begin
 BitBlt(MainMapCanvasHandle,(1-R.Parity)*R.HalfWidth+R.ScreenX,R.DestY,R.Span,MinInt32(R.LimitY-R.DestY,
     Objects^[TileIndex].Height),Dcs[ObjectSheet],Objects^[TileIndex].MaskX+(32-R.HalfWidth)*R.Parity,
-    Objects^[TileIndex].MaskY,$008800C6);
+    Objects^[TileIndex].MaskY,SRCAND);
 BitBlt(MainMapCanvasHandle,(1-R.Parity)*R.HalfWidth+R.ScreenX,R.DestY,R.Span,MinInt32(R.LimitY-R.DestY,
     Objects^[TileIndex].Height),Dcs[ObjectSheet],Objects^[TileIndex].SourceX+(32-R.HalfWidth)*R.Parity,
-    Objects^[TileIndex].SourceY,$00660046);
+    Objects^[TileIndex].SourceY,SRCINVERT);
             Painted:=1;
           end;
           if Objects^[TileIndex].Overlay>=1 then
@@ -15306,11 +15306,11 @@ BitBlt(MainMapCanvasHandle,(1-R.Parity)*R.HalfWidth+R.ScreenX,R.DestY,R.Span,Min
               begin
 BitBlt(MainMapCanvasHandle,(1-R.Parity)*R.HalfWidth+R.ScreenX,R.DestY,R.Span,MinInt32(R.LimitY-R.DestY,ImageHeight),
     GroundAtlasDC,PRenderOwnerRects(R.OwnerMarks)^[Objects^[TileIndex].Overlay,Palette].MaskX+(32-R.HalfWidth)*R.Parity,
-    PRenderOwnerRects(R.OwnerMarks)^[Objects^[TileIndex].Overlay,Palette].MaskY,$008800C6);
+    PRenderOwnerRects(R.OwnerMarks)^[Objects^[TileIndex].Overlay,Palette].MaskY,SRCAND);
 BitBlt(MainMapCanvasHandle,(1-R.Parity)*R.HalfWidth+R.ScreenX,R.DestY,R.Span,MinInt32(R.LimitY-R.DestY,ImageHeight),
     GroundAtlasDC,PRenderOwnerRects(R.OwnerMarks)^[Objects^[TileIndex].Overlay,
     Palette].SourceX+(32-R.HalfWidth)*R.Parity,PRenderOwnerRects(R.OwnerMarks)^[Objects^[TileIndex].Overlay,
-    Palette].SourceY,$00EE0086);
+    Palette].SourceY,SRCPAINT);
                 Painted:=1;
               end;
             end
@@ -15327,10 +15327,10 @@ BitBlt(MainMapCanvasHandle,(1-R.Parity)*R.HalfWidth+R.ScreenX,R.DestY,R.Span,Min
               begin
 BitBlt(MainMapCanvasHandle,(1-R.Parity)*R.HalfWidth+R.ScreenX,R.DestY,R.Span,MinInt32(R.LimitY-R.DestY,ImageHeight),
     GroundAtlasDC,PRenderDamageRects(R.Damage)^[Objects^[TileIndex].Overlay,Level].MaskX+(32-R.HalfWidth)*R.Parity,
-    PRenderDamageRects(R.Damage)^[Objects^[TileIndex].Overlay,Level].MaskY,$008800C6);
+    PRenderDamageRects(R.Damage)^[Objects^[TileIndex].Overlay,Level].MaskY,SRCAND);
 BitBlt(MainMapCanvasHandle,(1-R.Parity)*R.HalfWidth+R.ScreenX,R.DestY,R.Span,MinInt32(R.LimitY-R.DestY,ImageHeight),
     GroundAtlasDC,PRenderDamageRects(R.Damage)^[Objects^[TileIndex].Overlay,Level].SourceX+(32-R.HalfWidth)*R.Parity,
-    PRenderDamageRects(R.Damage)^[Objects^[TileIndex].Overlay,Level].SourceY,$00EE0086);
+    PRenderDamageRects(R.Damage)^[Objects^[TileIndex].Overlay,Level].SourceY,SRCPAINT);
                 Painted:=1;
               end;
             end;
@@ -15343,7 +15343,7 @@ BitBlt(MainMapCanvasHandle,(1-R.Parity)*R.HalfWidth+R.ScreenX,R.DestY,R.Span,Min
         if R.DestY<=R.LimitY then
         begin
 BitBlt(MainMapCanvasHandle,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],MinInt32(R.LimitY-R.DestY,32),GroundAtlasDC,
-    Integer(R.Parity)*32+Roots.Fixed^.X,Roots.Fixed^.Y,$00EE0086);
+    Integer(R.Parity)*32+Roots.Fixed^.X,Roots.Fixed^.Y,SRCPAINT);
           Painted:=1;
         end;
       end;
@@ -15373,9 +15373,9 @@ BitBlt(MainMapCanvasHandle,R.ScreenX,R.DestY,HalfWidths.Values[R.Parity],MinInt3
             R.Span:=(1-R.Parity*2)*(32-R.HalfWidth-Objects^[TileIndex].Width2*R.Parity);
             ObjectSheet:=PRenderKinds(TileRenderDefinitionsPtr)^[R.Kind].Sheet;
 BitBlt(MainMapCanvasHandle,(1-R.Parity)*R.HalfWidth+R.ScreenX,R.DestY,R.Span,R.LimitY-R.DestY,Dcs[ObjectSheet],
-    Objects^[TileIndex].MaskX+(32-R.HalfWidth)*R.Parity,Objects^[TileIndex].MaskY,$008800C6);
+    Objects^[TileIndex].MaskX+(32-R.HalfWidth)*R.Parity,Objects^[TileIndex].MaskY,SRCAND);
 BitBlt(MainMapCanvasHandle,(1-R.Parity)*R.HalfWidth+R.ScreenX,R.DestY,R.Span,R.LimitY-R.DestY,Dcs[ObjectSheet],
-    Objects^[TileIndex].SourceX+(32-R.HalfWidth)*R.Parity,Objects^[TileIndex].SourceY,$00EE0086);
+    Objects^[TileIndex].SourceX+(32-R.HalfWidth)*R.Parity,Objects^[TileIndex].SourceY,SRCPAINT);
           end;
         end;
       end;
@@ -22618,9 +22618,9 @@ var
 begin
   Unused:=0;
   BitBlt(TImage(Menu^.Image).Canvas.Handle,0,47,290,201,
-    Menu^.BackgroundBitmap.Canvas.Handle,0,47,$00CC0020);
+    Menu^.BackgroundBitmap.Canvas.Handle,0,47,SRCCOPY);
   BitBlt(TImage(Menu^.Image).Canvas.Handle,200,265,67,16,
-    Menu^.BackgroundBitmap.Canvas.Handle,200,67,$00CC0020);
+    Menu^.BackgroundBitmap.Canvas.Handle,200,67,SRCCOPY);
   case Mode of
     0,1:begin
       A:=RootA;
@@ -22667,12 +22667,12 @@ begin
           BitBlt(TImage(Menu^.Image).Canvas.Handle,108,Count*16+47,32,16,
             Menu^.MenuOffBitmap.Canvas.Handle,
             (9-(((LongInt(Quantity)*100 div PUpperMenuKinds(BuildingAttributesPtr)^[Kind].Weight)-1) div 10))*32,0,
-            $00CC0020);
+            SRCCOPY);
           DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],108,Count*16+48,32,0,1,
             IntToStr(LongInt(Quantity)*100 div PUpperMenuKinds(BuildingAttributesPtr)^[Kind].Weight));
           BitBlt(TImage(Menu^.Image).Canvas.Handle,180,Count*16+47,32,16,
             Menu^.MenuOffBitmap.Canvas.Handle,
-            (9-(((LongInt(State)*100 div 127)-1) div 10))*32,0,$00CC0020);
+            (9-(((LongInt(State)*100 div 127)-1) div 10))*32,0,SRCCOPY);
           DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],180,Count*16+48,32,0,1,
             IntToStr(LongInt(State)*100 div 127));
           DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],190,Count*16+48,100,0,2,
@@ -22685,12 +22685,12 @@ begin
             PUpperMenuNames(BuildingShortNamesPtr)^[Kind]);
           BitBlt(TImage(Menu^.Image).Canvas.Handle,108,Count*16+47,32,16,
             Menu^.MenuOffBitmap.Canvas.Handle,
-            (9-((Integer(CapacityPercent)-1) div 10))*32,0,$00CC0020);
+            (9-((Integer(CapacityPercent)-1) div 10))*32,0,SRCCOPY);
           DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],108,Count*16+48,32,0,1,
             IntToStr(LongInt(CapacityPercent)));
           BitBlt(TImage(Menu^.Image).Canvas.Handle,180,Count*16+47,32,16,
             Menu^.MenuOffBitmap.Canvas.Handle,
-            (9-(((LongInt(State)*100 div 127)-1) div 10))*32,0,$00CC0020);
+            (9-(((LongInt(State)*100 div 127)-1) div 10))*32,0,SRCCOPY);
           DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],180,Count*16+48,32,0,1,
             IntToStr(LongInt(State)*100 div 127));
           DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],190,Count*16+48,100,0,2,
@@ -22750,13 +22750,13 @@ begin
   for I := 0 to 10 do
     if I < 7 then
       BitBlt(Menu^.Image.Canvas.Handle,I*25+8,286,25,25,
-        SourceDC,I*25+264,0,$00CC0020)
+        SourceDC,I*25+264,0,SRCCOPY)
     else
       BitBlt(Menu^.Image.Canvas.Handle,I*25+8,286,25,25,
-        SourceDC,(I+1)*25+264,0,$00CC0020);
+        SourceDC,(I+1)*25+264,0,SRCCOPY);
   SourceDC := Graphics.TBitmap(SharedBitmapSlots.ButtonBitmap).Canvas.Handle;
   BitBlt(Menu^.Image.Canvas.Handle,184,249,99,16,
-    Menu^.Bitmap.Canvas.Handle,184,249,$00CC0020);
+    Menu^.Bitmap.Canvas.Handle,184,249,SRCCOPY);
   case SelectedMode of
     0,1: begin
            DrawBitmapText(Menu^.Image,9,180,249,103,0,1,
@@ -22769,14 +22769,14 @@ begin
   if SelectedMode < 7 then
   begin
     BitBlt(Menu^.Image.Canvas.Handle,SelectedMode*25+8,286,25,25,
-      SourceDC,SelectedMode*25+264,0,$00CC0020);
+      SourceDC,SelectedMode*25+264,0,SRCCOPY);
     Menu^.ScrollValue := 0;
     DrawMenuRows(SelectedMode);
   end
   else
   begin
     BitBlt(Menu^.Image.Canvas.Handle,(SelectedMode-1)*25+8,286,25,25,
-      SourceDC,SelectedMode*25+264,0,$00CC0020);
+      SourceDC,SelectedMode*25+264,0,SRCCOPY);
     Menu^.ScrollValue := 0;
     DrawMenuRows(SelectedMode);
   end;
@@ -25334,7 +25334,7 @@ begin
   PActorBackgroundSlots(MAP.Slots)^[ActorIndex].ScreenHeight := MAP.SpriteBackgroundScratch.ClipHeight;
   WinProcs.BitBlt(MAP.SharedBitmapSlots.BackgroundCanvasDC, MAP.SpriteBackgroundScratch.ScreenX,
         MAP.SpriteBackgroundScratch.ScreenY, MAP.SpriteBackgroundScratch.ClipWidth, MAP.SpriteBackgroundScratch.ClipHeight,
-        MAP.MainMapCanvasHandle, MAP.SpriteBackgroundScratch.ScreenX, MAP.SpriteBackgroundScratch.ScreenY, $00CC0020);
+        MAP.MainMapCanvasHandle, MAP.SpriteBackgroundScratch.ScreenX, MAP.SpriteBackgroundScratch.ScreenY, SRCCOPY);
   if (PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind = 7) or
      (PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind = 8) or
      (PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind = 9) or
@@ -25604,9 +25604,9 @@ begin
       end;
     end;
     WinProcs.BitBlt(MAP.MainMapCanvasHandle, Draw.ClipX, Draw.ClipY, Draw.ClipWidth, Draw.ClipHeight,
-      Source, Draw.ClipSourceX, Draw.ClipSourceY, $008800C6);
+      Source, Draw.ClipSourceX, Draw.ClipSourceY, SRCAND);
     WinProcs.BitBlt(MAP.MainMapCanvasHandle, Draw.ClipX, Draw.ClipY, Draw.ClipWidth, Draw.ClipHeight,
-      Source, Draw.ClipMaskX, Draw.ClipMaskY, $00660046);
+      Source, Draw.ClipMaskX, Draw.ClipMaskY, SRCINVERT);
     if DrawTerrainOcclusion = 1 then
     begin
       if PRenderSlots(Slots)^[SpriteOrActorIndex].Kind <> 59 then
@@ -25694,9 +25694,9 @@ begin
                     Draw.Top := Draw.ClipY;
                   end;
                   WinProcs.BitBlt(MAP.MainMapCanvasHandle, Draw.Left, Draw.Top, Draw.Width, Draw.DrawHeight,
-                    MAP.HouseAtlasDC, Draw.SourceX, Draw.SourceY, $008800C6);
+                    MAP.HouseAtlasDC, Draw.SourceX, Draw.SourceY, SRCAND);
                   WinProcs.BitBlt(MAP.MainMapCanvasHandle, Draw.Left, Draw.Top, Draw.Width, Draw.DrawHeight,
-                    MAP.HouseAtlasDC, Draw.MaskX, Draw.MaskY, $00660046);
+                    MAP.HouseAtlasDC, Draw.MaskX, Draw.MaskY, SRCINVERT);
                 end;
               end;
             end;
@@ -25801,9 +25801,9 @@ begin
                     Draw.Top := Draw.ClipY;
                   end;
                   WinProcs.BitBlt(MAP.MainMapCanvasHandle, Draw.Left, Draw.Top, Draw.Width, Draw.DrawHeight,
-                    Handles[Draw.Sheet], Draw.SourceX, Draw.SourceY, $008800C6);
+                    Handles[Draw.Sheet], Draw.SourceX, Draw.SourceY, SRCAND);
                   WinProcs.BitBlt(MAP.MainMapCanvasHandle, Draw.Left, Draw.Top, Draw.Width, Draw.DrawHeight,
-                    Handles[Draw.Sheet], Draw.MaskX, Draw.MaskY, $00660046);
+                    Handles[Draw.Sheet], Draw.MaskX, Draw.MaskY, SRCINVERT);
                 end;
               end;
             end;
@@ -36950,20 +36950,20 @@ begin
     for PixelX := 0 to (Integer(RightPixel) - Integer(LeftPixel)) div AtlasBackdropWidth - 1 do
       WinProcs.BitBlt(DestinationHandle, PixelX * AtlasBackdropWidth + Integer(LeftPixel), PixelY *
     AtlasBackdropHeight + Integer(TopPixel),
-        AtlasBackdropWidth, AtlasBackdropHeight, SourceHandle, 0, 0, $00CC0020);
+        AtlasBackdropWidth, AtlasBackdropHeight, SourceHandle, 0, 0, SRCCOPY);
   for PixelY := 0 to (Integer(BottomPixel) - Integer(TopPixel)) div AtlasBackdropHeight - 1 do
     WinProcs.BitBlt(DestinationHandle,
       ((Integer(RightPixel) - Integer(LeftPixel)) div AtlasBackdropWidth) * AtlasBackdropWidth + Integer(LeftPixel),
       PixelY * AtlasBackdropHeight + Integer(TopPixel),
       Integer(RightPixel) - (((Integer(RightPixel) - Integer(LeftPixel)) div AtlasBackdropWidth) *
     AtlasBackdropWidth + Integer(LeftPixel)),
-      AtlasBackdropHeight, SourceHandle, 0, 0, $00CC0020);
+      AtlasBackdropHeight, SourceHandle, 0, 0, SRCCOPY);
   for PixelX := 0 to (Integer(RightPixel) - Integer(LeftPixel)) div AtlasBackdropWidth - 1 do
     WinProcs.BitBlt(DestinationHandle, PixelX * AtlasBackdropWidth + Integer(LeftPixel),
       ((Integer(BottomPixel) - Integer(TopPixel)) div AtlasBackdropHeight) * AtlasBackdropHeight + Integer(TopPixel),
       AtlasBackdropWidth, Integer(BottomPixel) - (((Integer(BottomPixel) - Integer(TopPixel)) div
     AtlasBackdropHeight) * AtlasBackdropHeight + Integer(TopPixel)),
-      SourceHandle, 0, 0, $00CC0020);
+      SourceHandle, 0, 0, SRCCOPY);
   WinProcs.BitBlt(DestinationHandle,
     ((Integer(RightPixel) - Integer(LeftPixel)) div AtlasBackdropWidth) * AtlasBackdropWidth + Integer(LeftPixel),
     ((Integer(BottomPixel) - Integer(TopPixel)) div AtlasBackdropHeight) * AtlasBackdropHeight + Integer(TopPixel),
@@ -36971,7 +36971,7 @@ begin
     AtlasBackdropWidth + Integer(LeftPixel)),
     Integer(BottomPixel) - (((Integer(BottomPixel) - Integer(TopPixel)) div AtlasBackdropHeight) *
     AtlasBackdropHeight + Integer(TopPixel)),
-    SourceHandle, 0, 0, $00CC0020);
+    SourceHandle, 0, 0, SRCCOPY);
   PixelY := Integer(TopPixel) - 2;
   while PixelY <= Integer(BottomPixel) + 2 do
   begin
@@ -36982,7 +36982,7 @@ begin
       if GFX.IsValidPackedMapPoint(MAP.PLongIntValue(@CellX)^) then
         if MAP.TerrainBaseKindMap^[CellX, CellY] <> 2 then
           WinProcs.BitBlt(DestinationHandle, PixelX - PixelRemainderX, PixelY - PixelRemainderY - 2,
-            2, 2, SourceHandle, AtlasX(CellX, CellY), AtlasY(CellX, CellY), $00CC0020);
+            2, 2, SourceHandle, AtlasX(CellX, CellY), AtlasY(CellX, CellY), SRCCOPY);
       PixelX := PixelX + 2;
     end;
     PixelY := PixelY + 2;
@@ -37086,14 +37086,14 @@ begin
     PMainViewportProjectionView(MainScreenFormPtr)^.ScrollCoordinateY - Integer(Window.MapScrollPixelY) -
     OutlineGeometry.Rows[ShortInt(MapFacing), 7],
     OutlineGeometry.Rows[ShortInt(MapFacing), 0], OutlineGeometry.Rows[ShortInt(MapFacing), 1], SourceHandle,
-    OutlineGeometry.Rows[ShortInt(MapFacing), 2], OutlineGeometry.Rows[ShortInt(MapFacing), 3], $008800C6);
+    OutlineGeometry.Rows[ShortInt(MapFacing), 2], OutlineGeometry.Rows[ShortInt(MapFacing), 3], SRCAND);
   WinProcs.BitBlt(DestinationHandle,
     (PMainViewportProjectionView(MainScreenFormPtr)^.ScrollCoordinateX * 2 - 1) -
     Integer(Window.MapScrollPixelX) - OutlineGeometry.Rows[ShortInt(MapFacing), 6],
     PMainViewportProjectionView(MainScreenFormPtr)^.ScrollCoordinateY - Integer(Window.MapScrollPixelY) -
     OutlineGeometry.Rows[ShortInt(MapFacing), 7],
     OutlineGeometry.Rows[ShortInt(MapFacing), 0], OutlineGeometry.Rows[ShortInt(MapFacing), 1], SourceHandle,
-    OutlineGeometry.Rows[ShortInt(MapFacing), 4], OutlineGeometry.Rows[ShortInt(MapFacing), 5], $00660046);
+    OutlineGeometry.Rows[ShortInt(MapFacing), 4], OutlineGeometry.Rows[ShortInt(MapFacing), 5], SRCINVERT);
 end;""",
             "candidate: native23:1349 full316 bytes, 236 non-binding bytes preserved; signed four-record geometry through a non-owning DataVal.Data3C00+180 view; initialized storage shared with existing logical owner and old zero-filled declarations removed; actual provider regression in test_overview_geometry; no raw linked equality claim",
         ),
@@ -37309,7 +37309,7 @@ begin
     DeltaY := Window.VerticalScrollMinimum - Integer(Window.MapScrollPixelY);
   WinProcs.BitBlt(DestinationHandle, Word(ClampNonNegative(-DeltaX)), Word(ClampNonNegative(-DeltaY)),
     Window.MapImageWidth - Abs(DeltaX), Window.MapImageHeight - Abs(DeltaY), DestinationHandle,
-    Word(ClampNonNegative(DeltaX)), Word(ClampNonNegative(DeltaY)), $00CC0020);
+    Word(ClampNonNegative(DeltaX)), Word(ClampNonNegative(DeltaY)), SRCCOPY);
   Window.MapScrollPixelX := Integer(Window.MapScrollPixelX) + DeltaX;
   Window.MapScrollPixelY := Integer(Window.MapScrollPixelY) + DeltaY;
   if DeltaX > 0 then
@@ -37397,8 +37397,8 @@ var SourceHandle, DestinationHandle: Word;
 begin
   SourceHandle := TBitmap(MAP.SharedBitmapSlots.ThumbBitmap).Canvas.Handle;
   DestinationHandle := TImage(Window.VerticalScrollImage).Canvas.Handle;
-  WinProcs.BitBlt(DestinationHandle, 0, Word(GetOverviewVerticalThumbY(Window)), $10, $13, SourceHandle, 0, $10, $008800C6);
-  WinProcs.BitBlt(DestinationHandle, 0, Word(GetOverviewVerticalThumbY(Window)), $10, $13, SourceHandle, $10, $10, $00660046);
+  WinProcs.BitBlt(DestinationHandle, 0, Word(GetOverviewVerticalThumbY(Window)), $10, $13, SourceHandle, 0, $10, SRCAND);
+  WinProcs.BitBlt(DestinationHandle, 0, Word(GetOverviewVerticalThumbY(Window)), $10, $13, SourceHandle, $10, $10, SRCINVERT);
   TImage(Window.VerticalScrollImage).Refresh;
 end;""",
             "native 23:200e: two 16x19 masked thumb blits from DS6016 at source y16; destination F184 canvas and vertical position 1e96; final Refresh; full 151-byte extent",
@@ -37521,8 +37521,8 @@ var SourceHandle, DestinationHandle: Word;
 begin
   SourceHandle := TBitmap(MAP.SharedBitmapSlots.ThumbBitmap).Canvas.Handle;
   DestinationHandle := TImage(Window.MenuImage).Canvas.Handle;
-  WinProcs.BitBlt(DestinationHandle, Word(GetOverviewHorizontalThumbX(Window)), 0, $14, $10, SourceHandle, 0, 0, $008800C6);
-  WinProcs.BitBlt(DestinationHandle, Word(GetOverviewHorizontalThumbX(Window)), 0, $14, $10, SourceHandle, $14, 0, $00660046);
+  WinProcs.BitBlt(DestinationHandle, Word(GetOverviewHorizontalThumbX(Window)), 0, $14, $10, SourceHandle, 0, 0, SRCAND);
+  WinProcs.BitBlt(DestinationHandle, Word(GetOverviewHorizontalThumbX(Window)), 0, $14, $10, SourceHandle, $14, 0, SRCINVERT);
   TImage(Window.MenuImage).Refresh;
 end;""",
             "native DrawOverviewHorizontalThumb: complete scroll-family body; private full-body comparison and real VCL linkage required before integration.",
@@ -37614,7 +37614,7 @@ begin
       $20, $20, SourceHandle,
       Window.PressedLayerAtlasBounds^[Window.SelectedLayerControl].Left,
       Window.PressedLayerAtlasBounds^[Window.SelectedLayerControl].Top,
-      $00CC0020);
+      SRCCOPY);
   end;
   TImage(Window.MenuImage).Refresh;
   RedrawWholeOverview(Window);
@@ -37638,7 +37638,7 @@ begin
     Integer(Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].Top) + 1,
     SourceHandle,
     Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].Left,
-    Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].Top, $00CC0020);
+    Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].Top, SRCCOPY);
 end;""",
             "native 23:0x31f8: complete 363-byte rectangle restore; two var pointer slots and both 16-bit dimensions; stock Canvas/Handle and GDI BitBlt bindings.",
         ),
@@ -37668,7 +37668,7 @@ begin
     Integer(Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].Left) + 1,
     Integer(Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].Bottom) -
     Integer(Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].Top) + 1,
-    SourceHandle, 0, 0, $00CC0020);
+    SourceHandle, 0, 0, SRCCOPY);
 end;""",
             "native 23:346a: complete233-byte origin copy with two handle locals, signed column and var image/bitmap slots plus var owner; stock Canvas/Handle/BitBlt replace empty wrappers; all213 non-call bytes preserved in independent build, not raw equality",
         ),
@@ -38137,7 +38137,7 @@ end;""",
 var Dest,Src:Word;
 begin
  Dest:=TImage(C).Canvas.Handle;Src:=BackgroundBitmap^.Canvas.Handle;
- WinProcs.BitBlt(Dest,Left,Top,Width,Height,Src,0,0,$00CC0020);
+ WinProcs.BitBlt(Dest,Left,Top,Width,Height,Src,0,0,SRCCOPY);
 end;""",
             "native owning body; symbol selected only by reviewed metadata; isolated complete-body evidence in .scratch/g04-ctors-six/results.md",
         ),
@@ -38210,32 +38210,32 @@ begin
   Dest := TImage(C).Canvas.Handle;
   Src := POwnedBitmapReference(R.Images[TrackImageSlot])^.Canvas.Handle;
   if R.Horizontal <> 0 then
-    WinProcs.BitBlt(Dest,R.Left+R.Height,R.Top,R.Width-2*R.Height,R.Height,Src,0,0,$00CC0020)
+    WinProcs.BitBlt(Dest,R.Left+R.Height,R.Top,R.Width-2*R.Height,R.Height,Src,0,0,SRCCOPY)
   else
-    WinProcs.BitBlt(Dest,R.Left,R.Top+R.Width,R.Width,R.Height-2*R.Width,Src,0,0,$00CC0020);
+    WinProcs.BitBlt(Dest,R.Left,R.Top+R.Width,R.Width,R.Height-2*R.Width,Src,0,0,SRCCOPY);
   if R.InteractionState = SliderDecreaseArrow then
     Src := POwnedBitmapReference(R.Images[DecreasePressedImageSlot])^.Canvas.Handle
   else Src := POwnedBitmapReference(R.Images[DecreaseImageSlot])^.Canvas.Handle;
   if R.Horizontal <> 0 then
-    WinProcs.BitBlt(Dest,R.Left,R.Top,R.Height,R.Height,Src,0,0,$00CC0020)
+    WinProcs.BitBlt(Dest,R.Left,R.Top,R.Height,R.Height,Src,0,0,SRCCOPY)
   else
-    WinProcs.BitBlt(Dest,R.Left,R.Top,R.Width,R.Width,Src,0,0,$00CC0020);
+    WinProcs.BitBlt(Dest,R.Left,R.Top,R.Width,R.Width,Src,0,0,SRCCOPY);
   if R.InteractionState = SliderIncreaseArrow then
     Src := POwnedBitmapReference(R.Images[IncreasePressedImageSlot])^.Canvas.Handle
   else Src := POwnedBitmapReference(R.Images[IncreaseImageSlot])^.Canvas.Handle;
   if R.Horizontal <> 0 then
-    WinProcs.BitBlt(Dest,R.Left+R.Width-R.Height,R.Top,R.Height,R.Height,Src,0,0,$00CC0020)
+    WinProcs.BitBlt(Dest,R.Left+R.Width-R.Height,R.Top,R.Height,R.Height,Src,0,0,SRCCOPY)
   else
-    WinProcs.BitBlt(Dest,R.Left,R.Top+R.Height-R.Width,R.Width,R.Width,Src,0,0,$00CC0020);
+    WinProcs.BitBlt(Dest,R.Left,R.Top+R.Height-R.Width,R.Width,R.Width,Src,0,0,SRCCOPY);
   if R.Maximum - R.Minimum <> 0 then
   begin
     Src := POwnedBitmapReference(R.Images[ThumbImageSlot])^.Canvas.Handle;
     if R.Horizontal <> 0 then
       WinProcs.BitBlt(Dest, LongInt(R.Left+R.Height)+LongInt(R.Width-3*R.Height)*(R.Value-R.Minimum) div
-        (R.Maximum-R.Minimum), R.Top, R.Height, R.Height, Src, 0, 0, $00CC0020)
+        (R.Maximum-R.Minimum), R.Top, R.Height, R.Height, Src, 0, 0, SRCCOPY)
     else
       WinProcs.BitBlt(Dest, R.Left, LongInt(R.Top+R.Width)+LongInt(R.Height-3*R.Width)*(R.Value-R.Minimum) div
-        (R.Maximum-R.Minimum), R.Width, R.Width, Src, 0, 0, $00CC0020);
+        (R.Maximum-R.Minimum), R.Width, R.Width, Src, 0, 0, SRCCOPY);
   end;
 end;""",
             "native owning body; symbol selected only by reviewed metadata; isolated complete-body evidence in .scratch/g04-ctors-six/results.md",
@@ -38329,7 +38329,7 @@ begin
   else
     Src := R.NormalBitmap^.Canvas.Handle;
   WinProcs.BitBlt(Dest, R.Left, R.Top, R.Width, R.Height,
-    Src, 0, 0, $00CC0020);
+    Src, 0, 0, SRCCOPY);
 end;""",
             "native owning body; symbol selected only by reviewed metadata; isolated complete-body evidence in .scratch/g04-ctors-six/results.md",
         ),
@@ -38427,7 +38427,7 @@ begin
   else
     Src := R.NormalBitmap^.Canvas.Handle;
   WinProcs.BitBlt(Dest, R.Left, R.Top, R.Height, R.Height,
-    Src, 0, 0, $00CC0020);
+    Src, 0, 0, SRCCOPY);
 end;""",
             "native owning body; symbol selected only by reviewed metadata; isolated complete-body evidence in .scratch/g04-ctors-six/results.md",
         ),
@@ -38456,9 +38456,9 @@ end;""",
 var Dest,Src:Word;
 begin
  Dest:=TImage(C).Canvas.Handle;Src:=BaseBitmap^.Canvas.Handle;
- WinProcs.BitBlt(Dest,Left,Top,Width,Height,Src,0,0,$00CC0020);
+ WinProcs.BitBlt(Dest,Left,Top,Width,Height,Src,0,0,SRCCOPY);
  Src:=OverlayBitmap^.Canvas.Handle;
- WinProcs.BitBlt(Dest,Left,Top,LongInt(Width)*Percent div 100,Height,Src,0,0,$00CC0020);
+ WinProcs.BitBlt(Dest,Left,Top,LongInt(Width)*Percent div 100,Height,Src,0,0,SRCCOPY);
 end;""",
             "native owning body; symbol selected only by reviewed metadata; isolated complete-body evidence in .scratch/g04-ctors-six/results.md",
         ),
@@ -38499,7 +38499,7 @@ end;""",
 var Dest,Src:Word;
 begin
  Dest:=TImage(C).Canvas.Handle;Src:=Back.Canvas.Handle;
- WinProcs.BitBlt(Dest,Left,Top,Width,Height,Src,Left,Top,$00CC0020);
+ WinProcs.BitBlt(Dest,Left,Top,Width,Height,Src,Left,Top,SRCCOPY);
 end;""",
             "native owning body; symbol selected only by reviewed metadata; isolated complete-body evidence in .scratch/g04-ctors-six/results.md",
         ),

@@ -6,7 +6,7 @@ unit ANIM;
 {$F+}
 interface
 
-uses ExtCtrls, Graphics, Controls, SysUtils, UBERMENU;
+uses WinTypes, ExtCtrls, Graphics, Controls, SysUtils, UBERMENU;
 
 type
   TSortedActorEntry = packed record
@@ -1986,7 +1986,7 @@ begin
   PActorBackgroundSlots(MAP.Slots)^[ActorIndex].ScreenHeight := MAP.SpriteBackgroundScratch.ClipHeight;
   WinProcs.BitBlt(MAP.SharedBitmapSlots.BackgroundCanvasDC, MAP.SpriteBackgroundScratch.ScreenX,
         MAP.SpriteBackgroundScratch.ScreenY, MAP.SpriteBackgroundScratch.ClipWidth, MAP.SpriteBackgroundScratch.ClipHeight,
-        MAP.MainMapCanvasHandle, MAP.SpriteBackgroundScratch.ScreenX, MAP.SpriteBackgroundScratch.ScreenY, $00CC0020);
+        MAP.MainMapCanvasHandle, MAP.SpriteBackgroundScratch.ScreenX, MAP.SpriteBackgroundScratch.ScreenY, SRCCOPY);
   if (PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind = 7) or
      (PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind = 8) or
      (PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind = 9) or
@@ -2250,9 +2250,9 @@ begin
       end;
     end;
     WinProcs.BitBlt(MAP.MainMapCanvasHandle, Draw.ClipX, Draw.ClipY, Draw.ClipWidth, Draw.ClipHeight,
-      Source, Draw.ClipSourceX, Draw.ClipSourceY, $008800C6);
+      Source, Draw.ClipSourceX, Draw.ClipSourceY, SRCAND);
     WinProcs.BitBlt(MAP.MainMapCanvasHandle, Draw.ClipX, Draw.ClipY, Draw.ClipWidth, Draw.ClipHeight,
-      Source, Draw.ClipMaskX, Draw.ClipMaskY, $00660046);
+      Source, Draw.ClipMaskX, Draw.ClipMaskY, SRCINVERT);
     if DrawTerrainOcclusion = 1 then
     begin
       if PRenderSlots(Slots)^[SpriteOrActorIndex].Kind <> 59 then
@@ -2340,9 +2340,9 @@ begin
                     Draw.Top := Draw.ClipY;
                   end;
                   WinProcs.BitBlt(MAP.MainMapCanvasHandle, Draw.Left, Draw.Top, Draw.Width, Draw.DrawHeight,
-                    MAP.HouseAtlasDC, Draw.SourceX, Draw.SourceY, $008800C6);
+                    MAP.HouseAtlasDC, Draw.SourceX, Draw.SourceY, SRCAND);
                   WinProcs.BitBlt(MAP.MainMapCanvasHandle, Draw.Left, Draw.Top, Draw.Width, Draw.DrawHeight,
-                    MAP.HouseAtlasDC, Draw.MaskX, Draw.MaskY, $00660046);
+                    MAP.HouseAtlasDC, Draw.MaskX, Draw.MaskY, SRCINVERT);
                 end;
               end;
             end;
@@ -2447,9 +2447,9 @@ begin
                     Draw.Top := Draw.ClipY;
                   end;
                   WinProcs.BitBlt(MAP.MainMapCanvasHandle, Draw.Left, Draw.Top, Draw.Width, Draw.DrawHeight,
-                    Handles[Draw.Sheet], Draw.SourceX, Draw.SourceY, $008800C6);
+                    Handles[Draw.Sheet], Draw.SourceX, Draw.SourceY, SRCAND);
                   WinProcs.BitBlt(MAP.MainMapCanvasHandle, Draw.Left, Draw.Top, Draw.Width, Draw.DrawHeight,
-                    Handles[Draw.Sheet], Draw.MaskX, Draw.MaskY, $00660046);
+                    Handles[Draw.Sheet], Draw.MaskX, Draw.MaskY, SRCINVERT);
                 end;
               end;
             end;

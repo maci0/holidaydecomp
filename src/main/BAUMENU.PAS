@@ -523,20 +523,20 @@ begin
   if W = 62 then
   begin
     WinProcs.BitBlt(Dest, X, Y, 32, H, Sources[Bank],
-      Frames^[Tile].AndX, Frames^[Tile].AndY + TopClip, $008800C6);
+      Frames^[Tile].AndX, Frames^[Tile].AndY + TopClip, SRCAND);
     WinProcs.BitBlt(Dest, X, Y, 32, H, Sources[Bank],
-      Frames^[Tile].XorX, Frames^[Tile].XorY + TopClip, $00660046);
+      Frames^[Tile].XorX, Frames^[Tile].XorY + TopClip, SRCINVERT);
     WinProcs.BitBlt(Dest, X + 30, Y, 32, H, Sources[Bank],
-      Frames^[Tile].AndX + 30, Frames^[Tile].AndY + TopClip, $008800C6);
+      Frames^[Tile].AndX + 30, Frames^[Tile].AndY + TopClip, SRCAND);
     WinProcs.BitBlt(Dest, X + 30, Y, 32, H, Sources[Bank],
-      Frames^[Tile].XorX + 30, Frames^[Tile].XorY + TopClip, $00660046);
+      Frames^[Tile].XorX + 30, Frames^[Tile].XorY + TopClip, SRCINVERT);
   end
   else if (W > 0) and (H > 0) then
   begin
     WinProcs.BitBlt(Dest, X, Y, W, H, Sources[Bank],
-      Frames^[Tile].AndX + LeftClip, Frames^[Tile].AndY + TopClip, $008800C6);
+      Frames^[Tile].AndX + LeftClip, Frames^[Tile].AndY + TopClip, SRCAND);
     WinProcs.BitBlt(Dest, X, Y, W, H, Sources[Bank],
-      Frames^[Tile].XorX + LeftClip, Frames^[Tile].XorY + TopClip, $00660046);
+      Frames^[Tile].XorX + LeftClip, Frames^[Tile].XorY + TopClip, SRCINVERT);
   end;
 end;
 {$F+}
@@ -594,7 +594,7 @@ begin
     Obj.ControlBounds^[Obj.LayoutIndex, 9].Top,
     Obj.ControlBounds^[Obj.LayoutIndex, 9].Right - Obj.ControlBounds^[Obj.LayoutIndex, 9].Left + 1,
     Obj.ControlBounds^[Obj.LayoutIndex, 9].Bottom - Obj.ControlBounds^[Obj.LayoutIndex, 9].Top + 1,
-    Src, 0, 0, $00CC0020);
+    Src, 0, 0, SRCCOPY);
 end;
 
 { ADDRESS: MAIN 0x000311ce }
@@ -613,7 +613,7 @@ begin
     Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Right - Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Left + 1,
     Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Bottom - Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Top + 1,
     Src, Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Left,
-    Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Top, $00CC0020);
+    Obj.ControlBounds^[Obj.LayoutIndex, ControlIndex].Top, SRCCOPY);
 end;
 
 { ADDRESS: MAIN 0x00031374 }
@@ -628,7 +628,7 @@ begin
     Obj.ControlBounds^[Obj.LayoutIndex, 10].Top,
     Obj.ControlBounds^[Obj.LayoutIndex, 10].Right - Obj.ControlBounds^[Obj.LayoutIndex, 10].Left + 1,
     Obj.ControlBounds^[Obj.LayoutIndex, 10].Bottom - Obj.ControlBounds^[Obj.LayoutIndex, 10].Top + 1,
-    Src, 0, 0, $00CC0020);
+    Src, 0, 0, SRCCOPY);
 end;
 
 { ADDRESS: MAIN 0x00031468 }
@@ -642,7 +642,7 @@ begin
   end;
   Dest := Obj.MenuImage.Canvas.Handle;
   WinProcs.BitBlt(Dest, X0, Y0, X1 - X0 + 1, Y1 - Y0 + 1,
-    Src, X0, Y0, $00CC0020);
+    Src, X0, Y0, SRCCOPY);
 end;
 
 { ADDRESS: MAIN 0x00031502 }
@@ -849,7 +849,7 @@ begin
     Obj.ControlBounds^[Obj.LayoutIndex, 1].Top,
     Obj.ControlBounds^[Obj.LayoutIndex, 1].Right - Obj.ControlBounds^[Obj.LayoutIndex, 1].Left + 1,
     Obj.ControlBounds^[Obj.LayoutIndex, 1].Bottom - Obj.ControlBounds^[Obj.LayoutIndex, 1].Top + 1,
-    Src, 0, 0, $00CC0020);
+    Src, 0, 0, SRCCOPY);
 end;
 
 { ADDRESS: MAIN 0x00031e6d }
@@ -864,7 +864,7 @@ begin
     Obj.ControlBounds^[Obj.LayoutIndex, 10].Top,
     Obj.ControlBounds^[Obj.LayoutIndex, 10].Right - Obj.ControlBounds^[Obj.LayoutIndex, 10].Left + 1,
     Obj.ControlBounds^[Obj.LayoutIndex, 10].Bottom - Obj.ControlBounds^[Obj.LayoutIndex, 10].Top + 1,
-    Src, 0, 0, $00CC0020);
+    Src, 0, 0, SRCCOPY);
 end;
 
 { ADDRESS: MAIN 0x00031f61 }
@@ -879,7 +879,7 @@ begin
     Obj.ControlBounds^[Obj.LayoutIndex, 30].Top,
     Obj.ControlBounds^[Obj.LayoutIndex, 30].Right - Obj.ControlBounds^[Obj.LayoutIndex, 30].Left + 1,
     Obj.ControlBounds^[Obj.LayoutIndex, 30].Bottom - Obj.ControlBounds^[Obj.LayoutIndex, 30].Top + 1,
-    Src, 0, 0, $00CC0020);
+    Src, 0, 0, SRCCOPY);
   DrawBuildMenuButtonLabel($1F, Obj.ControlCaptions^[9], Obj);
 end;
 
@@ -895,7 +895,7 @@ begin
     Obj.ControlBounds^[Obj.LayoutIndex, 28].Top,
     Obj.ControlBounds^[Obj.LayoutIndex, 28].Right - Obj.ControlBounds^[Obj.LayoutIndex, 28].Left + 1,
     Obj.ControlBounds^[Obj.LayoutIndex, 28].Bottom - Obj.ControlBounds^[Obj.LayoutIndex, 28].Top + 1,
-    Src, 0, 0, $00CC0020);
+    Src, 0, 0, SRCCOPY);
   DrawBuildMenuButtonLabel($1D, Obj.ControlCaptions^[8], Obj);
 end;
 
@@ -911,7 +911,7 @@ begin
     Obj.ControlBounds^[Obj.LayoutIndex, 4].Top,
     Obj.ControlBounds^[Obj.LayoutIndex, 4].Right - Obj.ControlBounds^[Obj.LayoutIndex, 4].Left + 1,
     Obj.ControlBounds^[Obj.LayoutIndex, 4].Bottom - Obj.ControlBounds^[Obj.LayoutIndex, 4].Top + 1,
-    Src, 0, 0, $00CC0020);
+    Src, 0, 0, SRCCOPY);
 end;
 
 { ADDRESS: MAIN 0x00032265 }
@@ -932,7 +932,7 @@ begin
     Obj.ControlBounds^[Obj.LayoutIndex, 6].Top,
     Obj.ControlBounds^[Obj.LayoutIndex, 6].Right - Obj.ControlBounds^[Obj.LayoutIndex, 6].Left + 1,
     Obj.ControlBounds^[Obj.LayoutIndex, 6].Bottom - Obj.ControlBounds^[Obj.LayoutIndex, 6].Top + 1,
-    Src, 0, 0, $00CC0020);
+    Src, 0, 0, SRCCOPY);
 end;
 
 { ADDRESS: MAIN 0x0003236c }

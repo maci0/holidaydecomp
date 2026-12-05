@@ -385,17 +385,17 @@ begin
   MAP.NewsQueueEmptyFlag := 0;
   Handles.Back := Back.Canvas.Handle;
   Handles.Dest := TV.tvimage.Canvas.Handle;
-  WinProcs.BitBlt(Handles.Dest, 0, 0, $160, $13F, Handles.Back, 0, 0, $00CC0020);
+  WinProcs.BitBlt(Handles.Dest, 0, 0, $160, $13F, Handles.Back, 0, 0, SRCCOPY);
   Photo := Graphics.TBitmap.Create;
   Photo.LoadFromFile(MAP.BitmapDirectory + Names^[Queue^[Index].Kind].Image);
   Handles.Source := Photo.Canvas.Handle;
   Handles.Dest := TV.tvimage.Canvas.Handle;
-  WinProcs.BitBlt(Handles.Dest, $36, $48, $7D, $7D, Handles.Source, 0, 0, $00CC0020);
+  WinProcs.BitBlt(Handles.Dest, $36, $48, $7D, $7D, Handles.Source, 0, 0, SRCCOPY);
   Photo.Free;
   if MAP.NewsCenterOnEvent = 1 then
   begin
     MarkerHandle := Marker.Canvas.Handle;
-    WinProcs.BitBlt(Handles.Dest, MarkerPos.X, MarkerPos.Y, $20, $20, MarkerHandle, 0, 0, $00CC0020);
+    WinProcs.BitBlt(Handles.Dest, MarkerPos.X, MarkerPos.Y, $20, $20, MarkerHandle, 0, 0, SRCCOPY);
   end;
   GFX.DrawBitmapText(Pointer(TV.tvimage), 9, $C0, $26, $87, 0, 1, Queue^[Index].DateText);
   GFX.DrawBitmapText(Pointer(TV.tvimage), $A, $18, $D6, $131, 0, 1, FormatNewsMessage(Index));
@@ -684,7 +684,7 @@ DATEN.ActivateModeButton
     DrawNewsEntry(Index);
     Handles.Source := Back.Canvas.Handle;
     Handles.Dest := TV.tvleiimage.Canvas.Handle;
-    WinProcs.BitBlt(Handles.Dest, 0, 0, $160, $10, Handles.Source, 0, 0, $00CC0020);
+    WinProcs.BitBlt(Handles.Dest, 0, 0, $160, $10, Handles.Source, 0, 0, SRCCOPY);
     GFX.DrawBitmapText(Pointer(TV.tvleiimage), $A, 0, 0, Bounds.Right - Bounds.Left,
       0, 1, PMonitorLabelText(MAP.NewsTitleTextPtr)^);
     MarkerHandle := Marker.Canvas.Handle;
@@ -775,7 +775,7 @@ SOUND.SetWaveOutputVolume
   begin
     Region := 2;
     WinProcs.BitBlt(Handles.Dest, Bounds.Rows[2].AX, Bounds.Rows[2].AY,
-      $20, $20, MarkerHandle, $24, 0, $00CC0020);
+      $20, $20, MarkerHandle, $24, 0, SRCCOPY);
     TV.tvimage.Refresh;
 
 {$IFDEF ENGLISH}
@@ -789,7 +789,7 @@ SOUND.PlaySoundEffect
   begin
     Region := 3;
     WinProcs.BitBlt(Handles.Dest, Bounds.Rows[3].AX, Bounds.Rows[3].AY,
-      $20, $20, MarkerHandle, $48, 0, $00CC0020);
+      $20, $20, MarkerHandle, $48, 0, SRCCOPY);
     TV.tvimage.Refresh;
 
 {$IFDEF ENGLISH}
@@ -815,7 +815,7 @@ SOUND.PlaySoundEffect
   begin
     Region := 4;
     WinProcs.BitBlt(Handles.Dest, Bounds.Rows[4].AX, Bounds.Rows[4].AY,
-      $20, $20, MarkerHandle, $6C, 0, $00CC0020);
+      $20, $20, MarkerHandle, $6C, 0, SRCCOPY);
     TV.tvimage.Refresh;
 
 {$IFDEF ENGLISH}
@@ -962,7 +962,7 @@ SOUND.SetWaveOutputVolume
     Region := 5;
     Handles.Source := Pictures[1].Canvas.Handle;
     Handles.Dest := TV.tvleiimage.Canvas.Handle;
-    WinProcs.BitBlt(Handles.Dest, 0, 0, $10, $10, Handles.Source, 0, 0, $00CC0020);
+    WinProcs.BitBlt(Handles.Dest, 0, 0, $10, $10, Handles.Source, 0, 0, SRCCOPY);
     TV.tvleiimage.Refresh;
   end;
   if IsMonitorControlHit(X, Y, 6) and (MAP.NewsMonitorInputReady = 1) then
@@ -1001,7 +1001,7 @@ begin
     CloseNewsMonitor;
   Handles.Source := Back.Canvas.Handle;
   Handles.Dest := TV.tvleiimage.Canvas.Handle;
-  WinProcs.BitBlt(Handles.Dest, 0, 0, $160, $10, Handles.Source, 0, 0, $00CC0020);
+  WinProcs.BitBlt(Handles.Dest, 0, 0, $160, $10, Handles.Source, 0, 0, SRCCOPY);
   GFX.DrawBitmapText(Pointer(TV.tvleiimage), $A, 0, 0, Bounds.Right - Bounds.Left,
     0, 1, PMonitorLabelText(MAP.NewsTitleTextPtr)^);
   TV.tvleiimage.Refresh;
@@ -1067,29 +1067,29 @@ SOUND.ApplyNewsVolume
       if MAP.NewsSpeechStartStateBytes[0] <> 0 then
         if TV.MediaPlayer2.Length <> TV.MediaPlayer2.Position then
         begin
-          WinProcs.BitBlt(Handles.Back, $F2, $75, $28, $10, Playback.SpriteCanvasHandle, Random(5) * $28, 0, $00CC0020);
-          WinProcs.BitBlt(Handles.Back, $F3, $5B, $28, $14, Playback.SpriteCanvasHandle, 0, $10, $00CC0020);
+          WinProcs.BitBlt(Handles.Back, $F2, $75, $28, $10, Playback.SpriteCanvasHandle, Random(5) * $28, 0, SRCCOPY);
+          WinProcs.BitBlt(Handles.Back, $F3, $5B, $28, $14, Playback.SpriteCanvasHandle, 0, $10, SRCCOPY);
           if Random($14) = 1 then
             WinProcs.BitBlt(Handles.Back, $F3, $5B, $28, $14, Playback.SpriteCanvasHandle, (Random(3) + 1) * $28, $10,
-              $00CC0020);
+              SRCCOPY);
           TV.tvimage.Refresh;
         end
         else
         begin
-          WinProcs.BitBlt(Handles.Back, $F2, $75, $28, $10, Playback.SpriteCanvasHandle, 0, 0, $00CC0020);
-          WinProcs.BitBlt(Handles.Back, $F3, $5B, $28, $14, Playback.SpriteCanvasHandle, 0, $10, $00CC0020);
+          WinProcs.BitBlt(Handles.Back, $F2, $75, $28, $10, Playback.SpriteCanvasHandle, 0, 0, SRCCOPY);
+          WinProcs.BitBlt(Handles.Back, $F3, $5B, $28, $14, Playback.SpriteCanvasHandle, 0, $10, SRCCOPY);
           TV.tvimage.Refresh;
         end
       else
       begin
-        WinProcs.BitBlt(Handles.Back, $F2, $75, $28, $10, Playback.SpriteCanvasHandle, 0, 0, $00CC0020);
-        WinProcs.BitBlt(Handles.Back, $F3, $5B, $28, $14, Playback.SpriteCanvasHandle, 0, $10, $00CC0020);
+        WinProcs.BitBlt(Handles.Back, $F2, $75, $28, $10, Playback.SpriteCanvasHandle, 0, 0, SRCCOPY);
+        WinProcs.BitBlt(Handles.Back, $F3, $5B, $28, $14, Playback.SpriteCanvasHandle, 0, $10, SRCCOPY);
         TV.tvimage.Refresh;
       end
     else
     begin
-      WinProcs.BitBlt(Handles.Back, $F2, $75, $28, $10, Playback.SpriteCanvasHandle, 0, 0, $00CC0020);
-      WinProcs.BitBlt(Handles.Back, $F3, $5B, $28, $14, Playback.SpriteCanvasHandle, 0, $10, $00CC0020);
+      WinProcs.BitBlt(Handles.Back, $F2, $75, $28, $10, Playback.SpriteCanvasHandle, 0, 0, SRCCOPY);
+      WinProcs.BitBlt(Handles.Back, $F3, $5B, $28, $14, Playback.SpriteCanvasHandle, 0, $10, SRCCOPY);
       TV.tvimage.Refresh;
     end;
     if MAP.NewsSpeechOpen = 1 then

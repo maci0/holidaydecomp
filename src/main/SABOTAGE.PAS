@@ -111,7 +111,7 @@ WinProcs.BitBlt(DestinationDC, Tables.SabotageControlBounds[ControlIndex].Left,
   Tables.SabotageControlBounds[ControlIndex].Top,
   Tables.SabotageControlBounds[ControlIndex].Right - Tables.SabotageControlBounds[ControlIndex].Left,
   Tables.SabotageControlBounds[ControlIndex].Bottom -
-  Tables.SabotageControlBounds[ControlIndex].Top, SourceDC, 0, 0, $00CC0020);
+  Tables.SabotageControlBounds[ControlIndex].Top, SourceDC, 0, 0, SRCCOPY);
 case ControlIndex of
  4: Schreibaufpressedbutton(ControlIndex,Captions.SabotageCancelButtonText^);
  6: Schreibaufpressedbutton(ControlIndex,Captions.SabotageApplyButtonText^);
@@ -331,7 +331,7 @@ Dest := Saboimage.Canvas.Handle;
 WinProcs.BitBlt(Dest, Tables.SabotageControlBounds[3].Left, Tables.SabotageControlBounds[3].Top,
   Tables.SabotageControlBounds[3].Right - Tables.SabotageControlBounds[3].Left,
   Tables.SabotageControlBounds[3].Bottom -
-  Tables.SabotageControlBounds[3].Top, Src, 0, 0, $00CC0020);
+  Tables.SabotageControlBounds[3].Top, Src, 0, 0, SRCCOPY);
 WindowState.PreviewBitmap.Free;
 TSabowin(WindowState.Form).Saboimage.Refresh;
 end;
@@ -349,7 +349,7 @@ WinProcs.BitBlt(DestinationDC, Tables.SabotageControlBounds[ControlIndex].Left,
   Tables.SabotageControlBounds[ControlIndex].Right - Tables.SabotageControlBounds[ControlIndex].Left,
   Tables.SabotageControlBounds[ControlIndex].Bottom -
   Tables.SabotageControlBounds[ControlIndex].Top, SourceDC, Tables.SabotageControlBounds[ControlIndex].Left,
-    Tables.SabotageControlBounds[ControlIndex].Top, $00CC0020);
+    Tables.SabotageControlBounds[ControlIndex].Top, SRCCOPY);
 end;
 
 { ADDRESS: MAIN 0x000534a2 }
@@ -371,7 +371,7 @@ Dest := Saboimage.Canvas.Handle;
 WinProcs.BitBlt(Dest, Tables.SabotageControlBounds[0].Left, Tables.SabotageControlBounds[0].Top,
   Tables.SabotageControlBounds[0].Right - Tables.SabotageControlBounds[0].Left,
   Tables.SabotageControlBounds[0].Bottom -
-  Tables.SabotageControlBounds[0].Top, Src, 0, 0, $00CC0020);
+  Tables.SabotageControlBounds[0].Top, Src, 0, 0, SRCCOPY);
 Textefestlegen;
 Saboimage.Refresh;
 

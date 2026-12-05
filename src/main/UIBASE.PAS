@@ -6,7 +6,7 @@ unit UIBASE;
 {$F+}
 interface
 
-uses ExtCtrls, Graphics;
+uses WinTypes, ExtCtrls, Graphics;
 
 type
 
@@ -565,7 +565,7 @@ procedure TBitmapControl.RestoreBackground(C:Pointer;var Back:TBitmap);
 var Dest,Src:Word;
 begin
  Dest:=TImage(C).Canvas.Handle;Src:=Back.Canvas.Handle;
- WinProcs.BitBlt(Dest,Left,Top,Width,Height,Src,Left,Top,$00CC0020);
+ WinProcs.BitBlt(Dest,Left,Top,Width,Height,Src,Left,Top,SRCCOPY);
 end;
 
 { ADDRESS: ENGLISH 0x00190181 }
@@ -584,9 +584,9 @@ procedure TBitmapPercentIndicator.Draw(C:Pointer);
 var Dest,Src:Word;
 begin
  Dest:=TImage(C).Canvas.Handle;Src:=BaseBitmap^.Canvas.Handle;
- WinProcs.BitBlt(Dest,Left,Top,Width,Height,Src,0,0,$00CC0020);
+ WinProcs.BitBlt(Dest,Left,Top,Width,Height,Src,0,0,SRCCOPY);
  Src:=OverlayBitmap^.Canvas.Handle;
- WinProcs.BitBlt(Dest,Left,Top,LongInt(Width)*Percent div 100,Height,Src,0,0,$00CC0020);
+ WinProcs.BitBlt(Dest,Left,Top,LongInt(Width)*Percent div 100,Height,Src,0,0,SRCCOPY);
 end;
 
 { ADDRESS: ENGLISH 0x001902a2 }
@@ -676,7 +676,7 @@ procedure TBitmapList.Draw(C:Pointer);
 var Dest,Src:Word;
 begin
  Dest:=TImage(C).Canvas.Handle;Src:=BackgroundBitmap^.Canvas.Handle;
- WinProcs.BitBlt(Dest,Left,Top,Width,Height,Src,0,0,$00CC0020);
+ WinProcs.BitBlt(Dest,Left,Top,Width,Height,Src,0,0,SRCCOPY);
 end;
 
 { ADDRESS: ENGLISH 0x00190552 }
@@ -716,7 +716,7 @@ begin
   else
     Src := R.NormalBitmap^.Canvas.Handle;
   WinProcs.BitBlt(Dest, R.Left, R.Top, R.Height, R.Height,
-    Src, 0, 0, $00CC0020);
+    Src, 0, 0, SRCCOPY);
 end;
 
 { ADDRESS: ENGLISH 0x00190666 }
@@ -833,7 +833,7 @@ begin
   else
     Src := R.NormalBitmap^.Canvas.Handle;
   WinProcs.BitBlt(Dest, R.Left, R.Top, R.Width, R.Height,
-    Src, 0, 0, $00CC0020);
+    Src, 0, 0, SRCCOPY);
 end;
 
 { ADDRESS: ENGLISH 0x00190958 }
@@ -896,32 +896,32 @@ begin
   Dest := TImage(C).Canvas.Handle;
   Src := POwnedBitmapReference(R.Images[TrackImageSlot])^.Canvas.Handle;
   if R.Horizontal <> 0 then
-    WinProcs.BitBlt(Dest,R.Left+R.Height,R.Top,R.Width-2*R.Height,R.Height,Src,0,0,$00CC0020)
+    WinProcs.BitBlt(Dest,R.Left+R.Height,R.Top,R.Width-2*R.Height,R.Height,Src,0,0,SRCCOPY)
   else
-    WinProcs.BitBlt(Dest,R.Left,R.Top+R.Width,R.Width,R.Height-2*R.Width,Src,0,0,$00CC0020);
+    WinProcs.BitBlt(Dest,R.Left,R.Top+R.Width,R.Width,R.Height-2*R.Width,Src,0,0,SRCCOPY);
   if R.InteractionState = SliderDecreaseArrow then
     Src := POwnedBitmapReference(R.Images[DecreasePressedImageSlot])^.Canvas.Handle
   else Src := POwnedBitmapReference(R.Images[DecreaseImageSlot])^.Canvas.Handle;
   if R.Horizontal <> 0 then
-    WinProcs.BitBlt(Dest,R.Left,R.Top,R.Height,R.Height,Src,0,0,$00CC0020)
+    WinProcs.BitBlt(Dest,R.Left,R.Top,R.Height,R.Height,Src,0,0,SRCCOPY)
   else
-    WinProcs.BitBlt(Dest,R.Left,R.Top,R.Width,R.Width,Src,0,0,$00CC0020);
+    WinProcs.BitBlt(Dest,R.Left,R.Top,R.Width,R.Width,Src,0,0,SRCCOPY);
   if R.InteractionState = SliderIncreaseArrow then
     Src := POwnedBitmapReference(R.Images[IncreasePressedImageSlot])^.Canvas.Handle
   else Src := POwnedBitmapReference(R.Images[IncreaseImageSlot])^.Canvas.Handle;
   if R.Horizontal <> 0 then
-    WinProcs.BitBlt(Dest,R.Left+R.Width-R.Height,R.Top,R.Height,R.Height,Src,0,0,$00CC0020)
+    WinProcs.BitBlt(Dest,R.Left+R.Width-R.Height,R.Top,R.Height,R.Height,Src,0,0,SRCCOPY)
   else
-    WinProcs.BitBlt(Dest,R.Left,R.Top+R.Height-R.Width,R.Width,R.Width,Src,0,0,$00CC0020);
+    WinProcs.BitBlt(Dest,R.Left,R.Top+R.Height-R.Width,R.Width,R.Width,Src,0,0,SRCCOPY);
   if R.Maximum - R.Minimum <> 0 then
   begin
     Src := POwnedBitmapReference(R.Images[ThumbImageSlot])^.Canvas.Handle;
     if R.Horizontal <> 0 then
       WinProcs.BitBlt(Dest, LongInt(R.Left+R.Height)+LongInt(R.Width-3*R.Height)*(R.Value-R.Minimum) div
-        (R.Maximum-R.Minimum), R.Top, R.Height, R.Height, Src, 0, 0, $00CC0020)
+        (R.Maximum-R.Minimum), R.Top, R.Height, R.Height, Src, 0, 0, SRCCOPY)
     else
       WinProcs.BitBlt(Dest, R.Left, LongInt(R.Top+R.Width)+LongInt(R.Height-3*R.Width)*(R.Value-R.Minimum) div
-        (R.Maximum-R.Minimum), R.Width, R.Width, Src, 0, 0, $00CC0020);
+        (R.Maximum-R.Minimum), R.Width, R.Width, Src, 0, 0, SRCCOPY);
   end;
 end;
 

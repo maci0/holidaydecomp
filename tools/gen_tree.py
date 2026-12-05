@@ -960,7 +960,7 @@ A.ButtonStripWorkBitmap.LoadFromFile(MAP.BitmapDirectory + 'auktknop.BMP');
 A.BlitSourceDC := A.ButtonStripWorkBitmap.Canvas.Handle;
 A.TransferBlitDC := TAuktionsform(A.Form).knopfimage.Canvas.Handle;
 WinProcs.BitBlt(A.TransferBlitDC, Tables.AuctionRegions[3].Left, Tables.AuctionRegions[3].Top, 102, 26,
-  A.BlitSourceDC, 0, 0, $00CC0020);
+  A.BlitSourceDC, 0, 0, SRCCOPY);
 A.ButtonStripWorkBitmap.Free;
 GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 201, 6, 100, 0, 1, A.Texts^[0]);
 GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 201, 18, 100, 0, 1, A.Texts^[11]);
@@ -974,7 +974,7 @@ A.ButtonStripWorkBitmap.LoadFromFile(MAP.BitmapDirectory + 'auktknop.BMP');
 A.BlitSourceDC := A.ButtonStripWorkBitmap.Canvas.Handle;
 A.TransferBlitDC := TAuktionsform(A.Form).knopfimage.Canvas.Handle;
 WinProcs.BitBlt(A.TransferBlitDC, Tables.AuctionRegions[3].Left, Tables.AuctionRegions[3].Top, 102, 26,
-  A.BlitSourceDC, 0, 0, $00CC0020);
+  A.BlitSourceDC, 0, 0, SRCCOPY);
 A.ButtonStripWorkBitmap.Free;
 GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 201, 6, 100, 0, 1,
   GFX.FormatScaledInteger(A.Amounts[0] div 20) + ' ' +
@@ -990,7 +990,7 @@ A.ButtonStripWorkBitmap.LoadFromFile(MAP.BitmapDirectory + 'auktknop.BMP');
 A.BlitSourceDC := A.ButtonStripWorkBitmap.Canvas.Handle;
 A.TransferBlitDC := TAuktionsform(A.Form).knopfimage.Canvas.Handle;
 WinProcs.BitBlt(A.TransferBlitDC, Tables.AuctionRegions[4].Left, Tables.AuctionRegions[4].Top, 102, 26,
-  A.BlitSourceDC, 0, 0, $00CC0020);
+  A.BlitSourceDC, 0, 0, SRCCOPY);
 A.ButtonStripWorkBitmap.Free;
 GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 201, 35, 100, 0, 1, A.Texts^[0]);
 GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 201, 46, 100, 0, 1, A.Texts^[1]);
@@ -1006,7 +1006,7 @@ end;""",
 A.PanelBitmapDC := A.AuctionPanelBitmap.Canvas.Handle;
 A.TransferBlitDC := TAuktionsform(A.Form).knopfimage.Canvas.Handle;
 WinProcs.BitBlt(A.TransferBlitDC, Tables.AuctionRegions[2].Left, Tables.AuctionRegions[2].Top, 340, 65, A.PanelBitmapDC, 0, 0,
-  $00CC0020);
+  SRCCOPY);
 GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 46, 8, 128, 0, 1, A.Texts^[8]);
 GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 46, 22, 128, 0, 1, GFX.FormatScaledInteger(A.Amounts[0]) + ' ' +
   R.Currency^);
@@ -1027,7 +1027,7 @@ end;""",
  A.PressedRegion := 6;
  A.BlitSourceDC := Graphics.TBitmap(MAP.ShutdownObjects[1]).Canvas.Handle;
  A.TransferBlitDC := TAuktionsform(A.Form).leiste.Canvas.Handle;
- WinProcs.BitBlt(A.TransferBlitDC, 0, 0, 16, 16, A.BlitSourceDC, 0, 0, $00CC0020);
+ WinProcs.BitBlt(A.TransferBlitDC, 0, 0, 16, 16, A.BlitSourceDC, 0, 0, SRCCOPY);
  TAuktionsform(A.Form).leiste.Refresh;
  ResolveAuctionWithComputerBid;
 end;
@@ -1130,7 +1130,7 @@ Dest := Saboimage.Canvas.Handle;
 WinProcs.BitBlt(Dest, Tables.SabotageControlBounds[0].Left, Tables.SabotageControlBounds[0].Top,
   Tables.SabotageControlBounds[0].Right - Tables.SabotageControlBounds[0].Left,
   Tables.SabotageControlBounds[0].Bottom -
-  Tables.SabotageControlBounds[0].Top, Src, 0, 0, $00CC0020);
+  Tables.SabotageControlBounds[0].Top, Src, 0, 0, SRCCOPY);
 Textefestlegen;
 Saboimage.Refresh;
 SOUND.PlaySoundEffect(13);""",
@@ -1186,7 +1186,7 @@ Dest := Saboimage.Canvas.Handle;
 WinProcs.BitBlt(Dest, Tables.SabotageControlBounds[3].Left, Tables.SabotageControlBounds[3].Top,
   Tables.SabotageControlBounds[3].Right - Tables.SabotageControlBounds[3].Left,
   Tables.SabotageControlBounds[3].Bottom -
-  Tables.SabotageControlBounds[3].Top, Src, 0, 0, $00CC0020);
+  Tables.SabotageControlBounds[3].Top, Src, 0, 0, SRCCOPY);
 WindowState.PreviewBitmap.Free;
 TSabowin(WindowState.Form).Saboimage.Refresh;""",
     ('TSabowin', 'Malbuttonpressed'): r"""DestinationDC := Saboimage.Canvas.Handle;
@@ -1198,7 +1198,7 @@ WinProcs.BitBlt(DestinationDC, Tables.SabotageControlBounds[ControlIndex].Left,
   Tables.SabotageControlBounds[ControlIndex].Top,
   Tables.SabotageControlBounds[ControlIndex].Right - Tables.SabotageControlBounds[ControlIndex].Left,
   Tables.SabotageControlBounds[ControlIndex].Bottom -
-  Tables.SabotageControlBounds[ControlIndex].Top, SourceDC, 0, 0, $00CC0020);
+  Tables.SabotageControlBounds[ControlIndex].Top, SourceDC, 0, 0, SRCCOPY);
 case ControlIndex of
  4: Schreibaufpressedbutton(ControlIndex,Captions.SabotageCancelButtonText^);
  6: Schreibaufpressedbutton(ControlIndex,Captions.SabotageApplyButtonText^);
@@ -1221,14 +1221,14 @@ WinProcs.BitBlt(DestinationDC, Tables.SabotageControlBounds[ControlIndex].Left,
   Tables.SabotageControlBounds[ControlIndex].Right - Tables.SabotageControlBounds[ControlIndex].Left,
   Tables.SabotageControlBounds[ControlIndex].Bottom -
   Tables.SabotageControlBounds[ControlIndex].Top, SourceDC, Tables.SabotageControlBounds[ControlIndex].Left,
-    Tables.SabotageControlBounds[ControlIndex].Top, $00CC0020);""",
+    Tables.SabotageControlBounds[ControlIndex].Top, SRCCOPY);""",
     ('TAuktionsform', 'knopfimageMouseUp'): r"""if (DATAVAL.GameFeatureFlags[3] <> 0) and not A.Active then begin
  if PointInAuctionRegion(X,Y,3) and (A.PressedRegion = 3) then begin
  A.Active := True;
 A.PanelBitmapDC := A.AuctionPanelBitmap.Canvas.Handle;
 A.TransferBlitDC := TAuktionsform(A.Form).knopfimage.Canvas.Handle;
 WinProcs.BitBlt(A.TransferBlitDC, Tables.AuctionRegions[2].Left, Tables.AuctionRegions[2].Top, 340, 65, A.PanelBitmapDC, 0, 0,
-  $00CC0020);
+  SRCCOPY);
 GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 46, 8, 128, 0, 1, A.Texts^[8]);
 GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 46, 22, 128, 0, 1, GFX.FormatScaledInteger(A.Amounts[0]) + ' ' +
   R.Currency^);
@@ -1249,7 +1249,7 @@ A.TitleStripWorkBitmap := Graphics.TBitmap.Create;
 A.TitleStripWorkBitmap.LoadFromFile(MAP.BitmapDirectory + 'auktleis.BMP');
 A.TransferBlitDC := A.TitleStripWorkBitmap.Canvas.Handle;
 A.BackgroundCopyDC := TAuktionsform(A.Form).leiste.Canvas.Handle;
-WinProcs.BitBlt(A.BackgroundCopyDC, 0, 0, 340, 16, A.TransferBlitDC, 0, 0, $00CC0020);
+WinProcs.BitBlt(A.BackgroundCopyDC, 0, 0, 340, 16, A.TransferBlitDC, 0, 0, SRCCOPY);
 A.TitleStripWorkBitmap.Free;
 GFX.DrawBitmapText(TAuktionsform(A.Form).leiste, 10, 0, 0, Tables.AuctionRegions[5].Right -
   Tables.AuctionRegions[5].Left, 0, 1,
@@ -2300,7 +2300,7 @@ end;""",
     begin
       Src := Graphics.TBitmap(MAP.LeftScrollPressedBitmap).Canvas.Handle;
       Dest := WOScrollbild.Canvas.Handle;
-      WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, $00CC0020);
+      WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, SRCCOPY);
       PMainWindowStateView(Self)^.LeftArrowPressed := 1;
       WOScrollbild.Refresh;
       StepHorizontalMapScrollbar(-1, PMainWindowStateView(Self)^);
@@ -2310,7 +2310,7 @@ end;""",
     begin
       Src := Graphics.TBitmap(MAP.RightScrollPressedBitmap).Canvas.Handle;
       Dest := WOScrollbild.Canvas.Handle;
-      WinProcs.BitBlt(Dest, WOScrollbild.Width - 16, 0, 16, 16, Src, 0, 0, $00CC0020);
+      WinProcs.BitBlt(Dest, WOScrollbild.Width - 16, 0, 16, 16, Src, 0, 0, SRCCOPY);
       PMainWindowStateView(Self)^.RightArrowPressed := 1;
       WOScrollbild.Refresh;
       StepHorizontalMapScrollbar(1, PMainWindowStateView(Self)^);
@@ -2366,7 +2366,7 @@ end;""",
     begin
       Src := Graphics.TBitmap(MAP.SharedBitmapSlots.UpPressedBitmap).Canvas.Handle;
       Dest := NSScrollbild.Canvas.Handle;
-      WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, $00CC0020);
+      WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, SRCCOPY);
       PMainWindowStateView(Self)^.UpArrowPressed := 1;
       NSScrollbild.Refresh;
       StepVerticalMapScrollbar(-1, PMainWindowStateView(Self)^);
@@ -2376,7 +2376,7 @@ end;""",
     begin
       Src := Graphics.TBitmap(MAP.SharedBitmapSlots.DownPressedBitmap).Canvas.Handle;
       Dest := NSScrollbild.Canvas.Handle;
-      WinProcs.BitBlt(Dest, 0, NSScrollbild.Height - 16, 16, 16, Src, 0, 0, $00CC0020);
+      WinProcs.BitBlt(Dest, 0, NSScrollbild.Height - 16, 16, 16, Src, 0, 0, SRCCOPY);
       PMainWindowStateView(Self)^.DownArrowPressed := 1;
       NSScrollbild.Refresh;
       StepVerticalMapScrollbar(1, PMainWindowStateView(Self)^);
@@ -2405,7 +2405,7 @@ end;""",
     Src := Graphics.TBitmap(MAP.SharedBitmapSlots.HorizontalTrackBitmap).Canvas.Handle;
     Dest := WOScrollbild.Canvas.Handle;
     WinProcs.BitBlt(Dest, WOScrollbild.Width - 16, 0, 16, 16,
-      Src, WOScrollbild.Width - 16, 0, $00CC0020);
+      Src, WOScrollbild.Width - 16, 0, SRCCOPY);
     PMainWindowStateView(Self)^.RightArrowPressed := 0;
     WOScrollbild.Refresh;
   end;
@@ -2413,7 +2413,7 @@ end;""",
   begin
     Src := Graphics.TBitmap(MAP.SharedBitmapSlots.HorizontalTrackBitmap).Canvas.Handle;
     Dest := WOScrollbild.Canvas.Handle;
-    WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, $00CC0020);
+    WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, SRCCOPY);
     PMainWindowStateView(Self)^.LeftArrowPressed := 0;
     WOScrollbild.Refresh;
   end;
@@ -2424,7 +2424,7 @@ end;""",
     Src := Graphics.TBitmap(MAP.SharedBitmapSlots.VerticalTrackBitmap).Canvas.Handle;
     Dest := NSScrollbild.Canvas.Handle;
     WinProcs.BitBlt(Dest, 0, NSScrollbild.Height - 16, 16, 16,
-      Src, 0, NSScrollbild.Height - 16, $00CC0020);
+      Src, 0, NSScrollbild.Height - 16, SRCCOPY);
     PMainWindowStateView(Self)^.DownArrowPressed := 0;
     NSScrollbild.Refresh;
   end;
@@ -2432,7 +2432,7 @@ end;""",
   begin
     Src := Graphics.TBitmap(MAP.SharedBitmapSlots.VerticalTrackBitmap).Canvas.Handle;
     Dest := NSScrollbild.Canvas.Handle;
-    WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, $00CC0020);
+    WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, SRCCOPY);
     PMainWindowStateView(Self)^.UpArrowPressed := 0;
     NSScrollbild.Refresh;
   end;
@@ -2464,7 +2464,7 @@ end;""",
   PEndMenuBitmap(@MAP.EndMenuResources.PressedButtonsBitmapPtr)^.LoadFromFile(MAP.BitmapDirectory + 'BilButPr.BMP');
   Src := PEndMenuBitmap(@MAP.EndMenuResources.BackgroundBitmapPtr)^.Canvas.Handle;
   Dest := EndeImage.Canvas.Handle;
-  WinProcs.BitBlt(Dest, 0, 0, Width, Height, Src, 0, 0, $00CC0020);
+  WinProcs.BitBlt(Dest, 0, 0, Width, Height, Src, 0, 0, SRCCOPY);
   DrawEndMenuCaptions(@PEndMenuReceiverByte(Self)^);
   EndeImage.Refresh;""",
     ("TEndeform", "EndeImageMouseUp"): r"""  if Button = mbLeft then
@@ -2871,7 +2871,7 @@ end;""",
   SourceDC:=TBitmap(PPointerSlot(@MAP.FileMenuState.BackgroundBitmapPtr)^).Canvas.Handle;
   DestDC:=TImage(PMenuImageView(Self)^.Image).Canvas.Handle;
   WinProcs.BitBlt(DestDC,0,0,TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).ClientWidth,
-   TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).ClientHeight,SourceDC,0,0,$00CC0020);
+   TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).ClientHeight,SourceDC,0,0,SRCCOPY);
   DrawFileMenuCaptions(@PMenuImageView(Self)^);
   DataVal.PNativeFileList(@PFileMenuControlView(Self)^.Scroll)^.Initialize(
    @MAP.ShutdownObjects[4],9,10,15,97,46,96,108);
@@ -3281,7 +3281,7 @@ end;""",
   begin
     Src := Graphics.TBitmap(MAP.SharedBitmapSlots.UpPressedBitmap).Canvas.Handle;
     Dest := NSScrollbild.Canvas.Handle;
-    WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, $00CC0020);
+    WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, SRCCOPY);
     State.ScrollUpPressed := 1;
     NSScrollbild.Refresh;
     SOUND.PlaySoundEffect(9);
@@ -3292,7 +3292,7 @@ end;""",
   begin
     Src := Graphics.TBitmap(MAP.SharedBitmapSlots.DownPressedBitmap).Canvas.Handle;
     Dest := NSScrollbild.Canvas.Handle;
-    WinProcs.BitBlt(Dest, 0, NSScrollbild.Height - 16, 16, 16, Src, 0, 0, $00CC0020);
+    WinProcs.BitBlt(Dest, 0, NSScrollbild.Height - 16, 16, 16, Src, 0, 0, SRCCOPY);
     State.ScrollDownPressed := 1;
     NSScrollbild.Refresh;
     SOUND.PlaySoundEffect(9);
@@ -3324,7 +3324,7 @@ end;""",
       State.ActiveControl := 2;
       Src := Graphics.TBitmap(MAP.ShutdownObjects[1]).Canvas.Handle;
       Dest := Ueberschriftbild.Canvas.Handle;
-      WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, $00CC0020);
+      WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, SRCCOPY);
       Ueberschriftbild.Refresh;
       SOUND.PlaySoundEffect(8);
     end;
@@ -3339,7 +3339,7 @@ end;""",
       else
         Src := Graphics.TBitmap(State.LargePressedHeadingBitmap).Canvas.Handle;
       Dest := Ueberschriftbild.Canvas.Handle;
-      WinProcs.BitBlt(Dest, State.LayoutControlBounds^[State.LayoutIndex, 3].Left, 0, 16, 16, Src, 0, 0, $00CC0020);
+      WinProcs.BitBlt(Dest, State.LayoutControlBounds^[State.LayoutIndex, 3].Left, 0, 16, 16, Src, 0, 0, SRCCOPY);
       Ueberschriftbild.Refresh;
       SOUND.PlaySoundEffect(8);
     end;
@@ -3402,7 +3402,7 @@ end;""",
     else
       Src := Graphics.TBitmap(Pointer(State.SlopeToggleBitmap)).Canvas.Handle;
     Dest := Umschaltbild.Canvas.Handle;
-    WinProcs.BitBlt(Dest, 0, 0, $10, $10, Src, 0, 0, $00CC0020);
+    WinProcs.BitBlt(Dest, 0, 0, $10, $10, Src, 0, 0, SRCCOPY);
     Umschaltbild.Refresh;
     PlaySoundEffect($A);
     State.ActiveControl := 0;
@@ -3414,7 +3414,7 @@ end;""",
       Src := Graphics.TBitmap(Pointer(State.PressedSlopeToggleBitmap)).Canvas.Handle;
     Dest := Umschaltbild.Canvas.Handle;
     State.ActiveControl := 4;
-    WinProcs.BitBlt(Dest, 0, 0, $10, $10, Src, 0, 0, $00CC0020);
+    WinProcs.BitBlt(Dest, 0, 0, $10, $10, Src, 0, 0, SRCCOPY);
     Umschaltbild.Refresh;
     PlaySoundEffect(8);
   end;""",
@@ -3594,7 +3594,7 @@ end;""",
   begin
     SourceHandle := TBitmap(LeftScrollPressedBitmap).Canvas.Handle;
     DestinationHandle := TImage(POverviewWindowView(Self)^.MenuImage).Canvas.Handle;
-    WinProcs.BitBlt(DestinationHandle, 0, 0, $10, $10, SourceHandle, 0, 0, $00CC0020);
+    WinProcs.BitBlt(DestinationHandle, 0, 0, $10, $10, SourceHandle, 0, 0, SRCCOPY);
     POverviewWindowView(Self)^.ActiveControl := $0C;
     TControl(POverviewWindowView(Self)^.MenuImage).Refresh;
     PlaySoundEffect(9);
@@ -3607,7 +3607,7 @@ end;""",
     DestinationHandle := TImage(POverviewWindowView(Self)^.MenuImage).Canvas.Handle;
     WinProcs.BitBlt(DestinationHandle,
       POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 14].Left, 0, $10, $10,
-        SourceHandle, 0, 0, $00CC0020);
+        SourceHandle, 0, 0, SRCCOPY);
     POverviewWindowView(Self)^.ActiveControl := $0E;
     TControl(POverviewWindowView(Self)^.MenuImage).Refresh;
     PlaySoundEffect(9);
@@ -3674,7 +3674,7 @@ end;""",
             SourceHandle,
             POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 21].Left -
     POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 16].Left,
-            0, $00CC0020);
+            0, SRCCOPY);
     DrawOverviewCloseCaption(POverviewWindowView(Self)^);
     POverviewWindowView(Self)^.ActiveControl := $15;
     TControl(POverviewWindowView(Self)^.MenuImage).Refresh;
@@ -5120,7 +5120,7 @@ def unit_source(
         iface.append("Dialogs")
     if index == 13 and 'OPTIONEN' not in iface:
         iface.append('OPTIONEN')
-    if index in (8, 14, 16, 23) and "WinTypes" not in iface:
+    if index in (8, 10, 14, 16, 17, 23, 24) and "WinTypes" not in iface:
         iface.insert(0, "WinTypes")
     if index in (4, 6, 7, 8, 11, 12, 13, 14, 16):
         iface.append("DATEN")

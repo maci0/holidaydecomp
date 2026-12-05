@@ -581,20 +581,20 @@ begin
     for PixelX := 0 to (Integer(RightPixel) - Integer(LeftPixel)) div AtlasBackdropWidth - 1 do
       WinProcs.BitBlt(DestinationHandle, PixelX * AtlasBackdropWidth + Integer(LeftPixel), PixelY *
     AtlasBackdropHeight + Integer(TopPixel),
-        AtlasBackdropWidth, AtlasBackdropHeight, SourceHandle, 0, 0, $00CC0020);
+        AtlasBackdropWidth, AtlasBackdropHeight, SourceHandle, 0, 0, SRCCOPY);
   for PixelY := 0 to (Integer(BottomPixel) - Integer(TopPixel)) div AtlasBackdropHeight - 1 do
     WinProcs.BitBlt(DestinationHandle,
       ((Integer(RightPixel) - Integer(LeftPixel)) div AtlasBackdropWidth) * AtlasBackdropWidth + Integer(LeftPixel),
       PixelY * AtlasBackdropHeight + Integer(TopPixel),
       Integer(RightPixel) - (((Integer(RightPixel) - Integer(LeftPixel)) div AtlasBackdropWidth) *
     AtlasBackdropWidth + Integer(LeftPixel)),
-      AtlasBackdropHeight, SourceHandle, 0, 0, $00CC0020);
+      AtlasBackdropHeight, SourceHandle, 0, 0, SRCCOPY);
   for PixelX := 0 to (Integer(RightPixel) - Integer(LeftPixel)) div AtlasBackdropWidth - 1 do
     WinProcs.BitBlt(DestinationHandle, PixelX * AtlasBackdropWidth + Integer(LeftPixel),
       ((Integer(BottomPixel) - Integer(TopPixel)) div AtlasBackdropHeight) * AtlasBackdropHeight + Integer(TopPixel),
       AtlasBackdropWidth, Integer(BottomPixel) - (((Integer(BottomPixel) - Integer(TopPixel)) div
     AtlasBackdropHeight) * AtlasBackdropHeight + Integer(TopPixel)),
-      SourceHandle, 0, 0, $00CC0020);
+      SourceHandle, 0, 0, SRCCOPY);
   WinProcs.BitBlt(DestinationHandle,
     ((Integer(RightPixel) - Integer(LeftPixel)) div AtlasBackdropWidth) * AtlasBackdropWidth + Integer(LeftPixel),
     ((Integer(BottomPixel) - Integer(TopPixel)) div AtlasBackdropHeight) * AtlasBackdropHeight + Integer(TopPixel),
@@ -602,7 +602,7 @@ begin
     AtlasBackdropWidth + Integer(LeftPixel)),
     Integer(BottomPixel) - (((Integer(BottomPixel) - Integer(TopPixel)) div AtlasBackdropHeight) *
     AtlasBackdropHeight + Integer(TopPixel)),
-    SourceHandle, 0, 0, $00CC0020);
+    SourceHandle, 0, 0, SRCCOPY);
   PixelY := Integer(TopPixel) - 2;
   while PixelY <= Integer(BottomPixel) + 2 do
   begin
@@ -613,7 +613,7 @@ begin
       if GFX.IsValidPackedMapPoint(MAP.PLongIntValue(@CellX)^) then
         if MAP.TerrainBaseKindMap^[CellX, CellY] <> 2 then
           WinProcs.BitBlt(DestinationHandle, PixelX - PixelRemainderX, PixelY - PixelRemainderY - 2,
-            2, 2, SourceHandle, AtlasX(CellX, CellY), AtlasY(CellX, CellY), $00CC0020);
+            2, 2, SourceHandle, AtlasX(CellX, CellY), AtlasY(CellX, CellY), SRCCOPY);
       PixelX := PixelX + 2;
     end;
     PixelY := PixelY + 2;
@@ -697,14 +697,14 @@ begin
     PMainViewportProjectionView(MainScreenFormPtr)^.ScrollCoordinateY - Integer(Window.MapScrollPixelY) -
     OutlineGeometry.Rows[ShortInt(MapFacing), 7],
     OutlineGeometry.Rows[ShortInt(MapFacing), 0], OutlineGeometry.Rows[ShortInt(MapFacing), 1], SourceHandle,
-    OutlineGeometry.Rows[ShortInt(MapFacing), 2], OutlineGeometry.Rows[ShortInt(MapFacing), 3], $008800C6);
+    OutlineGeometry.Rows[ShortInt(MapFacing), 2], OutlineGeometry.Rows[ShortInt(MapFacing), 3], SRCAND);
   WinProcs.BitBlt(DestinationHandle,
     (PMainViewportProjectionView(MainScreenFormPtr)^.ScrollCoordinateX * 2 - 1) -
     Integer(Window.MapScrollPixelX) - OutlineGeometry.Rows[ShortInt(MapFacing), 6],
     PMainViewportProjectionView(MainScreenFormPtr)^.ScrollCoordinateY - Integer(Window.MapScrollPixelY) -
     OutlineGeometry.Rows[ShortInt(MapFacing), 7],
     OutlineGeometry.Rows[ShortInt(MapFacing), 0], OutlineGeometry.Rows[ShortInt(MapFacing), 1], SourceHandle,
-    OutlineGeometry.Rows[ShortInt(MapFacing), 4], OutlineGeometry.Rows[ShortInt(MapFacing), 5], $00660046);
+    OutlineGeometry.Rows[ShortInt(MapFacing), 4], OutlineGeometry.Rows[ShortInt(MapFacing), 5], SRCINVERT);
 end;
 
 { ADDRESS: MAIN 0x00171485 }
@@ -886,7 +886,7 @@ begin
     DeltaY := Window.VerticalScrollMinimum - Integer(Window.MapScrollPixelY);
   WinProcs.BitBlt(DestinationHandle, Word(ClampNonNegative(-DeltaX)), Word(ClampNonNegative(-DeltaY)),
     Window.MapImageWidth - Abs(DeltaX), Window.MapImageHeight - Abs(DeltaY), DestinationHandle,
-    Word(ClampNonNegative(DeltaX)), Word(ClampNonNegative(DeltaY)), $00CC0020);
+    Word(ClampNonNegative(DeltaX)), Word(ClampNonNegative(DeltaY)), SRCCOPY);
   Window.MapScrollPixelX := Integer(Window.MapScrollPixelX) + DeltaX;
   Window.MapScrollPixelY := Integer(Window.MapScrollPixelY) + DeltaY;
   if DeltaX > 0 then
@@ -915,7 +915,7 @@ begin
       Src := Graphics.TBitmap(Pointer(State.PressedSlopeToggleBitmap)).Canvas.Handle;
     Dest := Umschaltbild.Canvas.Handle;
     State.ActiveControl := 4;
-    WinProcs.BitBlt(Dest, 0, 0, $10, $10, Src, 0, 0, $00CC0020);
+    WinProcs.BitBlt(Dest, 0, 0, $10, $10, Src, 0, 0, SRCCOPY);
     Umschaltbild.Refresh;
     PlaySoundEffect(8);
   end;
@@ -939,7 +939,7 @@ begin
     else
       Src := Graphics.TBitmap(Pointer(State.SlopeToggleBitmap)).Canvas.Handle;
     Dest := Umschaltbild.Canvas.Handle;
-    WinProcs.BitBlt(Dest, 0, 0, $10, $10, Src, 0, 0, $00CC0020);
+    WinProcs.BitBlt(Dest, 0, 0, $10, $10, Src, 0, 0, SRCCOPY);
     Umschaltbild.Refresh;
     PlaySoundEffect($A);
     State.ActiveControl := 0;
@@ -1006,8 +1006,8 @@ var SourceHandle, DestinationHandle: Word;
 begin
   SourceHandle := TBitmap(MAP.SharedBitmapSlots.ThumbBitmap).Canvas.Handle;
   DestinationHandle := TImage(Window.VerticalScrollImage).Canvas.Handle;
-  WinProcs.BitBlt(DestinationHandle, 0, Word(GetOverviewVerticalThumbY(Window)), $10, $13, SourceHandle, 0, $10, $008800C6);
-  WinProcs.BitBlt(DestinationHandle, 0, Word(GetOverviewVerticalThumbY(Window)), $10, $13, SourceHandle, $10, $10, $00660046);
+  WinProcs.BitBlt(DestinationHandle, 0, Word(GetOverviewVerticalThumbY(Window)), $10, $13, SourceHandle, 0, $10, SRCAND);
+  WinProcs.BitBlt(DestinationHandle, 0, Word(GetOverviewVerticalThumbY(Window)), $10, $13, SourceHandle, $10, $10, SRCINVERT);
   TImage(Window.VerticalScrollImage).Refresh;
 end;
 
@@ -1072,7 +1072,7 @@ begin
   begin
     Src := Graphics.TBitmap(MAP.SharedBitmapSlots.UpPressedBitmap).Canvas.Handle;
     Dest := NSScrollbild.Canvas.Handle;
-    WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, $00CC0020);
+    WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, SRCCOPY);
     State.ScrollUpPressed := 1;
     NSScrollbild.Refresh;
 
@@ -1089,7 +1089,7 @@ SOUND.PlaySoundEffect
   begin
     Src := Graphics.TBitmap(MAP.SharedBitmapSlots.DownPressedBitmap).Canvas.Handle;
     Dest := NSScrollbild.Canvas.Handle;
-    WinProcs.BitBlt(Dest, 0, NSScrollbild.Height - 16, 16, 16, Src, 0, 0, $00CC0020);
+    WinProcs.BitBlt(Dest, 0, NSScrollbild.Height - 16, 16, 16, Src, 0, 0, SRCCOPY);
     State.ScrollDownPressed := 1;
     NSScrollbild.Refresh;
 
@@ -1242,8 +1242,8 @@ var SourceHandle, DestinationHandle: Word;
 begin
   SourceHandle := TBitmap(MAP.SharedBitmapSlots.ThumbBitmap).Canvas.Handle;
   DestinationHandle := TImage(Window.MenuImage).Canvas.Handle;
-  WinProcs.BitBlt(DestinationHandle, Word(GetOverviewHorizontalThumbX(Window)), 0, $14, $10, SourceHandle, 0, 0, $008800C6);
-  WinProcs.BitBlt(DestinationHandle, Word(GetOverviewHorizontalThumbX(Window)), 0, $14, $10, SourceHandle, $14, 0, $00660046);
+  WinProcs.BitBlt(DestinationHandle, Word(GetOverviewHorizontalThumbX(Window)), 0, $14, $10, SourceHandle, 0, 0, SRCAND);
+  WinProcs.BitBlt(DestinationHandle, Word(GetOverviewHorizontalThumbX(Window)), 0, $14, $10, SourceHandle, $14, 0, SRCINVERT);
   TImage(Window.MenuImage).Refresh;
 end;
 
@@ -1308,7 +1308,7 @@ begin
   begin
     SourceHandle := TBitmap(LeftScrollPressedBitmap).Canvas.Handle;
     DestinationHandle := TImage(POverviewWindowView(Self)^.MenuImage).Canvas.Handle;
-    WinProcs.BitBlt(DestinationHandle, 0, 0, $10, $10, SourceHandle, 0, 0, $00CC0020);
+    WinProcs.BitBlt(DestinationHandle, 0, 0, $10, $10, SourceHandle, 0, 0, SRCCOPY);
     POverviewWindowView(Self)^.ActiveControl := $0C;
     TControl(POverviewWindowView(Self)^.MenuImage).Refresh;
     PlaySoundEffect(9);
@@ -1321,7 +1321,7 @@ begin
     DestinationHandle := TImage(POverviewWindowView(Self)^.MenuImage).Canvas.Handle;
     WinProcs.BitBlt(DestinationHandle,
       POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 14].Left, 0, $10, $10,
-        SourceHandle, 0, 0, $00CC0020);
+        SourceHandle, 0, 0, SRCCOPY);
     POverviewWindowView(Self)^.ActiveControl := $0E;
     TControl(POverviewWindowView(Self)^.MenuImage).Refresh;
     PlaySoundEffect(9);
@@ -1388,7 +1388,7 @@ begin
             SourceHandle,
             POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 21].Left -
     POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 16].Left,
-            0, $00CC0020);
+            0, SRCCOPY);
     DrawOverviewCloseCaption(POverviewWindowView(Self)^);
     POverviewWindowView(Self)^.ActiveControl := $15;
     TControl(POverviewWindowView(Self)^.MenuImage).Refresh;
@@ -1499,7 +1499,7 @@ begin
       $20, $20, SourceHandle,
       Window.PressedLayerAtlasBounds^[Window.SelectedLayerControl].Left,
       Window.PressedLayerAtlasBounds^[Window.SelectedLayerControl].Top,
-      $00CC0020);
+      SRCCOPY);
   end;
   TImage(Window.MenuImage).Refresh;
   RedrawWholeOverview(Window);
@@ -1521,7 +1521,7 @@ begin
     Integer(Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].Top) + 1,
     SourceHandle,
     Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].Left,
-    Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].Top, $00CC0020);
+    Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].Top, SRCCOPY);
 end;
 
 { ADDRESS: MAIN 0x00173363 }
@@ -1547,7 +1547,7 @@ begin
     Integer(Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].Left) + 1,
     Integer(Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].Bottom) -
     Integer(Window.LayoutControlBounds^[Window.LayoutIndex, ControlIndex].Top) + 1,
-    SourceHandle, 0, 0, $00CC0020);
+    SourceHandle, 0, 0, SRCCOPY);
 end;
 
 { ADDRESS: MAIN 0x00173553 }
@@ -1681,7 +1681,7 @@ begin
       State.ActiveControl := 2;
       Src := Graphics.TBitmap(MAP.ShutdownObjects[1]).Canvas.Handle;
       Dest := Ueberschriftbild.Canvas.Handle;
-      WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, $00CC0020);
+      WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, SRCCOPY);
       Ueberschriftbild.Refresh;
 
 {$IFDEF ENGLISH}
@@ -1702,7 +1702,7 @@ SOUND.PlaySoundEffect
       else
         Src := Graphics.TBitmap(State.LargePressedHeadingBitmap).Canvas.Handle;
       Dest := Ueberschriftbild.Canvas.Handle;
-      WinProcs.BitBlt(Dest, State.LayoutControlBounds^[State.LayoutIndex, 3].Left, 0, 16, 16, Src, 0, 0, $00CC0020);
+      WinProcs.BitBlt(Dest, State.LayoutControlBounds^[State.LayoutIndex, 3].Left, 0, 16, 16, Src, 0, 0, SRCCOPY);
       Ueberschriftbild.Refresh;
 
 {$IFDEF ENGLISH}

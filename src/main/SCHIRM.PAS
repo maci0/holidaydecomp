@@ -531,7 +531,7 @@ begin
   Src := Graphics.TBitmap(MAP.SharedBitmapSlots.VerticalTrackBitmap).Canvas.Handle;
   Dest := TImage(PMainWindowStateView(Window)^.VerticalScrollbarImage).Canvas.Handle;
   WinProcs.BitBlt(Dest, 0, 0, TImage(PMainWindowStateView(Window)^.VerticalScrollbarImage).Width,
-    TImage(PMainWindowStateView(Window)^.VerticalScrollbarImage).Height, Src, 0, 0, $00CC0020);
+    TImage(PMainWindowStateView(Window)^.VerticalScrollbarImage).Height, Src, 0, 0, SRCCOPY);
 end;
 
 { ADDRESS: MAIN 0x00040b0f }
@@ -567,9 +567,9 @@ begin
   Src := Graphics.TBitmap(MAP.SharedBitmapSlots.ThumbBitmap).Canvas.Handle;
   Dest := TImage(Window.VerticalScrollbarImage).Canvas.Handle;
   WinProcs.BitBlt(Dest, 0, Integer(VerticalMapScrollbarThumbY(Window)), 16, 20,
-    Src, 0, 16, $008800C6);
+    Src, 0, 16, SRCAND);
   WinProcs.BitBlt(Dest, 0, Integer(VerticalMapScrollbarThumbY(Window)), 16, 20,
-    Src, 16, 16, $00660046);
+    Src, 16, 16, SRCINVERT);
   TImage(Window.VerticalScrollbarImage).Refresh;
 end;
 
@@ -581,7 +581,7 @@ begin
   Src := Graphics.TBitmap(MAP.SharedBitmapSlots.VerticalTrackBitmap).Canvas.Handle;
   Dest := TImage(PMainWindowStateView(Window)^.VerticalScrollbarImage).Canvas.Handle;
   WinProcs.BitBlt(Dest, 0, Integer(VerticalMapScrollbarThumbY(PMainWindowStateView(Window)^)), 16, 20,
-    Src, 0, Integer(VerticalMapScrollbarThumbY(PMainWindowStateView(Window)^)), $00CC0020);
+    Src, 0, Integer(VerticalMapScrollbarThumbY(PMainWindowStateView(Window)^)), SRCCOPY);
 end;
 
 { ADDRESS: MAIN 0x00040cf7 }
@@ -614,7 +614,7 @@ begin
     begin
       Src := Graphics.TBitmap(MAP.SharedBitmapSlots.UpPressedBitmap).Canvas.Handle;
       Dest := NSScrollbild.Canvas.Handle;
-      WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, $00CC0020);
+      WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, SRCCOPY);
       PMainWindowStateView(Self)^.UpArrowPressed := 1;
       NSScrollbild.Refresh;
       StepVerticalMapScrollbar(-1, PMainWindowStateView(Self)^);
@@ -624,7 +624,7 @@ begin
     begin
       Src := Graphics.TBitmap(MAP.SharedBitmapSlots.DownPressedBitmap).Canvas.Handle;
       Dest := NSScrollbild.Canvas.Handle;
-      WinProcs.BitBlt(Dest, 0, NSScrollbild.Height - 16, 16, 16, Src, 0, 0, $00CC0020);
+      WinProcs.BitBlt(Dest, 0, NSScrollbild.Height - 16, 16, 16, Src, 0, 0, SRCCOPY);
       PMainWindowStateView(Self)^.DownArrowPressed := 1;
       NSScrollbild.Refresh;
       StepVerticalMapScrollbar(1, PMainWindowStateView(Self)^);
@@ -678,7 +678,7 @@ begin
     Src := Graphics.TBitmap(MAP.SharedBitmapSlots.VerticalTrackBitmap).Canvas.Handle;
     Dest := NSScrollbild.Canvas.Handle;
     WinProcs.BitBlt(Dest, 0, NSScrollbild.Height - 16, 16, 16,
-      Src, 0, NSScrollbild.Height - 16, $00CC0020);
+      Src, 0, NSScrollbild.Height - 16, SRCCOPY);
     PMainWindowStateView(Self)^.DownArrowPressed := 0;
     NSScrollbild.Refresh;
   end;
@@ -686,7 +686,7 @@ begin
   begin
     Src := Graphics.TBitmap(MAP.SharedBitmapSlots.VerticalTrackBitmap).Canvas.Handle;
     Dest := NSScrollbild.Canvas.Handle;
-    WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, $00CC0020);
+    WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, SRCCOPY);
     PMainWindowStateView(Self)^.UpArrowPressed := 0;
     NSScrollbild.Refresh;
   end;
@@ -706,7 +706,7 @@ begin
   Src := Graphics.TBitmap(MAP.SharedBitmapSlots.HorizontalTrackBitmap).Canvas.Handle;
   Dest := TImage(PMainWindowStateView(Window)^.HorizontalScrollbarImage).Canvas.Handle;
   WinProcs.BitBlt(Dest, 0, 0, TImage(PMainWindowStateView(Window)^.HorizontalScrollbarImage).Width,
-    TImage(PMainWindowStateView(Window)^.HorizontalScrollbarImage).Height, Src, 0, 0, $00CC0020);
+    TImage(PMainWindowStateView(Window)^.HorizontalScrollbarImage).Height, Src, 0, 0, SRCCOPY);
 end;
 
 { ADDRESS: MAIN 0x00041297 }
@@ -742,9 +742,9 @@ begin
   Src := Graphics.TBitmap(MAP.SharedBitmapSlots.ThumbBitmap).Canvas.Handle;
   Dest := TImage(Window.HorizontalScrollbarImage).Canvas.Handle;
   WinProcs.BitBlt(Dest, Integer(HorizontalMapScrollbarThumbX(Window)), 0, 20, 16,
-    Src, 0, 0, $008800C6);
+    Src, 0, 0, SRCAND);
   WinProcs.BitBlt(Dest, Integer(HorizontalMapScrollbarThumbX(Window)), 0, 20, 16,
-    Src, 20, 0, $00660046);
+    Src, 20, 0, SRCINVERT);
   TImage(Window.HorizontalScrollbarImage).Refresh;
 end;
 
@@ -756,7 +756,7 @@ begin
   Src := Graphics.TBitmap(MAP.SharedBitmapSlots.HorizontalTrackBitmap).Canvas.Handle;
   Dest := TImage(PMainWindowStateView(Window)^.HorizontalScrollbarImage).Canvas.Handle;
   WinProcs.BitBlt(Dest, Integer(HorizontalMapScrollbarThumbX(PMainWindowStateView(Window)^)), 0, 20, 16,
-    Src, Integer(HorizontalMapScrollbarThumbX(PMainWindowStateView(Window)^)), 0, $00CC0020);
+    Src, Integer(HorizontalMapScrollbarThumbX(PMainWindowStateView(Window)^)), 0, SRCCOPY);
 end;
 
 { ADDRESS: MAIN 0x0004147f }
@@ -789,7 +789,7 @@ begin
     begin
       Src := Graphics.TBitmap(MAP.LeftScrollPressedBitmap).Canvas.Handle;
       Dest := WOScrollbild.Canvas.Handle;
-      WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, $00CC0020);
+      WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, SRCCOPY);
       PMainWindowStateView(Self)^.LeftArrowPressed := 1;
       WOScrollbild.Refresh;
       StepHorizontalMapScrollbar(-1, PMainWindowStateView(Self)^);
@@ -799,7 +799,7 @@ begin
     begin
       Src := Graphics.TBitmap(MAP.RightScrollPressedBitmap).Canvas.Handle;
       Dest := WOScrollbild.Canvas.Handle;
-      WinProcs.BitBlt(Dest, WOScrollbild.Width - 16, 0, 16, 16, Src, 0, 0, $00CC0020);
+      WinProcs.BitBlt(Dest, WOScrollbild.Width - 16, 0, 16, 16, Src, 0, 0, SRCCOPY);
       PMainWindowStateView(Self)^.RightArrowPressed := 1;
       WOScrollbild.Refresh;
       StepHorizontalMapScrollbar(1, PMainWindowStateView(Self)^);
@@ -853,7 +853,7 @@ begin
     Src := Graphics.TBitmap(MAP.SharedBitmapSlots.HorizontalTrackBitmap).Canvas.Handle;
     Dest := WOScrollbild.Canvas.Handle;
     WinProcs.BitBlt(Dest, WOScrollbild.Width - 16, 0, 16, 16,
-      Src, WOScrollbild.Width - 16, 0, $00CC0020);
+      Src, WOScrollbild.Width - 16, 0, SRCCOPY);
     PMainWindowStateView(Self)^.RightArrowPressed := 0;
     WOScrollbild.Refresh;
   end;
@@ -861,7 +861,7 @@ begin
   begin
     Src := Graphics.TBitmap(MAP.SharedBitmapSlots.HorizontalTrackBitmap).Canvas.Handle;
     Dest := WOScrollbild.Canvas.Handle;
-    WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, $00CC0020);
+    WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, SRCCOPY);
     PMainWindowStateView(Self)^.LeftArrowPressed := 0;
     WOScrollbild.Refresh;
   end;

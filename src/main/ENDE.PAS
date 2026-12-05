@@ -94,7 +94,7 @@ begin
       PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Top + 1,
     Src,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Left,
-    PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Top, $00CC0020);
+    PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Top, SRCCOPY);
 end;
 
 { ADDRESS: MAIN 0x00043588 }
@@ -187,7 +187,7 @@ begin
       PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Left + 1,
     PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Bottom -
       PEndMenuBoundsRows(@FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset])^[ButtonIndex].Top + 1,
-    Src, 0, 0, $00CC0020);
+    Src, 0, 0, SRCCOPY);
   case ButtonIndex of
   6: DrawPressedEndMenuButtonCaption(ButtonIndex, PEndMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[3], @Window^);
   4: DrawPressedEndMenuButtonCaption(ButtonIndex, PEndMenuCaptions(MAP.SharedTextPointers.CommonCaptionsPtr)^[4], @Window^);
@@ -400,7 +400,7 @@ begin
   PEndMenuBitmap(@MAP.EndMenuResources.PressedButtonsBitmapPtr)^.LoadFromFile(MAP.BitmapDirectory + 'BilButPr.BMP');
   Src := PEndMenuBitmap(@MAP.EndMenuResources.BackgroundBitmapPtr)^.Canvas.Handle;
   Dest := EndeImage.Canvas.Handle;
-  WinProcs.BitBlt(Dest, 0, 0, Width, Height, Src, 0, 0, $00CC0020);
+  WinProcs.BitBlt(Dest, 0, 0, Width, Height, Src, 0, 0, SRCCOPY);
   DrawEndMenuCaptions(@PEndMenuReceiverByte(Self)^);
   EndeImage.Refresh;
 end;

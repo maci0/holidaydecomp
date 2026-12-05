@@ -358,9 +358,9 @@ var
 begin
   Unused:=0;
   BitBlt(TImage(Menu^.Image).Canvas.Handle,0,47,290,201,
-    Menu^.BackgroundBitmap.Canvas.Handle,0,47,$00CC0020);
+    Menu^.BackgroundBitmap.Canvas.Handle,0,47,SRCCOPY);
   BitBlt(TImage(Menu^.Image).Canvas.Handle,200,265,67,16,
-    Menu^.BackgroundBitmap.Canvas.Handle,200,67,$00CC0020);
+    Menu^.BackgroundBitmap.Canvas.Handle,200,67,SRCCOPY);
   case Mode of
     0,1:begin
       A:=RootA;
@@ -407,12 +407,12 @@ begin
           BitBlt(TImage(Menu^.Image).Canvas.Handle,108,Count*16+47,32,16,
             Menu^.MenuOffBitmap.Canvas.Handle,
             (9-(((LongInt(Quantity)*100 div PUpperMenuKinds(BuildingAttributesPtr)^[Kind].Weight)-1) div 10))*32,0,
-            $00CC0020);
+            SRCCOPY);
           DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],108,Count*16+48,32,0,1,
             IntToStr(LongInt(Quantity)*100 div PUpperMenuKinds(BuildingAttributesPtr)^[Kind].Weight));
           BitBlt(TImage(Menu^.Image).Canvas.Handle,180,Count*16+47,32,16,
             Menu^.MenuOffBitmap.Canvas.Handle,
-            (9-(((LongInt(State)*100 div 127)-1) div 10))*32,0,$00CC0020);
+            (9-(((LongInt(State)*100 div 127)-1) div 10))*32,0,SRCCOPY);
           DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],180,Count*16+48,32,0,1,
             IntToStr(LongInt(State)*100 div 127));
           DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],190,Count*16+48,100,0,2,
@@ -425,12 +425,12 @@ begin
             PUpperMenuNames(BuildingShortNamesPtr)^[Kind]);
           BitBlt(TImage(Menu^.Image).Canvas.Handle,108,Count*16+47,32,16,
             Menu^.MenuOffBitmap.Canvas.Handle,
-            (9-((Integer(CapacityPercent)-1) div 10))*32,0,$00CC0020);
+            (9-((Integer(CapacityPercent)-1) div 10))*32,0,SRCCOPY);
           DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],108,Count*16+48,32,0,1,
             IntToStr(LongInt(CapacityPercent)));
           BitBlt(TImage(Menu^.Image).Canvas.Handle,180,Count*16+47,32,16,
             Menu^.MenuOffBitmap.Canvas.Handle,
-            (9-(((LongInt(State)*100 div 127)-1) div 10))*32,0,$00CC0020);
+            (9-(((LongInt(State)*100 div 127)-1) div 10))*32,0,SRCCOPY);
           DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],180,Count*16+48,32,0,1,
             IntToStr(LongInt(State)*100 div 127));
           DrawBitmapText(Menu^.Image,Colors.Values[Index=Selected],190,Count*16+48,100,0,2,
@@ -487,13 +487,13 @@ begin
   for I := 0 to 10 do
     if I < 7 then
       BitBlt(Menu^.Image.Canvas.Handle,I*25+8,286,25,25,
-        SourceDC,I*25+264,0,$00CC0020)
+        SourceDC,I*25+264,0,SRCCOPY)
     else
       BitBlt(Menu^.Image.Canvas.Handle,I*25+8,286,25,25,
-        SourceDC,(I+1)*25+264,0,$00CC0020);
+        SourceDC,(I+1)*25+264,0,SRCCOPY);
   SourceDC := Graphics.TBitmap(SharedBitmapSlots.ButtonBitmap).Canvas.Handle;
   BitBlt(Menu^.Image.Canvas.Handle,184,249,99,16,
-    Menu^.Bitmap.Canvas.Handle,184,249,$00CC0020);
+    Menu^.Bitmap.Canvas.Handle,184,249,SRCCOPY);
   case SelectedMode of
     0,1: begin
            DrawBitmapText(Menu^.Image,9,180,249,103,0,1,
@@ -506,14 +506,14 @@ begin
   if SelectedMode < 7 then
   begin
     BitBlt(Menu^.Image.Canvas.Handle,SelectedMode*25+8,286,25,25,
-      SourceDC,SelectedMode*25+264,0,$00CC0020);
+      SourceDC,SelectedMode*25+264,0,SRCCOPY);
     Menu^.ScrollValue := 0;
     DrawMenuRows(SelectedMode);
   end
   else
   begin
     BitBlt(Menu^.Image.Canvas.Handle,(SelectedMode-1)*25+8,286,25,25,
-      SourceDC,SelectedMode*25+264,0,$00CC0020);
+      SourceDC,SelectedMode*25+264,0,SRCCOPY);
     Menu^.ScrollValue := 0;
     DrawMenuRows(SelectedMode);
   end;
