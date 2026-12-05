@@ -272,45 +272,25 @@ end;
 
 { ADDRESS: MAIN 0x000c0151 }
 procedure TOptionsCloseButton.Activate;
-type
-  TOptionsFormSlotView = packed record
-    Pad: array[0..7] of Byte;
-    Value: TOptionenform;
-  end;
-var
-  Options: TOptionsFormSlotView absolute MAP.MapFileCacheAndOptionsStorage;
 begin
-  Options.Value.CloseOptionsWindow;
+  TOptionenform(MAP.OptionsFormSlot.FormPtr).CloseOptionsWindow;
 end;
 
 { ADDRESS: MAIN 0x000c0163 }
 procedure TOptionsDoneButton.Activate;
-type
-  TOptionsFormSlotView = packed record
-    Pad: array[0..7] of Byte;
-    Value: TOptionenform;
-  end;
-var
-  Options: TOptionsFormSlotView absolute MAP.MapFileCacheAndOptionsStorage;
 begin
-  Options.Value.CloseOptionsWindow;
+  TOptionenform(MAP.OptionsFormSlot.FormPtr).CloseOptionsWindow;
 end;
 
 { ADDRESS: MAIN 0x000c0175 }
 procedure TOptionsScoresButton.Activate;
-type
-  TOptionsControlSlotView = packed record
-    Pad: array[0..7] of Byte;
-    Root: TControl;
-  end;
 var
   SourceControl: TControl absolute MAP.HighscoreFormPtr;
-  Options: TOptionsControlSlotView absolute MAP.MapFileCacheAndOptionsStorage;
 begin
   HIGHSCOR.ShowHighScoreWindow(DATMENU.PScoreBitmapView(MAP.HighscoreFormPtr)^);
   DATMENU.PScoreBitmapView(MAP.HighscoreFormPtr)^.ReturnToOptions := 1;
   SourceControl.Enabled := True;
-  Options.Root.Enabled := False;
+  TControl(MAP.OptionsFormSlot.FormPtr).Enabled := False;
 end;
 
 { ADDRESS: MAIN 0x000c01ab }
@@ -548,12 +528,6 @@ end;
 
 { ADDRESS: MAIN 0x000c05cb }
 procedure TOptionsAnimationsEnabledToggle.Activate;
-type
-  POptionsMain = ^TOptionsMain;
-  TOptionsMain = packed record
-    Pad: array[0..$183] of Byte;
-    Image: TControl;
-  end;
 begin
   DATEN.Data0000_004E[7] := Selected;
   if DATEN.Data0000_004E[7] <> 0 then
@@ -564,8 +538,8 @@ begin
     ANIM.RenderAnimationFrame
   else
   begin
-    SCHIRM.RedrawMainMap(@POptionsMain(MAP.MainScreenFormPtr)^);
-    POptionsMain(MAP.MainScreenFormPtr)^.Image.Refresh;
+    SCHIRM.RedrawMainMap(@SCHIRM.PMainWindowStateView(MAP.MainScreenFormPtr)^);
+    TControl(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild).Refresh;
   end;
 end;
 
@@ -587,101 +561,44 @@ end;
 
 { ADDRESS: MAIN 0x000c0656 }
 procedure TOptionsOwnershipOverlayToggle.Activate;
-type
-  POptionsMain = ^TOptionsMain;
-  TOptionsMain = packed record
-    Pad: array[0..$183] of Byte;
-    Image: TControl;
-  end;
-  POptionsWidgetView = ^TOptionsWidgetView;
-  TOptionsWidgetView = packed record
-    Pad0: array[0..$17B] of Byte;
-    OptionsImagePtr: LongInt;
-    Pad180: array[0..$2A7F] of Byte;
-    MapOverlayToggles: array[0..2] of packed array[0..$117] of Byte;
-  end;
-  TOptionsFormSlotView = packed record
-    Pad: array[0..7] of Byte;
-    Value: POptionsWidgetView;
-  end;
-var
-  Cell: TOptionsFormSlotView absolute MAP.MapFileCacheAndOptionsStorage;
 begin
   DATEN.MapOverlayFlags[0] := 1;
   DATEN.MapOverlayFlags[1] := 0;
-  with Cell.Value^ do
+  with TOptionenform(MAP.OptionsFormSlot.FormPtr) do
   begin
-    UIBASE.PBitmapToggle(@MapOverlayToggles[1])^.ClearSelection(Pointer(OptionsImagePtr));
-    UIBASE.PBitmapToggle(@MapOverlayToggles[2])^.ClearSelection(Pointer(OptionsImagePtr));
+    DamageOverlayToggle.ClearSelection(Pointer(bild));
+    NoOverlayToggle.ClearSelection(Pointer(bild));
   end;
-  SCHIRM.RedrawMainMap(@POptionsMain(MAP.MainScreenFormPtr)^);
-  POptionsMain(MAP.MainScreenFormPtr)^.Image.Refresh;
+  SCHIRM.RedrawMainMap(@SCHIRM.PMainWindowStateView(MAP.MainScreenFormPtr)^);
+  TControl(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild).Refresh;
 end;
 
 { ADDRESS: MAIN 0x000c06ba }
 procedure TOptionsDamageOverlayToggle.Activate;
-type
-  POptionsMain = ^TOptionsMain;
-  TOptionsMain = packed record
-    Pad: array[0..$183] of Byte;
-    Image: TControl;
-  end;
-  POptionsWidgetView = ^TOptionsWidgetView;
-  TOptionsWidgetView = packed record
-    Pad0: array[0..$17B] of Byte;
-    OptionsImagePtr: LongInt;
-    Pad180: array[0..$2A7F] of Byte;
-    MapOverlayToggles: array[0..2] of packed array[0..$117] of Byte;
-  end;
-  TOptionsFormSlotView = packed record
-    Pad: array[0..7] of Byte;
-    Value: POptionsWidgetView;
-  end;
-var
-  Cell: TOptionsFormSlotView absolute MAP.MapFileCacheAndOptionsStorage;
 begin
   DATEN.MapOverlayFlags[0] := 0;
   DATEN.MapOverlayFlags[1] := 1;
-  with Cell.Value^ do
+  with TOptionenform(MAP.OptionsFormSlot.FormPtr) do
   begin
-    UIBASE.PBitmapToggle(@MapOverlayToggles[0])^.ClearSelection(Pointer(OptionsImagePtr));
-    UIBASE.PBitmapToggle(@MapOverlayToggles[2])^.ClearSelection(Pointer(OptionsImagePtr));
+    OwnershipOverlayToggle.ClearSelection(Pointer(bild));
+    NoOverlayToggle.ClearSelection(Pointer(bild));
   end;
-  SCHIRM.RedrawMainMap(@POptionsMain(MAP.MainScreenFormPtr)^);
-  POptionsMain(MAP.MainScreenFormPtr)^.Image.Refresh;
+  SCHIRM.RedrawMainMap(@SCHIRM.PMainWindowStateView(MAP.MainScreenFormPtr)^);
+  TControl(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild).Refresh;
 end;
 
 { ADDRESS: MAIN 0x000c071e }
 procedure TOptionsNoOverlayToggle.Activate;
-type
-  POptionsMain = ^TOptionsMain;
-  TOptionsMain = packed record
-    Pad: array[0..$183] of Byte;
-    Image: TControl;
-  end;
-  POptionsWidgetView = ^TOptionsWidgetView;
-  TOptionsWidgetView = packed record
-    Pad0: array[0..$17B] of Byte;
-    OptionsImagePtr: LongInt;
-    Pad180: array[0..$2A7F] of Byte;
-    MapOverlayToggles: array[0..2] of packed array[0..$117] of Byte;
-  end;
-  TOptionsFormSlotView = packed record
-    Pad: array[0..7] of Byte;
-    Value: POptionsWidgetView;
-  end;
-var
-  Cell: TOptionsFormSlotView absolute MAP.MapFileCacheAndOptionsStorage;
 begin
   DATEN.MapOverlayFlags[0] := 0;
   DATEN.MapOverlayFlags[1] := 0;
-  with Cell.Value^ do
+  with TOptionenform(MAP.OptionsFormSlot.FormPtr) do
   begin
-    UIBASE.PBitmapToggle(@MapOverlayToggles[0])^.ClearSelection(Pointer(OptionsImagePtr));
-    UIBASE.PBitmapToggle(@MapOverlayToggles[1])^.ClearSelection(Pointer(OptionsImagePtr));
+    OwnershipOverlayToggle.ClearSelection(Pointer(bild));
+    DamageOverlayToggle.ClearSelection(Pointer(bild));
   end;
-  SCHIRM.RedrawMainMap(@POptionsMain(MAP.MainScreenFormPtr)^);
-  POptionsMain(MAP.MainScreenFormPtr)^.Image.Refresh;
+  SCHIRM.RedrawMainMap(@SCHIRM.PMainWindowStateView(MAP.MainScreenFormPtr)^);
+  TControl(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild).Refresh;
 end;
 
 { ADDRESS: MAIN 0x000c0782 }

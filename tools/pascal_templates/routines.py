@@ -17475,15 +17475,8 @@ end;""",
         (
             "procedure TOptionsCloseButton.Activate;",
             r"""procedure TOptionsCloseButton.Activate;
-type
-  TOptionsFormSlotView = packed record
-    Pad: array[0..7] of Byte;
-    Value: TOptionenform;
-  end;
-var
-  Options: TOptionsFormSlotView absolute MAP.MapFileCacheAndOptionsStorage;
 begin
-  Options.Value.CloseOptionsWindow;
+  TOptionenform(MAP.OptionsFormSlot.FormPtr).CloseOptionsWindow;
 end;""",
             r"""hand-written: shape F1 1.00 9/9 retf4 51/51 minus far segment per byte_match probe 0151-t1 (push [6EDC] then lcall
   0x0E80, leave, retf 4); reads absolute Word at 0x6EDC via TP2 absolute MAP.StartFormPtr (0x6EDC PAD183A member,
@@ -17493,34 +17486,21 @@ end;""",
         (
             "procedure TOptionsDoneButton.Activate;",
             r"""procedure TOptionsDoneButton.Activate;
-type
-  TOptionsFormSlotView = packed record
-    Pad: array[0..7] of Byte;
-    Value: TOptionenform;
-  end;
-var
-  Options: TOptionsFormSlotView absolute MAP.MapFileCacheAndOptionsStorage;
 begin
-  Options.Value.CloseOptionsWindow;
+  TOptionenform(MAP.OptionsFormSlot.FormPtr).CloseOptionsWindow;
 end;""",
             "shape only: 8 instructions, 1 call(s), absolute address means it is not expressible, pops 2 word(s)",
         ),
         (
             "procedure TOptionsScoresButton.Activate;",
             r"""procedure TOptionsScoresButton.Activate;
-type
-  TOptionsControlSlotView = packed record
-    Pad: array[0..7] of Byte;
-    Root: TControl;
-  end;
 var
   SourceControl: TControl absolute MAP.HighscoreFormPtr;
-  Options: TOptionsControlSlotView absolute MAP.MapFileCacheAndOptionsStorage;
 begin
   HIGHSCOR.ShowHighScoreWindow(DATMENU.PScoreBitmapView(MAP.HighscoreFormPtr)^);
   DATMENU.PScoreBitmapView(MAP.HighscoreFormPtr)^.ReturnToOptions := 1;
   SourceControl.Enabled := True;
-  Options.Root.Enabled := False;
+  TControl(MAP.OptionsFormSlot.FormPtr).Enabled := False;
 end;""",
             "shape only: 20 instructions, 3 call(s), absolute address means it is not expressible, pops 2 word(s)",
         ),
@@ -17816,12 +17796,6 @@ end;""",
         (
             "procedure TOptionsAnimationsEnabledToggle.Activate;",
             r"""procedure TOptionsAnimationsEnabledToggle.Activate;
-type
-  POptionsMain = ^TOptionsMain;
-  TOptionsMain = packed record
-    Pad: array[0..$183] of Byte;
-    Image: TControl;
-  end;
 begin
   DataVal.Data0000_004E[7] := Selected;
   if DataVal.Data0000_004E[7] <> 0 then
@@ -17832,8 +17806,8 @@ begin
     ANIM.RenderAnimationFrame
   else
   begin
-    SCHIRM.RedrawMainMap(@POptionsMain(MAP.MainScreenFormPtr)^);
-    POptionsMain(MAP.MainScreenFormPtr)^.Image.Refresh;
+    SCHIRM.RedrawMainMap(@SCHIRM.PMainWindowStateView(MAP.MainScreenFormPtr)^);
+    TControl(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild).Refresh;
   end;
 end;""",
             "shape only: 25 instructions, 5 call(s), indexed absolute means it is not expressible, pops 2 word(s)",
@@ -17861,105 +17835,48 @@ end;""",
         (
             "procedure TOptionsOwnershipOverlayToggle.Activate;",
             r"""procedure TOptionsOwnershipOverlayToggle.Activate;
-type
-  POptionsMain = ^TOptionsMain;
-  TOptionsMain = packed record
-    Pad: array[0..$183] of Byte;
-    Image: TControl;
-  end;
-  POptionsWidgetView = ^TOptionsWidgetView;
-  TOptionsWidgetView = packed record
-    Pad0: array[0..$17B] of Byte;
-    OptionsImagePtr: LongInt;
-    Pad180: array[0..$2A7F] of Byte;
-    MapOverlayToggles: array[0..2] of packed array[0..$117] of Byte;
-  end;
-  TOptionsFormSlotView = packed record
-    Pad: array[0..7] of Byte;
-    Value: POptionsWidgetView;
-  end;
-var
-  Cell: TOptionsFormSlotView absolute MAP.MapFileCacheAndOptionsStorage;
 begin
   DataVal.MapOverlayFlags[0] := 1;
   DataVal.MapOverlayFlags[1] := 0;
-  with Cell.Value^ do
+  with TOptionenform(MAP.OptionsFormSlot.FormPtr) do
   begin
-    UIBASE.PBitmapToggle(@MapOverlayToggles[1])^.ClearSelection(Pointer(OptionsImagePtr));
-    UIBASE.PBitmapToggle(@MapOverlayToggles[2])^.ClearSelection(Pointer(OptionsImagePtr));
+    DamageOverlayToggle.ClearSelection(Pointer(bild));
+    NoOverlayToggle.ClearSelection(Pointer(bild));
   end;
-  SCHIRM.RedrawMainMap(@POptionsMain(MAP.MainScreenFormPtr)^);
-  POptionsMain(MAP.MainScreenFormPtr)^.Image.Refresh;
+  SCHIRM.RedrawMainMap(@SCHIRM.PMainWindowStateView(MAP.MainScreenFormPtr)^);
+  TControl(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild).Refresh;
 end;""",
             "shape only: 30 instructions, 4 call(s), absolute address means it is not expressible, pops 2 word(s)",
         ),
         (
             "procedure TOptionsDamageOverlayToggle.Activate;",
             r"""procedure TOptionsDamageOverlayToggle.Activate;
-type
-  POptionsMain = ^TOptionsMain;
-  TOptionsMain = packed record
-    Pad: array[0..$183] of Byte;
-    Image: TControl;
-  end;
-  POptionsWidgetView = ^TOptionsWidgetView;
-  TOptionsWidgetView = packed record
-    Pad0: array[0..$17B] of Byte;
-    OptionsImagePtr: LongInt;
-    Pad180: array[0..$2A7F] of Byte;
-    MapOverlayToggles: array[0..2] of packed array[0..$117] of Byte;
-  end;
-  TOptionsFormSlotView = packed record
-    Pad: array[0..7] of Byte;
-    Value: POptionsWidgetView;
-  end;
-var
-  Cell: TOptionsFormSlotView absolute MAP.MapFileCacheAndOptionsStorage;
 begin
   DataVal.MapOverlayFlags[0] := 0;
   DataVal.MapOverlayFlags[1] := 1;
-  with Cell.Value^ do
+  with TOptionenform(MAP.OptionsFormSlot.FormPtr) do
   begin
-    UIBASE.PBitmapToggle(@MapOverlayToggles[0])^.ClearSelection(Pointer(OptionsImagePtr));
-    UIBASE.PBitmapToggle(@MapOverlayToggles[2])^.ClearSelection(Pointer(OptionsImagePtr));
+    OwnershipOverlayToggle.ClearSelection(Pointer(bild));
+    NoOverlayToggle.ClearSelection(Pointer(bild));
   end;
-  SCHIRM.RedrawMainMap(@POptionsMain(MAP.MainScreenFormPtr)^);
-  POptionsMain(MAP.MainScreenFormPtr)^.Image.Refresh;
+  SCHIRM.RedrawMainMap(@SCHIRM.PMainWindowStateView(MAP.MainScreenFormPtr)^);
+  TControl(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild).Refresh;
 end;""",
             "shape only: 30 instructions, 4 call(s), absolute address means it is not expressible, pops 2 word(s)",
         ),
         (
             "procedure TOptionsNoOverlayToggle.Activate;",
             r"""procedure TOptionsNoOverlayToggle.Activate;
-type
-  POptionsMain = ^TOptionsMain;
-  TOptionsMain = packed record
-    Pad: array[0..$183] of Byte;
-    Image: TControl;
-  end;
-  POptionsWidgetView = ^TOptionsWidgetView;
-  TOptionsWidgetView = packed record
-    Pad0: array[0..$17B] of Byte;
-    OptionsImagePtr: LongInt;
-    Pad180: array[0..$2A7F] of Byte;
-    MapOverlayToggles: array[0..2] of packed array[0..$117] of Byte;
-  end;
-  TOptionsFormSlotView = packed record
-    Pad: array[0..7] of Byte;
-    Value: POptionsWidgetView;
-  end;
-var
-  Cell: TOptionsFormSlotView absolute MAP.MapFileCacheAndOptionsStorage;
 begin
   DataVal.MapOverlayFlags[0] := 0;
   DataVal.MapOverlayFlags[1] := 0;
-  with Cell.Value^ do
+  with TOptionenform(MAP.OptionsFormSlot.FormPtr) do
   begin
-    UIBASE.PBitmapToggle(@MapOverlayToggles[0])^.ClearSelection(Pointer(OptionsImagePtr));
-    UIBASE.PBitmapToggle(@MapOverlayToggles[1])^.ClearSelection(Pointer(OptionsImagePtr));
+    OwnershipOverlayToggle.ClearSelection(Pointer(bild));
+    DamageOverlayToggle.ClearSelection(Pointer(bild));
   end;
-  SCHIRM.RedrawMainMap(@POptionsMain(MAP.MainScreenFormPtr)^);
-  POptionsMain(MAP.MainScreenFormPtr)^.Image.Refresh;
+  SCHIRM.RedrawMainMap(@SCHIRM.PMainWindowStateView(MAP.MainScreenFormPtr)^);
+  TControl(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild).Refresh;
 end;""",
             "shape only: 30 instructions, 4 call(s), absolute address means it is not expressible, pops 2 word(s)",
         ),

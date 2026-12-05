@@ -7611,8 +7611,8 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual([line.strip() for line in body.splitlines()[2:-1]], expected)
         for offset in (0x151, 0x163):
             body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[12] if _native_symbols()[12, offset] in d)
-            self.assertIn('absolute MAP.MapFileCacheAndOptionsStorage;', body)
-            self.assertIn('Options.Value.CloseOptionsWindow;', body)
+            self.assertIn('MAP.OptionsFormSlot.FormPtr', body)
+            self.assertIn('TOptionenform(MAP.OptionsFormSlot.FormPtr).CloseOptionsWindow;', body)
             self.assertNotIn('Pad66CA', body)
 
 
@@ -7637,7 +7637,7 @@ class NativeRecoveryTest(unittest.TestCase):
             self.assertIn('DataVal.Data0000_004E[7] := Selected;', body)
             self.assertIn('ANIM.HideFilteredActorKinds;', body)
             self.assertIn('ANIM.RenderAnimationFrame', body)
-            self.assertIn('Image.Refresh;', body)
+            self.assertIn('TControl(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild).Refresh;', body)
 
     def test_option_music_selector_preserves_receiver_and_literal(self) -> None:
         import decompile
@@ -7856,7 +7856,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('HIGHSCOR.ShowHighScoreWindow(DATMENU.PScoreBitmapView(MAP.HighscoreFormPtr)^);', body)
         self.assertIn('DATMENU.PScoreBitmapView(MAP.HighscoreFormPtr)^.ReturnToOptions := 1;', body)
         self.assertIn('SourceControl.Enabled := True;', body)
-        self.assertIn('Options.Root.Enabled := False;', body)
+        self.assertIn('TControl(MAP.OptionsFormSlot.FormPtr).Enabled := False;', body)
 
 
     def test_option_pointer_forwarder_keeps_native_stack_contract(self) -> None:
@@ -7871,10 +7871,8 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual((callee[-1].mnemonic, callee[-1].op_str), ('retf', '4'))
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[12]
                     if decl.startswith('procedure TOptionsDoneButton.Activate;'))
-        self.assertIn('Pad: array[0..7] of Byte;', body)
-        self.assertIn('Value: TOptionenform;', body)
-        self.assertIn('absolute MAP.MapFileCacheAndOptionsStorage;', body)
-        self.assertIn('Options.Value.CloseOptionsWindow;', body)
+        self.assertIn('MAP.OptionsFormSlot.FormPtr', body)
+        self.assertIn('TOptionenform(MAP.OptionsFormSlot.FormPtr).CloseOptionsWindow;', body)
         self.assertEqual(0x6ed4 + 8, 0x6edc)
 
 

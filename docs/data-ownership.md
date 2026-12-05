@@ -641,7 +641,10 @@ shared DataVal pool; typed form fields introduce no second storage owner.
 
 Options lifecycle methods and the track-selection helper use those same typed
 fields directly. The helper addresses its seven selection toggles and bild
-through TOptionenform, sharing the existing OptionsFormSlot pointer owner. Caption assignments use the native bounded short-string
+through TOptionenform, sharing the existing OptionsFormSlot pointer owner.
+Close, done, high-score handoff, animation and overlay callbacks share that
+pointer owner. Animation and overlay callbacks use the typed main-window
+view and main image. Caption assignments use the native bounded short-string
 helper. The shared legacy dispatch view remains for other units and continues
 to describe calls through installed native tables.
 
