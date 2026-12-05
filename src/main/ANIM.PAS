@@ -1601,13 +1601,13 @@ SOUND.PlaySoundEffect
                     40].X0;
                 PSignedActorSlots(Slots)^[ActorIndex].KindSpecificSecondWord :=
                   Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
-  40].Y0 + Integer(Point.Y);
+                    40].Y0 + Integer(Point.Y);
                 PSignedActorSlots(Slots)^[ActorIndex].OriginTileX :=
                   Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
-  40].X0 + Integer(Point.X);
+                    40].X0 + Integer(Point.X);
                 PSignedActorSlots(Slots)^[ActorIndex].OriginTileY :=
                   Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
-  40].Y0 + Integer(Point.Y);
+                    40].Y0 + Integer(Point.Y);
               end
               else
               begin
@@ -1617,45 +1617,45 @@ SOUND.PlaySoundEffect
                     40].X1;
                 PSignedActorSlots(Slots)^[ActorIndex].KindSpecificSecondWord :=
                   Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
-  40].Y1 + Integer(Point.Y);
+                    40].Y1 + Integer(Point.Y);
                 PSignedActorSlots(Slots)^[ActorIndex].OriginTileX :=
                   Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
-  40].X1 + Integer(Point.X);
+                    40].X1 + Integer(Point.X);
                 PSignedActorSlots(Slots)^[ActorIndex].OriginTileY :=
                   Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
-  40].Y1 + Integer(Point.Y);
+                    40].Y1 + Integer(Point.Y);
               end;
             31: if Word(Random(2)) = 1 then
               begin
                 PSignedActorSlots(Slots)^[ActorIndex].KindSpecificFirstWord :=
                   Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
-  40].X0 + Integer(Point.X);
+                    40].X0 + Integer(Point.X);
                 PSignedActorSlots(Slots)^[ActorIndex].KindSpecificSecondWord :=
                   (220 - (Integer(DUMMY.ReadBoundedMaxCellHeight(Integer(Point.X), Integer(Point.Y)))
                    - 1) * 9) div 24 + Integer(Point.Y) + Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
                     40].Y0;
                 PSignedActorSlots(Slots)^[ActorIndex].OriginTileX :=
                   Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
-  40].X0 + Integer(Point.X);
+                    40].X0 + Integer(Point.X);
                 PSignedActorSlots(Slots)^[ActorIndex].OriginTileY :=
                   Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
-  40].Y0 + Integer(Point.Y);
+                    40].Y0 + Integer(Point.Y);
               end
               else
               begin
                 PSignedActorSlots(Slots)^[ActorIndex].KindSpecificFirstWord :=
                   Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
-  40].X1 + Integer(Point.X);
+                    40].X1 + Integer(Point.X);
                 PSignedActorSlots(Slots)^[ActorIndex].KindSpecificSecondWord :=
                   (220 - (Integer(DUMMY.ReadBoundedMaxCellHeight(Integer(Point.X), Integer(Point.Y)))
                    - 1) * 9) div 24 + Integer(Point.Y) + Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
                     40].Y1;
                 PSignedActorSlots(Slots)^[ActorIndex].OriginTileX :=
                   Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
-  40].X1 + Integer(Point.X);
+                    40].X1 + Integer(Point.X);
                 PSignedActorSlots(Slots)^[ActorIndex].OriginTileY :=
                   Vehicles.Rows[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
-  40].Y1 + Integer(Point.Y);
+                    40].Y1 + Integer(Point.Y);
               end;
           end;
           PairedActorIndex := ActorIndex + 100;
