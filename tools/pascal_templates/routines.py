@@ -24427,7 +24427,7 @@ begin
                 UnassignedActorOffset,
                 12,
                 0,
-                Maps.Sprite53[DataVal.MapFacing, Kind],
+                Maps.FacingSpriteBases[DataVal.MapFacing, Kind],
                 1,
                 0,
                 1,
@@ -24450,7 +24450,7 @@ begin
                 27,
                 12,
                 0,
-                Maps.Sprite53[DataVal.MapFacing, Kind],
+                Maps.FacingSpriteBases[DataVal.MapFacing, Kind],
                 1,
                 0,
                 1,
@@ -24473,7 +24473,7 @@ begin
                 7,
                 11,
                 0,
-                Maps.Sprite53[DataVal.MapFacing, Kind],
+                Maps.FacingSpriteBases[DataVal.MapFacing, Kind],
                 1,
                 0,
                 1,
@@ -24496,7 +24496,7 @@ begin
                 25,
                 11,
                 0,
-                Maps.Sprite53[DataVal.MapFacing, Kind],
+                Maps.FacingSpriteBases[DataVal.MapFacing, Kind],
                 1,
                 0,
                 1,
@@ -24519,7 +24519,7 @@ begin
                 16,
                 7,
                 0,
-                Maps.Sprite53[DataVal.MapFacing, Kind],
+                Maps.FacingSpriteBases[DataVal.MapFacing, Kind],
                 1,
                 0,
                 1,
@@ -24541,7 +24541,7 @@ begin
                 16,
                 7,
                 0,
-                Maps.Sprite53[DataVal.MapFacing, Kind],
+                Maps.FacingSpriteBases[DataVal.MapFacing, Kind],
                 1,
                 0,
                 1,
@@ -26742,35 +26742,35 @@ begin
       53:
         begin
           OBJEKT.UpdateActorNegativeYOffsets(I);
-          PSignedActorSlots(Slots)^[I].SpriteIndex := Maps.Sprite53[DataVal.MapFacing,
+          PSignedActorSlots(Slots)^[I].SpriteIndex := Maps.FacingSpriteBases[DataVal.MapFacing,
             PSignedActorSlots(Slots)^[I].Kind] + Integer(PSignedActorSlots(Slots)^[I].KindSpecificState);
         end;
       54:
         begin
           OBJEKT.UpdateActorNegativeXOffsets(I);
-          PSignedActorSlots(Slots)^[I].SpriteIndex := Maps.Sprite53[DataVal.MapFacing,
+          PSignedActorSlots(Slots)^[I].SpriteIndex := Maps.FacingSpriteBases[DataVal.MapFacing,
             PSignedActorSlots(Slots)^[I].Kind] + Integer(PSignedActorSlots(Slots)^[I].KindSpecificState);
         end;
       55:
         begin
           OBJEKT.UpdateActorTwoStepNegativeYOffsets(I);
-          PSignedActorSlots(Slots)^[I].SpriteIndex := Maps.Sprite53[DataVal.MapFacing,
+          PSignedActorSlots(Slots)^[I].SpriteIndex := Maps.FacingSpriteBases[DataVal.MapFacing,
             PSignedActorSlots(Slots)^[I].Kind] + Integer(PSignedActorSlots(Slots)^[I].KindSpecificState);
         end;
       56:
         begin
           OBJEKT.UpdateActorTwoStepNegativeXOffsets(I);
-          PSignedActorSlots(Slots)^[I].SpriteIndex := Maps.Sprite53[DataVal.MapFacing,
+          PSignedActorSlots(Slots)^[I].SpriteIndex := Maps.FacingSpriteBases[DataVal.MapFacing,
             PSignedActorSlots(Slots)^[I].Kind] + Integer(PSignedActorSlots(Slots)^[I].KindSpecificState);
         end;
       57:
         begin
-          PSignedActorSlots(Slots)^[I].SpriteIndex := Maps.Sprite53[DataVal.MapFacing,
+          PSignedActorSlots(Slots)^[I].SpriteIndex := Maps.FacingSpriteBases[DataVal.MapFacing,
             PSignedActorSlots(Slots)^[I].Kind] + Integer(PSignedActorSlots(Slots)^[I].KindSpecificState);
         end;
       58:
         begin
-          PSignedActorSlots(Slots)^[I].SpriteIndex := Maps.Sprite53[DataVal.MapFacing,
+          PSignedActorSlots(Slots)^[I].SpriteIndex := Maps.FacingSpriteBases[DataVal.MapFacing,
             PSignedActorSlots(Slots)^[I].Kind] + Integer(PSignedActorSlots(Slots)^[I].KindSpecificState);
         end;
       51:

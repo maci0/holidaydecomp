@@ -51,7 +51,7 @@ type
   TAnimationLookupSpan = packed record
     Prefix: array[0..383] of Byte;
     Terrain51: array[0..3, 104..107] of TAnimationDirectionDelta;
-    Sprite53: array[0..3, 53..58] of Integer;
+    FacingSpriteBases: array[0..3, 53..58] of Integer;
     Direction8: array[0..3, 0..7] of Integer;
     Direction16: array[0..3, 0..15] of Integer;
     FacingOffsets: array[0..3, 0..2] of TAnimationDirectionDelta;
@@ -818,7 +818,7 @@ SOUND.PlaySoundEffect
                 UnassignedActorOffset,
                 12,
                 0,
-                Maps.Sprite53[DATEN.MapFacing, Kind],
+                Maps.FacingSpriteBases[DATEN.MapFacing, Kind],
                 1,
                 0,
                 1,
@@ -841,7 +841,7 @@ SOUND.PlaySoundEffect
                 27,
                 12,
                 0,
-                Maps.Sprite53[DATEN.MapFacing, Kind],
+                Maps.FacingSpriteBases[DATEN.MapFacing, Kind],
                 1,
                 0,
                 1,
@@ -864,7 +864,7 @@ SOUND.PlaySoundEffect
                 7,
                 11,
                 0,
-                Maps.Sprite53[DATEN.MapFacing, Kind],
+                Maps.FacingSpriteBases[DATEN.MapFacing, Kind],
                 1,
                 0,
                 1,
@@ -887,7 +887,7 @@ SOUND.PlaySoundEffect
                 25,
                 11,
                 0,
-                Maps.Sprite53[DATEN.MapFacing, Kind],
+                Maps.FacingSpriteBases[DATEN.MapFacing, Kind],
                 1,
                 0,
                 1,
@@ -910,7 +910,7 @@ SOUND.PlaySoundEffect
                 16,
                 7,
                 0,
-                Maps.Sprite53[DATEN.MapFacing, Kind],
+                Maps.FacingSpriteBases[DATEN.MapFacing, Kind],
                 1,
                 0,
                 1,
@@ -932,7 +932,7 @@ SOUND.PlaySoundEffect
                 16,
                 7,
                 0,
-                Maps.Sprite53[DATEN.MapFacing, Kind],
+                Maps.FacingSpriteBases[DATEN.MapFacing, Kind],
                 1,
                 0,
                 1,
@@ -3252,35 +3252,35 @@ begin
       53:
         begin
           OBJEKT.UpdateActorNegativeYOffsets(I);
-          PSignedActorSlots(Slots)^[I].SpriteIndex := Maps.Sprite53[DATEN.MapFacing,
+          PSignedActorSlots(Slots)^[I].SpriteIndex := Maps.FacingSpriteBases[DATEN.MapFacing,
             PSignedActorSlots(Slots)^[I].Kind] + Integer(PSignedActorSlots(Slots)^[I].KindSpecificState);
         end;
       54:
         begin
           OBJEKT.UpdateActorNegativeXOffsets(I);
-          PSignedActorSlots(Slots)^[I].SpriteIndex := Maps.Sprite53[DATEN.MapFacing,
+          PSignedActorSlots(Slots)^[I].SpriteIndex := Maps.FacingSpriteBases[DATEN.MapFacing,
             PSignedActorSlots(Slots)^[I].Kind] + Integer(PSignedActorSlots(Slots)^[I].KindSpecificState);
         end;
       55:
         begin
           OBJEKT.UpdateActorTwoStepNegativeYOffsets(I);
-          PSignedActorSlots(Slots)^[I].SpriteIndex := Maps.Sprite53[DATEN.MapFacing,
+          PSignedActorSlots(Slots)^[I].SpriteIndex := Maps.FacingSpriteBases[DATEN.MapFacing,
             PSignedActorSlots(Slots)^[I].Kind] + Integer(PSignedActorSlots(Slots)^[I].KindSpecificState);
         end;
       56:
         begin
           OBJEKT.UpdateActorTwoStepNegativeXOffsets(I);
-          PSignedActorSlots(Slots)^[I].SpriteIndex := Maps.Sprite53[DATEN.MapFacing,
+          PSignedActorSlots(Slots)^[I].SpriteIndex := Maps.FacingSpriteBases[DATEN.MapFacing,
             PSignedActorSlots(Slots)^[I].Kind] + Integer(PSignedActorSlots(Slots)^[I].KindSpecificState);
         end;
       57:
         begin
-          PSignedActorSlots(Slots)^[I].SpriteIndex := Maps.Sprite53[DATEN.MapFacing,
+          PSignedActorSlots(Slots)^[I].SpriteIndex := Maps.FacingSpriteBases[DATEN.MapFacing,
             PSignedActorSlots(Slots)^[I].Kind] + Integer(PSignedActorSlots(Slots)^[I].KindSpecificState);
         end;
       58:
         begin
-          PSignedActorSlots(Slots)^[I].SpriteIndex := Maps.Sprite53[DATEN.MapFacing,
+          PSignedActorSlots(Slots)^[I].SpriteIndex := Maps.FacingSpriteBases[DATEN.MapFacing,
             PSignedActorSlots(Slots)^[I].Kind] + Integer(PSignedActorSlots(Slots)^[I].KindSpecificState);
         end;
       51:

@@ -1698,7 +1698,7 @@ type
   TAnimationLookupSpan = packed record
     Prefix: array[0..383] of Byte;
     Terrain51: array[0..3, 104..107] of TAnimationDirectionDelta;
-    Sprite53: array[0..3, 53..58] of Integer;
+    FacingSpriteBases: array[0..3, 53..58] of Integer;
     Direction8: array[0..3, 0..7] of Integer;
     Direction16: array[0..3, 0..15] of Integer;
     FacingOffsets: array[0..3, 0..2] of TAnimationDirectionDelta;
