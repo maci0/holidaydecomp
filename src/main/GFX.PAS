@@ -1497,8 +1497,11 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00062d80 }
 procedure AllocateGameDataTables;
+type
+  TBuildingPositionTable = array[0..672, 0..11] of Word;
+  TBuildingNameTable = array[0..126] of string[255];
 begin
-  GetMem(MAP.BuildingPositionsPtr, $3F18);
+  GetMem(MAP.BuildingPositionsPtr, SizeOf(TBuildingPositionTable));
   GetMem(MAP.TileRenderDefinitionsPtr, 2032);
   GetMem(MAP.GraphicResources.GroupPositionsPtr, 1692);
   GetMem(MAP.GroundNumberTablePtr, 380);
@@ -1507,9 +1510,9 @@ begin
   GetMem(MAP.TerrainPositionTables.RiverPositionsPtr, 480);
   GetMem(MAP.BuildingPricesPtr, 2032);
   GetMem(MAP.BuildingAttributesPtr, 2540);
-  GetMem(MAP.StatusMessagesPtr, $1F00);
-  GetMem(MAP.BuildingShortNamesPtr, $7F00);
-  GetMem(MAP.BuildingLongNamesPtr, $7F00);
+  GetMem(MAP.StatusMessagesPtr, SizeOf(TStatusMessageTable));
+  GetMem(MAP.BuildingShortNamesPtr, SizeOf(TBuildingNameTable));
+  GetMem(MAP.BuildingLongNamesPtr, SizeOf(TBuildingNameTable));
   GetMem(MAP.BuildingCategoryNamesPtr, 2048);
 end;
 {$F+}
@@ -1545,20 +1548,23 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00062e94 }
 procedure ReleaseGameDataTables;
+type
+  TBuildingPositionTable = array[0..672, 0..11] of Word;
+  TBuildingNameTable = array[0..126] of string[255];
 begin
-  FreeMem(MAP.BuildingPositionsPtr, $3F18);
+  FreeMem(MAP.BuildingPositionsPtr, SizeOf(TBuildingPositionTable));
   FreeMem(PPointerSlot(@MAP.TileRenderDefinitionsPtr)^, 2032);
   FreeMem(MAP.GraphicResources.GroupPositionsPtr, 1692);
   FreeMem(PPointerSlot(@MAP.GroundNumberTablePtr)^, 380);
   FreeMem(MAP.GraphicResources.GraphicPositionsPtr, 1596);
   FreeMem(MAP.TerrainPositionTables.RoadPositionsPtr, 540);
   FreeMem(MAP.TerrainPositionTables.RiverPositionsPtr, 480);
-  FreeMem(MAP.BuildingShortNamesPtr, $7F00);
-  FreeMem(MAP.BuildingLongNamesPtr, $7F00);
+  FreeMem(MAP.BuildingShortNamesPtr, SizeOf(TBuildingNameTable));
+  FreeMem(MAP.BuildingLongNamesPtr, SizeOf(TBuildingNameTable));
   FreeMem(MAP.BuildingCategoryNamesPtr, 2048);
   FreeMem(MAP.BuildingPricesPtr, 2032);
   FreeMem(MAP.BuildingAttributesPtr, 2540);
-  FreeMem(MAP.StatusMessagesPtr, $1F00);
+  FreeMem(MAP.StatusMessagesPtr, SizeOf(TStatusMessageTable));
 end;
 {$F+}
 
