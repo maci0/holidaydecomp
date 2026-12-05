@@ -104,8 +104,8 @@ procedure CollectAndSortVisibleActors;
 procedure RenderSortedVisibleActors;
 procedure DrawSceneSprite(SpriteOrActorIndex: Word; TileX, TileY: Integer; DrawTerrainOcclusion: Byte;
   UnusedSpriteWord: Word; SpriteSourceMode, FirstOcclusionIndex: Byte);
-function HasActorSpawnConflict(Col, Row, Kind, Unused: Word): Boolean;
-function HasAnyActorAtTile(Col, Row: Word): Boolean;
+function HasActorSpawnConflict(TileY, TileX, Kind, Unused: Word): Boolean;
+function HasAnyActorAtTile(TileY, TileX: Word): Boolean;
 function GetRotatedTileVariant(TileX, TileY: Word): Byte;
 function GetViewCornerHeightOrZero(TileX, TileY: Word): Byte;
 procedure UpdateKind17To22SpriteOffsets(ActorIndex: Word);
@@ -2468,7 +2468,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00114ae2 }
-function HasActorSpawnConflict(Col, Row, Kind, Unused: Word): Boolean;
+function HasActorSpawnConflict(TileY, TileX, Kind, Unused: Word): Boolean;
 var
   J: Integer;
 begin
@@ -2476,26 +2476,26 @@ begin
   case Kind of
     17, 18, 19, 20, 21, 22:
       begin
-        if (PrimaryActorTileStateMap^[Row, Col] <> 255) or (SecondaryActorTileStateMap^[Row, Col] <> 255) then
+        if (PrimaryActorTileStateMap^[TileX, TileY] <> 255) or (SecondaryActorTileStateMap^[TileX, TileY] <> 255) then
           HasActorSpawnConflict := True;
       end
   else
     for J := 47 to ActorSlotHighWater do
-      if (PActorStates(Slots)^[J].Kind = Kind) and (PActorTiles(Slots)^[J].TileX = Row) and
-         (PActorTiles(Slots)^[J].TileY = Col) then
+      if (PActorStates(Slots)^[J].Kind = Kind) and (PActorTiles(Slots)^[J].TileX = TileX) and
+         (PActorTiles(Slots)^[J].TileY = TileY) then
         HasActorSpawnConflict := True;
   end;
 end;
 
 { ADDRESS: MAIN 0x00114b93 }
-function HasAnyActorAtTile(Col, Row: Word): Boolean;
+function HasAnyActorAtTile(TileY, TileX: Word): Boolean;
 var
   I: Integer;
 begin
   HasAnyActorAtTile := False;
   for I := 47 to ActorSlotHighWater do
-    if (PActorStates(Slots)^[I].Kind <> 0) and (Slots^[I].TileX = Row) and
-       (Slots^[I].TileY = Col) then
+    if (PActorStates(Slots)^[I].Kind <> 0) and (Slots^[I].TileX = TileX) and
+       (Slots^[I].TileY = TileY) then
       HasAnyActorAtTile := True;
 end;
 

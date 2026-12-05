@@ -26028,18 +26028,18 @@ end;""",
             "native 17:3A19: direct GFX11A0 LongInt/string result; complete4285-byte body checked outside validated data/call operands, both case tables (60 words), space literal, Draw.Kind address and game providers checked against fresh-map owners; native frame and branches preserved",
         ),
         (
-            "function HasAnyActorAtTile(Col, Row: Word): Boolean;",
-            r"""function HasAnyActorAtTile(Col, Row: Word): Boolean;
+            "function HasAnyActorAtTile(TileY, TileX: Word): Boolean;",
+            r"""function HasAnyActorAtTile(TileY, TileX: Word): Boolean;
 var
   I: Integer;
 begin
   HasAnyActorAtTile := False;
   for I := 47 to ActorSlotHighWater do
-    if (PActorStates(Slots)^[I].Kind <> 0) and (Slots^[I].TileX = Row) and
-       (Slots^[I].TileY = Col) then
+    if (PActorStates(Slots)^[I].Kind <> 0) and (Slots^[I].TileX = TileX) and
+       (Slots^[I].TileY = TileY) then
       HasAnyActorAtTile := True;
 end;""",
-            "hand-written: 17:0x4b93 (103 bytes, FAR retf 4, 34 instructions) from probe .scratch/seg17-b93 (B1 shape, byte-identical apart from the global addresses): the object-table scan for a live cell at (Row, Col); Boolean result spilled at [bp-1] (the target ends `mov al,[bp-1]` and all four call sites test `or al,al`), for I := 47 to ActorSlotHighWater with the bound cached at [bp-6] and the signed jg guard, three short-circuit tests each recomputing the 40-byte base, sets the result to True on the first hit; params renamed (Col, Row) because Delphi 1 puts the first formal at the HIGHEST slot, so Row lands at [bp+6] against W0 and Col at [bp+8] against W1, matching 4AE2's W0=Row/W1=Col; round 712",
+            "hand-written: 17:0x4b93 (103 bytes, FAR retf 4, 34 instructions) from probe .scratch/seg17-b93 (B1 shape, byte-identical apart from the global addresses): the object-table scan for a live cell at (TileX, TileY); Boolean result spilled at [bp-1] (the target ends `mov al,[bp-1]` and all four call sites test `or al,al`), for I := 47 to ActorSlotHighWater with the bound cached at [bp-6] and the signed jg guard, three short-circuit tests each recomputing the 40-byte base, sets the result to True on the first hit; params renamed (TileY, TileX) because Delphi 1 puts the first formal at the HIGHEST slot, so TileX lands at [bp+6] against W0 and TileY at [bp+8] against W1, matching 4AE2's W0=TileX/W1=TileY; round 712",
         ),
         (
             "function GetRotatedTileVariant(TileX, TileY: Word): Byte;",
@@ -27187,8 +27187,8 @@ end;""",
         ),
         # Private initializer emitted before its first caller.
         (
-            "function HasActorSpawnConflict(Col, Row, Kind, Unused: Word): Boolean;",
-            r"""function HasActorSpawnConflict(Col, Row, Kind, Unused: Word): Boolean;
+            "function HasActorSpawnConflict(TileY, TileX, Kind, Unused: Word): Boolean;",
+            r"""function HasActorSpawnConflict(TileY, TileX, Kind, Unused: Word): Boolean;
 var
   J: Integer;
 begin
@@ -27196,13 +27196,13 @@ begin
   case Kind of
     17, 18, 19, 20, 21, 22:
       begin
-        if (PrimaryActorTileStateMap^[Row, Col] <> 255) or (SecondaryActorTileStateMap^[Row, Col] <> 255) then
+        if (PrimaryActorTileStateMap^[TileX, TileY] <> 255) or (SecondaryActorTileStateMap^[TileX, TileY] <> 255) then
           HasActorSpawnConflict := True;
       end
   else
     for J := 47 to ActorSlotHighWater do
-      if (PActorStates(Slots)^[J].Kind = Kind) and (PActorTiles(Slots)^[J].TileX = Row) and
-         (PActorTiles(Slots)^[J].TileY = Col) then
+      if (PActorStates(Slots)^[J].Kind = Kind) and (PActorTiles(Slots)^[J].TileX = TileX) and
+         (PActorTiles(Slots)^[J].TileY = TileY) then
         HasActorSpawnConflict := True;
   end;
 end;""",
