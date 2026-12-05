@@ -309,9 +309,13 @@ end;
 
 { ADDRESS: MAIN 0x00060263 }
 function GetEarlierCalendarMonthName(MonthsBefore: LongInt; var Calendar: TCalendarTextView): String;
+const
+  { Keeps Month - MonthsBefore non-negative before mod 12 across the supported range. }
+  CalendarMonthWrapBias = $1D4BF;
 begin
   if (Calendar.Year - 1996) * 12 + Calendar.Month > MonthsBefore then
-    GetEarlierCalendarMonthName := PMonthNameTable(Calendar.MonthNames)^[((Calendar.Month + $1D4BF - MonthsBefore) mod 12) + 1]
+    GetEarlierCalendarMonthName := PMonthNameTable(Calendar.MonthNames)^[
+      ((Calendar.Month + CalendarMonthWrapBias - MonthsBefore) mod 12) + 1]
   else
     GetEarlierCalendarMonthName := PMonthNameTable(Calendar.MonthNames)^[1];
 end;
