@@ -345,6 +345,12 @@ Event actors, saved-state loading and the orientation setter share the signed
 MapFacing alias. Terrain case selectors retain an explicit Byte cast for
 their unsigned interpretation.
 
+GameSpeedPeriod is the shared four-byte LongInt view used by timing, the
+options slider and saved-state IO. Its low and high byte owners retain
+their native two-byte extents and allocation order. Both stream operations
+use the complete scalar; runtime code no longer casts the low owner or
+writes four bytes through a Word declaration.
+
 MAP.TMapDataGrid is a five-by-five array of Word, fifty bytes in total.
 InitializeMapDataGrids allocates eleven such grids into the existing G71F2
 pointer slots zero through ten, then LoadMapDataGrids fills them from

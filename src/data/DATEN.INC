@@ -63,7 +63,7 @@ const
     $14, $00);
   GameSpeedPeriodLowBytes: array[0..1] of Byte = (
     $04, $00);
-  Data0000_0098: array[0..1] of Byte = (
+  GameSpeedPeriodHighBytes: array[0..1] of Byte = (
     $00, $00);
   StatusMessageTicksBytes: array[0..1] of Byte = (
     $00, $00);
@@ -462,7 +462,6 @@ var
   TerrainPresetRow: Word absolute TerrainPresetRowBytes;
   TerrainPresetColumn: Word absolute TerrainPresetColumnBytes;
   GeneratedRiverCount: Word absolute GeneratedRiverCountBytes;
-  GameSpeedPeriodWord: Word absolute GameSpeedPeriodLowBytes;
   StatusMessageTicks: Word absolute StatusMessageTicksBytes;
   ScheduledEventPhase: Word absolute ScheduledEventPhaseBytes;
   LevelingMinHeightSeedByte: ShortInt absolute LevelingMinHeightSeedBytes;
@@ -485,7 +484,7 @@ var
   TerrainPresetColumnSaveWord: Word absolute TerrainPresetColumnBytes;
   GeneratedRiverCountSaveWord: Word absolute GeneratedRiverCountBytes;
   InitialKind12Chance: Word absolute InitialKind12ChanceBytes;
-  GameSpeedPeriodBytes: array[0..3] of Byte absolute GameSpeedPeriodLowBytes;
+  GameSpeedPeriod: LongInt absolute GameSpeedPeriodLowBytes;
   StatusMessageTicksSaveView: Word absolute StatusMessageTicksBytes;
   LevelingMinHeightSeedSaveWord: Word absolute LevelingMinHeightSeedBytes;
   RenderOptionsSavePrefix: array[0..3] of Byte absolute RenderOptionStorage;

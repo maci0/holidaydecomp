@@ -79,7 +79,7 @@ begin
   BlockWrite(StateFile, TerrainPresetColumnBytes, 2);
   BlockWrite(StateFile, GeneratedRiverCountBytes, 2);
   BlockWrite(StateFile, InitialKind12ChanceBytes, 2);
-  BlockWrite(StateFile, GameSpeedPeriodWord, 4);
+  BlockWrite(StateFile, DATEN.GameSpeedPeriod, 4);
   BlockWrite(StateFile, StatusMessageTicks, 2);
   BlockWrite(StateFile, LevelingMinHeightSeedBytes, 2);
   BlockWrite(StateFile, RenderOptionStorage, 2);
@@ -200,7 +200,7 @@ begin
  BlockRead(StateFile,DATEN.TerrainPresetColumnSaveWord,2);
  BlockRead(StateFile,DATEN.GeneratedRiverCountSaveWord,2);
  BlockRead(StateFile,DATEN.InitialKind12Chance,2);
- BlockRead(StateFile,DATEN.GameSpeedPeriodBytes,4);
+ BlockRead(StateFile,DATEN.GameSpeedPeriod,4);
  BlockRead(StateFile,DATEN.StatusMessageTicksSaveView,2);
  BlockRead(StateFile,DATEN.LevelingMinHeightSeedSaveWord,2);
  BlockRead(StateFile,DATEN.RenderOptionsSavePrefix[0],2);
@@ -490,7 +490,7 @@ begin
   GeneratedRiverCount := 5;
   PWordValue(@EconomyDifficultyBytes)^ := 0;
   PWordValue(@InitialKind12ChanceBytes[0])^ := $14;
-  PLongIntValue(@GameSpeedPeriodLowBytes)^ := 4;
+  DATEN.GameSpeedPeriod := 4;
   PWordValue(@StatusMessageTicksBytes)^ := 0;
   PWordValue(@UnresolvedHelpSettingBytes)^ := 0;
   ScheduledEventPhase := 0;

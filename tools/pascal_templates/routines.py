@@ -65,7 +65,7 @@ begin
   BlockWrite(StateFile, TerrainPresetColumnBytes, 2);
   BlockWrite(StateFile, GeneratedRiverCountBytes, 2);
   BlockWrite(StateFile, InitialKind12ChanceBytes, 2);
-  BlockWrite(StateFile, GameSpeedPeriodWord, 4);
+  BlockWrite(StateFile, DataVal.GameSpeedPeriod, 4);
   BlockWrite(StateFile, StatusMessageTicks, 2);
   BlockWrite(StateFile, LevelingMinHeightSeedBytes, 2);
   BlockWrite(StateFile, RenderOptionStorage, 2);
@@ -189,7 +189,7 @@ begin
  BlockRead(StateFile,DataVal.TerrainPresetColumnSaveWord,2);
  BlockRead(StateFile,DataVal.GeneratedRiverCountSaveWord,2);
  BlockRead(StateFile,DataVal.InitialKind12Chance,2);
- BlockRead(StateFile,DataVal.GameSpeedPeriodBytes,4);
+ BlockRead(StateFile,DataVal.GameSpeedPeriod,4);
  BlockRead(StateFile,DataVal.StatusMessageTicksSaveView,2);
  BlockRead(StateFile,DataVal.LevelingMinHeightSeedSaveWord,2);
  BlockRead(StateFile,DataVal.RenderOptionsSavePrefix[0],2);
@@ -487,7 +487,7 @@ begin
   GeneratedRiverCount := 5;
   PWordValue(@EconomyDifficultyBytes)^ := 0;
   PWordValue(@InitialKind12ChanceBytes[0])^ := $14;
-  PLongIntValue(@GameSpeedPeriodLowBytes)^ := 4;
+  DataVal.GameSpeedPeriod := 4;
   PWordValue(@StatusMessageTicksBytes)^ := 0;
   PWordValue(@UnresolvedHelpSettingBytes)^ := 0;
   ScheduledEventPhase := 0;
@@ -17813,12 +17813,10 @@ end;""",
         (
             "procedure TOptionsGameSpeedSlider.Activate;",
             """procedure TOptionsGameSpeedSlider.Activate;
-type
-  PLongIntValue = ^LongInt;
 begin
-  PLongIntValue(@GameSpeedPeriodLowBytes)^ := 100 - Value;
+  DataVal.GameSpeedPeriod := 100 - Value;
 end;""",
-            "hand-written: shape F1 1.00 11/11 retf4 20/30 prefix per byte_match probe t1, DataVal.GameSpeedPeriodLowBytes long view per InitializeGameOptions PLong11 precedent, receiver LongInt at +0x2C carved from TRecP.P24, zero raw-exact claim",
+            'Game-speed slider callback retains the native LongInt value at control offset +$2C and four-byte far cleanup.',
         ),
         (
             "procedure TOptionsDifficultyLinkedToggle.Activate;",
@@ -17886,7 +17884,6 @@ type
 var
   SelectedTrack: Word absolute MAP.SelectedMusicTrack;
   MidiVolume: LongInt absolute MAP.MidiVolumeBits;
-  GameSpeed: LongInt absolute DataVal.GameSpeedPeriodLowBytes;
 begin
   DATEN.SaveAndDisableOtherWindows($A);
   { Preserve the native receiver load before passing the control. }
@@ -17930,7 +17927,7 @@ begin
   AuctionStartPromptToggle.Selected := DataVal.GameFeatureFlags[3];
   ContextHintsEnabledToggle.Selected := DataVal.GameFeatureFlags[0];
   AnimationsEnabledToggle.Selected := DataVal.ActorProcessingOptions.AnimationsEnabled;
-  GameSpeedSlider.Value := 100 - GameSpeed;
+  GameSpeedSlider.Value := 100 - DataVal.GameSpeedPeriod;
   GameSpeedSlider.Minimum := $50;
   GameSpeedSlider.Maximum := $63;
   DifficultyLinkedToggle.Selected := DataVal.GameFeatureFlags[5];

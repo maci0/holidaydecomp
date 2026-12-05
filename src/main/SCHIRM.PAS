@@ -1130,7 +1130,6 @@ var
   Found: Boolean;
   MenuData: TTimerMenuData absolute DATEN.SlopeAndDisplayStorage;
   Hints: TTimerHints absolute Data1600;
-  Period: LongInt absolute DATEN.GameSpeedPeriodLowBytes;
   StatusTicks: Integer absolute DATEN.StatusMessageTicksBytes;
   FrameTick: Integer absolute DATEN.ScheduledEventPhaseBytes;
 begin
@@ -1223,7 +1222,7 @@ DATEN.AdvanceTimedEvents
       3, 5: DATEN.UpdateRandomType12Tiles;
       4: ABRECHNE.UpdateClassZeroNodeKind36Tiles;
     end;
-    if LongInt(PTimerState(Self)^.CalendarTicks) >= Period * 6 then
+    if LongInt(PTimerState(Self)^.CalendarTicks) >= DATEN.GameSpeedPeriod * 6 then
     begin
       PTimerState(Self)^.CalendarTicks := 0;
       GFX.AdvanceCalendarDay(GFX.PCalendarFieldsView(MAP.GameCalendar)^);
@@ -1236,7 +1235,7 @@ BAUMENU.UpdateMidiPlayback
 {$ENDIF}
 ;
     end;
-    if LongInt(PTimerState(Self)^.AccountingTicks) >= Period * 1 then
+    if LongInt(PTimerState(Self)^.AccountingTicks) >= DATEN.GameSpeedPeriod * 1 then
     begin
       PTimerState(Self)^.AccountingTicks := 0;
       ABRECHNE.DispatchAccountingTick;

@@ -545,10 +545,8 @@ end;
 
 { ADDRESS: MAIN 0x000c0619 }
 procedure TOptionsGameSpeedSlider.Activate;
-type
-  PLongIntValue = ^LongInt;
 begin
-  PLongIntValue(@GameSpeedPeriodLowBytes)^ := 100 - Value;
+  DATEN.GameSpeedPeriod := 100 - Value;
 end;
 
 { ADDRESS: MAIN 0x000c0637 }
@@ -613,7 +611,6 @@ type
 var
   SelectedTrack: Word absolute MAP.SelectedMusicTrack;
   MidiVolume: LongInt absolute MAP.MidiVolumeBits;
-  GameSpeed: LongInt absolute DATEN.GameSpeedPeriodLowBytes;
 begin
   DATEN.SaveAndDisableOtherWindows($A);
   { Preserve the native receiver load before passing the control. }
@@ -657,7 +654,7 @@ begin
   AuctionStartPromptToggle.Selected := DATEN.GameFeatureFlags[3];
   ContextHintsEnabledToggle.Selected := DATEN.GameFeatureFlags[0];
   AnimationsEnabledToggle.Selected := DATEN.ActorProcessingOptions.AnimationsEnabled;
-  GameSpeedSlider.Value := 100 - GameSpeed;
+  GameSpeedSlider.Value := 100 - DATEN.GameSpeedPeriod;
   GameSpeedSlider.Minimum := $50;
   GameSpeedSlider.Maximum := $63;
   DifficultyLinkedToggle.Selected := DATEN.GameFeatureFlags[5];

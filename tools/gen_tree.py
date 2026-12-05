@@ -661,7 +661,6 @@ var
   Found: Boolean;
   MenuData: TTimerMenuData absolute DataVal.SlopeAndDisplayStorage;
   Hints: TTimerHints absolute DataVal.Data1600;
-  Period: LongInt absolute DataVal.GameSpeedPeriodLowBytes;
   StatusTicks: Integer absolute DataVal.StatusMessageTicksBytes;
   FrameTick: Integer absolute DataVal.ScheduledEventPhaseBytes;
 """,
@@ -2143,14 +2142,14 @@ end;""",
       3, 5: DATEN.UpdateRandomType12Tiles;
       4: ABRECHNE.UpdateClassZeroNodeKind36Tiles;
     end;
-    if LongInt(PTimerState(Self)^.CalendarTicks) >= Period * 6 then
+    if LongInt(PTimerState(Self)^.CalendarTicks) >= DataVal.GameSpeedPeriod * 6 then
     begin
       PTimerState(Self)^.CalendarTicks := 0;
       GFX.AdvanceCalendarDay(GFX.PCalendarFieldsView(MAP.GameCalendar)^);
       GFX.DrawRightInfoText(GFX.FormatCalendarDate(GFX.PCalendarTextView(MAP.GameCalendar)^));
       BAUMENU.UpdateMidiPlayback;
     end;
-    if LongInt(PTimerState(Self)^.AccountingTicks) >= Period * 1 then
+    if LongInt(PTimerState(Self)^.AccountingTicks) >= DataVal.GameSpeedPeriod * 1 then
     begin
       PTimerState(Self)^.AccountingTicks := 0;
       ABRECHNE.DispatchAccountingTick;
@@ -6298,7 +6297,7 @@ def main() -> int:
             sibling.append("DataVal")
         # Round 786: DATWIN (index 4) reads DataVal's file-image cells -
         # ScenarioStateFlags[1], MapFacing and FacingRotationKeyBytes in 4:0x2e09 and its nested 2d31,
-        # GameSpeedPeriodWord/StatusMessageTicks/ScheduledEventPhase in 4:0x1e9b (round 665/770/780/781 class,
+        # GameSpeedPeriod/StatusMessageTicks/ScheduledEventPhase in 4:0x1e9b (round 665/770/780/781 class,
         # visibility only, granted 2026-11-03; round-627 rule: data
         # references never create the edge; round-713 cost record: edges
         # cost nothing under the file-image measurement).
