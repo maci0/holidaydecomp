@@ -75,8 +75,8 @@ begin
   BlockWrite(StateFile, DATEN.TerrainEventFlags.LowTerrainDamageActive, 1);
   BlockWrite(StateFile, DATEN.TerrainEventFlags.RandomTileDamageActive, 1);
   BlockWrite(StateFile, DATEN.TerrainGeneratorMode, 2);
-  BlockWrite(StateFile, DATEN.TerrainPresetRowSaveWord, 2);
-  BlockWrite(StateFile, DATEN.TerrainPresetColumnSaveWord, 2);
+  BlockWrite(StateFile, DATEN.TerrainPresetRow, 2);
+  BlockWrite(StateFile, DATEN.TerrainPresetColumn, 2);
   BlockWrite(StateFile, DATEN.GeneratedRiverCount, 2);
   BlockWrite(StateFile, DATEN.InitialKind12Chance, 2);
   BlockWrite(StateFile, DATEN.GameSpeedPeriod, 4);
@@ -196,8 +196,8 @@ begin
  BlockRead(StateFile,DATEN.TerrainEventFlags.LowTerrainDamageActive,1);
  BlockRead(StateFile,DATEN.TerrainEventFlags.RandomTileDamageActive,1);
  BlockRead(StateFile,DATEN.TerrainGeneratorMode,2);
- BlockRead(StateFile,DATEN.TerrainPresetRowSaveWord,2);
- BlockRead(StateFile,DATEN.TerrainPresetColumnSaveWord,2);
+ BlockRead(StateFile,DATEN.TerrainPresetRow,2);
+ BlockRead(StateFile,DATEN.TerrainPresetColumn,2);
  BlockRead(StateFile,DATEN.GeneratedRiverCount,2);
  BlockRead(StateFile,DATEN.InitialKind12Chance,2);
  BlockRead(StateFile,DATEN.GameSpeedPeriod,4);

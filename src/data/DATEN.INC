@@ -479,8 +479,6 @@ var
   GameModuleNameChars: array[0..11] of Char absolute GameModuleNameBytes;
   PlayerColorOrder: array[0..7] of Byte absolute PlayerColorOrderBytes;
   FacingRotationTables: TFacingRotationTables absolute FacingRotationKeyBytes;
-  TerrainPresetRowSaveWord: Word absolute TerrainPresetRowBytes;
-  TerrainPresetColumnSaveWord: Word absolute TerrainPresetColumnBytes;
   InitialKind12Chance: Word absolute InitialKind12ChanceBytes;
   GameSpeedPeriod: LongInt absolute GameSpeedPeriodLowBytes;
   UnresolvedHelpSetting: Word absolute UnresolvedHelpSettingBytes;
