@@ -3020,15 +3020,15 @@ begin
     WASNUN.ShowProgressMessage(1, @DATMENU.PProgressWindowView(MapWorkspacePointers[TerrainProgressSlot])^);
     ResetMapLayers;
     WASNUN.UpdateProgressPercent(5, @DATMENU.PProgressWindowView(MapWorkspacePointers[TerrainProgressSlot])^);
-    GetMem(MapWorkspacePointers[TerrainPolygonMaskSlot], $4FB2);
-    GetMem(MapWorkspacePointers[TerrainPolygonBackupSlot], $4FB2);
+    GetMem(MapWorkspacePointers[TerrainPolygonMaskSlot], SizeOf(TLocalWordGrid));
+    GetMem(MapWorkspacePointers[TerrainPolygonBackupSlot], SizeOf(TLocalWordGrid));
     case TerrainGeneratorMode of
       0: GenerateClosedPathTerrain;
       1: GenerateScatteredTerrain(20);
       2: GenerateCentralTerrain;
     end;
-    FreeMem(MapWorkspacePointers[TerrainPolygonMaskSlot], $4FB2);
-    FreeMem(MapWorkspacePointers[TerrainPolygonBackupSlot], $4FB2);
+    FreeMem(MapWorkspacePointers[TerrainPolygonMaskSlot], SizeOf(TLocalWordGrid));
+    FreeMem(MapWorkspacePointers[TerrainPolygonBackupSlot], SizeOf(TLocalWordGrid));
     WASNUN.UpdateProgressPercent(26, @DATMENU.PProgressWindowView(MapWorkspacePointers[TerrainProgressSlot])^);
     SmoothTerrainHeights;
     WASNUN.UpdateProgressPercent(32, @DATMENU.PProgressWindowView(MapWorkspacePointers[TerrainProgressSlot])^);

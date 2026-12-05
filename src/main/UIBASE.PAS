@@ -603,9 +603,11 @@ end;
 constructor TBitmapList.Initialize(BackgroundBitmapRef:POwnedBitmapReference; InitialNormalFontIndex:Integer;
   InitialSelectedFontIndex:Integer; InitialRowHeight:Integer; InitialLeft:Integer; InitialTop:Integer;
   InitialWidth:Integer; InitialHeight:Integer);
+type
+  TBitmapListItems = array[1..100] of string;
 begin
  inherited Initialize(InitialLeft,InitialTop,InitialWidth,InitialHeight,0);
- GetMem(Items,$6400);
+ GetMem(Items,SizeOf(TBitmapListItems));
  NormalFontIndex:=InitialNormalFontIndex;
  SelectedFontIndex:=InitialSelectedFontIndex;
  RowHeight:=InitialRowHeight;
@@ -616,9 +618,11 @@ end;
 { ADDRESS: ENGLISH 0x0019039d }
 { ADDRESS: MAIN 0x0018039d }
 destructor TBitmapList.Destroy;
+type
+  TBitmapListItems = array[1..100] of string;
 begin
  inherited Destroy;
- FreeMem(Items,$6400);
+ FreeMem(Items,SizeOf(TBitmapListItems));
 end;
 
 { ADDRESS: ENGLISH 0x001903cc }

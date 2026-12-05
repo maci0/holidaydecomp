@@ -26819,7 +26819,7 @@ const
   TerrainGridBytes = 251 * 251;
 var I, J: Integer;
 begin
-  GetMem(VisibleActorsPtr, $258C);
+  GetMem(VisibleActorsPtr, SizeOf(TVisibleActorEntries));
   GetMem(Slots, SizeOf(TActorPositionSlots));
   GetMem(ActorSpriteMetricsTablePtr, SizeOf(TAnimationSpriteDimensionTable));
   GetMem(Table, SizeOf(TAnimationByteFrameGrid));
@@ -26880,7 +26880,7 @@ begin
   FreeMem(SecondaryActorTileStateMap, TerrainGridBytes);
   FreeMem(PTransitionRowsSlot(@TransitionRowsStorage[0])^, SizeOf(TAnimationByteRows));
   FreeMem(ActorCoordinateFrameTablePtr, SizeOf(TCoordinateFrameBanks));
-  FreeMem(VisibleActorsPtr, $258C);
+  FreeMem(VisibleActorsPtr, SizeOf(TVisibleActorEntries));
   FreeMem(CompactActorFrameTablePtr, SizeOf(TAnimationFrames));
 end;""",
             "shape only: 40 instructions, 9 call(s), absolute address means it is not expressible",
@@ -36440,15 +36440,15 @@ begin
     WASNUN.ShowProgressMessage(1, @DATMENU.PProgressWindowView(MapWorkspacePointers[TerrainProgressSlot])^);
     ResetMapLayers;
     WASNUN.UpdateProgressPercent(5, @DATMENU.PProgressWindowView(MapWorkspacePointers[TerrainProgressSlot])^);
-    GetMem(MapWorkspacePointers[TerrainPolygonMaskSlot], $4FB2);
-    GetMem(MapWorkspacePointers[TerrainPolygonBackupSlot], $4FB2);
+    GetMem(MapWorkspacePointers[TerrainPolygonMaskSlot], SizeOf(TLocalWordGrid));
+    GetMem(MapWorkspacePointers[TerrainPolygonBackupSlot], SizeOf(TLocalWordGrid));
     case TerrainGeneratorMode of
       0: GenerateClosedPathTerrain;
       1: GenerateScatteredTerrain(20);
       2: GenerateCentralTerrain;
     end;
-    FreeMem(MapWorkspacePointers[TerrainPolygonMaskSlot], $4FB2);
-    FreeMem(MapWorkspacePointers[TerrainPolygonBackupSlot], $4FB2);
+    FreeMem(MapWorkspacePointers[TerrainPolygonMaskSlot], SizeOf(TLocalWordGrid));
+    FreeMem(MapWorkspacePointers[TerrainPolygonBackupSlot], SizeOf(TLocalWordGrid));
     WASNUN.UpdateProgressPercent(26, @DATMENU.PProgressWindowView(MapWorkspacePointers[TerrainProgressSlot])^);
     SmoothTerrainHeights;
     WASNUN.UpdateProgressPercent(32, @DATMENU.PProgressWindowView(MapWorkspacePointers[TerrainProgressSlot])^);
@@ -38096,9 +38096,11 @@ end;""",
             r"""constructor TBitmapList.Initialize(BackgroundBitmapRef:POwnedBitmapReference; InitialNormalFontIndex:Integer;
   InitialSelectedFontIndex:Integer; InitialRowHeight:Integer; InitialLeft:Integer; InitialTop:Integer;
   InitialWidth:Integer; InitialHeight:Integer);
+type
+  TBitmapListItems = array[1..100] of string;
 begin
  inherited Initialize(InitialLeft,InitialTop,InitialWidth,InitialHeight,0);
- GetMem(Items,$6400);
+ GetMem(Items,SizeOf(TBitmapListItems));
  NormalFontIndex:=InitialNormalFontIndex;
  SelectedFontIndex:=InitialSelectedFontIndex;
  RowHeight:=InitialRowHeight;
@@ -38110,9 +38112,11 @@ end;""",
         (
             "destructor TBitmapList.Destroy;",
             r"""destructor TBitmapList.Destroy;
+type
+  TBitmapListItems = array[1..100] of string;
 begin
  inherited Destroy;
- FreeMem(Items,$6400);
+ FreeMem(Items,SizeOf(TBitmapListItems));
 end;""",
             "native owning body; symbol selected only by reviewed metadata; isolated complete-body evidence in .scratch/g04-ctors-six/results.md",
         ),

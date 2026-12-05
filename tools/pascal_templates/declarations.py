@@ -1659,6 +1659,8 @@ type
   end;
   TSortedActorEntries = array[0..0] of TSortedActorEntry;
   PSortedActorEntries = ^TSortedActorEntries;
+  TVisibleActorEntries = array[0..1601] of TSortedActorEntry;
+  PVisibleActorEntries = ^TVisibleActorEntries;
   TMapImageReceiver = packed record
     Pad: array[0..0] of Byte;
   end;
@@ -1727,6 +1729,8 @@ type
     Prefix: array[0..$1F] of Byte;
     Rows: array[0..15] of TAnimationFrameRange;
   end;
+const
+  VisibleActorEntriesSize = 1 div Ord(SizeOf(TVisibleActorEntries) = $258C);
 """,
     7: r"""type
   TLoaderUpButton = object(DATEN.TButtonCallbacks)
