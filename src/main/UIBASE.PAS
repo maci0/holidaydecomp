@@ -22,7 +22,7 @@ type
     Enabled: Byte;
   end;
   TListSelectionView = packed record
-    ListPrefixBeforeSelection: array[0..$1A] of Byte;
+    ListPrefixBeforeSelection: array[0..26] of Byte;
     SelectedIndex: Integer;
     ItemCount: Integer;
   end;
@@ -38,7 +38,7 @@ type
     procedure RestoreBackground(C: Pointer; var Back: TBitmap); virtual;
   end;
   TBitmapToggleCallView = object(TBitmapControlCallView)
-    TextLabelFields: array[0..$103] of Byte;
+    TextLabelFields: array[0..259] of Byte;
     Selected: Byte;
     procedure OnStateChange; virtual;
   end;

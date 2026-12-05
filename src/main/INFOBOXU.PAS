@@ -16,14 +16,14 @@ type
     Latched: Byte;
   end;
   TCompassModeButtonState = packed record
-    Pad: array[0..$10E] of Byte;
+    Pad: array[0..270] of Byte;
     Selected: Byte;
     Tail: array[0..7] of Byte;
   end;
   TCompassStateView = packed record
-    Pad: array[0..$17B] of Byte;
+    Pad: array[0..379] of Byte;
     Image: TImage;
-    Pad180: array[0..$23] of Byte;
+    Pad180: array[0..35] of Byte;
     Buttons: array[0..3] of TCompassModeButtonState;
   end;
   PMapFileNameNode = ^TMapFileNameNode;
@@ -86,9 +86,9 @@ type
   TInfoBoxRegionView = packed record
     Pad0: array[0..3] of Byte;
     CompositePercent: Byte;
-    Pad5: array[0..$E8] of Byte;
+    Pad5: array[0..232] of Byte;
     LEE: LongInt;
-    PadF2: array[0..$25F] of Byte;
+    PadF2: array[0..607] of Byte;
     LandTileCount: Word;
   end;
   PInfoBoxRegionView = ^TInfoBoxRegionView;
@@ -144,7 +144,7 @@ type
   PFormImageAnchor = ^TFormImageAnchor;
   PMapLoaderControlState = ^TMapLoaderControlState;
   TMapLoaderControlState = packed record
-    Pad0: array[0..$17B] of Byte;
+    Pad0: array[0..379] of Byte;
     Image: PFormImageAnchor;
     MapList: TEmbeddedControlListView;
     Buttons: array[0..3] of TMapLoaderButtonStorage;
@@ -152,7 +152,7 @@ type
   end;
   PMainCompassControlView = ^TMainCompassControlView;
   TMainCompassControlView = packed record
-    Pad0: array[0..$19B] of Byte;
+    Pad0: array[0..411] of Byte;
     CompassImage: PFormImageAnchor;
     Pad1A0: array[0..619] of Byte;
     CompassToggle: TEmbeddedControlListView;

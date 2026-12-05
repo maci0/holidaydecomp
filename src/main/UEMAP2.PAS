@@ -16,12 +16,12 @@ type
   end;
   POverviewScrollTimerTag = ^TOverviewScrollTimerTag;
   TOverviewVerticalTimerView = packed record
-    Pad: array[0..$18f] of Byte;
+    Pad: array[0..399] of Byte;
     Timer: POverviewScrollTimerTag;
   end;
   POverviewVerticalTimerView = ^TOverviewVerticalTimerView;
   TOverviewHorizontalTimerView = packed record
-    Pad: array[0..$193] of Byte;
+    Pad: array[0..403] of Byte;
     Timer: POverviewScrollTimerTag;
   end;
   POverviewHorizontalTimerView = ^TOverviewHorizontalTimerView;
@@ -33,7 +33,7 @@ type
   POverviewPointerSlot = ^Pointer;
 
   TOverviewMapImageBounds = packed record
-    Pad: array[0..$21] of Byte;
+    Pad: array[0..33] of Byte;
     Width: Integer;
     Height: Integer;
   end;
@@ -92,9 +92,9 @@ type
     LayoutIndex: ShortInt;
   end;
   TOverviewWindowView = packed record
-    Pad000: array[0..$23] of Byte;
+    Pad000: array[0..35] of Byte;
     WindowHeight: Integer;
-    Pad26: array[0..$155] of Byte;
+    Pad26: array[0..341] of Byte;
     HeadingImage: TImage;
     ReliefToggleImage: Pointer;
     VerticalScrollImage: Pointer;
@@ -148,14 +148,14 @@ type
   POverviewWindowView = ^TOverviewWindowView;
   TOverviewAtlasLookup = function(CellX, CellY: Word): Word;
   TMainViewportProjectionView = packed record
-    Pad: array[0..$407] of Byte;
+    Pad: array[0..1031] of Byte;
     ScrollCoordinateX: Integer;
     ScrollCoordinateY: Integer;
   end;
   PMainViewportProjectionView = ^TMainViewportProjectionView;
   { Non-owning view of logical UBERMENU.Data3C00 through 3DCF. }
   TOverviewOutlineGeometry = packed record
-    Prefix: array[0..$17F] of Byte;
+    Prefix: array[0..383] of Byte;
     Rows: array[0..3, 0..9] of Integer;
   end;
 

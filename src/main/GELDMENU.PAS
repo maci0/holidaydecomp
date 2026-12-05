@@ -31,7 +31,7 @@ type
   PFinanceItemBoundsTable = ^TFinanceItemBoundsTable;
   TFinanceItemBoundsTable = array[0..255] of TFinanceItemBounds;
   TFinanceItemLabelView = packed record
-    Pad: array[0..$3FF] of Byte;
+    Pad: array[0..1023] of Byte;
     TakeLoanLabel: String;
     RepayLoanLabel: String;
   end;
@@ -41,21 +41,21 @@ type
   end;
   PFinanceCloseLabelView = ^TFinanceCloseLabelView;
   TFinanceItemTableView = packed record
-    Pad: array[0..$188] of Byte;
+    Pad: array[0..392] of Byte;
     ItemLabels: PFinanceItemLabelView;
     CloseLabelBank: PFinanceCloseLabelView;
-    PadB: array[0..$500] of Byte;
+    PadB: array[0..1280] of Byte;
     Items: PFinanceItemBoundsTable;
   end;
   PFinanceItemTableView = ^TFinanceItemTableView;
   TFinanceInteractionView = packed record
-    Pad0: array[0..$17F] of Byte;
+    Pad0: array[0..383] of Byte;
     Image: TImage;
     Pad1: array[0..3] of Byte;
     ViewMode: Byte;
-    Pad2: array[0..$7B] of Byte;
+    Pad2: array[0..123] of Byte;
     PressedButton: Byte;
-    Pad3: array[0..$490] of Byte;
+    Pad3: array[0..1168] of Byte;
     ValueToggleStorage: Byte;
   end;
   PFinanceInteractionView = ^TFinanceInteractionView;
@@ -71,15 +71,12 @@ type
   TFinanceRenovationCaptions = array[0..5] of String[20];
   PFinanceRenovationCaptions = ^TFinanceRenovationCaptions;
   TFinanceCaptionBanks = packed record
-    Pad: array[0..$55] of Byte;
+    Pad: array[0..85] of Byte;
     AdvertisingCaptions: PFinanceAdvertisingCaptions; RenovationCaptions: PFinanceRenovationCaptions; Tail: Word;
   end;
   TFinanceRenovationModeView = packed record
-    Pad: array[0..$69] of Byte; Current: Byte; Tail: array[0..20] of Byte;
+    Pad: array[0..105] of Byte; Current: Byte; Tail: array[0..20] of Byte;
   end;
-  TFinanceAccountValues = array[$52..$6E] of LongInt;
-  TFinanceCurrentStats = packed record Pad: array[0..$190] of Byte; Values: TFinanceAccountValues; end;
-  PFinanceCurrentStats = ^TFinanceCurrentStats;
 { Period slots: previous $52..$5E rolls from current $5F..$6B; $6C..$6E are live balance/loan/net. }
 const
   FinanceAccountArrayLow = $52;
@@ -103,6 +100,9 @@ const
   FinanceAccountNet = $6E;
 
 type
+  TFinanceAccountValues = array[FinanceAccountArrayLow..FinanceAccountNet] of LongInt;
+  TFinanceCurrentStats = packed record Pad: array[0..400] of Byte; Values: TFinanceAccountValues; end;
+  PFinanceCurrentStats = ^TFinanceCurrentStats;
   TFinanceHistory = packed record
     Rows: array[0..119, 1..8] of LongInt;
     MaxValue, MinValue: LongInt;
@@ -114,7 +114,7 @@ type
   TFinanceModeByItem = array[9..14] of Byte;
   TFinanceSelectedItems = array[0..5] of ShortInt;
   TFinanceModeTables = packed record
-    UnrecoveredModeTablePrefix: array[0..$31] of Byte;
+    UnrecoveredModeTablePrefix: array[0..49] of Byte;
     PreviousMode, NextMode: TFinanceModeCycle;
     ModeByItem: TFinanceModeByItem;
     SelectedItem: TFinanceSelectedItems;
@@ -124,7 +124,7 @@ const
 
 type
   TFinanceWindowStateView = packed record
-    Pad: array[0..$17B] of Byte;
+    Pad: array[0..379] of Byte;
     Heading, Image, Menu: TImage;
     ViewMode: Byte; WindowLabels, ShortLabel: Pointer;
     AccountValues: TFinanceAccountValues;

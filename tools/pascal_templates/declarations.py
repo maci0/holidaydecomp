@@ -93,7 +93,7 @@ MEASURED_TYPES: dict[int, str] = {
   end;
   TAuctionBidderNames = array[0..8] of string;
   TAuctionSabotageTablesView = packed record
-    Prefix:array[0..$53] of Byte;
+    Prefix:array[0..83] of Byte;
     AuctionRegions:array[0..6] of TAuctionRegionBounds;
     StageSpritePositions:array[0..6] of TPoint;
     SideSpritePositions:array[0..3] of TPoint;
@@ -104,11 +104,11 @@ MEASURED_TYPES: dict[int, str] = {
   PAuctionSettlementEventView = ^TAuctionSettlementEventView;
   TAuctionSettlementEventView = packed record
     case Byte of
-      0:(Prefix200:array[0..$1FF] of Byte;
+      0:(Prefix200:array[0..511] of Byte;
          ScheduleGateValue,BuildingPosition:LongInt;
-         Gap208:array[0..$2B] of Byte;
+         Gap208:array[0..43] of Byte;
          LiquidationOwner:Word);
-      1:(PrefixW200:array[0..$1FF] of Byte;
+      1:(PrefixW200:array[0..511] of Byte;
          PreviousBuildingOwner,Gap202,PositionLowWord,PositionHighWord:Word);
   end;
 """,
@@ -147,7 +147,7 @@ var
   PBuildMenuModeWords = ^TBuildMenuModeWords;
   { Prefix view only; the original form allocation extent remains unverified. }
   TBuildMenuHit = packed record
-    Pad000: array[0..$17B] of Byte;
+    Pad000: array[0..379] of Byte;
     MenuImage: TImage;
     ChoiceCounts: PBuildMenuModeBytes;
     ChoiceVariants: Pointer;
@@ -297,93 +297,93 @@ var
   end;
   TStartWindowTextView = packed record
 {$IFDEF ENGLISH}
-    PadBeforeStartGameButtonText: array[0..$2FB] of Byte;
+    PadBeforeStartGameButtonText: array[0..763] of Byte;
 {$ELSE}
-    PadBeforeStartGameButtonText: array[0..$2F3] of Byte;
+    PadBeforeStartGameButtonText: array[0..755] of Byte;
 {$ENDIF}
     StartGameButtonText: string;
-    PadBeforeLoadGameButtonText: array[0..$12B] of Byte;
+    PadBeforeLoadGameButtonText: array[0..299] of Byte;
     LoadGameButtonText: string;
-    PadBeforeFullWidthText: array[0..$122] of Byte;
+    PadBeforeFullWidthText: array[0..290] of Byte;
     FullWidthText: string;
-    PadBeforeUpperLeftText: array[0..$E] of Byte;
+    PadBeforeUpperLeftText: array[0..14] of Byte;
     UpperLeftText: string;
-    PadBeforeOpponentCountRowMiddleText: array[0..$44A] of Byte;
+    PadBeforeOpponentCountRowMiddleText: array[0..1098] of Byte;
     OpponentCountRowMiddleText: string;
-    PadBeforeTerrainPresetRowLeftText: array[0..$11D] of Byte;
+    PadBeforeTerrainPresetRowLeftText: array[0..285] of Byte;
     TerrainPresetRowLeftText: string;
-    PadBeforeTerrainPresetRowCenterText: array[0..$E] of Byte;
+    PadBeforeTerrainPresetRowCenterText: array[0..14] of Byte;
     TerrainPresetRowCenterText: string;
-    PadBeforeTerrainPresetRowRightText: array[0..$E] of Byte;
+    PadBeforeTerrainPresetRowRightText: array[0..14] of Byte;
     TerrainPresetRowRightText: string;
-    PadBeforeTerrainPresetColumnLeftText: array[0..$E] of Byte;
+    PadBeforeTerrainPresetColumnLeftText: array[0..14] of Byte;
     TerrainPresetColumnLeftText: string;
-    PadBeforeTerrainPresetColumnCenterText: array[0..$E] of Byte;
+    PadBeforeTerrainPresetColumnCenterText: array[0..14] of Byte;
     TerrainPresetColumnCenterText: string;
-    PadBeforeTerrainPresetColumnRightText: array[0..$E] of Byte;
+    PadBeforeTerrainPresetColumnRightText: array[0..14] of Byte;
     TerrainPresetColumnRightText: string;
-    PadBeforeRiverCountLeftText: array[0..$E] of Byte;
+    PadBeforeRiverCountLeftText: array[0..14] of Byte;
     RiverCountLeftText: string;
-    PadBeforeRiverCountCenterText: array[0..$E] of Byte;
+    PadBeforeRiverCountCenterText: array[0..14] of Byte;
     RiverCountCenterText: string;
-    PadBeforeRiverCountRightText: array[0..$E] of Byte;
+    PadBeforeRiverCountRightText: array[0..14] of Byte;
     RiverCountRightText: string;
-    PadBeforeOpponentCountLeftText: array[0..$E] of Byte;
+    PadBeforeOpponentCountLeftText: array[0..14] of Byte;
     OpponentCountLeftText: string;
-    PadBeforeColorRowLeftText: array[0..$E] of Byte;
+    PadBeforeColorRowLeftText: array[0..14] of Byte;
     ColorRowLeftText: string;
-    PadBeforeGameTitleRowLeftText: array[0..$E] of Byte;
+    PadBeforeGameTitleRowLeftText: array[0..14] of Byte;
     GameTitleRowLeftText: string;
-    PadBeforeGameTitleRowRightText: array[0..$E] of Byte;
+    PadBeforeGameTitleRowRightText: array[0..14] of Byte;
     GameTitleRowRightText: string;
-    PadBeforeColorRowCenterText: array[0..$E] of Byte;
+    PadBeforeColorRowCenterText: array[0..14] of Byte;
     ColorRowCenterText: string;
-    PadBeforeColorRowRightText: array[0..$E] of Byte;
+    PadBeforeColorRowRightText: array[0..14] of Byte;
     ColorRowRightText: string;
-    PadBeforeMode0ToggleText: array[0..$E] of Byte;
+    PadBeforeMode0ToggleText: array[0..14] of Byte;
     Mode0ToggleText: string;
-    PadBeforeMode2ToggleText: array[0..$19] of Byte;
+    PadBeforeMode2ToggleText: array[0..25] of Byte;
     Mode2ToggleText: string;
-    PadBeforeMode1ToggleText: array[0..$19] of Byte;
+    PadBeforeMode1ToggleText: array[0..25] of Byte;
     Mode1ToggleText: string;
-    PadBeforeScenario1ToggleText: array[0..$9E8] of Byte;
+    PadBeforeScenario1ToggleText: array[0..2536] of Byte;
     Scenario1ToggleText: string;
-    PadBeforeScenario2ToggleText: array[0..$19] of Byte;
+    PadBeforeScenario2ToggleText: array[0..25] of Byte;
     Scenario2ToggleText: string;
-    PadBeforeScenario3ToggleText: array[0..$19] of Byte;
+    PadBeforeScenario3ToggleText: array[0..25] of Byte;
     Scenario3ToggleText: string;
-    PadBeforeScenario4ToggleText: array[0..$19] of Byte;
+    PadBeforeScenario4ToggleText: array[0..25] of Byte;
     Scenario4ToggleText: string;
-    PadBeforeScenario5ToggleText: array[0..$19] of Byte;
+    PadBeforeScenario5ToggleText: array[0..25] of Byte;
     Scenario5ToggleText: string;
-    PadBeforeScenario6ToggleText: array[0..$19] of Byte;
+    PadBeforeScenario6ToggleText: array[0..25] of Byte;
     Scenario6ToggleText: string;
 {$IFDEF ENGLISH}
-    PadBeforeScenario8Text: array[0..$19] of Byte;
+    PadBeforeScenario8Text: array[0..25] of Byte;
     Scenario8ToggleText: string;
-    PadBeforeScenario9Text: array[0..$19] of Byte;
+    PadBeforeScenario9Text: array[0..25] of Byte;
     Scenario9ToggleText: string;
-    PadBeforeScenario10Text: array[0..$19] of Byte;
+    PadBeforeScenario10Text: array[0..25] of Byte;
     Scenario10ToggleText: string;
-    PadBeforeScenario11Text: array[0..$19] of Byte;
+    PadBeforeScenario11Text: array[0..25] of Byte;
     Scenario11ToggleText: string;
-    PadBeforeScenario12Text: array[0..$19] of Byte;
+    PadBeforeScenario12Text: array[0..25] of Byte;
     Scenario12ToggleText: string;
-    PadBeforeScenario13Text: array[0..$19] of Byte;
+    PadBeforeScenario13Text: array[0..25] of Byte;
     Scenario13ToggleText: string;
-    PadAfterScenario13Text: array[0..$22] of Byte;
+    PadAfterScenario13Text: array[0..34] of Byte;
 {$ELSE}
-    PadBeforeAuxiliaryButtonText: array[0..$22] of Byte;
+    PadBeforeAuxiliaryButtonText: array[0..34] of Byte;
 {$ENDIF}
     AuxiliaryButtonText: string;
   end;
   PStartWindowTextView = ^TStartWindowTextView;
   PShortString = ^string;
   TUnusedSelectionInputView = packed record
-    SkippedBeforeUnresolvedByte: array[0..$2B] of Byte;
+    SkippedBeforeUnresolvedByte: array[0..43] of Byte;
     UnresolvedSelectionByte: Byte;
   end;
-  TUnusedStartWindowBytes=array[0..$3581]of Byte;
+  TUnusedStartWindowBytes=array[0..13697]of Byte;
   TStartImageView = packed record
     Pad: array[0..0] of Byte;
   end;
@@ -916,12 +916,12 @@ type
   PAnimationTimerIntervalView = ^TAnimationTimerIntervalView;
   { Pointer-sized tag bits are saved across message processing. }
   TBackgroundStartupTimerView = packed record
-    SkippedBeforeStartupTimer: array[0..$183] of Byte;
+    SkippedBeforeStartupTimer: array[0..387] of Byte;
     StartupTimer: Pointer;
   end;
   PBackgroundStartupTimerView = ^TBackgroundStartupTimerView;
   TStartupTimerTagBitsView = packed record
-    SkippedBeforeTag: array[0..$B] of Byte;
+    SkippedBeforeTag: array[0..11] of Byte;
     TagBits: Pointer;
   end;
   PStartupTimerTagBitsView = ^TStartupTimerTagBitsView;
@@ -1154,7 +1154,7 @@ type
     procedure Activate;virtual;
   end;
   TCreditWindowStateView = packed record
-    Pad0: array[0..$17B] of Byte;
+    Pad0: array[0..379] of Byte;
     Image: TImage;
     BackgroundBitmap, ButtonBitmap, PressedButtonBitmap: Graphics.TBitmap;
     CloseButton, CornerCloseButton: TCreditCloseButton;
@@ -1218,12 +1218,12 @@ type
   { The embedded credit controls have a native near VMT pointer at +9.
     The callbacks use OPTIONEN.PControlDispatchView for the dispatch calls. }
   TCreditPressDispatchView = packed record
-    Pad: array[0..$1B] of Byte;
+    Pad: array[0..27] of Byte;
     Handler: function(PointerX, PointerY: Word; PointerArgument1, PointerArgument2: Pointer): Boolean;
   end;
   PCreditPressDispatchView = ^TCreditPressDispatchView;
   TCreditReleaseDispatchView = packed record
-    Pad: array[0..$1F] of Byte;
+    Pad: array[0..31] of Byte;
     Handler: function(PointerX, PointerY: Word; PointerArgument1, PointerArgument2: Pointer): Boolean;
   end;
   PCreditReleaseDispatchView = ^TCreditReleaseDispatchView;
@@ -1242,17 +1242,17 @@ type
     Rest: array[0..264] of Byte;
   end;
   TCreditMouseDownView = packed record
-    Pad0: array[0..$17B] of Byte;
+    Pad0: array[0..379] of Byte;
     Image: PCreditImageOpaqueView;
-    Pad180: array[0..$B] of Byte;
+    Pad180: array[0..11] of Byte;
     CloseButton: TCreditPressButtonView;
     CornerCloseButton: TCreditPressButtonView;
   end;
   PCreditMouseDownView = ^TCreditMouseDownView;
   TCreditMouseUpView = packed record
-    Pad0: array[0..$17B] of Byte;
+    Pad0: array[0..379] of Byte;
     Image: PCreditImageOpaqueView;
-    Pad180: array[0..$B] of Byte;
+    Pad180: array[0..11] of Byte;
     CloseButton: TCreditReleaseButtonView;
     CornerCloseButton: TCreditReleaseButtonView;
   end;
@@ -1270,7 +1270,7 @@ type
     127 records, terrain rule at +$E and slope rule at +$10 for the two
     placement checks, and coarse-map scale at +$12. }
   TPlacementTileRuleView = packed record
-    Pad0: array[0..$d] of Byte;
+    Pad0: array[0..13] of Byte;
     TerrainPlacementRule, SlopePlacementRule: Word;
     CoarseMapScalePercent: Integer;
   end;
@@ -1334,9 +1334,9 @@ type
   TNewsQueueStorage = array[0..25] of TNewsQueueStorageEntry;
   PNewsQueueStorage = ^TNewsQueueStorage;
   TTVDragStateView = packed record
-    UnknownPrefix: array[0..$1D] of Byte;
+    UnknownPrefix: array[0..29] of Byte;
     WindowLeft, WindowTop, WindowWidth, WindowHeight: Integer;
-    UnknownControlFields: array[0..$169] of Byte;
+    UnknownControlFields: array[0..361] of Byte;
     Dragging: Byte;
     Anchor, Cursor: TPoint;
     ExpandedHeight: Integer;
@@ -1410,7 +1410,7 @@ type
   end;
   PPointerSlot = ^Pointer;
   TEndingBitmapView = packed record
-    Pad: array[0..$193] of Byte;
+    Pad: array[0..403] of Byte;
     SummaryBitmap: TObject;
     MovieFrameBitmap: TObject;
     SummaryButtonBitmap: TObject;
@@ -1430,7 +1430,7 @@ type
     TextAlignment, FontIndex: Word;
   end;
   TEndingWindowView = packed record
-    Opaque: array[0..$17B] of Byte;
+    Opaque: array[0..379] of Byte;
     Bild: TImage;
     Panel1: TPanel;
     Filmplayer: TMediaPlayer;
@@ -1466,7 +1466,7 @@ type
   PFinanceItemBoundsTable = ^TFinanceItemBoundsTable;
   TFinanceItemBoundsTable = array[0..255] of TFinanceItemBounds;
   TFinanceItemLabelView = packed record
-    Pad: array[0..$3FF] of Byte;
+    Pad: array[0..1023] of Byte;
     TakeLoanLabel: String;
     RepayLoanLabel: String;
   end;
@@ -1476,21 +1476,21 @@ type
   end;
   PFinanceCloseLabelView = ^TFinanceCloseLabelView;
   TFinanceItemTableView = packed record
-    Pad: array[0..$188] of Byte;
+    Pad: array[0..392] of Byte;
     ItemLabels: PFinanceItemLabelView;
     CloseLabelBank: PFinanceCloseLabelView;
-    PadB: array[0..$500] of Byte;
+    PadB: array[0..1280] of Byte;
     Items: PFinanceItemBoundsTable;
   end;
   PFinanceItemTableView = ^TFinanceItemTableView;
   TFinanceInteractionView = packed record
-    Pad0: array[0..$17F] of Byte;
+    Pad0: array[0..383] of Byte;
     Image: TImage;
     Pad1: array[0..3] of Byte;
     ViewMode: Byte;
-    Pad2: array[0..$7B] of Byte;
+    Pad2: array[0..123] of Byte;
     PressedButton: Byte;
-    Pad3: array[0..$490] of Byte;
+    Pad3: array[0..1168] of Byte;
     ValueToggleStorage: Byte;
   end;
   PFinanceInteractionView = ^TFinanceInteractionView;
@@ -1506,15 +1506,12 @@ type
   TFinanceRenovationCaptions = array[0..5] of String[20];
   PFinanceRenovationCaptions = ^TFinanceRenovationCaptions;
   TFinanceCaptionBanks = packed record
-    Pad: array[0..$55] of Byte;
+    Pad: array[0..85] of Byte;
     AdvertisingCaptions: PFinanceAdvertisingCaptions; RenovationCaptions: PFinanceRenovationCaptions; Tail: Word;
   end;
   TFinanceRenovationModeView = packed record
-    Pad: array[0..$69] of Byte; Current: Byte; Tail: array[0..20] of Byte;
+    Pad: array[0..105] of Byte; Current: Byte; Tail: array[0..20] of Byte;
   end;
-  TFinanceAccountValues = array[$52..$6E] of LongInt;
-  TFinanceCurrentStats = packed record Pad: array[0..$190] of Byte; Values: TFinanceAccountValues; end;
-  PFinanceCurrentStats = ^TFinanceCurrentStats;
 { Period slots: previous $52..$5E rolls from current $5F..$6B; $6C..$6E are live balance/loan/net. }
 const
   FinanceAccountArrayLow = $52;
@@ -1538,6 +1535,9 @@ const
   FinanceAccountNet = $6E;
 
 type
+  TFinanceAccountValues = array[FinanceAccountArrayLow..FinanceAccountNet] of LongInt;
+  TFinanceCurrentStats = packed record Pad: array[0..400] of Byte; Values: TFinanceAccountValues; end;
+  PFinanceCurrentStats = ^TFinanceCurrentStats;
   TFinanceHistory = packed record
     Rows: array[0..119, 1..8] of LongInt;
     MaxValue, MinValue: LongInt;
@@ -1549,7 +1549,7 @@ type
   TFinanceModeByItem = array[9..14] of Byte;
   TFinanceSelectedItems = array[0..5] of ShortInt;
   TFinanceModeTables = packed record
-    UnrecoveredModeTablePrefix: array[0..$31] of Byte;
+    UnrecoveredModeTablePrefix: array[0..49] of Byte;
     PreviousMode, NextMode: TFinanceModeCycle;
     ModeByItem: TFinanceModeByItem;
     SelectedItem: TFinanceSelectedItems;
@@ -1559,7 +1559,7 @@ const
 
 type
   TFinanceWindowStateView = packed record
-    Pad: array[0..$17B] of Byte;
+    Pad: array[0..379] of Byte;
     Heading, Image, Menu: TImage;
     ViewMode: Byte; WindowLabels, ShortLabel: Pointer;
     AccountValues: TFinanceAccountValues;
@@ -1605,16 +1605,16 @@ const
   end;
   PMenuImageView = ^TMenuImageView;
   TMenuScrollState=packed record
-    SliderPrefixBeforeMinimum:array[0..$23]of Byte;
+    SliderPrefixBeforeMinimum:array[0..35]of Byte;
     Minimum:LongInt;
     Maximum:LongInt;
     Value:LongInt;
     SliderTailAfterValue:array[0..13]of Byte;
   end;
   TMenuWindowState = packed record
-    Pad0:array[0..$21]of Byte;
+    Pad0:array[0..33]of Byte;
     Width,Height:Integer;
-    PadBeforeImage:array[0..$155]of Byte;
+    PadBeforeImage:array[0..341]of Byte;
     Image: PMenuImageView;
     ScrollUpBitmap: Graphics.TBitmap;
     ScrollUpPressedBitmap: Graphics.TBitmap;
@@ -1671,7 +1671,7 @@ type
   end;
   PMapImageReceiver = ^TMapImageReceiver;
   TAnimationMapWindowView = packed record
-    Pad: array[0..$183] of Byte;
+    Pad: array[0..387] of Byte;
     MapImage: PMapImageReceiver;
   end;
   PAnimationMapWindowView = ^TAnimationMapWindowView;
@@ -1689,13 +1689,13 @@ type
   TAnimationDirectionDelta = packed record X, Y: Integer; end;
   { Non-owning typed view of logical UBERMENU.Data3C00, bytes 0..66. }
   TAnimationControlView = packed record
-    Prefix: array[0..$2D] of Byte;
+    Prefix: array[0..45] of Byte;
     Deltas: array[0..4] of TAnimationDirectionDelta;
     Flag42: Byte;
   end;
   { Typed span of the existing contiguous logical initialized copy, 3200..361F. }
   TAnimationLookupSpan = packed record
-    Prefix: array[0..$17F] of Byte;
+    Prefix: array[0..383] of Byte;
     Terrain51: array[0..3, $68..$6B] of TAnimationDirectionDelta;
     Sprite53: array[0..3, 53..58] of Integer;
     Direction8: array[0..3, 0..7] of Integer;
@@ -1721,7 +1721,7 @@ type
   PActorPositionSlots = ^TActorPositionSlots;
   { DS read span for signed orientation and every byte-valued terrain result. }
   TAnimationCoordinateSpan = packed record
-    Prefix: array[0..$57] of Byte;
+    Prefix: array[0..87] of Byte;
     Cells: array[-128..127, 0..1] of TAnimationDirectionDelta;
     Overflow: array[0..1015] of Byte;
   end;
@@ -1731,7 +1731,7 @@ type
   PAnimationByteRows = ^TAnimationByteRows;
   TAnimationFrameRange = packed record LastFrame, InitialFrame: Integer; end;
   TAnimationFrameRangeSpan = packed record
-    Prefix: array[0..$1F] of Byte;
+    Prefix: array[0..31] of Byte;
     Rows: array[0..15] of TAnimationFrameRange;
   end;
 const
@@ -1776,14 +1776,14 @@ const
     Latched: Byte;
   end;
   TCompassModeButtonState = packed record
-    Pad: array[0..$10E] of Byte;
+    Pad: array[0..270] of Byte;
     Selected: Byte;
     Tail: array[0..7] of Byte;
   end;
   TCompassStateView = packed record
-    Pad: array[0..$17B] of Byte;
+    Pad: array[0..379] of Byte;
     Image: TImage;
-    Pad180: array[0..$23] of Byte;
+    Pad180: array[0..35] of Byte;
     Buttons: array[0..3] of TCompassModeButtonState;
   end;
   PMapFileNameNode = ^TMapFileNameNode;
@@ -1846,9 +1846,9 @@ const
   TInfoBoxRegionView = packed record
     Pad0: array[0..3] of Byte;
     CompositePercent: Byte;
-    Pad5: array[0..$E8] of Byte;
+    Pad5: array[0..232] of Byte;
     LEE: LongInt;
-    PadF2: array[0..$25F] of Byte;
+    PadF2: array[0..607] of Byte;
     LandTileCount: Word;
   end;
   PInfoBoxRegionView = ^TInfoBoxRegionView;
@@ -1904,7 +1904,7 @@ const
   PFormImageAnchor = ^TFormImageAnchor;
   PMapLoaderControlState = ^TMapLoaderControlState;
   TMapLoaderControlState = packed record
-    Pad0: array[0..$17B] of Byte;
+    Pad0: array[0..379] of Byte;
     Image: PFormImageAnchor;
     MapList: TEmbeddedControlListView;
     Buttons: array[0..3] of TMapLoaderButtonStorage;
@@ -1912,7 +1912,7 @@ const
   end;
   PMainCompassControlView = ^TMainCompassControlView;
   TMainCompassControlView = packed record
-    Pad0: array[0..$19B] of Byte;
+    Pad0: array[0..411] of Byte;
     CompassImage: PFormImageAnchor;
     Pad1A0: array[0..619] of Byte;
     CompassToggle: TEmbeddedControlListView;
@@ -1970,29 +1970,29 @@ const
     procedure Activate;virtual;
   end;
   TImageBitmapFormView = packed record
-    Pad17C: array[0..$17B] of Byte;
+    Pad17C: array[0..379] of Byte;
     Image: TImage;
     Bitmap: TBitmap;
     Flag: ShortInt;
   end;
   PImageBitmapFormView = ^TImageBitmapFormView;
   TScoreBitmapView = packed record
-    Pad180: array[0..$17F] of Byte;
+    Pad180: array[0..383] of Byte;
     PrimaryBitmap: Pointer;
     PressedActionButtonBitmap: Pointer;
     CategoryToggleBitmap: Pointer;
     SelectedCategoryToggleBitmap: Pointer;
 {$IFDEF ENGLISH}
-    Pad190: array[0..$1193] of Byte;
+    Pad190: array[0..4499] of Byte;
 {$ELSE}
-    Pad190: array[0..$AF7] of Byte;
+    Pad190: array[0..2807] of Byte;
 {$ENDIF}
     HighScoreBackgroundBitmap: Pointer;
     ReturnToOptions: Byte;
   end;
   PScoreBitmapView = ^TScoreBitmapView;
   TScoreControlView = packed record
-    SkippedBeforeControls: array[0..$18F] of Byte;
+    SkippedBeforeControls: array[0..399] of Byte;
     CloseButton, BackButton, ClearButton: UIBASE.TBitmapButton;
     Category1Toggle, Category2Toggle, Category3Toggle: UIBASE.TExtendedBitmapToggle;
     Category4Toggle, Category5Toggle, Category6Toggle: UIBASE.TExtendedBitmapToggle;
@@ -2027,10 +2027,10 @@ type
     Rest: array[0..5] of Byte;
   end;
   TProgressWindowView = packed record
-    Pad22: array[0..$21] of Byte;
+    Pad22: array[0..33] of Byte;
     MessageDrawWidth: Word;
     UnresolvedWordAfterMessageWidth: Word;
-    Pad26: array[0..$155] of Byte;
+    Pad26: array[0..341] of Byte;
     Image: PProgressImageAnchor;
     Percent: Word;
     MessageText: string;
@@ -2056,7 +2056,7 @@ type
   TFileMenuNameRows = array[1..1] of string;
   PFileMenuNameRows = ^TFileMenuNameRows;
   TFileListSelectionView = packed record
-    Pad0: array[0..$16] of Byte;
+    Pad0: array[0..22] of Byte;
     FileNames: PFileMenuNameRows;
     SelectedRowIndex: Word;
     RowCount, FirstVisibleRow: Integer;
@@ -2081,7 +2081,7 @@ type
   TFileMenuText = DATEN.TCommonMenuCaptions;
   PFileMenuText = DATEN.PCommonMenuCaptions;
   TFileMenuControlView = packed record
-    SkippedBeforeNameInput: array[0..$17F] of Byte;
+    SkippedBeforeNameInput: array[0..383] of Byte;
     NameInput: UIBASE.TTextInput;
     Scroll: TFileListSelectionView;
     UpButton, DownButton: UIBASE.TBitmapButton;
@@ -2110,7 +2110,7 @@ type
 {$ENDIF}
   PHighScoreTable = ^THighScoreTable;
   TUnusedFileMenuDispatchView = record
-    Pad: array[0..$1F] of Byte;
+    Pad: array[0..31] of Byte;
     Handler: function(UnresolvedLeadingWord, UnresolvedTrailingWord: Word;
       UnresolvedLeadingPointer, UnresolvedTrailingPointer: Pointer): Byte;
   end;
@@ -2121,7 +2121,7 @@ type
     Rest: array[0..266] of Byte;
   end;
   TMenuImageView = packed record
-    Pad0: array[0..$17B] of Byte;
+    Pad0: array[0..379] of Byte;
     Image: Pointer;
     Pad180: array[0..15] of Byte;
     Items: array[0..2] of TFileMenuItemStorageView;
@@ -2136,9 +2136,9 @@ type
     Pad: array[0..281] of Byte;
   end;
   TScoreCategoryView = packed record
-    Pad17C: array[0..$17B] of Byte;
+    Pad17C: array[0..379] of Byte;
     ImageBits: LongInt;
-    Pad184: array[0..$351] of Byte;
+    Pad184: array[0..849] of Byte;
 {$IFDEF ENGLISH}
     CategoryToggles: array[0..12] of TScoreCategoryToggleStorage;
 {$ELSE}
@@ -2330,9 +2330,9 @@ type
     Pad: array[0..279] of Byte;
   end;
   TCompassButtonArrayView = packed record
-    Pad17C: array[0..$17B] of Byte;
+    Pad17C: array[0..379] of Byte;
     UnresolvedLongAfterHeader: LongInt;
-    Pad180: array[0..$23] of Byte;
+    Pad180: array[0..35] of Byte;
     Items: array[0..3] of TCompassOpaqueItem;
   end;
   PCompassButtonArrayView = ^TCompassButtonArrayView;
@@ -2344,7 +2344,7 @@ type
   TActorSortEntries = array[0..0] of TActorSortEntry;
   PActorSortEntries = ^TActorSortEntries;
   TUnresolvedLongValueTableView = packed record
-    Head: array[0..$23] of Byte;
+    Head: array[0..35] of Byte;
     UnresolvedWordAfterHeader: SmallInt;
     Tail: array[0..34] of Byte;
     Items: array[0..255] of LongInt;
@@ -2385,12 +2385,12 @@ type
   end;
   POverviewScrollTimerTag = ^TOverviewScrollTimerTag;
   TOverviewVerticalTimerView = packed record
-    Pad: array[0..$18f] of Byte;
+    Pad: array[0..399] of Byte;
     Timer: POverviewScrollTimerTag;
   end;
   POverviewVerticalTimerView = ^TOverviewVerticalTimerView;
   TOverviewHorizontalTimerView = packed record
-    Pad: array[0..$193] of Byte;
+    Pad: array[0..403] of Byte;
     Timer: POverviewScrollTimerTag;
   end;
   POverviewHorizontalTimerView = ^TOverviewHorizontalTimerView;
@@ -2402,7 +2402,7 @@ type
   POverviewPointerSlot = ^Pointer;
 
   TOverviewMapImageBounds = packed record
-    Pad: array[0..$21] of Byte;
+    Pad: array[0..33] of Byte;
     Width: Integer;
     Height: Integer;
   end;
@@ -2461,9 +2461,9 @@ type
     LayoutIndex: ShortInt;
   end;
   TOverviewWindowView = packed record
-    Pad000: array[0..$23] of Byte;
+    Pad000: array[0..35] of Byte;
     WindowHeight: Integer;
-    Pad26: array[0..$155] of Byte;
+    Pad26: array[0..341] of Byte;
     HeadingImage: TImage;
     ReliefToggleImage: Pointer;
     VerticalScrollImage: Pointer;
@@ -2517,14 +2517,14 @@ type
   POverviewWindowView = ^TOverviewWindowView;
   TOverviewAtlasLookup = function(CellX, CellY: Word): Word;
   TMainViewportProjectionView = packed record
-    Pad: array[0..$407] of Byte;
+    Pad: array[0..1031] of Byte;
     ScrollCoordinateX: Integer;
     ScrollCoordinateY: Integer;
   end;
   PMainViewportProjectionView = ^TMainViewportProjectionView;
   { Non-owning view of logical DataVal.Data3C00 through 3DCF. }
   TOverviewOutlineGeometry = packed record
-    Prefix: array[0..$17F] of Byte;
+    Prefix: array[0..383] of Byte;
     Rows: array[0..3, 0..9] of Integer;
   end;
 """,
@@ -2542,7 +2542,7 @@ type
     Enabled: Byte;
   end;
   TListSelectionView = packed record
-    ListPrefixBeforeSelection: array[0..$1A] of Byte;
+    ListPrefixBeforeSelection: array[0..26] of Byte;
     SelectedIndex: Integer;
     ItemCount: Integer;
   end;
@@ -2558,7 +2558,7 @@ type
     procedure RestoreBackground(C: Pointer; var Back: TBitmap); virtual;
   end;
   TBitmapToggleCallView = object(TBitmapControlCallView)
-    TextLabelFields: array[0..$103] of Byte;
+    TextLabelFields: array[0..259] of Byte;
     Selected: Byte;
     procedure OnStateChange; virtual;
   end;
@@ -2911,7 +2911,7 @@ type
     Factor: LongInt;
   end;
   TContextHintFormSlot = packed record
-    SkippedBeforeForm: array[0..$FB] of Byte;
+    SkippedBeforeForm: array[0..251] of Byte;
     FormPointer: Pointer;
   end;
   TFileMenuStorageView = packed record

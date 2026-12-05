@@ -812,7 +812,7 @@ type
   TRegionScoreWeightNode = packed record
     Pad0: array[0..3] of Byte;
     Score: Byte;
-    Pad5: array[$5..849] of Byte;
+    Pad5: array[5..849] of Byte;
     Weight: Word;
     Pad354: array[852..863] of Byte;
     Next: PRegionScoreWeightNode;
@@ -909,7 +909,7 @@ type
   PRegionNode = ^TRegionNode;
   TRegionNode = packed record
     RegionId: Word;
-    Pad02: array[$2..237] of Byte;
+    Pad02: array[2..237] of Byte;
     ThresholdBase: LongInt;
     PadF2: array[242..863] of Byte;
     Next: PRegionNode;
@@ -1182,7 +1182,7 @@ end;""",
             r"""function InterpolateBaseTargetValue(Percent: Byte): LongInt;
 type
   TBaseTargetParameters = packed record
-    Pad: array[0..$07] of Byte;
+    Pad: array[0..7] of Byte;
     Base: LongInt;
     Gap: array[0..3] of Byte;
     TargetRange: LongInt;
@@ -1240,7 +1240,7 @@ end;""",
             r"""function QuantizeBaseValueBand(Value: LongInt): Byte;
 type
   TBaseTargetParameters = packed record
-    Pad: array[0..$07] of Byte;
+    Pad: array[0..7] of Byte;
     Base: LongInt;
     Gap: array[0..3] of Byte;
     TargetRange: LongInt;
@@ -1576,7 +1576,7 @@ type
   TOriginActorAllocationView = packed record
     Pad0: array[0..2]of Byte;
     case Byte of
-      0: (OriginTileX, OriginTileY: Integer; Pad7: array[$7..20]of Byte; ActorThresholdInput: Byte);
+      0: (OriginTileX, OriginTileY: Integer; Pad7: array[7..20]of Byte; ActorThresholdInput: Byte);
       1: (PackedOrigin: LongInt);
   end;
   POriginActorAllocationView = ^TOriginActorAllocationView;
@@ -1609,7 +1609,7 @@ type
   TOriginActorAllocationView = packed record
     Pad0: array[0..2]of Byte;
     case Byte of
-      0: (OriginTileX, OriginTileY: Integer; Pad7: array[$7..20]of Byte; ActorThresholdInput: Byte);
+      0: (OriginTileX, OriginTileY: Integer; Pad7: array[7..20]of Byte; ActorThresholdInput: Byte);
       1: (PackedOrigin: LongInt);
   end;
   POriginActorAllocationView = ^TOriginActorAllocationView;
@@ -1755,7 +1755,7 @@ type
   TKind36TileInsertionView = packed record
     Pad0: array[0..2]of Byte;
     AnchorTileX,AnchorTileY: Integer;
-    Pad7: array[$7..18]of Byte;
+    Pad7: array[7..18]of Byte;
     TilePositions: array[0..5]of LongInt;
     TileCount: Byte;
   end;
@@ -2886,7 +2886,7 @@ end;
             r"""procedure DispatchAccountingTick;
 type
   TAccountingTickState=packed record
-    Pad:array[0..$01]of Byte;
+    Pad:array[0..1]of Byte;
     Tick:LongInt;
     DayMark:Word;
   end;
@@ -2970,7 +2970,7 @@ end;""",
             r"""procedure ReadAccountingStateFromFile(var StateFile: File);
 type
   TAccountingSaveHeaderView = packed record
-    Pad: array[0..$01]of Byte;
+    Pad: array[0..1]of Byte;
     Tick: LongInt;
     DayMark: Word;
     BaseLower,BaseUpper,Rate: LongInt;
@@ -3011,7 +3011,7 @@ end;
             r"""procedure WriteAccountingStateToFile(var StateFile: File);
 type
   TAccountingSaveHeaderView = packed record
-    Pad: array[0..$01]of Byte;
+    Pad: array[0..1]of Byte;
     Tick: LongInt;
     DayMark: Word;
     BaseLower,BaseUpper,Rate: LongInt;
@@ -3058,7 +3058,7 @@ type
     Lower, Upper, PercentLower, PercentUpper: PAccountingBoundValues;
   end;
   TAccountingCalibrationView = packed record
-    Pad: array[0..$07]of Byte;
+    Pad: array[0..7]of Byte;
     BaseLower, BaseUpper, Rate: LongInt;
     Lower, Upper: array[0..10]of LongInt;
   end;
@@ -3107,7 +3107,7 @@ type
     Lower, Upper, PercentLower, PercentUpper: Pointer;
   end;
   TAccountingClockInitView = packed record
-    Pad: array[0..$01]of Byte;
+    Pad: array[0..1]of Byte;
     Tick: LongInt;
     DayMark: Word;
   end;
@@ -22572,7 +22572,7 @@ end;""",
 type
   TMenuEntryPricingView = packed record
     BuildingKind: Byte;
-    PadBeforeFee: array[$1..17]of Byte;
+    PadBeforeFee: array[1..17]of Byte;
     Fee, Price: LongInt;
   end;
   PMenuEntryPricingView = ^TMenuEntryPricingView;

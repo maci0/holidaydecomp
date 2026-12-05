@@ -23,7 +23,7 @@ type
   PBuildMenuModeWords = ^TBuildMenuModeWords;
   { Prefix view only; the original form allocation extent remains unverified. }
   TBuildMenuHit = packed record
-    Pad000: array[0..$17B] of Byte;
+    Pad000: array[0..379] of Byte;
     MenuImage: TImage;
     ChoiceCounts: PBuildMenuModeBytes;
     ChoiceVariants: Pointer;

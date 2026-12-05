@@ -38,16 +38,16 @@ type
   end;
   PMenuImageView = ^TMenuImageView;
   TMenuScrollState=packed record
-    SliderPrefixBeforeMinimum:array[0..$23]of Byte;
+    SliderPrefixBeforeMinimum:array[0..35]of Byte;
     Minimum:LongInt;
     Maximum:LongInt;
     Value:LongInt;
     SliderTailAfterValue:array[0..13]of Byte;
   end;
   TMenuWindowState = packed record
-    Pad0:array[0..$21]of Byte;
+    Pad0:array[0..33]of Byte;
     Width,Height:Integer;
-    PadBeforeImage:array[0..$155]of Byte;
+    PadBeforeImage:array[0..341]of Byte;
     Image: PMenuImageView;
     ScrollUpBitmap: Graphics.TBitmap;
     ScrollUpPressedBitmap: Graphics.TBitmap;
@@ -258,7 +258,7 @@ procedure TMenuIncreaseButton.Activate;
 type
   TMenuEntryPricingView = packed record
     BuildingKind: Byte;
-    PadBeforeFee: array[$1..17]of Byte;
+    PadBeforeFee: array[1..17]of Byte;
     Fee, Price: LongInt;
   end;
   PMenuEntryPricingView = ^TMenuEntryPricingView;

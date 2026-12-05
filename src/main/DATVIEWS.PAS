@@ -3,22 +3,22 @@ interface
 uses ExtCtrls, Graphics;
 type
   TImageBitmapFormView = packed record
-    Pad17C: array[0..$17B] of Byte;
+    Pad17C: array[0..379] of Byte;
     Image: TImage;
     Bitmap: TBitmap;
     Flag: ShortInt;
   end;
   PImageBitmapFormView = ^TImageBitmapFormView;
   TScoreBitmapView = packed record
-    Pad180: array[0..$17F] of Byte;
+    Pad180: array[0..383] of Byte;
     PrimaryBitmap: Pointer;
     PressedActionButtonBitmap: Pointer;
     CategoryToggleBitmap: Pointer;
     SelectedCategoryToggleBitmap: Pointer;
 {$IFDEF ENGLISH}
-    Pad190: array[0..$1193] of Byte;
+    Pad190: array[0..4499] of Byte;
 {$ELSE}
-    Pad190: array[0..$AF7] of Byte;
+    Pad190: array[0..2807] of Byte;
 {$ENDIF}
     HighScoreBackgroundBitmap: Pointer;
     ReturnToOptions: Byte;
@@ -39,10 +39,10 @@ type
     Rest: array[0..5] of Byte;
   end;
   TProgressWindowView = packed record
-    Pad22: array[0..$21] of Byte;
+    Pad22: array[0..33] of Byte;
     MessageDrawWidth: Word;
     UnresolvedWordAfterMessageWidth: Word;
-    Pad26: array[0..$155] of Byte;
+    Pad26: array[0..341] of Byte;
     Image: PProgressImageAnchor;
     Percent: Word;
     MessageText: string;

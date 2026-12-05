@@ -67,12 +67,12 @@ type
   { The embedded credit controls have a native near VMT pointer at +9.
     The callbacks use OPTIONEN.PControlDispatchView for the dispatch calls. }
   TCreditPressDispatchView = packed record
-    Pad: array[0..$1B] of Byte;
+    Pad: array[0..27] of Byte;
     Handler: function(PointerX, PointerY: Word; PointerArgument1, PointerArgument2: Pointer): Boolean;
   end;
   PCreditPressDispatchView = ^TCreditPressDispatchView;
   TCreditReleaseDispatchView = packed record
-    Pad: array[0..$1F] of Byte;
+    Pad: array[0..31] of Byte;
     Handler: function(PointerX, PointerY: Word; PointerArgument1, PointerArgument2: Pointer): Boolean;
   end;
   PCreditReleaseDispatchView = ^TCreditReleaseDispatchView;
@@ -91,17 +91,17 @@ type
     Rest: array[0..264] of Byte;
   end;
   TCreditMouseDownView = packed record
-    Pad0: array[0..$17B] of Byte;
+    Pad0: array[0..379] of Byte;
     Image: PCreditImageOpaqueView;
-    Pad180: array[0..$B] of Byte;
+    Pad180: array[0..11] of Byte;
     CloseButton: TCreditPressButtonView;
     CornerCloseButton: TCreditPressButtonView;
   end;
   PCreditMouseDownView = ^TCreditMouseDownView;
   TCreditMouseUpView = packed record
-    Pad0: array[0..$17B] of Byte;
+    Pad0: array[0..379] of Byte;
     Image: PCreditImageOpaqueView;
-    Pad180: array[0..$B] of Byte;
+    Pad180: array[0..11] of Byte;
     CloseButton: TCreditReleaseButtonView;
     CornerCloseButton: TCreditReleaseButtonView;
   end;
@@ -119,7 +119,7 @@ type
     127 records, terrain rule at +$E and slope rule at +$10 for the two
     placement checks, and coarse-map scale at +$12. }
   TPlacementTileRuleView = packed record
-    Pad0: array[0..$d] of Byte;
+    Pad0: array[0..13] of Byte;
     TerrainPlacementRule, SlopePlacementRule: Word;
     CoarseMapScalePercent: Integer;
   end;

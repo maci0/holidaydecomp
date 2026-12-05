@@ -38,12 +38,12 @@ type
   PAnimationTimerIntervalView = ^TAnimationTimerIntervalView;
   { Pointer-sized tag bits are saved across message processing. }
   TBackgroundStartupTimerView = packed record
-    SkippedBeforeStartupTimer: array[0..$183] of Byte;
+    SkippedBeforeStartupTimer: array[0..387] of Byte;
     StartupTimer: Pointer;
   end;
   PBackgroundStartupTimerView = ^TBackgroundStartupTimerView;
   TStartupTimerTagBitsView = packed record
-    SkippedBeforeTag: array[0..$B] of Byte;
+    SkippedBeforeTag: array[0..11] of Byte;
     TagBits: Pointer;
   end;
   PStartupTimerTagBitsView = ^TStartupTimerTagBitsView;

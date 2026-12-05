@@ -13,7 +13,7 @@ type
     procedure Activate;virtual;
   end;
   TCreditWindowStateView = packed record
-    Pad0: array[0..$17B] of Byte;
+    Pad0: array[0..379] of Byte;
     Image: TImage;
     BackgroundBitmap, ButtonBitmap, PressedButtonBitmap: Graphics.TBitmap;
     CloseButton, CornerCloseButton: TCreditCloseButton;

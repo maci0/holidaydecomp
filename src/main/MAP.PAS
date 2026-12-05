@@ -96,9 +96,9 @@ type
     Pad: array[0..279] of Byte;
   end;
   TCompassButtonArrayView = packed record
-    Pad17C: array[0..$17B] of Byte;
+    Pad17C: array[0..379] of Byte;
     UnresolvedLongAfterHeader: LongInt;
-    Pad180: array[0..$23] of Byte;
+    Pad180: array[0..35] of Byte;
     Items: array[0..3] of TCompassOpaqueItem;
   end;
   PCompassButtonArrayView = ^TCompassButtonArrayView;
@@ -110,7 +110,7 @@ type
   TActorSortEntries = array[0..0] of TActorSortEntry;
   PActorSortEntries = ^TActorSortEntries;
   TUnresolvedLongValueTableView = packed record
-    Head: array[0..$23] of Byte;
+    Head: array[0..35] of Byte;
     UnresolvedWordAfterHeader: SmallInt;
     Tail: array[0..34] of Byte;
     Items: array[0..255] of LongInt;
@@ -312,7 +312,7 @@ type
     Factor: LongInt;
   end;
   TContextHintFormSlot = packed record
-    SkippedBeforeForm: array[0..$FB] of Byte;
+    SkippedBeforeForm: array[0..251] of Byte;
     FormPointer: Pointer;
   end;
   TFileMenuStorageView = packed record

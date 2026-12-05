@@ -25,7 +25,7 @@ type
   end;
   PMapImageReceiver = ^TMapImageReceiver;
   TAnimationMapWindowView = packed record
-    Pad: array[0..$183] of Byte;
+    Pad: array[0..387] of Byte;
     MapImage: PMapImageReceiver;
   end;
   PAnimationMapWindowView = ^TAnimationMapWindowView;
@@ -43,13 +43,13 @@ type
   TAnimationDirectionDelta = packed record X, Y: Integer; end;
   { Non-owning typed view of logical UBERMENU.Data3C00, bytes 0..66. }
   TAnimationControlView = packed record
-    Prefix: array[0..$2D] of Byte;
+    Prefix: array[0..45] of Byte;
     Deltas: array[0..4] of TAnimationDirectionDelta;
     Flag42: Byte;
   end;
   { Typed span of the existing contiguous logical initialized copy, 3200..361F. }
   TAnimationLookupSpan = packed record
-    Prefix: array[0..$17F] of Byte;
+    Prefix: array[0..383] of Byte;
     Terrain51: array[0..3, $68..$6B] of TAnimationDirectionDelta;
     Sprite53: array[0..3, 53..58] of Integer;
     Direction8: array[0..3, 0..7] of Integer;
@@ -75,7 +75,7 @@ type
   PActorPositionSlots = ^TActorPositionSlots;
   { DS read span for signed orientation and every byte-valued terrain result. }
   TAnimationCoordinateSpan = packed record
-    Prefix: array[0..$57] of Byte;
+    Prefix: array[0..87] of Byte;
     Cells: array[-128..127, 0..1] of TAnimationDirectionDelta;
     Overflow: array[0..1015] of Byte;
   end;
@@ -85,7 +85,7 @@ type
   PAnimationByteRows = ^TAnimationByteRows;
   TAnimationFrameRange = packed record LastFrame, InitialFrame: Integer; end;
   TAnimationFrameRangeSpan = packed record
-    Prefix: array[0..$1F] of Byte;
+    Prefix: array[0..31] of Byte;
     Rows: array[0..15] of TAnimationFrameRange;
   end;
 const

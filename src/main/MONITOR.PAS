@@ -45,9 +45,9 @@ type
   TNewsQueueStorage = array[0..25] of TNewsQueueStorageEntry;
   PNewsQueueStorage = ^TNewsQueueStorage;
   TTVDragStateView = packed record
-    UnknownPrefix: array[0..$1D] of Byte;
+    UnknownPrefix: array[0..29] of Byte;
     WindowLeft, WindowTop, WindowWidth, WindowHeight: Integer;
-    UnknownControlFields: array[0..$169] of Byte;
+    UnknownControlFields: array[0..361] of Byte;
     Dragging: Byte;
     Anchor, Cursor: TPoint;
     ExpandedHeight: Integer;

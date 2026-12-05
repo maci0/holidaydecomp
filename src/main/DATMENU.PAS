@@ -22,26 +22,26 @@ type
   PScoreBitmapView = DATVIEWS.PScoreBitmapView;
 {$ELSE}
   TImageBitmapFormView = packed record
-    Pad17C: array[0..$17B] of Byte;
+    Pad17C: array[0..379] of Byte;
     Image: TImage;
     Bitmap: TBitmap;
     Flag: ShortInt;
   end;
   PImageBitmapFormView = ^TImageBitmapFormView;
   TScoreBitmapView = packed record
-    Pad180: array[0..$17F] of Byte;
+    Pad180: array[0..383] of Byte;
     PrimaryBitmap: Pointer;
     PressedActionButtonBitmap: Pointer;
     CategoryToggleBitmap: Pointer;
     SelectedCategoryToggleBitmap: Pointer;
-    Pad190: array[0..$AF7] of Byte;
+    Pad190: array[0..2807] of Byte;
     HighScoreBackgroundBitmap: Pointer;
     ReturnToOptions: Byte;
   end;
   PScoreBitmapView = ^TScoreBitmapView;
 {$ENDIF}
   TScoreControlView = packed record
-    SkippedBeforeControls: array[0..$18F] of Byte;
+    SkippedBeforeControls: array[0..399] of Byte;
     CloseButton, BackButton, ClearButton: UIBASE.TBitmapButton;
     Category1Toggle, Category2Toggle, Category3Toggle: UIBASE.TExtendedBitmapToggle;
     Category4Toggle, Category5Toggle, Category6Toggle: UIBASE.TExtendedBitmapToggle;
@@ -85,10 +85,10 @@ type
     Rest: array[0..5] of Byte;
   end;
   TProgressWindowView = packed record
-    Pad22: array[0..$21] of Byte;
+    Pad22: array[0..33] of Byte;
     MessageDrawWidth: Word;
     UnresolvedWordAfterMessageWidth: Word;
-    Pad26: array[0..$155] of Byte;
+    Pad26: array[0..341] of Byte;
     Image: PProgressImageAnchor;
     Percent: Word;
     MessageText: string;
@@ -115,7 +115,7 @@ type
   TFileMenuNameRows = array[1..1] of string;
   PFileMenuNameRows = ^TFileMenuNameRows;
   TFileListSelectionView = packed record
-    Pad0: array[0..$16] of Byte;
+    Pad0: array[0..22] of Byte;
     FileNames: PFileMenuNameRows;
     SelectedRowIndex: Word;
     RowCount, FirstVisibleRow: Integer;
@@ -140,7 +140,7 @@ type
   TFileMenuText = DATEN.TCommonMenuCaptions;
   PFileMenuText = DATEN.PCommonMenuCaptions;
   TFileMenuControlView = packed record
-    SkippedBeforeNameInput: array[0..$17F] of Byte;
+    SkippedBeforeNameInput: array[0..383] of Byte;
     NameInput: UIBASE.TTextInput;
     Scroll: TFileListSelectionView;
     UpButton, DownButton: UIBASE.TBitmapButton;
@@ -169,7 +169,7 @@ type
 {$ENDIF}
   PHighScoreTable = ^THighScoreTable;
   TUnusedFileMenuDispatchView = record
-    Pad: array[0..$1F] of Byte;
+    Pad: array[0..31] of Byte;
     Handler: function(UnresolvedLeadingWord, UnresolvedTrailingWord: Word;
       UnresolvedLeadingPointer, UnresolvedTrailingPointer: Pointer): Byte;
   end;
@@ -180,7 +180,7 @@ type
     Rest: array[0..266] of Byte;
   end;
   TMenuImageView = packed record
-    Pad0: array[0..$17B] of Byte;
+    Pad0: array[0..379] of Byte;
     Image: Pointer;
     Pad180: array[0..15] of Byte;
     Items: array[0..2] of TFileMenuItemStorageView;
@@ -195,9 +195,9 @@ type
     Pad: array[0..281] of Byte;
   end;
   TScoreCategoryView = packed record
-    Pad17C: array[0..$17B] of Byte;
+    Pad17C: array[0..379] of Byte;
     ImageBits: LongInt;
-    Pad184: array[0..$351] of Byte;
+    Pad184: array[0..849] of Byte;
 {$IFDEF ENGLISH}
     CategoryToggles: array[0..12] of TScoreCategoryToggleStorage;
 {$ELSE}

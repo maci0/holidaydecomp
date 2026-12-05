@@ -100,7 +100,7 @@ type
   end;
   TAuctionBidderNames = array[0..8] of string;
   TAuctionSabotageTablesView = packed record
-    Prefix:array[0..$53] of Byte;
+    Prefix:array[0..83] of Byte;
     AuctionRegions:array[0..6] of TAuctionRegionBounds;
     StageSpritePositions:array[0..6] of TPoint;
     SideSpritePositions:array[0..3] of TPoint;
@@ -111,11 +111,11 @@ type
   PAuctionSettlementEventView = ^TAuctionSettlementEventView;
   TAuctionSettlementEventView = packed record
     case Byte of
-      0:(Prefix200:array[0..$1FF] of Byte;
+      0:(Prefix200:array[0..511] of Byte;
          ScheduleGateValue,BuildingPosition:LongInt;
-         Gap208:array[0..$2B] of Byte;
+         Gap208:array[0..43] of Byte;
          LiquidationOwner:Word);
-      1:(PrefixW200:array[0..$1FF] of Byte;
+      1:(PrefixW200:array[0..511] of Byte;
          PreviousBuildingOwner,Gap202,PositionLowWord,PositionHighWord:Word);
   end;
 
