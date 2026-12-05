@@ -3158,33 +3158,33 @@ end;
 { ADDRESS: MAIN 0x00165788 }
 procedure InitializeMapDataGrids;
 begin
-  GetMem(MapWorkspacePointers[ScatterOddsSlot], 50);
-  GetMem(MapWorkspacePointers[ScatterRadiusSlot], 50);
-  GetMem(MapWorkspacePointers[CentralRadiusSlot], 50);
-  GetMem(MapWorkspacePointers[CentralOddsSlot], 50);
-  GetMem(MapWorkspacePointers[OffsetCentralOddsSlot], 50);
-  GetMem(MapWorkspacePointers[PrimaryPolygonCountSlot], 50);
-  GetMem(MapWorkspacePointers[SecondaryPolygonCountSlot], 50);
-  GetMem(MapWorkspacePointers[PrimaryPolygonRadiusSlot], 50);
-  GetMem(MapWorkspacePointers[SecondaryPolygonRadiusSlot], 50);
-  GetMem(MapWorkspacePointers[PrimaryPolygonJitterSlot], 50);
-  GetMem(MapWorkspacePointers[SecondaryPolygonJitterSlot], 50);
+  GetMem(MapWorkspacePointers[ScatterOddsSlot], SizeOf(TMapDataGrid));
+  GetMem(MapWorkspacePointers[ScatterRadiusSlot], SizeOf(TMapDataGrid));
+  GetMem(MapWorkspacePointers[CentralRadiusSlot], SizeOf(TMapDataGrid));
+  GetMem(MapWorkspacePointers[CentralOddsSlot], SizeOf(TMapDataGrid));
+  GetMem(MapWorkspacePointers[OffsetCentralOddsSlot], SizeOf(TMapDataGrid));
+  GetMem(MapWorkspacePointers[PrimaryPolygonCountSlot], SizeOf(TMapDataGrid));
+  GetMem(MapWorkspacePointers[SecondaryPolygonCountSlot], SizeOf(TMapDataGrid));
+  GetMem(MapWorkspacePointers[PrimaryPolygonRadiusSlot], SizeOf(TMapDataGrid));
+  GetMem(MapWorkspacePointers[SecondaryPolygonRadiusSlot], SizeOf(TMapDataGrid));
+  GetMem(MapWorkspacePointers[PrimaryPolygonJitterSlot], SizeOf(TMapDataGrid));
+  GetMem(MapWorkspacePointers[SecondaryPolygonJitterSlot], SizeOf(TMapDataGrid));
   LoadMapDataGrids;
 end;
 
 { ADDRESS: MAIN 0x0016582a }
 procedure ReleaseMapDataGrids;
 begin
-  FreeMem(MapWorkspacePointers[ScatterOddsSlot], 50);
-  FreeMem(MapWorkspacePointers[ScatterRadiusSlot], 50);
-  FreeMem(MapWorkspacePointers[CentralRadiusSlot], 50);
-  FreeMem(MapWorkspacePointers[CentralOddsSlot], 50);
-  FreeMem(MapWorkspacePointers[OffsetCentralOddsSlot], 50);
-  FreeMem(MapWorkspacePointers[PrimaryPolygonCountSlot], 50);
-  FreeMem(MapWorkspacePointers[SecondaryPolygonCountSlot], 50);
-  FreeMem(MapWorkspacePointers[PrimaryPolygonRadiusSlot], 50);
-  FreeMem(MapWorkspacePointers[SecondaryPolygonRadiusSlot], 50);
-  FreeMem(MapWorkspacePointers[PrimaryPolygonJitterSlot], 50);
-  FreeMem(MapWorkspacePointers[SecondaryPolygonJitterSlot], 50);
+  FreeMem(MapWorkspacePointers[ScatterOddsSlot], SizeOf(TMapDataGrid));
+  FreeMem(MapWorkspacePointers[ScatterRadiusSlot], SizeOf(TMapDataGrid));
+  FreeMem(MapWorkspacePointers[CentralRadiusSlot], SizeOf(TMapDataGrid));
+  FreeMem(MapWorkspacePointers[CentralOddsSlot], SizeOf(TMapDataGrid));
+  FreeMem(MapWorkspacePointers[OffsetCentralOddsSlot], SizeOf(TMapDataGrid));
+  FreeMem(MapWorkspacePointers[PrimaryPolygonCountSlot], SizeOf(TMapDataGrid));
+  FreeMem(MapWorkspacePointers[SecondaryPolygonCountSlot], SizeOf(TMapDataGrid));
+  FreeMem(MapWorkspacePointers[PrimaryPolygonRadiusSlot], SizeOf(TMapDataGrid));
+  FreeMem(MapWorkspacePointers[SecondaryPolygonRadiusSlot], SizeOf(TMapDataGrid));
+  FreeMem(MapWorkspacePointers[PrimaryPolygonJitterSlot], SizeOf(TMapDataGrid));
+  FreeMem(MapWorkspacePointers[SecondaryPolygonJitterSlot], SizeOf(TMapDataGrid));
 end;
 end.

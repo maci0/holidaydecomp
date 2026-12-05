@@ -1381,6 +1381,11 @@ type
     Data: Pointer;
     Next: Pointer;
   end;
+const
+  FirstRegionChildNodeBytes = 44;
+  SecondRegionChildNodeBytes = 27;
+  PlacementNodeBytes = 13;
+type
   PRegionChildLinkView = ^TRegionChildLinkView;
   TRegionChildLinkView = packed record
     Opaque: array[0..7] of Byte;

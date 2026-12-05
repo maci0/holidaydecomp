@@ -29,6 +29,11 @@ type
     Data: Pointer;
     Next: Pointer;
   end;
+const
+  FirstRegionChildNodeBytes = 44;
+  SecondRegionChildNodeBytes = 27;
+  PlacementNodeBytes = 13;
+type
   PRegionChildLinkView = ^TRegionChildLinkView;
   TRegionChildLinkView = packed record
     Opaque: array[0..7] of Byte;
@@ -802,7 +807,7 @@ var
   Node: PItem;
   Parent: PRegionState;
 begin
-  GetMem(Node, 44);
+  GetMem(Node, SizeOf(TItem));
   with Node^ do
   begin
     CellX := TileX;
@@ -850,7 +855,7 @@ var
   Node: PItem;
   Parent: PRegionState;
 begin
-  GetMem(Node, 27);
+  GetMem(Node, SizeOf(TItem));
   with Node^ do
   begin
     Kind := StructureKind;
@@ -896,7 +901,7 @@ var
   Head: PPlacement absolute MAP.PlacementHeadOffset;
   Node: PPlacement;
 begin
-  GetMem(Node, 13);
+  GetMem(Node, SizeOf(TPlacement));
   with Node^ do
   begin
     CellX := TileX;
@@ -918,7 +923,7 @@ procedure PrependFirstRegionChildReference(var Head: PRegionChildReference; Item
 var
   Node: PRegionChildReference;
 begin
-  GetMem(Node, 8);
+  GetMem(Node, SizeOf(TRegionChildReference));
   with Node^ do
   begin
     Data := Item;
@@ -932,7 +937,7 @@ procedure PrependSecondRegionChildReference(var Head: PRegionChildReference; Ite
 var
   Node: PRegionChildReference;
 begin
-  GetMem(Node, 8);
+  GetMem(Node, SizeOf(TRegionChildReference));
   with Node^ do
   begin
     Data := Item;
@@ -998,7 +1003,7 @@ begin
     Parent := FindRegionById(GFX.GetRegionIdAtCell(Head^.X, Head^.Y));
     RemoveFirstRegionChildReference(Parent^.First, Head);
     Head := Head^.Next;
-    FreeMem(Current, 44);
+    FreeMem(Current, FirstRegionChildNodeBytes);
     Found := True;
     Dec(MAP.FirstRegionChildCount);
   end
@@ -1020,7 +1025,7 @@ begin
       Parent := FindRegionById(GFX.GetRegionIdAtCell(Current^.X, Current^.Y));
       RemoveFirstRegionChildReference(Parent^.First, Current);
       Prev^.Next := Current^.Next;
-      FreeMem(Current, 44);
+      FreeMem(Current, FirstRegionChildNodeBytes);
       Dec(MAP.FirstRegionChildCount);
     end;
   end;
@@ -1051,7 +1056,7 @@ begin
     Parent := FindRegionById(GFX.GetRegionIdAtCell(Head^.X, Head^.Y));
     RemoveSecondRegionChildReference(Parent^.Second, Head);
     Head := Head^.Next;
-    FreeMem(Current, 27);
+    FreeMem(Current, SecondRegionChildNodeBytes);
     Found := True;
     Dec(MAP.SecondRegionChildCount);
   end
@@ -1073,7 +1078,7 @@ begin
       Parent := FindRegionById(GFX.GetRegionIdAtCell(Current^.X, Current^.Y));
       RemoveSecondRegionChildReference(Parent^.Second, Current);
       Prev^.Next := Current^.Next;
-      FreeMem(Current, 27);
+      FreeMem(Current, SecondRegionChildNodeBytes);
       Dec(MAP.SecondRegionChildCount);
     end;
   end;
@@ -1094,7 +1099,7 @@ begin
     if Head = PPlacementLinkView(Placement) then
     begin
       Head := Head^.Next;
-      FreeMem(Current, 13);
+      FreeMem(Current, PlacementNodeBytes);
       Found := True;
       Dec(MAP.PlacementNodeCount);
     end
@@ -1114,7 +1119,7 @@ begin
       if Found then
       begin
         Prev^.Next := Current^.Next;
-        FreeMem(Current, 13);
+        FreeMem(Current, PlacementNodeBytes);
         Dec(MAP.PlacementNodeCount);
       end;
     end;
@@ -1136,7 +1141,7 @@ begin
     if Head^.Data = Key then
     begin
       Head := Head^.Next;
-      FreeMem(Node, 8);
+      FreeMem(Node, SizeOf(TRegionChildReference));
       Found := True;
     end
     else
@@ -1155,7 +1160,7 @@ begin
       if Found then
       begin
         Prev^.Next := Node^.Next;
-        FreeMem(Node, 8);
+        FreeMem(Node, SizeOf(TRegionChildReference));
       end;
     end;
   end;
@@ -1176,7 +1181,7 @@ begin
     if Head^.Data = Key then
     begin
       Head := Head^.Next;
-      FreeMem(Node, 8);
+      FreeMem(Node, SizeOf(TRegionChildReference));
       Found := True;
     end
     else
@@ -1195,7 +1200,7 @@ begin
       if Found then
       begin
         Prev^.Next := Node^.Next;
-        FreeMem(Node, 8);
+        FreeMem(Node, SizeOf(TRegionChildReference));
       end;
     end;
   end;
@@ -1210,7 +1215,7 @@ begin
   while Head <> nil do
   begin
     Next := Head^.Next;
-    FreeMem(Head, 44);
+    FreeMem(Head, FirstRegionChildNodeBytes);
     Head := Next;
   end;
   MAP.FirstRegionChildCount := 0;
@@ -1225,7 +1230,7 @@ begin
   while Head <> nil do
   begin
     Next := Head^.Next;
-    FreeMem(Head, 27);
+    FreeMem(Head, SecondRegionChildNodeBytes);
     Head := Next;
   end;
   MAP.SecondRegionChildCount := 0;
@@ -1240,7 +1245,7 @@ begin
   while Head <> nil do
   begin
     Next := Head^.Next;
-    FreeMem(Head, 13);
+    FreeMem(Head, PlacementNodeBytes);
     Head := Next;
   end;
   MAP.PlacementNodeCount := 0;
@@ -1254,7 +1259,7 @@ begin
   while Head <> nil do
   begin
     Next := Head^.Next;
-    FreeMem(Head, 8);
+    FreeMem(Head, SizeOf(TRegionChildReference));
     Head := Next;
   end;
 end;
@@ -1267,7 +1272,7 @@ begin
   while Head <> nil do
   begin
     Next := Head^.Next;
-    FreeMem(Head, 8);
+    FreeMem(Head, SizeOf(TRegionChildReference));
     Head := Next;
   end;
 end;
@@ -1322,7 +1327,7 @@ var
   Node: PRegionState;
 begin
   Inc(MAP.HighestRegionId);
-  GetMem(Node, 868);
+  GetMem(Node, SizeOf(TRegionState));
   Node^.Next := Head;
   Head := Node;
   with Head^ do
@@ -1393,7 +1398,7 @@ begin
   if MAP.HighestRegionId = RegionId then
   begin
     Node := Head^.Next;
-    FreeMem(Head, 868);
+    FreeMem(Head, SizeOf(TRegionState));
     Head := Node;
   end
   else
@@ -1402,7 +1407,7 @@ begin
     begin
       Node := Head^.Next;
       Head^.Next := Node^.Next;
-      FreeMem(Node, 868);
+      FreeMem(Node, SizeOf(TRegionState));
       Head^.RegionId := RegionId;
     end
     else
@@ -1414,7 +1419,7 @@ begin
       Prev^.Next := Head;
       Head^.Next := Next;
       Head := Held;
-      FreeMem(Node, 868);
+      FreeMem(Node, SizeOf(TRegionState));
       Prev^.Next^.RegionId := RegionId;
     end;
     for I := 0 to 125 do
@@ -1435,7 +1440,7 @@ begin
   Head := nil;
   for I := 1 to MAP.HighestRegionId do
   begin
-    GetMem(Node, 868);
+    GetMem(Node, SizeOf(TRegionState));
     Node^.Next := Head;
     Head := Node;
     with Head^ do
@@ -1477,7 +1482,7 @@ begin
     Next := Head^.Next;
     FreeFirstRegionChildReferences(Head^.First);
     FreeSecondRegionChildReferences(Head^.Second);
-    FreeMem(Head, 868);
+    FreeMem(Head, SizeOf(TRegionState));
     Head := Next;
   end;
 end;
@@ -1529,14 +1534,14 @@ begin
   BlockRead(F, MAP.FirstRegionChildCount, 2);
   if MAP.FirstRegionChildCount > 0 then
   begin
-    GetMem(Head, 44);
-    BlockRead(F, Head^, 44);
+    GetMem(Head, FirstRegionChildNodeBytes);
+    BlockRead(F, Head^, FirstRegionChildNodeBytes);
   end;
   Current := Head;
   for I := 2 to MAP.FirstRegionChildCount do
   begin
-    GetMem(Node, 44);
-    BlockRead(F, Node^, 44);
+    GetMem(Node, FirstRegionChildNodeBytes);
+    BlockRead(F, Node^, FirstRegionChildNodeBytes);
     Current^.Next := Node;
     Current := Node;
   end;
@@ -1557,14 +1562,14 @@ begin
   BlockRead(F, MAP.SecondRegionChildCount, 2);
   if MAP.SecondRegionChildCount > 0 then
   begin
-    GetMem(Head, 27);
-    BlockRead(F, Head^, 27);
+    GetMem(Head, SecondRegionChildNodeBytes);
+    BlockRead(F, Head^, SecondRegionChildNodeBytes);
   end;
   Current := Head;
   for I := 2 to MAP.SecondRegionChildCount do
   begin
-    GetMem(Node, 27);
-    BlockRead(F, Node^, 27);
+    GetMem(Node, SecondRegionChildNodeBytes);
+    BlockRead(F, Node^, SecondRegionChildNodeBytes);
     Current^.Next := Node;
     Current := Node;
   end;
@@ -1585,7 +1590,7 @@ begin
   BlockWrite(F, MAP.FirstRegionChildCount, 2);
   for I := 1 to MAP.FirstRegionChildCount do
   begin
-    BlockWrite(F, Current^, 44);
+    BlockWrite(F, Current^, FirstRegionChildNodeBytes);
     Current := Current^.Next;
   end;
 end;
@@ -1605,7 +1610,7 @@ begin
   BlockWrite(F, MAP.SecondRegionChildCount, 2);
   for I := 1 to MAP.SecondRegionChildCount do
   begin
-    BlockWrite(F, Current^, 27);
+    BlockWrite(F, Current^, SecondRegionChildNodeBytes);
     Current := Current^.Next;
   end;
 end;
@@ -1625,8 +1630,8 @@ begin
   BlockRead(F, MAP.PlacementNodeCount, 2);
   for I := 1 to MAP.PlacementNodeCount do
   begin
-    GetMem(Node, 13);
-    BlockRead(F, Node^, 13);
+    GetMem(Node, PlacementNodeBytes);
+    BlockRead(F, Node^, PlacementNodeBytes);
     Node^.Next := Head;
     Head := Node;
   end;
@@ -1647,7 +1652,7 @@ begin
   BlockWrite(F, MAP.PlacementNodeCount, 2);
   for I := 1 to MAP.PlacementNodeCount do
   begin
-    BlockWrite(F, Current^, 13);
+    BlockWrite(F, Current^, PlacementNodeBytes);
     Current := Current^.Next;
   end;
 end;
@@ -1667,16 +1672,16 @@ begin
   BlockRead(F, MAP.HighestRegionId, 2);
   if MAP.HighestRegionId > 0 then
   begin
-    GetMem(Head, 868);
-    BlockRead(F, Head^, 868);
+    GetMem(Head, SizeOf(TRegionState));
+    BlockRead(F, Head^, SizeOf(TRegionState));
     ResetFirstRegionChildReferences(PPointerSlot(@Head^.First));
     ResetSecondRegionChildReferences(PPointerSlot(@Head^.Second));
   end;
   Current := Head;
   for I := 2 to MAP.HighestRegionId do
   begin
-    GetMem(Node, 868);
-    BlockRead(F, Node^, 868);
+    GetMem(Node, SizeOf(TRegionState));
+    BlockRead(F, Node^, SizeOf(TRegionState));
     ResetFirstRegionChildReferences(PPointerSlot(@Node^.First));
     ResetSecondRegionChildReferences(PPointerSlot(@Node^.Second));
     Current^.Next := Node;
@@ -1700,7 +1705,7 @@ begin
   Current := Head;
   for I := 1 to MAP.HighestRegionId do
   begin
-    BlockWrite(F, Current^, 868);
+    BlockWrite(F, Current^, SizeOf(TRegionState));
     Current := Current^.Next;
   end;
 end;
