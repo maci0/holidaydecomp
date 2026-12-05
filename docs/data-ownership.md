@@ -327,6 +327,9 @@ Main-window input handlers use the shared state view for scrollbar flags,
 thumb positions and pointer modifiers. The panning anchor exposes signed X/Y
 screen coordinates and the same four-byte saved value through a packed union.
 The compiler probe checks that union's size and both coordinate offsets.
+News-monitor mouse and keyboard callbacks use THauptschirm.Hauptbild through
+the existing MainScreenFormPtr. They keep the TControl.Refresh receiver
+without repeating the main form image prefix.
 
 ## Storage versus views
 

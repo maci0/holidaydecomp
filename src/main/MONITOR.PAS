@@ -835,8 +835,6 @@ type
   TNewsQueueView = array[0..25] of TNewsEntryView;
   PNewsQueueView = ^TNewsQueueView;
   TNewsPlaybackView = packed record Pad: Word; Phase: LongInt; end;
-  PMonitorMain = ^TMonitorMain;
-  TMonitorMain = packed record Pad: array[0..$183] of Byte; Image: TControl; end;
 var
   Queue: PNewsQueueView absolute MAP.NewsQueuePtr;
   Playback: TNewsPlaybackView absolute MAP.NewsPlaybackStateBytes;
@@ -882,7 +880,7 @@ SOUND.PlaySoundEffect
       SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].PreviousViewportX, Queue^[MAP.SelectedNewsIndex]
         .PreviousViewportY,
         @SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
-      PMonitorMain(MAP.MainScreenFormPtr)^.Image.Refresh;
+      TControl(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild).Refresh;
 
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
@@ -896,7 +894,7 @@ SOUND.PlaySoundEffect
       MAP.NewsCenterOnEvent := 1;
       SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].EventX, Queue^[MAP.SelectedNewsIndex].EventY,
         @SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
-      PMonitorMain(MAP.MainScreenFormPtr)^.Image.Refresh;
+      TControl(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild).Refresh;
 
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
@@ -1292,8 +1290,6 @@ type
   TNewsQueueView = array[0..25] of TNewsEntryView;
   PNewsQueueView = ^TNewsQueueView;
   TNewsPlaybackView = packed record Pad: Word; Phase: LongInt; end;
-  PMonitorMainKey = ^TMonitorMainKey;
-  TMonitorMainKey = packed record Pad: array[0..$183] of Byte; Image: TControl; end;
 var
   Queue: PNewsQueueView absolute MAP.NewsQueuePtr;
   Playback: TNewsPlaybackView absolute MAP.NewsPlaybackStateBytes;
@@ -1369,7 +1365,7 @@ SOUND.PlaySoundEffect
             SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].PreviousViewportX, Queue^[MAP.SelectedNewsIndex]
               .PreviousViewportY,
               @SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
-            PMonitorMainKey(MAP.MainScreenFormPtr)^.Image.Refresh;
+            TControl(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild).Refresh;
 
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
@@ -1384,7 +1380,7 @@ SOUND.PlaySoundEffect
             DrawNewsEntry(MAP.SelectedNewsIndex);
             SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].EventX, Queue^[MAP.SelectedNewsIndex].EventY,
               @SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
-            PMonitorMainKey(MAP.MainScreenFormPtr)^.Image.Refresh;
+            TControl(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild).Refresh;
 
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect

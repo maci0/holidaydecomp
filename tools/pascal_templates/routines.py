@@ -13662,8 +13662,6 @@ type
   TNewsQueueView = array[0..25] of TNewsEntryView;
   PNewsQueueView = ^TNewsQueueView;
   TNewsPlaybackView = packed record Pad: Word; Phase: LongInt; end;
-  PMonitorMain = ^TMonitorMain;
-  TMonitorMain = packed record Pad: array[0..$183] of Byte; Image: TControl; end;
 var
   Queue: PNewsQueueView absolute MAP.NewsQueuePtr;
   Playback: TNewsPlaybackView absolute MAP.NewsPlaybackStateBytes;
@@ -13697,7 +13695,7 @@ begin
       SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].PreviousViewportX, Queue^[MAP.SelectedNewsIndex]
         .PreviousViewportY,
         @SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
-      PMonitorMain(MAP.MainScreenFormPtr)^.Image.Refresh;
+      TControl(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild).Refresh;
       SOUND.PlaySoundEffect($A);
     end
     else
@@ -13705,7 +13703,7 @@ begin
       MAP.NewsCenterOnEvent := 1;
       SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].EventX, Queue^[MAP.SelectedNewsIndex].EventY,
         @SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
-      PMonitorMain(MAP.MainScreenFormPtr)^.Image.Refresh;
+      TControl(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild).Refresh;
       SOUND.PlaySoundEffect($A);
     end;
   end;
