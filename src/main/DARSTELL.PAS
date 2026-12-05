@@ -553,11 +553,11 @@ begin
   R.ScreenX:=First*32;
   R.ColumnParity:=((First mod 2)+Integer(ViewportParityBias)) mod 2;
   if Shift<0 then
-    BitBlt(MainMapCanvasHandle,R.ScreenX,0,(Last+1-First)*32,(-Shift)*16,MainMapCanvasHandle,0,0,$00000042)
+    BitBlt(MainMapCanvasHandle,R.ScreenX,0,(Last+1-First)*32,(-Shift)*16,MainMapCanvasHandle,0,0,BLACKNESS)
   else if Shift>0 then
     BitBlt(MainMapCanvasHandle,R.ScreenX,StartRow*16,(Last+1-First)*32,
-      Size.Height-StartRow*16,MainMapCanvasHandle,0,0,$00000042)
-  else BitBlt(MainMapCanvasHandle,R.ScreenX,0,(Last+1-First)*32,Size.Height,MainMapCanvasHandle,0,0,$00000042);
+      Size.Height-StartRow*16,MainMapCanvasHandle,0,0,BLACKNESS)
+  else BitBlt(MainMapCanvasHandle,R.ScreenX,0,(Last+1-First)*32,Size.Height,MainMapCanvasHandle,0,0,BLACKNESS);
   for R.Column:=First to Last do
   begin
     R.ScreenY:=StartRow*16+(-16);
