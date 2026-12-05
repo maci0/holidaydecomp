@@ -36,6 +36,17 @@ type
     IntervalWord: Word;                      { 0x1c .. 0x1d }
   end;
   PAnimationTimerIntervalView = ^TAnimationTimerIntervalView;
+  { Pointer-sized tag bits are saved across message processing. }
+  TBackgroundStartupTimerView = packed record
+    SkippedBeforeStartupTimer: array[0..$183] of Byte;
+    StartupTimer: Pointer;
+  end;
+  PBackgroundStartupTimerView = ^TBackgroundStartupTimerView;
+  TStartupTimerTagBitsView = packed record
+    SkippedBeforeTag: array[0..$B] of Byte;
+    TagBits: Pointer;
+  end;
+  PStartupTimerTagBitsView = ^TStartupTimerTagBitsView;
   { What MAP.EndFormPtr points at, read by 4:0x2e09 (Byte at +0x180) and by
     the mode-2 arm of that ladder; extent unknown, nothing allocated. }
   TEndMenuQuitStateView = packed record
@@ -1373,17 +1384,6 @@ end;
 
 { ADDRESS: MAIN 0x00042866 }
 procedure THauptschirm.FormShow;
-type
-  TBackgroundStartupTimerView = packed record
-    SkippedBeforeStartupTimer: array[0..$183] of Byte;
-    StartupTimer: Pointer;
-  end;
-  PBackgroundStartupTimerView = ^TBackgroundStartupTimerView;
-  TStartupTimerTagBitsView = packed record
-    SkippedBeforeTag: array[0..$B] of Byte;
-    TagBits: Pointer;
-  end;
-  PStartupTimerTagBitsView = ^TStartupTimerTagBitsView;
 var SavedTagBits: Pointer;
 begin
   SavedTagBits := PStartupTimerTagBitsView(PBackgroundStartupTimerView(MAP.BackgroundFormPtr)^.StartupTimer)^.TagBits;
@@ -1493,17 +1493,6 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00042daa }
 procedure ToggleModeButtonFromKeyboard(ModeIndex: Byte);
-type
-  TBackgroundStartupTimerView = packed record
-    SkippedBeforeStartupTimer: array[0..$183] of Byte;
-    StartupTimer: Pointer;
-  end;
-  PBackgroundStartupTimerView = ^TBackgroundStartupTimerView;
-  TStartupTimerTagBitsView = packed record
-    SkippedBeforeTag: array[0..$B] of Byte;
-    TagBits: Pointer;
-  end;
-  PStartupTimerTagBitsView = ^TStartupTimerTagBitsView;
 var SavedTagBits: Pointer;
 begin
   MAP.MainMenuItemIndex := Byte(ModeIndex);

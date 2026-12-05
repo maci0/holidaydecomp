@@ -915,6 +915,17 @@ type
     IntervalWord: Word;                      { 0x1c .. 0x1d }
   end;
   PAnimationTimerIntervalView = ^TAnimationTimerIntervalView;
+  { Pointer-sized tag bits are saved across message processing. }
+  TBackgroundStartupTimerView = packed record
+    SkippedBeforeStartupTimer: array[0..$183] of Byte;
+    StartupTimer: Pointer;
+  end;
+  PBackgroundStartupTimerView = ^TBackgroundStartupTimerView;
+  TStartupTimerTagBitsView = packed record
+    SkippedBeforeTag: array[0..$B] of Byte;
+    TagBits: Pointer;
+  end;
+  PStartupTimerTagBitsView = ^TStartupTimerTagBitsView;
   { What MAP.EndFormPtr points at, read by 4:0x2e09 (Byte at +0x180) and by
     the mode-2 arm of that ladder; extent unknown, nothing allocated. }
   TEndMenuQuitStateView = packed record

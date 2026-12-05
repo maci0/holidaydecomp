@@ -7115,17 +7115,6 @@ end;""",
         (
             "procedure ToggleModeButtonFromKeyboard(ModeIndex: Byte);",
             r"""procedure ToggleModeButtonFromKeyboard(ModeIndex: Byte);
-type
-  TBackgroundStartupTimerView = packed record
-    SkippedBeforeStartupTimer: array[0..$183] of Byte;
-    StartupTimer: Pointer;
-  end;
-  PBackgroundStartupTimerView = ^TBackgroundStartupTimerView;
-  TStartupTimerTagBitsView = packed record
-    SkippedBeforeTag: array[0..$B] of Byte;
-    TagBits: Pointer;
-  end;
-  PStartupTimerTagBitsView = ^TStartupTimerTagBitsView;
 var SavedTagBits: Pointer;
 begin
   MAP.MainMenuItemIndex := Byte(ModeIndex);

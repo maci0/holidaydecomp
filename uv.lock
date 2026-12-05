@@ -151,7 +151,7 @@ dev = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "rebrew", url = "https://github.com/maci0/rebrew/releases/download/v6.104.0/rebrew-6.104.0-py3-none-any.whl" }]
+requires-dist = [{ name = "rebrew", url = "https://github.com/maci0/rebrew/releases/download/v6.105.0/rebrew-6.105.0-py3-none-any.whl" }]
 
 [package.metadata.requires-dev]
 dev = [{ name = "ruff", specifier = "==0.16.9" }]
@@ -619,8 +619,8 @@ wheels = [
 
 [[package]]
 name = "rebrew"
-version = "6.104.0"
-source = { url = "https://github.com/maci0/rebrew/releases/download/v6.104.0/rebrew-6.104.0-py3-none-any.whl" }
+version = "6.105.0"
+source = { url = "https://github.com/maci0/rebrew/releases/download/v6.105.0/rebrew-6.105.0-py3-none-any.whl" }
 dependencies = [
     { name = "cachetools" },
     { name = "capstone" },
@@ -649,7 +649,7 @@ dependencies = [
     { name = "typer" },
 ]
 wheels = [
-    { url = "https://github.com/maci0/rebrew/releases/download/v6.104.0/rebrew-6.104.0-py3-none-any.whl", hash = "sha256:14dfdc1ca3b44d958fef7e1517fc0f5c2948c5d469f9f13244038d1e827128ea" },
+    { url = "https://github.com/maci0/rebrew/releases/download/v6.105.0/rebrew-6.105.0-py3-none-any.whl", hash = "sha256:6c03da64cae513c2715f389b7f70aff54f9764ad0a00318dc945531c545546de" },
 ]
 
 [package.metadata]

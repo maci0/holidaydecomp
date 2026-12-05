@@ -717,18 +717,7 @@ var Src, Dest: Word;
     ("THauptschirm", "UeberschriftbildMouseDown"): r"""type
   PDragOffsetPoint = ^TPoint;
 """,
-    ("THauptschirm", "FormShow"): r"""type
-  TBackgroundStartupTimerView = packed record
-    SkippedBeforeStartupTimer: array[0..$183] of Byte;
-    StartupTimer: Pointer;
-  end;
-  PBackgroundStartupTimerView = ^TBackgroundStartupTimerView;
-  TStartupTimerTagBitsView = packed record
-    SkippedBeforeTag: array[0..$B] of Byte;
-    TagBits: Pointer;
-  end;
-  PStartupTimerTagBitsView = ^TStartupTimerTagBitsView;
-var SavedTagBits: Pointer;
+    ("THauptschirm", "FormShow"): r"""var SavedTagBits: Pointer;
 """,
     ("THauptschirm", "HauptbildMouseMove"): r"""""",
     ("THauptschirm", "ButtonImageMouseMove"): "var Reserved: Word; { Preserve the native two-byte frame. }\n",
