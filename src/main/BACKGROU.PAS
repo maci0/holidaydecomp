@@ -904,26 +904,26 @@ end;
 procedure THintergrund.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
   Timer1.Interval := 1;
-  if Timer1.Tag = $459 then Timer1.Tag := $460;
-  if Timer1.Tag = $19A then
+  if Timer1.Tag = 1113 then Timer1.Tag := 1120;
+  if Timer1.Tag = 410 then
   begin
     Timer1.Interval := 1;
-    Timer1.Tag := $1A4;
+    Timer1.Tag := 420;
   end;
 end;
 
 { ADDRESS: MAIN 0x000039b7 }
 procedure THintergrund.FilmPanelClick(Sender: TObject);
 begin
-  if Timer1.Tag = $459 then
+  if Timer1.Tag = 1113 then
   begin
     Timer1.Interval := 1;
-    Timer1.Tag := $460;
+    Timer1.Tag := 1120;
   end;
-  if Timer1.Tag = $19A then
+  if Timer1.Tag = 410 then
   begin
     Timer1.Interval := 1;
-    Timer1.Tag := $1A4;
+    Timer1.Tag := 420;
   end;
 end;
 
