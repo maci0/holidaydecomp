@@ -201,7 +201,7 @@ UNIT_VIEWS = {
     0x36A0: ("EREIGN.EventSites", 216),
     0x3CF4: ("OBJEKT.TerrainPathPointBounds", 104),     # MAP reads [bx+0x3CF4] rows and row 12 at 0x3D54
     0x3DCE: ("SOUND.ReplayDelayTableBase", 86),       # read as array[0..42] of Word, [di+0x3DCE]
-    0x3E24: ("SOUND.Pad3E24", 42),     # Loaded[1..42], [bx+0x3E23]; ends at the 0x3E4E VMT
+    0x3E24: ("SOUND.SoundLoadedFlags", 42),     # Loaded[1..42], [bx+0x3E23]; ends at the 0x3E4E VMT
 }
 
 

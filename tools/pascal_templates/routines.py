@@ -32209,7 +32209,7 @@ var
   Result: Word;
   FileName: array[0..101] of Char;
   Wave: TWaveMixerPlaybackView absolute MAP.TileAnchorB;
-  LoadedEffects: TSoundEffectLoadedTable absolute Pad3E24;
+  LoadedEffects: TSoundEffectLoadedTable absolute SoundLoadedFlags;
 begin
   if DataVal.GameFeatureFlags[2] <> 0 then
   begin

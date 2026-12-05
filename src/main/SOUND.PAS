@@ -87,7 +87,7 @@ procedure ReadStateHook(var StateFile: file);
 
 var
   ReplayDelayTableBase: Word absolute CREDIT.SoundReplayDelayHeadBytes;
-  Pad3E24: array[0..41] of Byte absolute CREDIT.SoundLoadedFlagBytes;
+  SoundLoadedFlags: array[0..41] of Byte absolute CREDIT.SoundLoadedFlagBytes;
 
 implementation
 
@@ -1212,7 +1212,7 @@ var
   Result: Word;
   FileName: array[0..101] of Char;
   Wave: TWaveMixerPlaybackView absolute MAP.TileAnchorB;
-  LoadedEffects: TSoundEffectLoadedTable absolute Pad3E24;
+  LoadedEffects: TSoundEffectLoadedTable absolute SoundLoadedFlags;
 begin
   if DATEN.GameFeatureFlags[2] <> 0 then
   begin

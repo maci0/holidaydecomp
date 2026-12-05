@@ -2726,7 +2726,7 @@ MEASURED_VARS: dict[int, str] = {
   Pad3DB2: array[0..27] of Byte;""",
     20: r"""var
   ReplayDelayTableBase: Word absolute DataVal.SoundReplayDelayHeadBytes;
-  Pad3E24: array[0..41] of Byte absolute DataVal.SoundLoadedFlagBytes;""",
+  SoundLoadedFlags: array[0..41] of Byte absolute DataVal.SoundLoadedFlagBytes;""",
     22: r"""type
   TPointerInputState = packed record
     MouseX, MouseY, PreviousMouseX, PreviousMouseY: Integer;
