@@ -1683,7 +1683,7 @@ type
     UnresolvedByteBeforeOcclusion, SkipOcclusionAndTileCleanup, Visible, Kind: Byte;
     KindSpecificState: Word;
     KindSpecificValue: LongInt;
-    KindSpecificWord1E, KindSpecificWord20, OriginTileX, OriginTileY, KindSpecificWord26: Word;
+    KindSpecificFirstWord, KindSpecificSecondWord, OriginTileX, OriginTileY, KindSpecificTailWord: Word;
   end;
   TSignedActorSlots = array[0..0] of TSignedActorSlotView;
   PSignedActorSlots = ^TSignedActorSlots;  { Non-owning typed view of logical DataVal.Data3C00, bytes 0..66. }
