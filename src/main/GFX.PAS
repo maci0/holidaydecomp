@@ -248,7 +248,7 @@ constructor TCalendarState.Initialize;
 type PShortString = ^String;
 var I: Byte; F: Text; S: String;
 begin
-  GetMem(MonthNames, 192);
+  GetMem(MonthNames, SizeOf(TMonthNameTable));
   Assign(F, PShortString(@MAP.TextFilesDirectory)^ + 'Monate.txt');
   Reset(F);
   for I := 1 to 12 do
@@ -545,7 +545,7 @@ end;
 { ADDRESS: MAIN 0x00060ad2 }
 procedure InitializeByteBuffer;
 begin
-  GetMem(Buffer, 256);
+  GetMem(Buffer, SizeOf(String));
   Buffer^ := 0;
 end;
 
@@ -601,7 +601,7 @@ end;
 { ADDRESS: MAIN 0x00060c29 }
 procedure ReleaseByteBuffer;
 begin
-  FreeMem(Buffer, 256);
+  FreeMem(Buffer, SizeOf(String));
 end;
 
 { ADDRESS: MAIN 0x00060c42 }

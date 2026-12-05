@@ -418,11 +418,11 @@ Temp:string;
 K:Integer;
 TargetSelectionFlags:array[0..0] of Byte absolute MAP.SabotageTargetSelectionFlag;
 begin
-GetMem(R.SabotageHeadingText,256);
-GetMem(R.SabotageCancelButtonText,256);
-GetMem(R.SabotageApplyButtonText,256);
+GetMem(R.SabotageHeadingText,SizeOf(String));
+GetMem(R.SabotageCancelButtonText,SizeOf(String));
+GetMem(R.SabotageApplyButtonText,SizeOf(String));
 GetMem(Items,SizeOf(TSabotageActionsBuffer));
-GetMem(C.DetailLabels,42);
+GetMem(C.DetailLabels,SizeOf(TSabotageDetailLabels));
 Assign(F,PShortString(@MAP.TextFilesDirectory)^ + 'sabotage.txt');
 Reset(F);
 ReadLn(F,Temp); C.DetailLabels^[0] := Temp;
@@ -459,11 +459,11 @@ type
 var SabotageWindowState:TSabotageCleanupView absolute MAP.SabotageWindowStorage;
  SabotageCaptionPointers:TSabotageCaptionCleanupView absolute MAP.SharedTextPointerStorage;
 begin
- FreeMem(SabotageCaptionPointers.SabotageHeadingText,256);
- FreeMem(SabotageCaptionPointers.SabotageCancelButtonText,256);
- FreeMem(SabotageCaptionPointers.SabotageApplyButtonText,256);
+ FreeMem(SabotageCaptionPointers.SabotageHeadingText,SizeOf(String));
+ FreeMem(SabotageCaptionPointers.SabotageCancelButtonText,SizeOf(String));
+ FreeMem(SabotageCaptionPointers.SabotageApplyButtonText,SizeOf(String));
  FreeMem(MAP.SabotageActionsPtr,SizeOf(TSabotageActionsBuffer));
- FreeMem(SabotageWindowState.DetailLabels,42);
+ FreeMem(SabotageWindowState.DetailLabels,SizeOf(TSabotageDetailLabels));
 end;
 
 { ADDRESS: MAIN 0x0005394c }

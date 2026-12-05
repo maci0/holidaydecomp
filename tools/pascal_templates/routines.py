@@ -7399,7 +7399,7 @@ type
   PCommonCaptionTable = DATEN.PCommonMenuCaptions;
 begin
   GetMem(MAP.SharedTextPointers.CommonCaptionsPtr, SizeOf(DATEN.TCommonMenuCaptions));
-  GetMem(MAP.SharedTextPointers.CurrencyTextPtr, 256);
+  GetMem(MAP.SharedTextPointers.CurrencyTextPtr, SizeOf(String));
   GetMem(UnresolvedBuffer, 1224);
   GetMem(ContextHints, 1085);
   LoadCommonTextResources;
@@ -7414,7 +7414,7 @@ end;""",
 begin
   FreeMem(UnresolvedBuffer, 1224);
   FreeMem(MAP.SharedTextPointers.CommonCaptionsPtr, SizeOf(DATEN.TCommonMenuCaptions));
-  FreeMem(MAP.SharedTextPointers.CurrencyTextPtr, 256);
+  FreeMem(MAP.SharedTextPointers.CurrencyTextPtr, SizeOf(String));
   FreeMem(ContextHints, 1085);
 end;""",
             "shape only: 20 instructions, 4 call(s), absolute address means it is not expressible",
@@ -7867,7 +7867,7 @@ I: ShortInt;
 Temp: string;
 F: Text;
 begin
-GetMem(Auction.Texts, 372);
+GetMem(Auction.Texts, SizeOf(TAuctionCaptions));
 Assign(F, PShortString(@MAP.TextFilesDirectory)^ + 'auktion.txt');
 Reset(F);
 for I := 0 to 11 do begin
@@ -7888,7 +7888,7 @@ end;
             r"""procedure FreeAuctionTextResources;
 var Auction:TAuctionSchedulingView absolute MAP.AuctionStateStorage;
 begin
- FreeMem(Auction.Texts, 372);
+ FreeMem(Auction.Texts, SizeOf(TAuctionCaptions));
 end;""",
             "hand-written: native 5:0x24f1; isolated DCC probe .scratch/auction-24f1.pas; evidence and precise comparison limitations in .scratch/auction-probe-results.md",
         ),
@@ -7968,11 +7968,11 @@ Temp:string;
 K:Integer;
 TargetSelectionFlags:array[0..0] of Byte absolute MAP.SabotageTargetSelectionFlag;
 begin
-GetMem(R.SabotageHeadingText,256);
-GetMem(R.SabotageCancelButtonText,256);
-GetMem(R.SabotageApplyButtonText,256);
+GetMem(R.SabotageHeadingText,SizeOf(String));
+GetMem(R.SabotageCancelButtonText,SizeOf(String));
+GetMem(R.SabotageApplyButtonText,SizeOf(String));
 GetMem(Items,SizeOf(TSabotageActionsBuffer));
-GetMem(C.DetailLabels,42);
+GetMem(C.DetailLabels,SizeOf(TSabotageDetailLabels));
 Assign(F,PShortString(@MAP.TextFilesDirectory)^ + 'sabotage.txt');
 Reset(F);
 ReadLn(F,Temp); C.DetailLabels^[0] := Temp;
@@ -8011,11 +8011,11 @@ type
 var SabotageWindowState:TSabotageCleanupView absolute MAP.SabotageWindowStorage;
  SabotageCaptionPointers:TSabotageCaptionCleanupView absolute MAP.SharedTextPointerStorage;
 begin
- FreeMem(SabotageCaptionPointers.SabotageHeadingText,256);
- FreeMem(SabotageCaptionPointers.SabotageCancelButtonText,256);
- FreeMem(SabotageCaptionPointers.SabotageApplyButtonText,256);
+ FreeMem(SabotageCaptionPointers.SabotageHeadingText,SizeOf(String));
+ FreeMem(SabotageCaptionPointers.SabotageCancelButtonText,SizeOf(String));
+ FreeMem(SabotageCaptionPointers.SabotageApplyButtonText,SizeOf(String));
  FreeMem(MAP.SabotageActionsPtr,SizeOf(TSabotageActionsBuffer));
- FreeMem(SabotageWindowState.DetailLabels,42);
+ FreeMem(SabotageWindowState.DetailLabels,SizeOf(TSabotageDetailLabels));
 end;""",
             "hand-written: native 5:0x38f8; isolated DCC probe .scratch/auction-38f8.pas; evidence and precise comparison limitations in .scratch/auction-probe-results.md",
         ),
@@ -8247,7 +8247,7 @@ constructor TCalendarState.Initialize;
 type PShortString = ^String;
 var I: Byte; F: Text; S: String;
 begin
-  GetMem(MonthNames, 192);
+  GetMem(MonthNames, SizeOf(TMonthNameTable));
   Assign(F, PShortString(@MAP.TextFilesDirectory)^ + 'Monate.txt');
   Reset(F);
   for I := 1 to 12 do
@@ -8575,7 +8575,7 @@ end;""",
             "procedure InitializeByteBuffer(var Buffer: PByteValue);",
             r"""procedure InitializeByteBuffer;
 begin
-  GetMem(Buffer, 256);
+  GetMem(Buffer, SizeOf(String));
   Buffer^ := 0;
 end;""",
             "hand-written: fixed buffer wrapper recovered from complete native code and inspected runtime callees; strict byte comparison excluding call operands recorded in docs/findings.md",
@@ -8643,7 +8643,7 @@ end;""",
             "procedure ReleaseByteBuffer(var Buffer: PByteValue);",
             r"""procedure ReleaseByteBuffer;
 begin
-  FreeMem(Buffer, 256);
+  FreeMem(Buffer, SizeOf(String));
 end;""",
             "hand-written: fixed buffer wrapper recovered from complete native code and inspected runtime callees; strict byte comparison excluding call operands recorded in docs/findings.md",
         ),
@@ -12865,12 +12865,12 @@ end;""",
             r"""procedure ReleaseHighScoreResources(UnusedWindow: Pointer);
 begin
 {$IFDEF ENGLISH}
-  FreeMem(MAP.HighScoreCaptionsPtr, 4096);
+  FreeMem(MAP.HighScoreCaptionsPtr, SizeOf(TScoreCaptionRows));
   FreeMem(MAP.HighScoreTablePtr, SizeOf(THighScoreTable));
   FreeMem(MAP.LegacyHighScoreTablePtr, SizeOf(TLegacyHighScoreTable));
-  FreeMem(MAP.AdditionalHighScoreCaptionsPtr, 1536);
+  FreeMem(MAP.AdditionalHighScoreCaptionsPtr, SizeOf(TAdditionalHighScoreCaptions));
 {$ELSE}
-  FreeMem(PPointerSlot(@MAP.HighScoreCaptionsPtr)^, 4096);
+  FreeMem(PPointerSlot(@MAP.HighScoreCaptionsPtr)^, SizeOf(TScoreCaptionRows));
   FreeMem(PPointerSlot(@MAP.HighScoreTablePtr)^, SizeOf(THighScoreTable));
 {$ENDIF}
 end;""",
@@ -12881,14 +12881,14 @@ end;""",
             r"""procedure InitializeHighScoreResources(Window: Pointer);
 begin
 {$IFDEF ENGLISH}
-  GetMem(MAP.HighScoreCaptionsPtr, 4096);
+  GetMem(MAP.HighScoreCaptionsPtr, SizeOf(TScoreCaptionRows));
   GetMem(MAP.HighScoreTablePtr, SizeOf(THighScoreTable));
   GetMem(MAP.LegacyHighScoreTablePtr, SizeOf(TLegacyHighScoreTable));
-  GetMem(MAP.AdditionalHighScoreCaptionsPtr, 1536);
+  GetMem(MAP.AdditionalHighScoreCaptionsPtr, SizeOf(TAdditionalHighScoreCaptions));
   LoadHighScoreCaptions(@PByteValue(Window)^);
   ReadHighScoreFiles(@PByteValue(Window)^);
 {$ELSE}
-  GetMem(PPointerSlot(@MAP.HighScoreCaptionsPtr)^, 4096);
+  GetMem(PPointerSlot(@MAP.HighScoreCaptionsPtr)^, SizeOf(TScoreCaptionRows));
   GetMem(PPointerSlot(@MAP.HighScoreTablePtr)^, SizeOf(THighScoreTable));
   LoadHighScoreCaptions(@PByteValue(Window)^);
   ReadHighScoreFiles(@PByteValue(Window)^);

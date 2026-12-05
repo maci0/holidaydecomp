@@ -485,7 +485,7 @@ type
   PCommonCaptionTable = DATEN.PCommonMenuCaptions;
 begin
   GetMem(MAP.SharedTextPointers.CommonCaptionsPtr, SizeOf(DATEN.TCommonMenuCaptions));
-  GetMem(MAP.SharedTextPointers.CurrencyTextPtr, 256);
+  GetMem(MAP.SharedTextPointers.CurrencyTextPtr, SizeOf(String));
   GetMem(UnresolvedBuffer, 1224);
   GetMem(ContextHints, 1085);
   LoadCommonTextResources;
@@ -498,7 +498,7 @@ procedure ReleaseCommonTextResources;
 begin
   FreeMem(UnresolvedBuffer, 1224);
   FreeMem(MAP.SharedTextPointers.CommonCaptionsPtr, SizeOf(DATEN.TCommonMenuCaptions));
-  FreeMem(MAP.SharedTextPointers.CurrencyTextPtr, 256);
+  FreeMem(MAP.SharedTextPointers.CurrencyTextPtr, SizeOf(String));
   FreeMem(ContextHints, 1085);
 end;
 

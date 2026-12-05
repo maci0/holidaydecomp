@@ -1313,12 +1313,12 @@ end;
 procedure ReleaseHighScoreResources(UnusedWindow: Pointer);
 begin
 {$IFDEF ENGLISH}
-  FreeMem(MAP.HighScoreCaptionsPtr, 4096);
+  FreeMem(MAP.HighScoreCaptionsPtr, SizeOf(TScoreCaptionRows));
   FreeMem(MAP.HighScoreTablePtr, SizeOf(THighScoreTable));
   FreeMem(MAP.LegacyHighScoreTablePtr, SizeOf(TLegacyHighScoreTable));
-  FreeMem(MAP.AdditionalHighScoreCaptionsPtr, 1536);
+  FreeMem(MAP.AdditionalHighScoreCaptionsPtr, SizeOf(TAdditionalHighScoreCaptions));
 {$ELSE}
-  FreeMem(PPointerSlot(@MAP.HighScoreCaptionsPtr)^, 4096);
+  FreeMem(PPointerSlot(@MAP.HighScoreCaptionsPtr)^, SizeOf(TScoreCaptionRows));
   FreeMem(PPointerSlot(@MAP.HighScoreTablePtr)^, SizeOf(THighScoreTable));
 {$ENDIF}
 end;
@@ -1328,14 +1328,14 @@ end;
 procedure InitializeHighScoreResources(Window: Pointer);
 begin
 {$IFDEF ENGLISH}
-  GetMem(MAP.HighScoreCaptionsPtr, 4096);
+  GetMem(MAP.HighScoreCaptionsPtr, SizeOf(TScoreCaptionRows));
   GetMem(MAP.HighScoreTablePtr, SizeOf(THighScoreTable));
   GetMem(MAP.LegacyHighScoreTablePtr, SizeOf(TLegacyHighScoreTable));
-  GetMem(MAP.AdditionalHighScoreCaptionsPtr, 1536);
+  GetMem(MAP.AdditionalHighScoreCaptionsPtr, SizeOf(TAdditionalHighScoreCaptions));
   LoadHighScoreCaptions(@PByteValue(Window)^);
   ReadHighScoreFiles(@PByteValue(Window)^);
 {$ELSE}
-  GetMem(PPointerSlot(@MAP.HighScoreCaptionsPtr)^, 4096);
+  GetMem(PPointerSlot(@MAP.HighScoreCaptionsPtr)^, SizeOf(TScoreCaptionRows));
   GetMem(PPointerSlot(@MAP.HighScoreTablePtr)^, SizeOf(THighScoreTable));
   LoadHighScoreCaptions(@PByteValue(Window)^);
   ReadHighScoreFiles(@PByteValue(Window)^);

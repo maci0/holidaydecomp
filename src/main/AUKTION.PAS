@@ -825,7 +825,7 @@ I: ShortInt;
 Temp: string;
 F: Text;
 begin
-GetMem(Auction.Texts, 372);
+GetMem(Auction.Texts, SizeOf(TAuctionCaptions));
 Assign(F, PShortString(@MAP.TextFilesDirectory)^ + 'auktion.txt');
 Reset(F);
 for I := 0 to 11 do begin
@@ -844,7 +844,7 @@ end;
 procedure FreeAuctionTextResources;
 var Auction:TAuctionSchedulingView absolute MAP.AuctionStateStorage;
 begin
- FreeMem(Auction.Texts, 372);
+ FreeMem(Auction.Texts, SizeOf(TAuctionCaptions));
 end;
 
 {$I-}
