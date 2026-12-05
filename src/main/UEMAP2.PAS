@@ -867,7 +867,7 @@ end;
 { ADDRESS: MAIN 0x00171a49 }
 procedure RedrawWholeOverview(var Window: TOverviewWindowView);
 begin
-  RedrawOverviewPixelsWithOutline([$0..$5], 0, 0, Window.MapImageWidth, Window.MapImageHeight,
+  RedrawOverviewPixelsWithOutline([0..5], 0, 0, Window.MapImageWidth, Window.MapImageHeight,
               0, 0, Window);
 end;
 

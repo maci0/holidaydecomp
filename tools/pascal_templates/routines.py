@@ -32115,13 +32115,15 @@ end;
         (
             "procedure SetWaveOutputVolume(Volume: LongInt);",
             r"""procedure SetWaveOutputVolume;
+const
+  StereoVolumeHighWordScale = $10000;
 var R: Word;
 begin
   if DataVal.GameFeatureFlags[2] <> 0 then
   begin
     MAP.WaveEffectsVolume := Volume;
     PWaveMixerPlaybackView(@MAP.TileAnchorB)^.StereoVolume :=
-      MAP.WaveEffectsVolume * 655 + (MAP.WaveEffectsVolume * 655) * $10000;
+      MAP.WaveEffectsVolume * 655 + (MAP.WaveEffectsVolume * 655) * StereoVolumeHighWordScale;
     R := waveOutSetVolume(0, PWaveMixerPlaybackView(@MAP.TileAnchorB)^.StereoVolume);
   end;
 end;""",
@@ -32130,13 +32132,15 @@ end;""",
         (
             "procedure ApplyNewsVolume(UnusedFirstWord, UnusedSecondWord: Word);",
             r"""procedure ApplyNewsVolume;
+const
+  StereoVolumeHighWordScale = $10000;
 var R: Word;
     X: LongInt;
 begin
   if DataVal.GameFeatureFlags[2] <> 0 then
   begin
     PWaveMixerPlaybackView(@MAP.TileAnchorB)^.StereoVolume :=
-      MAP.NewsVolume * 655 + (MAP.NewsVolume * 655) * $10000;
+      MAP.NewsVolume * 655 + (MAP.NewsVolume * 655) * StereoVolumeHighWordScale;
     R := waveOutSetVolume(0, PWaveMixerPlaybackView(@MAP.TileAnchorB)^.StereoVolume);
   end;
 end;""",
@@ -37350,7 +37354,7 @@ end;""",
             "procedure RedrawWholeOverview(var Window: TOverviewWindowView);",
             r"""procedure RedrawWholeOverview(var Window: TOverviewWindowView);
 begin
-  RedrawOverviewPixelsWithOutline([$0..$5], 0, 0, Window.MapImageWidth, Window.MapImageHeight,
+  RedrawOverviewPixelsWithOutline([0..5], 0, 0, Window.MapImageWidth, Window.MapImageHeight,
               0, 0, Window);
 end;""",
             "native 23:1a49: typed var receiver preserves complete37-byte body and all15 shapes; prefix29; only one call operand differs",

@@ -1072,26 +1072,30 @@ end;
 {$IFNDEF ENGLISH}
 { ADDRESS: MAIN 0x00142453 }
 procedure SetWaveOutputVolume;
+const
+  StereoVolumeHighWordScale = $10000;
 var R: Word;
 begin
   if DATEN.GameFeatureFlags[2] <> 0 then
   begin
     MAP.WaveEffectsVolume := Volume;
     PWaveMixerPlaybackView(@MAP.TileAnchorB)^.StereoVolume :=
-      MAP.WaveEffectsVolume * 655 + (MAP.WaveEffectsVolume * 655) * $10000;
+      MAP.WaveEffectsVolume * 655 + (MAP.WaveEffectsVolume * 655) * StereoVolumeHighWordScale;
     R := waveOutSetVolume(0, PWaveMixerPlaybackView(@MAP.TileAnchorB)^.StereoVolume);
   end;
 end;
 
 { ADDRESS: MAIN 0x001424bc }
 procedure ApplyNewsVolume;
+const
+  StereoVolumeHighWordScale = $10000;
 var R: Word;
     X: LongInt;
 begin
   if DATEN.GameFeatureFlags[2] <> 0 then
   begin
     PWaveMixerPlaybackView(@MAP.TileAnchorB)^.StereoVolume :=
-      MAP.NewsVolume * 655 + (MAP.NewsVolume * 655) * $10000;
+      MAP.NewsVolume * 655 + (MAP.NewsVolume * 655) * StereoVolumeHighWordScale;
     R := waveOutSetVolume(0, PWaveMixerPlaybackView(@MAP.TileAnchorB)^.StereoVolume);
   end;
 end;
