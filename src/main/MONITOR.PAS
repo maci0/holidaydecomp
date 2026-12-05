@@ -1157,8 +1157,8 @@ var
   MonitorButtonStrip: Graphics.TBitmap absolute MAP.NewsButtonStripBitmap;
   MonitorTitleBackground: Graphics.TBitmap absolute MAP.NewsTitleBackgroundBitmap;
 begin
-  for I := 0 to 2 do GetMem(Templates[I], $5A00);
-  GetMem(MAP.NewsTitleTextPtr, 31);
+  for I := 0 to 2 do GetMem(Templates[I], SizeOf(TMonitorPlane));
+  GetMem(MAP.NewsTitleTextPtr, SizeOf(TMonitorHeader));
   Assign(F, PShortString(@MAP.TextFilesDirectory)^ + 'nachrich.txt');
   Reset(F);
   ReadLn(F, Line);
@@ -1170,8 +1170,8 @@ begin
       Templates[J]^[I] := Line;
     end;
   Close(F);
-  GetMem(MAP.NewsMediaNamesPtr, 3510);
-  GetMem(MAP.NewsQueuePtr, $1CD8);
+  GetMem(MAP.NewsMediaNamesPtr, SizeOf(TMonitorNameRows));
+  GetMem(MAP.NewsQueuePtr, SizeOf(TNewsQueueStorage));
   Assign(F, MAP.GameDataDirectory + 'filename.dat');
   Reset(F);
   for I := 0 to 89 do
@@ -1227,14 +1227,21 @@ end;
 
 { ADDRESS: MAIN 0x0009249d }
 procedure FreeNewsMonitorResources;
+type
+  TMonitorHeader = string[30];
+  TMonitorPlane = array[0..89] of string;
+  TMonitorNameRow = packed record
+    FileName, FilmName, SoundName: string[12];
+  end;
+  TMonitorNameRows = array[0..89] of TMonitorNameRow;
 var
   I: Word;
 begin
   for I := 0 to 2 do
-    FreeMem(MAP.NewsTemplateTablePtrs[I], $5A00);
-  FreeMem(MAP.NewsMediaNamesPtr, 3510);
-  FreeMem(MAP.NewsQueuePtr, $1CD8);
-  FreeMem(MAP.NewsTitleTextPtr, 31);
+    FreeMem(MAP.NewsTemplateTablePtrs[I], SizeOf(TMonitorPlane));
+  FreeMem(MAP.NewsMediaNamesPtr, SizeOf(TMonitorNameRows));
+  FreeMem(MAP.NewsQueuePtr, SizeOf(TNewsQueueStorage));
+  FreeMem(MAP.NewsTitleTextPtr, SizeOf(TMonitorHeader));
   TObject(MAP.NewsWindowBackgroundBitmap).Free;
   TObject(MAP.NewsTitleBackgroundBitmap).Free;
   TObject(MAP.NewsButtonStripBitmap).Free;

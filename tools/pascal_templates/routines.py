@@ -13952,8 +13952,8 @@ var
   MonitorButtonStrip: Graphics.TBitmap absolute MAP.NewsButtonStripBitmap;
   MonitorTitleBackground: Graphics.TBitmap absolute MAP.NewsTitleBackgroundBitmap;
 begin
-  for I := 0 to 2 do GetMem(Templates[I], $5A00);
-  GetMem(MAP.NewsTitleTextPtr, 31);
+  for I := 0 to 2 do GetMem(Templates[I], SizeOf(TMonitorPlane));
+  GetMem(MAP.NewsTitleTextPtr, SizeOf(TMonitorHeader));
   Assign(F, PShortString(@MAP.TextFilesDirectory)^ + 'nachrich.txt');
   Reset(F);
   ReadLn(F, Line);
@@ -13965,8 +13965,8 @@ begin
       Templates[J]^[I] := Line;
     end;
   Close(F);
-  GetMem(MAP.NewsMediaNamesPtr, 3510);
-  GetMem(MAP.NewsQueuePtr, $1CD8);
+  GetMem(MAP.NewsMediaNamesPtr, SizeOf(TMonitorNameRows));
+  GetMem(MAP.NewsQueuePtr, SizeOf(TNewsQueueStorage));
   Assign(F, MAP.GameDataDirectory + 'filename.dat');
   Reset(F);
   for I := 0 to 89 do
@@ -14024,14 +14024,21 @@ end;
         (
             "procedure FreeNewsMonitorResources;",
             """procedure FreeNewsMonitorResources;
+type
+  TMonitorHeader = string[30];
+  TMonitorPlane = array[0..89] of string;
+  TMonitorNameRow = packed record
+    FileName, FilmName, SoundName: string[12];
+  end;
+  TMonitorNameRows = array[0..89] of TMonitorNameRow;
 var
   I: Word;
 begin
   for I := 0 to 2 do
-    FreeMem(MAP.NewsTemplateTablePtrs[I], $5A00);
-  FreeMem(MAP.NewsMediaNamesPtr, 3510);
-  FreeMem(MAP.NewsQueuePtr, $1CD8);
-  FreeMem(MAP.NewsTitleTextPtr, 31);
+    FreeMem(MAP.NewsTemplateTablePtrs[I], SizeOf(TMonitorPlane));
+  FreeMem(MAP.NewsMediaNamesPtr, SizeOf(TMonitorNameRows));
+  FreeMem(MAP.NewsQueuePtr, SizeOf(TNewsQueueStorage));
+  FreeMem(MAP.NewsTitleTextPtr, SizeOf(TMonitorHeader));
   TObject(MAP.NewsWindowBackgroundBitmap).Free;
   TObject(MAP.NewsTitleBackgroundBitmap).Free;
   TObject(MAP.NewsButtonStripBitmap).Free;
@@ -20639,9 +20646,9 @@ var AccountIndex, GraphIndex: ShortInt; SampleIndex, SeriesIndex: Integer;
 begin
   Finance.ViewMode := 0;
   GetMem(Finance.ItemBounds, 944);
-  GetMem(Finance.WindowLabels, $1900);
+  GetMem(Finance.WindowLabels, SizeOf(TFinanceWindowLabels));
   GetMem(Finance.ShortLabel, 256);
-  GetMem(Finance.HistoryGraphs, $3C28);
+  GetMem(Finance.HistoryGraphs, SizeOf(TFinanceHistoryTable));
   for GraphIndex := 2 to 5 do
     case GraphIndex of
       2, 3:
@@ -20754,13 +20761,15 @@ end;""",
         (
             "procedure ReleaseFinanceWindowResources(var Window: TFinanceWindowStateView);",
             r"""procedure ReleaseFinanceWindowResources(var Window: TFinanceWindowStateView);
+type
+  TFinanceWindowLabels = array[28..52] of String;
 var ReservedStackWord: Word; { Native two-byte stack slot. }
 begin
   TForm(@Window).Hide;
   FreeMem(Window.ShortLabel, 256);
-  FreeMem(Window.WindowLabels, $1900);
+  FreeMem(Window.WindowLabels, SizeOf(TFinanceWindowLabels));
   FreeMem(Window.ItemBounds, 944);
-  FreeMem(Window.HistoryGraphs, $3C28);
+  FreeMem(Window.HistoryGraphs, SizeOf(TFinanceHistoryTable));
   Window.Bitmaps[0].Free;
   Window.Bitmaps[1].Free;
   Window.Bitmaps[2].Free;

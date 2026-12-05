@@ -1382,9 +1382,9 @@ var AccountIndex, GraphIndex: ShortInt; SampleIndex, SeriesIndex: Integer;
 begin
   Finance.ViewMode := 0;
   GetMem(Finance.ItemBounds, 944);
-  GetMem(Finance.WindowLabels, $1900);
+  GetMem(Finance.WindowLabels, SizeOf(TFinanceWindowLabels));
   GetMem(Finance.ShortLabel, 256);
-  GetMem(Finance.HistoryGraphs, $3C28);
+  GetMem(Finance.HistoryGraphs, SizeOf(TFinanceHistoryTable));
   for GraphIndex := 2 to 5 do
     case GraphIndex of
       2, 3:
@@ -1495,13 +1495,15 @@ end;
 
 { ADDRESS: MAIN 0x000e38d2 }
 procedure ReleaseFinanceWindowResources(var Window: TFinanceWindowStateView);
+type
+  TFinanceWindowLabels = array[28..52] of String;
 var ReservedStackWord: Word; { Native two-byte stack slot. }
 begin
   TForm(@Window).Hide;
   FreeMem(Window.ShortLabel, 256);
-  FreeMem(Window.WindowLabels, $1900);
+  FreeMem(Window.WindowLabels, SizeOf(TFinanceWindowLabels));
   FreeMem(Window.ItemBounds, 944);
-  FreeMem(Window.HistoryGraphs, $3C28);
+  FreeMem(Window.HistoryGraphs, SizeOf(TFinanceHistoryTable));
   Window.Bitmaps[0].Free;
   Window.Bitmaps[1].Free;
   Window.Bitmaps[2].Free;
