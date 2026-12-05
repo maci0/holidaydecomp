@@ -408,9 +408,9 @@ end;
 { ADDRESS: MAIN 0x00010512 }
 procedure CheckScenarioOutcome;
 type
-  PLongIntValue=^LongInt;
   PPointerSlot=^Pointer;
   TAccountingTitle=string[7];PAccountingTitle=^TAccountingTitle;
+var Score: DATEN.TEndingScoreStateView absolute DATEN.EndingScoreState;
 begin
   if DATEN.EndingFinanceColorState[1]=0 then
     if HasPlayerWonScenario then
@@ -418,24 +418,24 @@ begin
       DATEN.EndingFinanceColorState[1]:=1;
       if (DATEN.ScenarioStateFlags[1]=0) and (DATEN.EndingFinanceColorState[0]=0) then
       begin
-        PLongIntValue(@DATEN.EndingScoreState[0])^:=DATEN.ComputePlayerRatingScore(1);
+        Score.RatingScore:=DATEN.ComputePlayerRatingScore(1);
         HIGHSCOR.RecordCurrentHighScore(PAccountingTitle(@DATEN.Data0A00[2])^,DateToStr(Date),
           GFX.FormatScaledInteger(ComputeActorNetWorth(1)),
-          PLongIntValue(@DATEN.EndingScoreState[0])^,@MAP.HighscoreFormPtr^);
-        DATEN.EndingScoreState[4]:=1;
+          Score.RatingScore,@MAP.HighscoreFormPtr^);
+        Score.HasRecordedHighScore:=1;
       end
       else
       begin
-        DATEN.EndingScoreState[4]:=0;
-        PLongIntValue(@DATEN.EndingScoreState[0])^:=0;
+        Score.HasRecordedHighScore:=0;
+        Score.RatingScore:=0;
       end;
       SCHLUSS.ShowGameOutcomeMovie(SCHLUSS.PEndingWindowView(PPointerSlot(@MAP.EndingMusicStateView[4])^)^);
     end
     else if HasPlayerLostScenario then
     begin
       DATEN.EndingFinanceColorState[1]:=0;
-      PLongIntValue(@DATEN.EndingScoreState[0])^:=0;
-      DATEN.EndingScoreState[4]:=0;
+      Score.RatingScore:=0;
+      Score.HasRecordedHighScore:=0;
       SCHLUSS.ShowGameOutcomeMovie(SCHLUSS.PEndingWindowView(PPointerSlot(@MAP.EndingMusicStateView[4])^)^);
     end;
 end;

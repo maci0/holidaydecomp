@@ -45,15 +45,19 @@ def probe_source(root: Path) -> str:
     aliases = "  PVerticalScrollbarImageView = ^TVerticalScrollbarImageView;\n  PHorizontalScrollbarImageView = ^THorizontalScrollbarImageView;\n  PAnimationTimerIntervalView = ^TAnimationTimerIntervalView;\n"
     state = _extract(datwin, "TMainWindowStateView = packed record")
     return (
-        'program ProbeFull;\n{$F+}\nuses Graphics,UIBASE,OPTIONEN;\ntype\n'
+        'program ProbeFull;\n{$F+}\nuses Graphics,UIBASE,OPTIONEN,DATEN;\ntype\n'
         + inners + aliases + state + "\n"
         "const PanAnchorSizeCheck=1 div Ord(SizeOf(TMapPanAnchor)=4);\n"
+        "  EndingScoreSizeCheck=1 div Ord(SizeOf(DATEN.TEndingScoreStateView)=6);\n"
         "var Slider:TBitmapSlider;Toggle:TBitmapToggle;State:TMainWindowStateView;\n"
+        "  EndingScore:DATEN.TEndingScoreStateView;\n"
         "  SliderSize,ToggleSize,StateSize:Word;\n"
         "procedure CheckSlider(var Control:TBitmapSlider);\nbegin\n"
         "  Control.Value:=100-Control.Value;\nend;\n"
         "procedure CheckToggle(var Control:TBitmapToggle);\nbegin\n"
         "  Control.Selected:=$EE;\nend;\n"
+        "procedure CheckEndingScore(var Score:DATEN.TEndingScoreStateView);\nbegin\n"
+        "  Score.RatingScore:=$12345678;Score.HasRecordedHighScore:=$AB;Score.UnresolvedTailByte:=$CD;\nend;\n"
         "procedure CheckForm(Form:TOptionenform);\nbegin\n"
         "  if Form<>nil then Form.bild:=nil;\nend;\n"
         "procedure CheckState(var View:TMainWindowStateView);\nbegin\n"
@@ -63,6 +67,7 @@ def probe_source(root: Path) -> str:
         "  SliderSize:=SizeOf(TBitmapSlider);ToggleSize:=SizeOf(TBitmapToggle);\n"
         "  StateSize:=SizeOf(TMainWindowStateView);\n"
         "  CheckSlider(Slider);CheckToggle(Toggle);CheckForm(nil);CheckState(State);\n"
+        "  CheckEndingScore(EndingScore);\n"
         "end.\n"
     )
 
@@ -103,10 +108,10 @@ def _hex_operands(op_str: str) -> set[int]:
     return values
 
 
-def measured_layout(exe: Path) -> tuple[set[int], set[str], list[tuple[int, str, int, int]]]:
+def measured_layout(exe: Path) -> tuple[set[int], set[str], list[tuple[int, str, int, int, str]]]:
     """(displacements, operand strings, records) over the probe's procedures.
 
-    records: (offset, mnemonic, size, disp) per instruction, for byte-width
+    records: (offset, mnemonic, size, disp, operands) per instruction, for byte-width
     checks (a byte store is 1 wide at its displacement; a word store is 2).
     """
     from rebrew.formats.ne_loader import read_ne_header
@@ -114,7 +119,7 @@ def measured_layout(exe: Path) -> tuple[set[int], set[str], list[tuple[int, str,
     _, header = read_ne_header(exe.read_bytes())
     displacements: set[int] = set()
     operands: set[str] = set()
-    records: list[tuple[int, str, int, int]] = []
+    records: list[tuple[int, str, int, int, str]] = []
     for segment in (image.segments[header.entry_segment - 1],):
         for function in decompile.discover(segment):
             for ins in decompile.procedure_body(segment, function):
@@ -122,7 +127,7 @@ def measured_layout(exe: Path) -> tuple[set[int], set[str], list[tuple[int, str,
                 if ins.disp:
                     displacements.add(ins.disp)
                 displacements |= _hex_operands(ins.op_str)
-                records.append((function.offset, ins.mnemonic, ins.size, ins.disp or 0))
+                records.append((function.offset, ins.mnemonic, ins.size, ins.disp or 0, ins.op_str))
     return displacements, operands, records
 
 
@@ -143,6 +148,10 @@ def _assert_layout(displacements: set[int], operands: set[str], records: list) -
     selected = [r for r in records if r[3] == 0x10F and r[1] == "mov"]
     assert selected, "selection byte access at +0x10F not observed"
     assert all(r[2] == 6 for r in selected), f"selection access not byte-wide (instr sizes {[r[2] for r in selected]})"
+    for offset, value in ((4, 0xAB), (5, 0xCD)):
+        assert any(r[1] == "mov" and r[3] == offset and "byte ptr" in r[4]
+                   and r[4].endswith(f", {value:#x}") for r in records), (
+            f"ending-score byte store {value:#x} missing at +{offset}")
 
 
 @unittest.skipUnless(ORIGINAL.is_file(), "original binary absent")

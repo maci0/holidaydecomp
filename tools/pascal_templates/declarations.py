@@ -1358,6 +1358,13 @@ type
 type
   TCommonMenuCaptions = array[0..CommonMenuCaptionCount - 1] of string;
   PCommonMenuCaptions = ^TCommonMenuCaptions;
+  TEndingScoreStateView = packed record
+    RatingScore: LongInt;
+    HasRecordedHighScore, UnresolvedTailByte: Byte;
+  end;
+const
+  EndingScoreStateSizeCheck = 1 div Ord(SizeOf(TEndingScoreStateView) = 6);
+type
   { Callback providers for shared native control tables. }
   TLabelCallbacks = object(UIBASE.TTextLabel)
     procedure Draw(C:Pointer);virtual;

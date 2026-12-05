@@ -253,8 +253,8 @@ end;
 procedure LoadEndingText(var Window:TEndingWindowView);
 type
  TEndingTextPath=string[144];PEndingTextPath=^TEndingTextPath;
- PLongInt=^LongInt;
 var TextFile:Text;TextLine:string;
+ Score: DATEN.TEndingScoreStateView absolute DATEN.EndingScoreState;
 {$F-}
 { ADDRESS: MAIN 0x000d023a }
 { ADDRESS: ENGLISH 0x000e023a }
@@ -429,7 +429,7 @@ PEndingTextPath(@MAP.AuktionTxt)^
  ReadLn(TextFile,TextLine);Window.SummaryLabels[6].Text:=TextLine+' '+IntToStr(GELDMENU.SumRecentFinanceHistory(1,
   GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^));
  ReadLn(TextFile,TextLine);Window.SummaryLabels[6].Text:=Window.SummaryLabels[6].Text+' '+TextLine;
- ReadLn(TextFile,TextLine);Window.SummaryLabels[7].Text:=TextLine+' '+IntToStr(PLongInt(@DATEN.EndingScoreState)^);
+ ReadLn(TextFile,TextLine);Window.SummaryLabels[7].Text:=TextLine+' '+IntToStr(Score.RatingScore);
  ReadLn(TextFile,TextLine);Window.SummaryLabels[7].Text:=Window.SummaryLabels[7].Text+' '+TextLine;
  ReadLn(TextFile,TextLine);Window.SummaryLabels[8].Text:=TextLine;
  ReadLn(TextFile,TextLine);Window.SummaryButtons[1].Text:=TextLine;
@@ -620,6 +620,7 @@ end;
 procedure ShowEndingSummary;
 const
   SummaryBitmapSlot = 0;
+var Score: DATEN.TEndingScoreStateView absolute DATEN.EndingScoreState;
 begin
  R.Image1.Hide;
  TControl(@R).Height:=320;
@@ -641,7 +642,7 @@ begin
  R.SummaryLabels[5].Dispatch.Enable(R.Bild);
  R.SummaryLabels[6].Dispatch.Enable(R.Bild);
  R.SummaryLabels[7].Dispatch.Enable(R.Bild);
- if DATEN.EndingScoreState[4]<>0 then
+ if Score.HasRecordedHighScore<>0 then
   R.SummaryLabels[8].Dispatch.Enable(R.Bild);
  R.Bild.Show;
  R.Bild.Enabled:=True;

@@ -445,6 +445,7 @@ end;
 procedure InitializeGameOptions;
 type
   PLongIntValue = ^LongInt;
+var Score: DATEN.TEndingScoreStateView absolute EndingScoreState;
 begin
   Data0000_004E[6] := 1;
   Data0000_004E[7] := 1;
@@ -464,8 +465,8 @@ begin
   GameFeatureFlags[4] := 1;
   GameFeatureFlags[5] := 1;
   NewsAudioAndPauseFlags[1] := 0;
-  PLongIntValue(@EndingScoreState[0])^ := 0;
-  EndingScoreState[4] := 0;
+  Score.RatingScore := 0;
+  Score.HasRecordedHighScore := 0;
   ScenarioIndex := 0;
   ScenarioStateFlags[1] := 0;
   EndingFinanceColorState[0] := 0;

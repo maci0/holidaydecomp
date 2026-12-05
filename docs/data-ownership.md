@@ -120,6 +120,12 @@ ScenarioKindSets views the existing 64-byte building-kind allocation as two
 scenario 11 capacity check. The compiled fixture checks both extents, the
 32-byte displacement and the complete native membership bytes.
 
+The six-byte `EndingScoreState` initializer remains owned by `DATEN.INC`.
+Initialization, accounting and ending-summary readers use `TEndingScoreStateView`
+over that same allocation: a four-byte rating, the recorded-high-score flag and
+an unresolved tail byte. The packed size and both byte offsets are checked by
+the compiler probe. The view introduces no storage and leaves the tail untouched.
+
 ## Control lookup tables
 
 ModeBarGeometry views the existing image-height word and the 23 following
