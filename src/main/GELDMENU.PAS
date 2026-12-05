@@ -1375,13 +1375,14 @@ procedure InitializeFinanceWindow(var Window);
 type
   TCommonFinanceLabels = array[0..23] of String; PCommonFinanceLabels = ^TCommonFinanceLabels;
   TFinanceWindowLabels = array[28..52] of String; PFinanceWindowLabels = ^TFinanceWindowLabels;
+  TFinanceAllocatedItemBounds = array[0..117] of TFinanceItemBounds;
 const
   FinanceWindowSizeCheck = 1 div Ord(SizeOf(TFinanceWindowStateView) = 1967);
 var AccountIndex, GraphIndex: ShortInt; SampleIndex, SeriesIndex: Integer;
   Finance:TFinanceWindowStateView absolute Window;
 begin
   Finance.ViewMode := 0;
-  GetMem(Finance.ItemBounds, 944);
+  GetMem(Finance.ItemBounds, SizeOf(TFinanceAllocatedItemBounds));
   GetMem(Finance.WindowLabels, SizeOf(TFinanceWindowLabels));
   GetMem(Finance.ShortLabel, SizeOf(String));
   GetMem(Finance.HistoryGraphs, SizeOf(TFinanceHistoryTable));
@@ -1497,12 +1498,13 @@ end;
 procedure ReleaseFinanceWindowResources(var Window: TFinanceWindowStateView);
 type
   TFinanceWindowLabels = array[28..52] of String;
+  TFinanceAllocatedItemBounds = array[0..117] of TFinanceItemBounds;
 var ReservedStackWord: Word; { Native two-byte stack slot. }
 begin
   TForm(@Window).Hide;
   FreeMem(Window.ShortLabel, SizeOf(String));
   FreeMem(Window.WindowLabels, SizeOf(TFinanceWindowLabels));
-  FreeMem(Window.ItemBounds, 944);
+  FreeMem(Window.ItemBounds, SizeOf(TFinanceAllocatedItemBounds));
   FreeMem(Window.HistoryGraphs, SizeOf(TFinanceHistoryTable));
   Window.Bitmaps[0].Free;
   Window.Bitmaps[1].Free;

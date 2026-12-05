@@ -20705,13 +20705,14 @@ end;""",
 type
   TCommonFinanceLabels = array[0..23] of String; PCommonFinanceLabels = ^TCommonFinanceLabels;
   TFinanceWindowLabels = array[28..52] of String; PFinanceWindowLabels = ^TFinanceWindowLabels;
+  TFinanceAllocatedItemBounds = array[0..117] of TFinanceItemBounds;
 const
   FinanceWindowSizeCheck = 1 div Ord(SizeOf(TFinanceWindowStateView) = 1967);
 var AccountIndex, GraphIndex: ShortInt; SampleIndex, SeriesIndex: Integer;
   Finance:TFinanceWindowStateView absolute Window;
 begin
   Finance.ViewMode := 0;
-  GetMem(Finance.ItemBounds, 944);
+  GetMem(Finance.ItemBounds, SizeOf(TFinanceAllocatedItemBounds));
   GetMem(Finance.WindowLabels, SizeOf(TFinanceWindowLabels));
   GetMem(Finance.ShortLabel, SizeOf(String));
   GetMem(Finance.HistoryGraphs, SizeOf(TFinanceHistoryTable));
@@ -20829,12 +20830,13 @@ end;""",
             r"""procedure ReleaseFinanceWindowResources(var Window: TFinanceWindowStateView);
 type
   TFinanceWindowLabels = array[28..52] of String;
+  TFinanceAllocatedItemBounds = array[0..117] of TFinanceItemBounds;
 var ReservedStackWord: Word; { Native two-byte stack slot. }
 begin
   TForm(@Window).Hide;
   FreeMem(Window.ShortLabel, SizeOf(String));
   FreeMem(Window.WindowLabels, SizeOf(TFinanceWindowLabels));
-  FreeMem(Window.ItemBounds, 944);
+  FreeMem(Window.ItemBounds, SizeOf(TFinanceAllocatedItemBounds));
   FreeMem(Window.HistoryGraphs, SizeOf(TFinanceHistoryTable));
   Window.Bitmaps[0].Free;
   Window.Bitmaps[1].Free;
@@ -21245,7 +21247,7 @@ var
   GlobalStatisticsSlot: TGlobalStatisticsSlot absolute MAP.GlobalStatisticsSlotStorage;
   I: Word;
 begin
-  GetMem(GlobalStatisticsSlot.State, 411);
+  GetMem(GlobalStatisticsSlot.State, SizeOf(TGlobalStatisticsView));
   with GlobalStatisticsSlot.State^ do
   begin
     DATEN.ClearRegionStatistics(DATEN.PRegionStatistics(@First));
@@ -21260,6 +21262,11 @@ end;""",
             "procedure FreeGlobalStatisticsState;",
             """procedure FreeGlobalStatisticsState;
 type
+  TGlobalStatisticsView = packed record
+    ClassNineOrTenRegionCount: Word;
+    First, Second: array[0..203] of Byte;
+    WaveValue: Byte;
+  end;
   TGlobalStatisticsSlot = packed record
     Opaque: Word;
     Statistics: Pointer;
@@ -21267,7 +21274,7 @@ type
 var
   GlobalStatisticsSlot: TGlobalStatisticsSlot absolute MAP.GlobalStatisticsSlotStorage;
 begin
-  FreeMem(GlobalStatisticsSlot.Statistics, 411);
+  FreeMem(GlobalStatisticsSlot.Statistics, SizeOf(TGlobalStatisticsView));
 end;""",
             "candidate: frees the native fixed-size state through System.FreeMem, preserving the dangling pointer just as native, near",
         ),
@@ -21287,7 +21294,7 @@ var
   ActorStatus: PActorStatusTableView absolute MAP.ActorStatusPtr;
   ActorIndex: Integer;
 begin
-  GetMem(ActorStatus, 136);
+  GetMem(ActorStatus, SizeOf(TActorStatusTableView));
   with ActorStatus^ do
   begin
     for ActorIndex := 1 to 8 do
@@ -21309,8 +21316,16 @@ end;""",
         (
             "procedure FreeActorStatusTable;",
             """procedure FreeActorStatusTable;
+type
+  TActorStatusTableView = packed record
+    Kinds: array[1..8] of Byte;
+    A: array[1..8] of LongInt;
+    B, C, D: array[1..8] of Byte;
+    ClassZeroValueTotals, ClassOneOrTwoValueTotals: array[1..8] of LongInt;
+    ActorDisabled: array[1..8] of Boolean;
+  end;
 begin
-  FreeMem(MAP.ActorStatusPtr, 136);
+  FreeMem(MAP.ActorStatusPtr, SizeOf(TActorStatusTableView));
 end;""",
             "candidate: frees the native fixed-size state through System.FreeMem, preserving the dangling pointer just as native, near",
         ),
@@ -22413,6 +22428,18 @@ end;""",
 type
   PBinaryFile = ^File;
   PByte = ^Byte;
+  TGlobalStatisticsView = packed record
+    ClassNineOrTenRegionCount: Word;
+    First, Second: array[0..203] of Byte;
+    WaveValue: Byte;
+  end;
+  TActorStatusTableView = packed record
+    Kinds: array[1..8] of Byte;
+    A: array[1..8] of LongInt;
+    B, C, D: array[1..8] of Byte;
+    ClassZeroValueTotals, ClassOneOrTwoValueTotals: array[1..8] of LongInt;
+    ActorDisabled: array[1..8] of Boolean;
+  end;
   TSlot = packed record
     Opaque: Word;
     Data: Pointer;
@@ -22421,8 +22448,8 @@ var
   Slot: TSlot absolute MAP.GlobalStatisticsSlotStorage;
 {$I-}
 begin
- BlockWrite(PBinaryFile(P)^,PByte(Slot.Data)^,411);
- BlockWrite(PBinaryFile(P)^,PByte(MAP.ActorStatusPtr)^,136);
+ BlockWrite(PBinaryFile(P)^,PByte(Slot.Data)^,SizeOf(TGlobalStatisticsView));
+ BlockWrite(PBinaryFile(P)^,PByte(MAP.ActorStatusPtr)^,SizeOf(TActorStatusTableView));
  BlockWrite(PBinaryFile(P)^,MAP.ActorLoanRequestFlags,8);
  BlockWrite(PBinaryFile(P)^,MAP.ActorLedgerAndWave.Balances,32);
  BlockWrite(PBinaryFile(P)^,MAP.ActorLedgerAndWave.LoanBalances,32);
@@ -22440,6 +22467,18 @@ end;
 type
   PBinaryFile = ^File;
   PByte = ^Byte;
+  TGlobalStatisticsView = packed record
+    ClassNineOrTenRegionCount: Word;
+    First, Second: array[0..203] of Byte;
+    WaveValue: Byte;
+  end;
+  TActorStatusTableView = packed record
+    Kinds: array[1..8] of Byte;
+    A: array[1..8] of LongInt;
+    B, C, D: array[1..8] of Byte;
+    ClassZeroValueTotals, ClassOneOrTwoValueTotals: array[1..8] of LongInt;
+    ActorDisabled: array[1..8] of Boolean;
+  end;
   TSlot = packed record
     Opaque: Word;
     Data: Pointer;
@@ -22448,8 +22487,8 @@ var
   Slot: TSlot absolute MAP.GlobalStatisticsSlotStorage;
 {$I-}
 begin
- BlockRead(PBinaryFile(P)^,PByte(Slot.Data)^,411);
- BlockRead(PBinaryFile(P)^,PByte(MAP.ActorStatusPtr)^,136);
+ BlockRead(PBinaryFile(P)^,PByte(Slot.Data)^,SizeOf(TGlobalStatisticsView));
+ BlockRead(PBinaryFile(P)^,PByte(MAP.ActorStatusPtr)^,SizeOf(TActorStatusTableView));
  BlockRead(PBinaryFile(P)^,MAP.ActorLoanRequestFlags,8);
  BlockRead(PBinaryFile(P)^,MAP.ActorLedgerAndWave.Balances,32);
  BlockRead(PBinaryFile(P)^,MAP.ActorLedgerAndWave.LoanBalances,32);
