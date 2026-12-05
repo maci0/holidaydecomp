@@ -255,7 +255,7 @@ var
   Counts: TAnimationFrameRangeSpan absolute UBERMENU.Data3600;
   Coordinates65: TAnimationCoordinateSpan absolute UBERMENU.Data3600;
   ControlData: TAnimationControlView absolute UBERMENU.Data3C00;
-  SavedTrack: LongInt absolute MAP.SpawnOriginLowWord;
+  SpawnOriginPosition: LongInt absolute MAP.SpawnOriginLowWord;
 begin
   if (Kind <> 7) and (Kind <> 8) and (Kind <> 9) and (Kind <> 46) then
   begin
@@ -299,7 +299,7 @@ begin
                 PrimaryActorTileStateMap^[Integer(Point.X), Integer(Point.Y)] :=
                   Byte(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificState);
                 UpdateKind17To22SpriteOffsets(ActorIndex);
-                PSpawnTracks(Slots)^[ActorIndex].Position := SavedTrack;
+                PSpawnTracks(Slots)^[ActorIndex].Position := SpawnOriginPosition;
                 MAP.SpawnOriginLowWord := UnassignedSpawnOrigin;
               end;
             end;
@@ -512,7 +512,7 @@ SOUND.PlaySoundEffect
               PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX,
                 PSignedActorSlots(Slots)^[ActorIndex].TileY] :=
                 Byte(Kind);
-              PSpawnTracks(Slots)^[ActorIndex].Position := SavedTrack;
+              PSpawnTracks(Slots)^[ActorIndex].Position := SpawnOriginPosition;
               MAP.SpawnOriginLowWord := UnassignedSpawnOrigin;
             end;
             33:
@@ -538,7 +538,7 @@ SOUND.PlaySoundEffect
               PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX,
                 PSignedActorSlots(Slots)^[ActorIndex].TileY] :=
                 Byte(Kind);
-              PSpawnTracks(Slots)^[ActorIndex].Position := SavedTrack;
+              PSpawnTracks(Slots)^[ActorIndex].Position := SpawnOriginPosition;
               MAP.SpawnOriginLowWord := UnassignedSpawnOrigin;
             end;
             34, 35, 36:
