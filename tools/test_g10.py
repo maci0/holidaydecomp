@@ -2187,11 +2187,13 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         symbol = load_metadata(ROOT)['MAIN', 0x10000 + offset]['symbol']
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[1]
                     if decl.startswith(f'procedure {symbol}('))
+        sentinel = next(line for line in (ROOT / 'src/main/DATEN.PAS').read_text().splitlines()
+                        if line.strip().startswith('TileDistanceNotFound ='))
         source = ROOT / f'.scratch/g10-copy-{tag}-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\ntype PWordValue=^Word;\n' +
                           f'function {search}(A0,A1,A2,A3,A4:SmallInt;P1,P2:PWordValue):Word;\n' +
                           'function TrySpawnOriginLinkedActor(A0:LongInt;A1,A2,A3:Word):Boolean;\n'
-                          'function RemoveFirstOriginLinkedActor(A0,A1:Word):Boolean;\nimplementation\n'
+                          'function RemoveFirstOriginLinkedActor(A0,A1:Word):Boolean;\nimplementation\nconst\n' + sentinel + '\n' +
                           'type TTileByteGrid=array[0..0,0..250]of Byte;PTileByteGrid=^TTileByteGrid;\n'
                           'var SecondChildAccountingCursorOffset,SecondChildAccountingCursorSelector:Word;\n Gap4C92:array[0..$889]of Byte;PrimaryActorTileStateMap:PTileByteGrid;Anchor,Marker:Word;\n' +
                           f'function {search}(A0,A1,A2,A3,A4:SmallInt;P1,P2:PWordValue):Word;'
