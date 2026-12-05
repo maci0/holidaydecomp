@@ -166,10 +166,9 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00110025 }
 procedure AssignActorSlotFields(ActorIndex: Word; TileX, TileY, PixelOffsetX, PixelOffsetY, KindSpecificSelector,
-  SpriteIndex: Word;
-               UnresolvedByteBeforeOcclusion, OcclusionAndCleanupFlag, Visible, ActorKind: Byte; KindSpecificState: Word;
-                 KindSpecificValue: LongInt;
-               KindSpecificFirstWord, KindSpecificSecondWord, OriginTileX, OriginTileY, KindSpecificTailWord: Word);
+  SpriteIndex: Word; UnresolvedByteBeforeOcclusion, SkipOcclusionAndTileCleanup, Visible, ActorKind: Byte;
+  KindSpecificState: Word; KindSpecificValue: LongInt;
+  KindSpecificFirstWord, KindSpecificSecondWord, OriginTileX, OriginTileY, KindSpecificTailWord: Word);
 begin
   PActorStates(Slots)^[ActorIndex].TileX := TileX;
   PActorStates(Slots)^[ActorIndex].TileY := TileY;
@@ -178,7 +177,7 @@ begin
   PActorStates(Slots)^[ActorIndex].KindSpecificSelector := KindSpecificSelector;
   PActorStates(Slots)^[ActorIndex].SpriteIndex := SpriteIndex;
   PActorStates(Slots)^[ActorIndex].UnresolvedByteBeforeOcclusion := UnresolvedByteBeforeOcclusion;
-  PActorStates(Slots)^[ActorIndex].SkipOcclusionAndTileCleanup := OcclusionAndCleanupFlag;
+  PActorStates(Slots)^[ActorIndex].SkipOcclusionAndTileCleanup := SkipOcclusionAndTileCleanup;
   PActorStates(Slots)^[ActorIndex].Visible := Visible;
   PActorStates(Slots)^[ActorIndex].Kind := ActorKind;
   PActorStates(Slots)^[ActorIndex].KindSpecificState := KindSpecificState;
