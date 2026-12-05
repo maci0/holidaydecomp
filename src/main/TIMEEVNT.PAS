@@ -85,7 +85,7 @@ begin
        begin
         Events^[Index].ElapsedTicks := 1;
         case Events^[Index].StartMessage.Lo of
-         $2B:begin
+         43:begin
           TerrainEventFlags.LowTerrainDamageActive := 1;
           SOUND.ApplyLowTerrainDamage;
           SCHIRM.RedrawMainMap(@MAP.MainScreenFormPtr^);
@@ -150,7 +150,7 @@ begin
        MONITOR.QueueNewsMessage(Events^[Index].EndMessage.Lo , 0 , 0 , 0 ,
    0 , PLongValue(@MAP.ViewportOriginX)^ , False);
        case Events^[Index].StartMessage.Lo of
-        $2B:begin
+        43:begin
          TerrainEventFlags.LowTerrainDamageActive := 0;
          SOUND.CreditLowTerrainDamageCompensation;
          SCHIRM.RedrawMainMap(@MAP.MainScreenFormPtr^);

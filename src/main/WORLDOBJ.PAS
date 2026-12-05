@@ -183,11 +183,11 @@ end;
 procedure SetActorLoanBalance(Amount: LongInt; Actor: Byte);
 type
   TActorLoanBalanceView = packed record
-    Opaque: array[0..$1B] of Byte;
+    Opaque: array[0..27] of Byte;
     Balances: array[0..8] of LongInt;
   end;
   TActorLoanChargeView = packed record
-    Opaque: array[0..$3B] of Byte;
+    Opaque: array[0..59] of Byte;
     Charges: array[0..8] of LongInt;
   end;
   TLoanChargeParametersView = packed record
@@ -208,11 +208,11 @@ end;
 procedure AdjustActorLoanBalance(Amount: LongInt; Actor: Byte);
 type
   TActorLoanBalanceView = packed record
-    Opaque: array[0..$1B] of Byte;
+    Opaque: array[0..27] of Byte;
     Balances: array[0..8] of LongInt;
   end;
   TActorLoanChargeView = packed record
-    Opaque: array[0..$3B] of Byte;
+    Opaque: array[0..59] of Byte;
     Charges: array[0..8] of LongInt;
   end;
   TLoanChargeParametersView = packed record
@@ -235,7 +235,7 @@ end;
 function GetActorLoanBalance(Actor: Byte): LongInt;
 type
   TActorLoanBalanceView = packed record
-    Opaque: array[0..$1B] of Byte;
+    Opaque: array[0..27] of Byte;
     Balances: array[0..8] of LongInt;
   end;
 var
@@ -248,7 +248,7 @@ end;
 function GetActorLoanInterestCharge(Actor: Byte): LongInt;
 type
   TActorLoanChargeView = packed record
-    Opaque: array[0..$3B] of Byte;
+    Opaque: array[0..59] of Byte;
     Charges: array[0..8] of LongInt;
   end;
 var
@@ -686,7 +686,7 @@ type
   TPlayers = array[2..8] of TPlayer;
   PPlayers = ^TPlayers;
   TStorage = packed record
-    Opaque: array[0..$1B] of Byte;
+    Opaque: array[0..27] of Byte;
     Players: PPlayers;
   end;
   TTile = packed record
@@ -871,7 +871,7 @@ var
   Found: Boolean;
 begin
   FindPlacementContainingPoint := nil;
-  if MAP.StructureTileKindMap^[XCoord, YCoord] = $1F then
+  if MAP.StructureTileKindMap^[XCoord, YCoord] = 31 then
   begin
     Found := False;
     Current := Head;
@@ -971,8 +971,8 @@ begin
         Dec(Parent^.Kind12AndFootprintCount);
         GFX.ApplyTileCoarseMapEffect(R, C, $0C, 1);
       end;
-      MAP.StructureTileKindMap^[R, C] := $1F;
-      GFX.ApplyTileCoarseMapEffect(R, C, $1F, 0);
+      MAP.StructureTileKindMap^[R, C] := 31;
+      GFX.ApplyTileCoarseMapEffect(R, C, 31, 0);
       MAP.TileVisualVariantMap^[R, C] := Random(PTileVariantCounts(MAP.TileRenderDefinitionsPtr)^[
         31].Count);
       MAP.TileOwnerIdMap^[R, C] := Actor;
@@ -1015,7 +1015,7 @@ begin
  if (PInfos(MAP.BuildingAttributesPtr)^[Kind].FC=1) and (Actor=1) then
  begin
   BAUMENU.RemoveBuildMenuChoice(Kind,PByte(MAP.BuildMenuFormPtr)^);
-  MAP.MainMenuItemIndex:=$16;
+  MAP.MainMenuItemIndex:=22;
 
 {$IFDEF ENGLISH}
 SESSION.ToggleSelectedModeButton
@@ -1044,10 +1044,10 @@ begin
  begin
   if PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].Count>1 then
    case Kind of
-    $0C,0,$15:Variant:=
+    $0C,0,21:Variant:=
       Byte(LongInt(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].VariantStride)*
         LongInt(Random(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].Count)));
-    $3B:if MAP.TerrainBaseKindMap^[X,Y]=0 then Variant:=1 else Variant:=0;
+    59:if MAP.TerrainBaseKindMap^[X,Y]=0 then Variant:=1 else Variant:=0;
     else Variant:=0;
    end
   else Variant:=0;
@@ -1056,7 +1056,7 @@ begin
    for I:=Byte(X) to Byte(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind]
      .FootprintWidth+X-1) do
    begin
-    GFX.ApplyTileCoarseMapEffect(I,J,$1F,1);
+    GFX.ApplyTileCoarseMapEffect(I,J,31,1);
     MAP.StructureTileKindMap^[I,J]:=Kind;
     MAP.TileVisualVariantMap^[I,J]:=Byte(Word(Variant+I-X)+
       Word(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].FootprintWidth)*Word(J-Y));
@@ -1086,8 +1086,8 @@ type
  TPlayers=array[2..8]of TPlayer;PPlayers=^TPlayers;
  TMeta=packed record Pad:array[0..5]of Byte;CategoryDebitAmount:SmallInt;Rest:array[0..11]of Byte;end;
  TMetas=array[0..0]of TMeta;PMetas=^TMetas;
- TState=packed record Pad:array[0..$2F]of Byte;C:array[1..8]of Byte;Rest:array[0..79]of Byte;end;PState=^TState;
- TPlayerStorage=packed record Opaque:array[0..$1B]of Byte;Data:PPlayers;end;
+ TState=packed record Pad:array[0..47]of Byte;C:array[1..8]of Byte;Rest:array[0..79]of Byte;end;PState=^TState;
+ TPlayerStorage=packed record Opaque:array[0..27]of Byte;Data:PPlayers;end;
  TKindFlags=packed record Opaque:array[0..$57]of Byte;Values:UIBASE.TByteSet;end;
 var
  PlayerStorage:TPlayerStorage absolute MAP.EconomyModelStorage;
@@ -1118,7 +1118,7 @@ type
   Pad:array[0..5]of Byte;FootprintWidth,FootprintHeight:SmallInt;Rest:array[0..5]of Byte;
  end;
  TLineRefreshFootprints=array[0..126]of TLineRefreshFootprint;PLineRefreshFootprints=^TLineRefreshFootprints;
- TFlags=packed record Pad:array[0..$12]of Byte;Values:array[0..7]of Byte;end;
+ TFlags=packed record Pad:array[0..18]of Byte;Values:array[0..7]of Byte;end;
 var
  C,R:SmallInt;P:SCHLUSS.PRegionState;
  Flags:TFlags absolute MAP.EconomyModelStorage;
@@ -1159,7 +1159,7 @@ begin
      GFX.MaxInt32(R1,
      R2)-GFX.MinInt32(R1,
      R2)+1)>GetActorBalance(1)) then
-  begin GFX.ShowStatusMessage($E);MAP.DragPreviewActiveFlag:=0;end
+  begin GFX.ShowStatusMessage(14);MAP.DragPreviewActiveFlag:=0;end
   else
    if UBERMENU.TryPlaceOwnedTileLine(Actor,Byte(R1),Byte(C1),Byte(R2),Byte(C2),R,C,Count) then
    begin
@@ -1185,14 +1185,14 @@ begin
     end;
    end
    else if Actor=1 then
-    if (MAP.StructureTileKindMap^[R1,C1]<>$FF) and (MAP.StructureTileKindMap^[R1,C1]<>$B) and
-      (MAP.StructureTileKindMap^[R1,C1]<>$34) then
+    if (MAP.StructureTileKindMap^[R1,C1]<>$FF) and (MAP.StructureTileKindMap^[R1,C1]<>11) and
+      (MAP.StructureTileKindMap^[R1,C1]<>52) then
      GFX.ShowTileStatusMessage(C1,R1)
     else if (MAP.TerrainBaseKindMap^[R1,
-     C1]>=$37) and (MAP.TerrainBaseKindMap^[R1,
+     C1]>=55) and (MAP.TerrainBaseKindMap^[R1,
      C1]<=$5E) and not(MAP.TerrainBaseKindMap^[R1,
      C1] in SetKinds.Values) then
-     GFX.ShowStatusMessage($1F);
+     GFX.ShowStatusMessage(31);
   Point.X:=R;Point.Y:=C;
  end
  else MAP.DragPreviewActiveFlag:=0;
@@ -1250,7 +1250,7 @@ end;
 procedure RemoveLinkedActorsForSelectedKinds(TileY, TileX: Word);
 begin
   case MAP.StructureTileKindMap^[TileX, TileY] of
-    $1A, $0A, $1B, $6D: ANIM.RemoveOriginLinkedActors(TileY, TileX);
+    26, $0A, 27, $6D: ANIM.RemoveOriginLinkedActors(TileY, TileX);
   end;
 end;
 {$F+}
@@ -1274,8 +1274,8 @@ type
    1:(XY:LongInt);
  end;
  PNode=^TNode;PByte=^Byte;
- TKindA=packed record Pad:array[0..$D]of Byte;Values:UIBASE.TByteSet;end;
- TKindB=packed record Pad:array[0..$17]of Byte;Values:UIBASE.TByteSet;end;
+ TKindA=packed record Pad:array[0..13]of Byte;Values:UIBASE.TByteSet;end;
+ TKindB=packed record Pad:array[0..23]of Byte;Values:UIBASE.TByteSet;end;
 var
  Kind,I,J:Byte;Cost:LongInt;At:TPoint;C0,R0:SmallInt;First:TPoint;Node:PNode;Accum:LongInt;
  Pos:TPoint absolute PackedPoint;Here:TPoint absolute R0;
@@ -1293,24 +1293,24 @@ end;
 {$F+}
 begin
  if not GFX.IsValidPackedMapPoint(MAP.PLongIntValue(@Pos.X)^) then
- begin if Actor=1 then GFX.ShowStatusMessage($18);end
+ begin if Actor=1 then GFX.ShowStatusMessage(24);end
  else
  begin
   Kind:=MAP.StructureTileKindMap^[Pos.X,Pos.Y];
   if not(Kind in SetA.Values) then
   begin
    if (Actor<>0) and (MAP.TileOwnerIdMap^[Pos.X,Pos.Y]<>Actor) then
-   begin if Actor=1 then GFX.ShowStatusMessage($17);end
+   begin if Actor=1 then GFX.ShowStatusMessage(23);end
    else
-    if Kind<>$1F then
+    if Kind<>31 then
     begin
      if Kind in SetB.Values then
-     begin if Actor=1 then GFX.ShowStatusMessage($1D);end
+     begin if Actor=1 then GFX.ShowStatusMessage(29);end
      else
      begin
       Cost:=GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].BasePrice div 20;
       if (GetActorBalance(Actor)<Cost) and (Actor=1) then
-      begin GFX.ShowStatusMessage($E);end
+      begin GFX.ShowStatusMessage(14);end
       else
       begin
        AdjustActorBalance(-Cost,Actor);
@@ -1381,13 +1381,13 @@ begin
     end;
   end
   else
-   if (MAP.TerrainBaseKindMap^[Pos.X,Pos.Y]>=$A) and (MAP.TerrainBaseKindMap^[Pos.X,Pos.Y]<=$3A) then
+   if (MAP.TerrainBaseKindMap^[Pos.X,Pos.Y]>=10) and (MAP.TerrainBaseKindMap^[Pos.X,Pos.Y]<=58) then
    begin
     if (Actor<>0) and (MAP.TileOwnerIdMap^[Pos.X,Pos.Y]<>Actor) then
-    begin if Actor=1 then GFX.ShowStatusMessage($17);end
+    begin if Actor=1 then GFX.ShowStatusMessage(23);end
     else
      if (GetActorBalance(Actor)<MAP.ConstructionCosts.DemolitionPerTile) and (Actor=1) then
-     begin GFX.ShowStatusMessage($E);end
+     begin GFX.ShowStatusMessage(14);end
      else
      begin
       AdjustActorBalance(-MAP.ConstructionCosts.DemolitionPerTile,Actor);ANIM.ClearTileActorsAndSpawnKind37(Pos.Y,Pos.X);
@@ -1399,14 +1399,14 @@ begin
        ANIM.SpawnFloatingValueIndicator(LongInt(Pos),MAP.ConstructionCosts.DemolitionPerTile);
       end;
       MAP.TileOwnerIdMap^[Pos.X,Pos.Y]:=0;
-      if (MAP.TerrainBaseKindMap^[Pos.X,Pos.Y]>=$37) and (MAP.TerrainBaseKindMap^[Pos.X,Pos.Y]<=$3A) then
+      if (MAP.TerrainBaseKindMap^[Pos.X,Pos.Y]>=55) and (MAP.TerrainBaseKindMap^[Pos.X,Pos.Y]<=58) then
       begin
        MAP.StructureTileKindMap^[Pos.X,Pos.Y]:=$FF;
-       case MAP.TerrainBaseKindMap^[Pos.X,Pos.Y]-$37 of
-        0:MAP.TerrainBaseKindMap^[Pos.X,Pos.Y]:=$3B;
-        1:MAP.TerrainBaseKindMap^[Pos.X,Pos.Y]:=$3D;
-        2:MAP.TerrainBaseKindMap^[Pos.X,Pos.Y]:=$3C;
-        3:MAP.TerrainBaseKindMap^[Pos.X,Pos.Y]:=$3E;
+       case MAP.TerrainBaseKindMap^[Pos.X,Pos.Y]-55 of
+        0:MAP.TerrainBaseKindMap^[Pos.X,Pos.Y]:=59;
+        1:MAP.TerrainBaseKindMap^[Pos.X,Pos.Y]:=61;
+        2:MAP.TerrainBaseKindMap^[Pos.X,Pos.Y]:=60;
+        3:MAP.TerrainBaseKindMap^[Pos.X,Pos.Y]:=62;
        end;
       end
       else MAP.RefreshTerrainTile(Byte(Pos.X),Byte(Pos.Y));
@@ -1419,7 +1419,7 @@ begin
    else if (MAP.TerrainBaseKindMap^[Pos.X,Pos.Y]>=$5F) and (MAP.TerrainBaseKindMap^[Pos.X,Pos.Y]<=$64) then
    begin
     if (Actor<>0) and (MAP.TileOwnerIdMap^[Pos.X,Pos.Y]<>Actor) then
-    begin if Actor=1 then GFX.ShowStatusMessage($17);end
+    begin if Actor=1 then GFX.ShowStatusMessage(23);end
     else
     begin
      Accum:=0;Here:=Pos;First:=Pos;
@@ -1459,7 +1459,7 @@ begin
       SmallInt(GFX.MaxInt32(First.X,R0)+1),SmallInt(GFX.MaxInt32(First.Y,C0)+1),@PByte(MAP.OverviewMapFormPtr)^);
     end;
    end
-   else if Actor=1 then GFX.ShowStatusMessage($18);
+   else if Actor=1 then GFX.ShowStatusMessage(24);
  end;
 end;
 

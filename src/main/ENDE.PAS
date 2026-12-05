@@ -423,7 +423,7 @@ type
   PSaveDirectory = ^TSaveDirectory;
 begin
   case Key of
-  $20, $1B:
+  32, 27:
     if PEndMenuQuitStateView(Self)^.QuitInProgress = 0 then
     begin
       Hide;

@@ -484,13 +484,13 @@ begin
   TerrainPresetColumn := 2;
   GeneratedRiverCount := 5;
   DataVal.EconomyDifficulty := 0;
-  DataVal.InitialKind12Chance := $14;
+  DataVal.InitialKind12Chance := 20;
   DataVal.GameSpeedPeriod := 4;
   DataVal.StatusMessageTicks := 0;
   DataVal.UnresolvedHelpSetting := 0;
   ScheduledEventPhase := 0;
   DataVal.RestoreGameWindowsOnActivate := 0;
-  DataVal.LevelingMinHeightSeedSaveWord := $14;
+  DataVal.LevelingMinHeightSeedSaveWord := 20;
   DATEN.TerrainSlopeHeights.LeadWord := 1;
   DATEN.TerrainSlopeHeights.ThirdByte := 0;
   DATEN.TerrainSlopeHeights.MidLongInt := 8;
@@ -515,11 +515,11 @@ begin
   RemoveBuildMenuChoice($79, BuildMenuFormPtr^);
   RemoveBuildMenuChoice($7E, BuildMenuFormPtr^);
   RemoveBuildMenuChoice(37, BuildMenuFormPtr^);
-  RemoveBuildMenuChoice($3C, BuildMenuFormPtr^);
-  RemoveBuildMenuChoice($1E, BuildMenuFormPtr^);
-  RemoveBuildMenuChoice($1D, BuildMenuFormPtr^);
+  RemoveBuildMenuChoice(60, BuildMenuFormPtr^);
+  RemoveBuildMenuChoice(30, BuildMenuFormPtr^);
+  RemoveBuildMenuChoice(29, BuildMenuFormPtr^);
   RemoveBuildMenuChoice($7D, BuildMenuFormPtr^);
-  RemoveBuildMenuChoice($23, BuildMenuFormPtr^);
+  RemoveBuildMenuChoice(35, BuildMenuFormPtr^);
   RemoveBuildMenuChoice($6C, BuildMenuFormPtr^);
   RemoveBuildMenuChoice($6E, BuildMenuFormPtr^);
 end;""",
@@ -693,7 +693,7 @@ type
   end;
   PBankruptcyGateView = ^TBankruptcyGateView;
   TBankruptcyThresholdView = packed record
-    Pad: array[0..$B]of Byte;
+    Pad: array[0..11]of Byte;
     Threshold: LongInt;
   end;
 var
@@ -874,7 +874,7 @@ type
     X, Y: Integer;
     UnusedByteBeforeLink: Byte;
     Next: PScenario11ObjectNode;
-    Pad0C: array[$C..$14] of Byte;
+    Pad0C: array[12..20] of Byte;
     CapacityPercent: Byte;
   end;
 var
@@ -903,7 +903,7 @@ type
     X, Y: Integer;
     UnusedByteBeforeLink: Byte;
     Next: PValueNode;
-    Pad0C: array[$C..$F] of Byte;
+    Pad0C: array[12..15] of Byte;
     ContributionCount: Integer;
   end;
   PRegionNode = ^TRegionNode;
@@ -1135,14 +1135,14 @@ begin
   else
     ComputeClampedHalfPercentRatio := 0;
 end;""",
-            "hand-written: percentage clamp 1:0x06B6, the guard reads A1 as a LongInt (A1.hi at [bp+6], A1.lo at [bp+4]) so it is `A1 > 0`; the arm is Min(100, Max(0, (A0 * 50) div A1)): lmul takes DX:AX = A0 against CX:BX = $32, ldiv takes that product against CX:BX = A1, and f19 (Max) is pushed left-to-right as 0 then the product while f53 (Min) is pushed as 100 then the nested result, the first four pushes sitting under both helper calls; the LongInt result truncates into the enter-2 Byte slot (ret 8), near",
+            "hand-written: percentage clamp 1:0x06B6, the guard reads A1 as a LongInt (A1.hi at [bp+6], A1.lo at [bp+4]) so it is `A1 > 0`; the arm is Min(100, Max(0, (A0 * 50) div A1)): lmul takes DX:AX = A0 against CX:BX = 50, ldiv takes that product against CX:BX = A1, and f19 (Max) is pushed left-to-right as 0 then the product while f53 (Min) is pushed as 100 then the nested result, the first four pushes sitting under both helper calls; the LongInt result truncates into the enter-2 Byte slot (ret 8), near",
         ),
         (
             "function InterpolateCategoryTargetValue(Percent: Byte; CategoryIndex: ShortInt): LongInt;",
             r"""function InterpolateCategoryTargetValue(Percent: Byte; CategoryIndex: ShortInt): LongInt;
 type
   TCategoryTargetBounds = packed record
-    Pad: array[0..$13] of Byte;
+    Pad: array[0..19] of Byte;
     Lower, Upper: array[0..10] of LongInt;
   end;
 const
@@ -1175,7 +1175,7 @@ begin
   else
     ComputeCategoryValueRatioScore := MinInt32(MaximumPercent, MaxInt32(0, (RatioScore - 25) * 2));
 end;""",
-            "hand-written: percentage clamp twin of 1:0x06B6 with a fallback, N is the LongInt pair (hi [bp+$a], lo [bp+8]) and A0/A1 the two Byte words at [bp+6]/[bp+4] passed straight to 1:0x0709; `N > 0` lowers to the signed-high/unsigned-low triple with the arm first, the false arm stores 100 into the LongInt at [bp-6]/[bp-4], then `U >= 50` (jb on the low word) picks Min(100, Max(0, U)) against Min(100, Max(0, (U - 25) * 2)), the second arm multiplies by 2 through lmul with CX:BX = 2; the ten-byte frame holds the Byte result at [bp-1] above U and T, near (ret 8)",
+            "hand-written: percentage clamp twin of 1:0x06B6 with a fallback, N is the LongInt pair (hi [bp+10], lo [bp+8]) and A0/A1 the two Byte words at [bp+6]/[bp+4] passed straight to 1:0x0709; `N > 0` lowers to the signed-high/unsigned-low triple with the arm first, the false arm stores 100 into the LongInt at [bp-6]/[bp-4], then `U >= 50` (jb on the low word) picks Min(100, Max(0, U)) against Min(100, Max(0, (U - 25) * 2)), the second arm multiplies by 2 through lmul with CX:BX = 2; the ten-byte frame holds the Byte result at [bp-1] above U and T, near (ret 8)",
         ),
         (
             "function InterpolateBaseTargetValue(Percent: Byte): LongInt;",
@@ -1216,14 +1216,14 @@ begin
       ComputeBaseValueRatioScore := MinInt32(MaximumPercent, MaxInt32(0, (RatioScore - 25) * 2));
   end;
 end;""",
-            "hand-written: percentage clamp 1:0x0863, N is the LongInt pair (hi [bp+8], lo [bp+6]) and B the Byte at [bp+4]; `N = 0` lowers to `mov ax, lo; or ax, hi; jne` with the true arm storing 100 into the Byte result and jumping past everything, the false arm runs 1:0x0829(B), multiplies the DX:AX result by lmul with CX:BX = $32 and divides it by N through ldiv, then `U >= 50` picks Min(100, Max(0, U)) against Min(100, Max(0, (U - 25) * 2)); the ten-byte frame holds the Byte result at [bp-1] above U and T, near (ret 6)",
+            "hand-written: percentage clamp 1:0x0863, N is the LongInt pair (hi [bp+8], lo [bp+6]) and B the Byte at [bp+4]; `N = 0` lowers to `mov ax, lo; or ax, hi; jne` with the true arm storing 100 into the Byte result and jumping past everything, the false arm runs 1:0x0829(B), multiplies the DX:AX result by lmul with CX:BX = 50 and divides it by N through ldiv, then `U >= 50` picks Min(100, Max(0, U)) against Min(100, Max(0, (U - 25) * 2)); the ten-byte frame holds the Byte result at [bp-1] above U and T, near (ret 6)",
         ),
         (
             "function QuantizeCategoryValueBand(Value: LongInt; CategoryIndex: ShortInt): Byte;",
             r"""function QuantizeCategoryValueBand(Value: LongInt; CategoryIndex: ShortInt): Byte;
 type
   TCategoryTargetBounds = packed record
-    Pad: array[0..$13] of Byte;
+    Pad: array[0..19] of Byte;
     Lower, Upper: array[0..10] of LongInt;
   end;
 var
@@ -1378,7 +1378,7 @@ type
   TScoreBoundValues = array[0..0] of LongInt;
   PScoreBoundValues = ^TScoreBoundValues;
   TScoreBoundTableView = packed record
-    Pad: array[0..$3B] of Byte;
+    Pad: array[0..59] of Byte;
     Lower, Upper, PercentLower, PercentUpper: PScoreBoundValues;
   end;
 const
@@ -1402,7 +1402,7 @@ type
   TScoreBoundValues = array[0..0] of LongInt;
   PScoreBoundValues = ^TScoreBoundValues;
   TScoreBoundTableView = packed record
-    Pad: array[0..$3B] of Byte;
+    Pad: array[0..59] of Byte;
     Lower, Upper, PercentLower, PercentUpper: PScoreBoundValues;
   end;
 const
@@ -1423,7 +1423,7 @@ type
   TScoreBoundValues = array[0..0] of LongInt;
   PScoreBoundValues = ^TScoreBoundValues;
   TScoreBoundTableView = packed record
-    Pad: array[0..$3B] of Byte;
+    Pad: array[0..59] of Byte;
     Lower, Upper, PercentLower, PercentUpper: PScoreBoundValues;
   end;
 const
@@ -1443,9 +1443,9 @@ end;""",
 type
   TRegionScoredChildView=packed record
     Kind:Byte;
-    Pad1:array[1..$13]of Byte;
+    Pad1:array[1..19]of Byte;
     Group:Byte;
-    Pad15:array[$15..$19]of Byte;
+    Pad15:array[21..25]of Byte;
     Units:Byte;
   end;
   PRegionScoredChildView=^TRegionScoredChildView;
@@ -1460,7 +1460,7 @@ type
     BandCompositePercents:array[0..9]of Byte;
     WeightedMeanPercent:Byte;
     BandScoreInputs:array[0..9]of Byte;
-    Pad1A:array[$1A..$21]of Byte;
+    Pad1A:array[26..33]of Byte;
     Amount22:LongInt;
     Amounts26:array[0..9]of LongInt;
     Rows:array[0..2]of TAccountingBandRow;
@@ -1477,7 +1477,7 @@ type
     Weight:Integer;
     Pad8:array[0..1]of Byte;
     Category:Word;
-    PadC:array[$C..$13]of Byte;
+    PadC:array[12..19]of Byte;
   end;
   TAccountingKinds=array[0..0]of TAccountingKind;
   PAccountingKinds=^TAccountingKinds;
@@ -1576,7 +1576,7 @@ type
   TOriginActorAllocationView = packed record
     Pad0: array[0..2]of Byte;
     case Byte of
-      0: (OriginTileX, OriginTileY: Integer; Pad7: array[$7..$14]of Byte; ActorThresholdInput: Byte);
+      0: (OriginTileX, OriginTileY: Integer; Pad7: array[$7..20]of Byte; ActorThresholdInput: Byte);
       1: (PackedOrigin: LongInt);
   end;
   POriginActorAllocationView = ^TOriginActorAllocationView;
@@ -1608,7 +1608,7 @@ type
   TOriginActorAllocationView = packed record
     Pad0: array[0..2]of Byte;
     case Byte of
-      0: (OriginTileX, OriginTileY: Integer; Pad7: array[$7..$14]of Byte; ActorThresholdInput: Byte);
+      0: (OriginTileX, OriginTileY: Integer; Pad7: array[$7..20]of Byte; ActorThresholdInput: Byte);
       1: (PackedOrigin: LongInt);
   end;
   POriginActorAllocationView = ^TOriginActorAllocationView;
@@ -1753,7 +1753,7 @@ type
   TKind36TileInsertionView = packed record
     Pad0: array[0..2]of Byte;
     AnchorTileX,AnchorTileY: Integer;
-    Pad7: array[$7..$12]of Byte;
+    Pad7: array[$7..18]of Byte;
     TilePositions: array[0..5]of LongInt;
     TileCount: Byte;
   end;
@@ -1778,7 +1778,7 @@ end;""",
             r"""procedure RemoveLastStoredKind36Tile;
 type
   TKind36TileRemovalView = packed record
-    Pad: array[0..$12] of Byte;
+    Pad: array[0..18] of Byte;
     TilePositions: array[0..5] of LongInt;
     TileCount: Byte;
   end;
@@ -1800,7 +1800,7 @@ end;""",
 type
   TKind36TilePosition = packed record TileX, TileY: Integer; end;
   TKind36TileVariantView = packed record
-    Pad0: array[0..$12]of Byte;
+    Pad0: array[0..18]of Byte;
     TilePositions: array[0..5]of TKind36TilePosition;
     TileCount: Byte;
   end;
@@ -1828,7 +1828,7 @@ end;""",
             r"""procedure AdjustStoredKind36TileCount(TargetCount: Byte);
 type
   TKind36TileCountView = packed record
-    Pad: array[0..$2A]of Byte;
+    Pad: array[0..42]of Byte;
     TileCount: Byte;
   end;
   PKind36TileCountView = ^TKind36TileCountView;
@@ -1858,7 +1858,7 @@ type
   TClassZeroKind36WalkNode = packed record
     Pad0: array[0..7]of Byte;
     Next: PClassZeroKind36WalkNode;
-    PadC: array[$C..$F]of Byte;
+    PadC: array[12..15]of Byte;
     ClassZeroCount: Integer;
   end;
 var
@@ -1943,8 +1943,8 @@ type
     TileRating:Integer;RatingBandChanged:Boolean;Pad4D47:Byte;FirstWeightedScore,SecondWeightedScore:LongInt;
   end;
   TAccountingInit=packed record
-    Pad0:array[0..$17]of Byte;Blocked1,Blocked2:set of Byte;
-    Pad1458:array[0..$20]of Byte;Owners:Byte;
+    Pad0:array[0..23]of Byte;Blocked1,Blocked2:set of Byte;
+    Pad1458:array[0..32]of Byte;Owners:Byte;
   end;
   TAccountingFinancial=packed record Pad0:array[0..3]of Byte;Fixed:LongInt;
     Pad64FE:array[0..15]of Byte;Wear:array[0..3]of Byte;end;
@@ -2819,7 +2819,7 @@ type
     Values:array[0..0]of Byte;
   end;
   TAccountingBalance=packed record
-    Pad0:array[0..$B]of Byte;
+    Pad0:array[0..11]of Byte;
     Value:LongInt;
   end;
 var
@@ -2978,7 +2978,7 @@ type
   TAccountingBoundValues = array[0..37]of LongInt;
   PAccountingBoundValues = ^TAccountingBoundValues;
   TAccountingBoundStorageView = packed record
-    Pad: array[0..$3B]of Byte;
+    Pad: array[0..59]of Byte;
     Lower,Upper,PercentLower,PercentUpper: PAccountingBoundValues;
   end;
 var
@@ -3019,7 +3019,7 @@ type
   TAccountingBoundValues = array[0..37]of LongInt;
   PAccountingBoundValues = ^TAccountingBoundValues;
   TAccountingBoundStorageView = packed record
-    Pad: array[0..$3B]of Byte;
+    Pad: array[0..59]of Byte;
     Lower,Upper,PercentLower,PercentUpper: PAccountingBoundValues;
   end;
 var
@@ -3052,7 +3052,7 @@ type
   TAccountingBoundValues = array[0..37]of LongInt;
   PAccountingBoundValues = ^TAccountingBoundValues;
   TAccountingBoundStorageView = packed record
-    Pad: array[0..$3B]of Byte;
+    Pad: array[0..59]of Byte;
     Lower, Upper, PercentLower, PercentUpper: PAccountingBoundValues;
   end;
   TAccountingCalibrationView = packed record
@@ -3101,7 +3101,7 @@ end;
             r"""procedure InitializeAccountingTables;
 type
   TAccountingBoundStorageView = packed record
-    Pad: array[0..$3B]of Byte;
+    Pad: array[0..59]of Byte;
     Lower, Upper, PercentLower, PercentUpper: Pointer;
   end;
   TAccountingClockInitView = packed record
@@ -3128,7 +3128,7 @@ end;""",
             r"""procedure FreeAccountingTables;
 type
   TAccountingBoundStorageView = packed record
-    Pad: array[0..$3B]of Byte;
+    Pad: array[0..59]of Byte;
     Lower, Upper, PercentLower, PercentUpper: Pointer;
   end;
 var
@@ -3344,7 +3344,7 @@ end;""",
             "procedure WriteWindowStates(var StateFile: file);",
             r"""procedure WriteWindowStates(var StateFile:file);
 type TWindowStateView=packed record
- Pad:array[0..$1D]of Byte;
+ Pad:array[0..29]of Byte;
  Left,Top,Width,Height:Integer;
  Pad26:array[0..2]of Byte;
  Visible,Enabled:Byte;
@@ -3514,7 +3514,7 @@ end;""",
 type
  TSessionMoney=GELDMENU.TFinanceWindowStateView;
  PSessionMoney=^TSessionMoney;
- TRatingStatusView=packed record Pad:array[0..$2F]of Byte;Value:Byte;end;
+ TRatingStatusView=packed record Pad:array[0..47]of Byte;Value:Byte;end;
  PRatingStatusView=^TRatingStatusView;
 var Score:LongInt;
 begin
@@ -3545,8 +3545,8 @@ var Region:Pointer;
 begin
  Region:=SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(Y,X));
  Inc(PRegionCounterView(Region)^.Count);
- MAP.StructureTileKindMap^[Y,X]:=$C;
- GFX.ApplyTileCoarseMapEffect(Y,X,$C,0);
+ MAP.StructureTileKindMap^[Y,X]:=12;
+ GFX.ApplyTileCoarseMapEffect(Y,X,12,0);
  MAP.TileVisualVariantMap^[Y,X]:=
   MAP.TileVisualVariantMap^[Y,X]*PTileScaleView(MAP.TileRenderDefinitionsPtr)^.Scale+8;
  DARSTELL.RedrawMapRect(Y,X,1,1);
@@ -3564,7 +3564,7 @@ type
   end;
   PKind36VariantsView = ^TKind36VariantsView;
 begin
-  MAP.StructureTileKindMap^[Y, X] := $24;
+  MAP.StructureTileKindMap^[Y, X] := 36;
   MAP.TileVisualVariantMap^[Y, X] := Random(PKind36VariantsView(MAP.TileRenderDefinitionsPtr)
     ^.VariantCount);
   DARSTELL.RedrawMapRect(Y, X, 1, 1);
@@ -3599,7 +3599,7 @@ begin
  begin
   Row:=Random(250);
   Col:=Random(250);
-  if MAP.StructureTileKindMap^[Row,Col]=$C then
+  if MAP.StructureTileKindMap^[Row,Col]=12 then
   begin
    case Integer(MAP.TileVisualVariantMap^[Row,Col]) mod PSessionScale(MAP.TileRenderDefinitionsPtr)
      ^.Scale of
@@ -3611,7 +3611,7 @@ begin
      MAP.TileVisualVariantMap^[Row,Col]:=Integer(MAP.TileVisualVariantMap^[Row,Col]) div PSessionScale(
        MAP.TileRenderDefinitionsPtr)^.Scale;
      MAP.StructureTileKindMap^[Row,Col]:=$FF;
-     GFX.ApplyTileCoarseMapEffectAndRedraw(Row,Col,$C,1);
+     GFX.ApplyTileCoarseMapEffectAndRedraw(Row,Col,12,1);
     end;
    end;
    DARSTELL.RedrawMapRect(Row,Col,1,1);
@@ -3644,11 +3644,11 @@ begin
  inherited Draw(C);
  if R.Pressed<>0 then
   GFX.DrawBitmapText(C,R.FontIndex,R.Left+1,
-       (R.Height-$E) div 2+R.Top+1,
+       (R.Height-14) div 2+R.Top+1,
        R.Width,0,1,R.Text)
  else
   GFX.DrawBitmapText(C,R.FontIndex,R.Left,
-       (R.Height-$E) div 2+R.Top,
+       (R.Height-14) div 2+R.Top,
        R.Width,0,1,R.Text);
 end;""",
             "shape only: 54 instructions, 3 call(s), indexed absolute means it is not expressible, pops 4 word(s)",
@@ -3714,7 +3714,7 @@ var R:TCaptionControlView absolute Self;
 begin
  inherited Draw(C);
  GFX.DrawBitmapText(C,R.FontIndex,R.Left+R.Height+16,
-      (R.Height-$C) div 2+R.Top,
+      (R.Height-12) div 2+R.Top,
       R.Width-R.Height-3,0,R.TextAlignment,R.Text);
 end;""",
             "shape only: 35 instructions, 2 call(s), indexed absolute means it is not expressible, pops 4 word(s)",
@@ -3746,11 +3746,11 @@ begin
  inherited Draw(C);
  if R.Selected<>0 then
  GFX.DrawBitmapText(C,R.SelectedFontIndex,R.Left+R.Height+16,
-      (R.Height-$C) div 2+R.Top,
+      (R.Height-12) div 2+R.Top,
       R.Width-R.Height-3,0,R.TextAlignment,R.Text)
  else
  GFX.DrawBitmapText(C,R.FontIndex,R.Left+R.Height+16,
-      (R.Height-$C) div 2+R.Top,
+      (R.Height-12) div 2+R.Top,
       R.Width-R.Height-3,0,R.TextAlignment,R.Text);
 end;""",
             "shape only: 63 instructions, 3 call(s), indexed absolute means it is not expressible, pops 4 word(s)",
@@ -3783,11 +3783,11 @@ begin
  inherited Draw(C);
  if R.Selected<>0 then
  GFX.DrawBitmapText(C,R.SelectedFontIndex,R.Left+R.Height+5,
-      (R.Height-$C) div 2+R.Top,
+      (R.Height-12) div 2+R.Top,
       R.Width-R.Height-3,0,R.TextAlignment,R.Text)
  else
  GFX.DrawBitmapText(C,R.FontIndex,R.Left+R.Height+5,
-      (R.Height-$C) div 2+R.Top,
+      (R.Height-12) div 2+R.Top,
       R.Width-R.Height-3,0,R.TextAlignment,R.Text);
 end;
 {$ENDIF}""",
@@ -3821,7 +3821,7 @@ var R:TCaptionControlView absolute Self;
 begin
  inherited Draw(C);
  GFX.DrawBitmapText(C,R.FontIndex,R.Left+R.Height+16,
-      (R.Height-$C) div 2+R.Top,
+      (R.Height-12) div 2+R.Top,
       R.Width-R.Height-3,0,R.TextAlignment,R.Text);
 end;""",
             "shape only: 35 instructions, 2 call(s), indexed absolute means it is not expressible, pops 4 word(s)",
@@ -3855,11 +3855,11 @@ begin
   S:=R.Text;
   Insert('|',S,R.Cursor+1);
   GFX.DrawBitmapText(C,R.ActiveFontIndex,R.Left,
-    (R.Height-$C)div 2+R.Top,R.Width,0,1,S);
+    (R.Height-12)div 2+R.Top,R.Width,0,1,S);
  end
  else
   GFX.DrawBitmapText(C,R.InactiveFontIndex,R.Left,
-    (R.Height-$C)div 2+R.Top,R.Width,0,1,R.Text);
+    (R.Height-12)div 2+R.Top,R.Width,0,1,R.Text);
 end;""",
             "shape only: 72 instructions, 5 call(s), indexed absolute means it is not expressible, pops 4 word(s)",
         ),
@@ -3931,7 +3931,7 @@ begin
     Inc(G);
   end;
 end;""",
-            "recovered: 81 instructions, 4 call(s), pops 4 word(s), far, verified instruction by instruction against 2:0x1838 with .scratch/seg23dat-dump_probe.py, which compiles this body with -$S- and prints it beside the original: same 225 bytes, same 81 instructions, every byte offset from enter 6,0 to retf 8 aligned, and the only differences are the four lcall operands and seven jump targets, which are relocations in a probe built elsewhere. Frame and forward proven by seg0-24-sup on DrawBitmapListBase and by tools/verify_push_order.py on this caller, which pushes word [bp+$c] then word [bp+$a] then les di,[bp+6] / push es / push di in every occurrence. Four things that dump settled: F17 is a four-byte Pointer, not a string, because a string field is 256 bytes in D1 and put F1F at +$11B instead of +$1F; F1B is Integer, because a Word there made D1 widen the Idx compare into the long form with xor dx,dx and cmp dx,bx where the original compares word for word; the Min bound is inline in the for header, so D1 keeps it in the mov word [bp-6],ax slot it needs anyway instead of copying a named local into an extra slot that pushed the frame to enter 8; and the last argument is PStrVec(F17)^[Idx] over an array starting at 1, which is what produces shl 8 then add $FF00 rather than a dec before the shift. F15, F1D and F1F stay Integer because both Min operands reach it through cdq, F13 and F00 stay Word because the index uses mul and keeps only ax, and G counts iterations apart from the loop counter, feeding G * F13 + F00. Both branches of Idx = F1B call DrawBitmapText with the same ten arguments but F11 against F0F, which is why the push sequence appears twice. The types are local and never reach the interface",
+            "recovered: 81 instructions, 4 call(s), pops 4 word(s), far, verified instruction by instruction against 2:0x1838 with .scratch/seg23dat-dump_probe.py, which compiles this body with -$S- and prints it beside the original: same 225 bytes, same 81 instructions, every byte offset from enter 6,0 to retf 8 aligned, and the only differences are the four lcall operands and seven jump targets, which are relocations in a probe built elsewhere. Frame and forward proven by seg0-24-sup on DrawBitmapListBase and by tools/verify_push_order.py on this caller, which pushes word [bp+12] then word [bp+10] then les di,[bp+6] / push es / push di in every occurrence. Four things that dump settled: F17 is a four-byte Pointer, not a string, because a string field is 256 bytes in D1 and put F1F at +$11B instead of +31; F1B is Integer, because a Word there made D1 widen the Idx compare into the long form with xor dx,dx and cmp dx,bx where the original compares word for word; the Min bound is inline in the for header, so D1 keeps it in the mov word [bp-6],ax slot it needs anyway instead of copying a named local into an extra slot that pushed the frame to enter 8; and the last argument is PStrVec(F17)^[Idx] over an array starting at 1, which is what produces shl 8 then add $FF00 rather than a dec before the shift. F15, F1D and F1F stay Integer because both Min operands reach it through cdq, F13 and F00 stay Word because the index uses mul and keeps only ax, and G counts iterations apart from the loop counter, feeding G * F13 + F00. Both branches of Idx = F1B call DrawBitmapText with the same ten arguments but F11 against F0F, which is why the push sequence appears twice. The types are local and never reach the interface",
         ),
         (
             "procedure TListCallbacks.OnSelectionChange;",
@@ -3963,7 +3963,7 @@ begin
    end;
    PriceCode:=$7F;
   end
-  else if Actor=1 then GFX.ShowStatusMessage($E);
+  else if Actor=1 then GFX.ShowStatusMessage(14);
 end;""",
             "Native item purchase keeps the captured item receiver and canonical financial calls, actor-one accounting and feedback, and the existing price-code update; complete body checked without a stored byte verdict.",
         ),
@@ -3994,7 +3994,7 @@ begin
   end;
   end;
  end
- else if Actor=1 then GFX.ShowStatusMessage($E);
+ else if Actor=1 then GFX.ShowStatusMessage(14);
 end;""",
             "shape only: 95 instructions, 8 call(s), absolute address means it is not expressible, pops 3 word(s)",
         ),
@@ -4492,7 +4492,7 @@ var
   WindowIndex: ShortInt;
 begin
   for WindowIndex := 0 to 16 do
-    if (WindowIndex <> $B) and (WindowIndex <> $A) then
+    if (WindowIndex <> 11) and (WindowIndex <> 10) then
     begin
       MAP.WindowUiState.EnabledStates[WindowIndex] :=
         Byte(PSessionControlTable(@MAP.WindowUiState.References)^[WindowIndex].Enabled);
@@ -4512,7 +4512,7 @@ var
   I: ShortInt;
 begin
   for I := 0 to 16 do
-    if (I <> $B) and (I <> $A) then
+    if (I <> 11) and (I <> 10) then
       PSessionControlTable(@MAP.WindowUiState.References)^[I].Enabled := Boolean(MAP.WindowUiState.EnabledStates[I]);
 end;""",
             "shape only: 25 instructions, 1 call(s), indexed absolute means it is not expressible",
@@ -4534,7 +4534,7 @@ begin
   if (PSessionEnableState(MAP.InfoBoxFormPtr)^.InfoBoxActive = 0) and
      not TControl(MAP.EndingFormPtr).Visible then
     for I := 0 to 16 do
-      if (I <> $B) and (I <> $A) then
+      if (I <> 11) and (I <> 10) then
         PSessionControlTable(@MAP.WindowUiState.References)^[I].Enabled := True;
 end;""",
             "shape only: 27 instructions, 1 call(s), absolute address means it is not expressible",
@@ -4559,7 +4559,7 @@ begin
     Application.Restore;
     Application.ProcessMessages;
     for I := 0 to 16 do
-      if (I <> $B) and (I <> $A) then
+      if (I <> 11) and (I <> 10) then
         PSessionControlTable(@MAP.WindowUiState.References)^[I].BringToFront;
     PSessionControlTable(@MAP.WindowUiState.References)^[13].BringToFront;
   end;
@@ -4589,7 +4589,7 @@ end;""",
             r"""procedure RefreshModeButtonBar;
 var I: ShortInt;
 begin
-  for I := 0 to $16 do
+  for I := 0 to 22 do
     if MAP.ModeButtonStates[I] <> 0 then
       DARSTELL.DrawActiveModeButton(I)
     else DARSTELL.DrawInactiveModeButtons(I);
@@ -4601,10 +4601,10 @@ end;""",
             "procedure RedrawModeButtons;",
             r"""procedure RedrawModeButtons;
 begin
-  DARSTELL.DrawInactiveModeButtons($17);
+  DARSTELL.DrawInactiveModeButtons(23);
   RefreshModeButtonBar;
 end;""",
-            "hand-written: 17 bytes, 7 instructions, push bp frame retf no immediate = zero parameters, push $17 lcall 2ADE lcall 2AF5; probe shape F1 1.00 with 7 of 17 byte prefix (lcall operand bytes gated until layout)",
+            "hand-written: 17 bytes, 7 instructions, push bp frame retf no immediate = zero parameters, push 23 lcall 2ADE lcall 2AF5; probe shape F1 1.00 with 7 of 17 byte prefix (lcall operand bytes gated until layout)",
         ),
         (
             "procedure SetMappedModeFlag(ModeIndex: Word);",
@@ -4648,9 +4648,9 @@ end;""",
             "procedure DeactivateModeAndSelectDefault(PreviousButtonIndex: Byte);",
             """procedure DeactivateModeAndSelectDefault;
 begin
-  MAP.ActiveMapToolMode := $16;
+  MAP.ActiveMapToolMode := 22;
   DeactivateModeButton(ShortInt(PreviousButtonIndex));
-  ActivateModeButton($16);
+  ActivateModeButton(22);
 end;""",
             "shape only: 10 instructions, 2 call(s), absolute address means it is not expressible, pops 1 word(s)",
         ),
@@ -4661,7 +4661,7 @@ type
  PPointerSlot=^Pointer;
 begin
   DeactivateModeButton(DataVal.ModeDeactivationButtonIndices[ModeIndex]);
-  if DataVal.ModeDeactivationButtonIndices[ModeIndex] = $15 then
+  if DataVal.ModeDeactivationButtonIndices[ModeIndex] = 21 then
     TForm(PPointerSlot(@MAP.SabotageWindowStorage)^).Hide;
   if TControl(MAP.BuildMenuFormPtr).Visible then
     BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).CollapseBuildMenu;
@@ -4802,8 +4802,8 @@ end;""",
 var
   I: ShortInt;
 begin
-  for I := 0 to $17 do MAP.ModeButtonStates[I] := 0;
-  MAP.ModeButtonStates[$16] := 1;
+  for I := 0 to 23 do MAP.ModeButtonStates[I] := 0;
+  MAP.ModeButtonStates[22] := 1;
 end;""",
             "native 2:2fa9 clears ModeButtonStates[0..23] then sets index 22; ShortInt loop; probe g01init: 37 bytes, 13/13 instructions, F1 1.00, prefix 21/37; unlinked in whole build, no raw byte verdict",
         ),
@@ -4812,7 +4812,7 @@ end;""",
             """procedure WriteModeButtonStates(var StateFile: file);
 begin
   {$I-}
-  BlockWrite(StateFile, MAP.ModeButtonStates, $18);
+  BlockWrite(StateFile, MAP.ModeButtonStates, 24);
   {$I+}
 end;""",
             "shape only: 15 instructions, 1 call(s), pops 2 word(s)",
@@ -4822,7 +4822,7 @@ end;""",
             """procedure ReadModeButtonStates(var StateFile: file);
 begin
   {$I-}
-  BlockRead(StateFile, MAP.ModeButtonStates, $18);
+  BlockRead(StateFile, MAP.ModeButtonStates, 24);
   {$I+}
 end;""",
             "shape only: 15 instructions, 1 call(s), pops 2 word(s)",
@@ -4849,7 +4849,7 @@ begin
   PArmedEventTable(MAP.TimedEventTablePtr)^[ShortInt(EventIndex)].NameWordPair := FirstNamePair;
   PArmedEventTable(MAP.TimedEventTablePtr)^[ShortInt(EventIndex)].PackedPosition := PPackedPosition(@PositionX)^;
 end;""",
-            "shape only: 38 instructions, 0 call(s), absolute address means it is not expressible, pops 11 word(s), regrouped from eleven Words on five call sites that all push exactly eleven words with the same grouping: 1:0x1BF7 case 100 at rel 0x2FF5, 0x3078, 0x30C6 and 0x310F, plus 21:0x2D5A at +0x1B5. Each site pushes one Word (the lead constant 10, 12, 16, $12, 9), four LongInts (high word first, which is what makes the literals read 100000, 1000000 and 10000000 rather than the pairs 1/$86A0, $F/$4240, $98/$9680), and two Words at the end ([0x5532]/[0x5530] in segment 1, [bp-2]/[bp-4] in segment 21). The stack count alone was ambiguous; the grouping across the five sites is what fixes it. The body stays empty and keeps the matching header so the declaration and the implementation agree",
+            "shape only: 38 instructions, 0 call(s), absolute address means it is not expressible, pops 11 word(s), regrouped from eleven Words on five call sites that all push exactly eleven words with the same grouping: 1:0x1BF7 case 100 at rel 0x2FF5, 0x3078, 0x30C6 and 0x310F, plus 21:0x2D5A at +0x1B5. Each site pushes one Word (the lead constant 10, 12, 16, 18, 9), four LongInts (high word first, which is what makes the literals read 100000, 1000000 and 10000000 rather than the pairs 1/$86A0, 15/$4240, $98/$9680), and two Words at the end ([0x5532]/[0x5530] in segment 1, [bp-2]/[bp-4] in segment 21). The stack count alone was ambiguous; the grouping across the five sites is what fixes it. The body stays empty and keeps the matching header so the declaration and the implementation agree",
         ),
         (
             "procedure AdvanceTimedEvents;",
@@ -4896,7 +4896,7 @@ begin
        begin
         Events^[Index].ElapsedTicks := 1;
         case Events^[Index].StartMessage.Lo of
-         $2B:begin
+         43:begin
           DataVal.TerrainEventFlags.LowTerrainDamageActive := 1;
           SOUND.ApplyLowTerrainDamage;
           SCHIRM.RedrawMainMap(@MAP.MainScreenFormPtr^);
@@ -4961,7 +4961,7 @@ begin
        MONITOR.QueueNewsMessage(Events^[Index].EndMessage.Lo , 0 , 0 , 0 ,
    0 , PLongValue(@MAP.ViewportOriginX)^ , False);
        case Events^[Index].StartMessage.Lo of
-        $2B:begin
+        43:begin
          DataVal.TerrainEventFlags.LowTerrainDamageActive := 0;
          SOUND.CreditLowTerrainDamageCompensation;
          SCHIRM.RedrawMainMap(@MAP.MainScreenFormPtr^);
@@ -5599,8 +5599,8 @@ end;""",
             "procedure RestoreBuildMenuKeepToolButton(var Obj: TBuildMenuHit);",
             r"""procedure RestoreBuildMenuKeepToolButton(var Obj: TBuildMenuHit);
 begin
-  RestoreBuildMenuControlBitmap($1E, Obj);
-  DrawBuildMenuButtonLabel($1E, Obj.ControlCaptions^[9], Obj);
+  RestoreBuildMenuControlBitmap(30, Obj);
+  DrawBuildMenuButtonLabel(30, Obj.ControlCaptions^[9], Obj);
 end;""",
             "native 3:1d23: mode30 initialization then text from F1F1+900 (10x256-byte string table allocated/freed A00); signed byte/string/var receiver ABI from complete15e1; complete45-byte extent",
         ),
@@ -5608,8 +5608,8 @@ end;""",
             "procedure RestoreBuildMenuCancelButton(var Obj: TBuildMenuHit);",
             r"""procedure RestoreBuildMenuCancelButton(var Obj: TBuildMenuHit);
 begin
-  RestoreBuildMenuControlBitmap($1C, Obj);
-  DrawBuildMenuButtonLabel($1C, Obj.ControlCaptions^[8], Obj);
+  RestoreBuildMenuControlBitmap(28, Obj);
+  DrawBuildMenuButtonLabel(28, Obj.ControlCaptions^[8], Obj);
 end;""",
             "native 3:1d50: mode28 initialization and F1F1+800 short string (element8 of10); complete45-byte extent, typed var receiver; both callee ABIs and A00-byte table extent established",
         ),
@@ -5661,7 +5661,7 @@ begin
     Obj.ControlBounds^[Obj.LayoutIndex, 30].Right - Obj.ControlBounds^[Obj.LayoutIndex, 30].Left + 1,
     Obj.ControlBounds^[Obj.LayoutIndex, 30].Bottom - Obj.ControlBounds^[Obj.LayoutIndex, 30].Top + 1,
     Src, 0, 0, SRCCOPY);
-  DrawBuildMenuButtonLabel($1F, Obj.ControlCaptions^[9], Obj);
+  DrawBuildMenuButtonLabel(31, Obj.ControlCaptions^[9], Obj);
 end;""",
             "native 3:1f61: bitmap198 is existing F188[4], inclusive hit-cell30 copy to image17c, then shared text row31 with string at F1F1+900 (entry9); frame4 cleanup4; complete264-byte extent",
         ),
@@ -5679,7 +5679,7 @@ begin
     Obj.ControlBounds^[Obj.LayoutIndex, 28].Right - Obj.ControlBounds^[Obj.LayoutIndex, 28].Left + 1,
     Obj.ControlBounds^[Obj.LayoutIndex, 28].Bottom - Obj.ControlBounds^[Obj.LayoutIndex, 28].Top + 1,
     Src, 0, 0, SRCCOPY);
-  DrawBuildMenuButtonLabel($1D, Obj.ControlCaptions^[8], Obj);
+  DrawBuildMenuButtonLabel(29, Obj.ControlCaptions^[8], Obj);
 end;""",
             "native 3:2069: bitmap198 is existing F188[4], inclusive hit-cell28 copy to image17c, then shared text row29 with string at F1F1+800 (entry8); frame4 cleanup4; complete264-byte extent",
         ),
@@ -6654,7 +6654,7 @@ begin
     (Maximum - Minimum) * ArrowSize) div (Maximum - Minimum);
   Result := ThumbPosition;
 end;""",
-            "hand-written: the LongInt ratio (66 instructions, FAR retf 4 = var TMainWindowStateView A0@bp+6, function result in DX:AX, round 45 decode): seven LongInt slots fill the enter 0x1c frame exactly - result at bp-4, then V1 bp-8, V2 bp-0xc, V3 bp-0x10, C16 bp-0x14, T bp-0x18, R bp-0x1c - declared in that order; V1/V2/V3 are VerticalMinimum/VerticalMaximum/VerticalPosition widened with cdq, T is VerticalScrollbarImage^.W24 - 16 - $13 computed in 16 bits (two sub, no sbb) then widened, C16 := 16 is a real local the multiply reads back from bp-0x14 rather than an immediate, and R := ((V3 - V1) * (T - C16) + (V2 - V1) * C16) div (V2 - V1). The operand order is settled by tools/byte_match.py: this ordering agrees on all 66 instructions and byte-identical bytes 0..107, where the first divergence is the _LMUL offset word no probe can reproduce, while the other ordering agrees on 49 of 66 and 10 bytes; helpers are _LMUL 0x14a4 and _LDIV 0x14e1",
+            "hand-written: the LongInt ratio (66 instructions, FAR retf 4 = var TMainWindowStateView A0@bp+6, function result in DX:AX, round 45 decode): seven LongInt slots fill the enter 0x1c frame exactly - result at bp-4, then V1 bp-8, V2 bp-0xc, V3 bp-0x10, C16 bp-0x14, T bp-0x18, R bp-0x1c - declared in that order; V1/V2/V3 are VerticalMinimum/VerticalMaximum/VerticalPosition widened with cdq, T is VerticalScrollbarImage^.W24 - 16 - 19 computed in 16 bits (two sub, no sbb) then widened, C16 := 16 is a real local the multiply reads back from bp-0x14 rather than an immediate, and R := ((V3 - V1) * (T - C16) + (V2 - V1) * C16) div (V2 - V1). The operand order is settled by tools/byte_match.py: this ordering agrees on all 66 instructions and byte-identical bytes 0..107, where the first divergence is the _LMUL offset word no probe can reproduce, while the other ordering agrees on 49 of 66 and 10 bytes; helpers are _LMUL 0x14a4 and _LDIV 0x14e1",
         ),
         (
             "procedure DrawVerticalMapScrollbarThumb(var Window: TMainWindowStateView);",
@@ -6751,7 +6751,7 @@ begin
     (Maximum - Minimum) * ArrowSize) div (Maximum - Minimum);
   Result := ThumbPosition;
 end;""",
-            "hand-written: the twin of 0b38 (66 instructions, FAR retf 4 = var TMainWindowStateView A0@bp+6, function result in DX:AX, round 45 decode): identical frame and formula, reading HorizontalMinimum/HorizontalMaximum/HorizontalPosition instead of VerticalMinimum/VerticalMaximum/VerticalPosition and HorizontalScrollbarImage^.W22 instead of VerticalScrollbarImage^.W24; V1/V2/V3 widen with cdq, T is W22 - 16 - $13 in 16 bits then widened, C16 := 16 is a real local, and the operand order comes from the byte_match probe on 0b38",
+            "hand-written: the twin of 0b38 (66 instructions, FAR retf 4 = var TMainWindowStateView A0@bp+6, function result in DX:AX, round 45 decode): identical frame and formula, reading HorizontalMinimum/HorizontalMaximum/HorizontalPosition instead of VerticalMinimum/VerticalMaximum/VerticalPosition and HorizontalScrollbarImage^.W22 instead of VerticalScrollbarImage^.W24; V1/V2/V3 widen with cdq, T is W22 - 16 - 19 in 16 bits then widened, C16 := 16 is a real local, and the operand order comes from the byte_match probe on 0b38",
         ),
         (
             "procedure DrawHorizontalMapScrollbarThumb(var Window: TMainWindowStateView);",
@@ -6868,7 +6868,7 @@ type
   TMainImageStripView = packed record
     SkippedBeforeHeading: array[0..$17B] of Byte;
     Heading: TImage;
-    SkippedBeforeInfoStrip: array[0..$13] of Byte;
+    SkippedBeforeInfoStrip: array[0..19] of Byte;
     InfoStripControl, StatusStripControl: TControl;
   end;
   PMainImageStripView = ^TMainImageStripView;
@@ -6946,7 +6946,7 @@ end;""",
 begin
   HandleMouseUp := False;
 end;""",
-            "support: seventh virtual at slot $20 in the existing non-owning dispatch view; never constructed or installed, implementation required by Delphi",
+            "support: seventh virtual at slot 32 in the existing non-owning dispatch view; never constructed or installed, implementation required by Delphi",
         ),
         (
             "procedure PauseMainAnimationTimer;",
@@ -7939,7 +7939,7 @@ GetMem(R.SabotageHeadingText,$100);
 GetMem(R.SabotageCancelButtonText,$100);
 GetMem(R.SabotageApplyButtonText,$100);
 GetMem(Items,$13C2);
-GetMem(C.DetailLabels,$2A);
+GetMem(C.DetailLabels,42);
 Assign(F,PShortString(@MAP.AuktionTxt)^ + 'sabotage.txt');
 Reset(F);
 ReadLn(F,Temp); C.DetailLabels^[0] := Temp;
@@ -7976,7 +7976,7 @@ begin
  FreeMem(SabotageCaptionPointers.SabotageCancelButtonText,$100);
  FreeMem(SabotageCaptionPointers.SabotageApplyButtonText,$100);
  FreeMem(MAP.SabotageActionsPtr,$13C2);
- FreeMem(SabotageWindowState.DetailLabels,$2A);
+ FreeMem(SabotageWindowState.DetailLabels,42);
 end;""",
             "hand-written: native 5:0x38f8; isolated DCC probe .scratch/auction-38f8.pas; evidence and precise comparison limitations in .scratch/auction-probe-results.md",
         ),
@@ -8235,7 +8235,7 @@ begin
   if DataVal.CalendarMonthLengths[Calendar.Year mod 4, Calendar.Month] < Calendar.Day then begin
     Calendar.Day := 1;
     Inc(Calendar.Month);
-    if Calendar.Month > $C then begin
+    if Calendar.Month > 12 then begin
       Inc(Calendar.Year);
       Calendar.Month := 1;
     end;
@@ -8394,14 +8394,14 @@ begin
     OriginColumn - 1 > $FA)
      or (PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Height + OriginRow - 1 > $FA) then
   begin
-    ResultCode := $16;
+    ResultCode := 22;
     goto Done;
   end;
   Cost := PBuildingPriceTable(MAP.BuildingPricesPtr)^[BuildingKind].BasePrice;
   if GetActorBalance(Actor) < Cost then
     if Actor = 1 then
     begin
-      ResultCode := $e;
+      ResultCode := 14;
       goto Done;
     end;
   BaseHeight := GetMaxCellHeight(OriginColumn, OriginRow);
@@ -8419,34 +8419,34 @@ ScanColumns:
   if GetMaxCellHeight(ScanColumn, ScanRow) > GetMinCellHeight(ScanColumn, ScanRow) then
   begin
     if (PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].TerrainPlacementRule = 2) and (
-      BuildingKind <> $C) then
+      BuildingKind <> 12) then
     begin
       Cost := Cost + MAP.EconomyStatistics.UnevenGroundCost;
       if GetActorBalance(Actor) < Cost then
         if Actor = 1 then
-          ResultCode := $e;
+          ResultCode := 14;
     end;
   end;
   if ResultCode <> 0 then goto AfterBaseChecks;
-  if (MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] >= $A) and (MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] < $37) then
+  if (MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] >= 10) and (MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] < 55) then
             begin
               ResultCode := $2;
               goto AfterBaseChecks;
             end;
-            if (MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] >= $37) and (MAP.TerrainBaseKindMap^[ScanColumn,
-              ScanRow] <= $3A)
+            if (MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] >= 55) and (MAP.TerrainBaseKindMap^[ScanColumn,
+              ScanRow] <= 58)
               then
             begin
-              ResultCode := $F;
+              ResultCode := 15;
               goto AfterBaseChecks;
             end;
-            if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] > $3A then
+            if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] > 58 then
             begin
               ResultCode := 16;
               goto AfterBaseChecks;
             end;
             if (MAP.StructureTileKindMap^[ScanColumn, ScanRow] <> $FF) and
-              (MAP.StructureTileKindMap^[ScanColumn, ScanRow] <> $C)
+              (MAP.StructureTileKindMap^[ScanColumn, ScanRow] <> 12)
               then
             begin
               ResultCode := $1;
@@ -8456,66 +8456,66 @@ ScanColumns:
             end;
   if GetMaxCellHeight(ScanColumn, ScanRow) <> BaseHeight then
   begin
-    ResultCode := $C;
+    ResultCode := 12;
     goto AfterBaseChecks;
   end;
   case PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].TerrainPlacementRule of
-              0: if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] <> 0 then ResultCode := $11;
-              1: if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] <> 1 then ResultCode := $12;
+              0: if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] <> 0 then ResultCode := 17;
+              1: if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] <> 1 then ResultCode := 18;
               2: if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] = 2 then ResultCode := $0B;
-              3: if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] <> 2 then ResultCode := $13;
+              3: if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] <> 2 then ResultCode := 19;
               4: if ScanColumn = OriginColumn then
                  begin
-                   if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] <> 0 then ResultCode := $11;
+                   if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] <> 0 then ResultCode := 17;
                  end
-                 else if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] <> 2 then ResultCode := $13;
+                 else if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] <> 2 then ResultCode := 19;
               5: if ScanRow = OriginRow then
                  begin
-                   if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] <> 2 then ResultCode := $13;
+                   if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] <> 2 then ResultCode := 19;
                  end
-                 else if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] <> 0 then ResultCode := $11;
+                 else if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] <> 0 then ResultCode := 17;
               6: if ScanColumn = OriginColumn then
                  begin
-                   if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] <> 2 then ResultCode := $13;
+                   if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] <> 2 then ResultCode := 19;
                  end
-                 else if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] <> 0 then ResultCode := $11;
+                 else if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] <> 0 then ResultCode := 17;
               7: if ScanRow = OriginRow then
                  begin
-                   if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] <> 0 then ResultCode := $11;
+                   if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] <> 0 then ResultCode := 17;
                  end
-                 else if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] <> 2 then ResultCode := $13;
+                 else if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] <> 2 then ResultCode := 19;
             end;
   AfterBaseChecks:
   if ResultCode <> 0 then goto NextColumn;
   case PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].SlopePlacementRule of
-                0: if MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <> 16 then ResultCode := $14;
+                0: if MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <> 16 then ResultCode := 20;
                 1: if (MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] >= 8) and
-                  (MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <= $B)
-                  then ResultCode := $A;
+                  (MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <= 11)
+                  then ResultCode := 10;
                 2: if (MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] < 0) or
                   (MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] > 3)
-                  then ResultCode := $15;
+                  then ResultCode := 21;
                 4: if ScanColumn = OriginColumn then
                    begin
-                     if MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <> 16 then ResultCode := $14;
+                     if MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <> 16 then ResultCode := 20;
                    end
-                   else if MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <> 0 then ResultCode := $15;
+                   else if MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <> 0 then ResultCode := 21;
                 5: if ScanRow = OriginRow then
                    begin
-                     if MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <> 1 then ResultCode := $15;
+                     if MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <> 1 then ResultCode := 21;
                    end
-                   else if MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <> 16 then ResultCode := $14;
+                   else if MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <> 16 then ResultCode := 20;
                 6: if ScanColumn = OriginColumn then
                    begin
-                     if MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <> 2 then ResultCode := $15;
+                     if MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <> 2 then ResultCode := 21;
                    end
-                   else if MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <> 16 then ResultCode := $14;
+                   else if MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <> 16 then ResultCode := 20;
                 7: if ScanRow = OriginRow then
                    begin
-                     if MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <> 16 then ResultCode := $14;
+                     if MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <> 16 then ResultCode := 20;
                    end
-                   else if MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <> 3 then ResultCode := $15;
-                8: if MAP.StructureTileKindMap^[ScanColumn, ScanRow] = $C then ResultCode := $1B;
+                   else if MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <> 3 then ResultCode := 21;
+                8: if MAP.StructureTileKindMap^[ScanColumn, ScanRow] = 12 then ResultCode := 27;
               end;
 NextColumn:
   Inc(ScanColumn);
@@ -8932,11 +8932,11 @@ begin
   Eligible := False;
   if IsValidMapPoint(Integer(Row), Integer(Column)) and
      (GetRegionIdAtCell(Integer(Row), Integer(Column)) = RegionId) then
-    if (MAP.TerrainBaseKindMap^[Row, Column] >= $A) and (MAP.TerrainBaseKindMap^[Row, Column] <= $3A) then
+    if (MAP.TerrainBaseKindMap^[Row, Column] >= 10) and (MAP.TerrainBaseKindMap^[Row, Column] <= 58) then
       Eligible := True
     else if (MAP.StructureTileKindMap^[Row, Column] <= $7F) and
       ((PMapTileKindViews(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Row, Column]].ClassID = 9) or
-       (PMapTileKindViews(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Row, Column]].ClassID = $A)) then
+       (PMapTileKindViews(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Row, Column]].ClassID = 10)) then
       Eligible := True;
   IsRegionTileEligible := Eligible;
 end;""",
@@ -8950,7 +8950,7 @@ var
 begin
   MatchesRange := 0;
   if IsValidMapPoint(Row, Column) and (GetRegionIdAtCell(Row, Column) = RegionId) and
-     (TerrainBaseKindMap^[Row, Column] >= $0A) and (TerrainBaseKindMap^[Row, Column] <= $3A) then
+     (TerrainBaseKindMap^[Row, Column] >= $0A) and (TerrainBaseKindMap^[Row, Column] <= 58) then
     MatchesRange := 1;
   GetRegionTileRangeFlag := MatchesRange;
 end;""",
@@ -9199,9 +9199,9 @@ end;""",
 begin
   RestoreInfoImageStrip(0, $98);
   if S[1] = '-' then
-    DrawBitmapText(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage, $B, 4, 1, $78, 1, 2, S)
+    DrawBitmapText(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage, 11, 4, 1, $78, 1, 2, S)
   else
-    DrawBitmapText(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage, $A, 4, 1, $78, 1, 2, S);
+    DrawBitmapText(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage, 10, 4, 1, $78, 1, 2, S);
 end;""",
             "hand-written: native String display protocol and branch operands; measurements in docs/findings.md",
         ),
@@ -9210,7 +9210,7 @@ end;""",
             """procedure DrawRightInfoText;
 begin
   RestoreInfoImageStrip($190, $280);
-  DrawBitmapText(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage, $A, $1C2, 1, $B6, 1, 2, S);
+  DrawBitmapText(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage, 10, $1C2, 1, $B6, 1, 2, S);
 end;""",
             "hand-written: native image fields and argument protocol; measured in docs/findings.md",
         ),
@@ -9219,7 +9219,7 @@ end;""",
             """procedure DrawStatusText;
 begin
   RestoreStatusImageStrip(0, $DC);
-  DrawBitmapText(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Statusimage, $B, 2, 0, $C8, 1, 1, S);
+  DrawBitmapText(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Statusimage, 11, 2, 0, $C8, 1, 1, S);
 end;""",
             "hand-written: native image fields and argument protocol; measured in docs/findings.md",
         ),
@@ -9227,7 +9227,7 @@ end;""",
             "procedure ShowStatusMessage(MessageIndex: Word);",
             r"""procedure ShowStatusMessage;
 begin
-  DataVal.StatusMessageTicks := $14;
+  DataVal.StatusMessageTicks := 20;
   DrawStatusText(PStatusMessageTable(MAP.StatusMessagesPtr)^[MessageIndex]);
   SOUND.PlaySoundEffect(12);
 end;""",
@@ -9246,9 +9246,9 @@ begin
   Kind := MAP.StructureTileKindMap^[Row, Column];
   if Kind < TileStatusMessageCount then
   begin
-    if Kind <> $C then
+    if Kind <> 12 then
     begin
-      DataVal.StatusMessageTicks := $14;
+      DataVal.StatusMessageTicks := 20;
       DrawStatusText(PTileStatusMessages(MAP.BuildingShortNamesPtr)^[Kind] + ' ' +
         PStatusMessageTable(MAP.StatusMessagesPtr)^[30]);
       SOUND.PlaySoundEffect(12);
@@ -9414,14 +9414,14 @@ end;""",
               begin
                 for CharacterIndex := Lines[LineIndex - 1].EndIndex + 1 to Lines[LineIndex].EndIndex do
                 begin
-                  WinProcs.BitBlt(TargetCanvasHandle, WidthOrCursorX, Top, $C, $E, MAP.FontCanvasHandle,
+                  WinProcs.BitBlt(TargetCanvasHandle, WidthOrCursorX, Top, 12, 14, MAP.FontCanvasHandle,
                     PGlyphByteTable(MAP.FontGlyphColumns)^[Ord(Text[CharacterIndex])] * 12, 0, SRCAND);
-                  WinProcs.BitBlt(TargetCanvasHandle, WidthOrCursorX, Top, $C, $E, MAP.FontCanvasHandle,
+                  WinProcs.BitBlt(TargetCanvasHandle, WidthOrCursorX, Top, 12, 14, MAP.FontCanvasHandle,
                     PGlyphByteTable(MAP.FontGlyphColumns)^[Ord(Text[CharacterIndex])] * 12, FontIndex * 14, SRCINVERT);
                   WidthOrCursorX := WidthOrCursorX + PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])];
                 end;
                 Inc(LineIndex);
-                Top := Top + $E;
+                Top := Top + 14;
                 WidthOrCursorX := Left + Lines[LineIndex].OffsetX;
               end;
             RefreshImage:
@@ -9516,16 +9516,16 @@ end;""",
             """procedure InitializeIsometricCoordinateGrid;
 type
   PSignedMapPoint = ^TSignedMapPoint;
-{ Preserve the native $18-byte frame and counters at bp-$C and bp-$E. }
+{ Preserve the native 24-byte frame and counters at bp-12 and bp-14. }
 var
   ReservedBefore: array[0..9] of Byte;
   Col, Row: Integer;
   ReservedAfter: array[0..9] of Byte;
 begin
-  MAP.ViewportOriginX := $14;
-  MAP.ViewportOriginY := $14;
-  PSignedMapPoint(@MAP.SavedMapPointBits)^.X := $14;
-  PSignedMapPoint(@MAP.SavedMapPointBits)^.Y := $14;
+  MAP.ViewportOriginX := 20;
+  MAP.ViewportOriginY := 20;
+  PSignedMapPoint(@MAP.SavedMapPointBits)^.X := 20;
+  PSignedMapPoint(@MAP.SavedMapPointBits)^.Y := 20;
   for Row := 0 to 60 do
     for Col := 0 to 10 do
     begin
@@ -9809,7 +9809,7 @@ begin
   LoadGameDataTables;
   WASNUN.UpdateProgressPercent(7, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   LoadGameBitmaps;
-  WASNUN.UpdateProgressPercent($32, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  WASNUN.UpdateProgressPercent(50, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   InitializeGameSubsystems;
   WASNUN.UpdateProgressPercent($64, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
 end;""",
@@ -9896,7 +9896,7 @@ begin
   Credit.PressedButtonBitmap.LoadFromFile(MAP.BitmapDirectory + 'stknpr.bmp');
   DataVal.PNativeCreditCloseButton(@Credit.CloseButton)^.Initialize(
     @Credit.ButtonBitmap, @Credit.PressedButtonBitmap,
-    PCreditCaptionView(MAP.SharedTextPointers.CommonCaptionsPtr)^.Caption, 9, $F8, $1C4, $90, $16);
+    PCreditCaptionView(MAP.SharedTextPointers.CommonCaptionsPtr)^.Caption, 9, $F8, $1C4, $90, 22);
   DataVal.PNativeCreditCloseButton(@Credit.CornerCloseButton)^.Initialize(
     @MAP.ShutdownObjects[0], @MAP.ShutdownObjects[1], '', 9, 0, 0, 16, 16);
   Credit.Image.Height := 480;
@@ -10479,7 +10479,7 @@ begin
         { shortcut: unchecked rule/mode views retain native indexing until extents are recovered. }
         View.Mode := SCHIRM.InfoBoxModeLookup.ByBuildingClass[
           PInfoBoxKindRules(BuildingAttributesPtr)^[View.StructureKind].ClassId];
-        if View.StructureKind <> $1F then
+        if View.StructureKind <> 31 then
         begin
           QueryClassifiedNodeValues(View.Y, View.X, View.DetailKind,
             View.Total, View.Value, SmallInt(View.Count), View.DetailState, View.DetailExtra);
@@ -10755,7 +10755,7 @@ type
     Kind: Byte;
     Pad1: array[0..1] of Byte;
     X, Y: Word;
-    Pad7: array[0..$A] of Byte;
+    Pad7: array[0..10] of Byte;
     Fee, Price: LongInt;
   end;
   TInfoBoxNodePointerView = packed record
@@ -10766,7 +10766,7 @@ type
   TInfoBoxActionView = packed record
     Pad0: array[0..$1A0] of Byte;
     Kind: Byte;
-    Pad1A2: array[0..$F] of Byte;
+    Pad1A2: array[0..15] of Byte;
     Placement, ClassifiedNode: TInfoBoxNodePointerView;
   end;
   TInfoBoxActionRule = packed record
@@ -11196,7 +11196,7 @@ var
 begin
   ClearMapFileList;
   Count := 0;
-  if FindFirst(PMapLoaderMapPath(@MAP.MapScenarioSoundPaths.MapDirectory)^ + '*.map', $3F, Search) = 0 then
+  if FindFirst(PMapLoaderMapPath(@MAP.MapScenarioSoundPaths.MapDirectory)^ + '*.map', 63, Search) = 0 then
   begin
     Delete(Search.Name, Length(Search.Name) - 3, 4);
     PrependMapFileName(Search.Name);
@@ -11659,7 +11659,7 @@ var Search: TSearchRec; FileCount: Integer;
 begin
   ClearFileMenuMapCache;
   FileCount := 0;
-  if FindFirst(PShortString(@MAP.MapScenarioSoundPaths.MapDirectory)^ + '*.map', $3F, Search) = 0 then begin
+  if FindFirst(PShortString(@MAP.MapScenarioSoundPaths.MapDirectory)^ + '*.map', 63, Search) = 0 then begin
     Delete(Search.Name, Length(Search.Name) - 3, 4);
     PrependFileMenuMapName(Search.Name);
     FileCount := 1;
@@ -11878,19 +11878,19 @@ end;""",
             r"""procedure RedrawHighScoreRows(Window:Pointer);
 var ReservedDC:Word; RowIndex:Integer;
 begin
- WinProcs.BitBlt(TImage(PMenuImageView(Window)^.Image).Canvas.Handle,0,$30,$280,$A0,
-  TBitmap(PScoreBitmapView(Window)^.HighScoreBackgroundBitmap).Canvas.Handle,0,$30,SRCCOPY);
+ WinProcs.BitBlt(TImage(PMenuImageView(Window)^.Image).Canvas.Handle,0,48,$280,$A0,
+  TBitmap(PScoreBitmapView(Window)^.HighScoreBackgroundBitmap).Canvas.Handle,0,48,SRCCOPY);
  for RowIndex:=0 to 9 do begin
-  if RowIndex<>9 then GFX.DrawBitmapText(PMenuImageView(Window)^.Image,9,0,RowIndex*16+$30,$80,0,1,IntToStr(RowIndex+1))
-  else GFX.DrawBitmapText(PMenuImageView(Window)^.Image,9,0,RowIndex*16+$30,$80,0,1,'...');
-  GFX.DrawBitmapText(PMenuImageView(Window)^.Image,9,$80,RowIndex*16+$30,$80,0,1,
+  if RowIndex<>9 then GFX.DrawBitmapText(PMenuImageView(Window)^.Image,9,0,RowIndex*16+48,$80,0,1,IntToStr(RowIndex+1))
+  else GFX.DrawBitmapText(PMenuImageView(Window)^.Image,9,0,RowIndex*16+48,$80,0,1,'...');
+  GFX.DrawBitmapText(PMenuImageView(Window)^.Image,9,$80,RowIndex*16+48,$80,0,1,
    PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex,ShortInt(MAP.SelectedHighScoreCategory)].EntryLabelText);
-  GFX.DrawBitmapText(PMenuImageView(Window)^.Image,9,$100,RowIndex*16+$30,$80,0,1,
+  GFX.DrawBitmapText(PMenuImageView(Window)^.Image,9,$100,RowIndex*16+48,$80,0,1,
    PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex,ShortInt(MAP.SelectedHighScoreCategory)].RecordedDateText);
-  GFX.DrawBitmapText(PMenuImageView(Window)^.Image,9,$180,RowIndex*16+$30,$80,0,1,
+  GFX.DrawBitmapText(PMenuImageView(Window)^.Image,9,$180,RowIndex*16+48,$80,0,1,
    IntToStr(PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex,
      ShortInt(MAP.SelectedHighScoreCategory)].RatingScore));
-  GFX.DrawBitmapText(PMenuImageView(Window)^.Image,9,$200,RowIndex*16+$30,$80,0,1,
+  GFX.DrawBitmapText(PMenuImageView(Window)^.Image,9,$200,RowIndex*16+48,$80,0,1,
    PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex,ShortInt(MAP.SelectedHighScoreCategory)].NetWorthText);
  end;
 end;""",
@@ -12904,10 +12904,10 @@ begin
   TImage(Window.Image).Canvas.Draw(0, 0, TBitmap(Window.BackgroundBitmap));
   Window.IndicatorPercent := Integer(Window.Percent);
   PMenuControlDispatchView(@Window.PercentIndicator)^.Draw(Window.Image);
-  DrawBitmapText(Window.Image, 9, 0, $15, Window.MessageDrawWidth, 1, 1, Window.MessageText);
+  DrawBitmapText(Window.Image, 9, 0, 21, Window.MessageDrawWidth, 1, 1, Window.MessageText);
   TImage(Window.Image).Refresh;
 end;""",
-            "Native 200-byte redraw, value string frame $100 and var record receiver; real string assignment, canvas draw, signed counter, DS virtual slot $14 and Refresh",
+            "Native 200-byte redraw, value string frame $100 and var record receiver; real string assignment, canvas draw, signed counter, DS virtual slot 20 and Refresh",
         ),
         (
             "procedure ShowProgressWindow(var Window: TProgressWindowView);",
@@ -13090,7 +13090,7 @@ begin
     TV.Panel1.Show;
     Other.SetFocus;
     TV.Panel1.Left := 9;
-    TV.Panel1.Top := $19;
+    TV.Panel1.Top := 25;
     TV.Panel1.Width := $14C;
     MAP.NewsVideoPlaying := 1;
     TV.MediaPlayer1.FileName := PShortString(@MAP.MovieDirectoryView.Directory)^ + FileName;
@@ -13292,15 +13292,15 @@ begin
   Photo.LoadFromFile(MAP.BitmapDirectory + Names^[Queue^[Index].Kind].Image);
   Handles.Source := Photo.Canvas.Handle;
   Handles.Dest := TV.tvimage.Canvas.Handle;
-  WinProcs.BitBlt(Handles.Dest, $36, $48, $7D, $7D, Handles.Source, 0, 0, SRCCOPY);
+  WinProcs.BitBlt(Handles.Dest, 54, $48, $7D, $7D, Handles.Source, 0, 0, SRCCOPY);
   Photo.Free;
   if MAP.NewsCenterOnEvent = 1 then
   begin
     MarkerHandle := Marker.Canvas.Handle;
-    WinProcs.BitBlt(Handles.Dest, MarkerPos.X, MarkerPos.Y, $20, $20, MarkerHandle, 0, 0, SRCCOPY);
+    WinProcs.BitBlt(Handles.Dest, MarkerPos.X, MarkerPos.Y, 32, 32, MarkerHandle, 0, 0, SRCCOPY);
   end;
-  GFX.DrawBitmapText(Pointer(TV.tvimage), 9, $C0, $26, $87, 0, 1, Queue^[Index].DateText);
-  GFX.DrawBitmapText(Pointer(TV.tvimage), $A, $18, $D6, $131, 0, 1, FormatNewsMessage(Index));
+  GFX.DrawBitmapText(Pointer(TV.tvimage), 9, $C0, 38, $87, 0, 1, Queue^[Index].DateText);
+  GFX.DrawBitmapText(Pointer(TV.tvimage), 10, 24, $D6, $131, 0, 1, FormatNewsMessage(Index));
   TV.tvimage.Refresh;
 end;""",
             "shape only: 161 instructions, 22 call(s), absolute address means it is not expressible, pops 1 word(s), near",
@@ -13490,7 +13490,7 @@ end;
             r"""procedure ShowNewsEntry(Index: Word);
 type
   TNewsEntryView = packed record
-    Pad0: array[0..$11] of Byte;
+    Pad0: array[0..17] of Byte;
     Kind: Word;
     DateText: string;
     EventX, EventY, PreviousViewportX, PreviousViewportY: Word;
@@ -13526,7 +13526,7 @@ begin
     Playback.Phase := 0;
     TV.Top := Integer(MAP.NewsWindowTop);
     TV.Left := Integer(MAP.NewsWindowLeft);
-    if Queue^[Index].Kind = $15 then
+    if Queue^[Index].Kind = 21 then
     begin
       GFX.NormalizeMapPoint(MAP.PLongIntValue(@Queue^[Index].EventX)^, Base);
       Kind := DUMMY.ReadBoundedStructureTileKind(Integer(Base.X), Integer(Base.Y));
@@ -13554,7 +13554,7 @@ begin
     Handles.Source := Back.Canvas.Handle;
     Handles.Dest := TV.tvleiimage.Canvas.Handle;
     WinProcs.BitBlt(Handles.Dest, 0, 0, $160, 16, Handles.Source, 0, 0, SRCCOPY);
-    GFX.DrawBitmapText(Pointer(TV.tvleiimage), $A, 0, 0, Bounds.Right - Bounds.Left,
+    GFX.DrawBitmapText(Pointer(TV.tvleiimage), 10, 0, 0, Bounds.Right - Bounds.Left,
       0, 1, PMonitorLabelText(MAP.NewsTitleTextPtr)^);
     MarkerHandle := Marker.Canvas.Handle;
     INFOBOXU.HideInfoBox(@PChar(MAP.InfoBoxFormPtr)^);
@@ -13622,7 +13622,7 @@ begin
   begin
     Region := 2;
     WinProcs.BitBlt(Handles.Dest, Bounds.Rows[2].AX, Bounds.Rows[2].AY,
-      $20, $20, MarkerHandle, $24, 0, SRCCOPY);
+      32, 32, MarkerHandle, 36, 0, SRCCOPY);
     TV.tvimage.Refresh;
     SOUND.PlaySoundEffect(8);
   end;
@@ -13630,7 +13630,7 @@ begin
   begin
     Region := 3;
     WinProcs.BitBlt(Handles.Dest, Bounds.Rows[3].AX, Bounds.Rows[3].AY,
-      $20, $20, MarkerHandle, $48, 0, SRCCOPY);
+      32, 32, MarkerHandle, $48, 0, SRCCOPY);
     TV.tvimage.Refresh;
     SOUND.PlaySoundEffect(8);
   end;
@@ -13644,7 +13644,7 @@ begin
   begin
     Region := 4;
     WinProcs.BitBlt(Handles.Dest, Bounds.Rows[4].AX, Bounds.Rows[4].AY,
-      $20, $20, MarkerHandle, $6C, 0, SRCCOPY);
+      32, 32, MarkerHandle, $6C, 0, SRCCOPY);
     TV.tvimage.Refresh;
     SOUND.PlaySoundEffect(8);
   end;
@@ -13789,7 +13789,7 @@ begin
   Handles.Source := Back.Canvas.Handle;
   Handles.Dest := TV.tvleiimage.Canvas.Handle;
   WinProcs.BitBlt(Handles.Dest, 0, 0, $160, 16, Handles.Source, 0, 0, SRCCOPY);
-  GFX.DrawBitmapText(Pointer(TV.tvleiimage), $A, 0, 0, Bounds.Right - Bounds.Left,
+  GFX.DrawBitmapText(Pointer(TV.tvleiimage), 10, 0, 0, Bounds.Right - Bounds.Left,
     0, 1, PMonitorLabelText(MAP.NewsTitleTextPtr)^);
   TV.tvleiimage.Refresh;
   if MAP.NewsMonitorCloseRequested = 0 then
@@ -13803,7 +13803,7 @@ end;""",
             r"""procedure UpdateNewsMonitorPlayback;
 type
   TNewsEntryView = packed record
-    Pad0: array[0..$11] of Byte; Kind: Word; DateText: string;
+    Pad0: array[0..17] of Byte; Kind: Word; DateText: string;
     EventX, EventY, PreviousViewportX, PreviousViewportY: Word;
   end;
   TNewsQueueView = array[0..25] of TNewsEntryView;
@@ -13844,29 +13844,29 @@ begin
       if MAP.NewsSpeechStartStateBytes[0] <> 0 then
         if TV.MediaPlayer2.Length <> TV.MediaPlayer2.Position then
         begin
-          WinProcs.BitBlt(Handles.Back, $F2, $75, $28, 16, Playback.SpriteCanvasHandle, Random(5) * $28, 0, SRCCOPY);
-          WinProcs.BitBlt(Handles.Back, $F3, $5B, $28, $14, Playback.SpriteCanvasHandle, 0, 16, SRCCOPY);
-          if Random($14) = 1 then
-            WinProcs.BitBlt(Handles.Back, $F3, $5B, $28, $14, Playback.SpriteCanvasHandle, (Random(3) + 1) * $28, 16,
+          WinProcs.BitBlt(Handles.Back, $F2, $75, 40, 16, Playback.SpriteCanvasHandle, Random(5) * 40, 0, SRCCOPY);
+          WinProcs.BitBlt(Handles.Back, $F3, $5B, 40, 20, Playback.SpriteCanvasHandle, 0, 16, SRCCOPY);
+          if Random(20) = 1 then
+            WinProcs.BitBlt(Handles.Back, $F3, $5B, 40, 20, Playback.SpriteCanvasHandle, (Random(3) + 1) * 40, 16,
               SRCCOPY);
           TV.tvimage.Refresh;
         end
         else
         begin
-          WinProcs.BitBlt(Handles.Back, $F2, $75, $28, 16, Playback.SpriteCanvasHandle, 0, 0, SRCCOPY);
-          WinProcs.BitBlt(Handles.Back, $F3, $5B, $28, $14, Playback.SpriteCanvasHandle, 0, 16, SRCCOPY);
+          WinProcs.BitBlt(Handles.Back, $F2, $75, 40, 16, Playback.SpriteCanvasHandle, 0, 0, SRCCOPY);
+          WinProcs.BitBlt(Handles.Back, $F3, $5B, 40, 20, Playback.SpriteCanvasHandle, 0, 16, SRCCOPY);
           TV.tvimage.Refresh;
         end
       else
       begin
-        WinProcs.BitBlt(Handles.Back, $F2, $75, $28, 16, Playback.SpriteCanvasHandle, 0, 0, SRCCOPY);
-        WinProcs.BitBlt(Handles.Back, $F3, $5B, $28, $14, Playback.SpriteCanvasHandle, 0, 16, SRCCOPY);
+        WinProcs.BitBlt(Handles.Back, $F2, $75, 40, 16, Playback.SpriteCanvasHandle, 0, 0, SRCCOPY);
+        WinProcs.BitBlt(Handles.Back, $F3, $5B, 40, 20, Playback.SpriteCanvasHandle, 0, 16, SRCCOPY);
         TV.tvimage.Refresh;
       end
     else
     begin
-      WinProcs.BitBlt(Handles.Back, $F2, $75, $28, 16, Playback.SpriteCanvasHandle, 0, 0, SRCCOPY);
-      WinProcs.BitBlt(Handles.Back, $F3, $5B, $28, $14, Playback.SpriteCanvasHandle, 0, 16, SRCCOPY);
+      WinProcs.BitBlt(Handles.Back, $F2, $75, 40, 16, Playback.SpriteCanvasHandle, 0, 0, SRCCOPY);
+      WinProcs.BitBlt(Handles.Back, $F3, $5B, 40, 20, Playback.SpriteCanvasHandle, 0, 16, SRCCOPY);
       TV.tvimage.Refresh;
     end;
     if MAP.NewsSpeechOpen = 1 then
@@ -13938,7 +13938,7 @@ var
   MonitorTitleBackground: Graphics.TBitmap absolute MAP.NewsTitleBackgroundBitmap;
 begin
   for I := 0 to 2 do GetMem(Templates[I], $5A00);
-  GetMem(MAP.NewsTitleTextPtr, $1F);
+  GetMem(MAP.NewsTitleTextPtr, 31);
   Assign(F, PShortString(@MAP.AuktionTxt)^ + 'nachrich.txt');
   Reset(F);
   ReadLn(F, Line);
@@ -14016,7 +14016,7 @@ begin
     FreeMem(MAP.NewsTemplateTablePtrs[I], $5A00);
   FreeMem(MAP.NewsMediaNamesPtr, $DB6);
   FreeMem(MAP.NewsQueuePtr, $1CD8);
-  FreeMem(MAP.NewsTitleTextPtr, $1F);
+  FreeMem(MAP.NewsTitleTextPtr, 31);
   TObject(MAP.NewsWindowBackgroundBitmap).Free;
   TObject(MAP.NewsTitleBackgroundBitmap).Free;
   TObject(MAP.NewsButtonStripBitmap).Free;
@@ -14649,9 +14649,9 @@ var
   SixColumnFrames: TSixColumnFrameTable absolute DataVal.SixColumnFrameRotationBytes;
 begin
   case Tile.Kind of
-    $b: RotateTileKindAndFrame := FourColumnFrames[MapFacing, Frame];
-    $34: RotateTileKindAndFrame := SixColumnFrames[MapFacing, Frame];
-    0, $15, $0c, $1f, $24: RotateTileKindAndFrame := Frame;
+    11: RotateTileKindAndFrame := FourColumnFrames[MapFacing, Frame];
+    52: RotateTileKindAndFrame := SixColumnFrames[MapFacing, Frame];
+    0, 21, $0c, 31, 36: RotateTileKindAndFrame := Frame;
   else
     begin
     RotateTileKindAndFrame := RotateTileFrameIndex(PTileRenderDefinitions(TileRenderDefinitionsPtr)
@@ -14664,17 +14664,17 @@ begin
     case MapFacing of
       2, 1:
         case Tile.Kind of
-          $28: Tile.Kind := $51;
-          $2c: Tile.Kind := $53;
-          $30: Tile.Kind := $55;
+          40: Tile.Kind := $51;
+          44: Tile.Kind := $53;
+          48: Tile.Kind := $55;
         end;
     end;
     case MapFacing of
       2, 3:
         case Tile.Kind of
-          $29: Tile.Kind := $52;
-          $2d: Tile.Kind := $54;
-          $31: Tile.Kind := $56;
+          41: Tile.Kind := $52;
+          45: Tile.Kind := $54;
+          49: Tile.Kind := $56;
         end;
     end;
     case MapFacing of
@@ -14787,7 +14787,7 @@ const
 begin
   IsProjectedMapRangeVisible := (FirstColumn <= LastViewportColumn) and (LastColumn >= 0)
     and (((UpperBoundHeight * 9) div 32) + 1 <= UpperRow)
-    and (((LowerBoundHeight * 9) div 32) + $2A >= LowerRow);
+    and (((LowerBoundHeight * 9) div 32) + 42 >= LowerRow);
 end;""",
             "hand-written: six-parameter near range gate -- bound checks plus two signed times-nine-divide-thirty-two scales with a plus-one and a plus-forty-two; and-chain to a shared false with a final jge; round 567, near",
         ),
@@ -14805,7 +14805,7 @@ begin
     MAP.ModeButtonCanvasHandle,DataVal.ModeBarGeometry.Bounds[Index].Left,0,SRCCOPY);
 end;
 """,
-            "native 10:0002: signed button index, existing6006 bitmap and604A DC, main image180 and native12C0 logical ranges; narrow pointer views reuse G05 SharedBitmapStorage+$22 and G03 scalar-view approach, no allocations or negative/raw address views;114/native114 bytes, all44 instructions, five globals and five real VCL/GDI calls checked in both contexts; normalized agreement only",
+            "native 10:0002: signed button index, existing6006 bitmap and604A DC, main image180 and native12C0 logical ranges; narrow pointer views reuse G05 SharedBitmapStorage+34 and G03 scalar-view approach, no allocations or negative/raw address views;114/native114 bytes, all44 instructions, five globals and five real VCL/GDI calls checked in both contexts; normalized agreement only",
         ),
         (
             "procedure DrawInactiveModeButtons(Index: ShortInt);",
@@ -14831,7 +14831,7 @@ begin
   end;
 end;
 """,
-            "native 10:0074: off bitmap600A uses existing G05 SharedBitmapStorage+$26, index23 full640x25 else logical23-range table at12C0 with25x25, existing604A/5FE2 handles and6532 image180;208/native208 bytes,79 instructions, all ten bound VCL/GDI calls and five cells checked; normalized agreement only",
+            "native 10:0074: off bitmap600A uses existing G05 SharedBitmapStorage+38, index23 full640x25 else logical23-range table at12C0 with25x25, existing604A/5FE2 handles and6532 image180;208/native208 bytes,79 instructions, all ten bound VCL/GDI calls and five cells checked; normalized agreement only",
         ),
         (
             "procedure ScrollMapView(X,Y:Integer);",
@@ -14843,7 +14843,7 @@ type
   end;
   PScrollMapFormView=^TScrollMapFormView;
   TRenderDimensions=packed record
-    Pad0:array[0..$11]of Byte;
+    Pad0:array[0..17]of Byte;
     Width,Height:Integer;
   end;
 var
@@ -16954,46 +16954,46 @@ begin
     @Window.SliderDecreasePressedBitmap, @Window.SliderIncreasePressedBitmap,
     @Window.SliderThumbBitmap, @Window.SliderTrackBitmap, $142, $DC, $60, 16);
   DataVal.PNativeStartGameButton(@Window.StartGameButton)^.Initialize(
-    @Window.ButtonBitmap, @Window.ButtonPressedBitmap, '', 9, $152, $132, $90, $16);
+    @Window.ButtonBitmap, @Window.ButtonPressedBitmap, '', 9, $152, $132, $90, 22);
   DataVal.PNativeStartScenarioModeButton(@Window.ScenarioModeButton)^.Initialize(
-    @Window.ButtonBitmap, @Window.ButtonPressedBitmap, '', 9, $12, $132, $90, $16);
+    @Window.ButtonBitmap, @Window.ButtonPressedBitmap, '', 9, 18, $132, $90, 22);
   DataVal.PNativeStartLoadButton(@Window.LoadGameButton)^.Initialize(
-    @Window.ButtonBitmap, @Window.ButtonPressedBitmap, '', 9, $B2, $132, $90, $16);
+    @Window.ButtonBitmap, @Window.ButtonPressedBitmap, '', 9, $B2, $132, $90, 22);
   DataVal.PNativeStartExitButton(@Window.ExitButton)^.Initialize(
     @MAP.ShutdownObjects, @MAP.ShutdownObjects[1], '', 9, 0, 0, 16, 16);
-  DataVal.PNativeTextLabel(@Window.FullWidthLabel)^.Initialize('', 1, 1, 0, $3C, $1F4, 16);
-  DataVal.PNativeTextLabel(@Window.UpperLeftLabel)^.Initialize('', 0, $A, $12, $55, $8C, 16);
-  DataVal.PNativeTextLabel(@Window.FirstCreditNameLabel)^.Initialize('Moritz Baer', 0, 9, $AC, $1C, $8C, $18);
-  DataVal.PNativeTextLabel(@Window.SecondCreditNameLabel)^.Initialize('Niels Kokkelink', 0, 9, $AC, $34, $8C, $18);
-  DataVal.PNativeTextLabel(@Window.ThirdCreditNameLabel)^.Initialize('Rainer Michael', 0, 9, $AC, $4C, $8C, $18);
-  DataVal.PNativeTextLabel(@Window.SecondaryWideLabel)^.Initialize('', 1, 9, 0, $68, $1A9, $F);
+  DataVal.PNativeTextLabel(@Window.FullWidthLabel)^.Initialize('', 1, 1, 0, 60, $1F4, 16);
+  DataVal.PNativeTextLabel(@Window.UpperLeftLabel)^.Initialize('', 0, 10, 18, $55, $8C, 16);
+  DataVal.PNativeTextLabel(@Window.FirstCreditNameLabel)^.Initialize('Moritz Baer', 0, 9, $AC, 28, $8C, 24);
+  DataVal.PNativeTextLabel(@Window.SecondCreditNameLabel)^.Initialize('Niels Kokkelink', 0, 9, $AC, 52, $8C, 24);
+  DataVal.PNativeTextLabel(@Window.ThirdCreditNameLabel)^.Initialize('Rainer Michael', 0, 9, $AC, $4C, $8C, 24);
+  DataVal.PNativeTextLabel(@Window.SecondaryWideLabel)^.Initialize('', 1, 9, 0, $68, $1A9, 15);
   DataVal.PNativeTextLabel(@Window.OpponentCountRowMiddleLabel)^.Initialize('', 0, 9, $AA, $DC, $B4, 16);
   DataVal.PNativeTextLabel(@Window.OpponentCountLabel)^.Initialize(
     IntToStr(DataVal.ActorCountBytes[DATEN.ComputerOpponentCountIndex]), 1, 9, $130, $DC,
     16, 16);
   DataVal.PNativeTextLabel(@Window.TerrainPresetRowLeftLabel)^.Initialize('', 0, 9, $AA, $F0, $55, 16);
-  DataVal.PNativeTextLabel(@Window.TerrainPresetRowCenterLabel)^.Initialize('', 2, 9, $104, $F0, $34, 16);
-  DataVal.PNativeTextLabel(@Window.TerrainPresetRowRightLabel)^.Initialize('', 0, 9, $1AC, $F0, $3C, 16);
+  DataVal.PNativeTextLabel(@Window.TerrainPresetRowCenterLabel)^.Initialize('', 2, 9, $104, $F0, 52, 16);
+  DataVal.PNativeTextLabel(@Window.TerrainPresetRowRightLabel)^.Initialize('', 0, 9, $1AC, $F0, 60, 16);
   DataVal.PNativeTextLabel(@Window.TerrainPresetColumnLeftLabel)^.Initialize('', 0, 9, $AA, $104, $55, 16);
-  DataVal.PNativeTextLabel(@Window.TerrainPresetColumnCenterLabel)^.Initialize('', 2, 9, $104, $104, $34, 16);
-  DataVal.PNativeTextLabel(@Window.TerrainPresetColumnRightLabel)^.Initialize('', 0, 9, $1AC, $104, $3C, 16);
+  DataVal.PNativeTextLabel(@Window.TerrainPresetColumnCenterLabel)^.Initialize('', 2, 9, $104, $104, 52, 16);
+  DataVal.PNativeTextLabel(@Window.TerrainPresetColumnRightLabel)^.Initialize('', 0, 9, $1AC, $104, 60, 16);
   DataVal.PNativeTextLabel(@Window.RiverCountLeftLabel)^.Initialize('', 0, 9, $AA, $118, $55, 16);
-  DataVal.PNativeTextLabel(@Window.RiverCountCenterLabel)^.Initialize('', 2, 9, $104, $118, $34, 16);
-  DataVal.PNativeTextLabel(@Window.RiverCountRightLabel)^.Initialize('', 0, 9, $1AC, $118, $3C, 16);
+  DataVal.PNativeTextLabel(@Window.RiverCountCenterLabel)^.Initialize('', 2, 9, $104, $118, 52, 16);
+  DataVal.PNativeTextLabel(@Window.RiverCountRightLabel)^.Initialize('', 0, 9, $1AC, $118, 60, 16);
   DataVal.PNativeTextLabel(@Window.GameTitleRowRightLabel)^.Initialize('', 1, 9, $12C, $AE, $8C, 16);
-  DataVal.PNativeTextLabel(@Window.ColorRowCenterLabel)^.Initialize('', 2, 9, $104, $C2, $34, 16);
-  DataVal.PNativeTextLabel(@Window.ColorRowRightLabel)^.Initialize('', 0, 9, $1AC, $C2, $3C, 16);
-  DataVal.PNativeTextLabel(@Window.OpponentCountLeftLabel)^.Initialize('', 0, 9, $12, $DC, $76, 16);
+  DataVal.PNativeTextLabel(@Window.ColorRowCenterLabel)^.Initialize('', 2, 9, $104, $C2, 52, 16);
+  DataVal.PNativeTextLabel(@Window.ColorRowRightLabel)^.Initialize('', 0, 9, $1AC, $C2, 60, 16);
+  DataVal.PNativeTextLabel(@Window.OpponentCountLeftLabel)^.Initialize('', 0, 9, 18, $DC, $76, 16);
   DataVal.PNativeTextLabel(@Window.ColorRowLeftLabel)^.Initialize('', 2, 9, 4, $C2, $41, 16);
   DataVal.PNativeTextLabel(@Window.GameTitleRowLeftLabel)^.Initialize('', 2, 9, 4, $AE, $41, 16);
   DataVal.PNativeStartMode0Toggle(@Window.Mode0Toggle)^.Initialize(
-    @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, $A, $12, $F0, $76, 16);
+    @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, 10, 18, $F0, $76, 16);
   DataVal.PNativeStartMode2Toggle(@Window.Mode2Toggle)^.Initialize(
-    @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, $A, $12, $118, $76, 16);
+    @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, 10, 18, $118, $76, 16);
   DataVal.PNativeStartMode1Toggle(@Window.Mode1Toggle)^.Initialize(
-    @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, $A, $12, $104, $76, 16);
+    @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, 10, 18, $104, $76, 16);
   DataVal.PNativeStartTextInput(@Window.GameTitleInput)^.Initialize(
-    $C, SessionLabel.Text, 9, $B, $4A, $AE, $9C, 16);
+    12, SessionLabel.Text, 9, 11, $4A, $AE, $9C, 16);
   DataVal.PNativeStartYellowToggle(@Window.YellowToggle)^.Initialize(
     @Window.YellowToggleBitmap, @Window.YellowToggleSelectedBitmap, '', 0, 9, $4A, $C2, 16, 16);
   DataVal.PNativeStartOrangeToggle(@Window.OrangeToggle)^.Initialize(
@@ -17010,45 +17010,45 @@ begin
     @Window.BlueToggleBitmap, @Window.BlueToggleSelectedBitmap, '', 0, 9, $C2, $C2, 16, 16);
   DataVal.PNativeStartGreenToggle(@Window.GreenToggle)^.Initialize(
     @Window.GreenToggleBitmap, @Window.GreenToggleSelectedBitmap, '', 0, 9, $D6, $C2, 16, 16);
-  DataVal.PNativeTextLabel(@Window.ScenarioDescriptionLabel)^.Initialize('', 1, $A, 16, 269, $1D4, 30);
+  DataVal.PNativeTextLabel(@Window.ScenarioDescriptionLabel)^.Initialize('', 1, 10, 16, 269, $1D4, 30);
   DataVal.PNativeStartScenario1Toggle(@Window.Scenario1Toggle)^.Initialize(
-    @Window.ScenarioToggleBitmap, @Window.ScenarioToggleSelectedBitmap, '', 0, 9, $A,
+    @Window.ScenarioToggleBitmap, @Window.ScenarioToggleSelectedBitmap, '', 0, 9, 10,
     5, 219, 111, 13);
   DataVal.PNativeStartScenario2Toggle(@Window.Scenario2Toggle)^.Initialize(
-    @Window.ScenarioToggleBitmap, @Window.ScenarioToggleSelectedBitmap, '', 0, 9, $A,
+    @Window.ScenarioToggleBitmap, @Window.ScenarioToggleSelectedBitmap, '', 0, 9, 10,
     5, 236, 111, 13);
   DataVal.PNativeStartScenario3Toggle(@Window.Scenario3Toggle)^.Initialize(
-    @Window.ScenarioToggleBitmap, @Window.ScenarioToggleSelectedBitmap, '', 0, 9, $A,
+    @Window.ScenarioToggleBitmap, @Window.ScenarioToggleSelectedBitmap, '', 0, 9, 10,
     5, 253, 111, 13);
   DataVal.PNativeStartScenario4Toggle(@Window.Scenario4Toggle)^.Initialize(
-    @Window.ScenarioToggleBitmap, @Window.ScenarioToggleSelectedBitmap, '', 0, 9, $A,
+    @Window.ScenarioToggleBitmap, @Window.ScenarioToggleSelectedBitmap, '', 0, 9, 10,
     119, 219, 129, 13);
   DataVal.PNativeStartScenario5Toggle(@Window.Scenario5Toggle)^.Initialize(
-    @Window.ScenarioToggleBitmap, @Window.ScenarioToggleSelectedBitmap, '', 0, 9, $A,
+    @Window.ScenarioToggleBitmap, @Window.ScenarioToggleSelectedBitmap, '', 0, 9, 10,
     119, 236, 129, 13);
   DataVal.PNativeStartScenario6Toggle(@Window.Scenario6Toggle)^.Initialize(
-    @Window.ScenarioToggleBitmap, @Window.ScenarioToggleSelectedBitmap, '', 0, 9, $A,
+    @Window.ScenarioToggleBitmap, @Window.ScenarioToggleSelectedBitmap, '', 0, 9, 10,
     119, 253, 129, 13);
   PNativeStartScenario8Toggle(@Window.Scenario8Toggle)^.Initialize(
-    @Window.ScenarioToggleBitmap, @Window.ScenarioToggleSelectedBitmap, '', 0, 9, $A,
+    @Window.ScenarioToggleBitmap, @Window.ScenarioToggleSelectedBitmap, '', 0, 9, 10,
     251, 219, 120, 13);
   PNativeStartScenario9Toggle(@Window.Scenario9Toggle)^.Initialize(
-    @Window.ScenarioToggleBitmap, @Window.ScenarioToggleSelectedBitmap, '', 0, 9, $A,
+    @Window.ScenarioToggleBitmap, @Window.ScenarioToggleSelectedBitmap, '', 0, 9, 10,
     251, 236, 120, 13);
   PNativeStartScenario10Toggle(@Window.Scenario10Toggle)^.Initialize(
-    @Window.ScenarioToggleBitmap, @Window.ScenarioToggleSelectedBitmap, '', 0, 9, $A,
+    @Window.ScenarioToggleBitmap, @Window.ScenarioToggleSelectedBitmap, '', 0, 9, 10,
     251, 253, 120, 13);
   PNativeStartScenario11Toggle(@Window.Scenario11Toggle)^.Initialize(
-    @Window.ScenarioToggleBitmap, @Window.ScenarioToggleSelectedBitmap, '', 0, 9, $A,
+    @Window.ScenarioToggleBitmap, @Window.ScenarioToggleSelectedBitmap, '', 0, 9, 10,
     374, 219, 120, 13);
   PNativeStartScenario12Toggle(@Window.Scenario12Toggle)^.Initialize(
-    @Window.ScenarioToggleBitmap, @Window.ScenarioToggleSelectedBitmap, '', 0, 9, $A,
+    @Window.ScenarioToggleBitmap, @Window.ScenarioToggleSelectedBitmap, '', 0, 9, 10,
     374, 236, 120, 13);
   PNativeStartScenario13Toggle(@Window.Scenario13Toggle)^.Initialize(
-    @Window.ScenarioToggleBitmap, @Window.ScenarioToggleSelectedBitmap, '', 0, 9, $A,
+    @Window.ScenarioToggleBitmap, @Window.ScenarioToggleSelectedBitmap, '', 0, 9, 10,
     374, 253, 120, 13);
   DataVal.PNativeStartAuxiliaryButton(@Window.AuxiliaryButton)^.Initialize(
-    @Window.ButtonBitmap, @Window.ButtonPressedBitmap, '', 9, 8, $8E, $90, $16);
+    @Window.ButtonBitmap, @Window.ButtonPressedBitmap, '', 9, 8, $8E, $90, 22);
   TControl(@Window).Height := $14E;
   TControl(@Window).Width := $1F4;
   TControl(Window.StartImage).Height := $14E;
@@ -17174,46 +17174,46 @@ begin
     @Window.SliderDecreasePressedBitmap, @Window.SliderIncreasePressedBitmap,
     @Window.SliderThumbBitmap, @Window.SliderTrackBitmap, $142, $DC, $60, 16);
   DataVal.PNativeStartGameButton(@Window.StartGameButton)^.Initialize(
-    @Window.ButtonBitmap, @Window.ButtonPressedBitmap, '', 9, $152, $132, $90, $16);
+    @Window.ButtonBitmap, @Window.ButtonPressedBitmap, '', 9, $152, $132, $90, 22);
   DataVal.PNativeStartScenarioModeButton(@Window.ScenarioModeButton)^.Initialize(
-    @Window.ButtonBitmap, @Window.ButtonPressedBitmap, '', 9, $12, $132, $90, $16);
+    @Window.ButtonBitmap, @Window.ButtonPressedBitmap, '', 9, 18, $132, $90, 22);
   DataVal.PNativeStartLoadButton(@Window.LoadGameButton)^.Initialize(
-    @Window.ButtonBitmap, @Window.ButtonPressedBitmap, '', 9, $B2, $132, $90, $16);
+    @Window.ButtonBitmap, @Window.ButtonPressedBitmap, '', 9, $B2, $132, $90, 22);
   DataVal.PNativeStartExitButton(@Window.ExitButton)^.Initialize(
     @MAP.ShutdownObjects, @MAP.ShutdownObjects[1], '', 9, 0, 0, 16, 16);
-  DataVal.PNativeTextLabel(@Window.FullWidthLabel)^.Initialize('', 1, 1, 0, $3C, $1F4, 16);
-  DataVal.PNativeTextLabel(@Window.UpperLeftLabel)^.Initialize('', 0, $A, $12, $55, $8C, 16);
-  DataVal.PNativeTextLabel(@Window.FirstCreditNameLabel)^.Initialize('Moritz Baer', 0, 9, $AC, $1C, $8C, $18);
-  DataVal.PNativeTextLabel(@Window.SecondCreditNameLabel)^.Initialize('Niels Kokkelink', 0, 9, $AC, $34, $8C, $18);
-  DataVal.PNativeTextLabel(@Window.ThirdCreditNameLabel)^.Initialize('Rainer Michael', 0, 9, $AC, $4C, $8C, $18);
-  DataVal.PNativeTextLabel(@Window.SecondaryWideLabel)^.Initialize('', 1, 9, 0, $68, $1A9, $F);
+  DataVal.PNativeTextLabel(@Window.FullWidthLabel)^.Initialize('', 1, 1, 0, 60, $1F4, 16);
+  DataVal.PNativeTextLabel(@Window.UpperLeftLabel)^.Initialize('', 0, 10, 18, $55, $8C, 16);
+  DataVal.PNativeTextLabel(@Window.FirstCreditNameLabel)^.Initialize('Moritz Baer', 0, 9, $AC, 28, $8C, 24);
+  DataVal.PNativeTextLabel(@Window.SecondCreditNameLabel)^.Initialize('Niels Kokkelink', 0, 9, $AC, 52, $8C, 24);
+  DataVal.PNativeTextLabel(@Window.ThirdCreditNameLabel)^.Initialize('Rainer Michael', 0, 9, $AC, $4C, $8C, 24);
+  DataVal.PNativeTextLabel(@Window.SecondaryWideLabel)^.Initialize('', 1, 9, 0, $68, $1A9, 15);
   DataVal.PNativeTextLabel(@Window.OpponentCountRowMiddleLabel)^.Initialize('', 0, 9, $AA, $DC, $B4, 16);
   DataVal.PNativeTextLabel(@Window.OpponentCountLabel)^.Initialize(
     IntToStr(DataVal.ActorCountBytes[DATEN.ComputerOpponentCountIndex]), 1, 9, $130, $DC,
     16, 16);
   DataVal.PNativeTextLabel(@Window.TerrainPresetRowLeftLabel)^.Initialize('', 0, 9, $AA, $F0, $55, 16);
-  DataVal.PNativeTextLabel(@Window.TerrainPresetRowCenterLabel)^.Initialize('', 2, 9, $104, $F0, $34, 16);
-  DataVal.PNativeTextLabel(@Window.TerrainPresetRowRightLabel)^.Initialize('', 0, 9, $1AC, $F0, $3C, 16);
+  DataVal.PNativeTextLabel(@Window.TerrainPresetRowCenterLabel)^.Initialize('', 2, 9, $104, $F0, 52, 16);
+  DataVal.PNativeTextLabel(@Window.TerrainPresetRowRightLabel)^.Initialize('', 0, 9, $1AC, $F0, 60, 16);
   DataVal.PNativeTextLabel(@Window.TerrainPresetColumnLeftLabel)^.Initialize('', 0, 9, $AA, $104, $55, 16);
-  DataVal.PNativeTextLabel(@Window.TerrainPresetColumnCenterLabel)^.Initialize('', 2, 9, $104, $104, $34, 16);
-  DataVal.PNativeTextLabel(@Window.TerrainPresetColumnRightLabel)^.Initialize('', 0, 9, $1AC, $104, $3C, 16);
+  DataVal.PNativeTextLabel(@Window.TerrainPresetColumnCenterLabel)^.Initialize('', 2, 9, $104, $104, 52, 16);
+  DataVal.PNativeTextLabel(@Window.TerrainPresetColumnRightLabel)^.Initialize('', 0, 9, $1AC, $104, 60, 16);
   DataVal.PNativeTextLabel(@Window.RiverCountLeftLabel)^.Initialize('', 0, 9, $AA, $118, $55, 16);
-  DataVal.PNativeTextLabel(@Window.RiverCountCenterLabel)^.Initialize('', 2, 9, $104, $118, $34, 16);
-  DataVal.PNativeTextLabel(@Window.RiverCountRightLabel)^.Initialize('', 0, 9, $1AC, $118, $3C, 16);
+  DataVal.PNativeTextLabel(@Window.RiverCountCenterLabel)^.Initialize('', 2, 9, $104, $118, 52, 16);
+  DataVal.PNativeTextLabel(@Window.RiverCountRightLabel)^.Initialize('', 0, 9, $1AC, $118, 60, 16);
   DataVal.PNativeTextLabel(@Window.GameTitleRowRightLabel)^.Initialize('', 1, 9, $12C, $AE, $8C, 16);
-  DataVal.PNativeTextLabel(@Window.ColorRowCenterLabel)^.Initialize('', 2, 9, $104, $C2, $34, 16);
-  DataVal.PNativeTextLabel(@Window.ColorRowRightLabel)^.Initialize('', 0, 9, $1AC, $C2, $3C, 16);
-  DataVal.PNativeTextLabel(@Window.OpponentCountLeftLabel)^.Initialize('', 0, 9, $12, $DC, $76, 16);
+  DataVal.PNativeTextLabel(@Window.ColorRowCenterLabel)^.Initialize('', 2, 9, $104, $C2, 52, 16);
+  DataVal.PNativeTextLabel(@Window.ColorRowRightLabel)^.Initialize('', 0, 9, $1AC, $C2, 60, 16);
+  DataVal.PNativeTextLabel(@Window.OpponentCountLeftLabel)^.Initialize('', 0, 9, 18, $DC, $76, 16);
   DataVal.PNativeTextLabel(@Window.ColorRowLeftLabel)^.Initialize('', 2, 9, 4, $C2, $41, 16);
   DataVal.PNativeTextLabel(@Window.GameTitleRowLeftLabel)^.Initialize('', 2, 9, 4, $AE, $41, 16);
   DataVal.PNativeStartMode0Toggle(@Window.Mode0Toggle)^.Initialize(
-    @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, $A, $12, $F0, $76, 16);
+    @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, 10, 18, $F0, $76, 16);
   DataVal.PNativeStartMode2Toggle(@Window.Mode2Toggle)^.Initialize(
-    @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, $A, $12, $118, $76, 16);
+    @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, 10, 18, $118, $76, 16);
   DataVal.PNativeStartMode1Toggle(@Window.Mode1Toggle)^.Initialize(
-    @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, $A, $12, $104, $76, 16);
+    @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, 10, 18, $104, $76, 16);
   DataVal.PNativeStartTextInput(@Window.GameTitleInput)^.Initialize(
-    $C, SessionLabel.Text, 9, $B, $4A, $AE, $9C, 16);
+    12, SessionLabel.Text, 9, 11, $4A, $AE, $9C, 16);
   DataVal.PNativeStartYellowToggle(@Window.YellowToggle)^.Initialize(
     @Window.YellowToggleBitmap, @Window.YellowToggleSelectedBitmap, '', 0, 9, $4A, $C2, 16, 16);
   DataVal.PNativeStartOrangeToggle(@Window.OrangeToggle)^.Initialize(
@@ -17230,21 +17230,21 @@ begin
     @Window.BlueToggleBitmap, @Window.BlueToggleSelectedBitmap, '', 0, 9, $C2, $C2, 16, 16);
   DataVal.PNativeStartGreenToggle(@Window.GreenToggle)^.Initialize(
     @Window.GreenToggleBitmap, @Window.GreenToggleSelectedBitmap, '', 0, 9, $D6, $C2, 16, 16);
-  DataVal.PNativeTextLabel(@Window.ScenarioDescriptionLabel)^.Initialize('', 1, $A, 16, $104, $1D4, $25);
+  DataVal.PNativeTextLabel(@Window.ScenarioDescriptionLabel)^.Initialize('', 1, 10, 16, $104, $1D4, 37);
   DataVal.PNativeStartScenario1Toggle(@Window.Scenario1Toggle)^.Initialize(
-    @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, $A, $12, $DC, $82, 16);
+    @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, 10, 18, $DC, $82, 16);
   DataVal.PNativeStartScenario2Toggle(@Window.Scenario2Toggle)^.Initialize(
-    @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, $A, $12, $F0, $82, 16);
+    @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, 10, 18, $F0, $82, 16);
   DataVal.PNativeStartScenario3Toggle(@Window.Scenario3Toggle)^.Initialize(
-    @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, $A, $B3, $DC, $82, 16);
+    @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, 10, $B3, $DC, $82, 16);
   DataVal.PNativeStartScenario4Toggle(@Window.Scenario4Toggle)^.Initialize(
-    @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, $A, $B3, $F0, $82, 16);
+    @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, 10, $B3, $F0, $82, 16);
   DataVal.PNativeStartScenario5Toggle(@Window.Scenario5Toggle)^.Initialize(
-    @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, $A, $153, $DC, $82, 16);
+    @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, 10, $153, $DC, $82, 16);
   DataVal.PNativeStartScenario6Toggle(@Window.Scenario6Toggle)^.Initialize(
-    @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, $A, $153, $F0, $82, 16);
+    @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, 10, $153, $F0, $82, 16);
   DataVal.PNativeStartAuxiliaryButton(@Window.AuxiliaryButton)^.Initialize(
-    @Window.ButtonBitmap, @Window.ButtonPressedBitmap, '', 9, 8, $8E, $90, $16);
+    @Window.ButtonBitmap, @Window.ButtonPressedBitmap, '', 9, 8, $8E, $90, 22);
   TControl(@Window).Height := $14E;
   TControl(@Window).Width := $1F4;
   TControl(Window.StartImage).Height := $14E;
@@ -17814,7 +17814,7 @@ end;""",
 begin
   DataVal.GameSpeedPeriod := 100 - Value;
 end;""",
-            'Game-speed slider callback retains the native LongInt value at control offset +$2C and four-byte far cleanup.',
+            'Game-speed slider callback retains the native LongInt value at control offset +44 and four-byte far cleanup.',
         ),
         (
             "procedure TOptionsDifficultyLinkedToggle.Activate;",
@@ -17883,7 +17883,7 @@ var
   SelectedTrack: Word absolute MAP.SelectedMusicTrack;
   MidiVolume: LongInt absolute MAP.MidiVolumeBits;
 begin
-  DATEN.SaveAndDisableOtherWindows($A);
+  DATEN.SaveAndDisableOtherWindows(10);
   { Preserve the native receiver load before passing the control. }
   HELP.CollapseControlHeight(TControl(@PControlByte(MAP.ContextHintFormSlot.FormPointer)^));
   SCHIRM.PauseMainAnimationTimer;
@@ -18103,31 +18103,31 @@ begin
   DataVal.PNativeOptionsCloseButton(@CloseButton)^.Initialize(
     @MAP.ShutdownObjects, @MAP.ShutdownObjects[1], '', 9, 0, 0, 16, 16);
   DataVal.PNativeOptionsDoneButton(@DoneButton)^.Initialize(
-    @ButtonBitmap, @ButtonPressedBitmap, '', 9, $B3, $158, $96, $16);
+    @ButtonBitmap, @ButtonPressedBitmap, '', 9, $B3, $158, $96, 22);
   DataVal.PNativeOptionsScoresButton(@ScoresButton)^.Initialize(
-    @SmallButtonBitmap, @SmallButtonPressedBitmap, '', 9, $B3, $13E, $46, $16);
+    @SmallButtonBitmap, @SmallButtonPressedBitmap, '', 9, $B3, $13E, $46, 22);
   DataVal.PNativeOptionsCreditsButton(@CreditsButton)^.Initialize(
-    @SmallButtonBitmap, @SmallButtonPressedBitmap, '', 9, $103, $13E, $46, $16);
+    @SmallButtonBitmap, @SmallButtonPressedBitmap, '', 9, $103, $13E, $46, 22);
   DataVal.PNativeOptionsMusicEnabledToggle(@MusicEnabledToggle)^.Initialize(
-    @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $C, $18, $7A, 16);
+    @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, 12, 24, $7A, 16);
   DataVal.PNativeOptionsTrack1EnabledToggle(@Track1EnabledToggle)^.Initialize(
-    @ToggleBitmap, @ToggleSelectedBitmap, 'Anotrian', 0, 9, $C, $2C, $7A, 16);
+    @ToggleBitmap, @ToggleSelectedBitmap, 'Anotrian', 0, 9, 12, 44, $7A, 16);
   DataVal.PNativeOptionsTrack2EnabledToggle(@Track2EnabledToggle)^.Initialize(
-    @ToggleBitmap, @ToggleSelectedBitmap, 'Dub''o''What?', 0, 9, $C, $3E, $7A, 16);
+    @ToggleBitmap, @ToggleSelectedBitmap, 'Dub''o''What?', 0, 9, 12, 62, $7A, 16);
   DataVal.PNativeOptionsTrack3EnabledToggle(@Track3EnabledToggle)^.Initialize(
-    @ToggleBitmap, @ToggleSelectedBitmap, 'Floatin''', 0, 9, $C, $50, $7A, 16);
+    @ToggleBitmap, @ToggleSelectedBitmap, 'Floatin''', 0, 9, 12, $50, $7A, 16);
   DataVal.PNativeOptionsTrack4EnabledToggle(@Track4EnabledToggle)^.Initialize(
-    @ToggleBitmap, @ToggleSelectedBitmap, 'Samba do...', 0, 9, $C, $62, $7A, 16);
+    @ToggleBitmap, @ToggleSelectedBitmap, 'Samba do...', 0, 9, 12, $62, $7A, 16);
   DataVal.PNativeOptionsTrack5EnabledToggle(@Track5EnabledToggle)^.Initialize(
-    @ToggleBitmap, @ToggleSelectedBitmap, 'Ukanchi', 0, 9, $C, $74, $7A, 16);
+    @ToggleBitmap, @ToggleSelectedBitmap, 'Ukanchi', 0, 9, 12, $74, $7A, 16);
   DataVal.PNativeOptionsTrack6EnabledToggle(@Track6EnabledToggle)^.Initialize(
-    @ToggleBitmap, @ToggleSelectedBitmap, 'Cuban Memories', 0, 9, $C, $86, $7A, 16);
+    @ToggleBitmap, @ToggleSelectedBitmap, 'Cuban Memories', 0, 9, 12, $86, $7A, 16);
   DataVal.PNativeOptionsTrack7EnabledToggle(@Track7EnabledToggle)^.Initialize(
-    @ToggleBitmap, @ToggleSelectedBitmap, 'Holiday Island', 0, 9, $C, $98, $7A, 16);
+    @ToggleBitmap, @ToggleSelectedBitmap, 'Holiday Island', 0, 9, 12, $98, $7A, 16);
   DataVal.PNativeOptionsTrack1SelectionToggle(@Track1SelectionToggle)^.Initialize(
-    @SelectionBitmap, @SelectedSelectionBitmap, '', 0, 9, $92, $2C, 16, 16);
+    @SelectionBitmap, @SelectedSelectionBitmap, '', 0, 9, $92, 44, 16, 16);
   DataVal.PNativeOptionsTrack2SelectionToggle(@Track2SelectionToggle)^.Initialize(
-    @SelectionBitmap, @SelectedSelectionBitmap, '', 0, 9, $92, $3E, 16, 16);
+    @SelectionBitmap, @SelectedSelectionBitmap, '', 0, 9, $92, 62, 16, 16);
   DataVal.PNativeOptionsTrack3SelectionToggle(@Track3SelectionToggle)^.Initialize(
     @SelectionBitmap, @SelectedSelectionBitmap, '', 0, 9, $92, $50, 16, 16);
   DataVal.PNativeOptionsTrack4SelectionToggle(@Track4SelectionToggle)^.Initialize(
@@ -18140,21 +18140,21 @@ begin
     @SelectionBitmap, @SelectedSelectionBitmap, '', 0, 9, $92, $98, 16, 16);
   DataVal.PNativeOptionsMidiVolumeSlider(@MidiVolumeSlider)^.Initialize(
     @SliderDecreaseBitmap, @SliderIncreaseBitmap, @SliderDecreasePressedBitmap, @SliderIncreasePressedBitmap,
-    @SliderThumbBitmap, @SliderTrackBitmap, $C, $BE, $97, 16);
+    @SliderThumbBitmap, @SliderTrackBitmap, 12, $BE, $97, 16);
   DataVal.PNativeOptionsSoundEffectsEnabledToggle(@SoundEffectsEnabledToggle)^.Initialize(
-    @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $C, $D7, $7A, 16);
+    @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, 12, $D7, $7A, 16);
   DataVal.PNativeOptionsWaveVolumeSlider(@WaveVolumeSlider)^.Initialize(
     @SliderDecreaseBitmap, @SliderIncreaseBitmap, @SliderDecreasePressedBitmap, @SliderIncreasePressedBitmap,
-    @SliderThumbBitmap, @SliderTrackBitmap, $C, $FB, $97, 16);
+    @SliderThumbBitmap, @SliderTrackBitmap, 12, $FB, $97, 16);
   DataVal.PNativeOptionsNewsAudioEnabledToggle(@NewsAudioEnabledToggle)^.Initialize(
-    @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $C, $113, $7A, 16);
+    @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, 12, $113, $7A, 16);
   DataVal.PNativeOptionsNewsVolumeSlider(@NewsVolumeSlider)^.Initialize(
     @SliderDecreaseBitmap, @SliderIncreaseBitmap, @SliderDecreasePressedBitmap, @SliderIncreasePressedBitmap,
-    @SliderThumbBitmap, @SliderTrackBitmap, $C, $137, $97, 16);
+    @SliderThumbBitmap, @SliderTrackBitmap, 12, $137, $97, 16);
   DataVal.PNativeOptionsNewsCategory0EnabledToggle(@NewsCategory0EnabledToggle)^.Initialize(
-    @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $B3, $2A, $7A, 16);
+    @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $B3, 42, $7A, 16);
   DataVal.PNativeOptionsNewsCategory1EnabledToggle(@NewsCategory1EnabledToggle)^.Initialize(
-    @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $B3, $3C, $7A, 16);
+    @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $B3, 60, $7A, 16);
   DataVal.PNativeOptionsNewsCategory2EnabledToggle(@NewsCategory2EnabledToggle)^.Initialize(
     @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $B3, $4E, $7A, 16);
   DataVal.PNativeOptionsNewsCategory3EnabledToggle(@NewsCategory3EnabledToggle)^.Initialize(
@@ -18169,7 +18169,7 @@ begin
     @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $B3, $10F, $7A, 16);
   DataVal.PNativeOptionsGameSpeedSlider(@GameSpeedSlider)^.Initialize(
     @SliderDecreaseBitmap, @SliderIncreaseBitmap, @SliderDecreasePressedBitmap, @SliderIncreasePressedBitmap,
-    @SliderThumbBitmap, @SliderTrackBitmap, $C, $161, $97, 16);
+    @SliderThumbBitmap, @SliderTrackBitmap, 12, $161, $97, 16);
   DataVal.PNativeOptionsDifficultyLinkedToggle(@DifficultyLinkedToggle)^.Initialize(
     @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $B3, $127, $7A, 16);
   DataVal.PNativeOptionsOwnershipOverlayToggle(@OwnershipOverlayToggle)^.Initialize(
@@ -18179,11 +18179,11 @@ begin
   DataVal.PNativeOptionsNoOverlayToggle(@NoOverlayToggle)^.Initialize(
     @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $B3, $AF, $7A, 16);
   DataVal.PNativeTextLabel(@HeaderLabel)^.Initialize('', 1, 1, 16, 0, $146, 16);
-  DataVal.PNativeTextLabel(@MusicVolumeLabel)^.Initialize('', 0, 9, $18, $AC, $96, 16);
-  DataVal.PNativeTextLabel(@WaveVolumeLabel)^.Initialize('', 0, 9, $18, $E9, $96, 16);
-  DataVal.PNativeTextLabel(@NewsVolumeLabel)^.Initialize('', 0, 9, $18, $125, $96, 16);
-  DataVal.PNativeTextLabel(@GameSpeedLabel)^.Initialize('', 0, 9, $18, $14F, $96, 16);
-  DataVal.PNativeTextLabel(@NewsCategoryLabel)^.Initialize('', 0, 9, $B3, $17, $96, 16);
+  DataVal.PNativeTextLabel(@MusicVolumeLabel)^.Initialize('', 0, 9, 24, $AC, $96, 16);
+  DataVal.PNativeTextLabel(@WaveVolumeLabel)^.Initialize('', 0, 9, 24, $E9, $96, 16);
+  DataVal.PNativeTextLabel(@NewsVolumeLabel)^.Initialize('', 0, 9, 24, $125, $96, 16);
+  DataVal.PNativeTextLabel(@GameSpeedLabel)^.Initialize('', 0, 9, 24, $14F, $96, 16);
+  DataVal.PNativeTextLabel(@NewsCategoryLabel)^.Initialize('', 0, 9, $B3, 23, $96, 16);
   DataVal.PNativeTextLabel(@OverlayLabel)^.Initialize('', 0, 9, $B3, $78, $96, 16);
   DataVal.PNativeTextLabel(@AutomaticActionsLabel)^.Initialize('', 0, 9, $B3, $C6, $96, 16);
   Height := $179;
@@ -18618,7 +18618,7 @@ begin
     R.Filmplayer.FileName := 'ABgeld.avi';
     R.Filmplayer.FileName := 'ABleute.avi';
     R.Filmplayer.FileName := 'ABking.avi';
-    R.Filmplayer.FileName := #0#2#0#$98#9#2#0#3#$18#2#$C6;
+    R.Filmplayer.FileName := #0#2#0#$98#9#2#0#3#24#2#$C6;
   end;
   case ShortInt(DataVal.ScenarioStateFlags[0]) of
    8:R.Filmplayer.FileName:=MAP.MovieDirectoryView.Directory+'ABFries.avi';
@@ -18801,7 +18801,7 @@ type
     AuxiliaryTileCount: Byte;
   end;
   TFlags = packed record
-    Opaque: array[0..$12] of Byte;
+    Opaque: array[0..18] of Byte;
     Values: array[0..8] of Byte;
   end;
 var
@@ -18810,7 +18810,7 @@ var
   Node: PItem;
   Parent: PRegionState;
 begin
-  GetMem(Node, $2C);
+  GetMem(Node, 44);
   with Node^ do
   begin
     CellX := TileX;
@@ -18851,7 +18851,7 @@ type
     ValueRatioScore: Byte;
   end;
   TFlags = packed record
-    Opaque: array[0..$12] of Byte;
+    Opaque: array[0..18] of Byte;
     Values: array[0..8] of Byte;
   end;
 var
@@ -18860,7 +18860,7 @@ var
   Node: PItem;
   Parent: PRegionState;
 begin
-  GetMem(Node, $1B);
+  GetMem(Node, 27);
   with Node^ do
   begin
     Kind := StructureKind;
@@ -19020,7 +19020,7 @@ begin
     Parent := FindRegionById(GFX.GetRegionIdAtCell(Head^.X, Head^.Y));
     RemoveFirstRegionChildReference(Parent^.First, Head);
     Head := Head^.Next;
-    FreeMem(Current, $2C);
+    FreeMem(Current, 44);
     Found := True;
     Dec(MAP.FirstRegionChildCount);
   end
@@ -19042,7 +19042,7 @@ begin
       Parent := FindRegionById(GFX.GetRegionIdAtCell(Current^.X, Current^.Y));
       RemoveFirstRegionChildReference(Parent^.First, Current);
       Prev^.Next := Current^.Next;
-      FreeMem(Current, $2C);
+      FreeMem(Current, 44);
       Dec(MAP.FirstRegionChildCount);
     end;
   end;
@@ -19075,7 +19075,7 @@ begin
     Parent := FindRegionById(GFX.GetRegionIdAtCell(Head^.X, Head^.Y));
     RemoveSecondRegionChildReference(Parent^.Second, Head);
     Head := Head^.Next;
-    FreeMem(Current, $1B);
+    FreeMem(Current, 27);
     Found := True;
     Dec(MAP.SecondRegionChildCount);
   end
@@ -19097,7 +19097,7 @@ begin
       Parent := FindRegionById(GFX.GetRegionIdAtCell(Current^.X, Current^.Y));
       RemoveSecondRegionChildReference(Parent^.Second, Current);
       Prev^.Next := Current^.Next;
-      FreeMem(Current, $1B);
+      FreeMem(Current, 27);
       Dec(MAP.SecondRegionChildCount);
     end;
   end;
@@ -19242,12 +19242,12 @@ begin
   while Head <> nil do
   begin
     Next := Head^.Next;
-    FreeMem(Head, $2C);
+    FreeMem(Head, 44);
     Head := Next;
   end;
   MAP.FirstRegionChildCount := 0;
 end;""",
-            "candidate: walks Next at +8, frees $2C-byte nodes through System.FreeMem (native 33:$019C), clears MAP.FirstRegionChildCount",
+            "candidate: walks Next at +8, frees 44-byte nodes through System.FreeMem (native 33:$019C), clears MAP.FirstRegionChildCount",
         ),
         (
             "procedure FreeSecondRegionChildList;",
@@ -19259,12 +19259,12 @@ begin
   while Head <> nil do
   begin
     Next := Head^.Next;
-    FreeMem(Head, $1B);
+    FreeMem(Head, 27);
     Head := Next;
   end;
   MAP.SecondRegionChildCount := 0;
 end;""",
-            "candidate: walks Next at +8, frees $1B-byte nodes through System.FreeMem (native 33:$019C), clears MAP.SecondRegionChildCount",
+            "candidate: walks Next at +8, frees 27-byte nodes through System.FreeMem (native 33:$019C), clears MAP.SecondRegionChildCount",
         ),
         (
             "procedure FreePlacementList;",
@@ -19384,13 +19384,13 @@ begin
     LandTileCount := 1;
     ResetFirstRegionChildReferences(PPointerSlot(@First));
     ResetSecondRegionChildReferences(PPointerSlot(@Second));
-    TileCountBalancePercent := $32;
-    CompositePercent := $32;
-    WeightedMeanPercent := $32;
+    TileCountBalancePercent := 50;
+    CompositePercent := 50;
+    WeightedMeanPercent := 50;
     for I := 0 to 9 do
     begin
-      BandCompositePercents[I] := $32;
-      BandScoreInputs[I] := $32;
+      BandCompositePercents[I] := 50;
+      BandScoreInputs[I] := 50;
     end;
   end;
   CreateRegion := MAP.HighestRegionId;
@@ -19420,8 +19420,8 @@ begin
     LandTileCount:=LandTileCount+SourceRegion^.LandTileCount;
    AppendFirstRegionChildReferences(First,SourceRegion^.First);
    AppendSecondRegionChildReferences(Second,SourceRegion^.Second);
-   TileCountBalancePercent:=$32;CompositePercent:=$32;WeightedMeanPercent:=$32;
-   for Index:=0 to 9 do begin BandCompositePercents[Index]:=$32;BandScoreInputs[Index]:=$32;end;
+   TileCountBalancePercent:=50;CompositePercent:=50;WeightedMeanPercent:=50;
+   for Index:=0 to 9 do begin BandCompositePercents[Index]:=50;BandScoreInputs[Index]:=50;end;
   end;
   for HalfX:=0 to 125 do for MapY:=0 to 250 do
    if MAP.TileRegionIdHalfMap^[HalfX,MapY]=SourceId then MAP.TileRegionIdHalfMap^[HalfX,MapY]:=TargetId;
@@ -19503,13 +19503,13 @@ begin
       LandTileCount := 0;
       ResetFirstRegionChildReferences(PPointerSlot(@First));
       ResetSecondRegionChildReferences(PPointerSlot(@Second));
-      TileCountBalancePercent := $32;
-      CompositePercent := $32;
-      WeightedMeanPercent := $32;
+      TileCountBalancePercent := 50;
+      CompositePercent := 50;
+      WeightedMeanPercent := 50;
       for J := 0 to 9 do
       begin
-        BandCompositePercents[J] := $32;
-        BandScoreInputs[J] := $32;
+        BandCompositePercents[J] := 50;
+        BandScoreInputs[J] := 50;
       end;
     end;
   end;
@@ -19582,14 +19582,14 @@ begin
   BlockRead(F, MAP.FirstRegionChildCount, 2);
   if MAP.FirstRegionChildCount > 0 then
   begin
-    GetMem(Head, $2C);
-    BlockRead(F, Head^, $2C);
+    GetMem(Head, 44);
+    BlockRead(F, Head^, 44);
   end;
   Current := Head;
   for I := 2 to MAP.FirstRegionChildCount do
   begin
-    GetMem(Node, $2C);
-    BlockRead(F, Node^, $2C);
+    GetMem(Node, 44);
+    BlockRead(F, Node^, 44);
     Current^.Next := Node;
     Current := Node;
   end;
@@ -19610,14 +19610,14 @@ begin
   BlockRead(F, MAP.SecondRegionChildCount, 2);
   if MAP.SecondRegionChildCount > 0 then
   begin
-    GetMem(Head, $1B);
-    BlockRead(F, Head^, $1B);
+    GetMem(Head, 27);
+    BlockRead(F, Head^, 27);
   end;
   Current := Head;
   for I := 2 to MAP.SecondRegionChildCount do
   begin
-    GetMem(Node, $1B);
-    BlockRead(F, Node^, $1B);
+    GetMem(Node, 27);
+    BlockRead(F, Node^, 27);
     Current^.Next := Node;
     Current := Node;
   end;
@@ -19638,7 +19638,7 @@ begin
   BlockWrite(F, MAP.FirstRegionChildCount, 2);
   for I := 1 to MAP.FirstRegionChildCount do
   begin
-    BlockWrite(F, Current^, $2C);
+    BlockWrite(F, Current^, 44);
     Current := Current^.Next;
   end;
 end;
@@ -19658,7 +19658,7 @@ begin
   BlockWrite(F, MAP.SecondRegionChildCount, 2);
   for I := 1 to MAP.SecondRegionChildCount do
   begin
-    BlockWrite(F, Current^, $1B);
+    BlockWrite(F, Current^, 27);
     Current := Current^.Next;
   end;
 end;
@@ -19840,7 +19840,7 @@ end;""",
             "function SelectFinanceItemImage(ItemIndex: ShortInt; Window: PFinanceImageView): Pointer;",
             r"""function SelectFinanceItemImage(ItemIndex: ShortInt; Window: PFinanceImageView): Pointer;
 begin
-  if (ItemIndex >= $11) and (ItemIndex <= $75) then
+  if (ItemIndex >= 17) and (ItemIndex <= $75) then
     Result := Window^.Image
   else if (ItemIndex >= 8) and (ItemIndex <= 16) then
     Result := Window^.MenuImage
@@ -19944,8 +19944,8 @@ end;""",
 begin
   RestoreFinanceItemBackground(ItemIndex, @Window);
   case ItemIndex of
-    $17: DrawFinanceText($20, 9, Window.ItemLabels^.TakeLoanLabel, Window);
-    $18: DrawFinanceText($21, 9, Window.ItemLabels^.RepayLoanLabel, Window);
+    23: DrawFinanceText(32, 9, Window.ItemLabels^.TakeLoanLabel, Window);
+    24: DrawFinanceText(33, 9, Window.ItemLabels^.RepayLoanLabel, Window);
     $0F: DrawFinanceText(16, 9, Window.CloseLabelBank^.CloseLabel, Window);
   end;
 end;""",
@@ -19959,18 +19959,18 @@ begin
   DestinationDC := GetFinanceItemImageDC(Byte(ItemIndex), Window);
   case ItemIndex of
     5: SourceDC := Graphics.TBitmap(MAP.ShutdownObjects[1]).Canvas.Handle;
-    $17, $18: SourceDC := PFinanceWindowStateView(@Window)^.Bitmaps[7].Canvas.Handle;
-    $14, $12: SourceDC := PFinanceWindowStateView(@Window)^.Bitmaps[8].Canvas.Handle;
-    $15, $13: SourceDC := PFinanceWindowStateView(@Window)^.Bitmaps[10].Canvas.Handle;
-    $F: SourceDC := PFinanceWindowStateView(@Window)^.Bitmaps[9].Canvas.Handle;
+    23, 24: SourceDC := PFinanceWindowStateView(@Window)^.Bitmaps[7].Canvas.Handle;
+    20, 18: SourceDC := PFinanceWindowStateView(@Window)^.Bitmaps[8].Canvas.Handle;
+    21, 19: SourceDC := PFinanceWindowStateView(@Window)^.Bitmaps[10].Canvas.Handle;
+    15: SourceDC := PFinanceWindowStateView(@Window)^.Bitmaps[9].Canvas.Handle;
   end;
   WinProcs.BitBlt(DestinationDC, Window.Items^[ItemIndex].Left, Window.Items^[ItemIndex].Top,
     Window.Items^[ItemIndex].Right - Window.Items^[ItemIndex].Left + 1,
     Window.Items^[ItemIndex].Bottom - Window.Items^[ItemIndex].Top + 1, SourceDC, 0, 0, SRCCOPY);
   case ItemIndex of
-    $17: DrawFinanceText($20, 8, Window.ItemLabels^.TakeLoanLabel, Window);
-    $18: DrawFinanceText($21, 8, Window.ItemLabels^.RepayLoanLabel, Window);
-    $F: DrawFinanceText(16, 8, Window.CloseLabelBank^.CloseLabel, Window);
+    23: DrawFinanceText(32, 8, Window.ItemLabels^.TakeLoanLabel, Window);
+    24: DrawFinanceText(33, 8, Window.ItemLabels^.RepayLoanLabel, Window);
+    15: DrawFinanceText(16, 8, Window.CloseLabelBank^.CloseLabel, Window);
   end;
 end;""",
             "hand-written: pressed finance item bitmap and text; native ShortInt index and one record pointer, measured in docs/findings.md",
@@ -20232,7 +20232,7 @@ end;""",
             r"""procedure RedrawFinanceWindow(var Window: TFinanceInteractionView);
 begin
   HideFinanceValueControls(Window);
-  RestoreFinanceItemBackground($11, @Window);
+  RestoreFinanceItemBackground(17, @Window);
   DrawFinanceViewLabels(Window);
   DrawFinanceAccountValues(Window);
   DrawFinanceHistoryGraphs(Window);
@@ -20265,7 +20265,7 @@ type
     Mode: ShortInt;
     Pad189: array[0..$9D] of Byte;
     Bitmap227: Graphics.TBitmap;
-    Pad22B: array[0..$23] of Byte;
+    Pad22B: array[0..35] of Byte;
     Dispatch: OPTIONEN.TControlDispatchView;
     Pad25A: array[0..$437] of Byte;
     Items: PFinanceItemBoundsTable;
@@ -20284,7 +20284,7 @@ begin
     PFinanceSelectionPaint(@Window)^.Items^[N].Bottom - PFinanceSelectionPaint(@Window)^.Items^[N].Top + 1,
     Src, PFinanceSelectionPaint(@Window)^.Items^[N].Left - PFinanceSelectionPaint(@Window)^.Items^[9].Left,
     PFinanceSelectionPaint(@Window)^.Items^[N].Top - PFinanceSelectionPaint(@Window)^.Items^[9].Top, SRCCOPY);
-  RestoreFinanceReleasedItem($F, Window);
+  RestoreFinanceReleasedItem(15, Window);
   OPTIONEN.PControlDispatchView(@PFinanceSelectionPaint(@Window)^.Dispatch)^.Draw(PFinanceSelectionPaint(@Window)
     ^.MenuImage);
   PFinanceSelectionPaint(@Window)^.MenuImage.Repaint;
@@ -20309,7 +20309,7 @@ end;""",
             "procedure RecordFinanceHistorySample(Window: Pointer);",
             r"""procedure RecordFinanceHistorySample(Window: Pointer);
 type
-  TFinancePlayerCounters = packed record Pad: array[0..$2F] of Byte; Counters: array[1..8] of Byte; end;
+  TFinancePlayerCounters = packed record Pad: array[0..47] of Byte; Counters: array[1..8] of Byte; end;
   PFinancePlayerCounters = ^TFinancePlayerCounters;
 const
   HistorySampleCapacity = 120;
@@ -20443,11 +20443,11 @@ begin
   case Window.ViewMode of
     0:
     begin
-      DrawFinanceText($19, 5, Names.AdvertisingCaptions^[GFX.PByteValue(MAP.ActorStatusPtr)^],
+      DrawFinanceText(25, 5, Names.AdvertisingCaptions^[GFX.PByteValue(MAP.ActorStatusPtr)^],
               PFinanceItemTableView(@Window)^);
-      DrawFinanceText($1A, 4, GFX.FormatScaledInteger(ABRECHNE.ComputeActorCompanyCharge(1)) + ' ' +
+      DrawFinanceText(26, 4, GFX.FormatScaledInteger(ABRECHNE.ComputeActorCompanyCharge(1)) + ' ' +
         PFinanceSummaryLabels(MAP.SharedTextPointers.CommonCaptionsPtr)^[5], PFinanceItemTableView(@Window)^);
-      DrawFinanceText($1B, 5, Names.RenovationCaptions^[RenovationMode.Current], PFinanceItemTableView(@Window)^);
+      DrawFinanceText(27, 5, Names.RenovationCaptions^[RenovationMode.Current], PFinanceItemTableView(@Window)^);
       for ItemIndex := FinanceAccountBalance to FinanceAccountNet do
         if PFinanceCurrentStats(@Window)^.Values[ItemIndex] >= 0 then
           DrawFinanceText(ItemIndex, 4, GFX.FormatScaledInteger(PFinanceCurrentStats(@Window)^.Values[ItemIndex]),
@@ -20549,7 +20549,7 @@ begin
   INFOBOXU.HideInfoBox(@GFX.PByteValue(MAP.InfoBoxFormPtr)^);
   TControl(@Window).Enabled := True;
   PFinanceWindowStateView(@Window)^.SavedMainMenuItemIndex := MAP.MainMenuItemIndex;
-  Window.PressedButton := $11;
+  Window.PressedButton := 17;
   RefreshFinanceAccountTotals(PFinanceWindowStateView(@Window)^);
   TControl(@Window).BringToFront;
   TControl(@Window).Height := PFinanceItemTableView(@Window)^.Items^[0].Bottom - 1;
@@ -20575,7 +20575,7 @@ end;""",
             r"""procedure LoadFinanceWindowData(var Finance: TFinanceItemTableView);
 type
   PFinancePathString = ^String;
-  TFinanceMenuTextLines = array[$1C..$34] of String;
+  TFinanceMenuTextLines = array[28..52] of String;
   PFinanceMenuTextLines = ^TFinanceMenuTextLines;
   TFinanceBoundsWords = array[0..$75, 0..3] of Word;
   PFinanceBoundsWords = ^TFinanceBoundsWords;
@@ -20588,7 +20588,7 @@ begin
   Assign(InputFile, PFinancePathString(@MAP.AuktionTxt)^ + 'Geldmenu.txt');
   Reset(InputFile);
   if not Eof(InputFile) then ReadLn(InputFile, LineText) else Halt(0);
-  for ItemIndex := $1C to $34 do
+  for ItemIndex := 28 to 52 do
   begin
     if not Eof(InputFile) then ReadLn(InputFile, LineText) else Halt(0);
     PFinanceMenuTextLines(Finance.ItemLabels)^[ItemIndex] := LineText;
@@ -20694,7 +20694,7 @@ begin
   DataVal.PNativeFinanceMenuButton(@Finance.MenuButton)^.Initialize(
     @Finance.Bitmaps[13], @Finance.Bitmaps[14],
     PCommonFinanceLabels(MAP.SharedTextPointers.CommonCaptionsPtr)^[21],
-    9, 8, 5, $70, $20);
+    9, 8, 5, $70, 32);
   Finance.Bitmaps[11] := Graphics.TBitmap.Create;
   Finance.Bitmaps[12] := Graphics.TBitmap.Create;
   Finance.Bitmaps[11].LoadFromFile(MAP.BitmapDirectory + 'geldch.BMP');
@@ -20702,16 +20702,16 @@ begin
   DataVal.PNativeFinanceValueToggle(@Finance.ValueToggle)^.Initialize(
     @Finance.Bitmaps[11], @Finance.Bitmaps[12],
     PFinanceWindowLabels(Finance.WindowLabels)^[31],
-    0, 9, $F2, $7C, $82, $12);
+    0, 9, $F2, $7C, $82, 18);
   DataVal.PNativeTextLabel(@Finance.PrimaryCaption)^.Initialize(
     PCommonFinanceLabels(MAP.SharedTextPointers.CommonCaptionsPtr)^[22],
-    0, 9, 10, 124, 200, $12);
+    0, 9, 10, 124, 200, 18);
   DataVal.PNativeTextLabel(@Finance.SecondaryCaption)^.Initialize(
     PCommonFinanceLabels(MAP.SharedTextPointers.CommonCaptionsPtr)^[23],
-    0, 9, 20, 145, 190, $12);
+    0, 9, 20, 145, 190, 18);
   DataVal.PNativeTextLabel(@Finance.ValueCaption)^.Initialize(
     '',
-    2, 9, 266, 145, 104, $12);
+    2, 9, 266, 145, 104, 18);
   TForm(@Window).Width := Finance.ItemBounds^[0].Right + 1;
   TForm(@Window).Top := 0;
   TForm(@Window).Left := Integer(MAP.DisplayWidth) - Integer(Finance.ItemBounds^[0].Right);
@@ -20940,11 +20940,11 @@ end;""",
             """procedure SetActorLoanBalance(Amount: LongInt; Actor: Byte);
 type
   TActorLoanBalanceView = packed record
-    Opaque: array[0..$1B] of Byte;
+    Opaque: array[0..27] of Byte;
     Balances: array[0..8] of LongInt;
   end;
   TActorLoanChargeView = packed record
-    Opaque: array[0..$3B] of Byte;
+    Opaque: array[0..59] of Byte;
     Charges: array[0..8] of LongInt;
   end;
   TLoanChargeParametersView = packed record
@@ -20966,11 +20966,11 @@ end;""",
             """procedure AdjustActorLoanBalance(Amount: LongInt; Actor: Byte);
 type
   TActorLoanBalanceView = packed record
-    Opaque: array[0..$1B] of Byte;
+    Opaque: array[0..27] of Byte;
     Balances: array[0..8] of LongInt;
   end;
   TActorLoanChargeView = packed record
-    Opaque: array[0..$3B] of Byte;
+    Opaque: array[0..59] of Byte;
     Charges: array[0..8] of LongInt;
   end;
   TLoanChargeParametersView = packed record
@@ -20994,7 +20994,7 @@ end;""",
             """function GetActorLoanBalance(Actor: Byte): LongInt;
 type
   TActorLoanBalanceView = packed record
-    Opaque: array[0..$1B] of Byte;
+    Opaque: array[0..27] of Byte;
     Balances: array[0..8] of LongInt;
   end;
 var
@@ -21009,7 +21009,7 @@ end;""",
             """function GetActorLoanInterestCharge(Actor: Byte): LongInt;
 type
   TActorLoanChargeView = packed record
-    Opaque: array[0..$3B] of Byte;
+    Opaque: array[0..59] of Byte;
     Charges: array[0..8] of LongInt;
   end;
 var
@@ -21460,7 +21460,7 @@ type
   TPlayers = array[2..8] of TPlayer;
   PPlayers = ^TPlayers;
   TStorage = packed record
-    Opaque: array[0..$1B] of Byte;
+    Opaque: array[0..27] of Byte;
     Players: PPlayers;
   end;
   TTile = packed record
@@ -21650,7 +21650,7 @@ var
   Found: Boolean;
 begin
   FindPlacementContainingPoint := nil;
-  if MAP.StructureTileKindMap^[XCoord, YCoord] = $1F then
+  if MAP.StructureTileKindMap^[XCoord, YCoord] = 31 then
   begin
     Found := False;
     Current := Head;
@@ -21668,7 +21668,7 @@ begin
     end;
   end;
 end;""",
-            "candidate: return the first packed 13-byte placement containing the signed coordinates only for map subtype $1F; reuse verified GFX tile shape fields",
+            "candidate: return the first packed 13-byte placement containing the signed coordinates only for map subtype 31; reuse verified GFX tile shape fields",
         ),
         (
             "procedure SetClassifiedNodeStateAtPoint(TileY, TileX: SmallInt; NodeState: Byte);",
@@ -21751,8 +21751,8 @@ begin
         Dec(Parent^.Kind12AndFootprintCount);
         GFX.ApplyTileCoarseMapEffect(R, C, $0C, 1);
       end;
-      MAP.StructureTileKindMap^[R, C] := $1F;
-      GFX.ApplyTileCoarseMapEffect(R, C, $1F, 0);
+      MAP.StructureTileKindMap^[R, C] := 31;
+      GFX.ApplyTileCoarseMapEffect(R, C, 31, 0);
       MAP.TileVisualVariantMap^[R, C] := Random(PTileVariantCounts(MAP.TileRenderDefinitionsPtr)^[
         31].Count);
       MAP.TileOwnerIdMap^[R, C] := Actor;
@@ -21766,7 +21766,7 @@ begin
     @SCHLUSS.PPointerSlot(MAP.OverviewMapFormPtr)^);
   RegisterPendingPlacement(Byte(Y), Byte(X), Kind, Code);
 end;""",
-            "candidate: mutate the truncated Byte footprint, preserve old subtype count and per-cell draws, randomize subtype $1F variants, set actor, redraw and insert placement, near",
+            "candidate: mutate the truncated Byte footprint, preserve old subtype count and per-cell draws, randomize subtype 31 variants, set actor, redraw and insert placement, near",
         ),
         (
             "procedure PlaceConstruction(Position: LongInt; Kind, Actor, Code: Byte; Amount: LongInt);",
@@ -21796,7 +21796,7 @@ begin
  if (PInfos(MAP.BuildingAttributesPtr)^[Kind].FC=1) and (Actor=1) then
  begin
   BAUMENU.RemoveBuildMenuChoice(Kind,PByte(MAP.BuildMenuFormPtr)^);
-  MAP.MainMenuItemIndex:=$16;
+  MAP.MainMenuItemIndex:=22;
   DATEN.ToggleSelectedModeButton;
  end;
 end;""",
@@ -21820,10 +21820,10 @@ begin
  begin
   if PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].Count>1 then
    case Kind of
-    $0C,0,$15:Variant:=
+    $0C,0,21:Variant:=
       Byte(LongInt(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].VariantStride)*
         LongInt(Random(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].Count)));
-    $3B:if MAP.TerrainBaseKindMap^[X,Y]=0 then Variant:=1 else Variant:=0;
+    59:if MAP.TerrainBaseKindMap^[X,Y]=0 then Variant:=1 else Variant:=0;
     else Variant:=0;
    end
   else Variant:=0;
@@ -21832,7 +21832,7 @@ begin
    for I:=Byte(X) to Byte(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind]
      .FootprintWidth+X-1) do
    begin
-    GFX.ApplyTileCoarseMapEffect(I,J,$1F,1);
+    GFX.ApplyTileCoarseMapEffect(I,J,31,1);
     MAP.StructureTileKindMap^[I,J]:=Kind;
     MAP.TileVisualVariantMap^[I,J]:=Byte(Word(Variant+I-X)+
       Word(PCompletedPlacementFootprints(MAP.TileRenderDefinitionsPtr)^[Kind].FootprintWidth)*Word(J-Y));
@@ -21863,8 +21863,8 @@ type
  TPlayers=array[2..8]of TPlayer;PPlayers=^TPlayers;
  TMeta=packed record Pad:array[0..5]of Byte;CategoryDebitAmount:SmallInt;Rest:array[0..11]of Byte;end;
  TMetas=array[0..0]of TMeta;PMetas=^TMetas;
- TState=packed record Pad:array[0..$2F]of Byte;C:array[1..8]of Byte;Rest:array[0..79]of Byte;end;PState=^TState;
- TPlayerStorage=packed record Opaque:array[0..$1B]of Byte;Data:PPlayers;end;
+ TState=packed record Pad:array[0..47]of Byte;C:array[1..8]of Byte;Rest:array[0..79]of Byte;end;PState=^TState;
+ TPlayerStorage=packed record Opaque:array[0..27]of Byte;Data:PPlayers;end;
  TKindFlags=packed record Opaque:array[0..$57]of Byte;Values:DataVal.TByteSet;end;
 var
  PlayerStorage:TPlayerStorage absolute MAP.EconomyModelStorage;
@@ -21896,7 +21896,7 @@ type
   Pad:array[0..5]of Byte;FootprintWidth,FootprintHeight:SmallInt;Rest:array[0..5]of Byte;
  end;
  TLineRefreshFootprints=array[0..126]of TLineRefreshFootprint;PLineRefreshFootprints=^TLineRefreshFootprints;
- TFlags=packed record Pad:array[0..$12]of Byte;Values:array[0..7]of Byte;end;
+ TFlags=packed record Pad:array[0..18]of Byte;Values:array[0..7]of Byte;end;
 var
  C,R:SmallInt;P:SCHLUSS.PRegionState;
  Flags:TFlags absolute MAP.EconomyModelStorage;
@@ -21938,7 +21938,7 @@ begin
      GFX.MaxInt32(R1,
      R2)-GFX.MinInt32(R1,
      R2)+1)>GetActorBalance(1)) then
-  begin GFX.ShowStatusMessage($E);MAP.DragPreviewActiveFlag:=0;end
+  begin GFX.ShowStatusMessage(14);MAP.DragPreviewActiveFlag:=0;end
   else
    if UBERMENU.TryPlaceOwnedTileLine(Actor,Byte(R1),Byte(C1),Byte(R2),Byte(C2),R,C,Count) then
    begin
@@ -21964,14 +21964,14 @@ begin
     end;
    end
    else if Actor=1 then
-    if (MAP.StructureTileKindMap^[R1,C1]<>$FF) and (MAP.StructureTileKindMap^[R1,C1]<>$B) and
-      (MAP.StructureTileKindMap^[R1,C1]<>$34) then
+    if (MAP.StructureTileKindMap^[R1,C1]<>$FF) and (MAP.StructureTileKindMap^[R1,C1]<>11) and
+      (MAP.StructureTileKindMap^[R1,C1]<>52) then
      GFX.ShowTileStatusMessage(C1,R1)
     else if (MAP.TerrainBaseKindMap^[R1,
-     C1]>=$37) and (MAP.TerrainBaseKindMap^[R1,
+     C1]>=55) and (MAP.TerrainBaseKindMap^[R1,
      C1]<=$5E) and not(MAP.TerrainBaseKindMap^[R1,
      C1] in SetKinds.Values) then
-     GFX.ShowStatusMessage($1F);
+     GFX.ShowStatusMessage(31);
   Point.X:=R;Point.Y:=C;
  end
  else MAP.DragPreviewActiveFlag:=0;
@@ -22030,7 +22030,7 @@ end;""",
             r"""procedure RemoveLinkedActorsForSelectedKinds(TileY, TileX: Word);
 begin
   case MAP.StructureTileKindMap^[TileX, TileY] of
-    $1A, $0A, $1B, $6D: ANIM.RemoveOriginLinkedActors(TileY, TileX);
+    26, $0A, 27, $6D: ANIM.RemoveOriginLinkedActors(TileY, TileX);
   end;
 end;""",
             "candidate: tile gate at DS:$5508 via MAP.StructureTileKindMap, row stride 251; discard the Boolean from fixup-chain-backed ANIM 17:$2D2A, near",
@@ -22056,8 +22056,8 @@ type
    1:(XY:LongInt);
  end;
  PNode=^TNode;PByte=^Byte;
- TKindA=packed record Pad:array[0..$D]of Byte;Values:DataVal.TByteSet;end;
- TKindB=packed record Pad:array[0..$17]of Byte;Values:DataVal.TByteSet;end;
+ TKindA=packed record Pad:array[0..13]of Byte;Values:DataVal.TByteSet;end;
+ TKindB=packed record Pad:array[0..23]of Byte;Values:DataVal.TByteSet;end;
 var
  Kind,I,J:Byte;Cost:LongInt;At:TPoint;C0,R0:SmallInt;First:TPoint;Node:PNode;Accum:LongInt;
  Pos:TPoint absolute PackedPoint;Here:TPoint absolute R0;
@@ -22075,24 +22075,24 @@ end;
 {$F+}
 begin
  if not GFX.IsValidPackedMapPoint(MAP.PLongIntValue(@Pos.X)^) then
- begin if Actor=1 then GFX.ShowStatusMessage($18);end
+ begin if Actor=1 then GFX.ShowStatusMessage(24);end
  else
  begin
   Kind:=MAP.StructureTileKindMap^[Pos.X,Pos.Y];
   if not(Kind in SetA.Values) then
   begin
    if (Actor<>0) and (MAP.TileOwnerIdMap^[Pos.X,Pos.Y]<>Actor) then
-   begin if Actor=1 then GFX.ShowStatusMessage($17);end
+   begin if Actor=1 then GFX.ShowStatusMessage(23);end
    else
-    if Kind<>$1F then
+    if Kind<>31 then
     begin
      if Kind in SetB.Values then
-     begin if Actor=1 then GFX.ShowStatusMessage($1D);end
+     begin if Actor=1 then GFX.ShowStatusMessage(29);end
      else
      begin
       Cost:=GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].BasePrice div 20;
       if (GetActorBalance(Actor)<Cost) and (Actor=1) then
-      begin GFX.ShowStatusMessage($E);end
+      begin GFX.ShowStatusMessage(14);end
       else
       begin
        AdjustActorBalance(-Cost,Actor);
@@ -22163,13 +22163,13 @@ begin
     end;
   end
   else
-   if (MAP.TerrainBaseKindMap^[Pos.X,Pos.Y]>=$A) and (MAP.TerrainBaseKindMap^[Pos.X,Pos.Y]<=$3A) then
+   if (MAP.TerrainBaseKindMap^[Pos.X,Pos.Y]>=10) and (MAP.TerrainBaseKindMap^[Pos.X,Pos.Y]<=58) then
    begin
     if (Actor<>0) and (MAP.TileOwnerIdMap^[Pos.X,Pos.Y]<>Actor) then
-    begin if Actor=1 then GFX.ShowStatusMessage($17);end
+    begin if Actor=1 then GFX.ShowStatusMessage(23);end
     else
      if (GetActorBalance(Actor)<MAP.ConstructionCosts.DemolitionPerTile) and (Actor=1) then
-     begin GFX.ShowStatusMessage($E);end
+     begin GFX.ShowStatusMessage(14);end
      else
      begin
       AdjustActorBalance(-MAP.ConstructionCosts.DemolitionPerTile,Actor);ANIM.ClearTileActorsAndSpawnKind37(Pos.Y,Pos.X);
@@ -22181,14 +22181,14 @@ begin
        ANIM.SpawnFloatingValueIndicator(LongInt(Pos),MAP.ConstructionCosts.DemolitionPerTile);
       end;
       MAP.TileOwnerIdMap^[Pos.X,Pos.Y]:=0;
-      if (MAP.TerrainBaseKindMap^[Pos.X,Pos.Y]>=$37) and (MAP.TerrainBaseKindMap^[Pos.X,Pos.Y]<=$3A) then
+      if (MAP.TerrainBaseKindMap^[Pos.X,Pos.Y]>=55) and (MAP.TerrainBaseKindMap^[Pos.X,Pos.Y]<=58) then
       begin
        MAP.StructureTileKindMap^[Pos.X,Pos.Y]:=$FF;
-       case MAP.TerrainBaseKindMap^[Pos.X,Pos.Y]-$37 of
-        0:MAP.TerrainBaseKindMap^[Pos.X,Pos.Y]:=$3B;
-        1:MAP.TerrainBaseKindMap^[Pos.X,Pos.Y]:=$3D;
-        2:MAP.TerrainBaseKindMap^[Pos.X,Pos.Y]:=$3C;
-        3:MAP.TerrainBaseKindMap^[Pos.X,Pos.Y]:=$3E;
+       case MAP.TerrainBaseKindMap^[Pos.X,Pos.Y]-55 of
+        0:MAP.TerrainBaseKindMap^[Pos.X,Pos.Y]:=59;
+        1:MAP.TerrainBaseKindMap^[Pos.X,Pos.Y]:=61;
+        2:MAP.TerrainBaseKindMap^[Pos.X,Pos.Y]:=60;
+        3:MAP.TerrainBaseKindMap^[Pos.X,Pos.Y]:=62;
        end;
       end
       else MAP.RefreshTerrainTile(Byte(Pos.X),Byte(Pos.Y));
@@ -22201,7 +22201,7 @@ begin
    else if (MAP.TerrainBaseKindMap^[Pos.X,Pos.Y]>=$5F) and (MAP.TerrainBaseKindMap^[Pos.X,Pos.Y]<=$64) then
    begin
     if (Actor<>0) and (MAP.TileOwnerIdMap^[Pos.X,Pos.Y]<>Actor) then
-    begin if Actor=1 then GFX.ShowStatusMessage($17);end
+    begin if Actor=1 then GFX.ShowStatusMessage(23);end
     else
     begin
      Accum:=0;Here:=Pos;First:=Pos;
@@ -22241,7 +22241,7 @@ begin
       SmallInt(GFX.MaxInt32(First.X,R0)+1),SmallInt(GFX.MaxInt32(First.Y,C0)+1),@PByte(MAP.OverviewMapFormPtr)^);
     end;
    end
-   else if Actor=1 then GFX.ShowStatusMessage($18);
+   else if Actor=1 then GFX.ShowStatusMessage(24);
  end;
 end;""",
             "candidate: demolish completed or pending footprints, ordinary road cells and linked strips with native owner/budget checks, notifications, map layers and lexical running total; retain the public packed coordinate pointer ABI",
@@ -22429,9 +22429,9 @@ end;""",
             r"""procedure RefreshMenu;
 type
   TMenuRefreshView = packed record
-    Pad: array[0..$28] of Byte;
+    Pad: array[0..40] of Byte;
     RefreshGateByte: Byte;
-    SkippedBeforeImage: array[$2A..$17B] of Byte;
+    SkippedBeforeImage: array[42..$17B] of Byte;
     Image: TControl;
   end;
   PMenuRefreshView = ^TMenuRefreshView;
@@ -22497,7 +22497,7 @@ end;""",
             r"""procedure TMenuDecreaseButton.Activate;
 type
   TMenuEntryPriceView = packed record
-    PadBeforeFee: array[0..$11] of Byte;
+    PadBeforeFee: array[0..17] of Byte;
     Fee, Price: LongInt;
   end;
   PMenuEntryPriceView = ^TMenuEntryPriceView;
@@ -22529,7 +22529,7 @@ end;""",
 type
   TMenuEntryPricingView = packed record
     BuildingKind: Byte;
-    PadBeforeFee: array[$1..$11]of Byte;
+    PadBeforeFee: array[$1..17]of Byte;
     Fee, Price: LongInt;
   end;
   PMenuEntryPricingView = ^TMenuEntryPricingView;
@@ -22589,7 +22589,7 @@ type
     X,Y:Integer;
     State:Byte;
     Next:PUpperMenuNode;
-    PadC:array[$C..$14]of Byte;
+    PadC:array[12..20]of Byte;
     CapacityPercent:Byte;
     Price:LongInt;
   end;
@@ -22599,7 +22599,7 @@ type
     Weight:Integer;
     Pad8:array[0..1]of Byte;
     Category:Word;
-    PadC:array[$C..$13]of Byte;
+    PadC:array[12..19]of Byte;
   end;
   TUpperMenuKinds=array[0..0]of TUpperMenuKind;
   PUpperMenuKinds=^TUpperMenuKinds;
@@ -22744,7 +22744,7 @@ type
     Image: TImage;
     Pad180: array[0..$5B5]of Byte;
     Bitmap: Graphics.TBitmap;
-    Pad73A: array[0..$2B]of Byte;
+    Pad73A: array[0..43]of Byte;
     ScrollValue: LongInt;
   end;
   PMenuHeaderView = ^TMenuHeaderView;
@@ -23020,12 +23020,12 @@ begin
     1: GetConstructionBankOffset := $0F;
     2: GetConstructionBankOffset := $5F;
     3: GetConstructionBankOffset := $5F;
-    4, 5: GetConstructionBankOffset := $1E;
+    4, 5: GetConstructionBankOffset := 30;
   else
     GetConstructionBankOffset := 0;
   end;
 end;""",
-            "hand-written: near ret 4 with enter 2, the result slot at bp-2 written by every arm (no second local, no copy): case over the Word result of 0:0x3E0D, cmp ax,5 / ja default and a six-entry table at cs:0x22b2 whose words are 0x22db, 0x22e2, 0x22e9, 0x22f0, 0x22f7, 0x22f7, so labels 4 and 5 share the $1E block and only the else sits apart at +0x40; arms 0, $0F, $5F, $5F, $1E (the zero arms lower to xor ax,ax then store, the rest to an immediate store), near",
+            "hand-written: near ret 4 with enter 2, the result slot at bp-2 written by every arm (no second local, no copy): case over the Word result of 0:0x3E0D, cmp ax,5 / ja default and a six-entry table at cs:0x22b2 whose words are 0x22db, 0x22e2, 0x22e9, 0x22f0, 0x22f7, 0x22f7, so labels 4 and 5 share the 30 block and only the else sits apart at +0x40; arms 0, $0F, $5F, $5F, 30 (the zero arms lower to xor ax,ax then store, the rest to an immediate store), near",
         ),
         # Native provider is called directly.
         (
@@ -23036,31 +23036,31 @@ var
   M: Word;
 begin
   N := 0;
-  if ReadBoundedTerrainBaseKind(TileX, TileY) >= $37 then
+  if ReadBoundedTerrainBaseKind(TileX, TileY) >= 55 then
   begin
     M := ReadBoundedTerrainBaseKind(TileX, TileY);
     case ReadBoundedTerrainBaseKind(TileX, TileY) of
-      $3B:
+      59:
       begin
-        M := $37;
+        M := 55;
         StructureTileKindMap^[TileX, TileY] := $0B;
         TileVisualVariantMap^[TileX, TileY] := 0;
       end;
-      $3C:
+      60:
       begin
-        M := $39;
+        M := 57;
         StructureTileKindMap^[TileX, TileY] := $0B;
         TileVisualVariantMap^[TileX, TileY] := 2;
       end;
-      $3D:
+      61:
       begin
-        M := $38;
+        M := 56;
         StructureTileKindMap^[TileX, TileY] := $0B;
         TileVisualVariantMap^[TileX, TileY] := 1;
       end;
-      $3E:
+      62:
       begin
-        M := $3A;
+        M := 58;
         StructureTileKindMap^[TileX, TileY] := $0B;
         TileVisualVariantMap^[TileX, TileY] := 3;
       end;
@@ -23070,32 +23070,32 @@ begin
   else
   begin
     MAP.RefreshTerrainTile(Lo(TileX), Lo(TileY));
-    if ((ReadBoundedTerrainBaseKind(TileX + 1, TileY) >= $0A) and (ReadBoundedTerrainBaseKind(TileX + 1, TileY) <= $3A)) or
+    if ((ReadBoundedTerrainBaseKind(TileX + 1, TileY) >= $0A) and (ReadBoundedTerrainBaseKind(TileX + 1, TileY) <= 58)) or
        ((ReadBoundedTerrainBaseKind(TileX + 1, TileY) >= $5F) and (ReadBoundedTerrainBaseKind(TileX + 1, TileY) <= $64)) then
       N := N + 1;
-    if ((ReadBoundedTerrainBaseKind(TileX, TileY + 1) >= $0A) and (ReadBoundedTerrainBaseKind(TileX, TileY + 1) <= $3A)) or
+    if ((ReadBoundedTerrainBaseKind(TileX, TileY + 1) >= $0A) and (ReadBoundedTerrainBaseKind(TileX, TileY + 1) <= 58)) or
        ((ReadBoundedTerrainBaseKind(TileX, TileY + 1) >= $5F) and (ReadBoundedTerrainBaseKind(TileX, TileY + 1) <= $64)) then
       N := N + 2;
-    if ((ReadBoundedTerrainBaseKind(TileX - 1, TileY) >= $0A) and (ReadBoundedTerrainBaseKind(TileX - 1, TileY) <= $3A)) or
+    if ((ReadBoundedTerrainBaseKind(TileX - 1, TileY) >= $0A) and (ReadBoundedTerrainBaseKind(TileX - 1, TileY) <= 58)) or
        ((ReadBoundedTerrainBaseKind(TileX - 1, TileY) >= $5F) and (ReadBoundedTerrainBaseKind(TileX - 1, TileY) <= $64)) then
       N := N + 4;
-    if ((ReadBoundedTerrainBaseKind(TileX, TileY - 1) >= $0A) and (ReadBoundedTerrainBaseKind(TileX, TileY - 1) <= $3A)) or
+    if ((ReadBoundedTerrainBaseKind(TileX, TileY - 1) >= $0A) and (ReadBoundedTerrainBaseKind(TileX, TileY - 1) <= 58)) or
        ((ReadBoundedTerrainBaseKind(TileX, TileY - 1) >= $5F) and (ReadBoundedTerrainBaseKind(TileX, TileY - 1) <= $64)) then
       N := N + 8;
     case N of
       0: M := $0A;
       1: M := $0B;
       2: M := $0A;
-      3: M := $13;
+      3: M := 19;
       4: M := $0B;
       5: M := $0B;
-      6: M := $12;
+      6: M := 18;
       7: M := $0D;
       8: M := $0A;
-      9: M := $14;
+      9: M := 20;
       10: M := $0A;
       11: M := $0E;
-      12: M := $11;
+      12: M := 17;
       13: M := $0F;
       14: M := $0C;
       15: M := 16;
@@ -23103,7 +23103,7 @@ begin
     SelectConnectedConstructionTile := GetConstructionBankOffset(TileX, TileY) + M;
   end;
 end;""",
-            "hand-written: near ret 4, enter 6 with the result at bp-2, N at bp-4 and M at bp-6, matching 16:0x261A frame for frame. Guard on the first Tile read: >= $37 takes the rewrite branch (M from a second Tile read, then a case over a third read picking $37/$39/$38/$3A for Tile $3B/$3C/$3D/$3E, kind always $0B and fine 0/2/1/3), then Result := M. The else branch calls the 0x3199 import with both coordinates as bytes, then scores the four neighbours into N as bits 1/2/4/8: each neighbour contributes when its Tile lies in $0A..$3A or $5F..$64, four Tile reads apiece in the original, and a 16-entry case over N (table at cs:0x230a, just before the procedure) picks M from $0A..$14, finally Result := GetConstructionBankOffset(A0, A1) + M, near",
+            "hand-written: near ret 4, enter 6 with the result at bp-2, N at bp-4 and M at bp-6, matching 16:0x261A frame for frame. Guard on the first Tile read: >= 55 takes the rewrite branch (M from a second Tile read, then a case over a third read picking 55/57/56/58 for Tile 59/60/61/62, kind always $0B and fine 0/2/1/3), then Result := M. The else branch calls the 0x3199 import with both coordinates as bytes, then scores the four neighbours into N as bits 1/2/4/8: each neighbour contributes when its Tile lies in $0A..58 or $5F..$64, four Tile reads apiece in the original, and a 16-entry case over N (table at cs:0x230a, just before the procedure) picks M from $0A..20, finally Result := GetConstructionBankOffset(A0, A1) + M, near",
         ),
         (
             "function SelectConstructionCrossingTile(TileX, TileY: Word): Word;",
@@ -23126,58 +23126,58 @@ begin
           (ReadBoundedTerrainBaseKind(TileX - 1, TileY) <= $64)) then
       begin
         M := $63;
-        StructureTileKindMap^[TileX, TileY] := $34;
+        StructureTileKindMap^[TileX, TileY] := 52;
         TileVisualVariantMap^[TileX, TileY] := 4;
       end
       else
       begin
         M := $64;
-        StructureTileKindMap^[TileX, TileY] := $34;
+        StructureTileKindMap^[TileX, TileY] := 52;
         TileVisualVariantMap^[TileX, TileY] := 5;
       end;
     0:
     begin
       M := $5F;
-      StructureTileKindMap^[TileX, TileY] := $34;
+      StructureTileKindMap^[TileX, TileY] := 52;
       TileVisualVariantMap^[TileX, TileY] := 0;
     end;
     1:
     begin
       M := $60;
-      StructureTileKindMap^[TileX, TileY] := $34;
+      StructureTileKindMap^[TileX, TileY] := 52;
       TileVisualVariantMap^[TileX, TileY] := 1;
     end;
     2:
     begin
       M := $61;
-      StructureTileKindMap^[TileX, TileY] := $34;
+      StructureTileKindMap^[TileX, TileY] := 52;
       TileVisualVariantMap^[TileX, TileY] := 2;
     end;
     3:
     begin
       M := $62;
-      StructureTileKindMap^[TileX, TileY] := $34;
+      StructureTileKindMap^[TileX, TileY] := 52;
       TileVisualVariantMap^[TileX, TileY] := 3;
     end;
   end;
   SelectConstructionCrossingTile := M;
 end;""",
-            "hand-written: near ret 4, enter 6 with the result at bp-2, a dead local N at bp-4 and M at bp-6; one Tile read of (A0,A1) into M, then a case over the single Chip read (the original keeps that value in AX for the whole dispatch, so the case is one call): the 16 arm is written first and holds the whole neighbour probe - (Fine(A0+1)=4 or 0 or 2) and Tile(A0+1) in $5F..$64, else the same test on A0-1, one shared armA (M:=$63, kind:=$34, fine:=4) and one armB (M:=$64, fine:=5); arms 0..3 write M:=$5F/$60/$61/$62 with fine:=0..3 and always kind:=$34, each grid write is A0*$FB+A1 over the pointer at 0x5508 then 0x5510, near",
+            "hand-written: near ret 4, enter 6 with the result at bp-2, a dead local N at bp-4 and M at bp-6; one Tile read of (A0,A1) into M, then a case over the single Chip read (the original keeps that value in AX for the whole dispatch, so the case is one call): the 16 arm is written first and holds the whole neighbour probe - (Fine(A0+1)=4 or 0 or 2) and Tile(A0+1) in $5F..$64, else the same test on A0-1, one shared armA (M:=$63, kind:=52, fine:=4) and one armB (M:=$64, fine:=5); arms 0..3 write M:=$5F/$60/$61/$62 with fine:=0..3 and always kind:=52, each grid write is A0*$FB+A1 over the pointer at 0x5508 then 0x5510, near",
         ),
         (
             "function CanExtendConstructionDragLine(TileX,TileY:Word):Boolean;",
             r"""function CanExtendConstructionDragLine(TileX,TileY:Word):Boolean;
 begin
-  if ((ReadBoundedStructureTileKind(TileX,TileY)=$FF) or (ReadBoundedStructureTileKind(TileX,TileY)=$C)) and
+  if ((ReadBoundedStructureTileKind(TileX,TileY)=$FF) or (ReadBoundedStructureTileKind(TileX,TileY)=12)) and
     (ReadBoundedTerrainBaseKind(TileX,TileY)<>3) and (ReadBoundedTerrainBaseKind(TileX,TileY)<>2) and
     ((PointerInput.DragStartTerrainKind=0) or
      (PointerInput.DragStartTerrainKind=1) or
      (PointerInput.DragStartTerrainKind=4) or
      (PointerInput.DragStartTerrainKind=5) or
-     ((PointerInput.DragStartTerrainKind>=$A) and
-       (PointerInput.DragStartTerrainKind<=$3A)) or
-     ((PointerInput.DragStartTerrainKind>=$3B) and
-       (PointerInput.DragStartTerrainKind<=$3E))) then
+     ((PointerInput.DragStartTerrainKind>=10) and
+       (PointerInput.DragStartTerrainKind<=58)) or
+     ((PointerInput.DragStartTerrainKind>=59) and
+       (PointerInput.DragStartTerrainKind<=62))) then
   begin
     if ReadBoundedTerrainSlopeKind(TileX,TileY)<>16 then
       case ReadBoundedTerrainSlopeKind(TileX,TileY) of
@@ -23187,12 +23187,12 @@ begin
         3:if DragPreviewStartX=TileX then CanExtendConstructionDragLine:=True else CanExtendConstructionDragLine:=False;
       else CanExtendConstructionDragLine:=False;
       end
-    else if ReadBoundedTerrainBaseKind(TileX,TileY)>=$3A then
+    else if ReadBoundedTerrainBaseKind(TileX,TileY)>=58 then
       case ReadBoundedTerrainBaseKind(TileX,TileY) of
-        $3B:if DragPreviewStartY=TileY then CanExtendConstructionDragLine:=True else CanExtendConstructionDragLine:=False;
-        $3C:if DragPreviewStartY=TileY then CanExtendConstructionDragLine:=True else CanExtendConstructionDragLine:=False;
-        $3D:if DragPreviewStartX=TileX then CanExtendConstructionDragLine:=True else CanExtendConstructionDragLine:=False;
-        $3E:if DragPreviewStartX=TileX then CanExtendConstructionDragLine:=True else CanExtendConstructionDragLine:=False;
+        59:if DragPreviewStartY=TileY then CanExtendConstructionDragLine:=True else CanExtendConstructionDragLine:=False;
+        60:if DragPreviewStartY=TileY then CanExtendConstructionDragLine:=True else CanExtendConstructionDragLine:=False;
+        61:if DragPreviewStartX=TileX then CanExtendConstructionDragLine:=True else CanExtendConstructionDragLine:=False;
+        62:if DragPreviewStartX=TileX then CanExtendConstructionDragLine:=True else CanExtendConstructionDragLine:=False;
       else CanExtendConstructionDragLine:=False;
       end
     else CanExtendConstructionDragLine:=True;
@@ -23205,7 +23205,7 @@ end;""",
             "function CanPlaceConstructionGroundTile(TileX, TileY: Word): Boolean;",
             r"""function CanPlaceConstructionGroundTile(TileX, TileY: Word): Boolean;
 begin
-  if ((ReadBoundedStructureTileKind(TileX, TileY) = $FF) or (ReadBoundedStructureTileKind(TileX, TileY) = $C)) and
+  if ((ReadBoundedStructureTileKind(TileX, TileY) = $FF) or (ReadBoundedStructureTileKind(TileX, TileY) = 12)) and
      ((ReadBoundedTerrainBaseKind(TileX, TileY) <> 3) and (ReadBoundedTerrainBaseKind(TileX, TileY) <> 2)) then
     if (ReadBoundedTerrainSlopeKind(TileX, TileY) = 16) or (ReadBoundedTerrainSlopeKind(TileX, TileY) = 0) or
        (ReadBoundedTerrainSlopeKind(TileX, TileY) = 1) or (ReadBoundedTerrainSlopeKind(TileX, TileY) = 2) or
@@ -23216,7 +23216,7 @@ begin
   else
     CanPlaceConstructionGroundTile := False;
 end;""",
-            "hand-written: far retf 4, enter 2, Boolean result slot bp-1; one short-circuit chain over three segment-0 readers: kind 0:0x3DC9 tested $FF then $C (the true arm jumps past the second call), tile 0:0x3E0D tested 3 then 2 with both failures landing on the outer else, chip 0:0x3E8D tested 16, 0 (or ax,ax), 1, 2, 3 into the True site and anything else into its own False site; three result sites at 147/153/159, round 713 decode",
+            "hand-written: far retf 4, enter 2, Boolean result slot bp-1; one short-circuit chain over three segment-0 readers: kind 0:0x3DC9 tested $FF then 12 (the true arm jumps past the second call), tile 0:0x3E0D tested 3 then 2 with both failures landing on the outer else, chip 0:0x3E8D tested 16, 0 (or ax,ax), 1, 2, 3 into the True site and anything else into its own False site; three result sites at 147/153/159, round 713 decode",
         ),
         (
             "function CanPlaceConstructionCrossingTile(TileX, TileY: Word): Boolean;",
@@ -23250,43 +23250,43 @@ begin
     begin
       TileVisualVariantMap^[TileX, TileY] := 0;
       StructureTileKindMap^[TileX, TileY] := $FF;
-      TerrainBaseKindMap^[TileX, TileY] := GetConstructionBankOffset(TileX, TileY) + $15;
+      TerrainBaseKindMap^[TileX, TileY] := GetConstructionBankOffset(TileX, TileY) + 21;
     end;
     if ReadBoundedTerrainSlopeKind(TileX, TileY) = 1 then
     begin
       TileVisualVariantMap^[TileX, TileY] := 0;
       StructureTileKindMap^[TileX, TileY] := $FF;
-      TerrainBaseKindMap^[TileX, TileY] := GetConstructionBankOffset(TileX, TileY) + $16;
+      TerrainBaseKindMap^[TileX, TileY] := GetConstructionBankOffset(TileX, TileY) + 22;
     end;
     if ReadBoundedTerrainSlopeKind(TileX, TileY) = 2 then
     begin
       TileVisualVariantMap^[TileX, TileY] := 0;
       StructureTileKindMap^[TileX, TileY] := $FF;
-      TerrainBaseKindMap^[TileX, TileY] := GetConstructionBankOffset(TileX, TileY) + $17;
+      TerrainBaseKindMap^[TileX, TileY] := GetConstructionBankOffset(TileX, TileY) + 23;
     end;
     if ReadBoundedTerrainSlopeKind(TileX, TileY) = 3 then
     begin
       TileVisualVariantMap^[TileX, TileY] := 0;
       StructureTileKindMap^[TileX, TileY] := $FF;
-      TerrainBaseKindMap^[TileX, TileY] := GetConstructionBankOffset(TileX, TileY) + $18;
+      TerrainBaseKindMap^[TileX, TileY] := GetConstructionBankOffset(TileX, TileY) + 24;
     end;
     if (ReadBoundedTerrainSlopeKind(TileX + 1, TileY) = 16) and (ReadBoundedTerrainBaseKind(TileX + 1, TileY) >= $0A) and
-       (ReadBoundedTerrainBaseKind(TileX + 1, TileY) <= $3A) then
+       (ReadBoundedTerrainBaseKind(TileX + 1, TileY) <= 58) then
       TerrainBaseKindMap^[TileX + 1, TileY] := SelectConnectedConstructionTile(TileX + 1, TileY);
     if (ReadBoundedTerrainSlopeKind(TileX - 1, TileY) = 16) and (ReadBoundedTerrainBaseKind(TileX - 1, TileY) >= $0A) and
-       (ReadBoundedTerrainBaseKind(TileX - 1, TileY) <= $3A) then
+       (ReadBoundedTerrainBaseKind(TileX - 1, TileY) <= 58) then
       TerrainBaseKindMap^[TileX - 1, TileY] := SelectConnectedConstructionTile(TileX - 1, TileY);
     if (ReadBoundedTerrainSlopeKind(TileX, TileY + 1) = 16) and (ReadBoundedTerrainBaseKind(TileX, TileY + 1) >= $0A) and
-       (ReadBoundedTerrainBaseKind(TileX, TileY + 1) <= $3A) then
+       (ReadBoundedTerrainBaseKind(TileX, TileY + 1) <= 58) then
       TerrainBaseKindMap^[TileX, TileY + 1] := SelectConnectedConstructionTile(TileX, TileY + 1);
     if (ReadBoundedTerrainSlopeKind(TileX, TileY - 1) = 16) and (ReadBoundedTerrainBaseKind(TileX, TileY - 1) >= $0A) and
-       (ReadBoundedTerrainBaseKind(TileX, TileY - 1) <= $3A) then
+       (ReadBoundedTerrainBaseKind(TileX, TileY - 1) <= 58) then
       TerrainBaseKindMap^[TileX, TileY - 1] := SelectConnectedConstructionTile(TileX, TileY - 1);
     PrimaryActorTileStateMap^[TileX, TileY] := $FF;
     SecondaryActorTileStateMap^[TileX, TileY] := $FF;
   end;
 end;""",
-            "hand-written: far retf 4 with push bp / mov bp,sp and no frame, params A0 at bp+8 and A1 at bp+6, body 301 instructions over 862 bytes. One guard: CanPlaceConstructionGroundTile decides the whole body, and because the false path is 840 bytes away D1 emits the short jne over a long jmp rather than one wide je. Inside, five sequential Chip tests (16, 0, 1, 2, 3) each clear TileVisualVariantMap, stamp $FF on StructureTileKindMap and write TerrainBaseKindMap from either SelectConnectedConstructionTile (16) or GetConstructionBankOffset plus $15..$18; then the four neighbour probes of 16:0x302A again (Chip = 16 and Tile in $0A..$3A) writing the neighbour TerrainBaseKindMap cells; then PrimaryActorTileStateMap and SecondaryActorTileStateMap cells := $FF, which is where every failed probe jumps to. Grid index is the usual A0*$FB+A1 over the pointers at 0x5510, 0x5508, 0x5504, 0x551C and 0x5520",
+            "hand-written: far retf 4 with push bp / mov bp,sp and no frame, params A0 at bp+8 and A1 at bp+6, body 301 instructions over 862 bytes. One guard: CanPlaceConstructionGroundTile decides the whole body, and because the false path is 840 bytes away D1 emits the short jne over a long jmp rather than one wide je. Inside, five sequential Chip tests (16, 0, 1, 2, 3) each clear TileVisualVariantMap, stamp $FF on StructureTileKindMap and write TerrainBaseKindMap from either SelectConnectedConstructionTile (16) or GetConstructionBankOffset plus 21..24; then the four neighbour probes of 16:0x302A again (Chip = 16 and Tile in $0A..58) writing the neighbour TerrainBaseKindMap cells; then PrimaryActorTileStateMap and SecondaryActorTileStateMap cells := $FF, which is where every failed probe jumps to. Grid index is the usual A0*$FB+A1 over the pointers at 0x5510, 0x5508, 0x5504, 0x551C and 0x5520",
         ),
         (
             "procedure RefreshConstructionTileAndNeighbors(TileX, TileY: Word);",
@@ -23299,38 +23299,38 @@ begin
     SecondaryActorTileStateMap^[TileX, TileY] := $FF;
   end;
   if (ReadBoundedTerrainSlopeKind(TileX + 1, TileY) = 16) and (ReadBoundedTerrainBaseKind(TileX + 1, TileY) >= $0A) and
-     (ReadBoundedTerrainBaseKind(TileX + 1, TileY) <= $3A) then
+     (ReadBoundedTerrainBaseKind(TileX + 1, TileY) <= 58) then
     TerrainBaseKindMap^[TileX + 1, TileY] := SelectConnectedConstructionTile(TileX + 1, TileY);
   if (ReadBoundedTerrainSlopeKind(TileX - 1, TileY) = 16) and (ReadBoundedTerrainBaseKind(TileX - 1, TileY) >= $0A) and
-     (ReadBoundedTerrainBaseKind(TileX - 1, TileY) <= $3A) then
+     (ReadBoundedTerrainBaseKind(TileX - 1, TileY) <= 58) then
     TerrainBaseKindMap^[TileX - 1, TileY] := SelectConnectedConstructionTile(TileX - 1, TileY);
   if (ReadBoundedTerrainSlopeKind(TileX, TileY + 1) = 16) and (ReadBoundedTerrainBaseKind(TileX, TileY + 1) >= $0A) and
-     (ReadBoundedTerrainBaseKind(TileX, TileY + 1) <= $3A) then
+     (ReadBoundedTerrainBaseKind(TileX, TileY + 1) <= 58) then
     TerrainBaseKindMap^[TileX, TileY + 1] := SelectConnectedConstructionTile(TileX, TileY + 1);
   if (ReadBoundedTerrainSlopeKind(TileX, TileY - 1) = 16) and (ReadBoundedTerrainBaseKind(TileX, TileY - 1) >= $0A) and
-     (ReadBoundedTerrainBaseKind(TileX, TileY - 1) <= $3A) then
+     (ReadBoundedTerrainBaseKind(TileX, TileY - 1) <= 58) then
     TerrainBaseKindMap^[TileX, TileY - 1] := SelectConnectedConstructionTile(TileX, TileY - 1);
 end;""",
-            "hand-written: near ret 4 with push bp / mov bp,sp and no frame, so the procedure has no locals at all; params A0 at bp+6 and A1 at bp+4 confirm near. Then-branch: TerrainBaseKindMap cell := the low byte of SelectConstructionCrossingTile (D1 parks it in cl because the address maths burns ax), then PrimaryActorTileStateMap and SecondaryActorTileStateMap cells := $FF. After the center guard, four unconditional sequential neighbour probes, each an and-chain of Chip = 16, Tile >= $0A and Tile <= $3A over (A0+1,A1), (A0-1,A1), (A0,A1+1), (A0,A1-1), each failure jumping to the next probe and each success writing the low byte of the near SelectConnectedConstructionTile into the TerrainBaseKindMap cell at that neighbour; grids are the pointers at 0x5504, 0x551C and 0x5520 with the usual A0*$FB+A1 index, near",
+            "hand-written: near ret 4 with push bp / mov bp,sp and no frame, so the procedure has no locals at all; params A0 at bp+6 and A1 at bp+4 confirm near. Then-branch: TerrainBaseKindMap cell := the low byte of SelectConstructionCrossingTile (D1 parks it in cl because the address maths burns ax), then PrimaryActorTileStateMap and SecondaryActorTileStateMap cells := $FF. After the center guard, four unconditional sequential neighbour probes, each an and-chain of Chip = 16, Tile >= $0A and Tile <= 58 over (A0+1,A1), (A0-1,A1), (A0,A1+1), (A0,A1-1), each failure jumping to the next probe and each success writing the low byte of the near SelectConnectedConstructionTile into the TerrainBaseKindMap cell at that neighbour; grids are the pointers at 0x5504, 0x551C and 0x5520 with the usual A0*$FB+A1 index, near",
         ),
         (
             "procedure RefreshAdjacentConstructionTiles(TileX, TileY: Word);",
             r"""procedure RefreshAdjacentConstructionTiles(TileX, TileY: Word);
 begin
   if (ReadBoundedTerrainSlopeKind(TileX + 1, TileY) = 16) and (ReadBoundedTerrainBaseKind(TileX + 1, TileY) >= $0A) and
-     (ReadBoundedTerrainBaseKind(TileX + 1, TileY) <= $3A) then
+     (ReadBoundedTerrainBaseKind(TileX + 1, TileY) <= 58) then
     TerrainBaseKindMap^[TileX + 1, TileY] := SelectConnectedConstructionTile(TileX + 1, TileY);
   if (ReadBoundedTerrainSlopeKind(TileX - 1, TileY) = 16) and (ReadBoundedTerrainBaseKind(TileX - 1, TileY) >= $0A) and
-     (ReadBoundedTerrainBaseKind(TileX - 1, TileY) <= $3A) then
+     (ReadBoundedTerrainBaseKind(TileX - 1, TileY) <= 58) then
     TerrainBaseKindMap^[TileX - 1, TileY] := SelectConnectedConstructionTile(TileX - 1, TileY);
   if (ReadBoundedTerrainSlopeKind(TileX, TileY + 1) = 16) and (ReadBoundedTerrainBaseKind(TileX, TileY + 1) >= $0A) and
-     (ReadBoundedTerrainBaseKind(TileX, TileY + 1) <= $3A) then
+     (ReadBoundedTerrainBaseKind(TileX, TileY + 1) <= 58) then
     TerrainBaseKindMap^[TileX, TileY + 1] := SelectConnectedConstructionTile(TileX, TileY + 1);
   if (ReadBoundedTerrainSlopeKind(TileX, TileY - 1) = 16) and (ReadBoundedTerrainBaseKind(TileX, TileY - 1) >= $0A) and
-     (ReadBoundedTerrainBaseKind(TileX, TileY - 1) <= $3A) then
+     (ReadBoundedTerrainBaseKind(TileX, TileY - 1) <= 58) then
     TerrainBaseKindMap^[TileX, TileY - 1] := SelectConnectedConstructionTile(TileX, TileY - 1);
 end;""",
-            "hand-written: far retf 4 with push bp / mov bp,sp and no frame, params A0 at bp+8 and A1 at bp+6 behind the return address, so the body has no locals; the four neighbour probes of 16:0x2E6A repeated here with only the TerrainBaseKindMap grid written, each an and-chain of Chip = 16, Tile >= $0A and Tile <= $3A and each failure jumping straight to the next probe (0x5C, 0xB5, 0x10E, then the epilogue at 0x167), each success storing the low byte of the near SelectConnectedConstructionTile at that neighbour, index A0*$FB+A1 over the pointer at 0x5504",
+            "hand-written: far retf 4 with push bp / mov bp,sp and no frame, params A0 at bp+8 and A1 at bp+6 behind the return address, so the body has no locals; the four neighbour probes of 16:0x2E6A repeated here with only the TerrainBaseKindMap grid written, each an and-chain of Chip = 16, Tile >= $0A and Tile <= 58 and each failure jumping straight to the next probe (0x5C, 0xB5, 0x10E, then the epilogue at 0x167), each success storing the low byte of the near SelectConnectedConstructionTile at that neighbour, index A0*$FB+A1 over the pointer at 0x5504",
         ),
         (
             "procedure BeginConstructionLineDrag;",
@@ -23679,19 +23679,19 @@ type
 var
   ActorIndex: Integer;
 begin
-  for ActorIndex := $24 to $2E do
+  for ActorIndex := 36 to 46 do
     if PFloatingValueSlotViews(Slots)^[ActorIndex].Kind = 0 then
     begin
       PFloatingValueSlotViews(Slots)^[ActorIndex].Kind := 1;
       PFloatingValueSlotViews(Slots)^[ActorIndex].Position := Position;
-      PFloatingValueSlotViews(Slots)^[ActorIndex].OffsetY := $F;
+      PFloatingValueSlotViews(Slots)^[ActorIndex].OffsetY := 15;
       PFloatingValueSlotViews(Slots)^[ActorIndex].UnknownFlag14 := 1;
       PFloatingValueSlotViews(Slots)^[ActorIndex].SkipOcclusionAndTileCleanup := 1;
       PFloatingValueSlotViews(Slots)^[ActorIndex].Visible := 1;
       PFloatingValueSlotViews(Slots)^[ActorIndex].KindSpecificState := 0;
       PFloatingValueSlotViews(Slots)^[ActorIndex].Value := Value;
       PFloatingValueSlotViews(Slots)^[ActorIndex].SpriteIndex := 0;
-      ActorIndex := $2E;
+      ActorIndex := 46;
     end;
 end;""",
             "shape only: 60 instructions, 0 call(s), absolute address means it is not expressible, pops 4 word(s)",
@@ -23700,7 +23700,7 @@ end;""",
             "procedure SpawnActorAtPosition(Position: LongInt; Kind: Word);",
             r"""procedure SpawnActorAtPosition(Position: LongInt; Kind: Word);
 type
-  TSpawnTrack = packed record Prefix: array[0..$21] of Byte; Position: LongInt; Tail: Word; end;
+  TSpawnTrack = packed record Prefix: array[0..33] of Byte; Position: LongInt; Tail: Word; end;
   TSpawnTracks = array[0..1600] of TSpawnTrack;
   PSpawnTracks = ^TSpawnTracks;
   TSpawnLookupView = packed record
@@ -23714,7 +23714,7 @@ type
     Prefix: array[0..$1CF] of Byte;
     Rows: array[-40..215] of TSpawnVehicle;
   end;
-  TSpawnTarget = packed record Prefix: array[0..$1D] of Byte; Position: LongInt; Tail: array[0..5] of Byte; end;
+  TSpawnTarget = packed record Prefix: array[0..29] of Byte; Position: LongInt; Tail: array[0..5] of Byte; end;
   TSpawnTargets = array[0..1600] of TSpawnTarget;
   PSpawnTargets = ^TSpawnTargets;
 var
@@ -23734,7 +23734,7 @@ begin
   if (Kind <> 7) and (Kind <> 8) and (Kind <> 9) and (Kind <> 46) then
   begin
     UsedHighWaterSlot := False;
-    for ActorIndex := $2F to Integer(ActorSlotHighWater) do
+    for ActorIndex := 47 to Integer(ActorSlotHighWater) do
       if (PSignedActorSlots(Slots)^[ActorIndex].Kind = 0) and (ActorIndex < $578) then
       begin
         if DataVal.ActorProcessingOptions.AnimationsEnabled <> 0 then
@@ -25090,10 +25090,10 @@ var
   ActorIndex: Integer;
 begin
   RemoveFirstOriginLinkedActor := False;
-  for ActorIndex := $2F to ActorSlotHighWater do
+  for ActorIndex := 47 to ActorSlotHighWater do
     with PSignedActorSlots(Slots)^[ActorIndex] do
       case Kind of
-        $11, $12, $13, $14, $15, $16:
+        17, 18, 19, 20, 21, 22:
           if (OriginX = OriginTileX) and (OriginY = OriginTileY) then
           begin
             ClearActorTransitionTileLayers(ActorIndex);
@@ -25102,7 +25102,7 @@ begin
             PrimaryActorTileStateMap^[TileX, TileY] := $FF;
             ActorIndex := ActorSlotHighWater;
           end;
-        $20, $21:
+        32, 33:
           if (OriginX = OriginTileX) and (OriginY = OriginTileY) then
           begin
             RemoveActorSlot(ActorIndex);
@@ -25112,7 +25112,7 @@ begin
           end;
       end;
 end;""",
-            "hand-written: 239 bytes, probe .scratch/seg17-twins4/s17gg.pas to build/bmatch-gg.exe: 81 instructions against 81, the only three diff blocks the two-immediate far-call operand form (9A FFFF 0000 here); frame enter 0xa with the Boolean function result at bp-1, the for-limit snapshot of ActorSlotHighWater at bp-6, I at bp-4 and the with-base cache at bp-8/bp-a; the loop is for I := $2F to ActorSlotHighWater with the entry guard jle and the control variable assigned I := ActorSlotHighWater as the early exit, the case loads the slot kind once into al (six cmp al immediates), the full-function with spills the slot base to the two frame temps and reloads it in the arm, and the match tests take the parameter on the left ((A1 = W22) and (A0 = W24)) so the slot field lands in ax; slot record is TSlotF2 with SmallInt W0/W1 feeding the $FB cell index into PrimaryActorTileStateMap^[W0, W1] := $FF; offsets 0x2c3b size 0xef unique to this segment, original callers 1:0x15dd and 1:0x16be are unrecovered, so the init block keeps it alive; declaration retyped from procedure to function because the epilogue sets al from bp-1",
+            "hand-written: 239 bytes, probe .scratch/seg17-twins4/s17gg.pas to build/bmatch-gg.exe: 81 instructions against 81, the only three diff blocks the two-immediate far-call operand form (9A FFFF 0000 here); frame enter 0xa with the Boolean function result at bp-1, the for-limit snapshot of ActorSlotHighWater at bp-6, I at bp-4 and the with-base cache at bp-8/bp-a; the loop is for I := 47 to ActorSlotHighWater with the entry guard jle and the control variable assigned I := ActorSlotHighWater as the early exit, the case loads the slot kind once into al (six cmp al immediates), the full-function with spills the slot base to the two frame temps and reloads it in the arm, and the match tests take the parameter on the left ((A1 = W22) and (A0 = W24)) so the slot field lands in ax; slot record is TSlotF2 with SmallInt W0/W1 feeding the $FB cell index into PrimaryActorTileStateMap^[W0, W1] := $FF; offsets 0x2c3b size 0xef unique to this segment, original callers 1:0x15dd and 1:0x16be are unrecovered, so the init block keeps it alive; declaration retyped from procedure to function because the epilogue sets al from bp-1",
         ),
         (
             "function RemoveOriginLinkedActors(OriginY, OriginX: Word): Boolean;",
@@ -25121,17 +25121,17 @@ var
   ActorIndex: Integer;
 begin
   RemoveOriginLinkedActors := False;
-  for ActorIndex := $2F to ActorSlotHighWater do
+  for ActorIndex := 47 to ActorSlotHighWater do
     with PSignedActorSlots(Slots)^[ActorIndex] do
       case Kind of
-        $11, $12, $13, $14, $15, $16:
+        17, 18, 19, 20, 21, 22:
           if (OriginX = OriginTileX) and (OriginY = OriginTileY) then
           begin
             ClearActorTransitionTileLayers(ActorIndex);
             RemoveActorSlot(ActorIndex);
             RemoveOriginLinkedActors := True;
           end;
-        $20, $21:
+        32, 33:
           if (OriginX = OriginTileX) and (OriginY = OriginTileY) then
           begin
             PrimaryActorTileStateMap^[TileX, TileY] := $FF;
@@ -25159,12 +25159,12 @@ type
   PActorRemovalSlots = ^TActorRemovalSlots;
 begin
   case PActorRemovalSlots(Slots)^[ActorIndex].Kind of
-    7, 8, 9, $2E:
+    7, 8, 9, 46:
       begin
         PActorRemovalSlots(Slots)^[ActorIndex].Kind := 0;
         PActorRemovalSlots(Slots)^[ActorIndex + 100].Kind := 0;
       end;
-    $11, $12, $13, $14, $15, $16:
+    17, 18, 19, 20, 21, 22:
       begin
         if PrimaryActorTileStateMap^[PActorRemovalSlots(Slots)^[ActorIndex].OriginTileX,
           PActorRemovalSlots(Slots)^[ActorIndex].OriginTileY] > 0 then
@@ -25176,7 +25176,7 @@ begin
             PActorRemovalSlots(Slots)^[ActorIndex].OriginTileY] := $FF;
         ClearActorTransitionTileLayers(ActorIndex);
       end;
-    $20, $21:
+    32, 33:
       begin
         if PrimaryActorTileStateMap^[PActorRemovalSlots(Slots)^[ActorIndex].OriginTileX,
           PActorRemovalSlots(Slots)^[ActorIndex].OriginTileY] > 0 then
@@ -25200,7 +25200,7 @@ begin
   end;
   PActorRemovalSlots(Slots)^[ActorIndex].Kind := 0;
 end;""",
-            "hand-written: 17:0x2df2 (657 bytes, FAR retf 2, 204 instructions, one Word parameter, no frame) from probe .scratch/seg17-2df2/s17m.pas: a four-group case on Slots[I].B17 whose arms clear the kind at I and I+100, run an occupancy decrement and $FF reset over PrimaryActorTileStateMap[W22, W24] (with ClearActorTransitionTileLayers in the $11..$16 arm only), or in the else arm set PrimaryActorTileStateMap[W0, W1] and SecondaryActorTileStateMap[W0, W1] to $FF behind five range guards, then a common tail clearing B17. The slot record is declared inside the routine with W0 and W1 as SmallInt: Word fields make DCC emit ja/jae/jbe where the target has jg/jge/jle, and the other bodies sharing TActorRuntimeStateView must keep Word. Instruction-for-instruction match at 204 against 204, the only difference the far-call operand this rebuild writes as 9A FFFF 0000; round 714",
+            "hand-written: 17:0x2df2 (657 bytes, FAR retf 2, 204 instructions, one Word parameter, no frame) from probe .scratch/seg17-2df2/s17m.pas: a four-group case on Slots[I].B17 whose arms clear the kind at I and I+100, run an occupancy decrement and $FF reset over PrimaryActorTileStateMap[W22, W24] (with ClearActorTransitionTileLayers in the 17..22 arm only), or in the else arm set PrimaryActorTileStateMap[W0, W1] and SecondaryActorTileStateMap[W0, W1] to $FF behind five range guards, then a common tail clearing B17. The slot record is declared inside the routine with W0 and W1 as SmallInt: Word fields make DCC emit ja/jae/jbe where the target has jg/jge/jle, and the other bodies sharing TActorRuntimeStateView must keep Word. Instruction-for-instruction match at 204 against 204, the only difference the far-call operand this rebuild writes as 9A FFFF 0000; round 714",
         ),
         (
             "procedure RecordActorSortEntry(ActorIndex: Word);",
@@ -25325,8 +25325,8 @@ begin
     PBackgroundSpriteMetricTable(MAP.ActorSpriteMetricsTablePtr)^[PActorBackgroundSlots(
     MAP.Slots)^[ActorIndex].SpriteIndex].MaskY;
   case PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind of
-  $1A, $1B, $1C, $1D, $1E, $1F, $26, $27, $28, $29, $2E, $2F, $30, $31, $32, $33, $34, $3B, $3C,
-    $3D, $3E, $3F, $40, $41, $42, $43, $44, $45, $47, $48, $49, $4A, $4B, $4C, $4D, $4E, $4F, $50:
+  26, 27, 28, 29, 30, 31, 38, 39, 40, 41, 46, 47, 48, 49, 50, 51, 52, 59, 60,
+    61, 62, 63, $40, $41, $42, $43, $44, $45, $47, $48, $49, $4A, $4B, $4C, $4D, $4E, $4F, $50:
     begin
       MAP.ProjectedTileVariant := GetRotatedTileVariant(X, Y);
       MAP.ElevationPixelOffset := Integer(GFX.GetMaxCellHeight(X, Y)) * 9;
@@ -25353,14 +25353,14 @@ begin
   if (PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind = 7) or
      (PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind = 8) or
      (PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind = 9) or
-     (PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind = $2E) then
+     (PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind = 46) then
     MAP.SpriteBackgroundScratch.ScreenY := MAP.SpriteBackgroundScratch.ScreenY + 2000;
   if (PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind = 10) or
      (PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind = 11) or
      (PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind = 12) or
-     (PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind = $2F) then
+     (PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind = 47) then
     MAP.SpriteBackgroundScratch.ScreenY := MAP.SpriteBackgroundScratch.ScreenY + 1000;
-  if Integer(ActorIndex) > $23 then
+  if Integer(ActorIndex) > 35 then
     RecordActorSortEntry(ActorIndex);
 end;""",
             "shape only: 207 instructions, 11 call(s), absolute address means it is not expressible, pops 1 word(s)",
@@ -25838,12 +25838,12 @@ var
   I: Integer;
 begin
   HasAnyActorAtTile := False;
-  for I := $2F to ActorSlotHighWater do
+  for I := 47 to ActorSlotHighWater do
     if (PActorStates(Slots)^[I].Kind <> 0) and (Slots^[I].Coordinate0 = Row) and
        (Slots^[I].Coordinate1 = Col) then
       HasAnyActorAtTile := True;
 end;""",
-            "hand-written: 17:0x4b93 (103 bytes, FAR retf 4, 34 instructions) from probe .scratch/seg17-b93 (B1 shape, byte-identical apart from the global addresses): the object-table scan for a live cell at (Row, Col); Boolean result spilled at [bp-1] (the target ends `mov al,[bp-1]` and all four call sites test `or al,al`), for I := $2F to ActorSlotHighWater with the bound cached at [bp-6] and the signed jg guard, three short-circuit tests each recomputing the 40-byte base, sets the result to True on the first hit; params renamed (Col, Row) because Delphi 1 puts the first formal at the HIGHEST slot, so Row lands at [bp+6] against W0 and Col at [bp+8] against W1, matching 4AE2's W0=Row/W1=Col; round 712",
+            "hand-written: 17:0x4b93 (103 bytes, FAR retf 4, 34 instructions) from probe .scratch/seg17-b93 (B1 shape, byte-identical apart from the global addresses): the object-table scan for a live cell at (Row, Col); Boolean result spilled at [bp-1] (the target ends `mov al,[bp-1]` and all four call sites test `or al,al`), for I := 47 to ActorSlotHighWater with the bound cached at [bp-6] and the signed jg guard, three short-circuit tests each recomputing the 40-byte base, sets the result to True on the first hit; params renamed (Col, Row) because Delphi 1 puts the first formal at the HIGHEST slot, so Row lands at [bp+6] against W0 and Col at [bp+8] against W1, matching 4AE2's W0=Row/W1=Col; round 712",
         ),
         (
             "function GetRotatedTileVariant(TileX, TileY: Word): Byte;",
@@ -25881,7 +25881,7 @@ begin
   PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.Direction8[DataVal.MapFacing,
     PAnimationByteFrameGrid(Table)^[PSignedActorSlots(Slots)^[ActorIndex].KindSpecificState,
       Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue), 2]] +
-    $9B + (Integer(PSignedActorSlots(Slots)^[ActorIndex].Kind) - $11) * 8;
+    $9B + (Integer(PSignedActorSlots(Slots)^[ActorIndex].Kind) - 17) * 8;
   ActorSpriteHalfWidth := PAnimationSpriteDimensionTable(ActorSpriteMetricsTablePtr)^[PSignedActorSlots(
     Slots)^[ActorIndex].SpriteIndex].Width div 2;
   HalfHeight := PAnimationSpriteDimensionTable(ActorSpriteMetricsTablePtr)^[PSignedActorSlots(
@@ -25909,11 +25909,11 @@ begin
   if (DUMMY.ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
       PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) < $0A) or
      ((DUMMY.ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-      PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) > $3A) and
+      PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) > 58) and
       (DUMMY.ReadBoundedStructureTileKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
       PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) <> $0B) and
       (DUMMY.ReadBoundedStructureTileKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-      PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) <> $34)) then
+      PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) <> 52)) then
     MatchesActorStepTerrain := False
   else
     MatchesActorStepTerrain := True;
@@ -25978,9 +25978,9 @@ begin
       0, 9, 10, 12, 16, 22:
         begin
           if (ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-              PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) = $12) or
+              PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) = 18) or
              (ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-              PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) = $21) then
+              PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) = 33) then
           begin
             if not NextTileMatchesAnyLayerState(Direction, ActorIndex, 1, 5, 11, 6, 17, 23) then Result := True;
           end
@@ -25992,9 +25992,9 @@ begin
       1, 5, 6, 13, 17, 23:
         begin
           if (ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-              PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) = $14) or
+              PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) = 20) or
              (ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-              PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) = $23) then
+              PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) = 35) then
           begin
             if not NextTileMatchesAnyLayerState(Direction, ActorIndex, 0, 7, 9, 10, 16, 22) then Result := True;
           end
@@ -26006,9 +26006,9 @@ begin
       2, 4, 11, 14, 19, 21:
         begin
           if (ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-              PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) = $13) or
+              PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) = 19) or
              (ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-              PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) = $22) then
+              PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) = 34) then
           begin
             if not NextTileMatchesAnyLayerState(Direction, ActorIndex, 3, 5, 7, 8, 18, 20) then Result := True;
           end
@@ -26020,9 +26020,9 @@ begin
       3, 7, 8, 15, 18, 20:
         begin
           if (ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-              PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) = $11) or
+              PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) = 17) or
              (ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-              PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) = $20) then
+              PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) = 32) then
           begin
             if not NextTileMatchesAnyLayerState(Direction, ActorIndex, 2, 9, 11, 4, 19, 21) then Result := True;
           end
@@ -26135,8 +26135,8 @@ begin
   if MatchesActorStepTerrain(Direction, ActorIndex) = False then
   begin
     case MotionState of
-      5, 7, 9, $B:
-        if Word(Random($64)) < $3C then
+      5, 7, 9, 11:
+        if Word(Random($64)) < 60 then
         begin
           ClearActorTileLayers(ActorIndex);
           PActorStates(Slots)^[ActorIndex].KindSpecificState := MotionState;
@@ -26159,7 +26159,7 @@ begin
            (PrimaryActorTileStateMap^[PActorStates(Slots)^[ActorIndex].TileX, PActorStates(Slots)^[ActorIndex].TileY] =
              PActorStates(Slots)^[ActorIndex].KindSpecificState)) then
   begin
-    if Word(Random($64)) < $32 then
+    if Word(Random($64)) < 50 then
     begin
       ClearActorTileLayers(ActorIndex);
       PActorStates(Slots)^[ActorIndex].KindSpecificState := MotionState;
@@ -26176,15 +26176,15 @@ begin
   if Random($64) = 1 then
     RemoveActorSlot(ActorIndex);
   case PActorStates(Slots)^[ActorIndex].Kind of
-    $15, $16:
+    21, 22:
       case Random(3) of
         0: PlaySoundEffect(2);
         1: PlaySoundEffect(15);
         2: PlaySoundEffect(44);
       end;
-    $11: PlaySoundEffect(4);
-    $12: PlaySoundEffect(43);
-    $13, $14: PlaySoundEffect(3);
+    17: PlaySoundEffect(4);
+    18: PlaySoundEffect(43);
+    19, 20: PlaySoundEffect(3);
   end;
 end;""",
             "shape only: 46 instructions, 9 call(s), absolute address means it is not expressible, pops 1 word(s)",
@@ -26199,11 +26199,11 @@ var
   J, K: Integer;
   PreviewKind: Word absolute PreviewKindStorage;
 begin
-  for I := $24 to $640 do
+  for I := 36 to $640 do
     if (PSignedActorSlots(Slots)^[I].TileX = TileX) and
        (PSignedActorSlots(Slots)^[I].TileY = TileY) then
       RemoveActorSlot(I);
-  if (ReadBoundedStructureTileKind(TileX, TileY) < $FF) and (ReadBoundedStructureTileKind(TileX, TileY) <> $C) then
+  if (ReadBoundedStructureTileKind(TileX, TileY) < $FF) and (ReadBoundedStructureTileKind(TileX, TileY) <> 12) then
   begin
     GFX.NormalizeMapPoint(MAP.PLongIntValue(@TileX)^, Spot);
     PreviewKind := ReadBoundedStructureTileKind(Spot.X, Spot.Y);
@@ -26215,7 +26215,7 @@ begin
         SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 37);
         PrimaryActorTileStateMap^[X, Y] := $FF;
         SecondaryActorTileStateMap^[X, Y] := $FF;
-        for I := $24 to $640 do
+        for I := 36 to $640 do
           if (PSignedActorSlots(Slots)^[I].TileX = Integer(Spot.X) + J) and
              (PSignedActorSlots(Slots)^[I].TileY = Integer(Spot.Y) + K) then
             case PSignedActorSlots(Slots)^[I].Kind of
@@ -26259,17 +26259,17 @@ type
 var
   I: Word;
 begin
-  for I := $2F to $578 do
+  for I := 47 to $578 do
     if (PVisibleActorSlots(Slots)^[I].TileX >= TileX) and
        (PVisibleActorSlots(Slots)^[I].TileX < PSignedFootprintViews(TileRenderDefinitionsPtr)^[Byte(
          TileKind)].Width + TileX) and
        (PVisibleActorSlots(Slots)^[I].TileY >= TileY) and
        (PVisibleActorSlots(Slots)^[I].TileY < PSignedFootprintViews(TileRenderDefinitionsPtr)^[Byte(
          TileKind)].Height + TileY) and
-       (PVisibleActorSlots(Slots)^[I].Kind = $26) then
+       (PVisibleActorSlots(Slots)^[I].Kind = 38) then
       RemoveActorSlot(I);
 end;""",
-            "hand-written: 17:0x6bac (174 bytes, FAR retf 6, 57 instructions) from probe .scratch/seg17-bac (byte-identical apart from the two global addresses): for I := $2F to $578 with the bound as an immediate and the je/jmp back-edge inversion the 1111-byte body forces, then a five-operand short-circuit and over the 40-byte object (S0 >= A1, S0 < TileRenderDefinitionsPtr^[Byte(A2)].W6 + A1, S1 >= A0, S1 < ...W8 + A0, B17 = $26) whose false arms all jump to the loop test, body RemoveActorSlot(I). Coordinates are SmallInt and the kind is Byte; the slot/cell records are declared inside the routine: Word operands widen the compares to cdq/cmp-dx pairs the target does not have, and the cell stride is 16 with signed fields at +6/+8; round 712",
+            "hand-written: 17:0x6bac (174 bytes, FAR retf 6, 57 instructions) from probe .scratch/seg17-bac (byte-identical apart from the two global addresses): for I := 47 to $578 with the bound as an immediate and the je/jmp back-edge inversion the 1111-byte body forces, then a five-operand short-circuit and over the 40-byte object (S0 >= A1, S0 < TileRenderDefinitionsPtr^[Byte(A2)].W6 + A1, S1 >= A0, S1 < ...W8 + A0, B17 = 38) whose false arms all jump to the loop test, body RemoveActorSlot(I). Coordinates are SmallInt and the kind is Byte; the slot/cell records are declared inside the routine: Word operands widen the compares to cdq/cmp-dx pairs the target does not have, and the cell stride is 16 with signed fields at +6/+8; round 712",
         ),
         (
             "procedure ClearInitialObjectKinds(UnusedFirst, UnusedSecond: Word);",
@@ -26278,7 +26278,7 @@ var
   SlotIndex: Word;
   PreviewKind: Word absolute PreviewKindStorage;
 begin
-  for SlotIndex := 0 to $23 do
+  for SlotIndex := 0 to 35 do
     PObjectSlotViews(Slots)^[SlotIndex].Kind := 0;
   ToolPreviewState.ActorCount := 0;
   PreviewKind := 0;
@@ -26292,7 +26292,7 @@ var
   I: Word;
   PreviewKind: Word absolute PreviewKindStorage;
 begin
-  for I := 0 to $23 do
+  for I := 0 to 35 do
     PSignedActorSlots(Slots)^[I].Kind := 0;
   ToolPreviewState.ActorCount := 0;
   PreviewKind := 0;
@@ -26307,13 +26307,13 @@ var
   HalfHeight: Integer absolute MAP.SpriteHalfHeightStorage;
 begin
   case PSignedActorSlots(Slots)^[ActorIndex].Kind of
-    $22: PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.Direction8[DataVal.MapFacing,
+    34: PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.Direction8[DataVal.MapFacing,
       PAnimationFrames(CompactActorFrameTablePtr)^[PSignedActorSlots(Slots)^[ActorIndex].KindSpecificSelector,
         Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].Direction] + $133;
-    $23: PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.Direction8[DataVal.MapFacing,
+    35: PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.Direction8[DataVal.MapFacing,
       PAnimationFrames(CompactActorFrameTablePtr)^[PSignedActorSlots(Slots)^[ActorIndex].KindSpecificSelector,
         Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].Direction] + $133 + 8;
-    $24: PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.Direction8[DataVal.MapFacing,
+    36: PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.Direction8[DataVal.MapFacing,
       PAnimationFrames(CompactActorFrameTablePtr)^[PSignedActorSlots(Slots)^[ActorIndex].KindSpecificSelector,
         Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].Direction] + $133 + 16;
   end;
@@ -26336,10 +26336,10 @@ end;""",
 var Maps: TAnimationLookupSpan absolute DataVal.Data3200;
 begin
   case PSignedActorSlots(Slots)^[ActorIndex].Kind of
-    $20: PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.Direction8[DataVal.MapFacing,
+    32: PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.Direction8[DataVal.MapFacing,
       PAnimationFrames(CompactActorFrameTablePtr)^[PSignedActorSlots(Slots)^[ActorIndex].KindSpecificSelector,
         Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].Direction] + $123;
-    $21: PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.Direction8[DataVal.MapFacing,
+    33: PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.Direction8[DataVal.MapFacing,
       PAnimationFrames(CompactActorFrameTablePtr)^[PSignedActorSlots(Slots)^[ActorIndex].KindSpecificSelector,
         Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].Direction] + $123 + 8;
   end;
@@ -26362,7 +26362,7 @@ end;""",
 var Maps: TAnimationLookupSpan absolute DataVal.Data3200;
 begin
   case PSignedActorSlots(Slots)^[ActorIndex].KindSpecificSelector of
-    $1B:
+    27:
       begin
         case PSignedActorSlots(Slots)^[ActorIndex].Kind of
           7:
@@ -26388,7 +26388,7 @@ begin
             end;
         end;
       end;
-    $23:
+    35:
       begin
         case PSignedActorSlots(Slots)^[ActorIndex].Kind of
           7:
@@ -26611,7 +26611,7 @@ end;""",
 var
   I: Integer;
 begin
-  for I := $2F to ActorSlotHighWater do
+  for I := 47 to ActorSlotHighWater do
     case PActorStates(Slots)^[I].Kind of
       6, 42, 70, 1, 25, 37, 43, 44, 45:
         ;
@@ -26619,7 +26619,7 @@ begin
       PActorStates(Slots)^[I].Visible := 0;
     end;
 end;""",
-            "hand-written: 17:0x7ee3 (103 bytes, FAR, 41 instructions) from probe .scratch/seg17-w (W3 shape): a case over the 40-byte record's B17 with nine labels and an else that clears B16 to 0, inside for I := $2F to ActorSlotHighWater (Integer gives the observed signed jg guard, the bound cached in the hidden [bp-4] slot, loop test cmp/jne back to the inc); the case lowers to one mov al load plus the cmp al chain, the empty label branch to the single jmp over the else arm; every displacement (7f53/eb03/7420/7502/eb0f/75b2) agrees with the target; round 712",
+            "hand-written: 17:0x7ee3 (103 bytes, FAR, 41 instructions) from probe .scratch/seg17-w (W3 shape): a case over the 40-byte record's B17 with nine labels and an else that clears B16 to 0, inside for I := 47 to ActorSlotHighWater (Integer gives the observed signed jg guard, the bound cached in the hidden [bp-4] slot, loop test cmp/jne back to the inc); the case lowers to one mov al load plus the cmp al chain, the empty label branch to the single jmp over the else arm; every displacement (7f53/eb03/7420/7502/eb0f/75b2) agrees with the target; round 712",
         ),
         (
             "procedure ShowFilteredActorKinds;",
@@ -26627,7 +26627,7 @@ end;""",
 var
   I: Integer;
 begin
-  for I := $2F to ActorSlotHighWater do
+  for I := 47 to ActorSlotHighWater do
     case PActorStates(Slots)^[I].Kind of
       6, 42, 70, 1, 25, 37, 43, 44, 45:
         ;
@@ -26635,7 +26635,7 @@ begin
       PActorStates(Slots)^[I].Visible := 1;
     end;
 end;""",
-            "hand-written: 17:0x7f4a (103 bytes, FAR, 41 instructions) from probe .scratch/seg17-w (W3 shape): the twin of 7ee3 with the else arm storing 1 instead of 0 (mov byte ptr es:[di+0x16], 1); same nine-label case over B17, same for I := $2F to ActorSlotHighWater with the signed jg guard and the [bp-4] bound slot; round 712",
+            "hand-written: 17:0x7f4a (103 bytes, FAR, 41 instructions) from probe .scratch/seg17-w (W3 shape): the twin of 7ee3 with the else arm storing 1 instead of 0 (mov byte ptr es:[di+0x16], 1); same nine-label case over B17, same for I := 47 to ActorSlotHighWater with the signed jg guard and the [bp-4] bound slot; round 712",
         ),
         (
             "procedure RenderAnimationFrame;",
@@ -26648,15 +26648,15 @@ begin
     begin
       SpawnWorldAndViewportActors;
       CollectAndSortVisibleActors;
-      if (SmallInt(ActiveMapToolMode) <= $15) and (SmallInt(ActiveMapToolMode) >= 8) or (ActiveMapToolMode =
+      if (SmallInt(ActiveMapToolMode) <= 21) and (SmallInt(ActiveMapToolMode) >= 8) or (ActiveMapToolMode =
         6) or (ActiveMapToolMode = 7) then
         UpdateMapToolPreview;
       RenderSortedVisibleActors;
-      if (SmallInt(ActiveMapToolMode) <= $15) and (SmallInt(ActiveMapToolMode) >= 8) or (ActiveMapToolMode =
+      if (SmallInt(ActiveMapToolMode) <= 21) and (SmallInt(ActiveMapToolMode) >= 8) or (ActiveMapToolMode =
         6) or (ActiveMapToolMode = 7) then
         RenderConstructionPreview;
       TImage(PAnimationMapWindowView(MainScreenFormPtr)^.MapImage).Refresh;
-      if (SmallInt(ActiveMapToolMode) <= $15) and (SmallInt(ActiveMapToolMode) >= 8) or (ActiveMapToolMode =
+      if (SmallInt(ActiveMapToolMode) <= 21) and (SmallInt(ActiveMapToolMode) >= 8) or (ActiveMapToolMode =
         6) or (ActiveMapToolMode = 7) then
         RestoreObjectBackgroundRects;
       RestoreSortedObjectBackgroundRects;
@@ -26832,7 +26832,7 @@ begin
     PActorSlotInitViews(Slots)^[I].UnknownFlag14 := 1;
     PActorSlotInitViews(Slots)^[I].SkipOcclusionAndTileCleanup := 0;
   end;
-  ActorSlotHighWater := $2F;
+  ActorSlotHighWater := 47;
   SpawnedKind3Count := 0;
   SpawnedKind2Count := 0;
   LoadAnimationDataTables;
@@ -26926,7 +26926,7 @@ end;""",
             r"""procedure ClearActorTransitionTileLayers(Idx: Word);
 begin
   case Table^[PActorFrames(Slots)^[Idx].FrameRow, PActorFrames(Slots)^[Idx].FrameIndex].StepAction of
-    $a:
+    10:
       begin
         if PrimaryActorTileStateMap^[PActorFrames(Slots)^[Idx].TileX + 1, PActorFrames(Slots)^[Idx].TileY] =
           PActorFrames(Slots)^[Idx].FrameRow then
@@ -26937,7 +26937,7 @@ begin
         PrimaryActorTileStateMap^[PActorFrames(Slots)^[Idx].TileX + 1, PActorFrames(Slots)^[Idx].TileY] := $ff;
         SecondaryActorTileStateMap^[PActorFrames(Slots)^[Idx].TileX + 1, PActorFrames(Slots)^[Idx].TileY] := $ff;
       end;
-    $b:
+    11:
       begin
         if PrimaryActorTileStateMap^[PActorFrames(Slots)^[Idx].TileX - 1, PActorFrames(Slots)^[Idx].TileY] =
           PActorFrames(Slots)^[Idx].FrameRow then
@@ -26948,7 +26948,7 @@ begin
         PrimaryActorTileStateMap^[PActorFrames(Slots)^[Idx].TileX - 1, PActorFrames(Slots)^[Idx].TileY] := $ff;
         SecondaryActorTileStateMap^[PActorFrames(Slots)^[Idx].TileX - 1, PActorFrames(Slots)^[Idx].TileY] := $ff;
       end;
-    $c:
+    12:
       begin
         if PrimaryActorTileStateMap^[PActorFrames(Slots)^[Idx].TileX, PActorFrames(Slots)^[Idx].TileY - 1] =
           PActorFrames(Slots)^[Idx].FrameRow then
@@ -26959,7 +26959,7 @@ begin
         PrimaryActorTileStateMap^[PActorFrames(Slots)^[Idx].TileX, PActorFrames(Slots)^[Idx].TileY - 1] := $ff;
         SecondaryActorTileStateMap^[PActorFrames(Slots)^[Idx].TileX, PActorFrames(Slots)^[Idx].TileY - 1] := $ff;
       end;
-    $d:
+    13:
       begin
         if PrimaryActorTileStateMap^[PActorFrames(Slots)^[Idx].TileX, PActorFrames(Slots)^[Idx].TileY + 1] =
           PActorFrames(Slots)^[Idx].FrameRow then
@@ -26994,13 +26994,13 @@ var
 begin
   HasActorSpawnConflict := False;
   case Kind of
-    $11, $12, $13, $14, $15, $16:
+    17, 18, 19, 20, 21, 22:
       begin
         if (PrimaryActorTileStateMap^[Row, Col] <> $ff) or (SecondaryActorTileStateMap^[Row, Col] <> $ff) then
           HasActorSpawnConflict := True;
       end
   else
-    for J := $2f to ActorSlotHighWater do
+    for J := 47 to ActorSlotHighWater do
       if (PActorStates(Slots)^[J].Kind = Kind) and (PActorTiles(Slots)^[J].TileX = Row) and
          (PActorTiles(Slots)^[J].TileY = Col) then
         HasActorSpawnConflict := True;
@@ -27068,7 +27068,7 @@ begin
           while (UBERMENU.CanExtendConstructionDragLine(I, StartY) = True) and (I <= Endpoint.X) do
           begin
             if (DUMMY.ReadBoundedStructureTileKind(I, StartY) = $FF) or (DUMMY.ReadBoundedStructureTileKind(I, StartY) =
-  $C) then
+  12) then
             begin
               N := Preview.Count + 1;
               PPreviewActorSlots(MAP.Slots)^[N].TileX := I;
@@ -27095,7 +27095,7 @@ begin
           while (UBERMENU.CanExtendConstructionDragLine(I, StartY) = True) and (I >= Endpoint.X) do
           begin
             if (DUMMY.ReadBoundedStructureTileKind(I, StartY) = $FF) or (DUMMY.ReadBoundedStructureTileKind(I, StartY) =
-  $C) then
+  12) then
             begin
               N := Preview.Count + 1;
               PPreviewActorSlots(MAP.Slots)^[N].TileX := I;
@@ -27125,7 +27125,7 @@ begin
           while (UBERMENU.CanExtendConstructionDragLine(StartX, J) = True) and (J <= Endpoint.Y) do
           begin
             if (DUMMY.ReadBoundedStructureTileKind(StartX, J) = $FF) or (DUMMY.ReadBoundedStructureTileKind(StartX, J) =
-  $C) then
+  12) then
             begin
               N := Preview.Count + 1;
               PPreviewActorSlots(MAP.Slots)^[N].TileX := StartX;
@@ -27152,7 +27152,7 @@ begin
           while (UBERMENU.CanExtendConstructionDragLine(StartX, J) = True) and (J >= Endpoint.Y) do
           begin
             if (DUMMY.ReadBoundedStructureTileKind(StartX, J) = $FF) or (DUMMY.ReadBoundedStructureTileKind(StartX, J) =
-  $C) then
+  12) then
             begin
               N := Preview.Count + 1;
               PPreviewActorSlots(MAP.Slots)^[N].TileX := StartX;
@@ -27285,16 +27285,16 @@ begin
     if Origin.Y < 0 then Origin.Y := 0;
     if Origin.X > 250 then Origin.X := 250;
     if Origin.Y > 250 then Origin.Y := 250;
-    if (MAP.ActiveMapToolMode = 8) or (MAP.ActiveMapToolMode = $15) then
+    if (MAP.ActiveMapToolMode = 8) or (MAP.ActiveMapToolMode = 21) then
       if (DUMMY.ReadBoundedStructureTileKind(MAP.HoveredTileX, MAP.HoveredTileY) < $FF) and
-         (DUMMY.ReadBoundedStructureTileKind(MAP.HoveredTileX, MAP.HoveredTileY) <> $C) then
+         (DUMMY.ReadBoundedStructureTileKind(MAP.HoveredTileX, MAP.HoveredTileY) <> 12) then
       begin
         GFX.NormalizeMapPoint(MAP.PLongIntValue(@MAP.HoveredTileX)^, PMapPointStorage(@Origin)^);
         PreviewKind := DUMMY.ReadBoundedStructureTileKind(Origin.X, Origin.Y);
       end;
     Preview.Count := 0;
     Invalid := False;
-    if (MAP.ActiveMapToolMode <> 8) and (MAP.ActiveMapToolMode <> 16) and (MAP.ActiveMapToolMode <> $15) then
+    if (MAP.ActiveMapToolMode <> 8) and (MAP.ActiveMapToolMode <> 16) and (MAP.ActiveMapToolMode <> 21) then
     begin
       PreviewKind := SelectedKind;
       if GFX.ValidateTilePlacement(Origin.X, Origin.Y, Byte(PreviewKind), 1, Value) = 0 then
@@ -27311,7 +27311,7 @@ begin
   UBERMENU.CanPlaceConstructionGroundTile(Origin.X, Origin.Y)) and
            not (WORLDOBJ.GetActorBalance(1) < MAP.ConstructionCosts.LinePlacementPerTile) then
         begin
-          if (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] >= $37) and
+          if (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] >= 55) and
              (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] <= $5E) then
             Invalid := not (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] in Restricted.Kinds)
           else
@@ -27321,7 +27321,7 @@ begin
       end
       else Invalid := True;
     end
-    else if MAP.ActiveMapToolMode = $15 then
+    else if MAP.ActiveMapToolMode = 21 then
     begin
       Invalid := True;
       if GFX.IsValidPackedMapPoint(MAP.PLongIntValue(@Origin.X)^) then
@@ -27362,12 +27362,12 @@ begin
                  (PBuildingKinds(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Origin.X, Origin.Y]].Kind = 9) then
                    Invalid := False;
             6:
-              if MAP.StructureTileKindMap^[Origin.X, Origin.Y] = $1F then Invalid := False;
+              if MAP.StructureTileKindMap^[Origin.X, Origin.Y] = 31 then Invalid := False;
             7:
               if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in Existing.Kinds) then Invalid := False;
             8:
-              if (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] >= $A) and
-                 (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] <= $3A) then Invalid := False;
+              if (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] >= 10) and
+                 (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] <= 58) then Invalid := False;
           end;
         end;
     end;
@@ -27377,7 +27377,7 @@ begin
       begin
         N := J + 1 + Integer(PFootprintTable(MAP.TileRenderDefinitionsPtr)^[PreviewKind].Height * Word(I));
         case MAP.ActiveMapToolMode of
-          8, $15:
+          8, 21:
             if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in Existing.Kinds) then
             begin
               if not Invalid then
@@ -27484,7 +27484,7 @@ begin
       ToolPreviewState.ActorCount := 0;
       PMapToolPreviewSlots(Slots)^[0].TileX := HoveredTileX;
       PMapToolPreviewSlots(Slots)^[0].TileY := HoveredTileY;
-      PMapToolPreviewSlots(Slots)^[0].PixelOffsetX := $19;
+      PMapToolPreviewSlots(Slots)^[0].PixelOffsetX := 25;
       PMapToolPreviewSlots(Slots)^[0].PixelOffsetY := 6;
       PMapToolPreviewSlots(Slots)^[0].UnknownFlag14 := 1;
       PMapToolPreviewSlots(Slots)^[0].SkipOcclusionAndTileCleanup := 1;
@@ -27512,7 +27512,7 @@ begin
       PMapToolPreviewSlots(Slots)^[0].Visible := 1;
       SaveActorBackgroundForDrawing(0);
     end;
-    8..$15:
+    8..21:
     begin
       ReadCursorMapCell(HoveredTileX);
       PMapToolPreviewSlots(Slots)^[0].Kind := 0;
@@ -27530,7 +27530,7 @@ begin
         Inc(ToolPreviewState.AnimationFrame);
         if ToolPreviewState.AnimationFrame > 7 then
           ToolPreviewState.AnimationFrame := 0;
-        PMapToolPreviewSlots(Slots)^[0].SpriteIndex := ToolPreviewState.AnimationFrame + $3C;
+        PMapToolPreviewSlots(Slots)^[0].SpriteIndex := ToolPreviewState.AnimationFrame + 60;
         ProjectedTileColumn := (PMapToolPreviewSlots(Slots)^[0].TileX - Integer(ViewportOriginX) -
           (PMapToolPreviewSlots(Slots)^[0].TileY - Integer(ViewportOriginY)) + $3E8) div 2 - $1F4;
         ProjectedTileRow := PMapToolPreviewSlots(Slots)^[0].TileX - Integer(ViewportOriginX) +
@@ -27540,12 +27540,12 @@ begin
         PMapToolPreviewSlots(Slots)^[0].Visible := 1;
         SaveActorBackgroundForDrawing(0);
       end;
-      if ActiveMapToolMode = $15 then
+      if ActiveMapToolMode = 21 then
       begin
         PMapToolPreviewSlots(Slots)^[0].Kind := 16;
         PMapToolPreviewSlots(Slots)^[0].TileX := HoveredTileX;
         PMapToolPreviewSlots(Slots)^[0].TileY := HoveredTileY;
-        PMapToolPreviewSlots(Slots)^[0].PixelOffsetX := $16;
+        PMapToolPreviewSlots(Slots)^[0].PixelOffsetX := 22;
         PMapToolPreviewSlots(Slots)^[0].PixelOffsetY := 0;
         PMapToolPreviewSlots(Slots)^[0].UnknownFlag14 := 1;
         PMapToolPreviewSlots(Slots)^[0].SkipOcclusionAndTileCleanup := 1;
@@ -27565,7 +27565,7 @@ begin
     end;
   end;
 end;""",
-            'hand-written: 780 bytes, push bp frame, far retf, no parameters, 229 instructions (byte_match .scratch/seg18-bm124f.txt: F1 1.00, 229 of 229 shapes, zero mismatches). Same dispatch shape as 155B: an outer case Integer(ActiveMapToolMode) with labels 6 and 7 sharing one arm and 8..$15 selecting the second group, with no trailing goto, so the case-end jump the compiler emits after the arm is the one jump to the exit and a source goto would duplicate it. The arm re-loads ActiveMapToolMode for its inner case of 6 then 7, which picks ToolPreviewState.AnimationFrame + 16 with B17 := $0E or + 8 with B17 := $0F. Both groups rotate ToolPreviewState.AnimationFrame with Inc and an unsigned jbe test back to 0 above 7, and write the same four record stores with group-specific values: $19 and 6 in the arm, 16 and 0 at ActiveMapToolMode = 8, $16 and 0 at $15; B17 takes 0 first, then $0D, $0E, $0F or 16. Three SaveActorBackgroundForDrawing(0) calls and one UpdateConstructionPreview, which is the call that keeps 18:0x0014 referenced. The last arithmetic block subtracts $3E8 where the first two add it. Requires ReadCursorMapCellAbovePointer and ReadCursorMapCell in BAUMENU to declare var A0: both original callees reach "les di, ptr [bp + 6]", a four-byte far pointer, and the call site pushes with mov di, push ds, push di, which DCC emits only for a var or Pointer formal; var A0 still pops four bytes so retf 4 is unchanged',
+            'hand-written: 780 bytes, push bp frame, far retf, no parameters, 229 instructions (byte_match .scratch/seg18-bm124f.txt: F1 1.00, 229 of 229 shapes, zero mismatches). Same dispatch shape as 155B: an outer case Integer(ActiveMapToolMode) with labels 6 and 7 sharing one arm and 8..21 selecting the second group, with no trailing goto, so the case-end jump the compiler emits after the arm is the one jump to the exit and a source goto would duplicate it. The arm re-loads ActiveMapToolMode for its inner case of 6 then 7, which picks ToolPreviewState.AnimationFrame + 16 with B17 := $0E or + 8 with B17 := $0F. Both groups rotate ToolPreviewState.AnimationFrame with Inc and an unsigned jbe test back to 0 above 7, and write the same four record stores with group-specific values: 25 and 6 in the arm, 16 and 0 at ActiveMapToolMode = 8, 22 and 0 at 21; B17 takes 0 first, then $0D, $0E, $0F or 16. Three SaveActorBackgroundForDrawing(0) calls and one UpdateConstructionPreview, which is the call that keeps 18:0x0014 referenced. The last arithmetic block subtracts $3E8 where the first two add it. Requires ReadCursorMapCellAbovePointer and ReadCursorMapCell in BAUMENU to declare var A0: both original callees reach "les di, ptr [bp + 6]", a four-byte far pointer, and the call site pushes with mov di, push ds, push di, which DCC emits only for a var or Pointer formal; var A0 still pops four bytes so retf 4 is unchanged',
         ),
         (
             "procedure RenderConstructionPreview;",
@@ -27601,7 +27601,7 @@ begin
       PPreviewActorViews(Slots)^[0].Unknown16 := 1;
       DrawSceneSprite(0, ToolPreviewState.TileX, ToolPreviewState.TileY, 0, 5, 2, 1);
     end;
-    8..$15:
+    8..21:
     begin
       if ToolPreviewState.ActorCount = 0 then
         goto AfterLoop;
@@ -27619,7 +27619,7 @@ begin
     AfterLoop:
       if ActiveMapToolMode = 8 then
       begin
-        PPreviewActorViews(Slots)^[0].SpriteIndex := ToolPreviewState.AnimationFrame + $3C;
+        PPreviewActorViews(Slots)^[0].SpriteIndex := ToolPreviewState.AnimationFrame + 60;
         ProjectedTileColumn := (PPreviewActorViews(Slots)^[0].X - Integer(ViewportOriginX) -
           (PPreviewActorViews(Slots)^[0].Y - Integer(ViewportOriginY)) + $3E8) div 2 - $1F4;
         ProjectedTileRow := PPreviewActorViews(Slots)^[0].X - Integer(ViewportOriginX) +
@@ -27629,7 +27629,7 @@ begin
         PPreviewActorViews(Slots)^[0].Unknown16 := 1;
         DrawSceneSprite(0, ToolPreviewState.TileX, ToolPreviewState.TileY, 0, 5, 2, 0);
       end;
-      if ActiveMapToolMode = $15 then
+      if ActiveMapToolMode = 21 then
       begin
         PPreviewActorViews(Slots)^[0].SpriteIndex := ToolPreviewState.AnimationFrame + $44;
         ProjectedTileColumn := (PPreviewActorViews(Slots)^[0].X - Integer(ViewportOriginX) -
@@ -27716,7 +27716,7 @@ begin
     $7:
       if not ANIM.HasActorSpawnConflict(TEventCoordPair(P).Y, TEventCoordPair(P).X, $4, 0) then
         ANIM.SpawnActorAtPosition(P, $4);
-    $3A:
+    58:
       if not ANIM.HasActorSpawnConflict(TEventCoordPair(P).Y, TEventCoordPair(P).X, $42, 0) then
         ANIM.SpawnActorAtPosition(P, $42);
     $6:
@@ -27739,31 +27739,31 @@ begin
         end;
       end;
     $57:
-      if not ANIM.HasActorSpawnConflict(TEventCoordPair(P).Y, TEventCoordPair(P).X, $30, 0) then
-        ANIM.SpawnActorAtPosition(P, $30);
+      if not ANIM.HasActorSpawnConflict(TEventCoordPair(P).Y, TEventCoordPair(P).X, 48, 0) then
+        ANIM.SpawnActorAtPosition(P, 48);
     $4E:
       if DUMMY.ReadBoundedTileVisualVariant(TEventCoordPair(P).X, TEventCoordPair(P).Y) = 0 then
       begin
         TEventCoordPair(Q).X := SpawnOffsets[DataVal.MapFacing].X1 + TEventCoordPair(P).X;
         TEventCoordPair(Q).Y := SpawnOffsets[DataVal.MapFacing].Y1 + TEventCoordPair(P).Y;
-        if not ANIM.HasActorSpawnConflict(TEventCoordPair(Q).Y, TEventCoordPair(Q).X, $31, 0) then
-          ANIM.SpawnActorAtPosition(P, $31);
+        if not ANIM.HasActorSpawnConflict(TEventCoordPair(Q).Y, TEventCoordPair(Q).X, 49, 0) then
+          ANIM.SpawnActorAtPosition(P, 49);
       end;
     $50:
       if DUMMY.ReadBoundedTileVisualVariant(TEventCoordPair(P).X, TEventCoordPair(P).Y) = 0 then
       begin
         TEventCoordPair(Q).X := SpawnOffsets[DataVal.MapFacing].X2 + TEventCoordPair(P).X;
         TEventCoordPair(Q).Y := SpawnOffsets[DataVal.MapFacing].Y2 + TEventCoordPair(P).Y;
-        if not ANIM.HasActorSpawnConflict(TEventCoordPair(Q).Y, TEventCoordPair(Q).X, $32, 0) then
-          ANIM.SpawnActorAtPosition(P, $32);
+        if not ANIM.HasActorSpawnConflict(TEventCoordPair(Q).Y, TEventCoordPair(Q).X, 50, 0) then
+          ANIM.SpawnActorAtPosition(P, 50);
       end;
     $46:
       if DUMMY.ReadBoundedTileVisualVariant(TEventCoordPair(P).X, TEventCoordPair(P).Y) = 0 then
       begin
         TEventCoordPair(Q).X := SpawnOffsets[DataVal.MapFacing].X2 + TEventCoordPair(P).X;
         TEventCoordPair(Q).Y := SpawnOffsets[DataVal.MapFacing].Y2 + TEventCoordPair(P).Y;
-        if not ANIM.HasActorSpawnConflict(TEventCoordPair(Q).Y, TEventCoordPair(Q).X, $34, 0) then
-          ANIM.SpawnActorAtPosition(P, $34);
+        if not ANIM.HasActorSpawnConflict(TEventCoordPair(Q).Y, TEventCoordPair(Q).X, 52, 0) then
+          ANIM.SpawnActorAtPosition(P, 52);
       end;
     $41:
       if DUMMY.ReadBoundedTileVisualVariant(TEventCoordPair(P).X, TEventCoordPair(P).Y) = 0 then
@@ -27796,34 +27796,34 @@ begin
       begin
         TEventCoordPair(Q).X := SpawnOffsets[DataVal.MapFacing].X1 + TEventCoordPair(P).X;
         TEventCoordPair(Q).Y := SpawnOffsets[DataVal.MapFacing].Y1 + TEventCoordPair(P).Y;
-        if not ANIM.HasActorSpawnConflict(TEventCoordPair(Q).Y, TEventCoordPair(Q).X, $3B, 0) then
-          ANIM.SpawnActorAtPosition(P, $3B);
+        if not ANIM.HasActorSpawnConflict(TEventCoordPair(Q).Y, TEventCoordPair(Q).X, 59, 0) then
+          ANIM.SpawnActorAtPosition(P, 59);
       end;
-    $37:
+    55:
       if DUMMY.ReadBoundedTileVisualVariant(TEventCoordPair(P).X, TEventCoordPair(P).Y) = 0 then
       begin
         TEventCoordPair(Q).X := SpawnOffsets[DataVal.MapFacing].X2 + TEventCoordPair(P).X;
         TEventCoordPair(Q).Y := SpawnOffsets[DataVal.MapFacing].Y2 + TEventCoordPair(P).Y;
-        if not ANIM.HasActorSpawnConflict(TEventCoordPair(Q).Y, TEventCoordPair(Q).X, $3C, 0) then
-          ANIM.SpawnActorAtPosition(P, $3C);
+        if not ANIM.HasActorSpawnConflict(TEventCoordPair(Q).Y, TEventCoordPair(Q).X, 60, 0) then
+          ANIM.SpawnActorAtPosition(P, 60);
       end;
-    $26:
+    38:
       if DUMMY.ReadBoundedTileVisualVariant(TEventCoordPair(P).X, TEventCoordPair(P).Y) = 0 then
       begin
         TEventCoordPair(Q).X := SpawnOffsets[DataVal.MapFacing].X2 + TEventCoordPair(P).X;
         TEventCoordPair(Q).Y := SpawnOffsets[DataVal.MapFacing].Y2 + TEventCoordPair(P).Y;
-        if not ANIM.HasActorSpawnConflict(TEventCoordPair(Q).Y, TEventCoordPair(Q).X, $3D, 0) then
-          ANIM.SpawnActorAtPosition(P, $3D);
+        if not ANIM.HasActorSpawnConflict(TEventCoordPair(Q).Y, TEventCoordPair(Q).X, 61, 0) then
+          ANIM.SpawnActorAtPosition(P, 61);
       end;
-    $38:
+    56:
       if DUMMY.ReadBoundedTileVisualVariant(TEventCoordPair(P).X, TEventCoordPair(P).Y) = 0 then
       begin
         TEventCoordPair(Q).X := SpawnOffsets[DataVal.MapFacing].X3 + TEventCoordPair(P).X;
         TEventCoordPair(Q).Y := SpawnOffsets[DataVal.MapFacing].Y3 + TEventCoordPair(P).Y;
-        if not ANIM.HasActorSpawnConflict(TEventCoordPair(Q).Y, TEventCoordPair(Q).X, $3E, 0) then
-          ANIM.SpawnActorAtPosition(P, $3E);
+        if not ANIM.HasActorSpawnConflict(TEventCoordPair(Q).Y, TEventCoordPair(Q).X, 62, 0) then
+          ANIM.SpawnActorAtPosition(P, 62);
       end;
-    $27:
+    39:
       if DUMMY.ReadBoundedTileVisualVariant(TEventCoordPair(P).X, TEventCoordPair(P).Y) = 0 then
       begin
         TEventCoordPair(Q).X := SpawnOffsets[DataVal.MapFacing].X2 + TEventCoordPair(P).X;
@@ -27836,42 +27836,42 @@ begin
       begin
         TEventCoordPair(Q).X := SpawnOffsets[DataVal.MapFacing].X1 + TEventCoordPair(P).X;
         TEventCoordPair(Q).Y := SpawnOffsets[DataVal.MapFacing].Y1 + TEventCoordPair(P).Y;
-        if not ANIM.HasActorSpawnConflict(TEventCoordPair(Q).Y, TEventCoordPair(Q).X, $3F, 0) then
-          ANIM.SpawnActorAtPosition(P, $3F);
+        if not ANIM.HasActorSpawnConflict(TEventCoordPair(Q).Y, TEventCoordPair(Q).X, 63, 0) then
+          ANIM.SpawnActorAtPosition(P, 63);
       end;
-    $20:
+    32:
       if DUMMY.ReadBoundedTileVisualVariant(TEventCoordPair(P).X, TEventCoordPair(P).Y) = 0 then
       begin
         TEventCoordPair(Q).X := SpawnOffsets[DataVal.MapFacing].X1 + TEventCoordPair(P).X;
         TEventCoordPair(Q).Y := SpawnOffsets[DataVal.MapFacing].Y1 + TEventCoordPair(P).Y;
-        if not ANIM.HasActorSpawnConflict(TEventCoordPair(Q).Y, TEventCoordPair(Q).X, $1A, 0) then
-          ANIM.SpawnActorAtPosition(P, $1A);
+        if not ANIM.HasActorSpawnConflict(TEventCoordPair(Q).Y, TEventCoordPair(Q).X, 26, 0) then
+          ANIM.SpawnActorAtPosition(P, 26);
       end;
-    $21:
+    33:
       if DUMMY.ReadBoundedTileVisualVariant(TEventCoordPair(P).X, TEventCoordPair(P).Y) = 0 then
       begin
         TEventCoordPair(Q).X := SpawnOffsets[DataVal.MapFacing].X1 + TEventCoordPair(P).X;
         TEventCoordPair(Q).Y := SpawnOffsets[DataVal.MapFacing].Y1 + TEventCoordPair(P).Y;
-        if not ANIM.HasActorSpawnConflict(TEventCoordPair(Q).Y, TEventCoordPair(Q).X, $1B, 0) then
-          ANIM.SpawnActorAtPosition(P, $1B);
+        if not ANIM.HasActorSpawnConflict(TEventCoordPair(Q).Y, TEventCoordPair(Q).X, 27, 0) then
+          ANIM.SpawnActorAtPosition(P, 27);
       end;
-    $14:
-      if not ANIM.HasActorSpawnConflict(TEventCoordPair(P).Y, TEventCoordPair(P).X, $27, 0) then
-        ANIM.SpawnActorAtPosition(P, $27);
-    $17:
+    20:
+      if not ANIM.HasActorSpawnConflict(TEventCoordPair(P).Y, TEventCoordPair(P).X, 39, 0) then
+        ANIM.SpawnActorAtPosition(P, 39);
+    23:
       if DUMMY.ReadBoundedActorTileState(0, TEventCoordPair(P).Y, TEventCoordPair(P).X) = $FF then
-        ANIM.SpawnActorAtPosition(P, $2E);
+        ANIM.SpawnActorAtPosition(P, 46);
     $48:
       if DUMMY.ReadBoundedTileVisualVariant(TEventCoordPair(P).X, TEventCoordPair(P).Y) = 0 then
       begin
         TEventCoordPair(Q).X := SpawnOffsets[DataVal.MapFacing].X1 + TEventCoordPair(P).X;
         TEventCoordPair(Q).Y := SpawnOffsets[DataVal.MapFacing].Y1 + TEventCoordPair(P).Y;
-        if not ANIM.HasActorSpawnConflict(TEventCoordPair(Q).Y, TEventCoordPair(Q).X, $28, 0) then
-          ANIM.SpawnActorAtPosition(P, $28);
+        if not ANIM.HasActorSpawnConflict(TEventCoordPair(Q).Y, TEventCoordPair(Q).X, 40, 0) then
+          ANIM.SpawnActorAtPosition(P, 40);
       end;
-    $39:
-      if not ANIM.HasActorSpawnConflict(TEventCoordPair(P).Y, TEventCoordPair(P).X, $29, 0) then
-        ANIM.SpawnActorAtPosition(P, $29);
+    57:
+      if not ANIM.HasActorSpawnConflict(TEventCoordPair(P).Y, TEventCoordPair(P).X, 41, 0) then
+        ANIM.SpawnActorAtPosition(P, 41);
     $45:
       if DUMMY.ReadBoundedTileVisualVariant(TEventCoordPair(P).X, TEventCoordPair(P).Y) = 0 then
       begin
@@ -27879,21 +27879,21 @@ begin
         TEventCoordPair(Q).Y := SpawnOffsets[DataVal.MapFacing].Y2 + TEventCoordPair(P).Y;
         case Random(4) of
           0:
-            if not ANIM.HasActorSpawnConflict(TEventCoordPair(Q).Y, TEventCoordPair(Q).X, $1C, 0) then
-              ANIM.SpawnActorAtPosition(P, $1C);
+            if not ANIM.HasActorSpawnConflict(TEventCoordPair(Q).Y, TEventCoordPair(Q).X, 28, 0) then
+              ANIM.SpawnActorAtPosition(P, 28);
           1:
-            if not ANIM.HasActorSpawnConflict(TEventCoordPair(Q).Y, TEventCoordPair(Q).X, $1D, 0) then
-              ANIM.SpawnActorAtPosition(P, $1D);
+            if not ANIM.HasActorSpawnConflict(TEventCoordPair(Q).Y, TEventCoordPair(Q).X, 29, 0) then
+              ANIM.SpawnActorAtPosition(P, 29);
           2:
-            if not ANIM.HasActorSpawnConflict(TEventCoordPair(Q).Y, TEventCoordPair(Q).X, $1E, 0) then
-              ANIM.SpawnActorAtPosition(P, $1E);
+            if not ANIM.HasActorSpawnConflict(TEventCoordPair(Q).Y, TEventCoordPair(Q).X, 30, 0) then
+              ANIM.SpawnActorAtPosition(P, 30);
           3:
-            if not ANIM.HasActorSpawnConflict(TEventCoordPair(Q).Y, TEventCoordPair(Q).X, $1F, 0) then
-              ANIM.SpawnActorAtPosition(P, $1F);
+            if not ANIM.HasActorSpawnConflict(TEventCoordPair(Q).Y, TEventCoordPair(Q).X, 31, 0) then
+              ANIM.SpawnActorAtPosition(P, 31);
         end;
       end;
-    $28..$33:
-      if Random($23) = 12 then
+    40..51:
+      if Random(35) = 12 then
         if DUMMY.ReadBoundedTileVisualVariant(TEventCoordPair(P).X, TEventCoordPair(P).Y) = 0 then
           case Random(3) of
             0:
@@ -27907,18 +27907,18 @@ begin
                 ANIM.SpawnActorAtPosition(P, $9);
           end;
     $58..$6B:
-      if Random($1E) < 1 then
+      if Random(30) < 1 then
         if DUMMY.ReadBoundedTileVisualVariant(TEventCoordPair(P).X, TEventCoordPair(P).Y) = 0 then
           case Random(3) of
             0:
               if not ANIM.HasAnyActorAtTile(TEventCoordPair(P).Y, TEventCoordPair(P).X) then
-                ANIM.SpawnActorAtPosition(P, $22);
+                ANIM.SpawnActorAtPosition(P, 34);
             1:
               if not ANIM.HasAnyActorAtTile(TEventCoordPair(P).Y, TEventCoordPair(P).X) then
-                ANIM.SpawnActorAtPosition(P, $23);
+                ANIM.SpawnActorAtPosition(P, 35);
             2:
               if not ANIM.HasAnyActorAtTile(TEventCoordPair(P).Y, TEventCoordPair(P).X) then
-                ANIM.SpawnActorAtPosition(P, $24);
+                ANIM.SpawnActorAtPosition(P, 36);
           end;
   end;
 end;""",
@@ -27935,7 +27935,7 @@ type
     Pad: array[0..$43] of Byte; Directions: TSpawnOffsetPair; Tail: array[0..$19B] of Byte;
   end;
   TSpawnOffsetQuadView = packed record
-    Pad: array[0..$17F] of Byte; Directions: TSpawnOffsetQuad; Tail: array[0..$3F] of Byte;
+    Pad: array[0..$17F] of Byte; Directions: TSpawnOffsetQuad; Tail: array[0..63] of Byte;
   end;
 const
   SpawnOffsetPairViewSize = 1 div Ord(SizeOf(TSpawnOffsetPairView) = 512);
@@ -27999,167 +27999,167 @@ begin
                 if not ANIM.HasActorSpawnConflict(Y, X, $41, 0) then
                   ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, $41);
               end;
-            $1F:
+            31:
               if (DUMMY.ReadBoundedTileVisualVariant(X, Y) = 0) and (Random(50) = 1) then
-                if not ANIM.HasActorSpawnConflict(Y, X, $26, 0) then
-                  ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, $26);
-            $28..$33:
+                if not ANIM.HasActorSpawnConflict(Y, X, 38, 0) then
+                  ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 38);
+            40..51:
               if Random(100) = 1 then
                 case DUMMY.ReadBoundedStructureTileKind(X, Y) of
-                  $28:
+                  40:
                     if DUMMY.ReadBoundedTileVisualVariant(X, Y) = $5 then
                     begin
                       MAP.InitialEffectTileTravelCount := 3;
-                      if not ANIM.HasActorSpawnConflict(Y, X, $3A, 0) then
-                        ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, $3A);
+                      if not ANIM.HasActorSpawnConflict(Y, X, 58, 0) then
+                        ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 58);
                     end;
-                  $29:
+                  41:
                     if DUMMY.ReadBoundedTileVisualVariant(X, Y) = $5 then
                     begin
                       MAP.InitialEffectTileTravelCount := 3;
-                      if not ANIM.HasActorSpawnConflict(Y, X, $39, 0) then
-                        ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, $39);
+                      if not ANIM.HasActorSpawnConflict(Y, X, 57, 0) then
+                        ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 57);
                     end;
-                  $2A:
+                  42:
                     if Random(2) = 1 then
                     begin
                       if DUMMY.ReadBoundedTileVisualVariant(X, Y) = $3 then
                       begin
                         MAP.InitialEffectTileTravelCount := 4;
-                        if not ANIM.HasActorSpawnConflict(Y, X, $3A, 0) then
-                          ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, $3A);
+                        if not ANIM.HasActorSpawnConflict(Y, X, 58, 0) then
+                          ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 58);
                       end;
                     end
                     else
                     begin
-                      if DUMMY.ReadBoundedTileVisualVariant(X, Y) = $B then
+                      if DUMMY.ReadBoundedTileVisualVariant(X, Y) = 11 then
                       begin
                         MAP.InitialEffectTileTravelCount := 4;
-                        if not ANIM.HasActorSpawnConflict(Y, X, $3A, 0) then
-                          ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, $3A);
+                        if not ANIM.HasActorSpawnConflict(Y, X, 58, 0) then
+                          ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 58);
                       end;
                     end;
-                  $2B:
+                  43:
                     if Random(2) = 1 then
                     begin
                       if DUMMY.ReadBoundedTileVisualVariant(X, Y) = $9 then
                       begin
                         MAP.InitialEffectTileTravelCount := 4;
-                        if not ANIM.HasActorSpawnConflict(Y, X, $39, 0) then
-                          ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, $39);
+                        if not ANIM.HasActorSpawnConflict(Y, X, 57, 0) then
+                          ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 57);
                       end;
                     end
                     else
                     begin
-                      if DUMMY.ReadBoundedTileVisualVariant(X, Y) = $B then
+                      if DUMMY.ReadBoundedTileVisualVariant(X, Y) = 11 then
                       begin
                         MAP.InitialEffectTileTravelCount := 4;
-                        if not ANIM.HasActorSpawnConflict(Y, X, $39, 0) then
-                          ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, $39);
+                        if not ANIM.HasActorSpawnConflict(Y, X, 57, 0) then
+                          ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 57);
                       end;
                     end;
-                  $2C:
+                  44:
                     if DUMMY.ReadBoundedTileVisualVariant(X, Y) = $7 then
                     begin
                       MAP.InitialEffectTileTravelCount := 4;
-                      if not ANIM.HasActorSpawnConflict(Y, X, $38, 0) then
-                        ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, $38);
+                      if not ANIM.HasActorSpawnConflict(Y, X, 56, 0) then
+                        ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 56);
                     end;
-                  $2D:
+                  45:
                     if DUMMY.ReadBoundedTileVisualVariant(X, Y) = $7 then
                     begin
                       MAP.InitialEffectTileTravelCount := 4;
-                      if not ANIM.HasActorSpawnConflict(Y, X, $37, 0) then
-                        ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, $37);
+                      if not ANIM.HasActorSpawnConflict(Y, X, 55, 0) then
+                        ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 55);
                     end;
-                  $2E:
+                  46:
                     if Random(2) = 1 then
                     begin
                       if DUMMY.ReadBoundedTileVisualVariant(X, Y) = $5 then
                       begin
                         MAP.InitialEffectTileTravelCount := 6;
-                        if not ANIM.HasActorSpawnConflict(Y, X, $38, 0) then
-                          ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, $38);
+                        if not ANIM.HasActorSpawnConflict(Y, X, 56, 0) then
+                          ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 56);
                       end;
                     end
                     else
                     begin
-                      if DUMMY.ReadBoundedTileVisualVariant(X, Y) = $11 then
+                      if DUMMY.ReadBoundedTileVisualVariant(X, Y) = 17 then
                       begin
                         MAP.InitialEffectTileTravelCount := 6;
-                        if not ANIM.HasActorSpawnConflict(Y, X, $38, 0) then
-                          ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, $38);
+                        if not ANIM.HasActorSpawnConflict(Y, X, 56, 0) then
+                          ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 56);
                       end;
                     end;
-                  $2F:
+                  47:
                     if Random(2) = 1 then
                     begin
-                      if DUMMY.ReadBoundedTileVisualVariant(X, Y) = $F then
+                      if DUMMY.ReadBoundedTileVisualVariant(X, Y) = 15 then
                       begin
                         MAP.InitialEffectTileTravelCount := 6;
-                        if not ANIM.HasActorSpawnConflict(Y, X, $37, 0) then
-                          ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, $37);
+                        if not ANIM.HasActorSpawnConflict(Y, X, 55, 0) then
+                          ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 55);
                       end;
                     end
                     else
                     begin
-                      if DUMMY.ReadBoundedTileVisualVariant(X, Y) = $11 then
+                      if DUMMY.ReadBoundedTileVisualVariant(X, Y) = 17 then
                       begin
                         MAP.InitialEffectTileTravelCount := 6;
-                        if not ANIM.HasActorSpawnConflict(Y, X, $37, 0) then
-                          ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, $37);
+                        if not ANIM.HasActorSpawnConflict(Y, X, 55, 0) then
+                          ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 55);
                       end;
                     end;
-                  $30:
-                    if DUMMY.ReadBoundedTileVisualVariant(X, Y) = $E then
+                  48:
+                    if DUMMY.ReadBoundedTileVisualVariant(X, Y) = 14 then
                     begin
                       MAP.InitialEffectTileTravelCount := 5;
-                      if not ANIM.HasActorSpawnConflict(Y, X, $36, 0) then
-                        ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, $36);
+                      if not ANIM.HasActorSpawnConflict(Y, X, 54, 0) then
+                        ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 54);
                     end;
-                  $31:
-                    if DUMMY.ReadBoundedTileVisualVariant(X, Y) = $E then
+                  49:
+                    if DUMMY.ReadBoundedTileVisualVariant(X, Y) = 14 then
                     begin
                       MAP.InitialEffectTileTravelCount := 5;
-                      if not ANIM.HasActorSpawnConflict(Y, X, $35, 0) then
-                        ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, $35);
+                      if not ANIM.HasActorSpawnConflict(Y, X, 53, 0) then
+                        ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 53);
                     end;
-                  $32:
+                  50:
                     if Random(2) = 1 then
                     begin
                       if DUMMY.ReadBoundedTileVisualVariant(X, Y) = $6 then
                       begin
                         MAP.InitialEffectTileTravelCount := 7;
-                        if not ANIM.HasActorSpawnConflict(Y, X, $36, 0) then
-                          ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, $36);
+                        if not ANIM.HasActorSpawnConflict(Y, X, 54, 0) then
+                          ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 54);
                       end;
                     end
                     else
                     begin
-                      if DUMMY.ReadBoundedTileVisualVariant(X, Y) = $22 then
+                      if DUMMY.ReadBoundedTileVisualVariant(X, Y) = 34 then
                       begin
                         MAP.InitialEffectTileTravelCount := 7;
-                        if not ANIM.HasActorSpawnConflict(Y, X, $36, 0) then
-                          ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, $36);
+                        if not ANIM.HasActorSpawnConflict(Y, X, 54, 0) then
+                          ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 54);
                       end;
                     end;
-                  $33:
+                  51:
                     if Random(2) = 1 then
                     begin
-                      if DUMMY.ReadBoundedTileVisualVariant(X, Y) = $1E then
+                      if DUMMY.ReadBoundedTileVisualVariant(X, Y) = 30 then
                       begin
                         MAP.InitialEffectTileTravelCount := 7;
-                        if not ANIM.HasActorSpawnConflict(Y, X, $35, 0) then
-                          ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, $35);
+                        if not ANIM.HasActorSpawnConflict(Y, X, 53, 0) then
+                          ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 53);
                       end;
                     end
                     else
                     begin
-                      if DUMMY.ReadBoundedTileVisualVariant(X, Y) = $22 then
+                      if DUMMY.ReadBoundedTileVisualVariant(X, Y) = 34 then
                       begin
                         MAP.InitialEffectTileTravelCount := 7;
-                        if not ANIM.HasActorSpawnConflict(Y, X, $35, 0) then
-                          ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, $35);
+                        if not ANIM.HasActorSpawnConflict(Y, X, 53, 0) then
+                          ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 53);
                       end;
                     end;
                 end;
@@ -28177,8 +28177,8 @@ begin
                     X2 := Fours.Directions[DataVal.MapFacing, DUMMY.ReadBoundedStructureTileKind(X, Y)].X + X;
                     Y2 := Fours.Directions[DataVal.MapFacing, DUMMY.ReadBoundedStructureTileKind(X, Y)].Y + Y;
                     if Random(10) = 1 then
-                      if not ANIM.HasActorSpawnConflict(Y2, X2, $33, 0) then
-                        ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, $33);
+                      if not ANIM.HasActorSpawnConflict(Y2, X2, 51, 0) then
+                        ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 51);
                   end;
               end;
             end;
@@ -28237,7 +28237,7 @@ type
   TEventGrid = array[0..250, 0..250] of Byte; PEventGrid = ^TEventGrid;
   TEventTiming = packed record Limit, Initial: Integer; end;
   TEventData = packed record
-    Pad: array[0..$1F] of Byte;
+    Pad: array[0..31] of Byte;
     Timing: array[0..15] of TEventTiming;
     Delta: array[0..15] of TEventPoint;
     SiteGap: array[0..215] of Byte;
@@ -28276,11 +28276,11 @@ begin
       7, 8, 9:
       begin
         Inc(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue);
-        if (PActorEventSlots(MAP.Slots)^[ActorIndex].State <> $1B) and
-    (PActorEventSlots(MAP.Slots)^[ActorIndex].State <> $23) then
+        if (PActorEventSlots(MAP.Slots)^[ActorIndex].State <> 27) and
+    (PActorEventSlots(MAP.Slots)^[ActorIndex].State <> 35) then
         begin
           case PActorEventSlots(MAP.Slots)^[ActorIndex].State of
-            $19, $1A, 0..$18, $1D, $1E, $1F, $20, $24..$3C, $22:
+            25, 26, 0..24, 29, 30, 31, 32, 36..60, 34:
               if PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue >
     Data.Timing[PActorEventSlots(MAP.Slots)^[ActorIndex].Motion].Limit then
               begin
@@ -28292,21 +28292,21 @@ begin
                 PActorEventSlots(MAP.Slots)^[ActorIndex + $64].Pos.X := PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X;
                 PActorEventSlots(MAP.Slots)^[ActorIndex + $64].Pos.Y := PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Y;
               end;
-            $3D: if PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue > Data.Timing[0].Limit then Deferred := True;
-            $3E: if PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue > Data.Timing[4].Limit then Deferred := True;
-            $1C:
+            61: if PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue > Data.Timing[0].Limit then Deferred := True;
+            62: if PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue > Data.Timing[4].Limit then Deferred := True;
+            28:
               if PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue > Data.Timing[9].Limit then
-              begin PActorEventSlots(MAP.Slots)^[ActorIndex].State := $1B;
+              begin PActorEventSlots(MAP.Slots)^[ActorIndex].State := 27;
     PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue := 0; end;
-            $21:
+            33:
               if PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue > Data.Timing[12].Limit then
-              begin PActorEventSlots(MAP.Slots)^[ActorIndex].State := $23;
+              begin PActorEventSlots(MAP.Slots)^[ActorIndex].State := 35;
     PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue := 0; end;
           end;
           if (PActorActionFrameTable(MAP.ActorCoordinateFrameTablePtr)^[PActorEventSlots(MAP.Slots)^[ActorIndex].Motion,
-            Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].OffsetX = $1F) and
+            Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].OffsetX = 31) and
             (PActorActionFrameTable(MAP.ActorCoordinateFrameTablePtr)^[PActorEventSlots(MAP.Slots)^[ActorIndex].Motion,
-    Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].OffsetY = $F) then
+    Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].OffsetY = 15) then
             case PActorEventSlots(MAP.Slots)^[ActorIndex].State of
               0..24:
               begin
@@ -28390,7 +28390,7 @@ begin
                     begin
                       PActorEventSlots(MAP.Slots)^[ActorIndex].State := 36;
                       PActorEventSlots(MAP.Slots)^[ActorIndex].Motion :=
-    Data.StateMotion[PActorEventSlots(MAP.Slots)^[ActorIndex].State - $24];
+    Data.StateMotion[PActorEventSlots(MAP.Slots)^[ActorIndex].State - 36];
                       PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue :=
     Data.Timing[PActorEventSlots(MAP.Slots)^[ActorIndex].Motion].Initial;
                       PActorEventSlots(MAP.Slots)^[ActorIndex].Sprite :=
@@ -28416,7 +28416,7 @@ begin
                 else
                 begin
                   PActorEventSlots(MAP.Slots)^[ActorIndex].Motion :=
-    Data.StateMotion[PActorEventSlots(MAP.Slots)^[ActorIndex].State - $24];
+    Data.StateMotion[PActorEventSlots(MAP.Slots)^[ActorIndex].State - 36];
                   PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue :=
     Data.Timing[PActorEventSlots(MAP.Slots)^[ActorIndex].Motion].Initial;
                   PActorEventSlots(MAP.Slots)^[ActorIndex].Sprite :=
@@ -28424,7 +28424,7 @@ begin
                     Frames.Sprite[DataVal.MapFacing, PActorEventSlots(MAP.Slots)^[ActorIndex].Motion];
                 end;
               end;
-              $19, $1E, $1F:
+              25, 30, 31:
               begin
                 Direction := 0;
                 if PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X >
@@ -28437,7 +28437,7 @@ begin
     PActorEventSlots(MAP.Slots)^[ActorIndex].Target.Y then Direction := Direction + 8;
                 if Data.Directions[Direction] = $FF then
                   case PActorEventSlots(MAP.Slots)^[ActorIndex].State of
-                    $19:
+                    25:
                     begin
                       if MatchesActorEventSite(ActorIndex) then
                       begin
@@ -28486,8 +28486,8 @@ begin
                             Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].Direction];
                       end;
                     end;
-                    $1E: ANIM.RemoveActorSlot(ActorIndex);
-                    $1F:
+                    30: ANIM.RemoveActorSlot(ActorIndex);
+                    31:
                     begin
                       if MatchesActorEventSite(ActorIndex) then
                       begin
@@ -28539,9 +28539,9 @@ begin
                   end
                 else
                   if (PActorEventSlots(MAP.Slots)^[ActorIndex].State < 0) or
-    (PActorEventSlots(MAP.Slots)^[ActorIndex].State > $18) then
-                    if (PActorEventSlots(MAP.Slots)^[ActorIndex].State < $24) or
-    (PActorEventSlots(MAP.Slots)^[ActorIndex].State > $3C) then
+    (PActorEventSlots(MAP.Slots)^[ActorIndex].State > 24) then
+                    if (PActorEventSlots(MAP.Slots)^[ActorIndex].State < 36) or
+    (PActorEventSlots(MAP.Slots)^[ActorIndex].State > 60) then
                     begin
                       PActorEventSlots(MAP.Slots)^[ActorIndex].Motion := Data.Directions[Direction];
                       PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue :=
@@ -28551,7 +28551,7 @@ begin
                         Frames.Sprite[DataVal.MapFacing, PActorEventSlots(MAP.Slots)^[ActorIndex].Motion];
                     end;
               end;
-              $1A, $20:
+              26, 32:
                 if PActorEventSlots(MAP.Slots)^[ActorIndex].Counter - 3 >
   (Integer(DUMMY.ReadBoundedMaxCellHeight(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X,
                   PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Y)) - 1) * 9 +
@@ -28571,7 +28571,7 @@ begin
                     - 1) * 9 + Heights.Values[DUMMY.ReadBoundedTerrainSlopeKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X,
                     PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Y)];
                 end;
-              $1D, $22:
+              29, 34:
                 if PActorEventSlots(MAP.Slots)^[ActorIndex].Counter - 3 <=
   (Integer(DUMMY.ReadBoundedMaxCellHeight(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X,
                   PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Y)) - 1) * 9 +
@@ -28579,9 +28579,9 @@ begin
                   PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Y)] then
                 begin
                   if (DUMMY.ReadBoundedStructureTileKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X,
-  PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Y) >= $28) and
+  PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Y) >= 40) and
                     (DUMMY.ReadBoundedStructureTileKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X,
-  PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Y) <= $33) then
+  PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Y) <= 51) then
                   begin
                     if (DUMMY.ReadBoundedTileVisualVariant(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X,
   PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Y) =
@@ -28608,7 +28608,7 @@ begin
                   end
                   else
                   begin
-                    ANIM.SpawnActorAtPosition(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Value, $19);
+                    ANIM.SpawnActorAtPosition(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Value, 25);
                     ANIM.RemoveActorSlot(ActorIndex);
                     Deferred := True;
                   end;
@@ -28629,16 +28629,16 @@ begin
                       Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].Direction];
                   end;
                 end;
-              $3D: ;
-              $3E: ;
-              $1C: begin PActorEventSlots(MAP.Slots)^[ActorIndex].State := $1B;
+              61: ;
+              62: ;
+              28: begin PActorEventSlots(MAP.Slots)^[ActorIndex].State := 27;
     PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue := 0; end;
-              $21: begin PActorEventSlots(MAP.Slots)^[ActorIndex].State := $23;
+              33: begin PActorEventSlots(MAP.Slots)^[ActorIndex].State := 35;
     PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue := 0; end;
             end
           else
             case PActorEventSlots(MAP.Slots)^[ActorIndex].State of
-              $1A, $20:
+              26, 32:
                 if PActorEventSlots(MAP.Slots)^[ActorIndex].Counter - 3 >
   (Integer(DUMMY.ReadBoundedMaxCellHeight(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X,
                   PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Y)) - 1) * 9 +
@@ -28647,9 +28647,9 @@ begin
                   PActorEventSlots(MAP.Slots)^[ActorIndex].Counter := PActorEventSlots(MAP.Slots)^[ActorIndex].Counter - 3
                 else
                   if (DUMMY.ReadBoundedStructureTileKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X,
-  PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Y) >= $28) and
+  PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Y) >= 40) and
                     (DUMMY.ReadBoundedStructureTileKind(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X,
-  PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Y) <= $33) then
+  PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Y) <= 51) then
                   begin
                     if ANIM.IsPackedPositionVisible(MAP.PLongIntValue(@PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X)^) <>
                       0 then
@@ -28730,13 +28730,13 @@ begin
                   end
                   else
                   begin
-                    ANIM.SpawnActorAtPosition(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Value, $19);
+                    ANIM.SpawnActorAtPosition(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Value, 25);
                     Deferred := True;
                     ANIM.RemoveActorSlot(ActorIndex);
                   end;
-              $3D: ;
-              $3E: ;
-              $1C:
+              61: ;
+              62: ;
+              28:
               begin
                 PActorEventSlots(MAP.Slots)^[ActorIndex].Motion := 9;
                 PActorEventSlots(MAP.Slots)^[ActorIndex].Sprite :=
@@ -28745,7 +28745,7 @@ begin
     PActorActionFrameTable(MAP.ActorCoordinateFrameTablePtr)^[PActorEventSlots(MAP.Slots)^[ActorIndex].Motion,
                   Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].Direction];
               end;
-              $21:
+              33:
               begin
                 PActorEventSlots(MAP.Slots)^[ActorIndex].Motion := 12;
                 PActorEventSlots(MAP.Slots)^[ActorIndex].Sprite :=
@@ -28754,7 +28754,7 @@ begin
     PActorActionFrameTable(MAP.ActorCoordinateFrameTablePtr)^[PActorEventSlots(MAP.Slots)^[ActorIndex].Motion,
                   Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].Direction];
               end;
-              $1D, $22:
+              29, 34:
                 if PActorEventSlots(MAP.Slots)^[ActorIndex].Counter - 3 <=
   (Integer(DUMMY.ReadBoundedMaxCellHeight(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X,
                   PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Y)) - 1) * 9 +
@@ -28834,8 +28834,8 @@ begin
                   Word(PActorEventSlots(MAP.Slots)^[ActorIndex].KindSpecificValue)].Direction];
               end;
             end;
-        if (PActorEventSlots(MAP.Slots)^[ActorIndex].State <> $1B) and
-    (PActorEventSlots(MAP.Slots)^[ActorIndex].State <> $23) and (not Deferred) then
+        if (PActorEventSlots(MAP.Slots)^[ActorIndex].State <> 27) and
+    (PActorEventSlots(MAP.Slots)^[ActorIndex].State <> 35) and (not Deferred) then
         begin
           HalfSpriteWidth :=
     PEventSpriteDimensionTable(MAP.ActorSpriteMetricsTablePtr)^[PActorEventSlots(MAP.Slots)^[ActorIndex].Sprite].Width div 2;
@@ -28879,7 +28879,7 @@ begin
     PActorEventSlots(MAP.Slots)
                   ^[ActorIndex].GridY] := $FF;
                 Dec(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X);
-                ANIM.SpawnActorAtPosition(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Value, $19);
+                ANIM.SpawnActorAtPosition(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Value, 25);
                 WORLDOBJ.DemolishTileOrBuilding(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Raw, 0);
                 ANIM.RemoveActorSlot(ActorIndex);
               end;
@@ -28890,7 +28890,7 @@ begin
     PActorEventSlots(MAP.Slots)
                   ^[ActorIndex].GridY] := $FF;
                 Dec(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Y);
-                ANIM.SpawnActorAtPosition(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Value, $19);
+                ANIM.SpawnActorAtPosition(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Value, 25);
                 WORLDOBJ.DemolishTileOrBuilding(PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.Raw, 0);
                 ANIM.RemoveActorSlot(ActorIndex);
               end;
@@ -29185,7 +29185,7 @@ begin
                   end
                   else
                   begin
-                    ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@PEventActorSlots(MAP.Slots)^[Index].TileX)^, $19);
+                    ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@PEventActorSlots(MAP.Slots)^[Index].TileX)^, 25);
                     ANIM.RemoveActorSlot(Index);
                   end;
                   PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 0;
@@ -29202,7 +29202,7 @@ begin
                   end
                   else
                   begin
-                    ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@PEventActorSlots(MAP.Slots)^[Index].TileX)^, $19);
+                    ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@PEventActorSlots(MAP.Slots)^[Index].TileX)^, 25);
                     ANIM.RemoveActorSlot(Index);
                   end;
                   PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 0;
@@ -29219,7 +29219,7 @@ begin
                   end
                   else
                   begin
-                    ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@PEventActorSlots(MAP.Slots)^[Index].TileX)^, $19);
+                    ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@PEventActorSlots(MAP.Slots)^[Index].TileX)^, 25);
                     ANIM.RemoveActorSlot(Index);
                   end;
                   PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 0;
@@ -29236,7 +29236,7 @@ begin
                   end
                   else
                   begin
-                    ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@PEventActorSlots(MAP.Slots)^[Index].TileX)^, $19);
+                    ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@PEventActorSlots(MAP.Slots)^[Index].TileX)^, 25);
                     ANIM.RemoveActorSlot(Index);
                   end;
                   PEventActorSlots(MAP.Slots)^[Index].KindSpecificValue := 0;
@@ -30004,7 +30004,7 @@ type
     Values: array[0..7] of Integer;
   end;
   TActorMotionCounts = packed record
-    Prefix: array[0..$1F] of Byte;
+    Prefix: array[0..31] of Byte;
     Values: array[0..15, 0..1] of Integer;
   end;
   TActorFacingSpriteBaseView = packed record
@@ -31194,17 +31194,17 @@ begin
           $6F:
             begin
               Kind := 0;
-              Delay := $3C;
+              Delay := 60;
             end;
           $71, $72, $73, $74:
             begin
               Kind := 1;
-              Delay := $3C;
+              Delay := 60;
             end;
           $79, $7A:
             begin
               Kind := 2;
-              Delay := $1E;
+              Delay := 30;
             end;
         end;
       end;
@@ -31306,7 +31306,7 @@ begin
               AddBuildingToMatchingChoices(Code + 2);
               AddBuildingToMatchingChoices(Code + 3);
             end;
-          $2C, $2E, $30, $32:
+          44, 46, 48, 50:
             begin
               AddBuildingToMatchingChoices(Code);
               AddBuildingToMatchingChoices(Code + 1);
@@ -31388,14 +31388,14 @@ begin
     GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
   end;
   for I := 47 to Integer(ActorSlotHighWater) do
-    if (Slots^[I].Kind = $2B) or (Slots^[I].Kind = $2C) or
-      (Slots^[I].Kind = $2D) then
+    if (Slots^[I].Kind = 43) or (Slots^[I].Kind = 44) or
+      (Slots^[I].Kind = 45) then
     begin
       ANIM.RemoveActorSlot(I);
       PrimaryActorTileStateMap^[Slots^[I].Coordinate0, Slots^[I].Coordinate1] := $FF;
     end;
 end;""",
-            "Native 213-byte cleanup: signed Integer for-loop, five relocation-resolved direct callees, slot kind at +$17, and grid stride 251. Full body and operand owners are checked by test_sound_cleanup_preserves_signed_loop_and_callees.",
+            "Native 213-byte cleanup: signed Integer for-loop, five relocation-resolved direct callees, slot kind at +23, and grid stride 251. Full body and operand owners are checked by test_sound_cleanup_preserves_signed_loop_and_callees.",
         ),
         (
             "procedure ClearActorOwnedMapObjects(Actor: Byte);",
@@ -31650,10 +31650,10 @@ begin
     if FindClearType2TileDistance(15, X, Y, X + 1, Y + 1, @TargetX, @TargetY) <> $FFFF then
       case Random(2) of
         0:
-          if TrySpawnOriginLinkedActor(XY, TargetY, TargetX, $20) then
+          if TrySpawnOriginLinkedActor(XY, TargetY, TargetX, 32) then
             Inc(PrimaryActorTileStateMap^[X, Y]);
         1:
-          if TrySpawnOriginLinkedActor(XY, TargetY, TargetX, $21) then
+          if TrySpawnOriginLinkedActor(XY, TargetY, TargetX, 33) then
             Inc(PrimaryActorTileStateMap^[X, Y]);
       end;
 end;""",
@@ -31695,7 +31695,7 @@ type
   TPlacementEventRules = array[0..255] of TPlacementEventRule;
   PPlacementEventRules = ^TPlacementEventRules;
   TPlacementActorRates = packed record
-    Pad0: array[0..$2E] of Byte;
+    Pad0: array[0..46] of Byte;
     Rates: array[0..8] of Byte;
   end;
   PPlacementActorRates = ^TPlacementActorRates;
@@ -31824,14 +31824,14 @@ var
   XY: LongInt absolute X;
 begin
   case Kind of
-    0: MONITOR.QueueNewsMessage($21, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    0: MONITOR.QueueNewsMessage(33, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
     3: SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 3);
     1: ClearSabotageTargetAtTile(Y, X);
-    2: MONITOR.QueueNewsMessage($2F, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
-    4: MONITOR.QueueNewsMessage($30, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    2: MONITOR.QueueNewsMessage(47, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    4: MONITOR.QueueNewsMessage(48, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
     5: begin end;
-    6: MONITOR.QueueNewsMessage($18, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
-    7: MONITOR.QueueNewsMessage($19, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    6: MONITOR.QueueNewsMessage(24, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    7: MONITOR.QueueNewsMessage(25, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
     8: ClearSabotageTargetAtTile(Y, X);
   end;
 end;""",
@@ -31842,7 +31842,7 @@ end;""",
             """procedure ApplyDetectedSabotagePenalty(Actor: Byte; Kind: ShortInt; Y, X: Integer);
 type
   TPlacementActorValues = packed record
-    Pad0: array[0..$2E] of Byte;
+    Pad0: array[0..46] of Byte;
     Rates: array[0..8] of Byte;
   end;
   PPlacementActorValues = ^TPlacementActorValues;
@@ -31853,14 +31853,14 @@ begin
   PPlacementActorValues(ActorStatusPtr)^.Rates[Actor] :=
     GFX.MaxInt32(0, PPlacementActorValues(ActorStatusPtr)^.Rates[Actor] - 50);
   case Kind of
-    0: MONITOR.QueueNewsMessage($1B, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
-    3: MONITOR.QueueNewsMessage($20, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
-    1: MONITOR.QueueNewsMessage($1D, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
-    2: MONITOR.QueueNewsMessage($3E, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
-    4: MONITOR.QueueNewsMessage($3F, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    0: MONITOR.QueueNewsMessage(27, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    3: MONITOR.QueueNewsMessage(32, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    1: MONITOR.QueueNewsMessage(29, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    2: MONITOR.QueueNewsMessage(62, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    4: MONITOR.QueueNewsMessage(63, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
     5: MONITOR.QueueNewsMessage($40, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
-    6: MONITOR.QueueNewsMessage($1E, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
-    7: MONITOR.QueueNewsMessage($1F, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    6: MONITOR.QueueNewsMessage(30, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    7: MONITOR.QueueNewsMessage(31, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
     8: MONITOR.QueueNewsMessage($41, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
   end;
 end;""",
@@ -32265,8 +32265,8 @@ var
 begin
   if (DataVal.GameFeatureFlags[2] <> 0) and (DataVal.GameFeatureFlags[1] <> 0) then
   begin
-    if EffectIndex = $2B then EffectIndex := 3;
-    if EffectIndex = $2C then EffectIndex := 2;
+    if EffectIndex = 43 then EffectIndex := 3;
+    if EffectIndex = 44 then EffectIndex := 2;
     if PSoundReplayCountdownTable(@MAP.SoundReplayCountdownAnchor)^[EffectIndex] = 0 then
     begin
       Playback.Size := SizeOf(TWaveMixPlayParams);
@@ -32393,7 +32393,7 @@ begin
   begin
     if PConstructionGuard(ActorStatusPtr)^[Player] <> 0 then
       Value := 0
-    else if MAP.AuctionDecisions.SelectorBits = $15 then
+    else if MAP.AuctionDecisions.SelectorBits = 21 then
     begin
       if IsValidPackedMapPoint(MAP.PLongIntValue(@AuctionTile^.TileX)^) then
       begin
@@ -32405,7 +32405,7 @@ begin
       else
         Value := ComputeRandomizedBidBudget;
     end
-    else if MAP.AuctionDecisions.SelectorBits <> $16 then
+    else if MAP.AuctionDecisions.SelectorBits <> 22 then
     begin
       if PActorByteTable(AIInitialRouteFlags)^[Player] <> 0 then
         Value := 0
@@ -32418,7 +32418,7 @@ begin
   else if Player = 1 then
   begin
     Value := GetActorBalance(1);
-    if (MAP.AuctionDecisions.SelectorBits = $15) and
+    if (MAP.AuctionDecisions.SelectorBits = 21) and
       IsValidPackedMapPoint(MAP.PLongIntValue(@AuctionTile^.TileX)^) and
       (TileOwnerIdMap^[AuctionTile^.TileX, AuctionTile^.TileY] = Player) then
       Value := 0;
@@ -32654,15 +32654,15 @@ type
   TBuildCategoryDecisionRegionView = packed record
     Pad0: array[0..2] of Byte;
     TileCountBalancePercent: Byte;
-    Pad4: array[0..$1D] of Byte;
+    Pad4: array[0..29] of Byte;
     CategoryDecisionLimit: LongInt;
-    Pad26: array[0..$27] of Byte;
+    Pad26: array[0..39] of Byte;
     Category8Adjustment: LongInt;
-    Pad52: array[0..$27] of Byte;
+    Pad52: array[0..39] of Byte;
     Category6Adjustment: LongInt;
-    Pad7E: array[0..$27] of Byte;
+    Pad7E: array[0..39] of Byte;
     Category9Adjustment: LongInt;
-    PadAA: array[0..$27] of Byte;
+    PadAA: array[0..39] of Byte;
     Category7Adjustment, Category5Adjustment, Category4Adjustment, Category0Adjustment, Category1Adjustment,
       Category2Adjustment, Category3Adjustment: LongInt;
   end;
@@ -33103,7 +33103,7 @@ type
   TBuildFootprintTable = array[0..255] of TBuildFootprintView;
   PBuildFootprintTable = ^TBuildFootprintTable;
   TBuildingLevelModeView = packed record
-    Pad0: array[0..$D] of Byte;
+    Pad0: array[0..13] of Byte;
     LevelMode: Word;
     Tail: array[0..3] of Byte;
   end;
@@ -33568,7 +33568,7 @@ begin
             AIChosenBuildingTablePtr)^[Actor]].SearchBudgetFactor) * 4
     then
         begin
-          PActorByteTable(AIBuildStateTablePtr)^[Actor] := $a;
+          PActorByteTable(AIBuildStateTablePtr)^[Actor] := 10;
           if PActorByteTable(AITaskStateTablePtr)^[Actor] <> 1 then
             PActorByteTable(AITaskStateTablePtr)^[Actor] := 2;
         end
@@ -33596,7 +33596,7 @@ begin
           if PActorByteTable(AIBuildBeforeCoverageFlags)^[Actor] <> 0 then
           begin
             PActorByteTable(AITaskStateTablePtr)^[Actor] := 2;
-            PActorByteTable(AIBuildStateTablePtr)^[Actor] := $a;
+            PActorByteTable(AIBuildStateTablePtr)^[Actor] := 10;
             PActorByteTable(AIBuildBeforeCoverageFlags)^[Actor] := 0;
           end
           else
@@ -33609,8 +33609,8 @@ begin
           PActorByteTable(AIBuildStateTablePtr)^[Actor] := 2
         else
           case ConstructionResult of
-            $14: PActorByteTable(AIBuildStateTablePtr)^[Actor] := 5;
-            $c: PActorByteTable(AIBuildStateTablePtr)^[Actor] := 6;
+            20: PActorByteTable(AIBuildStateTablePtr)^[Actor] := 5;
+            12: PActorByteTable(AIBuildStateTablePtr)^[Actor] := 6;
           else
             PActorByteTable(AIBuildStateTablePtr)^[Actor] := 2;
           end;
@@ -33649,14 +33649,14 @@ begin
               PActorByteTable(AIInitialRouteFlags)^[Actor] := 0;
           end
           else
-            PActorByteTable(AIBuildStateTablePtr)^[Actor] := $a;
+            PActorByteTable(AIBuildStateTablePtr)^[Actor] := 10;
         end;
       end;
     10:
       begin
         AIBuildStateText := M10;
         Inc(PActorBuildStepCounters(AIBuildStepStateTablePtr)^[Actor].RoadPointSearchAttempts);
-        if PActorBuildStepCounters(AIBuildStepStateTablePtr)^[Actor].RoadPointSearchAttempts <= $14 then
+        if PActorBuildStepCounters(AIBuildStepStateTablePtr)^[Actor].RoadPointSearchAttempts <= 20 then
         begin
           if TryFindActorRoadBuildPoint(Actor) then
             PActorByteTable(AIBuildStateTablePtr)^[Actor] := 7;
@@ -34197,7 +34197,7 @@ end;""",
             "function HasAdjacentRiverTile(TileX, TileY: Integer): Boolean;",
             r"""function HasAdjacentRiverTile(TileX, TileY: Integer): Boolean;
 const
-  AdjacentThreshold = $37;
+  AdjacentThreshold = 55;
 begin
   if (TerrainBaseKindMap^[TileX - 1][TileY] >= AdjacentThreshold) or
      (TerrainBaseKindMap^[TileX + 1][TileY] >= AdjacentThreshold) or
@@ -34227,7 +34227,7 @@ begin
 end;
 
 begin
-  if (TerrainHeightMap^[VertexX, VertexY] < $14) and (TerrainHeightMap^[VertexX, VertexY] <= $FA - VertexX - 2) and
+  if (TerrainHeightMap^[VertexX, VertexY] < 20) and (TerrainHeightMap^[VertexX, VertexY] <= $FA - VertexX - 2) and
      (TerrainHeightMap^[VertexX, VertexY] <= VertexY - 2) and (TerrainHeightMap^[VertexX, VertexY] <= VertexX - 2) and
      (TerrainHeightMap^[VertexX, VertexY] <= $FA - VertexY - 2) then
   begin
@@ -34296,7 +34296,7 @@ var
     Flag2 := 0;
     if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] <> $FF then
     begin
-      if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] = $C then
+      if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] = 12 then
       begin
         PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] := $FF;
         EditCost := EditCost + TerrainEditKind12RemovalCost;
@@ -34306,14 +34306,14 @@ var
     end;
     if Flag2 = 0 then
       if TerrainBaseKindMap^[OffsetX + X, OffsetY + Y] >= $0a then
-        if TerrainBaseKindMap^[OffsetX + X, OffsetY + Y] < $37 then
+        if TerrainBaseKindMap^[OffsetX + X, OffsetY + Y] < 55 then
           Flag2 := 2;
     if Flag2 = 0 then
-      if TerrainBaseKindMap^[OffsetX + X, OffsetY + Y] >= $37 then
+      if TerrainBaseKindMap^[OffsetX + X, OffsetY + Y] >= 55 then
         Flag2 := 16;
     if Flag2 = 0 then
       if PrimaryActorTileStateMap^[OffsetX + X, OffsetY + Y] <> $FF then
-        Flag2 := $1c;
+        Flag2 := 28;
     if Flag2 <> 0 then
     begin
       PosX := OffsetX + X;
@@ -34368,7 +34368,7 @@ begin
   EditCost := 0;
   if IsValidMapPoint(X, Y) then
   begin
-    if TerrainHeightMap^[X, Y] >= $14 then EditResult := 4
+    if TerrainHeightMap^[X, Y] >= 20 then EditResult := 4
     else if TerrainHeightMap^[X, Y] > Pred(Pred(250 - X)) then EditResult := 5
     else if TerrainHeightMap^[X, Y] > Pred(Pred(Y)) then EditResult := 6
     else if TerrainHeightMap^[X, Y] > Pred(Pred(X)) then EditResult := 7
@@ -34426,13 +34426,13 @@ begin
     EditResult := 13;
   if EditResult <> 0 then
   begin
-    SpawnActorAtPosition(PLongIntValue(@PosX)^, $2a);
+    SpawnActorAtPosition(PLongIntValue(@PosX)^, 42);
     PLongIntValue(@BlockedTileX)^ := PLongIntValue(@PosX)^;
   end;
   RaiseTerrainVertexWithCost := EditResult;
   FreeMem(RaisedCells, $A2);
 end;""",
-            "Native 1071-byte costed raise operation, signed coordinates, frame $18 and implicit result; initialized redraw bounds; nested near bodies 107, 54, 361 and 677 bytes",
+            "Native 1071-byte costed raise operation, signed coordinates, frame 24 and implicit result; initialized redraw bounds; nested near bodies 107, 54, 361 and 677 bytes",
         ),
         (
             "function RaiseTerrainVertexFree(VertexX, VertexY: Integer): Word;",
@@ -34470,10 +34470,10 @@ var
     Flag2: Word;
   begin
     Flag2 := 0;
-    if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] = $C then
+    if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] = 12 then
       PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] := $FF;
     if Flag2 = 0 then
-      if (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY] >= $37) and
+      if (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY] >= 55) and
          (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY] <= $5e) then
         Flag2 := 16;
     ValidateFreeRaiseTerrainCell := Flag2;
@@ -34516,7 +34516,7 @@ begin
   EditResult := 0;
   if GFX.IsValidMapPoint(VertexX, VertexY) then
   begin
-    if TerrainHeightMap^[VertexX, VertexY] >= $14 then EditResult := 4
+    if TerrainHeightMap^[VertexX, VertexY] >= 20 then EditResult := 4
     else if TerrainHeightMap^[VertexX, VertexY] > Pred(Pred(250 - VertexX)) then EditResult := 5
     else if TerrainHeightMap^[VertexX, VertexY] > Pred(Pred(VertexY)) then EditResult := 6
     else if TerrainHeightMap^[VertexX, VertexY] > Pred(Pred(VertexX)) then EditResult := 7
@@ -34566,7 +34566,7 @@ begin
   RaiseTerrainVertexFree := EditResult;
   FreeMem(RaisedCells, RaisedCellQueueBytes);
 end;""",
-            "Native 854-byte raise walker, signed coordinates and frame $14; real heap, boundary and extrema calls; nested bodies 54, 159 and 617 bytes with counted 162-byte queue, near",
+            "Native 854-byte raise walker, signed coordinates and frame 20; real heap, boundary and extrema calls; nested bodies 54, 159 and 617 bytes with counted 162-byte queue, near",
         ),
         # LowerHeightRecursive has no row of its own: it is nested inside LowerHeightAboveZero
         (
@@ -34615,7 +34615,7 @@ var
   begin
     if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] <> $FF then
     begin
-      if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] = $C then
+      if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] = 12 then
       begin
         PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] := $FF;
         EditCost := EditCost + TerrainEditKind12RemovalCost;
@@ -34629,7 +34629,7 @@ var
     end;
     if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY] <> $FF then
     begin
-      if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY] = $C then
+      if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY] = 12 then
       begin
         PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY] := $FF;
         EditCost := EditCost + TerrainEditKind12RemovalCost;
@@ -34643,7 +34643,7 @@ var
     end;
     if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY + 1] <> $FF then
     begin
-      if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY + 1] = $C then
+      if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY + 1] = 12 then
       begin
         PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY + 1] := $FF;
         EditCost := EditCost + TerrainEditKind12RemovalCost;
@@ -34657,7 +34657,7 @@ var
     end;
     if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY + 1] <> $FF then
     begin
-      if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY + 1] = $C then
+      if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY + 1] = 12 then
       begin
         PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY + 1] := $FF;
         EditCost := EditCost + TerrainEditKind12RemovalCost;
@@ -34788,7 +34788,7 @@ begin
     EditResult := 3;
   if EditResult <> 0 then
   begin
-    SpawnActorAtPosition(PLongIntValue(@PosX)^, $2a);
+    SpawnActorAtPosition(PLongIntValue(@PosX)^, 42);
     PLongIntValue(@BlockedTileX)^ := PLongIntValue(@PosX)^;
   end;
   LowerTerrainVertexWithCost := EditResult;
@@ -34808,28 +34808,28 @@ var
   ScanY: Integer;
   procedure PropagateFreeTerrainLower(OffsetX, OffsetY: Integer);
   begin
-    if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] = $C then
+    if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] = 12 then
       PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] := $FF;
-    if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY] = $C then
+    if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY] = 12 then
       PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY] := $FF;
-    if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY + 1] = $C then
+    if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY + 1] = 12 then
       PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY + 1] := $FF;
-    if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY + 1] = $C then
+    if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY + 1] = 12 then
       PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY + 1] := $FF;
     if EditResult = 0 then
-      if (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY] >= $37) and
+      if (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY] >= 55) and
          (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY] <= $5e) then
         EditResult := 16;
     if EditResult = 0 then
-      if (TerrainBaseKindMap^[OffsetX + VertexX + 1, OffsetY + VertexY] >= $37) and
+      if (TerrainBaseKindMap^[OffsetX + VertexX + 1, OffsetY + VertexY] >= 55) and
          (TerrainBaseKindMap^[OffsetX + VertexX + 1, OffsetY + VertexY] <= $5e) then
         EditResult := 16;
     if EditResult = 0 then
-      if (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY + 1] >= $37) and
+      if (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY + 1] >= 55) and
          (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY + 1] <= $5e) then
         EditResult := 16;
     if EditResult = 0 then
-      if (TerrainBaseKindMap^[OffsetX + VertexX + 1, OffsetY + VertexY + 1] >= $37) and
+      if (TerrainBaseKindMap^[OffsetX + VertexX + 1, OffsetY + VertexY + 1] >= 55) and
          (TerrainBaseKindMap^[OffsetX + VertexX + 1, OffsetY + VertexY + 1] <= $5e) then
         EditResult := 16;
     if EditResult = 0 then
@@ -35619,7 +35619,7 @@ var
   PolygonRadius: Integer;
 begin
   RadiusSquared := SquareInt32(CircleRadius);
-  PolygonRadiusLimit := MinInt32($27, PolygonRadiusLimit);
+  PolygonRadiusLimit := MinInt32(39, PolygonRadiusLimit);
   for TileX := CenterX - CircleRadius to CenterX + CircleRadius do
     for TileY := CenterY - CircleRadius to CenterY + CircleRadius do
       if (SquareInt32(TileX - CenterX) + SquareInt32(TileY - CenterY) <= RadiusSquared) and (Random(ScatterOdds) = 0) then
@@ -35653,7 +35653,7 @@ var
 begin
   for CircleIndex := 1 to CircleCount do
   begin
-    ScatterTerrainPolygonsInCircle(Random(200) + $19, Random(200) + $19,
+    ScatterTerrainPolygonsInCircle(Random(200) + 25, Random(200) + 25,
       Random(10) + Integer(PMapDataGrid(MapWorkspacePointers[ScatterRadiusSlot])^[TerrainPresetRow, TerrainPresetColumn]),
       Random(15) + Integer(PMapDataGrid(MapWorkspacePointers[ScatterOddsSlot])^[TerrainPresetRow, TerrainPresetColumn]), 15);
   end;
@@ -35694,19 +35694,19 @@ begin
                       case BaseKind of
                         0:
                           begin
-                            GraphicIndex := $19;
+                            GraphicIndex := 25;
                           end;
                         1:
                           begin
-                            GraphicIndex := $1a;
+                            GraphicIndex := 26;
                           end;
                         4:
                           begin
-                            GraphicIndex := $1b;
+                            GraphicIndex := 27;
                           end;
                         2:
                           begin
-                            GraphicIndex := $1f;
+                            GraphicIndex := 31;
                           end;
                       end;
                     end;
@@ -35717,11 +35717,11 @@ begin
                 case BaseKind of
                   0:
                     begin
-                      GraphicIndex := $c;
+                      GraphicIndex := 12;
                     end;
                   1:
                     begin
-                      GraphicIndex := $d;
+                      GraphicIndex := 13;
                     end;
                 end;
               end;
@@ -35730,11 +35730,11 @@ begin
                 case BaseKind of
                   0:
                     begin
-                      GraphicIndex := $a;
+                      GraphicIndex := 10;
                     end;
                   1:
                     begin
-                      GraphicIndex := $b;
+                      GraphicIndex := 11;
                     end;
                 end;
               end;
@@ -35781,15 +35781,15 @@ begin
                           end;
                         1:
                           begin
-                            GraphicIndex := $11;
+                            GraphicIndex := 17;
                           end;
                         4:
                           begin
-                            GraphicIndex := $12;
+                            GraphicIndex := 18;
                           end;
                         2:
                           begin
-                            GraphicIndex := $1c;
+                            GraphicIndex := 28;
                           end;
                       end;
                     end;
@@ -35800,11 +35800,11 @@ begin
                 case BaseKind of
                   0:
                     begin
-                      GraphicIndex := $a;
+                      GraphicIndex := 10;
                     end;
                   1:
                     begin
-                      GraphicIndex := $b;
+                      GraphicIndex := 11;
                     end;
                 end;
               end;
@@ -35818,11 +35818,11 @@ begin
                 case BaseKind of
                   0:
                     begin
-                      GraphicIndex := $e;
+                      GraphicIndex := 14;
                     end;
                   1:
                     begin
-                      GraphicIndex := $f;
+                      GraphicIndex := 15;
                     end;
                 end;
               end;
@@ -35847,19 +35847,19 @@ begin
                       case BaseKind of
                         0:
                           begin
-                            GraphicIndex := $13;
+                            GraphicIndex := 19;
                           end;
                         1:
                           begin
-                            GraphicIndex := $14;
+                            GraphicIndex := 20;
                           end;
                         4:
                           begin
-                            GraphicIndex := $15;
+                            GraphicIndex := 21;
                           end;
                         2:
                           begin
-                            GraphicIndex := $1d;
+                            GraphicIndex := 29;
                           end;
                       end;
                     end;
@@ -35888,11 +35888,11 @@ begin
                 case BaseKind of
                   0:
                     begin
-                      GraphicIndex := $e;
+                      GraphicIndex := 14;
                     end;
                   1:
                     begin
-                      GraphicIndex := $f;
+                      GraphicIndex := 15;
                     end;
                 end;
               end;
@@ -35901,11 +35901,11 @@ begin
                 case BaseKind of
                   0:
                     begin
-                      GraphicIndex := $c;
+                      GraphicIndex := 12;
                     end;
                   1:
                     begin
-                      GraphicIndex := $d;
+                      GraphicIndex := 13;
                     end;
                 end;
               end;
@@ -35930,19 +35930,19 @@ begin
                       case BaseKind of
                         0:
                           begin
-                            GraphicIndex := $16;
+                            GraphicIndex := 22;
                           end;
                         1:
                           begin
-                            GraphicIndex := $17;
+                            GraphicIndex := 23;
                           end;
                         4:
                           begin
-                            GraphicIndex := $18;
+                            GraphicIndex := 24;
                           end;
                         2:
                           begin
-                            GraphicIndex := $1e;
+                            GraphicIndex := 30;
                           end;
                       end;
                     end;
@@ -35955,7 +35955,7 @@ begin
   if GraphicIndex <> $ff then
   begin
     StructureTileKindMap^[TileX, TileY] := $ff;
-    TerrainBaseKindMap^[TileX, TileY] := GraphicIndex + $37;
+    TerrainBaseKindMap^[TileX, TileY] := GraphicIndex + 55;
   end;
 end;""",
             "hand-written: the 251-stride tile lookup transplanted from the byte-exact probe build/probes/dec424f.pas (round 687/695: two-dimensional array[0..0, 0..250] carries the stride so TerrainBaseKindMap^[Row, Col] emits les + add di,row + add di,col; nested case guards give the mov-al form; the Result-local epilogue stores the +37 value and leaves it in AL for the return; ret 8, round 620, near",
@@ -36060,7 +36060,7 @@ end;""",
             "function CountAdjacentRiverTiles(TileY, TileX: Integer): Integer;",
             r"""function CountAdjacentRiverTiles(TileY, TileX: Integer): Integer;
 const
-  FirstRiverTileKind = $37;
+  FirstRiverTileKind = 55;
 var
   AdjacentCount: Word;
 begin
@@ -36169,7 +36169,7 @@ begin
   if TryPlusX = 1 then
     ChooseRiverDirectionByHeight := 1;
 end;""",
-            "Native 422-byte direction reduction, 161 instructions, frame $16; Word scores precede masks, Best and K; three right-associated GFX minima and direct Byte result, near",
+            "Native 422-byte direction reduction, 161 instructions, frame 22; Word scores precede masks, Best and K; three right-associated GFX minima and direct Byte result, near",
         ),
         (
             "function AdvanceRiverOneTile(var RiverCell: TMapTilePoint; var IncomingDirection: Byte): Word;",
@@ -36232,7 +36232,7 @@ end;""",
             "procedure EraseFailedRiver(RiverCell: TMapTilePoint; Direction: Byte);",
             r"""procedure EraseFailedRiver(RiverCell: TMapTilePoint; Direction: Byte);
 const
-  FirstRiverTileKind = $37;
+  FirstRiverTileKind = 55;
 var
   EraseResult: Word;
   function StepToAdjacentRiverTileForErasure(var CurrentCell: TMapTilePoint): Word;
@@ -36378,7 +36378,7 @@ var
   ScanTileY: Byte;
   procedure ApplyInitialCoarseCellEffects(TileX, TileY: Byte);
   begin
-    if TerrainBaseKindMap^[TileX, TileY] >= $37 then
+    if TerrainBaseKindMap^[TileX, TileY] >= 55 then
       GFX.ScaleCoarseMapAtPoint(TileX, TileY, $70);
     if TerrainBaseKindMap^[TileX, TileY] = 2 then
       if TerrainSlopeKindMap^[TileX, TileY] <> 16 then
@@ -36394,7 +36394,7 @@ begin
     for ScanTileY := 0 to LastGridIndex do
       ApplyInitialCoarseCellEffects(ScanTileX, ScanTileY);
 end;""",
-            "hand-written: the whole-grid sweep (19 instructions + nested 517B at 116, near, round 702): 0-param shell runs for i1/i2 := 0 to 250 (Byte loop vars, const bounds so D1 omits the pre-guard) calling the NESTED tile classifier 517B(A0, A1: Byte) - census had guessed 3 Word params from pops-3 which counts the static link - which walks TerrainBaseKindMap >= $37 -> Far5200(A0, A1, 0, $70); TerrainBaseKindMap = 2 with TerrainSlopeKindMap <> 16 -> Far5251(.., $6c); TerrainBaseKindMap = 0 with TerrainHeightMap <= 1 -> Far529E(.., $65); and StructureTileKindMap <> $FF -> Far550C(A0, A1, StructureTileKindMap[A0, A1], 0) (off 0x1d10); the three 0x1daa helpers take (Byte, Byte, Word, Word); 52A4 is fragment rooted because its only original caller sits in a still-stub body; near",
+            "hand-written: the whole-grid sweep (19 instructions + nested 517B at 116, near, round 702): 0-param shell runs for i1/i2 := 0 to 250 (Byte loop vars, const bounds so D1 omits the pre-guard) calling the NESTED tile classifier 517B(A0, A1: Byte) - census had guessed 3 Word params from pops-3 which counts the static link - which walks TerrainBaseKindMap >= 55 -> Far5200(A0, A1, 0, $70); TerrainBaseKindMap = 2 with TerrainSlopeKindMap <> 16 -> Far5251(.., $6c); TerrainBaseKindMap = 0 with TerrainHeightMap <= 1 -> Far529E(.., $65); and StructureTileKindMap <> $FF -> Far550C(A0, A1, StructureTileKindMap[A0, A1], 0) (off 0x1d10); the three 0x1daa helpers take (Byte, Byte, Word, Word); 52A4 is fragment rooted because its only original caller sits in a still-stub body; near",
         ),
         (
             "procedure InitializeMapTerrain;",
@@ -36416,18 +36416,18 @@ begin
     GetMem(MapWorkspacePointers[TerrainPolygonBackupSlot], $4FB2);
     case TerrainGeneratorMode of
       0: GenerateClosedPathTerrain;
-      1: GenerateScatteredTerrain($14);
+      1: GenerateScatteredTerrain(20);
       2: GenerateCentralTerrain;
     end;
     FreeMem(MapWorkspacePointers[TerrainPolygonMaskSlot], $4FB2);
     FreeMem(MapWorkspacePointers[TerrainPolygonBackupSlot], $4FB2);
-    WASNUN.UpdateProgressPercent($1a, @DATMENU.PProgressWindowView(MapWorkspacePointers[TerrainProgressSlot])^);
+    WASNUN.UpdateProgressPercent(26, @DATMENU.PProgressWindowView(MapWorkspacePointers[TerrainProgressSlot])^);
     SmoothTerrainHeights;
-    WASNUN.UpdateProgressPercent($20, @DATMENU.PProgressWindowView(MapWorkspacePointers[TerrainProgressSlot])^);
+    WASNUN.UpdateProgressPercent(32, @DATMENU.PProgressWindowView(MapWorkspacePointers[TerrainProgressSlot])^);
     UpdateAllTerrainSlopes;
-    WASNUN.UpdateProgressPercent($30, @DATMENU.PProgressWindowView(MapWorkspacePointers[TerrainProgressSlot])^);
+    WASNUN.UpdateProgressPercent(48, @DATMENU.PProgressWindowView(MapWorkspacePointers[TerrainProgressSlot])^);
     PopulateTerrainVariantsAndKind12;
-    WASNUN.UpdateProgressPercent($33, @DATMENU.PProgressWindowView(MapWorkspacePointers[TerrainProgressSlot])^);
+    WASNUN.UpdateProgressPercent(51, @DATMENU.PProgressWindowView(MapWorkspacePointers[TerrainProgressSlot])^);
     GenerateRivers(GeneratedRiverCount);
     WASNUN.UpdateProgressPercent($46, @DATMENU.PProgressWindowView(MapWorkspacePointers[TerrainProgressSlot])^);
     RebuildLandRegions;
@@ -36635,9 +36635,9 @@ end;""",
             r"""function GetOwnershipReliefAtlasX;
 begin
   if (TerrainBaseKindMap^[CellX, CellY] = 1) and (StructureTileKindMap^[CellX, CellY] in TerrainLikeStructureKinds) then
-    GetOwnershipReliefAtlasX := $32
+    GetOwnershipReliefAtlasX := 50
   else
-    GetOwnershipReliefAtlasX := $30;
+    GetOwnershipReliefAtlasX := 48;
 end;""",
             "shape only: 26 instructions, 1 call(s), absolute address means it is not expressible, pops 2 word(s)",
         ),
@@ -36647,18 +36647,18 @@ end;""",
 var
   OwnerPaletteIndices: array[-3..8] of Byte absolute EndingFinanceColorState;
 begin
-  if ((TerrainBaseKindMap^[CellX, CellY] >= $0A) and (TerrainBaseKindMap^[CellX, CellY] <= $3A)) or
+  if ((TerrainBaseKindMap^[CellX, CellY] >= $0A) and (TerrainBaseKindMap^[CellX, CellY] <= 58)) or
      ((TerrainBaseKindMap^[CellX, CellY] >= $5F) and (TerrainBaseKindMap^[CellX, CellY] <= $64)) then
-    GetOwnershipReliefAtlasY := $18
-  else if (TerrainBaseKindMap^[CellX, CellY] > $3A) and (TerrainBaseKindMap^[CellX, CellY] <= $5E) then
-    GetOwnershipReliefAtlasY := $1A
+    GetOwnershipReliefAtlasY := 24
+  else if (TerrainBaseKindMap^[CellX, CellY] > 58) and (TerrainBaseKindMap^[CellX, CellY] <= $5E) then
+    GetOwnershipReliefAtlasY := 26
   else if not (StructureTileKindMap^[CellX, CellY] in TerrainLikeStructureKinds) then
     GetOwnershipReliefAtlasY := (OwnerPaletteIndices[TileOwnerIdMap^[CellX, CellY]] - 1) * 2
   else
     if TerrainBaseKindMap^[CellX, CellY] = 1 then
-      GetOwnershipReliefAtlasY := MinInt32((Integer(TerrainHeightMap^[CellX, CellY]) - 3) * 2, $24)
+      GetOwnershipReliefAtlasY := MinInt32((Integer(TerrainHeightMap^[CellX, CellY]) - 3) * 2, 36)
     else
-      GetOwnershipReliefAtlasY := TerrainHeightMap^[CellX, CellY] * 2 + $1A;
+      GetOwnershipReliefAtlasY := TerrainHeightMap^[CellX, CellY] * 2 + 26;
 end;""",
             "shape only: 110 instructions, 2 call(s), absolute address means it is not expressible, pops 2 word(s)",
         ),
@@ -36669,14 +36669,14 @@ begin
   if StructureTileKindMap^[CellX, CellY] in TerrainLikeStructureKinds then
   begin
     if TerrainBaseKindMap^[CellX, CellY] = 1 then
-      GetOwnershipSlopeAtlasX := $36
+      GetOwnershipSlopeAtlasX := 54
     else if (TerrainBaseKindMap^[CellX, CellY] = 0) or (TerrainBaseKindMap^[CellX, CellY] = 4) then
-      GetOwnershipSlopeAtlasX := $34
+      GetOwnershipSlopeAtlasX := 52
     else
-      GetOwnershipSlopeAtlasX := $30;
+      GetOwnershipSlopeAtlasX := 48;
   end
   else
-    GetOwnershipSlopeAtlasX := $30;
+    GetOwnershipSlopeAtlasX := 48;
 end;""",
             "shape only: 44 instructions, 1 call(s), absolute address means it is not expressible, pops 2 word(s)",
         ),
@@ -36686,11 +36686,11 @@ end;""",
 var
   OwnerPaletteIndices: array[-3..8] of Byte absolute EndingFinanceColorState;
 begin
-  if ((TerrainBaseKindMap^[CellX, CellY] >= $0A) and (TerrainBaseKindMap^[CellX, CellY] <= $3A)) or
+  if ((TerrainBaseKindMap^[CellX, CellY] >= $0A) and (TerrainBaseKindMap^[CellX, CellY] <= 58)) or
      ((TerrainBaseKindMap^[CellX, CellY] >= $5F) and (TerrainBaseKindMap^[CellX, CellY] <= $64)) then
-    GetOwnershipSlopeAtlasY := $18
-  else if (TerrainBaseKindMap^[CellX, CellY] > $3A) and (TerrainBaseKindMap^[CellX, CellY] <= $5E) then
-    GetOwnershipSlopeAtlasY := $1A
+    GetOwnershipSlopeAtlasY := 24
+  else if (TerrainBaseKindMap^[CellX, CellY] > 58) and (TerrainBaseKindMap^[CellX, CellY] <= $5E) then
+    GetOwnershipSlopeAtlasY := 26
   else if not (StructureTileKindMap^[CellX, CellY] in TerrainLikeStructureKinds) then
     GetOwnershipSlopeAtlasY := (OwnerPaletteIndices[TileOwnerIdMap^[CellX, CellY]] - 1) * 2
   else
@@ -36703,10 +36703,10 @@ end;""",
             r"""function GetTerrainReliefAtlasX;
 begin
   if (TerrainBaseKindMap^[CellX, CellY] = 1) or
-     ((TerrainBaseKindMap^[CellX, CellY] >= $19) and (TerrainBaseKindMap^[CellX, CellY] <= $27)) then
-    GetTerrainReliefAtlasX := $32
+     ((TerrainBaseKindMap^[CellX, CellY] >= 25) and (TerrainBaseKindMap^[CellX, CellY] <= 39)) then
+    GetTerrainReliefAtlasX := 50
   else
-    GetTerrainReliefAtlasX := $30;
+    GetTerrainReliefAtlasX := 48;
 end;""",
             "shape only: 28 instructions, 0 call(s), absolute address means it is not expressible, pops 2 word(s)",
         ),
@@ -36714,13 +36714,13 @@ end;""",
             "function GetTerrainReliefAtlasY(CellX, CellY: Word): Word;",
             r"""function GetTerrainReliefAtlasY;
 begin
-  if (TerrainBaseKindMap^[CellX, CellY] >= $37) and (TerrainBaseKindMap^[CellX, CellY] <= $5E) then
-    GetTerrainReliefAtlasY := $1A
+  if (TerrainBaseKindMap^[CellX, CellY] >= 55) and (TerrainBaseKindMap^[CellX, CellY] <= $5E) then
+    GetTerrainReliefAtlasY := 26
   else if (TerrainBaseKindMap^[CellX, CellY] = 1) or
-          ((TerrainBaseKindMap^[CellX, CellY] >= $19) and (TerrainBaseKindMap^[CellX, CellY] <= $27)) then
-    GetTerrainReliefAtlasY := MinInt32((Integer(TerrainHeightMap^[CellX, CellY]) - 3) * 2, $24)
+          ((TerrainBaseKindMap^[CellX, CellY] >= 25) and (TerrainBaseKindMap^[CellX, CellY] <= 39)) then
+    GetTerrainReliefAtlasY := MinInt32((Integer(TerrainHeightMap^[CellX, CellY]) - 3) * 2, 36)
   else
-    GetTerrainReliefAtlasY := TerrainHeightMap^[CellX, CellY] * 2 + $1A;
+    GetTerrainReliefAtlasY := TerrainHeightMap^[CellX, CellY] * 2 + 26;
 end;""",
             "shape only: 68 instructions, 1 call(s), absolute address means it is not expressible, pops 2 word(s)",
         ),
@@ -36728,13 +36728,13 @@ end;""",
             "function GetTerrainSlopeAtlasX(CellX, CellY: Word): Word;",
             r"""function GetTerrainSlopeAtlasX;
 begin
-  if (TerrainBaseKindMap^[CellX, CellY] >= $37) and (TerrainBaseKindMap^[CellX, CellY] <= $5E) then
-    GetTerrainSlopeAtlasX := $30
+  if (TerrainBaseKindMap^[CellX, CellY] >= 55) and (TerrainBaseKindMap^[CellX, CellY] <= $5E) then
+    GetTerrainSlopeAtlasX := 48
   else if (TerrainBaseKindMap^[CellX, CellY] = 1) or
-          ((TerrainBaseKindMap^[CellX, CellY] >= $19) and (TerrainBaseKindMap^[CellX, CellY] <= $27)) then
-    GetTerrainSlopeAtlasX := $36
+          ((TerrainBaseKindMap^[CellX, CellY] >= 25) and (TerrainBaseKindMap^[CellX, CellY] <= 39)) then
+    GetTerrainSlopeAtlasX := 54
   else
-    GetTerrainSlopeAtlasX := $34;
+    GetTerrainSlopeAtlasX := 52;
 end;""",
             "shape only: 44 instructions, 0 call(s), absolute address means it is not expressible, pops 2 word(s)",
         ),
@@ -36742,8 +36742,8 @@ end;""",
             "function GetTerrainSlopeAtlasY(CellX, CellY: Word): Word;",
             r"""function GetTerrainSlopeAtlasY;
 begin
-  if (TerrainBaseKindMap^[CellX, CellY] >= $37) and (TerrainBaseKindMap^[CellX, CellY] <= $5E) then
-    GetTerrainSlopeAtlasY := $1A
+  if (TerrainBaseKindMap^[CellX, CellY] >= 55) and (TerrainBaseKindMap^[CellX, CellY] <= $5E) then
+    GetTerrainSlopeAtlasY := 26
   else
     GetTerrainSlopeAtlasY := TerrainSlopeKindMap^[CellX, CellY] * 2;
 end;""",
@@ -36754,11 +36754,11 @@ end;""",
             r"""function GetStructureReliefAtlasX;
 begin
   if not (StructureTileKindMap^[CellX, CellY] in TerrainDisplayStructureKinds) then
-    GetStructureReliefAtlasX := $38
+    GetStructureReliefAtlasX := 56
   else if (TerrainBaseKindMap^[CellX, CellY] = 1) and (StructureTileKindMap^[CellX, CellY] in TerrainLikeStructureKinds) then
-    GetStructureReliefAtlasX := $32
+    GetStructureReliefAtlasX := 50
   else
-    GetStructureReliefAtlasX := $30;
+    GetStructureReliefAtlasX := 48;
 end;""",
             "shape only: 40 instructions, 2 call(s), absolute address means it is not expressible, pops 2 word(s)",
         ),
@@ -36766,32 +36766,32 @@ end;""",
             "function GetStructureReliefAtlasY(CellX, CellY: Word): Word;",
             r"""function GetStructureReliefAtlasY(CellX, CellY: Word): Word;
 begin
-  if ((TerrainBaseKindMap^[CellX, CellY] >= $0A) and (TerrainBaseKindMap^[CellX, CellY] <= $3A)) or
+  if ((TerrainBaseKindMap^[CellX, CellY] >= $0A) and (TerrainBaseKindMap^[CellX, CellY] <= 58)) or
      ((TerrainBaseKindMap^[CellX, CellY] >= $5F) and (TerrainBaseKindMap^[CellX, CellY] <= $64)) then
   begin
-    GetStructureReliefAtlasY := $18;
+    GetStructureReliefAtlasY := 24;
     Exit;
   end;
-  if (TerrainBaseKindMap^[CellX, CellY] > $3A) and (TerrainBaseKindMap^[CellX, CellY] <= $5E) then
+  if (TerrainBaseKindMap^[CellX, CellY] > 58) and (TerrainBaseKindMap^[CellX, CellY] <= $5E) then
   begin
-    GetStructureReliefAtlasY := $1A;
+    GetStructureReliefAtlasY := 26;
     Exit;
   end;
   if not (StructureTileKindMap^[CellX, CellY] in TerrainLikeStructureKinds) then
   GetStructureReliefAtlasY := (POverviewBuildingClassTable(BuildingAttributesPtr)^[StructureTileKindMap^[CellX,
     CellY]].StructureClass shl 1) + 2
   else if TerrainBaseKindMap^[CellX, CellY] = 1 then
-    GetStructureReliefAtlasY := MinInt32((TerrainHeightMap^[CellX, CellY] - 3) * 2, $24)
+    GetStructureReliefAtlasY := MinInt32((TerrainHeightMap^[CellX, CellY] - 3) * 2, 36)
   else
-    GetStructureReliefAtlasY := TerrainHeightMap^[CellX, CellY] * 2 + $1A;
+    GetStructureReliefAtlasY := TerrainHeightMap^[CellX, CellY] * 2 + 26;
 end;""",
             r"""hand-written: the quadrant and F53 tail body (333 bytes, 112 instructions, function with the bp-2 result slot, enter 2,
     retf 4; before: 55 of 318 windows). .scratch/probe-0a0a.pas compiled this exact body to 333 bytes and 112
     instructions against the reference 333/112 with every mnemonic identical bar the environment operands: the shared
     ladder statements, the not-in set test selecting the BuildingAttributesPtr record branch inline against the far tile
-    chain, the tile = 1 gate with MinInt32 inline (sub 3, shl, cdq, push dx, push ax, push 0, push $24 - LongInt first
+    chain, the tile = 1 gate with MinInt32 inline (sub 3, shl, cdq, push dx, push ax, push 0, push 36 - LongInt first
     argument widened by cdq and the second LongInt literal pushed high word first, decl function MinInt32(A, B: LongInt):
-    LongInt in GFX, in uses), and the quadrant cell times 2 plus $1A arm. Residuals: the two lcall operands (1899 and
+    LongInt in GFX, in uses), and the quadrant cell times 2 plus 26 arm. Residuals: the two lcall operands (1899 and
     0xf53, finding A). The record branch reads my POverviewBuildingClassTable view of the BuildingAttributesPtr Pointer
     with StructureClass at +0xA because the tree TRec736E is 16 bytes with no such field; imul-before-les order
     probe-verified. Name discipline: dump addresses are decode artifacts and the emitted-source name is the authority for
@@ -36803,18 +36803,18 @@ end;""",
             r"""function GetStructureSlopeAtlasX;
 begin
   if not (StructureTileKindMap^[CellX, CellY] in TerrainDisplayStructureKinds) then
-    GetStructureSlopeAtlasX := $38
+    GetStructureSlopeAtlasX := 56
   else if StructureTileKindMap^[CellX, CellY] in TerrainLikeStructureKinds then
   begin
     if TerrainBaseKindMap^[CellX, CellY] = 1 then
-      GetStructureSlopeAtlasX := $36
+      GetStructureSlopeAtlasX := 54
     else if (TerrainBaseKindMap^[CellX, CellY] = 0) or (TerrainBaseKindMap^[CellX, CellY] = 4) then
-      GetStructureSlopeAtlasX := $34
+      GetStructureSlopeAtlasX := 52
     else
-      GetStructureSlopeAtlasX := $30;
+      GetStructureSlopeAtlasX := 48;
   end
   else
-    GetStructureSlopeAtlasX := $30;
+    GetStructureSlopeAtlasX := 48;
 end;""",
             "shape only: 58 instructions, 2 call(s), absolute address means it is not expressible, pops 2 word(s)",
         ),
@@ -36822,15 +36822,15 @@ end;""",
             "function GetStructureSlopeAtlasY(CellX, CellY: Word): Word;",
             r"""function GetStructureSlopeAtlasY(CellX, CellY: Word): Word;
 begin
-  if ((TerrainBaseKindMap^[CellX, CellY] >= $0A) and (TerrainBaseKindMap^[CellX, CellY] <= $3A)) or
+  if ((TerrainBaseKindMap^[CellX, CellY] >= $0A) and (TerrainBaseKindMap^[CellX, CellY] <= 58)) or
      ((TerrainBaseKindMap^[CellX, CellY] >= $5F) and (TerrainBaseKindMap^[CellX, CellY] <= $64)) then
   begin
-    GetStructureSlopeAtlasY := $18;
+    GetStructureSlopeAtlasY := 24;
     Exit;
   end;
-  if (TerrainBaseKindMap^[CellX, CellY] > $3A) and (TerrainBaseKindMap^[CellX, CellY] <= $5E) then
+  if (TerrainBaseKindMap^[CellX, CellY] > 58) and (TerrainBaseKindMap^[CellX, CellY] <= $5E) then
   begin
-    GetStructureSlopeAtlasY := $1A;
+    GetStructureSlopeAtlasY := 26;
     Exit;
   end;
   if not (StructureTileKindMap^[CellX, CellY] in TerrainLikeStructureKinds) then
@@ -36841,14 +36841,14 @@ begin
 end;""",
             r"""hand-written: the kind-map cell classer (264 bytes, 87 instructions, function with the D1 result slot at bp-2, enter 2,
     retf 4; before: 45 of 249 windows). The tile ladder is one statement with a four-gate short-circuit order, ((A0-board
-    >= $0A) and (<= $3A)) or ((>= $5F) and (<= $64)) -> $18, whose false of the first condition jumps to the third gate
-    and whose second-condition true jumps to the shared arm, then the single ( > $3A) and (<= $5E) -> $1A statement
+    >= $0A) and (<= 58)) or ((>= $5F) and (<= $64)) -> 24, whose false of the first condition jumps to the third gate
+    and whose second-condition true jumps to the shared arm, then the single ( > 58) and (<= $5E) -> 26 statement
     falling into the set test - .scratch/probe-0684.pas v3 reproduced that head instruction for instruction against
     23:0x0684. The set test is the System 1899 register-ABI form (codegen-patterns, decode-support byte-exact probe); the
     condition is spelled as if not (... in TerrainLikeStructureKinds) so DCC emits the
     reference's jump-on-set to the far true branch with
     the false branch inline (probe-0a0a proves the layout on the sibling body). The false branch reads the kind cell
-    scaled by imul $14 with the imul emitted before the les of BuildingAttributesPtr (cast over the Pointer to my 20-byte
+    scaled by imul 20 with the imul emitted before the les of BuildingAttributesPtr (cast over the Pointer to my 20-byte
     row view POverviewBuildingClassTable - the tree TRec736E is a 16-byte type with no +0xA field, and the 127x20 table
     of notes:703 is the row this needs), then (StructureClass shl 1) + 2 which DCC emits as shl/inc/inc (probe-proven,
     instruction count identical to the reference). The true branch is the kind cell times 2 over the chip map. Boards are
@@ -36863,7 +36863,7 @@ end;""",
             "function GetCoarseValuesAtlasX(CellX, CellY: Word): Word;",
             """function GetCoarseValuesAtlasX;
 begin
-  GetCoarseValuesAtlasX := $3A;
+  GetCoarseValuesAtlasX := 58;
 end;""",
             "shape only: 5 instructions, 0 call(s), pops 2 word(s)",
         ),
@@ -36871,7 +36871,7 @@ end;""",
             "function GetCoarseValuesAtlasY(CellX, CellY: Word): Word;",
             r"""function GetCoarseValuesAtlasY;
 begin
-  GetCoarseValuesAtlasY := $24 - (Integer(GFX.GetCoarseMapValue(Integer(CellX), Integer(CellY))) * $24) div $FF;
+  GetCoarseValuesAtlasY := 36 - (Integer(GFX.GetCoarseMapValue(Integer(CellX), Integer(CellY))) * 36) div $FF;
 end;""",
             "shape only: 16 instructions, 1 call(s), pops 2 word(s)",
         ),
@@ -36879,7 +36879,7 @@ end;""",
             "function GetTileRatingAtlasX(CellX, CellY: Word): Word;",
             """function GetTileRatingAtlasX;
 begin
-  GetTileRatingAtlasX := $3C;
+  GetTileRatingAtlasX := 60;
 end;""",
             "shape only: 5 instructions, 0 call(s), pops 2 word(s)",
         ),
@@ -36888,9 +36888,9 @@ end;""",
             r"""function GetTileRatingAtlasY;
 begin
   if StructureTileKindMap^[CellX, CellY] in TerrainDisplayStructureKinds then
-    GetTileRatingAtlasY := $24
+    GetTileRatingAtlasY := 36
   else
-    GetTileRatingAtlasY := $20 - (Integer(TileRatingMap^[CellX, CellY]) shl 5) div 100;
+    GetTileRatingAtlasY := 32 - (Integer(TileRatingMap^[CellX, CellY]) shl 5) div 100;
 end;""",
             "shape only: 33 instructions, 1 call(s), absolute address means it is not expressible, pops 2 word(s)",
         ),
@@ -36898,7 +36898,7 @@ end;""",
             "function GetStructureClassesAtlasX(CellX, CellY: Word): Word;",
             """function GetStructureClassesAtlasX;
 begin
-  GetStructureClassesAtlasX := $38;
+  GetStructureClassesAtlasX := 56;
 end;""",
             "native 23:0x0dc2: complete 16-byte constant-result body reproduced unmasked in minimal and Forms probes; original argument types unresolved",
         ),
@@ -36908,38 +36908,38 @@ end;""",
 begin
   if StructureTileKindMap^[CellX, CellY] = $0C then
   begin
-    GetStructureClassesAtlasY := $1E;
+    GetStructureClassesAtlasY := 30;
     Exit;
   end;
   if not (StructureTileKindMap^[CellX, CellY] in TerrainDisplayStructureKinds) then
   begin
     if POverviewBuildingClassTable(BuildingAttributesPtr)^[StructureTileKindMap^[CellX, CellY]].StructureClass = 6 then
-      GetStructureClassesAtlasY := $20
+      GetStructureClassesAtlasY := 32
     else
-      GetStructureClassesAtlasY := $22;
+      GetStructureClassesAtlasY := 34;
   end
   else
   begin
-    if ((TerrainBaseKindMap^[CellX, CellY] >= $0A) and (TerrainBaseKindMap^[CellX, CellY] <= $3A)) or
+    if ((TerrainBaseKindMap^[CellX, CellY] >= $0A) and (TerrainBaseKindMap^[CellX, CellY] <= 58)) or
        ((TerrainBaseKindMap^[CellX, CellY] >= $5F) and (TerrainBaseKindMap^[CellX, CellY] <= $64)) then
     begin
-      GetStructureClassesAtlasY := $22;
+      GetStructureClassesAtlasY := 34;
       Exit;
     end;
-    if (TerrainBaseKindMap^[CellX, CellY] >= $37) and (TerrainBaseKindMap^[CellX, CellY] <= $5E) then
-      GetStructureClassesAtlasY := $20
+    if (TerrainBaseKindMap^[CellX, CellY] >= 55) and (TerrainBaseKindMap^[CellX, CellY] <= $5E) then
+      GetStructureClassesAtlasY := 32
     else
-      GetStructureClassesAtlasY := $24;
+      GetStructureClassesAtlasY := 36;
   end;
 end;""",
             r"""hand-written: the kind-class pair sibling (281 bytes, 88 instructions, function with the bp-2 result slot, enter 2, retf
-    4; before: 41 of 266 windows). Statement order: the kind cell = $0C gate -> $1E with Exit, then if not (... in
+    4; before: 41 of 266 windows). Statement order: the kind cell = $0C gate -> 30 with Exit, then if not (... in
     TerrainDisplayStructureKinds) so the record check is inline and the tile ladder is the far else branch (reference
     jne to the ladder at rel
-    123). The record branch is if StructureClass = 6 then $20 else $22 over the imul/les BuildingAttributesPtr view (cast
-    order probe-verified imul before les on 0A0A). The ladder else-branch repeats the four-gate OR statement -> $22 and
-    then if (>= $37) and (<= $5E) then $20 else $24, whose false branches (jb below $37, ja above $5E) both target the
-    $24 arm placed after the $20 then-arm and its jump over it - the classic if/else layout the dump shows. Set name
+    123). The record branch is if StructureClass = 6 then 32 else 34 over the imul/les BuildingAttributesPtr view (cast
+    order probe-verified imul before les on 0A0A). The ladder else-branch repeats the four-gate OR statement -> 34 and
+    then if (>= 55) and (<= $5E) then 32 else 36, whose false branches (jb below 55, ja above $5E) both target the
+    36 arm placed after the 32 then-arm and its jump over it - the classic if/else layout the dump shows. Set name
     TerrainDisplayStructureKinds from data-globals (the 0x1378 mask, the second 32-byte set beside 0x1358). The
     BuildingAttributesPtr row view
     POverviewBuildingClassTable is declared in this unit because the tree TRec736E has no field at +0xA. Residuals: lcall
@@ -37132,7 +37132,7 @@ end;""",
             "procedure RefreshOverviewMapArea(X1, Y1, X2, Y2: Word; Window: Pointer);",
             r"""procedure RefreshOverviewMapArea(X1, Y1, X2, Y2: Word; Window: Pointer);
 begin
-  RedrawOverviewMapCellRect($3F, X1, Y1, X2, Y2, 0, @POverviewWindowView(Window)^);
+  RedrawOverviewMapCellRect(63, X1, Y1, X2, Y2, 0, @POverviewWindowView(Window)^);
   TControl(POverviewWindowView(Window)^.MapImage).Refresh;
 end;""",
             "candidate: complete native 48-byte overview area refresh; preserve mode mask and expansion flag, forward the window through LES and ES:DI, then call stock TControl.Refresh on the image at +18C; far return pops twelve bytes",
@@ -37150,7 +37150,7 @@ end;""",
             "procedure RefreshOverviewPlacementArea(X1, Y1, X2, Y2: Word; Window: Pointer);",
             r"""procedure RefreshOverviewPlacementArea(X1, Y1, X2, Y2: Word; Window: Pointer);
 begin
-  RedrawOverviewMapCellRect($1F, X1, Y1, X2, Y2, 1, @POverviewWindowView(Window)^);
+  RedrawOverviewMapCellRect(31, X1, Y1, X2, Y2, 1, @POverviewWindowView(Window)^);
   TControl(POverviewWindowView(Window)^.MapImage).Refresh;
 end;""",
             "candidate: complete native 48-byte overview area refresh; preserve mode mask and expansion flag, forward the window through LES and ES:DI, then call stock TControl.Refresh on the image at +18C; far return pops twelve bytes",
@@ -37159,7 +37159,7 @@ end;""",
             "procedure RefreshOverviewRemovalArea(X1, Y1, X2, Y2: Word; Window: Pointer);",
             r"""procedure RefreshOverviewRemovalArea(X1, Y1, X2, Y2: Word; Window: Pointer);
 begin
-  RedrawOverviewMapCellRect($1F, X1, Y1, X2, Y2, 1, @POverviewWindowView(Window)^);
+  RedrawOverviewMapCellRect(31, X1, Y1, X2, Y2, 1, @POverviewWindowView(Window)^);
   TControl(POverviewWindowView(Window)^.MapImage).Refresh;
 end;""",
             "candidate: complete native 48-byte overview area refresh; preserve mode mask and expansion flag, forward the window through LES and ES:DI, then call stock TControl.Refresh on the image at +18C; far return pops twelve bytes",
@@ -37177,7 +37177,7 @@ end;""",
             "procedure RefreshOverviewRouteArea(X1, Y1, X2, Y2: Word; Window: Pointer);",
             r"""procedure RefreshOverviewRouteArea(X1, Y1, X2, Y2: Word; Window: Pointer);
 begin
-  RedrawOverviewMapCellRect($1F, X1, Y1, X2, Y2, 1, @POverviewWindowView(Window)^);
+  RedrawOverviewMapCellRect(31, X1, Y1, X2, Y2, 1, @POverviewWindowView(Window)^);
   TControl(POverviewWindowView(Window)^.MapImage).Refresh;
 end;""",
             "candidate: complete native 48-byte overview area refresh; preserve mode mask and expansion flag, forward the window through LES and ES:DI, then call stock TControl.Refresh on the image at +18C; far return pops twelve bytes",
@@ -37186,7 +37186,7 @@ end;""",
             "procedure RefreshOverviewChangedArea(X1, Y1, X2, Y2: Word; Window: Pointer);",
             r"""procedure RefreshOverviewChangedArea(X1, Y1, X2, Y2: Word; Window: Pointer);
 begin
-  RedrawOverviewMapCellRect($1F, X1, Y1, X2, Y2, 1, @POverviewWindowView(Window)^);
+  RedrawOverviewMapCellRect(31, X1, Y1, X2, Y2, 1, @POverviewWindowView(Window)^);
   TControl(POverviewWindowView(Window)^.MapImage).Refresh;
 end;""",
             "candidate: complete native 48-byte overview area refresh; preserve mode mask and expansion flag, forward the window through LES and ES:DI, then call stock TControl.Refresh on the image at +18C; far return pops twelve bytes",
@@ -37195,7 +37195,7 @@ end;""",
             "procedure RefreshOverviewModes1To4Area(X1, Y1, X2, Y2: Word; Window: Pointer);",
             r"""procedure RefreshOverviewModes1To4Area(X1, Y1, X2, Y2: Word; Window: Pointer);
 begin
-  RedrawOverviewMapCellRect($1E, X1, Y1, X2, Y2, 1, @POverviewWindowView(Window)^);
+  RedrawOverviewMapCellRect(30, X1, Y1, X2, Y2, 1, @POverviewWindowView(Window)^);
   TControl(POverviewWindowView(Window)^.MapImage).Refresh;
 end;""",
             "candidate: complete native 48-byte overview area refresh; preserve mode mask and expansion flag, forward the window through LES and ES:DI, then call stock TControl.Refresh on the image at +18C; far return pops twelve bytes",
@@ -37412,8 +37412,8 @@ var SourceHandle, DestinationHandle: Word;
 begin
   SourceHandle := TBitmap(MAP.SharedBitmapSlots.ThumbBitmap).Canvas.Handle;
   DestinationHandle := TImage(Window.VerticalScrollImage).Canvas.Handle;
-  WinProcs.BitBlt(DestinationHandle, 0, Word(GetOverviewVerticalThumbY(Window)), 16, $13, SourceHandle, 0, 16, SRCAND);
-  WinProcs.BitBlt(DestinationHandle, 0, Word(GetOverviewVerticalThumbY(Window)), 16, $13, SourceHandle, 16, 16, SRCINVERT);
+  WinProcs.BitBlt(DestinationHandle, 0, Word(GetOverviewVerticalThumbY(Window)), 16, 19, SourceHandle, 0, 16, SRCAND);
+  WinProcs.BitBlt(DestinationHandle, 0, Word(GetOverviewVerticalThumbY(Window)), 16, 19, SourceHandle, 16, 16, SRCINVERT);
   TImage(Window.VerticalScrollImage).Refresh;
 end;""",
             "native 23:200e: two 16x19 masked thumb blits from DS6016 at source y16; destination F184 canvas and vertical position 1e96; final Refresh; full 151-byte extent",
@@ -37536,8 +37536,8 @@ var SourceHandle, DestinationHandle: Word;
 begin
   SourceHandle := TBitmap(MAP.SharedBitmapSlots.ThumbBitmap).Canvas.Handle;
   DestinationHandle := TImage(Window.MenuImage).Canvas.Handle;
-  WinProcs.BitBlt(DestinationHandle, Word(GetOverviewHorizontalThumbX(Window)), 0, $14, 16, SourceHandle, 0, 0, SRCAND);
-  WinProcs.BitBlt(DestinationHandle, Word(GetOverviewHorizontalThumbX(Window)), 0, $14, 16, SourceHandle, $14, 0, SRCINVERT);
+  WinProcs.BitBlt(DestinationHandle, Word(GetOverviewHorizontalThumbX(Window)), 0, 20, 16, SourceHandle, 0, 0, SRCAND);
+  WinProcs.BitBlt(DestinationHandle, Word(GetOverviewHorizontalThumbX(Window)), 0, 20, 16, SourceHandle, 20, 0, SRCINVERT);
   TImage(Window.MenuImage).Refresh;
 end;""",
             "native DrawOverviewHorizontalThumb: complete scroll-family body; private full-body comparison and real VCL linkage required before integration.",
@@ -37596,11 +37596,11 @@ end;""",
 var
   DestinationHandle, SourceHandle: Word;
 begin
-  if ControlIndex <> $A then
+  if ControlIndex <> 10 then
   begin
     if Window.SelectedLayerControl = ControlIndex then
     begin
-      Window.SelectedLayerControl := $A;
+      Window.SelectedLayerControl := 10;
       Window.LayerIndex := 5;
     end
     else
@@ -37608,25 +37608,25 @@ begin
       Window.SelectedLayerControl := ControlIndex;
       case ControlIndex of
         16: Window.LayerIndex := 0;
-        $11: Window.LayerIndex := 1;
-        $12: Window.LayerIndex := 2;
-        $13: Window.LayerIndex := 3;
-        $14: Window.LayerIndex := 4;
+        17: Window.LayerIndex := 1;
+        18: Window.LayerIndex := 2;
+        19: Window.LayerIndex := 3;
+        20: Window.LayerIndex := 4;
       end;
     end;
   end;
   if Window.LayoutIndex = 0 then
-    RestoreOverviewControlBitmap(Window.MenuImage, $F, Window.LargeMenuBitmap, Window)
+    RestoreOverviewControlBitmap(Window.MenuImage, 15, Window.LargeMenuBitmap, Window)
   else
-    RestoreOverviewControlBitmap(Window.MenuImage, $F, Window.SmallMenuBitmap, Window);
-  if Window.SelectedLayerControl <> $A then
+    RestoreOverviewControlBitmap(Window.MenuImage, 15, Window.SmallMenuBitmap, Window);
+  if Window.SelectedLayerControl <> 10 then
   begin
     SourceHandle := Graphics.TBitmap(Window.PressedMenuAtlas).Canvas.Handle;
     DestinationHandle := TImage(Window.MenuImage).Canvas.Handle;
     WinProcs.BitBlt(DestinationHandle,
       Window.LayoutControlBounds^[Window.LayoutIndex, Window.SelectedLayerControl].Left,
       Window.LayoutControlBounds^[Window.LayoutIndex, Window.SelectedLayerControl].Top,
-      $20, $20, SourceHandle,
+      32, 32, SourceHandle,
       Window.PressedLayerAtlasBounds^[Window.SelectedLayerControl].Left,
       Window.PressedLayerAtlasBounds^[Window.SelectedLayerControl].Top,
       SRCCOPY);
@@ -37736,7 +37736,7 @@ begin
   TUebersichtsmap2(@Window).Height := 0;
   TUebersichtsmap2(@Window).Width := Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 0].Right) + 1;
   LayoutOverviewControls(Window);
-  SelectOverviewLayer($A, Window);
+  SelectOverviewLayer(10, Window);
   SyncOverviewScrollThumbs(Window);
   TUebersichtsmap2(@Window).Height := Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 0].Bottom) + 1;
 end;""",
@@ -37783,7 +37783,7 @@ begin
     TUebersichtsmap2(@Window).Height := 0;
     TUebersichtsmap2(@Window).Width := Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 0].Right) + 1;
     LayoutOverviewControls(Window);
-    SelectOverviewLayer($A, Window);
+    SelectOverviewLayer(10, Window);
     SyncOverviewScrollThumbs(Window);
     TUebersichtsmap2(@Window).Height := Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 0].Bottom) + 1;
   end
@@ -37791,7 +37791,7 @@ begin
   begin
     TUebersichtsmap2(@Window).Width := Integer(Window.LayoutControlBounds^[Window.LayoutIndex, 0].Right) + 1;
     LayoutOverviewControls(Window);
-    SelectOverviewLayer($A, Window);
+    SelectOverviewLayer(10, Window);
     SyncOverviewScrollThumbs(Window);
   end;
 end;""",
@@ -37806,11 +37806,11 @@ begin
     Window.MapImageWidth div 2, $3EA -
     Window.MapImageWidth), 0);
   Window.MapScrollPixelY :=
-    MaxInt32(MinInt32(PMainViewportProjectionView(MainScreenFormPtr)^.ScrollCoordinateY + $D - Window.MapImageHeight div 2,
+    MaxInt32(MinInt32(PMainViewportProjectionView(MainScreenFormPtr)^.ScrollCoordinateY + 13 - Window.MapImageHeight div 2,
     $1F6 - Window.MapImageHeight), 0);
   InitializeOverviewVerticalScroll(0, $1F6 - Window.MapImageHeight, Window.MapScrollPixelY, Window);
   InitializeOverviewHorizontalScroll(0, $3EA - Window.MapImageWidth, Window.MapScrollPixelX, Window);
-  SelectOverviewLayer($A, Window);
+  SelectOverviewLayer(10, Window);
   TControl(@Window).BringToFront;
   SyncOverviewScrollThumbs(Window);
   DrawOverviewCloseCaption(Window);
@@ -37914,7 +37914,7 @@ begin
   Window.PressedMenuAtlas.LoadFromFile(MAP.BitmapDirectory + 'uemenpre.BMP');
   Window.LargeVerticalScrollBitmap.LoadFromFile(MAP.BitmapDirectory + 'uebigns.BMP');
   Window.SmallVerticalScrollBitmap.LoadFromFile(MAP.BitmapDirectory + 'uesmans.BMP');
-  GetMem(Window.PressedLayerAtlasBounds, $30);
+  GetMem(Window.PressedLayerAtlasBounds, 48);
   GetMem(Window.LayoutControlBounds, $160);
   GetMem(Window.HeadingCaption, $100);
   LoadOverviewCaptionsAndBounds(Window);
@@ -37940,7 +37940,7 @@ begin
     MaxInt32(MinInt32((PMainViewportProjectionView(MainScreenFormPtr)^.ScrollCoordinateX + 10) * 2 -
     Window.MapImageWidth div 2, $3EA - Window.MapImageWidth), 0);
   Window.MapScrollPixelY :=
-    MaxInt32(MinInt32(PMainViewportProjectionView(MainScreenFormPtr)^.ScrollCoordinateY + $D -
+    MaxInt32(MinInt32(PMainViewportProjectionView(MainScreenFormPtr)^.ScrollCoordinateY + 13 -
     Window.MapImageHeight div 2, $1F6 - Window.MapImageHeight), 0);
   InitializeOverviewVerticalScroll(0, $1F6 - Window.MapImageHeight, Window.MapScrollPixelY, Window);
   InitializeOverviewHorizontalScroll(0, $3EA - Window.MapImageWidth, Window.MapScrollPixelX, Window);
@@ -39143,14 +39143,14 @@ begin
         if 0 in Shift then InsertTextInputCharacter(-36,InputStorage) else InsertTextInputCharacter(-4,InputStorage);
       $DB:
         if 0 in Shift then InsertTextInputCharacter(63,InputStorage) else InsertTextInputCharacter(-33,InputStorage);
-      $30..$39,$20: InsertTextInputCharacter(ShortInt(Key),InputStorage);
-      $60..$69: InsertTextInputCharacter(ShortInt(Key+$30-$60),InputStorage);
+      48..57,32: InsertTextInputCharacter(ShortInt(Key),InputStorage);
+      $60..$69: InsertTextInputCharacter(ShortInt(Key+48-$60),InputStorage);
       8: if Input.Cursor > 0 then begin Delete(Input.Text,Input.Cursor,1); Dec(Input.Cursor) end;
-      $24: Input.Cursor := 0;
-      $23: Input.Cursor := Length(Input.Text);
-      $2E: if Input.Cursor < Length(Input.Text) then Delete(Input.Text,Input.Cursor+1,1);
-      $25: if Input.Cursor > 0 then Dec(Input.Cursor);
-      $27: if Input.Cursor < Length(Input.Text) then Inc(Input.Cursor);
+      36: Input.Cursor := 0;
+      35: Input.Cursor := Length(Input.Text);
+      46: if Input.Cursor < Length(Input.Text) then Delete(Input.Text,Input.Cursor+1,1);
+      37: if Input.Cursor > 0 then Dec(Input.Cursor);
+      39: if Input.Cursor < Length(Input.Text) then Inc(Input.Cursor);
       $0D: begin Input.Activate; Input.Focused := 0 end;
       else Handled := False;
     end;

@@ -416,7 +416,7 @@ GetMem(R.SabotageHeadingText,$100);
 GetMem(R.SabotageCancelButtonText,$100);
 GetMem(R.SabotageApplyButtonText,$100);
 GetMem(Items,$13C2);
-GetMem(C.DetailLabels,$2A);
+GetMem(C.DetailLabels,42);
 Assign(F,PShortString(@MAP.AuktionTxt)^ + 'sabotage.txt');
 Reset(F);
 ReadLn(F,Temp); C.DetailLabels^[0] := Temp;
@@ -451,7 +451,7 @@ begin
  FreeMem(SabotageCaptionPointers.SabotageCancelButtonText,$100);
  FreeMem(SabotageCaptionPointers.SabotageApplyButtonText,$100);
  FreeMem(MAP.SabotageActionsPtr,$13C2);
- FreeMem(SabotageWindowState.DetailLabels,$2A);
+ FreeMem(SabotageWindowState.DetailLabels,42);
 end;
 
 { ADDRESS: MAIN 0x0005394c }
@@ -462,7 +462,7 @@ A:TAuctionStateView absolute MAP.AuctionStateStorage;
 begin
 if (Shift = []) or (Shift = [ssShift]) then begin
  case Key of
-  $1B,$20: begin TSabowin(C.Form).Hide;
+  27,32: begin TSabowin(C.Form).Hide;
 
 {$IFDEF ENGLISH}
 SESSION.DeactivateModeButton
@@ -478,10 +478,10 @@ DATEN.ActivateModeButton
 {$ENDIF}
 (22);
 MAP.ActiveMapToolMode := 22; end;
-  $26: if Tables.SabotageKeyboardOrder[A.SelectedSabotageItem] > 0 then begin
+  38: if Tables.SabotageKeyboardOrder[A.SelectedSabotageItem] > 0 then begin
    Dec(A.SelectedSabotageItem); Textefestlegen; Saboimage.Refresh;
   end;
-  $28: if Tables.SabotageKeyboardOrder[A.SelectedSabotageItem] < 8 then begin
+  40: if Tables.SabotageKeyboardOrder[A.SelectedSabotageItem] < 8 then begin
    Inc(A.SelectedSabotageItem); Textefestlegen; Saboimage.Refresh;
   end;
   $0D: begin

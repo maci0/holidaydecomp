@@ -826,15 +826,15 @@ end;
 { ADDRESS: MAIN 0x00031d23 }
 procedure RestoreBuildMenuKeepToolButton(var Obj: TBuildMenuHit);
 begin
-  RestoreBuildMenuControlBitmap($1E, Obj);
-  DrawBuildMenuButtonLabel($1E, Obj.ControlCaptions^[9], Obj);
+  RestoreBuildMenuControlBitmap(30, Obj);
+  DrawBuildMenuButtonLabel(30, Obj.ControlCaptions^[9], Obj);
 end;
 
 { ADDRESS: MAIN 0x00031d50 }
 procedure RestoreBuildMenuCancelButton(var Obj: TBuildMenuHit);
 begin
-  RestoreBuildMenuControlBitmap($1C, Obj);
-  DrawBuildMenuButtonLabel($1C, Obj.ControlCaptions^[8], Obj);
+  RestoreBuildMenuControlBitmap(28, Obj);
+  DrawBuildMenuButtonLabel(28, Obj.ControlCaptions^[8], Obj);
 end;
 
 { ADDRESS: MAIN 0x00031d7d }
@@ -880,7 +880,7 @@ begin
     Obj.ControlBounds^[Obj.LayoutIndex, 30].Right - Obj.ControlBounds^[Obj.LayoutIndex, 30].Left + 1,
     Obj.ControlBounds^[Obj.LayoutIndex, 30].Bottom - Obj.ControlBounds^[Obj.LayoutIndex, 30].Top + 1,
     Src, 0, 0, SRCCOPY);
-  DrawBuildMenuButtonLabel($1F, Obj.ControlCaptions^[9], Obj);
+  DrawBuildMenuButtonLabel(31, Obj.ControlCaptions^[9], Obj);
 end;
 
 { ADDRESS: MAIN 0x00032069 }
@@ -896,7 +896,7 @@ begin
     Obj.ControlBounds^[Obj.LayoutIndex, 28].Right - Obj.ControlBounds^[Obj.LayoutIndex, 28].Left + 1,
     Obj.ControlBounds^[Obj.LayoutIndex, 28].Bottom - Obj.ControlBounds^[Obj.LayoutIndex, 28].Top + 1,
     Src, 0, 0, SRCCOPY);
-  DrawBuildMenuButtonLabel($1D, Obj.ControlCaptions^[8], Obj);
+  DrawBuildMenuButtonLabel(29, Obj.ControlCaptions^[8], Obj);
 end;
 
 { ADDRESS: MAIN 0x00032171 }
@@ -1228,9 +1228,9 @@ end;
 procedure TBaumenue.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
   case Key of
-    $70..$7B, $31..$39, $13:
+    $70..$7B, 49..57, 19:
       SCHIRM.THauptschirm(@MAP.MainScreenFormPtr^).FormKeyDown(Sender, Key, Shift);
-    $27: begin
+    39: begin
       MAP.MainMenuItemIndex := DATEN.BuildMenuCycleKeys.NextMode[PBuildMenuHit(Self)^.BuildMode];
 {$IFDEF ENGLISH}
       if (DATEN.ScenarioIndex = 10) and (MAP.MainMenuItemIndex = 10) then
@@ -1244,7 +1244,7 @@ DATEN.ToggleSelectedModeButton
 {$ENDIF}
 ;
     end;
-    $25: begin
+    37: begin
       MAP.MainMenuItemIndex := DATEN.BuildMenuCycleKeys.PreviousMode[PBuildMenuHit(Self)^.BuildMode];
 {$IFDEF ENGLISH}
       if (DATEN.ScenarioIndex = 10) and (MAP.MainMenuItemIndex = 10) then
@@ -1258,7 +1258,7 @@ DATEN.ToggleSelectedModeButton
 {$ENDIF}
 ;
     end;
-    $1B: begin
+    27: begin
 
 {$IFDEF ENGLISH}
 SESSION.DeactivateModeAndSelectDefault
@@ -1269,7 +1269,7 @@ DATEN.DeactivateModeAndSelectDefault
       CollapseBuildMenu;
     end;
     $0D: CollapseBuildMenu;
-    $20: TControl(MAP.MainScreenFormPtr).BringToFront;
+    32: TControl(MAP.MainScreenFormPtr).BringToFront;
   end;
 end;
 

@@ -487,13 +487,13 @@ begin
   TerrainPresetColumn := 2;
   GeneratedRiverCount := 5;
   DATEN.EconomyDifficulty := 0;
-  DATEN.InitialKind12Chance := $14;
+  DATEN.InitialKind12Chance := 20;
   DATEN.GameSpeedPeriod := 4;
   DATEN.StatusMessageTicks := 0;
   DATEN.UnresolvedHelpSetting := 0;
   ScheduledEventPhase := 0;
   DATEN.RestoreGameWindowsOnActivate := 0;
-  DATEN.LevelingMinHeightSeedSaveWord := $14;
+  DATEN.LevelingMinHeightSeedSaveWord := 20;
   DATEN.TerrainSlopeHeights.LeadWord := 1;
   DATEN.TerrainSlopeHeights.ThirdByte := 0;
   DATEN.TerrainSlopeHeights.MidLongInt := 8;

@@ -235,17 +235,17 @@ begin
           $6F:
             begin
               Kind := 0;
-              Delay := $3C;
+              Delay := 60;
             end;
           $71, $72, $73, $74:
             begin
               Kind := 1;
-              Delay := $3C;
+              Delay := 60;
             end;
           $79, $7A:
             begin
               Kind := 2;
-              Delay := $1E;
+              Delay := 30;
             end;
         end;
       end;
@@ -341,7 +341,7 @@ begin
               AddBuildingToMatchingChoices(Code + 2);
               AddBuildingToMatchingChoices(Code + 3);
             end;
-          $2C, $2E, $30, $32:
+          44, 46, 48, 50:
             begin
               AddBuildingToMatchingChoices(Code);
               AddBuildingToMatchingChoices(Code + 1);
@@ -419,8 +419,8 @@ begin
     GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
   end;
   for I := 47 to Integer(ActorSlotHighWater) do
-    if (Slots^[I].Kind = $2B) or (Slots^[I].Kind = $2C) or
-      (Slots^[I].Kind = $2D) then
+    if (Slots^[I].Kind = 43) or (Slots^[I].Kind = 44) or
+      (Slots^[I].Kind = 45) then
     begin
       ANIM.RemoveActorSlot(I);
       PrimaryActorTileStateMap^[Slots^[I].Coordinate0, Slots^[I].Coordinate1] := $FF;
@@ -660,10 +660,10 @@ begin
     if FindClearType2TileDistance(15, X, Y, X + 1, Y + 1, @TargetX, @TargetY) <> $FFFF then
       case Random(2) of
         0:
-          if TrySpawnOriginLinkedActor(XY, TargetY, TargetX, $20) then
+          if TrySpawnOriginLinkedActor(XY, TargetY, TargetX, 32) then
             Inc(PrimaryActorTileStateMap^[X, Y]);
         1:
-          if TrySpawnOriginLinkedActor(XY, TargetY, TargetX, $21) then
+          if TrySpawnOriginLinkedActor(XY, TargetY, TargetX, 33) then
             Inc(PrimaryActorTileStateMap^[X, Y]);
       end;
 end;
@@ -704,7 +704,7 @@ type
   TPlacementEventRules = array[0..255] of TPlacementEventRule;
   PPlacementEventRules = ^TPlacementEventRules;
   TPlacementActorRates = packed record
-    Pad0: array[0..$2E] of Byte;
+    Pad0: array[0..46] of Byte;
     Rates: array[0..8] of Byte;
   end;
   PPlacementActorRates = ^TPlacementActorRates;
@@ -832,14 +832,14 @@ var
   XY: LongInt absolute X;
 begin
   case Kind of
-    0: MONITOR.QueueNewsMessage($21, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    0: MONITOR.QueueNewsMessage(33, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
     3: SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 3);
     1: ClearSabotageTargetAtTile(Y, X);
-    2: MONITOR.QueueNewsMessage($2F, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
-    4: MONITOR.QueueNewsMessage($30, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    2: MONITOR.QueueNewsMessage(47, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    4: MONITOR.QueueNewsMessage(48, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
     5: begin end;
-    6: MONITOR.QueueNewsMessage($18, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
-    7: MONITOR.QueueNewsMessage($19, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    6: MONITOR.QueueNewsMessage(24, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    7: MONITOR.QueueNewsMessage(25, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
     8: ClearSabotageTargetAtTile(Y, X);
   end;
 end;
@@ -850,7 +850,7 @@ end;
 procedure ApplyDetectedSabotagePenalty(Actor: Byte; Kind: ShortInt; Y, X: Integer);
 type
   TPlacementActorValues = packed record
-    Pad0: array[0..$2E] of Byte;
+    Pad0: array[0..46] of Byte;
     Rates: array[0..8] of Byte;
   end;
   PPlacementActorValues = ^TPlacementActorValues;
@@ -861,14 +861,14 @@ begin
   PPlacementActorValues(ActorStatusPtr)^.Rates[Actor] :=
     GFX.MaxInt32(0, PPlacementActorValues(ActorStatusPtr)^.Rates[Actor] - 50);
   case Kind of
-    0: MONITOR.QueueNewsMessage($1B, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
-    3: MONITOR.QueueNewsMessage($20, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
-    1: MONITOR.QueueNewsMessage($1D, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
-    2: MONITOR.QueueNewsMessage($3E, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
-    4: MONITOR.QueueNewsMessage($3F, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    0: MONITOR.QueueNewsMessage(27, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    3: MONITOR.QueueNewsMessage(32, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    1: MONITOR.QueueNewsMessage(29, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    2: MONITOR.QueueNewsMessage(62, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    4: MONITOR.QueueNewsMessage(63, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
     5: MONITOR.QueueNewsMessage($40, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
-    6: MONITOR.QueueNewsMessage($1E, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
-    7: MONITOR.QueueNewsMessage($1F, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    6: MONITOR.QueueNewsMessage(30, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    7: MONITOR.QueueNewsMessage(31, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
     8: MONITOR.QueueNewsMessage($41, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
   end;
 end;
@@ -1255,8 +1255,8 @@ var
 begin
   if (DATEN.GameFeatureFlags[2] <> 0) and (DATEN.GameFeatureFlags[1] <> 0) then
   begin
-    if EffectIndex = $2B then EffectIndex := 3;
-    if EffectIndex = $2C then EffectIndex := 2;
+    if EffectIndex = 43 then EffectIndex := 3;
+    if EffectIndex = 44 then EffectIndex := 2;
     if PSoundReplayCountdownTable(@MAP.SoundReplayCountdownAnchor)^[EffectIndex] = 0 then
     begin
       Playback.Size := SizeOf(TWaveMixPlayParams);

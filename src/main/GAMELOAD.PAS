@@ -24,16 +24,16 @@ uses GFX, MAP, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN, UI
 procedure InitializeIsometricCoordinateGrid;
 type
   PSignedMapPoint = ^TSignedMapPoint;
-{ Preserve the native $18-byte frame and counters at bp-$C and bp-$E. }
+{ Preserve the native 24-byte frame and counters at bp-12 and bp-14. }
 var
   ReservedBefore: array[0..9] of Byte;
   Col, Row: Integer;
   ReservedAfter: array[0..9] of Byte;
 begin
-  MAP.ViewportOriginX := $14;
-  MAP.ViewportOriginY := $14;
-  PSignedMapPoint(@MAP.SavedMapPointBits)^.X := $14;
-  PSignedMapPoint(@MAP.SavedMapPointBits)^.Y := $14;
+  MAP.ViewportOriginX := 20;
+  MAP.ViewportOriginY := 20;
+  PSignedMapPoint(@MAP.SavedMapPointBits)^.X := 20;
+  PSignedMapPoint(@MAP.SavedMapPointBits)^.Y := 20;
   for Row := 0 to 60 do
     for Col := 0 to 10 do
     begin
@@ -352,7 +352,7 @@ begin
   LoadGameDataTables;
   WASNUN.UpdateProgressPercent(7, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   LoadGameBitmaps;
-  WASNUN.UpdateProgressPercent($32, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  WASNUN.UpdateProgressPercent(50, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   InitializeGameSubsystems;
   WASNUN.UpdateProgressPercent($64, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
 end;

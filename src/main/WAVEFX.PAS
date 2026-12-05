@@ -222,8 +222,8 @@ var
 begin
   if (DATEN.GameFeatureFlags[2] <> 0) and (DATEN.GameFeatureFlags[1] <> 0) then
   begin
-    if EffectIndex = $2B then EffectIndex := 3;
-    if EffectIndex = $2C then EffectIndex := 2;
+    if EffectIndex = 43 then EffectIndex := 3;
+    if EffectIndex = 44 then EffectIndex := 2;
     if PSoundReplayCountdownTable(@MAP.SoundReplayCountdownAnchor)^[EffectIndex] = 0 then
     begin
       Playback.Size := SizeOf(TWaveMixPlayParams);

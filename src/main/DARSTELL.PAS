@@ -99,7 +99,7 @@ type
   end;
   PScrollMapFormView=^TScrollMapFormView;
   TRenderDimensions=packed record
-    Pad0:array[0..$11]of Byte;
+    Pad0:array[0..17]of Byte;
     Width,Height:Integer;
   end;
 var
@@ -294,9 +294,9 @@ var
   SixColumnFrames: TSixColumnFrameTable absolute KOMPASS.SixColumnFrameRotationBytes;
 begin
   case Tile.Kind of
-    $b: RotateTileKindAndFrame := FourColumnFrames[MapFacing, Frame];
-    $34: RotateTileKindAndFrame := SixColumnFrames[MapFacing, Frame];
-    0, $15, $0c, $1f, $24: RotateTileKindAndFrame := Frame;
+    11: RotateTileKindAndFrame := FourColumnFrames[MapFacing, Frame];
+    52: RotateTileKindAndFrame := SixColumnFrames[MapFacing, Frame];
+    0, 21, $0c, 31, 36: RotateTileKindAndFrame := Frame;
   else
     begin
     RotateTileKindAndFrame := RotateTileFrameIndex(PTileRenderDefinitions(TileRenderDefinitionsPtr)
@@ -309,17 +309,17 @@ begin
     case MapFacing of
       2, 1:
         case Tile.Kind of
-          $28: Tile.Kind := $51;
-          $2c: Tile.Kind := $53;
-          $30: Tile.Kind := $55;
+          40: Tile.Kind := $51;
+          44: Tile.Kind := $53;
+          48: Tile.Kind := $55;
         end;
     end;
     case MapFacing of
       2, 3:
         case Tile.Kind of
-          $29: Tile.Kind := $52;
-          $2d: Tile.Kind := $54;
-          $31: Tile.Kind := $56;
+          41: Tile.Kind := $52;
+          45: Tile.Kind := $54;
+          49: Tile.Kind := $56;
         end;
     end;
     case MapFacing of
@@ -819,7 +819,7 @@ const
 begin
   IsProjectedMapRangeVisible := (FirstColumn <= LastViewportColumn) and (LastColumn >= 0)
     and (((UpperBoundHeight * 9) div 32) + 1 <= UpperRow)
-    and (((LowerBoundHeight * 9) div 32) + $2A >= LowerRow);
+    and (((LowerBoundHeight * 9) div 32) + 42 >= LowerRow);
 end;
 {$F+}
 

@@ -612,7 +612,7 @@ var
   SelectedTrack: Word absolute MAP.SelectedMusicTrack;
   MidiVolume: LongInt absolute MAP.MidiVolumeBits;
 begin
-  DATEN.SaveAndDisableOtherWindows($A);
+  DATEN.SaveAndDisableOtherWindows(10);
   { Preserve the native receiver load before passing the control. }
   HELP.CollapseControlHeight(TControl(@PControlByte(MAP.ContextHintFormSlot.FormPointer)^));
   SCHIRM.PauseMainAnimationTimer;
@@ -837,31 +837,31 @@ begin
   PNativeOptionsCloseButton(@CloseButton)^.Initialize(
     @MAP.ShutdownObjects, @MAP.ShutdownObjects[1], '', 9, 0, 0, 16, 16);
   PNativeOptionsDoneButton(@DoneButton)^.Initialize(
-    @ButtonBitmap, @ButtonPressedBitmap, '', 9, $B3, $158, $96, $16);
+    @ButtonBitmap, @ButtonPressedBitmap, '', 9, $B3, $158, $96, 22);
   PNativeOptionsScoresButton(@ScoresButton)^.Initialize(
-    @SmallButtonBitmap, @SmallButtonPressedBitmap, '', 9, $B3, $13E, $46, $16);
+    @SmallButtonBitmap, @SmallButtonPressedBitmap, '', 9, $B3, $13E, $46, 22);
   PNativeOptionsCreditsButton(@CreditsButton)^.Initialize(
-    @SmallButtonBitmap, @SmallButtonPressedBitmap, '', 9, $103, $13E, $46, $16);
+    @SmallButtonBitmap, @SmallButtonPressedBitmap, '', 9, $103, $13E, $46, 22);
   PNativeOptionsMusicEnabledToggle(@MusicEnabledToggle)^.Initialize(
-    @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $C, $18, $7A, 16);
+    @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, 12, 24, $7A, 16);
   PNativeOptionsTrack1EnabledToggle(@Track1EnabledToggle)^.Initialize(
-    @ToggleBitmap, @ToggleSelectedBitmap, 'Anotrian', 0, 9, $C, $2C, $7A, 16);
+    @ToggleBitmap, @ToggleSelectedBitmap, 'Anotrian', 0, 9, 12, 44, $7A, 16);
   PNativeOptionsTrack2EnabledToggle(@Track2EnabledToggle)^.Initialize(
-    @ToggleBitmap, @ToggleSelectedBitmap, 'Dub''o''What?', 0, 9, $C, $3E, $7A, 16);
+    @ToggleBitmap, @ToggleSelectedBitmap, 'Dub''o''What?', 0, 9, 12, 62, $7A, 16);
   PNativeOptionsTrack3EnabledToggle(@Track3EnabledToggle)^.Initialize(
-    @ToggleBitmap, @ToggleSelectedBitmap, 'Floatin''', 0, 9, $C, $50, $7A, 16);
+    @ToggleBitmap, @ToggleSelectedBitmap, 'Floatin''', 0, 9, 12, $50, $7A, 16);
   PNativeOptionsTrack4EnabledToggle(@Track4EnabledToggle)^.Initialize(
-    @ToggleBitmap, @ToggleSelectedBitmap, 'Samba do...', 0, 9, $C, $62, $7A, 16);
+    @ToggleBitmap, @ToggleSelectedBitmap, 'Samba do...', 0, 9, 12, $62, $7A, 16);
   PNativeOptionsTrack5EnabledToggle(@Track5EnabledToggle)^.Initialize(
-    @ToggleBitmap, @ToggleSelectedBitmap, 'Ukanchi', 0, 9, $C, $74, $7A, 16);
+    @ToggleBitmap, @ToggleSelectedBitmap, 'Ukanchi', 0, 9, 12, $74, $7A, 16);
   PNativeOptionsTrack6EnabledToggle(@Track6EnabledToggle)^.Initialize(
-    @ToggleBitmap, @ToggleSelectedBitmap, 'Cuban Memories', 0, 9, $C, $86, $7A, 16);
+    @ToggleBitmap, @ToggleSelectedBitmap, 'Cuban Memories', 0, 9, 12, $86, $7A, 16);
   PNativeOptionsTrack7EnabledToggle(@Track7EnabledToggle)^.Initialize(
-    @ToggleBitmap, @ToggleSelectedBitmap, 'Holiday Island', 0, 9, $C, $98, $7A, 16);
+    @ToggleBitmap, @ToggleSelectedBitmap, 'Holiday Island', 0, 9, 12, $98, $7A, 16);
   PNativeOptionsTrack1SelectionToggle(@Track1SelectionToggle)^.Initialize(
-    @SelectionBitmap, @SelectedSelectionBitmap, '', 0, 9, $92, $2C, 16, 16);
+    @SelectionBitmap, @SelectedSelectionBitmap, '', 0, 9, $92, 44, 16, 16);
   PNativeOptionsTrack2SelectionToggle(@Track2SelectionToggle)^.Initialize(
-    @SelectionBitmap, @SelectedSelectionBitmap, '', 0, 9, $92, $3E, 16, 16);
+    @SelectionBitmap, @SelectedSelectionBitmap, '', 0, 9, $92, 62, 16, 16);
   PNativeOptionsTrack3SelectionToggle(@Track3SelectionToggle)^.Initialize(
     @SelectionBitmap, @SelectedSelectionBitmap, '', 0, 9, $92, $50, 16, 16);
   PNativeOptionsTrack4SelectionToggle(@Track4SelectionToggle)^.Initialize(
@@ -874,21 +874,21 @@ begin
     @SelectionBitmap, @SelectedSelectionBitmap, '', 0, 9, $92, $98, 16, 16);
   PNativeOptionsMidiVolumeSlider(@MidiVolumeSlider)^.Initialize(
     @SliderDecreaseBitmap, @SliderIncreaseBitmap, @SliderDecreasePressedBitmap, @SliderIncreasePressedBitmap,
-    @SliderThumbBitmap, @SliderTrackBitmap, $C, $BE, $97, 16);
+    @SliderThumbBitmap, @SliderTrackBitmap, 12, $BE, $97, 16);
   PNativeOptionsSoundEffectsEnabledToggle(@SoundEffectsEnabledToggle)^.Initialize(
-    @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $C, $D7, $7A, 16);
+    @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, 12, $D7, $7A, 16);
   PNativeOptionsWaveVolumeSlider(@WaveVolumeSlider)^.Initialize(
     @SliderDecreaseBitmap, @SliderIncreaseBitmap, @SliderDecreasePressedBitmap, @SliderIncreasePressedBitmap,
-    @SliderThumbBitmap, @SliderTrackBitmap, $C, $FB, $97, 16);
+    @SliderThumbBitmap, @SliderTrackBitmap, 12, $FB, $97, 16);
   PNativeOptionsNewsAudioEnabledToggle(@NewsAudioEnabledToggle)^.Initialize(
-    @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $C, $113, $7A, 16);
+    @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, 12, $113, $7A, 16);
   PNativeOptionsNewsVolumeSlider(@NewsVolumeSlider)^.Initialize(
     @SliderDecreaseBitmap, @SliderIncreaseBitmap, @SliderDecreasePressedBitmap, @SliderIncreasePressedBitmap,
-    @SliderThumbBitmap, @SliderTrackBitmap, $C, $137, $97, 16);
+    @SliderThumbBitmap, @SliderTrackBitmap, 12, $137, $97, 16);
   PNativeOptionsNewsCategory0EnabledToggle(@NewsCategory0EnabledToggle)^.Initialize(
-    @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $B3, $2A, $7A, 16);
+    @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $B3, 42, $7A, 16);
   PNativeOptionsNewsCategory1EnabledToggle(@NewsCategory1EnabledToggle)^.Initialize(
-    @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $B3, $3C, $7A, 16);
+    @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $B3, 60, $7A, 16);
   PNativeOptionsNewsCategory2EnabledToggle(@NewsCategory2EnabledToggle)^.Initialize(
     @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $B3, $4E, $7A, 16);
   PNativeOptionsNewsCategory3EnabledToggle(@NewsCategory3EnabledToggle)^.Initialize(
@@ -903,7 +903,7 @@ begin
     @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $B3, $10F, $7A, 16);
   PNativeOptionsGameSpeedSlider(@GameSpeedSlider)^.Initialize(
     @SliderDecreaseBitmap, @SliderIncreaseBitmap, @SliderDecreasePressedBitmap, @SliderIncreasePressedBitmap,
-    @SliderThumbBitmap, @SliderTrackBitmap, $C, $161, $97, 16);
+    @SliderThumbBitmap, @SliderTrackBitmap, 12, $161, $97, 16);
   PNativeOptionsDifficultyLinkedToggle(@DifficultyLinkedToggle)^.Initialize(
     @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $B3, $127, $7A, 16);
   PNativeOptionsOwnershipOverlayToggle(@OwnershipOverlayToggle)^.Initialize(
@@ -913,11 +913,11 @@ begin
   PNativeOptionsNoOverlayToggle(@NoOverlayToggle)^.Initialize(
     @ToggleBitmap, @ToggleSelectedBitmap, '', 0, 9, $B3, $AF, $7A, 16);
   DATEN.PNativeTextLabel(@HeaderLabel)^.Initialize('', 1, 1, 16, 0, $146, 16);
-  DATEN.PNativeTextLabel(@MusicVolumeLabel)^.Initialize('', 0, 9, $18, $AC, $96, 16);
-  DATEN.PNativeTextLabel(@WaveVolumeLabel)^.Initialize('', 0, 9, $18, $E9, $96, 16);
-  DATEN.PNativeTextLabel(@NewsVolumeLabel)^.Initialize('', 0, 9, $18, $125, $96, 16);
-  DATEN.PNativeTextLabel(@GameSpeedLabel)^.Initialize('', 0, 9, $18, $14F, $96, 16);
-  DATEN.PNativeTextLabel(@NewsCategoryLabel)^.Initialize('', 0, 9, $B3, $17, $96, 16);
+  DATEN.PNativeTextLabel(@MusicVolumeLabel)^.Initialize('', 0, 9, 24, $AC, $96, 16);
+  DATEN.PNativeTextLabel(@WaveVolumeLabel)^.Initialize('', 0, 9, 24, $E9, $96, 16);
+  DATEN.PNativeTextLabel(@NewsVolumeLabel)^.Initialize('', 0, 9, 24, $125, $96, 16);
+  DATEN.PNativeTextLabel(@GameSpeedLabel)^.Initialize('', 0, 9, 24, $14F, $96, 16);
+  DATEN.PNativeTextLabel(@NewsCategoryLabel)^.Initialize('', 0, 9, $B3, 23, $96, 16);
   DATEN.PNativeTextLabel(@OverlayLabel)^.Initialize('', 0, 9, $B3, $78, $96, 16);
   DATEN.PNativeTextLabel(@AutomaticActionsLabel)^.Initialize('', 0, 9, $B3, $C6, $96, 16);
   Height := $179;
@@ -1051,17 +1051,17 @@ procedure TOptionenform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShif
 begin
   if (Shift = []) or (Shift = [ssShift]) then
     case Key of
-      $1B, $0D: CloseButton.Activate;
-      $20: CreditsButton.Activate;
+      27, $0D: CloseButton.Activate;
+      32: CreditsButton.Activate;
       $54: ScoresButton.Activate;
       $4D: UIBASE.ToggleBitmapSelection(Pointer(bild), MusicEnabledToggle);
-      $31: UIBASE.ToggleBitmapSelection(Pointer(bild), Track1EnabledToggle);
-      $32: UIBASE.ToggleBitmapSelection(Pointer(bild), Track2EnabledToggle);
-      $33: UIBASE.ToggleBitmapSelection(Pointer(bild), Track3EnabledToggle);
-      $34: UIBASE.ToggleBitmapSelection(Pointer(bild), Track4EnabledToggle);
-      $35: UIBASE.ToggleBitmapSelection(Pointer(bild), Track5EnabledToggle);
-      $36: UIBASE.ToggleBitmapSelection(Pointer(bild), Track6EnabledToggle);
-      $37: UIBASE.ToggleBitmapSelection(Pointer(bild), Track7EnabledToggle);
+      49: UIBASE.ToggleBitmapSelection(Pointer(bild), Track1EnabledToggle);
+      50: UIBASE.ToggleBitmapSelection(Pointer(bild), Track2EnabledToggle);
+      51: UIBASE.ToggleBitmapSelection(Pointer(bild), Track3EnabledToggle);
+      52: UIBASE.ToggleBitmapSelection(Pointer(bild), Track4EnabledToggle);
+      53: UIBASE.ToggleBitmapSelection(Pointer(bild), Track5EnabledToggle);
+      54: UIBASE.ToggleBitmapSelection(Pointer(bild), Track6EnabledToggle);
+      55: UIBASE.ToggleBitmapSelection(Pointer(bild), Track7EnabledToggle);
       $61: UIBASE.SelectBitmapToggle(Pointer(bild), Track1SelectionToggle);
       $62: UIBASE.SelectBitmapToggle(Pointer(bild), Track2SelectionToggle);
       $63: UIBASE.SelectBitmapToggle(Pointer(bild), Track3SelectionToggle);
@@ -1069,12 +1069,12 @@ begin
       $65: UIBASE.SelectBitmapToggle(Pointer(bild), Track5SelectionToggle);
       $66: UIBASE.SelectBitmapToggle(Pointer(bild), Track6SelectionToggle);
       $67: UIBASE.SelectBitmapToggle(Pointer(bild), Track7SelectionToggle);
-      $25: begin
+      37: begin
         MidiVolumeSlider.Value := GFX.MaxInt32(MidiVolumeSlider.Value - 1, MidiVolumeSlider.Minimum);
         MidiVolumeSlider.Activate;
         MidiVolumeSlider.Draw(Pointer(bild));
       end;
-      $27: begin
+      39: begin
         MidiVolumeSlider.Value := GFX.MinInt32(MidiVolumeSlider.Value + 1, MidiVolumeSlider.Maximum);
         MidiVolumeSlider.Activate;
         MidiVolumeSlider.Draw(Pointer(bild));
@@ -1106,12 +1106,12 @@ begin
     end
   else if Shift = [ssCtrl] then
     case Key of
-      $25: begin
+      37: begin
         WaveVolumeSlider.Value := GFX.MaxInt32(WaveVolumeSlider.Value - 1, WaveVolumeSlider.Minimum);
         WaveVolumeSlider.Activate;
         WaveVolumeSlider.Draw(Pointer(bild));
       end;
-      $27: begin
+      39: begin
         WaveVolumeSlider.Value := GFX.MinInt32(WaveVolumeSlider.Value + 1, WaveVolumeSlider.Maximum);
         WaveVolumeSlider.Activate;
         WaveVolumeSlider.Draw(Pointer(bild));
@@ -1119,13 +1119,13 @@ begin
     end
   else if Shift = [ssAlt] then
     case Key of
-      $25: begin
+      37: begin
         NewsVolumeSlider.Value := GFX.MaxInt32(NewsVolumeSlider.Value - 1,
           NewsVolumeSlider.Minimum);
         NewsVolumeSlider.Activate;
         NewsVolumeSlider.Draw(Pointer(bild));
       end;
-      $27: begin
+      39: begin
         NewsVolumeSlider.Value := GFX.MinInt32(NewsVolumeSlider.Value + 1,
           NewsVolumeSlider.Maximum);
         NewsVolumeSlider.Activate;

@@ -747,7 +747,7 @@ begin
         { shortcut: unchecked rule/mode views retain native indexing until extents are recovered. }
         View.Mode := SCHIRM.InfoBoxModeLookup.ByBuildingClass[
           PInfoBoxKindRules(BuildingAttributesPtr)^[View.StructureKind].ClassId];
-        if View.StructureKind <> $1F then
+        if View.StructureKind <> 31 then
         begin
           QueryClassifiedNodeValues(View.Y, View.X, View.DetailKind,
             View.Total, View.Value, SmallInt(View.Count), View.DetailState, View.DetailExtra);
@@ -997,7 +997,7 @@ type
     Kind: Byte;
     Pad1: array[0..1] of Byte;
     X, Y: Word;
-    Pad7: array[0..$A] of Byte;
+    Pad7: array[0..10] of Byte;
     Fee, Price: LongInt;
   end;
   TInfoBoxNodePointerView = packed record
@@ -1008,7 +1008,7 @@ type
   TInfoBoxActionView = packed record
     Pad0: array[0..$1A0] of Byte;
     Kind: Byte;
-    Pad1A2: array[0..$F] of Byte;
+    Pad1A2: array[0..15] of Byte;
     Placement, ClassifiedNode: TInfoBoxNodePointerView;
   end;
   TInfoBoxActionRule = packed record
@@ -1149,7 +1149,7 @@ begin
   else if (RawShift = 0) or (RawShift = 1) then
   begin
     case Key of
-      $0D, $1B: HideInfoBox(@PInfoBoxState(Self)^);
+      $0D, 27: HideInfoBox(@PInfoBoxState(Self)^);
     end;
   end
   else if RawShift = 2 then

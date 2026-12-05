@@ -684,7 +684,7 @@ type
     Values: array[0..7] of Integer;
   end;
   TActorMotionCounts = packed record
-    Prefix: array[0..$1F] of Byte;
+    Prefix: array[0..31] of Byte;
     Values: array[0..15, 0..1] of Integer;
   end;
   TActorFacingSpriteBaseView = packed record

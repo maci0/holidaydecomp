@@ -229,19 +229,19 @@ end;
 procedure RedrawHighScoreRows(Window:Pointer);
 var ReservedDC:Word; RowIndex:Integer;
 begin
- WinProcs.BitBlt(TImage(PMenuImageView(Window)^.Image).Canvas.Handle,0,$30,$280,$A0,
-  TBitmap(PScoreBitmapView(Window)^.HighScoreBackgroundBitmap).Canvas.Handle,0,$30,SRCCOPY);
+ WinProcs.BitBlt(TImage(PMenuImageView(Window)^.Image).Canvas.Handle,0,48,$280,$A0,
+  TBitmap(PScoreBitmapView(Window)^.HighScoreBackgroundBitmap).Canvas.Handle,0,48,SRCCOPY);
  for RowIndex:=0 to 9 do begin
-  if RowIndex<>9 then GFX.DrawBitmapText(PMenuImageView(Window)^.Image,9,0,RowIndex*16+$30,$80,0,1,IntToStr(RowIndex+1))
-  else GFX.DrawBitmapText(PMenuImageView(Window)^.Image,9,0,RowIndex*16+$30,$80,0,1,'...');
-  GFX.DrawBitmapText(PMenuImageView(Window)^.Image,9,$80,RowIndex*16+$30,$80,0,1,
+  if RowIndex<>9 then GFX.DrawBitmapText(PMenuImageView(Window)^.Image,9,0,RowIndex*16+48,$80,0,1,IntToStr(RowIndex+1))
+  else GFX.DrawBitmapText(PMenuImageView(Window)^.Image,9,0,RowIndex*16+48,$80,0,1,'...');
+  GFX.DrawBitmapText(PMenuImageView(Window)^.Image,9,$80,RowIndex*16+48,$80,0,1,
    PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex,ShortInt(MAP.SelectedHighScoreCategory)].EntryLabelText);
-  GFX.DrawBitmapText(PMenuImageView(Window)^.Image,9,$100,RowIndex*16+$30,$80,0,1,
+  GFX.DrawBitmapText(PMenuImageView(Window)^.Image,9,$100,RowIndex*16+48,$80,0,1,
    PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex,ShortInt(MAP.SelectedHighScoreCategory)].RecordedDateText);
-  GFX.DrawBitmapText(PMenuImageView(Window)^.Image,9,$180,RowIndex*16+$30,$80,0,1,
+  GFX.DrawBitmapText(PMenuImageView(Window)^.Image,9,$180,RowIndex*16+48,$80,0,1,
    IntToStr(PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex,
      ShortInt(MAP.SelectedHighScoreCategory)].RatingScore));
-  GFX.DrawBitmapText(PMenuImageView(Window)^.Image,9,$200,RowIndex*16+$30,$80,0,1,
+  GFX.DrawBitmapText(PMenuImageView(Window)^.Image,9,$200,RowIndex*16+48,$80,0,1,
    PHighScoreTable(PPointerSlot(@MAP.HighScoreTablePtr)^)^[RowIndex,ShortInt(MAP.SelectedHighScoreCategory)].NetWorthText);
  end;
 end;

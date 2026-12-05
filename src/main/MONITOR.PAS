@@ -154,7 +154,7 @@ SOUND.DeactivateWaveMixer
     TV.Panel1.Show;
     Other.SetFocus;
     TV.Panel1.Left := 9;
-    TV.Panel1.Top := $19;
+    TV.Panel1.Top := 25;
     TV.Panel1.Width := $14C;
     MAP.NewsVideoPlaying := 1;
     TV.MediaPlayer1.FileName := PShortString(@MAP.MovieDirectoryView.Directory)^ + FileName;
@@ -390,15 +390,15 @@ begin
   Photo.LoadFromFile(MAP.BitmapDirectory + Names^[Queue^[Index].Kind].Image);
   Handles.Source := Photo.Canvas.Handle;
   Handles.Dest := TV.tvimage.Canvas.Handle;
-  WinProcs.BitBlt(Handles.Dest, $36, $48, $7D, $7D, Handles.Source, 0, 0, SRCCOPY);
+  WinProcs.BitBlt(Handles.Dest, 54, $48, $7D, $7D, Handles.Source, 0, 0, SRCCOPY);
   Photo.Free;
   if MAP.NewsCenterOnEvent = 1 then
   begin
     MarkerHandle := Marker.Canvas.Handle;
-    WinProcs.BitBlt(Handles.Dest, MarkerPos.X, MarkerPos.Y, $20, $20, MarkerHandle, 0, 0, SRCCOPY);
+    WinProcs.BitBlt(Handles.Dest, MarkerPos.X, MarkerPos.Y, 32, 32, MarkerHandle, 0, 0, SRCCOPY);
   end;
-  GFX.DrawBitmapText(Pointer(TV.tvimage), 9, $C0, $26, $87, 0, 1, Queue^[Index].DateText);
-  GFX.DrawBitmapText(Pointer(TV.tvimage), $A, $18, $D6, $131, 0, 1, FormatNewsMessage(Index));
+  GFX.DrawBitmapText(Pointer(TV.tvimage), 9, $C0, 38, $87, 0, 1, Queue^[Index].DateText);
+  GFX.DrawBitmapText(Pointer(TV.tvimage), 10, 24, $D6, $131, 0, 1, FormatNewsMessage(Index));
   TV.tvimage.Refresh;
 end;
 {$F+}
@@ -615,7 +615,7 @@ end;
 procedure ShowNewsEntry(Index: Word);
 type
   TNewsEntryView = packed record
-    Pad0: array[0..$11] of Byte;
+    Pad0: array[0..17] of Byte;
     Kind: Word;
     DateText: string;
     EventX, EventY, PreviousViewportX, PreviousViewportY: Word;
@@ -657,7 +657,7 @@ DATEN.ActivateModeButton
     Playback.Phase := 0;
     TV.Top := Integer(MAP.NewsWindowTop);
     TV.Left := Integer(MAP.NewsWindowLeft);
-    if Queue^[Index].Kind = $15 then
+    if Queue^[Index].Kind = 21 then
     begin
       GFX.NormalizeMapPoint(MAP.PLongIntValue(@Queue^[Index].EventX)^, Base);
       Kind := DUMMY.ReadBoundedStructureTileKind(Integer(Base.X), Integer(Base.Y));
@@ -685,7 +685,7 @@ DATEN.ActivateModeButton
     Handles.Source := Back.Canvas.Handle;
     Handles.Dest := TV.tvleiimage.Canvas.Handle;
     WinProcs.BitBlt(Handles.Dest, 0, 0, $160, 16, Handles.Source, 0, 0, SRCCOPY);
-    GFX.DrawBitmapText(Pointer(TV.tvleiimage), $A, 0, 0, Bounds.Right - Bounds.Left,
+    GFX.DrawBitmapText(Pointer(TV.tvleiimage), 10, 0, 0, Bounds.Right - Bounds.Left,
       0, 1, PMonitorLabelText(MAP.NewsTitleTextPtr)^);
     MarkerHandle := Marker.Canvas.Handle;
     INFOBOXU.HideInfoBox(@PChar(MAP.InfoBoxFormPtr)^);
@@ -775,7 +775,7 @@ SOUND.SetWaveOutputVolume
   begin
     Region := 2;
     WinProcs.BitBlt(Handles.Dest, Bounds.Rows[2].AX, Bounds.Rows[2].AY,
-      $20, $20, MarkerHandle, $24, 0, SRCCOPY);
+      32, 32, MarkerHandle, 36, 0, SRCCOPY);
     TV.tvimage.Refresh;
 
 {$IFDEF ENGLISH}
@@ -789,7 +789,7 @@ SOUND.PlaySoundEffect
   begin
     Region := 3;
     WinProcs.BitBlt(Handles.Dest, Bounds.Rows[3].AX, Bounds.Rows[3].AY,
-      $20, $20, MarkerHandle, $48, 0, SRCCOPY);
+      32, 32, MarkerHandle, $48, 0, SRCCOPY);
     TV.tvimage.Refresh;
 
 {$IFDEF ENGLISH}
@@ -815,7 +815,7 @@ SOUND.PlaySoundEffect
   begin
     Region := 4;
     WinProcs.BitBlt(Handles.Dest, Bounds.Rows[4].AX, Bounds.Rows[4].AY,
-      $20, $20, MarkerHandle, $6C, 0, SRCCOPY);
+      32, 32, MarkerHandle, $6C, 0, SRCCOPY);
     TV.tvimage.Refresh;
 
 {$IFDEF ENGLISH}
@@ -1002,7 +1002,7 @@ begin
   Handles.Source := Back.Canvas.Handle;
   Handles.Dest := TV.tvleiimage.Canvas.Handle;
   WinProcs.BitBlt(Handles.Dest, 0, 0, $160, 16, Handles.Source, 0, 0, SRCCOPY);
-  GFX.DrawBitmapText(Pointer(TV.tvleiimage), $A, 0, 0, Bounds.Right - Bounds.Left,
+  GFX.DrawBitmapText(Pointer(TV.tvleiimage), 10, 0, 0, Bounds.Right - Bounds.Left,
     0, 1, PMonitorLabelText(MAP.NewsTitleTextPtr)^);
   TV.tvleiimage.Refresh;
   if MAP.NewsMonitorCloseRequested = 0 then
@@ -1014,7 +1014,7 @@ end;
 procedure UpdateNewsMonitorPlayback;
 type
   TNewsEntryView = packed record
-    Pad0: array[0..$11] of Byte; Kind: Word; DateText: string;
+    Pad0: array[0..17] of Byte; Kind: Word; DateText: string;
     EventX, EventY, PreviousViewportX, PreviousViewportY: Word;
   end;
   TNewsQueueView = array[0..25] of TNewsEntryView;
@@ -1067,29 +1067,29 @@ SOUND.ApplyNewsVolume
       if MAP.NewsSpeechStartStateBytes[0] <> 0 then
         if TV.MediaPlayer2.Length <> TV.MediaPlayer2.Position then
         begin
-          WinProcs.BitBlt(Handles.Back, $F2, $75, $28, 16, Playback.SpriteCanvasHandle, Random(5) * $28, 0, SRCCOPY);
-          WinProcs.BitBlt(Handles.Back, $F3, $5B, $28, $14, Playback.SpriteCanvasHandle, 0, 16, SRCCOPY);
-          if Random($14) = 1 then
-            WinProcs.BitBlt(Handles.Back, $F3, $5B, $28, $14, Playback.SpriteCanvasHandle, (Random(3) + 1) * $28, 16,
+          WinProcs.BitBlt(Handles.Back, $F2, $75, 40, 16, Playback.SpriteCanvasHandle, Random(5) * 40, 0, SRCCOPY);
+          WinProcs.BitBlt(Handles.Back, $F3, $5B, 40, 20, Playback.SpriteCanvasHandle, 0, 16, SRCCOPY);
+          if Random(20) = 1 then
+            WinProcs.BitBlt(Handles.Back, $F3, $5B, 40, 20, Playback.SpriteCanvasHandle, (Random(3) + 1) * 40, 16,
               SRCCOPY);
           TV.tvimage.Refresh;
         end
         else
         begin
-          WinProcs.BitBlt(Handles.Back, $F2, $75, $28, 16, Playback.SpriteCanvasHandle, 0, 0, SRCCOPY);
-          WinProcs.BitBlt(Handles.Back, $F3, $5B, $28, $14, Playback.SpriteCanvasHandle, 0, 16, SRCCOPY);
+          WinProcs.BitBlt(Handles.Back, $F2, $75, 40, 16, Playback.SpriteCanvasHandle, 0, 0, SRCCOPY);
+          WinProcs.BitBlt(Handles.Back, $F3, $5B, 40, 20, Playback.SpriteCanvasHandle, 0, 16, SRCCOPY);
           TV.tvimage.Refresh;
         end
       else
       begin
-        WinProcs.BitBlt(Handles.Back, $F2, $75, $28, 16, Playback.SpriteCanvasHandle, 0, 0, SRCCOPY);
-        WinProcs.BitBlt(Handles.Back, $F3, $5B, $28, $14, Playback.SpriteCanvasHandle, 0, 16, SRCCOPY);
+        WinProcs.BitBlt(Handles.Back, $F2, $75, 40, 16, Playback.SpriteCanvasHandle, 0, 0, SRCCOPY);
+        WinProcs.BitBlt(Handles.Back, $F3, $5B, 40, 20, Playback.SpriteCanvasHandle, 0, 16, SRCCOPY);
         TV.tvimage.Refresh;
       end
     else
     begin
-      WinProcs.BitBlt(Handles.Back, $F2, $75, $28, 16, Playback.SpriteCanvasHandle, 0, 0, SRCCOPY);
-      WinProcs.BitBlt(Handles.Back, $F3, $5B, $28, $14, Playback.SpriteCanvasHandle, 0, 16, SRCCOPY);
+      WinProcs.BitBlt(Handles.Back, $F2, $75, 40, 16, Playback.SpriteCanvasHandle, 0, 0, SRCCOPY);
+      WinProcs.BitBlt(Handles.Back, $F3, $5B, 40, 20, Playback.SpriteCanvasHandle, 0, 16, SRCCOPY);
       TV.tvimage.Refresh;
     end;
     if MAP.NewsSpeechOpen = 1 then
@@ -1159,7 +1159,7 @@ var
   MonitorTitleBackground: Graphics.TBitmap absolute MAP.NewsTitleBackgroundBitmap;
 begin
   for I := 0 to 2 do GetMem(Templates[I], $5A00);
-  GetMem(MAP.NewsTitleTextPtr, $1F);
+  GetMem(MAP.NewsTitleTextPtr, 31);
   Assign(F, PShortString(@MAP.AuktionTxt)^ + 'nachrich.txt');
   Reset(F);
   ReadLn(F, Line);
@@ -1235,7 +1235,7 @@ begin
     FreeMem(MAP.NewsTemplateTablePtrs[I], $5A00);
   FreeMem(MAP.NewsMediaNamesPtr, $DB6);
   FreeMem(MAP.NewsQueuePtr, $1CD8);
-  FreeMem(MAP.NewsTitleTextPtr, $1F);
+  FreeMem(MAP.NewsTitleTextPtr, 31);
   TObject(MAP.NewsWindowBackgroundBitmap).Free;
   TObject(MAP.NewsTitleBackgroundBitmap).Free;
   TObject(MAP.NewsButtonStripBitmap).Free;
@@ -1316,12 +1316,12 @@ begin
   if (Shift = []) or (Shift = [ssShift]) then
   begin
     case Key of
-      $1B, $20:
+      27, 32:
         begin
           StopTV;
           CloseNewsMonitor;
         end;
-      $25:
+      37:
         begin
           StopTV;
           if Integer(MAP.SelectedNewsIndex) > 0 then
@@ -1338,7 +1338,7 @@ SOUND.PlaySoundEffect
 {$ENDIF}
 (9);
         end;
-      $27:
+      39:
         begin
           StopTV;
           if Integer(MAP.SelectedNewsIndex) < Integer(MAP.LatestNewsSlotIndex) then
@@ -1355,7 +1355,7 @@ SOUND.PlaySoundEffect
 {$ENDIF}
 (9);
         end;
-      $D:
+      13:
         begin
           StopTV;
           if MAP.NewsCenterOnEvent = 1 then

@@ -1172,14 +1172,14 @@ begin
         if 0 in Shift then InsertTextInputCharacter(-36,InputStorage) else InsertTextInputCharacter(-4,InputStorage);
       $DB:
         if 0 in Shift then InsertTextInputCharacter(63,InputStorage) else InsertTextInputCharacter(-33,InputStorage);
-      $30..$39,$20: InsertTextInputCharacter(ShortInt(Key),InputStorage);
-      $60..$69: InsertTextInputCharacter(ShortInt(Key+$30-$60),InputStorage);
+      48..57,32: InsertTextInputCharacter(ShortInt(Key),InputStorage);
+      $60..$69: InsertTextInputCharacter(ShortInt(Key+48-$60),InputStorage);
       8: if Input.Cursor > 0 then begin Delete(Input.Text,Input.Cursor,1); Dec(Input.Cursor) end;
-      $24: Input.Cursor := 0;
-      $23: Input.Cursor := Length(Input.Text);
-      $2E: if Input.Cursor < Length(Input.Text) then Delete(Input.Text,Input.Cursor+1,1);
-      $25: if Input.Cursor > 0 then Dec(Input.Cursor);
-      $27: if Input.Cursor < Length(Input.Text) then Inc(Input.Cursor);
+      36: Input.Cursor := 0;
+      35: Input.Cursor := Length(Input.Text);
+      46: if Input.Cursor < Length(Input.Text) then Delete(Input.Text,Input.Cursor+1,1);
+      37: if Input.Cursor > 0 then Dec(Input.Cursor);
+      39: if Input.Cursor < Length(Input.Text) then Inc(Input.Cursor);
       $0D: begin Input.Activate; Input.Focused := 0 end;
       else Handled := False;
     end;

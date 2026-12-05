@@ -380,7 +380,7 @@ end;
 { ADDRESS: MAIN 0x00020799 }
 procedure WriteWindowStates(var StateFile:file);
 type TWindowStateView=packed record
- Pad:array[0..$1D]of Byte;
+ Pad:array[0..29]of Byte;
  Left,Top,Width,Height:Integer;
  Pad26:array[0..2]of Byte;
  Visible,Enabled:Byte;
@@ -544,7 +544,7 @@ function ComputePlayerRatingScore(ReservedInput: Word): LongInt;
 type
  TSessionMoney=GELDMENU.TFinanceWindowStateView;
  PSessionMoney=^TSessionMoney;
- TRatingStatusView=packed record Pad:array[0..$2F]of Byte;Value:Byte;end;
+ TRatingStatusView=packed record Pad:array[0..47]of Byte;Value:Byte;end;
  PRatingStatusView=^TRatingStatusView;
 var Score:LongInt;
 begin
@@ -573,8 +573,8 @@ var Region:Pointer;
 begin
  Region:=SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(Y,X));
  Inc(PRegionCounterView(Region)^.Count);
- MAP.StructureTileKindMap^[Y,X]:=$C;
- GFX.ApplyTileCoarseMapEffect(Y,X,$C,0);
+ MAP.StructureTileKindMap^[Y,X]:=12;
+ GFX.ApplyTileCoarseMapEffect(Y,X,12,0);
  MAP.TileVisualVariantMap^[Y,X]:=
   MAP.TileVisualVariantMap^[Y,X]*PTileScaleView(MAP.TileRenderDefinitionsPtr)^.Scale+8;
  DARSTELL.RedrawMapRect(Y,X,1,1);
@@ -590,7 +590,7 @@ type
   end;
   PKind36VariantsView = ^TKind36VariantsView;
 begin
-  MAP.StructureTileKindMap^[Y, X] := $24;
+  MAP.StructureTileKindMap^[Y, X] := 36;
   MAP.TileVisualVariantMap^[Y, X] := Random(PKind36VariantsView(MAP.TileRenderDefinitionsPtr)
     ^.VariantCount);
   DARSTELL.RedrawMapRect(Y, X, 1, 1);
@@ -621,7 +621,7 @@ begin
  begin
   Row:=Random(250);
   Col:=Random(250);
-  if MAP.StructureTileKindMap^[Row,Col]=$C then
+  if MAP.StructureTileKindMap^[Row,Col]=12 then
   begin
    case Integer(MAP.TileVisualVariantMap^[Row,Col]) mod PSessionScale(MAP.TileRenderDefinitionsPtr)
      ^.Scale of
@@ -633,7 +633,7 @@ begin
      MAP.TileVisualVariantMap^[Row,Col]:=Integer(MAP.TileVisualVariantMap^[Row,Col]) div PSessionScale(
        MAP.TileRenderDefinitionsPtr)^.Scale;
      MAP.StructureTileKindMap^[Row,Col]:=$FF;
-     GFX.ApplyTileCoarseMapEffectAndRedraw(Row,Col,$C,1);
+     GFX.ApplyTileCoarseMapEffectAndRedraw(Row,Col,12,1);
     end;
    end;
    DARSTELL.RedrawMapRect(Row,Col,1,1);
@@ -664,11 +664,11 @@ begin
  inherited Draw(C);
  if R.Pressed<>0 then
   GFX.DrawBitmapText(C,R.FontIndex,R.Left+1,
-       (R.Height-$E) div 2+R.Top+1,
+       (R.Height-14) div 2+R.Top+1,
        R.Width,0,1,R.Text)
  else
   GFX.DrawBitmapText(C,R.FontIndex,R.Left,
-       (R.Height-$E) div 2+R.Top,
+       (R.Height-14) div 2+R.Top,
        R.Width,0,1,R.Text);
 end;
 
@@ -738,7 +738,7 @@ var R:TCaptionControlView absolute Self;
 begin
  inherited Draw(C);
  GFX.DrawBitmapText(C,R.FontIndex,R.Left+R.Height+16,
-      (R.Height-$C) div 2+R.Top,
+      (R.Height-12) div 2+R.Top,
       R.Width-R.Height-3,0,R.TextAlignment,R.Text);
 end;
 
@@ -773,11 +773,11 @@ begin
  inherited Draw(C);
  if R.Selected<>0 then
  GFX.DrawBitmapText(C,R.SelectedFontIndex,R.Left+R.Height+16,
-      (R.Height-$C) div 2+R.Top,
+      (R.Height-12) div 2+R.Top,
       R.Width-R.Height-3,0,R.TextAlignment,R.Text)
  else
  GFX.DrawBitmapText(C,R.FontIndex,R.Left+R.Height+16,
-      (R.Height-$C) div 2+R.Top,
+      (R.Height-12) div 2+R.Top,
       R.Width-R.Height-3,0,R.TextAlignment,R.Text);
 end;
 
@@ -813,11 +813,11 @@ begin
  inherited Draw(C);
  if R.Selected<>0 then
  GFX.DrawBitmapText(C,R.SelectedFontIndex,R.Left+R.Height+5,
-      (R.Height-$C) div 2+R.Top,
+      (R.Height-12) div 2+R.Top,
       R.Width-R.Height-3,0,R.TextAlignment,R.Text)
  else
  GFX.DrawBitmapText(C,R.FontIndex,R.Left+R.Height+5,
-      (R.Height-$C) div 2+R.Top,
+      (R.Height-12) div 2+R.Top,
       R.Width-R.Height-3,0,R.TextAlignment,R.Text);
 end;
 {$ENDIF}
@@ -849,7 +849,7 @@ var R:TCaptionControlView absolute Self;
 begin
  inherited Draw(C);
  GFX.DrawBitmapText(C,R.FontIndex,R.Left+R.Height+16,
-      (R.Height-$C) div 2+R.Top,
+      (R.Height-12) div 2+R.Top,
       R.Width-R.Height-3,0,R.TextAlignment,R.Text);
 end;
 
@@ -885,11 +885,11 @@ begin
   S:=R.Text;
   Insert('|',S,R.Cursor+1);
   GFX.DrawBitmapText(C,R.ActiveFontIndex,R.Left,
-    (R.Height-$C)div 2+R.Top,R.Width,0,1,S);
+    (R.Height-12)div 2+R.Top,R.Width,0,1,S);
  end
  else
   GFX.DrawBitmapText(C,R.InactiveFontIndex,R.Left,
-    (R.Height-$C)div 2+R.Top,R.Width,0,1,R.Text);
+    (R.Height-12)div 2+R.Top,R.Width,0,1,R.Text);
 end;
 
 { ADDRESS: MAIN 0x000217f0 }
@@ -1005,7 +1005,7 @@ begin
    end;
    PriceCode:=$7F;
   end
-  else if Actor=1 then GFX.ShowStatusMessage($E);
+  else if Actor=1 then GFX.ShowStatusMessage(14);
 end;
 
 { ADDRESS: MAIN 0x000219f1 }
@@ -1034,7 +1034,7 @@ begin
   end;
   end;
  end
- else if Actor=1 then GFX.ShowStatusMessage($E);
+ else if Actor=1 then GFX.ShowStatusMessage(14);
 end;
 
 { ADDRESS: MAIN 0x00021ae2 }
@@ -1561,7 +1561,7 @@ var
   WindowIndex: ShortInt;
 begin
   for WindowIndex := 0 to 16 do
-    if (WindowIndex <> $B) and (WindowIndex <> $A) then
+    if (WindowIndex <> 11) and (WindowIndex <> 10) then
     begin
       MAP.WindowUiState.EnabledStates[WindowIndex] :=
         Byte(PSessionControlTable(@MAP.WindowUiState.References)^[WindowIndex].Enabled);
@@ -1579,7 +1579,7 @@ var
   I: ShortInt;
 begin
   for I := 0 to 16 do
-    if (I <> $B) and (I <> $A) then
+    if (I <> 11) and (I <> 10) then
       PSessionControlTable(@MAP.WindowUiState.References)^[I].Enabled := Boolean(MAP.WindowUiState.EnabledStates[I]);
 end;
 
@@ -1599,7 +1599,7 @@ begin
   if (PSessionEnableState(MAP.InfoBoxFormPtr)^.InfoBoxActive = 0) and
      not TControl(MAP.EndingFormPtr).Visible then
     for I := 0 to 16 do
-      if (I <> $B) and (I <> $A) then
+      if (I <> 11) and (I <> 10) then
         PSessionControlTable(@MAP.WindowUiState.References)^[I].Enabled := True;
 end;
 
@@ -1622,7 +1622,7 @@ begin
     Application.Restore;
     Application.ProcessMessages;
     for I := 0 to 16 do
-      if (I <> $B) and (I <> $A) then
+      if (I <> 11) and (I <> 10) then
         PSessionControlTable(@MAP.WindowUiState.References)^[I].BringToFront;
     PSessionControlTable(@MAP.WindowUiState.References)^[13].BringToFront;
   end;
@@ -1647,7 +1647,7 @@ end;
 procedure RefreshModeButtonBar;
 var I: ShortInt;
 begin
-  for I := 0 to $16 do
+  for I := 0 to 22 do
     if MAP.ModeButtonStates[I] <> 0 then
       DARSTELL.DrawActiveModeButton(I)
     else DARSTELL.DrawInactiveModeButtons(I);
@@ -1657,7 +1657,7 @@ end;
 { ADDRESS: MAIN 0x00022b3b }
 procedure RedrawModeButtons;
 begin
-  DARSTELL.DrawInactiveModeButtons($17);
+  DARSTELL.DrawInactiveModeButtons(23);
   RefreshModeButtonBar;
 end;
 
@@ -1700,9 +1700,9 @@ end;
 { ADDRESS: MAIN 0x00022bc4 }
 procedure DeactivateModeAndSelectDefault;
 begin
-  MAP.ActiveMapToolMode := $16;
+  MAP.ActiveMapToolMode := 22;
   DeactivateModeButton(ShortInt(PreviousButtonIndex));
-  ActivateModeButton($16);
+  ActivateModeButton(22);
 end;
 
 {$F-}
@@ -1712,7 +1712,7 @@ type
  PPointerSlot=^Pointer;
 begin
   DeactivateModeButton(ModeDeactivationButtonIndices[ModeIndex]);
-  if ModeDeactivationButtonIndices[ModeIndex] = $15 then
+  if ModeDeactivationButtonIndices[ModeIndex] = 21 then
     TForm(PPointerSlot(@MAP.SabotageWindowStorage)^).Hide;
   if TControl(MAP.BuildMenuFormPtr).Visible then
     BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).CollapseBuildMenu;
@@ -1850,15 +1850,15 @@ procedure ResetModeButtonStates;
 var
   I: ShortInt;
 begin
-  for I := 0 to $17 do MAP.ModeButtonStates[I] := 0;
-  MAP.ModeButtonStates[$16] := 1;
+  for I := 0 to 23 do MAP.ModeButtonStates[I] := 0;
+  MAP.ModeButtonStates[22] := 1;
 end;
 
 { ADDRESS: MAIN 0x00022fce }
 procedure WriteModeButtonStates(var StateFile: file);
 begin
   {$I-}
-  BlockWrite(StateFile, MAP.ModeButtonStates, $18);
+  BlockWrite(StateFile, MAP.ModeButtonStates, 24);
   {$I+}
 end;
 
@@ -1866,7 +1866,7 @@ end;
 procedure ReadModeButtonStates(var StateFile: file);
 begin
   {$I-}
-  BlockRead(StateFile, MAP.ModeButtonStates, $18);
+  BlockRead(StateFile, MAP.ModeButtonStates, 24);
   {$I+}
 end;
 
@@ -1938,7 +1938,7 @@ begin
        begin
         Events^[Index].ElapsedTicks := 1;
         case Events^[Index].StartMessage.Lo of
-         $2B:begin
+         43:begin
           TerrainEventFlags.LowTerrainDamageActive := 1;
           SOUND.ApplyLowTerrainDamage;
           SCHIRM.RedrawMainMap(@MAP.MainScreenFormPtr^);
@@ -2003,7 +2003,7 @@ begin
        MONITOR.QueueNewsMessage(Events^[Index].EndMessage.Lo , 0 , 0 , 0 ,
    0 , PLongValue(@MAP.ViewportOriginX)^ , False);
        case Events^[Index].StartMessage.Lo of
-        $2B:begin
+        43:begin
          TerrainEventFlags.LowTerrainDamageActive := 0;
          SOUND.CreditLowTerrainDamageCompensation;
          SCHIRM.RedrawMainMap(@MAP.MainScreenFormPtr^);

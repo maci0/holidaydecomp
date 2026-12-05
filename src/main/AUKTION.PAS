@@ -653,7 +653,7 @@ SOUND.PlaySoundEffect
               Tables.AuctionRegions[2].Left,
               Tables.AuctionRegions[2].Top,
               $154, $41, A.PanelBitmapDC, 0, 0, SRCCOPY);
-            GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, $2E, 10, $80, 1, 1,
+            GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 46, 10, $80, 1, 1,
               Names[A.Bidder]
               + ' ' + A.Texts^[9]);
             TAuktionsform(A.Form).Timer1.Enabled := True;
@@ -893,7 +893,7 @@ R: TAuctionSabotageCaptionView absolute MAP.SharedTextPointerStorage;
 begin
 if (Shift = []) or (Shift = [ssShift]) then begin
  case Key of
- $1B,$20: begin CloseAuctionWindow; ResolveAuctionWithComputerBid; end;
+ 27,32: begin CloseAuctionWindow; ResolveAuctionWithComputerBid; end;
 {$IFNDEF ENGLISH}
  $0D: if (DATEN.GameFeatureFlags[3] <> 0) and not A.Active then begin
   A.Active := True;

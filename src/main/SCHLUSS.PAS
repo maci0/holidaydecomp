@@ -559,7 +559,7 @@ BAUMENU.StopMusicPlayback
     R.Filmplayer.FileName := 'ABgeld.avi';
     R.Filmplayer.FileName := 'ABleute.avi';
     R.Filmplayer.FileName := 'ABking.avi';
-    R.Filmplayer.FileName := #0#2#0#$98#9#2#0#3#$18#2#$C6;
+    R.Filmplayer.FileName := #0#2#0#$98#9#2#0#3#24#2#$C6;
   end;
   case ShortInt(DATEN.ScenarioStateFlags[0]) of
    8:R.Filmplayer.FileName:=MAP.MovieDirectoryView.Directory+'ABFries.avi';
@@ -793,7 +793,7 @@ type
     AuxiliaryTileCount: Byte;
   end;
   TFlags = packed record
-    Opaque: array[0..$12] of Byte;
+    Opaque: array[0..18] of Byte;
     Values: array[0..8] of Byte;
   end;
 var
@@ -802,7 +802,7 @@ var
   Node: PItem;
   Parent: PRegionState;
 begin
-  GetMem(Node, $2C);
+  GetMem(Node, 44);
   with Node^ do
   begin
     CellX := TileX;
@@ -841,7 +841,7 @@ type
     ValueRatioScore: Byte;
   end;
   TFlags = packed record
-    Opaque: array[0..$12] of Byte;
+    Opaque: array[0..18] of Byte;
     Values: array[0..8] of Byte;
   end;
 var
@@ -850,7 +850,7 @@ var
   Node: PItem;
   Parent: PRegionState;
 begin
-  GetMem(Node, $1B);
+  GetMem(Node, 27);
   with Node^ do
   begin
     Kind := StructureKind;
@@ -998,7 +998,7 @@ begin
     Parent := FindRegionById(GFX.GetRegionIdAtCell(Head^.X, Head^.Y));
     RemoveFirstRegionChildReference(Parent^.First, Head);
     Head := Head^.Next;
-    FreeMem(Current, $2C);
+    FreeMem(Current, 44);
     Found := True;
     Dec(MAP.FirstRegionChildCount);
   end
@@ -1020,7 +1020,7 @@ begin
       Parent := FindRegionById(GFX.GetRegionIdAtCell(Current^.X, Current^.Y));
       RemoveFirstRegionChildReference(Parent^.First, Current);
       Prev^.Next := Current^.Next;
-      FreeMem(Current, $2C);
+      FreeMem(Current, 44);
       Dec(MAP.FirstRegionChildCount);
     end;
   end;
@@ -1051,7 +1051,7 @@ begin
     Parent := FindRegionById(GFX.GetRegionIdAtCell(Head^.X, Head^.Y));
     RemoveSecondRegionChildReference(Parent^.Second, Head);
     Head := Head^.Next;
-    FreeMem(Current, $1B);
+    FreeMem(Current, 27);
     Found := True;
     Dec(MAP.SecondRegionChildCount);
   end
@@ -1073,7 +1073,7 @@ begin
       Parent := FindRegionById(GFX.GetRegionIdAtCell(Current^.X, Current^.Y));
       RemoveSecondRegionChildReference(Parent^.Second, Current);
       Prev^.Next := Current^.Next;
-      FreeMem(Current, $1B);
+      FreeMem(Current, 27);
       Dec(MAP.SecondRegionChildCount);
     end;
   end;
@@ -1210,7 +1210,7 @@ begin
   while Head <> nil do
   begin
     Next := Head^.Next;
-    FreeMem(Head, $2C);
+    FreeMem(Head, 44);
     Head := Next;
   end;
   MAP.FirstRegionChildCount := 0;
@@ -1225,7 +1225,7 @@ begin
   while Head <> nil do
   begin
     Next := Head^.Next;
-    FreeMem(Head, $1B);
+    FreeMem(Head, 27);
     Head := Next;
   end;
   MAP.SecondRegionChildCount := 0;
@@ -1340,13 +1340,13 @@ begin
     LandTileCount := 1;
     ResetFirstRegionChildReferences(PPointerSlot(@First));
     ResetSecondRegionChildReferences(PPointerSlot(@Second));
-    TileCountBalancePercent := $32;
-    CompositePercent := $32;
-    WeightedMeanPercent := $32;
+    TileCountBalancePercent := 50;
+    CompositePercent := 50;
+    WeightedMeanPercent := 50;
     for I := 0 to 9 do
     begin
-      BandCompositePercents[I] := $32;
-      BandScoreInputs[I] := $32;
+      BandCompositePercents[I] := 50;
+      BandScoreInputs[I] := 50;
     end;
   end;
   CreateRegion := MAP.HighestRegionId;
@@ -1374,8 +1374,8 @@ begin
     LandTileCount:=LandTileCount+SourceRegion^.LandTileCount;
    AppendFirstRegionChildReferences(First,SourceRegion^.First);
    AppendSecondRegionChildReferences(Second,SourceRegion^.Second);
-   TileCountBalancePercent:=$32;CompositePercent:=$32;WeightedMeanPercent:=$32;
-   for Index:=0 to 9 do begin BandCompositePercents[Index]:=$32;BandScoreInputs[Index]:=$32;end;
+   TileCountBalancePercent:=50;CompositePercent:=50;WeightedMeanPercent:=50;
+   for Index:=0 to 9 do begin BandCompositePercents[Index]:=50;BandScoreInputs[Index]:=50;end;
   end;
   for HalfX:=0 to 125 do for MapY:=0 to 250 do
    if MAP.TileRegionIdHalfMap^[HalfX,MapY]=SourceId then MAP.TileRegionIdHalfMap^[HalfX,MapY]:=TargetId;
@@ -1453,13 +1453,13 @@ begin
       LandTileCount := 0;
       ResetFirstRegionChildReferences(PPointerSlot(@First));
       ResetSecondRegionChildReferences(PPointerSlot(@Second));
-      TileCountBalancePercent := $32;
-      CompositePercent := $32;
-      WeightedMeanPercent := $32;
+      TileCountBalancePercent := 50;
+      CompositePercent := 50;
+      WeightedMeanPercent := 50;
       for J := 0 to 9 do
       begin
-        BandCompositePercents[J] := $32;
-        BandScoreInputs[J] := $32;
+        BandCompositePercents[J] := 50;
+        BandScoreInputs[J] := 50;
       end;
     end;
   end;
@@ -1529,14 +1529,14 @@ begin
   BlockRead(F, MAP.FirstRegionChildCount, 2);
   if MAP.FirstRegionChildCount > 0 then
   begin
-    GetMem(Head, $2C);
-    BlockRead(F, Head^, $2C);
+    GetMem(Head, 44);
+    BlockRead(F, Head^, 44);
   end;
   Current := Head;
   for I := 2 to MAP.FirstRegionChildCount do
   begin
-    GetMem(Node, $2C);
-    BlockRead(F, Node^, $2C);
+    GetMem(Node, 44);
+    BlockRead(F, Node^, 44);
     Current^.Next := Node;
     Current := Node;
   end;
@@ -1557,14 +1557,14 @@ begin
   BlockRead(F, MAP.SecondRegionChildCount, 2);
   if MAP.SecondRegionChildCount > 0 then
   begin
-    GetMem(Head, $1B);
-    BlockRead(F, Head^, $1B);
+    GetMem(Head, 27);
+    BlockRead(F, Head^, 27);
   end;
   Current := Head;
   for I := 2 to MAP.SecondRegionChildCount do
   begin
-    GetMem(Node, $1B);
-    BlockRead(F, Node^, $1B);
+    GetMem(Node, 27);
+    BlockRead(F, Node^, 27);
     Current^.Next := Node;
     Current := Node;
   end;
@@ -1585,7 +1585,7 @@ begin
   BlockWrite(F, MAP.FirstRegionChildCount, 2);
   for I := 1 to MAP.FirstRegionChildCount do
   begin
-    BlockWrite(F, Current^, $2C);
+    BlockWrite(F, Current^, 44);
     Current := Current^.Next;
   end;
 end;
@@ -1605,7 +1605,7 @@ begin
   BlockWrite(F, MAP.SecondRegionChildCount, 2);
   for I := 1 to MAP.SecondRegionChildCount do
   begin
-    BlockWrite(F, Current^, $1B);
+    BlockWrite(F, Current^, 27);
     Current := Current^.Next;
   end;
 end;

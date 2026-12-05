@@ -166,9 +166,9 @@ end;
 procedure RefreshMenu;
 type
   TMenuRefreshView = packed record
-    Pad: array[0..$28] of Byte;
+    Pad: array[0..40] of Byte;
     RefreshGateByte: Byte;
-    SkippedBeforeImage: array[$2A..$17B] of Byte;
+    SkippedBeforeImage: array[42..$17B] of Byte;
     Image: TControl;
   end;
   PMenuRefreshView = ^TMenuRefreshView;
@@ -228,7 +228,7 @@ end;
 procedure TMenuDecreaseButton.Activate;
 type
   TMenuEntryPriceView = packed record
-    PadBeforeFee: array[0..$11] of Byte;
+    PadBeforeFee: array[0..17] of Byte;
     Fee, Price: LongInt;
   end;
   PMenuEntryPriceView = ^TMenuEntryPriceView;
@@ -258,7 +258,7 @@ procedure TMenuIncreaseButton.Activate;
 type
   TMenuEntryPricingView = packed record
     BuildingKind: Byte;
-    PadBeforeFee: array[$1..$11]of Byte;
+    PadBeforeFee: array[$1..17]of Byte;
     Fee, Price: LongInt;
   end;
   PMenuEntryPricingView = ^TMenuEntryPricingView;
@@ -314,7 +314,7 @@ type
     X,Y:Integer;
     State:Byte;
     Next:PUpperMenuNode;
-    PadC:array[$C..$14]of Byte;
+    PadC:array[12..20]of Byte;
     CapacityPercent:Byte;
     Price:LongInt;
   end;
@@ -324,7 +324,7 @@ type
     Weight:Integer;
     Pad8:array[0..1]of Byte;
     Category:Word;
-    PadC:array[$C..$13]of Byte;
+    PadC:array[12..19]of Byte;
   end;
   TUpperMenuKinds=array[0..0]of TUpperMenuKind;
   PUpperMenuKinds=^TUpperMenuKinds;
@@ -466,7 +466,7 @@ type
     Image: TImage;
     Pad180: array[0..$5B5]of Byte;
     Bitmap: Graphics.TBitmap;
-    Pad73A: array[0..$2B]of Byte;
+    Pad73A: array[0..43]of Byte;
     ScrollValue: LongInt;
   end;
   PMenuHeaderView = ^TMenuHeaderView;
@@ -824,12 +824,12 @@ var
 begin
   if (Shift = []) or (Shift = [ssShift]) then
     case Key of
-      $1B,$20: HideMenu(@PMenuWindowState(Self)^);
+      27,32: HideMenu(@PMenuWindowState(Self)^);
       $52: begin
         TMenuPurchaseButton(PMenuWindowState(Self)^.PurchaseButton).Activate;
         TControl(PMenuWindowState(Self)^.Image).Refresh;
       end;
-      $25: begin
+      37: begin
         if Mode=0 then Mode:=11 else Dec(Mode);
         if Mode=7 then Mode:=6;
 {$IFDEF ENGLISH}
@@ -839,7 +839,7 @@ begin
         DrawMenuModeHeader(Mode);
         TControl(PMenuWindowState(Self)^.Image).Refresh;
       end;
-      $27: begin
+      39: begin
         if Mode=11 then Mode:=0 else Inc(Mode);
         if Mode=7 then Mode:=8;
 {$IFDEF ENGLISH}
@@ -849,7 +849,7 @@ begin
         DrawMenuModeHeader(Mode);
         TControl(PMenuWindowState(Self)^.Image).Refresh;
       end;
-      $26: begin
+      38: begin
         if Index>0 then Dec(Index);
         DrawMenuModeHeader(Mode);
         if LongInt(Index)>PMenuWindowState(Menu)^.ScrollBar.Value then
@@ -864,7 +864,7 @@ begin
         DrawMenuRows(Index);
         TControl(PMenuWindowState(Self)^.Image).Refresh;
       end;
-      $28: begin
+      40: begin
         if Index<Limit then Inc(Index);
         DrawMenuModeHeader(Mode);
         if Index>=11 then
@@ -911,7 +911,7 @@ begin
     1: GetConstructionBankOffset := $0F;
     2: GetConstructionBankOffset := $5F;
     3: GetConstructionBankOffset := $5F;
-    4, 5: GetConstructionBankOffset := $1E;
+    4, 5: GetConstructionBankOffset := 30;
   else
     GetConstructionBankOffset := 0;
   end;
@@ -926,31 +926,31 @@ var
   M: Word;
 begin
   N := 0;
-  if ReadBoundedTerrainBaseKind(TileX, TileY) >= $37 then
+  if ReadBoundedTerrainBaseKind(TileX, TileY) >= 55 then
   begin
     M := ReadBoundedTerrainBaseKind(TileX, TileY);
     case ReadBoundedTerrainBaseKind(TileX, TileY) of
-      $3B:
+      59:
       begin
-        M := $37;
+        M := 55;
         StructureTileKindMap^[TileX, TileY] := $0B;
         TileVisualVariantMap^[TileX, TileY] := 0;
       end;
-      $3C:
+      60:
       begin
-        M := $39;
+        M := 57;
         StructureTileKindMap^[TileX, TileY] := $0B;
         TileVisualVariantMap^[TileX, TileY] := 2;
       end;
-      $3D:
+      61:
       begin
-        M := $38;
+        M := 56;
         StructureTileKindMap^[TileX, TileY] := $0B;
         TileVisualVariantMap^[TileX, TileY] := 1;
       end;
-      $3E:
+      62:
       begin
-        M := $3A;
+        M := 58;
         StructureTileKindMap^[TileX, TileY] := $0B;
         TileVisualVariantMap^[TileX, TileY] := 3;
       end;
@@ -960,32 +960,32 @@ begin
   else
   begin
     MAP.RefreshTerrainTile(Lo(TileX), Lo(TileY));
-    if ((ReadBoundedTerrainBaseKind(TileX + 1, TileY) >= $0A) and (ReadBoundedTerrainBaseKind(TileX + 1, TileY) <= $3A)) or
+    if ((ReadBoundedTerrainBaseKind(TileX + 1, TileY) >= $0A) and (ReadBoundedTerrainBaseKind(TileX + 1, TileY) <= 58)) or
        ((ReadBoundedTerrainBaseKind(TileX + 1, TileY) >= $5F) and (ReadBoundedTerrainBaseKind(TileX + 1, TileY) <= $64)) then
       N := N + 1;
-    if ((ReadBoundedTerrainBaseKind(TileX, TileY + 1) >= $0A) and (ReadBoundedTerrainBaseKind(TileX, TileY + 1) <= $3A)) or
+    if ((ReadBoundedTerrainBaseKind(TileX, TileY + 1) >= $0A) and (ReadBoundedTerrainBaseKind(TileX, TileY + 1) <= 58)) or
        ((ReadBoundedTerrainBaseKind(TileX, TileY + 1) >= $5F) and (ReadBoundedTerrainBaseKind(TileX, TileY + 1) <= $64)) then
       N := N + 2;
-    if ((ReadBoundedTerrainBaseKind(TileX - 1, TileY) >= $0A) and (ReadBoundedTerrainBaseKind(TileX - 1, TileY) <= $3A)) or
+    if ((ReadBoundedTerrainBaseKind(TileX - 1, TileY) >= $0A) and (ReadBoundedTerrainBaseKind(TileX - 1, TileY) <= 58)) or
        ((ReadBoundedTerrainBaseKind(TileX - 1, TileY) >= $5F) and (ReadBoundedTerrainBaseKind(TileX - 1, TileY) <= $64)) then
       N := N + 4;
-    if ((ReadBoundedTerrainBaseKind(TileX, TileY - 1) >= $0A) and (ReadBoundedTerrainBaseKind(TileX, TileY - 1) <= $3A)) or
+    if ((ReadBoundedTerrainBaseKind(TileX, TileY - 1) >= $0A) and (ReadBoundedTerrainBaseKind(TileX, TileY - 1) <= 58)) or
        ((ReadBoundedTerrainBaseKind(TileX, TileY - 1) >= $5F) and (ReadBoundedTerrainBaseKind(TileX, TileY - 1) <= $64)) then
       N := N + 8;
     case N of
       0: M := $0A;
       1: M := $0B;
       2: M := $0A;
-      3: M := $13;
+      3: M := 19;
       4: M := $0B;
       5: M := $0B;
-      6: M := $12;
+      6: M := 18;
       7: M := $0D;
       8: M := $0A;
-      9: M := $14;
+      9: M := 20;
       10: M := $0A;
       11: M := $0E;
-      12: M := $11;
+      12: M := 17;
       13: M := $0F;
       14: M := $0C;
       15: M := 16;
@@ -1016,37 +1016,37 @@ begin
           (ReadBoundedTerrainBaseKind(TileX - 1, TileY) <= $64)) then
       begin
         M := $63;
-        StructureTileKindMap^[TileX, TileY] := $34;
+        StructureTileKindMap^[TileX, TileY] := 52;
         TileVisualVariantMap^[TileX, TileY] := 4;
       end
       else
       begin
         M := $64;
-        StructureTileKindMap^[TileX, TileY] := $34;
+        StructureTileKindMap^[TileX, TileY] := 52;
         TileVisualVariantMap^[TileX, TileY] := 5;
       end;
     0:
     begin
       M := $5F;
-      StructureTileKindMap^[TileX, TileY] := $34;
+      StructureTileKindMap^[TileX, TileY] := 52;
       TileVisualVariantMap^[TileX, TileY] := 0;
     end;
     1:
     begin
       M := $60;
-      StructureTileKindMap^[TileX, TileY] := $34;
+      StructureTileKindMap^[TileX, TileY] := 52;
       TileVisualVariantMap^[TileX, TileY] := 1;
     end;
     2:
     begin
       M := $61;
-      StructureTileKindMap^[TileX, TileY] := $34;
+      StructureTileKindMap^[TileX, TileY] := 52;
       TileVisualVariantMap^[TileX, TileY] := 2;
     end;
     3:
     begin
       M := $62;
-      StructureTileKindMap^[TileX, TileY] := $34;
+      StructureTileKindMap^[TileX, TileY] := 52;
       TileVisualVariantMap^[TileX, TileY] := 3;
     end;
   end;
@@ -1057,16 +1057,16 @@ end;
 { ADDRESS: MAIN 0x00102831 }
 function CanExtendConstructionDragLine(TileX,TileY:Word):Boolean;
 begin
-  if ((ReadBoundedStructureTileKind(TileX,TileY)=$FF) or (ReadBoundedStructureTileKind(TileX,TileY)=$C)) and
+  if ((ReadBoundedStructureTileKind(TileX,TileY)=$FF) or (ReadBoundedStructureTileKind(TileX,TileY)=12)) and
     (ReadBoundedTerrainBaseKind(TileX,TileY)<>3) and (ReadBoundedTerrainBaseKind(TileX,TileY)<>2) and
     ((PointerInput.DragStartTerrainKind=0) or
      (PointerInput.DragStartTerrainKind=1) or
      (PointerInput.DragStartTerrainKind=4) or
      (PointerInput.DragStartTerrainKind=5) or
-     ((PointerInput.DragStartTerrainKind>=$A) and
-       (PointerInput.DragStartTerrainKind<=$3A)) or
-     ((PointerInput.DragStartTerrainKind>=$3B) and
-       (PointerInput.DragStartTerrainKind<=$3E))) then
+     ((PointerInput.DragStartTerrainKind>=10) and
+       (PointerInput.DragStartTerrainKind<=58)) or
+     ((PointerInput.DragStartTerrainKind>=59) and
+       (PointerInput.DragStartTerrainKind<=62))) then
   begin
     if ReadBoundedTerrainSlopeKind(TileX,TileY)<>16 then
       case ReadBoundedTerrainSlopeKind(TileX,TileY) of
@@ -1076,12 +1076,12 @@ begin
         3:if DragPreviewStartX=TileX then CanExtendConstructionDragLine:=True else CanExtendConstructionDragLine:=False;
       else CanExtendConstructionDragLine:=False;
       end
-    else if ReadBoundedTerrainBaseKind(TileX,TileY)>=$3A then
+    else if ReadBoundedTerrainBaseKind(TileX,TileY)>=58 then
       case ReadBoundedTerrainBaseKind(TileX,TileY) of
-        $3B:if DragPreviewStartY=TileY then CanExtendConstructionDragLine:=True else CanExtendConstructionDragLine:=False;
-        $3C:if DragPreviewStartY=TileY then CanExtendConstructionDragLine:=True else CanExtendConstructionDragLine:=False;
-        $3D:if DragPreviewStartX=TileX then CanExtendConstructionDragLine:=True else CanExtendConstructionDragLine:=False;
-        $3E:if DragPreviewStartX=TileX then CanExtendConstructionDragLine:=True else CanExtendConstructionDragLine:=False;
+        59:if DragPreviewStartY=TileY then CanExtendConstructionDragLine:=True else CanExtendConstructionDragLine:=False;
+        60:if DragPreviewStartY=TileY then CanExtendConstructionDragLine:=True else CanExtendConstructionDragLine:=False;
+        61:if DragPreviewStartX=TileX then CanExtendConstructionDragLine:=True else CanExtendConstructionDragLine:=False;
+        62:if DragPreviewStartX=TileX then CanExtendConstructionDragLine:=True else CanExtendConstructionDragLine:=False;
       else CanExtendConstructionDragLine:=False;
       end
     else CanExtendConstructionDragLine:=True;
@@ -1092,7 +1092,7 @@ end;
 { ADDRESS: MAIN 0x001029d8 }
 function CanPlaceConstructionGroundTile(TileX, TileY: Word): Boolean;
 begin
-  if ((ReadBoundedStructureTileKind(TileX, TileY) = $FF) or (ReadBoundedStructureTileKind(TileX, TileY) = $C)) and
+  if ((ReadBoundedStructureTileKind(TileX, TileY) = $FF) or (ReadBoundedStructureTileKind(TileX, TileY) = 12)) and
      ((ReadBoundedTerrainBaseKind(TileX, TileY) <> 3) and (ReadBoundedTerrainBaseKind(TileX, TileY) <> 2)) then
     if (ReadBoundedTerrainSlopeKind(TileX, TileY) = 16) or (ReadBoundedTerrainSlopeKind(TileX, TileY) = 0) or
        (ReadBoundedTerrainSlopeKind(TileX, TileY) = 1) or (ReadBoundedTerrainSlopeKind(TileX, TileY) = 2) or
@@ -1133,37 +1133,37 @@ begin
     begin
       TileVisualVariantMap^[TileX, TileY] := 0;
       StructureTileKindMap^[TileX, TileY] := $FF;
-      TerrainBaseKindMap^[TileX, TileY] := GetConstructionBankOffset(TileX, TileY) + $15;
+      TerrainBaseKindMap^[TileX, TileY] := GetConstructionBankOffset(TileX, TileY) + 21;
     end;
     if ReadBoundedTerrainSlopeKind(TileX, TileY) = 1 then
     begin
       TileVisualVariantMap^[TileX, TileY] := 0;
       StructureTileKindMap^[TileX, TileY] := $FF;
-      TerrainBaseKindMap^[TileX, TileY] := GetConstructionBankOffset(TileX, TileY) + $16;
+      TerrainBaseKindMap^[TileX, TileY] := GetConstructionBankOffset(TileX, TileY) + 22;
     end;
     if ReadBoundedTerrainSlopeKind(TileX, TileY) = 2 then
     begin
       TileVisualVariantMap^[TileX, TileY] := 0;
       StructureTileKindMap^[TileX, TileY] := $FF;
-      TerrainBaseKindMap^[TileX, TileY] := GetConstructionBankOffset(TileX, TileY) + $17;
+      TerrainBaseKindMap^[TileX, TileY] := GetConstructionBankOffset(TileX, TileY) + 23;
     end;
     if ReadBoundedTerrainSlopeKind(TileX, TileY) = 3 then
     begin
       TileVisualVariantMap^[TileX, TileY] := 0;
       StructureTileKindMap^[TileX, TileY] := $FF;
-      TerrainBaseKindMap^[TileX, TileY] := GetConstructionBankOffset(TileX, TileY) + $18;
+      TerrainBaseKindMap^[TileX, TileY] := GetConstructionBankOffset(TileX, TileY) + 24;
     end;
     if (ReadBoundedTerrainSlopeKind(TileX + 1, TileY) = 16) and (ReadBoundedTerrainBaseKind(TileX + 1, TileY) >= $0A) and
-       (ReadBoundedTerrainBaseKind(TileX + 1, TileY) <= $3A) then
+       (ReadBoundedTerrainBaseKind(TileX + 1, TileY) <= 58) then
       TerrainBaseKindMap^[TileX + 1, TileY] := SelectConnectedConstructionTile(TileX + 1, TileY);
     if (ReadBoundedTerrainSlopeKind(TileX - 1, TileY) = 16) and (ReadBoundedTerrainBaseKind(TileX - 1, TileY) >= $0A) and
-       (ReadBoundedTerrainBaseKind(TileX - 1, TileY) <= $3A) then
+       (ReadBoundedTerrainBaseKind(TileX - 1, TileY) <= 58) then
       TerrainBaseKindMap^[TileX - 1, TileY] := SelectConnectedConstructionTile(TileX - 1, TileY);
     if (ReadBoundedTerrainSlopeKind(TileX, TileY + 1) = 16) and (ReadBoundedTerrainBaseKind(TileX, TileY + 1) >= $0A) and
-       (ReadBoundedTerrainBaseKind(TileX, TileY + 1) <= $3A) then
+       (ReadBoundedTerrainBaseKind(TileX, TileY + 1) <= 58) then
       TerrainBaseKindMap^[TileX, TileY + 1] := SelectConnectedConstructionTile(TileX, TileY + 1);
     if (ReadBoundedTerrainSlopeKind(TileX, TileY - 1) = 16) and (ReadBoundedTerrainBaseKind(TileX, TileY - 1) >= $0A) and
-       (ReadBoundedTerrainBaseKind(TileX, TileY - 1) <= $3A) then
+       (ReadBoundedTerrainBaseKind(TileX, TileY - 1) <= 58) then
       TerrainBaseKindMap^[TileX, TileY - 1] := SelectConnectedConstructionTile(TileX, TileY - 1);
     PrimaryActorTileStateMap^[TileX, TileY] := $FF;
     SecondaryActorTileStateMap^[TileX, TileY] := $FF;
@@ -1181,16 +1181,16 @@ begin
     SecondaryActorTileStateMap^[TileX, TileY] := $FF;
   end;
   if (ReadBoundedTerrainSlopeKind(TileX + 1, TileY) = 16) and (ReadBoundedTerrainBaseKind(TileX + 1, TileY) >= $0A) and
-     (ReadBoundedTerrainBaseKind(TileX + 1, TileY) <= $3A) then
+     (ReadBoundedTerrainBaseKind(TileX + 1, TileY) <= 58) then
     TerrainBaseKindMap^[TileX + 1, TileY] := SelectConnectedConstructionTile(TileX + 1, TileY);
   if (ReadBoundedTerrainSlopeKind(TileX - 1, TileY) = 16) and (ReadBoundedTerrainBaseKind(TileX - 1, TileY) >= $0A) and
-     (ReadBoundedTerrainBaseKind(TileX - 1, TileY) <= $3A) then
+     (ReadBoundedTerrainBaseKind(TileX - 1, TileY) <= 58) then
     TerrainBaseKindMap^[TileX - 1, TileY] := SelectConnectedConstructionTile(TileX - 1, TileY);
   if (ReadBoundedTerrainSlopeKind(TileX, TileY + 1) = 16) and (ReadBoundedTerrainBaseKind(TileX, TileY + 1) >= $0A) and
-     (ReadBoundedTerrainBaseKind(TileX, TileY + 1) <= $3A) then
+     (ReadBoundedTerrainBaseKind(TileX, TileY + 1) <= 58) then
     TerrainBaseKindMap^[TileX, TileY + 1] := SelectConnectedConstructionTile(TileX, TileY + 1);
   if (ReadBoundedTerrainSlopeKind(TileX, TileY - 1) = 16) and (ReadBoundedTerrainBaseKind(TileX, TileY - 1) >= $0A) and
-     (ReadBoundedTerrainBaseKind(TileX, TileY - 1) <= $3A) then
+     (ReadBoundedTerrainBaseKind(TileX, TileY - 1) <= 58) then
     TerrainBaseKindMap^[TileX, TileY - 1] := SelectConnectedConstructionTile(TileX, TileY - 1);
 end;
 {$F+}
@@ -1199,16 +1199,16 @@ end;
 procedure RefreshAdjacentConstructionTiles(TileX, TileY: Word);
 begin
   if (ReadBoundedTerrainSlopeKind(TileX + 1, TileY) = 16) and (ReadBoundedTerrainBaseKind(TileX + 1, TileY) >= $0A) and
-     (ReadBoundedTerrainBaseKind(TileX + 1, TileY) <= $3A) then
+     (ReadBoundedTerrainBaseKind(TileX + 1, TileY) <= 58) then
     TerrainBaseKindMap^[TileX + 1, TileY] := SelectConnectedConstructionTile(TileX + 1, TileY);
   if (ReadBoundedTerrainSlopeKind(TileX - 1, TileY) = 16) and (ReadBoundedTerrainBaseKind(TileX - 1, TileY) >= $0A) and
-     (ReadBoundedTerrainBaseKind(TileX - 1, TileY) <= $3A) then
+     (ReadBoundedTerrainBaseKind(TileX - 1, TileY) <= 58) then
     TerrainBaseKindMap^[TileX - 1, TileY] := SelectConnectedConstructionTile(TileX - 1, TileY);
   if (ReadBoundedTerrainSlopeKind(TileX, TileY + 1) = 16) and (ReadBoundedTerrainBaseKind(TileX, TileY + 1) >= $0A) and
-     (ReadBoundedTerrainBaseKind(TileX, TileY + 1) <= $3A) then
+     (ReadBoundedTerrainBaseKind(TileX, TileY + 1) <= 58) then
     TerrainBaseKindMap^[TileX, TileY + 1] := SelectConnectedConstructionTile(TileX, TileY + 1);
   if (ReadBoundedTerrainSlopeKind(TileX, TileY - 1) = 16) and (ReadBoundedTerrainBaseKind(TileX, TileY - 1) >= $0A) and
-     (ReadBoundedTerrainBaseKind(TileX, TileY - 1) <= $3A) then
+     (ReadBoundedTerrainBaseKind(TileX, TileY - 1) <= 58) then
     TerrainBaseKindMap^[TileX, TileY - 1] := SelectConnectedConstructionTile(TileX, TileY - 1);
 end;
 

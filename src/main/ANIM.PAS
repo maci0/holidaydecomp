@@ -202,26 +202,26 @@ type
 var
   ActorIndex: Integer;
 begin
-  for ActorIndex := $24 to $2E do
+  for ActorIndex := 36 to 46 do
     if PFloatingValueSlotViews(Slots)^[ActorIndex].Kind = 0 then
     begin
       PFloatingValueSlotViews(Slots)^[ActorIndex].Kind := 1;
       PFloatingValueSlotViews(Slots)^[ActorIndex].Position := Position;
-      PFloatingValueSlotViews(Slots)^[ActorIndex].OffsetY := $F;
+      PFloatingValueSlotViews(Slots)^[ActorIndex].OffsetY := 15;
       PFloatingValueSlotViews(Slots)^[ActorIndex].UnknownFlag14 := 1;
       PFloatingValueSlotViews(Slots)^[ActorIndex].SkipOcclusionAndTileCleanup := 1;
       PFloatingValueSlotViews(Slots)^[ActorIndex].Visible := 1;
       PFloatingValueSlotViews(Slots)^[ActorIndex].KindSpecificState := 0;
       PFloatingValueSlotViews(Slots)^[ActorIndex].Value := Value;
       PFloatingValueSlotViews(Slots)^[ActorIndex].SpriteIndex := 0;
-      ActorIndex := $2E;
+      ActorIndex := 46;
     end;
 end;
 
 { ADDRESS: MAIN 0x00110324 }
 procedure SpawnActorAtPosition(Position: LongInt; Kind: Word);
 type
-  TSpawnTrack = packed record Prefix: array[0..$21] of Byte; Position: LongInt; Tail: Word; end;
+  TSpawnTrack = packed record Prefix: array[0..33] of Byte; Position: LongInt; Tail: Word; end;
   TSpawnTracks = array[0..1600] of TSpawnTrack;
   PSpawnTracks = ^TSpawnTracks;
   TSpawnLookupView = packed record
@@ -235,7 +235,7 @@ type
     Prefix: array[0..$1CF] of Byte;
     Rows: array[-40..215] of TSpawnVehicle;
   end;
-  TSpawnTarget = packed record Prefix: array[0..$1D] of Byte; Position: LongInt; Tail: array[0..5] of Byte; end;
+  TSpawnTarget = packed record Prefix: array[0..29] of Byte; Position: LongInt; Tail: array[0..5] of Byte; end;
   TSpawnTargets = array[0..1600] of TSpawnTarget;
   PSpawnTargets = ^TSpawnTargets;
 var
@@ -255,7 +255,7 @@ begin
   if (Kind <> 7) and (Kind <> 8) and (Kind <> 9) and (Kind <> 46) then
   begin
     UsedHighWaterSlot := False;
-    for ActorIndex := $2F to Integer(ActorSlotHighWater) do
+    for ActorIndex := 47 to Integer(ActorSlotHighWater) do
       if (PSignedActorSlots(Slots)^[ActorIndex].Kind = 0) and (ActorIndex < $578) then
       begin
         if DATEN.ActorProcessingOptions.AnimationsEnabled <> 0 then
@@ -1733,10 +1733,10 @@ var
   ActorIndex: Integer;
 begin
   RemoveFirstOriginLinkedActor := False;
-  for ActorIndex := $2F to ActorSlotHighWater do
+  for ActorIndex := 47 to ActorSlotHighWater do
     with PSignedActorSlots(Slots)^[ActorIndex] do
       case Kind of
-        $11, $12, $13, $14, $15, $16:
+        17, 18, 19, 20, 21, 22:
           if (OriginX = OriginTileX) and (OriginY = OriginTileY) then
           begin
             ClearActorTransitionTileLayers(ActorIndex);
@@ -1745,7 +1745,7 @@ begin
             PrimaryActorTileStateMap^[TileX, TileY] := $FF;
             ActorIndex := ActorSlotHighWater;
           end;
-        $20, $21:
+        32, 33:
           if (OriginX = OriginTileX) and (OriginY = OriginTileY) then
           begin
             RemoveActorSlot(ActorIndex);
@@ -1762,17 +1762,17 @@ var
   ActorIndex: Integer;
 begin
   RemoveOriginLinkedActors := False;
-  for ActorIndex := $2F to ActorSlotHighWater do
+  for ActorIndex := 47 to ActorSlotHighWater do
     with PSignedActorSlots(Slots)^[ActorIndex] do
       case Kind of
-        $11, $12, $13, $14, $15, $16:
+        17, 18, 19, 20, 21, 22:
           if (OriginX = OriginTileX) and (OriginY = OriginTileY) then
           begin
             ClearActorTransitionTileLayers(ActorIndex);
             RemoveActorSlot(ActorIndex);
             RemoveOriginLinkedActors := True;
           end;
-        $20, $21:
+        32, 33:
           if (OriginX = OriginTileX) and (OriginY = OriginTileY) then
           begin
             PrimaryActorTileStateMap^[TileX, TileY] := $FF;
@@ -1798,12 +1798,12 @@ type
   PActorRemovalSlots = ^TActorRemovalSlots;
 begin
   case PActorRemovalSlots(Slots)^[ActorIndex].Kind of
-    7, 8, 9, $2E:
+    7, 8, 9, 46:
       begin
         PActorRemovalSlots(Slots)^[ActorIndex].Kind := 0;
         PActorRemovalSlots(Slots)^[ActorIndex + 100].Kind := 0;
       end;
-    $11, $12, $13, $14, $15, $16:
+    17, 18, 19, 20, 21, 22:
       begin
         if PrimaryActorTileStateMap^[PActorRemovalSlots(Slots)^[ActorIndex].OriginTileX,
           PActorRemovalSlots(Slots)^[ActorIndex].OriginTileY] > 0 then
@@ -1815,7 +1815,7 @@ begin
             PActorRemovalSlots(Slots)^[ActorIndex].OriginTileY] := $FF;
         ClearActorTransitionTileLayers(ActorIndex);
       end;
-    $20, $21:
+    32, 33:
       begin
         if PrimaryActorTileStateMap^[PActorRemovalSlots(Slots)^[ActorIndex].OriginTileX,
           PActorRemovalSlots(Slots)^[ActorIndex].OriginTileY] > 0 then
@@ -1962,8 +1962,8 @@ begin
     PBackgroundSpriteMetricTable(MAP.ActorSpriteMetricsTablePtr)^[PActorBackgroundSlots(
     MAP.Slots)^[ActorIndex].SpriteIndex].MaskY;
   case PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind of
-  $1A, $1B, $1C, $1D, $1E, $1F, $26, $27, $28, $29, $2E, $2F, $30, $31, $32, $33, $34, $3B, $3C,
-    $3D, $3E, $3F, $40, $41, $42, $43, $44, $45, $47, $48, $49, $4A, $4B, $4C, $4D, $4E, $4F, $50:
+  26, 27, 28, 29, 30, 31, 38, 39, 40, 41, 46, 47, 48, 49, 50, 51, 52, 59, 60,
+    61, 62, 63, $40, $41, $42, $43, $44, $45, $47, $48, $49, $4A, $4B, $4C, $4D, $4E, $4F, $50:
     begin
       MAP.ProjectedTileVariant := GetRotatedTileVariant(X, Y);
       MAP.ElevationPixelOffset := Integer(GFX.GetMaxCellHeight(X, Y)) * 9;
@@ -1990,14 +1990,14 @@ begin
   if (PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind = 7) or
      (PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind = 8) or
      (PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind = 9) or
-     (PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind = $2E) then
+     (PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind = 46) then
     MAP.SpriteBackgroundScratch.ScreenY := MAP.SpriteBackgroundScratch.ScreenY + 2000;
   if (PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind = 10) or
      (PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind = 11) or
      (PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind = 12) or
-     (PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind = $2F) then
+     (PActorBackgroundSlots(MAP.Slots)^[ActorIndex].Kind = 47) then
     MAP.SpriteBackgroundScratch.ScreenY := MAP.SpriteBackgroundScratch.ScreenY + 1000;
-  if Integer(ActorIndex) > $23 then
+  if Integer(ActorIndex) > 35 then
     RecordActorSortEntry(ActorIndex);
 end;
 
@@ -2468,13 +2468,13 @@ var
 begin
   HasActorSpawnConflict := False;
   case Kind of
-    $11, $12, $13, $14, $15, $16:
+    17, 18, 19, 20, 21, 22:
       begin
         if (PrimaryActorTileStateMap^[Row, Col] <> $ff) or (SecondaryActorTileStateMap^[Row, Col] <> $ff) then
           HasActorSpawnConflict := True;
       end
   else
-    for J := $2f to ActorSlotHighWater do
+    for J := 47 to ActorSlotHighWater do
       if (PActorStates(Slots)^[J].Kind = Kind) and (PActorTiles(Slots)^[J].TileX = Row) and
          (PActorTiles(Slots)^[J].TileY = Col) then
         HasActorSpawnConflict := True;
@@ -2487,7 +2487,7 @@ var
   I: Integer;
 begin
   HasAnyActorAtTile := False;
-  for I := $2F to ActorSlotHighWater do
+  for I := 47 to ActorSlotHighWater do
     if (PActorStates(Slots)^[I].Kind <> 0) and (Slots^[I].Coordinate0 = Row) and
        (Slots^[I].Coordinate1 = Col) then
       HasAnyActorAtTile := True;
@@ -2524,7 +2524,7 @@ begin
   PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.Direction8[DATEN.MapFacing,
     PAnimationByteFrameGrid(Table)^[PSignedActorSlots(Slots)^[ActorIndex].KindSpecificState,
       Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue), 2]] +
-    $9B + (Integer(PSignedActorSlots(Slots)^[ActorIndex].Kind) - $11) * 8;
+    $9B + (Integer(PSignedActorSlots(Slots)^[ActorIndex].Kind) - 17) * 8;
   ActorSpriteHalfWidth := PAnimationSpriteDimensionTable(ActorSpriteMetricsTablePtr)^[PSignedActorSlots(
     Slots)^[ActorIndex].SpriteIndex].Width div 2;
   HalfHeight := PAnimationSpriteDimensionTable(ActorSpriteMetricsTablePtr)^[PSignedActorSlots(
@@ -2550,11 +2550,11 @@ begin
   if (DUMMY.ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
       PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) < $0A) or
      ((DUMMY.ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-      PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) > $3A) and
+      PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) > 58) and
       (DUMMY.ReadBoundedStructureTileKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
       PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) <> $0B) and
       (DUMMY.ReadBoundedStructureTileKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-      PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) <> $34)) then
+      PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) <> 52)) then
     MatchesActorStepTerrain := False
   else
     MatchesActorStepTerrain := True;
@@ -2615,9 +2615,9 @@ begin
       0, 9, 10, 12, 16, 22:
         begin
           if (ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-              PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) = $12) or
+              PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) = 18) or
              (ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-              PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) = $21) then
+              PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) = 33) then
           begin
             if not NextTileMatchesAnyLayerState(Direction, ActorIndex, 1, 5, 11, 6, 17, 23) then Result := True;
           end
@@ -2629,9 +2629,9 @@ begin
       1, 5, 6, 13, 17, 23:
         begin
           if (ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-              PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) = $14) or
+              PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) = 20) or
              (ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-              PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) = $23) then
+              PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) = 35) then
           begin
             if not NextTileMatchesAnyLayerState(Direction, ActorIndex, 0, 7, 9, 10, 16, 22) then Result := True;
           end
@@ -2643,9 +2643,9 @@ begin
       2, 4, 11, 14, 19, 21:
         begin
           if (ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-              PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) = $13) or
+              PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) = 19) or
              (ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-              PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) = $22) then
+              PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) = 34) then
           begin
             if not NextTileMatchesAnyLayerState(Direction, ActorIndex, 3, 5, 7, 8, 18, 20) then Result := True;
           end
@@ -2657,9 +2657,9 @@ begin
       3, 7, 8, 15, 18, 20:
         begin
           if (ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-              PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) = $11) or
+              PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) = 17) or
              (ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-              PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) = $20) then
+              PSignedActorSlots(Slots)^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) = 32) then
           begin
             if not NextTileMatchesAnyLayerState(Direction, ActorIndex, 2, 9, 11, 4, 19, 21) then Result := True;
           end
@@ -2686,7 +2686,7 @@ end;
 procedure ClearActorTransitionTileLayers(Idx: Word);
 begin
   case Table^[PActorFrames(Slots)^[Idx].FrameRow, PActorFrames(Slots)^[Idx].FrameIndex].StepAction of
-    $a:
+    10:
       begin
         if PrimaryActorTileStateMap^[PActorFrames(Slots)^[Idx].TileX + 1, PActorFrames(Slots)^[Idx].TileY] =
           PActorFrames(Slots)^[Idx].FrameRow then
@@ -2697,7 +2697,7 @@ begin
         PrimaryActorTileStateMap^[PActorFrames(Slots)^[Idx].TileX + 1, PActorFrames(Slots)^[Idx].TileY] := $ff;
         SecondaryActorTileStateMap^[PActorFrames(Slots)^[Idx].TileX + 1, PActorFrames(Slots)^[Idx].TileY] := $ff;
       end;
-    $b:
+    11:
       begin
         if PrimaryActorTileStateMap^[PActorFrames(Slots)^[Idx].TileX - 1, PActorFrames(Slots)^[Idx].TileY] =
           PActorFrames(Slots)^[Idx].FrameRow then
@@ -2708,7 +2708,7 @@ begin
         PrimaryActorTileStateMap^[PActorFrames(Slots)^[Idx].TileX - 1, PActorFrames(Slots)^[Idx].TileY] := $ff;
         SecondaryActorTileStateMap^[PActorFrames(Slots)^[Idx].TileX - 1, PActorFrames(Slots)^[Idx].TileY] := $ff;
       end;
-    $c:
+    12:
       begin
         if PrimaryActorTileStateMap^[PActorFrames(Slots)^[Idx].TileX, PActorFrames(Slots)^[Idx].TileY - 1] =
           PActorFrames(Slots)^[Idx].FrameRow then
@@ -2719,7 +2719,7 @@ begin
         PrimaryActorTileStateMap^[PActorFrames(Slots)^[Idx].TileX, PActorFrames(Slots)^[Idx].TileY - 1] := $ff;
         SecondaryActorTileStateMap^[PActorFrames(Slots)^[Idx].TileX, PActorFrames(Slots)^[Idx].TileY - 1] := $ff;
       end;
-    $d:
+    13:
       begin
         if PrimaryActorTileStateMap^[PActorFrames(Slots)^[Idx].TileX, PActorFrames(Slots)^[Idx].TileY + 1] =
           PActorFrames(Slots)^[Idx].FrameRow then
@@ -2852,8 +2852,8 @@ begin
   if MatchesActorStepTerrain(Direction, ActorIndex) = False then
   begin
     case MotionState of
-      5, 7, 9, $B:
-        if Word(Random($64)) < $3C then
+      5, 7, 9, 11:
+        if Word(Random($64)) < 60 then
         begin
           ClearActorTileLayers(ActorIndex);
           PActorStates(Slots)^[ActorIndex].KindSpecificState := MotionState;
@@ -2876,7 +2876,7 @@ begin
            (PrimaryActorTileStateMap^[PActorStates(Slots)^[ActorIndex].TileX, PActorStates(Slots)^[ActorIndex].TileY] =
              PActorStates(Slots)^[ActorIndex].KindSpecificState)) then
   begin
-    if Word(Random($64)) < $32 then
+    if Word(Random($64)) < 50 then
     begin
       ClearActorTileLayers(ActorIndex);
       PActorStates(Slots)^[ActorIndex].KindSpecificState := MotionState;
@@ -2891,15 +2891,15 @@ begin
   if Random($64) = 1 then
     RemoveActorSlot(ActorIndex);
   case PActorStates(Slots)^[ActorIndex].Kind of
-    $15, $16:
+    21, 22:
       case Random(3) of
         0: PlaySoundEffect(2);
         1: PlaySoundEffect(15);
         2: PlaySoundEffect(44);
       end;
-    $11: PlaySoundEffect(4);
-    $12: PlaySoundEffect(43);
-    $13, $14: PlaySoundEffect(3);
+    17: PlaySoundEffect(4);
+    18: PlaySoundEffect(43);
+    19, 20: PlaySoundEffect(3);
   end;
 end;
 
@@ -2912,11 +2912,11 @@ var
   J, K: Integer;
   PreviewKind: Word absolute PreviewKindStorage;
 begin
-  for I := $24 to $640 do
+  for I := 36 to $640 do
     if (PSignedActorSlots(Slots)^[I].TileX = TileX) and
        (PSignedActorSlots(Slots)^[I].TileY = TileY) then
       RemoveActorSlot(I);
-  if (ReadBoundedStructureTileKind(TileX, TileY) < $FF) and (ReadBoundedStructureTileKind(TileX, TileY) <> $C) then
+  if (ReadBoundedStructureTileKind(TileX, TileY) < $FF) and (ReadBoundedStructureTileKind(TileX, TileY) <> 12) then
   begin
     GFX.NormalizeMapPoint(MAP.PLongIntValue(@TileX)^, Spot);
     PreviewKind := ReadBoundedStructureTileKind(Spot.X, Spot.Y);
@@ -2928,7 +2928,7 @@ begin
         SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 37);
         PrimaryActorTileStateMap^[X, Y] := $FF;
         SecondaryActorTileStateMap^[X, Y] := $FF;
-        for I := $24 to $640 do
+        for I := 36 to $640 do
           if (PSignedActorSlots(Slots)^[I].TileX = Integer(Spot.X) + J) and
              (PSignedActorSlots(Slots)^[I].TileY = Integer(Spot.Y) + K) then
             case PSignedActorSlots(Slots)^[I].Kind of
@@ -2970,14 +2970,14 @@ type
 var
   I: Word;
 begin
-  for I := $2F to $578 do
+  for I := 47 to $578 do
     if (PVisibleActorSlots(Slots)^[I].TileX >= TileX) and
        (PVisibleActorSlots(Slots)^[I].TileX < PSignedFootprintViews(TileRenderDefinitionsPtr)^[Byte(
          TileKind)].Width + TileX) and
        (PVisibleActorSlots(Slots)^[I].TileY >= TileY) and
        (PVisibleActorSlots(Slots)^[I].TileY < PSignedFootprintViews(TileRenderDefinitionsPtr)^[Byte(
          TileKind)].Height + TileY) and
-       (PVisibleActorSlots(Slots)^[I].Kind = $26) then
+       (PVisibleActorSlots(Slots)^[I].Kind = 38) then
       RemoveActorSlot(I);
 end;
 
@@ -2987,7 +2987,7 @@ var
   SlotIndex: Word;
   PreviewKind: Word absolute PreviewKindStorage;
 begin
-  for SlotIndex := 0 to $23 do
+  for SlotIndex := 0 to 35 do
     PObjectSlotViews(Slots)^[SlotIndex].Kind := 0;
   ToolPreviewState.ActorCount := 0;
   PreviewKind := 0;
@@ -2999,7 +2999,7 @@ var
   I: Word;
   PreviewKind: Word absolute PreviewKindStorage;
 begin
-  for I := 0 to $23 do
+  for I := 0 to 35 do
     PSignedActorSlots(Slots)^[I].Kind := 0;
   ToolPreviewState.ActorCount := 0;
   PreviewKind := 0;
@@ -3012,13 +3012,13 @@ var
   HalfHeight: Integer absolute MAP.SpriteHalfHeightStorage;
 begin
   case PSignedActorSlots(Slots)^[ActorIndex].Kind of
-    $22: PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.Direction8[DATEN.MapFacing,
+    34: PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.Direction8[DATEN.MapFacing,
       PAnimationFrames(CompactActorFrameTablePtr)^[PSignedActorSlots(Slots)^[ActorIndex].KindSpecificSelector,
         Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].Direction] + $133;
-    $23: PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.Direction8[DATEN.MapFacing,
+    35: PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.Direction8[DATEN.MapFacing,
       PAnimationFrames(CompactActorFrameTablePtr)^[PSignedActorSlots(Slots)^[ActorIndex].KindSpecificSelector,
         Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].Direction] + $133 + 8;
-    $24: PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.Direction8[DATEN.MapFacing,
+    36: PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.Direction8[DATEN.MapFacing,
       PAnimationFrames(CompactActorFrameTablePtr)^[PSignedActorSlots(Slots)^[ActorIndex].KindSpecificSelector,
         Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].Direction] + $133 + 16;
   end;
@@ -3039,10 +3039,10 @@ procedure UpdateKind32To33SpriteOffsets(ActorIndex: Word);
 var Maps: TAnimationLookupSpan absolute SCHLUSS.Data3200;
 begin
   case PSignedActorSlots(Slots)^[ActorIndex].Kind of
-    $20: PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.Direction8[DATEN.MapFacing,
+    32: PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.Direction8[DATEN.MapFacing,
       PAnimationFrames(CompactActorFrameTablePtr)^[PSignedActorSlots(Slots)^[ActorIndex].KindSpecificSelector,
         Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].Direction] + $123;
-    $21: PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.Direction8[DATEN.MapFacing,
+    33: PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.Direction8[DATEN.MapFacing,
       PAnimationFrames(CompactActorFrameTablePtr)^[PSignedActorSlots(Slots)^[ActorIndex].KindSpecificSelector,
         Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].Direction] + $123 + 8;
   end;
@@ -3064,7 +3064,7 @@ procedure UpdateKind7To9PairedSprites(ActorIndex: Word);
 var Maps: TAnimationLookupSpan absolute SCHLUSS.Data3200;
 begin
   case PSignedActorSlots(Slots)^[ActorIndex].KindSpecificSelector of
-    $1B:
+    27:
       begin
         case PSignedActorSlots(Slots)^[ActorIndex].Kind of
           7:
@@ -3090,7 +3090,7 @@ begin
             end;
         end;
       end;
-    $23:
+    35:
       begin
         case PSignedActorSlots(Slots)^[ActorIndex].Kind of
           7:
@@ -3310,7 +3310,7 @@ procedure HideFilteredActorKinds;
 var
   I: Integer;
 begin
-  for I := $2F to ActorSlotHighWater do
+  for I := 47 to ActorSlotHighWater do
     case PActorStates(Slots)^[I].Kind of
       6, 42, 70, 1, 25, 37, 43, 44, 45:
         ;
@@ -3324,7 +3324,7 @@ procedure ShowFilteredActorKinds;
 var
   I: Integer;
 begin
-  for I := $2F to ActorSlotHighWater do
+  for I := 47 to ActorSlotHighWater do
     case PActorStates(Slots)^[I].Kind of
       6, 42, 70, 1, 25, 37, 43, 44, 45:
         ;
@@ -3343,15 +3343,15 @@ begin
     begin
       SpawnWorldAndViewportActors;
       CollectAndSortVisibleActors;
-      if (SmallInt(ActiveMapToolMode) <= $15) and (SmallInt(ActiveMapToolMode) >= 8) or (ActiveMapToolMode =
+      if (SmallInt(ActiveMapToolMode) <= 21) and (SmallInt(ActiveMapToolMode) >= 8) or (ActiveMapToolMode =
         6) or (ActiveMapToolMode = 7) then
         UpdateMapToolPreview;
       RenderSortedVisibleActors;
-      if (SmallInt(ActiveMapToolMode) <= $15) and (SmallInt(ActiveMapToolMode) >= 8) or (ActiveMapToolMode =
+      if (SmallInt(ActiveMapToolMode) <= 21) and (SmallInt(ActiveMapToolMode) >= 8) or (ActiveMapToolMode =
         6) or (ActiveMapToolMode = 7) then
         RenderConstructionPreview;
       TImage(PAnimationMapWindowView(MainScreenFormPtr)^.MapImage).Refresh;
-      if (SmallInt(ActiveMapToolMode) <= $15) and (SmallInt(ActiveMapToolMode) >= 8) or (ActiveMapToolMode =
+      if (SmallInt(ActiveMapToolMode) <= 21) and (SmallInt(ActiveMapToolMode) >= 8) or (ActiveMapToolMode =
         6) or (ActiveMapToolMode = 7) then
         RestoreObjectBackgroundRects;
       RestoreSortedObjectBackgroundRects;
@@ -3525,7 +3525,7 @@ begin
     PActorSlotInitViews(Slots)^[I].UnknownFlag14 := 1;
     PActorSlotInitViews(Slots)^[I].SkipOcclusionAndTileCleanup := 0;
   end;
-  ActorSlotHighWater := $2F;
+  ActorSlotHighWater := 47;
   SpawnedKind3Count := 0;
   SpawnedKind2Count := 0;
   LoadAnimationDataTables;

@@ -608,12 +608,12 @@ A:TAuctionStateView absolute MAP.AuctionStateStorage;
 {$IFDEF ENGLISH}
  TSessionStartOptions=packed record
   Pad:array[0..$3B18]of Byte;Name:string[255];
-  Gap:array[0..$2D]of Byte;Options:TSessionOptionWords;
+  Gap:array[0..45]of Byte;Options:TSessionOptionWords;
  end;
 {$ELSE}
  TSessionStartOptions=packed record
   Pad:array[0..$3474]of Byte;Name:string[255];
-  Gap:array[0..$2D]of Byte;Options:TSessionOptionWords;
+  Gap:array[0..45]of Byte;Options:TSessionOptionWords;
  end;
 {$ENDIF}
  PSessionStartOptions=^TSessionStartOptions;
@@ -645,14 +645,14 @@ var I:Integer;
   end;
   PTimerOverview = ^TTimerOverview;
   TTimerMenuData = packed record
-    Prefix: array[0..$15] of Byte;
+    Prefix: array[0..21] of Byte;
     Bounds: array[0..22] of packed record Left, Right: Integer; end;
   end;
   TTimerHints = packed record
     case Byte of
-      0: (Prefix26: array[0..$25] of Byte; Overview: array[0..255] of Byte);
-      1: (Prefix27: array[0..$26] of Byte; Money: array[0..255] of Byte);
-      2: (Prefix3C: array[0..$3B] of Byte; Main: array[0..255] of Byte);
+      0: (Prefix26: array[0..37] of Byte; Overview: array[0..255] of Byte);
+      1: (Prefix27: array[0..38] of Byte; Money: array[0..255] of Byte);
+      2: (Prefix3C: array[0..59] of Byte; Main: array[0..255] of Byte);
   end;
 var
   Reserved: Word;
@@ -999,7 +999,7 @@ ResolveAuctionWithComputerBid;
 end;""",
     ('TAuktionsform', 'FormKeyDown'): r"""if (Shift = []) or (Shift = [ssShift]) then begin
  case Key of
- $1B,$20: begin CloseAuctionWindow; ResolveAuctionWithComputerBid; end;
+ 27,32: begin CloseAuctionWindow; ResolveAuctionWithComputerBid; end;
 {$IFNDEF ENGLISH}
  $0D: if (DATAVAL.GameFeatureFlags[3] <> 0) and not A.Active then begin
   A.Active := True;
@@ -1048,14 +1048,14 @@ end;""",
  SettleWinningAuctionBid;""",
     ('TSabowin', 'FormKeyDown'): r"""if (Shift = []) or (Shift = [ssShift]) then begin
  case Key of
-  $1B,$20: begin TSabowin(C.Form).Hide;
+  27,32: begin TSabowin(C.Form).Hide;
 DATEN.DeactivateModeButton(21);
 DATEN.ActivateModeButton(22);
 MAP.ActiveMapToolMode := 22; end;
-  $26: if Tables.SabotageKeyboardOrder[A.SelectedSabotageItem] > 0 then begin
+  38: if Tables.SabotageKeyboardOrder[A.SelectedSabotageItem] > 0 then begin
    Dec(A.SelectedSabotageItem); Textefestlegen; Saboimage.Refresh;
   end;
-  $28: if Tables.SabotageKeyboardOrder[A.SelectedSabotageItem] < 8 then begin
+  40: if Tables.SabotageKeyboardOrder[A.SelectedSabotageItem] < 8 then begin
    Inc(A.SelectedSabotageItem); Textefestlegen; Saboimage.Refresh;
   end;
   $0D: begin
@@ -1297,7 +1297,7 @@ end;""",
               Tables.AuctionRegions[2].Left,
               Tables.AuctionRegions[2].Top,
               $154, $41, A.PanelBitmapDC, 0, 0, SRCCOPY);
-            GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, $2E, 10, $80, 1, 1,
+            GFX.DrawBitmapText(TAuktionsform(A.Form).knopfimage, 10, 46, 10, $80, 1, 1,
               Names[A.Bidder]
               + ' ' + A.Texts^[9]);
             TAuktionsform(A.Form).Timer1.Enabled := True;
@@ -2184,18 +2184,18 @@ end;""",
   else THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Repaint;""",
     ("THauptschirm", "FormKeyDown"): r"""  if (Shift = []) or (Shift = [ssShift]) then
     case Key of
-      $1B, $51: if PEndMenuQuitStateView(MAP.EndFormPtr)^.QuitInProgress = 0 then
+      27, $51: if PEndMenuQuitStateView(MAP.EndFormPtr)^.QuitInProgress = 0 then
         TForm(MAP.EndFormPtr).Show;
-      $31, $44: ToggleModeButtonFromKeyboard(0);
-      $32, $13, $50: ToggleModeButtonFromKeyboard(1);
-      $33, $4F: ToggleModeButtonFromKeyboard(2);
-      $34, $4E: ToggleModeButtonFromKeyboard(3);
-      $35, $47: ToggleModeButtonFromKeyboard(4);
-      $36, $55, $BA: ToggleModeButtonFromKeyboard(5);
-      $37, $48: ToggleModeButtonFromKeyboard(6);
-      $38, $53: ToggleModeButtonFromKeyboard(7);
-      $39, $41: ToggleModeButtonFromKeyboard(8);
-      $30, $59: ToggleModeButtonFromKeyboard(21);
+      49, $44: ToggleModeButtonFromKeyboard(0);
+      50, 19, $50: ToggleModeButtonFromKeyboard(1);
+      51, $4F: ToggleModeButtonFromKeyboard(2);
+      52, $4E: ToggleModeButtonFromKeyboard(3);
+      53, $47: ToggleModeButtonFromKeyboard(4);
+      54, $55, $BA: ToggleModeButtonFromKeyboard(5);
+      55, $48: ToggleModeButtonFromKeyboard(6);
+      56, $53: ToggleModeButtonFromKeyboard(7);
+      57, $41: ToggleModeButtonFromKeyboard(8);
+      48, $59: ToggleModeButtonFromKeyboard(21);
       $DB, $49: ToggleModeButtonFromKeyboard(22);
       $70: ToggleModeButtonFromKeyboard(9);
       $71:
@@ -2213,27 +2213,27 @@ end;""",
       $79: ToggleModeButtonFromKeyboard(18);
       $7A: ToggleModeButtonFromKeyboard(19);
       $7B: ToggleModeButtonFromKeyboard(20);
-      $23, $61: ScrollMapFromKeyboard(-2, 2);
-      $28, $62: ScrollMapFromKeyboard(0, 2);
-      $22, $63: ScrollMapFromKeyboard(2, 2);
-      $25, $64: ScrollMapFromKeyboard(-2, 0);
-      $27, $66: ScrollMapFromKeyboard(2, 0);
-      $24, $67: ScrollMapFromKeyboard(-2, -2);
-      $26, $68: ScrollMapFromKeyboard(0, -2);
-      $21, $69: ScrollMapFromKeyboard(2, -2);
-      $2D, $60: RotateMapAndRefreshCompass(DataVal.FacingRotationTables.NextFacing[DataVal.MapFacing]);
-      $2E, $6E: RotateMapAndRefreshCompass(DataVal.FacingRotationTables.PreviousFacing[DataVal.MapFacing]);
+      35, $61: ScrollMapFromKeyboard(-2, 2);
+      40, $62: ScrollMapFromKeyboard(0, 2);
+      34, $63: ScrollMapFromKeyboard(2, 2);
+      37, $64: ScrollMapFromKeyboard(-2, 0);
+      39, $66: ScrollMapFromKeyboard(2, 0);
+      36, $67: ScrollMapFromKeyboard(-2, -2);
+      38, $68: ScrollMapFromKeyboard(0, -2);
+      33, $69: ScrollMapFromKeyboard(2, -2);
+      45, $60: RotateMapAndRefreshCompass(DataVal.FacingRotationTables.NextFacing[DataVal.MapFacing]);
+      46, $6E: RotateMapAndRefreshCompass(DataVal.FacingRotationTables.PreviousFacing[DataVal.MapFacing]);
     end
   else if Shift = [ssCtrl] then
     case Key of
-      $23, $61: ScrollMapFromKeyboard(-6, 6);
-      $28, $62: ScrollMapFromKeyboard(0, 6);
-      $22, $63: ScrollMapFromKeyboard(6, 6);
-      $25, $64: ScrollMapFromKeyboard(-6, 0);
-      $27, $66: ScrollMapFromKeyboard(6, 0);
-      $24, $67: ScrollMapFromKeyboard(-6, -6);
-      $26, $68: ScrollMapFromKeyboard(0, -6);
-      $21, $69: ScrollMapFromKeyboard(6, -6);
+      35, $61: ScrollMapFromKeyboard(-6, 6);
+      40, $62: ScrollMapFromKeyboard(0, 6);
+      34, $63: ScrollMapFromKeyboard(6, 6);
+      37, $64: ScrollMapFromKeyboard(-6, 0);
+      39, $66: ScrollMapFromKeyboard(6, 0);
+      36, $67: ScrollMapFromKeyboard(-6, -6);
+      38, $68: ScrollMapFromKeyboard(0, -6);
+      33, $69: ScrollMapFromKeyboard(6, -6);
     end
   else if Shift = [ssAlt] then
   begin
@@ -2264,7 +2264,7 @@ end;""",
     SABOTAGE.ApplySelectedMapTool;
     case MAP.ActiveMapToolMode of
       16: BeginConstructionLineDrag;
-      $16: begin
+      22: begin
         MAP.WindowUiState.InfoBoxLatched := 0;
         ShowInfoBoxAtCursor(@PMainWindowStateView(Self)^);
       end;
@@ -2273,7 +2273,7 @@ end;""",
   else if Shift = [ssLeft, ssDouble] then
   begin
     case MAP.ActiveMapToolMode of
-      $16: begin
+      22: begin
         MAP.WindowUiState.InfoBoxLatched := 1;
         ShowInfoBoxAtCursor(@PMainWindowStateView(Self)^);
       end;
@@ -2445,7 +2445,7 @@ end;""",
   Hauptbild.Cursor := 0;
   case MAP.ActiveMapToolMode of
     16: if Button = mbLeft then PlaceSelectedConstructionLine;
-    $16: if MAP.WindowUiState.InfoBoxLatched = 0 then HideMainInfoBox(PMainWindowStateView(Self)^);
+    22: if MAP.WindowUiState.InfoBoxLatched = 0 then HideMainInfoBox(PMainWindowStateView(Self)^);
   end;""",
     ("TEndeform", "FormShow"): r"""  PauseMainAnimationTimer;
   DATEN.SaveAndDisableOtherWindows(3);
@@ -2511,7 +2511,7 @@ end;""",
     MAP.EndMenuResources.PressedControlId := 0;
   end;""",
     ("TEndeform", "FormKeyDown"): r"""  case Key of
-  $20, $1B:
+  32, 27:
     if PEndMenuQuitStateView(Self)^.QuitInProgress = 0 then
     begin
       Hide;
@@ -2631,45 +2631,45 @@ end;""",
     else
       case PFinanceInteractionView(Self)^.ViewMode of
         0:
-          if HitTestFinanceItem(Word(X), Word(Y), $17, PFinanceItemTableView(Self)^) <> 0 then
+          if HitTestFinanceItem(Word(X), Word(Y), 23, PFinanceItemTableView(Self)^) <> 0 then
           begin
-            PFinanceInteractionView(Self)^.PressedButton := $17;
-            DrawFinancePressedItem($17, PFinanceItemTableView(Self)^);
+            PFinanceInteractionView(Self)^.PressedButton := 23;
+            DrawFinancePressedItem(23, PFinanceItemTableView(Self)^);
             TImage(PFinanceInteractionView(Self)^.Image).Refresh;
             SOUND.PlaySoundEffect(8);
           end
-          else if HitTestFinanceItem(Word(X), Word(Y), $18, PFinanceItemTableView(Self)^) <> 0 then
+          else if HitTestFinanceItem(Word(X), Word(Y), 24, PFinanceItemTableView(Self)^) <> 0 then
           begin
-            PFinanceInteractionView(Self)^.PressedButton := $18;
-            DrawFinancePressedItem($18, PFinanceItemTableView(Self)^);
+            PFinanceInteractionView(Self)^.PressedButton := 24;
+            DrawFinancePressedItem(24, PFinanceItemTableView(Self)^);
             TImage(PFinanceInteractionView(Self)^.Image).Refresh;
             SOUND.PlaySoundEffect(8);
           end
-          else if HitTestFinanceItem(Word(X), Word(Y), $12, PFinanceItemTableView(Self)^) <> 0 then
+          else if HitTestFinanceItem(Word(X), Word(Y), 18, PFinanceItemTableView(Self)^) <> 0 then
           begin
-            PFinanceInteractionView(Self)^.PressedButton := $12;
-            DrawFinancePressedItem($12, PFinanceItemTableView(Self)^);
+            PFinanceInteractionView(Self)^.PressedButton := 18;
+            DrawFinancePressedItem(18, PFinanceItemTableView(Self)^);
             TImage(PFinanceInteractionView(Self)^.Image).Refresh;
             SOUND.PlaySoundEffect(8);
           end
-          else if HitTestFinanceItem(Word(X), Word(Y), $13, PFinanceItemTableView(Self)^) <> 0 then
+          else if HitTestFinanceItem(Word(X), Word(Y), 19, PFinanceItemTableView(Self)^) <> 0 then
           begin
-            PFinanceInteractionView(Self)^.PressedButton := $13;
-            DrawFinancePressedItem($13, PFinanceItemTableView(Self)^);
+            PFinanceInteractionView(Self)^.PressedButton := 19;
+            DrawFinancePressedItem(19, PFinanceItemTableView(Self)^);
             TImage(PFinanceInteractionView(Self)^.Image).Refresh;
             SOUND.PlaySoundEffect(8);
           end
-          else if HitTestFinanceItem(Word(X), Word(Y), $14, PFinanceItemTableView(Self)^) <> 0 then
+          else if HitTestFinanceItem(Word(X), Word(Y), 20, PFinanceItemTableView(Self)^) <> 0 then
           begin
-            PFinanceInteractionView(Self)^.PressedButton := $14;
-            DrawFinancePressedItem($14, PFinanceItemTableView(Self)^);
+            PFinanceInteractionView(Self)^.PressedButton := 20;
+            DrawFinancePressedItem(20, PFinanceItemTableView(Self)^);
             TImage(PFinanceInteractionView(Self)^.Image).Refresh;
             SOUND.PlaySoundEffect(8);
           end
-          else if HitTestFinanceItem(Word(X), Word(Y), $15, PFinanceItemTableView(Self)^) <> 0 then
+          else if HitTestFinanceItem(Word(X), Word(Y), 21, PFinanceItemTableView(Self)^) <> 0 then
           begin
-            PFinanceInteractionView(Self)^.PressedButton := $15;
-            DrawFinancePressedItem($15, PFinanceItemTableView(Self)^);
+            PFinanceInteractionView(Self)^.PressedButton := 21;
+            DrawFinancePressedItem(21, PFinanceItemTableView(Self)^);
             TImage(PFinanceInteractionView(Self)^.Image).Refresh;
             SOUND.PlaySoundEffect(8);
           end;
@@ -2678,10 +2678,10 @@ end;""",
   begin
     case PFinanceInteractionView(Self)^.ViewMode of
       0:
-        if PFinanceInteractionView(Self)^.PressedButton = $17 then
+        if PFinanceInteractionView(Self)^.PressedButton = 23 then
         begin
-          RestoreFinanceReleasedItem($17, PFinanceItemTableView(Self)^);
-          if HitTestFinanceItem(Word(X), Word(Y), $17, PFinanceItemTableView(Self)^) <> 0 then
+          RestoreFinanceReleasedItem(23, PFinanceItemTableView(Self)^);
+          if HitTestFinanceItem(Word(X), Word(Y), 23, PFinanceItemTableView(Self)^) <> 0 then
           begin
             WORLDOBJ.TryTakeActorLoan(LongInt(Amount.Words), 1);
             RefreshFinanceAccountSummary(PFinanceWindowStateView(Self)^);
@@ -2690,10 +2690,10 @@ end;""",
           TImage(PFinanceInteractionView(Self)^.Image).Refresh;
           SOUND.PlaySoundEffect(10);
         end
-        else if PFinanceInteractionView(Self)^.PressedButton = $18 then
+        else if PFinanceInteractionView(Self)^.PressedButton = 24 then
         begin
-          RestoreFinanceReleasedItem($18, PFinanceItemTableView(Self)^);
-          if HitTestFinanceItem(Word(X), Word(Y), $18, PFinanceItemTableView(Self)^) <> 0 then
+          RestoreFinanceReleasedItem(24, PFinanceItemTableView(Self)^);
+          if HitTestFinanceItem(Word(X), Word(Y), 24, PFinanceItemTableView(Self)^) <> 0 then
           begin
             WORLDOBJ.TryRepayActorLoan(LongInt(Amount.Words), 1);
             RefreshFinanceAccountSummary(PFinanceWindowStateView(Self)^);
@@ -2702,51 +2702,51 @@ end;""",
           TImage(PFinanceInteractionView(Self)^.Image).Refresh;
           SOUND.PlaySoundEffect(10);
         end
-        else if PFinanceInteractionView(Self)^.PressedButton = $12 then
+        else if PFinanceInteractionView(Self)^.PressedButton = 18 then
         begin
-          RestoreFinanceReleasedItem($12, PFinanceItemTableView(Self)^);
-          if HitTestFinanceItem(Word(X), Word(Y), $12, PFinanceItemTableView(Self)^) <> 0 then
+          RestoreFinanceReleasedItem(18, PFinanceItemTableView(Self)^);
+          if HitTestFinanceItem(Word(X), Word(Y), 18, PFinanceItemTableView(Self)^) <> 0 then
           begin
             RenovationMode.Current := RenovationCycles.Next[RenovationMode.Current];
-            DrawFinanceText($1B, 5, Names.RenovationCaptions^[RenovationMode.Current], PFinanceItemTableView(Self)^);
+            DrawFinanceText(27, 5, Names.RenovationCaptions^[RenovationMode.Current], PFinanceItemTableView(Self)^);
           end;
           TImage(PFinanceInteractionView(Self)^.Image).Refresh;
           SOUND.PlaySoundEffect(10);
         end
-        else if PFinanceInteractionView(Self)^.PressedButton = $13 then
+        else if PFinanceInteractionView(Self)^.PressedButton = 19 then
         begin
-          RestoreFinanceReleasedItem($13, PFinanceItemTableView(Self)^);
-          if HitTestFinanceItem(Word(X), Word(Y), $13, PFinanceItemTableView(Self)^) <> 0 then
+          RestoreFinanceReleasedItem(19, PFinanceItemTableView(Self)^);
+          if HitTestFinanceItem(Word(X), Word(Y), 19, PFinanceItemTableView(Self)^) <> 0 then
           begin
             RenovationMode.Current := RenovationCycles.Previous[RenovationMode.Current];
-            DrawFinanceText($1B, 5, Names.RenovationCaptions^[RenovationMode.Current], PFinanceItemTableView(Self)^);
+            DrawFinanceText(27, 5, Names.RenovationCaptions^[RenovationMode.Current], PFinanceItemTableView(Self)^);
           end;
           TImage(PFinanceInteractionView(Self)^.Image).Refresh;
           SOUND.PlaySoundEffect(10);
         end
-        else if PFinanceInteractionView(Self)^.PressedButton = $14 then
+        else if PFinanceInteractionView(Self)^.PressedButton = 20 then
         begin
-          RestoreFinanceReleasedItem($14, PFinanceItemTableView(Self)^);
-          if HitTestFinanceItem(Word(X), Word(Y), $14, PFinanceItemTableView(Self)^) <> 0 then
+          RestoreFinanceReleasedItem(20, PFinanceItemTableView(Self)^);
+          if HitTestFinanceItem(Word(X), Word(Y), 20, PFinanceItemTableView(Self)^) <> 0 then
           begin
             GFX.PByteValue(MAP.ActorStatusPtr)^ := Byte(GFX.MaxInt32(0, Integer(GFX.PByteValue(MAP.ActorStatusPtr)^) - 1));
-            DrawFinanceText($19, 5, Names.AdvertisingCaptions^[GFX.PByteValue(MAP.ActorStatusPtr)^],
+            DrawFinanceText(25, 5, Names.AdvertisingCaptions^[GFX.PByteValue(MAP.ActorStatusPtr)^],
               PFinanceItemTableView(Self)^);
-            DrawFinanceText($1A, 4, GFX.FormatScaledInteger(ABRECHNE.ComputeActorCompanyCharge(1)) + ' ' +
+            DrawFinanceText(26, 4, GFX.FormatScaledInteger(ABRECHNE.ComputeActorCompanyCharge(1)) + ' ' +
               PFinanceGlobalLabels(MAP.SharedTextPointers.CommonCaptionsPtr)^[5], PFinanceItemTableView(Self)^);
           end;
           TImage(PFinanceInteractionView(Self)^.Image).Refresh;
           SOUND.PlaySoundEffect(10);
         end
-        else if PFinanceInteractionView(Self)^.PressedButton = $15 then
+        else if PFinanceInteractionView(Self)^.PressedButton = 21 then
         begin
-          RestoreFinanceReleasedItem($15, PFinanceItemTableView(Self)^);
-          if HitTestFinanceItem(Word(X), Word(Y), $15, PFinanceItemTableView(Self)^) <> 0 then
+          RestoreFinanceReleasedItem(21, PFinanceItemTableView(Self)^);
+          if HitTestFinanceItem(Word(X), Word(Y), 21, PFinanceItemTableView(Self)^) <> 0 then
           begin
             GFX.PByteValue(MAP.ActorStatusPtr)^ := Byte(GFX.MinInt32(7, Integer(GFX.PByteValue(MAP.ActorStatusPtr)^) + 1));
-            DrawFinanceText($19, 5, Names.AdvertisingCaptions^[GFX.PByteValue(MAP.ActorStatusPtr)^],
+            DrawFinanceText(25, 5, Names.AdvertisingCaptions^[GFX.PByteValue(MAP.ActorStatusPtr)^],
               PFinanceItemTableView(Self)^);
-            DrawFinanceText($1A, 4, GFX.FormatScaledInteger(ABRECHNE.ComputeActorCompanyCharge(1)) + ' ' +
+            DrawFinanceText(26, 4, GFX.FormatScaledInteger(ABRECHNE.ComputeActorCompanyCharge(1)) + ' ' +
               PFinanceGlobalLabels(MAP.SharedTextPointers.CommonCaptionsPtr)^[5], PFinanceItemTableView(Self)^);
           end;
           TImage(PFinanceInteractionView(Self)^.Image).Refresh;
@@ -2757,23 +2757,23 @@ end;""",
   end;""",
     ("TGeldmenuform", "FormKeyDown"): r"""  if (Shift = []) or (Shift = [ssShift]) then
     case Key of
-      $D, $1B: CloseFinanceWindow(@PFinanceInteractionView(Self)^);
-      $20: TControl(MAP.MainScreenFormPtr).BringToFront;
-      $25: SetFinanceViewMode(FinanceModeTables.PreviousMode[ShortInt(PFinanceInteractionView(Self)^.ViewMode)],
+      13, 27: CloseFinanceWindow(@PFinanceInteractionView(Self)^);
+      32: TControl(MAP.MainScreenFormPtr).BringToFront;
+      37: SetFinanceViewMode(FinanceModeTables.PreviousMode[ShortInt(PFinanceInteractionView(Self)^.ViewMode)],
         PFinanceInteractionView(Self)^);
-      $27: SetFinanceViewMode(FinanceModeTables.NextMode[ShortInt(PFinanceInteractionView(Self)^.ViewMode)],
+      39: SetFinanceViewMode(FinanceModeTables.NextMode[ShortInt(PFinanceInteractionView(Self)^.ViewMode)],
         PFinanceInteractionView(Self)^);
-      $31: if PFinanceInteractionView(Self)^.ViewMode <> 0 then
+      49: if PFinanceInteractionView(Self)^.ViewMode <> 0 then
         SetFinanceViewMode(0, PFinanceInteractionView(Self)^);
-      $32: if PFinanceInteractionView(Self)^.ViewMode <> 1 then
+      50: if PFinanceInteractionView(Self)^.ViewMode <> 1 then
         SetFinanceViewMode(1, PFinanceInteractionView(Self)^);
-      $33: if PFinanceInteractionView(Self)^.ViewMode <> 2 then
+      51: if PFinanceInteractionView(Self)^.ViewMode <> 2 then
         SetFinanceViewMode(2, PFinanceInteractionView(Self)^);
-      $34: if PFinanceInteractionView(Self)^.ViewMode <> 3 then
+      52: if PFinanceInteractionView(Self)^.ViewMode <> 3 then
         SetFinanceViewMode(3, PFinanceInteractionView(Self)^);
-      $35: if PFinanceInteractionView(Self)^.ViewMode <> 4 then
+      53: if PFinanceInteractionView(Self)^.ViewMode <> 4 then
         SetFinanceViewMode(4, PFinanceInteractionView(Self)^);
-      $36: if PFinanceInteractionView(Self)^.ViewMode <> 5 then
+      54: if PFinanceInteractionView(Self)^.ViewMode <> 5 then
         SetFinanceViewMode(5, PFinanceInteractionView(Self)^);
     else
       SCHIRM.THauptschirm(@GFX.PByteValue(MAP.MainScreenFormPtr)^).FormKeyDown(Sender, Key, Shift);
@@ -2787,15 +2787,15 @@ end;""",
     ("TGeldmenuform", "MenuImageMouseDown"): r"""  if Button = mbLeft then
     if OPTIONEN.PControlDispatchView(@PFinanceWindowStateView(Self)^.MenuButton)^.HandleMouseDown(X, Y, MenuImage) then
       MenuImage.Refresh
-    else if HitTestFinanceItem(Word(X), Word(Y), $F, PFinanceItemTableView(Self)^) <> 0 then
+    else if HitTestFinanceItem(Word(X), Word(Y), 15, PFinanceItemTableView(Self)^) <> 0 then
     begin
-      PFinanceInteractionView(Self)^.PressedButton := $F;
-      DrawFinancePressedItem($F, PFinanceItemTableView(Self)^);
+      PFinanceInteractionView(Self)^.PressedButton := 15;
+      DrawFinancePressedItem(15, PFinanceItemTableView(Self)^);
       MenuImage.Refresh;
       SOUND.PlaySoundEffect(8);
     end
     else
-      for I := 9 to $E do
+      for I := 9 to 14 do
         if HitTestFinanceItem(Word(X), Word(Y), I, PFinanceItemTableView(Self)^) <> 0 then
           if FinanceModeTables.ModeByItem[I] <> PFinanceInteractionView(Self)^.ViewMode then
           begin
@@ -2831,12 +2831,12 @@ end;""",
   begin
     if OPTIONEN.PControlDispatchView(@PFinanceWindowStateView(Self)^.MenuButton)^.HandleMouseUp(X, Y, MenuImage) then
       MenuImage.Refresh
-    else if PFinanceInteractionView(Self)^.PressedButton = $F then
+    else if PFinanceInteractionView(Self)^.PressedButton = 15 then
     begin
-      RestoreFinanceReleasedItem($F, PFinanceItemTableView(Self)^);
+      RestoreFinanceReleasedItem(15, PFinanceItemTableView(Self)^);
       MenuImage.Refresh;
       SOUND.PlaySoundEffect(10);
-      if HitTestFinanceItem(Word(X), Word(Y), $F, PFinanceItemTableView(Self)^) <> 0 then
+      if HitTestFinanceItem(Word(X), Word(Y), 15, PFinanceItemTableView(Self)^) <> 0 then
         CloseFinanceWindow(@GFX.PByteValue(MAP.FinanceMenuFormPtr)^);
     end;
     PFinanceInteractionView(Self)^.PressedButton := 0;
@@ -2914,12 +2914,12 @@ end;""",
     Bild.Refresh;""",
     ("Tumenuform", "FormKeyDown"): r"""  if (Shift = []) or (Shift = [ssShift]) then
     case Key of
-      $1B,$20: HideMenu(@PMenuWindowState(Self)^);
+      27,32: HideMenu(@PMenuWindowState(Self)^);
       $52: begin
         TMenuPurchaseButton(PMenuWindowState(Self)^.PurchaseButton).Activate;
         TControl(PMenuWindowState(Self)^.Image).Refresh;
       end;
-      $25: begin
+      37: begin
         if Mode=0 then Mode:=11 else Dec(Mode);
         if Mode=7 then Mode:=6;
 {$IFDEF ENGLISH}
@@ -2929,7 +2929,7 @@ end;""",
         DrawMenuModeHeader(Mode);
         TControl(PMenuWindowState(Self)^.Image).Refresh;
       end;
-      $27: begin
+      39: begin
         if Mode=11 then Mode:=0 else Inc(Mode);
         if Mode=7 then Mode:=8;
 {$IFDEF ENGLISH}
@@ -2939,7 +2939,7 @@ end;""",
         DrawMenuModeHeader(Mode);
         TControl(PMenuWindowState(Self)^.Image).Refresh;
       end;
-      $26: begin
+      38: begin
         if Index>0 then Dec(Index);
         DrawMenuModeHeader(Mode);
         if LongInt(Index)>PMenuWindowState(Menu)^.ScrollBar.Value then
@@ -2954,7 +2954,7 @@ end;""",
         DrawMenuRows(Index);
         TControl(PMenuWindowState(Self)^.Image).Refresh;
       end;
-      $28: begin
+      40: begin
         if Index<Limit then Inc(Index);
         DrawMenuModeHeader(Mode);
         if Index>=11 then
@@ -3420,21 +3420,21 @@ end;""",
   end;""",
     ('TUebersichtsmap2', 'FormKeyDown'): r"""  if (Shift = []) or (Shift = [ssShift]) then
     case Key of
-      $31, $70: SelectOverviewLayer(16, POverviewWindowView(Self)^);
-      $32, $71: SelectOverviewLayer($11, POverviewWindowView(Self)^);
-      $33, $72: SelectOverviewLayer($12, POverviewWindowView(Self)^);
-      $34, $73: SelectOverviewLayer($13, POverviewWindowView(Self)^);
-      $35, $74: SelectOverviewLayer($14, POverviewWindowView(Self)^);
-      $23, $61: PanOverviewFromKeyboard(-20, 20);
-      $28, $62: PanOverviewFromKeyboard(0, 20);
-      $22, $63: PanOverviewFromKeyboard(20, 20);
-      $25, $64: PanOverviewFromKeyboard(-20, 0);
-      $27, $66: PanOverviewFromKeyboard(20, 0);
-      $24, $67: PanOverviewFromKeyboard(-20, -20);
-      $26, $68: PanOverviewFromKeyboard(0, -20);
-      $21, $69: PanOverviewFromKeyboard(20, -20);
-      $0D, $1B: CloseOverviewWindow(POverviewWindowView(Self)^);
-      $20: TControl(@MAP.MainScreenFormPtr^).BringToFront;
+      49, $70: SelectOverviewLayer(16, POverviewWindowView(Self)^);
+      50, $71: SelectOverviewLayer(17, POverviewWindowView(Self)^);
+      51, $72: SelectOverviewLayer(18, POverviewWindowView(Self)^);
+      52, $73: SelectOverviewLayer(19, POverviewWindowView(Self)^);
+      53, $74: SelectOverviewLayer(20, POverviewWindowView(Self)^);
+      35, $61: PanOverviewFromKeyboard(-20, 20);
+      40, $62: PanOverviewFromKeyboard(0, 20);
+      34, $63: PanOverviewFromKeyboard(20, 20);
+      37, $64: PanOverviewFromKeyboard(-20, 0);
+      39, $66: PanOverviewFromKeyboard(20, 0);
+      36, $67: PanOverviewFromKeyboard(-20, -20);
+      38, $68: PanOverviewFromKeyboard(0, -20);
+      33, $69: PanOverviewFromKeyboard(20, -20);
+      $0D, 27: CloseOverviewWindow(POverviewWindowView(Self)^);
+      32: TControl(@MAP.MainScreenFormPtr^).BringToFront;
     else
       SCHIRM.THauptschirm(@MAP.MainScreenFormPtr^).FormKeyDown(Sender, Key, Shift);
     end
@@ -3516,9 +3516,9 @@ end;""",
     4: StepOverviewHorizontalScroll(5, POverviewWindowView(Self)^);
   end;""",
     ('TBaumenue', 'FormKeyDown'): r"""  case Key of
-    $70..$7B, $31..$39, $13:
+    $70..$7B, 49..57, 19:
       SCHIRM.THauptschirm(@MAP.MainScreenFormPtr^).FormKeyDown(Sender, Key, Shift);
-    $27: begin
+    39: begin
       MAP.MainMenuItemIndex := DataVal.BuildMenuCycleKeys.NextMode[PBuildMenuHit(Self)^.BuildMode];
 {$IFDEF ENGLISH}
       if (DATEN.ScenarioIndex = 10) and (MAP.MainMenuItemIndex = 10) then
@@ -3526,7 +3526,7 @@ end;""",
 {$ENDIF}
       DATEN.ToggleSelectedModeButton;
     end;
-    $25: begin
+    37: begin
       MAP.MainMenuItemIndex := DataVal.BuildMenuCycleKeys.PreviousMode[PBuildMenuHit(Self)^.BuildMode];
 {$IFDEF ENGLISH}
       if (DATEN.ScenarioIndex = 10) and (MAP.MainMenuItemIndex = 10) then
@@ -3534,12 +3534,12 @@ end;""",
 {$ENDIF}
       DATEN.ToggleSelectedModeButton;
     end;
-    $1B: begin
+    27: begin
       DATEN.DeactivateModeAndSelectDefault(PBuildMenuHit(Self)^.MainMenuItem);
       CollapseBuildMenu;
     end;
     $0D: CollapseBuildMenu;
-    $20: TControl(MAP.MainScreenFormPtr).BringToFront;
+    32: TControl(MAP.MainScreenFormPtr).BringToFront;
   end;""",
     ("TUebersichtsmap2", "MapBildMouseUp"): '  if Button = mbLeft then RedrawMainMap(@MAP.MainScreenFormPtr^);',
     ("TUebersichtsmap2", "NSScrolltimerTimer"): r"""  case POverviewVerticalTimerView(Self)^.Timer^.Direction of
@@ -3618,13 +3618,13 @@ end;""",
   begin
     if X < GetOverviewHorizontalThumbX(POverviewWindowView(Self)^) then
     begin
-      StepOverviewHorizontalScroll(-$1E, POverviewWindowView(Self)^);
+      StepOverviewHorizontalScroll(-30, POverviewWindowView(Self)^);
       PlaySoundEffect(9);
       StartOverviewHorizontalScroll(2, @POverviewWindowView(Self)^);
     end
     else if X > GetOverviewHorizontalThumbX(POverviewWindowView(Self)^) + 15 then
     begin
-      StepOverviewHorizontalScroll($1E, POverviewWindowView(Self)^);
+      StepOverviewHorizontalScroll(30, POverviewWindowView(Self)^);
       PlaySoundEffect(9);
       StartOverviewHorizontalScroll(3, @POverviewWindowView(Self)^);
     end
@@ -3640,27 +3640,27 @@ end;""",
     POverviewWindowView(Self)^.ActiveControl := 16;
     PlaySoundEffect(9);
   end
-  else if HitTestOverviewControl(X, Y, $11, POverviewWindowView(Self)^) <> 0 then
+  else if HitTestOverviewControl(X, Y, 17, POverviewWindowView(Self)^) <> 0 then
   begin
-    POverviewWindowView(Self)^.ActiveControl := $11;
+    POverviewWindowView(Self)^.ActiveControl := 17;
     PlaySoundEffect(9);
   end
-  else if HitTestOverviewControl(X, Y, $12, POverviewWindowView(Self)^) <> 0 then
+  else if HitTestOverviewControl(X, Y, 18, POverviewWindowView(Self)^) <> 0 then
   begin
-    POverviewWindowView(Self)^.ActiveControl := $12;
+    POverviewWindowView(Self)^.ActiveControl := 18;
     PlaySoundEffect(9);
   end
-  else if HitTestOverviewControl(X, Y, $13, POverviewWindowView(Self)^) <> 0 then
+  else if HitTestOverviewControl(X, Y, 19, POverviewWindowView(Self)^) <> 0 then
   begin
-    POverviewWindowView(Self)^.ActiveControl := $13;
+    POverviewWindowView(Self)^.ActiveControl := 19;
     PlaySoundEffect(9);
   end
-  else if HitTestOverviewControl(X, Y, $14, POverviewWindowView(Self)^) <> 0 then
+  else if HitTestOverviewControl(X, Y, 20, POverviewWindowView(Self)^) <> 0 then
   begin
-    POverviewWindowView(Self)^.ActiveControl := $14;
+    POverviewWindowView(Self)^.ActiveControl := 20;
     PlaySoundEffect(9);
   end
-  else if HitTestOverviewControl(X, Y, $15, POverviewWindowView(Self)^) <> 0 then
+  else if HitTestOverviewControl(X, Y, 21, POverviewWindowView(Self)^) <> 0 then
   begin
     SourceHandle := TBitmap(POverviewWindowView(Self)^.PressedMenuAtlas).Canvas.Handle;
     DestinationHandle := TImage(POverviewWindowView(Self)^.MenuImage).Canvas.Handle;
@@ -3676,7 +3676,7 @@ end;""",
     POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 16].Left,
             0, SRCCOPY);
     DrawOverviewCloseCaption(POverviewWindowView(Self)^);
-    POverviewWindowView(Self)^.ActiveControl := $15;
+    POverviewWindowView(Self)^.ActiveControl := 21;
     TControl(POverviewWindowView(Self)^.MenuImage).Refresh;
     PlaySoundEffect(8);
   end;""",
@@ -3726,7 +3726,7 @@ end;""",
     TImage(PMenuImageView(Self)^.Image).Refresh
   else if (Shift = []) or (Shift = [ssShift]) then
     case Key of
-      $1B, $20:
+      27, 32:
         begin
           Hide;
           SCHIRM.ResumeMainAnimationTimer;
@@ -3747,7 +3747,7 @@ end;""",
         end;
       $44: DeleteSelectedMapFile(PFileMenuControlView(Pointer(Self))^);
       $4E: DATEN.ReturnToStartMenu;
-      $26:
+      38:
         with PFileMenuControlView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Scroll do
           if Integer(SelectedRowIndex) > 1 then
           begin
@@ -3755,7 +3755,7 @@ end;""",
             if Integer(SelectedRowIndex) < FirstVisibleRow then Dec(FirstVisibleRow);
             PMenuControlDispatchView(@Pad0[0])^.Draw(PMenuImageView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Image);
           end;
-      $28:
+      40:
         with PFileMenuControlView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Scroll do
           if Integer(SelectedRowIndex) < RowCount then
           begin
@@ -3778,7 +3778,7 @@ end;""",
     TImage(PMenuImageView(Self)^.Image).Refresh
   else if (Shift = []) or (Shift = [ssShift]) then
     case Key of
-      $1B, $20:
+      27, 32:
         begin
           Hide;
           SCHIRM.ResumeMainAnimationTimer;
@@ -3798,7 +3798,7 @@ end;""",
           TForm(MAP.EndFormPtr).Show;
         end;
       $4E: DATEN.ReturnToStartMenu;
-      $26:
+      38:
         with PFileMenuControlView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Scroll do
           if Integer(SelectedRowIndex) > 1 then
           begin
@@ -3806,7 +3806,7 @@ end;""",
             if Integer(SelectedRowIndex) < FirstVisibleRow then Dec(FirstVisibleRow);
             PMenuControlDispatchView(@Pad0[0])^.Draw(PMenuImageView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Image);
           end;
-      $28:
+      40:
         with PFileMenuControlView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Scroll do
           if Integer(SelectedRowIndex) < RowCount then
           begin
@@ -3833,24 +3833,24 @@ end;""",
       TImage(PMenuImageView(Self)^.Image).Refresh;
       SOUND.PlaySoundEffect(8);
     end
-    else if IsFileMenuRegionHit(X, Y, $14) then
+    else if IsFileMenuRegionHit(X, Y, 20) then
     begin
-      MAP.FileMenuState.PressedRegion := $14;
-      DrawPressedFileMenuButton($13, @PByteValue(Pointer(Self))^);
+      MAP.FileMenuState.PressedRegion := 20;
+      DrawPressedFileMenuButton(19, @PByteValue(Pointer(Self))^);
       TImage(PMenuImageView(Self)^.Image).Refresh;
       SOUND.PlaySoundEffect(8);
     end
-    else if IsFileMenuRegionHit(X, Y, $16) then
+    else if IsFileMenuRegionHit(X, Y, 22) then
     begin
-      MAP.FileMenuState.PressedRegion := $16;
-      DrawPressedFileMenuButton($15, @PByteValue(Pointer(Self))^);
+      MAP.FileMenuState.PressedRegion := 22;
+      DrawPressedFileMenuButton(21, @PByteValue(Pointer(Self))^);
       TImage(PMenuImageView(Self)^.Image).Refresh;
       SOUND.PlaySoundEffect(8);
     end
-    else if IsFileMenuRegionHit(X, Y, $12) then
+    else if IsFileMenuRegionHit(X, Y, 18) then
     begin
-      MAP.FileMenuState.PressedRegion := $12;
-      DrawPressedFileMenuButton($11, @PByteValue(Pointer(Self))^);
+      MAP.FileMenuState.PressedRegion := 18;
+      DrawPressedFileMenuButton(17, @PByteValue(Pointer(Self))^);
       TImage(PMenuImageView(Self)^.Image).Refresh;
       SOUND.PlaySoundEffect(8);
     end
@@ -3861,24 +3861,24 @@ end;""",
       TImage(PMenuImageView(Self)^.Image).Refresh;
       SOUND.PlaySoundEffect(8);
     end
-    else if IsFileMenuRegionHit(X, Y, $B) then
+    else if IsFileMenuRegionHit(X, Y, 11) then
     begin
-      MAP.FileMenuState.PressedRegion := $B;
-      DrawPressedFileMenuButton($A, @PByteValue(Pointer(Self))^);
+      MAP.FileMenuState.PressedRegion := 11;
+      DrawPressedFileMenuButton(10, @PByteValue(Pointer(Self))^);
       TImage(PMenuImageView(Self)^.Image).Refresh;
       SOUND.PlaySoundEffect(8);
     end
-    else if IsFileMenuRegionHit(X, Y, $E) then
+    else if IsFileMenuRegionHit(X, Y, 14) then
     begin
-      MAP.FileMenuState.PressedRegion := $E;
-      DrawPressedFileMenuButton($D, @PByteValue(Pointer(Self))^);
+      MAP.FileMenuState.PressedRegion := 14;
+      DrawPressedFileMenuButton(13, @PByteValue(Pointer(Self))^);
       TImage(PMenuImageView(Self)^.Image).Refresh;
       SOUND.PlaySoundEffect(8);
     end
     else if IsFileMenuRegionHit(X, Y, 16) then
     begin
       MAP.FileMenuState.PressedRegion := 16;
-      DrawPressedFileMenuButton($F, @PByteValue(Pointer(Self))^);
+      DrawPressedFileMenuButton(15, @PByteValue(Pointer(Self))^);
       TImage(PMenuImageView(Self)^.Image).Refresh;
       SOUND.PlaySoundEffect(8);
     end
@@ -3910,24 +3910,24 @@ end;""",
       TImage(PMenuImageView(Self)^.Image).Refresh;
       SOUND.PlaySoundEffect(8);
     end
-    else if IsFileMenuRegionHit(X, Y, $12) then
+    else if IsFileMenuRegionHit(X, Y, 18) then
     begin
-      MAP.FileMenuState.PressedRegion := $12;
-      DrawPressedFileMenuButton($11, @PByteValue(Pointer(Self))^);
+      MAP.FileMenuState.PressedRegion := 18;
+      DrawPressedFileMenuButton(17, @PByteValue(Pointer(Self))^);
       TImage(PMenuImageView(Self)^.Image).Refresh;
       SOUND.PlaySoundEffect(8);
     end
-    else if IsFileMenuRegionHit(X, Y, $14) then
+    else if IsFileMenuRegionHit(X, Y, 20) then
     begin
-      MAP.FileMenuState.PressedRegion := $14;
-      DrawPressedFileMenuButton($13, @PByteValue(Pointer(Self))^);
+      MAP.FileMenuState.PressedRegion := 20;
+      DrawPressedFileMenuButton(19, @PByteValue(Pointer(Self))^);
       TImage(PMenuImageView(Self)^.Image).Refresh;
       SOUND.PlaySoundEffect(8);
     end
     else if IsFileMenuRegionHit(X, Y, 16) then
     begin
       MAP.FileMenuState.PressedRegion := 16;
-      DrawPressedFileMenuButton($F, @PByteValue(Pointer(Self))^);
+      DrawPressedFileMenuButton(15, @PByteValue(Pointer(Self))^);
       TImage(PMenuImageView(Self)^.Image).Refresh;
       SOUND.PlaySoundEffect(8);
     end
@@ -3938,17 +3938,17 @@ end;""",
       TImage(PMenuImageView(Self)^.Image).Refresh;
       SOUND.PlaySoundEffect(8);
     end
-    else if IsFileMenuRegionHit(X, Y, $B) then
+    else if IsFileMenuRegionHit(X, Y, 11) then
     begin
-      MAP.FileMenuState.PressedRegion := $B;
-      DrawPressedFileMenuButton($A, @PByteValue(Pointer(Self))^);
+      MAP.FileMenuState.PressedRegion := 11;
+      DrawPressedFileMenuButton(10, @PByteValue(Pointer(Self))^);
       TImage(PMenuImageView(Self)^.Image).Refresh;
       SOUND.PlaySoundEffect(8);
     end
-    else if IsFileMenuRegionHit(X, Y, $E) then
+    else if IsFileMenuRegionHit(X, Y, 14) then
     begin
-      MAP.FileMenuState.PressedRegion := $E;
-      DrawPressedFileMenuButton($D, @PByteValue(Pointer(Self))^);
+      MAP.FileMenuState.PressedRegion := 14;
+      DrawPressedFileMenuButton(13, @PByteValue(Pointer(Self))^);
       TImage(PMenuImageView(Self)^.Image).Refresh;
       SOUND.PlaySoundEffect(8);
     end
@@ -3986,34 +3986,34 @@ end;""",
         SCHIRM.ResumeMainAnimationTimer;
       end;
     end
-    else if MAP.FileMenuState.PressedRegion = $14 then
+    else if MAP.FileMenuState.PressedRegion = 20 then
     begin
-      RestoreFileMenuButton($13, @PByteValue(Pointer(Self))^);
+      RestoreFileMenuButton(19, @PByteValue(Pointer(Self))^);
       TImage(PMenuImageView(Self)^.Image).Refresh;
       SOUND.PlaySoundEffect(10);
-      if IsFileMenuRegionHit(X, Y, $14) then
+      if IsFileMenuRegionHit(X, Y, 20) then
       begin
         TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Hide;
         SCHIRM.ResumeMainAnimationTimer;
       end;
     end
-    else if MAP.FileMenuState.PressedRegion = $16 then
+    else if MAP.FileMenuState.PressedRegion = 22 then
     begin
-      RestoreFileMenuButton($15, @PByteValue(Pointer(Self))^);
+      RestoreFileMenuButton(21, @PByteValue(Pointer(Self))^);
       TImage(PMenuImageView(Self)^.Image).Refresh;
       SOUND.PlaySoundEffect(10);
-      if IsFileMenuRegionHit(X, Y, $16) then
+      if IsFileMenuRegionHit(X, Y, 22) then
       begin
         TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Hide;
         SCHIRM.ResumeMainAnimationTimer;
       end;
     end
-    else if MAP.FileMenuState.PressedRegion = $12 then
+    else if MAP.FileMenuState.PressedRegion = 18 then
     begin
-      RestoreFileMenuButton($11, @PByteValue(Pointer(Self))^);
+      RestoreFileMenuButton(17, @PByteValue(Pointer(Self))^);
       TImage(PMenuImageView(Self)^.Image).Refresh;
       SOUND.PlaySoundEffect(10);
-      if IsFileMenuRegionHit(X, Y, $12) then
+      if IsFileMenuRegionHit(X, Y, 18) then
       begin
         TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Hide;
         TForm(MAP.EndFormPtr).Show;
@@ -4027,24 +4027,24 @@ end;""",
       if IsFileMenuRegionHit(X, Y, $9) then LoadSelectedFileMenuGame(PFileMenuControlView(Pointer(Self))^);
       MAP.FileMenuState.NameEntryAction := 0;
     end
-    else if MAP.FileMenuState.PressedRegion = $B then
+    else if MAP.FileMenuState.PressedRegion = 11 then
     begin
-      RestoreFileMenuButton($A, @PByteValue(Pointer(Self))^);
+      RestoreFileMenuButton(10, @PByteValue(Pointer(Self))^);
       TImage(PMenuImageView(Self)^.Image).Refresh;
       SOUND.PlaySoundEffect(10);
-      if IsFileMenuRegionHit(X, Y, $B) then ActivateFileMenuSave(PFileMenuControlView(Pointer(Self))^);
+      if IsFileMenuRegionHit(X, Y, 11) then ActivateFileMenuSave(PFileMenuControlView(Pointer(Self))^);
       MAP.FileMenuState.NameEntryAction := 1;
     end
-    else if MAP.FileMenuState.PressedRegion = $E then
+    else if MAP.FileMenuState.PressedRegion = 14 then
     begin
-      RestoreFileMenuButton($D, @PByteValue(Pointer(Self))^);
+      RestoreFileMenuButton(13, @PByteValue(Pointer(Self))^);
       TImage(PMenuImageView(Self)^.Image).Refresh;
       SOUND.PlaySoundEffect(10);
-      if IsFileMenuRegionHit(X, Y, $E) then DeleteSelectedMapFile(PFileMenuControlView(Pointer(Self))^);
+      if IsFileMenuRegionHit(X, Y, 14) then DeleteSelectedMapFile(PFileMenuControlView(Pointer(Self))^);
     end
     else if MAP.FileMenuState.PressedRegion = 16 then
     begin
-      RestoreFileMenuButton($F, @PByteValue(Pointer(Self))^);
+      RestoreFileMenuButton(15, @PByteValue(Pointer(Self))^);
       TImage(PMenuImageView(Self)^.Image).Refresh;
       SOUND.PlaySoundEffect(10);
       if IsFileMenuRegionHit(X, Y, 16) then DATEN.ReturnToStartMenu;
@@ -4074,23 +4074,23 @@ end;""",
         SCHIRM.ResumeMainAnimationTimer;
       end;
     end
-    else if MAP.FileMenuState.PressedRegion = $12 then
+    else if MAP.FileMenuState.PressedRegion = 18 then
     begin
-      RestoreFileMenuButton($11, @PByteValue(Pointer(Self))^);
+      RestoreFileMenuButton(17, @PByteValue(Pointer(Self))^);
       TImage(PMenuImageView(Self)^.Image).Refresh;
       SOUND.PlaySoundEffect(10);
-      if IsFileMenuRegionHit(X, Y, $12) then
+      if IsFileMenuRegionHit(X, Y, 18) then
       begin
         TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Hide;
         SCHIRM.ResumeMainAnimationTimer;
       end;
     end
-    else if MAP.FileMenuState.PressedRegion = $14 then
+    else if MAP.FileMenuState.PressedRegion = 20 then
     begin
-      RestoreFileMenuButton($13, @PByteValue(Pointer(Self))^);
+      RestoreFileMenuButton(19, @PByteValue(Pointer(Self))^);
       TImage(PMenuImageView(Self)^.Image).Refresh;
       SOUND.PlaySoundEffect(10);
-      if IsFileMenuRegionHit(X, Y, $14) then
+      if IsFileMenuRegionHit(X, Y, 20) then
       begin
         TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Hide;
         SCHIRM.ResumeMainAnimationTimer;
@@ -4098,7 +4098,7 @@ end;""",
     end
     else if MAP.FileMenuState.PressedRegion = 16 then
     begin
-      RestoreFileMenuButton($F, @PByteValue(Pointer(Self))^);
+      RestoreFileMenuButton(15, @PByteValue(Pointer(Self))^);
       TImage(PMenuImageView(Self)^.Image).Refresh;
       SOUND.PlaySoundEffect(10);
       if IsFileMenuRegionHit(X, Y, 16) then
@@ -4115,20 +4115,20 @@ end;""",
       if IsFileMenuRegionHit(X, Y, $9) then LoadSelectedFileMenuGame(PFileMenuControlView(Pointer(Self))^);
       MAP.FileMenuState.NameEntryAction := 0;
     end
-    else if MAP.FileMenuState.PressedRegion = $B then
+    else if MAP.FileMenuState.PressedRegion = 11 then
     begin
-      RestoreFileMenuButton($A, @PByteValue(Pointer(Self))^);
+      RestoreFileMenuButton(10, @PByteValue(Pointer(Self))^);
       TImage(PMenuImageView(Self)^.Image).Refresh;
       SOUND.PlaySoundEffect(10);
-      if IsFileMenuRegionHit(X, Y, $B) then ActivateFileMenuSave(PFileMenuControlView(Pointer(Self))^);
+      if IsFileMenuRegionHit(X, Y, 11) then ActivateFileMenuSave(PFileMenuControlView(Pointer(Self))^);
       MAP.FileMenuState.NameEntryAction := 1;
     end
-    else if MAP.FileMenuState.PressedRegion = $E then
+    else if MAP.FileMenuState.PressedRegion = 14 then
     begin
-      RestoreFileMenuButton($D, @PByteValue(Pointer(Self))^);
+      RestoreFileMenuButton(13, @PByteValue(Pointer(Self))^);
       TImage(PMenuImageView(Self)^.Image).Refresh;
       SOUND.PlaySoundEffect(10);
-      if IsFileMenuRegionHit(X, Y, $E) then DATEN.ReturnToStartMenu;
+      if IsFileMenuRegionHit(X, Y, 14) then DATEN.ReturnToStartMenu;
     end
     else if MAP.FileMenuState.PressedRegion = 2 then
       TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).ClientHeight :=
@@ -4197,12 +4197,12 @@ end;""",
     ("TFernseher", "FormKeyDown"): r"""  if (Shift = []) or (Shift = [ssShift]) then
   begin
     case Key of
-      $1B, $20:
+      27, 32:
         begin
           StopTV;
           CloseNewsMonitor;
         end;
-      $25:
+      37:
         begin
           StopTV;
           if Integer(MAP.SelectedNewsIndex) > 0 then
@@ -4213,7 +4213,7 @@ end;""",
           DrawNewsEntry(MAP.SelectedNewsIndex);
           SOUND.PlaySoundEffect(9);
         end;
-      $27:
+      39:
         begin
           StopTV;
           if Integer(MAP.SelectedNewsIndex) < Integer(MAP.LatestNewsSlotIndex) then
@@ -4224,7 +4224,7 @@ end;""",
           DrawNewsEntry(MAP.SelectedNewsIndex);
           SOUND.PlaySoundEffect(9);
         end;
-      $D:
+      13:
         begin
           StopTV;
           if MAP.NewsCenterOnEvent = 1 then
@@ -4424,17 +4424,17 @@ end;""",
   end;""",
     ("TOptionenform", "FormKeyDown"): r"""  if (Shift = []) or (Shift = [ssShift]) then
     case Key of
-      $1B, $0D: CloseButton.Activate;
-      $20: CreditsButton.Activate;
+      27, $0D: CloseButton.Activate;
+      32: CreditsButton.Activate;
       $54: ScoresButton.Activate;
       $4D: UIBASE.ToggleBitmapSelection(Pointer(bild), MusicEnabledToggle);
-      $31: UIBASE.ToggleBitmapSelection(Pointer(bild), Track1EnabledToggle);
-      $32: UIBASE.ToggleBitmapSelection(Pointer(bild), Track2EnabledToggle);
-      $33: UIBASE.ToggleBitmapSelection(Pointer(bild), Track3EnabledToggle);
-      $34: UIBASE.ToggleBitmapSelection(Pointer(bild), Track4EnabledToggle);
-      $35: UIBASE.ToggleBitmapSelection(Pointer(bild), Track5EnabledToggle);
-      $36: UIBASE.ToggleBitmapSelection(Pointer(bild), Track6EnabledToggle);
-      $37: UIBASE.ToggleBitmapSelection(Pointer(bild), Track7EnabledToggle);
+      49: UIBASE.ToggleBitmapSelection(Pointer(bild), Track1EnabledToggle);
+      50: UIBASE.ToggleBitmapSelection(Pointer(bild), Track2EnabledToggle);
+      51: UIBASE.ToggleBitmapSelection(Pointer(bild), Track3EnabledToggle);
+      52: UIBASE.ToggleBitmapSelection(Pointer(bild), Track4EnabledToggle);
+      53: UIBASE.ToggleBitmapSelection(Pointer(bild), Track5EnabledToggle);
+      54: UIBASE.ToggleBitmapSelection(Pointer(bild), Track6EnabledToggle);
+      55: UIBASE.ToggleBitmapSelection(Pointer(bild), Track7EnabledToggle);
       $61: UIBASE.SelectBitmapToggle(Pointer(bild), Track1SelectionToggle);
       $62: UIBASE.SelectBitmapToggle(Pointer(bild), Track2SelectionToggle);
       $63: UIBASE.SelectBitmapToggle(Pointer(bild), Track3SelectionToggle);
@@ -4442,12 +4442,12 @@ end;""",
       $65: UIBASE.SelectBitmapToggle(Pointer(bild), Track5SelectionToggle);
       $66: UIBASE.SelectBitmapToggle(Pointer(bild), Track6SelectionToggle);
       $67: UIBASE.SelectBitmapToggle(Pointer(bild), Track7SelectionToggle);
-      $25: begin
+      37: begin
         MidiVolumeSlider.Value := GFX.MaxInt32(MidiVolumeSlider.Value - 1, MidiVolumeSlider.Minimum);
         MidiVolumeSlider.Activate;
         MidiVolumeSlider.Draw(Pointer(bild));
       end;
-      $27: begin
+      39: begin
         MidiVolumeSlider.Value := GFX.MinInt32(MidiVolumeSlider.Value + 1, MidiVolumeSlider.Maximum);
         MidiVolumeSlider.Activate;
         MidiVolumeSlider.Draw(Pointer(bild));
@@ -4479,12 +4479,12 @@ end;""",
     end
   else if Shift = [ssCtrl] then
     case Key of
-      $25: begin
+      37: begin
         WaveVolumeSlider.Value := GFX.MaxInt32(WaveVolumeSlider.Value - 1, WaveVolumeSlider.Minimum);
         WaveVolumeSlider.Activate;
         WaveVolumeSlider.Draw(Pointer(bild));
       end;
-      $27: begin
+      39: begin
         WaveVolumeSlider.Value := GFX.MinInt32(WaveVolumeSlider.Value + 1, WaveVolumeSlider.Maximum);
         WaveVolumeSlider.Activate;
         WaveVolumeSlider.Draw(Pointer(bild));
@@ -4492,13 +4492,13 @@ end;""",
     end
   else if Shift = [ssAlt] then
     case Key of
-      $25: begin
+      37: begin
         NewsVolumeSlider.Value := GFX.MaxInt32(NewsVolumeSlider.Value - 1,
           NewsVolumeSlider.Minimum);
         NewsVolumeSlider.Activate;
         NewsVolumeSlider.Draw(Pointer(bild));
       end;
-      $27: begin
+      39: begin
         NewsVolumeSlider.Value := GFX.MinInt32(NewsVolumeSlider.Value + 1,
           NewsVolumeSlider.Maximum);
         NewsVolumeSlider.Activate;
@@ -4590,7 +4590,7 @@ end;""",
   else if (RawShift = 0) or (RawShift = 1) then
   begin
     case Key of
-      $0D, $1B: HideInfoBox(@PInfoBoxState(Self)^);
+      $0D, 27: HideInfoBox(@PInfoBoxState(Self)^);
     end;
   end
   else if RawShift = 2 then

@@ -79,11 +79,11 @@ begin
   RemoveBuildMenuChoice($79, BuildMenuFormPtr^);
   RemoveBuildMenuChoice($7E, BuildMenuFormPtr^);
   RemoveBuildMenuChoice(37, BuildMenuFormPtr^);
-  RemoveBuildMenuChoice($3C, BuildMenuFormPtr^);
-  RemoveBuildMenuChoice($1E, BuildMenuFormPtr^);
-  RemoveBuildMenuChoice($1D, BuildMenuFormPtr^);
+  RemoveBuildMenuChoice(60, BuildMenuFormPtr^);
+  RemoveBuildMenuChoice(30, BuildMenuFormPtr^);
+  RemoveBuildMenuChoice(29, BuildMenuFormPtr^);
   RemoveBuildMenuChoice($7D, BuildMenuFormPtr^);
-  RemoveBuildMenuChoice($23, BuildMenuFormPtr^);
+  RemoveBuildMenuChoice(35, BuildMenuFormPtr^);
   RemoveBuildMenuChoice($6C, BuildMenuFormPtr^);
   RemoveBuildMenuChoice($6E, BuildMenuFormPtr^);
 end;
@@ -126,12 +126,12 @@ type
 {$IFDEF ENGLISH}
  TSessionStartOptions=packed record
   Pad:array[0..$3B18]of Byte;Name:string[255];
-  Gap:array[0..$2D]of Byte;Options:TSessionOptionWords;
+  Gap:array[0..45]of Byte;Options:TSessionOptionWords;
  end;
 {$ELSE}
  TSessionStartOptions=packed record
   Pad:array[0..$3474]of Byte;Name:string[255];
-  Gap:array[0..$2D]of Byte;Options:TSessionOptionWords;
+  Gap:array[0..45]of Byte;Options:TSessionOptionWords;
  end;
 {$ENDIF}
  PSessionStartOptions=^TSessionStartOptions;

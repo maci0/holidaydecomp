@@ -54,7 +54,7 @@ type
   end;
   PBankruptcyGateView = ^TBankruptcyGateView;
   TBankruptcyThresholdView = packed record
-    Pad: array[0..$B]of Byte;
+    Pad: array[0..11]of Byte;
     Threshold: LongInt;
   end;
 var
@@ -237,7 +237,7 @@ type
     X, Y: Integer;
     UnusedByteBeforeLink: Byte;
     Next: PScenario11ObjectNode;
-    Pad0C: array[$C..$14] of Byte;
+    Pad0C: array[12..20] of Byte;
     CapacityPercent: Byte;
   end;
 var
@@ -267,7 +267,7 @@ type
     X, Y: Integer;
     UnusedByteBeforeLink: Byte;
     Next: PValueNode;
-    Pad0C: array[$C..$F] of Byte;
+    Pad0C: array[12..15] of Byte;
     ContributionCount: Integer;
   end;
   PRegionNode = ^TRegionNode;
@@ -503,7 +503,7 @@ end;
 function InterpolateCategoryTargetValue(Percent: Byte; CategoryIndex: ShortInt): LongInt;
 type
   TCategoryTargetBounds = packed record
-    Pad: array[0..$13] of Byte;
+    Pad: array[0..19] of Byte;
     Lower, Upper: array[0..10] of LongInt;
   end;
 const
@@ -584,7 +584,7 @@ end;
 function QuantizeCategoryValueBand(Value: LongInt; CategoryIndex: ShortInt): Byte;
 type
   TCategoryTargetBounds = packed record
-    Pad: array[0..$13] of Byte;
+    Pad: array[0..19] of Byte;
     Lower, Upper: array[0..10] of LongInt;
   end;
 var
@@ -756,7 +756,7 @@ type
   TScoreBoundValues = array[0..0] of LongInt;
   PScoreBoundValues = ^TScoreBoundValues;
   TScoreBoundTableView = packed record
-    Pad: array[0..$3B] of Byte;
+    Pad: array[0..59] of Byte;
     Lower, Upper, PercentLower, PercentUpper: PScoreBoundValues;
   end;
 const
@@ -780,7 +780,7 @@ type
   TScoreBoundValues = array[0..0] of LongInt;
   PScoreBoundValues = ^TScoreBoundValues;
   TScoreBoundTableView = packed record
-    Pad: array[0..$3B] of Byte;
+    Pad: array[0..59] of Byte;
     Lower, Upper, PercentLower, PercentUpper: PScoreBoundValues;
   end;
 const
@@ -801,7 +801,7 @@ type
   TScoreBoundValues = array[0..0] of LongInt;
   PScoreBoundValues = ^TScoreBoundValues;
   TScoreBoundTableView = packed record
-    Pad: array[0..$3B] of Byte;
+    Pad: array[0..59] of Byte;
     Lower, Upper, PercentLower, PercentUpper: PScoreBoundValues;
   end;
 const
@@ -821,9 +821,9 @@ procedure UpdateRegionCompositeScores(RegionState:Pointer);
 type
   TRegionScoredChildView=packed record
     Kind:Byte;
-    Pad1:array[1..$13]of Byte;
+    Pad1:array[1..19]of Byte;
     Group:Byte;
-    Pad15:array[$15..$19]of Byte;
+    Pad15:array[21..25]of Byte;
     Units:Byte;
   end;
   PRegionScoredChildView=^TRegionScoredChildView;
@@ -838,7 +838,7 @@ type
     BandCompositePercents:array[0..9]of Byte;
     WeightedMeanPercent:Byte;
     BandScoreInputs:array[0..9]of Byte;
-    Pad1A:array[$1A..$21]of Byte;
+    Pad1A:array[26..33]of Byte;
     Amount22:LongInt;
     Amounts26:array[0..9]of LongInt;
     Rows:array[0..2]of TAccountingBandRow;
@@ -855,7 +855,7 @@ type
     Weight:Integer;
     Pad8:array[0..1]of Byte;
     Category:Word;
-    PadC:array[$C..$13]of Byte;
+    PadC:array[12..19]of Byte;
   end;
   TAccountingKinds=array[0..0]of TAccountingKind;
   PAccountingKinds=^TAccountingKinds;
@@ -954,7 +954,7 @@ type
   TOriginActorAllocationView = packed record
     Pad0: array[0..2]of Byte;
     case Byte of
-      0: (OriginTileX, OriginTileY: Integer; Pad7: array[$7..$14]of Byte; ActorThresholdInput: Byte);
+      0: (OriginTileX, OriginTileY: Integer; Pad7: array[$7..20]of Byte; ActorThresholdInput: Byte);
       1: (PackedOrigin: LongInt);
   end;
   POriginActorAllocationView = ^TOriginActorAllocationView;
@@ -986,7 +986,7 @@ type
   TOriginActorAllocationView = packed record
     Pad0: array[0..2]of Byte;
     case Byte of
-      0: (OriginTileX, OriginTileY: Integer; Pad7: array[$7..$14]of Byte; ActorThresholdInput: Byte);
+      0: (OriginTileX, OriginTileY: Integer; Pad7: array[$7..20]of Byte; ActorThresholdInput: Byte);
       1: (PackedOrigin: LongInt);
   end;
   POriginActorAllocationView = ^TOriginActorAllocationView;
@@ -1131,7 +1131,7 @@ type
   TKind36TileInsertionView = packed record
     Pad0: array[0..2]of Byte;
     AnchorTileX,AnchorTileY: Integer;
-    Pad7: array[$7..$12]of Byte;
+    Pad7: array[$7..18]of Byte;
     TilePositions: array[0..5]of LongInt;
     TileCount: Byte;
   end;
@@ -1156,7 +1156,7 @@ end;
 procedure RemoveLastStoredKind36Tile;
 type
   TKind36TileRemovalView = packed record
-    Pad: array[0..$12] of Byte;
+    Pad: array[0..18] of Byte;
     TilePositions: array[0..5] of LongInt;
     TileCount: Byte;
   end;
@@ -1178,7 +1178,7 @@ procedure RandomizeStoredKind36TileVariant;
 type
   TKind36TilePosition = packed record TileX, TileY: Integer; end;
   TKind36TileVariantView = packed record
-    Pad0: array[0..$12]of Byte;
+    Pad0: array[0..18]of Byte;
     TilePositions: array[0..5]of TKind36TilePosition;
     TileCount: Byte;
   end;
@@ -1206,7 +1206,7 @@ end;
 procedure AdjustStoredKind36TileCount(TargetCount: Byte);
 type
   TKind36TileCountView = packed record
-    Pad: array[0..$2A]of Byte;
+    Pad: array[0..42]of Byte;
     TileCount: Byte;
   end;
   PKind36TileCountView = ^TKind36TileCountView;
@@ -1235,7 +1235,7 @@ type
   TClassZeroKind36WalkNode = packed record
     Pad0: array[0..7]of Byte;
     Next: PClassZeroKind36WalkNode;
-    PadC: array[$C..$F]of Byte;
+    PadC: array[12..15]of Byte;
     ClassZeroCount: Integer;
   end;
 var
@@ -1298,8 +1298,8 @@ type
     TileRating:Integer;RatingBandChanged:Boolean;Pad4D47:Byte;FirstWeightedScore,SecondWeightedScore:LongInt;
   end;
   TAccountingInit=packed record
-    Pad0:array[0..$17]of Byte;Blocked1,Blocked2:set of Byte;
-    Pad1458:array[0..$20]of Byte;Owners:Byte;
+    Pad0:array[0..23]of Byte;Blocked1,Blocked2:set of Byte;
+    Pad1458:array[0..32]of Byte;Owners:Byte;
   end;
   TAccountingFinancial=packed record Pad0:array[0..3]of Byte;Fixed:LongInt;
     Pad64FE:array[0..15]of Byte;Wear:array[0..3]of Byte;end;
@@ -2198,7 +2198,7 @@ type
     Values:array[0..0]of Byte;
   end;
   TAccountingBalance=packed record
-    Pad0:array[0..$B]of Byte;
+    Pad0:array[0..11]of Byte;
     Value:LongInt;
   end;
 var
@@ -2355,7 +2355,7 @@ type
   TAccountingBoundValues = array[0..37]of LongInt;
   PAccountingBoundValues = ^TAccountingBoundValues;
   TAccountingBoundStorageView = packed record
-    Pad: array[0..$3B]of Byte;
+    Pad: array[0..59]of Byte;
     Lower,Upper,PercentLower,PercentUpper: PAccountingBoundValues;
   end;
 var
@@ -2394,7 +2394,7 @@ type
   TAccountingBoundValues = array[0..37]of LongInt;
   PAccountingBoundValues = ^TAccountingBoundValues;
   TAccountingBoundStorageView = packed record
-    Pad: array[0..$3B]of Byte;
+    Pad: array[0..59]of Byte;
     Lower,Upper,PercentLower,PercentUpper: PAccountingBoundValues;
   end;
 var
@@ -2425,7 +2425,7 @@ type
   TAccountingBoundValues = array[0..37]of LongInt;
   PAccountingBoundValues = ^TAccountingBoundValues;
   TAccountingBoundStorageView = packed record
-    Pad: array[0..$3B]of Byte;
+    Pad: array[0..59]of Byte;
     Lower, Upper, PercentLower, PercentUpper: PAccountingBoundValues;
   end;
   TAccountingCalibrationView = packed record
@@ -2472,7 +2472,7 @@ end;
 procedure InitializeAccountingTables;
 type
   TAccountingBoundStorageView = packed record
-    Pad: array[0..$3B]of Byte;
+    Pad: array[0..59]of Byte;
     Lower, Upper, PercentLower, PercentUpper: Pointer;
   end;
   TAccountingClockInitView = packed record
@@ -2497,7 +2497,7 @@ end;
 procedure FreeAccountingTables;
 type
   TAccountingBoundStorageView = packed record
-    Pad: array[0..$3B]of Byte;
+    Pad: array[0..59]of Byte;
     Lower, Upper, PercentLower, PercentUpper: Pointer;
   end;
 var

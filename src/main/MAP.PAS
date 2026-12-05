@@ -814,7 +814,7 @@ begin
 end;
 
 begin
-  if (TerrainHeightMap^[VertexX, VertexY] < $14) and (TerrainHeightMap^[VertexX, VertexY] <= $FA - VertexX - 2) and
+  if (TerrainHeightMap^[VertexX, VertexY] < 20) and (TerrainHeightMap^[VertexX, VertexY] <= $FA - VertexX - 2) and
      (TerrainHeightMap^[VertexX, VertexY] <= VertexY - 2) and (TerrainHeightMap^[VertexX, VertexY] <= VertexX - 2) and
      (TerrainHeightMap^[VertexX, VertexY] <= $FA - VertexY - 2) then
   begin
@@ -886,7 +886,7 @@ var
     Flag2 := 0;
     if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] <> $FF then
     begin
-      if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] = $C then
+      if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] = 12 then
       begin
         PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] := $FF;
         EditCost := EditCost + TerrainEditKind12RemovalCost;
@@ -896,14 +896,14 @@ var
     end;
     if Flag2 = 0 then
       if TerrainBaseKindMap^[OffsetX + X, OffsetY + Y] >= $0a then
-        if TerrainBaseKindMap^[OffsetX + X, OffsetY + Y] < $37 then
+        if TerrainBaseKindMap^[OffsetX + X, OffsetY + Y] < 55 then
           Flag2 := 2;
     if Flag2 = 0 then
-      if TerrainBaseKindMap^[OffsetX + X, OffsetY + Y] >= $37 then
+      if TerrainBaseKindMap^[OffsetX + X, OffsetY + Y] >= 55 then
         Flag2 := 16;
     if Flag2 = 0 then
       if PrimaryActorTileStateMap^[OffsetX + X, OffsetY + Y] <> $FF then
-        Flag2 := $1c;
+        Flag2 := 28;
     if Flag2 <> 0 then
     begin
       PosX := OffsetX + X;
@@ -958,7 +958,7 @@ begin
   EditCost := 0;
   if IsValidMapPoint(X, Y) then
   begin
-    if TerrainHeightMap^[X, Y] >= $14 then EditResult := 4
+    if TerrainHeightMap^[X, Y] >= 20 then EditResult := 4
     else if TerrainHeightMap^[X, Y] > Pred(Pred(250 - X)) then EditResult := 5
     else if TerrainHeightMap^[X, Y] > Pred(Pred(Y)) then EditResult := 6
     else if TerrainHeightMap^[X, Y] > Pred(Pred(X)) then EditResult := 7
@@ -1016,7 +1016,7 @@ begin
     EditResult := 13;
   if EditResult <> 0 then
   begin
-    SpawnActorAtPosition(PLongIntValue(@PosX)^, $2a);
+    SpawnActorAtPosition(PLongIntValue(@PosX)^, 42);
     PLongIntValue(@BlockedTileX)^ := PLongIntValue(@PosX)^;
   end;
   RaiseTerrainVertexWithCost := EditResult;
@@ -1062,10 +1062,10 @@ var
     Flag2: Word;
   begin
     Flag2 := 0;
-    if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] = $C then
+    if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] = 12 then
       PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] := $FF;
     if Flag2 = 0 then
-      if (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY] >= $37) and
+      if (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY] >= 55) and
          (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY] <= $5e) then
         Flag2 := 16;
     ValidateFreeRaiseTerrainCell := Flag2;
@@ -1108,7 +1108,7 @@ begin
   EditResult := 0;
   if GFX.IsValidMapPoint(VertexX, VertexY) then
   begin
-    if TerrainHeightMap^[VertexX, VertexY] >= $14 then EditResult := 4
+    if TerrainHeightMap^[VertexX, VertexY] >= 20 then EditResult := 4
     else if TerrainHeightMap^[VertexX, VertexY] > Pred(Pred(250 - VertexX)) then EditResult := 5
     else if TerrainHeightMap^[VertexX, VertexY] > Pred(Pred(VertexY)) then EditResult := 6
     else if TerrainHeightMap^[VertexX, VertexY] > Pred(Pred(VertexX)) then EditResult := 7
@@ -1207,7 +1207,7 @@ var
   begin
     if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] <> $FF then
     begin
-      if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] = $C then
+      if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] = 12 then
       begin
         PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] := $FF;
         EditCost := EditCost + TerrainEditKind12RemovalCost;
@@ -1221,7 +1221,7 @@ var
     end;
     if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY] <> $FF then
     begin
-      if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY] = $C then
+      if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY] = 12 then
       begin
         PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY] := $FF;
         EditCost := EditCost + TerrainEditKind12RemovalCost;
@@ -1235,7 +1235,7 @@ var
     end;
     if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY + 1] <> $FF then
     begin
-      if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY + 1] = $C then
+      if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY + 1] = 12 then
       begin
         PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY + 1] := $FF;
         EditCost := EditCost + TerrainEditKind12RemovalCost;
@@ -1249,7 +1249,7 @@ var
     end;
     if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY + 1] <> $FF then
     begin
-      if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY + 1] = $C then
+      if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY + 1] = 12 then
       begin
         PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY + 1] := $FF;
         EditCost := EditCost + TerrainEditKind12RemovalCost;
@@ -1380,7 +1380,7 @@ begin
     EditResult := 3;
   if EditResult <> 0 then
   begin
-    SpawnActorAtPosition(PLongIntValue(@PosX)^, $2a);
+    SpawnActorAtPosition(PLongIntValue(@PosX)^, 42);
     PLongIntValue(@BlockedTileX)^ := PLongIntValue(@PosX)^;
   end;
   LowerTerrainVertexWithCost := EditResult;
@@ -1400,28 +1400,28 @@ var
 { ADDRESS: MAIN 0x00161c54 }
   procedure PropagateFreeTerrainLower(OffsetX, OffsetY: Integer);
   begin
-    if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] = $C then
+    if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] = 12 then
       PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY] := $FF;
-    if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY] = $C then
+    if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY] = 12 then
       PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY] := $FF;
-    if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY + 1] = $C then
+    if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY + 1] = 12 then
       PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX, OffsetY + 1] := $FF;
-    if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY + 1] = $C then
+    if PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY + 1] = 12 then
       PLocalByteMask(MapWorkspacePointers[TerrainEditStructureSlot])^.Cells[OffsetX + 1, OffsetY + 1] := $FF;
     if EditResult = 0 then
-      if (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY] >= $37) and
+      if (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY] >= 55) and
          (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY] <= $5e) then
         EditResult := 16;
     if EditResult = 0 then
-      if (TerrainBaseKindMap^[OffsetX + VertexX + 1, OffsetY + VertexY] >= $37) and
+      if (TerrainBaseKindMap^[OffsetX + VertexX + 1, OffsetY + VertexY] >= 55) and
          (TerrainBaseKindMap^[OffsetX + VertexX + 1, OffsetY + VertexY] <= $5e) then
         EditResult := 16;
     if EditResult = 0 then
-      if (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY + 1] >= $37) and
+      if (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY + 1] >= 55) and
          (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY + 1] <= $5e) then
         EditResult := 16;
     if EditResult = 0 then
-      if (TerrainBaseKindMap^[OffsetX + VertexX + 1, OffsetY + VertexY + 1] >= $37) and
+      if (TerrainBaseKindMap^[OffsetX + VertexX + 1, OffsetY + VertexY + 1] >= 55) and
          (TerrainBaseKindMap^[OffsetX + VertexX + 1, OffsetY + VertexY + 1] <= $5e) then
         EditResult := 16;
     if EditResult = 0 then
@@ -2208,7 +2208,7 @@ var
   PolygonRadius: Integer;
 begin
   RadiusSquared := SquareInt32(CircleRadius);
-  PolygonRadiusLimit := MinInt32($27, PolygonRadiusLimit);
+  PolygonRadiusLimit := MinInt32(39, PolygonRadiusLimit);
   for TileX := CenterX - CircleRadius to CenterX + CircleRadius do
     for TileY := CenterY - CircleRadius to CenterY + CircleRadius do
       if (SquareInt32(TileX - CenterX) + SquareInt32(TileY - CenterY) <= RadiusSquared) and (Random(ScatterOdds) = 0) then
@@ -2242,7 +2242,7 @@ var
 begin
   for CircleIndex := 1 to CircleCount do
   begin
-    ScatterTerrainPolygonsInCircle(Random(200) + $19, Random(200) + $19,
+    ScatterTerrainPolygonsInCircle(Random(200) + 25, Random(200) + 25,
       Random(10) + Integer(PMapDataGrid(MapWorkspacePointers[ScatterRadiusSlot])^[TerrainPresetRow, TerrainPresetColumn]),
       Random(15) + Integer(PMapDataGrid(MapWorkspacePointers[ScatterOddsSlot])^[TerrainPresetRow, TerrainPresetColumn]), 15);
   end;
@@ -2283,19 +2283,19 @@ begin
                       case BaseKind of
                         0:
                           begin
-                            GraphicIndex := $19;
+                            GraphicIndex := 25;
                           end;
                         1:
                           begin
-                            GraphicIndex := $1a;
+                            GraphicIndex := 26;
                           end;
                         4:
                           begin
-                            GraphicIndex := $1b;
+                            GraphicIndex := 27;
                           end;
                         2:
                           begin
-                            GraphicIndex := $1f;
+                            GraphicIndex := 31;
                           end;
                       end;
                     end;
@@ -2306,11 +2306,11 @@ begin
                 case BaseKind of
                   0:
                     begin
-                      GraphicIndex := $c;
+                      GraphicIndex := 12;
                     end;
                   1:
                     begin
-                      GraphicIndex := $d;
+                      GraphicIndex := 13;
                     end;
                 end;
               end;
@@ -2319,11 +2319,11 @@ begin
                 case BaseKind of
                   0:
                     begin
-                      GraphicIndex := $a;
+                      GraphicIndex := 10;
                     end;
                   1:
                     begin
-                      GraphicIndex := $b;
+                      GraphicIndex := 11;
                     end;
                 end;
               end;
@@ -2370,15 +2370,15 @@ begin
                           end;
                         1:
                           begin
-                            GraphicIndex := $11;
+                            GraphicIndex := 17;
                           end;
                         4:
                           begin
-                            GraphicIndex := $12;
+                            GraphicIndex := 18;
                           end;
                         2:
                           begin
-                            GraphicIndex := $1c;
+                            GraphicIndex := 28;
                           end;
                       end;
                     end;
@@ -2389,11 +2389,11 @@ begin
                 case BaseKind of
                   0:
                     begin
-                      GraphicIndex := $a;
+                      GraphicIndex := 10;
                     end;
                   1:
                     begin
-                      GraphicIndex := $b;
+                      GraphicIndex := 11;
                     end;
                 end;
               end;
@@ -2407,11 +2407,11 @@ begin
                 case BaseKind of
                   0:
                     begin
-                      GraphicIndex := $e;
+                      GraphicIndex := 14;
                     end;
                   1:
                     begin
-                      GraphicIndex := $f;
+                      GraphicIndex := 15;
                     end;
                 end;
               end;
@@ -2436,19 +2436,19 @@ begin
                       case BaseKind of
                         0:
                           begin
-                            GraphicIndex := $13;
+                            GraphicIndex := 19;
                           end;
                         1:
                           begin
-                            GraphicIndex := $14;
+                            GraphicIndex := 20;
                           end;
                         4:
                           begin
-                            GraphicIndex := $15;
+                            GraphicIndex := 21;
                           end;
                         2:
                           begin
-                            GraphicIndex := $1d;
+                            GraphicIndex := 29;
                           end;
                       end;
                     end;
@@ -2477,11 +2477,11 @@ begin
                 case BaseKind of
                   0:
                     begin
-                      GraphicIndex := $e;
+                      GraphicIndex := 14;
                     end;
                   1:
                     begin
-                      GraphicIndex := $f;
+                      GraphicIndex := 15;
                     end;
                 end;
               end;
@@ -2490,11 +2490,11 @@ begin
                 case BaseKind of
                   0:
                     begin
-                      GraphicIndex := $c;
+                      GraphicIndex := 12;
                     end;
                   1:
                     begin
-                      GraphicIndex := $d;
+                      GraphicIndex := 13;
                     end;
                 end;
               end;
@@ -2519,19 +2519,19 @@ begin
                       case BaseKind of
                         0:
                           begin
-                            GraphicIndex := $16;
+                            GraphicIndex := 22;
                           end;
                         1:
                           begin
-                            GraphicIndex := $17;
+                            GraphicIndex := 23;
                           end;
                         4:
                           begin
-                            GraphicIndex := $18;
+                            GraphicIndex := 24;
                           end;
                         2:
                           begin
-                            GraphicIndex := $1e;
+                            GraphicIndex := 30;
                           end;
                       end;
                     end;
@@ -2544,7 +2544,7 @@ begin
   if GraphicIndex <> $ff then
   begin
     StructureTileKindMap^[TileX, TileY] := $ff;
-    TerrainBaseKindMap^[TileX, TileY] := GraphicIndex + $37;
+    TerrainBaseKindMap^[TileX, TileY] := GraphicIndex + 55;
   end;
 end;
 {$F+}
@@ -2649,7 +2649,7 @@ end;
 { ADDRESS: MAIN 0x00164786 }
 function HasAdjacentRiverTile(TileX, TileY: Integer): Boolean;
 const
-  AdjacentThreshold = $37;
+  AdjacentThreshold = 55;
 begin
   if (TerrainBaseKindMap^[TileX - 1][TileY] >= AdjacentThreshold) or
      (TerrainBaseKindMap^[TileX + 1][TileY] >= AdjacentThreshold) or
@@ -2665,7 +2665,7 @@ end;
 { ADDRESS: MAIN 0x001647ff }
 function CountAdjacentRiverTiles(TileY, TileX: Integer): Integer;
 const
-  FirstRiverTileKind = $37;
+  FirstRiverTileKind = 55;
 var
   AdjacentCount: Word;
 begin
@@ -2838,7 +2838,7 @@ end;
 { ADDRESS: MAIN 0x00164cb1 }
 procedure EraseFailedRiver(RiverCell: TMapTilePoint; Direction: Byte);
 const
-  FirstRiverTileKind = $37;
+  FirstRiverTileKind = 55;
 var
   EraseResult: Word;
 { ADDRESS: MAIN 0x00164c06 }
@@ -2986,7 +2986,7 @@ var
 { ADDRESS: MAIN 0x0016517b }
   procedure ApplyInitialCoarseCellEffects(TileX, TileY: Byte);
   begin
-    if TerrainBaseKindMap^[TileX, TileY] >= $37 then
+    if TerrainBaseKindMap^[TileX, TileY] >= 55 then
       GFX.ScaleCoarseMapAtPoint(TileX, TileY, $70);
     if TerrainBaseKindMap^[TileX, TileY] = 2 then
       if TerrainSlopeKindMap^[TileX, TileY] <> 16 then
@@ -3023,18 +3023,18 @@ begin
     GetMem(MapWorkspacePointers[TerrainPolygonBackupSlot], $4FB2);
     case TerrainGeneratorMode of
       0: GenerateClosedPathTerrain;
-      1: GenerateScatteredTerrain($14);
+      1: GenerateScatteredTerrain(20);
       2: GenerateCentralTerrain;
     end;
     FreeMem(MapWorkspacePointers[TerrainPolygonMaskSlot], $4FB2);
     FreeMem(MapWorkspacePointers[TerrainPolygonBackupSlot], $4FB2);
-    WASNUN.UpdateProgressPercent($1a, @DATMENU.PProgressWindowView(MapWorkspacePointers[TerrainProgressSlot])^);
+    WASNUN.UpdateProgressPercent(26, @DATMENU.PProgressWindowView(MapWorkspacePointers[TerrainProgressSlot])^);
     SmoothTerrainHeights;
-    WASNUN.UpdateProgressPercent($20, @DATMENU.PProgressWindowView(MapWorkspacePointers[TerrainProgressSlot])^);
+    WASNUN.UpdateProgressPercent(32, @DATMENU.PProgressWindowView(MapWorkspacePointers[TerrainProgressSlot])^);
     UpdateAllTerrainSlopes;
-    WASNUN.UpdateProgressPercent($30, @DATMENU.PProgressWindowView(MapWorkspacePointers[TerrainProgressSlot])^);
+    WASNUN.UpdateProgressPercent(48, @DATMENU.PProgressWindowView(MapWorkspacePointers[TerrainProgressSlot])^);
     PopulateTerrainVariantsAndKind12;
-    WASNUN.UpdateProgressPercent($33, @DATMENU.PProgressWindowView(MapWorkspacePointers[TerrainProgressSlot])^);
+    WASNUN.UpdateProgressPercent(51, @DATMENU.PProgressWindowView(MapWorkspacePointers[TerrainProgressSlot])^);
     GenerateRivers(GeneratedRiverCount);
     WASNUN.UpdateProgressPercent($46, @DATMENU.PProgressWindowView(MapWorkspacePointers[TerrainProgressSlot])^);
     RebuildLandRegions;

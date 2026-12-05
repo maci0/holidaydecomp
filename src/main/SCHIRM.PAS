@@ -909,7 +909,7 @@ SABOTAGE.ApplySelectedMapTool
 ;
     case MAP.ActiveMapToolMode of
       16: BeginConstructionLineDrag;
-      $16: begin
+      22: begin
         MAP.WindowUiState.InfoBoxLatched := 0;
         ShowInfoBoxAtCursor(@PMainWindowStateView(Self)^);
       end;
@@ -918,7 +918,7 @@ SABOTAGE.ApplySelectedMapTool
   else if Shift = [ssLeft, ssDouble] then
   begin
     case MAP.ActiveMapToolMode of
-      $16: begin
+      22: begin
         MAP.WindowUiState.InfoBoxLatched := 1;
         ShowInfoBoxAtCursor(@PMainWindowStateView(Self)^);
       end;
@@ -969,7 +969,7 @@ begin
   Hauptbild.Cursor := 0;
   case MAP.ActiveMapToolMode of
     16: if Button = mbLeft then PlaceSelectedConstructionLine;
-    $16: if MAP.WindowUiState.InfoBoxLatched = 0 then HideMainInfoBox(PMainWindowStateView(Self)^);
+    22: if MAP.WindowUiState.InfoBoxLatched = 0 then HideMainInfoBox(PMainWindowStateView(Self)^);
   end;
 end;
 
@@ -1074,7 +1074,7 @@ type
   TMainImageStripView = packed record
     SkippedBeforeHeading: array[0..$17B] of Byte;
     Heading: TImage;
-    SkippedBeforeInfoStrip: array[0..$13] of Byte;
+    SkippedBeforeInfoStrip: array[0..19] of Byte;
     InfoStripControl, StatusStripControl: TControl;
   end;
   PMainImageStripView = ^TMainImageStripView;
@@ -1125,14 +1125,14 @@ type
   end;
   PTimerOverview = ^TTimerOverview;
   TTimerMenuData = packed record
-    Prefix: array[0..$15] of Byte;
+    Prefix: array[0..21] of Byte;
     Bounds: array[0..22] of packed record Left, Right: Integer; end;
   end;
   TTimerHints = packed record
     case Byte of
-      0: (Prefix26: array[0..$25] of Byte; Overview: array[0..255] of Byte);
-      1: (Prefix27: array[0..$26] of Byte; Money: array[0..255] of Byte);
-      2: (Prefix3C: array[0..$3B] of Byte; Main: array[0..255] of Byte);
+      0: (Prefix26: array[0..37] of Byte; Overview: array[0..255] of Byte);
+      1: (Prefix27: array[0..38] of Byte; Money: array[0..255] of Byte);
+      2: (Prefix3C: array[0..59] of Byte; Main: array[0..255] of Byte);
   end;
 var
   Reserved: Word;
@@ -1509,18 +1509,18 @@ end;
 begin
   if (Shift = []) or (Shift = [ssShift]) then
     case Key of
-      $1B, $51: if PEndMenuQuitStateView(MAP.EndFormPtr)^.QuitInProgress = 0 then
+      27, $51: if PEndMenuQuitStateView(MAP.EndFormPtr)^.QuitInProgress = 0 then
         TForm(MAP.EndFormPtr).Show;
-      $31, $44: ToggleModeButtonFromKeyboard(0);
-      $32, $13, $50: ToggleModeButtonFromKeyboard(1);
-      $33, $4F: ToggleModeButtonFromKeyboard(2);
-      $34, $4E: ToggleModeButtonFromKeyboard(3);
-      $35, $47: ToggleModeButtonFromKeyboard(4);
-      $36, $55, $BA: ToggleModeButtonFromKeyboard(5);
-      $37, $48: ToggleModeButtonFromKeyboard(6);
-      $38, $53: ToggleModeButtonFromKeyboard(7);
-      $39, $41: ToggleModeButtonFromKeyboard(8);
-      $30, $59: ToggleModeButtonFromKeyboard(21);
+      49, $44: ToggleModeButtonFromKeyboard(0);
+      50, 19, $50: ToggleModeButtonFromKeyboard(1);
+      51, $4F: ToggleModeButtonFromKeyboard(2);
+      52, $4E: ToggleModeButtonFromKeyboard(3);
+      53, $47: ToggleModeButtonFromKeyboard(4);
+      54, $55, $BA: ToggleModeButtonFromKeyboard(5);
+      55, $48: ToggleModeButtonFromKeyboard(6);
+      56, $53: ToggleModeButtonFromKeyboard(7);
+      57, $41: ToggleModeButtonFromKeyboard(8);
+      48, $59: ToggleModeButtonFromKeyboard(21);
       $DB, $49: ToggleModeButtonFromKeyboard(22);
       $70: ToggleModeButtonFromKeyboard(9);
       $71:
@@ -1538,27 +1538,27 @@ begin
       $79: ToggleModeButtonFromKeyboard(18);
       $7A: ToggleModeButtonFromKeyboard(19);
       $7B: ToggleModeButtonFromKeyboard(20);
-      $23, $61: ScrollMapFromKeyboard(-2, 2);
-      $28, $62: ScrollMapFromKeyboard(0, 2);
-      $22, $63: ScrollMapFromKeyboard(2, 2);
-      $25, $64: ScrollMapFromKeyboard(-2, 0);
-      $27, $66: ScrollMapFromKeyboard(2, 0);
-      $24, $67: ScrollMapFromKeyboard(-2, -2);
-      $26, $68: ScrollMapFromKeyboard(0, -2);
-      $21, $69: ScrollMapFromKeyboard(2, -2);
-      $2D, $60: RotateMapAndRefreshCompass(DATEN.FacingRotationTables.NextFacing[DATEN.MapFacing]);
-      $2E, $6E: RotateMapAndRefreshCompass(DATEN.FacingRotationTables.PreviousFacing[DATEN.MapFacing]);
+      35, $61: ScrollMapFromKeyboard(-2, 2);
+      40, $62: ScrollMapFromKeyboard(0, 2);
+      34, $63: ScrollMapFromKeyboard(2, 2);
+      37, $64: ScrollMapFromKeyboard(-2, 0);
+      39, $66: ScrollMapFromKeyboard(2, 0);
+      36, $67: ScrollMapFromKeyboard(-2, -2);
+      38, $68: ScrollMapFromKeyboard(0, -2);
+      33, $69: ScrollMapFromKeyboard(2, -2);
+      45, $60: RotateMapAndRefreshCompass(DATEN.FacingRotationTables.NextFacing[DATEN.MapFacing]);
+      46, $6E: RotateMapAndRefreshCompass(DATEN.FacingRotationTables.PreviousFacing[DATEN.MapFacing]);
     end
   else if Shift = [ssCtrl] then
     case Key of
-      $23, $61: ScrollMapFromKeyboard(-6, 6);
-      $28, $62: ScrollMapFromKeyboard(0, 6);
-      $22, $63: ScrollMapFromKeyboard(6, 6);
-      $25, $64: ScrollMapFromKeyboard(-6, 0);
-      $27, $66: ScrollMapFromKeyboard(6, 0);
-      $24, $67: ScrollMapFromKeyboard(-6, -6);
-      $26, $68: ScrollMapFromKeyboard(0, -6);
-      $21, $69: ScrollMapFromKeyboard(6, -6);
+      35, $61: ScrollMapFromKeyboard(-6, 6);
+      40, $62: ScrollMapFromKeyboard(0, 6);
+      34, $63: ScrollMapFromKeyboard(6, 6);
+      37, $64: ScrollMapFromKeyboard(-6, 0);
+      39, $66: ScrollMapFromKeyboard(6, 0);
+      36, $67: ScrollMapFromKeyboard(-6, -6);
+      38, $68: ScrollMapFromKeyboard(0, -6);
+      33, $69: ScrollMapFromKeyboard(6, -6);
     end
   else if Shift = [ssAlt] then
   begin

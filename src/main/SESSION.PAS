@@ -189,7 +189,7 @@ end;
 {$F-}
 procedure WriteWindowStates(var StateFile:file);
 type TWindowStateView=packed record
- Pad:array[0..$1D]of Byte;
+ Pad:array[0..29]of Byte;
  Left,Top,Width,Height:Integer;
  Pad26:array[0..2]of Byte;
  Visible,Enabled:Byte;
@@ -358,7 +358,7 @@ end;
 procedure RefreshModeButtonBar;
 var I: ShortInt;
 begin
-  for I := 0 to $16 do
+  for I := 0 to 22 do
     if MAP.ModeButtonStates[I] <> 0 then
       DARSTELL.DrawActiveModeButton(I)
     else DARSTELL.DrawInactiveModeButtons(I);
@@ -367,7 +367,7 @@ end;
 
 procedure RedrawModeButtons;
 begin
-  DARSTELL.DrawInactiveModeButtons($17);
+  DARSTELL.DrawInactiveModeButtons(23);
   RefreshModeButtonBar;
 end;
 
@@ -407,9 +407,9 @@ end;
 
 procedure DeactivateModeAndSelectDefault;
 begin
-  MAP.ActiveMapToolMode := $16;
+  MAP.ActiveMapToolMode := 22;
   DeactivateModeButton(ShortInt(PreviousButtonIndex));
-  ActivateModeButton($16);
+  ActivateModeButton(22);
 end;
 
 {$F-}
@@ -418,7 +418,7 @@ type
  PPointerSlot=^Pointer;
 begin
   DeactivateModeButton(ModeDeactivationButtonIndices[ModeIndex]);
-  if ModeDeactivationButtonIndices[ModeIndex] = $15 then
+  if ModeDeactivationButtonIndices[ModeIndex] = 21 then
     TForm(PPointerSlot(@MAP.SabotageWindowStorage)^).Hide;
   if TControl(MAP.BuildMenuFormPtr).Visible then
     BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).CollapseBuildMenu;
@@ -557,21 +557,21 @@ procedure ResetModeButtonStates;
 var
   I: ShortInt;
 begin
-  for I := 0 to $17 do MAP.ModeButtonStates[I] := 0;
-  MAP.ModeButtonStates[$16] := 1;
+  for I := 0 to 23 do MAP.ModeButtonStates[I] := 0;
+  MAP.ModeButtonStates[22] := 1;
 end;
 
 procedure WriteModeButtonStates(var StateFile: file);
 begin
   {$I-}
-  BlockWrite(StateFile, MAP.ModeButtonStates, $18);
+  BlockWrite(StateFile, MAP.ModeButtonStates, 24);
   {$I+}
 end;
 
 procedure ReadModeButtonStates(var StateFile: file);
 begin
   {$I-}
-  BlockRead(StateFile, MAP.ModeButtonStates, $18);
+  BlockRead(StateFile, MAP.ModeButtonStates, 24);
   {$I+}
 end;
 

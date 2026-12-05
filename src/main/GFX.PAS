@@ -273,7 +273,7 @@ begin
   if CalendarMonthLengths[Calendar.Year mod 4, Calendar.Month] < Calendar.Day then begin
     Calendar.Day := 1;
     Inc(Calendar.Month);
-    if Calendar.Month > $C then begin
+    if Calendar.Month > 12 then begin
       Inc(Calendar.Year);
       Calendar.Month := 1;
     end;
@@ -405,14 +405,14 @@ begin
     OriginColumn - 1 > $FA)
      or (PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].Height + OriginRow - 1 > $FA) then
   begin
-    ResultCode := $16;
+    ResultCode := 22;
     goto Done;
   end;
   Cost := PBuildingPriceTable(MAP.BuildingPricesPtr)^[BuildingKind].BasePrice;
   if GetActorBalance(Actor) < Cost then
     if Actor = 1 then
     begin
-      ResultCode := $e;
+      ResultCode := 14;
       goto Done;
     end;
   BaseHeight := GetMaxCellHeight(OriginColumn, OriginRow);
@@ -430,34 +430,34 @@ ScanColumns:
   if GetMaxCellHeight(ScanColumn, ScanRow) > GetMinCellHeight(ScanColumn, ScanRow) then
   begin
     if (PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].TerrainPlacementRule = 2) and (
-      BuildingKind <> $C) then
+      BuildingKind <> 12) then
     begin
       Cost := Cost + MAP.EconomyStatistics.UnevenGroundCost;
       if GetActorBalance(Actor) < Cost then
         if Actor = 1 then
-          ResultCode := $e;
+          ResultCode := 14;
     end;
   end;
   if ResultCode <> 0 then goto AfterBaseChecks;
-  if (MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] >= $A) and (MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] < $37) then
+  if (MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] >= 10) and (MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] < 55) then
             begin
               ResultCode := $2;
               goto AfterBaseChecks;
             end;
-            if (MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] >= $37) and (MAP.TerrainBaseKindMap^[ScanColumn,
-              ScanRow] <= $3A)
+            if (MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] >= 55) and (MAP.TerrainBaseKindMap^[ScanColumn,
+              ScanRow] <= 58)
               then
             begin
-              ResultCode := $F;
+              ResultCode := 15;
               goto AfterBaseChecks;
             end;
-            if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] > $3A then
+            if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] > 58 then
             begin
               ResultCode := 16;
               goto AfterBaseChecks;
             end;
             if (MAP.StructureTileKindMap^[ScanColumn, ScanRow] <> $FF) and
-              (MAP.StructureTileKindMap^[ScanColumn, ScanRow] <> $C)
+              (MAP.StructureTileKindMap^[ScanColumn, ScanRow] <> 12)
               then
             begin
               ResultCode := $1;
@@ -467,66 +467,66 @@ ScanColumns:
             end;
   if GetMaxCellHeight(ScanColumn, ScanRow) <> BaseHeight then
   begin
-    ResultCode := $C;
+    ResultCode := 12;
     goto AfterBaseChecks;
   end;
   case PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].TerrainPlacementRule of
-              0: if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] <> 0 then ResultCode := $11;
-              1: if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] <> 1 then ResultCode := $12;
+              0: if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] <> 0 then ResultCode := 17;
+              1: if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] <> 1 then ResultCode := 18;
               2: if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] = 2 then ResultCode := $0B;
-              3: if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] <> 2 then ResultCode := $13;
+              3: if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] <> 2 then ResultCode := 19;
               4: if ScanColumn = OriginColumn then
                  begin
-                   if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] <> 0 then ResultCode := $11;
+                   if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] <> 0 then ResultCode := 17;
                  end
-                 else if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] <> 2 then ResultCode := $13;
+                 else if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] <> 2 then ResultCode := 19;
               5: if ScanRow = OriginRow then
                  begin
-                   if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] <> 2 then ResultCode := $13;
+                   if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] <> 2 then ResultCode := 19;
                  end
-                 else if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] <> 0 then ResultCode := $11;
+                 else if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] <> 0 then ResultCode := 17;
               6: if ScanColumn = OriginColumn then
                  begin
-                   if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] <> 2 then ResultCode := $13;
+                   if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] <> 2 then ResultCode := 19;
                  end
-                 else if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] <> 0 then ResultCode := $11;
+                 else if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] <> 0 then ResultCode := 17;
               7: if ScanRow = OriginRow then
                  begin
-                   if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] <> 0 then ResultCode := $11;
+                   if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] <> 0 then ResultCode := 17;
                  end
-                 else if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] <> 2 then ResultCode := $13;
+                 else if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] <> 2 then ResultCode := 19;
             end;
   AfterBaseChecks:
   if ResultCode <> 0 then goto NextColumn;
   case PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].SlopePlacementRule of
-                0: if MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <> 16 then ResultCode := $14;
+                0: if MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <> 16 then ResultCode := 20;
                 1: if (MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] >= 8) and
-                  (MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <= $B)
-                  then ResultCode := $A;
+                  (MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <= 11)
+                  then ResultCode := 10;
                 2: if (MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] < 0) or
                   (MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] > 3)
-                  then ResultCode := $15;
+                  then ResultCode := 21;
                 4: if ScanColumn = OriginColumn then
                    begin
-                     if MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <> 16 then ResultCode := $14;
+                     if MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <> 16 then ResultCode := 20;
                    end
-                   else if MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <> 0 then ResultCode := $15;
+                   else if MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <> 0 then ResultCode := 21;
                 5: if ScanRow = OriginRow then
                    begin
-                     if MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <> 1 then ResultCode := $15;
+                     if MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <> 1 then ResultCode := 21;
                    end
-                   else if MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <> 16 then ResultCode := $14;
+                   else if MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <> 16 then ResultCode := 20;
                 6: if ScanColumn = OriginColumn then
                    begin
-                     if MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <> 2 then ResultCode := $15;
+                     if MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <> 2 then ResultCode := 21;
                    end
-                   else if MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <> 16 then ResultCode := $14;
+                   else if MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <> 16 then ResultCode := 20;
                 7: if ScanRow = OriginRow then
                    begin
-                     if MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <> 16 then ResultCode := $14;
+                     if MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <> 16 then ResultCode := 20;
                    end
-                   else if MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <> 3 then ResultCode := $15;
-                8: if MAP.StructureTileKindMap^[ScanColumn, ScanRow] = $C then ResultCode := $1B;
+                   else if MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <> 3 then ResultCode := 21;
+                8: if MAP.StructureTileKindMap^[ScanColumn, ScanRow] = 12 then ResultCode := 27;
               end;
 NextColumn:
   Inc(ScanColumn);
@@ -890,11 +890,11 @@ begin
   Eligible := False;
   if IsValidMapPoint(Integer(Row), Integer(Column)) and
      (GetRegionIdAtCell(Integer(Row), Integer(Column)) = RegionId) then
-    if (MAP.TerrainBaseKindMap^[Row, Column] >= $A) and (MAP.TerrainBaseKindMap^[Row, Column] <= $3A) then
+    if (MAP.TerrainBaseKindMap^[Row, Column] >= 10) and (MAP.TerrainBaseKindMap^[Row, Column] <= 58) then
       Eligible := True
     else if (MAP.StructureTileKindMap^[Row, Column] <= $7F) and
       ((PMapTileKindViews(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Row, Column]].ClassID = 9) or
-       (PMapTileKindViews(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Row, Column]].ClassID = $A)) then
+       (PMapTileKindViews(MAP.BuildingAttributesPtr)^[MAP.StructureTileKindMap^[Row, Column]].ClassID = 10)) then
       Eligible := True;
   IsRegionTileEligible := Eligible;
 end;
@@ -907,7 +907,7 @@ var
 begin
   MatchesRange := 0;
   if IsValidMapPoint(Row, Column) and (GetRegionIdAtCell(Row, Column) = RegionId) and
-     (TerrainBaseKindMap^[Row, Column] >= $0A) and (TerrainBaseKindMap^[Row, Column] <= $3A) then
+     (TerrainBaseKindMap^[Row, Column] >= $0A) and (TerrainBaseKindMap^[Row, Column] <= 58) then
     MatchesRange := 1;
   GetRegionTileRangeFlag := MatchesRange;
 end;
@@ -1124,29 +1124,29 @@ procedure DrawSignedInfoText;
 begin
   RestoreInfoImageStrip(0, $98);
   if S[1] = '-' then
-    DrawBitmapText(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage, $B, 4, 1, $78, 1, 2, S)
+    DrawBitmapText(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage, 11, 4, 1, $78, 1, 2, S)
   else
-    DrawBitmapText(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage, $A, 4, 1, $78, 1, 2, S);
+    DrawBitmapText(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage, 10, 4, 1, $78, 1, 2, S);
 end;
 
 { ADDRESS: MAIN 0x0006228d }
 procedure DrawRightInfoText;
 begin
   RestoreInfoImageStrip($190, $280);
-  DrawBitmapText(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage, $A, $1C2, 1, $B6, 1, 2, S);
+  DrawBitmapText(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InfoImage, 10, $1C2, 1, $B6, 1, 2, S);
 end;
 
 { ADDRESS: MAIN 0x000622de }
 procedure DrawStatusText;
 begin
   RestoreStatusImageStrip(0, $DC);
-  DrawBitmapText(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Statusimage, $B, 2, 0, $C8, 1, 1, S);
+  DrawBitmapText(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Statusimage, 11, 2, 0, $C8, 1, 1, S);
 end;
 
 { ADDRESS: MAIN 0x0006232d }
 procedure ShowStatusMessage;
 begin
-  DATEN.StatusMessageTicks := $14;
+  DATEN.StatusMessageTicks := 20;
   DrawStatusText(PStatusMessageTable(MAP.StatusMessagesPtr)^[MessageIndex]);
 
 {$IFDEF ENGLISH}
@@ -1169,9 +1169,9 @@ begin
   Kind := MAP.StructureTileKindMap^[Row, Column];
   if Kind < TileStatusMessageCount then
   begin
-    if Kind <> $C then
+    if Kind <> 12 then
     begin
-      DATEN.StatusMessageTicks := $14;
+      DATEN.StatusMessageTicks := 20;
       DrawStatusText(PTileStatusMessages(MAP.BuildingShortNamesPtr)^[Kind] + ' ' +
         PStatusMessageTable(MAP.StatusMessagesPtr)^[30]);
 
@@ -1341,14 +1341,14 @@ procedure DrawBitmapText(Image: Pointer; FontIndex: Word; Left, Top, Width: Inte
               begin
                 for CharacterIndex := Lines[LineIndex - 1].EndIndex + 1 to Lines[LineIndex].EndIndex do
                 begin
-                  WinProcs.BitBlt(TargetCanvasHandle, WidthOrCursorX, Top, $C, $E, MAP.FontCanvasHandle,
+                  WinProcs.BitBlt(TargetCanvasHandle, WidthOrCursorX, Top, 12, 14, MAP.FontCanvasHandle,
                     PGlyphByteTable(MAP.FontGlyphColumns)^[Ord(Text[CharacterIndex])] * 12, 0, SRCAND);
-                  WinProcs.BitBlt(TargetCanvasHandle, WidthOrCursorX, Top, $C, $E, MAP.FontCanvasHandle,
+                  WinProcs.BitBlt(TargetCanvasHandle, WidthOrCursorX, Top, 12, 14, MAP.FontCanvasHandle,
                     PGlyphByteTable(MAP.FontGlyphColumns)^[Ord(Text[CharacterIndex])] * 12, FontIndex * 14, SRCINVERT);
                   WidthOrCursorX := WidthOrCursorX + PGlyphByteTable(MAP.FontGlyphAdvances)^[Ord(Text[CharacterIndex])];
                 end;
                 Inc(LineIndex);
-                Top := Top + $E;
+                Top := Top + 14;
                 WidthOrCursorX := Left + Lines[LineIndex].OffsetX;
               end;
             RefreshImage:
@@ -1435,16 +1435,16 @@ end;
 procedure InitializeIsometricCoordinateGrid;
 type
   PSignedMapPoint = ^TSignedMapPoint;
-{ Preserve the native $18-byte frame and counters at bp-$C and bp-$E. }
+{ Preserve the native 24-byte frame and counters at bp-12 and bp-14. }
 var
   ReservedBefore: array[0..9] of Byte;
   Col, Row: Integer;
   ReservedAfter: array[0..9] of Byte;
 begin
-  MAP.ViewportOriginX := $14;
-  MAP.ViewportOriginY := $14;
-  PSignedMapPoint(@MAP.SavedMapPointBits)^.X := $14;
-  PSignedMapPoint(@MAP.SavedMapPointBits)^.Y := $14;
+  MAP.ViewportOriginX := 20;
+  MAP.ViewportOriginY := 20;
+  PSignedMapPoint(@MAP.SavedMapPointBits)^.X := 20;
+  PSignedMapPoint(@MAP.SavedMapPointBits)^.Y := 20;
   for Row := 0 to 60 do
     for Col := 0 to 10 do
     begin
@@ -1739,7 +1739,7 @@ begin
   LoadGameDataTables;
   WASNUN.UpdateProgressPercent(7, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   LoadGameBitmaps;
-  WASNUN.UpdateProgressPercent($32, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
+  WASNUN.UpdateProgressPercent(50, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
   InitializeGameSubsystems;
   WASNUN.UpdateProgressPercent($64, @PByteValue(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot])^);
 end;

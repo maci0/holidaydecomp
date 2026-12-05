@@ -157,7 +157,7 @@ begin
   begin
     if PConstructionGuard(ActorStatusPtr)^[Player] <> 0 then
       Value := 0
-    else if MAP.AuctionDecisions.SelectorBits = $15 then
+    else if MAP.AuctionDecisions.SelectorBits = 21 then
     begin
       if IsValidPackedMapPoint(MAP.PLongIntValue(@AuctionTile^.TileX)^) then
       begin
@@ -169,7 +169,7 @@ begin
       else
         Value := ComputeRandomizedBidBudget;
     end
-    else if MAP.AuctionDecisions.SelectorBits <> $16 then
+    else if MAP.AuctionDecisions.SelectorBits <> 22 then
     begin
       if PActorByteTable(AIInitialRouteFlags)^[Player] <> 0 then
         Value := 0
@@ -182,7 +182,7 @@ begin
   else if Player = 1 then
   begin
     Value := GetActorBalance(1);
-    if (MAP.AuctionDecisions.SelectorBits = $15) and
+    if (MAP.AuctionDecisions.SelectorBits = 21) and
       IsValidPackedMapPoint(MAP.PLongIntValue(@AuctionTile^.TileX)^) and
       (TileOwnerIdMap^[AuctionTile^.TileX, AuctionTile^.TileY] = Player) then
       Value := 0;
@@ -413,15 +413,15 @@ type
   TBuildCategoryDecisionRegionView = packed record
     Pad0: array[0..2] of Byte;
     TileCountBalancePercent: Byte;
-    Pad4: array[0..$1D] of Byte;
+    Pad4: array[0..29] of Byte;
     CategoryDecisionLimit: LongInt;
-    Pad26: array[0..$27] of Byte;
+    Pad26: array[0..39] of Byte;
     Category8Adjustment: LongInt;
-    Pad52: array[0..$27] of Byte;
+    Pad52: array[0..39] of Byte;
     Category6Adjustment: LongInt;
-    Pad7E: array[0..$27] of Byte;
+    Pad7E: array[0..39] of Byte;
     Category9Adjustment: LongInt;
-    PadAA: array[0..$27] of Byte;
+    PadAA: array[0..39] of Byte;
     Category7Adjustment, Category5Adjustment, Category4Adjustment, Category0Adjustment, Category1Adjustment,
       Category2Adjustment, Category3Adjustment: LongInt;
   end;
@@ -863,7 +863,7 @@ type
   TBuildFootprintTable = array[0..255] of TBuildFootprintView;
   PBuildFootprintTable = ^TBuildFootprintTable;
   TBuildingLevelModeView = packed record
-    Pad0: array[0..$D] of Byte;
+    Pad0: array[0..13] of Byte;
     LevelMode: Word;
     Tail: array[0..3] of Byte;
   end;
@@ -1328,7 +1328,7 @@ begin
             AIChosenBuildingTablePtr)^[Actor]].SearchBudgetFactor) * 4
     then
         begin
-          PActorByteTable(AIBuildStateTablePtr)^[Actor] := $a;
+          PActorByteTable(AIBuildStateTablePtr)^[Actor] := 10;
           if PActorByteTable(AITaskStateTablePtr)^[Actor] <> 1 then
             PActorByteTable(AITaskStateTablePtr)^[Actor] := 2;
         end
@@ -1356,7 +1356,7 @@ begin
           if PActorByteTable(AIBuildBeforeCoverageFlags)^[Actor] <> 0 then
           begin
             PActorByteTable(AITaskStateTablePtr)^[Actor] := 2;
-            PActorByteTable(AIBuildStateTablePtr)^[Actor] := $a;
+            PActorByteTable(AIBuildStateTablePtr)^[Actor] := 10;
             PActorByteTable(AIBuildBeforeCoverageFlags)^[Actor] := 0;
           end
           else
@@ -1369,8 +1369,8 @@ begin
           PActorByteTable(AIBuildStateTablePtr)^[Actor] := 2
         else
           case ConstructionResult of
-            $14: PActorByteTable(AIBuildStateTablePtr)^[Actor] := 5;
-            $c: PActorByteTable(AIBuildStateTablePtr)^[Actor] := 6;
+            20: PActorByteTable(AIBuildStateTablePtr)^[Actor] := 5;
+            12: PActorByteTable(AIBuildStateTablePtr)^[Actor] := 6;
           else
             PActorByteTable(AIBuildStateTablePtr)^[Actor] := 2;
           end;
@@ -1409,14 +1409,14 @@ begin
               PActorByteTable(AIInitialRouteFlags)^[Actor] := 0;
           end
           else
-            PActorByteTable(AIBuildStateTablePtr)^[Actor] := $a;
+            PActorByteTable(AIBuildStateTablePtr)^[Actor] := 10;
         end;
       end;
     10:
       begin
         AIBuildStateText := M10;
         Inc(PActorBuildStepCounters(AIBuildStepStateTablePtr)^[Actor].RoadPointSearchAttempts);
-        if PActorBuildStepCounters(AIBuildStepStateTablePtr)^[Actor].RoadPointSearchAttempts <= $14 then
+        if PActorBuildStepCounters(AIBuildStepStateTablePtr)^[Actor].RoadPointSearchAttempts <= 20 then
         begin
           if TryFindActorRoadBuildPoint(Actor) then
             PActorByteTable(AIBuildStateTablePtr)^[Actor] := 7;

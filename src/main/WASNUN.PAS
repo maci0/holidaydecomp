@@ -114,7 +114,7 @@ begin
   TImage(Window.Image).Canvas.Draw(0, 0, TBitmap(Window.BackgroundBitmap));
   Window.IndicatorPercent := Integer(Window.Percent);
   PMenuControlDispatchView(@Window.PercentIndicator)^.Draw(Window.Image);
-  DrawBitmapText(Window.Image, 9, 0, $15, Window.MessageDrawWidth, 1, 1, Window.MessageText);
+  DrawBitmapText(Window.Image, 9, 0, 21, Window.MessageDrawWidth, 1, 1, Window.MessageText);
   TImage(Window.Image).Refresh;
 end;
 
