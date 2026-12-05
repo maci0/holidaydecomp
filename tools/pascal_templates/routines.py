@@ -3670,7 +3670,7 @@ begin
        (R.Height-14) div 2+R.Top,
        R.Width,0,1,R.Text);
 end;""",
-            "shape only: 54 instructions, 3 call(s), indexed absolute means it is not expressible, pops 4 word(s)",
+            "historical shape analysis: 54 instructions, 3 call(s), pops 4 word(s)",
         ),
         (
             "function TButtonCallbacks.HandleMouseDown(PointerX,PointerY:Word;C:Pointer):Boolean;",
@@ -3714,7 +3714,7 @@ begin
  GFX.DrawBitmapText(C,R.FontIndex,R.Left,R.Top+2,
       R.Width,0,R.TextAlignment,R.Text);
 end;""",
-            "shape only: 26 instructions, 2 call(s), indexed absolute means it is not expressible, pops 4 word(s)",
+            "historical shape analysis: 26 instructions, 2 call(s), pops 4 word(s)",
         ),
         (
             "procedure TToggleCallbacks.Draw(C:Pointer);",
@@ -3736,7 +3736,7 @@ begin
       (R.Height-12) div 2+R.Top,
       R.Width-R.Height-3,0,R.TextAlignment,R.Text);
 end;""",
-            "shape only: 35 instructions, 2 call(s), indexed absolute means it is not expressible, pops 4 word(s)",
+            "historical shape analysis: 35 instructions, 2 call(s), pops 4 word(s)",
         ),
         (
             "procedure TToggleCallbacks.OnStateChange;",
@@ -3772,7 +3772,7 @@ begin
       (R.Height-12) div 2+R.Top,
       R.Width-R.Height-3,0,R.TextAlignment,R.Text);
 end;""",
-            "shape only: 63 instructions, 3 call(s), indexed absolute means it is not expressible, pops 4 word(s)",
+            "historical shape analysis: 63 instructions, 3 call(s), pops 4 word(s)",
         ),
         (
             "procedure TExtendedToggleCallbacks.OnStateChange;",
@@ -3843,7 +3843,7 @@ begin
       (R.Height-12) div 2+R.Top,
       R.Width-R.Height-3,0,R.TextAlignment,R.Text);
 end;""",
-            "shape only: 35 instructions, 2 call(s), indexed absolute means it is not expressible, pops 4 word(s)",
+            "historical shape analysis: 35 instructions, 2 call(s), pops 4 word(s)",
         ),
         (
             "procedure TAlternateToggleCallbacks.OnStateChange;",
@@ -3880,7 +3880,7 @@ begin
   GFX.DrawBitmapText(C,R.InactiveFontIndex,R.Left,
     (R.Height-12)div 2+R.Top,R.Width,0,1,R.Text);
 end;""",
-            "shape only: 72 instructions, 5 call(s), indexed absolute means it is not expressible, pops 4 word(s)",
+            "historical shape analysis: 72 instructions, 5 call(s), pops 4 word(s)",
         ),
         (
             "procedure TSliderCallbacks.OnArrowPress;",
