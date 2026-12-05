@@ -197,17 +197,17 @@ begin
  BlockRead(StateFile,DataVal.PlayerNames,2048);
  BlockRead(StateFile,DataVal.TileOwnerDisplayNames,2304);
  BlockRead(StateFile,MAP.SabotageTargetSelectionFlag,1);
- BlockRead(StateFile,MAP.TerrainHeightMap^,63001);
- BlockRead(StateFile,MAP.TerrainBaseKindMap^,63001);
- BlockRead(StateFile,MAP.StructureTileKindMap^,63001);
- BlockRead(StateFile,MAP.TerrainSlopeKindMap^,63001);
- BlockRead(StateFile,MAP.TileVisualVariantMap^,63001);
- BlockRead(StateFile,MAP.TileOwnerIdMap^,63001);
- BlockRead(StateFile,MAP.TileRatingMap^,63001);
- BlockRead(StateFile,MAP.PrimaryActorTileStateMap^,63001);
- BlockRead(StateFile,MAP.SecondaryActorTileStateMap^,63001);
- BlockRead(StateFile,MAP.CoarseMapValues^,15876);
- BlockRead(StateFile,MAP.TileRegionIdHalfMap^,63252);
+ BlockRead(StateFile,MAP.TerrainHeightMap^,TerrainGridBytes);
+ BlockRead(StateFile,MAP.TerrainBaseKindMap^,TerrainGridBytes);
+ BlockRead(StateFile,MAP.StructureTileKindMap^,TerrainGridBytes);
+ BlockRead(StateFile,MAP.TerrainSlopeKindMap^,TerrainGridBytes);
+ BlockRead(StateFile,MAP.TileVisualVariantMap^,TerrainGridBytes);
+ BlockRead(StateFile,MAP.TileOwnerIdMap^,TerrainGridBytes);
+ BlockRead(StateFile,MAP.TileRatingMap^,TerrainGridBytes);
+ BlockRead(StateFile,MAP.PrimaryActorTileStateMap^,TerrainGridBytes);
+ BlockRead(StateFile,MAP.SecondaryActorTileStateMap^,TerrainGridBytes);
+ BlockRead(StateFile,MAP.CoarseMapValues^,CoarseMapBytes);
+ BlockRead(StateFile,MAP.TileRegionIdHalfMap^,RegionIdGridBytes);
  BlockRead(StateFile,MAP.HighestRegionId,2);
  BlockRead(StateFile,MAP.Pad552E,1);
  BlockRead(StateFile,MAP.ViewportOriginX,4);
@@ -9540,32 +9540,40 @@ end;""",
         (
             "procedure AllocateMapLayers;",
             """procedure AllocateMapLayers;
+const
+  TerrainGridBytes = 251 * 251;
+  CoarseMapBytes = 126 * 126;
+  RegionIdGridBytes = 126 * 251 * 2;
 begin
-  GetMem(MAP.TerrainHeightMap, $F619);
-  GetMem(MAP.TerrainSlopeKindMap, $F619);
-  GetMem(MAP.TerrainBaseKindMap, $F619);
-  GetMem(MAP.StructureTileKindMap, $F619);
-  GetMem(MAP.TileVisualVariantMap, $F619);
-  GetMem(MAP.TileOwnerIdMap, $F619);
-  GetMem(MAP.TileRatingMap, $F619);
-  GetMem(MAP.TileRegionIdHalfMap, $F714);
-  GetMem(MAP.CoarseMapValues, $3E04);
+  GetMem(MAP.TerrainHeightMap, TerrainGridBytes);
+  GetMem(MAP.TerrainSlopeKindMap, TerrainGridBytes);
+  GetMem(MAP.TerrainBaseKindMap, TerrainGridBytes);
+  GetMem(MAP.StructureTileKindMap, TerrainGridBytes);
+  GetMem(MAP.TileVisualVariantMap, TerrainGridBytes);
+  GetMem(MAP.TileOwnerIdMap, TerrainGridBytes);
+  GetMem(MAP.TileRatingMap, TerrainGridBytes);
+  GetMem(MAP.TileRegionIdHalfMap, RegionIdGridBytes);
+  GetMem(MAP.CoarseMapValues, CoarseMapBytes);
 end;""",
             "hand-written: native allocations, releases and call order; complete strict comparison in docs/findings.md, near",
         ),
         (
             "procedure ReleaseMapLayers;",
             """procedure ReleaseMapLayers;
+const
+  TerrainGridBytes = 251 * 251;
+  CoarseMapBytes = 126 * 126;
+  RegionIdGridBytes = 126 * 251 * 2;
 begin
-  FreeMem(MAP.TerrainHeightMap, $F619);
-  FreeMem(MAP.TerrainSlopeKindMap, $F619);
-  FreeMem(MAP.TerrainBaseKindMap, $F619);
-  FreeMem(MAP.StructureTileKindMap, $F619);
-  FreeMem(MAP.TileVisualVariantMap, $F619);
-  FreeMem(MAP.TileOwnerIdMap, $F619);
-  FreeMem(MAP.TileRatingMap, $F619);
-  FreeMem(MAP.TileRegionIdHalfMap, $F714);
-  FreeMem(MAP.CoarseMapValues, $3E04);
+  FreeMem(MAP.TerrainHeightMap, TerrainGridBytes);
+  FreeMem(MAP.TerrainSlopeKindMap, TerrainGridBytes);
+  FreeMem(MAP.TerrainBaseKindMap, TerrainGridBytes);
+  FreeMem(MAP.StructureTileKindMap, TerrainGridBytes);
+  FreeMem(MAP.TileVisualVariantMap, TerrainGridBytes);
+  FreeMem(MAP.TileOwnerIdMap, TerrainGridBytes);
+  FreeMem(MAP.TileRatingMap, TerrainGridBytes);
+  FreeMem(MAP.TileRegionIdHalfMap, RegionIdGridBytes);
+  FreeMem(MAP.CoarseMapValues, CoarseMapBytes);
 end;""",
             "hand-written: native allocations, releases and call order; complete strict comparison in docs/findings.md, near",
         ),

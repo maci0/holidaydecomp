@@ -45,31 +45,39 @@ end;
 
 {$F-}
 procedure AllocateMapLayers;
+const
+  TerrainGridBytes = 251 * 251;
+  CoarseMapBytes = 126 * 126;
+  RegionIdGridBytes = 126 * 251 * 2;
 begin
-  GetMem(MAP.TerrainHeightMap, $F619);
-  GetMem(MAP.TerrainSlopeKindMap, $F619);
-  GetMem(MAP.TerrainBaseKindMap, $F619);
-  GetMem(MAP.StructureTileKindMap, $F619);
-  GetMem(MAP.TileVisualVariantMap, $F619);
-  GetMem(MAP.TileOwnerIdMap, $F619);
-  GetMem(MAP.TileRatingMap, $F619);
-  GetMem(MAP.TileRegionIdHalfMap, $F714);
-  GetMem(MAP.CoarseMapValues, $3E04);
+  GetMem(MAP.TerrainHeightMap, TerrainGridBytes);
+  GetMem(MAP.TerrainSlopeKindMap, TerrainGridBytes);
+  GetMem(MAP.TerrainBaseKindMap, TerrainGridBytes);
+  GetMem(MAP.StructureTileKindMap, TerrainGridBytes);
+  GetMem(MAP.TileVisualVariantMap, TerrainGridBytes);
+  GetMem(MAP.TileOwnerIdMap, TerrainGridBytes);
+  GetMem(MAP.TileRatingMap, TerrainGridBytes);
+  GetMem(MAP.TileRegionIdHalfMap, RegionIdGridBytes);
+  GetMem(MAP.CoarseMapValues, CoarseMapBytes);
 end;
 {$F+}
 
 {$F-}
 procedure ReleaseMapLayers;
+const
+  TerrainGridBytes = 251 * 251;
+  CoarseMapBytes = 126 * 126;
+  RegionIdGridBytes = 126 * 251 * 2;
 begin
-  FreeMem(MAP.TerrainHeightMap, $F619);
-  FreeMem(MAP.TerrainSlopeKindMap, $F619);
-  FreeMem(MAP.TerrainBaseKindMap, $F619);
-  FreeMem(MAP.StructureTileKindMap, $F619);
-  FreeMem(MAP.TileVisualVariantMap, $F619);
-  FreeMem(MAP.TileOwnerIdMap, $F619);
-  FreeMem(MAP.TileRatingMap, $F619);
-  FreeMem(MAP.TileRegionIdHalfMap, $F714);
-  FreeMem(MAP.CoarseMapValues, $3E04);
+  FreeMem(MAP.TerrainHeightMap, TerrainGridBytes);
+  FreeMem(MAP.TerrainSlopeKindMap, TerrainGridBytes);
+  FreeMem(MAP.TerrainBaseKindMap, TerrainGridBytes);
+  FreeMem(MAP.StructureTileKindMap, TerrainGridBytes);
+  FreeMem(MAP.TileVisualVariantMap, TerrainGridBytes);
+  FreeMem(MAP.TileOwnerIdMap, TerrainGridBytes);
+  FreeMem(MAP.TileRatingMap, TerrainGridBytes);
+  FreeMem(MAP.TileRegionIdHalfMap, RegionIdGridBytes);
+  FreeMem(MAP.CoarseMapValues, CoarseMapBytes);
 end;
 {$F+}
 
