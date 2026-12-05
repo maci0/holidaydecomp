@@ -1560,7 +1560,7 @@ begin
   BlockWrite(Stream, Window.DragPosition, 4);
   BlockWrite(Stream, Window.SavedMainMenuItemIndex, 1);
   BlockWrite(Stream, Window.TitleDoubleClick, 1);
-  BlockWrite(Stream, Window.HistoryGraphs^, $3C28);
+  BlockWrite(Stream, Window.HistoryGraphs^, SizeOf(TFinanceHistoryTable));
   {$I+}
 end;
 
@@ -1575,7 +1575,7 @@ begin
   BlockRead(Stream, Window.DragPosition, 4);
   BlockRead(Stream, Window.SavedMainMenuItemIndex, 1);
   BlockRead(Stream, Window.TitleDoubleClick, 1);
-  BlockRead(Stream, Window.HistoryGraphs^, $3C28);
+  BlockRead(Stream, Window.HistoryGraphs^, SizeOf(TFinanceHistoryTable));
   {$I+}
 end;
 end.

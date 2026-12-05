@@ -7926,6 +7926,12 @@ end;""",
             "procedure LoadSabotageData;",
             r"""{$I-}
 procedure LoadSabotageData;
+type
+  TSabotageActionsBuffer = array[0..8] of packed record
+    Pad: array[0..545] of Byte;
+    Cost: LongInt;
+    Allowed: array[0..5] of Word;
+  end;
 var C: TSabotageWindowView absolute MAP.SabotageWindowStorage;
 A:TAuctionStateView absolute MAP.AuctionStateStorage;
 R: TAuctionSabotageCaptionView absolute MAP.SharedTextPointerStorage;
@@ -7940,7 +7946,7 @@ begin
 GetMem(R.SabotageHeadingText,256);
 GetMem(R.SabotageCancelButtonText,256);
 GetMem(R.SabotageApplyButtonText,256);
-GetMem(Items,$13C2);
+GetMem(Items,SizeOf(TSabotageActionsBuffer));
 GetMem(C.DetailLabels,42);
 Assign(F,PShortString(@MAP.TextFilesDirectory)^ + 'sabotage.txt');
 Reset(F);
@@ -7971,13 +7977,19 @@ end;
         (
             "procedure FreeSabotageData;",
             r"""procedure FreeSabotageData;
+type
+  TSabotageActionsBuffer = array[0..8] of packed record
+    Pad: array[0..545] of Byte;
+    Cost: LongInt;
+    Allowed: array[0..5] of Word;
+  end;
 var SabotageWindowState:TSabotageCleanupView absolute MAP.SabotageWindowStorage;
  SabotageCaptionPointers:TSabotageCaptionCleanupView absolute MAP.SharedTextPointerStorage;
 begin
  FreeMem(SabotageCaptionPointers.SabotageHeadingText,256);
  FreeMem(SabotageCaptionPointers.SabotageCancelButtonText,256);
  FreeMem(SabotageCaptionPointers.SabotageApplyButtonText,256);
- FreeMem(MAP.SabotageActionsPtr,$13C2);
+ FreeMem(MAP.SabotageActionsPtr,SizeOf(TSabotageActionsBuffer));
  FreeMem(SabotageWindowState.DetailLabels,42);
 end;""",
             "hand-written: native 5:0x38f8; isolated DCC probe .scratch/auction-38f8.pas; evidence and precise comparison limitations in .scratch/auction-probe-results.md",
@@ -14051,15 +14063,15 @@ end;""",
             r"""procedure WriteNewsMonitorState(var F: file);
 {$I-}
 begin
-  BlockWrite(F, MAP.LatestNewsSlotIndex, $2);
-  BlockWrite(F, MAP.NewsQueueEmptyFlag, $1);
-  BlockWrite(F, MAP.SelectedNewsIndex, $2);
-  BlockWrite(F, PNewsQueueStorage(MAP.NewsQueuePtr)^, $1CD8);
-  BlockWrite(F, MAP.NewsWindowLeft, $4);
-  BlockWrite(F, MAP.NewsCenterOnEvent, $1);
-  BlockWrite(F, MAP.NewsPressedRegionStorage[0], $1);
-  BlockWrite(F, MAP.NewsMonitorCloseRequested, $1);
-  BlockWrite(F, MAP.NewsMonitorInputReady, $1);
+  BlockWrite(F, MAP.LatestNewsSlotIndex, 2);
+  BlockWrite(F, MAP.NewsQueueEmptyFlag, 1);
+  BlockWrite(F, MAP.SelectedNewsIndex, 2);
+  BlockWrite(F, PNewsQueueStorage(MAP.NewsQueuePtr)^, SizeOf(TNewsQueueStorage));
+  BlockWrite(F, MAP.NewsWindowLeft, 4);
+  BlockWrite(F, MAP.NewsCenterOnEvent, 1);
+  BlockWrite(F, MAP.NewsPressedRegionStorage[0], 1);
+  BlockWrite(F, MAP.NewsMonitorCloseRequested, 1);
+  BlockWrite(F, MAP.NewsMonitorInputReady, 1);
 end;
 {$I+}""",
             "shape only: 103 instructions, 9 call(s), absolute address means it is not expressible, pops 2 word(s)",
@@ -14069,15 +14081,15 @@ end;
             r"""procedure ReadNewsMonitorState(var F: file);
 {$I-}
 begin
-  BlockRead(F, MAP.LatestNewsSlotIndex, $2);
-  BlockRead(F, MAP.NewsQueueEmptyFlag, $1);
-  BlockRead(F, MAP.SelectedNewsIndex, $2);
-  BlockRead(F, PNewsQueueStorage(MAP.NewsQueuePtr)^, $1CD8);
-  BlockRead(F, MAP.NewsWindowLeft, $4);
-  BlockRead(F, MAP.NewsCenterOnEvent, $1);
-  BlockRead(F, MAP.NewsPressedRegionStorage[0], $1);
-  BlockRead(F, MAP.NewsMonitorCloseRequested, $1);
-  BlockRead(F, MAP.NewsMonitorInputReady, $1);
+  BlockRead(F, MAP.LatestNewsSlotIndex, 2);
+  BlockRead(F, MAP.NewsQueueEmptyFlag, 1);
+  BlockRead(F, MAP.SelectedNewsIndex, 2);
+  BlockRead(F, PNewsQueueStorage(MAP.NewsQueuePtr)^, SizeOf(TNewsQueueStorage));
+  BlockRead(F, MAP.NewsWindowLeft, 4);
+  BlockRead(F, MAP.NewsCenterOnEvent, 1);
+  BlockRead(F, MAP.NewsPressedRegionStorage[0], 1);
+  BlockRead(F, MAP.NewsMonitorCloseRequested, 1);
+  BlockRead(F, MAP.NewsMonitorInputReady, 1);
 end;
 {$I+}""",
             "shape only: 103 instructions, 9 call(s), absolute address means it is not expressible, pops 2 word(s)",
@@ -20794,7 +20806,7 @@ begin
   BlockWrite(Stream, Window.DragPosition, 4);
   BlockWrite(Stream, Window.SavedMainMenuItemIndex, 1);
   BlockWrite(Stream, Window.TitleDoubleClick, 1);
-  BlockWrite(Stream, Window.HistoryGraphs^, $3C28);
+  BlockWrite(Stream, Window.HistoryGraphs^, SizeOf(TFinanceHistoryTable));
   {$I+}
 end;""",
             "Native finance resource/state sequence through existing VCL and Pascal runtime providers; preserve field order, widths and cleanup. No stored byte verdict.",
@@ -20811,7 +20823,7 @@ begin
   BlockRead(Stream, Window.DragPosition, 4);
   BlockRead(Stream, Window.SavedMainMenuItemIndex, 1);
   BlockRead(Stream, Window.TitleDoubleClick, 1);
-  BlockRead(Stream, Window.HistoryGraphs^, $3C28);
+  BlockRead(Stream, Window.HistoryGraphs^, SizeOf(TFinanceHistoryTable));
   {$I+}
 end;""",
             "Native finance resource/state sequence through existing VCL and Pascal runtime providers; preserve field order, widths and cleanup. No stored byte verdict.",

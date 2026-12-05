@@ -1252,15 +1252,15 @@ end;
 procedure WriteNewsMonitorState(var F: file);
 {$I-}
 begin
-  BlockWrite(F, MAP.LatestNewsSlotIndex, $2);
-  BlockWrite(F, MAP.NewsQueueEmptyFlag, $1);
-  BlockWrite(F, MAP.SelectedNewsIndex, $2);
-  BlockWrite(F, PNewsQueueStorage(MAP.NewsQueuePtr)^, $1CD8);
-  BlockWrite(F, MAP.NewsWindowLeft, $4);
-  BlockWrite(F, MAP.NewsCenterOnEvent, $1);
-  BlockWrite(F, MAP.NewsPressedRegionStorage[0], $1);
-  BlockWrite(F, MAP.NewsMonitorCloseRequested, $1);
-  BlockWrite(F, MAP.NewsMonitorInputReady, $1);
+  BlockWrite(F, MAP.LatestNewsSlotIndex, 2);
+  BlockWrite(F, MAP.NewsQueueEmptyFlag, 1);
+  BlockWrite(F, MAP.SelectedNewsIndex, 2);
+  BlockWrite(F, PNewsQueueStorage(MAP.NewsQueuePtr)^, SizeOf(TNewsQueueStorage));
+  BlockWrite(F, MAP.NewsWindowLeft, 4);
+  BlockWrite(F, MAP.NewsCenterOnEvent, 1);
+  BlockWrite(F, MAP.NewsPressedRegionStorage[0], 1);
+  BlockWrite(F, MAP.NewsMonitorCloseRequested, 1);
+  BlockWrite(F, MAP.NewsMonitorInputReady, 1);
 end;
 {$I+}
 
@@ -1268,15 +1268,15 @@ end;
 procedure ReadNewsMonitorState(var F: file);
 {$I-}
 begin
-  BlockRead(F, MAP.LatestNewsSlotIndex, $2);
-  BlockRead(F, MAP.NewsQueueEmptyFlag, $1);
-  BlockRead(F, MAP.SelectedNewsIndex, $2);
-  BlockRead(F, PNewsQueueStorage(MAP.NewsQueuePtr)^, $1CD8);
-  BlockRead(F, MAP.NewsWindowLeft, $4);
-  BlockRead(F, MAP.NewsCenterOnEvent, $1);
-  BlockRead(F, MAP.NewsPressedRegionStorage[0], $1);
-  BlockRead(F, MAP.NewsMonitorCloseRequested, $1);
-  BlockRead(F, MAP.NewsMonitorInputReady, $1);
+  BlockRead(F, MAP.LatestNewsSlotIndex, 2);
+  BlockRead(F, MAP.NewsQueueEmptyFlag, 1);
+  BlockRead(F, MAP.SelectedNewsIndex, 2);
+  BlockRead(F, PNewsQueueStorage(MAP.NewsQueuePtr)^, SizeOf(TNewsQueueStorage));
+  BlockRead(F, MAP.NewsWindowLeft, 4);
+  BlockRead(F, MAP.NewsCenterOnEvent, 1);
+  BlockRead(F, MAP.NewsPressedRegionStorage[0], 1);
+  BlockRead(F, MAP.NewsMonitorCloseRequested, 1);
+  BlockRead(F, MAP.NewsMonitorInputReady, 1);
 end;
 {$I+}
 
