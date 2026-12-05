@@ -2213,20 +2213,20 @@ begin
       2: begin
         MAP.SpriteDescriptorIndex := SpriteOrActorIndex;
         Draw.ClipHeight := PAnimationSpriteWords(ActorSpriteMetricsTablePtr)^[PRenderSlots(
-    Slots)^[SpriteOrActorIndex].SpriteIndex, 0];
+          Slots)^[SpriteOrActorIndex].SpriteIndex, 0];
         Draw.ClipWidth := PAnimationSpriteWords(ActorSpriteMetricsTablePtr)^[PRenderSlots(
-    Slots)^[SpriteOrActorIndex].SpriteIndex, 1];
+          Slots)^[SpriteOrActorIndex].SpriteIndex, 1];
         Draw.ClipMaskX := PAnimationSpriteWords(ActorSpriteMetricsTablePtr)^[PRenderSlots(
-    Slots)^[SpriteOrActorIndex].SpriteIndex, 2];
+          Slots)^[SpriteOrActorIndex].SpriteIndex, 2];
         Draw.ClipMaskY := PAnimationSpriteWords(ActorSpriteMetricsTablePtr)^[PRenderSlots(
-    Slots)^[SpriteOrActorIndex].SpriteIndex, 3];
+          Slots)^[SpriteOrActorIndex].SpriteIndex, 3];
         Draw.ClipSourceX := PAnimationSpriteWords(ActorSpriteMetricsTablePtr)^[PRenderSlots(
-    Slots)^[SpriteOrActorIndex].SpriteIndex, 4];
+          Slots)^[SpriteOrActorIndex].SpriteIndex, 4];
         Draw.ClipSourceY := PAnimationSpriteWords(ActorSpriteMetricsTablePtr)^[PRenderSlots(
-    Slots)^[SpriteOrActorIndex].SpriteIndex, 5];
+          Slots)^[SpriteOrActorIndex].SpriteIndex, 5];
         PSignedActorSlots(Slots)^[SpriteOrActorIndex].UnresolvedByteBeforeOcclusion := 0;
         Source := Handles[PAnimationSpriteWords(ActorSpriteMetricsTablePtr)^[PRenderSlots(
-    Slots)^[SpriteOrActorIndex].SpriteIndex, 10]];
+          Slots)^[SpriteOrActorIndex].SpriteIndex, 10]];
       end;
       3: begin
         MAP.SpriteDescriptorIndex := SpriteOrActorIndex;
@@ -2241,19 +2241,19 @@ begin
       4: begin
         MAP.SpriteDescriptorIndex := SpriteOrActorIndex;
         Draw.ClipHeight := PAnimationSpriteWords(ActorSpriteMetricsTablePtr)^[PRenderSlots(
-    Slots)^[SpriteOrActorIndex].SpriteIndex, 0];
+          Slots)^[SpriteOrActorIndex].SpriteIndex, 0];
         Draw.ClipWidth := PAnimationSpriteWords(ActorSpriteMetricsTablePtr)^[PRenderSlots(
-    Slots)^[SpriteOrActorIndex].SpriteIndex, 1];
+          Slots)^[SpriteOrActorIndex].SpriteIndex, 1];
         Draw.ClipMaskX := PAnimationSpriteWords(ActorSpriteMetricsTablePtr)^[PRenderSlots(
-    Slots)^[SpriteOrActorIndex].SpriteIndex, 2];
+          Slots)^[SpriteOrActorIndex].SpriteIndex, 2];
         Draw.ClipMaskY := PAnimationSpriteWords(ActorSpriteMetricsTablePtr)^[PRenderSlots(
-    Slots)^[SpriteOrActorIndex].SpriteIndex, 3];
+          Slots)^[SpriteOrActorIndex].SpriteIndex, 3];
         Draw.ClipSourceX := PAnimationSpriteWords(ActorSpriteMetricsTablePtr)^[PRenderSlots(
-    Slots)^[SpriteOrActorIndex].SpriteIndex, 4];
+          Slots)^[SpriteOrActorIndex].SpriteIndex, 4];
         Draw.ClipSourceY := PAnimationSpriteWords(ActorSpriteMetricsTablePtr)^[PRenderSlots(
-    Slots)^[SpriteOrActorIndex].SpriteIndex, 5];
+          Slots)^[SpriteOrActorIndex].SpriteIndex, 5];
         Source := Handles[PAnimationSpriteWords(ActorSpriteMetricsTablePtr)^[PRenderSlots(
-    Slots)^[SpriteOrActorIndex].SpriteIndex, 10]];
+          Slots)^[SpriteOrActorIndex].SpriteIndex, 10]];
       end;
     end;
     WinProcs.BitBlt(MAP.MainMapCanvasHandle, Draw.ClipX, Draw.ClipY, Draw.ClipWidth, Draw.ClipHeight,
