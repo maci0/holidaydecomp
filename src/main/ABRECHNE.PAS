@@ -407,9 +407,8 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00010512 }
 procedure CheckScenarioOutcome;
-type
-  TAccountingTitle=string[7];PAccountingTitle=^TAccountingTitle;
-var Score: DATEN.TEndingScoreStateView absolute DATEN.EndingScoreState;
+var SessionLabel: DATEN.TSessionLabelView absolute DATEN.Data0A00;
+  Score: DATEN.TEndingScoreStateView absolute DATEN.EndingScoreState;
 begin
   if DATEN.EndingFinanceColorState[1]=0 then
     if HasPlayerWonScenario then
@@ -418,7 +417,7 @@ begin
       if (DATEN.ScenarioStateFlags[1]=0) and (DATEN.EndingFinanceColorState[0]=0) then
       begin
         Score.RatingScore:=DATEN.ComputePlayerRatingScore(1);
-        HIGHSCOR.RecordCurrentHighScore(PAccountingTitle(@DATEN.Data0A00[2])^,DateToStr(Date),
+        HIGHSCOR.RecordCurrentHighScore(SessionLabel.Text,DateToStr(Date),
           GFX.FormatScaledInteger(ComputeActorNetWorth(1)),
           Score.RatingScore,@MAP.HighscoreFormPtr^);
         Score.HasRecordedHighScore:=1;

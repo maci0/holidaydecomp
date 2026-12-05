@@ -48,10 +48,10 @@ def probe_source(root: Path) -> str:
         'program ProbeFull;\n{$F+}\nuses Graphics,UIBASE,OPTIONEN,DATEN,DATMENU;\ntype\n'
         + inners + aliases + state + "\n"
         "const PanAnchorSizeCheck=1 div Ord(SizeOf(TMapPanAnchor)=4);\n"
-        "  EndingScoreSizeCheck=1 div Ord(SizeOf(DATEN.TEndingScoreStateView)=6);\n"
+        "  EndingScoreSizeCheck=1 div Ord(SizeOf(DATEN.TEndingScoreStateView)=6);\n  SessionLabelSizeCheck=1 div Ord(SizeOf(DATEN.TSessionLabelView)=258);\n"
         "  FileMenuInputSizeCheck=1 div Ord(SizeOf(DATMENU.TFileMenuControlView)=$4E0);\n"
         "var Slider:TBitmapSlider;Toggle:TBitmapToggle;State:TMainWindowStateView;\n"
-        "  EndingScore:DATEN.TEndingScoreStateView;\n"
+        "  EndingScore:DATEN.TEndingScoreStateView;SessionLabel:DATEN.TSessionLabelView;\n"
         "  FileMenuInput:DATMENU.TFileMenuControlView;\n"
         "  SliderSize,ToggleSize,StateSize:Word;\n"
         "procedure CheckSlider(var Control:TBitmapSlider);\nbegin\n"
@@ -60,6 +60,8 @@ def probe_source(root: Path) -> str:
         "  Control.Selected:=$EE;\nend;\n"
         "procedure CheckEndingScore(var Score:DATEN.TEndingScoreStateView);\nbegin\n"
         "  Score.RatingScore:=$12345678;Score.HasRecordedHighScore:=$AB;Score.UnresolvedTailByte:=$CD;\nend;\n"
+        "procedure CheckSessionLabel(var LabelState:DATEN.TSessionLabelView);\nbegin\n"
+        "  LabelState.Text[0]:=#$A5;\nend;\n"
         "procedure CheckFileMenuInput(var Window:DATMENU.TFileMenuControlView);\nbegin\n"
         "  Window.NameInput.Enabled:=$A1;Window.NameInput.Focused:=$A2;\n"
         "  Window.NameInput.Text[0]:=#$A4;Window.NameInput.MaxLength:=$A3;\n  Window.UpButton.Pressed:=$B1;Window.DownButton.Pressed:=$B2;\nend;\n"
@@ -72,7 +74,7 @@ def probe_source(root: Path) -> str:
         "  SliderSize:=SizeOf(TBitmapSlider);ToggleSize:=SizeOf(TBitmapToggle);\n"
         "  StateSize:=SizeOf(TMainWindowStateView);\n"
         "  CheckSlider(Slider);CheckToggle(Toggle);CheckForm(nil);CheckState(State);\n"
-        "  CheckEndingScore(EndingScore);\n"
+        "  CheckEndingScore(EndingScore);CheckSessionLabel(SessionLabel);\n"
         "  CheckFileMenuInput(FileMenuInput);\n"
         "end.\n"
     )
@@ -156,6 +158,7 @@ def _assert_layout(displacements: set[int], operands: set[str], records: list) -
     assert all(r[2] == 6 for r in selected), f"selection access not byte-wide (instr sizes {[r[2] for r in selected]})"
     for offset, value, label in ((4, 0xAB, "ending-score recorded flag"),
                                  (5, 0xCD, "ending-score tail"),
+                                 (2, 0xA5, "session-label text length"),
                                  (0x188, 0xA1, "file-name input enabled flag"),
                                  (0x18F, 0xA2, "file-name input focus"),
                                  (0x191, 0xA4, "file-name text length"),

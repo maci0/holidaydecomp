@@ -942,8 +942,7 @@ var
     PadAfterHScenario13:array[0..270]of Byte;
     PadAfterScenarioControls:array[0..277]of Byte;
     BackgroundBitmap: TBitmap;
-    GameTitleInput: TStartControlDispatchView;
-    GameTitleInputBytes: array[0..263] of Byte;
+    GameTitleInput: DATEN.TTextInputCallbacks;
     EconomyLevelSlider: TStartControlDispatchView;
   end;
 {$ELSE}
@@ -1044,8 +1043,7 @@ var
     Scenario6Toggle: TStartControlDispatchView;
     PadAfterScenario6Toggle: array[0..548] of Byte;
     BackgroundBitmap: TBitmap;
-    GameTitleInput: TStartControlDispatchView;
-    GameTitleInputBytes: array[0..263] of Byte;
+    GameTitleInput: DATEN.TTextInputCallbacks;
     EconomyLevelSlider: TStartControlDispatchView;
   end;
 {$ENDIF}
@@ -1358,6 +1356,13 @@ type
 type
   TCommonMenuCaptions = array[0..CommonMenuCaptionCount - 1] of string;
   PCommonMenuCaptions = ^TCommonMenuCaptions;
+  TSessionLabelView = packed record
+    UnresolvedPrefixBytes: array[0..1] of Byte;
+    Text: string;
+  end;
+const
+  SessionLabelViewSizeCheck = 1 div Ord(SizeOf(TSessionLabelView) = 258);
+type
   TEndingScoreStateView = packed record
     RatingScore: LongInt;
     HasRecordedHighScore, UnresolvedTailByte: Byte;

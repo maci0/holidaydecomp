@@ -1042,9 +1042,8 @@ end;""",
         (
             "procedure CheckScenarioOutcome;",
             r"""procedure CheckScenarioOutcome;
-type
-  TAccountingTitle=string[7];PAccountingTitle=^TAccountingTitle;
-var Score: DATEN.TEndingScoreStateView absolute DataVal.EndingScoreState;
+var SessionLabel: DATEN.TSessionLabelView absolute DataVal.Data0A00;
+  Score: DATEN.TEndingScoreStateView absolute DataVal.EndingScoreState;
 begin
   if DataVal.EndingFinanceColorState[1]=0 then
     if HasPlayerWonScenario then
@@ -1053,7 +1052,7 @@ begin
       if (DataVal.ScenarioStateFlags[1]=0) and (DataVal.EndingFinanceColorState[0]=0) then
       begin
         Score.RatingScore:=DATEN.ComputePlayerRatingScore(1);
-        HIGHSCOR.RecordCurrentHighScore(PAccountingTitle(@DataVal.Data0A00[2])^,DateToStr(Date),
+        HIGHSCOR.RecordCurrentHighScore(SessionLabel.Text,DateToStr(Date),
           GFX.FormatScaledInteger(ComputeActorNetWorth(1)),
           Score.RatingScore,@MAP.HighscoreFormPtr^);
         Score.HasRecordedHighScore:=1;
@@ -15863,11 +15862,10 @@ end;""",
         (
             "procedure TStartGameButton.Activate;",
             r"""procedure TStartGameButton.Activate;
+var SessionLabel: DATEN.TSessionLabelView absolute DataVal.Data0A00;
 begin
- PShortString(@DataVal.PlayerNamesFirstBytes)^:=PShortString(@PStartModeControlsView(PStartFormSlot(@MAP.StartFormPtr)^)
-   ^.GameTitleInputBytes[6])^;
- PShortString(@DataVal.Data0A00[2])^:=PShortString(@PStartModeControlsView(PStartFormSlot(@MAP.StartFormPtr)^)
-   ^.GameTitleInputBytes[6])^;
+ PShortString(@DataVal.PlayerNamesFirstBytes)^:=PStartModeControlsView(PStartFormSlot(@MAP.StartFormPtr)^)^.GameTitleInput.Text;
+ SessionLabel.Text:=PStartModeControlsView(PStartFormSlot(@MAP.StartFormPtr)^)^.GameTitleInput.Text;
  TForm(PStartFormSlot(@MAP.StartFormPtr)^).Hide;
  PTimerTagView(PBackgroundFormView(MAP.BackgroundFormPtr)^.StartupTimer)^.Tag:=1000;
  PBackgroundFormView(MAP.BackgroundFormPtr)^.LoadMapFlag:=0;
@@ -16877,6 +16875,7 @@ end;""",
 type
   TStartSlider = UIBASE.TBitmapSlider;
   PStartSlider = ^TStartSlider;
+var SessionLabel: DATEN.TSessionLabelView absolute DataVal.Data0A00;
 begin
 {$IFDEF ENGLISH}
   Window.BackgroundBitmap := TBitmap.Create;
@@ -16996,7 +16995,7 @@ begin
   DataVal.PNativeStartMode1Toggle(@Window.Mode1Toggle)^.Initialize(
     @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, $A, $12, $104, $76, $10);
   DataVal.PNativeStartTextInput(@Window.GameTitleInput)^.Initialize(
-    $C, PShortString(@DataVal.Data0A00[2])^, 9, $B, $4A, $AE, $9C, $10);
+    $C, SessionLabel.Text, 9, $B, $4A, $AE, $9C, $10);
   DataVal.PNativeStartYellowToggle(@Window.YellowToggle)^.Initialize(
     @Window.YellowToggleBitmap, @Window.YellowToggleSelectedBitmap, '', 0, 9, $4A, $C2, $10, $10);
   DataVal.PNativeStartOrangeToggle(@Window.OrangeToggle)^.Initialize(
@@ -17215,7 +17214,7 @@ begin
   DataVal.PNativeStartMode1Toggle(@Window.Mode1Toggle)^.Initialize(
     @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, $A, $12, $104, $76, $10);
   DataVal.PNativeStartTextInput(@Window.GameTitleInput)^.Initialize(
-    $C, PShortString(@DataVal.Data0A00[2])^, 9, $B, $4A, $AE, $9C, $10);
+    $C, SessionLabel.Text, 9, $B, $4A, $AE, $9C, $10);
   DataVal.PNativeStartYellowToggle(@Window.YellowToggle)^.Initialize(
     @Window.YellowToggleBitmap, @Window.YellowToggleSelectedBitmap, '', 0, 9, $4A, $C2, $10, $10);
   DataVal.PNativeStartOrangeToggle(@Window.OrangeToggle)^.Initialize(

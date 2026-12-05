@@ -781,8 +781,7 @@ type
     PadAfterHScenario13:array[0..270]of Byte;
     PadAfterScenarioControls:array[0..277]of Byte;
     BackgroundBitmap: TBitmap;
-    GameTitleInput: TStartControlDispatchView;
-    GameTitleInputBytes: array[0..263] of Byte;
+    GameTitleInput: DATEN.TTextInputCallbacks;
     EconomyLevelSlider: TStartControlDispatchView;
   end;
 {$ELSE}
@@ -883,8 +882,7 @@ type
     Scenario6Toggle: TStartControlDispatchView;
     PadAfterScenario6Toggle: array[0..548] of Byte;
     BackgroundBitmap: TBitmap;
-    GameTitleInput: TStartControlDispatchView;
-    GameTitleInputBytes: array[0..263] of Byte;
+    GameTitleInput: DATEN.TTextInputCallbacks;
     EconomyLevelSlider: TStartControlDispatchView;
   end;
 {$ENDIF}
@@ -1076,11 +1074,10 @@ end;
 
 { ADDRESS: MAIN 0x000b021a }
 procedure TStartGameButton.Activate;
+var SessionLabel: DATEN.TSessionLabelView absolute DATEN.Data0A00;
 begin
- PShortString(@DATEN.PlayerNamesFirstBytes)^:=PShortString(@PStartModeControlsView(PStartFormSlot(@MAP.StartFormPtr)^)
-   ^.GameTitleInputBytes[6])^;
- PShortString(@DATEN.Data0A00[2])^:=PShortString(@PStartModeControlsView(PStartFormSlot(@MAP.StartFormPtr)^)
-   ^.GameTitleInputBytes[6])^;
+ PShortString(@DATEN.PlayerNamesFirstBytes)^:=PStartModeControlsView(PStartFormSlot(@MAP.StartFormPtr)^)^.GameTitleInput.Text;
+ SessionLabel.Text:=PStartModeControlsView(PStartFormSlot(@MAP.StartFormPtr)^)^.GameTitleInput.Text;
  TForm(PStartFormSlot(@MAP.StartFormPtr)^).Hide;
  PTimerTagView(PBackgroundFormView(MAP.BackgroundFormPtr)^.StartupTimer)^.Tag:=1000;
  PBackgroundFormView(MAP.BackgroundFormPtr)^.LoadMapFlag:=0;
@@ -2080,6 +2077,7 @@ procedure InitializeStartWindow(var Window: TStartWindowStateView);
 type
   TStartSlider = UIBASE.TBitmapSlider;
   PStartSlider = ^TStartSlider;
+var SessionLabel: DATEN.TSessionLabelView absolute DATEN.Data0A00;
 begin
 {$IFDEF ENGLISH}
   Window.BackgroundBitmap := TBitmap.Create;
@@ -2199,7 +2197,7 @@ begin
   PNativeStartMode1Toggle(@Window.Mode1Toggle)^.Initialize(
     @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, $A, $12, $104, $76, $10);
   DATEN.PNativeStartTextInput(@Window.GameTitleInput)^.Initialize(
-    $C, PShortString(@DATEN.Data0A00[2])^, 9, $B, $4A, $AE, $9C, $10);
+    $C, SessionLabel.Text, 9, $B, $4A, $AE, $9C, $10);
   PNativeStartYellowToggle(@Window.YellowToggle)^.Initialize(
     @Window.YellowToggleBitmap, @Window.YellowToggleSelectedBitmap, '', 0, 9, $4A, $C2, $10, $10);
   PNativeStartOrangeToggle(@Window.OrangeToggle)^.Initialize(
@@ -2418,7 +2416,7 @@ begin
   PNativeStartMode1Toggle(@Window.Mode1Toggle)^.Initialize(
     @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, $A, $12, $104, $76, $10);
   DATEN.PNativeStartTextInput(@Window.GameTitleInput)^.Initialize(
-    $C, PShortString(@DATEN.Data0A00[2])^, 9, $B, $4A, $AE, $9C, $10);
+    $C, SessionLabel.Text, 9, $B, $4A, $AE, $9C, $10);
   PNativeStartYellowToggle(@Window.YellowToggle)^.Initialize(
     @Window.YellowToggleBitmap, @Window.YellowToggleSelectedBitmap, '', 0, 9, $4A, $C2, $10, $10);
   PNativeStartOrangeToggle(@Window.OrangeToggle)^.Initialize(

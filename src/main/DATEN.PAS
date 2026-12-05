@@ -20,6 +20,13 @@ const
 type
   TCommonMenuCaptions = array[0..CommonMenuCaptionCount - 1] of string;
   PCommonMenuCaptions = ^TCommonMenuCaptions;
+  TSessionLabelView = packed record
+    UnresolvedPrefixBytes: array[0..1] of Byte;
+    Text: string;
+  end;
+const
+  SessionLabelViewSizeCheck = 1 div Ord(SizeOf(TSessionLabelView) = 258);
+type
   TEndingScoreStateView = packed record
     RatingScore: LongInt;
     HasRecordedHighScore, UnresolvedTailByte: Byte;
