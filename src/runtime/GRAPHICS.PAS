@@ -3160,15 +3160,15 @@ type
 var
   UnknownHandleCache1, UnknownHandleCache2, UnknownHandleCache3: THandleCache;
   IconHandleCache: THandleCache;
-  UnknownGraphicsText1, UnknownGraphicsText2, UnknownGraphicsText3: string[15];
+  MetafileFormatText, IconFormatText, BitmapFormatText: string[15];
 
 const
   DefaultMetafileFormat: TFileFormatView = (GraphicClass:TMetafile;
-    Extension:'WMF'; Unknown08:@UnknownGraphicsText1; Next:nil);
+    Extension:'WMF'; Unknown08:@MetafileFormatText; Next:nil);
   DefaultIconFormat: TFileFormatView = (GraphicClass:TIcon;
-    Extension:'ICO'; Unknown08:@UnknownGraphicsText2; Next:@DefaultMetafileFormat);
+    Extension:'ICO'; Unknown08:@IconFormatText; Next:@DefaultMetafileFormat);
   DefaultBitmapFormat: TFileFormatView = (GraphicClass:TBitmap;
-    Extension:'BMP'; Unknown08:@UnknownGraphicsText3; Next:@DefaultIconFormat);
+    Extension:'BMP'; Unknown08:@BitmapFormatText; Next:@DefaultIconFormat);
   FileFormatList: PFileFormatView = @DefaultBitmapFormat;
 
 {$F+}
@@ -4649,9 +4649,9 @@ begin
   IconHandleCache := THandleCache.Create;
   IconHandleCache.AddHandle(StockIcon);
   CanvasList := TList.Create;
-  UnknownGraphicsText1 := LoadStr($F052);
-  UnknownGraphicsText2 := LoadStr($F053);
-  UnknownGraphicsText3 := LoadStr($F054);
+  MetafileFormatText := LoadStr($F052);
+  IconFormatText := LoadStr($F053);
+  BitmapFormatText := LoadStr($F054);
   RegisterIntegerConsts(TypeInfo(TColor), IdentToColor, ColorToIdent);
 end;
 
