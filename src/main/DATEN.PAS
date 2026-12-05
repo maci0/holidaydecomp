@@ -470,6 +470,7 @@ procedure WriteEconomyAndWindowStates(var StateFile:file);
 type
  PPointerSlot=^Pointer;
  TStatisticsMatrix=array[0..9,0..9]of SmallInt;
+ TConstructionActorValues=array[2..8,0..12]of LongInt;
 begin
  {$I-}
  BlockWrite(StateFile,PlayerRatingPenaltyFlag,1);
@@ -497,7 +498,7 @@ begin
  BlockWrite(StateFile,MAP.EconomyModelState.RoadConnectionDivisor,1);
  BlockWrite(StateFile,MAP.EconomyModelState.RoadConnectionConversions,6);
  BlockWrite(StateFile,MAP.EconomyModelState.DecayProbabilities,3);
- BlockWrite(StateFile,PPointerSlot(@MAP.AICategoryCosts.Table)^^,364);
+ BlockWrite(StateFile,PPointerSlot(@MAP.AICategoryCosts.Table)^^,SizeOf(TConstructionActorValues));
  BlockWrite(StateFile,MAP.WindowUiStateStorage,17);
  {$I+}
  WriteWindowStates(StateFile);
@@ -508,6 +509,7 @@ procedure ReadEconomyAndWindowStates(var StateFile:file);
 type
  PPointerSlot=^Pointer;
  TStatisticsMatrix=array[0..9,0..9]of SmallInt;
+ TConstructionActorValues=array[2..8,0..12]of LongInt;
 begin
  {$I-}
  BlockRead(StateFile,PlayerRatingPenaltyFlag,1);
@@ -535,7 +537,7 @@ begin
  BlockRead(StateFile,MAP.EconomyModelState.RoadConnectionDivisor,1);
  BlockRead(StateFile,MAP.EconomyModelState.RoadConnectionConversions,6);
  BlockRead(StateFile,MAP.EconomyModelState.DecayProbabilities,3);
- BlockRead(StateFile,PPointerSlot(@MAP.AICategoryCosts.Table)^^,364);
+ BlockRead(StateFile,PPointerSlot(@MAP.AICategoryCosts.Table)^^,SizeOf(TConstructionActorValues));
  BlockRead(StateFile,MAP.WindowUiStateStorage,17);
  {$I+}
  RestoreWindowStates(StateFile);
