@@ -443,8 +443,6 @@ begin
 end;
 { ADDRESS: MAIN 0x00001ea0 }
 procedure InitializeGameOptions;
-type
-  PLongIntValue = ^LongInt;
 var Score: DATEN.TEndingScoreStateView absolute EndingScoreState;
 begin
   DATEN.ActorProcessingOptions.ActorUpdatesEnabled := 1;
@@ -496,9 +494,9 @@ begin
   ScheduledEventPhase := 0;
   DATEN.RestoreGameWindowsOnActivate := 0;
   DATEN.LevelingMinHeightSeedSaveWord := $14;
-  PWordValue(@RenderOptionStorage[0])^ := 1;
-  RenderOptionStorage[2] := 0;
-  PLongIntValue(@RenderOptionStorage[4])^ := 8;
+  DATEN.TerrainSlopeHeights.LeadWord := 1;
+  DATEN.TerrainSlopeHeights.ThirdByte := 0;
+  DATEN.TerrainSlopeHeights.MidLongInt := 8;
   DATEN.PackedMapImageDimensions := (LongInt(405) shl 16) or 624;
 end;
 end.

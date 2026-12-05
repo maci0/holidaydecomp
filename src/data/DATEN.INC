@@ -528,7 +528,10 @@ var
 type
   TTerrainSlopeHeightTable = array[0..18] of Integer;
   TTerrainSlopeHeightView = packed record
-    Prefix: array[0..7] of Byte;
+    LeadWord: Word;
+    ThirdByte: Byte;
+    GapByte: Byte;
+    MidLongInt: LongInt;
     Values: TTerrainSlopeHeightTable;
   end;
 const

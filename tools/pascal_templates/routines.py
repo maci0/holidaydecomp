@@ -440,8 +440,6 @@ end;""",
         (
             "procedure InitializeGameOptions;",
             r"""procedure InitializeGameOptions;
-type
-  PLongIntValue = ^LongInt;
 var Score: DATEN.TEndingScoreStateView absolute EndingScoreState;
 begin
   DataVal.ActorProcessingOptions.ActorUpdatesEnabled := 1;
@@ -493,9 +491,9 @@ begin
   ScheduledEventPhase := 0;
   DataVal.RestoreGameWindowsOnActivate := 0;
   DataVal.LevelingMinHeightSeedSaveWord := $14;
-  PWordValue(@RenderOptionStorage[0])^ := 1;
-  RenderOptionStorage[2] := 0;
-  PLongIntValue(@RenderOptionStorage[4])^ := 8;
+  DATEN.TerrainSlopeHeights.LeadWord := 1;
+  DATEN.TerrainSlopeHeights.ThirdByte := 0;
+  DATEN.TerrainSlopeHeights.MidLongInt := 8;
   DataVal.PackedMapImageDimensions := (LongInt(405) shl 16) or 624;
 end;""",
             "hand-written: the DATAVAL early-block initializer, body landed round 718, byte_match tag 1ea0r6 scores shape F1 1.00 with all 66 instructions agreeing and a candidate extent of 301 bytes equal to the target, from probe .scratch/1ea0-probe.pas; decode is a push-bp frame with no parameters, no calls, no indirect references and retf, 53 stores in decode order plus five xor ax,ax zeroings, writing the opening values into cells 0x54 through 0x12be. Spelling: element-pass and pair aliases from data-globals 25-cell table and her G aliases (ActorFrameEnabled through LowTerrainDamageActive, ScenarioIndex, MapFacing), word cells through the PWordValue cast per the START:915 precedent, and four double-word pairs proven to be single LongInt stores because DCC emits the zero high half as mov word,0 exactly like the reference while two separate word := 0 statements emit xor ax,ax and scored F1 0.96 before the merge: 68/6a zero, 96/98 := 4, a8/aa := 8 and 12bc/12be := $01950270 as one LongInt. The +0xCE early-DATAVAL-block class applies to the element spellings per gen_data SPLITS citing the 107-immediate census, so build displacements there diverge as accepted; before-region 0 of 286, root rides the key0 caller block in the same patch.",

@@ -257,9 +257,12 @@ views preserve the different native interpretations. Prefixes and unresolved
 bytes remain explicit, including the final two bytes outside the renderer view.
 
 DATEN.TerrainSlopeHeights overlays the existing 94-byte RenderOptionStorage.
-Its 46-byte view skips eight prefix bytes and names nineteen Integer height
-offsets. Both animation readers keep their original index expressions and
-reuse this view. The original initialized bytes and allocation remain unchanged.
+Its 46-byte view names the eight-byte prefix as LeadWord, ThirdByte, GapByte
+and MidLongInt, then nineteen Integer height offsets. Option initialization
+writes those prefix fields; state IO still transfers the first three bytes
+through RenderOptionsSavePrefix. Both animation readers keep their original
+index expressions and reuse Values. The original initialized bytes and
+allocation remain unchanged.
 
 MAP.ConstructionCosts is a packed view of the existing eight-byte
 DemolitionAndLineCostStorage. Its two signed LongInt fields name the
