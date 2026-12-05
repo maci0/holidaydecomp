@@ -133,8 +133,8 @@ type
     (19 bytes, 9 instructions, VMT slot 48, retf4); the actual
     declaring base is TControl, the lowest VCL base checked. }
   TMainButtonDispatchBase = object
-    TopLowByte, TopHighByte, LeftLowByte, LeftHighByte: Byte;
-    WidthLowByte, WidthHighByte, HeightLowByte, HeightHighByte, Enabled: Byte;
+    Top, Left, Width, Height: Integer;
+    Enabled: Byte;
   end;
   TMainButtonDispatch = object(TMainButtonDispatchBase)
     procedure Activate; virtual;

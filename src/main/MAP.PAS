@@ -2933,8 +2933,8 @@ begin
         begin
           StructureTileKindMap^[Col, Row] := 12;
           TileVisualVariantMap^[Col, Row] := Byte(Integer(TileVisualVariantMap^[Col, Row] *
-            PTileRenderDefinitions(TileRenderDefinitionsPtr)^[12].FramePeriod) + Random(PWordValue(
-            @PTileRenderDefinitions(TileRenderDefinitionsPtr)^[12].VariantCountLowByte)^));
+            PTileRenderDefinitions(TileRenderDefinitionsPtr)^[12].FramePeriod) + Random(
+            PTileRenderDefinitions(TileRenderDefinitionsPtr)^[12].VariantCount));
         end;
       end;
     end;

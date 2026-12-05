@@ -395,8 +395,8 @@ var
     and seven slots of 4. Nothing in our build writes that pointer: the
     instances never run, so an unreferenced VMT costs no data (probe). }
   TStartControlDispatchView = object
-    TopLowByte, TopHighByte, LeftLowByte, LeftHighByte: Byte;
-    WidthLowByte, WidthHighByte, HeightLowByte, HeightHighByte, Enabled: Byte;
+    Top, Left, Width, Height: Integer;
+    Enabled: Byte;
     procedure Activate; virtual;
     procedure Enable(Image: Pointer); virtual;
     { Enable and Draw take one Pointer; Disable takes two.
@@ -872,8 +872,8 @@ var
     the native near VMT pointer at +9. This declaration supplies partial call
     signatures; its local stubs are not native providers. }
   TControlDispatchView = object
-    TopLowByte, TopHighByte, LeftLowByte, LeftHighByte: Byte;
-    WidthLowByte, WidthHighByte, HeightLowByte, HeightHighByte, Enabled: Byte;
+    Top, Left, Width, Height: Integer;
+    Enabled: Byte;
     procedure Activate; virtual;
     procedure Enable(Image: Pointer); virtual;
     { Enable and Draw take one Pointer; Disable takes two.
@@ -1011,8 +1011,8 @@ type
     (19 bytes, 9 instructions, VMT slot 48, retf4); the actual
     declaring base is TControl, the lowest VCL base checked. }
   TMainButtonDispatchBase = object
-    TopLowByte, TopHighByte, LeftLowByte, LeftHighByte: Byte;
-    WidthLowByte, WidthHighByte, HeightLowByte, HeightHighByte, Enabled: Byte;
+    Top, Left, Width, Height: Integer;
+    Enabled: Byte;
   end;
   TMainButtonDispatch = object(TMainButtonDispatchBase)
     procedure Activate; virtual;
@@ -1346,8 +1346,8 @@ type
   end;
   PTileKindView = ^TTileKindView;
   TTileRenderDefinitionView = packed record
-    VariantCountLowByte, VariantCountHighByte, QuarterTurnKind, UnresolvedKindByte3, UnresolvedKindByte4,
-      UnresolvedKindByte5: Byte;
+    VariantCount: Word;
+    QuarterTurnKind, UnresolvedKindByte3, UnresolvedKindByte4, UnresolvedKindByte5: Byte;
     FootprintWidth, UnresolvedWidthNeighbor, FootprintHeight, UnresolvedHeightNeighbor: Byte;
     UnresolvedBeforeFramePeriod: array[0..1] of Byte;
     FramePeriod: Integer;
@@ -1637,8 +1637,8 @@ const
   PMenuWindowState = ^TMenuWindowState;
   { Call view only: no instance or VMT of this type is constructed. }
   TMenuControlCalls=object
-    TopLowByte, TopHighByte, LeftLowByte, LeftHighByte: Byte;
-    WidthLowByte, WidthHighByte, HeightLowByte, HeightHighByte, Enabled: Byte;
+    Top, Left, Width, Height: Integer;
+    Enabled: Byte;
     procedure Activate;virtual;
     procedure Enable(Control:Pointer);virtual;
     procedure Disable(Control,Bitmap:Pointer);virtual;

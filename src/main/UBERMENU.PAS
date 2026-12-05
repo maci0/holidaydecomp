@@ -75,8 +75,8 @@ type
   PMenuWindowState = ^TMenuWindowState;
   { Call view only: no instance or VMT of this type is constructed. }
   TMenuControlCalls=object
-    TopLowByte, TopHighByte, LeftLowByte, LeftHighByte: Byte;
-    WidthLowByte, WidthHighByte, HeightLowByte, HeightHighByte, Enabled: Byte;
+    Top, Left, Width, Height: Integer;
+    Enabled: Byte;
     procedure Activate;virtual;
     procedure Enable(Control:Pointer);virtual;
     procedure Disable(Control,Bitmap:Pointer);virtual;

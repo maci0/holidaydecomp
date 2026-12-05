@@ -234,8 +234,8 @@ type
     and seven slots of 4. Nothing in our build writes that pointer: the
     instances never run, so an unreferenced VMT costs no data (probe). }
   TStartControlDispatchView = object
-    TopLowByte, TopHighByte, LeftLowByte, LeftHighByte: Byte;
-    WidthLowByte, WidthHighByte, HeightLowByte, HeightHighByte, Enabled: Byte;
+    Top, Left, Width, Height: Integer;
+    Enabled: Byte;
     procedure Activate; virtual;
     procedure Enable(Image: Pointer); virtual;
     { Enable and Draw take one Pointer; Disable takes two.
