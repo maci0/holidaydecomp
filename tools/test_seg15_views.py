@@ -21,11 +21,13 @@ class Seg15ViewTest(unittest.TestCase):
                 symbol = load_metadata(ROOT)["MAIN", 0xF0000 + int(name, 16)]["symbol"]
                 pattern = (rf"(?:function|procedure) {re.escape(symbol)}[^\n]+;\ntype\s+"
                            rf"{re.escape(view)} = packed record\s+"
-                           r"Opaque: array\[0\.\.\$([0-9A-F]+)\] of Byte;\s+"
+                           r"Opaque: array\[0\.\.(\$[0-9A-F]+|\d+)\] of Byte;\s+"
                            rf"{re.escape(field)}: array\[(\d+)\.\.(\d+)\] of LongInt;")
                 match = re.search(pattern, text)
                 self.assertIsNotNone(match)
-                prefix, lower, upper = int(match[1], 16) + 1, int(match[2]), int(match[3])
+                bound = match[1]
+                prefix = int(bound[1:], 16) + 1 if bound.startswith("$") else int(bound) + 1
+                lower, upper = int(match[2]), int(match[3])
                 self.assertLessEqual(lower, 0)
                 self.assertGreaterEqual(upper, 8)
                 self.assertEqual(0x6F30 + prefix - lower * 4, address)
