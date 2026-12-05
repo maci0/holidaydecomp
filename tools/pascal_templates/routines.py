@@ -30168,12 +30168,13 @@ type
   TActorStateDispatchSlot = packed record
     TileX, TileY, PixelOffsetX, PixelOffsetY, Direction, SpriteIndex: Integer;
     Pad: array[0..7] of Byte;
-    UnreadActorFlag1, UnreadActorFlag2, UnreadActorFlag3, Kind: Byte;
+    UnresolvedByteBeforeOcclusion, SkipOcclusionAndTileCleanup,
+      Visible, Kind: Byte;
     KindSpecificCounter: Integer;
     KindSpecificLimit: LongInt;
     case Byte of
-      0: (KindSpecificFirstWord, KindSpecificSecondWord, KindSpecificWord22,
-          KindSpecificWord24, KindSpecificTailWord: Integer);
+      0: (KindSpecificFirstWord, KindSpecificSecondWord, KindSpecificThirdWord,
+          KindSpecificFourthWord, KindSpecificTailWord: Integer);
       1: (Target, Finish: TActorTilePair; Tail: Integer);
   end;
   TActorStateDispatchSlots = array[0..1600] of TActorStateDispatchSlot;
@@ -30583,9 +30584,9 @@ begin
                   SOUND.PlaySoundEffect(35);
               end;
               if (PActorStateDispatchSlots(Slots)^[ActorIndex].TileX =
-                PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificWord22)
+                PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificThirdWord)
         and (PActorStateDispatchSlots(Slots)^[ActorIndex].TileY =
-          PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificWord24) then
+          PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificFourthWord) then
                 RemoveActorSlot(ActorIndex);
             end
             else
@@ -30661,9 +30662,9 @@ begin
         begin
           PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificFirstWord := 2;
           PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificSecondWord := 8;
-          PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificWord24 := 0;
+          PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificFourthWord := 0;
           PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificCounter := Random(5) + 3;
-          PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificWord22 := PActorStateDispatchSlots(Slots)
+          PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificThirdWord := PActorStateDispatchSlots(Slots)
             ^[ActorIndex].KindSpecificCounter;
         end;
       end;
@@ -30699,11 +30700,11 @@ begin
            (PWideActorMotionTable(ActorCoordinateFrameTablePtr)^[PActorStateDispatchSlots(Slots)^[ActorIndex].Direction,
     Integer(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificLimit), 1] = 15) then
         begin
-          Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificWord24);
-          if PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificWord24 =
-            PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificWord22 then
+          Inc(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificFourthWord);
+          if PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificFourthWord =
+            PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificThirdWord then
           begin
-            PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificWord24 := 0;
+            PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificFourthWord := 0;
             PActorStateDispatchSlots(Slots)^[ActorIndex].Direction :=
     AdjustOctantDirectionOnce(PActorStateDispatchSlots(Slots)^[ActorIndex].Direction + 1);
             Dec(PActorStateDispatchSlots(Slots)^[ActorIndex].KindSpecificSecondWord);
