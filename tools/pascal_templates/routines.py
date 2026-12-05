@@ -26800,17 +26800,19 @@ const
   LastMapTileIndex = 250;
   LastActorSlotIndex = 1600;
   LastReservedActorSlot = 35;
+const
+  TerrainGridBytes = 251 * 251;
 var I, J: Integer;
 begin
   GetMem(VisibleActorsPtr, $258C);
-  GetMem(Slots, $FA28);
-  GetMem(ActorSpriteMetricsTablePtr, $3AB2);
-  GetMem(Table, $1D60);
-  GetMem(PrimaryActorTileStateMap, $F619);
-  GetMem(SecondaryActorTileStateMap, $F619);
-  GetMem(PTransitionStorage(@TransitionRowsStorage[0])^, 404);
-  GetMem(ActorCoordinateFrameTablePtr, 2976);
-  GetMem(CompactActorFrameTablePtr, 768);
+  GetMem(Slots, SizeOf(TActorPositionSlots));
+  GetMem(ActorSpriteMetricsTablePtr, SizeOf(TAnimationSpriteDimensionTable));
+  GetMem(Table, SizeOf(TAnimationByteFrameGrid));
+  GetMem(PrimaryActorTileStateMap, TerrainGridBytes);
+  GetMem(SecondaryActorTileStateMap, TerrainGridBytes);
+  GetMem(PTransitionStorage(@TransitionRowsStorage[0])^, SizeOf(TAnimationByteRows));
+  GetMem(ActorCoordinateFrameTablePtr, SizeOf(TCoordinateFrameBanks));
+  GetMem(CompactActorFrameTablePtr, SizeOf(TAnimationFrames));
   for I := 0 to LastMapTileIndex do
     for J := 0 to LastMapTileIndex do
     begin
@@ -26853,16 +26855,18 @@ end;""",
             r"""procedure ReleaseAnimationSubsystem;
 type
   PTransitionRowsSlot = ^Pointer;
+const
+  TerrainGridBytes = 251 * 251;
 begin
-  FreeMem(Slots, $FA28);
-  FreeMem(ActorSpriteMetricsTablePtr, $3AB2);
-  FreeMem(Table, $1D60);
-  FreeMem(PrimaryActorTileStateMap, $F619);
-  FreeMem(SecondaryActorTileStateMap, $F619);
-  FreeMem(PTransitionRowsSlot(@TransitionRowsStorage[0])^, 404);
-  FreeMem(ActorCoordinateFrameTablePtr, 2976);
+  FreeMem(Slots, SizeOf(TActorPositionSlots));
+  FreeMem(ActorSpriteMetricsTablePtr, SizeOf(TAnimationSpriteDimensionTable));
+  FreeMem(Table, SizeOf(TAnimationByteFrameGrid));
+  FreeMem(PrimaryActorTileStateMap, TerrainGridBytes);
+  FreeMem(SecondaryActorTileStateMap, TerrainGridBytes);
+  FreeMem(PTransitionRowsSlot(@TransitionRowsStorage[0])^, SizeOf(TAnimationByteRows));
+  FreeMem(ActorCoordinateFrameTablePtr, SizeOf(TCoordinateFrameBanks));
   FreeMem(VisibleActorsPtr, $258C);
-  FreeMem(CompactActorFrameTablePtr, 768);
+  FreeMem(CompactActorFrameTablePtr, SizeOf(TAnimationFrames));
 end;""",
             "shape only: 40 instructions, 9 call(s), absolute address means it is not expressible",
         ),
@@ -26874,10 +26878,10 @@ type PPointerSlot = ^Pointer;
 var ControlData: TAnimationControlView absolute DataVal.Data3C00;
 begin
   BlockWrite(StateFile, ControlData.Deltas, 20);
-  BlockWrite(StateFile, Slots^, $FA28);
-  BlockWrite(StateFile, Table^, $1D60);
-  BlockWrite(StateFile, PPointerSlot(@TransitionRowsStorage[0])^^, 404);
-  BlockWrite(StateFile, ActorCoordinateFrameTablePtr^, 2976);
+  BlockWrite(StateFile, Slots^, SizeOf(TActorPositionSlots));
+  BlockWrite(StateFile, Table^, SizeOf(TAnimationByteFrameGrid));
+  BlockWrite(StateFile, PPointerSlot(@TransitionRowsStorage[0])^^, SizeOf(TAnimationByteRows));
+  BlockWrite(StateFile, ActorCoordinateFrameTablePtr^, SizeOf(TCoordinateFrameBanks));
   BlockWrite(StateFile, ActorSlotHighWater, 2);
   BlockWrite(StateFile, SpawnedKind2Count, 2);
   BlockWrite(StateFile, SpawnedKind3Count, 2);
@@ -26893,10 +26897,10 @@ type PPointerSlot = ^Pointer;
 var ControlData: TAnimationControlView absolute DataVal.Data3C00;
 begin
   BlockRead(StateFile, ControlData.Deltas, 20);
-  BlockRead(StateFile, Slots^, $FA28);
-  BlockRead(StateFile, Table^, $1D60);
-  BlockRead(StateFile, PPointerSlot(@TransitionRowsStorage[0])^^, 404);
-  BlockRead(StateFile, ActorCoordinateFrameTablePtr^, 2976);
+  BlockRead(StateFile, Slots^, SizeOf(TActorPositionSlots));
+  BlockRead(StateFile, Table^, SizeOf(TAnimationByteFrameGrid));
+  BlockRead(StateFile, PPointerSlot(@TransitionRowsStorage[0])^^, SizeOf(TAnimationByteRows));
+  BlockRead(StateFile, ActorCoordinateFrameTablePtr^, SizeOf(TCoordinateFrameBanks));
   BlockRead(StateFile, ActorSlotHighWater, 2);
   BlockRead(StateFile, SpawnedKind2Count, 2);
   BlockRead(StateFile, SpawnedKind3Count, 2);

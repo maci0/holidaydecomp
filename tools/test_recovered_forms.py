@@ -371,12 +371,15 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
     def test_animation_release_preserves_all_sizes_and_order(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]
                     if decl == "procedure ReleaseAnimationSubsystem;")
-        expected = ["FreeMem(Slots, $FA28);", "FreeMem(ActorSpriteMetricsTablePtr, $3AB2);",
-                    "FreeMem(Table, $1D60);", "FreeMem(PrimaryActorTileStateMap, $F619);",
-                    "FreeMem(SecondaryActorTileStateMap, $F619);",
-                    "FreeMem(PTransitionRowsSlot(@TransitionRowsStorage[0])^, $194);",
-                    "FreeMem(ActorCoordinateFrameTablePtr, $BA0);", "FreeMem(VisibleActorsPtr, $258C);",
-                    "FreeMem(CompactActorFrameTablePtr, $300);"]
+        expected = ["FreeMem(Slots, SizeOf(TActorPositionSlots));",
+                    "FreeMem(ActorSpriteMetricsTablePtr, SizeOf(TAnimationSpriteDimensionTable));",
+                    "FreeMem(Table, SizeOf(TAnimationByteFrameGrid));",
+                    "FreeMem(PrimaryActorTileStateMap, TerrainGridBytes);",
+                    "FreeMem(SecondaryActorTileStateMap, TerrainGridBytes);",
+                    "FreeMem(PTransitionRowsSlot(@TransitionRowsStorage[0])^, SizeOf(TAnimationByteRows));",
+                    "FreeMem(ActorCoordinateFrameTablePtr, SizeOf(TCoordinateFrameBanks));",
+                    "FreeMem(VisibleActorsPtr, $258C);",
+                    "FreeMem(CompactActorFrameTablePtr, SizeOf(TAnimationFrames));"]
         self.assertEqual([line.strip() for line in body.splitlines() if "FreeMem(" in line], expected)
 
     def test_end_window_hide_releases_both_existing_references(self) -> None:
