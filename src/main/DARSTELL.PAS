@@ -1091,50 +1091,83 @@ end;
 
 { ADDRESS: MAIN 0x000a2d4c }
 procedure AllocateAndLoadRenderTables;
+const
+  LastRotationIndex = 3;
+type
+  TSlopeRotationRows = array[0..LastRotationIndex,0..18]of Byte;
+  TUpperGroundRotationRows = array[0..LastRotationIndex,0..39]of Byte;
+  TLowerGroundRotationRows = array[0..LastRotationIndex,0..44]of Byte;
+  TRowStepPairs = array[0..LastRotationIndex,0..1]of Integer;
+  TColumnOffsetRows = array[0..LastRotationIndex,0..1,0..19]of Integer;
+  TRowOffsetRows = array[0..LastRotationIndex,0..1,0..26]of Integer;
+  TDamageRectangleWords = array[1..3,0..10,0..11]of Integer;
+  TOwnerMarkRectangleWords = array[1..3,1..8,0..11]of Integer;
 begin
-  GetMem(RenderDamageRectsPtr, 792);
-  GetMem(RenderOwnerMarkRectsPtr, 576);
-  GetMem(SlopeRotationTablePtr, 76);
-  GetMem(RotatedUpperGroundTilesPtr, 160);
-  GetMem(RotatedLowerGroundTilesPtr, 180);
-  GetMem(RowStepXTablePtr, 16);
-  GetMem(RowStepYTablePtr, 16);
-  GetMem(ColumnTileXOffsetsPtr, 320);
-  GetMem(RowTileXOffsetsPtr, 432);
-  GetMem(ColumnTileYOffsetsPtr, 320);
-  GetMem(RowTileYOffsetsPtr, 432);
+  GetMem(RenderDamageRectsPtr, SizeOf(TDamageRectangleWords));
+  GetMem(RenderOwnerMarkRectsPtr, SizeOf(TOwnerMarkRectangleWords));
+  GetMem(SlopeRotationTablePtr, SizeOf(TSlopeRotationRows));
+  GetMem(RotatedUpperGroundTilesPtr, SizeOf(TUpperGroundRotationRows));
+  GetMem(RotatedLowerGroundTilesPtr, SizeOf(TLowerGroundRotationRows));
+  GetMem(RowStepXTablePtr, SizeOf(TRowStepPairs));
+  GetMem(RowStepYTablePtr, SizeOf(TRowStepPairs));
+  GetMem(ColumnTileXOffsetsPtr, SizeOf(TColumnOffsetRows));
+  GetMem(RowTileXOffsetsPtr, SizeOf(TRowOffsetRows));
+  GetMem(ColumnTileYOffsetsPtr, SizeOf(TColumnOffsetRows));
+  GetMem(RowTileYOffsetsPtr, SizeOf(TRowOffsetRows));
   LoadRenderTablesFromFile;
 end;
 
 { ADDRESS: MAIN 0x000a2df8 }
 procedure FreeRenderTables;
+const
+  LastRotationIndex = 3;
+type
+  TSlopeRotationRows = array[0..LastRotationIndex,0..18]of Byte;
+  TUpperGroundRotationRows = array[0..LastRotationIndex,0..39]of Byte;
+  TLowerGroundRotationRows = array[0..LastRotationIndex,0..44]of Byte;
+  TRowStepPairs = array[0..LastRotationIndex,0..1]of Integer;
+  TColumnOffsetRows = array[0..LastRotationIndex,0..1,0..19]of Integer;
+  TRowOffsetRows = array[0..LastRotationIndex,0..1,0..26]of Integer;
+  TDamageRectangleWords = array[1..3,0..10,0..11]of Integer;
+  TOwnerMarkRectangleWords = array[1..3,1..8,0..11]of Integer;
 begin
-  FreeMem(SlopeRotationTablePtr, 76);
-  FreeMem(RotatedUpperGroundTilesPtr, 160);
-  FreeMem(RotatedLowerGroundTilesPtr, 180);
-  FreeMem(RowStepXTablePtr, 16);
-  FreeMem(RowStepYTablePtr, 16);
-  FreeMem(ColumnTileXOffsetsPtr, 320);
-  FreeMem(RowTileXOffsetsPtr, 432);
-  FreeMem(ColumnTileYOffsetsPtr, 320);
-  FreeMem(RowTileYOffsetsPtr, 432);
-  FreeMem(RenderDamageRectsPtr, 792);
-  FreeMem(RenderOwnerMarkRectsPtr, 576);
+  FreeMem(SlopeRotationTablePtr, SizeOf(TSlopeRotationRows));
+  FreeMem(RotatedUpperGroundTilesPtr, SizeOf(TUpperGroundRotationRows));
+  FreeMem(RotatedLowerGroundTilesPtr, SizeOf(TLowerGroundRotationRows));
+  FreeMem(RowStepXTablePtr, SizeOf(TRowStepPairs));
+  FreeMem(RowStepYTablePtr, SizeOf(TRowStepPairs));
+  FreeMem(ColumnTileXOffsetsPtr, SizeOf(TColumnOffsetRows));
+  FreeMem(RowTileXOffsetsPtr, SizeOf(TRowOffsetRows));
+  FreeMem(ColumnTileYOffsetsPtr, SizeOf(TColumnOffsetRows));
+  FreeMem(RowTileYOffsetsPtr, SizeOf(TRowOffsetRows));
+  FreeMem(RenderDamageRectsPtr, SizeOf(TDamageRectangleWords));
+  FreeMem(RenderOwnerMarkRectsPtr, SizeOf(TOwnerMarkRectangleWords));
 end;
 
 { ADDRESS: MAIN 0x000a2eaa }
 procedure WriteRenderState(var StateFile:File);
+const
+  LastRotationIndex = 3;
+type
+  TSlopeRotationRows = array[0..LastRotationIndex,0..18]of Byte;
+  TUpperGroundRotationRows = array[0..LastRotationIndex,0..39]of Byte;
+  TLowerGroundRotationRows = array[0..LastRotationIndex,0..44]of Byte;
+  TRowStepPairs = array[0..LastRotationIndex,0..1]of Integer;
+  TColumnOffsetRows = array[0..LastRotationIndex,0..1,0..19]of Integer;
+  TRowOffsetRows = array[0..LastRotationIndex,0..1,0..26]of Integer;
+  TDamageRectangleWords = array[1..3,0..10,0..11]of Integer;
+  TOwnerMarkRectangleWords = array[1..3,1..8,0..11]of Integer;
 {$I-}
 begin
-  BlockWrite(StateFile,SlopeRotationTablePtr^,76);
-  BlockWrite(StateFile,RotatedUpperGroundTilesPtr^,160);
-  BlockWrite(StateFile,RotatedLowerGroundTilesPtr^,180);
-  BlockWrite(StateFile,RowStepXTablePtr^,16);
-  BlockWrite(StateFile,RowStepYTablePtr^,16);
-  BlockWrite(StateFile,ColumnTileXOffsetsPtr^,320);
-  BlockWrite(StateFile,RowTileXOffsetsPtr^,432);
-  BlockWrite(StateFile,ColumnTileYOffsetsPtr^,320);
-  BlockWrite(StateFile,RowTileYOffsetsPtr^,432);
+  BlockWrite(StateFile,SlopeRotationTablePtr^,SizeOf(TSlopeRotationRows));
+  BlockWrite(StateFile,RotatedUpperGroundTilesPtr^,SizeOf(TUpperGroundRotationRows));
+  BlockWrite(StateFile,RotatedLowerGroundTilesPtr^,SizeOf(TLowerGroundRotationRows));
+  BlockWrite(StateFile,RowStepXTablePtr^,SizeOf(TRowStepPairs));
+  BlockWrite(StateFile,RowStepYTablePtr^,SizeOf(TRowStepPairs));
+  BlockWrite(StateFile,ColumnTileXOffsetsPtr^,SizeOf(TColumnOffsetRows));
+  BlockWrite(StateFile,RowTileXOffsetsPtr^,SizeOf(TRowOffsetRows));
+  BlockWrite(StateFile,ColumnTileYOffsetsPtr^,SizeOf(TColumnOffsetRows));
+  BlockWrite(StateFile,RowTileYOffsetsPtr^,SizeOf(TRowOffsetRows));
   BlockWrite(StateFile,RenderSpanWidth,2);
   BlockWrite(StateFile,RenderHalfWidth,2);
   BlockWrite(StateFile,RenderObjectElevation,2);
@@ -1154,24 +1187,35 @@ begin
   BlockWrite(StateFile,RenderGroundKind,1);
   BlockWrite(StateFile,RenderStructureKind,1);
   BlockWrite(StateFile,RenderTileVariant,1);
-  BlockWrite(StateFile,RenderDamageRectsPtr^,792);
-  BlockWrite(StateFile,RenderOwnerMarkRectsPtr^,576);
+  BlockWrite(StateFile,RenderDamageRectsPtr^,SizeOf(TDamageRectangleWords));
+  BlockWrite(StateFile,RenderOwnerMarkRectsPtr^,SizeOf(TOwnerMarkRectangleWords));
 end;
 {$I+}
 
 { ADDRESS: MAIN 0x000a313a }
 procedure ReadRenderState(var StateFile:File);
+const
+  LastRotationIndex = 3;
+type
+  TSlopeRotationRows = array[0..LastRotationIndex,0..18]of Byte;
+  TUpperGroundRotationRows = array[0..LastRotationIndex,0..39]of Byte;
+  TLowerGroundRotationRows = array[0..LastRotationIndex,0..44]of Byte;
+  TRowStepPairs = array[0..LastRotationIndex,0..1]of Integer;
+  TColumnOffsetRows = array[0..LastRotationIndex,0..1,0..19]of Integer;
+  TRowOffsetRows = array[0..LastRotationIndex,0..1,0..26]of Integer;
+  TDamageRectangleWords = array[1..3,0..10,0..11]of Integer;
+  TOwnerMarkRectangleWords = array[1..3,1..8,0..11]of Integer;
 {$I-}
 begin
-  BlockRead(StateFile,SlopeRotationTablePtr^,76);
-  BlockRead(StateFile,RotatedUpperGroundTilesPtr^,160);
-  BlockRead(StateFile,RotatedLowerGroundTilesPtr^,180);
-  BlockRead(StateFile,RowStepXTablePtr^,16);
-  BlockRead(StateFile,RowStepYTablePtr^,16);
-  BlockRead(StateFile,ColumnTileXOffsetsPtr^,320);
-  BlockRead(StateFile,RowTileXOffsetsPtr^,432);
-  BlockRead(StateFile,ColumnTileYOffsetsPtr^,320);
-  BlockRead(StateFile,RowTileYOffsetsPtr^,432);
+  BlockRead(StateFile,SlopeRotationTablePtr^,SizeOf(TSlopeRotationRows));
+  BlockRead(StateFile,RotatedUpperGroundTilesPtr^,SizeOf(TUpperGroundRotationRows));
+  BlockRead(StateFile,RotatedLowerGroundTilesPtr^,SizeOf(TLowerGroundRotationRows));
+  BlockRead(StateFile,RowStepXTablePtr^,SizeOf(TRowStepPairs));
+  BlockRead(StateFile,RowStepYTablePtr^,SizeOf(TRowStepPairs));
+  BlockRead(StateFile,ColumnTileXOffsetsPtr^,SizeOf(TColumnOffsetRows));
+  BlockRead(StateFile,RowTileXOffsetsPtr^,SizeOf(TRowOffsetRows));
+  BlockRead(StateFile,ColumnTileYOffsetsPtr^,SizeOf(TColumnOffsetRows));
+  BlockRead(StateFile,RowTileYOffsetsPtr^,SizeOf(TRowOffsetRows));
   BlockRead(StateFile,RenderSpanWidth,2);
   BlockRead(StateFile,RenderHalfWidth,2);
   BlockRead(StateFile,RenderObjectElevation,2);
@@ -1191,8 +1235,8 @@ begin
   BlockRead(StateFile,RenderGroundKind,1);
   BlockRead(StateFile,RenderStructureKind,1);
   BlockRead(StateFile,RenderTileVariant,1);
-  BlockRead(StateFile,RenderDamageRectsPtr^,792);
-  BlockRead(StateFile,RenderOwnerMarkRectsPtr^,576);
+  BlockRead(StateFile,RenderDamageRectsPtr^,SizeOf(TDamageRectangleWords));
+  BlockRead(StateFile,RenderOwnerMarkRectsPtr^,SizeOf(TOwnerMarkRectangleWords));
 end;
 {$I+}
 end.

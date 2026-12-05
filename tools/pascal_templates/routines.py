@@ -15781,18 +15781,29 @@ end;
         (
             "procedure AllocateAndLoadRenderTables;",
             """procedure AllocateAndLoadRenderTables;
+const
+  LastRotationIndex = 3;
+type
+  TSlopeRotationRows = array[0..LastRotationIndex,0..18]of Byte;
+  TUpperGroundRotationRows = array[0..LastRotationIndex,0..39]of Byte;
+  TLowerGroundRotationRows = array[0..LastRotationIndex,0..44]of Byte;
+  TRowStepPairs = array[0..LastRotationIndex,0..1]of Integer;
+  TColumnOffsetRows = array[0..LastRotationIndex,0..1,0..19]of Integer;
+  TRowOffsetRows = array[0..LastRotationIndex,0..1,0..26]of Integer;
+  TDamageRectangleWords = array[1..3,0..10,0..11]of Integer;
+  TOwnerMarkRectangleWords = array[1..3,1..8,0..11]of Integer;
 begin
-  GetMem(RenderDamageRectsPtr, 792);
-  GetMem(RenderOwnerMarkRectsPtr, 576);
-  GetMem(SlopeRotationTablePtr, 76);
-  GetMem(RotatedUpperGroundTilesPtr, 160);
-  GetMem(RotatedLowerGroundTilesPtr, 180);
-  GetMem(RowStepXTablePtr, 16);
-  GetMem(RowStepYTablePtr, 16);
-  GetMem(ColumnTileXOffsetsPtr, 320);
-  GetMem(RowTileXOffsetsPtr, 432);
-  GetMem(ColumnTileYOffsetsPtr, 320);
-  GetMem(RowTileYOffsetsPtr, 432);
+  GetMem(RenderDamageRectsPtr, SizeOf(TDamageRectangleWords));
+  GetMem(RenderOwnerMarkRectsPtr, SizeOf(TOwnerMarkRectangleWords));
+  GetMem(SlopeRotationTablePtr, SizeOf(TSlopeRotationRows));
+  GetMem(RotatedUpperGroundTilesPtr, SizeOf(TUpperGroundRotationRows));
+  GetMem(RotatedLowerGroundTilesPtr, SizeOf(TLowerGroundRotationRows));
+  GetMem(RowStepXTablePtr, SizeOf(TRowStepPairs));
+  GetMem(RowStepYTablePtr, SizeOf(TRowStepPairs));
+  GetMem(ColumnTileXOffsetsPtr, SizeOf(TColumnOffsetRows));
+  GetMem(RowTileXOffsetsPtr, SizeOf(TRowOffsetRows));
+  GetMem(ColumnTileYOffsetsPtr, SizeOf(TColumnOffsetRows));
+  GetMem(RowTileYOffsetsPtr, SizeOf(TRowOffsetRows));
   LoadRenderTablesFromFile;
 end;""",
             "native 10:2d4c: allocate eleven canonical MAP pointer roots at native extents then initialize271b; System0182/019c allocation/free contracts reviewed; complete172-byte native-derived probe agrees outside22 DS operands and12 direct far calls; all22 cells at eleven roots checked relativeG667e, allocation extents/call order and generated far exposure literal",
@@ -15800,35 +15811,57 @@ end;""",
         (
             "procedure FreeRenderTables;",
             """procedure FreeRenderTables;
+const
+  LastRotationIndex = 3;
+type
+  TSlopeRotationRows = array[0..LastRotationIndex,0..18]of Byte;
+  TUpperGroundRotationRows = array[0..LastRotationIndex,0..39]of Byte;
+  TLowerGroundRotationRows = array[0..LastRotationIndex,0..44]of Byte;
+  TRowStepPairs = array[0..LastRotationIndex,0..1]of Integer;
+  TColumnOffsetRows = array[0..LastRotationIndex,0..1,0..19]of Integer;
+  TRowOffsetRows = array[0..LastRotationIndex,0..1,0..26]of Integer;
+  TDamageRectangleWords = array[1..3,0..10,0..11]of Integer;
+  TOwnerMarkRectangleWords = array[1..3,1..8,0..11]of Integer;
 begin
-  FreeMem(SlopeRotationTablePtr, 76);
-  FreeMem(RotatedUpperGroundTilesPtr, 160);
-  FreeMem(RotatedLowerGroundTilesPtr, 180);
-  FreeMem(RowStepXTablePtr, 16);
-  FreeMem(RowStepYTablePtr, 16);
-  FreeMem(ColumnTileXOffsetsPtr, 320);
-  FreeMem(RowTileXOffsetsPtr, 432);
-  FreeMem(ColumnTileYOffsetsPtr, 320);
-  FreeMem(RowTileYOffsetsPtr, 432);
-  FreeMem(RenderDamageRectsPtr, 792);
-  FreeMem(RenderOwnerMarkRectsPtr, 576);
+  FreeMem(SlopeRotationTablePtr, SizeOf(TSlopeRotationRows));
+  FreeMem(RotatedUpperGroundTilesPtr, SizeOf(TUpperGroundRotationRows));
+  FreeMem(RotatedLowerGroundTilesPtr, SizeOf(TLowerGroundRotationRows));
+  FreeMem(RowStepXTablePtr, SizeOf(TRowStepPairs));
+  FreeMem(RowStepYTablePtr, SizeOf(TRowStepPairs));
+  FreeMem(ColumnTileXOffsetsPtr, SizeOf(TColumnOffsetRows));
+  FreeMem(RowTileXOffsetsPtr, SizeOf(TRowOffsetRows));
+  FreeMem(ColumnTileYOffsetsPtr, SizeOf(TColumnOffsetRows));
+  FreeMem(RowTileYOffsetsPtr, SizeOf(TRowOffsetRows));
+  FreeMem(RenderDamageRectsPtr, SizeOf(TDamageRectangleWords));
+  FreeMem(RenderOwnerMarkRectsPtr, SizeOf(TOwnerMarkRectangleWords));
 end;""",
             "native 10:2df8: release eleven canonical MAP pointer roots at native extents and native order; System0182/019c allocation/free contracts reviewed; complete178-byte native-derived probe agrees outside22 DS operands and11 direct far calls; all22 cells checked relativeG667e; block extents, call order and generated far exposure literal",
         ),
         (
             "procedure WriteRenderState(var StateFile:File);",
             r"""procedure WriteRenderState(var StateFile:File);
+const
+  LastRotationIndex = 3;
+type
+  TSlopeRotationRows = array[0..LastRotationIndex,0..18]of Byte;
+  TUpperGroundRotationRows = array[0..LastRotationIndex,0..39]of Byte;
+  TLowerGroundRotationRows = array[0..LastRotationIndex,0..44]of Byte;
+  TRowStepPairs = array[0..LastRotationIndex,0..1]of Integer;
+  TColumnOffsetRows = array[0..LastRotationIndex,0..1,0..19]of Integer;
+  TRowOffsetRows = array[0..LastRotationIndex,0..1,0..26]of Integer;
+  TDamageRectangleWords = array[1..3,0..10,0..11]of Integer;
+  TOwnerMarkRectangleWords = array[1..3,1..8,0..11]of Integer;
 {$I-}
 begin
-  BlockWrite(StateFile,SlopeRotationTablePtr^,76);
-  BlockWrite(StateFile,RotatedUpperGroundTilesPtr^,160);
-  BlockWrite(StateFile,RotatedLowerGroundTilesPtr^,180);
-  BlockWrite(StateFile,RowStepXTablePtr^,16);
-  BlockWrite(StateFile,RowStepYTablePtr^,16);
-  BlockWrite(StateFile,ColumnTileXOffsetsPtr^,320);
-  BlockWrite(StateFile,RowTileXOffsetsPtr^,432);
-  BlockWrite(StateFile,ColumnTileYOffsetsPtr^,320);
-  BlockWrite(StateFile,RowTileYOffsetsPtr^,432);
+  BlockWrite(StateFile,SlopeRotationTablePtr^,SizeOf(TSlopeRotationRows));
+  BlockWrite(StateFile,RotatedUpperGroundTilesPtr^,SizeOf(TUpperGroundRotationRows));
+  BlockWrite(StateFile,RotatedLowerGroundTilesPtr^,SizeOf(TLowerGroundRotationRows));
+  BlockWrite(StateFile,RowStepXTablePtr^,SizeOf(TRowStepPairs));
+  BlockWrite(StateFile,RowStepYTablePtr^,SizeOf(TRowStepPairs));
+  BlockWrite(StateFile,ColumnTileXOffsetsPtr^,SizeOf(TColumnOffsetRows));
+  BlockWrite(StateFile,RowTileXOffsetsPtr^,SizeOf(TRowOffsetRows));
+  BlockWrite(StateFile,ColumnTileYOffsetsPtr^,SizeOf(TColumnOffsetRows));
+  BlockWrite(StateFile,RowTileYOffsetsPtr^,SizeOf(TRowOffsetRows));
   BlockWrite(StateFile,RenderSpanWidth,2);
   BlockWrite(StateFile,RenderHalfWidth,2);
   BlockWrite(StateFile,RenderObjectElevation,2);
@@ -15848,8 +15881,8 @@ begin
   BlockWrite(StateFile,RenderGroundKind,1);
   BlockWrite(StateFile,RenderStructureKind,1);
   BlockWrite(StateFile,RenderTileVariant,1);
-  BlockWrite(StateFile,RenderDamageRectsPtr^,792);
-  BlockWrite(StateFile,RenderOwnerMarkRectsPtr^,576);
+  BlockWrite(StateFile,RenderDamageRectsPtr^,SizeOf(TDamageRectangleWords));
+  BlockWrite(StateFile,RenderOwnerMarkRectsPtr^,SizeOf(TOwnerMarkRectangleWords));
 end;
 {$I+}""",
             "native 10:2eaa: write all eleven allocated calibration blocks and the thirteen Word/six Byte scalar fields, thirty transfers in native order, varFile4 and I-; System33:cbe selects DOS function40, not the read entrycb7; no new storage",
@@ -15857,17 +15890,28 @@ end;
         (
             "procedure ReadRenderState(var StateFile:File);",
             r"""procedure ReadRenderState(var StateFile:File);
+const
+  LastRotationIndex = 3;
+type
+  TSlopeRotationRows = array[0..LastRotationIndex,0..18]of Byte;
+  TUpperGroundRotationRows = array[0..LastRotationIndex,0..39]of Byte;
+  TLowerGroundRotationRows = array[0..LastRotationIndex,0..44]of Byte;
+  TRowStepPairs = array[0..LastRotationIndex,0..1]of Integer;
+  TColumnOffsetRows = array[0..LastRotationIndex,0..1,0..19]of Integer;
+  TRowOffsetRows = array[0..LastRotationIndex,0..1,0..26]of Integer;
+  TDamageRectangleWords = array[1..3,0..10,0..11]of Integer;
+  TOwnerMarkRectangleWords = array[1..3,1..8,0..11]of Integer;
 {$I-}
 begin
-  BlockRead(StateFile,SlopeRotationTablePtr^,76);
-  BlockRead(StateFile,RotatedUpperGroundTilesPtr^,160);
-  BlockRead(StateFile,RotatedLowerGroundTilesPtr^,180);
-  BlockRead(StateFile,RowStepXTablePtr^,16);
-  BlockRead(StateFile,RowStepYTablePtr^,16);
-  BlockRead(StateFile,ColumnTileXOffsetsPtr^,320);
-  BlockRead(StateFile,RowTileXOffsetsPtr^,432);
-  BlockRead(StateFile,ColumnTileYOffsetsPtr^,320);
-  BlockRead(StateFile,RowTileYOffsetsPtr^,432);
+  BlockRead(StateFile,SlopeRotationTablePtr^,SizeOf(TSlopeRotationRows));
+  BlockRead(StateFile,RotatedUpperGroundTilesPtr^,SizeOf(TUpperGroundRotationRows));
+  BlockRead(StateFile,RotatedLowerGroundTilesPtr^,SizeOf(TLowerGroundRotationRows));
+  BlockRead(StateFile,RowStepXTablePtr^,SizeOf(TRowStepPairs));
+  BlockRead(StateFile,RowStepYTablePtr^,SizeOf(TRowStepPairs));
+  BlockRead(StateFile,ColumnTileXOffsetsPtr^,SizeOf(TColumnOffsetRows));
+  BlockRead(StateFile,RowTileXOffsetsPtr^,SizeOf(TRowOffsetRows));
+  BlockRead(StateFile,ColumnTileYOffsetsPtr^,SizeOf(TColumnOffsetRows));
+  BlockRead(StateFile,RowTileYOffsetsPtr^,SizeOf(TRowOffsetRows));
   BlockRead(StateFile,RenderSpanWidth,2);
   BlockRead(StateFile,RenderHalfWidth,2);
   BlockRead(StateFile,RenderObjectElevation,2);
@@ -15887,8 +15931,8 @@ begin
   BlockRead(StateFile,RenderGroundKind,1);
   BlockRead(StateFile,RenderStructureKind,1);
   BlockRead(StateFile,RenderTileVariant,1);
-  BlockRead(StateFile,RenderDamageRectsPtr^,792);
-  BlockRead(StateFile,RenderOwnerMarkRectsPtr^,576);
+  BlockRead(StateFile,RenderDamageRectsPtr^,SizeOf(TDamageRectangleWords));
+  BlockRead(StateFile,RenderOwnerMarkRectsPtr^,SizeOf(TOwnerMarkRectangleWords));
 end;
 {$I+}""",
             "native 10:313a: read all eleven calibration allocations and thirteen Word/six Byte scalar fields, thirty transfers and varFile4/I-; actual System33:cb7 selects DOS3f, distinct from2eaa writecbe40; reuse existing storage and exact write-side ordering",
