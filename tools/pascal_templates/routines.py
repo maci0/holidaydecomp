@@ -29769,7 +29769,7 @@ begin
   begin
     Clear := True;
     Direction := AdjustOctantDirectionOnce(Integer(PActorStates(Slots)^[ActorIndex].KindSpecificSelector) +
-    Permutations.Rows[RandomRow, J]);
+      Permutations.Rows[RandomRow, J]);
     for I := 0 to 9 do
     begin
       Coords.TileX := PActorStates(Slots)^[ActorIndex].TileX + Word(Word(Directions.Steps[Direction, 0]) * I);
@@ -29787,7 +29787,7 @@ begin
       PActorStates(Slots)^[ActorIndex].KindSpecificTailWord := 9;
       PActorStates(Slots)^[ActorIndex].KindSpecificSelector :=
         AdjustOctantDirectionOnce(Integer(PActorStates(Slots)^[ActorIndex].KindSpecificSelector) +
-    Permutations.Rows[RandomRow, J]);
+          Permutations.Rows[RandomRow, J]);
       Found := True;
       Break;
     end;
@@ -29800,7 +29800,7 @@ begin
       Coords.Value := PLongIntValue(@PActorStates(Slots)^[ActorIndex].TileX)^;
       Clear := True;
       Direction := AdjustOctantDirectionOnce(Integer(PActorStates(Slots)^[ActorIndex].KindSpecificSelector) +
-    Permutations.Rows[RandomRow, J]);
+        Permutations.Rows[RandomRow, J]);
       for I := 0 to 4 do
       begin
         if (ReadBoundedTerrainBaseKind(Coords.TileX, Coords.TileY) <> 2) or
@@ -29817,7 +29817,7 @@ begin
         PActorStates(Slots)^[ActorIndex].KindSpecificTailWord := 4;
         PActorStates(Slots)^[ActorIndex].KindSpecificSelector :=
           AdjustOctantDirectionOnce(Integer(PActorStates(Slots)^[ActorIndex].KindSpecificSelector) +
-    Permutations.Rows[RandomRow, J]);
+            Permutations.Rows[RandomRow, J]);
         Found := True;
         Break;
       end;
