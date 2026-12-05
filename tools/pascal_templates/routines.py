@@ -24377,8 +24377,10 @@ begin
               GFX.NormalizeMapPoint(Position, Origin);
               AssignActorSlotFields(
                 ActorIndex,
-                Maps.Terrain51[DataVal.MapFacing, DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y)].X + Integer(Origin.X),
-                Maps.Terrain51[DataVal.MapFacing, DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y)].Y + Integer(Origin.Y),
+                Maps.StructureOffsets[DataVal.MapFacing, DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y)].X +
+                  Integer(Origin.X),
+                Maps.StructureOffsets[DataVal.MapFacing, DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y)].Y +
+                  Integer(Origin.Y),
                 26,
                 Word(-7),
                 0,
@@ -26082,12 +26084,14 @@ begin
     Slots)^[ActorIndex].SpriteIndex].Width div 2;
   HalfHeight := PAnimationSpriteDimensionTable(ActorSpriteMetricsTablePtr)^[PSignedActorSlots(
     Slots)^[ActorIndex].SpriteIndex].Height div 2;
-  PSignedActorSlots(Slots)^[ActorIndex].PixelOffsetX := Integer(PAnimationByteFrameGrid(Table)^[Maps.Frame40[DataVal.MapFacing,
-    PSignedActorSlots(Slots)^[ActorIndex].KindSpecificState],
+  PSignedActorSlots(Slots)^[ActorIndex].PixelOffsetX := Integer(
+    PAnimationByteFrameGrid(Table)^[Maps.FacingFrameRows[DataVal.MapFacing,
+      PSignedActorSlots(Slots)^[ActorIndex].KindSpecificState],
       Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue), 0]) -
       Integer(ActorSpriteHalfWidth);
-  PSignedActorSlots(Slots)^[ActorIndex].PixelOffsetY := Integer(PAnimationByteFrameGrid(Table)^[Maps.Frame40[DataVal.MapFacing,
-    PSignedActorSlots(Slots)^[ActorIndex].KindSpecificState],
+  PSignedActorSlots(Slots)^[ActorIndex].PixelOffsetY := Integer(
+    PAnimationByteFrameGrid(Table)^[Maps.FacingFrameRows[DataVal.MapFacing,
+      PSignedActorSlots(Slots)^[ActorIndex].KindSpecificState],
       Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue), 1]) -
       HalfHeight;
   Terrain := ReadBoundedTerrainBaseKind(PSignedActorSlots(Slots)^[ActorIndex].TileX,
@@ -26776,10 +26780,10 @@ begin
       51:
         begin
           GFX.NormalizeMapPoint(PActorPositionSlots(Slots)^[I].Position, Origin);
-          X := Maps.Terrain51[DataVal.MapFacing,
+          X := Maps.StructureOffsets[DataVal.MapFacing,
             ReadBoundedStructureTileKind(PSignedActorSlots(Slots)^[I].TileX, PSignedActorSlots(Slots)^[I].TileY)].X +
               Integer(Origin.X);
-          Y := Maps.Terrain51[DataVal.MapFacing,
+          Y := Maps.StructureOffsets[DataVal.MapFacing,
             ReadBoundedStructureTileKind(PSignedActorSlots(Slots)^[I].TileX, PSignedActorSlots(Slots)^[I].TileY)].Y +
               Integer(Origin.Y);
           PSignedActorSlots(Slots)^[I].TileX := X;
