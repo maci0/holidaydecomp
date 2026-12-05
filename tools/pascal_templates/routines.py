@@ -27770,11 +27770,11 @@ end;""",
             r"""procedure RenderConstructionPreview;
 type
   TPreviewActorView = packed record
-    X, Y: Integer;
+    TileX, TileY: Integer;
     Unknown04: array[0..5] of Byte;
     SpriteIndex: Integer;
     Unknown0C: array[0..9] of Byte;
-    Unknown16: Byte;
+    Visible: Byte;
     Unknown17: array[0..16] of Byte;
   end;
   TPreviewActorViews = array[0..0] of TPreviewActorView;
@@ -27790,13 +27790,13 @@ begin
         6: PPreviewActorViews(Slots)^[0].SpriteIndex := ToolPreviewState.AnimationFrame + 16;
         7: PPreviewActorViews(Slots)^[0].SpriteIndex := ToolPreviewState.AnimationFrame + 8;
       end;
-      ProjectedTileColumn := (PPreviewActorViews(Slots)^[0].X - Integer(ViewportOriginX) -
-        (PPreviewActorViews(Slots)^[0].Y - Integer(ViewportOriginY)) + 1000) div 2 - 500;
-      ProjectedTileRow := PPreviewActorViews(Slots)^[0].X - Integer(ViewportOriginX) +
-        (PPreviewActorViews(Slots)^[0].Y - Integer(ViewportOriginY));
-      ToolPreviewState.TileX := PPreviewActorViews(Slots)^[0].X;
-      ToolPreviewState.TileY := PPreviewActorViews(Slots)^[0].Y;
-      PPreviewActorViews(Slots)^[0].Unknown16 := 1;
+      ProjectedTileColumn := (PPreviewActorViews(Slots)^[0].TileX - Integer(ViewportOriginX) -
+        (PPreviewActorViews(Slots)^[0].TileY - Integer(ViewportOriginY)) + 1000) div 2 - 500;
+      ProjectedTileRow := PPreviewActorViews(Slots)^[0].TileX - Integer(ViewportOriginX) +
+        (PPreviewActorViews(Slots)^[0].TileY - Integer(ViewportOriginY));
+      ToolPreviewState.TileX := PPreviewActorViews(Slots)^[0].TileX;
+      ToolPreviewState.TileY := PPreviewActorViews(Slots)^[0].TileY;
+      PPreviewActorViews(Slots)^[0].Visible := 1;
       DrawSceneSprite(0, ToolPreviewState.TileX, ToolPreviewState.TileY, 0, 5, 2, 1);
     end;
     8..21:
@@ -27805,44 +27805,44 @@ begin
         goto AfterLoop;
       for ActorIndex := 1 to ToolPreviewState.ActorCount + 1 - 1 do
       begin
-        ProjectedTileColumn := (PPreviewActorViews(Slots)^[ActorIndex].X - Integer(ViewportOriginX) -
-          (PPreviewActorViews(Slots)^[ActorIndex].Y - Integer(ViewportOriginY)) + 1000) div 2 - 500;
-        ProjectedTileRow := PPreviewActorViews(Slots)^[ActorIndex].X - Integer(ViewportOriginX) +
-          (PPreviewActorViews(Slots)^[ActorIndex].Y - Integer(ViewportOriginY));
-        ToolPreviewState.TileX := PPreviewActorViews(Slots)^[ActorIndex].X;
-        ToolPreviewState.TileY := PPreviewActorViews(Slots)^[ActorIndex].Y;
-        PPreviewActorViews(Slots)^[ActorIndex].Unknown16 := 1;
+        ProjectedTileColumn := (PPreviewActorViews(Slots)^[ActorIndex].TileX - Integer(ViewportOriginX) -
+          (PPreviewActorViews(Slots)^[ActorIndex].TileY - Integer(ViewportOriginY)) + 1000) div 2 - 500;
+        ProjectedTileRow := PPreviewActorViews(Slots)^[ActorIndex].TileX - Integer(ViewportOriginX) +
+          (PPreviewActorViews(Slots)^[ActorIndex].TileY - Integer(ViewportOriginY));
+        ToolPreviewState.TileX := PPreviewActorViews(Slots)^[ActorIndex].TileX;
+        ToolPreviewState.TileY := PPreviewActorViews(Slots)^[ActorIndex].TileY;
+        PPreviewActorViews(Slots)^[ActorIndex].Visible := 1;
         DrawSceneSprite(ActorIndex, ToolPreviewState.TileX, ToolPreviewState.TileY, 0, 7, 4, 0);
       end;
     AfterLoop:
       if ActiveMapToolMode = 8 then
       begin
         PPreviewActorViews(Slots)^[0].SpriteIndex := ToolPreviewState.AnimationFrame + 60;
-        ProjectedTileColumn := (PPreviewActorViews(Slots)^[0].X - Integer(ViewportOriginX) -
-          (PPreviewActorViews(Slots)^[0].Y - Integer(ViewportOriginY)) + 1000) div 2 - 500;
-        ProjectedTileRow := PPreviewActorViews(Slots)^[0].X - Integer(ViewportOriginX) +
-          (PPreviewActorViews(Slots)^[0].Y - Integer(ViewportOriginY));
-        ToolPreviewState.TileX := PPreviewActorViews(Slots)^[0].X;
-        ToolPreviewState.TileY := PPreviewActorViews(Slots)^[0].Y;
-        PPreviewActorViews(Slots)^[0].Unknown16 := 1;
+        ProjectedTileColumn := (PPreviewActorViews(Slots)^[0].TileX - Integer(ViewportOriginX) -
+          (PPreviewActorViews(Slots)^[0].TileY - Integer(ViewportOriginY)) + 1000) div 2 - 500;
+        ProjectedTileRow := PPreviewActorViews(Slots)^[0].TileX - Integer(ViewportOriginX) +
+          (PPreviewActorViews(Slots)^[0].TileY - Integer(ViewportOriginY));
+        ToolPreviewState.TileX := PPreviewActorViews(Slots)^[0].TileX;
+        ToolPreviewState.TileY := PPreviewActorViews(Slots)^[0].TileY;
+        PPreviewActorViews(Slots)^[0].Visible := 1;
         DrawSceneSprite(0, ToolPreviewState.TileX, ToolPreviewState.TileY, 0, 5, 2, 0);
       end;
       if ActiveMapToolMode = 21 then
       begin
         PPreviewActorViews(Slots)^[0].SpriteIndex := ToolPreviewState.AnimationFrame + 68;
-        ProjectedTileColumn := (PPreviewActorViews(Slots)^[0].X - Integer(ViewportOriginX) -
-          (PPreviewActorViews(Slots)^[0].Y - Integer(ViewportOriginY)) + 1000) div 2 - 500;
-        ProjectedTileRow := PPreviewActorViews(Slots)^[0].X - Integer(ViewportOriginX) +
-          (PPreviewActorViews(Slots)^[0].Y - Integer(ViewportOriginY));
-        ToolPreviewState.TileX := PPreviewActorViews(Slots)^[0].X;
-        ToolPreviewState.TileY := PPreviewActorViews(Slots)^[0].Y;
-        PPreviewActorViews(Slots)^[0].Unknown16 := 1;
+        ProjectedTileColumn := (PPreviewActorViews(Slots)^[0].TileX - Integer(ViewportOriginX) -
+          (PPreviewActorViews(Slots)^[0].TileY - Integer(ViewportOriginY)) + 1000) div 2 - 500;
+        ProjectedTileRow := PPreviewActorViews(Slots)^[0].TileX - Integer(ViewportOriginX) +
+          (PPreviewActorViews(Slots)^[0].TileY - Integer(ViewportOriginY));
+        ToolPreviewState.TileX := PPreviewActorViews(Slots)^[0].TileX;
+        ToolPreviewState.TileY := PPreviewActorViews(Slots)^[0].TileY;
+        PPreviewActorViews(Slots)^[0].Visible := 1;
         DrawSceneSprite(0, ToolPreviewState.TileX, ToolPreviewState.TileY, 0, 5, 2, 0);
       end;
     end;
   end;
 end;""",
-            "candidate: complete 731-byte preview renderer; native case arm keeps signed range guards and exit jumps, four renderer calls, frame4, signed coordinates, actor stride40 and all return bytes preserved; known actor coordinates and sprite index named, unknown flag semantics retained; bindings checked independently, no stored Pascal verdict",
+            "candidate: complete 731-byte preview renderer; native case arm keeps signed range guards and exit jumps, four renderer calls, frame4, signed coordinates, actor stride40 and all return bytes preserved; actor tile coordinates, sprite index and visibility flag named; their offsets agree with the shared slot view; bindings checked independently, no stored Pascal verdict",
         ),
         (
             "procedure RestoreObjectBackgroundRects;",
