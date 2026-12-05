@@ -39,7 +39,8 @@ class BaumenuCreateTest(unittest.TestCase):
         (work / "MAP.PAS").write_text("unit MAP;interface\nvar\n" + "\n".join(declarations) + "\nimplementation\nend.\n")
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU,MAP;begin\n"
-                           "InspectPaths(BitmapPathHead,BitmapPathTail,MapScenarioSoundPathStorage,GameDataPathHead,GameDataPathTail,TextFilesDirectory,Pad4E8B,MusicDirectoryStorage);\n"
+                           "InspectPaths(BitmapPathHead,BitmapPathTail,MapScenarioSoundPathStorage,\n"
+                           "  GameDataPathHead,GameDataPathTail,TextFilesDirectory,Pad4E8B,MusicDirectoryStorage);\n"
                            "ProbeForm.FormCreate(nil);\nend.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=TIMEOUT, extra_args=("-$S-",))
         image, original = decompile.Image(result.exe_path), decompile.Image(ORIGINAL)

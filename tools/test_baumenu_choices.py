@@ -97,5 +97,8 @@ class BaumenuChoicesTest(unittest.TestCase):
         callers = (ROOT / "src/main/BACKGROU.PAS").read_text()
         start = callers.index("procedure RemoveScenarioBuildingChoices;")
         callers = callers[start:callers.index("\nend;", start) + 5]
-        self.assertEqual(len(re.findall(r"RemoveBuildMenuChoice\(\$[0-9A-F]+, BuildMenuFormPtr\^\);", callers)), 12)
+        self.assertEqual(
+            re.findall(r"RemoveBuildMenuChoice\((\d+), BuildMenuFormPtr\^\);", callers),
+            ["111", "113", "121", "126", "37", "60", "30", "29", "125", "35", "108", "110"],
+        )
         self.assertNotIn("RemoveBuildMenuChoice(", (ROOT / "src/main/DUMMY.PAS").read_text())
