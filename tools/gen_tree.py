@@ -5244,18 +5244,8 @@ def unit_source(
     interface_free = [row for row in free
                       if _declares_in_interface(row[0]) and not _near(row[2])]
 
-    if measured:
-        free_declarations = f"\n{measured}" + "".join(
-            (r"""
-{$F-}
-""" + decl + "\n{$F+}") if _near(note) else f"\n{decl}"
-            for decl, _body, note in interface_free)
-    else:
-        free_declarations = "".join(
-            (r"""
-{$F-}
-""" + decl + "\n{$F+}") if _near(note) else f"\n{decl}"
-            for decl, _body, note in interface_free)
+    free_declarations = (f"\n{measured}" if measured else "") + "".join(
+        f"\n{decl}" for decl, _body, _note in interface_free)
     free_bodies = "".join(
         (r"""
 {$F-}
