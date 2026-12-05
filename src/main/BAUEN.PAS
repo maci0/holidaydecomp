@@ -85,9 +85,9 @@ end;
 procedure InitializeActorBuildSeeds;
 type
   PPointerSlot = ^Pointer;
-  TConstructionCoords = array[2..2] of TBuildCoordinate;
+  TConstructionCoords = array[2..8] of TBuildCoordinate;
   PConstructionCoords = ^TConstructionCoords;
-  TConstructionStreams = array[2..2] of GFX.TCoordinateQueue;
+  TConstructionStreams = array[2..8] of GFX.TCoordinateQueue;
   PConstructionStreams = ^TConstructionStreams;
 var
   Player: Byte;
@@ -103,7 +103,6 @@ begin
       for Y := 1 to 250 do
         if TileOwnerIdMap^[X, Y] = Player then
         begin
-          { shortcut: one-row views retain native strides until allocation extents are recorded. }
           PConstructionCoords(MAP.AIConstruction.CandidatePoints)^[Player] := Coord;
           { Aliased stores preserve the native early exit from both for loops. }
           Coord.X := 250;
@@ -732,14 +731,13 @@ end;
 { ADDRESS: MAIN 0x001513f6 }
 function PrepareActorBuildSearchSeed(ActorIndex: Byte): Boolean;
 type
-  TActorBuildCoordinates = array[2..2] of TBuildCoordinate;
+  TActorBuildCoordinates = array[2..8] of TBuildCoordinate;
   PActorBuildCoordinates = ^TActorBuildCoordinates;
   PPActorBuildCoordinates = ^PActorBuildCoordinates;
 var
   SearchSeed: TBuildCoordinate;
   Found: Boolean;
 begin
-  { shortcut: unchecked one-row view until the coordinate table allocation extent is established. }
   SearchSeed := PPActorBuildCoordinates(@MAP.AIConstruction.CandidatePoints)^^[ActorIndex];
   Found := FindActorBuildSeedInRegion(ActorIndex, SearchSeed);
   if Found then
@@ -752,14 +750,13 @@ end;
 { ADDRESS: MAIN 0x00151454 }
 function FindActorBuildingPlacement(ActorIndex: Byte): Boolean;
 type
-  TActorBuildCoordinates = array[2..2] of TBuildCoordinate;
+  TActorBuildCoordinates = array[2..8] of TBuildCoordinate;
   PActorBuildCoordinates = ^TActorBuildCoordinates;
   PPActorBuildCoordinates = ^PActorBuildCoordinates;
 var
   BuildSite: TBuildCoordinate;
   Found: Boolean;
 begin
-  { shortcut: unchecked one-row view until the coordinate table allocation extent is established. }
   BuildSite := PPActorBuildCoordinates(@MAP.AIConstruction.SearchSeedPoints)^^[ActorIndex];
   Found := FindActorBuildSiteNearSeed(ActorIndex, BuildSite);
   if Found then
@@ -779,7 +776,7 @@ type
   end;
   TBuildFootprintTable = array[0..255] of TBuildFootprintView;
   PBuildFootprintTable = ^TBuildFootprintTable;
-  TFootprintRouteQueueRows = array[2..2] of GFX.TCoordinateQueuePointers;
+  TFootprintRouteQueueRows = array[2..8] of GFX.TCoordinateQueuePointers;
   PFootprintRouteQueueRows = ^TFootprintRouteQueueRows;
   PPFootprintRouteQueueRows = ^PFootprintRouteQueueRows;
   TConstructionTileSets = packed record
@@ -818,7 +815,7 @@ end;
 { ADDRESS: MAIN 0x0015163b }
 function TryActorConstruction(Actor: Byte): Word;
 type
-  TConstructionCoords = array[2..2] of TBuildCoordinate;
+  TConstructionCoords = array[2..8] of TBuildCoordinate;
   PConstructionCoords = ^TConstructionCoords;
   PPConstructionCoords = ^PConstructionCoords;
 var
@@ -1036,10 +1033,10 @@ end;
 { ADDRESS: MAIN 0x00151ded }
 function SelectQueuedBuildCandidate(Actor: Byte): Boolean;
 type
-  TConstructionCoords = array[2..2] of GFX.TMapPoint;
+  TConstructionCoords = array[2..8] of GFX.TMapPoint;
   PConstructionCoords = ^TConstructionCoords;
   PPConstructionCoords = ^PConstructionCoords;
-  TConstructionQueues = array[2..2] of GFX.TCoordinateQueue;
+  TConstructionQueues = array[2..8] of GFX.TCoordinateQueue;
   PConstructionQueues = ^TConstructionQueues;
   PPConstructionQueues = ^PConstructionQueues;
 var
@@ -1084,7 +1081,7 @@ end;
 { ADDRESS: MAIN 0x00151f44 }
 function TryPrepareQueuedBuildPosition(Actor: Byte): Boolean;
 type
-  TConstructionCoords = array[2..2] of TBuildCoordinate;
+  TConstructionCoords = array[2..8] of TBuildCoordinate;
   PConstructionCoords = ^TConstructionCoords;
   PPConstructionCoords = ^PConstructionCoords;
   PActorByteTableSlot = ^PActorByteTable;
@@ -1145,7 +1142,7 @@ const
   MinimumIslandTiles = 200;
   IslandSearchLimit = 100;
 type
-  TConstructionCoords = array[2..2] of TBuildCoordinate;
+  TConstructionCoords = array[2..8] of TBuildCoordinate;
   PConstructionCoords = ^TConstructionCoords;
   PPConstructionCoords = ^PConstructionCoords;
   PIslandRegionView = ^TIslandRegionView;
@@ -1196,7 +1193,7 @@ const
   MinimumIslandTiles = 200;
   IslandSearchLimit = 50;
 type
-  TConstructionCoords = array[2..2] of TBuildCoordinate;
+  TConstructionCoords = array[2..8] of TBuildCoordinate;
   PConstructionCoords = ^TConstructionCoords;
   PPConstructionCoords = ^PConstructionCoords;
   PIslandRegionView = ^TIslandRegionView;
