@@ -28912,7 +28912,7 @@ const
   TerrainTransitionsSize = 1 div Ord(SizeOf(TTerrainTransitions) = $194);
 var
   Index, Kind, Reserved0, Reserved1, Reserved2: Integer;
-  SoundReplayCountdowns: TSoundReplayCountdownView absolute MAP.SwapP22A;
+  SoundReplayCountdowns: TSoundReplayCountdownView absolute MAP.SoundReplayCountdownAnchor;
   TransitionPtr: Pointer absolute MAP.TransitionRowsStorage;
 begin
   for Index := 1 to SoundEffectCount do
@@ -32232,7 +32232,7 @@ begin
       StrPCopy(@FileName[0], GetSoundEffectFilePath(Byte(I)));
       Wave.Waves[I] := WaveMixOpenWave(Wave.MixSession, @FileName[0], 0, 0, 1);
       LoadedEffects[I] := Wave.Waves[I] <> 0;
-      PSoundReplayCountdownTable(@MAP.SwapP22A)^[I] := 0;
+      PSoundReplayCountdownTable(@MAP.SoundReplayCountdownAnchor)^[I] := 0;
     end;
     Error := WaveMixOpenChannel(Wave.MixSession, 0, 0, 1);
     if Error <> 0 then
@@ -32256,7 +32256,7 @@ begin
   begin
     if EffectIndex = $2B then EffectIndex := 3;
     if EffectIndex = $2C then EffectIndex := 2;
-    if PSoundReplayCountdownTable(@MAP.SwapP22A)^[EffectIndex] = 0 then
+    if PSoundReplayCountdownTable(@MAP.SoundReplayCountdownAnchor)^[EffectIndex] = 0 then
     begin
       Playback.Size := SizeOf(TWaveMixPlayParams);
       Playback.MixSession := PWaveMixerPlaybackView(@MAP.TileAnchorB)^.MixSession;
@@ -32266,7 +32266,7 @@ begin
       Playback.Channel := 0;
       Playback.Wave := PWaveMixerPlaybackView(@MAP.TileAnchorB)^.Waves[EffectIndex];
       WaveMixPlay(Playback);
-      PSoundReplayCountdownTable(@MAP.SwapP22A)^[EffectIndex] :=
+      PSoundReplayCountdownTable(@MAP.SoundReplayCountdownAnchor)^[EffectIndex] :=
         PSoundReplayDelayTable(@ReplayDelayTableBase)^[EffectIndex];
     end;
   end;

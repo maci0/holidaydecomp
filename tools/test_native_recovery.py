@@ -685,7 +685,7 @@ _LINKED_DATA = {
     0x14C5: ('Data1400', 0xC5), 0x14D1: ('Data1400', 0xD1),
     0x5FBE: ('MainMenuItemIndex', 0), 0x6334: ('WaveEffectsVolume', 0), 0x6336: ('WaveEffectsVolume', 2),
     0x651A: ('ModeButtonStates', 0), 0x6532: ('MainScreenFormPtr', 0), 0x662C: ('NewsVideoPlaying', 0),
-    0x723C: ('SwapP22A', -2),
+    0x723C: ('SoundReplayCountdownAnchor', -2),
     0x551E: ('PrimaryActorTileStateMap', 2), 0x5520: ('SecondaryActorTileStateMap', 0), 0x5522: ('SecondaryActorTileStateMap', 2),
     0x6FC6: ('CompactActorFrameTablePtr', 0), 0x6FC8: ('CompactActorFrameTablePtr', 2), 0x6FD8: ('Slots', 2),
     0x6FE6: ('ActorSpriteHalfWidth', 0), 0x6FE8: ('SpriteHalfHeightStorage', 0),

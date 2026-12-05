@@ -1982,7 +1982,7 @@ const
   TerrainTransitionsSize = 1 div Ord(SizeOf(TTerrainTransitions) = $194);
 var
   Index, Kind, Reserved0, Reserved1, Reserved2: Integer;
-  SoundReplayCountdowns: TSoundReplayCountdownView absolute MAP.SwapP22A;
+  SoundReplayCountdowns: TSoundReplayCountdownView absolute MAP.SoundReplayCountdownAnchor;
   TransitionPtr: Pointer absolute MAP.TransitionRowsStorage;
 begin
   for Index := 1 to SoundEffectCount do

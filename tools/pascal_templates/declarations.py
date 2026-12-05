@@ -3342,7 +3342,7 @@ var
   AIBuildStateText: string[255];
   MapWorkspacePointers: array[0..17] of Pointer;
   OverviewMapFormPtr: Pointer;
-  SwapP22A: TMapTilePoint;
+  SoundReplayCountdownAnchor: TMapTilePoint;
   SwapP22B: TMapTilePoint;
   TileAnchorB: array[0..259] of Byte;
   ContextHintFormSlot: TContextHintFormSlot absolute TileAnchorB;
