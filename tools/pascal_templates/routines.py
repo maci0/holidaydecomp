@@ -15831,13 +15831,14 @@ end;""",
             "procedure TStartOpponentCountSlider.Activate;",
             r"""procedure TStartOpponentCountSlider.Activate;
 begin
- DataVal.Data1400[120]:=Byte(Value);
- DataVal.Data1400[121]:=DataVal.Data1400[120]+1;
+ DataVal.ActorCountBytes[DATEN.ComputerOpponentCountIndex]:=Byte(Value);
+ DataVal.ActorCountBytes[DATEN.LastConfiguredActorIndex] :=
+  DataVal.ActorCountBytes[DATEN.ComputerOpponentCountIndex]+1;
  PStartModeControlsView(PStartFormSlot(@MAP.StartFormPtr)^)^.OpponentCountLabel.RestoreBackground(
   PStartModeControlsView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage,
   @PStartModeControlsView(PStartFormSlot(@MAP.StartFormPtr)^)^.BackgroundBitmap);
  PShortString(@PStartModeControlsView(PStartFormSlot(@MAP.StartFormPtr)^)^.OpponentCountTextBytes)
-   ^:=IntToStr(DataVal.Data1400[120]);
+   ^:=IntToStr(DataVal.ActorCountBytes[DATEN.ComputerOpponentCountIndex]);
  PStartModeControlsView(PStartFormSlot(@MAP.StartFormPtr)^)
    ^.OpponentCountLabel.Draw(PStartModeControlsView(PStartFormSlot(@MAP.StartFormPtr)^)^.StartImage);
 end;""",
@@ -16971,7 +16972,8 @@ begin
   DataVal.PNativeTextLabel(@Window.ThirdCreditNameLabel)^.Initialize('Rainer Michael', 0, 9, $AC, $4C, $8C, $18);
   DataVal.PNativeTextLabel(@Window.SecondaryWideLabel)^.Initialize('', 1, 9, 0, $68, $1A9, $F);
   DataVal.PNativeTextLabel(@Window.OpponentCountRowMiddleLabel)^.Initialize('', 0, 9, $AA, $DC, $B4, $10);
-  DataVal.PNativeTextLabel(@Window.OpponentCountLabel)^.Initialize(IntToStr(DataVal.Data1400[120]), 1, 9, $130, $DC,
+  DataVal.PNativeTextLabel(@Window.OpponentCountLabel)^.Initialize(
+    IntToStr(DataVal.ActorCountBytes[DATEN.ComputerOpponentCountIndex]), 1, 9, $130, $DC,
     $10, $10);
   DataVal.PNativeTextLabel(@Window.TerrainPresetRowLeftLabel)^.Initialize('', 0, 9, $AA, $F0, $55, $10);
   DataVal.PNativeTextLabel(@Window.TerrainPresetRowCenterLabel)^.Initialize('', 2, 9, $104, $F0, $34, $10);
@@ -17090,7 +17092,7 @@ begin
   begin
     Minimum := 0;
     Maximum := 7;
-    Value := DataVal.Data1400[120];
+    Value := DataVal.ActorCountBytes[DATEN.ComputerOpponentCountIndex];
   end;
   case DataVal.TerrainGeneratorMode of
     0: Window.Mode0ToggleSelected := 1;
@@ -17190,7 +17192,8 @@ begin
   DataVal.PNativeTextLabel(@Window.ThirdCreditNameLabel)^.Initialize('Rainer Michael', 0, 9, $AC, $4C, $8C, $18);
   DataVal.PNativeTextLabel(@Window.SecondaryWideLabel)^.Initialize('', 1, 9, 0, $68, $1A9, $F);
   DataVal.PNativeTextLabel(@Window.OpponentCountRowMiddleLabel)^.Initialize('', 0, 9, $AA, $DC, $B4, $10);
-  DataVal.PNativeTextLabel(@Window.OpponentCountLabel)^.Initialize(IntToStr(DataVal.Data1400[120]), 1, 9, $130, $DC,
+  DataVal.PNativeTextLabel(@Window.OpponentCountLabel)^.Initialize(
+    IntToStr(DataVal.ActorCountBytes[DATEN.ComputerOpponentCountIndex]), 1, 9, $130, $DC,
     $10, $10);
   DataVal.PNativeTextLabel(@Window.TerrainPresetRowLeftLabel)^.Initialize('', 0, 9, $AA, $F0, $55, $10);
   DataVal.PNativeTextLabel(@Window.TerrainPresetRowCenterLabel)^.Initialize('', 2, 9, $104, $F0, $34, $10);
@@ -17285,7 +17288,7 @@ begin
   begin
     Minimum := 0;
     Maximum := 7;
-    Value := DataVal.Data1400[120];
+    Value := DataVal.ActorCountBytes[DATEN.ComputerOpponentCountIndex];
   end;
   case DataVal.TerrainGeneratorMode of
     0: Window.Mode0ToggleSelected := 1;

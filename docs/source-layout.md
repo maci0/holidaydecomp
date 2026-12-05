@@ -81,6 +81,14 @@ order and stock start-form SDK providers restore its complete stored control
 payload and relocation records; the [control recovery finding](findings.md#native-control-layout-and-start-sdk-calls-2026-12-02)
 owns that evidence and its limits. START uses the observed `Start` identifier.
 
+START shares each text, constructor-state and mode-control record between
+editions. Field-level ENGLISH guards retain the native differences. The
+selected field order, widths and literal bounds are identical to the
+separate layouts in both profiles.
+
+Its opponent-count readers use the existing ActorCountBytes alias and
+named indices shared with session setup and state IO.
+
 START now interleaves its published handlers and free procedures in native
 order, calling the recovered UIBASE controls and stock form/timer setters.
 The [start-window finding](findings.md#native-start-window-controls-and-stock-setters-2026-12-02)
