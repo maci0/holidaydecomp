@@ -483,11 +483,12 @@ type
   PCurrentCaption = ^TCurrentCaption;
   TCommonCaptionTable = DATEN.TCommonMenuCaptions;
   PCommonCaptionTable = DATEN.PCommonMenuCaptions;
+  TContextHintRows = array[0..34] of string[30];
 begin
   GetMem(MAP.SharedTextPointers.CommonCaptionsPtr, SizeOf(DATEN.TCommonMenuCaptions));
   GetMem(MAP.SharedTextPointers.CurrencyTextPtr, SizeOf(String));
   GetMem(UnresolvedBuffer, 1224);
-  GetMem(ContextHints, 1085);
+  GetMem(ContextHints, SizeOf(TContextHintRows));
   LoadCommonTextResources;
   PCurrentCaption(MAP.SharedTextPointers.CurrencyTextPtr)^ :=
     PCommonCaptionTable(MAP.SharedTextPointers.CommonCaptionsPtr)^[5];
@@ -495,11 +496,13 @@ end;
 
 { ADDRESS: MAIN 0x00043f02 }
 procedure ReleaseCommonTextResources;
+type
+  TContextHintRows = array[0..34] of string[30];
 begin
   FreeMem(UnresolvedBuffer, 1224);
   FreeMem(MAP.SharedTextPointers.CommonCaptionsPtr, SizeOf(DATEN.TCommonMenuCaptions));
   FreeMem(MAP.SharedTextPointers.CurrencyTextPtr, SizeOf(String));
-  FreeMem(ContextHints, 1085);
+  FreeMem(ContextHints, SizeOf(TContextHintRows));
 end;
 
 { ADDRESS: MAIN 0x00043f47 }

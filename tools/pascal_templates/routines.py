@@ -7397,11 +7397,12 @@ type
   PCurrentCaption = ^TCurrentCaption;
   TCommonCaptionTable = DATEN.TCommonMenuCaptions;
   PCommonCaptionTable = DATEN.PCommonMenuCaptions;
+  TContextHintRows = array[0..34] of string[30];
 begin
   GetMem(MAP.SharedTextPointers.CommonCaptionsPtr, SizeOf(DATEN.TCommonMenuCaptions));
   GetMem(MAP.SharedTextPointers.CurrencyTextPtr, SizeOf(String));
   GetMem(UnresolvedBuffer, 1224);
-  GetMem(ContextHints, 1085);
+  GetMem(ContextHints, SizeOf(TContextHintRows));
   LoadCommonTextResources;
   PCurrentCaption(MAP.SharedTextPointers.CurrencyTextPtr)^ :=
     PCommonCaptionTable(MAP.SharedTextPointers.CommonCaptionsPtr)^[5];
@@ -7411,11 +7412,13 @@ end;""",
         (
             "procedure ReleaseCommonTextResources;",
             r"""procedure ReleaseCommonTextResources;
+type
+  TContextHintRows = array[0..34] of string[30];
 begin
   FreeMem(UnresolvedBuffer, 1224);
   FreeMem(MAP.SharedTextPointers.CommonCaptionsPtr, SizeOf(DATEN.TCommonMenuCaptions));
   FreeMem(MAP.SharedTextPointers.CurrencyTextPtr, SizeOf(String));
-  FreeMem(ContextHints, 1085);
+  FreeMem(ContextHints, SizeOf(TContextHintRows));
 end;""",
             "shape only: 20 instructions, 4 call(s), absolute address means it is not expressible",
         ),
@@ -9518,12 +9521,14 @@ end;
         (
             "procedure InitializeFontResources;",
             """procedure InitializeFontResources;
-type PShortString = ^String;
+type
+  PShortString = ^String;
+  TFontGlyphBytes = array[0..255] of Byte;
 begin
   MAP.FontBitmap := Pointer(Graphics.TBitmap.Create);
   Graphics.TBitmap(MAP.FontBitmap).LoadFromFile(MAP.BitmapDirectory + 'font.BMP');
-  GetMem(MAP.FontGlyphAdvances, 256);
-  GetMem(MAP.FontGlyphColumns, 256);
+  GetMem(MAP.FontGlyphAdvances, SizeOf(TFontGlyphBytes));
+  GetMem(MAP.FontGlyphColumns, SizeOf(TFontGlyphBytes));
   LoadFontMetrics;
 end;""",
             "hand-written: native allocations, releases and call order; complete strict comparison in docs/findings.md",
@@ -9531,10 +9536,12 @@ end;""",
         (
             "procedure ReleaseFontResources;",
             """procedure ReleaseFontResources;
+type
+  TFontGlyphBytes = array[0..255] of Byte;
 begin
   TObject(MAP.FontBitmap).Free;
-  FreeMem(MAP.FontGlyphAdvances, 256);
-  FreeMem(MAP.FontGlyphColumns, 256);
+  FreeMem(MAP.FontGlyphAdvances, SizeOf(TFontGlyphBytes));
+  FreeMem(MAP.FontGlyphColumns, SizeOf(TFontGlyphBytes));
 end;""",
             "hand-written: native call order and operand identities verified; measurements in docs/findings.md",
         ),
@@ -11693,7 +11700,7 @@ var FollowingNode: PFileNameNode;
 begin
   while PFileNameListHead(@MAP.FileMenuState.MapNameHead)^ <> nil do begin
     FollowingNode := PFileNameListHead(@MAP.FileMenuState.MapNameHead)^^.Next;
-    FreeMem(PFileNameListHead(@MAP.FileMenuState.MapNameHead)^, 260);
+    FreeMem(PFileNameListHead(@MAP.FileMenuState.MapNameHead)^, SizeOf(TFileNameNode));
     PFileNameListHead(@MAP.FileMenuState.MapNameHead)^ := FollowingNode;
   end;
 end;""",
@@ -11704,7 +11711,7 @@ end;""",
             r"""procedure PrependFileMenuMapName(FileName: string);
 var FileNameNode: PFileNameNode;
 begin
-  GetMem(FileNameNode, 260);
+  GetMem(FileNameNode, SizeOf(TFileNameNode));
   FileNameNode^.Next := PFileNameListHead(@MAP.FileMenuState.MapNameHead)^;
   FileNameNode^.Text := FileName;
   PFileNameListHead(@MAP.FileMenuState.MapNameHead)^ := FileNameNode;

@@ -1009,7 +1009,7 @@ var FollowingNode: PFileNameNode;
 begin
   while PFileNameListHead(@MAP.FileMenuState.MapNameHead)^ <> nil do begin
     FollowingNode := PFileNameListHead(@MAP.FileMenuState.MapNameHead)^^.Next;
-    FreeMem(PFileNameListHead(@MAP.FileMenuState.MapNameHead)^, 260);
+    FreeMem(PFileNameListHead(@MAP.FileMenuState.MapNameHead)^, SizeOf(TFileNameNode));
     PFileNameListHead(@MAP.FileMenuState.MapNameHead)^ := FollowingNode;
   end;
 end;
@@ -1021,7 +1021,7 @@ end;
 procedure PrependFileMenuMapName(FileName: string);
 var FileNameNode: PFileNameNode;
 begin
-  GetMem(FileNameNode, 260);
+  GetMem(FileNameNode, SizeOf(TFileNameNode));
   FileNameNode^.Next := PFileNameListHead(@MAP.FileMenuState.MapNameHead)^;
   FileNameNode^.Text := FileName;
   PFileNameListHead(@MAP.FileMenuState.MapNameHead)^ := FileNameNode;
