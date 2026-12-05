@@ -3257,7 +3257,7 @@ begin
  CloseFile(F);
  {$I+}
 end;""",
-            "shape only: 333 instructions, 77 call(s), absolute address means it is not expressible, near",
+            "historical shape analysis: 333 instructions, 77 call(s), near",
         ),
         (
             "procedure LoadEconomyLabelsAndPlayerNames;",
@@ -3302,7 +3302,7 @@ begin
  for I:=0 to 7 do DataVal.PlayerNames[I]:=DataVal.TileOwnerDisplayNames[I+1];
  {$I+}
 end;""",
-            "shape only: 202 instructions, 29 call(s), absolute address means it is not expressible",
+            "historical shape analysis: 202 instructions, 29 call(s)",
         ),
         (
             "procedure InitializeEconomyAndWindowTable;",
@@ -3336,7 +3336,7 @@ begin
  MAP.WindowUiState.References[15] := PPointerSlot(@MAP.MenuWindowOffset)^;
  MAP.WindowUiState.References[16] := PPointerSlot(@MAP.OverviewMapFormPtr)^;
 end;""",
-            "shape only: 84 instructions, 5 call(s), absolute address means it is not expressible",
+            "historical shape analysis: 84 instructions, 5 call(s)",
         ),
         (
             "procedure FreeEconomyModelBuffers;",
@@ -3351,7 +3351,7 @@ begin
   FreeMem(MAP.WindowUiState.AdvertisingCaptionsPtr, SizeOf(TAdvertisingCaptions));
   FreeMem(MAP.WindowUiState.RenovationCaptionsPtr, SizeOf(TRenovationCaptions));
 end;""",
-            "shape only: 16 instructions, 3 call(s), absolute address means it is not expressible",
+            "historical shape analysis: 16 instructions, 3 call(s)",
         ),
         (
             "procedure WriteWindowStates(var StateFile: file);",
@@ -3474,7 +3474,7 @@ begin
  {$I+}
  WriteWindowStates(StateFile);
 end;""",
-            "shape only: 305 instructions, 28 call(s), absolute address means it is not expressible, pops 2 word(s)",
+            "historical shape analysis: 305 instructions, 28 call(s), pops 2 word(s)",
         ),
         (
             "procedure ReadEconomyAndWindowStates(var StateFile:file);",
