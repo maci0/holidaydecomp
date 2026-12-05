@@ -2012,8 +2012,10 @@ begin
         G.OwnerLedgerRows[11,G.I]:=G.OwnerLedgerRows[11,G.I]+G.Temp;
         WORLDOBJ.AdjustActorBalance(G.Temp,Byte(G.I));
       end;
-      GELDMENU.AddFinanceAccountValue($68,-G.OwnerLedgerRows[8,1],@GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
-      GELDMENU.AddFinanceAccountValue($69,-G.OwnerLedgerRows[10,1],@GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
+      GELDMENU.AddFinanceAccountValue(FinanceAccountLedger8,-G.OwnerLedgerRows[8,1],
+        @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
+      GELDMENU.AddFinanceAccountValue(FinanceAccountLedger10,-G.OwnerLedgerRows[10,1],
+        @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
       GELDMENU.AddFinanceAccountValue(FinanceAccountPeriodLast,G.OwnerLedgerRows[9,1],
         @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
       GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
@@ -2239,10 +2241,14 @@ begin
         G.OwnerLedgerRows[11,G.I]:=G.OwnerLedgerRows[11,G.I]+G.Temp;
         WORLDOBJ.AdjustActorBalance(G.Temp,Byte(G.I));
       end;
-      GELDMENU.AddFinanceAccountValue($5F,G.OwnerLedgerRows[0,1],@GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
-      GELDMENU.AddFinanceAccountValue($63,-G.OwnerLedgerRows[4,1],@GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
-      GELDMENU.AddFinanceAccountValue($60,G.OwnerLedgerRows[1,1],@GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
-      GELDMENU.AddFinanceAccountValue($64,-G.OwnerLedgerRows[5,1],@GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
+      GELDMENU.AddFinanceAccountValue(FinanceAccountLedger0,G.OwnerLedgerRows[0,1],
+        @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
+      GELDMENU.AddFinanceAccountValue(FinanceAccountLedger4,-G.OwnerLedgerRows[4,1],
+        @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
+      GELDMENU.AddFinanceAccountValue(FinanceAccountLedger1,G.OwnerLedgerRows[1,1],
+        @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
+      GELDMENU.AddFinanceAccountValue(FinanceAccountLedger5,-G.OwnerLedgerRows[5,1],
+        @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
       GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
     end;
     34:begin
@@ -2644,10 +2650,14 @@ begin
         G.OwnerLedgerRows[11,G.I]:=G.OwnerLedgerRows[11,G.I]+G.Temp;
         WORLDOBJ.AdjustActorBalance(G.Temp,Byte(G.I));
       end;
-      GELDMENU.AddFinanceAccountValue($61,G.OwnerLedgerRows[2,1],@GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
-      GELDMENU.AddFinanceAccountValue($65,-G.OwnerLedgerRows[6,1],@GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
-      GELDMENU.AddFinanceAccountValue($62,G.OwnerLedgerRows[3,1],@GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
-      GELDMENU.AddFinanceAccountValue($66,-G.OwnerLedgerRows[7,1],@GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
+      GELDMENU.AddFinanceAccountValue(FinanceAccountLedger2,G.OwnerLedgerRows[2,1],
+        @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
+      GELDMENU.AddFinanceAccountValue(FinanceAccountLedger6,-G.OwnerLedgerRows[6,1],
+        @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
+      GELDMENU.AddFinanceAccountValue(FinanceAccountLedger3,G.OwnerLedgerRows[3,1],
+        @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
+      GELDMENU.AddFinanceAccountValue(FinanceAccountLedger7,-G.OwnerLedgerRows[7,1],
+        @GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
       GELDMENU.RefreshFinanceTotalsIfVisible(GELDMENU.PFinanceWindowStateView(FinanceMenuFormPtr)^);
 
     end;

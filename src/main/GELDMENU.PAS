@@ -85,6 +85,16 @@ const
   FinanceAccountArrayLow = $52;
   FinanceAccountPreviousTotal = $5E;
   FinanceAccountPeriodFirst = $5F;
+  FinanceAccountLedger0 = FinanceAccountPeriodFirst;
+  FinanceAccountLedger1 = $60;
+  FinanceAccountLedger2 = $61;
+  FinanceAccountLedger3 = $62;
+  FinanceAccountLedger4 = $63;
+  FinanceAccountLedger5 = $64;
+  FinanceAccountLedger6 = $65;
+  FinanceAccountLedger7 = $66;
+  FinanceAccountLedger8 = $68;
+  FinanceAccountLedger10 = $69;
   FinanceAccountPeriodLast = $6A;
   FinanceAccountPeriodTotal = $6B;
   FinanceAccountBalance = $6C;
