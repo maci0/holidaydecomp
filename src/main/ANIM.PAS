@@ -45,7 +45,7 @@ type
   TAnimationControlView = packed record
     Prefix: array[0..45] of Byte;
     Deltas: array[0..4] of TAnimationDirectionDelta;
-    Flag42: Byte;
+    UnresolvedControlFlag: Byte;
   end;
   { Typed span of the existing contiguous logical initialized copy, 3200..361F. }
   TAnimationLookupSpan = packed record
@@ -150,7 +150,7 @@ uses WinProcs, BACKGROU, DUMMY, DATEN, GFX, DARSTELL, SCHLUSS, EREIGN, OBJEKT, S
 procedure ClearAnimationControlFlag;
 var ControlData: TAnimationControlView absolute UBERMENU.Data3C00;
 begin
-  ControlData.Flag42 := 0;
+  ControlData.UnresolvedControlFlag := 0;
 end;
 
 { ADDRESS: MAIN 0x0011000c }
@@ -1095,7 +1095,7 @@ SOUND.PlaySoundEffect
             end;
             65:
             begin
-              ControlData.Flag42 := 1;
+              ControlData.UnresolvedControlFlag := 1;
               GFX.NormalizeMapPoint(Position, Origin);
               AssignActorSlotFields(
                 ActorIndex,

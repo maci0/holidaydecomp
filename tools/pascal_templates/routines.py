@@ -23808,7 +23808,7 @@ end;
             r"""procedure ClearAnimationControlFlag;
 var ControlData: TAnimationControlView absolute DataVal.Data3C00;
 begin
-  ControlData.Flag42 := 0;
+  ControlData.UnresolvedControlFlag := 0;
 end;""",
             "hand-written: reset logical initialized flag3C42 through a non-owning typed view of DataVal.Data3C00; ten native bytes, no callee",
         ),
@@ -24698,7 +24698,7 @@ begin
             end;
             65:
             begin
-              ControlData.Flag42 := 1;
+              ControlData.UnresolvedControlFlag := 1;
               GFX.NormalizeMapPoint(Position, Origin);
               AssignActorSlotFields(
                 ActorIndex,

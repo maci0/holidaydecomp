@@ -1692,7 +1692,7 @@ type
   TAnimationControlView = packed record
     Prefix: array[0..45] of Byte;
     Deltas: array[0..4] of TAnimationDirectionDelta;
-    Flag42: Byte;
+    UnresolvedControlFlag: Byte;
   end;
   { Typed span of the existing contiguous logical initialized copy, 3200..361F. }
   TAnimationLookupSpan = packed record
