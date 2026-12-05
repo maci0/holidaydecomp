@@ -407,14 +407,13 @@ end;
 { ADDRESS: MAIN 0x00070d3a }
 procedure DrawInfoGroup(Group: ShortInt; var Info: TInfoBoxState);
 type
-  { shortcut: mask/layout row counts are unresolved, size views when their initializer is recovered. }
-  TInfoGroupEntryMasks = array[0..0, 0..8] of Byte;
-  PInfoGroupEntryMasks = ^TInfoGroupEntryMasks;
+  TInfoBoxLayoutFlags = array[0..7, 0..8] of Byte;
+  PInfoBoxLayoutFlags = ^TInfoBoxLayoutFlags;
 var
   Entry: ShortInt;
 begin
   for Entry := 0 to 8 do
-    if PInfoGroupEntryMasks(MAP.InfoBoxTables.GroupButtonMasks)^[Group, Entry] <> 0 then
+    if PInfoBoxLayoutFlags(MAP.InfoBoxTables.GroupButtonMasks)^[Group, Entry] <> 0 then
       PlaceInfoBoxButton(Entry, Info);
   with PInfoGroupLayouts(MAP.InfoBoxTables.GroupLayouts)^[Group] do
   begin
@@ -771,11 +770,10 @@ end;
 { ADDRESS: MAIN 0x00071a75 }
 procedure DrawVisibleInfoBoxSections(var Info: TInfoBoxState);
 type
-  { shortcut: mask row counts are unresolved, size these views when their initializer is recovered. }
-  TModeTextRowMasks = array[0..0, 0..16] of Byte;
+  TModeTextRowMasks = array[0..14, 0..16] of Byte;
   PModeTextRowMasks = ^TModeTextRowMasks;
-  TModeGroupMasks = array[0..0, 0..7] of Byte;
-  PModeGroupMasks = ^TModeGroupMasks;
+  TInfoBoxEntryFlags = array[0..14, 0..7] of Byte;
+  PInfoBoxEntryFlags = ^TInfoBoxEntryFlags;
   TInfoBoxVisibilityView = packed record
     Pad0: array[0..384] of Byte;
     TextRowMasks: PModeTextRowMasks;
@@ -800,7 +798,7 @@ begin
       if (TileOwnerIdMap^[View.X, View.Y] <= 1) and (TerrainBaseKindMap^[View.X, View.Y] <> 2) then
       begin
         for GroupIndex := 0 to 7 do
-          if PModeGroupMasks(MAP.InfoBoxTables.ModeGroupMasks)^[View.DisplayMode, GroupIndex] <> 0 then
+          if PInfoBoxEntryFlags(MAP.InfoBoxTables.ModeGroupMasks)^[View.DisplayMode, GroupIndex] <> 0 then
             DrawInfoGroup(GroupIndex, Info);
       end
       else

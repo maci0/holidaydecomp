@@ -484,10 +484,11 @@ type
   TCommonCaptionTable = DATEN.TCommonMenuCaptions;
   PCommonCaptionTable = DATEN.PCommonMenuCaptions;
   TContextHintRows = array[0..34] of string[30];
+  TUnresolvedCommonTextBuffer = array[0..1223] of Byte;
 begin
   GetMem(MAP.SharedTextPointers.CommonCaptionsPtr, SizeOf(DATEN.TCommonMenuCaptions));
   GetMem(MAP.SharedTextPointers.CurrencyTextPtr, SizeOf(String));
-  GetMem(UnresolvedBuffer, 1224);
+  GetMem(UnresolvedBuffer, SizeOf(TUnresolvedCommonTextBuffer));
   GetMem(ContextHints, SizeOf(TContextHintRows));
   LoadCommonTextResources;
   PCurrentCaption(MAP.SharedTextPointers.CurrencyTextPtr)^ :=
@@ -498,8 +499,9 @@ end;
 procedure ReleaseCommonTextResources;
 type
   TContextHintRows = array[0..34] of string[30];
+  TUnresolvedCommonTextBuffer = array[0..1223] of Byte;
 begin
-  FreeMem(UnresolvedBuffer, 1224);
+  FreeMem(UnresolvedBuffer, SizeOf(TUnresolvedCommonTextBuffer));
   FreeMem(MAP.SharedTextPointers.CommonCaptionsPtr, SizeOf(DATEN.TCommonMenuCaptions));
   FreeMem(MAP.SharedTextPointers.CurrencyTextPtr, SizeOf(String));
   FreeMem(ContextHints, SizeOf(TContextHintRows));
