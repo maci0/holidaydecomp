@@ -26,6 +26,12 @@ a role, preserve published RTTI names, and verify that each batch preserves the
 matched bytes. The [naming rules](source-layout.md#rename-or-move) describe the
 first state and sound batch; unknown roles must stay explicit.
 
+The coordinate convention for `GFX.GetRegionIdAtCell` needs further tracing:
+`WORLDOBJ` has callers passing Y then X, while `SOUND` and `INFOBOXU` have
+callers passing values named X then Y. Trace the backing map and each caller's
+coordinate source before renaming its row and column parameters or treating
+these call sites as equivalent.
+
 ## Definitions of completion
 
 A source body existing, a form decoding, the compiler succeeding, matching windows, per-function byte equality and whole-game behavior are different milestones. [Evidence rules](evidence.md) and [measurement](measurement.md) define them. No percentage from one milestone substitutes for another.
