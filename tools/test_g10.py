@@ -493,7 +493,7 @@ class LaneBodiesTest(unittest.TestCase):
                           (ROOT / 'src/main/MAP.PAS').read_text(), re.S).group(0)
         mode_types = re.search(r'TModeButtonBounds = packed record.*?TModeBarGeometry = packed record.*?end;',
                                (ROOT / 'src/data/UIBASE.INC').read_text(), re.S).group(0)
-        source.write_text('unit BMATCHU;\n{$F+}\ninterface\nuses ExtCtrls,Graphics,WinProcs;\nprocedure Run;\nimplementation\ntype '+slots+'\n'+mode_types+'\nvar Gap12AA:array[0..19]of Byte;\nModeBarGeometry:TModeBarGeometry;\nGap131C:array[0..$4CC5]of Byte;\nMainMapCanvasHandle:Word;\nSharedBitmapStorage:array[0..69]of Byte;\nSharedBitmapSlots:TSharedBitmapSlots absolute SharedBitmapStorage;\nGap602A:array[0..31]of Byte;\nModeButtonCanvasStorage:array[0..1]of Byte;\nModeButtonCanvasHandle:Word absolute ModeButtonCanvasStorage;\nGap604C:array[0..$4E5]of Byte;\nMainScreenFormPtr:Pointer;\nAnchor:Word;\n'+body.replace('MAP.','').replace('DataVal.','')+
+        source.write_text('unit BMATCHU;\n{$F+}\ninterface\nuses WinTypes,ExtCtrls,Graphics,WinProcs;\nprocedure Run;\nimplementation\ntype '+slots+'\n'+mode_types+'\nvar Gap12AA:array[0..19]of Byte;\nModeBarGeometry:TModeBarGeometry;\nGap131C:array[0..$4CC5]of Byte;\nMainMapCanvasHandle:Word;\nSharedBitmapStorage:array[0..69]of Byte;\nSharedBitmapSlots:TSharedBitmapSlots absolute SharedBitmapStorage;\nGap602A:array[0..31]of Byte;\nModeButtonCanvasStorage:array[0..1]of Byte;\nModeButtonCanvasHandle:Word absolute ModeButtonCanvasStorage;\nGap604C:array[0..$4E5]of Byte;\nMainScreenFormPtr:Pointer;\nAnchor:Word;\n'+body.replace('MAP.','').replace('DataVal.','')+
                           f'\nprocedure Run;begin {name}(0);Anchor:=Ofs(MainMapCanvasHandle);end;\nend.\n')
         probes = byte_match.compile_probe(source,f'g10-button-{offset:04x}-test','Run;','-$S-')
         self.assertEqual(len(probes),2)
@@ -697,7 +697,7 @@ class LaneBodiesTest(unittest.TestCase):
         source.write_text(r"""unit BMATCHU;
 {$F+}
 interface
-uses ExtCtrls,Graphics,WinProcs;
+uses WinTypes,ExtCtrls,Graphics,WinProcs;
 type
   PCharPointerSlot = ^PChar;
   TTileKindView = packed record
@@ -1016,7 +1016,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         native_imports = parse_imports(native.native.path)
         body = next(b for d,b,_ in gen_tree._RECOVERED_FREE_BODIES[10] if d=='procedure ScrollMapView(X,Y:Integer);')
         source = ROOT/'.scratch/g10-scroll-view-test.pas'
-        source.write_text('unit BMATCHU;\ninterface\nuses ExtCtrls,Graphics,WinProcs;\nprocedure Run;\nimplementation\nvar Prefix:array[0..$7B]of Byte;MapFacingStorage:array[0..1]of Byte;\n Gap007E:array[0..$122B]of Byte;SlopeAndDisplayStorage:array[0..31]of Byte;\n PadData1200_00CA:array[0..115]of Byte;\n MapOrientationSetStorage:array[0..1]of Byte;\n MapOrientationSetFlag:Byte absolute MapOrientationSetStorage;\n UnresolvedFlagTail:array[0..9]of Byte;\n Gap134A:array[0..$4C97]of Byte;MainMapCanvasHandle:Word;\n Gap5FE4:array[0..$54D]of Byte;MainScreenFormPtr:Pointer;Anchor,Marker:Word;MapFacing:ShortInt absolute MapFacingStorage;\n{$F+}\nprocedure RenderFullMapView;begin Marker:=$2700;end;\nprocedure RedrawMapColumnRange(A,B:Integer);begin Marker:=$26C8;end;\nprocedure RedrawBottomMapRows(A:Integer);begin Marker:=$2697;end;\nprocedure RedrawTopMapRows(A:Integer);begin Marker:=$26AE;end;\n'+body.replace('DataVal.','')+
+        source.write_text('unit BMATCHU;\ninterface\nuses WinTypes,ExtCtrls,Graphics,WinProcs;\nprocedure Run;\nimplementation\nvar Prefix:array[0..$7B]of Byte;MapFacingStorage:array[0..1]of Byte;\n Gap007E:array[0..$122B]of Byte;SlopeAndDisplayStorage:array[0..31]of Byte;\n PadData1200_00CA:array[0..115]of Byte;\n MapOrientationSetStorage:array[0..1]of Byte;\n MapOrientationSetFlag:Byte absolute MapOrientationSetStorage;\n UnresolvedFlagTail:array[0..9]of Byte;\n Gap134A:array[0..$4C97]of Byte;MainMapCanvasHandle:Word;\n Gap5FE4:array[0..$54D]of Byte;MainScreenFormPtr:Pointer;Anchor,Marker:Word;MapFacing:ShortInt absolute MapFacingStorage;\n{$F+}\nprocedure RenderFullMapView;begin Marker:=$2700;end;\nprocedure RedrawMapColumnRange(A,B:Integer);begin Marker:=$26C8;end;\nprocedure RedrawBottomMapRows(A:Integer);begin Marker:=$2697;end;\nprocedure RedrawTopMapRows(A:Integer);begin Marker:=$26AE;end;\n'+body.replace('DataVal.','')+
                           '\nprocedure Run;begin ScrollMapView(1,0);Anchor:=Ofs(MainMapCanvasHandle);end;\nend.\n')
         probes = byte_match.compile_probe(source,'g10-scroll-view-test','Run;','-$S-')
         self.assertTrue(probes)
