@@ -226,9 +226,9 @@ end;
 { ADDRESS: MAIN 0x00110324 }
 procedure SpawnActorAtPosition(Position: LongInt; Kind: Word);
 type
-  TSpawnTrack = packed record Prefix: array[0..33] of Byte; Position: LongInt; Tail: Word; end;
-  TSpawnTracks = array[0..1600] of TSpawnTrack;
-  PSpawnTracks = ^TSpawnTracks;
+  TSpawnOriginSlot = packed record Prefix: array[0..33] of Byte; OriginPosition: LongInt; Tail: Word; end;
+  TSpawnOriginSlots = array[0..1600] of TSpawnOriginSlot;
+  PSpawnOriginSlots = ^TSpawnOriginSlots;
   TSpawnLookupView = packed record
     Prefix: array[0..1] of Byte;
     case Byte of
@@ -299,7 +299,7 @@ begin
                 PrimaryActorTileStateMap^[Integer(Point.X), Integer(Point.Y)] :=
                   Byte(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificState);
                 UpdateKind17To22SpriteOffsets(ActorIndex);
-                PSpawnTracks(Slots)^[ActorIndex].Position := SpawnOriginPosition;
+                PSpawnOriginSlots(Slots)^[ActorIndex].OriginPosition := SpawnOriginPosition;
                 MAP.SpawnOriginLowWord := UnassignedSpawnOrigin;
               end;
             end;
@@ -502,7 +502,7 @@ SOUND.PlaySoundEffect
               PSignedActorSlots(Slots)^[ActorIndex].KindSpecificState := 0;
               PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue := 0;
               PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := 291;
-              PSpawnTracks(Slots)^[ActorIndex].Position := Position;
+              PSpawnOriginSlots(Slots)^[ActorIndex].OriginPosition := Position;
               PSignedActorSlots(Slots)^[ActorIndex].KindSpecificFirstWord :=
                 LongInt(PSignedActorSlots(Slots)^[ActorIndex].TileX) + LongInt(Word(Random(5))) -
                 2;
@@ -512,7 +512,7 @@ SOUND.PlaySoundEffect
               PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX,
                 PSignedActorSlots(Slots)^[ActorIndex].TileY] :=
                 Byte(Kind);
-              PSpawnTracks(Slots)^[ActorIndex].Position := SpawnOriginPosition;
+              PSpawnOriginSlots(Slots)^[ActorIndex].OriginPosition := SpawnOriginPosition;
               MAP.SpawnOriginLowWord := UnassignedSpawnOrigin;
             end;
             33:
@@ -527,8 +527,8 @@ SOUND.PlaySoundEffect
               PSignedActorSlots(Slots)^[ActorIndex].KindSpecificState := 0;
               PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue := 0;
               PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := 299;
-              PSpawnTracks(Slots)^[ActorIndex].Position := Position;
-              PSpawnTracks(Slots)^[ActorIndex].Position := Position;
+              PSpawnOriginSlots(Slots)^[ActorIndex].OriginPosition := Position;
+              PSpawnOriginSlots(Slots)^[ActorIndex].OriginPosition := Position;
               PSignedActorSlots(Slots)^[ActorIndex].KindSpecificFirstWord :=
                 LongInt(PSignedActorSlots(Slots)^[ActorIndex].TileX) + LongInt(Word(Random(5))) -
                 2;
@@ -538,7 +538,7 @@ SOUND.PlaySoundEffect
               PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX,
                 PSignedActorSlots(Slots)^[ActorIndex].TileY] :=
                 Byte(Kind);
-              PSpawnTracks(Slots)^[ActorIndex].Position := SpawnOriginPosition;
+              PSpawnOriginSlots(Slots)^[ActorIndex].OriginPosition := SpawnOriginPosition;
               MAP.SpawnOriginLowWord := UnassignedSpawnOrigin;
             end;
             34, 35, 36:
@@ -549,7 +549,7 @@ SOUND.PlaySoundEffect
                 SpawnLookup.TerrainDelta[Terrain].X;
               PSignedActorSlots(Slots)^[ActorIndex].KindSpecificSecondWord := Integer(Point.Y) +
                 SpawnLookup.TerrainDelta[Terrain].Y;
-              PSpawnTracks(Slots)^[ActorIndex].Position := PActorPositionSlots(Slots)^[ActorIndex].Position;
+              PSpawnOriginSlots(Slots)^[ActorIndex].OriginPosition := PActorPositionSlots(Slots)^[ActorIndex].Position;
               PSignedActorSlots(Slots)^[ActorIndex].Kind := Byte(Kind);
               PSignedActorSlots(Slots)^[ActorIndex].UnresolvedByteBeforeOcclusion := 1;
               PSignedActorSlots(Slots)^[ActorIndex].SkipOcclusionAndTileCleanup := 0;
