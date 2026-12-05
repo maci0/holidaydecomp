@@ -4518,7 +4518,7 @@ begin
         PSessionControlTable(@MAP.WindowUiState.References)^[WindowIndex].Enabled := False;
     end;
 end;""",
-            "shape only: 34 instructions, 1 call(s), indexed absolute means it is not expressible, pops 1 word(s)",
+            "historical shape analysis: 34 instructions, 1 call(s), pops 1 word(s)",
         ),
         (
             "procedure RestoreWindowEnabledStates;",
@@ -4533,7 +4533,7 @@ begin
     if (I <> 11) and (I <> 10) then
       PSessionControlTable(@MAP.WindowUiState.References)^[I].Enabled := Boolean(MAP.WindowUiState.EnabledStates[I]);
 end;""",
-            "shape only: 25 instructions, 1 call(s), indexed absolute means it is not expressible",
+            "historical shape analysis: 25 instructions, 1 call(s)",
         ),
         (
             "procedure EnableGameWindowsIfUnblocked;",
@@ -4555,7 +4555,7 @@ begin
       if (I <> 11) and (I <> 10) then
         PSessionControlTable(@MAP.WindowUiState.References)^[I].Enabled := True;
 end;""",
-            "shape only: 27 instructions, 1 call(s), absolute address means it is not expressible",
+            "historical shape analysis: 27 instructions, 1 call(s)",
         ),
         (
             "procedure RestoreAndFocusGameWindows;",
@@ -4582,7 +4582,7 @@ begin
     PSessionControlTable(@MAP.WindowUiState.References)^[13].BringToFront;
   end;
 end;""",
-            "shape only: 38 instructions, 4 call(s), absolute address means it is not expressible",
+            "historical shape analysis: 38 instructions, 4 call(s)",
         ),
         (
             "procedure ActivateModeButton(ButtonIndex: ShortInt);",
@@ -4630,7 +4630,7 @@ end;""",
 begin
   ActivateModeButton(DataVal.ModeActivationButtonIndices[ModeIndex]);
 end;""",
-            "shape only: 8 instructions, 1 call(s), indexed absolute means it is not expressible, pops 1 word(s), near",
+            "historical shape analysis: 8 instructions, 1 call(s), pops 1 word(s), near",
         ),
         (
             "procedure RestoreBuildOrDefaultMode;",
@@ -4660,7 +4660,7 @@ begin
   end;
  MAP.DragPreviewActiveFlag:=0;
 end;""",
-            "shape only: 35 instructions, 5 call(s), absolute address means it is not expressible",
+            "historical shape analysis: 35 instructions, 5 call(s)",
         ),
         (
             "procedure DeactivateModeAndSelectDefault(PreviousButtonIndex: Byte);",
@@ -4670,7 +4670,7 @@ begin
   DeactivateModeButton(ShortInt(PreviousButtonIndex));
   ActivateModeButton(22);
 end;""",
-            "shape only: 10 instructions, 2 call(s), absolute address means it is not expressible, pops 1 word(s)",
+            "historical shape analysis: 10 instructions, 2 call(s), pops 1 word(s)",
         ),
         (
             "procedure DeactivateMappedModeButton(ModeIndex: Word);",
@@ -4684,7 +4684,7 @@ begin
   if TControl(MAP.BuildMenuFormPtr).Visible then
     BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).CollapseBuildMenu;
 end;""",
-            "shape only: 22 instructions, 3 call(s), indexed absolute means it is not expressible, pops 1 word(s), near",
+            "historical shape analysis: 22 instructions, 3 call(s), pops 1 word(s), near",
         ),
         (
             "procedure HandleModeButtonClick;",
@@ -4812,7 +4812,7 @@ end;
   end;
  end;
 end;""",
-            "shape only: 253 instructions, 48 call(s), absolute address means it is not expressible",
+            "historical shape analysis: 253 instructions, 48 call(s)",
         ),
         (
             "procedure ResetModeButtonStates;",
