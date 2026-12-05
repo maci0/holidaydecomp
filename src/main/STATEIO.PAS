@@ -146,7 +146,7 @@ begin
   BlockWrite(StateFile, RenderedTilePaintedStorage, 1);
   BlockWrite(StateFile, Pad608C, 2);
   BlockWrite(StateFile, UnknownMapSaveWord608E, 2);
-  BlockWrite(StateFile, UnknownMapSaveSpan6090, 671);
+  BlockWrite(StateFile, UnknownMapSaveSpan6090, SizeOf(UnknownMapSaveSpan6090));
   BlockWrite(StateFile, ActorUpdateFlags, 1);
   BlockWrite(StateFile, DATEN.MapImageWidthWord, 2);
   BlockWrite(StateFile, DATEN.MapImageHeightWord, 2);
@@ -267,7 +267,7 @@ begin
  BlockRead(StateFile,MAP.RenderedTilePaintedStorage,1);
  BlockRead(StateFile,MAP.Pad608C,2);
  BlockRead(StateFile,MAP.UnknownMapSaveWord608E,2);
- BlockRead(StateFile,MAP.UnknownMapSaveSpan6090,671);
+ BlockRead(StateFile,MAP.UnknownMapSaveSpan6090,SizeOf(MAP.UnknownMapSaveSpan6090));
  BlockRead(StateFile,DATEN.ActorUpdateFlags[0],1);
  BlockRead(StateFile,DATEN.MapImageWidthWord,2);
  BlockRead(StateFile,DATEN.MapImageHeightWord,2);

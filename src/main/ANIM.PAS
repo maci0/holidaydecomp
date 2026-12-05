@@ -3563,7 +3563,7 @@ procedure WriteAnimationState(var StateFile: file);
 type PPointerSlot = ^Pointer;
 var ControlData: TAnimationControlView absolute UBERMENU.Data3C00;
 begin
-  BlockWrite(StateFile, ControlData.Deltas, 20);
+  BlockWrite(StateFile, ControlData.Deltas, SizeOf(ControlData.Deltas));
   BlockWrite(StateFile, Slots^, SizeOf(TActorPositionSlots));
   BlockWrite(StateFile, Table^, SizeOf(TAnimationByteFrameGrid));
   BlockWrite(StateFile, PPointerSlot(@TransitionRowsStorage[0])^^, SizeOf(TAnimationByteRows));
@@ -3580,7 +3580,7 @@ procedure ReadAnimationState(var StateFile: file);
 type PPointerSlot = ^Pointer;
 var ControlData: TAnimationControlView absolute UBERMENU.Data3C00;
 begin
-  BlockRead(StateFile, ControlData.Deltas, 20);
+  BlockRead(StateFile, ControlData.Deltas, SizeOf(ControlData.Deltas));
   BlockRead(StateFile, Slots^, SizeOf(TActorPositionSlots));
   BlockRead(StateFile, Table^, SizeOf(TAnimationByteFrameGrid));
   BlockRead(StateFile, PPointerSlot(@TransitionRowsStorage[0])^^, SizeOf(TAnimationByteRows));

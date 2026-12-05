@@ -608,7 +608,7 @@ end;
 procedure WriteByteBuffer;
 begin
   {$I-}
-  BlockWrite(Stream, Buffer^, 256);
+  BlockWrite(Stream, Buffer^, SizeOf(String));
   {$I+}
 end;
 
@@ -616,7 +616,7 @@ end;
 procedure ReadByteBuffer;
 begin
   {$I-}
-  BlockRead(Stream, Buffer^, 256);
+  BlockRead(Stream, Buffer^, SizeOf(String));
   {$I+}
 end;
 

@@ -1289,13 +1289,13 @@ begin
   BlockWrite(F, Obj.ChoiceVariants^, SizeOf(TBuildMenuChoices));
   BlockWrite(F, Obj.BuildMode, 1);
   BlockWrite(F, Obj.MainMenuItem, 1);
-  BlockWrite(F, Obj.SelectedChoice, 24);
-  BlockWrite(F, Obj.SelectableCount, 24);
-  BlockWrite(F, Obj.ChoiceRotation, 12);
+  BlockWrite(F, Obj.SelectedChoice, SizeOf(TBuildMenuModeWords));
+  BlockWrite(F, Obj.SelectableCount, SizeOf(TBuildMenuModeWords));
+  BlockWrite(F, Obj.ChoiceRotation, SizeOf(TBuildMenuModeBytes));
   BlockWrite(F, Obj.CanRotateChoice, 1);
   BlockWrite(F, Obj.PressedControl, 1);
   BlockWrite(F, Obj.LayoutIndex, 1);
-  BlockWrite(F, Obj.FirstVisibleChoice^, 24);
+  BlockWrite(F, Obj.FirstVisibleChoice^, SizeOf(TBuildMenuModeWords));
   BlockWrite(F, Obj.TitleDoubleClick, 1);
   BlockWrite(F, Obj.ActiveToolLayoutShown, 1);
   {$I+}
@@ -1311,13 +1311,13 @@ begin
   BlockRead(F, Obj.ChoiceVariants^, SizeOf(TBuildMenuChoices));
   BlockRead(F, Obj.BuildMode, 1);
   BlockRead(F, Obj.MainMenuItem, 1);
-  BlockRead(F, Obj.SelectedChoice, 24);
-  BlockRead(F, Obj.SelectableCount, 24);
-  BlockRead(F, Obj.ChoiceRotation, 12);
+  BlockRead(F, Obj.SelectedChoice, SizeOf(TBuildMenuModeWords));
+  BlockRead(F, Obj.SelectableCount, SizeOf(TBuildMenuModeWords));
+  BlockRead(F, Obj.ChoiceRotation, SizeOf(TBuildMenuModeBytes));
   BlockRead(F, Obj.CanRotateChoice, 1);
   BlockRead(F, Obj.PressedControl, 1);
   BlockRead(F, Obj.LayoutIndex, 1);
-  BlockRead(F, Obj.FirstVisibleChoice^, 24);
+  BlockRead(F, Obj.FirstVisibleChoice^, SizeOf(TBuildMenuModeWords));
   BlockRead(F, Obj.TitleDoubleClick, 1);
   BlockRead(F, Obj.ActiveToolLayoutShown, 1);
   {$I+}

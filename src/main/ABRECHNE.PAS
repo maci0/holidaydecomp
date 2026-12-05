@@ -2374,7 +2374,7 @@ begin
   BlockRead(StateFile, Stream.Rate, 4);
   BlockRead(StateFile, Stream.Lower, SizeOf(Stream.Lower));
   BlockRead(StateFile, Stream.Upper, SizeOf(Stream.Upper));
-  BlockRead(StateFile, SavedBlock, 384);
+  BlockRead(StateFile, SavedBlock, SizeOf(TAccountingSaveBlock));
   BlockRead(StateFile, Bounds.Lower^, SizeOf(TAccountingBoundValues));
   BlockRead(StateFile, Bounds.Upper^, SizeOf(TAccountingBoundValues));
   BlockRead(StateFile, Bounds.PercentLower^, SizeOf(TAccountingBoundValues));
@@ -2413,7 +2413,7 @@ begin
   BlockWrite(StateFile, Stream.Rate, 4);
   BlockWrite(StateFile, Stream.Lower, SizeOf(Stream.Lower));
   BlockWrite(StateFile, Stream.Upper, SizeOf(Stream.Upper));
-  BlockWrite(StateFile, SavedBlock, 384);
+  BlockWrite(StateFile, SavedBlock, SizeOf(TAccountingSaveBlock));
   BlockWrite(StateFile, Bounds.Lower^, SizeOf(TAccountingBoundValues));
   BlockWrite(StateFile, Bounds.Upper^, SizeOf(TAccountingBoundValues));
   BlockWrite(StateFile, Bounds.PercentLower^, SizeOf(TAccountingBoundValues));

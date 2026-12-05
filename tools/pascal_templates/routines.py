@@ -132,7 +132,7 @@ begin
   BlockWrite(StateFile, RenderedTilePaintedStorage, 1);
   BlockWrite(StateFile, Pad608C, 2);
   BlockWrite(StateFile, UnknownMapSaveWord608E, 2);
-  BlockWrite(StateFile, UnknownMapSaveSpan6090, 671);
+  BlockWrite(StateFile, UnknownMapSaveSpan6090, SizeOf(UnknownMapSaveSpan6090));
   BlockWrite(StateFile, ActorUpdateFlags, 1);
   BlockWrite(StateFile, DataVal.MapImageWidthWord, 2);
   BlockWrite(StateFile, DataVal.MapImageHeightWord, 2);
@@ -256,7 +256,7 @@ begin
  BlockRead(StateFile,MAP.RenderedTilePaintedStorage,1);
  BlockRead(StateFile,MAP.Pad608C,2);
  BlockRead(StateFile,MAP.UnknownMapSaveWord608E,2);
- BlockRead(StateFile,MAP.UnknownMapSaveSpan6090,671);
+ BlockRead(StateFile,MAP.UnknownMapSaveSpan6090,SizeOf(MAP.UnknownMapSaveSpan6090));
  BlockRead(StateFile,DataVal.ActorUpdateFlags[0],1);
  BlockRead(StateFile,DataVal.MapImageWidthWord,2);
  BlockRead(StateFile,DataVal.MapImageHeightWord,2);
@@ -3000,7 +3000,7 @@ begin
   BlockRead(StateFile, Stream.Rate, 4);
   BlockRead(StateFile, Stream.Lower, SizeOf(Stream.Lower));
   BlockRead(StateFile, Stream.Upper, SizeOf(Stream.Upper));
-  BlockRead(StateFile, SavedBlock, 384);
+  BlockRead(StateFile, SavedBlock, SizeOf(TAccountingSaveBlock));
   BlockRead(StateFile, Bounds.Lower^, SizeOf(TAccountingBoundValues));
   BlockRead(StateFile, Bounds.Upper^, SizeOf(TAccountingBoundValues));
   BlockRead(StateFile, Bounds.PercentLower^, SizeOf(TAccountingBoundValues));
@@ -3041,7 +3041,7 @@ begin
   BlockWrite(StateFile, Stream.Rate, 4);
   BlockWrite(StateFile, Stream.Lower, SizeOf(Stream.Lower));
   BlockWrite(StateFile, Stream.Upper, SizeOf(Stream.Upper));
-  BlockWrite(StateFile, SavedBlock, 384);
+  BlockWrite(StateFile, SavedBlock, SizeOf(TAccountingSaveBlock));
   BlockWrite(StateFile, Bounds.Lower^, SizeOf(TAccountingBoundValues));
   BlockWrite(StateFile, Bounds.Upper^, SizeOf(TAccountingBoundValues));
   BlockWrite(StateFile, Bounds.PercentLower^, SizeOf(TAccountingBoundValues));
@@ -6007,13 +6007,13 @@ begin
   BlockWrite(F, Obj.ChoiceVariants^, SizeOf(TBuildMenuChoices));
   BlockWrite(F, Obj.BuildMode, 1);
   BlockWrite(F, Obj.MainMenuItem, 1);
-  BlockWrite(F, Obj.SelectedChoice, 24);
-  BlockWrite(F, Obj.SelectableCount, 24);
-  BlockWrite(F, Obj.ChoiceRotation, 12);
+  BlockWrite(F, Obj.SelectedChoice, SizeOf(TBuildMenuModeWords));
+  BlockWrite(F, Obj.SelectableCount, SizeOf(TBuildMenuModeWords));
+  BlockWrite(F, Obj.ChoiceRotation, SizeOf(TBuildMenuModeBytes));
   BlockWrite(F, Obj.CanRotateChoice, 1);
   BlockWrite(F, Obj.PressedControl, 1);
   BlockWrite(F, Obj.LayoutIndex, 1);
-  BlockWrite(F, Obj.FirstVisibleChoice^, 24);
+  BlockWrite(F, Obj.FirstVisibleChoice^, SizeOf(TBuildMenuModeWords));
   BlockWrite(F, Obj.TitleDoubleClick, 1);
   BlockWrite(F, Obj.ActiveToolLayoutShown, 1);
   {$I+}
@@ -6031,13 +6031,13 @@ begin
   BlockRead(F, Obj.ChoiceVariants^, SizeOf(TBuildMenuChoices));
   BlockRead(F, Obj.BuildMode, 1);
   BlockRead(F, Obj.MainMenuItem, 1);
-  BlockRead(F, Obj.SelectedChoice, 24);
-  BlockRead(F, Obj.SelectableCount, 24);
-  BlockRead(F, Obj.ChoiceRotation, 12);
+  BlockRead(F, Obj.SelectedChoice, SizeOf(TBuildMenuModeWords));
+  BlockRead(F, Obj.SelectableCount, SizeOf(TBuildMenuModeWords));
+  BlockRead(F, Obj.ChoiceRotation, SizeOf(TBuildMenuModeBytes));
   BlockRead(F, Obj.CanRotateChoice, 1);
   BlockRead(F, Obj.PressedControl, 1);
   BlockRead(F, Obj.LayoutIndex, 1);
-  BlockRead(F, Obj.FirstVisibleChoice^, 24);
+  BlockRead(F, Obj.FirstVisibleChoice^, SizeOf(TBuildMenuModeWords));
   BlockRead(F, Obj.TitleDoubleClick, 1);
   BlockRead(F, Obj.ActiveToolLayoutShown, 1);
   {$I+}
@@ -8660,7 +8660,7 @@ end;""",
             r"""procedure WriteByteBuffer;
 begin
   {$I-}
-  BlockWrite(Stream, Buffer^, 256);
+  BlockWrite(Stream, Buffer^, SizeOf(String));
   {$I+}
 end;""",
             "hand-written: fixed buffer wrapper recovered from complete native code and inspected runtime callees; strict byte comparison excluding call operands recorded in docs/findings.md",
@@ -8670,7 +8670,7 @@ end;""",
             r"""procedure ReadByteBuffer;
 begin
   {$I-}
-  BlockRead(Stream, Buffer^, 256);
+  BlockRead(Stream, Buffer^, SizeOf(String));
   {$I+}
 end;""",
             "hand-written: fixed buffer wrapper recovered from complete native code and inspected runtime callees; strict byte comparison excluding call operands recorded in docs/findings.md",
@@ -27047,7 +27047,7 @@ procedure WriteAnimationState(var StateFile: file);
 type PPointerSlot = ^Pointer;
 var ControlData: TAnimationControlView absolute DataVal.Data3C00;
 begin
-  BlockWrite(StateFile, ControlData.Deltas, 20);
+  BlockWrite(StateFile, ControlData.Deltas, SizeOf(ControlData.Deltas));
   BlockWrite(StateFile, Slots^, SizeOf(TActorPositionSlots));
   BlockWrite(StateFile, Table^, SizeOf(TAnimationByteFrameGrid));
   BlockWrite(StateFile, PPointerSlot(@TransitionRowsStorage[0])^^, SizeOf(TAnimationByteRows));
@@ -27066,7 +27066,7 @@ procedure ReadAnimationState(var StateFile: file);
 type PPointerSlot = ^Pointer;
 var ControlData: TAnimationControlView absolute DataVal.Data3C00;
 begin
-  BlockRead(StateFile, ControlData.Deltas, 20);
+  BlockRead(StateFile, ControlData.Deltas, SizeOf(ControlData.Deltas));
   BlockRead(StateFile, Slots^, SizeOf(TActorPositionSlots));
   BlockRead(StateFile, Table^, SizeOf(TAnimationByteFrameGrid));
   BlockRead(StateFile, PPointerSlot(@TransitionRowsStorage[0])^^, SizeOf(TAnimationByteRows));
