@@ -25635,7 +25635,7 @@ type
     Tail10: array[0..6] of Byte;
     Kind: Byte;
     OpaqueWord18: Word;
-    Value: LongInt;
+    KindSpecificValue: LongInt;
     Tail1E: array[0..9] of Byte;
   end;
   TRenderSlots = array[0..1600] of TRenderSlot;
@@ -26021,7 +26021,8 @@ begin
     end;
   end
   else GFX.DrawBitmapText(PAnimationMapWindowView(MAP.MainScreenFormPtr)^.MapImage, 1, Draw.ClipX, Draw.ClipY,
-    100, 0, 0, GFX.FormatScaledInteger(PRenderSlots(Slots)^[SpriteOrActorIndex].Value) + ' ' + Currency.Text^);
+    100, 0, 0, GFX.FormatScaledInteger(PRenderSlots(Slots)^[SpriteOrActorIndex].KindSpecificValue) +
+    ' ' + Currency.Text^);
 end;""",
             "native 17:3A19: direct GFX11A0 LongInt/string result; complete4285-byte body checked outside validated data/call operands, both case tables (60 words), space literal, Draw.Kind address and game providers checked against fresh-map owners; native frame and branches preserved",
         ),
