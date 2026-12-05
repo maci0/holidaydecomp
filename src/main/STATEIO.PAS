@@ -492,10 +492,10 @@ begin
   DATEN.InitialKind12Chance := $14;
   DATEN.GameSpeedPeriod := 4;
   DATEN.StatusMessageTicks := 0;
-  PWordValue(@UnresolvedHelpSettingBytes)^ := 0;
+  DATEN.UnresolvedHelpSetting := 0;
   ScheduledEventPhase := 0;
   DATEN.RestoreGameWindowsOnActivate := 0;
-  PWordValue(@LevelingMinHeightSeedBytes)^ := $14;
+  DATEN.LevelingMinHeightSeedSaveWord := $14;
   PWordValue(@RenderOptionStorage[0])^ := 1;
   RenderOptionStorage[2] := 0;
   PLongIntValue(@RenderOptionStorage[4])^ := 8;

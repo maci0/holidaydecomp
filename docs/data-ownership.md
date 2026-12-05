@@ -371,8 +371,9 @@ unchanged at two bytes for width and twelve for height and menu data.
 
 State IO and option initialization reuse the existing unsigned Word views
 for economy difficulty, initial kind-12 chance, status ticks, event phase,
-terrain mode and river count. Four duplicate save-only aliases are retired.
-Accounting, actor finance and START use the same EconomyDifficulty view.
+terrain mode, river count, help setting and leveling seed. Four duplicate
+save-only aliases are retired. Accounting, actor finance and START use the
+same EconomyDifficulty view. Context hints write UnresolvedHelpSetting.
 The timer keeps its signed tick view; wider preset and seed save views
 remain separate from their byte-sized runtime interpretations. These
 state transfers retain their original order and two-byte widths.

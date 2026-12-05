@@ -489,10 +489,10 @@ begin
   DataVal.InitialKind12Chance := $14;
   DataVal.GameSpeedPeriod := 4;
   DataVal.StatusMessageTicks := 0;
-  PWordValue(@UnresolvedHelpSettingBytes)^ := 0;
+  DataVal.UnresolvedHelpSetting := 0;
   ScheduledEventPhase := 0;
   DataVal.RestoreGameWindowsOnActivate := 0;
-  PWordValue(@LevelingMinHeightSeedBytes)^ := $14;
+  DataVal.LevelingMinHeightSeedSaveWord := $14;
   PWordValue(@RenderOptionStorage[0])^ := 1;
   RenderOptionStorage[2] := 0;
   PLongIntValue(@RenderOptionStorage[4])^ := 8;
@@ -13000,7 +13000,7 @@ begin
  TForm(@P).Height:=16;
  TControl(@P).BringToFront;
  end;
- PWordValue(@DataVal.UnresolvedHelpSettingBytes)^:=10;
+ DataVal.UnresolvedHelpSetting:=10;
 end;""",
             "shape only: 90 instructions, 10 call(s), indexed absolute means it is not expressible, pops 5 word(s)",
         ),

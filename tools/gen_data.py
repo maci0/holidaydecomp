@@ -159,6 +159,7 @@ LOGICAL_VIEWS = {
     0x0090: ('TerrainPresetColumnSaveWord', 'Word', 2),
     0x0094: ('InitialKind12Chance', 'Word', 2),
     0x0096: ('GameSpeedPeriod', 'LongInt', 4),
+    0x009C: ('UnresolvedHelpSetting', 'Word', 2),
     0x00A2: ('LevelingMinHeightSeedSaveWord', 'Word', 2),
     0x00A4: ('RenderOptionsSavePrefix', 'array[0..3] of Byte', 4),
     0x12BC: ('MapImageWidthWord', 'Word', 2),

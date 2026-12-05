@@ -483,6 +483,7 @@ var
   TerrainPresetColumnSaveWord: Word absolute TerrainPresetColumnBytes;
   InitialKind12Chance: Word absolute InitialKind12ChanceBytes;
   GameSpeedPeriod: LongInt absolute GameSpeedPeriodLowBytes;
+  UnresolvedHelpSetting: Word absolute UnresolvedHelpSettingBytes;
   LevelingMinHeightSeedSaveWord: Word absolute LevelingMinHeightSeedBytes;
   RenderOptionsSavePrefix: array[0..3] of Byte absolute RenderOptionStorage;
   MapImageWidthWord: Word absolute MapImageWidthBytes;
