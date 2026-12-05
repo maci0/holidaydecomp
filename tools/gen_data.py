@@ -1075,7 +1075,7 @@ def _data_layout(image):
     aliases.append("  ActorProcessingOptions: packed record ActorUpdatesEnabled, AnimationsEnabled: Byte; end"
                    " absolute ActorProcessingOptionBytes;")
     aliases.append("  StockInitializedBuildingKinds: TByteSet absolute BasePriceCappedBuildingKinds;")
-    aliases.append("  MapImageHeightSaveWord: Word absolute MapImageHeightWord;")
+    aliases.append("  PackedMapImageDimensions: LongInt absolute MapImageWidthBytes;")
     cells = {owner for _, _, owner in owners}
     for address, (view, size) in UNIT_VIEWS.items():
         assert NAMED_DATA_PIECES[address] in cells and address + size <= GAME_DATA_END, (view, address)

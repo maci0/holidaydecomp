@@ -356,6 +356,13 @@ contents. RestoreGameWindowsOnActivate names the first byte; the neighboring
 byte remains unresolved. Initialization, main-window startup and background
 activation use the same Byte alias.
 
+MapImageWidthWord and MapImageHeightWord expose the two native dimension
+words. PackedMapImageDimensions is their shared four-byte LongInt view:
+width occupies the low word and height the high word. Initialization keeps
+one packed store for 624 by 405; state IO keeps its separate two-byte
+transfers. The height-save alias is retired, and backing extents stay
+unchanged at two bytes for width and twelve for height and menu data.
+
 MAP.TMapDataGrid is a five-by-five array of Word, fifty bytes in total.
 InitializeMapDataGrids allocates eleven such grids into the existing G71F2
 pointer slots zero through ten, then LoadMapDataGrids fills them from

@@ -145,8 +145,8 @@ begin
   BlockWrite(StateFile, UnknownMapSaveWord608E, 2);
   BlockWrite(StateFile, UnknownMapSaveSpan6090, 671);
   BlockWrite(StateFile, ActorUpdateFlags, 1);
-  BlockWrite(StateFile, SlopeAndDisplayStorage[18], 2);
-  BlockWrite(StateFile, MapImageHeightSaveWord, 2);
+  BlockWrite(StateFile, DATEN.MapImageWidthWord, 2);
+  BlockWrite(StateFile, DATEN.MapImageHeightWord, 2);
   BlockWrite(StateFile, EconomyDifficultyBytes, 2);
   BlockWrite(StateFile, DragPreviewStartX, 4);
   BlockWrite(StateFile, DragPreviewEndCoordBits, 4);
@@ -499,6 +499,6 @@ begin
   PWordValue(@RenderOptionStorage[0])^ := 1;
   RenderOptionStorage[2] := 0;
   PLongIntValue(@RenderOptionStorage[4])^ := 8;
-  PLongIntValue(@SlopeAndDisplayStorage[18])^ := $01950270;
+  DATEN.PackedMapImageDimensions := (LongInt(405) shl 16) or 624;
 end;
 end.

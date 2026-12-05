@@ -50,6 +50,7 @@ def probe_source(root: Path) -> str:
         "const PanAnchorSizeCheck=1 div Ord(SizeOf(TMapPanAnchor)=4);\n"
         "  ActorOptionsSizeCheck=1 div Ord(SizeOf(DATEN.ActorProcessingOptions)=2);\n"
         "  GameSpeedSizeCheck=1 div Ord(SizeOf(DATEN.GameSpeedPeriod)=4);\n"
+        "  MapDimensionsSizeCheck=1 div Ord(SizeOf(DATEN.PackedMapImageDimensions)=4);\n"
         "  EndingScoreSizeCheck=1 div Ord(SizeOf(DATEN.TEndingScoreStateView)=6);\n  SessionLabelSizeCheck=1 div Ord(SizeOf(DATEN.TSessionLabelView)=258);\n"
         "  FileMenuInputSizeCheck=1 div Ord(SizeOf(DATMENU.TFileMenuControlView)=$4E0);\n"
         "var Slider:TBitmapSlider;Toggle:TBitmapToggle;State:TMainWindowStateView;\n"

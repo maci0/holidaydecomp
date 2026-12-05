@@ -2152,7 +2152,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(_game_pool_base(actual), 0x40)
         symbols, data_segment = _linked_symbols()
         for address, size, name in ((0x1202, 36, 'TerrainSlopeTableOffsets'), (0x1226, 152, 'SlopeCornerHeightDeltas'),
-                                    (0x12BE, 2, 'MapImageHeightSaveWord'), (0x199E, 180, 'NewsCategoryByMessageKind')):
+                                    (0x12BC, 4, 'PackedMapImageDimensions'), (0x12BE, 2, 'MapImageHeightWord'), (0x199E, 180, 'NewsCategoryByMessageKind')):
             with self.subTest(view=name):
                 self.assertEqual(symbols[name], (data_segment, address))
                 self.assertEqual(actual[address:address + size], native.at(address, size))

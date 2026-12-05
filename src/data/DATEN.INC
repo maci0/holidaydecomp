@@ -524,7 +524,7 @@ var
   ScenarioKindSets: packed record ResetAmount,Scenario11Objects:UIBASE.TByteSet;end absolute Data1400_L0038;
   ActorProcessingOptions: packed record ActorUpdatesEnabled, AnimationsEnabled: Byte; end absolute ActorProcessingOptionBytes;
   StockInitializedBuildingKinds: UIBASE.TByteSet absolute BasePriceCappedBuildingKinds;
-  MapImageHeightSaveWord: Word absolute MapImageHeightWord;
+  PackedMapImageDimensions: LongInt absolute MapImageWidthBytes;
 
 
 type
