@@ -11147,7 +11147,7 @@ begin
   if HasValidListSelection(PMapListSelectionView(@Self)^) then
     QueueSelectedMapLoad(PMapLoaderControlState(LoadGameFormPtr)^);
 end;""",
-            "shape only: 14 instructions, 2 call(s), absolute address means it is not expressible, pops 2 word(s)",
+            "historical shape analysis: 14 instructions, 2 call(s), pops 2 word(s)",
         ),
         (
             "function TLoaderMapList.HandlePointerEvent(PointerX,PointerY:Word;ShiftState:Byte;C:Pointer):Boolean;",
@@ -11236,7 +11236,7 @@ begin
     Head := FollowingNode;
   end;
 end;""",
-            "shape only: 20 instructions, 1 call(s), absolute address means it is not expressible, near",
+            "historical shape analysis: 20 instructions, 1 call(s), near",
         ),
         (
             "procedure PrependMapFileName(FileName, A1: Word);",
@@ -11250,7 +11250,7 @@ begin
   FileNameNode^.Text := FileName;
   Head := FileNameNode;
 end;""",
-            "shape only: 36 instructions, 2 call(s), absolute address means it is not expressible, pops 2 word(s), near",
+            "historical shape analysis: 36 instructions, 2 call(s), pops 2 word(s), near",
         ),
         (
             "function GetMapFileNameAt(FileIndex: Integer): string;",
@@ -11274,7 +11274,7 @@ begin
   else
     GetMapFileNameAt := Missing;
 end;""",
-            "shape only: 42 instructions, 2 call(s), absolute address means it is not expressible, pops 1 word(s), near",
+            "historical shape analysis: 42 instructions, 2 call(s), pops 1 word(s), near",
         ),
         (
             "procedure ScanMapFiles;",
@@ -11303,7 +11303,7 @@ begin
   end;
   Store.Count := Count;
 end;""",
-            "shape only: 61 instructions, 9 call(s), absolute address means it is not expressible, near",
+            "historical shape analysis: 61 instructions, 9 call(s), near",
         ),
         (
             "procedure PopulateMapLoaderList(var Loader: TMapLoaderControlState);",
@@ -11325,7 +11325,7 @@ begin
     FirstVisibleIndex := 1;
   end;
 end;""",
-            "shape only: 43 instructions, 3 call(s), absolute address means it is not expressible, pops 2 word(s)",
+            "historical shape analysis: 43 instructions, 3 call(s), pops 2 word(s)",
         ),
         (
             "procedure QueueSelectedMapLoad(var State: TMapLoaderControlState);",
@@ -11346,7 +11346,7 @@ begin
   PMapLoaderLoadTimer(BackgroundFormPtr)^.Timer.Enabled := True;
   CloseMapLoader(State);
 end;""",
-            "shape only: 52 instructions, 7 call(s), indexed absolute means it is not expressible, pops 2 word(s)",
+            "historical shape analysis: 52 instructions, 7 call(s), pops 2 word(s)",
         ),
         (
             "procedure TLadenForm.InitializeMapLoader;",
@@ -11393,7 +11393,7 @@ begin
   Show;
   BringToFront;
 end;""",
-            "shape only: 269 instructions, 30 call(s), indexed absolute means it is not expressible, pops 2 word(s)",
+            "historical shape analysis: 269 instructions, 30 call(s), pops 2 word(s)",
         ),
         (
             "procedure CloseMapLoader(var Loader: TMapLoaderControlState);",
@@ -11409,7 +11409,7 @@ begin
   PMapLoaderBitmapView(@Loader)^.BackgroundBitmapObject.Free;
   TForm(@Loader).Close;
 end;""",
-            "shape only: 17 instructions, 3 call(s), indexed absolute means it is not expressible, pops 2 word(s)",
+            "historical shape analysis: 17 instructions, 3 call(s), pops 2 word(s)",
         ),
     ],
     8: [
