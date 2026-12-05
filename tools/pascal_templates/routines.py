@@ -23037,7 +23037,7 @@ var
 begin
   Mode:=0;
   Selection:=0;
-  GetMem(Texts,2816);
+  GetMem(Texts,SizeOf(TMenuTextLines));
   GetMem(Entries,2004);
   LoadMenuText(@State);
   State.ScrollUpBitmap:=Graphics.TBitmap.Create;
@@ -23103,6 +23103,7 @@ end;""",
             "procedure ReleaseMenuResources(Window: Pointer);",
             r"""procedure ReleaseMenuResources(Window: Pointer);
 type
+  TMenuTextLines = array[0..10] of String[255];
   TMenuResourceView = packed record
     Pad0: array[0..383] of Byte;
     ButtonBitmaps: array[0..14] of TObject;
@@ -23114,7 +23115,7 @@ var
   TextLines: Pointer absolute MenuTextTablePointer;
   Entries: Pointer absolute MenuEntriesOffset;
 begin
-  FreeMem(TextLines, 2816);
+  FreeMem(TextLines, SizeOf(TMenuTextLines));
   FreeMem(Entries, 2004);
   PMenuResourceView(Window)^.ButtonBitmaps[0].Free;
   PMenuResourceView(Window)^.ButtonBitmaps[1].Free;
@@ -34379,6 +34380,8 @@ end;""",
         (
             "function RaiseTerrainVertexWithCost(X, Y: Integer; ActorIndex: Byte; var EditCost: LongInt): Word;",
             r"""function RaiseTerrainVertexWithCost(X, Y: Integer; ActorIndex: Byte; var EditCost: LongInt): Word;
+const
+  RaisedCellQueueBytes = 162;
 var
   EditResult: Word;
   PosY: Word;
@@ -34497,7 +34500,7 @@ var
   end;
 {$F+}
 begin
-  GetMem(RaisedCells, 162);
+  GetMem(RaisedCells, RaisedCellQueueBytes);
   RaisedCells^ := 0;
   PosX := X;
   PosY := Y;
@@ -34512,8 +34515,8 @@ begin
     else if TerrainHeightMap^[X, Y] > Pred(Pred(250 - Y)) then EditResult := 8
     else
     begin
-      GetMem(MapWorkspacePointers[TerrainEditHeightSlot], 1681);
-      GetMem(MapWorkspacePointers[TerrainEditStructureSlot], 1681);
+      GetMem(MapWorkspacePointers[TerrainEditHeightSlot], SizeOf(TLocalByteMask));
+      GetMem(MapWorkspacePointers[TerrainEditStructureSlot], SizeOf(TLocalByteMask));
       for ScanX := -20 to 20 do
         for ScanY := -20 to 20 do
           if (X + ScanX >= 0) and (X + ScanX <= 250) and (Y + ScanY >= 0)
@@ -34555,8 +34558,8 @@ begin
         RefreshOverviewMapArea(DirtyMinX, DirtyMinY, DirtyMaxX + 1, DirtyMaxY + 1, @UEMAP2.POverviewWindowView(
           OverviewMapFormPtr)^);
       end;
-      FreeMem(MapWorkspacePointers[TerrainEditHeightSlot], 1681);
-      FreeMem(MapWorkspacePointers[TerrainEditStructureSlot], 1681);
+      FreeMem(MapWorkspacePointers[TerrainEditHeightSlot], SizeOf(TLocalByteMask));
+      FreeMem(MapWorkspacePointers[TerrainEditStructureSlot], SizeOf(TLocalByteMask));
     end;
   end
   else
@@ -34567,7 +34570,7 @@ begin
     PLongIntValue(@BlockedTileX)^ := PLongIntValue(@PosX)^;
   end;
   RaiseTerrainVertexWithCost := EditResult;
-  FreeMem(RaisedCells, 162);
+  FreeMem(RaisedCells, RaisedCellQueueBytes);
 end;""",
             "Native 1071-byte costed raise operation, signed coordinates, frame 24 and implicit result; initialized redraw bounds; nested near bodies 107, 54, 361 and 677 bytes",
         ),
@@ -34660,8 +34663,8 @@ begin
     else if TerrainHeightMap^[VertexX, VertexY] > Pred(Pred(250 - VertexY)) then EditResult := 8
     else
     begin
-      GetMem(MapWorkspacePointers[TerrainEditHeightSlot], 1681);
-      GetMem(MapWorkspacePointers[TerrainEditStructureSlot], 1681);
+      GetMem(MapWorkspacePointers[TerrainEditHeightSlot], SizeOf(TLocalByteMask));
+      GetMem(MapWorkspacePointers[TerrainEditStructureSlot], SizeOf(TLocalByteMask));
       for ScanX := -20 to 20 do
         for ScanY := -20 to 20 do
           if (VertexX + ScanX >= 0) and (VertexX + ScanX <= 250) and (VertexY + ScanY >= 0)
@@ -34694,8 +34697,8 @@ begin
           end;
         UpdateTerrainSlopesInRect(DirtyMinX, DirtyMinY, DirtyMaxX, DirtyMaxY);
       end;
-      FreeMem(MapWorkspacePointers[TerrainEditHeightSlot], 1681);
-      FreeMem(MapWorkspacePointers[TerrainEditStructureSlot], 1681);
+      FreeMem(MapWorkspacePointers[TerrainEditHeightSlot], SizeOf(TLocalByteMask));
+      FreeMem(MapWorkspacePointers[TerrainEditStructureSlot], SizeOf(TLocalByteMask));
     end;
   end
   else
@@ -34874,8 +34877,8 @@ begin
       EditResult := 3
     else
     begin
-      GetMem(MapWorkspacePointers[TerrainEditHeightSlot], 1681);
-      GetMem(MapWorkspacePointers[TerrainEditStructureSlot], 1681);
+      GetMem(MapWorkspacePointers[TerrainEditHeightSlot], SizeOf(TLocalByteMask));
+      GetMem(MapWorkspacePointers[TerrainEditStructureSlot], SizeOf(TLocalByteMask));
       for ScanX := -20 to 20 do
         for ScanY := -20 to 20 do
           if GFX.IsValidMapPoint(X + ScanX, Y + ScanY) then
@@ -34917,8 +34920,8 @@ begin
         if TerrainHeightMap^[X, Y] = 0 then
           RemoveCellFromRegion(Byte(X), Byte(Y));
       end;
-      FreeMem(MapWorkspacePointers[TerrainEditHeightSlot], 1681);
-      FreeMem(MapWorkspacePointers[TerrainEditStructureSlot], 1681);
+      FreeMem(MapWorkspacePointers[TerrainEditHeightSlot], SizeOf(TLocalByteMask));
+      FreeMem(MapWorkspacePointers[TerrainEditStructureSlot], SizeOf(TLocalByteMask));
     end;
   end
   else
@@ -34998,8 +35001,8 @@ begin
       EditResult := 3
     else
     begin
-      GetMem(MapWorkspacePointers[TerrainEditHeightSlot], 1681);
-      GetMem(MapWorkspacePointers[TerrainEditStructureSlot], 1681);
+      GetMem(MapWorkspacePointers[TerrainEditHeightSlot], SizeOf(TLocalByteMask));
+      GetMem(MapWorkspacePointers[TerrainEditStructureSlot], SizeOf(TLocalByteMask));
       for ScanX := -20 to 20 do
         for ScanY := -20 to 20 do
           if GFX.IsValidMapPoint(VertexX + ScanX, VertexY + ScanY) then
@@ -35031,8 +35034,8 @@ begin
           end;
         UpdateTerrainSlopesInRect(DirtyMinX, DirtyMinY, DirtyMaxX, DirtyMaxY);
       end;
-      FreeMem(MapWorkspacePointers[TerrainEditHeightSlot], 1681);
-      FreeMem(MapWorkspacePointers[TerrainEditStructureSlot], 1681);
+      FreeMem(MapWorkspacePointers[TerrainEditHeightSlot], SizeOf(TLocalByteMask));
+      FreeMem(MapWorkspacePointers[TerrainEditStructureSlot], SizeOf(TLocalByteMask));
     end;
   end
   else
