@@ -369,6 +369,12 @@ one packed store for 624 by 405; state IO keeps its separate two-byte
 transfers. The height-save alias is retired, and backing extents stay
 unchanged at two bytes for width and twelve for height and menu data.
 
+MusicOptionsView is a packed two-byte TMusicOptionsState over the unchanged
+MusicOptionBytes initializer. Enabled is the Byte used by MIDI playback and
+the options toggle. UnresolvedSavedByte retains the preceding byte without
+assigning it an unsupported role. State IO transfers each byte separately,
+in the original order. Both bytes keep their original defaults.
+
 TerrainEventFlags is a packed three-byte view for low-terrain damage,
 random-tile damage and the kind-43–45 area effect. The first two bytes
 remain in TerrainEventFlagBytes; the third occupies the first byte of

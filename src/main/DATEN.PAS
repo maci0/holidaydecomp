@@ -20,6 +20,12 @@ const
 type
   TCommonMenuCaptions = array[0..CommonMenuCaptionCount - 1] of string;
   PCommonMenuCaptions = ^TCommonMenuCaptions;
+  TMusicOptionsState = packed record
+    UnresolvedSavedByte, Enabled: Byte;
+  end;
+const
+  MusicOptionsStateSizeCheck = 1 div Ord(SizeOf(TMusicOptionsState) = 2);
+type
   TTerrainEventFlags = packed record
     LowTerrainDamageActive, RandomTileDamageActive, Kind43To45AreaEffectActive: Byte;
   end;
@@ -1451,7 +1457,7 @@ type
  TSessionBuild=packed record Pad:array[0..$1FD]of Byte;Active:Byte;end;
  PSessionBuild=^TSessionBuild;
 begin
- if MusicOptionsView[1]=0 then
+ if MusicOptionsView.Enabled=0 then
   BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Close
  else BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Open;
  UEMAP2.ResetOverviewToLargeLayout(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
@@ -1511,7 +1517,7 @@ WAVEFX.SetWaveOutputVolume
 SOUND.SetWaveOutputVolume
 {$ENDIF}
 (MAP.WaveEffectsVolume);
- if MusicOptionsView[1]=0 then
+ if MusicOptionsView.Enabled=0 then
  begin
   BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Stop;
   BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Close;

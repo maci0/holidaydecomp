@@ -495,7 +495,7 @@ var
   GameOptionSaveBytes: array[0..31] of Byte absolute ActorProcessingOptionBytes;
   TerrainEventFlags: TTerrainEventFlags absolute TerrainEventFlagBytes;
   WaveAudioInstalled: Byte absolute GameFeatureFlags_L0002;
-  MusicOptionsView: array[0..1] of Byte absolute MusicOptionBytes;
+  MusicOptionsView: TMusicOptionsState absolute MusicOptionBytes;
   FinanceToggleSelection: Byte absolute FinanceSelectionFlagBytes;
   EconomyDifficulty: Word absolute EconomyDifficultyBytes;
   RestoreGameWindowsOnActivate: Byte absolute WindowActivationRestoreStorage;

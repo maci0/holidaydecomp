@@ -27,7 +27,7 @@ end;""",
         ),
         (
             "procedure WriteCoreGameState(var StateFile: file);",
-            """procedure WriteCoreGameState(var StateFile: file);
+            r"""procedure WriteCoreGameState(var StateFile: file);
 const
   TerrainGridBytes = 251 * 251;
   CoarseMapBytes = 126 * 126;
@@ -44,8 +44,8 @@ begin
   BlockWrite(StateFile, ActorUpdateFlags[1], 1);
   BlockWrite(StateFile, MapOverlayFlags, 1);
   BlockWrite(StateFile, MapOverlayFlags[1], 1);
-  BlockWrite(StateFile, MusicOptionBytes, 1);
-  BlockWrite(StateFile, MusicOptionBytes[1], 1);
+  BlockWrite(StateFile, DataVal.MusicOptionsView.UnresolvedSavedByte, 1);
+  BlockWrite(StateFile, DataVal.MusicOptionsView.Enabled, 1);
   BlockWrite(StateFile, GameFeatureFlags[1], 1);
   BlockWrite(StateFile, GameFeatureFlags, 1);
   BlockWrite(StateFile, NewsCategoryFlags01, 1);
@@ -151,7 +151,7 @@ end;""",
         ),
         (
             "procedure ReadCoreGameState(var StateFile:file);",
-            """procedure ReadCoreGameState(var StateFile:file);
+            r"""procedure ReadCoreGameState(var StateFile:file);
 const
   TerrainGridBytes = 251 * 251;
   CoarseMapBytes = 126 * 126;
@@ -168,8 +168,8 @@ begin
  BlockRead(StateFile,DataVal.ActorUpdateFlags[1],1);
  BlockRead(StateFile,DataVal.MapOverlayFlags[0],1);
  BlockRead(StateFile,DataVal.MapOverlayFlags[1],1);
- BlockRead(StateFile,DataVal.MusicOptionBytes[0],1);
- BlockRead(StateFile,DataVal.MusicOptionBytes[1],1);
+ BlockRead(StateFile,DataVal.MusicOptionsView.UnresolvedSavedByte,1);
+ BlockRead(StateFile,DataVal.MusicOptionsView.Enabled,1);
  BlockRead(StateFile,DataVal.GameFeatureFlags[1],1);
  BlockRead(StateFile,DataVal.GameFeatureFlags[0],1);
  BlockRead(StateFile,DataVal.NewsCategoryFlags01[0],1);
@@ -450,8 +450,8 @@ begin
   ActorUpdateFlags[1] := 1;
   OwnershipOverlayFlag := 0;
   MapOverlayFlags[1] := 1;
-  MusicOptionBytes[0] := 0;
-  MusicOptionBytes[1] := 1;
+  DataVal.MusicOptionsView.UnresolvedSavedByte := 0;
+  DataVal.MusicOptionsView.Enabled := 1;
   NewsCategory0Flag := 1;
   NewsCategoryFlags01[1] := 1;
   NewsCategory2Flag := 1;
@@ -4394,7 +4394,7 @@ type
  TSessionBuild=packed record Pad:array[0..$1FD]of Byte;Active:Byte;end;
  PSessionBuild=^TSessionBuild;
 begin
- if DataVal.MusicOptionsView[1]=0 then
+ if DataVal.MusicOptionsView.Enabled=0 then
   BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Close
  else BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Open;
  UEMAP2.ResetOverviewToLargeLayout(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
@@ -4444,7 +4444,7 @@ type
 begin
  BAUMENU.SetMidiOutputVolume(LongInt(MAP.MidiVolumeBits));
  SOUND.SetWaveOutputVolume(MAP.WaveEffectsVolume);
- if DataVal.MusicOptionsView[1]=0 then
+ if DataVal.MusicOptionsView.Enabled=0 then
  begin
   BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Stop;
   BACKGROU.THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Close;
@@ -6034,7 +6034,7 @@ var
   PreviousTrackIndex: Integer;
   Playlist: TMidiPlaylistNamesView absolute DataVal.Data3000;
 begin
-  if DataVal.MusicOptionBytes[1] <> 0 then
+  if DataVal.MusicOptionsView.Enabled <> 0 then
   begin
     if THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Position = MAP.SavedMusicPosition then
     begin
@@ -6073,7 +6073,7 @@ begin
   for TrackIndex := 0 to 6 do MAP.MusicTrackEnabledFlags[TrackIndex] := 1;
   MAP.SelectedMusicTrack := 0;
   MAP.SavedMusicPosition := 12345;
-  if DataVal.MusicOptionBytes[1] <> 0 then begin end;
+  if DataVal.MusicOptionsView.Enabled <> 0 then begin end;
 end;""",
             "native 3:37de: flags6ef2..6ef8=1, word6efa=0, long6efc=12345, retain5b gate; complete26-byte EndingMusicStateView view with offsets8/16/18, aligned base+2 fromG6EE8 and endG6F04 verified; complete54-byte extent",
         ),
@@ -6081,7 +6081,7 @@ end;""",
             "procedure CloseMidiPlayer;",
             r"""procedure CloseMidiPlayer;
 begin
-  if DataVal.MusicOptionBytes[1] <> 0 then begin
+  if DataVal.MusicOptionsView.Enabled <> 0 then begin
     THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Stop;
     THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Eject;
     THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Close;
@@ -6100,14 +6100,14 @@ type
 var
   Playlist: TMidiPlaylistNamesView absolute DataVal.Data3000;
 begin
-  if DataVal.MusicOptionBytes[1] = 0 then
+  if DataVal.MusicOptionsView.Enabled = 0 then
   begin
     MAP.SavedMusicPosition := 12345;
     THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.FileName := MAP.MusicDirectoryView.Directory +
       Playlist.TrackFileNames[MAP.SelectedMusicTrack];
     THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Open;
     THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Play;
-    DataVal.MusicOptionBytes[1] := 1;
+    DataVal.MusicOptionsView.Enabled := 1;
   end;
 end;""",
             "candidate: complete native3:3850 music start117 bytes; active byte5B, signed index6EFA and saved position6EFC through existing EndingMusicStateView; seven13-byte shortstrings at31D6 via non-owning Data3000 view crossing into contiguous Data3200; capacity144 music path inside Pad4E8C; stock media filename/Open/Play, no new owner or raw-match claim",
@@ -6116,10 +6116,10 @@ end;""",
             "procedure StopMusicPlayback;",
             r"""procedure StopMusicPlayback;
 begin
-  if DataVal.MusicOptionBytes[1] <> 0 then begin
+  if DataVal.MusicOptionsView.Enabled <> 0 then begin
     THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Stop;
     THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Close;
-    DataVal.MusicOptionBytes[1] := 0;
+    DataVal.MusicOptionsView.Enabled := 0;
   end;
 end;""",
             "native 3:38c5: MusicOptionBytes[1] gate, player at BackgroundFormPtr+188 stop/close, then clear gate; native25:1ee2 and1b18 complete bodies read; canonical THintergrund music field; complete49-byte extent",
@@ -17608,7 +17608,7 @@ begin
       if TrackNumber <> 6 then Track6SelectionToggle.ClearSelection(Pointer(bild));
       if TrackNumber <> 7 then Track7SelectionToggle.ClearSelection(Pointer(bild));
     end;
-    if DataVal.MusicOptionBytes[1] <> 0 then
+    if DataVal.MusicOptionsView.Enabled <> 0 then
     begin
       Music^.Player.Stop;
       Music^.Player.Eject;
@@ -17616,7 +17616,7 @@ begin
     end;
     SelectedTrack := TrackNumber - 1;
     Music^.Player.FileName := MAP.MusicDirectoryView.Directory + TrackData.Names[TrackNumber - 1];
-    if DataVal.MusicOptionBytes[1] <> 0 then
+    if DataVal.MusicOptionsView.Enabled <> 0 then
     begin
       Music^.Player.Open;
       Music^.Player.Play;
@@ -17878,7 +17878,7 @@ begin
   HELP.CollapseControlHeight(TControl(@PControlByte(MAP.ContextHintFormSlot.FormPointer)^));
   SCHIRM.PauseMainAnimationTimer;
   InitializeOptionsWindow;
-  MusicEnabledToggle.Selected := DataVal.MusicOptionBytes[1];
+  MusicEnabledToggle.Selected := DataVal.MusicOptionsView.Enabled;
   Track1EnabledToggle.Selected := MAP.MusicTrackEnabledFlags[0];
   Track2EnabledToggle.Selected := MAP.MusicTrackEnabledFlags[1];
   Track3EnabledToggle.Selected := MAP.MusicTrackEnabledFlags[2];
@@ -18575,7 +18575,7 @@ begin
  R.Image1.Show;
  R.FilmPlaying:=0;R.MovieExitMode:=0;
  SCHIRM.PauseMainAnimationTimer;
- R.MusicWasEnabled:=DataVal.MusicOptionBytes[1];
+ R.MusicWasEnabled:=DataVal.MusicOptionsView.Enabled;
  BAUMENU.StopMusicPlayback;
  HELP.CollapseControlHeight(TControl(@DATMENU.PByteValue(MAP.ContextHintFormSlot.FormPointer)^));
  MONITOR.CloseNewsMonitor;

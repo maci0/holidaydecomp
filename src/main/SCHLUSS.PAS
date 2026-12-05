@@ -520,7 +520,7 @@ begin
  R.Image1.Show;
  R.FilmPlaying:=0;R.MovieExitMode:=0;
  SCHIRM.PauseMainAnimationTimer;
- R.MusicWasEnabled:=DATEN.MusicOptionBytes[1];
+ R.MusicWasEnabled:=DATEN.MusicOptionsView.Enabled;
 
 {$IFDEF ENGLISH}
 MIDIPLAY.StopMusicPlayback

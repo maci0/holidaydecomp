@@ -58,8 +58,8 @@ begin
   BlockWrite(StateFile, ActorUpdateFlags[1], 1);
   BlockWrite(StateFile, MapOverlayFlags, 1);
   BlockWrite(StateFile, MapOverlayFlags[1], 1);
-  BlockWrite(StateFile, MusicOptionBytes, 1);
-  BlockWrite(StateFile, MusicOptionBytes[1], 1);
+  BlockWrite(StateFile, DATEN.MusicOptionsView.UnresolvedSavedByte, 1);
+  BlockWrite(StateFile, DATEN.MusicOptionsView.Enabled, 1);
   BlockWrite(StateFile, GameFeatureFlags[1], 1);
   BlockWrite(StateFile, GameFeatureFlags, 1);
   BlockWrite(StateFile, NewsCategoryFlags01, 1);
@@ -179,8 +179,8 @@ begin
  BlockRead(StateFile,DATEN.ActorUpdateFlags[1],1);
  BlockRead(StateFile,DATEN.MapOverlayFlags[0],1);
  BlockRead(StateFile,DATEN.MapOverlayFlags[1],1);
- BlockRead(StateFile,DATEN.MusicOptionBytes[0],1);
- BlockRead(StateFile,DATEN.MusicOptionBytes[1],1);
+ BlockRead(StateFile,DATEN.MusicOptionsView.UnresolvedSavedByte,1);
+ BlockRead(StateFile,DATEN.MusicOptionsView.Enabled,1);
  BlockRead(StateFile,DATEN.GameFeatureFlags[1],1);
  BlockRead(StateFile,DATEN.GameFeatureFlags[0],1);
  BlockRead(StateFile,DATEN.NewsCategoryFlags01[0],1);
@@ -453,8 +453,8 @@ begin
   ActorUpdateFlags[1] := 1;
   OwnershipOverlayFlag := 0;
   MapOverlayFlags[1] := 1;
-  MusicOptionBytes[0] := 0;
-  MusicOptionBytes[1] := 1;
+  DATEN.MusicOptionsView.UnresolvedSavedByte := 0;
+  DATEN.MusicOptionsView.Enabled := 1;
   NewsCategory0Flag := 1;
   NewsCategoryFlags01[1] := 1;
   NewsCategory2Flag := 1;

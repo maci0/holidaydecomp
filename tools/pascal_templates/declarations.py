@@ -1065,6 +1065,12 @@ type
 type
   TCommonMenuCaptions = array[0..CommonMenuCaptionCount - 1] of string;
   PCommonMenuCaptions = ^TCommonMenuCaptions;
+  TMusicOptionsState = packed record
+    UnresolvedSavedByte, Enabled: Byte;
+  end;
+const
+  MusicOptionsStateSizeCheck = 1 div Ord(SizeOf(TMusicOptionsState) = 2);
+type
   TTerrainEventFlags = packed record
     LowTerrainDamageActive, RandomTileDamageActive, Kind43To45AreaEffectActive: Byte;
   end;

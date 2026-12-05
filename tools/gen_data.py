@@ -172,7 +172,7 @@ LOGICAL_VIEWS = {
     0x0054: ("GameOptionSaveBytes", "array[0..31] of Byte", 32),
     0x0086: ("TerrainEventFlags", "DATEN.TTerrainEventFlags", 3),
     0x0062: ("WaveAudioInstalled", "Byte", 1),
-    0x005A: ("MusicOptionsView", "array[0..1] of Byte", 2),
+    0x005A: ("MusicOptionsView", "DATEN.TMusicOptionsState", 2),
     0x0072: ("FinanceToggleSelection", "Byte", 1),
     0x008C: ("EconomyDifficulty", "Word", 2),
     0x00A0: ("RestoreGameWindowsOnActivate", "Byte", 1),

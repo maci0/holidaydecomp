@@ -1673,7 +1673,7 @@ end;""",
       ^.Disabled[I]:=1;
     GELDMENU.ClearFinanceAccountValues(@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
     DataVal.NewsAudioAndPauseFlags[0]:=1;
-    DataVal.MusicOptionBytes[1]:=1;
+    DataVal.MusicOptionsView.Enabled:=1;
     case ShortInt(DataVal.ScenarioStateFlags[0])of
      1,2,3,4,5,6,7,8,11,13:BAUEN.InitializeActorBuildSeeds;
     end;
@@ -2002,7 +2002,7 @@ end;""",
       ^.Disabled[I]:=1;
     GELDMENU.ClearFinanceAccountValues(@GELDMENU.PFinanceWindowStateView(MAP.FinanceMenuFormPtr)^);
     DataVal.NewsAudioAndPauseFlags[0]:=1;
-    DataVal.MusicOptionBytes[1]:=1;
+    DataVal.MusicOptionsView.Enabled:=1;
     BAUEN.InitializeActorBuildSeeds;
     DATEN.ApplyAudioAndRefreshWindows;
    end;

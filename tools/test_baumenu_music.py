@@ -26,11 +26,17 @@ class BaumenuMusicTest(unittest.TestCase):
         work = ROOT / ".scratch/baumenu-music-test"
         work.mkdir(parents=True, exist_ok=True)
         data = flat_data_source()
+        music_type = re.search(r"TMusicOptionsState = packed record.*?end;",
+                               (ROOT / "src/main/DATEN.PAS").read_text(), re.S)[0]
+        music_view = re.search(r"^  MusicOptionsView: [^\n]*;", data, re.M)[0].replace(
+            "DATEN.TMusicOptionsState", "TMusicOptionsState")
         pieces = [re.search(r"^  " + name + r":.*?\);", data, re.M | re.S)[0]
                   for name in ("MusicOptionBytes", "Data3000", "Data3200_L0000")]
         # Only the raw prefix holds the tail of the seven music filenames.
         pieces[-1] = pieces[-1].replace("Data3200_L0000:", "Data3200:")
-        (work / "DATAVAL.PAS").write_text("unit DataVal;interface\nconst\n" + "\n".join(pieces) + "\nimplementation\nend.\n")
+        (work / "DATAVAL.PAS").write_text("unit DataVal;interface\ntype\n" + music_type
+                                          + "\nconst\n" + "\n".join(pieces)
+                                          + "\nvar\n" + music_view + "\nimplementation\nend.\n")
         maps = (ROOT / "src/main/MAP.PAS").read_text()
         names = ("HighScoreCaptionsPtr", "EndingFormPtr", "MusicTrackEnabledFlags", "SelectedMusicTrack",
                  "SavedMusicPosition", "ScaledMidiVolume", "Pad4E8C", "MusicDirectoryView", "BackgroundFormPtr")

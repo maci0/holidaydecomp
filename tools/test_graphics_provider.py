@@ -145,9 +145,8 @@ class GraphicsProviderTest(unittest.TestCase):
             self.assertEqual(rebuilt, stock)
 
     @unittest.skipUnless(
-        REFERENCE.is_file() and all((ROOT / "src/main" / name).is_file()
-                                   for name in ("HOLIDAY.RES", "DATAVAL.PAS", "POOLS.PAS", "TABLES.PAS")),
-        "local German game assets and generated data units required",
+        REFERENCE.is_file() and (ROOT / "src/main/HOLIDAY.RES").is_file(),
+        "local German reference and staged form resource required",
     )
     def test_actual_german_provider_extent_flags_and_retained_bodies(self):
         import decompile
@@ -157,8 +156,11 @@ class GraphicsProviderTest(unittest.TestCase):
             work = Path(temporary)
             with locked(ROOT, quiet=True):
                 for path in (ROOT / "src/main").iterdir():
-                    if path.is_file() and path.suffix.upper() in {".PAS", ".DPR", ".INC", ".RES"}:
+                    if (path.is_file() and path.suffix.upper() in {".PAS", ".DPR", ".INC", ".RES"}
+                            and path.name not in {"DATAVAL.PAS", "POOLS.PAS", "TABLES.PAS"}):
                         shutil.copyfile(path, work / path.name)
+                for name in ("DATAVAL.PAS", "POOLS.PAS", "TABLES.PAS"):
+                    self.assertFalse((work / name).exists(), name)
                 image, mapping = _compile(work, "HOLIDAY.DPR")
             source = (work / "GRAPHICS.PAS").read_text()
             owner, points, retained = self.check_provider(image, mapping, source)

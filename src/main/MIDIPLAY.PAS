@@ -44,7 +44,7 @@ var
   PreviousTrackIndex: Integer;
   Playlist: TMidiPlaylistNamesView absolute SCHLUSS.Data3000;
 begin
-  if DATEN.MusicOptionBytes[1] <> 0 then
+  if DATEN.MusicOptionsView.Enabled <> 0 then
   begin
     if THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Position = MAP.SavedMusicPosition then
     begin
@@ -81,13 +81,13 @@ begin
   for TrackIndex := 0 to 6 do MAP.MusicTrackEnabledFlags[TrackIndex] := 1;
   MAP.SelectedMusicTrack := 0;
   MAP.SavedMusicPosition := 12345;
-  if DATEN.MusicOptionBytes[1] <> 0 then begin end;
+  if DATEN.MusicOptionsView.Enabled <> 0 then begin end;
 end;
 
 { ADDRESS: ENGLISH 0x00023d45 }
 procedure CloseMidiPlayer;
 begin
-  if DATEN.MusicOptionBytes[1] <> 0 then begin
+  if DATEN.MusicOptionsView.Enabled <> 0 then begin
     THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Stop;
     THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Eject;
     THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Close;
@@ -104,24 +104,24 @@ type
 var
   Playlist: TMidiPlaylistNamesView absolute SCHLUSS.Data3000;
 begin
-  if DATEN.MusicOptionBytes[1] = 0 then
+  if DATEN.MusicOptionsView.Enabled = 0 then
   begin
     MAP.SavedMusicPosition := 12345;
     THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.FileName := MAP.MusicDirectoryView.Directory +
       Playlist.TrackFileNames[MAP.SelectedMusicTrack];
     THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Open;
     THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Play;
-    DATEN.MusicOptionBytes[1] := 1;
+    DATEN.MusicOptionsView.Enabled := 1;
   end;
 end;
 
 { ADDRESS: ENGLISH 0x00023df6 }
 procedure StopMusicPlayback;
 begin
-  if DATEN.MusicOptionBytes[1] <> 0 then begin
+  if DATEN.MusicOptionsView.Enabled <> 0 then begin
     THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Stop;
     THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.Close;
-    DATEN.MusicOptionBytes[1] := 0;
+    DATEN.MusicOptionsView.Enabled := 0;
   end;
 end;
 

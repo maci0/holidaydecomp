@@ -137,6 +137,10 @@ class BaumenuHitTest(unittest.TestCase):
                                       + state + "\nvar\n" + "\n".join(declarations)
                                       + "\nimplementation\nend.\n")
         data = flat_data_source()
+        music_type = re.search(r"TMusicOptionsState = packed record.*?end;",
+                               (ROOT / "src/main/DATEN.PAS").read_text(), re.S)[0]
+        music_view = re.search(r"^  MusicOptionsView: [^\n]*;", data, re.M)[0].replace(
+            "DATEN.TMusicOptionsState", "TMusicOptionsState")
         data_names = ("MusicOptionBytes",)
         # Logical views split a blob into _Lxxxx pieces; the full name is then a var alias over the first piece.
         constants = [p for name in data_names for p in re.findall(r"^  " + name + r"(?:_L[0-9A-F]{4})?: [^=\n]*= \(.*?\);", data, re.M | re.S)]
@@ -151,9 +155,9 @@ class BaumenuHitTest(unittest.TestCase):
                                (ROOT / "src/data/UIBASE.INC").read_text(), re.S).group(0)
         aliases.extend(("  Data1400:array[0..511]of Byte absolute Data1400Prefix;",
                         "  BuildMenuCycleKeys:TBuildMenuCycleKeys absolute BuildMenuCycleStorage;"))
-        (work / "DATAVAL.PAS").write_text("unit DataVal;interface\ntype\n" + cycle_type
+        (work / "DATAVAL.PAS").write_text("unit DataVal;interface\ntype\n" + cycle_type + "\n" + music_type
                                           + "\nconst\n" + "\n".join(constants)
-                                          + "\nvar\n" + "\n".join(aliases)
+                                          + "\nvar\n" + "\n".join([*aliases, music_view])
                                           + "\nimplementation\nend.\n")
         background = (ROOT / "src/main/BACKGROU.PAS").read_text()
         start = background.index("  THintergrund = class(TForm)")
