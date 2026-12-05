@@ -3525,7 +3525,7 @@ begin
   DataVal.PlayerRatingPenaltyFlag := 0;
   DataVal.MapOrientationSetFlag := 0;
 end;""",
-            "shape only: 7 instructions, 0 call(s), absolute address means it is not expressible",
+            "historical shape analysis: 7 instructions, 0 call(s)",
         ),
         (
             "function ComputePlayerRatingScore(ReservedInput: Word): LongInt;",
@@ -3550,7 +3550,7 @@ begin
  end;
  ComputePlayerRatingScore:=Score;
 end;""",
-            "shape only: 154 instructions, 22 call(s), absolute address means it is not expressible, pops 1 word(s)",
+            "historical shape analysis: 154 instructions, 22 call(s), pops 1 word(s)",
         ),
         (
             "procedure SetTileKind12(X, Y: Word);",
@@ -3571,7 +3571,7 @@ begin
  DARSTELL.RedrawMapRect(Y,X,1,1);
  UEMAP2.RefreshOverviewChangedArea(Y,X,1,1,@MAP.OverviewMapFormPtr^);
 end;""",
-            "shape only: 53 instructions, 5 call(s), indexed absolute means it is not expressible, pops 2 word(s)",
+            "historical shape analysis: 53 instructions, 5 call(s), pops 2 word(s)",
         ),
         (
             "procedure SetTileKind36(X, Y: Word; UnusedOwner: Byte);",
@@ -3644,7 +3644,7 @@ begin
     end;
  end;
 end;""",
-            "shape only: 133 instructions, 9 call(s), absolute address means it is not expressible",
+            "historical shape analysis: 133 instructions, 9 call(s)",
         ),
         (
             "procedure TButtonCallbacks.Draw(C: Pointer);",
@@ -4014,7 +4014,7 @@ begin
  end
  else if Actor=1 then GFX.ShowStatusMessage(14);
 end;""",
-            "shape only: 95 instructions, 8 call(s), absolute address means it is not expressible, pops 3 word(s)",
+            "historical shape analysis: 95 instructions, 8 call(s), pops 3 word(s)",
         ),
         (
             "function StepPriceUp(N: LongInt;Kind: Byte): LongInt;",
@@ -4041,7 +4041,7 @@ begin
  end;
  StepPriceUp:=R;
 end;""",
-            "shape only: 142 instructions, 6 call(s), absolute address means it is not expressible, pops 3 word(s)",
+            "historical shape analysis: 142 instructions, 6 call(s), pops 3 word(s)",
         ),
         (
             "function StepPriceDown(Price: LongInt): LongInt;",
