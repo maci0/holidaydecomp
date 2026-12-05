@@ -348,6 +348,7 @@ const
   EconomyModelStateSizeCheck = 1 div Ord(SizeOf(TEconomyModelStateView) = 32);
   SpriteBackgroundScratchSizeCheck = 1 div Ord(SizeOf(TSpriteBackgroundScratchView) = 60);
   AdditionalBitmapStorageSizeCheck = 1 div Ord(SizeOf(TAdditionalBitmapSlots) = 16);
+  UnassignedSpawnOrigin = $FFFF;
 
 var
 {$IFDEF ENGLISH}

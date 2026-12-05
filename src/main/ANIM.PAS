@@ -295,7 +295,7 @@ begin
                   Byte(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificState);
                 UpdateKind17To22SpriteOffsets(ActorIndex);
                 PSpawnTracks(Slots)^[ActorIndex].Position := SavedTrack;
-                MAP.SpawnOriginLowWord := $FFFF;
+                MAP.SpawnOriginLowWord := UnassignedSpawnOrigin;
               end;
             end;
             2:
@@ -508,7 +508,7 @@ SOUND.PlaySoundEffect
                 PSignedActorSlots(Slots)^[ActorIndex].TileY] :=
                 Byte(Kind);
               PSpawnTracks(Slots)^[ActorIndex].Position := SavedTrack;
-              MAP.SpawnOriginLowWord := $FFFF;
+              MAP.SpawnOriginLowWord := UnassignedSpawnOrigin;
             end;
             33:
             begin
@@ -534,7 +534,7 @@ SOUND.PlaySoundEffect
                 PSignedActorSlots(Slots)^[ActorIndex].TileY] :=
                 Byte(Kind);
               PSpawnTracks(Slots)^[ActorIndex].Position := SavedTrack;
-              MAP.SpawnOriginLowWord := $FFFF;
+              MAP.SpawnOriginLowWord := UnassignedSpawnOrigin;
             end;
             34, 35, 36:
             begin
@@ -1721,7 +1721,7 @@ type
 begin
   PLongIntValue(@SpawnOriginLowWord)^ := OriginPosition;
   SpawnActorAtPosition(MAP.PLongIntValue(@SpawnX)^, ActorKind);
-  if SpawnOriginLowWord = $FFFF then
+  if SpawnOriginLowWord = UnassignedSpawnOrigin then
     TrySpawnOriginLinkedActor := True
   else
     TrySpawnOriginLinkedActor := False;
