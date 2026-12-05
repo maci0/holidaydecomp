@@ -2998,10 +2998,10 @@ begin
   BlockRead(StateFile, Stream.Lower, 44);
   BlockRead(StateFile, Stream.Upper, 44);
   BlockRead(StateFile, SavedBlock, 384);
-  BlockRead(StateFile, Bounds.Lower^, 152);
-  BlockRead(StateFile, Bounds.Upper^, 152);
-  BlockRead(StateFile, Bounds.PercentLower^, 152);
-  BlockRead(StateFile, Bounds.PercentUpper^, 152);
+  BlockRead(StateFile, Bounds.Lower^, SizeOf(TAccountingBoundValues));
+  BlockRead(StateFile, Bounds.Upper^, SizeOf(TAccountingBoundValues));
+  BlockRead(StateFile, Bounds.PercentLower^, SizeOf(TAccountingBoundValues));
+  BlockRead(StateFile, Bounds.PercentUpper^, SizeOf(TAccountingBoundValues));
 end;
 {$I+}""",
             "native 1:539f: thirteen untyped-file block reads, 1099-byte stream with mutable header, mark/tick, calibration fields, opaque384-byte span and four152-byte vectors; existing canonical storage views only, I/O checks disabled; complete289-byte probe147/147 shapes F1 1.00; every byte outside four DS root operands, nine verified buffer-address immediates and13 far calls agrees; all13 global addresses checked relativeMapShift22, payload counts and varFile ABI literal; initialized header004c differs upstream encoded2/logical80, no data verdict",
@@ -3039,10 +3039,10 @@ begin
   BlockWrite(StateFile, Stream.Lower, 44);
   BlockWrite(StateFile, Stream.Upper, 44);
   BlockWrite(StateFile, SavedBlock, 384);
-  BlockWrite(StateFile, Bounds.Lower^, 152);
-  BlockWrite(StateFile, Bounds.Upper^, 152);
-  BlockWrite(StateFile, Bounds.PercentLower^, 152);
-  BlockWrite(StateFile, Bounds.PercentUpper^, 152);
+  BlockWrite(StateFile, Bounds.Lower^, SizeOf(TAccountingBoundValues));
+  BlockWrite(StateFile, Bounds.Upper^, SizeOf(TAccountingBoundValues));
+  BlockWrite(StateFile, Bounds.PercentLower^, SizeOf(TAccountingBoundValues));
+  BlockWrite(StateFile, Bounds.PercentUpper^, SizeOf(TAccountingBoundValues));
 end;
 {$I+}""",
             "native 1:54c0: thirteen untyped-file block writes, 1099-byte stream with mutable header, mark/tick, calibration fields, opaque384-byte span and four152-byte vectors; existing canonical storage views only, I/O checks disabled; complete289-byte probe147/147 shapes F1 1.00; all bytes outside four DS operands, nine buffer-address immediates and13 far calls agree; all13 addresses checked relativeMapShift22; mutable byte, opaque span and counts literal; initialized header004c differs upstream encoded2/logical80, no data verdict",
@@ -3102,6 +3102,7 @@ end;
             "procedure InitializeAccountingTables;",
             r"""procedure InitializeAccountingTables;
 type
+  TAccountingBoundValues = array[0..37] of LongInt;
   TAccountingBoundStorageView = packed record
     Pad: array[0..59]of Byte;
     Lower, Upper, PercentLower, PercentUpper: Pointer;
@@ -3115,10 +3116,10 @@ var
   Bounds: TAccountingBoundStorageView absolute AccountingSaveTailAndBoundStorage;
   Init: TAccountingClockInitView absolute ProgramAndAccountingStorage;
 begin
-  GetMem(Bounds.Lower, 152);
-  GetMem(Bounds.Upper, 152);
-  GetMem(Bounds.PercentLower, 152);
-  GetMem(Bounds.PercentUpper, 152);
+  GetMem(Bounds.Lower, SizeOf(TAccountingBoundValues));
+  GetMem(Bounds.Upper, SizeOf(TAccountingBoundValues));
+  GetMem(Bounds.PercentLower, SizeOf(TAccountingBoundValues));
+  GetMem(Bounds.PercentUpper, SizeOf(TAccountingBoundValues));
   LoadAccountingTablesFromFile;
   Init.DayMark := 0;
   Init.Tick := 0;
@@ -3129,6 +3130,7 @@ end;""",
             "procedure FreeAccountingTables;",
             r"""procedure FreeAccountingTables;
 type
+  TAccountingBoundValues = array[0..37] of LongInt;
   TAccountingBoundStorageView = packed record
     Pad: array[0..59]of Byte;
     Lower, Upper, PercentLower, PercentUpper: Pointer;
@@ -3136,10 +3138,10 @@ type
 var
   Bounds: TAccountingBoundStorageView absolute AccountingSaveTailAndBoundStorage;
 begin
-  FreeMem(Bounds.Lower, 152);
-  FreeMem(Bounds.Upper, 152);
-  FreeMem(Bounds.PercentLower, 152);
-  FreeMem(Bounds.PercentUpper, 152);
+  FreeMem(Bounds.Lower, SizeOf(TAccountingBoundValues));
+  FreeMem(Bounds.Upper, SizeOf(TAccountingBoundValues));
+  FreeMem(Bounds.PercentLower, SizeOf(TAccountingBoundValues));
+  FreeMem(Bounds.PercentUpper, SizeOf(TAccountingBoundValues));
 end;""",
             "native 1:582f: release four existing bounds pointers4c6e/72/76/7a in native order, each allocation extent152 bytes; complete69-byte probe F1 1.00; all bytes outside eight DS operands and four direct far calls agree; all eight root words checked relative RegionAccountingCursorOffset; native System019c FreeMem contract reviewed; generated far binding checked; far noargs",
         ),
@@ -3304,10 +3306,13 @@ end;""",
             r"""procedure InitializeEconomyAndWindowTable;
 type
  PPointerSlot=^Pointer;
+ TStatisticsMatrix = array[0..9, 0..9] of SmallInt;
+ TAdvertisingCaptions = array[0..7] of String[20];
+ TRenovationCaptions = array[0..5] of String[20];
 begin
- GetMem(MAP.EconomyStatistics.StatisticsMatrix,200);
- GetMem(MAP.WindowUiState.AdvertisingCaptionsPtr,168);
- GetMem(MAP.WindowUiState.RenovationCaptionsPtr,126);
+ GetMem(MAP.EconomyStatistics.StatisticsMatrix,SizeOf(TStatisticsMatrix));
+ GetMem(MAP.WindowUiState.AdvertisingCaptionsPtr,SizeOf(TAdvertisingCaptions));
+ GetMem(MAP.WindowUiState.RenovationCaptionsPtr,SizeOf(TRenovationCaptions));
  LoadEconomyModelData;
  LoadEconomyLabelsAndPlayerNames;
  MAP.WindowUiState.References[0] := MAP.AuctionDecisions.FormPtr;
@@ -3335,10 +3340,13 @@ end;""",
             """procedure FreeEconomyModelBuffers;
 type
   PPointerSlot = ^Pointer;
+  TStatisticsMatrix = array[0..9, 0..9] of SmallInt;
+  TAdvertisingCaptions = array[0..7] of String[20];
+  TRenovationCaptions = array[0..5] of String[20];
 begin
-  FreeMem(MAP.EconomyStatistics.StatisticsMatrix, 200);
-  FreeMem(MAP.WindowUiState.AdvertisingCaptionsPtr, 168);
-  FreeMem(MAP.WindowUiState.RenovationCaptionsPtr, 126);
+  FreeMem(MAP.EconomyStatistics.StatisticsMatrix, SizeOf(TStatisticsMatrix));
+  FreeMem(MAP.WindowUiState.AdvertisingCaptionsPtr, SizeOf(TAdvertisingCaptions));
+  FreeMem(MAP.WindowUiState.RenovationCaptionsPtr, SizeOf(TRenovationCaptions));
 end;""",
             "shape only: 16 instructions, 3 call(s), absolute address means it is not expressible",
         ),
@@ -3427,7 +3435,9 @@ end;""",
         (
             "procedure WriteEconomyAndWindowStates(var StateFile:file);",
             r"""procedure WriteEconomyAndWindowStates(var StateFile:file);
-type PPointerSlot=^Pointer;
+type
+ PPointerSlot=^Pointer;
+ TStatisticsMatrix=array[0..9,0..9]of SmallInt;
 begin
  {$I-}
  BlockWrite(StateFile,DataVal.PlayerRatingPenaltyFlag,1);
@@ -3451,7 +3461,7 @@ begin
  BlockWrite(StateFile,MAP.EconomyStatistics.UnevenGroundCost,4);
  BlockWrite(StateFile,MAP.EconomyStatistics.FixedCharge,4);
  BlockWrite(StateFile,MAP.EconomyStatistics.StatisticsDivisor,4);
- BlockWrite(StateFile,MAP.EconomyStatistics.StatisticsMatrix^,200);
+ BlockWrite(StateFile,MAP.EconomyStatistics.StatisticsMatrix^,SizeOf(TStatisticsMatrix));
  BlockWrite(StateFile,MAP.EconomyModelState.RoadConnectionDivisor,1);
  BlockWrite(StateFile,MAP.EconomyModelState.RoadConnectionConversions,6);
  BlockWrite(StateFile,MAP.EconomyModelState.DecayProbabilities,3);
@@ -3465,7 +3475,9 @@ end;""",
         (
             "procedure ReadEconomyAndWindowStates(var StateFile:file);",
             r"""procedure ReadEconomyAndWindowStates(var StateFile:file);
-type PPointerSlot=^Pointer;
+type
+ PPointerSlot=^Pointer;
+ TStatisticsMatrix=array[0..9,0..9]of SmallInt;
 begin
  {$I-}
  BlockRead(StateFile,DataVal.PlayerRatingPenaltyFlag,1);
@@ -3489,7 +3501,7 @@ begin
  BlockRead(StateFile,MAP.EconomyStatistics.UnevenGroundCost,4);
  BlockRead(StateFile,MAP.EconomyStatistics.FixedCharge,4);
  BlockRead(StateFile,MAP.EconomyStatistics.StatisticsDivisor,4);
- BlockRead(StateFile,MAP.EconomyStatistics.StatisticsMatrix^,200);
+ BlockRead(StateFile,MAP.EconomyStatistics.StatisticsMatrix^,SizeOf(TStatisticsMatrix));
  BlockRead(StateFile,MAP.EconomyModelState.RoadConnectionDivisor,1);
  BlockRead(StateFile,MAP.EconomyModelState.RoadConnectionConversions,6);
  BlockRead(StateFile,MAP.EconomyModelState.DecayProbabilities,3);
@@ -5927,13 +5939,16 @@ end;""",
         (
             "procedure InitializeBuildMenu(var Obj: TBuildMenuHit);",
             r"""procedure InitializeBuildMenu;
+type
+  TBuildMenuChoices = array[9..20, 0..19, 0..3] of Integer;
+  TBuildMenuModeCaptions = array[9..20] of string[255];
 var
   Index: Byte;
 begin
-  GetMem(Obj.ChoiceCounts, 12);
-  GetMem(Obj.ChoiceVariants, 1920);
+  GetMem(Obj.ChoiceCounts, SizeOf(TBuildMenuModeBytes));
+  GetMem(Obj.ChoiceVariants, SizeOf(TBuildMenuChoices));
   GetMem(Obj.ControlCaptions, SizeOf(TBuildMenuStrings));
-  GetMem(Obj.ModeCaptions, 3072);
+  GetMem(Obj.ModeCaptions, SizeOf(TBuildMenuModeCaptions));
   GetMem(Obj.ControlBounds, SizeOf(TBuildMenuHitTable));
   LoadBuildMenuCaptionsAndBounds(Obj);
   GetMem(Obj.FirstVisibleChoice, SizeOf(TBuildMenuModeWords));
@@ -5962,12 +5977,15 @@ end;""",
         (
             "procedure ReleaseBuildMenuTables(var Obj: TBuildMenuHit);",
             r"""procedure ReleaseBuildMenuTables(var Obj: TBuildMenuHit);
+type
+  TBuildMenuChoices = array[9..20, 0..19, 0..3] of Integer;
+  TBuildMenuModeCaptions = array[9..20] of string[255];
 begin
   FreeMem(Obj.FirstVisibleChoice, SizeOf(TBuildMenuModeWords));
   FreeMem(Obj.ChoiceCounts, SizeOf(TBuildMenuModeBytes));
-  FreeMem(Obj.ChoiceVariants, 1920);
+  FreeMem(Obj.ChoiceVariants, SizeOf(TBuildMenuChoices));
   FreeMem(Obj.ControlCaptions, SizeOf(TBuildMenuStrings));
-  FreeMem(Obj.ModeCaptions, 3072);
+  FreeMem(Obj.ModeCaptions, SizeOf(TBuildMenuModeCaptions));
   FreeMem(Obj.ControlBounds, SizeOf(TBuildMenuHitTable));
   TBaumenue(@Obj).Hide;
 end;""",
@@ -5976,10 +5994,12 @@ end;""",
         (
             "procedure WriteBuildMenuState(var F: file; var Obj: TBuildMenuHit);",
             r"""procedure WriteBuildMenuState;
+type
+  TBuildMenuChoices = array[9..20, 0..19, 0..3] of Integer;
 begin
   {$I-}
-  BlockWrite(F, Obj.ChoiceCounts^, 12);
-  BlockWrite(F, Obj.ChoiceVariants^, 1920);
+  BlockWrite(F, Obj.ChoiceCounts^, SizeOf(TBuildMenuModeBytes));
+  BlockWrite(F, Obj.ChoiceVariants^, SizeOf(TBuildMenuChoices));
   BlockWrite(F, Obj.BuildMode, 1);
   BlockWrite(F, Obj.MainMenuItem, 1);
   BlockWrite(F, Obj.SelectedChoice, 24);
@@ -5998,10 +6018,12 @@ end;""",
         (
             "procedure ReadBuildMenuState(var F: file; var Obj: TBuildMenuHit);",
             r"""procedure ReadBuildMenuState;
+type
+  TBuildMenuChoices = array[9..20, 0..19, 0..3] of Integer;
 begin
   {$I-}
-  BlockRead(F, Obj.ChoiceCounts^, 12);
-  BlockRead(F, Obj.ChoiceVariants^, 1920);
+  BlockRead(F, Obj.ChoiceCounts^, SizeOf(TBuildMenuModeBytes));
+  BlockRead(F, Obj.ChoiceVariants^, SizeOf(TBuildMenuChoices));
   BlockRead(F, Obj.BuildMode, 1);
   BlockRead(F, Obj.MainMenuItem, 1);
   BlockRead(F, Obj.SelectedChoice, 24);

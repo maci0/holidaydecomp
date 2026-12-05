@@ -2375,10 +2375,10 @@ begin
   BlockRead(StateFile, Stream.Lower, 44);
   BlockRead(StateFile, Stream.Upper, 44);
   BlockRead(StateFile, SavedBlock, 384);
-  BlockRead(StateFile, Bounds.Lower^, 152);
-  BlockRead(StateFile, Bounds.Upper^, 152);
-  BlockRead(StateFile, Bounds.PercentLower^, 152);
-  BlockRead(StateFile, Bounds.PercentUpper^, 152);
+  BlockRead(StateFile, Bounds.Lower^, SizeOf(TAccountingBoundValues));
+  BlockRead(StateFile, Bounds.Upper^, SizeOf(TAccountingBoundValues));
+  BlockRead(StateFile, Bounds.PercentLower^, SizeOf(TAccountingBoundValues));
+  BlockRead(StateFile, Bounds.PercentUpper^, SizeOf(TAccountingBoundValues));
 end;
 {$I+}
 
@@ -2414,10 +2414,10 @@ begin
   BlockWrite(StateFile, Stream.Lower, 44);
   BlockWrite(StateFile, Stream.Upper, 44);
   BlockWrite(StateFile, SavedBlock, 384);
-  BlockWrite(StateFile, Bounds.Lower^, 152);
-  BlockWrite(StateFile, Bounds.Upper^, 152);
-  BlockWrite(StateFile, Bounds.PercentLower^, 152);
-  BlockWrite(StateFile, Bounds.PercentUpper^, 152);
+  BlockWrite(StateFile, Bounds.Lower^, SizeOf(TAccountingBoundValues));
+  BlockWrite(StateFile, Bounds.Upper^, SizeOf(TAccountingBoundValues));
+  BlockWrite(StateFile, Bounds.PercentLower^, SizeOf(TAccountingBoundValues));
+  BlockWrite(StateFile, Bounds.PercentUpper^, SizeOf(TAccountingBoundValues));
 end;
 {$I+}
 
@@ -2473,6 +2473,7 @@ end;
 { ADDRESS: MAIN 0x000157dc }
 procedure InitializeAccountingTables;
 type
+  TAccountingBoundValues = array[0..37] of LongInt;
   TAccountingBoundStorageView = packed record
     Pad: array[0..59]of Byte;
     Lower, Upper, PercentLower, PercentUpper: Pointer;
@@ -2486,10 +2487,10 @@ var
   Bounds: TAccountingBoundStorageView absolute AccountingSaveTailAndBoundStorage;
   Init: TAccountingClockInitView absolute ProgramAndAccountingStorage;
 begin
-  GetMem(Bounds.Lower, 152);
-  GetMem(Bounds.Upper, 152);
-  GetMem(Bounds.PercentLower, 152);
-  GetMem(Bounds.PercentUpper, 152);
+  GetMem(Bounds.Lower, SizeOf(TAccountingBoundValues));
+  GetMem(Bounds.Upper, SizeOf(TAccountingBoundValues));
+  GetMem(Bounds.PercentLower, SizeOf(TAccountingBoundValues));
+  GetMem(Bounds.PercentUpper, SizeOf(TAccountingBoundValues));
   LoadAccountingTablesFromFile;
   Init.DayMark := 0;
   Init.Tick := 0;
@@ -2498,6 +2499,7 @@ end;
 { ADDRESS: MAIN 0x0001582f }
 procedure FreeAccountingTables;
 type
+  TAccountingBoundValues = array[0..37] of LongInt;
   TAccountingBoundStorageView = packed record
     Pad: array[0..59]of Byte;
     Lower, Upper, PercentLower, PercentUpper: Pointer;
@@ -2505,9 +2507,9 @@ type
 var
   Bounds: TAccountingBoundStorageView absolute AccountingSaveTailAndBoundStorage;
 begin
-  FreeMem(Bounds.Lower, 152);
-  FreeMem(Bounds.Upper, 152);
-  FreeMem(Bounds.PercentLower, 152);
-  FreeMem(Bounds.PercentUpper, 152);
+  FreeMem(Bounds.Lower, SizeOf(TAccountingBoundValues));
+  FreeMem(Bounds.Upper, SizeOf(TAccountingBoundValues));
+  FreeMem(Bounds.PercentLower, SizeOf(TAccountingBoundValues));
+  FreeMem(Bounds.PercentUpper, SizeOf(TAccountingBoundValues));
 end;
 end.

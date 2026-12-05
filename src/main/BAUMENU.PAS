@@ -1167,13 +1167,16 @@ end;
 
 { ADDRESS: MAIN 0x00032fa2 }
 procedure InitializeBuildMenu;
+type
+  TBuildMenuChoices = array[9..20, 0..19, 0..3] of Integer;
+  TBuildMenuModeCaptions = array[9..20] of string[255];
 var
   Index: Byte;
 begin
-  GetMem(Obj.ChoiceCounts, 12);
-  GetMem(Obj.ChoiceVariants, 1920);
+  GetMem(Obj.ChoiceCounts, SizeOf(TBuildMenuModeBytes));
+  GetMem(Obj.ChoiceVariants, SizeOf(TBuildMenuChoices));
   GetMem(Obj.ControlCaptions, SizeOf(TBuildMenuStrings));
-  GetMem(Obj.ModeCaptions, 3072);
+  GetMem(Obj.ModeCaptions, SizeOf(TBuildMenuModeCaptions));
   GetMem(Obj.ControlBounds, SizeOf(TBuildMenuHitTable));
   LoadBuildMenuCaptionsAndBounds(Obj);
   GetMem(Obj.FirstVisibleChoice, SizeOf(TBuildMenuModeWords));
@@ -1214,12 +1217,15 @@ end;
 
 { ADDRESS: MAIN 0x00033203 }
 procedure ReleaseBuildMenuTables(var Obj: TBuildMenuHit);
+type
+  TBuildMenuChoices = array[9..20, 0..19, 0..3] of Integer;
+  TBuildMenuModeCaptions = array[9..20] of string[255];
 begin
   FreeMem(Obj.FirstVisibleChoice, SizeOf(TBuildMenuModeWords));
   FreeMem(Obj.ChoiceCounts, SizeOf(TBuildMenuModeBytes));
-  FreeMem(Obj.ChoiceVariants, 1920);
+  FreeMem(Obj.ChoiceVariants, SizeOf(TBuildMenuChoices));
   FreeMem(Obj.ControlCaptions, SizeOf(TBuildMenuStrings));
-  FreeMem(Obj.ModeCaptions, 3072);
+  FreeMem(Obj.ModeCaptions, SizeOf(TBuildMenuModeCaptions));
   FreeMem(Obj.ControlBounds, SizeOf(TBuildMenuHitTable));
   TBaumenue(@Obj).Hide;
 end;
@@ -1275,10 +1281,12 @@ end;
 
 { ADDRESS: MAIN 0x00033350 }
 procedure WriteBuildMenuState;
+type
+  TBuildMenuChoices = array[9..20, 0..19, 0..3] of Integer;
 begin
   {$I-}
-  BlockWrite(F, Obj.ChoiceCounts^, 12);
-  BlockWrite(F, Obj.ChoiceVariants^, 1920);
+  BlockWrite(F, Obj.ChoiceCounts^, SizeOf(TBuildMenuModeBytes));
+  BlockWrite(F, Obj.ChoiceVariants^, SizeOf(TBuildMenuChoices));
   BlockWrite(F, Obj.BuildMode, 1);
   BlockWrite(F, Obj.MainMenuItem, 1);
   BlockWrite(F, Obj.SelectedChoice, 24);
@@ -1295,10 +1303,12 @@ end;
 
 { ADDRESS: MAIN 0x000334a0 }
 procedure ReadBuildMenuState;
+type
+  TBuildMenuChoices = array[9..20, 0..19, 0..3] of Integer;
 begin
   {$I-}
-  BlockRead(F, Obj.ChoiceCounts^, 12);
-  BlockRead(F, Obj.ChoiceVariants^, 1920);
+  BlockRead(F, Obj.ChoiceCounts^, SizeOf(TBuildMenuModeBytes));
+  BlockRead(F, Obj.ChoiceVariants^, SizeOf(TBuildMenuChoices));
   BlockRead(F, Obj.BuildMode, 1);
   BlockRead(F, Obj.MainMenuItem, 1);
   BlockRead(F, Obj.SelectedChoice, 24);
