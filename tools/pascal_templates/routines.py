@@ -6119,7 +6119,7 @@ begin
     DataVal.MusicOptionsView.Enabled := 1;
   end;
 end;""",
-            "candidate: complete native3:3850 music start117 bytes; active byte5B, signed index6EFA and saved position6EFC through existing EndingMusicStateView; seven13-byte shortstrings at31D6 via non-owning Data3000 view crossing into contiguous Data3200; capacity144 music path inside Pad4E8C; stock media filename/Open/Play, no new owner or raw-match claim",
+            "candidate: complete native3:3850 music start117 bytes; active byte5B, signed index6EFA and saved position6EFC through existing EndingMusicStateView; seven13-byte shortstrings at31D6 via non-owning Data3000 view crossing into contiguous Data3200; capacity144 music path inside MusicDirectoryStorage; stock media filename/Open/Play, no new owner or raw-match claim",
         ),
         (
             "procedure StopMusicPlayback;",

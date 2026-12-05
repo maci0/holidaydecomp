@@ -428,8 +428,8 @@ var
   GameDataDirectory: string[144] absolute GameDataPathHead;
   AuktionTxt: array[0..22] of Char;
   Pad4E8B: Byte;
-  Pad4E8C: array[0..267] of Byte;
-  MusicDirectoryView: TMusicDirectoryView absolute Pad4E8C;
+  MusicDirectoryStorage: array[0..267] of Byte;
+  MusicDirectoryView: TMusicDirectoryView absolute MusicDirectoryStorage;
   BitmapPathHead: array[0..3] of Char;
   Pad4F9C: array[0..243] of Byte;
   GraphicsPathSpan: array[0..247] of Byte absolute BitmapPathHead;
