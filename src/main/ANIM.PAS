@@ -232,8 +232,8 @@ type
   TSpawnLookupView = packed record
     Prefix: array[0..1] of Byte;
     case Byte of
-      0: (TerrainDelta: array[0..255] of TAnimationDirectionDelta);
-      1: (Skip: array[0..431] of Byte; Lookup: array[0..61] of Word);
+      0: (StructureOffsets: array[0..255] of TAnimationDirectionDelta);
+      1: (Skip: array[0..431] of Byte; SpriteOffsets: array[0..61] of Word);
   end;
   TSpawnVehicle = packed record
     FirstOffsetX, FirstOffsetY, OpaqueWord04, OpaqueWord06, Kind: Integer;
@@ -250,7 +250,7 @@ var
   ActorIndex, PairedActorIndex: Integer;
   UsedHighWaterSlot: Boolean;
   Origin: GFX.TMapPoint;
-  Terrain: Word;
+  StructureKind: Word;
   Point: GFX.TMapPoint absolute Position;
   Maps: TAnimationLookupSpan absolute SCHLUSS.Data3200;
   SpawnLookup: TSpawnLookupView absolute UBERMENU.Data3A00;
@@ -321,7 +321,7 @@ begin
               PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue :=
                 Integer(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificState) + 700;
               PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex :=
-                SpawnLookup.Lookup[(Integer(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificState) +
+                SpawnLookup.SpriteOffsets[(Integer(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificState) +
                   PSignedActorSlots(Slots)^[ActorIndex].TileX +
                   PSignedActorSlots(Slots)^[ActorIndex].TileY) mod 28 + 22] + 24;
               if IsPackedPositionVisible(PActorPositionSlots(Slots)^[ActorIndex].Position) <> 0 then
@@ -348,7 +348,7 @@ SOUND.PlaySoundEffect
               PSignedActorSlots(Slots)^[ActorIndex].KindSpecificState := 0;
               PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue := 255;
               PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex :=
-                SpawnLookup.Lookup[(Integer(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificState) +
+                SpawnLookup.SpriteOffsets[(Integer(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificState) +
                   PSignedActorSlots(Slots)^[ActorIndex].TileX +
                   PSignedActorSlots(Slots)^[ActorIndex].TileY) mod 12 + 10] + 24;
               PrimaryActorTileStateMap^[PSignedActorSlots(Slots)^[ActorIndex].TileX,
@@ -367,7 +367,7 @@ SOUND.PlaySoundEffect
               PSignedActorSlots(Slots)^[ActorIndex].KindSpecificState := 0;
               PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue := 255;
               PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex :=
-                SpawnLookup.Lookup[(Integer(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificState) +
+                SpawnLookup.SpriteOffsets[(Integer(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificState) +
                   PSignedActorSlots(Slots)^[ActorIndex].TileX +
                   PSignedActorSlots(Slots)^[ActorIndex].TileY) mod 10] + 24;
             end;
@@ -547,11 +547,11 @@ SOUND.PlaySoundEffect
             34, 35, 36:
             begin
               PActorPositionSlots(Slots)^[ActorIndex].Position := OBJEKT.GetNearestMapCorner(Position);
-              Terrain := DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y);
+              StructureKind := DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y);
               PSignedActorSlots(Slots)^[ActorIndex].KindSpecificFirstWord := Integer(Point.X) +
-                SpawnLookup.TerrainDelta[Terrain].X;
+                SpawnLookup.StructureOffsets[StructureKind].X;
               PSignedActorSlots(Slots)^[ActorIndex].KindSpecificSecondWord := Integer(Point.Y) +
-                SpawnLookup.TerrainDelta[Terrain].Y;
+                SpawnLookup.StructureOffsets[StructureKind].Y;
               PSpawnOriginSlots(Slots)^[ActorIndex].OriginPosition := PActorPositionSlots(Slots)^[ActorIndex].Position;
               PSignedActorSlots(Slots)^[ActorIndex].Kind := Byte(Kind);
               PSignedActorSlots(Slots)^[ActorIndex].UnresolvedByteBeforeOcclusion := 1;
