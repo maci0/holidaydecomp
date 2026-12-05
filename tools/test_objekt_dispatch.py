@@ -65,10 +65,12 @@ class ObjektDispatchTest(unittest.TestCase):
                                       + "\nTActorStates=array[0..0]of TActorRuntimeStateView;PActorStates=^TActorStates;PLongIntValue=^LongInt;\nvar\n"
                                       + "\n".join(variables) + "\nimplementation\nend.\n")
         data = flat_data_source()
-        data_names = ("Data0000_004E", "PredPair", "Data3600", "Data3A00", "Data3C00")
+        data_names = ("ActorProcessingOptionBytes", "PredPair", "Data3600", "Data3A00", "Data3C00")
         # Logical views split a blob into _Lxxxx pieces; the full name is then a var alias over the first piece.
         constants = [p for name in data_names for p in re.findall(r"^  " + name + r"(?:_L[0-9A-F]{4})?: [^=\n]*= \(.*?\);", data, re.M | re.S)]
         aliases = [a for name in data_names for a in re.findall(r"^  " + name + r": [^\n]* absolute " + name + "_L0000;", data, re.M)]
+        aliases.append(next(line for line in data.splitlines()
+                            if line.startswith("  ActorProcessingOptions: ")))
         # This body does not dispatch through menu VMTs. Freeze their opaque
         # bytes here; the linked pool regression checks all relocated providers.
         pool = decompile.Image(ORIGINAL).data_segment().at(0x3200, 512)
@@ -82,7 +84,7 @@ class ObjektDispatchTest(unittest.TestCase):
         (work / "SOUND.PAS").write_text("unit SOUND;{$F+}interface\n" + declaration
                                        + "\nimplementation\n" + declaration + "begin end;\nend.\n")
         arguments = ["MAP." + name for name in names]
-        arguments += ["DataVal." + name for name in ("Data0000_004E", "PredPair", "Data3200", "Data3600", "Data3A00", "Data3C00")]
+        arguments += ["DataVal." + name for name in ("ActorProcessingOptionBytes", "PredPair", "Data3200", "Data3600", "Data3A00", "Data3C00")]
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU,MAP,DataVal;\nprocedure Inspect(var "
                            + ",".join("A" + str(i) for i in range(13)) + ");far;begin end;\nbegin Inspect(\n"
@@ -155,9 +157,9 @@ class ObjektDispatchTest(unittest.TestCase):
         # The probe main passes the thirteen bound globals to Inspect in argument order.
         bases = [i.operands[1].imm for i in decompile.engine().disasm(segment.data[:entry], 0)
                  if i.mnemonic == "mov" and i.op_str.startswith("di, 0x")][:13]
-        native_bases = [0x6FD6, 0x6FEE, 0x6FF0, 0x551C, 0x6FC6, 0x6FCA, 0x6FE2, 0x4E, 0x7C,
+        native_bases = [0x6FD6, 0x6FEE, 0x6FF0, 0x551C, 0x6FC6, 0x6FCA, 0x6FE2, 0x54, 0x7C,
                         0x3200, 0x3600, 0x3A00, 0x3C00]
-        sizes = [4, 2, 2, 4, 4, 2, 2, 8, 2, 0x200, 0x200, 0x200, 0x200]
+        sizes = [4, 2, 2, 4, 4, 2, 2, 2, 2, 0x200, 0x200, 0x200, 0x200]
         operands = 0
         for a, b in zip(native_ins[1:], probe_ins[1:]):
             if a.bytes == b.bytes or a.mnemonic in ("lcall", "call") or "cs:" in a.op_str:

@@ -39,8 +39,8 @@ begin
   BlockWrite(StateFile, MidiVolumeBits, 4);
   BlockWrite(StateFile, WaveEffectsVolume, 4);
   BlockWrite(StateFile, NewsVolumePointerView, 4);
-  BlockWrite(StateFile, Data0000_004E[6], 1);
-  BlockWrite(StateFile, Data0000_004E[7], 1);
+  BlockWrite(StateFile, DataVal.ActorProcessingOptions.ActorUpdatesEnabled, 1);
+  BlockWrite(StateFile, DataVal.ActorProcessingOptions.AnimationsEnabled, 1);
   BlockWrite(StateFile, ActorUpdateFlags[1], 1);
   BlockWrite(StateFile, MapOverlayFlags, 1);
   BlockWrite(StateFile, MapOverlayFlags[1], 1);
@@ -444,8 +444,8 @@ type
   PLongIntValue = ^LongInt;
 var Score: DATEN.TEndingScoreStateView absolute EndingScoreState;
 begin
-  Data0000_004E[6] := 1;
-  Data0000_004E[7] := 1;
+  DataVal.ActorProcessingOptions.ActorUpdatesEnabled := 1;
+  DataVal.ActorProcessingOptions.AnimationsEnabled := 1;
   ActorFrameEnabled := 1;
   ActorUpdateFlags[1] := 1;
   OwnershipOverlayFlag := 0;
@@ -14127,7 +14127,7 @@ var
 begin
   Assign(F, FileName);
   Rewrite(F, 1);
-  BlockWrite(F, DataVal.Data0000_004E[0], 6);
+  BlockWrite(F, DataVal.GameSaveVersionBytes, 6);
   STATEIO.WriteCoreGameState(F);
   SCHLUSS.WriteRegionState(F);
   DATEN.WriteEconomyAndWindowStates(F);
@@ -17795,12 +17795,12 @@ end;""",
             "procedure TOptionsAnimationsEnabledToggle.Activate;",
             r"""procedure TOptionsAnimationsEnabledToggle.Activate;
 begin
-  DataVal.Data0000_004E[7] := Selected;
-  if DataVal.Data0000_004E[7] <> 0 then
+  DataVal.ActorProcessingOptions.AnimationsEnabled := Selected;
+  if DataVal.ActorProcessingOptions.AnimationsEnabled <> 0 then
     ANIM.ShowFilteredActorKinds
   else
     ANIM.HideFilteredActorKinds;
-  if DataVal.Data0000_004E[7] <> 0 then
+  if DataVal.ActorProcessingOptions.AnimationsEnabled <> 0 then
     ANIM.RenderAnimationFrame
   else
   begin
@@ -17929,7 +17929,7 @@ begin
   AutoFinanceDisplayToggle.Selected := DataVal.GameFeatureFlags[4];
   AuctionStartPromptToggle.Selected := DataVal.GameFeatureFlags[3];
   ContextHintsEnabledToggle.Selected := DataVal.GameFeatureFlags[0];
-  AnimationsEnabledToggle.Selected := DataVal.Data0000_004E[7];
+  AnimationsEnabledToggle.Selected := DataVal.ActorProcessingOptions.AnimationsEnabled;
   GameSpeedSlider.Value := 100 - GameSpeed;
   GameSpeedSlider.Minimum := $50;
   GameSpeedSlider.Maximum := $63;
@@ -23744,7 +23744,7 @@ begin
     for ActorIndex := $2F to Integer(ActorSlotHighWater) do
       if (PSignedActorSlots(Slots)^[ActorIndex].Kind = 0) and (ActorIndex < $578) then
       begin
-        if DataVal.Data0000_004E[7] <> 0 then
+        if DataVal.ActorProcessingOptions.AnimationsEnabled <> 0 then
           case Kind of
             17, 18, 19, 20, 21, 22:
             begin
@@ -24937,7 +24937,7 @@ begin
       end;
     if (UsedHighWaterSlot = True) and (Integer(ActorSlotHighWater) < $578) then Inc(ActorSlotHighWater);
   end
-  else if DataVal.Data0000_004E[7] <> 0 then
+  else if DataVal.ActorProcessingOptions.AnimationsEnabled <> 0 then
     for ActorIndex := $578 to $5DC do
       if PSignedActorSlots(Slots)^[ActorIndex].Kind = 0 then
       begin
@@ -26653,7 +26653,7 @@ end;""",
             r"""procedure RenderAnimationFrame;
 begin
   RefreshActorsForViewRotation;
-  if Data0000_004E[$6] <> 0 then
+  if DataVal.ActorProcessingOptions.ActorUpdatesEnabled <> 0 then
   begin
     if ActorFrameEnabled = 1 then
     begin
@@ -27958,7 +27958,7 @@ var
   Pairs: TSpawnOffsetPairView absolute DataVal.Data3C00;
   Fours: TSpawnOffsetQuadView absolute DataVal.Data3200;
 begin
-  if DataVal.Data0000_004E[7] <> 0 then
+  if DataVal.ActorProcessingOptions.AnimationsEnabled <> 0 then
   begin
     X := Random(250);
     Y := Random(250);
@@ -28284,7 +28284,7 @@ var
   HalfSpriteHeight: Integer absolute MAP.SpriteHalfHeightStorage;
 begin
   Deferred := False;
-  if DataVal.Data0000_004E[7] <> 0 then
+  if DataVal.ActorProcessingOptions.AnimationsEnabled <> 0 then
     case PActorEventSlots(MAP.Slots)^[ActorIndex].Kind of
       7, 8, 9:
       begin
@@ -28945,7 +28945,7 @@ begin
   begin
     OBJEKT.AdvanceActorSlotState(Index);
     AdvanceActorEventState(Index);
-    if DataVal.Data0000_004E[7] <> 0 then
+    if DataVal.ActorProcessingOptions.AnimationsEnabled <> 0 then
       case PEventActorSlots(MAP.Slots)^[Index].Kind of
         17, 18, 19, 20, 21, 22:
         begin
@@ -30035,7 +30035,7 @@ var
   Counts: TActorMotionCounts absolute DataVal.Data3600;
   Sprites: TActorFacingSpriteBaseView absolute DataVal.Data3200;
 begin
-  if DataVal.Data0000_004E[7] <> 0 then
+  if DataVal.ActorProcessingOptions.AnimationsEnabled <> 0 then
     case PActorStateDispatchSlots(Slots)^[ActorIndex].Kind of
     4:
     begin

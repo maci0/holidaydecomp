@@ -5,7 +5,7 @@ const
     $48, $4F, $4C, $49, $44, $41, $59, $2E, $45, $58, $45, $00);
   AccountingScoreBytes: array[0..1] of Byte = (
     $50, $00);
-  Data0000_004E_L0000: array[0..5] of Byte = (
+  GameSaveVersionBytes: array[0..5] of Byte = (
     $05, $31, $2E,
 {$IFDEF ENGLISH}
     $31,
@@ -13,7 +13,7 @@ const
     $30,
 {$ENDIF}
     $30, $30);
-  Data0000_004E_L0006: array[0..1] of Byte = (
+  ActorProcessingOptionBytes: array[0..1] of Byte = (
     $01, $01);
   ActorUpdateFlags: array[0..1] of Byte = (
     $01, $01);
@@ -448,7 +448,6 @@ const
 
 var
   AccountingScoreInput: ShortInt absolute AccountingScoreBytes;
-  Data0000_004E: array[0..7] of Byte absolute Data0000_004E_L0000;
   ActorFrameEnabled: ShortInt absolute ActorUpdateFlags;
   OwnershipOverlayFlag: ShortInt absolute MapOverlayFlags;
   NewsCategory0Flag: ShortInt absolute NewsCategoryFlags01;
@@ -494,7 +493,7 @@ var
   MapImageHeightWord: Word absolute MapImageHeightAndMenuBytes;
   TerrainSlopeTableOffsets: array[0..35] of Byte absolute PadData1200_0000_L0002;
   SlopeCornerHeightDeltas: array[0..18] of array[0..3] of Word absolute PadData1200_0000_L0026;
-  GameOptionSaveBytes: array[0..31] of Byte absolute Data0000_004E_L0006;
+  GameOptionSaveBytes: array[0..31] of Byte absolute ActorProcessingOptionBytes;
   TerrainEventFlags: array[0..2] of Byte absolute TerrainEventFlagBytes;
   WaveAudioInstalled: Byte absolute GameFeatureFlags_L0002;
   MusicOptionsView: array[0..1] of Byte absolute MusicOptionBytes;
@@ -525,6 +524,7 @@ var
   BuildMenuCycleKeys: UIBASE.TBuildMenuCycleKeys absolute Data1400_L00CA;
   ConstructionPreviewSprites: UIBASE.TConstructionPreviewSprites absolute PadData1200_0000_L0002;
   ScenarioKindSets: packed record ResetAmount,Scenario11Objects:UIBASE.TByteSet;end absolute Data1400_L0038;
+  ActorProcessingOptions: packed record ActorUpdatesEnabled, AnimationsEnabled: Byte; end absolute ActorProcessingOptionBytes;
   StockInitializedBuildingKinds: UIBASE.TByteSet absolute BasePriceCappedBuildingKinds;
   MapImageHeightSaveWord: Word absolute MapImageHeightWord;
 

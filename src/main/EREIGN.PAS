@@ -974,7 +974,7 @@ var
   Pairs: TSpawnOffsetPairView absolute UBERMENU.Data3C00;
   Fours: TSpawnOffsetQuadView absolute SCHLUSS.Data3200;
 begin
-  if DATEN.Data0000_004E[7] <> 0 then
+  if DATEN.ActorProcessingOptions.AnimationsEnabled <> 0 then
   begin
     X := Random(250);
     Y := Random(250);
@@ -1310,7 +1310,7 @@ var
   HalfSpriteHeight: Integer absolute MAP.SpriteHalfHeightStorage;
 begin
   Deferred := False;
-  if DATEN.Data0000_004E[7] <> 0 then
+  if DATEN.ActorProcessingOptions.AnimationsEnabled <> 0 then
     case PActorEventSlots(MAP.Slots)^[ActorIndex].Kind of
       7, 8, 9:
       begin
@@ -1993,7 +1993,7 @@ begin
   begin
     OBJEKT.AdvanceActorSlotState(Index);
     AdvanceActorEventState(Index);
-    if DATEN.Data0000_004E[7] <> 0 then
+    if DATEN.ActorProcessingOptions.AnimationsEnabled <> 0 then
       case PEventActorSlots(MAP.Slots)^[Index].Kind of
         17, 18, 19, 20, 21, 22:
         begin

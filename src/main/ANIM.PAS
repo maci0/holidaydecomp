@@ -258,7 +258,7 @@ begin
     for ActorIndex := $2F to Integer(ActorSlotHighWater) do
       if (PSignedActorSlots(Slots)^[ActorIndex].Kind = 0) and (ActorIndex < $578) then
       begin
-        if DATEN.Data0000_004E[7] <> 0 then
+        if DATEN.ActorProcessingOptions.AnimationsEnabled <> 0 then
           case Kind of
             17, 18, 19, 20, 21, 22:
             begin
@@ -1577,7 +1577,7 @@ SOUND.PlaySoundEffect
       end;
     if (UsedHighWaterSlot = True) and (Integer(ActorSlotHighWater) < $578) then Inc(ActorSlotHighWater);
   end
-  else if DATEN.Data0000_004E[7] <> 0 then
+  else if DATEN.ActorProcessingOptions.AnimationsEnabled <> 0 then
     for ActorIndex := $578 to $5DC do
       if PSignedActorSlots(Slots)^[ActorIndex].Kind = 0 then
       begin
@@ -3341,7 +3341,7 @@ end;
 procedure RenderAnimationFrame;
 begin
   RefreshActorsForViewRotation;
-  if Data0000_004E[$6] <> 0 then
+  if DATEN.ActorProcessingOptions.ActorUpdatesEnabled <> 0 then
   begin
     if ActorFrameEnabled = 1 then
     begin

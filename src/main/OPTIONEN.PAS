@@ -529,12 +529,12 @@ end;
 { ADDRESS: MAIN 0x000c05cb }
 procedure TOptionsAnimationsEnabledToggle.Activate;
 begin
-  DATEN.Data0000_004E[7] := Selected;
-  if DATEN.Data0000_004E[7] <> 0 then
+  DATEN.ActorProcessingOptions.AnimationsEnabled := Selected;
+  if DATEN.ActorProcessingOptions.AnimationsEnabled <> 0 then
     ANIM.ShowFilteredActorKinds
   else
     ANIM.HideFilteredActorKinds;
-  if DATEN.Data0000_004E[7] <> 0 then
+  if DATEN.ActorProcessingOptions.AnimationsEnabled <> 0 then
     ANIM.RenderAnimationFrame
   else
   begin
@@ -656,7 +656,7 @@ begin
   AutoFinanceDisplayToggle.Selected := DATEN.GameFeatureFlags[4];
   AuctionStartPromptToggle.Selected := DATEN.GameFeatureFlags[3];
   ContextHintsEnabledToggle.Selected := DATEN.GameFeatureFlags[0];
-  AnimationsEnabledToggle.Selected := DATEN.Data0000_004E[7];
+  AnimationsEnabledToggle.Selected := DATEN.ActorProcessingOptions.AnimationsEnabled;
   GameSpeedSlider.Value := 100 - GameSpeed;
   GameSpeedSlider.Minimum := $50;
   GameSpeedSlider.Maximum := $63;

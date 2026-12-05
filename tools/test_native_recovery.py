@@ -7496,7 +7496,7 @@ class NativeRecoveryTest(unittest.TestCase):
     def test_house_save_sequence_keeps_reopen_append_and_header_bytes(self) -> None:
         import gen_tree
         body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('procedure SaveGameToFile('))
-        self.assertIn('Rewrite(F, 1);\n  BlockWrite(F, DataVal.Data0000_004E[0], 6);', body)
+        self.assertIn('Rewrite(F, 1);\n  BlockWrite(F, DataVal.GameSaveVersionBytes, 6);', body)
         self.assertIn('STATEIO.WriteCoreGameState(F);', body)
         self.assertIn('SCHLUSS.WriteRegionState(F);', body)
         self.assertIn('Close(F);\n  Reset(F, 1);\n  Seek(F, FileSize(F));', body)
@@ -7634,7 +7634,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(sum(i.mnemonic == 'cmp' and i.op_str == 'byte ptr [0x55], 0' for i in instructions), 2)
         body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[12] if 'TOptionsAnimationsEnabledToggle.Activate' in d)
         if 'ANIM.ShowFilteredActorKinds' in body:
-            self.assertIn('DataVal.Data0000_004E[7] := Selected;', body)
+            self.assertIn('DataVal.ActorProcessingOptions.AnimationsEnabled := Selected;', body)
             self.assertIn('ANIM.HideFilteredActorKinds;', body)
             self.assertIn('ANIM.RenderAnimationFrame', body)
             self.assertIn('TControl(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild).Refresh;', body)

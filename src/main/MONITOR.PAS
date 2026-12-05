@@ -1581,7 +1581,7 @@ var
 begin
   Assign(F, FileName);
   Rewrite(F, 1);
-  BlockWrite(F, DATEN.Data0000_004E[0], 6);
+  BlockWrite(F, DATEN.GameSaveVersionBytes, 6);
   STATEIO.WriteCoreGameState(F);
   SCHLUSS.WriteRegionState(F);
 

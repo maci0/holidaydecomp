@@ -1264,7 +1264,7 @@ BAUMENU.UpdateMidiPlayback
     if PTimerState(Self)^.AccountingTicks = 1 then SOUND.ApplyRandomTileDamageBatch;
   end;
   if Byte(TControl(MAP.MonitorFormPtr).Visible) = 1 then MONITOR.UpdateNewsMonitorPlayback;
-  if DATEN.Data0000_004E[6] <> 0 then
+  if DATEN.ActorProcessingOptions.ActorUpdatesEnabled <> 0 then
   begin
     EREIGN.AdvanceEventActors;
     if DATEN.ActorFrameEnabled = 1 then

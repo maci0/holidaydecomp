@@ -333,6 +333,12 @@ without repeating the main form image prefix.
 
 ## Storage versus views
 
+GameSaveVersionBytes owns the six-byte native save-version string, including
+its short-string length byte. The following two-byte ActorProcessingOptionBytes
+owner exposes ActorUpdatesEnabled and AnimationsEnabled through the packed
+ActorProcessingOptions view. Saving retains both single-byte option writes
+and the edition-specific version bytes; this is not the project release version.
+
 MAP.TMapDataGrid is a five-by-five array of Word, fifty bytes in total.
 InitializeMapDataGrids allocates eleven such grids into the existing G71F2
 pointer slots zero through ten, then LoadMapDataGrids fills them from

@@ -702,7 +702,7 @@ var
   Counts: TActorMotionCounts absolute UBERMENU.Data3600;
   Sprites: TActorFacingSpriteBaseView absolute SCHLUSS.Data3200;
 begin
-  if DATEN.Data0000_004E[7] <> 0 then
+  if DATEN.ActorProcessingOptions.AnimationsEnabled <> 0 then
     case PActorStateDispatchSlots(Slots)^[ActorIndex].Kind of
     4:
     begin

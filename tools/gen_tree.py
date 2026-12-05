@@ -2178,7 +2178,7 @@ end;""",
     if PTimerState(Self)^.AccountingTicks = 1 then SOUND.ApplyRandomTileDamageBatch;
   end;
   if Byte(TControl(MAP.MonitorFormPtr).Visible) = 1 then MONITOR.UpdateNewsMonitorPlayback;
-  if DataVal.Data0000_004E[6] <> 0 then
+  if DataVal.ActorProcessingOptions.ActorUpdatesEnabled <> 0 then
   begin
     EREIGN.AdvanceEventActors;
     if DataVal.ActorFrameEnabled = 1 then
@@ -6377,7 +6377,7 @@ def main() -> int:
         if index in (0, 2) and "DataVal" not in sibling:
             sibling.append("DataVal")
         # Round 665 rule, re-approved: ANIM reads DataVal's file-image cells
-        # (MapFacing at 0x7c, Data0000_004E[$6]/[$56]); the addresses already
+        # (MapFacing and actor-processing flags); the addresses already
         # match, only the name was missing.
         if index == 17 and "DataVal" not in sibling:
             sibling.append("DataVal")

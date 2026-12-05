@@ -41,7 +41,7 @@ class LogicalSegmentsTest(unittest.TestCase):
         main = decompile.Image(ORIGINAL)
         english = decompile.Image(ENGLISH)
         blocks, mapping, _, _, _, _, _ = gen_data.distributed_data(main)
-        owner = 'Data0000_004E_L0000'
+        owner = 'GameSaveVersionBytes'
         declaration = next(text for text in blocks['DATEN'] if text.startswith(owner + ':'))
         initializer = declaration.split('= (\n', 1)[1].rsplit(');', 1)[0]
         ordinary = _constant_bytes(initializer)

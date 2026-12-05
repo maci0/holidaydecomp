@@ -53,8 +53,8 @@ begin
   BlockWrite(StateFile, MidiVolumeBits, 4);
   BlockWrite(StateFile, WaveEffectsVolume, 4);
   BlockWrite(StateFile, NewsVolumePointerView, 4);
-  BlockWrite(StateFile, Data0000_004E[6], 1);
-  BlockWrite(StateFile, Data0000_004E[7], 1);
+  BlockWrite(StateFile, DATEN.ActorProcessingOptions.ActorUpdatesEnabled, 1);
+  BlockWrite(StateFile, DATEN.ActorProcessingOptions.AnimationsEnabled, 1);
   BlockWrite(StateFile, ActorUpdateFlags[1], 1);
   BlockWrite(StateFile, MapOverlayFlags, 1);
   BlockWrite(StateFile, MapOverlayFlags[1], 1);
@@ -447,8 +447,8 @@ type
   PLongIntValue = ^LongInt;
 var Score: DATEN.TEndingScoreStateView absolute EndingScoreState;
 begin
-  Data0000_004E[6] := 1;
-  Data0000_004E[7] := 1;
+  DATEN.ActorProcessingOptions.ActorUpdatesEnabled := 1;
+  DATEN.ActorProcessingOptions.AnimationsEnabled := 1;
   ActorFrameEnabled := 1;
   ActorUpdateFlags[1] := 1;
   OwnershipOverlayFlag := 0;

@@ -825,7 +825,7 @@ def _decl(name, blob) -> str:
         extra_bounds = struct.pack('<hhhh', 8, 158, 85, 176) * 2
         rows = (_rows(blob[:0x88]) + ',\n{$IFDEF ENGLISH}\n'
                 + _rows(extra_bounds) + ',\n{$ENDIF}\n' + _rows(blob[0x88:]))
-    elif name == 'Data0000_004E_L0000':
+    elif name == 'GameSaveVersionBytes':
         # This is the existing game save-header string, not a release version.
         # Only its first fractional digit differs in the English game.
         rows = (_rows(blob[:3]) + ',\n{$IFDEF ENGLISH}\n'
@@ -853,7 +853,7 @@ def _decl(name, blob) -> str:
 #: copy-resident spelling paying reference + 0xCE: 27 cells whose reference
 #: addresses run from 0x54 (operand 0x122) through the early block, the two
 #: buffer heads PlayerNamesFirstBytes and TileOwnerNamesFirstBytes with counts 2048 and 2304, 0x12bc, plus
-#: the element spellings, chunk-array views (Data0000_004E[n], EconomyDifficultyBytes,
+#: the element spellings, chunk-array views (actor-processing options, EconomyDifficultyBytes,
 #: Data0A00[2], Data1400[120]) and pair aliases over the same bytes, MapFacing
 #: included. 0x54fa stays out of the class: MAP BSS, exact at the reference.
 #: Historical piece names remain, but set views use the logical DS offsets
@@ -861,7 +861,8 @@ def _decl(name, blob) -> str:
 SPLITS = {
     0x0000: [(0x0040, 12, "GameModuleNameBytes", None),
              (0x004C, 2, "AccountingScoreBytes", "AccountingScoreInput"),
-             (0x004E, 8, "Data0000_004E", None),
+             (0x004E, 6, "GameSaveVersionBytes", None),
+             (0x0054, 2, "ActorProcessingOptionBytes", None),
              (0x0056, 2, "ActorUpdateFlags", "ActorFrameEnabled"),
              (0x0058, 2, "MapOverlayFlags", "OwnershipOverlayFlag"),
              (0x005A, 2, "MusicOptionBytes", None),
@@ -900,7 +901,7 @@ SPLITS = {
     # of their own: read them as MapOverlayFlags[1], NewsCategoryFlags01[1], NewsCategoryFlags23[1]
     # (piece base + 1, same +0xCE class as LevelingMinHeightSeedByte). Piece starts stay even.
     # Round 732: the 032E cells spell by element pass on the piece names
-    # (0x0054/0x0055 = Data0000_004E[6..7], 0x0057..0x0087 from the pair
+    # (0x0054/0x0055 = actor-processing options, 0x0057..0x0087 from the pair
     # bases, 0x0096/0x009A/0x009E = InitialKind12ChanceBytes[2]/[6]/[10], 0x00A6 =
     # RenderOptionStorage[2], 0x12BC = SlopeAndDisplayStorage[18]). PlayerNamesFirstBytes and TileOwnerNamesFirstBytes name the two
     # BlockWrite buffers that cross chunk seams: 0x0102 spans five pieces
@@ -1072,6 +1073,8 @@ def _data_layout(image):
             scenario_owner = next(owner for start, _, owner in owners if start == address)
             aliases.append("  ScenarioKindSets: packed record ResetAmount,Scenario11Objects:TByteSet;end"
                            f" absolute {scenario_owner};")
+    aliases.append("  ActorProcessingOptions: packed record ActorUpdatesEnabled, AnimationsEnabled: Byte; end"
+                   " absolute ActorProcessingOptionBytes;")
     aliases.append("  StockInitializedBuildingKinds: TByteSet absolute BasePriceCappedBuildingKinds;")
     aliases.append("  MapImageHeightSaveWord: Word absolute MapImageHeightWord;")
     cells = {owner for _, _, owner in owners}
