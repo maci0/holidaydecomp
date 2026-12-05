@@ -3515,7 +3515,7 @@ begin
  {$I+}
  RestoreWindowStates(StateFile);
 end;""",
-            "shape only: 305 instructions, 28 call(s), absolute address means it is not expressible, pops 2 word(s)",
+            "historical shape analysis: 305 instructions, 28 call(s), pops 2 word(s)",
         ),
         (
             "procedure ResetSessionFlags;",
@@ -5064,7 +5064,7 @@ begin
  CloseFile(EventFile);
  {$I+}
 end;""",
-            "shape only: 354 instructions, 43 call(s), absolute address means it is not expressible, pops 2 word(s)",
+            "historical shape analysis: 354 instructions, 43 call(s), pops 2 word(s)",
         ),
         (
             "procedure AllocateAndLoadTimedEvents;",
@@ -5113,7 +5113,7 @@ begin
  CloseFile(EventFile);
  {$I+}
 end;""",
-            "shape only: 357 instructions, 46 call(s), absolute address means it is not expressible",
+            "historical shape analysis: 357 instructions, 46 call(s)",
         ),
         (
             "procedure FreeTimedEventsTable;",
@@ -5122,7 +5122,7 @@ const TimedEventTableBytes = 2132;
 begin
   FreeMem(MAP.TimedEventTablePtr, TimedEventTableBytes);
 end;""",
-            "shape only: 8 instructions, 1 call(s), absolute address means it is not expressible",
+            "historical shape analysis: 8 instructions, 1 call(s)",
         ),
         (
             "procedure ReadTimedEventsState(var StateFile: file);",
@@ -5136,7 +5136,7 @@ begin
   BlockRead(StateFile, MAP.AuctionDecisions.SavedMainWindowPosition, 4);
   {$I+}
 end;""",
-            "shape only: 48 instructions, 4 call(s), absolute address means it is not expressible, pops 2 word(s)",
+            "historical shape analysis: 48 instructions, 4 call(s), pops 2 word(s)",
         ),
         (
             "procedure WriteTimedEventsState(var StateFile: file);",
@@ -5150,7 +5150,7 @@ begin
   BlockWrite(StateFile, MAP.AuctionDecisions.SavedMainWindowPosition, 4);
   {$I+}
 end;""",
-            "shape only: 48 instructions, 4 call(s), absolute address means it is not expressible, pops 2 word(s)",
+            "historical shape analysis: 48 instructions, 4 call(s), pops 2 word(s)",
         ),
     ],
     3: [
