@@ -790,7 +790,7 @@ begin
   {$I-}
   Assign(ScoreFile, PShortString(@MAP.MapScenarioSoundPaths.SoundDirectory)^ + 'highscor.wav');
   Reset(ScoreFile, 1);
-  BlockRead(ScoreFile, PByteValue(MAP.LegacyHighScoreTablePtr)^, $1252);
+  BlockRead(ScoreFile, PByteValue(MAP.LegacyHighScoreTablePtr)^, SizeOf(TLegacyHighScoreTable));
   IoStatus := IOResult;
   Close(ScoreFile);
   for RowIndex := 0 to 9 do begin
@@ -804,7 +804,7 @@ begin
   end;
   Assign(ScoreFile, PShortString(@MAP.UpgradeDirectoryPath)^ + 'highsco2.wav');
   Reset(ScoreFile, 1);
-  BlockRead(ScoreFile, PByteValue(MAP.LegacyHighScoreTablePtr)^, $1252);
+  BlockRead(ScoreFile, PByteValue(MAP.LegacyHighScoreTablePtr)^, SizeOf(TLegacyHighScoreTable));
   IoStatus := IOResult;
   Close(ScoreFile);
   for RowIndex := 0 to 9 do begin
@@ -824,7 +824,7 @@ begin
   {$I-}
   Assign(ScoreFile, PShortString(@MAP.MapScenarioSoundPaths.SoundDirectory)^ + 'highscor.wav');
   Reset(ScoreFile, 1);
-  BlockRead(ScoreFile, PByteValue(PPointerSlot(@MAP.HighScoreTablePtr)^)^, $1252);
+  BlockRead(ScoreFile, PByteValue(PPointerSlot(@MAP.HighScoreTablePtr)^)^, SizeOf(THighScoreTable));
   IoStatus := IOResult;
   Close(ScoreFile);
   {$I+}
@@ -853,7 +853,7 @@ begin
   end;
   Assign(ScoreFile, PShortString(@MAP.MapScenarioSoundPaths.SoundDirectory)^ + 'highscor.wav');
   Rewrite(ScoreFile, 1);
-  BlockWrite(ScoreFile, PByteValue(MAP.LegacyHighScoreTablePtr)^, $1252);
+  BlockWrite(ScoreFile, PByteValue(MAP.LegacyHighScoreTablePtr)^, SizeOf(TLegacyHighScoreTable));
   IoStatus := IOResult;
   Close(ScoreFile);
   for RowIndex := 0 to 9 do begin
@@ -870,7 +870,7 @@ begin
   end;
   Assign(ScoreFile, PShortString(@MAP.UpgradeDirectoryPath)^ + 'highsco2.wav');
   Rewrite(ScoreFile, 1);
-  BlockWrite(ScoreFile, PByteValue(MAP.LegacyHighScoreTablePtr)^, $1252);
+  BlockWrite(ScoreFile, PByteValue(MAP.LegacyHighScoreTablePtr)^, SizeOf(TLegacyHighScoreTable));
   IoStatus := IOResult;
   Close(ScoreFile);
   {$I+}
@@ -878,7 +878,7 @@ begin
   {$I-}
   Assign(ScoreFile, PShortString(@MAP.MapScenarioSoundPaths.SoundDirectory)^ + 'highscor.wav');
   Rewrite(ScoreFile, 1);
-  BlockWrite(ScoreFile, PByteValue(PPointerSlot(@MAP.HighScoreTablePtr)^)^, $1252);
+  BlockWrite(ScoreFile, PByteValue(PPointerSlot(@MAP.HighScoreTablePtr)^)^, SizeOf(THighScoreTable));
   IoStatus := IOResult;
   Close(ScoreFile);
   {$I+}
@@ -1314,12 +1314,12 @@ procedure ReleaseHighScoreResources(UnusedWindow: Pointer);
 begin
 {$IFDEF ENGLISH}
   FreeMem(MAP.HighScoreCaptionsPtr, 4096);
-  FreeMem(MAP.HighScoreTablePtr, $24A4);
-  FreeMem(MAP.LegacyHighScoreTablePtr, $1252);
+  FreeMem(MAP.HighScoreTablePtr, SizeOf(THighScoreTable));
+  FreeMem(MAP.LegacyHighScoreTablePtr, SizeOf(TLegacyHighScoreTable));
   FreeMem(MAP.AdditionalHighScoreCaptionsPtr, 1536);
 {$ELSE}
   FreeMem(PPointerSlot(@MAP.HighScoreCaptionsPtr)^, 4096);
-  FreeMem(PPointerSlot(@MAP.HighScoreTablePtr)^, $1252);
+  FreeMem(PPointerSlot(@MAP.HighScoreTablePtr)^, SizeOf(THighScoreTable));
 {$ENDIF}
 end;
 
@@ -1329,14 +1329,14 @@ procedure InitializeHighScoreResources(Window: Pointer);
 begin
 {$IFDEF ENGLISH}
   GetMem(MAP.HighScoreCaptionsPtr, 4096);
-  GetMem(MAP.HighScoreTablePtr, $24A4);
-  GetMem(MAP.LegacyHighScoreTablePtr, $1252);
+  GetMem(MAP.HighScoreTablePtr, SizeOf(THighScoreTable));
+  GetMem(MAP.LegacyHighScoreTablePtr, SizeOf(TLegacyHighScoreTable));
   GetMem(MAP.AdditionalHighScoreCaptionsPtr, 1536);
   LoadHighScoreCaptions(@PByteValue(Window)^);
   ReadHighScoreFiles(@PByteValue(Window)^);
 {$ELSE}
   GetMem(PPointerSlot(@MAP.HighScoreCaptionsPtr)^, 4096);
-  GetMem(PPointerSlot(@MAP.HighScoreTablePtr)^, $1252);
+  GetMem(PPointerSlot(@MAP.HighScoreTablePtr)^, SizeOf(THighScoreTable));
   LoadHighScoreCaptions(@PByteValue(Window)^);
   ReadHighScoreFiles(@PByteValue(Window)^);
 {$ENDIF}
