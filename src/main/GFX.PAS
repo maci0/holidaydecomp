@@ -453,7 +453,7 @@ ScanColumns:
             end;
             if MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] > $3A then
             begin
-              ResultCode := $10;
+              ResultCode := 16;
               goto AfterBaseChecks;
             end;
             if (MAP.StructureTileKindMap^[ScanColumn, ScanRow] <> $FF) and
@@ -499,7 +499,7 @@ ScanColumns:
   AfterBaseChecks:
   if ResultCode <> 0 then goto NextColumn;
   case PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].SlopePlacementRule of
-                0: if MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <> $10 then ResultCode := $14;
+                0: if MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <> 16 then ResultCode := $14;
                 1: if (MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] >= 8) and
                   (MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <= $B)
                   then ResultCode := $A;
@@ -508,22 +508,22 @@ ScanColumns:
                   then ResultCode := $15;
                 4: if ScanColumn = OriginColumn then
                    begin
-                     if MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <> $10 then ResultCode := $14;
+                     if MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <> 16 then ResultCode := $14;
                    end
                    else if MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <> 0 then ResultCode := $15;
                 5: if ScanRow = OriginRow then
                    begin
                      if MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <> 1 then ResultCode := $15;
                    end
-                   else if MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <> $10 then ResultCode := $14;
+                   else if MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <> 16 then ResultCode := $14;
                 6: if ScanColumn = OriginColumn then
                    begin
                      if MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <> 2 then ResultCode := $15;
                    end
-                   else if MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <> $10 then ResultCode := $14;
+                   else if MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <> 16 then ResultCode := $14;
                 7: if ScanRow = OriginRow then
                    begin
-                     if MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <> $10 then ResultCode := $14;
+                     if MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <> 16 then ResultCode := $14;
                    end
                    else if MAP.TerrainSlopeKindMap^[ScanColumn, ScanRow] <> 3 then ResultCode := $15;
                 8: if MAP.StructureTileKindMap^[ScanColumn, ScanRow] = $C then ResultCode := $1B;

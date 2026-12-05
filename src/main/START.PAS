@@ -1839,23 +1839,23 @@ begin
   PNativeStartEconomyLevelSlider(@Window.EconomyLevelSlider)^.Initialize(
     @Window.SliderDecreaseBitmap, @Window.SliderIncreaseBitmap,
     @Window.SliderDecreasePressedBitmap, @Window.SliderIncreasePressedBitmap,
-    @Window.SliderThumbBitmap, @Window.SliderTrackBitmap, $142, $C2, $60, $10);
+    @Window.SliderThumbBitmap, @Window.SliderTrackBitmap, $142, $C2, $60, 16);
   PNativeStartTerrainIterationsSlider(@Window.TerrainIterationsSlider)^.Initialize(
     @Window.SliderDecreaseBitmap, @Window.SliderIncreaseBitmap,
     @Window.SliderDecreasePressedBitmap, @Window.SliderIncreasePressedBitmap,
-    @Window.SliderThumbBitmap, @Window.SliderTrackBitmap, $142, $118, $60, $10);
+    @Window.SliderThumbBitmap, @Window.SliderTrackBitmap, $142, $118, $60, 16);
   PNativeStartTerrainSetting2Slider(@Window.TerrainSetting2Slider)^.Initialize(
     @Window.SliderDecreaseBitmap, @Window.SliderIncreaseBitmap,
     @Window.SliderDecreasePressedBitmap, @Window.SliderIncreasePressedBitmap,
-    @Window.SliderThumbBitmap, @Window.SliderTrackBitmap, $142, $104, $60, $10);
+    @Window.SliderThumbBitmap, @Window.SliderTrackBitmap, $142, $104, $60, 16);
   PNativeStartTerrainSetting1Slider(@Window.TerrainSetting1Slider)^.Initialize(
     @Window.SliderDecreaseBitmap, @Window.SliderIncreaseBitmap,
     @Window.SliderDecreasePressedBitmap, @Window.SliderIncreasePressedBitmap,
-    @Window.SliderThumbBitmap, @Window.SliderTrackBitmap, $142, $F0, $60, $10);
+    @Window.SliderThumbBitmap, @Window.SliderTrackBitmap, $142, $F0, $60, 16);
   PNativeStartOpponentCountSlider(@Window.OpponentCountSlider)^.Initialize(
     @Window.SliderDecreaseBitmap, @Window.SliderIncreaseBitmap,
     @Window.SliderDecreasePressedBitmap, @Window.SliderIncreasePressedBitmap,
-    @Window.SliderThumbBitmap, @Window.SliderTrackBitmap, $142, $DC, $60, $10);
+    @Window.SliderThumbBitmap, @Window.SliderTrackBitmap, $142, $DC, $60, 16);
   PNativeStartGameButton(@Window.StartGameButton)^.Initialize(
     @Window.ButtonBitmap, @Window.ButtonPressedBitmap, '', 9, $152, $132, $90, $16);
   PNativeStartScenarioModeButton(@Window.ScenarioModeButton)^.Initialize(
@@ -1863,57 +1863,57 @@ begin
   PNativeStartLoadButton(@Window.LoadGameButton)^.Initialize(
     @Window.ButtonBitmap, @Window.ButtonPressedBitmap, '', 9, $B2, $132, $90, $16);
   PNativeStartExitButton(@Window.ExitButton)^.Initialize(
-    @MAP.ShutdownObjects, @MAP.ShutdownObjects[1], '', 9, 0, 0, $10, $10);
-  DATEN.PNativeTextLabel(@Window.FullWidthLabel)^.Initialize('', 1, 1, 0, $3C, $1F4, $10);
-  DATEN.PNativeTextLabel(@Window.UpperLeftLabel)^.Initialize('', 0, $A, $12, $55, $8C, $10);
+    @MAP.ShutdownObjects, @MAP.ShutdownObjects[1], '', 9, 0, 0, 16, 16);
+  DATEN.PNativeTextLabel(@Window.FullWidthLabel)^.Initialize('', 1, 1, 0, $3C, $1F4, 16);
+  DATEN.PNativeTextLabel(@Window.UpperLeftLabel)^.Initialize('', 0, $A, $12, $55, $8C, 16);
   DATEN.PNativeTextLabel(@Window.FirstCreditNameLabel)^.Initialize('Moritz Baer', 0, 9, $AC, $1C, $8C, $18);
   DATEN.PNativeTextLabel(@Window.SecondCreditNameLabel)^.Initialize('Niels Kokkelink', 0, 9, $AC, $34, $8C, $18);
   DATEN.PNativeTextLabel(@Window.ThirdCreditNameLabel)^.Initialize('Rainer Michael', 0, 9, $AC, $4C, $8C, $18);
   DATEN.PNativeTextLabel(@Window.SecondaryWideLabel)^.Initialize('', 1, 9, 0, $68, $1A9, $F);
-  DATEN.PNativeTextLabel(@Window.OpponentCountRowMiddleLabel)^.Initialize('', 0, 9, $AA, $DC, $B4, $10);
+  DATEN.PNativeTextLabel(@Window.OpponentCountRowMiddleLabel)^.Initialize('', 0, 9, $AA, $DC, $B4, 16);
   DATEN.PNativeTextLabel(@Window.OpponentCountLabel)^.Initialize(
     IntToStr(DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]), 1, 9, $130, $DC,
-    $10, $10);
-  DATEN.PNativeTextLabel(@Window.TerrainPresetRowLeftLabel)^.Initialize('', 0, 9, $AA, $F0, $55, $10);
-  DATEN.PNativeTextLabel(@Window.TerrainPresetRowCenterLabel)^.Initialize('', 2, 9, $104, $F0, $34, $10);
-  DATEN.PNativeTextLabel(@Window.TerrainPresetRowRightLabel)^.Initialize('', 0, 9, $1AC, $F0, $3C, $10);
-  DATEN.PNativeTextLabel(@Window.TerrainPresetColumnLeftLabel)^.Initialize('', 0, 9, $AA, $104, $55, $10);
-  DATEN.PNativeTextLabel(@Window.TerrainPresetColumnCenterLabel)^.Initialize('', 2, 9, $104, $104, $34, $10);
-  DATEN.PNativeTextLabel(@Window.TerrainPresetColumnRightLabel)^.Initialize('', 0, 9, $1AC, $104, $3C, $10);
-  DATEN.PNativeTextLabel(@Window.RiverCountLeftLabel)^.Initialize('', 0, 9, $AA, $118, $55, $10);
-  DATEN.PNativeTextLabel(@Window.RiverCountCenterLabel)^.Initialize('', 2, 9, $104, $118, $34, $10);
-  DATEN.PNativeTextLabel(@Window.RiverCountRightLabel)^.Initialize('', 0, 9, $1AC, $118, $3C, $10);
-  DATEN.PNativeTextLabel(@Window.GameTitleRowRightLabel)^.Initialize('', 1, 9, $12C, $AE, $8C, $10);
-  DATEN.PNativeTextLabel(@Window.ColorRowCenterLabel)^.Initialize('', 2, 9, $104, $C2, $34, $10);
-  DATEN.PNativeTextLabel(@Window.ColorRowRightLabel)^.Initialize('', 0, 9, $1AC, $C2, $3C, $10);
-  DATEN.PNativeTextLabel(@Window.OpponentCountLeftLabel)^.Initialize('', 0, 9, $12, $DC, $76, $10);
-  DATEN.PNativeTextLabel(@Window.ColorRowLeftLabel)^.Initialize('', 2, 9, 4, $C2, $41, $10);
-  DATEN.PNativeTextLabel(@Window.GameTitleRowLeftLabel)^.Initialize('', 2, 9, 4, $AE, $41, $10);
+    16, 16);
+  DATEN.PNativeTextLabel(@Window.TerrainPresetRowLeftLabel)^.Initialize('', 0, 9, $AA, $F0, $55, 16);
+  DATEN.PNativeTextLabel(@Window.TerrainPresetRowCenterLabel)^.Initialize('', 2, 9, $104, $F0, $34, 16);
+  DATEN.PNativeTextLabel(@Window.TerrainPresetRowRightLabel)^.Initialize('', 0, 9, $1AC, $F0, $3C, 16);
+  DATEN.PNativeTextLabel(@Window.TerrainPresetColumnLeftLabel)^.Initialize('', 0, 9, $AA, $104, $55, 16);
+  DATEN.PNativeTextLabel(@Window.TerrainPresetColumnCenterLabel)^.Initialize('', 2, 9, $104, $104, $34, 16);
+  DATEN.PNativeTextLabel(@Window.TerrainPresetColumnRightLabel)^.Initialize('', 0, 9, $1AC, $104, $3C, 16);
+  DATEN.PNativeTextLabel(@Window.RiverCountLeftLabel)^.Initialize('', 0, 9, $AA, $118, $55, 16);
+  DATEN.PNativeTextLabel(@Window.RiverCountCenterLabel)^.Initialize('', 2, 9, $104, $118, $34, 16);
+  DATEN.PNativeTextLabel(@Window.RiverCountRightLabel)^.Initialize('', 0, 9, $1AC, $118, $3C, 16);
+  DATEN.PNativeTextLabel(@Window.GameTitleRowRightLabel)^.Initialize('', 1, 9, $12C, $AE, $8C, 16);
+  DATEN.PNativeTextLabel(@Window.ColorRowCenterLabel)^.Initialize('', 2, 9, $104, $C2, $34, 16);
+  DATEN.PNativeTextLabel(@Window.ColorRowRightLabel)^.Initialize('', 0, 9, $1AC, $C2, $3C, 16);
+  DATEN.PNativeTextLabel(@Window.OpponentCountLeftLabel)^.Initialize('', 0, 9, $12, $DC, $76, 16);
+  DATEN.PNativeTextLabel(@Window.ColorRowLeftLabel)^.Initialize('', 2, 9, 4, $C2, $41, 16);
+  DATEN.PNativeTextLabel(@Window.GameTitleRowLeftLabel)^.Initialize('', 2, 9, 4, $AE, $41, 16);
   PNativeStartMode0Toggle(@Window.Mode0Toggle)^.Initialize(
-    @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, $A, $12, $F0, $76, $10);
+    @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, $A, $12, $F0, $76, 16);
   PNativeStartMode2Toggle(@Window.Mode2Toggle)^.Initialize(
-    @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, $A, $12, $118, $76, $10);
+    @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, $A, $12, $118, $76, 16);
   PNativeStartMode1Toggle(@Window.Mode1Toggle)^.Initialize(
-    @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, $A, $12, $104, $76, $10);
+    @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, $A, $12, $104, $76, 16);
   DATEN.PNativeStartTextInput(@Window.GameTitleInput)^.Initialize(
-    $C, SessionLabel.Text, 9, $B, $4A, $AE, $9C, $10);
+    $C, SessionLabel.Text, 9, $B, $4A, $AE, $9C, 16);
   PNativeStartYellowToggle(@Window.YellowToggle)^.Initialize(
-    @Window.YellowToggleBitmap, @Window.YellowToggleSelectedBitmap, '', 0, 9, $4A, $C2, $10, $10);
+    @Window.YellowToggleBitmap, @Window.YellowToggleSelectedBitmap, '', 0, 9, $4A, $C2, 16, 16);
   PNativeStartOrangeToggle(@Window.OrangeToggle)^.Initialize(
-    @Window.OrangeToggleBitmap, @Window.OrangeToggleSelectedBitmap, '', 0, 9, $5E, $C2, $10, $10);
+    @Window.OrangeToggleBitmap, @Window.OrangeToggleSelectedBitmap, '', 0, 9, $5E, $C2, 16, 16);
   PNativeStartRedToggle(@Window.RedToggle)^.Initialize(
-    @Window.RedToggleBitmap, @Window.RedToggleSelectedBitmap, '', 0, 9, $72, $C2, $10, $10);
+    @Window.RedToggleBitmap, @Window.RedToggleSelectedBitmap, '', 0, 9, $72, $C2, 16, 16);
   PNativeStartPurpleToggle(@Window.PurpleToggle)^.Initialize(
-    @Window.PurpleToggleBitmap, @Window.PurpleToggleSelectedBitmap, '', 0, 9, $86, $C2, $10, $10);
+    @Window.PurpleToggleBitmap, @Window.PurpleToggleSelectedBitmap, '', 0, 9, $86, $C2, 16, 16);
   PNativeStartPinkToggle(@Window.PinkToggle)^.Initialize(
-    @Window.PinkToggleBitmap, @Window.PinkToggleSelectedBitmap, '', 0, 9, $9A, $C2, $10, $10);
+    @Window.PinkToggleBitmap, @Window.PinkToggleSelectedBitmap, '', 0, 9, $9A, $C2, 16, 16);
   PNativeStartCyanToggle(@Window.CyanToggle)^.Initialize(
-    @Window.CyanToggleBitmap, @Window.CyanToggleSelectedBitmap, '', 0, 9, $AE, $C2, $10, $10);
+    @Window.CyanToggleBitmap, @Window.CyanToggleSelectedBitmap, '', 0, 9, $AE, $C2, 16, 16);
   PNativeStartBlueToggle(@Window.BlueToggle)^.Initialize(
-    @Window.BlueToggleBitmap, @Window.BlueToggleSelectedBitmap, '', 0, 9, $C2, $C2, $10, $10);
+    @Window.BlueToggleBitmap, @Window.BlueToggleSelectedBitmap, '', 0, 9, $C2, $C2, 16, 16);
   PNativeStartGreenToggle(@Window.GreenToggle)^.Initialize(
-    @Window.GreenToggleBitmap, @Window.GreenToggleSelectedBitmap, '', 0, 9, $D6, $C2, $10, $10);
-  DATEN.PNativeTextLabel(@Window.ScenarioDescriptionLabel)^.Initialize('', 1, $A, $10, 269, $1D4, 30);
+    @Window.GreenToggleBitmap, @Window.GreenToggleSelectedBitmap, '', 0, 9, $D6, $C2, 16, 16);
+  DATEN.PNativeTextLabel(@Window.ScenarioDescriptionLabel)^.Initialize('', 1, $A, 16, 269, $1D4, 30);
   PNativeStartScenario1Toggle(@Window.Scenario1Toggle)^.Initialize(
     @Window.ScenarioToggleBitmap, @Window.ScenarioToggleSelectedBitmap, '', 0, 9, $A,
     5, 219, 111, 13);
@@ -2059,23 +2059,23 @@ begin
   PNativeStartEconomyLevelSlider(@Window.EconomyLevelSlider)^.Initialize(
     @Window.SliderDecreaseBitmap, @Window.SliderIncreaseBitmap,
     @Window.SliderDecreasePressedBitmap, @Window.SliderIncreasePressedBitmap,
-    @Window.SliderThumbBitmap, @Window.SliderTrackBitmap, $142, $C2, $60, $10);
+    @Window.SliderThumbBitmap, @Window.SliderTrackBitmap, $142, $C2, $60, 16);
   PNativeStartTerrainIterationsSlider(@Window.TerrainIterationsSlider)^.Initialize(
     @Window.SliderDecreaseBitmap, @Window.SliderIncreaseBitmap,
     @Window.SliderDecreasePressedBitmap, @Window.SliderIncreasePressedBitmap,
-    @Window.SliderThumbBitmap, @Window.SliderTrackBitmap, $142, $118, $60, $10);
+    @Window.SliderThumbBitmap, @Window.SliderTrackBitmap, $142, $118, $60, 16);
   PNativeStartTerrainSetting2Slider(@Window.TerrainSetting2Slider)^.Initialize(
     @Window.SliderDecreaseBitmap, @Window.SliderIncreaseBitmap,
     @Window.SliderDecreasePressedBitmap, @Window.SliderIncreasePressedBitmap,
-    @Window.SliderThumbBitmap, @Window.SliderTrackBitmap, $142, $104, $60, $10);
+    @Window.SliderThumbBitmap, @Window.SliderTrackBitmap, $142, $104, $60, 16);
   PNativeStartTerrainSetting1Slider(@Window.TerrainSetting1Slider)^.Initialize(
     @Window.SliderDecreaseBitmap, @Window.SliderIncreaseBitmap,
     @Window.SliderDecreasePressedBitmap, @Window.SliderIncreasePressedBitmap,
-    @Window.SliderThumbBitmap, @Window.SliderTrackBitmap, $142, $F0, $60, $10);
+    @Window.SliderThumbBitmap, @Window.SliderTrackBitmap, $142, $F0, $60, 16);
   PNativeStartOpponentCountSlider(@Window.OpponentCountSlider)^.Initialize(
     @Window.SliderDecreaseBitmap, @Window.SliderIncreaseBitmap,
     @Window.SliderDecreasePressedBitmap, @Window.SliderIncreasePressedBitmap,
-    @Window.SliderThumbBitmap, @Window.SliderTrackBitmap, $142, $DC, $60, $10);
+    @Window.SliderThumbBitmap, @Window.SliderTrackBitmap, $142, $DC, $60, 16);
   PNativeStartGameButton(@Window.StartGameButton)^.Initialize(
     @Window.ButtonBitmap, @Window.ButtonPressedBitmap, '', 9, $152, $132, $90, $16);
   PNativeStartScenarioModeButton(@Window.ScenarioModeButton)^.Initialize(
@@ -2083,69 +2083,69 @@ begin
   PNativeStartLoadButton(@Window.LoadGameButton)^.Initialize(
     @Window.ButtonBitmap, @Window.ButtonPressedBitmap, '', 9, $B2, $132, $90, $16);
   PNativeStartExitButton(@Window.ExitButton)^.Initialize(
-    @MAP.ShutdownObjects, @MAP.ShutdownObjects[1], '', 9, 0, 0, $10, $10);
-  DATEN.PNativeTextLabel(@Window.FullWidthLabel)^.Initialize('', 1, 1, 0, $3C, $1F4, $10);
-  DATEN.PNativeTextLabel(@Window.UpperLeftLabel)^.Initialize('', 0, $A, $12, $55, $8C, $10);
+    @MAP.ShutdownObjects, @MAP.ShutdownObjects[1], '', 9, 0, 0, 16, 16);
+  DATEN.PNativeTextLabel(@Window.FullWidthLabel)^.Initialize('', 1, 1, 0, $3C, $1F4, 16);
+  DATEN.PNativeTextLabel(@Window.UpperLeftLabel)^.Initialize('', 0, $A, $12, $55, $8C, 16);
   DATEN.PNativeTextLabel(@Window.FirstCreditNameLabel)^.Initialize('Moritz Baer', 0, 9, $AC, $1C, $8C, $18);
   DATEN.PNativeTextLabel(@Window.SecondCreditNameLabel)^.Initialize('Niels Kokkelink', 0, 9, $AC, $34, $8C, $18);
   DATEN.PNativeTextLabel(@Window.ThirdCreditNameLabel)^.Initialize('Rainer Michael', 0, 9, $AC, $4C, $8C, $18);
   DATEN.PNativeTextLabel(@Window.SecondaryWideLabel)^.Initialize('', 1, 9, 0, $68, $1A9, $F);
-  DATEN.PNativeTextLabel(@Window.OpponentCountRowMiddleLabel)^.Initialize('', 0, 9, $AA, $DC, $B4, $10);
+  DATEN.PNativeTextLabel(@Window.OpponentCountRowMiddleLabel)^.Initialize('', 0, 9, $AA, $DC, $B4, 16);
   DATEN.PNativeTextLabel(@Window.OpponentCountLabel)^.Initialize(
     IntToStr(DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]), 1, 9, $130, $DC,
-    $10, $10);
-  DATEN.PNativeTextLabel(@Window.TerrainPresetRowLeftLabel)^.Initialize('', 0, 9, $AA, $F0, $55, $10);
-  DATEN.PNativeTextLabel(@Window.TerrainPresetRowCenterLabel)^.Initialize('', 2, 9, $104, $F0, $34, $10);
-  DATEN.PNativeTextLabel(@Window.TerrainPresetRowRightLabel)^.Initialize('', 0, 9, $1AC, $F0, $3C, $10);
-  DATEN.PNativeTextLabel(@Window.TerrainPresetColumnLeftLabel)^.Initialize('', 0, 9, $AA, $104, $55, $10);
-  DATEN.PNativeTextLabel(@Window.TerrainPresetColumnCenterLabel)^.Initialize('', 2, 9, $104, $104, $34, $10);
-  DATEN.PNativeTextLabel(@Window.TerrainPresetColumnRightLabel)^.Initialize('', 0, 9, $1AC, $104, $3C, $10);
-  DATEN.PNativeTextLabel(@Window.RiverCountLeftLabel)^.Initialize('', 0, 9, $AA, $118, $55, $10);
-  DATEN.PNativeTextLabel(@Window.RiverCountCenterLabel)^.Initialize('', 2, 9, $104, $118, $34, $10);
-  DATEN.PNativeTextLabel(@Window.RiverCountRightLabel)^.Initialize('', 0, 9, $1AC, $118, $3C, $10);
-  DATEN.PNativeTextLabel(@Window.GameTitleRowRightLabel)^.Initialize('', 1, 9, $12C, $AE, $8C, $10);
-  DATEN.PNativeTextLabel(@Window.ColorRowCenterLabel)^.Initialize('', 2, 9, $104, $C2, $34, $10);
-  DATEN.PNativeTextLabel(@Window.ColorRowRightLabel)^.Initialize('', 0, 9, $1AC, $C2, $3C, $10);
-  DATEN.PNativeTextLabel(@Window.OpponentCountLeftLabel)^.Initialize('', 0, 9, $12, $DC, $76, $10);
-  DATEN.PNativeTextLabel(@Window.ColorRowLeftLabel)^.Initialize('', 2, 9, 4, $C2, $41, $10);
-  DATEN.PNativeTextLabel(@Window.GameTitleRowLeftLabel)^.Initialize('', 2, 9, 4, $AE, $41, $10);
+    16, 16);
+  DATEN.PNativeTextLabel(@Window.TerrainPresetRowLeftLabel)^.Initialize('', 0, 9, $AA, $F0, $55, 16);
+  DATEN.PNativeTextLabel(@Window.TerrainPresetRowCenterLabel)^.Initialize('', 2, 9, $104, $F0, $34, 16);
+  DATEN.PNativeTextLabel(@Window.TerrainPresetRowRightLabel)^.Initialize('', 0, 9, $1AC, $F0, $3C, 16);
+  DATEN.PNativeTextLabel(@Window.TerrainPresetColumnLeftLabel)^.Initialize('', 0, 9, $AA, $104, $55, 16);
+  DATEN.PNativeTextLabel(@Window.TerrainPresetColumnCenterLabel)^.Initialize('', 2, 9, $104, $104, $34, 16);
+  DATEN.PNativeTextLabel(@Window.TerrainPresetColumnRightLabel)^.Initialize('', 0, 9, $1AC, $104, $3C, 16);
+  DATEN.PNativeTextLabel(@Window.RiverCountLeftLabel)^.Initialize('', 0, 9, $AA, $118, $55, 16);
+  DATEN.PNativeTextLabel(@Window.RiverCountCenterLabel)^.Initialize('', 2, 9, $104, $118, $34, 16);
+  DATEN.PNativeTextLabel(@Window.RiverCountRightLabel)^.Initialize('', 0, 9, $1AC, $118, $3C, 16);
+  DATEN.PNativeTextLabel(@Window.GameTitleRowRightLabel)^.Initialize('', 1, 9, $12C, $AE, $8C, 16);
+  DATEN.PNativeTextLabel(@Window.ColorRowCenterLabel)^.Initialize('', 2, 9, $104, $C2, $34, 16);
+  DATEN.PNativeTextLabel(@Window.ColorRowRightLabel)^.Initialize('', 0, 9, $1AC, $C2, $3C, 16);
+  DATEN.PNativeTextLabel(@Window.OpponentCountLeftLabel)^.Initialize('', 0, 9, $12, $DC, $76, 16);
+  DATEN.PNativeTextLabel(@Window.ColorRowLeftLabel)^.Initialize('', 2, 9, 4, $C2, $41, 16);
+  DATEN.PNativeTextLabel(@Window.GameTitleRowLeftLabel)^.Initialize('', 2, 9, 4, $AE, $41, 16);
   PNativeStartMode0Toggle(@Window.Mode0Toggle)^.Initialize(
-    @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, $A, $12, $F0, $76, $10);
+    @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, $A, $12, $F0, $76, 16);
   PNativeStartMode2Toggle(@Window.Mode2Toggle)^.Initialize(
-    @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, $A, $12, $118, $76, $10);
+    @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, $A, $12, $118, $76, 16);
   PNativeStartMode1Toggle(@Window.Mode1Toggle)^.Initialize(
-    @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, $A, $12, $104, $76, $10);
+    @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, $A, $12, $104, $76, 16);
   DATEN.PNativeStartTextInput(@Window.GameTitleInput)^.Initialize(
-    $C, SessionLabel.Text, 9, $B, $4A, $AE, $9C, $10);
+    $C, SessionLabel.Text, 9, $B, $4A, $AE, $9C, 16);
   PNativeStartYellowToggle(@Window.YellowToggle)^.Initialize(
-    @Window.YellowToggleBitmap, @Window.YellowToggleSelectedBitmap, '', 0, 9, $4A, $C2, $10, $10);
+    @Window.YellowToggleBitmap, @Window.YellowToggleSelectedBitmap, '', 0, 9, $4A, $C2, 16, 16);
   PNativeStartOrangeToggle(@Window.OrangeToggle)^.Initialize(
-    @Window.OrangeToggleBitmap, @Window.OrangeToggleSelectedBitmap, '', 0, 9, $5E, $C2, $10, $10);
+    @Window.OrangeToggleBitmap, @Window.OrangeToggleSelectedBitmap, '', 0, 9, $5E, $C2, 16, 16);
   PNativeStartRedToggle(@Window.RedToggle)^.Initialize(
-    @Window.RedToggleBitmap, @Window.RedToggleSelectedBitmap, '', 0, 9, $72, $C2, $10, $10);
+    @Window.RedToggleBitmap, @Window.RedToggleSelectedBitmap, '', 0, 9, $72, $C2, 16, 16);
   PNativeStartPurpleToggle(@Window.PurpleToggle)^.Initialize(
-    @Window.PurpleToggleBitmap, @Window.PurpleToggleSelectedBitmap, '', 0, 9, $86, $C2, $10, $10);
+    @Window.PurpleToggleBitmap, @Window.PurpleToggleSelectedBitmap, '', 0, 9, $86, $C2, 16, 16);
   PNativeStartPinkToggle(@Window.PinkToggle)^.Initialize(
-    @Window.PinkToggleBitmap, @Window.PinkToggleSelectedBitmap, '', 0, 9, $9A, $C2, $10, $10);
+    @Window.PinkToggleBitmap, @Window.PinkToggleSelectedBitmap, '', 0, 9, $9A, $C2, 16, 16);
   PNativeStartCyanToggle(@Window.CyanToggle)^.Initialize(
-    @Window.CyanToggleBitmap, @Window.CyanToggleSelectedBitmap, '', 0, 9, $AE, $C2, $10, $10);
+    @Window.CyanToggleBitmap, @Window.CyanToggleSelectedBitmap, '', 0, 9, $AE, $C2, 16, 16);
   PNativeStartBlueToggle(@Window.BlueToggle)^.Initialize(
-    @Window.BlueToggleBitmap, @Window.BlueToggleSelectedBitmap, '', 0, 9, $C2, $C2, $10, $10);
+    @Window.BlueToggleBitmap, @Window.BlueToggleSelectedBitmap, '', 0, 9, $C2, $C2, 16, 16);
   PNativeStartGreenToggle(@Window.GreenToggle)^.Initialize(
-    @Window.GreenToggleBitmap, @Window.GreenToggleSelectedBitmap, '', 0, 9, $D6, $C2, $10, $10);
-  DATEN.PNativeTextLabel(@Window.ScenarioDescriptionLabel)^.Initialize('', 1, $A, $10, $104, $1D4, $25);
+    @Window.GreenToggleBitmap, @Window.GreenToggleSelectedBitmap, '', 0, 9, $D6, $C2, 16, 16);
+  DATEN.PNativeTextLabel(@Window.ScenarioDescriptionLabel)^.Initialize('', 1, $A, 16, $104, $1D4, $25);
   PNativeStartScenario1Toggle(@Window.Scenario1Toggle)^.Initialize(
-    @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, $A, $12, $DC, $82, $10);
+    @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, $A, $12, $DC, $82, 16);
   PNativeStartScenario2Toggle(@Window.Scenario2Toggle)^.Initialize(
-    @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, $A, $12, $F0, $82, $10);
+    @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, $A, $12, $F0, $82, 16);
   PNativeStartScenario3Toggle(@Window.Scenario3Toggle)^.Initialize(
-    @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, $A, $B3, $DC, $82, $10);
+    @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, $A, $B3, $DC, $82, 16);
   PNativeStartScenario4Toggle(@Window.Scenario4Toggle)^.Initialize(
-    @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, $A, $B3, $F0, $82, $10);
+    @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, $A, $B3, $F0, $82, 16);
   PNativeStartScenario5Toggle(@Window.Scenario5Toggle)^.Initialize(
-    @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, $A, $153, $DC, $82, $10);
+    @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, $A, $153, $DC, $82, 16);
   PNativeStartScenario6Toggle(@Window.Scenario6Toggle)^.Initialize(
-    @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, $A, $153, $F0, $82, $10);
+    @Window.ModeToggleBitmap, @Window.ModeToggleSelectedBitmap, '', 0, 9, $A, $153, $F0, $82, 16);
   PNativeStartAuxiliaryButton(@Window.AuxiliaryButton)^.Initialize(
     @Window.ButtonBitmap, @Window.ButtonPressedBitmap, '', 9, 8, $8E, $90, $16);
   TControl(@Window).Height := $14E;

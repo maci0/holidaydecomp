@@ -1218,7 +1218,7 @@ end;
 procedure InsertTextInputCharacter(CharacterCode: ShortInt; var InputStorage);
 type
  TTextInputBufferView=packed record
-  Pad:array[0..$10] of Byte;
+  Pad:array[0..16] of Byte;
   Text:string;
   Cursor,MaxLength:Byte;
  end;

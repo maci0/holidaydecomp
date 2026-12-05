@@ -3020,7 +3020,7 @@ begin
         Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].Direction] + $133 + 8;
     $24: PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.Direction8[DATEN.MapFacing,
       PAnimationFrames(CompactActorFrameTablePtr)^[PSignedActorSlots(Slots)^[ActorIndex].KindSpecificSelector,
-        Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].Direction] + $133 + $10;
+        Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].Direction] + $133 + 16;
   end;
   ActorSpriteHalfWidth := PAnimationSpriteDimensionTable(ActorSpriteMetricsTablePtr)^[PSignedActorSlots(
     Slots)^[ActorIndex].SpriteIndex].Width div 2;
@@ -3084,9 +3084,9 @@ begin
           9:
             begin
               PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.Direction8[DATEN.MapFacing,
-                PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[10, 0].Direction] + $6B + $10;
+                PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[10, 0].Direction] + $6B + 16;
               PSignedActorSlots(Slots)^[ActorIndex + 100].SpriteIndex := Maps.Direction8[DATEN.MapFacing,
-                PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[10, 0].Direction] + $83 + $10;
+                PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[10, 0].Direction] + $83 + 16;
             end;
         end;
       end;
@@ -3110,9 +3110,9 @@ begin
           9:
             begin
               PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.Direction8[DATEN.MapFacing,
-                PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[13, 0].Direction] + $6B + $10;
+                PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[13, 0].Direction] + $6B + 16;
               PSignedActorSlots(Slots)^[ActorIndex + 100].SpriteIndex := Maps.Direction8[DATEN.MapFacing,
-                PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[13, 0].Direction] + $83 + $10;
+                PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[13, 0].Direction] + $83 + 16;
             end;
         end;
       end;
@@ -3141,10 +3141,10 @@ begin
             begin
               PSignedActorSlots(Slots)^[ActorIndex].SpriteIndex := Maps.Direction8[DATEN.MapFacing,
                 PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[PSignedActorSlots(Slots)^[ActorIndex].KindSpecificState,
-            Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].Direction] + $6B + $10;
+            Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].Direction] + $6B + 16;
               PSignedActorSlots(Slots)^[ActorIndex + 100].SpriteIndex := Maps.Direction8[DATEN.MapFacing,
                 PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[PSignedActorSlots(Slots)^[ActorIndex].KindSpecificState,
-            Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].Direction] + $83 + $10;
+            Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].Direction] + $83 + 16;
             end;
         end;
       end;
@@ -3194,7 +3194,7 @@ begin
   PSignedActorSlots(Slots)^[ActorIndex + 100].SpriteIndex :=
     Maps.Direction8[DATEN.MapFacing, PAnimationFrames(CompactActorFrameTablePtr)^[PSignedActorSlots(
     Slots)^[ActorIndex].KindSpecificSelector,
-      Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].Direction] + $198 + $10;
+      Word(PSignedActorSlots(Slots)^[ActorIndex].KindSpecificValue)].Direction] + $198 + 16;
   PSignedActorSlots(Slots)^[ActorIndex + 100].OffsetX :=
     PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[Maps.Direction16[DATEN.MapFacing, PSignedActorSlots(
     Slots)^[ActorIndex].KindSpecificSelector],

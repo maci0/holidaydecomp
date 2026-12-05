@@ -731,7 +731,7 @@ end;
 { ADDRESS: MAIN 0x00171534 }
 procedure RefreshOverviewMode4Area(X1, Y1, X2, Y2: Word; Window: Pointer);
 begin
-  RedrawOverviewMapCellRect($10, X1, Y1, X2, Y2, 0, @POverviewWindowView(Window)^);
+  RedrawOverviewMapCellRect(16, X1, Y1, X2, Y2, 0, @POverviewWindowView(Window)^);
   TControl(POverviewWindowView(Window)^.MapImage).Refresh;
 end;
 
@@ -915,7 +915,7 @@ begin
       Src := Graphics.TBitmap(Pointer(State.PressedSlopeToggleBitmap)).Canvas.Handle;
     Dest := Umschaltbild.Canvas.Handle;
     State.ActiveControl := 4;
-    WinProcs.BitBlt(Dest, 0, 0, $10, $10, Src, 0, 0, SRCCOPY);
+    WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, SRCCOPY);
     Umschaltbild.Refresh;
     PlaySoundEffect(8);
   end;
@@ -929,7 +929,7 @@ var
 begin
   if Button = mbLeft then begin
     if State.ActiveControl = 4 then
-      if GFX.PointWithinBounds(X, Y, 0, 0, $10, $10) then begin
+      if GFX.PointWithinBounds(X, Y, 0, 0, 16, 16) then begin
         if State.ReliefEnabled = 1 then State.ReliefEnabled := 0 else State.ReliefEnabled := 1;
         RedrawWholeOverview(POverviewWindowView(Self)^);
         MapBild.Refresh;
@@ -939,7 +939,7 @@ begin
     else
       Src := Graphics.TBitmap(Pointer(State.SlopeToggleBitmap)).Canvas.Handle;
     Dest := Umschaltbild.Canvas.Handle;
-    WinProcs.BitBlt(Dest, 0, 0, $10, $10, Src, 0, 0, SRCCOPY);
+    WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, SRCCOPY);
     Umschaltbild.Refresh;
     PlaySoundEffect(10);
     State.ActiveControl := 0;
@@ -1006,8 +1006,8 @@ var SourceHandle, DestinationHandle: Word;
 begin
   SourceHandle := TBitmap(MAP.SharedBitmapSlots.ThumbBitmap).Canvas.Handle;
   DestinationHandle := TImage(Window.VerticalScrollImage).Canvas.Handle;
-  WinProcs.BitBlt(DestinationHandle, 0, Word(GetOverviewVerticalThumbY(Window)), $10, $13, SourceHandle, 0, $10, SRCAND);
-  WinProcs.BitBlt(DestinationHandle, 0, Word(GetOverviewVerticalThumbY(Window)), $10, $13, SourceHandle, $10, $10, SRCINVERT);
+  WinProcs.BitBlt(DestinationHandle, 0, Word(GetOverviewVerticalThumbY(Window)), 16, $13, SourceHandle, 0, 16, SRCAND);
+  WinProcs.BitBlt(DestinationHandle, 0, Word(GetOverviewVerticalThumbY(Window)), 16, $13, SourceHandle, 16, 16, SRCINVERT);
   TImage(Window.VerticalScrollImage).Refresh;
 end;
 
@@ -1242,8 +1242,8 @@ var SourceHandle, DestinationHandle: Word;
 begin
   SourceHandle := TBitmap(MAP.SharedBitmapSlots.ThumbBitmap).Canvas.Handle;
   DestinationHandle := TImage(Window.MenuImage).Canvas.Handle;
-  WinProcs.BitBlt(DestinationHandle, Word(GetOverviewHorizontalThumbX(Window)), 0, $14, $10, SourceHandle, 0, 0, SRCAND);
-  WinProcs.BitBlt(DestinationHandle, Word(GetOverviewHorizontalThumbX(Window)), 0, $14, $10, SourceHandle, $14, 0, SRCINVERT);
+  WinProcs.BitBlt(DestinationHandle, Word(GetOverviewHorizontalThumbX(Window)), 0, $14, 16, SourceHandle, 0, 0, SRCAND);
+  WinProcs.BitBlt(DestinationHandle, Word(GetOverviewHorizontalThumbX(Window)), 0, $14, 16, SourceHandle, $14, 0, SRCINVERT);
   TImage(Window.MenuImage).Refresh;
 end;
 
@@ -1308,7 +1308,7 @@ begin
   begin
     SourceHandle := TBitmap(LeftScrollPressedBitmap).Canvas.Handle;
     DestinationHandle := TImage(POverviewWindowView(Self)^.MenuImage).Canvas.Handle;
-    WinProcs.BitBlt(DestinationHandle, 0, 0, $10, $10, SourceHandle, 0, 0, SRCCOPY);
+    WinProcs.BitBlt(DestinationHandle, 0, 0, 16, 16, SourceHandle, 0, 0, SRCCOPY);
     POverviewWindowView(Self)^.ActiveControl := $0C;
     TControl(POverviewWindowView(Self)^.MenuImage).Refresh;
     PlaySoundEffect(9);
@@ -1320,7 +1320,7 @@ begin
     SourceHandle := TBitmap(RightScrollPressedBitmap).Canvas.Handle;
     DestinationHandle := TImage(POverviewWindowView(Self)^.MenuImage).Canvas.Handle;
     WinProcs.BitBlt(DestinationHandle,
-      POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 14].Left, 0, $10, $10,
+      POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 14].Left, 0, 16, 16,
         SourceHandle, 0, 0, SRCCOPY);
     POverviewWindowView(Self)^.ActiveControl := $0E;
     TControl(POverviewWindowView(Self)^.MenuImage).Refresh;
@@ -1349,9 +1349,9 @@ begin
       POverviewWindowView(Self)^.ActiveControl := $0D;
     end;
   end
-  else if HitTestOverviewControl(X, Y, $10, POverviewWindowView(Self)^) <> 0 then
+  else if HitTestOverviewControl(X, Y, 16, POverviewWindowView(Self)^) <> 0 then
   begin
-    POverviewWindowView(Self)^.ActiveControl := $10;
+    POverviewWindowView(Self)^.ActiveControl := 16;
     PlaySoundEffect(9);
   end
   else if HitTestOverviewControl(X, Y, $11, POverviewWindowView(Self)^) <> 0 then
@@ -1477,7 +1477,7 @@ begin
     begin
       Window.SelectedLayerControl := ControlIndex;
       case ControlIndex of
-        $10: Window.LayerIndex := 0;
+        16: Window.LayerIndex := 0;
         $11: Window.LayerIndex := 1;
         $12: Window.LayerIndex := 2;
         $13: Window.LayerIndex := 3;
@@ -2026,7 +2026,7 @@ end;
 begin
   if (Shift = []) or (Shift = [ssShift]) then
     case Key of
-      $31, $70: SelectOverviewLayer($10, POverviewWindowView(Self)^);
+      $31, $70: SelectOverviewLayer(16, POverviewWindowView(Self)^);
       $32, $71: SelectOverviewLayer($11, POverviewWindowView(Self)^);
       $33, $72: SelectOverviewLayer($12, POverviewWindowView(Self)^);
       $34, $73: SelectOverviewLayer($13, POverviewWindowView(Self)^);

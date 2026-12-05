@@ -92,7 +92,7 @@ var
   Existing: TExistingKindsView absolute DATEN.ClassSlotsAndTerrainKindStorage;
   Restricted: TRestrictedTerrainKindsView absolute DATEN.PadData1200_018A;
 begin
-  if (MAP.ActiveMapToolMode = $10) and (MAP.DragPreviewActiveFlag = 1) then
+  if (MAP.ActiveMapToolMode = 16) and (MAP.DragPreviewActiveFlag = 1) then
   begin
     Preview.Count := 0;
     Endpoint.X := MAP.HoveredTileX;
@@ -333,7 +333,7 @@ begin
       end;
     Preview.Count := 0;
     Invalid := False;
-    if (MAP.ActiveMapToolMode <> 8) and (MAP.ActiveMapToolMode <> $10) and (MAP.ActiveMapToolMode <> $15) then
+    if (MAP.ActiveMapToolMode <> 8) and (MAP.ActiveMapToolMode <> 16) and (MAP.ActiveMapToolMode <> $15) then
     begin
       PreviewKind := SelectedKind;
       if GFX.ValidateTilePlacement(Origin.X, Origin.Y, Byte(PreviewKind), 1, Value) = 0 then
@@ -341,7 +341,7 @@ begin
       else
         Invalid := True;
     end
-    else if MAP.ActiveMapToolMode = $10 then
+    else if MAP.ActiveMapToolMode = 16 then
     begin
       PreviewKind := 0;
       if GFX.IsValidPackedMapPoint(MAP.PLongIntValue(@Origin.X)^) then
@@ -388,7 +388,7 @@ begin
                 end;
               end;
             3:
-              if (MAP.TerrainSlopeKindMap^[Origin.X, Origin.Y] = $10) and
+              if (MAP.TerrainSlopeKindMap^[Origin.X, Origin.Y] = 16) and
                  (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] = 2) then Invalid := False;
             1:
               if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in Existing.Kinds) then Invalid := False;
@@ -531,7 +531,7 @@ begin
       case ActiveMapToolMode of
         6:
         begin
-          PMapToolPreviewSlots(Slots)^[0].SpriteIndex := ToolPreviewState.AnimationFrame + $10;
+          PMapToolPreviewSlots(Slots)^[0].SpriteIndex := ToolPreviewState.AnimationFrame + 16;
           PMapToolPreviewSlots(Slots)^[0].Kind := $0E;
         end;
         7:
@@ -560,7 +560,7 @@ begin
         PMapToolPreviewSlots(Slots)^[0].Kind := $0D;
         PMapToolPreviewSlots(Slots)^[0].TileX := HoveredTileX;
         PMapToolPreviewSlots(Slots)^[0].TileY := HoveredTileY;
-        PMapToolPreviewSlots(Slots)^[0].PixelOffsetX := $10;
+        PMapToolPreviewSlots(Slots)^[0].PixelOffsetX := 16;
         PMapToolPreviewSlots(Slots)^[0].PixelOffsetY := 0;
         PMapToolPreviewSlots(Slots)^[0].UnknownFlag14 := 1;
         PMapToolPreviewSlots(Slots)^[0].SkipOcclusionAndTileCleanup := 1;
@@ -579,7 +579,7 @@ begin
       end;
       if ActiveMapToolMode = $15 then
       begin
-        PMapToolPreviewSlots(Slots)^[0].Kind := $10;
+        PMapToolPreviewSlots(Slots)^[0].Kind := 16;
         PMapToolPreviewSlots(Slots)^[0].TileX := HoveredTileX;
         PMapToolPreviewSlots(Slots)^[0].TileY := HoveredTileY;
         PMapToolPreviewSlots(Slots)^[0].PixelOffsetX := $16;
@@ -624,7 +624,7 @@ begin
     6, 7:
     begin
       case ActiveMapToolMode of
-        6: PPreviewActorViews(Slots)^[0].SpriteIndex := ToolPreviewState.AnimationFrame + $10;
+        6: PPreviewActorViews(Slots)^[0].SpriteIndex := ToolPreviewState.AnimationFrame + 16;
         7: PPreviewActorViews(Slots)^[0].SpriteIndex := ToolPreviewState.AnimationFrame + 8;
       end;
       ProjectedTileColumn := (PPreviewActorViews(Slots)^[0].X - Integer(ViewportOriginX) -
@@ -976,7 +976,7 @@ begin
   begin
     X := Random(250);
     Y := Random(250);
-    if (DUMMY.ReadBoundedTerrainSlopeKind(X, Y) = $10) and
+    if (DUMMY.ReadBoundedTerrainSlopeKind(X, Y) = 16) and
        (DUMMY.ReadBoundedTerrainBaseKind(X, Y) = 2) and (Integer(MAP.SpawnedKind3Count) < 10) and
        not ANIM.HasActorSpawnConflict(Y, X, 3, 0) then
     begin
@@ -990,7 +990,7 @@ begin
     end;
     X := Random(250);
     Y := Random(250);
-    if (DUMMY.ReadBoundedTerrainSlopeKind(X, Y) = $10) and
+    if (DUMMY.ReadBoundedTerrainSlopeKind(X, Y) = 16) and
        (DUMMY.ReadBoundedTerrainBaseKind(X, Y) = 2) and (Integer(MAP.SpawnedKind2Count) < 10) and
        not ANIM.HasActorSpawnConflict(Y, X, 2, 0) then
     begin

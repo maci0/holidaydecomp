@@ -1503,7 +1503,7 @@ begin
   MAP.HoldMouseHistory := 0;
   if 3 in TBuildMenuFlags(MAP.PointerInput.ShiftBits) then
     case MAP.ActiveMapToolMode of
-      $10: ;
+      16: ;
     end;
 end;
 
@@ -1634,7 +1634,7 @@ procedure ReadCursorMapCellAbovePointer(var OutputPoint);
 var Cursor: TPoint;
 begin
   WinProcs.GetCursorPos(Cursor);
-  Cursor.Y := Cursor.Y - $10;
+  Cursor.Y := Cursor.Y - 16;
   ScreenPointToMapCell(Cursor.Y, Cursor.X, OutputPoint);
 end;
 

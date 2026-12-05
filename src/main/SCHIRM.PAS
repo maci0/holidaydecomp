@@ -908,7 +908,7 @@ SABOTAGE.ApplySelectedMapTool
 {$ENDIF}
 ;
     case MAP.ActiveMapToolMode of
-      $10: BeginConstructionLineDrag;
+      16: BeginConstructionLineDrag;
       $16: begin
         MAP.WindowUiState.InfoBoxLatched := 0;
         ShowInfoBoxAtCursor(@PMainWindowStateView(Self)^);
@@ -968,7 +968,7 @@ begin
     PMainWindowStateView(Self)^.HasPointerShiftState := 1;
   Hauptbild.Cursor := 0;
   case MAP.ActiveMapToolMode of
-    $10: if Button = mbLeft then PlaceSelectedConstructionLine;
+    16: if Button = mbLeft then PlaceSelectedConstructionLine;
     $16: if MAP.WindowUiState.InfoBoxLatched = 0 then HideMainInfoBox(PMainWindowStateView(Self)^);
   end;
 end;
@@ -985,7 +985,7 @@ begin
     TControl(MAP.MainScreenFormPtr).Left;
   PDragOffsetPoint(@MAP.WindowDragOffset)^.Y := PDragOffsetPoint(@MAP.WindowDragOffset)^.Y -
     TControl(MAP.MainScreenFormPtr).Top;
-  TForm(MAP.MainScreenFormPtr).ClientHeight := $10;
+  TForm(MAP.MainScreenFormPtr).ClientHeight := 16;
 end;
 
 { ADDRESS: MAIN 0x00041bd9 }

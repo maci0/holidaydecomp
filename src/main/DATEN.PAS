@@ -737,7 +737,7 @@ type
 var R:TCaptionControlView absolute Self;
 begin
  inherited Draw(C);
- GFX.DrawBitmapText(C,R.FontIndex,R.Left+R.Height+$10,
+ GFX.DrawBitmapText(C,R.FontIndex,R.Left+R.Height+16,
       (R.Height-$C) div 2+R.Top,
       R.Width-R.Height-3,0,R.TextAlignment,R.Text);
 end;
@@ -772,11 +772,11 @@ var R:TCaptionControlView absolute Self;
 begin
  inherited Draw(C);
  if R.Selected<>0 then
- GFX.DrawBitmapText(C,R.SelectedFontIndex,R.Left+R.Height+$10,
+ GFX.DrawBitmapText(C,R.SelectedFontIndex,R.Left+R.Height+16,
       (R.Height-$C) div 2+R.Top,
       R.Width-R.Height-3,0,R.TextAlignment,R.Text)
  else
- GFX.DrawBitmapText(C,R.FontIndex,R.Left+R.Height+$10,
+ GFX.DrawBitmapText(C,R.FontIndex,R.Left+R.Height+16,
       (R.Height-$C) div 2+R.Top,
       R.Width-R.Height-3,0,R.TextAlignment,R.Text);
 end;
@@ -848,7 +848,7 @@ type
 var R:TCaptionControlView absolute Self;
 begin
  inherited Draw(C);
- GFX.DrawBitmapText(C,R.FontIndex,R.Left+R.Height+$10,
+ GFX.DrawBitmapText(C,R.FontIndex,R.Left+R.Height+16,
       (R.Height-$C) div 2+R.Top,
       R.Width-R.Height-3,0,R.TextAlignment,R.Text);
 end;
@@ -1136,7 +1136,7 @@ function IsClearType2Tile(Row, Column: Word): Boolean;
 begin
   if IsValidMapPoint(Row, Column) then
     IsClearType2Tile := (MAP.TerrainBaseKindMap^[Row, Column] = 2) and
-      (MAP.TerrainSlopeKindMap^[Row, Column] = $10) and AreMapTileLayersClear(Row, Column)
+      (MAP.TerrainSlopeKindMap^[Row, Column] = 16) and AreMapTileLayersClear(Row, Column)
   else
     IsClearType2Tile := False;
 end;
@@ -1560,7 +1560,7 @@ type
 var
   WindowIndex: ShortInt;
 begin
-  for WindowIndex := 0 to $10 do
+  for WindowIndex := 0 to 16 do
     if (WindowIndex <> $B) and (WindowIndex <> $A) then
     begin
       MAP.WindowUiState.EnabledStates[WindowIndex] :=
@@ -1578,7 +1578,7 @@ type
 var
   I: ShortInt;
 begin
-  for I := 0 to $10 do
+  for I := 0 to 16 do
     if (I <> $B) and (I <> $A) then
       PSessionControlTable(@MAP.WindowUiState.References)^[I].Enabled := Boolean(MAP.WindowUiState.EnabledStates[I]);
 end;
@@ -1598,7 +1598,7 @@ var
 begin
   if (PSessionEnableState(MAP.InfoBoxFormPtr)^.InfoBoxActive = 0) and
      not TControl(MAP.EndingFormPtr).Visible then
-    for I := 0 to $10 do
+    for I := 0 to 16 do
       if (I <> $B) and (I <> $A) then
         PSessionControlTable(@MAP.WindowUiState.References)^[I].Enabled := True;
 end;
@@ -1621,7 +1621,7 @@ begin
   begin
     Application.Restore;
     Application.ProcessMessages;
-    for I := 0 to $10 do
+    for I := 0 to 16 do
       if (I <> $B) and (I <> $A) then
         PSessionControlTable(@MAP.WindowUiState.References)^[I].BringToFront;
     PSessionControlTable(@MAP.WindowUiState.References)^[13].BringToFront;

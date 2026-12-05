@@ -91,7 +91,7 @@ end;
 { ADDRESS: MAIN 0x001301c0 }
 function IsActorNavigationTileClear(TileY, TileX, UnusedActorIndex: Word): Boolean;
 begin
-  if (ReadBoundedTerrainBaseKind(TileX, TileY) = 2) and (ReadBoundedTerrainSlopeKind(TileX, TileY) = $10) and
+  if (ReadBoundedTerrainBaseKind(TileX, TileY) = 2) and (ReadBoundedTerrainSlopeKind(TileX, TileY) = 16) and
      (ReadBoundedActorTileState(0, TileY, TileX) = $FF) and (ReadBoundedStructureTileKind(TileX, TileY) = $FF) then
     IsActorNavigationTileClear := True
   else
@@ -114,7 +114,7 @@ begin
   begin
     Y := Integer(PActorStates(Slots)^[ActorIndex].TileX) + Directions.Steps[Direction, 0];
     X := Integer(PActorStates(Slots)^[ActorIndex].TileY) + Directions.Steps[Direction, 1];
-    if (ReadBoundedTerrainBaseKind(Y, X) = 2) and (ReadBoundedTerrainSlopeKind(Y, X) = $10) and
+    if (ReadBoundedTerrainBaseKind(Y, X) = 2) and (ReadBoundedTerrainSlopeKind(Y, X) = 16) and
        (ReadBoundedStructureTileKind(Y, X) = $FF) and (ReadBoundedActorTileState(0, X, Y) = $FF) then
       IsActorDirectionBlocked := 0
     else
@@ -144,7 +144,7 @@ begin
   begin
     Y := Integer(PActorStates(Slots)^[ActorIndex].TileX) + Directions.Steps[Direction, 0];
     X := Integer(PActorStates(Slots)^[ActorIndex].TileY) + Directions.Steps[Direction, 1];
-    if (ReadBoundedTerrainBaseKind(Y, X) = 2) and (ReadBoundedTerrainSlopeKind(Y, X) = $10) and
+    if (ReadBoundedTerrainBaseKind(Y, X) = 2) and (ReadBoundedTerrainSlopeKind(Y, X) = 16) and
        (ReadBoundedStructureTileKind(Y, X) = $FF) then
       IsActorDirectionTerrainBlocked := 0
     else
@@ -266,7 +266,7 @@ begin
       Coords.TileX := PActorStates(Slots)^[ActorIndex].TileX + Word(Word(Directions.Steps[Direction, 0]) * I);
       Coords.TileY := PActorStates(Slots)^[ActorIndex].TileY + Word(Word(Directions.Steps[Direction, 1]) * I);
       if (ReadBoundedTerrainBaseKind(Coords.TileX, Coords.TileY) <> 2) or
-        (ReadBoundedTerrainSlopeKind(Coords.TileX, Coords.TileY) <> $10) or
+        (ReadBoundedTerrainSlopeKind(Coords.TileX, Coords.TileY) <> 16) or
          IsOutsideInnerMapBounds(ActorIndex, Coords.TileX, Coords.TileY) then
       begin
         Clear := False;
@@ -296,7 +296,7 @@ begin
       begin
         if (ReadBoundedTerrainBaseKind(Coords.TileX, Coords.TileY) <> 2) or
           (ReadBoundedTerrainSlopeKind(Coords.TileX, Coords.TileY) <>
-  $10) or
+  16) or
            IsOutsideInnerMapBounds(ActorIndex, Coords.TileX, Coords.TileY) then
         begin
           Clear := False;

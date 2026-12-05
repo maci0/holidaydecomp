@@ -247,7 +247,7 @@ SOUND.PlaySoundEffect
       WinProcs.GetCursorPos(PCursorPoint(@MAP.WindowDragOffset)^);
       PCursorPoint(@MAP.WindowDragOffset)^.X := PCursorPoint(@MAP.WindowDragOffset)^.X - Left;
       PCursorPoint(@MAP.WindowDragOffset)^.Y := PCursorPoint(@MAP.WindowDragOffset)^.Y - Top;
-      Height := $10;
+      Height := 16;
     end;
   end;
 end;

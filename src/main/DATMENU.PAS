@@ -539,9 +539,9 @@ WAVEFX.PlaySoundEffect
 WAVEFX.PlaySoundEffect
 (8);
     end
-    else if IsFileMenuRegionHit(X, Y, $10) then
+    else if IsFileMenuRegionHit(X, Y, 16) then
     begin
-      MAP.FileMenuState.PressedRegion := $10;
+      MAP.FileMenuState.PressedRegion := 16;
       DrawPressedFileMenuButton($F, @PByteValue(Pointer(Self))^);
       TImage(PMenuImageView(Self)^.Image).Refresh;
 
@@ -556,7 +556,7 @@ WAVEFX.PlaySoundEffect
         TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Left;
       TPoint(MAP.WindowDragOffset).Y := TPoint(MAP.WindowDragOffset).Y -
         TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Top;
-      TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).ClientHeight := $10;
+      TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).ClientHeight := 16;
     end;
   if UIBASE.PBitmapList(@PFileMenuControlView(Self)^.Scroll)^.HandlePointerEvent(X, Y, Byte(Shift),
     PMenuImageView(Self)^.Image)
@@ -596,9 +596,9 @@ SOUND.PlaySoundEffect
 SOUND.PlaySoundEffect
 (8);
     end
-    else if IsFileMenuRegionHit(X, Y, $10) then
+    else if IsFileMenuRegionHit(X, Y, 16) then
     begin
-      MAP.FileMenuState.PressedRegion := $10;
+      MAP.FileMenuState.PressedRegion := 16;
       DrawPressedFileMenuButton($F, @PByteValue(Pointer(Self))^);
       TImage(PMenuImageView(Self)^.Image).Refresh;
 
@@ -640,7 +640,7 @@ SOUND.PlaySoundEffect
         TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Left;
       TPoint(MAP.WindowDragOffset).Y := TPoint(MAP.WindowDragOffset).Y -
         TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Top;
-      TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).ClientHeight := $10;
+      TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).ClientHeight := 16;
     end;
   if UIBASE.PBitmapList(@PFileMenuControlView(Self)^.Scroll)^.HandlePointerEvent(X, Y, Byte(Shift),
     PMenuImageView(Self)^.Image)
@@ -759,14 +759,14 @@ WAVEFX.PlaySoundEffect
 (10);
       if IsFileMenuRegionHit(X, Y, $E) then DeleteSelectedMapFile(PFileMenuControlView(Pointer(Self))^);
     end
-    else if MAP.FileMenuState.PressedRegion = $10 then
+    else if MAP.FileMenuState.PressedRegion = 16 then
     begin
       RestoreFileMenuButton($F, @PByteValue(Pointer(Self))^);
       TImage(PMenuImageView(Self)^.Image).Refresh;
 
 WAVEFX.PlaySoundEffect
 (10);
-      if IsFileMenuRegionHit(X, Y, $10) then DATEN.ReturnToStartMenu;
+      if IsFileMenuRegionHit(X, Y, 16) then DATEN.ReturnToStartMenu;
     end
     else if MAP.FileMenuState.PressedRegion = 2 then
       TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).ClientHeight :=
@@ -821,14 +821,14 @@ SOUND.PlaySoundEffect
         SCHIRM.ResumeMainAnimationTimer;
       end;
     end
-    else if MAP.FileMenuState.PressedRegion = $10 then
+    else if MAP.FileMenuState.PressedRegion = 16 then
     begin
       RestoreFileMenuButton($F, @PByteValue(Pointer(Self))^);
       TImage(PMenuImageView(Self)^.Image).Refresh;
 
 SOUND.PlaySoundEffect
 (10);
-      if IsFileMenuRegionHit(X, Y, $10) then
+      if IsFileMenuRegionHit(X, Y, 16) then
       begin
         TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Hide;
         TForm(MAP.EndFormPtr).Show;

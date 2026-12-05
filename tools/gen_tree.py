@@ -2263,7 +2263,7 @@ end;""",
   begin
     SABOTAGE.ApplySelectedMapTool;
     case MAP.ActiveMapToolMode of
-      $10: BeginConstructionLineDrag;
+      16: BeginConstructionLineDrag;
       $16: begin
         MAP.WindowUiState.InfoBoxLatched := 0;
         ShowInfoBoxAtCursor(@PMainWindowStateView(Self)^);
@@ -2444,7 +2444,7 @@ end;""",
     PMainWindowStateView(Self)^.HasPointerShiftState := 1;
   Hauptbild.Cursor := 0;
   case MAP.ActiveMapToolMode of
-    $10: if Button = mbLeft then PlaceSelectedConstructionLine;
+    16: if Button = mbLeft then PlaceSelectedConstructionLine;
     $16: if MAP.WindowUiState.InfoBoxLatched = 0 then HideMainInfoBox(PMainWindowStateView(Self)^);
   end;""",
     ("TEndeform", "FormShow"): r"""  PauseMainAnimationTimer;
@@ -2556,7 +2556,7 @@ end;""",
       WinProcs.GetCursorPos(PCursorPoint(@MAP.WindowDragOffset)^);
       PCursorPoint(@MAP.WindowDragOffset)^.X := PCursorPoint(@MAP.WindowDragOffset)^.X - Left;
       PCursorPoint(@MAP.WindowDragOffset)^.Y := PCursorPoint(@MAP.WindowDragOffset)^.Y - Top;
-      Height := $10;
+      Height := 16;
     end;
   end;""",
     ("TEndeform", "EndeImageMouseMove"): r"""  if (MAP.EndMenuResources.PressedControlId = 2) and (ssLeft in Shift) then
@@ -2585,7 +2585,7 @@ end;""",
     TControl(MAP.MainScreenFormPtr).Left;
   PDragOffsetPoint(@MAP.WindowDragOffset)^.Y := PDragOffsetPoint(@MAP.WindowDragOffset)^.Y -
     TControl(MAP.MainScreenFormPtr).Top;
-  TForm(MAP.MainScreenFormPtr).ClientHeight := $10;""",
+  TForm(MAP.MainScreenFormPtr).ClientHeight := 16;""",
     ("THauptschirm", "FormShow"): r"""  SavedTagBits := PStartupTimerTagBitsView(PBackgroundStartupTimerView(MAP.BackgroundFormPtr)^.StartupTimer)^.TagBits;
   PStartupTimerTagBitsView(PBackgroundStartupTimerView(MAP.BackgroundFormPtr)^.StartupTimer)^.TagBits := nil;
   Application.ProcessMessages;
@@ -2816,7 +2816,7 @@ end;""",
     WinProcs.GetCursorPos(PPoint(@PFinanceDrag(Self)^.X0)^);
     PFinanceDrag(Self)^.X0 := PFinanceDrag(Self)^.X0 - TControl(@GFX.PByteValue(MAP.FinanceMenuFormPtr)^).Left;
     PFinanceDrag(Self)^.Y0 := PFinanceDrag(Self)^.Y0 - TControl(@GFX.PByteValue(MAP.FinanceMenuFormPtr)^).Top;
-    TControl(@GFX.PByteValue(MAP.FinanceMenuFormPtr)^).Height := $10;
+    TControl(@GFX.PByteValue(MAP.FinanceMenuFormPtr)^).Height := 16;
     PFinanceWindowStateView(Self)^.TitleDoubleClick := Ord(ssDouble in Shift);
   end;""",
     ("TGeldmenuform", "UeberschriftImageMouseMove"): r"""  if (PFinanceInteractionView(Self)^.PressedButton = 6) and (ssLeft in Shift) then
@@ -3392,7 +3392,7 @@ end;""",
   StopOverviewHorizontalScroll(@POverviewWindowView(Self)^);""",
     ('TUebersichtsmap2', 'UmschaltbildMouseUp'): r"""  if Button = mbLeft then begin
     if State.ActiveControl = 4 then
-      if GFX.PointWithinBounds(X, Y, 0, 0, $10, $10) then begin
+      if GFX.PointWithinBounds(X, Y, 0, 0, 16, 16) then begin
         if State.ReliefEnabled = 1 then State.ReliefEnabled := 0 else State.ReliefEnabled := 1;
         RedrawWholeOverview(POverviewWindowView(Self)^);
         MapBild.Refresh;
@@ -3402,7 +3402,7 @@ end;""",
     else
       Src := Graphics.TBitmap(Pointer(State.SlopeToggleBitmap)).Canvas.Handle;
     Dest := Umschaltbild.Canvas.Handle;
-    WinProcs.BitBlt(Dest, 0, 0, $10, $10, Src, 0, 0, SRCCOPY);
+    WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, SRCCOPY);
     Umschaltbild.Refresh;
     PlaySoundEffect(10);
     State.ActiveControl := 0;
@@ -3414,13 +3414,13 @@ end;""",
       Src := Graphics.TBitmap(Pointer(State.PressedSlopeToggleBitmap)).Canvas.Handle;
     Dest := Umschaltbild.Canvas.Handle;
     State.ActiveControl := 4;
-    WinProcs.BitBlt(Dest, 0, 0, $10, $10, Src, 0, 0, SRCCOPY);
+    WinProcs.BitBlt(Dest, 0, 0, 16, 16, Src, 0, 0, SRCCOPY);
     Umschaltbild.Refresh;
     PlaySoundEffect(8);
   end;""",
     ('TUebersichtsmap2', 'FormKeyDown'): r"""  if (Shift = []) or (Shift = [ssShift]) then
     case Key of
-      $31, $70: SelectOverviewLayer($10, POverviewWindowView(Self)^);
+      $31, $70: SelectOverviewLayer(16, POverviewWindowView(Self)^);
       $32, $71: SelectOverviewLayer($11, POverviewWindowView(Self)^);
       $33, $72: SelectOverviewLayer($12, POverviewWindowView(Self)^);
       $34, $73: SelectOverviewLayer($13, POverviewWindowView(Self)^);
@@ -3594,7 +3594,7 @@ end;""",
   begin
     SourceHandle := TBitmap(LeftScrollPressedBitmap).Canvas.Handle;
     DestinationHandle := TImage(POverviewWindowView(Self)^.MenuImage).Canvas.Handle;
-    WinProcs.BitBlt(DestinationHandle, 0, 0, $10, $10, SourceHandle, 0, 0, SRCCOPY);
+    WinProcs.BitBlt(DestinationHandle, 0, 0, 16, 16, SourceHandle, 0, 0, SRCCOPY);
     POverviewWindowView(Self)^.ActiveControl := $0C;
     TControl(POverviewWindowView(Self)^.MenuImage).Refresh;
     PlaySoundEffect(9);
@@ -3606,7 +3606,7 @@ end;""",
     SourceHandle := TBitmap(RightScrollPressedBitmap).Canvas.Handle;
     DestinationHandle := TImage(POverviewWindowView(Self)^.MenuImage).Canvas.Handle;
     WinProcs.BitBlt(DestinationHandle,
-      POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 14].Left, 0, $10, $10,
+      POverviewWindowView(Self)^.LayoutControlBounds^[POverviewWindowView(Self)^.LayoutIndex, 14].Left, 0, 16, 16,
         SourceHandle, 0, 0, SRCCOPY);
     POverviewWindowView(Self)^.ActiveControl := $0E;
     TControl(POverviewWindowView(Self)^.MenuImage).Refresh;
@@ -3635,9 +3635,9 @@ end;""",
       POverviewWindowView(Self)^.ActiveControl := $0D;
     end;
   end
-  else if HitTestOverviewControl(X, Y, $10, POverviewWindowView(Self)^) <> 0 then
+  else if HitTestOverviewControl(X, Y, 16, POverviewWindowView(Self)^) <> 0 then
   begin
-    POverviewWindowView(Self)^.ActiveControl := $10;
+    POverviewWindowView(Self)^.ActiveControl := 16;
     PlaySoundEffect(9);
   end
   else if HitTestOverviewControl(X, Y, $11, POverviewWindowView(Self)^) <> 0 then
@@ -3875,9 +3875,9 @@ end;""",
       TImage(PMenuImageView(Self)^.Image).Refresh;
       SOUND.PlaySoundEffect(8);
     end
-    else if IsFileMenuRegionHit(X, Y, $10) then
+    else if IsFileMenuRegionHit(X, Y, 16) then
     begin
-      MAP.FileMenuState.PressedRegion := $10;
+      MAP.FileMenuState.PressedRegion := 16;
       DrawPressedFileMenuButton($F, @PByteValue(Pointer(Self))^);
       TImage(PMenuImageView(Self)^.Image).Refresh;
       SOUND.PlaySoundEffect(8);
@@ -3890,7 +3890,7 @@ end;""",
         TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Left;
       TPoint(MAP.WindowDragOffset).Y := TPoint(MAP.WindowDragOffset).Y -
         TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Top;
-      TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).ClientHeight := $10;
+      TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).ClientHeight := 16;
     end;
   if UIBASE.PBitmapList(@PFileMenuControlView(Self)^.Scroll)^.HandlePointerEvent(X, Y, Byte(Shift),
     PMenuImageView(Self)^.Image)
@@ -3924,9 +3924,9 @@ end;""",
       TImage(PMenuImageView(Self)^.Image).Refresh;
       SOUND.PlaySoundEffect(8);
     end
-    else if IsFileMenuRegionHit(X, Y, $10) then
+    else if IsFileMenuRegionHit(X, Y, 16) then
     begin
-      MAP.FileMenuState.PressedRegion := $10;
+      MAP.FileMenuState.PressedRegion := 16;
       DrawPressedFileMenuButton($F, @PByteValue(Pointer(Self))^);
       TImage(PMenuImageView(Self)^.Image).Refresh;
       SOUND.PlaySoundEffect(8);
@@ -3960,7 +3960,7 @@ end;""",
         TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Left;
       TPoint(MAP.WindowDragOffset).Y := TPoint(MAP.WindowDragOffset).Y -
         TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Top;
-      TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).ClientHeight := $10;
+      TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).ClientHeight := 16;
     end;
   if UIBASE.PBitmapList(@PFileMenuControlView(Self)^.Scroll)^.HandlePointerEvent(X, Y, Byte(Shift),
     PMenuImageView(Self)^.Image)
@@ -4042,12 +4042,12 @@ end;""",
       SOUND.PlaySoundEffect(10);
       if IsFileMenuRegionHit(X, Y, $E) then DeleteSelectedMapFile(PFileMenuControlView(Pointer(Self))^);
     end
-    else if MAP.FileMenuState.PressedRegion = $10 then
+    else if MAP.FileMenuState.PressedRegion = 16 then
     begin
       RestoreFileMenuButton($F, @PByteValue(Pointer(Self))^);
       TImage(PMenuImageView(Self)^.Image).Refresh;
       SOUND.PlaySoundEffect(10);
-      if IsFileMenuRegionHit(X, Y, $10) then DATEN.ReturnToStartMenu;
+      if IsFileMenuRegionHit(X, Y, 16) then DATEN.ReturnToStartMenu;
     end
     else if MAP.FileMenuState.PressedRegion = 2 then
       TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).ClientHeight :=
@@ -4096,12 +4096,12 @@ end;""",
         SCHIRM.ResumeMainAnimationTimer;
       end;
     end
-    else if MAP.FileMenuState.PressedRegion = $10 then
+    else if MAP.FileMenuState.PressedRegion = 16 then
     begin
       RestoreFileMenuButton($F, @PByteValue(Pointer(Self))^);
       TImage(PMenuImageView(Self)^.Image).Refresh;
       SOUND.PlaySoundEffect(10);
-      if IsFileMenuRegionHit(X, Y, $10) then
+      if IsFileMenuRegionHit(X, Y, 16) then
       begin
         TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Hide;
         TForm(MAP.EndFormPtr).Show;
@@ -4171,7 +4171,7 @@ end;""",
     ("TFernseher", "tvimageMouseDown"): '  HandleMonitorImageMouseDown(X, Y);',
     ("TFernseher", "tvimageMouseUp"): '  HandleMonitorImageMouseUp(X, Y);',
     ("TFernseher", "tvleiimageMouseDown"): r"""  PTVDragStateView(Self)^.Dragging := 0;
-  if (X >= $10) and (X <= PTVDragStateView(Self)^.WindowWidth) and (Y >= 0) and (Y < $10) then
+  if (X >= 16) and (X <= PTVDragStateView(Self)^.WindowWidth) and (Y >= 0) and (Y < 16) then
   begin
     PTVDragStateView(Self)^.Dragging := 1;
     WinProcs.GetCursorPos(PTVDragStateView(Self)^.Anchor);
@@ -4418,7 +4418,7 @@ end;""",
     Drag.OriginY := Drag.OriginY - Top;
     if Drag.Latched = 0 then begin
       Drag.SavedHeight := Height;
-      Height := $10;
+      Height := 16;
     end;
     Drag.Latched := Ord(ssDouble in Shift);
   end;""",

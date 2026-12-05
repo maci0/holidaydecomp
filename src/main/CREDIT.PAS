@@ -77,7 +77,7 @@ begin
     @Credit.ButtonBitmap, @Credit.PressedButtonBitmap,
     PCreditCaptionView(MAP.SharedTextPointers.CommonCaptionsPtr)^.Caption, 9, $F8, $1C4, $90, $16);
   PNativeCreditCloseButton(@Credit.CornerCloseButton)^.Initialize(
-    @MAP.ShutdownObjects[0], @MAP.ShutdownObjects[1], '', 9, 0, 0, $10, $10);
+    @MAP.ShutdownObjects[0], @MAP.ShutdownObjects[1], '', 9, 0, 0, 16, 16);
   Credit.Image.Height := 480;
   Credit.Image.Width := 640;
   Credit.Image.Top := 0;

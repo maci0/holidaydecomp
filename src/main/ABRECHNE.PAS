@@ -1019,7 +1019,7 @@ var
 begin
   Flag := False;
   if IsValidMapPoint(X, Y) and (GetRegionIdAtCell(X, Y) = RegionId)
-    and (TerrainBaseKindMap^[X, Y] = 0) and (TerrainSlopeKindMap^[X, Y] = $10)
+    and (TerrainBaseKindMap^[X, Y] = 0) and (TerrainSlopeKindMap^[X, Y] = 16)
     and (StructureTileKindMap^[X, Y] = $FF) and (TileOwnerIdMap^[X, Y] = 0)
     and (TerrainHeightMap^[X, Y] = 1) then
     Flag := True;

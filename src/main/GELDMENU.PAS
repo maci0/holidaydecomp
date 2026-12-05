@@ -518,7 +518,7 @@ SOUND.PlaySoundEffect
     WinProcs.GetCursorPos(PPoint(@PFinanceDrag(Self)^.X0)^);
     PFinanceDrag(Self)^.X0 := PFinanceDrag(Self)^.X0 - TControl(@GFX.PByteValue(MAP.FinanceMenuFormPtr)^).Left;
     PFinanceDrag(Self)^.Y0 := PFinanceDrag(Self)^.Y0 - TControl(@GFX.PByteValue(MAP.FinanceMenuFormPtr)^).Top;
-    TControl(@GFX.PByteValue(MAP.FinanceMenuFormPtr)^).Height := $10;
+    TControl(@GFX.PByteValue(MAP.FinanceMenuFormPtr)^).Height := 16;
     PFinanceWindowStateView(Self)^.TitleDoubleClick := Ord(ssDouble in Shift);
   end;
 end;
@@ -640,7 +640,7 @@ function SelectFinanceItemImage(ItemIndex: ShortInt; Window: PFinanceImageView):
 begin
   if (ItemIndex >= $11) and (ItemIndex <= $75) then
     Result := Window^.Image
-  else if (ItemIndex >= 8) and (ItemIndex <= $10) then
+  else if (ItemIndex >= 8) and (ItemIndex <= 16) then
     Result := Window^.MenuImage
   else if (ItemIndex >= 4) and (ItemIndex <= 7) then
     Result := Window^.HeadingImage;
@@ -732,7 +732,7 @@ begin
   case ItemIndex of
     $17: DrawFinanceText($20, 9, Window.ItemLabels^.TakeLoanLabel, Window);
     $18: DrawFinanceText($21, 9, Window.ItemLabels^.RepayLoanLabel, Window);
-    $0F: DrawFinanceText($10, 9, Window.CloseLabelBank^.CloseLabel, Window);
+    $0F: DrawFinanceText(16, 9, Window.CloseLabelBank^.CloseLabel, Window);
   end;
 end;
 
@@ -754,7 +754,7 @@ begin
   case ItemIndex of
     $17: DrawFinanceText($20, 8, Window.ItemLabels^.TakeLoanLabel, Window);
     $18: DrawFinanceText($21, 8, Window.ItemLabels^.RepayLoanLabel, Window);
-    $F: DrawFinanceText($10, 8, Window.CloseLabelBank^.CloseLabel, Window);
+    $F: DrawFinanceText(16, 8, Window.CloseLabelBank^.CloseLabel, Window);
   end;
 end;
 

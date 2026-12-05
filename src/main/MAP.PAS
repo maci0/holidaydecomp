@@ -900,7 +900,7 @@ var
           Flag2 := 2;
     if Flag2 = 0 then
       if TerrainBaseKindMap^[OffsetX + X, OffsetY + Y] >= $37 then
-        Flag2 := $10;
+        Flag2 := 16;
     if Flag2 = 0 then
       if PrimaryActorTileStateMap^[OffsetX + X, OffsetY + Y] <> $FF then
         Flag2 := $1c;
@@ -1067,7 +1067,7 @@ var
     if Flag2 = 0 then
       if (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY] >= $37) and
          (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY] <= $5e) then
-        Flag2 := $10;
+        Flag2 := 16;
     ValidateFreeRaiseTerrainCell := Flag2;
   end;
   begin
@@ -1411,19 +1411,19 @@ var
     if EditResult = 0 then
       if (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY] >= $37) and
          (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY] <= $5e) then
-        EditResult := $10;
+        EditResult := 16;
     if EditResult = 0 then
       if (TerrainBaseKindMap^[OffsetX + VertexX + 1, OffsetY + VertexY] >= $37) and
          (TerrainBaseKindMap^[OffsetX + VertexX + 1, OffsetY + VertexY] <= $5e) then
-        EditResult := $10;
+        EditResult := 16;
     if EditResult = 0 then
       if (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY + 1] >= $37) and
          (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY + 1] <= $5e) then
-        EditResult := $10;
+        EditResult := 16;
     if EditResult = 0 then
       if (TerrainBaseKindMap^[OffsetX + VertexX + 1, OffsetY + VertexY + 1] >= $37) and
          (TerrainBaseKindMap^[OffsetX + VertexX + 1, OffsetY + VertexY + 1] <= $5e) then
-        EditResult := $10;
+        EditResult := 16;
     if EditResult = 0 then
     begin
       Dec(PLocalByteMask(MapWorkspacePointers[TerrainEditHeightSlot])^.Cells[OffsetX, OffsetY]);
@@ -1871,7 +1871,7 @@ begin
     for Col := 0 to 250 do
     begin
       TerrainHeightMap^[Col, Row] := 0;
-      TerrainSlopeKindMap^[Col, Row] := $10;
+      TerrainSlopeKindMap^[Col, Row] := 16;
       StructureTileKindMap^[Col, Row] := $ff;
       TerrainBaseKindMap^[Col, Row] := 2;
       TileVisualVariantMap^[Col, Row] := 0;
@@ -1975,7 +1975,7 @@ begin
     for TileX := 1 to LastInteriorTileIndex do
       if GetMaxCellHeight(TileX, TileY) = 0 then
       begin
-        TerrainSlopeKindMap^[TileX, TileY] := $10;
+        TerrainSlopeKindMap^[TileX, TileY] := 16;
         TerrainBaseKindMap^[TileX, TileY] := 2;
       end
       else
@@ -2265,7 +2265,7 @@ begin
             0:
               begin
                 case SlopeKind of
-                  $10:
+                  16:
                     begin
                       case BaseKind of
                         0:
@@ -2348,7 +2348,7 @@ begin
             1:
               begin
                 case SlopeKind of
-                  $10:
+                  16:
                     begin
                       case BaseKind of
                         0:
@@ -2366,7 +2366,7 @@ begin
                       case BaseKind of
                         0:
                           begin
-                            GraphicIndex := $10;
+                            GraphicIndex := 16;
                           end;
                         1:
                           begin
@@ -2418,7 +2418,7 @@ begin
             2:
               begin
                 case SlopeKind of
-                  $10:
+                  16:
                     begin
                       case BaseKind of
                         0:
@@ -2501,7 +2501,7 @@ begin
             3:
               begin
                 case SlopeKind of
-                  $10:
+                  16:
                     begin
                       case BaseKind of
                         0:
@@ -2917,7 +2917,7 @@ begin
       begin
         if TerrainBaseKindMap^[Col, Row] <> 4 then
         begin
-          if TerrainSlopeKindMap^[Col, Row] = $10 then
+          if TerrainSlopeKindMap^[Col, Row] = 16 then
             case Random(6) of
               0..2: TileVisualVariantMap^[Col, Row] := 0;
               3: TileVisualVariantMap^[Col, Row] := 1;
@@ -2989,7 +2989,7 @@ var
     if TerrainBaseKindMap^[TileX, TileY] >= $37 then
       GFX.ScaleCoarseMapAtPoint(TileX, TileY, $70);
     if TerrainBaseKindMap^[TileX, TileY] = 2 then
-      if TerrainSlopeKindMap^[TileX, TileY] <> $10 then
+      if TerrainSlopeKindMap^[TileX, TileY] <> 16 then
         GFX.ScaleCoarseMapAtPoint(TileX, TileY, $6C);
     if TerrainBaseKindMap^[TileX, TileY] = 0 then
       if TerrainHeightMap^[TileX, TileY] <= 1 then
