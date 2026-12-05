@@ -6020,12 +6020,15 @@ end;""",
         (
             "procedure SetMidiOutputVolume(VolumePercent: LongInt);",
             r"""procedure SetMidiOutputVolume(VolumePercent: LongInt);
+const
+  StereoVolumeHighWordScale = $10000;
 var
   MidiResultCode: Word;
   MidiVolumePercent: LongInt absolute MAP.MidiVolumeBits;
 begin
   MidiVolumePercent := VolumePercent;
-  MAP.ScaledMidiVolume := MidiVolumePercent * 655 + (MidiVolumePercent * 655) * $10000;
+  MAP.ScaledMidiVolume := MidiVolumePercent * 655 + (MidiVolumePercent * 655) *
+    StereoVolumeHighWordScale;
   MidiResultCode := MMSystem.midiOutSetVolume(THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.DeviceID,
     MAP.ScaledMidiVolume);
   MidiResultCode := MMSystem.midiOutSetVolume(THintergrund(MAP.BackgroundFormPtr).MusikMediaPlayer.DeviceID + 1,
@@ -8289,9 +8292,13 @@ end;
         (
             "function GetEarlierCalendarMonthName(MonthsBefore: LongInt; var Calendar: TCalendarTextView): String;",
             r"""function GetEarlierCalendarMonthName(MonthsBefore: LongInt; var Calendar: TCalendarTextView): String;
+const
+  { Keeps Month - MonthsBefore non-negative before mod 12 across the supported range. }
+  CalendarMonthWrapBias = $1D4BF;
 begin
   if (Calendar.Year - 1996) * 12 + Calendar.Month > MonthsBefore then
-    GetEarlierCalendarMonthName := PMonthNameTable(Calendar.MonthNames)^[((Calendar.Month + $1D4BF - MonthsBefore) mod 12) + 1]
+    GetEarlierCalendarMonthName := PMonthNameTable(Calendar.MonthNames)^[
+      ((Calendar.Month + CalendarMonthWrapBias - MonthsBefore) mod 12) + 1]
   else
     GetEarlierCalendarMonthName := PMonthNameTable(Calendar.MonthNames)^[1];
 end;""",
@@ -23879,7 +23886,7 @@ begin
               PSignedActorSlots(Slots)^[ActorIndex].TileX := Maps.Coordinate3[DataVal.MapFacing, 0].X + Integer(Origin.X);
               PSignedActorSlots(Slots)^[ActorIndex].TileY := Maps.Coordinate3[DataVal.MapFacing, 0].Y + Integer(Origin.Y);
               PSignedActorSlots(Slots)^[ActorIndex].OffsetX := 34;
-              PSignedActorSlots(Slots)^[ActorIndex].OffsetY := $FFF3;
+              PSignedActorSlots(Slots)^[ActorIndex].OffsetY := Word(-13);
               PSignedActorSlots(Slots)^[ActorIndex].UnknownFlag14 := 1;
               PSignedActorSlots(Slots)^[ActorIndex].SkipOcclusionAndTileCleanup := 0;
               PSignedActorSlots(Slots)^[ActorIndex].Visible := 1;
@@ -23896,7 +23903,7 @@ begin
               PSignedActorSlots(Slots)^[ActorIndex].TileX := Maps.Coordinate3[DataVal.MapFacing, 0].X + Integer(Origin.X);
               PSignedActorSlots(Slots)^[ActorIndex].TileY := Maps.Coordinate3[DataVal.MapFacing, 0].Y + Integer(Origin.Y);
               PSignedActorSlots(Slots)^[ActorIndex].OffsetX := 6;
-              PSignedActorSlots(Slots)^[ActorIndex].OffsetY := $FFF5;
+              PSignedActorSlots(Slots)^[ActorIndex].OffsetY := Word(-11);
               PSignedActorSlots(Slots)^[ActorIndex].UnknownFlag14 := 1;
               PSignedActorSlots(Slots)^[ActorIndex].SkipOcclusionAndTileCleanup := 0;
               PSignedActorSlots(Slots)^[ActorIndex].Visible := 1;
@@ -23913,7 +23920,7 @@ begin
               PSignedActorSlots(Slots)^[ActorIndex].TileX := Maps.Coordinate3[DataVal.MapFacing, 1].X + Integer(Origin.X);
               PSignedActorSlots(Slots)^[ActorIndex].TileY := Maps.Coordinate3[DataVal.MapFacing, 1].Y + Integer(Origin.Y);
               PSignedActorSlots(Slots)^[ActorIndex].OffsetX := 50;
-              PSignedActorSlots(Slots)^[ActorIndex].OffsetY := $FFF9;
+              PSignedActorSlots(Slots)^[ActorIndex].OffsetY := Word(-7);
               PSignedActorSlots(Slots)^[ActorIndex].UnknownFlag14 := 1;
               PSignedActorSlots(Slots)^[ActorIndex].SkipOcclusionAndTileCleanup := 0;
               PSignedActorSlots(Slots)^[ActorIndex].Visible := 1;
@@ -23930,7 +23937,7 @@ begin
               PSignedActorSlots(Slots)^[ActorIndex].TileX := Maps.Coordinate3[DataVal.MapFacing, 1].X + Integer(Origin.X);
               PSignedActorSlots(Slots)^[ActorIndex].TileY := Maps.Coordinate3[DataVal.MapFacing, 1].Y + Integer(Origin.Y);
               PSignedActorSlots(Slots)^[ActorIndex].OffsetX := 55;
-              PSignedActorSlots(Slots)^[ActorIndex].OffsetY := $FFD9;
+              PSignedActorSlots(Slots)^[ActorIndex].OffsetY := Word(-39);
               PSignedActorSlots(Slots)^[ActorIndex].UnknownFlag14 := 1;
               PSignedActorSlots(Slots)^[ActorIndex].SkipOcclusionAndTileCleanup := 0;
               PSignedActorSlots(Slots)^[ActorIndex].Visible := 1;
@@ -23946,8 +23953,8 @@ begin
               PSignedActorSlots(Slots)^[ActorIndex].Kind := Byte(Kind);
               PSignedActorSlots(Slots)^[ActorIndex].TileX := Maps.Coordinate3[DataVal.MapFacing, 1].X + Integer(Origin.X);
               PSignedActorSlots(Slots)^[ActorIndex].TileY := Maps.Coordinate3[DataVal.MapFacing, 1].Y + Integer(Origin.Y);
-              PSignedActorSlots(Slots)^[ActorIndex].OffsetX := $FFDC;
-              PSignedActorSlots(Slots)^[ActorIndex].OffsetY := $FFDF;
+              PSignedActorSlots(Slots)^[ActorIndex].OffsetX := Word(-36);
+              PSignedActorSlots(Slots)^[ActorIndex].OffsetY := Word(-33);
               PSignedActorSlots(Slots)^[ActorIndex].UnknownFlag14 := 1;
               PSignedActorSlots(Slots)^[ActorIndex].SkipOcclusionAndTileCleanup := 0;
               PSignedActorSlots(Slots)^[ActorIndex].Visible := 1;
@@ -23962,7 +23969,7 @@ begin
               PSignedActorSlots(Slots)^[ActorIndex].TileX := Maps.Coordinate3[DataVal.MapFacing, 1].X + Integer(Origin.X);
               PSignedActorSlots(Slots)^[ActorIndex].TileY := Maps.Coordinate3[DataVal.MapFacing, 1].Y + Integer(Origin.Y);
               PSignedActorSlots(Slots)^[ActorIndex].OffsetX := 9;
-              PSignedActorSlots(Slots)^[ActorIndex].OffsetY := $FFF8;
+              PSignedActorSlots(Slots)^[ActorIndex].OffsetY := Word(-8);
               PSignedActorSlots(Slots)^[ActorIndex].UnknownFlag14 := 1;
               PSignedActorSlots(Slots)^[ActorIndex].SkipOcclusionAndTileCleanup := 0;
               PSignedActorSlots(Slots)^[ActorIndex].Visible := 1;
@@ -25045,7 +25052,7 @@ begin
           PActorPositionSlots(Slots)^[ActorIndex].Position :=
             OBJEKT.GetNearestMapCorner(PSpawnTargets(Slots)^[ActorIndex].Position);
           PSignedActorSlots(Slots)^[ActorIndex].OffsetX := 0;
-          PSignedActorSlots(Slots)^[ActorIndex].OffsetY := $FFFB;
+          PSignedActorSlots(Slots)^[ActorIndex].OffsetY := Word(-5);
           PSignedActorSlots(Slots)^[ActorIndex].UnknownFlag14 := 1;
           PSignedActorSlots(Slots)^[ActorIndex].SkipOcclusionAndTileCleanup := 1;
           PSignedActorSlots(Slots)^[ActorIndex].Visible := 1;
