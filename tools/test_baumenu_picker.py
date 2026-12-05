@@ -41,9 +41,9 @@ class BaumenuPickerTest(unittest.TestCase):
             'implementation\n'
             'end.\n')
         data = flat_data_source()
-        constants = [re.search(r"^  " + name + r":.*?\);", data, re.M | re.S)[0] for name in ("RenderOptionStorage", "PredPair")]
+        constants = [re.search(r"^  " + name + r":.*?\);", data, re.M | re.S)[0] for name in ("RenderOptionStorage", "MapFacingStorage")]
         (work / "DATAVAL.PAS").write_text("unit DataVal;interface\nconst\n" + "\n".join(constants)
-                                          + "\nvar MapFacing:ShortInt absolute PredPair;\nimplementation\nend.\n")
+                                          + "\nvar MapFacing:ShortInt absolute MapFacingStorage;\nimplementation\nend.\n")
         gfx = (ROOT / "src/main/GFX.PAS").read_text()
         math = []
         for name in ("MaxInt32", "MinInt32"):
@@ -57,7 +57,7 @@ class BaumenuPickerTest(unittest.TestCase):
         (work / "DARSTELL.PAS").write_text("unit DARSTELL;{$F+}interface\n" + declaration
                                            + "\nprocedure KeepQuery;\nimplementation\n" + declaration + "begin end;\n"
                                            "procedure KeepQuery;begin GetViewCornerHeight($1234,$5678);end;\nend.\n")
-        arguments = ["MAP." + name for name in names] + ["DataVal.PredPair", "DataVal.RenderOptionStorage", "MAP.GraphicResources.GraphicPositionsPtr"]
+        arguments = ["MAP." + name for name in names] + ["DataVal.MapFacingStorage", "DataVal.RenderOptionStorage", "MAP.GraphicResources.GraphicPositionsPtr"]
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU,MAP,DataVal,DARSTELL;\n"
                            "procedure Inspect(var " + ",".join("A" + str(i) for i in range(17)) + ");far;begin end;\n"

@@ -1344,7 +1344,7 @@ type
 begin
   ANIM.ClearInitialActorSlotKinds;
   UEMAP2.EraseOverviewViewportOutline(UEMAP2.POverviewWindowView(MAP.OverviewMapFormPtr)^);
-  MapFacingStateView := ShortInt(Orientation);
+  MapFacing := ShortInt(Orientation);
   SCHIRM.SetScrollCoordinatesFromViewportOrigin(PSessionMapState(MAP.MainScreenFormPtr)^);
   MapOrientationSetFlag := 1;
   SCHIRM.RefreshMainMapScrollbars(PSessionMapState(MAP.MainScreenFormPtr)^);

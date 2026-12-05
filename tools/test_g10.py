@@ -723,7 +723,7 @@ ActorUpdateFlags:array[0..1]of Byte;
 MapOverlayFlags:array[0..3]of Byte;
 Gap005C:array[0..19]of Byte;
 EndingFinanceColorState:array[0..11]of Byte;
-PredPair:array[0..1]of Byte;
+MapFacingStorage:array[0..1]of Byte;
 Gap007E:array[0..7]of Byte;
 TerrainEventFlagBytes:array[0..1]of Byte;
 Gap0088:array[0..27]of Byte;
@@ -774,7 +774,7 @@ Anchor,Marker:Word;
 ActorFrameEnabled:ShortInt absolute ActorUpdateFlags;
 OwnershipOverlayFlag:ShortInt absolute MapOverlayFlags;
 LowTerrainDamageActive:ShortInt absolute TerrainEventFlagBytes;
-MapFacing:ShortInt absolute PredPair;
+MapFacing:ShortInt absolute MapFacingStorage;
 ViewportOriginXSigned:Integer absolute ViewportOriginX;ViewportOriginYSigned:Integer absolute ViewportOriginY;
 procedure CacheBitmapCanvasHandles;begin Marker:=$1418;end;
 function GetViewCornerHeight(A,B:Integer):Byte;begin Marker:=$75E;GetViewCornerHeight:=0;end;
@@ -1016,7 +1016,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         native_imports = parse_imports(native.native.path)
         body = next(b for d,b,_ in gen_tree._RECOVERED_FREE_BODIES[10] if d=='procedure ScrollMapView(X,Y:Integer);')
         source = ROOT/'.scratch/g10-scroll-view-test.pas'
-        source.write_text('unit BMATCHU;\ninterface\nuses ExtCtrls,Graphics,WinProcs;\nprocedure Run;\nimplementation\nvar Prefix:array[0..$7B]of Byte;PredPair:array[0..1]of Byte;\n Gap007E:array[0..$122B]of Byte;SlopeAndDisplayStorage:array[0..31]of Byte;\n PadData1200_00CA:array[0..115]of Byte;\n MapOrientationSetStorage:array[0..1]of Byte;\n MapOrientationSetFlag:Byte absolute MapOrientationSetStorage;\n UnresolvedFlagTail:array[0..9]of Byte;\n Gap134A:array[0..$4C97]of Byte;MainMapCanvasHandle:Word;\n Gap5FE4:array[0..$54D]of Byte;MainScreenFormPtr:Pointer;Anchor,Marker:Word;MapFacing:ShortInt absolute PredPair;\n{$F+}\nprocedure RenderFullMapView;begin Marker:=$2700;end;\nprocedure RedrawMapColumnRange(A,B:Integer);begin Marker:=$26C8;end;\nprocedure RedrawBottomMapRows(A:Integer);begin Marker:=$2697;end;\nprocedure RedrawTopMapRows(A:Integer);begin Marker:=$26AE;end;\n'+body.replace('DataVal.','')+
+        source.write_text('unit BMATCHU;\ninterface\nuses ExtCtrls,Graphics,WinProcs;\nprocedure Run;\nimplementation\nvar Prefix:array[0..$7B]of Byte;MapFacingStorage:array[0..1]of Byte;\n Gap007E:array[0..$122B]of Byte;SlopeAndDisplayStorage:array[0..31]of Byte;\n PadData1200_00CA:array[0..115]of Byte;\n MapOrientationSetStorage:array[0..1]of Byte;\n MapOrientationSetFlag:Byte absolute MapOrientationSetStorage;\n UnresolvedFlagTail:array[0..9]of Byte;\n Gap134A:array[0..$4C97]of Byte;MainMapCanvasHandle:Word;\n Gap5FE4:array[0..$54D]of Byte;MainScreenFormPtr:Pointer;Anchor,Marker:Word;MapFacing:ShortInt absolute MapFacingStorage;\n{$F+}\nprocedure RenderFullMapView;begin Marker:=$2700;end;\nprocedure RedrawMapColumnRange(A,B:Integer);begin Marker:=$26C8;end;\nprocedure RedrawBottomMapRows(A:Integer);begin Marker:=$2697;end;\nprocedure RedrawTopMapRows(A:Integer);begin Marker:=$26AE;end;\n'+body.replace('DataVal.','')+
                           '\nprocedure Run;begin ScrollMapView(1,0);Anchor:=Ofs(MainMapCanvasHandle);end;\nend.\n')
         probes = byte_match.compile_probe(source,'g10-scroll-view-test','Run;','-$S-')
         self.assertTrue(probes)
@@ -1476,7 +1476,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration + '\n' +
                           height[0] + '\n' + '\n'.join(row[0] for row in math) +
                           '\nimplementation\ntype TTileByteGrid=array[0..0,0..250]of Byte;PTileByteGrid=^TTileByteGrid;\n'
-                          'var PredPair:array[0..1]of Byte;Gap007E:array[0..$5481]of Byte;\n'
+                          'var MapFacingStorage:array[0..1]of Byte;MapFacing:ShortInt absolute MapFacingStorage;Gap007E:array[0..$5481]of Byte;\n'
                           'TerrainHeightMap:PTileByteGrid;Gap5504:array[0..43]of Byte;ViewportOriginX,ViewportOriginY,ViewportParityBias,Anchor:Word;\n' +
                           '\n'.join(row[1] for row in math) + '\n' + height[1] +
                           '\n{$F-}\nprocedure RenderMapColumns(A0,A1,A2:Word);begin end;\n' + gate[1] +
@@ -1548,7 +1548,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration + '\n' +
                           height[0] + '\n' + span[0] + '\n' + '\n'.join(row[0] for row in math) +
                           '\nimplementation\ntype TTileByteGrid=array[0..0,0..250]of Byte;PTileByteGrid=^TTileByteGrid;\n'
-                          'var PredPair:array[0..1]of Byte;Gap007E:array[0..$5481]of Byte;\n'
+                          'var MapFacingStorage:array[0..1]of Byte;MapFacing:ShortInt absolute MapFacingStorage;Gap007E:array[0..$5481]of Byte;\n'
                           'TerrainHeightMap:PTileByteGrid;Gap5504:array[0..43]of Byte;ViewportOriginX,ViewportOriginY,ViewportParityBias,Anchor:Word;\n' +
                           '\n'.join(row[1] for row in math) + '\n' + height[1] +
                           '\n{$F-}\nprocedure RenderMapColumns(A0,A1,A2:Word);begin end;\n' + gate[1] +
@@ -1880,9 +1880,9 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         source = ROOT / '.scratch/g10-terrain-reader-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
                           '\nimplementation\ntype TTileByteGrid=array[0..0,0..250]of Byte;PTileByteGrid=^TTileByteGrid;\n'
-                          'var PredPair:array[0..1]of Byte;Gap007e:array[0..$5481]of Byte;\n'
+                          'var MapFacingStorage:array[0..1]of Byte;MapFacing:ShortInt absolute MapFacingStorage;Gap007e:array[0..$5481]of Byte;\n'
                           'TerrainHeightMap:PTileByteGrid;Anchor:Word;\n' + body.replace('DataVal.','') +
-                          '\nprocedure Run;var B:Byte;begin B:=GetViewCornerHeight(1,2);Anchor:=Ofs(PredPair);end;\nend.\n')
+                          '\nprocedure Run;var B:Byte;begin B:=GetViewCornerHeight(1,2);Anchor:=Ofs(MapFacingStorage);end;\nend.\n')
         probes = byte_match.compile_probe(source, 'g10-terrain-reader-test', 'Run;', '-$S-')
         self.assertTrue(probes)
         self.assert_anchor_fields(native, probes, 0x75E, 179, (0x7C,0x5500), 0x7C, 10)

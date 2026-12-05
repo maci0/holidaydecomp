@@ -55,8 +55,8 @@ including SDK declarations and standalone probes.
 | Address or positional placeholders | 0 | 0 | 0 |
 | Unknown or layout names | 1,133 | 1,089 | 1,094 |
 | Conventional loop or coordinate names | 1,142 | 1,136 | 1,128 |
-| Descriptive candidates | 17,945 | 17,662 | 17,495 |
-| Total | 20,220 | 19,887 | 19,717 |
+| Descriptive candidates | 17,944 | 17,661 | 17,494 |
+| Total | 20,219 | 19,886 | 19,716 |
 
 The snapshot uses the current spelling rules. Changes to those rules can move
 sites between categories without a Pascal rename. The classifier now recognizes

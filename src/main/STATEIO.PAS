@@ -192,7 +192,7 @@ begin
  BlockRead(StateFile,DATEN.GameFeatureFlags[5],1);
  BlockRead(StateFile,DATEN.NewsAudioAndPauseFlags[0],1);
  BlockRead(StateFile,DATEN.PlayerColorOrder,8);
- BlockRead(StateFile,DATEN.MapFacingStateView,1);
+ BlockRead(StateFile,DATEN.MapFacing,1);
  BlockRead(StateFile,DATEN.TerrainEventFlags[0],1);
  BlockRead(StateFile,DATEN.TerrainEventFlags[1],1);
  BlockRead(StateFile,DATEN.TerrainGeneratorSaveView,2);

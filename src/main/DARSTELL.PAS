@@ -254,7 +254,7 @@ end;
 { ADDRESS: MAIN 0x000a075e }
 function GetViewCornerHeight(X, Y: Integer): Byte;
 begin
-  case DATEN.PredPair[0] of
+  case Byte(DATEN.MapFacing) of
     0: GetViewCornerHeight := TerrainHeightMap^[X,Y];
     1: if X >= 1 then
          GetViewCornerHeight := TerrainHeightMap^[X-1,Y]
@@ -831,7 +831,7 @@ var
   ViewY: Integer absolute ViewportOriginY;
   ViewBias: Integer absolute ViewportParityBias;
 begin
-  case DATEN.PredPair[0] of
+  case Byte(DATEN.MapFacing) of
     0: begin
          FirstColumn := TileX-ViewX-(TileY-ViewY)+ViewBias-TileHeight;
          LastColumn := FirstColumn+TileWidth+TileHeight-1;
@@ -882,7 +882,7 @@ var
   ViewY:Integer absolute ViewportOriginY;
   ViewBias:Integer absolute ViewportParityBias;
 begin
-  case DATEN.PredPair[0] of
+  case Byte(DATEN.MapFacing) of
     0:begin
       FirstColumn:=TileX-ViewX-(TileY-ViewY)+ViewBias-1;
       LastColumn:=FirstColumn+1;

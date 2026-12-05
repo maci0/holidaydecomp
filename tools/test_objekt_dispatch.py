@@ -65,7 +65,7 @@ class ObjektDispatchTest(unittest.TestCase):
                                       + "\nTActorStates=array[0..0]of TActorRuntimeStateView;PActorStates=^TActorStates;PLongIntValue=^LongInt;\nvar\n"
                                       + "\n".join(variables) + "\nimplementation\nend.\n")
         data = flat_data_source()
-        data_names = ("ActorProcessingOptionBytes", "PredPair", "Data3600", "Data3A00", "Data3C00")
+        data_names = ("ActorProcessingOptionBytes", "MapFacingStorage", "Data3600", "Data3A00", "Data3C00")
         # Logical views split a blob into _Lxxxx pieces; the full name is then a var alias over the first piece.
         constants = [p for name in data_names for p in re.findall(r"^  " + name + r"(?:_L[0-9A-F]{4})?: [^=\n]*= \(.*?\);", data, re.M | re.S)]
         aliases = [a for name in data_names for a in re.findall(r"^  " + name + r": [^\n]* absolute " + name + "_L0000;", data, re.M)]
@@ -77,14 +77,14 @@ class ObjektDispatchTest(unittest.TestCase):
         constants.append("Data3200:array[0..511]of Byte=(\n" + ",\n".join(
             ",".join(str(b) for b in pool[start:start + 16]) for start in range(0, 512, 16)) + ");")
         (work / "DATAVAL.PAS").write_text("unit DataVal;interface\nconst\n" + "\n".join(constants)
-                                          + "\nvar MapFacing:ShortInt absolute PredPair;\n" + "\n".join(aliases)
+                                          + "\nvar MapFacing:ShortInt absolute MapFacingStorage;\n" + "\n".join(aliases)
                                           + "\nimplementation\nend.\n")
         sound = (ROOT / "src/main/SOUND.PAS").read_text()
         declaration = next(line for line in sound.splitlines() if line.startswith("procedure PlaySoundEffect("))
         (work / "SOUND.PAS").write_text("unit SOUND;{$F+}interface\n" + declaration
                                        + "\nimplementation\n" + declaration + "begin end;\nend.\n")
         arguments = ["MAP." + name for name in names]
-        arguments += ["DataVal." + name for name in ("ActorProcessingOptionBytes", "PredPair", "Data3200", "Data3600", "Data3A00", "Data3C00")]
+        arguments += ["DataVal." + name for name in ("ActorProcessingOptionBytes", "MapFacingStorage", "Data3200", "Data3600", "Data3A00", "Data3C00")]
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU,MAP,DataVal;\nprocedure Inspect(var "
                            + ",".join("A" + str(i) for i in range(13)) + ");far;begin end;\nbegin Inspect(\n"

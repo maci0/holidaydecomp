@@ -41,7 +41,7 @@ const
     $00, $00);
   PlayerColorOrderBytes: array[0..7] of Byte = (
     $01, $02, $03, $04, $05, $06, $07, $08);
-  PredPair: array[0..1] of Byte = (
+  MapFacingStorage: array[0..1] of Byte = (
     $00, $00);
   FacingRotationKeyBytes: array[0..7] of Byte = (
     $01, $02, $03, $00, $03, $00, $01, $02);
@@ -456,7 +456,7 @@ var
   NewsAudioFlag: ShortInt absolute NewsAudioAndPauseFlags;
   ScenarioIndex: ShortInt absolute ScenarioStateFlags;
   EndingFinanceColorState: array[0..11] of Byte absolute EndingAndBalanceFlagBytes;
-  MapFacing: ShortInt absolute PredPair;
+  MapFacing: ShortInt absolute MapFacingStorage;
   LowTerrainDamageActive: ShortInt absolute TerrainEventFlagBytes;
   TerrainGeneratorMode: Word absolute TerrainGeneratorBytes;
   TerrainPresetRow: Word absolute TerrainPresetRowBytes;
@@ -498,7 +498,6 @@ var
   WaveAudioInstalled: Byte absolute GameFeatureFlags_L0002;
   MusicOptionsView: array[0..1] of Byte absolute MusicOptionBytes;
   FinanceToggleSelection: Byte absolute FinanceSelectionFlagBytes;
-  MapFacingStateView: ShortInt absolute PredPair;
   EconomyDifficulty: Word absolute EconomyDifficultyBytes;
   RestoreGameWindowsOnActivate: Byte absolute Data0000_00A0;
   PlayerNames: array[0..7] of string[255] absolute PlayerNamesFirstBytes;

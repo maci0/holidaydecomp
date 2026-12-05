@@ -339,6 +339,12 @@ owner exposes ActorUpdatesEnabled and AnimationsEnabled through the packed
 ActorProcessingOptions view. Saving retains both single-byte option writes
 and the edition-specific version bytes; this is not the project release version.
 
+MapFacingStorage retains the two-byte native allocation. Only its first byte
+is established as the signed MapFacing value; the second remains unresolved.
+Event actors, saved-state loading and the orientation setter share the signed
+MapFacing alias. Terrain case selectors retain an explicit Byte cast for
+their unsigned interpretation.
+
 MAP.TMapDataGrid is a five-by-five array of Word, fifty bytes in total.
 InitializeMapDataGrids allocates eleven such grids into the existing G71F2
 pointer slots zero through ten, then LoadMapDataGrids fills them from
