@@ -121,5 +121,5 @@ reference. Keep initializer edits in `src/data`, not the ignored staging include
 
 ## Release
 
-Current release: **v0.17.0**. See [CHANGELOG.md](CHANGELOG.md).
+Current release: **v0.18.0**. See [CHANGELOG.md](CHANGELOG.md).
 There is no production service to deploy.

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.18.0
+
+- Share one canonical form model and named Pascal state views while preserving byte-identical German and English executables.
+- Add CD asset extraction and a directory installer for the German game.
+- Simplify source generation and use the released Rebrew 6.105.0 pin.
+
 ## 0.17.0
 
 - Reproduce both German and English executables from one conditional Pascal source tree without original executables as build inputs.
