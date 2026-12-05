@@ -507,7 +507,7 @@ type
     PAB: array[0..1] of Byte;
     SpriteIndex: Word;
     OpaqueBeforeFlags: array[0..7] of Byte;
-    UnknownFlag14, SkipOcclusionAndTileCleanup, Visible, Kind: Byte;
+    UnresolvedByteBeforeOcclusion, SkipOcclusionAndTileCleanup, Visible, Kind: Byte;
     OpaqueTail: array[0..15] of Byte;
   end;
   TMapToolPreviewSlots = array[0..0] of TMapToolPreviewSlot;
@@ -523,7 +523,7 @@ begin
       PMapToolPreviewSlots(Slots)^[0].TileY := HoveredTileY;
       PMapToolPreviewSlots(Slots)^[0].PixelOffsetX := 25;
       PMapToolPreviewSlots(Slots)^[0].PixelOffsetY := 6;
-      PMapToolPreviewSlots(Slots)^[0].UnknownFlag14 := 1;
+      PMapToolPreviewSlots(Slots)^[0].UnresolvedByteBeforeOcclusion := 1;
       PMapToolPreviewSlots(Slots)^[0].SkipOcclusionAndTileCleanup := 1;
       Inc(ToolPreviewState.AnimationFrame);
       if ToolPreviewState.AnimationFrame > 7 then
@@ -562,7 +562,7 @@ begin
         PMapToolPreviewSlots(Slots)^[0].TileY := HoveredTileY;
         PMapToolPreviewSlots(Slots)^[0].PixelOffsetX := 16;
         PMapToolPreviewSlots(Slots)^[0].PixelOffsetY := 0;
-        PMapToolPreviewSlots(Slots)^[0].UnknownFlag14 := 1;
+        PMapToolPreviewSlots(Slots)^[0].UnresolvedByteBeforeOcclusion := 1;
         PMapToolPreviewSlots(Slots)^[0].SkipOcclusionAndTileCleanup := 1;
         Inc(ToolPreviewState.AnimationFrame);
         if ToolPreviewState.AnimationFrame > 7 then
@@ -584,7 +584,7 @@ begin
         PMapToolPreviewSlots(Slots)^[0].TileY := HoveredTileY;
         PMapToolPreviewSlots(Slots)^[0].PixelOffsetX := 22;
         PMapToolPreviewSlots(Slots)^[0].PixelOffsetY := 0;
-        PMapToolPreviewSlots(Slots)^[0].UnknownFlag14 := 1;
+        PMapToolPreviewSlots(Slots)^[0].UnresolvedByteBeforeOcclusion := 1;
         PMapToolPreviewSlots(Slots)^[0].SkipOcclusionAndTileCleanup := 1;
         Inc(ToolPreviewState.AnimationFrame);
         if ToolPreviewState.AnimationFrame > 7 then
@@ -1259,7 +1259,7 @@ type
   end;
   TActorEventSlot = packed record
     Pos: TEventPoint; DX, DY, State: Integer; Sprite: Word;
-    Pad: array[0..7] of Byte; UnknownFlag14, SkipOcclusionAndTileCleanup, Visible, Kind: Byte;
+    Pad: array[0..7] of Byte; UnresolvedByteBeforeOcclusion, SkipOcclusionAndTileCleanup, Visible, Kind: Byte;
     Motion: Word;
     { Used as an action frame index or an timing counter, depending on state. }
     KindSpecificValue: LongInt; Target: TEventPoint;

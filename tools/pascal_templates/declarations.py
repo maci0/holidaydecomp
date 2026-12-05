@@ -1680,7 +1680,7 @@ type
     TileX, TileY: SmallInt;
     OffsetX, OffsetY, KindSpecificSelector, SpriteIndex: Word;
     Pad: array[0..7] of Byte;
-    UnknownFlag14, SkipOcclusionAndTileCleanup, Visible, Kind: Byte;
+    UnresolvedByteBeforeOcclusion, SkipOcclusionAndTileCleanup, Visible, Kind: Byte;
     KindSpecificState: Word;
     KindSpecificValue: LongInt;
     KindSpecificWord1E, KindSpecificWord20, OriginTileX, OriginTileY, KindSpecificWord26: Word;
