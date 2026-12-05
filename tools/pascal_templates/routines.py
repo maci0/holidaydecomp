@@ -26179,12 +26179,12 @@ end;""",
         (
             "procedure ClearTileActorsAndSpawnKind37(TileY, TileX: Integer);",
             r"""procedure ClearTileActorsAndSpawnKind37(TileY, TileX: Integer);
-type PWordValue = ^Word;
 var
   I: Word;
   Spot: GFX.TMapPoint;
   Y, X: Integer;
   J, K: Integer;
+  PreviewKind: Word absolute PreviewKindStorage;
 begin
   for I := $24 to $640 do
     if (PSignedActorSlots(Slots)^[I].TileX = TileX) and
@@ -26193,11 +26193,9 @@ begin
   if (ReadBoundedStructureTileKind(TileX, TileY) < $FF) and (ReadBoundedStructureTileKind(TileX, TileY) <> $C) then
   begin
     GFX.NormalizeMapPoint(MAP.PLongIntValue(@TileX)^, Spot);
-    PWordValue(@PreviewKindStorage[0])^ := ReadBoundedStructureTileKind(Spot.X, Spot.Y);
-    for J := 0 to GFX.PFootprintViews(TileRenderDefinitionsPtr)^[PWordValue(@PreviewKindStorage[0])
-      ^].Width - 1 do
-      for K := 0 to GFX.PFootprintViews(TileRenderDefinitionsPtr)^[PWordValue(@PreviewKindStorage[0]
-        )^].Height - 1 do
+    PreviewKind := ReadBoundedStructureTileKind(Spot.X, Spot.Y);
+    for J := 0 to GFX.PFootprintViews(TileRenderDefinitionsPtr)^[PreviewKind].Width - 1 do
+      for K := 0 to GFX.PFootprintViews(TileRenderDefinitionsPtr)^[PreviewKind].Height - 1 do
       begin
         X := Integer(Spot.X) + J;
         Y := Integer(Spot.Y) + K;
@@ -26263,30 +26261,28 @@ end;""",
         (
             "procedure ClearInitialObjectKinds(UnusedFirst, UnusedSecond: Word);",
             """procedure ClearInitialObjectKinds(UnusedFirst, UnusedSecond: Word);
-type
-  PResetWord = ^Word;
 var
   SlotIndex: Word;
+  PreviewKind: Word absolute PreviewKindStorage;
 begin
   for SlotIndex := 0 to $23 do
     PObjectSlotViews(Slots)^[SlotIndex].Kind := 0;
   ToolPreviewState.ActorCount := 0;
-  PResetWord(@PreviewKindStorage[0])^ := 0;
+  PreviewKind := 0;
 end;""",
             "native49 bytes, FAR RET4; clears Kind at +17 hex in the first 36 forty-byte slots and the two reset words; LayerValue remains at +18 hex; old payload-byte binding rejected",
         ),
         (
             "procedure ClearInitialActorSlotKinds;",
             r"""procedure ClearInitialActorSlotKinds;
-type
-  PWordValue = ^Word;
 var
   I: Word;
+  PreviewKind: Word absolute PreviewKindStorage;
 begin
   for I := 0 to $23 do
     PSignedActorSlots(Slots)^[I].Kind := 0;
   ToolPreviewState.ActorCount := 0;
-  PWordValue(@PreviewKindStorage[0])^ := 0;
+  PreviewKind := 0;
 end;""",
             "hand-written: reserved-slot reset corrected from byte18 to native kind byte17 in existing forty-byte slot view; native 47B/17 instructions, strict field-offset comparison performed; no raw match claimed",
         ),

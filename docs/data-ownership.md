@@ -276,10 +276,12 @@ and its Data1400 owner are unchanged.
 
 MAP.FileMenuState views all 18 bytes of FileMenuStorage: two far pointers, two action
 bytes, a map-name list pointer, a Word count, a cache byte and an unresolved
-final byte. File-menu scan and list population write and read MapCount directly. ToolPreviewState views the existing eight-byte preview allocation
-as three Words and two Bytes. OptionsFormSlot names the far pointer at byte
-eight of Pad6ED4. These absolute aliases retain the original field widths and
-allocate no storage.
+final byte. File-menu scan and list population write and read MapCount directly.
+ToolPreviewState views the existing eight-byte preview allocation as three
+Words and two Bytes. PreviewKind is the unsigned Word over PreviewKindStorage;
+EREIGN and ANIM share that alias for construction previews and slot resets.
+OptionsFormSlot names the far pointer at byte eight of Pad6ED4. These absolute
+aliases retain the original field widths and allocate no storage.
 
 DATMENU.TFileMenuControlView uses the existing UIBASE.TTextInput layout for
 the embedded file-name editor. Constructors keep their callback provider;
