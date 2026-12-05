@@ -1200,14 +1200,14 @@ WAVEFX.PlaySoundEffect
 {$ELSE}
 SOUND.PlaySoundEffect
 {$ENDIF}
-($22);
+(34);
                   1:
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
 {$ELSE}
 SOUND.PlaySoundEffect
 {$ENDIF}
-($10);
+(16);
                 end;
               case DUMMY.ReadBoundedStructureTileKind(X, Y) of
                 $68..$6B:
@@ -1605,7 +1605,7 @@ WAVEFX.PlaySoundEffect
 {$ELSE}
 SOUND.PlaySoundEffect
 {$ENDIF}
-($12);
+(18);
                   PActorEventSlots(MAP.Slots)^[ActorIndex].SkipOcclusionAndTileCleanup := 0;
                   PActorEventSlots(MAP.Slots)^[ActorIndex + $64].SkipOcclusionAndTileCleanup := 0;
                   PActorEventSlots(MAP.Slots)^[ActorIndex].Counter :=
@@ -1652,7 +1652,7 @@ WAVEFX.PlaySoundEffect
 {$ELSE}
 SOUND.PlaySoundEffect
 {$ENDIF}
-($18);
+(24);
                     end;
                   end
                   else
@@ -1708,7 +1708,7 @@ WAVEFX.PlaySoundEffect
 {$ELSE}
 SOUND.PlaySoundEffect
 {$ENDIF}
-($12);
+(18);
                     PActorEventSlots(MAP.Slots)^[ActorIndex].SkipOcclusionAndTileCleanup := 0;
                     PActorEventSlots(MAP.Slots)^[ActorIndex + $64].SkipOcclusionAndTileCleanup := 0;
                     PActorEventSlots(MAP.Slots)^[ActorIndex].Counter :=
@@ -1842,7 +1842,7 @@ WAVEFX.PlaySoundEffect
 {$ELSE}
 SOUND.PlaySoundEffect
 {$ENDIF}
-($18);
+(24);
                   end;
                 end
                 else

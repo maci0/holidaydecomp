@@ -9218,7 +9218,7 @@ end;""",
 begin
   DataVal.StatusMessageTicks := $14;
   DrawStatusText(PStatusMessageTable(MAP.StatusMessagesPtr)^[MessageIndex]);
-  SOUND.PlaySoundEffect($C);
+  SOUND.PlaySoundEffect(12);
 end;""",
             "hand-written: native String display protocol and branch operands; measurements in docs/findings.md",
         ),
@@ -9240,7 +9240,7 @@ begin
       DataVal.StatusMessageTicks := $14;
       DrawStatusText(PTileStatusMessages(MAP.BuildingShortNamesPtr)^[Kind] + ' ' +
         PStatusMessageTable(MAP.StatusMessagesPtr)^[30]);
-      SOUND.PlaySoundEffect($C);
+      SOUND.PlaySoundEffect(12);
     end;
   end
   else
@@ -13229,7 +13229,7 @@ begin
       MAP.NewsSpeechOpen := 0;
     end;
     TV.Hide;
-    SOUND.PlaySoundEffect($E);
+    SOUND.PlaySoundEffect(14);
     Main.Show;
   end;
   DataVal.NewsAudioAndPauseFlags[1] := 0;
@@ -13378,7 +13378,7 @@ begin
         end
         else
           MAP.NewsSpeechOpen := 0;
-        SOUND.PlaySoundEffect($24);
+        SOUND.PlaySoundEffect(36);
         Ticks := WinProcs.GetTickCount;
       end;
     1:
@@ -13402,7 +13402,7 @@ begin
         end
         else
           MAP.NewsSpeechOpen := 0;
-        SOUND.PlaySoundEffect($24);
+        SOUND.PlaySoundEffect(36);
         Ticks := WinProcs.GetTickCount;
       end;
     2:
@@ -13426,7 +13426,7 @@ begin
         end
         else
           MAP.NewsSpeechOpen := 0;
-        SOUND.PlaySoundEffect($24);
+        SOUND.PlaySoundEffect(36);
         Ticks := WinProcs.GetTickCount;
       end;
     3:
@@ -13450,7 +13450,7 @@ begin
         end
         else
           MAP.NewsSpeechOpen := 0;
-        SOUND.PlaySoundEffect($24);
+        SOUND.PlaySoundEffect(36);
         Ticks := WinProcs.GetTickCount;
       end;
     4:
@@ -13466,7 +13466,7 @@ begin
         end
         else
           MAP.NewsSpeechOpen := 0;
-        SOUND.PlaySoundEffect($24);
+        SOUND.PlaySoundEffect(36);
         Ticks := WinProcs.GetTickCount;
       end;
   end;
@@ -13549,7 +13549,7 @@ begin
     INFOBOXU.HideInfoBox(@PChar(MAP.InfoBoxFormPtr)^);
     TV.Enabled := True;
     TV.Show;
-    SOUND.PlaySoundEffect($D);
+    SOUND.PlaySoundEffect(13);
     Ticks := WinProcs.GetTickCount;
   end
   else
@@ -13662,7 +13662,7 @@ begin
       MAP.SelectedNewsIndex := 0;
     Playback.Phase := 3;
     DrawNewsEntry(MAP.SelectedNewsIndex);
-    SOUND.PlaySoundEffect($A);
+    SOUND.PlaySoundEffect(10);
   end;
   if IsMonitorControlHit(X, Y, 3) and (MAP.NewsMonitorInputReady = 0) and (Region = 3) then
   begin
@@ -13672,7 +13672,7 @@ begin
       MAP.SelectedNewsIndex := MAP.LatestNewsSlotIndex;
     Playback.Phase := 3;
     DrawNewsEntry(MAP.SelectedNewsIndex);
-    SOUND.PlaySoundEffect($A);
+    SOUND.PlaySoundEffect(10);
   end;
   if IsMonitorControlHit(X, Y, 1) and (MAP.NewsMonitorInputReady = 0) and (Region = 1) then
   begin
@@ -13683,7 +13683,7 @@ begin
         .PreviousViewportY,
         @SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
       TControl(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild).Refresh;
-      SOUND.PlaySoundEffect($A);
+      SOUND.PlaySoundEffect(10);
     end
     else
     begin
@@ -13691,13 +13691,13 @@ begin
       SCHIRM.RecenterMainMapViewport(Queue^[MAP.SelectedNewsIndex].EventX, Queue^[MAP.SelectedNewsIndex].EventY,
         @SCHIRM.TMainWindowStateView(MAP.MainScreenFormPtr^));
       TControl(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild).Refresh;
-      SOUND.PlaySoundEffect($A);
+      SOUND.PlaySoundEffect(10);
     end;
   end;
   if IsMonitorControlHit(X, Y, 4) and (MAP.NewsMonitorInputReady = 0) and (Region = 4) then
   begin
     MAP.NewsMonitorCloseRequested := 1;
-    SOUND.PlaySoundEffect($A);
+    SOUND.PlaySoundEffect(10);
   end;
   MAP.NewsMonitorInputReady := 1;
   if MAP.NewsMonitorCloseRequested = 1 then
@@ -20542,9 +20542,9 @@ begin
   RefreshFinanceAccountTotals(PFinanceWindowStateView(@Window)^);
   TControl(@Window).BringToFront;
   TControl(@Window).Height := PFinanceItemTableView(@Window)^.Items^[0].Bottom - 1;
-  SOUND.PlaySoundEffect($D);
-  if Window.ViewMode = 1 then SOUND.PlaySoundEffect($25)
-  else SOUND.PlaySoundEffect($D);
+  SOUND.PlaySoundEffect(13);
+  if Window.ViewMode = 1 then SOUND.PlaySoundEffect(37)
+  else SOUND.PlaySoundEffect(13);
 end;""",
             "hand-written: native enabled state, height and sound refresh; measured in docs/findings.md",
         ),
@@ -20552,7 +20552,7 @@ end;""",
             "procedure CloseFinanceWindow(Window: Pointer);",
             r"""procedure CloseFinanceWindow;
 begin
-  SOUND.PlaySoundEffect($E);
+  SOUND.PlaySoundEffect(14);
   DATEN.DeactivateModeButton(4);
   TControl(Window).Height := 0;
   TControl(MAP.MainScreenFormPtr).BringToFront;
@@ -24024,11 +24024,11 @@ begin
                 0);
               if IsPackedPositionVisible(PActorPositionSlots(Slots)^[ActorIndex].Position) <> 0 then
                 case Word(Random(5)) of
-                  0: SOUND.PlaySoundEffect($13);
-                  1: SOUND.PlaySoundEffect($21);
-                  2: SOUND.PlaySoundEffect($26);
-                  3: SOUND.PlaySoundEffect($27);
-                  4: SOUND.PlaySoundEffect($20);
+                  0: SOUND.PlaySoundEffect(19);
+                  1: SOUND.PlaySoundEffect(33);
+                  2: SOUND.PlaySoundEffect(38);
+                  3: SOUND.PlaySoundEffect(39);
+                  4: SOUND.PlaySoundEffect(32);
                 end;
             end;
             39:
@@ -26168,11 +26168,11 @@ begin
     $15, $16:
       case Random(3) of
         0: PlaySoundEffect(2);
-        1: PlaySoundEffect($F);
-        2: PlaySoundEffect($2C);
+        1: PlaySoundEffect(15);
+        2: PlaySoundEffect(44);
       end;
     $11: PlaySoundEffect(4);
-    $12: PlaySoundEffect($2B);
+    $12: PlaySoundEffect(43);
     $13, $14: PlaySoundEffect(3);
   end;
 end;""",
@@ -28156,8 +28156,8 @@ begin
             begin
               if (Random(500) = 1) and DARSTELL.IsMapTileVisible(X, Y) then
                 case Random(2) of
-                  0: SOUND.PlaySoundEffect($22);
-                  1: SOUND.PlaySoundEffect($10);
+                  0: SOUND.PlaySoundEffect(34);
+                  1: SOUND.PlaySoundEffect(16);
                 end;
               case DUMMY.ReadBoundedStructureTileKind(X, Y) of
                 $68..$6B:
@@ -28551,7 +28551,7 @@ begin
                 begin
                   if ANIM.IsPackedPositionVisible(MAP.PLongIntValue(@PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X)^) <> 0
                     then
-                    SOUND.PlaySoundEffect($12);
+                    SOUND.PlaySoundEffect(18);
                   PActorEventSlots(MAP.Slots)^[ActorIndex].SkipOcclusionAndTileCleanup := 0;
                   PActorEventSlots(MAP.Slots)^[ActorIndex + $64].SkipOcclusionAndTileCleanup := 0;
                   PActorEventSlots(MAP.Slots)^[ActorIndex].Counter :=
@@ -28592,7 +28592,7 @@ begin
                       PActorEventSlots(MAP.Slots)^[ActorIndex].Counter := PActorEventSlots(MAP.Slots)^[ActorIndex].Counter + 3;
                       if ANIM.IsPackedPositionVisible(MAP.PLongIntValue(@PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X)^)
                         <> 0 then
-                        SOUND.PlaySoundEffect($18);
+                        SOUND.PlaySoundEffect(24);
                     end;
                   end
                   else
@@ -28642,7 +28642,7 @@ begin
                   begin
                     if ANIM.IsPackedPositionVisible(MAP.PLongIntValue(@PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X)^) <>
                       0 then
-                      SOUND.PlaySoundEffect($12);
+                      SOUND.PlaySoundEffect(18);
                     PActorEventSlots(MAP.Slots)^[ActorIndex].SkipOcclusionAndTileCleanup := 0;
                     PActorEventSlots(MAP.Slots)^[ActorIndex + $64].SkipOcclusionAndTileCleanup := 0;
                     PActorEventSlots(MAP.Slots)^[ActorIndex].Counter :=
@@ -28770,7 +28770,7 @@ begin
                     PActorEventSlots(MAP.Slots)^[ActorIndex].Counter := PActorEventSlots(MAP.Slots)^[ActorIndex].Counter + 3;
                     if ANIM.IsPackedPositionVisible(MAP.PLongIntValue(@PActorEventSlots(MAP.Slots)^[ActorIndex].Pos.X)^) <>
                       0 then
-                      SOUND.PlaySoundEffect($18);
+                      SOUND.PlaySoundEffect(24);
                   end;
                 end
                 else
@@ -37755,7 +37755,7 @@ end;""",
             "procedure CloseOverviewWindow(var Window: TOverviewWindowView);",
             r"""procedure CloseOverviewWindow;
 begin
-  PlaySoundEffect($E);
+  PlaySoundEffect(14);
   TUebersichtsmap2(@Window).Height := 0;
   DATEN.DeactivateModeButton(5);
   TControl(@MAP.MainScreenFormPtr^).BringToFront;
@@ -37804,7 +37804,7 @@ begin
   SyncOverviewScrollThumbs(Window);
   DrawOverviewCloseCaption(Window);
   TControl(@Window).Height := Window.LayoutControlBounds^[Window.LayoutIndex, 0].Bottom + 1;
-  PlaySoundEffect($D);
+  PlaySoundEffect(13);
 end;""",
             "Native overview activation centers the existing viewport, updates its controls, brings the window forward and restores its selected panel height; complete body and provider bindings checked without a stored byte verdict.",
         ),

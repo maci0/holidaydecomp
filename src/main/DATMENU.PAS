@@ -684,7 +684,7 @@ begin
       TImage(PMenuImageView(Self)^.Image).Refresh;
 
 WAVEFX.PlaySoundEffect
-($A);
+(10);
       if IsFileMenuRegionHit(X, Y, $1) then
       begin
         TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Hide;
@@ -697,7 +697,7 @@ WAVEFX.PlaySoundEffect
       TImage(PMenuImageView(Self)^.Image).Refresh;
 
 WAVEFX.PlaySoundEffect
-($A);
+(10);
       if IsFileMenuRegionHit(X, Y, $14) then
       begin
         TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Hide;
@@ -710,7 +710,7 @@ WAVEFX.PlaySoundEffect
       TImage(PMenuImageView(Self)^.Image).Refresh;
 
 WAVEFX.PlaySoundEffect
-($A);
+(10);
       if IsFileMenuRegionHit(X, Y, $16) then
       begin
         TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Hide;
@@ -723,7 +723,7 @@ WAVEFX.PlaySoundEffect
       TImage(PMenuImageView(Self)^.Image).Refresh;
 
 WAVEFX.PlaySoundEffect
-($A);
+(10);
       if IsFileMenuRegionHit(X, Y, $12) then
       begin
         TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Hide;
@@ -736,7 +736,7 @@ WAVEFX.PlaySoundEffect
       TImage(PMenuImageView(Self)^.Image).Refresh;
 
 WAVEFX.PlaySoundEffect
-($A);
+(10);
       if IsFileMenuRegionHit(X, Y, $9) then LoadSelectedFileMenuGame(PFileMenuControlView(Pointer(Self))^);
       MAP.FileMenuState.NameEntryAction := 0;
     end
@@ -746,7 +746,7 @@ WAVEFX.PlaySoundEffect
       TImage(PMenuImageView(Self)^.Image).Refresh;
 
 WAVEFX.PlaySoundEffect
-($A);
+(10);
       if IsFileMenuRegionHit(X, Y, $B) then ActivateFileMenuSave(PFileMenuControlView(Pointer(Self))^);
       MAP.FileMenuState.NameEntryAction := 1;
     end
@@ -756,7 +756,7 @@ WAVEFX.PlaySoundEffect
       TImage(PMenuImageView(Self)^.Image).Refresh;
 
 WAVEFX.PlaySoundEffect
-($A);
+(10);
       if IsFileMenuRegionHit(X, Y, $E) then DeleteSelectedMapFile(PFileMenuControlView(Pointer(Self))^);
     end
     else if MAP.FileMenuState.PressedRegion = $10 then
@@ -765,7 +765,7 @@ WAVEFX.PlaySoundEffect
       TImage(PMenuImageView(Self)^.Image).Refresh;
 
 WAVEFX.PlaySoundEffect
-($A);
+(10);
       if IsFileMenuRegionHit(X, Y, $10) then DATEN.ReturnToStartMenu;
     end
     else if MAP.FileMenuState.PressedRegion = 2 then
@@ -788,7 +788,7 @@ WAVEFX.PlaySoundEffect
       TImage(PMenuImageView(Self)^.Image).Refresh;
 
 SOUND.PlaySoundEffect
-($A);
+(10);
       if IsFileMenuRegionHit(X, Y, $1) then
       begin
         TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Hide;
@@ -801,7 +801,7 @@ SOUND.PlaySoundEffect
       TImage(PMenuImageView(Self)^.Image).Refresh;
 
 SOUND.PlaySoundEffect
-($A);
+(10);
       if IsFileMenuRegionHit(X, Y, $12) then
       begin
         TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Hide;
@@ -814,7 +814,7 @@ SOUND.PlaySoundEffect
       TImage(PMenuImageView(Self)^.Image).Refresh;
 
 SOUND.PlaySoundEffect
-($A);
+(10);
       if IsFileMenuRegionHit(X, Y, $14) then
       begin
         TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Hide;
@@ -827,7 +827,7 @@ SOUND.PlaySoundEffect
       TImage(PMenuImageView(Self)^.Image).Refresh;
 
 SOUND.PlaySoundEffect
-($A);
+(10);
       if IsFileMenuRegionHit(X, Y, $10) then
       begin
         TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Hide;
@@ -840,7 +840,7 @@ SOUND.PlaySoundEffect
       TImage(PMenuImageView(Self)^.Image).Refresh;
 
 SOUND.PlaySoundEffect
-($A);
+(10);
       if IsFileMenuRegionHit(X, Y, $9) then LoadSelectedFileMenuGame(PFileMenuControlView(Pointer(Self))^);
       MAP.FileMenuState.NameEntryAction := 0;
     end
@@ -850,7 +850,7 @@ SOUND.PlaySoundEffect
       TImage(PMenuImageView(Self)^.Image).Refresh;
 
 SOUND.PlaySoundEffect
-($A);
+(10);
       if IsFileMenuRegionHit(X, Y, $B) then ActivateFileMenuSave(PFileMenuControlView(Pointer(Self))^);
       MAP.FileMenuState.NameEntryAction := 1;
     end
@@ -860,7 +860,7 @@ SOUND.PlaySoundEffect
       TImage(PMenuImageView(Self)^.Image).Refresh;
 
 SOUND.PlaySoundEffect
-($A);
+(10);
       if IsFileMenuRegionHit(X, Y, $E) then DATEN.ReturnToStartMenu;
     end
     else if MAP.FileMenuState.PressedRegion = 2 then

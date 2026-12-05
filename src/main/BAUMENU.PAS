@@ -1133,7 +1133,7 @@ WAVEFX.PlaySoundEffect
 {$ELSE}
 SOUND.PlaySoundEffect
 {$ENDIF}
-($E);
+(14);
   Height := 0;
   PBuildMenuHit(Self)^.ActiveToolLayoutShown := 0;
   TControl(MAP.MainScreenFormPtr).BringToFront;

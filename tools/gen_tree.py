@@ -1282,9 +1282,9 @@ end;""",
           Inc(A.Phase);
           A.TickStamp := GetTickCount;
           case A.Phase of
-            1: SOUND.PlaySoundEffect($1A);
-            2: SOUND.PlaySoundEffect($1B);
-            3: SOUND.PlaySoundEffect($1C);
+            1: SOUND.PlaySoundEffect(26);
+            2: SOUND.PlaySoundEffect(27);
+            3: SOUND.PlaySoundEffect(28);
           end;
           A.StageSpriteAnimating := True;
           DrawAuctionBidPanel(A.Bidder);
@@ -1316,7 +1316,7 @@ end;""",
     end;
     if TAuktionsform(A.Form).AuktionsImage.Visible = True then DrawAuctionAnimationFrame;
   end;""",
-    ('TSabowin', 'FormHide'): r"""  SOUND.PlaySoundEffect($E);
+    ('TSabowin', 'FormHide'): r"""  SOUND.PlaySoundEffect(14);
   SabotageWindowState.BackgroundBitmap.Free;
   SabotageWindowState.PressedButtonBitmap.Free;""",
     ("THintergrund", "Timer1Timer"): r"""{$IFDEF ENGLISH}
@@ -2835,7 +2835,7 @@ end;""",
     begin
       RestoreFinanceReleasedItem($F, PFinanceItemTableView(Self)^);
       MenuImage.Refresh;
-      SOUND.PlaySoundEffect($A);
+      SOUND.PlaySoundEffect(10);
       if HitTestFinanceItem(Word(X), Word(Y), $F, PFinanceItemTableView(Self)^) <> 0 then
         CloseFinanceWindow(@GFX.PByteValue(MAP.FinanceMenuFormPtr)^);
     end;
@@ -2845,7 +2845,7 @@ end;""",
   begin
     RestoreFinanceReleasedItem(5, PFinanceItemTableView(Self)^);
     UeberschriftImage.Refresh;
-    SOUND.PlaySoundEffect($A);
+    SOUND.PlaySoundEffect(10);
     if HitTestFinanceItem(Word(X), Word(Y), 5, PFinanceItemTableView(Self)^) <> 0 then
       CloseFinanceWindow(@GFX.PByteValue(MAP.FinanceMenuFormPtr)^);
   end;
@@ -3062,7 +3062,7 @@ end;""",
     Top := MinInt32(Integer(DisplayHeight)-Height,
       MaxInt32(0,PMenuWindowState(Self)^.DragPosition.Y-PMenuWindowState(Self)^.DragOffset.Y));
   end;""",
-    ('TBaumenue', 'CollapseBuildMenu'): r"""  SOUND.PlaySoundEffect($E);
+    ('TBaumenue', 'CollapseBuildMenu'): r"""  SOUND.PlaySoundEffect(14);
   Height := 0;
   PBuildMenuHit(Self)^.ActiveToolLayoutShown := 0;
   TControl(MAP.MainScreenFormPtr).BringToFront;""",
@@ -3404,7 +3404,7 @@ end;""",
     Dest := Umschaltbild.Canvas.Handle;
     WinProcs.BitBlt(Dest, 0, 0, $10, $10, Src, 0, 0, SRCCOPY);
     Umschaltbild.Refresh;
-    PlaySoundEffect($A);
+    PlaySoundEffect(10);
     State.ActiveControl := 0;
   end;""",
     ('TUebersichtsmap2', 'UmschaltbildMouseDown'): r"""  if Button = mbLeft then begin
@@ -3553,7 +3553,7 @@ end;""",
   begin
     RestoreOverviewControlBitmap(Ueberschriftbild, 2, State.SmallHeadingBitmap, POverviewWindowView(Self)^);
     Ueberschriftbild.Refresh;
-    PlaySoundEffect($A);
+    PlaySoundEffect(10);
     if HitTestOverviewControl(X, Y, 2, POverviewWindowView(Self)^) <> 0 then
       CloseOverviewWindow(POverviewWindowView(Self)^);
   end
@@ -3564,7 +3564,7 @@ end;""",
     else
       RestoreOverviewControlBitmap(Ueberschriftbild, 3, State.SmallHeadingBitmap, POverviewWindowView(Self)^);
     Ueberschriftbild.Refresh;
-    PlaySoundEffect($A);
+    PlaySoundEffect(10);
     if HitTestOverviewControl(X, Y, 3, POverviewWindowView(Self)^) <> 0 then
     begin
       if State.LayoutIndex = 0 then State.LayoutIndex := 1 else State.LayoutIndex := 0;
@@ -3979,7 +3979,7 @@ end;""",
     begin
       RestoreFileMenuButton($1, @PByteValue(Pointer(Self))^);
       TImage(PMenuImageView(Self)^.Image).Refresh;
-      SOUND.PlaySoundEffect($A);
+      SOUND.PlaySoundEffect(10);
       if IsFileMenuRegionHit(X, Y, $1) then
       begin
         TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Hide;
@@ -3990,7 +3990,7 @@ end;""",
     begin
       RestoreFileMenuButton($13, @PByteValue(Pointer(Self))^);
       TImage(PMenuImageView(Self)^.Image).Refresh;
-      SOUND.PlaySoundEffect($A);
+      SOUND.PlaySoundEffect(10);
       if IsFileMenuRegionHit(X, Y, $14) then
       begin
         TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Hide;
@@ -4001,7 +4001,7 @@ end;""",
     begin
       RestoreFileMenuButton($15, @PByteValue(Pointer(Self))^);
       TImage(PMenuImageView(Self)^.Image).Refresh;
-      SOUND.PlaySoundEffect($A);
+      SOUND.PlaySoundEffect(10);
       if IsFileMenuRegionHit(X, Y, $16) then
       begin
         TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Hide;
@@ -4012,7 +4012,7 @@ end;""",
     begin
       RestoreFileMenuButton($11, @PByteValue(Pointer(Self))^);
       TImage(PMenuImageView(Self)^.Image).Refresh;
-      SOUND.PlaySoundEffect($A);
+      SOUND.PlaySoundEffect(10);
       if IsFileMenuRegionHit(X, Y, $12) then
       begin
         TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Hide;
@@ -4023,7 +4023,7 @@ end;""",
     begin
       RestoreFileMenuButton($8, @PByteValue(Pointer(Self))^);
       TImage(PMenuImageView(Self)^.Image).Refresh;
-      SOUND.PlaySoundEffect($A);
+      SOUND.PlaySoundEffect(10);
       if IsFileMenuRegionHit(X, Y, $9) then LoadSelectedFileMenuGame(PFileMenuControlView(Pointer(Self))^);
       MAP.FileMenuState.NameEntryAction := 0;
     end
@@ -4031,7 +4031,7 @@ end;""",
     begin
       RestoreFileMenuButton($A, @PByteValue(Pointer(Self))^);
       TImage(PMenuImageView(Self)^.Image).Refresh;
-      SOUND.PlaySoundEffect($A);
+      SOUND.PlaySoundEffect(10);
       if IsFileMenuRegionHit(X, Y, $B) then ActivateFileMenuSave(PFileMenuControlView(Pointer(Self))^);
       MAP.FileMenuState.NameEntryAction := 1;
     end
@@ -4039,14 +4039,14 @@ end;""",
     begin
       RestoreFileMenuButton($D, @PByteValue(Pointer(Self))^);
       TImage(PMenuImageView(Self)^.Image).Refresh;
-      SOUND.PlaySoundEffect($A);
+      SOUND.PlaySoundEffect(10);
       if IsFileMenuRegionHit(X, Y, $E) then DeleteSelectedMapFile(PFileMenuControlView(Pointer(Self))^);
     end
     else if MAP.FileMenuState.PressedRegion = $10 then
     begin
       RestoreFileMenuButton($F, @PByteValue(Pointer(Self))^);
       TImage(PMenuImageView(Self)^.Image).Refresh;
-      SOUND.PlaySoundEffect($A);
+      SOUND.PlaySoundEffect(10);
       if IsFileMenuRegionHit(X, Y, $10) then DATEN.ReturnToStartMenu;
     end
     else if MAP.FileMenuState.PressedRegion = 2 then
@@ -4067,7 +4067,7 @@ end;""",
     begin
       RestoreFileMenuButton($1, @PByteValue(Pointer(Self))^);
       TImage(PMenuImageView(Self)^.Image).Refresh;
-      SOUND.PlaySoundEffect($A);
+      SOUND.PlaySoundEffect(10);
       if IsFileMenuRegionHit(X, Y, $1) then
       begin
         TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Hide;
@@ -4078,7 +4078,7 @@ end;""",
     begin
       RestoreFileMenuButton($11, @PByteValue(Pointer(Self))^);
       TImage(PMenuImageView(Self)^.Image).Refresh;
-      SOUND.PlaySoundEffect($A);
+      SOUND.PlaySoundEffect(10);
       if IsFileMenuRegionHit(X, Y, $12) then
       begin
         TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Hide;
@@ -4089,7 +4089,7 @@ end;""",
     begin
       RestoreFileMenuButton($13, @PByteValue(Pointer(Self))^);
       TImage(PMenuImageView(Self)^.Image).Refresh;
-      SOUND.PlaySoundEffect($A);
+      SOUND.PlaySoundEffect(10);
       if IsFileMenuRegionHit(X, Y, $14) then
       begin
         TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Hide;
@@ -4100,7 +4100,7 @@ end;""",
     begin
       RestoreFileMenuButton($F, @PByteValue(Pointer(Self))^);
       TImage(PMenuImageView(Self)^.Image).Refresh;
-      SOUND.PlaySoundEffect($A);
+      SOUND.PlaySoundEffect(10);
       if IsFileMenuRegionHit(X, Y, $10) then
       begin
         TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Hide;
@@ -4111,7 +4111,7 @@ end;""",
     begin
       RestoreFileMenuButton($8, @PByteValue(Pointer(Self))^);
       TImage(PMenuImageView(Self)^.Image).Refresh;
-      SOUND.PlaySoundEffect($A);
+      SOUND.PlaySoundEffect(10);
       if IsFileMenuRegionHit(X, Y, $9) then LoadSelectedFileMenuGame(PFileMenuControlView(Pointer(Self))^);
       MAP.FileMenuState.NameEntryAction := 0;
     end
@@ -4119,7 +4119,7 @@ end;""",
     begin
       RestoreFileMenuButton($A, @PByteValue(Pointer(Self))^);
       TImage(PMenuImageView(Self)^.Image).Refresh;
-      SOUND.PlaySoundEffect($A);
+      SOUND.PlaySoundEffect(10);
       if IsFileMenuRegionHit(X, Y, $B) then ActivateFileMenuSave(PFileMenuControlView(Pointer(Self))^);
       MAP.FileMenuState.NameEntryAction := 1;
     end
@@ -4127,7 +4127,7 @@ end;""",
     begin
       RestoreFileMenuButton($D, @PByteValue(Pointer(Self))^);
       TImage(PMenuImageView(Self)^.Image).Refresh;
-      SOUND.PlaySoundEffect($A);
+      SOUND.PlaySoundEffect(10);
       if IsFileMenuRegionHit(X, Y, $E) then DATEN.ReturnToStartMenu;
     end
     else if MAP.FileMenuState.PressedRegion = 2 then

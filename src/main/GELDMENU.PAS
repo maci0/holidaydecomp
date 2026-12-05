@@ -546,7 +546,7 @@ WAVEFX.PlaySoundEffect
 {$ELSE}
 SOUND.PlaySoundEffect
 {$ENDIF}
-($A);
+(10);
     if HitTestFinanceItem(Word(X), Word(Y), 5, PFinanceItemTableView(Self)^) <> 0 then
       CloseFinanceWindow(@GFX.PByteValue(MAP.FinanceMenuFormPtr)^);
   end;
@@ -616,7 +616,7 @@ WAVEFX.PlaySoundEffect
 {$ELSE}
 SOUND.PlaySoundEffect
 {$ENDIF}
-($A);
+(10);
       if HitTestFinanceItem(Word(X), Word(Y), $F, PFinanceItemTableView(Self)^) <> 0 then
         CloseFinanceWindow(@GFX.PByteValue(MAP.FinanceMenuFormPtr)^);
     end;
@@ -1282,21 +1282,21 @@ WAVEFX.PlaySoundEffect
 {$ELSE}
 SOUND.PlaySoundEffect
 {$ENDIF}
-($D);
+(13);
   if Window.ViewMode = 1 then
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
 {$ELSE}
 SOUND.PlaySoundEffect
 {$ENDIF}
-($25)
+(37)
   else
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
 {$ELSE}
 SOUND.PlaySoundEffect
 {$ENDIF}
-($D);
+(13);
 end;
 
 { ADDRESS: MAIN 0x000e2bb4 }
@@ -1308,7 +1308,7 @@ WAVEFX.PlaySoundEffect
 {$ELSE}
 SOUND.PlaySoundEffect
 {$ENDIF}
-($E);
+(14);
 
 {$IFDEF ENGLISH}
 SESSION.DeactivateModeButton

@@ -1154,7 +1154,7 @@ WAVEFX.PlaySoundEffect
 {$ELSE}
 SOUND.PlaySoundEffect
 {$ENDIF}
-($C);
+(12);
 end;
 
 { ADDRESS: MAIN 0x0006235a }
@@ -1180,7 +1180,7 @@ WAVEFX.PlaySoundEffect
 {$ELSE}
 SOUND.PlaySoundEffect
 {$ENDIF}
-($C);
+(12);
     end;
   end
   else

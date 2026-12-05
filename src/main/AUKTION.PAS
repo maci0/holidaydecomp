@@ -625,21 +625,21 @@ WAVEFX.PlaySoundEffect
 {$ELSE}
 SOUND.PlaySoundEffect
 {$ENDIF}
-($1A);
+(26);
             2:
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
 {$ELSE}
 SOUND.PlaySoundEffect
 {$ENDIF}
-($1B);
+(27);
             3:
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
 {$ELSE}
 SOUND.PlaySoundEffect
 {$ENDIF}
-($1C);
+(28);
           end;
           A.StageSpriteAnimating := True;
           DrawAuctionBidPanel(A.Bidder);

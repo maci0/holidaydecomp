@@ -941,7 +941,7 @@ begin
     Dest := Umschaltbild.Canvas.Handle;
     WinProcs.BitBlt(Dest, 0, 0, $10, $10, Src, 0, 0, SRCCOPY);
     Umschaltbild.Refresh;
-    PlaySoundEffect($A);
+    PlaySoundEffect(10);
     State.ActiveControl := 0;
   end;
 end;
@@ -1753,7 +1753,7 @@ begin
   begin
     RestoreOverviewControlBitmap(Ueberschriftbild, 2, State.SmallHeadingBitmap, POverviewWindowView(Self)^);
     Ueberschriftbild.Refresh;
-    PlaySoundEffect($A);
+    PlaySoundEffect(10);
     if HitTestOverviewControl(X, Y, 2, POverviewWindowView(Self)^) <> 0 then
       CloseOverviewWindow(POverviewWindowView(Self)^);
   end
@@ -1764,7 +1764,7 @@ begin
     else
       RestoreOverviewControlBitmap(Ueberschriftbild, 3, State.SmallHeadingBitmap, POverviewWindowView(Self)^);
     Ueberschriftbild.Refresh;
-    PlaySoundEffect($A);
+    PlaySoundEffect(10);
     if HitTestOverviewControl(X, Y, 3, POverviewWindowView(Self)^) <> 0 then
     begin
       if State.LayoutIndex = 0 then State.LayoutIndex := 1 else State.LayoutIndex := 0;
@@ -1809,7 +1809,7 @@ end;
 { ADDRESS: MAIN 0x00173f7f }
 procedure CloseOverviewWindow;
 begin
-  PlaySoundEffect($E);
+  PlaySoundEffect(14);
   TUebersichtsmap2(@Window).Height := 0;
 
 {$IFDEF ENGLISH}
@@ -1860,7 +1860,7 @@ begin
   SyncOverviewScrollThumbs(Window);
   DrawOverviewCloseCaption(Window);
   TControl(@Window).Height := Window.LayoutControlBounds^[Window.LayoutIndex, 0].Bottom + 1;
-  PlaySoundEffect($D);
+  PlaySoundEffect(13);
 end;
 
 { ADDRESS: MAIN 0x001741ad }

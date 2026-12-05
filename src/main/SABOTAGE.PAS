@@ -393,7 +393,7 @@ WAVEFX.PlaySoundEffect
 {$ELSE}
 SOUND.PlaySoundEffect
 {$ENDIF}
-($E);
+(14);
   SabotageWindowState.BackgroundBitmap.Free;
   SabotageWindowState.PressedButtonBitmap.Free;
 end;

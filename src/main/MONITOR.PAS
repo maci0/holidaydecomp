@@ -327,7 +327,7 @@ WAVEFX.PlaySoundEffect
 {$ELSE}
 SOUND.PlaySoundEffect
 {$ENDIF}
-($E);
+(14);
     Main.Show;
   end;
   DATEN.NewsAudioAndPauseFlags[1] := 0;
@@ -492,7 +492,7 @@ WAVEFX.PlaySoundEffect
 {$ELSE}
 SOUND.PlaySoundEffect
 {$ENDIF}
-($24);
+(36);
         Ticks := WinProcs.GetTickCount;
       end;
     1:
@@ -522,7 +522,7 @@ WAVEFX.PlaySoundEffect
 {$ELSE}
 SOUND.PlaySoundEffect
 {$ENDIF}
-($24);
+(36);
         Ticks := WinProcs.GetTickCount;
       end;
     2:
@@ -552,7 +552,7 @@ WAVEFX.PlaySoundEffect
 {$ELSE}
 SOUND.PlaySoundEffect
 {$ENDIF}
-($24);
+(36);
         Ticks := WinProcs.GetTickCount;
       end;
     3:
@@ -582,7 +582,7 @@ WAVEFX.PlaySoundEffect
 {$ELSE}
 SOUND.PlaySoundEffect
 {$ENDIF}
-($24);
+(36);
         Ticks := WinProcs.GetTickCount;
       end;
     4:
@@ -604,7 +604,7 @@ WAVEFX.PlaySoundEffect
 {$ELSE}
 SOUND.PlaySoundEffect
 {$ENDIF}
-($24);
+(36);
         Ticks := WinProcs.GetTickCount;
       end;
   end;
@@ -697,7 +697,7 @@ WAVEFX.PlaySoundEffect
 {$ELSE}
 SOUND.PlaySoundEffect
 {$ENDIF}
-($D);
+(13);
     Ticks := WinProcs.GetTickCount;
   end
   else
@@ -854,7 +854,7 @@ WAVEFX.PlaySoundEffect
 {$ELSE}
 SOUND.PlaySoundEffect
 {$ENDIF}
-($A);
+(10);
   end;
   if IsMonitorControlHit(X, Y, 3) and (MAP.NewsMonitorInputReady = 0) and (Region = 3) then
   begin
@@ -870,7 +870,7 @@ WAVEFX.PlaySoundEffect
 {$ELSE}
 SOUND.PlaySoundEffect
 {$ENDIF}
-($A);
+(10);
   end;
   if IsMonitorControlHit(X, Y, 1) and (MAP.NewsMonitorInputReady = 0) and (Region = 1) then
   begin
@@ -887,7 +887,7 @@ WAVEFX.PlaySoundEffect
 {$ELSE}
 SOUND.PlaySoundEffect
 {$ENDIF}
-($A);
+(10);
     end
     else
     begin
@@ -901,7 +901,7 @@ WAVEFX.PlaySoundEffect
 {$ELSE}
 SOUND.PlaySoundEffect
 {$ENDIF}
-($A);
+(10);
     end;
   end;
   if IsMonitorControlHit(X, Y, 4) and (MAP.NewsMonitorInputReady = 0) and (Region = 4) then
@@ -913,7 +913,7 @@ WAVEFX.PlaySoundEffect
 {$ELSE}
 SOUND.PlaySoundEffect
 {$ENDIF}
-($A);
+(10);
   end;
   MAP.NewsMonitorInputReady := 1;
   if MAP.NewsMonitorCloseRequested = 1 then

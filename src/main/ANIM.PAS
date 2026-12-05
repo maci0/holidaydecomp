@@ -592,35 +592,35 @@ WAVEFX.PlaySoundEffect
 {$ELSE}
 SOUND.PlaySoundEffect
 {$ENDIF}
-($13);
+(19);
                   1:
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
 {$ELSE}
 SOUND.PlaySoundEffect
 {$ENDIF}
-($21);
+(33);
                   2:
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
 {$ELSE}
 SOUND.PlaySoundEffect
 {$ENDIF}
-($26);
+(38);
                   3:
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
 {$ELSE}
 SOUND.PlaySoundEffect
 {$ENDIF}
-($27);
+(39);
                   4:
 {$IFDEF ENGLISH}
 WAVEFX.PlaySoundEffect
 {$ELSE}
 SOUND.PlaySoundEffect
 {$ENDIF}
-($20);
+(32);
                 end;
             end;
             39:
@@ -2894,11 +2894,11 @@ begin
     $15, $16:
       case Random(3) of
         0: PlaySoundEffect(2);
-        1: PlaySoundEffect($F);
-        2: PlaySoundEffect($2C);
+        1: PlaySoundEffect(15);
+        2: PlaySoundEffect(44);
       end;
     $11: PlaySoundEffect(4);
-    $12: PlaySoundEffect($2B);
+    $12: PlaySoundEffect(43);
     $13, $14: PlaySoundEffect(3);
   end;
 end;
