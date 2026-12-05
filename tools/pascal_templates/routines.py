@@ -32,6 +32,9 @@ const
   TerrainGridBytes = 251 * 251;
   CoarseMapBytes = 126 * 126;
   RegionIdGridBytes = 126 * 251 * 2;
+type
+  TPlayerNameTable = array[0..7] of string[255];
+  TTileOwnerNameTable = array[0..8] of string[255];
 begin
  {$I-}
   BlockWrite(StateFile, NewsAudioAndPauseFlags[1], 1);
@@ -70,8 +73,8 @@ begin
   BlockWrite(StateFile, DataVal.LevelingMinHeightSeedSaveWord, 2);
   BlockWrite(StateFile, DATEN.TerrainSlopeHeights.LeadWord, 2);
   BlockWrite(StateFile, DATEN.TerrainSlopeHeights.ThirdByte, 1);
-  BlockWrite(StateFile, PlayerNamesFirstBytes, 2048);
-  BlockWrite(StateFile, TileOwnerNamesFirstBytes, 2304);
+  BlockWrite(StateFile, PlayerNamesFirstBytes, SizeOf(TPlayerNameTable));
+  BlockWrite(StateFile, TileOwnerNamesFirstBytes, SizeOf(TTileOwnerNameTable));
   BlockWrite(StateFile, SabotageTargetSelectionFlag, 1);
   BlockWrite(StateFile, TerrainHeightMap^, TerrainGridBytes);
   BlockWrite(StateFile, TerrainBaseKindMap^, TerrainGridBytes);
@@ -88,7 +91,7 @@ begin
   BlockWrite(StateFile, Pad552E, 1);
   BlockWrite(StateFile, ViewportOriginX, 4);
   BlockWrite(StateFile, ViewportParityBias, 2);
-  BlockWrite(StateFile, IsometricGrid, 2684);
+  BlockWrite(StateFile, IsometricGrid, SizeOf(TIsometricCoordinateGrid));
   BlockWrite(StateFile, UnknownMapSaveWord5FB2, 1);
   BlockWrite(StateFile, UnknownMapSaveWord5FB4, 2);
   BlockWrite(StateFile, UnknownMapSaveWord5FB6, 2);
@@ -194,8 +197,8 @@ begin
  BlockRead(StateFile,DataVal.LevelingMinHeightSeedSaveWord,2);
  BlockRead(StateFile,DATEN.TerrainSlopeHeights.LeadWord,2);
  BlockRead(StateFile,DATEN.TerrainSlopeHeights.ThirdByte,1);
- BlockRead(StateFile,DataVal.PlayerNames,2048);
- BlockRead(StateFile,DataVal.TileOwnerDisplayNames,2304);
+ BlockRead(StateFile,DataVal.PlayerNames,SizeOf(DataVal.PlayerNames));
+ BlockRead(StateFile,DataVal.TileOwnerDisplayNames,SizeOf(DataVal.TileOwnerDisplayNames));
  BlockRead(StateFile,MAP.SabotageTargetSelectionFlag,1);
  BlockRead(StateFile,MAP.TerrainHeightMap^,TerrainGridBytes);
  BlockRead(StateFile,MAP.TerrainBaseKindMap^,TerrainGridBytes);
@@ -212,7 +215,7 @@ begin
  BlockRead(StateFile,MAP.Pad552E,1);
  BlockRead(StateFile,MAP.ViewportOriginX,4);
  BlockRead(StateFile,MAP.ViewportParityBias,2);
- BlockRead(StateFile,MAP.IsometricGrid,2684);
+ BlockRead(StateFile,MAP.IsometricGrid,SizeOf(TIsometricCoordinateGrid));
  BlockRead(StateFile,MAP.UnknownMapSaveWord5FB2,1);
  BlockRead(StateFile,MAP.UnknownMapSaveWord5FB4,2);
  BlockRead(StateFile,MAP.UnknownMapSaveWord5FB6,2);
@@ -3467,7 +3470,7 @@ begin
  BlockWrite(StateFile,MAP.EconomyModelState.RoadConnectionConversions,6);
  BlockWrite(StateFile,MAP.EconomyModelState.DecayProbabilities,3);
  BlockWrite(StateFile,PPointerSlot(@MAP.AICategoryCosts.Table)^^,SizeOf(TConstructionActorValues));
- BlockWrite(StateFile,MAP.WindowUiStateStorage,17);
+ BlockWrite(StateFile,MAP.WindowUiStateStorage,SizeOf(MAP.WindowUiState.EnabledStates));
  {$I+}
  WriteWindowStates(StateFile);
 end;""",
@@ -3508,7 +3511,7 @@ begin
  BlockRead(StateFile,MAP.EconomyModelState.RoadConnectionConversions,6);
  BlockRead(StateFile,MAP.EconomyModelState.DecayProbabilities,3);
  BlockRead(StateFile,PPointerSlot(@MAP.AICategoryCosts.Table)^^,SizeOf(TConstructionActorValues));
- BlockRead(StateFile,MAP.WindowUiStateStorage,17);
+ BlockRead(StateFile,MAP.WindowUiStateStorage,SizeOf(MAP.WindowUiState.EnabledStates));
  {$I+}
  RestoreWindowStates(StateFile);
 end;""",
@@ -4828,7 +4831,7 @@ end;""",
             """procedure WriteModeButtonStates(var StateFile: file);
 begin
   {$I-}
-  BlockWrite(StateFile, MAP.ModeButtonStates, 24);
+  BlockWrite(StateFile, MAP.ModeButtonStates, SizeOf(MAP.ModeButtonStates));
   {$I+}
 end;""",
             "shape only: 15 instructions, 1 call(s), pops 2 word(s)",
@@ -4838,7 +4841,7 @@ end;""",
             """procedure ReadModeButtonStates(var StateFile: file);
 begin
   {$I-}
-  BlockRead(StateFile, MAP.ModeButtonStates, 24);
+  BlockRead(StateFile, MAP.ModeButtonStates, SizeOf(MAP.ModeButtonStates));
   {$I+}
 end;""",
             "shape only: 15 instructions, 1 call(s), pops 2 word(s)",
@@ -20902,7 +20905,7 @@ end;""",
 begin
   {$I-}
   BlockWrite(Stream, Window.ViewMode, 1);
-  BlockWrite(Stream, Window.AccountValues, 116);
+  BlockWrite(Stream, Window.AccountValues, SizeOf(TFinanceAccountValues));
   BlockWrite(Stream, Window.PressedButton, 1);
   BlockWrite(Stream, Window.DragOffset, 4);
   BlockWrite(Stream, Window.DragPosition, 4);
@@ -20919,7 +20922,7 @@ end;""",
 begin
   {$I-}
   BlockRead(Stream, Window.ViewMode, 1);
-  BlockRead(Stream, Window.AccountValues, 116);
+  BlockRead(Stream, Window.AccountValues, SizeOf(TFinanceAccountValues));
   BlockRead(Stream, Window.PressedButton, 1);
   BlockRead(Stream, Window.DragOffset, 4);
   BlockRead(Stream, Window.DragPosition, 4);
@@ -34086,6 +34089,12 @@ type
   PPlayerCoordinateQueues = ^TPlayerCoordinateQueues;
   PPPlayerCoordinateQueues = ^PPlayerCoordinateQueues;
   PPointerSlot = ^Pointer;
+  TConstructionChoices = array[0..12, 0..40] of Byte;
+  TConstructionActorBytes = array[2..8] of Byte;
+  TConstructionActorWords = array[2..8] of Word;
+  TConstructionActorPoints = array[2..8] of TBuildCoordinate;
+  TConstructionActorCells = array[2..8, 0..11] of Byte;
+  TBuildingRuleRows = array[0..12, 0..6] of Byte;
   TActorBuildSaveView = packed record
     Pad0: array[0..1] of Byte;
     WaitTickBytes, RedevelopmentTickBytes, LevelingPhaseBytes: array[0..15] of Byte;
@@ -34095,35 +34104,35 @@ var
   Actor: Byte;
   Fixed: TActorBuildSaveView absolute MAP.AIWaitTicks;
 begin
-  BlockWrite(StateFile, Fixed.WaitTickBytes, 16);
-  BlockWrite(StateFile, Fixed.RedevelopmentTickBytes, 16);
-  BlockWrite(StateFile, Fixed.LevelingPhaseBytes, 16);
-  BlockWrite(StateFile, Fixed.TargetHeightBytes, 8);
-  BlockWrite(StateFile, Fixed.SampledTileOwnerBytes, 8);
-  BlockWrite(StateFile, PPointerSlot(@MAP.AIConstruction.CandidatePoints)^^, 28);
-  BlockWrite(StateFile, PPointerSlot(@MAP.AIConstruction.SearchSeedPoints)^^, 28);
-  BlockWrite(StateFile, PPointerSlot(@MAP.AIConstruction.RouteStartPoints)^^, 28);
-  BlockWrite(StateFile, PPointerSlot(@MAP.AIConstruction.RouteStartDirections)^^, 7);
-  BlockWrite(StateFile, PPointerSlot(@MAP.AIConstruction.UnresolvedActorWordTables[0])^^, 14);
-  BlockWrite(StateFile, PPointerSlot(@MAP.AIConstruction.UnresolvedActorWordTables[1])^^, 14);
-  BlockWrite(StateFile, PPointerSlot(@MAP.AIConstruction.UnresolvedActorWordTables[2])^^, 14);
-  BlockWrite(StateFile, PPointerSlot(@MAP.AIConstruction.UnresolvedActorWordTables[3])^^, 14);
+  BlockWrite(StateFile, Fixed.WaitTickBytes, SizeOf(Fixed.WaitTickBytes));
+  BlockWrite(StateFile, Fixed.RedevelopmentTickBytes, SizeOf(Fixed.RedevelopmentTickBytes));
+  BlockWrite(StateFile, Fixed.LevelingPhaseBytes, SizeOf(Fixed.LevelingPhaseBytes));
+  BlockWrite(StateFile, Fixed.TargetHeightBytes, SizeOf(Fixed.TargetHeightBytes));
+  BlockWrite(StateFile, Fixed.SampledTileOwnerBytes, SizeOf(Fixed.SampledTileOwnerBytes));
+  BlockWrite(StateFile, PPointerSlot(@MAP.AIConstruction.CandidatePoints)^^, SizeOf(TConstructionActorPoints));
+  BlockWrite(StateFile, PPointerSlot(@MAP.AIConstruction.SearchSeedPoints)^^, SizeOf(TConstructionActorPoints));
+  BlockWrite(StateFile, PPointerSlot(@MAP.AIConstruction.RouteStartPoints)^^, SizeOf(TConstructionActorPoints));
+  BlockWrite(StateFile, PPointerSlot(@MAP.AIConstruction.RouteStartDirections)^^, SizeOf(TConstructionActorBytes));
+  BlockWrite(StateFile, PPointerSlot(@MAP.AIConstruction.UnresolvedActorWordTables[0])^^, SizeOf(TConstructionActorWords));
+  BlockWrite(StateFile, PPointerSlot(@MAP.AIConstruction.UnresolvedActorWordTables[1])^^, SizeOf(TConstructionActorWords));
+  BlockWrite(StateFile, PPointerSlot(@MAP.AIConstruction.UnresolvedActorWordTables[2])^^, SizeOf(TConstructionActorWords));
+  BlockWrite(StateFile, PPointerSlot(@MAP.AIConstruction.UnresolvedActorWordTables[3])^^, SizeOf(TConstructionActorWords));
   BlockWrite(StateFile, MAP.AIConstruction.TaskIteration, 4);
-  BlockWrite(StateFile, AIBuildStateTablePtr^, 7);
-  BlockWrite(StateFile, AITaskStateTablePtr^, 7);
-  BlockWrite(StateFile, AIChosenCategoryTablePtr^, 7);
-  BlockWrite(StateFile, AIBuildBeforeCoverageFlags^, 7);
-  BlockWrite(StateFile, AIInitialRouteFlags^, 7);
-  BlockWrite(StateFile, AIChosenBuildingTablePtr^, 7);
-  BlockWrite(StateFile, AIBuildStepStateTablePtr^, 84);
+  BlockWrite(StateFile, AIBuildStateTablePtr^, SizeOf(TConstructionActorBytes));
+  BlockWrite(StateFile, AITaskStateTablePtr^, SizeOf(TConstructionActorBytes));
+  BlockWrite(StateFile, AIChosenCategoryTablePtr^, SizeOf(TConstructionActorBytes));
+  BlockWrite(StateFile, AIBuildBeforeCoverageFlags^, SizeOf(TConstructionActorBytes));
+  BlockWrite(StateFile, AIInitialRouteFlags^, SizeOf(TConstructionActorBytes));
+  BlockWrite(StateFile, AIChosenBuildingTablePtr^, SizeOf(TConstructionActorBytes));
+  BlockWrite(StateFile, AIBuildStepStateTablePtr^, SizeOf(TConstructionActorCells));
   for Actor := 2 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
   begin
     GFX.WriteCoordinateQueue(StateFile, PPPlayerCoordinateQueues(@MAP.AIQueues.FootprintRouteQueues)^^[Actor]);
     GFX.WriteCoordinateQueue(StateFile, PPPlayerCoordinateQueues(@MAP.AIQueues.RouteCandidateQueues)^^[Actor]);
   end;
-  BlockWrite(StateFile, PPointerSlot(@MAP.AIQueues.BuildingChoiceBuckets)^^, 533);
-  BlockWrite(StateFile, AIBuildingRulesTablePtr^, 91);
-  BlockWrite(StateFile, AIBuildStateText, 256);
+  BlockWrite(StateFile, PPointerSlot(@MAP.AIQueues.BuildingChoiceBuckets)^^, SizeOf(TConstructionChoices));
+  BlockWrite(StateFile, AIBuildingRulesTablePtr^, SizeOf(TBuildingRuleRows));
+  BlockWrite(StateFile, AIBuildStateText, SizeOf(String));
 end;
 {$I+}""",
             "shape only: 302 instructions, 26 call(s), absolute address means it is not expressible, pops 2 word(s)",
@@ -34137,6 +34146,12 @@ type
   PPlayerCoordinateQueues = ^TPlayerCoordinateQueues;
   PPPlayerCoordinateQueues = ^PPlayerCoordinateQueues;
   PPointerSlot = ^Pointer;
+  TConstructionChoices = array[0..12, 0..40] of Byte;
+  TConstructionActorBytes = array[2..8] of Byte;
+  TConstructionActorWords = array[2..8] of Word;
+  TConstructionActorPoints = array[2..8] of TBuildCoordinate;
+  TConstructionActorCells = array[2..8, 0..11] of Byte;
+  TBuildingRuleRows = array[0..12, 0..6] of Byte;
   TActorBuildSaveView = packed record
     Pad0: array[0..1] of Byte;
     WaitTickBytes, RedevelopmentTickBytes, LevelingPhaseBytes: array[0..15] of Byte;
@@ -34146,35 +34161,35 @@ var
   Actor: Byte;
   Fixed: TActorBuildSaveView absolute MAP.AIWaitTicks;
 begin
-  BlockRead(StateFile, Fixed.WaitTickBytes, 16);
-  BlockRead(StateFile, Fixed.RedevelopmentTickBytes, 16);
-  BlockRead(StateFile, Fixed.LevelingPhaseBytes, 16);
-  BlockRead(StateFile, Fixed.TargetHeightBytes, 8);
-  BlockRead(StateFile, Fixed.SampledTileOwnerBytes, 8);
-  BlockRead(StateFile, PPointerSlot(@MAP.AIConstruction.CandidatePoints)^^, 28);
-  BlockRead(StateFile, PPointerSlot(@MAP.AIConstruction.SearchSeedPoints)^^, 28);
-  BlockRead(StateFile, PPointerSlot(@MAP.AIConstruction.RouteStartPoints)^^, 28);
-  BlockRead(StateFile, PPointerSlot(@MAP.AIConstruction.RouteStartDirections)^^, 7);
-  BlockRead(StateFile, PPointerSlot(@MAP.AIConstruction.UnresolvedActorWordTables[0])^^, 14);
-  BlockRead(StateFile, PPointerSlot(@MAP.AIConstruction.UnresolvedActorWordTables[1])^^, 14);
-  BlockRead(StateFile, PPointerSlot(@MAP.AIConstruction.UnresolvedActorWordTables[2])^^, 14);
-  BlockRead(StateFile, PPointerSlot(@MAP.AIConstruction.UnresolvedActorWordTables[3])^^, 14);
+  BlockRead(StateFile, Fixed.WaitTickBytes, SizeOf(Fixed.WaitTickBytes));
+  BlockRead(StateFile, Fixed.RedevelopmentTickBytes, SizeOf(Fixed.RedevelopmentTickBytes));
+  BlockRead(StateFile, Fixed.LevelingPhaseBytes, SizeOf(Fixed.LevelingPhaseBytes));
+  BlockRead(StateFile, Fixed.TargetHeightBytes, SizeOf(Fixed.TargetHeightBytes));
+  BlockRead(StateFile, Fixed.SampledTileOwnerBytes, SizeOf(Fixed.SampledTileOwnerBytes));
+  BlockRead(StateFile, PPointerSlot(@MAP.AIConstruction.CandidatePoints)^^, SizeOf(TConstructionActorPoints));
+  BlockRead(StateFile, PPointerSlot(@MAP.AIConstruction.SearchSeedPoints)^^, SizeOf(TConstructionActorPoints));
+  BlockRead(StateFile, PPointerSlot(@MAP.AIConstruction.RouteStartPoints)^^, SizeOf(TConstructionActorPoints));
+  BlockRead(StateFile, PPointerSlot(@MAP.AIConstruction.RouteStartDirections)^^, SizeOf(TConstructionActorBytes));
+  BlockRead(StateFile, PPointerSlot(@MAP.AIConstruction.UnresolvedActorWordTables[0])^^, SizeOf(TConstructionActorWords));
+  BlockRead(StateFile, PPointerSlot(@MAP.AIConstruction.UnresolvedActorWordTables[1])^^, SizeOf(TConstructionActorWords));
+  BlockRead(StateFile, PPointerSlot(@MAP.AIConstruction.UnresolvedActorWordTables[2])^^, SizeOf(TConstructionActorWords));
+  BlockRead(StateFile, PPointerSlot(@MAP.AIConstruction.UnresolvedActorWordTables[3])^^, SizeOf(TConstructionActorWords));
   BlockRead(StateFile, MAP.AIConstruction.TaskIteration, 4);
-  BlockRead(StateFile, AIBuildStateTablePtr^, 7);
-  BlockRead(StateFile, AITaskStateTablePtr^, 7);
-  BlockRead(StateFile, AIChosenCategoryTablePtr^, 7);
-  BlockRead(StateFile, AIBuildBeforeCoverageFlags^, 7);
-  BlockRead(StateFile, AIInitialRouteFlags^, 7);
-  BlockRead(StateFile, AIChosenBuildingTablePtr^, 7);
-  BlockRead(StateFile, AIBuildStepStateTablePtr^, 84);
+  BlockRead(StateFile, AIBuildStateTablePtr^, SizeOf(TConstructionActorBytes));
+  BlockRead(StateFile, AITaskStateTablePtr^, SizeOf(TConstructionActorBytes));
+  BlockRead(StateFile, AIChosenCategoryTablePtr^, SizeOf(TConstructionActorBytes));
+  BlockRead(StateFile, AIBuildBeforeCoverageFlags^, SizeOf(TConstructionActorBytes));
+  BlockRead(StateFile, AIInitialRouteFlags^, SizeOf(TConstructionActorBytes));
+  BlockRead(StateFile, AIChosenBuildingTablePtr^, SizeOf(TConstructionActorBytes));
+  BlockRead(StateFile, AIBuildStepStateTablePtr^, SizeOf(TConstructionActorCells));
   for Actor := 2 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
   begin
     GFX.ReadCoordinateQueue(StateFile, PPPlayerCoordinateQueues(@MAP.AIQueues.FootprintRouteQueues)^^[Actor]);
     GFX.ReadCoordinateQueue(StateFile, PPPlayerCoordinateQueues(@MAP.AIQueues.RouteCandidateQueues)^^[Actor]);
   end;
-  BlockRead(StateFile, PPointerSlot(@MAP.AIQueues.BuildingChoiceBuckets)^^, 533);
-  BlockRead(StateFile, AIBuildingRulesTablePtr^, 91);
-  BlockRead(StateFile, AIBuildStateText, 256);
+  BlockRead(StateFile, PPointerSlot(@MAP.AIQueues.BuildingChoiceBuckets)^^, SizeOf(TConstructionChoices));
+  BlockRead(StateFile, AIBuildingRulesTablePtr^, SizeOf(TBuildingRuleRows));
+  BlockRead(StateFile, AIBuildStateText, SizeOf(String));
 end;
 {$I+}""",
             "shape only: 302 instructions, 26 call(s), absolute address means it is not expressible, pops 2 word(s)",
@@ -34439,7 +34454,13 @@ end;""",
             "function RaiseTerrainVertexWithCost(X, Y: Integer; ActorIndex: Byte; var EditCost: LongInt): Word;",
             r"""function RaiseTerrainVertexWithCost(X, Y: Integer; ActorIndex: Byte; var EditCost: LongInt): Word;
 const
-  RaisedCellQueueBytes = 162;
+  RaisedCellQueueCapacity = 80;
+type
+  TRaisedCellQueue = packed record
+    Count: Word;
+    Entries: array[1..RaisedCellQueueCapacity] of TByteTilePoint;
+  end;
+  PRaisedCellQueue = ^TRaisedCellQueue;
 var
   EditResult: Word;
   PosY: Word;
@@ -34472,14 +34493,8 @@ var
     IsRaisedTerrainCellQueued := Stopped;
   end;
   procedure EnqueueRaisedTerrainCell(CellX, CellY: Word);
-  type
-    TQueue = packed record
-      Count: Word;
-      Entries: array[1..80] of TByteTilePoint;
-    end;
-    PQueue = ^TQueue;
   begin
-    with PQueue(RaisedCells)^ do
+    with PRaisedCellQueue(RaisedCells)^ do
     begin
       Inc(Count);
       Entries[Count].CellX := CellX;
@@ -34558,7 +34573,7 @@ var
   end;
 {$F+}
 begin
-  GetMem(RaisedCells, RaisedCellQueueBytes);
+  GetMem(RaisedCells, SizeOf(TRaisedCellQueue));
   RaisedCells^ := 0;
   PosX := X;
   PosY := Y;
@@ -34628,7 +34643,7 @@ begin
     PLongIntValue(@BlockedTileX)^ := PLongIntValue(@PosX)^;
   end;
   RaiseTerrainVertexWithCost := EditResult;
-  FreeMem(RaisedCells, RaisedCellQueueBytes);
+  FreeMem(RaisedCells, SizeOf(TRaisedCellQueue));
 end;""",
             "Native 1071-byte costed raise operation, signed coordinates, frame 24 and implicit result; initialized redraw bounds; nested near bodies 107, 54, 361 and 677 bytes",
         ),
@@ -34637,7 +34652,12 @@ end;""",
             r"""function RaiseTerrainVertexFree(VertexX, VertexY: Integer): Word;
 const
   RaisedCellQueueCapacity = 80;
-  RaisedCellQueueBytes = 162;
+type
+  TRaisedCellQueue = packed record
+    Count: Word;
+    Entries: array[1..RaisedCellQueueCapacity] of TByteTilePoint;
+  end;
+  PRaisedCellQueue = ^TRaisedCellQueue;
 var
   EditResult: Word;
   RaisedCells: PWordValue;
@@ -34648,14 +34668,8 @@ var
   ScanX: Integer;
   ScanY: Integer;
   procedure EnqueueFreeRaisedTerrainCell(CellX, CellY: Word);
-  type
-    TQueue = packed record
-      Count: Word;
-      Entries: array[1..RaisedCellQueueCapacity] of TByteTilePoint;
-    end;
-    PQueue = ^TQueue;
   begin
-    with PQueue(RaisedCells)^ do
+    with PRaisedCellQueue(RaisedCells)^ do
     begin
       Inc(Count);
       Entries[Count].CellX := CellX;
@@ -34709,7 +34723,7 @@ var
     end;
   end;
 begin
-  GetMem(RaisedCells, RaisedCellQueueBytes);
+  GetMem(RaisedCells, SizeOf(TRaisedCellQueue));
   RaisedCells^ := 0;
   EditResult := 0;
   if GFX.IsValidMapPoint(VertexX, VertexY) then
@@ -34762,7 +34776,7 @@ begin
   else
     EditResult := 13;
   RaiseTerrainVertexFree := EditResult;
-  FreeMem(RaisedCells, RaisedCellQueueBytes);
+  FreeMem(RaisedCells, SizeOf(TRaisedCellQueue));
 end;""",
             "Native 854-byte raise walker, signed coordinates and frame 20; real heap, boundary and extrema calls; nested bodies 54, 159 and 617 bytes with counted 162-byte queue, near",
         ),

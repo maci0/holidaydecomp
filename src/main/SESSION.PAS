@@ -305,7 +305,7 @@ begin
  BlockWrite(StateFile,MAP.EconomyModelState.RoadConnectionConversions,6);
  BlockWrite(StateFile,MAP.EconomyModelState.DecayProbabilities,3);
  BlockWrite(StateFile,PPointerSlot(@MAP.AICategoryCosts.Table)^^,SizeOf(TConstructionActorValues));
- BlockWrite(StateFile,MAP.WindowUiStateStorage,17);
+ BlockWrite(StateFile,MAP.WindowUiStateStorage,SizeOf(MAP.WindowUiState.EnabledStates));
  {$I+}
  WriteWindowStates(StateFile);
 end;
@@ -343,7 +343,7 @@ begin
  BlockRead(StateFile,MAP.EconomyModelState.RoadConnectionConversions,6);
  BlockRead(StateFile,MAP.EconomyModelState.DecayProbabilities,3);
  BlockRead(StateFile,PPointerSlot(@MAP.AICategoryCosts.Table)^^,SizeOf(TConstructionActorValues));
- BlockRead(StateFile,MAP.WindowUiStateStorage,17);
+ BlockRead(StateFile,MAP.WindowUiStateStorage,SizeOf(MAP.WindowUiState.EnabledStates));
  {$I+}
  RestoreWindowStates(StateFile);
 end;
@@ -576,14 +576,14 @@ end;
 procedure WriteModeButtonStates(var StateFile: file);
 begin
   {$I-}
-  BlockWrite(StateFile, MAP.ModeButtonStates, 24);
+  BlockWrite(StateFile, MAP.ModeButtonStates, SizeOf(MAP.ModeButtonStates));
   {$I+}
 end;
 
 procedure ReadModeButtonStates(var StateFile: file);
 begin
   {$I-}
-  BlockRead(StateFile, MAP.ModeButtonStates, 24);
+  BlockRead(StateFile, MAP.ModeButtonStates, SizeOf(MAP.ModeButtonStates));
   {$I+}
 end;
 

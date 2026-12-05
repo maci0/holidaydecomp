@@ -1657,6 +1657,12 @@ type
   PPlayerCoordinateQueues = ^TPlayerCoordinateQueues;
   PPPlayerCoordinateQueues = ^PPlayerCoordinateQueues;
   PPointerSlot = ^Pointer;
+  TConstructionChoices = array[0..12, 0..40] of Byte;
+  TConstructionActorBytes = array[2..8] of Byte;
+  TConstructionActorWords = array[2..8] of Word;
+  TConstructionActorPoints = array[2..8] of TBuildCoordinate;
+  TConstructionActorCells = array[2..8, 0..11] of Byte;
+  TBuildingRuleRows = array[0..12, 0..6] of Byte;
   TActorBuildSaveView = packed record
     Pad0: array[0..1] of Byte;
     WaitTickBytes, RedevelopmentTickBytes, LevelingPhaseBytes: array[0..15] of Byte;
@@ -1666,35 +1672,35 @@ var
   Actor: Byte;
   Fixed: TActorBuildSaveView absolute MAP.AIWaitTicks;
 begin
-  BlockWrite(StateFile, Fixed.WaitTickBytes, 16);
-  BlockWrite(StateFile, Fixed.RedevelopmentTickBytes, 16);
-  BlockWrite(StateFile, Fixed.LevelingPhaseBytes, 16);
-  BlockWrite(StateFile, Fixed.TargetHeightBytes, 8);
-  BlockWrite(StateFile, Fixed.SampledTileOwnerBytes, 8);
-  BlockWrite(StateFile, PPointerSlot(@MAP.AIConstruction.CandidatePoints)^^, 28);
-  BlockWrite(StateFile, PPointerSlot(@MAP.AIConstruction.SearchSeedPoints)^^, 28);
-  BlockWrite(StateFile, PPointerSlot(@MAP.AIConstruction.RouteStartPoints)^^, 28);
-  BlockWrite(StateFile, PPointerSlot(@MAP.AIConstruction.RouteStartDirections)^^, 7);
-  BlockWrite(StateFile, PPointerSlot(@MAP.AIConstruction.UnresolvedActorWordTables[0])^^, 14);
-  BlockWrite(StateFile, PPointerSlot(@MAP.AIConstruction.UnresolvedActorWordTables[1])^^, 14);
-  BlockWrite(StateFile, PPointerSlot(@MAP.AIConstruction.UnresolvedActorWordTables[2])^^, 14);
-  BlockWrite(StateFile, PPointerSlot(@MAP.AIConstruction.UnresolvedActorWordTables[3])^^, 14);
+  BlockWrite(StateFile, Fixed.WaitTickBytes, SizeOf(Fixed.WaitTickBytes));
+  BlockWrite(StateFile, Fixed.RedevelopmentTickBytes, SizeOf(Fixed.RedevelopmentTickBytes));
+  BlockWrite(StateFile, Fixed.LevelingPhaseBytes, SizeOf(Fixed.LevelingPhaseBytes));
+  BlockWrite(StateFile, Fixed.TargetHeightBytes, SizeOf(Fixed.TargetHeightBytes));
+  BlockWrite(StateFile, Fixed.SampledTileOwnerBytes, SizeOf(Fixed.SampledTileOwnerBytes));
+  BlockWrite(StateFile, PPointerSlot(@MAP.AIConstruction.CandidatePoints)^^, SizeOf(TConstructionActorPoints));
+  BlockWrite(StateFile, PPointerSlot(@MAP.AIConstruction.SearchSeedPoints)^^, SizeOf(TConstructionActorPoints));
+  BlockWrite(StateFile, PPointerSlot(@MAP.AIConstruction.RouteStartPoints)^^, SizeOf(TConstructionActorPoints));
+  BlockWrite(StateFile, PPointerSlot(@MAP.AIConstruction.RouteStartDirections)^^, SizeOf(TConstructionActorBytes));
+  BlockWrite(StateFile, PPointerSlot(@MAP.AIConstruction.UnresolvedActorWordTables[0])^^, SizeOf(TConstructionActorWords));
+  BlockWrite(StateFile, PPointerSlot(@MAP.AIConstruction.UnresolvedActorWordTables[1])^^, SizeOf(TConstructionActorWords));
+  BlockWrite(StateFile, PPointerSlot(@MAP.AIConstruction.UnresolvedActorWordTables[2])^^, SizeOf(TConstructionActorWords));
+  BlockWrite(StateFile, PPointerSlot(@MAP.AIConstruction.UnresolvedActorWordTables[3])^^, SizeOf(TConstructionActorWords));
   BlockWrite(StateFile, MAP.AIConstruction.TaskIteration, 4);
-  BlockWrite(StateFile, AIBuildStateTablePtr^, 7);
-  BlockWrite(StateFile, AITaskStateTablePtr^, 7);
-  BlockWrite(StateFile, AIChosenCategoryTablePtr^, 7);
-  BlockWrite(StateFile, AIBuildBeforeCoverageFlags^, 7);
-  BlockWrite(StateFile, AIInitialRouteFlags^, 7);
-  BlockWrite(StateFile, AIChosenBuildingTablePtr^, 7);
-  BlockWrite(StateFile, AIBuildStepStateTablePtr^, 84);
+  BlockWrite(StateFile, AIBuildStateTablePtr^, SizeOf(TConstructionActorBytes));
+  BlockWrite(StateFile, AITaskStateTablePtr^, SizeOf(TConstructionActorBytes));
+  BlockWrite(StateFile, AIChosenCategoryTablePtr^, SizeOf(TConstructionActorBytes));
+  BlockWrite(StateFile, AIBuildBeforeCoverageFlags^, SizeOf(TConstructionActorBytes));
+  BlockWrite(StateFile, AIInitialRouteFlags^, SizeOf(TConstructionActorBytes));
+  BlockWrite(StateFile, AIChosenBuildingTablePtr^, SizeOf(TConstructionActorBytes));
+  BlockWrite(StateFile, AIBuildStepStateTablePtr^, SizeOf(TConstructionActorCells));
   for Actor := 2 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
   begin
     GFX.WriteCoordinateQueue(StateFile, PPPlayerCoordinateQueues(@MAP.AIQueues.FootprintRouteQueues)^^[Actor]);
     GFX.WriteCoordinateQueue(StateFile, PPPlayerCoordinateQueues(@MAP.AIQueues.RouteCandidateQueues)^^[Actor]);
   end;
-  BlockWrite(StateFile, PPointerSlot(@MAP.AIQueues.BuildingChoiceBuckets)^^, 533);
-  BlockWrite(StateFile, AIBuildingRulesTablePtr^, 91);
-  BlockWrite(StateFile, AIBuildStateText, 256);
+  BlockWrite(StateFile, PPointerSlot(@MAP.AIQueues.BuildingChoiceBuckets)^^, SizeOf(TConstructionChoices));
+  BlockWrite(StateFile, AIBuildingRulesTablePtr^, SizeOf(TBuildingRuleRows));
+  BlockWrite(StateFile, AIBuildStateText, SizeOf(String));
 end;
 {$I+}
 
@@ -1706,6 +1712,12 @@ type
   PPlayerCoordinateQueues = ^TPlayerCoordinateQueues;
   PPPlayerCoordinateQueues = ^PPlayerCoordinateQueues;
   PPointerSlot = ^Pointer;
+  TConstructionChoices = array[0..12, 0..40] of Byte;
+  TConstructionActorBytes = array[2..8] of Byte;
+  TConstructionActorWords = array[2..8] of Word;
+  TConstructionActorPoints = array[2..8] of TBuildCoordinate;
+  TConstructionActorCells = array[2..8, 0..11] of Byte;
+  TBuildingRuleRows = array[0..12, 0..6] of Byte;
   TActorBuildSaveView = packed record
     Pad0: array[0..1] of Byte;
     WaitTickBytes, RedevelopmentTickBytes, LevelingPhaseBytes: array[0..15] of Byte;
@@ -1715,35 +1727,35 @@ var
   Actor: Byte;
   Fixed: TActorBuildSaveView absolute MAP.AIWaitTicks;
 begin
-  BlockRead(StateFile, Fixed.WaitTickBytes, 16);
-  BlockRead(StateFile, Fixed.RedevelopmentTickBytes, 16);
-  BlockRead(StateFile, Fixed.LevelingPhaseBytes, 16);
-  BlockRead(StateFile, Fixed.TargetHeightBytes, 8);
-  BlockRead(StateFile, Fixed.SampledTileOwnerBytes, 8);
-  BlockRead(StateFile, PPointerSlot(@MAP.AIConstruction.CandidatePoints)^^, 28);
-  BlockRead(StateFile, PPointerSlot(@MAP.AIConstruction.SearchSeedPoints)^^, 28);
-  BlockRead(StateFile, PPointerSlot(@MAP.AIConstruction.RouteStartPoints)^^, 28);
-  BlockRead(StateFile, PPointerSlot(@MAP.AIConstruction.RouteStartDirections)^^, 7);
-  BlockRead(StateFile, PPointerSlot(@MAP.AIConstruction.UnresolvedActorWordTables[0])^^, 14);
-  BlockRead(StateFile, PPointerSlot(@MAP.AIConstruction.UnresolvedActorWordTables[1])^^, 14);
-  BlockRead(StateFile, PPointerSlot(@MAP.AIConstruction.UnresolvedActorWordTables[2])^^, 14);
-  BlockRead(StateFile, PPointerSlot(@MAP.AIConstruction.UnresolvedActorWordTables[3])^^, 14);
+  BlockRead(StateFile, Fixed.WaitTickBytes, SizeOf(Fixed.WaitTickBytes));
+  BlockRead(StateFile, Fixed.RedevelopmentTickBytes, SizeOf(Fixed.RedevelopmentTickBytes));
+  BlockRead(StateFile, Fixed.LevelingPhaseBytes, SizeOf(Fixed.LevelingPhaseBytes));
+  BlockRead(StateFile, Fixed.TargetHeightBytes, SizeOf(Fixed.TargetHeightBytes));
+  BlockRead(StateFile, Fixed.SampledTileOwnerBytes, SizeOf(Fixed.SampledTileOwnerBytes));
+  BlockRead(StateFile, PPointerSlot(@MAP.AIConstruction.CandidatePoints)^^, SizeOf(TConstructionActorPoints));
+  BlockRead(StateFile, PPointerSlot(@MAP.AIConstruction.SearchSeedPoints)^^, SizeOf(TConstructionActorPoints));
+  BlockRead(StateFile, PPointerSlot(@MAP.AIConstruction.RouteStartPoints)^^, SizeOf(TConstructionActorPoints));
+  BlockRead(StateFile, PPointerSlot(@MAP.AIConstruction.RouteStartDirections)^^, SizeOf(TConstructionActorBytes));
+  BlockRead(StateFile, PPointerSlot(@MAP.AIConstruction.UnresolvedActorWordTables[0])^^, SizeOf(TConstructionActorWords));
+  BlockRead(StateFile, PPointerSlot(@MAP.AIConstruction.UnresolvedActorWordTables[1])^^, SizeOf(TConstructionActorWords));
+  BlockRead(StateFile, PPointerSlot(@MAP.AIConstruction.UnresolvedActorWordTables[2])^^, SizeOf(TConstructionActorWords));
+  BlockRead(StateFile, PPointerSlot(@MAP.AIConstruction.UnresolvedActorWordTables[3])^^, SizeOf(TConstructionActorWords));
   BlockRead(StateFile, MAP.AIConstruction.TaskIteration, 4);
-  BlockRead(StateFile, AIBuildStateTablePtr^, 7);
-  BlockRead(StateFile, AITaskStateTablePtr^, 7);
-  BlockRead(StateFile, AIChosenCategoryTablePtr^, 7);
-  BlockRead(StateFile, AIBuildBeforeCoverageFlags^, 7);
-  BlockRead(StateFile, AIInitialRouteFlags^, 7);
-  BlockRead(StateFile, AIChosenBuildingTablePtr^, 7);
-  BlockRead(StateFile, AIBuildStepStateTablePtr^, 84);
+  BlockRead(StateFile, AIBuildStateTablePtr^, SizeOf(TConstructionActorBytes));
+  BlockRead(StateFile, AITaskStateTablePtr^, SizeOf(TConstructionActorBytes));
+  BlockRead(StateFile, AIChosenCategoryTablePtr^, SizeOf(TConstructionActorBytes));
+  BlockRead(StateFile, AIBuildBeforeCoverageFlags^, SizeOf(TConstructionActorBytes));
+  BlockRead(StateFile, AIInitialRouteFlags^, SizeOf(TConstructionActorBytes));
+  BlockRead(StateFile, AIChosenBuildingTablePtr^, SizeOf(TConstructionActorBytes));
+  BlockRead(StateFile, AIBuildStepStateTablePtr^, SizeOf(TConstructionActorCells));
   for Actor := 2 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
   begin
     GFX.ReadCoordinateQueue(StateFile, PPPlayerCoordinateQueues(@MAP.AIQueues.FootprintRouteQueues)^^[Actor]);
     GFX.ReadCoordinateQueue(StateFile, PPPlayerCoordinateQueues(@MAP.AIQueues.RouteCandidateQueues)^^[Actor]);
   end;
-  BlockRead(StateFile, PPointerSlot(@MAP.AIQueues.BuildingChoiceBuckets)^^, 533);
-  BlockRead(StateFile, AIBuildingRulesTablePtr^, 91);
-  BlockRead(StateFile, AIBuildStateText, 256);
+  BlockRead(StateFile, PPointerSlot(@MAP.AIQueues.BuildingChoiceBuckets)^^, SizeOf(TConstructionChoices));
+  BlockRead(StateFile, AIBuildingRulesTablePtr^, SizeOf(TBuildingRuleRows));
+  BlockRead(StateFile, AIBuildStateText, SizeOf(String));
 end;
 {$I+}
 

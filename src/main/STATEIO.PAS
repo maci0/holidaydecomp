@@ -46,6 +46,9 @@ const
   TerrainGridBytes = 251 * 251;
   CoarseMapBytes = 126 * 126;
   RegionIdGridBytes = 126 * 251 * 2;
+type
+  TPlayerNameTable = array[0..7] of string[255];
+  TTileOwnerNameTable = array[0..8] of string[255];
 begin
  {$I-}
   BlockWrite(StateFile, NewsAudioAndPauseFlags[1], 1);
@@ -84,8 +87,8 @@ begin
   BlockWrite(StateFile, DATEN.LevelingMinHeightSeedSaveWord, 2);
   BlockWrite(StateFile, DATEN.TerrainSlopeHeights.LeadWord, 2);
   BlockWrite(StateFile, DATEN.TerrainSlopeHeights.ThirdByte, 1);
-  BlockWrite(StateFile, PlayerNamesFirstBytes, 2048);
-  BlockWrite(StateFile, TileOwnerNamesFirstBytes, 2304);
+  BlockWrite(StateFile, PlayerNamesFirstBytes, SizeOf(TPlayerNameTable));
+  BlockWrite(StateFile, TileOwnerNamesFirstBytes, SizeOf(TTileOwnerNameTable));
   BlockWrite(StateFile, SabotageTargetSelectionFlag, 1);
   BlockWrite(StateFile, TerrainHeightMap^, TerrainGridBytes);
   BlockWrite(StateFile, TerrainBaseKindMap^, TerrainGridBytes);
@@ -102,7 +105,7 @@ begin
   BlockWrite(StateFile, Pad552E, 1);
   BlockWrite(StateFile, ViewportOriginX, 4);
   BlockWrite(StateFile, ViewportParityBias, 2);
-  BlockWrite(StateFile, IsometricGrid, 2684);
+  BlockWrite(StateFile, IsometricGrid, SizeOf(TIsometricCoordinateGrid));
   BlockWrite(StateFile, UnknownMapSaveWord5FB2, 1);
   BlockWrite(StateFile, UnknownMapSaveWord5FB4, 2);
   BlockWrite(StateFile, UnknownMapSaveWord5FB6, 2);
@@ -205,8 +208,8 @@ begin
  BlockRead(StateFile,DATEN.LevelingMinHeightSeedSaveWord,2);
  BlockRead(StateFile,DATEN.TerrainSlopeHeights.LeadWord,2);
  BlockRead(StateFile,DATEN.TerrainSlopeHeights.ThirdByte,1);
- BlockRead(StateFile,DATEN.PlayerNames,2048);
- BlockRead(StateFile,DATEN.TileOwnerDisplayNames,2304);
+ BlockRead(StateFile,DATEN.PlayerNames,SizeOf(DATEN.PlayerNames));
+ BlockRead(StateFile,DATEN.TileOwnerDisplayNames,SizeOf(DATEN.TileOwnerDisplayNames));
  BlockRead(StateFile,MAP.SabotageTargetSelectionFlag,1);
  BlockRead(StateFile,MAP.TerrainHeightMap^,TerrainGridBytes);
  BlockRead(StateFile,MAP.TerrainBaseKindMap^,TerrainGridBytes);
@@ -223,7 +226,7 @@ begin
  BlockRead(StateFile,MAP.Pad552E,1);
  BlockRead(StateFile,MAP.ViewportOriginX,4);
  BlockRead(StateFile,MAP.ViewportParityBias,2);
- BlockRead(StateFile,MAP.IsometricGrid,2684);
+ BlockRead(StateFile,MAP.IsometricGrid,SizeOf(TIsometricCoordinateGrid));
  BlockRead(StateFile,MAP.UnknownMapSaveWord5FB2,1);
  BlockRead(StateFile,MAP.UnknownMapSaveWord5FB4,2);
  BlockRead(StateFile,MAP.UnknownMapSaveWord5FB6,2);

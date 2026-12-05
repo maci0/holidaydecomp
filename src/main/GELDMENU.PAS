@@ -1556,7 +1556,7 @@ procedure WriteFinanceWindowState(var Stream: File; var Window: TFinanceWindowSt
 begin
   {$I-}
   BlockWrite(Stream, Window.ViewMode, 1);
-  BlockWrite(Stream, Window.AccountValues, 116);
+  BlockWrite(Stream, Window.AccountValues, SizeOf(TFinanceAccountValues));
   BlockWrite(Stream, Window.PressedButton, 1);
   BlockWrite(Stream, Window.DragOffset, 4);
   BlockWrite(Stream, Window.DragPosition, 4);
@@ -1571,7 +1571,7 @@ procedure ReadFinanceWindowState(var Stream: File; var Window: TFinanceWindowSta
 begin
   {$I-}
   BlockRead(Stream, Window.ViewMode, 1);
-  BlockRead(Stream, Window.AccountValues, 116);
+  BlockRead(Stream, Window.AccountValues, SizeOf(TFinanceAccountValues));
   BlockRead(Stream, Window.PressedButton, 1);
   BlockRead(Stream, Window.DragOffset, 4);
   BlockRead(Stream, Window.DragPosition, 4);

@@ -830,7 +830,13 @@ end;
 { ADDRESS: MAIN 0x0016069f }
 function RaiseTerrainVertexWithCost(X, Y: Integer; ActorIndex: Byte; var EditCost: LongInt): Word;
 const
-  RaisedCellQueueBytes = 162;
+  RaisedCellQueueCapacity = 80;
+type
+  TRaisedCellQueue = packed record
+    Count: Word;
+    Entries: array[1..RaisedCellQueueCapacity] of TByteTilePoint;
+  end;
+  PRaisedCellQueue = ^TRaisedCellQueue;
 var
   EditResult: Word;
   PosY: Word;
@@ -865,14 +871,8 @@ var
   end;
 { ADDRESS: MAIN 0x0016025b }
   procedure EnqueueRaisedTerrainCell(CellX, CellY: Word);
-  type
-    TQueue = packed record
-      Count: Word;
-      Entries: array[1..80] of TByteTilePoint;
-    end;
-    PQueue = ^TQueue;
   begin
-    with PQueue(RaisedCells)^ do
+    with PRaisedCellQueue(RaisedCells)^ do
     begin
       Inc(Count);
       Entries[Count].CellX := CellX;
@@ -953,7 +953,7 @@ var
   end;
 {$F+}
 begin
-  GetMem(RaisedCells, RaisedCellQueueBytes);
+  GetMem(RaisedCells, SizeOf(TRaisedCellQueue));
   RaisedCells^ := 0;
   PosX := X;
   PosY := Y;
@@ -1023,7 +1023,7 @@ begin
     PLongIntValue(@BlockedTileX)^ := PLongIntValue(@PosX)^;
   end;
   RaiseTerrainVertexWithCost := EditResult;
-  FreeMem(RaisedCells, RaisedCellQueueBytes);
+  FreeMem(RaisedCells, SizeOf(TRaisedCellQueue));
 end;
 
 {$F-}
@@ -1031,7 +1031,12 @@ end;
 function RaiseTerrainVertexFree(VertexX, VertexY: Integer): Word;
 const
   RaisedCellQueueCapacity = 80;
-  RaisedCellQueueBytes = 162;
+type
+  TRaisedCellQueue = packed record
+    Count: Word;
+    Entries: array[1..RaisedCellQueueCapacity] of TByteTilePoint;
+  end;
+  PRaisedCellQueue = ^TRaisedCellQueue;
 var
   EditResult: Word;
   RaisedCells: PWordValue;
@@ -1043,14 +1048,8 @@ var
   ScanY: Integer;
 { ADDRESS: MAIN 0x00160ace }
   procedure EnqueueFreeRaisedTerrainCell(CellX, CellY: Word);
-  type
-    TQueue = packed record
-      Count: Word;
-      Entries: array[1..RaisedCellQueueCapacity] of TByteTilePoint;
-    end;
-    PQueue = ^TQueue;
   begin
-    with PQueue(RaisedCells)^ do
+    with PRaisedCellQueue(RaisedCells)^ do
     begin
       Inc(Count);
       Entries[Count].CellX := CellX;
@@ -1106,7 +1105,7 @@ var
     end;
   end;
 begin
-  GetMem(RaisedCells, RaisedCellQueueBytes);
+  GetMem(RaisedCells, SizeOf(TRaisedCellQueue));
   RaisedCells^ := 0;
   EditResult := 0;
   if GFX.IsValidMapPoint(VertexX, VertexY) then
@@ -1159,7 +1158,7 @@ begin
   else
     EditResult := 13;
   RaiseTerrainVertexFree := EditResult;
-  FreeMem(RaisedCells, RaisedCellQueueBytes);
+  FreeMem(RaisedCells, SizeOf(TRaisedCellQueue));
 end;
 {$F+}
 
