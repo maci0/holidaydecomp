@@ -2932,7 +2932,7 @@ begin
           if (PSignedActorSlots(Slots)^[I].TileX = Integer(Spot.X) + J) and
              (PSignedActorSlots(Slots)^[I].TileY = Integer(Spot.Y) + K) then
             case PSignedActorSlots(Slots)^[I].Kind of
-              7, $A, 8, $B, 9, $C:
+              7, 10, 8, 11, 9, 12:
                 if PSignedActorSlots(Slots)^[I].SkipOcclusionAndTileCleanup = 0 then
                 begin
                   PSignedActorSlots(Slots)^[I].Kind := 0;
@@ -2940,7 +2940,7 @@ begin
                   SecondaryActorTileStateMap^[PSignedActorSlots(Slots)^[I].TileX, PSignedActorSlots(Slots)^[I].TileY] :=
                     $FF;
                 end;
-              $19, 37, 1: ;
+              25, 37, 1: ;
               else PSignedActorSlots(Slots)^[I].Kind := 0;
             end;
       end;
@@ -3312,7 +3312,7 @@ var
 begin
   for I := $2F to ActorSlotHighWater do
     case PActorStates(Slots)^[I].Kind of
-      6, $2A, $46, 1, $19, 37, $2B, $2C, $2D:
+      6, 42, 70, 1, 25, 37, 43, 44, 45:
         ;
     else
       PActorStates(Slots)^[I].Visible := 0;
@@ -3326,7 +3326,7 @@ var
 begin
   for I := $2F to ActorSlotHighWater do
     case PActorStates(Slots)^[I].Kind of
-      6, $2A, $46, 1, $19, 37, $2B, $2C, $2D:
+      6, 42, 70, 1, 25, 37, 43, 44, 45:
         ;
     else
       PActorStates(Slots)^[I].Visible := 1;
