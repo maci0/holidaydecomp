@@ -175,7 +175,7 @@ begin
  MAP.WindowUiState.References[11] := nil;
  MAP.WindowUiState.References[12] := PPointerSlot(@MAP.SabotageWindowStorage[0])^;
  MAP.WindowUiState.References[13] := PPointerSlot(@MAP.MainScreenFormPtr)^;
- MAP.WindowUiState.References[14] := PPointerSlot(@MAP.EndingMusicStateView[4])^;
+ MAP.WindowUiState.References[14] := MAP.EndingFormPtr;
  MAP.WindowUiState.References[15] := PPointerSlot(@MAP.MenuWindowOffset)^;
  MAP.WindowUiState.References[16] := PPointerSlot(@MAP.OverviewMapFormPtr)^;
 end;

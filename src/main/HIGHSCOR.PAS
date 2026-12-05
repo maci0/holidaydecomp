@@ -169,7 +169,7 @@ end;
 { ADDRESS: MAIN 0x00081b5c }
 procedure HideHighScoreWindow(var Window: TScoreBitmapView);
 begin
-  TControl(PPointerSlot(@MAP.EndingMusicStateView[4])^).Enabled := True;
+  TControl(MAP.EndingFormPtr).Enabled := True;
   if Window.ReturnToOptions <> 0 then begin
     Window.ReturnToOptions := 0;
     TControl(PPointerSlot(@MAP.OptionsFormSlot.FormPtr)^).Enabled := True;

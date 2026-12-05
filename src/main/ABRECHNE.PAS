@@ -429,14 +429,14 @@ begin
         Score.HasRecordedHighScore:=0;
         Score.RatingScore:=0;
       end;
-      SCHLUSS.ShowGameOutcomeMovie(SCHLUSS.PEndingWindowView(PPointerSlot(@MAP.EndingMusicStateView[4])^)^);
+      SCHLUSS.ShowGameOutcomeMovie(SCHLUSS.PEndingWindowView(MAP.EndingFormPtr)^);
     end
     else if HasPlayerLostScenario then
     begin
       DATEN.EndingFinanceColorState[1]:=0;
       Score.RatingScore:=0;
       Score.HasRecordedHighScore:=0;
-      SCHLUSS.ShowGameOutcomeMovie(SCHLUSS.PEndingWindowView(PPointerSlot(@MAP.EndingMusicStateView[4])^)^);
+      SCHLUSS.ShowGameOutcomeMovie(SCHLUSS.PEndingWindowView(MAP.EndingFormPtr)^);
     end;
 end;
 

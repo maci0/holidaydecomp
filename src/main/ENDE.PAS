@@ -331,7 +331,7 @@ SOUND.PlaySoundEffect
         PEndMenuQuitStateView(Self)^.QuitInProgress := 1;
         Application.ProcessMessages;
         MONITOR.SaveGameToFile(PSaveDirectory(@MAP.MapScenarioSoundPaths.MapDirectory)^ + 'Last.map');
-        SCHLUSS.ShowQuitMovie(@Byte(PEndingFormSlot(@MAP.EndingMusicStateView[4])^^));
+        SCHLUSS.ShowQuitMovie(@Byte(PEndingFormSlot(@MAP.EndingFormPtr)^^));
         PEndMenuQuitStateView(Self)^.QuitInProgress := 0;
       end;
     end
@@ -435,7 +435,7 @@ begin
       PEndMenuQuitStateView(Self)^.QuitInProgress := 1;
       Application.ProcessMessages;
       MONITOR.SaveGameToFile(PSaveDirectory(@MAP.MapScenarioSoundPaths.MapDirectory)^ + 'Last.map');
-      SCHLUSS.ShowQuitMovie(@Byte(PEndingFormSlot(@MAP.EndingMusicStateView[4])^^));
+      SCHLUSS.ShowQuitMovie(@Byte(PEndingFormSlot(@MAP.EndingFormPtr)^^));
       PEndMenuQuitStateView(Self)^.QuitInProgress := 0;
     end;
   end;

@@ -59,7 +59,7 @@ begin
     Application.CreateForm(TFernseher, MAP.MonitorFormPtr);
     Application.CreateForm(TSabowin, PPointerSlot(@MAP.SabotageWindowStorage)^);
     Application.CreateForm(THauptschirm, MAP.MainScreenFormPtr);
-    Application.CreateForm(TSchlussform, PPointerSlot(@MAP.EndingMusicStateView[4])^);
+    Application.CreateForm(TSchlussform, MAP.EndingFormPtr);
     Application.CreateForm(Tumenuform, PPointerSlot(@MAP.MenuWindowOffset)^);
     Application.CreateForm(TUebersichtsmap2, MAP.OverviewMapFormPtr);
     Application.Run;

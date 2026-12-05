@@ -3512,7 +3512,7 @@ var
   SelectedMusicTrack: Integer;
   SavedMusicPosition: LongInt;
   ScaledMidiVolume: LongInt;
-  { Compatibility view of ending/music storage; its first pointer is opaque. }
+  { Compatibility view spanning caption, ending-form and music storage. }
 {$IFDEF ENGLISH}
   EndingMusicStateView: array[0..25] of Byte absolute AdditionalHighScoreCaptionsPtr;
 {$ELSE}

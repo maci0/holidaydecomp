@@ -215,7 +215,7 @@ DPR_STARTUP_FORMS = (
     ('TFernseher', 0x6628, 'MAP.MonitorFormPtr'),
     ('TSabowin', 0x65C0, 'PPointerSlot(@MAP.SabotageWindowStorage)^'),
     ('THauptschirm', 0x6532, 'MAP.MainScreenFormPtr'),
-    ('TSchlussform', 0x6EEE, 'PPointerSlot(@MAP.EndingMusicStateView[4])^'),
+    ('TSchlussform', 0x6EEE, 'MAP.EndingFormPtr'),
     ('Tumenuform', 0x6FB4, 'PPointerSlot(@MAP.MenuWindowOffset)^'),
     ('TUebersichtsmap2', 0x723A, 'MAP.OverviewMapFormPtr'),
 )
@@ -2058,8 +2058,8 @@ end;""",
     Timer1.Interval := 1;
     Timer1.Tag := $1A4;
   end;""",
-    ("TDummyForm", "FormKeyDown"): r"""  if TControl(PPointerSlot(@MAP.EndingMusicStateView[4])^).Visible then
-    SCHLUSS.TSchlussform(PPointerSlot(@MAP.EndingMusicStateView[4])^).FormKeyDown(Sender, Key, Shift)
+    ("TDummyForm", "FormKeyDown"): r"""  if TControl(MAP.EndingFormPtr).Visible then
+    SCHLUSS.TSchlussform(MAP.EndingFormPtr).FormKeyDown(Sender, Key, Shift)
   else
     BACKGROU.THintergrund(MAP.BackgroundFormPtr).FormKeyDown(Sender, Key, Shift);""",
     ("THauptschirm", "AnimationsTimerTimer"): r"""  DATEN.EnableGameWindowsIfUnblocked;
@@ -2519,7 +2519,7 @@ end;""",
         PEndMenuQuitStateView(Self)^.QuitInProgress := 1;
         Application.ProcessMessages;
         MONITOR.SaveGameToFile(PSaveDirectory(@MAP.MapScenarioSoundPaths.MapDirectory)^ + 'Last.map');
-        SCHLUSS.ShowQuitMovie(@Byte(PEndingFormSlot(@MAP.EndingMusicStateView[4])^^));
+        SCHLUSS.ShowQuitMovie(@Byte(PEndingFormSlot(@MAP.EndingFormPtr)^^));
         PEndMenuQuitStateView(Self)^.QuitInProgress := 0;
       end;
     end
@@ -2540,7 +2540,7 @@ end;""",
       PEndMenuQuitStateView(Self)^.QuitInProgress := 1;
       Application.ProcessMessages;
       MONITOR.SaveGameToFile(PSaveDirectory(@MAP.MapScenarioSoundPaths.MapDirectory)^ + 'Last.map');
-      SCHLUSS.ShowQuitMovie(@Byte(PEndingFormSlot(@MAP.EndingMusicStateView[4])^^));
+      SCHLUSS.ShowQuitMovie(@Byte(PEndingFormSlot(@MAP.EndingFormPtr)^^));
       PEndMenuQuitStateView(Self)^.QuitInProgress := 0;
     end;
   end;""",

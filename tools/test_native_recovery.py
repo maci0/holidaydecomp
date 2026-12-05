@@ -5118,6 +5118,7 @@ class NativeRecoveryTest(unittest.TestCase):
         symbols, data_owner = _linked_symbols()
         owner, slot = symbols['EndingMusicStateView']
         self.assertEqual(owner, data_owner)
+        self.assertEqual(symbols['EndingFormPtr'], (data_owner, slot + 4))
         for offset, count in ((0x0180, 2), (0x01B3, 1), (0x01DF, 2), (0x0201, 1),
                               (0x0218, 2), (0x1593, 2), (0x17AD, 1)):
             with self.subTest(offset=hex(offset)):

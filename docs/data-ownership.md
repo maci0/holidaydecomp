@@ -577,10 +577,11 @@ they do not recover the original Pascal unit ownership.
 DCC supplies the alignment gaps before the caption pointer and selected track.
 The next owner is FinanceMenuFormPtr at 6F04 or 7730. EndingMusicStateView is
 a 26-byte absolute view, beginning at HighScoreCaptionsPtr in MAIN and
-AdditionalHighScoreCaptionsPtr in English. Its opaque first pointer, ending
-pointer at +4 and music fields at +8 through +22 preserve the established
-ending/music readers. Caption users address their named pointer directly.
-This view spans existing owners and alignment, without a second allocation.
+AdditionalHighScoreCaptionsPtr in English. Music readers retain fields at
++8 through +22. Caption and ending-window readers use their named pointer
+owners directly; ending callbacks use typed absolute aliases of EndingFormPtr.
+The native pointer test checks its relationship to the compatibility span.
+These views span existing owners and alignment, without a second allocation.
 
 THighScoreEntry is a packed 67-byte record: EntryLabelText at +0 and
 RecordedDateText at +21 are string[20], RatingScore at +42 is LongInt, and

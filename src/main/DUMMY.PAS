@@ -84,8 +84,8 @@ end;
 procedure TDummyForm.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 type PPointerSlot = ^Pointer;
 begin
-  if TControl(PPointerSlot(@MAP.EndingMusicStateView[4])^).Visible then
-    SCHLUSS.TSchlussform(PPointerSlot(@MAP.EndingMusicStateView[4])^).FormKeyDown(Sender, Key, Shift)
+  if TControl(MAP.EndingFormPtr).Visible then
+    SCHLUSS.TSchlussform(MAP.EndingFormPtr).FormKeyDown(Sender, Key, Shift)
   else
     BACKGROU.THintergrund(MAP.BackgroundFormPtr).FormKeyDown(Sender, Key, Shift);
 end;

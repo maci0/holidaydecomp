@@ -339,7 +339,7 @@ begin
  MAP.WindowUiState.References[11] := nil;
  MAP.WindowUiState.References[12] := PPointerSlot(@MAP.SabotageWindowStorage[0])^;
  MAP.WindowUiState.References[13] := PPointerSlot(@MAP.MainScreenFormPtr)^;
- MAP.WindowUiState.References[14] := PPointerSlot(@MAP.EndingMusicStateView[4])^;
+ MAP.WindowUiState.References[14] := MAP.EndingFormPtr;
  MAP.WindowUiState.References[15] := PPointerSlot(@MAP.MenuWindowOffset)^;
  MAP.WindowUiState.References[16] := PPointerSlot(@MAP.OverviewMapFormPtr)^;
 end;
@@ -1575,7 +1575,7 @@ var
   I: ShortInt;
 begin
   if (PSessionEnableState(MAP.InfoBoxFormPtr)^.InfoBoxActive = 0) and
-     not TControl(PPointerSlot(@MAP.EndingMusicStateView[4])^).Visible then
+     not TControl(MAP.EndingFormPtr).Visible then
     for I := 0 to $10 do
       if (I <> $B) and (I <> $A) then
         PSessionControlTable(@MAP.WindowUiState.References)^[I].Enabled := True;
@@ -1596,7 +1596,7 @@ var
   I: ShortInt;
 begin
   if (PSessionEnableState(MAP.InfoBoxFormPtr)^.InfoBoxActive = 0) and
-     not TControl(PPointerSlot(@MAP.EndingMusicStateView[4])^).Visible then
+     not TControl(MAP.EndingFormPtr).Visible then
   begin
     Application.Restore;
     Application.ProcessMessages;

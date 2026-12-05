@@ -166,18 +166,13 @@ uses ABRECHNE, BAUMENU, SCHIRM, ENDE, GFX, DATMENU, MONITOR, HIGHSCOR, GELDMENU,
 
 { ADDRESS: MAIN 0x000d0180 }
 procedure TEndingResumeButton.Activate;
-type
-  TState = packed record
-    Opaque: array[0..3] of Byte;
-    Form: TSchlussform;
-  end;
 var
-  State: TState absolute MAP.EndingMusicStateView;
+  EndingWindow: TSchlussform absolute MAP.EndingFormPtr;
 begin
-  CloseEndingWindow(PEndingWindowView(State.Form)^);
+  CloseEndingWindow(PEndingWindowView(EndingWindow)^);
   TControl(MAP.MainScreenFormPtr).BringToFront;
   SCHIRM.ResumeMainAnimationTimer;
-  if PEndingWindowView(State.Form)^.MusicWasEnabled <> 0 then
+  if PEndingWindowView(EndingWindow)^.MusicWasEnabled <> 0 then
 
 {$IFDEF ENGLISH}
 MIDIPLAY.StartMusicPlayback
@@ -189,59 +184,39 @@ end;
 
 { ADDRESS: MAIN 0x000d01b3 }
 procedure TEndingScoresButton.Activate;
-type
-  TState = packed record
-    Opaque: array[0..3] of Byte;
-    Form: TSchlussform;
-  end;
 var
-  State: TState absolute MAP.EndingMusicStateView;
+  EndingWindow: TSchlussform absolute MAP.EndingFormPtr;
 begin
   TControl(MAP.HighscoreFormPtr).Enabled := True;
-  State.Form.Enabled := False;
+  EndingWindow.Enabled := False;
   HIGHSCOR.ShowHighScoreWindow(DATMENU.PScoreBitmapView(MAP.HighscoreFormPtr)^);
 end;
 
 { ADDRESS: MAIN 0x000d01df }
 procedure TEndingReplayButton.Activate;
-type
-  TState = packed record
-    Opaque: array[0..3] of Byte;
-    Form: TSchlussform;
-  end;
 var
-  State: TState absolute MAP.EndingMusicStateView;
+  EndingWindow: TSchlussform absolute MAP.EndingFormPtr;
 begin
-  State.Form.Bild.Hide;
-  PlayQuitMovie(PEndingWindowView(State.Form)^);
+  EndingWindow.Bild.Hide;
+  PlayQuitMovie(PEndingWindowView(EndingWindow)^);
 end;
 
 { ADDRESS: MAIN 0x000d0201 }
 procedure TEndingStartMenuButton.Activate;
-type
-  TState = packed record
-    Opaque: array[0..3] of Byte;
-    Form: TSchlussform;
-  end;
 var
-  State: TState absolute MAP.EndingMusicStateView;
+  EndingWindow: TSchlussform absolute MAP.EndingFormPtr;
 begin
-  CloseEndingWindow(PEndingWindowView(State.Form)^);
+  CloseEndingWindow(PEndingWindowView(EndingWindow)^);
   DATEN.ReturnToStartMenu;
 end;
 
 { ADDRESS: MAIN 0x000d0218 }
 procedure TEndingCloseButton.Activate;
-type
-  TState = packed record
-    Opaque: array[0..3] of Byte;
-    Form: TSchlussform;
-  end;
 var
-  State: TState absolute MAP.EndingMusicStateView;
+  EndingWindow: TSchlussform absolute MAP.EndingFormPtr;
 begin
-  State.Form.Bild.Hide;
-  PlayQuitMovie(PEndingWindowView(State.Form)^);
+  EndingWindow.Bild.Hide;
+  PlayQuitMovie(PEndingWindowView(EndingWindow)^);
 end;
 
 {$F-}
@@ -652,13 +627,8 @@ end;
 
 { ADDRESS: MAIN 0x000d1593 }
 procedure CloseEndingWindow(var P:TEndingWindowView);
-type
-  TState = packed record
-    Opaque: array[0..3] of Byte;
-    Form: TSchlussform;
-  end;
 var
-  State: TState absolute MAP.EndingMusicStateView;
+  EndingWindow: TSchlussform absolute MAP.EndingFormPtr;
 begin
   TForm(@P).Hide;
   P.Timer1.Enabled := False;
@@ -670,8 +640,8 @@ begin
     P.MusicActive := 0;
   end;
   DATEN.RestoreWindowEnabledStates;
-  State.Form.Bild.Hide;
-  FreeEndingWindowBitmaps(PEndingBitmapView(State.Form)^);
+  EndingWindow.Bild.Hide;
+  FreeEndingWindowBitmaps(PEndingBitmapView(EndingWindow)^);
 end;
 
 { ADDRESS: MAIN 0x000d1613 }
@@ -698,13 +668,8 @@ end;
 
 { ADDRESS: MAIN 0x000d17ad }
 procedure FinishEndingMovie;
-type
-  TCurrent = packed record
-    Opaque: array[0..3] of Byte;
-    Form: TSchlussform;
-  end;
 var
-  Current: TCurrent absolute MAP.EndingMusicStateView;
+  EndingWindow: TSchlussform absolute MAP.EndingFormPtr;
 begin
  if R.FilmPlaying<>0 then
  begin
@@ -722,7 +687,7 @@ begin
     R.Filmplayer.Eject;
     R.Filmplayer.Close;
     R.Panel1.Hide;
-    CloseEndingWindow(PEndingWindowView(Current.Form)^);
+    CloseEndingWindow(PEndingWindowView(EndingWindow)^);
 
 {$IFDEF ENGLISH}
 GAMELOAD.ReleaseGameSession

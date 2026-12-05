@@ -1064,14 +1064,14 @@ begin
         Score.HasRecordedHighScore:=0;
         Score.RatingScore:=0;
       end;
-      SCHLUSS.ShowGameOutcomeMovie(SCHLUSS.PEndingWindowView(PPointerSlot(@MAP.EndingMusicStateView[4])^)^);
+      SCHLUSS.ShowGameOutcomeMovie(SCHLUSS.PEndingWindowView(MAP.EndingFormPtr)^);
     end
     else if HasPlayerLostScenario then
     begin
       DataVal.EndingFinanceColorState[1]:=0;
       Score.RatingScore:=0;
       Score.HasRecordedHighScore:=0;
-      SCHLUSS.ShowGameOutcomeMovie(SCHLUSS.PEndingWindowView(PPointerSlot(@MAP.EndingMusicStateView[4])^)^);
+      SCHLUSS.ShowGameOutcomeMovie(SCHLUSS.PEndingWindowView(MAP.EndingFormPtr)^);
     end;
 end;
 """,
@@ -3319,7 +3319,7 @@ begin
  MAP.WindowUiState.References[11] := nil;
  MAP.WindowUiState.References[12] := PPointerSlot(@MAP.SabotageWindowStorage[0])^;
  MAP.WindowUiState.References[13] := PPointerSlot(@MAP.MainScreenFormPtr)^;
- MAP.WindowUiState.References[14] := PPointerSlot(@MAP.EndingMusicStateView[4])^;
+ MAP.WindowUiState.References[14] := MAP.EndingFormPtr;
  MAP.WindowUiState.References[15] := PPointerSlot(@MAP.MenuWindowOffset)^;
  MAP.WindowUiState.References[16] := PPointerSlot(@MAP.OverviewMapFormPtr)^;
 end;""",
@@ -4529,7 +4529,7 @@ var
   I: ShortInt;
 begin
   if (PSessionEnableState(MAP.InfoBoxFormPtr)^.InfoBoxActive = 0) and
-     not TControl(PPointerSlot(@MAP.EndingMusicStateView[4])^).Visible then
+     not TControl(MAP.EndingFormPtr).Visible then
     for I := 0 to $10 do
       if (I <> $B) and (I <> $A) then
         PSessionControlTable(@MAP.WindowUiState.References)^[I].Enabled := True;
@@ -4552,7 +4552,7 @@ var
   I: ShortInt;
 begin
   if (PSessionEnableState(MAP.InfoBoxFormPtr)^.InfoBoxActive = 0) and
-     not TControl(PPointerSlot(@MAP.EndingMusicStateView[4])^).Visible then
+     not TControl(MAP.EndingFormPtr).Visible then
   begin
     Application.Restore;
     Application.ProcessMessages;
@@ -11850,7 +11850,7 @@ end;""",
             "procedure HideHighScoreWindow(var Window: TScoreBitmapView);",
             r"""procedure HideHighScoreWindow(var Window: TScoreBitmapView);
 begin
-  TControl(PPointerSlot(@MAP.EndingMusicStateView[4])^).Enabled := True;
+  TControl(MAP.EndingFormPtr).Enabled := True;
   if Window.ReturnToOptions <> 0 then begin
     Window.ReturnToOptions := 0;
     TControl(PPointerSlot(@MAP.OptionsFormSlot.FormPtr)^).Enabled := True;
@@ -18372,18 +18372,13 @@ end;""",
         (
             "procedure TEndingResumeButton.Activate;",
             r"""procedure TEndingResumeButton.Activate;
-type
-  TState = packed record
-    Opaque: array[0..3] of Byte;
-    Form: TSchlussform;
-  end;
 var
-  State: TState absolute MAP.EndingMusicStateView;
+  EndingWindow: TSchlussform absolute MAP.EndingFormPtr;
 begin
-  CloseEndingWindow(PEndingWindowView(State.Form)^);
+  CloseEndingWindow(PEndingWindowView(EndingWindow)^);
   TControl(MAP.MainScreenFormPtr).BringToFront;
   SCHIRM.ResumeMainAnimationTimer;
-  if PEndingWindowView(State.Form)^.MusicWasEnabled <> 0 then
+  if PEndingWindowView(EndingWindow)^.MusicWasEnabled <> 0 then
     BAUMENU.StartMusicPlayback;
 end;""",
             "native ending button callback: owning family, receiver and complete body reviewed; no stored verdict",
@@ -18391,16 +18386,11 @@ end;""",
         (
             "procedure TEndingScoresButton.Activate;",
             r"""procedure TEndingScoresButton.Activate;
-type
-  TState = packed record
-    Opaque: array[0..3] of Byte;
-    Form: TSchlussform;
-  end;
 var
-  State: TState absolute MAP.EndingMusicStateView;
+  EndingWindow: TSchlussform absolute MAP.EndingFormPtr;
 begin
   TControl(MAP.HighscoreFormPtr).Enabled := True;
-  State.Form.Enabled := False;
+  EndingWindow.Enabled := False;
   HIGHSCOR.ShowHighScoreWindow(DATMENU.PScoreBitmapView(MAP.HighscoreFormPtr)^);
 end;""",
             "native ending button callback: owning family, receiver and complete body reviewed; no stored verdict",
@@ -18408,31 +18398,21 @@ end;""",
         (
             "procedure TEndingReplayButton.Activate;",
             r"""procedure TEndingReplayButton.Activate;
-type
-  TState = packed record
-    Opaque: array[0..3] of Byte;
-    Form: TSchlussform;
-  end;
 var
-  State: TState absolute MAP.EndingMusicStateView;
+  EndingWindow: TSchlussform absolute MAP.EndingFormPtr;
 begin
-  State.Form.Bild.Hide;
-  PlayQuitMovie(PEndingWindowView(State.Form)^);
+  EndingWindow.Bild.Hide;
+  PlayQuitMovie(PEndingWindowView(EndingWindow)^);
 end;""",
             "native ending button callback: owning family, receiver and complete body reviewed; no stored verdict",
         ),
         (
             "procedure TEndingStartMenuButton.Activate;",
             r"""procedure TEndingStartMenuButton.Activate;
-type
-  TState = packed record
-    Opaque: array[0..3] of Byte;
-    Form: TSchlussform;
-  end;
 var
-  State: TState absolute MAP.EndingMusicStateView;
+  EndingWindow: TSchlussform absolute MAP.EndingFormPtr;
 begin
-  CloseEndingWindow(PEndingWindowView(State.Form)^);
+  CloseEndingWindow(PEndingWindowView(EndingWindow)^);
   DATEN.ReturnToStartMenu;
 end;""",
             "native ending button callback: owning family, receiver and complete body reviewed; no stored verdict",
@@ -18440,16 +18420,11 @@ end;""",
         (
             "procedure TEndingCloseButton.Activate;",
             r"""procedure TEndingCloseButton.Activate;
-type
-  TState = packed record
-    Opaque: array[0..3] of Byte;
-    Form: TSchlussform;
-  end;
 var
-  State: TState absolute MAP.EndingMusicStateView;
+  EndingWindow: TSchlussform absolute MAP.EndingFormPtr;
 begin
-  State.Form.Bild.Hide;
-  PlayQuitMovie(PEndingWindowView(State.Form)^);
+  EndingWindow.Bild.Hide;
+  PlayQuitMovie(PEndingWindowView(EndingWindow)^);
 end;""",
             "native ending button callback: owning family, receiver and complete body reviewed; no stored verdict",
         ),
@@ -18856,13 +18831,8 @@ end;""",
         (
             "procedure CloseEndingWindow(var P:TEndingWindowView);",
             r"""procedure CloseEndingWindow(var P:TEndingWindowView);
-type
-  TState = packed record
-    Opaque: array[0..3] of Byte;
-    Form: TSchlussform;
-  end;
 var
-  State: TState absolute MAP.EndingMusicStateView;
+  EndingWindow: TSchlussform absolute MAP.EndingFormPtr;
 begin
   TForm(@P).Hide;
   P.Timer1.Enabled := False;
@@ -18874,21 +18844,16 @@ begin
     P.MusicActive := 0;
   end;
   DATEN.RestoreWindowEnabledStates;
-  State.Form.Bild.Hide;
-  FreeEndingWindowBitmaps(PEndingBitmapView(State.Form)^);
+  EndingWindow.Bild.Hide;
+  FreeEndingWindowBitmaps(PEndingBitmapView(EndingWindow)^);
 end;""",
             "candidate: form Hide, timer disable, flagged music Stop/Eject/Close, DATEN cleanup, image Hide and four-pointer cleanup; native library bodies checked against named stock calls",
         ),
         (
             "procedure FinishEndingMovie(var R: TEndingWindowView);",
             r"""procedure FinishEndingMovie;
-type
-  TCurrent = packed record
-    Opaque: array[0..3] of Byte;
-    Form: TSchlussform;
-  end;
 var
-  Current: TCurrent absolute MAP.EndingMusicStateView;
+  EndingWindow: TSchlussform absolute MAP.EndingFormPtr;
 begin
  if R.FilmPlaying<>0 then
  begin
@@ -18906,7 +18871,7 @@ begin
     R.Filmplayer.Eject;
     R.Filmplayer.Close;
     R.Panel1.Hide;
-    CloseEndingWindow(PEndingWindowView(Current.Form)^);
+    CloseEndingWindow(PEndingWindowView(EndingWindow)^);
     GFX.ReleaseGameSession;
     Halt(0);
    end;
