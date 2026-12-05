@@ -633,9 +633,9 @@ field offsets and the complete instance size are checked against the reference.
 Control constructors still install the compiler-owned native tables from the
 shared DataVal pool; typed form fields introduce no second storage owner.
 
-Options lifecycle methods now access those same typed fields directly. The
-raw options record and duplicate selected-state record are removed; neither
-was a storage owner. Caption assignments use the native bounded short-string
+Options lifecycle methods and the track-selection helper use those same typed
+fields directly. The helper addresses its seven selection toggles and bild
+through TOptionenform, sharing the existing OptionsFormSlot pointer owner. Caption assignments use the native bounded short-string
 helper. The shared legacy dispatch view remains for other units and continues
 to describe calls through installed native tables.
 

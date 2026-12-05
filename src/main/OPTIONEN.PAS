@@ -390,14 +390,6 @@ end;
 { ADDRESS: MAIN 0x000c02b7 }
 procedure SelectMusicTrack(TrackNumber: Word; var Selected: Byte);
 type
-  POptionsWidgetView = ^TOptionsWidgetView;
-  TOptionsWidgetView = packed record
-    Pad0: array[0..$17B] of Byte;
-    OptionsImagePtr: LongInt;
-    Pad180: array[0..$D5F] of Byte;
-    TrackToggles: array[0..6] of packed array[0..$117] of Byte;
-  end;
-  TOptionsFormSlotView = packed record Pad: array[0..7] of Byte; Value: POptionsWidgetView; end;
   PBackgroundMusicPlayerView = ^TBackgroundMusicPlayerView;
   TBackgroundMusicPlayerView = packed record Pad: array[0..$187] of Byte; Player: TMediaPlayer; end;
   TTrackFilename = string[12];
@@ -405,22 +397,21 @@ type
   TTrackFilenameDataView = packed record Pad3000: array[0..$1D5] of Byte; Names: TTrackFilenames; end;
 var
   SelectedTrack: Word absolute MAP.SelectedMusicTrack;
-  Options: TOptionsFormSlotView absolute MAP.MapFileCacheAndOptionsStorage;
   Music: PBackgroundMusicPlayerView absolute MAP.BackgroundFormPtr;
   { Logical $31d6..$3231 is seven 13-byte rows in adjacent DATAVAL chunks. }
   TrackData: TTrackFilenameDataView absolute SCHLUSS.Data3000;
 begin
   if MAP.MusicTrackEnabledFlags[TrackNumber - 1] <> 0 then
   begin
-    with Options.Value^ do
+    with TOptionenform(MAP.OptionsFormSlot.FormPtr) do
     begin
-      if TrackNumber <> 1 then UIBASE.PBitmapToggle(@TrackToggles[0])^.ClearSelection(Pointer(OptionsImagePtr));
-      if TrackNumber <> 2 then UIBASE.PBitmapToggle(@TrackToggles[1])^.ClearSelection(Pointer(OptionsImagePtr));
-      if TrackNumber <> 3 then UIBASE.PBitmapToggle(@TrackToggles[2])^.ClearSelection(Pointer(OptionsImagePtr));
-      if TrackNumber <> 4 then UIBASE.PBitmapToggle(@TrackToggles[3])^.ClearSelection(Pointer(OptionsImagePtr));
-      if TrackNumber <> 5 then UIBASE.PBitmapToggle(@TrackToggles[4])^.ClearSelection(Pointer(OptionsImagePtr));
-      if TrackNumber <> 6 then UIBASE.PBitmapToggle(@TrackToggles[5])^.ClearSelection(Pointer(OptionsImagePtr));
-      if TrackNumber <> 7 then UIBASE.PBitmapToggle(@TrackToggles[6])^.ClearSelection(Pointer(OptionsImagePtr));
+      if TrackNumber <> 1 then Track1SelectionToggle.ClearSelection(Pointer(bild));
+      if TrackNumber <> 2 then Track2SelectionToggle.ClearSelection(Pointer(bild));
+      if TrackNumber <> 3 then Track3SelectionToggle.ClearSelection(Pointer(bild));
+      if TrackNumber <> 4 then Track4SelectionToggle.ClearSelection(Pointer(bild));
+      if TrackNumber <> 5 then Track5SelectionToggle.ClearSelection(Pointer(bild));
+      if TrackNumber <> 6 then Track6SelectionToggle.ClearSelection(Pointer(bild));
+      if TrackNumber <> 7 then Track7SelectionToggle.ClearSelection(Pointer(bild));
     end;
     if DATEN.MusicOptionBytes[1] <> 0 then
     begin

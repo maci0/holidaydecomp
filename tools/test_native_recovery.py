@@ -6536,8 +6536,8 @@ class NativeRecoveryTest(unittest.TestCase):
     def test_track_selection_keeps_deselection_media_order_and_name_extent(self) -> None:
         import gen_tree
         body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[12] if d.startswith('procedure SelectMusicTrack('))
-        choices = re.findall(r'if TrackNumber <> ([1-7]) then UIBASE\.PBitmapToggle\(@TrackToggles\[([0-6])\]\)\^\.ClearSelection\(Pointer\(OptionsImagePtr\)\);', body)
-        self.assertEqual(choices, [(str(i), str(i - 1)) for i in range(1, 8)])
+        choices = re.findall(r'if TrackNumber <> ([1-7]) then Track([1-7])SelectionToggle\.ClearSelection\(Pointer\(bild\)\);', body)
+        self.assertEqual(choices, [(str(i), str(i)) for i in range(1, 8)])
         self.assertIn('TTrackFilename = string[12];', body)
         self.assertIn('TTrackFilenames = array[0..6] of TTrackFilename;', body)
         self.assertIn('TrackData: TTrackFilenameDataView absolute DataVal.Data3000;', body)
