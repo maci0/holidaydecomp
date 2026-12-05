@@ -82,7 +82,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         normalized = " ".join(body.split())
         self.assertIn("^.X - TControl(MAP.MainScreenFormPtr).Left;", normalized)
         self.assertIn("^.Y - TControl(MAP.MainScreenFormPtr).Top;", normalized)
-        self.assertIn("TForm(MAP.MainScreenFormPtr).ClientHeight := $10;", body)
+        self.assertIn("TForm(MAP.MainScreenFormPtr).ClientHeight := 16;", body)
 
     def test_heading_mouse_move_keeps_signed_subtraction_before_clamping(self) -> None:
         body = gen_tree._RECOVERED_METHOD_BODIES[("THauptschirm", "UeberschriftbildMouseMove")]
@@ -95,9 +95,11 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
     def test_four_buffer_release_uses_single_pointer_owners_and_native_sizes(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
                     if decl == "procedure ReleaseCommonTextResources;")
-        calls = ["FreeMem(UnresolvedBuffer, $4C8);", "FreeMem(MAP.SharedTextPointers.CommonCaptionsPtr, SizeOf(DATEN.TCommonMenuCaptions));",
-                 "FreeMem(MAP.SharedTextPointers.CurrencyTextPtr, $100);", "FreeMem(ContextHints, $43D);"]
+        calls = ["FreeMem(UnresolvedBuffer, SizeOf(TUnresolvedCommonTextBuffer));", "FreeMem(MAP.SharedTextPointers.CommonCaptionsPtr, SizeOf(DATEN.TCommonMenuCaptions));",
+                 "FreeMem(MAP.SharedTextPointers.CurrencyTextPtr, SizeOf(String));", "FreeMem(ContextHints, SizeOf(TContextHintRows));"]
         self.assertEqual([line.strip() for line in body.splitlines() if "FreeMem(" in line], calls)
+        self.assertIn("TUnresolvedCommonTextBuffer = array[0..1223] of Byte;", body)
+        self.assertIn("TContextHintRows = array[0..34] of string[30];", body)
         owners = "\n".join(gen_tree._MEASURED_VARS.values())
         self.assertEqual(owners.count("UnresolvedBuffer: Pointer;"), 1)
         self.assertEqual(owners.count("ContextHints: Pointer;"), 1)
@@ -105,8 +107,8 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
     def test_buffer_initialization_selects_sixth_pascal_string(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[4]
                     if decl == "procedure InitializeCommonTextResources;")
-        self.assertIn("GetMem(UnresolvedBuffer, $4C8);", body)
-        self.assertIn("GetMem(ContextHints, $43D);", body)
+        self.assertIn("GetMem(UnresolvedBuffer, SizeOf(TUnresolvedCommonTextBuffer));", body)
+        self.assertIn("GetMem(ContextHints, SizeOf(TContextHintRows));", body)
         self.assertIn("TCommonCaptionTable = DATEN.TCommonMenuCaptions;", body)
         self.assertIn("PCommonCaptionTable = DATEN.PCommonMenuCaptions;", body)
         self.assertIn("GetMem(MAP.SharedTextPointers.CommonCaptionsPtr, SizeOf(DATEN.TCommonMenuCaptions));", body)
@@ -166,15 +168,15 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
             return [number(v) for v in re.findall(r"RestoreFileMenuButton\((\$[0-9A-F]+|\d+),", text)]
         self.assertEqual(redraws(up), [1, 19, 21, 17, 8, 10, 13, 15])
         self.assertEqual(redraws(main_up), [1, 17, 19, 15, 8, 10, 13])
-        self.assertIn("if IsFileMenuRegionHit(X, Y, $E) then DeleteSelectedMapFile(PFileMenuControlView(Pointer(Self))^);", up)
-        delete = up[up.index("else if MAP.FileMenuState.PressedRegion = $E"):up.index("else if MAP.FileMenuState.PressedRegion = $10")]
+        self.assertIn("if IsFileMenuRegionHit(X, Y, 14) then DeleteSelectedMapFile(PFileMenuControlView(Pointer(Self))^);", up)
+        delete = up[up.index("else if MAP.FileMenuState.PressedRegion = 14"):up.index("else if MAP.FileMenuState.PressedRegion = 16")]
         self.assertNotIn("MAP.FileMenuState.NameEntryAction", delete)
         self.assertNotIn("DeleteSelectedMapFile", main_up)
-        self.assertIn("if IsFileMenuRegionHit(X, Y, $10) then DATEN.ReturnToStartMenu;", up)
+        self.assertIn("if IsFileMenuRegionHit(X, Y, 16) then DATEN.ReturnToStartMenu;", up)
         key, main_key = variants(gen_tree._RECOVERED_METHOD_BODIES[("TDateimenue", "FormKeyDown")])
-        self.assertIn("$44: DeleteSelectedMapFile(PFileMenuControlView(Pointer(Self))^);", key)
-        self.assertLess(key.index("$51:"), key.index("$44:"))
-        self.assertLess(key.index("$44:"), key.index("$4E:"))
+        self.assertIn("68: DeleteSelectedMapFile(PFileMenuControlView(Pointer(Self))^);", key)
+        self.assertLess(key.index("81:"), key.index("68:"))
+        self.assertLess(key.index("68:"), key.index("78:"))
         self.assertNotIn("DeleteSelectedMapFile", main_key)
         expected = [(8, 7), (10, 8), (13, 24), (15, 9), (17, 10), (21, 3), (19, 4)]
         for symbol, call in (("RestoreFileMenuButton", "DrawFileMenuButtonCaption"), ("DrawPressedFileMenuButton", "DrawPressedFileMenuButtonCaption")):
@@ -349,9 +351,9 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
     def test_animation_sound_dispatch_keeps_removal_before_kind_read(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]
                     if decl == "procedure PlayActorSoundWithRemovalChance(ActorIndex: Word);")
-        self.assertIn("if Random($64) = 1 then", body)
+        self.assertIn("if Random(100) = 1 then", body)
         self.assertLess(body.index("RemoveActorSlot(ActorIndex);"), body.index("case PActorStates(Slots)^[ActorIndex].Kind of"))
-        for arm in ("$15, $16:", "$11: PlaySoundEffect(4);", "$12: PlaySoundEffect($2B);", "$13, $14: PlaySoundEffect(3);"):
+        for arm in ("21, 22:", "17: PlaySoundEffect(4);", "18: PlaySoundEffect(43);", "19, 20: PlaySoundEffect(3);"):
             self.assertIn(arm, body)
 
     def test_animation_allocator_keeps_native_bounds_and_reserved_entries(self) -> None:
@@ -365,7 +367,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("LastReservedActorSlot = 35;", body)
         self.assertIn("for I := 1 to LastReservedActorSlot do\n    PActorSlotInitViews(Slots)^[I].Kind := 6;", body)
         self.assertIn("for I := 0 to LastActorSlotIndex do", body)
-        self.assertIn("ActorSlotHighWater := $2F;", body)
+        self.assertIn("ActorSlotHighWater := 47;", body)
         self.assertLess(body.index("SpawnedKind2Count := 0;"), body.index("LoadAnimationDataTables;"))
 
     def test_animation_release_preserves_all_sizes_and_order(self) -> None:
@@ -406,18 +408,19 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
                     if decl == "function TrySpawnOriginLinkedActor(OriginPosition: LongInt; SpawnY, SpawnX, ActorKind: Word): Boolean;")
         self.assertIn("PLongIntValue(@SpawnOriginLowWord)^ := OriginPosition;", body)
         self.assertIn("SpawnActorAtPosition(MAP.PLongIntValue(@SpawnX)^, ActorKind);", body)
-        self.assertIn("if SpawnOriginLowWord = $FFFF then", body)
+        self.assertIn("if SpawnOriginLowWord = UnassignedSpawnOrigin then", body)
+        self.assertIn("UnassignedSpawnOrigin = $FFFF;", (gen_tree.REPO / "src/main/MAP.PAS").read_text())
         self.assertIn("TrySpawnOriginLinkedActor := True", body)
         self.assertIn("TrySpawnOriginLinkedActor := False", body)
 
     def test_animation_initializer_has_native_extent_and_exit(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]
                     if decl == "procedure SpawnFloatingValueIndicator(Position, Value: LongInt);")
-        self.assertIn("for ActorIndex := $24 to $2E do", body)
+        self.assertIn("for ActorIndex := 36 to 46 do", body)
         self.assertIn("if PFloatingValueSlotViews(Slots)^[ActorIndex].Kind = 0 then", body)
         self.assertIn("PFloatingValueSlotViews(Slots)^[ActorIndex].Position := Position;", body)
         self.assertIn("PFloatingValueSlotViews(Slots)^[ActorIndex].Value := Value;", body)
-        self.assertIn("ActorIndex := $2E;", body)
+        self.assertIn("ActorIndex := 46;", body)
 
     def test_animation_sort_writer_preserves_key_span(self) -> None:
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[17]
@@ -460,7 +463,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
     def test_tvleiimage_mouse_down_getcursorpos_and_bounds(self) -> None:
         # Native 9:288F: Self+190:=0; signed X>=16, X<=Self+22, Y>=0, Y<$10 then Self+190:=1, GetCursorPos(Self+191), subtract Self+1E/+20, guarded save Self+24 to Self+199 then Height:=16, Shift 0x40 (ssDouble) sets Self+19B; else HandleMonitorTitleMouseDown(X,Y). USER ordinal 17 proven GetCursorPos via Wine user.exe16.spec + winuser.h.
         _, bodies = gen_tree.class_block(("TFernseher",), {}, {"TFernseher": ("tvleiimageMouseDown",)}, {})
-        self.assertIn("if (X >= $10) and (X <= PTVDragStateView(Self)^.WindowWidth) and (Y >= 0) and (Y < $10) then", bodies)
+        self.assertIn("if (X >= 16) and (X <= PTVDragStateView(Self)^.WindowWidth) and (Y >= 0) and (Y < 16) then", bodies)
         self.assertIn("WinProcs.GetCursorPos(PTVDragStateView(Self)^.Anchor);", bodies)
         self.assertIn("PTVDragStateView(Self)^.Collapsed := Byte(ssDouble in Shift);", bodies)
         self.assertIn("end\n  else\n    HandleMonitorTitleMouseDown(X, Y);", bodies)
