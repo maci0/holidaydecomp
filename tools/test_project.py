@@ -155,6 +155,17 @@ Mode := {$IFDEF ENGLISH}1{$ELSE}2{$ENDIF};
                         for key in ("measurement", "english_measurement"):
                             self.assertEqual(data[key] is not None, valid)
 
+    def test_status_fingerprint_covers_pascal_templates(self):
+        baseline = gen_status.source_hash()
+        read_bytes = Path.read_bytes
+        for name in ("__init__.py", "declarations.py", "routines.py"):
+            template = ROOT / "tools/pascal_templates" / name
+            def modified(path):
+                content = read_bytes(path)
+                return content + b"changed" if path == template else content
+            with self.subTest(template=name), mock.patch.object(Path, "read_bytes", modified):
+                self.assertNotEqual(gen_status.source_hash(), baseline)
+
     def test_cleanup_preserves_reconstructed_source(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

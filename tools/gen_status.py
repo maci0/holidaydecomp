@@ -36,6 +36,7 @@ def source_hash() -> str:
         "tools/prepare_build_inputs.py",
         "src/runtime/GRAPHICS.PAS", "src/runtime/SDKPRIM.INC",
     )]
+    paths += sorted((ROOT / "tools/pascal_templates").glob("*.py"))
     paths += sorted((ROOT / "src/data").glob("*.INC"))
     paths.append(ROOT / "src/data/icon.json")
     for path in sorted(paths):
