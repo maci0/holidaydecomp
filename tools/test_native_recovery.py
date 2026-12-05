@@ -6556,7 +6556,7 @@ class NativeRecoveryTest(unittest.TestCase):
     def test_house_map_writer_keeps_header_extents_and_file_order(self) -> None:
         import gen_tree
         body = next(b for d, b, _ in gen_tree._RECOVERED_FREE_BODIES[9] if d.startswith('procedure SaveTerrainMapToFile('))
-        self.assertIn('TMonitorMapHeader = packed array[0..$FF] of Byte;', body)
+        self.assertIn('TMonitorMapHeader = packed array[0..255] of Byte;', body)
         self.assertIn('Headers: TMonitorMapHeaders absolute DataVal.Data2E00;', body)
         self.assertEqual(0x2E00 + 0x1D6, 0x2FD6)
         self.assertEqual(0x2FD6 + 256, 0x30D6)
@@ -6642,9 +6642,9 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('if MAP.NewsQueueEmptyFlag = 0 then', body)
         self.assertIn('GFX.NormalizeMapPoint(MAP.PLongIntValue(@Queue^[Index].EventX)^, Base);', ' '.join(body.split()).replace('] .', '].'))
         self.assertIn('GFX.PMultiTileFootprintTable(MAP.TileRenderDefinitionsPtr)^[Kind].Width - 1', body)
-        self.assertIn('PIntegerValue(@GFX.PMultiTileFootprintTable(MAP.TileRenderDefinitionsPtr)^[Kind].HeightLowByte)^ - 1',
+        self.assertIn('GFX.PMultiTileFootprintTable(MAP.TileRenderDefinitionsPtr)^[Kind].Height - 1',
                       ' '.join(body.split()).replace('^[ ', '^['))
-        self.assertIn('ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@Pos)^, $46);', body)
+        self.assertIn('ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@Pos)^, 70);', body)
         self.assertLess(body.index('TV.Show;'), body.index('Ticks := WinProcs.GetTickCount;'))
         self.assertTrue(body.endswith('  else\n    DATEN.DeactivateModeButton(3);\nend;'))
 
@@ -6695,7 +6695,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(body.count('GFX.DrawBitmapText('), 2)
         self.assertIn('Queue^[Index].DateText);', ' '.join(body.split()).replace('] .', '].'))
         self.assertIn('FormatNewsMessage(Index));', body)
-        self.assertIn('$36, $48, $7D, $7D', body)
+        self.assertIn('54, 72, 125, 125', body)
         self.assertIn('TV.tvimage.Refresh;', body)
 
     def test_house_template_uses_verified_value_formatter_and_marker_consumption(self) -> None:
@@ -8004,7 +8004,8 @@ class NativeRecoveryTest(unittest.TestCase):
             self.assertEqual(counts, [2, 1, 2, 0x1cd8, 4, 1, 1, 1, 1])
             self.assertEqual([ins.op_str.split(', ')[-1] for ins in instructions if ins.mnemonic == 'lcall'], [target] * 9)
             self.assertIn('(var F: file);', decl)
-            self.assertEqual([int(n, 16) for n in re.findall(operation + r'\(F, .*, \$([0-9A-F]+)\);', body)], counts)
+            operands = re.findall(operation + r'\(F, .*, (\d+|SizeOf\(TNewsQueueStorage\))\);', body)
+            self.assertEqual(operands, ['2', '1', '2', 'SizeOf(TNewsQueueStorage)', '4', '1', '1', '1', '1'])
         self.assertEqual(image.segments[33].data[0xcb7:0xcb9], bytes.fromhex('b33f'))
         self.assertEqual(image.segments[33].data[0xcbe:0xcc0], bytes.fromhex('b340'))
 
@@ -8021,7 +8022,8 @@ class NativeRecoveryTest(unittest.TestCase):
         body = next(body for decl, body, _ in gen_tree._RECOVERED_FREE_BODIES[9]
                     if decl == 'procedure FreeNewsMonitorResources;')
         self.assertIn('for I := 0 to 2 do', body)
-        self.assertEqual([int(n, 16) for n in re.findall(r'FreeMem\([^;]+, \$([0-9A-F]+)\)', body)], sizes)
+        self.assertEqual(re.findall(r'FreeMem\([^;]+, SizeOf\((\w+)\)\)', body),
+                         ['TMonitorPlane', 'TMonitorNameRows', 'TNewsQueueStorage', 'TMonitorHeader'])
         self.assertEqual(re.findall(r'TObject\(MAP\.([A-Za-z_]\w*)\)\.Free', body),
                          ['NewsWindowBackgroundBitmap', 'NewsTitleBackgroundBitmap', 'NewsButtonStripBitmap', 'NewsAnimationBitmap'])
         rebuilt = decompile.Image(REBUILT)
