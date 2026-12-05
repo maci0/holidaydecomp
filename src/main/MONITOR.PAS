@@ -662,8 +662,7 @@ DATEN.ActivateModeButton
       GFX.NormalizeMapPoint(MAP.PLongIntValue(@Queue^[Index].EventX)^, Base);
       Kind := DUMMY.ReadBoundedStructureTileKind(Integer(Base.X), Integer(Base.Y));
       for I := 0 to GFX.PMultiTileFootprintTable(MAP.TileRenderDefinitionsPtr)^[Kind].Width - 1 do
-        for J := 0 to PIntegerValue(@GFX.PMultiTileFootprintTable(MAP.TileRenderDefinitionsPtr)^[
-          Kind].HeightLowByte)^ - 1 do
+        for J := 0 to GFX.PMultiTileFootprintTable(MAP.TileRenderDefinitionsPtr)^[Kind].Height - 1 do
         begin
           Pos.X := Integer(Base.X) + I;
           Pos.Y := Integer(Base.Y) + J;

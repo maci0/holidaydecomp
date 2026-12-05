@@ -1193,7 +1193,7 @@ type
   TMultiTileFootprintView = packed record
     UnreadPrefix: array[0..5] of Byte;
     Width: Integer;
-    HeightLowByte, HeightHighByte: Byte;
+    Height: Integer;
     VariantSpan: Integer;
     UnreadSuffix: array[0..3] of Byte;
   end;
