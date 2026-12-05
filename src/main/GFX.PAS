@@ -445,7 +445,7 @@ ScanColumns:
   if ResultCode <> 0 then goto AfterBaseChecks;
   if (MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] >= 10) and (MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] < 55) then
             begin
-              ResultCode := $2;
+              ResultCode := 2;
               goto AfterBaseChecks;
             end;
             if (MAP.TerrainBaseKindMap^[ScanColumn, ScanRow] >= 55) and (MAP.TerrainBaseKindMap^[ScanColumn,
@@ -464,7 +464,7 @@ ScanColumns:
               (MAP.StructureTileKindMap^[ScanColumn, ScanRow] <> 12)
               then
             begin
-              ResultCode := $1;
+              ResultCode := 1;
               MAP.BlockedTileX := ScanColumn;
               MAP.BlockedTileY := ScanRow;
               goto AfterBaseChecks;
