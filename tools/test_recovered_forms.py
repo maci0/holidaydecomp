@@ -166,13 +166,13 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
             return [number(v) for v in re.findall(r"RestoreFileMenuButton\((\$[0-9A-F]+|\d+),", text)]
         self.assertEqual(redraws(up), [1, 19, 21, 17, 8, 10, 13, 15])
         self.assertEqual(redraws(main_up), [1, 17, 19, 15, 8, 10, 13])
-        self.assertIn("if IsFileMenuRegionHit(X, Y, $E) then DeleteSelectedMapFile(PFileMenuListView(Pointer(Self))^);", up)
+        self.assertIn("if IsFileMenuRegionHit(X, Y, $E) then DeleteSelectedMapFile(PFileMenuControlView(Pointer(Self))^);", up)
         delete = up[up.index("else if MAP.FileMenuState.PressedRegion = $E"):up.index("else if MAP.FileMenuState.PressedRegion = $10")]
         self.assertNotIn("MAP.FileMenuState.NameEntryAction", delete)
         self.assertNotIn("DeleteSelectedMapFile", main_up)
         self.assertIn("if IsFileMenuRegionHit(X, Y, $10) then DATEN.ReturnToStartMenu;", up)
         key, main_key = variants(gen_tree._RECOVERED_METHOD_BODIES[("TDateimenue", "FormKeyDown")])
-        self.assertIn("$44: DeleteSelectedMapFile(PFileMenuListView(Pointer(Self))^);", key)
+        self.assertIn("$44: DeleteSelectedMapFile(PFileMenuControlView(Pointer(Self))^);", key)
         self.assertLess(key.index("$51:"), key.index("$44:"))
         self.assertLess(key.index("$44:"), key.index("$4E:"))
         self.assertNotIn("DeleteSelectedMapFile", main_key)

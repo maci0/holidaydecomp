@@ -11385,7 +11385,7 @@ end;""",
             "procedure TFileList.Activate;",
             r"""procedure TFileList.Activate;
 begin
-  LoadSelectedFileMenuGame(PFileMenuListView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^);
+  LoadSelectedFileMenuGame(PFileMenuControlView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^);
 end;""",
             "shape only: 8 instructions, 1 call(s), absolute address means it is not expressible, pops 2 word(s)",
         ),
@@ -11397,12 +11397,12 @@ begin
  if inherited HandlePointerEvent(PointerX,PointerY,ShiftState,Image) then begin
   HandlePointerEvent:=True;
   if (Integer(Selection.SelectedRowIndex)<=Selection.RowCount) and (Integer(Selection.SelectedRowIndex)>=1) then
-   PFileMenuNameInputView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.NameInput.Text:=
+   PFileMenuControlView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.NameInput.Text:=
     Selection.FileNames^[Integer(Selection.SelectedRowIndex)];
-  PMenuControlDispatchView(@PFileMenuNameInputView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.NameInput)
+  PMenuControlDispatchView(@PFileMenuControlView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.NameInput)
     ^.RestoreBackground(
    PMenuImageView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Image,@MAP.FileMenuState.BackgroundBitmapPtr);
-  PMenuControlDispatchView(@PFileMenuNameInputView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.NameInput)
+  PMenuControlDispatchView(@PFileMenuControlView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.NameInput)
     ^.Draw(
    PMenuImageView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Image);
  end else HandlePointerEvent:=False;
@@ -11413,7 +11413,7 @@ end;""",
             "procedure TFileListUpButton.Activate;",
             r"""procedure TFileListUpButton.Activate;
 begin
- with PFileMenuListView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Scroll do begin
+ with PFileMenuControlView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Scroll do begin
   if UIBASE.PBitmapList(@Pad0[0])^.CanScrollBackward then begin
    Dec(FirstVisibleRow);
    PMenuControlDispatchView(@Pad0[0])^.Draw(Pointer(PImageBitmapFormView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)
@@ -11427,7 +11427,7 @@ end;""",
             "procedure TFileListDownButton.Activate;",
             r"""procedure TFileListDownButton.Activate;
 begin
- with PFileMenuListView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Scroll do begin
+ with PFileMenuControlView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Scroll do begin
   if UIBASE.PBitmapList(@Pad0[0])^.CanScrollForward then begin
    Inc(FirstVisibleRow);
    PMenuControlDispatchView(@Pad0[0])^.Draw(Pointer(PImageBitmapFormView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)
@@ -11441,7 +11441,7 @@ end;""",
             "procedure TFileNameInput.Activate;",
             r"""procedure TFileNameInput.Activate;
 begin
-  ActivateFileMenuSave(PFileMenuNameInputView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^);
+  ActivateFileMenuSave(PFileMenuControlView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^);
 end;""",
             "shape only: 8 instructions, 1 call(s), absolute address means it is not expressible, pops 2 word(s)",
         ),
@@ -11590,18 +11590,18 @@ end;""",
             "shape only: 171 instructions, 13 call(s), indexed absolute means it is not expressible, pops 3 word(s)",
         ),
         (
-            "procedure ActivateFileMenuSave(var Window: TFileMenuNameInputView);",
-            r"""procedure ActivateFileMenuSave(var Window:TFileMenuNameInputView);
+            'procedure ActivateFileMenuSave(var Window: TFileMenuControlView);',
+            r"""procedure ActivateFileMenuSave(var Window:TFileMenuControlView);
 begin
  if Window.NameInput.Focused<>0 then begin
   if IsValidSaveFileBaseName(Window.NameInput.Text) then begin
    Screen.Cursor:=-11;
    MONITOR.SaveGameToFile(PShortString(@MAP.MapScenarioSoundPaths.MapDirectory)^+Window.NameInput.Text+'.map');
    MAP.FileMenuState.MapListCached:=0;
-   PMenuControlDispatchView(@PFileMenuListView(@Window)^.Scroll)^.RestoreBackground(PMenuImageView(@Window)^.Image,
+   PMenuControlDispatchView(@Window.Scroll)^.RestoreBackground(PMenuImageView(@Window)^.Image,
      @MAP.FileMenuState.BackgroundBitmapPtr);
-   PopulateFileMenuMapList(@PFileMenuListView(@Window)^);
-   PMenuControlDispatchView(@PFileMenuListView(@Window)^.Scroll)^.Draw(PMenuImageView(@Window)^.Image);
+   PopulateFileMenuMapList(@Window);
+   PMenuControlDispatchView(@Window.Scroll)^.Draw(PMenuImageView(@Window)^.Image);
    Screen.Cursor:=0;
 {$IFDEF ENGLISH}
   end else
@@ -11624,8 +11624,8 @@ end;""",
             "shape only: 102 instructions, 14 call(s), indexed absolute means it is not expressible, pops 2 word(s)",
         ),
         (
-            "procedure LoadSelectedFileMenuGame(var Window: TFileMenuListView);",
-            r"""procedure LoadSelectedFileMenuGame(var Window:TFileMenuListView);
+            'procedure LoadSelectedFileMenuGame(var Window: TFileMenuControlView);',
+            r"""procedure LoadSelectedFileMenuGame(var Window:TFileMenuControlView);
 begin
  if (Integer(Window.Scroll.SelectedRowIndex)<=Window.Scroll.RowCount) and
     (Integer(Window.Scroll.SelectedRowIndex)>=1) then begin
@@ -11711,8 +11711,8 @@ end;""",
             "shape only: 61 instructions, 9 call(s), absolute address means it is not expressible, near",
         ),
         (
-            "procedure PopulateFileMenuMapList(Window: PFileMenuListView);",
-            r"""procedure PopulateFileMenuMapList(Window: PFileMenuListView);
+            'procedure PopulateFileMenuMapList(Window: PFileMenuControlView);',
+            r"""procedure PopulateFileMenuMapList(Window: PFileMenuControlView);
 var RowIndex: Integer;
 begin
   if MAP.FileMenuState.MapListCached = 0 then begin

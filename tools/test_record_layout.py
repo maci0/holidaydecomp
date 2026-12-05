@@ -49,10 +49,10 @@ def probe_source(root: Path) -> str:
         + inners + aliases + state + "\n"
         "const PanAnchorSizeCheck=1 div Ord(SizeOf(TMapPanAnchor)=4);\n"
         "  EndingScoreSizeCheck=1 div Ord(SizeOf(DATEN.TEndingScoreStateView)=6);\n"
-        "  FileMenuInputSizeCheck=1 div Ord(SizeOf(DATMENU.TFileMenuNameInputView)=$293);\n"
+        "  FileMenuInputSizeCheck=1 div Ord(SizeOf(DATMENU.TFileMenuControlView)=$4E0);\n"
         "var Slider:TBitmapSlider;Toggle:TBitmapToggle;State:TMainWindowStateView;\n"
         "  EndingScore:DATEN.TEndingScoreStateView;\n"
-        "  FileMenuInput:DATMENU.TFileMenuNameInputView;\n"
+        "  FileMenuInput:DATMENU.TFileMenuControlView;\n"
         "  SliderSize,ToggleSize,StateSize:Word;\n"
         "procedure CheckSlider(var Control:TBitmapSlider);\nbegin\n"
         "  Control.Value:=100-Control.Value;\nend;\n"
@@ -60,9 +60,9 @@ def probe_source(root: Path) -> str:
         "  Control.Selected:=$EE;\nend;\n"
         "procedure CheckEndingScore(var Score:DATEN.TEndingScoreStateView);\nbegin\n"
         "  Score.RatingScore:=$12345678;Score.HasRecordedHighScore:=$AB;Score.UnresolvedTailByte:=$CD;\nend;\n"
-        "procedure CheckFileMenuInput(var Window:DATMENU.TFileMenuNameInputView);\nbegin\n"
+        "procedure CheckFileMenuInput(var Window:DATMENU.TFileMenuControlView);\nbegin\n"
         "  Window.NameInput.Enabled:=$A1;Window.NameInput.Focused:=$A2;\n"
-        "  Window.NameInput.Text[0]:=#$A4;Window.NameInput.MaxLength:=$A3;\nend;\n"
+        "  Window.NameInput.Text[0]:=#$A4;Window.NameInput.MaxLength:=$A3;\n  Window.UpButton.Pressed:=$B1;Window.DownButton.Pressed:=$B2;\nend;\n"
         "procedure CheckForm(Form:TOptionenform);\nbegin\n"
         "  if Form<>nil then Form.bild:=nil;\nend;\n"
         "procedure CheckState(var View:TMainWindowStateView);\nbegin\n"
@@ -159,7 +159,9 @@ def _assert_layout(displacements: set[int], operands: set[str], records: list) -
                                  (0x188, 0xA1, "file-name input enabled flag"),
                                  (0x18F, 0xA2, "file-name input focus"),
                                  (0x191, 0xA4, "file-name text length"),
-                                 (0x292, 0xA3, "file-name maximum length")):
+                                 (0x292, 0xA3, "file-name maximum length"),
+                                 (0x2BF, 0xB1, "file-list up-button pressed flag"),
+                                 (0x3D5, 0xB2, "file-list down-button pressed flag")):
         assert any(r[1] == "mov" and r[3] == offset and "byte ptr" in r[4]
                    and r[4].endswith(f", {value:#x}") for r in records), (
             f"{label} byte store {value:#x} missing at +{offset:#x}")

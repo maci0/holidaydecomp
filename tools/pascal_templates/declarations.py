@@ -2297,11 +2297,6 @@ type
     SelectedRowIndex: Word;
     RowCount, FirstVisibleRow: Integer;
   end;
-  TFileMenuListView = packed record
-    Pad0: array[0..$292] of Byte;
-    Scroll: TFileListSelectionView;
-  end;
-  PFileMenuListView = ^TFileMenuListView;
   { Unconstructed native dispatch view; its reserved methods install no VMT. }
   TMenuControlDispatchView = object
     Pad: array[0..8] of Byte;
@@ -2321,14 +2316,16 @@ type
   { Common caption bank is allocated and loaded by ENDE. }
   TFileMenuText = DATEN.TCommonMenuCaptions;
   PFileMenuText = DATEN.PCommonMenuCaptions;
-  TFileMenuNameInputView = packed record
+  TFileMenuControlView = packed record
     SkippedBeforeNameInput: array[0..$17F] of Byte;
     NameInput: UIBASE.TTextInput;
+    Scroll: TFileListSelectionView;
+    UpButton, DownButton: UIBASE.TBitmapButton;
   end;
 const
-  FileMenuNameInputSizeCheck = 1 div Ord(SizeOf(TFileMenuNameInputView) = $293);
+  FileMenuControlSizeCheck = 1 div Ord(SizeOf(TFileMenuControlView) = $4E0);
 type
-  PFileMenuNameInputView=^TFileMenuNameInputView;
+  PFileMenuControlView=^TFileMenuControlView;
   TFileList = object(DATEN.TListCallbacks)
     procedure Activate;virtual;
     function HandlePointerEvent(PointerX,PointerY:Word; ShiftState:Byte; Image:Pointer):Boolean;virtual;

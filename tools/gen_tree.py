@@ -774,17 +774,9 @@ var
   PPoint = ^TPoint;
 """,
     ("TDateimenue", "FormKeyDown"): "",
-    ("TDateimenue", "DateimenuebildMouseDown"): r"""type
- TFileMenuWindowBytes=array[0..$4DF]of Byte;PFileMenuWindowBytes=^TFileMenuWindowBytes;TFileMenuWords=array[0..1]of
-   Word;PFileMenuWords=^TFileMenuWords;
- PFileMenuList=^TBitmapList;PCustomBitmapButton=^TBitmapButton;""",
-    ("TDateimenue", "DateimenuebildMouseUp"): r"""type
- TFileMenuWindowBytes=array[0..$4DF]of Byte;PFileMenuWindowBytes=^TFileMenuWindowBytes;TFileMenuWords=array[0..1]of
-   Word;PFileMenuWords=^TFileMenuWords;
- PFileMenuList=^TBitmapList;PCustomBitmapButton=^TBitmapButton;""",
-    ("TDateimenue", "FormShow"): r"""type
- TFileMenuWindowBytes=array[0..$4DF]of Byte;PFileMenuWindowBytes=^TFileMenuWindowBytes;
-var SourceDC,DestDC:Word;
+    ("TDateimenue", "DateimenuebildMouseDown"): r"""""",
+    ("TDateimenue", "DateimenuebildMouseUp"): r"""""",
+    ("TDateimenue", "FormShow"): r"""var SourceDC,DestDC:Word;
 """,
     ("TFernseher", "FormKeyDown"): r"""type
   TNewsEntryView = packed record
@@ -2898,19 +2890,19 @@ end;""",
   WinProcs.BitBlt(DestDC,0,0,TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).ClientWidth,
    TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).ClientHeight,SourceDC,0,0,$00CC0020);
   DrawFileMenuCaptions(@PMenuImageView(Self)^);
-  DataVal.PNativeFileList(@PFileMenuListView(Self)^.Scroll)^.Initialize(
+  DataVal.PNativeFileList(@PFileMenuControlView(Self)^.Scroll)^.Initialize(
    @MAP.ShutdownObjects[4],9,10,15,97,46,96,108);
-  DataVal.PNativeFileListDownButton(@PFileMenuWindowBytes(Self)^[FileListDownButtonOffset])^.Initialize(
+  DataVal.PNativeFileListDownButton(@PFileMenuControlView(Self)^.DownButton)^.Initialize(
    @MAP.ShutdownObjects[5],@MAP.ShutdownObjects[6],'',9,130,159,28,17);
-  DataVal.PNativeFileListUpButton(@PFileMenuWindowBytes(Self)^[FileListUpButtonOffset])^.Initialize(
+  DataVal.PNativeFileListUpButton(@PFileMenuControlView(Self)^.UpButton)^.Initialize(
    @MAP.ShutdownObjects[7],@MAP.ShutdownObjects[8],'',9,130,25,28,17);
-  DataVal.PNativeFileNameInput(@PFileMenuNameInputView(Self)^.NameInput)^.Initialize(8,'',9,11,8,90,79,19);
-  PMenuControlDispatchView(@PFileMenuNameInputView(Self)^.NameInput)^.Enable(PMenuImageView(Self)^.Image);
+  DataVal.PNativeFileNameInput(@PFileMenuControlView(Self)^.NameInput)^.Initialize(8,'',9,11,8,90,79,19);
+  PMenuControlDispatchView(@PFileMenuControlView(Self)^.NameInput)^.Enable(PMenuImageView(Self)^.Image);
   MAP.FileMenuState.MapListCached:=0;
-  PopulateFileMenuMapList(@PFileMenuListView(Self)^);
-  PMenuControlDispatchView(@PFileMenuListView(Self)^.Scroll)^.Enable(PMenuImageView(Self)^.Image);
-  PMenuControlDispatchView(@PFileMenuWindowBytes(Self)^[FileListUpButtonOffset])^.Enable(PMenuImageView(Self)^.Image);
-  PMenuControlDispatchView(@PFileMenuWindowBytes(Self)^[FileListDownButtonOffset])^.Enable(PMenuImageView(Self)^.Image);
+  PopulateFileMenuMapList(@PFileMenuControlView(Self)^);
+  PMenuControlDispatchView(@PFileMenuControlView(Self)^.Scroll)^.Enable(PMenuImageView(Self)^.Image);
+  PMenuControlDispatchView(@PFileMenuControlView(Self)^.UpButton)^.Enable(PMenuImageView(Self)^.Image);
+  PMenuControlDispatchView(@PFileMenuControlView(Self)^.DownButton)^.Enable(PMenuImageView(Self)^.Image);
   DATEN.DeactivateModeButton(0);
   TImage(PMenuImageView(Self)^.Image).Refresh;""",
     ('TSchlussform', 'Timer1Timer'): r""" if (PEndingWindowView(Self)^.FilmPlaying<>0) and (Filmplayer.Length=Filmplayer.Position) then
@@ -3742,12 +3734,12 @@ end;""",
     ("TCreditform", "FormClose"): "  Action := caFree;",
     ("TLadenForm", "FormClose"): "  Action := caFree;",
     ("TPauseform", "PausebildClick"): '  ClosePauseWindow(@PByteValue(Self)^);',
-    ("TDateimenue", "FormHide"): r"""  UIBASE.TBitmapList(PFileMenuListView(Self)^.Scroll).Destroy;
+    ("TDateimenue", "FormHide"): r"""  UIBASE.TBitmapList(PFileMenuControlView(Self)^.Scroll).Destroy;
   TObject(PPointerSlot(@MAP.FileMenuState.BackgroundBitmapPtr)^).Free;
   DATEN.RestoreWindowEnabledStates;""",
     ("TDateimenue", "FormKeyDown"): r"""{$IFDEF ENGLISH}
   if UIBASE.HandleTextInputKeyDown(Key, Byte(Shift), PMenuImageView(Self)^.Image, MAP.FileMenuState.BackgroundBitmapPtr,
-    PFileMenuNameInputView(Self)^.NameInput) then
+    PFileMenuControlView(Self)^.NameInput) then
     TImage(PMenuImageView(Self)^.Image).Refresh
   else if (Shift = []) or (Shift = [ssShift]) then
     case Key of
@@ -3758,22 +3750,22 @@ end;""",
         end;
       $0D:
         begin
-          PFileMenuNameInputView(Self)^.NameInput.Focused := 1;
-          PMenuControlDispatchView(@PFileMenuNameInputView(Self)^.NameInput)
+          PFileMenuControlView(Self)^.NameInput.Focused := 1;
+          PMenuControlDispatchView(@PFileMenuControlView(Self)^.NameInput)
             ^.RestoreBackground(PMenuImageView(Self)^.Image, @MAP.FileMenuState.BackgroundBitmapPtr);
-          PMenuControlDispatchView(@PFileMenuNameInputView(Self)^.NameInput)^.Draw(PMenuImageView(Self)^.Image);
+          PMenuControlDispatchView(@PFileMenuControlView(Self)^.NameInput)^.Draw(PMenuImageView(Self)^.Image);
         end;
-      $4C: LoadSelectedFileMenuGame(PFileMenuListView(Pointer(Self))^);
-      $53: ActivateFileMenuSave(PFileMenuNameInputView(Pointer(Self))^);
+      $4C: LoadSelectedFileMenuGame(PFileMenuControlView(Pointer(Self))^);
+      $53: ActivateFileMenuSave(PFileMenuControlView(Pointer(Self))^);
       $51:
         begin
           Hide;
           TForm(MAP.EndFormPtr).Show;
         end;
-      $44: DeleteSelectedMapFile(PFileMenuListView(Pointer(Self))^);
+      $44: DeleteSelectedMapFile(PFileMenuControlView(Pointer(Self))^);
       $4E: DATEN.ReturnToStartMenu;
       $26:
-        with PFileMenuListView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Scroll do
+        with PFileMenuControlView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Scroll do
           if Integer(SelectedRowIndex) > 1 then
           begin
             Dec(SelectedRowIndex);
@@ -3781,7 +3773,7 @@ end;""",
             PMenuControlDispatchView(@Pad0[0])^.Draw(PMenuImageView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Image);
           end;
       $28:
-        with PFileMenuListView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Scroll do
+        with PFileMenuControlView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Scroll do
           if Integer(SelectedRowIndex) < RowCount then
           begin
             Inc(SelectedRowIndex);
@@ -3799,7 +3791,7 @@ end;""",
   TImage(PMenuImageView(Self)^.Image).Refresh;
 {$ELSE}
   if UIBASE.HandleTextInputKeyDown(Key, Byte(Shift), PMenuImageView(Self)^.Image, MAP.FileMenuState.BackgroundBitmapPtr,
-    PFileMenuNameInputView(Self)^.NameInput) then
+    PFileMenuControlView(Self)^.NameInput) then
     TImage(PMenuImageView(Self)^.Image).Refresh
   else if (Shift = []) or (Shift = [ssShift]) then
     case Key of
@@ -3810,13 +3802,13 @@ end;""",
         end;
       $0D:
         begin
-          PFileMenuNameInputView(Self)^.NameInput.Focused := 1;
-          PMenuControlDispatchView(@PFileMenuNameInputView(Self)^.NameInput)
+          PFileMenuControlView(Self)^.NameInput.Focused := 1;
+          PMenuControlDispatchView(@PFileMenuControlView(Self)^.NameInput)
             ^.RestoreBackground(PMenuImageView(Self)^.Image, @MAP.FileMenuState.BackgroundBitmapPtr);
-          PMenuControlDispatchView(@PFileMenuNameInputView(Self)^.NameInput)^.Draw(PMenuImageView(Self)^.Image);
+          PMenuControlDispatchView(@PFileMenuControlView(Self)^.NameInput)^.Draw(PMenuImageView(Self)^.Image);
         end;
-      $4C: LoadSelectedFileMenuGame(PFileMenuListView(Pointer(Self))^);
-      $53: ActivateFileMenuSave(PFileMenuNameInputView(Pointer(Self))^);
+      $4C: LoadSelectedFileMenuGame(PFileMenuControlView(Pointer(Self))^);
+      $53: ActivateFileMenuSave(PFileMenuControlView(Pointer(Self))^);
       $51:
         begin
           Hide;
@@ -3824,7 +3816,7 @@ end;""",
         end;
       $4E: DATEN.ReturnToStartMenu;
       $26:
-        with PFileMenuListView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Scroll do
+        with PFileMenuControlView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Scroll do
           if Integer(SelectedRowIndex) > 1 then
           begin
             Dec(SelectedRowIndex);
@@ -3832,7 +3824,7 @@ end;""",
             PMenuControlDispatchView(@Pad0[0])^.Draw(PMenuImageView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Image);
           end;
       $28:
-        with PFileMenuListView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Scroll do
+        with PFileMenuControlView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Scroll do
           if Integer(SelectedRowIndex) < RowCount then
           begin
             Inc(SelectedRowIndex);
@@ -3917,12 +3909,13 @@ end;""",
         TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Top;
       TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).ClientHeight := $10;
     end;
-  if PFileMenuList(@PFileMenuListView(Self)^.Scroll)^.HandlePointerEvent(X, Y, Byte(Shift), PMenuImageView(Self)^.Image)
+  if UIBASE.PBitmapList(@PFileMenuControlView(Self)^.Scroll)^.HandlePointerEvent(X, Y, Byte(Shift),
+    PMenuImageView(Self)^.Image)
     or UIBASE.HandleTextInputPointer(X, Y, PMenuImageView(Self)^.Image, MAP.FileMenuState.BackgroundBitmapPtr,
-      PFileMenuNameInputView(Self)^.NameInput)
-    or PCustomBitmapButton(@PFileMenuWindowBytes(Self)^[FileListDownButtonOffset])^.HandleMouseDown(X, Y,
+      PFileMenuControlView(Self)^.NameInput)
+    or UIBASE.PBitmapButton(@PFileMenuControlView(Self)^.DownButton)^.HandleMouseDown(X, Y,
       PMenuImageView(Self)^.Image)
-    or PCustomBitmapButton(@PFileMenuWindowBytes(Self)^[FileListUpButtonOffset])^.HandleMouseDown(X, Y,
+    or UIBASE.PBitmapButton(@PFileMenuControlView(Self)^.UpButton)^.HandleMouseDown(X, Y,
       PMenuImageView(Self)^.Image) then
     TImage(PMenuImageView(Self)^.Image).Refresh;
 {$ELSE}
@@ -3986,12 +3979,13 @@ end;""",
         TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).Top;
       TForm(PPointerSlot(@MAP.FileMenuState.FormPtr)^).ClientHeight := $10;
     end;
-  if PFileMenuList(@PFileMenuListView(Self)^.Scroll)^.HandlePointerEvent(X, Y, Byte(Shift), PMenuImageView(Self)^.Image)
+  if UIBASE.PBitmapList(@PFileMenuControlView(Self)^.Scroll)^.HandlePointerEvent(X, Y, Byte(Shift),
+    PMenuImageView(Self)^.Image)
     or UIBASE.HandleTextInputPointer(X, Y, PMenuImageView(Self)^.Image, MAP.FileMenuState.BackgroundBitmapPtr,
-      PFileMenuNameInputView(Self)^.NameInput)
-    or PCustomBitmapButton(@PFileMenuWindowBytes(Self)^[FileListDownButtonOffset])^.HandleMouseDown(X, Y,
+      PFileMenuControlView(Self)^.NameInput)
+    or UIBASE.PBitmapButton(@PFileMenuControlView(Self)^.DownButton)^.HandleMouseDown(X, Y,
       PMenuImageView(Self)^.Image)
-    or PCustomBitmapButton(@PFileMenuWindowBytes(Self)^[FileListUpButtonOffset])^.HandleMouseDown(X, Y,
+    or UIBASE.PBitmapButton(@PFileMenuControlView(Self)^.UpButton)^.HandleMouseDown(X, Y,
       PMenuImageView(Self)^.Image) then
     TImage(PMenuImageView(Self)^.Image).Refresh;
 {$ENDIF}""",
@@ -4047,7 +4041,7 @@ end;""",
       RestoreFileMenuButton($8, @PByteValue(Pointer(Self))^);
       TImage(PMenuImageView(Self)^.Image).Refresh;
       SOUND.PlaySoundEffect($A);
-      if IsFileMenuRegionHit(X, Y, $9) then LoadSelectedFileMenuGame(PFileMenuListView(Pointer(Self))^);
+      if IsFileMenuRegionHit(X, Y, $9) then LoadSelectedFileMenuGame(PFileMenuControlView(Pointer(Self))^);
       MAP.FileMenuState.NameEntryAction := 0;
     end
     else if MAP.FileMenuState.PressedRegion = $B then
@@ -4055,7 +4049,7 @@ end;""",
       RestoreFileMenuButton($A, @PByteValue(Pointer(Self))^);
       TImage(PMenuImageView(Self)^.Image).Refresh;
       SOUND.PlaySoundEffect($A);
-      if IsFileMenuRegionHit(X, Y, $B) then ActivateFileMenuSave(PFileMenuNameInputView(Pointer(Self))^);
+      if IsFileMenuRegionHit(X, Y, $B) then ActivateFileMenuSave(PFileMenuControlView(Pointer(Self))^);
       MAP.FileMenuState.NameEntryAction := 1;
     end
     else if MAP.FileMenuState.PressedRegion = $E then
@@ -4063,7 +4057,7 @@ end;""",
       RestoreFileMenuButton($D, @PByteValue(Pointer(Self))^);
       TImage(PMenuImageView(Self)^.Image).Refresh;
       SOUND.PlaySoundEffect($A);
-      if IsFileMenuRegionHit(X, Y, $E) then DeleteSelectedMapFile(PFileMenuListView(Pointer(Self))^);
+      if IsFileMenuRegionHit(X, Y, $E) then DeleteSelectedMapFile(PFileMenuControlView(Pointer(Self))^);
     end
     else if MAP.FileMenuState.PressedRegion = $10 then
     begin
@@ -4077,9 +4071,9 @@ end;""",
         PFileMenuBoundsRows(@FileEndMenuBoundsBytes[$0])^[0].Bottom + 1;
     MAP.FileMenuState.PressedRegion := 0;
   end;
-  if PCustomBitmapButton(@PFileMenuWindowBytes(Self)^[FileListDownButtonOffset])^.HandleMouseUp(X, Y,
+  if UIBASE.PBitmapButton(@PFileMenuControlView(Self)^.DownButton)^.HandleMouseUp(X, Y,
     PMenuImageView(Self)^.Image)
-    or PCustomBitmapButton(@PFileMenuWindowBytes(Self)^[FileListUpButtonOffset])^.HandleMouseUp(X, Y,
+    or UIBASE.PBitmapButton(@PFileMenuControlView(Self)^.UpButton)^.HandleMouseUp(X, Y,
       PMenuImageView(Self)^.Image)
       then
     TImage(PMenuImageView(Self)^.Image).Refresh;
@@ -4135,7 +4129,7 @@ end;""",
       RestoreFileMenuButton($8, @PByteValue(Pointer(Self))^);
       TImage(PMenuImageView(Self)^.Image).Refresh;
       SOUND.PlaySoundEffect($A);
-      if IsFileMenuRegionHit(X, Y, $9) then LoadSelectedFileMenuGame(PFileMenuListView(Pointer(Self))^);
+      if IsFileMenuRegionHit(X, Y, $9) then LoadSelectedFileMenuGame(PFileMenuControlView(Pointer(Self))^);
       MAP.FileMenuState.NameEntryAction := 0;
     end
     else if MAP.FileMenuState.PressedRegion = $B then
@@ -4143,7 +4137,7 @@ end;""",
       RestoreFileMenuButton($A, @PByteValue(Pointer(Self))^);
       TImage(PMenuImageView(Self)^.Image).Refresh;
       SOUND.PlaySoundEffect($A);
-      if IsFileMenuRegionHit(X, Y, $B) then ActivateFileMenuSave(PFileMenuNameInputView(Pointer(Self))^);
+      if IsFileMenuRegionHit(X, Y, $B) then ActivateFileMenuSave(PFileMenuControlView(Pointer(Self))^);
       MAP.FileMenuState.NameEntryAction := 1;
     end
     else if MAP.FileMenuState.PressedRegion = $E then
@@ -4158,18 +4152,18 @@ end;""",
         PFileMenuBoundsRows(@DataVal.FileEndMenuBoundsBytes[$0])^[0].Bottom + 1;
     MAP.FileMenuState.PressedRegion := 0;
   end;
-  if PCustomBitmapButton(@PFileMenuWindowBytes(Self)^[FileListDownButtonOffset])^.HandleMouseUp(X, Y,
+  if UIBASE.PBitmapButton(@PFileMenuControlView(Self)^.DownButton)^.HandleMouseUp(X, Y,
     PMenuImageView(Self)^.Image)
-    or PCustomBitmapButton(@PFileMenuWindowBytes(Self)^[FileListUpButtonOffset])^.HandleMouseUp(X, Y,
+    or UIBASE.PBitmapButton(@PFileMenuControlView(Self)^.UpButton)^.HandleMouseUp(X, Y,
       PMenuImageView(Self)^.Image)
       then
     TImage(PMenuImageView(Self)^.Image).Refresh;
 {$ENDIF}""",
     ("TDateimenue", "EditierfensterKeyDown"): r"""  if Key = $0D then begin
     if MAP.FileMenuState.NameEntryAction = 1 then
-      ActivateFileMenuSave(PFileMenuNameInputView(Pointer(Self))^)
+      ActivateFileMenuSave(PFileMenuControlView(Pointer(Self))^)
     else if MAP.FileMenuState.NameEntryAction = 0 then
-      LoadSelectedFileMenuGame(PFileMenuListView(Pointer(Self))^);
+      LoadSelectedFileMenuGame(PFileMenuControlView(Pointer(Self))^);
     Key := $FF;
   end;""",
     ("TPauseform", "FormKeyDown"): '  ClosePauseWindow(@PByteValue(Self)^);',
@@ -5341,12 +5335,6 @@ var
             if dependency not in sibling_uses:
                 sibling_uses = [*sibling_uses, dependency]
     impl_uses = f"\n{wrap_uses(sibling_uses)}\n" if sibling_uses else "\n"
-    if name == "DATMENU":
-        impl_uses += r"""
-const
-  FileListUpButtonOffset = $2B4;
-  FileListDownButtonOffset = $3CA;
-"""
     if name == "INFOBOXU":
         impl_uses += r"""
 const
@@ -5755,7 +5743,7 @@ end;
 """
 
 
-_ENGLISH_MAP_DELETE_BODY = r"""procedure DeleteSelectedMapFile(var MenuState: TFileMenuListView);
+_ENGLISH_MAP_DELETE_BODY = r"""procedure DeleteSelectedMapFile(var MenuState: TFileMenuControlView);
 var Prompt: string;
 begin
   if (Integer(MenuState.Scroll.SelectedRowIndex) <= MenuState.Scroll.RowCount) and
@@ -5775,8 +5763,8 @@ begin
       PopulateFileMenuMapList(@MenuState);
       PMenuControlDispatchView(@MenuState.Scroll)^.Draw(PMenuImageView(@MenuState)^.Image);
       Screen.Cursor := 0;
-      PFileMenuNameInputView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.NameInput.Text := '';
-      PMenuControlDispatchView(@PFileMenuNameInputView(
+      PFileMenuControlView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.NameInput.Text := '';
+      PMenuControlDispatchView(@PFileMenuControlView(
         PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.NameInput)^.RestoreBackground(
         PMenuImageView(PPointerSlot(@MAP.FileMenuState.FormPtr)^)^.Image, @MAP.FileMenuState.BackgroundBitmapPtr);
       TImage(PMenuImageView(@MenuState)^.Image).Refresh;
@@ -6470,7 +6458,7 @@ implementation
     assert separator
     menu_interface += r"""
 {$IFDEF ENGLISH}
-procedure DeleteSelectedMapFile(var MenuState: TFileMenuListView);
+procedure DeleteSelectedMapFile(var MenuState: TFileMenuControlView);
 {$ENDIF}
 """
     delete_anchor = r"""
