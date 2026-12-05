@@ -1678,7 +1678,7 @@ type
   PAnimationMapWindowView = ^TAnimationMapWindowView;
   TSignedActorSlotView = packed record
     TileX, TileY: SmallInt;
-    OffsetX, OffsetY, KindSpecificSelector, SpriteIndex: Word;
+    PixelOffsetX, PixelOffsetY, KindSpecificSelector, SpriteIndex: Word;
     Pad: array[0..7] of Byte;
     UnresolvedByteBeforeOcclusion, SkipOcclusionAndTileCleanup, Visible, Kind: Byte;
     KindSpecificState: Word;
