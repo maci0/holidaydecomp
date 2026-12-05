@@ -152,7 +152,6 @@ const MaxBalance=$7FFFFFFF;MinBalance=-2147483647-1;
 var
  Balance: TBalances absolute MAP.ActorLedgerAndWaveStorage;
  Currency: TCurrencyView absolute MAP.SharedTextPointerStorage;
- Level: Word absolute DATEN.EconomyDifficultyBytes;
 begin
  if (DATEN.EndingFinanceColorState[0]=0) and (Actor>=1) and (
     Actor<=DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) then
@@ -173,7 +172,7 @@ begin
    GFX.DrawSignedInfoText(GFX.FormatScaledInteger(Balance[1])+' '+Currency.Text^);
   end;
   if (Actor>1) and (Amount<0) then
-   case Level of
+   case DATEN.EconomyDifficulty of
     1:Balance[Actor]:=Balance[Actor]-Amount div 6;
     2:Balance[Actor]:=Balance[Actor]-Amount div 3;
    end;
@@ -1475,7 +1474,6 @@ var
   FinanceParameters: TInitialFinanceView absolute MAP.FinanceParametersStorage;
   Balances: TBalances absolute MAP.ActorLedgerAndWaveStorage;
   LoanRequestFlags: TLoanRequestFlagArray absolute MAP.ActorLoanRequestFlags;
-  Difficulty: Word absolute DATEN.EconomyDifficultyBytes;
   ActorIndex:Word;
 begin
  for ActorIndex:=2 to 8 do
@@ -1483,7 +1481,7 @@ begin
   Balances[ActorIndex]:=FinanceParameters.InitialFunds;
   SetActorLoanBalance(FinanceParameters.InitialFunds,Byte(ActorIndex));
  end;
- case Difficulty of
+ case DATEN.EconomyDifficulty of
   0:begin
    FinanceParameters.LoanLimit:=FinanceParameters.LoanLimit*2;
    FinanceParameters.InitialFunds:=FinanceParameters.LoanLimit div 2;

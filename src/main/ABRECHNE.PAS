@@ -2193,7 +2193,6 @@ type
 var
   Reserved:Word;
   Periods:TAccountingPeriods absolute DATEN.PadData1200_00CA;
-  OPTIONEN:Word absolute DATEN.EconomyDifficultyBytes;
   Balance:TAccountingBalance absolute FinanceParametersStorage;
   CursorA:PAccountingExpiry absolute FirstChildAccountingCursorOffset;
   CursorB:PAccountingExpiry absolute SecondChildAccountingCursorOffset;
@@ -2239,7 +2238,7 @@ begin
       end;
     CursorB:=CursorB^.Next;
   end;
-  case OPTIONEN of
+  case DATEN.EconomyDifficulty of
     0:Balance.Value:=Balance.Value+100000;
     1:Balance.Value:=Balance.Value+50000;
     2:Balance.Value:=Balance.Value+10000;

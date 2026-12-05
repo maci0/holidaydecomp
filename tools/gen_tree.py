@@ -6326,12 +6326,7 @@ def main() -> int:
             sibling.append("MAP")
         if index in (9, 11) and "UIBASE" not in sibling:
             sibling.append("UIBASE")
-        # Round 717, lead-granted same round-665 class (receipt carried the
-        # visibility-only framing): START reads DataVal file-image cells from
-        # the recovered 11:0x02CF and 11:0x27E6 bodies (ScenarioIndex for the twice-
-        # stored 0x6e byte, the TerrainGeneratorMode/TerrainPresetRow/TerrainPresetColumn/GeneratedRiverCount Word aliases, the
-        # PWordValue views over EconomyDifficultyBytes and Data0A00[2], Data1400[120]), zero
-        # new declarations.
+        # Resolve START's option and scenario references through the data-owner map.
         if index == 11 and "DataVal" not in sibling:
             sibling.append("DataVal")
         if index == 8 and "DataVal" not in sibling:

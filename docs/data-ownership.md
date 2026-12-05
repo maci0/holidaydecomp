@@ -369,6 +369,14 @@ one packed store for 624 by 405; state IO keeps its separate two-byte
 transfers. The height-save alias is retired, and backing extents stay
 unchanged at two bytes for width and twelve for height and menu data.
 
+State IO and option initialization reuse the existing unsigned Word views
+for economy difficulty, initial kind-12 chance, status ticks, event phase,
+terrain mode and river count. Four duplicate save-only aliases are retired.
+Accounting, actor finance and START use the same EconomyDifficulty view.
+The timer keeps its signed tick view; wider preset and seed save views
+remain separate from their byte-sized runtime interpretations. These
+state transfers retain their original order and two-byte widths.
+
 FacingRotationTables views the existing eight FacingRotationKeyBytes as
 NextFacing and PreviousFacing arrays. The initialized rows map each of the
 four facing indices to its next or previous cyclic value. The main-window

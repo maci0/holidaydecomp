@@ -477,16 +477,12 @@ var
   BytesStartTextInputVMT: array[0..27] of Byte absolute StartTextInputVMTAnchor;
   Data1400: array[0..511] of Byte absolute Data1400_L0000;
   GameModuleNameChars: array[0..11] of Char absolute GameModuleNameBytes;
-  ScheduledEventPhaseSaveView: Word absolute ScheduledEventPhaseBytes;
   PlayerColorOrder: array[0..7] of Byte absolute PlayerColorOrderBytes;
   FacingRotationTables: TFacingRotationTables absolute FacingRotationKeyBytes;
-  TerrainGeneratorSaveView: Word absolute TerrainGeneratorBytes;
   TerrainPresetRowSaveWord: Word absolute TerrainPresetRowBytes;
   TerrainPresetColumnSaveWord: Word absolute TerrainPresetColumnBytes;
-  GeneratedRiverCountSaveWord: Word absolute GeneratedRiverCountBytes;
   InitialKind12Chance: Word absolute InitialKind12ChanceBytes;
   GameSpeedPeriod: LongInt absolute GameSpeedPeriodLowBytes;
-  StatusMessageTicksSaveView: Word absolute StatusMessageTicksBytes;
   LevelingMinHeightSeedSaveWord: Word absolute LevelingMinHeightSeedBytes;
   RenderOptionsSavePrefix: array[0..3] of Byte absolute RenderOptionStorage;
   MapImageWidthWord: Word absolute MapImageWidthBytes;

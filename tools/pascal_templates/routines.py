@@ -60,14 +60,14 @@ begin
   BlockWrite(StateFile, MapFacing, 1);
   BlockWrite(StateFile, DataVal.TerrainEventFlags.LowTerrainDamageActive, 1);
   BlockWrite(StateFile, DataVal.TerrainEventFlags.RandomTileDamageActive, 1);
-  BlockWrite(StateFile, TerrainGeneratorBytes, 2);
-  BlockWrite(StateFile, TerrainPresetRowBytes, 2);
-  BlockWrite(StateFile, TerrainPresetColumnBytes, 2);
-  BlockWrite(StateFile, GeneratedRiverCountBytes, 2);
-  BlockWrite(StateFile, InitialKind12ChanceBytes, 2);
+  BlockWrite(StateFile, DataVal.TerrainGeneratorMode, 2);
+  BlockWrite(StateFile, DataVal.TerrainPresetRowSaveWord, 2);
+  BlockWrite(StateFile, DataVal.TerrainPresetColumnSaveWord, 2);
+  BlockWrite(StateFile, DataVal.GeneratedRiverCount, 2);
+  BlockWrite(StateFile, DataVal.InitialKind12Chance, 2);
   BlockWrite(StateFile, DataVal.GameSpeedPeriod, 4);
   BlockWrite(StateFile, StatusMessageTicks, 2);
-  BlockWrite(StateFile, LevelingMinHeightSeedBytes, 2);
+  BlockWrite(StateFile, DataVal.LevelingMinHeightSeedSaveWord, 2);
   BlockWrite(StateFile, RenderOptionStorage, 2);
   BlockWrite(StateFile, RenderOptionStorage[2], 1);
   BlockWrite(StateFile, PlayerNamesFirstBytes, 2048);
@@ -133,7 +133,7 @@ begin
   BlockWrite(StateFile, ActorUpdateFlags, 1);
   BlockWrite(StateFile, DataVal.MapImageWidthWord, 2);
   BlockWrite(StateFile, DataVal.MapImageHeightWord, 2);
-  BlockWrite(StateFile, EconomyDifficultyBytes, 2);
+  BlockWrite(StateFile, DataVal.EconomyDifficulty, 2);
   BlockWrite(StateFile, DragPreviewStartX, 4);
   BlockWrite(StateFile, DragPreviewEndCoordBits, 4);
   BlockWrite(StateFile, DragPreviewActiveFlag, 1);
@@ -159,7 +159,7 @@ const
 begin
  {$I-}
  BlockRead(StateFile,DataVal.NewsAudioAndPauseFlags[1],1);
- BlockRead(StateFile,DataVal.ScheduledEventPhaseSaveView,2);
+ BlockRead(StateFile,DataVal.ScheduledEventPhase,2);
  BlockRead(StateFile,MAP.MidiVolumeBits,4);
  BlockRead(StateFile,MAP.WaveEffectsVolume,4);
  BlockRead(StateFile,MAP.NewsVolume,4);
@@ -184,13 +184,13 @@ begin
  BlockRead(StateFile,DataVal.MapFacing,1);
  BlockRead(StateFile,DataVal.TerrainEventFlags.LowTerrainDamageActive,1);
  BlockRead(StateFile,DataVal.TerrainEventFlags.RandomTileDamageActive,1);
- BlockRead(StateFile,DataVal.TerrainGeneratorSaveView,2);
+ BlockRead(StateFile,DataVal.TerrainGeneratorMode,2);
  BlockRead(StateFile,DataVal.TerrainPresetRowSaveWord,2);
  BlockRead(StateFile,DataVal.TerrainPresetColumnSaveWord,2);
- BlockRead(StateFile,DataVal.GeneratedRiverCountSaveWord,2);
+ BlockRead(StateFile,DataVal.GeneratedRiverCount,2);
  BlockRead(StateFile,DataVal.InitialKind12Chance,2);
  BlockRead(StateFile,DataVal.GameSpeedPeriod,4);
- BlockRead(StateFile,DataVal.StatusMessageTicksSaveView,2);
+ BlockRead(StateFile,DataVal.StatusMessageTicks,2);
  BlockRead(StateFile,DataVal.LevelingMinHeightSeedSaveWord,2);
  BlockRead(StateFile,DataVal.RenderOptionsSavePrefix[0],2);
  BlockRead(StateFile,DataVal.RenderOptionsSavePrefix[2],1);
@@ -485,10 +485,10 @@ begin
   TerrainPresetRow := 2;
   TerrainPresetColumn := 2;
   GeneratedRiverCount := 5;
-  PWordValue(@EconomyDifficultyBytes)^ := 0;
-  PWordValue(@InitialKind12ChanceBytes[0])^ := $14;
+  DataVal.EconomyDifficulty := 0;
+  DataVal.InitialKind12Chance := $14;
   DataVal.GameSpeedPeriod := 4;
-  PWordValue(@StatusMessageTicksBytes)^ := 0;
+  DataVal.StatusMessageTicks := 0;
   PWordValue(@UnresolvedHelpSettingBytes)^ := 0;
   ScheduledEventPhase := 0;
   DataVal.RestoreGameWindowsOnActivate := 0;
@@ -2816,7 +2816,6 @@ type
 var
   Reserved:Word;
   Periods:TAccountingPeriods absolute DataVal.PadData1200_00CA;
-  OPTIONEN:Word absolute DataVal.EconomyDifficultyBytes;
   Balance:TAccountingBalance absolute FinanceParametersStorage;
   CursorA:PAccountingExpiry absolute FirstChildAccountingCursorOffset;
   CursorB:PAccountingExpiry absolute SecondChildAccountingCursorOffset;
@@ -2862,7 +2861,7 @@ begin
       end;
     CursorB:=CursorB^.Next;
   end;
-  case OPTIONEN of
+  case DataVal.EconomyDifficulty of
     0:Balance.Value:=Balance.Value+100000;
     1:Balance.Value:=Balance.Value+50000;
     2:Balance.Value:=Balance.Value+10000;
@@ -15842,7 +15841,7 @@ end;""",
             "procedure TStartEconomyLevelSlider.Activate;",
             r"""procedure TStartEconomyLevelSlider.Activate;
 begin
-  PWordValue(@DataVal.EconomyDifficultyBytes)^ := Word(Value);
+  DataVal.EconomyDifficulty := Word(Value);
 end;""",
             "native start control callback: receiver, owning family and preserved complete body reviewed; no stored verdict",
         ),
@@ -17054,7 +17053,7 @@ begin
   begin
     Minimum := 0;
     Maximum := 2;
-    Value := PWordValue(@DataVal.EconomyDifficultyBytes)^;
+    Value := DataVal.EconomyDifficulty;
   end;
   with PStartSlider(@Window.TerrainIterationsSlider)^ do
   begin
@@ -17250,7 +17249,7 @@ begin
   begin
     Minimum := 0;
     Maximum := 2;
-    Value := PWordValue(@DataVal.EconomyDifficultyBytes)^;
+    Value := DataVal.EconomyDifficulty;
   end;
   with PStartSlider(@Window.TerrainIterationsSlider)^ do
   begin
@@ -20897,7 +20896,6 @@ const MaxBalance=$7FFFFFFF;MinBalance=-2147483647-1;
 var
  Balance: TBalances absolute MAP.ActorLedgerAndWaveStorage;
  Currency: TCurrencyView absolute MAP.SharedTextPointerStorage;
- Level: Word absolute DataVal.EconomyDifficultyBytes;
 begin
  if (DataVal.EndingFinanceColorState[0]=0) and (Actor>=1) and (
     Actor<=DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) then
@@ -20918,7 +20916,7 @@ begin
    GFX.DrawSignedInfoText(GFX.FormatScaledInteger(Balance[1])+' '+Currency.Text^);
   end;
   if (Actor>1) and (Amount<0) then
-   case Level of
+   case DataVal.EconomyDifficulty of
     1:Balance[Actor]:=Balance[Actor]-Amount div 6;
     2:Balance[Actor]:=Balance[Actor]-Amount div 3;
    end;
@@ -22237,7 +22235,7 @@ end;""",
         ),
         (
             "procedure InitializeFinanceAndRegionState;",
-            """procedure InitializeFinanceAndRegionState;
+            r"""procedure InitializeFinanceAndRegionState;
 type
   TInitialFinanceView = packed record
     Opaque: array[0..11] of Byte;
@@ -22249,7 +22247,6 @@ var
   FinanceParameters: TInitialFinanceView absolute MAP.FinanceParametersStorage;
   Balances: TBalances absolute MAP.ActorLedgerAndWaveStorage;
   LoanRequestFlags: TLoanRequestFlagArray absolute MAP.ActorLoanRequestFlags;
-  Difficulty: Word absolute DataVal.EconomyDifficultyBytes;
   ActorIndex:Word;
 begin
  for ActorIndex:=2 to 8 do
@@ -22257,7 +22254,7 @@ begin
   Balances[ActorIndex]:=FinanceParameters.InitialFunds;
   SetActorLoanBalance(FinanceParameters.InitialFunds,Byte(ActorIndex));
  end;
- case Difficulty of
+ case DataVal.EconomyDifficulty of
   0:begin
    FinanceParameters.LoanLimit:=FinanceParameters.LoanLimit*2;
    FinanceParameters.InitialFunds:=FinanceParameters.LoanLimit div 2;

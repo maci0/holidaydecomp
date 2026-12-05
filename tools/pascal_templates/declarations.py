@@ -748,7 +748,6 @@ var
   PStartModeControlsView = ^TStartModeControlsView;
   PStartFormSlot = ^Pointer;
   PStartWindowStateView = ^TStartWindowStateView;
-  PWordValue = ^Word;
   TPlayerColorOrder = array[0..8] of Byte;
   PPlayerColorOrder = ^TPlayerColorOrder;""",
     12: r"""type

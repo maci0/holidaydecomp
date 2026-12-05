@@ -74,14 +74,14 @@ begin
   BlockWrite(StateFile, MapFacing, 1);
   BlockWrite(StateFile, DATEN.TerrainEventFlags.LowTerrainDamageActive, 1);
   BlockWrite(StateFile, DATEN.TerrainEventFlags.RandomTileDamageActive, 1);
-  BlockWrite(StateFile, TerrainGeneratorBytes, 2);
-  BlockWrite(StateFile, TerrainPresetRowBytes, 2);
-  BlockWrite(StateFile, TerrainPresetColumnBytes, 2);
-  BlockWrite(StateFile, GeneratedRiverCountBytes, 2);
-  BlockWrite(StateFile, InitialKind12ChanceBytes, 2);
+  BlockWrite(StateFile, DATEN.TerrainGeneratorMode, 2);
+  BlockWrite(StateFile, DATEN.TerrainPresetRowSaveWord, 2);
+  BlockWrite(StateFile, DATEN.TerrainPresetColumnSaveWord, 2);
+  BlockWrite(StateFile, DATEN.GeneratedRiverCount, 2);
+  BlockWrite(StateFile, DATEN.InitialKind12Chance, 2);
   BlockWrite(StateFile, DATEN.GameSpeedPeriod, 4);
   BlockWrite(StateFile, StatusMessageTicks, 2);
-  BlockWrite(StateFile, LevelingMinHeightSeedBytes, 2);
+  BlockWrite(StateFile, DATEN.LevelingMinHeightSeedSaveWord, 2);
   BlockWrite(StateFile, RenderOptionStorage, 2);
   BlockWrite(StateFile, RenderOptionStorage[2], 1);
   BlockWrite(StateFile, PlayerNamesFirstBytes, 2048);
@@ -147,7 +147,7 @@ begin
   BlockWrite(StateFile, ActorUpdateFlags, 1);
   BlockWrite(StateFile, DATEN.MapImageWidthWord, 2);
   BlockWrite(StateFile, DATEN.MapImageHeightWord, 2);
-  BlockWrite(StateFile, EconomyDifficultyBytes, 2);
+  BlockWrite(StateFile, DATEN.EconomyDifficulty, 2);
   BlockWrite(StateFile, DragPreviewStartX, 4);
   BlockWrite(StateFile, DragPreviewEndCoordBits, 4);
   BlockWrite(StateFile, DragPreviewActiveFlag, 1);
@@ -170,7 +170,7 @@ const
 begin
  {$I-}
  BlockRead(StateFile,DATEN.NewsAudioAndPauseFlags[1],1);
- BlockRead(StateFile,DATEN.ScheduledEventPhaseSaveView,2);
+ BlockRead(StateFile,DATEN.ScheduledEventPhase,2);
  BlockRead(StateFile,MAP.MidiVolumeBits,4);
  BlockRead(StateFile,MAP.WaveEffectsVolume,4);
  BlockRead(StateFile,MAP.NewsVolume,4);
@@ -195,13 +195,13 @@ begin
  BlockRead(StateFile,DATEN.MapFacing,1);
  BlockRead(StateFile,DATEN.TerrainEventFlags.LowTerrainDamageActive,1);
  BlockRead(StateFile,DATEN.TerrainEventFlags.RandomTileDamageActive,1);
- BlockRead(StateFile,DATEN.TerrainGeneratorSaveView,2);
+ BlockRead(StateFile,DATEN.TerrainGeneratorMode,2);
  BlockRead(StateFile,DATEN.TerrainPresetRowSaveWord,2);
  BlockRead(StateFile,DATEN.TerrainPresetColumnSaveWord,2);
- BlockRead(StateFile,DATEN.GeneratedRiverCountSaveWord,2);
+ BlockRead(StateFile,DATEN.GeneratedRiverCount,2);
  BlockRead(StateFile,DATEN.InitialKind12Chance,2);
  BlockRead(StateFile,DATEN.GameSpeedPeriod,4);
- BlockRead(StateFile,DATEN.StatusMessageTicksSaveView,2);
+ BlockRead(StateFile,DATEN.StatusMessageTicks,2);
  BlockRead(StateFile,DATEN.LevelingMinHeightSeedSaveWord,2);
  BlockRead(StateFile,DATEN.RenderOptionsSavePrefix[0],2);
  BlockRead(StateFile,DATEN.RenderOptionsSavePrefix[2],1);
@@ -488,10 +488,10 @@ begin
   TerrainPresetRow := 2;
   TerrainPresetColumn := 2;
   GeneratedRiverCount := 5;
-  PWordValue(@EconomyDifficultyBytes)^ := 0;
-  PWordValue(@InitialKind12ChanceBytes[0])^ := $14;
+  DATEN.EconomyDifficulty := 0;
+  DATEN.InitialKind12Chance := $14;
   DATEN.GameSpeedPeriod := 4;
-  PWordValue(@StatusMessageTicksBytes)^ := 0;
+  DATEN.StatusMessageTicks := 0;
   PWordValue(@UnresolvedHelpSettingBytes)^ := 0;
   ScheduledEventPhase := 0;
   DATEN.RestoreGameWindowsOnActivate := 0;

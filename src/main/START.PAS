@@ -587,7 +587,6 @@ type
   PStartModeControlsView = ^TStartModeControlsView;
   PStartFormSlot = ^Pointer;
   PStartWindowStateView = ^TStartWindowStateView;
-  PWordValue = ^Word;
   TPlayerColorOrder = array[0..8] of Byte;
   PPlayerColorOrder = ^TPlayerColorOrder;
 procedure ShowStartWindow(var Window: TStartModeControlsView);
@@ -768,7 +767,7 @@ end;
 { ADDRESS: MAIN 0x000b0209 }
 procedure TStartEconomyLevelSlider.Activate;
 begin
-  PWordValue(@DATEN.EconomyDifficultyBytes)^ := Word(Value);
+  DATEN.EconomyDifficulty := Word(Value);
 end;
 
 { ADDRESS: MAIN 0x000b021a }
@@ -1968,7 +1967,7 @@ begin
   begin
     Minimum := 0;
     Maximum := 2;
-    Value := PWordValue(@DATEN.EconomyDifficultyBytes)^;
+    Value := DATEN.EconomyDifficulty;
   end;
   with PStartSlider(@Window.TerrainIterationsSlider)^ do
   begin
@@ -2164,7 +2163,7 @@ begin
   begin
     Minimum := 0;
     Maximum := 2;
-    Value := PWordValue(@DATEN.EconomyDifficultyBytes)^;
+    Value := DATEN.EconomyDifficulty;
   end;
   with PStartSlider(@Window.TerrainIterationsSlider)^ do
   begin
