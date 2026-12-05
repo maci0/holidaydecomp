@@ -22,9 +22,8 @@ therefore run in order, under `.scratch/proj.lock`, the same lock the shared
 
 The first failing step stops the run and exits with that step's status, so a
 compile error can never be read as a score. `ne-compare` exits 1 while the two
-files differ, which is the honest state of this tree and not a failure of the
-pipeline: the report is printed and the exit status is 0, the rule `./verify.sh`
-already uses. Exit status 2 means the comparison itself broke (a missing image,
+files differ. This research pipeline prints the score and exits 0; `./verify.sh`
+instead requires exact equality. Exit status 2 means the comparison itself broke (a missing image,
 an unparsable file). `--dry-run` prints the commands and runs nothing.
 """
 
