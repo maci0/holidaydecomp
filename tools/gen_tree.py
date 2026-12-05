@@ -5246,22 +5246,13 @@ def unit_source(
 
     free_declarations = (f"\n{measured}" if measured else "") + "".join(
         f"\n{decl}" for decl, _body, _note in interface_free)
-    free_bodies = "".join(
-        (r"""
-{$F-}
-""" + body + r"""
-{$F+}
-""") if _near(note) else f"\n{body}\n"
-        for _decl, body, note in free)
+    rendered_bodies = [
+        (decl, ("\n{$F-}\n" + body + "\n{$F+}\n") if _near(note) else f"\n{body}\n")
+        for decl, body, note in free]
     if index in (3, 4, 5, 7, 8, 11, 12, 13, 14, 16, 23):
         native_addresses = native_function_offsets(index)
-        ordered_bodies = [(native_definition_order(pascal_definition_name(decl), native_addresses),
-                           (r"""
-{$F-}
-""" + source + r"""
-{$F+}
-""") if _near(note) else "\n" + source + "\n")
-                          for decl, source, note in free]
+        ordered_bodies = [(native_definition_order(pascal_definition_name(decl), native_addresses), source)
+                          for decl, source in rendered_bodies]
         for cls in classes:
             _declaration, source = class_block((cls,), fields, {cls: methods.get(cls, ())}, handlers)
             for definition in re.split(r'(?=\nprocedure ' + re.escape(cls) + r'\.)', source):
@@ -5270,6 +5261,8 @@ def unit_source(
                     ordered_bodies.append((native_addresses[symbol], definition))
         free_bodies = ''.join(source for _address, source in sorted(ordered_bodies, key=lambda item: item[0]))
         stubs = ''
+    else:
+        free_bodies = ''.join(source for _decl, source in rendered_bodies)
     if index == 8:
         for dependency, _cls, _identifier, _end in SEGMENT8_FORM_UNITS:
             if dependency != name and dependency not in iface and re.search(r'\b' + dependency + r'\.', free_bodies):
