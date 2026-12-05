@@ -245,7 +245,7 @@ begin
 {$IFDEF ENGLISH}
 PEndingTextPath(@MAP.UpgradeDirectoryPath)^
 {$ELSE}
-PEndingTextPath(@MAP.AuktionTxt)^
+PEndingTextPath(@MAP.TextFilesDirectory)^
 {$ENDIF}
 +'Schluss.txt');Reset(TextFile);
  ReadLn(TextFile,TextLine);Window.SummaryLabels[1].Text:=TextLine;

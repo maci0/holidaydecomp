@@ -115,7 +115,7 @@ type
 var F:Text;I,N:Integer;Names:array[0..50]of string[12];Line:string;J,Step:Integer;
 begin
  {$I-}
- AssignFile(F,PSessionPath(@MAP.AuktionTxt)^+'MoDatyp.txt');
+ AssignFile(F,PSessionPath(@MAP.TextFilesDirectory)^+'MoDatyp.txt');
  Reset(F);
  ReadLn(F);
  for I:=0 to 7 do
@@ -124,7 +124,7 @@ begin
  for I:=0 to 5 do
   ReadLn(F,PSessionNames(MAP.WindowUiState.RenovationCaptionsPtr)^[I]);
  CloseFile(F);
- AssignFile(F,PSessionPath(@MAP.AuktionTxt)^+'Namen.txt');
+ AssignFile(F,PSessionPath(@MAP.TextFilesDirectory)^+'Namen.txt');
  Reset(F);
  ReadLn(F,Line);
  TileOwnerDisplayNames[0]:=Line;

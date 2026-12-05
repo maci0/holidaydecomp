@@ -459,7 +459,7 @@ var
   Reserved: Byte; { Preserve the native gap before the second counter. }
   HintIndex: ShortInt;
 begin
-  Assign(TextFile, PCommonTextPath(@MAP.AuktionTxt[0])^ + 'Sonstige.txt');
+  Assign(TextFile, PCommonTextPath(@MAP.TextFilesDirectory[0])^ + 'Sonstige.txt');
   Reset(TextFile);
   ReadLn(TextFile);
   ReadLn(TextFile, MAP.CurrencyDisplayState.Factor);

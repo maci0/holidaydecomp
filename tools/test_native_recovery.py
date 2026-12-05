@@ -600,7 +600,7 @@ _LINKED_DATA = {
     0x008A: ('TerrainGeneratorMode', 0), 0x0092: ('GeneratedRiverCount', 0), 0x0094: ('InitialKind12Chance', 0),
     0x74CA: ('Application', 0),
     0x74CC: ('Application', 2),
-    0x4DE2: ('GameDataPathHead', 0), 0x4E74: ('AuktionTxt', 0), 0x4F98: ('BitmapPathHead', 0),
+    0x4DE2: ('GameDataPathHead', 0), 0x4E74: ('TextFilesDirectory', 0), 0x4F98: ('BitmapPathHead', 0),
     0x54FC: ('DisplayWidth', 0), 0x54FE: ('DisplayHeight', 0),
     0x6632: ('NewsMediaNamesPtr', 2), 0x6634: ('NewsTitleTextPtr', 0), 0x6636: ('NewsTitleTextPtr', 2),
     0x663C: ('NewsQueuePtr', 2), 0x6640: ('NewsTemplateTablePtrs', 2),
@@ -3848,7 +3848,7 @@ class NativeRecoveryTest(unittest.TestCase):
                 for ins, compiled in zip(instructions, compiled_instructions):
                     if (start == 0x34AF and ins.address == 0x10):
                         self.assertEqual((ins.mnemonic, ins.operands[1].imm), ('mov', 0x4E74))
-                        self.assertEqual(symbols['AuktionTxt'], (data_segment, compiled.operands[1].imm))
+                        self.assertEqual(symbols['TextFilesDirectory'], (data_segment, compiled.operands[1].imm))
                         fields.update(range(ins.address + ins.imm_offset,
                                             ins.address + ins.imm_offset + ins.imm_size))
                         paths.append(ins.address)
@@ -5101,7 +5101,7 @@ class NativeRecoveryTest(unittest.TestCase):
                       and ins.operands[1].type == X86_OP_IMM):
                     address = int.from_bytes(actual[ins.address + 1:ins.address + 3], 'little')
                     if ins.operands[1].imm == 0x4E74:
-                        self.assertEqual((data_owner, address), symbols['AuktionTxt'])
+                        self.assertEqual((data_owner, address), symbols['TextFilesDirectory'])
                     else:
                         self.assertEqual((segment, offset, ins.operands[1].imm), (8, 0x284C, 0x283F))
                         self.assertEqual(native.segments[8].at(0x283F, 13), b'\x0chighscor.txt')

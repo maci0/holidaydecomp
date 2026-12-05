@@ -30,7 +30,7 @@ def _fixture():
     from rebrew.compiler.delphi16 import compile_ne
     from rebrew.config import load_config
 
-    expressions = ["Ofs(MAP.AuktionTxt)", "Ofs(MAP.StartNormalModeCaption)",
+    expressions = ["Ofs(MAP.TextFilesDirectory)", "Ofs(MAP.StartNormalModeCaption)",
                    "Ofs(MAP.StartScenarioModeCaption)"]
     expressions += [f"Ofs(MAP.StartScenarioDescriptions[{index}])" for index in range(12)]
     expressions += ["SizeOf(START.TStartWindowTextView)", "SizeOf(MAP.StartNormalModeCaption)",

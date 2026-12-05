@@ -260,8 +260,8 @@ class LaneBodiesTest(unittest.TestCase):
         body = next(body for decl,body,_ in gen_tree._RECOVERED_FREE_BODIES[16] if decl==declaration)
         source = ROOT/'.scratch/g10-menu-text-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n'+declaration+'\nimplementation\n'
-                          'var AuktionTxt:array[0..22]of Char;Gap4E8B:array[0..$212C]of Byte;MenuTextTablePointer:array[0..3]of Byte;Anchor:Word;\n'+body+
-                          '\nprocedure Run;begin LoadMenuText(nil);Anchor:=Ofs(AuktionTxt);end;\nend.\n')
+                          'var TextFilesDirectory:array[0..22]of Char;Gap4E8B:array[0..$212C]of Byte;MenuTextTablePointer:array[0..3]of Byte;Anchor:Word;\n'+body+
+                          '\nprocedure Run;begin LoadMenuText(nil);Anchor:=Ofs(TextFilesDirectory);end;\nend.\n')
         probes = byte_match.compile_probe(source,'g10-menu-text-test','Run;','-$S-')
         self.assertTrue(probes)
         literal = native.segments[16].data[0x1137:0x1141]

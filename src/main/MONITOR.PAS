@@ -1160,7 +1160,7 @@ var
 begin
   for I := 0 to 2 do GetMem(Templates[I], $5A00);
   GetMem(MAP.NewsTitleTextPtr, 31);
-  Assign(F, PShortString(@MAP.AuktionTxt)^ + 'nachrich.txt');
+  Assign(F, PShortString(@MAP.TextFilesDirectory)^ + 'nachrich.txt');
   Reset(F);
   ReadLn(F, Line);
   PMonitorHeader(MAP.NewsTitleTextPtr)^ := Line;
@@ -1988,7 +1988,7 @@ var
   First: PMonitorLines absolute MAP.BuildingShortNamesPtr;
   Second: PMonitorLines absolute MAP.BuildingLongNamesPtr;
 begin
-  Assign(F, PShortString(@MAP.AuktionTxt)^ + 'HausName.txt');
+  Assign(F, PShortString(@MAP.TextFilesDirectory)^ + 'HausName.txt');
   Reset(F);
   I := 0;
   Done := False;
@@ -2031,7 +2031,7 @@ var
   S: string;
   Lines: PMonitorLines absolute MAP.BuildingCategoryNamesPtr;
 begin
-  Assign(F, PShortString(@MAP.AuktionTxt)^ + 'Auswahl.txt');
+  Assign(F, PShortString(@MAP.TextFilesDirectory)^ + 'Auswahl.txt');
   Reset(F);
   ReadLn(F, S);
   for I := 0 to 7 do
@@ -2052,7 +2052,7 @@ var
   F: Text;
   S: string;
 begin
-  Assign(F, PShortString(@MAP.AuktionTxt)^ + 'Sabotext.txt');
+  Assign(F, PShortString(@MAP.TextFilesDirectory)^ + 'Sabotext.txt');
   Reset(F);
   ReadLn(F, S);
   ReadLn(F, S);
@@ -2080,7 +2080,7 @@ var
   S: string;
   Lines: PMonitorLines absolute MAP.StatusMessagesPtr;
 begin
-  Assign(F, PShortString(@MAP.AuktionTxt)^ + 'Fehler.txt');
+  Assign(F, PShortString(@MAP.TextFilesDirectory)^ + 'Fehler.txt');
   Reset(F);
   for I := 1 to 31 do
     if not Eof(F) then

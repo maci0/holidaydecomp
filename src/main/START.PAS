@@ -1652,7 +1652,7 @@ procedure LoadStartWindowText(Window: PStartWindowTextView);
 var TextFile: Text; Line: string;
 begin
   {$I-}
-  Assign(TextFile, PShortString(@MAP.AuktionTxt)^ + 'Start.txt');
+  Assign(TextFile, PShortString(@MAP.TextFilesDirectory)^ + 'Start.txt');
   Reset(TextFile);
   ReadLn(TextFile, Line);
   Window^.FullWidthText := Line;
@@ -1710,7 +1710,7 @@ begin
 {$IFDEF ENGLISH}
   Assign(TextFile, PShortString(@MAP.UpgradeDirectoryPath)^ + 'szenario.txt');
 {$ELSE}
-  Assign(TextFile, PShortString(@MAP.AuktionTxt)^ + 'szenario.txt');
+  Assign(TextFile, PShortString(@MAP.TextFilesDirectory)^ + 'szenario.txt');
 {$ENDIF}
   Reset(TextFile);
   ReadLn(TextFile, Line);

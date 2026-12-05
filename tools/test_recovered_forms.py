@@ -121,7 +121,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("{$IFDEF ENGLISH}\n"
                       "  Assign(TextFile, PCommonTextPath(@MAP.UpgradeDirectoryPath)^ + 'Sonstige.txt');\n"
                       "{$ELSE}\n"
-                      "  Assign(TextFile, PCommonTextPath(@MAP.AuktionTxt[0])^ + 'Sonstige.txt');\n"
+                      "  Assign(TextFile, PCommonTextPath(@MAP.TextFilesDirectory[0])^ + 'Sonstige.txt');\n"
                       "{$ENDIF}", body)
         self.assertIn("TContextHintRows = array[0..34] of string[30];", body)
         self.assertIn("ReadLn(TextFile, MAP.CurrencyDisplayState.Factor);", body)

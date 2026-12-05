@@ -826,7 +826,7 @@ Temp: string;
 F: Text;
 begin
 GetMem(Auction.Texts, 372);
-Assign(F, PShortString(@MAP.AuktionTxt)^ + 'auktion.txt');
+Assign(F, PShortString(@MAP.TextFilesDirectory)^ + 'auktion.txt');
 Reset(F);
 for I := 0 to 11 do begin
  ReadLn(F, Temp);

@@ -422,7 +422,7 @@ var
   Caption, Hit, Field: ShortInt;
   F: Text;
   Line: string;
-  TextPath: TBuildMenuGameDirectoryPath absolute MAP.AuktionTxt;
+  TextPath: TBuildMenuGameDirectoryPath absolute MAP.TextFilesDirectory;
   DataPath: TBuildMenuGameDirectoryPath absolute MAP.GameDataPathHead;
 begin
   {$I-}

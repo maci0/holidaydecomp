@@ -1345,7 +1345,7 @@ var
   LineText: String;
 begin
   {$I-}
-  Assign(InputFile, PFinancePathString(@MAP.AuktionTxt)^ + 'Geldmenu.txt');
+  Assign(InputFile, PFinancePathString(@MAP.TextFilesDirectory)^ + 'Geldmenu.txt');
   Reset(InputFile);
   if not Eof(InputFile) then ReadLn(InputFile, LineText) else Halt(0);
   for ItemIndex := 28 to 52 do

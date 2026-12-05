@@ -1879,7 +1879,7 @@ var
   Layout, ControlIndex, BoundIndex: ShortInt;
   InputFile: Text;
   DataLine: string;
-  TextDirectory: TOverviewDataDirectory absolute MAP.AuktionTxt;
+  TextDirectory: TOverviewDataDirectory absolute MAP.TextFilesDirectory;
   DataDirectory: TOverviewDataDirectory absolute MAP.GameDataPathHead;
 begin
   {$I-}

@@ -417,7 +417,7 @@ GetMem(R.SabotageCancelButtonText,256);
 GetMem(R.SabotageApplyButtonText,256);
 GetMem(Items,$13C2);
 GetMem(C.DetailLabels,42);
-Assign(F,PShortString(@MAP.AuktionTxt)^ + 'sabotage.txt');
+Assign(F,PShortString(@MAP.TextFilesDirectory)^ + 'sabotage.txt');
 Reset(F);
 ReadLn(F,Temp); C.DetailLabels^[0] := Temp;
 ReadLn(F,Temp); C.DetailLabels^[1] := Temp;

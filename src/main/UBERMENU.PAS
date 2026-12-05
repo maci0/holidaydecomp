@@ -576,7 +576,7 @@ type
 var
   F:Text;
   S:String[255];
-  FilePath:String[22] absolute AuktionTxt;
+  FilePath:String[22] absolute TextFilesDirectory;
   Texts:PMenuTextLines absolute MenuTextTablePointer;
 {$I-}
 begin

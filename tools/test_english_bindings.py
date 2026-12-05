@@ -53,7 +53,7 @@ def _english_datmenu_fixture():
             " CommonSlots[3] := Ofs(MAP.SharedTextPointers.CurrencyTextPtr);\n"
             " CommonSlots[4] := Ofs(MAP.UnresolvedBuffer);\n"
             " CommonSlots[5] := Ofs(MAP.ContextHints);\n"
-            " CommonSlots[6] := Ofs(MAP.AuktionTxt[0]);\n"
+            " CommonSlots[6] := Ofs(MAP.TextFilesDirectory[0]);\n"
             " CommonSlots[7] := DATEN.CommonMenuCaptionCount;\n"
             " CommonSlots[8] := SizeOf(DATEN.TCommonMenuCaptions);\nend;\n"
             "procedure CaptureBoundsBindings;\nbegin\n"

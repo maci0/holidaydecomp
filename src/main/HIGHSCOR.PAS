@@ -969,7 +969,7 @@ var
 begin
 {$IFDEF ENGLISH}
   {$I-}
-  Assign(CaptionFile, PShortString(@MAP.AuktionTxt)^ + 'highscor.txt');
+  Assign(CaptionFile, PShortString(@MAP.TextFilesDirectory)^ + 'highscor.txt');
   Reset(CaptionFile);
   ReadLn(CaptionFile, Line);
   PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[0] := Line;
@@ -1024,7 +1024,7 @@ begin
   {$I+}
 {$ELSE}
   {$I-}
-  Assign(CaptionFile, PShortString(@MAP.AuktionTxt)^ + 'highscor.txt');
+  Assign(CaptionFile, PShortString(@MAP.TextFilesDirectory)^ + 'highscor.txt');
   Reset(CaptionFile);
   ReadLn(CaptionFile, Line);
   PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[0] := Line;

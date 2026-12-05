@@ -742,7 +742,7 @@ var
   OptionsFile: System.Text;
   CaptionText: string;
 begin
-  System.Assign(OptionsFile, PPath(@MAP.AuktionTxt)^ + 'Optionen.txt');
+  System.Assign(OptionsFile, PPath(@MAP.TextFilesDirectory)^ + 'Optionen.txt');
   System.Reset(OptionsFile);
   System.ReadLn(OptionsFile, CaptionText);
   HeaderLabel.Text := CaptionText;

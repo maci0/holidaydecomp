@@ -588,7 +588,7 @@ begin
     Readln(DataFile);
   end;
   CloseFile(DataFile);
-  AssignFile(DataFile, PInfoBoxDataDirectory(@MAP.AuktionTxt)^ + 'Infobox.txt');
+  AssignFile(DataFile, PInfoBoxDataDirectory(@MAP.TextFilesDirectory)^ + 'Infobox.txt');
   Reset(DataFile);
   if not Eof(DataFile) then
   begin

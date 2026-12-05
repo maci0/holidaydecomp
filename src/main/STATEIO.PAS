@@ -315,7 +315,7 @@ begin
  ReadLn(SetupFile,SetupLine);
  MAP.InstallationDirectory:=SetupLine;
  MAP.GameDataDirectory:=MAP.InstallationDirectory+'Data\';
- PInstallationPath(@MAP.AuktionTxt)^:=MAP.InstallationDirectory+'Texte\';
+ PInstallationPath(@MAP.TextFilesDirectory)^:=MAP.InstallationDirectory+'Texte\';
  MAP.MapScenarioSoundPaths.MapDirectory:='Maps\';
 {$IFDEF ENGLISH}
  PInstallationPath(@MAP.UpgradeDirectoryPath)^:='Upgrade\';

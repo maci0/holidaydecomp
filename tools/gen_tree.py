@@ -6247,7 +6247,7 @@ def main() -> int:
         # Round 781: MONITOR (index 9) reads MAP's measured DGROUP cells in 9:0x1FFD:
         # the three-plane table at NewsTemplateTablePtrs, the line buffers at NewsTitleTextPtr and NewsMediaNamesPtr, the
         # record array at NewsQueuePtr, the four VMT cells, the derived scalars, and the
-        # line constants AuktionTxt, GameDataPathHead and BitmapPathHead. Data references never create
+        # line constants TextFilesDirectory, GameDataPathHead and BitmapPathHead. Data references never create
         # a sibling edge, so state it (round 627 rule).
         if index == 9:
             targets = sorted(set(targets) | {22})

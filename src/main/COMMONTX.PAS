@@ -39,7 +39,7 @@ begin
 {$IFDEF ENGLISH}
   Assign(TextFile, PCommonTextPath(@MAP.UpgradeDirectoryPath)^ + 'Sonstige.txt');
 {$ELSE}
-  Assign(TextFile, PCommonTextPath(@MAP.AuktionTxt[0])^ + 'Sonstige.txt');
+  Assign(TextFile, PCommonTextPath(@MAP.TextFilesDirectory[0])^ + 'Sonstige.txt');
 {$ENDIF}
   Reset(TextFile);
   ReadLn(TextFile);

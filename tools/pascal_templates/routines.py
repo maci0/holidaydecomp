@@ -306,7 +306,7 @@ begin
  ReadLn(SetupFile,SetupLine);
  MAP.InstallationDirectory:=SetupLine;
  MAP.GameDataDirectory:=MAP.InstallationDirectory+'Data\';
- PInstallationPath(@MAP.AuktionTxt)^:=MAP.InstallationDirectory+'Texte\';
+ PInstallationPath(@MAP.TextFilesDirectory)^:=MAP.InstallationDirectory+'Texte\';
  MAP.MapScenarioSoundPaths.MapDirectory:='Maps\';
 {$IFDEF ENGLISH}
  PInstallationPath(@MAP.UpgradeDirectoryPath)^:='Upgrade\';
@@ -3264,7 +3264,7 @@ type
 var F:Text;I,N:Integer;Names:array[0..50]of string[12];Line:string;J,Step:Integer;
 begin
  {$I-}
- AssignFile(F,PSessionPath(@MAP.AuktionTxt)^+'MoDatyp.txt');
+ AssignFile(F,PSessionPath(@MAP.TextFilesDirectory)^+'MoDatyp.txt');
  Reset(F);
  ReadLn(F);
  for I:=0 to 7 do
@@ -3273,7 +3273,7 @@ begin
  for I:=0 to 5 do
   ReadLn(F,PSessionNames(MAP.WindowUiState.RenovationCaptionsPtr)^[I]);
  CloseFile(F);
- AssignFile(F,PSessionPath(@MAP.AuktionTxt)^+'Namen.txt');
+ AssignFile(F,PSessionPath(@MAP.TextFilesDirectory)^+'Namen.txt');
  Reset(F);
  ReadLn(F,Line);
  DataVal.TileOwnerDisplayNames[0]:=Line;
@@ -5167,7 +5167,7 @@ var
   Caption, Hit, Field: ShortInt;
   F: Text;
   Line: string;
-  TextPath: TBuildMenuGameDirectoryPath absolute MAP.AuktionTxt;
+  TextPath: TBuildMenuGameDirectoryPath absolute MAP.TextFilesDirectory;
   DataPath: TBuildMenuGameDirectoryPath absolute MAP.GameDataPathHead;
 begin
   {$I-}
@@ -7346,7 +7346,7 @@ begin
 {$IFDEF ENGLISH}
   Assign(TextFile, PCommonTextPath(@MAP.UpgradeDirectoryPath)^ + 'Sonstige.txt');
 {$ELSE}
-  Assign(TextFile, PCommonTextPath(@MAP.AuktionTxt[0])^ + 'Sonstige.txt');
+  Assign(TextFile, PCommonTextPath(@MAP.TextFilesDirectory[0])^ + 'Sonstige.txt');
 {$ENDIF}
   Reset(TextFile);
   ReadLn(TextFile);
@@ -7843,7 +7843,7 @@ Temp: string;
 F: Text;
 begin
 GetMem(Auction.Texts, 372);
-Assign(F, PShortString(@MAP.AuktionTxt)^ + 'auktion.txt');
+Assign(F, PShortString(@MAP.TextFilesDirectory)^ + 'auktion.txt');
 Reset(F);
 for I := 0 to 11 do begin
  ReadLn(F, Temp);
@@ -7942,7 +7942,7 @@ GetMem(R.SabotageCancelButtonText,256);
 GetMem(R.SabotageApplyButtonText,256);
 GetMem(Items,$13C2);
 GetMem(C.DetailLabels,42);
-Assign(F,PShortString(@MAP.AuktionTxt)^ + 'sabotage.txt');
+Assign(F,PShortString(@MAP.TextFilesDirectory)^ + 'sabotage.txt');
 Reset(F);
 ReadLn(F,Temp); C.DetailLabels^[0] := Temp;
 ReadLn(F,Temp); C.DetailLabels^[1] := Temp;
@@ -8211,7 +8211,7 @@ type PShortString = ^String;
 var I: Byte; F: Text; S: String;
 begin
   GetMem(MonthNames, 192);
-  Assign(F, PShortString(@MAP.AuktionTxt)^ + 'Monate.txt');
+  Assign(F, PShortString(@MAP.TextFilesDirectory)^ + 'Monate.txt');
   Reset(F);
   for I := 1 to 12 do
     if not Eof(F) then
@@ -10318,7 +10318,7 @@ begin
     Readln(DataFile);
   end;
   CloseFile(DataFile);
-  AssignFile(DataFile, PInfoBoxDataDirectory(@MAP.AuktionTxt)^ + 'Infobox.txt');
+  AssignFile(DataFile, PInfoBoxDataDirectory(@MAP.TextFilesDirectory)^ + 'Infobox.txt');
   Reset(DataFile);
   if not Eof(DataFile) then
   begin
@@ -12443,7 +12443,7 @@ var
 begin
 {$IFDEF ENGLISH}
   {$I-}
-  Assign(CaptionFile, PShortString(@MAP.AuktionTxt)^ + 'highscor.txt');
+  Assign(CaptionFile, PShortString(@MAP.TextFilesDirectory)^ + 'highscor.txt');
   Reset(CaptionFile);
   ReadLn(CaptionFile, Line);
   PScoreCaptionRows(MAP.HighScoreCaptionsPtr)^[0] := Line;
@@ -12498,7 +12498,7 @@ begin
   {$I+}
 {$ELSE}
   {$I-}
-  Assign(CaptionFile, PShortString(@MAP.AuktionTxt)^ + 'highscor.txt');
+  Assign(CaptionFile, PShortString(@MAP.TextFilesDirectory)^ + 'highscor.txt');
   Reset(CaptionFile);
   ReadLn(CaptionFile, Line);
   PScoreCaptionRows(PPointerSlot(@MAP.HighScoreCaptionsPtr)^)^[0] := Line;
@@ -12832,7 +12832,7 @@ var
   MessageText: string;
 begin
   {$I-}
-  Assign(MessageFile, PShortString(@MAP.AuktionTxt)^ + 'WasNun.txt');
+  Assign(MessageFile, PShortString(@MAP.TextFilesDirectory)^ + 'WasNun.txt');
   Reset(MessageFile);
   for MessageIndex := 0 to 3 do begin
     ReadLn(MessageFile, MessageText);
@@ -13941,7 +13941,7 @@ var
 begin
   for I := 0 to 2 do GetMem(Templates[I], $5A00);
   GetMem(MAP.NewsTitleTextPtr, 31);
-  Assign(F, PShortString(@MAP.AuktionTxt)^ + 'nachrich.txt');
+  Assign(F, PShortString(@MAP.TextFilesDirectory)^ + 'nachrich.txt');
   Reset(F);
   ReadLn(F, Line);
   PMonitorHeader(MAP.NewsTitleTextPtr)^ := Line;
@@ -14508,7 +14508,7 @@ var
   First: PMonitorLines absolute MAP.BuildingShortNamesPtr;
   Second: PMonitorLines absolute MAP.BuildingLongNamesPtr;
 begin
-  Assign(F, PShortString(@MAP.AuktionTxt)^ + 'HausName.txt');
+  Assign(F, PShortString(@MAP.TextFilesDirectory)^ + 'HausName.txt');
   Reset(F);
   I := 0;
   Done := False;
@@ -14553,7 +14553,7 @@ var
   S: string;
   Lines: PMonitorLines absolute MAP.BuildingCategoryNamesPtr;
 begin
-  Assign(F, PShortString(@MAP.AuktionTxt)^ + 'Auswahl.txt');
+  Assign(F, PShortString(@MAP.TextFilesDirectory)^ + 'Auswahl.txt');
   Reset(F);
   ReadLn(F, S);
   for I := 0 to 7 do
@@ -14576,7 +14576,7 @@ var
   F: Text;
   S: string;
 begin
-  Assign(F, PShortString(@MAP.AuktionTxt)^ + 'Sabotext.txt');
+  Assign(F, PShortString(@MAP.TextFilesDirectory)^ + 'Sabotext.txt');
   Reset(F);
   ReadLn(F, S);
   ReadLn(F, S);
@@ -14606,7 +14606,7 @@ var
   S: string;
   Lines: PMonitorLines absolute MAP.StatusMessagesPtr;
 begin
-  Assign(F, PShortString(@MAP.AuktionTxt)^ + 'Fehler.txt');
+  Assign(F, PShortString(@MAP.TextFilesDirectory)^ + 'Fehler.txt');
   Reset(F);
   for I := 1 to 31 do
     if not Eof(F) then
@@ -16750,7 +16750,7 @@ end;""",
 var TextFile: Text; Line: string;
 begin
   {$I-}
-  Assign(TextFile, PShortString(@MAP.AuktionTxt)^ + 'Start.txt');
+  Assign(TextFile, PShortString(@MAP.TextFilesDirectory)^ + 'Start.txt');
   Reset(TextFile);
   ReadLn(TextFile, Line);
   Window^.FullWidthText := Line;
@@ -16808,7 +16808,7 @@ begin
 {$IFDEF ENGLISH}
   Assign(TextFile, PShortString(@MAP.UpgradeDirectoryPath)^ + 'szenario.txt');
 {$ELSE}
-  Assign(TextFile, PShortString(@MAP.AuktionTxt)^ + 'szenario.txt');
+  Assign(TextFile, PShortString(@MAP.TextFilesDirectory)^ + 'szenario.txt');
 {$ENDIF}
   Reset(TextFile);
   ReadLn(TextFile, Line);
@@ -18008,7 +18008,7 @@ var
   OptionsFile: System.Text;
   CaptionText: string;
 begin
-  System.Assign(OptionsFile, PPath(@MAP.AuktionTxt)^ + 'Optionen.txt');
+  System.Assign(OptionsFile, PPath(@MAP.TextFilesDirectory)^ + 'Optionen.txt');
   System.Reset(OptionsFile);
   System.ReadLn(OptionsFile, CaptionText);
   HeaderLabel.Text := CaptionText;
@@ -18309,7 +18309,7 @@ begin
 {$IFDEF ENGLISH}
 PEndingTextPath(@MAP.UpgradeDirectoryPath)^
 {$ELSE}
-PEndingTextPath(@MAP.AuktionTxt)^
+PEndingTextPath(@MAP.TextFilesDirectory)^
 {$ENDIF}
 +'Schluss.txt');Reset(TextFile);
  ReadLn(TextFile,TextLine);Window.SummaryLabels[1].Text:=TextLine;
@@ -20587,7 +20587,7 @@ var
   LineText: String;
 begin
   {$I-}
-  Assign(InputFile, PFinancePathString(@MAP.AuktionTxt)^ + 'Geldmenu.txt');
+  Assign(InputFile, PFinancePathString(@MAP.TextFilesDirectory)^ + 'Geldmenu.txt');
   Reset(InputFile);
   if not Eof(InputFile) then ReadLn(InputFile, LineText) else Halt(0);
   for ItemIndex := 28 to 52 do
@@ -22863,7 +22863,7 @@ type
 var
   F:Text;
   S:String[255];
-  FilePath:String[22] absolute AuktionTxt;
+  FilePath:String[22] absolute TextFilesDirectory;
   Texts:PMenuTextLines absolute MenuTextTablePointer;
 {$I-}
 begin
@@ -22894,7 +22894,7 @@ begin
   Close(F);
 end;
 {$I+}""",
-            "native 16:1141: load eleven ShortStrings from mutable path plus umenu.txt using stock Text routines and native I-; existing AuktionTxt23-byte and menu text-pointer views, no storage or loader changes; unused four-byte receiver preserved",
+            "native 16:1141: load eleven ShortStrings from mutable path plus umenu.txt using stock Text routines and native I-; existing TextFilesDirectory23-byte and menu text-pointer views, no storage or loader changes; unused four-byte receiver preserved",
         ),
         (
             "procedure InitializeMenu(var State:TMenuWindowState);",
@@ -37838,7 +37838,7 @@ var
   Layout, ControlIndex, BoundIndex: ShortInt;
   InputFile: Text;
   DataLine: string;
-  TextDirectory: TOverviewDataDirectory absolute MAP.AuktionTxt;
+  TextDirectory: TOverviewDataDirectory absolute MAP.TextFilesDirectory;
   DataDirectory: TOverviewDataDirectory absolute MAP.GameDataPathHead;
 begin
   {$I-}

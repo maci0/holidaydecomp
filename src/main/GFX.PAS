@@ -249,7 +249,7 @@ type PShortString = ^String;
 var I: Byte; F: Text; S: String;
 begin
   GetMem(MonthNames, 192);
-  Assign(F, PShortString(@MAP.AuktionTxt)^ + 'Monate.txt');
+  Assign(F, PShortString(@MAP.TextFilesDirectory)^ + 'Monate.txt');
   Reset(F);
   for I := 1 to 12 do
     if not Eof(F) then
