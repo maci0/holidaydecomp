@@ -5,8 +5,9 @@ The [data registry](../rebrew-data.toml) records selected globals, literals and 
 ## Object slot view and background rectangles
 
 MAP declares TObjectSlotView and its array/pointer aliases over the existing
-Slots backing. This is a non-owning forty-byte view. Coordinate0 and Coordinate1
-retain the native two-word order without assigning unproven axis names.
+Slots backing. This is a non-owning forty-byte view. TileX and TileY retain
+the native two-word order. The actor projection compares these fields with the
+corresponding X and Y viewport origins.
 ScreenLeft, ScreenTop, ScreenWidth and ScreenHeight occupy offsets 0C, 0E, 10
 and 12 hex. Kind is the byte at 17 hex; LayerValue is the separate byte at 18.
 The remaining regions stay opaque. The view adds no allocation and does not

@@ -24550,8 +24550,9 @@ The ordered animation payload differs at just one non-call byte. Native
 17:6C5A clears ES:[DI+17 hex], but the source clears B18 at offset 18 hex.
 Expose Kind separately in the existing forty-byte slot view and retain
 LayerValue at 18. Name the shared view TObjectSlotView, its two native-order
-coordinate words Coordinate0 and Coordinate1, and its evidenced cached screen
-rectangle fields ScreenLeft, ScreenTop, ScreenWidth and ScreenHeight. Padding
+coordinate words Coordinate0 and Coordinate1 (now TileX and TileY), and its
+evidenced cached screen rectangle fields ScreenLeft, ScreenTop, ScreenWidth
+and ScreenHeight. Padding
 shrinks by one byte to expose Kind; the total stride and later offsets remain
 unchanged. Sound and auction accesses that already used the kind byte now
 select Kind by name, preserving their compiled bytes. The layer restoration

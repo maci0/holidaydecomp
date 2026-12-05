@@ -2269,7 +2269,7 @@ type
   TActorTiles = array[0..0] of TActorTileStateView;
   PActorTiles = ^TActorTiles;
   TObjectSlotView = packed record
-    Coordinate0, Coordinate1: Word;
+    TileX, TileY: Word;
     Prefix04: array[0..7] of Byte;
     ScreenLeft, ScreenTop, ScreenWidth, ScreenHeight: Word;
     Prefix14: array[0..2] of Byte;

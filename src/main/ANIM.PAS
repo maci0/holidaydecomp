@@ -2495,8 +2495,8 @@ var
 begin
   HasAnyActorAtTile := False;
   for I := 47 to ActorSlotHighWater do
-    if (PActorStates(Slots)^[I].Kind <> 0) and (Slots^[I].Coordinate0 = Row) and
-       (Slots^[I].Coordinate1 = Col) then
+    if (PActorStates(Slots)^[I].Kind <> 0) and (Slots^[I].TileX = Row) and
+       (Slots^[I].TileY = Col) then
       HasAnyActorAtTile := True;
 end;
 
@@ -2681,12 +2681,12 @@ end;
 { ADDRESS: MAIN 0x0011571e }
 procedure ClearActorTileLayers(Idx: Word);
 begin
-  if PrimaryActorTileStateMap^[Slots^[Idx].Coordinate0, Slots^[Idx].Coordinate1] = PActorTiles(Slots)^[Idx].TileState then
-    PrimaryActorTileStateMap^[Slots^[Idx].Coordinate0, Slots^[Idx].Coordinate1] := 255;
-  if SecondaryActorTileStateMap^[Slots^[Idx].Coordinate0, Slots^[Idx].Coordinate1] = PActorTiles(Slots)^[Idx].TileState then
-    SecondaryActorTileStateMap^[Slots^[Idx].Coordinate0, Slots^[Idx].Coordinate1] := 255;
-  PrimaryActorTileStateMap^[Slots^[Idx].Coordinate0, Slots^[Idx].Coordinate1] := 255;
-  SecondaryActorTileStateMap^[Slots^[Idx].Coordinate0, Slots^[Idx].Coordinate1] := 255;
+  if PrimaryActorTileStateMap^[Slots^[Idx].TileX, Slots^[Idx].TileY] = PActorTiles(Slots)^[Idx].TileState then
+    PrimaryActorTileStateMap^[Slots^[Idx].TileX, Slots^[Idx].TileY] := 255;
+  if SecondaryActorTileStateMap^[Slots^[Idx].TileX, Slots^[Idx].TileY] = PActorTiles(Slots)^[Idx].TileState then
+    SecondaryActorTileStateMap^[Slots^[Idx].TileX, Slots^[Idx].TileY] := 255;
+  PrimaryActorTileStateMap^[Slots^[Idx].TileX, Slots^[Idx].TileY] := 255;
+  SecondaryActorTileStateMap^[Slots^[Idx].TileX, Slots^[Idx].TileY] := 255;
 end;
 
 { ADDRESS: MAIN 0x00115841 }
@@ -2754,12 +2754,12 @@ end;
 { ADDRESS: MAIN 0x00115e73 }
 procedure PlaceActorStateInTileLayer(Idx: Word);
 begin
-  if PrimaryActorTileStateMap^[Slots^[Idx].Coordinate0, Slots^[Idx].Coordinate1] = 255 then
+  if PrimaryActorTileStateMap^[Slots^[Idx].TileX, Slots^[Idx].TileY] = 255 then
   begin
-    PrimaryActorTileStateMap^[Slots^[Idx].Coordinate0, Slots^[Idx].Coordinate1] := Slots^[Idx].LayerValue;
+    PrimaryActorTileStateMap^[Slots^[Idx].TileX, Slots^[Idx].TileY] := Slots^[Idx].LayerValue;
   end
-  else if SecondaryActorTileStateMap^[Slots^[Idx].Coordinate0, Slots^[Idx].Coordinate1] = 255 then
-    SecondaryActorTileStateMap^[Slots^[Idx].Coordinate0, Slots^[Idx].Coordinate1] := Slots^[Idx].LayerValue;
+  else if SecondaryActorTileStateMap^[Slots^[Idx].TileX, Slots^[Idx].TileY] = 255 then
+    SecondaryActorTileStateMap^[Slots^[Idx].TileX, Slots^[Idx].TileY] := Slots^[Idx].LayerValue;
 end;
 
 { ADDRESS: MAIN 0x00115f3e }

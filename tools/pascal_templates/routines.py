@@ -26034,8 +26034,8 @@ var
 begin
   HasAnyActorAtTile := False;
   for I := 47 to ActorSlotHighWater do
-    if (PActorStates(Slots)^[I].Kind <> 0) and (Slots^[I].Coordinate0 = Row) and
-       (Slots^[I].Coordinate1 = Col) then
+    if (PActorStates(Slots)^[I].Kind <> 0) and (Slots^[I].TileX = Row) and
+       (Slots^[I].TileY = Col) then
       HasAnyActorAtTile := True;
 end;""",
             "hand-written: 17:0x4b93 (103 bytes, FAR retf 4, 34 instructions) from probe .scratch/seg17-b93 (B1 shape, byte-identical apart from the global addresses): the object-table scan for a live cell at (Row, Col); Boolean result spilled at [bp-1] (the target ends `mov al,[bp-1]` and all four call sites test `or al,al`), for I := 47 to ActorSlotHighWater with the bound cached at [bp-6] and the signed jg guard, three short-circuit tests each recomputing the 40-byte base, sets the result to True on the first hit; params renamed (Col, Row) because Delphi 1 puts the first formal at the HIGHEST slot, so Row lands at [bp+6] against W0 and Col at [bp+8] against W1, matching 4AE2's W0=Row/W1=Col; round 712",
@@ -27098,12 +27098,12 @@ end;
             "procedure ClearActorTileLayers(Idx: Word);",
             r"""procedure ClearActorTileLayers(Idx: Word);
 begin
-  if PrimaryActorTileStateMap^[Slots^[Idx].Coordinate0, Slots^[Idx].Coordinate1] = PActorTiles(Slots)^[Idx].TileState then
-    PrimaryActorTileStateMap^[Slots^[Idx].Coordinate0, Slots^[Idx].Coordinate1] := 255;
-  if SecondaryActorTileStateMap^[Slots^[Idx].Coordinate0, Slots^[Idx].Coordinate1] = PActorTiles(Slots)^[Idx].TileState then
-    SecondaryActorTileStateMap^[Slots^[Idx].Coordinate0, Slots^[Idx].Coordinate1] := 255;
-  PrimaryActorTileStateMap^[Slots^[Idx].Coordinate0, Slots^[Idx].Coordinate1] := 255;
-  SecondaryActorTileStateMap^[Slots^[Idx].Coordinate0, Slots^[Idx].Coordinate1] := 255;
+  if PrimaryActorTileStateMap^[Slots^[Idx].TileX, Slots^[Idx].TileY] = PActorTiles(Slots)^[Idx].TileState then
+    PrimaryActorTileStateMap^[Slots^[Idx].TileX, Slots^[Idx].TileY] := 255;
+  if SecondaryActorTileStateMap^[Slots^[Idx].TileX, Slots^[Idx].TileY] = PActorTiles(Slots)^[Idx].TileState then
+    SecondaryActorTileStateMap^[Slots^[Idx].TileX, Slots^[Idx].TileY] := 255;
+  PrimaryActorTileStateMap^[Slots^[Idx].TileX, Slots^[Idx].TileY] := 255;
+  SecondaryActorTileStateMap^[Slots^[Idx].TileX, Slots^[Idx].TileY] := 255;
 end;""",
             "hand-written: two-level tile fill from the byte-exact probe build/probes/fill571.pas (far retf 2; word +0x18 field read through a type cast over the byte-typed Slots cell; round 627)",
         ),
@@ -27111,12 +27111,12 @@ end;""",
             "procedure PlaceActorStateInTileLayer(Idx: Word);",
             r"""procedure PlaceActorStateInTileLayer(Idx: Word);
 begin
-  if PrimaryActorTileStateMap^[Slots^[Idx].Coordinate0, Slots^[Idx].Coordinate1] = 255 then
+  if PrimaryActorTileStateMap^[Slots^[Idx].TileX, Slots^[Idx].TileY] = 255 then
   begin
-    PrimaryActorTileStateMap^[Slots^[Idx].Coordinate0, Slots^[Idx].Coordinate1] := Slots^[Idx].LayerValue;
+    PrimaryActorTileStateMap^[Slots^[Idx].TileX, Slots^[Idx].TileY] := Slots^[Idx].LayerValue;
   end
-  else if SecondaryActorTileStateMap^[Slots^[Idx].Coordinate0, Slots^[Idx].Coordinate1] = 255 then
-    SecondaryActorTileStateMap^[Slots^[Idx].Coordinate0, Slots^[Idx].Coordinate1] := Slots^[Idx].LayerValue;
+  else if SecondaryActorTileStateMap^[Slots^[Idx].TileX, Slots^[Idx].TileY] = 255 then
+    SecondaryActorTileStateMap^[Slots^[Idx].TileX, Slots^[Idx].TileY] := Slots^[Idx].LayerValue;
 end;""",
             "hand-written: single-cell mark from the byte-exact probe build/probes/fill573.pas (far, byte +0x18 field; far retf 2, round 627)",
         ),
@@ -31593,7 +31593,7 @@ begin
       (Slots^[I].Kind = 45) then
     begin
       ANIM.RemoveActorSlot(I);
-      PrimaryActorTileStateMap^[Slots^[I].Coordinate0, Slots^[I].Coordinate1] := 255;
+      PrimaryActorTileStateMap^[Slots^[I].TileX, Slots^[I].TileY] := 255;
     end;
 end;""",
             "Native 213-byte cleanup: signed Integer for-loop, five relocation-resolved direct callees, slot kind at +23, and grid stride 251. Full body and operand owners are checked by test_sound_cleanup_preserves_signed_loop_and_callees.",
@@ -31617,7 +31617,7 @@ begin
         WORLDOBJ.DemolishTileOrBuilding(Coord, 0);
         if (PrimaryActorTileStateMap^[I, J] <> 255) or (SecondaryActorTileStateMap^[I, J] <> 255) then
           for K := 47 to Integer(ActorSlotHighWater) do
-            if (Slots^[K].Coordinate0 = Word(I)) and (Slots^[K].Coordinate1 = Word(J)) then
+            if (Slots^[K].TileX = Word(I)) and (Slots^[K].TileY = Word(J)) then
             begin
               ANIM.RemoveActorSlot(K);
               PrimaryActorTileStateMap^[I, J] := 255;
@@ -31652,7 +31652,7 @@ begin
         if (GFX.GetMinCellHeight(I, J) <= 1) and
           ((PrimaryActorTileStateMap^[I, J] <> 255) or (SecondaryActorTileStateMap^[I, J] <> 255)) then
           for K := 47 to Integer(ActorSlotHighWater) do
-            if (Slots^[K].Coordinate0 = Word(I)) and (Slots^[K].Coordinate1 = Word(J)) then
+            if (Slots^[K].TileX = Word(I)) and (Slots^[K].TileY = Word(J)) then
             begin
               ANIM.RemoveActorSlot(K);
               PrimaryActorTileStateMap^[I, J] := 255;

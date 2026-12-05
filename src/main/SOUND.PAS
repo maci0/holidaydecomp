@@ -425,7 +425,7 @@ begin
       (Slots^[I].Kind = 45) then
     begin
       ANIM.RemoveActorSlot(I);
-      PrimaryActorTileStateMap^[Slots^[I].Coordinate0, Slots^[I].Coordinate1] := 255;
+      PrimaryActorTileStateMap^[Slots^[I].TileX, Slots^[I].TileY] := 255;
     end;
 end;
 
@@ -447,7 +447,7 @@ begin
         WORLDOBJ.DemolishTileOrBuilding(Coord, 0);
         if (PrimaryActorTileStateMap^[I, J] <> 255) or (SecondaryActorTileStateMap^[I, J] <> 255) then
           for K := 47 to Integer(ActorSlotHighWater) do
-            if (Slots^[K].Coordinate0 = Word(I)) and (Slots^[K].Coordinate1 = Word(J)) then
+            if (Slots^[K].TileX = Word(I)) and (Slots^[K].TileY = Word(J)) then
             begin
               ANIM.RemoveActorSlot(K);
               PrimaryActorTileStateMap^[I, J] := 255;
@@ -480,7 +480,7 @@ begin
         if (GFX.GetMinCellHeight(I, J) <= 1) and
           ((PrimaryActorTileStateMap^[I, J] <> 255) or (SecondaryActorTileStateMap^[I, J] <> 255)) then
           for K := 47 to Integer(ActorSlotHighWater) do
-            if (Slots^[K].Coordinate0 = Word(I)) and (Slots^[K].Coordinate1 = Word(J)) then
+            if (Slots^[K].TileX = Word(I)) and (Slots^[K].TileY = Word(J)) then
             begin
               ANIM.RemoveActorSlot(K);
               PrimaryActorTileStateMap^[I, J] := 255;
