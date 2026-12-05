@@ -78,7 +78,7 @@ begin
   RemoveBuildMenuChoice($71, BuildMenuFormPtr^);
   RemoveBuildMenuChoice($79, BuildMenuFormPtr^);
   RemoveBuildMenuChoice($7E, BuildMenuFormPtr^);
-  RemoveBuildMenuChoice($25, BuildMenuFormPtr^);
+  RemoveBuildMenuChoice(37, BuildMenuFormPtr^);
   RemoveBuildMenuChoice($3C, BuildMenuFormPtr^);
   RemoveBuildMenuChoice($1E, BuildMenuFormPtr^);
   RemoveBuildMenuChoice($1D, BuildMenuFormPtr^);

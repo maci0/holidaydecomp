@@ -514,7 +514,7 @@ begin
   RemoveBuildMenuChoice($71, BuildMenuFormPtr^);
   RemoveBuildMenuChoice($79, BuildMenuFormPtr^);
   RemoveBuildMenuChoice($7E, BuildMenuFormPtr^);
-  RemoveBuildMenuChoice($25, BuildMenuFormPtr^);
+  RemoveBuildMenuChoice(37, BuildMenuFormPtr^);
   RemoveBuildMenuChoice($3C, BuildMenuFormPtr^);
   RemoveBuildMenuChoice($1E, BuildMenuFormPtr^);
   RemoveBuildMenuChoice($1D, BuildMenuFormPtr^);
@@ -26212,7 +26212,7 @@ begin
       begin
         X := Integer(Spot.X) + J;
         Y := Integer(Spot.Y) + K;
-        SpawnActorAtPosition(MAP.PLongIntValue(@X)^, $25);
+        SpawnActorAtPosition(MAP.PLongIntValue(@X)^, 37);
         PrimaryActorTileStateMap^[X, Y] := $FF;
         SecondaryActorTileStateMap^[X, Y] := $FF;
         for I := $24 to $640 do
@@ -26227,7 +26227,7 @@ begin
                   SecondaryActorTileStateMap^[PSignedActorSlots(Slots)^[I].TileX, PSignedActorSlots(Slots)^[I].TileY] :=
                     $FF;
                 end;
-              $19, $25, 1: ;
+              $19, 37, 1: ;
               else PSignedActorSlots(Slots)^[I].Kind := 0;
             end;
       end;
@@ -26613,7 +26613,7 @@ var
 begin
   for I := $2F to ActorSlotHighWater do
     case PActorStates(Slots)^[I].Kind of
-      6, $2A, $46, 1, $19, $25, $2B, $2C, $2D:
+      6, $2A, $46, 1, $19, 37, $2B, $2C, $2D:
         ;
     else
       PActorStates(Slots)^[I].Visible := 0;
@@ -26629,7 +26629,7 @@ var
 begin
   for I := $2F to ActorSlotHighWater do
     case PActorStates(Slots)^[I].Kind of
-      6, $2A, $46, 1, $19, $25, $2B, $2C, $2D:
+      6, $2A, $46, 1, $19, 37, $2B, $2C, $2D:
         ;
     else
       PActorStates(Slots)^[I].Visible := 1;
