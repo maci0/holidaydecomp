@@ -2008,7 +2008,6 @@ type
   end;
   PProgressWindowView = ^TProgressWindowView;
   PByteValue = ^Byte;
-  PWordValue = ^Word;
   PPointerSlot = ^Pointer;
   PFileNameNode = ^TFileNameNode;
   TFileNameNode = packed record

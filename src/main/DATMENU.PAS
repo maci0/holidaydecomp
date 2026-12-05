@@ -101,7 +101,6 @@ type
   PProgressWindowView = ^TProgressWindowView;
 {$ENDIF}
   PByteValue = ^Byte;
-  PWordValue = ^Word;
   PPointerSlot = ^Pointer;
   PFileNameNode = ^TFileNameNode;
   TFileNameNode = packed record
@@ -1064,7 +1063,7 @@ begin
       Inc(FileCount);
     end;
   end;
-  PWordValue(@MAP.FileMenuState.MapCount)^ := FileCount;
+  MAP.FileMenuState.MapCount := FileCount;
 end;
 {$F+}
 
@@ -1078,9 +1077,9 @@ begin
     MAP.FileMenuState.MapListCached := 1;
   end;
   with Window^.Scroll do begin
-    for RowIndex := 1 to Integer(PWordValue(@MAP.FileMenuState.MapCount)^) do
+    for RowIndex := 1 to Integer(MAP.FileMenuState.MapCount) do
       FileNames^[RowIndex] := GetFileMenuMapNameAt(RowIndex - 1);
-    RowCount := Integer(PWordValue(@MAP.FileMenuState.MapCount)^);
+    RowCount := Integer(MAP.FileMenuState.MapCount);
     FirstVisibleRow := 1;
   end;
 end;

@@ -276,7 +276,7 @@ and its Data1400 owner are unchanged.
 
 MAP.FileMenuState views all 18 bytes of FileMenuStorage: two far pointers, two action
 bytes, a map-name list pointer, a Word count, a cache byte and an unresolved
-final byte. ToolPreviewState views the existing eight-byte preview allocation
+final byte. File-menu scan and list population write and read MapCount directly. ToolPreviewState views the existing eight-byte preview allocation
 as three Words and two Bytes. OptionsFormSlot names the far pointer at byte
 eight of Pad6ED4. These absolute aliases retain the original field widths and
 allocate no storage.
